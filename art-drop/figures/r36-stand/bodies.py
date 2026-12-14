@@ -150,6 +150,26 @@ def load_sheet(path, name):
         hole = ndi.binary_fill_holes(mat > 0) & (mat == 0)
         hole[:p-4*S] = False; hole[p+8*S:] = False; hole[:, :max(0, cx-6*S)] = False; hole[:, cx+6*S:] = False
         mat[hole] = 1; tone[hole] = tn
+        if side:
+            # throat line: the drawn neck base flares forward into the chest while the neck above is straight, which makes
+            # a sharp corner. One straight front edge from under the jaw to the foremost point of the base instead.
+            win = np.zeros_like(mat, bool); win[p-4*S:p+8*S, max(0, cx-6*S):cx+9*S] = True
+            lb, _ = ndi.label((mat == 1) & win)
+            if lb[p, cx]:
+                nk = lb == lb[p, cx]
+                fr = {r: int(np.nonzero(nk[r])[0].max()) for r in range(p-S, p+8*S) if nk[r].any()}
+                if fr:
+                    r1 = max(fr, key=lambda r: (fr[r], r)); r0_ = p-S
+                    if r1 > r0_+1 and fr[r1] > fr.get(r0_, fr[r1]):
+                        x0_ = fr[r0_]
+                        for r in range(r0_, r1+1):
+                            if r not in fr: continue
+                            tx = int(round(x0_+(fr[r1]-x0_)*(r-r0_)/(r1-r0_)))
+                            for c in range(fr[r]+1, tx+1):
+                                if mat[r, c] in (0, 9): mat[r, c] = 1
+                            for c in range(x0_-S, tx+1):          # one calm shading: light neck, throat edge in shadow
+                                if mat[r, c] == 1: tone[r, c] = max(1, tn-1) if c > tx-S else tn
+                            if tx+1 < WW and mat[r, tx+1] == 0: mat[r, tx+1] = 9
         NECK[(name, i)] = (jb, a, cx)
         out.append((mat, tone))
     return out, (dx, dy)
