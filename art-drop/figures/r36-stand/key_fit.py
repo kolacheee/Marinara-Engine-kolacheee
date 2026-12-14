@@ -20,6 +20,9 @@ def trim(h, cut=True, neck=False):
         if not neck: cls[below & (cls==9) & ~keep] = 0      # neck-marker outline redrawn dark: not hair, goes
         if cut: cls[below & np.isin(cls,(10,11,12))] = 0
         # neck-marker blends: lips never sit below the pivot or on the back view; no skin under the hair in back view
+        if neck:      # the painted shadow under the jaw is reddish and reads as lip colour: it is skin in shadow, not a hole
+            sh = (np.arange(heads.WH)[:,None] > heads.AY) & (cls==12)
+            tone = tone.copy(); cls[sh] = 1; tone[sh] = 1
         cls[below & (cls==12)] = 0
         if v == 'back': cls[cls==12] = 0
         if v == 'back' and not neck: cls[below & np.isin(cls,(1,10,11))] = 0

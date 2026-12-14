@@ -282,7 +282,21 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False):
     reg[m] = sub[m]
     # the chin casts a 2 px shadow on the neck, so head and neck read as one form instead of two pasted parts
     hm = np.zeros(img.shape[:2], bool); hm[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]] = m
-    for x in range(max(0, npx[0]-7), min(img.shape[1], npx[0]+8)):
+    if head.get('_neck'):
+        # the drawn neck carries its own jaw shadow. Where bare body skin continues under its lower edge, carry the neck's
+        # colour straight down so no line shows where the two meet.
+        fmn = np.zeros(img.shape[:2], np.uint8); fmn[YTOP:YTOP+WH, 24*S:72*S] = cell[0]
+        hcl = np.zeros(img.shape[:2], np.uint8); hcl[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]] = np.where(m, hh[0][ys0:ys0+sub.shape[0], xs0:xs0+sub.shape[1]], 0)
+        for x in range(max(0, npx[0]-8*S), min(img.shape[1], npx[0]+8*S)):
+            ys = np.nonzero(hcl[npx[1]:npx[1]+12*S, x] == 1)[0]
+            if not len(ys): continue
+            b = npx[1]+ys.max(); colr = img[b, x].copy()
+            for r in range(b+1, min(img.shape[0]-3, b+8*S)):
+                if hm[r, x]: break
+                if fmn[r, x] == 9 and (fmn[r+1:r+3, x] == 1).any(): img[r, x] = colr; continue   # a stray line inside bare skin
+                if fmn[r, x] != 1: break
+                img[r, x] = colr
+    for x in ([] if head.get('_neck') else range(max(0, npx[0]-7), min(img.shape[1], npx[0]+8))):
         ys = np.nonzero(hm[npx[1]-4*S:npx[1]+8*S, x])[0]
         if not len(ys): continue
         b = npx[1]-4*S+ys.max()
