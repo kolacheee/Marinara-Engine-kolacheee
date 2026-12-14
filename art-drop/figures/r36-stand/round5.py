@@ -2,13 +2,15 @@
 import numpy as np, os, sys
 from scipy import ndimage as ndi
 from PIL import Image, ImageDraw
-import key_fit, heads, bodies
+import key_fit, heads, bodies, symeyes
 r34 = key_fit.r34
-IDS = [n for n in ('t5', 't6', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'c1', 'c2', 'c3') if os.path.exists(f'codex37/{n}n.png') or os.path.exists(f'codex37/{n}.png')]
+IDS = [n for n in ('t5', 't6', 'n1', 'n7', 'n3', 'n4', 'n5', 'n6', 'c4', 'c2', 'c3') if os.path.exists(f'codex37/{n}n.png') or os.path.exists(f'codex37/{n}.png')]
 P = r34.CH['u']
+EYES = {}
 for n in IDS:
     if n not in r34.H:
         r34.H[n] = key_fit.trim(heads.load_head_key(f'codex37/{n}.png'), cut=False, neck=True); r34.H[n]['_behind'] = True; r34.H[n]['_neck'] = True
+    rep = []; c_, t_, ok_ = symeyes.sym(*r34.H[n]['front'], rep); r34.H[n]['front'] = (c_, t_); EYES[n] = (ok_, rep)
 def fig(n, o, i, P=P):
     r34.CH['zz'] = dict(head=n, o=o, p=P['p'], eye=P['eye'])
     return r34.get('zz', 'stand', i)
