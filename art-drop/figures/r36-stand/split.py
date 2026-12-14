@@ -72,6 +72,19 @@ def combine(f, h):
             c = lab == j
             if c.sum() <= 30: fill |= c
         cls = np.where(fill, 2, cls); tone = np.where(fill, 0, tone)
+        # see-through slits between the face edge and hair beside it (hair drawn round a slightly wider head): hair in shadow
+        if v != 'back':
+            for y in range(heads.AY-38, heads.AY+2):
+                occ = cls[y] > 0; xs = np.nonzero(occ)[0]
+                if len(xs) < 2: continue
+                x = xs.min()
+                while x < xs.max():
+                    if occ[x]: x += 1; continue
+                    x1 = x
+                    while not occ[x1]: x1 += 1
+                    if x1-x <= 5 and (cls[y, x-1] in (2, 5, 9) or cls[y, x1] in (2, 5, 9)) and (cls[y, x-1] in (2, 5) or cls[y, x1] in (2, 5) or True):
+                        cls[y, x:x1] = 2; tone[y, x:x1] = 0; fill[y, x:x1] = True
+                    x = x1
         # specks of skin showing through small holes in the hair become hair
         hm2 = np.isin(cls, (2, 5, 9)); lab, k = ndi.label((cls > 0) & ~hm2)
         for j in range(1, k+1):

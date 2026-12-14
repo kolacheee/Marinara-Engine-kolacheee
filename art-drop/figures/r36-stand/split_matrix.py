@@ -2,9 +2,9 @@ import numpy as np, sys, pickle
 from PIL import Image, ImageDraw, ImageFont
 import round5, split, key_fit
 r34 = round5.r34
-FACES = ('fa', 'fb', 'fc', 'fd', 'fe', 'ff', 'ka', 'kb'); HAIRS = ('ha', 'hb', 'hc', 'hd', 'he', 'hf', 'hg', 'hh')
-OLD = ('t5', 't6', 'n1', 'n7', 'n3', 'n5', 'n6', 'c4', 'c2', 'c3')
-OUT = {'fa': 'o3', 'fb': 'o3', 'fc': 'o3', 'fd': 'o2', 'fe': 'o2', 'ff': 'o2', 'ka': 'k1', 'kb': 'k2'}
+FACES = tuple(n for n in ('fa', 'fb', 'fc', 'fg', 'fe', 'fh', 'kc', 'kb') if __import__('os').path.exists('codex38/'+n+'.png')); HAIRS = tuple(n for n in ('ha', 'hb', 'hc', 'hd', 'he', 'hf', 'hg', 'hh', 'hi', 'hj', 'hk', 'hl', 'hm') if __import__('os').path.exists('codex38/'+n+'.png'))
+OLD = ('t5', 'n7', 'n3', 'n6', 'c4')
+OUT = {'fg': 'o2', 'fh': 'o2', 'kc': 'k1', 'fa': 'o3', 'fb': 'o3', 'fc': 'o3', 'fd': 'o2', 'fe': 'o2', 'ff': 'o2', 'ka': 'k1', 'kb': 'k2'}
 F = {n: split.face(n) for n in FACES}; Hh = {n: split.hair(n) for n in HAIRS}
 for n in OLD: Hh[n] = split.hair_of(r34.H[n])
 f1 = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 16)
@@ -25,5 +25,4 @@ def matrix(hairs, dst, view=0, k=2):
 if __name__ == '__main__':
     R = '/mnt/project-files/figures/review/r36/'
     matrix(HAIRS, R+'mix-faces-x-new-hairs.png'); matrix(OLD, R+'mix-faces-x-kept-hairs.png')
-    matrix(HAIRS, '/tmp/mix-side.png', 1); matrix(HAIRS+OLD, '/tmp/mix-back.png', 2, 1)
-    matrix(OLD, '/tmp/mix-old-side.png', 1)
+    matrix(HAIRS, R+'mix-faces-x-new-hairs-side.png', 1); matrix(HAIRS+OLD, '/tmp/mix-back.png', 2, 1)
