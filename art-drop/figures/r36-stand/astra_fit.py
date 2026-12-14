@@ -27,14 +27,41 @@ def get(c, hid, s, i, blink=False):
     r34.H[hn] = {q: (np.zeros_like(x[0]), x[1]) for q, x in sv.items()}
     body = r34.get(c, st, i); r34.H[hn] = sv
     x, y = bodies.META[('kid-' if k['o'][0] == 'k' else '')+st][i]
-    x0, y0 = x-48, y-88
+    # collar row under the pivot: first outfit (non-skin, non-line) pixel in the neck columns
+    bm, _ = r34.B[(k['o'], st)][i]; cxc, pr = x-24*bodies.S, y-bodies.YTOP
+    col = 99
+    for r in range(pr, pr+14):
+        if (~np.isin(bm[r, cxc-3:cxc+4], (0, 1, 9))).any(): col = r-pr; break
+    drop = int(np.clip(col-6, 0, 8)) if col < 99 else 0        # a child's collar sits lower: seat the head on it
+    x0, y0 = x-48, y-88+drop
     img = np.zeros_like(body)
     paste(img, colour(lay(hid, d, 'hair_rear'), k['p'], k['eye']), x0, y0)
-    m = body[..., 3] > 0; img[m] = body[m]
     face = colour(lay(hid, d, 'face'), k['p'], k['eye'])
     ey = colour(lay(hid, d, 'eyes_blink' if blink else 'eyes'), k['p'], k['eye'])
     m = ey[..., 3] > 0; face[m] = ey[m]
-    paste(img, face, x0, y0, rows=lambda r: r <= 90)
+    paste(img, face, x0, y0)                                    # whole face with its own neck stub
+    # the body goes over it, minus its own bare neck: the head's stub is the neck, so there is no seam
+    bd = body.copy(); fa = np.zeros(body.shape[:2], bool)
+    ys, xs = np.nonzero(face[..., 3]); ok = (ys+y0 < 256) & (xs+x0 >= 0) & (xs+x0 < 192); fa[ys[ok]+y0, xs[ok]+x0] = True
+    full = np.zeros((256, 192), int); full[bodies.YTOP:bodies.YTOP+bm.shape[0], 24*bodies.S:24*bodies.S+bm.shape[1]] = bm
+    bare = np.isin(full, (1, 9)); rows = np.arange(256)[:, None]
+    neck = bare & (rows < y+drop+13) & (np.abs(np.arange(192)[None, :]-x) <= 7)
+    # only bare pixels joined to the neck column, not outfit outlines: flood from the pivot column through bare
+    from scipy import ndimage as ndi
+    lab, n = ndi.label(neck)
+    seeds = np.unique(lab[y-6:y+drop+10, x-2:x+3]); seeds = seeds[seeds > 0]
+    neck = np.isin(lab, seeds)
+    # keep outfit outlines: a dark pixel touching outfit colour stays
+    outfit = (full > 0) & ~np.isin(full, (1, 9))
+    neck &= ~((full == 9) & ndi.binary_dilation(outfit, np.ones((3, 3))))
+    bd[neck & fa] = 0
+    bd[neck & ~fa & (rows < y+drop+2)] = 0
+    m = bd[..., 3] > 0; img[m] = bd[m]
+    # where the stub's bottom ink line lands on bare chest skin (open collar), blend it into skin
+    ink = np.all(img[..., :3] == (32, 20, 34), -1) & fa & (rows >= y0+98)
+    below = np.roll(full == 1, -1, 0) & ~neck
+    sk = ink & np.roll(bd[..., 3] > 0, -1, 0) & np.roll(full == 1, -1, 0)
+    img[sk] = (*k['p'][1][2], 255)
     paste(img, colour(lay(hid, d, 'hair_front'), k['p'], k['eye']), x0, y0)
     return img
 MAP = dict(a='silas', b='rhea', c='oren', d='silas', g='ines', h='bram', i='nell', j='pip', k='tess')

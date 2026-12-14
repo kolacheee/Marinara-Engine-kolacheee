@@ -196,7 +196,18 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False):
     ys0, xs0 = max(0, -y0), max(0, -x0)
     sub = hd[ys0:min(heads.WH, 128*S-y0), xs0:min(heads.WW, 96*S-x0)]
     reg = img[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]]
+    pre = img.copy()
     m = sub[..., 3] > 0; reg[m] = sub[m]
+    # the chin casts a 2 px shadow on the neck, so head and neck read as one form instead of two pasted parts
+    hm = np.zeros(img.shape[:2], bool); hm[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]] = m
+    for x in range(max(0, npx[0]-7), min(img.shape[1], npx[0]+8)):
+        ys = np.nonzero(hm[npx[1]-4*S:npx[1]+8*S, x])[0]
+        if not len(ys): continue
+        b = npx[1]-4*S+ys.max()
+        for r in (b+1, b+2):
+            if r >= img.shape[0] or hm[r, x]: break
+            for t in (4, 3, 2):
+                if tuple(img[r, x, :3]) == tuple(pal[1][t]): img[r, x, :3] = pal[1][t-1]; break
     # one connected figure: specks that touch nothing go
     al = img[..., 3] > 0; lab, n = ndi.label(al, structure=np.ones((3, 3)))
     if n > 1:
