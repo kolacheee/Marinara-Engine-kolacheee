@@ -6,7 +6,7 @@ Checked each sheet by eye and with measure.py (feet/head offset against the guid
 |---|---|
 | kh1 | pass: scruff, cowlick, gap-toothed grin, freckles; brows a little heavy for a child |
 | kh2 | pass: braided pigtails with blue ribbons, straight fringe, small o mouth; pigtails make it wider than the guide head, which is intended |
-| kh3 | MISSING: the image tool's moderation blocked the edit (no image returned). Not retried with reworded framing; needs the owner's call |
+| kh3 | pass on the shirt guide (head-guide-shirt.png), see the kh3 notes at the end |
 | k1-idle | pass on the 2nd attempt (1st had shoes 3 art px below the guide feet, in rejected/k1-idle-a1-feet-low.png) |
 | k1-walk-side | pass; the knee patch stays on the rear leg in both contact frames (should switch legs) |
 | k1-walk-front | pass on the 2nd attempt (1st: shoes 3 art px low); frame 4 near shoe has a pointed toe |
@@ -241,3 +241,23 @@ Honest weaknesses — this correction still does NOT meet all production constra
 - Far-arm and far-leg shading is not reliably one full coded tone darker. Sleeve lighting remains similar across sides in several frames; depth separation needs improvement.
 - Design identity is approximate rather than exact: patch size/contour, collar edges, cuffs and rope-knot shapes vary between frames. The patch becomes smaller in the later frames. Contact-frame scarf silhouettes are similar; the complete delayed cloth cycle and hem lift over each forward knee are not rigorously established by this static sheet.
 - Retained as the requested raw result with these weaknesses documented, not certified as a compliant production sprite.
+
+## kh3 on the shirt guide (review, 2026-12-14)
+
+- Pass. Edit of head-guide-shirt.png; no moderation block this time. Placement on the guide within ~1 px; round child face, bowl cut over the ears with one upright strand, raised brows, closed smile, green irises with a glint.
+- Weak spots: the smile reads cheerful more than shy; the side nose sticks out a little; hair ~1.3x head width (brief asks 1.4x); the red shirt keeps its shape but its shading was redrawn (raw-tool noise, as on all sheets). First attempt in rejected/kh3-shirt-attempt1.png.
+
+## kh3 (shirt guide)
+
+- Saved `out/kh3.png` as the unchanged raw second built-in image-tool result, 1536x1024. SHA-256 matches the source PNG: `7355e1a96eb76538a4577d87ff94863ce3d3a3536eb205559dfb7dbebaef8f35`. No resizing, palette snapping, compositing or cleanup was performed.
+- Both calls attached `head-guide-shirt.png` as the edit target and `style-ref-r26.png` as STYLE ONLY. Submitted prompts are in `out/kh3-shirt-prompt.txt` and `out/kh3-shirt-retry-prompt.txt`. First raw attempt retained in `out/rejected/kh3-shirt-attempt1.png`; one retry made as required by the brief. Only kh3 was worked on.
+- The final sheet shows front, right-facing side and back views of a rounded grey bowl cut covering the ears, with one upright crown strand. The front face is soft and round with full cheeks, a small chin, raised brows, green eyes and a closed smile. The back has hair only. The retry has a clearer blunt fringe and bowl silhouette than the first attempt.
+
+Honest weaknesses — this raw result does NOT meet all strict requirements:
+
+- The red shirts are NOT unchanged. All 117,700 original non-background pixels in the region y >= 652 differ from the guide. Shirt shading, shoulder height and neck/collar contours visibly changed. Figure placement broadly follows the target, but exact body geometry and pixel preservation failed.
+- Exact palette compliance failed: 49,986 distinct RGB colours. The most common colour is #FB03FA rather than #FF00FF; only four pixels in the entire image are exact #FF00FF, and none is exact iris green #20C040. Hair, skin, outline and lips contain off-palette shades and fine variation.
+- Strict 10x10 grid / flat-fill compliance failed: none of 15,504 full blocks sampled at the guide's x=8, y=2 modulo 10 alignment is uniform. The image looks coarse and pixelated at a glance, but edges and fills contain sub-grid variation and softened boundaries.
+- Eyes visually read as green dark-rimmed irises with one pale glint each and no obvious separate sclera. Exact 3x3-art-pixel sizing, pure green, and one white 10x10 glint are not achieved or certified. The side nose projects more than a tiny nose hint, and the smile reads cheerful more than distinctly shy.
+- The front hair is roughly 264 image pixels wide against the guide head's roughly 200-pixel ear-to-ear width (about 1.32x), so it falls short of 1.4x under that measurement. It exceeds 1.4x only if the ears are excluded. The profile's cap and fringe are more swept than the front's blunt fringe; crown-strand direction is nearly identical in all views rather than fully resolved in rotation.
+- Retained as the requested raw deliverable after the single retry, with remaining failures documented rather than repaired.
