@@ -9,4 +9,5 @@ cp ../r37-keyguide/codex/*.png ../r37-keyguide/codex2/*.png ../r37-keyguide/code
 cp ../r37-keyguide/codex2/rejected/t4-run1/t4-run1-selected.png codex37/t4.png
 for n in t5 t6; do cp ../r37-keyguide/codex4/$n.png codex37/${n}n.png; done
 cp ../r37-keyguide/codex6/*.png ../r37-keyguide/codex7/*.png codex38/
-for d in ../r37-keyguide/codex8; do [ -d $d ] && cp $d/*.png codex38/ || true; done
+[ -d ../r37-keyguide/codex8 ] && cp ../r37-keyguide/codex8/*.png codex38/ || true
+mkdir -p codex38o; [ -d codex38o-src ] || true
