@@ -203,3 +203,27 @@ def figure(head, pose, pname, d, outfit, pal, eye):
     reg = img[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]]
     m = sub[..., 3] > 0; reg[m] = sub[m]
     return img
+
+def is_key(a):
+    """the key-colour mannequin (flat yellow/olive): 'not drawn', removed exactly, no guessing"""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    return (b < .42*g) & (g > .68*r) & (g < 1.1*r) & (r > 80)
+
+def load_head_key(path):
+    """Head drawn on the key-colour guide (r37): everything that is neither backdrop nor key colour is the head."""
+    img = np.array(Image.open(path).convert('RGB').resize((1536, 1024), Image.BOX)).astype(int)
+    out = {}
+    nb = lambda a: is_bg(a) | is_key(a)
+    for i, v in enumerate(VIEWS):
+        med, filled, _ = lattice.sample(img, nb, X0+i*WW*K, Y0, WW*K, WH*K, K, (X0+i*WW*K+AX*K+K//2, Y0+AY*K+K//2), (WH, WW), (AX, AY))
+        cls, tone = classify(med.reshape(-1, 3)); cls = cls.reshape(WH, WW); tone = tone.reshape(WH, WW)
+        cls[~filled] = 0
+        lum = med.mean(2); face = (cls == 1) & (np.arange(WH)[:, None] <= AY+S)
+        if face.any():
+            m0 = np.median(lum[face]); rel = lum/m0
+            tone = np.where(cls == 1, np.where(rel > 1.1, 3, np.where(rel > .9, 2, np.where(rel > .72, 1, 0))), tone)
+        lab, n = ndi.label(cls > 0, structure=np.ones((3, 3)))
+        if n > 1:
+            sz = ndi.sum(cls > 0, lab, range(1, n+1)); cls[lab != 1+int(np.argmax(sz))] = 0
+        out[v] = (cls, tone)
+    return out
