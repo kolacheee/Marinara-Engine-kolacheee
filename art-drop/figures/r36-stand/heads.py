@@ -157,7 +157,7 @@ def load_head(path, gpath='out/head-guide.png'):
 
 def colour_head(h, pal, eye):
     cls, tone = h
-    img = np.zeros((WH, WW, 4), np.uint8)
+    img = np.zeros((cls.shape[0], WW, 4), np.uint8)
     hairnb = np.zeros(cls.shape, bool)
     for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
         hairnb |= np.roll(cls == 2, (sy, sx), (0, 1))
@@ -209,7 +209,9 @@ def is_key(a):
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     return (b < .42*g) & (g > .68*r) & (g < 1.1*r) & (r > 80)
 
-def load_head_key(path):
+WHK = 160      # key heads: taller window, long hair runs past the old 128 rows (n3 tails were clipped)
+def load_head_key(path, WH=None):
+    WH = WH or WHK
     """Head drawn on the key-colour guide (r37): everything that is neither backdrop nor key colour is the head."""
     img = np.array(Image.open(path).convert('RGB').resize((1536, 1024), Image.BOX)).astype(int)
     out = {}

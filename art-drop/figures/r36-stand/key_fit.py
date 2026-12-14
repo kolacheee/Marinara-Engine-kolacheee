@@ -7,13 +7,13 @@ faces.BG = (58,66,84)
 def trim(h, cut=True, neck=False):
     out = {}
     for v,(cls,tone) in h.items():
-        cls = cls.copy(); below = np.arange(heads.WH)[:,None] > heads.AY+heads.S
+        cls = cls.copy(); below = np.arange(cls.shape[0])[:,None] > heads.AY+heads.S
         if cut: cls[below & (cls==1)] = 0
         # near the pivot only what hangs straight down from the face stays (shoulder-top blends otherwise)
         cols = np.nonzero(np.isin(cls[heads.AY-6:heads.AY-2], (1,12,10)).any(0))[0]
         if len(cols):
             ok = np.zeros(heads.WW, bool); ok[cols.min():cols.max()+1] = True
-            near = (np.arange(heads.WH)[:,None] >= heads.AY-1) & ~ok[None,:]
+            near = (np.arange(cls.shape[0])[:,None] >= heads.AY-1) & ~ok[None,:]
             if not neck: cls[near & np.isin(cls,(1,10,11,12))] = 0     # never dark: hair outlines and deep hair shadow live there
         # dark below the pivot stays only if it touches hair/accessory
         keep = ndi.binary_dilation(np.isin(cls,(2,5)), np.ones((3,3)), iterations=2)
@@ -21,10 +21,10 @@ def trim(h, cut=True, neck=False):
         if cut: cls[below & np.isin(cls,(10,11,12))] = 0
         # neck-marker blends: lips never sit below the pivot or on the back view; no skin under the hair in back view
         if neck:      # the painted shadow under the jaw is reddish and reads as lip colour: it is skin in shadow, not a hole
-            sh = (np.arange(heads.WH)[:,None] > heads.AY) & (cls==12)
+            sh = (np.arange(cls.shape[0])[:,None] > heads.AY) & (cls==12)
             tone = tone.copy(); cls[sh] = 1; tone[sh] = 1
         if neck:      # stray dots painted inside the neck: tiny non-skin specks fully surrounded by neck skin become skin
-            nb = np.arange(heads.WH)[:,None] > heads.AY
+            nb = np.arange(cls.shape[0])[:,None] > heads.AY
             lab_, n_ = ndi.label((cls != 1) & (cls > 0) & nb)
             for j_ in range(1, n_+1):
                 c_ = lab_ == j_

@@ -255,7 +255,7 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False):
     hd = heads.colour_head(hh, pal, eye)
     y0, x0 = npx[1]-heads.AY+breath*S, npx[0]-heads.AX
     ys0, xs0 = max(0, -y0), max(0, -x0)
-    sub = hd[ys0:min(heads.WH, 128*S-y0), xs0:min(heads.WW, 96*S-x0)]
+    sub = hd[ys0:min(hd.shape[0], 128*S-y0), xs0:min(heads.WW, 96*S-x0)]
     reg = img[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]]
     pre = img.copy()
     m = sub[..., 3] > 0
