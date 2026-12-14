@@ -6,16 +6,16 @@ from sheet import pal
 r34 = round5.r34
 dst = sys.argv[1]; N = int(sys.argv[2]) if len(sys.argv) > 2 else 14; NK = int(sys.argv[3]) if len(sys.argv) > 3 else 6
 import split, key_fit
-FACES = ('fa', 'fb', 'fc', 'fd', 'fe', 'ff', 'ka', 'kb')
+FACES = ('fa', 'fb', 'fc', 'fg', 'fe', 'fh', 'kc', 'kb')
 F = {n: split.face(n) for n in FACES}
-Hh = {n: split.hair(n) for n in ('ha', 'hb', 'hc', 'hd', 'he', 'hf', 'hg', 'hh')}
-for n in ('t5', 't6', 'n1', 'n7', 'n3', 'n5', 'n6', 'c4', 'c2', 'c3'): Hh[n] = split.hair_of(r34.H[n])
+Hh = {n: split.hair(n) for n in ('ha', 'hb', 'hc', 'hd', 'he', 'hf', 'hg', 'hh', 'hi', 'hj', 'hk', 'hl', 'hm')}
+for n in ('t5', 'n7', 'n3', 'n6', 'c4'): Hh[n] = split.hair_of(r34.H[n])
 def mk(fn, hn):
     k = fn+'+'+hn
     if k not in r34.H: hd = split.combine(F[fn], Hh[hn]); key_fit.backfill(hd); r34.H[k] = hd
     return k
-WF, MF, KF = ['fa', 'fb', 'fc'], ['fd', 'fe', 'ff'], ['ka', 'kb']
-WH_, MH_, KH_ = ['ha', 'hb', 'hc', 'hf', 'hg', 'hh', 't5', 'n1', 'n3', 'n5'], ['hd', 'he', 'n7', 'n6', 't6', 'c4', 'hb'], ['hd', 'hh', 'ha', 'c4', 'c2', 'c3']
+WF, MF, KF = ['fa', 'fb', 'fc'], ['fg', 'fe', 'fh'], ['kc', 'kb']
+WH_, MH_, KH_ = ['ha', 'hb', 'hc', 'hf', 'hg', 'hh', 'hi', 'hj', 'hm', 't5', 'n3'], ['hd', 'he', 'hl', 'hm', 'n7', 'n6', 'c4'], ['hd', 'hh', 'ha', 'hk', 'hl', 'c4']
 WO, MO = ['o3', 'o1', 'o3'], ['o4', 'o2', 'o1']
 GREY = ['#d8cdb4', '#8e8e96', '#cfc9d6']
 def atlas(key):
@@ -30,7 +30,7 @@ def atlas(key):
     return A
 PARTY = {'knight': dict(head=mk('fe', 'n6'), o='o2', p=pal('#c98d5e', '#2e2a33', '#33457f', '#4a4352', '#d1a038', lea='#5a3d2c'), eye=(168, 98, 48)),
          'mage': dict(head=mk('fb', 'hc'), o='o1', p=pal('#e3ad82', '#b8432a', '#6a3f7d', '#3a3a4e', '#d1a038', lea='#6b4630'), eye=(64, 196, 96)),
-         'rogue': dict(head=mk('fd', 'hd'), o='o4', p=pal('#9a5f3a', '#4a3428', '#5f7a4a', '#6b5a48', '#c9562e', lea='#5a3d2c'), eye=(48, 204, 190)),
+         'rogue': dict(head=mk('fg', 'hd'), o='o4', p=pal('#9a5f3a', '#4a3428', '#5f7a4a', '#6b5a48', '#c9562e', lea='#5a3d2c'), eye=(48, 204, 190)),
          'cleric': dict(head=mk('fa', 'n3'), o='o3', p=pal('#efc49e', '#c9a24a', '#3f5f7a', '#6a4a6a', '#b84a32', lea='#4a3428'), eye=(64, 140, 250))}
 for n, d in PARTY.items():
     r34.CH['_p'] = d; Image.fromarray(atlas('_p')).save(f'{dst}/{n}.png')
@@ -47,12 +47,12 @@ wh = WH_[:]; rnd.shuffle(wh); mh = MH_[:]; rnd.shuffle(mh); kh = KH_[:]; rnd.shu
 for n in range(N):
     if n % 2 == 0: looks.append((WF[(n//2) % 3], wh[(n//2) % len(wh)], WO[(n//2) % 3]))
     else: looks.append((MF[(n//2) % 3], mh[(n//2) % len(mh)], MO[(n//2) % 3]))
-for n in range(NK): looks.append((KF[n % 2], kh[n % len(kh)], ('k1', 'k2')[n % 2] if KF[n % 2] == 'kb' or n % 3 else 'k1'))
+for n in range(NK): looks.append((KF[n % 2], kh[n % len(kh)], ('k1', 'k2')[n % 2] if KF[n % 2] == 'kb' else 'k1'))
 COLS = 5; ROWS = -(-(N+NK)//COLS)
 A = np.zeros((768*ROWS, 1344*COLS, 4), np.uint8); used = []
 for n in range(N+NK):
     fn, hn, o = looks[n]; h = mk(fn, hn)
-    ha = rnd.choice(GREY) if fn in ('fc', 'ff') else rnd.choice(HAIR)
+    ha = rnd.choice(GREY) if fn in ('fc', 'fh') else rnd.choice(HAIR)
     ma = rnd.choice(MAIN)
     r34.CH['_f'] = dict(head=h, o=o, p=pal(rnd.choice(SKIN), ha, ma, rnd.choice([c for c in SEC if c != ma]), rnd.choice(ACC), lea=rnd.choice(LEA)), eye=rnd.choice(EYE))
     oy, ox = (n//COLS)*768, (n % COLS)*1344

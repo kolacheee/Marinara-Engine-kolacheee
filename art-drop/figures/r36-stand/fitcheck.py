@@ -1,7 +1,7 @@
 import numpy as np, round5, split, heads
 from scipy import ndimage as ndi
 r34 = round5.r34; G = split.guide_mask(); AX, AY = heads.AX, heads.AY
-FACES = ('fa', 'fb', 'fc', 'fd', 'fe', 'ff', 'ka', 'kb')
+FACES = ('fa', 'fb', 'fc', 'fg', 'fe', 'fh', 'kc', 'kb')
 F = {n: split.face(n) for n in FACES}
 def facestats():
     g = G['front']; gr = np.nonzero(g.any(1))[0]; gc = np.nonzero(g.any(0))[0]
@@ -33,6 +33,6 @@ def hairstats(Hh):
         print(*out)
 if __name__ == '__main__':
     facestats()
-    Hh = {n: split.hair(n) for n in ('ha', 'hb', 'hc', 'hd', 'he', 'hf', 'hg', 'hh')}
-    for n in ('t5', 't6', 'n1', 'n7', 'n3', 'n5', 'n6', 'c4', 'c2', 'c3'): Hh[n] = split.hair_of(r34.H[n])
+    Hh = {n: split.hair(n) for n in ('ha', 'hb', 'hc', 'hd', 'he', 'hf', 'hg', 'hh', 'hi', 'hj', 'hk', 'hl', 'hm')}
+    for n in ('t5', 'n7', 'n3', 'n6', 'c4'): Hh[n] = split.hair_of(r34.H[n])
     hairstats(Hh)
