@@ -166,7 +166,7 @@ def colour_head(h, pal, eye):
         setc((cls == 1) & (tone == t), pal[1][t+1]); setc((cls == 2) & (tone == t), pal[2][t+1]); setc((cls == 5) & (tone == t), pal[5][t+1])
     setc((cls == 9) & hairnb, pal[2][0]); setc((cls == 9) & ~hairnb, (36, 22, 31))
     setc(cls == 10, (250, 247, 242))
-    setc((cls == 11) & (tone == 1), eye); setc((cls == 11) & (tone == 0), render.mix(eye, (30, 22, 30), .45))
+    setc((cls == 11) & (tone == 1), eye); setc((cls == 11) & (tone == 0), render.mix(eye, (30, 22, 30), .3))
     setc(cls == 12, render.mix(pal[1][1], (150, 50, 60), .45))
     return img
 

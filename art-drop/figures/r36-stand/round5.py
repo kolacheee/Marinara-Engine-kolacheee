@@ -10,6 +10,7 @@ EYES = {}
 for n in IDS:
     if n not in r34.H:
         r34.H[n] = key_fit.trim(heads.load_head_key(f'codex37/{n}.png'), cut=False, neck=True); r34.H[n]['_behind'] = True; r34.H[n]['_neck'] = True
+    BF = key_fit.backfill(r34.H[n]); print(n, 'hair behind neck filled', BF)
     rep = []; c_, t_, ok_ = symeyes.sym(*r34.H[n]['front'], rep); r34.H[n]['front'] = (c_, t_); EYES[n] = (ok_, rep)
 def fig(n, o, i, P=P):
     r34.CH['zz'] = dict(head=n, o=o, p=P['p'], eye=P['eye'])

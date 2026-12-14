@@ -1,0 +1,80 @@
+"""r37 split heads: bald FACE sheets + HAIR-only sheets (both on key guide 3) -> any hair on any face."""
+import numpy as np, os
+from scipy import ndimage as ndi
+from PIL import Image
+import heads, key_fit, symeyes, lattice
+D = 'codex38/'
+_G = None
+def guide_mask():
+    """rows x cols of the yellow head shape per view (where a head can be)"""
+    global _G
+    if _G is None:
+        img = np.array(Image.open('/home/user/Marinara-Engine-kolacheee/art-drop/figures/r37-keyguide/head-guide-key3.png').convert('RGB')).astype(int)
+        _G = {}
+        for i, v in enumerate(heads.VIEWS):
+            c = img[heads.Y0:heads.Y0+heads.WHK*heads.K, heads.X0+i*heads.WW*heads.K:heads.X0+(i+1)*heads.WW*heads.K]
+            c = c.reshape(heads.WHK, heads.K, heads.WW, heads.K, 3).mean((1, 3))
+            r, g, b = c[..., 0], c[..., 1], c[..., 2]
+            _G[v] = (r > 150) & (g > 130) & (b < 110)
+    return _G
+def face(n):
+    h = key_fit.trim(heads.load_head_key(D+n+'.png'), cut=False, neck=True)
+    for v in ('front', 'side'):     # the tool's skin shadow is close to the lip colour: only what sits at the mouth is lip
+        cls, tone = h[v][:2]; cls = cls.copy(); tone = tone.copy(); lab, k = ndi.label(cls == 12)
+        for j in range(1, k+1):
+            c = lab == j; cy, cx = np.array(np.nonzero(c)).mean(1)-(heads.AY, heads.AX)
+            if not (cy >= -9 and (abs(cx) <= 6 if v == 'front' else cx >= 6)): cls[c] = 1; tone[c] = 1
+        h[v] = (cls, tone)
+    rep = []; c, t, ok = symeyes.sym(*h['front'], rep); h['front'] = (c, t); h['_eyes'] = (ok, rep)
+    return h
+def hair(n, src=None):
+    """hair-only sheet: keep hair, accessory and the dark outline that touches them; anything else the tool added goes"""
+    h = heads.load_head_key(src or D+n+'.png'); out = {}
+    for v, (cls, tone) in h.items():
+        cls = cls.copy(); hm = np.isin(cls, (2, 5))
+        near = ndi.binary_dilation(hm, np.ones((3, 3)), iterations=2)
+        lab, k = ndi.label((cls == 9) & near | hm, structure=np.ones((3, 3)))
+        keep = np.zeros(cls.shape, bool)
+        for j in range(1, k+1):
+            c = lab == j
+            if (hm & c).any(): keep |= c
+        out[v] = (np.where(keep, cls, 0), tone, int(((cls > 0) & ~keep).sum()))
+    return out
+def hair_of(headdict):
+    """hair layer taken out of a complete drawn head (round 5), by class"""
+    out = {}
+    for v in heads.VIEWS:
+        cls, tone = headdict[v][:2]; hm = np.isin(cls, (2, 5))
+        if v != 'back':     # brows are hair-grey too: only hair connected to the top/outside of the head counts
+            lab, k = ndi.label(hm | ((cls == 9) & ndi.binary_dilation(hm, np.ones((3, 3)))), structure=np.ones((3, 3)))
+            sz = ndi.sum(hm, lab, range(1, k+1)); big = np.isin(lab, [j+1 for j in range(k) if sz[j] >= 40])
+        else: big = hm | (cls == 9)
+        keep = big & (hm | (cls == 9))
+        out[v] = (np.where(keep, cls, 0), tone, 0)
+    return out
+def combine(f, h):
+    """face under, hair over; holes between a narrower face and the hair are closed with deep hair shadow"""
+    G = guide_mask(); out = {'_behind': True, '_neck': True}; gaps = {}
+    for v in heads.VIEWS:
+        fc, ft = f[v][:2]; hc, ht = h[v][:2]
+        cls = np.where(hc > 0, hc, fc); tone = np.where(hc > 0, ht, ft)
+        if v == 'back':      # back of a bald head under hair: fine; nothing of the face shows through the hair anyway
+            pass
+        empty = (cls == 0) & G[v]
+        hm = np.isin(hc, (2, 5, 9))
+        fill = empty & ndi.binary_dilation(hm, np.ones((3, 3)), iterations=3)
+        # also enclosed holes anywhere
+        op = (cls > 0) | fill; holes = ndi.binary_fill_holes(op) & ~op
+        lab, k = ndi.label(holes)
+        for j in range(1, k+1):
+            c = lab == j
+            if c.sum() <= 30: fill |= c
+        cls = np.where(fill, 2, cls); tone = np.where(fill, 0, tone)
+        # specks of skin showing through small holes in the hair become hair
+        hm2 = np.isin(cls, (2, 5, 9)); lab, k = ndi.label((cls > 0) & ~hm2)
+        for j in range(1, k+1):
+            c = lab == j
+            if c.sum() <= 6 and hm2[ndi.binary_dilation(c, np.ones((3, 3))) & ~c].all(): cls[c] = 2; tone[c] = 0
+        out[v] = (cls, tone); gaps[v] = int(fill.sum())
+    out['_gaps'] = gaps
+    return out

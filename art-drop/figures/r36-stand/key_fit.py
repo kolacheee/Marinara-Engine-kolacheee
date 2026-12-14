@@ -100,3 +100,17 @@ if __name__ == '__main__':
     for c in 'mnopacgi':
         f = r34.get(c, r34.stand(c), 0); a = np.zeros(f.shape[:2]+(3,),np.uint8); a[:] = faces.BG; m=f[...,3]>0; a[m]=f[m][:,:3]; fs.append(a)
     im = np.concatenate(fs,1); Image.fromarray(im).resize((im.shape[1]*2, im.shape[0]*2), Image.NEAREST).save(R+'figures-keytest.png')
+
+def backfill(h):
+    """Front view: where the BACK view shows hair right across the neck, that hair hangs behind the neck, so the empty
+    spots between the hair left and right of the neck are hair in deep shadow (n3 tails: back = one mass, front = two tails with holes)."""
+    fc, ft = h['front'][:2]; bc = h['back'][0]; fc = fc.copy(); ft = ft.copy(); n = 0
+    hb = np.isin(bc, (2, 5, 9)); hf = np.isin(fc, (2, 5, 9))
+    for y in range(heads.AY-8, fc.shape[0]):
+        if not hb[y, heads.AX-4:heads.AX+5].all(): continue
+        xs = np.nonzero(hf[y])[0]
+        if len(xs) < 2 or xs.min() > heads.AX-6 or xs.max() < heads.AX+6: continue
+        bx = np.nonzero(hb[y])[0]; lo, hi = max(xs.min(), bx.min()), min(xs.max(), bx.max())
+        m = np.zeros(fc.shape[1], bool); m[lo:hi+1] = True; m &= fc[y] == 0
+        fc[y, m] = 2; ft[y, m] = 0; n += int(m.sum())
+    h['front'] = (fc, ft); return n

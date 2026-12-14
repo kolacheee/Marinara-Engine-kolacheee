@@ -7,7 +7,7 @@ r34 = round5.r34
 SKIN = [('porcelain', '#f6d5b8'), ('fair', '#efc49e'), ('peach', '#e3ad82'), ('tan', '#d09a6a'), ('olive', '#b98556'), ('brown', '#9a5f3a'), ('deep brown', '#7a4a2e'), ('ebony', '#5a3524')]
 HAIR = [('black', '#26232b'), ('blue-black', '#2a2f45'), ('dark brown', '#43301f'), ('brown', '#6b4a2f'), ('chestnut', '#84502e'), ('light brown', '#9a7044'), ('auburn', '#8a3a26'), ('red', '#b8432a'),
         ('ginger', '#d0703a'), ('strawberry', '#d99a66'), ('dark blonde', '#b08a4a'), ('golden', '#d9b04f'), ('pale blonde', '#ead9a0'), ('ash', '#9a948c'), ('grey', '#8e8e96'), ('white', '#e6e2dc')]
-EYE = [('dark brown', (84, 52, 34)), ('brown', (130, 85, 50)), ('hazel', (140, 120, 60)), ('amber', (200, 140, 50)), ('green', (60, 150, 90)), ('teal', (70, 170, 150)), ('blue', (70, 130, 210)), ('grey', (120, 130, 145))]
+EYE = [('dark brown', (110, 62, 36)), ('brown', (168, 98, 48)), ('amber', (236, 164, 44)), ('green', (64, 196, 96)), ('teal', (48, 204, 190)), ('blue', (64, 140, 250)), ('grey', (170, 184, 204)), ('violet', (156, 104, 232))]
 BASE = dict(skin='#e3ad82', hair='#6b4a2f', eye=(60, 150, 90))
 def cell(head, o, crop, k, **kw):
     b = {**BASE, **kw}
