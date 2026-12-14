@@ -9,6 +9,18 @@ def tidy(h):
     for d, (cls, tone) in h.items():
         yy, xx = np.mgrid[:cls.shape[0], :cls.shape[1]]
         if d == 'back': m = cls == 12; cls[m] = 1; tone[m] = 1
+        if d == 'side':      # neck under the ear: flat skin, the guide's neck seam showed through as dark stripes
+            m = (cls == 1) & (yy >= heads.AY-1) & (xx < heads.AX+2*heads.S) & (tone < 2); tone[m] = 2
+            m = (cls == 9) & (yy >= heads.AY) & (xx < heads.AX+2*heads.S)
+            sk = np.zeros(cls.shape, bool)
+            sk = (np.roll(cls, 1, 0) == 1) & (np.roll(cls, -1, 0) == 1)
+            cls[m & sk] = 1; tone[m & sk] = 2
+        if d == 'side':      # only the mouth is lip: reddish lines elsewhere (neck seam of the guide) become plain skin
+            from scipy import ndimage as ndi
+            lab, n = ndi.label(cls == 12, structure=np.ones((3, 3)))
+            if n > 1:
+                best = max(range(1, n+1), key=lambda j: xx[lab == j].max())
+                m = (cls == 12) & (lab != best); cls[m] = 1; tone[m] = 2
         if d == 'front':
             m = (cls == 12) & (np.abs(xx-heads.AX) > 3*heads.S); cls[m] = 1; tone[m] = 1
     return h

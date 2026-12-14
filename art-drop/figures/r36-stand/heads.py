@@ -127,7 +127,7 @@ def load_head(path, gpath='out/head-guide.png'):
                         cut[x] = y1; break
             if cut:
                 xs = sorted(cut); med_c = np.median([cut[x] for x in xs])
-                xs = [x for x in xs if abs(cut[x]-med_c) <= 3*S]
+                xs = [x for x in xs if abs(cut[x]-med_c) <= S+1]
                 fx = [x for x in range(WW) if (cls[AY-S:AY+1, x] == 1).any() or xs[0] <= x <= xs[-1]]
                 for x in fx:      # np.interp holds the end values for face columns outside the found range
                     same[:int(round(np.interp(x, xs, [cut[q] for q in xs])))+1, x] = False
@@ -147,10 +147,17 @@ def load_head(path, gpath='out/head-guide.png'):
         if face.any() and v != 'back' and cut:
             for x in fx: jawrow[x] = int(round(np.interp(x, xs, [cut[q] for q in xs])))
         hair = keep & np.isin(cls, (2, 5))
+        # below the jaw line the body supplies the neck: only hair, hair outlines and things hanging clear of
+        # the mannequin (earrings) stay. Drawn throat shading there only made seams against the body's neck.
         low = keep & (np.arange(WH)[:, None] > jawrow[None, :]) & ~hair & gf
-        crumbs = low & ~ndi.binary_dilation(ndi.binary_opening(low, np.ones((3, 3))), np.ones((3, 3)), mask=low)
-        crumbs |= low & (np.arange(WH)[:, None] > jawrow[None, :]+2*S)      # drawn throat stubs: the body has the neck
-        crumbs &= ~(ndi.binary_dilation(hair, np.ones((3, 3)), iterations=2) & (cls == 9))    # hair outlines stay
+        crumbs = low & ~(ndi.binary_dilation(hair, np.ones((3, 3)), iterations=2) & (cls == 9))
+        crumbs |= keep & np.isin(cls, (1, 12)) & (np.arange(WH)[:, None] > jawrow[None, :]+S)     # neck skin drawn clear of the guide
+        # skin below the pivot must hang straight down from the face; a patch under hair is a bit of drawn neck
+        # or shoulder and reads as a stray skin fleck
+        fc = np.isin(cls, (1, 12, 10, 11)) & keep
+        for y in range(AY+1, WH):
+            bad = fc[y] & ~fc[y-1]
+            fc[y] &= ~bad; crumbs[y] |= bad & np.isin(cls[y], (1, 12))
         keep &= ~crumbs
         lab, _n = ndi.label(keep, structure=np.ones((3, 3)))
         if _n > 1:

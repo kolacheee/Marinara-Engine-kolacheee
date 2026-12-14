@@ -1,4 +1,5 @@
 """Drawn outfit sheets (Codex edits of body-guide-*.png, colour-coded families) -> recolourable body frames."""
+from scipy import ndimage as ndi
 import numpy as np, json, colorsys
 from PIL import Image
 import render, heads
@@ -41,6 +42,7 @@ def drift(img, guide, top=0):
             if e < best[0]: best = (e, dx, dy)
     return best[1], best[2]
 
+NECK = {}
 def load_sheet(path, name):
     """-> list of (mat, tone) per cell, 96x48 each"""
     img = np.array(Image.open(path).convert('RGB').resize((1536, 1024), Image.BOX)).astype(int)
@@ -69,11 +71,68 @@ def load_sheet(path, name):
                 if g.sum() > 6 and tone[g].mean() > 1.15: tone[g] = np.maximum(tone[g]-1, np.where(mat[g] == 1, 1, 0))
         if name.startswith('kid'): tone[mat == 1] = np.maximum(tone[mat == 1], 1)      # no near-black skin on small hands
         yy = np.arange(WH)[:, None]*np.ones((1, WW), int)
-        keep = (mat > 0) & (mat != 9) & ~((mat == 1) & (yy < ny-YTOP-S))     # drop the bald head
-        nb = np.zeros_like(keep)
-        for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): nb |= np.roll(keep, (sy, sx), (0, 1))
-        keep |= (mat == 9) & nb
+        # The mannequin's bald head and jaw go: everything bare (skin or line) above the guide's narrowest neck row.
+        # Cutting one row above the pivot left the jaw as a wide slab under every chin.
+        gcell = guide[Y0:Y0+WH*K, i*WW*K:(i+1)*WW*K].reshape(WH, K, WW, K, 3).transpose(0, 2, 1, 3, 4).reshape(WH, WW, K*K, 3)
+        gf = (~heads.is_bg(gcell)).mean(2) >= .5
+        p = ny-YTOP; cx = nx-24*S
+        def run(row):
+            if not gf[row, cx]: return 99
+            a = cx
+            while a > 0 and gf[row, a-1]: a -= 1
+            b = cx
+            while b < WW-1 and gf[row, b+1]: b += 1
+            return b-a+1
+        ws = [run(r) for r in range(p-S, p+5*S)]
+        jb = p-S+int(np.argmin(ws))+1
+        bare = np.isin(mat, (1, 9))
+        col = (mat > 0) & ~bare
+        nearcol = col.copy()
+        for _ in range(S):
+            q = nearcol.copy()
+            for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): nearcol |= np.roll(q, (sy, sx), (0, 1))
+        keep = (mat > 0) & ~(bare & (yy < jb) & ~(nearcol & (mat == 9)))
+        keep &= ~((mat == 9) & (yy >= jb) & False)
+        # coloured bits above the neck that are not part of the outfit (mannequin head outline drawn brownish)
+        labc, nc = ndi.label(col & keep, structure=np.ones((3, 3)))
+        for j in range(1, nc+1):
+            if yy[labc == j].max() < jb+2*S: keep[labc == j] = False
+        for _ in range(2):
+            nbk = np.zeros_like(keep)
+            for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): nbk |= np.roll(keep & (mat != 9), (sy, sx), (0, 1))
+            keep &= ~((mat == 9) & ~nbk & (yy < jb+2*S))
+        # stray specks above the shoulders that touch nothing
+        lab, n = ndi.label(keep, structure=np.ones((3, 3)))
+        if n > 1:
+            sz = ndi.sum(keep, lab, range(1, n+1))
+            for j in range(n):
+                if sz[j] < 12*S and (yy[lab == j+1].max() < p+8*S): keep[lab == j+1] = False
         mat[~keep] = 0
+        # the neck runs on up behind the head so no chin can leave a gap: repeat the top neck row upward
+        a = cx
+        for r0 in range(jb, jb+5*S):
+            cs = [c for c in (cx, cx-1, cx+1, cx-2, cx+2, cx-3, cx+3) if mat[r0, c] == 1]
+            if cs: break
+        if cs:
+            a = b = cs[0]; rowm = mat[r0]
+            while a > 0 and rowm[a-1] == 1: a -= 1
+            while b < WW-1 and rowm[b+1] == 1: b += 1
+            a = max(a, cx-5*S); b = min(b, cx+5*S); tn = int(np.median(tone[r0, a:b+1]))
+        else:                # collar right up to the chin: a short neck in shadow behind it
+            a, b, tn = cx-3, cx+3, 1
+        a = min(a, cx-2); b = max(b, cx+2)
+        for c in range(a-1, b+2):
+            end = p+8*S
+            for r in range(p, p+8*S):
+                if (mat[r:r+3, c] != 0).all(): end = r; break
+            for r in range(p-4*S, end):
+                if mat[r, c] != 0: continue
+                if a <= c <= b: mat[r, c] = 1; tone[r, c] = tn
+                else: mat[r, c] = 9
+        hole = ndi.binary_fill_holes(mat > 0) & (mat == 0)
+        hole[:p-4*S] = False; hole[p+8*S:] = False; hole[:, :max(0, cx-6*S)] = False; hole[:, cx+6*S:] = False
+        mat[hole] = 1; tone[hole] = tn
+        NECK[(name, i)] = (jb, a, cx)
         out.append((mat, tone))
     return out, (dx, dy)
 
@@ -138,4 +197,10 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False):
     sub = hd[ys0:min(heads.WH, 128*S-y0), xs0:min(heads.WW, 96*S-x0)]
     reg = img[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]]
     m = sub[..., 3] > 0; reg[m] = sub[m]
+    # one connected figure: specks that touch nothing go
+    al = img[..., 3] > 0; lab, n = ndi.label(al, structure=np.ones((3, 3)))
+    if n > 1:
+        sz = ndi.sum(al, lab, range(1, n+1)); big = 1+int(np.argmax(sz))
+        for j in range(1, n+1):
+            if j != big and sz[j-1] < 40: img[lab == j] = 0
     return img
