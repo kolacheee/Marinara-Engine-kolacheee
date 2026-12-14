@@ -4,11 +4,11 @@ from PIL import Image
 import heads, r34, faces
 from sheet import pal
 faces.BG = (58,66,84)
-def trim(h):
+def trim(h, cut=True):
     out = {}
     for v,(cls,tone) in h.items():
         cls = cls.copy(); below = np.arange(heads.WH)[:,None] > heads.AY+heads.S
-        cls[below & (cls==1)] = 0
+        if cut: cls[below & (cls==1)] = 0
         # near the pivot only what hangs straight down from the face stays (shoulder-top blends otherwise)
         cols = np.nonzero(np.isin(cls[heads.AY-6:heads.AY-2], (1,12,10)).any(0))[0]
         if len(cols):
@@ -17,8 +17,7 @@ def trim(h):
             cls[near & ~np.isin(cls,(2,5))] = 0
         # dark below the pivot stays only if it touches hair/accessory
         keep = ndi.binary_dilation(np.isin(cls,(2,5)), np.ones((3,3)), iterations=2)
-        cls[below & (cls==9) & ~keep] = 0
-        cls[below & np.isin(cls,(10,11,12))] = 0
+        if cut: cls[below & (cls==9) & ~keep] = 0; cls[below & np.isin(cls,(10,11,12))] = 0
         lab,n = ndi.label(cls>0, structure=np.ones((3,3)))
         if n>1:
             sz = ndi.sum(cls>0, lab, range(1,n+1)); cls[lab != 1+int(np.argmax(sz))] = 0
@@ -30,7 +29,23 @@ r34.CH['m'] = dict(head='t1', o='o3', p=pal('#e3ad82', '#5a3a2a', '#3f5f7a', '#6
 r34.CH['n'] = dict(head='t2', o='o4', p=pal('#c98d5e', '#2e2a33', '#5f7a4a', '#6b5a48', '#c9562e', lea='#5a3d2c'), eye=(70,130,210))
 r34.CH['o'] = dict(head='t1', o='o1', p=pal('#efc49e', '#b8432a', '#2f6e68', '#4a4352', '#c9562e', lea='#6b4630'), eye=(70,130,210))
 r34.CH['p'] = dict(head='t2', o='o2', p=pal('#9a5f3a', '#8a5a34', '#6a3f7d', '#3a3a4e', '#d1a038', lea='#5a3d2c'), eye=(130,85,50))
+for n in ('t3','t4'):
+    r34.H[n] = trim(heads.load_head_key(f'codex37/{n}.png'), cut=False)
+r34.CH['q'] = dict(head='t3', o='o3', p=pal('#e3ad82', '#d8cdb4', '#3f5f7a', '#6a4a6a', '#b84a32', lea='#4a3428'), eye=(60,150,90))
+r34.CH['r'] = dict(head='t4', o='o4', p=pal('#c98d5e', '#5a3a2a', '#5f7a4a', '#6b5a48', '#c9562e', lea='#5a3d2c'), eye=(70,130,210))
+r34.CH['s'] = dict(head='t3', o='o1', p=pal('#9a5f3a', '#2e2a33', '#2f6e68', '#4a4352', '#c9562e', lea='#6b4630'), eye=(130,85,50))
+r34.CH['t'] = dict(head='t4', o='o2', p=pal('#efc49e', '#b8432a', '#6a3f7d', '#3a3a4e', '#d1a038', lea='#5a3d2c'), eye=(60,150,90))
+def main2():
+    R = '/mnt/project-files/figures/review/r36/'
+    row = lambda cs, views, z: np.array(faces.sheet(cs, views, 40, cols=len(cs)*len(views), z=z))
+    Image.fromarray(np.concatenate([row('qrst', [('stand',0)], 4), row('acgi', [('stand',0)], 4)],0)).save(R+'faces-zoom-keytest2.png')
+    Image.fromarray(np.concatenate([row('qr', [('stand',1),('stand',2)], 3), row('st', [('stand',1),('stand',2)], 3)],0)).save(R+'faces-side-back-keytest2.png')
+    fs=[]
+    for c in 'qrstacgi':
+        f = r34.get(c, r34.stand(c), 0); a = np.zeros(f.shape[:2]+(3,),np.uint8); a[:] = faces.BG; m=f[...,3]>0; a[m]=f[m][:,:3]; fs.append(a)
+    im = np.concatenate(fs,1); Image.fromarray(im).resize((im.shape[1]*2, im.shape[0]*2), Image.NEAREST).save(R+'figures-keytest2.png')
 if __name__ == '__main__':
+    main2(); sys.exit()
     R = '/mnt/project-files/figures/review/r36/'
     row = lambda cs, views, z: np.array(faces.sheet(cs, views, 40, cols=len(cs)*len(views), z=z))
     top = row('mnop', [('stand',0)], 4); bot = row('acgi', [('stand',0)], 4)
