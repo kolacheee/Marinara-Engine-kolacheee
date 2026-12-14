@@ -118,7 +118,27 @@ def load_sheet(path, name):
         else:                # collar right up to the chin: a short neck in shadow behind it
             a, b, tn = cx-3, cx+3, 1
         a = min(a, cx-2); b = max(b, cx+2)
-        for c in range(a-1, b+2):
+        side = ('side' in name) or (name.endswith(('stand', 'idle')) and i == 1)
+        if side:
+            # profile neck: not a pillar. 4 art px wide, leaning forward toward the skull, outlined, throat side in shadow
+            b = min(b, a+4*S-1)
+            ends = []
+            for c in range(a-1, b+2):
+                end = p+8*S
+                for r in range(p, p+8*S):
+                    if (mat[r:r+3, c] != 0).all(): end = r; break
+                ends.append(end)
+            base = int(np.median(ends))
+            for r in range(p-4*S, max(ends)):
+                sh = max(0, int(round((base-r)*.22)))
+                for c in range(a-1, b+2):
+                    cc = c+sh
+                    if r >= ends[c-(a-1)] and sh == 0: continue
+                    if not (0 <= cc < WW) or mat[r, cc] != 0: continue
+                    if a <= c <= b: mat[r, cc] = 1; tone[r, cc] = max(1, tn-1) if c >= b-S+1 else tn
+                    else: mat[r, cc] = 9
+        else:
+          for c in range(a-1, b+2):
             end = p+8*S
             for r in range(p, p+8*S):
                 if (mat[r:r+3, c] != 0).all(): end = r; break
