@@ -13,5 +13,6 @@ const { chromium } = require('playwright');
     for (let j = 0; j < n; j++) { await p.evaluate(() => window.__walk.step(2, .04)); await p.waitForTimeout(120); await p.screenshot({ path: `shots/g-${String(i++).padStart(3, '0')}.png`, clip: { x: 340, y: 160, width: 600, height: 440 } }); }
     await p.evaluate((k) => window.__walk.keys.delete(k), k);
   }
+  for (let j = 0; j < 22; j++) { await p.evaluate(() => window.__walk.step(3, .05)); await p.waitForTimeout(120); await p.screenshot({ path: `shots/g-${String(i++).padStart(3, '0')}.png`, clip: { x: 340, y: 160, width: 600, height: 440 } }); }
   await b.close();
 })();

@@ -18,10 +18,10 @@ CH = {
  'f': dict(head='h3', o='o2', p=pal('#e3ad82', '#6b4a2f', '#2f5f45', '#3f3530', '#b84a32', lea='#4a3428'), eye=(60, 150, 90)),
 }
 VIEW = {'idle': ('front', 'side', 'back'), 'walk-side': ('side',)*4, 'walk-front': ('front',)*4, 'walk-back': ('back',)*4}
-def get(c, s, i):
+def get(c, s, i, breath=0, blink=False):
     k = CH[c]; d = VIEW[s][i]
     sw = 0 if s == 'idle' else ((-1, 0, -1, 0) if d == 'side' else (-1, 0, 1, 0))[i]
-    return bodies.figure(B[(k['o'], s)][i], bodies.META[s][i], H[k['head']], d, k['p'], k['eye'], sw)
+    return bodies.figure(B[(k['o'], s)][i], bodies.META[s][i], H[k['head']], d, k['p'], k['eye'], sw, breath, blink)
 def has(c, s): return (CH[c]['o'], s) in B
 if __name__ == '__main__':
     K = 6

@@ -4,6 +4,8 @@ from PIL import Image
 import render, heads
 WW, WH, K, YTOP, Y0 = 48, 96, 8, 28, 128
 META = json.load(open('out/body-guide-meta.json'))
+import os
+FAR = dict(np.load('out/body-guide-far.npz')) if os.path.exists('out/body-guide-far.npz') else {}
 REF_L = {3: [50, 86, 122, 170], 4: [44, 76, 116, 170], 5: [52, 92, 128, 190], 6: [46, 84, 120, 180], 7: [70, 122, 160, 215], 8: [140, 186, 221, 248]}
 
 def classify(rgb):
@@ -57,6 +59,13 @@ def load_sheet(path, name):
             for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): sk |= np.roll(mat == 1, (sy, sx), (0, 1))
             m = (mat == 8) & (lum < 160) & sk
             mat[m] = 1; tone[m] = 0
+        far = FAR.get(f'{name}/{i}')
+        if far is not None:
+            for part, mats in ((1, (1, 3, 4, 8)), (2, (1, 4, 6))):
+                fm = far == part; g = fm.copy()
+                for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): g |= np.roll(fm, (sy, sx), (0, 1))
+                g &= np.isin(mat, mats)
+                if g.sum() > 6 and tone[g].mean() > 1.15: tone[g] = np.maximum(tone[g]-1, np.where(mat[g] == 1, 1, 0))
         yy = np.arange(WH)[:, None]*np.ones((1, WW), int)
         keep = (mat > 0) & (mat != 9) & ~((mat == 1) & (yy < ny-YTOP-1))     # drop the bald head
         nb = np.zeros_like(keep)
@@ -102,10 +111,27 @@ def sway_head(h, s):
         c2[y][xd[free]] = cls[y][xs[free]]; t2[y][xd[free]] = tone[y][xs[free]]
     return c2, t2
 
-def figure(cell, npx, head, d, pal, eye, sway=0):
+def blink_head(h):
+    # closed eyes: the lowest eye pixel of each column becomes a lash line, the rest skin
+    from scipy import ndimage as ndi
+    cls, tone = h[0].copy(), h[1].copy()
+    lab, n = ndi.label(np.isin(cls, (10, 11)), structure=np.ones((3, 3)))
+    for i in range(1, n+1):
+        ys, xs = np.nonzero(lab == i)
+        if len(ys) > 16: continue
+        cls[lab == i] = 1; tone[lab == i] = 1
+        yb = ys.max()
+        for x in np.unique(xs): cls[yb, x] = 9
+    return cls, tone
+
+def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False):
     img = colour_body(cell, pal)
-    hd = heads.colour_head(sway_head(head[d], sway), pal, eye)
-    y0, x0 = npx[1]-heads.AY, npx[0]-heads.AX
+    if breath:                                   # chest and shoulders sink 1 px, the waist takes it up
+        HIP = YTOP+50; img[1:HIP+1] = img[0:HIP].copy()
+    hh = sway_head(head[d], sway)
+    if blink: hh = blink_head(hh)
+    hd = heads.colour_head(hh, pal, eye)
+    y0, x0 = npx[1]-heads.AY+breath, npx[0]-heads.AX
     ys0, xs0 = max(0, -y0), max(0, -x0)
     sub = hd[ys0:min(heads.WH, 128-y0), xs0:min(heads.WW, 96-x0)]
     reg = img[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]]
