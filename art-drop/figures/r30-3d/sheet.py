@@ -2,7 +2,8 @@ import pickle, numpy as np
 import render, model
 from render import ramp
 from PIL import Image
-B = pickle.load(open('bufs.pkl', 'rb'))
+import os
+B = pickle.load(open('bufs.pkl', 'rb')) if os.path.exists('bufs.pkl') else {}
 BG = (58, 66, 84)
 def pal(skin, hair, c1, c2, acc, lea='#7a5236', met='#d9a93f', wht='#e9e2d0'):
     return {1: ramp(skin, .95), 2: ramp(hair), 3: ramp(c1), 4: ramp(c2), 5: ramp(acc), 6: ramp(lea), 7: ramp(met), 8: ramp(wht)}

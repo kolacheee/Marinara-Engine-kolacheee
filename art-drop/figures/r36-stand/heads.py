@@ -170,12 +170,13 @@ def colour_head(h, pal, eye):
     setc(cls == 12, render.mix(pal[1][1], (150, 50, 60), .45))
     return img
 
-_L = pickle.load(open('layers.pkl', 'rb'))
+import os
+_L = pickle.load(open('layers.pkl', 'rb')) if os.path.exists('layers.pkl') else None
 def nohead_bufs():
     b = _L['body']; cz = b['v'][b['f']].mean(1)[:, 2]
     hw = b['W'][:, model.BI['head']][b['f']].mean(1)
     return b['f'][~((cz > .768) & (hw > .5))]
-NOHEAD_F = nohead_bufs()
+NOHEAD_F = nohead_bufs() if _L else None
 _cache = {}
 def body_frame(pose, pname, d, outfit, pal):
     key = (pname, d, outfit)
