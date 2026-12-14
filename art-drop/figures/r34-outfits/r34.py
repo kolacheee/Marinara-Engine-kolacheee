@@ -6,7 +6,8 @@ H = {n: heads.load_head(f'codex/{n}.png')[0] for n in ('h1', 'h2', 'h3')}
 B = {}
 for o in ('o1', 'o2'):
     for s in ('idle', 'walk-side', 'walk-front', 'walk-back'):
-        p = f'codex34/{o}-{s}.png'
+        p = f'codex34/{o}-{s}.png'; p2 = p.replace('walk-', 'walk2-')
+        if os.path.exists(p2): p = p2
         if os.path.exists(p): B[(o, s)], dr = bodies.load_sheet(p, s); print(o, s, 'drift', dr)
 CH = {
  'a': dict(head='h1', o='o1', p=pal('#dfa878', '#33457f', '#2f6e68', '#4a4352', '#c9562e', lea='#6b4630'), eye=(60, 150, 90)),
@@ -19,7 +20,8 @@ CH = {
 VIEW = {'idle': ('front', 'side', 'back'), 'walk-side': ('side',)*4, 'walk-front': ('front',)*4, 'walk-back': ('back',)*4}
 def get(c, s, i):
     k = CH[c]; d = VIEW[s][i]
-    return bodies.figure(B[(k['o'], s)][i], bodies.META[s][i], H[k['head']], d, k['p'], k['eye'])
+    sw = 0 if s == 'idle' else ((-1, 0, -1, 0) if d == 'side' else (-1, 0, 1, 0))[i]
+    return bodies.figure(B[(k['o'], s)][i], bodies.META[s][i], H[k['head']], d, k['p'], k['eye'], sw)
 def has(c, s): return (CH[c]['o'], s) in B
 if __name__ == '__main__':
     K = 6

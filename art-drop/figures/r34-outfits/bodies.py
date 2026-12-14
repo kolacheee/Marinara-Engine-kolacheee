@@ -81,9 +81,30 @@ def colour_body(cell, pal):
         win[y, x] = (*(pal[max(c, key=c.get)][0] if c else (36, 22, 31)), 255)
     return img
 
-def figure(cell, npx, head, d, pal, eye):
+def sway_head(h, s):
+    # loose hair (hair + its outline, below the ear line, not touching skin) shears sideways: s px, tips 2s
+    cls, tone = h
+    if not s: return h
+    sk = np.zeros(cls.shape, bool)
+    for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): sk |= np.roll(np.isin(cls, (1, 10, 11, 12)), (sy, sx), (0, 1))
+    hr = cls == 2; nh = np.zeros(cls.shape, bool)
+    for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): nh |= np.roll(hr, (sy, sx), (0, 1))
+    loose = (hr | ((cls == 9) & nh)) & ~((cls == 9) & sk)
+    ys = np.nonzero(hr.any(1))[0]; bot = ys.max()
+    c2, t2 = cls.copy(), tone.copy()
+    for y in range(heads.AY-5, cls.shape[0]):
+        k = s*(2 if y > bot-4 and y > heads.AY-3 else 1)
+        m = loose[y]
+        if not m.any(): continue
+        c2[y][m] = 0
+        xs = np.nonzero(m)[0]; xd = np.clip(xs+k, 0, cls.shape[1]-1)
+        free = ~np.isin(c2[y][xd], (1, 10, 11, 12))
+        c2[y][xd[free]] = cls[y][xs[free]]; t2[y][xd[free]] = tone[y][xs[free]]
+    return c2, t2
+
+def figure(cell, npx, head, d, pal, eye, sway=0):
     img = colour_body(cell, pal)
-    hd = heads.colour_head(head[d], pal, eye)
+    hd = heads.colour_head(sway_head(head[d], sway), pal, eye)
     y0, x0 = npx[1]-heads.AY, npx[0]-heads.AX
     ys0, xs0 = max(0, -y0), max(0, -x0)
     sub = hd[ys0:min(heads.WH, 128-y0), xs0:min(heads.WW, 96-x0)]
