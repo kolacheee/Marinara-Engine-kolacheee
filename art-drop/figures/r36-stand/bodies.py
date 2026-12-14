@@ -43,6 +43,8 @@ def drift(img, guide, top=0):
     return best[1], best[2]
 
 NECK = {}
+NECK3D = None      # headless-3D neck and reshaped side neck were tried 12-14 and dropped: code-built necks look wrong
+SIDE_NECK = False
 def load_sheet(path, name):
     """-> list of (mat, tone) per cell, 96x48 each"""
     img = np.array(Image.open(path).convert('RGB').resize((1536, 1024), Image.BOX)).astype(int)
@@ -119,38 +121,59 @@ def load_sheet(path, name):
             a, b, tn = cx-3, cx+3, 1
         a = min(a, cx-2); b = max(b, cx+2)
         side = ('side' in name) or (name.endswith(('stand', 'idle')) and i == 1)
-        if side:
-            # profile neck: not a pillar. 4 art px wide, leaning forward toward the skull, outlined, throat side in shadow
-            b = min(b, a+4*S-1)
-            ends = []
-            for c in range(a-1, b+2):
-                end = p+8*S
-                for r in range(p, p+8*S):
-                    if (mat[r:r+3, c] != 0).all(): end = r; break
-                ends.append(end)
-            base = int(np.median(ends))
-            for r in range(p-4*S, max(ends)):
-                sh = max(0, int(round((base-r)*.22)))
-                # back edge stays put, front edge leans: no row can open a gap against the drawn collar
-                for cc in range(a-1, b+sh+2):
-                    e = ends[min(max(cc, a-1), b+1)-(a-1)]
-                    if r >= e and cc <= b+1: continue
-                    if not (0 <= cc < WW) or mat[r, cc] != 0: continue
-                    if a <= cc <= b+sh: mat[r, cc] = 1; tone[r, cc] = max(1, tn-1) if cc >= b+sh-S+1 else tn
-                    else: mat[r, cc] = 9
+        nkey = f'{name}/{i}/mat'
+        if NECK3D is not None and nkey in NECK3D:
+            # the mannequin's own neck (headless 3D render: real shape, shading, outline) stands behind the drawn collar
+            nm = np.kron(NECK3D[nkey], np.ones((S, S), np.uint8)); nt = np.kron(NECK3D[f'{name}/{i}/tone'], np.ones((S, S), np.uint8))
+            yy2, xx2 = np.mgrid[0:WH, 0:WW]
+            win = (yy2 >= p-S) & (yy2 < p+7*S) & (np.abs(xx2-cx) <= 5*S)
+            lbn, _ = ndi.label((nm > 0) & win)
+            seed = [lbn[r, cx] for r in range(p, p+4*S) if lbn[r, cx]]
+            if seed:
+                reg = (lbn == seed[0])
+                put = reg & ((mat == 0) | (mat == 1) | ((mat == 9) & ~nearcol))
+                mat[put] = nm[put]; tone[put] = np.clip(nt[put], 1, 4)
+                top = min(np.nonzero((reg & (nm == 1)).any(1))[0])
+                cs_ = np.nonzero(reg[top] & (nm[top] == 1))[0]
+                for r in range(p-4*S, top):               # hidden behind the head: run the top skin row up so no chin can gap
+                    for c in range(cs_.min()-1, cs_.max()+2):
+                        if mat[r, c] in (0, 9) and not nearcol[r, c]:
+                            inside = cs_.min() <= c <= cs_.max()
+                            mat[r, c] = 1 if inside else 9
+                            if inside: tone[r, c] = max(1, nt[top, c])
         else:
-          for c in range(a-1, b+2):
-            end = p+8*S
-            for r in range(p, p+8*S):
-                if (mat[r:r+3, c] != 0).all(): end = r; break
-            for r in range(p-4*S, end):
-                if mat[r, c] != 0: continue
-                if a <= c <= b: mat[r, c] = 1; tone[r, c] = tn
-                else: mat[r, c] = 9
+          if side and SIDE_NECK:
+              # profile neck: not a pillar. 4 art px wide, leaning forward toward the skull, outlined, throat side in shadow
+              b = min(b, a+4*S-1)
+              ends = []
+              for c in range(a-1, b+2):
+                  end = p+8*S
+                  for r in range(p, p+8*S):
+                      if (mat[r:r+3, c] != 0).all(): end = r; break
+                  ends.append(end)
+              base = int(np.median(ends))
+              for r in range(p-4*S, max(ends)):
+                  sh = max(0, int(round((base-r)*.22)))
+                  # back edge stays put, front edge leans: no row can open a gap against the drawn collar
+                  for cc in range(a-1, b+sh+2):
+                      e = ends[min(max(cc, a-1), b+1)-(a-1)]
+                      if r >= e and cc <= b+1: continue
+                      if not (0 <= cc < WW) or mat[r, cc] != 0: continue
+                      if a <= cc <= b+sh: mat[r, cc] = 1; tone[r, cc] = max(1, tn-1) if cc >= b+sh-S+1 else tn
+                      else: mat[r, cc] = 9
+          else:
+            for c in range(a-1, b+2):
+              end = p+8*S
+              for r in range(p, p+8*S):
+                  if (mat[r:r+3, c] != 0).all(): end = r; break
+              for r in range(p-4*S, end):
+                  if mat[r, c] != 0: continue
+                  if a <= c <= b: mat[r, c] = 1; tone[r, c] = tn
+                  else: mat[r, c] = 9
         hole = ndi.binary_fill_holes(mat > 0) & (mat == 0)
         hole[:p-4*S] = False; hole[p+8*S:] = False; hole[:, :max(0, cx-6*S)] = False; hole[:, cx+6*S:] = False
         mat[hole] = 1; tone[hole] = tn
-        if side:
+        if side and SIDE_NECK:
             # throat line: the drawn neck base flares forward into the chest while the neck above is straight, which makes
             # a sharp corner. One straight front edge from under the jaw to the foremost point of the base instead.
             win = np.zeros_like(mat, bool); win[p-4*S:p+8*S, max(0, cx-6*S):cx+9*S] = True
@@ -240,7 +263,22 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False):
         rows = (np.arange(ys0, ys0+sub.shape[0]) > heads.AY+S)[:, None]
         if d == 'side':                          # seen from the side, hair down the back lies over the back of neck and shoulder
             rows = rows & (np.arange(xs0, xs0+sub.shape[1]) >= heads.AX-3*S)[None, :]
-        m = m & ~(rows & (reg[..., 3] > 0))
+        hide = rows & (reg[..., 3] > 0)
+        if head.get('_neck'):                    # a drawn neck: behind the outfit, but in front of the body's own bare neck
+            fm = np.zeros(img.shape[:2], np.uint8); fm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]
+            bm = fm[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]]
+            bare = np.isin(bm, (1, 9)) & (np.abs(np.arange(xs0, xs0+sub.shape[1])-heads.AX) <= 7*S)[None, :]
+            col = ndi.binary_dilation((bm > 0) & ~np.isin(bm, (1, 9)), np.ones((3, 3)))
+            hide = hide & ~(bare & ~(col & (bm == 9)))
+        m = m & ~hide
+    if head.get('_neck'):                        # in every view the drawn neck itself (not hair) goes behind the outfit
+        hc = hh[0][ys0:ys0+sub.shape[0], xs0:xs0+sub.shape[1]]
+        hairz = ndi.binary_dilation(np.isin(hc, (2, 5)), np.ones((3, 3)))
+        fm = np.zeros(img.shape[:2], np.uint8); fm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]
+        bm = fm[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]]
+        outfit = ndi.binary_dilation((bm > 0) & ~np.isin(bm, (1, 9)), np.ones((3, 3))) & (bm > 0)
+        below = (np.arange(ys0, ys0+sub.shape[0]) > heads.AY+S)[:, None]
+        m = m & ~(below & ~hairz & outfit)
     reg[m] = sub[m]
     # the chin casts a 2 px shadow on the neck, so head and neck read as one form instead of two pasted parts
     hm = np.zeros(img.shape[:2], bool); hm[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]] = m

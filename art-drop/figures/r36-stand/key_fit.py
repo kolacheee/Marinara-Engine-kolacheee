@@ -4,7 +4,7 @@ from PIL import Image
 import heads, r34, faces
 from sheet import pal
 faces.BG = (58,66,84)
-def trim(h, cut=True):
+def trim(h, cut=True, neck=False):
     out = {}
     for v,(cls,tone) in h.items():
         cls = cls.copy(); below = np.arange(heads.WH)[:,None] > heads.AY+heads.S
@@ -14,14 +14,15 @@ def trim(h, cut=True):
         if len(cols):
             ok = np.zeros(heads.WW, bool); ok[cols.min():cols.max()+1] = True
             near = (np.arange(heads.WH)[:,None] >= heads.AY-1) & ~ok[None,:]
-            cls[near & np.isin(cls,(1,10,11,12))] = 0     # never dark: hair outlines and deep hair shadow live there
+            if not neck: cls[near & np.isin(cls,(1,10,11,12))] = 0     # never dark: hair outlines and deep hair shadow live there
         # dark below the pivot stays only if it touches hair/accessory
         keep = ndi.binary_dilation(np.isin(cls,(2,5)), np.ones((3,3)), iterations=2)
-        cls[below & (cls==9) & ~keep] = 0      # neck-marker outline redrawn dark: not hair, goes
+        if not neck: cls[below & (cls==9) & ~keep] = 0      # neck-marker outline redrawn dark: not hair, goes
         if cut: cls[below & np.isin(cls,(10,11,12))] = 0
         # neck-marker blends: lips never sit below the pivot or on the back view; no skin under the hair in back view
         cls[below & (cls==12)] = 0
-        if v == 'back': cls[cls==12] = 0; cls[below & np.isin(cls,(1,10,11))] = 0
+        if v == 'back': cls[cls==12] = 0
+        if v == 'back' and not neck: cls[below & np.isin(cls,(1,10,11))] = 0
         lab,n = ndi.label(cls>0, structure=np.ones((3,3)))
         if n>1:
             sz = ndi.sum(cls>0, lab, range(1,n+1)); cls[lab != 1+int(np.argmax(sz))] = 0
@@ -42,7 +43,8 @@ r34.CH['t'] = dict(head='t4', o='o2', p=pal('#efc49e', '#b8432a', '#6a3f7d', '#3
 import os
 for n in ('t5','t6'):
     if os.path.exists(f'codex37/{n}.png'):
-        r34.H[n] = trim(heads.load_head_key(f'codex37/{n}.png'), cut=False); r34.H[n]['_behind'] = True
+        nk = os.path.exists(f'codex37/{n}n.png')
+        r34.H[n] = trim(heads.load_head_key(f'codex37/{n}n.png' if nk else f'codex37/{n}.png'), cut=False, neck=nk); r34.H[n]['_behind'] = True; r34.H[n]['_neck'] = nk
 r34.CH['u'] = dict(head='t5', o='o3', p=pal('#e3ad82', '#8a5a34', '#3f5f7a', '#6a4a6a', '#b84a32', lea='#4a3428'), eye=(60,150,90))
 r34.CH['v'] = dict(head='t6', o='o4', p=pal('#c98d5e', '#2e2a33', '#5f7a4a', '#6b5a48', '#c9562e', lea='#5a3d2c'), eye=(70,130,210))
 r34.CH['w'] = dict(head='t5', o='o1', p=pal('#9a5f3a', '#b8432a', '#2f6e68', '#4a4352', '#c9562e', lea='#6b4630'), eye=(130,85,50))
