@@ -12,6 +12,7 @@ def tidy(h):
         hair = cls == 2; nh = np.zeros(cls.shape, bool)
         for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): nh |= np.roll(hair, (sy, sx), (0, 1))
         cls[sh & (cls == 1)] = 0; cls[sh & (cls == 9) & ~nh] = 0
+        if d == 'back': m = cls == 12; cls[m] = 1; tone[m] = 1
         if d == 'front':
             m = (cls == 12) & (np.abs(xx-heads.AX) > 3*heads.S); cls[m] = 1; tone[m] = 1
     return h

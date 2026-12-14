@@ -79,17 +79,44 @@ def load_head(path):
             m0 = np.median(lum[face]); rel = lum/m0
             tone = np.where(cls == 1, np.where(rel > 1.1, 3, np.where(rel > .9, 2, np.where(rel > .72, 1, 0))), tone)
         cls[(cls == 12) & (yy0 > AY)] = 1
+        # jaw line: per column the first dark run at or below the pivot row, under face skin. It is kept as an
+        # outline and the cut between drawn head and body runs just below it (a flat cut loses the chin).
+        cut = np.full(WW, AY+S); jaw = np.zeros(cls.shape, bool)
+        if face.any() and v != 'back':
+            for x in range(WW):
+                for y in range(AY, AY+3*S+1):
+                    if filled[y, x] and lum[y, x] < .62*m0 and cls[y-1, x] == 1 and cls[y, x] in (1, 9, 12):
+                        y1 = y
+                        while y1+1 < min(y+2*S, WH) and filled[y1+1, x] and lum[y1+1, x] < .62*m0: y1 += 1
+                        jaw[y:y1+1, x] = True; cut[x] = y1; break
+            cls[jaw] = 9
+        CUT = cut[None, :]*np.ones((WH, 1), int)
         yy = np.arange(WH)[:, None]*np.ones((1, WW), int)
         # drop the mannequin's body: skin below the chin, then dark pixels not touching kept art
         keep = (cls > 0) & (cls != 9)
-        keep &= ~((cls == 1) & (yy > AY+S))
+        keep &= ~((cls == 1) & (yy > CUT))
         nb = np.zeros_like(keep)
         for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
             nb |= np.roll(keep, (sy, sx), (0, 1))
         hb = np.zeros_like(keep)
         for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
             hb |= np.roll(keep & np.isin(cls, (2, 5)), (sy, sx), (0, 1))
-        keep |= (cls == 9) & (hb | (nb & (yy <= AY+S)))
+        keep |= (cls == 9) & (hb | (nb & (yy <= AY+S)) | jaw)
+        # outlines and deep hair shadow are several pixels thick at this resolution: grow through dark pixels,
+        # but never along the mannequin's shoulders (dark next to dropped body skin, away from hair)
+        def near(m, r):
+            o = m.copy()
+            for _ in range(r):
+                p = o.copy()
+                for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): o |= np.roll(p, (sy, sx), (0, 1))
+            return o
+        body = (cls == 1) & (yy > CUT)
+        hairz = near(np.isin(cls, (2, 5)), 2*S)
+        ok = (cls == 9) & ((yy <= CUT) | hairz | ~near(body, 2*S))
+        for _ in range(3*S):
+            g = np.zeros_like(keep)
+            for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): g |= np.roll(keep, (sy, sx), (0, 1))
+            keep |= g & ok
         cls[~keep] = 0
         if v != 'back' and S == 1: fix_eyes(cls, tone, v)
         out[v] = (cls, tone)
