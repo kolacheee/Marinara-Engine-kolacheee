@@ -31,6 +31,10 @@ for o in ('o1', 'o2', 'o3', 'o4'):
         p = f'codex34/{o}-{s}.png' if s != 'stand' else f'codex36/{o}-stand.png'; p2 = p.replace('walk-', 'walk2-')
         if os.path.exists(p2): p = p2
         if os.path.exists(p): B[(o, s)], dr = bodies.load_sheet(p, s); print(o, s, 'drift', dr)
+for o in ('o5', 'o6', 'o7', 'o8', 'o9', 'o10'):     # r38 outfits: stand + walk2 sheets drawn straight from the stand sheet
+    for s in ('stand', 'walk-side', 'walk-front', 'walk-back'):
+        p = f'codex38o/{o}-{s.replace("walk-", "walk2-")}.png'
+        if os.path.exists(p): B[(o, s)], dr = bodies.load_sheet(p, s); print(o, s, 'drift', dr)
 for o in ('k1', 'k2'):
     for s in ('stand', 'idle', 'walk-side', 'walk-front', 'walk-back'):
         p = f'codex35/{o}-{s}.png' if s != 'stand' else f'codex36/{o}-stand.png'

@@ -9,18 +9,18 @@
 1084c1084
 <     const rc = rngOf(seed * 53 + 11), NL = townTex.length, AW = 32 * NL;
 ---
->     const rc = rngOf(seed * 53 + 11), NLA = window.FOLK_NA || 14, NLK = window.FOLK_NK || 6, NL = NLA + NLK, AW = 32 * NL;
+>     const rc = rngOf(seed * 53 + 11), NLA = window.FOLK_NA || 14, NLK = window.FOLK_NK || 6, NL = NLA + NLK, AW = 32 * NL; const deckA = [], deckK = [], deal = (d, n, o) => { if (!d.length) { for (let j = 0; j < n; j++) d.push(o + j); for (let j = d.length - 1; j > 0; j--) { const k = Math.floor(rc() * (j + 1)); [d[j], d[k]] = [d[k], d[j]]; } } return d.pop(); };   // looks dealt from shuffled decks: neighbours differ
 1086,1088c1086,1087
 <     const atlas = new THREE.CanvasTexture(atlasC); atlas.magFilter = atlas.minFilter = THREE.NearestFilter; atlas.generateMipmaps = false; atlas.colorSpace = THREE.SRGBColorSpace;
 <     const redraw = () => { ag.clearRect(0, 0, AW, 48); townTex.forEach((t, i) => { if (t.image && t.image.width) ag.drawImage(t.image, i * 32, 0); }); atlas.needsUpdate = true; };
 <     redraw(); { let k = 0; const iv = setInterval(() => { redraw(); if (++k > 25) clearInterval(iv); }, 200); }
 ---
->     const atlas = new THREE.TextureLoader().load('assets/cx/spr/folk.png'); atlas.magFilter = THREE.NearestFilter; atlas.minFilter = THREE.LinearMipmapLinearFilter; const FC = 5, FR = Math.ceil((NLA + NLK) / FC); atlas.colorSpace = THREE.SRGBColorSpace;
+>     const atlas = new THREE.TextureLoader().load('assets/cx/spr/folk.png'); atlas.magFilter = THREE.NearestFilter; atlas.minFilter = THREE.LinearMipmapLinearFilter; const FC = window.FOLK_FC || 5, FR = Math.ceil((NLA + NLK) / FC); atlas.colorSpace = THREE.SRGBColorSpace;
 >     
 1125c1124
 <         if (kid) hh.kids++; P_home.push(hm); P_work.push(work); P_role.push(kid ? 2 : role); P_third.push(Math.floor(rc() * 3)); P_look.push(Math.floor(rc() * NL)); P_sc.push(kid ? .82 / 1.15 : 1); P_spd.push(kid ? 1.9 : 1.0 + rc() * .45); P_jit.push(rc() * .75); } }
 ---
->         if (kid) hh.kids++; P_home.push(hm); P_work.push(work); P_role.push(kid ? 2 : role); P_third.push(Math.floor(rc() * 3)); P_look.push(kid ? NLA + Math.floor(rc() * NLK) : Math.floor(rc() * NLA)); P_sc.push(1); P_spd.push(kid ? 1.9 : 1.0 + rc() * .45); P_jit.push(rc() * .75); } }
+>         if (kid) hh.kids++; P_home.push(hm); P_work.push(work); P_role.push(kid ? 2 : role); P_third.push(Math.floor(rc() * 3)); P_look.push(kid ? deal(deckK, NLK, NLA) : deal(deckA, NLA, 0)); P_sc.push(1); P_spd.push(kid ? 1.9 : 1.0 + rc() * .45); P_jit.push(rc() * .75); } }
 1136c1135
 <     const look = new Float32Array(n), flip = new Float32Array(n);
 ---

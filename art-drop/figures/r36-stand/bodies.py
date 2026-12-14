@@ -270,6 +270,10 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False):
             bare = np.isin(bm, (1, 9)) & (np.abs(np.arange(xs0, xs0+sub.shape[1])-heads.AX) <= 7*S)[None, :]
             col = ndi.binary_dilation((bm > 0) & ~np.isin(bm, (1, 9)), np.ones((3, 3)))
             hide = hide & ~(bare & ~(col & (bm == 9)))
+        if head.get('_beard') is not None and d in head['_beard']:   # a beard hangs IN FRONT of the neck and outfit
+            bf = sway_head((head[d][0], head['_beard'][d].astype(int)), sway)[1] if sway else head['_beard'][d].astype(int)
+            bf = (bf > 0) & (hh[0] > 0)
+            hide = hide & ~bf[ys0:ys0+sub.shape[0], xs0:xs0+sub.shape[1]]
         m = m & ~hide
     if head.get('_neck'):                        # in every view the drawn neck itself (not hair) goes behind the outfit
         hc = hh[0][ys0:ys0+sub.shape[0], xs0:xs0+sub.shape[1]]

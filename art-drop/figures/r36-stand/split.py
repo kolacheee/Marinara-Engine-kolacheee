@@ -54,11 +54,15 @@ def hair_of(headdict):
         keep = big & (hm | (cls == 9))
         out[v] = (np.where(keep, cls, 0), tone, 0)
     return out
-def combine(f, h):
-    """face under, hair over; holes between a narrower face and the hair are closed with deep hair shadow"""
-    G = guide_mask(); out = {'_behind': True, '_neck': True}; gaps = {}
+def combine(f, h, b=None):
+    """face under, beard over the face, hair over both; holes between a narrower face and the hair are closed with
+    deep hair shadow. The beard's pixels are remembered (out['_beard']) so the figure keeps them in front of the body."""
+    G = guide_mask(); out = {'_behind': True, '_neck': True}; gaps = {}; beard = {}
     for v in heads.VIEWS:
         fc, ft = f[v][:2]; hc, ht = h[v][:2]
+        if b is not None:
+            bc, bt = b[v][:2]; fc = np.where(bc > 0, bc, fc); ft = np.where(bc > 0, bt, ft)
+            beard[v] = (bc > 0) & (hc == 0)
         cls = np.where(hc > 0, hc, fc); tone = np.where(hc > 0, ht, ft)
         if v == 'back':      # back of a bald head under hair: fine; nothing of the face shows through the hair anyway
             pass
@@ -92,4 +96,5 @@ def combine(f, h):
             if c.sum() <= 6 and hm2[ndi.binary_dilation(c, np.ones((3, 3))) & ~c].all(): cls[c] = 2; tone[c] = 0
         out[v] = (cls, tone); gaps[v] = int(fill.sum())
     out['_gaps'] = gaps
+    if b is not None: out['_beard'] = beard
     return out
