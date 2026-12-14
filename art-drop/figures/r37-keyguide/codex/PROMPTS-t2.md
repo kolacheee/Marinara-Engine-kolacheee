@@ -1,0 +1,34 @@
+# t2 edit prompts
+
+All three calls used the built-in image tool with the original head-guide-key.png as the edit target and style-ref-r26.png as a style-only reference.
+
+## Attempt 1
+
+Use case: style-transfer. EDIT image 1, head-guide-key.png, in place; image 2 style-ref-r26.png is STYLE ONLY. Output exactly 1536x1024.
+Keep image 1's entire magenta #FF00FF canvas and ALL yellow shoulders, chest and arms pixel-for-pixel unchanged at their original coordinates. Do not redraw or move the mannequins. They stay FRONT at left, right-facing SIDE in middle, BACK at right. Original bodies end at y831; shoulder tops y632. Heads are centered near x288,768,1248 and original skull tops y462. Preserve the large empty upper canvas. No labels, clothes, props, ground.
+Paint ONLY all yellow skull/face/ears/jaw pixels, and the neck down to its original shoulder junction, plus expanded hair around skulls. No yellow may remain within head or neck. Neck skin has a dark outline on both sides; back view shows skin nape beneath cropped hair, no facial features.
+Character design t2 'crop': same adult in three orthographic views. Broad square jaw, heavy brows, small green eyes, wide friendly grin showing white teeth. Short THICK curls piled on top, close-cropped temples and nape, ONE curl hanging onto forehead. Big stylized crown, at least 1.4x original head width, distinct chunky curling locks and broad highlight bands, short sides, no long hair.
+Match image 2 ONLY for chunky HD-2D/Octopath-like pixel clusters, 4-tone materials, dark outlines and strong locks. Do not copy any reference character or hairstyle.
+STRICT GRID: every art pixel is a solid 10x10 image-pixel square on image 1's existing grid (x boundaries at 8 mod 10, y boundaries at 2 mod 10). All face details also use this size; no finer pixels. Crisp hard stair-step edges, NO blur, antialiasing, gradients, texture, dithering or extra colours. Outline exactly one art pixel thick.
+Only these exact drawing colours: skin #ecc69f #dfab7d #a16353 #673333; neutral grey hair #3a3a40 #6e6e78 #a4a4ae #d8d8e0; iris #20c040; eye whites and teeth #ffffff; lashes/brows/ALL outlines #24161f; lips #a04848. No accessory needed. No yellow, gold or olive in painted head/neck/hair. Existing yellow body remains unchanged. This is a local head painting operation on the first input, NOT a redesigned sprite sheet.
+
+## Attempt 2
+
+EDIT ONLY THE HEADS AND NECKS in the FIRST attached image, head-guide-key.png. The SECOND attached image is a style-only reference for chunky locks and shading, never a composition or character reference.
+Output the raw edit at 1536x1024. This is pixel art asset editing: retain first image's exact existing pixels outside the heads/hair/neck. Preserve flat pure #FF00FF background and the original yellow shoulders, chest and arms with their exact shapes, positions, shading and colours. No resampling, no smoothing, no repainting the yellow bodies. Their bottom edge remains at y832, shoulder tops at y632. Do not shift the bodies or change their proportions.
+Create design t2 'crop': one adult with broad square jaw, heavy dark eyebrows and wide friendly grin showing white teeth, small green eyes. Short thick CURLS piled on the crown, tightly cropped temples and nape, ONE little curl dropping onto forehead. No long swept strands, no overhanging side locks, no beard. Crown width at least 1.4 times the original skull width, using a few large readable curled locks with highlight bands. Same haircut front / right profile / back.
+Keep original head placements, original face scale and original neck length. At left full frontal face, center true profile facing RIGHT with one eye/brow/nose/grinning mouth, right rear scalp and visible skin nape, no face. Completely replace EVERY yellow head and neck pixel, including ears and jaw, with the specified skin/hair/outline colours. Skin neck extends down to the original shoulder junction; outline both sides of each neck. Only shoulders, chest and arms remain yellow.
+Coarse pixel blocks exactly 10x10 image pixels, including eyes/mouth: no detail smaller than 10 pixels. One-block dark outline. All square pixels align with the existing guide grid. Flat solid clusters, hard edges. Do not introduce soft edges, antialiasing, gradients, grain or texture.
+Use exactly four skin colours #ecc69f #dfab7d #a16353 #673333 and four neutral hair greys #3a3a40 #6e6e78 #a4a4ae #d8d8e0. Outlines, brows, lashes #24161f. Eyes #20c040 and #ffffff. Teeth #ffffff. Lips #a04848. No other drawing colours, especially no yellow/gold/olive. No accessories, clothes, props, labels, text or ground.
+The main requirement is exact preservation of image 1's unedited pixels, and replacing its yellow heads and necks only with the t2 head art. Keep the large empty magenta region above the three small figures.
+
+## Attempt 3
+
+Perform a localized EDIT of attached image 1 (yellow mannequin key guide). Use attached image 2 ONLY for the chunky pixel-art drawing style. Canvas must stay 1536x1024.
+CRITICAL: LOCK ALL BODY PIXELS. Shoulders begin at y632, not y656 or y680. Bodies end at y832. Do not shift the shoulder line, shorten the chest or redraw any shoulder, chest or arm. Copy all those original pixels unchanged. Retain the exact flat #FF00FF background.
+Paint complete heads and necks on the three existing mannequins: front / right-facing profile / back. Replace all yellow in skull, ears, jaw and neck with skin/hair. Skin neck joins original shoulders, dark outline on both neck sides. Back nape is skin, back head has no face.
+Design t2, a friendly adult with broad square jaw, heavy brows, small green eyes and wide toothy grin. Hair is a short crop with thick round curls piled on top, close-cropped temples and nape, one curl dropping onto forehead. A broad crown at least 280 image pixels wide, made of large chunky curly locks and highlight bands. Same character and hairstyle from all three sides. Keep face and neck positions and scale identical to guide. Short sides, no long swept hairstyle.
+Render as extremely coarse 10x10 solid square pixels aligned to the guide's grid, INCLUDING all facial details. Every outline one 10px block thick. Crisp block edges without any soft pixels, antialiasing, gradients, noise or texture. Style reference supplies only chunky lock shading and thick brows, not character likeness, costume or pose.
+Use ONLY these exact art colours: skin #ecc69f #dfab7d #a16353 #673333; hair #3a3a40 #6e6e78 #a4a4ae #d8d8e0; irises #20c040; whites/teeth #ffffff; outlines/brows/lashes #24161f; lips #a04848. NO yellow/gold/olive in head or neck. Preserve yellow body unchanged. No accessories, clothes, props, floor, lettering, crop, enlargement or recentering.
+Change only the heads/neck and hair silhouette; do not restyle the rest of the canvas.
+

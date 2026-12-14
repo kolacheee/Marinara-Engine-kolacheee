@@ -1,0 +1,3 @@
+Saved the raw 1536×1024 image to `out/t1.png` and [notes](out/NOTES-t1.md).
+
+Three image-tool edits failed strict body, palette and pixel-grid preservation. The closest candidate is saved; all attempts are in `out/rejected/`, with exact prompts in `out/PROMPTS-t1.md`.
