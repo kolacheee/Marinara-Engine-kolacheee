@@ -2,16 +2,12 @@ import numpy as np, os
 from PIL import Image
 import heads, bodies
 from sheet import pal, up, onbg
-H = {n: heads.load_head(f'codex/{n}.png')[0] for n in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'kh1', 'kh2', 'kh3') if os.path.exists(f'codex/{n}.png')}
+H = {n: heads.load_head(f'codex/{n}.png', 'out/head-guide-shirt.png' if n == 'kh3' else 'out/head-guide.png')[0] for n in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'kh1', 'kh2', 'kh3') if os.path.exists(f'codex/{n}.png')}
 def tidy(h):
     """Leftover mannequin shoulders (skin far from the neck, below the chin) go; face lines drawn reddish
     (wrinkles) are skin shadow, not lips."""
     for d, (cls, tone) in h.items():
         yy, xx = np.mgrid[:cls.shape[0], :cls.shape[1]]
-        sh = (yy >= heads.AY-2*heads.S) & (np.abs(xx-heads.AX) > 5*heads.S)
-        hair = cls == 2; nh = np.zeros(cls.shape, bool)
-        for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): nh |= np.roll(hair, (sy, sx), (0, 1))
-        cls[sh & (cls == 1)] = 0; cls[sh & (cls == 9) & ~nh] = 0
         if d == 'back': m = cls == 12; cls[m] = 1; tone[m] = 1
         if d == 'front':
             m = (cls == 12) & (np.abs(xx-heads.AX) > 3*heads.S); cls[m] = 1; tone[m] = 1

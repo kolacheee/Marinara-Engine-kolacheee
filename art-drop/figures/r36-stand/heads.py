@@ -1,6 +1,7 @@
 """Turn a Codex head drawing (edit of head-guide.png) into recolourable 48x64 head sprites per view,
 and paste them on the 3D body frames at the projected neck pivot."""
 import numpy as np, pickle
+from scipy import ndimage as ndi
 from PIL import Image
 import render, model, sheet
 from render import ramp
@@ -59,10 +60,31 @@ def fix_eyes(cls, tone, v):
         gy = y0 if (lab[y0, gx] == i) else ys[xs == gx].min() if (xs == gx).any() else y0
         cls[gy, gx] = 10
 
-def load_head(path):
+_GC = {}; DEBUG = '@'; LOST = {}; PHASE = {}
+def guide_cells(gpath):
+    if gpath not in _GC:
+        g = np.array(Image.open(gpath).convert('RGB')).astype(int); o = {}
+        for i, v in enumerate(VIEWS):
+            cell = g[Y0:Y0+WH*K, X0+i*WW*K:X0+(i+1)*WW*K].reshape(WH, K, WW, K, 3).transpose(0, 2, 1, 3, 4).reshape(WH, WW, K*K, 3)
+            fg = ~is_bg(cell); f = fg.mean(2) >= .5; m = np.zeros((WH, WW, 3), int)
+            for y, x in zip(*np.nonzero(f)): m[y, x] = np.median(cell[y, x][fg[y, x]], 0)
+            o[v] = (m, f)
+        _GC[gpath] = o
+    return _GC[gpath]
+
+def load_head(path, gpath='out/head-guide.png'):
     img = np.array(Image.open(path).convert('RGB').resize((1536, 1024), Image.BOX)).astype(int)
     dx, dy = drift(img)
     img = np.roll(img, (-dy, -dx), (0, 1))
+    # the drawing's own pixel grid rarely sits exactly on ours: slide by up to half a block to where blocks are
+    # purest, or every edge lands half in one block and half in the next (smeared eyes, ragged outlines)
+    reg = img[Y0:Y0+WH*K, X0:X0+3*WW*K]; best = None
+    for oy in range(-(K//2), K-K//2):
+        for ox in range(-(K//2), K-K//2):
+            b = np.roll(reg, (-oy, -ox), (0, 1)).reshape(WH, K, 3*WW, K, 3)
+            e = np.abs(b-np.median(b, (1, 3), keepdims=True)).sum()
+            if best is None or e < best[0]: best = (e, oy, ox)
+    img = np.roll(img, (-best[1], -best[2]), (0, 1)); PHASE[path] = best[1:]
     out = {}
     for i, v in enumerate(VIEWS):
         cell = img[Y0:Y0+WH*K, X0+i*WW*K:X0+(i+1)*WW*K].reshape(WH, K, WW, K, 3).transpose(0, 2, 1, 3, 4).reshape(WH, WW, K*K, 3)
@@ -79,44 +101,61 @@ def load_head(path):
             m0 = np.median(lum[face]); rel = lum/m0
             tone = np.where(cls == 1, np.where(rel > 1.1, 3, np.where(rel > .9, 2, np.where(rel > .72, 1, 0))), tone)
         cls[(cls == 12) & (yy0 > AY)] = 1
-        # jaw line: per column the first dark run at or below the pivot row, under face skin. It is kept as an
-        # outline and the cut between drawn head and body runs just below it (a flat cut loses the chin).
-        cut = np.full(WW, AY+S); jaw = np.zeros(cls.shape, bool)
+        # a pale grey pixel wedged between eye white and iris is eye white, not hair
+        nbw = np.zeros(cls.shape, bool); nbi = np.zeros(cls.shape, bool)
+        for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            nbw |= np.roll(cls == 10, (sy, sx), (0, 1)); nbi |= np.roll(cls == 11, (sy, sx), (0, 1))
+        cls[(cls == 2) & nbw & nbi & (lum > 170)] = 10
+        # The drawing is an edit of the guide, so the mannequin's body is whatever still matches the guide below
+        # the neck pivot and hangs together with the bottom of the cell. Everything else is drawn head and stays,
+        # pixel for pixel (cutting by rows or by outline rules lost chins, jaw corners, ears and hair tips).
+        gm, gf = guide_cells(gpath)[v]
+        dmin = np.full((WH, WW), 999)
+        for sy in (-1, 0, 1):
+            for sx in (-1, 0, 1):
+                dmin = np.minimum(dmin, np.where(np.roll(gf, (sy, sx), (0, 1)), np.abs(med-np.roll(gm, (sy, sx), (0, 1))).sum(2), 999))
+        same = filled & (dmin < 60); same[:AY] = False
+        # the drawn jaw line (first dark run under face skin, per column) shields the chin above it, also where
+        # the chin sits lower than the guide's; columns between found jaw columns take the interpolated row
         if face.any() and v != 'back':
+            cut = {}
             for x in range(WW):
-                for y in range(AY, AY+3*S+1):
+                for y in range(AY, AY+5*S+1):
                     if filled[y, x] and lum[y, x] < .62*m0 and cls[y-1, x] == 1 and cls[y, x] in (1, 9, 12):
                         y1 = y
                         while y1+1 < min(y+2*S, WH) and filled[y1+1, x] and lum[y1+1, x] < .62*m0: y1 += 1
-                        jaw[y:y1+1, x] = True; cut[x] = y1; break
-            cls[jaw] = 9
-        CUT = cut[None, :]*np.ones((WH, 1), int)
-        yy = np.arange(WH)[:, None]*np.ones((1, WW), int)
-        # drop the mannequin's body: skin below the chin, then dark pixels not touching kept art
-        keep = (cls > 0) & (cls != 9)
-        keep &= ~((cls == 1) & (yy > CUT))
-        nb = np.zeros_like(keep)
-        for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-            nb |= np.roll(keep, (sy, sx), (0, 1))
-        hb = np.zeros_like(keep)
-        for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-            hb |= np.roll(keep & np.isin(cls, (2, 5)), (sy, sx), (0, 1))
-        keep |= (cls == 9) & (hb | (nb & (yy <= AY+S)) | jaw)
-        # outlines and deep hair shadow are several pixels thick at this resolution: grow through dark pixels,
-        # but never along the mannequin's shoulders (dark next to dropped body skin, away from hair)
-        def near(m, r):
-            o = m.copy()
-            for _ in range(r):
-                p = o.copy()
-                for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): o |= np.roll(p, (sy, sx), (0, 1))
-            return o
-        body = (cls == 1) & (yy > CUT)
-        hairz = near(np.isin(cls, (2, 5)), 2*S)
-        ok = (cls == 9) & ((yy <= CUT) | hairz | ~near(body, 2*S))
-        for _ in range(3*S):
-            g = np.zeros_like(keep)
-            for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): g |= np.roll(keep, (sy, sx), (0, 1))
-            keep |= g & ok
+                        cut[x] = y1; break
+            if cut:
+                xs = sorted(cut); med_c = np.median([cut[x] for x in xs])
+                xs = [x for x in xs if abs(cut[x]-med_c) <= 3*S]
+                fx = [x for x in range(WW) if (cls[AY-S:AY+1, x] == 1).any() or xs[0] <= x <= xs[-1]]
+                for x in fx:      # np.interp holds the end values for face columns outside the found range
+                    same[:int(round(np.interp(x, xs, [cut[q] for q in xs])))+1, x] = False
+                if path.endswith(DEBUG): print(v, 'jaw', {x: cut[x] for x in xs}, 'face cols', fx[0], fx[-1])
+        # no squeezing through 1-2 px gaps in an outline
+        core = ndi.binary_erosion(same, np.ones((3, 3)))
+        lab, _n = ndi.label(core)
+        bot = np.unique(lab[-3]); body = np.isin(lab, bot[bot > 0])
+        body = ndi.binary_dilation(body, np.ones((3, 3)), iterations=2, mask=same)
+        keep = filled & ~body
+        # leftovers of the body edge: anything not joined to the head, and below the pivot thin skin/outline
+        # crumbs that hang on by a thread (opened away unless they are hair or accessory)
+        lab, _n = ndi.label(keep, structure=np.ones((3, 3)))
+        if _n > 1:
+            sz = ndi.sum(keep, lab, range(1, _n+1)); keep = lab == 1+int(np.argmax(sz))
+        jawrow = np.full(WW, AY+S)
+        if face.any() and v != 'back' and cut:
+            for x in fx: jawrow[x] = int(round(np.interp(x, xs, [cut[q] for q in xs])))
+        hair = keep & np.isin(cls, (2, 5))
+        low = keep & (np.arange(WH)[:, None] > jawrow[None, :]) & ~hair & gf
+        crumbs = low & ~ndi.binary_dilation(ndi.binary_opening(low, np.ones((3, 3))), np.ones((3, 3)), mask=low)
+        crumbs |= low & (np.arange(WH)[:, None] > jawrow[None, :]+2*S)      # drawn throat stubs: the body has the neck
+        crumbs &= ~(ndi.binary_dilation(hair, np.ones((3, 3)), iterations=2) & (cls == 9))    # hair outlines stay
+        keep &= ~crumbs
+        lab, _n = ndi.label(keep, structure=np.ones((3, 3)))
+        if _n > 1:
+            sz = ndi.sum(keep, lab, range(1, _n+1)); keep = lab == 1+int(np.argmax(sz))
+        LOST[(path, v)] = filled & ~keep & ~body
         cls[~keep] = 0
         if v != 'back' and S == 1: fix_eyes(cls, tone, v)
         out[v] = (cls, tone)
