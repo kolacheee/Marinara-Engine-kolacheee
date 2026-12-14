@@ -1,0 +1,92 @@
+"""Drawn outfit sheets (Codex edits of body-guide-*.png, colour-coded families) -> recolourable body frames."""
+import numpy as np, json, colorsys
+from PIL import Image
+import render, heads
+WW, WH, K, YTOP, Y0 = 48, 96, 8, 28, 128
+META = json.load(open('out/body-guide-meta.json'))
+REF_L = {3: [50, 86, 122, 170], 4: [44, 76, 116, 170], 5: [52, 92, 128, 190], 6: [46, 84, 120, 180], 7: [70, 122, 160, 215], 8: [140, 186, 221, 248]}
+
+def classify(rgb):
+    """-> mat (1 skin,3 main,4 second,5 accent,6 leather,7 metal,8 white,9 dark), tone 0..3"""
+    n = len(rgb); mat = np.zeros(n, int); tone = np.zeros(n, int)
+    hsv = np.array([colorsys.rgb_to_hsv(*(c/255.)) for c in rgb]) if n else np.zeros((0, 3))
+    h, s, v = hsv[:, 0]*360, hsv[:, 1], hsv[:, 2]; lum = rgb.mean(1)
+    dark = lum < 50
+    grey = (s < .13) & ~dark
+    skin = (h >= 10) & (h < 40) & (s < .72) & (s >= .13) & (v > .22)
+    mat[:] = 3
+    mat[(h >= 40) & (h < 75)] = 7
+    mat[(h >= 14) & (h < 40) & ~skin] = 7                      # dark/saturated orange-yellow = metal shadow
+    mat[(h >= 75) & (h < 160)] = 5
+    mat[(h >= 160) & (h < 205)] = 6
+    mat[(h >= 205) & (h < 275)] = 4
+    mat[skin] = 1; mat[grey] = 8; mat[dark] = 9
+    for m, ref in REF_L.items():
+        k = mat == m
+        tone[k] = np.argmin(np.abs(lum[k][:, None]-np.array(ref)[None]), 1)
+    k = mat == 1
+    if k.any():
+        rel = lum[k]/np.median(lum[k]); tone[k] = np.where(rel > 1.1, 3, np.where(rel > .9, 2, np.where(rel > .72, 1, 0)))
+    return mat, tone
+
+def drift(img, guide):
+    best = (1e18, 0, 0); g = ~heads.is_bg(guide); d = ~heads.is_bg(img)
+    ys = slice(Y0, Y0+300)                      # bald head band (boots and heels change the feet)
+    for dy in range(-16, 17, 2):
+        for dx in range(-16, 17, 2):
+            e = (np.roll(d, (-dy, -dx), (0, 1))[ys] ^ g[ys]).sum()
+            if e < best[0]: best = (e, dx, dy)
+    return best[1], best[2]
+
+def load_sheet(path, name):
+    """-> list of (mat, tone) per cell, 96x48 each"""
+    img = np.array(Image.open(path).convert('RGB').resize((1536, 1024), Image.BOX)).astype(int)
+    guide = np.array(Image.open(f'out/body-guide-{name}.png').convert('RGB')).astype(int)
+    dx, dy = drift(img, guide); img = np.roll(img, (-dy, -dx), (0, 1))
+    out = []
+    for i, (nx, ny) in enumerate(META[name]):
+        cell = img[Y0:Y0+WH*K, i*WW*K:(i+1)*WW*K].reshape(WH, K, WW, K, 3).transpose(0, 2, 1, 3, 4).reshape(WH, WW, K*K, 3)
+        fg = ~heads.is_bg(cell); filled = fg.mean(2) >= .5
+        med = np.zeros((WH, WW, 3), int)
+        for y, x in zip(*np.nonzero(filled)): med[y, x] = np.median(cell[y, x][fg[y, x]], 0)
+        mat, tone = classify(med.reshape(-1, 3)); mat = mat.reshape(WH, WW); tone = tone.reshape(WH, WW)
+        mat[~filled] = 0
+        lum = med.mean(2)
+        for _ in range(3):      # far-side skin drawn greyish: dull grey next to skin is skin in shadow
+            sk = np.zeros(mat.shape, bool)
+            for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): sk |= np.roll(mat == 1, (sy, sx), (0, 1))
+            m = (mat == 8) & (lum < 160) & sk
+            mat[m] = 1; tone[m] = 0
+        yy = np.arange(WH)[:, None]*np.ones((1, WW), int)
+        keep = (mat > 0) & (mat != 9) & ~((mat == 1) & (yy < ny-YTOP-1))     # drop the bald head
+        nb = np.zeros_like(keep)
+        for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): nb |= np.roll(keep, (sy, sx), (0, 1))
+        keep |= (mat == 9) & nb
+        mat[~keep] = 0
+        out.append((mat, tone))
+    return out, (dx, dy)
+
+def colour_body(cell, pal):
+    mat, tone = cell
+    img = np.zeros((128, 96, 4), np.uint8); win = img[YTOP:YTOP+WH, 24:72]
+    for m in (1, 3, 4, 5, 6, 7, 8):
+        for t in range(4): win[(mat == m) & (tone == t)] = (*pal[m][t+1], 255)
+    # dark lines take the outline colour of the commonest neighbouring material
+    ys, xs = np.nonzero(mat == 9)
+    for y, x in zip(ys, xs):
+        c = {}
+        for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (-1, -1), (1, -1), (-1, 1)):
+            yy, xx = y+sy, x+sx
+            if 0 <= yy < WH and 0 <= xx < WW and mat[yy, xx] not in (0, 9): c[mat[yy, xx]] = c.get(mat[yy, xx], 0)+1
+        win[y, x] = (*(pal[max(c, key=c.get)][0] if c else (36, 22, 31)), 255)
+    return img
+
+def figure(cell, npx, head, d, pal, eye):
+    img = colour_body(cell, pal)
+    hd = heads.colour_head(head[d], pal, eye)
+    y0, x0 = npx[1]-heads.AY, npx[0]-heads.AX
+    ys0, xs0 = max(0, -y0), max(0, -x0)
+    sub = hd[ys0:min(heads.WH, 128-y0), xs0:min(heads.WW, 96-x0)]
+    reg = img[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]]
+    m = sub[..., 3] > 0; reg[m] = sub[m]
+    return img
