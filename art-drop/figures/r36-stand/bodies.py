@@ -194,7 +194,11 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False):
     sub = hd[ys0:min(heads.WH, 128*S-y0), xs0:min(heads.WW, 96*S-x0)]
     reg = img[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]]
     pre = img.copy()
-    m = sub[..., 3] > 0; reg[m] = sub[m]
+    m = sub[..., 3] > 0
+    if head.get('_behind') and d != 'back':     # hair drawn complete (no body in the guide): below the jaw it hangs BEHIND the body
+        rows = (np.arange(ys0, ys0+sub.shape[0]) > heads.AY+S)[:, None]
+        m = m & ~(rows & (reg[..., 3] > 0))
+    reg[m] = sub[m]
     # the chin casts a 2 px shadow on the neck, so head and neck read as one form instead of two pasted parts
     hm = np.zeros(img.shape[:2], bool); hm[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]] = m
     for x in range(max(0, npx[0]-7), min(img.shape[1], npx[0]+8)):
