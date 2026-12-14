@@ -1,0 +1,63 @@
+1055c1055
+<   const mkChar = (name) => mkCharT(charTex[name], start);
+---
+>   const mkChar = (name) => { const t = charTex[name].clone(); t.needsUpdate = true; t.repeat.set(1 / 7, 1 / 3); t.offset.set(0, 2 / 3); const C = mkCharT(t, start); C.atlas = t; C.row = 0; C.lx = C.pos.x; C.ly = C.pos.y; return C; };
+1084c1084
+<     const rc = rngOf(seed * 53 + 11), NL = townTex.length, AW = 32 * NL;
+---
+>     const rc = rngOf(seed * 53 + 11), NLA = window.FOLK_NA || 14, NLK = window.FOLK_NK || 6, NL = NLA + NLK, AW = 32 * NL;
+1086,1088c1086,1087
+<     const atlas = new THREE.CanvasTexture(atlasC); atlas.magFilter = atlas.minFilter = THREE.NearestFilter; atlas.generateMipmaps = false; atlas.colorSpace = THREE.SRGBColorSpace;
+<     const redraw = () => { ag.clearRect(0, 0, AW, 48); townTex.forEach((t, i) => { if (t.image && t.image.width) ag.drawImage(t.image, i * 32, 0); }); atlas.needsUpdate = true; };
+<     redraw(); { let k = 0; const iv = setInterval(() => { redraw(); if (++k > 25) clearInterval(iv); }, 200); }
+---
+>     const atlas = new THREE.TextureLoader().load('assets/cx/spr/folk.png'); atlas.magFilter = atlas.minFilter = THREE.NearestFilter; atlas.generateMipmaps = false; atlas.colorSpace = THREE.SRGBColorSpace;
+>     
+1125c1124
+<         if (kid) hh.kids++; P_home.push(hm); P_work.push(work); P_role.push(kid ? 2 : role); P_third.push(Math.floor(rc() * 3)); P_look.push(Math.floor(rc() * NL)); P_sc.push(kid ? .82 / 1.15 : 1); P_spd.push(kid ? 1.9 : 1.0 + rc() * .45); P_jit.push(rc() * .75); } }
+---
+>         if (kid) hh.kids++; P_home.push(hm); P_work.push(work); P_role.push(kid ? 2 : role); P_third.push(Math.floor(rc() * 3)); P_look.push(kid ? NLA + Math.floor(rc() * NLK) : Math.floor(rc() * NLA)); P_sc.push(1); P_spd.push(kid ? 1.9 : 1.0 + rc() * .45); P_jit.push(rc() * .75); } }
+1136c1135
+<     const look = new Float32Array(n), flip = new Float32Array(n);
+---
+>     const look = new Float32Array(n), flip = new Float32Array(n), frm = new Float32Array(n * 2), rowF = new Uint8Array(n);
+1143c1142
+<     for (let i = 0; i < n; i++) { ox[i] = (rc() - .5) * .9; oy[i] = (rc() - .5) * .9; ph[i] = rc() * 6.28; face[i] = rc() < .5 ? 1 : -1; look[i] = P_look[i];
+---
+>     for (let i = 0; i < n; i++) { ox[i] = (rc() - .5) * .9; oy[i] = (rc() - .5) * .9; ph[i] = rc() * 6.28; face[i] = rc() < .5 ? 1 : -1; look[i] = P_look[i]; rowF[i] = rc() < .6 ? 0 : 1;
+1146,1148c1145,1147
+<     const w = 32 / 36 * 1.15, hgt = 48 / 36 * 1.15;
+<     const geo = new THREE.PlaneGeometry(w, hgt); geo.setAttribute('aLook', new THREE.InstancedBufferAttribute(look, 1)); const flipA = new THREE.InstancedBufferAttribute(flip, 1); flipA.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aFlip', flipA);
+<     const patch = (m) => { m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('void main() {', 'attribute float aLook; attribute float aFlip;\nvoid main() {').replace('#include <uv_vertex>', `#include <uv_vertex>
+---
+>     const hgt = 2.1, w = hgt * .75;
+>     const geo = new THREE.PlaneGeometry(w, hgt); geo.setAttribute('aLook', new THREE.InstancedBufferAttribute(look, 1)); const flipA = new THREE.InstancedBufferAttribute(flip, 1); flipA.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aFlip', flipA); const frmA = new THREE.InstancedBufferAttribute(frm, 2); frmA.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aFr', frmA);
+>     const patch = (m) => { m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('void main() {', 'attribute float aLook; attribute float aFlip; attribute vec2 aFr;\nvoid main() {').replace('#include <uv_vertex>', `#include <uv_vertex>
+1150c1149
+< vMapUv.x = (mix(vMapUv.x, 1. - vMapUv.x, aFlip) + aLook) / ${NL}.;
+---
+> vMapUv = vec2((mix(vMapUv.x, 1. - vMapUv.x, aFlip) + aFr.x) / 7., ((vMapUv.y + 2. - aFr.y) / 3. + ${NL}. - 1. - aLook) / ${NL}.);
+1153c1152
+< vEmissiveMapUv.x = (mix(vEmissiveMapUv.x, 1. - vEmissiveMapUv.x, aFlip) + aLook) / ${NL}.;
+---
+> vEmissiveMapUv = vec2((mix(vEmissiveMapUv.x, 1. - vEmissiveMapUv.x, aFlip) + aFr.x) / 7., ((vEmissiveMapUv.y + 2. - aFr.y) / 3. + ${NL}. - 1. - aLook) / ${NL}.);
+1187c1186
+<             moving = !pb; if (vx < -.05) face[i] = -1; else if (vx > .05) face[i] = 1; } }
+---
+>             moving = !pb; if (vx < -.05) face[i] = -1; else if (vx > .05) face[i] = 1; rowF[i] = Math.abs(vx) >= Math.abs(vy) * .8 ? 1 : vy > 0 ? 0 : 2; } }
+1192c1191
+<         outside++; flip[i] = face[i] < 0 ? 1 : 0;
+---
+>         outside++; flip[i] = rowF[i] === 1 && face[i] < 0 ? 1 : 0; frm[i * 2] = moving ? 3 + Math.floor(clockC * 6.5 * P_spd[i] + ph[i]) % 4 : (clockC * .9 + ph[i] * 3) % 4 < .16 ? 2 : Math.floor(clockC * 1.3 + ph[i]) % 2; frm[i * 2 + 1] = rowF[i];
+1194c1193
+<         const s = P_sc[i], bob = moving ? Math.abs(Math.sin(clockC * 10 + ph[i])) * .035 : 0;
+---
+>         const s = P_sc[i], bob = 0;
+1197c1196
+<       mesh.instanceMatrix.needsUpdate = true; blobs.instanceMatrix.needsUpdate = true; flipA.needsUpdate = true; };
+---
+>       mesh.instanceMatrix.needsUpdate = true; blobs.instanceMatrix.needsUpdate = true; flipA.needsUpdate = true; frmA.needsUpdate = true; };
+1384c1383
+<   W.party.forEach((C, i) => { const gy = W.hAt(C.pos.x, C.pos.y); C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + (C.moving ? Math.abs(Math.sin(clock * 14 + i)) * .045 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); });
+---
+>   W.party.forEach((C, i) => { const gy = W.hAt(C.pos.x, C.pos.y); if (C.atlas) { const dx = C.pos.x - C.lx, dy = C.pos.y - C.ly; if (Math.hypot(dx, dy) > 1e-4) { if (Math.abs(dx) >= Math.abs(dy) * .8) { C.row = 1; C.m.scale.x = dx < 0 ? -1 : 1; } else { C.row = dy > 0 ? 0 : 2; C.m.scale.x = 1; } } C.lx = C.pos.x; C.ly = C.pos.y; C.atlas.offset.set((C.moving ? 3 + Math.floor(clock * 6.5 + i * .5) % 4 : (clock * .9 + i * 1.7) % 4 < .16 ? 2 : Math.floor(clock * 1.3 + i * .37) % 2) / 7, (2 - C.row) / 3); } C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + (C.moving && !C.atlas ? Math.abs(Math.sin(clock * 14 + i)) * .045 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); });
