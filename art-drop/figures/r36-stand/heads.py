@@ -3,7 +3,7 @@ and paste them on the 3D body frames at the projected neck pivot."""
 import numpy as np, pickle
 from scipy import ndimage as ndi
 from PIL import Image
-import render, model, sheet
+import render, model, sheet, lattice
 from render import ramp
 S = 2          # art kept at double resolution and rendered down in the game (faces lose their charm at 1x)
 WW, WH, AX, AY, K, X0, Y0 = 48*S, 64*S, 24*S, 44*S, 10//S, 48, 192
@@ -76,23 +76,10 @@ def load_head(path, gpath='out/head-guide.png'):
     img = np.array(Image.open(path).convert('RGB').resize((1536, 1024), Image.BOX)).astype(int)
     dx, dy = drift(img)
     img = np.roll(img, (-dy, -dx), (0, 1))
-    # the drawing's own pixel grid rarely sits exactly on ours: slide by up to half a block to where blocks are
-    # purest, or every edge lands half in one block and half in the next (smeared eyes, ragged outlines)
-    reg = img[Y0:Y0+WH*K, X0:X0+3*WW*K]; best = None
-    for oy in range(-(K//2), K-K//2):
-        for ox in range(-(K//2), K-K//2):
-            b = np.roll(reg, (-oy, -ox), (0, 1)).reshape(WH, K, 3*WW, K, 3)
-            e = np.abs(b-np.median(b, (1, 3), keepdims=True)).sum()
-            if best is None or e < best[0]: best = (e, oy, ox)
-    img = np.roll(img, (-best[1], -best[2]), (0, 1)); PHASE[path] = best[1:]
     out = {}
     for i, v in enumerate(VIEWS):
-        cell = img[Y0:Y0+WH*K, X0+i*WW*K:X0+(i+1)*WW*K].reshape(WH, K, WW, K, 3).transpose(0, 2, 1, 3, 4).reshape(WH, WW, K*K, 3)
-        fg = ~is_bg(cell)
-        filled = fg.mean(2) >= .5
-        med = np.zeros((WH, WW, 3), int)
-        for y, x in zip(*np.nonzero(filled)):
-            med[y, x] = np.median(cell[y, x][fg[y, x]], 0)
+        # read the drawing on its own pixel grid (see lattice.py), anchored on the neck pivot
+        med, filled, _ = lattice.sample(img, is_bg, X0+i*WW*K, Y0, WW*K, WH*K, K, (X0+i*WW*K+AX*K+K//2, Y0+AY*K+K//2), (WH, WW), (AX, AY))
         cls, tone = classify(med.reshape(-1, 3)); cls = cls.reshape(WH, WW); tone = tone.reshape(WH, WW)
         cls[~filled] = 0
         lum = med.mean(2); yy0 = np.arange(WH)[:, None]*np.ones((1, WW), int)
@@ -111,8 +98,8 @@ def load_head(path, gpath='out/head-guide.png'):
         # pixel for pixel (cutting by rows or by outline rules lost chins, jaw corners, ears and hair tips).
         gm, gf = guide_cells(gpath)[v]
         dmin = np.full((WH, WW), 999)
-        for sy in (-1, 0, 1):
-            for sx in (-1, 0, 1):
+        for sy in (-2, -1, 0, 1, 2):
+            for sx in (-2, -1, 0, 1, 2):
                 dmin = np.minimum(dmin, np.where(np.roll(gf, (sy, sx), (0, 1)), np.abs(med-np.roll(gm, (sy, sx), (0, 1))).sum(2), 999))
         same = filled & (dmin < 60); same[:AY] = False
         # the drawn jaw line (first dark run under face skin, per column) shields the chin above it, also where

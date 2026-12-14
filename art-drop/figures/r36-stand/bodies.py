@@ -2,7 +2,7 @@
 from scipy import ndimage as ndi
 import numpy as np, json, colorsys
 from PIL import Image
-import render, heads
+import render, heads, lattice
 S = heads.S
 WW, WH, K, YTOP, Y0 = 48*S, 96*S, 8//S, 28*S, 128
 META = {k: [(x*S, y*S) for x, y in v] for k, v in json.load(open('out/body-guide-meta.json')).items()}
@@ -50,10 +50,7 @@ def load_sheet(path, name):
     dx, dy = drift(img, guide, max(0, (META[name][0][1]-YTOP-34*S)*K)); img = np.roll(img, (-dy, -dx), (0, 1))
     out = []
     for i, (nx, ny) in enumerate(META[name]):
-        cell = img[Y0:Y0+WH*K, i*WW*K:(i+1)*WW*K].reshape(WH, K, WW, K, 3).transpose(0, 2, 1, 3, 4).reshape(WH, WW, K*K, 3)
-        fg = ~heads.is_bg(cell); filled = fg.mean(2) >= .5
-        med = np.zeros((WH, WW, 3), int)
-        for y, x in zip(*np.nonzero(filled)): med[y, x] = np.median(cell[y, x][fg[y, x]], 0)
+        med, filled, _ = lattice.sample(img, heads.is_bg, i*WW*K, Y0, WW*K, WH*K, K, (i*WW*K+(nx-24*S)*K+K//2, Y0+(ny-YTOP)*K+K//2), (WH, WW), (nx-24*S, ny-YTOP))
         mat, tone = classify(med.reshape(-1, 3)); mat = mat.reshape(WH, WW); tone = tone.reshape(WH, WW)
         mat[~filled] = 0
         lum = med.mean(2)
