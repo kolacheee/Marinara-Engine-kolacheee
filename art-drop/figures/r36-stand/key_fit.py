@@ -23,6 +23,22 @@ def trim(h, cut=True, neck=False):
         if neck:      # the painted shadow under the jaw is reddish and reads as lip colour: it is skin in shadow, not a hole
             sh = (np.arange(heads.WH)[:,None] > heads.AY) & (cls==12)
             tone = tone.copy(); cls[sh] = 1; tone[sh] = 1
+        if neck:      # stray dots painted inside the neck: tiny non-skin specks fully surrounded by neck skin become skin
+            nb = np.arange(heads.WH)[:,None] > heads.AY
+            lab_, n_ = ndi.label((cls != 1) & (cls > 0) & nb)
+            for j_ in range(1, n_+1):
+                c_ = lab_ == j_
+                if c_.sum() > 6: continue
+                ring = ndi.binary_dilation(c_, np.ones((3,3))) & ~c_
+                if (cls[ring] == 1).all():
+                    cls[c_] = 1; tone[c_] = int(np.median(tone[ring]))
+            for t_ in range(0, 5):           # same for specks of a different skin tone
+                lab_, n_ = ndi.label((cls == 1) & (tone == t_) & nb)
+                for j_ in range(1, n_+1):
+                    c_ = lab_ == j_
+                    if c_.sum() > 6: continue
+                    ring = ndi.binary_dilation(c_, np.ones((3,3))) & ~c_
+                    if (cls[ring] == 1).all() and len(set(tone[ring].tolist())) == 1: tone[c_] = tone[ring][0]
         cls[below & (cls==12)] = 0
         if v == 'back': cls[cls==12] = 0
         if v == 'back' and not neck: cls[below & np.isin(cls,(1,10,11))] = 0
