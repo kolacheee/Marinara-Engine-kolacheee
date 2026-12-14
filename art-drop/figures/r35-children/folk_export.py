@@ -21,7 +21,7 @@ kc = [(h, o) for h in KH for o in KO]; rnd.shuffle(kc)
 A = np.zeros((384*(N+NK), 672, 4), np.uint8); used = []
 for n in range(N+NK):
     h, o = combos[n % len(combos)] if n < N else kc[(n-N) % len(kc)]
-    sk = rnd.choice(SKIN); ha = rnd.choice(HAIR); ma = rnd.choice(MAIN)
+    sk = rnd.choice(SKIN); ha = rnd.choice(HAIR if n < N else [c for c in HAIR if c not in ('#d8cdb4', '#8e8e96')]); ma = rnd.choice(MAIN)
     se = rnd.choice([c for c in SEC if c != ma]); ac = rnd.choice(ACC)
     r34.CH['_'] = dict(head=h, o=o, p=pal(sk, ha, ma, se, ac, lea=rnd.choice(LEA)), eye=rnd.choice(EYE))
     for r, (v, s) in enumerate([(0, 'walk-front'), (1, 'walk-side'), (2, 'walk-back')]):
