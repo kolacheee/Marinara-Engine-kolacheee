@@ -18,7 +18,9 @@ def guide_mask():
             _G[v] = (r > 150) & (g > 130) & (b < 110)
     return _G
 def face(n):
-    h = key_fit.trim(heads.load_head_key(D+n+'.png'), cut=False, neck=True)
+    h = heads.load_head_key(D+n+'.png', key=heads.is_key_strict)
+    c, t = h['back']; t = np.where(c == 12, 1, t); c = np.where(c == 12, 1, c); h['back'] = (c, t)     # bald back: reddish shadow is skin, not lips
+    h = key_fit.trim(h, cut=False, neck=True)
     for v in ('front', 'side'):     # the tool's skin shadow is close to the lip colour: only what sits at the mouth is lip
         cls, tone = h[v][:2]; cls = cls.copy(); tone = tone.copy(); lab, k = ndi.label(cls == 12)
         for j in range(1, k+1):

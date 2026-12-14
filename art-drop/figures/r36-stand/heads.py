@@ -210,12 +210,16 @@ def is_key(a):
     return (b < .42*g) & (g > .68*r) & (g < 1.1*r) & (r > 80)
 
 WHK = 160      # key heads: taller window, long hair runs past the old 128 rows (n3 tails were clipped)
-def load_head_key(path, WH=None):
-    WH = WH or WHK
+def is_key_strict(a):
+    """bald face sheets: tan skin shadow sits close to the loose key test, so only the saturated yellow/olive counts"""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    return (b < .25*g) & (g > .68*r) & (g < 1.1*r) & (r > 80)
+def load_head_key(path, WH=None, key=None):
+    WH = WH or WHK; key = key or is_key
     """Head drawn on the key-colour guide (r37): everything that is neither backdrop nor key colour is the head."""
     img = np.array(Image.open(path).convert('RGB').resize((1536, 1024), Image.BOX)).astype(int)
     out = {}
-    nb = lambda a: is_bg(a) | is_key(a)
+    nb = lambda a: is_bg(a) | key(a)
     for i, v in enumerate(VIEWS):
         med, filled, _ = lattice.sample(img, nb, X0+i*WW*K, Y0, WW*K, WH*K, K, (X0+i*WW*K+AX*K+K//2, Y0+AY*K+K//2), (WH, WW), (AX, AY))
         cls, tone = classify(med.reshape(-1, 3)); cls = cls.reshape(WH, WW); tone = tone.reshape(WH, WW)
