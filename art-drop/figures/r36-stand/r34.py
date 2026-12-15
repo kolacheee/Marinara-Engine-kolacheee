@@ -104,10 +104,12 @@ CH = {
  'k': dict(head='kh2', o='k2', p=pal('#c98d5e', '#2e2a33', '#3f5f7a', '#7a4a3a', '#d1a038', lea='#5a3d2c'), eye=(70, 130, 210)),
 }
 VIEW = {'idle': ('front', 'side', 'back'), 'stand': ('front', 'side', 'back'), 'walk-side': ('side',)*4, 'walk-front': ('front',)*4, 'walk-back': ('back',)*4}
-TALL_NECK = 0      # (set to 0 once the BRIEF12 tall sheets, drawn on the legs-only guide, replace codex39b's) art px: the tall guide stretched the neck with the rest of the body (pin r39: 'the neck size shouldn't
-                   # change between heights, increase leg length instead'): the head sits this much lower, the shins grow
-SEAT_SIDE_DROP = {'seat-o3': 3, 'seat-o4': 1} # art px (pin r41): seated SIDE views showed ~10 art px of bare neck vs ~6 standing (the drawn seated collars sit
-                   # lower than the guide's shoulders in profile): the head sits this much lower there
+TALL_NECK = 2      # art px (pin r41 'taller bodies still have something weird going on with the necks'): on the BRIEF12 legs-only tall guide the
+                   # drawn collars still sit ~2 art px below the head pivot, so the bare neck read long and thin: the head sits this much lower and
+                   # the shins grow by as much, so the figure keeps its height (earlier, pin r39: 'increase leg length instead')
+SHORT_NECK = 2     # art px (same pin, short bodies): the neck read ~2 art px long there too: the head sits this much lower (no leg change)
+SEAT_SIDE_DROP = {'seat-o3': 5, 'seat-o4': 4} # art px (pins r41 'wheelchair users necks are weird'): seated SIDE views showed several art px more bare neck
+                   # than standing (the drawn seated collars sit lower than the guide's shoulders in profile): the head sits this much lower there
 SEAT_LIFT = 0      # art px (pin r40): on the seated guides the jaw rested on the collar (no neck): the head sits this much higher
 def longer_legs(img, n):
     """stretch the shins by n px: everything above mid-shin moves up n px, the band just above mid-shin is drawn twice"""
@@ -121,6 +123,7 @@ def get(c, s, i, breath=0, blink=False):
     sw = 0 if s in ('idle', 'stand') else ((-1, 0, -1, 0) if d == 'side' else (-1, 0, 1, 0))[i]
     npx = bodies.META[meta_name(k['o'], s)][i]; tall = k['o'].startswith('tall-')
     if tall: npx = (npx[0], npx[1]+TALL_NECK*bodies.S) + tuple(npx[2:])
+    if k['o'].startswith('short-'): npx = (npx[0], npx[1]+SHORT_NECK*bodies.S) + tuple(npx[2:])
     if k['o'].startswith('seat-'): npx = (npx[0], npx[1]-(SEAT_LIFT-(SEAT_SIDE_DROP.get(k['o'], 0) if d == 'side' else 0))*bodies.S) + tuple(npx[2:])
     img = bodies.figure(B[(k['o'], s)][i], npx, H[k['head']], d, k['p'], k['eye'], sw, breath, blink, [P[s][i] for P in k.get('props', ()) if s in P])
     return longer_legs(img, TALL_NECK*bodies.S) if tall else img
