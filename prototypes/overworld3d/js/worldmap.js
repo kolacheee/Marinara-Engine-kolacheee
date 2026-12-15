@@ -147,7 +147,9 @@ export function buildWorldMap(data) {
     if (!unitOk(cx, cz)) { let best = null;
       for (let r = 1; r < 10 && !best; r++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) if (Math.max(Math.abs(dx), Math.abs(dz)) === r && unitOk(cx + dx, cz + dz)) { const d = Math.hypot(dx, dz); if (!best || d < best[2]) best = [cx + dx, cz + dz, d]; }
       if (best) [cx, cz] = best; }
-    const want = AREA[Math.min(4, s.rank)], units = [], heap = [[0, cx, cz]], done = new Set();
+    // modern towns sprawl: each named neighbourhood adds ground (suburbs), up to three times the usual footprint
+    const kids = data.family === 'modern' || data.family === 'scifi' ? data.places.filter((p) => p.parentId === s.id && p.rank === undefined && !p.site).length : 0;
+    const want = Math.round(AREA[Math.min(4, s.rank)] * Math.min(3, 1 + kids * .28)), units = [], heap = [[0, cx, cz]], done = new Set();
     const r0 = rng(strSeed(s.id) ^ seed);
     const wob = (ux, uz) => vnoise(ux * .35, uz * .35, strSeed(s.id)) * 1.6;
     while (heap.length && units.length < want) {

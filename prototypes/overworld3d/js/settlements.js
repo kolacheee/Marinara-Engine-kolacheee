@@ -40,7 +40,8 @@ function planOne(W, s) {
   let M = s.centre, best = -1;
   for (let j = 0; j < L.h; j += 2) for (let i = 0; i < L.w; i += 2) { const k = j * L.w + i; if (!inside[k]) continue; const x = x0 + (i + .5) / S, z = z0 + (j + .5) / S;
     const v = Math.min(dIn[k], 2.2 + rank * .4) - Math.hypot(x - s.centre[0], z - s.centre[1]) * .25; if (v > best) { best = v; M = [x, z]; } }
-  const walled = rank >= 2 && s.units.length >= 30, walledPre = walled;
+  const ST = STYLES[styleOf(W.data.family)];
+  const walled = !ST?.noWalls && rank >= 2 && s.units.length >= 30, walledPre = walled;
   const margin = walled ? .55 : .12;
   // ---- main streets: each way that ends here comes in from the footprint's edge to the market
   const streets = [];
@@ -107,13 +108,15 @@ function planOne(W, s) {
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const px = x0 + (i + .5) / S, pz = z0 + (j + .5) / S; let t = ((px - ax) * dx + (pz - az) * dz) / l2; t = Math.max(0, Math.min(1, t));
       const d = Math.hypot(px - ax - dx * t, pz - az - dz * t) - st.hw, k = j * L.w + i; if (d < sd[k]) sd[k] = d; }
   }
-  if (plazaR) for (let j = 0; j < L.h; j++) for (let i = 0; i < L.w; i++) { const px = x0 + (i + .5) / S, pz = z0 + (j + .5) / S, d = Math.hypot(px - M[0], pz - M[1]) - plazaR; const k = j * L.w + i; if (d < sd[k]) sd[k] = d; }
+  if (plazaR) for (let j = 0; j < L.h; j++) for (let i = 0; i < L.w; i++) { const px = x0 + (i + .5) / S, pz = z0 + (j + .5) / S, d0 = Math.hypot(px - M[0], pz - M[1]) - plazaR, d = ST?.plaza === 'paved' ? Math.max(d0, .03) : d0; const k = j * L.w + i; if (d < sd[k]) sd[k] = d; }
   // paved streets in towns and cities; earth lanes in villages and hamlets (drawn as roads)
   for (let j = 0; j < L.h; j++) for (let i = 0; i < L.w; i++) { const k = j * L.w + i, gi = Math.floor((x0 + (i + .5) / S) * S), gj = Math.floor((z0 + (j + .5) / S) * S); if (gi < 0 || gj < 0 || gi >= W.NW || gj >= W.NH) continue;
     const gk = gj * W.NW + gi, d = sd[k] + .22;   // ground shader draws setts where street < .22
     if (!inside[k] && sd[k] > 0) continue;
-    if (inside[k]) W.street[gk] = Math.min(W.street[gk], 3);
-    if (rank >= 2) W.street[gk] = Math.min(W.street[gk], d); else W.roadF.d[gk] = Math.min(W.roadF.d[gk], sd[k] + .3 - .02); }
+    if (inside[k] && !(ST?.lot && sd[k] > 1.5)) W.street[gk] = Math.min(W.street[gk], 3);
+    if (rank >= 2) W.street[gk] = Math.min(W.street[gk], d); else W.roadF.d[gk] = Math.min(W.roadF.d[gk], sd[k] + .3 - .02);
+    // downtown (modern): paved and parking between the blocks, past the sidewalk
+    if (inside[k] && ST?.zoneOf && W.street[gk] >= .3 && ST.zoneOf(Math.hypot(x0 + (i + .5) / S - M[0], z0 + (j + .5) / S - M[1]), rank) < 2) W.street[gk] = 3.85; }
   s.plan = { reserved, L, inside, dIn, din, sd, M, streets, walled, margin, plazaR, mainAng, entries, R, li };
 }
 
@@ -155,7 +158,7 @@ function buildOne(W, s, K, o) {
   // a house: body (plaster or timber), corner posts and a beam (timber-framed), gable roof, chimney, windows
   let houses = 0;
   const house = (cx, cz, ang, w, d, storeys, rk = roofKey(), seed = 0) => {
-    if (ST) { ST.house(K, new Frame(cx, y0, cz, -ang), w, d, storeys, { R, winter, seed, roof: ST.roofs(), rank }); houses++; return; }
+    if (ST) { ST.house(K, new Frame(cx, y0, cz, -ang), w, d, storeys, { R, winter, seed, roof: ST.roofs(), rank, zone: ST.zoneOf?.(Math.hypot(cx - M[0], cz - M[1]), rank) }); houses++; return; }
     const F = new Frame(cx, y0, cz, -ang), sh = .26, h = storeys * sh + .06;
     const wall = PLASTER[Math.floor(R() * PLASTER.length)], timber = R() < (rank >= 3 ? .35 : .55);
     box(K, F, wall, w, h, d, 0, -.05, 0);
@@ -197,19 +200,21 @@ function buildOne(W, s, K, o) {
     const [ax, az] = st.pts[q], [bx, bz] = st.pts[q + 1], len = Math.hypot(bx - ax, bz - az), ang = Math.atan2(bz - az, bx - ax);
     for (const side of [1, -1]) { let t = .1;
       while (t < len) {
-        const w = hW * (.8 + R() * .55), d = hD * (.85 + R() * .35), back = st.hw + .06 + d / 2;
+        const lt = ST?.lot?.(Math.hypot(ax + (bx - ax) * t / len - M[0], az + (bz - az) * t / len - M[1]), rank, R);
+        const w = lt ? lt.w : hW * (.8 + R() * .55), d = lt ? lt.d : hD * (.85 + R() * .35), back = st.hw + (lt ? lt.back : .06) + d / 2;
         const px = ax + (bx - ax) * (t + w / 2) / len, pz = az + (bz - az) * (t + w / 2) / len;
         const nx = -Math.sin(ang) * side, nz = Math.cos(ang) * side, cx = px + nx * back, cz = pz + nz * back;
         // the front faces the street: local +z points toward it
         const face = Math.atan2(-nz, -nx) - Math.PI / 2;
         if (rank === 0 && R() < .3) { t += w * .9; continue; }            // villages lie loose
-        if (fits(cx, cz, w, d, face, rank >= 2 ? .005 : .03)) { mark(cx, cz, w, d, face, rank >= 2 ? .005 : .07); house(cx, cz, face, w, d, storeysOf(), undefined, Math.floor(R() * 9)); t += w + (rank >= 3 ? .015 : rank === 2 ? .03 + R() * .08 : .08 + R() * .18); }
+        if (fits(cx, cz, w, d, face, lt ? .004 : rank >= 2 ? .005 : .03, lt ? .02 : .04)) { mark(cx, cz, w, d, face, lt ? .004 : rank >= 2 ? .005 : .07); house(cx, cz, face, w, d, lt ? lt.storeys : storeysOf(), undefined, Math.floor(R() * 9)); t += w + (lt ? lt.gap : rank >= 3 ? .015 : rank === 2 ? .03 + R() * .08 : .08 + R() * .18); }
         else t += .12;
       } }
   }
   // back-fill: cities fill their blocks' insides with smaller buildings; villages get a few farmsteads
   if (rank >= 2) for (let k = 0; k < (rank - 1) * 260; k++) {
     const a = R() * 6.283, r = R() * 7, cx = M[0] + Math.cos(a) * r, cz = M[1] + Math.sin(a) * r, w = hW * (.7 + R() * .4), d = hD * (.7 + R() * .3), ang = P.mainAng + (R() < .5 ? 0 : Math.PI / 2);
+    if (ST?.lot && ST.zoneOf(Math.hypot(cx - M[0], cz - M[1]), rank) === 2) continue;
     if (fits(cx, cz, w, d, ang, .02, .1)) { mark(cx, cz, w, d, ang, .02); house(cx, cz, ang, w, d, Math.max(1, storeysOf() - 1)); }
   }
   if (rank <= 1) for (let k = 0; k < (rank + 1) * 80; k++) {
@@ -217,6 +222,12 @@ function buildOne(W, s, K, o) {
     let bestA = 0, bd = 9; for (let q = 0; q < 8; q++) { const qa = q * Math.PI / 4, v = sdAt(cx + Math.cos(qa) * .6, cz + Math.sin(qa) * .6); if (v < bd) { bd = v; bestA = qa; } }
     if (bd > 1.2) continue; const ang = bestA - Math.PI / 2;
     if (fits(cx, cz, w, d, ang, .12, .08)) { mark(cx, cz, w, d, ang, .12); house(cx, cz, ang, w, d, 1); }
+  }
+  // street furniture along every street (modern: lamp posts on the sidewalk)
+  if (ST?.lamp) for (const st of P.streets) for (let q = 0; q < st.pts.length - 1; q++) {
+    const [ax, az] = st.pts[q], [bx, bz] = st.pts[q + 1], len = Math.hypot(bx - ax, bz - az), ang = Math.atan2(bz - az, bx - ax);
+    for (let t = .4; t < len; t += 1.1) for (const side of [1, -1]) { const nx = -Math.sin(ang) * side, nz = Math.cos(ang) * side, x = ax + (bx - ax) * t / len + nx * (st.hw + .05), z = az + (bz - az) * t / len + nz * (st.hw + .05);
+      if (din(x, z) < .1 || W.isWater(x, z) || overlaps(corners(x, z, .05, .05, 0))) continue; ST.lamp(K, new Frame(x, y0, z, -Math.atan2(-nz, -nx))); }
   }
   // the walls with their towers and gates
   if (P.walled) decor.walls(W, s, K, { y0, rank, winter, style: ST });

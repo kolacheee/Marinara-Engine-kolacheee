@@ -325,6 +325,20 @@ layer('cracked', cracked(81, (128, 110, 88)))
 layer('rubbleground', slabs(82, (122, 120, 114)))
 layer('toxicmud', dirt(83, (78, 84, 52)))
 
+# modern and cyberpunk town ground: Codex's pixel tiles (codex/modern, codex/cyber), repeated to the layer size
+def tiled(path):
+    a = np.asarray(Image.open(path).convert('RGB')); h, w = a.shape[:2]
+    return np.tile(a, (N // h, N // w, 1))
+import os
+_CX = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'codex')
+layer('asphalt', tiled(f'{_CX}/modern/modern_asphalt.png'))
+layer('sidewalk', (tiled(f'{_CX}/modern/modern_sidewalk.png') * np.array([.8, .82, .85])).astype(np.uint8))
+_lawn = tiled(f'{_CX}/modern/modern_lawn.png')
+layer('lawn@summer', _lawn); layer('lawn@spring', _lawn); layer('lawn@autumn', autumnize(_lawn.copy(), .35)); layer('lawn@winter', winterize(_lawn.copy(), 84))
+layer('parking', tiled(f'{_CX}/modern/modern_parking.png'))
+layer('wetasphalt', tiled(f'{_CX}/cyber/cyber_asphalt_wet.png'))
+layer('grate', tiled(f'{_CX}/cyber/cyber_grate.png'))
+
 names = [n for n, _ in LAYERS]
 atlas = np.concatenate([im for _, im in LAYERS], axis=0)
 Image.fromarray(atlas).save(f'{OUT}/ground.png')

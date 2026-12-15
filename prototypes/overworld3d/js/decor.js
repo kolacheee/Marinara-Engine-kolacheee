@@ -119,7 +119,7 @@ export function palisade(W, s, K, o) {
 // ---- inside the footprint: market stalls, wells, inns
 export function inside(W, s, K, o) {
   const { M, R } = o;
-  if (o.rank >= 2 || o.tags.has('market')) {
+  if (o.style?.stalls !== false && (o.rank >= 2 || o.tags.has('market'))) {
     const n = o.rank >= 2 ? 4 + o.rank * 2 : 3, cloths = ['cloth_red', 'cloth_teal', 'cloth_linen'];
     for (let i = 0; i < n; i++) { const a = i / n * 6.283 + R() * .3, r = (s.plan.plazaR || .7) * (.45 + R() * .35), x = M[0] + Math.cos(a) * r, z = M[1] + Math.sin(a) * r, f = new Frame(x, o.y0, z, -a);
       box(K, f, 'wood', .26, .1, .16, 0, 0, 0); for (const sx of [-1, 1]) box(K, f, 'wood', .02, .22, .02, sx * .12, 0, -.07);
@@ -146,7 +146,7 @@ export function boat(K, x, z, ang, size = 1, sail = true, seed = 0) {
 }
 export function outside(W, s, K, o) {
   const { R, tags } = o;
-  const port = tags.has('port') && s.shore;
+  const port = (tags.has('port') || tags.has('harbor')) && s.shore;
   if (port) {
     // piers from the footprint's waterside units straight out over the water
     const cands = [];
@@ -166,6 +166,7 @@ export function outside(W, s, K, o) {
     for (let t = 0; t < pc.length * 3 && piers.length < want; t++) { const c = pc[Math.floor(R() * pc.length)]; if (piers.some((p) => Math.hypot(p[0] - c[0], p[1] - c[1]) < 2)) continue; piers.push(c); }
     piers.forEach(([x, z, dx, dz, L], i) => {
       L = Math.min(L, PL); const ang = Math.atan2(dz, dx), f = new Frame(x, 0, z, -ang), back = (cands.find((c) => c[0] === x && c[1] === z)?.[5] || 0) + .3;
+      if (o.style?.harbour) { o.style.harbour(K, f, L, back, R, o.rank, i); return; }
       box(K, f, 'board', L + back, .04, .22, (L - back) / 2, .1, 0);
       for (let t = .2; t < L; t += .35) for (const sz of [-1, 1]) cyl(K, f, 'wood', .022, .022, .55, t, -.4, sz * .1, 5);
       // boats moored along it
@@ -173,12 +174,12 @@ export function outside(W, s, K, o) {
     });
     // ships at anchor off a city's port, a lighthouse on its point
     if (o.rank >= 2 && cands.length) for (let k = 0; k < o.rank - 1; k++) { const c = cands[Math.floor(R() * cands.length)], dist = 2.5 + R() * 1.5, bx = c[0] + c[2] * dist + (R() - .5), bz = c[1] + c[3] * dist + (R() - .5);
-      if (W.isWater(bx, bz) && W.heightAt(bx, bz) < -.4) boat(K, bx, bz, R() * 6.28, 1.6 + R() * .4, true, k); }
+      if (W.isWater(bx, bz) && W.heightAt(bx, bz) < -.4) { if (o.style?.ship) o.style.ship(K, bx, bz, R() * 6.28, .9 + R() * .3); else boat(K, bx, bz, R() * 6.28, 1.6 + R() * .4, true, k); } }
     if (o.rank >= 3 && cands.length && o.style?.lighthouse !== false) { const c = cands.reduce((a, b) => (b[4] > a[4] ? b : a)); const f = new Frame(c[0] - c[2] * .4, o.y0, c[1] - c[3] * .4, 0);
       W.taken.push([c[0] - c[2] * .4, c[1] - c[3] * .4, .4]); cyl(K, f, 'plaster_white', .2, .15, 1.3, 0, 0, 0, 10); cyl(K, f, 'cloth_red', .205, .19, .18, 0, .45, 0, 10); cyl(K, f, '#3a2e24!e', .13, .13, .16, 0, 1.3, 0, 8); spire(K, f, 'cloth_red', .18, .2, 0, 1.46, 0, 10); }
   }
   // a watermill on the river
-  if (s.river && R() < .8) {
+  if (s.river && o.style?.watermill !== false && R() < .8) {
     let best = null; for (let t = 0; t < 200 && !best; t++) { const a = R() * 6.28, r = 1 + R() * 4, x = o.M[0] + Math.cos(a) * r, z = o.M[1] + Math.sin(a) * r; const d = W.riverDist(x, z); if (d > .25 && d < .6 && W.own[Math.floor(z) * W.UW + Math.floor(x)] < 0 && !W.isTaken(x, z, .5)) best = [x, z]; }
     if (best) { const [x, z] = best; W.taken.push([x, z, .5]); let gx = W.riverDist(x + .1, z) - W.riverDist(x - .1, z), gz = W.riverDist(x, z + .1) - W.riverDist(x, z - .1); const ang = Math.atan2(gz, gx), y = W.heightAt(x, z), f = new Frame(x, y - .05, z, -ang + Math.PI / 2);
       if (o.style?.name === 'eastern') { box(K, f, 'plaster_white', .55, .3, .45, 0, 0, 0); STY.eRoof(K, f, 'roof_etile', .55, .45, .3, o.winter, .08); }
@@ -187,6 +188,9 @@ export function outside(W, s, K, o) {
       const wheel = new THREE.CylinderGeometry(.22, .22, .06, 12); wheel.rotateX(Math.PI / 2); wheel.rotateY(Math.PI / 2); wheel.translate(0, .08, -.28); K.push('wood', f.apply(wheel)); }
   }
   // windmill among the fields
+  if (o.style?.turbine) for (let n = 0, t = 0; t < 400 && n < 2 + o.rank; t++) { const a = R() * 6.28, r = 3 + R() * 4, x = o.M[0] + Math.cos(a) * r, z = o.M[1] + Math.sin(a) * r;
+    if (W.own[Math.floor(z) * W.UW + Math.floor(x)] >= 0 || W.isWater(x, z) || W.roadDist(x, z) < .5 || W.riverDist(x, z) < .5 || W.isTaken(x, z, .5)) continue;
+    if (!['farmland', 'grass', 'plains', 'hills'].includes(W.lookName(x, z))) continue; W.taken.push([x, z, .5]); o.style.turbine(K, x, W.heightAt(x, z), z, R() * .5); n++; }
   if (o.style?.windmill !== false && (tags.has('farmland') || o.rank === 1 && R() < .5)) {
     for (let t = 0; t < 300; t++) { const a = R() * 6.28, r = 2 + R() * 3, x = o.M[0] + Math.cos(a) * r, z = o.M[1] + Math.sin(a) * r;
       if (W.own[Math.floor(z) * W.UW + Math.floor(x)] >= 0 || W.isWater(x, z) || W.roadDist(x, z) < .6 || W.riverDist(x, z) < .6 || W.isTaken(x, z, .6)) continue;

@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mat } from './mats.js';
 
 export const TD = 24; // texels per world unit on buildings
-const TSIZE = { roof_terra: [48, 40], roof_brown: [48, 40], roof_slate: [64, 64], roof_thatch: [64, 64], roof_snow: [48, 40], roof_etile: [32, 32], roof_etile_green: [32, 32], roof_etile_dark: [32, 32], greybrick: [32, 32], corr_rust: [32, 32], corr_grey: [32, 32], corr_blue: [32, 32], concrete: [64, 64], concrete_dark: [64, 64], plaster_cream: [128, 128], plaster_ochre: [128, 128],
+const TSIZE = { modern_facade_brick: [24.96, 12.48], modern_facade_office: [49.92, 24.96], modern_facade_concrete: [49.92, 24.96], modern_roof_flat: [64, 64], modern_lawn: [64, 64], modern_asphalt: [64, 64], modern_parking: [64, 64], modern_car_paint: [16, 16], modern_shopfront: [64, 16], cyber_facade_mega: [64, 64], cyber_facade_stack: [64, 32], cyber_roof_tech: [64, 64], cyber_asphalt_wet: [64, 64], roof_terra: [48, 40], roof_brown: [48, 40], roof_slate: [64, 64], roof_thatch: [64, 64], roof_snow: [48, 40], roof_etile: [32, 32], roof_etile_green: [32, 32], roof_etile_dark: [32, 32], greybrick: [32, 32], corr_rust: [32, 32], corr_grey: [32, 32], corr_blue: [32, 32], concrete: [64, 64], concrete_dark: [64, 64], plaster_cream: [128, 128], plaster_ochre: [128, 128],
   plaster_rose: [128, 128], plaster_white: [128, 128], beam: [32, 32], wood: [32, 32], wood_v: [32, 32], board: [32, 32], stone_block: [32, 32], stone_big: [32, 32], ashlar: [64, 64],
   cobble: [128, 128], brick_a: [32, 32], setts: [128, 128], pave: [128, 128], clay: [16, 16], iron: [16, 16], cloth_red: [32, 32], cloth_teal: [32, 32], cloth_linen: [32, 32], bark: [32, 64], wallstone: [32, 32], towerstone: [32, 32], rubble: [32, 32], limestone: [32, 32] };
 export class Kit {
@@ -18,8 +18,12 @@ export class Kit {
     return g;
   }
 }
+// facades with a night mask (assets/m/<name>_em.png, tools/emaps.py): lit panes glow after dark
+const EMAP = new Set(['modern_facade_office', 'modern_facade_brick', 'modern_facade_concrete', 'cyber_facade_mega', 'cyber_facade_stack']);
 export function matFor(key, night) {
   const [base, emis] = key.split('!'); const [name, hex] = base.split('#');
+  if (EMAP.has(name) && !hex) return night ? mat(name, { color: 0xffffff, emissive: 0xffffff, emap: name + '_em', ei: 1.4 }) : mat(name, {});
+  if (emis === 'n') return mat(name, { color: 0xffffff, emissive: 0xffffff, emap: name, ei: night ? 1.6 : .7 });
   if (emis !== undefined) return mat(name || null, { color: hex ? parseInt(hex, 16) : 0xffffff, emissive: night ? 0xffc070 : 0x000000, ei: night ? 2.2 : 0 });
   return mat(name || null, { color: hex ? parseInt(hex, 16) : 0xffffff });
 }

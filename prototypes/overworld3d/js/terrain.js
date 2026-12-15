@@ -50,7 +50,7 @@ export function buildTerrain(W, G, opts = {}) {
     uLay: { value: lay }, uSeason: { value: opts.season ?? 1 },
     uRock: { value: G.index.rock }, uRockD: { value: G.index.rock_dark }, uScree: { value: G.index.scree }, uSnow: { value: G.index.snow }, uRoad: { value: G.index.road },
     uSetts: { value: G.index.setts }, uSand: { value: new THREE.Vector2(G.index.sand, G.index['sand@winter']) }, uShingle: { value: G.index.shingle }, uMud: { value: G.index.mud },
-    uBed: { value: G.index.riverbed }, uGarden: { value: 0 }, uTownKind: { value: opts.family === 'wasteland' ? 2 : opts.family === 'wuxia' ? 1 : 0 }, uCracked: { value: G.index.cracked ?? 0 }, uYard: { value: G.index.farmyard },
+    uBed: { value: G.index.riverbed }, uGarden: { value: 0 }, uTownKind: { value: opts.family === 'wasteland' ? 2 : opts.family === 'wuxia' ? 1 : opts.family === 'modern' ? 3 : opts.family === 'scifi' ? 4 : 0 }, uAsph: { value: G.index.asphalt ?? 0 }, uWalk: { value: G.index.sidewalk ?? 0 }, uLawn: { value: new Float32Array(L('lawn')) }, uWet: { value: G.index.wetasphalt ?? 0 }, uGrate: { value: G.index.grate ?? 0 }, uPark: { value: G.index.parking ?? 0 }, uCracked: { value: G.index.cracked ?? 0 }, uYard: { value: G.index.farmyard },
     uFields: { value: new THREE.Vector4(...[L('wheat'), L('greencrop'), L('plough'), L('fallow')].map((a) => 0)) },
     uFieldL: { value: new Float32Array([...L('wheat'), ...L('greencrop'), ...L('plough'), ...L('fallow'), ...L('meadow'), ...L('hillgrass'), ...L('grass')]) },
     uFarm: { value: LOOKS.indexOf('farmland') }, uMtn: { value: LOOKS.indexOf('mountains') }, uHill: { value: LOOKS.indexOf('hills') }, uPaddy: { value: LOOKS.indexOf('paddies') },
@@ -65,7 +65,7 @@ export function buildTerrain(W, G, opts = {}) {
       precision highp sampler2DArray;
       varying vec3 vWP; varying vec3 vWN;
       uniform sampler2DArray tGround; uniform sampler2D tLook; uniform sampler2D tDist; uniform sampler2D tFields; uniform vec2 uSize;
-      uniform float uLay[${LOOKS.length * 4}]; uniform int uSeason; uniform float uGarden; uniform float uTownKind, uCracked; uniform float uRock, uRockD, uScree, uSnow, uRoad, uSetts, uShingle, uMud, uBed, uYard, uSnowLine;
+      uniform float uLay[${LOOKS.length * 4}]; uniform int uSeason; uniform float uGarden; uniform float uTownKind, uCracked, uAsph, uWalk, uWet, uGrate, uPark; uniform float uLawn[4]; uniform float uRock, uRockD, uScree, uSnow, uRoad, uSetts, uShingle, uMud, uBed, uYard, uSnowLine;
       uniform vec2 uSand; uniform float uFieldL[28]; uniform int uFarm, uMtn, uHill, uPaddy, uDesert, uSea;
       float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
       float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
@@ -106,10 +106,14 @@ export function buildTerrain(W, G, opts = {}) {
       { float bn = vn(tp * 1.3); if (river < .1) layer = uBed; else if (river < .2 + bn * .16) layer = bn > .55 ? uShingle : uMud; }
       // ways: worn earth, a ragged edge pixel
       float rw = .3 + (h21(tp * 3.1) - .5) * .06;
-      if (road < rw && river > .05) layer = uRoad;
+      if (road < rw && river > .05) layer = uTownKind > 3.5 ? uWet : uTownKind > 2.5 ? uAsph : uRoad;
       // town ground: paved streets with gardens and yards between (medieval), more packed-earth yards (eastern),
       // dirt lanes over cracked earth and yards (scrap towns)
-      if (street < .22) layer = uTownKind > 1.5 ? uRoad : uSetts;
+      // modern: asphalt streets, a sidewalk kerb, lawns between; cyberpunk: wet asphalt, grated walkways, wet yards
+      if (uTownKind > 2.5) { if (street < .2) layer = uTownKind > 3.5 ? uWet : uAsph; else if (street < .3) layer = uTownKind > 3.5 ? uGrate : uWalk;
+        else if (street > 3.7 && street < 4.) layer = uTownKind > 3.5 ? uGrate : (vn(tp * .7) > .62 ? uPark : uWalk);
+        else if (street < 3.5 && layer != uRoad && layer != uAsph && layer != uWet) layer = uTownKind > 3.5 ? (vn(tp * .9) > .5 ? uWet : uCracked) : uLawn[uSeason]; }
+      else if (street < .22) layer = uTownKind > 1.5 ? uRoad : uSetts;
       else if (street < 3.5 && layer != uRoad) { float v = vn(tp * .9);
         bool green = layer == uFieldL[4 * 4 + uSeason] || layer == uFieldL[5 * 4 + uSeason] || layer == uFieldL[6 * 4 + uSeason];
         layer = uTownKind > 1.5 ? (v > .55 ? uYard : uCracked) : v > (uTownKind > .5 ? .7 : .86) ? uYard : green ? layer : uFieldL[6 * 4 + uSeason]; }
