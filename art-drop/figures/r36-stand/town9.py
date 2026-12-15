@@ -38,12 +38,13 @@ def has_o(o): return (o, 'stand') in r34.B
 RACE_O = {'dwarf': (['dwarf-d2'], ['dwarf-d1']), 'gnome': (['gnome-g2', 'gnome-g1'], ['gnome-g1']),
           'orc': (None, ['muscular-r1', 'muscular-o8', 'muscular-o4']), 'elf': (['curvy-e2', 'slim-e1', 'slim-o5'], ['slim-e1', 'slim-o1']),
           'tiefling': (['tall-t1', 'tall-o6'], ['tall-t1', 'tall-o2'])}
-RACE_O = {r: tuple([o for o in xs if has_o(o)] if xs else None for xs in v) for r, v in RACE_O.items()}
+RACE_O = {r: tuple([o for o in xs if has_o(o) and o not in ('tall-o6',)] if xs else None for xs in v) for r, v in RACE_O.items()}
 for r in ('dwarf', 'gnome'):
     if r in RACES and not (RACE_O[r][0] or RACE_O[r][1]): RACES.pop(r)
+SKIP = {'tall-o6'}  # waiting for a redraw (stand sheet speckled, its feet 5 px above the walk sheets' ground)
 BODY_ALT = {}       # human outfits also drawn on other bodies: o -> [bt-o]
 for (o, s_) in list(r34.B):
-    if s_ == 'stand' and '-' in o and o.split('-')[0] in ('tall', 'short', 'slim', 'heavy', 'muscular', 'curvy'): BODY_ALT.setdefault(o.split('-', 1)[1], []).append(o)
+    if s_ == 'stand' and o not in SKIP and '-' in o and o.split('-')[0] in ('tall', 'short', 'slim', 'heavy', 'muscular', 'curvy'): BODY_ALT.setdefault(o.split('-', 1)[1], []).append(o)
 if __name__ == '__main__':
     rnd = random.Random(39)
     PARTY = {'knight': dict(head=mk('fe', 'n6', 'ba'), o='o2', p=pal('#c98d5e', '#2e2a33', '#33457f', '#4a4352', '#d1a038', lea='#5a3d2c'), eye=(168, 98, 48)),

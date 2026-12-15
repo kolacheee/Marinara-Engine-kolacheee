@@ -31,7 +31,7 @@ def atlas(key):
         cells = [r34.get(key, ST, v), r34.get(key, ST, v, 1), r34.get(key, ST, v, 0, True)] + [r34.get(key, s, i) for i in range(4)]
         b0 = np.nonzero(cells[0][..., 3].any(1))[0].max(); bw = max(np.nonzero(x[..., 3].any(1))[0].max() for x in cells[3:])
         for k, im in enumerate(cells):
-            sh = 255-(b0 if k < 3 else bw); out = np.zeros_like(im); out[sh:] = im[:256-sh] if sh > 0 else im
+            sh = 255-max(b0, bw)      # one shift per row: idle and walk share the ground (QC r39: head jumped up to 7 px); out = np.zeros_like(im); out[sh:] = im[:256-sh] if sh > 0 else im
             A[r*256:(r+1)*256, k*192:(k+1)*192] = out
     return A
 if __name__ == '__main__':

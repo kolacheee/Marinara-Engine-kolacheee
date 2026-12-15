@@ -41,7 +41,11 @@ def hair(n, src=None):
         for j in range(1, k+1):
             c = lab == j
             if (hm & c).any(): keep |= c
-        out[v] = (np.where(keep, cls, 0), tone, int(((cls > 0) & ~keep).sum()))
+        c2 = np.where(keep, cls, 0)
+        lab5, k5 = ndi.label(c2 == 5, structure=np.ones((3, 3)))      # lone accessory specks in the hair (QC r39: one
+        for j in range(1, k5+1):                                       # teal/red pixel in the elf braids' parting)
+            if (lab5 == j).sum() <= 2*heads.S: c2[lab5 == j] = 2
+        out[v] = (c2, tone, int(((cls > 0) & ~keep).sum()))
     return out
 EARS, TUSKS, HORNS = ('ea', 'eb', 'ec', 'ed'), ('ta', 'tb'), ('ra', 'rb', 'rc', 'rd', 're')
 def ornament(n, src=None):
