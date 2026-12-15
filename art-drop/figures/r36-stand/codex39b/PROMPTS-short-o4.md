@@ -80,55 +80,7 @@ Return ONE complete edited four-frame walk-side sheet at the guide's original 15
 ```
 
 
-# short-o4 walk front, attempt 1
 
-```text
-Use case: identity-preserve.
-Edit image 1, body-guide-short-walk-front.png. Create ONLY the short-body o4 WALK FRONT sheet: dress the FOUR existing front-facing guide frames in the identical outfit from image 2. This is a clothing edit of the guide, preserving its geometry.
-
-INPUT ROLES:
-1. body-guide-short-walk-front.png: EDIT TARGET. Absolute authority for canvas, short body proportions, body silhouettes, head and whole neck, pose, scale, positions of hands, joints and feet.
-2. short-o4-stand.png: DESIGN REFERENCE. Copy exactly this outfit on this short body, especially the leftmost FRONT view: same pieces, colours, construction details and anatomical sides. Do not copy its standing pose or regenerated head/neck.
-3. style-ref-r26.png: STYLE ONLY for confident hand-pixelled clusters, costume readability, deliberate folds, upper-left lighting. Do not copy its characters, clothes, palette, faces, hair, hats, props or poses.
-
-CANVAS AND INVARIANTS:
-Retain the original 1536x1024 canvas, flat #FF00FF magenta background and four equal 384-pixel-wide cells in one row. All four face FRONT. Left to right: frame 1 contact, frame 2 passing, frame 3 opposite contact, frame 4 opposite passing. Keep each guide body's exact position, scale and short proportions. Do not recenter or stretch figures.
-Leave the entire HEAD and whole NECK pixel-for-pixel untouched: original shape, outline, skin colours and shading, bald and featureless. No hair, face, hat, headwear or added features. The close neckline sits around the BASE of the neck below exposed neck pixels; do not cover the neck or lower shoulders.
-Keep the body silhouette, hands and feet pinned to the guide; only loose cloth moves. Hands remain bare skin with no props or gloves. Clothes may extend slightly for thickness, cuffs and boots, but do not move joints, hands, knees, ankles or foot placement. Each lifted foot must remain continuously attached through its foreshortened boot and shin to the correct bent leg: no floating feet.
-Use the guide's darker limbs to identify the FAR arm and FAR leg; shade those one full coded tone darker than corresponding near limbs, including sleeves, trousers and boots. Preserve the leg gap wherever the guide shows one. Nothing may touch or be cut off at cell edges.
-
-IDENTICAL O4 DESIGN:
-Waist-length RED sleeveless quilted vest with rectangular panel seams and front opening, over WHITE shirt with elbow-length rolled sleeves, broad rolled cuffs and a little white shirt visible down the center below the scarf.
-GREEN neckerchief fitted close to the base of the neck, central front knot and TWO SHORT ends on the upper chest. Keep exactly these short front ends; no rear scarf tails, cape or extra green cloth.
-Broad CYAN leather waist belt with centered rectangular YELLOW metal buckle. CYAN wristbands just above bare hands. Loose BLUE trousers with broad deliberate folds tucked into CYAN cuffed ankle boots.
-The CYAN hanging DOUBLE-LOOP leather detail is attached at the wearer's RIGHT hip, IMAGE-LEFT in every front frame. Keep both loops and their same fixed belt attachment; never swap sides or duplicate on the other hip.
-Copy the reference's garment lengths, front quilting construction, colours, accessory count and details. Fit the short body. No new coat tails, sash, cape, pouch, accessories or props.
-
-REAL FRONT-VIEW SECONDARY MOTION:
-Make visibly different loose-cloth silhouettes across all four frames, not merely different shading. At least 2-3 ART PIXELS = 16-24 image pixels of lateral tip/hem contour difference. Keep the same garment and scarf lengths; alter angle, folding and drape around fixed attachment points.
-Frame 1 CONTACT: loose lower vest/shirt hem and short scarf tips sway IMAGE-LEFT toward the trailing leg; hem lifts over the forward knee side and drops toward the back-leg side. Hip loops remain on image-left hip and are nearer their neutral hang because they lag one frame.
-Frame 2 PASSING: vest/shirt hem and scarf tips return toward center and settle down with distinct folds; the double hip loops swing IMAGE-LEFT, one frame late, still attached to image-left hip.
-Frame 3 OPPOSITE CONTACT: loose hem and short scarf tips sway IMAGE-RIGHT, visibly reversing frame 1 by 2-3 art pixels or more. Reverse the raised/dropped hem sides according to the forward thigh. Hip loops return nearer their neutral hang.
-Frame 4 PASSING: hem and scarf tips return toward center with a small settling/overshoot shape distinct from frame 2. Hip loops swing IMAGE-RIGHT relative to their fixed image-left hip attachment, one frame late. Do not move them onto the other hip.
-The short vest remains waist-length: do not invent a long skirt or coat to obtain motion. Sleeves billow and crease around the exact pinned arms. Show readable secondary motion in the existing short neckerchief ends, lower hem and hip loops while retaining identical design.
-
-PIXEL ART AND EXACT COLOUR CODES:
-Every art pixel must be a uniform 8x8 block of image pixels aligned to the canvas grid. Hard stepped edges, clean flat clusters, broad deliberate folds, upper-left light. No blur, gradients, antialiasing, speckle, mottling, dithering, noise or tiny stray pixels. Near-black outline and darkest creases exactly #24161f.
-Use ONLY these exact coded families:
-Main garment RED: #6a1414 #a82424 #d84040 #f08080
-Second garment BLUE: #14246a #2440a8 #4068d8 #88a8f0
-Accent GREEN: #145a1c #249838 #40c858 #90e8a0
-Leather CYAN: #0c4a52 #168a96 #30bcc8 #88e0e8
-Metal YELLOW: #6a5a0c #b09818 #e0c830 #f8ec90
-WHITE cloth: #8a8a94 #b8b8c0 #dcdce0 #f8f8f8
-SKIN: only the original edit guide's skin colours, with head and whole neck untouched.
-BACKGROUND: perfectly flat exact #FF00FF.
-OUTLINE: exact #24161f.
-Use the stand reference for design only; do not reproduce its colour noise or background variation. No other colours.
-No ground, floor, floor shadow, cast shadow, text, frame labels, grid lines, border or watermark.
-
-Return ONE complete edited four-frame walk-FRONT sheet at the guide's original 1536x1024 dimensions.
-```
 
 
 # short-o4 walk back, attempt 1
@@ -278,3 +230,153 @@ No ground, floor, floor shadow, cast shadow, text, frame labels, grid lines, bor
 
 Return ONE complete edited four-frame SIDE walk sheet. Final visual check before output: frames 1 and 3 have a clean closed collar with NO skin spike; original head/whole neck remain unchanged; shoulders, hands and short legs remain pinned; foot heights remain exactly as the guide; loose cloth shows real motion.
 ```
+
+
+## short-o4 stand, attempt 1
+
+Use case: identity-preserve.
+Edit image 1, the NEW body-guide-short-stand.png, into one 1536x1024 standing outfit sprite sheet. Image 2, old-legs/short-o4-stand.png, is the exact OUTFIT DESIGN reference ONLY; image 3, style-ref-r26.png, is STYLE ONLY. Do not copy the old guide proportions or reference characters. Output only the edited sheet, no labels.
+
+Dress the three existing mannequins FRONT, SIDE facing right, BACK in identical outfit o4 from image 2: red quilted sleeveless vest with rectangular padded panels and dark seams over a white shirt with rolled elbow sleeves and visible white central shirt section; green close-fitting neckerchief knotted at the front with two short ends; wide cyan leather belt with yellow square front buckle; cyan leather wristbands with bare hands; loose blue trousers tucked into cyan cuffed boots; cyan leather hanging double loop on the character's RIGHT hip (viewer LEFT in front, viewer RIGHT in back, visible beside hand in right-facing side). Copy exactly the same pieces, colours, details and their sides. No additions or design changes.
+
+ABSOLUTE GEOMETRY LOCK: image 1 is the edit target, keep its canvas, positions, proportions, poses, head and neck pixels, arms, hands, legs and feet. Copy the bald HEAD AND WHOLE NECK pixels unchanged, including skin shading and silhouette. No hair, face, hat, head ornament. The new guide has standard-length torso, neck and arms, with its height difference in the legs only. Fit the clothing to THIS guide; the design reference's old neck and leg proportions must not transfer. Garment shoulders sit precisely on the guide shoulder line, with the collar/neckerchief close around the BASE of the short neck, leaving the whole existing neck untouched, never creating a long exposed neck. Sleeves wrap the guide arms at their existing x/y positions, NEVER move them inward or down. Bare hands and fingertips remain exactly at the guide positions and end rows, never lower. Preserve the relaxed stance. Trousers and boots follow the new longer legs compared with the old design sheet, but NEVER lengthen beyond the new guide. Feet remain precisely where the new guide puts them; never extend soles downward or lengthen the body. Sole-row pin: y 887 is the maximum sole row; preserve each guide foot's own exact location. Preserve the guide's separation between the trouser legs. Clothes may extend slightly in width to wrap the body, but not move anatomy. Nothing cut off at cell edges.
+
+Modern hand-pixelled game art, 8x8 image-pixel block grid aligned to canvas origin, hard edges, flat clean confident clusters, deliberate readable folds, one consistent upper-left light and near-black #24161f outline and darkest creases. Cloth hangs with weight, sleeves crease at elbows. No speckle, dithering, blur, gradients, texture noise, antialiasing, tiny off-grid details, floor, ground, floor shadows, props, text or watermark. Solid flat #FF00FF magenta background.
+
+ONLY these exact coded colour families (dark to light): main red #6a1414 #a82424 #d84040 #f08080; second blue #14246a #2440a8 #4068d8 #88a8f0; accent green #145a1c #249838 #40c858 #90e8a0; leather cyan #0c4a52 #168a96 #30bcc8 #88e0e8; metal yellow #6a5a0c #b09818 #e0c830 #f8ec90; white cloth #8a8a94 #b8b8c0 #dcdce0 #f8f8f8; skin only existing guide colours; outline #24161f. Odd colours are intentional. The short body type must show through clothing, without scaling the standard torso, neck or arms. One standing sheet only.
+
+
+
+## short-o4 walk side, attempt 1
+
+Use case: identity-preserve.
+EDIT IMAGE 1, the 1536x1024 short-body four-frame walk-side mannequin guide. Produce ONLY this four-frame side walk sheet, facing right, in its original canvas and positions. Image 2 is the finished short-o4 standing DESIGN reference: reproduce that exact outfit, pieces, colours, details and anatomical sides on every frame. Image 3 is STYLE ONLY for crisp deliberate pixel clusters and costume finish; do not copy its characters, clothes, heads, hair, props or colours.
+
+OUTFIT: match Image 2 exactly: hip-length red quilted vest with rectangular padded panels over a white shirt with rolled elbow sleeves and white rolled cuffs; close green neckerchief tied in front with two green ends; blue loose trousers; cyan leather belt with yellow rectangular buckle, cyan wristbands, cyan cuffed ankle boots, and the same two hanging cyan loops at the character's RIGHT hip. Keep loops on that anatomical side as the limbs move. No new accessories, cape, coat, hair, hat, face or props. Hands remain bare skin.
+
+CRITICAL PINNING: treat image 1 as a locked pixel template. Copy the head AND ENTIRE neck pixels unchanged, including colours, outlines, size and position. Do not redraw them from the design or style reference. Standard torso, neck, shoulders and arms, shortened LEGS ONLY: preserve the guide's exact leg lengths. Do not elongate the legs, boots, body or neck. Garment shoulders sit on the guide shoulder line. The neckline fits close around the BASE of the neck without covering or changing the neck and without leaving a long bare neck. Sleeves wrap the guide arms at their exact coordinates; do not move arms inward or downward. Hands and their endpoints remain at the EXACT guide locations, never lower. Preserve body pose and silhouette beneath the clothes; only loose cloth can move outside it.
+
+Feet and soles: pin every foot and sole to its own guide pixels, with no foot or boot extension downward. The lowest guide sole limit is y=887 (zero-based); NEVER extend below it, and NEVER lower a higher foot to that row. In contact frames, the forward foot remains higher than the back foot exactly as in the guide, not on a shared baseline. Keep lifted boots continuously connected to their shins with the same bent leg pose: no floating feet. Maintain the guide spacing and all four 384-pixel-wide cells; no clipping or touching cell edges.
+
+REAL SECONDARY MOTION, clearly different across all four frames by at least 2-3 ART pixels (16-24 image pixels), while all body parts, hands and feet stay pinned:
+Frame 1 contact: loose vest hem and green neckerchief ends trail backward (screen left) and lift; vest front opens slightly around the forward thigh; right-hip loops lag.
+Frame 2 passing: cloth settles down, then overshoots a little forward, hem closes; loops swing one phase late.
+Frame 3 opposite contact: cloth again trails backward and lifts, but with a visibly distinct 2-3-art-pixel contour and fold arrangement from frame 1 in the scarf ends and vest hem; loops follow their delayed swing.
+Frame 4 passing: cloth settles with a distinct forward overshoot and hanging shape from frame 2, at least 2-3 art pixels difference in loose ends. Keep the same garment lengths and details; do not add long coat tails to this short vest. Motion should be visible in actual contours, not just shading.
+Far arm and far leg must be one full coded palette tone darker than near arm and near leg, including their garments; retain guide skin on exposed limbs. Upper-left light, only flat colour clusters.
+
+PIXEL FORMAT: exact 1536x1024 canvas, 8x8 image-pixel blocks on the original aligned grid (one art pixel = 8x8). Hard stepped edges, uniform flat clean clusters, no antialiasing, blur, gradient, speckle, dither, texture noise or stray single pixels. Flat exact #FF00FF magenta background throughout. Near-black #24161f outline and darkest creases. Only these coded colour families, dark to light:
+main red vest: #6a1414 #a82424 #d84040 #f08080
+second blue trousers: #14246a #2440a8 #4068d8 #88a8f0
+accent green neckerchief: #145a1c #249838 #40c858 #90e8a0
+leather cyan boots, belt, wristbands and hip loops: #0c4a52 #168a96 #30bcc8 #88e0e8
+metal yellow buckle: #6a5a0c #b09818 #e0c830 #f8ec90
+white shirt and cuffs: #8a8a94 #b8b8c0 #dcdce0 #f8f8f8
+skin: ONLY existing guide skin colours, with head and whole neck copied unchanged.
+No other colours. No text, labels, grid lines, ground, floor shadows, props or extra figures. All four figures fully inside their cells. Exactly the same short-o4 outfit in all four frames, only pose and loose-cloth motion vary.
+# short-o4 walk front, attempt 1
+
+```text
+Use case: identity-preserve.
+EDIT IMAGE 1: body-guide-short-walk-front.png. Produce ONLY one 1536x1024 four-frame FRONT walk sheet for SHORT body outfit o4. This is a clothing edit on the locked guide.
+
+REFERENCES: Image 1 is the edit target and sole authority for anatomy, pose, silhouette, coordinates, head/neck, hands, legs and feet. Image 2, short-o4-stand.png, is the exact DESIGN reference: same outfit pieces, colours, construction details and anatomical sides in every frame. Use its left FRONT view. Image 3, style-ref-r26.png, is STYLE ONLY for confident clean pixel clusters and readable costume folds; never copy its characters, clothes, palette, faces, hair or props.
+
+OUTFIT EXACTLY AS IMAGE 2: waist-length RED sleeveless quilted vest with rectangular padded panels, dark seams and front opening; WHITE shirt with rolled elbow sleeves and broad white turned cuffs, visible central white shirt below scarf; close GREEN neckerchief with front knot and TWO SHORT ends on upper chest; broad CYAN leather belt with rectangular YELLOW central buckle; CYAN wristbands just above bare hands; loose BLUE trousers tucked into CYAN cuffed ankle boots. Same CYAN hanging DOUBLE LOOP at wearer's RIGHT hip, which is VIEWER LEFT in all four front frames. Keep both loops and their fixed right-hip attachment; never move this detail to viewer right or duplicate it. No cape, long coat tails, extra sash, pouch, tools or other new pieces.
+
+ABSOLUTE PINNING:
+Preserve 1536x1024 canvas, four 384-pixel cells, exact mannequin positions and scales. Left to right contact, passing, opposite contact, passing, all FRONT views. New short guide has STANDARD torso, neck, shoulders and arms; height difference comes from LEGS ONLY. Do not copy the design reference's anatomy.
+Copy HEAD and ENTIRE NECK pixels unchanged from image 1, including original outline, skin colours, shading and silhouette. Bald featureless head, no face, hair, hat. Do not regenerate these pixels. Garment shoulders sit precisely on the guide shoulder line. Close neckline/neckerchief fits around BASE of neck, below original neck pixels; no low neckline, no exposed chest spike, no lowered shoulders making a long bare neck.
+Arms and hands remain EXACTLY on the guide arms and hands. Sleeves wrap the existing arms without moving them inward or down. Hands stay bare skin and end exactly where guide hands end, never lower. Wristbands stay above hands.
+Keep original body silhouette, hips, leg lengths, knees, ankles, feet and their individual sole rows. Never lengthen legs, boots or body. Lowest sole-row limit is y=887, zero-based; nothing below this. Preserve EACH foot's OWN exact sole row, including higher/lifted feet: do not flatten them to the same baseline. In contact frames, the forward foot remains higher than the back foot exactly as in the guide. Boots wrap original feet without extending down. Lifted foot stays continuously attached to its bent leg via shin and foreshortened boot, no floating feet. Retain leg separation. No clipping at any cell edge.
+The guide's FAR arm and FAR leg must be one full coded tone darker than near arm and leg, including sleeve, trousers and boot; preserve original exposed skin.
+
+REAL SECONDARY MOTION: the same loose clothing must visibly change contour between all four frames by at least 2-3 ART pixels = 16-24 image pixels. ONLY loose cloth moves; body, arms, hands and feet stay fixed to guide.
+Frame 1 contact: short vest/shirt hem sways LEFT toward trailing leg, lifts over forward knee and drops toward trailing side; short scarf ends sway left from fixed front knot.
+Frame 2 passing: hem and scarf settle centrally, panels close; right-hip double loops swing left one frame late.
+Frame 3 opposite contact: short hem and scarf ends sway RIGHT, opposite frame 1, hem lifting above advancing thigh and dropping at trailing side. Loops pass through hanging position.
+Frame 4 passing: hem returns central with distinct fold/overshoot from frame 2; scarf tips have visibly different contour from frame 2; hip loops swing right one frame late while staying attached at VIEWER LEFT hip.
+Use 16-24 pixel changes in short hem edge, scarf tips and loop arcs without lengthening garments or inventing coat tails. Rolled sleeves crease around the exact pinned arms. Show motion in silhouettes, not shading alone.
+
+PIXEL FORMAT: uniform aligned 8x8 image-pixel blocks, hard stepped edges, flat clean clusters, broad deliberate folds, consistent upper-left light. No blur, gradients, antialiasing, speckle, dithering, mottling, texture noise or stray pixels. Near-black #24161f outline and darkest creases. Background perfectly flat exact #FF00FF magenta. Do not copy colour noise from reference.
+ONLY these exact coded colours, dark to light:
+Main red: #6a1414 #a82424 #d84040 #f08080
+Second blue: #14246a #2440a8 #4068d8 #88a8f0
+Accent green: #145a1c #249838 #40c858 #90e8a0
+Leather cyan: #0c4a52 #168a96 #30bcc8 #88e0e8
+Metal yellow: #6a5a0c #b09818 #e0c830 #f8ec90
+White cloth: #8a8a94 #b8b8c0 #dcdce0 #f8f8f8
+Skin: only original guide colours, with head and whole neck copied unchanged.
+No other colours. No text, labels, borders, grid lines, ground, floor, floor shadow, props or extra figures. Return one complete FRONT walk sheet only.
+```
+
+# short-o4 walk front, attempt 1
+
+```text
+Use case: identity-preserve.
+Edit image 1, body-guide-short-walk-front.png. Create ONLY the short-body o4 WALK FRONT sheet: dress the FOUR existing front-facing guide frames in the identical outfit from image 2. This is a clothing edit of the guide, preserving its geometry.
+
+INPUT ROLES:
+1. body-guide-short-walk-front.png: EDIT TARGET. Absolute authority for canvas, short body proportions, body silhouettes, head and whole neck, pose, scale, positions of hands, joints and feet.
+2. short-o4-stand.png: DESIGN REFERENCE. Copy exactly this outfit on this short body, especially the leftmost FRONT view: same pieces, colours, construction details and anatomical sides. Do not copy its standing pose or regenerated head/neck.
+3. style-ref-r26.png: STYLE ONLY for confident hand-pixelled clusters, costume readability, deliberate folds, upper-left lighting. Do not copy its characters, clothes, palette, faces, hair, hats, props or poses.
+
+CANVAS AND INVARIANTS:
+Retain the original 1536x1024 canvas, flat #FF00FF magenta background and four equal 384-pixel-wide cells in one row. All four face FRONT. Left to right: frame 1 contact, frame 2 passing, frame 3 opposite contact, frame 4 opposite passing. Keep each guide body's exact position, scale and short proportions. Do not recenter or stretch figures.
+Leave the entire HEAD and whole NECK pixel-for-pixel untouched: original shape, outline, skin colours and shading, bald and featureless. No hair, face, hat, headwear or added features. The close neckline sits around the BASE of the neck below exposed neck pixels; do not cover the neck or lower shoulders.
+Keep the body silhouette, hands and feet pinned to the guide; only loose cloth moves. Hands remain bare skin with no props or gloves. Clothes may extend slightly for thickness, cuffs and boots, but do not move joints, hands, knees, ankles or foot placement. Each lifted foot must remain continuously attached through its foreshortened boot and shin to the correct bent leg: no floating feet.
+Use the guide's darker limbs to identify the FAR arm and FAR leg; shade those one full coded tone darker than corresponding near limbs, including sleeves, trousers and boots. Preserve the leg gap wherever the guide shows one. Nothing may touch or be cut off at cell edges.
+
+IDENTICAL O4 DESIGN:
+Waist-length RED sleeveless quilted vest with rectangular panel seams and front opening, over WHITE shirt with elbow-length rolled sleeves, broad rolled cuffs and a little white shirt visible down the center below the scarf.
+GREEN neckerchief fitted close to the base of the neck, central front knot and TWO SHORT ends on the upper chest. Keep exactly these short front ends; no rear scarf tails, cape or extra green cloth.
+Broad CYAN leather waist belt with centered rectangular YELLOW metal buckle. CYAN wristbands just above bare hands. Loose BLUE trousers with broad deliberate folds tucked into CYAN cuffed ankle boots.
+The CYAN hanging DOUBLE-LOOP leather detail is attached at the wearer's RIGHT hip, IMAGE-LEFT in every front frame. Keep both loops and their same fixed belt attachment; never swap sides or duplicate on the other hip.
+Copy the reference's garment lengths, front quilting construction, colours, accessory count and details. Fit the short body. No new coat tails, sash, cape, pouch, accessories or props.
+
+REAL FRONT-VIEW SECONDARY MOTION:
+Make visibly different loose-cloth silhouettes across all four frames, not merely different shading. At least 2-3 ART PIXELS = 16-24 image pixels of lateral tip/hem contour difference. Keep the same garment and scarf lengths; alter angle, folding and drape around fixed attachment points.
+Frame 1 CONTACT: loose lower vest/shirt hem and short scarf tips sway IMAGE-LEFT toward the trailing leg; hem lifts over the forward knee side and drops toward the back-leg side. Hip loops remain on image-left hip and are nearer their neutral hang because they lag one frame.
+Frame 2 PASSING: vest/shirt hem and scarf tips return toward center and settle down with distinct folds; the double hip loops swing IMAGE-LEFT, one frame late, still attached to image-left hip.
+Frame 3 OPPOSITE CONTACT: loose hem and short scarf tips sway IMAGE-RIGHT, visibly reversing frame 1 by 2-3 art pixels or more. Reverse the raised/dropped hem sides according to the forward thigh. Hip loops return nearer their neutral hang.
+Frame 4 PASSING: hem and scarf tips return toward center with a small settling/overshoot shape distinct from frame 2. Hip loops swing IMAGE-RIGHT relative to their fixed image-left hip attachment, one frame late. Do not move them onto the other hip.
+The short vest remains waist-length: do not invent a long skirt or coat to obtain motion. Sleeves billow and crease around the exact pinned arms. Show readable secondary motion in the existing short neckerchief ends, lower hem and hip loops while retaining identical design.
+
+PIXEL ART AND EXACT COLOUR CODES:
+Every art pixel must be a uniform 8x8 block of image pixels aligned to the canvas grid. Hard stepped edges, clean flat clusters, broad deliberate folds, upper-left light. No blur, gradients, antialiasing, speckle, mottling, dithering, noise or tiny stray pixels. Near-black outline and darkest creases exactly #24161f.
+Use ONLY these exact coded families:
+Main garment RED: #6a1414 #a82424 #d84040 #f08080
+Second garment BLUE: #14246a #2440a8 #4068d8 #88a8f0
+Accent GREEN: #145a1c #249838 #40c858 #90e8a0
+Leather CYAN: #0c4a52 #168a96 #30bcc8 #88e0e8
+Metal YELLOW: #6a5a0c #b09818 #e0c830 #f8ec90
+WHITE cloth: #8a8a94 #b8b8c0 #dcdce0 #f8f8f8
+SKIN: only the original edit guide's skin colours, with head and whole neck untouched.
+BACKGROUND: perfectly flat exact #FF00FF.
+OUTLINE: exact #24161f.
+Use the stand reference for design only; do not reproduce its colour noise or background variation. No other colours.
+No ground, floor, floor shadow, cast shadow, text, frame labels, grid lines, border or watermark.
+
+Return ONE complete edited four-frame walk-FRONT sheet at the guide's original 1536x1024 dimensions.
+```
+
+
+## short-o4 walk back, attempt 1
+
+Use case: identity-preserve. EDIT image 1, the 1536x1024 short-body BACK walk guide. Produce only the same four back-facing frames in exactly the same cells, contact / passing / opposite contact / passing. Image 2 is the EXACT OUTFIT DESIGN reference, short-o4-stand.png, especially its rightmost BACK view. Image 3 is STYLE ONLY for confident hand-pixelled finish, never its characters, clothes, palette, hair or props.
+
+Dress the four mannequins in precisely image 2's outfit: short red rectangular-quilted sleeveless vest, white shirt with rolled elbow sleeves, close green neckerchief with its tied ends at the FRONT (not new long back tails), blue loose trousers, cyan leather belt, cyan wristbands above bare hands, cyan cuffed short boots, and the same two cyan hanging loops attached to the character's RIGHT hip (viewer RIGHT in these back views). Keep the quilt pattern, garment lengths, pieces, details and anatomical sides consistent in all frames. Back belt has no invented front buckle. Preserve any occlusion from arm swing. No cape, coat tails or extra accessories.
+
+STRICT PINNING: image 1 is the geometry authority, NOT the standing design. Copy the entire bald HEAD and whole NECK pixels unchanged from image 1; do not redraw or recolour them. No hair, face, hat. Short stature comes ONLY from shorter legs: standard torso, standard neck, standard shoulders and arms, precisely as already drawn. Keep shoulder line at guide shoulders, collar close around BASE of neck, no long exposed neck and no fabric painted across the neck. Sleeves wrap around existing guide arms: never move arms inward or downward. Bare hands and fingertips remain exactly in the guide positions, never lower. Body silhouette, torso, hips, leg lengths and foot positions pinned to image 1. Do not copy longer legs or wider stance from image 2. Boots replace the guide feet without extending their soles or lengthening the body. Lowest sole row is y887 where the guide reaches it; preserve EACH individual foot's guide elevation, including higher forward feet in contact poses and raised passing feet. Never force both feet onto one baseline. Lifted foot stays joined to its shin with a foreshortened attached boot, no floating feet. Keep all four figures fully inside their cells.
+
+SECONDARY MOTION, while skeleton and hands remain pinned: visibly different loose cloth contours by at least 2-3 ART pixels (16-24 image pixels) across the walk phases. Short vest hem and loose shirt folds sway left in frame 1, settle centrally in frame 2, sway right in frame 3, settle with a different overshoot in frame 4. Hem lifts toward the forward thigh and drops toward trailing leg; maintain SHORT vest design, never turn it into long coat tails. Right-hip loops swing with a one-frame delay: still attached on same right hip, their loose ends shift visibly between phases. Rolled cuffs and trouser folds flex with the guide's pose. No frozen repeated cloth. Far arm and far leg must be one full palette tone darker, following which limb is dark in image 1, reversing correctly with the pose.
+
+Rendering: clean modern game pixel art, large flat deliberate clusters, hard edges, each art pixel an exact uniform 8x8 image-pixel square on the original aligned grid. No antialiasing, gradients, blur, mottling, speckle, dithering or stray micro-pixels. Flat exact #FF00FF magenta background. Near-black #24161f outline and darkest creases. Upper-left light. ONLY these coded colour families, no substitutes:
+red main garment #6a1414 #a82424 #d84040 #f08080;
+blue second garment #14246a #2440a8 #4068d8 #88a8f0;
+green accent #145a1c #249838 #40c858 #90e8a0;
+cyan leather #0c4a52 #168a96 #30bcc8 #88e0e8;
+yellow metal if visible #6a5a0c #b09818 #e0c830 #f8ec90;
+white cloth #8a8a94 #b8b8c0 #dcdce0 #f8f8f8;
+skin ONLY original guide skin colours, with head and neck unchanged.
+Do not reproduce the design reference's noisy colour variation. No props, no ground, no floor shadow, no text, no labels, no border. This is one guide edit, not a new composition.

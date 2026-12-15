@@ -1,134 +1,76 @@
-# short-o7
+# short-o7 notes
 
 ## stand
 
-Exactly one built-in image-tool edit attempt was made. Saved `short-o7-stand.png` is the raw result, copied byte-for-byte without resizing, palette snapping, retouching or cleanup. No retry was made. The exact submitted prompt is appended in `PROMPTS-short-o7.md` under `short-o7 stand, attempt 1`.
+New leg-length guide run: exactly ONE built-in image-tool edit attempt. Saved raw output unchanged as `short-o7-stand.png`; byte-for-byte equality with the generated PNG was verified. No resizing, palette snapping, compositing or cleanup. Canvas is 1536x1024. The exact prompt was appended to `PROMPTS-short-o7.md` under `short-o7 stand, attempt 1` (earlier historical headings remain).
 
-Read in full: `BRIEF10-bodies.md`, `BRIEF8-outfits.md`, this folder's `BRIEF.md`, `../r34-outfits/BRIEF.md`, and `../r34-outfits/BRIEF-walk2.md`. Inputs were `bodytypes/body-guide-short-stand.png` (edit target), `codex38o/o7-stand.png` (design), and `../r34-outfits/style-ref-r26.png` (style only). Scope was short/o7/standing only.
+Inputs: `bodytypes/body-guide-short-stand.png` as edit target; `out/old-legs/short-o7-stand.png` as design reference; `../r34-outfits/style-ref-r26.png` as style only. Read BRIEF12, BRIEF10, BRIEF8, local BRIEF.md and both requested r34 briefs in full.
 
-### Observed strengths
+The front / right-facing side / back arrangement and major o7 design are present: red pinafore, front patch pocket, white rolled sleeves and collar, green cropped shawl with one front yellow fastening, and cyan ankle boots. No back pocket/button, hair, hat, props, floor shadow or cell-edge clipping is apparent.
 
-- The 1536×1024 canvas contains front, right-facing side and back views, with the short guide's approximate overall height and placement. Heads remain bald and featureless; hands are bare. No props, floor, ground shadow or visible cell-edge clipping.
-- The recognizable design is retained: red pinafore, front patch pocket, white rolled sleeves, cropped green shawl-cardigan, one yellow front fastening, and cyan ankle boots. The side fastening faces right/front; the back has the curved shawl folds without a front pocket or button.
-- The skirt hangs with broad downward folds and the cropped bodice helps convey the shorter proportions.
+Weaknesses / failed requirements:
+- Heads and necks are NOT copied unchanged. In the non-magenta guide head region y=312..455, changed RGB pixels are front 18048/18048, side 17600/17600, back 17663/17664. The heads are recognizably aligned but redrawn and recoloured, not pixel-identical. Exact neck preservation is likewise not credible from the rendered collar/jaw transition.
+- Shoulder garments visually start lower than the guide's raised shoulder contours; exact shoulder-line pinning is not achieved. The collar is close, but this does not prove preservation of the entire short neck.
+- Arms and bare hands have been redrawn. In profile the visible hand shifts left relative to the guide; side/back hand endpoints appear slightly lower. Exact arm contours and hand endpoint pinning fail visually.
+- Boots look near the requested y=887 baseline, but their widths and silhouettes differ from the guide. Back boots appear to use the front/side baseline although the back guide feet end higher. Exact individual foot-row and footprint preservation should not be accepted. Cyan interior extents measured front y=830..878, side y=830..879, back y=830..878; these exclude the dark sole outline and are not an exact sole-row measurement.
+- The image contains 66,427 distinct RGB colours, so it fails the exact coded palette and flat-cluster requirement. The most common background colour is #fb04fa (452176 pixels), not #FF00FF. Slight tonal noise and softened/sub-grid boundaries remain despite the chunky pixel-art appearance. Exact 8x8 uniform blocks and exact #24161f outlines are not guaranteed.
+- Skirt length reads close to ankle rather than clearly calf length, with only a narrow skin gap above the boots, as in the old design. The profile pocket is largely hidden, so its exact construction is not verifiable there.
 
-### Weaknesses / failed constraints
-
-- Head and whole neck are NOT untouched. The skin shading and pixel contours were regenerated. The white frill occupies part of the original neck region, despite the prompt requiring it to sit below the whole neck. This is a material failure of the edit target lock.
-- Exact pose/hand/foot registration is not certified. Visual comparison shows the side hand extending lower than in the guide, changed hand shapes, and boots altering the original foot silhouettes. The overall anchors are close, but this is not an exact clothing-only overlay.
-- Exact coded palette fails. The raw RGB image contains 69,849 distinct colours; only 1 of 1,572,864 pixels exactly matches the union of the specified coded colours and the guide's original colours. The visible colour-family assignments are recognizable, but the hex values are not preserved, including the outline.
-- Background is visually magenta but is neither flat nor exact #FF00FF. There are zero exact #FF00FF pixels. Its most common RGB value is (251, 3, 250), with many nearby variations.
-- Strict 8×8 grid and clean flat clusters fail: none of the 24,576 aligned 8×8 blocks is completely uniform. Close inspection shows small colour variations and softened/textured cluster edges instead of perfectly hard, flat blocks.
-- Reference details are approximated rather than copied exactly: the rolled cuffs, shawl fold boundaries, front pocket proportions and skirt fold pattern differ. The skirt hem also reads relatively low, closer to the boot tops than a clearly mid-calf hem.
-
-This is the requested single raw attempt, not a fully compliant accepted sprite. No corrections were performed because the run was limited to one image-tool attempt and an unchanged raw output.
-
-### Verification
-
-- Raw generated file and saved deliverable are byte-identical.
-- SHA-256: `cc4d207d23b3a40259082c3844d16d54ce7c008270a76891124b4f584539490e`.
-- Direct RGB comparison in front/side/back head-and-neck bounding regions found every original non-background pixel changed (22,336 / 19,328 / 22,144 respectively). These rectangular checks also include adjacent body pixels; they establish failure of exact preservation, not a precise anatomical neck mask.
+This is the requested raw single-attempt deliverable, not a fully compliant/pixel-pinned accepted sheet. No walking sheets were made and no retry was performed.
 
 ## walk side
 
-Exactly one built-in image-tool edit attempt was made for this sheet. Saved `short-o7-walk2-side.png` is the raw 1536×1024 result, copied byte-for-byte without resizing, palette snapping, retouching or cleanup. No retry was made. The exact submitted prompt is in `PROMPTS-short-o7.md` under `short-o7 walk side, attempt 1`.
+Exactly ONE built-in image-tool edit attempt in this run. Saved raw result unchanged to `short-o7-walk2-side.png`, 1536x1024; byte-for-byte equality with the generated source PNG verified. No resizing, palette snapping, compositing or cleanup, and no retry. Exact submitted prompt appended to `PROMPTS-short-o7.md` under `short-o7 walk side, attempt 1`.
 
-Read in full: `BRIEF10-bodies.md`, `BRIEF8-outfits.md`, this folder's `BRIEF.md`, `../r34-outfits/BRIEF.md`, and `../r34-outfits/BRIEF-walk2.md`. Attached inputs: `bodytypes/body-guide-short-walk-side.png` (edit target), `out/short-o7-stand.png` (design), and `../r34-outfits/style-ref-r26.png` (style only). Scope: short/o7/walk side only.
+Inputs: `bodytypes/body-guide-short-walk-side.png` as edit target, `out/short-o7-stand.png` as DESIGN reference, and `../r34-outfits/style-ref-r26.png` as STYLE ONLY. Read BRIEF12, BRIEF10, BRIEF8, local BRIEF.md and both requested r34 briefs in full.
 
-### Observed strengths
+Four right-facing contact/passing/contact/passing frames are present. Red pinafore, white rolled blouse sleeves and close frilled collar, cropped green shawl with yellow front fastening, front pocket and cyan boots are recognizable throughout. Skirt silhouettes visibly change, with broad trailing flares on the contact frames and narrower settling shapes on passing frames. No hair, face, hat, props, floor shadow or apparent cell-edge cropping. Lifted boots appear connected to their legs.
 
-- Four right-facing walk frames retain the approximate guide placement and short proportions. Heads are bald and featureless; hands are bare. No props, floor, ground shadow, or visible cell-edge clipping.
-- Recognizable outfit continuity: red pinafore, white rolled blouse cuffs and frill, cropped green shawl-cardigan, yellow front fastening, front pocket on the right/anterior side, and cyan boots.
-- Secondary motion is visibly present: contact-frame skirts flare left/back, while passing-frame skirts hang more vertically. Shawl rear edges extend backward on contact and settle on passing. The large contact-to-passing displacements clearly exceed roughly 16–24 image pixels.
+Weaknesses / failed or uncertain requirements:
+- Head and whole neck were redrawn rather than copied unchanged. Comparing non-magenta guide pixels in y=304..455, changed RGB counts by frame are 17919/17920, 17535/17536, 17984/17984, 17536/17536. The neck/collar transition also changes; exact untouched-neck compliance fails.
+- Arms and hands are redrawn, with altered widths/contours; frame 3's lowered hand extends left of the original guide. Exact hand endpoint and arm pinning is not achieved even though the overall swing is recognizable. Shoulder and collar contours also differ from the guide; a close neckline does not prove exact shoulder alignment.
+- Boots grow around the guide feet and alter their silhouettes. Approximate darkest sole bottoms by frame are y=887,871,870,887 (threshold-based inspection, not proof of exact footprint preservation). Frame 3 differs from its guide bottom near y=871. Different foot heights remain visible rather than being flattened onto one baseline, but individual foot pixels are not preserved.
+- Far limbs are not consistently a full tone darker: the forward far boot in frame 1 reads too similarly to the near boot, and the far sleeve/arm separation is weak in places.
+- Skirt motion is clear, but green shawl motion is modest, particularly frames 2 and 4; the required 2-3 art-pixel difference for every loose element across all four frames is not established. Some folds and pocket outlines change construction/visibility between frames. The skirt lifts substantially in contact frames and is fuller than the standing profile.
+- Exact palette and perfectly flat magenta fail: the result contains 81,208 distinct RGB colours. Its most frequent colour is #fb04fa (299,577 pixels), followed by nearby magentas, rather than a single #FF00FF field. Subtle tonal noise and softened/sub-grid boundaries remain. Exact 8x8 blocks and exact #24161f outline colour are not maintained consistently.
 
-### Weaknesses / failed constraints
+This is the requested raw single-attempt sheet, with known compliance failures, not an accepted pixel-pinned final asset. No other walk direction was generated in this run.
 
-- Head and whole neck are NOT untouched. The model regenerated their contours and shading, and the white collar covers original neck area. Direct comparison in each cell's y=328–495 head/upper-neck region found every original non-magenta pixel changed: 19,776 / 19,328 / 19,584 / 19,328 respectively. These bounding-region checks are not precise anatomical masks.
-- Exact body, hand and foot registration fails or remains unverified. Hands and exposed arms were redrawn with altered shapes, and boots change the foot silhouettes; the broad poses remain recognizable but this is not an exact clothing-only overlay.
-- Far-limb contrast is inconsistent. In particular, frame 3's forward-reaching far arm is rendered light rather than clearly one full tone darker. Far boots are darker in some frames, but this is not consistent across the cycle.
-- Lifted boots visually meet the skirt/leg area rather than floating in open magenta, but the passing-frame bent shins are largely hidden by the long skirt. Their anatomical attachment cannot be confidently verified.
-- Contact versus passing motion is strong, but the two passing shawl shapes are very similar. The required 2–3-art-pixel difference for every loose element across all four frames is not established; frame 4's shawl overshoot is subtle.
-- Design details are approximated: pocket size and visibility vary, shawl folds and cuffs change, and boots read taller than the standing reference's ankle boots. Some hem areas remain close to the boots instead of reading clearly calf-length.
-- Exact coded palette fails: the raw RGB image contains 94,608 distinct colours. Only 25 of 1,572,864 pixels exactly match the union of the prescribed coded colours and original guide colours. Outline and garment colours visually approximate the families but do not preserve the required hex values.
-- The background is visually magenta but is neither flat nor exact #FF00FF: only 17 pixels are exact magenta; the most common RGB value is (251, 4, 250).
-- Strict aligned 8×8 blocks and flat clean clusters fail: none of the 24,576 aligned 8×8 blocks is completely uniform. Fine colour noise and softened edges remain in the raw rendering.
-
-This is the requested single raw attempt, not a fully compliant accepted sprite. No corrections were performed because this run was limited to one image-tool attempt and an unchanged raw output.
-
-### Verification
-
-- Saved deliverable and original generated file are byte-identical.
-- SHA-256: `b6e9122a9aa53f9a7d9ff6a0c46e07c6494025246c3697fee4319d83ef857361`.
 
 ## walk front
 
-Exactly one built-in image-tool edit attempt was made for this sheet. `short-o7-walk2-front.png` is the raw 1536×1024 result, copied byte-for-byte without resizing, palette snapping, retouching or cleanup. No retry was made. The exact submitted prompt is appended in `PROMPTS-short-o7.md` under `short-o7 walk front, attempt 1`.
+New leg-length guide run: exactly ONE built-in image-tool edit attempt. Saved raw result unchanged as `short-o7-walk2-front.png`, 1536x1024. Byte-for-byte equality with the generated PNG was verified. No resizing, palette snapping, compositing or cleanup; no retry. Exact prompt appended to `PROMPTS-short-o7.md` under `short-o7 walk front, attempt 1` (historical headings retained).
 
-Read in full: `BRIEF10-bodies.md`, `BRIEF8-outfits.md`, this folder's `BRIEF.md`, `../r34-outfits/BRIEF.md`, and `../r34-outfits/BRIEF-walk2.md`. Attached inputs: `bodytypes/body-guide-short-walk-front.png` (edit target), `out/short-o7-stand.png` (design), and `../r34-outfits/style-ref-r26.png` (style only). Scope: short/o7/front walk only.
+Inputs: `bodytypes/body-guide-short-walk-front.png` as edit target, `out/short-o7-stand.png` as DESIGN reference, `../r34-outfits/style-ref-r26.png` as STYLE ONLY. Read BRIEF12, BRIEF10, BRIEF8, local BRIEF.md and both requested r34 briefs in full.
 
-### Observed strengths
+The four front frames retain the main outfit identity: red pinafore with central patch pocket, white rolled blouse cuffs and close collar, cropped green shawl with one central yellow fastening, cyan ankle boots, bare hands. Skirt silhouettes visibly change: leftward flare in frame 1, narrower frame 2, rightward flare in frame 3 and a different hem in frame 4. Broad skirt motion exceeds 2-3 art pixels visually. Lifted boots appear connected to their legs; no obvious floating foot, hair, hat, props, floor shadow or cell-edge clipping.
 
-- Four front-facing walk frames retain the recognizable red pinafore, centred front patch pocket, white rolled sleeves, cropped green shawl with one yellow centre button, and cyan ankle boots. No added props, hair, face, hat, floor or floor shadow; no visible clipping at cell edges.
-- The skirt has conspicuous secondary motion: leftward flare in frame 1, a centred hang in frame 2, rightward flare in frame 3 and a different centred fold/hem in frame 4. Contact-frame skirt silhouette changes visibly exceed 16–24 image pixels (2–3 nominal art pixels). This is not a frozen skirt repeated four times.
-- Lifted boots in frames 2 and 4 visually meet the skirt/leg region rather than floating in a separated magenta gap, although the connecting shins are concealed and not clearly articulated.
+Weaknesses / failed requirements:
+- Head pixels were regenerated rather than copied unchanged. Comparing non-magenta guide pixels in y=312..439, changed pixels are 15808/15808, 15615/15616, 15808/15808 and 15616/15616 in frames 1-4. The whole-neck pixel-preservation requirement is also not met credibly: the collar/jaw transition is redrawn.
+- Shoulders and sleeves are redrawn, with garment shoulders visually below the guide's highest shoulder line. Bare arm/hand outlines and endpoints differ; exact arm and hand pinning is not achieved, despite roughly matching positions.
+- Boot shapes and individual sole rows are not exactly pinned. A coarse colour-threshold check finds lowest foreground rows approximately 878, 883, 877 and 882 in frames 1-4, rather than exact guide anchors. This threshold is diagnostic, not pixel-exact segmentation. No visible downward extension past y=887, but the requested exact sole rows/footprints fail. Contact-frame feet remain staggered and passing feet remain raised.
+- The green shawl is nearly frozen across all four frames; a 2-3 art-pixel displacement of its loose corners is not demonstrated. Frame 4's skirt still flares left rather than settling clearly centred. Skirt motion is stronger than shawl secondary motion.
+- Far arm/leg shading does not consistently read a full palette tone darker. In particular cuffs and boots have similar lightness across near/far limbs; depth ordering is weaker than requested.
+- Exact palette and perfectly flat background fail: 94,106 distinct RGB colours; dominant background #fb04fa (372768 pixels), with only 1 exact #FF00FF pixel. Fine tonal variation and softened/sub-grid boundaries remain. Uniform 8x8 blocks and exact #24161f outlines are not achieved.
+- The reference's major pieces are retained, but regenerated pocket, cuff and shawl contours are not identical between frames. The high hem lifts in contact frames are more pronounced than the standing design and may exaggerate the skirt's motion.
 
-### Weaknesses / failed constraints
+This is the requested raw single-attempt deliverable, not a fully compliant/pixel-pinned accepted sheet. Only the walk-front image was made in this run.
 
-- Heads and whole necks are NOT untouched. The model regenerated their skin shading, contours and outlines. The white collar occupies original lower-neck pixels, despite the prompt requiring it below the whole neck. The neckline is close, but neck preservation fails.
-- Exact guide registration fails. Hands were redrawn and vary in shape/extent. In particular, frame 1's screen-left boot has been lowered relative to the guide's screen-left foot; the original difference between its two foot heights is reduced. Boot volumes also alter original foot silhouettes. Similar approximate placement elsewhere is not evidence of pinned anatomy.
-- Far-limb shading is inconsistent. In contact frames 1 and 3, the darker boots appear on the opposite screen side from the guide's darker legs. The bare forearms and cuffs also do not clearly preserve the required one-full-tone far-arm contrast. Do not treat this as verified depth ordering.
-- The skirt visibly moves, but the shawl's upper folds and front ends remain very similar across frames; a 2–3-art-pixel secondary-motion change is not established for all shawl edges or every adjacent frame. The forward-knee/rear-leg relationship of the lifted hem is not reliably matched to the guide.
-- Reference details are approximate: the button is rounder, collar frill simplified, pocket proportions and skirt fold topology changed. The pocket and fastening remain centred, but this is not an exact reproduction of every detail.
-- Exact palette fails: 91,996 distinct RGB colours; only 5 of 1,572,864 pixels exactly match the union of the specified palette and the original guide colours. The visible colour-family assignments are recognizable, but exact hex colours, including the outline, are not maintained.
-- The background is visually magenta but is neither flat nor exact #FF00FF: only 2 pixels match #FF00FF. The most common RGB value is (251, 4, 250), present in 230,427 pixels.
-- Strict 8×8 grid / flat clusters fail: 0 of 24,576 aligned 8×8 blocks are completely uniform. Close inspection shows small colour variations and softened/textured edges instead of perfectly hard flat blocks.
-
-This is the requested single raw attempt, not a fully compliant accepted sprite. No corrections were performed because this run required exactly one image-tool attempt and unchanged raw output.
-
-### Verification
-
-- Saved deliverable and original generated PNG are byte-identical.
-- SHA-256: `3f92aafd8c0370d332e2c3100ba76859d10144990958b16aa541bceff30469c1`.
-- In four head/neck bounding regions (local cell x=104..279, y=328..495), unchanged original non-background pixels were respectively 1/21,824, 0/21,504, 0/21,760, and 0/21,504. These rectangular regions include some adjacent shoulder pixels; they demonstrate failure of exact preservation, not a precise anatomical neck mask.
 
 ## walk back
 
-Exactly one built-in image-tool edit attempt was made for this sheet. `short-o7-walk2-back.png` is the raw 1536×1024 result, copied byte-for-byte without resizing, palette snapping, retouching or cleanup. No retry was made. The exact submitted prompt is appended in `PROMPTS-short-o7.md` under `short-o7 walk back, attempt 1`.
+Exactly ONE built-in image-tool edit attempt in this run. Saved raw result unchanged as `short-o7-walk2-back.png`, 1536x1024. Byte-for-byte equality with the generated source PNG verified. No resizing, palette snapping, compositing, cleanup or retry. Exact submitted prompt appended to `PROMPTS-short-o7.md` under `short-o7 walk back, attempt 1`.
 
-Read in full: `BRIEF10-bodies.md`, `BRIEF8-outfits.md`, this folder's `BRIEF.md`, `../r34-outfits/BRIEF.md`, and `../r34-outfits/BRIEF-walk2.md`. Attached inputs: `bodytypes/body-guide-short-walk-back.png` (edit target), `out/short-o7-stand.png` (design), and `../r34-outfits/style-ref-r26.png` (style only). Scope: short/o7/back walk only.
+Inputs: `bodytypes/body-guide-short-walk-back.png` as edit target, `out/short-o7-stand.png` as DESIGN reference, `../r34-outfits/style-ref-r26.png` as STYLE ONLY. Read BRIEF12, BRIEF10, BRIEF8, local BRIEF.md and both requested r34 briefs in full.
 
-### Observed strengths
+Four back-facing walk frames show the recognizable red pinafore, white rolled sleeves and close collar, layered green cropped shawl, and cyan boots. No erroneous back pocket or back button is apparent. Skirt silhouettes clearly sway left on frame 1 and right on frame 3, with more centred passing frames. No hair, face, hat, props, floor shadow or apparent cell-edge clipping. Boots appear connected to their legs, though the skirt hides much of the shin connection.
 
-- Four back-facing frames retain the recognizable red pinafore, white rolled blouse cuffs, cropped green shawl with curved back folds, and cyan boots. The front pocket and front button correctly remain hidden. Heads are bald and featureless, hands bare; no props, floor, floor shadow or visible cell-edge clipping.
-- Skirt motion is conspicuous: frame 1 flares left, frame 2 hangs centrally, frame 3 flares right, and frame 4 has a different central hem/fold shape. The contact-frame lateral skirt displacement clearly exceeds 16–24 image pixels (2–3 nominal art pixels).
-- Boots visually meet exposed lower-leg or skirt regions rather than floating in a separate magenta gap, although the covered shin anatomy is not fully verifiable.
+Weaknesses / failed or uncertain requirements:
+- Heads and necks are redrawn, not copied unchanged. Comparing non-magenta guide pixels in the head-only region y=304..439, changed/total RGB pixels are 15871/15872, 15916/15936, 15819/15872 and 15926/15936. Collar/neck transitions also differ; whole-neck preservation fails visually.
+- Shoulder garments begin below the guide's upper shoulder contours. Arms and hands are redrawn, with changed contours and endpoints. In contact frames the bent hands appear lower than the guide, and the long hands also differ. Exact shoulder, arm and hand pinning is not achieved.
+- Foot heights remain staggered, but exact sole-row pinning fails. Approximate dark sole bottoms by frame (screen-left/right) are y=847/875, 875/847, 875/847 and 847/875. These are threshold-based measurements, not exact segmentation; contact-frame lowest soles fall short of the guide's y=887. Boot shapes and widths also differ from the guide.
+- Skirt motion is clear and exceeds 2-3 art pixels in contact-frame flares, but shawl silhouettes are nearly repeated. A 2-3 art-pixel change in shawl edges across all four frames is not established. Passing frames remain similar, and some skirt folds change construction. The skirt flare is stronger than the standing design's drape.
+- Far arms are darker in contact frames, but far sleeves and boots are not consistently one full palette tone darker. In passing frames the separation is especially weak.
+- Exact coded palette, flat magenta and uniform 8x8 blocks fail. The PNG has 96,602 distinct RGB colours; its most frequent colour is #fb06fa (120,477 pixels), not #FF00FF. Visible tonal noise and softened/sub-grid boundaries remain. Exact #24161f outline colour is not consistently preserved.
 
-### Weaknesses / failed constraints
-
-- Heads and whole necks are NOT untouched. The model regenerated their contours and shading; the white collar occupies original lower-neck area. The neckline is close, but preservation of the whole original neck fails.
-- Exact body, hand and foot registration fails. Hands and exposed arms were redrawn with altered outlines. Frame 1's screen-left foot/boot extends substantially lower than the guide's raised screen-left foot, reducing the original height difference between its feet. Frame 4's screen-left boot also extends below its guide foot. These are approximate poses, not an exact clothing-only overlay.
-- The far-leg shading is not reliably matched to the guide: frame 1's screen-right boot is darker although the guide's darker leg is on screen left. Some far arms are visibly darker, but consistent one-full-tone depth ordering across all limbs and frames is not established.
-- The skirt moves strongly, but the shawl's curved folds and lower corners remain nearly repeated across the four frames. The required 2–3-art-pixel secondary motion is not established for the shawl. Passing frames 2 and 4 also have much smaller skirt differences than the contact frames.
-- Anatomical attachment of lifted feet is not fully verifiable because the long skirt conceals much of each shin. No isolated boot is visible, but this is not proof of correct guide-matched leg connections.
-- Outfit detail fidelity is approximate: shawl folds, cuff shapes and skirt fold topology differ from the stand reference; the flared hems reveal a dark underside. The low skirt hem remains closer to boot height than a clearly calf-length silhouette.
-- Exact coded palette fails: 99,020 distinct RGB colours; only 22 of 1,572,864 pixels exactly match the union of the prescribed coded colours and original guide colours. Garment colour families are recognizable, but required hex values, including the outline, are not preserved.
-- Background is visually magenta but neither flat nor exact #FF00FF. Only 2 pixels exactly match #FF00FF; the most common RGB value is (251, 4, 250), present in 228,969 pixels.
-- Strict aligned 8×8 grid and flat clean clusters fail: 0 of 24,576 aligned 8×8 blocks are completely uniform. Fine colour noise and softened/textured edges remain in the raw image.
-
-This is the requested single raw attempt, not a fully compliant accepted sprite. No corrections were performed because this run required exactly one image-tool attempt and unchanged raw output.
-
-### Verification
-
-- Saved deliverable and original generated PNG are byte-identical.
-- SHA-256: `09fa317f09080c71d1f090eee56a69df74c6e29d1a159a5ceef9ad40eb817915`.
-- In four head/neck bounding regions (local cell x=104..279, y=328..495), unchanged original non-background pixels were respectively 2/22,272, 0/21,824, 1/22,400 and 0/21,824. These rectangular regions include adjacent shoulder pixels; they demonstrate failure of exact preservation, not a precise anatomical neck mask.
-
-
-## Accepted by the round runner (Claude)
-
-All four sheets attempt 1, checked against the short guides and the design reference: same outfit in every view and frame, head and neck bald, feet on the guide, loose cloth visibly moves between walk frames. An independent QC pass follows (qc/).
-
-
-## Round runner after the independent QC pass (qc/bodies-batch1.md)
-
-All attempt 1 (QC: accept with fixes): side and back heads slightly redrawn (paste guide head); the lifted boot in front/back walk frames should rise 3-4 art px; the front boot in the side walk drop 1 art px.
+This is the requested raw single-attempt deliverable with known compliance failures, not an accepted pixel-pinned final asset. Only the walk-back sheet was generated in this run.

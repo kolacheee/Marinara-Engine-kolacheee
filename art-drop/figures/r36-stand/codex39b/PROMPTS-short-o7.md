@@ -117,6 +117,103 @@ Background: perfectly flat solid #FF00FF magenta everywhere outside the figures.
 No props, gloves, ground, floor, floor shadow, text, labels, grid lines or panel borders. Exactly four front walk frames on one sheet. Preserve guide heads, whole necks, bare hands, body silhouette and foot positions; animate only the loose clothing.
 ```
 
+
+
+## short-o7 stand, attempt 1
+
+```text
+Use case: identity-preserve. Edit image 1 ONLY into the short-body o7 STANDING sheet.
+INPUTS: Image 1 body-guide-short-stand.png is the EDIT TARGET and absolute authority for anatomy, pose, scale, placement and pixels of heads/necks/hands. Image 2 out/old-legs/short-o7-stand.png is the DESIGN reference: exactly its outfit, pieces, colours, construction and details and their sides, fitted to image 1's NEW guide. Image 3 style-ref-r26.png is STYLE ONLY for confident hand-pixelled clusters and costume readability, never its characters, clothes, colours, hair, faces or props.
+
+Keep the exact 1536x1024 canvas, blank margins, flat opaque #FF00FF magenta background and three original mannequins: FRONT left, SIDE facing RIGHT middle, BACK right. Do not recenter, resize or redistribute. Dress the existing bodies, do not redraw their anatomy from the old reference. The NEW short guide has STANDARD torso, neck, shoulders and arms; height variation comes from LEGS ONLY. Relative to the old design sheet its neck is shorter and legs longer. Fit dress and boots to these actual longer legs without ever lengthening beyond the NEW guide. Preserve the precise guide shoulder line, arm positions, bare hand contours and hand endpoints. Sleeves wrap the guide arms; do not move arms inward or down. Hands end exactly where the guide hands end, never lower. Copy all HEAD and whole NECK pixels literally unchanged, including contours and skin colours. No hair, face or hat. The close collar sits immediately at the BASE of the short neck, below its untouched pixels; garment shoulders sit on the guide shoulder line, never low leaving a long bare neck.
+
+PINNED FEET: Keep the exact guide leg lengths and positions. Boots wrap the existing feet; do not extend legs, body or boot soles downward. Sole baseline limit y=887, never any sole below y=887. Preserve each individual foot's guide position and row, including any view-specific height difference; do not force feet onto a new common ground line. Preserve guide feet and hands absolutely. Contact-frame rule, if relevant: forward foot higher than back foot exactly as guide, never level them. This deliverable is only a standing sheet, not walking.
+
+EXACT O7 OUTFIT from image 2, identical in all three views:
+Calf-length RED pinafore dress, fitted bib/bodice, waist seam, full skirt with broad vertical weighted folds and ONE rectangular patch pocket on the FRONT. Keep its exact design and placement, no pocket on the back. WHITE blouse underneath with a close high frilled collar at the base of the neck and sleeves rolled to the elbow, chunky white rolled cuffs; forearms and hands bare original guide skin. Short cropped GREEN knitted shawl-cardigan on the shoulders, same curved edges, front opening and short descending front ends. Close it with ONE YELLOW metal button at centre front. In RIGHT-facing profile the button/front opening and pocket belong on the RIGHT/anterior side, never behind. BACK shows the reference's layered curved shawl folds, no button, no front opening and no pocket. CYAN sturdy ankle boots with the reference construction. Small exposed lower-leg gaps between calf-length skirt and boots, fitted to the new guide. No extra belt, pouch, trim, jewellery or accessory. Render the short body in the clothing while preserving standard torso/arm/neck anatomy. Cloth hangs with weight: broad downward skirt folds, soft shawl drape, elbow creases. No noisy knitting texture.
+
+Strict 8x8 aligned block pixel grid, hard stair-step edges, flat clean connected clusters, near-black #24161f outline and darkest creases. One upper-left light rendered only in flat colour shapes. No blur, gradients, antialiasing, speckle, dither, grain, isolated stray pixels, texture noise or sub-grid details.
+Use ONLY these exact coded families (dark to light):
+Main RED #6a1414 #a82424 #d84040 #f08080.
+Second BLUE #14246a #2440a8 #4068d8 #88a8f0 only if present in the existing design; do not invent blue clothes.
+Accent GREEN #145a1c #249838 #40c858 #90e8a0.
+Leather CYAN #0c4a52 #168a96 #30bcc8 #88e0e8.
+Metal YELLOW #6a5a0c #b09818 #e0c830 #f8ec90.
+White cloth #8a8a94 #b8b8c0 #dcdce0 #f8f8f8.
+Skin only original guide colours; heads and whole necks copied unchanged.
+Outline #24161f. Background exactly #FF00FF.
+Nothing cut off at cell edges. No props, gloves, ground, floor, floor shadow, text, labels, grid lines or borders. Exactly one FRONT / RIGHT SIDE / BACK standing sheet. Preserve exact guide head/neck pixels, shoulder line, arms, hand endpoints, leg lengths and foot anchors.
+```
+
+
+## short-o7 walk side, attempt 1
+
+Use case: identity-preserve / precise clothing edit.
+Edit image 1, the 1536x1024 short-body four-frame side walk guide. Image 2 is DESIGN ONLY: short-o7-stand.png, the exact o7 pinafore outfit to dress onto every frame. Image 3 is STYLE ONLY for confident hand-pixelled clusters, never its characters, clothes, proportions, faces, hair or props. Return one 1536x1024 sheet, four right-facing walk frames in the guide's original cells, no labels.
+
+CRITICAL PINNING: Treat image 1 as an immutable body template. Copy the head and WHOLE neck pixels unchanged, including exact outline, skin colours, dimensions and position in each frame. Bald featureless heads, no hair, face or hat. The short body's height difference is only in the legs: standard torso, shoulders, neck and arms, shortened legs exactly as provided. Never stretch the torso, neck, legs or boots. Garment shoulders sit precisely on the guide shoulder line. Close high white frilled neckline sits at the BASE of the neck without covering or extending the neck or lowering the shoulders.
+Sleeves wrap the guide arms exactly; do not move arms inward or downward. Bare forearms and hands follow their guide pixels, with hand tips ending at exactly the guide endpoints, never lower. Keep every limb pose, foot position, silhouette and leg length pinned. Preserve each individual foot's exact sole row and footprint: y=887 is the guide's lowest sole limit, NOT a common row on which to plant every foot. Raised soles stay raised. In contact poses preserve the forward/back foot height difference exactly as shown; do not level them. Do not extend boots below the underlying foot. The lifted foot stays attached through the guide shin to its leg, no floating feet. Near and far limbs exchange roles exactly as in the guide; far leg/boot and far arm/sleeve one full palette tone darker.
+
+EXACT O7 DESIGN FROM IMAGE 2: red calf-length pinafore dress with same broad pleated skirt, fitted bib/waist, front patch pocket and dark red seam/fold arrangement; white long-sleeved blouse rolled to the elbow, bulky folded white cuffs and high frilled white collar; short cropped green knitted shawl-cardigan across shoulders, closed at the FRONT with exactly one yellow metal button, same layered green borders and short front ends; sturdy cyan leather ankle boots. Same pieces, colours, construction and anatomical sides in all frames. The pocket and fastening stay on the front (right-facing chest/abdomen), never migrate to the back. Match the design's visible profile and wrap its outfit around the walk poses. No new accessories, belt, sash, cape, trousers or gloves. Hands are bare skin. Use large clean shape clusters to suggest knit and pleats, not speckled texture.
+
+REAL SECONDARY MOTION, all four frames visibly different by at least 2-3 art pixels (16-24 image pixels) in loose cloth:
+1 contact: red skirt hem and green shawl edges trail LEFT behind the rightward motion; skirt opens around advancing thigh, trailing hem lifts.
+2 passing: skirt settles downward closer around the legs, shawl edges descend; slightly forward overshoot.
+3 opposite contact: skirt again trails LEFT, with a different fold/hem contour reflecting the opposite leading leg, lifting over the forward knee; shawl trailing tip flick differs from frame 1 by 2-3 art pixels.
+4 opposite passing: settling hem and shawl edges overshoot gently forward with a different contour from frame 2 by 2-3 art pixels.
+Keep the same garment length/construction and frontal pocket throughout. Only loose cloth moves independently. Do not distort bodies or displace hands to obtain cloth motion.
+
+PIXEL FINISH: 8x8 image-pixel square block grid; hard aligned edges, crisp near-black #24161f outlines and darkest creases, flat clean clusters, upper-left lighting. No antialiasing, blur, gradients, speckle, dithering, noise, tiny stray pixels or 3D rendering.
+EXACT allowed coded colour families (dark to light):
+main red #6a1414 #a82424 #d84040 #f08080;
+second blue #14246a #2440a8 #4068d8 #88a8f0 (only if an existing design detail requires it);
+accent green #145a1c #249838 #40c858 #90e8a0;
+leather cyan #0c4a52 #168a96 #30bcc8 #88e0e8;
+metal yellow #6a5a0c #b09818 #e0c830 #f8ec90;
+white cloth #8a8a94 #b8b8c0 #dcdce0 #f8f8f8;
+skin only the guide's original skin colours, untouched head and neck; outline #24161f.
+Background perfectly flat exact #FF00FF magenta. No ground, floor shadow, props, text, frame lines or added objects. Nothing cut off at cell or canvas edges. Preserve original canvas, arrangement and all body landmarks.
+
+
+## short-o7 walk front, attempt 1
+
+```text
+Use case: identity-preserve / precise clothing edit.
+EDIT IMAGE 1 ONLY: body-guide-short-walk-front.png. Dress its four existing mannequins in outfit o7, SHORT body type. Deliver one 1536x1024 FRONT WALK sheet, original four cells and original placements.
+IMAGE ROLES: 1 is the edit target and absolute authority for anatomy and all positions. 2, short-o7-stand.png, is DESIGN reference only: exactly its outfit, same pieces, colours, construction and details and their sides. Use its FRONT view to dress all four walking bodies, never copy its standing pose or its redrawn head/hands. 3, style-ref-r26.png, is STYLE ONLY for confident hand-pixelled clusters and readable cloth folds; never copy its characters, clothes, proportions, hair, faces or props.
+
+CRITICAL PINNING:
+The NEW short guide has STANDARD torso, neck, shoulders and arms, and gets its height difference from LEGS ONLY. Keep the guide's exact leg lengths, body silhouette, limb poses, scale, canvas, margins and positions. Never lengthen legs, torso or boots.
+Copy every HEAD and the WHOLE NECK pixels literally unchanged, including skin colours, outline and exact contour. Bald featureless heads: no hair, face or hat. The white high frilled collar sits close at the BASE of the original neck, below its unchanged pixels. Garment shoulders sit precisely on the guide shoulder line, never lower leaving a long bare neck.
+Arms and hands remain exactly on the guide arms and hands. Sleeves wrap around them; never move them inward or down. Bare hands and forearms retain guide contours. Hand tips end exactly at the guide hand endpoints, never lower.
+Feet are pinned individually: every sole stays on its own guide sole row, and y=887 is the absolute lowest guide sole limit. Do NOT plant all soles on y=887. Raised feet stay raised. In CONTACT frames the forward foot remains higher than the back foot exactly as shown in the guide, never level them. Boots fit the existing feet without extending soles downwards or lengthening legs. In passing frames show an anatomically connected shin/ankle and foreshortened boot: no isolated floating foot.
+Far arm/sleeve and far leg/boot are ONE FULL PALETTE TONE DARKER, following the darker guide limbs and alternating sides exactly as the guide does.
+
+IDENTICAL O7 DESIGN:
+Calf-length RED pinafore dress, fitted bib/bodice, waist seam, full skirt with broad weighted folds, ONE centred rectangular FRONT patch pocket with the reference's folded top edge and dark border. WHITE blouse underneath with a close high frilled collar and sleeves rolled to the elbows, chunky turned-up white cuffs, bare forearms and hands. Short cropped GREEN knitted shawl-cardigan on the shoulders, its curved layered edges, front opening and short descending front ends, closed with ONE centred YELLOW metal button. Sturdy CYAN leather ankle boots of the reference construction. Preserve each piece, proportion and detail from image 2 on every frame, fitted to the exact guide. Do not invent belt, sash, pouch, extra trim, jewellery, extra buttons or blue clothes. Knit weight is expressed with broad flat shapes, no texture noise.
+
+REAL SECONDARY MOTION REQUIRED:
+All four frames have visibly different loose cloth contours by at least 2-3 ART PIXELS = 16-24 image pixels. Change actual skirt hems and shawl tips, not just shading. Only loose cloth moves independently; guide body, shoulders, hands and feet stay fixed.
+Frame 1 contact: skirt mass, hem and loose shawl corners sway SCREEN LEFT toward the trailing leg; hem lifts over forward knee and drops over rear leg.
+Frame 2 passing: skirt settles centred and hangs with weight, folds compress, shawl tips settle with a delayed flick. Keep the lifted boot attached to its own shin.
+Frame 3 opposite contact: skirt and loose shawl edges sway SCREEN RIGHT, reversing frame 1. Lift hem over opposite forward knee, lower it over rear leg.
+Frame 4 opposite passing: skirt returns centred with a visibly distinct small opposite overshoot/hem ripple from frame 2, shawl tips flick oppositely. Keep this lifted boot connected too.
+Maintain the same garment length, front pocket and front button through the movement. Do not repeat four frozen skirt/shawl silhouettes. Do not move anatomy to obtain cloth motion.
+
+STRICT PIXEL FINISH:
+Uniform aligned 8x8 image-pixel square blocks, hard stair-step edges, flat clean connected clusters, upper-left lighting expressed as discrete flat shapes. Near-black #24161f outline and darkest creases. No antialiasing, gradients, blur, speckles, dithering, grain, isolated stray pixels, noisy knitting or sub-grid details.
+Use ONLY these exact coded colours, dark to light:
+Main RED #6a1414 #a82424 #d84040 #f08080.
+Second BLUE #14246a #2440a8 #4068d8 #88a8f0 only if present in the existing design; do not invent blue garments.
+Accent GREEN #145a1c #249838 #40c858 #90e8a0.
+Leather CYAN #0c4a52 #168a96 #30bcc8 #88e0e8.
+Metal YELLOW #6a5a0c #b09818 #e0c830 #f8ec90.
+White cloth #8a8a94 #b8b8c0 #dcdce0 #f8f8f8.
+Skin only original guide colours, with head and whole neck copied unchanged.
+Outline #24161f. Background perfectly flat opaque exact #FF00FF magenta.
+No props, gloves, ground, floor, floor shadow, text, labels, grid lines or panel borders. Nothing cut off at cell edges. Exactly four front walk frames on one sheet. Preserve exact guide head/neck pixels, shoulder line, arms, hand endpoints, leg lengths and individual foot anchors.
+```
+
 ## short-o7 walk back, attempt 1
 
 ```text
@@ -161,4 +258,42 @@ Outline/darkest creases: #24161f.
 Background: absolutely uniform exact #FF00FF magenta, opaque.
 
 No hair, face, hats, gloves, held objects, props, floor, ground, floor shadows, text, labels, frame borders or visible grid lines. Exactly four BACK walk frames wearing the same short-o7 outfit. Preserve original heads, whole necks, bare hands, body silhouette and foot anchors; animate only loose clothing.
+```
+
+## short-o7 walk back, attempt 1
+
+```text
+Use case: identity-preserve / precise clothing edit.
+EDIT IMAGE 1 ONLY: body-guide-short-walk-back.png. Dress all four existing mannequins in the identical short-body o7 outfit. Return one 1536x1024 BACK WALK sheet, original four cells and placements, facing away.
+INPUT ROLES: Image 1 is the edit target and absolute authority for anatomy and all positions. Image 2, short-o7-stand.png, is the DESIGN reference: exactly its outfit, same pieces, colours, construction, details and their sides. Use its RIGHTMOST BACK VIEW to dress the four walking figures; never copy its standing pose or redrawn head/hands. Image 3, style-ref-r26.png, is STYLE ONLY for confident chunky hand-pixelled forms, readable folds and outlines; never copy its characters, clothes, proportions, hair, faces or props.
+
+CRITICAL PINNING:
+The new short guide has STANDARD torso, neck, shoulders and arms, with shorter LEGS ONLY. Preserve the exact body silhouette, limb poses, scale, canvas, margins and placements from image 1. Never lengthen legs, torso, neck or boots.
+Copy the HEAD and WHOLE NECK pixels literally unchanged in every frame: exact contours, outline, colours and positions. Bald featureless heads, no hair, face or hat. The close high white frilled collar sits at the BASE of the original neck below its unchanged pixels. Garment shoulders sit precisely on the guide shoulder line, never lowered to leave a long bare neck.
+Arms and hands stay exactly on the guide arms and hands. Sleeves wrap around them without moving them inward or down. Bare forearms and hands retain the guide contours and hand tips end EXACTLY where the guide hands end, never lower.
+Every sole remains on its individual guide sole row: y=887 is the absolute lowest sole limit, NOT a new common ground line for all feet. Preserve raised feet and differing foot heights. In contact frames the forward foot is higher than the back foot exactly as shown in the guide, never planted on the same line. Boots fit the original feet without extending soles downward or lengthening legs. Lifted boots must connect visibly through shin and ankle to their own legs; no floating feet. Preserve the four original contact/passing/contact/passing poses.
+Far arm/sleeve and far leg/boot are one FULL PALETTE TONE DARKER, following the darker limbs in image 1 and alternating sides exactly as the guide does.
+
+IDENTICAL O7 OUTFIT:
+Copy image 2's back design: calf-length RED pinafore dress, fitted bodice/waist seam, full skirt with broad weighted pleats; WHITE blouse with high frilled close collar and sleeves rolled to the elbow, chunky white turned-up cuffs, bare forearms and hands; short cropped GREEN knitted shawl-cardigan on the shoulders, with the same layered curved green bands across its back and same hem construction; sturdy CYAN leather ankle boots. Front patch pocket and single front yellow closure remain anatomically on the FRONT and are hidden in these BACK views: do not add a pocket, yellow button or front opening to the back. Preserve the exact pieces, colours, construction and sides in all frames, fitted to the guide's short legs and standard torso. No added belt, sash, pouch, trim, jewellery, gloves or blue clothing. Suggest knit with broad flat shapes, no noisy knit texture.
+
+REAL SECONDARY MOTION, actual loose cloth contours must visibly differ by at least 2-3 ART PIXELS = 16-24 image pixels across frames:
+Frame 1 contact: red skirt hem and loose green shawl corners sway SCREEN LEFT toward the trailing leg. Lift hem over forward knee, drop it over back leg.
+Frame 2 passing: skirt settles CENTRED with downward weight and compressed folds; shawl edges settle with delayed flick. Lifted boot stays attached to shin.
+Frame 3 opposite contact: skirt and loose shawl corners sway SCREEN RIGHT, reversing frame 1. Lift hem over the opposite forward knee and lower it over rear leg.
+Frame 4 opposite passing: skirt returns CENTRED with a distinct opposite overshoot/hem ripple versus frame 2, green shawl tips flick differently by 2-3 art pixels. Keep boot connected.
+Make all four hems and loose shawl-edge silhouettes visibly different, not merely different shading. Maintain garment length and design. Only loose cloth moves independently: body, shoulders, arms, hands and feet remain pinned.
+
+STRICT PIXEL FINISH:
+Uniform aligned 8x8 image-pixel square blocks, hard stair-step edges, flat clean connected clusters, upper-left lighting expressed as discrete flat shapes. Near-black #24161f outline and darkest creases. No antialiasing, gradients, blur, speckles, dithering, grain, isolated stray pixels, noisy knitting or sub-grid details.
+Use ONLY these exact coded families, dark to light:
+Main RED #6a1414 #a82424 #d84040 #f08080.
+Second BLUE #14246a #2440a8 #4068d8 #88a8f0 only if present in existing design; do not invent blue clothes.
+Accent GREEN #145a1c #249838 #40c858 #90e8a0.
+Leather CYAN #0c4a52 #168a96 #30bcc8 #88e0e8.
+Metal YELLOW #6a5a0c #b09818 #e0c830 #f8ec90 only for visible existing metal; no back button.
+White cloth #8a8a94 #b8b8c0 #dcdce0 #f8f8f8.
+Skin only original guide colours, with head and whole neck copied unchanged.
+Outline #24161f. Background perfectly flat opaque exact #FF00FF magenta.
+No props, ground, floor, floor shadow, text, labels, grid lines or panel borders. Nothing cut off at cell edges. Exactly four BACK walk frames on one sheet. Preserve exact guide head/neck pixels, shoulder line, arms, hand endpoints, leg lengths and individual foot anchors.
 ```

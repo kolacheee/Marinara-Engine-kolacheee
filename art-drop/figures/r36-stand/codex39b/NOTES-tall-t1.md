@@ -1,107 +1,76 @@
-# tall-t1
+# tall-t1 QC notes
 
 ## stand
 
-Made exactly one built-in image-tool edit attempt, using `bodytypes/body-guide-tall-stand.png` as the edit target and `../r34-outfits/style-ref-r26.png` as STYLE ONLY. Read BRIEF10-bodies.md, BRIEF8-outfits.md, BRIEF.md, ../r34-outfits/BRIEF.md and ../r34-outfits/BRIEF-walk2.md in full. Only this standing sheet was attempted.
-
-Saved the raw result unchanged as `tall-t1-stand.png`. SHA-256 comparison confirmed that the saved file is byte-identical to the tool output. No resizing, palette snapping, cleanup, compositing or other image modification was performed. Canvas size is 1536 × 1024, matching the guide. The exact submitted prompt is in `PROMPTS-tall-t1.md` under `tall-t1 stand, attempt 1`.
-
-### Visible strengths
-
-- Front, right-facing side and back views remain in broadly the guide's positions, with ample surrounding space and no visible cell-edge cropping.
-- The tall silhouette reads through a long red coat, asymmetrical overlapping front, green wrapped sash, fitted blue trousers and cyan boots with yellow buckles. The back has a clearly visible central hem split, with no added tail.
-- The garment reads as the same outfit across the three views. Heads are bald and featureless, hands are bare, arms hang down, and there are no props or ground shadows.
-
-### Weaknesses / failed constraints
-
-- This is not a strict production-compliant result. The heads were redrawn instead of preserved; their outlines and shading differ. The high collar covers portions of the original neck, especially in the side and back views, violating the whole-neck preservation requirement.
-- Hands, sleeve ends and boot silhouettes differ from the guide. The side hand in particular has a simplified contour and does not preserve the original hand extent. Exact pose/size/position preservation is therefore not achieved, despite the broadly aligned placement.
-- Pixel colours are not restricted to the specified palette. The raw RGB image contains 82,790 distinct colours. The most common background colour is #FB03FA; only 13 of 1,572,864 image pixels are exactly #FF00FF. The background looks magenta but is neither exact nor flat.
-- The 8×8 block-grid requirement is not met: none of the 24,576 grid-aligned 8×8 blocks is entirely one RGB colour. Edges and shading include smaller irregular detail and tonal variation; the image has a pixel-art appearance but lacks the required exact flat clusters. Exact #24161f outline compliance is not established.
-- The coat includes sizeable bright red areas rather than staying predominantly dark. It also introduces prominent coat-front buckles and long sash ends beyond the minimal stated design. Boot hardware placement cannot be fully verified across views because of occlusion.
-
-Retained this raw first attempt as requested, with no retry. No walk sheets were made.
-
+- Exactly one built-in image-tool edit attempt in this run. Saved the raw output unchanged as `tall-t1-stand.png`; no cleanup, resizing, palette snapping or second attempt. Exact prompt appended to `PROMPTS-tall-t1.md` under `tall-t1 stand, attempt 1`.
+- Read BRIEF12, BRIEF10, BRIEF8 and the three referenced briefs in full. Attached the new tall standing guide as edit target, old-legs/tall-t1-stand.png as design reference and style-ref-r26.png as style only.
+- The 1536x1024 sheet keeps front, right-facing side and back views. It retains the asymmetric red coat, two front fasteners, green wrapped sash with ends at front viewer-left, blue trousers, cyan double-buckled boots and divided back hem. No hair, face, hat, props or floor shadow; no visible clipping.
+- FAIL: head/neck pixels were not copied unchanged. Comparing guide foreground pixels in the upper head region y264–391 gives exact RGB matches of 0/15744 front, 0/16192 side, and 1/15744 back. Head shading and outlines were redrawn. The collar is close, but overlaps/reinterprets the neck boundary rather than preserving it exactly.
+- FAIL: soles visibly extend below the specified y887 row; dark outline bottoms are around y894. The boot positions and silhouettes are not exactly pinned to the guide.
+- FAIL: hands and arms are not exact copies of guide placement. Front/back hands appear lower and more compact, and the side hand has been reshaped. Shoulder and sleeve contours are reinterpreted; exact anatomical pinning is not achieved.
+- FAIL: background is visually magenta but not flat #FF00FF (top-left RGB is 241,16,242). There are 81,234 distinct RGB colours, so the coded palette is not exact. 24,571 of 24,576 aligned 8x8 blocks contain multiple colours: the result has fine tonal variation and off-grid edges instead of a strict flat 8x8 grid.
+- Design is recognizable and broadly consistent across views, but these pinning and technical failures prevent a clean pass. Retained unchanged as requested; no walk sheets were generated.
 
 ## walk side
 
-Made exactly one built-in image-tool edit attempt for this sheet. Read BRIEF10-bodies.md, BRIEF8-outfits.md, BRIEF.md, ../r34-outfits/BRIEF.md and ../r34-outfits/BRIEF-walk2.md in full. Attached bodytypes/body-guide-tall-walk-side.png as the EDIT TARGET, out/tall-t1-stand.png as the DESIGN reference, and ../r34-outfits/style-ref-r26.png as STYLE ONLY. Only the tall-t1 side walk sheet was attempted in this run.
-
-Saved the raw result unchanged as `tall-t1-walk2-side.png`, at 1536 × 1024. The saved file is byte-identical to the tool output, SHA-256 `903f128b574a921367e057986dbe42b7e1118bbf5d1db4550d4105a9eeb54c25`. No resizing, palette snapping, cleanup, compositing or other image modification was performed. The exact submitted prompt is appended to PROMPTS-tall-t1.md under `tall-t1 walk side, attempt 1`.
-
-### Visible strengths
-
-- Four right-facing walk frames carry the recognizable standing design: asymmetrical long red coat, two square yellow front closures, green wrapped sash with hanging ends, blue trousers and cyan boots with yellow buckles. The head remains bald and featureless; hands are bare; there are no props or floor shadows.
-- Secondary motion is visibly present: coat tails flare left and lift in contact frames 1 and 3, then settle downward in passing frames 2 and 4. Sash ends also trail left in contact frames and swing forward/down in passing frames. These changes clearly exceed 16–24 image pixels (2–3 intended art pixels). Passing frames are similar but have different sash-end silhouettes.
-- Approximate foreground bounds, using a magenta-colour threshold for inspection only, preserve the guide's bottommost occupied rows in all four cells: 879, 871, 863, 887. No visible boot extends below y=887. In the contact frames the forward foot remains higher than the back foot. Lifted boots appear attached to the legs rather than floating.
-- Nothing is visibly cropped. Frame 3's trailing coat comes close to the left cell edge, leaving approximately 8 image pixels of clearance; this is a narrow margin.
-
-### Weaknesses / failed constraints
-
-- Strict head and whole-neck preservation failed. The heads were redrawn with altered shading and contours, and the high collar covers original neck area. Comparing original guide foreground pixels above y=400 in each cell, exact RGB matches are only 0/18,304, 1/18,176, 0/18,240 and 1/18,176. Broad head placement is preserved, but pixel-for-pixel identity is not.
-- Hands and boot contours are redrawn. Their broad endpoints and the bottommost sole rows align well, but this is not exact silhouette preservation. The matching bottom rows do not establish that every foot pixel, arm contour or joint stayed pinned. The passing-frame boots are bulkier than the guide feet; sleeve and shoulder contours also differ.
-- Far-limb darkness is not consistently faithful to the guide. In frame 1 the forward/right leg is the guide's darker far leg, but its trouser and boot surfaces are rendered conspicuously bright; the rear/left leg is darker. One-full-tone far/near separation is therefore not reliable.
-- Exact design identity is not fully established. Coat folds and panel shapes are substantially reinterpreted, and the central rear split is difficult to distinguish from overlapping flared panels in side view. Buckles are visible, but their anatomical side consistency cannot be certified from the overlap in these poses.
-- Exact palette compliance fails: the raw RGB image contains 109,048 distinct colours. Its most common background colour is #FB03FA (463,945 pixels); only 9 pixels in the entire image are exactly #FF00FF. The magenta background looks approximately flat at viewing size but has pixel-level colour variation. No pixel is exactly the required outline colour #24161f.
-- Exact 8×8 block-grid compliance fails: none of the 24,576 aligned 8×8 blocks is entirely one RGB colour. Edges and colour areas contain smaller tonal variations and irregular detail. The sheet has a pixel-art appearance but does not meet the hard, perfectly flat cluster/no-noise requirement.
-
-Retained this raw first attempt as requested. This is not a strict production-compliant sheet. No retry or other sheet was generated in this run.
+- Exactly ONE built-in image-tool edit attempt. Saved raw output unchanged as `tall-t1-walk2-side.png`, byte-for-byte identical to the tool output. No cleanup, palette snapping, resizing or retry. Exact prompt appended under `tall-t1 walk side, attempt 1` in `PROMPTS-tall-t1.md`.
+- Read BRIEF12-tall-legs.md, BRIEF10-bodies.md, BRIEF8-outfits.md, local BRIEF.md and both referenced r34 briefs in full. Attached the current tall walk-side guide as edit target, tall-t1-stand.png as design reference and r34 style-ref-r26.png as style only.
+- Four right-facing frames on a 1536x1024 sheet. Red asymmetric coat, green wrapped sash, blue trousers, cyan boots and yellow hardware remain recognizable. Coat tails and sash visibly trail left in contact frames and settle in passing frames, with displacement comfortably over 16–24 image pixels between contact and passing. Frames 2 and 4 remain quite similar; a full 2–3-art-pixel difference for every loose element between those two frames is not established, and frame 4 does not clearly overshoot forward. Sash knot/ends placement is less clearly faithful to the standing side view.
+- PASS for lowest foreground row per cell: result and guide respectively end at y879, y871, y863, y887. Nothing extends below y887. The contact frames retain unequal foot heights, and lifted boots appear connected. This does not certify exact sole contours: boots are reshaped and thicker than the guide feet.
+- FAIL: head and whole neck were not copied unchanged. Exact RGB matches on guide foreground above y392 are only 1/16448, 0/16064, 1/16512 and 1/16064 across the four frames. Head shading and outlines are redrawn, and the collar reinterprets/overlaps the neck base. Heads remain bald and featureless.
+- FAIL: strict hand/arm/shoulder pinning is not achieved. Bare hands and arm poses broadly follow the guide but contours and endpoints are redrawn; especially the third frame's near hand is compressed/raised relative to the guide's low hand. Sleeves and shoulder masses do not preserve exact anatomy. No gloves or props.
+- FAIL: far limbs are not consistently one full tone darker; the far forward boot in frame 1 is bright and its trouser leg is not clearly subordinated. The far forward hand in frame 3 is too light relative to the guide.
+- FAIL: exact palette, flat magenta and 8x8 grid. Top-left RGB is (242,16,239), not #FF00FF. There are 105349 distinct RGB colours. 24574 of 24576 aligned 8x8 blocks contain multiple colours, indicating fine tonal variation and off-grid rendering. Outline reads near-black visually but exact #24161f compliance is not established.
+- No visible clipping at cell edges, no ground or floor shadow, no added tail, hair, face or hat. Overall this is not a clean QC pass because of pixel preservation, limb shading and technical palette/grid failures. Retained unchanged under the one-attempt instruction.
 
 ## walk back
 
-Made exactly one built-in image-tool edit attempt for this sheet. Read BRIEF10-bodies.md, BRIEF8-outfits.md, BRIEF.md, ../r34-outfits/BRIEF.md and ../r34-outfits/BRIEF-walk2.md in full. Attached bodytypes/body-guide-tall-walk-back.png as the EDIT TARGET, out/tall-t1-stand.png as the DESIGN reference, and ../r34-outfits/style-ref-r26.png as STYLE ONLY. Only the tall-t1 back walk sheet was attempted in this run.
-
-Saved the raw result unchanged as `tall-t1-walk2-back.png`, at 1536 × 1024. Byte comparison confirmed identity with the tool output; SHA-256: `693c937336a77d3bf95e03f133b38a15ee7de6c5407d09c820dabd81062b75ab`. No resizing, palette snapping, cleanup, compositing or other image modification was performed. The exact submitted prompt is appended to PROMPTS-tall-t1.md under `tall-t1 walk back, attempt 1`.
-
-### Visible strengths
-
-- All four figures show the recognizable back of the standing design: long red coat, close collar, central back seam and split hem, green wrapped sash, blue trousers and cyan boots with two straps. Front closures and boot buckles remain hidden from behind. No tail, horns, hair, face, hat, props or floor shadow was added; hands remain bare.
-- Secondary motion is clearly visible: frame 1's coat flares left, frame 3's coat flares right, and passing frames 2 and 4 settle near the centre with different folds and hem contours. The contact/passing silhouette changes comfortably exceed 16–24 image pixels (2–3 intended art pixels). The central split remains visible.
-- The contact frames retain the higher forward foot and lower back foot instead of placing both on one baseline. Lifted boots appear continuously attached to their legs. Nothing visibly crosses a cell edge or is cropped; the minimum approximate horizontal cell clearance is 55 image pixels.
-
-### Weaknesses / failed constraints
-
-- Head and whole-neck pixel preservation failed. Heads have new contours and shading, and the collar covers original neck pixels. Among guide foreground pixels above y=400 in each cell, exact RGB matches are only 73/19,072, 29/18,816, 146/19,072 and 19/18,816. These counts establish failure of exact preservation, not a precise geometric displacement measurement.
-- Exact foot pinning failed in passing frames 2 and 4: their planted soles end at y=887 instead of the guide's y=879, an 8-image-pixel (one art pixel) downward extension. Approximate left/right sole rows are 838/887, 887/847, 887/838 and 847/887; guide rows are 839/887, 879/847, 887/839 and 847/879. Thus contact-frame raised soles also differ by about one image pixel. No visible foot extends below y=887, but that alone does not satisfy each foot's individual pinning requirement. Bounds were measured using a magenta-colour threshold for inspection only; no pixels were changed.
-- Hands, sleeves, shoulder edges and boot contours were redrawn. Broad arm placement and the higher/lower hand pattern follow the guide, but exact hand shapes, endpoints and shoulder-line preservation are not established. The collar/shoulder transition differs from the original neck/body boundary. This is not an exact overlay on the guide anatomy.
-- Far-limb one-tone separation is unreliable. The far sleeves have some darker shading, but the raised far boots in contact frames remain relatively bright; a consistent full-palette-tone reduction across both far arm and far leg is not achieved.
-- The coat motion is much stronger than the sash motion. The wrapped sash silhouette is nearly repeated across frames, and its front-attached hanging ends are occluded; their required one-frame-delayed motion cannot be verified from this back sheet. The long back panels and folds are reinterpreted, so exact design identity is not fully established despite recognizable pieces and colours.
-- Exact palette compliance fails: the raw RGB image contains 84,935 distinct colours. The most common colour is #FB08FA (356,657 pixels); no pixels are exactly #FF00FF or the required #24161f outline. The magenta-looking background has pixel-level variation rather than being perfectly flat.
-- Exact 8×8 block-grid compliance fails: only 3 of 24,576 aligned 8×8 blocks are entirely one RGB colour. Edges and colour areas contain smaller tonal variations and irregular detail. The sheet has a pixel-art appearance but does not meet the exact hard-edge, flat-cluster and no-noise requirements.
-
-Retained this raw first attempt as requested, with no retry. This is not a strict production-compliant sheet. No other sheet was generated in this run.
-
+- Exactly ONE built-in image-tool edit attempt in this run. Saved raw result unchanged as `tall-t1-walk2-back.png`; SHA-256 matches the generated source. No resizing, cleanup, palette snapping or retry. Exact prompt appended under `tall-t1 walk back, attempt 1` in `PROMPTS-tall-t1.md`.
+- Read BRIEF12-tall-legs.md, BRIEF10-bodies.md, BRIEF8-outfits.md, local BRIEF.md and both referenced r34 briefs in full. Attached new tall walk-back guide as edit target, current tall-t1-stand.png as design reference and style-ref-r26.png as style only.
+- Four back-facing frames on a 1536x1024 sheet; red split coat, green wrapped sash, blue trousers and cyan boots remain recognizable. Heads bald, hands bare, no props, floor shadow or apparent cell clipping. Raised boots appear connected to trousers; contact feet retain different heights.
+- FAIL — head/neck preservation: head shapes/shading and collar boundaries are redrawn. In guide foreground above y392, exact RGB matches are 0/16000, 0/15872, 0/16000, 0/15872 for frames 1–4. Whole-neck pixel preservation is not achieved; collar appears to replace the lower neck boundary.
+- FAIL — exact anatomical pinning: arms/hands are reshaped, with especially the far hand in frame 1 visibly lower than its guide endpoint. Shoulder/sleeve contours are reinterpreted. Approximate non-magenta bottom rows are 888, 882, 888, 888, versus required exact guide soles and maximum y887. These threshold measurements include edge pixels, but confirm this is not exact sole pinning; boot outlines/widths also change.
+- FAIL — design fidelity: yellow square boot buckles have been placed on the rear-facing boot surfaces although the stand reference back shows cyan rear straps without yellow squares. Sash ends stay at back viewer-right, but are more exposed than the stand back view.
+- PARTIAL — cloth motion: frame 1 has a clearly flared left tail and passing frames hang lower; sash ends also move. Frame 3 still prominently flares left rather than showing the required opposite right sway. Passing frames 2 and 4 remain too similar to certify 2–3 art pixels of distinct hem motion; one-frame sash lag is not convincingly established. Far-arm/leg one-tone separation is not consistent enough to certify.
+- FAIL — technical colour/grid rules: corner RGB is (240,14,241), not #FF00FF. Raw image has 93,483 distinct RGB colours; all 24,576 aligned 8x8 blocks contain multiple colours. Fine tonal variation, softened edge pixels and texture violate the strict coded palette, flat clusters and block grid. Exact #24161f outline is not guaranteed.
+- Retained unchanged under the requested name despite these weaknesses; this sheet does not pass strict QC. No additional image attempt was made.
 
 ## walk front
 
-Made exactly one built-in image-tool edit attempt for this sheet. Read BRIEF10-bodies.md, BRIEF8-outfits.md, BRIEF.md, ../r34-outfits/BRIEF.md and ../r34-outfits/BRIEF-walk2.md in full. Attached bodytypes/body-guide-tall-walk-front.png as the EDIT TARGET, out/tall-t1-stand.png as the DESIGN reference, and ../r34-outfits/style-ref-r26.png as STYLE ONLY. Only the tall-t1 front walk sheet was attempted in this run.
+- Exactly ONE built-in image-tool edit attempt in this run. Edited `bodytypes/body-guide-tall-walk-front.png`, with `out/tall-t1-stand.png` attached as DESIGN reference and `../r34-outfits/style-ref-r26.png` as STYLE ONLY. Read BRIEF12, BRIEF10, BRIEF8 and the three requested referenced briefs in full. Only the front walk sheet was generated.
+- Saved raw output unchanged as `tall-t1-walk2-front.png`, 1536x1024. SHA-256 comparison confirms a byte-identical copy of the tool output. No cleanup, resizing, palette snapping or retry. Exact prompt appended under `tall-t1 walk front, attempt 1` in `PROMPTS-tall-t1.md`.
+- Recognizable design continuity: asymmetric red coat, two yellow front fasteners on viewer-right, green wrapped sash tied on viewer-left, blue trousers and cyan boots with two buckles. Four front walk frames, bare hands, bald featureless heads, no props, floor shadow or visible cell clipping.
+- Loose cloth visibly changes: sash ends swing and coat-panel angles/openings differ, including between passing frames. Some tip displacement visibly exceeds 16–24 image pixels. However, the prescribed left/centre/right/centre hem rhythm and one-frame-delayed sash motion are not consistently clear; frame 1 coat remains fairly close to the standing silhouette.
+- FAIL: body/foot pinning. Frame 1 boots are planted on essentially the same sole line, losing the guide's staggered contact feet. Lowest dark foreground reaches y893 in every cell, below the y887 limit. Frame 3 also reinterprets the leg/foot shapes and heights. Passing feet remain visibly attached to shins, but their shapes/positions are not exact guide copies.
+- FAIL: untouched head/neck. Exact RGB matches on guide foreground in head band y264–391 are 0/15808, 0/15488, 0/15616 and 0/15488 for frames 1–4. Heads are repainted with different shading; the collar/neck boundary is reinterpreted. Collar is close, but this does not meet pixel preservation.
+- FAIL: hands, arms and shoulders are not exactly pinned. Hands are lowered/reshaped and upper-body silhouettes repeat the stand reference more closely than the guide's differing arm positions. Sleeve and shoulder contours are redrawn.
+- WEAK: far-limb separation is inconsistent. Some legs/boots have depth shading, but the far arms are not reliably one full tone darker and contact-frame leg shading does not consistently follow the guide.
+- FAIL: technical palette/grid. Top-left background RGB is (240,17,240), not #FF00FF. Image contains 121894 distinct RGB colours. All 24576 aligned 8x8 blocks contain multiple colours, so the sheet has fine tonal variation/off-grid edges rather than a strict flat block grid. Exact coded palette and #24161f outline compliance are not achieved.
+- Overall: retained raw as requested, but fails strict QC for anatomical pinning, untouched head/neck, sole rows, palette and grid. No second attempt made.
 
-Saved the raw result unchanged as `tall-t1-walk2-front.png`, 1536 × 1024. Byte comparison confirmed identity with the tool output; SHA-256: `ca3b8e500e6654015632a956847615ed2ef58ac61501ada07a6b82abacccce58`. No resizing, palette snapping, cleanup, compositing or other image modification was performed. The exact submitted prompt is appended to PROMPTS-tall-t1.md under `tall-t1 walk front, attempt 1`.
+### walk front — attempt 2
 
-### Visible strengths
+- Exactly ONE built-in image-tool edit attempt in this run, front sheet only. Read all six requested briefs in full. Attached the current tall front-walk guide as edit target, tall-t1-stand.png as DESIGN ONLY and style-ref-r26.png as STYLE ONLY. Exact prompt appended to PROMPTS-tall-t1.md under `tall-t1 walk front, attempt 2`.
+- Saved raw 1536x1024 result unchanged as tall-t1-walk2-front.png. SHA-256 comparison confirms byte-identical copy of generated source. No cleanup, resizing, palette snapping or second attempt.
+- FAIL — highest-priority sole pinning remains wrong despite eight explicit sole coordinates in prompt. Approximate bottom foreground rows measured by excluding magenta-like pixels (R>180, G<80, B>180), viewer-left/right: frame 1 result 879/893 versus guide 863/871 (+16/+22); frame 2 830/893 versus 831/887 (-1/+6); frame 3 893/869 versus 871/863 (+22/+6); frame 4 893/830 versus 887/831 (+6/-1). Contact frames still have overlong legs/boots. This repeats the critical 22-pixel error. Contact feet now retain unequal heights, but neither position nor sole outline is exact. Lifted boots appear attached.
+- FAIL — heads and whole neck were repainted rather than copied. Exact RGB matches on guide foreground in y264–391: 0/15808, 1/15488, 1/15616, 0/15488 across frames. Collar is close but reinterprets the neck boundary. Heads remain bald and featureless.
+- FAIL — arms/hands/shoulders are not pinned: upper bodies largely repeat the standing pose, hands are lowered/reshaped, and shoulders/sleeves do not follow the guide's distinct arm poses. Hands are bare; no props.
+- Design remains recognizable: red asymmetric coat, two yellow viewer-right chest fasteners, green viewer-left sash, blue trousers and cyan boots. However, raised boots in frames 2 and 4 show only one clearly readable buckle instead of the two in the design. Far-arm/leg one-full-tone separation is not consistently convincing.
+- Cloth motion improved visibly: frame 1 coat flares left, frame 3 right; passing panels settle, and sash ends change angles and length of visible drape. Displacement exceeds 16–24 image pixels for prominent loose tips. Full one-frame sash lag remains unclear, and passing-frame hem distinctions are less strong than contact motion.
+- FAIL — exact palette and grid: corner RGB (242,17,241), not #FF00FF. 114789 distinct RGB colours; all 24576 aligned 8x8 blocks contain multiple colours. Fine tonal variation/off-grid edges violate flat clean clusters and strict coded colours. Exact #24161f outline is not established.
+- No visible cell clipping, ground, floor shadow, hair, hat or added tail. Retained raw as requested, but NOT a QC pass, especially because the principal contact-sole error persists.
 
-- Four front-facing walk frames carry the recognizable design: long asymmetrical red coat, two yellow chest closures on viewer-right, green wrapped sash tied on viewer-left, blue trousers and cyan boots with yellow buckles. The design is not mirrored when the stride reverses. Heads are bald and featureless, hands bare, with no props or ground shadows.
-- Secondary motion is visibly present, exceeding 16–24 image pixels: the coat flares left in frame 1 and right in frame 3, with more centred passing frames. Sash ends swing left in frame 2 and right in frame 4, visibly lagging the coat. Front panels open over the legs. Lifted boots appear connected to their shins.
-- No visible cell-edge cropping. Approximate foreground x bounds per cell (global coordinates, magenta threshold used only for inspection) are 58–311, 457–694, 841–1098 and 1225–1462. All remain inside their 384-pixel cells. No visible sole extends below row 887.
+### walk front — attempt 3
 
-### Weaknesses / failed constraints
+- Exactly ONE built-in image-tool edit attempt in this run, front walk only. Read BRIEF12, BRIEF10, BRIEF8, local BRIEF.md and both referenced r34 briefs in full. Attached current tall front-walk guide as edit target, tall-t1-stand.png as DESIGN ONLY and style-ref-r26.png as STYLE ONLY. Exact prompt appended under `tall-t1 walk front, attempt 3` in PROMPTS-tall-t1.md.
+- Saved raw 1536x1024 result unchanged as tall-t1-walk2-front.png. SHA-256 comparison confirms byte-identical copy of the tool output. No cleanup, resizing, palette snapping or retry.
+- FAIL — highest-priority sole pinning still fails. Approximate bottom foreground rows, excluding magenta-like pixels (R>180, G<80, B>180), viewer-left/right: frame 1 result 885/894 versus guide 863/871 (+22/+23); frame 2 837/894 versus 831/887 (+6/+7); frame 3 884/884 versus 871/863 (+13/+21); frame 4 894/837 versus 887/831 (+7/+6). The contact-foot extension persists despite explicit foot masks and all eight sole rows in the prompt. Frame 3 also flattens the two contact soles onto the same row. The actual supplied guide's contact frames end at y871; y887 is its overall sheet maximum, reached in passing frames. Result extends below both. Lifted boots remain visibly connected to legs.
+- FAIL — head and whole neck were repainted. Exact RGB matches on guide foreground in head band y264–391 are 0/15808, 0/15488, 2/15616 and 0/15488 across frames 1–4. Collar is close, but overlaps/reinterprets the neck boundary rather than preserving the whole neck. Heads remain bald and featureless.
+- FAIL — hands, arms and shoulders are not exactly pinned. Upper bodies largely repeat the standing reference; hands are lowered/reshaped and sleeves do not follow the differing guide arms precisely. Hands are bare, without props.
+- Design remains recognizable: asymmetric red coat, two viewer-right yellow chest fasteners, viewer-left green sash, blue trousers and cyan double-buckled boots, including two readable buckles on lifted boots. No tail added. Far-arm/leg one-full-tone separation is not consistently convincing; sleeve shading repeats across the four frames instead of following the guide's alternating depth.
+- PARTIAL — cloth visibly moves: frame 1 flares left, frame 3 right, passing panels settle, and prominent tips differ by more than 16–24 image pixels. Sash drape changes, but a full one-frame delay is unclear; passing frames 2 and 4 remain similar in hem and sash shapes, so the required distinction for all loose cloth across all four frames is not established.
+- FAIL — strict palette and block grid: corner RGB (239,16,241), not #FF00FF. Raw image has 118258 distinct RGB colours; all 24576 aligned 8x8 blocks contain multiple colours. Fine tonal variation and off-grid edges violate flat clean clusters and exact coded colours. Exact #24161f outline is not established.
+- No visible cell clipping, ground, floor shadow, hair, face, hat or props. Retained raw as requested, but NOT a QC pass, especially because the central contact-foot length problem remains. No further attempt made.
 
-- Exact head and whole-neck preservation failed. Heads were redrawn and reshaded; collars intrude into original neck pixels. Comparing guide foreground pixels above y=400 in each cell, exact RGB matches are 0/18,816, 0/18,048, 11/18,816 and 3/18,048. Broad head positions remain similar, but pixel identity is not preserved.
-- Individual sole rows are not pinned, despite respecting the overall y=887 limit. Approximate output left/right sole rows versus exact guide rows are: frame 1, 863/886 versus 863/871; frame 2, 834/886 versus 831/887; frame 3, 887/863 versus 871/863; frame 4, 887/835 versus 887/831. Output rows use a near-magenta background threshold because the background is not exact. The lower foot in each contact frame extends about 15–16 pixels too low. Lifted passing feet extend about 3–4 pixels too low. Contact feet retain unequal heights, but their exact guide heights and silhouettes are not preserved. Boots are also wider and reshaped.
-- Arms, sleeves and hands have been regularized toward the standing reference. Contact-frame hands visibly end lower than the guide, and their shapes and relative positions are altered. Sleeve silhouettes are too similar across the four frames; exact arm and shoulder pinning is not achieved. The collar placement also prevents accepting the requested untouched-neck/shoulder junction.
-- Far-limb darkness is not consistently faithful to the guide. Trouser highlights and boot brightness do not reliably follow the guide's one-tone-darker far limbs; sleeves are shaded too similarly from frame to frame. Exact one-full-tone separation is not established.
-- The recognizable outfit and principal detail sides are retained, but exact construction identity is not guaranteed. Coat fold and panel shapes are reinterpreted, and the rear tail slit cannot be verified from these front views. The broad bright red areas remain rather than a predominantly dark coat.
-- Exact palette compliance fails: the raw RGB image contains 109,900 distinct colours. Its most common colour is #FC02FA (194,846 pixels); only 78 pixels in the entire image are exactly #FF00FF. The visually magenta background has pixel-level variation. Only one pixel is exactly the required outline colour #24161f.
-- Exact 8×8 block-grid compliance fails: none of the 24,576 aligned 8×8 blocks is entirely one RGB colour. Edges and colour areas include smaller irregular detail and tonal noise. The sheet has a pixel-art appearance but does not meet the hard, perfectly flat cluster/no-noise requirement.
-
-Retained this raw first attempt as requested. This is not a strict production-compliant sheet. No retry or other sheet was generated in this run.
-
-
-## Accepted by the round runner (Claude)
-
-All four sheets attempt 1. Checked by eye against the guide and measured (check.py: soles within 2 art px of the guide in every figure).
-
-
-## Independent QC pass (qc/bodies-batch3.md)
-
-No redo. Accept with the small fixes listed for tall-t1 in qc/bodies-batch3.md (paste-guide-head, forward-boot raises, hand/speck touch-ups; exact coordinates there).
+## walk front, attempt 3 (local fix)
+Frame 1 still ended 23 px below the guide sole after three attempts; 23 rows of trouser/coat-flap were cut from its shins (raw y 770-793) so the boots end on the guide sole. Raw attempt kept as rejected/tall-t1-walk2-front-attempt3-raw.png.

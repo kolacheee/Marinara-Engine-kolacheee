@@ -375,3 +375,170 @@ background perfectly flat exact #FF00FF magenta, fully opaque.
 Nothing cut off at any cell or canvas edge. No ground, floor, floor shadow, labels, text, grid lines, extra figures or props.
 FINAL PRIORITY: plain clean red tunic matching image 4; exact original guide registration, shoulders, arms and hands; head and entire neck unchanged; sole rows FRONT/SIDE 887, BACK 879 exactly, never a partial-block gap above the mannequin soles. Return only the edited standing sheet.
 ```
+
+
+## tall-o6 stand, attempt 1
+
+```text
+Use case: identity-preserve.
+Edit image 1, the NEW tall standing body guide, into one 1536x1024 standing outfit sheet. Image 1 is the edit target and sole authority for anatomy, pose, scale and placement. Image 2 is the OLD tall-o6 standing sheet: DESIGN REFERENCE ONLY, copy exactly its outfit pieces, colours, details and their anatomical sides, fitted to image 1. Image 3 is STYLE ONLY for confident clean pixel clusters, never its characters, clothes, anatomy or colours.
+
+Only outfit o6 on body type tall. Dress all three existing mannequins: FRONT at left, SIDE facing right in middle, BACK at right. Keep the original canvas and all blank space. The NEW tall body has standard torso, neck and arms; its extra height comes ONLY from its legs. Do not copy the old reference's body dimensions, head placement or longer neck.
+
+Exact outfit from image 2: red knee-length tunic, slits on both sides, long red sleeves with restrained elbow folds, fitted blue leggings, soft cyan leather knee boots with broad folded-over tops, a long green scarf wrapped once closely at the BASE of the short neck with TWO ends down the FRONT to the waist, narrow cyan leather belt with small yellow square buckle at front and small cyan flap pouch at the wearer's right hip (viewer LEFT in FRONT; viewer RIGHT in BACK; retain reference placement in SIDE). No scarf tails on back. Match reference hems, folds, construction and accessories, adjusted to the new legs. Cloth hangs with weight in this neutral standing pose. Body shape remains legible through clothes.
+
+CRITICAL PINNING: preserve image 1's head and whole neck pixels EXACTLY unchanged, including silhouette, skin colours and shading; no redrawing or rescaling the heads. Heads bald and featureless, no hair, face, hat. Place garment shoulders exactly on the guide shoulder line, neckline/scarf snugly against the base of its short neck without covering neck pixels or leaving a long bare neck. Arms and hands stay EXACTLY on the guide's arms and hands: sleeves wrap those arms without shifting them inward or down. Bare hands retain guide placement, size, silhouette and endpoints. Feet remain precisely where the guide puts them. Do not lengthen legs, boots or body: soles terminate on guide sole row y=887 (zero-based), never below it; retain individual foot placement from guide. Preserve the gap between legs where shown. No cutoffs at cell edges. No props, no floor, no ground shadow, no text, no labels.
+
+Rendering: crisp hand-pixelled game sprite art strictly on an aligned 8x8 image-pixel block grid. Hard edges, flat clean confident clusters, deliberate folds, consistent upper-left light. No blur, gradients, antialiasing, speckle, texture noise or dithering. Flat exact #FF00FF magenta background. Near-black #24161f outlines and darkest creases. Use ONLY these coded colour families (dark to light):
+main tunic reds #6a1414 #a82424 #d84040 #f08080;
+second garment leggings blues #14246a #2440a8 #4068d8 #88a8f0;
+accent scarf greens #145a1c #249838 #40c858 #90e8a0;
+leather boots/belt/pouch cyans #0c4a52 #168a96 #30bcc8 #88e0e8;
+metal buckle yellows #6a5a0c #b09818 #e0c830 #f8ec90;
+white cloth if present in reference #8a8a94 #b8b8c0 #dcdce0 #f8f8f8;
+skin only unchanged guide skin colours.
+Identical outfit across front, right-facing side and back, consistent details and anatomical sides. Deliver exactly one edited standing sheet.
+```
+
+
+## tall-o6 walk side, attempt 1
+
+```text
+Use case: identity-preserve. EDIT image 1 in place into one 1536x1024 sprite sheet: outfit o6 on the NEW tall body, WALK SIDE ONLY, all FOUR frames facing right in their original four 384px cells. Do not remake the anatomy or reposition the lineup.
+
+INPUT ROLES:
+Image 1 body-guide-tall-walk-side.png = EDIT TARGET and absolute authority for all body pixels, proportions, poses and registration.
+Image 2 tall-o6-stand.png = DESIGN reference only: exactly its outfit pieces, colours, details and their anatomical sides. Do not inherit its standing pose or registration errors.
+Image 3 style-ref-r26.png = STYLE ONLY for readable deliberate pixel clusters and costume folds. Never copy its costumes, colours, characters, hair, faces or props.
+
+CRITICAL PINNING:
+The NEW tall guide has STANDARD torso, neck and arm lengths; extra height is ONLY in the legs. Preserve those exact existing leg lengths. Copy the HEAD and WHOLE NECK pixels unchanged from image 1, including skin, shading, outline and silhouette. Bald featureless head, no face, hair or hat. Garment shoulders must sit exactly on the guide shoulder line. Scarf neckline sits close around the BASE of the neck without covering the protected neck or leaving a long bare neck.
+Arms and hands stay EXACTLY on the guide arms and hands. Sleeves wrap these arms; do not move them inward, down or otherwise. Hands bare skin, copied in their exact silhouettes and positions, ending exactly at the original endpoints, never lower.
+Body silhouette, joint positions, feet and hands remain pinned. Boots wrap the existing feet; do not lengthen legs, boots or body. Preserve each individual foot's exact sole row and x position, with absolute bottom limit y=887 (zero based). Do NOT align every foot to a common baseline: in contact frames the FORWARD foot stays HIGHER than the back foot exactly as image 1. In passing frames preserve the raised foot and bent knee. Every lifted boot remains physically attached through its shin to its leg, no floating feet. Only loose cloth moves outside the guide.
+
+IDENTICAL O6 DESIGN, ALL FOUR FRAMES:
+Red knee-length tunic with slits at BOTH sides, long red sleeves, same restrained red cuffs/elbow folds and plain hem as image 2. Fitted blue leggings. Soft cyan leather knee boots with broad folded-over tops. Long green scarf wrapped ONCE closely around the neck BASE, TWO ends hanging down the FRONT to the waist, never scarf tails on the back. Narrow cyan leather belt with small yellow rectangular front buckle, ONE small cyan flap pouch with pale-cyan fastening on the wearer's RIGHT HIP, visible on the near side in this right-facing profile as in the standing design; keep sides and natural arm occlusion. No extra trim, embroidery, buttons, pockets, equipment, jewellery or layers.
+
+REAL SECONDARY MOTION, visibly different between the four frames by AT LEAST 2–3 ART PIXELS (16–24 image pixels):
+Frame 1 contact: tunic rear hem flares back/left and lifts, front panel parts over forward thigh; scarf ends swing back/left while remaining attached at the front wrap.
+Frame 2 passing: tunic panels settle and close, hem drops, scarf ends hang closer to vertical with a small delayed swing.
+Frame 3 opposite contact: tunic rear hem trails/lifts again in a distinctly different silhouette from frame 1 following the other forward thigh; front slit opens around that thigh, scarf ends swing back with a different delayed angle and separation.
+Frame 4 passing: hem settles and slightly overshoots forward/right, front panels close, scarf ends overshoot forward/right distinctly from frame 2.
+Keep the same garment lengths and construction; differences come from bending, overlap and swing, not changing costume. Scarf attachment, belt and pouch stay anatomically correct; small pouch swing lags the gait. Cloth moves; body, hands and feet do not move from image 1.
+Far leg and far arm ONE FULL PALETTE TONE DARKER than near limbs, including far clothing and boot, so overlap is clear.
+
+STRICT PIXEL MEDIUM:
+Every art pixel is a uniform 8x8 image-pixel square on the original aligned grid. Hard stair-step edges, broad flat clean connected clusters, sparse deliberate folds, consistent upper-left light. No blur, gradients, antialiasing, speckle, mottling, dithering, noise or tiny stray pixels. Near-black #24161f outline and darkest creases.
+Use ONLY these exact coded colours:
+main tunic reds #6a1414 #a82424 #d84040 #f08080
+second garment leggings blues #14246a #2440a8 #4068d8 #88a8f0
+accent scarf greens #145a1c #249838 #40c858 #90e8a0
+leather boots belt pouch cyans #0c4a52 #168a96 #30bcc8 #88e0e8
+metal buckle yellows #6a5a0c #b09818 #e0c830 #f8ec90
+white cloth ONLY if already present in design #8a8a94 #b8b8c0 #dcdce0 #f8f8f8
+skin ONLY original unchanged guide skin colours.
+Background perfectly flat exact #FF00FF magenta, fully opaque.
+Nothing clipped at any cell or canvas edge; maintain magenta clearance. No props, ground, floor shadow, text, labels or visible grid lines.
+Return only this one edited four-frame walk SIDE sheet.
+```
+
+
+## tall-o6 walk front, attempt 1
+
+Use case: identity-preserve. Edit image 1, the tall body walk FRONT guide. Produce ONLY one 1536x1024 sheet with its four front-facing walk frames, left to right contact, passing, opposite contact, passing. This is outfit o6 on body type tall.
+INPUT ROLES: Image 1 / body-guide-tall-walk-front.png is the EDIT TARGET and absolute authority for anatomy, pose, scale and placement. Image 2 / tall-o6-stand.png is DESIGN ONLY: reproduce exactly its outfit pieces, colours, construction and sides on all four target poses. Image 3 / style-ref-r26.png is STYLE ONLY for confident pixel clusters and costume finish, never its characters, clothes, palette, hair, faces or props.
+
+CRITICAL PINNING: Paint clothes over the existing guide; do not redraw, resize, reposition or reinterpret the mannequin. Copy the entire bald featureless HEAD and whole NECK pixels unchanged from image 1 in every frame. Standard-length torso, neck and arms; height comes ONLY from the already longer legs. Garment shoulders sit on the guide shoulder line, not lower. Close scarf neckline around the BASE of the neck without covering or lengthening the neck. Arms and hands exactly follow the guide, sleeves wrap around them, never move them inward/down. Bare hand endpoints exactly match the guide. Keep every leg exactly its guide length; do not lengthen boots, legs or body. Each sole follows its OWN guide foot row, with the lowest guide sole row y=887 as the absolute lower limit. Preserve unequal foot heights in contact frames: the forward foot remains higher than the back foot exactly as drawn, never plant both on one line. Keep all lifted feet connected by the shin and foreshortened boot; no floating feet. Body silhouette, foot positions and hands pinned; ONLY loose clothing moves.
+
+DESIGN: Exactly the standing reference's knee-length red tunic with long fitted sleeves and slits at BOTH sides; blue fitted leggings; cyan soft knee boots with broad folded-over tops; green long scarf wrapped once closely at neck BASE, with BOTH broad ends hanging down the FRONT to the waist; narrow cyan belt, central small square yellow buckle, small cyan flap pouch on character's right hip / VIEWER-LEFT. Keep pouch on that side in all four front views. Preserve reference cuff structure, scarf widths, boot folds, tunic construction and details; no extra decorations. Scarf and tunic change shape with motion but retain identity. Bare hands, bald head and whole bare neck, no face, hat, hair, gloves, held objects, ground, floor shadow, text or labels.
+
+REAL SECONDARY MOTION, visible differences of at least 2-3 ART pixels (16-24 image pixels) between frames: red tunic flaps part over each forward thigh and sway toward the trailing leg: viewer-left in frame 1, settle centred in frame 2, viewer-right in frame 3, settle centred with a different overshoot in frame 4. Hem lifts over the forward knee and drops over the rear leg. Two green scarf tails swing with a one-frame lag, as does the viewer-left pouch, while staying anchored correctly. Each frame has distinctly different flowing hem and scarf-tail contours, not four static garments. Maintain two separate scarf ends. The far/back leg and far/back arm must be clearly one full palette tone darker than the near limb.
+
+STYLE: deliberate modern hand-pixelled sprite art, hard stepped edges on an EXACT 8x8 image-pixel block grid. Large clean flat clusters, no speckle, no dithering, no texture noise, no gradients, no blur, no antialiasing. Consistent upper-left illumination expressed ONLY with flat coded tones. Near-black #24161f outline and darkest creases. Background uniformly exact #FF00FF. Keep target canvas dimensions, all four cell centres and generous margins. Nothing cropped or crossing a cell edge.
+ONLY coded colour families (dark to light):
+main red tunic #6a1414 #a82424 #d84040 #f08080;
+second blue leggings #14246a #2440a8 #4068d8 #88a8f0;
+accent green scarf #145a1c #249838 #40c858 #90e8a0;
+leather cyan boots/belt/pouch #0c4a52 #168a96 #30bcc8 #88e0e8;
+metal yellow buckle #6a5a0c #b09818 #e0c830 #f8ec90;
+white cloth if already present #8a8a94 #b8b8c0 #dcdce0 #f8f8f8.
+Skin ONLY original guide skin colours; preserve head/neck exactly. No other colours.
+Return only the edited four-frame front walk sheet.
+
+
+## tall-o6 walk back, attempt 1
+
+```text
+Use case: identity-preserve.
+EDIT image 1 directly. Output exactly one 1536x1024 sprite sheet of outfit o6 on the NEW tall body, WALK BACK ONLY: four back-facing frames in the existing four 384px cells. Preserve original canvas, anatomy, poses and registration.
+
+INPUT ROLES:
+1. body-guide-tall-walk-back.png is the EDIT TARGET, absolute authority for anatomy, silhouettes, head, whole neck, shoulders, arms, hands, legs, feet and their placement.
+2. tall-o6-stand.png is the DESIGN REFERENCE: exactly this outfit on this body, same pieces, colours, construction, details and anatomical sides. Its third figure is the back-view clothing reference. Do not copy its standing pose or registration errors.
+3. style-ref-r26.png is STYLE ONLY for crisp deliberate pixel clusters and readable costume folds. Never copy its people, outfits, hair, faces, colours or props.
+
+CRITICAL GUIDE PINNING:
+The NEW tall guide has STANDARD torso, neck and arms; extra height comes ONLY from the legs. Preserve the existing exact leg lengths. Copy the HEAD and the WHOLE NECK pixels UNCHANGED from image 1, including skin, shading, silhouette and outline. Bald featureless heads, no hair, face or hat.
+Garment shoulders sit exactly on the guide shoulder line. Scarf neckline sits close around the BASE of the original short neck, below its protected pixels; no low neckline or long bare neck.
+Arms and hands stay EXACTLY on the guide's arms and hands. Sleeves wrap those existing arms, never moving them inward or down. Bare hands preserve original silhouettes, positions and endpoints: hands end exactly where the guide's hands end, never lower.
+Body silhouette, joint positions and feet stay pinned. Boots wrap the original legs and feet; NEVER lengthen legs, boots or body. Preserve each individual foot's exact x position and sole row. Absolute lowest guide sole row is y=887 (zero based); no foot below it. Do NOT plant all soles on one line: contact-frame forward foot stays HIGHER than the back foot exactly as in the guide. Preserve the raised feet and bent knees in passing frames. Each lifted boot stays attached through the shin to its own leg, no floating feet. Only loose cloth moves beyond the guide.
+
+IDENTICAL O6 DESIGN IN ALL FOUR BACK FRAMES:
+Red knee-length tunic, slits on BOTH sides, long red sleeves, reference red cuffs and restrained elbow folds, plain red hem. Fitted blue leggings. Soft cyan leather knee boots with broad folded-over tops matching the reference construction. Long green scarf wrapped ONCE closely around the base of the neck; both ends hang down the FRONT to the waist, so back view shows only the wrap across the shoulders. Do not invent hanging rear scarf tails or turn the scarf into a cape. Narrow cyan leather belt, ONE small cyan flap pouch with pale-cyan fastening on the wearer's RIGHT HIP, which is VIEWER-RIGHT in these back views. The yellow front buckle is hidden from the back; no invented rear buckle. Keep pouch side unchanged through all phases with natural arm occlusion. No extra decorations, trim, buttons, pockets, jewellery, equipment or layers.
+
+REAL SECONDARY MOTION:
+Frames left to right: 1 contact, 2 passing, 3 opposite contact, 4 passing.
+Loose tunic flap contours MUST visibly differ by at least 2–3 ART PIXELS (16–24 image pixels) between phases, using actual displaced hem edges, not just shading.
+Frame 1: hem and side flaps sway toward viewer-LEFT, toward the trailing leg; lift over the forward knee and drop over the back leg, opening the side slit over the advancing thigh.
+Frame 2: hem settles toward centre and drops around passing legs, flaps close; pouch swings viewer-left one frame late while staying attached to the RIGHT hip.
+Frame 3: hem and flaps sway viewer-RIGHT toward the opposite trailing leg, lift above the other forward knee and drop over the other leg, a distinct silhouette from frame 1. Pouch returns toward its anchor.
+Frame 4: hem returns toward centre with a visibly different overshoot/fold contour from frame 2; pouch swings viewer-right one frame late.
+Scarf ends remain anatomically on the FRONT even during their delayed swing: show only any naturally visible edge at a side, never relocate ends to the back to demonstrate motion.
+Same garment lengths and design throughout: bends, overlaps and swings produce the differences. Arms, hands, body and feet stay EXACTLY in their guide positions.
+Far leg and far arm ONE FULL PALETTE TONE DARKER than near limbs, including far sleeve, leggings and boot. Preserve guide near/far identity and readable connected shins.
+
+STRICT PIXEL ART:
+Every art pixel is a uniform solid 8x8 image-pixel square on the guide grid. Hard edges, clean flat connected clusters, sparse broad folds, upper-left lighting. No blur, gradients, antialiasing, speckle, mottling, dithering, grain, microtexture or stray tiny pixels. Near-black #24161f outline and darkest creases.
+Use ONLY these exact coded colours:
+main tunic reds #6a1414 #a82424 #d84040 #f08080
+second garment leggings blues #14246a #2440a8 #4068d8 #88a8f0
+accent scarf greens #145a1c #249838 #40c858 #90e8a0
+leather boots belt pouch cyans #0c4a52 #168a96 #30bcc8 #88e0e8
+metal hardware yellows #6a5a0c #b09818 #e0c830 #f8ec90
+white cloth ONLY if already present in reference #8a8a94 #b8b8c0 #dcdce0 #f8f8f8; do not invent white trim
+skin ONLY original unchanged guide skin colours.
+Perfectly uniform flat #FF00FF magenta background, fully opaque. Do not copy near-palette noise colours from references.
+Nothing cut off at any cell or canvas edge; maintain magenta clearance. No props, ground, floor shadow, text, labels, borders or visible grid lines.
+Return only this edited four-frame BACK walk sheet.
+```
+
+
+## tall-o6 walk back, attempt 2
+
+```text
+Use case: identity-preserve / precise clothing edit.
+EDIT IMAGE 1 IN PLACE: body-guide-tall-walk-back.png. Output the same 1536x1024 canvas, four back-view walk frames in their existing 384px cells. Image 2, tall-o6-stand.png, is DESIGN ONLY: reproduce exactly its o6 tunic outfit, pieces, colours, details and anatomical sides. Its back view is the third figure. Image 3, style-ref-r26.png, is STYLE ONLY for crisp deliberate pixel clusters; do not copy characters, costumes, anatomy or palette.
+
+HIGHEST PRIORITY: DO NOT LENGTHEN THE LEGS OR BOOTS. Dress the existing mannequin pixels; do not redraw a taller figure. Preserve Image 1's exact torso, neck, shoulder line, arm length, hand positions, leg length and every individual foot position. Tall height already comes from the legs; torso, neck and arms have standard proportions. Boots must end ON each original guide foot's own bottom row, with the sole outline INCLUDED inside that boundary, never below it. Zero-based image coordinates, viewer-left foot / viewer-right foot:
+Frame 1 (x 0–383): soles y=839 / y=887.
+Frame 2 (x 384–767): soles y=879 / y=847.
+Frame 3 (x 768–1151): soles y=887 / y=839.
+Frame 4 (x 1152–1535): soles y=847 / y=879.
+These DIFFERENT sole rows are mandatory: do not plant both feet on a shared baseline. Absolutely no boot or body pixels below y=887 anywhere. Leave the entire y=888–1023 bottom margin magenta. Keep exact guide foot x positions and leg axes; boots wrap the guide feet and shins without adding downward height. Lifted foot stays joined to its shin with a foreshortened boot, never floating. Do not copy the standing reference's leg lengths or foot positions.
+
+COPY ALL HEAD AND WHOLE NECK PIXELS FROM IMAGE 1 UNCHANGED. Bald, featureless, no hair, face, hat. Garment shoulders sit precisely at the guide's shoulder line, not below it; no long exposed neck. Scarf neckline hugs the BASE of the neck without covering or changing the original neck. Arms and bare hands must remain at their guide coordinates: sleeves wrap those arms, never bring them inward or down. Hands end exactly at the original guide endpoints, never lower.
+
+Outfit o6, exactly as Image 2: red knee-length tunic, slits on BOTH sides, long red sleeves with restrained elbow folds; fitted blue leggings; soft cyan knee boots with broad folded cyan tops; long green scarf wrapped once close around the neck, BOTH scarf ends hanging down the FRONT to waist. This is a back sheet, so show the green neck wrap but do not invent rear scarf tails or drape a scarf down the back. Narrow cyan waist belt, small cyan flap pouch on wearer's LEFT hip (VIEWER RIGHT in these back views), small yellow buckle on the front hidden from back. Keep the standing design's simple rear tunic panel, boot folds and pouch flap; no invented rear buckle, trim, cape, decorations or extra layers.
+
+Real secondary motion in all four frames, while skeleton, head, neck, hands and feet remain pinned. Frames 1 and 3 contact, 2 and 4 passing. Red loose tunic hem sways LEFT toward trailing leg in frame 1, centred and settling in frame 2, RIGHT in frame 3, centred with a different overshoot in frame 4. Hem shape and loose side flaps must visibly differ by at least 2–3 ART pixels (16–24 image pixels) between phases. Lift cloth over forward knee and drop it over back leg, opening slits over forward thigh. Scarf front ends swing naturally but stay on the front, occluded in back view. Pouch swings with a one-frame delay while staying attached to the same hip; do not switch sides. Far leg and far arm follow the guide depth assignment and are one full coded tone darker. Only loose cloth moves, not the underlying body.
+
+Pixel art: every art pixel is a uniform 8x8 image-pixel square on the guide grid. Hard stair-step edges, large flat clean colour clusters, deliberate folds, consistent upper-left lighting. No blur, gradients, texture, speckle, dithering, fine noise or stray pixels. EXACT flat #FF00FF magenta background. ONLY these coded colour families (dark to light):
+main red #6a1414 #a82424 #d84040 #f08080;
+second blue #14246a #2440a8 #4068d8 #88a8f0;
+accent green #145a1c #249838 #40c858 #90e8a0;
+leather cyan #0c4a52 #168a96 #30bcc8 #88e0e8;
+metal yellow #6a5a0c #b09818 #e0c830 #f8ec90;
+white cloth if present in design #8a8a94 #b8b8c0 #dcdce0 #f8f8f8;
+skin only unchanged guide skin colours; outlines and darkest creases #24161f.
+Hands bare skin, no props, no ground or floor shadow, no labels or grid lines. Nothing cropped or touching cell edges. Keep original canvas, spacing and scale. The exact guide sole positions above take precedence over costume-reference boot proportions. Return only the edited four-frame BACK walk sheet.
+```
