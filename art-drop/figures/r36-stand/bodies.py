@@ -231,13 +231,19 @@ def sway_head(h, s):
     ys = np.nonzero(hr.any(1))[0]; bot = ys.max()
     c2, t2 = cls.copy(), tone.copy()
     for y in range(heads.AY-5*S, cls.shape[0]):
-        k = s*S*(2 if y > bot-4*S and y > heads.AY-3*S else 1)
+        # the shear ramps in (no tear where the moving part starts, none where the tips start to move further) and the
+        # trailing side keeps its hair, so nothing opens between face and hair (QC r39: wedge cut in walk frames 1 and 3)
+        f = np.clip((y-(heads.AY-5*S))/(6*S), 0, 1)*(1+np.clip((y-(bot-6*S))/(4*S), 0, 1))
+        k = int(round(s*S*f))
         m = loose[y]
-        if not m.any(): continue
-        c2[y][m] = 0
+        if not m.any() or not k: continue
         xs = np.nonzero(m)[0]; xd = np.clip(xs+k, 0, cls.shape[1]-1)
-        free = ~np.isin(c2[y][xd], (1, 10, 11, 12))
+        free = ~np.isin(c2[y][xd], (1, 10, 11, 12, 13))
         c2[y][xd[free]] = cls[y][xs[free]]; t2[y][xd[free]] = tone[y][xs[free]]
+        # the end of each run that moved away: its old outline pixel would now sit inside the hair -> hair shadow
+        lead = xs[(np.roll(m, -1)[xs] == False)] if k > 0 else xs[(np.roll(m, 1)[xs] == False)]
+        for x in lead:
+            if c2[y][x] == 9 and 0 < x+np.sign(k)*1 < cls.shape[1] and c2[y][x+int(np.sign(k))] in (2, 9) and c2[y][x-int(np.sign(k))] == 2: c2[y][x] = 2; t2[y][x] = 0
     return c2, t2
 
 def blink_head(h):
@@ -316,6 +322,10 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
             bf = (bf > 0) & (hh[0] > 0)
             hide = hide & ~bf[ys0:ys0+sub.shape[0], xs0:xs0+sub.shape[1]]
         m = m & ~hide
+    if d == 'back' and head.get('_beard') is not None and 'back' in head['_beard']:   # seen from behind, a beard that
+        bf = head['_beard']['back'][ys0:ys0+sub.shape[0], xs0:xs0+sub.shape[1]]          # shows beside the neck hangs in
+        rows = (np.arange(ys0, ys0+sub.shape[0]) > heads.AY+S)[:, None]                # front of the chest: body covers it
+        m = m & ~(bf & rows & (reg[..., 3] > 0))
     if head.get('_neck'):                        # in every view the drawn neck itself (not hair) goes behind the outfit
         hc = hh[0][ys0:ys0+sub.shape[0], xs0:xs0+sub.shape[1]]
         hairz = ndi.binary_dilation(np.isin(hc, (2, 5)), np.ones((3, 3)))

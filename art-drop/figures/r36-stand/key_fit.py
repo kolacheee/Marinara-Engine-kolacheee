@@ -110,7 +110,11 @@ def backfill(h):
         if not hb[y, heads.AX-4:heads.AX+5].all(): continue
         xs = np.nonzero(hf[y])[0]
         if len(xs) < 2 or xs.min() > heads.AX-6 or xs.max() < heads.AX+6: continue
-        bx = np.nonzero(hb[y])[0]; lo, hi = max(xs.min(), bx.min()), min(xs.max(), bx.max())
-        m = np.zeros(fc.shape[1], bool); m[lo:hi+1] = True; m &= fc[y] == 0
+        # only the gap the neck sits in, between the nearest hair left and right of it (not the gaps under side braids:
+        # QC r39 found flat hair slabs there)
+        L = [x for x in range(heads.AX, -1, -1) if hf[y, x]]; R = [x for x in range(heads.AX, fc.shape[1]) if hf[y, x]]
+        if not L or not R: continue
+        lo, hi = L[0], R[0]
+        m = np.zeros(fc.shape[1], bool); m[lo:hi+1] = True; m &= (fc[y] == 0) & hb[y]
         fc[y, m] = 2; ft[y, m] = 0; n += int(m.sum())
     h['front'] = (fc, ft); return n

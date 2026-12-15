@@ -29,9 +29,10 @@ def face(n):
         h[v] = (cls, tone)
     rep = []; c, t, ok = symeyes.sym(*h['front'], rep); h['front'] = (c, t); h['_eyes'] = (ok, rep)
     return h
+PARTS = ('hq', 'bg')      # layers drawn in separate pieces (gnome tuft: bald crown between two puffs; dwarf beard braids)
 def hair(n, src=None):
     """hair-only sheet: keep hair, accessory and the dark outline that touches them; anything else the tool added goes"""
-    h = heads.load_head_key(src or D+n+'.png'); out = {}
+    h = heads.load_head_key(src or D+n+'.png', parts=n in PARTS); out = {}
     for v, (cls, tone) in h.items():
         cls = cls.copy(); hm = np.isin(cls, (2, 5))
         near = ndi.binary_dilation(hm, np.ones((3, 3)), iterations=2)
@@ -47,7 +48,9 @@ def ornament(n, src=None):
     """race ornament sheet (r39, codex9): ears in skin tones, tusks and horns in the blue family -> class 13 (own ramp).
     Pieces come in pairs, so every piece is kept; dark outline only where it touches the ornament."""
     h = heads.load_head_key(src or 'codex39/'+n+'.png', parts=True); out = {}
-    want = (1,) if n in EARS else (5,)
+    # horns / tusks: blue family, but its pale highlights classify as grey hair or white and a lavender sheet (tb) as
+    # grey too; the sheet holds nothing else but the dummy, whose redrawn outline comes back as skin/lip/dark -> excluded
+    want = (1,) if n in EARS else (2, 5, 10)
     G = guide_mask()
     for v, (cls, tone) in h.items():
         if n in EARS:     # the inner ear is painted reddish: it is skin in deep shadow
@@ -67,10 +70,11 @@ def ornament(n, src=None):
         keep = np.zeros(cls.shape, bool)
         for j in range(1, k+1):
             c = lab == j
-            if (om & c).sum() >= 3: keep |= c
+            if (om & c).sum() >= 2: keep |= c
         c2 = np.where(keep, cls, 0)
         if n in EARS: c2 = np.where(c2 == 12, 1, c2)                       # reddish ear shadow is skin
-        else: c2 = np.where(c2 == 5, 13, c2)
+        else:
+            tone = np.where(c2 == 10, 3, tone); c2 = np.where(np.isin(c2, (2, 5, 10)), 13, c2)
         if n in TUSKS:   # the faces' mouths sit one guide block below the mouth bar (the tool draws them there on every
             c2 = np.roll(c2, 2, 0); tone = np.roll(tone, 2, 0)   # face), so the tusks move down with them
         out[v] = (c2, tone, int(((cls > 0) & ~keep).sum()))
