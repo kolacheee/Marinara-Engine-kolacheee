@@ -198,7 +198,8 @@ def load_sheet(path, name, strip_prop=False):
                 lab, n = ndi.label(mat > 0, structure=np.ones((3, 3)))
                 if n < 2: break
                 sz = ndi.sum(mat > 0, lab, range(1, n+1)); big = np.argmax(sz)+1
-                mat[(lab != big) & (lab > 0) & zone] = 0
+                for j in range(1, n+1):    # a foot cut off by the cane in front of its ankle is no speck (pin r39)
+                    if j != big and sz[j-1] < 12*S*S and (zone[lab == j]).all(): mat[lab == j] = 0
         mat = despeckle(mat)
         lum = med.mean(2)
         for _ in range(3):      # far-side skin drawn greyish: dull grey next to skin is skin in shadow
@@ -460,6 +461,36 @@ def load_prop(path, name, kind):
         out.append(dict(back=lay(bk), front=lay(fr), cut=cut, kind=kind, n=int(p.sum())))
     return out, dr
 
+def neck_tidy(img, npx, pal):
+    """under the chin (pins r39 on the tall/curvy walks): where the drawn neck meets the body's neck single dark
+    pixels are left on the throat (a fleck between skin on both sides) and the outline grows a short spike that
+    sticks out into the air. Pixel level (the head is drawn at full resolution), in a box below the jaw."""
+    y0, y1 = npx[1]-S, min(img.shape[0]-S-1, npx[1]+12*S); x0, x1 = max(S, npx[0]-8*S), min(img.shape[1]-S-1, npx[0]+9*S)
+    def sk(y, x):    # skin of head or body (the head's ramp is not the body's): warm, light enough, not gold
+        r, g, b = (int(v) for v in img[y, x, :3])
+        return img[y, x, 3] > 0 and r > g > b and r-b >= 60 and r+g+b >= 250 and b >= .38*r and g-b <= 70
+    def dark(y, x): return img[y, x, 3] > 0 and int(img[y, x, :3].astype(int).sum()) < 180
+    def air(y, x): return img[y, x, 3] == 0
+    fix = []
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            if not dark(y, x): continue
+            if (sk(y, x-1) and sk(y, x+1)) or (sk(y-1, x) and sk(y+1, x)):          # fleck on the throat
+                nb = [tuple(img[yy, xx]) for yy, xx in ((y, x-1), (y, x+1), (y-1, x), (y+1, x)) if sk(yy, xx)]
+                fix.append((y, x, max(set(nb), key=nb.count)))
+    for y, x, c in fix: img[y, x] = c
+    for _ in range(S):               # spike: a run of at most S dark pixels in a column with air above, below and on one
+        for y in range(y0, y1):      # side; S passes, as a spike can be S px wide
+            for x in range(x0, x1):
+                if not dark(y, x) or not air(y-1, x): continue
+                yb = y
+                while yb+1 < y1 and dark(yb+1, x): yb += 1
+                if yb-y+1 > S or not air(yb+1, x): continue
+                rr = range(y, yb+1)
+                if (all(air(r, x+1) for r in rr) and all(dark(r, x-1) for r in rr)) or \
+                        (all(air(r, x-1) for r in rr) and all(dark(r, x+1) for r in rr)): img[y:yb+1, x] = 0
+    return img
+
 def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()):
     img = colour_body(cell, pal)
     for pr in props:
@@ -495,7 +526,7 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
                 for j in range(n):
                     if sz[j] < 24*S*S and (zone & (lab == j+1)).any(): img[lab == j+1] = 0
         if pr['back'][0].any():
-            bk = colour_body(pr['back'], pal); m = (img[..., 3] == 0) & (bk[..., 3] > 0); img[m] = bk[m]
+            bk = colour_body(pr['back'], {**pal, **pr.get('pal', {})}); m = (img[..., 3] == 0) & (bk[..., 3] > 0); img[m] = bk[m]
     if breath:                                   # chest and shoulders sink 1 px, the waist takes it up
         HIP = npx[1]+(16 if npx[1] < 75*S else 10)*S; img[S:HIP+S] = img[0:HIP].copy()
     hh = sway_head(head[d], sway)
@@ -580,12 +611,17 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
             for t in (4, 3, 2):
                 if tuple(img[r, x, :3]) == tuple(pal[1][t]): img[r, x, :3] = pal[1][t-1]; break
     for pr in props:            # props nearer than the body; a metal arm stays under the sleeve cloth
-        fr = colour_body(pr['front'], pal); m = fr[..., 3] > 0
+        fr = colour_body(pr['front'], {**pal, **pr.get('pal', {})}); m = fr[..., 3] > 0    # own colourway (r34.PROP_WAYS)
         if pr['kind'] == 'arm':
-            bm = np.zeros(m.shape, np.uint8); bm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]; m &= ~np.isin(bm, (3, 4, 5, 8))
+            # pin r39: it showed through sleeves (cuffs drawn in other materials, outline): it only ever replaces the
+            # visible hand / bare arm: the drawn skin and the outline round it (not where that outline meets cloth)
+            bm = np.zeros(m.shape, np.uint8); bm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]
+            sk = bm == 1
+            m &= sk | ((bm == 9) & ndi.binary_dilation(sk, np.ones((3, 3))) & ~ndi.binary_dilation(np.isin(bm, (3, 4, 5, 6, 7, 8)), np.ones((3, 3))))
         if pr['kind'] == 'chair':    # hands and bare forearms on the rims stay in front of the chair
             bm = np.zeros(m.shape, np.uint8); bm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]; m &= ~(bm == 1)
         img[m] = fr[m]
+    if d != 'back': img = neck_tidy(img, npx, pal)
     # one connected figure: specks that touch nothing go
     al = img[..., 3] > 0; lab, n = ndi.label(al, structure=np.ones((3, 3)))
     if n > 1:

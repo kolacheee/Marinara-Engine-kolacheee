@@ -93,7 +93,7 @@ if __name__ == '__main__':
         if n >= len(looks): break
         fn, hn, bn, o, orns, race = looks[n]; woman = fn in T.WF
         o2 = wo_ if woman else mo_
-        looks[n] = (fn, hn, bn, o2, orns, race); props[n] = [r34.prop(kind)]
+        looks[n] = (fn, hn, bn, o2, orns, race); props[n] = [r34.prop_way(kind, rnd.choice(sorted(r34.PROP_WAYS)))]
     for n in range(NK):
         kf = T.KF[n % 2]; looks.append((kf, next(kh), None, ('k1', 'k2')[n % 2] if kf == 'kb' else 'k1', (), None))
     ROWS = -(-(N+NK)//COLS)
@@ -107,7 +107,7 @@ if __name__ == '__main__':
         if race and RACES[race][4]: p[13] = ramp(rnd.choice(RACES[race][4]))
         r34.CH['_f'] = dict(head=h, o=o, p=p, eye=rnd.choice(EYE), props=props.get(n, ()))
         oy, ox = (n//COLS)*768, (n % COLS)*1344
-        A[oy:oy+768, ox:ox+1344] = T.atlas('_f'); used.append((race, h, o, [k for k, *_ in MOB if props.get(n) and r34.prop(k) is props[n][0]]))
+        A[oy:oy+768, ox:ox+1344] = T.atlas('_f'); used.append((race, h, o, [props[n][0]['_kind']] if props.get(n) else []))
     Image.fromarray(A).save(f'{dst}/folk.png'); print(A.shape); [print(u) for u in used]
     fr = np.concatenate([A[(n//COLS)*768:(n//COLS)*768+256, (n % COLS)*1344:(n % COLS)*1344+192] for n in range(N+NK)], 1)
     k = -(-fr.shape[1]//(192*13)); w = -(-fr.shape[1]//k)//192*192+192

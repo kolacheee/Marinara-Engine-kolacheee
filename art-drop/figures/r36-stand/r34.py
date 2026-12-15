@@ -2,6 +2,7 @@ import numpy as np, os
 from PIL import Image
 import heads, bodies
 from sheet import pal, up, onbg
+from render import ramp
 H = {n: heads.load_head(f'codex/{n}.png', 'out/head-guide-shirt.png' if n == 'kh3' else 'out/head-guide.png')[0] for n in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'kh1', 'kh2', 'kh3') if os.path.exists(f'codex/{n}.png')}
 def tidy(h):
     """Leftover mannequin shoulders (skin far from the neck, below the chin) go; face lines drawn reddish
@@ -54,6 +55,20 @@ for f in sorted(os.listdir('codex40')) if os.path.exists('codex40') else []:    
     s = sh.replace('walk2-', 'walk-').replace('push-', 'walk-')
     B[(f'{pose}-{oid}', s)], dr = bodies.load_sheet('codex40/'+f, f'{pose}-{sh.replace("walk2-", "walk-")}', strip_prop=(pose == 'cane')); print(pose, oid, s, 'drift', dr)
 PROPS = {}
+# colourways of the mobility aids (pin r39): wood/leather (6), metal (7), seat cloth (3) and its second (4); every other
+# material of a prop keeps the wearer's palette
+PROP_WAYS = {
+    'oak-brass':      ('#8a5a34', '#d9a93f', '#7a2f2f', '#4a3a30'),
+    'walnut-steel':   ('#4e3426', '#aab0b8', '#2f4a6a', '#2e3440'),
+    'birch-iron':     ('#c9a46e', '#5c6068', '#3f6a4a', '#3a3a3a'),
+    'ebony-silver':   ('#2e2a30', '#d6d8de', '#5a2f5a', '#2a2630'),
+    'cherry-copper':  ('#7a3a2a', '#c07a4a', '#8a6a3a', '#4a3020'),
+    'blue-brass':     ('#3f5f8a', '#d9a93f', '#c9b48a', '#2f3a4a'),
+}
+def prop_way(kind, way):
+    """the prop layers of one kind in a colourway (shallow copies: the masks are shared)"""
+    wood, met, c1, c2 = PROP_WAYS[way]; pp = {6: ramp(wood), 7: ramp(met), 3: ramp(c1), 4: ramp(c2)}
+    out = {s: [dict(c, pal=pp) for c in cells] for s, cells in prop(kind).items()}; out['_kind'] = kind; return out
 def prop(kind, pose=None):
     """r40 mobility prop layers for every sheet: {sheet: [cell dicts]}; pose = guide family the props were drawn on"""
     if kind in PROPS: return PROPS[kind]
@@ -89,10 +104,22 @@ CH = {
  'k': dict(head='kh2', o='k2', p=pal('#c98d5e', '#2e2a33', '#3f5f7a', '#7a4a3a', '#d1a038', lea='#5a3d2c'), eye=(70, 130, 210)),
 }
 VIEW = {'idle': ('front', 'side', 'back'), 'stand': ('front', 'side', 'back'), 'walk-side': ('side',)*4, 'walk-front': ('front',)*4, 'walk-back': ('back',)*4}
+TALL_NECK = 2      # art px: the tall guide stretched the neck with the rest of the body (pin r39: 'the neck size shouldn't
+                   # change between heights, increase leg length instead'): the head sits this much lower, the shins grow
+def longer_legs(img, n):
+    """stretch the shins by n px: everything above mid-shin moves up n px, the band just above mid-shin is drawn twice"""
+    rows = np.nonzero(img[..., 3].any(1))[0]
+    if not len(rows) or rows[0] < n: return img
+    ys = rows[-1]-12*bodies.S; out = img.copy()
+    out[rows[0]-n:ys-n] = img[rows[0]:ys]; out[ys-n:ys] = img[ys-n:ys]
+    return out
 def get(c, s, i, breath=0, blink=False):
     k = CH[c]; d = VIEW[s][i]
     sw = 0 if s in ('idle', 'stand') else ((-1, 0, -1, 0) if d == 'side' else (-1, 0, 1, 0))[i]
-    return bodies.figure(B[(k['o'], s)][i], bodies.META[meta_name(k['o'], s)][i], H[k['head']], d, k['p'], k['eye'], sw, breath, blink, [P[s][i] for P in k.get('props', ()) if s in P])
+    npx = bodies.META[meta_name(k['o'], s)][i]; tall = k['o'].startswith('tall-')
+    if tall: npx = (npx[0], npx[1]+TALL_NECK*bodies.S) + tuple(npx[2:])
+    img = bodies.figure(B[(k['o'], s)][i], npx, H[k['head']], d, k['p'], k['eye'], sw, breath, blink, [P[s][i] for P in k.get('props', ()) if s in P])
+    return longer_legs(img, TALL_NECK*bodies.S) if tall else img
 def has(c, s): return (CH[c]['o'], s) in B
 def stand(c):
     return 'stand' if (CH[c]['o'], 'stand') in B else 'idle'
