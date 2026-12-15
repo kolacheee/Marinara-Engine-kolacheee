@@ -32,27 +32,33 @@ def shape(v, p, hz, wf, dy, lt, G):
     line; arms and legs are carried rigidly by their shoulder / hip joint (they move out with a wider torso but are not
     stretched sideways), and only stretched in height"""
     Wt = b['W']; BI = model.BI
-    def tor(q):
-        w = wf(q[..., 2]/max(p[2], 1e-6))
-        return np.stack([q[..., 0]*w, q[..., 1]*dy, q[..., 2]*hz], -1)
     def joint(bone, key, sgn):
         jp = np.array([model.J[key][0]*sgn, model.J[key][1], model.J[key][2], 1.]); return (G[BI[bone]]@jp)[:3]
+    # tall / short (owner 12-15): height comes from the LEGS only; torso, neck and arms keep the standard length and ride
+    # up or down on them. Squat races (dwarf, gnome) still scale the whole body below the neck.
+    legs_only = hz != 1 and hz >= .85
+    zh = max(joint('thigh.L', 'hip', 1)[2], joint('thigh.R', 'hip', -1)[2])
+    def zmap(z): return z + (hz-1)*np.minimum(z, zh) if legs_only else z*hz
+    def tor(q):
+        w = wf(q[..., 2]/max(p[2], 1e-6))
+        return np.stack([q[..., 0]*w, q[..., 1]*dy, zmap(q[..., 2])], -1)
     out = tor(v); acc = np.zeros(len(v))
     for bones, (bone, key, sgn) in ((('uarm.L', 'farm.L'), ('uarm.L', 'sh', 1)), (('uarm.R', 'farm.R'), ('uarm.R', 'sh', -1)),
                                     (('thigh.L', 'shin.L', 'foot.L'), ('thigh.L', 'hip', 1)), (('thigh.R', 'shin.R', 'foot.R'), ('thigh.R', 'hip', -1))):
         wgt = Wt[:, [BI[x] for x in bones]].sum(1)
         if not wgt.any(): continue
         A = joint(bone, key, sgn); A2 = tor(A)
-        lim = A2 + (v-A)*(np.array([lt, 1, hz]) if key == 'sh' else np.array([lt, min(1., hz), hz]))   # stride shrinks with leg length; side view must fit the cell
+        az = 1. if (legs_only and key == 'sh') else hz
+        lim = A2 + (v-A)*(np.array([lt, 1, az]) if key == 'sh' else np.array([lt, min(1., hz), hz]))   # stride shrinks with leg length; side view must fit the cell
         out = out*(1-wgt[:, None]) + lim*wgt[:, None]
     t = np.clip((v[:, 2]-(p[2]-.035))/.05, 0, 1)[:, None]; t = t*t*(3-2*t)
-    head = (v-p)+np.array([p[0], p[1], p[2]*hz])
-    return out*(1-t)+head*t
+    head = (v-p)+np.array([p[0], p[1], zmap(p[2])])
+    return out*(1-t)+head*t, float(zmap(p[2]))
 def cell(pose, d, kid=False, bt=None):
     G = model.fk(pose); cam = render.camera(d)
     V = model.skin(b['v'], b['W'], G); P3 = (G[model.BI['head']]@np.array([*model.PIVOT['head'], 1.]))[:3]
     if kid: V = kidify(V, P3); P3 = P3*np.array([KID[0], KID[0], KID[1]])
-    if bt: hz, wf, dy, lt = BODY[bt]; V = shape(V, P3, hz, wf, dy, lt, G); P3 = np.array([P3[0], P3[1], P3[2]*hz])
+    if bt: hz, wf, dy, lt = BODY[bt]; V, pz = shape(V, P3, hz, wf, dy, lt, G); P3 = np.array([P3[0], P3[1], pz])
     code, pd, pn = render.downsample(*render.render_layer(V, b['f'], b['fm'], cam))
     tone, line = render.shade(code, pd, pn, d)
     pm = (code & 15).astype(np.uint8)
