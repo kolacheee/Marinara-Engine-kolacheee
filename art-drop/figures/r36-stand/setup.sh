@@ -12,3 +12,5 @@ for n in t5 t6; do cp ../r37-keyguide/codex4/$n.png codex37/${n}n.png; done
 cp ../r37-keyguide/codex6/*.png ../r37-keyguide/codex7/*.png codex38/
 [ -d ../r37-keyguide/codex8 ] && cp ../r37-keyguide/codex8/*.png codex38/ || true
 # outfits o5-o10 are read straight from codex38o/ (committed by the laptop)
+# r40 mobility guides, meta and 3D masks
+cp mobility/mob-guide-*.png mobility/mob-meta.json mobility/mob-masks.npz out/ 2>/dev/null || true
