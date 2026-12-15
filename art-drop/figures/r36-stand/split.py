@@ -45,8 +45,11 @@ def hair(n, src=None):
         lab5, k5 = ndi.label(c2 == 5, structure=np.ones((3, 3)))      # lone accessory specks in the hair (QC r39: one
         for j in range(1, k5+1):                                       # teal/red pixel in the elf braids' parting)
             if (lab5 == j).sum() <= 2*heads.S: c2[lab5 == j] = 2
+        dx = HAIR_DX.get(n, {}).get(v, 0)
+        if dx: c2, tone = np.roll(c2, dx, 1), np.roll(tone, dx, 1)
         out[v] = (c2, tone, int(((cls > 0) & ~keep).sum()))
     return out
+HAIR_DX = {'hh': {'front': 2}}    # px; pin r41: the puffs sheet was drawn 1 art px left of the face's centre in front view
 EARS, TUSKS, HORNS = ('ea', 'eb', 'ec', 'ed'), ('ta', 'tb'), ('ra', 'rb', 'rc', 'rd', 're')
 RE_UP = 6
 def ornament(n, src=None):
