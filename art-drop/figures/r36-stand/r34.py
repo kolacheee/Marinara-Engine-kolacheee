@@ -39,6 +39,39 @@ for o in ('k1', 'k2'):
     for s in ('stand', 'idle', 'walk-side', 'walk-front', 'walk-back'):
         p = f'codex35/{o}-{s}.png' if s != 'stand' else f'codex36/{o}-stand.png'
         if os.path.exists(p): B[(o, s)], dr = bodies.load_sheet(p, 'kid-'+s); print(o, s, 'drift', dr)
+import guide_body_types as _gbt   # noqa: names only (no bpy)
+for f in sorted(os.listdir('codex39b')) if os.path.exists('codex39b') else []:     # r39 body types: <bt>-<id>-<sheet>.png
+    if not f.endswith('.png'): continue
+    bt, oid, sh = f[:-4].split('-', 2)
+    if bt not in _gbt.TYPES: continue
+    s = sh.replace('walk2-', 'walk-')
+    if s not in ('stand', 'walk-side', 'walk-front', 'walk-back'): continue
+    B[(f'{bt}-{oid}', s)], dr = bodies.load_sheet('codex39b/'+f, f'{bt}-{s}'); print(bt, oid, s, 'drift', dr)
+for f in sorted(os.listdir('codex40')) if os.path.exists('codex40') else []:        # r40 mobility outfits: cane-<id>-*, seat-<id>-*
+    if not f.endswith('.png') or f.count('-') < 2 or f.split('-')[0] not in ('cane', 'seat'): continue
+    pose, oid, sh = f[:-4].split('-', 2)
+    s = sh.replace('walk2-', 'walk-').replace('push-', 'walk-')
+    B[(f'{pose}-{oid}', s)], dr = bodies.load_sheet('codex40/'+f, f'{pose}-{sh.replace("walk2-", "walk-")}'); print(pose, oid, s, 'drift', dr)
+PROPS = {}
+def prop(kind, pose=None):
+    """r40 mobility prop layers for every sheet: {sheet: [cell dicts]}; pose = guide family the props were drawn on"""
+    if kind in PROPS: return PROPS[kind]
+    out = {}
+    names = {'cane': ('cane-stand', 'cane-walk2-side', 'cane-walk2-front', 'cane-walk2-back'),
+             'chair': ('chair-stand', 'chair-push-side', 'chair-push-front', 'chair-push-back'),
+             'peg': ('peg-stand', 'peg-walk2-side', 'peg-walk2-front', 'peg-walk2-back'),
+             'arm': ('arm-stand', 'arm-walk2-side', 'arm-walk2-front', 'arm-walk2-back')}[kind]
+    for n in names:
+        p = f'codex40/{n}.png'
+        if not os.path.exists(p): continue
+        g = n.replace('walk2-', 'walk-'); s = g.split('-', 1)[1].replace('push-', 'walk-')
+        out[s], dr = bodies.load_prop(p, g, kind); print('prop', n, 'drift', dr, [c['n'] for c in out[s]])
+    PROPS[kind] = out; return out
+def meta_name(o, s):
+    """guide sheet name of outfit o for sheet s: kids, body types and mobility poses have their own guides"""
+    if o[0] == 'k' and o[1:].isdigit(): return 'kid-'+s
+    if '-' in o: return o.split('-')[0]+'-'+s
+    return s
 CH = {
  'a': dict(head='h1', o='o1', p=pal('#dfa878', '#33457f', '#2f6e68', '#4a4352', '#c9562e', lea='#6b4630'), eye=(60, 150, 90)),
  'b': dict(head='h2', o='o2', p=pal('#9a5f3a', '#cfc9d6', '#6a3f7d', '#3a3a4e', '#d1a038', lea='#5a3d2c'), eye=(70, 130, 210)),
@@ -56,7 +89,7 @@ VIEW = {'idle': ('front', 'side', 'back'), 'stand': ('front', 'side', 'back'), '
 def get(c, s, i, breath=0, blink=False):
     k = CH[c]; d = VIEW[s][i]
     sw = 0 if s in ('idle', 'stand') else ((-1, 0, -1, 0) if d == 'side' else (-1, 0, 1, 0))[i]
-    return bodies.figure(B[(k['o'], s)][i], bodies.META[('kid-' if k['o'][0] == 'k' else '')+s][i], H[k['head']], d, k['p'], k['eye'], sw, breath, blink)
+    return bodies.figure(B[(k['o'], s)][i], bodies.META[meta_name(k['o'], s)][i], H[k['head']], d, k['p'], k['eye'], sw, breath, blink, [P[s][i] for P in k.get('props', ()) if s in P])
 def has(c, s): return (CH[c]['o'], s) in B
 def stand(c):
     return 'stand' if (CH[c]['o'], 'stand') in B else 'idle'
