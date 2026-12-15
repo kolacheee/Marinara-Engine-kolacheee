@@ -238,7 +238,7 @@ layer('snow', snow(20))
 # rock faces: horizontal strata of rounded slabs (Voronoi cells stretched sideways), each slab lit along its top edge
 # and shadowed along its bottom, cracks between; reads as layered cliff on side-projected faces, as ledges from above
 def strata(seed, base, cell=9, stretch=2.2, crack=0):
-    R = hsv_ramp(base, 7, hue_shift=8, step=.07); r = np.random.RandomState(seed)
+    R = hsv_ramp(base, 7, hue_shift=10, step=.11); r = np.random.RandomState(seed)
     n = (N // cell) ** 2; pts = np.stack([r.randint(0, N, n), r.randint(0, N, n)], 1)
     yy, xx = np.mgrid[0:N, 0:N]; best = np.full((N, N), 1e9); lab = np.zeros((N, N), int)
     for k, (px, py) in enumerate(pts):
@@ -272,9 +272,9 @@ def pebbles(seed, base, ground, cell=5):
                 elif j == h - 1: c = R[max(0, t - 2)]
                 put(im, x + i, y + j, c)
     return im
-layer('rock', strata(21, (146, 144, 142), cell=14, stretch=3))
-layer('rock_dark', strata(22, (122, 120, 122), cell=16, stretch=3, crack=1))
-layer('scree', pebbles(23, (150, 144, 134), (138, 130, 118)))
+layer('rock', strata(21, (152, 144, 134), cell=12, stretch=3.4))
+layer('rock_dark', strata(22, (112, 113, 124), cell=13, stretch=3.4, crack=1))
+layer('scree', pebbles(23, (160, 152, 140), (124, 116, 104)))
 layer('road', dirt(24, (150, 122, 86)))
 layer('setts', setts(25, (132, 124, 112)))
 layer('shingle', gravel(26, (176, 166, 148), size=(1, 3), n=1300))
@@ -346,13 +346,13 @@ def tiled(path):
     return np.tile(a, (N // h, N // w, 1))
 import os
 _CX = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'codex')
-layer('asphalt', tiled(f'{_CX}/modern/modern_asphalt.png'))
-layer('sidewalk', (tiled(f'{_CX}/modern/modern_sidewalk.png') * np.array([.8, .82, .85])).astype(np.uint8))
-_lawn = tiled(f'{_CX}/modern/modern_lawn.png')
+layer('asphalt', tiled(f'{_CX}/modern/asphalt.png'))
+layer('sidewalk', (tiled(f'{_CX}/modern/sidewalk.png') * np.array([.8, .82, .85])).astype(np.uint8))
+_lawn = tiled(f'{_CX}/modern/lawn.png')
 layer('lawn@summer', _lawn); layer('lawn@spring', _lawn); layer('lawn@autumn', autumnize(_lawn.copy(), .35)); layer('lawn@winter', winterize(_lawn.copy(), 84))
-layer('parking', tiled(f'{_CX}/modern/modern_parking.png'))
-layer('wetasphalt', tiled(f'{_CX}/cyber/cyber_asphalt_wet.png'))
-layer('grate', tiled(f'{_CX}/cyber/cyber_grate.png'))
+layer('parking', tiled(f'{_CX}/modern/parking.png'))
+layer('wetasphalt', tiled(f'{_CX}/cyber/asphalt_wet.png'))
+layer('grate', tiled(f'{_CX}/cyber/grate.png'))
 
 names = [n for n, _ in LAYERS]
 atlas = np.concatenate([im for _, im in LAYERS], axis=0)

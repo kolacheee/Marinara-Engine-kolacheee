@@ -14,7 +14,7 @@ def label(g):
             lab[j, i] = n; st += [(j + 1, i), (j - 1, i), (j, i + 1), (j, i - 1)]
     return lab, n
 M = 'assets/m'
-m = json.load(open('codex/modern/modern_manifest.json'))
+m = json.load(open('codex/modern/manifest.json'))
 hexs = lambda k: [tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for h in m['palette_hex'][k]]
 def mask_of(a, cols):
     k = np.zeros(a.shape[:2], bool)

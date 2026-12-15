@@ -28,7 +28,7 @@ export function build(W, { scene, P, Q, space }) {
   const show = Q.get('labels') !== '0';
   if (show) {
     const pts = space ? W.data.places.filter((p) => !p.site && p.depth === Math.max(...W.data.places.filter((q) => !q.site).map((q) => q.depth)))
-      .map((p) => { const [x, z] = W.cellPos(p.at.x, p.at.y); return { name: p.name, x, y: .8, z, rank: p.rank ?? 1 }; })
+      .map((p) => { const [x, z] = W.cellPos(p.at.x, p.at.y); return { name: p.name, x, y: 2.6, z, rank: p.rank ?? 1 }; })
       : (W.settlements || []).filter((s) => s.plan?.M).map((s) => ({ name: s.name, x: s.plan.M[0], y: s.ground + 2.6 + Math.min(4, s.rank) * .2, z: s.plan.M[1], rank: Math.min(4, s.rank) }));
     for (const p of pts) {
       const el = document.createElement('div'); el.className = 'owl r' + p.rank; el.textContent = p.name;

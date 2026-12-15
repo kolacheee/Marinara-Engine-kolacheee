@@ -1,7 +1,30 @@
 // The overworld's ground as one moulded mesh in chunks, wearing 16-texel-per-unit pixel textures chosen per texel from the
 // warped look map, slope, height, roads, rivers and fields. Lit by the scene's sun (MeshStandardMaterial, patched).
 import * as THREE from 'three';
-import { S, LOOKS } from './worldmap.js';
+import { S, LOOKS, LID } from './worldmap.js';
+import { vnoise } from './noise.js';
+
+// woods' edges, warped a second time at a finer scale than the look map's own warp, so no wood keeps the map grid's
+// straight runs: each sample of a wood (or next to one) takes the look of a noise-displaced point, squares (fields,
+// towns) never move. Shared by the ground shader (forest floor) and the trees, so floor and trees keep one edge.
+const WOODS = new Set(['forest', 'autumn_forest', 'conifer_forest', 'jungle', 'bamboo', 'dead_forest'].map((l) => LID[l]));
+const SQ = new Set(['farmland', 'suburb', 'city', 'industry', 'slums', 'paddies'].map((l) => LID[l]));
+export function woodLook(W) {
+  if (W._lookW) return W._lookW;
+  const { NW, NH, look } = W, out = new Uint8Array(look), sd = (W.seed | 0) + 77;
+  const at = (x, z) => look[Math.max(0, Math.min(NH - 1, Math.floor(z * S))) * NW + Math.max(0, Math.min(NW - 1, Math.floor(x * S)))];
+  for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++) {
+    const k = j * NW + i, own = look[k]; if (SQ.has(own)) continue;
+    const x = (i + .5) / S, z = (j + .5) / S;
+    const wx = x + (vnoise(x * .32, z * .32, sd) - .5) * 3.4 + (vnoise(x * 1.1, z * 1.1, sd + 2) - .5) * 1.1;
+    const wz = z + (vnoise(x * .32, z * .32, sd + 1) - .5) * 3.4 + (vnoise(x * 1.1, z * 1.1, sd + 3) - .5) * 1.1;
+    const n = at(wx, wz); if (n === own || SQ.has(n) || !(WOODS.has(own) || WOODS.has(n))) continue;
+    out[k] = n;
+  }
+  W._lookW = out;
+  W.woodLookName = (x, z) => LOOKS[out[Math.max(0, Math.min(NH - 1, Math.floor(z * S))) * NW + Math.max(0, Math.min(NW - 1, Math.floor(x * S)))]];
+  return out;
+}
 
 export async function loadGround(base = 'assets/') {
   const meta = await (await fetch(base + 'ground.json')).json();
@@ -27,10 +50,13 @@ const FAM_MAT = { scifi: { city: 'wetasphalt', industry: 'cracked', slums: 'crac
 export function buildTerrain(W, G, opts = {}) {
   const { NW, NH, height } = W;
   // snow line: high peaks only in summer (top quarter of the tallest range), far lower in winter
+  // snow line from the mountains' own heights: summer caps the top fifth of the range, winter most of it
   let hMax = 0; for (let k = 0; k < height.length; k++) if (height[k] > hMax) hMax = height[k];
-  W.snowLine = opts.snowLine ?? (opts.season === 3 ? Math.max(3.5, hMax * .4) : Math.max(6.5, hMax * .74));
+  const mh = []; for (let k = 0; k < height.length; k += 5) if (W.look[k] === LID.mountains) mh.push(height[k]); mh.sort((a, b) => a - b);
+  const q = (f) => mh[Math.floor(f * (mh.length - 1))];
+  W.snowLine = opts.snowLine ?? (mh.length > 50 ? (opts.season === 3 ? Math.max(3, q(.3)) : Math.max(5.5, q(.86))) : (opts.season === 3 ? Math.max(3.5, hMax * .4) : Math.max(6.5, hMax * .74)));
   // ---- data textures: looks (nearest) and distances (linear)
-  const lookTex = new THREE.DataTexture(W.look, NW, NH, THREE.RedFormat, THREE.UnsignedByteType);
+  const lookTex = new THREE.DataTexture(woodLook(W), NW, NH, THREE.RedFormat, THREE.UnsignedByteType);
   lookTex.magFilter = lookTex.minFilter = THREE.NearestFilter; lookTex.needsUpdate = true;
   const dist = new Uint8Array(NW * NH * 4);
   for (let k = 0; k < NW * NH; k++) {
@@ -39,6 +65,16 @@ export function buildTerrain(W, G, opts = {}) {
     dist[k * 4 + 2] = W.street ? Math.max(0, Math.min(255, W.street[k] * 50)) : 255;
     dist[k * 4 + 3] = Math.max(0, Math.min(255, W.coast[k] * 255));
   }
+  // nearness to the mountains (the mountain look blurred over ~3 units): talus spills out onto the ground at their feet
+  const mN = new Float32Array(NW * NH); for (let k = 0; k < NW * NH; k++) mN[k] = W.look[k] === LID.mountains ? 1 : 0;
+  { const t = new Float32Array(NW * NH), R = 6;
+    for (let pass = 0; pass < 2; pass++) {
+      for (let j = 0; j < NH; j++) { let a = 0; const row = j * NW; for (let i = -R; i <= R; i++) a += mN[row + Math.max(0, Math.min(NW - 1, i))];
+        for (let i = 0; i < NW; i++) { t[row + i] = a / (2 * R + 1); a += mN[row + Math.min(NW - 1, i + R + 1)] - mN[row + Math.max(0, i - R)]; } }
+      for (let i = 0; i < NW; i++) { let a = 0; for (let j = -R; j <= R; j++) a += t[Math.max(0, Math.min(NH - 1, j)) * NW + i];
+        for (let j = 0; j < NH; j++) { mN[j * NW + i] = a / (2 * R + 1); a += t[Math.min(NH - 1, j + R + 1) * NW + i] - t[Math.max(0, j - R) * NW + i]; } } } }
+  const mB = new Uint8Array(NW * NH); for (let k = 0; k < NW * NH; k++) mB[k] = Math.min(255, mN[k] * 255);
+  const mtnTex = new THREE.DataTexture(mB, NW, NH, THREE.RedFormat, THREE.UnsignedByteType); mtnTex.magFilter = mtnTex.minFilter = THREE.LinearFilter; mtnTex.needsUpdate = true;
   const distTex = new THREE.DataTexture(dist, NW, NH, THREE.RGBAFormat, THREE.UnsignedByteType);
   distTex.magFilter = distTex.minFilter = THREE.LinearFilter; distTex.needsUpdate = true;
   const fieldTex = new THREE.DataTexture(W.fields || new Uint8Array(W.GW * W.GH * 4), W.GW, W.GH, THREE.RGBAFormat, THREE.UnsignedByteType);
@@ -48,7 +84,7 @@ export function buildTerrain(W, G, opts = {}) {
   LOOKS.forEach((l, i) => SEASONS.forEach((s, j) => { const m = FAM_MAT[opts.family]?.[l] || LOOK_MAT[l] || 'grass'; lay[i * 4 + j] = G.index[m + '@' + s] ?? G.index[m] ?? 0; }));
   const L = (n) => SEASONS.map((s) => G.index[n + '@' + s] ?? G.index[n] ?? 0);
   const uniforms = {
-    tGround: { value: G.tex }, tFields: { value: fieldTex }, tLook: { value: lookTex }, tDist: { value: distTex }, uSize: { value: new THREE.Vector2(NW / S, NH / S) },
+    tGround: { value: G.tex }, tMtn: { value: mtnTex }, tFields: { value: fieldTex }, tLook: { value: lookTex }, tDist: { value: distTex }, uSize: { value: new THREE.Vector2(NW / S, NH / S) },
     uLay: { value: lay }, uSeason: { value: opts.season ?? 1 },
     uRock: { value: G.index.rock }, uRockD: { value: G.index.rock_dark }, uScree: { value: G.index.scree }, uSnow: { value: G.index.snow }, uRoad: { value: G.index.road },
     uSetts: { value: G.index.setts }, uSand: { value: new THREE.Vector2(G.index.sand, G.index['sand@winter']) }, uShingle: { value: G.index.shingle }, uMud: { value: G.index.mud },
@@ -66,7 +102,7 @@ export function buildTerrain(W, G, opts = {}) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       precision highp sampler2DArray;
       varying vec3 vWP; varying vec3 vWN;
-      uniform sampler2DArray tGround; uniform sampler2D tLook; uniform sampler2D tDist; uniform sampler2D tFields; uniform vec2 uSize;
+      uniform sampler2DArray tGround; uniform sampler2D tMtn; uniform sampler2D tLook; uniform sampler2D tDist; uniform sampler2D tFields; uniform vec2 uSize;
       uniform float uLay[${LOOKS.length * 4}]; uniform int uSeason; uniform float uGarden; uniform float uNight; uniform float uTownKind, uCracked, uAsph, uWalk, uWet, uGrate, uPark; uniform float uLawn[4]; uniform float uRock, uRockD, uScree, uSnow, uRoad, uSetts, uShingle, uMud, uBed, uYard, uSnowLine;
       uniform vec2 uSand; uniform float uFieldL[28]; uniform int uFarm, uMtn, uHill, uPaddy, uDesert, uSea;
       float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -98,14 +134,36 @@ export function buildTerrain(W, G, opts = {}) {
         float e = min(min(f.x, 1. - f.x), min(f.y, 1. - f.y)), m = abs((vert ? f.x : f.y) - split);
         if (crop < 4 && (e < .035 || m < .03)) layer = uFieldL[6 * 4 + uSeason];
       }
-      if (look == uMtn) { float n = vn(tp * .7); layer = slope > .34 ? (n > .4 ? uRock : uRockD) : vWP.y > 4.2 + n * 2. ? uScree : uFieldL[5 * 4 + uSeason]; if (vWP.y > uSnowLine + (vn(tp * .4) - .5) * 1.8 + (vn(tp * 1.7) - .5) * .8 && slope < (uSeason == 3 ? .62 : .5)) layer = uSnow; }
+      // mountains: alpine meadow and talus fans at the feet (a ragged line), cliffs of banded rock on steep ground,
+      // scree and bare rock above, snow caps on the gentler high ground with streaks down the gullies
+      float hgt = vWP.y, nA = vn(tp * .7), nB = vn(tp * .21 + 5.), nC = vn(tp * 1.9 + 2.), nD = h21(tp * 16. + 3.);
+      bool mtn = look == uMtn;
+      if (mtn) {
+        float foot = 2.3 + nB * 1.5 + (nC - .5) * .5, cliff = .4 + (nA - .5) * .14;
+        // talus: below the cliffs and round the feet, pebbles dithered out into the grass over a metre or so
+        float talus = smoothstep(foot - 1.6, foot, hgt) * (.55 + slope) + (nC - .5) * .5;
+        if (slope > cliff) layer = hgt < foot + 1.2 && nC + nD * .35 > .52 ? uScree : nB > .42 ? uRock : uRockD;   // talus cones at the cliff foot
+        else if (hgt < foot) layer = talus > .35 + nD * .55 ? uScree : uFieldL[5 * 4 + uSeason];
+        else if (hgt < foot + 1.1 && slope < .3 && vn(tp * 1.2 + 9.) > .55) layer = uFieldL[5 * 4 + uSeason];
+        else layer = slope > .27 ? (nA > .55 ? uRockD : uRock) : (vn(tp * .9 + 4.) > .62 ? uRock : uScree);
+        // snow: a ragged, pixel-dithered line; lying on the gentler ground, steep faces only well above it
+        float sl = uSnowLine + (vn(tp * .4) - .5) * 1.8 + (nC - .5) * .7 + (nD - .5) * .25;
+        if ((hgt > sl && slope < (uSeason == 3 ? .48 : .42) + min(.1, (hgt - sl) * .025) && vn(tp * .6 + 20.) < .74 + (hgt - sl) * .05) || (hgt > sl - .8 && slope < .26 && vn(tp * .8 + 1.) > .62 + (sl - hgt) * .2 + nD * .08)) layer = uSnow;
+      }
       else if (slope > .62) layer = uRock;
+      else if (look != uSea && look != uFarm && coast < .35) { float mn = texture(tMtn, tp / uSize).r;   // talus spilling out at the range's feet
+        if (mn > .02 && (uSeason != 3 || slope > .4) && mn * 3.2 + slope * 1.5 + (vn(tp * 1.1 + 6.) - .5) * .8 + (nD - .5) * .5 > .8) layer = uScree; }   // talus on steep ground just off the range
       else if (look == uHill && slope > .45) layer = uScree;
       // shores: sand or shingle down to the waterline and under it
       if (coast > .4 && vWP.y < .45) layer = vn(tp * .25) > .45 ? (uSeason == 3 ? uSand.y : uSand.x) : uShingle;
       if (vWP.y < -.05) layer = uShingle;
       // rivers: a muddy bed and bank
-      { float bn = vn(tp * 1.3); if (river < .1) layer = uBed; else if (river < .2 + bn * .16) layer = bn > .55 ? uShingle : uMud; }
+      // rivers: a bed, then banks that widen and narrow along the course: mud at the water, shingle bars on the
+      // inside of bends (noise), a ragged pixel fringe into the grass
+      { float bn = vn(tp * 1.3), bw = .1 + vn(tp * .28 + 2.) * .5 + bn * .12, fr = h21(tp * 16. + 9.);
+        if (river < .1) layer = uBed;
+        else if (river < bw) layer = vn(tp * .5 + 7.) > .58 ? uShingle : (bn > .62 ? uShingle : uMud);
+        else if (river < bw + .14 && fr > .45 + (river - bw) * 3.) layer = fr > .8 ? uShingle : uMud; }
       // ways: worn earth, a ragged edge pixel
       float rw = .3 + (h21(tp * 3.1) - .5) * .06;
       if (road < rw && river > .05) layer = uTownKind > 3.5 ? uWet : uTownKind > 2.5 ? uAsph : uRoad;
@@ -126,6 +184,16 @@ export function buildTerrain(W, G, opts = {}) {
         luv = (abs(vWN.x) > abs(vWN.z) ? t3.zy : t3.xy) / 8.;
       }
       vec3 col = G(layer, luv);
+      // rock strata: bands by height (a gently warped dip), each its own tone, lit ledge above a dark crack, so a
+      // cliff reads as layered stone from afar as well as up close
+      if (layer == uRock || layer == uRockD) {
+        float sy = (floor(vWP.y * 16.) + .5) / 16. * 2.3 + vn(tp * .09 + 3.) * 3.2 + vn(tp * .45) * .55;
+        float bi = floor(sy), bf = fract(sy), bt = h21(vec2(bi, 7.3 + layer));
+        col *= bt < .3 ? vec3(1.1, 1.02, .9) : bt < .55 ? vec3(.93, .95, 1.0) : bt < .8 ? vec3(1.0) : vec3(.8, .8, .84);
+        if (slope > .3) { if (bf > .9) col *= 1.2; else if (bf < .08) col *= .6; }
+        col *= .88 + .24 * step(.5, vn(tp * .6 + 11.));   // broad lit / shaded facets
+      } else if (layer == uSnow && slope > .3) col *= vec3(.86, .9, 1.02);   // snow on steep faces: cool, in shade
+
       if (road >= rw && road < rw + .1 && river > .05 && layer != uSetts) col *= .86;
       // the land's slow variation, so no layer's repeat shows
       float mv = vn(tp * .05) * .6 + vn(tp * .13) * .4; col *= .9 + .2 * mv; col = mix(col, col * vec3(1.08, 1.04, .82), smoothstep(.55, .8, vn(tp * .035 + 3.)) * .5);

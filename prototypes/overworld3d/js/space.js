@@ -165,13 +165,32 @@ const TYPES = { terran_a: { atm: 0x6ab0ff, clouds: 1 }, terran_b: { atm: 0x70d0c
   barren: {}, rust: { atm: 0xe09070 }, gas_a: { atm: 0xf0d0a0, gas: 1, ring: 'ring_a' }, gas_b: { atm: 0x70c8f0, gas: 1, ring: 'ring_b' }, gas_c: { atm: 0xe080d0, gas: 1, ring: 'ring_c' }, toxic: { atm: 0xd0e060 } };
 const BY_TAG = { agriculture: ['terran_a', 'terran_b', 'ocean'], mining: ['barren', 'rust', 'lava'], research_station: ['ice', 'gas_b', 'toxic', 'gas_c'], trade_hub: ['desert', 'ocean', 'gas_a'], spaceport: ['terran_a', 'desert'],
   frontier: ['rust', 'ice', 'desert'], ancient_ruins: ['barren', 'toxic', 'desert'] };
+// atmosphere: a hard-edged pixel limb, not a soft halo. Per fragment, the view ray's closest approach to the planet
+// centre (in planet radii) picks a band: a thin lit haze inside the limb, a bright rim, a fainter outer shell; band edges
+// are broken by a 2x2-pixel ordered dither, and the night side drops a band. Bands only, no smooth falloff.
+const SUN = { value: new THREE.Vector3(30, 55, 38).normalize() };   // main.js keeps the key light at this offset from its target
+function atmMat(hex, r) {
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uC: { value: new THREE.Color(hex) }, uR: { value: r }, uSun: SUN },
+    vertexShader: 'varying vec3 vWP; varying vec3 vC; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vWP = w.xyz; vC = (modelMatrix * vec4(0., 0., 0., 1.)).xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: `varying vec3 vWP; varying vec3 vC; uniform vec3 uC, uSun; uniform float uR;
+      float b2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); } float b4(vec2 a){ return b2(.5 * a) * .25 + b2(a); }
+      void main(){ vec3 V = normalize(vWP - cameraPosition), oc = vC - cameraPosition; float tc = dot(oc, V); vec3 cp = cameraPosition + V * tc;
+        float d = length(cp - vC) / uR, th = (b4(gl_FragCoord.xy * .5) - .5) * .018;
+        vec3 n = normalize(cp - vC); float lit = dot(n, uSun) + (b4(gl_FragCoord.xy * .5) - .5) * .25;
+        int band = d < .935 + th ? -1 : d < 1. ? 0 : d < 1.022 + th ? 1 : d < 1.06 + th ? 2 : -1;
+        if (band < 0 || (lit < -.25 && band != 1) || lit < -.6) discard;
+        vec3 c = band == 0 ? uC * .55 : band == 1 ? mix(uC, vec3(1.), .35) * 1.05 : uC * .6; float a = band == 0 ? .35 : band == 1 ? .9 : .45;
+        if (lit < .15) { c *= .6; a *= .75; }
+        gl_FragColor = vec4(c, a); }` });
+}
 function planet(type, r, R, anim, o = {}) {
   const T = TYPES[type], g = new THREE.Group(), tilt = new THREE.Group(); g.add(tilt); tilt.rotation.set(-.6 + R() * .25, 0, (R() - .5) * .7);
-  const sfx = r < 1.05 ? '_s' : '', name = 'space/' + type + sfx;
+  // the map whose texel density lands nearest the stations' (TD / 1.35 .. TD per unit)
+  const [, sfx] = [[128, '_s'], [192, '_m'], [256, ''], [384, '_l']].reduce((b, c) => Math.abs(Math.log(c[0] / (6.283 * r * 22))) < Math.abs(Math.log(b[0] / (6.283 * r * 22))) ? c : b), name = 'space/' + type + sfx;
   const m = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 24), mat(name, T.e ? { rough: 1, emissive: 0xffffff, ei: .85, emap: name + '_e' } : { rough: 1 }));
   m.castShadow = m.receiveShadow = true; tilt.add(m); const sp = (.025 + R() * .03) * (T.gas ? 1.6 : 1); anim.push((t) => { m.rotation.y = t * sp; });
   if (T.clouds) { const c = new THREE.Mesh(new THREE.SphereGeometry(r * 1.025, 40, 24), mat('space/clouds' + sfx, { alpha: true, rough: 1 })); c.receiveShadow = true; tilt.add(c); anim.push((t) => { c.rotation.y = t * sp * 1.6 + 1; }); }
-  if (T.atm) { const a = new THREE.Mesh(new THREE.SphereGeometry(r * 1.06, 32, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(T.atm).multiplyScalar(.75), side: THREE.BackSide, transparent: true, opacity: .55, depthWrite: false })); g.add(a); }
+  if (T.atm) { const a = new THREE.Mesh(new THREE.SphereGeometry(r * 1.075, 48, 28), atmMat(T.atm, r)); a.renderOrder = 4; g.add(a); }
   if (o.ring ?? (T.gas ? R() < .75 : R() < .12)) {
     const r0 = r * 1.35, r1 = r * (2.0 + R() * .3), rg = new THREE.RingGeometry(r0, r1, 64, 1), p = rg.attributes.position, uv = rg.attributes.uv;
     for (let i = 0; i < p.count; i++) uv.setXY(i, (Math.hypot(p.getX(i), p.getY(i)) - r0) / (r1 - r0), .5);
@@ -293,15 +312,18 @@ export async function build(W, opt) {
     } }
 
   // ---- places
-  const P = new Map(), used = {}, R0 = rng(seed + 77), keep = [];   // keep: [x, z, r] discs the rocks stay out of
+  const P = new Map(), discs = [], later = [], used = {}, R0 = rng(seed + 77), keep = [];   // keep: [x, z, r] discs the rocks stay out of
   const shipMesh = SHIPS.map((f) => { const K = new Kit(); f(K, F0()); return done(K); });
-  const ship = (i) => { const g = shipMesh[i % shipMesh.length].clone(); g.scale.setScalar(1.25); return g; };
+  const ship = (i) => { const g = shipMesh[i % shipMesh.length].clone(); g.scale.setScalar(1.8); return g; };   // readable from d 16 to 40
   const marker = (g, r, col, dbl) => { const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(.7), transparent: true, opacity: .7, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-    const add = (geo) => { const x = new THREE.Mesh(geo, m); x.position.y = .07; x.renderOrder = 2; g.add(x); };
+    const add = (geo) => { const pa = geo.attributes.position, { x: gx, y: gy, z: gz } = g.position;   // drape over the floor (well slopes)
+      const k = g.scale.x; for (let i = 0; i < pa.count; i++) pa.setY(i, (floorH(gx + pa.getX(i) * k, gz + pa.getZ(i) * k) - gy + .07) / k);
+      const x = new THREE.Mesh(geo, m); x.renderOrder = 2; g.add(x); };
     add(new THREE.RingGeometry(r - .03, r + .03, 96).rotateX(-Math.PI / 2)); if (dbl) add(new THREE.RingGeometry(r + .15, r + .18, 96).rotateX(-Math.PI / 2));
     for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, t = new THREE.PlaneGeometry(i % 3 ? .12 : .3, .05).rotateX(-Math.PI / 2).rotateY(-a).translate(Math.cos(a) * (r - (i % 3 ? .1 : .19)), 0, Math.sin(a) * (r - (i % 3 ? .1 : .19))); add(t); } };
   const pin = (g, y, col) => { const m = new THREE.Mesh(new THREE.BoxGeometry(.06, y, .06), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(.9), transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false })); m.position.y = y / 2 + .07; g.add(m); };
-  const orbiter = (parent, obj, rad, speed, phase, incl = 0, y = 0) => { const tilt = new THREE.Group(), piv = new THREE.Group(); tilt.rotation.set(incl, 0, incl * .6); tilt.add(piv); piv.add(obj); obj.position.set(rad, y, 0); parent.add(tilt); anim.push((t) => { piv.rotation.y = phase + t * speed; }); return obj; };
+  const orbiter = (parent, obj, rad, speed, phase, incl = 0, y = 0, roll = incl * .6) => { const tilt = new THREE.Group(), piv = new THREE.Group(); tilt.rotation.set(incl, 0, roll); tilt.add(piv); piv.add(obj); obj.position.set(rad, y, 0); parent.add(tilt); anim.push((t) => { piv.rotation.y = phase + t * speed; }); return obj; };
+  const long = (o) => { o.userData.long = true; return o; };
   const station = (fn, ...a) => { const K = new Kit(); fn(K, F0(), ...a); const g = done(K); g.scale.setScalar(1.35); return g; };
 
   for (const p of W.data.places) {
@@ -322,12 +344,12 @@ export async function build(W, opt) {
       if (hab) sats.push([moon(.36 + R() * .1, R, anim), .05]);
       else if (rank <= 1 && !tags.length) sats.push([station(outpost), .09]);
       if (rank === 3) sats.push([station(wheel, .42), .07]);
-      if (rank === 4) { const K = new Kit(), rr = r * 1.32; torus(K, F0(), 'space/hull_a', rr, .08, Math.PI * 2, 6);
+      if (rank === 4) { const K = new Kit(), rr = r * 1.55; torus(K, F0(), 'space/hull_a', rr, .08, Math.PI * 2, 6);
         for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, A = sub(F0(), Math.cos(a) * rr, 0, Math.sin(a) * rr, 0, -a);
           if (i % 3 === 0) { box(K, A, 'space/win_w!e', .3, .2, .5, 0, -.1, 0); box(K, A, 'space/hull_o', .34, .04, .3, 0, .1, 0); glow(K, A, 'ffd070', .05, .05, .05, .2, .12, 0); }
           else { box(K, A, 'space/hull_b', .16, .12, .2, 0, -.06, 0); box(K, A, 'space/solar', .5, .015, .22, .3, 0, 0); } }
-        const ringM = done(K); body.userData.tilt.add(ringM); anim.push((t) => { ringM.rotation.y = t * .03; }); orb = r * 1.32 + 1.3;
-        sats.push([station(shipyard), .035], [station(wheel, .5), .05]); }
+        const ringM = done(K); body.userData.tilt.add(ringM); anim.push((t) => { ringM.rotation.y = t * .03; });
+        sats.push([long(station(shipyard)), .035], [station(wheel, .5), .05]); }
       for (const t of tags) {
         if (t === 'agriculture') sats.push([station(agri), .08]);
         if (t === 'trade_hub') sats.push([station(tradeHub, R), .07], [ship(1), -.16], [ship(3), .13]);
@@ -336,37 +358,97 @@ export async function build(W, opt) {
         if (t === 'frontier') sats.push([station(defence), .08], [station(defence), .08]);
       }
       const nm = hab ? 0 : rank >= 3 ? 1 + (R() < .5) : R() < .3 ? 1 : 0; for (let i = 0; i < nm; i++) sats.push([moon(.16 + R() * .14 + rank * .025, R, anim), .04 + R() * .04]);
-      let ph = R() * 6.28; sats.forEach(([o, sp], i) => { const isShip = Math.abs(sp) > .1; if (isShip) { o.rotation.y = sp > 0 ? Math.PI / 2 : -Math.PI / 2; }
-        const piv = new THREE.Group(); piv.position.y = cy; g.add(piv); orbiter(piv, o, orb, -sp, ph, (R() - .5) * .3, isShip ? (R() - .5) * .5 : 0); ph += 2.2 + R() * 1.2; if (!isShip) orb += .42; });
-      let ringR = orb + .15;
-      if (tags.includes('mining')) {   // a rig on an ore rock beside the body, haulers shuttling between them
+      // orbits with clearance: everything sits on shells around the body's centre. The body (atmosphere, rings, ring
+      // station) fills the inner sphere; each lane is a shell wide enough for its members' boxes (long hulls fly
+      // tangentially), shells are GAP apart, and a lane's members share one angular speed, evenly spaced, so they never meet.
+      const GAP = .3, ctr = new THREE.Vector3(), v3 = new THREE.Vector3(), box3 = new THREE.Box3();
+      body.position.set(0, 0, 0); body.updateMatrixWorld(true); let prev = 0;
+      body.traverse((m) => { if (!m.isMesh) return; const pa = m.geometry.attributes.position; for (let i = 0; i < pa.count; i++) prev = Math.max(prev, v3.fromBufferAttribute(pa, i).applyMatrix4(m.matrixWorld).length()); });
+      prev = Math.max(prev, r * 1.55);   // lanes in front of / behind the body stay off its disc on screen (52 deg pitch, lean below)
+      body.position.y = cy;
+      const items = sats.map(([o, sp]) => { const isShip = Math.abs(sp) > .1, long = o.userData.long; o.rotation.y = isShip || long ? Math.PI / 2 : 0; o.position.set(0, 0, 0); o.updateMatrixWorld(true); box3.setFromObject(o);
+        return { o, isShip, x0: box3.min.x, x1: box3.max.x, t: Math.max(-box3.min.z, box3.max.z), h: Math.max(-box3.min.y, box3.max.y) }; });
+      items.sort((a, b) => a.isShip - b.isShip);
+      const lanes = []; let ln = null;
+      const radOf = (L, it) => prev + GAP + Math.max(L ? L.inn : 0, it ? -it.x0 : 0);
+      const close = () => { if (!ln) return; ln.rad = prev + GAP + ln.inn; let out = 0; for (const it of ln.m) out = Math.max(out, Math.hypot(ln.rad + it.x1, it.t, it.h)); prev = out; lanes.push(ln); ln = null; };
+      for (const it of items) {
+        if (ln && ln.isShip === it.isShip) { const rad = radOf(ln, it), tw = Math.max(ln.tw, 2 * it.t + .5); if ((ln.m.length + 1) * tw <= 6.283 * rad * .8) { ln.m.push(it); ln.inn = Math.max(ln.inn, -it.x0); ln.tw = tw; continue; } }
+        close(); ln = { m: [it], inn: -it.x0, tw: 2 * it.t + .5, isShip: it.isShip, incl: (R() - .5) * .22 }; }
+      close();
+      // the whole orbit system leans toward the camera (far side lower, never into the floor), so lanes behind the body
+      // do not climb over the marker circle on screen; the circle clears every lane's on-screen reach at the default pitch
+      const hm = Math.max(.2, ...items.map((it) => it.h)), th = Math.max(.06, Math.min(.2, (cy - .45 - hm) / Math.max(1, prev))), COT = 1 / Math.tan(THREE.MathUtils.degToRad(52));
+      for (const L of lanes) { const w = (L.isShip ? .9 : .32) / L.rad * (R() < .2 ? -1 : 1), ph = R() * 6.28; L.incl = -th + (R() - .5) * .06;
+        L.m.forEach((it, k) => { if (it.isShip) it.o.rotation.y = w > 0 ? Math.PI / 2 : -Math.PI / 2;
+          const piv = new THREE.Group(); piv.position.y = cy; g.add(piv); orbiter(piv, it.o, L.rad, w, ph + k * 6.283 / L.m.length, L.incl, 0, (R() - .5) * .1); }); }
+      let ringR = prev + .35;   // the marker circle: outside every lane's reach, as seen from the default camera
+      for (const L of lanes) for (const it of L.m) { const out = Math.hypot(L.rad + it.x1, it.t), up = (cy + it.h) * COT;
+        ringR = Math.max(ringR, Math.hypot(out, up) + .3, out * Math.cos(th) + (cy + it.h - out * Math.sin(th)) * COT + .3); }
+      if (tags.includes('mining')) {   // a rig on an ore rock beside the body, haulers shuttling between them, arcing over the lanes
         const K = new Kit(), F = F0(); bigRock(K, F, 'space/rock_ore', .6, R() * 99); box(K, F, 'space/truss!ad', .16, .6, .16, .05, .3, 0); box(K, F, 'space/hull_o', .26, .14, .26, .05, .32, 0); glow(K, F, 'ffd070', .05, .05, .05, .05, .9, 0); box(K, F, 'space/hull_b', .36, .06, .2, -.26, .34, .1); glow(K, F, '60ff90', .04, .04, .04, -.4, .4, .1); box(K, F, 'space/hull_a', .2, .16, .14, .3, .26, -.1);
-        const rig = done(K), a = .55 + R() * .5, d = ringR + .2; rig.position.set(Math.cos(a) * d, cy * .7, Math.sin(a) * d); g.add(rig); anim.push((t) => { rig.rotation.y = t * .04; });
+        const rig = done(K), a = .55 + R() * .5, d = prev + GAP + .85; rig.position.set(Math.cos(a) * d, cy * .7, Math.sin(a) * d); g.add(rig); anim.push((t) => { rig.rotation.y = t * .04; });
         const A = rig.position.clone().add(new THREE.Vector3(0, .5, 0)), dir = A.clone().sub(new THREE.Vector3(0, cy, 0)).normalize(), B = new THREE.Vector3(0, cy, 0).add(dir.clone().multiplyScalar(r * 1.15)), yaw = -Math.atan2(dir.z, dir.x);
-        for (let i = 0; i < 2; i++) { const s = ship(2); g.add(s); anim.push((t) => { const u = (t * .07 + i * .5) % 1, k = u < .5 ? u * 2 : 2 - u * 2, e = k * k * (3 - 2 * k); s.position.lerpVectors(B, A, e); s.position.y += Math.sin(e * Math.PI) * .25; s.rotation.y = u < .5 ? yaw : yaw + Math.PI; }); }
-        ringR = d + .75;
+        const lift = 1.3 + lanes.length * .35;
+        for (let i = 0; i < 2; i++) { const s = ship(2); g.add(s); anim.push((t) => { const u = (t * .07 + i * .5) % 1, k = u < .5 ? u * 2 : 2 - u * 2, e = k * k * (3 - 2 * k); s.position.lerpVectors(B, A, e); s.position.y += Math.pow(Math.sin(e * Math.PI), .35) * lift; s.rotation.y = u < .5 ? yaw : yaw + Math.PI; }); }
+        ringR = Math.max(ringR, d + 1.15, Math.hypot(d + .85, (cy * .7 + 1) * COT) + .3);
       }
-      if (tags.includes('ancient_ruins')) { const ms = station(megastructure, R), d = ringR + 1.2; ms.position.set(-d * .82, 2.1, d * .3); g.add(ms); anim.push((t) => { ms.position.y = 2.1 + Math.sin(t * .5 + x) * .08; }); keep.push([x - d * .82, z + d * .3, 2.0]); }
+      if (tags.includes('ancient_ruins')) {   // the alien ring floats beside the system, clear of its marker circle
+        const ms = station(megastructure, R), d = ringR + 2.5, pid = p.id; g.add(ms); anim.push((t) => { ms.position.y = 2.1 + Math.sin(t * .5 + x) * .08; });
+        later.unshift(() => {   // on the side with most room: away from other circles and from the lanes leaving this place
+          const segs = W.data.links.filter((L) => L.from === pid || L.to === pid).map((L) => P.get(L.from === pid ? L.to : L.from)).filter(Boolean);
+          let best = -1e9, bx = 0, bz = 0;
+          for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, mx = x + Math.cos(a) * d, mz = z + Math.sin(a) * d; let sc = 9;
+            for (const [n, ox, oz, or] of discs) if (n !== p.name) sc = Math.min(sc, Math.hypot(mx - ox, mz - oz) - or - 2.2);
+            for (const o of segs) { const ux = o.x - x, uz = o.z - z, l2 = ux * ux + uz * uz, t = Math.max(0, Math.min(1, ((mx - x) * ux + (mz - z) * uz) / l2)); sc = Math.min(sc, Math.hypot(mx - x - ux * t, mz - z - uz * t) - 2.2); }
+            if (mz < z) sc -= .5;   // prefer the near side, where it does not hide behind the planet
+            if (sc > best) { best = sc; bx = mx - x; bz = mz - z; } }
+          ms.position.set(bx, 2.1, bz); keep.push([x + bx, z + bz, 2.4]); discs.push([p.name + ' ruin', x + bx, z + bz, 2.0]); }); }
       const col = rank === 4 ? 0xffd070 : rank >= 2 ? 0x70d0ff : 0x4890d8; marker(g, ringR, col, rank >= 3); pin(g, cy - r - .1, col);
-      P.set(p.id, { x, z, r: ringR + (rank >= 3 ? .25 : 0) }); keep.push([x, z, ringR + .5]);
+      P.set(p.id, { x, z, r: ringR + (rank >= 3 ? .25 : 0) }); discs.push([p.name, x, z, ringR + (rank >= 3 ? .18 : 0)]); keep.push([x, z, ringR + .5]);
     } else if (p.layer === 'system') {   // a star (none where the place sits in a gravity well: the black hole is its heart)
       if (bil(WELI, x, z) > .5) continue;
-      const tint = [[2.6, 2.0, 1.0], [2.8, 1.3, .7], [1.5, 2.0, 2.9], [2.5, 2.3, 2.0], [2.7, 1.7, .8]][Math.floor(R() * 5)], r = 1.3 + R() * .6, cy = r + .8, c = new THREE.Color(...tint.map((v) => v * .6));
-      const s = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 20), new THREE.MeshBasicMaterial({ map: tex('space/star'), color: c })); s.position.y = cy; g.add(s); anim.push((t) => { s.rotation.y = t * .05; });
-      [[1.1, .4], [1.26, .2], [1.5, .1], [1.85, .05]].forEach(([k, o]) => { const h = new THREE.Mesh(new THREE.SphereGeometry(r * k, 32, 20), new THREE.MeshBasicMaterial({ color: c.clone().multiplyScalar(.5), side: THREE.BackSide, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false })); h.position.y = cy; h.renderOrder = 20; g.add(h); });
+      const tint = [[2.6, 2.0, 1.0], [2.8, 1.3, .7], [1.5, 2.0, 2.9], [2.5, 2.3, 2.0], [2.7, 1.7, .8]][Math.floor(R() * 5)], r = 1.45 + R() * .45, cy = r + .9, c = new THREE.Color(...tint.map((v) => v * .44));   // under the bloom knee, so the granulation still reads
+      const s = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 24), new THREE.MeshBasicMaterial({ map: tex('space/star'), color: c })); s.position.y = cy; g.add(s); anim.push((t) => { s.rotation.y = t * .05; });
+      // corona: a camera-facing card of hard pixel bands (16 texels per unit, like the floor), ordered-dithered at each
+      // band edge, with stepped four-point rays; additive, so it brightens the starfield behind without a soft blur
+      const CR = r * 2.6, cm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: U.uT, uC: { value: new THREE.Color(...tint.map((v) => v / 2.9)) }, uR: { value: r }, uS: { value: CR } },
+        vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+        fragmentShader: `varying vec2 vP; uniform vec3 uC; uniform float uR, uS, uT;
+          float b2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); } float b4(vec2 a){ return b2(.5 * a) * .25 + b2(a); }
+          void main(){ vec2 tc = floor(vP * 16.), q = (tc + .5) / 16.; float d = length(q) / uR, by = b4(tc) - .5, fl = .5 + .5 * sin(uT * .8 + atan(q.y, q.x) * 5.);
+            float k = d < 1.1 + by * .08 ? .5 : d < 1.28 + by * .12 ? .26 : d < 1.6 + by * .18 + fl * .06 ? .12 : d < 2.2 + by * .3 ? .045 : 0.;
+            vec2 aq = abs(q) / uR; float ray = 0.;
+            if (min(aq.x, aq.y) < .045) ray = max(aq.x, aq.y) < 1.6 ? .24 : max(aq.x, aq.y) < 2.2 ? .09 : 0.;
+            float v = max(k, ray); if (v <= 0. || d < .97) discard; gl_FragColor = vec4(uC * v, 1.); }` });
+      const card = new THREE.Mesh(new THREE.PlaneGeometry(CR * 2, CR * 2), cm); card.position.y = cy; card.renderOrder = 20; g.add(card); bills.push(card);
+      // a warm pool on the floor below: stepped rings, so the star reads as the system's heart even from far out
+      const fm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uC: { value: new THREE.Color(...tint.map((v) => v / 2.9)) }, uR: { value: r * 3.6 } },
+        vertexShader: 'varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+        fragmentShader: `varying vec2 vP; uniform vec3 uC; uniform float uR;
+          float b2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); } float b4(vec2 a){ return b2(.5 * a) * .25 + b2(a); }
+          void main(){ vec2 tc = floor(vP * 16.); float d = length((tc + .5) / 16.) / uR + (b4(tc) - .5) * .07; float v = d < .38 ? .2 : d < .62 ? .12 : d < 1. ? .055 : 0.;
+            if (v <= 0.) discard; gl_FragColor = vec4(uC * v, 1.); }` });
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(r * 7.4, r * 7.4).rotateX(-Math.PI / 2), fm); pool.position.y = .05; pool.renderOrder = 1; g.add(pool);
       const L = new THREE.PointLight(new THREE.Color(...tint.map((v) => v / 2.9)), 220, 46, 2); L.position.y = cy; g.add(L);
-      marker(g, r * 1.9, 0xffc060); keep.push([x, z, r * 2.2]);
+      later.push(() => { let mr = r * 2.2; for (const [, bx, bz, br] of discs) mr = Math.min(mr, Math.hypot(bx - x, bz - z) - br - .5);   // clear of the worlds' circles
+        let free = 1e9; for (const [, bx, bz, br] of discs) free = Math.min(free, Math.hypot(bx - x, bz - z) - br);
+        const k = Math.max(.6, Math.min(1, mr / (r * 1.25))); fm.uniforms.uR.value = Math.max(r * 1.5, Math.min(r * 3.6, free / k - .3));   // the floor pool stops short of neighbours g.scale.setScalar(k); mr = Math.max(r * 1.25 * k, mr);   // crowded: a smaller star
+        marker(g, mr / k, 0xffc060); keep.push([x, z, mr + .3]); discs.push([p.name, x, z, mr]); });
     } else if (p.site) {   // dungeon sites: a broken hulk, or a hollowed asteroid with lit tunnel mouths
       const K = new Kit(), F = F0(); let m;
       if (/tunnel|mine|cave/i.test(p.name)) { bigRock(K, F, 'space/rock_a', .85, R() * 99);
         for (const [a, e] of [[.9, .1], [1.7, .5], [2.3, -.25], [1.3, -.5]]) { const T = sub(F, Math.cos(a) * Math.cos(e) * .62, Math.sin(e) * .5, Math.sin(a) * Math.cos(e) * .62, 0, -a + Math.PI / 2, 0); const TT = sub(T, 0, 0, 0, Math.PI / 2 - e); cyl(K, TT, 'space/hull_b', .17, .17, .12, 0, 0, 0, 8); cyl(K, TT, '#ffb040!e', .11, .11, .125, 0, 0, 0, 8); }
         box(K, F, 'space/truss!ad', .1, .5, .1, -.2, .5, .1); glow(K, F, 'ff5040', .04, .04, .04, -.2, 1.0, .1); m = done(K); anim.push((t) => { m.rotation.y = Math.sin(t * .1) * .15; });
       } else { wreck(K, F, R); m = done(K); m.rotation.set(.1, .25 + R() * .5, .12); m.scale.setScalar(1.45); anim.push((t) => { m.rotation.y += .0004; m.position.y = 1.5 + Math.sin(t * .4 + z) * .06; }); }
-      m.position.y = 1.5; g.add(m); marker(g, 1.35, 0xff9040); pin(g, .7, 0xff9040); keep.push([x, z, 1.7]);
+      m.position.y = 1.5; g.add(m); marker(g, 1.35, 0xff9040); discs.push([p.name, x, z, 1.35]); pin(g, .7, 0xff9040); keep.push([x, z, 1.7]);
     } else continue;
     root.add(g);
   }
 
+  for (const f of later) f();
+  for (let i = 0; i < discs.length; i++) for (let j = i + 1; j < discs.length; j++) { const [a, ax, az, ar] = discs[i], [b, bx, bz, br] = discs[j], gap = Math.hypot(ax - bx, az - bz) - ar - br;
+    if (gap < .4) console.log('[space] marker overlap', a, '|', b, gap.toFixed(2)); }
   // ---- hyperspace lanes: a dashed light strip between the places' rings, ships along some of them
   const lanePts = [];
   { const lm = (col, gate) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uT: U.uT, uC: { value: new THREE.Color(col) } },
@@ -392,7 +474,7 @@ export async function build(W, opt) {
       const ns = hash2(li, 3, seed) < .7 ? (len > 30 ? 2 : 1) : 0;
       for (let k = 0; k < ns; k++) { const sh = ship(Math.floor(hash2(li, k + 11, seed) * 4)), sp = (.5 + hash2(li, k, seed) * .5) / acc, ph = hash2(li, k + 5, seed), side = k ? -1 : 1; root.add(sh);
         anim.push((t) => { const u = (ph + t * sp) % 2, f = u < 1 ? u : 2 - u, fi = Math.min(n - 1, Math.floor(f * n)), ft = f * n - fi, a2 = pts[fi], b2 = pts[fi + 1], dir = u < 1 ? 1 : -1, tx = (b2.x - a2.x), tz = (b2.z - a2.z), tl = Math.hypot(tx, tz) || 1;
-          sh.position.set(a2.x + tx * ft - tz / tl * .3 * side * dir, a2.y + (b2.y - a2.y) * ft + .5, a2.z + tz * ft + tx / tl * .3 * side * dir); sh.rotation.y = -Math.atan2(tz * dir, tx * dir); }); }
+          sh.position.set(a2.x + tx * ft - tz / tl * .45 * side * dir, a2.y + (b2.y - a2.y) * ft + .6, a2.z + tz * ft + tx / tl * .45 * side * dir); sh.rotation.y = -Math.atan2(tz * dir, tx * dir); }); }
       li++; }
   }
 

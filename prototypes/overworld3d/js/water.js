@@ -17,15 +17,20 @@ export function heightTexture(W) {
 }
 
 export function waterMaterial(W, hTex, opts = {}) {
-  const uniforms = { tH: { value: hTex }, uN: { value: new THREE.Vector2(W.NW, W.NH) }, uTime: { value: 0 }, uIce: { value: opts.ice ? 1 : 0 },
+  // river mouths: where each course first meets open water; sea and river colours mix over a short estuary round it
+  const mouths = [];
+  for (const R of W.rivers || []) { const P = R.pts; let k = P.findIndex(([x, z]) => W.isWater(x, z)); if (k < 0) k = P.length - 1;
+    if (mouths.length < 16) mouths.push(new THREE.Vector4(P[k][0], P[k][1], 4.5 + (R.w[k] ?? .5) * 5, 0)); }
+  while (mouths.length < 16) mouths.push(new THREE.Vector4(-999, -999, 1, 0));
+  const uniforms = { uMouth: { value: mouths }, tH: { value: hTex }, uN: { value: new THREE.Vector2(W.NW, W.NH) }, uTime: { value: 0 }, uIce: { value: opts.ice ? 1 : 0 },
     uDeep: { value: new THREE.Color(opts.deep ?? 0x1f5a78) }, uMid: { value: new THREE.Color(opts.mid ?? 0x2f7f96) }, uShallow: { value: new THREE.Color(opts.shallow ?? 0x5faeb0) } };
   const m = new THREE.MeshStandardMaterial({ roughness: .55, metalness: 0, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float flow; varying vec3 vWP; varying float vFlow; varying vec2 vDir;\nattribute vec2 dir;')
-      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed,1.)).xyz; vFlow = flow; vDir = dir;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float flow; varying vec3 vWP; varying float vFlow; varying vec2 vDir; varying float vSide;\nattribute vec2 dir; attribute float side;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed,1.)).xyz; vFlow = flow; vDir = dir; vSide = side;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vWP; varying float vFlow; varying vec2 vDir; uniform sampler2D tH; uniform vec2 uN; uniform float uTime; uniform float uIce; uniform vec3 uDeep, uMid, uShallow;
+      varying vec3 vWP; varying float vFlow; varying vec2 vDir; varying float vSide; uniform vec4 uMouth[16]; uniform sampler2D tH; uniform vec2 uN; uniform float uTime; uniform float uIce; uniform vec3 uDeep, uMid, uShallow;
       float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
       float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
       float hAt(ivec2 q){ vec4 c = texelFetch(tH, clamp(q, ivec2(0), ivec2(uN) - 1), 0); return (c.r * 255. * 256. + c.g * 255.) / 1000. - 20.; }
@@ -42,10 +47,20 @@ export function waterMaterial(W, hTex, opts = {}) {
       else if (r1 < .2) col *= .9;
       // shore foam: a broken ring that breathes
       float fo = .06 + .05 * sin(uTime * 1.3 + tp.x * .8 + tp.y * .6);
-      if (vFlow > .5) {   // rivers: darker mid-channel, a thin shallow edge, no surf
-        col = depth > .2 ? mix(uMid, uDeep, .35) : depth > .07 ? uMid : mix(uMid, uShallow, .55);
-        if (r1 > .82 && r2 > .68) col = mix(col, vec3(.7, .88, .92), .35); }
-      else if (depth < fo + .04 && vn(tp * 2.5 + uTime * .3) > .3) col = vec3(.86, .94, .95);
+      // estuary: how near the closest river mouth (1 at it, 0 a few metres out)
+      float est = 0.; for (int i = 0; i < 16; i++) { vec4 m = uMouth[i]; est = max(est, 1. - length(tp - m.xy) / m.z); }
+      float dth = h21(floor(tp * 16.) + 3.1);
+      if (vFlow > .5) {   // rivers: darker mid-channel, a shallow margin that comes and goes along the banks, no surf
+        float mg = .55 + vn(tp * .7) * .3 + (dth - .5) * .08;
+        col = depth > .2 ? mix(uMid, uDeep, .5) : depth > .07 ? uMid : mix(uMid, uShallow, .55);
+        if (abs(vSide) > mg && depth < .3) col = mix(uMid, uShallow, abs(vSide) > mg + .12 ? .7 : .4);
+        if (r1 > .82 && r2 > .68) col = mix(col, vec3(.7, .88, .92), .35);
+        if (depth < .035 && vn(tp * 3. + vDir * uTime) > .45) col = mix(col, vec3(.8, .9, .9), .5);   // a lap of light at the edge
+        // toward the mouth the river takes on the sea's deeper tone, in dithered steps
+        col = mix(col, uDeep * vec3(.97, 1., 1.02), floor(clamp(est * 1.3, 0., 1.) * 3. + dth * .9) / 3. * .8); }
+      else { if (depth < fo + .04 && vn(tp * 2.5 + uTime * .3) > .3) col = vec3(.86, .94, .95);
+        // the sea round a river mouth: the river's lighter water fanning out, in dithered steps
+        else if (est > 0.) { vec3 rc = mix(uMid, uDeep, .45); col = mix(col, rc, clamp(floor(est * 2.6 + dth * .9 + (vn(tp * .9 - vec2(uTime * .05)) - .5) * .6), 0., 2.) / 2. * .7); } }
       if (uIce > .5) { col = mix(vec3(.74, .84, .9), vec3(.86, .92, .96), step(.5, vn(tp * .9))); if (h21(floor(tp * 16.)) > .97) col = vec3(.96); }
       // toxic water: a sickly green-yellow scum with oily dark swirls
       float tox = texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).b;
@@ -57,6 +72,7 @@ export function waterMaterial(W, hTex, opts = {}) {
       // a river ends where it meets open water: the sea plane takes over (no lighter ribbon laid over the sea)
       if (vFlow > .5 && texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).a < .5) discard;
       if (depth < -.02) discard;
+      if (vFlow < .5 && texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).a > .5 && depth < .08) discard;   // land at sea level (marsh): no sea over it
     `);
   };
   m.userData.uniforms = uniforms;
@@ -67,19 +83,19 @@ export function buildWater(W, hTex, opts = {}) {
   const group = new THREE.Group();
   const mat = waterMaterial(W, hTex, opts);
   const plane = new THREE.PlaneGeometry(W.UW, W.UH, 1, 1); plane.rotateX(-Math.PI / 2); plane.translate(W.UW / 2, 0, W.UH / 2);
-  plane.setAttribute('flow', new THREE.BufferAttribute(new Float32Array(4), 1)); plane.setAttribute('dir', new THREE.BufferAttribute(new Float32Array(8), 2));
+  plane.setAttribute('flow', new THREE.BufferAttribute(new Float32Array(4), 1)); plane.setAttribute('dir', new THREE.BufferAttribute(new Float32Array(8), 2)); plane.setAttribute('side', new THREE.BufferAttribute(new Float32Array(4), 1));
   const sea = new THREE.Mesh(plane, mat); sea.receiveShadow = true; group.add(sea);
   // rivers: ribbons along each smoothed course, at its level
   for (const R of W.rivers) {
-    const P = R.pts, n = P.length, pos = [], flow = [], dir = [], idx = [];
+    const P = R.pts, n = P.length, pos = [], flow = [], dir = [], idx = [], side = [];
     for (let k = 0; k < n; k++) {
       const a = P[Math.max(0, k - 1)], b = P[Math.min(n - 1, k + 1)]; let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
       const w = R.w[k] + .35, y = R.level[k] + .001;
-      pos.push(P[k][0] - tz * w, y, P[k][1] + tx * w, P[k][0] + tz * w, y, P[k][1] - tx * w); flow.push(1, 1); dir.push(tx, tz, tx, tz);
+      pos.push(P[k][0] - tz * w, y, P[k][1] + tx * w, P[k][0] + tz * w, y, P[k][1] - tx * w); flow.push(1, 1); dir.push(tx, tz, tx, tz); side.push(-w / Math.max(.15, R.w[k]), w / Math.max(.15, R.w[k]));
       if (k) { const i = (k - 1) * 2; idx.push(i, i + 2, i + 1, i + 1, i + 2, i + 3); }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('flow', new THREE.Float32BufferAttribute(flow, 1));
-    g.setAttribute('dir', new THREE.Float32BufferAttribute(dir, 2)); g.setIndex(idx); g.computeVertexNormals();
+    g.setAttribute('dir', new THREE.Float32BufferAttribute(dir, 2)); g.setAttribute('side', new THREE.Float32BufferAttribute(side, 1)); g.setIndex(idx); g.computeVertexNormals();
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; group.add(m);
   }
   return { group, mat, tick: (t) => (mat.userData.uniforms.uTime.value = t) };

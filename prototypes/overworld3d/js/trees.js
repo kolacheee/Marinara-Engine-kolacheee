@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LOOKS, LID, C, S } from './worldmap.js';
 import { hash2, vnoise, rng } from './noise.js';
 import { mat } from './mats.js';
+import { woodLook } from './terrain.js';
 
 // ---- geometry pieces (each returns a geometry; the caller tags its material slot)
 function scaleUV(g, su, sv) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv); return g; }
@@ -111,7 +112,10 @@ export class Forest {
 
 export async function build(W, o) {
   const F = new Forest(), season = o.season, winter = season === 3;
-  const VAR = 4;
+  const VAR = 6;
+  // modern maps: houses are small, so trees are too (and stand closer)
+  const fam = W.data?.family, TS = fam === 'modern' || fam === 'scifi' ? .58 : 1, SP = fam === 'modern' || fam === 'scifi' ? .7 : 1;
+  woodLook(W); const lookOf = W.woodLookName || W.lookName;   // the woods' warped edge, the one the forest floor wears
   const geo = {
     broadleaf: (v) => () => broadleaf(1000 + v, winter), autumn: (v) => () => broadleaf(2000 + v, winter), conifer: (v) => () => conifer(3000 + v, winter),
     jungle: (v) => () => jungletree(4000 + v), bamboo: (v) => () => bamboo(5000 + v), dead: (v) => () => deadtree(6000 + v),
@@ -127,33 +131,57 @@ export async function build(W, o) {
   };
   let n = 0;
   const TURN = { gold: [mat('bark'), mat('leaves_gold'), mat('leaves_snow')], green: treeMats('broadleaf', 1) };
+  const KM = Object.fromEntries(Object.keys(spacing).map((k) => [k, treeMats(k, season)]));
+  const MIX = { conifer: treeMats('conifer', season), broadleaf: treeMats('broadleaf', season), bush: treeMats('bush', season) };
+  // a stand's age: big old trees in patches, younger thinner ones between; the canopy's tone drifts with it
+  const stand = (x, z) => vnoise(x * .22, z * .22, 51) * .7 + vnoise(x * .7, z * .7, 52) * .3;
+  const place = (kind, x, z, h1, h2, h3, edge) => {
+    const st = stand(x, z), v = Math.floor(h1 * VAR);
+    let sc = (.62 + st * .55 + h2 * .3) * (edge ? .8 : 1) * TS, t = (.8 + st * .16 + h3 * .16);
+    let mk = kind + v, ms = KM[kind], gf = geo[kind](v);
+    // woods are mixed: a few conifers among the broadleaves (more on higher ground), birch-light ones, bushes at the margins
+    if ((kind === 'broadleaf' || kind === 'autumn') && vnoise(x * .16, z * .16, 53) + h2 * .25 > .78) { mk = 'conifer' + v; ms = MIX.conifer; gf = geo.conifer(v); sc *= .95; }
+    else if (kind === 'conifer' && vnoise(x * .16, z * .16, 54) + h2 * .25 > .82) { mk = 'broadleaf' + v; ms = MIX.broadleaf; gf = geo.broadleaf(v); }
+    else if (edge && kind !== 'bamboo' && kind !== 'dead' && h3 < .3) { mk = 'bush' + (v % 4); ms = MIX.bush; gf = () => bush(8000 + (v % 4)); sc = (1 + h2) * TS; }
+    else if (season === 2 && (kind === 'broadleaf' || kind === 'autumn')) { const q = vnoise(x * .35, z * .35, 18) * .6 + h3 * .4;   // autumn woods turn unevenly
+      if (q < .32) { mk += 'g'; ms = TURN.gold; } else if (q < .38) { mk += 'G'; ms = TURN.green; } }
+    F.add(mk, gf, ms, x, W.heightAt(x, z) - .03, z, h1 * 40 + h2 * 6.28, sc, t); n++;
+  };
   for (const kind of Object.keys(spacing)) {
-    const sp = spacing[kind], mats = treeMats(kind, season);
+    const sp = spacing[kind] * SP;
     for (let gz = 0; gz < W.UH / sp; gz++) for (let gx = 0; gx < W.UW / sp; gx++) {
-      const x = (gx + .5 + (hash2(gx, gz, 11) - .5) * .9) * sp, z = (gz + .5 + (hash2(gx, gz, 12) - .5) * .9) * sp;
-      const L = W.lookName(x, z); if (kindOf[L] !== kind) continue;
-      // thin toward the wood's edge: count the same look a little way round
-      let same = 0; for (const [ox, oz] of [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]]) if (W.lookName(x + ox, z + oz) === L) same++;
-      if (same < 4 && hash2(gx, gz, 13) > .35 + same * .15) continue;
+      const x = (gx + .5 + (hash2(gx, gz, 11) - .5) * .95) * sp, z = (gz + .5 + (hash2(gx, gz, 12) - .5) * .95) * sp;
+      const L = lookOf(x, z); if (kindOf[L] !== kind) continue;
+      // thin toward the wood's edge: count the same look a little way round; small clearings inside
+      let same = 0; for (const [ox, oz] of [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2], [.9, .9], [-.9, -.9], [.9, -.9], [-.9, .9]]) if (lookOf(x + ox, z + oz) === L) same++;
+      if (same < 8 && hash2(gx, gz, 13) > .25 + same * .08) continue;
+      if (vnoise(x * .3, z * .3, 55) < .14 && hash2(gx, gz, 20) < .8) continue;
       if (!clear(x, z, kind)) continue;
-      const v = Math.floor(hash2(gx, gz, 14) * VAR), sc = .85 + hash2(gx, gz, 15) * .4, t = .86 + hash2(gx, gz, 16) * .22;
-      // autumn woods turn unevenly: most trees red-orange, some golden, some still green
-      let mk = kind + v, ms = mats;
-      if (season === 2 && (kind === 'broadleaf' || kind === 'autumn')) { const q = vnoise(x * .35, z * .35, 18) * .6 + hash2(gx, gz, 19) * .4;
-        if (q < .32) { mk += 'g'; ms = TURN.gold; } else if (q < .38) { mk += 'G'; ms = TURN.green; } }
-      F.add(mk, geo[kind](v), ms, x, W.heightAt(x, z) - .03, z, hash2(gx, gz, 17) * 6.28, sc, t); n++;
+      place(kind, x, z, hash2(gx, gz, 14), hash2(gx, gz, 15), hash2(gx, gz, 16), same < 6);
     }
   }
-  // pines on the mountains' lower slopes and the hills, thinning with height
+  // outliers: lone trees and little clumps strewn a few metres out from each wood's edge
+  { const sp = 1.1 * SP, open = new Set(['grass', 'plains', 'hills', 'scrub', 'marsh', 'snow', 'wasteland', 'desert']);
+    for (let gz = 0; gz < W.UH / sp; gz++) for (let gx = 0; gx < W.UW / sp; gx++) {
+      const x = (gx + .5 + (hash2(gx, gz, 61) - .5) * .9) * sp, z = (gz + .5 + (hash2(gx, gz, 62) - .5) * .9) * sp;
+      if (!open.has(lookOf(x, z))) continue;
+      let kind = null, near = 0;
+      for (let k = 0; k < 8 && !kind; k++) for (const r of [1.4, 2.8, 4.2]) { const a = k * .785 + hash2(gx, gz, 63); const L2 = lookOf(x + Math.cos(a) * r, z + Math.sin(a) * r);
+        if (kindOf[L2]) { kind = kindOf[L2]; near = r; break; } }
+      if (!kind || hash2(gx, gz, 64) > (near < 2 ? .4 : near < 3 ? .2 : .08) * (.6 + vnoise(x * .4, z * .4, 65) * .8) || !clear(x, z, kind)) continue;
+      place(kind, x, z, hash2(gx, gz, 66), hash2(gx, gz, 67), hash2(gx, gz, 68), true);
+    } }
+  // pines up the mountains' lower slopes and on the hills, to a ragged treeline where they shrink and thin out
   { const mats = treeMats('conifer', season);
-    for (let gz = 0; gz < W.UH / 1.1; gz++) for (let gx = 0; gx < W.UW / 1.1; gx++) {
-      const x = (gx + .5 + (hash2(gx, gz, 21) - .5) * .9) * 1.1, z = (gz + .5 + (hash2(gx, gz, 22) - .5) * .9) * 1.1, L = W.lookName(x, z);
+    for (let gz = 0; gz < W.UH / .95; gz++) for (let gx = 0; gx < W.UW / .95; gx++) {
+      const x = (gx + .5 + (hash2(gx, gz, 21) - .5) * .9) * .95, z = (gz + .5 + (hash2(gx, gz, 22) - .5) * .95) * .95, L = W.lookName(x, z);
       if (L !== 'mountains' && L !== 'hills') continue;
       const h = W.heightAt(x, z), sl = Math.abs(W.heightAt(x + .3, z) - W.heightAt(x - .3, z)) + Math.abs(W.heightAt(x, z + .3) - W.heightAt(x, z - .3));
-      const want = L === 'mountains' ? (h < 3 ? .5 : h < 4.5 ? .2 : 0) * vnoise(x * .15, z * .15, 31) * 2 : vnoise(x * .2, z * .2, 32) > .62 ? .45 : .03;
-      if (sl > .55 || hash2(gx, gz, 23) > want || !clear(x, z)) continue;
-      const v = Math.floor(hash2(gx, gz, 24) * VAR);
-      F.add('pine' + v, () => conifer(7000 + v, winter, .75), mats, x, h - .03, z, hash2(gx, gz, 25) * 6.28, .8 + hash2(gx, gz, 26) * .35, .85 + hash2(gx, gz, 27) * .2); n++;
+      const tl = 3.4 + vnoise(x * .18, z * .18, 33) * 2.2 + (vnoise(x * .7, z * .7, 34) - .5) * .8, cl = vnoise(x * .3, z * .3, 31);
+      const want = L === 'mountains' ? (h < tl - 1.2 ? .55 : h < tl ? .3 : h < tl + .5 ? .08 : 0) * (cl > .45 ? 1.4 : .35) : vnoise(x * .2, z * .2, 32) > .62 ? .45 : .03;
+      if (sl > (L === 'mountains' ? .75 : .55) || hash2(gx, gz, 23) > want || !clear(x, z)) continue;
+      const v = Math.floor(hash2(gx, gz, 24) * VAR), shrink = L === 'mountains' ? Math.max(.55, Math.min(1, 1 - (h - (tl - 1.2)) * .25)) : 1;
+      F.add('pine' + v, () => conifer(7000 + v, winter, .75), mats, x, h - .03, z, hash2(gx, gz, 25) * 6.28, (.7 + hash2(gx, gz, 26) * .5) * shrink * TS, .82 + hash2(gx, gz, 27) * .24); n++;
     } }
   // lone trees and bushes on open grass and meadow
   { const tm = treeMats('broadleaf', season), bm = treeMats('bush', season);
@@ -163,8 +191,8 @@ export async function build(W, o) {
       const p = hash2(gx, gz, 43), groves = vnoise(x * .12, z * .12, 44);
       if (p > (groves > .62 ? .85 : groves > .5 ? .25 : .07) || !clear(x, z)) continue;
       const v = Math.floor(hash2(gx, gz, 45) * VAR), isBush = hash2(gx, gz, 46) < .45;
-      if (isBush) F.add('bush' + v, () => bush(8000 + v), bm, x, W.heightAt(x, z) - .02, z, p * 40, .9 + p, .9 + hash2(gx, gz, 47) * .2);
-      else F.add('broadleaf' + v, geo.broadleaf(v), tm, x, W.heightAt(x, z) - .03, z, p * 40, .8 + hash2(gx, gz, 48) * .3, .9 + hash2(gx, gz, 49) * .2);
+      if (isBush) F.add('bush' + (v % 4), () => bush(8000 + (v % 4)), bm, x, W.heightAt(x, z) - .02, z, p * 40, (.9 + p) * TS, .9 + hash2(gx, gz, 47) * .2);
+      else F.add('broadleaf' + v, geo.broadleaf(v), tm, x, W.heightAt(x, z) - .03, z, p * 40, (.7 + hash2(gx, gz, 48) * .5) * TS, .9 + hash2(gx, gz, 49) * .2);
       n++;
     } }
   console.log('trees', n);

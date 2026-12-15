@@ -156,7 +156,8 @@ def star(W, H, seed):
     v = np.where(spot, v * .35, v)
     return post(v, STAR, .7)
 
-for sfx, (W, H) in (('', (256, 128)), ('_s', (128, 64))):
+# four sizes, so every body's map lands near the models' texel density (TD 24/unit) whatever its radius
+for sfx, (W, H) in (('_s', (128, 64)), ('_m', (192, 96)), ('', (256, 128)), ('_l', (384, 192))):
     save('terran_a' + sfx, terran(W, H, 11, cap=.86))
     save('terran_b' + sfx, terran(W, H, 23, sea=.44, ramp=JUNGLE, cap=.8))
     save('ocean' + sfx, terran(W, H, 37, sea=.68, cap=.78))
@@ -170,7 +171,7 @@ for sfx, (W, H) in (('', (256, 128)), ('_s', (128, 64))):
     save('gas_c' + sfx, gas(W, H, 9, GAS_C, 6))
     save('toxic' + sfx, toxic(W, H, 4))
     save('clouds' + sfx, clouds(W, H, 13))
-save('star', star(128, 64, 1))
+save('star', star(256, 128, 1))
 save('moon_a', barren(48, 24, 31, BARREN, 14))
 save('moon_b', ice(48, 24, 33))
 save('moon_c', barren(48, 24, 35, RUST, 10))
@@ -305,3 +306,10 @@ save('rock_a', rock(ROCK_A, 1)[0]); save('rock_b', rock(ROCK_B, 2)[0])
 im, e = rock(ROCK_B, 3, ore=hexs(['#30c0d8', '#b0f8ff'])); save('rock_ore', im); save('rock_ore_e', e)
 im, e = rock(ROCK_A, 4, ore=hexs(['#ff9020', '#ffe060'])); save('rock_hot', im); save('rock_hot_e', e)
 print('space textures ->', OUT, len(os.listdir(OUT)))
+
+# ---- hull plating: Codex's reworked set C panels (pale blue-grey / gunmetal grid plates, hatches, vents) beat the
+# brick-coursed generated hull_a / hull_b on the models at TD; use them when present (32x32, same texel scale)
+import shutil
+CX = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'codex', 'space')
+for src, dst in (('hull_light', 'hull_a'), ('hull_dark', 'hull_b')):
+    if os.path.exists(f'{CX}/{src}.png'): shutil.copyfile(f'{CX}/{src}.png', f'{OUT}/{dst}.png')
