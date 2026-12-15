@@ -135,8 +135,10 @@ export function windTurbine(K, x, y, z, ang) {
 }
 // harbour: a concrete wharf out over the water (frame +x along it), ship-to-shore gantry cranes on its edge, stacked
 // containers down the middle, a container ship moored alongside
-export function harbour(K, f, L, back, R, rank, i) {
+export function harbour(K, f, L, back, R, rank, i, gh = .2) {
   const C = ['modern_container_red', 'modern_container_blue', 'modern_container_green'], wz = .62;
+  // the wharf's road: an apron over the quay wall, sloping from the town's ground down to the deck
+  { const top = Math.max(.12, gh), g = new THREE.BoxGeometry(.9, 1, .3); const p = g.attributes.position; for (let k = 0; k < p.count; k++) { const up = p.getY(k) > 0; p.setY(k, up ? (p.getX(k) > 0 ? .125 : top + .005) : -.4); } g.computeVertexNormals(); g.translate(-back - .35, 0, 0); K.push('modern_asphalt', f.apply(g)); }
   box(K, f, 'concrete', L + back, .5, wz, (L - back) / 2, -.38, 0); box(K, f, 'modern_sidewalk', L + back, .005, wz - .02, (L - back) / 2, .12, 0);
   for (let t = .25; t < L; t += .4) box(K, f, '#e8c040', .02, .005, wz - .06, t, .125, 0);
   const cranes = Math.max(1, Math.min(3, Math.floor(L / .55)));

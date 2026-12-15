@@ -159,14 +159,14 @@ export function outside(W, s, K, o) {
       if (L >= 1) cands.push([x - dx * .25, z - dz * .25, dx, dz, L, k * .2]);
     }
     // quay: a stone edge along every waterside unit
-    for (const [x, z, dx, dz, , gap] of cands) { if (gap > .5) continue; const f = new Frame(x, -.25, z, dx ? Math.PI / 2 : 0); box(K, f, o.style?.stoneKey || 'wallstone', 1.02, .45 + W.heightAt(x - dx * .3, z - dz * .3), .14, 0, 0, 0); }
+    for (const [x, z, dx, dz, , gap] of cands) { if (gap > .5) continue; const f = new Frame(x, -.25, z, dx ? Math.PI / 2 : 0); box(K, f, o.style?.stoneKey || 'wallstone', 1.02, (o.style?.harbour ? .27 : .45) + W.heightAt(x - dx * .3, z - dz * .3), .14, 0, 0, 0); }   // modern quays are flush with the ground, so the wharves' roads run straight on
     // piers only where the town meets the water directly, all of one length per town
     const PL = 1.1 + o.rank * .3, pc = cands.filter((c) => c[5] <= (s.plan?.walled ? 1.2 : .5) && c[4] >= PL * .8);
     const want = Math.min(pc.length, 1 + o.rank), piers = [];
     for (let t = 0; t < pc.length * 3 && piers.length < want; t++) { const c = pc[Math.floor(R() * pc.length)]; if (piers.some((p) => Math.hypot(p[0] - c[0], p[1] - c[1]) < 2)) continue; piers.push(c); }
     piers.forEach(([x, z, dx, dz, L], i) => {
       L = Math.min(L, PL); const ang = Math.atan2(dz, dx), f = new Frame(x, 0, z, -ang), back = (cands.find((c) => c[0] === x && c[1] === z)?.[5] || 0) + .3;
-      if (o.style?.harbour) { o.style.harbour(K, f, L, back, R, o.rank, i); return; }
+      if (o.style?.harbour) { o.style.harbour(K, f, L, back, R, o.rank, i, W.heightAt(x - dx * (back + .4), z - dz * (back + .4))); return; }
       box(K, f, 'board', L + back, .04, .22, (L - back) / 2, .1, 0);
       for (let t = .2; t < L; t += .35) for (const sz of [-1, 1]) cyl(K, f, 'wood', .022, .022, .55, t, -.4, sz * .1, 5);
       // boats moored along it

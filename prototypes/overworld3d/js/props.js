@@ -147,10 +147,25 @@ export async function build(W, o) {
       if (bh < 2.5) continue; let top = true; for (let a = 0; a < 12 && top; a++) for (const r of [1.5, 3]) if (W.heightAt(bx + Math.cos(a * .52) * r, bz + Math.sin(a * .52) * r) > bh) top = false;
       if (top && !tops.some(([a, b]) => Math.hypot(a - bx, b - bz) < 7)) tops.push([bx, bz, bh]); }
     for (const [x, z, h] of tops.slice(0, 40)) { const f = new Frame(x, h - .04, z, hash2(x, z, 181) * 6), r = rng(strSeed(`t${x},${z}`));
-      if (fam === 'scrap') { cyl(K, f, 'iron', .015, .02, 1.1, 0, 0, 0, 4); for (let k = 1; k < 4; k++) box(K, f, 'iron', .22 - k * .04, .015, .015, 0, k * .26, 0); box(K, f, '#ff4030!e', .04, .04, .04, 0, 1.1, 0); }
+      if (fam === 'scrap' || fam === 'modern' || fam === 'neon') { cyl(K, f, 'iron', .015, .02, 1.1, 0, 0, 0, 4); for (let k = 1; k < 4; k++) box(K, f, 'iron', .22 - k * .04, .015, .015, 0, k * .26, 0); box(K, f, '#ff4030!e', .04, .04, .04, 0, 1.1, 0); }
       else if (fam === 'eastern') { STY.pagoda(K, f, 3, .14, winter); }
       else { for (let k = 0; k < 4; k++) { const g = new THREE.DodecahedronGeometry(.13 - k * .025, 0); g.scale(1.3, .7, 1.1); g.rotateY(r() * 3); g.translate((r() - .5) * .03, .05 + k * .13, 0); K.push('towerstone', f.apply(g)); }
         if (r() < .5) { box(K, f, 'wood', .025, .5, .025, .18, 0, 0); box(K, f, 'cloth_red', .01, .1, .14, .19, .36, .07); } } }
+    // hilltops: a watchtower or beacon on the higher knolls (stone tower, a brick beacon tower, a scaffold lookout, a
+    // telecom mast); a ruined keep on some mountain shoulders in the old worlds
+    const knolls = [];
+    for (let z = 3; z < W.UH - 3; z += 3) for (let x = 3; x < W.UW - 3; x += 3) { const L = W.lookName(x, z); if (L !== 'hills' && L !== 'mountains') continue;
+      let bx = x, bz = z, bh = -9; for (let dz = 0; dz < 3; dz += .5) for (let dx = 0; dx < 3; dx += .5) { const h = W.heightAt(x + dx, z + dz); if (h > bh) { bh = h; bx = x + dx; bz = z + dz; } }
+      const want = L === 'hills' ? 1.1 : 2.2; if (bh < want || bh > W.snowLine - .6 || tops.some(([a, b]) => Math.hypot(a - bx, b - bz) < 4)) continue;
+      let top = true; for (let a = 0; a < 8 && top; a++) if (W.heightAt(bx + Math.cos(a * .785) * 1.2, bz + Math.sin(a * .785) * 1.2) > bh) top = false;
+      if (top && free(bx, bz, .5) && !knolls.some(([a, b]) => Math.hypot(a - bx, b - bz) < 9)) knolls.push([bx, bz, bh, L]); }
+    for (const [x, z, h, L] of knolls.slice(0, 24)) { const f = new Frame(x, h - .06, z, hash2(x, z, 77) * 6), r = rng(strSeed(`k${x},${z}`)); W.taken.push([x, z, .5]);
+      if (fam === 'scrap') STY.scaffoldTower(K, f, .9);
+      else if (fam === 'modern' || fam === 'neon') { for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const g = new THREE.CylinderGeometry(.008, .03, 1.2, 4); g.translate(sx * .05, .6, sz * .05); K.push('iron', f.apply(g)); } for (let k = 1; k < 5; k++) box(K, f, 'iron', .16 - k * .025, .012, .012, 0, k * .24, 0); box(K, f, fam === 'neon' ? '#ff3a6a!c' : '#ff4030!e', .04, .04, .04, 0, 1.2, 0); box(K, f, 'concrete', .2, .12, .16, .2, 0, .1); }
+      else if (fam === 'eastern') { box(K, f, 'greybrick', .26, .55, .26, 0, 0, 0); STY.eRoof(K, f, winter ? 'roof_snow' : 'roof_etile_dark', .3, .3, .55, winter, .08); box(K, f, '#3a2e24!e', .06, .08, .02, 0, .35, .135); }
+      else if (L === 'mountains' && r() < .45) STY.ruinKeep ? STY.ruinKeep(K, f, r) : ruinTowerLocal(K, f, r);
+      else { cyl(K, f, 'towerstone', .23, .2, 1.1, 0, 0, 0, 8); cyl(K, f, 'towerstone', .27, .27, .1, 0, 1.1, 0, 8); for (let k = 0; k < 8; k += 2) box(K, f, 'towerstone', .08, .09, .08, Math.cos(k * .785) * .24, 1.2, Math.sin(k * .785) * .24);
+        box(K, f, '#1c1816', .09, .18, .02, 0, 0, .215); box(K, f, '#3a2e24!e', .05, .08, .02, 0, .7, .205); if (r() < .6) { box(K, f, 'wood', .025, .45, .025, 0, 1.2, 0); box(K, f, r() < .5 ? 'cloth_red' : 'cloth_teal', .2, .11, .01, .1, 1.5, 0); } } }
     for (const road of W.roads) { let acc = 6; for (let k = 1; k < road.pts.length; k++) { const [ax, az] = road.pts[k - 1], [bx, bz] = road.pts[k]; acc += Math.hypot(bx - ax, bz - az);
       const L = W.lookName(bx, bz); if (acc < 12 || (L !== 'mountains' && L !== 'hills') || W.heightAt(bx, bz) < 1.2) continue;
       const nx = -(bz - az), nz = bx - ax, l = Math.hypot(nx, nz) || 1, x = bx + nx / l * .55, z = bz + nz / l * .55; if (!free(x, z, .4)) continue; acc = 0;
@@ -207,6 +222,10 @@ function caveMouth(K, W, c, r, fam) {
     g.translate(Math.sin(a) * d, .03, .1 + Math.cos(a) * d); K.push(rock, f.apply(g)); }
   if (fam === 'scrap') { box(K, f, 'corr_rust', .5, .32, .03, -.05, 0, .1, .2); }                    // a bunker door half open
   else if (r() < .5) { for (const sx of [-1, 1]) box(K, f, 'beam', .04, .34, .04, sx * .26, 0, .08); box(K, f, 'beam', .62, .05, .05, 0, .32, .08); }   // old timbering
+}
+function ruinTowerLocal(K, f, r) {   // a broken keep: wall stubs round a stump, fallen blocks
+  for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28; if (r() < .25) continue; box(K, f, 'towerstone', .18, .2 + r() * .6, .09, Math.cos(a) * .32, 0, Math.sin(a) * .32, -a + Math.PI / 2); }
+  cyl(K, f, 'towerstone', .14, .14, .35 + r() * .3, 0, 0, 0, 8); for (let i = 0; i < 5; i++) box(K, f, 'towerstone', .08 + r() * .06, .06, .07, (r() - .5) * 1.1, 0, (r() - .5) * 1.1, r() * 3);
 }
 function ruinHall(K, f, r) {
   const w = .9 + r() * .5, d = .6 + r() * .3;

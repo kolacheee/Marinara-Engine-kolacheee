@@ -401,6 +401,8 @@ export async function build(W, opt) {
     const tries = Math.round(UW * UH * 1.5), near = (x, z, d) => { for (let i = 0; i < lanePts.length; i += 2) if (Math.abs(lanePts[i] - x) < d && Math.abs(lanePts[i + 1] - z) < d) return true; return false; };
     for (let t = 0; t < tries; t++) { const x = R0() * UW, z = R0() * UH, a = bil(ASTI, x, z); if (a < .25) continue;
       if (a - .5 + (fbm(x * .16, z * .16, seed + 5, 3) - .5) * 1.5 < R0() * .35) continue;
+      // rocks stream in curved belts rather than an even scatter: keep the crests of a warped band field
+      { const bw = Math.abs(Math.sin((x * .42 + z * .2) * .6 + fbm(x * .04, z * .04, seed + 9, 2) * 6)); if (bw < .55 + R0() * .2) continue; }
       const u = R0(), ci = u < .76 ? 0 : u < .965 ? 1 : 2, c = classes[ci], s = c.s[0] + (c.s[1] - c.s[0]) * R0() ** 1.5;
       if (keep.some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr + s) || (ci > 0 && near(x, z, .5 + s))) continue;
       if (ci === 2 && items[2].some((o) => Math.hypot(o.x - x, o.z - z) < 2.6)) continue;
