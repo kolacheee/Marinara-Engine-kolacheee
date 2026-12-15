@@ -48,10 +48,12 @@ else {
   }
 }
 
+{ const OV = await import('./overlay.js'); extras.push(OV.build(W, { scene, P, Q, space: !!SPACE })); log('overlay'); }
+
 // ---- light: a warm low sun from the south-east (shadows fall north-west, toward the back of the view), cool sky fill
 const day = !P.night, neonNight = !day && data.kit === 'cyberpunk';
 const sky = day ? 0x9fc3e0 : neonNight ? 0x1a1030 : 0x0c1226;
-scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 60, 140);
+scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 60, 140); let fitD = 0; const fogFit = () => { if (fitD === P.d) return; fitD = P.d; const e = Math.max(45, P.d * 1.05); Object.assign(sun.shadow.camera, { left: -e, right: e, top: e, bottom: -e, far: Math.max(160, P.d * 3) }); sun.shadow.camera.updateProjectionMatrix(); if (!scene.fog) return; scene.fog.near = Math.max(60, P.d * 1.6); scene.fog.far = Math.max(140, P.d * 3.2); };
 const sun = new THREE.DirectionalLight(day ? 0xffe2b8 : 0x8aa0f0, day ? 3.1 : 1.0);
 sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .04;
 Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 160 });
@@ -111,7 +113,7 @@ function tick(now) {
   if (keys.has('w') || keys.has('arrowup')) tgt.z -= sp; if (keys.has('s') || keys.has('arrowdown')) tgt.z += sp;
   tgt.x = Math.max(PAD * C, Math.min(W.UW - PAD * C, tgt.x)); tgt.z = Math.max(PAD * C, Math.min(W.UH - PAD * C, tgt.z));
   tgt.y += (Math.max(0, W.heightAt(tgt.x, tgt.z)) - tgt.y) * .1;
-  place();
+  place(); fogFit();
   water.tick(now / 1000); for (const x of extras) x.tick?.(now / 1000, cam);
   composer.render(); frames++;
   if (frames === 3) { document.body.dataset.ready = '1'; log('ready'); }

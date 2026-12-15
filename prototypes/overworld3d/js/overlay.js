@@ -1,0 +1,95 @@
+// Map overlay: place names (HTML plates projected from 3D, sized by rank, region names when zoomed out) and the party
+// marker (a standard with a pennant, a turning crystal and a pulsing ground ring). URL: labels=0 hides names,
+// party=x,y puts the party on a map cell (default: the start place's settlement, by its south entry).
+import * as THREE from 'three';
+import { styleOf } from './styles.js';
+
+const FONTS = { medieval: "'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif", eastern: "'Palatino Linotype', Palatino, Georgia, serif",
+  scrap: "'Trebuchet MS', 'DejaVu Sans Condensed', sans-serif", modern: "'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif",
+  neon: "'Trebuchet MS', 'DejaVu Sans', sans-serif", space: "'Trebuchet MS', 'DejaVu Sans', sans-serif" };
+const PLATE = { medieval: ['#f3e6c4', 'rgba(38,26,14,.72)', '#c8a25a'], eastern: ['#f6ecd6', 'rgba(70,18,14,.72)', '#d0a040'],
+  scrap: ['#efe2c8', 'rgba(40,32,24,.75)', '#b07a3a'], modern: ['#ffffff', 'rgba(24,34,48,.72)', '#6a90c0'],
+  neon: ['#d8fbff', 'rgba(16,8,32,.75)', '#ff3ad0'], space: ['#e0f0ff', 'rgba(8,12,30,.72)', '#6ac8ff'] };
+
+export function build(W, { scene, P, Q, space }) {
+  const fam = space ? 'space' : styleOf(W.data.family), [ink, bg, edge] = PLATE[fam] || PLATE.medieval, font = FONTS[fam] || FONTS.medieval;
+  const root = document.createElement('div');
+  root.style.cssText = 'position:fixed;inset:0;pointer-events:none;overflow:hidden;';
+  document.body.appendChild(root);
+  const css = document.createElement('style');
+  css.textContent = `.owl{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-family:${font};color:${ink};background:${bg};
+    border:1px solid ${edge};border-radius:2px;padding:1px 7px 2px;letter-spacing:.04em;text-shadow:0 1px 0 rgba(0,0,0,.6);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+    .owl.r3,.owl.r4{font-variant:small-caps;letter-spacing:.08em}
+    .owl .t{position:absolute;left:50%;bottom:-5px;width:0;height:0;border:4px solid transparent;border-top-color:${edge};border-bottom:0;transform:translateX(-50%)}
+    .owg{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-family:${font};font-style:italic;color:${ink};opacity:.82;
+    letter-spacing:.32em;text-transform:uppercase;text-shadow:0 0 6px rgba(0,0,0,.85),0 1px 2px rgba(0,0,0,.9)}`;
+  document.head.appendChild(css);
+  const labels = [];
+  const show = Q.get('labels') !== '0';
+  if (show) {
+    const pts = space ? W.data.places.filter((p) => !p.site && p.depth === Math.max(...W.data.places.filter((q) => !q.site).map((q) => q.depth)))
+      .map((p) => { const [x, z] = W.cellPos(p.at.x, p.at.y); return { name: p.name, x, y: .8, z, rank: p.rank ?? 1 }; })
+      : (W.settlements || []).filter((s) => s.plan?.M).map((s) => ({ name: s.name, x: s.plan.M[0], y: s.ground + 2.6 + Math.min(4, s.rank) * .2, z: s.plan.M[1], rank: Math.min(4, s.rank) }));
+    for (const p of pts) {
+      const el = document.createElement('div'); el.className = 'owl r' + p.rank; el.textContent = p.name;
+      el.style.fontSize = [11, 12, 13, 15, 17][p.rank] + 'px'; if (p.rank >= 3) el.style.fontWeight = '600';
+      const t = document.createElement('span'); t.className = 't'; el.appendChild(t); root.appendChild(el);
+      labels.push({ el, v: new THREE.Vector3(p.x, p.y, p.z), min: [0, 0, 0, 0, 0][p.rank], max: [26, 40, 70, 999, 999][p.rank] });
+    }
+    // regions (provinces / sectors): wide names, only from far out
+    const depthOf = (l) => W.data.places.filter((p) => p.layer === l)[0]?.depth;
+    const regLayer = W.data.places.some((p) => p.depth === 1 && !p.site) ? 1 : -1;
+    for (const p of W.data.places.filter((q) => q.depth === regLayer && !q.site)) {
+      const [x, z] = W.cellPos(p.at.x, p.at.y), el = document.createElement('div'); el.className = 'owg'; el.textContent = p.name; el.style.fontSize = '20px'; root.appendChild(el);
+      labels.push({ el, v: new THREE.Vector3(x, Math.max(0, W.heightAt?.(x, z) ?? 0) + 2, z), min: 34, max: 999, region: true });
+    }
+    void depthOf;
+  }
+
+  // ---- party marker
+  const g = new THREE.Group();
+  let px, pz;
+  if (Q.has('party')) { const [a, b] = Q.get('party').split(',').map(Number); [px, pz] = W.cellPos(a, b); }
+  else {
+    const st = W.data.places.find((p) => p.id === W.data.startId), s = (W.settlements || []).find((q) => q.id === st?.id) || (W.settlements || [])[0];
+    if (s?.plan) [px, pz] = s.plan.M;   // in a town the party stands on its square
+    else if (st) [px, pz] = W.cellPos(st.at.x, st.at.y);
+  }
+  let marker = null;
+  if (px !== undefined) {
+    const gy = space ? .2 : Math.max(W.heightAt(px, pz), 0);
+    const gold = new THREE.MeshStandardMaterial({ color: 0xffd27a, emissive: 0xffb040, emissiveIntensity: 1.4, roughness: .35, metalness: .3 });
+    const wood = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: .9 });
+    const cloth = new THREE.MeshStandardMaterial({ color: fam === 'neon' ? 0x30e0ff : fam === 'modern' ? 0x2a6ae0 : 0xc0302a, roughness: .8, side: THREE.DoubleSide,
+      emissive: fam === 'neon' ? 0x108090 : 0x000000 });
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.025, .03, 1.1, 6), wood); pole.position.y = .55; pole.castShadow = true;
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(.42, .26, 4, 1), cloth); flag.position.set(.22, .94, 0); flag.castShadow = true;
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(.13, 0), gold); gem.scale.y = 1.5; gem.position.y = 1.45; const gy0 = 1.45;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.32, .4, 32), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: .8, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = .03;
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(.16, .2, .06, 8), new THREE.MeshStandardMaterial({ color: 0x7a7066, roughness: .9 })); base.position.y = .03;
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, 1.3, 6), new THREE.MeshBasicMaterial({ color: 0xffe0a0, transparent: true, opacity: .55, depthWrite: false })); beam.position.y = .65;
+    if (Q.has('party')) g.add(pole, flag, base); else g.add(beam); g.add(gem, ring); g.position.set(px, gy, pz); g.scale.setScalar(1.4); scene.add(g);
+    marker = { flag, gem, ring, base: flag.geometry.attributes.position.array.slice() };
+  }
+
+  const v = new THREE.Vector3();
+  return {
+    group: null,
+    tick(t, cam) {
+      if (marker) {
+        marker.gem.rotation.y = t * 1.6; marker.gem.position.y = 1.45 + Math.sin(t * 2.2) * .06;
+        const k = (t * .7) % 1; marker.ring.scale.setScalar(.7 + k * .9); marker.ring.material.opacity = .85 * (1 - k);
+        const a = marker.flag.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const x0 = marker.base[i * 3]; a.setZ(i, Math.sin(t * 5 + x0 * 9) * .04 * (x0 + .21)); } a.needsUpdate = true;
+      }
+      if (!labels.length) return;
+      const w = innerWidth, h = innerHeight, d = P.d;
+      for (const L of labels) {
+        const on = d >= L.min && d <= L.max; if (!on) { L.el.style.display = 'none'; continue; }
+        v.copy(L.v).project(cam); if (v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1) { L.el.style.display = 'none'; continue; }
+        L.el.style.display = ''; L.el.style.left = ((v.x + 1) / 2 * w).toFixed(1) + 'px'; L.el.style.top = ((1 - v.y) / 2 * h).toFixed(1) + 'px';
+        const far = cam.position.distanceTo(L.v); L.el.style.opacity = L.region ? .82 : Math.max(.35, Math.min(1, 1.6 - far / 90)).toFixed(2);
+      }
+    },
+  };
+}

@@ -154,6 +154,7 @@ function buildOne(W, s, K, o) {
     for (let u = -w / 2; u <= w / 2 + 1e-6; u += Math.min(.2, w / 2)) for (let v = -d / 2; v <= d / 2 + 1e-6; v += Math.min(.2, d / 2)) {
       const x = cx + ca * u - sa * v, z = cz + sa * u + ca * v, k = P.li(x, z);
       if (k < 0 || din(x, z) < edge || sdAt(x, z) < streetPad || W.isWater(x, z) || W.riverDist(x, z) < .2) return false;
+      if (P.harbourEnd && s.shore) { const [hx, hz] = s.shore.dir, l = Math.hypot(hx, hz) || 1; if (W.isWater(x + hx / l * .8, z + hz / l * .8)) return false; }   // keep the quay strip free for the wharves
     }
     return !overlaps(corners(cx, cz, w + 2 * pad, d + 2 * pad, ang));
   };
