@@ -104,7 +104,7 @@ CH = {
  'k': dict(head='kh2', o='k2', p=pal('#c98d5e', '#2e2a33', '#3f5f7a', '#7a4a3a', '#d1a038', lea='#5a3d2c'), eye=(70, 130, 210)),
 }
 VIEW = {'idle': ('front', 'side', 'back'), 'stand': ('front', 'side', 'back'), 'walk-side': ('side',)*4, 'walk-front': ('front',)*4, 'walk-back': ('back',)*4}
-TALL_NECK = 2      # art px: the tall guide stretched the neck with the rest of the body (pin r39: 'the neck size shouldn't
+TALL_NECK = 2      # (set to 0 once the BRIEF12 tall sheets, drawn on the legs-only guide, replace codex39b's) art px: the tall guide stretched the neck with the rest of the body (pin r39: 'the neck size shouldn't
                    # change between heights, increase leg length instead'): the head sits this much lower, the shins grow
 def longer_legs(img, n):
     """stretch the shins by n px: everything above mid-shin moves up n px, the band just above mid-shin is drawn twice"""
