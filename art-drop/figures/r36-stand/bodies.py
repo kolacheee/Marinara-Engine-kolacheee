@@ -647,6 +647,40 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
                 if fmn[r, x] == 9 and (fmn[r+1:r+3, x] == 1).any(): img[r, x] = colr; continue   # a stray line inside bare skin
                 if fmn[r, x] != 1: break
                 img[r, x] = colr
+    if head.get('_neck') and d != 'back':
+        # pin r41 (green-vest man, 'neck stilllll doesn't look right'): the body sheets draw their own neck, often wider
+        # than the face sheet's drawn neck and not centred on it, in a darker tone with its own outline. Beside the head's
+        # neck it showed as a second neck (a skin step on one side, a dark line on the other; on broad bodies a block on
+        # both). One neck: the head's neck is carried out sideways to the body's neck outline, in its own edge colour.
+        fmw = np.zeros(img.shape[:2], np.uint8); fmw[YTOP:YTOP+WH, 24*S:72*S] = cell[0]
+        hcw = np.zeros(img.shape[:2], np.uint8); hcw[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]] = np.where(m, hh[0][ys0:ys0+sub.shape[0], xs0:xs0+sub.shape[1]], 0)
+        xa, xb = max(1, npx[0]-9*S), min(img.shape[1]-1, npx[0]+9*S)
+        for r in range(npx[1], min(img.shape[0], npx[1]+14*S)):
+            row = hm[r, xa:xb]
+            if not row[npx[0]-xa]: continue
+            L = npx[0]
+            while L-1 >= xa and hm[r, L-1]: L -= 1
+            R = npx[0]
+            while R+1 < xb and hm[r, R+1]: R += 1
+            if R-L > 10*S or np.isin(hcw[r, L:R+1], (2, 5)).any(): continue     # jaw or hair rows, not the bare neck
+            sk = np.nonzero(hcw[r, L:R+1] == 1)[0]
+            if not len(sk): continue
+            for edge, step, inner in ((L, -1, L+sk.min()), (R, 1, L+sk.max())):
+                run = []; x = edge+step
+                while xa <= x < xb and not hm[r, x] and img[r, x, 3] > 0 and fmw[r, x] in (1, 9): run.append(x); x += step
+                if not run: continue
+                keep = run[-1] if fmw[r, run[-1]] == 9 and (img[r, run[-1]+step, 3] == 0 or fmw[r, run[-1]+step] == 0) else None
+                colr = img[r, inner].copy()
+                for xx in run + ([edge] if hcw[r, edge] == 9 else []):
+                    if xx != keep: img[r, xx] = colr
+        # the body neck's own side outlines run on down into an open collar (a V of bare skin under the head's neck):
+        # an outline pixel there with bare skin on both sides is not an edge of anything and takes the skin beside it
+        for r in range(npx[1], min(img.shape[0], npx[1]+20*S)):
+            for x in range(xa+2, xb-2):
+                if hm[r, x] or fmw[r, x] != 9: continue
+                for w_ in (1, 2):
+                    if fmw[r, x-1] == 1 and fmw[r, x+w_] == 1 and (fmw[r, x:x+w_] == 9).all() and not hm[r, x-1]:
+                        img[r, x:x+w_] = img[r, x-1]; break
     for x in ([] if head.get('_neck') else range(max(0, npx[0]-7), min(img.shape[1], npx[0]+8))):
         ys = np.nonzero(hm[npx[1]-4*S:npx[1]+8*S, x])[0]
         if not len(ys): continue
@@ -663,9 +697,22 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
             bm = np.zeros(m.shape, np.uint8); bm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]
             sk = bm == 1
             m &= sk | ((bm == 9) & ndi.binary_dilation(sk, np.ones((3, 3))) & ~ndi.binary_dilation(np.isin(bm, (3, 4, 5, 6, 7, 8)), np.ones((3, 3))))
+        if pr['kind'] == 'chair' and d == 'side':
+            # pin r41 'dress is somehow getting layered over the wheelchair': the 3D masks call a chair pixel 'front' only
+            # where it is nearer than the 3D mannequin, but the drawn lap and skirt reach past the mannequin, so the near
+            # wheel and frame went behind them. Seen in profile the person sits between the two side frames: the near
+            # frame and wheel (and the far one, which lies right behind it) are all in front of the body.
+            bkc = colour_body(pr['back'], {**pal, **pr.get('pal', {})}); bk = (bkc[..., 3] > 0) & ~m
+            if bk.any(): fr = np.where(bk[..., None], bkc, fr); m = m | bk
         if pr['kind'] == 'chair' and d != 'back':    # hands and bare forearms on the rims stay in front of the chair
             # (not seen from behind: there the arms are behind the backrest, pin r41 'arms phase through wheelchair')
             bm = np.zeros(m.shape, np.uint8); bm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]; m &= ~(bm == 1)
+        if pr['kind'] == 'chair' and d == 'front':
+            # pin r41 'legs are underneath the wheelchair': the seat's front rail and the footrest bar were painted across
+            # the thighs and shins. Seen from the front the legs hang in front of them: below the waist the drawn body wins
+            # (the wheels and side frames lie outside the legs, so they still show beside them)
+            bm = np.zeros(m.shape, np.uint8); bm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]
+            m &= ~((bm > 0) & (np.arange(m.shape[0]) >= npx[1]+18*S)[:, None])
         img[m] = fr[m]
     if d != 'back': img = neck_tidy(img, npx, pal)
     # one connected figure: specks that touch nothing go
