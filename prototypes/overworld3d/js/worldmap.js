@@ -166,6 +166,15 @@ export function buildWorldMap(data) {
     s.shore = wn ? { n: wn, dir: [wx / wn, wz / wn] } : null;
     s.river = units.some(([ux, uz]) => sample(riverF.d, ux + .5, uz + .5) < 2.2);
   });
+  // ways whose end lies outside its settlement (its footprint grew elsewhere when the ground was taken) are carried on
+  // straight to the nearest edge of that footprint, unless that crosses water
+  { const byId = new Map(settlements.map((s) => [s.id, s])); let moved = false;
+    for (const r of roads) for (const end of [0, 1]) { const s = byId.get(end ? r.to : r.from); if (!s?.units.length) continue;
+      const P = r.pts, p = end ? P[P.length - 1] : P[0]; if (own[Math.floor(p[1]) * UW + Math.floor(p[0])] === s.index) continue;
+      let best = null, bd = 8; for (const [ux, uz] of s.units) { const d = Math.hypot(ux + .5 - p[0], uz + .5 - p[1]); if (d < bd) { bd = d; best = [ux + .5, uz + .5]; } }
+      if (!best) continue; let wet = false; for (let t = 0; t <= 1; t += .05) if (isWater(p[0] + (best[0] - p[0]) * t, p[1] + (best[1] - p[1]) * t)) wet = true;
+      if (wet) continue; const mid = [(p[0] + best[0]) / 2, (p[1] + best[1]) / 2]; if (end) P.push(mid, best); else P.unshift(best, mid); moved = true; }
+    if (moved) Object.assign(roadF, distField(roads, 2.5)); }
 
   // ---- heights
   const baseF = blur(cellField((x, z) => BASE_H[LOOKS[cl(x, z)]] ?? .35), 6);

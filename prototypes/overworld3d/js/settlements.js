@@ -59,6 +59,12 @@ function planOne(W, s) {
     entries.push({ ang, at: out }); streets.push({ pts: path, hw: rank >= 2 ? .22 : .18, main: true });
   }
   if (!streets.length) { const ang = R() * 3.14; const r = 1 + rank; streets.push({ pts: [[M[0] - Math.cos(ang) * r, M[1] - Math.sin(ang) * r], M, [M[0] + Math.cos(ang) * r, M[1] + Math.sin(ang) * r]], hw: .2, main: true }); }
+  // ---- a harbour street (modern ports): from the centre straight to the waterfront, where the first wharf goes
+  let harbourEnd = null;
+  if (ST?.harbour && s.shore && ((s.tags || []).includes('harbor') || (s.tags || []).includes('port'))) {
+    const [hx, hz] = s.shore.dir, l = Math.hypot(hx, hz) || 1, ux = hx / l, uz = hz / l; let t = 0;
+    while (t < 20 && din(M[0] + ux * (t + .5), M[1] + uz * (t + .5)) > .2) t += .5;
+    if (t > 1) { harbourEnd = [M[0] + ux * (t + .3), M[1] + uz * (t + .3)]; streets.push({ pts: [M, harbourEnd], hw: .22, main: true }); } }
   // ---- landmark sites reserved before the grid, so streets run round them: a castle off the centre, a church by the market
   const tags = new Set(s.tags || []), reserved = [];
   const inRect = (x, z, r, pad = 0) => { const ca = Math.cos(r.ang), sa = Math.sin(r.ang), dx = x - r.x, dz = z - r.z, u = dx * ca + dz * sa, v = -dx * sa + dz * ca; return Math.abs(u) <= r.w / 2 + pad && Math.abs(v) <= r.d / 2 + pad; };
@@ -117,7 +123,7 @@ function planOne(W, s) {
     if (rank >= 2) W.street[gk] = Math.min(W.street[gk], d); else W.roadF.d[gk] = Math.min(W.roadF.d[gk], sd[k] + .3 - .02);
     // downtown (modern): paved and parking between the blocks, past the sidewalk
     if (inside[k] && ST?.zoneOf && W.street[gk] >= .3 && ST.zoneOf(Math.hypot(x0 + (i + .5) / S - M[0], z0 + (j + .5) / S - M[1]), rank) < 2) W.street[gk] = 3.85; }
-  s.plan = { reserved, L, inside, dIn, din, sd, M, streets, walled, margin, plazaR, mainAng, entries, R, li };
+  s.plan = { harbourEnd, reserved, L, inside, dIn, din, sd, M, streets, walled, margin, plazaR, mainAng, entries, R, li };
 }
 
 // ---------------- building

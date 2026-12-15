@@ -163,6 +163,7 @@ export function outside(W, s, K, o) {
     // piers only where the town meets the water directly, all of one length per town
     const PL = 1.1 + o.rank * .3, pc = cands.filter((c) => c[5] <= (s.plan?.walled ? 1.2 : .5) && c[4] >= PL * .8);
     const want = Math.min(pc.length, 1 + o.rank), piers = [];
+    const he = s.plan?.harbourEnd; if (he && pc.length) piers.push(pc.reduce((a, b) => (Math.hypot(b[0] - he[0], b[1] - he[1]) < Math.hypot(a[0] - he[0], a[1] - he[1]) ? b : a)));   // the harbour street's wharf first
     for (let t = 0; t < pc.length * 3 && piers.length < want; t++) { const c = pc[Math.floor(R() * pc.length)]; if (piers.some((p) => Math.hypot(p[0] - c[0], p[1] - c[1]) < 2)) continue; piers.push(c); }
     piers.forEach(([x, z, dx, dz, L], i) => {
       L = Math.min(L, PL); const ang = Math.atan2(dz, dx), f = new Frame(x, 0, z, -ang), back = (cands.find((c) => c[0] === x && c[1] === z)?.[5] || 0) + .3;

@@ -52,7 +52,7 @@ export async function build(W, o) {
     for (let i = 0; i < 4; i++) parts.push(clump(.13 + (i % 2) * .03, -.38 + i * .25, .1, (i % 2 - .5) * .04, 900 + i, .9, 0));
     const m = mergeGeometries(parts.map((g) => { const n = g.toNonIndexed ? g : g; return n; })); m.clearGroups(); m.addGroup(0, Infinity, 1); return m; };
   const hedge = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 1)), ang = Math.atan2(z1 - z0, x1 - x0);
-    for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; if (W.roadDist(x, z) < .45 || W.riverDist(x, z) < .3 || W.isWater(x, z) || W.street[Math.floor(z * S) * W.NW + Math.floor(x * S)] < 4) continue;
+    for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; if (W.roadDist(x, z) < .7 || W.roadDist(x + (x1 - x0) / n * .5, z + (z1 - z0) / n * .5) < .55 || W.roadDist(x - (x1 - x0) / n * .5, z - (z1 - z0) / n * .5) < .55 || W.riverDist(x, z) < .3 || W.isWater(x, z) || W.street[Math.floor(z * S) * W.NW + Math.floor(x * S)] < 4) continue;
       F.add('hedge', hedgeGeo, hedgeMats, x, W.heightAt(x, z) - .04, z, -ang, (L / n) / 1, .85 + hash2(i, Math.round(x * 3), 5) * .25); } };
   for (let y = 0; y < W.GH; y++) for (let x = 0; x < W.GW; x++) {
     if (!isFarm(x, y)) continue; const x0 = x * C, z0 = y * C, fo = fieldOf(x, y);
