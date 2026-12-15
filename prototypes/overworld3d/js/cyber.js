@@ -109,10 +109,10 @@ function nHouse(K, F, w, d, storeys, c) {
   return R() < .75 ? megablock(K, F, w, d, 4 + Math.floor(R() * (c.rank >= 3 ? 8 : 6)), R) : stackTower(K, F, w, d, 3 + Math.floor(R() * 5), R);
 }
 // urban fill outside the named blocks (urban.js): one 2x2-unit city block at a time
-export function urbanBlock(K, F, kind, R) {
-  if (kind === 'city') { const n = R() < .5 ? 1 : 2;
-    if (n === 1) { const w = 1.1 + R() * .4; megablock(K, F, w, w * (.8 + R() * .3), 3 + Math.floor(R() * 6), R); }
-    else for (const sx of [-1, 1]) { const w = .62 + R() * .15; (R() < .7 ? megablock : stackTower)(K, F.sub(sx * .4, 0, (R() - .5) * .3, 0), w, .7 + R() * .4, 2 + Math.floor(R() * 6), R); }
+export function urbanBlock(K, F, kind, R, tall = 0) {
+  if (kind === 'city') { const n = R() < .5 + tall * .4 ? 1 : 2, up = Math.round(tall * (8 + R() * 8));   // downtown: one tall tower per block
+    if (n === 1) { const w = 1.1 + R() * .4; megablock(K, F, w, w * (.8 + R() * .3), 3 + Math.floor(R() * 6) + up, R); }
+    else for (const sx of [-1, 1]) { const w = .62 + R() * .15; (R() < .7 ? megablock : stackTower)(K, F.sub(sx * .4, 0, (R() - .5) * .3, 0), w, .7 + R() * .4, 2 + Math.floor(R() * 6) + Math.round(up * .6), R); }
     for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) if (R() < .6) lamp(K, F.sub(x * .78, 0, z * .78, Math.atan2(x, z)));
   } else if (kind === 'slums') { for (let i = 0; i < 4; i++) squat(K, F.sub(((i & 1) - .5) * .8, 0, ((i >> 1) - .5) * .8, R() * .4), .7, .7, R); if (R() < .4) stackTower(K, F.sub(0, 0, 0, R()), .5, .4, 3 + Math.floor(R() * 3), R); }
   else if (kind === 'industry') { factory(K, F.sub(0, 0, -.25, 0), 1.3, .6, R); if (R() < .6) for (let i = 0; i < 3; i++) panel(K, F, CONT[i % 3], .3, .08, .08, -.4 + i * .32, -.05, .5); }

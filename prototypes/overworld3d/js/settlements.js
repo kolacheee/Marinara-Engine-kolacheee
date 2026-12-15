@@ -41,7 +41,12 @@ function planOne(W, s) {
   for (let j = 0; j < L.h; j += 2) for (let i = 0; i < L.w; i += 2) { const k = j * L.w + i; if (!inside[k]) continue; const x = x0 + (i + .5) / S, z = z0 + (j + .5) / S;
     const v = Math.min(dIn[k], 2.2 + rank * .4) - Math.hypot(x - s.centre[0], z - s.centre[1]) * .25; if (v > best) { best = v; M = [x, z]; } }
   const ST = STYLES[styleOf(W.data.family)];
-  const walled = !ST?.noWalls && rank >= 2 && s.units.length >= 30, walledPre = walled;
+  // a town pressed against a bigger walled one doesn't wall itself (two walls side by side read as one broken fort)
+  const byIdx = new Map(W.settlements.map((q) => [q.index, q]));
+  let crowded = false;
+  for (const [ux, uz] of s.units) { for (let dz = -2; dz <= 2 && !crowded; dz++) for (let dx = -2; dx <= 2; dx++) { const o = W.own[(uz + dz) * W.UW + ux + dx], q = o >= 0 && o !== s.index ? byIdx.get(o) : null;
+    if (q && (q.rank > s.rank || (q.rank === s.rank && q.units.length > s.units.length))) { crowded = true; break; } } if (crowded) break; }
+  const walled = !ST?.noWalls && rank >= 2 && s.units.length >= 30 && !crowded, walledPre = walled;
   const margin = walled ? .55 : .12;
   // ---- main streets: each way that ends here comes in from the footprint's edge to the market
   const streets = [];
@@ -84,7 +89,7 @@ function planOne(W, s) {
     for (let u = -w / 2; u <= w / 2 + 1e-6; u += .2) for (let v = -d / 2; v <= d / 2 + 1e-6; v += .2) { const px = x + ca * u - sa * v, pz = z + sa * u + ca * v;
       if (din(px, pz) < edge || mainD(px, pz) < .12 || Math.hypot(px - M[0], pz - M[1]) < plazaR0 + .1 || W.isWater(px, pz) || W.riverDist(px, pz) < .3 || reserved.some((r) => inRect(px, pz, r, .25))) return false; }
     return true; };
-  const plazaR0 = rank >= 2 ? .7 + rank * .14 : rank === 1 ? .45 : 0;
+  const plazaR0 = (rank >= 2 ? .7 + rank * .14 : rank === 1 ? .45 : 0) * (ST?.gridTown ? .55 : 1);
   const mainAng0 = Math.atan2(streets[0].pts[streets[0].pts.length - 1][1] - M[1], streets[0].pts[streets[0].pts.length - 1][0] - M[0]);
   if (rank >= 3 || ((tags.has('keep') || tags.has('border_fort')) && rank >= 1)) {
     const sz = rank === 4 ? 2.3 : rank === 3 ? 1.9 : 1.3; let best = null, bv = -1;
@@ -119,7 +124,7 @@ function planOne(W, s) {
   // ---- the street field (local), then into the world's
   if (ST?.gridTown) streets.length = 0;   // the town is built on the city grid (urban.js); here only its square and landmarks
   const sd = new Float32Array(N).fill(9);
-  const plazaR = rank >= 2 ? .7 + rank * .14 : rank === 1 ? .45 : 0;
+  const plazaR = (rank >= 2 ? .7 + rank * .14 : rank === 1 ? .45 : 0) * (ST?.gridTown ? .55 : 1);
   for (const st of streets) for (let q = 0; q < st.pts.length - 1; q++) {
     const [ax, az] = st.pts[q], [bx, bz] = st.pts[q + 1], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1e-6;
     const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - 1 - x0) * S)), i1 = Math.min(L.w - 1, Math.ceil((Math.max(ax, bx) + 1 - x0) * S));
@@ -166,7 +171,7 @@ function buildOne(W, s, K, o) {
     const ca = Math.cos(ang), sa = Math.sin(ang);
     for (let u = -w / 2; u <= w / 2 + 1e-6; u += Math.min(.2, w / 2)) for (let v = -d / 2; v <= d / 2 + 1e-6; v += Math.min(.2, d / 2)) {
       const x = cx + ca * u - sa * v, z = cz + sa * u + ca * v, k = P.li(x, z);
-      if (k < 0 || din(x, z) < edge || Math.hypot(x - M[0], z - M[1]) < P.plazaR + .05 || sdAt(x, z) < streetPad || W.isWater(x, z) || W.riverDist(x, z) < .2 || W.roadDist(x, z) < .16) return false;
+      if (k < 0 || din(x, z) < edge || sdAt(x, z) < streetPad || W.isWater(x, z) || W.riverDist(x, z) < .2 || W.roadDist(x, z) < .16) return false;
       if (P.harbourEnd && s.shore) { const [hx, hz] = s.shore.dir, l = Math.hypot(hx, hz) || 1; if (W.isWater(x + hx / l * .8, z + hz / l * .8)) return false; }   // keep the quay strip free for the wharves
     }
     return !overlaps(corners(cx, cz, w + 2 * pad, d + 2 * pad, ang));
@@ -179,6 +184,8 @@ function buildOne(W, s, K, o) {
   let houses = 0;
   const house = (cx, cz, ang, w, d, storeys, rk = roofKey(), seed = 0) => {
     if (ST?.gridTown) return;
+    if (Math.hypot(cx - M[0], cz - M[1]) < P.plazaR + Math.min(w, d) / 2) return;   // the square stays open
+    (s._houses ||= []).push([cx, cz, w, d, ang]);
     if (ST) { ST.house(K, new Frame(cx, y0, cz, -ang), w, d, storeys, { R, winter, seed, roof: ST.roofs(), rank, zone: ST.zoneOf?.(Math.hypot(cx - M[0], cz - M[1]), rank) }); houses++; return; }
     const F = new Frame(cx, y0, cz, -ang), sh = .26, h = storeys * sh + .06;
     const wall = PLASTER[Math.floor(R() * PLASTER.length)], timber = R() < (rank >= 3 ? .35 : .55);
@@ -228,7 +235,7 @@ function buildOne(W, s, K, o) {
         // the front faces the street: local +z points toward it
         const face = Math.atan2(-nz, -nx) - Math.PI / 2;
         if (rank === 0 && R() < .3) { t += w * .9; continue; }            // villages lie loose
-        if (fits(cx, cz, w, d, face, lt ? .004 : rank >= 2 ? .005 : .03, lt ? .02 : .04)) { mark(cx, cz, w, d, face, lt ? .004 : rank >= 2 ? .005 : .07); house(cx, cz, face, w, d, lt ? lt.storeys : storeysOf(), undefined, Math.floor(R() * 9)); t += w + (lt ? lt.gap : rank >= 3 ? .015 : rank === 2 ? .03 + R() * .08 : .08 + R() * .18); }
+        if (fits(cx, cz, w, d, face, lt ? .004 : rank >= 2 ? .005 : .03, lt ? .02 : .04)) { mark(cx, cz, w, d, face, lt ? .004 : rank >= 2 ? .02 : .07); house(cx, cz, face, w, d, lt ? lt.storeys : storeysOf(), undefined, Math.floor(R() * 9)); t += w + (lt ? lt.gap : rank >= 3 ? .015 : rank === 2 ? .03 + R() * .08 : .08 + R() * .18); }
         else t += .12;
       } }
   }

@@ -72,7 +72,7 @@ export function build(W, { scene, P, Q, space }) {
   }
   let marker = null;
   if (px !== undefined) {
-    const gy = space ? .2 : Math.max(W.heightAt(px, pz), 0);
+    const gy = space ? 4.9 : Math.max(W.heightAt(px, pz), 0);   // in space it hangs above the world's globe
     const gold = new THREE.MeshStandardMaterial({ color: 0xffd27a, emissive: 0xffb040, emissiveIntensity: 1.4, roughness: .35, metalness: .3 });
     const wood = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: .9 });
     const cloth = new THREE.MeshStandardMaterial({ color: fam === 'neon' ? 0x30e0ff : fam === 'modern' ? 0x2a6ae0 : 0xc0302a, roughness: .8, side: THREE.DoubleSide,
@@ -84,7 +84,7 @@ export function build(W, { scene, P, Q, space }) {
     ring.rotation.x = -Math.PI / 2; ring.position.y = .03;
     const base = new THREE.Mesh(new THREE.CylinderGeometry(.16, .2, .06, 8), new THREE.MeshStandardMaterial({ color: 0x7a7066, roughness: .9 })); base.position.y = .03;
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, 1.3, 6), new THREE.MeshBasicMaterial({ color: 0xffe0a0, transparent: true, opacity: .55, depthWrite: false })); beam.position.y = .65;
-    if (Q.has('party')) g.add(pole, flag, base); else g.add(beam); g.add(gem, ring); g.position.set(px, gy, pz); g.scale.setScalar(1.4); scene.add(g);
+    if (space) g.add(gem); else { if (Q.has('party')) g.add(pole, flag, base); else g.add(beam); g.add(gem, ring); } g.position.set(px, gy, pz); g.scale.setScalar(1.4); scene.add(g);
     marker = { flag, gem, ring, base: flag.geometry.attributes.position.array.slice() };
   }
 

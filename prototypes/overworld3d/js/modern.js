@@ -115,12 +115,12 @@ function mChurch(K, F, w, d, big, rank, winter) {
   box(K, F, '#3a2a22', .08, .16, .01, -w / 2 + tw / 2, -.05, tw / 2 + .004);
 }
 function townHall(K, F, w, d, winter) {
-  box(K, F, 'limestone', w + .1, .05, d + .1, 0, -.05, 0);
-  box(K, F, 'limestone', w, .5, d, 0, 0, 0); box(K, F, 'limestone', w + .03, .04, d + .03, 0, .5, 0);
+  box(K, F, 'limestone#b8ae9c', w + .1, .05, d + .1, 0, -.05, 0);
+  box(K, F, 'limestone#b8ae9c', w, .5, d, 0, 0, 0); box(K, F, 'limestone#b8ae9c', w + .03, .04, d + .03, 0, .5, 0);
   for (let s = 0; s < 2; s++) for (let i = 0; i < 6; i++) box(K, F, s ? '#3a4a58' : '#3a2e24!e', .05, .1, .01, -w / 2 + (i + .5) * w / 6, .08 + s * .22, d / 2 + .004);
   // portico: columns and a pediment
-  for (let i = 0; i < 4; i++) cyl(K, F, 'limestone', .025, .025, .42, -.18 + i * .12, .02, d / 2 + .09, 8);
-  box(K, F, 'limestone', .46, .05, .18, 0, .44, d / 2 + .08); gable(K, F, winter ? 'roof_snow' : 'limestone', .46, .18, .49, .5, .0);
+  for (let i = 0; i < 4; i++) cyl(K, F, 'limestone#b8ae9c', .025, .025, .42, -.18 + i * .12, .02, d / 2 + .09, 8);
+  box(K, F, 'limestone#b8ae9c', .46, .05, .18, 0, .44, d / 2 + .08); gable(K, F, winter ? 'roof_snow' : 'limestone#b8ae9c', .46, .18, .49, .5, .0);
   box(K, F, 'iron', .22, .14, .22, 0, .54, -.05); spire(K, F, winter ? 'roof_snow' : '#5a8a78', .14, .14, 0, .68, -.05, 10);
   cyl(K, F, 'iron', .006, .006, .5, w / 2 - .06, .54, d / 2 - .06, 4); box(K, F, 'cloth_red', .1, .06, .005, w / 2 - .01, .96, d / 2 - .06);
 }

@@ -30,14 +30,16 @@ export function prepare(W) {
     const cx = bx + 1, cz = bz + 1;
     if (W.roadDist(cx, cz) < (W.own[bz * W.UW + bx] >= 0 ? .55 : 1.15)) continue;
     for (const [dx, dz] of [[0, 0], [1, 0], [0, 1], [1, 1]]) W.urb[(bz + dz) * W.UW + bx + dx] = 1;
-    W.urbBlocks.push({ x: cx, z: cz, kind: ks[0] });
+    // height: a downtown of tall towers round a big town's square, falling off with distance
+    let tall = 0; for (const s of W.settlements || []) if (s.plan && s.rank >= 2) { const d = Math.hypot(cx - s.plan.M[0], cz - s.plan.M[1]), r = 2.5 + s.rank * 1.6; if (d < r) tall = Math.max(tall, (1 - d / r) * s.rank / 4); }
+    W.urbBlocks.push({ x: cx, z: cz, kind: ks[0], tall });
   }
 }
 export async function build(W, o) {
   const ST = STYLES[styleOf(W.data.family)];
   if (!ST?.urbanBlock || !W.urbBlocks.length) return null;
   const K = new Kit(), group = new THREE.Group();
-  for (const b of W.urbBlocks) { const R = rng((b.x * 7919) ^ (b.z * 104729) ^ W.seed); ST.urbanBlock(K, new Frame(b.x, W.heightAt(b.x, b.z), b.z, 0), b.kind, R); }
+  for (const b of W.urbBlocks) { const R = rng((b.x * 7919) ^ (b.z * 104729) ^ W.seed); ST.urbanBlock(K, new Frame(b.x, W.heightAt(b.x, b.z), b.z, 0), b.kind, R, b.tall); }
   if (ST.skyway) skyways(W, K);
   group.add(K.mesh((key) => matFor(key, o.night)));
   console.log('urban blocks', W.urbBlocks.length);
