@@ -42,6 +42,25 @@ def hair(n, src=None):
             if (hm & c).any(): keep |= c
         out[v] = (np.where(keep, cls, 0), tone, int(((cls > 0) & ~keep).sum()))
     return out
+EARS, TUSKS, HORNS = ('ea', 'eb', 'ec', 'ed'), ('ta', 'tb'), ('ra', 'rb', 'rc', 'rd', 're')
+def ornament(n, src=None):
+    """race ornament sheet (r39, codex9): ears in skin tones, tusks and horns in the blue family -> class 13 (own ramp).
+    Pieces come in pairs, so every piece is kept; dark outline only where it touches the ornament."""
+    h = heads.load_head_key(src or 'codex39/'+n+'.png', parts=True); out = {}
+    want = (1, 12) if n in EARS else (5,)
+    for v, (cls, tone) in h.items():
+        om = np.isin(cls, want)
+        near = ndi.binary_dilation(om, np.ones((3, 3)), iterations=2)
+        lab, k = ndi.label(om | ((cls == 9) & near), structure=np.ones((3, 3)))
+        keep = np.zeros(cls.shape, bool)
+        for j in range(1, k+1):
+            c = lab == j
+            if (om & c).sum() >= 3: keep |= c
+        c2 = np.where(keep, cls, 0)
+        if n in EARS: c2 = np.where(c2 == 12, 1, c2)                       # reddish ear shadow is skin
+        else: c2 = np.where(c2 == 5, 13, c2)
+        out[v] = (c2, tone, int(((cls > 0) & ~keep).sum()))
+    return out
 def hair_of(headdict):
     """hair layer taken out of a complete drawn head (round 5), by class"""
     out = {}
@@ -54,7 +73,7 @@ def hair_of(headdict):
         keep = big & (hm | (cls == 9))
         out[v] = (np.where(keep, cls, 0), tone, 0)
     return out
-def combine(f, h, b=None):
+def combine(f, h, b=None, orns=()):
     """face under, beard over the face, hair over both; holes between a narrower face and the hair are closed with
     deep hair shadow. The beard's pixels are remembered (out['_beard']) so the figure keeps them in front of the body."""
     G = guide_mask(); out = {'_behind': True, '_neck': True}; gaps = {}; beard = {}
@@ -97,4 +116,12 @@ def combine(f, h, b=None):
         out[v] = (cls, tone); gaps[v] = int(fill.sum())
     out['_gaps'] = gaps
     if b is not None: out['_beard'] = beard
+    # race ornaments: tusks over face and beard but under hair; ears and horns over the hair
+    for n, o in orns:
+        for v in heads.VIEWS:
+            oc, ot = o[v][:2]; cls, tone = out[v]
+            if n in TUSKS: m = (oc > 0) & ~np.isin(h[v][0], (2, 5))
+            else: m = oc > 0
+            out[v] = (np.where(m, oc, cls), np.where(m, ot, tone))
+            if n in TUSKS and b is not None: beard[v] = beard[v] & ~m
     return out

@@ -7,6 +7,11 @@ S = heads.S
 WW, WH, K, YTOP, Y0 = 48*S, 96*S, 8//S, 28*S, 128
 META = {k: [(x*S, y*S) for x, y in v] for k, v in json.load(open('out/body-guide-meta.json')).items()}
 import os
+if os.path.exists('out/mob-meta.json'):      # r40 mobility guides (cane / seated / chair / peg / arm); seated push frames stand in for the walk
+    META.update({k: [(x*S, y*S) for x, y in v] for k, v in json.load(open('out/mob-meta.json')).items()})
+    for d in ('side', 'front', 'back'):
+        if f'seat-push-{d}' in META: META[f'seat-walk-{d}'] = META[f'seat-push-{d}']
+MOBM = np.load('out/mob-masks.npz') if os.path.exists('out/mob-masks.npz') else {}
 FAR = {k: np.kron(v, np.ones((S, S), np.uint8)) for k, v in np.load('out/body-guide-far.npz').items()} if os.path.exists('out/body-guide-far.npz') else {}
 REF_L = {3: [50, 86, 122, 170], 4: [44, 76, 116, 170], 5: [52, 92, 128, 190], 6: [46, 84, 120, 180], 7: [70, 122, 160, 215], 8: [140, 186, 221, 248]}
 
@@ -48,7 +53,9 @@ SIDE_NECK = False
 def load_sheet(path, name):
     """-> list of (mat, tone) per cell, 96x48 each"""
     img = np.array(Image.open(path).convert('RGB').resize((1536, 1024), Image.BOX)).astype(int)
-    guide = np.array(Image.open(f'out/body-guide-{name}.png').convert('RGB')).astype(int)
+    gp = f'out/body-guide-{name}.png'
+    if not os.path.exists(gp): gp = f'out/mob-guide-{name}.png'
+    guide = np.array(Image.open(gp).convert('RGB')).astype(int)
     dx, dy = drift(img, guide, max(0, (META[name][0][1]-YTOP-34*S)*K)); img = np.roll(img, (-dy, -dx), (0, 1))
     out = []
     for i, (nx, ny) in enumerate(META[name]):
@@ -217,7 +224,7 @@ def sway_head(h, s):
     cls, tone = h
     if not s: return h
     sk = np.zeros(cls.shape, bool)
-    for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): sk |= np.roll(np.isin(cls, (1, 10, 11, 12)), (sy, sx), (0, 1))
+    for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): sk |= np.roll(np.isin(cls, (1, 10, 11, 12, 13)), (sy, sx), (0, 1))
     hr = cls == 2; nh = np.zeros(cls.shape, bool)
     for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): nh |= np.roll(hr, (sy, sx), (0, 1))
     loose = (hr | ((cls == 9) & nh)) & ~((cls == 9) & sk)
@@ -246,8 +253,42 @@ def blink_head(h):
         for x in np.unique(xs): cls[yb-S+1:yb+1, x] = 9
     return cls, tone
 
-def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False):
+def load_prop(path, name, kind):
+    """r40 mobility prop sheet (cane / chair / peg / arm drawn over the bare mannequin) -> per cell dict with
+    'back' and 'front' (mat, tone) layers and 'cut' (frame mask of body pixels the prop replaces).
+    The 3D masks say where the prop is and which of its pixels are nearer than the body."""
+    cells, dr = load_sheet(path, name); out = []
+    key = {'cane': 'prop', 'chair': 'prop', 'peg': 'leg', 'arm': 'arm'}[kind]
+    for i, (mat, tone) in enumerate(cells):
+        up = lambda a: np.kron(a, np.ones((S, S), np.uint8)) > 0
+        pm = up(MOBM[f'{name}/{i}/{key}'])
+        zone = ndi.binary_dilation(pm, np.ones((3, 3)), iterations=2*S)
+        p = zone & (mat > 0) & (mat != 1)          # the mannequin's own skin is not part of the prop
+        core = p & (mat != 9)                      # outlines only where they touch the prop's own colours
+        p = core | (p & (mat == 9) & ndi.binary_dilation(core, np.ones((3, 3)), iterations=S))
+        lab, n = ndi.label(p, structure=np.ones((3, 3)))
+        if n:
+            sz = ndi.sum(p, lab, range(1, n+1)); p = np.isin(lab, [j+1 for j in range(n) if sz[j] >= 6*S*S])
+        if kind in ('cane', 'chair'):
+            fr = ndi.binary_dilation(up(MOBM[f'{name}/{i}/front']), np.ones((3, 3)), iterations=S) & p
+        else: fr = p
+        bk = p & ~fr
+        def lay(m): return (np.where(m, mat, 0), np.where(m, tone, 0))
+        cut = None
+        if kind == 'peg':      # the leg below the knee is gone: drop body pixels under the 3D shin+foot (2 px margin)
+            cut = np.zeros((128*S, 96*S), bool)
+            rows = np.nonzero(pm.any(1))[0]; lm = ndi.binary_dilation(pm, np.ones((3, 3)), iterations=S); lm[:rows.min()+3*S] = False
+            cut[YTOP:YTOP+WH, 24*S:72*S] = lm
+        out.append(dict(back=lay(bk), front=lay(fr), cut=cut, kind=kind, n=int(p.sum())))
+    return out, dr
+
+def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()):
     img = colour_body(cell, pal)
+    for pr in props:
+        if pr.get('cut') is not None and not pr.get('covered'):     # 'covered': a long skirt hides the leg, keep it
+            img[pr['cut']] = 0
+        if pr['back'][0].any():
+            bk = colour_body(pr['back'], pal); m = (img[..., 3] == 0) & (bk[..., 3] > 0); img[m] = bk[m]
     if breath:                                   # chest and shoulders sink 1 px, the waist takes it up
         HIP = npx[1]+(16 if npx[1] < 75*S else 10)*S; img[S:HIP+S] = img[0:HIP].copy()
     hh = sway_head(head[d], sway)
@@ -308,6 +349,11 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False):
             if r >= img.shape[0] or hm[r, x]: break
             for t in (4, 3, 2):
                 if tuple(img[r, x, :3]) == tuple(pal[1][t]): img[r, x, :3] = pal[1][t-1]; break
+    for pr in props:            # props nearer than the body; a metal arm stays under the sleeve cloth
+        fr = colour_body(pr['front'], pal); m = fr[..., 3] > 0
+        if pr['kind'] == 'arm':
+            bm = np.zeros(m.shape, np.uint8); bm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]; m &= ~np.isin(bm, (3, 4, 5, 8))
+        img[m] = fr[m]
     # one connected figure: specks that touch nothing go
     al = img[..., 3] > 0; lab, n = ndi.label(al, structure=np.ones((3, 3)))
     if n > 1:

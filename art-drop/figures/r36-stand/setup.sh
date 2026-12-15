@@ -14,3 +14,5 @@ cp ../r37-keyguide/codex6/*.png ../r37-keyguide/codex7/*.png codex38/
 # outfits o5-o10 are read straight from codex38o/ (committed by the laptop)
 # r40 mobility guides, meta and 3D masks
 cp mobility/mob-guide-*.png mobility/mob-meta.json mobility/mob-masks.npz out/ 2>/dev/null || true
+# r39 race ornaments / race hairs (laptop codex9)
+mkdir -p codex39 && cp ../r37-keyguide/codex9/*.png codex39/ 2>/dev/null || true

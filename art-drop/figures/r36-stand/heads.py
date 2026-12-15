@@ -155,6 +155,7 @@ def load_head(path, gpath='out/head-guide.png'):
         out[v] = (cls, tone)
     return out, (dx, dy)
 
+HORN = render.ramp('#d8cbb0')      # horns / tusks (class 13): bone ivory unless the palette gives one
 def colour_head(h, pal, eye):
     cls, tone = h
     img = np.zeros((cls.shape[0], WW, 4), np.uint8)
@@ -163,8 +164,11 @@ def colour_head(h, pal, eye):
         hairnb |= np.roll(cls == 2, (sy, sx), (0, 1))
     def setc(m, c): img[m] = (*c, 255)
     for t in range(4):
-        setc((cls == 1) & (tone == t), pal[1][t+1]); setc((cls == 2) & (tone == t), pal[2][t+1]); setc((cls == 5) & (tone == t), pal[5][t+1])
+        setc((cls == 1) & (tone == t), pal[1][t+1]); setc((cls == 2) & (tone == t), pal[2][t+1]); setc((cls == 5) & (tone == t), pal[5][t+1]); setc((cls == 13) & (tone == t), pal.get(13, HORN)[t+1])
+    hornb = np.zeros(cls.shape, bool)
+    for sy, sx in ((0, 1), (0, -1), (1, 0), (-1, 0)): hornb |= np.roll(cls == 13, (sy, sx), (0, 1))
     setc((cls == 9) & hairnb, pal[2][0]); setc((cls == 9) & ~hairnb, (36, 22, 31))
+    setc((cls == 9) & hornb & ~hairnb, pal.get(13, HORN)[0])
     setc(cls == 10, (250, 247, 242))
     setc((cls == 11) & (tone == 1), eye); setc((cls == 11) & (tone == 0), render.mix(eye, (30, 22, 30), .3))
     setc(cls == 12, render.mix(pal[1][1], (150, 50, 60), .45))
@@ -215,7 +219,7 @@ def is_key_strict(a):
     """bald face sheets: tan skin shadow sits close to the loose key test, so only the saturated yellow/olive counts"""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     return (b < .25*g) & (g > .68*r) & (g < 1.1*r) & (r > 80)
-def load_head_key(path, WH=None, key=None):
+def load_head_key(path, WH=None, key=None, parts=False):
     WH = WH or WHK; key = key or is_key
     """Head drawn on the key-colour guide (r37): everything that is neither backdrop nor key colour is the head."""
     img = np.array(Image.open(path).convert('RGB').resize((1536, 1024), Image.BOX)).astype(int)
@@ -231,6 +235,8 @@ def load_head_key(path, WH=None, key=None):
             tone = np.where(cls == 1, np.where(rel > 1.1, 3, np.where(rel > .9, 2, np.where(rel > .72, 1, 0))), tone)
         lab, n = ndi.label(cls > 0, structure=np.ones((3, 3)))
         if n > 1:
-            sz = ndi.sum(cls > 0, lab, range(1, n+1)); cls[lab != 1+int(np.argmax(sz))] = 0
+            sz = ndi.sum(cls > 0, lab, range(1, n+1))
+            if parts: cls[np.isin(lab, [j+1 for j in range(n) if sz[j] < 6])] = 0     # ornaments come in pairs: keep every real piece
+            else: cls[lab != 1+int(np.argmax(sz))] = 0
         out[v] = (cls, tone)
     return out
