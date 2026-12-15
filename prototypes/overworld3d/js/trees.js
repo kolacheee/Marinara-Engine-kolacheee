@@ -20,7 +20,7 @@ export function trunk(r0, r1, h, x = 0, z = 0, segs = 6, tilt = 0) {
 }
 function cone(r, h, y, segs, seed) {
   const g = new THREE.ConeGeometry(r, h, segs, 2, false); const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) { const vy = p.getY(i); if (vy < -h / 2 + .01) { const a = Math.atan2(p.getZ(i), p.getX(i)); const k = 1 + (Math.round(a / (Math.PI * 2 / segs)) % 2 ? .18 : -.06) + (hash2(i, seed, 3) - .5) * .1; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); p.setY(i, vy - (k > 1 ? .06 : 0)); } }
+  for (let i = 0; i < p.count; i++) { const vy = p.getY(i); if (vy < -h / 2 + .01) { const a = Math.atan2(p.getZ(i), p.getX(i)); const k = 1 + (Math.round(a / (Math.PI * 2 / segs)) % 2 ? .1 : -.04) + (hash2(i, seed, 3) - .5) * .08; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); p.setY(i, vy - (k > 1 ? .04 : 0)); } }
   g.translate(0, y + h / 2, 0); g.computeVertexNormals(); return scaleUV(g, 2 * Math.PI * r * .9, h * .9);
 }
 // merge parts, each [geometry, slot]; returns geometry with groups by slot
@@ -38,10 +38,10 @@ function broadleaf(seed, winter) {
   return merge(parts);
 }
 function conifer(seed, winter, small = 1) {
-  const r = rng(seed), t = (.9 + r() * .35) * small, parts = [[trunk(.06 * small, .04 * small, .4 * t), 0]];
-  const tiers = 3 + (r() < .5 ? 1 : 0);
-  for (let k = 0; k < tiers; k++) { const f = k / tiers, rr = (.5 - f * .32) * t, hh = (.62 - f * .12) * t, y = (.22 + f * .78) * t;
-    parts.push([cone(rr, hh, y, 7, seed + k), 1]); if (winter) parts.push([cone(rr * .78, hh * .45, y + hh * .5, 7, seed + k + 9), 2]); }
+  const r = rng(seed), t = (1 + r() * .35) * small, parts = [[trunk(.05 * small, .035 * small, .35 * t), 0]];
+  const tiers = 5;
+  for (let k = 0; k < tiers; k++) { const f = k / (tiers - 1), rr = (.42 - f * .3) * t, hh = (.42 - f * .1) * t, y = (.18 + f * .82) * t;
+    parts.push([cone(rr, hh, y, 9, seed + k), 1]); if (winter && k % 2 === 0) parts.push([cone(rr * .8, hh * .4, y + hh * .55, 9, seed + k + 9), 2]); }
   return merge(parts);
 }
 function deadtree(seed) {
@@ -80,7 +80,7 @@ export function treeMats(kind, season) {
   switch (kind) {
     case 'broadleaf': return [bark, mat(leaves, { color: tint }), snow];
     case 'autumn': return [mat('bark', { color: 0xe8e0d8 }), mat(s === 'winter' ? 'leaves' : 'leaves_autumn', { color: s === 'spring' ? 0xfff0c0 : 0xffffff }), snow];
-    case 'conifer': return [bark, mat('leaves', { color: 0x9cc0a4 }), snow];
+    case 'conifer': return [bark, mat('leaves', { color: 0xb4d4b0 }), snow];
     case 'jungle': return [bark, mat('leaves', { color: 0xa8e090 }), snow];
     case 'bamboo': return [bark, mat('leaves', { color: 0xc8f090 }), mat('leaves', { color: 0x9ccf70 })];
     case 'dead': return [mat('bark', { color: 0x9a9088 }), bark, snow];
@@ -120,12 +120,13 @@ export async function build(W, o) {
   const spacing = { broadleaf: .95, autumn: .95, conifer: .8, jungle: 1.0, bamboo: .9, dead: 1.6 };
   const clear = (x, z, kind) => {
     if (W.isWater(x, z) || W.isWater(x + .5, z) || W.isWater(x - .5, z) || W.isWater(x, z + .5) || W.isWater(x, z - .5)) return false;
-    if (W.roadDist(x, z) < .75 || W.riverDist(x, z) < .45) return false;
+    if (W.roadDist(x, z) < .75 || W.riverDist(x, z) < .45 || W.isTaken(x, z, .3)) return false;
     const ux = Math.floor(x), uz = Math.floor(z);
     for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) if (W.own[(uz + dz) * W.UW + ux + dx] >= 0) return false;
     return true;
   };
   let n = 0;
+  const TURN = { gold: [mat('bark'), mat('leaves_gold'), mat('leaves_snow')], green: treeMats('broadleaf', 1) };
   for (const kind of Object.keys(spacing)) {
     const sp = spacing[kind], mats = treeMats(kind, season);
     for (let gz = 0; gz < W.UH / sp; gz++) for (let gx = 0; gx < W.UW / sp; gx++) {
@@ -136,7 +137,11 @@ export async function build(W, o) {
       if (same < 4 && hash2(gx, gz, 13) > .35 + same * .15) continue;
       if (!clear(x, z, kind)) continue;
       const v = Math.floor(hash2(gx, gz, 14) * VAR), sc = .85 + hash2(gx, gz, 15) * .4, t = .86 + hash2(gx, gz, 16) * .22;
-      F.add(kind + v, geo[kind](v), mats, x, W.heightAt(x, z) - .03, z, hash2(gx, gz, 17) * 6.28, sc, t); n++;
+      // autumn woods turn unevenly: most trees red-orange, some golden, some still green
+      let mk = kind + v, ms = mats;
+      if (season === 2 && (kind === 'broadleaf' || kind === 'autumn')) { const q = vnoise(x * .35, z * .35, 18) * .6 + hash2(gx, gz, 19) * .4;
+        if (q < .32) { mk += 'g'; ms = TURN.gold; } else if (q < .38) { mk += 'G'; ms = TURN.green; } }
+      F.add(mk, geo[kind](v), ms, x, W.heightAt(x, z) - .03, z, hash2(gx, gz, 17) * 6.28, sc, t); n++;
     }
   }
   // pines on the mountains' lower slopes and the hills, thinning with height
@@ -156,7 +161,7 @@ export async function build(W, o) {
       const x = (gx + .5 + (hash2(gx, gz, 41) - .5) * .9) * 2.2, z = (gz + .5 + (hash2(gx, gz, 42) - .5) * .9) * 2.2, L = W.lookName(x, z);
       if (L !== 'grass' && L !== 'plains' && L !== 'hills') continue;
       const p = hash2(gx, gz, 43), groves = vnoise(x * .12, z * .12, 44);
-      if (p > (groves > .6 ? .5 : .1) || !clear(x, z)) continue;
+      if (p > (groves > .62 ? .85 : groves > .5 ? .25 : .07) || !clear(x, z)) continue;
       const v = Math.floor(hash2(gx, gz, 45) * VAR), isBush = hash2(gx, gz, 46) < .45;
       if (isBush) F.add('bush' + v, () => bush(8000 + v), bm, x, W.heightAt(x, z) - .02, z, p * 40, .9 + p, .9 + hash2(gx, gz, 47) * .2);
       else F.add('broadleaf' + v, geo.broadleaf(v), tm, x, W.heightAt(x, z) - .03, z, p * 40, .8 + hash2(gx, gz, 48) * .3, .9 + hash2(gx, gz, 49) * .2);

@@ -6,6 +6,13 @@ import { S } from './worldmap.js';
 export function heightTexture(W) {
   const { NW, NH, height } = W, d = new Uint8Array(NW * NH * 4);
   for (let k = 0; k < NW * NH; k++) { const v = Math.max(0, Math.min(65535, Math.round((height[k] + 20) * 1000))); d[k * 4] = v >> 8; d[k * 4 + 1] = v & 255; d[k * 4 + 3] = 255; }
+  // B: how toxic the water is here (toxic_water look, softened over ~2 units so it bleeds into clean water)
+  const tox = new Float32Array(NW * NH); let any = false;
+  for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++) if (W.lookName((i + .5) / S, (j + .5) / S) === 'toxic_water') { tox[j * NW + i] = 1; any = true; }
+  if (any) { const R = 6, t2 = new Float32Array(NW * NH);
+    for (let pass = 0; pass < 2; pass++) { const src = pass ? t2 : tox, dst = pass ? tox : t2;
+      for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++) { let s = 0, n = 0; for (let q = -R; q <= R; q++) { const ii = pass ? i : i + q, jj = pass ? j + q : j; if (ii < 0 || jj < 0 || ii >= NW || jj >= NH) continue; s += src[jj * NW + ii]; n++; } dst[j * NW + i] = s / n; } }
+    for (let k = 0; k < NW * NH; k++) d[k * 4 + 2] = Math.round(Math.min(1, tox[k] * 1.6) * 255); }
   const t = new THREE.DataTexture(d, NW, NH, THREE.RGBAFormat, THREE.UnsignedByteType); t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; return t;
 }
 
@@ -29,14 +36,20 @@ export function waterMaterial(W, hTex, opts = {}) {
       float depth = vWP.y - terrainH(tp);
       // drifting light ripples: short horizontal dashes, two layers
       vec2 q = tp + (vFlow > .5 ? vDir * uTime * .6 : vec2(uTime * .05, uTime * .02));
-      float r1 = vn(vec2(q.x * 1.1, q.y * 3.2)), r2 = vn(vec2(q.x * 2.3 + 9., q.y * 6.1 - uTime * .1));
+      float r1 = vn(vec2(q.x * 4.4, q.y * 14.)), r2 = vn(vec2(q.x * 7. + 9., q.y * 18. - uTime * .1));
       vec3 col = depth > 1.2 ? uDeep : depth > .5 ? mix(uMid, uDeep, step(.5, h21(floor(tp * 16.)) * .3 + (depth - .5) / .7)) : depth > .16 ? uMid : uShallow;
-      if (r1 > .74 && r2 > .45) col = mix(col, vec3(.78, .92, .95), .55);
+      if (r1 > .82 && r2 > .68) col = mix(col, vec3(.7, .88, .92), .35);
       else if (r1 < .2) col *= .9;
       // shore foam: a broken ring that breathes
       float fo = .06 + .05 * sin(uTime * 1.3 + tp.x * .8 + tp.y * .6);
       if (depth < fo + .04 && vn(tp * 2.5 + uTime * .3) > .3) col = vec3(.86, .94, .95);
       if (uIce > .5) { col = mix(vec3(.74, .84, .9), vec3(.86, .92, .96), step(.5, vn(tp * .9))); if (h21(floor(tp * 16.)) > .97) col = vec3(.96); }
+      // toxic water: a sickly green-yellow scum with oily dark swirls
+      float tox = texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).b;
+      if (tox > .02 && uIce < .5) { vec3 tc = depth > 1.2 ? vec3(.17, .24, .1) : depth > .5 ? vec3(.3, .38, .12) : depth > .16 ? vec3(.42, .5, .14) : vec3(.6, .64, .24);
+        float sw = vn(tp * 1.3 + vec2(uTime * .03, 0.)); if (sw > .72) tc = mix(tc, vec3(.2, .16, .22), .5); if (r1 > .82 && r2 > .68) tc = vec3(.78, .82, .4);
+        if (depth < fo + .04 && vn(tp * 2.5 + uTime * .3) > .3) tc = vec3(.82, .8, .5);
+        col = mix(col, tc, step(.5, tox + (h21(floor(tp * 16.)) - .5) * .3)); }
       diffuseColor.rgb = col;
       if (depth < -.02) discard;
     `);

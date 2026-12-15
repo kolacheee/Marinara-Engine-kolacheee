@@ -36,10 +36,10 @@ LAYERS = []
 def layer(name, im):
     LAYERS.append((name, np.asarray(im, dtype=np.uint8)[:, :, :3].copy()))
 
-def grassy(seed, base, flowers=(), tufts=420, dry=None, heather=0, stones=0):
-    R = hsv_ramp(base, 7)
-    v = fbm(seed) + .08 * np.random.RandomState(seed).rand(N, N)
-    im = quant(v, R, [(0, 2), (.42, 3), (.6, 4)])
+def grassy(seed, base, flowers=(), tufts=260, dry=None, heather=0, stones=0):
+    R = hsv_ramp(base, 7, step=.09)
+    v = fbm(seed, (8, 16, 32), (.5, .3, .2)) + .05 * np.random.RandomState(seed).rand(N, N)
+    im = quant(v, R, [(0, 2), (.45, 3), (.66, 4)])
     r = np.random.RandomState(seed + 1)
     for _ in range(tufts):  # blade clusters: a lit blade over a dark root
         x, y = r.randint(N), r.randint(N); L = r.randint(2, 4)
@@ -246,8 +246,83 @@ seasonal('paddy', paddy(35), None, autumnize(paddy(35), .5), winter=None, seed=3
 layer('farmyard', dirt(36, (128, 106, 78)))
 layer('riverbed', gravel(37, (110, 104, 88), size=(1, 3), n=700))
 
+# cracked ground: dry earth broken into small polygons (wasteland); old concrete/asphalt slabs with weeds (ruins)
+def voronoi_edges(seed, cell):
+    r = np.random.RandomState(seed); pts = [(r.randint(N), r.randint(N)) for _ in range((N // cell) ** 2)]
+    yy, xx = np.mgrid[0:N, 0:N]; d1 = np.full((N, N), 1e9); d2 = np.full((N, N), 1e9)
+    for px, py in pts:
+        for ox in (-N, 0, N):
+            for oy in (-N, 0, N):
+                d = np.hypot(xx - px - ox, yy - py - oy); d2 = np.minimum(d2, np.maximum(d1, d)); d1 = np.minimum(d1, d)
+    return (d2 - d1) < 1.0
+def cracked(seed, base, cell=7):
+    R = hsv_ramp(base, 7, step=.07); r = np.random.RandomState(seed); v = fbm(seed + 3)
+    im = quant(v, R, [(0, 2), (.4, 3), (.6, 4)])
+    e = voronoi_edges(seed, cell) & (fbm(seed + 5, Gs=(16, 32)) > .38)   # cracks break off here and there
+    im[e] = R[1]
+    for _ in range(220):
+        x, y = r.randint(N), r.randint(N); put(im, x, y, R[5])
+    return im
+def slabs(seed, base, s=16, weeds=380):
+    R = hsv_ramp(base, 7, step=.07); r = np.random.RandomState(seed); im = np.zeros((N, N, 3), np.uint8)
+    v = fbm(seed + 1, Gs=(8, 16, 32))
+    for j in range(N // s):
+        for i in range(N // s):
+            k = r.choice([2, 3, 3, 4]); blk = np.full((s, s), k)
+            blk[v[j*s:(j+1)*s, i*s:(i+1)*s] < .4] = k - 1
+            for y in range(s):
+                for x in range(s):
+                    c = R[blk[y, x]]
+                    if x == 0 or y == 0: c = R[1]
+                    im[j * s + y, i * s + x] = c
+    e = voronoi_edges(seed, 20) & (fbm(seed + 5, Gs=(16, 32)) > .5); im[e] = R[1]
+    G = hsv_ramp((96, 116, 54), 7)
+    for _ in range(weeds):
+        x, y = r.randint(N), r.randint(N)
+        if not (x % s < 2 or y % s < 2 or e[y, x]): continue
+        for k in range(r.randint(2, 5)): put(im, x + r.randint(-1, 2), y + r.randint(-1, 2), G[r.randint(1, 5)])
+    for _ in range(60):  # gravel and brick bits
+        x, y = r.randint(N), r.randint(N); put(im, x, y, R[5]); put(im, x + 1, y, (128, 82, 66))
+    return im
+layer('cracked', cracked(81, (128, 110, 88)))
+layer('rubbleground', slabs(82, (122, 120, 114)))
+layer('toxicmud', dirt(83, (78, 84, 52)))
+
 names = [n for n, _ in LAYERS]
 atlas = np.concatenate([im for _, im in LAYERS], axis=0)
 Image.fromarray(atlas).save(f'{OUT}/ground.png')
 json.dump({'size': N, 'layers': names}, open(f'{OUT}/ground.json', 'w'))
 print(len(names), 'layers')
+
+# ---- model textures (32x32/64x64, into assets/m): stone for walls, rubble for ruins and cottages
+def courses(seed, base, bw=8, bh=4, W=32, H=32, var=.08):
+    R = hsv_ramp(base, 7, step=var); im = np.zeros((H, W, 3), np.uint8); im[:] = R[1]; r = np.random.RandomState(seed)
+    for row in range(H // bh):
+        off = (bw // 2) * (row % 2)
+        for col in range(-1, W // bw + 1):
+            k = r.choice([2, 3, 3, 4, 4, 5]); x0 = col * bw + off; y0 = row * bh
+            for y in range(bh - 1):
+                for x in range(bw - 1):
+                    c = R[k]
+                    if y == 0: c = R[min(6, k + 1)]
+                    if y == bh - 2 or x == bw - 2: c = R[max(1, k - 1)]
+                    put2(im, x0 + x, y0 + y, c)
+    return im
+def put2(im, x, y, c): im[y % im.shape[0], x % im.shape[1]] = c
+def rubble(seed, base, W=32, H=32):
+    R = hsv_ramp(base, 7, step=.1); im = np.zeros((H, W, 3), np.uint8); im[:] = R[1]; r = np.random.RandomState(seed)
+    y = 0
+    while y < H:
+        h = r.choice([3, 4, 5]); x = -r.randint(4)
+        while x < W:
+            w = r.choice([3, 4, 5, 6]); k = r.choice([2, 3, 4, 4, 5])
+            for yy in range(h - 1):
+                for xx in range(w - 1): put2(im, x + xx, y + yy, R[min(6, k + 1)] if yy == 0 and xx > 0 else R[k])
+            x += w
+        y += h
+    return im
+from PIL import Image as _I
+_I.fromarray(courses(61, (176, 170, 158))).save(f'{OUT}/m/wallstone.png')
+_I.fromarray(courses(62, (150, 146, 140), bw=6, bh=3)).save(f'{OUT}/m/towerstone.png')
+_I.fromarray(rubble(63, (150, 142, 128))).save(f'{OUT}/m/rubble.png')
+_I.fromarray(courses(64, (196, 188, 172), bw=10, bh=5, var=.05)).save(f'{OUT}/m/limestone.png')

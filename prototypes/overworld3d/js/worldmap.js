@@ -14,9 +14,9 @@ const SQUARE = new Set(['farmland', 'suburb', 'city', 'industry', 'slums', 'padd
 export const WOODED = { forest: 'broadleaf', conifer_forest: 'conifer', autumn_forest: 'autumn', jungle: 'jungle', bamboo: 'bamboo', dead_forest: 'dead' };
 // ground height of each look (world units), before the hills', mountains' and dunes' own shapes
 const BASE_H = { grass: .35, plains: .3, farmland: .3, forest: .45, conifer_forest: .55, autumn_forest: .45, jungle: .4, bamboo: .35, dead_forest: .4,
-  hills: .9, mountains: 1.8, marsh: .12, paddies: .2, desert: .45, snow: .6, scrub: .4, wasteland: .35, ruins: .4, craters: .35 };
+  hills: .9, mountains: 1.8, marsh: .12, paddies: .2, desert: .45, snow: .6, scrub: .4, wasteland: .35, ruins: .4, craters: .45 };
 // a settlement's ground in square units by rank (hamlet .. capital)
-export const AREA = [9, 20, 44, 84, 150];
+export const AREA = [10, 26, 48, 88, 150];
 
 export function buildWorldMap(data) {
   const seed = data.seed | 0;
@@ -104,7 +104,7 @@ export function buildWorldMap(data) {
     const [a, b] = [pts[pts.length - 2], pts[pts.length - 1]]; pts.push([b[0] + (b[0] - a[0]) * .8, b[1] + (b[1] - a[1]) * .8]);
     pts = pts.map(([x, z], k) => k === 0 ? [x, z] : [x + (vnoise(x * .3, z * .3, seed + 5) - .5) * 1.6, z + (vnoise(z * .3, x * .3, seed + 6) - .5) * 1.6]);
     const sm = chaikin(pts, 4);
-    const wd = sm.map((_, k) => { const t = k / (sm.length - 1), w = R.width?.[Math.min(R.width.length - 1, Math.floor(t * R.width.length))] ?? 1; return .32 + .22 * w + t * .25; });
+    const wd = sm.map((_, k) => { const t = k / (sm.length - 1), w = R.width?.[Math.min(R.width.length - 1, Math.floor(t * R.width.length))] ?? 1; return (.32 + .22 * w + t * .25) * Math.min(1, .25 + t * 6); });
     rivers.push({ pts: sm, w: wd });
   }
   // ---- distance fields (samples): to the nearest road, to the nearest river (and that river's half width there)
@@ -178,7 +178,7 @@ export function buildWorldMap(data) {
   const height = new Float32Array(NW * NH);
   for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++) {
     const k = j * NW + i, x = i / S, z = j / S;
-    let h = baseF[k] + (fbm(x * .09, z * .09, seed + 11, 3) - .5) * .35;
+    let h = baseF[k] + (fbm(x * .06, z * .06, seed + 11, 3) - .5) * .9 + (fbm(x * .2, z * .2, seed + 10, 2) - .5) * .18;
     // hills: rolling swells
     if (hillF[k] > .01) h += hillF[k] * (fbm(x * .22, z * .22, seed + 12, 3) * 1.5 + ridged(x * .1, z * .1, seed + 13, 2) * .6 - .2);
     // mountains: ridged peaks rising toward the range's heart, crags on top
@@ -194,8 +194,8 @@ export function buildWorldMap(data) {
     if (craterF[k] > .01) { const cx = Math.floor(x / C), cz = Math.floor(z / C); let best = 0;
       for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const gx = cx + dx, gz = cz + dz; if (LOOKS[cl(gx, gz)] !== 'craters') continue;
         const ccx = (gx + .3 + .4 * hash2(gx, gz, seed + 20)) * C, ccz = (gz + .3 + .4 * hash2(gz, gx, seed + 21)) * C, rr = C * (.45 + .25 * hash2(gx, gz, seed + 22)), d = Math.hypot(x - ccx, z - ccz) / rr;
-        const p = d < 1 ? -(1 - d * d) * 1.1 + .25 * d * d : d < 1.5 ? .25 * (1 - (d - 1) / .5) ** 2 : 0; if (Math.abs(p) > Math.abs(best)) best = p; }
-      h += best; }
+        const p = d < 1 ? -(1 - d * d) * .55 + .3 * d * d : d < 1.5 ? .3 * (1 - (d - 1) / .5) ** 2 : 0; if (Math.abs(p) > Math.abs(best)) best = p; }
+      h = Math.max(h + best, .1 + Math.max(0, h) * .2); }
     // coast: a beach shelving into the sea
     const c = coast[k];
     if (c > .36) { const t = Math.min(1, (c - .36) / .3); const beach = Math.min(h, .12 + (1 - t) * .25);
