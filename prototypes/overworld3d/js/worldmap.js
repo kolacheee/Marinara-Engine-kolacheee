@@ -37,7 +37,7 @@ export function buildWorldMap(data) {
   // ---- the warped look map: each sample takes the look of the cell a noise-warped point falls in; squares stay squares
   const look = new Uint8Array(NW * NH);
   const WARP = 1.7, WF = .2;
-  for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++) {
+  const lookRect = (i0, j0, i1, j1) => { for (let j = Math.max(0, j0); j < Math.min(NH, j1); j++) for (let i = Math.max(0, i0); i < Math.min(NW, i1); i++) {
     const px = (i + .5) / S, pz = (j + .5) / S;
     const ox = Math.floor(px / C), oz = Math.floor(pz / C), own = cl(ox, oz);
     let v = own;
@@ -47,7 +47,8 @@ export function buildWorldMap(data) {
       if (!SQUARE.has(LOOKS[n])) v = n;
     }
     look[j * NW + i] = v;
-  }
+  } };
+  lookRect(0, 0, NW, NH);
   const lookAt = (x, z) => look[Math.max(0, Math.min(NH - 1, Math.floor(z * S))) * NW + Math.max(0, Math.min(NW - 1, Math.floor(x * S)))];
 
   // ---- smooth fields of cell indicators (bilinear over cell centres)
@@ -95,6 +96,9 @@ export function buildWorldMap(data) {
     pts = pts.map(([x, z], k) => k === 0 || k === pts.length - 1 ? [x, z] : [x + (hash2(x, z, seed + 3) - .5) * 1.2, z + (hash2(z, x, seed + 4) - .5) * 1.2]);
     roads.push({ pts: chaikin(pts, 3), way: L.way, from: L.from, to: L.to });
   }
+  // ---- ways the links leave out: an island town (no way out) gets arterials to the map's edge (modern), the wasteland
+  // an old highway running past its main town, with a road from the town's south side down to it
+  extraWays(data, roads, cellPos, chaikin, seed);
   // ---- rivers: meandering polylines with their widths
   const rivers = [];
   for (const R of data.rivers || []) {
@@ -125,7 +129,8 @@ export function buildWorldMap(data) {
     return { d, w, id };
   }
   const riverF = distField(rivers, 4, (L, k) => L.w[k]);
-  const roadF = distField(roads, 2.5);
+  const roadW = (L) => L.hw || 0;
+  const roadF = distField(roads, 2.5, roadW);
   const sample = (f, x, z) => f[Math.max(0, Math.min(NH - 1, Math.floor(z * S))) * NW + Math.max(0, Math.min(NW - 1, Math.floor(x * S)))];
 
   // ---- settlements: footprints on a 1-unit grid, grown from the place's centre over open land, biggest first
@@ -174,7 +179,33 @@ export function buildWorldMap(data) {
       let best = null, bd = 8; for (const [ux, uz] of s.units) { const d = Math.hypot(ux + .5 - p[0], uz + .5 - p[1]); if (d < bd) { bd = d; best = [ux + .5, uz + .5]; } }
       if (!best) continue; let wet = false; for (let t = 0; t <= 1; t += .05) if (isWater(p[0] + (best[0] - p[0]) * t, p[1] + (best[1] - p[1]) * t)) wet = true;
       if (wet) continue; const mid = [(p[0] + best[0]) / 2, (p[1] + best[1]) / 2]; if (end) P.push(mid, best); else P.unshift(best, mid); moved = true; }
-    if (moved) Object.assign(roadF, distField(roads, 2.5)); }
+    if (moved) Object.assign(roadF, distField(roads, 2.5, roadW)); }
+  // the old highway: buried under drifts for stretches, its edges crumbling
+  if (roads.some((r) => r.broken)) for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++) { const q = j * NW + i, r = roads[roadF.id[q]]; if (!r?.broken || roadF.d[q] > 2) continue;
+    const x = (i + .5) / S, z = (j + .5) / S, n = vnoise(x * .11, z * .11, seed + 51);
+    roadF.d[q] += Math.max(0, n - .6) * 9 + (vnoise(x * 1.4, z * 1.4, seed + 52) - .5) * .22; }
+
+  // ---- farmland only round the settlements (a ring scaled by rank); further out it lies as meadow
+  // (footprint distance in units on the unit grid, with the nearest settlement's index: a two-pass chamfer)
+  const ownD = new Float32Array(UW * UH).fill(1e9), ownN = new Int16Array(UW * UH).fill(-1);
+  for (let k = 0; k < UW * UH; k++) if (own[k] >= 0) { ownD[k] = 0; ownN[k] = own[k]; }
+  { const D2 = Math.SQRT2, pass = (fw) => { const ys = fw ? [0, UH, 1] : [UH - 1, -1, -1], xs = fw ? [0, UW, 1] : [UW - 1, -1, -1], nb = fw ? [[-1, 0, 1], [0, -1, 1], [-1, -1, D2], [1, -1, D2]] : [[1, 0, 1], [0, 1, 1], [1, 1, D2], [-1, 1, D2]];
+      for (let z = ys[0]; z !== ys[1]; z += ys[2]) for (let x = xs[0]; x !== xs[1]; x += xs[2]) { const k = z * UW + x;
+        for (const [dx, dz, c] of nb) { const nx = x + dx, nz = z + dz; if (nx < 0 || nz < 0 || nx >= UW || nz >= UH) continue; const n = nz * UW + nx; if (ownD[n] + c < ownD[k]) { ownD[k] = ownD[n] + c; ownN[k] = ownN[n]; } } } };
+    pass(true); pass(false); }
+  const ownDist = (x, z) => { const ux = Math.floor(x), uz = Math.floor(z); return ux < 0 || uz < 0 || ux >= UW || uz >= UH ? 1e9 : ownD[uz * UW + ux]; };
+  { const KEEP = [1.4, 2.2, 3, 3.8, 4.6], QUOTA = [1, 2, 4, 6, 10], FARM = LID.farmland, cand = [], kept = new Map(); let n = 0;
+    for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) { const k = cy * GW + cx; if (cellLook[k] !== FARM) continue;
+      // the cell's nearest point to a footprint (its centre and corners)
+      let best = 1e9, si = -1; for (const [ox, oz] of [[2, 2], [.5, .5], [3.5, .5], [.5, 3.5], [3.5, 3.5]]) { const u = Math.floor(cy * C + oz) * UW + Math.floor(cx * C + ox), d = ownD[u] + (ox === 2 ? 0 : 1.2); if (d < best) { best = d; si = ownN[u]; } }
+      cand.push([k, cx, cy, best + hash2(cx, cy, seed + 31) * .3, si]); }
+    // nearest first, each settlement up to its quota of field cells
+    cand.sort((a, b) => a[3] - b[3]);
+    for (const [k, cx, cy, d, si] of cand) { const s = settlements[si], q = kept.get(si) || 0;
+      if (s && d <= KEEP[Math.min(4, s.rank)] && q < QUOTA[Math.min(4, s.rank)]) { kept.set(si, q + 1); continue; }
+      cellLook[k] = LID.grass; n++; lookRect((cx - 1) * C * S, (cy - 1) * C * S, (cx + 2) * C * S, (cy + 2) * C * S); }
+    if (n) console.log('farmland trimmed to meadow:', n, 'cells'); }
+
 
   // ---- heights
   const baseF = blur(cellField((x, z) => BASE_H[LOOKS[cl(x, z)]] ?? .35), 6);
@@ -270,5 +301,72 @@ export function buildWorldMap(data) {
   const heightAt = (x, z) => { const gx = x * S - .5, gz = z * S - .5, i0 = Math.max(0, Math.min(NW - 2, Math.floor(gx))), j0 = Math.max(0, Math.min(NH - 2, Math.floor(gz))), fx = Math.max(0, Math.min(1, gx - i0)), fz = Math.max(0, Math.min(1, gz - j0));
     const a = height[j0 * NW + i0], b = height[j0 * NW + i0 + 1], c = height[(j0 + 1) * NW + i0], d = height[(j0 + 1) * NW + i0 + 1]; return (a * (1 - fx) + b * fx) * (1 - fz) + (c * (1 - fx) + d * fx) * fz; };
   return { data, seed, GW, GH, UW, UH, NW, NH, look, lookAt, height, heightAt, coast, isWater, roads, rivers, roadF, riverF, settlements, own, cellPos, cl, caves,
-    lookName: (x, z) => LOOKS[lookAt(x, z)], roadDist: (x, z) => sample(roadF.d, x, z), riverDist: (x, z) => sample(riverF.d, x, z) };
+    ownDist, lookName: (x, z) => LOOKS[lookAt(x, z)], roadDist: (x, z) => sample(roadF.d, x, z), riverDist: (x, z) => sample(riverF.d, x, z) };
+}
+
+// ---- extra ways (cells of the unpadded map): a cheapest path over land (Dijkstra, 8 ways), costs by look; water
+// impassable, settlements other than the way's own kept at a distance; then straightened where the straight line
+// stays on good ground, and smoothed
+const COST = { mountains: 9, hills: 1.7, marsh: 3, craters: 4, toxic_water: 99, forest: 1.3, conifer_forest: 1.35, autumn_forest: 1.3, jungle: 1.7, dead_forest: 1.25, bamboo: 1.5, ruins: 1.15, snow: 2, desert: 1.3 };
+function extraWays(data, roads, cellPos, chaikin, seed) {
+  const fam = data.family, W = data.width, H = data.height, N = W * H, towns = data.places.filter((p) => p.rank !== undefined);
+  if (!towns.length || (fam !== 'modern' && fam !== 'wasteland')) return;
+  const linksOf = (id) => data.links.filter((L) => (L.from === id || L.to === id) && L.path?.length > 1).length;
+  const base = new Float32Array(N);
+  for (let i = 0; i < N; i++) base[i] = data.wet[i] ? Infinity : COST[data.look[i]] ?? 1;
+  const costWith = (keep, near = null) => { const c = base.slice();
+    for (const t of towns) { if (keep.includes(t.id)) continue; const r = t.id === near ? 2.1 : 1.6 + t.rank * .35;
+      for (let y = Math.floor(t.at.y - r); y <= t.at.y + r; y++) for (let x = Math.floor(t.at.x - r); x <= t.at.x + r; x++) { if (x < 0 || y < 0 || x >= W || y >= H) continue; const d = Math.hypot(x - t.at.x, y - t.at.y); if (d <= r) c[y * W + x] += d < 1 ? 60 : 14; } }
+    return c; };
+  const dijkstra = (cost, src) => { const dist = new Float32Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), done = new Uint8Array(N), open = [];
+    for (const s of src) { dist[s] = 0; open.push(s); }
+    while (open.length) { let bi = 0; for (let k = 1; k < open.length; k++) if (dist[open[k]] < dist[open[bi]]) bi = k; const u = open[bi]; open[bi] = open[open.length - 1]; open.pop(); if (done[u]) continue; done[u] = 1;
+      const ux = u % W, uy = (u / W) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const nx = ux + dx, ny = uy + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const v = ny * W + nx;
+        if (done[v] || !isFinite(cost[v])) continue; if (dx && dy && (!isFinite(cost[uy * W + nx]) || !isFinite(cost[ny * W + ux]))) continue;   // no squeezing past water corners
+        const nd = dist[u] + (cost[u] + cost[v]) / 2 * (dx && dy ? 1.414 : 1); if (nd < dist[v]) { dist[v] = nd; prev[v] = u; open.push(v); } } }
+    return { dist, prev }; };
+  const back = (D, c) => { const p = []; for (let u = c; u >= 0; u = D.prev[u]) p.push(u); return p; };   // from c back to the source
+  const side = (c) => { const x = c % W, y = (c / W) | 0; return x === 0 ? 'w' : x === W - 1 ? 'e' : y === 0 ? 'n' : y === H - 1 ? 's' : null; };
+  const OUT = { w: [-1, 0], e: [1, 0], n: [0, -1], s: [0, 1] };
+  const edgeCells = (sd) => { const o = []; for (let i = 0; i < N; i++) if (side(i) === sd) o.push(i); return o; };
+  // straighten (keep a point only where the line past it would cross poor ground), cells -> world points, run off the edge
+  const toWay = (cells, cost, edge) => {
+    const pt = (c) => [c % W, (c / W) | 0], ok = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 4);
+      for (let k = 0; k <= n; k++) { const x = Math.round(a[0] + (b[0] - a[0]) * k / n), y = Math.round(a[1] + (b[1] - a[1]) * k / n); if (cost[y * W + x] > 2.2) return false; } return true; };
+    const P = cells.map(pt), keep = [P[0]]; let a = 0;
+    while (a < P.length - 1) { let b = Math.min(P.length - 1, a + 7); while (b > a + 1 && !ok(P[a], P[b])) b--; keep.push(P[b]); a = b; }
+    let pts = keep.map(([x, y]) => cellPos(x, y));
+    pts = pts.map(([x, z], k) => k === 0 || k === pts.length - 1 ? [x, z] : [x + (hash2(x, z, seed + 61) - .5) * 1.4, z + (hash2(z, x, seed + 62) - .5) * 1.4]);
+    if (edge) { const [ox, oz] = OUT[edge], l = pts[pts.length - 1]; pts.push([l[0] + ox * C * 1.5, l[1] + oz * C * 1.5], [l[0] + ox * C * 4, l[1] + oz * C * 4]); }
+    return chaikin(pts, 3); };
+  if (fam === 'modern') {
+    for (const t of [...towns].sort((a, b) => b.rank - a.rank)) { const want = Math.min(2, t.rank) - linksOf(t.id); if (t.rank < 2 || want <= 0) continue;
+      const cost = costWith([t.id]), D = dijkstra(cost, [t.at.y * W + t.at.x]), sides = [];
+      for (const sd of 'wens') { let best = -1; for (const c of edgeCells(sd)) if (isFinite(D.dist[c]) && (best < 0 || D.dist[c] < D.dist[best])) best = c;
+        const far = sd === 'w' ? t.at.x : sd === 'e' ? W - 1 - t.at.x : sd === 'n' ? t.at.y : H - 1 - t.at.y; if (best >= 0 && far >= 3) sides.push([D.dist[best], sd, best, far]); }
+      // the highway takes the longest reach into the map that isn't a great detour; a road the cheapest other way out
+      sides.sort((a, b) => a[0] - b[0]); const hi = sides.filter((q) => q[0] < q[3] * 2.6).sort((a, b) => b[3] - a[3])[0];
+      if (hi) { sides.splice(sides.indexOf(hi), 1); sides.unshift(hi); }
+      sides.slice(0, want).forEach(([, sd, c], k) => roads.push({ pts: toWay(back(D, c).reverse(), cost, sd), way: k ? 'road' : 'highway', hw: k ? .06 : .16, from: t.id, to: 'edge:' + sd, extra: true }));
+    }
+  } else {
+    // the main town; the highway comes in from the side farthest from it and leaves by the nearest side not opposite
+    const m = [...towns].sort((a, b) => b.rank - a.rank)[0], far = { w: m.at.x, e: W - 1 - m.at.x, n: m.at.y, s: H - 1 - m.at.y }, opp = { w: 'e', e: 'w', n: 's', s: 'n' };
+    const sides = Object.keys(far).sort((a, b) => far[b] - far[a]), a = sides[0], b = sides.slice().reverse().find((sd) => sd !== opp[a] && sd !== a);
+    const cost = costWith([], m.id), A = dijkstra(cost, edgeCells(a).filter((c) => isFinite(cost[c]))), B = dijkstra(cost, edgeCells(b).filter((c) => isFinite(cost[c])));
+    let wp = -1; for (let i = 0; i < N; i++) { const x = i % W, y = (i / W) | 0, d = Math.hypot(x - m.at.x, y - m.at.y); if (d < 2.6 || d > 3.5) continue; if (wp < 0 || A.dist[i] + B.dist[i] < A.dist[wp] + B.dist[wp]) wp = i; }
+    if (wp < 0 || !isFinite(A.dist[wp] + B.dist[wp])) return;
+    const cells = [...back(A, wp).reverse(), ...back(B, wp).slice(1)];
+    roads.push({ pts: toWay(cells.slice().reverse(), cost, a).reverse().concat([]), way: 'old_highway', hw: .2, broken: true, from: 'hwy:' + a, to: 'hwy:' + b, extra: true });
+    // (run off both edges: the path's two ends)
+    { const r = roads[roads.length - 1], [ox, oz] = OUT[b], l = r.pts[r.pts.length - 1]; r.pts.push([l[0] + ox * C * 1.5, l[1] + oz * C * 1.5], [l[0] + ox * C * 4, l[1] + oz * C * 4]); }
+    // a road from the town's south side to the highway (or the south edge)
+    const hw = new Set(cells), cs = costWith([m.id]);
+    for (let y = m.at.y - 2; y <= m.at.y + 1; y++) for (let x = m.at.x - 3; x <= m.at.x + 3; x++) if (x >= 0 && y >= 0 && x < W && y < H && !(y === m.at.y && x === m.at.x)) cs[y * W + x] += 30;   // leave southward
+    const S0 = dijkstra(cs, [m.at.y * W + m.at.x]); let g = -1;
+    for (const c of hw) if (((c / W) | 0) > m.at.y + 1 && isFinite(S0.dist[c]) && (g < 0 || S0.dist[c] < S0.dist[g])) g = c;
+    let edge = null; if (g < 0) { for (const c of edgeCells('s')) if (isFinite(S0.dist[c]) && (g < 0 || S0.dist[c] < S0.dist[g])) g = c; edge = 's'; }
+    if (g >= 0) roads.push({ pts: toWay(back(S0, g).reverse(), cs, edge), way: 'road', hw: .04, from: m.id, to: edge ? 'edge:s' : 'hwy', extra: true });
+  }
 }

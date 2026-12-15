@@ -158,6 +158,28 @@ export function cargoShip(K, x, z, ang, s = 1) {
   box(K, f, 'plaster_white', .16 * s, .22, .26 * s, -.66 * s, .12, 0); box(K, f, '#3a4a58', .17 * s, .03, .27 * s, -.66 * s, .28, 0);
   for (let i = 0; i < 5; i++) for (let k = 0; k < 2; k++) panel(K, f, C[(i * 2 + k) % 3], .22 * s, .07, .26 * s, (-.4 + i * .25) * s, .12 + k * .07, 0, 0);
 }
+// the container yard behind the quay: in the strip the town keeps clear along the waterfront (no houses there), off its
+// streets and the wharves' approaches, blocks of stacked boxes in rows along the shore, a few trucks and a straddle carrier
+function yard(W, s, K, o, dec, cands, piers) {
+  const P = s.plan, [hx, hz] = s.shore.dir, l = Math.hypot(hx, hz) || 1, ux = hx / l, uz = hz / l, ang = Math.atan2(uz, ux), R = o.R, used = [];
+  const C = ['modern_container_red', 'modern_container_blue', 'modern_container_green', 'modern_container_blue'];
+  for (const [cx, cz] of s.units) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    const x = cx + (i + .5) / 3, z = cz + (j + .5) / 3;
+    if (W.isWater(x, z) || !W.isWater(x + ux * .95, z + uz * .95) || W.isWater(x + ux * .28, z + uz * .28) || W.riverDist(x, z) < .3) continue;
+    const k = P.li(x, z); if (k < 0 || P.sd[k] < .1 || P.din(x, z) < .12) continue;
+    if (piers.some((p) => Math.hypot(p[0] - x, p[1] - z) < .75) || W.isTaken(x, z, .2) || used.some(([a, b]) => Math.hypot(a - x, b - z) < .3)) continue;
+    used.push([x, z]); W.taken.push([x, z, .15]);
+    const f = new Frame(x, o.y0, z, -ang), r = R();
+    box(K, f, 'modern_asphalt', .345, .012, .345, 0, -.05, 0);
+    if (r < .8) for (const rx of [-.09, 0, .09]) { if (R() < .15) continue; const n = 1 + Math.floor(R() * 3); for (let h = 0; h < n; h++) panel(K, f, C[Math.floor(R() * C.length)], .3, .075, .075, rx, -.04 + h * .075, (R() - .5) * .015, Math.PI / 2); }
+    else if (r < .94) { const t = f.sub(0, 0, 0, Math.PI / 2 + (R() - .5) * .2);   // a truck: cab, chassis and one box on the trailer
+      box(K, t, 'modern_car_paint#' + ['e8e4d8', 'b8402e', '3a5a8a'][Math.floor(R() * 3)], .07, .07, .075, .15, -.04, 0); box(K, t, '#28323a', .01, .03, .065, .186, .0, 0);
+      box(K, t, 'iron', .26, .02, .06, -.04, -.035, 0); panel(K, t, C[Math.floor(R() * C.length)], .25, .07, .07, -.04, -.015, 0);
+      for (const sx of [.15, -.02, -.12]) for (const sz of [-1, 1]) box(K, t, '#16161a', .035, .03, .012, sx, -.05, sz * .035); }
+    else { for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(K, f, '#e8c040', .02, .24, .02, sx * .1, -.05, sz * .13);   // a straddle carrier over a box
+      for (const sx of [-1, 1]) box(K, f, '#e8c040', .02, .03, .3, sx * .1, .17, 0); box(K, f, '#e8c040', .22, .04, .04, 0, .19, -.12); panel(K, f, C[Math.floor(R() * C.length)], .075, .075, .3, 0, -.04, 0); }
+  }
+}
 function lamp(K, F) { cyl(K, F, 'iron', .008, .006, .28, 0, -.05, 0, 4); box(K, F, 'iron', .012, .01, .07, 0, .22, .03); box(K, F, '#e8e0c0!e', .03, .012, .03, 0, .21, .06); }
 export const MODERN = {
   name: 'modern', roofs: () => 'modern_shingles_grey', house: mHouse, hW: [.6, .6, .6, .6, .6], hD: [.6, .6, .6, .6, .6], lot, zoneOf, lamp,
@@ -165,5 +187,5 @@ export const MODERN = {
   church: (K, F, w, d, big, rank, winter) => mChurch(K, F, w, d, big, rank, winter),
   hall: (K, F, w, d, winter) => townHall(K, F, w, d, winter),
   walls: null, noWalls: true, centre, stalls: false, plaza: 'paved', windmill: false, turbine: windTurbine, watermill: false, lighthouse: true, stoneKey: 'concrete', millRoof: 'modern_roof_flat',
-  harbour, ship: cargoShip, farm: 'modern',
+  harbour, yard, ship: cargoShip, farm: 'modern',
 };

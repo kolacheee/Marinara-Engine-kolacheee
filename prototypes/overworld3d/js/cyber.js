@@ -28,7 +28,8 @@ function techRoof(K, F, w, d, y, R) {
 // a megablock tower: facade of lit windows, a plinth of shopfronts and neon, sometimes a skybridge stub or a setback
 export function megablock(K, F, w, d, storeys, R) {
   const h = storeys * SH, fk = mega(R); box(K, F, '#2a3038', w + .02, SH * .9, d + .02, 0, -.05, 0);
-  box(K, F, fk, w, h, d, 0, SH * .85 - .05, 0); uvShift(K, fk, Math.floor(R() * 8) / 8, Math.floor(R() * 10) / 10);   // each tower shows another part of the facade techRoof(K, F, w, d, h + SH * .85 - .05, R);
+  box(K, F, fk, w, h, d, 0, SH * .85 - .05, 0); uvShift(K, fk, Math.floor(R() * 8) / 8, Math.floor(R() * 10) / 10);   // each tower shows another part of the facade
+  techRoof(K, F, w, d, h + SH * .85 - .05, R);
   for (const sz of [1, -1]) if (R() < .85) sign(K, F, R, (R() - .5) * w * .5, .02, sz * (d / 2 + .02), sz < 0 ? Math.PI : 0, .9 + R() * .3);
   for (let k = 0; k < 1 + Math.floor(R() * 3); k++) if (R() < .7) blade(K, F, R, (R() < .5 ? 1 : -1) * (w / 2 + .02), SH + h * R() * .6, d / 2 - .1 - R() * d * .5);
   if (R() < .5) sign(K, F, R, (R() - .5) * w * .3, SH + h * (.2 + R() * .5), d / 2 + .012, 0, 1.1);
@@ -86,6 +87,19 @@ function centre(K, F) {   // a holo column in the plaza
   box(K, F, '#2a3038', .26, .06, .26, 0, -.05, 0); cyl(K, F, 'iron', .02, .02, .5, 0, 0, 0, 6);
   for (let i = 0; i < 4; i++) { const g = F.sub(0, 0, 0, i * Math.PI / 2); panel(K, g, NEON[i] + '!n', .24, .12, .006, 0, .3, .03); }
 }
+// night market: street-food kiosks (a steel box with a lit counter, a hinged awning, a small neon sign, stools), vending
+// machines and steaming carts between them
+function kiosk(K, F, i, R) {
+  box(K, F, i % 2 ? '#2a3038' : '#3a2a34', .26, .15, .14, 0, -.05, -.02);
+  box(K, F, '#7affff!c', .24, .012, .01, 0, .07, .052); box(K, F, 'iron', .28, .012, .06, 0, .09, .06);
+  box(K, F, 'corr_grey', .3, .012, .14, 0, .2, .07, 0); for (const sx of [-1, 1]) box(K, F, 'iron', .01, .25, .01, sx * .13, -.05, .13);
+  panel(K, F, NEON[(i + Math.floor(R() * 3)) % NEON.length] + '!n', .2, .08, .01, 0, .21, -.02);
+  for (const sx of [-1, 1]) if (R() < .7) { cyl(K, F, 'iron', .006, .006, .06, sx * .07, -.05, .14, 4); cyl(K, F, '#8a2a3a', .02, .02, .012, sx * .07, .01, .14, 6); }
+}
+function marketFill(K, F, i, R) {
+  if (i % 2 === 0) { box(K, F, '#c8ccd0', .08, .18, .06, 0, -.05, 0); box(K, F, (R() < .5 ? '#ff4aa0' : '#4affc0') + '!c', .06, .1, .005, 0, .03, .031); }
+  else { box(K, F, 'iron', .12, .07, .08, 0, -.02, 0); for (const sx of [-1, 1]) cyl(K, F, '#1a1a1c', .02, .02, .01, sx * .05, -.05, .045, 6); box(K, F, '#ff8a3a!c', .05, .01, .05, 0, .05, 0); }
+}
 function lamp(K, F) { cyl(K, F, 'iron', .007, .005, .3, 0, -.05, 0, 4); box(K, F, 'iron', .01, .01, .08, 0, .24, .035); box(K, F, '#7affff!c', .03, .01, .03, 0, .23, .07); }
 
 function nHouse(K, F, w, d, storeys, c) {
@@ -104,7 +118,7 @@ export function urbanBlock(K, F, kind, R) {
   else if (kind === 'industry') { factory(K, F.sub(0, 0, -.25, 0), 1.3, .6, R); if (R() < .6) for (let i = 0; i < 3; i++) panel(K, F, CONT[i % 3], .3, .08, .08, -.4 + i * .32, -.05, .5); }
 }
 export const CYBER = {
-  name: 'neon', roofs: () => 'cyber_roof_tech', house: nHouse, hW: [.55, .5, .55, .6, .62], hD: [.55, .5, .6, .62, .64], noWalls: true, stalls: false, skyway: true,
+  name: 'neon', roofs: () => 'cyber_roof_tech', house: nHouse, hW: [.55, .5, .55, .6, .62], hD: [.55, .5, .6, .62, .64], noWalls: true, stalls: 'market', stall: kiosk, stallSize: [.3, .22], marketFill, skyway: true,
   castle: (K, F, sz, big, rank) => arcology(K, F, sz, big, fR(F)),
   church: (K, F, w, d, big, rank, winter) => holoTower(K, F, w, d, big, rank, winter),
   hall: (K, F, w, d, winter) => capsuleHotel(K, F, w, d, winter, fR(F)),

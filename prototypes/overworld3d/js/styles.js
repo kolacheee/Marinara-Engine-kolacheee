@@ -61,7 +61,12 @@ function eHouse(K, F, w, d, storeys, c) {
   const n = Math.max(2, Math.round(w / .18));
   for (let i = 1; i < n; i++) box(K, F, RED, .025, sh - .02, .02, -w / 2 + i * w / n, .01, d / 2 + .004);
   box(K, F, REDD, .1, .16, .015, 0, .01, d / 2 + .008);
+  // paper-lattice windows between the front posts either side of the door, warm after dark
+  for (let i = 0; i < n; i++) { const x = -w / 2 + (i + .5) * w / n; if (Math.abs(x) < .08) continue; box(K, F, ((i * 5 + c.seed) % 4) < 3 ? '#3a2e24!e' : '#2a2a30', w / n * .6, .11, .012, x, .06, d / 2 + .006); }
   windows(K, F, w, -.03, storeys, sh, -d / 2 - .005, Math.max(1, Math.round(w / .3)), c.seed);
+  for (const sx of [-1, 1]) box(K, F, ((c.seed + (sx > 0 ? 1 : 0)) % 3) ? '#3a2e24!e' : '#2a2a30', .012, .09, d * .4, sx * (w / 2 + .006), .07, 0);   // side windows
+  // red paper lanterns hanging from the front eaves, just outside the roof's edge
+  if (c.R() < .75) for (const sx of [-1, 1]) if (sx < 0 || c.R() < .75) hangLantern(K, F, sx * (w / 2 - .03), h - .02, d / 2 + .13, 1.45);
   if (storeys > 1) { for (let s = 1; s < storeys; s++) eSkirt(K, F, c.roof, w, d, s * sh + .01, c.winter, .045); windows(K, F, w, sh - .03, storeys - 1, sh, d / 2 + .005, Math.max(1, Math.round(w / .22)), c.seed + 1); }
   eRoof(K, F, c.R() < .4 ? 'roof_etile_dark' : c.roof, w, d, h, c.winter, .06);
 }
@@ -113,34 +118,152 @@ function eWalls(W, s, K, o, P, gates, nearGate) {
   for (const g of gates) { const a = P[(g - 2 + n) % n], b = P[(g + 2) % n], [x, z] = P[g], ang = Math.atan2(b[1] - a[1], b[0] - a[0]), f = new Frame(x, W.heightAt(x, z) - .05, z, -ang);
     for (const sx of [-1, 1]) box(K, f, 'greybrick', .3, wh + .1, .36, sx * .3, 0, 0);
     box(K, f, 'greybrick', .9, .14, .36, 0, wh - .04, 0); box(K, f, RED, .6, .24, .26, 0, wh + .1, 0); eSkirt(K, f, 'roof_etile', .6, .26, wh + .2, o.winter, .08);
-    box(K, f, RED, .44, .16, .2, 0, wh + .3, 0); eRoof(K, f, 'roof_etile', .44, .2, wh + .46, o.winter, .1); box(K, f, '#1c1816', .28, .02, .36, 0, 0, 0); }
+    box(K, f, RED, .44, .16, .2, 0, wh + .3, 0); eRoof(K, f, 'roof_etile', .44, .2, wh + .46, o.winter, .1); box(K, f, '#1c1816', .28, .02, .36, 0, 0, 0);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) hangLantern(K, f, sx * .2, wh + .22, sz * .25, 1.2); }
 }
 function paifang(K, F, winter) {
   for (const sx of [-1, 1]) cyl(K, F, RED, .03, .03, .42, sx * .2, 0, 0, 6);
   box(K, F, RED, .5, .05, .05, 0, .32, 0); box(K, F, '#2a5a50', .3, .06, .03, 0, .25, 0); eRoof(K, F, 'roof_etile', .5, .06, .42, winter, .05);
 }
 
+// a red paper lantern on a short cord from y (its top) down: glows in its own colour at night
+const LANT = ['#f0401c!c', '#f0401c!c', '#ff7a2a!c'];
+function hangLantern(K, F, x, y, z, s = 1, k = 0) {
+  box(K, F, '#2a1a14', .005, .04 * s, .005, x, y - .04 * s, z);
+  cyl(K, F, LANT[k % 3], .02 * s, .02 * s, .045 * s, x, y - .085 * s, z, 6);
+  box(K, F, '#2a1a14', .03 * s, .008 * s, .03 * s, x, y - .045 * s, z); box(K, F, '#2a1a14', .03 * s, .008 * s, .03 * s, x, y - .093 * s, z);
+}
+// street lantern: a dark wooden post with an arm, a red lantern hanging from it
+// (the street loop offers a post every ~1.1 a side: keep about a third of them, by place, so streets aren't fenced with posts)
+function eLamp(K, F, all = false) {
+  const e = F.m.elements; if (!all && ((Math.floor(e[12] * 13.7) * 31 + Math.floor(e[14] * 11.3) * 17) & 7) > 2) return;
+  box(K, F, 'wood#7a5038', .02, .27, .02, 0, -.05, 0); box(K, F, 'wood#7a5038', .014, .014, .09, 0, .2, .04); hangLantern(K, F, 0, .2, .075, 1.45);
+}
+// a market stall under a peaked cloth canopy in indigo, ochre or dull red, baskets and jars on the counter, lanterns at the front
+const CANOPY = ['cloth_linen#6a7ab8', 'cloth_linen#c89a48', 'cloth_linen#a84a34', 'cloth_linen#4a5878', 'cloth_linen#8a7a50'];
+function eStall(K, F, i, R, winter) {
+  const c = CANOPY[(i + Math.floor(R() * 2)) % CANOPY.length];
+  if (i % 2) {   // a hawker's mat and low table under a big oil-paper parasol
+    box(K, F, 'roof_thatch#c8b08a', .3, .008, .24, 0, -.045, 0); box(K, F, 'wood#7a5a40', .2, .06, .12, 0, -.04, .02);
+    for (let k = 0; k < 3; k++) cyl(K, F, 'wood#c8a060', .03, .034, .03, -.07 + k * .07, .02, .02, 7);
+    for (const [x, z] of [[-.12, -.07], [.12, -.08]]) cyl(K, F, 'clay', .03, .026, .07, x, -.04, z, 7);
+    cyl(K, F, 'wood#4a3020', .007, .007, .3, -.02, -.05, -.02, 4);
+    spire(K, F, SNOW(winter, c), .23, .07, -.02, .23, -.02, 12); spire(K, F, '#2a1a14', .02, .03, -.02, .3, -.02, 6);
+    hangLantern(K, F, .17, .25, .1, 1, i); if (R() < .5) hangLantern(K, F, -.19, .25, -.08, 1, i + 1);
+    return;
+  }
+  box(K, F, 'wood#8a6a4a', .26, .09, .14, 0, 0, .02); box(K, F, 'wood#5a4030', .28, .015, .16, 0, .09, .02);
+  for (let k = 0; k < 3; k++) { const x = -.08 + k * .08; if (R() < .5) cyl(K, F, 'wood#c8a060', .028, .032, .03, x, .105, .03, 7); else box(K, F, ['#b86a30', '#6a8a3a', '#d8c8a0', '#8a3a2a'][Math.floor(R() * 4)], .05, .03, .05, x, .105, .03); }
+  cyl(K, F, 'clay', .03, .025, .07, .17, 0, .1, 7);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(K, F, 'wood#4a3020', .014, .27, .014, sx * .14, 0, sz * .11);
+  frustum(K, F, SNOW(winter, c), .38, .3, .38, .02, .26, .34);                                   // a ridge tent over the stall
+  box(K, F, c.replace(/#.*/, '#7a3a2a'), .38, .03, .005, 0, .23, .15);                             // a valance along the front
+  hangLantern(K, F, -.17, .25, .15, 1.1, i); hangLantern(K, F, .17, .25, .15, 1.1, i + 1);
+}
+// between the stalls: a lantern pole strung with two lanterns, or jars and baskets stacked for sale
+function eMarketFill(K, F, i, R) {
+  if (i % 2 === 0) { box(K, F, 'wood#4a3020', .02, .46, .02, 0, 0, 0); box(K, F, 'wood#4a3020', .2, .015, .015, 0, .42, 0); hangLantern(K, F, -.08, .42, 0, 1, i); hangLantern(K, F, .08, .42, 0, 1, i + 1); }
+  else { for (let k = 0; k < 3; k++) cyl(K, F, 'clay', .035, .03, .08, (k - 1) * .07, 0, (k % 2) * .05, 7); cyl(K, F, 'wood#c8a060', .04, .045, .04, .02, 0, -.07, 7); }
+}
+// the market gate: a three-bay paifang over the street into the square, lanterns under its eaves
+function marketGate(K, F, winter) {
+  for (const sx of [-1, 1]) { cyl(K, F, RED, .03, .03, .55, sx * .3, 0, 0, 6); box(K, F, 'greybrick', .08, .06, .08, sx * .3, 0, 0); }
+  box(K, F, RED, .72, .05, .05, 0, .44, 0); box(K, F, '#2a5a50', .3, .08, .03, 0, .34, 0); box(K, F, '#c8a040', .2, .04, .035, 0, .36, 0);
+  eRoof(K, F, 'roof_etile', .72, .08, .55, winter, .06);
+  for (const sx of [-1, 1]) hangLantern(K, F, sx * .17, .43, 0, 1.1, sx > 0 ? 1 : 0);
+}
+// a jetty of dark planks on posts, a lantern post at its end
+function ePier(K, F, L, back, R, rank, i) {
+  box(K, F, 'board#b89a78', L + back, .035, .2, (L - back) / 2, .1, 0);
+  for (let t = .15; t < L; t += .3) for (const sz of [-1, 1]) cyl(K, F, 'wood#4a3424', .02, .02, .55, t, -.4, sz * .1, 5);
+  for (let t = .4; t < L; t += .6) for (const sz of [-1, 1]) cyl(K, F, 'wood#3a2a1e', .015, .015, .08, t, .13, sz * .09, 5);   // mooring bollards
+  eLamp(K, F.sub(L - .06, .18, .08, 0), true);
+}
+// sampan: a low flat hull, an arched mat roof amidships, a sculling oar; now and then a fishing junk with one batten sail
+const MAT = 'roof_thatch#c8b08a';
+function sampan(K, x, z, ang, size = 1, sail = false, seed = 0) {
+  const F = new Frame(x, -.03, z, -ang), len = .6 * size, beam = .17 * size;
+  K.push('wood#7a5a40', F.apply(hullGeo(len, beam, .07 * size)));
+  box(K, F, 'board#9a8060', len * .7, .01, beam * .7, 0, .07 * size, 0);
+  if (sail && seed % 3 === 0) { battenSail(K, F.sub(len * .05, .07 * size, 0, .3), .22 * size, .32 * size, 'cloth_linen#b8784a'); return; }
+  const g = new THREE.CylinderGeometry(beam * .48, beam * .48, len * .38, 8, 1, true, 0, Math.PI); g.rotateZ(Math.PI / 2); g.translate(-len * .05, .07 * size, 0);
+  K.push(MAT, F.apply(g));
+  box(K, F, 'wood#4a3424', len * .4, .008, .012, -len * .55, .08 * size, 0, .25);   // the yuloh off the stern
+}
+// a junk: a deep hull with a high stern castle, three masts of ochre and rust batten sails
+function junk(K, x, z, ang, s = 1) {
+  const F = new Frame(x, -.05, z, -ang), len = 1.2 * s, beam = .36 * s;
+  K.push('wood#5a3e2a', F.apply(hullGeo(len, beam, .18 * s)));
+  box(K, F, 'board#9a8060', len * .75, .015, beam * .7, 0, .18 * s, 0);
+  box(K, F, 'wood#6a4a30', len * .22, .1 * s, beam * .72, -len * .36, .18 * s, 0); box(K, F, RED, len * .23, .012, beam * .74, -len * .36, .28 * s, 0);
+  box(K, F, 'wood#6a4a30', len * .12, .05 * s, beam * .5, len * .36, .18 * s, 0);
+  const SAILS = ['cloth_linen#b8784a', 'cloth_linen#a85a3a', 'cloth_linen#c89a60'];
+  [[-.18, .62, .34], [.08, .8, .42], [.32, .5, .28]].forEach(([mx, h, w], k) => battenSail(K, F.sub(mx * len, .18 * s, 0, .35), w * s, h * s, SAILS[k]));
+}
+// a mast with a batten sail: a stiff fan of panels across dark battens, swung a little off the keel line by the sub-frame
+function battenSail(K, F, w, h, key) {
+  cyl(K, F, 'wood#3a2a1e', .008, .006, h + .1, 0, 0, 0, 4);
+  box(K, F, key, w, h * .82, .01, -w * .4, h * .15, 0);
+  for (let k = 0; k <= 5; k++) box(K, F, '#2a1e16', w + .02, .01, .016, -w * .4, h * .15 + k * h * .82 / 5 - .005, 0);
+}
+// the hull shared with decor.js's boats (re-built here to keep styles independent of decor)
+function hullGeo(len, beam, depth) {
+  const sh = new THREE.Shape(); sh.moveTo(-len / 2, -beam * .4); sh.quadraticCurveTo(-len * .1, -beam * .55, len * .25, -beam * .45); sh.quadraticCurveTo(len * .45, -beam * .25, len / 2, -beam * .1);
+  sh.lineTo(len / 2, beam * .1); sh.quadraticCurveTo(len * .45, beam * .25, len * .25, beam * .45); sh.quadraticCurveTo(-len * .1, beam * .55, -len / 2, beam * .4); sh.lineTo(-len / 2, -beam * .4);
+  const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false }); g.rotateX(Math.PI / 2); g.translate(0, depth, 0);
+  const p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) < depth / 2) { p.setX(i, p.getX(i) * .85); p.setZ(i, p.getZ(i) * .55); }
+  g.computeVertexNormals(); return g;
+}
+// harbour light: a brick watchtower with a pavilion on top, a lantern burning inside
+function eLighthouse(K, F, winter) {
+  box(K, F, 'greybrick', .4, .08, .4, 0, -.05, 0); box(K, F, 'greybrick', .3, .8, .3, 0, 0, 0);
+  for (let k = 0; k < 3; k++) box(K, F, '#2a2a30', .06, .1, .01, 0, .15 + k * .22, .155);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(K, F, RED, .018, .018, .2, sx * .12, .8, sz * .12, 6);
+  box(K, F, '#ff9a4a!c', .12, .1, .12, 0, .84, 0); eRoof(K, F, 'roof_etile', .3, .3, 1.0, winter, .08);
+}
+
 // ======================= scrap =======================
 const SHEETS = ['corr_rust', 'corr_rust', 'corr_grey', 'corr_blue', 'board', 'concrete'];
+// weathering: sheets and concrete come out dulled and dirtied by a tint, half the time
+const GRIME = ['', '#c8b8a0', '#b8a890', '#c0b098', '#a89c88'];
+const grimy = (k, R) => k + (k === 'concrete_dark' ? '' : GRIME[Math.floor(R() * GRIME.length)]);
+const TARPS = ['cloth_linen#6a8ab8', 'cloth_teal#8aa098', 'cloth_linen#b89a68', 'cloth_linen#7a8a5a', 'cloth_red#b07a60', 'cloth_linen#c88a48'];
+// rust runs and soot down a wall face at z (front +, back -)
+function streaks(K, F, w, h, z, R, key = '#4a3020') { const n = 1 + Math.floor(R() * 3); for (let i = 0; i < n; i++) box(K, F, key, .015 + R() * .02, h * (.3 + R() * .5), .006, (R() - .5) * w * .85, -.05 + h * (.15 + R() * .1), z); }
+// a heap of broken concrete and sheet at a wall's foot
+function rubble(K, F, x, z, R, n = 3, key = 'concrete') {
+  for (let i = 0; i < n; i++) { const g = new THREE.DodecahedronGeometry(.03 + R() * .04, 0); g.scale(1.3, .6, 1); g.translate(x + (R() - .5) * .14, -.04, z + (R() - .5) * .1); K.push(i % 3 === 2 ? 'corr_rust' : key, F.apply(g)); }
+}
 function sHouse(K, F, w, d, storeys, c) {
   const R = c.R;
   if (storeys >= 2 && R() < .55) {  // an old concrete block, patched: dark empty windows, a sheet-metal shack on its roof
-    const h = storeys * .26 + .02; box(K, F, R() < .5 ? 'concrete' : 'concrete_dark', w, h, d, 0, -.05, 0);
-    for (let s = 0; s < storeys; s++) for (let i = 0; i < Math.round(w / .16); i++) for (const sz of [1, -1]) { const lit = ((i * 7 + s * 13 + c.seed) % 6) === 0;
-      box(K, F, lit ? '#3a2e24!e' : '#16161a', .07, .1, .015, -w / 2 + (i + .5) * w / Math.round(w / .16), -.05 + s * .26 + .1, sz * (d / 2 + .004)); }
-    if (R() < .6) { box(K, F, SHEETS[Math.floor(R() * 4)], w * .45, .16, d * .5, w * .2, h - .05, -d * .15); leanto(K, F, 'corr_grey', w * .5, d * .55, h + .11, .04, w * .2, -d * .15); }
+    const h = storeys * .26 + .02, ck = grimy(R() < .5 ? 'concrete' : 'concrete_dark', R); box(K, F, ck, w, h, d, 0, -.05, 0);
+    const nw = Math.round(w / .16);
+    for (let s = 0; s < storeys; s++) for (let i = 0; i < nw; i++) for (const sz of [1, -1]) { const lit = ((i * 7 + s * 13 + c.seed) % 6) === 0, x = -w / 2 + (i + .5) * w / nw, y = -.05 + s * .26 + .1;
+      if (!lit && R() < .2) { box(K, F, 'board', .085, .11, .015, x, y - .005, sz * (d / 2 + .004)); continue; }                          // boarded up
+      box(K, F, lit ? '#3a2e24!e' : '#16161a', .07, .1, .015, x, y, sz * (d / 2 + .004));
+      if (R() < .35) box(K, F, '#5a5048', .03, .12, .006, x + (R() - .5) * .03, y - .12, sz * (d / 2 + .007)); }                        // stains under the sills
+    streaks(K, F, w, h, d / 2 + .008, R, '#4a4038'); streaks(K, F, w, h, -d / 2 - .008, R, '#4a4038');
+    if (R() < .6) { box(K, F, grimy(SHEETS[Math.floor(R() * 4)], R), w * .45, .16, d * .5, w * .2, h - .05, -d * .15); leanto(K, F, 'corr_grey', w * .5, d * .55, h + .11, .04, w * .2, -d * .15); }
+    else if (R() < .6) leanto(K, F, TARPS[Math.floor(R() * TARPS.length)], w * .6, d * .5, h - .04, .02, (R() - .5) * w * .3, (R() - .5) * d * .3);   // a tarp over a hole in the roof
     if (R() < .5) cyl(K, F, 'corr_grey', .06, .06, .12, -w * .3, h - .05, d * .2, 8);
+    if (R() < .4) { box(K, F, 'iron', .006, .06, .006, w * .35, h - .05, -d * .3); const g = new THREE.SphereGeometry(.05, 7, 3, 0, 6.283, 0, 1.1); g.rotateX(-.8); g.translate(w * .35, h + .03, -d * .3); K.push('#b8b4a8', F.apply(g)); }  // a dish
+    if (R() < .7) rubble(K, F, (R() - .5) * w * .7, d / 2 + .08, R, 3 + Math.floor(R() * 3), ck);
     return;
   }
-  const h = .24 + (storeys > 1 ? .1 : 0), key = SHEETS[Math.floor(R() * SHEETS.length)];
+  const h = .24 + (storeys > 1 ? .1 : 0), key = grimy(SHEETS[Math.floor(R() * SHEETS.length)], R);
   box(K, F, key, w, h, d, 0, -.05, 0);
+  streaks(K, F, w, h, d / 2 + .009, R);
   // patches of other sheets on the walls
   if (R() < .6) box(K, F, SHEETS[Math.floor(R() * 4)], w * .35, h * .5, .01, (R() - .5) * w * .4, -.02, d / 2 + .006);
   box(K, F, '#1a1614', .09, .15, .012, (R() - .5) * w * .5, -.05, d / 2 + .007);
   if (R() < .7) box(K, F, ((c.seed * 3) % 5) < 2 ? '#3a2e24!e' : '#16161a', .07, .06, .012, w * .25, .07, d / 2 + .007);
   // a lean-to roof of corrugated sheet, sometimes with a tarp on it
-  const rk = R() < .7 ? 'corr_rust' : 'corr_grey'; leanto(K, F, c.winter ? 'roof_snow' : rk, w + .08, d + .1, h - .05, .08);
-  if (R() < .35) leanto(K, F, R() < .5 ? 'cloth_teal' : 'cloth_linen', w * .4, d * .5, h - .02, .04, (R() - .5) * w * .3, 0);
+  const rk = grimy(R() < .7 ? 'corr_rust' : 'corr_grey', R); leanto(K, F, c.winter ? 'roof_snow' : rk, w + .08, d + .1, h - .05, .08);
+  if (!c.winter) for (let k = 0; k < (R() < .6 ? 1 : 2); k++) leanto(K, F, grimy(SHEETS[Math.floor(R() * 4)], R), w * (.18 + R() * .15), d + .1, h - .05 + .008 * (k + 1), .08, (R() - .5) * w * .6);   // patched with odd sheets
+  if (R() < .45) leanto(K, F, TARPS[Math.floor(R() * TARPS.length)], w * (.35 + R() * .3), d * .55, h - .02, .04, (R() - .5) * w * .3, (R() - .5) * d * .2);
+  if (R() < .3) for (let i = 0; i < 2; i++) box(K, F, 'iron', .04, .025, .04, (R() - .5) * w * .7, h + .02, (R() - .5) * d * .6);      // tyres and junk weighing the roof down
+  if (R() < .45) rubble(K, F, (R() < .5 ? -1 : 1) * (w / 2 + .05), (R() - .5) * d * .6, R, 2 + Math.floor(R() * 2), 'corr_grey');
   // yard clutter: a barrel, a crate, a pipe chimney
   if (R() < .5) cyl(K, F, R() < .5 ? 'corr_rust' : 'corr_blue', .04, .04, .1, w / 2 + .07, -.05, d / 2 - .05, 7);
   if (R() < .3) box(K, F, 'board', .08, .07, .08, -w / 2 - .06, -.05, d / 2 - .06);
@@ -189,6 +312,52 @@ function sWalls(W, s, K, o, P, gates, nearGate) {
     box(K, f, 'beam', .04, .6, .04, -.24, 0, .1); box(K, f, 'beam', .04, .6, .04, .24, 0, .1); box(K, f, 'board', .55, .08, .03, 0, .5, .1); }
 }
 
+// ---- scrap market: stalls of poles and tarps over a plank on drums, oil-drum fires and crates between them
+function sStall(K, F0, i, R, winter) {
+  const F = F0.sub((R() - .5) * .06, 0, (R() - .5) * .06, (R() - .5) * .5), t = TARPS[(i + Math.floor(R() * 3)) % TARPS.length];   // set down any old how
+  box(K, F, grimy(SHEETS[Math.floor(R() * 4)], R), .34, .3, .015, 0, -.05, -.12, (R() - .5) * .06);                                  // a sheet propped up behind
+  for (const sx of [-1, 1]) box(K, F, 'beam', .018, .24 + (R() - .5) * .03, .018, sx * .15, -.05, .13, (R() - .5) * .15);
+  leanto(K, F, winter ? 'roof_snow' : t, .38, .3, .17, .08, (R() - .5) * .03, .01);                                                  // the tarp, sagging to the front
+  for (const sx of [-1, 1]) cyl(K, F, R() < .5 ? 'corr_rust' : 'corr_blue', .035, .035, .08, sx * .09, 0, .06, 7);                  // drums under a plank counter
+  box(K, F, 'board', .3, .015, .1, 0, .08, .06, (R() - .5) * .08);
+  for (let k = 0; k < 3; k++) box(K, F, ['#6a7040', '#8a2a20', '#5a5a58', '#a89060'][Math.floor(R() * 4)], .04, .03 + R() * .02, .035, -.09 + k * .09, .095, .06);   // cans, jerrycans, parts
+  box(K, F, 'board', .09, .08, .09, .23, 0, -.02, R()); if (R() < .6) box(K, F, 'board#a89878', .07, .06, .07, .23, .08, -.02, R());
+  if (R() < .5) for (let k = 0; k < 2 + Math.floor(R() * 2); k++) cyl(K, F, '#1c1c1e', .04, .04, .025, -.23, k * .025, -.02, 8);
+  if (R() < .3) fireDrum(K, F, -.22, .14);
+}
+function fireDrum(K, F, x = 0, z = 0) {
+  cyl(K, F, 'corr_rust#a08070', .04, .038, .1, x, 0, z, 7); box(K, F, '#ff5a18!c', .055, .015, .055, x, .1, z);
+  const g = new THREE.ConeGeometry(.028, .09, 5); g.translate(x, .15, z); K.push('#ffa030!c', F.apply(g));
+  const h = new THREE.ConeGeometry(.016, .06, 4); h.translate(x + .01, .19, z); K.push('#ffd060!c', F.apply(h));
+}
+function sMarketFill(K, F, i, R) {
+  if (i % 3 !== 1) { fireDrum(K, F); for (const a of [0, 2.2, 4.1]) if (R() < .6) box(K, F, 'board', .05, .04, .05, Math.cos(a) * .1, 0, Math.sin(a) * .1); }     // a fire with crates to sit on
+  else { box(K, F, 'board', .1, .08, .1, 0, 0, 0, R()); box(K, F, 'board#a89878', .08, .07, .08, .01, .08, 0, R()); if (R() < .5) box(K, F, 'corr_blue', .08, .06, .08, .1, 0, .02, R()); }
+}
+// salvage in the yards and gaps the houses left inside the fence: car hulks, water tanks on stands, garden plots behind
+// scrap fences, scrap heaps, tyre stacks
+function sFill(W, s, K, o, dec) {
+  const { R, M } = o, n = 10 + o.rank * 9; let made = 0;
+  const KINDS = [['wreck', .44, .24], ['wreck', .44, .24], ['tank', .3, .3], ['garden', .62, .44], ['garden', .5, .5], ['heap', .34, .3], ['tyres', .16, .16], ['bus', .95, .3]];
+  for (let t = 0; t < 900 && made < n; t++) {
+    const a = R() * 6.283, r = .6 + R() * (2.2 + o.rank * 1.6), x = M[0] + Math.cos(a) * r, z = M[1] + Math.sin(a) * r, [kind, w, d] = KINDS[Math.floor(R() * KINDS.length)], ang = (s.plan.mainAng || 0) + (R() < .5 ? 0 : Math.PI / 2) + (kind === 'wreck' ? (R() - .5) * .8 : 0);
+    const loose = kind === 'wreck' || kind === 'tyres';   // hulks and tyres may stand half in the street; all of it up to the fence
+    if (!dec.fits(x, z, w, d, ang, .03, loose ? -.1 : .04, .2)) continue;
+    dec.mark(x, z, w, d, ang, .03); made++;
+    const f = new Frame(x, o.y0, z, -ang);
+    if (kind === 'wreck' || kind === 'bus') { wreck(K, f.sub(0, -.04, 0, 0), R, kind === 'bus'); if (R() < .5) rubble(K, f, (R() - .5) * w, d / 2, R, 2, 'corr_rust'); }
+    else if (kind === 'tank') { for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(K, f, 'beam', .025, .22, .025, sx * .09, -.05, sz * .09); box(K, f, 'board', .24, .02, .24, 0, .17, 0);
+      cyl(K, f, R() < .5 ? 'corr_grey#b0a898' : 'corr_blue#a8a090', .11, .11, .2, 0, .19, 0, 10); cyl(K, f, 'iron', .008, .008, .25, .1, -.05, .08, 4); }
+    else if (kind === 'garden') { box(K, f, '#5a4630', w - .04, .02, d - .04, 0, -.045, 0);
+      for (let k = 0; k < Math.floor((d - .08) / .08); k++) for (let j = 0; j < Math.floor((w - .08) / .07); j++) if (R() < .85) box(K, f, R() < .7 ? '#5a7a34' : '#7a8a3a', .045, .03 + R() * .03, .035, -w / 2 + .07 + j * .07, -.03, -d / 2 + .08 + k * .08);
+      for (const [px, pz, pw, pd] of [[0, -d / 2, w, .015], [-w / 2, 0, .015, d], [w / 2, 0, .015, d]]) box(K, f, SHEETS[Math.floor(R() * 5)], pw, .1 + R() * .04, pd, px, -.05, pz);
+      if (R() < .6) cyl(K, f, 'corr_rust', .03, .03, .07, w / 2 - .05, -.03, d / 2 - .05, 6); }
+    else if (kind === 'heap') { for (let i = 0; i < 7; i++) { const g = new THREE.DodecahedronGeometry(.05 + R() * .05, 0); g.scale(1.4, .7, 1); g.translate((R() - .5) * w * .7, -.03 + (i > 4 ? .04 : 0), (R() - .5) * d * .7); K.push(SHEETS[Math.floor(R() * 6)], f.apply(g)); }
+      cyl(K, f, '#1a1a1c', .04, .04, .025, w / 2 - .05, -.05, 0, 8); }
+    else for (let i = 0; i < 3 + Math.floor(R() * 3); i++) cyl(K, f, '#1c1c1e', .045, .045, .028, (R() - .5) * .02, -.05 + i * .028, (R() - .5) * .02, 8);
+  }
+}
+
 // ---- the style records settlements.js and decor.js ask for
 export const STYLES = {
   modern: MODERN,
@@ -198,7 +367,8 @@ export const STYLES = {
     castle: (K, F, sz, big, rank, winter) => palace(K, F, sz * 1.15, big, rank, winter),
     church: (K, F, w, d, big, rank, winter) => pagoda(K, F, big ? 7 : 5, big ? .5 : .38, winter),
     hall: (K, F, w, d, winter) => eHall(K, F, w, d, winter, true),
-    walls: eWalls, centre: paifang, windmill: false, lighthouse: true, stoneKey: 'greybrick', millRoof: 'roof_etile',
+    walls: eWalls, centre: paifang, windmill: false, lighthouse: eLighthouse, stoneKey: 'greybrick', millRoof: 'roof_etile',
+    stall: eStall, stallSize: [.38, .3], marketFill: eMarketFill, marketGate, lamp: eLamp, pier: ePier, boat: sampan, ship: junk,
   },
   scrap: {
     name: 'scrap', roofs: () => 'corr_rust', house: sHouse, hW: [.42, .42, .42, .44, .44], hD: [.38, .4, .44, .48, .5], gap: .06,
@@ -207,6 +377,7 @@ export const STYLES = {
     hall: (K, F, w, d, winter) => warehouse(K, F, w, d, winter),
     walls: sWalls, centre: (K, F) => { cyl(K, F, 'corr_rust', .06, .06, .12, 0, 0, 0, 8); box(K, F, '#ff9a40!e', .08, .02, .08, 0, .12, 0); },
     windmill: false, lighthouse: false, stoneKey: 'concrete', millRoof: 'corr_rust',
+    stall: sStall, stallSize: [.36, .28], marketFill: sMarketFill, fill: sFill,
   },
 };
 export { leanto, scaffoldTower, eHouse, sHouse, pagoda, paifang };

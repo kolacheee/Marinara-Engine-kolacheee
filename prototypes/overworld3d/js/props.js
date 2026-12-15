@@ -33,6 +33,69 @@ export function prepare(W) {
     f[k] = Math.round(split * 255); f[k + 1] = vert ? 255 : 0; f[k + 2] = crop() | ((r() < .5 ? 1 : 0) << 3); f[k + 3] = crop() | ((r() < .5 ? 1 : 0) << 3);
   }
   W.fields = f;
+  // wasteland: the ruins gathered into a few old-town fields (streets marked in the ground now, shells placed in build)
+  W.ruinFields = STY.styleOf(W.data.family) === 'scrap' ? planRuinFields(W) : [];
+  // modern supernatural: a cemetery, a derelict manor, a stone circle, the bog's mist; sites reserved before the trees
+  W.haunts = W.data.kit === 'modern_supernatural' ? planHaunts(W) : null;
+}
+const ownD = (W, x, z) => (W.ownDist ? W.ownDist(x, z) : 99);
+// a few old towns on the ruins look, away from the living settlements, the first along the old highway: a street grid
+// turned to the highway, shells on its blocks thinning out toward the edge
+function planRuinFields(W) {
+  const { GW, GH } = W, RU = LOOKS.indexOf('ruins'), cells = [];
+  for (let y = PAD; y < GH - PAD; y++) for (let x = PAD; x < GW - PAD; x++) if (W.cl(x, y) === RU) cells.push([x, y]);
+  if (!cells.length) return [];
+  const hwy = W.roads.filter((r) => r.broken), near = (x, z) => { let b = [99, 0]; for (const r of hwy) for (let k = 1; k < r.pts.length; k++) { const [a, c] = r.pts[k], d = Math.hypot(a - x, c - z); if (d < b[0]) b = [d, Math.atan2(c - r.pts[k - 1][1], a - r.pts[k - 1][0])]; } return b; };
+  const cand = cells.map(([x, y]) => { const cx = (x + .5) * C, cz = (y + .5) * C; let n = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (W.cl(x + dx, y + dy) === RU) n++;
+    const [hd, ha] = near(cx, cz); return { x: cx, z: cz, n, hd, ha, v: ownD(W, cx, cz) < 10 || W.isWater(cx, cz) ? -1 : n + (hd < 10 ? 10 : hd < 20 ? 4 : 0) + hash2(x, y, W.seed + 71) * 4 }; }).sort((a, b) => b.v - a.v);
+  const K = Math.max(3, Math.min(6, Math.round(cells.length / 28))), out = [], R = rng(W.seed ^ 0x7a11);
+  for (const c of cand) { if (c.v < 0 || out.length >= K) break; if (out.some((f) => Math.hypot(f.x - c.x, f.z - c.z) < 24)) continue;
+    // centre the field off the highway's carriageway, on the side the ruins lie
+    out.push({ x: c.x, z: c.z, R: 5.5 + Math.min(4, c.n * .22) + R() * 1.5, ang: c.hd < 14 ? c.ha : R() * Math.PI, sp: 2.7 + R() * .4, off: R() * 3, r: rng(strSeed(`rf${c.x},${c.z}`) ^ W.seed) }); }
+  // the old streets: a cracked band in the ground, broken up where drifts have covered it
+  for (const f of out) { const ca = Math.cos(f.ang), sa = Math.sin(f.ang), ext = f.R + 1.5;
+    for (let j = Math.max(0, Math.floor((f.z - ext) * S)); j < Math.min(W.NH, (f.z + ext) * S); j++) for (let i = Math.max(0, Math.floor((f.x - ext) * S)); i < Math.min(W.NW, (f.x + ext) * S); i++) {
+      const x = (i + .5) / S, z = (j + .5) / S, dx = x - f.x, dz = z - f.z, r = Math.hypot(dx, dz) / f.R + (vnoise(x * .3, z * .3, 141) - .5) * .5; if (r > 1.05) continue;
+      const u = dx * ca + dz * sa + f.off, v = -dx * sa + dz * ca + f.off, du = Math.abs(u - Math.round(u / f.sp) * f.sp), dv = Math.abs(v - Math.round(v / f.sp) * f.sp);
+      if (Math.min(du, dv) > .32 || vnoise(x * .45, z * .45, 142) > .68 || W.roadDist(x, z) < .5 || W.isWater(x, z) || ownD(W, x, z) < 2) continue;
+      const k = j * W.NW + i; W.street[k] = Math.min(W.street[k], 1); }
+    // the shells: two to a block, set back from the streets; wrecks and rubble left in the streets
+    f.shells = []; f.junk = [];
+    const ok = (x, z, q) => !W.isWater(x, z) && W.roadDist(x, z) > q + .55 && W.riverDist(x, z) > q && ownD(W, x, z) > 3 && !W.urb?.[Math.floor(z) * W.UW + Math.floor(x)] && !W.isTaken(x, z, q) && W.lookName(x, z) !== 'toxic_water';
+    const n = Math.ceil(f.R / f.sp) + 1;
+    for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) for (const side of [-1, 1]) {
+      const u = (a + .5) * f.sp - f.off, v = (b + .5) * f.sp - f.off + side * f.sp * .2, x = f.x + u * ca - v * sa, z = f.z + u * sa + v * ca, rr = Math.hypot(x - f.x, z - f.z) / f.R;
+      if (rr > 1 || !ok(x, z, .55)) continue;
+      if (f.r() < .95 * (1 - rr * rr * .7)) { f.shells.push([x, z, -f.ang + (f.r() - .5) * .1]); W.taken.push([x, z, .6]); }
+      else if (f.r() < .7) { f.junk.push([x, z, -f.ang, 'stub']); W.taken.push([x, z, .5]); } }
+    for (let t = 0; t < f.R * 1.6; t++) { const u = Math.round((f.r() - .5) * 2 * n) * f.sp - f.off, v = (f.r() - .5) * 2 * f.R, sw = f.r() < .5, x = f.x + (sw ? u : v) * ca - (sw ? v : u) * sa, z = f.z + (sw ? u : v) * sa + (sw ? v : u) * ca;
+      if (Math.hypot(x - f.x, z - f.z) > f.R || !ok(x, z, .3)) continue; f.junk.push([x, z, -f.ang + (sw ? Math.PI / 2 : 0) + (f.r() - .5) * .6, f.r() < .55 ? 'wreck' : 'rubble']); W.taken.push([x, z, .3]); } }
+  console.log('ruin fields', out.map((f) => `${(f.x / C - PAD).toFixed(0)},${(f.z / C - PAD).toFixed(0)}:${f.shells.length}`).join(' '));
+  return out;
+}
+// supernatural sites round the main town: on free ground (no water, ways, town units or other models) and level enough
+function planHaunts(W) {
+  const R = rng(W.seed ^ 0x6a17), out = { marks: [], mist: [] }, town = [...W.settlements].sort((a, b) => b.rank - a.rank)[0];
+  if (!town) return out;
+  const okPt = (x, z) => !W.isWater(x, z) && W.roadDist(x, z) > .7 && W.riverDist(x, z) > .7 && ownD(W, x, z) > 2.5 && !W.urb?.[Math.floor(z) * W.UW + Math.floor(x)] && !W.isTaken(x, z, .2) && !['marsh', 'mountains'].includes(W.lookName(x, z)) && !W.caves.some((c) => Math.hypot(c.x - x, c.z - z) < 3);
+  const okRect = (x, z, w, d) => { let lo = 99, hi = -99; for (let u = -w / 2; u <= w / 2 + 1e-6; u += w / 4) for (let v = -d / 2; v <= d / 2 + 1e-6; v += d / 4) { if (!okPt(x + u, z + v)) return false; const h = W.heightAt(x + u, z + v); lo = Math.min(lo, h); hi = Math.max(hi, h); } return hi - lo < .7; };
+  const lo = PAD * C + 2, hiX = W.UW - PAD * C - 2, hiZ = W.UH - PAD * C - 2;
+  const pick = (kind, w, d, score) => { let best = null, bv = -1e9;
+    for (let z = lo; z < hiZ; z += 1) for (let x = lo; x < hiX; x += 1) { const px = x + hash2(x, z, 151) * .5, pz = z + hash2(z, x, 152) * .5, v = score(px, pz); if (v <= bv || out.marks.some((m) => Math.hypot(m.x - px, m.z - pz) < 9) || !okRect(px, pz, w, d)) continue; bv = v; best = { kind, x: px, z: pz, w, d }; }
+    if (best) { out.marks.push(best); W.taken.push([best.x, best.z, Math.hypot(w, d) / 2 + .2]); } };
+  const tc = town.centre;
+  // the cemetery: just out of town by a way; the manor: the highest hill ground within reach; the circle: a lonely rise
+  pick('cemetery', 3.2, 2.4, (x, z) => { const od = ownD(W, x, z), rd = W.roadDist(x, z); return od < 3 || od > 14 ? -1e9 : -Math.abs(od - 5) - Math.abs(rd - 2) * .6 + hash2(x, z, 153); });
+  pick('manor', 2.6, 2.2, (x, z) => { const od = ownD(W, x, z), d = Math.hypot(x - tc[0], z - tc[1]); return od < 7 || d > 80 ? -1e9 : W.heightAt(x, z) * 2 - d * .03 + (W.lookName(x, z) === 'hills' ? 3 : 0); });
+  pick('circle', 2.8, 2.8, (x, z) => { const od = ownD(W, x, z), d = Math.hypot(x - tc[0], z - tc[1]); return od < 10 || d > 50 ? -1e9 : W.heightAt(x, z) * .8 - Math.abs(d - 24) * .08 + hash2(x, z, 154) * 1.5 + (['hills', 'grass', 'plains'].includes(W.lookName(x, z)) ? 1 : 0); });
+  // mist over the bog nearest the town: points on the marsh, a unit and a half apart
+  { const pts = []; for (let z = 0; z < W.UH; z += 2.4) for (let x = 0; x < W.UW; x += 2.4) { const px = x + hash2(x, z, 155) * 1.6, pz = z + hash2(z, x, 156) * 1.6;
+      if (W.lookName(px, pz) === 'marsh' && !W.isWater(px, pz) && ownD(W, px, pz) > 2) pts.push([px, pz, Math.hypot(px - tc[0], pz - tc[1])]); }
+    // the bog: the marsh point nearest the town, and the marsh round it (one patch, not every marsh on the map)
+    let c = null, cb = -1e9; for (const p of pts) { if (p[2] > 60) continue; let n = 0; for (const q of pts) if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 9) n++; const v = n - p[2] * .12; if (v > cb) { cb = v; c = p; } }
+    if (c) for (const q of pts) if (Math.hypot(q[0] - c[0], q[1] - c[1]) < 9 && out.mist.length < 16) out.mist.push([q[0], q[1], R()]); }
+  console.log('haunts', out.marks.map((m) => `${m.kind}@${(m.x / C - PAD).toFixed(1)},${(m.z / C - PAD).toFixed(1)}`).join(' '), 'mist', out.mist.length);
+  return out;
 }
 
 // ---------------- the models
@@ -110,8 +173,15 @@ export async function build(W, o) {
     const x = (gx + hash2(gx, gz, 111)) * .55, z = (gz + hash2(gx, gz, 112)) * .55; if (W.lookName(x, z) !== 'marsh' || vnoise(x * .5, z * .5, 113) < .45 || !free(x, z, .3)) continue;
     F.add('reed', reedGeo, reedMats, x, W.heightAt(x, z) - .02, z, hash2(gx, gz, 114) * 6, .8 + hash2(gx, gz, 115) * .5, .85 + hash2(gx, gz, 116) * .3); }
   // ---- ruins: on the ruins look, and round settlements tagged with an old ruin
-  for (let y = 0; y < W.GH; y++) for (let x = 0; x < W.GW; x++) { if (LOOKS[W.cl(x, y)] !== 'ruins' || hash2(x, y, 121) > .65) continue;
-    const [cx, cz] = cellCenter(x, y), px = cx + (hash2(x, y, 122) - .5) * 2, pz = cz + (hash2(x, y, 123) - .5) * 2; if (!free(px, pz, .8)) continue;
+  for (const fld of W.ruinFields || []) { const r = fld.r;
+    for (const [x, z, a] of fld.shells) STY.concreteShell(K, new Frame(x, W.heightAt(x, z) - .04, z, a), r);
+    for (const [x, z, a, kind] of fld.junk) { const f = new Frame(x, W.heightAt(x, z) - .02, z, a);
+      if (kind === 'wreck') STY.wreck(K, f, r, r() < .15);
+      else if (kind === 'stub') { const w = .8 + r() * .4, d = .6 + r() * .2; for (const [x0, z0, L, rot] of [[0, -d / 2, w, 0], [0, d / 2, w, 0], [-w / 2, 0, d, 1], [w / 2, 0, d, 1]]) if (r() < .75) box(K, f, r() < .5 ? 'concrete' : 'concrete_dark', rot ? .07 : L * (.4 + r() * .6), .1 + r() * .25, rot ? d * (.4 + r() * .6) : .07, x0, 0, z0);
+        for (let i = 0; i < 4; i++) box(K, f, 'rubble', .1 + r() * .12, .05 + r() * .06, .08 + r() * .1, (r() - .5) * w, 0, (r() - .5) * d, r() * 3); }
+      else for (let i = 0; i < 5; i++) box(K, f, r() < .5 ? 'concrete' : 'rubble', .1 + r() * .14, .05 + r() * .08, .08 + r() * .12, (r() - .5) * .5, 0, (r() - .5) * .4, r() * 3); } }
+  for (let y = 0; y < W.GH; y++) for (let x = 0; x < W.GW; x++) { if (fam === 'scrap' || LOOKS[W.cl(x, y)] !== 'ruins' || hash2(x, y, 121) > .65) continue;
+    const [cx, cz] = cellCenter(x, y), px = cx + (hash2(x, y, 122) - .5) * 2, pz = cz + (hash2(x, y, 123) - .5) * 2; if (!free(px, pz, .8) || ownD(W, px, pz) < 6) continue;
     const r = rng(strSeed(`r${x},${y}`)); const f = new Frame(px, W.heightAt(px, pz) - .04, pz, r() * 6);
     if (fam === 'scrap') { STY.concreteShell(K, f, r); for (let i = 0; i < 3; i++) { const a = r() * 6.28, q = 1 + r() * 1.2, qx = px + Math.cos(a) * q, qz = pz + Math.sin(a) * q; if (!free(qx, qz, .3)) continue;
         if (r() < .5) STY.concreteShell(K, new Frame(qx, W.heightAt(qx, qz) - .04, qz, r() * .3 + (r() < .5 ? 0 : 1.57)), r); else STY.wreck(K, new Frame(qx, W.heightAt(qx, qz) - .02, qz, r() * 6), r); } }
@@ -121,13 +191,13 @@ export async function build(W, o) {
   for (let t = 0; t < 4000 && marks.length < Math.round(W.GW * W.GH / 120); t++) {
     const x = (PAD + R() * (W.GW - 2 * PAD)) * C, z = (PAD + R() * (W.GH - 2 * PAD)) * C, L = W.lookName(x, z);
     if (!NAT.includes(L) || !free(x, z, 1.2) || marks.some(([a, b]) => Math.hypot(a - x, b - z) < 6 * C)) continue;
-    if (W.settlements.some((s) => Math.hypot(s.centre[0] - x, s.centre[1] - z) < 2.5 * C)) continue;
+    if (W.settlements.some((s) => Math.hypot(s.centre[0] - x, s.centre[1] - z) < 2.5 * C) || ownD(W, x, z) < 10) continue;
     marks.push([x, z]); const y = W.heightAt(x, z) - .04, kind = Math.floor(R() * 5), f = new Frame(x, y, z, R() * 6.28);
     if (fam === 'scrap') { const r = rng(strSeed(`m${x},${z}`));
       if (kind === 0) { STY.wreck(K, f, r, true); STY.wreck(K, f.sub(.6, 0, .3, .5), r); }
       else if (kind === 1) { for (let i = 0; i < 3; i++) STY.pylon(K, new Frame(x + i * 2.2 * Math.cos(.4), y, z + i * 2.2 * Math.sin(.4), -.4)); }
       else if (kind === 2) STY.billboard(K, f, r);
-      else if (kind === 3) STY.concreteShell(K, f, r);
+      else if (kind === 3) { STY.wreck(K, f, r, true); STY.wreck(K, f.sub(-.5, 0, -.35, 2.6), r); }   // shells only in the old towns
       else for (let i = 0; i < 4; i++) STY.wreck(K, f.sub((r() - .5) * 1.4, 0, (r() - .5) * 1.4, r() * 6), r);
       continue; }
     if (fam === 'eastern') { if (kind === 0) STY.pagoda(K, f, 3, .22, winter); else if (kind === 1) STY.eShrine(K, f, winter); else if (kind === 2) STY.ePavilion(K, f, winter);
@@ -189,15 +259,23 @@ export async function build(W, o) {
     if (!free(x, z, .3) || W.lookName(x, z) === 'farmland') continue; const f = new Frame(x, W.heightAt(x, z) - .03, z, Math.atan2(nz, nx)); box(K, f, 'limestone', .07, .14, .05, 0, 0, 0); } }
   // ---- dungeon sites: a cave mouth in a hillside, a crypt, a ruined keep
   for (const p of W.data.places.filter((q) => q.site)) {
-    const [x, z] = W.cellPos(p.at.x, p.at.y), y = W.heightAt(x, z) - .05, f = new Frame(x, y, z, 0), n = p.name.toLowerCase();
+    let [x, z] = W.cellPos(p.at.x, p.at.y); const n = p.name.toLowerCase();
+    // a crypt or ruin standing in (or against) a settlement moves out to clear ground
+    if (!W.caves.some((c) => c.id === p.id) && (ownD(W, x, z) < 5 || !free(x, z, .9))) { let ok = false;
+      for (let t = 0; t < 1500 && !ok; t++) { const a = t * 2.39996, rr = 1 + Math.sqrt(t / 1500) * 14, qx = x + Math.cos(a) * rr, qz = z + Math.sin(a) * rr; if (ownD(W, qx, qz) >= 5 && free(qx, qz, .9)) { x = qx; z = qz; ok = true; } }
+      if (!ok) continue; }
+    W.taken.push([x, z, .9]); const y = W.heightAt(x, z) - .05, f = new Frame(x, y, z, 0);
     if (W.caves.some((c) => c.id === p.id)) { const c = W.caves.find((q) => q.id === p.id); caveMouth(K, W, c, rng(strSeed(p.id)), fam); }
     else if (n.includes('crypt')) { box(K, f, 'limestone', .7, .38, .55, 0, 0, 0); gable(K, f, winter ? 'roof_snow' : 'roof_slate', .7, .55, .36, .8, .04, 'limestone'); box(K, f, '#0c0a0c', .16, .24, .02, 0, 0, .28); for (const sx of [-1, 1]) box(K, f, 'limestone', .06, .32, .06, sx * .14, 0, .3);
       for (let i = 0; i < 6; i++) box(K, f, 'rubble', .07, .14, .03, -.6 + (i % 3) * .2 + (i > 2 ? 1 : 0), 0, .55 + (i % 2) * .15); }
     else { const r = rng(strSeed(p.id)); ruinHall(K, f, r); decor.ruinTower(K, new Frame(x + .8, y, z - .4, 0), r); }
   }
+  highwayProps(W, K, free, fam);
+  let tick = null;
+  if (W.haunts) tick = haunts(W, K, group, night, winter);
   meadow(W, F, season, free);
   group.add(K.mesh((key) => matFor(key, night))); group.add(F.finish());
-  return { group };
+  return { group, tick };
 }
 function vineGeo() { const parts = []; const p = new THREE.BoxGeometry(.02, .22, .02); p.translate(0, .11, 0); parts.push([p, 0]);
   const v = new THREE.BoxGeometry(.9, .14, .07); v.translate(0, .14, 0); parts.push([v, 1]);
@@ -261,4 +339,105 @@ export function meadow(W, F, season, free) {
       F.add('flw' + c, fgeo, [mat(null, { color: c })], x, W.heightAt(x, z) - .01, z, hash2(gx, gz, 136) * 6, .8 + hash2(gx, gz, 137) * .6, 1); }
     else if (patch < .3 && hash2(gx, gz, 138) < .4 && free(x, z, .4)) F.add('tuft', tgeo, [mat(null, { color: tuftC })], x, W.heightAt(x, z) - .01, z, hash2(gx, gz, 139) * 6, .8 + hash2(gx, gz, 140) * .6, .9 + hash2(gx, gz, 141) * .2);
   }
+}
+
+// along the highways: the old one littered with wrecks, toppled median barriers, a fallen overpass now and then; the
+// modern ones with green direction signs
+function highwayProps(W, K, free, fam) {
+  const clear = (x, z, q) => !W.isWater(x, z) && ownD(W, x, z) > 1.5 && !W.urb?.[Math.floor(z) * W.UW + Math.floor(x)] && !W.isTaken(x, z, q) && W.riverDist(x, z) > .5;
+  // the old carriageway: broken slabs of dark asphalt, gaps where it has cracked away, a faded centre line
+  for (const road of W.roads) { if (!road.broken) continue; const P = road.pts; let acc = 0, next = 0, n = 0;
+    for (let k = 1; k < P.length; k++) { const [ax, az] = P[k - 1], [bx, bz] = P[k], L = Math.hypot(bx - ax, bz - az); if (!L) continue; const tx = (bx - ax) / L, tz = (bz - az) / L;
+      for (; next < acc + L; next += .5) { const t = next - acc, cx = ax + tx * t, cz = az + tz * t, ang = -Math.atan2(tz, tx); n++;
+        for (const o of [-.24, .24]) { const x = cx - tz * o, z = cz + tx * o, hsh = hash2(n, Math.round(o * 100), 171), gone = vnoise(x * .9, z * .9, 172);
+          if (W.roadDist(x, z) > .3 || W.riverDist(x, z) < .4 || W.isWater(x, z) || gone > .62 || hsh < .06 || W.own[Math.floor(z) * W.UW + Math.floor(x)] >= 0) continue;
+          const f = new Frame(x, W.heightAt(x, z) - .02, z, ang + (hsh - .5) * .16), h2 = hash2(n, Math.round(o * 100), 173), col = hsh > .7 ? '#8f887c' : hsh > .35 ? '#878074' : '#7f786d';
+          if (h2 < .45) { box(K, f, col, .2 + hsh * .06, .03, .44 - (gone > .5 ? .14 : 0), -.12, 0, (h2 - .2) * .06); box(K, f, col, .18, .025, .36 - h2 * .2, .11, 0, .04); }   // cracked across
+          else box(K, f, col, .36 + hsh * .1, .03, .44 - (gone > .5 ? .14 : 0) - (h2 > .85 ? .12 : 0), (h2 - .6) * .06, 0, h2 > .85 ? .06 : 0);
+          if (o > 0 && n % 2 === 0 && hsh > .35) box(K, f, '#d0c49c', .22, .004, .03, 0, .035, -.22); } }
+      acc += L; } }
+  for (const road of W.roads) { if (!road.extra || road.way === 'road') continue;
+    const r = rng(strSeed(road.from + road.to) ^ W.seed), P = road.pts; let acc = 0, next = 1, over = 18;
+    for (let k = 1; k < P.length; k++) { const [ax, az] = P[k - 1], [bx, bz] = P[k], L = Math.hypot(bx - ax, bz - az); acc += L; if (acc < next) continue;
+      const tx = (bx - ax) / (L || 1), tz = (bz - az) / (L || 1), nx = -tz, nz = tx, ang = -Math.atan2(tz, tx), shown = W.roadDist(bx, bz) < .3;
+      if (!road.broken) { next = acc + 16; const sd = r() < .5 ? -1 : 1, x = bx + nx * .62 * sd, z = bz + nz * .62 * sd; if (!clear(x, z, .2) || W.roadDist(x, z) < .3) continue;
+        const f = new Frame(x, W.heightAt(x, z) - .02, z, ang); for (const o of [-.13, .13]) box(K, f, 'iron', .025, .42, .025, o, 0, 0); box(K, f, '#2e7a44', .36, .16, .025, 0, .3, .02); box(K, f, '#e8ece8', .26, .02, .028, 0, .37, .02); W.taken.push([x, z, .25]); continue; }
+      next = acc + 1.1 + r() * 1.1; over -= acc - (next - 2.2);
+      const p = r(), sd = r() < .5 ? -1 : 1;
+      if (over < 0 && shown) {   // a fallen overpass: piers either side, the deck broken and slumped onto the road
+        over = 22 + r() * 14; let ok = true; for (const s of [-1, 1]) if (!clear(bx + nx * .95 * s, bz + nz * .95 * s, .3)) ok = false; if (!ok) continue;
+        const f = new Frame(bx, W.heightAt(bx, bz) - .03, bz, ang + Math.PI / 2);
+        for (const s of [-1, 1]) { box(K, f, 'concrete_dark', .22, .85, .3, s * .95, 0, 0); box(K, f, 'concrete', .3, .08, .4, s * .95, .85, 0); }
+        const g = new THREE.BoxGeometry(1.1, .1, .42); g.rotateZ(.62); g.translate(-.42, .4, 0); K.push('concrete', f.apply(g));
+        const h = new THREE.BoxGeometry(.7, .1, .42); h.rotateZ(-.25); h.translate(.62, .82, 0); K.push('concrete', f.apply(h));
+        for (let i = 0; i < 6; i++) box(K, f, r() < .5 ? 'concrete' : 'rubble', .08 + r() * .12, .05 + r() * .07, .08 + r() * .1, (r() - .5) * 1.2, 0, (r() - .5) * .5, r() * 3);
+        W.taken.push([bx, bz, 1.1]); continue; }
+      if (!shown) { if (p < .12) { const x = bx + nx * .2 * sd, z = bz + nz * .2 * sd; if (clear(x, z, .3)) { const f = new Frame(x, W.heightAt(x, z) - .1, z, ang + (r() - .5) * 1.5); STY.wreck(K, f, r); W.taken.push([x, z, .3]); } } continue; }   // half buried in the drift
+      if (p < .3) { const x = bx + nx * (.3 + r() * .14) * sd, z = bz + nz * (.3 + r() * .14) * sd; if (!clear(x, z, .25)) continue;   // an abandoned car, nosed off the lane
+        STY.wreck(K, new Frame(x, W.heightAt(x, z) - .02, z, ang + (r() - .5) * .9 + (r() < .3 ? Math.PI : 0)), r, r() < .12); W.taken.push([x, z, .28]); }
+      else if (p < .55) { const n = 2 + Math.floor(r() * 3);   // the median barrier: a run of concrete blocks, some knocked askew
+        for (let i = 0; i < n; i++) { const x = bx + tx * (i - n / 2) * .48, z = bz + tz * (i - n / 2) * .48; if (!clear(x, z, .1) || W.roadDist(x, z) > .25) continue; const tip = r() < .25;
+          box(K, new Frame(x, W.heightAt(x, z) - .02, z, ang + (tip ? (r() - .5) * 1.4 : 0)), 'concrete', .44, tip ? .06 : .1, tip ? .11 : .07, 0, 0, 0); } }
+      else if (p < .64) { const x = bx + nx * .62 * sd, z = bz + nz * .62 * sd; if (!clear(x, z, .2)) continue;   // a bent lamp standard
+        const f = new Frame(x, W.heightAt(x, z) - .02, z, ang); box(K, f, 'iron', .03, .5, .03, 0, 0, 0); const g = new THREE.BoxGeometry(.03, .3, .03); g.translate(0, .15, 0); g.rotateX(-sd * (.5 + r() * .9)); g.translate(0, .5, 0); K.push('iron', f.apply(g)); }
+    } }
+}
+// the supernatural sites: built from the plan made in prepare
+function haunts(W, K, group, night, winter) {
+  const H = W.haunts, glow = night ? '#8a6cff!c' : '#9a86e8!c', green = '#7dffa0!c';
+  for (const m of H.marks) { const r = rng(strSeed(m.kind) ^ W.seed), y = W.heightAt(m.x, m.z) - .04;
+    if (m.kind === 'cemetery') {   // a low stone wall with a gate toward the nearest way, rows of headstones, a crypt at the back
+      const f = new Frame(m.x, y, m.z, 0), w = m.w, d = m.d, hw = w / 2, hd = d / 2;
+      let gate = [0, 1]; { let b = 99; for (const [gx, gz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const q = W.roadDist(m.x + gx * (hw + 1), m.z + gz * (hd + 1)); if (q < b) { b = q; gate = [gx, gz]; } } }
+      const wall = (x0, z0, x1, z1, gx, gz) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / .4);
+        for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; if (gx === gate[0] && gz === gate[1] && Math.abs(t - .5) < .1) continue;
+          const yy = W.heightAt(m.x + x, m.z + z) - .04 - y; box(K, f, 'wallstone', x0 === x1 ? .1 : L / n + .01, .2 + r() * .05, x0 === x1 ? L / n + .01 : .1, x, yy, z); } };
+      wall(-hw, -hd, hw, -hd, 0, -1); wall(-hw, hd, hw, hd, 0, 1); wall(-hw, -hd, -hw, hd, -1, 0); wall(hw, -hd, hw, hd, 1, 0);
+      for (const s of [-1, 1]) { const gx = gate[0] ? gate[0] * hw : s * .2, gz = gate[1] ? gate[1] * hd : s * .2; box(K, f, 'wallstone', .14, .34, .14, gx, W.heightAt(m.x + gx, m.z + gz) - .04 - y, gz); }
+      // the crypt on the side away from the gate, door facing in
+      const cx = -gate[0] * (hw - .55), cz = -gate[1] * (hd - .5), cf = f.sub(cx, W.heightAt(m.x + cx, m.z + cz) - .04 - y, cz, Math.atan2(gate[0], gate[1]));
+      box(K, cf, 'limestone', .62, .42, .5, 0, 0, 0); gable(K, cf, winter ? 'roof_snow' : 'roof_slate', .62, .5, .42, .9, .04, 'limestone');
+      for (const sx of [-1, 1]) cyl(K, cf, 'limestone', .04, .04, .4, sx * .18, 0, .29, 6); box(K, cf, '#0c0a0e', .16, .26, .02, 0, 0, .255); box(K, cf, 'limestone', .5, .05, .1, 0, .4, .28);
+      box(K, cf, green, .04, .05, .02, 0, .3, .27);   // a faint light behind the grille
+      // headstones in rows (slabs, crosses, a few leaning), a dead tree in a corner
+      for (let gz = -hd + .45; gz < hd - .3; gz += .36) for (let gx = -hw + .35; gx < hw - .3; gx += .3) { if (Math.hypot(gx - cx, gz - cz) < .62 || r() < .18) continue;
+        const x = gx + (r() - .5) * .06, z = gz + (r() - .5) * .05, yy = W.heightAt(m.x + x, m.z + z) - .03 - y, hf = f.sub(x, yy, z, (r() - .5) * .25 + (r() < .12 ? .5 : 0)), k = r() < .7 ? 'limestone' : 'towerstone';
+        if (r() < .25) { box(K, hf, k, .035, .22, .035, 0, 0, 0); box(K, hf, k, .14, .035, .035, 0, .13, 0); } else { box(K, hf, k, .12, .14 + r() * .06, .04, 0, 0, 0); cyl(K, hf.sub(0, .14, 0, 0), k, .06, .06, .04, 0, 0, 0, 8); }
+        if (r() < .3) box(K, hf, '#4a5a34', .1, .015, .16, 0, 0, .1); }
+      { const tx = gate[0] ? -cx * .1 + hw * .7 : hw - .3, tz = gate[1] ? hd * .7 * -gate[1] * -1 : hd - .3, tf = f.sub(tx, W.heightAt(m.x + tx, m.z + tz) - .04 - y, tz, r() * 6);
+        cyl(K, tf, 'bark', .06, .035, .7, 0, 0, 0, 5); for (let i = 0; i < 4; i++) { const g = new THREE.CylinderGeometry(.012, .025, .4, 4); g.translate(0, .2, 0); g.rotateZ(.7 + r() * .4); g.rotateY(i * 1.6 + r()); g.translate(0, .45 + i * .06, 0); K.push('bark', tf.apply(g)); } }
+    }
+    else if (m.kind === 'manor') {   // a derelict manor on its hill: a tall main block, one wing roofless, a tower, a broken fence
+      const f = new Frame(m.x, y - .06, m.z, (r() - .5) * .3);
+      box(K, f, 'greybrick#9a9088', 1.3, .78, .7, 0, 0, 0); gable(K, f, 'roof_slate#7a7088', 1.3, .7, .78, 1.3, .06, 'greybrick#9a9088');
+      for (const sx of [-1, 1]) box(K, f, 'greybrick#9a9088', .1, .3, .1, sx * .45, 1.1, 0);   // chimneys
+      box(K, f, 'greybrick#8a8078', .7, .5, .6, .95, 0, .1);   // the east wing: walls standing, the roof fallen in
+      for (let i = 0; i < 5; i++) box(K, f, 'beam', .04, .04, .66, .65 + i * .14, .5 + (i % 2) * .04, .1, (r() - .5) * .3);
+      box(K, f, 'roof_slate#7a7088', .3, .04, .5, 1.05, .44, .1, .4);
+      cyl(K, f, 'greybrick#9a9088', .2, .2, 1.25, -.75, 0, .25, 8); spire(K, f, 'roof_slate#6a6078', .26, .55, -.75, 1.25, .25, 8);
+      box(K, f, '#1a1418', .12, .2, .02, 0, 0, .36); box(K, f, 'wood', .3, .04, .2, 0, 0, .46);   // door and step
+      for (let s = 0; s < 2; s++) for (let i = 0; i < 5; i++) { const x = -.52 + i * .26, lit = s === 1 && i === 3; box(K, f, lit ? '#c8a050!e' : r() < .4 ? '#2a2a30' : '#121014', .1, .14, .02, x, .14 + s * .32, .36); if (!lit && r() < .3) box(K, f, 'board', .11, .03, .025, x, .2 + s * .32, .37, 0); }
+      box(K, f, '#8a6cff!c', .07, .08, .02, -.75, .85, .45);   // the tower's window: a cold light
+      for (let i = 0; i < 11; i++) { if (r() < .3) continue; const a = -1.4 + i * .28, x = Math.sin(a) * 1.55, z = .95 + Math.cos(a) * .25 - .25; box(K, f, 'iron', .02, .2 + r() * .06, .02, x, 0, z, 0); if (i % 3 === 0) box(K, f, 'iron', .3, .015, .015, x + .14, .16, z); }
+      for (const [tx, tz] of [[-1.1, -.55], [1.4, -.5]]) { const tf = f.sub(tx, 0, tz, r() * 6); cyl(K, tf, 'bark', .06, .03, .8, 0, 0, 0, 5); for (let i = 0; i < 4; i++) { const g = new THREE.CylinderGeometry(.01, .022, .38, 4); g.translate(0, .19, 0); g.rotateZ(.8 + r() * .4); g.rotateY(i * 1.7); g.translate(0, .5 + i * .07, 0); K.push('bark', tf.apply(g)); } }
+    }
+    else {   // the stone circle: tall weathered stones, two trilithons, an altar; a faint violet glow on the ground inside
+      const f = new Frame(m.x, y - .04, m.z, r() * 6), n = 11, rr = 1.0;
+      for (let i = 0; i < n; i++) { const a = i / n * 6.28, h = .45 + r() * .2, x = Math.cos(a) * rr, z = Math.sin(a) * rr; if (i === 7) { box(K, f, 'towerstone', .5, .1, .17, x * 1.2, 0, z * 1.2, -a + .4); continue; }   // one fallen
+        box(K, f, 'towerstone', .17, h, .11, x, 0, z, -a + Math.PI / 2); box(K, f, glow, .06, .1, .012, x * .94, h * .45, z * .94, -a + Math.PI / 2);
+        if (i % 5 === 0) box(K, f, 'towerstone', .5, .08, .12, Math.cos(a + .28) * rr, h, Math.sin(a + .28) * rr, -a - .28 + Math.PI / 2); }
+      box(K, f, 'towerstone', .4, .14, .24, 0, 0, 0);
+      const g = new THREE.RingGeometry(.55, .62, 28); g.rotateX(-Math.PI / 2); g.translate(0, .03, 0); K.push(glow, f.apply(g));
+      const c = new THREE.CircleGeometry(.12, 12); c.rotateX(-Math.PI / 2); c.translate(0, .15, 0); K.push(glow, f.apply(c));
+    }
+  }
+  // the bog's mist: soft translucent sheets low over the marsh, drifting slowly
+  if (!H.mist.length) return null;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(32, 32, 2, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.55, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(cv), sheets = [];
+  const mm = (o) => new THREE.MeshBasicMaterial({ map: tex, color: night ? 0x9ab8b0 : 0xe4ece8, transparent: true, opacity: o, depthWrite: false, fog: true });
+  for (const [x, z, q] of H.mist) for (let l = 0; l < (q > .55 ? 2 : 1); l++) { const s = 2.6 + q * 2 + l, m = new THREE.Mesh(new THREE.PlaneGeometry(s * 1.5, s), mm(.01));
+    m.rotation.x = -Math.PI / 2; m.rotation.z = q * 6; m.position.set(x, Math.max(W.heightAt(x, z), 0) + .18 + l * .22 + q * .1, z); m.renderOrder = 2; group.add(m); sheets.push([m, x, z, q, l]); }
+  return (t) => { for (const [m, x, z, q, l] of sheets) { m.position.x = x + Math.sin(t * .07 + q * 9) * .6; m.position.z = z + Math.cos(t * .05 + q * 7 + l) * .4; m.material.opacity = ((night ? .14 : .16) - l * .06) * (.7 + .3 * Math.sin(t * .3 + q * 11)); } };
 }
