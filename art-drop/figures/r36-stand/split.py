@@ -47,9 +47,21 @@ def ornament(n, src=None):
     """race ornament sheet (r39, codex9): ears in skin tones, tusks and horns in the blue family -> class 13 (own ramp).
     Pieces come in pairs, so every piece is kept; dark outline only where it touches the ornament."""
     h = heads.load_head_key(src or 'codex39/'+n+'.png', parts=True); out = {}
-    want = (1, 12) if n in EARS else (5,)
+    want = (1,) if n in EARS else (5,)
+    G = guide_mask()
     for v, (cls, tone) in h.items():
+        if n in EARS:     # the inner ear is painted reddish: it is skin in deep shadow
+            tone = np.where(cls == 12, 0, tone); cls = np.where(cls == 12, 1, cls)
         om = np.isin(cls, want)
+        if n in EARS:    # an ear grows out from the side of the skull: nothing deep inside the head shape (the tool
+            # redraws the dummy's outline there, which read as a thin red band across the hair), only real pieces
+            inner = ndi.binary_erosion(G[v], np.ones((3, 3)), iterations=3*heads.S)
+            om &= ~inner
+            om &= ndi.binary_dilation(ndi.binary_opening(om, np.ones((heads.S+1, heads.S+1))), np.ones((3, 3)), iterations=heads.S)   # thin redrawn outline strokes are not ears
+            lab, k = ndi.label(om); sz = ndi.sum(om, lab, range(1, k+1))
+            om = np.isin(lab, [j+1 for j in range(k) if sz[j] >= 8*heads.S])
+            cls = np.where(np.isin(cls, (12,)) & ndi.binary_dilation(om, np.ones((3, 3)), iterations=heads.S), 1, cls)
+            om |= (cls == 1) & ndi.binary_dilation(om, np.ones((3, 3)), iterations=heads.S) & ~inner
         near = ndi.binary_dilation(om, np.ones((3, 3)), iterations=2)
         lab, k = ndi.label(om | ((cls == 9) & near), structure=np.ones((3, 3)))
         keep = np.zeros(cls.shape, bool)
