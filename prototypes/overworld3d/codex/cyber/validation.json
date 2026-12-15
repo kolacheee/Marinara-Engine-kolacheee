@@ -1,0 +1,427 @@
+{
+  "set": "cyber",
+  "generator": "../gen/cyber_textures.py",
+  "texels_per_world_unit": 24,
+  "storey_starts_32px": [
+    0,
+    6,
+    13,
+    19,
+    26
+  ],
+  "window_pane_size": [
+    3,
+    2
+  ],
+  "megablock_windows": {
+    "total": 100,
+    "lit": 25
+  },
+  "material_ramps": {
+    "metal": [
+      "#202630",
+      "#333c46",
+      "#475052",
+      "#606661",
+      "#828278"
+    ],
+    "glass": [
+      "#171e29",
+      "#2c3c49",
+      "#435560"
+    ],
+    "warm_light": [
+      "#795440",
+      "#c08c57",
+      "#e4be7e"
+    ],
+    "cyan_light": [
+      "#284e5b",
+      "#4e9eaa",
+      "#b0d7c6"
+    ],
+    "teal_paint": [
+      "#263e44",
+      "#365354",
+      "#4e6b64",
+      "#738879"
+    ],
+    "rust": [
+      "#49343c",
+      "#704a42",
+      "#94654b",
+      "#b38b62"
+    ],
+    "plum_paint": [
+      "#343442",
+      "#4f4652",
+      "#70606a",
+      "#94817e"
+    ],
+    "patch": [
+      "#45494d",
+      "#646861",
+      "#8c8a77"
+    ],
+    "asphalt": [
+      "#2a3039",
+      "#30353d",
+      "#3b3e44",
+      "#4c4d4e"
+    ],
+    "water": [
+      "#242e39",
+      "#394e59",
+      "#80a09d"
+    ],
+    "roof": [
+      "#363e47",
+      "#444c50",
+      "#4e5556",
+      "#63685f"
+    ],
+    "concrete": [
+      "#343d46",
+      "#41494e",
+      "#4c5353",
+      "#5e625c",
+      "#74796d"
+    ],
+    "holo_cyan": [
+      "#163943",
+      "#27727d",
+      "#76c9c4"
+    ],
+    "holo_magenta": [
+      "#432b4c",
+      "#8b4e83",
+      "#d788b3"
+    ],
+    "neon_pink": [
+      "#50233f",
+      "#f078b4",
+      "#ffd1d8"
+    ],
+    "neon_cyan": [
+      "#173e50",
+      "#65cbd2",
+      "#d5f1da"
+    ],
+    "neon_amber": [
+      "#513229",
+      "#eab15f",
+      "#ffe1a0"
+    ],
+    "neon_green": [
+      "#1d413c",
+      "#7ecb88",
+      "#daf1ad"
+    ],
+    "neon_violet": [
+      "#30274e",
+      "#b398e2",
+      "#ead0ef"
+    ],
+    "neon_red": [
+      "#502333",
+      "#e66565",
+      "#ffb99b"
+    ]
+  },
+  "validation": {
+    "sizes_modes": "pass",
+    "per_material_palettes": "pass",
+    "repeat_edges": "pass",
+    "neon_1px_tubes_and_halos": "pass",
+    "independent_rebuild_png_bytes": "pass",
+    "stored_png_bytes": "pass"
+  },
+  "textures": {
+    "facade_mega.png": {
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGB",
+      "colors": 12,
+      "tile_xy": true,
+      "description": "Megablock, 100 windows / 25 lit, service vents and cables.",
+      "edge_match_xy": [
+        true,
+        true
+      ],
+      "bytes": 820,
+      "sha256": "6acae415b0e4741cd3e316b94f16c9703610c75c9756c54afa851e43dbd49400"
+    },
+    "facade_stack.png": {
+      "size": [
+        64,
+        32
+      ],
+      "mode": "RGB",
+      "colors": 21,
+      "tile_xy": true,
+      "description": "Five rows of patched, corrugated container homes.",
+      "edge_match_xy": [
+        true,
+        true
+      ],
+      "bytes": 890,
+      "sha256": "baedc893a6f0a8e6aba6404a453f2a49da8778eca684d304ba0090e7f9a2a3cc"
+    },
+    "neon_pink.png": {
+      "size": [
+        32,
+        16
+      ],
+      "mode": "RGB",
+      "colors": 4,
+      "tile_xy": false,
+      "description": "Pink abstract tube glyphs; black-backed single sign.",
+      "edge_match_xy": [
+        true,
+        true
+      ],
+      "bytes": 259,
+      "sha256": "ca8dcddc9ded4ec18f0fad0a8fafa5d3836f5c8eb642d301835b7db4725654f8"
+    },
+    "neon_cyan.png": {
+      "size": [
+        32,
+        16
+      ],
+      "mode": "RGB",
+      "colors": 4,
+      "tile_xy": false,
+      "description": "Cyan abstract tube glyphs; black-backed single sign.",
+      "edge_match_xy": [
+        true,
+        true
+      ],
+      "bytes": 274,
+      "sha256": "88cefa2ebb32dea9efbdda2f8ea9c501d9f87110a2f8a0366342359ea2c731e5"
+    },
+    "neon_amber.png": {
+      "size": [
+        32,
+        16
+      ],
+      "mode": "RGB",
+      "colors": 4,
+      "tile_xy": false,
+      "description": "Amber abstract tube glyphs; black-backed single sign.",
+      "edge_match_xy": [
+        true,
+        true
+      ],
+      "bytes": 268,
+      "sha256": "dcaa561af162fc632565c639556e92bec86f87115687d80876953fdef0dfd018"
+    },
+    "neon_green.png": {
+      "size": [
+        32,
+        16
+      ],
+      "mode": "RGB",
+      "colors": 4,
+      "tile_xy": false,
+      "description": "Green abstract tube glyphs; black-backed single sign.",
+      "edge_match_xy": [
+        true,
+        true
+      ],
+      "bytes": 262,
+      "sha256": "611c73fbcc243b7c90a6443ad837e198fb34c360a854288de65230fd1c47235d"
+    },
+    "neon_violet.png": {
+      "size": [
+        32,
+        16
+      ],
+      "mode": "RGB",
+      "colors": 4,
+      "tile_xy": false,
+      "description": "Violet abstract tube glyphs; black-backed single sign.",
+      "edge_match_xy": [
+        true,
+        true
+      ],
+      "bytes": 286,
+      "sha256": "59fd8970521239a01e3a01ff8a8d59c6822b3dd391bb0596896019c278774175"
+    },
+    "neon_red.png": {
+      "size": [
+        32,
+        16
+      ],
+      "mode": "RGB",
+      "colors": 4,
+      "tile_xy": false,
+      "description": "Red abstract tube glyphs; black-backed single sign.",
+      "edge_match_xy": [
+        true,
+        true
+      ],
+      "bytes": 270,
+      "sha256": "9eb443c21182040cc7fae63abab1601ca847e33bf30c92e45f2e22c37e7b1f6a"
+    },
+    "holo_ad_face.png": {
+      "size": [
+        32,
+        48
+      ],
+      "mode": "RGB",
+      "colors": 7,
+      "tile_xy": false,
+      "description": "Cyan profile portrait with magenta hair and scanlines; single.",
+      "edge_match_xy": [
+        true,
+        true
+      ],
+      "bytes": 534,
+      "sha256": "cf5bf0a012b75d61198986708e607bafcaa483d998babfc6949758dffa36a64a"
+    },
+    "holo_ad_bottle.png": {
+      "size": [
+        32,
+        48
+      ],
+      "mode": "RGB",
+      "colors": 7,
+      "tile_xy": false,
+      "description": "Cyan product bottle, magenta label and scanlines; single.",
+      "edge_match_xy": [
+        true,
+        true
+      ],
+      "bytes": 526,
+      "sha256": "2c4aced55251721728afe579bf934a3714a0de09a94692d714a845b43b4a4c92"
+    },
+    "holo_ad_shoe.png": {
+      "size": [
+        32,
+        48
+      ],
+      "mode": "RGB",
+      "colors": 7,
+      "tile_xy": false,
+      "description": "Cyan high-top shoe, magenta sole and scanlines; single.",
+      "edge_match_xy": [
+        true,
+        true
+      ],
+      "bytes": 476,
+      "sha256": "ca5e44d725c2c6e7c0200ba4e31fa3f3c292f6e5bc14c58207ace20c06500a16"
+    },
+    "grate.png": {
+      "size": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "colors": 4,
+      "tile_xy": true,
+      "description": "Steel floor grating with open dark slots and bolted supports.",
+      "edge_match_xy": [
+        true,
+        true
+      ],
+      "bytes": 188,
+      "sha256": "298712b1f2de8eb56dad526d27013d4f77d56de5163295253fb9e0997675c226"
+    },
+    "asphalt_wet.png": {
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGB",
+      "colors": 8,
+      "tile_xy": true,
+      "description": "Dark road, stepped puddles, restrained cyan / warm glints.",
+      "edge_match_xy": [
+        true,
+        true
+      ],
+      "bytes": 634,
+      "sha256": "43cd2dda9ee37b8abdfb003777b7344dd131a68dcb8951aadc8f609907cb7cee"
+    },
+    "roof_tech.png": {
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGB",
+      "colors": 11,
+      "tile_xy": true,
+      "description": "Top-down membrane roof, AC fans, ducts, pipes and dish bases.",
+      "edge_match_xy": [
+        true,
+        true
+      ],
+      "bytes": 893,
+      "sha256": "f2202ae32a4a4d566b77d2ae6a725b351d8b5e4e89ea68af620931d798a3885d"
+    }
+  },
+  "reviews": {
+    "review_facade_mega.png": {
+      "bytes": 19718,
+      "sha256": "acaecc47ff1f02ad25a4a2f150237f972ebf2074923b79d4fec1a5fa1b6d7464"
+    },
+    "review_facade_stack.png": {
+      "bytes": 14883,
+      "sha256": "c612ab0caeeb5be6a14ee973897a3f2c676f2407549c9c27d059c5cf7c6de86c"
+    },
+    "review_neon_pink.png": {
+      "bytes": 7752,
+      "sha256": "3d4b28bfa318dda32ed1b9be05cb9ee05f5d36a8edeb10a385d9385ffdb2bb6d"
+    },
+    "review_neon_cyan.png": {
+      "bytes": 7863,
+      "sha256": "8b30b53a8970c666c629c6b63da0e69bd9f78535a4b7e9b11bd074b2f71a002c"
+    },
+    "review_neon_amber.png": {
+      "bytes": 7765,
+      "sha256": "c40a7b819836feefe9907e39fa9bcfa84a14f375802a70298122b81e608e7c09"
+    },
+    "review_neon_green.png": {
+      "bytes": 7692,
+      "sha256": "b46c6997eb178b338160aab87c5f558db9a6047b7c67253510534f059d65b55b"
+    },
+    "review_neon_violet.png": {
+      "bytes": 7861,
+      "sha256": "eb169318747a6c73ec2a489f60161cbfd802bb15bc6a0830fbef21a6f5ed4cd6"
+    },
+    "review_neon_red.png": {
+      "bytes": 7821,
+      "sha256": "40082ad8bfec5ff89018d6a5cc4c1379f745fd052fff21e52d9a842ec961088e"
+    },
+    "review_holo_ad_face.png": {
+      "bytes": 12822,
+      "sha256": "ec8b91ed40d00a224ded3d68e699547afee8259cc41697984e6a8ea52c602ea4"
+    },
+    "review_holo_ad_bottle.png": {
+      "bytes": 12666,
+      "sha256": "2942c41034fcf023bc6fb05c2fb08a44a77f3b051be7b33f720735a8e470ff7e"
+    },
+    "review_holo_ad_shoe.png": {
+      "bytes": 12167,
+      "sha256": "757e1bd44ae7e62964b712ac1792c7d15e348ce17f59e7ed37649fa9d454bb04"
+    },
+    "review_grate.png": {
+      "bytes": 8181,
+      "sha256": "9af3ca505fc0a2fe32f4b1809ee6ea312af53c628cdbc5e6a1c7acd5f625ef75"
+    },
+    "review_asphalt_wet.png": {
+      "bytes": 14339,
+      "sha256": "8dd9219466aac0889a9b8124a82515491ee8dab54e026cfcc2d3ae23db577587"
+    },
+    "review_roof_tech.png": {
+      "bytes": 16398,
+      "sha256": "8c00545c4fe2d6ab5b01235c8be28a6c4bf044fbb03e872dd5251a7ec179b1cf"
+    },
+    "review_on_box.png": {
+      "bytes": 42155,
+      "sha256": "195c5444aa5fb97d558ce9cb28b71c8b0d4fd10689c4ca7c551e4bf1a97e0d44"
+    }
+  }
+}

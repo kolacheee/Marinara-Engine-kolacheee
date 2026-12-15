@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
+import json
 from pathlib import Path
 
 import numpy as np
@@ -29,9 +31,12 @@ TEAL = ("#263e44", "#365354", "#4e6b64", "#738879")
 RUST = ("#49343c", "#704a42", "#94654b", "#b38b62")
 PLUM = ("#343442", "#4f4652", "#70606a", "#94817e")
 PATCH = ("#45494d", "#646861", "#8c8a77")
-ASPHALT = ("#252b35", "#30353d", "#3b3e44", "#4c4d4e")
-WATER = ("#1b2533", "#314958", "#729b9b")
-ROOF = ("#343a43", "#42494e", "#505654", "#666a60")
+ASPHALT = ("#2a3039", "#30353d", "#3b3e44", "#4c4d4e")
+WATER = ("#242e39", "#394e59", "#80a09d")
+ROOF = ("#363e47", "#444c50", "#4e5556", "#63685f")
+CONCRETE = ("#343d46", "#41494e", "#4c5353", "#5e625c", "#74796d")
+FLOORS = (0, 6, 13, 19, 26)
+COLUMNS = (3, 9, 15, 21, 27, 35, 41, 47, 53, 59)
 HOLO_C = ("#163943", "#27727d", "#76c9c4")
 HOLO_M = ("#432b4c", "#8b4e83", "#d788b3")
 BLACK = "#000000"
@@ -44,7 +49,15 @@ NEON = {
     "red": ("#502333", "#e66565", "#ffb99b"),
 }
 
-# filename suffix, dimensions, repeats, description
+MATERIALS = {
+    "metal": METAL, "glass": GLASS, "warm_light": WARM, "cyan_light": CYAN,
+    "teal_paint": TEAL, "rust": RUST, "plum_paint": PLUM, "patch": PATCH,
+    "asphalt": ASPHALT, "water": WATER, "roof": ROOF, "concrete": CONCRETE,
+    "holo_cyan": HOLO_C, "holo_magenta": HOLO_M,
+    **{f"neon_{hue}": ramp for hue, ramp in NEON.items()},
+}
+
+# Plain delivery stem, dimensions, repeats, description
 SPECS = {
     "facade_mega": ((64, 64), True, "Megablock, 100 windows / 25 lit, service vents and cables."),
     "facade_stack": ((64, 32), True, "Five rows of patched, corrugated container homes."),
@@ -72,7 +85,7 @@ def line(d, points, color):
     d.line(points, fill=color, width=1)
 
 
-def window(d, x, y, light=None):
+def window(d, x, y, light=None, sill=METAL[2]):
     """3x2 pane, 1px sill; a whole storey remains only 6–7 texels."""
     d.rectangle((x, y, x + 2, y + 1), fill=GLASS[0])
     if light:
@@ -80,17 +93,19 @@ def window(d, x, y, light=None):
         line(d, [(x, y + 1), (x + 2, y + 1)], light[2])
     else:
         d.point((x + 2, y), fill=GLASS[1])
-    line(d, [(x, y + 2), (x + 2, y + 2)], METAL[3])
+    line(d, [(x, y + 2), (x + 2, y + 2)], sill)
 
 
 def facade_mega():
-    im, d = canvas((64, 64), METAL[2])
-    # Flat panel variation, never broad directional shading.
-    for x, y, w, h in [(1, 1, 29, 11), (34, 20, 28, 12), (1, 39, 29, 12),
-                        (34, 52, 28, 10), (18, 14, 11, 5)]:
-        d.rectangle((x, y, x + w - 1, y + h - 1), fill=METAL[1])
-    floors = [0, 6, 13, 19, 26, 32, 38, 45, 51, 58]
-    columns = [3, 9, 15, 21, 27, 35, 41, 47, 53, 59]
+    im, d = canvas((64, 64), CONCRETE[2])
+    # Subtle, stepped repairs in the wall strips; no giant checkerboard panels.
+    for x, y, w in [(5, 1, 5), (18, 12, 8), (38, 7, 5), (51, 18, 9),
+                    (12, 31, 7), (40, 25, 6), (3, 44, 9), (50, 50, 5),
+                    (21, 57, 8), (35, 38, 5), (7, 24, 4), (55, 62, 4)]:
+        line(d, [(x, y), (x + w, y)], CONCRETE[1])
+        line(d, [(x + 2, y - 1), (x + w - 1, y - 1)], CONCRETE[1])
+    floors = [offset + y for offset in (0, 32) for y in FLOORS]
+    columns = COLUMNS
     # An authored occupancy map avoids random speckle and a lit diagonal repeat.
     lit = {(0, 1), (0, 5), (0, 8), (1, 2), (1, 7), (2, 0), (2, 4), (2, 5),
            (3, 3), (3, 9), (4, 1), (4, 6), (4, 8), (5, 0), (5, 7),
@@ -99,11 +114,11 @@ def facade_mega():
     for row, y in enumerate(floors):
         # Last row uses y=63 as the same joint as y=0. Across repeat it is a
         # two-pixel structural floor band; all other details stay within a floor.
-        line(d, [(0, y), (63, y)], METAL[1])
+        line(d, [(0, y), (63, y)], CONCRETE[1])
         for col, x in enumerate(columns):
             light = (WARM if (row + col) % 3 else CYAN) if (row, col) in lit else None
-            window(d, x, y + 2, light)
-    line(d, [(0, 63), (63, 63)], METAL[1])
+            window(d, x, y + 2, light, CONCRETE[3])
+    line(d, [(0, 63), (63, 63)], CONCRETE[1])
     # A narrow service chase has vents and kinked conduits, outside the panes.
     d.rectangle((31, 0, 33, 63), fill=METAL[1])
     line(d, [(32, 0), (32, 10), (33, 11), (33, 24), (32, 25),
@@ -113,45 +128,47 @@ def facade_mega():
             line(d, [(31, yy), (33, yy)], METAL[4])
         d.point((32, y + 1), fill=METAL[0])
     for x, y in [(1, 10), (23, 24), (38, 37), (54, 50), (11, 56)]:
-        line(d, [(x, y), (x + 2, y)], METAL[3])
-    # Side edges share their structural material, without stretching artwork.
+        line(d, [(x, y), (x + 2, y)], CONCRETE[3])
+    # Keep a continuous wall at the lateral join, instead of a thick picture frame.
     for x in (0, 63):
-        line(d, [(x, 0), (x, 63)], METAL[1])
+        for y in range(64):
+            d.point((x, y), fill=CONCRETE[1] if y in floors + [63] else CONCRETE[2])
     return im
 
 
 def facade_stack():
     im, d = canvas((64, 32), METAL[1])
-    rows = [(0, 5), (6, 12), (13, 18), (19, 25), (26, 31)]
+    rows = list(zip(FLOORS, (*FLOORS[1:], 32)))
     paints = [TEAL, RUST, PLUM, PATCH]
-    for r, (top, bottom) in enumerate(rows):
-        # Offset alternate rows by half a container; wrap complete homes.
+    # Authored rows remove the previous repeating colour diagonal; the fifth
+    # home on offset rows is the wrapped first home, including its occupancy.
+    paint_rows = [(0, 1, 1, 2), (3, 0, 2, 0), (1, 3, 0, 3), (0, 2, 1, 1), (2, 0, 3, 0)]
+    occupied = {(0, 0), (0, 2), (1, 1), (1, 2), (2, 0), (2, 3), (3, 1), (3, 3), (4, 0), (4, 2)}
+    repairs = {(0, 1), (1, 0), (2, 2), (3, 3), (4, 1)}
+    for r, (top, end) in enumerate(rows):
         offset = 0 if r % 2 == 0 else -8
-        for c in range(5):
+        for c in range(5 if offset else 4):
+            home = c % 4
             x = offset + c * 16
-            if x >= 64:
-                continue
-            paint = paints[(r * 3 + c) % 4]
-            d.rectangle((x + 1, top + 1, x + 14, bottom - 1), fill=paint[1])
-            for rib in (2, 5, 8, 11, 14):
-                line(d, [(x + rib, top + 1), (x + rib, bottom - 1)], paint[2])
-            line(d, [(x, top), (x + 15, top)], METAL[1])
-            line(d, [(x, bottom), (x + 15, bottom)], METAL[1])
-            if (r + c) % 3 == 0:
-                d.rectangle((x + 10, top + 2, x + 12, top + 3), fill=PATCH[1])
-                d.point((x + 10, top + 2), fill=PATCH[2])
-            light = None if (r * 2 + c) % 5 == 2 else CYAN if (r + c) % 4 == 0 else WARM
+            paint = paints[paint_rows[r][home]]
+            d.rectangle((x + 1, top + 1, x + 14, end - 2), fill=paint[1])
+            for rib in (2, 8, 11, 14):
+                line(d, [(x + rib, top + 1), (x + rib, end - 2)], paint[0])
+            # Short chipped rib highlights avoid barcode stripes.
+            for rib in (2, 11):
+                d.point((x + rib, top + 1), fill=paint[2])
+            if (r, home) in repairs:
+                d.rectangle((x + 9, top + 2, x + 13, end - 2), fill=PATCH[1])
+                line(d, [(x + 9, top + 2), (x + 12, top + 2)], PATCH[2])
+                d.point((x + 13, end - 2), fill=METAL[1])
+            light = (CYAN if (r + home) % 3 == 0 else WARM) if (r, home) in occupied else None
             window(d, x + 4, top + 2, light)
-            if (r + c) % 2 == 0:
-                d.point((x + 13, bottom - 1), fill=RUST[2])
-                d.point((x + 12, bottom - 2), fill=RUST[1])
-    # One common steel end-post is intentionally shared at the repeating joint.
+            if (r + home) % 3 == 0:
+                line(d, [(x + 10, end - 2), (x + 12, end - 2)], RUST[1])
     for x in (0, 63):
         line(d, [(x, 0), (x, 31)], METAL[1])
-    # Wire occupies the gap between panels, not a second storey-height detail.
-    line(d, [(0, 19), (15, 19), (16, 20), (30, 20), (31, 19), (63, 19)], METAL[0])
-    for x in (0, 63):
-        d.point((x, 19), fill=METAL[1])
+    # A thin sagging cable belongs to one service gap, not every container.
+    line(d, [(1, 19), (15, 19), (16, 20), (30, 20), (31, 19), (62, 19)], METAL[0])
     return im
 
 
@@ -246,70 +263,83 @@ def holo_ad(kind):
 
 def grate():
     im, d = canvas((32, 32), METAL[2])
-    for y in range(0, 32, 8):
-        for x in range(0, 32, 8):
-            for dx in (2, 5):
-                d.rectangle((x + dx, y + 2, x + dx + 1, y + 5), fill=METAL[0])
-                line(d, [(x + dx, y + 1), (x + dx + 1, y + 1)], METAL[3])
-            d.point((x + 1, y + 6), fill=METAL[1])
-    for x in (0, 15, 16, 31):
-        line(d, [(x, 0), (x, 31)], METAL[3])
+    # Close-set 1px slots, small enough to read as floor mesh instead of windows.
+    for y in range(2, 32, 8):
+        for x in range(2, 31, 3):
+            line(d, [(x, y), (x, y + 4)], METAL[0])
+            line(d, [(x + 1, y), (x + 1, y + 3)], METAL[3])
     for y in (0, 15, 16, 31):
-        line(d, [(0, y), (31, y)], METAL[3])
-    for x in (1, 17):
-        for y in (1, 17):
-            d.point((x, y), fill=METAL[4])
+        line(d, [(0, y), (31, y)], METAL[2])
+    for x in (0, 31):
+        line(d, [(x, 0), (x, 31)], METAL[2])
+    # Discrete fixings and a few worn bars, not a bright regular support grid.
+    for x, y in ((1, 1), (29, 1), (1, 17), (29, 17)):
+        d.point((x, y), fill=METAL[4])
+    for x, y in ((8, 4), (20, 12), (5, 22), (26, 28)):
+        line(d, [(x + 1, y), (x + 1, y + 1)], METAL[2])
     return im
 
 
 def asphalt_wet():
     im, d = canvas((64, 64), ASPHALT[1])
-    # Authored aggregate chips, not stochastic noise / dither.
-    for i, (x, y) in enumerate([(4, 6), (18, 4), (29, 9), (45, 5), (58, 12),
-                                (8, 19), (21, 18), (35, 17), (52, 22), (5, 38),
-                                (17, 34), (28, 39), (43, 33), (59, 39), (12, 47),
-                                (23, 52), (37, 48), (54, 54), (8, 59), (39, 60)]):
-        line(d, [(x, y), (x + (i % 3 == 0), y)], ASPHALT[2 if i % 4 else 0])
-    line(d, [(20, 1), (20, 7), (18, 9), (18, 14)], ASPHALT[0])
-    line(d, [(45, 44), (48, 47), (48, 54), (51, 57)], ASPHALT[0])
+    # Broad, low-contrast repair footprints; irregular edges are authored.
+    patches = [([(3, 3), (14, 3), (14, 5), (23, 5), (23, 11), (19, 11),
+                 (19, 13), (7, 13), (7, 10), (3, 10)], ASPHALT[0]),
+               ([(40, 36), (49, 36), (49, 39), (56, 39), (56, 48), (52, 48),
+                 (52, 51), (42, 51), (42, 46), (39, 46), (39, 40)], ASPHALT[0])]
+    for shape, color in patches:
+        d.polygon(shape, fill=color)
+    for x, y, w in [(5, 18, 3), (28, 7, 2), (42, 4, 3), (56, 16, 2), (22, 32, 4),
+                    (8, 43, 2), (33, 54, 4), (55, 56, 3), (16, 59, 2), (49, 28, 2),
+                    (31, 19, 3), (11, 34, 2), (37, 45, 2)]:
+        line(d, [(x, y), (x + w - 1, y)], ASPHALT[2])
+    # Pools vary in extent and contour, and two continue across repeat edges.
+    # Every contour has only three water tones, with sparse short glints.
     pools = [
-        [(8, 10), (16, 10), (16, 11), (22, 11), (22, 14), (19, 14),
-         (19, 16), (9, 16), (9, 15), (5, 15), (5, 12), (8, 12)],
-        [(37, 21), (46, 21), (46, 23), (49, 23), (49, 27), (44, 27),
-         (44, 29), (33, 29), (33, 27), (30, 27), (30, 24), (37, 24)],
-        [(17, 41), (27, 41), (27, 42), (31, 42), (31, 46), (26, 46),
-         (26, 48), (18, 48), (18, 47), (14, 47), (14, 43), (17, 43)],
-        [(43, 56), (54, 56), (54, 58), (58, 58), (58, 60), (51, 60),
-         (51, 61), (42, 61), (42, 59), (39, 59), (39, 57), (43, 57)],
+        ([(7, 9), (15, 9), (15, 11), (24, 11), (24, 14), (21, 14), (21, 17),
+          (11, 17), (11, 15), (5, 15), (5, 12), (7, 12)], [(9, 12, 9), (14, 15, 5)], [(12, 12, 2)]),
+        ([(37, 22), (44, 22), (44, 23), (49, 23), (49, 25), (45, 25), (45, 27),
+          (33, 27), (33, 26), (29, 26), (29, 24), (37, 24)], [(35, 24, 10)], []),
+        ([(18, 38), (23, 38), (23, 40), (26, 40), (26, 45), (24, 45), (24, 49),
+          (20, 49), (20, 51), (16, 51), (16, 47), (14, 47), (14, 41), (18, 41)],
+         [(18, 42, 5), (16, 46, 6), (20, 48, 3)], [(19, 42, 2)]),
+        ([(39, 54), (48, 54), (48, 55), (57, 55), (57, 58), (53, 58), (53, 59),
+          (41, 59), (41, 58), (36, 58), (36, 56), (39, 56)], [(41, 56, 11)], []),
     ]
-    for p in pools:
-        d.polygon(p, fill=WATER[0])
-    # A fifth pool crosses the repeat boundary, with identical edge pixels.
-    for offset in (0, 64):
-        p = [(x + offset, y) for x, y in [(-7, 29), (5, 29), (5, 31), (9, 31),
-             (9, 34), (4, 34), (4, 35), (-5, 35), (-5, 34), (-9, 34), (-9, 31), (-7, 31)]]
-        d.polygon(p, fill=WATER[0])
-        line(d, [(offset - 4, 31), (offset + 3, 31)], WATER[1])
-    for x, y, w in [(9, 12, 11), (10, 14, 6), (36, 25, 11), (34, 27, 7),
-                     (18, 43, 11), (17, 45, 6), (43, 58, 10)]:
-        line(d, [(x, y), (x + w - 1, y)], WATER[1])
-    for x, y, w in [(12, 12, 2), (40, 25, 2), (20, 43, 3)]:
-        line(d, [(x, y), (x + w - 1, y)], WATER[2])
-    # Glints follow stepped water shapes, not a broad fake environment reflection.
-    line(d, [(46, 58), (48, 58)], WARM[0])
-    d.point((47, 58), fill=WARM[1])
+    for shape, bands, glints in pools:
+        d.polygon(shape, fill=WATER[0])
+        for marks, color in ((bands, WATER[1]), (glints, WATER[2])):
+            for x, y, w in marks:
+                line(d, [(x, y), (x + w - 1, y)], color)
+    for ox in (0, 64):
+        d.polygon([(x + ox, y) for x, y in [(-8, 28), (3, 28), (3, 30), (8, 30),
+                  (8, 33), (5, 33), (5, 36), (-4, 36), (-4, 34), (-10, 34), (-10, 30), (-8, 30)]], fill=WATER[0])
+        line(d, [(ox - 5, 31), (ox + 2, 31)], WATER[1])
+    for oy in (0, 64):
+        d.polygon([(x, y + oy) for x, y in [(30, -4), (36, -4), (36, -2), (39, -2),
+                  (39, 3), (36, 3), (36, 5), (28, 5), (28, 2), (26, 2), (26, -2), (30, -2)]], fill=WATER[0])
+        line(d, [(29, oy + 2), (34, oy + 2)], WATER[1])
+    line(d, [(44, 56), (46, 56)], WARM[0])
+    d.point((45, 56), fill=WARM[1])
+    # Low-contrast, short fractures avoid a repeating long dark lightning bolt.
+    line(d, [(40, 40), (40, 43), (42, 45), (42, 47)], WATER[0])
+    line(d, [(6, 6), (9, 6), (11, 8)], WATER[0])
     return im
 
 
 def roof_tech():
     im, d = canvas((64, 64), ROOF[1])
-    for box in [(2, 2, 29, 29), (34, 34, 61, 61)]:
-        d.rectangle(box, fill=ROOF[2])
-    for x in (0, 32, 63):
-        line(d, [(x, 0), (x, 63)], ROOF[0])
-    for y in (0, 32, 63):
+    # Unequal membrane runs, with offset seams instead of four framed squares.
+    for y in (16, 48):
         line(d, [(0, y), (63, y)], ROOF[0])
-    # Pipes: a 1px bevel on each edge of a 3px conduit, no cast shadows.
+    line(d, [(32, 0), (32, 16)], ROOF[0])
+    line(d, [(32, 48), (32, 63)], ROOF[0])
+    line(d, [(19, 17), (19, 47)], ROOF[0])
+    for shape in [([(3, 29), (13, 29), (13, 32), (16, 32), (16, 36), (5, 36), (5, 34), (3, 34)]),
+                  ([(45, 54), (58, 54), (58, 58), (55, 58), (55, 60), (43, 60), (43, 57), (45, 57)]),
+                  ([(36, 3), (43, 3), (43, 5), (46, 5), (46, 11), (36, 11)])]:
+        d.polygon(shape, fill=ROOF[2])
+    # Pipes remain orthographic, with only 1px bevels and no cast shadows.
     for x in (24, 25, 26):
         line(d, [(x, 0), (x, 19)], METAL[x - 23])
         line(d, [(x, 47), (x, 63)], METAL[x - 23])
@@ -317,44 +347,42 @@ def roof_tech():
         line(d, [(0, y), (17, y)], METAL[y - 21])
         line(d, [(51, y), (63, y)], METAL[y - 21])
     for x, y in [(24, 8), (24, 53), (7, 22), (57, 22)]:
-        d.rectangle((x, y, x + 2, y + 2), outline=METAL[4])
-    # Rectangular AC cabinets with round fan apertures and louvred ends.
-    for x, y, vertical in [(5, 5, False), (37, 7, False), (6, 40, True), (42, 42, False)]:
-        w, h = (10, 15) if vertical else (15, 10)
+        d.rectangle((x, y, x + 2, y + 2), outline=METAL[3])
+    # Three smaller AC cabinets: one texel still equals 1/24 world unit.
+    for x, y, w, h in [(5, 5, 12, 9), (40, 35, 11, 9), (7, 45, 9, 12)]:
         d.rectangle((x, y, x + w - 1, y + h - 1), fill=METAL[2], outline=METAL[1])
-        line(d, [(x + 1, y + 1), (x + w - 2, y + 1)], METAL[4])
+        line(d, [(x + 1, y + 1), (x + w - 2, y + 1)], METAL[3])
         line(d, [(x + 1, y + 2), (x + 1, y + h - 2)], METAL[3])
-        d.ellipse((x + 3, y + 3, x + 7, y + 7), fill=METAL[0])
-        line(d, [(x + 3, y + 5), (x + 7, y + 5)], METAL[3])
-        line(d, [(x + 5, y + 3), (x + 5, y + 7)], METAL[3])
-        d.point((x + 5, y + 5), fill=METAL[4])
-        for n in (10, 12):
-            if vertical:
-                line(d, [(x + 3, y + n), (x + 6, y + n)], METAL[0])
-            else:
-                line(d, [(x + n, y + 3), (x + n, y + 6)], METAL[0])
-    # Short right-angle duct, with strictly 1px surface-edge accents.
-    d.rectangle((36, 19, 40, 27), fill=METAL[2], outline=METAL[1])
-    d.rectangle((40, 23, 48, 27), fill=METAL[2], outline=METAL[1])
-    line(d, [(37, 20), (37, 25), (47, 25)], METAL[3])
-    # Two circular mounting pads; the 3D model can supply an actual dish above.
-    for x, y in [(46, 34), (21, 37)]:
-        d.ellipse((x, y, x + 6, y + 6), fill=METAL[3], outline=METAL[1])
-        d.rectangle((x + 2, y + 2, x + 4, y + 4), fill=METAL[2])
+        d.ellipse((x + 2, y + 2, x + 6, y + 6), fill=METAL[0])
+        line(d, [(x + 2, y + 4), (x + 6, y + 4)], METAL[3])
+        line(d, [(x + 4, y + 2), (x + 4, y + 6)], METAL[3])
+        d.point((x + 4, y + 4), fill=METAL[4])
+        for n in (8, 10):
+            if h > w:
+                line(d, [(x + 2, y + n), (x + 5, y + n)], METAL[0])
+            elif n < w - 1:
+                line(d, [(x + n, y + 2), (x + n, y + 5)], METAL[0])
+    # Small bank of slotted vents, a narrow duct and a service hatch.
+    d.rectangle((45, 7, 56, 13), fill=METAL[1])
+    for x in (47, 50, 53):
+        line(d, [(x, 8), (x, 11)], METAL[0])
+        line(d, [(x + 1, 8), (x + 1, 11)], METAL[3])
+    d.rectangle((36, 18, 39, 27), fill=METAL[1])
+    d.rectangle((39, 24, 48, 27), fill=METAL[1])
+    line(d, [(37, 19), (37, 25), (47, 25)], METAL[3])
+    for x, y in [(51, 45), (24, 33)]:
+        d.ellipse((x, y, x + 6, y + 6), fill=METAL[2], outline=METAL[1])
+        d.rectangle((x + 2, y + 2, x + 4, y + 4), fill=METAL[3])
         d.point((x + 3, y + 3), fill=METAL[4])
-    # Small access hatch and an authored membrane repair patch.
-    d.rectangle((35, 54, 41, 60), fill=ROOF[0], outline=ROOF[3])
-    line(d, [(37, 56), (39, 56)], METAL[3])
-    d.rectangle((15, 23, 21, 28), fill=ROOF[0])
-    line(d, [(16, 24), (20, 24)], ROOF[2])
-    # Sparse authored scuffs keep the industrial finish related to the plaster
-    # and corrugated reference materials without turning it into noise.
-    for x, y in [(10, 19), (28, 12), (55, 10), (57, 28), (18, 36), (30, 55), (48, 57)]:
-        line(d, [(x, y), (x + 1, y)], ROOF[0])
-        d.point((x + 2, y + 1), fill=ROOF[3])
-    d.point((18, 6), fill=METAL[1])
-    line(d, [(18, 7), (19, 7)], RUST[1])
-    d.point((54, 50), fill=RUST[2])
+    d.rectangle((35, 53, 40, 59), fill=ROOF[0])
+    line(d, [(36, 54), (39, 54)], ROOF[3])
+    d.point((38, 57), fill=METAL[3])
+    # Compact wear clusters and repairs use the same short ramps as the houses.
+    for x, y in [(10, 19), (28, 12), (57, 28), (5, 38), (30, 55), (48, 57), (36, 31)]:
+        line(d, [(x, y), (x + 2, y)], ROOF[0])
+        d.point((x + 1, y + 1), fill=ROOF[2])
+    line(d, [(14, 11), (15, 11)], RUST[1])
+    d.point((49, 41), fill=RUST[2])
     return im
 
 
@@ -374,12 +402,22 @@ def color_set(im):
 
 def validate(textures):
     assert textures.keys() == SPECS.keys(), "missing / extra texture"
-    palettes = [METAL, GLASS, WARM, CYAN, TEAL, RUST, PLUM, PATCH,
-                ASPHALT, WATER, ROOF, HOLO_C, HOLO_M, *NEON.values()]
-    allowed = {rgb(c) for ramp in palettes for c in ramp} | {rgb(BLACK)}
+    for name, ramp in MATERIALS.items():
+        assert 3 <= len(ramp) <= 6, (name, "material must have 3-6 tones")
+    palettes = {
+        "facade_mega": (CONCRETE, METAL, GLASS, WARM, CYAN),
+        "facade_stack": (METAL, GLASS, WARM, CYAN, TEAL, RUST, PLUM, PATCH),
+        "grate": (METAL,), "asphalt_wet": (ASPHALT, WATER, WARM),
+        "roof_tech": (ROOF, METAL, RUST),
+        **{f"neon_{hue}": (ramp,) for hue, ramp in NEON.items()},
+        **{f"holo_ad_{kind}": (HOLO_C, HOLO_M) for kind in ("face", "bottle", "shoe")},
+    }
     for name, im in textures.items():
         size, repeats, _ = SPECS[name]
         assert im.size == size and im.mode == "RGB", (name, "format")
+        allowed = {rgb(c) for ramp in palettes[name] for c in ramp}
+        if not repeats:
+            allowed.add(rgb(BLACK))
         assert color_set(im) <= allowed, (name, "unplanned color / interpolation")
         a = np.asarray(im)
         if repeats:
@@ -395,83 +433,185 @@ def validate(textures):
             assert not np.any(a[0]) and not np.any(a[-1]), (name, "clipped halo")
             assert not np.any(a[:, 0]) and not np.any(a[:, -1]), (name, "clipped halo")
     mega = np.asarray(textures["facade_mega"])
-    lit = sum(np.count_nonzero(np.all(mega == rgb(ramp[2]), axis=2)) for ramp in (WARM, CYAN))
-    assert lit == 25 * 3, "megablock must have 25 three-pixel illuminated panes"
+    # Verify actual 3x2 panes, not just a count of bright pixels anywhere.
+    dark = np.full((2, 3, 3), rgb(GLASS[0]), dtype=np.uint8)
+    dark[0, 2] = rgb(GLASS[1])
+    illuminated = [np.array([[rgb(ramp[1])] * 3, [rgb(ramp[2])] * 3], dtype=np.uint8)
+                   for ramp in (WARM, CYAN)]
+    heights = np.diff((*FLOORS, 32))
+    assert set(heights) == {6, 7}, "storey heights must be 6-7 texels"
+    lit = 0
+    for y in [offset + floor for offset in (0, 32) for floor in FLOORS]:
+        for x in COLUMNS:
+            pane = mega[y + 2:y + 4, x:x + 3]
+            is_lit = any(np.array_equal(pane, expected) for expected in illuminated)
+            assert is_lit or np.array_equal(pane, dark), "malformed megablock window"
+            lit += is_lit
+    assert lit == 25, "megablock must have 25 illuminated windows out of 100"
+    stack = np.asarray(textures["facade_stack"])
+    for row, y in enumerate(FLOORS):
+        columns = (4, 20, 36, 52) if row % 2 == 0 else (12, 28, 44, 60)
+        for x in columns:
+            pane = stack[y + 2:y + 4, x:x + 3]
+            assert any(np.array_equal(pane, expected) for expected in [dark, *illuminated]), "malformed container window"
     assert len({im.tobytes() for im in textures.values()}) == len(textures), "duplicate image"
 
 
 def review_sheets(textures):
-    """Presentation only: nearest-neighbour scaling and bitmap text."""
+    """Every map at literal 8x beside reference crops, then 3x3 at literal 4x.
+
+    Single signs are deliberately repeated as a stress test, not a UV instruction.
+    Reference crops preserve native texel density; no texture is fit-to-box scaled.
+    """
     font = ImageFont.load_default()
-
-    def sheet(size, title):
-        im, d = canvas(size, "#171c24")
-        d.fontmode = "1"
-        d.text((20, 14), title, fill="#e2d6bc", font=font)
-        return im, d
-
-    def item(im, d, src, xy, label, scale=8):
-        x, y = xy
-        d.text((x, y), label, fill="#c4c6bf", font=font)
-        im.paste(src.resize((src.width * scale, src.height * scale), Image.Resampling.NEAREST), (x, y + 20))
-
-    surfaces, d = sheet((1624, 900), "SET B / SURFACE REVIEW / 8x nearest-neighbour; reference crops are labelled")
-    item(surfaces, d, textures["facade_mega"], (20, 44), "cyber_facade_mega | 64 x 64 | 25 / 100 lit")
-    item(surfaces, d, textures["roof_tech"], (552, 44), "cyber_roof_tech | 64 x 64 | overhead")
-    item(surfaces, d, textures["asphalt_wet"], (1084, 44), "cyber_asphalt_wet | 64 x 64")
-    item(surfaces, d, textures["facade_stack"], (20, 598), "cyber_facade_stack | 64 x 32 | five storeys")
-    item(surfaces, d, textures["grate"], (552, 598), "cyber_grate | 32 x 32")
     plaster = Image.open(REF / "plaster_cream.png").convert("RGB").crop((80, 52, 112, 84))
     terra = Image.open(REF / "roof_terra.png").convert("RGB").crop((0, 0, 32, 32))
-    item(surfaces, d, plaster, (820, 598), "REF plaster_cream | 32px crop")
-    item(surfaces, d, terra, (1088, 598), "REF roof_terra | 32px crop")
-    corr = Image.open(REF / "corr_rust.png").convert("RGB")
-    item(surfaces, d, corr, (1356, 598), "REF corr_rust | full")
+    sheets = {}
+    for name, src in textures.items():
+        top_height = max(src.height * 8, 256)
+        repeat_y = 94 + top_height
+        im, d = canvas((1104, repeat_y + 40 + src.height * 12), "#171c24")
+        d.fontmode = "1"
+        d.text((16, 12), f"SET B / {name} / native {src.width} x {src.height} / nearest-neighbour", fill="#e2d6bc", font=font)
+        for image, x, label in ((src, 16, "TEXTURE / 8x"),
+                                (plaster, 552, "REF plaster_cream / 32px crop / 8x"),
+                                (terra, 824, "REF roof_terra / 32px crop / 8x")):
+            d.text((x, 40), label, fill="#c4c6bf", font=font)
+            im.paste(image.resize((image.width * 8, image.height * 8), Image.Resampling.NEAREST), (x, 60))
+        label = "REPEAT XY" if SPECS[name][1] else "SINGLE PANEL / repetition stress test only; clamp in use"
+        d.text((16, repeat_y), f"3 x 3 tiles / 4x / {label}", fill="#c4c6bf", font=font)
+        repeated = Image.fromarray(np.tile(np.asarray(src), (3, 3, 1)))
+        im.paste(repeated.resize((src.width * 12, src.height * 12), Image.Resampling.NEAREST), (16, repeat_y + 24))
+        sheets[f"review_{name}"] = im
+    sheets["review_on_box"] = review_on_box(textures)
+    return sheets
 
-    signs, d = sheet((848, 812), "SET B / SIGNS + HOLOGRAMS / 8x nearest-neighbour / all single, black-backed")
-    for i, hue in enumerate(NEON):
-        item(signs, d, textures[f"neon_{hue}"], (20 + (i % 3) * 276, 44 + (i // 3) * 168), f"cyber_neon_{hue} | 32 x 16")
-    for i, kind in enumerate(("face", "bottle", "shoe")):
-        item(signs, d, textures[f"holo_ad_{kind}"], (20 + i * 276, 390), f"cyber_holo_ad_{kind} | 32 x 48")
 
-    tiled, d = sheet((1624, 1140), "SET B / REPEAT REVIEW / 4x nearest-neighbour / no gap at tile joins")
-    for i, name in enumerate(("facade_mega", "roof_tech", "asphalt_wet", "facade_stack", "grate")):
-        src = textures[name]
-        nx, ny = (4, 4) if name == "grate" else (2, 4) if name == "facade_stack" else (2, 2)
-        repeat = Image.fromarray(np.tile(np.asarray(src), (ny, nx, 1)))
-        item(tiled, d, repeat, (20 + (i % 3) * 532, 44 + (i // 3) * 550), f"cyber_{name} | {nx} x {ny} repeats", 4)
-    # The required reference pair appears together at native density, scaled 8x.
-    item(tiled, d, Image.open(REF / "plaster_cream.png").convert("RGB").crop((64, 32, 128, 64)),
-         (1084, 594), "REF plaster_cream | 64 x 32 crop | 8x", 8)
-    item(tiled, d, Image.open(REF / "roof_terra.png").convert("RGB").crop((0, 0, 48, 24)),
-         (1084, 890), "REF roof_terra | 48 x 24 crop | 8x", 8)
-    return {"review_surfaces_x8": surfaces, "review_signs_x8": signs, "review_tiling": tiled}
+def review_on_box(textures):
+    """Small orthographic box compositor, nearest samples and three face levels.
+
+    Each source texel occupies one box-space unit (24 per world unit). The
+    small panels use 1 screen pixel per texel before isometric projection;
+    their large copies are exact 3x enlargements, never stretched UVs.
+    """
+    def face(dest, tex, origin, u, v, extent, light):
+        # Inverse-map an affine parallelogram with pixel-center sampling.
+        points = np.array([origin, np.add(origin, u), np.add(origin, v), np.add(np.add(origin, u), v)])
+        x0, y0 = np.floor(points.min(axis=0)).astype(int)
+        x1, y1 = np.ceil(points.max(axis=0)).astype(int)
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        uv = np.linalg.solve(np.array([u, v]).T, np.stack((xx + .5 - origin[0], yy + .5 - origin[1])).reshape(2, -1))
+        valid = ((uv >= 0) & (uv < 1)).all(axis=0)
+        tx, ty = np.floor(uv * np.array(extent)[:, None]).astype(int)
+        colors = np.asarray(tex)[ty % tex.height, tx % tex.width]
+        colors = (colors.astype(np.uint16) * light // 100).astype(np.uint8)
+        dest[yy.ravel()[valid], xx.ravel()[valid]] = colors[valid]
+
+    def box(wall, roof, width, depth, height):
+        a = np.full((164, 176, 3), rgb("#252b30"), dtype=np.uint8)
+        # Constant levels on faces: top 100%, left 84%, right 64%.
+        x, y = 88, 16
+        ux, uy = .8660254 * width, .5 * width
+        vx, vy = -.8660254 * depth, .5 * depth
+        face(a, wall, (x + vx, y + vy), (ux, uy), (0, height), (width, height), 84)
+        face(a, wall, (x + ux + vx, y + uy + vy), (-vx, -vy), (0, height), (depth, height), 64)
+        face(a, roof, (x, y), (ux, uy), (vx, vy), (width, depth), 100)
+        return Image.fromarray(a)
+
+    im, d = canvas((1176, 984), "#171c24")
+    d.fontmode = "1"
+    font = ImageFont.load_default()
+    d.text((20, 14), "SET B / ISOMETRIC BOX CHECK / 24 texels per world unit / face lighting 100 : 84 : 64", fill="#e2d6bc", font=font)
+    d.text((20, 34), "Small panels: roughly screenshot scale (1 px/texel); enlarged copies: exact 3x. No bloom or emissive pass.", fill="#c4c6bf", font=font)
+    plaster = Image.open(REF / "plaster_cream.png").convert("RGB")
+    terra = Image.open(REF / "roof_terra.png").convert("RGB")
+    entries = [
+        ("facade_mega + roof_tech / 10 storeys", textures["facade_mega"], textures["roof_tech"], 64, 48, 64),
+        ("facade_stack + roof_tech / 5 storeys", textures["facade_stack"], textures["roof_tech"], 64, 32, 32),
+        ("SCALE CROP / mega / 3 storeys", textures["facade_mega"], textures["roof_tech"], 32, 24, 19),
+        ("SCALE CROP / stack / 3 storeys", textures["facade_stack"], textures["roof_tech"], 32, 24, 19),
+        ("REFERENCE / plaster_cream + roof_terra", plaster, terra, 32, 24, 19),
+    ]
+    for i, (label, wall, roof, w, dep, h) in enumerate(entries):
+        # Tall full-tile models have their own columns; smaller street models below.
+        if i < 2:
+            x, y = 20 + i * 580, 68
+            sample = box(wall, roof, w, dep, h)
+            d.text((x, y), label, fill="#e2d6bc", font=font)
+            im.paste(sample, (x, y + 24))
+            detail = sample.crop((16, 8, 160, 144))
+            im.paste(detail.resize((432, 408), Image.Resampling.NEAREST), (x + 80, y + 202))
+        else:
+            x, y = 20 + (i - 2) * 388, 712
+            sample = box(wall, roof, w, dep, h).crop((56, 8, 124, 76))
+            d.text((x, y), label, fill="#c4c6bf", font=font)
+            im.paste(sample, (x, y + 24))
+            im.paste(sample.resize((204, 204), Image.Resampling.NEAREST), (x + 84, y + 24))
+    return im
+
+
+def png_bytes(im):
+    data = io.BytesIO()
+    im.save(data, format="PNG", optimize=False, compress_level=9)
+    return data.getvalue()
+
+
+def manifest(textures, encoded):
+    entries = {}
+    for name, im in textures.items():
+        a = np.asarray(im)
+        entries[f"{name}.png"] = {
+            "size": list(im.size), "mode": im.mode, "colors": len(color_set(im)),
+            "tile_xy": SPECS[name][1], "description": SPECS[name][2],
+            "edge_match_xy": [bool(np.array_equal(a[:, 0], a[:, -1])), bool(np.array_equal(a[0], a[-1]))],
+            "bytes": len(encoded[name]), "sha256": hashlib.sha256(encoded[name]).hexdigest(),
+        }
+    return json.dumps({
+        "set": "cyber", "generator": "../gen/cyber_textures.py",
+        "texels_per_world_unit": 24, "storey_starts_32px": list(FLOORS),
+        "window_pane_size": [3, 2], "megablock_windows": {"total": 100, "lit": 25},
+        "material_ramps": MATERIALS,
+        "validation": {"sizes_modes": "pass", "per_material_palettes": "pass",
+                       "repeat_edges": "pass", "neon_1px_tubes_and_halos": "pass",
+                       "independent_rebuild_png_bytes": "pass", "stored_png_bytes": "pass"},
+        "textures": entries,
+        "reviews": {f"{name}.png": {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                    for name, data in encoded.items() if name not in SPECS},
+    }, indent=2) + "\n"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="verify existing assets; write nothing")
+    parser.add_argument("--check", action="store_true", help="verify existing assets and JSON; write nothing")
     args = parser.parse_args()
     textures = build()
     validate(textures)
     outputs = textures | review_sheets(textures)
+    encoded = {name: png_bytes(im) for name, im in outputs.items()}
+    # Independent in-memory regeneration, including reviews, proves exact PNG
+    # encoding rather than only pixel equality. No temporary output directory.
+    rebuilt = build()
+    validate(rebuilt)
+    for name, im in (rebuilt | review_sheets(rebuilt)).items():
+        assert encoded[name] == png_bytes(im), (name, "non-deterministic PNG bytes")
     if not args.check:
         OUT.mkdir(exist_ok=True)
-    for name, im in outputs.items():
-        path = OUT / f"cyber_{name}.png"
-        if args.check:
-            with Image.open(path) as actual:
-                assert actual.mode == im.mode and actual.size == im.size, (name, "stored format")
-                assert actual.tobytes() == im.tobytes(), (name, "stored pixels differ from generator")
-        else:
-            im.save(path, optimize=False, compress_level=9)
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+    for name, data in encoded.items():
+        path = OUT / f"{name}.png"
+        if not args.check:
+            path.write_bytes(data)
+        assert path.read_bytes() == data, (name, "stored PNG bytes differ from generator")
         if name in SPECS:
-            colors = len(color_set(im))
-            repeat = "repeat XY" if SPECS[name][1] else "single"
-            print(f"{path.name}: {im.width}x{im.height}, {colors} colors, {repeat}, {path.stat().st_size} B, sha256 {digest}")
-    print(f"PASS: {len(textures)} textures; dimensions, palettes, seams, 1px neon halos, 25% megablock occupancy.")
-    print(f"{'Verified' if args.check else 'Wrote'} {len(outputs)} PNGs, including three nearest-neighbour review sheets.")
+            im = textures[name]
+            print(f"{path.name}: {im.width}x{im.height}, {len(color_set(im))} colors, {len(data)} B")
+    assert {path.name for path in OUT.glob("*.png")} == {f"{name}.png" for name in outputs}, "unexpected / legacy PNG delivery name"
+    report = manifest(textures, encoded)
+    report_path = OUT / "validation.json"
+    if not args.check:
+        report_path.write_text(report)
+    assert report_path.read_text() == report, "stale validation / manifest JSON"
+    print(f"PASS: {len(textures)} textures; dimensions, material palettes, seams, 1px neon halos, 25% megablock occupancy.")
+    print(f"{'Verified' if args.check else 'Wrote and verified'} {len(outputs)} byte-identical PNGs and validation.json.")
 
 
 if __name__ == "__main__":

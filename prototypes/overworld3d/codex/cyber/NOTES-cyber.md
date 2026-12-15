@@ -1,6 +1,6 @@
 # Set B — cyberpunk textures
 
-Delivered 14 native-size RGB textures, three review sheets, one deterministic Python generator, and this inventory. Only `cyber/` and `gen/cyber_textures.py` were written. All generated filenames use `cyber_`; this notes filename is the explicitly requested exception. No commits, pushes, branches, dependency installs, app changes, or concept art.
+Delivered **14 native-size RGB textures**, 14 individual comparison sheets, the isometric box review, a deterministic Python generator, and a combined manifest/validation report. All delivery textures use the plain brief names. Writes are confined to `cyber/` and `gen/cyber_textures.py`; no commits, staging, pushes, branch changes, dependency installs, app changes, or concept art.
 
 ## Generation and verification
 
@@ -11,46 +11,94 @@ Run from the clone root:
 /home/kolache/art-tools/venv/bin/python -B prototypes/overworld3d/codex/gen/cyber_textures.py --check
 ```
 
-The generator writes only its 17 named PNGs under `cyber/`; it does not overwrite this notes file. `--check` rebuilds in memory, compares all stored PNG pixels and formats, and writes nothing. Python 3.15.2, Pillow 13.0.0, numpy 2.5.5 were used. No random seed is needed: all geometry and wear marks are authored integer coordinates. The script works independently of the current working directory.
+The generator writes exactly 29 named PNGs and `validation.json` under `cyber/`. It does not write these notes. `--check` rebuilds everything in memory and compares complete PNG bytes and the JSON manifest without writing. Both commands also perform an independent in-memory regeneration. No random seed is needed: all geometry and wear marks use authored integer coordinates. The script resolves its paths independently of the working directory. Do not run with Python's `-O` option, which disables validation assertions.
 
-Verified requested sizes and RGB format, explicit palette membership, pixel-identical opposite edges on all five repeatable maps, exact 1-pixel neon halos, no solid 2x2 neon tube blocks, and exactly 25 illuminated windows in the 100-window megablock. Independent rebuilds matched pixel-for-pixel. In-memory negative controls proved that the validator rejects a broken edge, extra halo pixel, off-palette color, altered lit-window count, and wrong dimensions. `--check` also verified the three review sheets against their generated pixels.
+Verified with Python 3.15.2, Pillow 13.0.0, and numpy 2.5.5.
 
-Inspected all three reference screenshots before drawing, plus the plaster, terracotta roof, wallstone, rusty corrugated metal and concrete textures. Reviewed the outputs at 8x nearest-neighbour beside `plaster_cream.png`, `roof_terra.png` and `corr_rust.png`, and as repeated grids. Reduced puddle reflections to three tones after the first visual pass; added sparse roof scuffs and a few unlit container windows. No blur, antialiasing, resampling, gradients or noise dither are used in native textures. Review sheets use nearest-neighbour enlargement; crops of existing reference artwork are clearly labelled.
+`validation.json` is the authoritative machine-readable inventory: plain filenames, native dimensions, RGB mode, color counts, repeat flags, opposite-edge equality, byte lengths, complete SHA-256 hashes, material ramps, and review-image hashes. Its validation fields describe checks performed by the generator; visual approval and runtime integration are not implied by those fields.
 
-Repository application checks (`pnpm install`, `pnpm check`, browser smoke, CodeRabbit) were not run for this isolated texture delivery. No application files or dependencies changed, and running the installation workflow would exceed the requested write scope.
+## Polish round
 
-## Decisions and remaining uncertainties
+Reviewed all three screenshots in `shots-ref/`, then all 14 textures at **8x nearest-neighbour beside labelled 32x32 native crops of `plaster_cream.png` and `roof_terra.png`**. Every comparison sheet also contains the complete texture repeated **3x3 at 4x**, with no gaps or resampling at the joins. The nine single-panel signs/ads are repeated only as an inspection stress test and remain clamp-only assets.
 
-- Building scale: megablock has ten storeys in 64 pixels; container stack has five in 32 pixels. Storeys alternate 6–7 pixels, with 3x2-pixel window panes. At 24 texels per world unit, the tile footprints are 2.667 x 2.667 units and 2.667 x 1.333 units respectively, giving an average 0.267-unit storey.
-- Physical materials use short, cool-shadow / warmer-light ramps. A composite facade contains multiple materials, so its total palette exceeds six colors: the 3–6-tone limit is applied per material, not to the whole composite. Color counts appear in the inventory below. Ambient surfaces stay muted; warm and cyan windows provide the accents.
-- `facade_mega`, `facade_stack`, `grate`, `asphalt_wet`, and `roof_tech` repeat on both axes with exactly matching boundary pixels. Structural joints may become two pixels wide across the join. Opposite-edge equality is authored, not produced by blurring, mirroring or stretching.
-- Six neon signs use invented geometric glyphs, not words or brands. Each has a literal black background, a hard 1-pixel halo and a 1-pixel tube with tiny brighter joints. Hologram subjects are a profile portrait, a bottle and a high-top shoe; each uses cyan/magenta scanlines.
-- Neon and hologram images are single panels and should clamp on both axes. Holograms are opaque RGB on black, since alpha was not requested for Set B. If transparent holographic planes were intended instead, that needs a later variant.
-- Roof hardware is drawn orthographically from above. Circular shapes are dish mounting bases, not perspective dishes. Roof units have only 1-pixel edge accents; no baked cast shadows.
-- Still unverified: application of these files to actual 3D meshes, final UV orientation/repeat values at 24 texels per unit, and bloom/emission balance under the prototype lighting. No runtime integration or separate emissive masks are included. Review images are visual inspection aids, not runtime textures.
+The weakest third, rounded up, was five surfaces. Changes after reviewing the initial comparisons and the first box render:
+
+- **`facade_mega.png`:** removed the large alternating dark panel rectangles and heavy lateral frame. Added a restrained concrete ramp and small stepped repairs; reduced sill contrast. The building now reads as a continuous, worn megablock rather than rows of framed display panels. Preserved all 100 three-by-two-pixel windows, exactly 25 illuminated warm/cyan, plus vents and the narrow cable chase.
+- **`facade_stack.png`:** replaced the repeating paint-color diagonal with an authored container arrangement. Darkened ribs and limited their highlights to small chips, made sheet-metal repairs legible, and reduced the number of lit homes to ten out of twenty. Wrapped homes now reuse the same paint, repair and occupancy data. These changes quiet the barcode effect while keeping the patched-container identity.
+- **`asphalt_wet.png`:** reshaped the similarly sized puddles into varied shallow pools, including pools crossing each axis. Added subdued repair footprints and short aggregate marks, shortened fractures, and reduced the number of bright glints. A second visual pass lowered repair contrast so the repeated patches do not compete with buildings and signs.
+- **`roof_tech.png`:** replaced the four large framed squares with offset membrane seams, small repair areas, three smaller AC cabinets, a separate vent bank, a narrow duct and a hatch. Softened pipe collars and cabinet highlights. The first box render exposed oversized hardware; the revised roof reads as equipment on a roof at street scale. Pipes still continue across matching edges; dish bases remain top-down circles without cast shadows.
+- **`grate.png`:** narrowed the openings from paired window-sized rectangles to close-set one-pixel slots. Removed the bright square support lattice and added sparse fixing heads and worn bars. Regular manufacture remains visible, but it no longer reads as another building facade.
+
+The six neon signs and three holographic ads passed the new side-by-side and repetition review unchanged; only their filenames changed. Neon strokes remain one texel wide with an exact one-texel hard halo. Invented glyphs contain no words or brands. Holograms retain cyan/magenta silhouettes (profile, bottle, high-top shoe) and discrete scanlines.
+
+### On-model scale check
+
+[`review_on_box.png`](review_on_box.png) is generated by the small `review_on_box()` compositor inside `../gen/cyber_textures.py`. It maps each cyber building material onto two visible vertical faces, with `roof_tech` on top. Cyber has no hull textures. It includes ten-storey and five-storey full-height blocks, three-storey street-size crops, and a reference plaster/terracotta box.
+
+The preview keeps one source texel per box-space unit, equivalent to **24 texels per world unit**, and uses nearest-neighbour affine sampling. The small boxes use approximately one screen pixel per texel before projection, chosen against the supplied screenshots; larger copies are exact 3x enlargements. Lighting has three constant face levels: **top 100%, left 84%, right 64%**. This lighting exists only in the review image, never in the delivery maps.
+
+Both facades now share the same generator constant for floor starts: **0, 6, 13, 19, 26**, repeated every 32 texels. They were already consistent in the first delivery; centralizing the pattern prevents drift. Storey intervals are 6, 7, 6, 7, 6 texels (average 6.4, or 0.267 world units). All window panes are 3x2 texels plus a one-texel sill. The mega and stack crop previews retain the same physical density instead of stretching a complete facade onto a small house.
+
+### Validation completed
+
+- Exact brief sizes and RGB formats for all 14 deliveries; no prefixed delivery or legacy review PNGs remain.
+- Pixel-identical left/right and top/bottom edges for all five repeatable maps, inspected again as 3x3 grids. Structural joints can still be two texels across a repeat; the repeated rhythm is intentional, without a mismatched edge or smeared seam.
+- Explicit **per-texture** palette membership and **3–6 entries per material ramp**. Composite facades use several materials, so total colors exceed six; the report lists actual totals and every material ramp. No random noise, dither, antialiasing, blur or smooth gradient appears in native textures.
+- Exact neon halo geometry, no solid 2x2 tube blocks, and black margins without clipped halos.
+- Actual 3x2 pane patterns in both facades and exactly 25/100 lit megablock windows, rather than only counting bright pixels anywhere in the image.
+- Two fresh-process disk regenerations, run from `cyber/`, matched **all 29 PNGs and the JSON byte-for-byte**. Read-only `--check` passed afterward. Exact encoding is verified with the environment listed above; a future Pillow/font/zlib change may require regenerating and re-reviewing the output.
+- Eight negative controls rejected wrong dimensions, an unknown color, a color belonging to the wrong material, a broken repeat edge, an extra neon halo pixel, incorrect megablock occupancy, a malformed container pane, and a stored PNG with identical pixels but different encoding. The temporary PNG mutation was restored before final regeneration.
+- Scoped `git diff --check` passed. No temporary test files remain. Application checks (`pnpm install`, `pnpm check`, browser smoke, CodeRabbit) were not run for this isolated Python/PNG delivery; installation and application work would exceed the requested write scope.
+
+### Decisions and remaining uncertainties
+
+Black-backed RGB holograms are the delivery choice: the brief requests alpha explicitly for other sets, but not for these billboards. Use these as opaque billboard panels; a transparent holographic plane would be a separate future variant. Neon and hologram maps should clamp on both axes.
+
+The box previews resolve the earlier lack of any mapped scale inspection. **Actual engine meshes, UV orientation/repeat values, runtime lighting and bloom/emission balance are still unverified.** There is no runtime integration or separate emission mask in this scope. The constant-light preview is a scale/readability aid, not a claim that the engine appearance has been tested. At large repetitions, authored occupancy, puddle and equipment placement necessarily repeats; the 3x3 sheets expose that honestly.
 
 ## File inventory
 
-Paths are relative to `prototypes/overworld3d/codex/`. Sizes are exact bytes; dimensions are native pixels. This inventory includes itself. If the generator is edited or rerun with a different Pillow version, refresh byte sizes before merging these notes.
+Paths below are relative to this `cyber/` folder. Byte lengths and full hashes for every PNG live in `validation.json`, so this document does not need self-referential byte counts.
 
-| File | Dimensions | Bytes | Colors | Description |
-| --- | --- | ---: | ---: | --- |
-| `cyber/cyber_facade_mega.png` | 64x64 | 767 | 11 | Megablock, 100 windows / 25 lit, service vents and cables. |
-| `cyber/cyber_facade_stack.png` | 64x32 | 851 | 17 | Five rows of patched, corrugated container homes. |
-| `cyber/cyber_neon_pink.png` | 32x16 | 259 | 4 | Pink abstract tube glyphs; black-backed single sign. |
-| `cyber/cyber_neon_cyan.png` | 32x16 | 274 | 4 | Cyan abstract tube glyphs; black-backed single sign. |
-| `cyber/cyber_neon_amber.png` | 32x16 | 268 | 4 | Amber abstract tube glyphs; black-backed single sign. |
-| `cyber/cyber_neon_green.png` | 32x16 | 262 | 4 | Green abstract tube glyphs; black-backed single sign. |
-| `cyber/cyber_neon_violet.png` | 32x16 | 286 | 4 | Violet abstract tube glyphs; black-backed single sign. |
-| `cyber/cyber_neon_red.png` | 32x16 | 270 | 4 | Red abstract tube glyphs; black-backed single sign. |
-| `cyber/cyber_holo_ad_face.png` | 32x48 | 534 | 7 | Cyan profile portrait with magenta hair and scanlines; single. |
-| `cyber/cyber_holo_ad_bottle.png` | 32x48 | 526 | 7 | Cyan product bottle, magenta label and scanlines; single. |
-| `cyber/cyber_holo_ad_shoe.png` | 32x48 | 476 | 7 | Cyan high-top shoe, magenta sole and scanlines; single. |
-| `cyber/cyber_grate.png` | 32x32 | 209 | 5 | Steel floor grating with open dark slots and bolted supports. |
-| `cyber/cyber_asphalt_wet.png` | 64x64 | 599 | 8 | Dark road, stepped puddles, restrained cyan / warm glints. |
-| `cyber/cyber_roof_tech.png` | 64x64 | 1000 | 11 | Top-down membrane roof, AC fans, ducts, pipes and dish bases. |
-| `cyber/cyber_review_surfaces_x8.png` | 1624x900 | 19133 | — | All five surfaces at 8x beside labelled plaster, roof and rust reference crops. |
-| `cyber/cyber_review_signs_x8.png` | 848x812 | 9012 | — | Six neon signs and three holographic advertisements at 8x. |
-| `cyber/cyber_review_tiling.png` | 1624x1140 | 32959 | — | Five repeated surfaces at 4x plus plaster/roof reference crops at 8x. |
-| `gen/cyber_textures.py` | — | 23524 | — | Deterministic Pillow/numpy generator, palette constants, review sheets and read-only validation. |
-| `cyber/NOTES-cyber.md` | — | 7027 | — | Complete inventory, regeneration commands, decisions and verification limits. |
+| Delivery | Dimensions | Colors | Repeat | Description |
+| --- | --- | ---: | --- | --- |
+| `facade_mega.png` | 64x64 | 12 | XY | Megablock, 100 windows / 25 lit, service vents and cables. |
+| `facade_stack.png` | 64x32 | 21 | XY | Five rows of patched, corrugated container homes. |
+| `neon_pink.png` | 32x16 | 4 | single | Pink abstract tube glyphs; black-backed single sign. |
+| `neon_cyan.png` | 32x16 | 4 | single | Cyan abstract tube glyphs; black-backed single sign. |
+| `neon_amber.png` | 32x16 | 4 | single | Amber abstract tube glyphs; black-backed single sign. |
+| `neon_green.png` | 32x16 | 4 | single | Green abstract tube glyphs; black-backed single sign. |
+| `neon_violet.png` | 32x16 | 4 | single | Violet abstract tube glyphs; black-backed single sign. |
+| `neon_red.png` | 32x16 | 4 | single | Red abstract tube glyphs; black-backed single sign. |
+| `holo_ad_face.png` | 32x48 | 7 | single | Cyan profile portrait with magenta hair and scanlines; single. |
+| `holo_ad_bottle.png` | 32x48 | 7 | single | Cyan product bottle, magenta label and scanlines; single. |
+| `holo_ad_shoe.png` | 32x48 | 7 | single | Cyan high-top shoe, magenta sole and scanlines; single. |
+| `grate.png` | 32x32 | 4 | XY | Steel floor grating with open dark slots and bolted supports. |
+| `asphalt_wet.png` | 64x64 | 8 | XY | Dark road, stepped puddles, restrained cyan / warm glints. |
+| `roof_tech.png` | 64x64 | 11 | XY | Top-down membrane roof, AC fans, ducts, pipes and dish bases. |
+
+Each delivery has a matching `review_<delivery-stem>.png` containing its 8x reference comparison and 3x3 repeat at 4x:
+
+- `review_facade_mega.png`
+- `review_facade_stack.png`
+- `review_neon_pink.png`
+- `review_neon_cyan.png`
+- `review_neon_amber.png`
+- `review_neon_green.png`
+- `review_neon_violet.png`
+- `review_neon_red.png`
+- `review_holo_ad_face.png`
+- `review_holo_ad_bottle.png`
+- `review_holo_ad_shoe.png`
+- `review_grate.png`
+- `review_asphalt_wet.png`
+- `review_roof_tech.png`
+
+Other files:
+
+- `review_on_box.png` — two-facade isometric review with roofs, street-size crops, reference box and three face-lighting steps.
+- `validation.json` — combined generated manifest and validation results.
+- `NOTES-cyber.md` — this inventory, polish record, decisions and limits.
+- `../gen/cyber_textures.py` — the only generator edited; includes texture drawing, review sheets, box compositor and validation.
+
+Removed the 14 old `cyber_`-prefixed texture PNGs and the three obsolete `cyber_review_*` sheets. No shared manifest, other set, reference image or Git index was modified.
