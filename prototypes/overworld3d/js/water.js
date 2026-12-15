@@ -42,7 +42,10 @@ export function waterMaterial(W, hTex, opts = {}) {
       else if (r1 < .2) col *= .9;
       // shore foam: a broken ring that breathes
       float fo = .06 + .05 * sin(uTime * 1.3 + tp.x * .8 + tp.y * .6);
-      if (depth < fo + .04 && vn(tp * 2.5 + uTime * .3) > .3) col = vec3(.86, .94, .95);
+      if (vFlow > .5) {   // rivers: darker mid-channel, a thin shallow edge, no surf
+        col = depth > .2 ? mix(uMid, uDeep, .35) : depth > .07 ? uMid : mix(uMid, uShallow, .55);
+        if (r1 > .82 && r2 > .68) col = mix(col, vec3(.7, .88, .92), .35); }
+      else if (depth < fo + .04 && vn(tp * 2.5 + uTime * .3) > .3) col = vec3(.86, .94, .95);
       if (uIce > .5) { col = mix(vec3(.74, .84, .9), vec3(.86, .92, .96), step(.5, vn(tp * .9))); if (h21(floor(tp * 16.)) > .97) col = vec3(.96); }
       // toxic water: a sickly green-yellow scum with oily dark swirls
       float tox = texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).b;

@@ -103,7 +103,7 @@ export function buildTerrain(W, G, opts = {}) {
       if (coast > .4 && vWP.y < .45) layer = vn(tp * .25) > .45 ? (uSeason == 3 ? uSand.y : uSand.x) : uShingle;
       if (vWP.y < -.05) layer = uShingle;
       // rivers: a muddy bed and bank
-      if (river < .18) layer = river < -.05 ? uBed : uMud;
+      { float bn = vn(tp * 1.3); if (river < .1) layer = uBed; else if (river < .2 + bn * .16) layer = bn > .55 ? uShingle : uMud; }
       // ways: worn earth, a ragged edge pixel
       float rw = .3 + (h21(tp * 3.1) - .5) * .06;
       if (road < rw && river > .05) layer = uRoad;
@@ -113,6 +113,12 @@ export function buildTerrain(W, G, opts = {}) {
       else if (street < 3.5 && layer != uRoad) { float v = vn(tp * .9);
         bool green = layer == uFieldL[4 * 4 + uSeason] || layer == uFieldL[5 * 4 + uSeason] || layer == uFieldL[6 * 4 + uSeason];
         layer = uTownKind > 1.5 ? (v > .55 ? uYard : uCracked) : v > (uTownKind > .5 ? .7 : .86) ? uYard : green ? layer : uFieldL[6 * 4 + uSeason]; }
+      // rock and scree on steep ground: projected from the side (triplanar-lite), snapped per texel in 3D, so cliffs
+      // show their strata instead of top-down texels stretched down the face
+      if ((layer == uRock || layer == uRockD || layer == uScree) && slope > .3) {
+        vec3 t3 = (floor(vWP * 16.) + .5) / 16.;
+        luv = (abs(vWN.x) > abs(vWN.z) ? t3.zy : t3.xy) / 8.;
+      }
       vec3 col = G(layer, luv);
       if (road >= rw && road < rw + .1 && river > .05 && layer != uSetts) col *= .86;
       // the land's slow variation, so no layer's repeat shows

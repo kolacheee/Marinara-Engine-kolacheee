@@ -104,7 +104,7 @@ export function buildWorldMap(data) {
     const [a, b] = [pts[pts.length - 2], pts[pts.length - 1]]; pts.push([b[0] + (b[0] - a[0]) * .8, b[1] + (b[1] - a[1]) * .8]);
     pts = pts.map(([x, z], k) => k === 0 ? [x, z] : [x + (vnoise(x * .3, z * .3, seed + 5) - .5) * 1.6, z + (vnoise(z * .3, x * .3, seed + 6) - .5) * 1.6]);
     const sm = chaikin(pts, 4);
-    const wd = sm.map((_, k) => { const t = k / (sm.length - 1), w = R.width?.[Math.min(R.width.length - 1, Math.floor(t * R.width.length))] ?? 1; return (.32 + .22 * w + t * .25) * Math.min(1, .25 + t * 6); });
+    const wd = sm.map((_, k) => { const t = k / (sm.length - 1), w = R.width?.[Math.min(R.width.length - 1, Math.floor(t * R.width.length))] ?? 1; return (.27 + .19 * w + t * .2) * Math.min(1, .25 + t * 6) * (.78 + .44 * vnoise(k * .045, 3.7, seed + 7)); });   // width breathes along the course
     rivers.push({ pts: sm, w: wd });
   }
   // ---- distance fields (samples): to the nearest road, to the nearest river (and that river's half width there)
@@ -124,7 +124,7 @@ export function buildWorldMap(data) {
       } });
     return { d, w, id };
   }
-  const riverF = distField(rivers, 3, (L, k) => L.w[k]);
+  const riverF = distField(rivers, 4, (L, k) => L.w[k]);
   const roadF = distField(roads, 2.5);
   const sample = (f, x, z) => f[Math.max(0, Math.min(NH - 1, Math.floor(z * S))) * NW + Math.max(0, Math.min(NW - 1, Math.floor(x * S)))];
 
@@ -215,18 +215,42 @@ export function buildWorldMap(data) {
   }
   // rivers: each a water level falling from source to mouth; its bed cut below, banks eased
   rivers.forEach((R) => {
-    let lvl = 99; R.level = R.pts.map(([x, z]) => { const h = sample(height, x, z); lvl = Math.min(lvl, h - .18); return Math.max(.0, lvl); });
+    // the level follows the valley floor (lowest ground across the channel), never rising downstream
+    let lvl = 99; R.level = R.pts.map(([x, z], k) => { let h = 99; for (const [ox, oz] of [[0, 0], [.5, 0], [-.5, 0], [0, .5], [0, -.5]]) h = Math.min(h, sample(height, x + ox, z + oz)); lvl = Math.min(lvl, h - .12); return Math.max(.0, lvl); });
     R.level[R.level.length - 1] = 0;
   });
   for (let k = 0; k < NW * NH; k++) {
-    const d = riverF.d[k]; if (d > 2) continue;
+    const d = riverF.d[k]; if (d > 3.8) continue;
     const R = rivers[riverF.id[k]]; if (!R) continue;
     // the nearest point's level
     const i = k % NW, j = (k / NW) | 0, x = (i + .5) / S, z = (j + .5) / S; let best = 1e9, lv = 0;
     for (let p = 0; p < R.pts.length; p += 1) { const dd = (R.pts[p][0] - x) ** 2 + (R.pts[p][1] - z) ** 2; if (dd < best) { best = dd; lv = R.level[p]; } }
-    const bed = lv - .28, bank = lv + .14;
-    if (d < 0) height[k] = Math.min(height[k], bed + (-d < .2 ? (.2 + d) * .6 : 0));
-    else height[k] = Math.min(height[k], bank + d * .5);
+    // one continuous profile: the bed shelves down from the water's edge (at d ~ .12), the banks rise gently into a
+    // broad valley, so no step follows the sample grid
+    const p = d < 0 ? lv - .06 - Math.min(.3, -d * .9) : lv - .06 + d * .45 + d * d * .12;
+    const blend = d < 2.8 ? 1 : 1 - (d - 2.8);
+    height[k] = Math.min(height[k], height[k] + (p - height[k]) * blend);
+  }
+  // caves: each cave site gets a rock face to open in. On a steep slope already facing the viewer (south) the mouth
+  // goes there; on gentle ground a rocky knoll is raised, steep on its south side, and the mouth cut into that face.
+  const caves = [];
+  for (const p of data.places || []) { if (!p.site || !/cave|cavern|grotto|lair|den/i.test(p.name)) continue;
+    const freeAt = (x, z) => { for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) { const ux = Math.floor(x) + dx, uz = Math.floor(z) + dz; if (ux >= 0 && uz >= 0 && ux < UW && uz < UH && own[uz * UW + ux] >= 0) return false; } return !isWater(x, z) && !isWater(x, z - 2) && !['farmland', 'paddies'].includes(LOOKS[lookAt(x, z)]) && !['farmland', 'paddies'].includes(LOOKS[lookAt(x, z - 1.5)]) && sample(roadF.d, x, z) > .8 && sample(riverF.d, x, z) > 1; };
+    let [cx, cz] = cellPos(p.at.x, p.at.y); let best = null, bv = .35;
+    // a site inside a town or on a road: move it out to the nearest clear ground
+    if (!freeAt(cx, cz)) { let ok = false; for (let t = 0; t < 2500 && !ok; t++) { const a = t * 2.39996, r = 1 + Math.sqrt(t / 2500) * 16, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r; if (freeAt(x, z)) { cx = x; cz = z; ok = true; } }
+      if (!ok) continue; }   // nowhere clear nearby: no cave model (the site still exists for the GM)
+    for (let t = 0; t < 160; t++) { const a = t * 2.39996, r = Math.sqrt(t / 160) * 2.4, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
+      if (!freeAt(x, z)) continue; const gx = (sample(height, x + .25, z) - sample(height, x - .25, z)) / .5, gz = (sample(height, x, z + .25) - sample(height, x, z - .25)) / .5;
+      const v = -gz - Math.abs(gx) * .5;   // rising away from the viewer, i.e. a face turned to the camera
+      if (v > bv) { bv = v; best = [x, z, Math.atan2(-gx, -gz)]; } }
+    if (!best) { // raise a knoll: centre a little north of the site, its face on the site
+      const kx = cx, kz = cz - 1.0, H = 1.9;
+      for (let j = Math.floor((kz - 2.6) * S); j <= Math.ceil((kz + 2.6) * S); j++) for (let i = Math.floor((kx - 2.6) * S); i <= Math.ceil((kx + 2.6) * S); i++) {
+        if (i < 0 || j < 0 || i >= NW || j >= NH) continue; const x = (i + .5) / S, z = (j + .5) / S, dx = (x - kx) / 2.0, dz = (z - kz) / (z > kz ? 1.05 : 2.0);
+        const dd = Math.hypot(dx, dz) + (vnoise(x * 1.3, z * 1.3, seed + 41) - .5) * .25; if (dd < 1) { height[j * NW + i] += H * (1 - dd * dd) ** 1.5; look[j * NW + i] = LID[dd < .72 ? 'mountains' : 'hills']; } }
+      best = [cx, cz - .05, 0, 1]; }
+    caves.push({ x: best[0], z: best[1], ang: best[2], knoll: !!best[3], id: p.id, name: p.name });
   }
   // roads: smoothed a little where they run (no ruts across the ground's noise)
   const hS = blur(height, 2);
@@ -234,6 +258,6 @@ export function buildWorldMap(data) {
 
   const heightAt = (x, z) => { const gx = x * S - .5, gz = z * S - .5, i0 = Math.max(0, Math.min(NW - 2, Math.floor(gx))), j0 = Math.max(0, Math.min(NH - 2, Math.floor(gz))), fx = Math.max(0, Math.min(1, gx - i0)), fz = Math.max(0, Math.min(1, gz - j0));
     const a = height[j0 * NW + i0], b = height[j0 * NW + i0 + 1], c = height[(j0 + 1) * NW + i0], d = height[(j0 + 1) * NW + i0 + 1]; return (a * (1 - fx) + b * fx) * (1 - fz) + (c * (1 - fx) + d * fx) * fz; };
-  return { data, seed, GW, GH, UW, UH, NW, NH, look, lookAt, height, heightAt, coast, isWater, roads, rivers, roadF, riverF, settlements, own, cellPos, cl,
+  return { data, seed, GW, GH, UW, UH, NW, NH, look, lookAt, height, heightAt, coast, isWater, roads, rivers, roadF, riverF, settlements, own, cellPos, cl, caves,
     lookName: (x, z) => LOOKS[lookAt(x, z)], roadDist: (x, z) => sample(roadF.d, x, z), riverDist: (x, z) => sample(riverF.d, x, z) };
 }

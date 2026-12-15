@@ -228,9 +228,46 @@ seasonal('marsh', marsh(18), None, autumnize(marsh(18), .45), seed=18)
 layer('sand', sand(19, (206, 178, 120)))
 layer('sand@winter', sand(19, (196, 178, 140)))
 layer('snow', snow(20))
-layer('rock', rock(21, (148, 144, 140)))
-layer('rock_dark', rock(22, (118, 114, 116)))
-layer('scree', gravel(23, (146, 140, 128)))
+# rock faces: horizontal strata of rounded slabs (Voronoi cells stretched sideways), each slab lit along its top edge
+# and shadowed along its bottom, cracks between; reads as layered cliff on side-projected faces, as ledges from above
+def strata(seed, base, cell=9, stretch=2.2, crack=0):
+    R = hsv_ramp(base, 7, hue_shift=8, step=.07); r = np.random.RandomState(seed)
+    n = (N // cell) ** 2; pts = np.stack([r.randint(0, N, n), r.randint(0, N, n)], 1)
+    yy, xx = np.mgrid[0:N, 0:N]; best = np.full((N, N), 1e9); lab = np.zeros((N, N), int)
+    for k, (px, py) in enumerate(pts):
+        for ox in (-N, 0, N):
+            for oy in (-N, 0, N):
+                d = ((xx - px - ox) / stretch) ** 2 + (yy - py - oy) ** 2; m = d < best; best[m] = d[m]; lab[m] = k
+    band = (fbm(seed + 2, Gs=(2, 4)) * 2.2).astype(int)                # broad bands of lighter / darker stone
+    tone = r.choice([2, 3, 3, 4], n)
+    im = np.zeros((N, N, 3), np.uint8)
+    for y in range(N):
+        for x in range(N):
+            k = lab[y, x]; t = min(5, max(1, tone[k] + band[(y // 16 * 16) % N, x] - 1))
+            up, dn = lab[(y - 1) % N, x], lab[(y + 1) % N, x]
+            if up != k: t = min(6, t + 1)                                  # lit top lip
+            elif dn != k: t = 0 if crack else 1                            # shadowed underside
+            elif lab[y, (x + 1) % N] != k and r.rand() < .5: t = max(1, t - 1)   # faint joint
+            im[y, x] = R[t]
+    for _ in range(50):  # grit
+        x, y = r.randint(N), r.randint(N); put(im, x, y, R[r.choice([1, 5])])
+    return im
+def pebbles(seed, base, ground, cell=5):
+    R = hsv_ramp(base, 7, step=.07); Gd = hsv_ramp(ground, 7, step=.05); r = np.random.RandomState(seed)
+    im = quant(fbm(seed + 4, Gs=(8, 16, 32)), Gd, [(0, 2), (.5, 3)])
+    for _ in range(int(N * N / (cell * cell) * .55)):
+        x, y = r.randint(N), r.randint(N); w, h = r.randint(2, cell + 1), r.randint(2, cell)
+        t = r.choice([2, 3, 3, 4])
+        for j in range(h):
+            for i in range(w):
+                c = R[t]
+                if j == 0: c = R[min(6, t + 1)]
+                elif j == h - 1: c = R[max(0, t - 2)]
+                put(im, x + i, y + j, c)
+    return im
+layer('rock', strata(21, (146, 144, 142), cell=14, stretch=3))
+layer('rock_dark', strata(22, (122, 120, 122), cell=16, stretch=3, crack=1))
+layer('scree', pebbles(23, (150, 144, 134), (138, 130, 118)))
 layer('road', dirt(24, (150, 122, 86)))
 layer('setts', setts(25, (132, 124, 112)))
 layer('shingle', gravel(26, (176, 166, 148), size=(1, 3), n=1300))

@@ -41,7 +41,7 @@ export async function build(W, o) {
   const K = new Kit(), F = new Forest(), group = new THREE.Group();
   const fam = STY.styleOf(W.data.family);
   const free = (x, z, r = .6) => { if (W.isWater(x, z) || W.roadDist(x, z) < r || W.riverDist(x, z) < r * .8) return false;
-    if (W.isTaken(x, z, r * .5)) return false;
+    if (W.isTaken(x, z, r * .5) || W.caves.some((c) => Math.hypot(c.x - x, c.z - z) < 1.6 + r)) return false;
     const ux = Math.floor(x), uz = Math.floor(z); for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) if (W.own[(uz + dz) * W.UW + ux + dx] >= 0) return false; return true; };
   const cellCenter = (x, y) => [(x + .5) * C, (y + .5) * C];
   const fieldOf = (x, y) => { const k = (y * W.GW + x) * 4; return { split: W.fields[k] / 255, vert: W.fields[k + 1] > 127, a: W.fields[k + 2] & 7, b: W.fields[k + 3] & 7 }; };
@@ -95,7 +95,7 @@ export async function build(W, o) {
   // ---- rocks and boulders on hills, mountains, scrub, desert, snow, wasteland; a few on grass
   const rockGeo = (v) => () => { const g = new THREE.DodecahedronGeometry(.18, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const n = .75 + hash2(i, v, 3) * .5; p.setXYZ(i, p.getX(i) * n * 1.2, p.getY(i) * n * .7, p.getZ(i) * n); } g.translate(0, .06, 0); g.computeVertexNormals(); g.clearGroups(); g.addGroup(0, Infinity, 0); return g; };
   const rockMats = [mat('towerstone', { color: 0xd8d4cc, flat: true })];
-  const RATE = { hills: .25, mountains: .35, scrub: .35, desert: .12, snow: .18, wasteland: .3, grass: .03, plains: .03, craters: .5, ruins: .1, marsh: .02 };
+  const RATE = { hills: .2, mountains: .14, scrub: .35, desert: .12, snow: .18, wasteland: .3, grass: .03, plains: .03, craters: .5, ruins: .1, marsh: .02 };
   for (let gz = 0; gz < W.UH / 1.3; gz++) for (let gx = 0; gx < W.UW / 1.3; gx++) {
     const x = (gx + hash2(gx, gz, 101)) * 1.3, z = (gz + hash2(gx, gz, 102)) * 1.3, L = W.lookName(x, z), rt = RATE[L] || 0;
     if (hash2(gx, gz, 103) > rt || !free(x, z, .5) || W.heightAt(x, z) > (W.snowLine ?? 99) - .8) continue; const v = Math.floor(hash2(gx, gz, 104) * 4), s = .6 + hash2(gx, gz, 105) * (L === 'mountains' ? 1.6 : .9);
@@ -138,6 +138,26 @@ export async function build(W, o) {
     else if (kind === 3) { cyl(K, f, 'wallstone', .14, .14, .12, 0, 0, 0, 10); for (const sx of [-1, 1]) box(K, f, 'wood', .025, .3, .025, sx * .11, 0, 0); gable(K, f, winter ? 'roof_snow' : 'roof_thatch', .3, .22, .28, .9, .04); }
     else decor.windmill(K, x, y + .04, z, R() * .5, winter);
   }
+  // ---- mountain marks: cairns (or a stone stupa / a radio mast) on the high tops; wayside shrines where a road climbs
+  // through mountains or hills
+  { const tops = [], step = 2;
+    for (let z = 2; z < W.UH - 2; z += step) for (let x = 2; x < W.UW - 2; x += step) { if (W.lookName(x, z) !== 'mountains') continue;
+      // the highest point of this 2x2 window, then keep it if nothing within 3 units is higher
+      let bx = x, bz = z, bh = -9; for (let dz = 0; dz < step; dz += .25) for (let dx = 0; dx < step; dx += .25) { const h = W.heightAt(x + dx, z + dz); if (h > bh) { bh = h; bx = x + dx; bz = z + dz; } }
+      if (bh < 2.5) continue; let top = true; for (let a = 0; a < 12 && top; a++) for (const r of [1.5, 3]) if (W.heightAt(bx + Math.cos(a * .52) * r, bz + Math.sin(a * .52) * r) > bh) top = false;
+      if (top && !tops.some(([a, b]) => Math.hypot(a - bx, b - bz) < 7)) tops.push([bx, bz, bh]); }
+    for (const [x, z, h] of tops.slice(0, 40)) { const f = new Frame(x, h - .04, z, hash2(x, z, 181) * 6), r = rng(strSeed(`t${x},${z}`));
+      if (fam === 'scrap') { cyl(K, f, 'iron', .015, .02, 1.1, 0, 0, 0, 4); for (let k = 1; k < 4; k++) box(K, f, 'iron', .22 - k * .04, .015, .015, 0, k * .26, 0); box(K, f, '#ff4030!e', .04, .04, .04, 0, 1.1, 0); }
+      else if (fam === 'eastern') { STY.pagoda(K, f, 3, .14, winter); }
+      else { for (let k = 0; k < 4; k++) { const g = new THREE.DodecahedronGeometry(.13 - k * .025, 0); g.scale(1.3, .7, 1.1); g.rotateY(r() * 3); g.translate((r() - .5) * .03, .05 + k * .13, 0); K.push('towerstone', f.apply(g)); }
+        if (r() < .5) { box(K, f, 'wood', .025, .5, .025, .18, 0, 0); box(K, f, 'cloth_red', .01, .1, .14, .19, .36, .07); } } }
+    for (const road of W.roads) { let acc = 6; for (let k = 1; k < road.pts.length; k++) { const [ax, az] = road.pts[k - 1], [bx, bz] = road.pts[k]; acc += Math.hypot(bx - ax, bz - az);
+      const L = W.lookName(bx, bz); if (acc < 12 || (L !== 'mountains' && L !== 'hills') || W.heightAt(bx, bz) < 1.2) continue;
+      const nx = -(bz - az), nz = bx - ax, l = Math.hypot(nx, nz) || 1, x = bx + nx / l * .55, z = bz + nz / l * .55; if (!free(x, z, .4)) continue; acc = 0;
+      const f = new Frame(x, W.heightAt(x, z) - .03, z, Math.atan2(nx, nz));
+      if (fam === 'eastern') STY.eShrine(K, f, winter);
+      else if (fam === 'scrap') STY.wreck(K, f, rng(strSeed(`w${x}`)));
+      else { box(K, f, 'wallstone', .2, .06, .16, 0, 0, 0); box(K, f, 'limestone', .12, .3, .1, 0, .06, 0); gable(K, f, winter ? 'roof_snow' : 'roof_slate', .16, .14, .36, 1, .03, 'limestone'); box(K, f, '#3a2e24!e', .05, .07, .02, 0, .18, .055); } } } }
   // ---- herds: sheep on hills and meadows, cattle on grass, near settlements
   const sheepGeo = () => { const b = new THREE.IcosahedronGeometry(.07, 0); b.scale(1.3, .9, 1); b.translate(0, .08, 0); const h = new THREE.BoxGeometry(.035, .04, .04); h.translate(.09, .09, 0);
     const m = mergeGeometries([b.toNonIndexed(), h.toNonIndexed()].map((g) => { g.deleteAttribute('uv'); return g; })); m.clearGroups(); m.addGroup(0, b.attributes.position.count, 0); m.addGroup(b.attributes.position.count, Infinity, 1); return m; };
@@ -155,7 +175,7 @@ export async function build(W, o) {
   // ---- dungeon sites: a cave mouth in a hillside, a crypt, a ruined keep
   for (const p of W.data.places.filter((q) => q.site)) {
     const [x, z] = W.cellPos(p.at.x, p.at.y), y = W.heightAt(x, z) - .05, f = new Frame(x, y, z, 0), n = p.name.toLowerCase();
-    if (n.includes('cave')) { const g = new THREE.DodecahedronGeometry(.6, 0); g.scale(1.2, .7, 1); g.translate(0, .1, -.2); K.push('towerstone', f.apply(g)); box(K, f, '#0c0a0c', .34, .3, .05, 0, 0, .36); box(K, f, 'beam', .05, .34, .05, -.2, 0, .38); box(K, f, 'beam', .05, .34, .05, .2, 0, .38); box(K, f, 'beam', .48, .05, .06, 0, .33, .38); }
+    if (W.caves.some((c) => c.id === p.id)) { const c = W.caves.find((q) => q.id === p.id); caveMouth(K, W, c, rng(strSeed(p.id)), fam); }
     else if (n.includes('crypt')) { box(K, f, 'limestone', .7, .38, .55, 0, 0, 0); gable(K, f, winter ? 'roof_snow' : 'roof_slate', .7, .55, .36, .8, .04, 'limestone'); box(K, f, '#0c0a0c', .16, .24, .02, 0, 0, .28); for (const sx of [-1, 1]) box(K, f, 'limestone', .06, .32, .06, sx * .14, 0, .3);
       for (let i = 0; i < 6; i++) box(K, f, 'rubble', .07, .14, .03, -.6 + (i % 3) * .2 + (i > 2 ? 1 : 0), 0, .55 + (i % 2) * .15); }
     else { const r = rng(strSeed(p.id)); ruinHall(K, f, r); decor.ruinTower(K, new Frame(x + .8, y, z - .4, 0), r); }
@@ -167,6 +187,27 @@ export async function build(W, o) {
 function vineGeo() { const parts = []; const p = new THREE.BoxGeometry(.02, .22, .02); p.translate(0, .11, 0); parts.push([p, 0]);
   const v = new THREE.BoxGeometry(.9, .14, .07); v.translate(0, .14, 0); parts.push([v, 1]);
   const gs = parts.map(([g]) => g.toNonIndexed()); const m = mergeGeometries(gs, true); m.groups.forEach((g, i) => (g.materialIndex = parts[i][1])); return m; }
+// a cave mouth cut into a rock face: a dark arched opening sunk into the slope, framed by rough boulders, a scree
+// fan spilling out in front; the frame faces downhill (local +z)
+function caveMouth(K, W, c, r, fam) {
+  const y = W.heightAt(c.x, c.z), f = new Frame(c.x, y - .1, c.z, c.ang), R0 = .42;
+  // the opening: a dark half-disc standing upright, and a dark tunnel box going back into the hill
+  const m = new THREE.CircleGeometry(R0, 12, 0, Math.PI); m.translate(0, 0, .02); K.push('#07060a', f.apply(m));
+  box(K, f, '#07060a', R0 * 2 - .1, R0 * .7, .4, 0, 0, -.2);
+  // the frame: rough rock lumps round the arch, bigger at the feet, a lintel slab on top
+  const rock = fam === 'scrap' ? 'concrete_dark' : 'towerstone';
+  for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI, s = .13 + r() * .07 + (i === 0 || i === 8 ? .06 : 0), g = new THREE.DodecahedronGeometry(s, 0);
+    g.scale(1, .8 + r() * .4, .9); g.rotateY(r() * 3); g.translate(Math.cos(a) * (R0 + s * .55), Math.sin(a) * (R0 + s * .45) - .02, -.02); K.push(rock, f.apply(g)); }
+  { const g = new THREE.DodecahedronGeometry(.34, 0); g.scale(1.5, .55, 1.1); g.translate(0, R0 + .2, -.18); K.push(rock, f.apply(g)); }
+  // the crag the mouth opens in: big weathered blocks stepping up behind and beside it (fewer on a real cliff)
+  for (let i = 0; i < (c.knoll ? 9 : 4); i++) { const a = (r() - .5) * 2.6, d = .55 + r() * .9, s = .3 + r() * .35, g = new THREE.DodecahedronGeometry(s, 0);
+    g.scale(1.2, .9 + r() * .5, 1); g.rotateY(r() * 3); g.translate(Math.sin(a) * d * 1.3, s * .3 + (1 - Math.abs(a)) * .25, -Math.cos(a) * d * .7 - .2); K.push(rock, f.apply(g)); }
+  // scree fan and a few boulders at the threshold
+  for (let i = 0; i < 9; i++) { const g = new THREE.DodecahedronGeometry(.04 + r() * .06, 0), a = (r() - .5) * 1.8, d = .25 + r() * .55;
+    g.translate(Math.sin(a) * d, .03, .1 + Math.cos(a) * d); K.push(rock, f.apply(g)); }
+  if (fam === 'scrap') { box(K, f, 'corr_rust', .5, .32, .03, -.05, 0, .1, .2); }                    // a bunker door half open
+  else if (r() < .5) { for (const sx of [-1, 1]) box(K, f, 'beam', .04, .34, .04, sx * .26, 0, .08); box(K, f, 'beam', .62, .05, .05, 0, .32, .08); }   // old timbering
+}
 function ruinHall(K, f, r) {
   const w = .9 + r() * .5, d = .6 + r() * .3;
   for (const [x, z, L, ang] of [[0, -d / 2, w, 0], [0, d / 2, w, 0], [-w / 2, 0, d, Math.PI / 2], [w / 2, 0, d, Math.PI / 2]]) {

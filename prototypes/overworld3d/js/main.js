@@ -50,7 +50,7 @@ sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0
 Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 160 });
 scene.add(sun, sun.target);
 scene.add(new THREE.HemisphereLight(day ? 0xcfe0f8 : 0x5c6890, day ? 0x5a4a38 : 0x1c2238, day ? 1.15 : 1.0));
-scene.add(new THREE.AmbientLight(day ? 0x8a8478 : 0x4a5068, day ? .3 : .55));
+scene.add(new THREE.AmbientLight(day ? 0x8a8478 : 0x4a5068, day ? .5 : .55));
 
 // ---- camera: looks north, tilted; target is a map cell (default: the start settlement)
 const start = data.places.find((p) => p.id === data.startId) || data.places.find((p) => p.rank !== undefined);
