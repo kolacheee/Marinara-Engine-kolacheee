@@ -95,8 +95,9 @@ def _collar_to_main():
         if mn not in bodies.META: continue
         for i, c in enumerate(cells):
             px, py = bodies.META[mn][i][:2]; y = py-bodies.YTOP; x = px-24*bodies.S
-            z = c[0][max(0, y):y+10*bodies.S, max(0, x-7*bodies.S):x+7*bodies.S]
-            z[z == 8] = 3
+            sl = (slice(max(0, y), y+10*bodies.S), slice(max(0, x-7*bodies.S), x+7*bodies.S))
+            z = c[0][sl]; t = c[1][sl]; w = z == 8
+            z[w] = 3; t[w] = 1      # a dark robe edge, not a light stripe (QC r41: the light tone read as a pale band)
 def meta_name(o, s):
     """guide sheet name of outfit o for sheet s: kids, body types and mobility poses have their own guides"""
     if o[0] == 'k' and o[1:].isdigit(): return 'kid-'+s

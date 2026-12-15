@@ -655,7 +655,18 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
         fmw = np.zeros(img.shape[:2], np.uint8); fmw[YTOP:YTOP+WH, 24*S:72*S] = cell[0]
         hcw = np.zeros(img.shape[:2], np.uint8); hcw[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]] = np.where(m, hh[0][ys0:ys0+sub.shape[0], xs0:xs0+sub.shape[1]], 0)
         xa, xb = max(1, npx[0]-9*S), min(img.shape[1]-1, npx[0]+9*S)
-        for r in range(npx[1], min(img.shape[0], npx[1]+14*S)):
+        # (cloud, after a QC pass: widening the head's neck out to the body's left the head neck's jaw-shadow band and
+        # the body's muscle lines inside one wide slab). In FRONT view the head owns the neck: the body's own bare neck
+        # and its lines beside the head's neck, above the cloth, go; skin in a neckline opening (cloth on both sides) stays.
+        if d == 'front':
+            for x in range(max(0, npx[0]-12*S), min(img.shape[1], npx[0]+12*S)):
+                for r in range(npx[1]-6*S, min(img.shape[0], npx[1]+16*S)):
+                    if fmw[r, x] not in (0, 1, 9): break
+                    if fmw[r, x] in (1, 9) and not hm[r, x]:
+                        row = fmw[r, max(0, x-20*S):x+20*S+1]; c = ~np.isin(row, (0, 1, 9)); k = min(x, 20*S)
+                        if c[:k].any() and c[k+1:].any(): continue
+                        img[r, x] = 0
+        for r in range(npx[1], min(img.shape[0], npx[1]+14*S)) if d != 'front' else ():
             row = hm[r, xa:xb]
             if not row[npx[0]-xa]: continue
             L = npx[0]
