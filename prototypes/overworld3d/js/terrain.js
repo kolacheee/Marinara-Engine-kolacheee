@@ -150,7 +150,11 @@ export function buildTerrain(W, G, opts = {}) {
       pos[k] = si / S; pos[k + 1] = height[Math.min(NH - 1, sj) * NW + Math.min(NW - 1, si)]; pos[k + 2] = sj / S;
     }
     for (let j = 0; j < h - 1; j++) for (let i = 0; i < w - 1; i++) { const a = j * w + i, b = a + 1, c = a + w, d = c + 1; idx.push(a, c, b, b, c, d); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    // normals from the whole height field (central differences), so chunk borders shade without a seam
+    const nrm = new Float32Array(w * h * 3), H = (a, b) => height[Math.max(0, Math.min(NH - 1, b)) * NW + Math.max(0, Math.min(NW - 1, a))];
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const si = (cx + i) * step, sj = (cz + j) * step, k = (j * w + i) * 3, sp = 2 * step / S;
+      const nx = -(H(si + step, sj) - H(si - step, sj)) / sp, nz = -(H(si, sj + step) - H(si, sj - step)) / sp, l = Math.hypot(nx, 1, nz); nrm[k] = nx / l; nrm[k + 1] = 1 / l; nrm[k + 2] = nz / l; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setIndex(idx);
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.castShadow = true; group.add(m);
   }
   return { group, mat, uniforms, setSeason: (s) => (uniforms.uSeason.value = s) };
