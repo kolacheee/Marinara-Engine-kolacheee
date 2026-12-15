@@ -22,6 +22,8 @@ const LOOK_MAT = { grass: 'grass', plains: 'meadow', farmland: 'wheat', forest: 
   mountains: 'scree', wasteland: 'cracked', ruins: 'rubbleground', craters: 'scorch', sea: 'shingle', lake: 'shingle', toxic_water: 'toxicmud', suburb: 'grass', city: 'grass',
   industry: 'farmyard', slums: 'farmyard', space: 'rock_dark', nebula: 'rock_dark', asteroids: 'rock_dark', gravity_well: 'rock_dark' };
 
+// ground by world family where a look means something else (a cyberpunk 'city' is wet asphalt, not a green)
+const FAM_MAT = { scifi: { city: 'wetasphalt', industry: 'cracked', slums: 'cracked', suburb: 'cracked' }, modern: { city: 'sidewalk', industry: 'cracked', suburb: 'lawn', slums: 'cracked' } };
 export function buildTerrain(W, G, opts = {}) {
   const { NW, NH, height } = W;
   // snow line: high peaks only in summer (top quarter of the tallest range), far lower in winter
@@ -43,7 +45,7 @@ export function buildTerrain(W, G, opts = {}) {
   fieldTex.magFilter = fieldTex.minFilter = THREE.NearestFilter; fieldTex.needsUpdate = true;
   // layer table: look x season -> layer
   const lay = new Float32Array(LOOKS.length * 4);
-  LOOKS.forEach((l, i) => SEASONS.forEach((s, j) => { const m = LOOK_MAT[l] || 'grass'; lay[i * 4 + j] = G.index[m + '@' + s] ?? G.index[m] ?? 0; }));
+  LOOKS.forEach((l, i) => SEASONS.forEach((s, j) => { const m = FAM_MAT[opts.family]?.[l] || LOOK_MAT[l] || 'grass'; lay[i * 4 + j] = G.index[m + '@' + s] ?? G.index[m] ?? 0; }));
   const L = (n) => SEASONS.map((s) => G.index[n + '@' + s] ?? G.index[n] ?? 0);
   const uniforms = {
     tGround: { value: G.tex }, tFields: { value: fieldTex }, tLook: { value: lookTex }, tDist: { value: distTex }, uSize: { value: new THREE.Vector2(NW / S, NH / S) },
@@ -111,7 +113,7 @@ export function buildTerrain(W, G, opts = {}) {
       // dirt lanes over cracked earth and yards (scrap towns)
       // modern: asphalt streets, a sidewalk kerb, lawns between; cyberpunk: wet asphalt, grated walkways, wet yards
       if (uTownKind > 2.5) { if (street < .2) layer = uTownKind > 3.5 ? uWet : uAsph; else if (street < .3) layer = uTownKind > 3.5 ? uGrate : uWalk;
-        else if (street > 3.7 && street < 4.) layer = uTownKind > 3.5 ? uGrate : (vn(tp * .7) > .62 ? uPark : uWalk);
+        else if (street > 3.7 && street < 4.) layer = uTownKind > 3.5 ? (vn(tp * .8) > .55 ? uCracked : uWet) : (vn(tp * .7) > .62 ? uPark : uWalk);
         else if (street < 3.5 && layer != uRoad && layer != uAsph && layer != uWet) layer = uTownKind > 3.5 ? (vn(tp * .9) > .5 ? uWet : uCracked) : uLawn[uSeason]; }
       else if (street < .22) layer = uTownKind > 1.5 ? uRoad : uSetts;
       else if (street < 3.5 && layer != uRoad) { float v = vn(tp * .9);

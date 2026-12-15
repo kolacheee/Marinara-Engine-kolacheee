@@ -120,7 +120,7 @@ export async function build(W, o) {
   const spacing = { broadleaf: .95, autumn: .95, conifer: .8, jungle: 1.0, bamboo: .9, dead: 1.6 };
   const clear = (x, z, kind) => {
     if (W.isWater(x, z) || W.isWater(x + .5, z) || W.isWater(x - .5, z) || W.isWater(x, z + .5) || W.isWater(x, z - .5)) return false;
-    if (W.roadDist(x, z) < .75 || W.riverDist(x, z) < .45 || W.isTaken(x, z, .3) || W.caves.some((c) => Math.hypot(c.x - x, (c.z - .8) - z) < 2.1)) return false;
+    if (W.urb?.[Math.floor(z) * W.UW + Math.floor(x)] || W.roadDist(x, z) < .75 || W.riverDist(x, z) < .45 || W.isTaken(x, z, .3) || W.caves.some((c) => Math.hypot(c.x - x, (c.z - .8) - z) < 2.1)) return false;
     const ux = Math.floor(x), uz = Math.floor(z);
     for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) if (W.own[(uz + dz) * W.UW + ux + dx] >= 0) return false;
     return true;

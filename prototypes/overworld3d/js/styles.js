@@ -6,11 +6,13 @@
 import * as THREE from 'three';
 import { Frame, box, cyl, spire, windows, TD, tsz } from './kit.js';
 import { MODERN } from './modern.js';
+import { CYBER } from './cyber.js';
 
 export function styleOf(family) {
   if (family === 'wuxia') return 'eastern';
   if (family === 'wasteland') return 'scrap';
   if (family === 'modern') return 'modern';
+  if (family === 'scifi') return 'neon';
   return 'medieval';
 }
 const SNOW = (winter, k) => (winter ? 'roof_snow' : k);
@@ -190,6 +192,7 @@ function sWalls(W, s, K, o, P, gates, nearGate) {
 // ---- the style records settlements.js and decor.js ask for
 export const STYLES = {
   modern: MODERN,
+  neon: CYBER,
   eastern: {
     name: 'eastern', roofs: () => 'roof_etile', house: eHouse, hW: [.46, .46, .44, .42, .42], hD: [.44, .46, .5, .52, .56],
     castle: (K, F, sz, big, rank, winter) => palace(K, F, sz * 1.15, big, rank, winter),

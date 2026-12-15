@@ -41,7 +41,7 @@ export async function build(W, o) {
   const K = new Kit(), F = new Forest(), group = new THREE.Group();
   const fam = STY.styleOf(W.data.family);
   const free = (x, z, r = .6) => { if (W.isWater(x, z) || W.roadDist(x, z) < r || W.riverDist(x, z) < r * .8) return false;
-    if (W.isTaken(x, z, r * .5) || W.caves.some((c) => Math.hypot(c.x - x, c.z - z) < 1.6 + r)) return false;
+    if (W.urb?.[Math.floor(z) * W.UW + Math.floor(x)] || W.isTaken(x, z, r * .5) || W.caves.some((c) => Math.hypot(c.x - x, c.z - z) < 1.6 + r)) return false;
     const ux = Math.floor(x), uz = Math.floor(z); for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) if (W.own[(uz + dz) * W.UW + ux + dx] >= 0) return false; return true; };
   const cellCenter = (x, y) => [(x + .5) * C, (y + .5) * C];
   const fieldOf = (x, y) => { const k = (y * W.GW + x) * 4; return { split: W.fields[k] / 255, vert: W.fields[k + 1] > 127, a: W.fields[k + 2] & 7, b: W.fields[k + 3] & 7 }; };
