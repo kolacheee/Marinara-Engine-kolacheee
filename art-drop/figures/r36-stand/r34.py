@@ -106,6 +106,8 @@ CH = {
 VIEW = {'idle': ('front', 'side', 'back'), 'stand': ('front', 'side', 'back'), 'walk-side': ('side',)*4, 'walk-front': ('front',)*4, 'walk-back': ('back',)*4}
 TALL_NECK = 0      # (set to 0 once the BRIEF12 tall sheets, drawn on the legs-only guide, replace codex39b's) art px: the tall guide stretched the neck with the rest of the body (pin r39: 'the neck size shouldn't
                    # change between heights, increase leg length instead'): the head sits this much lower, the shins grow
+SEAT_SIDE_DROP = {'seat-o3': 3, 'seat-o4': 1} # art px (pin r41): seated SIDE views showed ~10 art px of bare neck vs ~6 standing (the drawn seated collars sit
+                   # lower than the guide's shoulders in profile): the head sits this much lower there
 SEAT_LIFT = 0      # art px (pin r40): on the seated guides the jaw rested on the collar (no neck): the head sits this much higher
 def longer_legs(img, n):
     """stretch the shins by n px: everything above mid-shin moves up n px, the band just above mid-shin is drawn twice"""
@@ -119,7 +121,7 @@ def get(c, s, i, breath=0, blink=False):
     sw = 0 if s in ('idle', 'stand') else ((-1, 0, -1, 0) if d == 'side' else (-1, 0, 1, 0))[i]
     npx = bodies.META[meta_name(k['o'], s)][i]; tall = k['o'].startswith('tall-')
     if tall: npx = (npx[0], npx[1]+TALL_NECK*bodies.S) + tuple(npx[2:])
-    if k['o'].startswith('seat-'): npx = (npx[0], npx[1]-SEAT_LIFT*bodies.S) + tuple(npx[2:])
+    if k['o'].startswith('seat-'): npx = (npx[0], npx[1]-(SEAT_LIFT-(SEAT_SIDE_DROP.get(k['o'], 0) if d == 'side' else 0))*bodies.S) + tuple(npx[2:])
     img = bodies.figure(B[(k['o'], s)][i], npx, H[k['head']], d, k['p'], k['eye'], sw, breath, blink, [P[s][i] for P in k.get('props', ()) if s in P])
     return longer_legs(img, TALL_NECK*bodies.S) if tall else img
 def has(c, s): return (CH[c]['o'], s) in B

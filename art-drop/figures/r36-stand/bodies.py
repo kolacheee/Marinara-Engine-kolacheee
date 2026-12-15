@@ -663,7 +663,8 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
             bm = np.zeros(m.shape, np.uint8); bm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]
             sk = bm == 1
             m &= sk | ((bm == 9) & ndi.binary_dilation(sk, np.ones((3, 3))) & ~ndi.binary_dilation(np.isin(bm, (3, 4, 5, 6, 7, 8)), np.ones((3, 3))))
-        if pr['kind'] == 'chair':    # hands and bare forearms on the rims stay in front of the chair
+        if pr['kind'] == 'chair' and d != 'back':    # hands and bare forearms on the rims stay in front of the chair
+            # (not seen from behind: there the arms are behind the backrest, pin r41 'arms phase through wheelchair')
             bm = np.zeros(m.shape, np.uint8); bm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]; m &= ~(bm == 1)
         img[m] = fr[m]
     if d != 'back': img = neck_tidy(img, npx, pal)
