@@ -48,6 +48,7 @@ def hair(n, src=None):
         out[v] = (c2, tone, int(((cls > 0) & ~keep).sum()))
     return out
 EARS, TUSKS, HORNS = ('ea', 'eb', 'ec', 'ed'), ('ta', 'tb'), ('ra', 'rb', 'rc', 'rd', 're')
+NUBS = ('rc',)     # forehead nubs
 RE_UP = 6
 def ornament(n, src=None):
     """race ornament sheet (r39, codex9): ears in skin tones, tusks and horns in the blue family -> class 13 (own ramp).
@@ -83,6 +84,8 @@ def ornament(n, src=None):
         if n in HORNS:   # where a horn met the dummy's skull the tool left it open (no outline): close it all round
             ring = ndi.binary_dilation(c2 == 13, np.ones((3, 3))) & (c2 == 0)
             c2 = np.where(ring, 9, c2); tone = np.where(ring, 0, tone)
+        if n in NUBS and v == 'back':    # small horns on the forehead: the skull hides them from behind
+            c2 = np.zeros_like(c2)
         if n == 're':    # antlers grow from the crown, not from just above the hairline
             c2 = np.roll(c2, -RE_UP, 0); tone = np.roll(tone, -RE_UP, 0)
         if n in TUSKS:   # the faces' mouths sit one guide block below the mouth bar (the tool draws them there on every
@@ -100,6 +103,27 @@ def hair_of(headdict):
         else: big = hm | (cls == 9)
         keep = big & (hm | (cls == 9))
         out[v] = (np.where(keep, cls, 0), tone, 0)
+    return out
+TUSK_REF = (83, 43, 52)    # mouth the tusk sheets fit (top row, left and right corner, front view; face fa)
+def mouth(f):
+    """top row and corners of a face's mouth (largest lip-coloured piece just above the jaw, front view)"""
+    c = f['front'][0]; win = np.zeros(c.shape, bool); win[heads.AY-10:heads.AY, heads.AX-8:heads.AX+9] = True
+    lab, k = ndi.label((c == 12) & win)
+    if not k: return None
+    ys, xs = np.nonzero(lab == 1+int(np.argmax(ndi.sum(c > 0, lab, range(1, k+1)))))
+    return ys.min(), xs.min(), xs.max()
+def fit_tusks(o, f):
+    """tusks / fangs sit at the corners of each face's own mouth (QC r39: on narrower or lower mouths they stood off
+    the mouth and ran into the cheek outline): each half moves with its corner, all of it with the mouth's top row"""
+    m = mouth(f)
+    if m is None: return o
+    dy = m[0]-TUSK_REF[0]; dl = m[1]-TUSK_REF[1]; dr = m[2]-TUSK_REF[2]; out = dict(o)
+    for v in heads.VIEWS:
+        oc, ot = o[v][:2]; oc = np.roll(oc, dy, 0); ot = np.roll(ot, dy, 0)
+        if v == 'front':
+            L = np.zeros(oc.shape, bool); L[:, :heads.AX] = True
+            oc = np.where(L, np.roll(oc, dl, 1), np.roll(oc, dr, 1)); ot = np.where(L, np.roll(ot, dl, 1), np.roll(ot, dr, 1))
+        out[v] = (oc, ot) + tuple(o[v][2:])
     return out
 def combine(f, h, b=None, orns=()):
     """face under, beard over the face, hair over both; holes between a narrower face and the hair are closed with
@@ -150,6 +174,18 @@ def combine(f, h, b=None, orns=()):
     # race ornaments: tusks over face and beard but under hair; ears under the hair too (a strand of hair over the ear
     # reads as the ear poking out of it; an ear drawn over the hair cut the strand in two); horns over the hair
     for n, o in orns:
+        if n in EARS:    # every face sheet draws a human ear in profile (light rim + dark fold behind the cheek); under
+            # a race ear it read as a second ear: smooth it into the cheek (inside the skull, away from its outline)
+            cls, tone = out['side']; cls = cls.copy(); tone = tone.copy()
+            box = np.zeros(cls.shape, bool); box[heads.AY-20:heads.AY-1, heads.AX-18:heads.AX] = True
+            edge = ndi.binary_dilation(np.isin(cls, (0, 9)), np.ones((3, 3)), iterations=2)
+            sk = box & np.isin(cls, (1, 12)) & ~edge & ~np.isin(h['side'][0], (2, 5, 9))
+            ring = np.zeros(cls.shape, bool); ring[heads.AY-14:heads.AY-3, heads.AX:heads.AX+7] = True
+            ct = tone[ring & (cls == 1)]
+            if sk.any() and len(ct):
+                cls[sk] = 1; tone[sk] = np.bincount(ct.astype(int)).argmax()
+            out['side'] = (cls, tone)
+        if n in TUSKS: o = fit_tusks(o, f)
         for v in heads.VIEWS:
             oc, ot = o[v][:2]; cls, tone = out[v]
             if n in TUSKS: m = (oc > 0) & ~np.isin(h[v][0], (2, 5))
