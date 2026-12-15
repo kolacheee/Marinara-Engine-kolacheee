@@ -1,0 +1,183 @@
+{
+  "generator": "../gen/space_generate.py",
+  "pixel_checks": "passed",
+  "textures": [
+    {
+      "file": "space_planet_terran.png",
+      "dimensions": [
+        128,
+        64
+      ],
+      "mode": "RGB",
+      "colours": 6,
+      "edge_match": "U and V",
+      "sha256": "acce109d486dbe438cf3f552629416db95aced9b04341492e4e913b71c6fc8c9"
+    },
+    {
+      "file": "space_planet_desert.png",
+      "dimensions": [
+        128,
+        64
+      ],
+      "mode": "RGB",
+      "colours": 6,
+      "edge_match": "U and V",
+      "sha256": "021576c10698e175d6078d6d55dba0d2e8e50920f781ec4e3a4fedc2e09e1189"
+    },
+    {
+      "file": "space_planet_ice.png",
+      "dimensions": [
+        128,
+        64
+      ],
+      "mode": "RGB",
+      "colours": 5,
+      "edge_match": "U and V",
+      "sha256": "2881b32ea241cffda55df300c9bc2f36d82ba710023ba1d3f158c2d0cbf7f4ef"
+    },
+    {
+      "file": "space_planet_lava.png",
+      "dimensions": [
+        128,
+        64
+      ],
+      "mode": "RGB",
+      "colours": 6,
+      "edge_match": "U and V",
+      "sha256": "50a8d1b04f87be1e6896838aaf46828c04943600a9607fd9aa420b436c40d575"
+    },
+    {
+      "file": "space_planet_barren.png",
+      "dimensions": [
+        128,
+        64
+      ],
+      "mode": "RGB",
+      "colours": 4,
+      "edge_match": "U and V",
+      "sha256": "f7c1e20b3c4c0f14d963cc699fcd7dcd689b0631d1e2a41d859df9d8637dba50"
+    },
+    {
+      "file": "space_planet_gas_a.png",
+      "dimensions": [
+        128,
+        64
+      ],
+      "mode": "RGB",
+      "colours": 5,
+      "edge_match": "U and V",
+      "sha256": "b60160e276dc2920457b08d88b750fd33657f0ab78fc7cdda29748c6b5d35acc"
+    },
+    {
+      "file": "space_planet_gas_b.png",
+      "dimensions": [
+        128,
+        64
+      ],
+      "mode": "RGB",
+      "colours": 6,
+      "edge_match": "U and V",
+      "sha256": "8d3feb5db2f1a4860342e5b4fd99ab0cc905e9dfc292737cceccb2e96927ef8f"
+    },
+    {
+      "file": "space_planet_ocean.png",
+      "dimensions": [
+        128,
+        64
+      ],
+      "mode": "RGB",
+      "colours": 5,
+      "edge_match": "U and V",
+      "sha256": "31ff602ed1161a0d9865f17708247aa1ac2862591b3b7148ef301bf256eac717"
+    },
+    {
+      "file": "space_ring.png",
+      "dimensions": [
+        128,
+        8
+      ],
+      "mode": "RGBA",
+      "colours": 4,
+      "edge_match": "U and V",
+      "sha256": "36bd317d07e290b8885eb61fa215534ce00fdd6cd6f3fad67f3c1f78061338b1"
+    },
+    {
+      "file": "space_hull_light.png",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "colours": 5,
+      "edge_match": "U and V",
+      "sha256": "5920f22c7c38af8cfdbc17f371c9fa191b7bc77cf25d202c06ab4bbb5e22ee9a"
+    },
+    {
+      "file": "space_hull_dark.png",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "colours": 5,
+      "edge_match": "U and V",
+      "sha256": "440ca853ad5a68de49e4ba1521b4bbfee9c6881d5252d54513b99474566f2694"
+    },
+    {
+      "file": "space_hull_lights.png",
+      "dimensions": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "colours": 6,
+      "edge_match": "U and V",
+      "sha256": "47ed3c50465a48dbe1f02a40e544a6a2017b811aa9c5d38c9e2a36ecffe2ac2c"
+    },
+    {
+      "file": "space_solar.png",
+      "dimensions": [
+        32,
+        16
+      ],
+      "mode": "RGB",
+      "colours": 5,
+      "edge_match": "U and V",
+      "sha256": "cb954e091bc51699ffaf76488e58a160335116ed074fbf279ff6fc33945ca3d2"
+    },
+    {
+      "file": "space_starfield.png",
+      "dimensions": [
+        128,
+        128
+      ],
+      "mode": "RGB",
+      "colours": 6,
+      "edge_match": "U and V",
+      "sha256": "627465f178570ad983ca549e5f5c2450a878cd4cddd5e9709d6ac62cb3af78b4"
+    },
+    {
+      "file": "space_nebula_a.png",
+      "dimensions": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "colours": 4,
+      "edge_match": "U and V",
+      "sha256": "ed10d39e39a3444f370e28309f44b2c17cb40e7c20689f8b83e3553a307d852c"
+    },
+    {
+      "file": "space_nebula_b.png",
+      "dimensions": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "colours": 4,
+      "edge_match": "U and V",
+      "sha256": "2dd64f5b248ded3bef3a5a4f046dc0843598d8143788ae13cc8a8cf618388c94"
+    }
+  ],
+  "scope": "Texture pixels only; preview spheres do not replace in-engine validation."
+}
