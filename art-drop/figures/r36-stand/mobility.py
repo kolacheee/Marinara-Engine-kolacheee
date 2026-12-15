@@ -84,6 +84,7 @@ def cane_pose(base, ph=None):
 
 # ---------- wheelchair ----------
 HIPZ = .335            # seated hip height
+WHR, WHX = .21, .2     # wheel radius and x of the wheel plane (r41: was .235/.215, rims sat too high and wide, the arms hunched the shoulders)
 def seated(push=None):
     p = {'thigh.L': (-86, 0, 4), 'thigh.R': (-86, 0, -4), 'shin.L': (80, 0, 0), 'shin.R': (80, 0, 0),
          'foot.L': (6, 0, 0), 'foot.R': (6, 0, 0), 'spine': (-2, 0, 0), 'hips': (4, 0, 0)}
@@ -91,8 +92,8 @@ def seated(push=None):
 
 def chair_parts(hp):
     """hp = hip joint centre after seating. Wheels at the side of the hips, seat under the thighs, backrest behind."""
-    x0, y0 = .215, hp[1]+.03
-    WR = .235; wc = (0, y0, WR)
+    x0, y0 = WHX, hp[1]+.01
+    WR = WHR; wc = (0, y0, WR)
     sz = HIPZ-.06                        # seat top under the thighs
     parts = []
     for s in (1, -1):
@@ -118,11 +119,18 @@ def chair_parts(hp):
 
 def push_targets(ph, hp):
     """hands on the push rims: catch at the top-back, push forward and down, release, lift back"""
-    WR = .235; y0 = hp[1]+.03; x = .215+.03
-    ang = {0: 105, 1: 78, 2: 48, 3: None}[ph]           # degrees from the front horizontal, on the rim
-    if ang is None: return np.array([x, y0+.06, WR+WR-.02])          # recovery: hand back above the rim
+    WR = WHR; y0 = hp[1]+.01; x = WHX+.026
+    ang = {0: 98, 1: 72, 2: 44, 3: None}[ph]           # degrees from the front horizontal, on the rim
+    if ang is None: return np.array([x, y0+.02, WR+WR-.01])          # recovery: hand back above the rim
     a = np.radians(ang)
     return np.array([x, y0-np.cos(a)*(WR-.04), WR+np.sin(a)*(WR-.04)])
+
+def lap_target(G, s):
+    """resting hand: on top of the thigh, a little past its middle, slightly to the outside"""
+    m = -1 if s == 'R' else 1
+    def jw(bn, jn): v = np.array(J[jn], float); v[0] *= m; return (G[BI[bn]]@np.array([*v, 1.]))[:3]
+    h, k = jw('thigh.'+s, 'hip'), jw('shin.'+s, 'kn')
+    return .3*h+.7*k+np.array([m*.06, 0, .05])
 
 def seat_world(p):
     """fk grounds the soles; lift the whole figure so the hips sit at HIPZ"""
@@ -232,20 +240,22 @@ if __name__ == '__main__':
             for d, ph in zip(dirs, phs):
                 p = seated(); G = seat_world(p)
                 hp = (G[BI['hips']]@np.array([*J['hips'], 1.]))[:3]
-                if ph is None: tR, tL = push_targets(1, hp)*R, push_targets(1, hp)
+                if ph is None: tR, tL = lap_target(G, 'R'), lap_target(G, 'L')       # at rest the hands lie on the thighs
                 else: tR, tL = push_targets(ph, hp)*R, push_targets(ph, hp)
                 # reach in the lifted frame: solve with fk, then correct for the lift
-                lift = G[0][2, 3]-model.fk(p)[0][2, 3]
-                p, e1 = reach(p, tR-np.array([0, 0, lift]), 'R', [-20, -20, 0, -40]); p, e2 = reach(p, tL-np.array([0, 0, lift]), 'L', [-20, 20, 0, -40])
+                # seat_world moves the figure up AND back (y), so the target must be taken back by the whole shift; the old
+                # z-only correction put both hands ~13 cm behind the rim, which hunched the shoulders up to the chin
+                lift = G[0][:3, 3]-model.fk(p)[0][:3, 3]
+                p, e1 = reach(p, tR-lift, 'R', [-20, -20, 0, -40]); p, e2 = reach(p, tL-lift, 'L', [-20, 20, 0, -40])
                 G = seat_world(p)
                 hp = (G[BI['hips']]@np.array([*J['hips'], 1.]))[:3]
                 print('seat', d, ph, 'reach err', round(e1, 4), round(e2, 4), 'hips', hp.round(3))
                 prop = prop_world(chair_parts(hp), (-.32, -.5, -.01), (.32, .35, .75)) if with_chair else None
                 cells.append((G, d, prop))
             return cells
-        sheet('chair-stand', seat_cells(('front', 'side', 'back'), (None,)*3), meta, masks, -2, 'seat-stand', {'side': 6})
+        sheet('chair-stand', seat_cells(('front', 'side', 'back'), (None,)*3), meta, masks, -2, 'seat-stand', {'side': 5})
         for d in ('side', 'front', 'back'):
-            sheet(f'chair-push-{d}', seat_cells((d,)*4, (0, 1, 2, 3)), meta, masks, -2, f'seat-push-{d}', {'side': 6})
+            sheet(f'chair-push-{d}', seat_cells((d,)*4, (0, 1, 2, 3)), meta, masks, -2, f'seat-push-{d}', {'side': 5})
     # prosthetics: limb masks on the existing stand / walk guides
     if want('limb'):
         for name, cells in gb.SHEETS.items():
