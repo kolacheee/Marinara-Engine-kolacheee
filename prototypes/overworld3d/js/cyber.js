@@ -104,7 +104,7 @@ export function urbanBlock(K, F, kind, R) {
   else if (kind === 'industry') { factory(K, F.sub(0, 0, -.25, 0), 1.3, .6, R); if (R() < .6) for (let i = 0; i < 3; i++) panel(K, F, CONT[i % 3], .3, .08, .08, -.4 + i * .32, -.05, .5); }
 }
 export const CYBER = {
-  name: 'neon', roofs: () => 'cyber_roof_tech', house: nHouse, hW: [.55, .5, .55, .6, .62], hD: [.55, .5, .6, .62, .64], noWalls: true, stalls: false,
+  name: 'neon', roofs: () => 'cyber_roof_tech', house: nHouse, hW: [.55, .5, .55, .6, .62], hD: [.55, .5, .6, .62, .64], noWalls: true, stalls: false, skyway: true,
   castle: (K, F, sz, big, rank) => arcology(K, F, sz, big, fR(F)),
   church: (K, F, w, d, big, rank, winter) => holoTower(K, F, w, d, big, rank, winter),
   hall: (K, F, w, d, winter) => capsuleHotel(K, F, w, d, winter, fR(F)),
