@@ -38,6 +38,53 @@ def classify(rgb):
         rel = lum[k]/np.median(lum[k]); tone[k] = np.where(rel > 1.1, 3, np.where(rel > .9, 2, np.where(rel > .72, 1, 0)))
     return mat, tone
 
+HUE_NB = {3: (7,), 4: (6,), 5: (6, 7), 6: (4, 5), 7: (3, 5), 8: ()}     # neighbouring families on the hue wheel
+def despeckle(mat):
+    """dithered cloth whose hue straddles a family boundary reads as salt-and-pepper of two families: a cloth pixel
+    with 6+ of its 8 neighbours in ONE other cloth family that borders it on the hue wheel joins that family"""
+    from scipy import ndimage as ndi
+    out = mat.copy()
+    for _ in range(2):
+        for m, nbs in HUE_NB.items():
+            for nb in nbs:
+                cnt = ndi.convolve((out == nb).astype(int), np.ones((3, 3), int), mode='constant')
+                out[(out == m) & (cnt >= 6)] = nb
+    return out
+def harmonise(cells_by_sheet, ref='stand'):
+    """walk sheets of one outfit drawn with a hue drift (a blue skirt gone cyan -> leather): a family that covers a
+    real area in a walk sheet but is (nearly) absent from the stand sheet becomes its hue neighbour that the stand has"""
+    if ref not in cells_by_sheet: return
+    st = np.concatenate([m.ravel() for m, _ in cells_by_sheet[ref]]); cloth = np.isin(st, list(HUE_NB)).sum() or 1
+    frac = {m: (st == m).sum()/cloth for m in HUE_NB}
+    from scipy import ndimage as ndi
+    for s_, cells in cells_by_sheet.items():
+        if s_ == ref: continue
+        al = np.concatenate([m.ravel() for m, _ in cells]); cl = np.isin(al, list(HUE_NB)).sum() or 1
+        wf = {m: (al == m).sum()/cl for m in HUE_NB}
+        for i, (m_, t_) in enumerate(cells):
+            m2 = m_.copy()
+            for m, nbs in HUE_NB.items():
+                if wf[m] <= 1.5*frac[m]+.02: continue          # this family did not grow: nothing drifted into it
+                for nb in nbs:
+                    # inside one cloth area (bounded by outlines), the drifted pixels sit among the true family
+                    lab, k = ndi.label(np.isin(m2, (m, nb)))
+                    if not k: continue
+                    cm = ndi.sum(m2 == m, lab, range(1, k+1)); cn = ndi.sum(m2 == nb, lab, range(1, k+1))
+                    flip = [j+1 for j in range(k) if cn[j] > cm[j]]
+                    m2[np.isin(lab, flip) & (m2 == m)] = nb
+            cells[i] = (m2, t_)
+        # same family drawn brighter or darker than in the stand sheet: match each family's tone shares to the stand's
+        st_t = np.concatenate([t.ravel() for _, t in cells_by_sheet[ref]])
+        al = np.concatenate([m.ravel() for m, _ in cells]); at = np.concatenate([t.ravel() for _, t in cells])
+        for m in (3, 4, 5, 6, 7):
+            a = at[al == m]; r = st_t[st == m]
+            if len(a) < 200 or len(r) < 200: continue
+            cdf_r = np.cumsum(np.bincount(r, minlength=4))/len(r); cdf_a = np.cumsum(np.bincount(a, minlength=4))/len(a)
+            # walk tone t covers the quantile band (cdf_a[t-1], cdf_a[t]]; its centre picks the stand tone at that quantile
+            lut = np.array([int(np.searchsorted(cdf_r, ((cdf_a[t-1] if t else 0)+cdf_a[t])/2)) for t in range(4)]).clip(0, 3)
+            if (lut == np.arange(4)).all(): continue
+            for i, (m_, t_) in enumerate(cells): cells[i] = (m_, np.where(m_ == m, lut[t_], t_))
+
 def drift(img, guide, top=0):
     best = (1e18, 0, 0); g = ~heads.is_bg(guide); d = ~heads.is_bg(img)
     ys = slice(Y0+top, Y0+top+300)                      # bald head band (boots and heels change the feet)
@@ -62,6 +109,7 @@ def load_sheet(path, name):
         med, filled, _ = lattice.sample(img, heads.is_bg, i*WW*K, Y0, WW*K, WH*K, K, (i*WW*K+(nx-24*S)*K+K//2, Y0+(ny-YTOP)*K+K//2), (WH, WW), (nx-24*S, ny-YTOP))
         mat, tone = classify(med.reshape(-1, 3)); mat = mat.reshape(WH, WW); tone = tone.reshape(WH, WW)
         mat[~filled] = 0
+        mat = despeckle(mat)
         lum = med.mean(2)
         for _ in range(3):      # far-side skin drawn greyish: dull grey next to skin is skin in shadow
             sk = np.zeros(mat.shape, bool)

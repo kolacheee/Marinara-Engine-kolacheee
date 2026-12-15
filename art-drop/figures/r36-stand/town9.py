@@ -30,7 +30,20 @@ RACES = {
     'goblin':   ([('ed',)], have('hd', 'hh', 'hf'), have('hd', 'hl', 'he'), ['#7fa65a', '#9aa45a', '#6b8a4a'], None),
     'fae':      ([('re',), ('ec', 're')], have('hg', 'hc', 'hn', 'hi'), have('hb', 'hm', 'hn'), NAT[:6] + ['#a8c8a0'], ['#8a6a48', '#d8cbb0', '#6b4a2f']),
 }
+RACES['dwarf'] = ([()], have('hp', 'hk', 'hf'), have('hp', 'hd', 'he'), NAT, None)
+RACES['gnome'] = ([()], have('hq', 'hh', 'hd'), have('hq', 'hd', 'hl'), NAT, None)
 RACES = {k: v for k, v in RACES.items() if all(o in ORN for os_ in v[0] for o in os_)}
+def has_o(o): return (o, 'stand') in r34.B
+# race outfits (r39 body types); None = any outfit of the gender. dwarves and gnomes only exist on their own bodies.
+RACE_O = {'dwarf': (['dwarf-d2'], ['dwarf-d1']), 'gnome': (['gnome-g2', 'gnome-g1'], ['gnome-g1']),
+          'orc': (None, ['muscular-r1', 'muscular-o8', 'muscular-o4']), 'elf': (['curvy-e2', 'slim-e1', 'slim-o5'], ['slim-e1', 'slim-o1']),
+          'tiefling': (['tall-t1', 'tall-o6'], ['tall-t1', 'tall-o2'])}
+RACE_O = {r: tuple([o for o in xs if has_o(o)] if xs else None for xs in v) for r, v in RACE_O.items()}
+for r in ('dwarf', 'gnome'):
+    if r in RACES and not (RACE_O[r][0] or RACE_O[r][1]): RACES.pop(r)
+BODY_ALT = {}       # human outfits also drawn on other bodies: o -> [bt-o]
+for (o, s_) in list(r34.B):
+    if s_ == 'stand' and '-' in o and o.split('-')[0] in ('tall', 'short', 'slim', 'heavy', 'muscular', 'curvy'): BODY_ALT.setdefault(o.split('-', 1)[1], []).append(o)
 if __name__ == '__main__':
     rnd = random.Random(39)
     PARTY = {'knight': dict(head=mk('fe', 'n6', 'ba'), o='o2', p=pal('#c98d5e', '#2e2a33', '#33457f', '#4a4352', '#d1a038', lea='#5a3d2c'), eye=(168, 98, 48)),
@@ -58,9 +71,13 @@ if __name__ == '__main__':
         for _ in range(50):
             if race:
                 orns_, WH, MH, skins, horns = RACES[race]
-                lk = (next(wf) if woman else next(mf), rnd.choice(WH if woman else MH), None if woman or race in ('elf', 'fae', 'goblin') else next(bd), next(wo) if woman else next(mo), rnd.choice(orns_), race)
+                ro = RACE_O.get(race, (None, None))[0 if woman else 1]
+                if race in ('dwarf', 'gnome') and not ro: woman = not woman; ro = RACE_O[race][0 if woman else 1]
+                beard = None if woman or race in ('elf', 'fae', 'goblin') else ('bg' if race == 'dwarf' and 'bg' in T.Bd else next(bd))
+                lk = (next(wf) if woman else next(mf), rnd.choice(WH if woman else MH), beard, rnd.choice(ro) if ro else (next(wo) if woman else next(mo)), rnd.choice(orns_), race)
             else:
                 lk = (next(wf), next(wh), None, next(wo), (), None) if woman else (next(mf), next(mh), next(bd), next(mo), (), None)
+                if lk[3] in BODY_ALT and rnd.random() < .45: lk = lk[:3] + (rnd.choice(BODY_ALT[lk[3]]),) + lk[4:]   # other body shapes
             if lk[:2]+(lk[4],) not in seen: break
         seen.add(lk[:2]+(lk[4],)); looks.append(lk)
     for n in range(NK):

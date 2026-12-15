@@ -67,6 +67,8 @@ def prop(kind, pose=None):
         g = n.replace('walk2-', 'walk-'); s = g.split('-', 1)[1].replace('push-', 'walk-')
         out[s], dr = bodies.load_prop(p, g, kind); print('prop', n, 'drift', dr, [c['n'] for c in out[s]])
     PROPS[kind] = out; return out
+for _o in sorted({o for o, _ in B}):      # one outfit's walk sheets keep the stand sheet's colour families
+    bodies.harmonise({s: B[(o, s)] for o, s in B if o == _o})
 def meta_name(o, s):
     """guide sheet name of outfit o for sheet s: kids, body types and mobility poses have their own guides"""
     if o[0] == 'k' and o[1:].isdigit(): return 'kid-'+s
