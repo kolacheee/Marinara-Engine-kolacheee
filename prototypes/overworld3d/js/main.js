@@ -38,7 +38,7 @@ if (SPACE) { scene.add(SPACE.group); extras.push(SPACE); log('space'); }
 else {
   const SET = await import('./settlements.js'); SET.prepare(W); const URB = await import('./urban.js'); URB.prepare(W); const PROPS = await import('./props.js'); PROPS.prepare(W); log('plan');
   const G = await loadGround(); window.__ow3d.G = G;
-  const terrain = buildTerrain(W, G, { season: P.season, family: W.data.family }); scene.add(terrain.group); log('terrain');
+  const terrain = buildTerrain(W, G, { season: P.season, family: W.data.family, night: P.night }); scene.add(terrain.group); log('terrain');
   const hTex = heightTexture(W);
   water = buildWater(W, hTex, { ice: P.season === 3 && Q.get('ice') === '1' }); scene.add(water.group);
   // models are added by the modules that follow (props, trees, settlements)

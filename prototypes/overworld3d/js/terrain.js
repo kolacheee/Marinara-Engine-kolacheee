@@ -52,7 +52,7 @@ export function buildTerrain(W, G, opts = {}) {
     uLay: { value: lay }, uSeason: { value: opts.season ?? 1 },
     uRock: { value: G.index.rock }, uRockD: { value: G.index.rock_dark }, uScree: { value: G.index.scree }, uSnow: { value: G.index.snow }, uRoad: { value: G.index.road },
     uSetts: { value: G.index.setts }, uSand: { value: new THREE.Vector2(G.index.sand, G.index['sand@winter']) }, uShingle: { value: G.index.shingle }, uMud: { value: G.index.mud },
-    uBed: { value: G.index.riverbed }, uGarden: { value: 0 }, uTownKind: { value: opts.family === 'wasteland' ? 2 : opts.family === 'wuxia' ? 1 : opts.family === 'modern' ? 3 : opts.family === 'scifi' ? 4 : 0 }, uAsph: { value: G.index.asphalt ?? 0 }, uWalk: { value: G.index.sidewalk ?? 0 }, uLawn: { value: new Float32Array(L('lawn')) }, uWet: { value: G.index.wetasphalt ?? 0 }, uGrate: { value: G.index.grate ?? 0 }, uPark: { value: G.index.parking ?? 0 }, uCracked: { value: G.index.cracked ?? 0 }, uYard: { value: G.index.farmyard },
+    uBed: { value: G.index.riverbed }, uGarden: { value: 0 }, uNight: { value: opts.night ? 1 : 0 }, uTownKind: { value: opts.family === 'wasteland' ? 2 : opts.family === 'wuxia' ? 1 : opts.family === 'modern' ? 3 : opts.family === 'scifi' ? 4 : 0 }, uAsph: { value: G.index.asphalt ?? 0 }, uWalk: { value: G.index.sidewalk ?? 0 }, uLawn: { value: new Float32Array(L('lawn')) }, uWet: { value: G.index.wetasphalt ?? 0 }, uGrate: { value: G.index.grate ?? 0 }, uPark: { value: G.index.parking ?? 0 }, uCracked: { value: G.index.cracked ?? 0 }, uYard: { value: G.index.farmyard },
     uFields: { value: new THREE.Vector4(...[L('wheat'), L('greencrop'), L('plough'), L('fallow')].map((a) => 0)) },
     uFieldL: { value: new Float32Array([...L('wheat'), ...L('greencrop'), ...L('plough'), ...L('fallow'), ...L('meadow'), ...L('hillgrass'), ...L('grass')]) },
     uFarm: { value: LOOKS.indexOf('farmland') }, uMtn: { value: LOOKS.indexOf('mountains') }, uHill: { value: LOOKS.indexOf('hills') }, uPaddy: { value: LOOKS.indexOf('paddies') },
@@ -67,7 +67,7 @@ export function buildTerrain(W, G, opts = {}) {
       precision highp sampler2DArray;
       varying vec3 vWP; varying vec3 vWN;
       uniform sampler2DArray tGround; uniform sampler2D tLook; uniform sampler2D tDist; uniform sampler2D tFields; uniform vec2 uSize;
-      uniform float uLay[${LOOKS.length * 4}]; uniform int uSeason; uniform float uGarden; uniform float uTownKind, uCracked, uAsph, uWalk, uWet, uGrate, uPark; uniform float uLawn[4]; uniform float uRock, uRockD, uScree, uSnow, uRoad, uSetts, uShingle, uMud, uBed, uYard, uSnowLine;
+      uniform float uLay[${LOOKS.length * 4}]; uniform int uSeason; uniform float uGarden; uniform float uNight; uniform float uTownKind, uCracked, uAsph, uWalk, uWet, uGrate, uPark; uniform float uLawn[4]; uniform float uRock, uRockD, uScree, uSnow, uRoad, uSetts, uShingle, uMud, uBed, uYard, uSnowLine;
       uniform vec2 uSand; uniform float uFieldL[28]; uniform int uFarm, uMtn, uHill, uPaddy, uDesert, uSea;
       float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
       float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
@@ -130,7 +130,14 @@ export function buildTerrain(W, G, opts = {}) {
       // the land's slow variation, so no layer's repeat shows
       float mv = vn(tp * .05) * .6 + vn(tp * .13) * .4; col *= .9 + .2 * mv; col = mix(col, col * vec3(1.08, 1.04, .82), smoothstep(.55, .8, vn(tp * .035 + 3.)) * .5);
       diffuseColor.rgb *= col;
-    `);
+      // night streets: modern asphalt catches the sodium lamps; cyberpunk kerbs glow neon (cyan / magenta by block)
+      vec3 gGlow = vec3(0.);
+      if (uNight > .5 && uTownKind > 2.5 && (street < .3 || (road < rw && river > .05))) {
+        bool kerb = street >= .17 && street < .3;
+        if (uTownKind > 3.5) gGlow = kerb ? (h21(floor(tp * .5)) > .5 ? vec3(.0, .13, .17) : vec3(.15, .01, .13)) : col * vec3(.25, .3, .5);
+        else gGlow = kerb ? vec3(.05, .04, .025) : col * vec3(.3, .22, .1);
+      }
+    `).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n      totalEmissiveRadiance += gGlow;');
   };
   // ---- mesh: a grid every 2 samples, in chunks
   const step = 2, VW = Math.floor(NW / step), VH = Math.floor(NH / step), CH = 64;

@@ -5,7 +5,7 @@ import { S } from './worldmap.js';
 
 export function heightTexture(W) {
   const { NW, NH, height } = W, d = new Uint8Array(NW * NH * 4);
-  for (let k = 0; k < NW * NH; k++) { const v = Math.max(0, Math.min(65535, Math.round((height[k] + 20) * 1000))); d[k * 4] = v >> 8; d[k * 4 + 1] = v & 255; d[k * 4 + 3] = 255; }
+  for (let k = 0; k < NW * NH; k++) { const v = Math.max(0, Math.min(65535, Math.round((height[k] + 20) * 1000))); d[k * 4] = v >> 8; d[k * 4 + 1] = v & 255; d[k * 4 + 3] = W.isWater(((k % NW) + .5) / S, (Math.floor(k / NW) + .5) / S) ? 0 : 255; }   // A: land (255) or open water (0)
   // B: how toxic the water is here (toxic_water look, softened over ~2 units so it bleeds into clean water)
   const tox = new Float32Array(NW * NH); let any = false;
   for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++) if (W.lookName((i + .5) / S, (j + .5) / S) === 'toxic_water') { tox[j * NW + i] = 1; any = true; }
@@ -54,6 +54,8 @@ export function waterMaterial(W, hTex, opts = {}) {
         if (depth < fo + .04 && vn(tp * 2.5 + uTime * .3) > .3) tc = vec3(.82, .8, .5);
         col = mix(col, tc, step(.5, tox + (h21(floor(tp * 16.)) - .5) * .3)); }
       diffuseColor.rgb = col;
+      // a river ends where it meets open water: the sea plane takes over (no lighter ribbon laid over the sea)
+      if (vFlow > .5 && texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).a < .5) discard;
       if (depth < -.02) discard;
     `);
   };

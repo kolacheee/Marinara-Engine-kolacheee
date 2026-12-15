@@ -18,7 +18,7 @@ export function prepare(W) {
     // the ground under the block's streets (all four units), buildings only clear of the overworld's ways
     for (let j = bz * S; j < (bz + 2) * S; j++) for (let i = bx * S; i < (bx + 2) * S; i++) {
       const x = (i + .5) / S, z = (j + .5) / S, fx = x % 2, fz = z % 2, d = Math.min(fx, 2 - fx, fz, 2 - fz);
-      W.street[j * W.NW + i] = Math.min(W.street[j * W.NW + i], d < .3 ? d : 3.85); }
+      W.street[j * W.NW + i] = Math.min(W.street[j * W.NW + i], d < .45 ? d : 3.85); }
     const cx = bx + 1, cz = bz + 1;
     if (W.roadDist(cx, cz) < 1.15) continue;
     for (const [dx, dz] of [[0, 0], [1, 0], [0, 1], [1, 1]]) W.urb[(bz + dz) * W.UW + bx + dx] = 1;

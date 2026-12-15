@@ -181,12 +181,19 @@ def marsh(seed):
     return base
 
 def paddy(seed):
-    W = np.array([(66, 104, 108), (82, 124, 124), (104, 146, 140)], np.uint8); im = np.zeros((N, N, 3), np.uint8); im[:] = W[1]
-    v = fbm(seed); im[v > .58] = W[2]; im[v < .4] = W[0]
-    G = hsv_ramp((104, 150, 64), 5)
-    for y in range(0, N, 4):
-        for x in range(0, N, 3):
-            put(im, x, y, G[3]); put(im, x, y - 1, G[4]); put(im, x + 1, y, G[1])
+    # flooded rice: dense green rows over a thin glint of water, earth bunds every 64 texels
+    Wt = np.array([(58, 96, 104), (74, 118, 122), (110, 150, 146)], np.uint8); im = np.zeros((N, N, 3), np.uint8); im[:] = Wt[1]
+    G = hsv_ramp((98, 146, 62), 7, step=.08); r = np.random.RandomState(seed); v = fbm(seed)
+    for y in range(N):
+        for x in range(N):
+            ry = y % 4
+            if ry < 3: k = 3 + (1 if ry == 0 else 0) + (1 if v[y, x] > .6 else 0) - (1 if v[y, x] < .38 else 0); im[y, x] = G[max(1, min(6, k))]
+            elif r.rand() < .12: im[y, x] = Wt[2]
+            elif r.rand() < .3: im[y, x] = Wt[0]
+    E = hsv_ramp((150, 128, 92), 5, step=.08)
+    for y in range(N):
+        for x in range(N):
+            if y % 64 in (0, 1) or x % 64 in (0, 1): im[y, x] = E[3 if (y % 64 == 0 or x % 64 == 0) else 1]
     return im
 
 def winterize(im, seed, cover=.8):
@@ -300,25 +307,33 @@ def cracked(seed, base, cell=7):
     for _ in range(220):
         x, y = r.randint(N), r.randint(N); put(im, x, y, R[5])
     return im
-def slabs(seed, base, s=16, weeds=380):
-    R = hsv_ramp(base, 7, step=.07); r = np.random.RandomState(seed); im = np.zeros((N, N, 3), np.uint8)
-    v = fbm(seed + 1, Gs=(8, 16, 32))
-    for j in range(N // s):
-        for i in range(N // s):
-            k = r.choice([2, 3, 3, 4]); blk = np.full((s, s), k)
-            blk[v[j*s:(j+1)*s, i*s:(i+1)*s] < .4] = k - 1
-            for y in range(s):
-                for x in range(s):
-                    c = R[blk[y, x]]
-                    if x == 0 or y == 0: c = R[1]
-                    im[j * s + y, i * s + x] = c
-    e = voronoi_edges(seed, 20) & (fbm(seed + 5, Gs=(16, 32)) > .5); im[e] = R[1]
+def slabs(seed, base, s=16, weeds=200):
+    # a ruined city's ground: broken paving of uneven slabs, many lifted or gone to dirt and sand, cracks and weeds
+    R = hsv_ramp(base, 7, step=.07); r = np.random.RandomState(seed)
+    D = hsv_ramp((138, 114, 84), 5, step=.08); im = np.zeros((N, N, 3), np.uint8)
+    dv = fbm(seed + 3); im[:] = D[2]; im[dv > .58] = D[3]; im[dv < .4] = D[1]
+    gone = fbm(seed + 7, Gs=(4, 8, 16)) < .52
+    y = 0
+    while y < N:
+        h = r.choice([7, 9, 11, 12]); x = -r.randint(0, 12)
+        while x < N:
+            w = r.choice([9, 11, 14, 17]); k = r.choice([2, 3, 3, 4, 4, 5])
+            for yy in range(1, h - 1):
+                for xx in range(1, w - 1):
+                    px, py = (x + xx) % N, (y + yy) % N
+                    if gone[py, px] or r.rand() < .02: continue
+                    c = R[k]
+                    if yy == 1: c = R[min(6, k + 1)]
+                    elif yy == h - 2 or xx == w - 2: c = R[max(1, k - 1)]
+                    im[py, px] = c
+            x += w
+        y += h
+    e = voronoi_edges(seed, 20) & (fbm(seed + 5, Gs=(16, 32)) > .55); im[e & ~gone] = R[1]
     G = hsv_ramp((96, 116, 54), 7)
     for _ in range(weeds):
         x, y = r.randint(N), r.randint(N)
-        if not (x % s < 2 or y % s < 2 or e[y, x]): continue
         for k in range(r.randint(2, 5)): put(im, x + r.randint(-1, 2), y + r.randint(-1, 2), G[r.randint(1, 5)])
-    for _ in range(60):  # gravel and brick bits
+    for _ in range(90):
         x, y = r.randint(N), r.randint(N); put(im, x, y, R[5]); put(im, x + 1, y, (128, 82, 66))
     return im
 layer('cracked', cracked(81, (128, 110, 88)))

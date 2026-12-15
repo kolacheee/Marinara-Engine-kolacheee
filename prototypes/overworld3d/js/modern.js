@@ -41,10 +41,10 @@ function tower(K, F, w, d, storeys, R, c) {
   box(K, F, key === 'modern_facade_brick' ? 'modern_brick_red' : 'concrete', w, SH, d, 0, -.05, 0);
   const n = Math.max(1, Math.round(w / .34));
   for (let i = 0; i < n; i++) panel(K, F, 'modern_shopfront', w / n - .01, SH * .9, .012, -w / 2 + (i + .5) * w / n, -.05, d / 2 + .004);
-  flatRoof(K, F, w, d, h - .05, R, c.winter);
+  flatRoof(K, F, w, d, h, R, c.winter);
   // a setback crown on the tallest
-  if (storeys >= 6 && R() < .6) { const s2 = Math.max(2, Math.floor(storeys / 3)); box(K, F, key, w * .6, s2 * SH, d * .6, 0, h - .05, 0); flatRoof(K, F, w * .6, d * .6, h - .05 + s2 * SH, R, c.winter);
-    if (R() < .5) cyl(K, F, 'iron', .008, .008, .35, 0, h - .05 + s2 * SH, 0, 4); }
+  if (storeys >= 6 && R() < .6) { const s2 = Math.max(2, Math.floor(storeys / 3)); box(K, F, key, w * .6, s2 * SH, d * .6, 0, h, 0); flatRoof(K, F, w * .6, d * .6, h + s2 * SH, R, c.winter);
+    if (R() < .5) cyl(K, F, 'iron', .008, .008, .35, 0, h + s2 * SH, 0, 4); }
 }
 // the middle ring: brick terraces (2-3 storeys, flat roof with a cornice) and small concrete apartment blocks
 function terrace(K, F, w, d, storeys, R, c) {
@@ -76,7 +76,6 @@ function detached(K, F, w, d, R, c) {
   if (R() < .7) car(K, F, gx, d / 2 - .1, Math.PI / 2, Math.floor(R() * 99), -.035);
   // back yard: a hedge or fence along the back, a tree, sometimes a pool or a shed
   if (R() < .35) box(K, F, '#4a6436', w - .04, .1, .05, 0, -.05, -d / 2 + .03);
-  else if (R() < .5) for (let x = -w / 2 + .03; x < w / 2; x += .045) box(K, F, '#e8e4d8', .012, .06, .012, x, -.05, -d / 2 + .03);
   if (R() < .75) streetTree(K, F, (R() - .5) * w * .6, -d / 2 + .14, Math.floor(R() * 999), c.winter, .9 + R() * .4);
   else if (R() < .4) box(K, F, '#4a8aa8', .2, .012, .12, (R() - .5) * w * .3, -.045, -d / 2 + .14);
 }
