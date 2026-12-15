@@ -2,7 +2,39 @@
 
 ## stand
 
-### Attempt 2 — current raw result
+### Attempt 4 — raw result saved; exact registration still fails
+
+Made exactly ONE built-in image-tool edit call with exactly FOUR attachments, in this order: `bodytypes/body-guide-tall-stand.png` (edit target), `codex38o/o6-stand.png` (primary design), `../r34-outfits/style-ref-r26.png` (style only), `out/tall-o6-walk2-front.png` (plain fabric reference). Read all five requested briefs in full and inspected all four attachments. No retry.
+
+Saved the raw result unchanged as `out/tall-o6-stand.png`. Verified it is byte-for-byte identical to the tool output; SHA-256: `ecb4881d5d3ad790355e9c70d7e6f9b383197ab5790c873aeaac0ae6e11dc008`. No resizing, palette snapping, compositing, cleanup or other image postprocessing. Exact submitted prompt appended under `tall-o6 stand, attempt 4` in `PROMPTS-tall-o6.md`.
+
+What improved / retained:
+- Tunic is visibly plain red with broad folds matching the walk reference. The conspicuous gold/tan flecked fabric treatment is absent. Fine raw-image colour variation remains; this is not a claim of perfectly flat pixels.
+- Recognizable o6 red slit tunic, long sleeves, blue leggings, green scarf with two front ends, cyan folded-top boots, narrow belt, yellow buckle and one cyan pouch. Pouch remains character-right: viewer-left in front, viewer-right in back. No invented rear scarf ends.
+- Correct 1536 × 1024 canvas, front / right-facing side / back layout, empty right margin, bald featureless heads and bare hands. No visible cell clipping, props, floor or floor shadow.
+
+Weaknesses / failed constraints:
+- **Soles still fail exact pinning: every view ends ONE FULL 8-pixel block above its own guide sole.** Front and side output bottom rows are y=879 versus guide y=887. Back output bottom is y=871 versus actual guide y=879. Thus neither the requested y=887 baseline nor exact original guide registration is achieved. Measurements use a near-magenta background exclusion (R>200, G<60, B>200), zero-based inclusive coordinates. The prompt explicitly called for front/side y=887 and back y=879, preserving the actual guide rather than extending its back legs.
+- **Head and whole neck are repainted, not unchanged.** Head tops remain y=248, but contours/shading differ. Among non-magenta guide pixels in y=248–391, exact matches are front 0/17,280, side 9/17,472, back 0/17,408. Neck contours and scarf junctions are also redrawn.
+- **Hands and arms are not exact overlays.** Skin hand shapes and cuffs are redrawn. In profile the visible hand ends noticeably above the guide hand; front/back hand outlines and endpoints also differ. Bare skin is present, but original hand pixels are not preserved. Sleeve volume and shoulder placement are approximate; front/back red shoulder contours sit below the guide's original shoulder tops.
+- **Exact palette/background fail.** Raw RGB image contains 73,551 distinct colours; most common is #FB03FA (301,373 pixels), and only 4 pixels are exact #FF00FF. Broad garment hue families are recognizable, but the specified hex palette, original skin colours and exact outline colour are not faithfully restricted.
+- **Strict flat 8×8 blocks fail.** Only 2 of 24,576 aligned 8×8 blocks are completely uniform. The image has fine colour variation and softened block edges, despite a blocky overall appearance.
+- Two scarf ends are clear from the front but merge/occlude in profile; the tall-body adaptation is approximate, not an exact anatomical overlay.
+
+This is the requested single raw attempt, not an accepted production-compliant sheet. No second attempt was made.
+
+
+### Attempt 3 — tool input rejected; no image produced
+
+One image-tool call was made in this run. It failed immediately at input validation with: `referenced_image_paths must contain at most 5 paths`. Six images were supplied: the tall standing guide (edit target), `codex38o/o6-stand.png` (primary design), `../r34-outfits/style-ref-r26.png` (style only), and all three existing tall-o6 walk sheets (additional design references). No image was generated and no raw result was available to save as `tall-o6-stand.png`. No retry or image postprocessing was performed, respecting the user's one-attempt limit. This run does not deliver a corrected standing sheet.
+
+All five requested briefs were read in full, and all six input images were inspected. The exact submitted prompt is appended to `PROMPTS-tall-o6.md` under `tall-o6 stand, attempt 3`. It emphasizes plain red fabric matching the walk sheets, no gold/tan speckle, unchanged head/neck pixels, fixed shoulder/hand positions and exact guide sole locations.
+
+Guide-coordinate clarification: direct measurement found front and side soles at inclusive y=887, but both back soles at y=879. The prompt prioritizes the requested exact original foot placement, explicitly retaining those original rows rather than extending the back legs to y=887.
+
+Weaknesses: the tool call exceeded its reference-image limit, so none of the requested visual corrections could be evaluated. There is no attempt-3 image, no image-quality assessment, and no claim that the earlier rejected result is corrected or accepted.
+
+### Attempt 2 — previous rejected raw result
 
 Exactly ONE built-in image-tool edit attempt was made in this run, for tall o6 standing only. The raw result is saved unchanged as `tall-o6-stand.png`; no resizing, palette snapping, cleanup, compositing or retry. The exact submitted prompt is appended to `PROMPTS-tall-o6.md` under `tall-o6 stand, attempt 2`.
 
@@ -230,3 +262,8 @@ Raw-file verification: source and destination SHA-256 both `0345e793db6ccd927155
 ## Round runner after the independent QC pass (qc/bodies-batch1.md)
 
 Stand REDONE (attempt 2; attempt 1 stretched the legs, soles at y946 vs the guide's y887), then front and back walks REDONE on it (attempt 2; attempt 1 stretched the legs 36-50 px). Side walk attempt 1 kept (QC accepted). All four now within 2 art px of the guide's soles.
+
+
+## BRIEF10-redo (round runner)
+
+Stand REDONE again: attempt 3 got no image (six reference images, the tool takes five); attempt 4 accepted: plain coat matching the walk sheets, soles within 2 art px of the guide (check.py). The speckled attempt 2 is in rejected/.
