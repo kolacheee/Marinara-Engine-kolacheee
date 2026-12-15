@@ -1,0 +1,68 @@
+// Water: the sea and lakes as one plane at level 0, rivers as ribbons at their own falling level. Pixel-snapped colour
+// by depth over the ground's height (shallows, foam at the shore, drifting glints), lit like the ground.
+import * as THREE from 'three';
+import { S } from './worldmap.js';
+
+export function heightTexture(W) {
+  const { NW, NH, height } = W, d = new Uint8Array(NW * NH * 4);
+  for (let k = 0; k < NW * NH; k++) { const v = Math.max(0, Math.min(65535, Math.round((height[k] + 20) * 1000))); d[k * 4] = v >> 8; d[k * 4 + 1] = v & 255; d[k * 4 + 3] = 255; }
+  const t = new THREE.DataTexture(d, NW, NH, THREE.RGBAFormat, THREE.UnsignedByteType); t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; return t;
+}
+
+export function waterMaterial(W, hTex, opts = {}) {
+  const uniforms = { tH: { value: hTex }, uN: { value: new THREE.Vector2(W.NW, W.NH) }, uTime: { value: 0 }, uIce: { value: opts.ice ? 1 : 0 },
+    uDeep: { value: new THREE.Color(opts.deep ?? 0x1f5a78) }, uMid: { value: new THREE.Color(opts.mid ?? 0x2f7f96) }, uShallow: { value: new THREE.Color(opts.shallow ?? 0x5faeb0) } };
+  const m = new THREE.MeshStandardMaterial({ roughness: .55, metalness: 0, side: THREE.DoubleSide });
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, uniforms);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float flow; varying vec3 vWP; varying float vFlow; varying vec2 vDir;\nattribute vec2 dir;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed,1.)).xyz; vFlow = flow; vDir = dir;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vWP; varying float vFlow; varying vec2 vDir; uniform sampler2D tH; uniform vec2 uN; uniform float uTime; uniform float uIce; uniform vec3 uDeep, uMid, uShallow;
+      float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+      float hAt(ivec2 q){ vec4 c = texelFetch(tH, clamp(q, ivec2(0), ivec2(uN) - 1), 0); return (c.r * 255. * 256. + c.g * 255.) / 1000. - 20.; }
+      float terrainH(vec2 p){ vec2 g = p * ${S}.0 - .5; ivec2 i = ivec2(floor(g)); vec2 f = fract(g);
+        return mix(mix(hAt(i), hAt(i + ivec2(1,0)), f.x), mix(hAt(i + ivec2(0,1)), hAt(i + ivec2(1,1)), f.x), f.y); }
+    `).replace('#include <map_fragment>', `
+      vec2 tp = (floor(vWP.xz * 16.) + .5) / 16.;
+      float depth = vWP.y - terrainH(tp);
+      // drifting light ripples: short horizontal dashes, two layers
+      vec2 q = tp + (vFlow > .5 ? vDir * uTime * .6 : vec2(uTime * .05, uTime * .02));
+      float r1 = vn(vec2(q.x * 1.1, q.y * 3.2)), r2 = vn(vec2(q.x * 2.3 + 9., q.y * 6.1 - uTime * .1));
+      vec3 col = depth > 1.2 ? uDeep : depth > .5 ? mix(uMid, uDeep, step(.5, h21(floor(tp * 16.)) * .3 + (depth - .5) / .7)) : depth > .16 ? uMid : uShallow;
+      if (r1 > .74 && r2 > .45) col = mix(col, vec3(.78, .92, .95), .55);
+      else if (r1 < .2) col *= .9;
+      // shore foam: a broken ring that breathes
+      float fo = .06 + .05 * sin(uTime * 1.3 + tp.x * .8 + tp.y * .6);
+      if (depth < fo + .04 && vn(tp * 2.5 + uTime * .3) > .3) col = vec3(.86, .94, .95);
+      if (uIce > .5) { col = mix(vec3(.74, .84, .9), vec3(.86, .92, .96), step(.5, vn(tp * .9))); if (h21(floor(tp * 16.)) > .97) col = vec3(.96); }
+      diffuseColor.rgb = col;
+      if (depth < -.02) discard;
+    `);
+  };
+  m.userData.uniforms = uniforms;
+  return m;
+}
+
+export function buildWater(W, hTex, opts = {}) {
+  const group = new THREE.Group();
+  const mat = waterMaterial(W, hTex, opts);
+  const plane = new THREE.PlaneGeometry(W.UW, W.UH, 1, 1); plane.rotateX(-Math.PI / 2); plane.translate(W.UW / 2, 0, W.UH / 2);
+  plane.setAttribute('flow', new THREE.BufferAttribute(new Float32Array(4), 1)); plane.setAttribute('dir', new THREE.BufferAttribute(new Float32Array(8), 2));
+  const sea = new THREE.Mesh(plane, mat); sea.receiveShadow = true; group.add(sea);
+  // rivers: ribbons along each smoothed course, at its level
+  for (const R of W.rivers) {
+    const P = R.pts, n = P.length, pos = [], flow = [], dir = [], idx = [];
+    for (let k = 0; k < n; k++) {
+      const a = P[Math.max(0, k - 1)], b = P[Math.min(n - 1, k + 1)]; let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
+      const w = R.w[k] + .35, y = R.level[k] + .001;
+      pos.push(P[k][0] - tz * w, y, P[k][1] + tx * w, P[k][0] + tz * w, y, P[k][1] - tx * w); flow.push(1, 1); dir.push(tx, tz, tx, tz);
+      if (k) { const i = (k - 1) * 2; idx.push(i, i + 2, i + 1, i + 1, i + 2, i + 3); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('flow', new THREE.Float32BufferAttribute(flow, 1));
+    g.setAttribute('dir', new THREE.Float32BufferAttribute(dir, 2)); g.setIndex(idx); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; group.add(m);
+  }
+  return { group, mat, tick: (t) => (mat.userData.uniforms.uTime.value = t) };
+}

@@ -1,0 +1,253 @@
+# Pixel ground textures for the 3D overworld: 128x128 tileable layers, 16 texels per world unit (a map cell is 4 units).
+# Written as one tall atlas (layers stacked) + layers.json naming each layer, so the terrain shader can sample a texture array.
+import json, sys, math
+import numpy as np
+from PIL import Image
+OUT = sys.argv[1]
+N = 128
+
+def vnoise(seed, G, n=N):
+    r = np.random.RandomState(seed); g = r.rand(G, G)
+    xs = np.arange(n) / n * G; i0 = np.floor(xs).astype(int); f = xs - i0; f = f * f * (3 - 2 * f); i1 = (i0 + 1) % G; i0 %= G
+    a = g[np.ix_(i0, i0)] * (1 - f)[None, :] + g[np.ix_(i0, i1)] * f[None, :]
+    b = g[np.ix_(i1, i0)] * (1 - f)[None, :] + g[np.ix_(i1, i1)] * f[None, :]
+    return a * (1 - f)[:, None] + b * f[:, None]
+def fbm(seed, Gs=(4, 8, 16, 32), ws=(.5, .25, .15, .1)):
+    return sum(w * vnoise(seed + k * 31, G) for k, (G, w) in enumerate(zip(Gs, ws))) / sum(ws)
+def hsv_ramp(base, n=7, hue_shift=8, step=.12):
+    # hue-shifted ramp: darker steps cooler (toward blue), lighter steps warmer (toward yellow)
+    import colorsys
+    r, g, b = [c / 255 for c in base]; h, s, v = colorsys.rgb_to_hsv(r, g, b); out = []
+    for i in range(n):
+        t = i - n // 2
+        hh = (h + (-hue_shift if t > 0 else hue_shift) * abs(t) / 360 * (1 if h < .5 or h > .9 else -1)) % 1
+        vv = min(1, max(0, v * (1 + step * t))); ss = min(1, max(0, s * (1 - .05 * t)))
+        out.append(tuple(int(c * 255) for c in colorsys.hsv_to_rgb(hh, ss, vv)))
+    return np.array(out, dtype=np.uint8)
+def quant(v, R, bands):
+    # value field -> ramp index by thresholds
+    idx = np.zeros(v.shape, int)
+    for t, k in bands: idx[v > t] = k
+    return R[idx]
+def put(im, x, y, c):
+    im[y % N, x % N] = c
+
+LAYERS = []
+def layer(name, im):
+    LAYERS.append((name, np.asarray(im, dtype=np.uint8)[:, :, :3].copy()))
+
+def grassy(seed, base, flowers=(), tufts=420, dry=None, heather=0, stones=0):
+    R = hsv_ramp(base, 7)
+    v = fbm(seed) + .08 * np.random.RandomState(seed).rand(N, N)
+    im = quant(v, R, [(0, 2), (.42, 3), (.6, 4)])
+    r = np.random.RandomState(seed + 1)
+    for _ in range(tufts):  # blade clusters: a lit blade over a dark root
+        x, y = r.randint(N), r.randint(N); L = r.randint(2, 4)
+        for i in range(L): put(im, x, y - i, R[5] if i else R[4])
+        put(im, x + 1, y - 1, R[5]); put(im, x, y + 1, R[1]); put(im, x + 1, y, R[1])
+    for _ in range(tufts // 2):
+        x, y = r.randint(N), r.randint(N); put(im, x, y, R[1]); put(im, x + 1, y, R[1])
+    if dry is not None:
+        D = hsv_ramp(dry, 5)
+        for _ in range(tufts // 3):
+            x, y = r.randint(N), r.randint(N)
+            for i in range(r.randint(2, 4)): put(im, x + (i % 2), y - i, D[3 if i else 2])
+    if heather:
+        Hh = hsv_ramp((128, 84, 130), 5); hv = vnoise(seed + 9, 8)
+        for _ in range(heather):
+            x, y = r.randint(N), r.randint(N)
+            if hv[y, x] > .55: put(im, x, y, Hh[r.choice([1, 2, 3])]); put(im, x + 1, y, Hh[2])
+    for _ in range(stones):
+        x, y = r.randint(N), r.randint(N); S = hsv_ramp((150, 146, 138), 5)
+        put(im, x, y, S[3]); put(im, x + 1, y, S[2]); put(im, x, y + 1, S[1]); put(im, x + 1, y + 1, S[0])
+    for c, n in flowers:
+        for _ in range(n):
+            x, y = r.randint(N), r.randint(N); put(im, x, y, c); put(im, x, y + 1, R[1])
+    return im
+
+def floor_litter(seed, base, litter, n=500, moss=None):
+    R = hsv_ramp(base, 7); v = fbm(seed)
+    im = quant(v, R, [(0, 1), (.4, 2), (.55, 3)])
+    r = np.random.RandomState(seed + 1); L = [hsv_ramp(c, 5) for c in litter]
+    for _ in range(n):
+        x, y = r.randint(N), r.randint(N); P = L[r.randint(len(L))]
+        put(im, x, y, P[3]); put(im, x + 1, y, P[2]); put(im, x, y + 1, P[1])
+    if moss is not None:
+        M = hsv_ramp(moss, 5); mv = vnoise(seed + 5, 8)
+        m = mv > .7; im[m] = M[1]; im[(mv > .78)] = M[2]
+    return im
+
+def sand(seed, base, ripples=True):
+    R = hsv_ramp(base, 7, step=.07); v = fbm(seed)
+    im = quant(v, R, [(0, 2), (.45, 3), (.6, 4)])
+    if ripples:
+        yy, xx = np.mgrid[0:N, 0:N]
+        w = np.sin((yy + 4 * np.sin(xx / N * 2 * math.pi * 2) + vnoise(seed + 3, 4) * 14) / N * 2 * math.pi * 8)
+        br = vnoise(seed + 4, 8) > .45
+        im[(w > .9) & br] = R[5]; im[(w < -.86) & br] = R[1]
+    r = np.random.RandomState(seed)
+    for _ in range(120): put(im, r.randint(N), r.randint(N), R[r.choice([1, 5])])
+    return im
+
+def snow(seed):
+    R = np.array([(176, 188, 210), (198, 208, 226), (216, 224, 238), (232, 238, 247), (246, 249, 253)], np.uint8)
+    v = fbm(seed); im = quant(v, R, [(0, 2), (.4, 3), (.62, 4)])
+    r = np.random.RandomState(seed)
+    for _ in range(60):
+        x, y, w = r.randint(N), r.randint(N), r.randint(5, 14)
+        for i in range(w): put(im, x + i, y, R[4]); put(im, x + i + 1, y + 1, R[1] if i % 3 else R[0])
+    return im
+
+def rock(seed, base):
+    R = hsv_ramp(base, 7, hue_shift=10, step=.13)
+    v = fbm(seed, (4, 8, 16), (.5, .3, .2)); im = quant(v, R, [(0, 2), (.45, 3), (.6, 4)])
+    r = np.random.RandomState(seed)
+    # strata: slanted lines, dark crack with lit lip above
+    for k in range(6):
+        y0 = r.randint(N); s = r.uniform(-.15, .15); x = r.randint(N); L = r.randint(12, 34)
+        for i in range(L):
+            yy = int(y0 + s * i); put(im, x + i, yy, R[0]); put(im, x + i, yy - 1, R[5])
+    # blocky facets: lit top-left edges
+    for _ in range(40):
+        x, y, w, h = r.randint(N), r.randint(N), r.randint(4, 10), r.randint(3, 8)
+        for i in range(w): put(im, x + i, y, R[5])
+        for j in range(h): put(im, x, y + j, R[4]); put(im, x + w, y + j, R[1])
+    return im
+
+def gravel(seed, base, size=(2, 3), n=900):
+    R = hsv_ramp(base, 7, step=.1); v = fbm(seed); im = quant(v, R, [(0, 1), (.5, 2)])
+    r = np.random.RandomState(seed)
+    for _ in range(n):
+        x, y, s = r.randint(N), r.randint(N), r.randint(*size)
+        k = r.choice([3, 3, 4, 4, 5])
+        for j in range(s):
+            for i in range(s): put(im, x + i, y + j, R[k])
+        for i in range(s): put(im, x + i, y + s, R[0])
+        put(im, x, y, R[min(6, k + 1)])
+    return im
+
+def dirt(seed, base, ruts=False):
+    R = hsv_ramp(base, 7, step=.09); v = fbm(seed); im = quant(v, R, [(0, 2), (.42, 3), (.6, 4)])
+    r = np.random.RandomState(seed)
+    for _ in range(160):
+        x, y = r.randint(N), r.randint(N); put(im, x, y, R[1]); put(im, x + 1, y, R[5])
+    for _ in range(40):
+        x, y = r.randint(N), r.randint(N); put(im, x, y, R[5]); put(im, x + 1, y, R[5]); put(im, x, y + 1, R[1]); put(im, x+1, y+1, R[1])
+    return im
+
+def setts(seed, base, s=5):
+    R = hsv_ramp(base, 7, step=.08); im = np.zeros((N, N, 3), np.uint8); im[:] = R[0]
+    r = np.random.RandomState(seed)
+    for row in range(N // s):
+        off = (s // 2) * (row % 2)
+        for col in range(N // s + 1):
+            k = r.choice([2, 3, 3, 4, 4, 5]); x0 = col * s + off - s; y0 = row * s
+            for y in range(s - 1):
+                for x in range(s - 1):
+                    c = R[k]
+                    if y == 0 or x == 0: c = R[min(6, k + 1)]
+                    if y == s - 2: c = R[max(1, k - 1)]
+                    put(im, x0 + x, y0 + y, c)
+    return im
+
+def field_rows(seed, base, row=6, kind='crop'):
+    # crop rows along x (the shader turns them per field); kind crop | plough | stubble | young
+    R = hsv_ramp(base, 7, step=.11); im = np.zeros((N, N, 3), np.uint8); v = fbm(seed); r = np.random.RandomState(seed)
+    for y in range(N):
+        k = y % row
+        for x in range(N):
+            if kind == 'plough': idx = [1, 2, 3, 4, 3, 2][k % 6]
+            elif kind == 'young': idx = 4 if k == 0 else 3 if k == 1 and (x + y) % 3 else 1 if k == row - 1 else 2
+            else: idx = 5 if k == 0 else 4 if k == 1 else 3 if k < row - 1 else 1
+            if v[y, x] > .62 and idx > 1: idx -= 1
+            im[y, x] = R[idx]
+    if kind == 'crop':
+        for _ in range(500):
+            x, y = r.randint(N), r.randint(N)
+            if y % row < 2: put(im, x, y, R[6])
+    return im
+
+def marsh(seed):
+    base = grassy(seed, (96, 112, 60), tufts=500, dry=(150, 140, 86))
+    W = np.array([(36, 58, 60), (48, 76, 74), (62, 94, 88), (110, 140, 126)], np.uint8)
+    v = fbm(seed + 7, (4, 8, 16), (.55, .3, .15)); m = v > .56
+    base[m] = W[1]; base[(v > .6)] = W[0]
+    # shore pixels: a muddy rim and a light glint row on each pool
+    mud = np.array((70, 64, 44), np.uint8); edge = m & ~np.roll(m, 1, 0); base[edge] = mud
+    r = np.random.RandomState(seed)
+    for _ in range(140):
+        x, y = r.randint(N), r.randint(N)
+        if v[y, x] > .6: put(base, x, y, W[3]); put(base, x + 1, y, W[2])
+    return base
+
+def paddy(seed):
+    W = np.array([(66, 104, 108), (82, 124, 124), (104, 146, 140)], np.uint8); im = np.zeros((N, N, 3), np.uint8); im[:] = W[1]
+    v = fbm(seed); im[v > .58] = W[2]; im[v < .4] = W[0]
+    G = hsv_ramp((104, 150, 64), 5)
+    for y in range(0, N, 4):
+        for x in range(0, N, 3):
+            put(im, x, y, G[3]); put(im, x, y - 1, G[4]); put(im, x + 1, y, G[1])
+    return im
+
+def winterize(im, seed, cover=.8):
+    # snow over the ground: thresholded noise, a cool blue rim where bare ground shows
+    S = snow(seed + 100); v = fbm(seed + 200, (4, 8, 16), (.5, .3, .2))
+    m = v > (1 - cover) * .8 + .1; out = im.copy()
+    out = (out * np.array([.78, .82, .9])).astype(np.uint8)
+    out[m] = S[m]; rim = m & ~np.roll(m, -1, 0); out[rim] = (168, 180, 204)
+    return out
+
+def autumnize(im, amount=.7):
+    f = im.astype(float); lum = f.mean(axis=2, keepdims=True)
+    warm = np.concatenate([lum * 1.25 + 18, lum * 1.0 + 6, lum * .55], axis=2)
+    return np.clip(f * (1 - amount) + warm * amount, 0, 255).astype(np.uint8)
+
+SEASONAL = {}
+def seasonal(name, summer, spring=None, autumn=None, winter=True, seed=0):
+    layer(name + '@summer', summer)
+    layer(name + '@spring', spring if spring is not None else summer)
+    layer(name + '@autumn', autumn if autumn is not None else summer)
+    layer(name + '@winter', winterize(summer, seed) if winter is True else winter if winter is not None else summer)
+
+FLOW_SPRING = [((236, 220, 96), 40), ((240, 240, 236), 30), ((206, 120, 168), 18)]
+FLOW_SUMMER = [((236, 210, 90), 14), ((230, 230, 224), 8)]
+g_sum = grassy(11, (92, 140, 64), FLOW_SUMMER)
+seasonal('grass', g_sum, grassy(11, (104, 156, 66), FLOW_SPRING), grassy(11, (138, 138, 66), [((200, 120, 50), 30)], dry=(176, 150, 86)), seed=11)
+m_sum = grassy(12, (132, 150, 72), FLOW_SUMMER, tufts=600, dry=(196, 176, 104))
+seasonal('meadow', m_sum, grassy(12, (118, 158, 70), FLOW_SPRING, tufts=600), grassy(12, (168, 146, 80), tufts=600, dry=(200, 160, 90)), seed=12)
+h_sum = grassy(13, (100, 128, 70), tufts=380, heather=900, stones=60)
+seasonal('hillgrass', h_sum, grassy(13, (100, 140, 70), FLOW_SPRING, tufts=380, stones=60), grassy(13, (140, 120, 76), tufts=380, heather=1400, stones=60), seed=13)
+f_sum = floor_litter(14, (58, 80, 44), [(84, 96, 48), (110, 92, 52), (64, 56, 40)], moss=(76, 112, 52))
+seasonal('forestfloor', f_sum, None, floor_litter(14, (82, 70, 42), [(196, 100, 40), (222, 150, 56), (160, 70, 36)], n=1100), seed=14)
+c_sum = floor_litter(15, (64, 62, 44), [(120, 84, 52), (96, 70, 46), (70, 90, 50)], n=900, moss=(70, 96, 54))
+seasonal('needles', c_sum, seed=15)
+j_sum = floor_litter(16, (44, 84, 46), [(60, 120, 56), (36, 70, 40), (90, 140, 60)], n=700, moss=(56, 110, 50))
+seasonal('jungle', j_sum, winter=None, seed=16)
+seasonal('deadfloor', floor_litter(17, (90, 84, 70), [(120, 110, 90), (70, 64, 56), (104, 96, 78)], n=900), seed=17)
+seasonal('marsh', marsh(18), None, autumnize(marsh(18), .45), seed=18)
+layer('sand', sand(19, (206, 178, 120)))
+layer('sand@winter', sand(19, (196, 178, 140)))
+layer('snow', snow(20))
+layer('rock', rock(21, (148, 144, 140)))
+layer('rock_dark', rock(22, (118, 114, 116)))
+layer('scree', gravel(23, (146, 140, 128)))
+layer('road', dirt(24, (150, 122, 86)))
+layer('setts', setts(25, (132, 124, 112)))
+layer('shingle', gravel(26, (176, 166, 148), size=(1, 3), n=1300))
+layer('mud', dirt(27, (92, 76, 56)))
+layer('ash', gravel(28, (96, 88, 82), size=(1, 2), n=500))
+layer('scorch', dirt(29, (64, 54, 46)))
+seasonal('scrub', grassy(30, (150, 140, 86), tufts=300, dry=(190, 170, 110), stones=80), winter=True, seed=30)
+seasonal('wheat', field_rows(31, (214, 176, 84)), field_rows(31, (128, 168, 70), kind='young'), field_rows(31, (176, 150, 96), kind='stubble'), seed=31)
+seasonal('greencrop', field_rows(32, (98, 146, 58), 5), field_rows(32, (112, 160, 70), 5, 'young'), field_rows(32, (150, 140, 70), 5), seed=32)
+seasonal('plough', field_rows(33, (124, 92, 62), 6, 'plough'), seed=33)
+seasonal('fallow', grassy(34, (150, 156, 80), tufts=500, dry=(196, 180, 110)), None, grassy(34, (170, 150, 86), tufts=500, dry=(200, 170, 96)), seed=34)
+seasonal('paddy', paddy(35), None, autumnize(paddy(35), .5), winter=None, seed=35)
+layer('farmyard', dirt(36, (128, 106, 78)))
+layer('riverbed', gravel(37, (110, 104, 88), size=(1, 3), n=700))
+
+names = [n for n, _ in LAYERS]
+atlas = np.concatenate([im for _, im in LAYERS], axis=0)
+Image.fromarray(atlas).save(f'{OUT}/ground.png')
+json.dump({'size': N, 'layers': names}, open(f'{OUT}/ground.json', 'w'))
+print(len(names), 'layers')
