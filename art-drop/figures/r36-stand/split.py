@@ -58,8 +58,11 @@ def ornament(n, src=None):
     want = (1,) if n in EARS else (2, 5, 10)
     G = guide_mask()
     for v, (cls, tone) in h.items():
-        if n in EARS:     # the inner ear is painted reddish: it is skin in deep shadow
-            tone = np.where(cls == 12, 0, tone); cls = np.where(cls == 12, 1, cls)
+        if n in EARS:     # the inner ear is painted reddish: it is skin in deep shadow. Seen from behind there is no
+            # inner ear (the tool drew it anyway): the back of the ear is plain skin, a tone darker than the lit side
+            if v == 'back': tone = np.where(np.isin(cls, (1, 12)), 1, tone)
+            else: tone = np.where(cls == 12, 0, tone)
+            cls = np.where(cls == 12, 1, cls)
         om = np.isin(cls, want)
         if n in EARS:    # an ear grows out from the side of the skull: nothing deep inside the head shape (the tool
             # redraws the dummy's outline there, which read as a thin red band across the hair), only real pieces
@@ -101,12 +104,70 @@ def hair_of(headdict):
         keep = big & (hm | (cls == 9))
         out[v] = (np.where(keep, cls, 0), tone, 0)
     return out
+FOREHEAD = ('rc',)
+def no_ear(fc, ft):
+    """profile: the face's own (human) ear is painted over with the skin around it when a race ear is worn"""
+    S = heads.S; AX, AY = heads.AX, heads.AY
+    z = np.zeros(fc.shape, bool); z[AY-16:AY-1, AX-14:AX+3] = True
+    z &= ndi.binary_erosion(fc > 0, np.ones((3, 3)), iterations=S)          # keep the head's silhouette outline
+    z &= np.isin(fc, (1, 9, 12))
+    src = (fc == 1) & ~ndi.binary_dilation(z, np.ones((3, 3)), iterations=S)
+    if not src.any(): return fc, ft
+    _, (iy, ix) = ndi.distance_transform_edt(~src, return_indices=True)
+    return np.where(z, 1, fc), np.where(z, ft[iy, ix], ft)
+def fit_tusks(n, o, f):
+    """tusks sit at the corners of THIS face's mouth: lower tusks (ta) flank the mouth and rise from below the mouth
+    line to the upper lip, fangs (tb) hang from the mouth line just inside its corners. Each piece gets a fresh closed
+    outline (the drawn one was open where it met the dummy's face)."""
+    out = {}; AX = heads.AX
+    for v in heads.VIEWS:
+        oc, ot = o[v][:2]
+        if v == 'back': out[v] = (np.zeros_like(oc), np.zeros_like(ot), 0); continue
+        lip = f[v][0] == 12; cnt = lip[:, AX-14:AX+30].sum(1)
+        if cnt.max() == 0: out[v] = o[v]; continue
+        m = int(np.argmax(cnt)); xs = np.nonzero(lip[m-1:m+2].any(0))[0]
+        fill = oc == 13; nc = np.zeros_like(oc); nt = np.zeros_like(ot)
+        lab, k = ndi.label(ndi.binary_closing(fill, np.ones((2, 2))) & fill | fill, structure=np.ones((3, 3)))
+        pieces = [lab == j for j in range(1, k+1) if (lab == j).sum() >= 3]
+        if v == 'side': pieces = pieces[-1:]          # one tusk shows in profile (the near one)
+        for pc in pieces:
+            ys, px = np.nonzero(pc)
+            R = np.arange(pc.shape[0])[:, None]; C = np.arange(pc.shape[1])[None, :]
+            if n == 'tb':      # fang: 2 px wide, 3 rows, tapering to 1 px at the tip on the inner side
+                left_ = px.mean() < AX if v == 'front' else True
+                c0 = px.max()-1 if left_ else px.min()
+                pc = pc & (R < ys.min()+3) & (C >= c0) & (C <= c0+1)
+                tip = R == ys.min()+2
+                pc &= ~(tip & (C == (c0 if left_ else c0+1)))
+                ys, px = np.nonzero(pc)
+            elif v == 'side':  # profile tusk: the front 4 columns and top 5 rows (the full drawing read as a cheek blob)
+                pc = pc & (C >= px.max()-3) & (R < ys.min()+5); ys, px = np.nonzero(pc)
+            w = px.max()-px.min()+1
+            if v == 'front': left = px.mean() < AX
+            else: left = True                            # profile faces right: the corner is the back end of the lips
+            if n == 'ta': x0 = (xs.min() - w) if left else (xs.max() + 1)
+            else: x0 = xs.min() if left else (xs.max() - w + 1)
+            sx = int(x0 - px.min())
+            sy = (m+2 - ys.max()) if n == 'ta' else (m - ys.min())
+            sh = np.roll(np.roll(pc, sy, 0), sx, 1)
+            nc = np.where(sh, 13, nc); nt = np.where(sh, np.roll(np.roll(ot, sy, 0), sx, 1), nt)
+        ring = ndi.binary_dilation(nc == 13, np.ones((3, 3))) & (nc == 0)
+        if n == 'tb':      # fangs hang from the mouth line: no outline across their root
+            top = np.zeros_like(ring)
+            for x in range(ring.shape[1]):
+                c = np.nonzero(nc[:, x] == 13)[0]
+                if len(c): top[:c.min(), x] = True
+            ring &= ~top
+        nc = np.where(ring, 9, nc); nt = np.where(ring, 0, nt)
+        out[v] = (nc, nt, 0)
+    return out
 def combine(f, h, b=None, orns=()):
     """face under, beard over the face, hair over both; holes between a narrower face and the hair are closed with
     deep hair shadow. The beard's pixels are remembered (out['_beard']) so the figure keeps them in front of the body."""
     G = guide_mask(); out = {'_behind': True, '_neck': True}; gaps = {}; beard = {}
     for v in heads.VIEWS:
         fc, ft = f[v][:2]; hc, ht = h[v][:2]
+        if v == 'side' and any(n in EARS for n, _ in orns): fc, ft = no_ear(fc, ft)
         if b is not None:
             bc, bt = b[v][:2]; fc = np.where(bc > 0, bc, fc); ft = np.where(bc > 0, bt, ft)
             beard[v] = (bc > 0) & (hc == 0)
@@ -135,8 +196,8 @@ def combine(f, h, b=None, orns=()):
                     x1 = x
                     while not occ[x1]: x1 += 1
                     # under the jaw a curtain of hair hangs beside the neck: the gap between them is hair behind the neck
-                    lim = 5 if y <= heads.AY+2 else 12
-                    if x1-x <= lim and (cls[y, x-1] in (2, 5, 9) or cls[y, x1] in (2, 5, 9)) and (y <= heads.AY+2 or (np.isin(hc[y, :x], (2, 5)).any() and np.isin(hc[y, x1:], (2, 5)).any())):
+                    lim = 5 if y < heads.AY else 12
+                    if x1-x <= lim and (cls[y, x-1] in (2, 5, 9) or cls[y, x1] in (2, 5, 9)) and (y < heads.AY or (np.isin(hc[y, :x], (2, 5)).any() and np.isin(hc[y, x1:], (2, 5)).any())):
                         cls[y, x:x1] = 2; tone[y, x:x1] = 0; fill[y, x:x1] = True
                     x = x1
         # specks of skin showing through small holes in the hair become hair
@@ -150,7 +211,9 @@ def combine(f, h, b=None, orns=()):
     # race ornaments: tusks over face and beard but under hair; ears under the hair too (a strand of hair over the ear
     # reads as the ear poking out of it; an ear drawn over the hair cut the strand in two); horns over the hair
     for n, o in orns:
+        if n in TUSKS: o = fit_tusks(n, o, f)
         for v in heads.VIEWS:
+            if n in FOREHEAD and v == 'back': continue      # small horns on the forehead: hidden by the skull from behind
             oc, ot = o[v][:2]; cls, tone = out[v]
             if n in TUSKS: m = (oc > 0) & ~np.isin(h[v][0], (2, 5))
             elif n in EARS and v != 'side': m = (oc > 0) & (h[v][0] == 0)   # in profile the ear sits mid-head: over the hair

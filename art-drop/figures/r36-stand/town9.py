@@ -111,8 +111,8 @@ if __name__ == '__main__':
     Image.fromarray(A).save(f'{dst}/folk.png'); print(A.shape); [print(u) for u in used]
     fr = np.concatenate([A[(n//COLS)*768:(n//COLS)*768+256, (n % COLS)*1344:(n % COLS)*1344+192] for n in range(N+NK)], 1)
     k = -(-fr.shape[1]//(192*13)); w = -(-fr.shape[1]//k)//192*192+192
-    bg = np.full((256*k, w, 3), (58, 66, 84), np.uint8)
+    bg = np.full((272*k, w, 3), (58, 66, 84), np.uint8)
     for i in range(k):
-        part = fr[:, i*w:(i+1)*w]; m = part[..., 3] > 0; sub = bg[i*256:(i+1)*256, :part.shape[1]]; sub[m] = part[m][:, :3]
+        part = fr[:, i*w:(i+1)*w]; m = part[..., 3] > 0; sub = bg[i*272+8:i*272+264, :part.shape[1]]; sub[m] = part[m][:, :3]
     os.makedirs('/mnt/project-files/figures/review/r39/', exist_ok=True)
     Image.fromarray(np.kron(bg, np.ones((2, 2, 1), np.uint8))).save('/mnt/project-files/figures/review/r39/roster-races.png')

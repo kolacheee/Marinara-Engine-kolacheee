@@ -143,7 +143,7 @@ def load_sheet(path, name, strip_prop=False):
     """-> list of (mat, tone) per cell, 96x48 each. strip_prop: an outfit drawn on a mobility guide whose prop the image
     tool left as the orange placeholder (cane-o7 ...): the prop comes from its own sheet, so the placeholder goes."""
     img = np.array(Image.open(path).convert('RGB').resize((1536, 1024), Image.BOX)).astype(int)
-    oimg = None
+    oimg = None; img0 = img.copy()
     if strip_prop:
         r, g, b = img[..., 0], img[..., 1], img[..., 2]
         om = (r > 190) & (g > 70) & (g < 175) & (b < 90) & (r-g > 60)
@@ -153,7 +153,7 @@ def load_sheet(path, name, strip_prop=False):
     if not os.path.exists(gp): gp = f'out/mob-guide-{name}.png'
     guide = np.array(Image.open(gp).convert('RGB')).astype(int)
     dx, dy = drift(img, guide, max(0, (META[name][0][1]-YTOP-34*S)*K)); img = np.roll(img, (-dy, -dx), (0, 1))
-    if oimg is not None: oimg = np.roll(oimg, (-dy, -dx), (0, 1))
+    if oimg is not None: oimg = np.roll(oimg, (-dy, -dx), (0, 1)); img0 = np.roll(img0, (-dy, -dx), (0, 1))
     out = []
     for i, (nx, ny) in enumerate(META[name]):
         med, filled, _ = lattice.sample(img, heads.is_bg, i*WW*K, Y0, WW*K, WH*K, K, (i*WW*K+(nx-24*S)*K+K//2, Y0+(ny-YTOP)*K+K//2), (WH, WW), (nx-24*S, ny-YTOP))
@@ -166,6 +166,12 @@ def load_sheet(path, name, strip_prop=False):
             p3 = np.kron(MOBM[f'{name}/{i}/prop'], np.ones((S, S), np.uint8)) > 0      # (only orange near it: not a gold cape)
             pz = p3 | (ofill.reshape(WH, WW) & ndi.binary_dilation(p3, np.ones((3, 3)), iterations=4*S))
             zone = ndi.binary_dilation(pz, np.ones((3, 3)), iterations=4*S)
+            # orange-ish cloth far from the cane (o7's apron highlights) was stripped too and left holes: outside the
+            # prop zone the outfit is read from the untouched sheet
+            m0, f0, _ = lattice.sample(img0, heads.is_bg, i*WW*K, Y0, WW*K, WH*K, K, (i*WW*K+(nx-24*S)*K+K//2, Y0+(ny-YTOP)*K+K//2), (WH, WW), (nx-24*S, ny-YTOP))
+            mt0, tn0 = classify(m0.reshape(-1, 3)); mt0 = mt0.reshape(WH, WW); tn0 = tn0.reshape(WH, WW); mt0[~f0] = 0
+            far = ~ndi.binary_dilation(pz, np.ones((3, 3)), iterations=2*S)
+            mat = np.where(far, mt0, mat); tone = np.where(far, tn0, tone)
             pc = ndi.binary_dilation(pz, np.ones((3, 3)), iterations=S)
             mat[pc & (mat == 7)] = 0                       # placeholder shading read as metal by the hand
             for kk in (3, 4, 5, 6):                        # ...or as cloth inside the fist: small flecks ringed by skin are skin
@@ -334,6 +340,18 @@ def load_sheet(path, name, strip_prop=False):
                             if tx+1 < WW and mat[r, tx+1] == 0: mat[r, tx+1] = 9
         NECK[(name, i)] = (jb, a, cx)
         mat, tone = neck_specks(mat, tone, cx, p)
+        # slivers of collar the tool drew up the neck (slim / tall bodies): thin cloth pieces above the shoulder line
+        # that the drawn neck should cover; opened away, they go to skin when inside the neck, else empty
+        zone = np.zeros(mat.shape, bool); zone[max(0, p-6*S):p+5*S, max(0, cx-9*S):cx+9*S] = True
+        cloth = np.isin(mat, (3, 4, 5, 6, 7, 8))
+        thick = ndi.binary_opening(cloth, np.ones((2*S+1, 2*S+1)))
+        thin = cloth & ~ndi.binary_dilation(thick, np.ones((3, 3))) & zone
+        if thin.any():
+            sk = ndi.binary_dilation(mat == 1, np.ones((3, 3)), iterations=S)
+            mat[thin & sk] = 1; tone[thin & sk] = 1; mat[thin & ~sk] = 0
+            dk = (mat == 9) & zone
+            nb = ndi.binary_dilation((mat > 0) & (mat != 9), np.ones((3, 3)))
+            mat[dk & ~nb] = 0
         out.append((mat, tone))
     return out, (dx, dy)
 
@@ -538,6 +556,14 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
             ys = np.nonzero(hcl[npx[1]:npx[1]+12*S, x] == 1)[0]
             if not len(ys): continue
             b = npx[1]+ys.max(); colr = img[b, x].copy()
+            # a long body neck goes on below the drawn one: the stub's lower end is shaded dark (it was meant to sit in
+            # a collar), so the neck below takes the colour of the drawn neck's middle and that dark end goes too
+            below = 0
+            while b+1+below < img.shape[0] and fmn[b+1+below, x] in (1, 9) and below < 6*S: below += 1
+            if below >= 2*S and b-3*S > npx[1] and hcl[b-3*S, x] == 1:
+                colr = img[b-3*S, x].copy()
+                for r in range(b-2*S+1, b+1):
+                    if hcl[r, x] == 1: img[r, x] = colr
             for r in range(b+1, min(img.shape[0]-3, b+8*S)):
                 if hm[r, x]:      # the drawn neck's own bottom outline over bare body skin (long or thick body necks)
                     if hcl[r, x] == 9 and fmn[r, x] in (1, 9) and (fmn[r+1:r+3, x] == 1).any(): img[r, x] = colr; continue
