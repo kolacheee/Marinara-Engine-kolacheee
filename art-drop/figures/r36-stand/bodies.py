@@ -479,6 +479,19 @@ def neck_tidy(img, npx, pal):
                 nb = [tuple(img[yy, xx]) for yy, xx in ((y, x-1), (y, x+1), (y-1, x), (y+1, x)) if sk(yy, xx)]
                 fix.append((y, x, max(set(nb), key=nb.count)))
     for y, x, c in fix: img[y, x] = c
+    # a dark dot up to S x S px inside the skin (pin r40: a fleck in the jaw shadow): the commonest skin round it
+    y0 = max(S, npx[1]-12*S)     # also up the jaw, behind the face's front (mouth corners stay)
+    box = img[y0:y1, x0:x1]; D = (box[..., 3] > 0) & (box[..., :3].astype(int).sum(2) < 180)
+    D[:npx[1]-S-y0, npx[0]+2*S-x0:] = False
+    lab, n = ndi.label(D)
+    for j in range(1, n+1):
+        c = lab == j
+        if c.sum() > S*S: continue
+        ys, xs = np.nonzero(c); ys = ys+y0; xs = xs+x0
+        ring = [(yy, xx) for yy in range(ys.min()-1, ys.max()+2) for xx in range(xs.min()-1, xs.max()+2)
+                if not (y0 <= yy < y1 and x0 <= xx < x1 and c[yy-y0, xx-x0])]
+        if all(0 <= yy < img.shape[0] and 0 <= xx < img.shape[1] and sk(yy, xx) for yy, xx in ring):
+            nb = [tuple(img[yy, xx]) for yy, xx in ring]; box[c] = max(set(nb), key=nb.count)
     for _ in range(S):               # spike: a run of at most S dark pixels in a column with air above, below and on one
         for y in range(y0, y1):      # side; S passes, as a spike can be S px wide
             for x in range(x0, x1):
@@ -487,11 +500,40 @@ def neck_tidy(img, npx, pal):
                 while yb+1 < y1 and dark(yb+1, x): yb += 1
                 if yb-y+1 > S or not air(yb+1, x): continue
                 rr = range(y, yb+1)
-                if (all(air(r, x+1) for r in rr) and all(dark(r, x-1) for r in rr)) or \
-                        (all(air(r, x-1) for r in rr) and all(dark(r, x+1) for r in rr)): img[y:yb+1, x] = 0
+                if all(air(r, x+1) for r in rr) or all(air(r, x-1) for r in rr): img[y:yb+1, x] = 0   # (pin r40: the jaw
+                                                                                     # outline's end sticking out past the chin)
+    # loose strands (pin r40, seated side walks): short outline strokes at the nape with air on both sides (above and
+    # below, or left and right), left over where the drawn neck meets the body's slanted one
+    sub = img[y0-S:y1+S, x0-S:x1+S]; A = sub[..., 3] == 0; D = (sub[..., 3] > 0) & (sub[..., :3].astype(int).sum(2) < 180)
+    def both(ax):
+        lo = np.zeros_like(A); hi = np.zeros_like(A)
+        for k in range(1, S+1):
+            lo |= np.roll(A, k, ax) & np.all([np.roll(D, j, ax) for j in range(1, k)] or [np.ones_like(A)], 0)
+            hi |= np.roll(A, -k, ax) & np.all([np.roll(D, -j, ax) for j in range(1, k)] or [np.ones_like(A)], 0)
+        return lo & hi
+    thin = D & (both(0) | both(1)); thin[:S] = thin[-S:] = False; thin[:, :S] = thin[:, -S:] = False
+    lab, n = ndi.label(thin, structure=np.ones((3, 3)))
+    for j in range(1, n+1):
+        c = lab == j
+        if c.sum() <= 6*S*S: sub[c] = 0
     return img
 
+def throat_cloth(cell, npx):
+    """pin r40 (seated side): a light highlight at the base of the drawn neck was read as cloth and showed as a patch of
+    the main colour on the throat. A small cloth piece just below the head pivot, mostly ringed by skin, is skin."""
+    m = cell[0]; cy, cx = npx[1]-YTOP, npx[0]-24*S
+    lab, n = ndi.label(np.isin(m, (3, 4)))
+    win = lab[max(0, cy-2*S):cy+4*S, max(0, cx-6*S):cx+6*S]; out = None
+    for j in set(np.unique(win)) - {0}:
+        c = lab == j; ys, xs = np.nonzero(c)
+        if len(ys) >= 20*S*S or ys.max() >= cy+8*S: continue
+        ring = ndi.binary_dilation(c) & ~c & (m > 0)
+        if not ring.any() or (m[ring] == 1).mean() < .5: continue
+        if out is None: out = m.copy()
+        out[c] = 1
+    return cell if out is None else (out,) + tuple(cell[1:])
 def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()):
+    if d != 'back': cell = throat_cloth(cell, npx)
     img = colour_body(cell, pal)
     for pr in props:
         if pr.get('cut') is not None and pr['kind'] == 'arm':
