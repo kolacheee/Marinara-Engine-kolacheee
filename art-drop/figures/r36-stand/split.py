@@ -71,6 +71,8 @@ def ornament(n, src=None):
         c2 = np.where(keep, cls, 0)
         if n in EARS: c2 = np.where(c2 == 12, 1, c2)                       # reddish ear shadow is skin
         else: c2 = np.where(c2 == 5, 13, c2)
+        if n in TUSKS:   # the faces' mouths sit one guide block below the mouth bar (the tool draws them there on every
+            c2 = np.roll(c2, 2, 0); tone = np.roll(tone, 2, 0)   # face), so the tusks move down with them
         out[v] = (c2, tone, int(((cls > 0) & ~keep).sum()))
     return out
 def hair_of(headdict):
