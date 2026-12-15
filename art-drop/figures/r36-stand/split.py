@@ -60,7 +60,7 @@ def ornament(n, src=None):
     for v, (cls, tone) in h.items():
         if n in EARS:     # the inner ear is painted reddish: it is skin in deep shadow. Seen from behind there is no
             # inner ear (the tool drew it anyway): the back of the ear is plain skin, a tone darker than the lit side
-            if v == 'back': tone = np.where(np.isin(cls, (1, 12)), 1, tone)
+            if v == 'back': tone = np.where(cls == 12, 1, np.where(cls == 1, np.clip(tone, 1, 2), tone))
             else: tone = np.where(cls == 12, 0, tone)
             cls = np.where(cls == 12, 1, cls)
         om = np.isin(cls, want)
