@@ -121,3 +121,8 @@ This unchanged raw attempt is not a compliant production sheet. Failures are ret
 ## Accepted by the round runner (Claude)
 
 Stand, side and back attempt 1; front walk REDONE (attempt 2: attempt 1 had the feet and hem 2-3 art px low in frames 1 and 3). Checked by eye against the guide and measured (check.py: soles within 2 art px of the guide). Remaining fix: back walk frame 4 hem/feet about 2 art px low (17 px).
+
+
+## Independent QC pass (qc/bodies-batch3.md)
+
+No redo. Accept with the small fixes listed for dwarf-d2 in qc/bodies-batch3.md (paste-guide-head, forward-boot raises, hand/speck touch-ups; exact coordinates there).

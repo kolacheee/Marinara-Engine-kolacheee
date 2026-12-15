@@ -113,3 +113,8 @@ Raw PNG SHA-256: `2860ed70348a919412f1710ca8a53eed6d5949066b662c176d43fc8ddf3074
 ## Accepted by the round runner (Claude)
 
 All four sheets attempt 1. Checked by eye against the guide and measured (check.py: soles within 2 art px of the guide). The slim guide shoulders show about 1 art px at the outer arm edge on the stand and front walk (same baseline as the other slim sheets).
+
+
+## Independent QC pass (qc/bodies-batch3.md)
+
+No redo. Accept with the small fixes listed for slim-e1 in qc/bodies-batch3.md (paste-guide-head, forward-boot raises, hand/speck touch-ups; exact coordinates there).

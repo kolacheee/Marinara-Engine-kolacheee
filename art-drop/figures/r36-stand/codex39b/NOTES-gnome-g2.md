@@ -98,3 +98,8 @@ Raw output SHA-256: `e381d6650ee4a5d9d3d5aa55efda09d5cb4b81c85d1aff546600a697ad7
 ## Accepted by the round runner (Claude)
 
 Stand, side and back attempt 1; front walk attempt 2 (attempt 1 returned no image: the image tool output check blocked it, a refusal on an ordinary clothed sprite). Checked by eye against the guide and measured (check.py: soles within 2 art px of the guide in every figure).
+
+
+## Independent QC pass (qc/bodies-batch3.md)
+
+No redo. Accept with the small fixes listed for gnome-g2 in qc/bodies-batch3.md (paste-guide-head, forward-boot raises, hand/speck touch-ups; exact coordinates there).

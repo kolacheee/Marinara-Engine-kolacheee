@@ -86,3 +86,8 @@ SHA-256: `ed00cb7eedfa0c1ea247501488b6f799e7f84e80e6eadc0e5622e3e87f7ca3e7`.
 ## Accepted by the round runner (Claude)
 
 All four sheets attempt 1. Checked by eye against the guide and measured (check.py: soles within 2 art px of the guide).
+
+
+## Independent QC pass (qc/bodies-batch3.md)
+
+No redo. Accept with the small fixes listed for muscular-r1 in qc/bodies-batch3.md (paste-guide-head, forward-boot raises, hand/speck touch-ups; exact coordinates there).

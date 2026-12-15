@@ -100,3 +100,8 @@ No retry was made because the user explicitly limited this run to exactly one im
 ## Accepted by the round runner (Claude)
 
 All four sheets attempt 1, checked by eye against the guide and measured (check.py: soles within 2 art px of the guide in every figure, no figure leaving the guide body uncovered beyond the clothing baseline).
+
+
+## Independent QC pass (qc/bodies-batch3.md)
+
+No redo. Accept with the small fixes listed for gnome-g1 in qc/bodies-batch3.md (paste-guide-head, forward-boot raises, hand/speck touch-ups; exact coordinates there).
