@@ -740,6 +740,20 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
                     x = xl+xs[0]
                     if not ((hm[r, x] and hcw[r, x] == 1) or (not hm[r, x] and fmw[r, x] in (1, 9))): continue   # bare skin (or an outline the neck carry painted over)
                     if int(img[r, x, :3].astype(int).sum()) >= 200: img[r, x] = ol
+        if d == 'side':
+            # art pixels are SxS blocks; around the neck a spur 1-2 rows thick sticking out into the air (left by the
+            # per-row neck carry where the head's neck and the body's collar disagree) or a notch 1-2 rows thick cut into
+            # it is never drawn art (QC r42 dwarf/muscular side + walk frames). Opening/closing with a 3x3 square in a box
+            # round the neck; hair is left alone (thin strands are real)
+            ya, yb = npx[1]+S, min(img.shape[0]-1, npx[1]+14*S); xl2, xr2 = max(1, npx[0]-14*S), min(img.shape[1]-1, npx[0]+14*S)
+            al = img[..., 3] > 0; hair = hm & np.isin(hcw, (2, 5))
+            op = ndi.binary_opening(al, np.ones((3, 3))); cl = ndi.binary_closing(al, np.ones((3, 3)))
+            box = np.zeros_like(al); box[ya:yb, xl2:xr2] = True
+            img[box & al & ~op & ~hair & np.isin(fmw, (0, 1, 9))] = 0     # skin and outline only, cloth ties stay
+            fill = box & cl & ~al
+            for y, x in zip(*np.nonzero(fill)):
+                for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    if al[y+dy, x+dx]: img[y, x] = img[y+dy, x+dx]; break
         # the body neck's own side outlines run on down into an open collar (a V of bare skin under the head's neck):
         # an outline pixel there with bare skin on both sides is not an edge of anything and takes the skin beside it
         for r in range(npx[1], min(img.shape[0], npx[1]+20*S)):
@@ -797,6 +811,17 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
             bm = np.zeros(m.shape, np.uint8); bm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]
             m &= ~((bm > 0) & (np.arange(m.shape[0]) >= npx[1]+18*S)[:, None])
         img[m] = fr[m]
+    if d == 'side' and any(pr['kind'] == 'chair' for pr in props):
+        # QC r42 seated side views: thin dark strokes (the mannequin's arm/lap outlines the outfit drawing left in the
+        # air) stick out from chest and lap. Dark pixels outside any 3x3 solid patch with mostly air round them go,
+        # tip first; hair is left alone
+        hair_m = np.zeros(img.shape[:2], bool); hair_m[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]] = np.isin(hh[0][ys0:ys0+sub.shape[0], xs0:xs0+sub.shape[1]], (2, 5)); hair_m &= hm
+        for _ in range(4):
+            al = img[..., 3] > 0; dk = al & (img[..., :3].astype(int).sum(2) < 180) & ~hair_m
+            nb_air = ndi.convolve((~al).astype(int), np.ones((3, 3), int), mode='constant', cval=1)
+            kill = dk & ~ndi.binary_opening(al, np.ones((3, 3))) & (nb_air >= 5)
+            if not kill.any(): break
+            img[kill] = 0
     if d != 'back': img = neck_tidy(img, npx, pal)
     # one connected figure: specks that touch nothing go
     al = img[..., 3] > 0; lab, n = ndi.label(al, structure=np.ones((3, 3)))
