@@ -9,7 +9,7 @@ import split, key_fit
 FACES = ('fa', 'fb', 'fc', 'fg', 'fe', 'fh', 'kc', 'kb')
 F = {n: split.face(n) for n in FACES}
 Hh = {n: split.hair(n) for n in ('ha', 'hb', 'hc', 'hd', 'he', 'hf', 'hg', 'hh', 'hi', 'hj', 'hk', 'hl', 'hm')}
-for n in ('t5', 'n7', 'n3', 'n6', 'c4'): Hh[n] = split.hair_of(r34.H[n])
+for n in ('t5', 'n7', 'n3', 'n6', 'c4'): Hh[n] = split.hair_of(r34.H[n], n)
 def mk(fn, hn):
     k = fn+'+'+hn
     if k not in r34.H: hd = split.combine(F[fn], Hh[hn]); key_fit.backfill(hd); r34.H[k] = hd

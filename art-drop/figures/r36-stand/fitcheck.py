@@ -34,5 +34,5 @@ def hairstats(Hh):
 if __name__ == '__main__':
     facestats()
     Hh = {n: split.hair(n) for n in ('ha', 'hb', 'hc', 'hd', 'he', 'hf', 'hg', 'hh', 'hi', 'hj', 'hk', 'hl', 'hm')}
-    for n in ('t5', 'n7', 'n3', 'n6', 'c4'): Hh[n] = split.hair_of(r34.H[n])
+    for n in ('t5', 'n7', 'n3', 'n6', 'c4'): Hh[n] = split.hair_of(r34.H[n], n)
     hairstats(Hh)

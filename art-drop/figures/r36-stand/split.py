@@ -55,7 +55,8 @@ def hair(n, src=None):
 # between the temple braid (ends row 69) and the long outer strands (start row 80). The outer strand is carried up through
 # it: (view, first row, last row, source row, first col, last col), the source row's columns copied into the gap rows.
 HAIR_PATCH = {'hn': [('front', 69, 81, 84, 24, 29), ('front', 69, 81, 84, 65, 71)]}
-HAIR_DX = {'hh': {'front': 2}}    # px; pin r41: the puffs sheet was drawn 1 art px left of the face's centre in front view
+# px, per hair and view (pins r41): drawn 1 art px left of the face's centre in front view (hh: the puffs; n3: its fringe)
+HAIR_DX = {'hh': {'front': 2}, 'n3': {'front': 2}}
 EARS, TUSKS, HORNS = ('ea', 'eb', 'ec', 'ed'), ('ta', 'tb'), ('ra', 'rb', 'rc', 'rd', 're')
 RE_UP = 6
 def ornament(n, src=None):
@@ -101,8 +102,8 @@ def ornament(n, src=None):
             c2 = np.roll(c2, 2, 0); tone = np.roll(tone, 2, 0)   # face), so the tusks move down with them
         out[v] = (c2, tone, int(((cls > 0) & ~keep).sum()))
     return out
-def hair_of(headdict):
-    """hair layer taken out of a complete drawn head (round 5), by class"""
+def hair_of(headdict, n=None):
+    """hair layer taken out of a complete drawn head (round 5), by class; n: its name, for HAIR_DX"""
     out = {}
     for v in heads.VIEWS:
         cls, tone = headdict[v][:2]; hm = np.isin(cls, (2, 5))
@@ -111,7 +112,10 @@ def hair_of(headdict):
             sz = ndi.sum(hm, lab, range(1, k+1)); big = np.isin(lab, [j+1 for j in range(k) if sz[j] >= 40])
         else: big = hm | (cls == 9)
         keep = big & (hm | (cls == 9))
-        out[v] = (np.where(keep, cls, 0), tone, 0)
+        c2, t2 = np.where(keep, cls, 0), tone
+        dx = HAIR_DX.get(n, {}).get(v, 0)
+        if dx: c2, t2 = np.roll(c2, dx, 1), np.roll(t2, dx, 1)
+        out[v] = (c2, t2, 0)
     return out
 FOREHEAD = ('rc',)
 def no_ear(fc, ft):
