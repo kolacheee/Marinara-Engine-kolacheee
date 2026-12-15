@@ -49,6 +49,15 @@ def despeckle(mat):
             for nb in nbs:
                 cnt = ndi.convolve((out == nb).astype(int), np.ones((3, 3), int), mode='constant')
                 out[(out == m) & (cnt >= 6)] = nb
+    # grey-green shading flecks inside white cloth (sleeves, shirts) come out as main/second: small pieces fully in
+    # white are white in shadow
+    for k in (3, 4):
+        lab, n = ndi.label(out == k, structure=np.ones((3, 3)))
+        for j in range(1, n+1):
+            c = lab == j
+            if c.sum() > 3*S*S: continue
+            ring = ndi.binary_dilation(c, np.ones((3, 3))) & ~c
+            if (out[ring] == 8).mean() >= .7: out[c] = 8
     return out
 def harmonise(cells_by_sheet, ref='stand'):
     """walk sheets of one outfit drawn with a hue drift (a blue skirt gone cyan -> leather): a family that covers a
@@ -97,6 +106,39 @@ def drift(img, guide, top=0):
 NECK = {}
 NECK3D = None      # headless-3D neck and reshaped side neck were tried 12-14 and dropped: code-built necks look wrong
 SIDE_NECK = False
+def neck_specks(mat, tone, cx, py):
+    """around the neck and collar the tool leaves small flecks of cloth colour (main/second/accent...) in the skin and
+    in white collars: they read as dirt or dead pixels where the drawn neck meets the outfit. Small pieces that sit
+    mostly in skin / white / outline take the colour of their surroundings."""
+    y0, y1 = max(0, py-10*S), min(mat.shape[0], py+12*S); x0, x1 = max(0, cx-14*S), min(mat.shape[1], cx+14*S)
+    sub = mat[y0:y1, x0:x1]; st = tone[y0:y1, x0:x1]
+    comps = []
+    for kk in (3, 4, 5, 6, 7):
+        lab, n = ndi.label(sub == kk, structure=np.ones((3, 3)))
+        comps += [lab == j for j in range(1, n+1)]
+    for c in comps:
+        if c.sum() > 8*S: continue
+        ring = ndi.binary_dilation(c, np.ones((3, 3))) & ~c
+        vals = sub[ring]
+        if not len(vals) or np.isin(vals, (0, 1, 8, 9)).mean() < .6: continue
+        nb = vals[np.isin(vals, (1, 8))]
+        if not len(nb): continue
+        k = np.bincount(nb).argmax(); sub[c] = k
+        st[c] = int(np.median(st[ring & (sub == k)])) if (ring & (sub == k)).any() else 1
+    # a white collar right under the chin shaded with cloth colour reads as a dirty jagged rim: shade it in white
+    ya, yb, xa, xb = max(0, py-2*S), min(mat.shape[0], py+6*S), max(0, cx-8*S), min(mat.shape[1], cx+8*S)
+    w = mat == 8
+    if w[ya:yb, xa:xb].sum() >= 6*S*S:            # only where a white collar sits under the chin
+        z = np.zeros_like(w); z[ya:yb, xa:xb] = True
+        cl = z & np.isin(mat, (3, 4))
+        wb = np.zeros_like(w)
+        for k in range(1, 2*S+1): wb |= np.roll(w, -k, 0)          # white within 2 art px below
+        top = cl & np.isin(np.roll(mat, 1, 0), (0, 1))               # cloth colour right under skin/empty: the rim
+        mat[top & wb] = 9; tone[top & wb] = 0
+        sh = cl & ~top & wb
+        mat[sh] = 8; tone[sh] = 1
+    return mat, tone
+
 def load_sheet(path, name, strip_prop=False):
     """-> list of (mat, tone) per cell, 96x48 each. strip_prop: an outfit drawn on a mobility guide whose prop the image
     tool left as the orange placeholder (cane-o7 ...): the prop comes from its own sheet, so the placeholder goes."""
@@ -114,7 +156,7 @@ def load_sheet(path, name, strip_prop=False):
         mat, tone = classify(med.reshape(-1, 3)); mat = mat.reshape(WH, WW); tone = tone.reshape(WH, WW)
         mat[~filled] = 0
         if strip_prop and f'{name}/{i}/prop' in MOBM:      # the placeholder's outline: dark pixels in the prop zone that
-            zone = ndi.binary_dilation(np.kron(MOBM[f'{name}/{i}/prop'], np.ones((S, S), np.uint8)) > 0, np.ones((3, 3)), iterations=2*S)
+            zone = ndi.binary_dilation(np.kron(MOBM[f'{name}/{i}/prop'], np.ones((S, S), np.uint8)) > 0, np.ones((3, 3)), iterations=4*S)
             near = ndi.binary_dilation((mat > 0) & (mat != 9), np.ones((3, 3)), iterations=S)   # outline nothing else
             mat[zone & (mat == 9) & ~near] = 0
             sk = np.nonzero((zone & (mat == 1)).any(1))[0]          # below the hand on the cane: thin upright strips
@@ -272,6 +314,7 @@ def load_sheet(path, name, strip_prop=False):
                                 if mat[r, c] == 1: tone[r, c] = max(1, tn-1) if c > tx-S else tn
                             if tx+1 < WW and mat[r, tx+1] == 0: mat[r, tx+1] = 9
         NECK[(name, i)] = (jb, a, cx)
+        mat, tone = neck_specks(mat, tone, cx, p)
         out.append((mat, tone))
     return out, (dx, dy)
 
@@ -374,7 +417,21 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
             fm = np.zeros(img.shape[:2], np.uint8); fm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]
             img[pr['cut'] & (fm == 1)] = 0
         elif pr.get('cut') is not None and not pr.get('covered'):     # 'covered': a long skirt hides the leg, keep it
-            img[pr['cut']] = 0
+            cut = pr['cut'].copy()
+            # the drawn trouser leg / boot is wider than the 3D shin: per row, run the cut on outward through what is
+            # still drawn next to it (front/back: anything up to 4 art px; profile: outline only, the far leg is close)
+            rows = np.nonzero(cut.any(1))[0]
+            fm0 = np.zeros(img.shape[:2], np.uint8); fm0[YTOP:YTOP+WH, 24*S:72*S] = cell[0]
+            for y in rows[2*S:] if len(rows) > 2*S else []:
+                xs = np.nonzero(cut[y])[0]
+                for x0_, step in ((xs.min()-1, -1), (xs.max()+1, 1)):
+                    x = x0_
+                    for k_ in range(4*S if d != 'side' else 3*S):
+                        if not (0 <= x < img.shape[1]) or img[y, x, 3] == 0: break
+                        if d == 'side' and k_ >= 2*S and fm0[y, x] != 9: break
+                        cut[y, x] = True; x += step
+            img[cut] = 0
+            pr = dict(pr, cut=cut)
             # the drawn boot/leg is wider than the 3D shin: its outline survives the cut as loose dark strokes. Around
             # the cut keep only dark pixels that still outline something, and drop small pieces cut off from the body.
             fm = np.zeros(img.shape[:2], np.uint8); fm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]; fm[pr['cut']] = 0
@@ -393,6 +450,15 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
         HIP = npx[1]+(16 if npx[1] < 75*S else 10)*S; img[S:HIP+S] = img[0:HIP].copy()
     hh = sway_head(head[d], sway)
     if blink: hh = blink_head(hh)
+    if head.get('_neck') and d != 'back':     # a line drawn straight across the neck (the stub's lower edge, a jaw shadow
+        hc_, ht_ = hh[0].copy(), hh[1].copy()  # band's border) shows as a choker where a body's collar sits lower
+        h0 = hh[0]
+        for y in range(heads.AY, hc_.shape[0]-3):
+            for x in range(heads.AX-6*S, heads.AX+6*S):
+                if h0[y, x] == 9 and (h0[y-3:y, x] == 1).any() and (h0[y+1:y+4, x] == 1).any() \
+                        and h0[y, x-1] in (1, 9) and h0[y, x+1] in (1, 9) and (h0[y, x-2:x+3] == 9).sum() >= 4:
+                    yb = y+1+int(np.argmax(h0[y+1:y+4, x] == 1)); hc_[y, x] = 1; ht_[y, x] = hh[1][yb, x]
+        hh = (hc_, ht_) + tuple(hh[2:])
     hd = heads.colour_head(hh, pal, eye)
     y0, x0 = npx[1]-heads.AY+breath*S, npx[0]-heads.AX
     ys0, xs0 = max(0, -y0), max(0, -x0)
@@ -441,7 +507,9 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
             if not len(ys): continue
             b = npx[1]+ys.max(); colr = img[b, x].copy()
             for r in range(b+1, min(img.shape[0]-3, b+8*S)):
-                if hm[r, x]: break
+                if hm[r, x]:      # the drawn neck's own bottom outline over bare body skin (long or thick body necks)
+                    if hcl[r, x] == 9 and fmn[r, x] in (1, 9) and (fmn[r+1:r+3, x] == 1).any(): img[r, x] = colr; continue
+                    break
                 if fmn[r, x] == 9 and (fmn[r+1:r+3, x] == 1).any(): img[r, x] = colr; continue   # a stray line inside bare skin
                 if fmn[r, x] != 1: break
                 img[r, x] = colr
@@ -457,6 +525,8 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
         fr = colour_body(pr['front'], pal); m = fr[..., 3] > 0
         if pr['kind'] == 'arm':
             bm = np.zeros(m.shape, np.uint8); bm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]; m &= ~np.isin(bm, (3, 4, 5, 8))
+        if pr['kind'] == 'chair':    # hands and bare forearms on the rims stay in front of the chair
+            bm = np.zeros(m.shape, np.uint8); bm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]; m &= ~(bm == 1)
         img[m] = fr[m]
     # one connected figure: specks that touch nothing go
     al = img[..., 3] > 0; lab, n = ndi.label(al, structure=np.ones((3, 3)))

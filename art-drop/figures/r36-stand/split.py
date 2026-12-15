@@ -48,6 +48,7 @@ def hair(n, src=None):
         out[v] = (c2, tone, int(((cls > 0) & ~keep).sum()))
     return out
 EARS, TUSKS, HORNS = ('ea', 'eb', 'ec', 'ed'), ('ta', 'tb'), ('ra', 'rb', 'rc', 'rd', 're')
+RE_UP = 6
 def ornament(n, src=None):
     """race ornament sheet (r39, codex9): ears in skin tones, tusks and horns in the blue family -> class 13 (own ramp).
     Pieces come in pairs, so every piece is kept; dark outline only where it touches the ornament."""
@@ -79,6 +80,11 @@ def ornament(n, src=None):
         if n in EARS: c2 = np.where(c2 == 12, 1, c2)                       # reddish ear shadow is skin
         else:
             tone = np.where(c2 == 10, 3, tone); c2 = np.where(np.isin(c2, (2, 5, 10)), 13, c2)
+        if n in HORNS:   # where a horn met the dummy's skull the tool left it open (no outline): close it all round
+            ring = ndi.binary_dilation(c2 == 13, np.ones((3, 3))) & (c2 == 0)
+            c2 = np.where(ring, 9, c2); tone = np.where(ring, 0, tone)
+        if n == 're':    # antlers grow from the crown, not from just above the hairline
+            c2 = np.roll(c2, -RE_UP, 0); tone = np.roll(tone, -RE_UP, 0)
         if n in TUSKS:   # the faces' mouths sit one guide block below the mouth bar (the tool draws them there on every
             c2 = np.roll(c2, 2, 0); tone = np.roll(tone, 2, 0)   # face), so the tusks move down with them
         out[v] = (c2, tone, int(((cls > 0) & ~keep).sum()))
@@ -138,11 +144,13 @@ def combine(f, h, b=None, orns=()):
         out[v] = (cls, tone); gaps[v] = int(fill.sum())
     out['_gaps'] = gaps
     if b is not None: out['_beard'] = beard
-    # race ornaments: tusks over face and beard but under hair; ears and horns over the hair
+    # race ornaments: tusks over face and beard but under hair; ears under the hair too (a strand of hair over the ear
+    # reads as the ear poking out of it; an ear drawn over the hair cut the strand in two); horns over the hair
     for n, o in orns:
         for v in heads.VIEWS:
             oc, ot = o[v][:2]; cls, tone = out[v]
             if n in TUSKS: m = (oc > 0) & ~np.isin(h[v][0], (2, 5))
+            elif n in EARS and v != 'side': m = (oc > 0) & (h[v][0] == 0)   # in profile the ear sits mid-head: over the hair
             else: m = oc > 0
             out[v] = (np.where(m, oc, cls), np.where(m, ot, tone))
             if n in TUSKS and b is not None: beard[v] = beard[v] & ~m
