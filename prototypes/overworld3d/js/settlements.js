@@ -113,7 +113,7 @@ function planOne(W, s) {
   for (let j = 0; j < L.h; j++) for (let i = 0; i < L.w; i++) { const k = j * L.w + i, gi = Math.floor((x0 + (i + .5) / S) * S), gj = Math.floor((z0 + (j + .5) / S) * S); if (gi < 0 || gj < 0 || gi >= W.NW || gj >= W.NH) continue;
     const gk = gj * W.NW + gi, d = sd[k] + .22;   // ground shader draws setts where street < .22
     if (!inside[k] && sd[k] > 0) continue;
-    if (inside[k] && !(ST?.lot && sd[k] > 1.5)) W.street[gk] = Math.min(W.street[gk], 3);
+    if (inside[k] && !(ST?.lot && sd[k] > 1.0)) W.street[gk] = Math.min(W.street[gk], 3);
     if (rank >= 2) W.street[gk] = Math.min(W.street[gk], d); else W.roadF.d[gk] = Math.min(W.roadF.d[gk], sd[k] + .3 - .02);
     // downtown (modern): paved and parking between the blocks, past the sidewalk
     if (inside[k] && ST?.zoneOf && W.street[gk] >= .3 && ST.zoneOf(Math.hypot(x0 + (i + .5) / S - M[0], z0 + (j + .5) / S - M[1]), rank) < 2) W.street[gk] = 3.85; }

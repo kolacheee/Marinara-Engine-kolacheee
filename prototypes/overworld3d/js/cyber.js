@@ -11,6 +11,8 @@ const fR = (F) => rng((Math.floor(F.m.elements[12] * 97) * 7919) ^ Math.floor(F.
 const NEON = ['cyber_neon_pink', 'cyber_neon_cyan', 'cyber_neon_amber', 'cyber_neon_green', 'cyber_neon_violet', 'cyber_neon_red'];
 const HOLO = ['cyber_holo_ad_face', 'cyber_holo_ad_bottle', 'cyber_holo_ad_shoe'];
 const SH = .267;
+// shift the UVs of the piece just pushed (so towers sharing a facade texture light different windows)
+const uvShift = (K, key, du, dv) => { const g = K.b.get(key)?.at(-1); if (!g) return; const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) + du, uv.getY(i) + dv); };
 const sign = (K, F, R, x, y, z, ry = 0, s = 1) => panel(K, F, NEON[Math.floor(R() * NEON.length)] + '!n', .44 * s, .22 * s, .012, x, y, z, ry);
 const TINT = ['', '', '#b8c8e8', '#e8d0c0', '#b8e0d8', '#d0c0e8'];
 const mega = (R) => 'cyber_facade_mega' + TINT[Math.floor(R() * TINT.length)];
@@ -26,7 +28,7 @@ function techRoof(K, F, w, d, y, R) {
 // a megablock tower: facade of lit windows, a plinth of shopfronts and neon, sometimes a skybridge stub or a setback
 export function megablock(K, F, w, d, storeys, R) {
   const h = storeys * SH, fk = mega(R); box(K, F, '#2a3038', w + .02, SH * .9, d + .02, 0, -.05, 0);
-  box(K, F, fk, w, h, d, 0, SH * .85 - .05, 0); techRoof(K, F, w, d, h + SH * .85 - .05, R);
+  box(K, F, fk, w, h, d, 0, SH * .85 - .05, 0); uvShift(K, fk, Math.floor(R() * 8) / 8, Math.floor(R() * 10) / 10);   // each tower shows another part of the facade techRoof(K, F, w, d, h + SH * .85 - .05, R);
   for (const sz of [1, -1]) if (R() < .85) sign(K, F, R, (R() - .5) * w * .5, .02, sz * (d / 2 + .02), sz < 0 ? Math.PI : 0, .9 + R() * .3);
   for (let k = 0; k < 1 + Math.floor(R() * 3); k++) if (R() < .7) blade(K, F, R, (R() < .5 ? 1 : -1) * (w / 2 + .02), SH + h * R() * .6, d / 2 - .1 - R() * d * .5);
   if (R() < .5) sign(K, F, R, (R() - .5) * w * .3, SH + h * (.2 + R() * .5), d / 2 + .012, 0, 1.1);

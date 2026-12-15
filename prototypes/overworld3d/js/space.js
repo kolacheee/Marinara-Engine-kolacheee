@@ -16,7 +16,7 @@ export function isSpace(data) { let n = 0; for (const l of data.look) if (SPACE_
 const BG = 0x06081a;
 const lin = (hex) => { const c = new THREE.Color(hex); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
 const pal = (l) => `vec3[${l.length}](${l.map(lin).join(',')})`;
-const NEB = [['#1c0c3a', '#34125a', '#561a78', '#802690', '#b03a98', '#d860a0'], ['#08203a', '#0a3452', '#0c5068', '#147478', '#2a9c8c', '#5cc8a4'], ['#2a1028', '#481828', '#6e2426', '#983a24', '#c05c28', '#e08a38']];
+const NEB = [['#1c0c3a', '#34125a', '#561a78', '#802690', '#b03a98', '#d860a0'], ['#08203a', '#0a3452', '#0c5068', '#147478', '#2a9c8c', '#5cc8a4'], ['#1a1030', '#2c1a48', '#48285e', '#6a3a70', '#94547c', '#c07a8c']];
 const GLSL = `
   float h21(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
   float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
@@ -287,7 +287,7 @@ export async function build(W, opt) {
           float dens = d + (m - .5) * .8 + (by - .5) * .07, th = .6 + uK * .075;
           if (dens < th) discard;
           int ps = nebSel(tp, by); vec3 col = NEB[ps * 6 + int(uK)];
-          float a = .3 + uK * .04; if (uK > 2.5 && h21(tc + uK * 7.) > .9975) { col = vec3(1.2, 1.15, 1.1); a = 1.; }
+          float a = .2 + uK * .03; if (uK > 2.5 && h21(tc + uK * 7.) > .9975) { col = vec3(1.2, 1.15, 1.1); a = 1.; }
           gl_FragColor = vec4(mix(col, uFog, fogF(vWP)), a); }` });
       const mesh = new THREE.Mesh(ng, nm); mesh.position.y = .28 + k * .25; mesh.renderOrder = 10 + k; mesh.frustumCulled = false; root.add(mesh);
     } }

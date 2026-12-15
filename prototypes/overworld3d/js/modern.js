@@ -36,7 +36,7 @@ function flatRoof(K, F, w, d, y, R, winter) {
 // downtown: a tall block. facade keys carry their own storey module (TSIZE), so floors line up with SH
 function tower(K, F, w, d, storeys, R, c) {
   const p = R(), key = p < .4 ? 'modern_facade_office' : p < .75 ? 'modern_facade_brick' : 'modern_facade_concrete';
-  const h = storeys * SH; box(K, F, key, w, h - SH + .05, d, 0, SH - .05, 0);
+  const h = storeys * SH; box(K, F, key, w, h - SH + .05, d, 0, SH - .05, 0); { const g = K.b.get(key).at(-1), uv = g.attributes.uv, du = Math.floor(R() * 8) / 8; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) + du); }
   // ground floor: shopfronts on the street side, plain sides
   box(K, F, key === 'modern_facade_brick' ? 'modern_brick_red' : 'concrete', w, SH, d, 0, -.05, 0);
   const n = Math.max(1, Math.round(w / .34));
