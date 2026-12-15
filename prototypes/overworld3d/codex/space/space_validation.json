@@ -3,7 +3,7 @@
   "pixel_checks": "passed",
   "textures": [
     {
-      "file": "space_planet_terran.png",
+      "file": "planet_terran.png",
       "dimensions": [
         128,
         64
@@ -14,7 +14,7 @@
       "sha256": "acce109d486dbe438cf3f552629416db95aced9b04341492e4e913b71c6fc8c9"
     },
     {
-      "file": "space_planet_desert.png",
+      "file": "planet_desert.png",
       "dimensions": [
         128,
         64
@@ -25,7 +25,7 @@
       "sha256": "021576c10698e175d6078d6d55dba0d2e8e50920f781ec4e3a4fedc2e09e1189"
     },
     {
-      "file": "space_planet_ice.png",
+      "file": "planet_ice.png",
       "dimensions": [
         128,
         64
@@ -33,10 +33,10 @@
       "mode": "RGB",
       "colours": 5,
       "edge_match": "U and V",
-      "sha256": "2881b32ea241cffda55df300c9bc2f36d82ba710023ba1d3f158c2d0cbf7f4ef"
+      "sha256": "c862ab07f9ce7aca96b92daeaf4cefb457952dc8aced2e3d9fd87b30e58d9f80"
     },
     {
-      "file": "space_planet_lava.png",
+      "file": "planet_lava.png",
       "dimensions": [
         128,
         64
@@ -44,10 +44,10 @@
       "mode": "RGB",
       "colours": 6,
       "edge_match": "U and V",
-      "sha256": "50a8d1b04f87be1e6896838aaf46828c04943600a9607fd9aa420b436c40d575"
+      "sha256": "6764b482ed7e82ac2bb9aef1acdddc5e026a0a6d4ba1497e9e46bfc3558b688d"
     },
     {
-      "file": "space_planet_barren.png",
+      "file": "planet_barren.png",
       "dimensions": [
         128,
         64
@@ -58,7 +58,7 @@
       "sha256": "f7c1e20b3c4c0f14d963cc699fcd7dcd689b0631d1e2a41d859df9d8637dba50"
     },
     {
-      "file": "space_planet_gas_a.png",
+      "file": "planet_gas_a.png",
       "dimensions": [
         128,
         64
@@ -69,7 +69,7 @@
       "sha256": "b60160e276dc2920457b08d88b750fd33657f0ab78fc7cdda29748c6b5d35acc"
     },
     {
-      "file": "space_planet_gas_b.png",
+      "file": "planet_gas_b.png",
       "dimensions": [
         128,
         64
@@ -80,18 +80,18 @@
       "sha256": "8d3feb5db2f1a4860342e5b4fd99ab0cc905e9dfc292737cceccb2e96927ef8f"
     },
     {
-      "file": "space_planet_ocean.png",
+      "file": "planet_ocean.png",
       "dimensions": [
         128,
         64
       ],
       "mode": "RGB",
-      "colours": 5,
+      "colours": 6,
       "edge_match": "U and V",
-      "sha256": "31ff602ed1161a0d9865f17708247aa1ac2862591b3b7148ef301bf256eac717"
+      "sha256": "86fcb9be61beced56f56c6808801c8cdc4032a1fe9d640e8c4272c4b7bfe88a3"
     },
     {
-      "file": "space_ring.png",
+      "file": "ring.png",
       "dimensions": [
         128,
         8
@@ -102,7 +102,7 @@
       "sha256": "36bd317d07e290b8885eb61fa215534ce00fdd6cd6f3fad67f3c1f78061338b1"
     },
     {
-      "file": "space_hull_light.png",
+      "file": "hull_light.png",
       "dimensions": [
         32,
         32
@@ -110,10 +110,10 @@
       "mode": "RGB",
       "colours": 5,
       "edge_match": "U and V",
-      "sha256": "5920f22c7c38af8cfdbc17f371c9fa191b7bc77cf25d202c06ab4bbb5e22ee9a"
+      "sha256": "5f0c3a15d133a2efa371ffc40b4f0e93e930a1089bf898f7a96ceb2cd066dd5c"
     },
     {
-      "file": "space_hull_dark.png",
+      "file": "hull_dark.png",
       "dimensions": [
         32,
         32
@@ -121,21 +121,21 @@
       "mode": "RGB",
       "colours": 5,
       "edge_match": "U and V",
-      "sha256": "440ca853ad5a68de49e4ba1521b4bbfee9c6881d5252d54513b99474566f2694"
+      "sha256": "3b0bd93f17e5fa78ac68cb18a810acc5c849ede032fa68346fbde7f9d208cffd"
     },
     {
-      "file": "space_hull_lights.png",
+      "file": "hull_lights.png",
       "dimensions": [
         32,
         32
       ],
       "mode": "RGB",
-      "colours": 6,
+      "colours": 5,
       "edge_match": "U and V",
-      "sha256": "47ed3c50465a48dbe1f02a40e544a6a2017b811aa9c5d38c9e2a36ecffe2ac2c"
+      "sha256": "59cf043e35b3770c6ed3764a7936bf69b0b85f79e2b30fee14b05b6dc01f8b7c"
     },
     {
-      "file": "space_solar.png",
+      "file": "solar.png",
       "dimensions": [
         32,
         16
@@ -143,10 +143,10 @@
       "mode": "RGB",
       "colours": 5,
       "edge_match": "U and V",
-      "sha256": "cb954e091bc51699ffaf76488e58a160335116ed074fbf279ff6fc33945ca3d2"
+      "sha256": "0098c8fc47994c0e0a7b3099855f1954d8a8a2961c0948e367121973231a0f7c"
     },
     {
-      "file": "space_starfield.png",
+      "file": "starfield.png",
       "dimensions": [
         128,
         128
@@ -157,7 +157,7 @@
       "sha256": "627465f178570ad983ca549e5f5c2450a878cd4cddd5e9709d6ac62cb3af78b4"
     },
     {
-      "file": "space_nebula_a.png",
+      "file": "nebula_a.png",
       "dimensions": [
         128,
         128
@@ -165,10 +165,10 @@
       "mode": "RGBA",
       "colours": 4,
       "edge_match": "U and V",
-      "sha256": "ed10d39e39a3444f370e28309f44b2c17cb40e7c20689f8b83e3553a307d852c"
+      "sha256": "bce39f93979e5a85b7797bfacaf721790ecbad41c641dac74f1493eb261b11e6"
     },
     {
-      "file": "space_nebula_b.png",
+      "file": "nebula_b.png",
       "dimensions": [
         128,
         128
@@ -176,8 +176,535 @@
       "mode": "RGBA",
       "colours": 4,
       "edge_match": "U and V",
-      "sha256": "2dd64f5b248ded3bef3a5a4f046dc0843598d8143788ae13cc8a8cf618388c94"
+      "sha256": "815a6161e70dabb84d08896060d1e61544c28173fe4613729d2ba0747636fa33"
     }
   ],
-  "scope": "Texture pixels only; preview spheres do not replace in-engine validation."
+  "hull_scale": {
+    "texels_per_world_unit": 24,
+    "deck_pitch_texels": [
+      6,
+      7,
+      6,
+      6,
+      7
+    ],
+    "window_dimensions": [
+      2,
+      2
+    ],
+    "lit_windows": 21
+  },
+  "generated_pngs": [
+    {
+      "file": "planet_terran.png",
+      "dimensions": [
+        128,
+        64
+      ],
+      "bytes": 1269,
+      "sha256": "4e653673f2ace7f96b575a1b61efd9205e6926b470694d24ecbc56a290adfb4a",
+      "role": "texture"
+    },
+    {
+      "file": "planet_desert.png",
+      "dimensions": [
+        128,
+        64
+      ],
+      "bytes": 1488,
+      "sha256": "dca0c8aaafd5408a9399e2d70d165ad9288eae2f677fe93e67514298ea38e731",
+      "role": "texture"
+    },
+    {
+      "file": "planet_ice.png",
+      "dimensions": [
+        128,
+        64
+      ],
+      "bytes": 1676,
+      "sha256": "48e1a1909812961c92c446808d7f6bca730088e25b28a1a7e59b748d6d1d2fe0",
+      "role": "texture"
+    },
+    {
+      "file": "planet_lava.png",
+      "dimensions": [
+        128,
+        64
+      ],
+      "bytes": 2308,
+      "sha256": "22f095c3b8eecc1f54780a66c4ca124911618b8eca316a36545516a7b0c907a0",
+      "role": "texture"
+    },
+    {
+      "file": "planet_barren.png",
+      "dimensions": [
+        128,
+        64
+      ],
+      "bytes": 1538,
+      "sha256": "088f8fc860c9df88f4c5902a8438cd9ac22627585f3acb3881ad3e27ad56c8a2",
+      "role": "texture"
+    },
+    {
+      "file": "planet_gas_a.png",
+      "dimensions": [
+        128,
+        64
+      ],
+      "bytes": 970,
+      "sha256": "4016bfcc5f22d46654967df91d472a53bf9245db67bc34b160f819fff1442d5e",
+      "role": "texture"
+    },
+    {
+      "file": "planet_gas_b.png",
+      "dimensions": [
+        128,
+        64
+      ],
+      "bytes": 964,
+      "sha256": "70d0bb09bdb6777315c53c582f6408ee69bc1f19e231ac009a125018e48b6d62",
+      "role": "texture"
+    },
+    {
+      "file": "planet_ocean.png",
+      "dimensions": [
+        128,
+        64
+      ],
+      "bytes": 1069,
+      "sha256": "42861f4cc8a92960e6d5ea72256a4b052657909cd68fbcc278c35804787e38a5",
+      "role": "texture"
+    },
+    {
+      "file": "ring.png",
+      "dimensions": [
+        128,
+        8
+      ],
+      "bytes": 137,
+      "sha256": "52c961719e4021d54de92d8dc8b3ddb0586829f8ccc8dab34c4aa0f8b1ab22dc",
+      "role": "texture"
+    },
+    {
+      "file": "hull_light.png",
+      "dimensions": [
+        32,
+        32
+      ],
+      "bytes": 333,
+      "sha256": "3ad4940c282dbf323dc26d63e4bd1663f0eba17066a55a4263e95b6eb8c71901",
+      "role": "texture"
+    },
+    {
+      "file": "hull_dark.png",
+      "dimensions": [
+        32,
+        32
+      ],
+      "bytes": 332,
+      "sha256": "82eca3190e7ead7a64b060df19c80e8c3d6b1104aaac5a86deef00e348581b24",
+      "role": "texture"
+    },
+    {
+      "file": "hull_lights.png",
+      "dimensions": [
+        32,
+        32
+      ],
+      "bytes": 342,
+      "sha256": "3a6dda5f46b365a1751619bda24de45715cd51ab79e6344b4804cd12026c9705",
+      "role": "texture"
+    },
+    {
+      "file": "solar.png",
+      "dimensions": [
+        32,
+        16
+      ],
+      "bytes": 181,
+      "sha256": "eef10d7d30f2a22152224914c641fde82fe276eca79009640bd3d98ea576b38b",
+      "role": "texture"
+    },
+    {
+      "file": "starfield.png",
+      "dimensions": [
+        128,
+        128
+      ],
+      "bytes": 1554,
+      "sha256": "01d9e079a4ef399273ab027914147a256e27f3917f217fbbf54805456236f967",
+      "role": "texture"
+    },
+    {
+      "file": "nebula_a.png",
+      "dimensions": [
+        128,
+        128
+      ],
+      "bytes": 2435,
+      "sha256": "a6fb8c455c564a40ff701b0a0405f6f53697d6f87630c80bd6c3179721695d0a",
+      "role": "texture"
+    },
+    {
+      "file": "nebula_b.png",
+      "dimensions": [
+        128,
+        128
+      ],
+      "bytes": 2465,
+      "sha256": "b36d63d49461ba77c7e6757f0e0395be5bd92975df4ccb670c0213e00c723228",
+      "role": "texture"
+    },
+    {
+      "file": "review_planet_terran.png",
+      "dimensions": [
+        1624,
+        627
+      ],
+      "bytes": 16061,
+      "sha256": "aef692ecf2ba0fbab1f37c5bd7ba0310be36ea18bf7224bb0e470aa8831f26b6",
+      "role": "review"
+    },
+    {
+      "file": "review_tiled_planet_terran.png",
+      "dimensions": [
+        1576,
+        868
+      ],
+      "bytes": 19600,
+      "sha256": "38c82fd51eadca6cab2438b902c56f671295328c5a95a4b03afc510b915704ab",
+      "role": "review"
+    },
+    {
+      "file": "review_planet_desert.png",
+      "dimensions": [
+        1624,
+        627
+      ],
+      "bytes": 16973,
+      "sha256": "4060d4f228f748fea0914f178c017fe809b7217565874e654e2a60b4af81e91e",
+      "role": "review"
+    },
+    {
+      "file": "review_tiled_planet_desert.png",
+      "dimensions": [
+        1576,
+        868
+      ],
+      "bytes": 21953,
+      "sha256": "a89874d227a8a3963fd7030947ca583812884adae7de5cf9af9a483a2df24a33",
+      "role": "review"
+    },
+    {
+      "file": "review_planet_ice.png",
+      "dimensions": [
+        1624,
+        627
+      ],
+      "bytes": 17492,
+      "sha256": "0e47b552176a75524df2162c291d5ee4676e5d232f85e990e8074e41f3b38e53",
+      "role": "review"
+    },
+    {
+      "file": "review_tiled_planet_ice.png",
+      "dimensions": [
+        1576,
+        868
+      ],
+      "bytes": 22640,
+      "sha256": "5943ac2ec69219ead1b7e19fc8fe9732b13d62e734bcad0414662d18f59e0af8",
+      "role": "review"
+    },
+    {
+      "file": "review_planet_lava.png",
+      "dimensions": [
+        1624,
+        627
+      ],
+      "bytes": 19615,
+      "sha256": "dd19dd2020bbb04ba47e8e947ea553193f946fe69739d699aa2a14e62104a074",
+      "role": "review"
+    },
+    {
+      "file": "review_tiled_planet_lava.png",
+      "dimensions": [
+        1576,
+        868
+      ],
+      "bytes": 26665,
+      "sha256": "a52c7c330335489f04b9381e6dbded3caf9a892ed611f4b69ae78cdf0747bda4",
+      "role": "review"
+    },
+    {
+      "file": "review_planet_barren.png",
+      "dimensions": [
+        1624,
+        627
+      ],
+      "bytes": 16836,
+      "sha256": "3ca95c9d8630348fcce4d69be712a3b0607b29d9116a6b249a86a7560a27e49f",
+      "role": "review"
+    },
+    {
+      "file": "review_tiled_planet_barren.png",
+      "dimensions": [
+        1576,
+        868
+      ],
+      "bytes": 21289,
+      "sha256": "5286afeb7ff5fc89d52d94b0c126fbfd87f495e74018585a25f85110d4369d96",
+      "role": "review"
+    },
+    {
+      "file": "review_planet_gas_a.png",
+      "dimensions": [
+        1624,
+        627
+      ],
+      "bytes": 15257,
+      "sha256": "dc0572cab1c6c81d6d420305e6efda7c871f1731f1a9b771af8131c075cdfc0f",
+      "role": "review"
+    },
+    {
+      "file": "review_tiled_planet_gas_a.png",
+      "dimensions": [
+        1576,
+        868
+      ],
+      "bytes": 18056,
+      "sha256": "d74fe83c98c3b95f9805fe2595ca856e236b31ee1c63bdc53eb4ae4e5f8b0960",
+      "role": "review"
+    },
+    {
+      "file": "review_planet_gas_b.png",
+      "dimensions": [
+        1624,
+        627
+      ],
+      "bytes": 15219,
+      "sha256": "2db4e7cc4340a9f87f265daecdb64063038017dfd76c0d7bbec002d271d6e5fd",
+      "role": "review"
+    },
+    {
+      "file": "review_tiled_planet_gas_b.png",
+      "dimensions": [
+        1576,
+        868
+      ],
+      "bytes": 18099,
+      "sha256": "d9480f97ee7665b9b6771dfbfec72a2f40a31d5bcffade6f138fb889d2f56fa0",
+      "role": "review"
+    },
+    {
+      "file": "review_planet_ocean.png",
+      "dimensions": [
+        1624,
+        627
+      ],
+      "bytes": 15960,
+      "sha256": "e346382cdfe6c5811e365d83f37bb5e8dcba41c7e12889e9decb4afc37e62705",
+      "role": "review"
+    },
+    {
+      "file": "review_tiled_planet_ocean.png",
+      "dimensions": [
+        1576,
+        868
+      ],
+      "bytes": 18222,
+      "sha256": "1c62fb8a0a233f36ff2091facb4007481432e1019abf4628b0986b6129ea4e29",
+      "role": "review"
+    },
+    {
+      "file": "review_ring.png",
+      "dimensions": [
+        1624,
+        371
+      ],
+      "bytes": 11549,
+      "sha256": "26c1edf82edfbb62cf1b8b5101106c916fde8ef97aa32b22aaa69db4902d7c12",
+      "role": "review"
+    },
+    {
+      "file": "review_tiled_ring.png",
+      "dimensions": [
+        1576,
+        196
+      ],
+      "bytes": 6814,
+      "sha256": "32c178a10b07727c09b8c0bb93400f826435dd67c87ee2310e3ba51a497747d3",
+      "role": "review"
+    },
+    {
+      "file": "review_hull_light.png",
+      "dimensions": [
+        900,
+        371
+      ],
+      "bytes": 10762,
+      "sha256": "f8058327812f2b0647230f1e04edbdecc6161b9b1249b546adb222f492e37db9",
+      "role": "review"
+    },
+    {
+      "file": "review_tiled_hull_light.png",
+      "dimensions": [
+        720,
+        484
+      ],
+      "bytes": 9002,
+      "sha256": "e9cfc74078a9e67898628463225fc121eac5cce97b7295637548bde6b6ee9f1f",
+      "role": "review"
+    },
+    {
+      "file": "review_hull_dark.png",
+      "dimensions": [
+        900,
+        371
+      ],
+      "bytes": 11031,
+      "sha256": "983f0bde3f908a24a2b029d94cb7410a5b8d68b3750f27b5e1ab96026854db84",
+      "role": "review"
+    },
+    {
+      "file": "review_tiled_hull_dark.png",
+      "dimensions": [
+        720,
+        484
+      ],
+      "bytes": 9177,
+      "sha256": "43f63d667d48092ca6aaab2615e20fed1c195a23bf375675e3ba53e878311d2d",
+      "role": "review"
+    },
+    {
+      "file": "review_hull_lights.png",
+      "dimensions": [
+        900,
+        371
+      ],
+      "bytes": 11131,
+      "sha256": "7764628961b1756b0310d33446fed188d70a1be9bf06283cd5b6c93917bc6d0e",
+      "role": "review"
+    },
+    {
+      "file": "review_tiled_hull_lights.png",
+      "dimensions": [
+        720,
+        484
+      ],
+      "bytes": 9534,
+      "sha256": "2ec4666563292df6473dcd82d8fe452ec33c7b6aadcdc85ee03d249cb7968bc9",
+      "role": "review"
+    },
+    {
+      "file": "review_solar.png",
+      "dimensions": [
+        900,
+        371
+      ],
+      "bytes": 10739,
+      "sha256": "670ea8f54921c485e39e23e1074fbc377afe5e46affadb3766a2fcc341654edd",
+      "role": "review"
+    },
+    {
+      "file": "review_tiled_solar.png",
+      "dimensions": [
+        720,
+        292
+      ],
+      "bytes": 6826,
+      "sha256": "8f3480427c1462615dbe0704cd5eb93972c972dc762ffbfac813bd2de717c95d",
+      "role": "review"
+    },
+    {
+      "file": "review_starfield.png",
+      "dimensions": [
+        1624,
+        1139
+      ],
+      "bytes": 21351,
+      "sha256": "3be0db9ef80cd1fb141c25978a75a0de960788c97642600c60918930440e6af0",
+      "role": "review"
+    },
+    {
+      "file": "review_tiled_starfield.png",
+      "dimensions": [
+        1576,
+        1636
+      ],
+      "bytes": 27807,
+      "sha256": "0de08bf1071100786bfa2c831a2526dd019dfd7e1a1db2bbd397cfda7f9f3f68",
+      "role": "review"
+    },
+    {
+      "file": "review_nebula_a.png",
+      "dimensions": [
+        1624,
+        1139
+      ],
+      "bytes": 26852,
+      "sha256": "622535af00432a6722c401f8951ac939e3d69dd1b2e94cf000e8aa597dd92e67",
+      "role": "review"
+    },
+    {
+      "file": "review_tiled_nebula_a.png",
+      "dimensions": [
+        1576,
+        1636
+      ],
+      "bytes": 47709,
+      "sha256": "aa068d517142523643be9b25d481933988ff8382333a1f18a201e2ca079811de",
+      "role": "review"
+    },
+    {
+      "file": "review_nebula_b.png",
+      "dimensions": [
+        1624,
+        1139
+      ],
+      "bytes": 27315,
+      "sha256": "224e3684359d1dee1c12fd950b46752a5fdc221922dbbb98a34c8d89e5b444b2",
+      "role": "review"
+    },
+    {
+      "file": "review_tiled_nebula_b.png",
+      "dimensions": [
+        1576,
+        1636
+      ],
+      "bytes": 48427,
+      "sha256": "8d8c28520710c9cfa90fa6a7b9fc2682bab55606ca8e36660c6cb0bdaeb3e96b",
+      "role": "review"
+    },
+    {
+      "file": "review_spheres.png",
+      "dimensions": [
+        1180,
+        950
+      ],
+      "bytes": 62957,
+      "sha256": "0fdb4a5c85f71c672cbbabd9e879070b62cd3b64f6a5104e8696e7ed82582a60",
+      "role": "review"
+    },
+    {
+      "file": "review_on_box.png",
+      "dimensions": [
+        1120,
+        760
+      ],
+      "bytes": 42798,
+      "sha256": "c7442c2201e9525ee158c5cf7d3a9f06128e75b5c6aa5c652a9088fda43f43e3",
+      "role": "review"
+    },
+    {
+      "file": "review_sky.png",
+      "dimensions": [
+        1100,
+        665
+      ],
+      "bytes": 29163,
+      "sha256": "234e8152ef648200ef0055e14459dd8070622d503a73aff498f8e4be45586d1c",
+      "role": "review"
+    }
+  ],
+  "scope": "Exact dimensions, modes, palettes, U/V edges, poles, alpha and hull scale. --check also compares every PNG and this JSON byte-for-byte to fresh generation. Previews do not replace in-engine validation."
 }

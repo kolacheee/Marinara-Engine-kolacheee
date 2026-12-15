@@ -1,9 +1,12 @@
 # Set C: space opera
 
-Completed only Set C. There are 16 delivery textures, seven review PNGs, one
-validation JSON, one generator and this note: 26 files. All texture basenames use
-`space_` as requested; `NOTES-space.md` is the explicitly requested exception.
-No commits, pushes, branches, shared notes or engine integration changes were made.
+16 delivery textures with the plain names from `BRIEF-textures.md`, 35 review
+PNGs, `space_validation.json`, this note, and the sole generator
+`../gen/space_generate.py`. Review PNGs are inspection aids, not runtime assets.
+
+All writes in this round were confined to `codex/space/` and
+`codex/gen/space_generate.py`. No commits, pushes, branch changes, engine changes,
+or edits to another set or shared notes were made.
 
 ## Reproduce
 
@@ -14,92 +17,155 @@ Run from the clone root with the supplied environment:
 /home/kolache/art-tools/venv/bin/python -B prototypes/overworld3d/codex/gen/space_generate.py --check
 ```
 
-The first command overwrites only this generator's 24 named PNG/JSON outputs in
-`codex/space/`. It does not update this inventory. The second command writes nothing.
-The `-B` flag prevents Python cache files. Tested with NumPy 2.5.5 and Pillow 13.0.0.
-Seeds and palettes live in the generator. No downloaded art, image tool, blur,
-anti-aliasing or dithering was used for the textures. Review-sheet labels may use
-font anti-aliasing; all enlarged texture pixels use nearest-neighbour sampling.
+The first command regenerates the 16 textures, 35 reviews and validation JSON.
+The second writes nothing and compares all 52 generated files, including PNG
+encoding and JSON contents, byte-for-byte with a fresh in-memory build. It also
+rejects missing or unexpected PNG/JSON files, including old prefixed deliveries.
+The note is maintained separately. `-B` prevents Python cache files.
 
-## Decisions and reference review
+The small isometric compositor is included in the same generator to keep all
+space code in one owned file. To regenerate just the requested box sheet:
 
-- Inspected `assets/m/plaster_cream.png`, `roof_terra.png`, `wallstone.png`,
-  `corr_rust.png`, `concrete.png`, and all three `codex/shots-ref/` screenshots
-  before generating. Cream, terracotta, slate and subdued teal tie the set to
-  those references. The material review includes 32x32 reference crops at x8.
-- Every delivery texture has at most six distinct RGB/RGBA entries. Nebulae and
-  the ring use three visible colours/alpha levels plus fully clear pixels.
-  Terrain boundaries select flat colours directly; there are no smooth colour
-  gradients or baked sunlight on the delivery textures.
-- Planets use 128x64 equirectangular maps, north at image top. Longitude endpoints
-  match exactly. Both polar edge rows are uniform and share a material, so even
-  the requested top/bottom match holds without a seam or a fan of noisy pole pixels.
-  Desert poles are pale salt; rocky worlds use their base rock at both poles.
-- Hull faces use one-pixel details and 2x2 windows for the stated 24-texel density.
-  Light and dark hulls share panel geometry. Star brightness uses exactly three
-  colours, with four deliberately rare 2x2 stars and very faint stepped dust.
-- The 128x8 ring is an annulus strip: U goes around the planet, V goes radially
-  outward. Its transparent inner/outer rows match, with a transparent division
-  between its two main bands. Alpha values are 0, 72, 128 and 168.
-- Nebula A is teal; B is dusty violet/rose. Alpha values are 0, 56, 100 and 140.
-  Both repeat in U and V. Transparent RGB is zero; checkerboards appear only in
-  review sheets. The actual texture PNGs retain straight RGBA transparency.
-- Visual revisions replaced overly regular ice fissures, reduced dust contrast,
-  made nebula wisps more continuous and corrected review-sheet overlaps.
+```bash
+/home/kolache/art-tools/venv/bin/python -B prototypes/overworld3d/codex/gen/space_generate.py --box-only
+```
 
-## Validation and remaining uncertainty
+Verified with NumPy 2.5.5 and Pillow 13.0.0. The palettes and seeds are in the
+script. Delivery pixels use direct palette selection at native resolution, with
+no blur, anti-aliasing, dithering or baked scene lighting. Review labels may use
+font anti-aliasing; all texture enlargements and projected UV samples use nearest
+neighbour sampling.
 
-- `--check` passed for all 16 textures: exact inventory, required dimensions/modes,
-  3-6 palette entries, exact U/V edge equality, uniform pole rows, alpha levels,
-  and equality with a fresh in-memory build.
-- A second generation reproduced all 24 generated PNG/JSON files byte-for-byte.
-  In-memory negative controls confirmed rejection of wrong dimensions, modes,
-  extra palette colours and broken seams. A connected-component check confirmed
-  157 isolated one-pixel stars and four complete 2x2 squares.
-- Inspected all seven review sheets, including x8 flat maps, repeated surfaces,
-  alpha over checker/sky, reference swatches and four sphere views per planet.
-  Lighting on `space_review_spheres.png` exists only in that preview.
-- Not tested inside the running engine: actual UV orientation, exposure, bloom,
-  transparency sorting and readability at the final camera distance still need
-  an integration pass. Use nearest-neighbour texture filtering. Hull lights and
-  lava are colour maps; glowing emission requires material configuration.
-- Ring UV orientation was not specified in the brief, so the convention above is
-  the chosen assumption. Preview sphere lighting is illustrative, not the exact
-  engine lighting. Tiny stars and fissures can disappear if heavily minified.
-- Repository-wide `pnpm install`/`pnpm check` were not run because they write
-  outside the two allowed folders; validation was scoped to these art assets.
+## Polish round
 
-## File inventory
+### Review and changes
 
-Paths are relative to this note. Sizes are exact bytes at handoff; PNG dimensions
-are width x height. Files beginning `space_review_` are inspection sheets, not
-runtime textures. The note's own byte count includes this inventory.
+Inspected all three `codex/shots-ref/` screenshots. Rendered and visually inspected
+every texture at x8 alongside x8 crops of `plaster_cream.png` and `roof_terra.png`,
+and every texture tiled 3x3 at x4. Re-inspected the revised textures, repeats,
+planet spheres, box projections and nebula/starfield composites after generation.
 
-| File | Bytes | Dimensions / mode | Description |
-| --- | ---: | --- | --- |
-| `space_planet_terran.png` | 1269 | 128 x 64 RGB | Olive continents, teal shelf seas, dry interiors and cream polar ice. |
-| `space_planet_desert.png` | 1488 | 128 x 64 RGB | Ochre dune belts, terracotta basins, cool rock and pale salt poles. |
-| `space_planet_ice.png` | 1922 | 128 x 64 RGB | Pale ice provinces with thin blue fractures along spherical plates. |
-| `space_planet_lava.png` | 2303 | 128 x 64 RGB | Charcoal crust with branching terracotta, orange and warm gold lava rifts. |
-| `space_planet_barren.png` | 1538 | 128 x 64 RGB | Muted stone provinces and twelve spherical impact craters with narrow rims. |
-| `space_planet_gas_a.png` | 970 | 128 x 64 RGB | Warm cream, ochre and dusty rose gas bands with two oval storms. |
-| `space_planet_gas_b.png` | 964 | 128 x 64 RGB | Cool slate, teal and cream gas bands with violet storm eyes. |
-| `space_planet_ocean.png` | 1026 | 128 x 64 RGB | Deep blue ocean, teal shallows, tiny sand islands and polar ice. |
-| `space_ring.png` | 137 | 128 x 8 RGBA | Transparent radial ring bands with a clear division; U angle, V radius. |
-| `space_hull_light.png` | 322 | 32 x 32 RGB | Warm light metal panels, one-pixel seams/bevels/rivets and a service hatch. |
-| `space_hull_dark.png` | 316 | 32 x 32 RGB | Slate metal version of the light hull, sharing the same panel layout. |
-| `space_hull_lights.png` | 294 | 32 x 32 RGB | Dark hull with two warm window strips; each window is 2x2 pixels. |
-| `space_solar.png` | 157 | 32 x 16 RGB | Indigo solar cells with thin steel busbars and panel separators. |
-| `space_starfield.png` | 1554 | 128 x 128 RGB | Black-navy sky, very faint dust, 157 single-pixel stars and four 2x2 stars. |
-| `space_nebula_a.png` | 1811 | 128 x 128 RGBA | Teal wisps with three discrete colour/alpha levels and transparent voids. |
-| `space_nebula_b.png` | 2334 | 128 x 128 RGBA | Dusty violet and rose wisps with three discrete colour/alpha levels. |
-| `space_review_planets_1.png` | 38088 | 2108 x 1140 RGB | Unlit x8 maps for terran, desert, ice and lava planets. |
-| `space_review_planets_2.png` | 30044 | 2108 x 1140 RGB | Unlit x8 maps for barren, both gas giants and ocean planets. |
-| `space_review_spheres.png` | 65213 | 1180 x 950 RGB | All eight maps sampled on spheres at four longitudes; preview-only lighting. |
-| `space_review_materials.png` | 32770 | 1220 x 1110 RGB | x8 hull/solar/ring comparison with reference crops and a 2x2 hull repeat. |
-| `space_review_starfield.png` | 23516 | 1596 x 1160 RGB | x8 starfield inspection and a 2x2 repeat at x2. |
-| `space_review_nebula_a.png` | 43528 | 1596 x 1160 RGB | x8 teal nebula on checker, 2x2 repeat and compositing over the starfield. |
-| `space_review_nebula_b.png` | 48384 | 1596 x 1160 RGB | x8 violet nebula on checker, 2x2 repeat and compositing over the starfield. |
-| `space_validation.json` | 4359 | JSON | Dimensions, modes, palette counts, edge results and SHA-256 hashes of raw pixels. |
-| `../gen/space_generate.py` | 19079 | Python | Deterministic NumPy/Pillow generator, review sheets and read-only --check validation. |
-| `NOTES-space.md` | 7961 | Markdown | Set C inventory, byte sizes, reproduction commands, decisions and verification limits. |
+The weakest six of sixteen were `hull_light`, `hull_dark`, `hull_lights`,
+`planet_ice`, `nebula_a` and `nebula_b`. All six were revised, plus three related
+improvements discovered during the review:
+
+| Texture(s) | Problem observed | Final change |
+| --- | --- | --- |
+| `hull_light`, `hull_dark` | High-contrast continuous bevels looked like oversized masonry; the large repeated central hatch drew too much attention. | Lower-contrast single-pixel joints, short bevel accents, smaller offset service plates and shared deck geometry. Light metal is warmer and closer to the plaster reference. |
+| `hull_lights` | Window rows were 16 texels apart, which gave a two-storey box only one window row. | Five decks per 32-texel repeat: pitches 6, 7, 6, 6, 7. Windows remain 2x2; 21 are lit and four are unlit, breaking the uniform marquee pattern. |
+| `planet_ice` | Complete straight-edged plate outlines made the sphere look like a polygon ball. | Bent, fewer plate boundaries, quieter dark fissures and broad frost regions that interrupt the outlines. Checked at four longitudes. |
+| `nebula_a`, `nebula_b` | Repeated diagonal ribbons made the tiling obvious. | Warped branching clouds with smaller wisps and voids. A second iteration reduced the broad bright blobs; the brightest level occupies about 5% of each map. Kept three visible colour/alpha levels. |
+| `solar` | Bright doubled grid bars overwhelmed the hull at small scale. | Fine blue cell joints, a restrained single-pixel busbar and sparse connectors. Rechecked as the roof of both light and dark hull boxes. |
+| `planet_lava` | The same straight plate construction made rifts overly geometric. | Applied the curved plate construction, with fewer, less rigid boundaries and broad cooled crust. |
+| `planet_ocean` | The previous island threshold produced no sand pixels, contrary to the earlier inventory description. | Lowered the threshold to expose a small sand island within the shallow shelf; the world remains overwhelmingly ocean. |
+
+The terran, desert, barren and gas maps, ring and starfield retained their pixels
+after review. Their broad landforms, restrained colours, intentional gas bands,
+radial ring bands and sparse stars read well for their intended use.
+
+All sixteen deliveries were renamed without `space_`; the prefixed PNGs and
+seven superseded review sheets were removed. The generator, labels and validation
+manifest now refer to the plain delivery names. Nothing outside this set needs
+to be edited to reproduce it.
+
+### On-model scale check
+
+`review_on_box.png` shows all three hulls on two visible faces with a textured
+top, beside the plaster/terracotta reference box. Light and dark hull boxes use
+`solar` on top; the windowed hull uses `hull_dark` as its roof. Set C has no
+separate roof asset, so these are the chosen station roof materials.
+
+The top row is approximately the overview screenshot's building scale: a
+24x18-texel footprint and 13-texel wall height, corresponding to 1x0.75 world
+units and two storeys at 24 texels/unit. Enlarged x4 copies, taller boxes showing
+a full 32-texel wall repeat, and offset-UV examples expose detail and wrapping.
+Exactly three face light levels are used: 1.00, 0.80 and 0.60. Lighting exists only
+in this preview. The final windowed boxes clearly show two rows at two-storey
+height, and the solar grid no longer overpowers the faces.
+
+### Validation results
+
+- Passed `--check` for the exact 16-texture inventory, required dimensions/modes,
+  3-6 distinct RGB/RGBA entries, identical left/right and top/bottom edges,
+  uniform planet pole rows, four alpha levels and zero RGB in clear pixels.
+- Added a runnable scale regression to the generator: measures the rendered
+  window pixels, checks five decks with cyclic 6-7-texel spacing, and checks
+  each lit window is exactly 2x2. The JSON records the measured result.
+- A second complete disk generation preserved all 52 generated files
+  byte-for-byte. `--check` also verifies fresh encoded PNG and JSON bytes, not
+  just raw pixel equality. The JSON lists every PNG's role, dimensions, byte
+  length and SHA-256, plus raw pixel hashes for deliveries.
+- In-memory negative controls rejected wrong dimensions, wrong mode, excessive
+  palette entries, broken U and V seams, nonuniform poles, nonzero transparent
+  RGB, three-pixel-wide/tall windows and a missing deck.
+- Independent connected-component inspection confirmed 157 isolated one-pixel
+  stars and four complete 2x2 stars.
+- Reviewed the generator diff and ran scoped `git diff --check`. Repository-wide
+  `pnpm install`/`pnpm check` were not run because their writes are outside the
+  two allowed locations; verification was scoped to these Python/art outputs.
+
+### Decisions and remaining uncertainty
+
+- Hull scale inconsistency is resolved. All hulls share the same 6-7-texel deck
+  rhythm; no space facade retains the old 16-texel window pitch.
+- Planets are 128x64 equirectangular maps, north at the top. Longitude endpoints
+  match; both polar edge rows are uniform and share a material. The horizontal
+  bands in their repeated review sheets are the intentional polar regions of a
+  complete globe, not a texture intended to cover a flat floor. On spheres,
+  each map should wrap once around longitude and once from pole to pole.
+- Ring UV orientation was unspecified. Retained the explicit convention:
+  U around the planet, V from inner to outer radius, with clear inner/outer rows
+  and a clear division between bands. Alpha is 0, 72, 128 and 168. This still
+  needs to agree with the eventual annulus mesh's UVs.
+- Nebula alpha is 0, 56, 100 and 140, with straight RGBA and zero clear-pixel RGB.
+  The checkerboard is review-only. Exact U/V matching is verified, but a repeated
+  128x128 sky pattern will still be recognizable over a large enough area.
+- Not tested in the running engine. Actual UV orientation, exposure, bloom,
+  transparency sorting and readability at the final camera distance remain an
+  integration check. Use nearest-neighbour filtering. Hull lights and lava are
+  colour maps; emission requires material configuration. Very small stars and
+  fissures can disappear when minified. Box/sphere lighting is illustrative,
+  not a claim about the engine's exact lighting or camera.
+
+## Delivery inventory
+
+Paths are relative to this note. Exact PNG byte sizes and hashes are generated
+in `space_validation.json` to avoid a manually maintained size inventory.
+
+| File | Dimensions / mode | Description |
+| --- | --- | --- |
+| `planet_terran.png` | 128x64 RGB | Olive continents, teal shelf seas, dry interiors and cream polar ice. |
+| `planet_desert.png` | 128x64 RGB | Ochre dune belts, terracotta basins, cool rock and pale salt poles. |
+| `planet_ice.png` | 128x64 RGB | Pale ice provinces with curved, partly frost-covered blue fractures. |
+| `planet_lava.png` | 128x64 RGB | Charcoal crust with curved terracotta, orange and warm gold rifts. |
+| `planet_barren.png` | 128x64 RGB | Muted stone provinces and twelve spherical impact craters. |
+| `planet_gas_a.png` | 128x64 RGB | Cream, ochre and dusty rose gas bands with oval storms. |
+| `planet_gas_b.png` | 128x64 RGB | Slate, teal and cream bands with violet storm eyes. |
+| `planet_ocean.png` | 128x64 RGB | Deep ocean, teal shallows, a small sand island and polar ice. |
+| `ring.png` | 128x8 RGBA | Transparent radial bands with a clear division; U angle, V radius. |
+| `hull_light.png` | 32x32 RGB | Warm light metal, quiet panel joints, rivets and small service plates. |
+| `hull_dark.png` | 32x32 RGB | Slate metal sharing the light hull's panel/deck layout. |
+| `hull_lights.png` | 32x32 RGB | Dark hull, five window strips, 2x2 windows and 6-7-texel deck pitch. |
+| `solar.png` | 32x16 RGB | Indigo cells, fine joints, thin steel busbar and connectors. |
+| `starfield.png` | 128x128 RGB | Navy sky, faint dust, 157 one-pixel and four 2x2 stars. |
+| `nebula_a.png` | 128x128 RGBA | Teal branching clouds and wisps with three visible ink/alpha levels. |
+| `nebula_b.png` | 128x128 RGBA | Dusty violet/rose clouds and wisps with three visible ink/alpha levels. |
+
+## Review and support files
+
+For **each of the sixteen delivery basenames above**, the generator writes:
+
+- `review_<basename>.png`: the entire texture at x8 beside both reference crops
+  at the same x8 texel scale; alpha shown over a checkerboard.
+- `review_tiled_<basename>.png`: a seamless 3x3 repeat at x4, without seam guides.
+
+The remaining named files are:
+
+| File | Purpose |
+| --- | --- |
+| `review_on_box.png` | Isometric hull/roof and reference comparison at small scale, enlarged, tall and offset-UV views. |
+| `review_spheres.png` | All eight planet maps at four longitudes, preview-only three-step lighting. |
+| `review_sky.png` | Both nebulae composited over the starfield at x4. |
+| `space_validation.json` | Delivery checks, measured hull scale and complete generated PNG manifest with hashes. |
+| `../gen/space_generate.py` | Deterministic generator, review/box compositor and read-only `--check`. |
+| `NOTES-space.md` | Reproduction, polish decisions, validation, inventory and integration limits. |
