@@ -9,7 +9,9 @@ Sheets (4 cells of 48x96 art px at x8 on 1536x1024, like the body guides):
   seat-push-side/front/back   4 push frames, chair-push-* = same with the chair
 Masks per cell: 'prop' (3D prop silhouette), 'front' (prop pixels nearer than the body), 'arm' (right forearm+hand),
 'leg' (right shin+foot) for prosthetics."""
-import numpy as np, json, sys, os
+import numpy as np
+import json, sys, os
+from scipy import ndimage as ndi
 from scipy.optimize import minimize
 import render, model, guide_body as gb
 from render import ramp
@@ -147,8 +149,11 @@ def render_cell(G, d, prop=None, hl=None):
     if prop is not None:
         v, f, fm = prop
         pb = render.downsample(*render.render_layer(v, f, fm, cam)); pm = pb[0] > 0
-        bd = bufs[0][1]; ref = np.median(bd[body_m])
-        front = pm & ((pb[1] < bd) | (~body_m & (pb[1] < ref)))
+        bd = bufs[0][1]
+        # outside the mannequin's silhouette compare with the NEAREST body pixel's depth (a drawn outfit is wider than the
+        # mannequin, so a chair post beside the torso must stay behind it if it is behind the torso there)
+        _, (iy, ix) = ndi.distance_transform_edt(~body_m, return_indices=True)
+        front = pm & np.where(body_m, pb[1] < bd, pb[1] < bd[iy, ix] - .02)
         code, pd, pn = render.composite([bufs[0], pb])
     else: code, pd, pn = bufs[0]
     if hl:                                   # prosthetic guide: the limb to replace is shown in the orange placeholder

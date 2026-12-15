@@ -97,9 +97,13 @@ def drift(img, guide, top=0):
 NECK = {}
 NECK3D = None      # headless-3D neck and reshaped side neck were tried 12-14 and dropped: code-built necks look wrong
 SIDE_NECK = False
-def load_sheet(path, name):
-    """-> list of (mat, tone) per cell, 96x48 each"""
+def load_sheet(path, name, strip_prop=False):
+    """-> list of (mat, tone) per cell, 96x48 each. strip_prop: an outfit drawn on a mobility guide whose prop the image
+    tool left as the orange placeholder (cane-o7 ...): the prop comes from its own sheet, so the placeholder goes."""
     img = np.array(Image.open(path).convert('RGB').resize((1536, 1024), Image.BOX)).astype(int)
+    if strip_prop:
+        r, g, b = img[..., 0], img[..., 1], img[..., 2]
+        img[(r > 190) & (g > 70) & (g < 175) & (b < 90) & (r-g > 60)] = (255, 0, 255)
     gp = f'out/body-guide-{name}.png'
     if not os.path.exists(gp): gp = f'out/mob-guide-{name}.png'
     guide = np.array(Image.open(gp).convert('RGB')).astype(int)
@@ -109,6 +113,25 @@ def load_sheet(path, name):
         med, filled, _ = lattice.sample(img, heads.is_bg, i*WW*K, Y0, WW*K, WH*K, K, (i*WW*K+(nx-24*S)*K+K//2, Y0+(ny-YTOP)*K+K//2), (WH, WW), (nx-24*S, ny-YTOP))
         mat, tone = classify(med.reshape(-1, 3)); mat = mat.reshape(WH, WW); tone = tone.reshape(WH, WW)
         mat[~filled] = 0
+        if strip_prop and f'{name}/{i}/prop' in MOBM:      # the placeholder's outline: dark pixels in the prop zone that
+            zone = ndi.binary_dilation(np.kron(MOBM[f'{name}/{i}/prop'], np.ones((S, S), np.uint8)) > 0, np.ones((3, 3)), iterations=2*S)
+            near = ndi.binary_dilation((mat > 0) & (mat != 9), np.ones((3, 3)), iterations=S)   # outline nothing else
+            mat[zone & (mat == 9) & ~near] = 0
+            sk = np.nonzero((zone & (mat == 1)).any(1))[0]          # below the hand on the cane: thin upright strips
+            y0s = sk.max()+1 if len(sk) else 0                       # (placeholder shading, its outline) go
+            for y in range(y0s, mat.shape[0]):
+                row = mat[y] > 0; x = 0
+                while x < len(row):
+                    if not row[x]: x += 1; continue
+                    e = x
+                    while e < len(row) and row[e]: e += 1
+                    if e-x <= 3*S and zone[y, x:e].all(): mat[y, x:e] = 0
+                    x = e
+            for _ in range(2):                             # and specks of anything left in the zone, cut off by the above
+                lab, n = ndi.label(mat > 0, structure=np.ones((3, 3)))
+                if n < 2: break
+                sz = ndi.sum(mat > 0, lab, range(1, n+1)); big = np.argmax(sz)+1
+                mat[(lab != big) & (lab > 0) & zone] = 0
         mat = despeckle(mat)
         lum = med.mean(2)
         for _ in range(3):      # far-side skin drawn greyish: dull grey next to skin is skin in shadow
@@ -317,7 +340,13 @@ def load_prop(path, name, kind):
         up = lambda a: np.kron(a, np.ones((S, S), np.uint8)) > 0
         pm = up(MOBM[f'{name}/{i}/{key}'])
         zone = ndi.binary_dilation(pm, np.ones((3, 3)), iterations=2*S)
+        if kind == 'arm':                          # a frame where the tool painted the hand as skin or the rod grey:
+            mat = mat.copy(); tone = tone.copy()   # inside the forearm itself it is all metal
+            inner = ndi.binary_dilation(pm, np.ones((3, 3)), iterations=S) & np.isin(mat, (1, 8))
+            mat[inner] = 7
         p = zone & (mat > 0) & (mat != 1)          # the mannequin's own skin is not part of the prop
+        if kind == 'arm':                          # nothing above the elbow: the upper arm stays the outfit's sleeve
+            p[:np.nonzero(pm.any(1))[0].min()+S] = False
         core = p & (mat != 9)                      # outlines only where they touch the prop's own colours
         p = core | (p & (mat == 9) & ndi.binary_dilation(core, np.ones((3, 3)), iterations=S))
         lab, n = ndi.label(p, structure=np.ones((3, 3)))
@@ -329,6 +358,8 @@ def load_prop(path, name, kind):
         bk = p & ~fr
         def lay(m): return (np.where(m, mat, 0), np.where(m, tone, 0))
         cut = None
+        if kind == 'arm':      # the body's own forearm skin under the prosthesis goes (cloth stays, see figure())
+            cut = np.zeros((128*S, 96*S), bool); cut[YTOP:YTOP+WH, 24*S:72*S] = ndi.binary_dilation(pm, np.ones((3, 3)), iterations=S)
         if kind == 'peg':      # the leg below the knee is gone: drop body pixels under the 3D shin+foot (2 px margin)
             cut = np.zeros((128*S, 96*S), bool)
             rows = np.nonzero(pm.any(1))[0]; lm = ndi.binary_dilation(pm, np.ones((3, 3)), iterations=S); lm[:rows.min()+3*S] = False
@@ -339,8 +370,23 @@ def load_prop(path, name, kind):
 def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()):
     img = colour_body(cell, pal)
     for pr in props:
-        if pr.get('cut') is not None and not pr.get('covered'):     # 'covered': a long skirt hides the leg, keep it
+        if pr.get('cut') is not None and pr['kind'] == 'arm':
+            fm = np.zeros(img.shape[:2], np.uint8); fm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]
+            img[pr['cut'] & (fm == 1)] = 0
+        elif pr.get('cut') is not None and not pr.get('covered'):     # 'covered': a long skirt hides the leg, keep it
             img[pr['cut']] = 0
+            # the drawn boot/leg is wider than the 3D shin: its outline survives the cut as loose dark strokes. Around
+            # the cut keep only dark pixels that still outline something, and drop small pieces cut off from the body.
+            fm = np.zeros(img.shape[:2], np.uint8); fm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]; fm[pr['cut']] = 0
+            zone = ndi.binary_dilation(pr['cut'], np.ones((3, 3)), iterations=4*S)
+            near = ndi.binary_dilation((fm > 0) & (fm != 9), np.ones((3, 3)), iterations=S)
+            img[zone & (fm == 9) & ~near] = 0
+            alive = img[..., 3] > 0
+            lab, n = ndi.label(alive, structure=np.ones((3, 3)))
+            if n > 1:
+                sz = ndi.sum(alive, lab, range(1, n+1))
+                for j in range(n):
+                    if sz[j] < 24*S*S and (zone & (lab == j+1)).any(): img[lab == j+1] = 0
         if pr['back'][0].any():
             bk = colour_body(pr['back'], pal); m = (img[..., 3] == 0) & (bk[..., 3] > 0); img[m] = bk[m]
     if breath:                                   # chest and shoulders sink 1 px, the waist takes it up

@@ -81,6 +81,19 @@ if __name__ == '__main__':
                 if lk[3] in BODY_ALT and rnd.random() < .45: lk = lk[:3] + (rnd.choice(BODY_ALT[lk[3]]),) + lk[4:]   # other body shapes
             if lk[:2]+(lk[4],) not in seen: break
         seen.add(lk[:2]+(lk[4],)); looks.append(lk)
+    # mobility (r40): a few adults use a cane, a wheelchair, a peg leg or a metal arm
+    MOB = []
+    if has_o('cane-o2') and has_o('cane-o7'): MOB += [('cane', 'cane-o7', 'cane-o2')]
+    if has_o('seat-o3') and has_o('seat-o4'): MOB += [('chair', 'seat-o3', 'seat-o4')]
+    MOB += [('peg', None, 'o4'), ('peg', None, 'o9'), ('arm', 'o6', 'o2')]
+    props = {}
+    for j, (kind, wo_, mo_) in enumerate(MOB):
+        n = 3 + j*7
+        while n < len(looks) and (looks[n][5] or n in props or (wo_ if looks[n][0] in T.WF else mo_) is None): n += 1   # human looks only
+        if n >= len(looks): break
+        fn, hn, bn, o, orns, race = looks[n]; woman = fn in T.WF
+        o2 = wo_ if woman else mo_
+        looks[n] = (fn, hn, bn, o2, orns, race); props[n] = [r34.prop(kind)]
     for n in range(NK):
         kf = T.KF[n % 2]; looks.append((kf, next(kh), None, ('k1', 'k2')[n % 2] if kf == 'kb' else 'k1', (), None))
     ROWS = -(-(N+NK)//COLS)
@@ -92,9 +105,9 @@ if __name__ == '__main__':
         skin = rnd.choice(RACES[race][3]) if race else rnd.choice(NAT[1:])
         p = pal(skin, ha, ma, rnd.choice([c for c in SEC if c != ma]), rnd.choice(ACC), lea=rnd.choice(LEA))
         if race and RACES[race][4]: p[13] = ramp(rnd.choice(RACES[race][4]))
-        r34.CH['_f'] = dict(head=h, o=o, p=p, eye=rnd.choice(EYE))
+        r34.CH['_f'] = dict(head=h, o=o, p=p, eye=rnd.choice(EYE), props=props.get(n, ()))
         oy, ox = (n//COLS)*768, (n % COLS)*1344
-        A[oy:oy+768, ox:ox+1344] = T.atlas('_f'); used.append((race, h, o))
+        A[oy:oy+768, ox:ox+1344] = T.atlas('_f'); used.append((race, h, o, [k for k, *_ in MOB if props.get(n) and r34.prop(k) is props[n][0]]))
     Image.fromarray(A).save(f'{dst}/folk.png'); print(A.shape); [print(u) for u in used]
     fr = np.concatenate([A[(n//COLS)*768:(n//COLS)*768+256, (n % COLS)*1344:(n % COLS)*1344+192] for n in range(N+NK)], 1)
     k = -(-fr.shape[1]//(192*13)); w = -(-fr.shape[1]//k)//192*192+192

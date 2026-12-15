@@ -50,8 +50,9 @@ for f in sorted(os.listdir('codex39b')) if os.path.exists('codex39b') else []:  
 for f in sorted(os.listdir('codex40')) if os.path.exists('codex40') else []:        # r40 mobility outfits: cane-<id>-*, seat-<id>-*
     if not f.endswith('.png') or f.count('-') < 2 or f.split('-')[0] not in ('cane', 'seat'): continue
     pose, oid, sh = f[:-4].split('-', 2)
+    if oid in ('walk2', 'push', 'stand'): continue          # prop-only sheets (cane-walk2-side.png ...): r34.prop()
     s = sh.replace('walk2-', 'walk-').replace('push-', 'walk-')
-    B[(f'{pose}-{oid}', s)], dr = bodies.load_sheet('codex40/'+f, f'{pose}-{sh.replace("walk2-", "walk-")}'); print(pose, oid, s, 'drift', dr)
+    B[(f'{pose}-{oid}', s)], dr = bodies.load_sheet('codex40/'+f, f'{pose}-{sh.replace("walk2-", "walk-")}', strip_prop=(pose == 'cane')); print(pose, oid, s, 'drift', dr)
 PROPS = {}
 def prop(kind, pose=None):
     """r40 mobility prop layers for every sheet: {sheet: [cell dicts]}; pose = guide family the props were drawn on"""
