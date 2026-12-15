@@ -667,8 +667,20 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
             if len(cols):
                 L, R = max(0, npx[0]-8*S)+cols.min(), max(0, npx[0]-8*S)+cols.max()
                 bot = npx[1]+int(np.nonzero(band.any(1))[0].max())
-                for x in list(range(max(0, npx[0]-12*S), L)) + list(range(R+1, min(img.shape[1], npx[0]+12*S))):
+                # per row the head's own span (QC r42: the band-wide span took the JAW's width, so a broad body neck
+                # stayed jaw-wide under a narrower head neck = a flare and step under the jaw corners)
+                span = {}
+                for r in range(npx[1]-6*S, min(img.shape[0], npx[1]+16*S)):
+                    if r <= bot and hm[r, npx[0]]:
+                        a = npx[0]
+                        while a-1 >= 0 and hm[r, a-1]: a -= 1
+                        b = npx[0]
+                        while b+1 < hm.shape[1] and hm[r, b+1]: b += 1
+                        span[r] = (a, b)
+                    else: span[r] = span.get(r-1, (L, R)) if r > bot else (L, R)
+                for x in range(max(0, npx[0]-12*S), min(img.shape[1], npx[0]+12*S)):
                     for r in range(npx[1]-6*S, min(img.shape[0], npx[1]+16*S)):
+                        if span[r][0] <= x <= span[r][1]: continue
                         if fmw[r, x] not in (0, 1, 9): break
                         if fmw[r, x] in (1, 9) and not hm[r, x]:
                             row = fmw[r, max(0, x-20*S):x+20*S+1]; c = ~np.isin(row, (0, 1, 9)); k = min(x, 20*S)
@@ -676,6 +688,7 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
                             img[r, x] = 0
                 # below the head's neck the body's neck carries on in the head's columns: give it side outlines where
                 # its old (wider) outline went
+                L, R = span[bot]
                 for r in range(bot+1, min(img.shape[0], npx[1]+16*S)):
                     for xe, xi in ((L, L+1), (R, R-1)):
                         if img[r, xe, 3] > 0 and fmw[r, xe] in (1, 9) and img[r, xe-1 if xe == L else xe+1, 3] == 0:
