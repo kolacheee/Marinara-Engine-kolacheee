@@ -568,7 +568,10 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
                 for j in range(n):
                     if sz[j] < 24*S*S and (zone & (lab == j+1)).any(): img[lab == j+1] = 0
         if pr['back'][0].any():
-            bk = colour_body(pr['back'], {**pal, **pr.get('pal', {})}); m = (img[..., 3] == 0) & (bk[..., 3] > 0); img[m] = bk[m]
+            bk = colour_body(pr['back'], {**pal, **pr.get('pal', {})}); m = (img[..., 3] == 0) & (bk[..., 3] > 0)
+            if pr['kind'] == 'chair' and d == 'front':   # QC r41: push handles behind the head poked out beside the hair
+                m[:npx[1]+S] = False                      # like headphones; seen from the front they hide behind head and hair
+            img[m] = bk[m]
     if breath:                                   # chest and shoulders sink 1 px, the waist takes it up
         HIP = npx[1]+(16 if npx[1] < 75*S else 10)*S; img[S:HIP+S] = img[0:HIP].copy()
     hh = sway_head(head[d], sway)
