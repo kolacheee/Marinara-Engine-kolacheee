@@ -681,6 +681,22 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
                 for w_ in (1, 2):
                     if fmw[r, x-1] == 1 and fmw[r, x+w_] == 1 and (fmw[r, x:x+w_] == 9).all() and not hm[r, x-1]:
                         img[r, x:x+w_] = img[r, x-1]; break
+    if head.get('_neck') and d != 'back':
+        # (cloud, same pin, close-up check) under the jaw corners the jaw's bottom outline ends in short dark runs where
+        # the head's own neck used to start; with the neck carried out wide they float as two dark ticks inside the neck.
+        # A dark run of <= 3 px in the first rows under the jaw with light skin on both ends takes the skin outside it.
+        sk = set(tuple(c) for c in pal[1][1:])
+        def light(y, x): return img[y, x, 3] > 0 and tuple(img[y, x, :3]) in sk
+        for r in range(npx[1], min(img.shape[0], npx[1]+4*S)):
+            x = max(2, npx[0]-12*S)
+            while x < min(img.shape[1]-4, npx[0]+12*S):
+                if hcw[r, x] == 9 and light(r, x-1):
+                    e = x
+                    while e < x+4 and hcw[r, e+1] == 9: e += 1
+                    if light(r, e+1): img[r, x:e+1] = img[r, x-1] if abs(x-npx[0]) > abs(e-npx[0]) else img[r, e+1]
+                    elif img[r, e+1, 3] == 0 and e > x: img[r, x:e] = img[r, x-1]     # run ends at the silhouette: keep its edge pixel
+                    x = e+1
+                else: x += 1
     for x in ([] if head.get('_neck') else range(max(0, npx[0]-7), min(img.shape[1], npx[0]+8))):
         ys = np.nonzero(hm[npx[1]-4*S:npx[1]+8*S, x])[0]
         if not len(ys): continue
