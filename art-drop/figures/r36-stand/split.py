@@ -125,7 +125,8 @@ def combine(f, h, b=None, orns=()):
         cls = np.where(fill, 2, cls); tone = np.where(fill, 0, tone)
         # see-through slits between the face edge and hair beside it (hair drawn round a slightly wider head): hair in shadow
         if v != 'back':
-            for y in range(heads.AY-38, heads.AY+2):
+            hrows = np.nonzero(np.isin(hc, (2, 5)).any(1))[0]
+            for y in range(heads.AY-38, max(heads.AY+2, (hrows.max()+1) if len(hrows) else 0)):
                 occ = cls[y] > 0; xs = np.nonzero(occ)[0]
                 if len(xs) < 2: continue
                 x = xs.min()
@@ -133,7 +134,9 @@ def combine(f, h, b=None, orns=()):
                     if occ[x]: x += 1; continue
                     x1 = x
                     while not occ[x1]: x1 += 1
-                    if x1-x <= 5 and (cls[y, x-1] in (2, 5, 9) or cls[y, x1] in (2, 5, 9)) and (cls[y, x-1] in (2, 5) or cls[y, x1] in (2, 5) or True):
+                    # under the jaw a curtain of hair hangs beside the neck: the gap between them is hair behind the neck
+                    lim = 5 if y <= heads.AY+2 else 12
+                    if x1-x <= lim and (cls[y, x-1] in (2, 5, 9) or cls[y, x1] in (2, 5, 9)) and (y <= heads.AY+2 or (np.isin(hc[y, :x], (2, 5)).any() and np.isin(hc[y, x1:], (2, 5)).any())):
                         cls[y, x:x1] = 2; tone[y, x:x1] = 0; fill[y, x:x1] = True
                     x = x1
         # specks of skin showing through small holes in the hair become hair

@@ -115,9 +115,9 @@ def neck_specks(mat, tone, cx, py):
     comps = []
     for kk in (3, 4, 5, 6, 7):
         lab, n = ndi.label(sub == kk, structure=np.ones((3, 3)))
-        comps += [lab == j for j in range(1, n+1)]
-    for c in comps:
-        if c.sum() > 8*S: continue
+        comps += [(kk, lab == j) for j in range(1, n+1)]
+    for kk, c in comps:      # main / second flecks may be bigger; accent and metal pieces in skin can be jewellery
+        if c.sum() > (12*S if kk in (3, 4) else 8*S): continue
         ring = ndi.binary_dilation(c, np.ones((3, 3))) & ~c
         vals = sub[ring]
         if not len(vals) or np.isin(vals, (0, 1, 8, 9)).mean() < .6: continue
