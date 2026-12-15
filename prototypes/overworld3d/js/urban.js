@@ -11,7 +11,15 @@ const KINDS = new Set(['city', 'slums', 'industry']);
 export function prepare(W) {
   const ST = STYLES[styleOf(W.data.family)]; W.urb = new Uint8Array(W.UW * W.UH); W.urbBlocks = [];
   if (!ST?.urbanBlock) return;
-  const unitKind = (ux, uz) => { const x = ux + .5, z = uz + .5, k = W.lookName(x, z); if (!KINDS.has(k) || W.own[uz * W.UW + ux] >= 0 || W.isWater(x, z) || W.riverDist(x, z) < .5) return null; return k; };
+  const byIdx = new Map((W.settlements || []).map((s) => [s.index, s]));
+  const inRect = (x, z, r, pad) => { const ca = Math.cos(r.ang), sa = Math.sin(r.ang), dx = x - r.x, dz = z - r.z, u = dx * ca + dz * sa, v = -dx * sa + dz * ca; return Math.abs(u) <= r.w / 2 + pad && Math.abs(v) <= r.d / 2 + pad; };
+  const unitKind = (ux, uz) => { const x = ux + .5, z = uz + .5, o = W.own[uz * W.UW + ux];
+    if (W.isWater(x, z) || W.riverDist(x, z) < .5) return null;
+    if (o >= 0) {   // a grid-built town (cyberpunk): its units become city blocks, round its square and landmarks
+      const s = byIdx.get(o); if (!ST.gridTown || !s?.plan) return null; const P = s.plan;
+      for (const [cx, cz] of [[ux, uz], [ux + 1, uz], [ux, uz + 1], [ux + 1, uz + 1], [x, z]]) if (Math.hypot(cx - P.M[0], cz - P.M[1]) < P.plazaR + .35 || P.reserved.some((r) => inRect(cx, cz, r, .25))) return null;
+      return s.rank >= 2 ? 'city' : s.rank === 1 ? 'city' : 'slums'; }
+    const k = W.lookName(x, z); return KINDS.has(k) ? k : null; };
   for (let bz = 2; bz < W.UH - 3; bz += 2) for (let bx = 2; bx < W.UW - 3; bx += 2) {
     const ks = [unitKind(bx, bz), unitKind(bx + 1, bz), unitKind(bx, bz + 1), unitKind(bx + 1, bz + 1)];
     if (ks.some((k) => !k)) continue;
@@ -20,7 +28,7 @@ export function prepare(W) {
       const x = (i + .5) / S, z = (j + .5) / S, fx = x % 2, fz = z % 2, d = Math.min(fx, 2 - fx, fz, 2 - fz);
       W.street[j * W.NW + i] = Math.min(W.street[j * W.NW + i], d < .45 ? d : 3.85); }
     const cx = bx + 1, cz = bz + 1;
-    if (W.roadDist(cx, cz) < 1.15) continue;
+    if (W.roadDist(cx, cz) < (W.own[bz * W.UW + bx] >= 0 ? .55 : 1.15)) continue;
     for (const [dx, dz] of [[0, 0], [1, 0], [0, 1], [1, 1]]) W.urb[(bz + dz) * W.UW + bx + dx] = 1;
     W.urbBlocks.push({ x: cx, z: cz, kind: ks[0] });
   }
@@ -52,7 +60,10 @@ function skyways(W, K) {
       }
     }
   }
-  const pick = [0, 1].map((ax) => runs.filter((r) => r.axis === ax).sort((p, q) => (q.b - q.a) - (p.b - p.a))[0]).filter(Boolean);
+  const byLen = (ax) => runs.filter((r) => r.axis === ax).sort((p, q) => (q.b - q.a) - (p.b - p.a));
+  const pick = [0, 1].map((ax) => byLen(ax)[0]).filter(Boolean);
+  // a monorail on the next-longest lines (not beside a highway)
+  for (const ax of [0, 1]) { const m = byLen(ax).find((r) => !pick.some((q) => q.axis === r.axis && Math.abs(q.c - r.c) < 6)); if (m) monorail(W, K, m); }
   for (const r of pick) {
     const at = (t) => r.axis ? [r.c, t] : [t, r.c];
     let top = 0; for (let t = r.a; t <= r.b; t += .5) { const [x, z] = at(t); top = Math.max(top, W.heightAt(x, z)); }
@@ -75,4 +86,19 @@ function skyways(W, K) {
       box(K, cf, '#fff0c0!c', .012, .014, .052, s * .062, y + .01, 0); box(K, cf, '#ff3020!c', .012, .014, .052, -s * .062, y + .01, 0); }
     console.log('skyway', r.axis ? 'n-s' : 'e-w', 'at', r.c, r.a, r.b);
   }
+}
+
+function monorail(W, K, r) {
+  const at = (t) => r.axis ? [r.c, t] : [t, r.c], rot = r.axis ? Math.PI / 2 : 0;
+  let top = 0; for (let t = r.a; t <= r.b; t += .5) { const [x, z] = at(t); top = Math.max(top, W.heightAt(x, z)); }
+  const y = top + 2.4; console.log('monorail', r.axis ? 'n-s' : 'e-w', 'at', r.c, r.a, r.b);
+  const seg = (t0, t1, key, w, h, dy) => { const [x0, z0] = at(t0), [x1, z1] = at(t1); box(K, new Frame((x0 + x1) / 2, 0, (z0 + z1) / 2, rot), key, Math.abs(t1 - t0), h, w, 0, y + dy, 0); };
+  seg(r.a, r.b, '#9aa4b4', .09, .08, -.08);
+  for (let t = r.a + .2; t < r.b - .2; t += .5) seg(t, t + .1, '#5affc0!c', .1, .01, -.085);
+  for (let t = r.a + .6; t < r.b; t += 1.9) { const [x, z] = at(t), g = W.heightAt(x, z);
+    box(K, new Frame(x, 0, z, 0), '#6a7080', .08, y - .08 - g + .1, .08, 0, g - .1, 0); box(K, new Frame(x, 0, z, rot), '#6a7080', .1, .05, .26, 0, y - .13, 0); }
+  // a train: three cars with a lit window strip
+  const R = rng(r.c * 977 + W.seed), t0 = r.a + 1 + R() * Math.max(1, r.b - r.a - 4);
+  for (let i = 0; i < 3; i++) { const [x, z] = at(t0 + i * .5), F = new Frame(x, 0, z, rot);
+    box(K, F, '#e8ecf0', .46, .13, .13, 0, y, 0); for (const s of [-1, 1]) box(K, F, '#7affff!c', .38, .03, .005, 0, y + .07, s * .066); }
 }

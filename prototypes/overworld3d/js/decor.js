@@ -59,10 +59,21 @@ function merlons(K, F, w, d, x, y, z) {
 }
 
 // ---- walls round a town: the footprint's outline, smoothed and set in, towers along it, gates where streets cross
-function outline(W, s, inset) {
-  const own = W.own, UW = W.UW, idx = s.index, inS = (x, z) => own[z * UW + x] === idx;
+function outline(W, s, inset, square = false) {
+  const own = W.own, UW = W.UW, idx = s.index;
+  // drop one-unit arms (units with at most one footprint neighbour), so the wall doesn't run out round a spur
+  const keep = new Set(s.units.map(([x, z]) => x + ',' + z));
+  for (let it = 0; it < 4; it++) for (const k of [...keep]) { const [x, z] = k.split(',').map(Number);
+    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dz]) => keep.has((x + dx) + ',' + (z + dz))).length <= 1) keep.delete(k); }
+  const inS = (x, z) => keep.has(x + ',' + z) && own[z * UW + x] === idx;
+  if (square) {   // eastern towns: one rectangle, if it hugs the footprint and holds no water or other town
+    let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const k of keep) { const [x, z] = k.split(',').map(Number); x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x + 1); z1 = Math.max(z1, z + 1); }
+    let ok = keep.size >= (x1 - x0) * (z1 - z0) * .72;
+    for (let z = z0; ok && z < z1; z++) for (let x = x0; x < x1; x++) { const o2 = own[z * UW + x]; if ((o2 >= 0 && o2 !== idx) || W.isWater(x + .5, z + .5)) { ok = false; break; } }
+    if (ok) { const i = inset + .1, R = [[x0 + i, z0 + i], [x1 - i, z0 + i], [x1 - i, z1 - i], [x0 + i, z1 - i]]; s._square = [x0, z0, x1, z1]; return R; }
+  }
   const edges = new Map();
-  for (const [x, z] of s.units) {
+  for (const k of keep) { const [x, z] = k.split(',').map(Number);
     if (!inS(x, z - 1)) edges.set(`${x},${z}`, [x + 1, z]);            // north edge, west->east
     if (!inS(x + 1, z)) edges.set(`${x + 1},${z}`, [x + 1, z + 1]);
     if (!inS(x, z + 1)) edges.set(`${x + 1},${z + 1}`, [x, z + 1]);
@@ -75,7 +86,7 @@ function outline(W, s, inset) {
     while (!used.has(cur) && edges.has(cur)) { used.add(cur); const [x, z] = cur.split(',').map(Number); loop.push([x, z]); const nx = edges.get(cur); cur = `${nx[0]},${nx[1]}`; }
     if (loop.length > bestLoop.length) bestLoop = loop; }
   let P = bestLoop;
-  for (let it = 0; it < 3; it++) { const o = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } P = o; }
+  if (!square) for (let it = 0; it < 3; it++) { const o = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } P = o; }
   // inset toward the inside (loop runs with the inside on the right in x-east z-south: normal = (-dz, dx))
   return P.map((p, i) => { const a = P[(i - 1 + P.length) % P.length], b = P[(i + 1) % P.length]; let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l; return [p[0] - tz * inset, p[1] + tx * inset]; });
 }
@@ -86,15 +97,19 @@ function resample(P, step) {
   return out;
 }
 export function walls(W, s, K, o) {
-  const P = resample(outline(W, s, .32), .25), F = new Frame(0, o.y0, 0, 0), n = P.length;
+  const P = resample(outline(W, s, .32, !!o.style?.squareWalls), .25), F = new Frame(0, o.y0, 0, 0), n = P.length;
   if (n < 8) return;
   // gates: where a main street crosses the wall
   const gates = [];
   for (const st of s.plan.streets) { if (!st.main) continue; const end = st.pts[st.pts.length - 1];
     let bi = -1, bd = 9; P.forEach((p, i) => { const d = Math.hypot(p[0] - end[0], p[1] - end[1]); if (d < bd) { bd = d; bi = i; } });
-    // the nearest wall point to the street's run (sample the street)
-    for (const q of st.pts) P.forEach((p, i) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd) { bd = d; bi = i; } });
+    // walking in from the street's outer end, the first place it meets the wall (where it crosses, not where it runs alongside)
+    walk: for (let j = st.pts.length - 1; j > 0; j--) { const [ax, az] = st.pts[j], [bx, bz] = st.pts[j - 1], L = Math.hypot(bx - ax, bz - az);
+      for (let t = 0; t <= L; t += .08) { const qx = ax + (bx - ax) * t / L, qz = az + (bz - az) * t / L;
+        let ci = -1, cd = 9; P.forEach((p, i) => { const d = Math.hypot(p[0] - qx, p[1] - qz); if (d < cd) { cd = d; ci = i; } });
+        if (cd < .3) { bi = ci; bd = cd; break walk; } } }
     if (bi >= 0 && bd < 1.2 && !gates.some((g) => Math.min(Math.abs(g - bi), n - Math.abs(g - bi)) < 6)) gates.push(bi); }
+  s._gates = gates.map((g) => P[g]);
   const nearGate = (i) => gates.some((g) => Math.min(Math.abs(g - i), n - Math.abs(g - i)) <= 2);
   if (o.style?.walls) return o.style.walls(W, s, K, o, P, gates, nearGate);
   const wh = o.rank >= 3 ? .62 : .48, th = .15, key = o.rank >= 3 ? 'wallstone' : 'towerstone';

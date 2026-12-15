@@ -363,7 +363,7 @@ export const STYLES = {
   modern: MODERN,
   neon: CYBER,
   eastern: {
-    name: 'eastern', roofs: () => 'roof_etile', house: eHouse, hW: [.46, .46, .44, .42, .42], hD: [.44, .46, .5, .52, .56],
+    name: 'eastern', squareWalls: true, roofs: () => 'roof_etile', house: eHouse, hW: [.46, .46, .44, .42, .42], hD: [.44, .46, .5, .52, .56],
     castle: (K, F, sz, big, rank, winter) => palace(K, F, sz * 1.15, big, rank, winter),
     church: (K, F, w, d, big, rank, winter) => pagoda(K, F, big ? 7 : 5, big ? .5 : .38, winter),
     hall: (K, F, w, d, winter) => eHall(K, F, w, d, winter, true),
