@@ -35,7 +35,7 @@ def sample(img, bg, x0, y0, w, h, p, anchor, out_shape, out_anchor):
             cell = reg[a+m:b-m, c+k:d-k].reshape(-1, 3)
             f = ~bg(cell)
             # edge pixels blended with the magenta backdrop are backdrop too (they came out as orange specks)
-            f &= ~((cell[:, 0] > cell[:, 1]*1.35) & (cell[:, 2] > cell[:, 1]*1.35) & (cell[:, 0]+cell[:, 2] > 200))
+            f &= ~((cell[:, 0] > cell[:, 1]*1.35) & (cell[:, 2] > cell[:, 1]*1.35) & (cell[:, 0]+cell[:, 2] > 200) & (cell[:, 2] > cell[:, 0]*.6) & (cell[:, 0] > cell[:, 2]*.6))   # magenta keeps R ~ B; purple-shaded red cloth does not
             if f.mean() >= .5: nat[j, i] = np.median(cell[f], 0); fl[j, i] = True
     ai = int(np.searchsorted(lx, anchor[0]-x0, 'right')-1); aj = int(np.searchsorted(ly, anchor[1]-y0, 'right')-1)
     H, W = out_shape; out = np.zeros((H, W, 3), int); of = np.zeros((H, W), bool)
