@@ -155,3 +155,51 @@ background: #FF00FF.
 Deliver one complete four-frame BACK walk sheet. Preserve guide heads, whole necks, body silhouette, feet and hands exactly; put the identical muscular smith design on every figure, with clearly moving loose hems and trailing rear waist ties.
 ```
 
+## muscular-o8 walk front, attempt 2
+
+```text
+Use case: identity-preserve. EDIT the supplied muscular walk-front guide in place, adding ONLY outfit o8 smith to all four bodies. Output one 1536x1024 four-frame FRONT walk sprite sheet.
+
+INPUT ROLES:
+Image 1 = bodytypes/body-guide-muscular-walk-front.png, the EDIT TARGET and absolute authority for every body, head, neck, shoulder, arm, bare hand, leg and foot pixel position.
+Image 2 = out/muscular-o8-stand.png, DESIGN reference ONLY: reproduce exactly its outfit pieces, colours, construction, details and their sides. Use the left/front view for front details. Its standing anatomy and lowered hands MUST NOT influence this edit.
+Image 3 = ../r34-outfits/style-ref-r26.png, STYLE ONLY: confident crisp flat pixel clusters and readable costume folds. Never copy its characters, clothes, hair, faces or props.
+
+HIGHEST PRIORITY: PIN THE GUIDE. Do not redraw/repose the body to fit clothing. Copy the original bald head and WHOLE neck pixels unchanged. Copy the original bare hand pixels and their contours unchanged. Fit sleeves and wrist guards around the existing arms; never move arms inward or downward. Garment shoulders begin on the guide shoulder line, around y=424, not below it; no artificially long bare neck. Preserve exact leg length, body height and foot locations. Boots wrap around the guide feet; do not extend their sole downwards. Never use a common ground line for both feet.
+
+EXACT GUIDE LANDMARKS, image-pixel coordinates, origin top-left; inclusive last row:
+Four 384-pixel cells, left to right contact / passing / opposite contact / opposite passing.
+Frame 1: BOTH hands end at y=639. Screen-left forward foot sole ends y=863; screen-right back foot sole ends y=879.
+Frame 2: BOTH hands end at y=655. Screen-left lifted foot sole ends y=831; screen-right supporting foot sole ends y=887.
+Frame 3: BOTH hands end at y=639. Screen-left back foot sole ends y=879; screen-right forward foot sole ends y=863.
+Frame 4: BOTH hands end at y=655. Screen-left supporting foot sole ends y=887; screen-right lifted foot sole ends y=831.
+These are the guide's separate sole rows: y=887 is the absolute lower limit, NOT a baseline to which all feet should be lowered. Contact forward feet remain exactly 16 image pixels HIGHER than the other foot, as drawn in the guide. Do not plant both contact feet at one height. Especially do not lower frame 1 or 3 hands by 3-4 art pixels, or lower their forward feet by 3 art pixels. Keep exact original horizontal hand and foot positions too. Original hand endpoints and foot anchoring take precedence over the design reference's anatomy.
+
+OUTFIT, identical in every frame:
+Blue short-sleeved work tunic over the muscular broad shoulders and thick arms; heavy CYAN leather apron with chest bib and a single knee-length front panel; cyan neck straps with the two yellow rectangular bib fittings; broad cyan belt with rectangular yellow front buckle and the same empty cyan tool loops flanking it. Thick cyan wrist guards on forearms ending BEFORE the unchanged bare hands. Sturdy RED trousers tucked into heavy cyan boots. Rolled GREEN cloth close around the base of the neck, with the same knot and short folded ends on SCREEN-RIGHT as image 2's front view. Preserve these sides, the layer order, bib shape, loop arrangement and boot construction. Rear cyan waist ties originate behind the waist as shown in the standing back view; they may peek from the sides when swaying, never new front straps. No new pocket, tool, pouch, glove or ornament. The high blue neckline and green cloth touch the base of the original neck on the CLOTHING side of its boundary, leaving all head and neck skin unchanged.
+
+REAL SECONDARY MOTION: move only loose cloth, never body anchors. Keep chest bib and belt anchored. The heavy apron lower panel, tunic hem and waist ties visibly vary by at least 2-3 ART pixels (16-24 image pixels) between the four frames, with clean broad folds and weight:
+1 contact: apron hem sways LEFT toward trailing leg, lifts over forward knee, drops over back leg.
+2 passing: apron returns to centre and settles; waist-tie tips swing LEFT one phase late.
+3 opposite contact: apron hem sways RIGHT, opposite hem slope and opposite knee lift; ties return through centre.
+4 passing: apron settles near centre with a distinct overshoot contour, at least one hem corner 2-3 art pixels different from frame 2; waist-tie tips swing RIGHT one phase late.
+Do not merely recolour four identical apron rectangles. Preserve the single heavy apron panel; no split coat or skirt redesign. Scarf tips can flick but remain on their correct screen-right side.
+
+DEPTH: follow the guide's darker limbs to identify the far arm and far leg in each frame. Render their clothing, guard and boot one FULL coded palette tone darker than matching near limbs. Preserve original gaps and alternating poses. Each lifted foot must stay attached to its own shin and leg through the foreshortened boot, especially frames 2 and 4; no floating or detached feet.
+
+RENDERING: actual 8x8 image-pixel block grid, each art pixel a solid flat 8x8 square; hard stair-step edges, flat clean clusters, deliberate folds, consistent upper-left light. Near-black #24161f outline and darkest creases. NO antialiasing, blur, gradients, texture, speckle, dithering, stray pixels or sub-grid details. Do not imitate colour noise in the design reference. Uniform exact #FF00FF magenta background. Preserve all figure positions and sizes and all four cells; no recentering, enlargement, crop, grid lines, captions or text. Nothing cut off at cell edges.
+
+ONLY THE CODED COLOUR FAMILIES, dark to light:
+main / trousers RED: #6a1414 #a82424 #d84040 #f08080
+second / tunic BLUE: #14246a #2440a8 #4068d8 #88a8f0
+accent / neck cloth GREEN: #145a1c #249838 #40c858 #90e8a0
+leather / apron, boots, belt, loops, straps, waist ties, wrist guards CYAN: #0c4a52 #168a96 #30bcc8 #88e0e8
+metal / buckles and bib fittings YELLOW: #6a5a0c #b09818 #e0c830 #f8ec90
+white cloth only if present in the existing design: #8a8a94 #b8b8c0 #dcdce0 #f8f8f8
+skin: ONLY existing guide skin colours, unchanged head/neck/hands
+outline / darkest creases: #24161f
+background: #FF00FF
+No invented intermediate shades.
+
+No hair, face, hat, helmet, props, ground or floor shadow. Deliver the FRONT WALK ONLY. Final priority check: original head and whole neck untouched; shoulders on guide shoulder line; hands end y639/655/639/655; feet at their individual guide rows, with higher contact forward feet; unchanged leg length; only loose cloth moves.
+```

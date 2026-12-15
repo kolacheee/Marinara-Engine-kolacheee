@@ -112,3 +112,8 @@ This is the requested raw single attempt with material failures documented, not 
 ## Accepted by the round runner (Claude)
 
 All four sheets attempt 1. Checked by eye against the guides and design reference and measured (check.py: sole row within 2 art px of the guide in every figure, no figure leaving the guide body uncovered beyond the clothing baseline). Independent QC pass: qc/.
+
+
+## Round runner after the independent QC pass (qc/bodies-batch2.md)
+
+All attempt 1 (accept with fixes): stand hands 2 art px low; back walk forward boot planted in frames 3-4 (raise 2-5 art px); side frame 2 clog 2 art px low; 1-px speck at (642,682) in the side walk.

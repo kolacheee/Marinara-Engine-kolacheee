@@ -84,3 +84,8 @@ Raw-copy verification: source and saved PNG bytes match. SHA-256: `e9f94d5626d49
 ## Accepted by the round runner (Claude)
 
 All four sheets attempt 1, checked by eye and measured (check.py: soles within 2 art px of the guide in every figure). curvy-o6 stand leaves about one art px of the guide shoulders uncovered on the outer arm edges (same baseline as the standard o6 reference).
+
+
+## Round runner after the independent QC pass (qc/bodies-batch2.md)
+
+All attempt 1 (accept with fixes): stand hands 2 art px low and shoulders slope at the top of the accepted range (like the o6 reference; owner's call); front walk forward boot planted in frames 1 and 3; back walk head slightly redrawn.

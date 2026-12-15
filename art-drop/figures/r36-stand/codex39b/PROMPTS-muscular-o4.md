@@ -162,3 +162,52 @@ Outline/darkest creases: #24161f.
 Background perfectly flat uniform #FF00FF magenta. No ground, floor, floor shadow, cast shadow behind figures, scenery, lettering or watermark.
 Deliver exactly one four-frame WALK BACK sheet at the original 1536x1024 size.
 ```
+
+
+## muscular-o4 walk front, attempt 2
+
+```text
+Use case: identity-preserve. EDIT IMAGE 1 as a clothing overlay. Produce exactly ONE muscular-o4 WALK FRONT sheet, 1536x1024, four 384-pixel cells in one row. Do not redraw or reposition the mannequin anatomy.
+
+INPUTS:
+1 body-guide-muscular-walk-front.png: EDIT TARGET and absolute authority for every body pixel, pose, scale, placement, silhouette, shoulder line, head, whole neck, arms, hands, legs and feet.
+2 muscular-o4-stand.png: exact OUTFIT DESIGN reference. Copy the front outfit on its leftmost figure, same pieces, colours, construction and sides, fitted to the target poses. Do not copy its standing anatomy or lowered hands.
+3 style-ref-r26.png: STYLE ONLY for hard pixel clusters and readable cloth construction, never its characters, clothes, faces, hair, props or palette.
+
+HIGHEST PRIORITY CORRECTIONS:
+The hands must end EXACTLY where the guide hands end, not 2-3 art pixels lower. Copy their pixels and outlines rather than drawing new hands. Frame 1 and frame 3 hand tips end on y=639; frame 2 and frame 4 hand tips end on y=655. Both arms stay exactly over the guide arms, never inward or down. Sleeves wrap around existing arms.
+Frame 3 legs retain the guide's EXACT length, width, x position and stride: never lengthen the forward leg or shift it left. Its viewer-left sole ends y=879 and viewer-right sole y=863. Match every footprint and ankle in the target.
+There is NO RED VEST FLAP AT EITHER HIP. The red quilted vest is exactly the short belted vest of IMAGE 2, ending above the cyan belt. No red tails, tabs, panels or skirt below the belt. Do not invent flaps to demonstrate cloth motion.
+
+PINNING:
+Keep all four target poses, contact/passing/opposite contact/opposite passing. Keep muscular body contours, broad shoulders, thick arms and thighs. Garment shoulders sit on the guide shoulder line, around y=424, with the neckline close around the BASE of the neck. No extra long bare neck or low/open neckline.
+Copy every HEAD and the WHOLE NECK pixel-for-pixel UNCHANGED from IMAGE 1, including its shading and outlines. Bald, no hair, added face or hat. Preserve all bare hand pixels and their precise endpoints; no gloves or props.
+Boots wrap existing feet, without extending legs or total body height. Target lowest sole limit is y=887, NEVER below. Preserve EACH foot's own height, not a common ground line: frame 1 viewer-left sole y=863, right y=879; frame 2 left y=831, right y=887; frame 3 left y=879, right y=863; frame 4 left y=887, right y=831. In contact frames one foot remains higher exactly as in the guide. Keep each lifted foot continuously attached through its foreshortened shin and ankle, no floating feet or magenta breaks. Keep leg gaps where present. Only loose fabric and straps can move relative to anatomy. Nothing cut off at cell edges.
+
+EXACT O4 DESIGN, ALL FOUR FRAMES:
+Red waist-length sleeveless quilted vest, broad red shoulder panels, large rectangular quilt panels with dark seams, narrow white centre shirt opening. Same panel layout and vest length as design reference, no hip flap.
+White shirt with thick rolled/puffed short sleeves near elbows. Green neckerchief closely around neck BASE, central front knot and two short pointed green ends on chest, never extending into a long scarf.
+Broad cyan leather belt, square yellow front buckle with dark inner square. Cyan wristbands; hands entirely bare.
+Loose blue trousers tucked into cuffed cyan ankle boots with dark soles.
+Doubled nested cyan hanging leather loops attached to wearer's RIGHT hip, VIEWER LEFT in all four front frames. Same attachment, two loops, same approximate lengths, sides and construction. Allow the hand to occlude straps, never move the hand for visibility. No extra pouch, tools, cape, coat tails, apron, armour or accessories.
+
+REAL SECONDARY MOTION WITHOUT INVENTED VEST FLAPS:
+Deform existing neckerchief tips, loose white sleeve cloth and hanging hip loops visibly by 2-3 ART PIXELS = 16-24 image pixels across the cycle. Use clear contour displacement, not just alternate shading. Retain the short belted vest and all attachment points.
+Front-view free cloth follows left/centre/right/centre sway toward the trailing leg: frame 1 loose sleeve and existing shirt folds sway left; frame 2 settle centrally; frame 3 sway right, reversing frame 1; frame 4 settle with slight opposite overshoot. Cloth over a forward knee compresses/lifts while back-leg trouser folds drop, within the pinned leg contour and foot coordinates.
+Green scarf ends and cyan loop free ends lag one frame: neutral in frame 1, viewer-left by 16-24 pixels in frame 2, neutral in frame 3, viewer-right by 16-24 pixels in frame 4. Their attachments remain fixed. Make passing frames visibly different; do not duplicate them. Do not elongate garments.
+Far arm AND far leg, including sleeve/trousers/boot, are one full palette tone darker than near limbs, following the target's dark-limb depth order. Preserve exposed guide skin.
+
+PIXEL STYLE AND EXACT PALETTE:
+Every art pixel is a uniform aligned 8x8 image-pixel block. Hard stair-step edges, flat clean connected clusters, few deliberate folds, consistent upper-left lighting. No antialiasing, gradients, blur, fine texture, mottling, speckle, isolated pixels, dithering or 3D shading. Do not copy noise from references.
+Use ONLY these coded clothing colours:
+red vest #6a1414 #a82424 #d84040 #f08080
+blue trousers #14246a #2440a8 #4068d8 #88a8f0
+green neckerchief #145a1c #249838 #40c858 #90e8a0
+cyan leather belt/wristbands/loops/boots #0c4a52 #168a96 #30bcc8 #88e0e8
+yellow buckle #6a5a0c #b09818 #e0c830 #f8ec90
+white shirt/cuffs #8a8a94 #b8b8c0 #dcdce0 #f8f8f8
+skin ONLY existing guide colours, protected head/neck/hands unchanged.
+Outline/darkest creases exactly #24161f. Background perfectly flat #FF00FF magenta.
+No ground, floor, floor shadow, cast shadow behind figures, scenery, lettering, grid lines, cell borders or watermark. Exactly this single four-frame WALK FRONT sheet.
+```
+

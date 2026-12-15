@@ -154,3 +154,52 @@ Skin: only the original guide's skin colours; head and whole neck untouched.
 Outline: #24161f. Background: perfectly uniform exact #FF00FF magenta, not the slightly varied background of the design reference.
 No props, ground, floor shadow, text, frame labels, borders, grid lines, watermarks or extra figures. Return ONLY the single four-frame BACK WALK sheet.
 ```
+
+
+## heavy-o3 walk side, attempt 2
+
+```text
+Use case: identity-preserve.
+EDIT IMAGE 1 DIRECTLY into ONE 1536x1024 four-frame right-facing SIDE WALK sprite sheet: heavy body wearing outfit o3. This is attempt 2. Preserve the mannequin geometry exactly; dress it in place.
+
+INPUT ROLES:
+Image 1 = body-guide-heavy-walk-side.png, the EDIT TARGET. Absolute authority for canvas, four cells, head and whole neck pixels, shoulders, body proportions, all arms/hands/legs/feet and their exact positions.
+Image 2 = heavy-o3-stand.png, EXACT DESIGN reference on this heavy body. Same pieces, colours, construction and anatomical sides; its middle profile defines this outfit. Do not copy its standing pose.
+Image 3 = style-ref-r26.png, STYLE ONLY: clean deliberate pixel clusters and readable costume detail. Do not copy its characters, clothes, hair, faces or palette.
+Image 4 = rejected heavy-o3-walk2-side-attempt1.png, CLOTH MOTION ONLY. Preserve its very good swinging skirt/apron/bow-tail motion, but NEVER copy its misplaced hands, missing far arm, lowered shoe, head repainting or noisy colours. The edit target remains image 1.
+
+TOP PRIORITY CORRECTIONS:
+Frame 3 MUST show the guide's far forearm and bare hand swinging FORWARD to screen right, emerging from the far sleeve. This is the dark skin diagonal limb beside/in front of the belly, reaching approximately x=1095,y=591 (outline extends to x=1103,y=599) in the full canvas. Reproduce that exact limb, wrist and hand, one full tone darker; do not replace it with a white apron panel, hide it in the apron, or omit it. The near arm hangs down at the guide's position.
+Frame 1 MUST retain the forward near hand at exactly the guide location, around x=304..327,y=592..623 with its existing surrounding outline. Attempt 1 pulled it back by 7 art pixels: do NOT do that. Keep the entire forward forearm and bare hand on the original guide pixels, not beside the waist or against the pouch.
+Frame 2 MUST place shoes directly over the original guide feet. Attempt 1 lowered the shoe 3 art pixels: do NOT do that. No leg, body or boot elongation.
+Copy the target's bald HEAD and WHOLE NECK pixels UNCHANGED in every frame, including edges, outline and skin shading. No hair, face, hat or head details.
+
+ANATOMICAL PINNING:
+Keep all arms, hands, shoulders, body silhouette, legs and feet fixed to image 1. Sleeves wrap around existing arms without moving them inward or downward. Hands end exactly where the guide hands end. Garment shoulders sit on the guide shoulder line, neckline closes snugly at the BASE of the untouched neck; no long bare neck, open neckline or exposed chest.
+Maintain the broad heavy belly, hips and thick torso inside the clothing; no slim or pinched waist. Only loose cloth moves.
+Match each individual foot's exact height, angle, silhouette and sole row from image 1. The requested y=887 sole reference must not cause normalizing the four differing guide poses onto one baseline. Measured full-canvas guide bottom rows are frame 1 y=887, frame 2 y=863, frame 3 y=871, frame 4 y=895. Follow the actual guide pixels. In frame 1 the forward foot ends at y=847 and trailing foot at y=887: preserve this height difference, never plant them on one line. Frame 3 also retains its own guide's unequal foot heights. No longer legs or thicker downward-extending soles. Every lifted shoe remains physically attached to its own leg through ankle/shin, never floating. Far leg and far arm are one full tone darker than near limbs.
+
+EXACT O3 DESIGN, SAME IN ALL FOUR FRAMES:
+Red bodice with three small yellow metal horizontal centre-front fastenings; short white puffed blouse sleeves with white cuff bands; full ankle-length BLUE skirt with broad weighted folds; large WHITE FRONT apron, white waistband and centre-BACK white bow with two hanging ties; short GREEN shoulder shawl broad across upper back, tied with green knot and two short pointed ends at centre front; CYAN leather low shoes; CYAN leather pouch with small yellow fastening on the wearer's RIGHT hip, visible at the near hip in this right-facing profile, with the same cyan strap routing across apron/hips. Copy image 2's layers, lengths, sides and details. No extra accessories. Apron remains cloth, never substitutes for skin forearms/hands. Allow the frame 3 forward far forearm to remain visible where the guide places it.
+
+REAL SECONDARY MOTION:
+Four poses left to right: 1 contact, 2 passing, 3 opposite contact, 4 opposite passing. Retain image 4's strong skirt motion, adapted around image 1's exact limbs.
+Frame 1: blue skirt hem, apron loose edge and white bow tails trail LEFT/back and lift around the stride, with broad folds.
+Frame 2: skirt/apron settle lower and more vertically, narrower; ties lag then drop; a small forward overshoot. Preserve original raised foot and stationary shoe positions.
+Frame 3: skirt/apron trail LEFT again with a distinct folded contour and hem lifted around the other forward knee. Back ties flare; the far forward forearm and hand must remain visible above/along the apron.
+Frame 4: cloth settles nearly vertically with slight RIGHT/forward overshoot, distinct from frame 2.
+Loose cloth contours must visibly differ between all four phases by at least 2-3 art pixels (16-24 image pixels), not merely recoloured folds. Waistband and bow root remain attached, shawl roots remain on the shoulders. Pouch swings slightly with one-phase lag while staying on the same anatomical hip. Maintain the long heavy skirt design, not trousers or a split coat. Do not move anatomy to create cloth motion.
+
+STRICT PIXEL MEDIUM AND PALETTE:
+Every art pixel is a solid aligned 8x8 image-pixel block. Hard stair-step edges, flat clean clusters, intentional broad folds, upper-left lighting. Near-black #24161f outline and darkest creases. No antialiasing, blur, gradients, speckle, dither, grain, texture noise or stray tiny pixels.
+Use ONLY these coded clothing families, dark to light:
+Red main bodice: #6a1414 #a82424 #d84040 #f08080
+Blue second/skirt: #14246a #2440a8 #4068d8 #88a8f0
+Green accent/shawl: #145a1c #249838 #40c858 #90e8a0
+Cyan leather/shoes/pouch/strap: #0c4a52 #168a96 #30bcc8 #88e0e8
+Yellow metal: #6a5a0c #b09818 #e0c830 #f8ec90
+White cloth/sleeves/apron/waistband/bow/ties: #8a8a94 #b8b8c0 #dcdce0 #f8f8f8
+Skin: only the guide skin colours. Copy head and entire neck unchanged.
+Flat uniform exact #FF00FF magenta background. Do not imitate reference-image colour noise.
+All moving cloth and every limb remain completely inside their own 384-pixel-wide cells with magenta clearance, nothing cut off. Hands bare and empty. No props, ground, floor shadows, text, labels, frame lines, watermarks or extra figures. Return ONLY the single four-frame SIDE WALK sheet.
+```

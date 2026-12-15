@@ -77,6 +77,29 @@ Read in full: `../BRIEF10-bodies.md`, `../BRIEF8-outfits.md`, `../BRIEF.md`, `..
 - This is the requested single raw front-walk attempt, not a fully compliant accepted sheet. No other image was generated or altered in this run.
 
 
+### Attempt 2 — walk front
+
+Made exactly ONE built-in image-tool edit call in this run, using the muscular front-walk guide as edit target, `muscular-o8-stand.png` as DESIGN reference and `../../r34-outfits/style-ref-r26.png` as STYLE ONLY. Read all five requested briefs in full. Saved the raw output unchanged as `muscular-o8-walk2-front.png`. No resizing, palette snapping, compositing, cleanup or retry was performed. The exact submitted prompt is appended under `muscular-o8 walk front, attempt 2` in `PROMPTS-muscular-o8.md`. This remains a noncompliant attempt, not an accepted sheet.
+
+Observations and honest weaknesses:
+
+- Four front-facing frames retain the recognizable o8 design: blue short sleeves, cyan apron/belt/empty loops/wrist guards/boots, red trousers, green neck cloth with screen-right ends, and yellow fittings. Hands are bare; no added hair, hat, held props, ground or floor shadow. No visible cell-edge clipping.
+- MOST IMPORTANT: hand pinning still fails in contact frames 1 and 3. A skin-colour threshold in isolated hand regions finds the guide's final skin row at y=631 and output skin at y=652, approximately 21 image pixels / 2.6 art pixels too low on both hands. The guide's inclusive outline endpoint is y=639; generated outlines visually reach about y=660. Passing-frame skin ends at y=652/655 versus guide y=647, about 5-8 image pixels low. Threshold measurements are approximate because the generated image has noisy colours; they are not exact contour registration. Arms/hand shapes are redrawn and the upper-body arm swing is too similar across the frames.
+- Contact forward-foot height is substantially improved: frame 1 screen-left and frame 3 screen-right boot silhouettes end at approximately y=863, matching those guide sole rows. They are visibly higher than the other foot, rather than planted on a common line. However, the opposite contact boots extend to approximately y=885 versus guide y=879 (about 6 image pixels too low). Passing lifted boots end approximately y=831, matching the guide; supporting boots reach approximately y=888 versus guide y=887. These output endpoints use a magenta-exclusion threshold and can include edge noise. Boot widths and contours also differ from the guide, so exact foot pinning still fails. Lifted boots appear connected to their own legs.
+- Apron hems visibly change: opposite diagonals in frames 1 and 3 and distinct contours in frames 2 and 4; several corner displacements clearly exceed 16-24 image pixels. Side tie tips also differ. However, left-centre-right-centre sway relative to body anchors and one-phase tie lag are not rigorously established; frame 4's apron remains strongly sloped rather than simply settling centrally. The apron shape and fold pattern are adapted rather than an exact copy of the standing design.
+- Far-arm and far-leg one-full-tone darkening is not consistently convincing. Several boots/arms use similar brightness, and exact palette-tone separation is not satisfied.
+- Heads remain bald with broadly aligned placement, but head and whole-neck pixels were regenerated. Across four 160x152 crops at x=112+384*i, y=280 through 431, changed RGB pixel counts are 24,318 / 24,315 / 24,317 / 24,318 out of 24,320 per crop. These counts include colour drift as well as contour changes. The green collar changes the neck boundary. Untouched head/neck compliance fails.
+- The shoulders sit near the guide shoulder line, avoiding an obviously long bare neck, but underlying body contours and limb placement are not exactly preserved. Design details such as loops, wrist guards and boots are approximated.
+- Strict flat clusters, 8x8 grid and exact coded colours fail. All 24,576 aligned 8x8 blocks contain multiple RGB colours. The raw PNG has 107,743 unique RGB colours; 1,572,828 of 1,572,864 pixels fall outside the specified palette even when every original guide colour is allowed. Fine colour noise/softened edges remain.
+- The background is visually magenta but is neither flat nor exact #FF00FF: only 9 pixels equal #FF00FF; most frequent RGB is (251, 3, 250), appearing 272,945 times. Exact #24161f outline compliance cannot be claimed.
+
+Verification:
+
+- Dimensions: 1536x1024, matching the guide.
+- Saved PNG bytes compared identical to the tool-generated PNG.
+- SHA-256: `6540337ba79f2078cfef557e1c23d05ce9ffe9c42f7dfc28f5f1a94602349b09`.
+- Only this front sheet was generated in this run. Output remains raw despite the documented failures.
+
 ## walk back
 
 Exactly one built-in image-tool edit attempt was made for this sheet. Saved the raw result unchanged as `muscular-o8-walk2-back.png`; no resizing, palette snapping, cleanup, compositing or retry. The exact submitted prompt is appended to `PROMPTS-muscular-o8.md` under `muscular-o8 walk back, attempt 1`.
@@ -106,3 +129,8 @@ Read in full: `../BRIEF10-bodies.md`, `../BRIEF8-outfits.md`, `../BRIEF.md`, `..
 ## Accepted by the round runner (Claude)
 
 All four sheets attempt 1. Checked by eye against the guides and design reference and measured (check.py: sole row within 2 art px of the guide in every figure, no figure leaving the guide body uncovered beyond the clothing baseline). Independent QC pass: qc/.
+
+
+## Round runner after the independent QC pass (qc/bodies-batch2.md)
+
+Front walk REDONE (attempt 2; attempt 1 had hands 3-4 art px low and a planted forward foot). Remaining fixes: stand hands 2 art px low; back walk forward boot planted in frames 1 and 4; back walk head slightly redrawn; 1-px speck at (859,623) in the back walk.
