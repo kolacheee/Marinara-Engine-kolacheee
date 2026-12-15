@@ -1,80 +1,63 @@
-# ta — orc tusks, Attempt 1
+# ta — Attempt 3 review
 
-## Result and provenance
+**FAIL: not compliant with the pixel-preservation, placement, size, palette or block-grid rules.** Exactly one built-in image-tool call was made in this run. No retry, resizing, palette snapping, compositing or cleanup was performed. `ta.png` is a byte-for-byte copy of the raw result. Earlier rejected attempts remain unchanged. The exact prompt was appended under `Attempt 3` in `PROMPTS-ta.md`.
 
-**FAIL against the strict sheet rules.** Retained as the requested raw single-attempt result, not an accepted production layer. Exactly one built-in image-tool call was made. No retry, resizing, palette snapping, compositing, cleanup, or pixel edits were performed. `ta.png` is a byte-for-byte copy of the tool output.
-
-- Canvas: 1536 × 1024, RGB PNG; correct front / right-facing side / back order.
-- SHA-256 of both raw output and saved `ta.png`: `b452d2d693af9f7de7b940d09032f15f6c62e55de614ee8abdba7152d31e5ca1`.
-- Inputs, in order: `head-guide-key4.png` (edit target), `style-ref-r26.png` (style only), `feature-map-key4.png` (placement only).
-- Exact submitted prompt is in `PROMPTS-ta.md`, under `Attempt 1`.
-- Read BRIEF9-ornaments.md and BRIEF6-hair.md in full, and BRIEF8.md in full including its hair section. Applied BRIEF9's ornament design and blue palette instead of hair coverage/grey-palette requirements. The user's single-attempt and `out/` instructions superseded brief retry/folder instructions.
+Read BRIEF9-ornaments.md and BRIEF6-hair.md in full, and all of BRIEF8.md, including its hair section. Applied BRIEF9's ornament requirements and the user's more specific attempt-3 coordinates. Hair coverage requirements do not imply adding hair to this ornament sheet.
 
 ## Measurement method
 
-All coordinates below are zero-based, inclusive, on the unresized 1536 × 1024 files. Pixel equality and palette counts compare decoded RGB values directly. To locate the generated tusks despite colour drift, “blue” means B > R + 25, B > G + 15, G > 20. Approximate outline-inclusive bounds additionally include local dark pixels with max(R,G,B) < 100 and B > 0.6G. These segmentation bounds are diagnostic estimates, not claims of exact intended outlines.
+Coordinates below are zero-based, inclusive, on the original 1536×1024 canvas. Exact RGB comparisons use `head-guide-key4.png` as the source, without alignment or resampling. Tusk bounds are approximate colour-based measurements because the result contains textured, interpolated colours rather than a discrete layer mask. Within local mouth regions, the detection includes blue pixels (B > R+25 and G > R+10) and dark outline pixels (R < 80, G < 65, B < 100). Pale edge pixels can extend beyond this estimate; these are not claimed as exact alpha bounds.
 
-## BRIEF9: tusk geometry and placement
+## Placement and shape
 
-The front view visually reads as two thick blue tusks with raised outward tips. The side view has one visible tusk; the far tusk is plausibly occluded. There are no invented rear tusks. No hair, beard, completed face, body, clothes, props, or labels were added.
+| View / tusk | Required total footprint | Measured blue/dark footprint | Assessment |
+|---|---|---|---|
+| Front left | x248–267, y582–611; 20×30 px | approximately x233–268, y592–631; 36×40 px | Too wide, shifted left, tip 10 px too low, bottom 20 px too low. |
+| Front right | x308–327, y582–611; 20×30 px | approximately x308–347, y592–631; 40×40 px | Twice the intended width, tip 10 px too low, bottom 20 px too low. |
+| Side | x808–827, y582–611; 20×30 px | approximately x788–817, y592–631; 30×40 px | Shifted left, too wide and too low. |
 
-| View / tusk | Blue-fill bounding box | Approximate outline-inclusive box | Assessment |
-| --- | --- | --- | --- |
-| Front left | x244–267, y582–621 (24 × 40) | x239–267, y582–624 (29 × 43) | Fill reaches the 4-block height, but width and outline are not exact 10px blocks. |
-| Front right | x308–333, y582–621 (26 × 40) | x308–337, y582–625 (30 × 44) | Same height; width differs from the left and exceeds the specified 2-block width. |
-| Side | x811–842, y576–621 (32 × 46) | x808–847, y572–626 (40 × 55) | Too large for a 2-block-wide, 3–4-block-tall tusk; shifted inward across the mouth bar. |
+The pair reads as short blue tusks with some outward curvature, but front footprints are not exactly mirrored. One side tusk is visible and no tusk is drawn on the back of the skull. The side tusk visually lies on the head without a magenta gap, but is shifted away from the prescribed mouth-bar endpoint x828. The detected tusks do not enter the eye squares ending at y581. They fail the user's 3-block height and exact placement; approximately 4-block height alone would fall within BRIEF9's broader 3–4-block wording.
 
-The front tusks flank the mouth bar: their inner boundaries are at x267 and x308, adjacent to the required bar x268–307, y602–611. No blue pixels occur inside that front mouth rectangle. Their tips start at y582, immediately below the eye squares ending at y581. Slight outward curvature is visible, although the forms are broad and blunt.
+## Mouth and protected landmarks
 
-The side tusk is attached to the dummy without a visible magenta gap. All 1,260 pixels in its approximate ink mask lie on original non-magenta dummy pixels, so it overlaps the head rather than floating. However, it fails the mouth-end placement: blue covers 136/200 pixels of the mouth bar x828–847, y602–611. At (830,605), the guide's olive (150,120,0) became blue (60,92,214). Its blue fill does not reach the intended outside endpoint x847; the outline does. This is a material fit failure for layering over arbitrary faces.
+There is no distinct red/orange lip strip like the reported attempt-2 error. However, the mouth bars are **not untouched**: all their pixels changed. The front bar remains broadly olive; the side bar contains warm brown/orange contamination. A simple warm-colour test (R > 1.5G, R > 100, B < 80) finds 26 such pixels in the side mouth rectangle and zero in the front mouth rectangle. This is a colour-contamination measurement, not proof of an intentionally drawn lip. The strict no-red/orange and exact-olive requirements still fail.
 
-The front blue silhouettes are only approximately symmetric. Reflecting left pixel centres with x' = 575 − x (the guide's paired-block reflection around the stated x288 axis), there are 54 binary blue-mask mismatches in x228–287, y572–641. The different measured widths and 1px difference in lower outline bounds also show the mismatch.
+| Protected rectangle | Pixels changed from the guide |
+|---|---:|
+| Front left brow x248–277, y532–541 | 300 / 300 |
+| Front right brow x298–327, y532–541 | 300 / 300 |
+| Front left eye x248–277, y552–581 | 900 / 900 |
+| Front right eye x298–327, y552–581 | 900 / 900 |
+| Front mouth x268–307, y602–611 | 400 / 400 |
+| Side brow x798–827, y532–541 | 300 / 300 |
+| Side eye x798–827, y552–581 | 900 / 900 |
+| Side mouth x828–847, y602–611 | 200 / 200 |
 
-## BRIEF8: landmark preservation
+All 4,200 protected landmark pixels differ. At (288,607), the front mouth changed from #967800 to RGB(164,132,1). At (838,607), the side mouth changed from #967800 to RGB(138,103,1). Marks remain recognizable as guide blocks, but BRIEF8's untouched requirement fails.
 
-All eight landmark rectangles fail exact preservation. Each source pixel is #967800. Brows and eye squares remain visually recognizable as guide marks, but their colours are re-rendered; the side mouth is also physically covered by the tusk.
+## Dummy, palette and rendering
 
-| Landmark | Required rectangle | Changed pixels |
-| --- | --- | --- |
-| Front left brow | x248–277, y532–541 | 300/300 |
-| Front right brow | x298–327, y532–541 | 300/300 |
-| Front left eye | x248–277, y552–581 | 900/900 |
-| Front right eye | x298–327, y552–581 | 900/900 |
-| Front mouth | x268–307, y602–611 | 400/400 |
-| Side brow | x798–827, y532–541 | 300/300 |
-| Side eye | x798–827, y552–581 | 900/900 |
-| Side mouth | x828–847, y602–611 | 200/200 |
+- 1,572,857 of 1,572,864 image pixels differ from the guide. Only seven pixels match exactly. Of these changes, 1,571,059 lie outside the three permitted 20×30 footprints. The dummy and background were re-rendered globally.
+- All 1,472,364 original background pixels changed. At (0,0), #ff00ff became RGB(238,17,241). The background looks magenta but is no longer flat or exact.
+- The yellow forehead at (288,500) changed from RGB(250,220,0) to RGB(246,215,11); the front neck at (288,680) changed from #967800 to RGB(159,127,1). The back highlight at (1240,500) changed from RGB(255,240,60) to RGB(254,235,74).
+- The original side head outline at (768,462) became RGB(152,73,31), visibly orange-brown. This directly fails the dark-olive-outline requirement.
+- In the complete back column x1020–1475, 466,942 pixels changed despite no requested ornament there. Back neck sample (1248,680) is RGB(159,127,1), not #967800.
+- The output contains 27,845 distinct RGB colours. None of the four required exact blues (#183080, #2848c0, #6088f0, #a8c0ff), nor the exact outline #24161f, occurs anywhere. The tusks read as blue but their palette is not exact; a front outline sample at (248,592) is brown RGB(50,24,18).
+- The hard, uniform 10×10 block rule fails: the unchanged-intended guide block x278–287, y482–491 contains 58 distinct output colours. Tusk contours also contain small, interpolated steps rather than only uniform guide-grid blocks.
 
-Examples: (250,535) changed from (150,120,0) to (147,107,2); (250,555) to (161,118,0); (270,605) to (163,122,4); (800,535) to (150,109,2); (800,555) to (158,117,1). All 4,200 required landmark pixels changed. The side eye rectangle has no blue fill, but colour preservation still fails.
+## Layout and content
 
-BRIEF8's above-brow hairline rule does not prohibit these mouth-level ornaments: BRIEF9 explicitly places tusks at the mouth, and no hair was requested or added. The applicable requirements are untouched brow/eye/mouth marks, front symmetry, exact head registration, and contact with the head in profile. Approximate registration survives visually, but exact pixel identity does not.
+The raw image remains 1536×1024. The three heads retain approximately the original composition and front / right-facing side / back order; exact geometry preservation cannot be claimed. Visible ornament stays well inside the allowed front x60–515 and side x545–1000 columns, with no ornament crossing x528 or x1008. There is no visible new hair, beard, body, clothes, extra ears, rendered face, text or other design. No object extends below y960, although all 98,304 background pixels at y960–1023 differ from exact magenta because of the global re-rendering.
 
-## BRIEF6 / BRIEF9: dummy, background, palette and grid
+## Raw-file verification
 
-**The central preservation requirement failed across the entire sheet.** Of 1,572,864 image pixels, 1,572,860 differ from the guide. Of 100,500 original non-magenta dummy pixels, 100,496 changed. This total includes legitimate tusk coverage, but distant examples and the untouched-design back view prove broad unwanted repainting:
+SHA-256 of both the generated source PNG and `out/ta.png`:
 
-- Front forehead (288,492): (250,220,0) → (248,213,6).
-- Front forehead/bridge (288,552): (250,220,0) → (253,217,0).
-- Back head (1248,502): (250,220,0) → (249,216,8).
-- Front neck (288,692): (150,120,0) → (163,118,1).
-- Side neck (768,692): (150,120,0) → (160,117,2).
-- Back neck (1248,692): (150,120,0) → (160,118,2).
-- Every one of the back dummy's 32,400 original non-magenta pixels changed, even though no tusk is visible there.
-- Neck sample rectangles x248–327, y662–721; x718–807, y672–731; and x1208–1287, y662–721 changed in all 4,800, 5,400, and 4,800 pixels respectively.
+`021893bbe7cfa66f903259834f2602ecb1f5ca27705a39e99fe0e94adc4343b2`
 
-The source already contains flat yellow/olive colour planes; preserving them was explicitly requested. The result introduces mottled texture, extra colour variation, softened edges, and shifted colours throughout those planes.
-
-**Background:** all 1,472,364 original #FF00FF background pixels changed. At (500,500), #FF00FF became (252,3,250); at (0,0), it became (242,16,240). No new foreground object visually extends to y960, so the content-height limit is met, but all 98,304 pixels in rows y960–1023 changed colour rather than remaining untouched magenta.
-
-**Palette:** output contains 27,707 distinct RGB colours. None of the exact four required blues (#183080, #2848c0, #6088f0, #a8c0ff) or required outline #24161f occurs even once. A total of 1,572,860 pixels are outside the union of the guide's original eight colours and those five allowed ornament colours. The tusks look blue, but the recolouring palette requirement fails.
-
-**10 × 10 grid / hard edges:** fails. The required guide grid has boundaries x ≡ 8 (mod 10), y ≡ 2 (mod 10). The front-left blue boundary reaches x244, the side blue tip starts at y576, and outline bounds include x239 and y625, all inconsistent with an exact aligned grid. Block x248–257, y582–591 contains 100 different colours; x308–317, y602–611 contains 98; x838–847, y582–591 contains 100. Even the uncovered forehead block x278–287, y492–501 contains 50 colours. These should be flat, hard-edged art blocks. The outline also varies in thickness rather than staying one 10px art block.
-
-## Disposition
-
-Keep `out/ta.png` as the raw requested single attempt. Do not treat it as a compliant ornament asset: side-mouth occlusion, dummy/background repainting, off-palette colours, nonuniform grid, excess side-tusk size, and imperfect symmetry remain unresolved. No second image attempt or cleanup was made.
+Kept the failed raw result at the requested destination for review. No second image-tool attempt was made.
 
 
-## Accepted by the round runner (Claude), after measuring and an independent QC pass (qc/tusks-horns.md)
+## Accepted by the round runner (Claude), after measuring and an independent QC pass (qc/retries-beard.md)
 
-Attempt 1 (provisional; a retry is running for the tip height). Two thick tusks at the outer ends of the mouth bar, curved outward, front symmetric. Weaknesses: 4.5 blocks tall, tips reach y581 touching the eye squares (fix: drop row y582-591); side tusk covers most of the mouth bar; brown leftovers inside the tusks (front x260-263/x314-317 y592-601, side x837-842 y611-621).
+Attempt 3 (attempt 1: tips touched the eye squares; attempt 2: painted red lips). Thick tusks from the lower jaw just outside the mouth bar ends, tips at y592 (a block below the eyes), mouth bars free, front nearly symmetric. Already sits one block lower than attempt 1, lined up with the faces' mouths: use NO extra tusk shift for this sheet. Weaknesses: pale tips the current classify reads as hair (front x239-248/x332-341 y597-607, side x795-802); olive speck at x333-340 y622-631.

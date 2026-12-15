@@ -83,3 +83,8 @@ Scope is otherwise visually restrained: two front fangs, one visible profile fan
 ## Accepted by the round runner (Claude), after measuring and an independent QC pass (qc/tusks-horns.md)
 
 Attempt 1 (provisional; a retry is running for the colour). 1x2-block fangs exactly at the mouth-bar ends, front symmetric. Weaknesses: colour drifted to lavender/purple (#8878e8/#c8b8f8) instead of the blue family; thin brown-black outline that the side fang loses after keying.
+
+
+## Round runner (Claude): attempt 1 is KEPT over attempt 2 (rejected/tb-attempt2.png)
+
+Attempt 2 turned blue but its fangs are half the size and the current integrator drops its left fang. Attempt 1 has the exact shape and position; it only needs recolouring to the blue family (top block #a8c0ff, lower block #6088f0, outline #24161f; fangs at front x258-270 and x304-317, side x817-829). See qc/retries-beard.md.
