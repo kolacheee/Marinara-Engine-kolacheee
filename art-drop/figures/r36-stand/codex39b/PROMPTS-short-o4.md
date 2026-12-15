@@ -178,3 +178,49 @@ No ground, floor, floor shadow, cast shadow, text, frame labels, grid lines, bor
 
 Return ONE complete edited four-frame walk-BACK sheet at the guide's original 1536x1024 dimensions.
 ```
+
+
+# short-o4 stand, attempt 2
+
+```text
+Use case: identity-preserve. Edit image 1 ONLY: dress the three SHORT mannequins in outfit o4 from image 2. Output one 1536x1024 standing sprite sheet.
+
+INPUT ROLES:
+Image 1 = body-guide-short-stand.png, the EDIT TARGET and absolute authority for geometry, placement, head, whole neck, arms, hands and short leg lengths.
+Image 2 = codex36/o4-stand.png, DESIGN reference ONLY: reproduce exactly its outfit pieces, colours, construction and anatomical sides, fitted to the SHORT body of image 1. Do not copy its taller body, head or neck.
+Image 3 = style-ref-r26.png, STYLE ONLY: clean confident hand-pixelled clusters, deliberate folds, costume readability, upper-left lighting. Do not copy its characters, clothing, anatomy, palette, hair, faces or props.
+
+CRITICAL SHOULDER AND NECK CORRECTION:
+The shirt collar and vest start RIGHT AT THE BASE OF THE GUIDE'S NECK, on the guide's ORIGINAL HIGH SHOULDER LINE. In the front and back guide, shoulder tops are already up beside the lower head at approximately image y=456-480. Wrap the white shirt over those existing shoulders and start the red vest shoulder panels there. Fit the green neckerchief closely at that neck base, just like the design reference. Do NOT drop the shirt, vest or shoulder seams 5-8 art pixels (40-64 image pixels). Do NOT create a long exposed neck or a bare upper-chest strip above the clothes. The garment shoulders follow the guide's shoulders, not the lower armpit line. Copy all original head and neck pixels unchanged; do not lengthen, repaint, reshape, move, cover or reinterpret them. The high shoulder fit must come from dressing the existing shoulders, never moving the head or extending the neck.
+
+PINNED EDIT:
+Keep image 1's exact canvas, composition, mannequin size, position, neutral relaxed pose and body proportions. Left = FRONT, middle = SIDE facing RIGHT, right = BACK. Preserve the large empty magenta area to the right as in the guide; do not distribute the three figures evenly across the canvas or recenter them.
+The guide's short body must show through the clothing: compact torso, short legs, the same head size. Do not normalize to taller adult proportions.
+Keep each arm and hand exactly on its guide arm and hand. Sleeves wrap the existing arms; never move them inward, downward or into a hand-on-hip pose. Hands remain the original bare skin, relaxed, without gloves or props. Wristbands sit just above the original hands.
+Keep the guide's exact leg lengths, knee positions, ankle positions and feet locations. Never lengthen legs, boots or body. Sole-row pin: y=887, no sole extends below it; every sole must end on that row as requested. Fit the cuffed boots around the existing feet rather than growing the figure downward. Preserve the 1-art-pixel magenta leg gap wherever shown. Clothes can extend slightly sideways for thickness but cannot move the skeleton.
+HEAD and WHOLE NECK are protected original pixels, bald and featureless, with unchanged shape, shading, colour and outline. No hair, face, hat or headwear. Do not replace them with reference heads.
+
+EXACT O4 OUTFIT, IDENTICAL IN ALL THREE VIEWS:
+- Waist-length RED sleeveless quilted vest, with rectangular panel seams and front opening; back has the reference's brick-like rectangular quilting. Vest shoulder panels begin on the guide shoulders at the neck base.
+- WHITE shirt beneath, close neckline, elbow-length rolled sleeves with broad turned cuffs, and the same small white shirt area visible down the front below the tie. Sleeves follow the guide's exact arm locations.
+- GREEN neckerchief snug at the base of the neck, centered front knot and TWO SHORT ends hanging on the upper chest. Back shows only the narrow green rear neck band. No rear scarf tails, cape or extra green cloth.
+- Broad CYAN leather belt, rectangular YELLOW metal buckle at the front center; plain belt across the back.
+- CYAN wristbands just above the unchanged bare hands.
+- BLUE trousers with broad clean folds tucked into CYAN cuffed ankle boots, respecting the original SHORT legs and sole-row limit.
+- CYAN hanging DOUBLE-LOOP leather detail attached at the wearer's RIGHT hip: image-LEFT in the front view, image-RIGHT in the back view, and the same visible near-hip placement as the side-view design reference. Preserve both loops, attachment, sidedness and accessory count. No extra pouch or tools.
+Use image 2's exact design, adapting only the fit to image 1. Cloth hangs with weight and sleeves crease at the elbows. No invented garment pieces.
+
+STRICT PIXEL FINISH:
+Each art pixel is a uniform 8x8 image-pixel square aligned to the canvas grid. Hard stepped edges, clean flat clusters, deliberate broad folds, upper-left lighting. No blur, gradients, antialiasing, speckle, mottling, dithering, noise, tiny scattered pixels or texture. Do not copy the design reference's colour noise. Outline and darkest creases exactly near-black #24161f.
+Use ONLY these exact coded colours:
+main garment red: #6a1414 #a82424 #d84040 #f08080
+second garment blue: #14246a #2440a8 #4068d8 #88a8f0
+accent green: #145a1c #249838 #40c858 #90e8a0
+leather cyan: #0c4a52 #168a96 #30bcc8 #88e0e8
+metal yellow: #6a5a0c #b09818 #e0c830 #f8ec90
+white cloth: #8a8a94 #b8b8c0 #dcdce0 #f8f8f8
+skin: only the edit guide's original skin colours, with head and whole neck copied unchanged.
+Background: perfectly uniform exact #FF00FF magenta. No ground, floor, floor shadow, cast shadow, props, text, labels, grid lines, border or watermark. Nothing cut off at cell edges.
+
+Return ONE complete edited standing sheet. Highest priority: original head/neck unchanged; shirt collar and vest right at the original shoulder line with no long bare neck; arms/hands pinned; short legs and soles pinned.
+```

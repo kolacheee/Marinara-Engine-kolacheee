@@ -127,3 +127,8 @@ This is the requested single raw attempt, not a fully compliant accepted sprite.
 ## Accepted by the round runner (Claude)
 
 All four sheets attempt 1, checked against the short guides and the design reference: same outfit in every view and frame, head and neck bald, feet on the guide, loose cloth visibly moves between walk frames. An independent QC pass follows (qc/).
+
+
+## Round runner after the independent QC pass (qc/bodies-batch1.md)
+
+All attempt 1 (QC: accept with fixes): side and back heads slightly redrawn (paste guide head); the lifted boot in front/back walk frames should rise 3-4 art px; the front boot in the side walk drop 1 art px.

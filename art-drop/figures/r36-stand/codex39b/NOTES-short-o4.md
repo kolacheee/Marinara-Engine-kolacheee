@@ -2,30 +2,33 @@
 
 ## stand
 
-Exactly one built-in image-tool edit attempt was made. The raw output is saved unchanged as `short-o4-stand.png`; no resizing, palette snapping, cleanup, compositing or second attempt was performed. The exact tool prompt is in `PROMPTS-short-o4.md`, under `short-o4 stand, attempt 1`.
+### Attempt 2 — single raw edit
 
-Inputs inspected: `bodytypes/body-guide-short-stand.png` (edit target), `codex36/o4-stand.png` (design), and `../r34-outfits/style-ref-r26.png` (style only). Read all of `BRIEF10-bodies.md`, `BRIEF8-outfits.md`, `BRIEF.md`, `../r34-outfits/BRIEF.md`, and `../r34-outfits/BRIEF-walk2.md`.
+Exactly ONE built-in image-tool edit attempt was made in this run. Saved the raw result unchanged to `short-o4-stand.png`: no resizing, palette snapping, cleanup, compositing or retry. The exact prompt is appended to `PROMPTS-short-o4.md` under `short-o4 stand, attempt 2`. The rejected first attempt remains in `rejected/short-o4-stand-attempt1.png`.
 
-### What carries over
+Read all five required briefs in full: `BRIEF10-bodies.md`, `BRIEF8-outfits.md`, `BRIEF.md`, `../r34-outfits/BRIEF.md`, and `../r34-outfits/BRIEF-walk2.md`. Inspected and attached `bodytypes/body-guide-short-stand.png` as the edit target, `codex36/o4-stand.png` as DESIGN reference, and `../r34-outfits/style-ref-r26.png` as STYLE ONLY.
 
-- The 1536×1024 canvas, three-view arrangement (front, right-facing side, back), and generous empty margins remain. Nothing is visibly cropped at the cell edges.
-- The main o4 pieces are recognizable: red quilted vest, rolled white shirt sleeves, green neckerchief, blue trousers, cyan belt/wrist bands/cuffed boots, yellow front buckle and cyan hanging double-loop hip detail. The hip detail stays image-left in front and image-right in back, matching the design reference; the side view also follows the reference's placement.
-- The dressed figure reads shorter than the design reference, with a shorter torso below a similarly sized head. Arms hang down, hands are bare, and there are no faces, hair, hats, held props or floor shadows.
+### Improvements and retained design
+
+- The conspicuous long bare-neck gap from attempt 1 is substantially corrected. The white shirt and red vest start close beside the neck base, with the green neckerchief close under the head. Front/back garment shoulder tops appear around y=468, much closer to the guide's shoulder tops around y=456 than the reported previous 40–64-pixel drop. This is a visual approximation, not exact shoulder registration.
+- The recognizable o4 pieces remain: red quilted vest, rolled white shirt sleeves, short green front-tied neckerchief, blue trousers, cyan belt/wristbands/cuffed boots, yellow front buckle and cyan double hip loops. Loops stay image-left in front and image-right in back, matching the design reference. The back has a narrow green neck band without added scarf tails.
+- The canvas is 1536×1024, with front, right-facing side and back views and the guide's large empty right margin. Figures read short, hands remain bare, heads remain bald and featureless, and there are no held props, ground shadows or visible cell-edge clipping.
 
 ### Weaknesses / failed requirements
 
-- **The head and whole neck are not untouched.** Head outlines, shading and skin colours were regenerated. The exposed neck appears lengthened and reshaped, especially in front/back; shoulders and the garment neckline sit lower than the guide. Head tops remain approximately aligned, but that is not pixel preservation. Comparing fixed head-region rectangles against the guide, changed RGB pixels are 20,477/20,480 front, 21,756/21,760 side, and 20,478/20,480 back. These rectangles include some background; the visual differences also confirm actual head redraws.
-- **Pose/position lock is approximate.** Front/back shoulders and hands sit somewhat lower than in the guide, and boots change the feet silhouettes and apparent baseline. The guide's exact arm/hand/foot geometry was not retained. The outfit is shortened, but the result partly restages the body instead of dressing its exact original pixels.
-- **The coded palette is not exact.** The raw RGB image contains 83,017 distinct colours. Even allowing every colour in the original guide in addition to the specified garment palette, outline and background, 1,572,813 of 1,572,864 pixels fall outside that allowed set. The colours read as the requested families visually but are unsuitable for exact recolouring without later processing.
-- **The background is not flat #FF00FF.** Only 28 pixels equal #FF00FF exactly. The most common colour is RGB (251, 3, 250), and the background varies subtly throughout.
-- **The 8×8 grid and flat-cluster requirement fails at pixel level.** Every one of the 24,576 aligned 8×8 blocks contains more than one RGB colour. Edges look broadly stepped, but there are fine colour variations, edge softening and mottling within shapes. The outline reads dark but is not consistently exact #24161f.
-- **Details are approximate rather than exact copies.** Vest quilting is simplified/rearranged for the shorter torso, the green front tie is reshaped, and the hip loops and cuff shapes vary between views. These are recognizable adaptations, not exact preservation of every design detail.
+- **Head and whole neck are not copied unchanged.** They were regenerated with different skin shading, colours and outlines. In fixed head/upper-neck inspection rectangles (y=320..487; x=64..319 front, 496..671 side, 832..1087 back), original non-magenta pixels changed in 20,544/20,544 front, 18,688/18,688 side and 20,350/20,352 back. These regions include some shoulder pixels at their bottom; the counts include colour drift, while visual inspection also confirms head/neck redrawing. The closer collar does not satisfy pixel preservation.
+- **The exact sole row fails.** A foreground test excluding magenta-like background finds each view's lowest boot pixel at approximately y=882, five image pixels above the requested y=887. No boot extends below y=887, but the soles do not end on that row. Boot contours and widths also differ from the guide; this is not exact foot registration.
+- **Arm/hand and shoulder pinning is approximate.** Arms still hang in broadly corresponding locations and front/back hand bottoms are near the guide's, but exposed hands, wrist widths and arm contours are redrawn. The front/back upper garment line still appears roughly 12 image pixels below the highest guide shoulder pixels. Exact original hand geometry and shoulder pixels are not preserved.
+- **Exact colour codes fail.** The raw RGB image has 80,733 distinct colours. Even allowing every guide colour plus the specified clothing, outline and background codes, 1,572,851 of 1,572,864 pixels fall outside that allowed set. The requested colour families are visually recognizable, but this is not an exact recolouring-ready palette.
+- **The background is not flat #FF00FF.** Only 3 pixels equal that code exactly. The most common colour is RGB (252, 3, 250), present in 387,742 pixels; subtle background variation remains.
+- **The strict 8×8 grid and uniform clusters fail.** All 24,576 aligned 8×8 blocks contain multiple RGB values. The artwork reads as stepped pixel art, but fine colour variation and softened boundaries remain. Outlines are visually dark rather than consistently exact #24161f.
+- **Design details are approximated.** The vest quilting and sleeve folds are rearranged for the shorter torso, the tie shape changes, and the double loops are less distinctly separated in side/back views. These are recognizable adaptations rather than exact preservation of every reference detail.
 
-This is the requested single raw attempt, not a fully compliant accepted sprite sheet. It was retained at the requested destination without correction because the run permits exactly one image-tool attempt and requires unchanged output.
+The shoulder/neck issue is visibly improved, but this is not a fully compliant accepted sprite sheet. It remains at the requested destination as the single unchanged raw attempt. No walk sheets were changed in this run.
 
 ### Raw-file verification
 
-The saved file is byte-identical to the image tool's raw PNG. SHA-256: `d75821ef7cf84c544eb21f637c383f6c61efba39fe5a36e1d6b8561fe465b606`.
+The saved PNG is byte-identical to the tool's raw PNG. SHA-256: `75d1ece4ee7f931d188e8a43619933d8b8d323c352f1e20ee82bd21a29ac1f47`.
 
 ## walk side
 
@@ -122,3 +125,8 @@ The saved PNG is byte-identical to the image tool's raw file. SHA-256: `9edfca5c
 ## Accepted by the round runner (Claude)
 
 All four sheets attempt 1, checked against the short guides and the design reference: same outfit in every view and frame, head and neck bald, feet on the guide, loose cloth visibly moves between walk frames. An independent QC pass follows (qc/).
+
+
+## Round runner after the independent QC pass (qc/bodies-batch1.md)
+
+Stand REDONE (attempt 2): attempt 1 dropped the vest 5-8 art px below the shoulder line (long bare neck). Walks attempt 1 kept. Remaining fixes: front walk head slightly redrawn (paste guide head); back walk rope coil hardly moves (swing it 2 art px).

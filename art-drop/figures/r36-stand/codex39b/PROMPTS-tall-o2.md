@@ -163,3 +163,55 @@ Outlines/darkest creases: #24161f.
 Background: perfectly flat opaque #FF00FF magenta throughout, including gaps between limbs. No ground, floor, floor shadow, cast shadow, scenery, lettering, labels, grid lines, watermarks or extra figures.
 
 Return only the edited four-frame BACK walk sheet, with protected guide anatomy and pixels, exact reference outfit, clearly moving split coat tails and continuously attached feet.
+
+## tall-o2 walk front, attempt 2
+
+Use case: identity-preserve / precise outfit edit.
+EDIT IMAGE 1 ONLY into one 1536x1024 four-frame FRONT walk sprite sheet: body type tall, outfit o2. Image 1 is the actual canvas to modify, not merely inspiration. Preserve its registration exactly.
+
+INPUTS:
+1. body-guide-tall-walk-front.png: EDIT TARGET, absolute authority for every body coordinate and pose.
+2. tall-o2-stand.png: DESIGN reference only. Use its left/front figure's exact outfit, pieces, colours, construction and details on the four guide bodies. Its standing anatomy and hand positions are NOT pose references.
+3. style-ref-r26.png: STYLE ONLY for clear confident pixel clusters. Do not copy its characters, clothes, proportions, faces, hair or props.
+
+CRITICAL CORRECTION FOR ATTEMPT 2 — PIN ANATOMY BEFORE DRAWING CLOTHES:
+The rejected attempt lengthened legs and boots 45-59 image pixels and lowered hands 3-4 art pixels. Do not repeat this. KEEP IMAGE 1'S EXACT LEG LENGTH, ARM LENGTH, HANDS AND FEET. Dress the existing limbs in place. Do not redraw a taller figure. Do not stretch the body to fit the coat, belt, trousers or boots. Boot soles replace existing soles, not extend below them. Do not add extra height for heels. Sleeves wrap around existing arms without shifting arms inward or downward. Garment shoulders sit on the guide shoulder line, around y392-408, not lower; no long bare neck.
+
+PIXEL COORDINATES ARE ABSOLUTE, origin at canvas top left, inclusive end rows:
+Four cells x0-383, x384-767, x768-1151, x1152-1535.
+Frame 1: image-left foot ends at y863; image-right foot ends at y871. Both hands end at y623.
+Frame 2: lifted image-left foot ends at y831; planted image-right foot ends at y887. Both hands end at y647.
+Frame 3: planted image-left foot ends at y871; image-right foot ends at y863. Both hands end at y623.
+Frame 4: planted image-left foot ends at y887; lifted image-right foot ends at y831. Both hands end at y647.
+The guide's lowest sole row is y887: absolutely NO boot, heel or body pixel below y887. Preserve the higher foot rows in each individual frame too; do not lower every foot to y887. Preserve foot x positions and orientation exactly. Preserve the hands' complete silhouettes and their x/y positions, not just endpoint rows. Cuffs stop at the existing wrists. Fit trousers and boots into the existing hip-to-sole length.
+
+PROTECTED PIXELS:
+Copy every HEAD and the WHOLE NECK from image 1 unchanged, pixel for pixel: same silhouette, outline, colours and shading. Bald featureless head, no face, hair or hat. Preserve every exposed hand pixel unchanged. Close neckline and white cravat meet the base of the original neck on the original shoulder line; do not cover the neck or leave extra bare upper torso. Keep the four guide poses, body silhouette, shoulders, elbows, wrists, hips, knees, ankles, feet and hands pinned. Only loose cloth may depart from the body silhouette. All figures, boots and cloth tips must fit fully inside their original cells with magenta clearance.
+
+EXACT OUTFIT FROM IMAGE 2:
+RED long open frock coat, wide angular red lapels, long fitted sleeves, large turned-back WHITE cuffs, red flap pockets on both hips, GREEN trim following the bottom hem and split tails. BLUE waistcoat with THREE vertically aligned GOLD buttons above the belt and pointed lower fronts; BLUE trousers. WHITE folded cravat close to the neck base. Wide CYAN leather belt with centered rectangular GOLD buckle. Mid-calf CYAN heeled boots with wide turned-over tops. Match the design's front construction, garment proportions, colours, details and their anatomical sides. Coat should reach the same knee/lower-thigh region on the fixed guide without elongating the limbs below it. Back seam and rear two-button waist tab remain on the back, naturally hidden in front view. No new accessories, cape, sash, bag, weapons or ornaments. Same outfit in every frame.
+
+REAL SECONDARY MOTION — MOVE CLOTH, NEVER ANATOMY:
+Four frames left to right: contact, passing, opposite contact, opposite passing.
+Loose coat tails, hem and green trim visibly differ by at least 2-3 ART pixels (16-24 image pixels) between phases.
+Frame 1: lower coat and tails sway LEFT toward the trailing leg by 24 pixels; panels open over the forward thigh; hem lifts over the forward knee and drops over the back leg.
+Frame 2: hem settles CENTRALLY and hangs lower, panels close around passing legs.
+Frame 3: hem and tails sway RIGHT toward the trailing leg by 24 pixels, reversing the lifted panel over the other forward knee.
+Frame 4: centered overall again, but with opposite panel overlap and delayed cloth folds; lower tips differ vertically from frame 2 by 16-24 pixels through folding/lift. Do not duplicate frame 2.
+Cuff folds may change while wrists and hands stay absolutely fixed. Keep coat construction and overall length consistent; no stretched cloth or frozen identical hem.
+Far leg and far arm, including trousers, boot, sleeve and cuff, are one full palette tone darker. Follow image 1's darker limb assignment. Lifted feet in frames 2 and 4 stay continuously attached to their bent legs through a visible shin and foreshortened boot; never floating feet.
+
+STYLE AND COLOURS:
+8x8 aligned solid image-pixel blocks, hard stair-step edges, flat clean large clusters, deliberate folds, consistent upper-left lighting. Near-black #24161f outline and darkest creases. No speckle, single stray art pixels, dithering, blur, antialiasing, gradients, soft 3D rendering or texture noise.
+Use ONLY these coded clothing colours, dark to light:
+Main coat reds: #6a1414 #a82424 #d84040 #f08080
+Second garment blues: #14246a #2440a8 #4068d8 #88a8f0
+Accent greens: #145a1c #249838 #40c858 #90e8a0
+Leather cyans: #0c4a52 #168a96 #30bcc8 #88e0e8
+Metal yellows: #6a5a0c #b09818 #e0c830 #f8ec90
+White cloth: #8a8a94 #b8b8c0 #dcdce0 #f8f8f8
+Skin: only the original guide skin colours, copied unchanged on head, whole neck and hands.
+Outline: #24161f. Background: perfectly flat opaque #FF00FF magenta, including limb gaps.
+No props, ground, floor, floor shadow, cast shadow, text, grid lines, watermarks or extra figures.
+
+Return only the edited front walk sheet. Above all preserve the guide's exact leg lengths, per-foot sole rows, hand positions and head/neck pixels.

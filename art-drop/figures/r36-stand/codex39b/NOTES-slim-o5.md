@@ -105,3 +105,33 @@ Retained as the sole raw attempt as requested. Visible cloth movement is present
 ## Accepted by the round runner (Claude)
 
 All four sheets attempt 1, checked against the slim guides and the design reference: same outfit in every view and frame, head and neck bald, feet on the guide, loose cloth visibly moves between walk frames. An independent QC pass follows (qc/).
+
+
+### walk back — attempt 2 (current saved sheet)
+
+- Read BRIEF10-bodies.md, BRIEF8-outfits.md, BRIEF.md, ../r34-outfits/BRIEF.md and ../r34-outfits/BRIEF-walk2.md in full. Made exactly ONE built-in image-tool edit attempt in this run, for slim o5 walk back only. No repair or retry.
+- Inputs: bodytypes/body-guide-slim-walk-back.png as EDIT TARGET; out/slim-o5-stand.png as DESIGN reference; ../r34-outfits/style-ref-r26.png as STYLE ONLY.
+- Saved raw output unchanged as slim-o5-walk2-back.png, 1536x1024. Byte-for-byte equality with the tool output verified. SHA-256: 3886847f8e8ff92faedbaf9ee545e659acab0aeba7e089ea4f6ff3dc81faf20a. No resizing, palette snapping, compositing or cleanup.
+- Exact submitted prompt appended under “slim-o5 walk back, attempt 2” in PROMPTS-slim-o5.md. Explicit hand-bottom coordinates were included to address the previous rejection. Earlier acceptance text in this document concerns attempt 1 and does not certify this sheet.
+
+#### What reads correctly
+
+- Four complete back-facing figures, recognizable narrow red gown, long bell sleeves, white close collar, green geometric hem/cuff bands and plain cyan back belt. Front knot and tassels remain hidden. No visible props, hair, face, hat, floor shadow or cell-edge clipping.
+- Contact-frame hems have clearly different slopes and lateral bulges, with more centred passing hems. Contact cuff contours also change visibly. Visible feet meet the skirt silhouette without obvious detached islands.
+
+#### Honest weaknesses / failed constraints
+
+- MOST IMPORTANT: exact hand pinning still failed. Hands remain lower than the guide, roughly 1–3 art pixels depending on the hand; sleeves/cuffs also extend too low. Approximate generated skin-bottom rows are frame 1 left/right 661/618, frame 2 661/661, frame 3 619/667, frame 4 661/661. The corresponding original guide hand silhouette bottoms, including outlines, are 655/599, 647/647, 599/655, 647/647. These skin-threshold measurements exclude dark outlines and are not exact silhouette offsets, but even the skin extends below the guide's entire hand. The alternating contact hand heights are present; literal alignment is not.
+- Heads and whole necks were regenerated, not copied unchanged. Exact RGB matches within original head/upper-neck foreground y=280..423 are only 2/17,600; 2/16,768; 3/17,600; 2/16,768 pixels across frames 1–4. Collar and shoulder geometry also drift; the garment shoulder line appears about an art pixel lower than the guide. Bald appearance does not satisfy untouched pixels.
+- Feet and leg silhouettes are redrawn. In particular, passing-frame lifted feet appear lower than the original guide. Full shin continuity cannot be verified beneath the gown. Overall bottom placement is close to the guide's ground level, but exact per-foot placement and original leg lengths are not certified.
+- Motion is strongest in alternating hem slopes and contact-frame flares. Passing frames 2 and 4 remain very similar; distinct 2–3-art-pixel secondary motion between those phases is not clearly established. Sleeve variation partly follows arm pose rather than demonstrating independent fabric lag. Far-arm darkness is not consistently one full coded tone, and the concealed legs do not clearly establish the required far-leg tone separation.
+- Embroidery motifs, spacing and cuff shapes vary, so the design is recognizable rather than an exact copy. Torso shading resembles a front bodice. The narrow outline is broadly retained, but body/garment geometry is not an exact overlay.
+- Exact palette/background/outline constraints failed: 89,561 distinct RGB colours; only 26 pixels are exactly #FF00FF. Most common colour is RGB (251, 3, 250), 328,531 pixels. Clothing and outlines also contain off-palette shades.
+- Strict 8x8 flat block compliance failed: 0 of 24,576 aligned blocks are uniform RGB. Fine colour noise remains despite the coarse pixel-art appearance.
+
+This is the sole raw attempt 2 result, retained as requested, not a production-compliant or QC-approved sheet. No second image call was made.
+
+
+## Round runner after the independent QC pass (qc/bodies-batch1.md)
+
+Back walk REDONE (attempt 2; attempt 1 had the hands 3 art px low). Remaining (accept with fixes): shoulders slope lower than the guide on all views (owner's call); front walk head slightly redrawn (paste guide head).

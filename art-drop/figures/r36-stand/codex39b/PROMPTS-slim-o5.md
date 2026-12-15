@@ -161,3 +161,57 @@ Background must be uniformly exact #FF00FF magenta, including all gaps. Do not c
 
 Return only the edited four-frame BACK walk sheet. Preserve Image 1's exact body/skin geometry and untouched head/whole neck; apply Image 2's identical back-view o5 outfit; make loose cloth motion unmistakable; use Image 3 for finish only.
 ```
+
+
+## slim-o5 walk back, attempt 2
+
+```text
+Use case: identity-preserve.
+EDIT Image 1 into one 1536x1024 BACK WALK sheet: outfit o5 on the slim body, four frames. Paint clothing onto the existing guide. Do not redraw or re-pose the mannequins.
+
+INPUT ROLES
+Image 1: body-guide-slim-walk-back.png = EDIT TARGET. This is the absolute geometry and pixel-position authority.
+Image 2: slim-o5-stand.png = DESIGN reference, especially its rightmost BACK view. Copy exactly that outfit, pieces, colours, details and anatomical sides. Its standing arms and hands are NOT pose references.
+Image 3: style-ref-r26.png = STYLE ONLY for readable hand-pixelled costume detail, crisp outlines and clean clusters. Do not copy its costumes, colours, characters, hair, faces or props.
+
+CRITICAL CORRECTION FOR ATTEMPT 2: HANDS WERE 3 ART PIXELS TOO LOW IN THE REJECTED ATTEMPT.
+Keep the original guide's hands IN PLACE. Do not redraw hands lower, inward, outward, or with different silhouettes. First preserve the head, entire neck, and bare hands as locked original pixels, then fit clothing around the actual shoulders, arms and wrists. Sleeves wrap the guide arms; do not substitute the standing reference's longer arm/sleeve geometry. A cuff must meet the existing wrist, not push the hand downward. Bell sleeves widen laterally around these fixed arms. Loose cuff corners may flutter, but neither wrist nor hand moves.
+Measured guide landmarks in original image pixels, origin top-left:
+- Frame 1: viewer-left hand bottom y=655; viewer-right hand bottom y=599.
+- Frame 2: both hand bottoms y=647.
+- Frame 3: viewer-left hand bottom y=599; viewer-right hand bottom y=655.
+- Frame 4: both hand bottoms y=647.
+These are the existing GUIDE positions, not suggestions for new hand placements. Preserve all original hand pixels and arm axes. No hand can be lowered by 24 pixels (3 art pixels) again. Show the unequal hand heights in contact frames 1 and 3. Sleeves must respect these heights too.
+
+OTHER LOCKED GEOMETRY
+Keep canvas 1536x1024 and all four 384-pixel-wide cells unchanged. Keep every figure at its exact guide coordinates and scale. The four frames are contact, passing, opposite contact, passing; all face AWAY from the viewer.
+Copy HEAD and WHOLE NECK pixels unchanged from Image 1: bald, featureless, same skin colours and outline, no hair, face, hat, adornment or covered neck. The shoulders of the gown sit on the guide shoulder line at about y=424, not lower. The narrow white round neckline hugs the BASE of the original neck; do not create a long bare neck or low/open neckline.
+Keep the slim body's silhouette under the clothing, shoulders, hips, leg lengths, feet and hands exactly pinned to Image 1. Never lengthen the legs, boots, gown's underlying body or figure. Preserve each original foot position and sole row: the lowest contact-frame soles are y=887 (frames 1 and 3); passing frames retain their original highest/lowest foot placements, with lowest silhouette row y=879. No pixels of feet or garments below y=887. Do not force lifted feet down to the ground. A lifted foot stays attached to its own leg through ankle and shin; never a floating foot. Do not invent footwear absent from the reference. Only loose cloth may extend modestly beyond the body. Nothing cut off at cell edges.
+
+EXACT O5 DESIGN, BACK VIEW
+Floor-length straight red gown, narrow slim shoulders, torso, waist and hips; long red bell sleeves widening at the wrists. High round neckline with narrow white collar. Green embroidered bands around cuffs and gown hem, the same chunky pale-green cross-like motifs and horizontal green borders as Image 2, consistent motif scale and trim width.
+A low cyan corded hip belt is a PLAIN CONTINUOUS BAND across the BACK, exactly as Image 2's rightmost view. The front knot, unequal hanging cords and yellow metal tips remain anatomically at the FRONT and hidden from this back view. Do not add a back knot, rear tassels, buckle, pouch, cape, slit, apron or other garment. Same gown construction and every design feature in all four frames.
+Use the guide's darker limbs for depth: far sleeve/arm and far leg one full palette tone darker than near counterparts.
+
+REAL SECONDARY MOTION ONLY IN LOOSE CLOTH
+Keep the actual arms/hands/legs/feet pinned. Loose hem contours and bell-sleeve fabric must visibly differ between all four phases by 2-3 art pixels (16-24 image pixels), with broad changing fold shapes, not just different shading.
+1 contact: hem sways LEFT toward trailing leg, lifts over forward knee and drops over rear leg; loose cuff corners trail while wrist/hand remain fixed.
+2 passing: hem recentres and settles, different contour; bell-sleeve cloth lags without lowering hands.
+3 opposite contact: hem sways RIGHT, reversing the lifted/dropped sides, clearly different from frame 1. Cuff fabric follows the opposite arm swing while guide hands remain untouched.
+4 passing: hem recentres with a distinct ripple/overshoot from frame 2, differing by 2-3 art pixels along loose contour; cuff fabric differs too without moving wrists/hands.
+Keep embroidery attached to the swaying hems/cuffs. Front cords stay hidden; if naturally glimpsed at a side, their motion lags the hem by one frame, never relocated to the back. Do not widen the slim body into a bulky/full gown.
+
+STRICT PIXEL ART
+Every art pixel is a uniform 8x8 image-pixel block on the original aligned grid. Hard stair-step edges, flat clean connected clusters, large deliberate folds, consistent upper-left light. No speckle, dithering, fine texture, gradients, antialiasing, blur or stray pixels. Near-black outline and deepest creases exactly #24161f.
+Only these exact coded colour families for clothing:
+main red: #6a1414 #a82424 #d84040 #f08080
+second blue (only if already present; do not add a garment): #14246a #2440a8 #4068d8 #88a8f0
+accent green: #145a1c #249838 #40c858 #90e8a0
+leather cyan: #0c4a52 #168a96 #30bcc8 #88e0e8
+metal yellow (only if naturally visible): #6a5a0c #b09818 #e0c830 #f8ec90
+white collar: #8a8a94 #b8b8c0 #dcdce0 #f8f8f8
+skin: ONLY the original guide's colours; exposed head, whole neck and hands remain untouched.
+Flat background exactly #FF00FF. Do not reproduce colour noise or approximate magenta from references. No props, ground, floor shadow, text, labels or grid lines.
+
+Return only the edited four-frame BACK walk sheet. Highest priority: original guide hands and sleeves/arm axes at their exact coordinates, unchanged head and neck, shoulder line and foot/leg lengths pinned; identical back-view o5 design with clearly moving loose fabric.
+```

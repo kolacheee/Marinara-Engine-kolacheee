@@ -2,27 +2,27 @@
 
 ## stand
 
-Exactly one built-in image-tool edit attempt was made. Saved `slim-o1-stand.png` as the raw result, unchanged: byte-for-byte identical to the tool output. No cleanup, resizing, palette snapping, compositing or retry was performed. The exact submitted prompt is in `PROMPTS-slim-o1.md` under `slim-o1 stand, attempt 1`.
+### Attempt 2 — single raw edit
 
-Read in full: `BRIEF10-bodies.md`, `BRIEF8-outfits.md`, `BRIEF.md`, `../r34-outfits/BRIEF.md`, and `../r34-outfits/BRIEF-walk2.md`. Attached the slim standing guide as edit target, `codex36/o1-stand.png` as exact design reference, and `../r34-outfits/style-ref-r26.png` as style-only reference.
+Read all five requested briefs in full. Made exactly ONE built-in image-tool edit call in this run, using `bodytypes/body-guide-slim-stand.png` as the edit target, `codex36/o1-stand.png` as the exact outfit design reference, and `../r34-outfits/style-ref-r26.png` as style only. The exact submitted prompt is appended under `slim-o1 stand, attempt 2` in `PROMPTS-slim-o1.md`.
 
-### What carries through
+Saved `slim-o1-stand.png` unchanged, byte-for-byte identical to the tool output. No cleanup, resizing, palette snapping, compositing or retry. SHA-256: `7f429666806cf01a501d068c65ba5a2a784af7524913f19d5d913651d86031f4`.
 
-- Correct 1536x1024 canvas, front / right-facing side / back order, and substantial unused space on the right. No visible cell-edge clipping.
-- Recognizable o1 pieces: red rolled-sleeve jacket, blue shirt and slim trousers, green shoulder cape and two sash tails, cyan belt/diagonal strap/pouch/cuffed boots, yellow hardware.
-- Front and back retain the design's sash/pouch sides and diagonal strap direction. The silhouette is visibly slimmer than the design reference.
-- Heads remain bald and featureless; hands are bare. No props, floor or floor shadow. Neckline is close to the neck base.
+What carries through:
+- Correct 1536x1024 canvas, front / right-facing side / back order, empty fourth cell and clear margins. No visible cell-edge clipping.
+- Recognizable o1 pieces and accessory sides: red rolled-sleeve jacket, blue shirt and trousers, green cape and two sash tails, cyan belt/diagonal strap/pouch/cuffed boots, yellow hardware. Front sash is viewer-left and pouch viewer-right; these reverse correctly in back view.
+- Slim torso and limbs, close neckline, bare hands, bald featureless heads. No props, ground or floor shadow.
+- Front/back hand spacing looks closer to the guide than the rejected inward-shifted arrangement. This is a visual improvement, not exact pinning.
 
-### Weaknesses / failed constraints
+Weaknesses / failed constraints:
+- **Arms and hands still are not preserved exactly.** Front/back exposed arm outlines and hands are repainted, with changed widths and finger contours. The side hand is conspicuously shifted left/back and finishes higher than the guide hand; its sleeve follows the redrawn arm instead of the exact guide arm. Therefore the most important requirement is not fully met.
+- **Head and whole-neck pixels are not untouched.** Heads have newly drawn rounded contours, shading and outlines. Comparing only guide foreground in y280..423 within each cell, all 16,704 front, 17,344 side and 16,768 back pixels changed. These masks exclude background and cover head/upper-neck, not a full-neck segmentation.
+- **Sole row fails:** thresholded non-magenta boot silhouettes end at y879 in all three views, approximately one 8px art row above required y887. Feet and boot contours are redrawn. Exact original leg/foot geometry cannot be claimed even though the result does not extend below the guide.
+- **Exact colour and background requirements fail:** most common RGB is #FA06FA, not #FF00FF; only 6 pixels in the full sheet are exact #FF00FF. There are 96,204 distinct RGB colours. 1,572,857 of 1,572,864 pixels fall outside the specified palette plus all RGB colours in the guide. The broad clothing colour families remain readable, but the exact codes and #24161f outline are not maintained.
+- **Strict 8x8 grid / flat clusters fail:** zero of 24,576 aligned 8x8 tiles is completely uniform in RGB. Fine colour noise and softened edges remain.
+- The design is recognizable rather than exact: cape folds, cuffs, pouch proportions and jacket panels are redrawn. The front cape is shallower and more symmetric than the reference; side-view forearm placement also changes the layering.
 
-- This is not a strict guide-preserving edit. Heads and necks have been repainted, with different contours, outlines and shading. In 160x144 head-region comparisons, changed RGB pixels are 23,038/23,040 (front), 23,040/23,040 (side), and 23,040/23,040 (back). These counts include the background inside the comparison rectangles and are not isolated skin-mask measurements.
-- Hands and arms are not pinned exactly. Front hands are visibly drawn inward relative to the guide; the side hand silhouette and its endpoint differ. Boots also redraw the feet, so exact foot placement and silhouette preservation cannot be claimed even though the general baseline remains close.
-- Background looks magenta but is not flat #FF00FF. The most common RGB colour is #FB03FA, with many neighbouring variants throughout the image.
-- Strict palette compliance fails: 92,261 distinct RGB colours; 1,572,841 of 1,572,864 pixels fall outside the specified clothing/background/outline palette plus all RGB colours present in the guide. The nominal colour families read correctly, but their exact codes are not preserved. The outline is not consistently exact #24161f.
-- The image is not clean uniform 8x8-block art. None of the 24,576 aligned 8x8 tiles is completely uniform in RGB. There is fine colour variation and softened/irregular detailing within otherwise blocky silhouettes, contrary to the hard-edge, flat-cluster and no-noise requirements.
-- Design is recognizable but details are redrawn and simplified rather than exact: cape fold shapes, clasp proportions, cuff shapes and pouch proportions differ. Slim adaptation is apparent, but exact body geometry and design identity across every detail are not achieved.
-
-Assessment: retained as the requested single raw attempt, with material failures of the pixel-grid, exact-colour and untouched-guide requirements. No second attempt was made.
+Assessment: saved as the requested single raw attempt, **not a fully compliant or accepted sheet**. No additional image-tool attempt was made. These attempt-2 findings supersede the earlier stand assessment and any historical batch-runner acceptance below. Existing walk sections are unchanged.
 
 ## walk side
 
@@ -79,6 +79,32 @@ Assessment: retained as the requested single raw attempt, with material failures
 
 Raw PNG SHA-256: `a56f8ce210d030575ce62806deadc38a3918b64fb95de58ad2b89313c7d356ec`.
 
+
+### Attempt 2 — single raw front edit
+
+Read `BRIEF10-bodies.md`, `BRIEF8-outfits.md`, `BRIEF.md`, `../r34-outfits/BRIEF.md` and `../r34-outfits/BRIEF-walk2.md` in full. Made exactly ONE built-in image-tool attempt in this run. Inputs: `bodytypes/body-guide-slim-walk-front.png` as edit target, current `out/slim-o1-stand.png` as exact design reference, and `../r34-outfits/style-ref-r26.png` as style only. The exact prompt is appended under `slim-o1 walk front, attempt 2` in `PROMPTS-slim-o1.md`.
+
+Saved `slim-o1-walk2-front.png` unchanged, with byte-for-byte equality to the tool output verified. No resizing, palette snapping, cleanup, compositing or retry. SHA-256: `23688dbc7e8c69d679af5e01cc0b5eece7db0395af0a73eab4e6dfaa90dbb603`.
+
+What carries through:
+- Correct 1536x1024 canvas with four front walk frames and clear cell margins; no visible clipping.
+- Recognizable o1 pieces and accessory sides: red rolled-sleeve jacket, blue shirt/trousers, green short shoulder cape and two sash tails, cyan belt/diagonal strap/pouch/cuffed boots, yellow hardware. Sash remains viewer-left and pouch viewer-right.
+- Arm spacing visually follows the guide much more closely than the documented inward-shift failure. Sleeves are centred around the broad original arm positions, but exact hand preservation still fails.
+- Boots remain attached to their legs; no obvious floating foot. No boot extends below y887. Heads remain bald and featureless, hands bare, shoulders near the guide shoulder line, necklines close. No props, ground or floor shadow.
+- Sash tails visibly swing left in frame 2 and right in frame 4; jacket hem changes, including the frame-3 right flare. These free-tip changes visually reach roughly 16-24 image pixels in several comparisons. This is not a measured guarantee for every cloth part.
+
+Weaknesses / failed constraints:
+- **Hands and arms are still redrawn, not pixel-pinned.** Hand contours, widths and endpoints change. Contact-frame hands visibly finish lower than the guide, while passing-frame hands finish somewhat higher. The previous roughly 16px inward shift is not apparent at the same scale, but exact pinning is not achieved. Bare skin is shaded anew rather than copied.
+- **Feet are not exactly pinned.** Thresholded non-magenta silhouettes below y750 give the following sole rows (viewer-left / viewer-right). Guide: frame 1 863/879; frame 2 831/887; frame 3 879/863; frame 4 887/831. Result: frame 1 872/879; frame 2 835/883; frame 3 879/870; frame 4 883/834. Thus contact-frame rear boots extend 9px and 7px too low, lifted passing boots extend 4px and 3px too low, and passing support soles finish 4px too high. Foot widths and shin contours also change. The earlier 19-27px downward overrun is reduced, but the constraint still fails. These measurements use RGB background thresholding, not exact semantic foot masks.
+- **Guide interpretation:** y887 is the guide's overall lowest sole row, not every foot's row. Contact poses end at y879 and lifted feet are higher still. The prompt explicitly retained these actual per-frame foot positions and prohibited any pixel below y887; it did not flatten the walk to a common baseline.
+- **Head and whole-neck pixels are not preserved.** In guide-foreground masks at y280..431 (head/upper-neck, not a complete neck segmentation), changed RGB pixels are 18,431/18,432; 17,919/17,920; 18,432/18,432; and 17,920/17,920. Contours, outlines and shading are repainted, and the neckline changes the lower-neck transition.
+- **Secondary motion remains incomplete.** Cape outlines vary only modestly, especially between passing frames 2 and 4; a 2-3-art-pixel displacement of each cape edge is not demonstrated. Pouch position stays nearly fixed relative to the belt, so its required one-frame-late swing is not convincing. Sash motion reads more clearly than cape/pouch motion. Jacket and cape folds/details are reinterpreted rather than exact replicas of the stand design.
+- **Far-limb tone separation is inconsistent.** Lifted legs often read darker, but a full darker tone for both far arm and far leg in every frame is not achieved; red sleeves remain similarly bright, and alternating depth is not consistently legible.
+- **Exact palette and flat background fail.** Most common RGB is #FB03FA (357,667 pixels), not #FF00FF. Only 31 pixels are exact #FF00FF. There are 123,537 distinct RGB colours; 1,572,829 of 1,572,864 pixels fall outside the specified palette plus all RGB colours in the guide. Broad coded colour families remain recognizable, but exact hex colours and #24161f outlines are not maintained.
+- **Strict 8x8 grid and flat clusters fail.** Zero of 24,576 aligned 8x8 tiles is completely uniform RGB. Fine colour noise and softened edges remain within otherwise blocky forms.
+
+Assessment: retained as the requested single raw attempt, **not a fully compliant or accepted sheet**. Arm spacing and the large boot overrun improve relative to the documented rejected attempt, but exact geometry, untouched skin, full secondary motion, palette and grid constraints still fail. No second image-tool call was made in this run. These findings supersede the earlier walk-front assessment and historical runner acceptance for the current file.
+
 ## walk back
 
 Exactly one built-in image-tool edit attempt was made for this sheet. Saved `slim-o1-walk2-back.png` as the raw result, unchanged, with byte-for-byte equality to the tool output verified. No cleanup, resizing, palette snapping, compositing or retry was performed. SHA256: `dc41815a590c17ba48629948ce764ff3c787b3eab2a7adda309780884bae760d`.
@@ -106,6 +132,38 @@ Read in full: `BRIEF10-bodies.md`, `BRIEF8-outfits.md`, `BRIEF.md`, `../r34-outf
 Assessment: retained as the requested single raw attempt, with visible cloth variation but material failures of guide preservation, opposite-contact gait, delayed accessory motion, exact palette, flat magenta and uniform 8x8 rendering. No second attempt was made.
 
 
+
+### Attempt 2 — single raw back edit
+
+Read `BRIEF10-bodies.md`, `BRIEF8-outfits.md`, `BRIEF.md`, `../r34-outfits/BRIEF.md` and `../r34-outfits/BRIEF-walk2.md` in full. Made exactly ONE built-in image-tool edit attempt in this run. Inputs: `bodytypes/body-guide-slim-walk-back.png` as edit target, current `out/slim-o1-stand.png` as exact design reference, and `../r34-outfits/style-ref-r26.png` as style only. The exact submitted prompt is appended under `slim-o1 walk back, attempt 2` in `PROMPTS-slim-o1.md`.
+
+Saved `slim-o1-walk2-back.png` unchanged, with byte-for-byte equality to the tool output verified. No resizing, palette snapping, cleanup, compositing or retry. SHA-256: `d29a4c75f9ae49ca191d2aff25783272be4e253146a908e2bddd1c9ba76c048f`.
+
+What carries through:
+- Correct 1536x1024 canvas, four back-facing frames and clear cell margins; no visible clipping.
+- Recognizable o1 pieces and accessory sides: red rolled-sleeve jacket, blue trousers, green short shoulder cape and two sash tails, cyan belt/diagonal strap/pouch/cuffed boots, yellow pouch fastening. Pouch stays viewer-left, sash viewer-right; strap descends from upper viewer-right to lower viewer-left.
+- The contact-frame arm swing now reverses correctly: frame 1 left hand lower/right hand higher; frame 3 left hand higher/right hand lower. Arm spacing visually follows the guide more closely than the documented inward-shift failure, although exact pinning is not achieved.
+- Cape lower edges, jacket hem and sash tips change across frames. The frame-3 cape flares right; sash ends swing left in frame 2 and right in frame 4. Several free-tip changes visually reach roughly 16-24 image pixels; this is not a measured guarantee for all loose parts or frame pairs.
+- Lifted boots remain visibly attached to trouser legs. No silhouette extends below y887. Heads are bald and featureless, hands bare, shoulders near the guide shoulder line, neckline close. No props, ground or floor shadow.
+
+Weaknesses / failed constraints:
+- **Arms and hands are still redrawn, not pixel-pinned.** Exposed forearm widths, hand contours, finger endpoints and skin shading differ. The gross inward shift is less apparent, but the original hand pixels are not preserved. Correct arm-swing direction does not establish exact arm placement.
+- **Feet are not exactly pinned.** Thresholded non-magenta silhouettes below y750 give sole rows (viewer-left / viewer-right): guide frames 1–4 = 839/887, 879/847, 887/839, 847/879; output = 838/884, 881/843, 883/838, 849/884. Some soles finish 1–4px high and others 2–5px low. Toe/heel outlines, boot width and shin shapes are changed. These measurements use RGB background thresholding, not semantic foot masks.
+- **Guide interpretation:** y887 is the overall lowest sole row, not every foot's row. The prompt preserved the actual per-foot rows, including lifted feet, and prohibited any extension below y887.
+- **Head and whole-neck pixels are not untouched.** In guide-foreground masks at y280..431 (head/upper-neck, not a complete neck segmentation), changed RGB pixels are 19,008/19,008; 17,919/17,920; 19,008/19,008; and 17,920/17,920. Head contours, outlines and shading are repainted, and the collar changes the lower-neck transition.
+- **Secondary motion is incomplete.** Cape shapes in passing frames 2 and 4 remain very similar; a 2-3-art-pixel displacement between those cape edges is not demonstrated. Pouch position stays nearly fixed relative to the belt, so its required delayed swing is not convincing. Sash variation is clearer than pouch motion. Cannot claim every loose part meets the requested displacement and one-frame lag.
+- **Far-limb tone separation is inconsistent.** Viewer-right trousers tend to stay darker even when the gait reverses; the guide's alternating depth is not consistently carried through. Both arms are similarly bright in parts of the sheet. A full coded-tone difference for each far arm and leg is not established.
+- **Exact design fidelity is incomplete.** Cape folds, jacket hem panels, sash overlap and boot proportions are reinterpreted. The broad pieces and sides match, but not every construction detail is identical to the stand reference.
+- **Exact palette and flat background fail.** Most common RGB is #FA05FA (257,798 pixels), not #FF00FF. Only 5 pixels are exact #FF00FF. There are 113,740 distinct RGB colours; 1,572,816 of 1,572,864 pixels fall outside the specified palette plus all RGB colours in the guide. Broad colour families remain recognizable, but exact hex codes and #24161f outline are not maintained.
+- **Strict 8x8 grid and flat clusters fail.** Zero of 24,576 aligned 8x8 tiles is completely uniform RGB. Fine colour noise and softened edges remain within blocky forms.
+
+Assessment: retained as the requested single raw attempt, **not a fully compliant or accepted sheet**. The reversed contact arm swing is corrected, but exact hand/foot pinning, untouched head/neck, full cloth motion, far-limb shading, palette and grid constraints still fail. No second image-tool call was made in this run. These findings supersede the earlier walk-back assessment and historical runner acceptance for the current file.
+
 ## Accepted by the round runner (Claude)
 
 All four sheets attempt 1, checked against the slim guides and the design reference: same outfit in every view and frame, head and neck bald, feet on the guide, loose cloth visibly moves between walk frames. An independent QC pass follows (qc/).
+
+
+## Round runner after the independent QC pass (qc/bodies-batch1.md)
+
+Stand REDONE (attempt 2; attempt 1 moved both arms about 2 art px inward), then front and back walks REDONE on it (attempt 2; attempt 1 had the same arm shift and front boots 19-27 px low). Side walk attempt 1 kept. All now pass the sole/arm check.
