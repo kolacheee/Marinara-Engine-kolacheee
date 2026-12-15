@@ -211,3 +211,62 @@ Outline/darkest creases exactly #24161f. Background perfectly flat #FF00FF magen
 No ground, floor, floor shadow, cast shadow behind figures, scenery, lettering, grid lines, cell borders or watermark. Exactly this single four-frame WALK FRONT sheet.
 ```
 
+
+
+## muscular-o4 walk front, attempt 3
+
+```text
+Use case: identity-preserve. EDIT IMAGE 1. One muscular-o4 WALK FRONT sheet only, original 1536x1024 canvas, four 384-pixel-wide cells. This is a clothing overlay on the guide; preserve its anatomy.
+
+INPUT ROLES:
+IMAGE 1 body-guide-muscular-walk-front.png is the EDIT TARGET and absolute authority for pose, anatomy, silhouette, scale, placement, head, whole neck, shoulders, arms, hands, legs and feet.
+IMAGE 2 muscular-o4-stand.png is the EXACT DESIGN reference. Transfer the outfit from its leftmost FRONT figure: same pieces, colours, construction and anatomical sides. Do not copy its standing pose, altered skin or lowered hands.
+IMAGE 3 style-ref-r26.png is STYLE ONLY for crisp hand-pixelled clusters and readable costume construction. Never copy its characters, clothes, hair, faces, props or colours.
+
+MOST IMPORTANT CORRECTION — CLEAN THROAT:
+Copy the entire head and WHOLE NECK from IMAGE 1 pixel-for-pixel unchanged, including skin, outlines and shading. Preserve the clean skin throat from chin to the base of the neck. NO green, red, brown vest/shirt pixels or stray garment pixels on the throat above the collar line. No mottled collar spill onto skin. The green neckerchief forms one clean, sharply bounded collar at the BASE of the neck, with its knot and two short tips BELOW that boundary on the chest. Clothing must stop at that boundary, leaving every original neck skin pixel intact. Do not repaint skin or create a longer neck. Garment shoulders sit on the guide shoulder line, around y=424. Keep head bald and featureless as supplied: no added face, hair or hat.
+
+EXACT PINNING:
+Keep all four FRONT walk poses in order: contact, passing, opposite contact, opposite passing. Same muscular shoulders, chest, thick arms and thighs. Sleeves wrap the guide arms exactly; never move arms inward or downward.
+Copy the bare hands and their outlines in place. Hand tips MUST end exactly at the guide endpoints: frames 1 and 3 y=639, frames 2 and 4 y=655. No hand pixels below these rows. Do not lengthen forearms or lower wrists to fit wristbands. Hands bare and empty.
+Legs retain exact guide length, width, x positions and stride. Boots wrap the existing feet without increasing body height. Maximum bottom is y=887. Preserve EACH foot's own sole row (viewer-left, viewer-right):
+frame 1: y=863, y=879;
+frame 2: y=831, y=887;
+frame 3: y=879, y=863;
+frame 4: y=887, y=831.
+These are different foot heights, not a common ground line. Contact-frame forward foot stays higher than back foot exactly as in IMAGE 1. Never lengthen legs or boots. Keep lifted boots continuously connected through ankle and foreshortened shin; no floating feet or magenta breaks. Keep the guide's gap between legs.
+Only loose cloth/straps move relative to anatomy. Nothing is cut off at cell edges.
+
+IDENTICAL EXACT O4 OUTFIT IN ALL FOUR FRAMES:
+Short waist-length red sleeveless quilted vest with broad shoulder panels and large rectangular padded panels separated by dark seams; narrow central white shirt opening. Copy the reference panel construction and short belted length.
+NO RED VEST FLAP AT EITHER HIP. The red vest stops ABOVE the cyan belt. No red tabs, tails, skirts or panels below the belt.
+White shirt underneath with thick rolled/puffed short sleeves near elbows, filled by muscular upper arms. Keep sleeve shoulders on guide shoulder line.
+Green neckerchief closely at neck BASE, central front knot and TWO SHORT pointed green tips on chest; no green on throat, no long scarf or rear cape.
+Broad cyan leather belt with square yellow front buckle and dark inner square. Cyan wristbands wrapping above unchanged bare hands.
+Loose blue trousers tucked into cuffed cyan ankle boots with dark soles, pinned to guide feet.
+Two nested cyan hanging leather loops attached to wearer's RIGHT hip, VIEWER LEFT in every frame. Preserve their count, attachment side, approximate length and construction. Hands may occlude loops; do not move hands to reveal them.
+No extra pouch, tools, cape, coat tails, apron, armour or accessories.
+
+REAL SECONDARY MOTION, WITHOUT NEW HIP FLAPS:
+Each frame must have a visibly different loose-cloth contour; displacement at least 2-3 art pixels = 16-24 image pixels. Keep attachment points and all anatomy fixed. Animate the existing short neckerchief tips below the collar, loose white sleeve edges, shirt folds and cyan hip loops; do not move the collar onto the throat.
+Frame 1 contact: loose fabric free edges sway VIEWER LEFT toward trailing leg; green tips and cyan loop ends approximately neutral.
+Frame 2 passing: cloth settles toward centre; green tips and cyan loop free ends lag VIEWER LEFT by 16-24 pixels.
+Frame 3 opposite contact: loose fabric edges sway VIEWER RIGHT, visibly reversing frame 1; tips and loops pass through neutral with a different contour from frame 1.
+Frame 4 passing: fabric settles centrally with opposite overshoot; green tips and cyan loop ends lag VIEWER RIGHT by 16-24 pixels. Frame 4 must visibly differ from frame 2.
+Keep the short vest hem above belt while its existing free edges flex left/centre/right/centre. No added red hip flap to fake motion. Trouser cloth lifts/compresses over forward knee and drops over back leg inside pinned limb/foot bounds. Sleeves compress and release around fixed arms. Use contour deformation, not merely different highlights.
+Follow guide depth: far/back arm AND far/back leg, including sleeve/trousers/boot, one full palette tone darker than near limbs. Preserve original exposed skin.
+
+STRICT PIXEL STYLE:
+Aligned 8x8 block grid: each art pixel is a uniform 8x8 image-pixel square. Hard stair-step edges, flat clean connected clusters, few deliberate folds, consistent upper-left light. No blur, gradients, antialiasing, fine texture, speckle, mottling, dithering, isolated noise or 3D shading. Do not reproduce reference noise.
+ONLY exact coded colour families:
+Red vest #6a1414 #a82424 #d84040 #f08080
+Blue trousers #14246a #2440a8 #4068d8 #88a8f0
+Green neckerchief #145a1c #249838 #40c858 #90e8a0
+Cyan leather belt/wristbands/loops/boots #0c4a52 #168a96 #30bcc8 #88e0e8
+Yellow metal buckle #6a5a0c #b09818 #e0c830 #f8ec90
+White shirt/cuffs #8a8a94 #b8b8c0 #dcdce0 #f8f8f8
+Skin: only existing guide skin colours; head, entire neck and hands copied unchanged.
+Outline/darkest creases #24161f.
+Background perfectly flat uniform #FF00FF magenta.
+No ground, floor, floor shadow, cast shadow behind figures, props, scenery, lettering, grid lines, cell borders or watermark. Exactly this ONE front walk sheet.
+```

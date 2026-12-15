@@ -61,6 +61,32 @@ This is the requested single raw attempt, not a fully compliant accepted sprite 
 The saved PNG is byte-identical to the image tool's raw file. SHA-256: `0d29fc604ba1552b1babf53486d20c3464a36f224712351d660dc702a310d03f`.
 
 
+### Attempt 2 — single raw edit
+
+Exactly ONE built-in image-tool edit was made in this run, using `bodytypes/body-guide-short-walk-side.png` as the edit target, the current `out/short-o4-stand.png` as DESIGN reference, and `../r34-outfits/style-ref-r26.png` as STYLE ONLY. All five requested briefs were read in full. Saved the raw PNG unchanged to `short-o4-walk2-side.png`, without resizing, palette snapping, cleanup, compositing or retry. The exact submitted prompt is appended under `short-o4 walk side, attempt 2` in `PROMPTS-short-o4.md`. The previous rejected sheet remains in `rejected/short-o4-walk2-side-attempt1.png`.
+
+Observed improvements and retained features:
+
+- The previous forward-projecting skin spike is not visibly present at the collar in frames 1 and 3. The green neckerchief forms a close continuous band below the head. This visual improvement does not establish unchanged neck pixels: the neck was regenerated and partly obscured by the collar.
+- Four right-facing contact/passing/contact/passing frames fit within the original 1536×1024 canvas. Heads remain bald and featureless; hands are bare; there are no props, ground shadows or visible cell-edge cuts.
+- Recognizable o4 pieces remain: red quilted vest, rolled white shirt sleeves, short green front scarf, blue trousers, cyan belt/wristbands/cuffed boots and hip loops, yellow buckle. The added rear green scarf tails from attempt 1 are absent.
+- Rear hem and hip-loop silhouettes visibly change between contact and passing frames on approximately the requested 16–24-image-pixel scale. Boots remain visibly connected to their shins, including the lifted feet.
+- A foreground test excluding magenta-like background finds frame bottoms at y=887, 871, 871, 887, matching the corresponding GUIDE frame bottoms exactly. No output frame extends below y=887. The actual guide does not put every foot at y=887; lifted feet and other foot-height differences must remain above that limit. Matching frame bottoms alone does not establish exact individual foot shapes or positions.
+
+Weaknesses / failed requirements:
+
+- **Head and whole neck were not copied unchanged.** Visual inspection shows regenerated shading and neck/collar boundaries. In fixed head/upper-neck rectangles (each cell's x=120..287, y=320..487), original non-magenta pixels changed in 19,056/19,072; 18,624/18,624; 18,878/18,880; and 18,624/18,624 pixels for frames 1–4. Counts include colour drift, while visual inspection also shows redrawing. The close collar is achieved partly by covering/reinterpreting the original neck, so this is not a compliant protected-pixel edit.
+- **Exact arm/hand/body pinning is not achieved.** The broad gesture follows the guide, and frame bottoms match, but hands, wrist widths, sleeve boundaries and boot contours are redrawn. In particular, frame 3's lowered hand appears slightly lower and rounder than the guide hand. Exact hand endpoints, shoulder registration and per-foot contours are not verified as preserved.
+- **Design drift remains.** The contact-frame rear red hem flares into a longer, coat-tail-like flap than the short standing vest. Double-loop construction varies: frame 2 reads mostly as one long U-shaped loop, whereas other frames show more separation. Quilting, front shirt exposure, buckle visibility and scarf-tip shapes vary. The two short scarf ends are not consistently distinct in side view.
+- **Motion is uneven.** Hem/loops provide clear contact-to-passing motion, but frames 1 and 3 retain very similar scarf and rear-hem profiles, and frames 2 and 4 also have closely similar hems. The requirement for 2–3-art-pixel differences in loose cloth across all four frames is not fully demonstrated. Some apparent motion comes from the excessive rear vest flap described above.
+- **Far-limb tone separation is inconsistent.** The far arm in frame 3 is somewhat darker, but the far sleeves, trousers and boots are not systematically a full coded tone darker; several cyan boot faces remain similarly bright across near and far limbs.
+- **Exact coded palette fails.** The raw image has 91,593 distinct RGB colours. Even allowing every guide colour plus the specified garment/outline/background codes, 1,572,843 of 1,572,864 pixels fall outside that set. The families are visually recognizable but not recolouring-ready exact codes.
+- **Background and block-grid requirements fail.** Zero pixels equal #FF00FF. The most common colour is RGB (251, 8, 251), present in 238,777 pixels. All 24,576 aligned 8×8 blocks contain multiple RGB values. The sheet has stepped silhouettes, but fine colour variation and softened edges remain; outlines are not consistently exact #24161f.
+
+This is the requested unchanged single attempt, not a fully compliant accepted sprite sheet. No second image call or corrective pixel editing was performed. No standing, front-walk or back-walk image was changed.
+
+Raw-file verification: saved PNG is byte-identical to the tool output. SHA-256: `df167de7bdb03eb9b4f36134609d0088fab929bd815f1b4ee04772f25664bf79`.
+
 ## walk front
 
 Exactly one built-in image-tool edit attempt was made for this sheet. Saved the raw result unchanged as `short-o4-walk2-front.png`, with no resizing, palette snapping, cleanup, compositing or retry. The exact prompt is appended to `PROMPTS-short-o4.md` under `short-o4 walk front, attempt 1`.
@@ -130,3 +156,8 @@ All four sheets attempt 1, checked against the short guides and the design refer
 ## Round runner after the independent QC pass (qc/bodies-batch1.md)
 
 Stand REDONE (attempt 2): attempt 1 dropped the vest 5-8 art px below the shoulder line (long bare neck). Walks attempt 1 kept. Remaining fixes: front walk head slightly redrawn (paste guide head); back walk rope coil hardly moves (swing it 2 art px).
+
+
+## BRIEF10-redo (round runner)
+
+Side walk REDONE (attempt 2) per BRIEF10-redo: collar closes around the neck in frames 1 and 3, no skin spike.

@@ -85,6 +85,25 @@ This raw sheet is retained as requested but does not pass all strict brief const
 - **Exact palette, flat background and 8×8 grid all fail.** The raw RGB image contains 120,795 distinct colours. Only 32 pixels are exactly #FF00FF; the most common colour is #FB02FA. None of the 24,576 aligned 8×8 blocks is entirely uniform. Outlines are not consistently exact #24161f. Fine mottling and edge colour variation remain despite the pixel-like appearance.
 - Quilt-panel proportions, loop contours, boot shapes and sleeve folds are approximate copies of the standing design. This saved raw attempt does NOT pass the strict brief. No second call or corrective edit was made because the user limited this run to one image-tool attempt.
 
+
+### Attempt 3 — walk front
+
+- Exactly ONE built-in image-tool edit was made in this run, for muscular-o4 walk front only. The raw 1536×1024 result was copied unchanged to `muscular-o4-walk2-front.png`; byte equality with the source was verified. SHA-256: `d17433129c50b0e81776ba1b70f07453c7de4ff63fdd56c66d86f4d6ba6af825`. No resizing, palette snapping, compositing, cleanup or retouching was performed.
+- Read all five requested briefs in full. Attached `../bodytypes/body-guide-muscular-walk-front.png` as EDIT TARGET, `muscular-o4-stand.png` as DESIGN reference, and `../../r34-outfits/style-ref-r26.png` as STYLE ONLY. The exact submitted prompt is recorded under `muscular-o4 walk front, attempt 3` in `PROMPTS-muscular-o4.md`.
+- **The throat looks visually clean above the green collar:** no obvious green or red vest spill across the exposed throat. Brown shading there reads as skin shading, rather than a vest patch. This is a visual improvement, not pixel-exact neck preservation. The collar has a distinct boundary close to the neck base, and shoulders sit near the guide shoulder line. **No red hip flap is visible:** the short red vest ends above the cyan belt.
+- The recognizable reference outfit remains: red quilted vest, rolled white sleeves, short green neckerchief tips, blue trousers, cyan belt/wristbands/cuffed boots and doubled hanging loops, yellow square buckle. Loops stay on the wearer's right/viewer-left hip. Heads are bald; hands bare and empty. No props, ground, floor shadows or visible cell clipping. Lifted boots remain attached to their legs.
+
+#### Weaknesses / failed strict constraints
+
+- **Hands are still not exactly pinned.** Approximate skin-region lower rows (viewer-left/right), guide → result: frame 1 (631,631) → (646,647); frame 2 (647,647) → (646,651); frame 3 (631,631) → (646,646); frame 4 (647,647) → (647,652). Contact-frame hand skin is about 15–16 image pixels too low, approximately 2 art pixels. These colour-region measurements exclude dark hand outlines and are not exact anatomical segmentation; the guide outline endpoints are y=639 for contact and y=655 for passing. Arm, wrist and hand contours are redrawn, with too little upper-body pose variation.
+- **Foot registration is approximate.** Broad foreground-mask sole bottoms (viewer-left/right), guide → result: frame 1 (863,879) → (865,887); frame 2 (831,887) → (831,887); frame 3 (879,863) → (885,864); frame 4 (887,831) → (887,831). No detected foreground goes below y=887, and contact feet correctly retain different heights. However, contact-frame soles extend below their individual target rows, and matching some sole rows does not establish exact footprint or leg-silhouette preservation.
+- **Heads and whole necks were repainted.** In each 160×168 comparison rectangle at local x=112–271 and y=280–447, all 26,880 pixels differ from the guide. Rectangles include background, so this establishes failure of exact preservation, not a displacement measurement. The visible head contours and skin shading also differ. A clean-looking throat does not satisfy the requirement to copy its pixels unchanged.
+- **Secondary motion is inadequate.** The short green tips, sleeve edges and loop contours remain very similar across the sheet. Small changes are visible, but a coherent left/centre/right/centre cloth cycle and 16–24-image-pixel free-edge displacement across all four frames are not convincingly demonstrated. Passing frames do not show the specified strong opposite scarf/loop swings. The vest stays short but is largely static.
+- **Far-limb tone separation is inconsistent.** Some trouser/boot shading differentiates depth, but sleeves and exposed arms look similarly lit, and a reliable one-full-tone far-arm/far-leg distinction is not maintained across all frames.
+- **Exact palette, background and grid fail.** The raw RGB result has 133,097 distinct colours; only 10 pixels are exactly #FF00FF, and the most common colour is #FB06FA. Zero of 24,576 aligned 8×8 blocks is entirely uniform. Outlines are not consistently exact #24161f. Fine mottling and edge variation remain despite the pixel-like appearance.
+- Quilt-panel shapes, sleeve folds, loop construction and boot footprints are approximate rather than exact reference copies. The requested raw sheet is saved, but it does NOT pass the strict brief. No retry or corrective edit was made because the user limited this run to exactly one image-tool attempt.
+
+
 ## walk back
 
 - Exactly one built-in image-tool edit attempt was made for this walk-back run. `muscular-o4-walk2-back.png` is the raw 1536×1024 result, copied byte-for-byte from the tool output; SHA-256 comparison confirmed the copy matches. No resizing, palette snapping, cleanup, compositing or retouching was performed. No other sheet was generated in this run.
@@ -118,3 +137,8 @@ All four sheets attempt 1. Checked by eye against the guides and design referenc
 ## Round runner after the independent QC pass (qc/bodies-batch2.md)
 
 Front walk REDONE (attempt 2; attempt 1 had hands low, a long shifted leg in frame 3 and a red vest flap not in the design). Remaining fixes: stand hands 2 art px low; side walk head slightly redrawn; back walk rope coil barely swings (move it 2 art px right on frame 3).
+
+
+## BRIEF10-redo (round runner)
+
+Front walk REDONE again (attempt 3) per BRIEF10-redo: clean throat above a clean collar line (attempt 2 smeared green/brown vest pixels there).

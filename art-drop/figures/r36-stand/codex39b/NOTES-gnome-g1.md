@@ -105,3 +105,31 @@ All four sheets attempt 1, checked by eye against the guide and measured (check.
 ## Independent QC pass (qc/bodies-batch3.md)
 
 No redo. Accept with the small fixes listed for gnome-g1 in qc/bodies-batch3.md (paste-guide-head, forward-boot raises, hand/speck touch-ups; exact coordinates there).
+
+
+## walk back
+
+### Attempt 2
+
+- Exactly ONE built-in image-tool edit attempt was made in this run, for the back walk sheet only. All five requested briefs were read in full. Inputs: `bodytypes/body-guide-gnome-walk-back.png` (edit target), `out/gnome-g1-stand.png` (DESIGN reference), and `../r34-outfits/style-ref-r26.png` (STYLE ONLY). Exact prompt appended under `gnome-g1 walk back, attempt 2` in `PROMPTS-gnome-g1.md`.
+- Saved `gnome-g1-walk2-back.png` unchanged, verified byte-for-byte against the raw tool output. RGB PNG, 1536 × 1024. SHA-256: `9aabb2f9cafc4f05b3b0612adcd610b2ce37c1fdd9b238f798292376db92617c`. No resizing, palette snapping, compositing, cleanup, pixel repair or second attempt.
+- The explicit navy correction is present: upper viewer-right and lower viewer-left panels are navy blue in all four frames; the opposite panels remain red. No visible yellow rear tool or buckle was added. Continuous cyan back belt, red lower pockets, rolled white sleeves, blue shorts, green striped stockings and cyan curled shoes remain recognizable. Hands are bare and empty; heads bald; no ground/shadow or cell-edge clipping.
+- Reference discrepancy: the supplied local standing sheet visibly has red-toned back panels rather than navy panels. The prompt deliberately prioritized the user's explicit navy-patch correction while retaining the broad back panel arrangement. Thus this result should not be described as a literal color-identical copy of that supplied standing image.
+
+#### Honest weaknesses
+
+- **Secondary motion is insufficient.** The lower panels and pockets vary slightly, but the four hems remain very similar. A clear left/center/right/center sway of at least 16–24 image pixels is not demonstrated; passing frames 2 and 4 are particularly repetitive. The required cloth motion is not met convincingly.
+- **Head and whole neck preservation fails.** The tool redrew the heads, repeating a rounded standing-like shape with different shading and contours. Among original non-background guide pixels above y=616, changed/total counts for frames 1–4 are 15,872/15,872; 15,478/15,488; 15,871/15,872; 15,475/15,488. This checks the upper head region, not a segmented whole-neck mask. Head tops are approximately y=491 rather than y=488. The high white collar remodels/obscures the original neck area; whole-neck pixels are not preserved.
+- **Exact foot anchoring fails despite retaining raised-foot ordering.** Threshold-based left/right sole rows are 867/887, 887/867, 887/867, 867/887. Actual guide rows are 855/879, 879/863, 879/855, 863/879. Thus feet end 4–12 image pixels below their respective guide soles. No output extends below y=887, but the guide's actual lowest row is y=879; the ceiling alone does not establish pinning. Contact frames correctly keep one foot higher, and shoes visually join their stockings without obvious floating feet.
+- **Hands, arms and shoulders are approximate.** Alternating bent/hanging arms broadly follow the guide, but forearms and hands are reshaped, cuffs change their outlines, and hand endpoints are not preserved exactly. Shoulder/neck construction is redrawn from the costume style rather than copied from the guide.
+- **Far-limb darkening is inconsistent.** Some leg and bent-arm areas are darker, but both sleeves often remain similarly bright. A full coded-palette tone difference for every far arm and leg is not established.
+- **Design fidelity remains approximate.** Navy panel placement and absence of an extra yellow tool are successful, but pocket shapes, folds, patch proportions and lower-panel edges differ from the stand sheet. Exact detail correspondence is not certified.
+- **Exact palette and flat background fail.** There are 100,032 distinct RGB colors. The most common color is #FB04FA, and there are zero exact #FF00FF pixels. Allowing every guide color plus the full specified clothing palette, outline and magenta still leaves 1,572,832 of 1,572,864 pixels outside the allowed set. The dark outline is not reliably exact #24161f.
+- **Strict 8×8 grid and clean flat-cluster requirements fail.** Zero of 24,576 canvas-aligned 8×8 blocks is uniform. Sub-grid edges, softened transitions and fine tonal variation remain in the sprite and background.
+
+Retained as the sole requested raw attempt, with weaknesses documented; not certified production-compliant. No other sheet was generated or modified in this run.
+
+
+## BRIEF10-redo (round runner)
+
+Back walk REDONE (attempt 2) per BRIEF10-redo: navy patches on the vest back, no extra yellow tool. Note for the integrator: in the raw coded colours the stand sheet's back-view patches are DARK RED (about rgb 136-155,30,32), not navy; attempt 1 (rejected/gnome-g1-walk2-back-attempt1.png) matched those raw colours. Attempt 2 follows the redo list's 'navy patches' (blue second family). If the stand really reads as dark red in game, swap attempt 1 back in or recolour the stand's patches to the second family.

@@ -177,3 +177,53 @@ Background: solid opaque exact #FF00FF magenta throughout.
 No ground, floor, floor shadow, cast shadow on background, scenery, text, frame labels, borders, grid lines, watermarks or props apart from reference belt-attached tools. Return only this edited BACK WALK sheet at 1536x1024.
 ```
 
+
+
+## gnome-g1 walk back, attempt 2
+
+```text
+Use case: identity-preserve image edit.
+Edit INPUT IMAGE 1 into ONE gnome-g1 tinker BACK WALK sheet. Dress the four original mannequins; preserve the guide geometry exactly. This is attempt 2, correcting rejected back patches and an invented visible yellow tool.
+
+INPUT ROLES:
+1. body-guide-gnome-walk-back.png: EDIT TARGET. Preserve its 1536x1024 canvas, four original 384px-wide cells, positions, proportions, poses, and head/neck pixels.
+2. gnome-g1-stand.png: DESIGN reference. The RIGHTMOST BACK VIEW is authoritative for garment construction, patch layout, pocket positions, belt and occlusion. Copy this back design, only moved by the walk. The user's explicit color correction takes priority: the contrasting back patches must be NAVY BLUE, never brown; retain the reference's patch placement and sizes. Do not copy the standing pose or its head.
+3. style-ref-r26.png: STYLE ONLY for crisp flat hand-pixelled clusters and readable folds. No characters, costumes, anatomy, faces, hair, tools or realistic palette from this reference.
+
+MOST IMPORTANT DESIGN CORRECTION:
+The waistcoat is red with NAVY BLUE contrasting patch panels, using the coded blue family below. Reproduce the standing BACK view's asymmetrical rectangular patchwork arrangement: upper viewer-left lighter red panel, upper viewer-right contrasting NAVY panel, lower viewer-left contrasting NAVY panel, lower viewer-right lighter red panel, retaining its narrow outer shoulder patch, center seam and panel boundaries. These patches remain in exactly the same anatomical places in all four frames. No brown, tan, leather-colored or yellow patches. Do not turn every panel red. Navy patches are cloth, not pockets or metal.
+Copy the stand back's continuous CYAN belt band and small RED lower side flap pockets. There is NO yellow tool or buckle visible across that back view: preserve that occlusion in all four walk frames. Do NOT invent or expose a rear yellow wrench, tool, tool rack, buckle, fastener or dangling yellow object. The front tools stay hidden on the front/side as in the standing BACK design.
+Other pieces exactly as the reference: white shirt with sleeves rolled to elbows, short cuffed BLUE trousers, horizontally striped GREEN stockings, low CYAN pointed upcurled-toe shoes. Bare skin hands, empty. Same garment pieces, colors, patch/pocket layout and sides throughout. No new accessories.
+
+IMMUTABLE GEOMETRY:
+Four BACK-facing walk frames left to right: contact, passing, opposite contact, passing.
+Copy the complete HEAD AND WHOLE NECK pixels unchanged from image 1, all contours, skin shades, outlines and coordinates. Heads remain bald and featureless. No hair, face, beard, hat, relighting or reshaping. Do not import the design reference's head.
+Garment shoulders sit precisely on the guide shoulder line, immediately around the base of its neck. A close white shirt neckline surrounds the BASE of the neck below the original neck skin; no long bare neck, dropped shoulders, low neckline or covering neck pixels.
+Pin the body silhouette, hips, leg lengths and exact foot locations to image 1. Never lengthen the torso, legs, stockings, boots or body. y=887 is an absolute bottom ceiling, NOT a reason to lower any foot: every sole ends on its own actual guide sole row, retaining all original raised-foot heights. In contact frames the forward foot remains visibly HIGHER than the back foot exactly as in the guide, NEVER planted on the same baseline. The guide's viewer-left foot is higher in frame 1; viewer-right foot is higher in frame 3. Wrap low shoes around these original feet without adding sole thickness below their original row. Lifted foot always connects continuously to its own stocking and shin, never floating.
+Both arms and hands remain EXACTLY where image 1 has them. Sleeves wrap around original arms, never move them inward, down, or into standing poses. Hands end exactly on the guide hand endpoints, never lower. Frame 1 viewer-left arm hangs and viewer-right bends; frame 3 reverses these. Passing frames retain their own guide hand/arm positions. Preserve bare hands.
+Only loose cloth can move away from the guide; body, shoulder, hands and feet stay pinned. Nothing cut off at cell edges.
+
+REAL SECONDARY MOTION:
+Loose lower waistcoat panels and pocket-bearing hems visibly differ by at least 2-3 ART PIXELS = 16-24 image pixels across the cycle. Animate the same back design; no new long tails.
+Frame 1 contact: hem sways LEFT toward trailing leg, lifts over forward knee, drops over back leg.
+Frame 2 passing: hem recenters and settles; loose pocket flaps lag left at their unchanged attachment points.
+Frame 3 opposite contact: hem sways RIGHT, opposite panel lifts over the other forward knee.
+Frame 4 passing: hem recenters with a different settling/overshoot fold from frame 2; loose pocket flaps lag right.
+Patch shapes and pockets travel coherently with their cloth panels, same topology and sides. Visible silhouette motion, not only shading changes. Keep waistcoat shoulders and torso fixed. Cuffs crease around pinned arms.
+The far arm and far leg indicated by the darker guide limbs are ONE FULL PALETTE TONE DARKER, including sleeve, trousers, stocking and shoe. Maintain leg separation and attached shins/feet.
+
+PIXEL CONSTRUCTION:
+Every art pixel is a uniform 8x8 image-pixel square aligned to the canvas 8x8 grid. Hard edges, clean flat confident clusters, deliberate folds, consistent upper-left lighting. No antialiasing, gradients, blur, fine sub-grid detail, speckle, dither, stitch noise or texture. Simplify small pockets to readable grid clusters.
+Use ONLY these exact coded colors for clothing:
+Red main waistcoat/pockets: #6a1414 #a82424 #d84040 #f08080.
+Blue contrasting NAVY back patches and short trousers: #14246a #2440a8 #4068d8 #88a8f0. Keep patches predominantly dark navy #14246a.
+Green striped stockings: #145a1c #249838 #40c858 #90e8a0.
+Cyan leather belt/shoes: #0c4a52 #168a96 #30bcc8 #88e0e8.
+Metal palette if an existing reference detail requires it: #6a5a0c #b09818 #e0c830 #f8ec90; no new visible yellow back tools or buckle.
+White shirt/collar/rolled cuffs: #8a8a94 #b8b8c0 #dcdce0 #f8f8f8.
+Outlines and darkest creases: near-black #24161f.
+Skin: only the original guide skin colors, head/whole neck copied unchanged.
+Background: opaque perfectly flat exact #FF00FF magenta. Preserve the original empty space.
+
+No ground, floor, floor shadow, background shadow, scenery, text, frame labels, borders, drawn grid, watermark, held props or extra tools. Return only the edited four-frame BACK WALK sheet, 1536x1024.
+```
