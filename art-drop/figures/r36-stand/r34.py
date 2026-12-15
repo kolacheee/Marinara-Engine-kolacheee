@@ -85,11 +85,24 @@ def prop(kind, pose=None):
     PROPS[kind] = out; return out
 for _o in sorted({o for o, _ in B}):      # one outfit's walk sheets keep the stand sheet's colour families
     bodies.harmonise({s: B[(o, s)] for o, s in B if o == _o})
+# pin r41 (slim-o5 side): the drawn white collar band sat below the jaw and stuck out in front of the throat as a white
+# sliver; on these outfits the band right under the head takes the main cloth (like the standard o5, where it is hidden)
+COLLAR_TO_MAIN = ('slim-o5',)
+def _collar_to_main():
+    for (o, s), cells in B.items():
+        if o not in COLLAR_TO_MAIN: continue
+        mn = meta_name(o, s)
+        if mn not in bodies.META: continue
+        for i, c in enumerate(cells):
+            px, py = bodies.META[mn][i][:2]; y = py-bodies.YTOP; x = px-24*bodies.S
+            z = c[0][max(0, y):y+10*bodies.S, max(0, x-7*bodies.S):x+7*bodies.S]
+            z[z == 8] = 3
 def meta_name(o, s):
     """guide sheet name of outfit o for sheet s: kids, body types and mobility poses have their own guides"""
     if o[0] == 'k' and o[1:].isdigit(): return 'kid-'+s
     if '-' in o: return o.split('-')[0]+'-'+s
     return s
+_collar_to_main()
 CH = {
  'a': dict(head='h1', o='o1', p=pal('#dfa878', '#33457f', '#2f6e68', '#4a4352', '#c9562e', lea='#6b4630'), eye=(60, 150, 90)),
  'b': dict(head='h2', o='o2', p=pal('#9a5f3a', '#cfc9d6', '#6a3f7d', '#3a3a4e', '#d1a038', lea='#5a3d2c'), eye=(70, 130, 210)),
