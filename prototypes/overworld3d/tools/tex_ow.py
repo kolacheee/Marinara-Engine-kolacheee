@@ -392,3 +392,37 @@ _I.fromarray(courses(61, (176, 170, 158))).save(f'{OUT}/m/wallstone.png')
 _I.fromarray(courses(62, (150, 146, 140), bw=6, bh=3)).save(f'{OUT}/m/towerstone.png')
 _I.fromarray(rubble(63, (150, 142, 128))).save(f'{OUT}/m/rubble.png')
 _I.fromarray(courses(64, (196, 188, 172), bw=10, bh=5, var=.05)).save(f'{OUT}/m/limestone.png')
+
+# ---- thatch (assets/m/roof_thatch.png, 64x64 at 24 texels/unit): courses of bundled reed laid up the slope.
+# Image bottom is the eave side (v = 0). Each course: fine vertical strands (one texel each, their own tone), the butt
+# ends along its lower edge lighter and ragged (strand ends hang a texel or two over the course below), a soft shadow
+# under them; bundles drift in tone so a roof isn't a uniform sheet; weathered grey patches from tileable noise.
+def thatch(seed, W=64, H=64, ch=4):
+    r = np.random.RandomState(seed)
+    R = np.array([(92, 74, 46), (120, 98, 62), (146, 120, 78), (166, 138, 90), (184, 156, 102), (200, 174, 118), (216, 194, 140)], float)
+    grey = np.array([150, 144, 124], float)
+    wn = vnoise(seed + 3, 4, W)[:H, :W]
+    tone = np.zeros((H, W)); rows = H // ch; PROF = [-.5, -.1, .25, .6]
+    for row in range(rows):
+        y0 = row * ch; bx = r.randint(6)
+        while bx < W + 6:                                          # bundles 4-8 texels wide with their own tone
+            bw = r.randint(4, 9); bt = 3 + r.choice([-.5, 0, 0, .3, .6])
+            for x in range(bx, bx + bw):
+                st = bt + r.choice([-1, -.6, -.2, .2, .6, 1])   # each strand a shade of its own, top to bottom
+                for y in range(ch):
+                    # lighter toward the butt ends (lower rows), darker where tucked under the course above
+                    tone[y0 + y, x % W] = st + PROF[y] + (r.rand() - .5) * .25
+            bx += bw
+    # the ragged eave line of each course: under the butts a shadow row, with strand ends hanging into it
+    for row in range(rows):
+        sh = ((row + 1) * ch) % H
+        for x in range(W):
+            hang = r.rand() < .15
+            tone[sh, x] = tone[(sh - 1) % H, x] - .2 if hang else tone[sh, x] - 1.1
+            
+    k = np.clip(np.round(tone), 0, 6).astype(int); im = R[k]
+    a = (np.clip((wn - .5) * 1.2, 0, .35))[..., None]
+    im = im * (1 - a) + (im * .6 + grey * .4) * a
+    im = im * .86 + im.mean(axis=2, keepdims=True) * .14          # soft: a little of the saturation out
+    return np.clip(im, 0, 255).astype(np.uint8)
+_I.fromarray(thatch(71)).save(f'{OUT}/m/roof_thatch.png')

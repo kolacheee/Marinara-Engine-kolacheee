@@ -33,14 +33,35 @@ export function prepare(W) {
     f[k] = Math.round(split * 255); f[k + 1] = vert ? 255 : 0; f[k + 2] = crop() | ((r() < .5 ? 1 : 0) << 3); f[k + 3] = crop() | ((r() < .5 ? 1 : 0) << 3);
   }
   W.fields = f;
+  W.bridges = findBridges(W);
   // wasteland: the ruins gathered into a few old-town fields (streets marked in the ground now, shells placed in build)
   W.ruinFields = STY.styleOf(W.data.family) === 'scrap' ? planRuinFields(W) : [];
   // modern supernatural: a cemetery, a derelict manor, a stone circle, the bog's mist; sites reserved before the trees
   W.haunts = W.data.kit === 'modern_supernatural' ? planHaunts(W) : null;
 }
+// the bridges: one where each way crosses a river (a way ending in the river is carried over to the far bank). Their
+// landings and the way's first stretch beyond are reserved, so mills and sheds built later keep off the approach.
+function findBridges(W) {
+  const spans = [], near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1.2;
+  const span = (a, b) => { if (spans.some(([c, d]) => near(a, c) || near(a, d) || near(b, c) || near(b, d))) return; spans.push([a, b]); };   // one bridge per crossing
+  for (const road of W.roads) { const P = road.pts, smp = [];
+    for (let k = 0; k < P.length - 1; k++) { const [ax, az] = P[k], [bx, bz] = P[k + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / .1)); for (let i = 0; i < n; i++) smp.push([ax + (bx - ax) * i / n, az + (bz - az) * i / n]); }
+    let inR = -1;
+    for (let k = 0; k < smp.length; k++) { const wet = W.riverDist(smp[k][0], smp[k][1]) < .05;
+      if (wet && inR < 0) inR = k; if (!wet && inR >= 0) { const a = smp[Math.max(0, inR - 3)], b = smp[Math.min(smp.length - 1, k + 2)]; span(a, b); inR = -1; } }
+    // a way that ends in the river (its place's centre is on the water): carry on across to the far bank
+    if (inR >= 0) { const a = smp[Math.max(0, inR - 3)], l = smp[smp.length - 1], q = smp[Math.max(0, smp.length - 4)]; let dx = l[0] - q[0], dz = l[1] - q[1]; const n = Math.hypot(dx, dz) || 1; dx /= n; dz /= n;
+      let x = l[0], z = l[1], s = 0; while (s < 4 && W.riverDist(x, z) < .1) { x += dx * .1; z += dz * .1; s += .1; } if (s < 4) span(a, [x + dx * .3, z + dz * .3]); } }
+  for (const [a, b] of spans) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L;
+    for (const [p, sg] of [[a, -1], [b, 1]]) for (let t = 0; t <= 1.6; t += .4) W.taken.push([p[0] + ux * sg * t, p[1] + uz * sg * t, .45]); }
+  return spans;
+}
 const ownD = (W, x, z) => (W.ownDist ? W.ownDist(x, z) : 99);
 // a few old towns on the ruins look, away from the living settlements, the first along the old highway: a street grid
 // turned to the highway, shells on its blocks thinning out toward the edge
+// the ways through an old town keep a clear corridor: about a road's width of open ground each side of the carriageway
+// (no shells, wrecks or street marks), so the way reads as running through the ruins rather than being one of their streets
+const ROAD_CLEAR = 1.3;
 function planRuinFields(W) {
   const { GW, GH } = W, RU = LOOKS.indexOf('ruins'), cells = [];
   for (let y = PAD; y < GH - PAD; y++) for (let x = PAD; x < GW - PAD; x++) if (W.cl(x, y) === RU) cells.push([x, y]);
@@ -57,11 +78,11 @@ function planRuinFields(W) {
     for (let j = Math.max(0, Math.floor((f.z - ext) * S)); j < Math.min(W.NH, (f.z + ext) * S); j++) for (let i = Math.max(0, Math.floor((f.x - ext) * S)); i < Math.min(W.NW, (f.x + ext) * S); i++) {
       const x = (i + .5) / S, z = (j + .5) / S, dx = x - f.x, dz = z - f.z, r = Math.hypot(dx, dz) / f.R + (vnoise(x * .3, z * .3, 141) - .5) * .5; if (r > 1.05) continue;
       const u = dx * ca + dz * sa + f.off, v = -dx * sa + dz * ca + f.off, du = Math.abs(u - Math.round(u / f.sp) * f.sp), dv = Math.abs(v - Math.round(v / f.sp) * f.sp);
-      if (Math.min(du, dv) > .32 || vnoise(x * .45, z * .45, 142) > .68 || W.roadDist(x, z) < .5 || W.isWater(x, z) || ownD(W, x, z) < 2) continue;
+      if (Math.min(du, dv) > .32 || vnoise(x * .45, z * .45, 142) > .68 || W.roadDist(x, z) < ROAD_CLEAR || W.isWater(x, z) || ownD(W, x, z) < 2) continue;
       const k = j * W.NW + i; W.street[k] = Math.min(W.street[k], 1); }
     // the shells: two to a block, set back from the streets; wrecks and rubble left in the streets
     f.shells = []; f.junk = [];
-    const ok = (x, z, q) => !W.isWater(x, z) && W.roadDist(x, z) > q + .55 && W.riverDist(x, z) > q && ownD(W, x, z) > 3 && !W.urb?.[Math.floor(z) * W.UW + Math.floor(x)] && !W.isTaken(x, z, q) && W.lookName(x, z) !== 'toxic_water';
+    const ok = (x, z, q) => !W.isWater(x, z) && W.roadDist(x, z) > q + ROAD_CLEAR && W.riverDist(x, z) > q && ownD(W, x, z) > 3 && !W.urb?.[Math.floor(z) * W.UW + Math.floor(x)] && !W.isTaken(x, z, q) && W.lookName(x, z) !== 'toxic_water';
     const n = Math.ceil(f.R / f.sp) + 1;
     for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) for (const side of [-1, 1]) {
       const u = (a + .5) * f.sp - f.off, v = (b + .5) * f.sp - f.off + side * f.sp * .2, x = f.x + u * ca - v * sa, z = f.z + u * sa + v * ca, rr = Math.hypot(x - f.x, z - f.z) / f.R;
@@ -144,17 +165,37 @@ export async function build(W, o) {
     for (let i = 0; i < 7; i++) box(K, f, 'wood', .02, .12, .02, -.7 + i * .2, 0, -.45);
     box(K, f, 'wood', 1.25, .015, .015, -.1, .09, -.45);
   }
-  // ---- bridges where the ways cross rivers: stone arches, deck at the banks' height
-  const spans = [], near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1.2;
-  const span = (a, b) => { if (spans.some(([c, d]) => near(a, c) || near(a, d) || near(b, c) || near(b, d))) return; spans.push([a, b]); bridge(K, W, a, b, winter); };   // one bridge per crossing
-  for (const road of W.roads) { const P = road.pts, smp = [];
-    for (let k = 0; k < P.length - 1; k++) { const [ax, az] = P[k], [bx, bz] = P[k + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / .1)); for (let i = 0; i < n; i++) smp.push([ax + (bx - ax) * i / n, az + (bz - az) * i / n]); }
-    let inR = -1;
-    for (let k = 0; k < smp.length; k++) { const wet = W.riverDist(smp[k][0], smp[k][1]) < .05;
-      if (wet && inR < 0) inR = k; if (!wet && inR >= 0) { const a = smp[Math.max(0, inR - 3)], b = smp[Math.min(smp.length - 1, k + 2)]; span(a, b); inR = -1; } }
-    // a way that ends in the river (its place's centre is on the water): carry on across to the far bank
-    if (inR >= 0) { const a = smp[Math.max(0, inR - 3)], l = smp[smp.length - 1], q = smp[Math.max(0, smp.length - 4)]; let dx = l[0] - q[0], dz = l[1] - q[1]; const n = Math.hypot(dx, dz) || 1; dx /= n; dz /= n;
-      let x = l[0], z = l[1], s = 0; while (s < 4 && W.riverDist(x, z) < .1) { x += dx * .1; z += dz * .1; s += .1; } if (s < 4) span(a, [x + dx * .3, z + dz * .3]); } }
+  // ---- bridges where the ways cross rivers (found in prepare): stone arches, deck at the banks' height
+  for (const [a, b] of W.bridges || []) bridge(K, W, a, b, winter);
+  // ---- modern towns: the woods (or scrub) come back up to the outer lots, over the strip of the town's own ground past
+  // its gardens that the forest keeps off (trees stand clear of every footprint); never on a lot, a street or the lawn
+  if (W.data.family === 'modern') {
+    const byIdx = new Map(W.settlements.map((s) => [s.index, s])), lk = W.woodLookName || W.lookName, ts = .58;
+    const WOODK = { forest: 'b', autumn_forest: 'b', jungle: 'b', bamboo: 'b', conifer_forest: 'c', dead_forest: 'b' }, OPEN = new Set(['scrub', 'grass', 'plains', 'hills']);
+    const geoOf = (kind, v) => () => { const parts = kind === 'c'
+      ? [[trunk(.05, .035, .3), 0], ...[0, 1, 2, 3].map((k) => { const g = new THREE.ConeGeometry(.4 - k * .08, .4, 8); g.translate(0, .32 + k * .22, 0); return [g, 1]; })]
+      : [[trunk(.07, .045, .7 + v * .05), 0], [clump(.46 + v * .03, 0, .92 + v * .05, 0, 300 + v), 1], [clump(.3, .24, .72, .1, 310 + v), 1], [clump(.28, -.2, .78, -.16, 320 + v), 1]];
+      const gs = parts.map(([g]) => { const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); return n; });
+      const m = mergeGeometries(gs, true); m.groups.forEach((gr, i) => (gr.materialIndex = parts[i][1])); return m; };
+    const mB = treeMats('broadleaf', season), mC = treeMats('conifer', season), mBu = treeMats('bush', season);
+    let n = 0;
+    for (let gz = 0; gz < W.UH / .62; gz++) for (let gx = 0; gx < W.UW / .62; gx++) {
+      const x = (gx + hash2(gx, gz, 181)) * .62, z = (gz + hash2(gx, gz, 182)) * .62, od = ownD(W, x, z); if (od > 1.6) continue;
+      const L = lk(x, z), wk = WOODK[L]; if (!wk && !OPEN.has(L)) continue;
+      const st = W.street[Math.floor(z * S) * W.NW + Math.floor(x * S)]; if (st < 1.35) continue;
+      if (W.isWater(x, z) || W.roadDist(x, z) < .75 || W.riverDist(x, z) < .5 || W.urb?.[Math.floor(z) * W.UW + Math.floor(x)] || W.isTaken(x, z, .3)) continue;
+      const o = W.own[Math.floor(z) * W.UW + Math.floor(x)];
+      if (o >= 0) { const s = byIdx.get(o); if (!s?._dec?.fits || !s._dec.fits(x, z, .45, .45, 0, .05, 1.2, 0)) continue; }
+      const h = hash2(gx, gz, 183), v = Math.floor(hash2(gx, gz, 184) * 4), y = W.heightAt(x, z) - .03, rot = hash2(gx, gz, 185) * 6.28;
+      // thinning out toward the gardens: fewer and smaller nearest the lots
+      const p = wk ? .55 + Math.min(.3, od * .2) : .12;
+      if (h < p) { if (wk === 'c') F.add('etc' + v, geoOf('c', v), mC, x, y, z, rot, ts * (.8 + hash2(gx, gz, 186) * .35), .9 + hash2(gx, gz, 187) * .2);
+        else if (wk) F.add('etb' + v, geoOf('b', v), mB, x, y, z, rot, ts * (.75 + hash2(gx, gz, 186) * .4), .88 + hash2(gx, gz, 187) * .24);
+        else F.add('etbu' + v, () => bush(720 + v), mBu, x, y, z, rot, .7 + hash2(gx, gz, 186) * .4, .9); n++; }
+      else if (h < p + .2) { F.add('etbu' + v, () => bush(720 + v), mBu, x, y, z, rot, .6 + hash2(gx, gz, 186) * .35, .85 + hash2(gx, gz, 187) * .2); n++; }
+    }
+    console.log('town-edge trees', n);
+  }
   // ---- rocks and boulders on hills, mountains, scrub, desert, snow, wasteland; a few on grass
   const rockGeo = (v) => () => { const g = new THREE.DodecahedronGeometry(.18, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const n = .75 + hash2(i, v, 3) * .5; p.setXYZ(i, p.getX(i) * n * 1.2, p.getY(i) * n * .7, p.getZ(i) * n); } g.translate(0, .06, 0); g.computeVertexNormals(); g.clearGroups(); g.addGroup(0, Infinity, 0); return g; };
   const rockMats = [mat('towerstone', { color: 0xd8d4cc, flat: true })];

@@ -9,16 +9,32 @@ import { vnoise } from './noise.js';
 // towns) never move. Shared by the ground shader (forest floor) and the trees, so floor and trees keep one edge.
 const WOODS = new Set(['forest', 'autumn_forest', 'conifer_forest', 'jungle', 'bamboo', 'dead_forest'].map((l) => LID[l]));
 const SQ = new Set(['farmland', 'suburb', 'city', 'industry', 'slums', 'paddies'].map((l) => LID[l]));
+// open ground whose edges against another look would otherwise keep the map grid's stair steps (strong contrasts:
+// scorched crater fields, rubble, toxic mud); warped the same way as the woods
+const EDGY = new Set(['craters', 'wasteland', 'ruins', 'toxic_water', 'scrub', 'desert', 'snow', 'marsh', 'grass', 'plains', 'hills'].map((l) => LID[l]));
+const NATURAL = (l) => !SQ.has(l) && l !== LID.sea && l !== LID.lake && l !== LID.mountains;
 export function woodLook(W) {
   if (W._lookW) return W._lookW;
   const { NW, NH, look } = W, out = new Uint8Array(look), sd = (W.seed | 0) + 77;
   const at = (x, z) => look[Math.max(0, Math.min(NH - 1, Math.floor(z * S))) * NW + Math.max(0, Math.min(NW - 1, Math.floor(x * S)))];
+  const modern = W.data?.family === 'modern', SUB = LID.suburb;
   for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++) {
-    const k = j * NW + i, own = look[k]; if (SQ.has(own)) continue;
-    const x = (i + .5) / S, z = (j + .5) / S;
+    const k = j * NW + i, own = look[k], x = (i + .5) / S, z = (j + .5) / S;
     const wx = x + (vnoise(x * .32, z * .32, sd) - .5) * 3.4 + (vnoise(x * 1.1, z * 1.1, sd + 2) - .5) * 1.1;
     const wz = z + (vnoise(x * .32, z * .32, sd + 1) - .5) * 3.4 + (vnoise(x * 1.1, z * 1.1, sd + 3) - .5) * 1.1;
-    const n = at(wx, wz); if (n === own || SQ.has(n) || !(WOODS.has(own) || WOODS.has(n))) continue;
+    // modern towns: mown lawn (the suburb look) only round the streets, out to a ragged, noise-broken line a unit and a
+    // half to three units from them; past it the land round about (wood, scrub, meadow) comes back up to the gardens,
+    // rough grass where it is still the town's own ground
+    if (modern && !W.urb?.[Math.floor(z) * W.UW + Math.floor(x)] && !W.isWater(x, z)) {
+      const st = W.street[k], edge = 1.55 + vnoise(x * .35, z * .35, sd + 5) * 1.6 + (vnoise(x * 1.3, z * 1.3, sd + 6) - .5) * .6;
+      if (st < edge || st === 3) { out[k] = SUB; continue; }
+      if (st < 3.5 || own === SUB) { const od = W.ownDist ? W.ownDist(x, z) : 99;
+        let n = od < 1 ? LID.grass : at(wx, wz);
+        if (!NATURAL(n)) { n = LID.grass; search: for (let r = 1; r <= 10; r += 1) for (let a = 0; a < 16; a++) { const t = a / 16 * 6.283 + r * .7, m = at(wx + Math.cos(t) * r, wz + Math.sin(t) * r); if (NATURAL(m)) { n = m; break search; } } }
+        out[k] = n; continue; }
+    }
+    if (SQ.has(own)) continue;
+    const n = at(wx, wz); if (n === own || SQ.has(n) || !(WOODS.has(own) || WOODS.has(n) || (EDGY.has(own) && EDGY.has(n)))) continue;
     out[k] = n;
   }
   W._lookW = out;
@@ -75,6 +91,18 @@ export function buildTerrain(W, G, opts = {}) {
         for (let j = 0; j < NH; j++) { mN[j * NW + i] = a / (2 * R + 1); a += t[Math.min(NH - 1, j + R + 1) * NW + i] - t[Math.max(0, j - R) * NW + i]; } } } }
   const mB = new Uint8Array(NW * NH); for (let k = 0; k < NW * NH; k++) mB[k] = Math.min(255, mN[k] * 255);
   const mtnTex = new THREE.DataTexture(mB, NW, NH, THREE.RedFormat, THREE.UnsignedByteType); mtnTex.magFilter = mtnTex.minFilter = THREE.LinearFilter; mtnTex.needsUpdate = true;
+  // crater fields: how deep each sample lies in its bowl (ground below its surroundings' mean), so the scorch sits in the
+  // blast pits and the ground between wears ash and cracked earth
+  const cB = new Uint8Array(NW * NH);
+  { const CR = LID.craters, lk = woodLook(W); let any = false; for (let k = 0; k < NW * NH; k++) if (lk[k] === CR) { any = true; break; }
+    if (any) { const hb = new Float32Array(height), t = new Float32Array(NW * NH), R = 9;
+      for (let pass = 0; pass < 2; pass++) {
+        for (let j = 0; j < NH; j++) { let a = 0; const row = j * NW; for (let i = -R; i <= R; i++) a += hb[row + Math.max(0, Math.min(NW - 1, i))];
+          for (let i = 0; i < NW; i++) { t[row + i] = a / (2 * R + 1); a += hb[row + Math.min(NW - 1, i + R + 1)] - hb[row + Math.max(0, i - R)]; } }
+        for (let i = 0; i < NW; i++) { let a = 0; for (let j = -R; j <= R; j++) a += t[Math.max(0, Math.min(NH - 1, j)) * NW + i];
+          for (let j = 0; j < NH; j++) { hb[j * NW + i] = a / (2 * R + 1); a += t[Math.min(NH - 1, j + R + 1) * NW + i] - t[Math.max(0, j - R) * NW + i]; } } }
+      for (let k = 0; k < NW * NH; k++) cB[k] = Math.max(0, Math.min(255, 128 + (hb[k] - height[k]) * 400)); } }
+  const cratTex = new THREE.DataTexture(cB, NW, NH, THREE.RedFormat, THREE.UnsignedByteType); cratTex.magFilter = cratTex.minFilter = THREE.LinearFilter; cratTex.needsUpdate = true;
   const distTex = new THREE.DataTexture(dist, NW, NH, THREE.RGBAFormat, THREE.UnsignedByteType);
   distTex.magFilter = distTex.minFilter = THREE.LinearFilter; distTex.needsUpdate = true;
   const fieldTex = new THREE.DataTexture(W.fields || new Uint8Array(W.GW * W.GH * 4), W.GW, W.GH, THREE.RGBAFormat, THREE.UnsignedByteType);
@@ -84,7 +112,7 @@ export function buildTerrain(W, G, opts = {}) {
   LOOKS.forEach((l, i) => SEASONS.forEach((s, j) => { const m = FAM_MAT[opts.family]?.[l] || LOOK_MAT[l] || 'grass'; lay[i * 4 + j] = G.index[m + '@' + s] ?? G.index[m] ?? 0; }));
   const L = (n) => SEASONS.map((s) => G.index[n + '@' + s] ?? G.index[n] ?? 0);
   const uniforms = {
-    tGround: { value: G.tex }, tMtn: { value: mtnTex }, tFields: { value: fieldTex }, tLook: { value: lookTex }, tDist: { value: distTex }, uSize: { value: new THREE.Vector2(NW / S, NH / S) },
+    tGround: { value: G.tex }, tMtn: { value: mtnTex }, tCrat: { value: cratTex }, uCrat: { value: LID.craters }, uSub: { value: LID.suburb }, uAsh: { value: G.index.ash ?? 0 }, uScorch: { value: G.index.scorch ?? 0 }, tFields: { value: fieldTex }, tLook: { value: lookTex }, tDist: { value: distTex }, uSize: { value: new THREE.Vector2(NW / S, NH / S) },
     uLay: { value: lay }, uSeason: { value: opts.season ?? 1 },
     uRock: { value: G.index.rock }, uRockD: { value: G.index.rock_dark }, uScree: { value: G.index.scree }, uSnow: { value: G.index.snow }, uRoad: { value: G.index.road },
     uSetts: { value: G.index.setts }, uSand: { value: new THREE.Vector2(G.index.sand, G.index['sand@winter']) }, uShingle: { value: G.index.shingle }, uMud: { value: G.index.mud },
@@ -102,7 +130,7 @@ export function buildTerrain(W, G, opts = {}) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       precision highp sampler2DArray;
       varying vec3 vWP; varying vec3 vWN;
-      uniform sampler2DArray tGround; uniform sampler2D tMtn; uniform sampler2D tLook; uniform sampler2D tDist; uniform sampler2D tFields; uniform vec2 uSize;
+      uniform sampler2DArray tGround; uniform sampler2D tMtn; uniform sampler2D tCrat; uniform int uCrat, uSub; uniform float uAsh, uScorch; uniform sampler2D tLook; uniform sampler2D tDist; uniform sampler2D tFields; uniform vec2 uSize;
       uniform float uLay[${LOOKS.length * 4}]; uniform int uSeason; uniform float uGarden; uniform float uNight; uniform float uTownKind, uCracked, uAsph, uWalk, uWet, uGrate, uPark; uniform float uLawn[4]; uniform float uRock, uRockD, uScree, uSnow, uRoad, uSetts, uShingle, uMud, uBed, uYard, uSnowLine;
       uniform vec2 uSand; uniform float uFieldL[28]; uniform int uFarm, uMtn, uHill, uPaddy, uDesert, uSea;
       float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -122,6 +150,10 @@ export function buildTerrain(W, G, opts = {}) {
       float slope = 1. - clamp(vWN.y, 0., 1.);
       float layer = layOf(look);
       vec2 luv = uv;
+      // crater fields: cracked earth and drifts of ash between the pits, the pits themselves burnt black-brown with a
+      // ragged pixel edge (depth in the bowl, broken by noise), so the field reads as blasted ground, not a dark mask
+      if (look == uCrat) { float cd = (texture(tCrat, tp / uSize).r * 255. - 128.) / 400., cn = vn(tp * 1.3 + 4.), cs = cd + (cn - .5) * .07 + (h21(tp * 16. + 5.) - .5) * .035;
+        layer = cs > .15 ? uScorch : cs > .07 || vn(tp * .45 + 8.) + (cn - .5) * .3 > .58 ? uAsh : uCracked; }
       // fields: each farmland cell two or three plots of its own crop, rows turned per plot, a worn margin between
       if (look == uFarm) {
         vec2 c = floor(tp / 4.), f = fract(tp / 4.);
@@ -172,7 +204,7 @@ export function buildTerrain(W, G, opts = {}) {
       // modern: asphalt streets, a sidewalk kerb, lawns between; cyberpunk: wet asphalt, grated walkways, wet yards
       if (uTownKind > 2.5) { if (street < .2) layer = uTownKind > 3.5 ? uWet : uAsph; else if (street < .3) layer = uTownKind > 3.5 ? uGrate : uWalk;
         else if (street > 3.7 && street < 4.) layer = uTownKind > 3.5 ? (vn(tp * .8) > .55 ? uCracked : uWet) : (vn(tp * .7) > .62 ? uPark : uWalk);
-        else if (street < 3.5 && layer != uRoad && layer != uAsph && layer != uWet) layer = uTownKind > 3.5 ? (vn(tp * .9) > .5 ? uWet : uCracked) : uLawn[uSeason]; }
+        else if ((uTownKind > 3.5 ? street < 3.5 : look == uSub) && layer != uRoad && layer != uAsph && layer != uWet) layer = uTownKind > 3.5 ? (vn(tp * .9) > .5 ? uWet : uCracked) : uLawn[uSeason]; }
       else if (street < .22) layer = uTownKind > 1.5 ? uRoad : uSetts;
       else if (street < 3.5 && layer != uRoad) { float v = vn(tp * .9);
         bool green = layer == uFieldL[4 * 4 + uSeason] || layer == uFieldL[5 * 4 + uSeason] || layer == uFieldL[6 * 4 + uSeason];

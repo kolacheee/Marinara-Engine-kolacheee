@@ -153,8 +153,9 @@ export function inside(W, s, K, o) {
       if (ST.marketFill) { const b = a + 3.1416 / n, q = r * (.9 + (i % 2) * .25), fx = M[0] + Math.cos(b) * q, fz = M[1] + Math.sin(b) * q;
         if (free(fx, fz, b, .14, .14)) { o.mark?.(fx, fz, .14, .14, b, .01); ST.marketFill(K, new Frame(fx, o.y0, fz, -b), i, R, o.winter); } }
     }
-    if (ST.marketGate && mk) { const ma = s.plan.mainAng || 0, x = M[0] + Math.cos(ma) * (pr + .1), z = M[1] + Math.sin(ma) * (pr + .1); ST.marketGate(K, new Frame(x, o.y0, z, -(ma + Math.PI / 2)), o.winter); }
   }
+  // the market gate (or a street gate where there's no market) goes up after the houses, where a main street enters the square
+  if (ST.marketGate) s._mouthGate = mk ? 'marketGate' : ST.streetGate ? 'streetGate' : null;
   // the market cross or a well in the middle
   { const f = new Frame(M[0], o.y0, M[1], 0); if (o.style?.centre) o.style.centre(K, new Frame(M[0], o.y0, M[1], -(s.plan.mainAng || 0)), o.winter); else if (o.rank >= 2) { box(K, f, 'wallstone', .22, .06, .22, 0, 0, 0); box(K, f, 'wallstone', .06, .36, .06, 0, .06, 0); box(K, f, 'wallstone', .18, .05, .05, 0, .3, 0); }
     else { cyl(K, f, 'wallstone', .1, .1, .1, 0, 0, 0, 8); for (const sx of [-1, 1]) box(K, f, 'wood', .02, .22, .02, sx * .08, 0, 0); box(K, f, ROOFW(o.winter, 'roof_thatch'), .22, .03, .16, 0, .22, 0); } }
@@ -173,6 +174,28 @@ export function boat(K, x, z, ang, size = 1, sail = true, seed = 0) {
   const d = new THREE.BoxGeometry(.4 * size, .01, .13 * size); d.translate(0, .1 * size, 0); K.push('board', F.apply(d));
   if (sail) { const m = new THREE.CylinderGeometry(.008, .01, .5 * size, 4); m.translate(0, .1 * size + .25 * size, 0); K.push('wood', F.apply(m));
     const s = new THREE.BoxGeometry(.012, .3 * size, .22 * size); s.rotateY(.2); s.translate(.03, .12 * size + .26 * size, 0); K.push(seed % 3 === 0 ? 'cloth_red' : 'cloth_linen', F.apply(s)); }
+}
+// where a main street leaves the square: walking out along each main street (the one on the town's main axis first), the
+// first place both its sides are built up (a house, a wall or the town's edge within reach); half the street's clear
+// width there comes back as hw, so a gate can be sized to stand in the street, not in the houses
+function streetMouth(W, s, M, fits) {
+  const P = s.plan, pr = P.plazaR || .7, ma = P.mainAng || 0, dA = (a) => Math.abs(Math.atan2(Math.sin(a - ma), Math.cos(a - ma)));
+  const occ = (x, z, ang) => W.roadDist(x, z) > .2 && W.riverDist(x, z) > .25 && !W.isWater(x, z) && !fits(x, z, .06, .06, ang, 0, -9, -9);   // a house, a wall or the edge: not just a road or the river
+  const mains = P.streets.filter((t) => t.main && t.pts.length > 1).map((t) => ({ t, a: Math.atan2(t.pts[1][1] - t.pts[0][1], t.pts[1][0] - t.pts[0][0]) })).sort((a, b) => dA(a.a) - dA(b.a));
+  for (const { t } of mains) {
+    let run = 0, first = null;
+    for (let q = 0; q < t.pts.length - 1; q++) { const [ax, az] = t.pts[q], [bx, bz] = t.pts[q + 1], L = Math.hypot(bx - ax, bz - az), ang = Math.atan2(bz - az, bx - ax), nx = -Math.sin(ang), nz = Math.cos(ang);
+      for (let u = 0; u < L; u += .05) { const x = ax + (bx - ax) * u / L, z = az + (bz - az) * u / L, r = Math.hypot(x - M[0], z - M[1]);
+        if (r < pr + .25) continue; if (r > pr + 2.2) break;
+        const side = (sg) => { for (const off of [.16, .22, .3, .38, .46, .56, .66]) if (occ(x + nx * sg * off, z + nz * sg * off, ang)) return off; return 0; };
+        const a = side(1), b = side(-1);
+        // built up on both sides for a stretch (not one corner poking in), with room for the posts: the gate stands at its start
+        if (a && b && Math.min(a, b) >= .3) { if (!run) first = { x, z, ang, hw: Math.min(a, b) }; else first.hw = Math.min(first.hw, a, b); if (++run >= 4) { const back = .1; return { ...first, x: first.x - Math.cos(ang) * back, z: first.z - Math.sin(ang) * back }; } }
+        else run = 0; } } }
+  // nowhere built up close enough: on the main street at the square's edge, square to the street
+  const t = mains[0]?.t; if (!t) return null;
+  const [ax, az] = t.pts[0], [bx, bz] = t.pts[1], ang = Math.atan2(bz - az, bx - ax);
+  return { x: M[0] + Math.cos(ang) * (pr + .15), z: M[1] + Math.sin(ang) * (pr + .15), ang, hw: .4 };
 }
 export function outside(W, s, K, o) {
   const { R, tags } = o;
@@ -227,6 +250,7 @@ export function outside(W, s, K, o) {
   }
   // salvage and gardens in what ground the houses left inside the fence
   if (o.style?.fill && s._dec?.fits) o.style.fill(W, s, K, o, s._dec);
+  if (s._mouthGate && s._dec?.fits) { const m = streetMouth(W, s, o.M, s._dec.fits); if (m) o.style[s._mouthGate](K, new Frame(m.x, o.y0, m.z, -(m.ang + Math.PI / 2)), o.winter, m.hw); }
   // a watermill on the river
   if (s.river && o.style?.watermill !== false && R() < .8) {
     let best = null; for (let t = 0; t < 200 && !best; t++) { const a = R() * 6.28, r = 1 + R() * 4, x = o.M[0] + Math.cos(a) * r, z = o.M[1] + Math.sin(a) * r; const d = W.riverDist(x, z); if (d > .25 && d < .6 && W.own[Math.floor(z) * W.UW + Math.floor(x)] < 0 && !nearOwn(x, z, .6, true) && !W.isTaken(x, z, .5)) best = [x, z]; }

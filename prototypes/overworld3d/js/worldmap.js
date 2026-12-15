@@ -171,19 +171,48 @@ export function buildWorldMap(data) {
     s.shore = wn ? { n: wn, dir: [wx / wn, wz / wn] } : null;
     s.river = units.some(([ux, uz]) => sample(riverF.d, ux + .5, uz + .5) < 2.2);
   });
+  // walled towns (old worlds) give up the bank where a way crosses the river toward them: a strip of open ground between
+  // the water and the wall, so the bridge lands before the gate rather than on the wall
+  if (data.family !== 'modern' && data.family !== 'scifi') { const cross = [];
+    for (const r of roads) { let inR = false; for (let k = 0; k < r.pts.length - 1; k++) { const [ax, az] = r.pts[k], [bx, bz] = r.pts[k + 1], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / .2));
+      for (let i = 0; i < n; i++) { const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n, wet = sample(riverF.d, x, z) < 0; if (wet && !inR) cross.push([x, z]); inR = wet; } } }
+    for (const s of settlements) { if (s.rank < 2 || s.units.length < 30 || !cross.length) continue;
+      s.units = s.units.filter(([ux, uz]) => { const x = ux + .5, z = uz + .5; if ((x === s.centre[0] && z === s.centre[1]) || sample(riverF.d, x, z) > 1.9 || !cross.some(([cx, cz]) => Math.hypot(cx - x, cz - z) < 3)) return true; own[uz * UW + ux] = -1; return false; }); } }
   // ways whose end lies outside its settlement (its footprint grew elsewhere when the ground was taken) are carried on
   // straight to the nearest edge of that footprint, unless that crosses water
   { const byId = new Map(settlements.map((s) => [s.id, s])); let moved = false;
     for (const r of roads) for (const end of [0, 1]) { const s = byId.get(end ? r.to : r.from); if (!s?.units.length) continue;
-      const P = r.pts, p = end ? P[P.length - 1] : P[0]; if (own[Math.floor(p[1]) * UW + Math.floor(p[0])] === s.index) continue;
+      const P = r.pts; let p = end ? P[P.length - 1] : P[0]; if (own[Math.floor(p[1]) * UW + Math.floor(p[0])] === s.index) continue;
+      // a place whose cell lies in a river: the way stops at the bank it comes from (no spur into the water and back)
+      if (sample(riverF.d, p[0], p[1]) < .3) { while (P.length > 2 && sample(riverF.d, ...(end ? P[P.length - 1] : P[0])) < .3) end ? P.pop() : P.shift(); p = end ? P[P.length - 1] : P[0]; moved = true;
+        if (own[Math.floor(p[1]) * UW + Math.floor(p[0])] === s.index) continue; }
       let best = null, bd = 8; for (const [ux, uz] of s.units) { const d = Math.hypot(ux + .5 - p[0], uz + .5 - p[1]); if (d < bd) { bd = d; best = [ux + .5, uz + .5]; } }
       if (!best) continue; let wet = false; for (let t = 0; t <= 1; t += .05) if (isWater(p[0] + (best[0] - p[0]) * t, p[1] + (best[1] - p[1]) * t)) wet = true;
       if (wet) continue; const mid = [(p[0] + best[0]) / 2, (p[1] + best[1]) / 2]; if (end) P.push(mid, best); else P.unshift(best, mid); moved = true; }
+    // walled places (towns and up, old worlds): within ~1.5 units of the footprint a way heads straight in, square to the
+    // wall, rather than running along it (its gate, and any bridge just outside, then face the way)
+    if (data.family !== 'modern' && data.family !== 'scifi') for (const r of roads) for (const end of [0, 1]) { const s = byId.get(end ? r.to : r.from); if (!s || s.rank < 2 || s.units.length < 30) continue;
+      const P = end ? r.pts : [...r.pts].reverse(), fd = (x, z) => { let d = 1e9; for (const [ux, uz] of s.units) { const ax = Math.max(0, Math.abs(x - ux - .5) - .5), az = Math.max(0, Math.abs(z - uz - .5) - .5), q = ax * ax + az * az; if (q < d) d = q; } return Math.sqrt(d); };
+      let k = 1; while (k < P.length && fd(P[k][0], P[k][1]) > 1.5) k++;
+      if (k >= P.length - 1) continue;
+      // a river just outside: the straight run starts on its far bank, so the bridge too crosses square on
+      { let k2 = 1; while (k2 < k && fd(P[k2][0], P[k2][1]) > 3.4) k2++; for (let i = k2; i < k; i++) if (sample(riverF.d, P[i][0], P[i][1]) < 0) { k = k2; break; } }
+      // the point on the way 1.5 units out, and the nearest footprint unit to it
+      const q = P[k]; let e = null, ed = 1e9; for (const [ux, uz] of s.units) { const d = Math.hypot(ux + .5 - q[0], uz + .5 - q[1]); if (d < ed) { ed = d; e = [ux + .5, uz + .5]; } }
+      let wet = false; for (let t = 0; t <= 1; t += .05) if (isWater(q[0] + (e[0] - q[0]) * t, q[1] + (e[1] - q[1]) * t)) wet = true;
+      if (wet) continue;
+      const tail = P[P.length - 1], np = [...P.slice(0, k + 1)], L = Math.hypot(e[0] - q[0], e[1] - q[1]), n = Math.max(2, Math.ceil(L / .4));
+      for (let i = 1; i <= n; i++) np.push([q[0] + (e[0] - q[0]) * i / n, q[1] + (e[1] - q[1]) * i / n]);
+      // on inside to the place's own point (streets take over there)
+      if (Math.hypot(tail[0] - e[0], tail[1] - e[1]) > .3) { const m = Math.max(1, Math.ceil(Math.hypot(tail[0] - e[0], tail[1] - e[1]) / .5)); for (let i = 1; i <= m; i++) np.push([e[0] + (tail[0] - e[0]) * i / m, e[1] + (tail[1] - e[1]) * i / m]); }
+      r.pts = end ? np : np.reverse(); moved = true; }
     if (moved) Object.assign(roadF, distField(roads, 2.5, roadW)); }
   // the old highway: buried under drifts for stretches, its edges crumbling
   if (roads.some((r) => r.broken)) for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++) { const q = j * NW + i, r = roads[roadF.id[q]]; if (!r?.broken || roadF.d[q] > 2) continue;
     const x = (i + .5) / S, z = (j + .5) / S, n = vnoise(x * .11, z * .11, seed + 51);
-    roadF.d[q] += Math.max(0, n - .6) * 9 + (vnoise(x * 1.4, z * 1.4, seed + 52) - .5) * .22; }
+    // drifts narrow the carriageway to a broken track but never cut it, so the route still reads end to end
+    const bury = Math.min(1, Math.max(0, (n - .55) * 3.5)), gap = vnoise(x * .9, z * .9, seed + 53);
+    roadF.d[q] += bury * (.34 + Math.max(0, gap - .55) * .9) + (vnoise(x * 1.4, z * 1.4, seed + 52) - .5) * .22; }
 
   // ---- farmland only round the settlements (a ring scaled by rank); further out it lies as meadow
   // (footprint distance in units on the unit grid, with the nearest settlement's index: a two-pass chamfer)
@@ -234,8 +263,8 @@ export function buildWorldMap(data) {
     if (marshF[k] > .01) h = h * (1 - marshF[k] * .6);
     // craters: bowls with a raised rim, one per crater cell, centre jittered
     if (craterF[k] > .01) { const cx = Math.floor(x / C), cz = Math.floor(z / C); let best = 0;
-      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const gx = cx + dx, gz = cz + dz; if (LOOKS[cl(gx, gz)] !== 'craters') continue;
-        const ccx = (gx + .3 + .4 * hash2(gx, gz, seed + 20)) * C, ccz = (gz + .3 + .4 * hash2(gz, gx, seed + 21)) * C, rr = C * (.45 + .25 * hash2(gx, gz, seed + 22)), d = Math.hypot(x - ccx, z - ccz) / rr;
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const gx = cx + dx, gz = cz + dz; if (LOOKS[cl(gx, gz)] !== 'craters' || hash2(gx, gz, seed + 23) < .3) continue;   // not every cell took a hit: no grid of pits
+        const hs = hash2(gx, gz, seed + 22), ccx = (gx + .2 + .6 * hash2(gx, gz, seed + 20)) * C, ccz = (gz + .2 + .6 * hash2(gz, gx, seed + 21)) * C, rr = C * (.22 + .55 * hs * hs), d = Math.hypot(x - ccx, z - ccz) / rr;
         const p = d < 1 ? -(1 - d * d) * .55 + .3 * d * d : d < 1.5 ? .3 * (1 - (d - 1) / .5) ** 2 : 0; if (Math.abs(p) > Math.abs(best)) best = p; }
       h = Math.max(h + best, .1 + Math.max(0, h) * .2); }
     // coast: a beach shelving into the sea
@@ -367,6 +396,12 @@ function extraWays(data, roads, cellPos, chaikin, seed) {
     const S0 = dijkstra(cs, [m.at.y * W + m.at.x]); let g = -1;
     for (const c of hw) if (((c / W) | 0) > m.at.y + 1 && isFinite(S0.dist[c]) && (g < 0 || S0.dist[c] < S0.dist[g])) g = c;
     let edge = null; if (g < 0) { for (const c of edgeCells('s')) if (isFinite(S0.dist[c]) && (g < 0 || S0.dist[c] < S0.dist[g])) g = c; edge = 's'; }
-    if (g >= 0) roads.push({ pts: toWay(back(S0, g).reverse(), cs, edge), way: 'road', hw: .04, from: m.id, to: edge ? 'edge:s' : 'hwy', extra: true });
+    if (g >= 0) { const pts = toWay(back(S0, g).reverse(), cs, edge);
+      // join the highway's drawn line (its straightened, jittered course misses the cell centre the path ended on)
+      if (!edge) { const H = roads.find((r) => r.broken).pts, l = pts[pts.length - 1]; let bp = null, bd = 1e9;
+        for (let k = 0; k < H.length - 1; k++) { const [ax, az] = H[k], [bx, bz] = H[k + 1], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1e-6; let t = ((l[0] - ax) * dx + (l[1] - az) * dz) / l2; t = Math.max(0, Math.min(1, t));
+          const px = ax + dx * t, pz = az + dz * t, d = Math.hypot(px - l[0], pz - l[1]); if (d < bd) { bd = d; bp = [px, pz]; } }
+        if (bp && bd > .05) { const n = Math.ceil(bd / .4); for (let i = 1; i <= n; i++) pts.push([l[0] + (bp[0] - l[0]) * i / n, l[1] + (bp[1] - l[1]) * i / n]); } }
+      roads.push({ pts, way: 'road', hw: .04, from: m.id, to: edge ? 'edge:s' : 'hwy', extra: true }); }
   }
 }
