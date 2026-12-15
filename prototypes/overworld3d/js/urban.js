@@ -19,10 +19,15 @@ export function prepare(W) {
       const s = byIdx.get(o); if (!ST.gridTown || !s?.plan) return null; const P = s.plan;
       for (const [cx, cz] of [[ux, uz], [ux + 1, uz], [ux, uz + 1], [ux + 1, uz + 1], [x, z]]) if (Math.hypot(cx - P.M[0], cz - P.M[1]) < P.plazaR + .35 || P.reserved.some((r) => inRect(cx, cz, r, .25))) return null;
       return s.rank >= 2 ? 'city' : s.rank === 1 ? 'city' : 'slums'; }
-    const k = W.lookName(x, z); return KINDS.has(k) ? k : null; };
+    const k = W.lookName(x, z); if (KINDS.has(k)) return k;
+    if (ST.gridTown && W.ownDist && W.ownDist(x, z) < 3 && !['mountains', 'marsh', 'sea', 'lake'].includes(k)) return 'city';   // the sprawl closes round a grid-built town
+    return null; };
   for (let bz = 2; bz < W.UH - 3; bz += 2) for (let bx = 2; bx < W.UW - 3; bx += 2) {
     const ks = [unitKind(bx, bz), unitKind(bx + 1, bz), unitKind(bx, bz + 1), unitKind(bx + 1, bz + 1)];
-    if (ks.some((k) => !k)) continue;
+    if (ks.some((k) => !k)) {   // a grid-built town's own units left open (its square, a way through, a landmark): dress them as a lit plaza
+      if (ST.gridTown) for (const [dx, dz] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const ux = bx + dx, uz = bz + dz, o = W.own[uz * W.UW + ux];
+        if (o >= 0 && byIdx.get(o)?.plan && !W.isWater(ux + .5, uz + .5)) (W.urbOpen ||= []).push([ux + .5, uz + .5]); }
+      continue; }
     // the ground under the block's streets (all four units), buildings only clear of the overworld's ways
     for (let j = bz * S; j < (bz + 2) * S; j++) for (let i = bx * S; i < (bx + 2) * S; i++) {
       const x = (i + .5) / S, z = (j + .5) / S, fx = x % 2, fz = z % 2, d = Math.min(fx, 2 - fx, fz, 2 - fz);
@@ -40,6 +45,12 @@ export async function build(W, o) {
   if (!ST?.urbanBlock || !W.urbBlocks.length) return null;
   const K = new Kit(), group = new THREE.Group();
   for (const b of W.urbBlocks) { const R = rng((b.x * 7919) ^ (b.z * 104729) ^ W.seed); ST.urbanBlock(K, new Frame(b.x, W.heightAt(b.x, b.z), b.z, 0), b.kind, R, b.tall); }
+  for (const [x, z] of W.urbOpen || []) { const R = rng((x * 131) ^ (z * 977) ^ W.seed), y = W.heightAt(x, z);
+    if (W.roadDist(x, z) < .3) continue;
+    const s = (W.settlements || []).find((q) => q.plan && Math.hypot(x - q.plan.M[0], z - q.plan.M[1]) < q.plan.plazaR + .6); if (s) continue;
+    if (ST.lamp) for (const [lx, lz] of [[-.35, -.35], [.35, .35]]) if (W.roadDist(x + lx, z + lz) > .2) ST.lamp(K, new Frame(x + lx, y, z + lz, R() * 6.28));
+    if (ST.marketFill) for (let i = 0; i < 3; i++) { const px = x + (R() - .5) * .6, pz = z + (R() - .5) * .6; if (W.roadDist(px, pz) > .25) ST.marketFill(K, new Frame(px, y + .05, pz, R() * 6.28), i, R); }
+  }
   if (ST.skyway) skyways(W, K);
   group.add(K.mesh((key) => matFor(key, o.night)));
   console.log('urban blocks', W.urbBlocks.length);
