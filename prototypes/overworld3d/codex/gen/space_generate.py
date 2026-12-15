@@ -185,54 +185,101 @@ def planets():
     return result
 
 
+# Window decks are independent of the much larger structural hull plates.
 # Five decks in 32 texels: cyclic pitch 6, 7, 6, 6, 7 (average 6.4).
-DECK_SEAMS = (2, 8, 15, 21, 27)
-WINDOW_ROWS = tuple(y + 2 for y in DECK_SEAMS)
-WINDOW_COLUMNS = (3, 9, 15, 21, 27)
+WINDOW_ROWS = (4, 10, 17, 23, 29)
+WINDOW_COLUMNS = tuple(range(2, 30, 3))
 
 
 def hull(dark=False, windows=False):
-    # Quiet one-pixel joints, short bevels and small offset service plates.
-    colours = palette("828b8b", "a5aaa1", "c3c1af", "d6d1bc", "e4dcc5", "eac58c")
+    # Blue recesses, cool metal midtones and warmer silver highlights.
+    colours = palette("43556b", "859bae", "bacbd4", "d5dedc", "a5baca", "d5af68")
     if dark:
-        colours = palette("303e50", "455560", "5c6b73", "738589", "9fafa5", "eac58c")
-    idx = np.full((32, 32), 2, dtype=np.uint8)
-    cuts = [(5, 23), (12, 28), (7, 20), (15, 26), (10, 25)]
-    for i, y in enumerate(DECK_SEAMS):
-        end = DECK_SEAMS[(i + 1) % len(DECK_SEAMS)]
-        rows = np.arange(y + 1, end if end > y else end + 32) % 32
-        idx[y] = 1
-        for x in cuts[i]:
-            idx[rows, x] = 1
-            # Short edge accents leave the broad panel unshaded.
-            idx[(y + 1) % 32, x + 1:x + 4] = 3
-        idx[(y + 2) % 32, cuts[i][0] + 2] = 4
-    # Small access plates, not an oversized repeated central hatch.
-    for x, y, w in [(16, 11, 4), (3, 23, 3)]:
-        idx[y:y + 2, x:x + w] = 1
-        idx[y, x:x + w] = 0
-        idx[y + 2, x:x + w] = 3
+        colours = palette("202e43", "3c5166", "5a7082", "a3b6b9", "4d6379", "d5af68")
     if windows:
-        for row, y in enumerate(WINDOW_ROWS):
+        colours[5] = [234, 197, 140]
+    idx = np.full((32, 32), 2, dtype=np.uint8)
+    # Fixed orthogonal axes; smaller plates subdivide the service bays.
+    # No row-wise offsets or shallow courses: the main plate is 17x17.
+    right = (np.arange(32) > 20) | (np.arange(32) < 2)
+    bottom = (np.arange(32) > 20) | (np.arange(32) < 2)
+    idx[3:20, right] = 4
+    idx[np.ix_(bottom, np.arange(32) < 11)] = 4
+    idx[:, (2, 20)] = 1
+    idx[(2, 20), :] = 1
+    idx[11, right] = 1
+    idx[bottom, 11] = 1
+    # Sparse fastener rows and short, one-texel metal edge highlights.
+    idx[4, (4, 10, 16)] = 3
+    idx[(15, 18, 24, 28), 22] = 3
+    idx[3, 6:10] = 3
+    idx[21, 13:17] = 3
+    plating = idx.copy()
+
+    # Recessed access hatch, clipped corners, hinge blocks and latch.
+    idx[7:16, 6:16] = 1
+    idx[8:15, 7:15] = 4
+    idx[7, 6] = idx[7, 15] = idx[15, 6] = idx[15, 15] = 2
+    idx[7, 8:14] = 3
+    idx[9:11, 6] = idx[13:15, 6] = 0
+    idx[11:13, 13] = 0
+    idx[11, 14] = 3
+
+    # Small vent grille in the service bay; two tiny fittings below it.
+    idx[5:10, 24:29] = 0
+    idx[5:10:2, 24:29] = 1
+    idx[5, 24:29] = 3
+    idx[14:18, 26:29] = 0
+    idx[14:17, 26:28] = 3
+    idx[26:29, 15:18] = 0
+    idx[26:28, 15:17] = 1
+    idx[26, 15:17] = 3
+
+    # One short diagonal hazard tab and a small identification stencil.
+    for y in (17, 18):
+        for x in range(7, 14):
+            idx[y, x] = 5 if (x + y) % 4 < 2 else 0
+    idx[24:27, 5] = 3
+    idx[24, 6:8] = 3
+    idx[26, 7:9] = 3
+    if windows:
+        # Close-set panes form an uninterrupted illuminated ribbon, with
+        # one-texel interior mullions and a wider frame at the repeat joint.
+        idx = plating
+        for y in WINDOW_ROWS:
+            idx[y - 1, :] = 1
             idx[y:y + 2, :] = 0
-            for col, x in enumerate(WINDOW_COLUMNS):
-                # A few unlit cabins break the repeated marquee effect.
-                idx[y:y + 2, x:x + 2] = 3 if (row * 3 + col) % 7 == 0 else 5
+            for x in WINDOW_COLUMNS:
+                idx[y:y + 2, x:x + 2] = 5
+        # Machinery stays between the ribbons, not across the glazing.
+        idx[13:16, 5:13] = 1
+        idx[14, 6:12] = 4
+        idx[13, 6:9] = 3
+        idx[14, 11] = 0
+        idx[13:16, 24:29] = 0
+        idx[13:16:2, 24:29] = 3
+        idx[7, 5:8] = 3
+        idx[26:28, 15:18] = 0
+        idx[26, 15:17] = 3
     idx[:, -1] = idx[:, 0]
     idx[-1] = idx[0]
     return Image.fromarray(colours[idx])
 
 
 def solar():
-    # Fine blue cell joints; thin metal busbars no longer dominate the roof.
-    colours = palette("303d56", "425675", "526b86", "738a99", "a6afa5")
-    idx = np.full((16, 32), 1, dtype=np.uint8)
-    idx[2::4, :] = 0
-    idx[:, 3::8] = 2
-    idx[3::4, 4:7] = 2
-    idx[7, :] = 3
-    for x in (11, 27):
-        idx[7, x] = 4
+    # Square photovoltaic cells, with internal fine conductors rather than
+    # stepped shingle lips. Every row uses the same fixed column grid.
+    colours = palette("17263f", "293f69", "365683", "597d9d", "9aaeb9")
+    yy, xx = np.indices((16, 32))
+    x, y = (xx - 3) % 8, (yy - 3) % 8
+    cell = (x < 7) & (y < 7)
+    corner = ((x == 0) | (x == 6)) & ((y == 0) | (y == 6))
+    idx = np.where(cell & ~corner, 1, 0).astype(np.uint8)
+    # Two fine fingers and one bus line inside each clipped-corner cell.
+    idx[cell & ((y == 2) | (y == 4))] = 2
+    idx[cell & (x == 3)] = 3
+    idx[10, :] = 3
+    idx[10, (6, 22)] = 4
     idx[:, -1] = idx[:, 0]
     idx[-1] = idx[0]
     return Image.fromarray(colours[idx])
@@ -476,7 +523,18 @@ def reviews(textures):
 
 
 def validate_scale(textures):
-    """Regress the visible deck spacing and 2x2 window clusters, not just sizes."""
+    """Measure large grid plates and continuous, correctly scaled window rows."""
+    plates = {}
+    for name in ("hull_light.png", "hull_dark.png"):
+        a = np.array(textures[name])
+        seam = np.all(a == a[2, 2], axis=-1)
+        columns = np.flatnonzero(seam.all(axis=0))
+        rows = np.flatnonzero(seam.all(axis=1))
+        for axes in (columns, rows):
+            assert len(axes) == 2, f"{name}: two continuous, one-texel plate seams per axis"
+            pitch = np.diff(np.r_[axes, axes[0] + 32])
+            assert pitch.min() >= 12, f"{name}: large plates, not shallow masonry courses"
+        plates[name] = dict(seam_columns=columns.tolist(), seam_rows=rows.tolist())
     warm = np.all(np.array(textures["hull_lights.png"]) == [234, 197, 140], axis=-1)
     rows = np.flatnonzero(warm.any(axis=1))
     row_groups = np.split(rows, np.flatnonzero(np.diff(rows) > 1) + 1)
@@ -490,8 +548,12 @@ def validate_scale(textures):
         xs = np.flatnonzero(warm[y])
         groups = np.split(xs, np.flatnonzero(np.diff(xs) > 1) + 1)
         assert all(len(group) == 2 for group in groups), "Window width must be two texels"
+        assert len(groups) == 10, "Each continuous strip must have ten illuminated panes"
+        gaps = np.diff([group[0] for group in groups]) - 2
+        assert np.all(gaps == 1), "Interior window frames must stay one texel wide"
     return dict(texels_per_world_unit=24, deck_pitch_texels=pitches.tolist(),
-                window_dimensions=[2, 2], lit_windows=int(warm.sum() // 4))
+                window_dimensions=[2, 2], lit_windows=int(warm.sum() // 4),
+                plating=plates)
 
 
 def png_bytes(im):
@@ -523,7 +585,7 @@ def main():
                                 bytes=len(data), sha256=hashlib.sha256(data).hexdigest(),
                                 role="texture" if name in textures else "review")
                            for name, data in outputs.items()],
-        "scope": "Exact dimensions, modes, palettes, U/V edges, poles, alpha and hull scale. "
+        "scope": "Exact dimensions, modes, palettes, U/V edges, poles, alpha, hull plating and window scale. "
                  "--check also compares every PNG and this JSON byte-for-byte to fresh generation. "
                  "Previews do not replace in-engine validation."
     }
@@ -538,7 +600,7 @@ def main():
     for name, data in outputs.items():
         assert (OUT / name).read_bytes() == data, f"{name}: byte regeneration mismatch"
     print(f"PASS: {len(textures)} textures; {len(images) - len(textures)} reviews; "
-          "sizes, modes, palettes, U/V seams, poles, alpha, deck/window scale; "
+          "sizes, modes, palettes, U/V seams, poles, alpha, plate grid, deck/window scale; "
           f"{len(outputs)} generated files byte-identical.")
 
 

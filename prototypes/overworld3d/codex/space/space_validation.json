@@ -108,9 +108,9 @@
         32
       ],
       "mode": "RGB",
-      "colours": 5,
+      "colours": 6,
       "edge_match": "U and V",
-      "sha256": "5f0c3a15d133a2efa371ffc40b4f0e93e930a1089bf898f7a96ceb2cd066dd5c"
+      "sha256": "2d5d1839c3602db85d5fe3b12e4f4ffa453dd1598cf81dce1ac89b3fda362946"
     },
     {
       "file": "hull_dark.png",
@@ -119,9 +119,9 @@
         32
       ],
       "mode": "RGB",
-      "colours": 5,
+      "colours": 6,
       "edge_match": "U and V",
-      "sha256": "3b0bd93f17e5fa78ac68cb18a810acc5c849ede032fa68346fbde7f9d208cffd"
+      "sha256": "a426d9c8c88c1303abfe48c9a5cbcca945bb8bd53263cb7361f5c4f988631974"
     },
     {
       "file": "hull_lights.png",
@@ -130,9 +130,9 @@
         32
       ],
       "mode": "RGB",
-      "colours": 5,
+      "colours": 6,
       "edge_match": "U and V",
-      "sha256": "59cf043e35b3770c6ed3764a7936bf69b0b85f79e2b30fee14b05b6dc01f8b7c"
+      "sha256": "54abd45f0bbdb6f563c79b942470c35f9b9b0daa2cef490d55f638ae2825540d"
     },
     {
       "file": "solar.png",
@@ -143,7 +143,7 @@
       "mode": "RGB",
       "colours": 5,
       "edge_match": "U and V",
-      "sha256": "0098c8fc47994c0e0a7b3099855f1954d8a8a2961c0948e367121973231a0f7c"
+      "sha256": "ba7c5c0cf179542f97a25f150c29f31ff02dd67ba22da14f0b52ae4437a3f9d7"
     },
     {
       "file": "starfield.png",
@@ -192,7 +192,29 @@
       2,
       2
     ],
-    "lit_windows": 21
+    "lit_windows": 50,
+    "plating": {
+      "hull_light.png": {
+        "seam_columns": [
+          2,
+          20
+        ],
+        "seam_rows": [
+          2,
+          20
+        ]
+      },
+      "hull_dark.png": {
+        "seam_columns": [
+          2,
+          20
+        ],
+        "seam_rows": [
+          2,
+          20
+        ]
+      }
+    }
   },
   "generated_pngs": [
     {
@@ -291,8 +313,8 @@
         32,
         32
       ],
-      "bytes": 333,
-      "sha256": "3ad4940c282dbf323dc26d63e4bd1663f0eba17066a55a4263e95b6eb8c71901",
+      "bytes": 474,
+      "sha256": "45bcf00e742578464dc43502e22acb3c501dc078373efed341438e2335b8a089",
       "role": "texture"
     },
     {
@@ -301,8 +323,8 @@
         32,
         32
       ],
-      "bytes": 332,
-      "sha256": "82eca3190e7ead7a64b060df19c80e8c3d6b1104aaac5a86deef00e348581b24",
+      "bytes": 486,
+      "sha256": "5be38e2c034540f14e356ad5ac837020a6a358641f23a989d54b5fcd53a344b5",
       "role": "texture"
     },
     {
@@ -311,8 +333,8 @@
         32,
         32
       ],
-      "bytes": 342,
-      "sha256": "3a6dda5f46b365a1751619bda24de45715cd51ab79e6344b4804cd12026c9705",
+      "bytes": 324,
+      "sha256": "35339eff0e7531b18424b961c91b7777fd8aca8c77795abd9658c70cbedebb7c",
       "role": "texture"
     },
     {
@@ -321,8 +343,8 @@
         32,
         16
       ],
-      "bytes": 181,
-      "sha256": "eef10d7d30f2a22152224914c641fde82fe276eca79009640bd3d98ea576b38b",
+      "bytes": 207,
+      "sha256": "65498096ad2d7a3f826369dadfabd231b72833de94d758a850a14faade988fcf",
       "role": "texture"
     },
     {
@@ -541,8 +563,8 @@
         900,
         371
       ],
-      "bytes": 10762,
-      "sha256": "f8058327812f2b0647230f1e04edbdecc6161b9b1249b546adb222f492e37db9",
+      "bytes": 10978,
+      "sha256": "187008f38166fb4a694e91b911cbe51294f19064785c0cbfdcbbe07f2b9e4caf",
       "role": "review"
     },
     {
@@ -551,8 +573,8 @@
         720,
         484
       ],
-      "bytes": 9002,
-      "sha256": "e9cfc74078a9e67898628463225fc121eac5cce97b7295637548bde6b6ee9f1f",
+      "bytes": 9333,
+      "sha256": "b336ccbdabf01d171bf943f02e05acb0c0546cf3ded032803fde2e980c1d2fdd",
       "role": "review"
     },
     {
@@ -561,8 +583,8 @@
         900,
         371
       ],
-      "bytes": 11031,
-      "sha256": "983f0bde3f908a24a2b029d94cb7410a5b8d68b3750f27b5e1ab96026854db84",
+      "bytes": 11241,
+      "sha256": "096de5c4e5a03e1383242e896f23bd868f6df82d5e8e485609d7c0504a508512",
       "role": "review"
     },
     {
@@ -571,8 +593,8 @@
         720,
         484
       ],
-      "bytes": 9177,
-      "sha256": "43f63d667d48092ca6aaab2615e20fed1c195a23bf375675e3ba53e878311d2d",
+      "bytes": 9567,
+      "sha256": "27f9ad992a609c70791da76697269f77148c91cacf806f83003ec66843b2e4c5",
       "role": "review"
     },
     {
@@ -581,8 +603,8 @@
         900,
         371
       ],
-      "bytes": 11131,
-      "sha256": "7764628961b1756b0310d33446fed188d70a1be9bf06283cd5b6c93917bc6d0e",
+      "bytes": 11274,
+      "sha256": "95234e44aaa30da8aef90ae82a6cff899c27071083bd93c52ca37495aac2e036",
       "role": "review"
     },
     {
@@ -591,8 +613,8 @@
         720,
         484
       ],
-      "bytes": 9534,
-      "sha256": "2ec4666563292df6473dcd82d8fe452ec33c7b6aadcdc85ee03d249cb7968bc9",
+      "bytes": 9530,
+      "sha256": "056f64b693f85c2b7c5e84c80de88687207b8d730e6c6ffd8f0a2d4d4647a2b6",
       "role": "review"
     },
     {
@@ -601,8 +623,8 @@
         900,
         371
       ],
-      "bytes": 10739,
-      "sha256": "670ea8f54921c485e39e23e1074fbc377afe5e46affadb3766a2fcc341654edd",
+      "bytes": 10868,
+      "sha256": "abb47cb5892143b9672837adbcf089f28d520dc80f3e924a79c7a7c789ea449e",
       "role": "review"
     },
     {
@@ -611,8 +633,8 @@
         720,
         292
       ],
-      "bytes": 6826,
-      "sha256": "8f3480427c1462615dbe0704cd5eb93972c972dc762ffbfac813bd2de717c95d",
+      "bytes": 6958,
+      "sha256": "ac9e740062daeb9fff3c87f6a5f0d4a3fddf69385912e1437777f2a235780629",
       "role": "review"
     },
     {
@@ -691,8 +713,8 @@
         1120,
         760
       ],
-      "bytes": 42798,
-      "sha256": "c7442c2201e9525ee158c5cf7d3a9f06128e75b5c6aa5c652a9088fda43f43e3",
+      "bytes": 46352,
+      "sha256": "954042c6cbb7dce58539b78ea964eefa3516dbb10a0a1e54c8f78d1c394636a5",
       "role": "review"
     },
     {
@@ -706,5 +728,5 @@
       "role": "review"
     }
   ],
-  "scope": "Exact dimensions, modes, palettes, U/V edges, poles, alpha and hull scale. --check also compares every PNG and this JSON byte-for-byte to fresh generation. Previews do not replace in-engine validation."
+  "scope": "Exact dimensions, modes, palettes, U/V edges, poles, alpha, hull plating and window scale. --check also compares every PNG and this JSON byte-for-byte to fresh generation. Previews do not replace in-engine validation."
 }

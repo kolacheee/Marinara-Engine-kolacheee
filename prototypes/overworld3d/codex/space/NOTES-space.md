@@ -38,6 +38,9 @@ neighbour sampling.
 
 ## Polish round
 
+This section records round 1. Its hull/solar descriptions and 21-lit-window count
+are superseded by **Polish round 2** below; the planet and sky work is unchanged.
+
 ### Review and changes
 
 Inspected all three `codex/shots-ref/` screenshots. Rendered and visually inspected
@@ -127,6 +130,64 @@ height, and the solar grid no longer overpowers the faces.
   fissures can disappear when minified. Box/sphere lighting is illustrative,
   not a claim about the engine's exact lighting or camera.
 
+## Polish round 2
+
+### Review and changes
+
+The reviewer was right: round 1's shallow courses and staggered vertical joints
+still read as stone bricks, particularly on the tall boxes. Replaced that layout
+in `hull_light`, `hull_dark` and `hull_lights`. All changes remain in this folder
+and `../gen/space_generate.py`; no commits or pushes were made.
+
+- **Hull plating:** fixed major seam axes at x/y 2 and 20, with smaller service
+  plates subdividing the same grid. The largest plate is 17x17 texels; plates
+  now span multiple decks instead of forming a course per storey. Recessed
+  seams are one texel wide. Sparse rivet rows, clipped-corner access hatches
+  with hinges/latches, a vent grille, two small fittings, a short diagonal
+  warning tab and a small stencil make the surface read as equipment casing.
+- **Metal colours:** pale blue-grey for `hull_light`, gunmetal for `hull_dark`.
+  Both use six flat colours with blue recesses and warmer silver highlights;
+  the old beige light-hull palette is gone.
+- **Lit hull:** continuous framed strips retain five decks at cyclic pitches
+  6, 7, 6, 6, 7. Each strip has ten lit 2x2 panes with one-texel interior
+  mullions and a three-texel frame at the repeat joint: 50 lit panes total.
+  The first redesign cut the large hatch with glazing; a second iteration
+  replaced it with a narrow service panel and fittings between the strips.
+- **Solar:** aligned clipped-corner photovoltaic cells, thin internal fingers,
+  one bus line per cell and a common collector. Removed the broad horizontal
+  colour bands after the first iteration so the roof reads as cells rather
+  than overlapping shingles. Five flat indigo/blue/steel tones.
+
+Regenerated and personally inspected `review_on_box.png`, all three hull x8
+reference sheets and 3x3 repeat sheets, plus both solar sheets. Inspected the
+first redesign, corrected the clipped hatch/solar details, and inspected the
+final versions. The small, enlarged, tall and offset-UV boxes now read as
+station machinery and metal cladding; no running-bond masonry remains. The
+solar cells remain visibly gridded on both light and dark station roofs.
+
+### Validation
+
+- Regeneration and read-only `--check` pass for all 16 textures, 35 reviews
+  and 52 generated PNG/JSON files, including encoded byte equality, palette
+  limits, dimensions/modes, exact U/V edges, poles and transparency.
+- Extended the runnable hull check to measure two continuous one-texel major
+  seams per axis, large plate spacing, all ten panes per strip and one-texel
+  interior frames. Existing deck-pitch and 2x2-window checks still pass.
+  `space_validation.json` records the measured axes and updated window count.
+- Nine in-memory negative controls reject a shifted plate seam, an extra
+  masonry course, a missing pane, a three-texel-wide window, a missing deck,
+  broken U/V seams, wrong dimensions, and the previous round's actual hull.
+- All twelve unrelated delivery textures remain byte-identical to their
+  previous versions. Repeated disk generation preserves all 52 generated
+  files byte-for-byte; `--box-only` agrees with the full build.
+- Reviewed the scoped diff and passed scoped `git diff --check`. No temporary
+  test files remain. Repository-wide install/check commands were not run:
+  their writes exceed the two authorized paths, and this pass changes only
+  the Python art generator and its outputs.
+
+These are texture/preview checks, not an engine run. Final UVs, lighting,
+emission and minification still need the integration check noted above.
+
 ## Delivery inventory
 
 Paths are relative to this note. Exact PNG byte sizes and hashes are generated
@@ -143,10 +204,10 @@ in `space_validation.json` to avoid a manually maintained size inventory.
 | `planet_gas_b.png` | 128x64 RGB | Slate, teal and cream bands with violet storm eyes. |
 | `planet_ocean.png` | 128x64 RGB | Deep ocean, teal shallows, a small sand island and polar ice. |
 | `ring.png` | 128x8 RGBA | Transparent radial bands with a clear division; U angle, V radius. |
-| `hull_light.png` | 32x32 RGB | Warm light metal, quiet panel joints, rivets and small service plates. |
-| `hull_dark.png` | 32x32 RGB | Slate metal sharing the light hull's panel/deck layout. |
-| `hull_lights.png` | 32x32 RGB | Dark hull, five window strips, 2x2 windows and 6-7-texel deck pitch. |
-| `solar.png` | 32x16 RGB | Indigo cells, fine joints, thin steel busbar and connectors. |
+| `hull_light.png` | 32x32 RGB | Pale blue-grey grid plates, rivets, access hatch, vents, fittings and warning tab. |
+| `hull_dark.png` | 32x32 RGB | Gunmetal sharing the light hull's large plate grid and mechanical details. |
+| `hull_lights.png` | 32x32 RGB | Dark plating, five continuous framed strips, 50 lit 2x2 panes and 6-7-texel deck pitch. |
+| `solar.png` | 32x16 RGB | Clipped-corner indigo photovoltaic cells with fine fingers, bus lines and collector. |
 | `starfield.png` | 128x128 RGB | Navy sky, faint dust, 157 one-pixel and four 2x2 stars. |
 | `nebula_a.png` | 128x128 RGBA | Teal branching clouds and wisps with three visible ink/alpha levels. |
 | `nebula_b.png` | 128x128 RGBA | Dusty violet/rose clouds and wisps with three visible ink/alpha levels. |
