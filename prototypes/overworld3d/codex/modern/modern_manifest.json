@@ -1,0 +1,502 @@
+{
+  "set": "A",
+  "palette_hex": {
+    "siding_white": [
+      "a9afaa",
+      "c7c9bc",
+      "e2d9c3",
+      "ede3cb"
+    ],
+    "siding_blue": [
+      "637a87",
+      "7b929c",
+      "9bafb1",
+      "b3c2bc"
+    ],
+    "siding_yellow": [
+      "a39c79",
+      "c5b88a",
+      "dec892",
+      "ebd5a4"
+    ],
+    "brick_red": [
+      "755956",
+      "965f50",
+      "aa7059",
+      "ba8162",
+      "c68f6c",
+      "a99b88"
+    ],
+    "brick_brown": [
+      "625b59",
+      "7d6558",
+      "8e735e",
+      "9f836a",
+      "b09273",
+      "a99b88"
+    ],
+    "trim": [
+      "979e98",
+      "c8c8b7",
+      "e2d6bb"
+    ],
+    "glass": [
+      "394e5b",
+      "526f7c",
+      "78929a",
+      "9eafb0"
+    ],
+    "lit_glass": [
+      "a18c64",
+      "c4ad79",
+      "dfca95"
+    ],
+    "metal": [
+      "535e64",
+      "7d8888",
+      "a9afaa"
+    ],
+    "concrete": [
+      "898c88",
+      "a1a39a",
+      "b9b8a9",
+      "cbc7b5"
+    ],
+    "awning": [
+      "465f5c",
+      "69847a",
+      "9aa891"
+    ],
+    "shingles_grey": [
+      "4f555e",
+      "636972",
+      "747b80",
+      "878c8a",
+      "999d94"
+    ],
+    "shingles_brown": [
+      "5e5656",
+      "75665b",
+      "877362",
+      "9b826b",
+      "ac9379"
+    ],
+    "roof_flat": [
+      "737b7b",
+      "89908b",
+      "999e94",
+      "afb0a2",
+      "bdbbac"
+    ],
+    "asphalt": [
+      "535e66",
+      "606970",
+      "6b7376",
+      "7e8583",
+      "5b656c"
+    ],
+    "road_paint": [
+      "b3b8ad",
+      "d6d4c1",
+      "e4dfc9"
+    ],
+    "sidewalk": [
+      "8e9692",
+      "b2b5a8",
+      "c4c4b3",
+      "d5cfba"
+    ],
+    "lawn": [
+      "637c50",
+      "6e8753",
+      "758c55",
+      "859a60",
+      "94a56b"
+    ],
+    "container_red": [
+      "784f50",
+      "9c6156",
+      "b7785e",
+      "c98e6b"
+    ],
+    "container_blue": [
+      "4f6878",
+      "648396",
+      "82a0aa",
+      "a1b7b5"
+    ],
+    "container_green": [
+      "4e6b61",
+      "698572",
+      "88a080",
+      "a1b292"
+    ],
+    "car_paint": [
+      "dddddd",
+      "ebebeb",
+      "f3f3f3"
+    ]
+  },
+  "textures": [
+    {
+      "file": "modern_siding_white.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "bytes": 139,
+      "sha256": "5e531dc4c5612ea4f823ad46373dc4318cf428598b18dac1c5c803fe9250f264",
+      "repeat": "xy",
+      "storey_px": null,
+      "materials": [
+        "siding_white"
+      ],
+      "description": "Horizontal lap siding; exactly two texels per board.",
+      "colors_used": 3
+    },
+    {
+      "file": "modern_siding_blue.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "bytes": 139,
+      "sha256": "caebc318e4a4a023e34e5671060a635ae556b761be7adef2dadef444a054dacc",
+      "repeat": "xy",
+      "storey_px": null,
+      "materials": [
+        "siding_blue"
+      ],
+      "description": "Horizontal lap siding; exactly two texels per board.",
+      "colors_used": 3
+    },
+    {
+      "file": "modern_siding_yellow.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "bytes": 139,
+      "sha256": "be2495c623e065bb17b1e3db8d0a13839b96a7a2739a5dff794b4df10015a5b9",
+      "repeat": "xy",
+      "storey_px": null,
+      "materials": [
+        "siding_yellow"
+      ],
+      "description": "Horizontal lap siding; exactly two texels per board.",
+      "colors_used": 3
+    },
+    {
+      "file": "modern_brick_red.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "bytes": 272,
+      "sha256": "a650b9df0367c7d620013cbb005f0506f9537f97a1d38ae5d07275d21033056f",
+      "repeat": "xy",
+      "storey_px": null,
+      "materials": [
+        "brick_red"
+      ],
+      "description": "Staggered modern 8x4 brick courses with one-pixel mortar.",
+      "colors_used": 5
+    },
+    {
+      "file": "modern_brick_brown.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "bytes": 275,
+      "sha256": "9acdaa796bb25886213deef2e73d04180284a1279cebdadbfd06b59efd56853b",
+      "repeat": "xy",
+      "storey_px": null,
+      "materials": [
+        "brick_brown"
+      ],
+      "description": "Staggered modern 8x4 brick courses with one-pixel mortar.",
+      "colors_used": 5
+    },
+    {
+      "file": "modern_facade_brick.png",
+      "size_px": [
+        64,
+        32
+      ],
+      "mode": "RGB",
+      "bytes": 533,
+      "sha256": "94face36a931743affb4ad537dd96cd9077a1b26da6b679ae87777af0d20868a",
+      "repeat": "xy",
+      "storey_px": 16,
+      "materials": [
+        "brick_red",
+        "trim",
+        "glass"
+      ],
+      "description": "Two 16px storeys, eight 3px-wide sash panes per storey, cream frames and sills.",
+      "colors_used": 11
+    },
+    {
+      "file": "modern_facade_office.png",
+      "size_px": [
+        64,
+        32
+      ],
+      "mode": "RGB",
+      "bytes": 400,
+      "sha256": "8e7d12d68b0469331317ff0b840d21927217db137a59e9bbefd690102d9744c0",
+      "repeat": "xy",
+      "storey_px": 8,
+      "materials": [
+        "metal",
+        "glass",
+        "lit_glass"
+      ],
+      "description": "Curtain wall; 3px glass, 1px mullions; six of 64 panes lit warm.",
+      "colors_used": 10
+    },
+    {
+      "file": "modern_facade_concrete.png",
+      "size_px": [
+        64,
+        32
+      ],
+      "mode": "RGB",
+      "bytes": 306,
+      "sha256": "8d816e9be881c5d321c813e931a91bf4ff33a880d0276f7137db6be3824bbd83",
+      "repeat": "xy",
+      "storey_px": 8,
+      "materials": [
+        "concrete",
+        "glass",
+        "metal"
+      ],
+      "description": "Concrete apartments with ribbon glazing and alternating railed balconies.",
+      "colors_used": 8
+    },
+    {
+      "file": "modern_shopfront.png",
+      "size_px": [
+        64,
+        16
+      ],
+      "mode": "RGB",
+      "bytes": 342,
+      "sha256": "7f793f6e78312ec302a0b3ca39cfd79a19002d782e1d96f2f8b60c5a333ba4b7",
+      "repeat": "single",
+      "storey_px": null,
+      "materials": [
+        "trim",
+        "awning",
+        "metal",
+        "glass",
+        "concrete"
+      ],
+      "description": "Single storefront: blank sign, sage awning stub, display glazing and central door.",
+      "colors_used": 11
+    },
+    {
+      "file": "modern_shingles_grey.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "bytes": 337,
+      "sha256": "b2a6c92189d104938370dbdc4ef2a1795cf257d19d354001485ed4d2875a08c0",
+      "repeat": "xy",
+      "storey_px": null,
+      "materials": [
+        "shingles_grey"
+      ],
+      "description": "Staggered asphalt shingle strips with small tab cutouts.",
+      "colors_used": 5
+    },
+    {
+      "file": "modern_shingles_brown.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "bytes": 345,
+      "sha256": "0f0f2a70d40b30f8d5bef471258593613f5d904f27c55f3f3ac1dedabf7f4ef0",
+      "repeat": "xy",
+      "storey_px": null,
+      "materials": [
+        "shingles_brown"
+      ],
+      "description": "Staggered asphalt shingle strips with small tab cutouts.",
+      "colors_used": 5
+    },
+    {
+      "file": "modern_roof_flat.png",
+      "size_px": [
+        64,
+        64
+      ],
+      "mode": "RGB",
+      "bytes": 458,
+      "sha256": "d2f093e5e8d9dee42b2d4bb6701236f068d5362bda38105476586600370f91f2",
+      "repeat": "xy",
+      "storey_px": null,
+      "materials": [
+        "roof_flat"
+      ],
+      "description": "Membrane roof, offset roll seams, two repairs and sparse gravel.",
+      "colors_used": 5
+    },
+    {
+      "file": "modern_asphalt.png",
+      "size_px": [
+        64,
+        64
+      ],
+      "mode": "RGB",
+      "bytes": 447,
+      "sha256": "04dd8d38d56479a39a56d944b76ad95bcbd15899497eba4031f6861b157361f4",
+      "repeat": "xy",
+      "storey_px": null,
+      "materials": [
+        "asphalt"
+      ],
+      "description": "Muted road aggregate with a stepped resurfacing patch.",
+      "colors_used": 5
+    },
+    {
+      "file": "modern_sidewalk.png",
+      "size_px": [
+        32,
+        32
+      ],
+      "mode": "RGB",
+      "bytes": 197,
+      "sha256": "50f1ed446716d52e7b76a6b61873f2dc84e852a7b2e8f309485a4a0c406c7a97",
+      "repeat": "xy",
+      "storey_px": null,
+      "materials": [
+        "sidewalk"
+      ],
+      "description": "Four 16px concrete slabs, expansion joints and restrained wear.",
+      "colors_used": 4
+    },
+    {
+      "file": "modern_parking.png",
+      "size_px": [
+        64,
+        64
+      ],
+      "mode": "RGB",
+      "bytes": 527,
+      "sha256": "5c483599db1dc935c98cb7ac6cd74571aab9f469064a1068ddd1247f60f7cbf2",
+      "repeat": "xy",
+      "storey_px": null,
+      "materials": [
+        "asphalt",
+        "road_paint"
+      ],
+      "description": "Repeating opposed white parking bays and a clear central aisle.",
+      "colors_used": 8
+    },
+    {
+      "file": "modern_lawn.png",
+      "size_px": [
+        64,
+        64
+      ],
+      "mode": "RGB",
+      "bytes": 452,
+      "sha256": "5af2d0571e5a79d2cea8f757bd5bb209b9ea507303e05aed3c53c9f1caecc5af",
+      "repeat": "xy",
+      "storey_px": null,
+      "materials": [
+        "lawn"
+      ],
+      "description": "Faint 16px mowing bands and a few clipped grass clusters.",
+      "colors_used": 5
+    },
+    {
+      "file": "modern_container_red.png",
+      "size_px": [
+        32,
+        16
+      ],
+      "mode": "RGB",
+      "bytes": 132,
+      "sha256": "65dc13cded798aec7559dada5a27301301c1d8242a204db7434d5533d1fe2336",
+      "repeat": "xy",
+      "storey_px": null,
+      "materials": [
+        "container_red"
+      ],
+      "description": "Shipping-container side, vertical 4px ribs and a top rail.",
+      "colors_used": 4
+    },
+    {
+      "file": "modern_container_blue.png",
+      "size_px": [
+        32,
+        16
+      ],
+      "mode": "RGB",
+      "bytes": 127,
+      "sha256": "f1bf7466079dad5df41a4fc43b1772b04b2a0e76568877bc0b0441672a5f4b48",
+      "repeat": "xy",
+      "storey_px": null,
+      "materials": [
+        "container_blue"
+      ],
+      "description": "Shipping-container side, vertical 4px ribs and a top rail.",
+      "colors_used": 4
+    },
+    {
+      "file": "modern_container_green.png",
+      "size_px": [
+        32,
+        16
+      ],
+      "mode": "RGB",
+      "bytes": 127,
+      "sha256": "2007b2095ce92ac9fb6dad8b37f462c0dd26c5a0763d2dae798143e6a44d59c2",
+      "repeat": "xy",
+      "storey_px": null,
+      "materials": [
+        "container_green"
+      ],
+      "description": "Shipping-container side, vertical 4px ribs and a top rail.",
+      "colors_used": 4
+    },
+    {
+      "file": "modern_car_paint.png",
+      "size_px": [
+        16,
+        16
+      ],
+      "mode": "RGB",
+      "bytes": 89,
+      "sha256": "c64b60b44e093e3e6f7cbcb7fc429dd1efb176cf389c0c16aa6abed396afe752",
+      "repeat": "xy",
+      "storey_px": null,
+      "materials": [
+        "car_paint"
+      ],
+      "description": "Clean neutral tintable body panel with a one-pixel joint and bevel.",
+      "colors_used": 3
+    }
+  ],
+  "preview_files": {
+    "modern_preview_surfaces_x8.png": "Nearest-neighbour x8 comparison sheet with original plaster and roof reference crops.",
+    "modern_preview_facades_x8.png": "Nearest-neighbour x8 comparison sheet with original plaster and roof reference crops.",
+    "modern_preview_ground_x8.png": "Nearest-neighbour x8 comparison sheet with original plaster and roof reference crops.",
+    "modern_preview_repeat_1.png": "3x3 unmasked tile neighbourhoods at x2 for inspecting wrap joins.",
+    "modern_preview_repeat_2.png": "3x3 unmasked tile neighbourhoods at x2 for inspecting wrap joins.",
+    "modern_preview_repeat_3.png": "3x3 unmasked tile neighbourhoods at x2 for inspecting wrap joins.",
+    "modern_preview_repeat_4.png": "3x3 unmasked tile neighbourhoods at x2 for inspecting wrap joins."
+  }
+}
