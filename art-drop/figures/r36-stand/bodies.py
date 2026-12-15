@@ -659,13 +659,27 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
         # the body's muscle lines inside one wide slab). In FRONT view the head owns the neck: the body's own bare neck
         # and its lines beside the head's neck, above the cloth, go; skin in a neckline opening (cloth on both sides) stays.
         if d == 'front':
-            for x in range(max(0, npx[0]-12*S), min(img.shape[1], npx[0]+12*S)):
-                for r in range(npx[1]-6*S, min(img.shape[0], npx[1]+16*S)):
-                    if fmw[r, x] not in (0, 1, 9): break
-                    if fmw[r, x] in (1, 9) and not hm[r, x]:
-                        row = fmw[r, max(0, x-20*S):x+20*S+1]; c = ~np.isin(row, (0, 1, 9)); k = min(x, 20*S)
-                        if c[:k].any() and c[k+1:].any(): continue
-                        img[r, x] = 0
+            # only in columns the head's neck never reaches (QC r41: removing body neck under a SHORT head neck
+            # detached the head or opened holes); the body neck below a short head neck stays, in the head's columns
+            band = hm[npx[1]:npx[1]+16*S]
+            hc = band.any(0)
+            cols = np.nonzero(hc[max(0, npx[0]-8*S):npx[0]+8*S])[0]
+            if len(cols):
+                L, R = max(0, npx[0]-8*S)+cols.min(), max(0, npx[0]-8*S)+cols.max()
+                bot = npx[1]+int(np.nonzero(band.any(1))[0].max())
+                for x in list(range(max(0, npx[0]-12*S), L)) + list(range(R+1, min(img.shape[1], npx[0]+12*S))):
+                    for r in range(npx[1]-6*S, min(img.shape[0], npx[1]+16*S)):
+                        if fmw[r, x] not in (0, 1, 9): break
+                        if fmw[r, x] in (1, 9) and not hm[r, x]:
+                            row = fmw[r, max(0, x-20*S):x+20*S+1]; c = ~np.isin(row, (0, 1, 9)); k = min(x, 20*S)
+                            if c[:k].any() and c[k+1:].any(): continue
+                            img[r, x] = 0
+                # below the head's neck the body's neck carries on in the head's columns: give it side outlines where
+                # its old (wider) outline went
+                for r in range(bot+1, min(img.shape[0], npx[1]+16*S)):
+                    for xe, xi in ((L, L+1), (R, R-1)):
+                        if img[r, xe, 3] > 0 and fmw[r, xe] in (1, 9) and img[r, xe-1 if xe == L else xe+1, 3] == 0:
+                            img[r, xe] = img[bot, xe] if hm[bot, xe] else img[r, xe]
         for r in range(npx[1], min(img.shape[0], npx[1]+14*S)) if d != 'front' else ():
             row = hm[r, xa:xb]
             if not row[npx[0]-xa]: continue
