@@ -27,18 +27,24 @@ const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .5, 400);
 const data = await (await fetch(`worlds/${P.world}.json`)).json();
 log('world', data.width, data.height);
 const W = buildWorldMap(data); log('worldmap');
-const SET = await import('./settlements.js'); SET.prepare(W); const PROPS = await import('./props.js'); PROPS.prepare(W); log('plan');
+const SP = await import('./space.js');
+const SPACE = SP.isSpace(data) ? await SP.build(W, { scene }) : null;   // a star map: its own floor and models (space.js)
 window.__W = W;
-const G = await loadGround();
-const terrain = buildTerrain(W, G, { season: P.season, family: W.data.family }); scene.add(terrain.group); log('terrain');
-const hTex = heightTexture(W);
-const water = buildWater(W, hTex, { ice: P.season === 3 && Q.get('ice') === '1' }); scene.add(water.group);
 const extras = [];
-window.__ow3d = { THREE, scene, W, P, G, add: (o) => scene.add(o), extras };
-// models are added by the modules that follow (props, trees, settlements)
-for (const mod of ['./settlements.js', './trees.js', './props.js']) {
-  try { const M = await import(mod); const r = await M.build(W, { season: P.season, night: P.night, G, scene }); if (r?.group) scene.add(r.group); if (r) extras.push(r); log(mod); }
-  catch (e) { if (!String(e).includes('Failed to fetch dynamically')) console.error(mod, e); }
+window.__ow3d = { THREE, scene, W, P, add: (o) => scene.add(o), extras };
+let water = { tick() {} };
+if (SPACE) { scene.add(SPACE.group); extras.push(SPACE); log('space'); }
+else {
+  const SET = await import('./settlements.js'); SET.prepare(W); const PROPS = await import('./props.js'); PROPS.prepare(W); log('plan');
+  const G = await loadGround(); window.__ow3d.G = G;
+  const terrain = buildTerrain(W, G, { season: P.season, family: W.data.family }); scene.add(terrain.group); log('terrain');
+  const hTex = heightTexture(W);
+  water = buildWater(W, hTex, { ice: P.season === 3 && Q.get('ice') === '1' }); scene.add(water.group);
+  // models are added by the modules that follow (props, trees, settlements)
+  for (const mod of ['./settlements.js', './trees.js', './props.js']) {
+    try { const M = await import(mod); const r = await M.build(W, { season: P.season, night: P.night, G, scene }); if (r?.group) scene.add(r.group); if (r) extras.push(r); log(mod); }
+    catch (e) { if (!String(e).includes('Failed to fetch dynamically')) console.error(mod, e); }
+  }
 }
 
 // ---- light: a warm low sun from the south-east (shadows fall north-west, toward the back of the view), cool sky fill
@@ -51,6 +57,8 @@ Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, n
 scene.add(sun, sun.target);
 scene.add(new THREE.HemisphereLight(day ? 0xcfe0f8 : 0x5c6890, day ? 0x5a4a38 : 0x1c2238, day ? 1.15 : 1.0));
 scene.add(new THREE.AmbientLight(day ? 0x8a8478 : 0x4a5068, day ? .5 : .55));
+
+if (SPACE) SPACE.light(scene, sun);
 
 // ---- camera: looks north, tilted; target is a map cell (default: the start settlement)
 const start = data.places.find((p) => p.id === data.startId) || data.places.find((p) => p.rank !== undefined);
@@ -70,7 +78,7 @@ function makeComposer() {
   const w = innerWidth, h = innerHeight;
   composer = new EffectComposer(renderer); composer.setPixelRatio(1); composer.setSize(w, h);
   composer.addPass(new RenderPass(scene, cam));
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), day ? .16 : .45, .4, day ? .96 : .82));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), ...(SPACE ? SPACE.bloom : [day ? .16 : .45, .4, day ? .96 : .82])));
   const tilt = (dir) => new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(w, h) }, dir: { value: dir }, focus: { value: .5 }, band: { value: .26 }, amount: { value: 2.4 * Math.min(1, w / 1600) + .8 } }, vertexShader: vs,
     fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 res; uniform vec2 dir; uniform float focus, band, amount; varying vec2 vUv;
     void main(){ float dy = vUv.y - focus; float b = dy < 0. ? band * 1.4 : band; float d = max(0., abs(dy) - b) / (0.5 - b); float r = amount * d * d;
