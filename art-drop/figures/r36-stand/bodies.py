@@ -429,7 +429,17 @@ def load_prop(path, name, kind):
         if kind == 'arm':                          # nothing above the elbow: the upper arm stays the outfit's sleeve
             p[:np.nonzero(pm.any(1))[0].min()+S] = False
         core = p & (mat != 9)                      # outlines only where they touch the prop's own colours
-        p = core | (p & (mat == 9) & ndi.binary_dilation(core, np.ones((3, 3)), iterations=S))
+        if kind == 'chair':
+            # the tyres are drawn as thick near-black rings: an outline cut 1 px from the prop's colours tore them into a
+            # ragged grey fringe (QC r42 "far wheel smear"); keep every dark pixel in the zone joined to the prop
+            # (only THICK dark: thin 1-2 px dark lines there are the mannequin's own limb outlines -> streaks at the lap)
+            dz = p & (mat == 9); near = dz & ndi.binary_dilation(core, np.ones((3, 3)), iterations=S)
+            thick = ndi.binary_opening(dz, np.ones((3, 3)))
+            dk, nd = ndi.label(core | near | thick, structure=np.ones((3, 3)))
+            keepl = np.unique(dk[core]); p = np.isin(dk, keepl[keepl > 0])
+            p |= dz & ndi.binary_dilation(p & thick, np.ones((3, 3)))
+        else:
+            p = core | (p & (mat == 9) & ndi.binary_dilation(core, np.ones((3, 3)), iterations=S))
         lab, n = ndi.label(p, structure=np.ones((3, 3)))
         if n:
             sz = ndi.sum(p, lab, range(1, n+1)); p = np.isin(lab, [j+1 for j in range(n) if sz[j] >= 6*S*S])
@@ -707,10 +717,29 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
                 run = []; x = edge+step
                 while xa <= x < xb and not hm[r, x] and img[r, x, 3] > 0 and fmw[r, x] in (1, 9): run.append(x); x += step
                 if not run: continue
+                if len(run) > 3*S:
+                    # the body's neck sticks far out past the head's (walk frames where the head sways off the body neck,
+                    # QC r42 dwarf walk "skin spur"): the head owns the neck, so the body's stray strip goes
+                    for xx in run: img[r, xx] = 0
+                    continue
                 keep = run[-1] if fmw[r, run[-1]] == 9 and (img[r, run[-1]+step, 3] == 0 or fmw[r, run[-1]+step] == 0) else None
                 colr = img[r, inner].copy()
                 for xx in run + ([edge] if hcw[r, edge] == 9 else []):
                     if xx != keep: img[r, xx] = colr
+        if d == 'side':
+            # side view: where the widened neck meets the body's nape/trapezius the back edge was left as bare light skin
+            # (no outline; QC r42 "skin stub behind the nape"): the back-most pixel of each neck row gets the head's outline
+            xl = max(0, npx[0]-14*S); ol = None
+            for r in range(npx[1], npx[1]+6*S):
+                xs = np.nonzero(img[r, xl:npx[0], 3] > 0)[0]
+                if len(xs) and hm[r, xl+xs[0]] and hcw[r, xl+xs[0]] == 9: ol = img[r, xl+xs[0]].copy(); break
+            if ol is not None:
+                for r in range(npx[1]+S, min(img.shape[0], npx[1]+14*S)):
+                    xs = np.nonzero(img[r, xl:npx[0], 3] > 0)[0]
+                    if not len(xs): continue
+                    x = xl+xs[0]
+                    if not ((hm[r, x] and hcw[r, x] == 1) or (not hm[r, x] and fmw[r, x] in (1, 9))): continue   # bare skin (or an outline the neck carry painted over)
+                    if int(img[r, x, :3].astype(int).sum()) >= 200: img[r, x] = ol
         # the body neck's own side outlines run on down into an open collar (a V of bare skin under the head's neck):
         # an outline pixel there with bare skin on both sides is not an edge of anything and takes the skin beside it
         for r in range(npx[1], min(img.shape[0], npx[1]+20*S)):
