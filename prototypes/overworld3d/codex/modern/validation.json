@@ -1,0 +1,177 @@
+{
+  "status": "pass",
+  "runtime_textures": 20,
+  "review_images": 24,
+  "dimensions_rgb_palettes": "pass",
+  "pattern_and_scale_assertions": "pass",
+  "byte_identical_second_render": "pass",
+  "edge_method": "Wrap contrast versus internal transitions plus structural assertions; not duplicated border pixels.",
+  "edges": {
+    "siding_white.png": {
+      "x_wrap_mean": 0.0,
+      "x_internal_max_mean": 0.0,
+      "y_wrap_mean": 16.666666666666668,
+      "y_internal_max_mean": 26.333333333333332
+    },
+    "siding_blue.png": {
+      "x_wrap_mean": 0.0,
+      "x_internal_max_mean": 0.0,
+      "y_wrap_mean": 27.333333333333332,
+      "y_internal_max_mean": 45.333333333333336
+    },
+    "siding_yellow.png": {
+      "x_wrap_mean": 0.0,
+      "x_internal_max_mean": 0.0,
+      "y_wrap_mean": 16.333333333333332,
+      "y_internal_max_mean": 31.0
+    },
+    "brick_red.png": {
+      "x_wrap_mean": 13.458333333333334,
+      "x_internal_max_mean": 14.125,
+      "y_wrap_mean": 29.020833333333332,
+      "y_internal_max_mean": 39.375
+    },
+    "brick_brown.png": {
+      "x_wrap_mean": 14.614583333333334,
+      "x_internal_max_mean": 15.9375,
+      "y_wrap_mean": 31.208333333333332,
+      "y_internal_max_mean": 42.583333333333336
+    },
+    "facade_brick.png": {
+      "x_wrap_mean": 20.5625,
+      "x_internal_max_mean": 43.5,
+      "y_wrap_mean": 23.270833333333332,
+      "y_internal_max_mean": 97.70833333333333
+    },
+    "facade_office.png": {
+      "x_wrap_mean": 24.791666666666668,
+      "x_internal_max_mean": 29.052083333333332,
+      "y_wrap_mean": 25.03125,
+      "y_internal_max_mean": 33.203125
+    },
+    "facade_concrete.png": {
+      "x_wrap_mean": 36.322916666666664,
+      "x_internal_max_mean": 42.916666666666664,
+      "y_wrap_mean": 10.9375,
+      "y_internal_max_mean": 101.375
+    },
+    "shingles_grey.png": {
+      "x_wrap_mean": 9.197916666666666,
+      "x_internal_max_mean": 11.3125,
+      "y_wrap_mean": 28.916666666666668,
+      "y_internal_max_mean": 34.166666666666664
+    },
+    "shingles_brown.png": {
+      "x_wrap_mean": 7.302083333333333,
+      "x_internal_max_mean": 9.270833333333334,
+      "y_wrap_mean": 22.333333333333332,
+      "y_internal_max_mean": 26.916666666666668
+    },
+    "roof_flat.png": {
+      "x_wrap_mean": 21.328125,
+      "x_internal_max_mean": 21.630208333333332,
+      "y_wrap_mean": 5.078125,
+      "y_internal_max_mean": 6.171875
+    },
+    "asphalt.png": {
+      "x_wrap_mean": 0.0,
+      "x_internal_max_mean": 0.7395833333333334,
+      "y_wrap_mean": 0.0,
+      "y_internal_max_mean": 1.6875
+    },
+    "sidewalk.png": {
+      "x_wrap_mean": 42.291666666666664,
+      "x_internal_max_mean": 42.291666666666664,
+      "y_wrap_mean": 41.5625,
+      "y_internal_max_mean": 52.5
+    },
+    "parking.png": {
+      "x_wrap_mean": 59.348958333333336,
+      "x_internal_max_mean": 59.348958333333336,
+      "y_wrap_mean": 93.17708333333333,
+      "y_internal_max_mean": 93.17708333333333
+    },
+    "lawn.png": {
+      "x_wrap_mean": 0.0,
+      "x_internal_max_mean": 0.90625,
+      "y_wrap_mean": 4.666666666666667,
+      "y_internal_max_mean": 5.354166666666667
+    },
+    "container_red.png": {
+      "x_wrap_mean": 34.416666666666664,
+      "x_internal_max_mean": 49.875,
+      "y_wrap_mean": 25.166666666666668,
+      "y_internal_max_mean": 38.25
+    },
+    "container_blue.png": {
+      "x_wrap_mean": 45.791666666666664,
+      "x_internal_max_mean": 64.75,
+      "y_wrap_mean": 33.291666666666664,
+      "y_internal_max_mean": 49.625
+    },
+    "container_green.png": {
+      "x_wrap_mean": 41.416666666666664,
+      "x_internal_max_mean": 59.208333333333336,
+      "y_wrap_mean": 30.375,
+      "y_internal_max_mean": 45.791666666666664
+    },
+    "car_paint.png": {
+      "x_wrap_mean": 14.0,
+      "x_internal_max_mean": 22.0,
+      "y_wrap_mean": 0.0,
+      "y_internal_max_mean": 0.0
+    }
+  },
+  "sha256": {
+    "siding_white.png": "5e531dc4c5612ea4f823ad46373dc4318cf428598b18dac1c5c803fe9250f264",
+    "siding_blue.png": "caebc318e4a4a023e34e5671060a635ae556b761be7adef2dadef444a054dacc",
+    "siding_yellow.png": "be2495c623e065bb17b1e3db8d0a13839b96a7a2739a5dff794b4df10015a5b9",
+    "brick_red.png": "a650b9df0367c7d620013cbb005f0506f9537f97a1d38ae5d07275d21033056f",
+    "brick_brown.png": "9acdaa796bb25886213deef2e73d04180284a1279cebdadbfd06b59efd56853b",
+    "facade_brick.png": "f0337b537878aefceab3ff90c306596d3262be369a19674a0e47d131266251ff",
+    "facade_office.png": "2a1af113ae830dfcfdd09d77f4144965a5f7e441ec209c29d92297631a6f38ae",
+    "facade_concrete.png": "1235b5de33f01c39af0f3427c1adb487aa5f467a7191522a30953341d95f1d57",
+    "shopfront.png": "7f793f6e78312ec302a0b3ca39cfd79a19002d782e1d96f2f8b60c5a333ba4b7",
+    "shingles_grey.png": "8a5c6ee47f05411b01e4ca45199d288218236d68d1ebd451ea96ca58856fa047",
+    "shingles_brown.png": "7acd6b88d70584343f121f6aedea0d7f18e468c82b47ea69fabb1875cb82b2f9",
+    "roof_flat.png": "401d4204c60dedb40064f6a850dab8029f78010ddf5977dc86052aa33724e246",
+    "asphalt.png": "bf3de1da82c7c2a3cec62dc567ce5093e64ee655bb1fa95daea28344a6072f1e",
+    "sidewalk.png": "50f1ed446716d52e7b76a6b61873f2dc84e852a7b2e8f309485a4a0c406c7a97",
+    "parking.png": "9596bf12dbf60ac2d1ffb5e011745f260eb228d7d015e2e75bf805e55a3e5d84",
+    "lawn.png": "5af2d0571e5a79d2cea8f757bd5bb209b9ea507303e05aed3c53c9f1caecc5af",
+    "container_red.png": "65dc13cded798aec7559dada5a27301301c1d8242a204db7434d5533d1fe2336",
+    "container_blue.png": "f1bf7466079dad5df41a4fc43b1772b04b2a0e76568877bc0b0441672a5f4b48",
+    "container_green.png": "2007b2095ce92ac9fb6dad8b37f462c0dd26c5a0763d2dae798143e6a44d59c2",
+    "car_paint.png": "c64b60b44e093e3e6f7cbcb7fc429dd1efb176cf389c0c16aa6abed396afe752",
+    "review_surfaces_x8.png": "50802d756367f8322076ef70a2c1bad66af7b4f35de47787d1ed8687691d5cb3",
+    "review_facades_x8.png": "1c084ae3ddb1ccd7e626f2d5f00779ac10fc6b6659047e5bcdd7397fdfbfc562",
+    "review_ground_x8.png": "be311aa53c757781a2674e1878dd12a8ea6d5ce77d6d7c56c668e37706bfca63",
+    "review_repeat_siding_white_x4.png": "1ab770aee78d94160f4168d48be2bf0cdb675def08f9044d3e2bebc1ffcdb93f",
+    "review_repeat_siding_blue_x4.png": "2928d1046a44f6e163230f4eabb6414ce2cfa5d796634ab4677c698c20d4c6b9",
+    "review_repeat_siding_yellow_x4.png": "59394bd23ab936d9e61140093437d85956f17c0c215c0294cf9cc91f7d7c4f3b",
+    "review_repeat_brick_red_x4.png": "3a5b1b6220c332e46a84804869ef119dd7bc9fa94e5ba8197c86129712fb0cd2",
+    "review_repeat_brick_brown_x4.png": "5dfea683827f4ea31e7e2edbdd8cd0fe8e9ebfc674b915351c58dbfa7801fd00",
+    "review_repeat_facade_brick_x4.png": "d6594e24e077b00796ed92f157bb23c157216ec45d2b435310e1ae3f19d0d0c4",
+    "review_repeat_facade_office_x4.png": "66364dd12bf6d4c42c8fe7b59536286bbe2dec2617e7c41882707f9103507a78",
+    "review_repeat_facade_concrete_x4.png": "a3dc3b5f0b0a7479da0b976b02f4a6b480eda2e26d7aaa78db1d3354a5e0a93a",
+    "review_repeat_shopfront_x4.png": "7e43c802e4a38bef4fd5bd5446db7105e630ca48edb5d2b7b7fba64d6673fe70",
+    "review_repeat_shingles_grey_x4.png": "19072a6e709c133149f34bea7f30e5822d52a0f18404a365912594e6f3887a1f",
+    "review_repeat_shingles_brown_x4.png": "1ae990e4d7c9ed292393d02c273cf57edee18a5b4e0003519ca07c040e29cda2",
+    "review_repeat_roof_flat_x4.png": "80bd529d506dc8ff0ba6db1f8fe894fbe1be4a53145f76f0da049016db1036aa",
+    "review_repeat_asphalt_x4.png": "f54b7ebc3ef648109a4199a378644c0e3037e7597e15d5d57853c96cd38d0b3d",
+    "review_repeat_sidewalk_x4.png": "9141695340949dd4e697d6e58031885906fe00ffaf225acb4605ec742efa6d01",
+    "review_repeat_parking_x4.png": "73edf20deb40691fc495261da46b3e56e96a7e9f172797c10a48c2c2dd6afa88",
+    "review_repeat_lawn_x4.png": "a64419b2a592c095007d9c4250b1b690b83680402fe259938b4b27973acaffe1",
+    "review_repeat_container_red_x4.png": "b669cc04a4fd935b94509b775270f1e99387d0015d84fc3b6e31dfc9411fa1b3",
+    "review_repeat_container_blue_x4.png": "40663afd85a95e6144a5f46a47b638609e80ea747f9e6a04be9725d293cb8a38",
+    "review_repeat_container_green_x4.png": "3cf8027cecb4ab7114490402a76c79233409adc115ac38e983a5f29335aed68b",
+    "review_repeat_car_paint_x4.png": "95f990c44636ed2de683c78a849ee23a8171857b855c9ca9e8c50fb746d15ebb",
+    "review_on_box.png": "a44bfde73d019af3cc9b774603c3eafd867628420dc9f98c75855cb8b6545732",
+    "manifest.json": "a3de3a50d88218a3b64e40c5be8018bc4db347e60f12c467953982ba6279e945"
+  },
+  "limits": [
+    "Shopfront is single/clamp; its repeated preview is diagnostic only.",
+    "Brick facade retains explicitly requested 16px storeys.",
+    "Box composites approximate scale; engine UV, lighting and bloom are untested."
+  ]
+}

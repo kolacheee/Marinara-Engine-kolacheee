@@ -2,11 +2,12 @@
 """Set A only. Run with /home/kolache/art-tools/venv/bin/python -B modern_generate.py.
 
 Integer drawing, explicit hue-shifted palettes, fixed motifs, no noise or filtering.
-Only writes modern_* files in ../modern; --check validates without writing.
+Only writes Set A files in ../modern; --check validates without writing.
 """
 
 import argparse
 import hashlib
+import io
 import json
 from pathlib import Path
 
@@ -29,10 +30,10 @@ PALETTES = {
     "metal": ["535e64", "7d8888", "a9afaa"],
     "concrete": ["898c88", "a1a39a", "b9b8a9", "cbc7b5"],
     "awning": ["465f5c", "69847a", "9aa891"],
-    "shingles_grey": ["4f555e", "636972", "747b80", "878c8a", "999d94"],
-    "shingles_brown": ["5e5656", "75665b", "877362", "9b826b", "ac9379"],
-    "roof_flat": ["737b7b", "89908b", "999e94", "afb0a2", "bdbbac"],
-    "asphalt": ["535e66", "606970", "6b7376", "7e8583", "5b656c"],
+    "shingles_grey": ["50565d", "656b71", "70777b", "7b8283", "8d9290"],
+    "shingles_brown": ["5c5656", "74675e", "807061", "8d7b68", "9e8c76"],
+    "roof_flat": ["7f8784", "8d948c", "999e94", "a5a99c", "b0b2a3"],
+    "asphalt": ["59646b", "636c71", "6c7578", "79817f", "5e686e"],
     "road_paint": ["b3b8ad", "d6d4c1", "e4dfc9"],
     "sidewalk": ["8e9692", "b2b5a8", "c4c4b3", "d5cfba"],
     "lawn": ["637c50", "6e8753", "758c55", "859a60", "94a56b"],
@@ -87,7 +88,7 @@ def brick(material, width=32, height=32, bw=8, bh=4):
 
 def facade_brick():
     # Explicit exception in brief: two 16px storeys, 3px sash glazing.
-    t = brick("brick_red", 64, 32, 4, 2)
+    t = brick("brick_red", 64, 32, 8, 4)
     for floor in range(2):
         y = floor * 16
         t.rect(0, y + 15, 64, 1, "brick_red", 1)
@@ -104,46 +105,47 @@ def facade_brick():
     return t
 
 
+FLOOR_STARTS = (0, 6, 13, 19, 26, 32)
+
+
 def facade_office():
     t = Tile(64, 32, "metal", 1)
-    lit = {(2, 0), (11, 0), (5, 1), (13, 2), (1, 3), (9, 3)}
-    for floor in range(4):
-        y = floor * 8
-        t.rect(0, y + 6, 64, 1, "metal", 0)
-        t.rect(0, y + 7, 64, 1, "metal", 2)
+    lit = {(2, 0), (11, 0), (5, 1), (13, 2), (1, 3), (9, 4)}
+    for floor, (y, end) in enumerate(zip(FLOOR_STARTS, FLOOR_STARTS[1:])):
+        h = end - y
+        t.rect(0, end - 1, 64, 1, "metal", 0)
         for bay in range(16):
             x = bay * 4 + 1
             is_lit = (bay, floor) in lit
             material = "lit_glass" if is_lit else "glass"
-            tone = 1 if is_lit else 1 + ((bay + 2 * floor) % 5 == 0)
-            t.rect(x, y, 3, 6, material, tone)
+            tone = 1 if is_lit else 1 + ((bay + 2 * floor) % 7 == 0)
+            t.rect(x, y, 3, h - 1, material, tone)
             t.rect(x, y, 3, 1, material, 0)
             if is_lit:
-                t.rect(x, y + 4, 3, 1, material, 2)
-            elif (bay + floor) % 4 == 0:
-                t.rect(x, y + 4, 3, 1, material, 3)
+                t.rect(x, end - 2, 3, 1, material, 2)
+            elif (bay, floor) in {(6, 0), (7, 0), (2, 2), (3, 2), (12, 4)}:
+                t.rect(x, y + 2, 3, 1, material, 2)
     return t
 
 
 def facade_concrete():
     t = Tile(64, 32, "concrete", 2)
-    for floor in range(4):
-        y = floor * 8
+    for floor, (y, end) in enumerate(zip(FLOOR_STARTS, FLOOR_STARTS[1:])):
         t.rect(0, y, 64, 1, "concrete", 3)
         for bay in range(8):
             x = bay * 8
-            t.rect(x, y + 1, 1, 6, "concrete", 1)
-            t.rect(x + 1, y + 2, 7, 3, "glass", 1)
-            t.rect(x + 1, y + 2, 7, 1, "glass", 0)
-            t.rect(x + 4, y + 2, 1, 3, "metal", 1)
-            if (bay + floor) % 3 == 0:
-                t.rect(x + 5, y + 3, 3, 1, "glass", 2)
-            # Alternating projecting balconies; 1px rail and slab, no cast shadow.
+            t.rect(x, y + 1, 1, end - y - 1, "concrete", 1)
+            t.rect(x + 1, y + 1, 7, 3, "glass", 1)
+            t.rect(x + 1, y + 1, 7, 1, "glass", 0)
+            t.rect(x + 4, y + 1, 1, 3, "metal", 1)
+            if (bay + floor) % 4 == 0:
+                t.rect(x + 5, y + 2, 3, 1, "glass", 2)
+            # Balcony rails and posts remain visible at two/three-pixel glazing scale.
             if bay % 2 == 0:
-                t.rect(x + 1, y + 5, 7, 1, "metal", 0)
+                t.rect(x + 1, y + 4, 7, 1, "metal", 0)
                 for post in (1, 4, 7):
-                    t.rect(x + post, y + 6, 1, 1, "metal", 1)
-                t.rect(x + 1, y + 7, 7, 1, "concrete", 3)
+                    t.rect(x + post, y + 3, 1, 1, "metal", 1)
+                t.rect(x + 1, y + 5, 7, 1, "concrete", 3)
     return t
 
 
@@ -173,19 +175,21 @@ def shopfront():
 
 def shingles(material):
     t = Tile(32, 32, material, 0)
-    tones = (2, 2, 3, 1, 2, 3, 2, 1)
-    for row in range(8):
-        for col in range(4):
+    courses = ((2, 2, 1, 2), (1, 2, 2, 2), (2, 3, 2, 1), (2, 2, 2, 3),
+               (3, 2, 1, 2), (2, 1, 2, 2), (2, 2, 3, 2), (1, 2, 2, 2))
+    for row, tones in enumerate(courses):
+        for col, tone in enumerate(tones):
             x, y = col * 8 + (row % 2) * 4, row * 4
-            tone = tones[(col + row * 3) % 8]
             t.rect(x, y, 8, 3, material, tone)
-            t.rect(x, y + 2, 1, 1, material, 0)  # Three-tab cutout.
+            t.rect(x, y + 2, 1, 1, material, 0)
             t.rect(x + 4, y + 2, 1, 1, material, 0)
-            t.rect(x + 1, y, 2, 1, material, min(4, tone + 1))
+            # Sparse mineral flecks; avoid identical bright notches on every tab.
+            if (row, col) in {(0, 1), (2, 3), (3, 0), (5, 2), (7, 1)}:
+                t.rect(x + 2, y + 1, 2, 1, material, 4)
     return t
 
 
-# Sparse hand-placed chips: clusters represent physical aggregate, not noise dither.
+# Sparse fixed aggregate clusters, with different placement per material.
 CHIPS = ((4, 6), (19, 3), (36, 8), (54, 4), (11, 20), (29, 16),
          (46, 22), (60, 17), (2, 35), (22, 30), (39, 38), (56, 32),
          (13, 47), (31, 51), (49, 48), (61, 58), (7, 60), (43, 61))
@@ -193,31 +197,35 @@ CHIPS = ((4, 6), (19, 3), (36, 8), (54, 4), (11, 20), (29, 16),
 
 def roof_flat():
     t = Tile(64, 64, "roof_flat", 2)
-    for x, y in ((11, 18), (43, 47)):
-        t.rect(x, y, 10, 7, "roof_flat", 1)
-        t.rect(x + 1, y + 1, 8, 5, "roof_flat", 2)
-    for i, (x, y) in enumerate(CHIPS):
-        t.rect(x, y, 2, 1, "roof_flat", 3)
-        if i % 3 == 0:
-            t.rect(x + 1, y + 1, 1, 1, "roof_flat", 4)
-    # Membrane roll laps; actual material seams, not a directional light gradient.
-    for x in (0, 32):
+    # Smaller roll widths read as roofing, not enormous sidewalk slabs.
+    for i, x in enumerate(range(0, 64, 16)):
         t.rect(x, 0, 1, 64, "roof_flat", 0)
-    t.rect(0, 0, 32, 1, "roof_flat", 0)
-    t.rect(32, 32, 32, 1, "roof_flat", 0)
+        t.rect(x, (0, 23, 45, 12)[i], 16, 1, "roof_flat", 0)
+    # Filled, low-contrast repair membranes, without picture-frame borders.
+    t.rect(6, 18, 7, 5, "roof_flat", 1)
+    t.rect(38, 47, 9, 4, "roof_flat", 1)
+    for i, (x, y) in enumerate(CHIPS):
+        x, y = (x + 7) % 64, (y + 11) % 64
+        if x % 16 not in (0, 15):
+            t.rect(x, y, 2 if i % 4 == 0 else 1, 1, "roof_flat", 3)
+            if i % 5 == 0:
+                t.rect(x + 1, y + 1, 1, 1, "roof_flat", 4)
     return t
 
 
 def asphalt():
     t = Tile(64, 64, "asphalt", 1)
-    # A quiet, stepped resurfacing patch, kept away from the tile boundaries.
-    t.rect(32, 34, 20, 13, "asphalt", 0)
-    t.rect(31, 37, 22, 7, "asphalt", 0)
-    t.rect(33, 35, 18, 11, "asphalt", 4)
-    t.rect(32, 38, 20, 5, "asphalt", 4)
+    # Two quiet repairs of different proportions. Only short fragments of the
+    # tar seam remain dark: no outlined badge repeated across the entire road.
+    t.rect(31, 34, 20, 10, "asphalt", 4)
+    t.rect(30, 37, 22, 4, "asphalt", 4)
+    t.rect(32, 34, 7, 1, "asphalt", 0)
+    t.rect(50, 39, 2, 1, "asphalt", 0)
+    t.rect(7, 9, 10, 5, "asphalt", 4)
+    t.rect(8, 13, 4, 1, "asphalt", 0)
     for i, (x, y) in enumerate(CHIPS):
-        t.rect(x, y, 1 + (i % 3 == 0), 1, "asphalt", 2)
-        if i % 4 == 0:
+        t.rect(x, y, 1 + (i % 5 == 0), 1, "asphalt", 2)
+        if i % 7 == 0:
             t.rect(x + 2, y + 1, 1, 1, "asphalt", 3)
     return t
 
@@ -296,15 +304,15 @@ def build():
     add("facade_brick", facade_brick(), ["brick_red", "trim", "glass"],
         "Two 16px storeys, eight 3px-wide sash panes per storey, cream frames and sills.", storey=16)
     add("facade_office", facade_office(), ["metal", "glass", "lit_glass"],
-        "Curtain wall; 3px glass, 1px mullions; six of 64 panes lit warm.", storey=8)
+        "Curtain wall; 3px glass, 1px mullions; six of 80 panes lit warm.", storey=[6, 7, 6, 7, 6])
     add("facade_concrete", facade_concrete(), ["concrete", "glass", "metal"],
-        "Concrete apartments with ribbon glazing and alternating railed balconies.", storey=8)
+        "Concrete apartments with ribbon glazing and alternating railed balconies.", storey=[6, 7, 6, 7, 6])
     add("shopfront", shopfront(), ["trim", "awning", "metal", "glass", "concrete"],
         "Single storefront: blank sign, sage awning stub, display glazing and central door.", repeat="single")
     for name in ("shingles_grey", "shingles_brown"):
         add(name, shingles(name), [name], "Staggered asphalt shingle strips with small tab cutouts.")
-    add("roof_flat", roof_flat(), ["roof_flat"], "Membrane roof, offset roll seams, two repairs and sparse gravel.")
-    add("asphalt", asphalt(), ["asphalt"], "Muted road aggregate with a stepped resurfacing patch.")
+    add("roof_flat", roof_flat(), ["roof_flat"], "Membrane roof, 16px roll seams, two subdued repairs and sparse gravel.")
+    add("asphalt", asphalt(), ["asphalt"], "Muted road aggregate with two low-contrast repairs and short tar seams.")
     add("sidewalk", sidewalk(), ["sidewalk"], "Four 16px concrete slabs, expansion joints and restrained wear.")
     add("parking", parking(), ["asphalt", "road_paint"], "Repeating opposed white parking bays and a clear central aisle.")
     add("lawn", lawn(), ["lawn"], "Faint 16px mowing bands and a few clipped grass clusters.")
@@ -324,6 +332,22 @@ EXPECTED_SIZES = {
 }
 
 
+def edge_metrics(pixels):
+    """Measure wrap jumps against real internal transitions, not duplicate borders.
+
+    Duplicate rows would break two-texel siding and double mortar/paint lines.
+    This guard detects anomalous boundary contrast; pattern tests and visual
+    repeats are still needed to judge architecture and motif repetition.
+    """
+    p = pixels.astype(np.int16)
+    return {
+        "x_wrap_mean": float(np.abs(p[:, 0] - p[:, -1]).mean()),
+        "x_internal_max_mean": float(np.abs(np.diff(p, axis=1)).mean(axis=(0, 2)).max()),
+        "y_wrap_mean": float(np.abs(p[0] - p[-1]).mean()),
+        "y_internal_max_mean": float(np.abs(np.diff(p, axis=0)).mean(axis=(1, 2)).max()),
+    }
+
+
 def validate(textures, disk=False):
     assert set(textures) == set(EXPECTED_SIZES), "Set A inventory mismatch"
     for name, entry in textures.items():
@@ -335,8 +359,12 @@ def validate(textures, disk=False):
         assert all(3 <= len(COLORS[m]) <= 6 for m in entry["materials"])
         if len(entry["materials"]) == 1:
             assert 3 <= len(used) <= 6, f"Material tone count: {name}"
+        if entry["repeat"] == "xy":
+            metrics = edge_metrics(t.pixels)
+            for axis in ("x", "y"):
+                assert metrics[f"{axis}_wrap_mean"] <= metrics[f"{axis}_internal_max_mean"] + 1, f"Anomalous {axis} edge: {name}"
         if disk:
-            with Image.open(OUT / f"modern_{name}.png") as im:
+            with Image.open(OUT / f"{name}.png") as im:
                 assert im.mode == "RGB" and im.size == EXPECTED_SIZES[name], name
                 assert np.array_equal(np.asarray(im), t.pixels), f"Stale or changed PNG: {name}"
     # Meaningful pattern checks: periodic seams, including the wrap join.
@@ -347,6 +375,27 @@ def validate(textures, disk=False):
     for name in ("brick_red", "brick_brown"):
         p = textures[name]["tile"].pixels
         assert np.all(p[3::4] == COLORS[name][5]), "Mortar course pitch"
+    assert tuple(np.diff(FLOOR_STARTS)) == (6, 7, 6, 7, 6), "Five cyclic floors in 32px"
+    office = textures["facade_office"]["tile"].pixels
+    concrete = textures["facade_concrete"]["tile"].pixels
+    for y, end in zip(FLOOR_STARTS, FLOOR_STARTS[1:]):
+        assert np.all(office[end - 1] == COLORS["metal"][0]), "Office floor joint"
+        assert np.all(concrete[y] == COLORS["concrete"][3]), "Concrete floor alignment"
+        assert np.all(office[y:end - 1, ::4] == COLORS["metal"][1]), "One-pixel mullions / three-pixel panes"
+    for name in ("shingles_grey", "shingles_brown"):
+        assert np.all(textures[name]["tile"].pixels[3::4] == COLORS[name][0]), "Four-pixel shingle courses"
+    for name in ("container_red", "container_blue", "container_green"):
+        p = textures[name]["tile"].pixels
+        assert np.all(p[2:, ::4] == COLORS[name][0]), "Container rib pitch"
+    roof = textures["roof_flat"]["tile"].pixels
+    assert np.all(roof[:, ::16] == COLORS["roof_flat"][0]), "Continuous membrane laps"
+    grass = textures["lawn"]["tile"].pixels
+    assert np.array_equal(grass[:, 0], grass[:, -1]), "Lawn horizontal wrap"
+    for y in range(64):
+        assert np.all(grass[y, 0] == COLORS["lawn"][1 + (y // 16) % 2]), "Mowing stripe pitch"
+    asphalt_pixels = textures["asphalt"]["tile"].pixels
+    for border in (asphalt_pixels[0], asphalt_pixels[-1], asphalt_pixels[:, 0], asphalt_pixels[:, -1]):
+        assert np.all(border == COLORS["asphalt"][1]), "Asphalt repair/aggregate crosses boundary"
     road = textures["parking"]["tile"].pixels
     paint = set(COLORS["road_paint"])
     assert all(tuple(road[0, x]) in paint for x in range(64)), "Continuous shared baseline"
@@ -358,7 +407,7 @@ def validate(textures, disk=False):
     car = textures["car_paint"]["tile"].pixels
     assert np.all(car[:, :, 0] == car[:, :, 1]) and np.all(car[:, :, 1] == car[:, :, 2])
     assert np.all(car[:, 2:] == COLORS["car_paint"][1]), "Clean tintable body"
-    print("PASS: 20 textures, dimensions, RGB, explicit palettes, board/brick pitch, parking joins, blank sign, neutral paint" +
+    print("PASS: 20 textures, dimensions, RGB, palettes, wrap contrast, facade scale, material pitch, parking joins, blank sign, neutral paint" +
           (", saved PNGs match regeneration" if disk else ""))
 
 
@@ -372,6 +421,19 @@ def label(draw, xy, message, color=INK):
 
 def enlarged(im, factor):
     return im.resize((im.width * factor, im.height * factor), Image.Resampling.NEAREST)
+
+
+def emit_png(im, path, check):
+    data = io.BytesIO()
+    im.save(data, format="PNG")
+    emit_bytes(path, data.getvalue(), check)
+
+
+def emit_bytes(path, data, check):
+    if check:
+        assert path.read_bytes() == data, f"Non-identical regeneration: {path.name}"
+    else:
+        path.write_bytes(data)
 
 
 def reference_header(sheet, title):
@@ -388,7 +450,7 @@ def reference_header(sheet, title):
     label(draw, (574, 136), "RGB diffuse maps; no emission baked in.", MUTED)
 
 
-def previews(textures):
+def previews(textures, check=False):
     # All source textures at exactly x8; reference crops on every page.
     groups = [
         ("surfaces", ["siding_white", "siding_blue", "siding_yellow", "brick_red", "brick_brown",
@@ -408,30 +470,99 @@ def previews(textures):
             x, y = 16 + (i % columns) * cell_w, 340 + (i // columns) * cell_h
             label(draw, (x, y), f"{name} / {im.width}x{im.height}")
             sheet.paste(enlarged(im, 8), (x, y + 24))
-        path = OUT / f"modern_preview_{title}_x8.png"
-        sheet.save(path)
+        path = OUT / f"review_{title}_x8.png"
+        emit_png(sheet, path, check)
         artifacts[path.name] = "Nearest-neighbour x8 comparison sheet with original plaster and roof reference crops."
 
-    # Every repeating material gets a 3x3 neighbourhood; joins are not overdrawn.
-    names = [name for name, e in textures.items() if e["repeat"] == "xy"]
-    for page in range((len(names) + 5) // 6):
-        subset = names[page * 6:page * 6 + 6]
-        sheet = Image.new("RGB", (1216, 76 + ((len(subset) + 1) // 2) * 420), BG)
+    # Include the single shopfront as a diagnostic only; it must clamp in-engine.
+    for name, entry in textures.items():
+        p = entry["tile"].pixels
+        im = enlarged(Image.fromarray(np.tile(p, (3, 3, 1))), 4)
+        sheet = Image.new("RGB", (max(820, im.width + 32), im.height + 76), BG)
         draw = ImageDraw.Draw(sheet)
-        label(draw, (16, 12), f"SET A / 3x3 REPEATS / PAGE {page + 1} / NEAREST x2")
-        label(draw, (16, 36), "No seam masking. Small ticks outside the image mark the first tile boundary.", MUTED)
-        for i, name in enumerate(subset):
-            p = textures[name]["tile"].pixels
-            im = enlarged(Image.fromarray(np.tile(p, (3, 3, 1))), 2)
-            x, y = 16 + (i % 2) * 600, 76 + (i // 2) * 420
-            label(draw, (x, y), name)
-            sheet.paste(im, (x, y + 24))
-            draw.line((x + p.shape[1] * 2, y + 19, x + p.shape[1] * 2, y + 22), fill=INK)
-            draw.line((x - 5, y + 24 + p.shape[0] * 2, x - 2, y + 24 + p.shape[0] * 2), fill=INK)
-        path = OUT / f"modern_preview_repeat_{page + 1}.png"
-        sheet.save(path)
-        artifacts[path.name] = "3x3 unmasked tile neighbourhoods at x2 for inspecting wrap joins."
+        label(draw, (16, 12), f"{name} / 3x3 REPEATS / NEAREST x4")
+        note = "Single face: repetition is diagnostic; clamp this map." if entry["repeat"] == "single" else "Unmasked joins; ticks mark the first tile boundary."
+        label(draw, (16, 36), note, MUTED)
+        sheet.paste(im, (16, 68))
+        draw.line((16 + p.shape[1] * 4, 62, 16 + p.shape[1] * 4, 66), fill=INK)
+        draw.line((10, 68 + p.shape[0] * 4, 14, 68 + p.shape[0] * 4), fill=INK)
+        path = OUT / f"review_repeat_{name}_x4.png"
+        emit_png(sheet, path, check)
+        artifacts[path.name] = "Unmasked 3x3 repetition at x4; shopfront is diagnostic only."
+
     return artifacts
+
+
+def box_image(wall, roof, width=32, depth=20, height=13, single=False):
+    """Orthographic box, nearest sampling, three constant face-light levels.
+
+    A source texel spans one screen pixel horizontally before projection.
+    No texture shading, outlines, windows, props or postprocessing are added.
+    """
+    canvas = np.empty((height + (width + depth) // 2 + 17, width + depth + 17, 3), dtype=np.uint8)
+    canvas[:] = tuple(bytes.fromhex("70765b"))
+    yy, xx = np.indices(canvas.shape[:2], dtype=float)
+    points = np.stack((xx + 0.5, yy + 0.5), axis=-1)
+    a = np.array((depth + 8, 8))
+    u, v, z = np.array((width, width / 2)), np.array((-depth, depth / 2)), np.array((0, height))
+
+    def face(origin, along, down, pixels, uv_width, uv_height, light, clamp=False):
+        uv = (points - origin) @ np.linalg.inv(np.column_stack((along, down))).T
+        inside = np.all((uv >= 0) & (uv < 1), axis=-1)
+        tx = np.floor(uv[..., 0] * uv_width).astype(int)
+        ty = np.floor(uv[..., 1] * uv_height).astype(int)
+        if clamp:
+            tx = np.clip(tx, 0, pixels.shape[1] - 1)
+            ty = np.clip(ty, 0, pixels.shape[0] - 1)
+        else:
+            tx %= pixels.shape[1]
+            ty %= pixels.shape[0]
+        canvas[inside] = (pixels[ty[inside], tx[inside]].astype(np.uint16) * light // 100).astype(np.uint8)
+
+    face(a + v, u, z, wall, wall.shape[1] if single else width,
+         wall.shape[0] if single else height, 84, single)
+    face(a + u, v, z, wall, wall.shape[1] if single else depth,
+         wall.shape[0] if single else height, 67, single)
+    face(a, u, v, roof, width, depth, 100)
+    return Image.fromarray(canvas)
+
+
+def on_boxes(textures, check=False):
+    with Image.open(REF / "plaster_cream.png") as im:
+        plaster = np.asarray(im.convert("RGB"))
+    with Image.open(REF / "roof_terra.png") as im:
+        terra = np.asarray(im.convert("RGB"))
+    pixels = {n: e["tile"].pixels for n, e in textures.items()}
+    cases = [("reference houses", plaster, terra, 13, False, "plaster + roof_terra / 24 texels per unit")]
+    walls = [n for n in textures if n.startswith(("siding_", "brick_", "facade_", "container_")) or n == "shopfront"]
+    for name in walls:
+        roof_name = "shingles_brown" if name in ("siding_white", "siding_yellow", "brick_brown") else "shingles_grey"
+        if name.startswith("facade_") or name == "shopfront":
+            roof_name = "roof_flat"
+        roof = pixels[name] if name.startswith("container_") else pixels[roof_name]
+        height = 32 if name.startswith("facade_") else 16 if name.startswith("container_") or name == "shopfront" else 13
+        caption = "16px floors: brief exception" if name == "facade_brick" else "6/7px floors; 3px glazing" if name.startswith("facade_") else "single face / clamp UV" if name == "shopfront" else "24 texels per world unit"
+        cases.append((name, pixels[name], roof, height, name == "shopfront", caption))
+    for name in ("shingles_grey", "shingles_brown", "roof_flat"):
+        cases.append((name + " / roof", plaster, pixels[name], 13, False, "Reference plaster walls"))
+    cases.append(("car_paint / panel", pixels["car_paint"], pixels["car_paint"], 7, False, "Neutral panel; no body geometry"))
+    cell_w, cell_h, columns = 280, 270, 4
+    sheet = Image.new("RGB", (columns * cell_w, 110 + ((len(cases) + columns - 1) // columns) * cell_h), BG)
+    draw = ImageDraw.Draw(sheet)
+    label(draw, (16, 12), "MODERN / ON-BOX REVIEW / native scale left; nearest x2 right")
+    label(draw, (16, 36), "32x20 texel footprint, 24 texels/unit. Face light: roof 100%, front 84%, side 67%.", MUTED)
+    label(draw, (16, 60), "Facade boxes show all 32 rows at native density; brick deliberately has two floors, office/concrete five.", MUTED)
+    label(draw, (16, 84), "Shopfront uses its complete 64x16 single face. This is a scale proof, not an engine screenshot.", MUTED)
+    for i, (name, wall, roof, height, single, caption) in enumerate(cases):
+        x, y = (i % columns) * cell_w + 12, 110 + (i // columns) * cell_h
+        box = box_image(wall, roof, height=height, single=single)
+        label(draw, (x, y), name)
+        sheet.paste(box, (x, y + 22))
+        sheet.paste(enlarged(box, 2), (x + 90, y + 22))
+        label(draw, (x, y + 184), caption, MUTED)
+    path = OUT / "review_on_box.png"
+    emit_png(sheet, path, check)
+    return {path.name: "All building/container/car surfaces and all roof maps on nearest-sampled isometric boxes; native and x2."}
 
 
 def main():
@@ -440,15 +571,15 @@ def main():
     args = parser.parse_args()
     textures = build()
     validate(textures, disk=args.check)
-    if args.check:
-        return
-    OUT.mkdir(parents=True, exist_ok=True)
+    if not args.check:
+        OUT.mkdir(parents=True, exist_ok=True)
     for name, entry in textures.items():
-        entry["tile"].image().save(OUT / f"modern_{name}.png")
-    artifacts = previews(textures)
+        emit_png(entry["tile"].image(), OUT / f"{name}.png", args.check)
+    artifacts = previews(textures, args.check)
+    artifacts.update(on_boxes(textures, args.check))
     manifest = {"set": "A", "palette_hex": PALETTES, "textures": [], "preview_files": artifacts}
     for name, entry in textures.items():
-        path = OUT / f"modern_{name}.png"
+        path = OUT / f"{name}.png"
         t = entry["tile"]
         manifest["textures"].append({
             "file": path.name, "size_px": [t.width, t.height], "mode": "RGB",
@@ -457,9 +588,29 @@ def main():
             "materials": entry["materials"], "description": entry["description"],
             "colors_used": len(np.unique(t.pixels.reshape(-1, 3), axis=0)),
         })
-    (OUT / "modern_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    emit_bytes(OUT / "manifest.json", (json.dumps(manifest, indent=2) + "\n").encode(), args.check)
     validate(textures, disk=True)
-    print(f"Wrote 20 textures, {len(artifacts)} preview sheets and modern_manifest.json to {OUT}")
+    # A second full render verifies byte identity, including review images.
+    for name, entry in build().items():
+        emit_png(entry["tile"].image(), OUT / f"{name}.png", True)
+    previews(build(), True)
+    on_boxes(build(), True)
+    files = [f"{name}.png" for name in textures] + list(artifacts) + ["manifest.json"]
+    report = {
+        "status": "pass", "runtime_textures": len(textures), "review_images": len(artifacts),
+        "dimensions_rgb_palettes": "pass", "pattern_and_scale_assertions": "pass",
+        "byte_identical_second_render": "pass",
+        "edge_method": "Wrap contrast versus internal transitions plus structural assertions; not duplicated border pixels.",
+        "edges": {f"{n}.png": edge_metrics(e["tile"].pixels) for n, e in textures.items() if e["repeat"] == "xy"},
+        "sha256": {name: hashlib.sha256((OUT / name).read_bytes()).hexdigest() for name in files},
+        "limits": ["Shopfront is single/clamp; its repeated preview is diagnostic only.",
+                   "Brick facade retains explicitly requested 16px storeys.",
+                   "Box composites approximate scale; engine UV, lighting and bloom are untested."],
+    }
+    emit_bytes(OUT / "validation.json", (json.dumps(report, indent=2) + "\n").encode(), args.check)
+    if args.check:
+        assert not list(OUT.glob("modern_*.png")), "Legacy prefixed PNGs remain"
+    print(f"{'Checked byte-identical' if args.check else 'Wrote and re-rendered'} 20 textures, {len(artifacts)} reviews, manifest.json and validation.json")
 
 
 if __name__ == "__main__":

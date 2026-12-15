@@ -1,72 +1,92 @@
 # Set A — modern texture handoff
 
-Completed 2026-12-15. All 20 requested modern textures are included. There are 30 files in this handoff: 20 runtime PNGs, seven review PNGs, one manifest, one generator and this note. Only `codex/modern/` and `codex/gen/modern_generate.py` were written. All names use `modern_` except this explicitly requested `NOTES-modern.md`. No branches, commits, pushes, shared notes, runtime integration or other sets were changed.
+Polished 2026-12-15. All 20 requested delivery textures now use the brief's plain names. The handoff contains 20 runtime PNGs, 24 review PNGs, `manifest.json`, `validation.json`, this note, and `../gen/modern_generate.py`. The prefixed delivery PNGs and superseded review sheets/manifest were removed.
+
+All writes were limited to `codex/modern/` and `codex/gen/modern_generate.py`. No commits, index changes, pushes, branch changes, shared notes, other generators, or runtime integration were made.
 
 ## Rebuild and check
 
-From the clone root, using the supplied environment (Pillow 13.0.0, NumPy 2.5.5):
+From the clone root, using the supplied NumPy/Pillow environment:
 
 ```bash
 /home/kolache/art-tools/venv/bin/python -B prototypes/overworld3d/codex/gen/modern_generate.py
 /home/kolache/art-tools/venv/bin/python -B prototypes/overworld3d/codex/gen/modern_generate.py --check
 ```
 
-The first command recreates the 20 textures, seven review sheets and manifest in `modern/`. It does not update this manually maintained note. The second command validates in memory and against the saved runtime PNGs without writing. `-B` prevents Python cache files. Generation uses integer rectangles, wrapping coordinates, explicit palettes and fixed placements; it has no random source, image-generation dependency or external downloads.
+Generation creates all 46 generated files and immediately renders every PNG again in memory to verify byte identity. `--check` regenerates every PNG and both JSON files in memory, compares their exact bytes with disk, checks the inventory and structural assertions, and rejects leftover `modern_*.png` files. It writes nothing. The note is maintained manually. `-B` prevents Python cache files. The generator uses fixed integer placements and explicit palettes; it has no random source, image-generation dependency, or downloads.
 
-## Decisions and uncertainties
+`manifest.json` records dimensions, mode, palettes, material assignments, actual colour counts, repeat modes, storey sizes, byte sizes, and SHA-256 hashes. `validation.json` records the successful assertions, per-axis seam measurements, second-render result, and hashes for all 44 PNGs plus the manifest. The validation report itself is also byte-compared by `--check`.
 
-- Inspected all three `shots-ref/` screenshots, the material dimensions/palettes, and the original plaster, terracotta/brown roof, concrete, corrugated rust and wallstone textures. Compared every finished texture at exactly x8 with 32x32 source crops of `plaster_cream.png` and `roof_terra.png`. The original reference files are untouched.
-- Muted cream, slate blue, warm brick, sage and ochre were chosen to sit beside the existing houses. Shadows lean cooler and lights warmer. Each material uses 3–6 approved tones; combined facades/shopfront/parking naturally use more colours because they contain several materials. `modern_manifest.json` lists those materials, palette hex values, actual colour counts, dimensions, byte sizes and SHA-256 hashes.
-- All runtime maps are opaque RGB PNGs. They contain flat orthographic pixel artwork with no antialiasing, resampling, blur, continuous gradients or noise dither. Tiny gravel/grass/aggregate marks are deliberately placed clusters. The previews include labels and are review artifacts, not runtime maps.
-- Use nearest-neighbour sampling. All textures repeat in both directions except `modern_shopfront.png`, which is a single 64x16 face intended to clamp. Tile joins preserve the natural pattern period: opposite border pixels are not mechanically duplicated, which would double the lap-siding rows, mortar or seams. All 19 repeatable textures were visually checked in unmasked 3x3 neighbourhoods. Repeating asphalt patches remain recognizable on very large expanses; their contrast was reduced after review.
-- **Scale conflict in the brief:** the explicit brick facade requirement of two 16-texel storeys in a 64x32 image cannot also represent a 0.26-world-unit storey at 24 texels/unit (6.24 texels). Kept the explicit 16px brick layout. Office and concrete facades use 8px storey modules, the closest divisor of 32 to the general 6–7px guidance. These preserve storey alignment across repeat boundaries; glazing variation repeats over the full 32px height. All ordinary window panes are 3px wide (store displays are intentionally larger). This is an integration decision to revisit if exact global density is mandatory.
-- At 24 texels/unit, the brick storey would be about 0.667 units and office/concrete storeys about 0.333 units. Mapping those to a 0.26-unit model storey instead requires about 61.54 and 30.77 source texels/unit respectively. Keep the 24-texel scale for plain building surfaces and choose facade UV scaling explicitly. The facade brickwork uses 4x2 courses, while the standalone brick materials use 8x4 courses, to fit the sash details.
-- `modern_parking.png` has 16px bay pitch, opposed 20px-deep rows sharing a boundary baseline and a 25px clear aisle. Bay dividers continue across repeats; no arrows, words or road centre lines are baked in.
-- `modern_car_paint.png` intentionally uses three neutral greys rather than a hue-shifted ramp so tinting stays clean. Its body is uniform; only a one-pixel panel seam and adjacent bevel differ. Crop columns 2–15 if a completely unbroken body is preferred.
-- Office lit panes are warm diffuse colour only (six of 64 panes), with no separate emissive mask. Actual night emission, bloom, UV orientation and appearance under the diorama camera/lighting have **not** been tested in the running prototype. No model or loader files were changed.
+## Polish round
+
+Reviewed all three reference screenshots and every original texture at x8 beside 32x32 crops of `plaster_cream.png` and `roof_terra.png`. Generated and visually inspected all 20 maps in unmasked 3x3 neighbourhoods at x4. The shopfront repeat is explicitly diagnostic: it remains a single face, not a tiling asset.
+
+The weakest group was seven textures: both shingles, asphalt, parking, flat roof, office facade, and concrete facade. Improved those seven, then improved the brick facade after inspecting the first box render: **eight of twenty textures changed visually**.
+
+| Texture | What changed and why |
+| --- | --- |
+| `shingles_grey.png`, `shingles_brown.png` | Replaced the diagonal colour progression with deliberately varied courses. Reduced contrast and replaced identical bright notches on every tab with sparse mineral flecks. Roofs now read as shingle courses rather than diagonal bands or repeated teeth. |
+| `asphalt.png`, `parking.png` | Removed the outlined badge-like repair. Added two quieter repairs of different proportions with short tar-seam fragments, reduced aggregate glints, and softened the palette. The parking markings remain continuous and its central aisle stays clear. |
+| `roof_flat.png` | Narrowed membrane rolls from 32 to 16 texels, offset their end seams, softened seam contrast, and replaced outlined repairs with filled patches. Shifted its gravel placements away from the road's pattern. The roof reads as membrane rather than giant paving slabs. |
+| `facade_office.png` | Replaced four 8px floors with five 6/7px floors, kept 3px panes, thinned floor joints, and reduced the systematic reflection pattern. Six of eighty panes are warmly lit. |
+| `facade_concrete.png` | Uses the same floor boundaries as the office; glazing stays 3px wide. Repositioned balcony rails/posts and slabs to retain their silhouette within the shorter storeys. |
+| `facade_brick.png` | Changed its underlying brickwork from 4x2 to 8x4 courses, matching the standalone brick materials. This removes the noisy miniature mortar pattern seen on the first box render. Its explicit two 16px storeys, sash windows, frames, and sills remain. |
+
+Re-inspected the revised x8 sheets, the eight changed x4 repeat images, and the final box sheet. The twelve unchanged maps were already reviewed at both scales. All palettes retain the muted cream, slate, brick, sage, and ochre relationship to the existing houses. No extra wear/noise was added to the clean siding, containers, or tintable car panel merely to make them busier.
+
+The small box compositor is part of `modern_generate.py` (`box_image` and `on_boxes`). It creates `review_on_box.png`: two visible wall faces and a textured top, nearest-neighbour sampling, and three constant face-light levels (100% roof, 84% front, 67% side). It covers all twelve building/container wall maps, all three roofs, the car panel, and a reference plaster/terracotta box. Each appears at native approximate screenshot scale and x2 inspection scale. Normal footprints are 32x20 texels at 24 texels/world unit; plain two-storey boxes are 13 texels tall. Facade boxes expose all 32 texture rows, making the intentional brick scale exception visible. The single shopfront maps its entire face to each wall; its horizontal UV density is consequently different. No extra windows, outlines, props, blur, or bloom disguise the source textures.
+
+## Scale decisions and remaining uncertainties
+
+- **Fixed:** office and concrete now share storey boundaries at rows 0, 6, 13, 19, 26, and 32. The cyclic heights are `[6, 7, 6, 7, 6]`, averaging 6.4 texels (0.267 world units at 24 texels/unit). Every floor lies within the brief's 6–7 texel target, including the wrap. Their ordinary panes remain 3px wide. A one-pixel difference between floors is necessary to fill 32 rows; both facades use the same sequence.
+- **Fixed:** facade brickwork and standalone brickwork now share an 8x4 course size.
+- **Deliberately retained brief exception:** `facade_brick.png` must show two 16-texel storeys. At the general 24-texel density that is 0.667 world units per floor, not 0.26. The box sheet displays that difference honestly. Mapping each brick floor to 0.26 units would require about 61.54 source texels/unit vertically. Its UV choice remains an integration decision; silently shrinking the explicit 16px layout would violate the brief.
+- `shopfront.png` remains the explicitly requested 64x16 single ground-floor face, with a blank sign band and large display windows. Map the complete face with clamp sampling; do not infer a 6px vertical repeat or tile it up a tower. Its final model dimensions/UVs remain integration work.
+- All runtime textures are opaque RGB diffuse maps. Warm office panes have no separate emissive mask. Actual engine UV orientation, camera calibration, lighting, night emission, and bloom have **not** been tested. The software boxes are a scale/palette check, not an engine screenshot.
+- Asphalt repairs are now subdued but remain recognizable if one deliberately studies large repeated expanses. Architecture, seams, mowing bands, and parking bay rhythms intentionally repeat. No runtime variation system was added.
+- `car_paint.png` deliberately retains three neutral greys for clean tinting. Columns 0–1 hold a one-pixel joint and bevel; columns 2–15 are an unbroken neutral body.
 
 ## Verification
 
-- Generator and read-only `--check`: passed all 20 inventory/dimension/RGB/palette assertions and saved-pixel comparisons.
-- Pattern checks passed for two-pixel siding, brick course pitch, parking dividers/baseline/clear aisle, blank shop sign and neutral clean car body.
-- Two consecutive complete generations produced byte-identical hashes for all 28 generated files, including previews and manifest. Independently checked every runtime PNG against its manifest dimensions, byte size, SHA-256 and colour count.
-- In-memory negative controls confirmed that validation rejects an unapproved colour, a broken parking divider at a repeat boundary and a mark on the blank sign. No temporary test files were created.
-- Visually inspected all x8 sheets and all repeat sheets. Revised the asphalt repair shape/contrast and container relief after inspection, then rechecked the affected sheets.
-- Did not run `pnpm install`, `pnpm check`, application build or external review: this is an isolated art handoff, and those workflows can write outside the two authorized folders. The Python generator checks and visual asset review cover this deliverable; in-engine review remains outstanding.
+- Passed inventory, exact size, RGB, palette membership, and 3–6-tone checks for each single-material map. Composite facades/shopfront/parking combine several separately limited materials.
+- Passed structural guards for siding pitch, brick mortar, office/concrete floor alignment, 3px office panes, shingle courses, container ribs, membrane laps, lawn stripes, clear asphalt boundaries, parking dividers/baseline/aisle, blank shop sign, and neutral car body.
+- Passed both-axis wrap-contrast checks on all 19 repeatable textures and visually inspected their x4 repeats. Opposite edge pixels are **not universally duplicated**: that would double mortar, roof seams, parking lines, and siding rows. Seam validation checks continuity of the repeating construction, not literal border equality. The contrast statistic is a screening check, supplemented by material-specific guards and visual inspection.
+- Five in-memory negative controls were rejected: an unapproved colour, a missing parking divider at the wrap, a marked shop sign, a damaged concrete floor boundary, and a corrupted lawn edge. The lawn control exposed a gap in the contrast-only check; an explicit lawn wrap/stripe guard was added and all five controls then passed. No temporary test files were retained.
+- Two complete consecutive generations produced identical hashes for all 46 generated files, including all review images and both JSON reports. The read-only `--check` also passed. Independently checked runtime hashes, sizes, palettes, and colour counts against the manifest.
+- No application dependency install, build, external review, or runtime tests were run: this isolated asset task allows writes only in the modern output folder and its generator. The generator, asset checks, and visual inspection cover this delivery. In-engine review remains outstanding.
 
-## Files
+## Delivery files
 
-Paths below are relative to this `modern/` directory. Sizes are bytes on disk; PNG dimensions are source pixels (or full review-sheet pixels).
+All paths below are relative to `modern/`. Exact byte sizes and hashes are in the manifest.
 
-| File | Dimensions | Bytes | Description |
-| --- | --- | ---: | --- |
-| `modern_siding_white.png` | 32×32 | 139 | Horizontal lap siding; exactly two texels per board. |
-| `modern_siding_blue.png` | 32×32 | 139 | Horizontal lap siding; exactly two texels per board. |
-| `modern_siding_yellow.png` | 32×32 | 139 | Horizontal lap siding; exactly two texels per board. |
-| `modern_brick_red.png` | 32×32 | 272 | Staggered modern 8x4 brick courses with one-pixel mortar. |
-| `modern_brick_brown.png` | 32×32 | 275 | Staggered modern 8x4 brick courses with one-pixel mortar. |
-| `modern_facade_brick.png` | 64×32 | 533 | Two 16px storeys, eight 3px-wide sash panes per storey, cream frames and sills. |
-| `modern_facade_office.png` | 64×32 | 400 | Curtain wall; 3px glass, 1px mullions; six of 64 panes lit warm. |
-| `modern_facade_concrete.png` | 64×32 | 306 | Concrete apartments with ribbon glazing and alternating railed balconies. |
-| `modern_shopfront.png` | 64×16 | 342 | Single storefront: blank sign, sage awning stub, display glazing and central door. |
-| `modern_shingles_grey.png` | 32×32 | 337 | Staggered asphalt shingle strips with small tab cutouts. |
-| `modern_shingles_brown.png` | 32×32 | 345 | Staggered asphalt shingle strips with small tab cutouts. |
-| `modern_roof_flat.png` | 64×64 | 458 | Membrane roof, offset roll seams, two repairs and sparse gravel. |
-| `modern_asphalt.png` | 64×64 | 447 | Muted road aggregate with a stepped resurfacing patch. |
-| `modern_sidewalk.png` | 32×32 | 197 | Four 16px concrete slabs, expansion joints and restrained wear. |
-| `modern_parking.png` | 64×64 | 527 | Repeating opposed white parking bays and a clear central aisle. |
-| `modern_lawn.png` | 64×64 | 452 | Faint 16px mowing bands and a few clipped grass clusters. |
-| `modern_container_red.png` | 32×16 | 132 | Shipping-container side, vertical 4px ribs and a top rail. |
-| `modern_container_blue.png` | 32×16 | 127 | Shipping-container side, vertical 4px ribs and a top rail. |
-| `modern_container_green.png` | 32×16 | 127 | Shipping-container side, vertical 4px ribs and a top rail. |
-| `modern_car_paint.png` | 16×16 | 89 | Clean neutral tintable body panel with a one-pixel joint and bevel. |
-| `modern_preview_surfaces_x8.png` | 1120×1540 | 40530 | Nearest-neighbour x8 comparison sheet with original plaster and roof reference crops. |
-| `modern_preview_facades_x8.png` | 1120×940 | 30361 | Nearest-neighbour x8 comparison sheet with original plaster and roof reference crops. |
-| `modern_preview_ground_x8.png` | 1120×1440 | 29404 | Nearest-neighbour x8 comparison sheet with original plaster and roof reference crops. |
-| `modern_preview_repeat_1.png` | 1216×1336 | 25927 | 3x3 unmasked tile neighbourhoods at x2 for inspecting wrap joins. |
-| `modern_preview_repeat_2.png` | 1216×1336 | 30181 | 3x3 unmasked tile neighbourhoods at x2 for inspecting wrap joins. |
-| `modern_preview_repeat_3.png` | 1216×1336 | 23715 | 3x3 unmasked tile neighbourhoods at x2 for inspecting wrap joins. |
-| `modern_preview_repeat_4.png` | 1216×496 | 9354 | 3x3 unmasked tile neighbourhoods at x2 for inspecting wrap joins. |
-| `modern_manifest.json` | — | 11808 | Runtime asset inventory, palettes, repeat modes, storey sizes and integrity hashes. |
-| `../gen/modern_generate.py` | — | 20682 | Deterministic NumPy/Pillow generator, review sheets and runnable validation. |
-| `NOTES-modern.md` | — | 9509 | Handoff inventory, decisions, validation results and remaining scale/integration uncertainties. |
+| File | Dimensions | Purpose |
+| --- | --- | --- |
+| `siding_white.png` | 32x32 | Cream-white horizontal lap siding; 2 texels/board. |
+| `siding_blue.png` | 32x32 | Slate-blue horizontal lap siding; 2 texels/board. |
+| `siding_yellow.png` | 32x32 | Muted ochre horizontal lap siding; 2 texels/board. |
+| `brick_red.png` | 32x32 | Staggered 8x4 warm red brick courses. |
+| `brick_brown.png` | 32x32 | Staggered 8x4 brown brick courses. |
+| `facade_brick.png` | 64x32 | Two 16px storeys; eight 3px sash windows per floor. |
+| `facade_office.png` | 64x32 | Five aligned 6/7px floors; 80 curtain-wall panes, six lit. |
+| `facade_concrete.png` | 64x32 | Five aligned 6/7px floors; ribbon glazing and balconies. |
+| `shopfront.png` | 64x16 | Single storefront, blank sign, sage awning, displays and door. |
+| `shingles_grey.png` | 32x32 | Muted asphalt shingles, staggered four-pixel courses. |
+| `shingles_brown.png` | 32x32 | Warm asphalt shingles, staggered four-pixel courses. |
+| `roof_flat.png` | 64x64 | Membrane roof, 16px roll seams, subdued repairs and gravel. |
+| `asphalt.png` | 64x64 | Road aggregate, two low-contrast repairs, short tar seams. |
+| `sidewalk.png` | 32x32 | Four concrete slabs with expansion joints. |
+| `parking.png` | 64x64 | White 16px-pitch bays, opposed rows, clear 25px aisle. |
+| `lawn.png` | 64x64 | Faint 16px mowing bands and clipped grass clusters. |
+| `container_red.png` | 32x16 | Muted red container side with 4px ribs. |
+| `container_blue.png` | 32x16 | Muted blue container side with 4px ribs. |
+| `container_green.png` | 32x16 | Sage container side with 4px ribs. |
+| `car_paint.png` | 16x16 | Neutral tintable panel with narrow joint and bevel. |
+
+Review files:
+
+- `review_surfaces_x8.png`, `review_facades_x8.png`, `review_ground_x8.png`: every texture at x8, alongside both original reference crops.
+- `review_repeat_<texture-name>_x4.png`: one file for each of the 20 names above, showing a complete unmasked 3x3 repeat at x4.
+- `review_on_box.png`: 17 labelled box examples at native scale and x2, with three-step face lighting.
+- `manifest.json`, `validation.json`: generated inventory and verification evidence.
+- `../gen/modern_generate.py`: the only generator/compositor script for this set.
+- `NOTES-modern.md`: this handoff and polish record.
