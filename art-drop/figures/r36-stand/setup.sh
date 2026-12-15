@@ -4,6 +4,7 @@
 set -e
 mkdir -p out codex34 codex35 codex36 codex37 codex38
 cp ../r33-heads/head-guide.png ../r35-children/head-guide-shirt.png body-guide-*.png body-guide-meta.json body-guide-far.npz ../r34-outfits/body-guide-*.png ../r35-children/body-guide-kid-*.png out/
+cp bodytypes/*.png out/
 cp ../r34-outfits/codex/*.png codex34/; cp ../r35-children/codex/*.png codex35/; cp codex/*.png codex36/
 cp ../r37-keyguide/codex/*.png ../r37-keyguide/codex2/*.png ../r37-keyguide/codex5/*.png ../r37-keyguide/codex3/*.png codex37/
 cp ../r37-keyguide/codex2/rejected/t4-run1/t4-run1-selected.png codex37/t4.png
