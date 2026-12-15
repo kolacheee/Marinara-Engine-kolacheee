@@ -143,20 +143,39 @@ def load_sheet(path, name, strip_prop=False):
     """-> list of (mat, tone) per cell, 96x48 each. strip_prop: an outfit drawn on a mobility guide whose prop the image
     tool left as the orange placeholder (cane-o7 ...): the prop comes from its own sheet, so the placeholder goes."""
     img = np.array(Image.open(path).convert('RGB').resize((1536, 1024), Image.BOX)).astype(int)
+    oimg = None
     if strip_prop:
         r, g, b = img[..., 0], img[..., 1], img[..., 2]
-        img[(r > 190) & (g > 70) & (g < 175) & (b < 90) & (r-g > 60)] = (255, 0, 255)
+        om = (r > 190) & (g > 70) & (g < 175) & (b < 90) & (r-g > 60)
+        img[om] = (255, 0, 255)
+        oimg = np.full(img.shape, (255, 0, 255), int); oimg[om] = (255, 255, 255)   # where the sheet itself left the placeholder
     gp = f'out/body-guide-{name}.png'
     if not os.path.exists(gp): gp = f'out/mob-guide-{name}.png'
     guide = np.array(Image.open(gp).convert('RGB')).astype(int)
     dx, dy = drift(img, guide, max(0, (META[name][0][1]-YTOP-34*S)*K)); img = np.roll(img, (-dy, -dx), (0, 1))
+    if oimg is not None: oimg = np.roll(oimg, (-dy, -dx), (0, 1))
     out = []
     for i, (nx, ny) in enumerate(META[name]):
         med, filled, _ = lattice.sample(img, heads.is_bg, i*WW*K, Y0, WW*K, WH*K, K, (i*WW*K+(nx-24*S)*K+K//2, Y0+(ny-YTOP)*K+K//2), (WH, WW), (nx-24*S, ny-YTOP))
         mat, tone = classify(med.reshape(-1, 3)); mat = mat.reshape(WH, WW); tone = tone.reshape(WH, WW)
         mat[~filled] = 0
         if strip_prop and f'{name}/{i}/prop' in MOBM:      # the placeholder's outline: dark pixels in the prop zone that
-            zone = ndi.binary_dilation(np.kron(MOBM[f'{name}/{i}/prop'], np.ones((S, S), np.uint8)) > 0, np.ones((3, 3)), iterations=4*S)
+            # the zone is the 3D prop AND the orange the sheet actually left: the drawn cane can sit 1-2 art px off the
+            # 3D mask (cane-o7 stand front: its outline survived as a dark line beside the cane, owner mark r40)
+            _, ofill, _ = lattice.sample(oimg, heads.is_bg, i*WW*K, Y0, WW*K, WH*K, K, (i*WW*K+(nx-24*S)*K+K//2, Y0+(ny-YTOP)*K+K//2), (WH, WW), (nx-24*S, ny-YTOP))
+            p3 = np.kron(MOBM[f'{name}/{i}/prop'], np.ones((S, S), np.uint8)) > 0      # (only orange near it: not a gold cape)
+            pz = p3 | (ofill.reshape(WH, WW) & ndi.binary_dilation(p3, np.ones((3, 3)), iterations=4*S))
+            zone = ndi.binary_dilation(pz, np.ones((3, 3)), iterations=4*S)
+            pc = ndi.binary_dilation(pz, np.ones((3, 3)), iterations=S)
+            mat[pc & (mat == 7)] = 0                       # placeholder shading read as metal by the hand
+            for kk in (3, 4, 5, 6):                        # ...or as cloth inside the fist: small flecks ringed by skin are skin
+                lab, n = ndi.label(pc & (mat == kk), structure=np.ones((3, 3)))
+                for j in range(1, n+1):
+                    c = lab == j
+                    if c.sum() > 6*S*S: continue
+                    ring = ndi.binary_dilation(c, np.ones((3, 3))) & ~c
+                    if (mat[ring] == 1).mean() >= .4 and np.isin(mat[ring], (0, 1, 9)).mean() >= .8: mat[c] = 1; tone[c] = 1
+                    elif np.isin(mat[ring], (0, 1, 9)).mean() >= .9: mat[c] = 9; tone[c] = 0     # the fist's lower rim
             near = ndi.binary_dilation((mat > 0) & (mat != 9), np.ones((3, 3)), iterations=S)   # outline nothing else
             mat[zone & (mat == 9) & ~near] = 0
             sk = np.nonzero((zone & (mat == 1)).any(1))[0]          # below the hand on the cane: thin upright strips
@@ -406,6 +425,19 @@ def load_prop(path, name, kind):
         if kind == 'peg':      # the leg below the knee is gone: drop body pixels under the 3D shin+foot (2 px margin)
             cut = np.zeros((128*S, 96*S), bool)
             rows = np.nonzero(pm.any(1))[0]; lm = ndi.binary_dilation(pm, np.ones((3, 3)), iterations=S); lm[:rows.min()+3*S] = False
+            # baggy trouser legs are wider than the 3D shin and hung on beside the peg (owner mark r40): below the knee,
+            # everything nearer to the replaced shin than to the rest of the mannequin goes, up to 5 art px out
+            gp = f'out/mob-guide-{name}.png'
+            if os.path.exists(gp):
+                gimg = np.array(Image.open(gp).convert('RGB')).astype(int)
+                gcell = gimg[Y0:Y0+WH*K, i*WW*K:(i+1)*WW*K].reshape(WH, K, WW, K, 3).transpose(0, 2, 1, 3, 4).reshape(WH, WW, K*K, 3)
+                r_, g_, b_ = gcell[..., 0], gcell[..., 1], gcell[..., 2]
+                gor = ((r_ > 180) & (g_ > 60) & (g_ < 190) & (b_ < 90) & (r_-g_ > 50)).mean(2) >= .3
+                gbody = ((~heads.is_bg(gcell)).mean(2) >= .5) & ~ndi.binary_dilation(gor | pm, np.ones((3, 3)), iterations=S)
+                if gbody.any():
+                    dl = ndi.distance_transform_edt(~(pm | gor)); do = ndi.distance_transform_edt(~gbody)
+                    wide = (dl < do) & (dl <= 5*S); wide[:rows.min()+3*S] = False
+                    lm |= wide
             cut[YTOP:YTOP+WH, 24*S:72*S] = lm
         out.append(dict(back=lay(bk), front=lay(fr), cut=cut, kind=kind, n=int(p.sum())))
     return out, dr
