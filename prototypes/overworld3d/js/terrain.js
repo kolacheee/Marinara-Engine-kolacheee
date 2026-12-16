@@ -89,9 +89,8 @@ export function buildTerrain(W, G, opts = {}) {
         for (let i = 0; i < NW; i++) { t[row + i] = a / (2 * R + 1); a += mN[row + Math.min(NW - 1, i + R + 1)] - mN[row + Math.max(0, i - R)]; } }
       for (let i = 0; i < NW; i++) { let a = 0; for (let j = -R; j <= R; j++) a += t[Math.max(0, Math.min(NH - 1, j)) * NW + i];
         for (let j = 0; j < NH; j++) { mN[j * NW + i] = a / (2 * R + 1); a += t[Math.min(NH - 1, j + R + 1) * NW + i] - t[Math.max(0, j - R) * NW + i]; } } } }
-  // R: mountain nearness; G: estuary (sand flats and bars round a river mouth)
-  const mB = new Uint8Array(NW * NH * 2); for (let k = 0; k < NW * NH; k++) { mB[k * 2] = Math.min(255, mN[k] * 255); mB[k * 2 + 1] = W.estF ? Math.min(255, W.estF[k] * 255) : 0; }
-  const mtnTex = new THREE.DataTexture(mB, NW, NH, THREE.RGFormat, THREE.UnsignedByteType); mtnTex.magFilter = mtnTex.minFilter = THREE.LinearFilter; mtnTex.needsUpdate = true;
+  const mB = new Uint8Array(NW * NH); for (let k = 0; k < NW * NH; k++) mB[k] = Math.min(255, mN[k] * 255);
+  const mtnTex = new THREE.DataTexture(mB, NW, NH, THREE.RedFormat, THREE.UnsignedByteType); mtnTex.magFilter = mtnTex.minFilter = THREE.LinearFilter; mtnTex.needsUpdate = true;
   // crater fields: how deep each sample lies in its bowl (ground below its surroundings' mean), so the scorch sits in the
   // blast pits and the ground between wears ash and cracked earth
   const cB = new Uint8Array(NW * NH);
@@ -194,12 +193,9 @@ export function buildTerrain(W, G, opts = {}) {
       // rivers: a bed, then banks that widen and narrow along the course: mud at the water, shingle bars on the
       // inside of bends (noise), a ragged pixel fringe into the grass
       { float bn = vn(tp * 1.3), bw = .1 + vn(tp * .28 + 2.) * .5 + bn * .12, fr = h21(tp * 16. + 9.);
-        if (river < .1) layer = uBed;
+        if (river < .1) layer = (river < -.05 && vWP.y > -.035 && vWP.y < .1) ? (uSeason == 3 ? uSand.y : uSand.x) : uBed;   // bars at sea level: sand
         else if (river < bw) layer = vn(tp * .5 + 7.) > .58 ? uShingle : (bn > .62 ? uShingle : uMud);
         else if (river < bw + .14 && fr > .45 + (river - bw) * 3.) layer = fr > .8 ? uShingle : uMud; }
-      // estuary: the flats and bars round a river mouth are sand, a ragged rim of wet mud at the waterline
-      { float es = texture(tMtn, tp / uSize).g + (h21(tp * 16. + 13.) - .5) * .2;
-        if (es > .3 && vWP.y < .3 && slope < .5) layer = vWP.y < .004 + vn(tp * 2.2) * .01 ? uMud : (uSeason == 3 ? uSand.y : uSand.x); }
       // ways: worn earth, a ragged edge pixel
       float rw = .3 + (h21(tp * 3.1) - .5) * .06;
       if (road < rw && river > .05) layer = uTownKind > 3.5 ? uWet : uTownKind > 2.5 ? uAsph : uRoad;
