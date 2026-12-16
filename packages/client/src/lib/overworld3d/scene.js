@@ -18,6 +18,7 @@ import * as TREES from './trees.js';
 import * as PROPS from './props.js';
 import * as CONTACT from './contact.js';
 import * as OV from './overlay.js';
+import * as WEATHER from './weather.js';
 
 export async function mountOverworld3d(host, opts) {
   const data = opts.data;
@@ -65,13 +66,17 @@ export async function mountOverworld3d(host, opts) {
   const sun = new THREE.DirectionalLight(day ? 0xffe2b8 : 0x8aa0f0, day ? 3.1 : 1.0);
   scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 60, 140);
   let fitD = 0;
-  const fogFit = () => { if (fitD === P.d) return; fitD = P.d; const e = Math.max(45, P.d * 1.05); Object.assign(sun.shadow.camera, { left: -e, right: e, top: e, bottom: -e, far: Math.max(160, P.d * 3) }); sun.shadow.camera.updateProjectionMatrix(); if (!scene.fog) return; scene.fog.near = Math.max(60, P.d * 1.6); scene.fog.far = Math.max(140, P.d * 3.2); };
+  const fogFit = () => { if (fitD === P.d) return; fitD = P.d; const e = Math.max(45, P.d * 1.05); Object.assign(sun.shadow.camera, { left: -e, right: e, top: e, bottom: -e, far: Math.max(160, P.d * 3) }); sun.shadow.camera.updateProjectionMatrix(); if (!scene.fog) return; scene.fog.near = Math.max(60, P.d * 1.6); scene.fog.far = Math.max(140, P.d * 3.2); WX?.refit(); };
   sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .04;
   Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 160 });
   scene.add(sun, sun.target);
-  scene.add(new THREE.HemisphereLight(day ? 0xcfe0f8 : neonNight ? 0x7a68b8 : 0x5c6890, day ? 0x5a4a38 : neonNight ? 0x184048 : 0x1c2238, day ? 1.15 : neonNight ? 1.5 : 1.0));
-  scene.add(new THREE.AmbientLight(day ? 0x8a8478 : 0x4a5068, day ? .5 : .55));
+  const hemi = new THREE.HemisphereLight(day ? 0xcfe0f8 : neonNight ? 0x7a68b8 : 0x5c6890, day ? 0x5a4a38 : neonNight ? 0x184048 : 0x1c2238, day ? 1.15 : neonNight ? 1.5 : 1.0);
+  const ambient = new THREE.AmbientLight(day ? 0x8a8478 : 0x4a5068, day ? .5 : .55);
+  scene.add(hemi, ambient);
   if (SPACE) SPACE.light(scene, sun);
+  // weather (weather.js): cloud shadows, local rain/snow/dust/fog, the light where the view is; none in space
+  const WX = SPACE ? null : WEATHER.build(W, { scene, sun, hemi, ambient, day });
+  if (WX && opts.weather) WX.set(opts.weather);
 
   // ---- camera: looks north, tilted; target is a map cell (default: the start settlement)
   const start = data.places.find((p) => p.id === data.startId) || data.places.find((p) => p.rank !== undefined);
@@ -203,7 +208,7 @@ export async function mountOverworld3d(host, opts) {
     tgt.x = Math.max(PAD * C, Math.min(W.UW - PAD * C, tgt.x)); tgt.z = Math.max(PAD * C, Math.min(W.UH - PAD * C, tgt.z));
     tgt.y += (Math.max(0, W.heightAt(tgt.x, tgt.z)) - tgt.y) * .1;
     place(); fogFit();
-    water.tick(now / 1000); for (const x of extras) x.tick?.(now / 1000, cam);
+    water.tick(now / 1000); for (const x of extras) x.tick?.(now / 1000, cam); WX?.tick(now / 1000, cam, tgt);
     composer.render(); frames++;
     if (pins.size) { const [w, h] = size(); for (const [pel, id] of pins) { const at = placeSpot(id); if (!at) continue; hit.set(at[0], SPACE ? 4.9 : Math.max(0, W.heightAt(at[0], at[1])), at[1]).project(cam);
       pel.style.left = ((hit.x + 1) / 2 * w).toFixed(1) + 'px'; pel.style.top = ((1 - hit.y) / 2 * h).toFixed(1) + 'px'; pel.style.visibility = hit.z > 1 ? 'hidden' : ''; } }
@@ -223,6 +228,7 @@ export async function mountOverworld3d(host, opts) {
     /** Free roaming: stop the party where it is (a meeting on the way) and drop the steps not yet sent, or let
      *  it walk again; `at` puts it on the spot the Engine stopped it at. */
     partyAt() { return partyCell(); },
+    setWeather(weather) { WX?.set(weather); },
     haltRoam(on, at) { if (!roam) return; roam.held = !!on; roam.path = []; if (at) setParty(at[0], at[1]); },
     /** The view follows the party (while it walks). */
     follow(on) { follow = !!on; goal = on ? null : party.clone(); },   // let go: the view still settles on the party

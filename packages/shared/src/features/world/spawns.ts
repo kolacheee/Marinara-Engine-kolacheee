@@ -23,7 +23,14 @@ import {
 import { MARINARA_LEVEL_CAP, marinaraRandom } from "../marinara-classes.js";
 import { WORLD_DAYS_PER_CELL, type WorldPlace } from "./compile.js";
 import type { GameWorld } from "./game-world.js";
-import { worldGroundCells, worldGroundLooks, worldRoute, type WorldGroundLook, type WorldWalk } from "./overworld.js";
+import {
+  WORLD_ROAM_AT_PLACE,
+  worldGroundCells,
+  worldGroundLooks,
+  worldRoute,
+  type WorldGroundLook,
+  type WorldWalk,
+} from "./overworld.js";
 
 export interface WorldCell {
   x: number;
@@ -626,7 +633,7 @@ export function worldWalkMeet(input: {
 /**
  * Free roaming (roam.ts): whether the steps of a roam meet the land's own foes, and at which step. Random and
  * hidden (the owner's pick): each cell entered has its chance by the days it takes and its danger, as a walk's
- * cells do; cells by a settlement and water are safe. Seeded by the roam, so asking again gives the same.
+ * cells do; cells by a settlement (where the party counts as at it) and water are safe. Seeded by the roam, so asking again gives the same.
  */
 export function worldRoamEncounter(input: {
   game: WorldBandGame;
@@ -659,7 +666,9 @@ export function worldRoamMeet(input: {
     const at = { x: index % width, y: Math.floor(index / width) };
     const look = grid.looks[grid.ground[index]!] ?? "grass";
     const home = grid.settlements[grid.nearest[index]!];
-    if (WATER_LOOKS.has(look) || (home && Math.hypot(home.at.x - at.x, home.at.y - at.y) <= 1)) continue;
+    // Safe where the party still counts as at the settlement (the Game Master is told it is there).
+    if (WATER_LOOKS.has(look) || (home && Math.hypot(home.at.x - at.x, home.at.y - at.y) <= WORLD_ROAM_AT_PLACE + 0.5))
+      continue;
     const danger = 1 + Math.max(0, LOOK_HARSHNESS[look] ?? 0) * 0.25;
     if (random() >= Math.min(0.9, perCell * WORLD_ENCOUNTER_PER_DAY * danger * more)) continue;
     return { step, at };

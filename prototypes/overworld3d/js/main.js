@@ -16,5 +16,16 @@ const api = await mountOverworld3d(document.body, {
   gallery: Q.get('sites') === 'gallery' ? [+Q.get('x'), +Q.get('y')] : null,
   onReady: () => (document.body.dataset.ready = '1'),
 });
+// ?weather=rain or rain@x,y,r;fog@x,y,r : local weather patches (default: radius 7 round the view), clear elsewhere.
+if (Q.has('weather')) {
+  const { width, height } = data.world ?? data;
+  const types = new Array(width * height).fill('clear');
+  for (const part of Q.get('weather').split(';')) {
+    const [type, where] = part.split('@');
+    const [px, py, r] = where ? where.split(',').map(Number) : [+(Q.get('x') || width / 2), +(Q.get('y') || height / 2), 7];
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (Math.hypot(x - px, y - py) <= r) types[y * width + x] = type;
+  }
+  api.setWeather({ width, height, types });
+}
 window.__W = api.W;
 window.__ow3d = { THREE, scene: api.scene, W: api.W, camera: api.camera, api };

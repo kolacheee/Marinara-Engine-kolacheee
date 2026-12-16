@@ -96,6 +96,23 @@ for (const kitId of KITS)
           expect(after.overworld.walk?.to).toBeTruthy();
           expect(after.overworld.walk?.to).not.toBe(from);
         }
+        // Phase 3: the place the party walked to opens (an HD-2D town where the setting has them, else the
+        // town view), and leaving it brings the 3D map back.
+        if (await walk.count()) {
+          await page.getByRole("button", { name: "Places", exact: true }).click();
+          await list.getByRole("button").filter({ hasText: "You are here" }).first().click();
+          const enter = card.getByRole("button", { name: /^Enter / });
+          await expect(enter).toBeVisible({ timeout: 20_000 });
+          await enter.click();
+          const town = page.locator('[data-testid="hd2d-town"], [data-component="TownView"]').first();
+          await expect(town).toBeVisible({ timeout: 240_000 });
+          await page.waitForTimeout(3000);
+          await page.screenshot({ path: testInfo.outputPath(`ow3d-${kitId}-town.png`) });
+          await page.getByRole("button", { name: "Leave town" }).first().click();
+          await expect(page.locator("[data-overworld3d]")).toHaveAttribute("data-overworld3d", "ready", {
+            timeout: 400_000,
+          });
+        }
         // Phase 2b: WASD roams the party off the roads; each walked stretch is sent and the clock moves.
         const before = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
           overworld: { at?: { x: number; y: number } };

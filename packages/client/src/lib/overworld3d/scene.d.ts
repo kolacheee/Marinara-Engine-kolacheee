@@ -1,5 +1,5 @@
 // Types for the 3D Overworld scene (scene.js, plain JavaScript moved from prototypes/overworld3d).
-import type { WorldOverworld3dData } from "@marinara-engine/shared";
+import type { WeatherType, WorldOverworld3dData } from "@marinara-engine/shared";
 
 export interface Overworld3dOptions {
   /** The world to build (shared worldOverworld3dData). */
@@ -56,6 +56,9 @@ export interface Overworld3dApi {
   setSelected(id: string | null): void;
   /** Keeps an absolutely placed element on a place's spot on screen each frame; a null id lets go. */
   pin(element: HTMLElement | null, id: string | null): void;
+  /** The weather over the map, one type per map cell (row by row), or none: clouds, rain, snow, sand, fog
+   *  and the light, each only where its cells are. */
+  setWeather(weather: { width: number; height: number; types: WeatherType[] } | null): void;
   pause(on: boolean): void;
   dispose(): void;
 }

@@ -63,8 +63,10 @@ import {
 import {
   drawOverworldWeather,
   loadOverworldWeatherArt,
+  overworldCellWeather,
   overworldWeatherMoves,
   type OverworldWeatherArt,
+  type OverworldWeatherScene,
   overworldWeatherIcon,
 } from "./overworld-weather";
 import { gameKeys, useDungeonEnter, useOverworld, useOverworldRoam, useOverworldWalk } from "../../hooks/use-game";
@@ -1920,6 +1922,25 @@ export function WorldOverworld({
   const met = Boolean(overworld?.walk?.met);
   const roamHeld = met || !canWalk || walking;
   useEffect(() => scene3d?.haltRoam(roamHeld), [scene3d, roamHeld]);
+  // The weather over the 3D map, cell by cell as the 2D map drew it: holds, the party's own block, the blocks.
+  const partyCell = roamAt ? [Math.floor(roamAt.x), Math.floor(roamAt.y)] : homeAt ? [homeAt.at.x, homeAt.at.y] : null;
+  useEffect(() => {
+    if (!scene3d) return;
+    if (!weatherBlocks) return scene3d.setWeather(null);
+    const { width, height } = world;
+    const sky: OverworldWeatherScene = {
+      width,
+      height,
+      blocks: weatherBlocks,
+      held: heldWeatherCells,
+      party: partyCell && partyWeather ? { x: partyCell[0]!, y: partyCell[1]!, weather: partyWeather } : null,
+    };
+    const types = Array.from({ length: width * height }, (_, i) =>
+      overworldCellWeather(sky, i % width, Math.floor(i / width)),
+    );
+    scene3d.setWeather({ width, height, types });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the party's cell, not its array
+  }, [scene3d, weatherBlocks, heldWeatherCells, partyWeather, world, partyCell?.[0], partyCell?.[1]]);
   const sendRoam = useCallback(async () => {
     if (roamBusyRef.current || !roamQueueRef.current.length) return;
     const path = roamQueueRef.current;
