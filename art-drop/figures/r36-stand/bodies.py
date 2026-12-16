@@ -443,6 +443,32 @@ def load_prop(path, name, kind):
         lab, n = ndi.label(p, structure=np.ones((3, 3)))
         if n:
             sz = ndi.sum(p, lab, range(1, n+1)); p = np.isin(lab, [j+1 for j in range(n) if sz[j] >= 6*S*S])
+        if kind in ('cane', 'peg', 'arm', 'chair'):
+            # sweep 12-16: the shaded side of a cane / peg and specks round the grip were read as cloth classes, so each
+            # colourway painted them in its accent (a green or red stripe down one side of the cane, green flecks in the
+            # hand, a green patch on the metal hand). Cane and arm are wood and metal only; on the peg only small specks go: they take the wood/metal beside them
+            mat = mat.copy(); tone = tone.copy()
+            # (chair: seat and backrest are class 4, tyres 8; class 3/5 specks on frame and wheels showed purple/red dots)
+            odd, base = ((3, 5), (4, 6, 7, 8)) if kind == 'chair' else ((3, 4, 5, 8), (6, 7))
+            lab, n = ndi.label(p & np.isin(mat, odd), structure=np.ones((3, 3)))
+            for j in range(1, n+1):
+                cm = lab == j
+                if kind == 'peg' and cm.sum() > 4*S*S: continue
+                if kind == 'chair' and cm.sum() > 4*S*S: p &= ~cm; continue     # lap residue drawn in the seat, not chair
+                ring = ndi.binary_dilation(cm, np.ones((3, 3)), iterations=S) & p & np.isin(mat, base)
+                if ring.any(): mat[cm] = np.bincount(mat[ring]).argmax(); tone[cm] = int(np.median(tone[ring]))
+                else: p &= ~cm
+            if n and kind != 'chair':   # (chair tyres are thick dark rings) an outline left with nothing to outline (it went round a dropped speck strip) goes too
+                p &= ~((mat == 9) & ~ndi.binary_dilation(p & (mat != 9), np.ones((3, 3)), iterations=S))
+        if kind == 'chair':
+            # sweep 12-16: the tyres carried single light flecks (rim colour) scattered round the dark ring, which read as
+            # a ragged, dotted tyre edge. A wood/metal fleck of <= 3 art px set in the dark tyre (or on its outer edge) becomes tyre
+            lab, n = ndi.label(p & np.isin(mat, (6, 7)), structure=np.ones((3, 3)))
+            for j in range(1, n+1):
+                cm = lab == j
+                if cm.sum() > 3*S*S: continue
+                ring = ndi.binary_dilation(cm, np.ones((3, 3))) & ~cm; dk = (ring & p & (mat == 9)).sum()
+                if dk >= .3*ring.sum() and dk+(ring & ~p).sum() >= .8*ring.sum(): mat[cm] = 9; tone[cm] = 0
         if kind in ('cane', 'chair'):
             fr = ndi.binary_dilation(up(MOBM[f'{name}/{i}/front']), np.ones((3, 3)), iterations=S) & p
         else: fr = p
@@ -468,7 +494,9 @@ def load_prop(path, name, kind):
                     wide = (dl < do) & (dl <= 5*S); wide[:rows.min()+3*S] = False
                     lm |= wide
             cut[YTOP:YTOP+WH, 24*S:72*S] = lm
-        out.append(dict(back=lay(bk), front=lay(fr), cut=cut, kind=kind, n=int(p.sum())))
+            core = np.zeros((128*S, 96*S), bool); core[YTOP:YTOP+WH, 24*S:72*S] = ndi.binary_dilation(pm, np.ones((3, 3)), iterations=S)
+        else: core = None
+        out.append(dict(back=lay(bk), front=lay(fr), cut=cut, core=core, kind=kind, n=int(p.sum())))
     return out, dr
 
 DBG = False
@@ -692,6 +720,16 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
                         if not (0 <= x < img.shape[1]) or img[y, x, 3] == 0: break
                         if d == 'side' and k_ >= 2*S and fm0[y, x] != 9: break
                         cut[y, x] = True; x += step
+            if pr['kind'] == 'peg' and pr.get('core') is not None:
+                # sweep 12-16 (peg walk frames): the widened cut also took a wedge out of the OTHER leg where it passes
+                # close to the peg (a diagonal notch in the far shin). A piece of the widened cut that sits on top of
+                # body drawn below it, outside the cut (a shin running on down to its own foot), is that other leg: it stays
+                al = img[..., 3] > 0; wide = cut & ~pr['core'] & al
+                lab, n = ndi.label(wide, structure=np.ones((3, 3)))
+                for j in range(1, n+1):
+                    cm = lab == j; ys = np.nonzero(cm.any(1))[0]
+                    below = ndi.binary_dilation(cm, np.ones((3, 3))) & al & ~cut
+                    if (below & (np.arange(img.shape[0]) >= ys.max())[:, None]).sum() >= 2*S: cut &= ~cm
             img[cut] = 0
             pr = dict(pr, cut=cut)
             # the drawn boot/leg is wider than the 3D shin: its outline survives the cut as loose dark strokes. Around

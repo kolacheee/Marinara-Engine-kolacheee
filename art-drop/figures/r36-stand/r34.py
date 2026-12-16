@@ -127,6 +127,14 @@ SIDE_DROP = {'slim-o5': 2}   # art px (pins r41 on slim-o5, 'neck/chest area STI
                    # ~2 art px lower under the jaw than the standard o5's, a long bare neck with a pale band at its base: head lower there
 SEAT_SIDE_DROP = {'seat-o3': 5, 'seat-o4': 4} # art px (pins r41 'wheelchair users necks are weird'): seated SIDE views showed several art px more bare neck
                    # than standing (the drawn seated collars sit lower than the guide's shoulders in profile): the head sits this much lower there
+# sweep 12-16: in the seated side STAND frame the shoes hung 4-6 art px below the chair's footplate (the push frames sit
+# right). The shin is straight there, so a few of its rows go and the feet move up onto the plate
+SEAT_FEET_UP = 5   # art px
+def feet_up(cell, dy):
+    mat, tone = cell; ys = np.nonzero(mat.any(1))[0]; by = ys.max(); r0 = by-6*bodies.S-dy
+    m2, t2 = mat.copy(), tone.copy()
+    m2[r0:by+1-dy] = mat[r0+dy:by+1]; t2[r0:by+1-dy] = tone[r0+dy:by+1]; m2[by+1-dy:] = 0; t2[by+1-dy:] = 0
+    return (m2, t2)
 SEAT_LIFT = 0      # art px (pin r40): on the seated guides the jaw rested on the collar (no neck): the head sits this much higher
 def longer_legs(img, n):
     """stretch the shins by n px: everything above mid-shin moves up n px, the band just above mid-shin is drawn twice"""
@@ -144,7 +152,9 @@ def get(c, s, i, breath=0, blink=False):
     if k['o'] in NECK_DROP: npx = (npx[0], npx[1]+NECK_DROP[k['o']]*bodies.S) + tuple(npx[2:])
     if d == 'side' and k['o'] in SIDE_DROP: npx = (npx[0], npx[1]+SIDE_DROP[k['o']]*bodies.S) + tuple(npx[2:])
     if k['o'].startswith('seat-'): npx = (npx[0], npx[1]-(SEAT_LIFT-(SEAT_SIDE_DROP.get(k['o'], 0) if d == 'side' else 0))*bodies.S) + tuple(npx[2:])
-    img = bodies.figure(B[(k['o'], s)][i], npx, H[k['head']], d, k['p'], k['eye'], sw, breath, blink, [P[s][i] for P in k.get('props', ()) if s in P])
+    cell = B[(k['o'], s)][i]
+    if k['o'].startswith('seat-') and s == 'stand' and d == 'side': cell = feet_up(cell, SEAT_FEET_UP*bodies.S)
+    img = bodies.figure(cell, npx, H[k['head']], d, k['p'], k['eye'], sw, breath, blink, [P[s][i] for P in k.get('props', ()) if s in P])
     return longer_legs(img, TALL_NECK*bodies.S) if tall else img
 def has(c, s): return (CH[c]['o'], s) in B
 def stand(c):
