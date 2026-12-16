@@ -11,6 +11,7 @@ import { mat } from './mats.js';
 import * as decor from './decor.js';
 import * as STY from './styles.js';
 import * as SITES from './sites.js';
+import * as WASTES from './wastes.js';
 
 // ---------------- field layout (before the ground is built; the ground shader reads it)
 // each farmland cell: split across (vertical or horizontal, where), two plots with a crop and a row direction each;
@@ -37,6 +38,7 @@ export function prepare(W) {
   W.bridges = findBridges(W);
   // wasteland: the ruins gathered into a few old-town fields (streets marked in the ground now, shells placed in build)
   W.ruinFields = STY.styleOf(W.data.family) === 'scrap' ? planRuinFields(W) : [];
+  WASTES.planDowntown(W);   // the middle blocks of each field become gutted high-rises (wastes.js)
   // modern supernatural: a cemetery, a derelict manor, a stone circle, the bog's mist; sites reserved before the trees
   W.haunts = W.data.kit === 'modern_supernatural' ? planHaunts(W) : null;
   SITES.plan(W);   // crypts, ruins, bunkers: planned (ground reserved and levelled) before the woods
@@ -223,6 +225,9 @@ export async function build(W, o) {
       else if (kind === 'stub') { const w = .8 + r() * .4, d = .6 + r() * .2; for (const [x0, z0, L, rot] of [[0, -d / 2, w, 0], [0, d / 2, w, 0], [-w / 2, 0, d, 1], [w / 2, 0, d, 1]]) if (r() < .75) box(K, f, r() < .5 ? 'concrete' : 'concrete_dark', rot ? .07 : L * (.4 + r() * .6), .1 + r() * .25, rot ? d * (.4 + r() * .6) : .07, x0, 0, z0);
         for (let i = 0; i < 4; i++) box(K, f, 'rubble', .1 + r() * .12, .05 + r() * .06, .08 + r() * .1, (r() - .5) * w, 0, (r() - .5) * d, r() * 3); }
       else for (let i = 0; i < 5; i++) box(K, f, r() < .5 ? 'concrete' : 'rubble', .1 + r() * .14, .05 + r() * .08, .08 + r() * .12, (r() - .5) * .5, 0, (r() - .5) * .4, r() * 3); } }
+  // the downtown towers and razed suburbs (post-apocalyptic), the dressed wastes between the cities (cyberpunk): wastes.js
+  if (fam === 'scrap') WASTES.scrapRuins(W, K, free);
+  if (W.data.kit === 'cyberpunk') WASTES.neonWaste(W, K, free);
   for (let y = 0; y < W.GH; y++) for (let x = 0; x < W.GW; x++) { if (fam === 'scrap' || LOOKS[W.cl(x, y)] !== 'ruins' || hash2(x, y, 121) > .65) continue;
     const [cx, cz] = cellCenter(x, y), px = cx + (hash2(x, y, 122) - .5) * 2, pz = cz + (hash2(x, y, 123) - .5) * 2; if (!free(px, pz, .8) || ownD(W, px, pz) < 6) continue;
     const r = rng(strSeed(`r${x},${y}`)); const f = new Frame(px, W.heightAt(px, pz) - .04, pz, r() * 6);
