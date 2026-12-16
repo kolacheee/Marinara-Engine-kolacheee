@@ -208,7 +208,7 @@ def winterize(im, seed, cover=.8):
     m = v > (1 - cover) * .8 + .1; out = im.copy()
     f = out.astype(float); lum = f.mean(axis=2, keepdims=True)   # bare ground in winter is dormant: green dulled to straw-brown
     dull = np.concatenate([lum * 1.25 + 22, lum * 1.08 + 12, lum * .86 + 4], axis=2)   # lifted: dead leaves and straw, never a dark hole in the snow
-    out = np.clip((f * .35 + dull * .65) * np.array([.8, .83, .9]), 0, 255).astype(np.uint8)
+    out = np.clip((f * .15 + dull * .85) * np.array([.8, .83, .9]), 0, 255).astype(np.uint8)
     out[m] = S[m]; rim = m & ~np.roll(m, -1, 0); out[rim] = (168, 180, 204)
     return out
 
@@ -227,7 +227,7 @@ def seasonal(name, summer, spring=None, autumn=None, winter=True, seed=0, cover=
 FLOW_SPRING = [((236, 220, 96), 40), ((240, 240, 236), 30), ((206, 120, 168), 18)]
 FLOW_SUMMER = [((236, 210, 90), 14), ((230, 230, 224), 8)]
 g_sum = grassy(11, (92, 140, 64), FLOW_SUMMER)
-seasonal('grass', g_sum, grassy(11, (104, 156, 66), FLOW_SPRING), grassy(11, (138, 138, 66), [((200, 120, 50), 30)], dry=(176, 150, 86)), seed=11)
+seasonal('grass', g_sum, grassy(11, (104, 156, 66), FLOW_SPRING), grassy(11, (138, 138, 66), [((200, 120, 50), 30)], dry=(176, 150, 86)), seed=11, cover=.88)
 m_sum = grassy(12, (132, 150, 72), FLOW_SUMMER, tufts=600, dry=(196, 176, 104))
 seasonal('meadow', m_sum, grassy(12, (118, 158, 70), FLOW_SPRING, tufts=600), grassy(12, (168, 146, 80), tufts=600, dry=(200, 160, 90)), seed=12)
 h_sum = grassy(13, (100, 128, 70), tufts=380, heather=900, stones=60)
