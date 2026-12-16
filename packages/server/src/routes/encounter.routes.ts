@@ -38,7 +38,6 @@ import {
   type RulesetEncounterBudget,
   type RulesetLiveStates,
   RULESET_INVENTED_CASTER_MOST,
-  worldRulesetFoeNames,
 } from "@marinara-engine/shared";
 import { loadGameFightItems } from "../services/game/game-inventory.service.js";
 import { loadGameWorld } from "../services/game/game-world.service.js";
@@ -48,8 +47,7 @@ import {
   regionFightPlan,
   regionFightPromptText,
   regionSpawnGame,
-  rulesetFightMeeting,
-  rulesetSpawnGame,
+  rulesetWildOpponents,
 } from "../services/game/region-spawns.service.js";
 import { cardsWithFreshTemperaments, keepPartyTemperaments } from "../services/game/party-temperament.service.js";
 import { loadRulesetCatalogEntries } from "../services/game/ruleset-catalog.service.js";
@@ -1481,24 +1479,14 @@ export async function encounterRoutes(app: FastifyInstance) {
       // brought, from the ruleset's bestiary; fought once.
       const wildMeeting =
         fightRuleset && !storyOpponents
-          ? await (async () => {
-              const spawns = await rulesetSpawnGame(
-                await loadGameWorld(app.db, chatId, chatMeta),
-                chatMeta,
-                (chatMessages as Array<{ role: string; content: string }>)
-                  .filter((message) => message.role === "assistant")
-                  .map((message) => message.content),
-              );
-              return spawns
-                ? rulesetFightMeeting(
-                    spawns,
-                    chatMessages as Array<{ role: string; content: string; extra?: unknown }>,
-                    chatMeta?.gameRegionWalkFought,
-                  )
-                : null;
-            })()
+          ? await rulesetWildOpponents(
+              app.db,
+              chatId,
+              chatMeta,
+              chatMessages as Array<{ role: string; content: string; extra?: unknown }>,
+            )
           : null;
-      const wildOpponents = wildMeeting ? worldRulesetFoeNames(wildMeeting.met.foes) : null;
+      const wildOpponents = wildMeeting?.opponents ?? null;
       if (wildOpponents?.length) {
         prompt.push({
           role: "user",

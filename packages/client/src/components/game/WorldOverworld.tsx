@@ -2175,6 +2175,7 @@ export function WorldOverworld({
             onPick={pick3d}
             roam={roamOptions}
             onRoam={onRoam}
+            hidden={overworld?.hidden}
           />
         )}
         {!view3d && (

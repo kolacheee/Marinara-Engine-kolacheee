@@ -26,6 +26,7 @@ import {
   worldRoamMeet,
   worldRollRulesetFoes,
   worldRulesetEncounterText,
+  worldRulesetFoeNames,
   worldWalkEncounter,
   worldWalkMeet,
   worldWildCreatures,
@@ -43,7 +44,9 @@ import {
   type WorldRulesetEncounter,
   type WorldWildCreature,
 } from "@marinara-engine/shared";
+import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
+import { loadGameWorld } from "./game-world.service.js";
 import { loadRulesetCatalogEntries } from "./ruleset-catalog.service.js";
 import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.service.js";
 
@@ -353,4 +356,25 @@ export function rulesetFightMeeting(
     if (met) return { met, walkId: walk.id };
   }
   return null;
+}
+
+/**
+ * The creatures a ruleset game's fight must be, when it is the meeting on the way the last reply told and it
+ * was not fought yet: named as the fight names them ("Rust Jackal A"), with the walk to mark fought. Read by
+ * every way a fight starts (the setup call, and the directed start from the Game Master's own tag).
+ */
+export async function rulesetWildOpponents(
+  db: DB,
+  chatId: string,
+  chatMeta: Record<string, any> | null | undefined,
+  messages: ReadonlyArray<{ role: string; content: string; extra?: unknown }>,
+): Promise<{ opponents: Array<{ name: string; creature: string }>; walkId: string } | null> {
+  const spawns = await rulesetSpawnGame(
+    await loadGameWorld(db, chatId, chatMeta),
+    chatMeta,
+    messages.filter((message) => message.role === "assistant").map((message) => message.content),
+  );
+  const meeting = spawns ? rulesetFightMeeting(spawns, messages, chatMeta?.gameRegionWalkFought) : null;
+  const opponents = meeting ? worldRulesetFoeNames(meeting.met.foes) : [];
+  return meeting && opponents.length ? { opponents, walkId: meeting.walkId } : null;
 }

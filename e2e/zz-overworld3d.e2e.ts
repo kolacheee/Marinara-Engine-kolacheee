@@ -152,6 +152,27 @@ for (const kitId of KITS)
         expect(clock(t1)).not.toBe(clock(t0));
       }
       if (kitId === "high_fantasy") {
+        // Phase 3: the Game Master holds a storm over the place the party is at; the 3D map shows it there.
+        await page.getByRole("button", { name: "Places", exact: true }).click();
+        const hereRow = page
+          .getByRole("list", { name: "Places" })
+          .getByRole("button")
+          .filter({ hasText: "You are here" });
+        const hereName = (await hereRow.locator("span").first().textContent())!.trim();
+        await page.keyboard.press("Escape");
+        await request.post(`/api/chats/${chatId}/messages`, {
+          data: { role: "assistant", content: `Thunder rolls in. [environment: place="${hereName}" weather="storm"]` },
+        });
+        await page.reload();
+        await expect(page.locator("[data-overworld3d]")).toHaveAttribute("data-overworld3d", "ready", {
+          timeout: 400_000,
+        });
+        await page.waitForTimeout(2500);
+        const held = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
+          overworld: { weathers?: Record<string, string> };
+        };
+        expect(Object.values(held.overworld.weathers ?? {})).toContain("storm");
+        await page.screenshot({ path: testInfo.outputPath(`ow3d-${kitId}-storm-held.png`) });
         // night and winter from the game's clock
         await request.patch(`/api/chats/${chatId}/metadata`, { data: { gameTime: { day: 10, hour: 22, minute: 0 } } });
         await page.reload();

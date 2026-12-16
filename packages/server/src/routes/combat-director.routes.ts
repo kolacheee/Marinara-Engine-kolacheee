@@ -146,7 +146,9 @@ import {
   latestStoryFightAdjusts,
   latestStoryHeldGround,
   storyFightAdjustsFor,
+  storyFightBlueprintEnemies,
 } from "../services/game/story-fight.service.js";
+import { rulesetWildOpponents } from "../services/game/region-spawns.service.js";
 import { buildPartyNpcId } from "../services/generation/game-party-utils.js";
 import { gamePartyRoster } from "../services/game/ruleset-sheet-turn.service.js";
 import {
@@ -1346,7 +1348,24 @@ export async function combatDirectorRoutes(
         // the fight's units are made (Alyssa 2026-10-26: a CR 21 lich for a level 4 party). Never in a
         // story's own fight, which is its author's.
         let standIns: string[] = [];
+        // A ruleset game's meeting on the way (the overworld's wild encounters): its enemies are exactly the
+        // creatures the land rolled, whatever the Game Master's tag wrote, and the meeting is fought once. The
+        // setup call forces them too; this is the start straight from the Game Master's own fight tag.
+        const wild =
+          resolved?.status === "ok" && !(await latestStoryFight(app.db, input.chatId, meta))
+            ? await rulesetWildOpponents(app.db, input.chatId, meta, await chats.listMessages(input.chatId))
+            : null;
+        if (wild) {
+          const written = input.enemies as unknown as Array<Record<string, unknown>>;
+          input.enemies = storyFightBlueprintEnemies(wild.opponents, written, true).map((enemy, index) => ({
+            ...enemy,
+            id: `wild-${index + 1}`,
+            side: "enemy",
+          })) as typeof input.enemies;
+          await chats.patchMetadata(input.chatId, () => ({ gameRegionWalkFought: wild.walkId }));
+        }
         if (
+          !wild &&
           resolved?.status === "ok" &&
           resolved.definition.combat?.threat?.budget &&
           !(await latestStoryFight(app.db, input.chatId, meta))
