@@ -525,12 +525,15 @@ def straight_neck(img, npx, d='front'):
             if abs(m_) > .6: m_, c_ = 0., float(np.median([e for _, e in ev]))
         else: m_, c_ = 0., float(np.median([e for _, e in ev]))
         oc = ocs.get(side, ocs.get(-side))
+        if d == 'side' and side < 0: continue    # profile: only the throat; the nape meets hair / collar in many ways
         for r, (a, b) in neck:
             eT = int(round(m_*r+c_))
             e = a if side < 0 else b
+            if abs(e-eT) > 2*S: continue          # only small bulges / notches are fixed: a bigger gap is a real shape
             # what lies outward of the drawn edge: skin/dark run, then it must reach air within 4S (else hair/cloth: skip)
             x = e+side
-            while 0 <= x < W and (dark[r, x] or skin[r, x]) and abs(x-e) <= S+1: x += side
+            lim = S+1+max(0, side*(eT-e))         # a notch: the outline beside it runs on to where the edge should be
+            while 0 <= x < W and (dark[r, x] or skin[r, x]) and abs(x-e) <= lim: x += side
             if not (0 <= x < W) or al[r, x]: continue
             end = x                           # first air pixel outward
             inner = img[r, e].copy()
@@ -567,6 +570,8 @@ def collar_pockets(img, npx, hair):
             L, Rr = a-1, b+1
             if not all(al[r+1, xx] or filled[r+1, xx] for xx in range(a, b+1)): continue
             if hair[r, L] or hair[r, Rr] or abs((a+b)//2-cx) > 14*S: continue     # a gap beside hair is real air
+            ru = r-S                                                                 # walls must rise: else it is sky over a shoulder
+            if ru < 0 or not (al[ru, max(0, a-4*S):a+1].any() and al[ru, b:b+4*S+1].any()): continue
             for xx in range(a, b+1):
                 src = None
                 for k in range(1, 12*S):
@@ -938,7 +943,7 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
             img[kill] = 0
     if d != 'back': img = neck_tidy(img, npx, pal)
     if d in ('front', 'side') and head.get('_neck'): img = straight_neck(img, npx, d)
-    if d == 'front' and head.get('_neck'): hair_px = np.zeros(img.shape[:2], bool); hair_px[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]] = np.isin(hh[0][ys0:ys0+sub.shape[0], xs0:xs0+sub.shape[1]], (2, 5)); img = collar_pockets(img, npx, hair_px & hm)
+    if d == 'front' and head.get('_neck'): hair_px = np.zeros(img.shape[:2], bool); hair_px[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]] = np.isin(hh[0][ys0:ys0+sub.shape[0], xs0:xs0+sub.shape[1]], (2, 5)); hair_px = (hair_px | (ndi.binary_dilation(hair_px, np.ones((3, 3)), iterations=S) & (img[..., :3].astype(int).sum(2) < 200))) & hm; img = collar_pockets(img, npx, hair_px)
     # one connected figure: specks that touch nothing go
     al = img[..., 3] > 0; lab, n = ndi.label(al, structure=np.ones((3, 3)))
     if n > 1:
