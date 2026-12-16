@@ -1665,7 +1665,7 @@ const generateSource = readFileSync(
 );
 assert.match(
   generateSource,
-  /setRegenerateMessageId\(params\.regenerateMessageId \?\? null\);\s+const swipeSpeaker = getIndividualGroupSwipeSpeaker\(qc, params\.chatId, params\.regenerateMessageId\);\s+if \(swipeSpeaker\) setStreamingCharacterId\(swipeSpeaker\);/u,
+  /clearFailedAgentTypes\(params\.chatId\);\s+const swipeSpeaker = getIndividualGroupSwipeSpeaker\(qc, params\.chatId, params\.regenerateMessageId\);\s+if \(swipeSpeaker\) setStreamingCharacterId\(swipeSpeaker\);/u,
   "a swipe names its member as the streaming character",
 );
 assert.match(
