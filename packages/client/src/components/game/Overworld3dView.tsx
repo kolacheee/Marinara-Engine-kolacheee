@@ -13,6 +13,7 @@ import {
   worldOverworld3dData,
   type GameWorld,
   type WorldOverworld3dData,
+  type WorldTownHd2dSpec,
 } from "@marinara-engine/shared";
 import type { Overworld3dApi, Overworld3dOptions } from "../../lib/overworld3d/scene";
 
@@ -43,6 +44,8 @@ interface Overworld3dViewProps {
   hidden?: readonly string[];
   /** Settlements the story has ruined: built as burnt shells (the scene is built again when one falls). */
   ruined?: readonly string[];
+  /** HD-2D towns as first seen, by settlement id: their plans are drawn instead of today's specs. */
+  towns?: Record<string, WorldTownHd2dSpec>;
 }
 
 export function Overworld3dView({
@@ -55,6 +58,7 @@ export function Overworld3dView({
   onRoam,
   hidden,
   ruined,
+  towns,
 }: Overworld3dViewProps) {
   const { t } = useTranslation();
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -64,23 +68,26 @@ export function Overworld3dView({
   const kept = useRef<{ key: string; data: WorldOverworld3dData } | null>(null);
   const hiddenKey = (hidden ?? []).join(",");
   const ruinedKey = (ruined ?? []).join(",");
+  const townsKey = towns ? JSON.stringify(towns) : "";
   const data = useMemo(() => {
     const all = worldOverworld3dData(game);
     const gone = new Set(hiddenKey ? hiddenKey.split(",") : []);
     const fallen = new Set(ruinedKey ? ruinedKey.split(",") : []);
+    const firstSeen: Record<string, WorldTownHd2dSpec> = townsKey ? JSON.parse(townsKey) : {};
     const next =
-      gone.size || fallen.size
+      gone.size || fallen.size || townsKey
         ? {
             ...all,
             places: all.places
               .filter((place) => !gone.has(place.id))
-              .map((place) => (fallen.has(place.id) ? { ...place, ruined: true } : place)),
+              .map((place) => (fallen.has(place.id) ? { ...place, ruined: true } : place))
+              .map((place) => (place.town && firstSeen[place.id] ? { ...place, town: firstSeen[place.id] } : place)),
           }
         : all;
     const key = JSON.stringify(next);
     if (kept.current?.key !== key) kept.current = { key, data: next };
     return kept.current.data;
-  }, [game, hiddenKey, ruinedKey]);
+  }, [game, hiddenKey, ruinedKey, townsKey]);
   const season = time ? SEASONS.indexOf(worldDrawnSeason(game, time.day)) : 1;
   const night = time ? time.hour < 6 || time.hour >= 20 : undefined;
   const live = useRef({ party, onApi, onPick, roam, onRoam });

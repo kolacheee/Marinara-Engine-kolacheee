@@ -1040,6 +1040,8 @@ export interface OverworldState {
   locked?: Record<string, "sealed">;
   /** Sites the story keeps off the overworld until revealed. */
   hidden?: string[];
+  /** HD-2D towns as the party first saw them (their plan never moves), by settlement id: the 3D map draws these. */
+  towns?: Record<string, WorldTownHd2dSpec>;
   /** The places the story holds at a season whatever the day (1.351), by place id; none: the day's. */
   seasons?: Record<string, WorldSeason>;
   /** Places the Game Master holds at night, dusk or day (environment.ts), by place id (`*` everywhere). */

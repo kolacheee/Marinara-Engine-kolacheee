@@ -13066,6 +13066,11 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         // Only when the story keeps a site closed: an overworld without any reads as it always did.
         ...(Object.keys(locked).length ? { locked } : {}),
         ...(hidden.size ? { hidden: [...hidden] } : {}),
+        // HD-2D towns as first seen (fork): the 3D map draws each settlement from the same plan its town is walked in.
+        ...(() => {
+          const kept = worldTownHd2d(world) ? worldTownHd2dKeptFromMetadata(meta) : [];
+          return kept.length ? { towns: Object.fromEntries(kept.map((each) => [each.settlementId, each.spec])) } : {};
+        })(),
         // Only when the story holds a place at a season (1.351).
         ...(Object.keys(seasons).length ? { seasons } : {}),
         // Only when the Game Master holds a place at night, dusk or day (environment.ts).
