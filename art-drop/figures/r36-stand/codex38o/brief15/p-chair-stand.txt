@@ -1,0 +1,13 @@
+Use case: precise-object-edit. EDIT IMAGE in/chair-stand.png (a bald mannequin in a wheelchair: front, side, back). Reference for the caster: in/chair-push-side.png. Style only: in/style-ref-r26.png. CHANGE ONLY the small front caster wheel under the footplate in the SIDE view (middle figure): it is a scatter of loose pixels. Redraw it as one clean small wheel with a #24161f outline, a yellow tyre ring and a hub, held by a short fork under the footplate, exactly like the caster in in/chair-push-side.png, same size and position. Everything else, including the front and back views, stays pixel-identical.
+
+PIXEL MEDIUM (unchanged from the original): hard-edged aligned 8x8 image-pixel blocks, one art pixel = one solid 8x8 block, broad flat colour clusters, near-black #24161f outlines and darkest creases, no antialiasing, blur, gradients, dithering or texture noise. Coded palette only:
+main RED: #6a1414 #a82424 #d84040 #f08080
+second BLUE: #14246a #2440a8 #4068d8 #88a8f0
+accent GREEN: #145a1c #249838 #40c858 #90e8a0
+leather CYAN: #0c4a52 #168a96 #30bcc8 #88e0e8
+metal YELLOW: #6a5a0c #b09818 #e0c830 #f8ec90
+white cloth: #8a8a94 #b8b8c0 #dcdce0 #f8f8f8
+outline #24161f; skin only the guide's own skin colours; background flat exact #FF00FF.
+Keep the exact 1536x1024 canvas, every figure's position, pose, scale, bald head and neck, hands and feet, and every part not named below exactly as in the edit target. Nothing cut off at the cell edges. No labels, ground, shadows or borders.
+
+Save the single edited image, raw and unchanged, as out/chair-stand.png (relative to this folder). Use the built-in image edit tool exactly once. Work only inside this folder. Then stop.

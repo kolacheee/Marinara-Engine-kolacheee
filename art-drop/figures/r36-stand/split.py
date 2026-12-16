@@ -17,6 +17,7 @@ def guide_mask():
             r, g, b = c[..., 0], c[..., 1], c[..., 2]
             _G[v] = (r > 150) & (g > 130) & (b < 110)
     return _G
+WRINKLE = ('fh', 'fg')   # faces whose wrinkles were drawn in the lip colour
 def face(n):
     h = heads.load_head_key(D+n+'.png', key=heads.is_key_strict)
     c, t = h['back']; t = np.where(c == 12, 1, t); c = np.where(c == 12, 1, c); h['back'] = (c, t)     # bald back: reddish shadow is skin, not lips
@@ -27,6 +28,19 @@ def face(n):
             c = lab == j; cy, cx = np.array(np.nonzero(c)).mean(1)-(heads.AY, heads.AX)
             if not (cy >= -9 and (abs(cx) <= 6 if v == 'front' else cx >= 6)): cls[c] = 1; tone[c] = 1
         h[v] = (cls, tone)
+        if n in WRINKLE:    # BRIEF15 #7: the red marks round the mouth and on one cheek read as blood or scratches
+            cls, tone = cls.copy(), tone.copy(); lab, k = ndi.label(cls == 12)
+            if k > 1:       # the mouth is the biggest lip-coloured patch; the rest are wrinkle lines in the skin's shadow tone
+                big = int(np.argmax(ndi.sum(cls == 12, lab, range(1, k+1))))+1
+                for j in range(1, k+1):
+                    c = lab == j
+                    if j != big: cls[c] = 1; tone[c] = 0 if c.sum() >= heads.S*heads.S else 1
+            # most of the marks are drawn in the skin's darkest tone, which reads maroon: inside the face (clear of its
+            # outline, eyes and mouth edge), from under the eyes to the chin, they take the next shadow tone
+            inner = ndi.binary_erosion(np.isin(cls, (1, 12)), np.ones((3, 3)), iterations=heads.S)
+            band = np.zeros(cls.shape, bool); band[heads.AY-10:heads.AY+2] = True
+            tone[inner & band & (cls == 1) & (tone == 0)] = 1
+            h[v] = (cls, tone)
     rep = []; c, t, ok = symeyes.sym(*h['front'], rep); h['front'] = (c, t); h['_eyes'] = (ok, rep)
     h['front'] = neck_front(*h['front'][:2]) + tuple(h['front'][2:])
     return h

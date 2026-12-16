@@ -449,6 +449,16 @@ def load_prop(path, name, kind):
             dk, nd = ndi.label(core | near | thick, structure=np.ones((3, 3)))
             keepl = np.unique(dk[core]); p = np.isin(dk, keepl[keepl > 0])
             p |= dz & ndi.binary_dilation(p & thick, np.ones((3, 3)))
+            # BRIEF15 #5 (side view: the front caster under the footplate a scatter of loose pixels): the caster's small dark
+            # grey tyre was read as shaded skin (dropped) and cloth specks (painted in the colourway). A skin / cloth speck
+            # of <= 4 art px set mostly in the prop's dark tyre pixels is tyre
+            mat = mat.copy(); tone = tone.copy()
+            lab, n = ndi.label(zone & np.isin(mat, (1, 3, 5)), structure=np.ones((3, 3)))
+            for j in range(1, n+1):
+                cm = lab == j
+                if cm.sum() > 4*S*S: continue
+                ring = ndi.binary_dilation(cm, np.ones((3, 3))) & ~cm
+                if (ring & p & np.isin(mat, (8, 9))).sum() >= .5*ring.sum(): mat[cm] = 9; tone[cm] = 0; p |= cm
         else:
             p = core | (p & (mat == 9) & ndi.binary_dilation(core, np.ones((3, 3)), iterations=S))
         lab, n = ndi.label(p, structure=np.ones((3, 3)))
@@ -1107,6 +1117,13 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
             bkc = colour_body(pr['back'], {**pal, **pr.get('pal', {})}); bk = (bkc[..., 3] > 0) & ~m
             if bk.any(): fr = np.where(bk[..., None], bkc, fr); m = m | bk
             m[:npx[1]+5*S] = False
+            # BRIEF15 #6 (seat-o3 side: no shoes on the footplate, the skirt just ended there): the drawn shoes lie over the
+            # footplate and the near frame was painted across them. The shoes (leather in the body's lowest 8 art px) and
+            # the outline round them rest on top of the plate
+            bm = np.zeros(m.shape, np.uint8); bm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]; rb = np.nonzero(bm.any(1))[0]
+            if len(rb):
+                low = (np.arange(m.shape[0]) >= rb.max()-8*S)[:, None]; sh = (bm == 6) & low
+                m &= ~(sh | ((bm == 9) & low & ndi.binary_dilation(sh, np.ones((3, 3)), iterations=S)))
         if pr['kind'] == 'chair' and d != 'back':    # hands and bare forearms on the rims stay in front of the chair
             # (not seen from behind: there the arms are behind the backrest, pin r41 'arms phase through wheelchair')
             bm = np.zeros(m.shape, np.uint8); bm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]; m &= ~(bm == 1)

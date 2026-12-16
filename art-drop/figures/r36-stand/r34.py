@@ -136,6 +136,17 @@ def _stray():
         c = cells[i]; px, py = bodies.META[mn][i][:2]; y = py-bodies.YTOP; x = px-24*S_
         z = c[0][y+u*S_:y+v*S_, x+a*S_:x+b*S_]; z[np.isin(z, (1, 9))] = 0
 _stray()
+# BRIEF15 (o9 redraws): with the redrawn stand and front-walk sheets the o9 colour families shifted, and the side walk's shin
+# highlight (a streak one art px wide in the stocking) came out in the accent's light tone: a yellow fleck on the orange.
+# Thin light streaks inside the stockings take the stocking's shade
+FLAT_STREAK = {('o9', 'walk-side'): 5}
+def _flat_streak():
+    from scipy import ndimage as ndi
+    for (o, s), k in FLAT_STREAK.items():
+        for c in B.get((o, s), []):
+            lt = (c[0] == k) & (c[1] >= 2)
+            if lt.any(): c[1][lt & ~ndi.binary_opening(lt, np.ones((2*bodies.S, 2*bodies.S)))] = 1
+_flat_streak()
 # sweep r44 (gnome-g1 back walk): the image tool drew the waistcoat's back patches red and navy in the walk-back sheet only
 # (the stand back has two reds); navy reads as the trousers' cloth, a checkerboard. Above the belt that cloth is the vest's.
 VEST_RECLASS = {('gnome-g1', 'walk-back'): (4, 3)}
