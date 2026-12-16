@@ -58,7 +58,7 @@ export function waterMaterial(W, hTex, opts = {}) {
       est = clamp(est + (vn(tp * .55 + vec2(uTime * .04, -uTime * .03)) - .5) * .25 * step(.01, est), 0., 1.);
       float dth = h21(floor(tp * 16.) + 3.1);
       // silt-laden water: a greener, earthier blue between the river's and the sea's, three dithered steps
-      vec3 silt0 = mix(uMid, vec3(.36, .5, .44), .3), silt1 = mix(uMid, vec3(.42, .52, .4), .45), siltS = mix(uShallow, vec3(.55, .58, .44), .3);
+      vec3 silt0 = mix(uMid, vec3(.2, .56, .5), .3), silt1 = mix(uMid, vec3(.26, .58, .48), .45), siltS = mix(uShallow, vec3(.5, .66, .52), .3);
       // steps broken by soft blobs and a sparse dither only along each step's edge, so it reads as swirls of silt
       float es = est > .01 ? floor(clamp(est * 3. + (vn(tp * 1.4 + vec2(uTime * .06, 0.)) - .5) * .6 + (dth - .5) * .25, 0., 3.)) : 0.;
       if (vFlow > .5) {   // rivers: darker mid-channel, a shallow margin that comes and goes along the banks, no surf
@@ -87,6 +87,7 @@ export function waterMaterial(W, hTex, opts = {}) {
       // a river ends where it meets open water: the sea plane takes over (no lighter ribbon laid over the sea)
       if (vFlow > .5 && texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).a < .5) discard;
       if (depth < -.02) discard;
+      if (vFlow > .5 && vWP.y < .03 && terrainH(tp) < -.06) discard;   // a river at sea level over sea-deep ground: the sea plane alone shows (no two surfaces fighting)
       if (vFlow < .5 && texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).a > .5 && depth < .08) discard;   // land at sea level (marsh): no sea over it
     `);
   };
@@ -110,7 +111,7 @@ export function buildWater(W, hTex, opts = {}) {
       if (k) { const i = (k - 1) * 2; idx.push(i, i + 2, i + 1, i + 1, i + 2, i + 3); }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('flow', new THREE.Float32BufferAttribute(flow, 1));
-    g.setAttribute('dir', new THREE.Float32BufferAttribute(dir, 2)); g.setAttribute('side', new THREE.Float32BufferAttribute(side, 1)); g.setIndex(idx); g.computeVertexNormals();
+    g.setAttribute('dir', new THREE.Float32BufferAttribute(dir, 2)); g.setAttribute('side', new THREE.Float32BufferAttribute(side, 1)); g.setIndex(idx); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3));   // lit flat like the sea, so no shading line where they meet
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; group.add(m);
   }
   return { group, mat, tick: (t) => (mat.userData.uniforms.uTime.value = t) };

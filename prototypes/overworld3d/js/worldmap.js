@@ -330,7 +330,7 @@ export function buildWorldMap(data) {
     const bars = [[M.w * .55, M.w * .95, .9 + M.w * .45, .32 + M.w * .12], [M.w * .55, -M.w * .95, .9 + M.w * .45, .32 + M.w * .12],
       [M.w * 1.6 + 1.6, (r() - .5) * M.w * .5, .8 + M.w * .4, .3 + M.w * .16]];
     if (r() > .4) bars.push([M.w * 2.4 + 2.4, (r() > .5 ? 1 : -1) * M.w * (.8 + r() * .5), .6 + M.w * .25, .25 + M.w * .1]);
-    for (const [a, b, ra, rb] of bars) {
+    for (let [a, b, ra, rb] of bars) { ra *= .8; rb *= .7;
       const cx = M.x + M.dx * a + nx * b, cz = M.z + M.dz * a + nz * b;
       let clear = true; for (let dz = -3; dz <= 3 && clear; dz++) for (let dx = -3; dx <= 3; dx++) { const ux = Math.floor(cx) + dx, uz = Math.floor(cz) + dz; if (ux >= 0 && uz >= 0 && ux < UW && uz < UH && own[uz * UW + ux] >= 0) { clear = false; break; } }
       if (!clear) continue;
@@ -338,7 +338,7 @@ export function buildWorldMap(data) {
       for (let j = Math.floor((cz - R0) * S); j <= Math.ceil((cz + R0) * S); j++) for (let i = Math.floor((cx - R0) * S); i <= Math.ceil((cx + R0) * S); i++) {
         if (i < 0 || j < 0 || i >= NW || j >= NH) continue;
         const x = (i + .5) / S - cx, z = (j + .5) / S - cz, u = (x * M.dx + z * M.dz) / ra, v = (x * nx + z * nz) / rb;
-        const q = u * u + v * v + (fbm((i / S) * .9, (j / S) * .9, seed + 31, 2) - .5) * .7; if (q > 3.2) continue;
+        const q = u * u + v * v + (fbm((i / S) * .9, (j / S) * .9, seed + 31, 2) - .5) * .8; if (q > 3.2) continue;
         const k = j * NW + i, t = q < 1 ? .03 + .06 * Math.sqrt(1 - q) : .03 - (q - 1) * .2;   // shelving gently under the water all round
         if (height[k] < t) height[k] = t; if (q < 1.3) estF[k] = 1;
       } } }
