@@ -11,7 +11,7 @@ const data = await (await fetch(`worlds/${Q.get('world') || 'fantasy-21'}.json`)
 if (Q.has('ruined')) { const ids = Q.get('ruined').split(',').map((id) => (id === 'start' ? data.startId : id)); for (const p of data.places) if (ids.includes(p.id)) p.ruined = true; }
 const api = await mountOverworld3d(document.body, {
   data, assetBase: '../../packages/client/public/overworld3d/', debug: true,
-  season: +(Q.get('season') ?? 1), night: Q.has('night') ? Q.get('night') === '1' : undefined, hq: Q.get('hq') !== '0',
+  season: +(Q.get('season') ?? 1), night: Q.has('night') ? Q.get('night') === '1' : undefined, hq: Q.get('hq') !== '0', detail: Q.get('detail') || 'high',
   distance: +(Q.get('d') || 34), pitch: +(Q.get('pitch') || 52),
   target: Q.has('x') ? [+Q.get('x'), +Q.get('y')] : null, party: cell('party'), labels: Q.get('labels') !== '0',
   water: Q.get('nowater') !== '1', contact: Q.get('contact') !== '0',

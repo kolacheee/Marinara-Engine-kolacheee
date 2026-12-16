@@ -21,9 +21,16 @@ import * as OV from './overlay.js';
 import * as WEATHER from './weather.js';
 
 export { loadTownPlans } from './townplans.js';
+// a pause between build steps: the page (its loading spinner) keeps moving while the world is built
+const breathe = () => new Promise((r) => setTimeout(r, 0));
+const weakDevice = () => { const n = globalThis.navigator; if (!n) return false;
+  return (n.hardwareConcurrency && n.hardwareConcurrency <= 2) || (n.deviceMemory && n.deviceMemory <= 2) || /Android|iPhone|iPad|Mobi/i.test(n.userAgent || ''); };
 export async function mountOverworld3d(host, opts) {
   const data = opts.data;
-  const P = { season: opts.season ?? 1, night: opts.night ?? data.kit === 'cyberpunk', hq: opts.hq !== false, d: opts.distance ?? 34, pitch: opts.pitch ?? 52 };
+  // the detail tier: 'low' on weak devices (few cores, little memory, phones): no tilt-shift blur, half the trees,
+  // a smaller shadow map; 'auto' (default) picks by the device
+  const low = opts.detail === 'low' || (opts.detail !== 'high' && weakDevice());
+  const P = { season: opts.season ?? 1, night: opts.night ?? data.kit === 'cyberpunk', hq: opts.hq !== false && !low, d: opts.distance ?? 34, pitch: opts.pitch ?? 52, low };
   const T0 = performance.now();
   const log = (...a) => { if (opts.debug) console.log(`[ow3d ${((performance.now() - T0) / 1000).toFixed(2)}s]`, ...a); };
   ASSETS.base = opts.assetBase ?? '/overworld3d/';
@@ -41,20 +48,20 @@ export async function mountOverworld3d(host, opts) {
   let disposed = false;
 
   log('world', data.width, data.height);
-  const W = buildWorldMap(data); W.opts = { gallery: opts.gallery ?? null }; W.townPlans = opts.townPlans; log('worldmap');
+  const W = buildWorldMap(data); W.opts = { gallery: opts.gallery ?? null }; W.townPlans = opts.townPlans; W.low = low; log('worldmap', low ? '(low detail)' : ''); await breathe();
   const SPACE = SP.isSpace(data) ? await SP.build(W, { scene }) : null;   // a star map: its own floor and models (space.js)
   const extras = [];
   let water = { tick() {}, group: null };
   if (SPACE) { scene.add(SPACE.group); extras.push(SPACE); log('space'); }
   else {
-    SET.prepare(W); URB.prepare(W); PROPS.prepare(W); log('plan');
+    SET.prepare(W); URB.prepare(W); PROPS.prepare(W); log('plan'); await breathe();
     const G = await loadGround(ASSETS.base);
     const terrain = buildTerrain(W, G, { season: P.season, family: W.data.family, night: P.night }); scene.add(terrain.group); log('terrain');
     const hTex = heightTexture(W);
     water = buildWater(W, hTex, { ice: false, winter: P.season === 3 }); scene.add(water.group); if (opts.water === false) water.group.visible = false;
     // models (settlements, streets, trees, props); one that fails leaves the rest standing
     for (const [name, M] of [['settlements', SET], ['urban', URB], ['trees', TREES], ['props', PROPS]]) {
-      try { const r = await M.build(W, { season: P.season, night: P.night, G, scene }); if (r?.group) scene.add(r.group); if (r) extras.push(r); log(name); }
+      try { const r = await M.build(W, { season: P.season, night: P.night, G, scene }); if (r?.group) scene.add(r.group); if (r) extras.push(r); log(name); await breathe(); }
       catch (e) { console.error('[ow3d]', name, e); }
     }
     if (opts.contact !== false) { CONTACT.apply(renderer, scene, W, terrain, hTex, [terrain.group, water.group]); log('contact'); }   // soft dark rims where models meet the ground
@@ -68,7 +75,7 @@ export async function mountOverworld3d(host, opts) {
   scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 60, 140);
   let fitD = 0;
   const fogFit = () => { if (fitD === P.d) return; fitD = P.d; const e = Math.max(45, P.d * 1.05); Object.assign(sun.shadow.camera, { left: -e, right: e, top: e, bottom: -e, far: Math.max(160, P.d * 3) }); sun.shadow.camera.updateProjectionMatrix(); if (!scene.fog) return; scene.fog.near = Math.max(60, P.d * 1.6); scene.fog.far = Math.max(140, P.d * 3.2); WX?.refit(); };
-  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .04;
+  sun.castShadow = true; sun.shadow.mapSize.setScalar(low ? 2048 : 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .04;
   Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 160 });
   scene.add(sun, sun.target);
   const hemi = new THREE.HemisphereLight(day ? 0xcfe0f8 : neonNight ? 0x7a68b8 : 0x5c6890, day ? 0x5a4a38 : neonNight ? 0x184048 : 0x1c2238, day ? 1.15 : neonNight ? 1.5 : 1.0);
@@ -215,6 +222,8 @@ export async function mountOverworld3d(host, opts) {
       pel.style.left = ((hit.x + 1) / 2 * w).toFixed(1) + 'px'; pel.style.top = ((1 - hit.y) / 2 * h).toFixed(1) + 'px'; pel.style.visibility = hit.z > 1 ? 'hidden' : ''; } }
     if (frames === 3) { log('ready'); readyCb?.(); readyCb = null; }
   }
+  // shaders compiled ahead (in parallel where the driver can), so the first frame is not one long stall
+  try { place(); await renderer.compileAsync(scene, cam); log('compiled'); } catch (e) { console.warn('[ow3d] compile', e); }
   raf = requestAnimationFrame(tick);
 
   return {

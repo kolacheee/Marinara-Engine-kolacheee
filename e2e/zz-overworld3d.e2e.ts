@@ -1,7 +1,7 @@
 // 3D Overworld (fork, phase 1): a game in each setting draws its world in 3D behind the dev flag.
 // Needs WebGL (headless Chromium with SwiftShader works). Shots go to the test's output folder.
 import { expect, test } from "@playwright/test";
-import { WORLD_GENERATOR_VERSION, WORLD_STARTER_KITS, parseWorldKit } from "@marinara-engine/shared";
+import { WORLD_GENERATOR_VERSION, WORLD_STARTER_KITS, parseWorldKit, worldSites, type GameWorld } from "@marinara-engine/shared";
 import { openGame } from "./game-ruleset-fight-fixture.js";
 import { seedUIState } from "./ui-state-fixture.js";
 
@@ -197,6 +197,49 @@ for (const kitId of KITS)
         });
         await page.waitForTimeout(1500);
         await page.screenshot({ path: testInfo.outputPath(`ow3d-${kitId}-winter-night.png`) });
+      }
+      if (kitId !== "space_opera") {
+        // Phase 3: a dungeon site the party walks to opens its dungeon from the 3D map, and leaving brings the map back.
+        const game = ((await request.get(`/api/game/${chatId}/world`).then((r) => r.json())) as { world: GameWorld }).world;
+        const now = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
+          overworld: { here: string };
+        };
+        const from = game.world.places.find((place) => place.id === now.overworld.here)!;
+        const sites = [...worldSites(game)].sort((a, b) => Math.hypot(a.at.x - from.at.x, a.at.y - from.at.y) - Math.hypot(b.at.x - from.at.x, b.at.y - from.at.y));
+        let site: (typeof sites)[number] | undefined;
+        for (const each of sites.slice(0, 6)) {
+          const res = await request.post(`/api/game/${chatId}/overworld/walk`, { data: { to: each.id } });
+          if (res.ok()) {
+            site = each;
+            break;
+          }
+          console.log(kitId, "no walk to site", each.name, res.status(), (await res.text()).slice(0, 160));
+        }
+        console.log(kitId, "sites", sites.length, "walk to", site?.name);
+        expect(site, "a reachable dungeon site").toBeTruthy();
+        await request.post(`/api/chats/${chatId}/messages`, { data: { role: "assistant", content: "The way opens." } });
+        await page.reload();
+        await expect(page.locator("[data-overworld3d]")).toHaveAttribute("data-overworld3d", "ready", {
+          timeout: 400_000,
+        });
+        await page.getByRole("button", { name: "Places", exact: true }).click();
+        await page.getByRole("list", { name: "Places" }).getByRole("button").filter({ hasText: "You are here" }).first().click();
+        const card = page.locator('[data-component="WorldOverworld.Card"]');
+        await expect(card).toContainText(site!.name);
+        const enter = card.getByRole("button", { name: /^Enter / });
+        await expect(enter).toBeEnabled({ timeout: 20_000 });
+        await enter.click();
+        const dungeon = page.locator('[data-component="DungeonMapView"]');
+        await expect(dungeon).toBeVisible({ timeout: 120_000 });
+        await page.waitForTimeout(2500);
+        await page.screenshot({ path: testInfo.outputPath(`ow3d-${kitId}-dungeon.png`) });
+        const leave = page.getByRole("button", { name: /^Leave/ }).first();
+        await expect(leave).toBeEnabled({ timeout: 30_000 });
+        await leave.click();
+        await expect(page.locator("[data-overworld3d]")).toHaveAttribute("data-overworld3d", "ready", {
+          timeout: 400_000,
+        });
+        console.log(kitId, "entered and left", site!.name);
       }
       expect(errors).toEqual([]);
     } finally {

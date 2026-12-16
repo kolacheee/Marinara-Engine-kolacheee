@@ -14,6 +14,8 @@ export interface Overworld3dOptions {
   night?: boolean;
   /** Tilt-shift blur on (default true). */
   hq?: boolean;
+  /** Detail tier: "low" (no blur, half the trees, smaller shadows), "high", or "auto" (default: low on weak devices). */
+  detail?: "low" | "high" | "auto";
   /** Camera distance and pitch (degrees). */
   distance?: number;
   pitch?: number;

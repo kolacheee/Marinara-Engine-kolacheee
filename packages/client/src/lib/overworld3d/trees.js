@@ -115,7 +115,7 @@ export async function build(W, o) {
   const F = new Forest(), season = o.season, winter = season === 3;
   const VAR = 6;
   // modern maps: houses are small, so trees are too (and stand closer)
-  const fam = W.data?.family, TS = fam === 'modern' || fam === 'scifi' ? .58 : 1, SP = fam === 'modern' || fam === 'scifi' ? .7 : 1;
+  const fam = W.data?.family, TS = fam === 'modern' || fam === 'scifi' ? .58 : 1, SP = (fam === 'modern' || fam === 'scifi' ? .7 : 1) * (W.low ? 1.35 : 1);   // the low detail tier: about half the trees
   woodLook(W); const lookOf = W.woodLookName || W.lookName;   // the woods' warped edge, the one the forest floor wears
   const geo = {
     broadleaf: (v) => () => broadleaf(1000 + v, winter), autumn: (v) => () => broadleaf(2000 + v, winter), conifer: (v) => () => conifer(3000 + v, winter),
