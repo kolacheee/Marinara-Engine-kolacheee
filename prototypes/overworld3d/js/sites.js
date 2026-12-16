@@ -96,6 +96,12 @@ export function build(W, K, winter) {
   }
   // caves by their look: ice, crystal and lava caves dress their mouths (the mouth itself is props.js caveMouth)
   for (const c of W.caves) { const n = (c.name || '').toLowerCase(), f = new Frame(c.x, W.heightAt(c.x, c.z) - .1, c.z, c.ang), r = rng(strSeed(c.id + 'dress'));
+    // a cave in open ground sits in a raised knoll: crown it with a tor of rock and let boulders spill down its flanks
+    // and out over the grass, so the hill reads as a rock outcrop rather than a turf dome
+    if (c.knoll) { const rock = STY.styleOf(W.data.family) === 'scrap' ? 'concrete_dark' : 'towerstone', at = (lx, lz) => { const ca = Math.cos(c.ang), sa = Math.sin(c.ang), wx = c.x + lx * ca + lz * sa, wz = c.z - lx * sa + lz * ca; return W.heightAt(wx, wz) - (W.heightAt(c.x, c.z) - .1); };
+      for (let i = 0; i < 5; i++) { const lx = (r() - .5) * 1.3, lz = -.6 - r() * .6, s = .3 + r() * .22; blob(K, f, rock, s, lx, at(lx, lz) + s * .05, lz, 1.1, .9 + r() * .6, 1, r); }
+      for (let i = 0; i < 9; i++) { const a = r() * 6.28, d = 1.2 + r() * 1.3, lx = Math.cos(a) * d * 1.1, lz = -1.0 + Math.sin(a) * d; if (lz > .1 && Math.abs(lx) < .7) continue; const s = .1 + r() * .18; blob(K, f, rock, s, lx, at(lx, lz) + s * .1, lz, 1.2, .8, 1, r); }
+      for (let i = 0; i < 7; i++) { const lx = (r() - .5) * 2.6, lz = .4 + r() * 1.4, s = .05 + r() * .08; blob(K, f, rock, s, lx, at(lx, lz), lz, 1.3, .6, 1.1, r); } }
     if (/\b(ice|icy|frozen|glacier)\b/.test(n)) caveIce(K, f, r); else if (/\b(crystal|crystals|crystalline|geode)\b/.test(n)) caveCrystal(K, f, r); else if (/\b(lava|magma|volcanic|volcano|molten)\b/.test(n)) caveLava(K, f, r); }
 }
 function shells(K, f, r) {
