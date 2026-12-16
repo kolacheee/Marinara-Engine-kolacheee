@@ -88,7 +88,7 @@ export function build(W, K, winter) {
     const old = s.fam === 'medieval' || s.fam === 'eastern', east = s.fam === 'eastern';
     switch (s.kind) {
       case 'crypt': if (east) tomb(K, f, r, winter); else if (old) graveyard(K, f, r, roof); else bunker(K, f, r); break;
-      case 'barrow': barrow(K, f, r, winter, old ? 'roof_thatch#7a9a48' : 'rubble#8a7458'); break;
+      case 'barrow': barrow(K, f, r, winter, (lx, lz) => W.heightAt(s.x + lx * Math.cos(s.rot) + lz * Math.sin(s.rot), s.z - lx * Math.sin(s.rot) + lz * Math.cos(s.rot)) - (W.heightAt(s.x, s.z) - .04)); break;
       case 'ruins': if (east) temple(K, f, r, winter); else if (old) abbey(K, f, r); else shells(K, f, r); break;
       case 'temple': if (east) temple(K, f, r, winter); else abbey(K, f, r); break;
       case 'keep': if (east) eFort(K, f, r, winter); else if (s.fam === 'scrap') bunker(K, f, r); else keep(K, f, r, roof); break;
@@ -244,14 +244,15 @@ function portal(K, f, r) {
 }
 
 // ---- a barrow: a long grass mound in a kerb of stones, a stone portal at its end, two standing stones
-function barrow(K, f, r, winter, turf) {
-  for (let i = 0; i < 26; i++) { const a = i / 26 * 6.28; if (Math.abs(a - Math.PI / 2) < .2) continue; blob(K, f, 'towerstone', .07 + r() * .03, Math.cos(a) * .68, .02, -.1 + Math.sin(a) * 1.18, 1, 1.1, 1, r); }
+function barrow(K, f, r, winter, gy) {   // gy(lx, lz): the ground's height there, in the frame (each stone sits on it)
+  for (let i = 0; i < 26; i++) { const a = i / 26 * 6.28; if (Math.abs(a - Math.PI / 2) < .2) continue; const x = Math.cos(a) * .76, z = -.1 + Math.sin(a) * 1.27, sz = .07 + r() * .03; blob(K, f, 'towerstone', sz, x, gy(x, z) + sz * .3, z, 1, 1.1, 1, r); }
   // the portal: two uprights and a capstone, a dark way in, a forecourt of flat slabs
-  for (const sx of [-1, 1]) box(K, f, 'towerstone', .14, .42, .12, sx * .2, 0, .98);
-  box(K, f, 'towerstone', .6, .1, .2, 0, .42, .98); box(K, f, '#07060a', .26, .4, .1, 0, 0, .94);
-  for (let i = 0; i < 4; i++) box(K, f, 'stone_big', .22, .015, .2, (i % 2 - .5) * .24, 0, 1.35 + Math.floor(i / 2) * .22, r() * .3);
-  for (const [x, z, h] of [[-.75, 1.2, .7], [.8, 1.0, .55]]) { const s = new THREE.BoxGeometry(.13, h, .09); s.translate(0, h / 2, 0); s.rotateZ((r() - .5) * .2); s.translate(x, 0, z); K.push('towerstone', f.apply(s)); }
-  deadTree(K, f, -.5, -1.3, r, .6);
+  const py = gy(0, 1.0) - .05;
+  for (const sx of [-1, 1]) box(K, f, 'towerstone', .14, .47, .12, sx * .2, py, .98);
+  box(K, f, 'towerstone', .6, .1, .2, 0, py + .47, .98); box(K, f, '#07060a', .26, .45, .1, 0, py, .94);
+  for (let i = 0; i < 4; i++) { const x = (i % 2 - .5) * .24, z = 1.35 + Math.floor(i / 2) * .22; box(K, f, 'stone_big', .22, .03, .2, x, gy(x, z) - .02, z, r() * .3); }
+  for (const [x, z, h] of [[-.75, 1.2, .7], [.8, 1.0, .55]]) { const s = new THREE.BoxGeometry(.13, h + .08, .09); s.translate(0, (h + .08) / 2 - .08, 0); s.rotateZ((r() - .5) * .2); s.translate(x, gy(x, z), z); K.push('towerstone', f.apply(s)); }
+  deadTree(K, f.sub(0, gy(-.5, -1.3) - .03, 0, 0), -.5, -1.3, r, .6);
 }
 
 // ---- medieval: a fallen keep (curtain wall with round corner towers, one stretch thrown down, a gatehouse, the
