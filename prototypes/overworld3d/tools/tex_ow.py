@@ -400,13 +400,13 @@ _I.fromarray(courses(64, (196, 188, 172), bw=10, bh=5, var=.05)).save(f'{OUT}/m/
 def thatch(seed, W=64, H=64, ch=4):
     r = np.random.RandomState(seed)
     R = np.array([(92, 74, 46), (120, 98, 62), (146, 120, 78), (166, 138, 90), (184, 156, 102), (200, 174, 118), (216, 194, 140)], float)
-    grey = np.array([150, 144, 124], float)
+    grey = np.array([128, 120, 102], float)
     wn = vnoise(seed + 3, 4, W)[:H, :W]
     tone = np.zeros((H, W)); rows = H // ch; PROF = [-.5, -.1, .25, .6]
     for row in range(rows):
         y0 = row * ch; bx = r.randint(6)
         while bx < W + 6:                                          # bundles 4-8 texels wide with their own tone
-            bw = r.randint(4, 9); bt = 3 + r.choice([-.5, 0, 0, .3, .6])
+            bw = r.randint(4, 9); bt = 2.0 + r.choice([-.5, 0, 0, .3, .6])
             for x in range(bx, bx + bw):
                 st = bt + r.choice([-1, -.6, -.2, .2, .6, 1])   # each strand a shade of its own, top to bottom
                 for y in range(ch):
@@ -423,6 +423,6 @@ def thatch(seed, W=64, H=64, ch=4):
     k = np.clip(np.round(tone), 0, 6).astype(int); im = R[k]
     a = (np.clip((wn - .5) * 1.2, 0, .35))[..., None]
     im = im * (1 - a) + (im * .6 + grey * .4) * a
-    im = im * .86 + im.mean(axis=2, keepdims=True) * .14          # soft: a little of the saturation out
+    im = (im * .86 + im.mean(axis=2, keepdims=True) * .14) * .84   # soft: a little of the saturation out; weathered darker so it holds up in full sun
     return np.clip(im, 0, 255).astype(np.uint8)
 _I.fromarray(thatch(71)).save(f'{OUT}/m/roof_thatch.png')

@@ -154,7 +154,7 @@ export function buildTerrain(W, G, opts = {}) {
       // crater fields: cracked earth and drifts of ash between the pits, the pits themselves burnt black-brown with a
       // ragged pixel edge (depth in the bowl, broken by noise), so the field reads as blasted ground, not a dark mask
       if (look == uCrat) { float cd = (texture(tCrat, tp / uSize).r * 255. - 128.) / 400., cn = vn(tp * 1.3 + 4.), cs = cd + (cn - .5) * .07 + (h21(tp * 16. + 5.) - .5) * .035;
-        layer = cs > .15 ? uScorch : cs > .07 || vn(tp * .45 + 8.) + (cn - .5) * .3 > .58 ? uAsh : uCracked; }
+        layer = cs > .15 ? uScorch : cs > .05 || vn(tp * 1.1 + 8.) + (cn - .5) * .3 > .8 ? uAsh : uCracked; }   // ash in the pits' throats and on their thrown-up rims, a few small drifts between (no broad dark mask)
       // fields: each farmland cell two or three plots of its own crop, rows turned per plot, a worn margin between
       if (look == uFarm) {
         vec2 c = floor(tp / 4.), f = fract(tp / 4.);
