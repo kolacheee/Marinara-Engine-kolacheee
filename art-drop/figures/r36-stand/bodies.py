@@ -759,6 +759,8 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
             bk = colour_body(pr['back'], {**pal, **pr.get('pal', {})}); m = (img[..., 3] == 0) & (bk[..., 3] > 0)
             if pr['kind'] == 'chair' and d == 'front':   # QC r41: push handles behind the head poked out beside the hair
                 m[:npx[1]+S] = False                      # like headphones; seen from the front they hide behind head and hair
+            if pr['kind'] == 'chair' and d == 'side':
+                m[:npx[1]+5*S] = False     # (re-QC 12-16: see the front layer below)
             if pr['kind'] == 'chair' and d == 'front':
                 # QC sweep 12-16: in the push frames the arms hide the backrest posts, so the push-handle grips were left
                 # floating beside the shoulders (and came and went between frames). Small pieces of the chair's back
@@ -1001,12 +1003,17 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
             sk = bm == 1
             m &= sk | ((bm == 9) & ndi.binary_dilation(sk, np.ones((3, 3))) & ~ndi.binary_dilation(np.isin(bm, (3, 4, 5, 6, 7, 8)), np.ones((3, 3))))
         if pr['kind'] == 'chair' and d == 'side':
+            # re-QC 12-16: the drawn push handle sits at a different height in every push frame (or is missing), so it
+            # flickered behind the head; in profile the chair now stops at the backrest top, the same row in every frame
+            m[:npx[1]+5*S] = False
+        if pr['kind'] == 'chair' and d == 'side':
             # pin r41 'dress is somehow getting layered over the wheelchair': the 3D masks call a chair pixel 'front' only
             # where it is nearer than the 3D mannequin, but the drawn lap and skirt reach past the mannequin, so the near
             # wheel and frame went behind them. Seen in profile the person sits between the two side frames: the near
             # frame and wheel (and the far one, which lies right behind it) are all in front of the body.
             bkc = colour_body(pr['back'], {**pal, **pr.get('pal', {})}); bk = (bkc[..., 3] > 0) & ~m
             if bk.any(): fr = np.where(bk[..., None], bkc, fr); m = m | bk
+            m[:npx[1]+5*S] = False
         if pr['kind'] == 'chair' and d != 'back':    # hands and bare forearms on the rims stay in front of the chair
             # (not seen from behind: there the arms are behind the backrest, pin r41 'arms phase through wheelchair')
             bm = np.zeros(m.shape, np.uint8); bm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]; m &= ~(bm == 1)
