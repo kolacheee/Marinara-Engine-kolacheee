@@ -1,0 +1,102 @@
+// ──────────────────────────────────────────────
+// The world as the 3D Overworld (client lib/overworld3d) builds it: each cell's ground look and whether it is
+// water, the places, ways, rivers and lost places, and a ring of the land past the map's edge
+// (worldBeyondGround) for the scene's border. Plain JSON, so it can be cached or sent to a worker.
+// ──────────────────────────────────────────────
+import { worldKitArtFamily } from "./art-family.js";
+import type { WorldPlace } from "./compile.js";
+import { worldBeyondGround } from "./beyond.js";
+import type { GameWorld } from "./game-world.js";
+import { worldHistory } from "./history.js";
+import { worldGroundCells, worldGroundLooks, type WorldGroundLook } from "./overworld.js";
+import { worldSites } from "./sites.js";
+
+/** Cells of the land past the edge the scene draws on every side. */
+export const WORLD_OVERWORLD_3D_PAD = 3;
+
+export type WorldOverworld3dPlace = Pick<
+  WorldPlace,
+  "id" | "name" | "at" | "layer" | "depth" | "parentId" | "size" | "rank" | "prosperity" | "tags" | "culture"
+> & {
+  /** A dungeon site (worldSites). */
+  site: boolean;
+};
+
+export interface WorldOverworld3dData {
+  /** The kit's id: the scene keys a few looks on it (cyberpunk, space). */
+  kit: string;
+  /** The kit's art family (worldKitArtFamily): the building style. */
+  family?: string;
+  seed: number;
+  width: number;
+  height: number;
+  /** Each cell's ground look and whether it is water, row by row. */
+  look: WorldGroundLook[];
+  wet: number[];
+  /** The land past the edge: a ring `pad` cells wide, as a grid of (width + 2 pad) x (height + 2 pad). */
+  beyond: { pad: number; look: WorldGroundLook[]; wet: number[] };
+  places: WorldOverworld3dPlace[];
+  links: GameWorld["world"]["links"];
+  rivers: NonNullable<GameWorld["world"]["rivers"]>;
+  /** Where lost places stood (worldHistory). */
+  lost: { at: { x: number; y: number } }[];
+  startId?: string;
+}
+
+/** The world as the 3D Overworld builds it; see the top of this file. */
+export function worldOverworld3dData(game: GameWorld): WorldOverworld3dData {
+  const { kit, world } = game;
+  const looks = worldGroundLooks(game);
+  const isWater = world.terrain.map(
+    (id) => (kit.terrain?.find((entry) => entry.id === id)?.kind ?? "open") === "water",
+  );
+  const cells = worldGroundCells(world);
+  const sites = new Set(worldSites(game).map((place) => place.id));
+  let lost: { at: { x: number; y: number } }[] = [];
+  try {
+    lost = worldHistory(game).lost.map((each) => ({ at: each.at }));
+  } catch {
+    // a world whose history cannot be told still has its land
+  }
+  // the ring past the edge, cut from the Engine's own land past the edge (the same the 2D map drew)
+  const far = worldBeyondGround(game);
+  const pad = Math.min(WORLD_OVERWORLD_3D_PAD, far.pad);
+  const ringW = world.width + 2 * pad;
+  const ringH = world.height + 2 * pad;
+  const ringLook: WorldGroundLook[] = [];
+  const ringWet: number[] = [];
+  for (let y = 0; y < ringH; y++)
+    for (let x = 0; x < ringW; x++) {
+      const cell = far.cells[(y - pad + far.pad) * far.width + (x - pad + far.pad)]!;
+      ringLook.push(looks[cell] ?? looks[0]!);
+      ringWet.push(isWater[cell] ? 1 : 0);
+    }
+  return {
+    kit: kit.id ?? "",
+    family: worldKitArtFamily(kit),
+    seed: world.seed,
+    width: world.width,
+    height: world.height,
+    look: Array.from(cells, (cell) => looks[cell]!),
+    wet: Array.from(cells, (cell) => (isWater[cell] ? 1 : 0)),
+    beyond: { pad, look: ringLook, wet: ringWet },
+    places: world.places.map((place) => ({
+      id: place.id,
+      name: place.name,
+      at: place.at,
+      layer: place.layer,
+      depth: place.depth,
+      parentId: place.parentId,
+      size: place.size,
+      rank: place.rank,
+      prosperity: place.prosperity,
+      tags: place.tags,
+      site: sites.has(place.id),
+      culture: place.culture,
+    })),
+    links: world.links,
+    rivers: world.rivers ?? [],
+    lost,
+    startId: world.startId,
+  };
+}

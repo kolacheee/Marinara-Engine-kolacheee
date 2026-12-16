@@ -48,9 +48,9 @@ export function plan(W) {
   const ok = (x, z, r) => { for (let a = 0; a < 6.28; a += .785) for (const q of [0, r * .6, r]) { const px = x + Math.cos(a) * q, pz = z + Math.sin(a) * q;
       if (W.isWater(px, pz) || W.lookName(px, pz) === 'mountains' || W.riverDist(px, pz) < .4) return false; }
     return W.roadDist(x, z) > r + .2 && ownD(x, z) >= 5 && !W.isTaken(x, z, r) && !W.caves.some((c) => Math.hypot(c.x - x, c.z - z) < r + 2); };
-  const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null, gal = Q?.get('sites') === 'gallery';
+  const gal = W.opts?.gallery;   // [x, y]: every kind in a grid around that cell (debug)
   let list = W.data.places.filter((q) => q.site && !W.caves.some((c) => c.id === q.id)).map((p) => ({ p, kind: kindOf(p.name.toLowerCase(), fam) }));
-  if (gal) { const [gx, gz] = W.cellPos(+Q.get('x'), +Q.get('y')); list = KINDS.map((kind, i) => ({ p: { id: 'g' + i, name: kind, at: null }, kind, near: [gx + (i % 5 - 2) * 4.2, gz + (Math.floor(i / 5) - 1) * 4.2] })); }
+  if (gal) { const [gx, gz] = W.cellPos(gal[0], gal[1]); list = KINDS.map((kind, i) => ({ p: { id: 'g' + i, name: kind, at: null }, kind, near: [gx + (i % 5 - 2) * 4.2, gz + (Math.floor(i / 5) - 1) * 4.2] })); }
   for (const { p, kind, near } of list) {
     const R = RAD[kind];
     let [x, z] = near || W.cellPos(p.at.x, p.at.y), found = !near && ok(x, z, R);

@@ -24,9 +24,11 @@ export function buildWorldMap(data) {
   const UW = GW * C, UH = GH * C;                                 // world size in units
   const NW = UW * S, NH = UH * S;                                 // samples
   const at = (x, y) => Math.max(0, Math.min(data.height - 1, y)) * data.width + Math.max(0, Math.min(data.width - 1, x));
-  // ---- cells (padded: past the edge the border cell repeats, so land and sea run on)
+  // ---- cells (padded: past the edge the Engine's land past the edge (data.beyond), else the border cell repeats)
   const cellLook = new Uint8Array(GW * GH), cellWet = new Uint8Array(GW * GH);
+  const B = data.beyond?.pad === PAD ? data.beyond : null;
   for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    if (B) { const j = y * GW + x; cellLook[j] = LID[B.look[j]] ?? 0; cellWet[j] = B.wet[j]; continue; }
     const i = at(x - PAD, y - PAD); cellLook[y * GW + x] = LID[data.look[i]] ?? 0; cellWet[y * GW + x] = data.wet[i];
   }
   const cl = (cx, cy) => cellLook[Math.max(0, Math.min(GH - 1, cy)) * GW + Math.max(0, Math.min(GW - 1, cx))];

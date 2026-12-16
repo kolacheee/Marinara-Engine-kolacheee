@@ -4,7 +4,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 
 export default tseslint.config(
   // HD-2D towns (fork): the town generator is plain JavaScript ported as it is from the prototype.
-  { ignores: ["dist/**", "public/**", "src/lib/hd2d/**"] },
+  { ignores: ["dist/**", "public/**", "src/lib/hd2d/**", "src/lib/overworld3d/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

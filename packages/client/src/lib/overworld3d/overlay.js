@@ -1,6 +1,6 @@
 // Map overlay: place names (HTML plates projected from 3D, sized by rank, region names when zoomed out) and the party
-// marker (a standard with a pennant, a turning crystal and a pulsing ground ring). URL: labels=0 hides names,
-// party=x,y puts the party on a map cell (default: the start place's settlement, by its south entry).
+// marker (a standard with a pennant, a turning crystal and a pulsing ground ring). labels: false hides names,
+// party [x, y] puts the party on a map cell (default: the start place's settlement, on its square).
 import * as THREE from 'three';
 import { styleOf } from './styles.js';
 
@@ -26,11 +26,11 @@ export function nameOf(name, id, fam) {
   return a[h % a.length] + b[(h >>> 8) % b.length];
 }
 
-export function build(W, { scene, P, Q, space }) {
+export function build(W, { scene, P, host, labels: show = true, party = null, space }) {
   const fam = space ? 'space' : styleOf(W.data.family), [ink, bg, edge] = PLATE[fam] || PLATE.medieval, font = FONTS[fam] || FONTS.medieval;
   const root = document.createElement('div');
-  root.style.cssText = 'position:fixed;inset:0;pointer-events:none;overflow:hidden;';
-  document.body.appendChild(root);
+  root.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden;';
+  host.appendChild(root);
   const css = document.createElement('style');
   css.textContent = `.owl{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-family:${font};color:${ink};background:${bg};
     border:1px solid ${edge};border-radius:2px;padding:1px 7px 2px;letter-spacing:.04em;text-shadow:0 1px 0 rgba(0,0,0,.6);box-shadow:0 2px 6px rgba(0,0,0,.35)}
@@ -38,9 +38,8 @@ export function build(W, { scene, P, Q, space }) {
     .owl .t{position:absolute;left:50%;bottom:-5px;width:0;height:0;border:4px solid transparent;border-top-color:${edge};border-bottom:0;transform:translateX(-50%)}
     .owg{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-family:${font};font-style:italic;color:${ink};opacity:.82;
     letter-spacing:.32em;text-transform:uppercase;text-shadow:0 0 6px rgba(0,0,0,.85),0 1px 2px rgba(0,0,0,.9)}`;
-  document.head.appendChild(css);
+  root.appendChild(css);
   const labels = [];
-  const show = Q.get('labels') !== '0';
   if (show) {
     const pts = space ? W.data.places.filter((p) => !p.site && p.depth === Math.max(...W.data.places.filter((q) => !q.site).map((q) => q.depth)))
       .map((p) => { const [x, z] = W.cellPos(p.at.x, p.at.y); return { name: p.name, id: p.id, x, y: 2.6, z, rank: p.rank ?? 1 }; })
@@ -64,7 +63,7 @@ export function build(W, { scene, P, Q, space }) {
   // ---- party marker
   const g = new THREE.Group();
   let px, pz;
-  if (Q.has('party')) { const [a, b] = Q.get('party').split(',').map(Number); [px, pz] = W.cellPos(a, b); }
+  if (party) [px, pz] = W.cellPos(party[0], party[1]);
   else {
     const st = W.data.places.find((p) => p.id === W.data.startId), s = (W.settlements || []).find((q) => q.id === st?.id) || (W.settlements || [])[0];
     if (s?.plan) [px, pz] = s.plan.M;   // in a town the party stands on its square
@@ -84,13 +83,14 @@ export function build(W, { scene, P, Q, space }) {
     ring.rotation.x = -Math.PI / 2; ring.position.y = .03;
     const base = new THREE.Mesh(new THREE.CylinderGeometry(.16, .2, .06, 8), new THREE.MeshStandardMaterial({ color: 0x7a7066, roughness: .9 })); base.position.y = .03;
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, 1.3, 6), new THREE.MeshBasicMaterial({ color: 0xffe0a0, transparent: true, opacity: .55, depthWrite: false })); beam.position.y = .65;
-    if (space) g.add(gem); else { if (Q.has('party')) g.add(pole, flag, base); else g.add(beam); g.add(gem, ring); } g.position.set(px, gy, pz); g.scale.setScalar(1.4); scene.add(g);
+    if (space) g.add(gem); else { if (party) g.add(pole, flag, base); else g.add(beam); g.add(gem, ring); } g.position.set(px, gy, pz); g.scale.setScalar(1.4); scene.add(g);
     marker = { flag, gem, ring, base: flag.geometry.attributes.position.array.slice() };
   }
 
   const v = new THREE.Vector3();
   return {
     group: null,
+    dispose() { root.remove(); },
     tick(t, cam) {
       if (marker) {
         marker.gem.rotation.y = t * 1.6; marker.gem.position.y = 1.45 + Math.sin(t * 2.2) * .06;
@@ -98,7 +98,7 @@ export function build(W, { scene, P, Q, space }) {
         const a = marker.flag.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const x0 = marker.base[i * 3]; a.setZ(i, Math.sin(t * 5 + x0 * 9) * .04 * (x0 + .21)); } a.needsUpdate = true;
       }
       if (!labels.length) return;
-      const w = innerWidth, h = innerHeight, d = P.d;
+      const w = host.clientWidth, h = host.clientHeight, d = P.d;
       for (const L of labels) {
         const on = d >= L.min && d <= L.max; if (!on) { L.el.style.display = 'none'; continue; }
         v.copy(L.v).project(cam); if (v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1) { L.el.style.display = 'none'; continue; }

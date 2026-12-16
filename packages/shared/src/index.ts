@@ -99,6 +99,7 @@ export * from "./features/world/earth-sample.js";
 export * from "./features/world/earth-history.js";
 export * from "./features/world/earth-news.js";
 export * from "./features/world/beyond.js";
+export * from "./features/world/overworld3d.js";
 export * from "./features/world/world-travel.js";
 export * from "./features/world/ledger.js";
 export * from "./features/world/engine.js";
