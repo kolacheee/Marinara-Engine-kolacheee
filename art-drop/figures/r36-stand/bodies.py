@@ -859,10 +859,21 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
             # pin r43 (dwarf-d2 walk, 'weird neck'): some side sheets kept the guide mannequin's chin, a skin ledge 2-3 px
             # out in front of the throat just under the pivot. In profile the throat is the head's own drawn edge: body
             # skin or outline in front of it, joined to it, in the first rows under the jaw, goes
-            for r in range(npx[1]-2*S, min(img.shape[0], npx[1]+6*S)):
+            xe = ol_ = None
+            for r in range(npx[1]-2*S, min(img.shape[0], npx[1]+12*S)):
                 xs = np.nonzero(hm[r, npx[0]:npx[0]+12*S])[0]
-                if not len(xs) or not (hcw[r, npx[0]:npx[0]+12*S] == 1).any(): continue
-                x = npx[0]+xs.max()+1
+                if len(xs) and (hcw[r, npx[0]:npx[0]+12*S] == 1).any():
+                    xe = npx[0]+xs.max(); ol_ = img[r, xe].copy() if hcw[r, xe] == 9 else ol_
+                    x = xe+1
+                elif xe is not None and r > npx[1]:
+                    # (pin r43b, dwarf-d1 walk) under the head's drawn neck the body's neck runs on to the collar and
+                    # bulges out past the throat line: it keeps the throat line (outline at the head's last edge) down
+                    # to the first cloth in the row
+                    if np.isin(fmw[r, npx[0]-4*S:xe+1], (0, 1, 9), invert=True).any(): break
+                    if fmw[r, xe] not in (1, 9) or img[r, xe, 3] == 0: continue
+                    if ol_ is not None: img[r, xe] = ol_
+                    x = xe+1
+                else: continue
                 while x < img.shape[1] and not hm[r, x] and img[r, x, 3] > 0 and fmw[r, x] in (1, 9): img[r, x] = 0; x += 1
         if d == 'side':
             # side view: where the widened neck meets the body's nape/trapezius the back edge was left as bare light skin
