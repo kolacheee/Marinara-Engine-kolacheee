@@ -471,6 +471,65 @@ def load_prop(path, name, kind):
         out.append(dict(back=lay(bk), front=lay(fr), cut=cut, kind=kind, n=int(p.sum())))
     return out, dr
 
+def straight_neck(img, npx):
+    """front view, last word on the neck (pin r43 o6 'strange neck artifact'): between the jaw and the collar each side
+    edge of the neck that borders AIR is set to one straight column (the median edge of the lower neck rows) with an S px
+    outline: bulges are cut back, notches filled. Sides that border hair or cloth are left alone. Colour based, on the
+    finished frame, so it cannot disagree with how the head, face and body layers were joined."""
+    H, W = img.shape[:2]; cx = npx[0]
+    c = img[..., :3].astype(int); R, G, B = c[..., 0], c[..., 1], c[..., 2]; al = img[..., 3] > 0
+    skin = al & (R > G) & (G > B) & (R-B >= 40) & (R+G+B >= 200) & (B >= .35*R)
+    dark = al & (R+G+B < 200)
+    def span(r):
+        if not skin[r, cx]: return None
+        a = cx
+        while a-1 >= 0 and skin[r, a-1]: a -= 1
+        b = cx
+        while b+1 < W and skin[r, b+1]: b += 1
+        return a, b
+    sp = []
+    for r in range(npx[1]-2*S, min(H-1, npx[1]+24*S)):
+        ab = span(r)
+        if ab is None:
+            if sp: break                     # the collar (or a tie) reaches the neck's middle
+            continue
+        sp.append((r, ab))
+    if len(sp) < 4*S: return img
+    low = sp[len(sp)//2:]
+    w0 = np.median([b-a for _, (a, b) in low])
+    aT0 = np.median([a for _, (a, b) in low]); bT0 = np.median([b for _, (a, b) in low])
+    k = 0
+    for i, (r, (a, b)) in enumerate(sp):     # jaw rows above: wider than the neck on BOTH sides (a bulge is one side)
+        if a < aT0-S and b > bT0+S: k = i+1
+    neck = sp[k:-S]                        # the last rows carry the collar's own top outline: leave them
+    if len(neck) < 2*S: return img
+    low = neck[len(neck)//2:]
+    ocs = {}
+    for side in (-1, 1):
+        for r, (a, b) in reversed(neck):
+            x = (a if side < 0 else b)+side
+            if dark[r, x]: ocs[side] = img[r, x].copy(); break
+    if not ocs: return img
+    for side in (-1, 1):
+        eT = int(np.median([(a if side < 0 else b) for _, (a, b) in low]))
+        oc = ocs.get(side, ocs.get(-side))
+        for r, (a, b) in neck:
+            e = a if side < 0 else b
+            # what lies outward of the drawn edge: skin/dark run, then it must reach air within 4S (else hair/cloth: skip)
+            x = e+side
+            while 0 <= x < W and (dark[r, x] or skin[r, x]) and abs(x-e) <= S+1: x += side
+            if not (0 <= x < W) or al[r, x]: continue
+            end = x                           # first air pixel outward
+            inner = img[r, e].copy()
+            if side*(e-eT) < 0:               # notch: skin out to the target edge
+                for xx in range(e+side, eT+side, side): img[r, xx] = inner
+            for xx in range(eT+side, end, side):
+                img[r, xx] = oc if abs(xx-eT) <= S else 0
+            for j in range(1, S+1):           # outline S px wide
+                xx = eT+side*j
+                if 0 <= xx < W: img[r, xx] = oc
+    return img
+
 def neck_tidy(img, npx, pal):
     """under the chin (pins r39 on the tall/curvy walks): where the drawn neck meets the body's neck single dark
     pixels are left on the throat (a fleck between skin on both sides) and the outline grows a short spike that
@@ -823,6 +882,7 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
             if not kill.any(): break
             img[kill] = 0
     if d != 'back': img = neck_tidy(img, npx, pal)
+    if d == 'front' and head.get('_neck'): img = straight_neck(img, npx)
     # one connected figure: specks that touch nothing go
     al = img[..., 3] > 0; lab, n = ndi.label(al, structure=np.ones((3, 3)))
     if n > 1:
