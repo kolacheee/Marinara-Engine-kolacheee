@@ -97,11 +97,16 @@ function resample(P, step) {
   return out;
 }
 export function walls(W, s, K, o) {
-  const P = resample(outline(W, s, .32, !!o.style?.squareWalls), .25), F = new Frame(0, o.y0, 0, 0), n = P.length;
+  const P = resample(o.ring ? o.ring : outline(W, s, .32, !!o.style?.squareWalls), .25), F = new Frame(0, o.y0, 0, 0), n = P.length;
   if (n < 8) return;
-  // gates: where a main street crosses the wall
+  // gates: where a main street crosses the wall (a town from its HD-2D plan: the plan's own gates, and where a way comes in)
   const gates = [];
-  for (const st of s.plan.streets) { if (!st.main) continue; const end = st.pts[st.pts.length - 1];
+  const gateNear = (x, z, lim) => { let bi = -1, bd = lim; P.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - z); if (d < bd) { bd = d; bi = i; } }); if (bi >= 0 && !gates.some((g) => Math.min(Math.abs(g - bi), n - Math.abs(g - bi)) < 6)) gates.push(bi); };
+  for (const [x, z] of o.gatesAt || []) gateNear(x, z, 1);
+  // a way that crosses the wall gets a gate where it crosses (inside: ray test against the ring)
+  const inRing = (x, z) => { let c = false; for (let i = 0, j = n - 1; i < n; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+  if (o.ring) for (const r of W.roads) for (let i = 0; i < r.pts.length - 1; i++) { const [ax, az] = r.pts[i], [bx, bz] = r.pts[i + 1]; if (inRing(ax, az) !== inRing(bx, bz)) gateNear((ax + bx) / 2, (az + bz) / 2, .6); }
+  if (!o.ring) for (const st of s.plan.streets) { if (!st.main) continue; const end = st.pts[st.pts.length - 1];
     let bi = -1, bd = 9; P.forEach((p, i) => { const d = Math.hypot(p[0] - end[0], p[1] - end[1]); if (d < bd) { bd = d; bi = i; } });
     // walking in from the street's outer end, the first place it meets the wall (where it crosses, not where it runs alongside)
     walk: for (let j = st.pts.length - 1; j > 0; j--) { const [ax, az] = st.pts[j], [bx, bz] = st.pts[j - 1], L = Math.hypot(bx - ax, bz - az);
@@ -109,7 +114,7 @@ export function walls(W, s, K, o) {
         let ci = -1, cd = 9; P.forEach((p, i) => { const d = Math.hypot(p[0] - qx, p[1] - qz); if (d < cd) { cd = d; ci = i; } });
         if (cd < .3) { bi = ci; bd = cd; break walk; } } }
     if (bi >= 0 && bd < 1.2 && !gates.some((g) => Math.min(Math.abs(g - bi), n - Math.abs(g - bi)) < 6)) gates.push(bi); }
-  s._gates = gates.map((g) => P[g]);
+  s._gates = gates.map((g) => P[g]); if (o.ring) console.log("walls", s.name, "ring", n, "gates", gates.length, "plan gates", (o.gatesAt || []).length);
   const nearGate = (i) => gates.some((g) => Math.min(Math.abs(g - i), n - Math.abs(g - i)) <= 2);
   if (o.style?.walls) return o.style.walls(W, s, K, o, P, gates, nearGate);
   const wh = o.rank >= 3 ? .62 : .48, th = .15, key = o.rank >= 3 ? 'wallstone' : 'towerstone';

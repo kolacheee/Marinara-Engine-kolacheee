@@ -8,6 +8,7 @@ import { hash2, vnoise, rng, strSeed } from './noise.js';
 import { Kit, Frame, box, gable, hip, cyl, spire, windows, matFor } from './kit.js';
 import * as decor from './decor.js';
 import { STYLES, styleOf } from './styles.js';
+import { planOf, fitPlan, PK } from './townplan.js';
 
 const PLASTER = ['plaster_cream', 'plaster_white', 'plaster_ochre', 'plaster_rose'];
 
@@ -16,10 +17,36 @@ export function prepare(W) {
   W.street = new Float32Array(W.NW * W.NH).fill(9);
   // spots claimed by models outside footprints (mills, towers, lighthouses...): later props keep clear
   W.taken = []; W.isTaken = (x, z, r = 0) => W.taken.some(([a, b, q]) => Math.hypot(a - x, b - z) < q + r);
+  // one town plan: a settlement whose game opens it as an HD-2D town is built from that town's own plan
+  // (W.townPlans: made ahead, in a worker; else here)
+  const specs = new Map((W.data.places || []).filter((p) => p.town).map((p) => [p.id, p.town]));
+  for (const s of W.settlements) { const spec = specs.get(s.id); if (!spec || !s.units.length || s.ruined) continue;
+    try { s.cp = W.townPlans?.get(s.id) || planOf(spec); } catch (err) { console.warn('town plan', s.name, err); } }
   for (const s of W.settlements) if (s.units.length) planOne(W, s);
 }
 
+// a town from its HD-2D plan claims the ground its plan covers (free land next to its footprint), levelled like the rest
+function growToPlan(W, s) {
+  const tf = s.tf = fitPlan(W, s, s.cp), cp = s.cp, add = [];
+  let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+  for (const [px, py] of [[0, 0], [cp.w, 0], [0, cp.h], [cp.w, cp.h]]) { const [x, z] = tf.to(px, py); x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
+  for (let uz = Math.max(1, Math.floor(z0)); uz <= Math.min(W.UH - 2, Math.floor(z1)); uz++) for (let ux = Math.max(1, Math.floor(x0)); ux <= Math.min(W.UW - 2, Math.floor(x1)); ux++) {
+    const k = uz * W.UW + ux; if (W.own[k] >= 0) continue;
+    let n = 0; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const [px, py] = tf.from(ux + (i + .5) / 4, uz + (j + .5) / 4), a = Math.floor(px), b = Math.floor(py);
+      if (a >= 0 && b >= 0 && a < cp.w && b < cp.h) { const v = cp.k[b * cp.w + a]; if (v !== PK.OPEN && v !== PK.WATER) n++; } }
+    if (n < 6 || W.isWater(ux + .5, uz + .5) || W.riverDist(ux + .5, uz + .5) < .6) continue;
+    add.push([ux, uz]); }
+  if (!add.length) return;
+  for (const [ux, uz] of add) { W.own[uz * W.UW + ux] = s.index; s.units.push([ux, uz]); }
+  // level the new ground to the town's (soft edge, as the world map levels every footprint)
+  const NW = W.NW, H = W.height, r = 3, ax = Math.max(0, Math.floor(x0 * S) - 8), az = Math.max(0, Math.floor(z0 * S) - 8), bx = Math.min(NW - 1, Math.ceil(x1 * S) + 8), bz = Math.min(W.NH - 1, Math.ceil(z1 * S) + 8), lw = bx - ax + 1, lh = bz - az + 1;
+  const m = new Float32Array(lw * lh); for (const [ux, uz] of add) for (let j = uz * S; j < (uz + 1) * S; j++) for (let i = ux * S; i < (ux + 1) * S; i++) if (i >= ax && j >= az && i <= bx && j <= bz) m[(j - az) * lw + i - ax] = 1;
+  const bm = new Float32Array(lw * lh); for (let j = 0; j < lh; j++) for (let i = 0; i < lw; i++) { let t = 0, c = 0; for (let q = -r; q <= r; q++) for (let p = -r; p <= r; p++) { const a = i + p, b = j + q; if (a < 0 || b < 0 || a >= lw || b >= lh) continue; t += m[b * lw + a]; c++; } bm[j * lw + i] = t / c; }
+  for (let j = 0; j < lh; j++) for (let i = 0; i < lw; i++) { const w = Math.min(1, bm[j * lw + i] * 1.6); if (w <= 0) continue; const k = (j + az) * NW + i + ax; if (H[k] < 0) continue; H[k] += (s.ground - H[k]) * w; }
+}
+
 function planOne(W, s) {
+  if (s.cp) growToPlan(W, s);
   const R = rng(strSeed(s.id) ^ (W.seed * 7)), rank = Math.min(4, s.rank);
   let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
   for (const [ux, uz] of s.units) { x0 = Math.min(x0, ux); z0 = Math.min(z0, uz); x1 = Math.max(x1, ux + 1); z1 = Math.max(z1, uz + 1); }
@@ -36,6 +63,7 @@ function planOne(W, s) {
   for (let j = L.h - 1; j >= 0; j--) for (let i = L.w - 1; i >= 0; i--) { const k = j * L.w + i; if (!dIn[k]) continue; let v = dIn[k];
     if (i < L.w - 1) v = Math.min(v, dIn[k + 1] + a); if (j < L.h - 1) { v = Math.min(v, dIn[k + L.w] + a); if (i < L.w - 1) v = Math.min(v, dIn[k + L.w + 1] + b); if (i > 0) v = Math.min(v, dIn[k + L.w - 1] + b); } dIn[k] = v; }
   const din = (x, z) => { const k = li(x, z); return k < 0 ? 0 : dIn[k]; };
+  if (s.cp) { planTown(W, s, { R, rank, L, N, inside, dIn, din, li }); return; }
   // the market: the most inward point near the centre
   let M = s.centre, best = -1;
   for (let j = 0; j < L.h; j += 2) for (let i = 0; i < L.w; i += 2) { const k = j * L.w + i; if (!inside[k]) continue; const x = x0 + (i + .5) / S, z = z0 + (j + .5) / S;
@@ -144,6 +172,46 @@ function planOne(W, s) {
   s.plan = { harbourEnd, reserved, L, inside, dIn, din, sd, M, streets, walled, margin, plazaR, mainAng, entries, R, li };
 }
 
+// ---------------- a town from its HD-2D plan (townplan.js): the plan laid over the footprint; its streets go into the
+// ground's fields (paved in towns, earth lanes in villages), the world's ways stop at the town's edge
+function chamfer(k, w, h, src) {
+  const d = new Float32Array(w * h); for (let i = 0; i < d.length; i++) d[i] = src(k[i]) ? 0 : 1e4;
+  const a = 1, b = 1.414;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; let v = d[i]; if (!v) continue;
+    if (x > 0) v = Math.min(v, d[i - 1] + a); if (y > 0) { v = Math.min(v, d[i - w] + a); if (x > 0) v = Math.min(v, d[i - w - 1] + b); if (x < w - 1) v = Math.min(v, d[i - w + 1] + b); } d[i] = v; }
+  for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; let v = d[i]; if (!v) continue;
+    if (x < w - 1) v = Math.min(v, d[i + 1] + a); if (y < h - 1) { v = Math.min(v, d[i + w] + a); if (x < w - 1) v = Math.min(v, d[i + w + 1] + b); if (x > 0) v = Math.min(v, d[i + w - 1] + b); } d[i] = v; }
+  return d;
+}
+function planTown(W, s, o) {
+  const { R, rank, L, N, inside, din, li } = o, cp = s.cp, tf = s.tf, sc = tf.sc, pw = cp.w, ph = cp.h;
+  const isSt = (v) => v === PK.STREET || v === PK.MAIN, dS = chamfer(cp.k, pw, ph, isSt), dM = chamfer(cp.k, pw, ph, (v) => v === PK.MAIN);
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  const bil = (d, px, py) => { const x = px - .5, y = py - .5, i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, g = (a, b) => d[cl(b, 0, ph - 1) * pw + cl(a, 0, pw - 1)];
+    return (g(i, j) * (1 - fx) + g(i + 1, j) * fx) * (1 - fy) + (g(i, j + 1) * (1 - fx) + g(i + 1, j + 1) * fx) * fy; };
+  const kAt = (px, py) => { const i = Math.floor(px), j = Math.floor(py); return i < 0 || j < 0 || i >= pw || j >= ph ? PK.OPEN : cp.k[j * pw + i]; };
+  // a street a cell or two wide is narrower than a ground sample: widened a little so it still shows
+  const hwS = .5 * sc + (cp.city ? .06 : .03), hwM = .5 * sc + (cp.city ? .1 : .06), sd = new Float32Array(N).fill(9), town = new Uint8Array(N);
+  for (let j = 0; j < L.h; j++) for (let i = 0; i < L.w; i++) { const x = L.x0 + (i + .5) / S, z = L.z0 + (j + .5) / S, [px, py] = tf.from(x, z), k = j * L.w + i, v = kAt(px, py);
+    sd[k] = Math.min(bil(dS, px, py) * sc - hwS, bil(dM, px, py) * sc - hwM); if (v !== PK.OPEN && v !== PK.WATER) town[k] = 1; }
+  for (let j = 0; j < L.h; j++) for (let i = 0; i < L.w; i++) { const k = j * L.w + i; if (!inside[k]) continue;
+    const gi = Math.floor((L.x0 + (i + .5) / S) * S), gj = Math.floor((L.z0 + (j + .5) / S) * S); if (gi < 0 || gj < 0 || gi >= W.NW || gj >= W.NH) continue;
+    const gk = gj * W.NW + gi, deep = o.dIn[k] > .35;
+    if (town[k]) W.street[gk] = Math.min(W.street[gk], 3);
+    if (deep) W.roadF.d[gk] = Math.max(W.roadF.d[gk], 2);   // the world's ways end at the town's edge
+    if (rank >= 2) W.street[gk] = Math.min(W.street[gk], sd[k] + .22); else W.roadF.d[gk] = Math.min(W.roadF.d[gk], sd[k] + .3 - .02); }
+  // the wall's line: its cells round the town, in order of bearing from the middle, smoothed
+  let ring = null;
+  if (cp.walled) { const pts = []; let cx = 0, cz = 0;
+    for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) if (cp.k[y * pw + x] === PK.WALL) { const p = tf.to(x + .5, y + .5); pts.push(p); cx += p[0]; cz += p[1]; }
+    if (pts.length > 12) { cx /= pts.length; cz /= pts.length; pts.sort((a, b) => Math.atan2(a[1] - cz, a[0] - cx) - Math.atan2(b[1] - cz, b[0] - cx));
+      const n = pts.length, k = Math.max(2, Math.round(.3 / sc)); ring = [];
+      for (let i = 0; i < n; i += Math.max(1, Math.round(.12 / sc))) { let sx = 0, sz = 0; for (let q = -k; q <= k; q++) { const p = pts[(i + q + n) % n]; sx += p[0]; sz += p[1]; } ring.push([sx / (2 * k + 1), sz / (2 * k + 1)]); } } }
+  const [mx, my, mr] = cp.market, M = tf.to(mx, my), [ax, az] = tf.dir(1, 0);
+  s.plan = { harbourEnd: null, reserved: [], L, inside, dIn: o.dIn, din, sd, M, streets: [], walled: !!ring, ring, gatesAt: cp.gates.map(([x, y]) => tf.to(x, y)), margin: .05, plazaR: Math.min(1.2, mr * sc * .8),
+    mainAng: Math.atan2(az, ax), entries: [], R, li, tf, town, dS, kAt, bil };
+}
+
 // ---------------- building
 export async function build(W, o) {
   const night = !!o.night, group = new THREE.Group(), stats = [];
@@ -230,6 +298,68 @@ function buildOne(W, s, K, o) {
     return null;
   };
   const tags = new Set(s.tags || []);
+  // ---- a town from its HD-2D plan: the plan's great buildings, then a house on every lot (a city: its blocks filled)
+  if (P.tf) {
+    const cp = s.cp, tf = P.tf, sc = tf.sc, DIR = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
+    const angTo = (dx, dy) => { const [fx, fz] = tf.dir(dx, dy); return Math.atan2(fz, fx) - Math.PI / 2; };   // front toward plan direction (dx, dy)
+    const angX = P.mainAng;
+    const okAt = (x, z) => din(x, z) > 0 && !W.isWater(x, z) && W.riverDist(x, z) > .14;
+    const free = (cx, cz, w, d, ang, pad = .004) => { const Q = corners(cx, cz, w, d, ang); if (!Q.every(([x, z]) => okAt(x, z) && offStreet(x, z)) || !okAt(cx, cz)) return false; return !overlaps(corners(cx, cz, w + 2 * pad, d + 2 * pad, ang)); };
+    const offStreet = (x, z) => { const [px, py] = tf.from(x, z); return cp.city ? sdAt(x, z) > -.01 : (P.bil(P.dS, px, py) - .5) * sc > -.012; };   // the plan's streets, not the widened ground
+    // a city shows its landmarks (castle, great church, abbeys); its other precincts stay open yards
+    const blds = cp.city ? cp.blds.filter((b) => (cp.marks || []).some((m) => m.at[0] >= b.x && m.at[0] <= b.x + b.w && m.at[1] >= b.y && m.at[1] <= b.y + b.h)) : cp.blds;
+    for (const b of blds) {
+      const [cx, cz] = tf.to(b.x + b.w / 2, b.y + b.h / 2), w = b.w * sc, d = b.h * sc;
+      if (!okAt(cx, cz)) continue;
+      if (b.kind === 'castle') { const sz = Math.max(.9, Math.min(2.3, Math.min(w, d) * (cp.city ? .7 : .95))); P.reserved.push({ kind: 'castle', x: cx, z: cz, w: sz, d: sz, ang: 0 }); }
+      else if (b.kind === 'cathedral' || b.kind === 'church') { const big = b.kind === 'cathedral' || rank >= 3, cw = Math.max(.75, Math.min(1.9, Math.max(w, d) * (cp.city ? .55 : .9))), cd = Math.max(.45, Math.min(.85, Math.min(w, d) * (cp.city ? .5 : .9)));
+        P.reserved.push({ kind: 'church', x: cx, z: cz, w: cw, d: cd, ang: w >= d ? angX : angX + Math.PI / 2, big }); }
+      else if (b.kind === 'hall') P.reserved.push({ kind: 'hall', x: cx, z: cz, w: Math.max(.6, Math.min(1.2, Math.max(w, d) * (cp.city ? .5 : .9))), d: Math.max(.4, Math.min(.7, Math.min(w, d) * .9)), ang: w >= d ? angX : angX + Math.PI / 2 });
+      else if (b.kind === 'windmill') { mark(cx, cz, .3, .3, 0, .05); decor.windmill(K, cx, y0, cz, angX, winter); }
+      else { const bw = Math.max(.2, w * .95), bd = Math.max(.2, d * .95), ang = b.f && DIR[b.f.toUpperCase?.()] ? angTo(...DIR[b.f.toUpperCase()]) : angX;
+        const [ww, dd] = b.f && /[ew]/i.test(b.f) ? [bd, bw] : [bw, bd];
+        if (free(cx, cz, ww, dd, ang)) { mark(cx, cz, ww, dd, ang, .004); house(cx, cz, ang, ww, dd, Math.max(1, Math.min(3, b.storeys || 2))); } }
+    }
+    for (const r of P.reserved) {
+      mark(r.x, r.z, r.w, r.d, r.ang, .06);
+      if (fallen) { decor.ruinTower(K, new Frame(r.x, y0, r.z, -r.ang), R); shell(r.x, r.z, r.ang, r.w * .8, r.d * .8, 3); }
+      else if (ST) ST[r.kind](K, new Frame(r.x, y0, r.z, r.kind === 'castle' ? 0 : -r.ang), ...(r.kind === 'castle' ? [r.w, rank >= 3, rank, winter] : r.kind === 'church' ? [r.w, r.d, r.big, rank, winter] : [r.w, r.d, winter]));
+      else if (r.kind === 'castle') decor.castle(K, new Frame(r.x, y0, r.z, 0), r.w, rank >= 3, rank, winter);
+      else if (r.kind === 'church') decor.church(K, new Frame(r.x, y0, r.z, -r.ang), r.w, r.d, r.big, rank, winter);
+      else decor.hall(K, new Frame(r.x, y0, r.z, -r.ang), r.w, r.d, winter);
+    }
+    const storeys = (dist) => dist === 2 ? (R() < .5 ? 2 : 3) : dist === 0 ? 1 : rank <= 1 ? 1 : R() < .6 ? 2 : 1;
+    // town: every lot's house, its front on the lot's street side
+    // lots narrower than a map house are joined with their neighbours in the row (same street side and depth) into one
+    // house front, so a terrace reads as a row of roofs, not a fence of thin towers
+    const minW = .2 / sc, rows = new Map(), lots = [];
+    for (const L of cp.lots) { const ns = L[4] === 'N' || L[4] === 'S', key = L[4] + (ns ? L[1] + ':' + L[3] : L[0] + ':' + L[2]); if (!rows.has(key)) rows.set(key, []); rows.get(key).push(L); }
+    for (const row of rows.values()) { const ns = row[0][4] === 'N' || row[0][4] === 'S'; row.sort((a, b) => (ns ? a[0] - b[0] : a[1] - b[1]));
+      let cur = null; for (const L of row) { const a = ns ? L[0] : L[1], w = ns ? L[2] : L[3];
+        if (cur && (ns ? cur[0] + cur[2] : cur[1] + cur[3]) === a && (ns ? cur[2] : cur[3]) < minW) { if (ns) cur[2] += w; else cur[3] += w; cur[5] = Math.max(cur[5], L[5]); }
+        else { if (cur) lots.push(cur); cur = [...L]; } } if (cur) lots.push(cur); }
+    for (const [x, y, lw, ld, f, dist] of lots) {
+      const dv = DIR[f] || [0, 1], along = dv[0] ? ld : lw, deep = dv[0] ? lw : ld, [cx, cz] = tf.to(x + lw / 2, y + ld / 2);
+      const w = Math.max(.13, along * sc * .97), d = Math.max(.13, deep * sc * .97), ang = angTo(dv[0], dv[1]);
+      if (free(cx, cz, w, d, ang, .001)) { mark(cx, cz, w, d, ang, .001); house(cx, cz, ang, w, d, Math.min(storeys(dist), Math.max(1, Math.floor(Math.min(w, d) / .14))), undefined, Math.floor(R() * 9)); }
+    }
+    // city: its wards' blocks filled at map scale, fronts to the nearest street (down the street field's slope)
+    if (cp.city) { const step = .26;
+      for (let z = P.L.z0; z < P.L.z0 + P.L.h / S; z += step) for (let x = P.L.x0; x < P.L.x0 + P.L.w / S; x += step) {
+        const [px, py] = tf.from(x, z); if (P.kAt(px, py) !== PK.BUILT) continue;
+        const e = .7, gx = P.bil(P.dS, px + e, py) - P.bil(P.dS, px - e, py), gy = P.bil(P.dS, px, py + e) - P.bil(P.dS, px, py - e);
+        const near = P.bil(P.dS, px, py) * sc;
+        const dx = Math.abs(gx) > Math.abs(gy) ? -Math.sign(gx) : 0, dy = dx ? 0 : -Math.sign(gy) || 1, ang = angTo(dx, dy);
+        // terraces: houses a step wide, side by side; the backs of the blocks lower and set back
+        const front = near < .55, w = step - .012, d = front ? step - .012 : step * .78;
+        if (free(x, z, w, d, ang, .003)) { mark(x, z, w, d, ang, .003); house(x, z, ang, w, d, front ? (R() < .45 ? 2 : 1) + (rank >= 4 && near < .3 && R() < .3 ? 1 : 0) : 1, undefined, Math.floor(R() * 9)); } } }
+    if (!fallen) decor.inside(W, s, K, { y0, fits, mark, placeNear, R, rank, winter, tags, M, style: ST });
+    const soot = (key) => { if (key.includes('!')) return null; const [n, h] = key.split('#'); const c = parseInt(h || 'ffffff', 16), f = (v) => Math.round(v * .68).toString(16).padStart(2, '0'); return n + '#' + f(c >> 16) + f((c >> 8) & 255) + f(c & 255); };
+    const KW = fallen ? { push: (key, g) => { if (key.startsWith('roof') || R() < .3) return; const k = soot(key); if (k) K.push(k, g); } } : K;
+    if (P.ring) decor.walls(W, s, KW, { y0, rank, winter, style: ST, ring: P.ring, gatesAt: P.gatesAt });
+    if (!fallen) decor.outside(W, s, K, { y0, R, rank, winter, tags, M, style: ST });
+    return houses;
+  }
   for (const r of P.reserved) {
     mark(r.x, r.z, r.w, r.d, r.ang, .12);
     if (fallen) { decor.ruinTower(K, new Frame(r.x, y0, r.z, -r.ang), R); shell(r.x, r.z, r.ang, r.w * .8, r.d * .8, 3); }

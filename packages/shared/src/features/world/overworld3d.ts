@@ -10,6 +10,7 @@ import type { GameWorld } from "./game-world.js";
 import { worldHistory } from "./history.js";
 import { worldGroundCells, worldGroundLooks, type WorldGroundLook } from "./overworld.js";
 import { worldSites } from "./sites.js";
+import { worldTownHd2d, worldTownHd2dSpec, type WorldTownHd2dSpec } from "./town-hd2d.js";
 
 /** Cells of the land past the edge the scene draws on every side. */
 export const WORLD_OVERWORLD_3D_PAD = 3;
@@ -22,6 +23,9 @@ export type WorldOverworld3dPlace = Pick<
   site: boolean;
   /** A settlement the story has ruined (the overworld's `ruined`): built as burnt shells. Set by the client. */
   ruined?: boolean;
+  /** The settlement's HD-2D town spec (worldTownHd2dSpec), where its game opens settlements as HD-2D towns: the
+   *  3D map builds the same town plan in miniature, so a town looks the same from the map and inside. */
+  town?: WorldTownHd2dSpec;
 };
 
 export interface WorldOverworld3dData {
@@ -49,6 +53,7 @@ export interface WorldOverworld3dData {
 export function worldOverworld3dData(game: GameWorld): WorldOverworld3dData {
   const { kit, world } = game;
   const looks = worldGroundLooks(game);
+  const hd2d = worldTownHd2d(game);
   const isWater = world.terrain.map(
     (id) => (kit.terrain?.find((entry) => entry.id === id)?.kind ?? "open") === "water",
   );
@@ -95,6 +100,7 @@ export function worldOverworld3dData(game: GameWorld): WorldOverworld3dData {
       tags: place.tags,
       site: sites.has(place.id),
       culture: place.culture,
+      ...(hd2d && place.rank !== undefined && !sites.has(place.id) ? { town: worldTownHd2dSpec(game, place.id) ?? undefined } : {}),
     })),
     links: world.links,
     rivers: world.rivers ?? [],
