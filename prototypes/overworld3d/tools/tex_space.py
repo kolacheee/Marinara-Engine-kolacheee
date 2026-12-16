@@ -166,8 +166,11 @@ for sfx, (W, H) in (('_s', (128, 64)), ('_m', (192, 96)), ('', (256, 128)), ('_l
     im, e = lava(W, H, 3); save('lava' + sfx, im); save('lava' + sfx + '_e', e)
     save('barren' + sfx, barren(W, H, 14))
     save('rust' + sfx, barren(W, H, 19, RUST, 28, True))
-    save('gas_a' + sfx, gas(W, H, 2, GAS_A, 8))
-    save('gas_b' + sfx, gas(W, H, 6, GAS_B, 5, False))
+    # the two banded gas giants are Codex's (codex/space/planet_gas_*.png, 128x64), scaled up pixel for pixel
+    for nm, cn, args in (('gas_a', 'a', (2, GAS_A, 8)), ('gas_b', 'b', (6, GAS_B, 5, False))):
+        cp = os.path.join(os.path.dirname(__file__), '..', 'codex', 'space', f'planet_gas_{cn}.png')
+        if os.path.exists(cp): save(nm + sfx, np.asarray(Image.open(cp).convert('RGB').resize((W, H), Image.NEAREST)))
+        else: save(nm + sfx, gas(W, H, *args))
     save('gas_c' + sfx, gas(W, H, 9, GAS_C, 6))
     save('toxic' + sfx, toxic(W, H, 4))
     save('clouds' + sfx, clouds(W, H, 13))
