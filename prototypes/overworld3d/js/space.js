@@ -480,11 +480,11 @@ export async function build(W, opt) {
 
   // ---- asteroid fields: instanced rocks in three size classes, each tumbling slowly
   { const classes = [{ n: 0, s: [.09, .2], det: 1, y: [.15, 2.3] }, { n: 0, s: [.24, .46], det: 1, y: [.45, 1.9] }, { n: 0, s: [.55, 1.0], det: 2, y: [.9, 1.7] }], items = [[], [], []];
-    const tries = Math.round(UW * UH * 1.5), near = (x, z, d) => { for (let i = 0; i < lanePts.length; i += 2) if (Math.abs(lanePts[i] - x) < d && Math.abs(lanePts[i + 1] - z) < d) return true; return false; };
+    const tries = Math.round(UW * UH * 3), near = (x, z, d) => { for (let i = 0; i < lanePts.length; i += 2) if (Math.abs(lanePts[i] - x) < d && Math.abs(lanePts[i + 1] - z) < d) return true; return false; };
     for (let t = 0; t < tries; t++) { const x = R0() * UW, z = R0() * UH, a = bil(ASTI, x, z); if (a < .25) continue;
       if (a - .5 + (fbm(x * .16, z * .16, seed + 5, 3) - .5) * 1.5 < R0() * .35) continue;
       // rocks stream in curved belts rather than an even scatter: keep the crests of a warped band field
-      { const bw = Math.abs(Math.sin((x * .42 + z * .2) * .6 + fbm(x * .04, z * .04, seed + 9, 2) * 6)); if (bw < .55 + R0() * .2) continue; }
+      { const bw = Math.abs(Math.sin((x * .42 + z * .2) * .6 + fbm(x * .04, z * .04, seed + 9, 2) * 6)); if (bw < .45 + R0() * .2) continue; }
       const u = R0(), ci = u < .76 ? 0 : u < .965 ? 1 : 2, c = classes[ci], s = c.s[0] + (c.s[1] - c.s[0]) * R0() ** 1.5;
       if (keep.some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr + s) || (ci > 0 && near(x, z, .5 + s))) continue;
       if (ci === 2 && items[2].some((o) => Math.hypot(o.x - x, o.z - z) < 2.6)) continue;
@@ -494,6 +494,13 @@ export async function build(W, opt) {
       const im = new THREE.InstancedMesh(rockGeo(v * 7.3 + ci * 31 + 1, c.det, (c.s[0] + c.s[1]) / 2, [1, .7 + v * .07, .8 + (v % 2) * .15]), new THREE.MeshStandardMaterial({ map: tex(v === 3 ? 'space/rock_b' : 'space/rock_a'), roughness: 1, flatShading: true }), sub2.length);
       im.castShadow = im.receiveShadow = true; im.frustumCulled = false; sub2.forEach((o, i) => { col.setRGB(1.0 + o.tone * .3, .96 + o.tone * .27, .9 + o.tone * .25); im.setColorAt(i, col); }); im.instanceColor.needsUpdate = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); root.add(im); meshes.push([im, sub2]); } });
     anim.push((t) => { for (const [im, list] of meshes) { for (let i = 0; i < list.length; i++) { const o = list[i]; Q.setFromAxisAngle(o.ax, o.ph + t * o.sp); V.set(o.x, o.y + Math.sin(t * .3 + o.ph) * .05, o.z); S.set(o.s, o.s, o.s); M.compose(V, Q, S); im.setMatrixAt(i, M); } im.instanceMatrix.needsUpdate = true; } });
+    // dust: a drift of fine grit over the field's floor, so the belt reads as one region from far out
+    { const dust = []; for (let t = 0; t < UW * UH * 6; t++) { const x = R0() * UW, z = R0() * UH, a = bil(ASTI, x, z); if (a < .3 || R0() > a) continue;
+        if (Math.abs(Math.sin((x * .42 + z * .2) * .6 + fbm(x * .04, z * .04, seed + 9, 2) * 6)) < .3 + R0() * .3) continue; dust.push([x, z]); }
+      if (dust.length) { const g = new THREE.PlaneGeometry(.09, .09); g.rotateX(-Math.PI / 2);
+        const im = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0x7a6c60, transparent: true, opacity: .42, depthWrite: false, fog: true }), dust.length);
+        dust.forEach(([x, z], i) => { const k = R0(); M.compose(V.set(x, floorH(x, z) + .04 + R0() * .4, z), Q.identity(), S.setScalar(.6 + R0() * 1.2)); im.setMatrixAt(i, M); im.setColorAt(i, col.setRGB(.9 + k * .3, .8 + k * .25, .7 + k * .2)); });
+        im.frustumCulled = false; root.add(im); } }
     console.log('[space] rocks', items.map((l) => l.length).join('/'), 'wells', wells.length);
   }
 
