@@ -109,13 +109,25 @@ export function buildWorldMap(data) {
     pts = pts.map(([x, z], k) => k === 0 ? [x, z] : [x + (vnoise(x * .3, z * .3, seed + 5) - .5) * 1.6, z + (vnoise(z * .3, x * .3, seed + 6) - .5) * 1.6]);
     const sm = chaikin(pts, 4);
     const wd = sm.map((_, k) => { const t = k / (sm.length - 1), w = R.width?.[Math.min(R.width.length - 1, Math.floor(t * R.width.length))] ?? 1; return (.27 + .19 * w + t * .2) * Math.min(1, .25 + t * 6) * (.78 + .44 * vnoise(k * .045, 3.7, seed + 7)); });   // width breathes along the course
-    // estuary: over the last stretch before open water the river opens into a funnel (width grows toward the sea)
-    let km = sm.findIndex(([x, z]) => isWater(x, z)); if (km < 0) km = sm.length - 1;
-    let ks = km, acc = 0; const Lf = 4.5 + wd[km] * 7;
-    while (ks > 0 && acc < Lf) { acc += Math.hypot(sm[ks][0] - sm[ks - 1][0], sm[ks][1] - sm[ks - 1][1]); ks--; }
-    const fan = (k) => k <= ks ? 0 : k >= km ? 1 : (k - ks) / Math.max(1, km - ks);
-    for (let k = ks + 1; k < sm.length; k++) { const t = fan(k); wd[k] *= 1 + 2.1 * Math.pow(t, 1.4) + (k > km ? .3 : 0); }
-    rivers.push({ pts: sm, w: wd, ks, km, fan, estuary: km > ks + 2 && isWater(...sm[Math.min(sm.length - 1, km)]) });
+    // estuary: the last stretch before open water opens into a funnel (banks splaying apart, wider out into the sea);
+    // a course that never reaches water but ends at the map's edge runs on off the map instead of stopping on dry land
+    let km = sm.findIndex(([x, z]) => isWater(x, z)), mouth = null;
+    if (km < 0) { const a = sm[sm.length - 2], b = sm[sm.length - 1], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1;
+      if (Math.min(b[0], b[1], UW - b[0], UH - b[1]) < PAD * C + 2) { let [x, z] = b; const wl = wd[wd.length - 1];
+        while (x > -2 && z > -2 && x < UW + 2 && z < UH + 2) { x += dx / l * .5; z += dz / l * .5; sm.push([x, z]); wd.push(wl); } } }
+    else if (km > 2) {
+      let j = km, acc = 0; while (j > 0 && acc < 3) { acc += Math.hypot(sm[j][0] - sm[j - 1][0], sm[j][1] - sm[j - 1][1]); j--; }
+      let dx = sm[km][0] - sm[j][0], dz = sm[km][1] - sm[j][1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+      const w0 = wd[km], L = 6 + w0 * 5, FW = 2.3;
+      const est = sm.map(() => 0); let s = 0;
+      for (let k = km; k >= 0 && s < L; k--) { if (k < km) s += Math.hypot(sm[k + 1][0] - sm[k][0], sm[k + 1][1] - sm[k][1]); est[k] = Math.pow(Math.max(0, 1 - s / L), 1.6); }
+      for (let k = km + 1; k < sm.length; k++) est[k] = 1;
+      for (let k = 0; k < sm.length; k++) wd[k] *= 1 + (FW - 1) * est[k];
+      // past the mouth the channel runs straight on out to sea (no bend back over the shore)
+      const last = sm.length - 1; for (let k = km + 1; k <= last; k++) { const t = Math.hypot(sm[k][0] - sm[km][0], sm[k][1] - sm[km][1]); sm[k] = [sm[km][0] + dx * t, sm[km][1] + dz * t]; }
+      mouth = { x: sm[km][0], z: sm[km][1], dx, dz, w: w0 * FW, est };
+    }
+    rivers.push({ pts: sm, w: wd, mouth });
   }
   // ---- distance fields (samples): to the nearest road, to the nearest river (and that river's half width there)
   function distField(lines, R, wOf) {
@@ -295,10 +307,8 @@ export function buildWorldMap(data) {
     // the level follows the valley floor (lowest ground across the channel), never rising downstream
     let lvl = 99; R.level = R.pts.map(([x, z], k) => { let h = 99; for (const [ox, oz] of [[0, 0], [.5, 0], [-.5, 0], [0, .5], [0, -.5]]) h = Math.min(h, sample(height, x + ox, z + oz)); lvl = Math.min(lvl, h - .12); return Math.max(.0, lvl); });
     R.level[R.level.length - 1] = 0;
-    // through the funnel the surface eases down to the sea's level; the river's own ribbon stops where it gets there (kc)
-    if (R.estuary) { const l0 = R.level[R.ks]; R.kc = R.pts.length - 1;
-      for (let k = R.ks; k < R.pts.length; k++) { const t = R.fan(k), e = Math.min(1, t * 1.6); R.level[k] = l0 * (1 - e * e * (3 - 2 * e)); if (R.level[k] < .03 && R.kc === R.pts.length - 1) R.kc = k; } }
   });
+  const estF = new Float32Array(NW * NH);   // how much of an estuary each sample is in (sand flats and bars)
   for (let k = 0; k < NW * NH; k++) {
     const d = riverF.d[k]; if (d > 3.8) continue;
     const R = rivers[riverF.id[k]]; if (!R) continue;
@@ -307,22 +317,31 @@ export function buildWorldMap(data) {
     let bi = 0; for (let p = 0; p < R.pts.length; p += 1) { const dd = (R.pts[p][0] - x) ** 2 + (R.pts[p][1] - z) ** 2; if (dd < best) { best = dd; lv = R.level[p]; bi = p; } }
     // one continuous profile: the bed shelves down from the water's edge (at d ~ .12), the banks rise gently into a
     // broad valley, so no step follows the sample grid
-    let p = d < 0 ? lv - .06 - Math.min(.3, -d * .9) : lv - .06 + d * .45 + d * d * .12;
-    let blend = d < 2.8 ? 1 : 1 - (d - 2.8);
-    if (R.estuary && bi > R.ks) {   // the estuary: tidal flats on the shoulders, a shelving bed, sandbars in the stream
-      const t = R.fan(bi), P = R.pts, a0 = P[Math.max(0, bi - 1)], a1 = P[Math.min(P.length - 1, bi + 1)], tl = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) || 1, tx = (a1[0] - a0[0]) / tl, tz = (a1[1] - a0[1]) / tl;
-      const along = x * tx + z * tz, across = -x * tz + z * tx, wv = R.w[bi], fr = (d + wv) / Math.max(.2, wv);   // 0 mid-stream, 1 at the edge
-      if (d < 0 && bi <= R.kc - 3) {}   // still river: the ribbon covers it, the usual bed
-      else if (d < 0) { p = -.1 - Math.min(.35, -d * .5) * (.4 + .6 * (1 - t));   // under the sea's level: the sea plane fills it
-        // sandbars: few, long and narrow along the flow, only past the river's end where the sea takes over
-        const bar = vnoise(along * .14, across * 1.1, seed + 31) * .75 + vnoise(along * .5, across * 2.2, seed + 32) * .25;
-        if (bi > R.kc && roadF.d[k] > 1.5 && t > .45 && fr > .25 && fr < .9 && bar > .75 - (t - .45) * .05) p = .015 + Math.min(.025, (bar - .75) * .3);
-        else if (fr > .88 + vnoise(along * .5, 1.3, seed + 33) * .08) p = -.04 + (fr - .88) * .2; }   // a narrow shelf up to the bank
-      else { const flat = (.6 + 1.4 * t) * (.7 + vnoise(along * .3, across * .3, seed + 34) * .6);
-        if (d < flat) { const fp = Math.max(0, lv) + .02 + Math.pow(d / flat, 2) * .22; p = Math.min(p, fp); blend = Math.max(blend, 1 - d / flat * .5); } }
-    }
+    // toward an estuary the banks flatten into low mud and sand flats
+    const fl = R.mouth ? R.mouth.est[bi] : 0; { const e = fl * Math.max(0, Math.min(1, 1 - (d - .5) / 1.1)); if (e > estF[k]) estF[k] = e; }
+    const p = d < 0 ? lv - .06 - Math.min(.3, -d * .9) * (1 - fl * .4) : lv - .06 + (d * .45 + d * d * .12) * (1 - fl * .75);
+    const blend = d < 2.8 ? 1 : 1 - (d - 2.8);
     height[k] = Math.min(height[k], height[k] + (p - height[k]) * blend);
   }
+  // estuary bars: silt dropped where the river slows: a spit off each bank at the mouth and a bar out in the sea that
+  // splits the channel, low and sandy (just above the water), kept clear of towns and their harbours
+  for (const R of rivers) { const M = R.mouth; if (!M) continue;
+    const nx = -M.dz, nz = M.dx, r = rng(strSeed('bar' + M.x.toFixed(1) + M.z.toFixed(1)));
+    const bars = [[M.w * .55, M.w * .95, .9 + M.w * .45, .32 + M.w * .12], [M.w * .55, -M.w * .95, .9 + M.w * .45, .32 + M.w * .12],
+      [M.w * 1.6 + 1.6, (r() - .5) * M.w * .5, .8 + M.w * .4, .3 + M.w * .16]];
+    if (r() > .4) bars.push([M.w * 2.4 + 2.4, (r() > .5 ? 1 : -1) * M.w * (.8 + r() * .5), .6 + M.w * .25, .25 + M.w * .1]);
+    for (const [a, b, ra, rb] of bars) {
+      const cx = M.x + M.dx * a + nx * b, cz = M.z + M.dz * a + nz * b;
+      let clear = true; for (let dz = -3; dz <= 3 && clear; dz++) for (let dx = -3; dx <= 3; dx++) { const ux = Math.floor(cx) + dx, uz = Math.floor(cz) + dz; if (ux >= 0 && uz >= 0 && ux < UW && uz < UH && own[uz * UW + ux] >= 0) { clear = false; break; } }
+      if (!clear) continue;
+      const R0 = Math.max(ra, rb) * 1.9 + .6;
+      for (let j = Math.floor((cz - R0) * S); j <= Math.ceil((cz + R0) * S); j++) for (let i = Math.floor((cx - R0) * S); i <= Math.ceil((cx + R0) * S); i++) {
+        if (i < 0 || j < 0 || i >= NW || j >= NH) continue;
+        const x = (i + .5) / S - cx, z = (j + .5) / S - cz, u = (x * M.dx + z * M.dz) / ra, v = (x * nx + z * nz) / rb;
+        const q = u * u + v * v + (fbm((i / S) * .9, (j / S) * .9, seed + 31, 2) - .5) * .7; if (q > 3.2) continue;
+        const k = j * NW + i, t = q < 1 ? .03 + .06 * Math.sqrt(1 - q) : .03 - (q - 1) * .2;   // shelving gently under the water all round
+        if (height[k] < t) height[k] = t; if (q < 1.3) estF[k] = 1;
+      } } }
   // caves: each cave site gets a rock face to open in. On a steep slope already facing the viewer (south) the mouth
   // goes there; on gentle ground a rocky knoll is raised, steep on its south side, and the mouth cut into that face.
   const caves = [];
@@ -350,7 +369,7 @@ export function buildWorldMap(data) {
 
   const heightAt = (x, z) => { const gx = x * S - .5, gz = z * S - .5, i0 = Math.max(0, Math.min(NW - 2, Math.floor(gx))), j0 = Math.max(0, Math.min(NH - 2, Math.floor(gz))), fx = Math.max(0, Math.min(1, gx - i0)), fz = Math.max(0, Math.min(1, gz - j0));
     const a = height[j0 * NW + i0], b = height[j0 * NW + i0 + 1], c = height[(j0 + 1) * NW + i0], d = height[(j0 + 1) * NW + i0 + 1]; return (a * (1 - fx) + b * fx) * (1 - fz) + (c * (1 - fx) + d * fx) * fz; };
-  return { data, seed, GW, GH, UW, UH, NW, NH, look, lookAt, height, heightAt, coast, isWater, roads, rivers, roadF, riverF, settlements, own, cellPos, cl, caves,
+  return { data, seed, GW, GH, UW, UH, NW, NH, look, lookAt, height, heightAt, coast, isWater, roads, rivers, roadF, riverF, estF, settlements, own, cellPos, cl, caves,
     ownDist, lookName: (x, z) => LOOKS[lookAt(x, z)], roadDist: (x, z) => sample(roadF.d, x, z), riverDist: (x, z) => sample(riverF.d, x, z) };
 }
 
