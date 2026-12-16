@@ -68783,6 +68783,30 @@
                       "maxLength": 40,
                       "pattern": "^[a-z][a-z0-9_]*$"
                     },
+                    "habitats": {
+                      "minItems": 1,
+                      "maxItems": 10,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "grassland",
+                          "forest",
+                          "desert",
+                          "snow",
+                          "swamp",
+                          "mountain",
+                          "coast",
+                          "ruins",
+                          "underground",
+                          "urban"
+                        ]
+                      }
+                    },
+                    "wild": {
+                      "type": "boolean",
+                      "const": false
+                    },
                     "traits": {
                       "maxItems": 8,
                       "type": "array",
@@ -261473,6 +261497,24 @@
                 "byLevel"
               ],
               "additionalProperties": false
+            },
+            "wildLevels": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                }
+              ],
+              "additionalItems": false,
+              "minItems": 2,
+              "maxItems": 2
             },
             "$comment": {}
           },

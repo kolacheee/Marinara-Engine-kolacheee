@@ -38,6 +38,7 @@ import {
   type RulesetEncounterBudget,
   type RulesetLiveStates,
   RULESET_INVENTED_CASTER_MOST,
+  worldRulesetFoeNames,
 } from "@marinara-engine/shared";
 import { loadGameFightItems } from "../services/game/game-inventory.service.js";
 import { loadGameWorld } from "../services/game/game-world.service.js";
@@ -47,6 +48,8 @@ import {
   regionFightPlan,
   regionFightPromptText,
   regionSpawnGame,
+  rulesetFightMeeting,
+  rulesetSpawnGame,
 } from "../services/game/region-spawns.service.js";
 import { cardsWithFreshTemperaments, keepPartyTemperaments } from "../services/game/party-temperament.service.js";
 import { loadRulesetCatalogEntries } from "../services/game/ruleset-catalog.service.js";
@@ -1474,6 +1477,38 @@ export async function encounterRoutes(app: FastifyInstance) {
       if (storyFight && storyRoster) {
         prompt.push({ role: "user", content: storyFightPromptText(storyFight, storyRoster.opponents) });
       }
+      // A ruleset game's meeting on the road or in the wild: its enemies are exactly the creatures the land
+      // brought, from the ruleset's bestiary; fought once.
+      const wildMeeting =
+        fightRuleset && !storyOpponents
+          ? await (async () => {
+              const spawns = await rulesetSpawnGame(
+                await loadGameWorld(app.db, chatId, chatMeta),
+                chatMeta,
+                (chatMessages as Array<{ role: string; content: string }>)
+                  .filter((message) => message.role === "assistant")
+                  .map((message) => message.content),
+              );
+              return spawns
+                ? rulesetFightMeeting(
+                    spawns,
+                    chatMessages as Array<{ role: string; content: string; extra?: unknown }>,
+                    chatMeta?.gameRegionWalkFought,
+                  )
+                : null;
+            })()
+          : null;
+      const wildOpponents = wildMeeting ? worldRulesetFoeNames(wildMeeting.met.foes) : null;
+      if (wildOpponents?.length) {
+        prompt.push({
+          role: "user",
+          content: [
+            "This fight is the meeting on the way the story just told. Its enemies are exactly these, in this order, with these names:",
+            ...wildOpponents.map((each) => `- ${each.name} (creature: ${each.creature})`),
+            "Write no other enemies.",
+          ].join("\n"),
+        });
+      }
       debugLog(
         "[debug/game/combat:init] request chatId=%s model=%s historyMessages=%d settings=%s",
         chatId,
@@ -1573,6 +1608,19 @@ export async function encounterRoutes(app: FastifyInstance) {
             rulesetBrief !== null,
           ),
         };
+      }
+      if (wildMeeting && wildOpponents?.length) {
+        combatState = {
+          ...combatState,
+          enemies: storyFightBlueprintEnemies(
+            wildOpponents,
+            (combatState.enemies as Array<Record<string, unknown>>) ?? [],
+            true,
+          ),
+          encounterKind: "chance",
+        };
+        const walkId = wildMeeting.walkId;
+        await chats.patchMetadata(chatId, () => ({ gameRegionWalkFought: walkId }));
       }
       // The board follows the place the Game Master described, not the open plains it named or a word
       // that is no scene (cheap-GM playtest 2026-10-26: an iron arena and an underground cistern were

@@ -74,7 +74,13 @@ import {
   worldMapInForce,
   worldTravelFor,
 } from "../services/game/world-travel.service.js";
-import { regionDangerLine, regionSpawnGame, regionWalkEncounterText } from "../services/game/region-spawns.service.js";
+import {
+  regionDangerLine,
+  regionSpawnGame,
+  regionWalkEncounterText,
+  rulesetSpawnGame,
+  rulesetWalkEncounterText,
+} from "../services/game/region-spawns.service.js";
 import { loadGameWorld } from "../services/game/game-world.service.js";
 import { collectGameHomeRent } from "../services/game/game-homes.service.js";
 import { readMapPackPeople } from "../services/game/map-pack.service.js";
@@ -5778,7 +5784,17 @@ export async function generateRoutes(app: FastifyInstance, options: GenerateRout
                 // Region spawns (Overworld): a walk may meet the land's own foes on the way, rolled here and
                 // seeded by the walk, for the Game Master to tell; the land's danger is told where the party is.
                 const spawns = regionSpawnGame(promptWorld, chatMeta, (await promptRepliesAll()).all);
-                const met = spawns && walk ? regionWalkEncounterText(spawns, walk) : "";
+                // A ruleset game meets the land's creatures from its own bestiary.
+                const rulesetSpawns =
+                  !spawns && walk
+                    ? await rulesetSpawnGame(promptWorld, chatMeta, (await promptRepliesAll()).all)
+                    : null;
+                const met =
+                  spawns && walk
+                    ? regionWalkEncounterText(spawns, walk)
+                    : rulesetSpawns && walk
+                      ? rulesetWalkEncounterText(rulesetSpawns, walk)
+                      : "";
                 const walkLine = walk ? `${worldWalkText(promptWorld, walk)}${met ? ` ${met}` : ""}\n` : "";
                 const danger = (place: { at: { x: number; y: number } } | undefined) => (where: string) =>
                   spawns && place
@@ -5812,7 +5828,9 @@ export async function generateRoutes(app: FastifyInstance, options: GenerateRout
                         ];
                       }
                       const home = present.homes?.find((each) =>
-                        entry.house && each.key ? each.key === entry.house : each.words.toLowerCase() === words.toLowerCase(),
+                        entry.house && each.key
+                          ? each.key === entry.house
+                          : each.words.toLowerCase() === words.toLowerCase(),
                       );
                       return home ? [`${worldHomeLine(home)}${entry.note ? ` (${entry.note})` : ""}.`] : [];
                     })

@@ -23,7 +23,12 @@ import {
   worldRegionFoeLines,
   worldRegionSpawnTable,
   worldRoamFoes,
+  worldRoamMeet,
+  worldRollRulesetFoes,
+  worldRulesetEncounterText,
   worldWalkEncounter,
+  worldWalkMeet,
+  worldWildCreatures,
   worldWalkSchema,
   worldWithStoryBands,
   type GameWorld,
@@ -33,7 +38,14 @@ import {
   type WorldRegionEncounter,
   type WorldSpawnTable,
   type WorldWalk,
+  type RulesetCatalogEntriesById,
+  type RulesetDefinition,
+  type WorldRulesetEncounter,
+  type WorldWildCreature,
 } from "@marinara-engine/shared";
+import { logger } from "../../lib/logger.js";
+import { loadRulesetCatalogEntries } from "./ruleset-catalog.service.js";
+import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.service.js";
 
 /** What a game's region spawns need: its world, bestiary setting, difficulty and party. */
 export interface RegionSpawnGame {
@@ -238,4 +250,107 @@ export function regionFightEnemies(
 /** One line for the per-turn context: how dangerous the land round the party is for it. */
 export function regionDangerLine(spawns: RegionSpawnGame, at: WorldCell): string {
   return worldRegionDangerText(spawns.game, at, partyLevelOf(spawns.partyLevels), spawns.difficulty);
+}
+
+// ── Ruleset games (2026-12-16): the land's own creatures from the ruleset's bestiary ──
+
+/** What a ruleset game's wild encounters need: its world, ruleset, bestiary creatures that roam, difficulty
+ *  and party size. */
+export interface RulesetSpawnGame {
+  game: WorldBandGame;
+  definition: RulesetDefinition;
+  creatures: WorldWildCreature[];
+  difficulty: string;
+  partySize: number;
+}
+
+/** A ruleset game that meets the land's own creatures: a world, a ruleset with combat and a bestiary that
+ *  has creatures to meet; never on a dungeon map. Null for every other game. */
+export async function rulesetSpawnGame(
+  game: GameWorld | null | undefined,
+  chatMeta: Record<string, any> | null | undefined,
+  replies: readonly string[] = [],
+): Promise<RulesetSpawnGame | null> {
+  if (!game || !chatMeta?.gameRuleset || gameDungeonMapFromMetadata(chatMeta) !== null) return null;
+  const resolved = resolveGameRuleset(chatMeta, await loadRulesetRegistry());
+  if (resolved.status !== "ok" || !resolved.definition.combat?.threat) return null;
+  const entries: RulesetCatalogEntriesById = {};
+  for (const catalog of resolved.definition.catalogs ?? []) {
+    if (catalog.holds !== "creatures") continue;
+    try {
+      const read = await loadRulesetCatalogEntries(resolved.packageId, resolved.definition, catalog);
+      if (read.ok) entries[catalog.id] = read.entries;
+    } catch (error) {
+      logger.warn(error, "[game/region] Could not read bestiary %s of %s", catalog.id, resolved.definition.id);
+    }
+  }
+  const creatures = worldWildCreatures(entries);
+  if (!creatures.length) return null;
+  const setup = chatMeta.gameSetupConfig as Record<string, unknown> | undefined;
+  const cards = Array.isArray(chatMeta.gameCharacterCards) ? chatMeta.gameCharacterCards.length : 0;
+  return {
+    game: worldWithStoryBands(game, replies),
+    definition: resolved.definition,
+    creatures,
+    difficulty: normalizeGameDifficulty(setup?.difficulty),
+    partySize: Math.max(1, cards || (Array.isArray(setup?.partyCharacterIds) ? setup.partyCharacterIds.length + 1 : 1)),
+  };
+}
+
+const rulesetFoesAt = (spawns: RulesetSpawnGame, at: WorldCell, random: () => number) =>
+  worldRollRulesetFoes({
+    game: spawns.game,
+    at,
+    definition: spawns.definition,
+    creatures: spawns.creatures,
+    difficulty: spawns.difficulty,
+    partySize: spawns.partySize,
+    random,
+  });
+
+/** The creatures a roam meets at a cell (seeded by the roam: told again, the same ones). */
+export function rulesetRoamFoes(spawns: RulesetSpawnGame, roamId: string, at: WorldCell) {
+  return rulesetFoesAt(spawns, at, marinaraRandom(`region-roam-foes:${spawns.game.seed}:${roamId}`));
+}
+
+/** Whether a roam's steps meet the land's creatures, and at which step. */
+export function rulesetRoamEncounter(
+  spawns: RulesetSpawnGame,
+  roamId: string,
+  cells: readonly number[],
+): { step: number; encounter: WorldRulesetEncounter } | null {
+  const meet = worldRoamMeet({ game: spawns.game, roamId, cells, difficulty: spawns.difficulty });
+  const encounter = meet && rulesetRoamFoes(spawns, roamId, meet.at);
+  return meet && encounter ? { step: meet.step, encounter } : null;
+}
+
+/** The creatures a walk or roam meets on the way, or null: seeded by the walk, so told again, the same. */
+export function rulesetWalkEncounter(spawns: RulesetSpawnGame, walk: WorldWalk): WorldRulesetEncounter | null {
+  if (walk.met) return rulesetRoamFoes(spawns, walk.met.id, { x: walk.met.x, y: walk.met.y });
+  if (walk.at) return null;
+  const meet = worldWalkMeet({ game: spawns.game, walk, difficulty: spawns.difficulty });
+  return meet ? rulesetFoesAt(spawns, meet.at, meet.random) : null;
+}
+
+/** The walk line's addition for a ruleset game: the meeting on the way, for the Game Master to tell. */
+export function rulesetWalkEncounterText(spawns: RulesetSpawnGame, walk: WorldWalk): string {
+  const met = rulesetWalkEncounter(spawns, walk);
+  return met ? worldRulesetEncounterText(spawns.game, met) : "";
+}
+
+/** The meeting a ruleset fight's setup is, when one of the last two Game Master replies told a walk that met
+ *  creatures not yet fought: its creatures, one opponent each, and the walk, kept so it is fought once. */
+export function rulesetFightMeeting(
+  spawns: RulesetSpawnGame,
+  messages: ReadonlyArray<{ role: string; content: string; extra?: unknown }>,
+  foughtWalkId: unknown,
+): { met: WorldRulesetEncounter; walkId: string } | null {
+  const replies = messages.filter((message) => message.role === "assistant");
+  for (const reply of replies.slice(-2).reverse()) {
+    const walk = toldWalk(reply.extra);
+    if (!walk || walk.id === foughtWalkId) continue;
+    const met = rulesetWalkEncounter(spawns, walk);
+    if (met) return { met, walkId: walk.id };
+  }
+  return null;
 }

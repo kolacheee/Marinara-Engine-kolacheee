@@ -126,7 +126,13 @@ import {
 } from "../services/storage/chats.storage.js";
 import { createGameWorldSnapshotsStorage } from "../services/storage/game-world-snapshots.storage.js";
 import { loadGameWorld, saveGameWorldSnapshot } from "../services/game/game-world.service.js";
-import { regionSpawnGame } from "../services/game/region-spawns.service.js";
+import {
+  regionSpawnGame,
+  regionWalkEncounterText,
+  rulesetRoamEncounter,
+  rulesetSpawnGame,
+  rulesetWalkEncounterText,
+} from "../services/game/region-spawns.service.js";
 import {
   worldBandCells,
   worldRoamEncounter,
@@ -13119,6 +13125,24 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { walk: walked, route, time, formatted: formatGameTime(time) };
   });
 
+  // ── GET /game/:chatId/overworld/meeting ──
+  // What the party met on its last walk or roam, as the Game Master's next turn is told it: the land's own
+  // foes (a Classic game's bestiary or a ruleset's). Empty text on a quiet road.
+  app.get<{ Params: { chatId: string } }>("/:chatId/overworld/meeting", async (req, reply) => {
+    const { chatId } = req.params;
+    const chat = await createChatsStorage(app.db).getById(chatId);
+    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    const meta = parseMeta(chat.metadata);
+    const world = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, meta) : null;
+    const walk = worldWalkFromMetadata(meta);
+    if (!world || !walk) return { text: "" };
+    const replies = (await gameRepliesBefore(app.db, chatId)).all;
+    const spawns = regionSpawnGame(world, meta, replies);
+    if (spawns) return { text: regionWalkEncounterText(spawns, walk) };
+    const rulesetSpawns = await rulesetSpawnGame(world, meta, replies);
+    return { text: rulesetSpawns ? rulesetWalkEncounterText(rulesetSpawns, walk) : "" };
+  });
+
   // ── POST /game/:chatId/overworld/roam ──
   // Free roaming (roam.ts, the owner 2026-12-16): the party's steps over the land since the last, checked
   // against the ground here, never taken on the client's word. Each step passes its time on the clock; the
@@ -13152,7 +13176,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const steps = worldRoamSteps(world, path[0]!, path.slice(1));
     if ("error" in steps) return reply.status(400).send({ error: steps.error });
     const roamId = randomUUID();
-    const spawns = regionSpawnGame(world, meta, (await gameRepliesBefore(app.db, chatId)).all);
+    const replies = (await gameRepliesBefore(app.db, chatId)).all;
+    const spawns = regionSpawnGame(world, meta, replies);
+    // A ruleset game meets the land's creatures from its own bestiary.
+    const rulesetSpawns = spawns ? null : await rulesetSpawnGame(world, meta, replies);
     const met = spawns
       ? worldRoamEncounter({
           game: spawns.game,
@@ -13162,7 +13189,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           difficulty: spawns.difficulty,
           partySize: Math.max(1, spawns.partyLevels.length || 1),
         })
-      : null;
+      : rulesetSpawns
+        ? rulesetRoamEncounter(rulesetSpawns, roamId, steps.cells)
+        : null;
     // Met on the way: the party stops in the cell where it met them, the time taken to there.
     const width = world.world.width;
     const at: WorldPoint = met

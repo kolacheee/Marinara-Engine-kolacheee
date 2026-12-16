@@ -1374,6 +1374,42 @@ Then either is held to its tier:
 
 Your own bestiary is never clamped. It is data you wrote, so the Engine takes it as written.
 
+#### Creatures met in the wild
+
+A game with a world map meets its land's creatures at random: on the roads between places, and while the
+party roams the map freely. In a game on your ruleset they come from your bestiary. Nothing has to be
+added for this to work, but three keys (Capability API 1.817) make the meetings fit your game better.
+
+Every stretch of the map has a danger level from 1 to 30, low where the game starts and higher towards
+the harsh, far reaches. The Engine reads that level on your own level scale:
+
+- `combat.threat.wildLevels` gives the party levels your land spans, as `[lowest, highest]`. A 5e
+  ruleset would write `[1, 20]`.
+- Without it, the Engine takes the lowest and highest `byLevel` of your encounter budget, or 1 to 20 if
+  you have no budget.
+
+A meeting is then built for a party of that level. With a `budget`, it is one kind of creature, as many
+as fit the budget at your game's difficulty. Without a budget, the Engine picks the tier whose place on
+your `threat` scale matches the level's place on the land's scale.
+
+Each creature may say where it lives:
+
+```json
+"creature": { "tier": "pack", "habitats": ["forest", "swamp"], "…": "…" }
+```
+
+The lands are `grassland`, `forest`, `desert`, `snow`, `swamp`, `mountain`, `coast`, `ruins`,
+`underground` and `urban`, the same names the Engine's own bestiary uses. A creature with `habitats` is
+met only on that land. A creature without them is met wherever nothing that names the land lives.
+
+Write `"wild": false` on a creature that should never be met at random, such as a set-piece villain or
+a shape a spell turns someone into. A creature with `legendaryResistance`, `lairInitiative` or
+`signaturePoints` is a boss, so it is never met at random either.
+
+When the party meets something, the Game Master is told which creatures came and tells the meeting.
+The fight then has exactly those creatures, named after your entries (Wolf A, Wolf B), and it is
+fought only once.
+
 ### Positions: a fight on a board
 
 A fight is theatre of the mind until your block says what one cell of a board is worth. Declare

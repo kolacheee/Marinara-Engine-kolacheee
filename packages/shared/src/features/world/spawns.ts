@@ -573,6 +573,25 @@ export function worldWalkEncounter(input: {
   difficulty?: string | null;
   partySize: number;
 }): WorldRegionEncounter | null {
+  const meet = worldWalkMeet(input);
+  if (!meet) return null;
+  return worldRollRegionFoes({
+    game: input.game,
+    at: meet.at,
+    setting: input.setting,
+    ...(input.difficulty ? { difficulty: input.difficulty } : {}),
+    partySize: input.partySize,
+    random: meet.random,
+  });
+}
+
+/** Where on a walk the land's foes are met, and the walk's dice to roll them with (any bestiary: the
+ *  Engine's own families, or a ruleset's creatures); null on a quiet road. */
+export function worldWalkMeet(input: {
+  game: WorldBandGame;
+  walk: Pick<WorldWalk, "id" | "from" | "to">;
+  difficulty?: string | null;
+}): { at: WorldCell; random: () => number } | null {
   const { game } = input;
   const grid = bandGrid(game);
   const random = marinaraRandom(`region-walk:${game.seed}:${input.walk.id}`);
@@ -601,14 +620,7 @@ export function worldWalkEncounter(input: {
       break;
     }
   }
-  return worldRollRegionFoes({
-    game,
-    at,
-    setting: input.setting,
-    ...(input.difficulty ? { difficulty: input.difficulty } : {}),
-    partySize: input.partySize,
-    random,
-  });
+  return { at, random };
 }
 
 /**
@@ -624,6 +636,18 @@ export function worldRoamEncounter(input: {
   difficulty?: string | null;
   partySize: number;
 }): { step: number; encounter: WorldRegionEncounter } | null {
+  const meet = worldRoamMeet(input);
+  const encounter = meet && worldRoamFoes({ ...input, at: meet.at });
+  return meet && encounter ? { step: meet.step, encounter } : null;
+}
+
+/** At which step of a roam the land's foes are met (any bestiary), or null: see worldRoamEncounter. */
+export function worldRoamMeet(input: {
+  game: WorldBandGame;
+  roamId: string;
+  cells: readonly number[];
+  difficulty?: string | null;
+}): { step: number; at: WorldCell } | null {
   const { game } = input;
   const grid = bandGrid(game);
   const random = marinaraRandom(`region-roam:${game.seed}:${input.roamId}`);
@@ -638,8 +662,7 @@ export function worldRoamEncounter(input: {
     if (WATER_LOOKS.has(look) || (home && Math.hypot(home.at.x - at.x, home.at.y - at.y) <= 1)) continue;
     const danger = 1 + Math.max(0, LOOK_HARSHNESS[look] ?? 0) * 0.25;
     if (random() >= Math.min(0.9, perCell * WORLD_ENCOUNTER_PER_DAY * danger * more)) continue;
-    const encounter = worldRoamFoes({ ...input, at });
-    return encounter ? { step, encounter } : null;
+    return { step, at };
   }
   return null;
 }
