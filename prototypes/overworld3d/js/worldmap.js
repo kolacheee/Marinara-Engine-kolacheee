@@ -269,7 +269,7 @@ export function buildWorldMap(data) {
     const k = j * NW + i, x = i / S, z = j / S;
     let h = baseF[k] + (fbm(x * .06, z * .06, seed + 11, 3) - .5) * .9 + (fbm(x * .2, z * .2, seed + 10, 2) - .5) * .18;
     // hills: rolling swells
-    if (hillF[k] > .01) h += hillF[k] * (fbm(x * .22, z * .22, seed + 12, 3) * 1.5 + ridged(x * .1, z * .1, seed + 13, 2) * .6 - .2);
+    if (hillF[k] > .01) h += hillF[k] * (fbm(x * .2, z * .2, seed + 12, 3) * 2.5 + ridged(x * .09, z * .09, seed + 13, 2) * 1.1 - .55);   // swells high enough to read from the map's view
     // mountains: ridged peaks rising toward the range's heart, crags on top
     if (mtnF[k] > .01) { const m = Math.pow(mtnF[k], 1.3), d = mDepthF[k];
       const wx = x + (fbm(x * .05, z * .05, seed + 18, 2) - .5) * 9, wz = z + (fbm(x * .05, z * .05, seed + 19, 2) - .5) * 9;
