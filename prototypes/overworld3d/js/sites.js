@@ -367,9 +367,11 @@ function station(K, f, r) {
   for (let i = 0; i < 4; i++) blob(K, f, 'rubble', .06 + r() * .05, (r() - .5) * 2, 0, .6 + r() * .5, 1.4, .6, 1.1, r);
 }
 function wreckShip(K, f, r) {
-  const h = f.sub(0, -.05, 0, .4); { const g = new THREE.CylinderGeometry(.32, .4, 2.0, 8); g.rotateX(Math.PI / 2); g.rotateZ(.15); g.translate(0, .22, 0); K.push('#8a8f96', h.apply(g)); }
-  { const g = new THREE.ConeGeometry(.32, .6, 8); g.rotateX(Math.PI / 2); g.translate(0, .25, 1.3); K.push('#8a8f96', h.apply(g)); }
-  for (const sx of [-1, 1]) { const g = new THREE.BoxGeometry(.9, .03, .5); g.rotateZ(sx * .25); g.translate(sx * .7, .15, -.3); K.push('#6a6f76', h.apply(g)); }
+  const h = f.sub(0, -.05, 0, .4); { const g = new THREE.CylinderGeometry(.32, .4, 2.0, 8); g.rotateX(Math.PI / 2); g.rotateZ(.15); g.translate(0, .22, 0); K.push('corr_grey', h.apply(g)); }
+  { const g = new THREE.ConeGeometry(.32, .6, 8); g.rotateX(Math.PI / 2); g.translate(0, .25, 1.3); K.push('corr_grey', h.apply(g)); }
+  for (const sx of [-1, 1]) { const g = new THREE.BoxGeometry(.9, .03, .5); g.rotateZ(sx * .25); g.translate(sx * .7, .15, -.3); K.push('concrete_dark', h.apply(g)); }
+  { const g = new THREE.CircleGeometry(1.3, 10); g.rotateX(-Math.PI / 2); g.scale(1, 1, 1.5); g.translate(0, .07, 0); K.push('#2a2420', f.apply(g)); }   // the burn where it came down
+  for (let i = 0; i < 6; i++) box(K, h, '#202024', .5, .02, .03, (r() - .5) * .5, .2 + r() * .3, (r() - .5) * 1.6, r());   // scorched seams
   box(K, h, '#101014', .3, .2, .02, .25, .2, .3, .3); box(K, h, '#ff6a20!c', .08, .04, .08, -.1, .5, -.6);
   for (let i = 0; i < 8; i++) box(K, f, r() < .5 ? '#6a6f76' : 'iron', .1 + r() * .15, .02, .06 + r() * .1, (r() - .5) * 2.6, 0, (r() - .5) * 2.4, r() * 3);
 }
