@@ -10,6 +10,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mat } from './mats.js';
 import * as decor from './decor.js';
 import * as STY from './styles.js';
+import * as SITES from './sites.js';
 
 // ---------------- field layout (before the ground is built; the ground shader reads it)
 // each farmland cell: split across (vertical or horizontal, where), two plots with a crop and a row direction each;
@@ -38,6 +39,7 @@ export function prepare(W) {
   W.ruinFields = STY.styleOf(W.data.family) === 'scrap' ? planRuinFields(W) : [];
   // modern supernatural: a cemetery, a derelict manor, a stone circle, the bog's mist; sites reserved before the trees
   W.haunts = W.data.kit === 'modern_supernatural' ? planHaunts(W) : null;
+  SITES.plan(W);   // crypts, ruins, bunkers: planned (ground reserved and levelled) before the woods
 }
 // the bridges: one where each way crosses a river (a way ending in the river is carried over to the far bank). Their
 // landings and the way's first stretch beyond are reserved, so mills and sheds built later keep off the approach.
@@ -299,18 +301,8 @@ export async function build(W, o) {
     if (acc < 9) continue; acc = 0; const nx = -(bz - az), nz = bx - ax, l = Math.hypot(nx, nz) || 1, x = bx + nx / l * .45, z = bz + nz / l * .45;
     if (!free(x, z, .3) || W.lookName(x, z) === 'farmland') continue; const f = new Frame(x, W.heightAt(x, z) - .03, z, Math.atan2(nz, nx)); box(K, f, 'limestone', .07, .14, .05, 0, 0, 0); } }
   // ---- dungeon sites: a cave mouth in a hillside, a crypt, a ruined keep
-  for (const p of W.data.places.filter((q) => q.site)) {
-    let [x, z] = W.cellPos(p.at.x, p.at.y); const n = p.name.toLowerCase();
-    // a crypt or ruin standing in (or against) a settlement moves out to clear ground
-    if (!W.caves.some((c) => c.id === p.id) && (ownD(W, x, z) < 5 || !free(x, z, .9))) { let ok = false;
-      for (let t = 0; t < 1500 && !ok; t++) { const a = t * 2.39996, rr = 1 + Math.sqrt(t / 1500) * 14, qx = x + Math.cos(a) * rr, qz = z + Math.sin(a) * rr; if (ownD(W, qx, qz) >= 5 && free(qx, qz, .9)) { x = qx; z = qz; ok = true; } }
-      if (!ok) continue; }
-    W.taken.push([x, z, .9]); const y = W.heightAt(x, z) - .05, f = new Frame(x, y, z, 0);
-    if (W.caves.some((c) => c.id === p.id)) { const c = W.caves.find((q) => q.id === p.id); caveMouth(K, W, c, rng(strSeed(p.id)), fam); }
-    else if (n.includes('crypt')) { box(K, f, 'limestone', .7, .38, .55, 0, 0, 0); gable(K, f, winter ? 'roof_snow' : 'roof_slate', .7, .55, .36, .8, .04, 'limestone'); box(K, f, '#0c0a0c', .16, .24, .02, 0, 0, .28); for (const sx of [-1, 1]) box(K, f, 'limestone', .06, .32, .06, sx * .14, 0, .3);
-      for (let i = 0; i < 6; i++) box(K, f, 'rubble', .07, .14, .03, -.6 + (i % 3) * .2 + (i > 2 ? 1 : 0), 0, .55 + (i % 2) * .15); }
-    else { const r = rng(strSeed(p.id)); ruinHall(K, f, r); decor.ruinTower(K, new Frame(x + .8, y, z - .4, 0), r); }
-  }
+  for (const c of W.caves) { const p = W.data.places.find((q) => q.id === c.id); if (!p) continue; W.taken.push([c.x, c.z, .9]); caveMouth(K, W, c, rng(strSeed(p.id)), fam); }
+  SITES.build(W, K, winter);
   highwayProps(W, K, free, fam);
   let tick = null;
   if (W.haunts) tick = haunts(W, K, group, night, winter);
