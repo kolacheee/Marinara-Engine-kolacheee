@@ -2,10 +2,10 @@
 // Wild encounters for ruleset games (the owner, 2026-12-16): a game on a ruleset meets the world map's
 // land at random as a Classic game does (road walks and free roaming, spawns.ts), its foes drawn from the
 // ruleset's own bestiary. The land's level band (the Engine's 1 to 30) is read on the ruleset's own level
-// scale (`combat.threat.wildLevels`, Capability API 1.817, else its budget's levels, else 1 to 20); the
+// scale (`combat.threat.wildLevels`, Capability API 1.863, else its budget's levels, else 1 to 20); the
 // meeting is built for a party of that level: under the ruleset's encounter budget when it has one,
 // else on its threat tiers by where that level sits on the scale. A creature lives where its `habitats`
-// say (1.817); one with none lives anywhere nothing that names the land does. Bosses (legendary
+// say (1.863); one with none lives anywhere nothing that names the land does. Bosses (legendary
 // resistance, lair or signature actions) and creatures marked `wild: false` are never met at random.
 // ──────────────────────────────────────────────
 import type { RulesetCatalogEntriesById, RulesetDefinition } from "../../schemas/ruleset.schema.js";

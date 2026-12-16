@@ -1378,7 +1378,7 @@ Your own bestiary is never clamped. It is data you wrote, so the Engine takes it
 
 A game with a world map meets its land's creatures at random: on the roads between places, and while the
 party roams the map freely. In a game on your ruleset they come from your bestiary. Nothing has to be
-added for this to work, but three keys (Capability API 1.817) make the meetings fit your game better.
+added for this to work, but three keys (Capability API 1.863) make the meetings fit your game better.
 
 Every stretch of the map has a danger level from 1 to 30, low where the game starts and higher towards
 the harsh, far reaches. The Engine reads that level on your own level scale:

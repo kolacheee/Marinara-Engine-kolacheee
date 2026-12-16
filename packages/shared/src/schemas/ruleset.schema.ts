@@ -8934,7 +8934,7 @@ const catalogEntryRowSchema = z
 
 // ── Creatures: the opponents a bestiary catalog ships ──
 
-/** The lands of the Engine's world map a creature may live in (Capability API 1.817): the same names
+/** The lands of the Engine's world map a creature may live in (Capability API 1.863): the same names
  *  the Engine's own bestiary files its families under. */
 export const RULESET_WILD_HABITATS = [
   "grassland",
@@ -10504,7 +10504,7 @@ const creatureFields = {
   senses: z.record(sheetId, z.number().finite().gt(0).max(10000)).optional(),
   /** The rung of `combat.threat` it was filed under. */
   tier: sheetId,
-  /** Where it lives in the wild (Capability API 1.817), as the Engine's world map names its land: a game
+  /** Where it lives in the wild (Capability API 1.863), as the Engine's world map names its land: a game
    *  with a world map meets it, at random, on the roads and in the wild of those lands only (and one with
    *  none of these anywhere a creature that has them does not fit). */
   habitats: z
@@ -10513,7 +10513,7 @@ const creatureFields = {
     .max(RULESET_WILD_HABITATS.length)
     .refine((habitats) => new Set(habitats).size === habitats.length, { message: "Name each once" })
     .optional(),
-  /** Never met at random on the world map (Capability API 1.817): a set-piece foe, a summoned creature, a
+  /** Never met at random on the world map (Capability API 1.863): a set-piece foe, a summoned creature, a
    *  shape. One with legendary resistance or lair actions never is either. */
   wild: z.literal(false).optional(),
   /** Short lines the Game Master is shown and the Engine never resolves: a trait is fiction here,
@@ -16758,7 +16758,7 @@ const combatObjectSchema = z
       .object({
         tiers: z.array(combatThreatTierSchema).min(1).max(40),
         budget: combatThreatBudgetSchema.optional(),
-        /** The party levels the world map's land spans (Capability API 1.817), from the land a game starts
+        /** The party levels the world map's land spans (Capability API 1.863), from the land a game starts
          *  in to its most dangerous reaches: the Engine's level bands (1 to 30) are read on this scale to
          *  pick the creatures met at random. Left out: the budget's lowest and highest `byLevel`, else 1
          *  to 20. 5e: `[1, 20]`. */

@@ -2,11 +2,11 @@
  * Wild encounters for ruleset games (2026-12-16): a game on a ruleset meets the land at random from the
  * ruleset's own bestiary.
  *
- *   - The land's band (the Engine's 1 to 30) reads on the ruleset's level scale: `wildLevels` (1.817), else
+ *   - The land's band (the Engine's 1 to 30) reads on the ruleset's level scale: `wildLevels` (1.863), else
  *     the budget's levels, else 1 to 20.
  *   - With a budget, a meeting is worth no more than the party's budget at that level; it grows with the land.
  *   - Without one, the tiers met climb with the land.
- *   - Habitats (1.817) keep creatures to their lands; `wild: false` and bosses are never met.
+ *   - Habitats (1.863) keep creatures to their lands; `wild: false` and bosses are never met.
  *   - Seeded: the same walk meets the same creatures; the roll on the way and in the wild picks cells the
  *     same way as a Classic game's.
  */
@@ -96,7 +96,7 @@ const entriesOf = (definition: RulesetDefinition): RulesetCatalogEntriesById => 
   return out;
 };
 
-// ── Schema (1.817) ──
+// ── Schema (1.863) ──
 const withBudget = parsed((one) => {
   for (const tier of one.combat.threat.tiers) tier.worth = XP[tier.id];
   one.combat.threat.budget = structuredClone(budget);

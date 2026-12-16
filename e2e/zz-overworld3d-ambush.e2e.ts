@@ -114,7 +114,7 @@ test("3D Overworld: roaming a ruleset game's wild meets its bestiary's creatures
   test.setTimeout(600_000);
   const doc = JSON.parse(readFileSync(new URL("../docs/examples/rulesets/ember-roads.json", import.meta.url), "utf8"));
   doc.id = `ember-roads-wild-${Date.now()}`;
-  // Habitats (Capability API 1.817): the jackal lives on open land and in the woods.
+  // Habitats (Capability API 1.863): the jackal lives on open land and in the woods.
   const creatures = doc.catalogs.find((one: { holds?: string }) => one.holds === "creatures");
   for (const entry of creatures.entries)
     if (entry.id === "rust-jackal") entry.creature.habitats = ["grassland", "forest"];

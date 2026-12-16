@@ -1572,12 +1572,9 @@ const capabilityPackageManifestBaseSchema = z
 //        runtime host's `capabilityApi`. A soft seam: older Engines ignore `animation` and paint a still,
 //        so a package checks `__MARINARA_HOST__.capabilityApi` (client) or `api.runtime.capabilityApi`
 //        (server, absent on older Engines) before asking. No permission.
-// 1.817: wild encounters for ruleset games on the world map: a bestiary creature's `habitats` (the lands it
-//        lives in, as the Engine's world map names them) and `wild: false` (never met at random), and
-//        `combat.threat.wildLevels` (the party levels the land spans, from the start to its harshest reaches).
-//        Not a soft seam: an Engine that cannot read these refuses the whole ruleset file, so a ruleset that
-//        uses them declares 1.817. No permission.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 817 } as const);
+// (Fork: the ruleset keys `habitats`, `wild` and `combat.threat.wildLevels` are upstream's Capability API 1.863,
+//  Pasta-Devs/Marinara-Engine#10930; this fork line is still at 1.816 and reads them ahead of it.)
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 816 } as const);
 
 const capabilityApiVersionSchema = z
   .object({
