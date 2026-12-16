@@ -7,6 +7,8 @@ import { mountOverworld3d } from '../../../packages/client/src/lib/overworld3d/s
 const Q = new URLSearchParams(location.search);
 const cell = (k) => (Q.has(k) ? Q.get(k).split(',').map(Number) : null);
 const data = await (await fetch(`worlds/${Q.get('world') || 'fantasy-21'}.json`)).json();
+// ?ruined=start or ?ruined=p3,p7 : settlements the story ruined, built as burnt shells
+if (Q.has('ruined')) { const ids = Q.get('ruined').split(',').map((id) => (id === 'start' ? data.startId : id)); for (const p of data.places) if (ids.includes(p.id)) p.ruined = true; }
 const api = await mountOverworld3d(document.body, {
   data, assetBase: '../../packages/client/public/overworld3d/', debug: true,
   season: +(Q.get('season') ?? 1), night: Q.has('night') ? Q.get('night') === '1' : undefined, hq: Q.get('hq') !== '0',

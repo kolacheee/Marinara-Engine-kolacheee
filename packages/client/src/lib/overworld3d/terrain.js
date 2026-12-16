@@ -117,7 +117,7 @@ export function buildTerrain(W, G, opts = {}) {
     uLay: { value: lay }, uSeason: { value: opts.season ?? 1 },
     uRock: { value: G.index.rock }, uRockD: { value: G.index.rock_dark }, uScree: { value: G.index.scree }, uSnow: { value: G.index.snow }, uRoad: { value: G.index.road },
     uSetts: { value: G.index.setts }, uSand: { value: new THREE.Vector2(G.index.sand, G.index['sand@winter']) }, uShingle: { value: G.index.shingle }, uMud: { value: G.index.mud },
-    uBed: { value: G.index.riverbed }, uGarden: { value: 0 }, uNight: { value: opts.night ? 1 : 0 }, uTownKind: { value: opts.family === 'wasteland' ? 2 : opts.family === 'wuxia' ? 1 : opts.family === 'modern' ? 3 : opts.family === 'scifi' ? 4 : 0 }, uAsph: { value: G.index.asphalt ?? 0 }, uWalk: { value: G.index.sidewalk ?? 0 }, uLawn: { value: new Float32Array(L('lawn')) }, uWet: { value: G.index.wetasphalt ?? 0 }, uGrate: { value: G.index.grate ?? 0 }, uPark: { value: G.index.parking ?? 0 }, uCracked: { value: G.index.cracked ?? 0 }, uYard: { value: G.index.farmyard },
+    uBed: { value: G.index.riverbed }, uGarden: { value: 0 }, uNight: { value: opts.night ? 1 : 0 }, uTownKind: { value: opts.family === 'wasteland' ? 2 : opts.family === 'wuxia' ? 1 : opts.family === 'modern' ? 3 : opts.family === 'scifi' ? 4 : 0 }, uAsph: { value: G.index.asphalt ?? 0 }, uWalk: { value: G.index.sidewalk ?? 0 }, uLawn: { value: new Float32Array(L('lawn')) }, uWet: { value: G.index.wetasphalt ?? 0 }, uGrate: { value: G.index.grate ?? 0 }, uPark: { value: G.index.parking ?? 0 }, uCracked: { value: G.index.cracked ?? 0 }, uYard: { value: G.index.farmyard }, uRuin: { value: ruinCircles(W) }, uRuinN: { value: Math.min(8, (W.settlements || []).filter((q) => q.ruined).length) },
     uFields: { value: new THREE.Vector4(...[L('wheat'), L('greencrop'), L('plough'), L('fallow')].map((a) => 0)) },
     uFieldL: { value: new Float32Array([...L('wheat'), ...L('greencrop'), ...L('plough'), ...L('fallow'), ...L('meadow'), ...L('hillgrass'), ...L('grass')]) },
     uFarm: { value: LOOKS.indexOf('farmland') }, uMtn: { value: LOOKS.indexOf('mountains') }, uHill: { value: LOOKS.indexOf('hills') }, uPaddy: { value: LOOKS.indexOf('paddies') },
@@ -132,7 +132,7 @@ export function buildTerrain(W, G, opts = {}) {
       precision highp sampler2DArray;
       varying vec3 vWP; varying vec3 vWN;
       uniform sampler2DArray tGround; uniform sampler2D tMtn; uniform sampler2D tCrat; uniform int uCrat, uSub; uniform float uAsh, uScorch; uniform sampler2D tLook; uniform sampler2D tDist; uniform sampler2D tFields; uniform vec2 uSize;
-      uniform float uLay[${LOOKS.length * 4}]; uniform int uSeason; uniform float uGarden; uniform float uNight; uniform float uTownKind, uCracked, uAsph, uWalk, uWet, uGrate, uPark; uniform float uLawn[4]; uniform float uRock, uRockD, uScree, uSnow, uRoad, uSetts, uShingle, uMud, uBed, uYard, uSnowLine;
+      uniform float uLay[${LOOKS.length * 4}]; uniform int uSeason; uniform float uGarden; uniform float uNight; uniform float uTownKind, uCracked, uAsph, uWalk, uWet, uGrate, uPark; uniform float uLawn[4]; uniform vec3 uRuin[8]; uniform int uRuinN; uniform float uRock, uRockD, uScree, uSnow, uRoad, uSetts, uShingle, uMud, uBed, uYard, uSnowLine;
       uniform vec2 uSand; uniform float uFieldL[28]; uniform int uFarm, uMtn, uHill, uPaddy, uDesert, uSea;
       float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
       float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
@@ -215,6 +215,12 @@ export function buildTerrain(W, G, opts = {}) {
       else if (street < 3.5 && layer != uRoad) { float v = vn(tp * .9);
         bool green = layer == uFieldL[4 * 4 + uSeason] || layer == uFieldL[5 * 4 + uSeason] || layer == uFieldL[6 * 4 + uSeason];
         layer = uTownKind > 1.5 ? (v > .55 ? uYard : uCracked) : v > (uTownKind > .5 ? .7 : .86) ? uYard : green ? layer : uFieldL[6 * 4 + uSeason]; }
+      // a town the story ruined: its ground burnt, cracked earth and ash drifts with scorched patches, the lanes
+      // still showing as worn earth through the ash (a ragged, noise-broken edge)
+      for (int i = 0; i < 8; i++) { if (i >= uRuinN) break; vec3 rc = uRuin[i];
+        float rd = length(tp - rc.xy) - rc.z + (vn(tp * .6 + float(i) * 3.1) - .5) * 1.6 + (vn(tp * 2.4) - .5) * .5 + (h21(tp * 16. + 3.) - .5) * .3;
+        if (rd < 0. && river > .05 && slope < .5) { float v = vn(tp * 1.2 + 5.), w = vn(tp * 3.1 + 1.);
+          layer = street < .22 || road < rw ? (w > .6 ? uAsh : uRoad) : v > .6 ? uAsh : v > .52 && rd < -.8 ? uScorch : w > .7 ? uYard : uCracked; } }
       // rock and scree on steep ground: projected from the side (triplanar-lite), snapped per texel in 3D, so cliffs
       // show their strata instead of top-down texels stretched down the face
       if ((layer == uRock || layer == uRockD || layer == uScree) && slope > .3) {
@@ -264,4 +270,15 @@ export function buildTerrain(W, G, opts = {}) {
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.castShadow = true; group.add(m);
   }
   return { group, mat, uniforms, setSeason: (s) => (uniforms.uSeason.value = s) };
+}
+
+// ruined towns' burnt ground: centre and reach (units) of each, at most 8
+function ruinCircles(W) {
+  const a = new Array(8).fill(0).map(() => new THREE.Vector3(-1e4, -1e4, 0));
+  (W.settlements || []).filter((q) => q.ruined && q.units?.length).slice(0, 8).forEach((q, i) => {
+    let cx = 0, cz = 0; for (const [x, z] of q.units) { cx += x + .5; cz += z + .5; } cx /= q.units.length; cz /= q.units.length;
+    let r = 0; for (const [x, z] of q.units) r = Math.max(r, Math.hypot(x + .5 - cx, z + .5 - cz));
+    a[i].set(cx, cz, r + .3);
+  });
+  return a;
 }

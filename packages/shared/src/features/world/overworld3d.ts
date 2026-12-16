@@ -20,6 +20,8 @@ export type WorldOverworld3dPlace = Pick<
 > & {
   /** A dungeon site (worldSites). */
   site: boolean;
+  /** A settlement the story has ruined (the overworld's `ruined`): built as burnt shells. Set by the client. */
+  ruined?: boolean;
 };
 
 export interface WorldOverworld3dData {

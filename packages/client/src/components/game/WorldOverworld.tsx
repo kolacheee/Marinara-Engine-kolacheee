@@ -2176,6 +2176,7 @@ export function WorldOverworld({
             roam={roamOptions}
             onRoam={onRoam}
             hidden={overworld?.hidden}
+            ruined={overworld?.ruined}
           />
         )}
         {!view3d && (

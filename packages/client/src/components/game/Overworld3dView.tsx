@@ -41,9 +41,21 @@ interface Overworld3dViewProps {
   onRoam?: (path: Array<[number, number]>) => void;
   /** Sites the story keeps hidden: not built until the Game Master reveals them (then the scene is built again). */
   hidden?: readonly string[];
+  /** Settlements the story has ruined: built as burnt shells (the scene is built again when one falls). */
+  ruined?: readonly string[];
 }
 
-export function Overworld3dView({ game, time, party, onApi, onPick, roam, onRoam, hidden }: Overworld3dViewProps) {
+export function Overworld3dView({
+  game,
+  time,
+  party,
+  onApi,
+  onPick,
+  roam,
+  onRoam,
+  hidden,
+  ruined,
+}: Overworld3dViewProps) {
   const { t } = useTranslation();
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
@@ -51,14 +63,24 @@ export function Overworld3dView({ game, time, party, onApi, onPick, roam, onRoam
   // The game object is new after each read of the chat; the scene is built again only when its world changed.
   const kept = useRef<{ key: string; data: WorldOverworld3dData } | null>(null);
   const hiddenKey = (hidden ?? []).join(",");
+  const ruinedKey = (ruined ?? []).join(",");
   const data = useMemo(() => {
     const all = worldOverworld3dData(game);
     const gone = new Set(hiddenKey ? hiddenKey.split(",") : []);
-    const next = gone.size ? { ...all, places: all.places.filter((place) => !gone.has(place.id)) } : all;
+    const fallen = new Set(ruinedKey ? ruinedKey.split(",") : []);
+    const next =
+      gone.size || fallen.size
+        ? {
+            ...all,
+            places: all.places
+              .filter((place) => !gone.has(place.id))
+              .map((place) => (fallen.has(place.id) ? { ...place, ruined: true } : place)),
+          }
+        : all;
     const key = JSON.stringify(next);
     if (kept.current?.key !== key) kept.current = { key, data: next };
     return kept.current.data;
-  }, [game, hiddenKey]);
+  }, [game, hiddenKey, ruinedKey]);
   const season = time ? SEASONS.indexOf(worldDrawnSeason(game, time.day)) : 1;
   const night = time ? time.hour < 6 || time.hour >= 20 : undefined;
   const live = useRef({ party, onApi, onPick, roam, onRoam });

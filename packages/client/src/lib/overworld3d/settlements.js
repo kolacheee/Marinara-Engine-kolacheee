@@ -182,10 +182,29 @@ function buildOne(W, s, K, o) {
   const winter = o.season === 3;
   // a house: body (plaster or timber), corner posts and a beam (timber-framed), gable roof, chimney, windows
   let houses = 0;
+  // a town the story ruined: each house a burnt shell (broken walls to uneven heights, no roof, a charred beam
+  // or two fallen across, rubble round it), in the style's own stone or concrete, darkened by fire
+  const fallen = !!s.ruined, modernish = /modern|cyber|scrap|space/.test(styleOf(W.data.family) || '');
+  const shellWall = modernish ? 'concrete#9a958f' : 'wallstone#b0a49a', shellRubble = modernish ? 'concrete_dark' : 'rubble';
+  const shell = (cx, cz, ang, w, d, storeys) => {
+    const F = new Frame(cx, y0, cz, -ang), top = Math.max(.16, storeys * .22);
+    box(K, F, shellRubble, w + .04, .025, d + .04, 0, -.04, 0);   // the burnt floor
+    for (const [x, z, L, side] of [[0, -d / 2, w, 0], [0, d / 2, w, 0], [-w / 2, 0, d, 1], [w / 2, 0, d, 1]]) {
+      const n = Math.max(2, Math.round(L / .12));
+      for (let i = 0; i < n; i++) {
+        if (R() < .2) continue;   // gaps where the wall fell
+        const t = -L / 2 + (i + .5) * L / n, h = .05 + R() * top * (1 - .6 * Math.abs(i / n - .5));
+        box(K, F, shellWall, side ? .08 : L / n + .004, h, side ? L / n + .004 : .08, side ? x : x + t, -.05, side ? z + t : z);
+      }
+    }
+    if (!modernish && R() < .7) { const a = R() * Math.PI, l = Math.min(w, d) * 1.1; box(K, F, 'beam#4a3a30', l, .035, .035, 0, .02 + R() * .08, 0, a); }
+    for (let i = 0; i < 3; i++) box(K, F, shellRubble, .06 + R() * .07, .035, .05 + R() * .05, (R() - .5) * (w + .3), -.03, (R() - .5) * (d + .3), R() * 3);
+  };
   const house = (cx, cz, ang, w, d, storeys, rk = roofKey(), seed = 0) => {
-    if (ST?.gridTown) return;
+    if (ST?.gridTown && !fallen) return;
     if (Math.hypot(cx - M[0], cz - M[1]) < P.plazaR + Math.min(w, d) / 2) return;   // the square stays open
     (s._houses ||= []).push([cx, cz, w, d, ang]);
+    if (fallen) { shell(cx, cz, ang, w, d, storeys); houses++; return; }
     if (ST) { ST.house(K, new Frame(cx, y0, cz, -ang), w, d, storeys, { R, winter, seed, roof: ST.roofs(), rank, zone: ST.zoneOf?.(Math.hypot(cx - M[0], cz - M[1]), rank) }); houses++; return; }
     const F = new Frame(cx, y0, cz, -ang), sh = .26, h = storeys * sh + .06;
     const wall = PLASTER[Math.floor(R() * PLASTER.length)], timber = R() < (rank >= 3 ? .35 : .55);
@@ -213,13 +232,14 @@ function buildOne(W, s, K, o) {
   const tags = new Set(s.tags || []);
   for (const r of P.reserved) {
     mark(r.x, r.z, r.w, r.d, r.ang, .12);
-    if (ST) ST[r.kind](K, new Frame(r.x, y0, r.z, r.kind === 'castle' ? 0 : -r.ang), ...(r.kind === 'castle' ? [r.w, rank >= 3, rank, winter] : r.kind === 'church' ? [r.w, r.d, r.big, rank, winter] : [r.w, r.d, winter]));
+    if (fallen) { decor.ruinTower(K, new Frame(r.x, y0, r.z, -r.ang), R); shell(r.x, r.z, r.ang, r.w * .8, r.d * .8, 3); }
+    else if (ST) ST[r.kind](K, new Frame(r.x, y0, r.z, r.kind === 'castle' ? 0 : -r.ang), ...(r.kind === 'castle' ? [r.w, rank >= 3, rank, winter] : r.kind === 'church' ? [r.w, r.d, r.big, rank, winter] : [r.w, r.d, winter]));
     else if (r.kind === 'castle') decor.castle(K, new Frame(r.x, y0, r.z, 0), r.w, rank >= 3, rank, winter);
     else if (r.kind === 'church') decor.church(K, new Frame(r.x, y0, r.z, -r.ang), r.w, r.d, r.big, rank, winter);
     else if (r.kind === 'hall') decor.hall(K, new Frame(r.x, y0, r.z, -r.ang), r.w, r.d, winter);
   }
   // tag decorations that sit inside the footprint
-  decor.inside(W, s, K, { y0, fits, mark, placeNear, R, rank, winter, tags, M, style: ST });
+  if (!fallen) decor.inside(W, s, K, { y0, fits, mark, placeNear, R, rank, winter, tags, M, style: ST });
   // ---- houses along every street, both sides, fronts to the street
   const hW = (ST?.hW || [.5, .48, .44, .42, .4])[rank], hD = (ST?.hD || [.46, .48, .52, .56, .58])[rank];
   const storeysOf = () => rank <= 1 ? 1 : rank === 2 ? (R() < .55 ? 1 : 2) : R() < .25 ? 1 : R() < .8 ? 2 : 3;
@@ -253,15 +273,19 @@ function buildOne(W, s, K, o) {
   }
   // street furniture along every street (modern: lamp posts on the sidewalk)
   const lamps = [];
-  if (ST?.lamp) for (const st of P.streets) for (let q = 0; q < st.pts.length - 1; q++) {
+  if (ST?.lamp && !fallen) for (const st of P.streets) for (let q = 0; q < st.pts.length - 1; q++) {
     const [ax, az] = st.pts[q], [bx, bz] = st.pts[q + 1], len = Math.hypot(bx - ax, bz - az), ang = Math.atan2(bz - az, bx - ax);
     for (let t = .4; t < len; t += 1.1) for (const side of [1, -1]) { const nx = -Math.sin(ang) * side, nz = Math.cos(ang) * side, x = ax + (bx - ax) * t / len + nx * (st.hw + .05), z = az + (bz - az) * t / len + nz * (st.hw + .05);
       if (din(x, z) < .1 || W.isWater(x, z) || overlaps(corners(x, z, .05, .05, 0)) || sdAt(x, z) < .03 || Math.hypot(x - M[0], z - M[1]) < P.plazaR + .1 || lamps.some(([lx, lz]) => Math.hypot(lx - x, lz - z) < .8)) continue; lamps.push([x, z]); ST.lamp(K, new Frame(x, y0, z, -Math.atan2(-nz, -nx))); }
   }
   // the walls with their towers and gates
-  if (P.walled) decor.walls(W, s, K, { y0, rank, winter, style: ST });
+  // a ruined town's walls stand broken: roofs gone, about a fifth of every piece fallen
+  const soot = (key) => { if (key.includes('!')) return null; const [n, h] = key.split('#'); const c = parseInt(h || 'ffffff', 16), f = (v) => Math.round(v * .68).toString(16).padStart(2, '0');
+    return n + '#' + f(c >> 16) + f((c >> 8) & 255) + f(c & 255); };   // smoke-blackened stone; lit things (lamps, windows) gone
+  const KW = fallen ? { push: (key, g) => { if (key.startsWith('roof') || R() < .3) return; const k = soot(key); if (k) K.push(k, g); } } : K;
+  if (P.walled) decor.walls(W, s, KW, { y0, rank, winter, style: ST });
   else if (rank === 1 && (tags.has('border_fort') || tags.has('keep'))) decor.palisade(W, s, K, { y0 });
   // what stands outside the footprint (ports on the water, mills, mines, fields' barns...)
-  decor.outside(W, s, K, { y0, R, rank, winter, tags, M, style: ST });
+  if (!fallen) decor.outside(W, s, K, { y0, R, rank, winter, tags, M, style: ST });
   return houses;
 }
