@@ -432,6 +432,11 @@ def load_prop(path, name, kind):
             inner = ndi.binary_dilation(pm, np.ones((3, 3)), iterations=S) & np.isin(mat, (1, 8))
             mat[inner] = 7
         p = zone & (mat > 0) & (mat != 1)          # the mannequin's own skin is not part of the prop
+        if kind in ('cane', 'peg'):
+            # sweep r44 (green fringe down the cane, dark red sliver behind the peg): canes and pegs are wood, metal and
+            # outline only; the cloth / hair / white classes near them are the mannequin's shaded skin caught in the zone,
+            # which the prop's colourway then painted (green, red) beside the shaft
+            p &= ~np.isin(mat, (3, 4, 5, 8))
         if kind == 'arm':                          # nothing above the elbow: the upper arm stays the outfit's sleeve
             p[:np.nonzero(pm.any(1))[0].min()+S] = False
         core = p & (mat != 9)                      # outlines only where they touch the prop's own colours
@@ -561,6 +566,7 @@ def straight_neck(img, npx, d='front'):
     if DBG: print('SN', d, npx, [(r, ab) for r, ab in sp], 'k', k)
     if len(neck) < 2*S: return img
     low = neck[len(neck)//2:]
+    up_ = neck[:len(neck)//2]
     ocs = {}
     for side in (-1, 1):
         for r, (a, b) in reversed(neck):
@@ -575,6 +581,10 @@ def straight_neck(img, npx, d='front'):
         else: m_, c_ = 0., float(np.median([e for _, e in ev]))
         oc = ocs.get(side, ocs.get(-side))
         if d == 'side' and side < 0: continue    # profile: only the throat; the nape meets hair / collar in many ways
+        # sweep r44 (gnome-g1 front walk, 'blue dash' beside the jaw): when the lower rows on this side are the outfit's
+        # open collar (bare skin reaching 2+ art px further out than the drawn neck above it), they are no neck edge
+        # to line up with: filling the upper rows out to them built a skin block with a stroke of air under it
+        if d == 'front' and up_ and side*(c_-np.median([a if side < 0 else b for _, (a, b) in up_])) >= 2*S: continue
         for r, (a, b) in neck:
             eT = int(round(m_*r+c_))
             e = a if side < 0 else b
@@ -710,8 +720,85 @@ def throat_cloth(cell, npx):
         if out is None: out = m.copy()
         out[c] = 1
     return cell if out is None else (out,) + tuple(cell[1:])
+def strip_neck(cell, npx, hc):
+    """sweep r44 ('or whatever layers keep causing the neck problems'): every body sheet draws its own bare neck, and every
+    face sheet draws one too (down to ~8 art px under the jaw). Wherever the two disagree the body's shows beside the head's:
+    thick necks, bulges, steps, a second outline, muscle lines. The face's neck is the neck: per row, the body's bare
+    neck skin that sticks out past the face's neck into the air goes. Skin between the face's neck and the outfit (an
+    open collar) stays, and so do bare shoulders (a row of skin much wider than the neck ends the strip)."""
+    AY, AX = heads.AY, heads.AX; m = cell[0]; out = None
+    r5 = AY+5*S; xs = np.nonzero(np.isin(hc[r5], (1, 9)))[0]
+    if not len(xs): return cell
+    runs = np.split(xs, np.nonzero(np.diff(xs) > 1)[0]+1); run = min(runs, key=lambda q: abs((q[0]+q[-1])/2-AX))
+    hcx = (run[0]+run[-1])//2; nw = run[-1]-run[0]+1
+    hb = AY
+    while hb+1 < hc.shape[0] and hc[hb+1, hcx] in (1, 9): hb += 1
+    dy, dx = npx[1]-AY-YTOP, npx[0]-AX-24*S      # head coords -> cell coords
+    for hy in range(AY-6*S, hb):
+        y = hy+dy
+        if not 0 <= y < m.shape[0]: continue
+        if hc[hy, hcx] not in (1, 9): continue
+        hl = hcx
+        while hl-1 >= 0 and hc[hy, hl-1] > 0: hl -= 1
+        hr = hcx
+        while hr+1 < hc.shape[1] and hc[hy, hr+1] > 0: hr += 1
+        c = hcx+dx
+        if not 0 <= c < m.shape[1]: continue
+        if m[y, c] not in (1, 9):
+            if m[y, c] == 0: continue
+            break                                  # the collar
+        a = c
+        while a-1 >= 0 and m[y, a-1] in (1, 9): a -= 1
+        b = c
+        while b+1 < m.shape[1] and m[y, b+1] in (1, 9): b += 1
+        if b-a+1 > 2.2*nw and hy > AY: break       # bare shoulders
+        if a > 0 and m[y, a-1] == 0 and a < hl+dx:
+            if out is None: out = m.copy()
+            out[y, a:hl+dx] = 0
+        if b+1 < m.shape[1] and m[y, b+1] == 0 and b > hr+dx:
+            if out is None: out = m.copy()
+            out[y, hr+dx+1:b+1] = 0
+    return cell if out is None else (out,) + tuple(cell[1:])
+def shoulder_gaps(cell, npx, hc):
+    """sweep r44 (dwarf-d1 'missing shoulder pixels' x3): where the image tool's bald mannequin head was keyed out, the
+    hood / collar around it kept notches of air: between the hood and the neck, and inside the hood's top edge. Around
+    the shoulders (2 px above the pivot to 12 below), a run of air at most 4 art px wide with cloth on one side, cloth or
+    the neck (body or face) on the other and cloth all along under it is filled with the cloth beside it; filled
+    pixels with air above get the outline."""
+    AY, AX = heads.AY, heads.AX; m = cell[0]; t = cell[1]
+    dy, dx = npx[1]-AY-YTOP, npx[0]-AX-24*S
+    ho = np.zeros(m.shape, bool)
+    ys, xs = np.nonzero(hc > 0); ys = ys+dy; xs = xs+dx; k = (ys >= 0) & (ys < m.shape[0]) & (xs >= 0) & (xs < m.shape[1])
+    ho[ys[k], xs[k]] = True
+    CL = (3, 4, 5, 6, 7, 8, 13)
+    y0 = npx[1]-YTOP; out = None; fill = np.zeros(m.shape, bool)
+    for y in range(min(m.shape[0]-2, y0+12*S), max(0, y0-2*S)-1, -1):
+        mm = m if out is None else out[0]
+        air = (mm[y] == 0) & ~ho[y]
+        x = 1
+        while x < m.shape[1]-1:
+            if not air[x] or air[x-1]: x += 1; continue
+            e = x
+            while e < m.shape[1]-1 and air[e]: e += 1
+            w = e-x; L, R = mm[y, x-1], mm[y, e] if e < m.shape[1] else 0
+            ok = 0 < w <= 4*S and (mm[y+1, x:e] > 0).all()
+            if ok:
+                lc = L in CL or (L == 9 and x >= 2 and mm[y, x-2] in CL); rc = R in CL or (R == 9 and e+1 < m.shape[1] and mm[y, e+1] in CL)
+                lr = L > 0 or ho[y, x-1]; rr = R > 0 or ho[y, e]
+                ok = lr and rr and (lc or rc)
+            if ok:
+                sx = (x-1 if L in CL else x-2) if lc else (e if R in CL else e+1)
+                if out is None: out = [m.copy(), t.copy()]
+                out[0][y, x:e] = mm[y, sx]; out[1][y, x:e] = t[y, sx]; fill[y, x:e] = True
+            x = e
+    if out is None: return cell
+    for y, x in zip(*np.nonzero(fill)):
+        if y >= S and not (out[0][y-S:y, x] > 0).all() and not ho[y-S:y, x].all(): out[0][y, x] = 9
+    return (out[0], out[1]) + tuple(cell[2:])
 def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()):
     if d != 'back': cell = throat_cloth(cell, npx)
+    if d != 'back' and head.get('_neck'): cell = strip_neck(cell, npx, sway_head(head[d], sway)[0])
+    if head.get('_neck'): cell = shoulder_gaps(cell, npx, sway_head(head[d], sway)[0])
     img = colour_body(cell, pal)
     for pr in props:
         if pr.get('cut') is not None and pr['kind'] == 'arm':
@@ -813,6 +900,12 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
     if head.get('_neck'):                        # in every view the drawn neck itself (not hair) goes behind the outfit
         hc = hh[0][ys0:ys0+sub.shape[0], xs0:xs0+sub.shape[1]]
         hairz = ndi.binary_dilation(np.isin(hc, (2, 5)), np.ones((3, 3)))
+        # sweep r44 (braids from behind, white specks): a thick outline between two strands is hair too, not neck; it
+        # kept the outfit's white collar showing through. Outline runs with hair at both ends (<= 4 art px) join hairz.
+        hr_ = np.isin(hc, (2, 5)); ol_ = hc == 9; lft = hr_.copy(); rgt = hr_.copy()
+        for _ in range(4*S):
+            lft = hr_ | (ol_ & np.roll(lft, 1, 1)); rgt = hr_ | (ol_ & np.roll(rgt, -1, 1))
+        hairz |= ol_ & lft & rgt
         fm = np.zeros(img.shape[:2], np.uint8); fm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]
         bm = fm[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]]
         outfit = ndi.binary_dilation((bm > 0) & ~np.isin(bm, (1, 9)), np.ones((3, 3))) & (bm > 0)

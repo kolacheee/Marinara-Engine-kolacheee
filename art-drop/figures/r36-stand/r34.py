@@ -87,7 +87,7 @@ for _o in sorted({o for o, _ in B}):      # one outfit's walk sheets keep the st
     bodies.harmonise({s: B[(o, s)] for o, s in B if o == _o})
 # pin r41 (slim-o5 side): the drawn white collar band sat below the jaw and stuck out in front of the throat as a white
 # sliver; on these outfits the band right under the head takes the main cloth (like the standard o5, where it is hidden)
-COLLAR_TO_MAIN = ('slim-o5',)
+COLLAR_TO_MAIN = ('slim-o5', 'o5')   # o5: sweep r44, white specks where the neck meets the shoulders in every frame
 def _collar_to_main():
     for (o, s), cells in B.items():
         if o not in COLLAR_TO_MAIN: continue
@@ -104,6 +104,48 @@ def meta_name(o, s):
     if '-' in o: return o.split('-')[0]+'-'+s
     return s
 _collar_to_main()
+# sweep r44 (o5 front walk, frames 1 and 3): the image tool drew a white collar and a stub of robe up the neck in these
+# two frames only (the stand and frames 0 and 2 run bare skin down to the shoulder line), read as a grey blob at the
+# throat that blinks on and off. Up to the shoulder line and within 4-6 art px of the neck's middle that is neck skin.
+NECK_SKIN = {('o5', 'walk-front'): (1, 3)}
+def _neck_skin():
+    S_ = bodies.S
+    for (o, s), frames in NECK_SKIN.items():
+        cells = B.get((o, s)); mn = meta_name(o, s)
+        if cells is None or mn not in bodies.META: continue
+        for i in frames:
+            c = cells[i]; px, py = bodies.META[mn][i][:2]; y = py-bodies.YTOP; x = px-24*S_
+            for r in range(y, y+5*S_):
+                z8 = c[0][r, x-6*S_:x+6*S_]; t8 = c[1][r, x-6*S_:x+6*S_]; w = z8 == 8; z8[w] = 1; t8[w] = 1
+                z = c[0][r, x-4*S_:x+5*S_]; t = c[1][r, x-4*S_:x+5*S_]
+                w = z == 3; z[w] = 1; t[w] = 1
+                nz = np.nonzero(z)[0]
+                if len(nz): g = z[nz[0]:nz[-1]+1] == 0; z[nz[0]:nz[-1]+1][g] = 1; t[nz[0]:nz[-1]+1][g] = 1
+_neck_skin()
+# sweep r44 (muscular-o8 stand back): the neckerchief's knot tail was drawn as a thin tan diagonal rising beside the
+# neck (classed as skin), read as a stray dark line; the other o8 backs end the knot at the collar. Box in art px from
+# the neck pivot (x0, x1, y0, y1); bare skin and its outline in it go.
+STRAY = {('muscular-o8', 'stand', 2): (5, 12, -4, 3),
+         # o1 back walk frames 1 and 3: the satchel strap's top end poked up above the cape beside the neck
+         ('o1', 'walk-back', 1): (4, 8, 2, 5), ('o1', 'walk-back', 3): (4, 8, 2, 5)}
+def _stray():
+    S_ = bodies.S
+    for (o, s, i), (a, b, u, v) in STRAY.items():
+        cells = B.get((o, s)); mn = meta_name(o, s)
+        if cells is None or mn not in bodies.META: continue
+        c = cells[i]; px, py = bodies.META[mn][i][:2]; y = py-bodies.YTOP; x = px-24*S_
+        z = c[0][y+u*S_:y+v*S_, x+a*S_:x+b*S_]; z[np.isin(z, (1, 9))] = 0
+_stray()
+# sweep r44 (gnome-g1 back walk): the image tool drew the waistcoat's back patches red and navy in the walk-back sheet only
+# (the stand back has two reds); navy reads as the trousers' cloth, a checkerboard. Above the belt that cloth is the vest's.
+VEST_RECLASS = {('gnome-g1', 'walk-back'): (4, 3)}
+def _vest_reclass():
+    for (o, s), (src, dst) in VEST_RECLASS.items():
+        for c in B.get((o, s), ()):
+            belt = np.nonzero((c[0] == 6).sum(1) >= 10)[0]
+            if not len(belt): continue
+            z = c[0][:belt[0]]; z[z == src] = dst
+_vest_reclass()
 CH = {
  'a': dict(head='h1', o='o1', p=pal('#dfa878', '#33457f', '#2f6e68', '#4a4352', '#c9562e', lea='#6b4630'), eye=(60, 150, 90)),
  'b': dict(head='h2', o='o2', p=pal('#9a5f3a', '#cfc9d6', '#6a3f7d', '#3a3a4e', '#d1a038', lea='#5a3d2c'), eye=(70, 130, 210)),
