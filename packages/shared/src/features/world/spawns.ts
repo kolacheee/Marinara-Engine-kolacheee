@@ -611,6 +611,58 @@ export function worldWalkEncounter(input: {
   });
 }
 
+/**
+ * Free roaming (roam.ts): whether the steps of a roam meet the land's own foes, and at which step. Random and
+ * hidden (the owner's pick): each cell entered has its chance by the days it takes and its danger, as a walk's
+ * cells do; cells by a settlement and water are safe. Seeded by the roam, so asking again gives the same.
+ */
+export function worldRoamEncounter(input: {
+  game: WorldBandGame;
+  roamId: string;
+  cells: readonly number[];
+  setting: MarinaraBestiarySetting;
+  difficulty?: string | null;
+  partySize: number;
+}): { step: number; encounter: WorldRegionEncounter } | null {
+  const { game } = input;
+  const grid = bandGrid(game);
+  const random = marinaraRandom(`region-roam:${game.seed}:${input.roamId}`);
+  const perCell = Math.max(1 / 8, WORLD_DAYS_PER_CELL[game.kit.scale] ?? 1 / 4);
+  const more = DIFFICULTY_ENCOUNTERS[input.difficulty ?? "normal"] ?? 1;
+  const width = game.world.width;
+  for (let step = 0; step < input.cells.length; step++) {
+    const index = input.cells[step]!;
+    const at = { x: index % width, y: Math.floor(index / width) };
+    const look = grid.looks[grid.ground[index]!] ?? "grass";
+    const home = grid.settlements[grid.nearest[index]!];
+    if (WATER_LOOKS.has(look) || (home && Math.hypot(home.at.x - at.x, home.at.y - at.y) <= 1)) continue;
+    const danger = 1 + Math.max(0, LOOK_HARSHNESS[look] ?? 0) * 0.25;
+    if (random() >= Math.min(0.9, perCell * WORLD_ENCOUNTER_PER_DAY * danger * more)) continue;
+    const encounter = worldRoamFoes({ ...input, at });
+    return encounter ? { step, encounter } : null;
+  }
+  return null;
+}
+
+/** The foes a roam met at a cell (seeded by the roam: told again, the same foes). */
+export function worldRoamFoes(input: {
+  game: WorldBandGame;
+  roamId: string;
+  at: WorldCell;
+  setting: MarinaraBestiarySetting;
+  difficulty?: string | null;
+  partySize: number;
+}): WorldRegionEncounter | null {
+  return worldRollRegionFoes({
+    game: input.game,
+    at: input.at,
+    setting: input.setting,
+    ...(input.difficulty ? { difficulty: input.difficulty } : {}),
+    partySize: input.partySize,
+    random: marinaraRandom(`region-roam-foes:${input.game.seed}:${input.roamId}`),
+  });
+}
+
 /** The nearest settlement to a cell, for telling where on the road a fight happens. */
 export function worldNearestSettlement(game: GameWorld, at: WorldCell): WorldPlace | undefined {
   const grid = bandGrid(game);

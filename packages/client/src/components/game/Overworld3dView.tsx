@@ -14,7 +14,7 @@ import {
   type GameWorld,
   type WorldOverworld3dData,
 } from "@marinara-engine/shared";
-import type { Overworld3dApi } from "../../lib/overworld3d/scene";
+import type { Overworld3dApi, Overworld3dOptions } from "../../lib/overworld3d/scene";
 
 /** The dev flag that shows this view in place of the 2D Overworld. */
 export const OVERWORLD_3D_FLAG = "marinara.overworld3d";
@@ -36,9 +36,12 @@ interface Overworld3dViewProps {
   /** The scene's handle once it is drawn (null while it builds). */
   onApi?: (api: Overworld3dApi | null) => void;
   onPick?: (placeId: string | null) => void;
+  /** Free roaming: where the party may step (fixed per build) and its steps. */
+  roam?: Overworld3dOptions["roam"];
+  onRoam?: (path: Array<[number, number]>) => void;
 }
 
-export function Overworld3dView({ game, time, party, onApi, onPick }: Overworld3dViewProps) {
+export function Overworld3dView({ game, time, party, onApi, onPick, roam, onRoam }: Overworld3dViewProps) {
   const { t } = useTranslation();
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
@@ -53,8 +56,8 @@ export function Overworld3dView({ game, time, party, onApi, onPick }: Overworld3
   }, [game]);
   const season = time ? SEASONS.indexOf(worldDrawnSeason(game, time.day)) : 1;
   const night = time ? time.hour < 6 || time.hour >= 20 : undefined;
-  const live = useRef({ party, onApi, onPick });
-  live.current = { party, onApi, onPick };
+  const live = useRef({ party, onApi, onPick, roam, onRoam });
+  live.current = { party, onApi, onPick, roam, onRoam };
   // Season and night are fixed when a scene is built (snow, lit windows), so a change builds a new one beside the
   // shown one, which stays until the new one is drawn.
   const shown = useRef<{ api: Overworld3dApi; el: HTMLDivElement } | null>(null);
@@ -79,6 +82,8 @@ export function Overworld3dView({ game, time, party, onApi, onPick }: Overworld3
           party,
           target: party,
           onPick: (id) => live.current.onPick?.(id),
+          roam: live.current.roam ?? null,
+          onRoam: (path) => live.current.onRoam?.(path),
           onReady: () => {
             if (cancelled || !built) return;
             const before = shown.current;
@@ -90,6 +95,8 @@ export function Overworld3dView({ game, time, party, onApi, onPick }: Overworld3
             }
             setReady(true);
             live.current.onApi?.(shown.current.api);
+            // dev builds: the browser checks reach the scene
+            if (import.meta.env.DEV) (window as { __ow3dScene?: unknown }).__ow3dScene = shown.current.api;
           },
         });
         if (cancelled) {

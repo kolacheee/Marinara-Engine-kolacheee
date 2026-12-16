@@ -54,6 +54,9 @@ import {
   type GameLightHold,
   worldSeasonCells,
   worldWeatherBlocks,
+  worldRoamGrid,
+  worldRoamOpen,
+  WORLD_ROAM_AT_PLACE,
   type WeatherType,
   type WorldSeason,
 } from "@marinara-engine/shared";
@@ -64,7 +67,9 @@ import {
   type OverworldWeatherArt,
   overworldWeatherIcon,
 } from "./overworld-weather";
-import { useDungeonEnter, useOverworld, useOverworldWalk } from "../../hooks/use-game";
+import { gameKeys, useDungeonEnter, useOverworld, useOverworldRoam, useOverworldWalk } from "../../hooks/use-game";
+import { chatKeys } from "../../hooks/use-chats";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   overworldCamera,
   overworldBaseResolution,
@@ -142,6 +147,8 @@ interface WorldOverworldProps {
   handleRef?: MutableRefObject<WorldOverworldHandle | null>;
   /** Drawn in 3D (Overworld3dView) instead of the 2D canvas; the party, card, places and walk stay. */
   view3d?: boolean;
+  /** Sends a player turn (free roaming: a meeting in the wild is told, and fought, at once). */
+  onSendTurn?: (text: string) => void;
 }
 
 type Point = { x: number; y: number };
@@ -174,10 +181,13 @@ export function WorldOverworld({
   partyWeather = null,
   weatherEffects = true,
   view3d = false,
+  onSendTurn,
 }: WorldOverworldProps) {
   const { t } = useTranslation();
   const { data: overworld } = useOverworld(chatId, turnKey, true);
   const walkMutation = useOverworldWalk();
+  const roamMutation = useOverworldRoam();
+  const queryClient = useQueryClient();
   const enterMutation = useDungeonEnter();
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -1875,12 +1885,88 @@ export function WorldOverworld({
     [byId, scene3d],
   );
   // ── The 3D scene (view3d): where the party stands, which places a click picks, the chosen one and its card ──
+  const roamAt = overworld?.at ?? null;
   useEffect(() => {
-    if (!scene3d || walkingRef.current || !homeAt) return;
+    // while the party roams, the scene is ahead of what the Engine last kept: it is not put back
+    if (!scene3d || walkingRef.current || roamBusyRef.current || Date.now() - roamedRef.current < 3000) return;
+    if (roamAt) {
+      scene3d.setParty(roamAt.x, roamAt.y);
+      scene3d.glideTo([roamAt.x, roamAt.y]);
+      return;
+    }
+    if (!homeAt) return;
     const spot = scene3d.spotOf(homeAt.id) ?? [homeAt.at.x, homeAt.at.y];
     scene3d.setParty(spot[0], spot[1]);
     scene3d.glideTo(homeAt.id);
-  }, [scene3d, homeAt]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene3d, homeAt, roamAt?.x, roamAt?.y]);
+  // ── Free roaming (3D): WASD steps sent to the Engine in batches, one at a time ──
+  const canRoam = view3d && kit.scale !== "sector";
+  const roamOptions = useMemo(() => {
+    if (!canRoam) return null;
+    const grid = worldRoamGrid(game);
+    return {
+      open: (x: number, y: number) => worldRoamOpen(game, { x, y }),
+      road: (x: number, y: number) => {
+        const [cx, cy] = [Math.round(x), Math.round(y)];
+        return cx >= 0 && cy >= 0 && cx < grid.width && cy < grid.height && grid.road[cy * grid.width + cx] === 1;
+      },
+      speed: 1.2,
+    };
+  }, [canRoam, game]);
+  const roamBusyRef = useRef(false);
+  const roamedRef = useRef(0);
+  const roamQueueRef = useRef<Array<{ x: number; y: number }>>([]);
+  const met = Boolean(overworld?.walk?.met);
+  const roamHeld = met || !canWalk || walking;
+  useEffect(() => scene3d?.haltRoam(roamHeld), [scene3d, roamHeld]);
+  const sendRoam = useCallback(async () => {
+    if (roamBusyRef.current || !roamQueueRef.current.length) return;
+    const path = roamQueueRef.current;
+    roamQueueRef.current = [];
+    roamBusyRef.current = true;
+    roamedRef.current = Date.now();
+    try {
+      await flush();
+      const res = await roamMutation.mutateAsync({ chatId, path });
+      const snapshot = useGameStateStore.getState().current;
+      if (snapshot?.chatId === chatId) useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted });
+      if (res.met) {
+        roamQueueRef.current = [];
+        scene3dRef.current?.haltRoam(true, [res.at.x, res.at.y]);
+        onSendTurn?.(t("game.overworld.ambushTurn"));
+      } else if (!roamQueueRef.current.length) {
+        // stopped by a place: its card, to go in
+        const near = res.walk.to ? byId.get(res.walk.to) : undefined;
+        if (near && Math.hypot(near.at.x - res.at.x, near.at.y - res.at.y) <= WORLD_ROAM_AT_PLACE) choose(near.id);
+      }
+    } catch (error) {
+      // the Engine did not take the steps: the party goes back to where it last stood
+      roamQueueRef.current = [];
+      toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
+      await queryClient.invalidateQueries({ queryKey: gameKeys.overworld(chatId) });
+      roamedRef.current = 0;
+    } finally {
+      roamBusyRef.current = false;
+      roamedRef.current = Date.now();
+    }
+    if (roamQueueRef.current.length) void sendRoam();
+    else {
+      void queryClient.invalidateQueries({ queryKey: gameKeys.overworld(chatId) });
+      void queryClient.invalidateQueries({ queryKey: chatKeys.detail(chatId) });
+    }
+  }, [byId, chatId, choose, flush, onSendTurn, queryClient, roamMutation, t]);
+  const onRoam = useCallback(
+    (path: Array<[number, number]>) => {
+      const points = path.map(([x, y]) => ({ x, y }));
+      const queue = roamQueueRef.current;
+      // a batch while one is on its way joins the next (its first point is the last one's end)
+      roamQueueRef.current = queue.length ? [...queue, ...points.slice(1)] : points;
+      if (roamQueueRef.current.length > 60) roamQueueRef.current = roamQueueRef.current.slice(-60);
+      void sendRoam();
+    },
+    [sendRoam],
+  );
   useEffect(() => scene3d?.setPickable(settlements.map(({ place }) => place.id)), [scene3d, settlements]);
   useEffect(() => {
     scene3d?.setSelected(selected);
@@ -2063,9 +2149,11 @@ export function WorldOverworld({
           <Overworld3dView
             game={game}
             time={time}
-            party={homeAt ? homeAt.at : null}
+            party={roamAt ?? (homeAt ? homeAt.at : null)}
             onApi={setScene3d}
             onPick={pick3d}
+            roam={roamOptions}
+            onRoam={onRoam}
           />
         )}
         {!view3d && (
@@ -2158,7 +2246,11 @@ export function WorldOverworld({
                 <X size={12} />
               </button>
             </div>
-            {chosen.id === here ? (
+            {chosen.id === here &&
+            roamAt &&
+            Math.hypot(chosen.at.x - roamAt.x, chosen.at.y - roamAt.y) > WORLD_ROAM_AT_PLACE ? (
+              <div className="mt-2 text-white/60">{t("game.overworld.roamCloser")}</div>
+            ) : chosen.id === here ? (
               <>
                 <div className="mt-2 text-white/60">{t("game.overworld.here")}</div>
                 {siteIds.has(chosen.id) ? (
@@ -2269,12 +2361,22 @@ export function WorldOverworld({
             <span ref={walkChipRef} />
           </div>
         )}
-        {!walking && walkedTo && (
+        {!walking && met && (
+          <div
+            className="pointer-events-none absolute left-1/2 top-16 max-sm:top-28 z-10 max-w-[60%] -translate-x-1/2 rounded-full bg-red-950/80 px-3 py-1 text-center text-xs font-semibold text-white shadow-lg"
+            role="status"
+          >
+            {t("game.overworld.ambushed")}
+          </div>
+        )}
+        {!walking && !met && walkedTo && (
           <div
             className="pointer-events-none absolute left-1/2 top-16 max-sm:top-28 z-10 max-w-[60%] -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-center text-xs text-white/85 shadow-lg"
             role="status"
           >
-            {t("game.overworld.walked", { name: walkedTo.name })}
+            {overworld?.walk?.at
+              ? t("game.overworld.roamed", { name: walkedTo.name })
+              : t("game.overworld.walked", { name: walkedTo.name })}
           </div>
         )}
       </div>

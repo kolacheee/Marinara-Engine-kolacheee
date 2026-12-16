@@ -141,6 +141,36 @@ export async function mountOverworld3d(host, opts) {
   if (opts.party) setParty(opts.party[0], opts.party[1]);
   const pins = new Map();
 
+  // ---- free roaming (WASD moves the party; the Engine's own rules say where it may step): the steps are
+  // gathered as map points and handed over in batches (opts.onRoam), at most a second's walk at a time
+  const roam = opts.roam ? { on: true, path: [], since: 0, held: false } : null;
+  const partyCell = () => [party.x / C - PAD - .5, party.z / C - PAD - .5];
+  const flushRoam = () => {
+    if (!roam || roam.path.length < 2) return;
+    const path = roam.path; roam.path = [path.at(-1)]; roam.since = 0; opts.onRoam?.(path);
+  };
+  function roamStep(kx, kz, dt) {
+    if (!kx && !kz) {
+      // keys let go: the last bit walked (under half a cell) is handed over too
+      const last = roam.path.at(-1), [cx, cy] = partyCell();
+      if (last && Math.hypot(cx - last[0], cy - last[1]) > .05) roam.path.push([cx, cy]);
+      if (roam.path.length > 1) flushRoam(); else roam.path = [];
+      return;
+    }
+    if (roam.held) return;
+    follow = true; goal = null;
+    const len = Math.hypot(kx, kz), [cx, cy] = partyCell();
+    const v = (opts.roam.speed ?? 1.2) * dt, dx = kx / len * v, dy = kz / len * v;
+    const ok = (x, y) => opts.roam.open(x, y) && (opts.roam.road?.(x, y) || SPACE || !W.isWater((x + PAD + .5) * C, (y + PAD + .5) * C));
+    let nx = cx, ny = cy;
+    if (ok(cx + dx, cy + dy)) { nx += dx; ny += dy; } else if (ok(cx + dx, cy)) nx += dx; else if (ok(cx, cy + dy)) ny += dy; else return;
+    setParty(nx, ny); overlay.face?.(dx);
+    if (!roam.path.length) roam.path.push([cx, cy]);
+    const last = roam.path.at(-1);
+    if (Math.hypot(nx - last[0], ny - last[1]) >= .5) roam.path.push([nx, ny]);
+    roam.since += dt; if (roam.since > 1 || roam.path.length > 40) flushRoam();
+  }
+
   // ---- controls: drag to pan, wheel to zoom, WASD/arrows while the map has focus
   const el = renderer.domElement; el.tabIndex = 0; el.style.outline = 'none';
   const keys = new Set();
@@ -162,11 +192,12 @@ export async function mountOverworld3d(host, opts) {
     if (disposed) return;
     raf = requestAnimationFrame(tick);
     if (paused) { last = now; return; }
-    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const real = Math.min(.25, (now - last) / 1000), dt = Math.min(.05, real); last = now;
     const sp = P.d * .8 * dt;
-    if (keys.has('a') || keys.has('arrowleft')) tgt.x -= sp; if (keys.has('d') || keys.has('arrowright')) tgt.x += sp;
-    if (keys.has('w') || keys.has('arrowup')) tgt.z -= sp; if (keys.has('s') || keys.has('arrowdown')) tgt.z += sp;
-    if (keys.size) { goal = null; follow = false; }
+    const kx = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
+    const kz = (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - (keys.has('w') || keys.has('arrowup') ? 1 : 0);
+    if (roam && roam.on) roamStep(kx, kz, real); // walking keeps pace on slow frames
+    else if (kx || kz) { tgt.x += kx * sp; tgt.z += kz * sp; goal = null; follow = false; }
     const aim = follow ? party : goal;
     if (aim) { const k = 1 - Math.exp(-dt * (follow ? 8 : 5)); tgt.x += (aim.x - tgt.x) * k; tgt.z += (aim.z - tgt.z) * k; if (!follow && Math.hypot(aim.x - tgt.x, aim.z - tgt.z) < .02) goal = null; }
     tgt.x = Math.max(PAD * C, Math.min(W.UW - PAD * C, tgt.x)); tgt.z = Math.max(PAD * C, Math.min(W.UH - PAD * C, tgt.z));
@@ -189,6 +220,10 @@ export async function mountOverworld3d(host, opts) {
     setParty,
     /** Where a place stands in the scene, as a map cell with fractions (a town's square, a site's mouth). */
     spotOf(id) { const at = placeSpot(id); return at ? [at[0] / C - PAD - .5, at[1] / C - PAD - .5] : null; },
+    /** Free roaming: stop the party where it is (a meeting on the way) and drop the steps not yet sent, or let
+     *  it walk again; `at` puts it on the spot the Engine stopped it at. */
+    partyAt() { return partyCell(); },
+    haltRoam(on, at) { if (!roam) return; roam.held = !!on; roam.path = []; if (at) setParty(at[0], at[1]); },
     /** The view follows the party (while it walks). */
     follow(on) { follow = !!on; goal = on ? null : party.clone(); },   // let go: the view still settles on the party
     /** The places a click picks (settlements and sites shown on the map). */

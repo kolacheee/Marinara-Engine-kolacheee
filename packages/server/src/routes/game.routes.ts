@@ -127,7 +127,15 @@ import {
 import { createGameWorldSnapshotsStorage } from "../services/storage/game-world-snapshots.storage.js";
 import { loadGameWorld, saveGameWorldSnapshot } from "../services/game/game-world.service.js";
 import { regionSpawnGame } from "../services/game/region-spawns.service.js";
-import { worldBandCells, worldSettlementBands } from "@marinara-engine/shared";
+import {
+  worldBandCells,
+  worldRoamEncounter,
+  worldRoamSteps,
+  worldSettlementBands,
+  worldSites,
+  WORLD_ROAM_MAX_STEPS,
+  type WorldPoint,
+} from "@marinara-engine/shared";
 import { createConnectionsStorage } from "../services/storage/connections.storage.js";
 import { createCharactersStorage } from "../services/storage/characters.storage.js";
 import { buildFallbackGameCharacterCard } from "../services/game/game-party-cards.js";
@@ -11798,6 +11806,15 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     };
   });
 
+  /** Free roaming: where the party stands in the wild (a map point), kept until fast travel or the story
+   *  takes it to a place. */
+  const roamFromMetadata = (meta: Record<string, unknown>) => {
+    const at = meta.gameWorldAt as { x?: unknown; y?: unknown; near?: unknown; place?: unknown } | null | undefined;
+    return at && typeof at.x === "number" && typeof at.y === "number" && typeof at.near === "string"
+      ? { x: at.x, y: at.y, near: at.near, place: typeof at.place === "string" ? at.place : null }
+      : null;
+  };
+
   // ── The overworld (worldgen W8) ──
   // Where the party is on it: where a walk it has pending took it, else the settlement of the place in
   // force, as a turn reads it.
@@ -11823,14 +11840,21 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const lights = environmentHeldPlaces(holds, world, "light");
     const weathers = environmentHeldPlaces(holds, world, "weather");
     const walk = worldWalkFromMetadata(meta);
-    if (walk) return { here: walk.to, walk, present, placeName: undefined, locks, seasons, lights, weathers };
+    const told = lastGamePlace(replies.scoped);
+    // Free roaming: the spot in the wild holds until the story names another place than it did when the
+    // party roamed (a turn that tells a roam names none).
+    const roam = roamFromMetadata(meta);
+    const at = roam && (roam.place ?? null) === (told?.name ?? null) ? { x: roam.x, y: roam.y } : null;
+    if (walk) return { here: walk.to, walk, at, told, present, placeName: undefined, locks, seasons, lights, weathers };
     const place = worldPlaceInForce(
       world,
-      lastGamePlace(replies.scoped),
+      told,
       (await resolveOwnerSpatialProjection(chatId, {}, meta))?.currentLocationId,
     );
     return {
-      here: worldOverworldSpot(world, present, place?.name)?.id ?? null,
+      here: at && roam ? roam.near : (worldOverworldSpot(world, present, place?.name)?.id ?? null),
+      at,
+      told,
       walk: null,
       present,
       locks,
@@ -12019,39 +12043,44 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       // What the house is like reaches the Game Master only with a buy or a rent, never with a visit.
       note: worldHomeHouseWords(asked.house, asked.empty),
     });
-    const committed = await commitGameInventoryChange<{ ok: boolean; reason: string }>(app.db, chatId, (stacks, metadata) => {
-      const pending = worldHomesPendingFromMetadata(metadata);
-      if (pending.some((each) => each.includes(` house="${asked.key}"`)) || pending.length >= WORLD_HOMES_PENDING_MAX) {
-        return { stacks, journal: [], value: { ok: false, reason: "pending" } };
-      }
-      const paid = gameHomePay(stacks, money, owed);
-      if (!paid.ok) return { stacks, journal: [], value: { ok: false, reason: paid.reason } };
-      return {
-        stacks: paid.stacks,
-        journal: [
-          ...paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count })),
-          ...paid.change.map((each) => ({ item: each.name, action: "acquired" as const, quantity: each.count })),
-        ],
-        events: [
-          {
-            title: body.how === "bought" ? "Bought a house" : "Rented a house",
-            content: `${owner} ${body.how === "bought" ? "bought" : "rents"} ${body.words} in ${settlement.name} for ${said}${body.how === "rented" ? " a month" : ""}.`,
-          },
-        ],
-        metadata: { gameHomesPending: [...pending, tag] },
-        value: { ok: true, reason: "" },
-      };
-    });
+    const committed = await commitGameInventoryChange<{ ok: boolean; reason: string }>(
+      app.db,
+      chatId,
+      (stacks, metadata) => {
+        const pending = worldHomesPendingFromMetadata(metadata);
+        if (
+          pending.some((each) => each.includes(` house="${asked.key}"`)) ||
+          pending.length >= WORLD_HOMES_PENDING_MAX
+        ) {
+          return { stacks, journal: [], value: { ok: false, reason: "pending" } };
+        }
+        const paid = gameHomePay(stacks, money, owed);
+        if (!paid.ok) return { stacks, journal: [], value: { ok: false, reason: paid.reason } };
+        return {
+          stacks: paid.stacks,
+          journal: [
+            ...paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count })),
+            ...paid.change.map((each) => ({ item: each.name, action: "acquired" as const, quantity: each.count })),
+          ],
+          events: [
+            {
+              title: body.how === "bought" ? "Bought a house" : "Rented a house",
+              content: `${owner} ${body.how === "bought" ? "bought" : "rents"} ${body.words} in ${settlement.name} for ${said}${body.how === "rented" ? " a month" : ""}.`,
+            },
+          ],
+          metadata: { gameHomesPending: [...pending, tag] },
+          value: { ok: true, reason: "" },
+        };
+      },
+    );
     if (!committed) return reply.status(404).send({ error: "Chat not found" });
     if (!committed.value.ok) {
-      return reply
-        .status(committed.value.reason === "cannot-afford" ? 402 : 409)
-        .send({
-          error:
-            committed.value.reason === "cannot-afford"
-              ? `The party cannot afford ${said}.`
-              : "Another home is waiting to be told; play a turn first.",
-        });
+      return reply.status(committed.value.reason === "cannot-afford" ? 402 : 409).send({
+        error:
+          committed.value.reason === "cannot-afford"
+            ? `The party cannot afford ${said}.`
+            : "Another home is waiting to be told; play a turn first.",
+      });
     }
     return { ok: true, how: body.how, said, owner, key: asked.key, tag };
   });
@@ -12082,8 +12111,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     );
     const settlement = world.world.places.find((place) => place.id === id);
     if (!home || !settlement) return reply.status(400).send({ error: "The party has no such home here." });
-    if (body.how === "left" && home.how !== "rented") return reply.status(400).send({ error: "Only a rented home is given up." });
-    if (body.how === "sold" && home.how === "rented") return reply.status(400).send({ error: "A rented home is not theirs to sell." });
+    if (body.how === "left" && home.how !== "rented")
+      return reply.status(400).send({ error: "Only a rented home is given up." });
+    if (body.how === "sold" && home.how === "rented")
+      return reply.status(400).send({ error: "A rented home is not theirs to sell." });
     // A change still waiting to be told (the buy itself) is told first: the tags wait in order.
     let earned = 0;
     let money: Awaited<ReturnType<typeof gameHomeMoney>> = null;
@@ -12154,7 +12185,8 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       };
     });
     if (!committed) return reply.status(404).send({ error: "Chat not found" });
-    if (!committed.value) return reply.status(409).send({ error: "Too many home changes are waiting; play a turn first." });
+    if (!committed.value)
+      return reply.status(409).send({ error: "Too many home changes are waiting; play a turn first." });
     return { ok: true, how: body.how, ...(said ? { said } : {}) };
   });
 
@@ -12163,7 +12195,11 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   // town, or a stack kept there taken back. What is left there stays there.
   app.post<{ Params: { chatId: string } }>("/:chatId/town/home/store", async (req, reply) => {
     const { chatId } = req.params;
-    const { home: words, id, take } = z
+    const {
+      home: words,
+      id,
+      take,
+    } = z
       .object({ home: z.string().trim().min(1).max(120), id: z.string().min(1).max(200), take: z.boolean() })
       .strict()
       .parse(req.body);
@@ -12178,33 +12214,37 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     );
     if (!home) return reply.status(400).send({ error: "The party has no such home here." });
     const key = worldHomeStoreKey(home);
-    const committed = await commitGameInventoryChange<{ ok: boolean; reason: string }>(app.db, chatId, (stacks, metadata) => {
-      const stores = worldHomeStoresFromMetadata(metadata);
-      const kept = stores[key] ?? [];
-      if (take) {
-        const stack = kept.find((each) => each.id === id);
+    const committed = await commitGameInventoryChange<{ ok: boolean; reason: string }>(
+      app.db,
+      chatId,
+      (stacks, metadata) => {
+        const stores = worldHomeStoresFromMetadata(metadata);
+        const kept = stores[key] ?? [];
+        if (take) {
+          const stack = kept.find((each) => each.id === id);
+          if (!stack) return { stacks, journal: [], value: { ok: false, reason: "missing" } };
+          const back = { ...(stack as unknown as GameInventoryStack), id: newGameInventoryStackId(stacks) };
+          delete back.holder;
+          return {
+            stacks: [...stacks, back],
+            journal: [{ item: stack.name, action: "acquired" as const, quantity: stack.quantity }],
+            metadata: { gameHomeStores: { ...stores, [key]: kept.filter((each) => each.id !== id) } },
+            value: { ok: true, reason: "" },
+          };
+        }
+        const stack = stacks.find((each) => each.id === id && !each.holder);
         if (!stack) return { stacks, journal: [], value: { ok: false, reason: "missing" } };
-        const back = { ...(stack as unknown as GameInventoryStack), id: newGameInventoryStackId(stacks) };
-        delete back.holder;
+        if (stack.equipped || stack.bound) return { stacks, journal: [], value: { ok: false, reason: "worn" } };
+        if (kept.length >= WORLD_HOME_STORE_MAX) return { stacks, journal: [], value: { ok: false, reason: "full" } };
+        const left = { ...stack } as GameInventoryStack & Record<string, unknown>;
         return {
-          stacks: [...stacks, back],
-          journal: [{ item: stack.name, action: "acquired" as const, quantity: stack.quantity }],
-          metadata: { gameHomeStores: { ...stores, [key]: kept.filter((each) => each.id !== id) } },
+          stacks: stacks.filter((each) => each.id !== id),
+          journal: [{ item: stack.name, action: "removed" as const, quantity: stack.quantity }],
+          metadata: { gameHomeStores: { ...stores, [key]: [...kept, left as WorldHomeStores[string][number]] } },
           value: { ok: true, reason: "" },
         };
-      }
-      const stack = stacks.find((each) => each.id === id && !each.holder);
-      if (!stack) return { stacks, journal: [], value: { ok: false, reason: "missing" } };
-      if (stack.equipped || stack.bound) return { stacks, journal: [], value: { ok: false, reason: "worn" } };
-      if (kept.length >= WORLD_HOME_STORE_MAX) return { stacks, journal: [], value: { ok: false, reason: "full" } };
-      const left = { ...stack } as GameInventoryStack & Record<string, unknown>;
-      return {
-        stacks: stacks.filter((each) => each.id !== id),
-        journal: [{ item: stack.name, action: "removed" as const, quantity: stack.quantity }],
-        metadata: { gameHomeStores: { ...stores, [key]: [...kept, left as WorldHomeStores[string][number]] } },
-        value: { ok: true, reason: "" },
-      };
-    });
+      },
+    );
     if (!committed) return reply.status(404).send({ error: "Chat not found" });
     if (!committed.value.ok) {
       return reply.status(409).send({
@@ -13002,7 +13042,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const meta = parseMeta(chat.metadata);
     const world = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, meta) : null;
     if (!world) return { overworld: null };
-    const { here, walk, present, locks, seasons, lights, weathers } = await overworldPlace(
+    const { here, walk, at, present, locks, seasons, lights, weathers } = await overworldPlace(
       req.params.chatId,
       meta,
       world,
@@ -13014,6 +13054,8 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       overworld: {
         here,
         walk,
+        // Free roaming: where the party stands in the wild (a map point), else it stands at `here`.
+        at,
         ruined: present.ruined,
         // Only when the story keeps a site closed: an overworld without any reads as it always did.
         ...(Object.keys(locked).length ? { locked } : {}),
@@ -13066,7 +13108,8 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       }
       walked = worldWalkJoined(walk, route, randomUUID());
       time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), Math.round(route.days * 24 * 60));
-      return { gameWorldWalk: walked, gameTime: time };
+      // fast travel ends at the place: the party no longer stands out in the wild
+      return { gameWorldWalk: walked, gameTime: time, gameWorldAt: null };
     });
     if (!updated || !walked || !time) return reply.status(404).send({ error: "Chat not found" });
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, {
@@ -13074,6 +13117,98 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     });
     await passGameInventoryTime(app.db, chatId, Math.round(route.days * 24 * 60));
     return { walk: walked, route, time, formatted: formatGameTime(time) };
+  });
+
+  // ── POST /game/:chatId/overworld/roam ──
+  // Free roaming (roam.ts, the owner 2026-12-16): the party's steps over the land since the last, checked
+  // against the ground here, never taken on the client's word. Each step passes its time on the clock; the
+  // steps may meet the land's own foes (random and hidden, by the region's band), which stops the party where
+  // it met them until a turn tells the meeting. The roam joins the walk the next turn tells.
+  app.post<{ Params: { chatId: string } }>("/:chatId/overworld/roam", async (req, reply) => {
+    const { chatId } = req.params;
+    const point = z.object({ x: z.number().finite(), y: z.number().finite() }).strict();
+    const { path } = z
+      .object({
+        path: z
+          .array(point)
+          .min(2)
+          .max(WORLD_ROAM_MAX_STEPS + 1),
+      })
+      .parse(req.body);
+    const chats = createChatsStorage(app.db);
+    const chat = await chats.getById(chatId);
+    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    const meta = parseMeta(chat.metadata);
+    const world = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, meta) : null;
+    if (!world) return reply.status(400).send({ error: "This game has no world." });
+    const { here, walk, at: stoodAt, told, locks } = await overworldPlace(chatId, meta, world);
+    if (walk?.met) return reply.status(409).send({ error: "The party has met trouble; take a turn first." });
+    const place = here ? world.world.places.find((each) => each.id === here) : undefined;
+    const stood = walk?.at ?? stoodAt ?? place?.at;
+    if (!stood || !place) return reply.status(400).send({ error: "The party is nowhere on the map." });
+    // The scene stands a party on a town's square, a little off its cell: a roam may start that close.
+    if (Math.hypot(path[0]!.x - stood.x, path[0]!.y - stood.y) > 3)
+      return reply.status(409).send({ error: "The party has moved since; try again." });
+    const steps = worldRoamSteps(world, path[0]!, path.slice(1));
+    if ("error" in steps) return reply.status(400).send({ error: steps.error });
+    const roamId = randomUUID();
+    const spawns = regionSpawnGame(world, meta, (await gameRepliesBefore(app.db, chatId)).all);
+    const met = spawns
+      ? worldRoamEncounter({
+          game: spawns.game,
+          roamId,
+          cells: steps.cells,
+          setting: spawns.setting,
+          difficulty: spawns.difficulty,
+          partySize: Math.max(1, spawns.partyLevels.length || 1),
+        })
+      : null;
+    // Met on the way: the party stops in the cell where it met them, the time taken to there.
+    const width = world.world.width;
+    const at: WorldPoint = met
+      ? { x: steps.cells[met.step]! % width, y: Math.floor(steps.cells[met.step]! / width) }
+      : path.at(-1)!;
+    const days = met && steps.cells.length ? (steps.days * (met.step + 1)) / steps.cells.length : steps.days;
+    // The place the party is nearest (a settlement, or a site the story shows): it walks on from there.
+    const shown = new Set(
+      worldSites(world)
+        .map((each) => each.id)
+        .filter((id) => locks.get(id) !== "hidden"),
+    );
+    let near = place;
+    for (const each of world.world.places)
+      if (
+        (each.rank !== undefined || shown.has(each.id)) &&
+        Math.hypot(each.at.x - at.x, each.at.y - at.y) < Math.hypot(near.at.x - at.x, near.at.y - at.y)
+      )
+        near = each;
+    let roamed: WorldWalk | undefined;
+    let time: GameTime | undefined;
+    const updated = await chats.patchMetadata(chatId, (fresh) => {
+      const pending = worldWalkFromMetadata(fresh);
+      if ((pending?.id ?? null) !== (walk?.id ?? null)) {
+        throw Object.assign(new Error("The party has moved since; try again."), { statusCode: 409 });
+      }
+      roamed = {
+        id: roamId,
+        from: pending?.from ?? place.id,
+        to: near.id,
+        days: Math.round(((pending?.days ?? 0) + days) * 10_000) / 10_000,
+        ways: pending?.ways ?? [],
+        at: { x: Math.round(at.x * 100) / 100, y: Math.round(at.y * 100) / 100 },
+        ...(met ? { met: { x: met.encounter.at.x, y: met.encounter.at.y, id: roamId } } : {}),
+      };
+      time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), Math.round(days * 24 * 60));
+      return {
+        gameWorldWalk: roamed,
+        gameTime: time,
+        gameWorldAt: { ...roamed.at!, near: near.id, place: told?.name ?? null },
+      };
+    });
+    if (!updated || !roamed || !time) return reply.status(404).send({ error: "Chat not found" });
+    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, { time: formatGameTime(time) });
+    await passGameInventoryTime(app.db, chatId, Math.round(days * 24 * 60));
+    return { walk: roamed, at: roamed.at, met: !!met, time, formatted: formatGameTime(time) };
   });
 
   // ── PUT /game/:chatId/journal/entries/:entryIndex ──

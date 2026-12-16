@@ -7,7 +7,7 @@
 // ──────────────────────────────────────────────
 import { z } from "zod";
 import type { WORLD_TERRAIN_KINDS } from "../../schemas/world-kit.schema.js";
-import type { CompiledWorld, WorldLink, WorldPlace } from "./compile.js";
+import { WORLD_DAYS_PER_CELL, type CompiledWorld, type WorldLink, type WorldPlace } from "./compile.js";
 import { worldSettlementOf } from "./engine.js";
 import { worldPlaceByName, worldTripDays, type GameWorld } from "./game-world.js";
 import { WORLD_DAYS_CAP, worldAddedPlace, type WorldPresent } from "./ledger.js";
@@ -281,6 +281,13 @@ export const worldWalkSchema = z
     days: z.number().min(0).max(1_000_000),
     /** The kit travel ways it took. */
     ways: z.array(z.string().min(1).max(64)).max(32),
+    /** Free roaming (roam.ts): where the party stands now, a map point; `to` is then the place nearest it. */
+    at: z.object({ x: z.number(), y: z.number() }).strict().optional(),
+    /** Free roaming: the land's foes the party met, at this cell, seeded by this roam's id. */
+    met: z
+      .object({ x: z.number().int(), y: z.number().int(), id: z.string().min(1).max(64) })
+      .strict()
+      .optional(),
   })
   .strict();
 export type WorldWalk = z.infer<typeof worldWalkSchema>;
@@ -309,6 +316,9 @@ export function worldWalkText(game: GameWorld, walk: WorldWalk): string {
   const name = (id: string) => world.places.find((place) => place.id === id)?.name ?? id;
   const ways = walk.ways.map((id) => kit.travel.find((way) => way.id === id)?.label ?? id).join(" and ");
   const trip = `${worldTripDays(kit, walk.days)}${ways ? ` by ${ways}` : ""}`;
+  const wild = worldWalkWild(game, walk);
+  if (wild)
+    return `On the overworld, the party has roamed out from ${name(walk.from)} across the land (${trip}) and now stands in the wild, ${wild}. That time is counted already: tell the journey and where the party is now, out in the open (not in any settlement), and do not record those days again.`;
   return walk.from === walk.to
     ? `On the overworld, the party has travelled out from ${name(walk.from)} and back (${trip}). That time is counted already: tell how the trip went and what the party finds back in ${name(walk.to)}, and do not record those days again.`
     : `On the overworld, the party has travelled from ${name(walk.from)} to ${name(walk.to)} (${trip}). That time is counted already: tell the end of the journey and the arrival in ${name(walk.to)}, and do not record those days again.`;
@@ -322,6 +332,30 @@ export function worldWalkTags(game: GameWorld, walk: WorldWalk): string {
   for (let days = Math.round(walk.days); days > 0; days -= WORLD_DAYS_CAP) {
     tags.push(`[world: days="${Math.min(WORLD_DAYS_CAP, days)}"]`);
   }
-  if (to) tags.push(`[place: name="${to.name}"]`);
+  if (to && !worldWalkWild(game, walk)) tags.push(`[place: name="${to.name}"]`);
   return tags.join("");
+}
+
+/** Cells from a place within which a roaming party counts as at it. */
+export const WORLD_ROAM_AT_PLACE = 1.5;
+
+/** Where a roaming party stands, for the Game Master ("about 3 hours' walk north-east of Hollin, on the
+ *  hills"), or nothing when it stands at a place (or did not roam). */
+export function worldWalkWild(game: GameWorld, walk: WorldWalk): string {
+  if (!walk.at) return "";
+  const near = game.world.places.find((place) => place.id === walk.to);
+  if (!near) return "";
+  const dx = walk.at.x - near.at.x;
+  const dy = walk.at.y - near.at.y;
+  const cells = Math.hypot(dx, dy);
+  if (cells <= WORLD_ROAM_AT_PLACE) return "";
+  const dirs = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
+  const dir = dirs[((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8]!;
+  const { width } = game.world;
+  const x = Math.max(0, Math.min(width - 1, Math.round(walk.at.x)));
+  const y = Math.max(0, Math.min(game.world.height - 1, Math.round(walk.at.y)));
+  const ground = game.world.terrain[parseInt(game.world.ground[y * width + x] ?? "0", 36)];
+  const label = game.kit.terrain?.find((entry) => entry.id === ground)?.label;
+  const walkDays = cells * (WORLD_DAYS_PER_CELL[game.kit.scale] ?? 1 / 4);
+  return `${worldTripDays(game.kit, walkDays)} on foot ${dir} of ${near.name}${label ? `, in the ${label.toLowerCase()}` : ""}`;
 }

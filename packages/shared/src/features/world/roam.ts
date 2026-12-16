@@ -1,0 +1,127 @@
+// ──────────────────────────────────────────────
+// Free roaming (the owner, 2026-12-16): on the 3D Overworld the party walks the land with WASD, not only from
+// place to place. Its spot is a map point (cells with fractions). Each cell it steps into must be ground a
+// party on foot can cross: open ground, or water and barriers (peaks) only where a way over land runs (a
+// bridge, a ford, a pass). A step takes the days a cell takes on foot, slower on rough ground, at the way's
+// own speed on a road. Wild encounters are random and hidden (her pick): each step off the safe ground by a
+// settlement has a chance by the region's danger, seeded by the roam, so the same roam meets the same foes.
+// ──────────────────────────────────────────────
+import { WORLD_DAYS_PER_CELL } from "./compile.js";
+import type { GameWorld } from "./game-world.js";
+import { worldGroundCells, worldGroundLooks, type WorldGroundLook } from "./overworld.js";
+
+export interface WorldPoint {
+  x: number;
+  y: number;
+}
+
+/** How much slower than open grass a party on foot crosses each ground look (1: as fast). */
+const ROUGH: Partial<Record<WorldGroundLook, number>> = {
+  forest: 1.5,
+  autumn_forest: 1.5,
+  conifer_forest: 1.6,
+  bamboo: 1.6,
+  dead_forest: 1.4,
+  jungle: 2.2,
+  hills: 1.6,
+  scrub: 1.3,
+  desert: 1.6,
+  dunes: 2,
+  badlands: 1.8,
+  marsh: 2.2,
+  snow: 2,
+  tundra: 1.5,
+  mountains: 3,
+  ruins: 1.4,
+  wasteland: 1.3,
+  crater: 1.8,
+} as Partial<Record<WorldGroundLook, number>>;
+
+/** Steps the client may send in one roam (a few seconds of walking). */
+export const WORLD_ROAM_MAX_STEPS = 64;
+
+export interface WorldRoamGrid {
+  width: number;
+  height: number;
+  /** Per cell: 0 blocked, else the days a step into it takes. */
+  days: Float64Array;
+  /** Per cell: on a way over land (a road, a bridge, a pass). */
+  road: Uint8Array;
+}
+
+const grids = new WeakMap<GameWorld["world"], WorldRoamGrid>();
+
+/** Where the party may step and what each step costs, for a world (kept per world). */
+export function worldRoamGrid(game: GameWorld): WorldRoamGrid {
+  const cached = grids.get(game.world);
+  if (cached) return cached;
+  const { kit, world } = game;
+  const { width, height } = world;
+  const looks = worldGroundLooks(game);
+  const kinds = world.terrain.map((id) => kit.terrain?.find((entry) => entry.id === id)?.kind ?? "open");
+  const cells = worldGroundCells(world);
+  const perCell = WORLD_DAYS_PER_CELL[kit.scale] ?? 1 / 4;
+  const speedOf = new Map(kit.travel.map((way) => [way.id, way]));
+  const road = new Uint8Array(width * height);
+  const roadSpeed = new Float64Array(width * height);
+  for (const link of world.links) {
+    const way = speedOf.get(link.way);
+    if (!link.path || (way?.crosses ?? "open") !== "open") continue;
+    for (const cell of link.path) {
+      road[cell] = 1;
+      roadSpeed[cell] = Math.max(roadSpeed[cell]!, way?.speed ?? 1);
+    }
+  }
+  const days = new Float64Array(width * height);
+  for (let i = 0; i < width * height; i++) {
+    const ground = cells[i]!;
+    if (road[i]) days[i] = perCell / Math.max(1, roadSpeed[i]!);
+    else if ((kinds[ground] ?? "open") !== "open") days[i] = 0;
+    else days[i] = perCell * (ROUGH[looks[ground]!] ?? 1);
+  }
+  const grid = { width, height, days, road };
+  grids.set(game.world, grid);
+  return grid;
+}
+
+const cellOf = (grid: WorldRoamGrid, at: WorldPoint) => {
+  const x = Math.round(at.x);
+  const y = Math.round(at.y);
+  return x < 0 || y < 0 || x >= grid.width || y >= grid.height ? -1 : y * grid.width + x;
+};
+
+/** Whether the party may stand at a point (its cell crossable). */
+export function worldRoamOpen(game: GameWorld, at: WorldPoint): boolean {
+  const grid = worldRoamGrid(game);
+  const cell = cellOf(grid, at);
+  return cell >= 0 && grid.days[cell]! > 0;
+}
+
+/**
+ * A roam checked against the land: it starts within reach of where the party stood, each point is at most a
+ * cell from the one before, and every cell it enters is crossable. The cells it entered (each once per entry)
+ * and the days it took, or why it cannot be.
+ */
+export function worldRoamSteps(
+  game: GameWorld,
+  from: WorldPoint,
+  path: readonly WorldPoint[],
+): { cells: number[]; days: number } | { error: string } {
+  const grid = worldRoamGrid(game);
+  if (!path.length) return { error: "No steps." };
+  if (path.length > WORLD_ROAM_MAX_STEPS) return { error: "Too many steps at once." };
+  let before = from;
+  let cell = cellOf(grid, from);
+  const cells: number[] = [];
+  let days = 0;
+  for (const at of path) {
+    if (Math.hypot(at.x - before.x, at.y - before.y) > 1.01) return { error: "The party cannot leap." };
+    const next = cellOf(grid, at);
+    if (next < 0 || grid.days[next]! <= 0) return { error: "The party cannot cross there." };
+    days += (grid.days[next]! * Math.hypot(at.x - before.x, at.y - before.y)) / 1;
+    if (next !== cell) cells.push(next);
+    cell = next;
+    before = at;
+  }
+  return { cells, days };
+}

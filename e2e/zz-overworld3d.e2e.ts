@@ -96,6 +96,43 @@ for (const kitId of KITS)
           expect(after.overworld.walk?.to).toBeTruthy();
           expect(after.overworld.walk?.to).not.toBe(from);
         }
+        // Phase 2b: WASD roams the party off the roads; each walked stretch is sent and the clock moves.
+        const before = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
+          overworld: { at?: { x: number; y: number } };
+        };
+        const t0 = ((await request.get(`/api/chats/${chatId}`).then((r) => r.json())) as { metadata: string | object })
+          .metadata;
+        page.on("response", async (r) => {
+          if (r.url().includes("/overworld/roam"))
+            console.log("roam POST", r.request().postData()?.slice(0, 300), r.status(), (await r.text()).slice(0, 200));
+        });
+        await page.locator("[data-overworld3d] canvas").last().focus();
+        console.log("focused", await page.evaluate(() => document.activeElement?.tagName));
+        let at: { x: number; y: number } | undefined;
+        const partyAt = () =>
+          page.evaluate(() => (window as unknown as { __ow3dScene?: { partyAt(): number[] } }).__ow3dScene?.partyAt());
+        for (const key of ["d", "a", "w", "s"]) {
+          console.log("party before", key, JSON.stringify(await partyAt()));
+          await page.keyboard.down(key);
+          await page.waitForTimeout(3000);
+          console.log("party held", key, JSON.stringify(await partyAt()));
+          await page.keyboard.up(key);
+          await page.waitForTimeout(2500);
+          console.log("party after", key, JSON.stringify(await partyAt()));
+          const now = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
+            overworld: { at?: { x: number; y: number } };
+          };
+          at = now.overworld.at;
+          if (at && JSON.stringify(at) !== JSON.stringify(before.overworld.at)) break;
+        }
+        console.log(kitId, "roamed to", JSON.stringify(at));
+        await page.screenshot({ path: testInfo.outputPath(`ow3d-${kitId}-roam.png`) });
+        expect(at).toBeTruthy();
+        const t1 = ((await request.get(`/api/chats/${chatId}`).then((r) => r.json())) as { metadata: string | object })
+          .metadata;
+        const clock = (m: string | object) => JSON.stringify((typeof m === "string" ? JSON.parse(m) : m).gameTime);
+        console.log(kitId, "clock", clock(t0), "->", clock(t1));
+        expect(clock(t1)).not.toBe(clock(t0));
       }
       if (kitId === "high_fantasy") {
         // night and winter from the game's clock

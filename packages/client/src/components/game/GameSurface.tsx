@@ -14172,6 +14172,7 @@ function GameSurfaceComponent({
                             <WorldOverworld
                               {...view}
                               view3d={overworld3dOn()}
+                              onSendTurn={(text: string) => void handleSendGameTurn(text)}
                               onEnterTown={() => setWorldView("town")}
                             />
                           )}

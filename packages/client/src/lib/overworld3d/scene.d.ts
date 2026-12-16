@@ -26,6 +26,10 @@ export interface Overworld3dOptions {
   gallery?: [number, number] | null;
   debug?: boolean;
   onReady?: () => void;
+  /** Free roaming: WASD moves the party where `open` (and, over water, `road`) allows, at `speed` cells a second. */
+  roam?: { open: (x: number, y: number) => boolean; road?: (x: number, y: number) => boolean; speed?: number } | null;
+  /** Free roaming: the party's steps since the last batch, as map points (cells with fractions). */
+  onRoam?: (path: Array<[number, number]>) => void;
   /** A click on the map (not a drag): the pickable place under it, or null for open ground. */
   onPick?: (placeId: string | null) => void;
 }
@@ -40,6 +44,10 @@ export interface Overworld3dApi {
   setParty(x: number, y: number): void;
   /** Where a place stands in the scene, as a map cell with fractions (a town's square, a site's mouth). */
   spotOf(id: string): [number, number] | null;
+  /** Free roaming: hold the party (a meeting on the way) or let it walk again; `at` puts it on a map point. */
+  /** Where the party stands now (map cells with fractions). */
+  partyAt(): [number, number];
+  haltRoam(on: boolean, at?: [number, number] | null): void;
   /** The view follows the party. */
   follow(on: boolean): void;
   /** The places a click picks. */

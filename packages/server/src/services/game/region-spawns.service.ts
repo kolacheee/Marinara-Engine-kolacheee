@@ -22,6 +22,7 @@ import {
   worldRegionEncounterText,
   worldRegionFoeLines,
   worldRegionSpawnTable,
+  worldRoamFoes,
   worldWalkEncounter,
   worldWalkSchema,
   worldWithStoryBands,
@@ -89,6 +90,17 @@ const partyLevelOf = (levels: readonly number[]) =>
 
 /** The fight a walk meets on the way, or null on a quiet road. Seeded by the walk: told again, it is the same. */
 export function regionWalkEncounter(spawns: RegionSpawnGame, walk: WorldWalk): WorldRegionEncounter | null {
+  // A roam (free roaming) rolls its own steps as it goes: the foes it met, or none.
+  if (walk.met)
+    return worldRoamFoes({
+      game: spawns.game,
+      roamId: walk.met.id,
+      at: { x: walk.met.x, y: walk.met.y },
+      setting: spawns.setting,
+      difficulty: spawns.difficulty,
+      partySize: Math.max(1, spawns.partyLevels.length || 1),
+    });
+  if (walk.at) return null;
   return worldWalkEncounter({
     game: spawns.game,
     walk,

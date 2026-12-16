@@ -1033,6 +1033,8 @@ export function useUpdateReputation() {
 export interface OverworldState {
   here: string | null;
   walk: WorldWalk | null;
+  /** Free roaming: where the party stands in the wild (a map point); none when it stands at `here`. */
+  at?: { x: number; y: number } | null;
   ruined: string[];
   /** Sites the story keeps closed until the Game Master opens them, shown sealed (older servers: none). */
   locked?: Record<string, "sealed">;
@@ -1140,6 +1142,26 @@ export function useOverworldWalk() {
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: gameKeys.overworld(variables.chatId) });
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+    },
+  });
+}
+
+/** Free roaming (the 3D Overworld): the party's steps since the last, sent as map points. The Engine checks
+ *  them, passes their time and may stop the party where it met the land's foes (`met`). */
+export function useOverworldRoam() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { chatId: string; path: Array<{ x: number; y: number }> }) =>
+      api.post<{ walk: WorldWalk; at: { x: number; y: number }; met: boolean; formatted: string }>(
+        `/game/${data.chatId}/overworld/roam`,
+        { path: data.path },
+      ),
+    onSuccess: (res, variables) => {
+      qc.setQueriesData<{ overworld: OverworldState | null }>(
+        { queryKey: gameKeys.overworld(variables.chatId) },
+        (old) =>
+          old?.overworld ? { overworld: { ...old.overworld, here: res.walk.to, walk: res.walk, at: res.at } } : old,
+      );
     },
   });
 }
