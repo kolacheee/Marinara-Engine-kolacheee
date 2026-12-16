@@ -87,21 +87,28 @@ def brick(material, width=32, height=32, bw=8, bh=4):
 
 
 def facade_brick():
-    # Explicit exception in brief: two 16px storeys, 3px sash glazing.
-    t = brick("brick_red", 64, 32, 8, 4)
-    for floor in range(2):
-        y = floor * 16
-        t.rect(0, y + 15, 64, 1, "brick_red", 1)
-        for bay in range(8):
-            x = bay * 8 + 2
-            t.rect(x, y + 3, 5, 10, "trim", 1)
-            t.rect(x + 1, y + 4, 3, 8, "glass", 0)
-            t.rect(x + 1, y + 4, 3, 3, "glass", 1 + ((bay + floor) % 3 == 0))
-            t.rect(x + 1, y + 8, 3, 3, "glass", 1)
-            t.rect(x, y + 7, 5, 1, "trim", 1)
-            t.rect(x, y + 3, 5, 1, "trim", 2)
-            t.rect(x - 1, y + 12, 7, 1, "trim", 2)
-            t.rect(x - 1, y + 13, 7, 1, "brick_red", 0)
+    # Four repeatable 7px floors below a separate 4px cornice. At this scale
+    # staggered 4x1 tone clusters imply mortar without spending a row on it.
+    floor = Tile(64, 7, "brick_red", 0)
+    courses = ((2, 2, 3, 2, 2, 3, 2, 2), (1, 2, 1, 2, 2, 1, 2, 1))
+    for y in range(6):
+        for col in range(16):
+            floor.rect(col * 4 + (y % 2) * 2, y, 4, 1,
+                       "brick_red", courses[y % 2][(col + y // 2) % 8])
+    for bay in range(8):
+        x = bay * 8 + 2
+        floor.rect(x, 0, 4, 4, "trim", 1)
+        floor.rect(x + 1, 1, 2, 1, "glass", 1)
+        floor.rect(x + 1, 2, 2, 1, "trim", 0)  # Sash meeting rail.
+        floor.rect(x + 1, 3, 2, 1, "glass", 0)
+        floor.rect(x - 1, 4, 6, 1, "trim", 2)  # Projecting sill.
+    t = Tile(64, 32, "brick_red", 2)
+    t.rect(0, 0, 64, 1, "trim", 2)
+    t.rect(0, 2, 64, 1, "brick_red", 1)
+    t.rect(0, 3, 64, 1, "brick_red", 0)
+    for x in range(2, 64, 8):
+        t.rect(x, 1, 4, 1, "trim", 1)  # Small cornice dentils.
+    t.pixels[4:] = np.tile(floor.pixels, (4, 1, 1))
     return t
 
 
@@ -302,7 +309,12 @@ def build():
     for name in ("brick_red", "brick_brown"):
         add(name, brick(name), [name], "Staggered modern 8x4 brick courses with one-pixel mortar.")
     add("facade_brick", facade_brick(), ["brick_red", "trim", "glass"],
-        "Two 16px storeys, eight 3px-wide sash panes per storey, cream frames and sills.", storey=16)
+        "Four 7px storeys below a 4px cornice; staggered 4x1 brick, eight sash windows per floor with 2px panes, pale frames/sills and string courses.",
+        repeat="x/storey", storey=7)
+    # Half-open source region in x, y, width, height order; repeat it vertically
+    # without repeating the cornice. The complete face still repeats along x.
+    result["facade_brick"]["storey_rect_px"] = [0, 4, 64, 7]
+    result["facade_brick"]["cornice_rect_px"] = [0, 0, 64, 4]
     add("facade_office", facade_office(), ["metal", "glass", "lit_glass"],
         "Curtain wall; 3px glass, 1px mullions; six of 80 panes lit warm.", storey=[6, 7, 6, 7, 6])
     add("facade_concrete", facade_concrete(), ["concrete", "glass", "metal"],
@@ -359,8 +371,14 @@ def validate(textures, disk=False):
         assert all(3 <= len(COLORS[m]) <= 6 for m in entry["materials"])
         if len(entry["materials"]) == 1:
             assert 3 <= len(used) <= 6, f"Material tone count: {name}"
-        if entry["repeat"] == "xy":
-            metrics = edge_metrics(t.pixels)
+        if entry["repeat"] in ("xy", "x/storey"):
+            pixels = t.pixels
+            if entry["repeat"] == "x/storey":
+                full_metrics = edge_metrics(pixels)
+                assert full_metrics["x_wrap_mean"] <= full_metrics["x_internal_max_mean"] + 1, "Cornice horizontal wrap"
+                x, y, w, h = entry["storey_rect_px"]
+                pixels = pixels[y:y + h, x:x + w]
+            metrics = edge_metrics(pixels)
             for axis in ("x", "y"):
                 assert metrics[f"{axis}_wrap_mean"] <= metrics[f"{axis}_internal_max_mean"] + 1, f"Anomalous {axis} edge: {name}"
         if disk:
@@ -375,6 +393,25 @@ def validate(textures, disk=False):
     for name in ("brick_red", "brick_brown"):
         p = textures[name]["tile"].pixels
         assert np.all(p[3::4] == COLORS[name][5]), "Mortar course pitch"
+    brick_entry = textures["facade_brick"]
+    p = brick_entry["tile"].pixels
+    assert brick_entry["repeat"] == "x/storey" and brick_entry["storey_px"] == 7, "Brick storey scale"
+    assert brick_entry["storey_rect_px"] == [0, 4, 64, 7], "Brick repeat region"
+    assert brick_entry["cornice_rect_px"] == [0, 0, 64, 4], "Brick cornice region"
+    assert np.array_equal(p[4:], np.tile(p[4:11], (4, 1, 1))), "Four identical 7px storeys"
+    assert np.all(p[0] == COLORS["trim"][2]), "Continuous cornice cap"
+    for y in (4, 11, 18, 25):
+        assert np.all(p[y + 6] == COLORS["brick_red"][0]), "Brick string course"
+        piers = p[y:y + 4, [x for x in range(64) if x % 8 in (0, 1, 6, 7)]]
+        assert set(map(tuple, piers.reshape(-1, 3))) <= set(COLORS["brick_red"][1:4]), "Brick tones imply mortar"
+        assert np.all(np.any(np.diff(piers.astype(int), axis=0) != 0, axis=(1, 2))), "One-texel brick courses"
+        for x in range(2, 64, 8):
+            assert np.all(p[y, x:x + 4] == COLORS["trim"][1]), "Pale sash header"
+            assert np.all(p[y:y + 4, [x, x + 3]] == COLORS["trim"][1]), "Pale sash jambs"
+            assert np.all(p[y + 1, x + 1:x + 3] == COLORS["glass"][1]), "Two-texel upper sash"
+            assert np.all(p[y + 2, x + 1:x + 3] == COLORS["trim"][0]), "Sash meeting rail"
+            assert np.all(p[y + 3, x + 1:x + 3] == COLORS["glass"][0]), "Two-texel lower sash"
+            assert np.all(p[y + 4, x - 1:x + 5] == COLORS["trim"][2]), "Projecting pale sill"
     assert tuple(np.diff(FLOOR_STARTS)) == (6, 7, 6, 7, 6), "Five cyclic floors in 32px"
     office = textures["facade_office"]["tile"].pixels
     concrete = textures["facade_concrete"]["tile"].pixels
@@ -478,17 +515,29 @@ def previews(textures, check=False):
     for name, entry in textures.items():
         p = entry["tile"].pixels
         im = enlarged(Image.fromarray(np.tile(p, (3, 3, 1))), 4)
-        sheet = Image.new("RGB", (max(820, im.width + 32), im.height + 76), BG)
+        storey = entry.get("storey_rect_px")
+        extra_height = 212 if storey else 0
+        sheet = Image.new("RGB", (max(820, im.width + 32), im.height + 76 + extra_height), BG)
         draw = ImageDraw.Draw(sheet)
         label(draw, (16, 12), f"{name} / 3x3 REPEATS / NEAREST x4")
         note = "Single face: repetition is diagnostic; clamp this map." if entry["repeat"] == "single" else "Unmasked joins; ticks mark the first tile boundary."
+        if storey:
+            note = "Full-face repeat diagnostic above; use the 7px storey strip below for vertical tiling."
         label(draw, (16, 36), note, MUTED)
         sheet.paste(im, (16, 68))
         draw.line((16 + p.shape[1] * 4, 62, 16 + p.shape[1] * 4, 66), fill=INK)
         draw.line((10, 68 + p.shape[0] * 4, 14, 68 + p.shape[0] * 4), fill=INK)
+        if storey:
+            x, y, w, h = storey
+            top = im.height + 96
+            label(draw, (16, top - 20), "STOREY REPEAT / source [0,4,64,7] / six floors x three widths / NEAREST x4", MUTED)
+            strip = enlarged(Image.fromarray(np.tile(p[y:y + h, x:x + w], (6, 3, 1))), 4)
+            sheet.paste(strip, (16, top))
+            draw.line((10, top + h * 4, 14, top + h * 4), fill=INK)
         path = OUT / f"review_repeat_{name}_x4.png"
         emit_png(sheet, path, check)
-        artifacts[path.name] = "Unmasked 3x3 repetition at x4; shopfront is diagnostic only."
+        artifacts[path.name] = ("Full-face 3x3 diagnostic plus six 7px storey repeats at x4; cornice excluded from vertical storey tiling."
+                                if storey else "Unmasked 3x3 repetition at x4; shopfront is diagnostic only.")
 
     return artifacts
 
@@ -541,7 +590,7 @@ def on_boxes(textures, check=False):
             roof_name = "roof_flat"
         roof = pixels[name] if name.startswith("container_") else pixels[roof_name]
         height = 32 if name.startswith("facade_") else 16 if name.startswith("container_") or name == "shopfront" else 13
-        caption = "16px floors: brief exception" if name == "facade_brick" else "6/7px floors; 3px glazing" if name.startswith("facade_") else "single face / clamp UV" if name == "shopfront" else "24 texels per world unit"
+        caption = "7px floors + 4px cornice; 2px glass" if name == "facade_brick" else "6/7px floors; 3px glazing" if name.startswith("facade_") else "single face / clamp UV" if name == "shopfront" else "24 texels per world unit"
         cases.append((name, pixels[name], roof, height, name == "shopfront", caption))
     for name in ("shingles_grey", "shingles_brown", "roof_flat"):
         cases.append((name + " / roof", plaster, pixels[name], 13, False, "Reference plaster walls"))
@@ -551,7 +600,7 @@ def on_boxes(textures, check=False):
     draw = ImageDraw.Draw(sheet)
     label(draw, (16, 12), "MODERN / ON-BOX REVIEW / native scale left; nearest x2 right")
     label(draw, (16, 36), "32x20 texel footprint, 24 texels/unit. Face light: roof 100%, front 84%, side 67%.", MUTED)
-    label(draw, (16, 60), "Facade boxes show all 32 rows at native density; brick deliberately has two floors, office/concrete five.", MUTED)
+    label(draw, (16, 60), "Facade boxes show all 32 rows at native density: brick four 7px floors + cornice; office/concrete five 6/7px floors.", MUTED)
     label(draw, (16, 84), "Shopfront uses its complete 64x16 single face. This is a scale proof, not an engine screenshot.", MUTED)
     for i, (name, wall, roof, height, single, caption) in enumerate(cases):
         x, y = (i % columns) * cell_w + 12, 110 + (i // columns) * cell_h
@@ -585,6 +634,7 @@ def main():
             "file": path.name, "size_px": [t.width, t.height], "mode": "RGB",
             "bytes": path.stat().st_size, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
             "repeat": entry["repeat"], "storey_px": entry["storey_px"],
+            **{key: entry[key] for key in ("storey_rect_px", "cornice_rect_px") if key in entry},
             "materials": entry["materials"], "description": entry["description"],
             "colors_used": len(np.unique(t.pixels.reshape(-1, 3), axis=0)),
         })
@@ -602,9 +652,16 @@ def main():
         "byte_identical_second_render": "pass",
         "edge_method": "Wrap contrast versus internal transitions plus structural assertions; not duplicated border pixels.",
         "edges": {f"{n}.png": edge_metrics(e["tile"].pixels) for n, e in textures.items() if e["repeat"] == "xy"},
+        "facade_brick": {
+            "storey_px": 7, "storeys": 4, "cornice_px": 4,
+            "storey_rect_px": textures["facade_brick"]["storey_rect_px"],
+            "full_face_x_wrap": edge_metrics(textures["facade_brick"]["tile"].pixels)["x_wrap_mean"],
+            "storey_edges": edge_metrics(textures["facade_brick"]["tile"].pixels[4:11]),
+            "four_identical_storeys_frames_sashes_sills_string_courses": "pass",
+        },
         "sha256": {name: hashlib.sha256((OUT / name).read_bytes()).hexdigest() for name in files},
         "limits": ["Shopfront is single/clamp; its repeated preview is diagnostic only.",
-                   "Brick facade retains explicitly requested 16px storeys.",
+                   "Brick facade: tile the 7px storey region vertically; the top 4px cornice is a separate cap.",
                    "Box composites approximate scale; engine UV, lighting and bloom are untested."],
     }
     emit_bytes(OUT / "validation.json", (json.dumps(report, indent=2) + "\n").encode(), args.check)

@@ -230,17 +230,29 @@
         32
       ],
       "mode": "RGB",
-      "bytes": 583,
-      "sha256": "f0337b537878aefceab3ff90c306596d3262be369a19674a0e47d131266251ff",
-      "repeat": "xy",
-      "storey_px": 16,
+      "bytes": 361,
+      "sha256": "b6b54c45f1b3761c5ba0cb2a998d76bc8f5f44c6873565b7ef3559842a4dc285",
+      "repeat": "x/storey",
+      "storey_px": 7,
+      "storey_rect_px": [
+        0,
+        4,
+        64,
+        7
+      ],
+      "cornice_rect_px": [
+        0,
+        0,
+        64,
+        4
+      ],
       "materials": [
         "brick_red",
         "trim",
         "glass"
       ],
-      "description": "Two 16px storeys, eight 3px-wide sash panes per storey, cream frames and sills.",
-      "colors_used": 11
+      "description": "Four 7px storeys below a 4px cornice; staggered 4x1 brick, eight sash windows per floor with 2px panes, pale frames/sills and string courses.",
+      "colors_used": 9
     },
     {
       "file": "facade_office.png",
@@ -511,7 +523,7 @@
     "review_repeat_siding_yellow_x4.png": "Unmasked 3x3 repetition at x4; shopfront is diagnostic only.",
     "review_repeat_brick_red_x4.png": "Unmasked 3x3 repetition at x4; shopfront is diagnostic only.",
     "review_repeat_brick_brown_x4.png": "Unmasked 3x3 repetition at x4; shopfront is diagnostic only.",
-    "review_repeat_facade_brick_x4.png": "Unmasked 3x3 repetition at x4; shopfront is diagnostic only.",
+    "review_repeat_facade_brick_x4.png": "Full-face 3x3 diagnostic plus six 7px storey repeats at x4; cornice excluded from vertical storey tiling.",
     "review_repeat_facade_office_x4.png": "Unmasked 3x3 repetition at x4; shopfront is diagnostic only.",
     "review_repeat_facade_concrete_x4.png": "Unmasked 3x3 repetition at x4; shopfront is diagnostic only.",
     "review_repeat_shopfront_x4.png": "Unmasked 3x3 repetition at x4; shopfront is diagnostic only.",

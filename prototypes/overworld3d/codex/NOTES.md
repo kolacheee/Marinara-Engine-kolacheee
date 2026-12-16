@@ -19,7 +19,6 @@ plated hull (they read as masonry before) and solar as a cell grid.
 
 Open points the runs flagged:
 - UV scale, in-engine lighting and bloom are unverified in the prototype (all sets).
-- Modern: `facade_brick` keeps the brief's 16-texel storeys, so it reads about twice as tall per storey as the 6-7-texel
-  office/concrete facades; scale it down on the model or regenerate it at 7-texel storeys if that looks wrong in engine.
+- Modern: `facade_brick` is now four 7-texel storeys plus a 4-texel cornice, matching the office/concrete facades' scale.
 - Cyber: palette limit applied per material, so composite facades exceed 6 colours; holo ads have opaque black backgrounds.
 - Concept: camera matched to `shots-ref/` by eye, not calibrated.
