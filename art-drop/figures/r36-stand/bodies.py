@@ -471,7 +471,8 @@ def load_prop(path, name, kind):
         out.append(dict(back=lay(bk), front=lay(fr), cut=cut, kind=kind, n=int(p.sum())))
     return out, dr
 
-def straight_neck(img, npx):
+DBG = False
+def straight_neck(img, npx, d='front'):
     """front view, last word on the neck (pin r43 o6 'strange neck artifact'): between the jaw and the collar each side
     edge of the neck that borders AIR is set to one straight column (the median edge of the lower neck rows) with an S px
     outline: bulges are cut back, notches filled. Sides that border hair or cloth are left alone. Colour based, on the
@@ -480,28 +481,35 @@ def straight_neck(img, npx):
     c = img[..., :3].astype(int); R, G, B = c[..., 0], c[..., 1], c[..., 2]; al = img[..., 3] > 0
     skin = al & (R > G) & (G > B) & (R-B >= 40) & (R+G+B >= 200) & (B >= .35*R)
     dark = al & (R+G+B < 200)
-    def span(r):
-        if not skin[r, cx]: return None
-        a = cx
-        while a-1 >= 0 and skin[r, a-1]: a -= 1
-        b = cx
-        while b+1 < W and skin[r, b+1]: b += 1
-        return a, b
-    sp = []
+    def span(r, x0):
+        # the skin-or-outline run through x0 (shading lines inside the neck do not split it); its outermost SKIN pixels
+        if not (skin[r, x0] or dark[r, x0]): return None
+        a = x0
+        while a-1 >= 0 and (skin[r, a-1] or dark[r, a-1]): a -= 1
+        b = x0
+        while b+1 < W and (skin[r, b+1] or dark[r, b+1]): b += 1
+        sk = np.nonzero(skin[r, a:b+1])[0]
+        if not len(sk) or (d == 'front' and not skin[r, x0]): return None
+        return a+int(sk.min()), a+int(sk.max())
+    sp = []; xc = cx
     for r in range(npx[1]-2*S, min(H-1, npx[1]+24*S)):
-        ab = span(r)
+        ab = span(r, xc)
         if ab is None:
             if sp: break                     # the collar (or a tie) reaches the neck's middle
             continue
+        if d == 'side' and sp and abs(ab[1]-sp[-1][1][1]) > 3*S: break     # the throat line jumps: collar/chest
         sp.append((r, ab))
+        if d == 'side': xc = (ab[0]+ab[1])//2
+    if DBG: print('SN0', d, npx, sp)
     if len(sp) < 4*S: return img
     low = sp[len(sp)//2:]
     w0 = np.median([b-a for _, (a, b) in low])
     aT0 = np.median([a for _, (a, b) in low]); bT0 = np.median([b for _, (a, b) in low])
     k = 0
-    for i, (r, (a, b)) in enumerate(sp):     # jaw rows above: wider than the neck on BOTH sides (a bulge is one side)
-        if a < aT0-S and b > bT0+S: k = i+1
+    for i, (r, (a, b)) in enumerate(sp):     # jaw rows above: wider than the neck on BOTH sides (a bulge is one side);
+        if (a < aT0-S and b > bT0+S) if d == 'front' else (r < npx[1]+S): k = i+1   # profile: the neck starts at the pivot
     neck = sp[k:-S]                        # the last rows carry the collar's own top outline: leave them
+    if DBG: print('SN', d, npx, [(r, ab) for r, ab in sp], 'k', k)
     if len(neck) < 2*S: return img
     low = neck[len(neck)//2:]
     ocs = {}
@@ -511,9 +519,14 @@ def straight_neck(img, npx):
             if dark[r, x]: ocs[side] = img[r, x].copy(); break
     if not ocs: return img
     for side in (-1, 1):
-        eT = int(np.median([(a if side < 0 else b) for _, (a, b) in low]))
+        ev = [(r, a if side < 0 else b) for r, (a, b) in low]
+        if d == 'side' and len(ev) >= 3:      # profile necks lean: one straight (slanted) line through the lower rows
+            m_, c_ = np.polyfit([r for r, _ in ev], [e for _, e in ev], 1)
+            if abs(m_) > .6: m_, c_ = 0., float(np.median([e for _, e in ev]))
+        else: m_, c_ = 0., float(np.median([e for _, e in ev]))
         oc = ocs.get(side, ocs.get(-side))
         for r, (a, b) in neck:
+            eT = int(round(m_*r+c_))
             e = a if side < 0 else b
             # what lies outward of the drawn edge: skin/dark run, then it must reach air within 4S (else hair/cloth: skip)
             x = e+side
@@ -528,6 +541,48 @@ def straight_neck(img, npx):
             for j in range(1, S+1):           # outline S px wide
                 xx = eT+side*j
                 if 0 <= xx < W: img[r, xx] = oc
+    return img
+
+def collar_pockets(img, npx, hair):
+    """front view (pin r43 dwarf 'missing shoulder pixels'): outfits drawn on the bald dummy left NOTHING where the
+    dummy's big head covered the collar; with our slimmer neck that shows as air between the neck and a collar or
+    shoulder piece that rises beside it. Bottom up, under the jaw: an air run (<= 8S) with the neck on one side, a BODY
+    pixel (not head/hair) on the other and paint under every pixel is filled with the cloth found below it; the top
+    S rows of each filled column take the outline colour found below."""
+    H, W = img.shape[:2]; cx = npx[0]
+    y0, y1 = npx[1], min(H-2, npx[1]+16*S); x0, x1 = max(1, cx-18*S), min(W-1, cx+18*S)
+    al = img[..., 3] > 0
+    lum = img[..., :3].astype(int).sum(2)
+    c = img[..., :3].astype(int); R, G, B = c[..., 0], c[..., 1], c[..., 2]
+    skin = al & (R > G) & (G > B) & (R-B >= 40) & (lum >= 200) & (B >= .35*R)
+    filled = np.zeros((H, W), bool)
+    for r in range(y1, y0-1, -1):
+        x = x0
+        while x < x1:
+            if al[r, x] or filled[r, x]: x += 1; continue
+            a = x
+            while x < x1 and not al[r, x] and not filled[r, x]: x += 1
+            b = x-1                                   # air run a..b
+            if a == x0 or x >= x1 or b-a+1 > 8*S: continue
+            L, Rr = a-1, b+1
+            if not all(al[r+1, xx] or filled[r+1, xx] for xx in range(a, b+1)): continue
+            if hair[r, L] or hair[r, Rr] or abs((a+b)//2-cx) > 14*S: continue     # a gap beside hair is real air
+            for xx in range(a, b+1):
+                src = None
+                for k in range(1, 12*S):
+                    if r+k < H and al[r+k, xx] and lum[r+k, xx] >= 200 and not filled[r+k, xx]: src = img[r+k, xx]; break
+                if src is None:
+                    for k in range(1, 12*S):
+                        if r+k < H and al[r+k, xx]: src = img[r+k, xx]; break
+                img[r, xx] = src; filled[r, xx] = True
+    for xx in np.nonzero(filled.any(0))[0]:
+        top = np.nonzero(filled[:, xx])[0].min()
+        dk = None
+        for k in range(1, 14*S):
+            if top+k < H and al[top+k, xx] and not filled[top+k, xx] and lum[top+k, xx] < 200: dk = img[top+k, xx]; break
+        if dk is not None:
+            for yy in range(top, min(H, top+S)):
+                if filled[yy, xx]: img[yy, xx] = dk
     return img
 
 def neck_tidy(img, npx, pal):
@@ -882,7 +937,8 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
             if not kill.any(): break
             img[kill] = 0
     if d != 'back': img = neck_tidy(img, npx, pal)
-    if d == 'front' and head.get('_neck'): img = straight_neck(img, npx)
+    if d in ('front', 'side') and head.get('_neck'): img = straight_neck(img, npx, d)
+    if d == 'front' and head.get('_neck'): hair_px = np.zeros(img.shape[:2], bool); hair_px[y0+ys0:y0+ys0+sub.shape[0], x0+xs0:x0+xs0+sub.shape[1]] = np.isin(hh[0][ys0:ys0+sub.shape[0], xs0:xs0+sub.shape[1]], (2, 5)); img = collar_pockets(img, npx, hair_px & hm)
     # one connected figure: specks that touch nothing go
     al = img[..., 3] > 0; lab, n = ndi.label(al, structure=np.ones((3, 3)))
     if n > 1:

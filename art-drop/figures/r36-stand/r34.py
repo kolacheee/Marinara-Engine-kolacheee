@@ -122,6 +122,7 @@ TALL_NECK = 2      # art px (pin r41 'taller bodies still have something weird g
                    # drawn collars still sit ~2 art px below the head pivot, so the bare neck read long and thin: the head sits this much lower and
                    # the shins grow by as much, so the figure keeps its height (earlier, pin r39: 'increase leg length instead')
 SHORT_NECK = 2     # art px (same pin, short bodies): the neck read ~2 art px long there too: the head sits this much lower (no leg change)
+NECK_DROP = {'curvy-e2': 2}  # art px (pin r43 'giraffe neck'): the elf robe's steep shoulders and low bow leave a long bare neck: head sits lower, all views
 SIDE_DROP = {'slim-o5': 2}   # art px (pins r41 on slim-o5, 'neck/chest area STILL looks messed up'): in profile the slim robe starts
                    # ~2 art px lower under the jaw than the standard o5's, a long bare neck with a pale band at its base: head lower there
 SEAT_SIDE_DROP = {'seat-o3': 5, 'seat-o4': 4} # art px (pins r41 'wheelchair users necks are weird'): seated SIDE views showed several art px more bare neck
@@ -140,6 +141,7 @@ def get(c, s, i, breath=0, blink=False):
     npx = bodies.META[meta_name(k['o'], s)][i]; tall = k['o'].startswith('tall-')
     if tall: npx = (npx[0], npx[1]+TALL_NECK*bodies.S) + tuple(npx[2:])
     if k['o'].startswith('short-'): npx = (npx[0], npx[1]+SHORT_NECK*bodies.S) + tuple(npx[2:])
+    if k['o'] in NECK_DROP: npx = (npx[0], npx[1]+NECK_DROP[k['o']]*bodies.S) + tuple(npx[2:])
     if d == 'side' and k['o'] in SIDE_DROP: npx = (npx[0], npx[1]+SIDE_DROP[k['o']]*bodies.S) + tuple(npx[2:])
     if k['o'].startswith('seat-'): npx = (npx[0], npx[1]-(SEAT_LIFT-(SEAT_SIDE_DROP.get(k['o'], 0) if d == 'side' else 0))*bodies.S) + tuple(npx[2:])
     img = bodies.figure(B[(k['o'], s)][i], npx, H[k['head']], d, k['p'], k['eye'], sw, breath, blink, [P[s][i] for P in k.get('props', ()) if s in P])
