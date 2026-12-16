@@ -69,6 +69,16 @@ export function plan(W) {
       const worn = { ruins: 1, keep: .8, temple: .8, bunker: 1, hangar: 1, derelict: 1, station: .9, mine: .7, stair: .7 }[kind];
       if (worn && (fam === 'medieval' || fam === 'eastern') && d < R * worn * (.75 + vnoise(i * .3, j * .3, 5) * .45)) W.look[k] = kind === 'mine' || kind === 'bunker' || kind === 'hangar' || kind === 'derelict' || kind === 'station' ? LID.wasteland : LID.ruins;
     }
+    // mounds are sculpted into the ground itself, so they wear the ground's own grass (and snow): the barrow's long
+    // mound, the warren's low humps (each kept on the site for the holes dug into it)
+    const mound = (cx, cz, a, b, H, rot, lk = -1) => { const c = Math.cos(rot), sn = Math.sin(rot), rr = Math.max(a, b) + .2;
+      for (let j = Math.floor((cz - rr) * S); j <= Math.ceil((cz + rr) * S); j++) for (let i = Math.floor((cx - rr) * S); i <= Math.ceil((cx + rr) * S); i++) {
+        if (i < 0 || j < 0 || i >= W.NW || j >= W.NH) continue; const dx = (i + .5) / S - cx, dz = (j + .5) / S - cz, lx = dx * c - dz * sn, lz = dx * sn + dz * c;
+        const q = Math.hypot(lx / a, lz / b) + (vnoise(i * .5, j * .5, 9) - .5) * .12; if (q < 1) { W.height[j * W.NW + i] += H * (1 - q * q) ** 1.3; if (lk >= 0 && q < .9 + (vnoise(i * .7, j * .7, 4) - .5) * .2) W.look[j * W.NW + i] = lk; } } };
+    const wl = (lx, lz) => [x + lx * Math.cos(s.rot) + lz * Math.sin(s.rot), z - lx * Math.sin(s.rot) + lz * Math.cos(s.rot)];
+    if (kind === 'barrow') { const [mx, mz] = wl(0, -.1); mound(mx, mz, .62, 1.1, .85, s.rot, LID.hills); }
+    if (kind === 'warren') { const r = rng(strSeed(p.id + 'w')); s.bumps = [];
+      for (let i = 0; i < 5; i++) { const a = i * 1.26 + r(), d = i ? .7 + r() * .3 : 0, lx = Math.cos(a) * d, lz = Math.sin(a) * d, sz = .38 + r() * .18, [mx, mz] = wl(lx, lz); mound(mx, mz, sz, sz * (.8 + r() * .4), sz * .8, r() * 3, LID.wasteland); s.bumps.push([lx, lz, sz]); } }
   }
 }
 
@@ -78,7 +88,7 @@ export function build(W, K, winter) {
     const old = s.fam === 'medieval' || s.fam === 'eastern', east = s.fam === 'eastern';
     switch (s.kind) {
       case 'crypt': if (east) tomb(K, f, r, winter); else if (old) graveyard(K, f, r, roof); else bunker(K, f, r); break;
-      case 'barrow': barrow(K, f, r, winter, old ? '#58703a' : '#6a5a40'); break;
+      case 'barrow': barrow(K, f, r, winter, old ? 'roof_thatch#7a9a48' : 'rubble#8a7458'); break;
       case 'ruins': if (east) temple(K, f, r, winter); else if (old) abbey(K, f, r); else shells(K, f, r); break;
       case 'temple': if (east) temple(K, f, r, winter); else abbey(K, f, r); break;
       case 'keep': if (east) eFort(K, f, r, winter); else if (s.fam === 'scrap') bunker(K, f, r); else keep(K, f, r, roof); break;
@@ -86,7 +96,7 @@ export function build(W, K, winter) {
       case 'mine': mine(K, f, r, old); break;
       case 'sewer': sewer(K, f, r, old); break;
       case 'tunnels': portal(K, f, r); break;
-      case 'warren': warren(K, f, r); break;
+      case 'warren': warren(K, f, r, s.bumps, W, s); break;
       case 'stair': stair(K, f, r, s.p.name.toLowerCase().includes('labyrinth')); break;
       case 'bunker': bunker(K, f, r); break;
       case 'hangar': hangar(K, f, r); break;
@@ -235,8 +245,6 @@ function portal(K, f, r) {
 
 // ---- a barrow: a long grass mound in a kerb of stones, a stone portal at its end, two standing stones
 function barrow(K, f, r, winter, turf) {
-  const g = new THREE.SphereGeometry(1, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(.62, .36, 1.1); g.translate(0, -.03, -.1); K.push(winter ? 'roof_snow' : turf, f.apply(g));
-  for (let i = 0; i < 10; i++) blob(K, f, winter ? 'roof_snow' : turf, .1 + r() * .06, (r() - .5) * .9, .12 + r() * .12, -.1 + (r() - .5) * 1.6, 1.4, .5, 1.2, r);
   for (let i = 0; i < 26; i++) { const a = i / 26 * 6.28; if (Math.abs(a - Math.PI / 2) < .2) continue; blob(K, f, 'towerstone', .07 + r() * .03, Math.cos(a) * .68, .02, -.1 + Math.sin(a) * 1.18, 1, 1.1, 1, r); }
   // the portal: two uprights and a capstone, a dark way in, a forecourt of flat slabs
   for (const sx of [-1, 1]) box(K, f, 'towerstone', .14, .42, .12, sx * .2, 0, .98);
@@ -336,10 +344,10 @@ function sewer(K, f, r, old) {
 }
 
 // ---- warrens: earth mounds riddled with holes, bones, trampled scrub
-function warren(K, f, r) {
-  for (let i = 0; i < 5; i++) { const a = i * 1.26 + r(), d = i ? .7 + r() * .3 : 0, x = Math.cos(a) * d, z = Math.sin(a) * d, s = .4 + r() * .2;
-    const g = new THREE.SphereGeometry(s, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(1, .3, 1); g.translate(x, -.03, z); K.push('#5e4a30', f.apply(g)); for (let k = 0; k < 3; k++) blob(K, f, '#4e6a34', .06, x + (r() - .5) * s, s * .25, z + (r() - .5) * s, 1.3, .6, 1.1, r);
-    for (let k = 0; k < 2; k++) { const b = r() * 6.28; const h = f.sub(x + Math.cos(b) * s * .7, s * .12, z + Math.sin(b) * s * .7, -b + Math.PI / 2); box(K, h, '#07060a', .14, .08, .02, 0, 0, 0); } }
+function warren(K, f, r, bumps, W, st) {
+  const y0 = W.heightAt(st.x, st.z) - .04, at = (lx, lz) => W.heightAt(st.x + lx * Math.cos(st.rot) + lz * Math.sin(st.rot), st.z - lx * Math.sin(st.rot) + lz * Math.cos(st.rot)) - y0;
+  for (const [x, z, sz] of bumps || []) for (let k = 0; k < 2; k++) { const b = r() * 6.28, hx = x + Math.cos(b) * sz * .75, hz = z + Math.sin(b) * sz * .75, h = f.sub(hx, at(hx, hz) - .02, hz, -b + Math.PI / 2);
+    { const g = new THREE.CircleGeometry(.08, 8); g.scale(1, .75, 1); g.rotateX(-.5); g.translate(0, .05, .02); K.push('#07060a', h.apply(g)); } for (let i = 0; i < 3; i++) blob(K, f, '#6a5236', .04 + r() * .03, hx + Math.cos(b) * (.1 + r() * .1), at(hx, hz) - .03, hz + Math.sin(b) * (.1 + r() * .1), 1.4, .5, 1.2, r); }   // a hole with its spoil
   for (let i = 0; i < 8; i++) { const g = new THREE.CylinderGeometry(.008, .008, .12, 4); g.rotateZ(Math.PI / 2); g.rotateY(r() * 3); g.translate((r() - .5) * 2, .01, (r() - .5) * 2); K.push('#e0dccb', f.apply(g)); }
 }
 
