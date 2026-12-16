@@ -20,7 +20,8 @@ export function waterMaterial(W, hTex, opts = {}) {
   // river mouths: where each course first meets open water; sea and river colours mix over a short estuary round it
   const mouths = [];
   for (const R of W.rivers || []) { const P = R.pts; let k = P.findIndex(([x, z]) => W.isWater(x, z)); if (k < 0) k = P.length - 1;
-    if (mouths.length < 16) mouths.push(new THREE.Vector4(P[k][0], P[k][1], 4.5 + (R.w[k] ?? .5) * 5, 0)); }
+    if (R.estuary) k = R.kc;   // the funnel: the sea plane takes over where the ribbon stops
+    if (mouths.length < 16) mouths.push(new THREE.Vector4(P[k][0], P[k][1], 4.5 + (R.w[k] ?? .5) * (R.estuary ? 3.5 : 5), 0)); }
   while (mouths.length < 16) mouths.push(new THREE.Vector4(-999, -999, 1, 0));
   const uniforms = { uMouth: { value: mouths }, tH: { value: hTex }, uN: { value: new THREE.Vector2(W.NW, W.NH) }, uTime: { value: 0 }, uIce: { value: opts.ice ? 1 : 0 },
     uDeep: { value: new THREE.Color(opts.deep ?? 0x1f5a78) }, uMid: { value: new THREE.Color(opts.mid ?? 0x2f7f96) }, uShallow: { value: new THREE.Color(opts.shallow ?? 0x5faeb0) } };
@@ -57,8 +58,10 @@ export function waterMaterial(W, hTex, opts = {}) {
         if (r1 > .82 && r2 > .68) col = mix(col, vec3(.7, .88, .92), .35);
         if (depth < .035 && vn(tp * 3. + vDir * uTime) > .45) col = mix(col, vec3(.8, .9, .9), .5);   // a lap of light at the edge
         // toward the mouth the river takes on the sea's deeper tone, in dithered steps
-        col = mix(col, uDeep * vec3(.97, 1., 1.02), floor(clamp(est * 1.3, 0., 1.) * 3. + dth * .9) / 3. * .8); }
-      else { if (depth < fo + .04 && vn(tp * 2.5 + uTime * .3) > .3) col = vec3(.86, .94, .95);
+        col = mix(col, uMid, floor(clamp(est * 1.3 + (vFlow - 1.), 0., 1.) * 3. + dth * .9) / 3. * .85);
+        if (vFlow - 1. > .02 && vFlow - 1. > h21(floor(tp * 16.) + 5.3) * .9 + vn(tp * 1.1) * .25 - .1) discard; }
+      else { if (est > .2) { if (depth < .07 + fo * .4) col = mix(mix(uMid, uShallow, .6), vec3(.72, .7, .55), .25 + .2 * step(.5, vn(tp * 1.7 + uTime * .1))); }   // silty shallows, no surf, in the mouth
+        else if (depth < fo + .04 && vn(tp * 2.5 + uTime * .3) > .3) col = vec3(.86, .94, .95);
         // the sea round a river mouth: the river's lighter water fanning out, in dithered steps
         else if (est > 0.) { vec3 rc = mix(uMid, uDeep, .45); col = mix(col, rc, clamp(floor(est * 2.6 + dth * .9 + (vn(tp * .9 - vec2(uTime * .05)) - .5) * .6), 0., 2.) / 2. * .7); } }
       if (uIce > .5) { col = mix(vec3(.74, .84, .9), vec3(.86, .92, .96), step(.5, vn(tp * .9))); if (h21(floor(tp * 16.)) > .97) col = vec3(.96); }
@@ -72,7 +75,7 @@ export function waterMaterial(W, hTex, opts = {}) {
       // a river ends where it meets open water: the sea plane takes over (no lighter ribbon laid over the sea)
       if (vFlow > .5 && texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).a < .5) discard;
       if (depth < -.02) discard;
-      if (vFlow < .5 && texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).a > .5 && depth < .08) discard;   // land at sea level (marsh): no sea over it
+      if (vFlow < .5 && texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).a > .5 && depth < (est > .15 ? .012 : .08)) discard;   // (in a river mouth the shelves stay just under water)   // land at sea level (marsh): no sea over it
     `);
   };
   m.userData.uniforms = uniforms;
@@ -87,11 +90,13 @@ export function buildWater(W, hTex, opts = {}) {
   const sea = new THREE.Mesh(plane, mat); sea.receiveShadow = true; group.add(sea);
   // rivers: ribbons along each smoothed course, at its level
   for (const R of W.rivers) {
-    const P = R.pts, n = P.length, pos = [], flow = [], dir = [], idx = [], side = [];
+    const P = R.estuary ? R.pts.slice(0, R.kc + 1) : R.pts, n = P.length, pos = [], flow = [], dir = [], idx = [], side = [];
     for (let k = 0; k < n; k++) {
       const a = P[Math.max(0, k - 1)], b = P[Math.min(n - 1, k + 1)]; let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
-      const w = R.w[k] + .35, y = R.level[k] + .001;
-      pos.push(P[k][0] - tz * w, y, P[k][1] + tx * w, P[k][0] + tz * w, y, P[k][1] - tx * w); flow.push(1, 1); dir.push(tx, tz, tx, tz); side.push(-w / Math.max(.15, R.w[k]), w / Math.max(.15, R.w[k]));
+      const w = R.w[k] + (R.estuary && k > R.ks ? .35 * (1 - Math.min(1, R.fan(k) * 2)) : .35), y = R.level[k] + .001;
+      // the last stretch of an estuary ribbon dissolves into the sea under it (flow 1..2 = how far into that fade)
+      const fe = R.estuary ? Math.max(0, Math.min(1, (k - (R.kc - 3)) / 3)) : 0;
+      pos.push(P[k][0] - tz * w, y, P[k][1] + tx * w, P[k][0] + tz * w, y, P[k][1] - tx * w); flow.push(1 + fe, 1 + fe); dir.push(tx, tz, tx, tz); side.push(-w / Math.max(.15, R.w[k]), w / Math.max(.15, R.w[k]));
       if (k) { const i = (k - 1) * 2; idx.push(i, i + 2, i + 1, i + 1, i + 2, i + 3); }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('flow', new THREE.Float32BufferAttribute(flow, 1));

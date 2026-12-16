@@ -193,7 +193,7 @@ export function buildTerrain(W, G, opts = {}) {
       // rivers: a bed, then banks that widen and narrow along the course: mud at the water, shingle bars on the
       // inside of bends (noise), a ragged pixel fringe into the grass
       { float bn = vn(tp * 1.3), bw = .1 + vn(tp * .28 + 2.) * .5 + bn * .12, fr = h21(tp * 16. + 9.);
-        if (river < .1) layer = uBed;
+        if (river < .1) layer = (river < -.05 && vWP.y > -.035 && vWP.y < .1) ? (uSeason == 3 ? uSand.y : uSand.x) : uBed;   // bars at sea level: sand
         else if (river < bw) layer = vn(tp * .5 + 7.) > .58 ? uShingle : (bn > .62 ? uShingle : uMud);
         else if (river < bw + .14 && fr > .45 + (river - bw) * 3.) layer = fr > .8 ? uShingle : uMud; }
       // ways: worn earth, a ragged edge pixel
