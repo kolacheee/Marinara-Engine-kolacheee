@@ -206,7 +206,9 @@ def winterize(im, seed, cover=.8):
     # snow over the ground: thresholded noise, a cool blue rim where bare ground shows
     S = snow(seed + 100); v = fbm(seed + 200, (4, 8, 16), (.5, .3, .2))
     m = v > (1 - cover) * .8 + .1; out = im.copy()
-    out = (out * np.array([.78, .82, .9])).astype(np.uint8)
+    f = out.astype(float); lum = f.mean(axis=2, keepdims=True)   # bare ground in winter is dormant: green dulled to straw-brown
+    dull = np.concatenate([lum * 1.25 + 22, lum * 1.08 + 12, lum * .86 + 4], axis=2)   # lifted: dead leaves and straw, never a dark hole in the snow
+    out = np.clip((f * .35 + dull * .65) * np.array([.8, .83, .9]), 0, 255).astype(np.uint8)
     out[m] = S[m]; rim = m & ~np.roll(m, -1, 0); out[rim] = (168, 180, 204)
     return out
 
@@ -216,11 +218,11 @@ def autumnize(im, amount=.7):
     return np.clip(f * (1 - amount) + warm * amount, 0, 255).astype(np.uint8)
 
 SEASONAL = {}
-def seasonal(name, summer, spring=None, autumn=None, winter=True, seed=0):
+def seasonal(name, summer, spring=None, autumn=None, winter=True, seed=0, cover=.8):
     layer(name + '@summer', summer)
     layer(name + '@spring', spring if spring is not None else summer)
     layer(name + '@autumn', autumn if autumn is not None else summer)
-    layer(name + '@winter', winterize(summer, seed) if winter is True else winter if winter is not None else summer)
+    layer(name + '@winter', winterize(summer, seed, cover) if winter is True else winter if winter is not None else summer)
 
 FLOW_SPRING = [((236, 220, 96), 40), ((240, 240, 236), 30), ((206, 120, 168), 18)]
 FLOW_SUMMER = [((236, 210, 90), 14), ((230, 230, 224), 8)]
@@ -231,13 +233,13 @@ seasonal('meadow', m_sum, grassy(12, (118, 158, 70), FLOW_SPRING, tufts=600), gr
 h_sum = grassy(13, (100, 128, 70), tufts=380, heather=900, stones=60)
 seasonal('hillgrass', h_sum, grassy(13, (100, 140, 70), FLOW_SPRING, tufts=380, stones=60), grassy(13, (140, 120, 76), tufts=380, heather=1400, stones=60), seed=13)
 f_sum = floor_litter(14, (58, 80, 44), [(84, 96, 48), (110, 92, 52), (64, 56, 40)], moss=(76, 112, 52))
-seasonal('forestfloor', f_sum, None, floor_litter(14, (82, 70, 42), [(196, 100, 40), (222, 150, 56), (160, 70, 36)], n=1100), seed=14)
+seasonal('forestfloor', f_sum, None, floor_litter(14, (82, 70, 42), [(196, 100, 40), (222, 150, 56), (160, 70, 36)], n=1100), seed=14, cover=.9)
 c_sum = floor_litter(15, (64, 62, 44), [(120, 84, 52), (96, 70, 46), (70, 90, 50)], n=900, moss=(70, 96, 54))
-seasonal('needles', c_sum, seed=15)
+seasonal('needles', c_sum, seed=15, cover=.9)
 j_sum = floor_litter(16, (44, 84, 46), [(60, 120, 56), (36, 70, 40), (90, 140, 60)], n=700, moss=(56, 110, 50))
 seasonal('jungle', j_sum, winter=None, seed=16)
 seasonal('deadfloor', floor_litter(17, (90, 84, 70), [(120, 110, 90), (70, 64, 56), (104, 96, 78)], n=900), seed=17)
-seasonal('marsh', marsh(18), None, autumnize(marsh(18), .45), seed=18)
+seasonal('marsh', marsh(18), None, autumnize(marsh(18), .45), winterize(marsh(18), 18, .9), seed=18)
 layer('sand', sand(19, (206, 178, 120)))
 layer('sand@winter', sand(19, (196, 178, 140)))
 layer('snow', snow(20))

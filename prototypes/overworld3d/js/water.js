@@ -23,7 +23,7 @@ export function waterMaterial(W, hTex, opts = {}) {
   for (const R of W.rivers || []) { const M = R.mouth; if (!M || mouths.length >= 16) continue;
     mouths.push(new THREE.Vector4(M.x, M.z, 5 + M.w * 3, 0)); mdirs.push(new THREE.Vector4(M.dx, M.dz, M.w, 0)); }
   while (mouths.length < 16) { mouths.push(new THREE.Vector4(-999, -999, 1, 0)); mdirs.push(new THREE.Vector4(1, 0, 1, 0)); }
-  const uniforms = { uMouth: { value: mouths }, uMouthD: { value: mdirs }, tH: { value: hTex }, uN: { value: new THREE.Vector2(W.NW, W.NH) }, uTime: { value: 0 }, uIce: { value: opts.ice ? 1 : 0 },
+  const uniforms = { uMouth: { value: mouths }, uMouthD: { value: mdirs }, tH: { value: hTex }, uN: { value: new THREE.Vector2(W.NW, W.NH) }, uTime: { value: 0 }, uIce: { value: opts.ice ? 1 : 0 }, uWinter: { value: opts.winter ? 1 : 0 },
     uDeep: { value: new THREE.Color(opts.deep ?? 0x1f5a78) }, uMid: { value: new THREE.Color(opts.mid ?? 0x2f7f96) }, uShallow: { value: new THREE.Color(opts.shallow ?? 0x5faeb0) } };
   const m = new THREE.MeshStandardMaterial({ roughness: .55, metalness: 0, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
@@ -31,7 +31,7 @@ export function waterMaterial(W, hTex, opts = {}) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float flow; varying vec3 vWP; varying float vFlow; varying vec2 vDir; varying float vSide;\nattribute vec2 dir; attribute float side;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed,1.)).xyz; vFlow = flow; vDir = dir; vSide = side;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vWP; varying float vFlow; varying vec2 vDir; varying float vSide; uniform vec4 uMouth[16]; uniform vec4 uMouthD[16]; uniform sampler2D tH; uniform vec2 uN; uniform float uTime; uniform float uIce; uniform vec3 uDeep, uMid, uShallow;
+      varying vec3 vWP; varying float vFlow; varying vec2 vDir; varying float vSide; uniform vec4 uMouth[16]; uniform vec4 uMouthD[16]; uniform sampler2D tH; uniform vec2 uN; uniform float uTime; uniform float uIce; uniform float uWinter; uniform vec3 uDeep, uMid, uShallow;
       float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
       float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
       float hAt(ivec2 q){ vec4 c = texelFetch(tH, clamp(q, ivec2(0), ivec2(uN) - 1), 0); return (c.r * 255. * 256. + c.g * 255.) / 1000. - 20.; }
@@ -74,7 +74,11 @@ export function waterMaterial(W, hTex, opts = {}) {
           col = pow(depth > .1 ? vec3(.13, .2, .15) : vec3(.2, .27, .17), vec3(2.2));   // (sRGB picks, made linear)
           if (depth < .05 && vn(tp * 3.1) > .45) col = pow(vec3(.32, .42, .16), vec3(2.2));
           if (h21(floor(tp * 16.) + 7.7) > .985) col = pow(vec3(.34, .52, .22), vec3(2.2));
-          if (r1 > .86 && r2 > .7) col = mix(col, pow(vec3(.5, .6, .56), vec3(2.2)), .3); }
+          if (r1 > .86 && r2 > .7) col = mix(col, pow(vec3(.5, .6, .56), vec3(2.2)), .3); 
+          if (uWinter > .5) {   // winter: the still pool freezes over, grey-blue ice with snow drifted at its rim and in streaks
+            col = pow(mix(vec3(.66, .74, .8), vec3(.74, .81, .86), step(.55, vn(tp * 1.7))), vec3(2.2));
+            if (depth < .035 || vn(tp * 2.3 + 3.1) > .7) col = pow(vec3(.9, .93, .96), vec3(2.2));
+            if (h21(floor(tp * 16.) + 2.3) > .97) col = pow(vec3(.56, .64, .72), vec3(2.2)); } }
         else if (depth < fo + .04 && vn(tp * 2.5 + uTime * .3) > .3) col = vec3(.86, .94, .95);
       }
       // the estuary: river and sea take the same silty water, by plume strength and depth only (no seam where the
@@ -97,7 +101,7 @@ export function waterMaterial(W, hTex, opts = {}) {
       if (vFlow > .5 && vWP.y < .03 && terrainH(tp) < -.06) discard;   // a river at sea level over sea-deep ground: the sea plane alone shows (no two surfaces fighting)
       if (vFlow < .5 && texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).a > .5 && depth < .08) discard;   // land at sea level (marsh): no sea over it
     `).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-      if (bog) roughnessFactor = 1.;   // a peaty pool: no sheen of sky on it
+      if (bog) roughnessFactor = uWinter > .5 ? .7 : 1.;   // a peaty pool: no sheen of sky on it
     `);
   };
   m.userData.uniforms = uniforms;

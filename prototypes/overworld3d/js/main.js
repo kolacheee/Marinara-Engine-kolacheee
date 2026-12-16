@@ -32,7 +32,7 @@ const SP = await import('./space.js');
 const SPACE = SP.isSpace(data) ? await SP.build(W, { scene }) : null;   // a star map: its own floor and models (space.js)
 window.__W = W;
 const extras = [];
-window.__ow3d = { THREE, scene, W, P, add: (o) => scene.add(o), extras };
+window.__ow3d = { THREE, scene, W, P, camera: cam, add: (o) => scene.add(o), extras };
 let water = { tick() {} };
 if (SPACE) { scene.add(SPACE.group); extras.push(SPACE); log('space'); }
 else {
@@ -40,7 +40,7 @@ else {
   const G = await loadGround(); window.__ow3d.G = G;
   const terrain = buildTerrain(W, G, { season: P.season, family: W.data.family, night: P.night }); scene.add(terrain.group); log('terrain');
   const hTex = heightTexture(W);
-  water = buildWater(W, hTex, { ice: P.season === 3 && Q.get('ice') === '1' }); scene.add(water.group);
+  water = buildWater(W, hTex, { ice: P.season === 3 && Q.get('ice') === '1', winter: P.season === 3 }); scene.add(water.group); if (Q.get('nowater') === '1') water.group.visible = false;
   // models are added by the modules that follow (props, trees, settlements)
   for (const mod of ['./settlements.js', './urban.js', './trees.js', './props.js']) {
     try { const M = await import(mod); const r = await M.build(W, { season: P.season, night: P.night, G, scene }); if (r?.group) scene.add(r.group); if (r) extras.push(r); log(mod); }
