@@ -51,13 +51,19 @@ def despeckle(mat):
                 out[(out == m) & (cnt >= 6)] = nb
     # grey-green shading flecks inside white cloth (sleeves, shirts) come out as main/second: small pieces fully in
     # white are white in shadow
-    for k in (3, 4):
+    # (QC sweep 12-16: red, teal and green flecks on white sleeves too, often on the sleeve's edge, so the outline
+    # beside them counts as long as most of the rest is white; metal stays: buttons on shirts are metal)
+    for _ in range(2):      # flecks joined to the vest/coat beside the sleeve: a cloth pixel mostly ringed by white is white
+        cw = ndi.convolve((out == 8).astype(int), np.ones((3, 3), int), mode='constant')
+        out[np.isin(out, (3, 4, 5, 6)) & (cw >= 5)] = 8
+    for k in (3, 4, 5, 6):
         lab, n = ndi.label(out == k, structure=np.ones((3, 3)))
         for j in range(1, n+1):
             c = lab == j
             if c.sum() > 3*S*S: continue
             ring = ndi.binary_dilation(c, np.ones((3, 3))) & ~c
-            if (out[ring] == 8).mean() >= .7: out[c] = 8
+            w = (out[ring] == 8).mean()
+            if w >= .7 or (w >= .45 and w+(out[ring] == 9).mean() >= .85): out[c] = 8
     return out
 def harmonise(cells_by_sheet, ref='stand'):
     """walk sheets of one outfit drawn with a hue drift (a blue skirt gone cyan -> leather): a family that covers a
@@ -469,6 +475,11 @@ def load_prop(path, name, kind):
                 if cm.sum() > 3*S*S: continue
                 ring = ndi.binary_dilation(cm, np.ones((3, 3))) & ~cm; dk = (ring & p & (mat == 9)).sum()
                 if dk >= .3*ring.sum() and dk+(ring & ~p).sum() >= .8*ring.sum(): mat[cm] = 9; tone[cm] = 0
+        if kind == 'arm':
+            # QC sweep 12-16: in one walk frame the tool shaded the whole metal forearm in its darkest tone, so the brass
+            # hand came out dark red-brown (every other frame reads brass). A frame mostly in the darkest tone goes up one
+            mt = p & (mat == 7)
+            if mt.any() and (tone[mt] == 0).mean() > .45: tone[mt & (tone < 3)] += 1
         if kind in ('cane', 'chair'):
             fr = ndi.binary_dilation(up(MOBM[f'{name}/{i}/front']), np.ones((3, 3)), iterations=S) & p
         else: fr = p
@@ -748,6 +759,14 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
             bk = colour_body(pr['back'], {**pal, **pr.get('pal', {})}); m = (img[..., 3] == 0) & (bk[..., 3] > 0)
             if pr['kind'] == 'chair' and d == 'front':   # QC r41: push handles behind the head poked out beside the hair
                 m[:npx[1]+S] = False                      # like headphones; seen from the front they hide behind head and hair
+            if pr['kind'] == 'chair' and d == 'front':
+                # QC sweep 12-16: in the push frames the arms hide the backrest posts, so the push-handle grips were left
+                # floating beside the shoulders (and came and went between frames). Small pieces of the chair's back
+                # layer at shoulder height, cut off from the rest of the chair, go
+                lab, n = ndi.label(m, structure=np.ones((3, 3)))
+                for j in range(1, n+1):
+                    cm = lab == j; ys = np.nonzero(cm.any(1))[0]
+                    if cm.sum() < 16*S*S and ys.max() < npx[1]+14*S: m &= ~cm
             img[m] = bk[m]
     if breath:                                   # chest and shoulders sink 1 px, the waist takes it up
         HIP = npx[1]+(16 if npx[1] < 75*S else 10)*S; img[S:HIP+S] = img[0:HIP].copy()
@@ -998,6 +1017,40 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
             bm = np.zeros(m.shape, np.uint8); bm[YTOP:YTOP+WH, 24*S:72*S] = cell[0]
             m &= ~((bm > 0) & (np.arange(m.shape[0]) >= npx[1]+18*S)[:, None])
         img[m] = fr[m]
+    for pr in props:
+        if pr['kind'] != 'cane': continue
+        # QC sweep 12-16 (cane woman walk): taking the drawn cane out of the skirt left a 1-2 px slit of air between the
+        # cane and the cloth beyond it, so a scrap of skirt floated beside the cane. A short air run with the cane on
+        # one side and cloth on the other is the skirt carrying on behind the cane: it takes the cloth's colour
+        cm = np.zeros(img.shape[:2], bool)
+        for lay in ('front', 'back'):
+            cm[YTOP:YTOP+WH, 24*S:72*S] |= pr[lay][0] > 0
+        al = img[..., 3] > 0
+        cm = ndi.binary_dilation(cm, np.ones((3, 3)), iterations=S) & al     # with the cane's own drawn outline
+        # a scrap of skirt that hangs on the far side of the cane, held to the figure only by the cane, floats: it goes
+        lab, n = ndi.label(al & ~cm, structure=np.ones((3, 3)))
+        if n > 1:
+            sz = ndi.sum(al & ~cm, lab, range(1, n+1)); big = int(np.argmax(sz))+1
+            touch = ndi.binary_dilation(cm, np.ones((3, 3)))
+            for j in range(1, n+1):
+                cj = lab == j
+                if j != big and sz[j-1] < 60*S*S and (touch & cj).any() \
+                        and np.nonzero(cj.any(1))[0].max() < np.nonzero(al.any(1))[0].max()-10*S: img[cj] = 0   # not a foot
+            al = img[..., 3] > 0
+        for y in np.nonzero(cm.any(1))[0]:
+            for x in np.nonzero(cm[y])[0]:
+                for step in (-1, 1):
+                    if cm[y, x+step] or al[y, x+step]: continue
+                    k = 1
+                    while k <= 2*S and 0 <= x+step*k < img.shape[1] and not al[y, x+step*k]: k += 1
+                    e = x+step*k
+                    if k > 2*S or not (0 <= e < img.shape[1]) or cm[y, e] or not al[y, e]: continue
+                    if int(img[y, e, :3].astype(int).sum()) < 180:      # an outline: take the cloth just past it
+                        e2 = e+step
+                        if not (0 <= e2 < img.shape[1]) or not al[y, e2] or cm[y, e2]: continue
+                        colr = img[y, e2].copy()
+                    else: colr = img[y, e].copy()
+                    for kk in range(1, k): img[y, x+step*kk] = colr
     if d == 'side' and any(pr['kind'] == 'chair' for pr in props):
         # QC r42 seated side views: thin dark strokes (the mannequin's arm/lap outlines the outfit drawing left in the
         # air) stick out from chest and lap. Dark pixels outside any 3x3 solid patch with mostly air round them go,
