@@ -42,7 +42,7 @@ export function planOf(spec) {
   const w = x1 - x0 + 1, h = y1 - y0 + 1, kc = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) kc[y * w + x] = k[(y + y0) * G.W + x + x0];
   const at = (x, y) => [x - x0, y - y0];
-  const P = { v: PLAN_VERSION, city, w, h, k: Array.from(kc), walled: !!Q.pf.walled, lots: [], blds: [], towers: [], gates: [], pop: Q.pf.pop };
+  const P = { v: PLAN_VERSION, city, w, h, k: kc, walled: !!Q.pf.walled, lots: [], blds: [], towers: [], gates: [], pop: Q.pf.pop };
   const mk = Q.market; P.market = mk ? [...at(mk.cx, mk.cy), Math.max(2, Math.sqrt((mk.x1 - mk.x0 + 1) * (mk.y1 - mk.y0 + 1)) / 2)] : [w / 2, h / 2, 0];
   for (const L of T.lots) { const [x, y] = at(L.x, L.y); P.lots.push([x, y, L.w, L.d, L.f, L.dist === 'rich' ? 2 : L.dist === 'poor' ? 0 : 1]); }
   for (const t of T.towers) P.towers.push(at(t.x + .5, t.y + .5));

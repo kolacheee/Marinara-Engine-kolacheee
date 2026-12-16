@@ -20,6 +20,7 @@ import * as CONTACT from './contact.js';
 import * as OV from './overlay.js';
 import * as WEATHER from './weather.js';
 
+export { loadTownPlans } from './townplans.js';
 export async function mountOverworld3d(host, opts) {
   const data = opts.data;
   const P = { season: opts.season ?? 1, night: opts.night ?? data.kit === 'cyberpunk', hq: opts.hq !== false, d: opts.distance ?? 34, pitch: opts.pitch ?? 52 };
@@ -40,7 +41,7 @@ export async function mountOverworld3d(host, opts) {
   let disposed = false;
 
   log('world', data.width, data.height);
-  const W = buildWorldMap(data); W.opts = { gallery: opts.gallery ?? null }; log('worldmap');
+  const W = buildWorldMap(data); W.opts = { gallery: opts.gallery ?? null }; W.townPlans = opts.townPlans; log('worldmap');
   const SPACE = SP.isSpace(data) ? await SP.build(W, { scene }) : null;   // a star map: its own floor and models (space.js)
   const extras = [];
   let water = { tick() {}, group: null };

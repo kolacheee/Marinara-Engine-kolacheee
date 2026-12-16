@@ -99,11 +99,15 @@ export function Overworld3dView({
     setFailed(null);
     void (async () => {
       try {
-        const { mountOverworld3d } = await import("../../lib/overworld3d/scene.js");
+        const { mountOverworld3d, loadTownPlans } = await import("../../lib/overworld3d/scene.js");
+        if (cancelled) return;
+        // each settlement drawn from its own HD-2D town plan (made once in a worker, then kept by the browser)
+        const townPlans = await loadTownPlans(data.places);
         if (cancelled) return;
         const party = live.current.party ? ([live.current.party.x, live.current.party.y] as [number, number]) : null;
         const mounted = await mountOverworld3d(el, {
           data,
+          townPlans,
           season: season < 0 ? 1 : season,
           night,
           party,

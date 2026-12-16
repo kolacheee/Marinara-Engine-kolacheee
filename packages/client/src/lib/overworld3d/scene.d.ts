@@ -4,6 +4,9 @@ import type { WeatherType, WorldOverworld3dData } from "@marinara-engine/shared"
 export interface Overworld3dOptions {
   /** The world to build (shared worldOverworld3dData). */
   data: WorldOverworld3dData;
+  /** Each settlement's HD-2D town plan by place id (loadTownPlans). Given, a settlement without one keeps the map's
+   *  own layout; left out, plans are made in place (slow: the prototype page). */
+  townPlans?: Record<string, unknown>;
   /** Where the textures are served from (default "/overworld3d/"). */
   assetBase?: string;
   /** 0 spring, 1 summer, 2 autumn, 3 winter. */
@@ -63,3 +66,5 @@ export interface Overworld3dApi {
   dispose(): void;
 }
 export function mountOverworld3d(host: HTMLElement, opts: Overworld3dOptions): Promise<Overworld3dApi>;
+/** The town plans of the places that have a town spec, by place id (made in a worker, kept in the browser). */
+export function loadTownPlans(places: ReadonlyArray<{ id: string; town?: unknown; ruined?: boolean }>): Promise<Record<string, unknown>>;

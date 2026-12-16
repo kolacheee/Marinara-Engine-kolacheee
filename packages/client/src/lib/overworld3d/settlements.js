@@ -21,7 +21,7 @@ export function prepare(W) {
   // (W.townPlans: made ahead, in a worker; else here)
   const specs = new Map((W.data.places || []).filter((p) => p.town).map((p) => [p.id, p.town]));
   for (const s of W.settlements) { const spec = specs.get(s.id); if (!spec || !s.units.length || s.ruined) continue;
-    try { s.cp = W.townPlans?.get(s.id) || planOf(spec); } catch (err) { console.warn('town plan', s.name, err); } }
+    try { s.cp = W.townPlans ? W.townPlans[s.id] : planOf(spec); } catch (err) { console.warn('town plan', s.name, err); } }
   for (const s of W.settlements) if (s.units.length) planOne(W, s);
 }
 
