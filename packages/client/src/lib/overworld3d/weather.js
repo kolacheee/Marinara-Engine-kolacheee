@@ -172,6 +172,7 @@ export function build(W, { scene, sun, hemi, ambient, day }) {
 
   /** Weather per map cell (`types`, row by row, `width` x `height`): masks rebuilt, blended at block edges. */
   function set(weather) {
+    group.userData.set = { cells: weather?.types?.length ?? 0, kinds: [...new Set(weather?.types ?? [])] };
     any = false;
     if (!weather?.types?.length) { field.fill(0); }
     else {

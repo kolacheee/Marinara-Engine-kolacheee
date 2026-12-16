@@ -3,6 +3,7 @@
 import { expect, test } from "@playwright/test";
 import { WORLD_GENERATOR_VERSION, WORLD_STARTER_KITS, parseWorldKit } from "@marinara-engine/shared";
 import { openGame } from "./game-ruleset-fight-fixture.js";
+import { seedUIState } from "./ui-state-fixture.js";
 
 const KITS = (
   process.env.OW3D_KITS ?? "high_fantasy,wuxia_xianxia,post_apocalyptic,modern_day,cyberpunk,space_opera"
@@ -163,6 +164,8 @@ for (const kitId of KITS)
         await request.post(`/api/chats/${chatId}/messages`, {
           data: { role: "assistant", content: `Thunder rolls in. [environment: place="${hereName}" weather="storm"]` },
         });
+        // The test fixture turns the weather off; this step is about it.
+        await seedUIState(page, { weatherEffects: true }, "merge");
         await page.reload();
         await expect(page.locator("[data-overworld3d]")).toHaveAttribute("data-overworld3d", "ready", {
           timeout: 400_000,
@@ -172,6 +175,19 @@ for (const kitId of KITS)
           overworld: { weathers?: Record<string, string> };
         };
         expect(Object.values(held.overworld.weathers ?? {})).toContain("storm");
+        // The scene draws it: its weather layer is on.
+        const drawn = await page.evaluate(() => {
+          const api = (
+            window as { __ow3dScene?: { scene: { getObjectByName(n: string): { visible: boolean } | undefined } } }
+          ).__ow3dScene;
+          const layer = api?.scene.getObjectByName("weather") as { visible: boolean; userData: unknown } | undefined;
+          return {
+            visible: layer?.visible ?? null,
+            set: layer?.userData,
+          };
+        });
+        console.log("weather layer drawn:", JSON.stringify(drawn), JSON.stringify(held.overworld.weathers));
+        expect(drawn.visible).toBe(true);
         await page.screenshot({ path: testInfo.outputPath(`ow3d-${kitId}-storm-held.png`) });
         // night and winter from the game's clock
         await request.patch(`/api/chats/${chatId}/metadata`, { data: { gameTime: { day: 10, hour: 22, minute: 0 } } });
