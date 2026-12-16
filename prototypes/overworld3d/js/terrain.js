@@ -199,7 +199,7 @@ export function buildTerrain(W, G, opts = {}) {
         else if (river < bw + .14 && fr > .45 + (river - bw) * 3.) layer = fr > .8 ? uShingle : uMud; }
       // estuary: the flats and bars round a river mouth are sand, a ragged rim of wet mud at the waterline
       { float es = texture(tMtn, tp / uSize).g + (h21(tp * 16. + 13.) - .5) * .2;
-        if (es > .3 && vWP.y < .3 && (slope < .5 || es > .6)) layer = uSeason == 3 ? uSand.y : uSand.x; }
+        if (es > .3 && vWP.y < .3 && (slope < .5 || es > .6)) layer = uSeason == 3 ? (vWP.y > .035 + (vn(tp * 2.3) - .5) * .03 ? uSnow : uSand.y) : uSand.x; }   // winter: the bars' crowns under snow
       // ways: worn earth, a ragged edge pixel
       float rw = .3 + (h21(tp * 3.1) - .5) * .06;
       if (road < rw && river > .05) layer = uTownKind > 3.5 ? uWet : uTownKind > 2.5 ? uAsph : uRoad;

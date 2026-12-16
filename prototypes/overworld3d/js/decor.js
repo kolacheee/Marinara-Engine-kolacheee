@@ -221,14 +221,21 @@ export function outside(W, s, K, o) {
       if (L >= 1) cands.push([x - dx * .25, z - dz * .25, dx, dz, L, k * .2]);
     }
     // quay: a stone edge along every waterside unit
-    for (const [x, z, dx, dz, , gap] of cands) { if (gap > .5) continue; const f = new Frame(x, -.25, z, dx ? Math.PI / 2 : 0); box(K, f, o.style?.stoneKey || 'wallstone', 1.02, (o.style?.harbour ? .27 : .45) + W.heightAt(x - dx * .3, z - dz * .3), .14, 0, 0, 0); }   // modern quays are flush with the ground, so the wharves' roads run straight on
     // piers only where the town meets the water directly, all of one length per town
     const PL = 1.1 + o.rank * .3, pc = cands.filter((c) => c[5] <= (s.plan?.walled ? 1.2 : .5) && c[4] >= PL * .8);
     const want = Math.min(pc.length, 1 + o.rank), piers = [];
     const he = s.plan?.harbourEnd; if (he && pc.length) piers.push(pc.reduce((a, b) => (Math.hypot(b[0] - he[0], b[1] - he[1]) < Math.hypot(a[0] - he[0], a[1] - he[1]) ? b : a)));   // the harbour street's wharf first
     for (let t = 0; t < pc.length * 3 && piers.length < want; t++) { const c = pc[Math.floor(R() * pc.length)]; if (piers.some((p) => Math.hypot(p[0] - c[0], p[1] - c[1]) < 2)) continue; piers.push(c); }
+    // a harbour's first wharf lines up with the harbour street's end (slid along the quay, within its unit)
+    if (he && piers.length && o.style?.harbour) { const [x, z, dx, dz] = piers[0], off = Math.max(-.38, Math.min(.38, (he[0] - x) * -dz + (he[1] - z) * dx)); piers[0] = [x - dz * off, z + dx * off, ...piers[0].slice(2), piers[0]]; }
+    // quay: a stone edge along every waterside unit (modern quays flush with the ground; where a wharf's road crosses, a gap)
+    for (const c of cands) { const [x, z, dx, dz, , gap] = c; if (gap > .5) continue; const f = new Frame(x, -.25, z, dx ? Math.PI / 2 : 0), hgt = (o.style?.harbour ? .27 : .45) + W.heightAt(x - dx * .3, z - dz * .3), key = o.style?.stoneKey || 'wallstone';
+      const pw = o.style?.harbour ? piers.find((p) => p === c || p[6] === c) : null;
+      if (!pw) { box(K, f, key, 1.02, hgt, .14, 0, 0, 0); continue; }
+      const off = (pw[0] - x) * -dz + (pw[1] - z) * dx, lx = dx ? -dx * off : -dz * off;   // the wharf's place along the quay, in the quay frame's x
+      for (const [u0, u1] of [[-.51, lx - .47], [lx + .47, .51]]) if (u1 - u0 > .03) box(K, f, key, u1 - u0, hgt, .14, (u0 + u1) / 2, 0, 0); }
     piers.forEach(([x, z, dx, dz, L], i) => {
-      L = Math.min(L, PL); const ang = Math.atan2(dz, dx), f = new Frame(x, 0, z, -ang), back = (cands.find((c) => c[0] === x && c[1] === z)?.[5] || 0) + .3;
+      L = Math.min(L, PL); const ang = Math.atan2(dz, dx), f = new Frame(x, 0, z, -ang), back = (piers[i][5] || 0) + .3;
       if (o.style?.harbour) { o.style.harbour(K, f, L, back, R, o.rank, i, W.heightAt(x - dx * (back + .4), z - dz * (back + .4))); return; }
       if (o.style?.pier) o.style.pier(K, f, L, back, R, o.rank, i, o.winter);
       else { box(K, f, 'board', L + back, .04, .22, (L - back) / 2, .1, 0);
