@@ -88,14 +88,16 @@
       "#74796d"
     ],
     "holo_cyan": [
-      "#163943",
-      "#27727d",
-      "#76c9c4"
+      "#113e48",
+      "#1d7382",
+      "#30c0c0",
+      "#52fcfc"
     ],
     "holo_magenta": [
-      "#432b4c",
-      "#8b4e83",
-      "#d788b3"
+      "#48133a",
+      "#82266a",
+      "#c03aa3",
+      "#fc4dd3"
     ],
     "neon_pink": [
       "#50233f",
@@ -133,8 +135,17 @@
     "per_material_palettes": "pass",
     "repeat_edges": "pass",
     "neon_1px_tubes_and_halos": "pass",
+    "holo_emission_ceiling_sparse_fill_dark_rows": "pass",
     "independent_rebuild_png_bytes": "pass",
     "stored_png_bytes": "pass"
+  },
+  "holo_engine_preview": {
+    "rgb_multiplier": 2.4,
+    "scale": 4,
+    "glow_sigma_texels": 1.5,
+    "glow_gain": 0.65,
+    "reference": "neon_pink.png",
+    "runtime_capture": false
   },
   "textures": {
     "facade_mega.png": {
@@ -271,15 +282,22 @@
         48
       ],
       "mode": "RGB",
-      "colors": 7,
+      "colors": 9,
       "tile_xy": false,
-      "description": "Cyan profile portrait with magenta hair and scanlines; single.",
+      "description": "Cyan profile outline, magenta hair, sparse scanlines; emission-safe single.",
       "edge_match_xy": [
         true,
         true
       ],
-      "bytes": 534,
-      "sha256": "cf5bf0a012b75d61198986708e607bafcaa483d998babfc6949758dffa36a64a"
+      "bytes": 542,
+      "sha256": "04ed3a9535f1c6038ce397e6738edadea7fd2af18088858b986e066dfb9efbe3",
+      "emission": {
+        "max_channel": 252,
+        "off_row_max_channel": 72,
+        "nonblack_texels": 279,
+        "midrange_texels_40_to_80": 119,
+        "highlight_texels_above_80": 160
+      }
     },
     "holo_ad_bottle.png": {
       "size": [
@@ -287,15 +305,22 @@
         48
       ],
       "mode": "RGB",
-      "colors": 7,
+      "colors": 9,
       "tile_xy": false,
-      "description": "Cyan product bottle, magenta label and scanlines; single.",
+      "description": "Cyan bottle outline, magenta label, sparse scanlines; emission-safe single.",
       "edge_match_xy": [
         true,
         true
       ],
-      "bytes": 526,
-      "sha256": "2c4aced55251721728afe579bf934a3714a0de09a94692d714a845b43b4a4c92"
+      "bytes": 497,
+      "sha256": "6393d13252d5bd4bfca9264a68758f35fbb01552c4b6f0cd2273f39878052d4b",
+      "emission": {
+        "max_channel": 252,
+        "off_row_max_channel": 72,
+        "nonblack_texels": 276,
+        "midrange_texels_40_to_80": 125,
+        "highlight_texels_above_80": 151
+      }
     },
     "holo_ad_shoe.png": {
       "size": [
@@ -303,15 +328,22 @@
         48
       ],
       "mode": "RGB",
-      "colors": 7,
+      "colors": 9,
       "tile_xy": false,
-      "description": "Cyan high-top shoe, magenta sole and scanlines; single.",
+      "description": "Cyan high-top outline, magenta sole, sparse scanlines; emission-safe single.",
       "edge_match_xy": [
         true,
         true
       ],
-      "bytes": 476,
-      "sha256": "ca5e44d725c2c6e7c0200ba4e31fa3f3c292f6e5bc14c58207ace20c06500a16"
+      "bytes": 514,
+      "sha256": "397817bf6e10825fd24f6f3e52d2ac0ebcc4e44fe8e8b164a1a583643380bea2",
+      "emission": {
+        "max_channel": 252,
+        "off_row_max_channel": 72,
+        "nonblack_texels": 284,
+        "midrange_texels_40_to_80": 124,
+        "highlight_texels_above_80": 160
+      }
     },
     "grate.png": {
       "size": [
@@ -396,16 +428,16 @@
       "sha256": "40082ad8bfec5ff89018d6a5cc4c1379f745fd052fff21e52d9a842ec961088e"
     },
     "review_holo_ad_face.png": {
-      "bytes": 12822,
-      "sha256": "ec8b91ed40d00a224ded3d68e699547afee8259cc41697984e6a8ea52c602ea4"
+      "bytes": 13643,
+      "sha256": "3893b865368370893435293529a50b0218b5f22d8774c6858c392f54b7584723"
     },
     "review_holo_ad_bottle.png": {
-      "bytes": 12666,
-      "sha256": "2942c41034fcf023bc6fb05c2fb08a44a77f3b051be7b33f720735a8e470ff7e"
+      "bytes": 13335,
+      "sha256": "82583f2654a5d8dcc103d093767031a5405ffc679d1ed64dde11591d275c74a6"
     },
     "review_holo_ad_shoe.png": {
-      "bytes": 12167,
-      "sha256": "757e1bd44ae7e62964b712ac1792c7d15e348ce17f59e7ed37649fa9d454bb04"
+      "bytes": 13022,
+      "sha256": "9ce4c320e565db7ac41f276483e3583fba0e95d05cb37933b7dd12f3c253d8da"
     },
     "review_grate.png": {
       "bytes": 8181,
@@ -422,6 +454,10 @@
     "review_on_box.png": {
       "bytes": 42155,
       "sha256": "195c5444aa5fb97d558ce9cb28b71c8b0d4fd10689c4ca7c551e4bf1a97e0d44"
+    },
+    "review_holo_engine.png": {
+      "bytes": 66423,
+      "sha256": "eae598001bd00e08102ff4c6485aff73f8320319ece7edfca6800257fac9415e"
     }
   }
 }

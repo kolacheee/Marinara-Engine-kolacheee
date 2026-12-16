@@ -3,7 +3,8 @@
 
 Run with /home/kolache/art-tools/venv/bin/python -B path/to/cyber_textures.py
 Use --check to rebuild in memory and verify the delivered PNGs without writing.
-All output paths are fixed under ../cyber. No randomness, filtering, or AA.
+All output paths are fixed under ../cyber. Native maps have no randomness,
+filtering, or AA; only the engine review adds a simulated bloom blur.
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -37,8 +38,12 @@ ROOF = ("#363e47", "#444c50", "#4e5556", "#63685f")
 CONCRETE = ("#343d46", "#41494e", "#4c5353", "#5e625c", "#74796d")
 FLOORS = (0, 6, 13, 19, 26)
 COLUMNS = (3, 9, 15, 21, 27, 35, 41, 47, 53, 59)
-HOLO_C = ("#163943", "#27727d", "#76c9c4")
-HOLO_M = ("#432b4c", "#8b4e83", "#d788b3")
+# Off-row contour, sparse scanline, outline, isolated highlight. The !n engine
+# path uses the same RGB map as emission at 2.4. Checked in engine (cyberpunk-21,
+# night): a 105 ceiling read too dim, so the ramps are the 105-capped ones x2.4;
+# the art is sparse 1-texel lines, so the brightest only just reaches bloom.
+HOLO_C = ("#113e48", "#1d7382", "#30c0c0", "#52fcfc")
+HOLO_M = ("#48133a", "#82266a", "#c03aa3", "#fc4dd3")
 BLACK = "#000000"
 NEON = {
     "pink": ("#50233f", "#f078b4", "#ffd1d8"),
@@ -63,9 +68,9 @@ SPECS = {
     "facade_stack": ((64, 32), True, "Five rows of patched, corrugated container homes."),
     **{f"neon_{hue}": ((32, 16), False, f"{hue.title()} abstract tube glyphs; black-backed single sign.")
        for hue in NEON},
-    "holo_ad_face": ((32, 48), False, "Cyan profile portrait with magenta hair and scanlines; single."),
-    "holo_ad_bottle": ((32, 48), False, "Cyan product bottle, magenta label and scanlines; single."),
-    "holo_ad_shoe": ((32, 48), False, "Cyan high-top shoe, magenta sole and scanlines; single."),
+    "holo_ad_face": ((32, 48), False, "Cyan profile outline, magenta hair, sparse scanlines; emission-safe single."),
+    "holo_ad_bottle": ((32, 48), False, "Cyan bottle outline, magenta label, sparse scanlines; emission-safe single."),
+    "holo_ad_shoe": ((32, 48), False, "Cyan high-top outline, magenta sole, sparse scanlines; emission-safe single."),
     "grate": ((32, 32), True, "Steel floor grating with open dark slots and bolted supports."),
     "asphalt_wet": ((64, 64), True, "Dark road, stepped puddles, restrained cyan / warm glints."),
     "roof_tech": ((64, 64), True, "Top-down membrane roof, AC fans, ducts, pipes and dish bases."),
@@ -221,43 +226,64 @@ def holo_ad(kind):
     for x, y, w in [(6, 4, 5), (14, 4, 2), (23, 7, 3), (5, 41, 3), (10, 41, 5), (19, 43, 7)]:
         line(d, [(x, y), (x + w - 1, y)], HOLO_C[1] if y < 20 else HOLO_M[1])
     if kind == "face":
-        d.polygon([(10, 10), (17, 9), (21, 12), (21, 17), (25, 21), (22, 22),
-                   (23, 25), (21, 29), (18, 29), (18, 32), (25, 35), (26, 38),
-                   (6, 38), (7, 35), (12, 32), (12, 28), (8, 24), (7, 17)], fill=HOLO_C[2])
-        d.polygon([(8, 11), (12, 8), (17, 8), (21, 11), (20, 14), (15, 13),
-                   (12, 16), (12, 22), (10, 25), (7, 22), (7, 15)], fill=HOLO_M[2])
-        line(d, [(18, 18), (20, 18)], HOLO_C[0])
-        line(d, [(21, 25), (22, 25)], HOLO_M[0])
-        d.rectangle((13, 22, 14, 24), fill=HOLO_M[2])
-        line(d, [(10, 35), (14, 37), (20, 34)], HOLO_C[0])
+        # A readable nose/lip/chin contour and open neck, never a filled bust.
+        line(d, [(21, 15), (21, 17), (25, 21), (22, 22),
+                 (22, 24), (23, 25), (21, 28), (18, 28), (18, 32),
+                 (25, 35), (26, 38), (6, 38), (7, 35), (12, 32),
+                 (12, 28), (8, 24)], HOLO_C[2])
+        line(d, [(8, 24), (7, 20), (7, 14), (9, 10), (12, 8), (17, 8),
+                 (21, 11), (20, 14), (15, 14), (12, 17), (12, 22),
+                 (10, 24)], HOLO_M[2])
+        for x, y, end in [(10, 12, 17), (8, 16, 10), (8, 20, 10)]:
+            line(d, [(x, y), (end, y)], HOLO_M[1])
+        for x, y, end in [(14, 24, 19), (14, 32, 16), (10, 36, 22)]:
+            line(d, [(x, y), (end, y)], HOLO_C[1])
+        line(d, [(18, 18), (20, 18)], HOLO_C[3])
+        line(d, [(21, 24), (22, 24)], HOLO_M[2])
+        line(d, [(14, 20), (14, 22)], HOLO_M[2])
+        d.point((24, 20), fill=HOLO_C[3])
+        d.point((12, 8), fill=HOLO_M[3])
     elif kind == "bottle":
-        d.rectangle((12, 9, 20, 12), fill=HOLO_M[2])
-        d.rectangle((14, 13, 18, 15), fill=HOLO_C[2])
-        d.polygon([(14, 15), (18, 15), (23, 20), (23, 34), (21, 36), (11, 36),
-                   (9, 34), (9, 20)], fill=HOLO_C[2])
-        d.rectangle((11, 22, 21, 30), fill=HOLO_M[2])
-        line(d, [(16, 23), (19, 26), (16, 29), (13, 26), (16, 23)], HOLO_M[0])
+        d.rectangle((12, 8, 20, 12), outline=HOLO_M[2], width=1)
+        line(d, [(14, 13), (14, 15), (9, 20), (9, 34), (11, 36),
+                 (21, 36), (23, 34), (23, 20), (18, 15), (18, 13)], HOLO_C[2])
+        for y in (20, 32):
+            line(d, [(12, y), (20, y)], HOLO_C[1])
+        # Label rails and an empty diamond keep the bottle's center black.
+        for y in (22, 30):
+            line(d, [(12, y), (20, y)], HOLO_M[1])
+        line(d, [(16, 24), (18, 26), (16, 28), (14, 26), (16, 24)], HOLO_M[2])
+        line(d, [(14, 10), (18, 10)], HOLO_M[1])
+        d.point((12, 8), fill=HOLO_M[3])
+        d.point((10, 34), fill=HOLO_C[3])
+        d.point((22, 20), fill=HOLO_C[3])
         line(d, [(7, 16), (5, 18), (7, 20)], HOLO_C[1])
         line(d, [(25, 16), (27, 18), (25, 20)], HOLO_M[1])
         line(d, [(11, 39), (21, 39)], HOLO_C[1])
     else:
-        # Orthographic side silhouette of a high-top product, no cast shadow.
-        d.polygon([(6, 15), (13, 14), (14, 20), (18, 24), (24, 26), (27, 29),
-                   (27, 32), (5, 32), (4, 29), (6, 24)], fill=HOLO_C[2])
-        d.rectangle((5, 30, 27, 33), fill=HOLO_M[2])
-        d.rectangle((7, 16, 11, 19), fill=HOLO_M[2])
-        line(d, [(7, 21), (7, 27), (12, 27), (16, 29)], HOLO_C[0])
-        for x, y in [(13, 21), (15, 23), (18, 25)]:
-            line(d, [(x, y), (x + 2, y)], HOLO_C[0])
+        # Orthographic high-top with empty ankle, tongue, laces and sole rails.
+        line(d, [(5, 30), (4, 28), (6, 24), (6, 14), (13, 14),
+                 (14, 20), (18, 24), (24, 26), (27, 29), (27, 30)], HOLO_C[2])
+        line(d, [(5, 30), (27, 30), (27, 34), (5, 34), (5, 30)], HOLO_M[2])
+        line(d, [(8, 16), (11, 16), (11, 18), (8, 18)], HOLO_M[1])
+        line(d, [(8, 22), (8, 26), (12, 26), (14, 28)], HOLO_C[1])
+        for x, y in [(12, 20), (14, 22), (17, 24)]:
+            line(d, [(x - 1, y), (x + 1, y)], HOLO_M[2])
+        line(d, [(17, 28), (24, 28)], HOLO_C[1])
+        for x in (8, 13, 18, 23):
+            line(d, [(x, 32), (x + 1, 32)], HOLO_M[1])
+        d.point((6, 14), fill=HOLO_C[3])
+        d.point((24, 26), fill=HOLO_C[3])
+        d.point((27, 30), fill=HOLO_M[3])
         line(d, [(9, 37), (20, 37), (22, 35)], HOLO_M[1])
         line(d, [(19, 11), (23, 11), (23, 15)], HOLO_C[1])
-    # Only the silhouette receives scanlines; replace with a palette entry,
-    # never blend or dither. Three fixed cyan tones + three fixed magenta tones.
+    # Alternate rows retain only a dark contour. Empty interior stays black;
+    # sparse authored horizontal strokes provide the sole interior "fill".
     a = np.array(im)
-    scan = np.indices(a.shape[:2])[0] % 3 == 0
+    off_row = np.indices(a.shape[:2])[0] % 2 == 1
     for ramp in (HOLO_C, HOLO_M):
-        selected = np.all(a == rgb(ramp[2]), axis=2) & scan
-        a[selected] = rgb(ramp[1])
+        selected = np.any([np.all(a == rgb(c), axis=2) for c in ramp[1:]], axis=0)
+        a[selected & off_row] = rgb(ramp[0])
     return Image.fromarray(a)
 
 
@@ -432,6 +458,17 @@ def validate(textures):
             assert not np.any(tube[:-1, :-1] & tube[1:, :-1] & tube[:-1, 1:] & tube[1:, 1:]), (name, "thick tube")
             assert not np.any(a[0]) and not np.any(a[-1]), (name, "clipped halo")
             assert not np.any(a[:, 0]) and not np.any(a[:, -1]), (name, "clipped halo")
+        if name.startswith("holo_ad_"):
+            peak = a.max(axis=2)
+            lit = peak > 0
+            assert peak.max() <= 252, (name, "emission ceiling")
+            assert peak[1::2].max() <= 72, (name, "missing alternate dark rows")
+            assert lit.mean() < .25, (name, "dense hologram fill")
+            assert not np.any(lit[:-1, :-1] & lit[1:, :-1] & lit[:-1, 1:] & lit[1:, 1:]), (name, "solid 2x2 hologram block")
+            assert np.count_nonzero((peak >= 96) & (peak <= 192)) > lit.sum() / 2, (name, "midrange emission")
+            assert np.count_nonzero(peak > 192) <= 6, (name, "too many hot highlights")
+            assert not np.any(a[0]) and not np.any(a[-1]), (name, "black margin")
+            assert not np.any(a[:, 0]) and not np.any(a[:, -1]), (name, "black margin")
     mega = np.asarray(textures["facade_mega"])
     # Verify actual 3x2 panes, not just a count of bright pixels anywhere.
     dark = np.full((2, 3, 3), rgb(GLASS[0]), dtype=np.uint8)
@@ -484,7 +521,41 @@ def review_sheets(textures):
         im.paste(repeated.resize((src.width * 12, src.height * 12), Image.Resampling.NEAREST), (16, repeat_y + 24))
         sheets[f"review_{name}"] = im
     sheets["review_on_box"] = review_on_box(textures)
+    sheets["review_holo_engine"] = review_holo_engine(textures)
     return sheets
+
+
+def simulate_emission(src):
+    """Requested RGB approximation, not Three.js tone mapping or actual bloom.
+
+    Clamp RGB * 2.4, enlarge exactly 4x, then add a Gaussian glow (sigma 6
+    screen pixels = 1.5 texels, gain .65). Padding lets the glow spill outside
+    the black panel. The identical transform is used for neon_pink.
+    """
+    boosted = Image.fromarray(np.clip(np.asarray(src, dtype=np.float32) * 2.4, 0, 255).astype(np.uint8))
+    preview = Image.new("RGB", ((src.width + 12) * 4, (src.height + 12) * 4))
+    preview.paste(boosted.resize((src.width * 4, src.height * 4), Image.Resampling.NEAREST), (24, 24))
+    glow = np.asarray(preview.filter(ImageFilter.GaussianBlur(6)), dtype=np.float32)
+    return Image.fromarray(np.clip(np.asarray(preview, dtype=np.float32) + .65 * glow, 0, 255).astype(np.uint8))
+
+
+def review_holo_engine(textures):
+    im, d = canvas((1120, 800), "#171c24")
+    d.fontmode = "1"
+    font = ImageFont.load_default()
+    d.text((16, 14), "HOLOGRAMS / NIGHT EMISSION REVIEW / black-backed RGB / native 32 x 48", fill="#e2d6bc", font=font)
+    d.text((16, 34), "Simulation: clamp(RGB x 2.4) + 0.65 x Gaussian glow (sigma 1.5 texels), clamped again. Same settings for neon_pink.", fill="#c4c6bf", font=font)
+    for index, kind in enumerate(("face", "bottle", "shoe")):
+        x = 16 + index * 368
+        src = textures[f"holo_ad_{kind}"]
+        d.text((x, 62), f"holo_ad_{kind} / AS IS / 8x nearest", fill="#c4c6bf", font=font)
+        im.paste(src.resize((256, 384), Image.Resampling.NEAREST), (x, 84))
+        d.text((x, 490), "SIMULATED / 4x", fill="#e2d6bc", font=font)
+        d.text((x + 184, 490), "neon_pink / SAME / 4x", fill="#e2d6bc", font=font)
+        im.paste(simulate_emission(src), (x, 514))
+        im.paste(simulate_emission(textures["neon_pink"]), (x + 184, 578))
+    d.text((16, 774), "Preview only: runtime exposure, tone mapping and bloom still need an engine check. Blur is never baked into the native maps.", fill="#c4c6bf", font=font)
+    return im
 
 
 def review_on_box(textures):
@@ -566,6 +637,14 @@ def manifest(textures, encoded):
             "edge_match_xy": [bool(np.array_equal(a[:, 0], a[:, -1])), bool(np.array_equal(a[0], a[-1]))],
             "bytes": len(encoded[name]), "sha256": hashlib.sha256(encoded[name]).hexdigest(),
         }
+        if name.startswith("holo_ad_"):
+            peak = a.max(axis=2)
+            entries[f"{name}.png"]["emission"] = {
+                "max_channel": int(peak.max()), "off_row_max_channel": int(peak[1::2].max()),
+                "nonblack_texels": int(np.count_nonzero(peak)),
+                "midrange_texels_40_to_80": int(np.count_nonzero((peak >= 40) & (peak <= 80))),
+                "highlight_texels_above_80": int(np.count_nonzero(peak > 80)),
+            }
     return json.dumps({
         "set": "cyber", "generator": "../gen/cyber_textures.py",
         "texels_per_world_unit": 24, "storey_starts_32px": list(FLOORS),
@@ -573,7 +652,11 @@ def manifest(textures, encoded):
         "material_ramps": MATERIALS,
         "validation": {"sizes_modes": "pass", "per_material_palettes": "pass",
                        "repeat_edges": "pass", "neon_1px_tubes_and_halos": "pass",
+                       "holo_emission_ceiling_sparse_fill_dark_rows": "pass",
                        "independent_rebuild_png_bytes": "pass", "stored_png_bytes": "pass"},
+        "holo_engine_preview": {"rgb_multiplier": 2.4, "scale": 4,
+                                "glow_sigma_texels": 1.5, "glow_gain": .65,
+                                "reference": "neon_pink.png", "runtime_capture": False},
         "textures": entries,
         "reviews": {f"{name}.png": {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
                     for name, data in encoded.items() if name not in SPECS},
@@ -610,7 +693,7 @@ def main():
     if not args.check:
         report_path.write_text(report)
     assert report_path.read_text() == report, "stale validation / manifest JSON"
-    print(f"PASS: {len(textures)} textures; dimensions, material palettes, seams, 1px neon halos, 25% megablock occupancy.")
+    print(f"PASS: {len(textures)} textures; dimensions, palettes, seams, 1px neon halos, sparse emission-safe holograms, 25% megablock occupancy.")
     print(f"{'Verified' if args.check else 'Wrote and verified'} {len(outputs)} byte-identical PNGs and validation.json.")
 
 

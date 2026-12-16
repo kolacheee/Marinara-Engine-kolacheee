@@ -1,6 +1,6 @@
 # Set B — cyberpunk textures
 
-Delivered **14 native-size RGB textures**, 14 individual comparison sheets, the isometric box review, a deterministic Python generator, and a combined manifest/validation report. All delivery textures use the plain brief names. Writes are confined to `cyber/` and `gen/cyber_textures.py`; no commits, staging, pushes, branch changes, dependency installs, app changes, or concept art.
+Delivered **14 native-size RGB textures**, 14 individual comparison sheets, the isometric box review, the hologram emission review, a deterministic Python generator, and a combined manifest/validation report. All delivery textures use the plain brief names. Writes are confined to `cyber/` and `gen/cyber_textures.py`; no commits, staging, pushes, branch changes, dependency installs, app changes, or concept art.
 
 ## Generation and verification
 
@@ -11,7 +11,7 @@ Run from the clone root:
 /home/kolache/art-tools/venv/bin/python -B prototypes/overworld3d/codex/gen/cyber_textures.py --check
 ```
 
-The generator writes exactly 29 named PNGs and `validation.json` under `cyber/`. It does not write these notes. `--check` rebuilds everything in memory and compares complete PNG bytes and the JSON manifest without writing. Both commands also perform an independent in-memory regeneration. No random seed is needed: all geometry and wear marks use authored integer coordinates. The script resolves its paths independently of the working directory. Do not run with Python's `-O` option, which disables validation assertions.
+The generator writes exactly 30 named PNGs and `validation.json` under `cyber/`. It does not write these notes. `--check` rebuilds everything in memory and compares complete PNG bytes and the JSON manifest without writing. Both commands also perform an independent in-memory regeneration. No random seed is needed: all geometry and wear marks use authored integer coordinates. The script resolves its paths independently of the working directory. Do not run with Python's `-O` option, which disables validation assertions.
 
 Verified with Python 3.15.2, Pillow 13.0.0, and numpy 2.5.5.
 
@@ -56,6 +56,26 @@ Black-backed RGB holograms are the delivery choice: the brief requests alpha exp
 
 The box previews resolve the earlier lack of any mapped scale inspection. **Actual engine meshes, UV orientation/repeat values, runtime lighting and bloom/emission balance are still unverified.** There is no runtime integration or separate emission mask in this scope. The constant-light preview is a scale/readability aid, not a claim that the engine appearance has been tested. At large repetitions, authored occupancy, puddle and equipment placement necessarily repeats; the 3x3 sheets expose that honestly.
 
+## Polish round 2
+
+The supplied engine crop exposed what the first polish review missed: `kit.js` uses the same RGB texture as its emissive map for `!n` materials, with night intensity **2.4**. Broad, bright hologram fills became unreadable blobs under bloom. The six neon signs already used thin tubes and remained legible.
+
+Rebuilt **`holo_ad_face`, `holo_ad_bottle`, and `holo_ad_shoe`** as one-texel contours with sparse horizontal interior strokes. Preserved the profile portrait with magenta hair, capped bottle with magenta label, high-top shoe with magenta sole, clipped-corner frame motif, black RGB backing, and **32x48** dimensions. No filled polygons or solid 2x2 blocks remain. Every odd row is black or a dark contour with maximum channel **30**; the main strokes peak at **54 or 80**, with just **5 / 3 / 3** highlight texels at **105** for face / bottle / shoe. More than half of each image's nonblack texels have their strongest channel in **40–80**. Each ad now uses nine colors: four cyan, four magenta, and black.
+
+[`review_holo_engine.png`](review_holo_engine.png) shows each source at **8x nearest-neighbour** and each simulated ad at **4x**, directly beside `neon_pink` at the same 4x scale and with the same simulation. The calculation is **clamp(RGB x 2.4, 0, 255)**, followed by additive Gaussian glow with **sigma 1.5 source texels / 6 screen pixels** and **gain 0.65**, then a second clamp. Six source texels of black padding allow the glow to spill beyond the panel. Blur exists only in this review image.
+
+The first simulated pass kept all three subjects recognizable but exposed an overlapping hair/forehead junction in the face. Removed that overlap and reviewed the regenerated sheet. The profile's nose and chin, bottle neck and hollow label, and shoe tongue and sole remain distinct beside the neon reference. The ads retain cyan/magenta color; the brighter neon reference still clips as expected. None of the simulated ads has a fully white pixel. Only outline highlights clip individual channels after glow.
+
+| Ad | Nonblack texels | Nonblack coverage | Max channel | Max alternate-row channel |
+| --- | ---: | ---: | ---: | ---: |
+| Face | 279 / 1536 | 18.16% | 105 | 30 |
+| Bottle | 276 / 1536 | 17.97% | 105 | 30 |
+| Shoe | 284 / 1536 | 18.49% | 105 | 30 |
+
+Validation was rerun with the Python commands above. All **30 PNGs and `validation.json`** match independent regeneration byte-for-byte, including the refreshed individual hologram comparison sheets. New retained assertions enforce the 105 ceiling, alternate dark rows, under-25% nonblack coverage, absence of solid 2x2 blocks, majority midrange emission, at most six highlight texels, and black margins. Seven in-memory negative controls separately rejected channel 106 despite palette membership, a bright alternate row, dense scanline fill, a solid 2x2 block, an all-dim image, excess highlights, and a broken black margin. No temporary test files were written. All **23 non-hologram texture/review PNGs**, including `neon_pink`, match their prior Git HEAD bytes. `git diff --check` passed.
+
+This is the requested RGB/glow approximation, not a new engine capture; actual Three.js color conversion, exposure, tone mapping and bloom remain a runtime verification step. The opaque black panel remains because this pipeline has no alpha. Application checks and dependency installs were not run because they would exceed the allowed write scope; the asset generator and its validation are the checks for this delivery. No engine files, assets outside this folder, commits, or pushes were changed.
+
 ## File inventory
 
 Paths below are relative to this `cyber/` folder. Byte lengths and full hashes for every PNG live in `validation.json`, so this document does not need self-referential byte counts.
@@ -70,9 +90,9 @@ Paths below are relative to this `cyber/` folder. Byte lengths and full hashes f
 | `neon_green.png` | 32x16 | 4 | single | Green abstract tube glyphs; black-backed single sign. |
 | `neon_violet.png` | 32x16 | 4 | single | Violet abstract tube glyphs; black-backed single sign. |
 | `neon_red.png` | 32x16 | 4 | single | Red abstract tube glyphs; black-backed single sign. |
-| `holo_ad_face.png` | 32x48 | 7 | single | Cyan profile portrait with magenta hair and scanlines; single. |
-| `holo_ad_bottle.png` | 32x48 | 7 | single | Cyan product bottle, magenta label and scanlines; single. |
-| `holo_ad_shoe.png` | 32x48 | 7 | single | Cyan high-top shoe, magenta sole and scanlines; single. |
+| `holo_ad_face.png` | 32x48 | 9 | single | Cyan profile outline, magenta hair, sparse scanlines; max channel 105. |
+| `holo_ad_bottle.png` | 32x48 | 9 | single | Cyan bottle outline, magenta label, sparse scanlines; max channel 105. |
+| `holo_ad_shoe.png` | 32x48 | 9 | single | Cyan high-top outline, magenta sole, sparse scanlines; max channel 105. |
 | `grate.png` | 32x32 | 4 | XY | Steel floor grating with open dark slots and bolted supports. |
 | `asphalt_wet.png` | 64x64 | 8 | XY | Dark road, stepped puddles, restrained cyan / warm glints. |
 | `roof_tech.png` | 64x64 | 11 | XY | Top-down membrane roof, AC fans, ducts, pipes and dish bases. |
@@ -97,8 +117,16 @@ Each delivery has a matching `review_<delivery-stem>.png` containing its 8x refe
 Other files:
 
 - `review_on_box.png` — two-facade isometric review with roofs, street-size crops, reference box and three face-lighting steps.
+- `review_holo_engine.png` — holograms at 8x and simulated 2.4x emission plus glow at 4x beside the same simulated neon reference.
 - `validation.json` — combined generated manifest and validation results.
 - `NOTES-cyber.md` — this inventory, polish record, decisions and limits.
 - `../gen/cyber_textures.py` — the only generator edited; includes texture drawing, review sheets, box compositor and validation.
 
 Removed the 14 old `cyber_`-prefixed texture PNGs and the three obsolete `cyber_review_*` sheets. No shared manifest, other set, reference image or Git index was modified.
+
+## Engine check (after polish round 2)
+
+Rendered in the prototype (cyberpunk-21, night): with the 105 ceiling the ads were readable but dull with no glow, so the
+holo ramps are now the round-2 ramps x2.4 (brightest 252). The art stays sparse 1-texel lines and scanlines, so it reads
+as a lit outline with a slight bloom instead of the old white blob. `review_holo_engine.png` simulates x2.4 on top of
+that, so it now over-states the clipping; the engine's exposure is lower than that simulation.
