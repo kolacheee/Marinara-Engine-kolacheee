@@ -11,7 +11,8 @@ const PLATE = { medieval: ['#f3e6c4', 'rgba(38,26,14,.72)', '#c8a25a'], eastern:
   scrap: ['#efe2c8', 'rgba(40,32,24,.75)', '#b07a3a'], modern: ['#ffffff', 'rgba(24,34,48,.72)', '#6a90c0'],
   neon: ['#d8fbff', 'rgba(16,8,32,.75)', '#ff3ad0'], space: ['#e0f0ff', 'rgba(8,12,30,.72)', '#6ac8ff'] };
 
-// worlds made without a naming pass carry stand-ins ("town 4", "settlement 10"): give those a name in the setting's manner
+// prototype worlds made without a naming pass carry stand-ins ("town 4", "settlement 10"): give those a name in the setting's
+// manner (never in a game: its names are the ones the Engine shows everywhere else)
 const SYL = {
   medieval: [['Ash', 'Bram', 'Cold', 'Dun', 'Eld', 'Fen', 'Gal', 'Hart', 'Kel', 'Lang', 'Mor', 'Nor', 'Oak', 'Red', 'Stan', 'Thorn', 'Wick', 'Wold'], ['by', 'ford', 'ham', 'ley', 'mere', 'stead', 'ton', 'well', 'wick', 'bury', 'dale', 'gate']],
   eastern: [['Bai', 'Chang', 'Dong', 'Feng', 'Gu', 'Hua', 'Jin', 'Lan', 'Long', 'Mei', 'Nan', 'Qing', 'Shan', 'Tai', 'Wu', 'Xi', 'Yun', 'Zhu'], ['an', 'cheng', 'du', 'he', 'kou', 'ling', 'men', 'ning', 'ping', 'shan', 'tang', 'zhou']],
@@ -26,7 +27,7 @@ export function nameOf(name, id, fam) {
   return a[h % a.length] + b[(h >>> 8) % b.length];
 }
 
-export function build(W, { scene, P, host, labels: show = true, party = null, space }) {
+export function build(W, { scene, P, host, labels: show = true, party = null, game = false, space }) {
   const fam = space ? 'space' : styleOf(W.data.family), [ink, bg, edge] = PLATE[fam] || PLATE.medieval, font = FONTS[fam] || FONTS.medieval;
   const root = document.createElement('div');
   root.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden;';
@@ -45,7 +46,7 @@ export function build(W, { scene, P, host, labels: show = true, party = null, sp
       .map((p) => { const [x, z] = W.cellPos(p.at.x, p.at.y); return { name: p.name, id: p.id, x, y: 2.6, z, rank: p.rank ?? 1 }; })
       : (W.settlements || []).filter((s) => s.plan?.M).map((s) => ({ name: s.name, id: s.id, x: s.plan.M[0], y: s.ground + 2.6 + Math.min(4, s.rank) * .2, z: s.plan.M[1], rank: Math.min(4, s.rank) }));
     for (const p of pts) {
-      const el = document.createElement('div'); el.className = 'owl r' + p.rank; el.textContent = nameOf(p.name, p.id, fam);
+      const el = document.createElement('div'); el.className = 'owl r' + p.rank; el.textContent = (game ? p.name : nameOf(p.name, p.id, fam));
       el.style.fontSize = [11, 12, 13, 15, 17][p.rank] + 'px'; if (p.rank >= 3) el.style.fontWeight = '600';
       const t = document.createElement('span'); t.className = 't'; el.appendChild(t); root.appendChild(el);
       labels.push({ el, v: new THREE.Vector3(p.x, p.y, p.z), min: [0, 0, 0, 0, 0][p.rank], max: [26, 40, 70, 999, 999][p.rank] });
@@ -54,7 +55,7 @@ export function build(W, { scene, P, host, labels: show = true, party = null, sp
     const depthOf = (l) => W.data.places.filter((p) => p.layer === l)[0]?.depth;
     const regLayer = W.data.places.some((p) => p.depth === 1 && !p.site) ? 1 : -1;
     for (const p of W.data.places.filter((q) => q.depth === regLayer && !q.site)) {
-      const [x, z] = W.cellPos(p.at.x, p.at.y), el = document.createElement('div'); el.className = 'owg'; el.textContent = nameOf(p.name, p.id, fam); el.style.fontSize = '20px'; root.appendChild(el);
+      const [x, z] = W.cellPos(p.at.x, p.at.y), el = document.createElement('div'); el.className = 'owg'; el.textContent = (game ? p.name : nameOf(p.name, p.id, fam)); el.style.fontSize = '20px'; root.appendChild(el);
       labels.push({ el, v: new THREE.Vector3(x, Math.max(0, W.heightAt?.(x, z) ?? 0) + 2, z), min: 34, max: 999, region: true });
     }
     void depthOf;
@@ -83,15 +84,23 @@ export function build(W, { scene, P, host, labels: show = true, party = null, sp
     ring.rotation.x = -Math.PI / 2; ring.position.y = .03;
     const base = new THREE.Mesh(new THREE.CylinderGeometry(.16, .2, .06, 8), new THREE.MeshStandardMaterial({ color: 0x7a7066, roughness: .9 })); base.position.y = .03;
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, 1.3, 6), new THREE.MeshBasicMaterial({ color: 0xffe0a0, transparent: true, opacity: .55, depthWrite: false })); beam.position.y = .65;
-    if (space) g.add(gem); else { if (party) g.add(pole, flag, base); else g.add(beam); g.add(gem, ring); } g.position.set(px, gy, pz); g.scale.setScalar(1.4); scene.add(g);
+    if (space) g.add(gem); else { if (party || game) g.add(pole, flag, base); else g.add(beam); g.add(gem, ring); } g.position.set(px, gy, pz); g.scale.setScalar(1.4); scene.add(g);
     marker = { flag, gem, ring, base: flag.geometry.attributes.position.array.slice() };
   }
 
+  // the chosen place: a slow gold ring on the ground round it
+  const pickRing = new THREE.Mesh(new THREE.RingGeometry(.92, 1, 48), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: .75, depthWrite: false }));
+  pickRing.rotation.x = -Math.PI / 2; pickRing.visible = false; pickRing.renderOrder = 2; scene.add(pickRing);
   const v = new THREE.Vector3();
   return {
     group: null,
     dispose() { root.remove(); },
+    /** Moves the party marker to a world point (x, z). */
+    setParty(x, z) { g.position.set(x, space ? 4.9 : Math.max(W.heightAt(x, z), 0), z); },
+    /** Rings the chosen place (world x, z and radius), or none. */
+    setSelected(at) { pickRing.visible = !!at; if (at) { pickRing.position.set(at[0], Math.max(W.heightAt(at[0], at[1]), 0) + .06, at[1]); pickRing.scale.setScalar(at[2]); } },
     tick(t, cam) {
+      if (pickRing.visible) pickRing.material.opacity = .55 + Math.sin(t * 3) * .2;
       if (marker) {
         marker.gem.rotation.y = t * 1.6; marker.gem.position.y = 1.45 + Math.sin(t * 2.2) * .06;
         const k = (t * .7) % 1; marker.ring.scale.setScalar(.7 + k * .9); marker.ring.material.opacity = .85 * (1 - k);

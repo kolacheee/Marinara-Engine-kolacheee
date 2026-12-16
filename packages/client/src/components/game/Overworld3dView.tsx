@@ -1,13 +1,19 @@
 // ──────────────────────────────────────────────
 // Game: the 3D Overworld (fork, phase 1 of the Engine hookup plan). The game's world built as a lit HD-2D
-// diorama by lib/overworld3d from the shared worldOverworld3dData. It replaces the 2D Overworld; for now it
-// only draws the world (no party moves, no entering places) and is shown behind a dev flag
-// (localStorage "marinara.overworld3d" = "1").
+// diorama by lib/overworld3d from the shared worldOverworld3dData. It replaces the 2D Overworld's canvas inside
+// WorldOverworld, which keeps the party, the card, the places and the walk; this view only draws and hands
+// WorldOverworld the scene's handle (onApi) and the places clicked (onPick). Shown behind a dev flag
+// (localStorage "marinara.overworld3d" = "1") until the 2D map is retired.
 // ──────────────────────────────────────────────
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { worldDrawnSeason, worldOverworld3dData, type GameWorld } from "@marinara-engine/shared";
+import {
+  worldDrawnSeason,
+  worldOverworld3dData,
+  type GameWorld,
+  type WorldOverworld3dData,
+} from "@marinara-engine/shared";
 import type { Overworld3dApi } from "../../lib/overworld3d/scene";
 
 /** The dev flag that shows this view in place of the 2D Overworld. */
@@ -25,46 +31,92 @@ const SEASONS = ["spring", "summer", "autumn", "winter"] as const;
 interface Overworld3dViewProps {
   game: GameWorld;
   time: { day: number; hour: number; minute: number } | null;
+  /** The party's map cell when the scene is built (moved later through the handle). */
+  party?: { x: number; y: number } | null;
+  /** The scene's handle once it is drawn (null while it builds). */
+  onApi?: (api: Overworld3dApi | null) => void;
+  onPick?: (placeId: string | null) => void;
 }
 
-export function Overworld3dView({ game, time }: Overworld3dViewProps) {
+export function Overworld3dView({ game, time, party, onApi, onPick }: Overworld3dViewProps) {
   const { t } = useTranslation();
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
-  const data = useMemo(() => worldOverworld3dData(game), [game]);
+  // The game object is new after each read of the chat; the scene is built again only when its world changed.
+  const kept = useRef<{ key: string; data: WorldOverworld3dData } | null>(null);
+  const data = useMemo(() => {
+    const next = worldOverworld3dData(game);
+    const key = JSON.stringify(next);
+    if (kept.current?.key !== key) kept.current = { key, data: next };
+    return kept.current.data;
+  }, [game]);
   const season = time ? SEASONS.indexOf(worldDrawnSeason(game, time.day)) : 1;
   const night = time ? time.hour < 6 || time.hour >= 20 : undefined;
-  // ponytail: season and night are fixed when the scene is built, so a change rebuilds it; phase 2 sets them live.
+  const live = useRef({ party, onApi, onPick });
+  live.current = { party, onApi, onPick };
+  // Season and night are fixed when a scene is built (snow, lit windows), so a change builds a new one beside the
+  // shown one, which stays until the new one is drawn.
+  const shown = useRef<{ api: Overworld3dApi; el: HTMLDivElement } | null>(null);
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
     let cancelled = false;
-    let api: Overworld3dApi | null = null;
-    setReady(false);
+    let built: { api: Overworld3dApi; el: HTMLDivElement } | null = null;
+    const el = document.createElement("div");
+    el.style.cssText = "position:absolute;inset:0;";
+    host.prepend(el);
     setFailed(null);
     void (async () => {
       try {
         const { mountOverworld3d } = await import("../../lib/overworld3d/scene.js");
         if (cancelled) return;
-        const mounted = await mountOverworld3d(host, {
+        const party = live.current.party ? ([live.current.party.x, live.current.party.y] as [number, number]) : null;
+        const mounted = await mountOverworld3d(el, {
           data,
           season: season < 0 ? 1 : season,
           night,
-          onReady: () => !cancelled && setReady(true),
+          party,
+          target: party,
+          onPick: (id) => live.current.onPick?.(id),
+          onReady: () => {
+            if (cancelled || !built) return;
+            const before = shown.current;
+            shown.current = built;
+            built = null;
+            if (before) {
+              before.api.dispose();
+              before.el.remove();
+            }
+            setReady(true);
+            live.current.onApi?.(shown.current.api);
+          },
         });
-        if (cancelled) mounted.dispose();
-        else api = mounted;
+        if (cancelled) {
+          mounted.dispose();
+          el.remove();
+        } else built = { api: mounted, el };
       } catch (error) {
         console.error("[overworld3d]", error);
-        if (!cancelled) setFailed(error instanceof Error ? error.message : String(error));
+        if (!cancelled && !shown.current) setFailed(error instanceof Error ? error.message : String(error));
       }
     })();
     return () => {
       cancelled = true;
-      api?.dispose();
+      if (built) {
+        built.api.dispose();
+        built.el.remove();
+      } else if (shown.current?.el !== el) el.remove();
     };
   }, [data, season, night]);
+  useEffect(
+    () => () => {
+      live.current.onApi?.(null);
+      shown.current?.api.dispose();
+      shown.current = null;
+    },
+    [],
+  );
 
   return (
     <div

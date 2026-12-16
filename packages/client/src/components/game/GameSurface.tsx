@@ -1698,10 +1698,6 @@ const TownView = lazy(async () => {
   return { default: module.TownView };
 });
 // HD-2D towns (fork): a fantasy game's settlements open as walkable 3D towns.
-const Overworld3dView = lazy(async () => {
-  const module = await import("./Overworld3dView");
-  return { default: module.Overworld3dView };
-});
 const Hd2dTownView = lazy(async () => {
   const module = await import("./Hd2dTownView");
   return { default: module.Hd2dTownView };
@@ -14172,10 +14168,12 @@ function GameSurfaceComponent({
                             />
                           ) : townShown ? (
                             <TownView {...view} onLeave={() => setWorldView("overworld")} />
-                          ) : overworld3dOn() ? (
-                            <Overworld3dView game={view.game} time={view.time} />
                           ) : (
-                            <WorldOverworld {...view} onEnterTown={() => setWorldView("town")} />
+                            <WorldOverworld
+                              {...view}
+                              view3d={overworld3dOn()}
+                              onEnterTown={() => setWorldView("town")}
+                            />
                           )}
                         </Suspense>
                       );

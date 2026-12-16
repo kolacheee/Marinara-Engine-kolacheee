@@ -88,6 +88,8 @@ import {
 import { cn } from "../../lib/utils";
 import { GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
 import { useHd2dPrebuild } from "../../hooks/use-hd2d-prebuild";
+import type { Overworld3dApi } from "../../lib/overworld3d/scene";
+import { Overworld3dView } from "./Overworld3dView";
 
 /** How much larger an image pack's settlement marker is drawn, by the place's tier (hamlet to city). */
 const MARKER_GROWTH = [1.25, 1.75, 2.25, 3] as const;
@@ -138,6 +140,8 @@ interface WorldOverworldProps {
   /** Weather drawn on the map (the player's weather effects setting). */
   weatherEffects?: boolean;
   handleRef?: MutableRefObject<WorldOverworldHandle | null>;
+  /** Drawn in 3D (Overworld3dView) instead of the 2D canvas; the party, card, places and walk stay. */
+  view3d?: boolean;
 }
 
 type Point = { x: number; y: number };
@@ -169,6 +173,7 @@ export function WorldOverworld({
   handleRef,
   partyWeather = null,
   weatherEffects = true,
+  view3d = false,
 }: WorldOverworldProps) {
   const { t } = useTranslation();
   const { data: overworld } = useOverworld(chatId, turnKey, true);
@@ -179,6 +184,12 @@ export function WorldOverworld({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const walkChipRef = useRef<HTMLSpanElement>(null);
+  /** The 3D scene's handle (view3d), once it is drawn, and the card's pin on it. */
+  const [scene3d, setScene3d] = useState<Overworld3dApi | null>(null);
+  const cardPinRef = useRef<HTMLDivElement | null>(null);
+  /** The scene a walk's frames move the party in (a new one may be swapped in mid-walk, at nightfall). */
+  const scene3dRef = useRef<Overworld3dApi | null>(null);
+  scene3dRef.current = scene3d;
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [selected, setSelected] = useState<string | null>(null);
   const [placesOpen, setPlacesOpen] = useState(false);
@@ -1859,8 +1870,29 @@ export function WorldOverworld({
       setSelected(id);
       const place = id ? byId.get(id) : undefined;
       if (place) setLookAt(centre(place));
+      if (place) scene3d?.glideTo(place.id);
     },
-    [byId],
+    [byId, scene3d],
+  );
+  // ── The 3D scene (view3d): where the party stands, which places a click picks, the chosen one and its card ──
+  useEffect(() => {
+    if (!scene3d || walkingRef.current || !homeAt) return;
+    const spot = scene3d.spotOf(homeAt.id) ?? [homeAt.at.x, homeAt.at.y];
+    scene3d.setParty(spot[0], spot[1]);
+    scene3d.glideTo(homeAt.id);
+  }, [scene3d, homeAt]);
+  useEffect(() => scene3d?.setPickable(settlements.map(({ place }) => place.id)), [scene3d, settlements]);
+  useEffect(() => {
+    scene3d?.setSelected(selected);
+    scene3d?.pin(cardPinRef.current, selected);
+  }, [scene3d, selected]);
+  const pick3d = useCallback(
+    (id: string | null) => {
+      if (walkingRef.current) return;
+      if (id) choose(id === selected ? null : id);
+      else setSelected(null);
+    },
+    [choose, selected],
   );
 
   // ── Dragging the map to look around ──
@@ -1925,7 +1957,11 @@ export function WorldOverworld({
               y: Math.floor(cell / world.width) * OVERWORLD_TILE + OVERWORLD_TILE / 2,
             });
         }
-        points.push(centre(place));
+        // in 3D a place stands where the scene built it (a town's square), which may be off its cell's middle
+        const spot = scene3d?.spotOf(id);
+        points.push(
+          spot ? { x: (spot[0] + 0.5) * OVERWORLD_TILE, y: (spot[1] + 0.5) * OVERWORLD_TILE } : centre(place),
+        );
       });
       const lengths = points
         .slice(1)
@@ -1941,6 +1977,7 @@ export function WorldOverworld({
       setWalking(true);
       setSelected(null);
       setLookAt(null);
+      scene3dRef.current?.follow(true);
       const started = performance.now();
       // The clock as the walk left it, shown once the party arrives (or the overworld closes first).
       arrivalRef.current = () => {
@@ -1967,6 +2004,8 @@ export function WorldOverworld({
           along -= length;
         }
         partyRef.current = at;
+        scene3dRef.current?.follow(true);
+        scene3dRef.current?.setParty(at.x / OVERWORLD_TILE - 0.5, at.y / OVERWORLD_TILE - 0.5);
         if (walkChipRef.current) {
           const day = fromDay + Math.floor((fromMinutes + result.route.days * 24 * 60 * progress) / (24 * 60));
           walkChipRef.current.textContent = t("game.overworld.walking", { day });
@@ -1979,11 +2018,12 @@ export function WorldOverworld({
         frameRef.current = null;
         walkingRef.current = false;
         setWalking(false);
+        scene3dRef.current?.follow(false);
         arrivalRef.current?.();
       };
       frameRef.current = requestAnimationFrame(frame);
     },
-    [byId, canWalk, chatId, flush, t, time, walkMutation, world],
+    [byId, canWalk, chatId, flush, scene3d, t, time, walkMutation, world],
   );
 
   const tripText = (days: number) =>
@@ -2019,72 +2059,89 @@ export function WorldOverworld({
         data-component="WorldOverworld"
         data-tiles={drawTile.loading ? "loading" : drawTile.image ? "image" : "drawn"}
       >
-        <canvas
-          ref={canvasRef}
-          className="absolute inset-0 h-full w-full touch-none [image-rendering:pixelated]"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={() => (dragRef.current = null)}
-        />
-        <div
-          ref={layerRef}
-          className="absolute left-0 top-0"
-          style={{ transform: `translate(${-restingCamera.x}px, ${-restingCamera.y}px)` }}
-        >
-          {settlements.map(({ place }) => {
-            const isHere = place.id === here && !walking;
-            const tier = siteIds.has(place.id) ? 0 : settlementTier(place, top);
-            const words = placeWords(place);
-            return (
-              <div
-                key={place.id}
-                className="absolute"
-                style={{ left: place.at.x * cell, top: place.at.y * cell, width: cell, height: cell }}
-              >
-                <button
-                  type="button"
-                  onClick={() => choose(selected === place.id ? null : place.id)}
-                  onFocus={() => setLookAt(centre(place))}
-                  className={cn(
-                    // The hit area reaches past the cell, so a small village is easy to tap on a phone.
-                    "absolute inset-0 rounded-sm outline-none transition-shadow before:absolute before:-inset-2 before:content-[''] hover:ring-2 hover:ring-white/60 focus-visible:ring-2 focus-visible:ring-white",
-                    selected === place.id && "ring-2 ring-[var(--primary)]",
-                  )}
-                  aria-label={
-                    isHere
-                      ? t("game.overworld.settlementHere", { name: place.name, size: words })
-                      : t("game.overworld.settlement", { name: place.name, size: words })
-                  }
-                  aria-pressed={selected === place.id}
-                />
-                {(tier >= 2 || isHere || selected === place.id) && (
-                  <span
+        {view3d && (
+          <Overworld3dView
+            game={game}
+            time={time}
+            party={homeAt ? homeAt.at : null}
+            onApi={setScene3d}
+            onPick={pick3d}
+          />
+        )}
+        {!view3d && (
+          <canvas
+            ref={canvasRef}
+            className="absolute inset-0 h-full w-full touch-none [image-rendering:pixelated]"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={() => (dragRef.current = null)}
+          />
+        )}
+        {!view3d && (
+          <div
+            ref={layerRef}
+            className="absolute left-0 top-0"
+            style={{ transform: `translate(${-restingCamera.x}px, ${-restingCamera.y}px)` }}
+          >
+            {settlements.map(({ place }) => {
+              const isHere = place.id === here && !walking;
+              const tier = siteIds.has(place.id) ? 0 : settlementTier(place, top);
+              const words = placeWords(place);
+              return (
+                <div
+                  key={place.id}
+                  className="absolute"
+                  style={{ left: place.at.x * cell, top: place.at.y * cell, width: cell, height: cell }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => choose(selected === place.id ? null : place.id)}
+                    onFocus={() => setLookAt(centre(place))}
                     className={cn(
-                      "pointer-events-none absolute left-1/2 top-full mt-0.5 -translate-x-1/2 whitespace-nowrap rounded px-1 text-[0.625rem] font-semibold text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]",
-                      isHere && "bg-black/45",
+                      // The hit area reaches past the cell, so a small village is easy to tap on a phone.
+                      "absolute inset-0 rounded-sm outline-none transition-shadow before:absolute before:-inset-2 before:content-[''] hover:ring-2 hover:ring-white/60 focus-visible:ring-2 focus-visible:ring-white",
+                      selected === place.id && "ring-2 ring-[var(--primary)]",
                     )}
-                    aria-hidden="true"
-                  >
-                    {place.name}
-                  </span>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                    aria-label={
+                      isHere
+                        ? t("game.overworld.settlementHere", { name: place.name, size: words })
+                        : t("game.overworld.settlement", { name: place.name, size: words })
+                    }
+                    aria-pressed={selected === place.id}
+                  />
+                  {(tier >= 2 || isHere || selected === place.id) && (
+                    <span
+                      className={cn(
+                        "pointer-events-none absolute left-1/2 top-full mt-0.5 -translate-x-1/2 whitespace-nowrap rounded px-1 text-[0.625rem] font-semibold text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]",
+                        isHere && "bg-black/45",
+                      )}
+                      aria-hidden="true"
+                    >
+                      {place.name}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
       {/* Above the narration: the card, the places and what the walk is doing. Clicks pass between them. */}
       <div className="pointer-events-none absolute inset-0 z-[25] overflow-clip" data-component="WorldOverworld.Chrome">
         {chosen && cardAt && (
           <div
+            // In 3D the scene keeps the card on the chosen place's spot each frame, standing above it.
+            ref={view3d ? cardPinRef : undefined}
             data-game-section="world-card"
             className={cn(
               GAME_SECTION_CLASS,
               "pointer-events-auto absolute z-10 w-56 -translate-x-1/2 rounded-xl border border-white/15 bg-black/80 p-3 text-xs text-white/85 shadow-xl backdrop-blur-md",
-              !cardAt.below && "-translate-y-full",
+              (view3d || !cardAt.below) && "-translate-y-full",
             )}
-            style={{ left: cardAt.left - restingCamera.x, top: cardAt.top - restingCamera.y }}
+            style={
+              view3d ? { marginTop: -28 } : { left: cardAt.left - restingCamera.x, top: cardAt.top - restingCamera.y }
+            }
             data-component="WorldOverworld.Card"
           >
             <div className="flex items-start justify-between gap-2">

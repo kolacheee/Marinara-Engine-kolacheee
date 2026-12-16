@@ -57,7 +57,7 @@ export async function mountOverworld3d(host, opts) {
     }
     if (opts.contact !== false) { CONTACT.apply(renderer, scene, W, terrain, hTex, [terrain.group, water.group]); log('contact'); }   // soft dark rims where models meet the ground
   }
-  const overlay = OV.build(W, { scene, P, host, labels: opts.labels !== false, party: opts.party ?? null, space: !!SPACE }); extras.push(overlay); log('overlay');
+  const overlay = OV.build(W, { scene, P, host, labels: opts.labels !== false, party: opts.party ?? null, game: !!opts.onPick, space: !!SPACE }); extras.push(overlay); log('overlay');
 
   // ---- light: a warm low sun from the south-east (shadows fall north-west, toward the back of the view), cool sky fill
   const day = !P.night, neonNight = !day && data.kit === 'cyberpunk';
@@ -110,14 +110,48 @@ export async function mountOverworld3d(host, opts) {
   const resize = () => { const [w, h] = size(); renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); makeComposer(); };
   const ro = new ResizeObserver(resize); ro.observe(host);
 
+  // ---- places: where each stands in the world, which one a click falls on, the party and the camera's goal
+  const cellToWorld = (cx, cy) => [(cx + PAD + .5) * C, (cy + PAD + .5) * C];
+  const placeById = new Map(data.places.map((p) => [p.id, p]));
+  /** A place's centre in the world and how far round it a click still picks it. */
+  function placeSpot(id) {
+    const s = (W.settlements || []).find((q) => q.id === id);
+    if (s?.plan?.M) { let r = 1.2; for (const [ux, uz] of s.units || []) r = Math.max(r, Math.hypot(ux + .5 - s.plan.M[0], uz + .5 - s.plan.M[1])); return [s.plan.M[0], s.plan.M[1], Math.min(r, 6)]; }
+    const site = (W.sites || []).find((q) => q.p.id === id); if (site) return [site.x, site.z, Math.max(1.2, site.R)];
+    const cave = (W.caves || []).find((q) => q.id === id); if (cave) return [cave.x, cave.z, 1.4];
+    const p = placeById.get(id); if (!p) return null; const [x, z] = cellToWorld(p.at.x, p.at.y); return [x, z, 1.6];
+  }
+  let pickable = [];
+  function placeNear(x, z) {
+    let best = null, bd = Infinity;
+    for (const id of pickable) { const at = placeSpot(id); if (!at) continue; const d = Math.hypot(at[0] - x, at[1] - z) / at[2]; if (d < 1 && d < bd) { bd = d; best = id; } }
+    return best;
+  }
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hit = new THREE.Vector3();
+  /** The ground point under a pixel of the map (marched along the view ray), or null off the world. */
+  function ground(px, py) {
+    const [w, h] = size(); ndc.set(px / w * 2 - 1, -(py / h) * 2 + 1); ray.setFromCamera(ndc, cam);
+    const o = ray.ray.origin, d = ray.ray.direction;
+    for (let t = 1; t < 400; t += .2) { hit.copy(d).multiplyScalar(t).add(o); if (hit.x < 0 || hit.z < 0 || hit.x > W.UW || hit.z > W.UH) { if (d.y > 0) return null; continue; }
+      const gy = SPACE ? 0 : Math.max(0, W.heightAt(hit.x, hit.z)); if (hit.y <= gy) return [hit.x, hit.z]; }
+    return null;
+  }
+  const party = new THREE.Vector3(); let follow = false, goal = null;
+  const setParty = (cx, cy) => { const [x, z] = cellToWorld(cx, cy); party.set(x, 0, z); overlay.setParty?.(x, z); };
+  if (opts.party) setParty(opts.party[0], opts.party[1]);
+  const pins = new Map();
+
   // ---- controls: drag to pan, wheel to zoom, WASD/arrows while the map has focus
   const el = renderer.domElement; el.tabIndex = 0; el.style.outline = 'none';
   const keys = new Set();
   const onKeyDown = (e) => keys.add(e.key.toLowerCase()), onKeyUp = (e) => keys.delete(e.key.toLowerCase()), onBlur = () => keys.clear();
   let drag = null;
-  const onDown = (e) => { drag = [e.clientX, e.clientY]; el.focus(); el.setPointerCapture?.(e.pointerId); };
-  const onUp = () => (drag = null);
-  const onMove = (e) => { if (!drag) return; const k = P.d / 700; tgt.x -= (e.clientX - drag[0]) * k; tgt.z -= (e.clientY - drag[1]) * k * 1.3; drag = [e.clientX, e.clientY]; };
+  const onDown = (e) => { drag = [e.clientX, e.clientY, 0]; el.focus(); el.setPointerCapture?.(e.pointerId); };
+  const onUp = (e) => {
+    const d = drag; drag = null;
+    if (d && d[2] < 6 && e?.type === 'pointerup' && opts.onPick) { const r = el.getBoundingClientRect(), at = ground(e.clientX - r.left, e.clientY - r.top); opts.onPick(at ? placeNear(at[0], at[1]) : null); }
+  };
+  const onMove = (e) => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag[2] += Math.abs(dx) + Math.abs(dy); if (drag[2] < 6) return; const k = P.d / 700; tgt.x -= dx * k; tgt.z -= dy * k * 1.3; goal = null; follow = false; drag[0] = e.clientX; drag[1] = e.clientY; };
   const onWheel = (e) => { e.preventDefault(); P.d = Math.max(10, Math.min(120, P.d * (e.deltaY > 0 ? 1.1 : .9))); };
   el.addEventListener('keydown', onKeyDown); el.addEventListener('keyup', onKeyUp); el.addEventListener('blur', onBlur);
   el.addEventListener('pointerdown', onDown); el.addEventListener('pointerup', onUp); el.addEventListener('pointercancel', onUp); el.addEventListener('pointermove', onMove);
@@ -132,18 +166,37 @@ export async function mountOverworld3d(host, opts) {
     const sp = P.d * .8 * dt;
     if (keys.has('a') || keys.has('arrowleft')) tgt.x -= sp; if (keys.has('d') || keys.has('arrowright')) tgt.x += sp;
     if (keys.has('w') || keys.has('arrowup')) tgt.z -= sp; if (keys.has('s') || keys.has('arrowdown')) tgt.z += sp;
+    if (keys.size) { goal = null; follow = false; }
+    const aim = follow ? party : goal;
+    if (aim) { const k = 1 - Math.exp(-dt * (follow ? 8 : 5)); tgt.x += (aim.x - tgt.x) * k; tgt.z += (aim.z - tgt.z) * k; if (!follow && Math.hypot(aim.x - tgt.x, aim.z - tgt.z) < .02) goal = null; }
     tgt.x = Math.max(PAD * C, Math.min(W.UW - PAD * C, tgt.x)); tgt.z = Math.max(PAD * C, Math.min(W.UH - PAD * C, tgt.z));
     tgt.y += (Math.max(0, W.heightAt(tgt.x, tgt.z)) - tgt.y) * .1;
     place(); fogFit();
     water.tick(now / 1000); for (const x of extras) x.tick?.(now / 1000, cam);
     composer.render(); frames++;
+    if (pins.size) { const [w, h] = size(); for (const [pel, id] of pins) { const at = placeSpot(id); if (!at) continue; hit.set(at[0], SPACE ? 4.9 : Math.max(0, W.heightAt(at[0], at[1])), at[1]).project(cam);
+      pel.style.left = ((hit.x + 1) / 2 * w).toFixed(1) + 'px'; pel.style.top = ((1 - hit.y) / 2 * h).toFixed(1) + 'px'; pel.style.visibility = hit.z > 1 ? 'hidden' : ''; } }
     if (frames === 3) { log('ready'); readyCb?.(); readyCb = null; }
   }
   raf = requestAnimationFrame(tick);
 
   return {
     W, scene, camera: cam, THREE,
-    lookAt(x, y, distance) { lookAt(x, y); if (distance) P.d = distance; },
+    lookAt(x, y, distance) { lookAt(x, y); goal = null; follow = false; if (distance) P.d = distance; },
+    /** Glides the view to a map cell, or to a place by id. */
+    glideTo(where) { follow = false; if (typeof where === 'string') { const at = placeSpot(where); if (at) goal = new THREE.Vector3(at[0], 0, at[1]); } else { const [x, z] = cellToWorld(where[0], where[1]); goal = new THREE.Vector3(x, 0, z); } },
+    /** The party on a map cell (fractions between cells while it walks). */
+    setParty,
+    /** Where a place stands in the scene, as a map cell with fractions (a town's square, a site's mouth). */
+    spotOf(id) { const at = placeSpot(id); return at ? [at[0] / C - PAD - .5, at[1] / C - PAD - .5] : null; },
+    /** The view follows the party (while it walks). */
+    follow(on) { follow = !!on; goal = on ? null : party.clone(); },   // let go: the view still settles on the party
+    /** The places a click picks (settlements and sites shown on the map). */
+    setPickable(ids) { pickable = ids; },
+    /** Rings the chosen place, or none. */
+    setSelected(id) { const at = id ? placeSpot(id) : null; overlay.setSelected?.(at ? [at[0], at[1], Math.max(1.4, at[2] * .9)] : null); },
+    /** Keeps an element (absolutely placed in the host's box) on a place's spot on screen, each frame; null lets go. */
+    pin(pel, id) { if (!pel) return; if (id) pins.set(pel, id); else pins.delete(pel); },
     pause(on) { paused = !!on; },
     dispose() {
       disposed = true; cancelAnimationFrame(raf); ro.disconnect();

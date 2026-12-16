@@ -4,8 +4,23 @@ import { expect, test } from "@playwright/test";
 import { WORLD_GENERATOR_VERSION, WORLD_STARTER_KITS, parseWorldKit } from "@marinara-engine/shared";
 import { openGame } from "./game-ruleset-fight-fixture.js";
 
-const KITS = (process.env.OW3D_KITS ?? "high_fantasy,wuxia_xianxia,post_apocalyptic,modern_day,cyberpunk,space_opera").split(",");
-const NAMES = ["Ashby", "Wending", "Calder", "Ravel", "Brennock", "Sallow", "Merrow", "Tarn", "Hale", "Oakes", "Vell", "Corbin"];
+const KITS = (
+  process.env.OW3D_KITS ?? "high_fantasy,wuxia_xianxia,post_apocalyptic,modern_day,cyberpunk,space_opera"
+).split(",");
+const NAMES = [
+  "Ashby",
+  "Wending",
+  "Calder",
+  "Ravel",
+  "Brennock",
+  "Sallow",
+  "Merrow",
+  "Tarn",
+  "Hale",
+  "Oakes",
+  "Vell",
+  "Corbin",
+];
 
 for (const kitId of KITS)
   test(`3D Overworld draws a ${kitId} world`, async ({ page, request }, testInfo) => {
@@ -42,6 +57,8 @@ for (const kitId of KITS)
           gameTime: { day: 100, hour: 11, minute: 0 },
         },
       });
+      // a told turn, so the game waits on the player and the party may walk
+      await request.post(`/api/chats/${chatId}/messages`, { data: { role: "assistant", content: "The road waits." } });
       await page.addInitScript(() => localStorage.setItem("marinara.overworld3d", "1"));
       await openGame(page, chatId);
       const map = page.locator("[data-overworld3d]");
@@ -49,6 +66,47 @@ for (const kitId of KITS)
       await expect(map).toHaveAttribute("data-overworld3d", "ready", { timeout: 400_000 });
       await page.waitForTimeout(1500);
       await page.screenshot({ path: testInfo.outputPath(`ow3d-${kitId}.png`) });
+      if (kitId !== "space_opera") {
+        // Phase 2: a click on the map's open ground picks nothing; a place chosen from the list is ringed, its card
+        // stands over it, and walking there moves the party along the road and the game to that place.
+        const here = await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json());
+        const from = (here as { overworld: { here: string } }).overworld.here;
+        await page.getByRole("button", { name: "Places", exact: true }).click();
+        const list = page.getByRole("list", { name: "Places" });
+        const other = list.getByRole("button").filter({ hasNotText: "You are here" }).first();
+        const name = (await other.locator("span").first().textContent())!.trim();
+        await other.click();
+        const card = page.locator('[data-component="WorldOverworld.Card"]');
+        await expect(card).toContainText(name);
+        await page.waitForTimeout(2500);
+        await page.screenshot({ path: testInfo.outputPath(`ow3d-${kitId}-card.png`) });
+        const walk = card.getByRole("button", { name: "Walk there" });
+        if (await walk.count()) {
+          await expect(walk).toBeEnabled({ timeout: 20_000 });
+          await walk.click();
+          await page.waitForTimeout(1500);
+          await page.screenshot({ path: testInfo.outputPath(`ow3d-${kitId}-walking.png`) });
+          await expect(page.getByText(/Walked to/u)).toBeVisible({ timeout: 60_000 });
+          await page.waitForTimeout(1500);
+          await page.screenshot({ path: testInfo.outputPath(`ow3d-${kitId}-arrived.png`) });
+          const after = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
+            overworld: { here: string; walk: { to: string } | null };
+          };
+          console.log(kitId, "walked", from, "->", after.overworld.walk?.to, name);
+          expect(after.overworld.walk?.to).toBeTruthy();
+          expect(after.overworld.walk?.to).not.toBe(from);
+        }
+      }
+      if (kitId === "high_fantasy") {
+        // night and winter from the game's clock
+        await request.patch(`/api/chats/${chatId}/metadata`, { data: { gameTime: { day: 10, hour: 22, minute: 0 } } });
+        await page.reload();
+        await expect(page.locator("[data-overworld3d]")).toHaveAttribute("data-overworld3d", "ready", {
+          timeout: 400_000,
+        });
+        await page.waitForTimeout(1500);
+        await page.screenshot({ path: testInfo.outputPath(`ow3d-${kitId}-winter-night.png`) });
+      }
       expect(errors).toEqual([]);
     } finally {
       await request.delete(`/api/chats/${chatId}`);

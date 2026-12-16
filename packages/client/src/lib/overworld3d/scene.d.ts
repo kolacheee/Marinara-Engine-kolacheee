@@ -26,12 +26,28 @@ export interface Overworld3dOptions {
   gallery?: [number, number] | null;
   debug?: boolean;
   onReady?: () => void;
+  /** A click on the map (not a drag): the pickable place under it, or null for open ground. */
+  onPick?: (placeId: string | null) => void;
 }
 export interface Overworld3dApi {
   readonly W: unknown;
   readonly scene: unknown;
   readonly camera: unknown;
   lookAt(x: number, y: number, distance?: number): void;
+  /** Glides the view to a map cell, or to a place by id. */
+  glideTo(where: [number, number] | string): void;
+  /** The party on a map cell (fractions between cells while it walks). */
+  setParty(x: number, y: number): void;
+  /** Where a place stands in the scene, as a map cell with fractions (a town's square, a site's mouth). */
+  spotOf(id: string): [number, number] | null;
+  /** The view follows the party. */
+  follow(on: boolean): void;
+  /** The places a click picks. */
+  setPickable(ids: string[]): void;
+  /** Rings the chosen place, or none. */
+  setSelected(id: string | null): void;
+  /** Keeps an absolutely placed element on a place's spot on screen each frame; a null id lets go. */
+  pin(element: HTMLElement | null, id: string | null): void;
   pause(on: boolean): void;
   dispose(): void;
 }
