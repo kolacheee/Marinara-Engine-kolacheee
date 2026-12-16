@@ -32,7 +32,7 @@ function merge(parts) {
 // ---- the kinds (slots: 0 bark, 1 leaves, 2 accent/snow)
 function broadleaf(seed, winter) {
   const r = rng(seed), h = .55 + r() * .25, parts = [[trunk(.07, .045, h + .25), 0]];
-  if (winter) { for (let k = 0; k < 4; k++) { const a = k * 1.6 + r(); const b = trunk(.035, .015, .55, 0, 0, 4, .7); b.rotateY(a); b.translate(0, h - .05, 0); parts.push([b, 0]); } parts.push([clump(.2, 0, h + .45, 0, seed, .5, 0), 2]); return merge(parts); }
+  if (winter) { for (let k = 0; k < 4; k++) { const a = k * 1.6 + r(); const b = trunk(.035, .015, .55, 0, 0, 4, .7); b.rotateY(a); b.translate(0, h - .05, 0); parts.push([b, 0]); } parts.push([clump(.13, 0, h + .42, 0, seed, .35, 0), 2]); return merge(parts); }
   const n = 3 + Math.floor(r() * 3);
   parts.push([clump(.48 + r() * .1, 0, h + .38, 0, seed), 1]);
   for (let k = 0; k < n; k++) { const a = k / n * 6.28 + r(), d = .22 + r() * .12; parts.push([clump(.28 + r() * .12, Math.cos(a) * d, h + .18 + r() * .4, Math.sin(a) * d, seed + k + 1), 1]); }
@@ -77,16 +77,17 @@ export function treeMats(kind, season) {
   const leaves = s === 'autumn' ? 'leaves_autumn' : 'leaves';
   const bark = mat('bark');
   const snow = mat('leaves_snow', { color: 0xffffff });
+  const lying = s === 'winter' ? mat(null, { color: 0xe2e9ec }) : snow;   // snow lying on bare boughs and over bushes: white, not the snowy-pine texture
   const tint = { spring: 0xc8f0a8, summer: 0xffffff, autumn: 0xffffff, winter: 0xffffff }[s];
   switch (kind) {
-    case 'broadleaf': return [bark, mat(leaves, { color: tint }), snow];
-    case 'autumn': return [mat('bark', { color: 0xe8e0d8 }), mat(s === 'winter' ? 'leaves' : 'leaves_autumn', { color: s === 'spring' ? 0xfff0c0 : 0xffffff }), snow];
+    case 'broadleaf': return [bark, mat(leaves, { color: tint }), lying];
+    case 'autumn': return [mat('bark', { color: 0xe8e0d8 }), mat(s === 'winter' ? 'leaves' : 'leaves_autumn', { color: s === 'spring' ? 0xfff0c0 : 0xffffff }), lying];
     case 'conifer': return [bark, mat('leaves', { color: 0xb4d4b0 }), snow];
     case 'jungle': return [bark, mat('leaves', { color: 0xa8e090 }), snow];
     case 'bamboo': return [bark, mat('leaves', { color: 0xc8f090 }), mat('leaves', { color: 0x9ccf70 })];
-    case 'dead': return [mat('bark', { color: 0x9a9088 }), bark, snow];
-    case 'fruit': return [bark, mat(leaves, { color: s === 'spring' ? 0xffe0f0 : tint }), snow];
-    case 'bush': return [bark, mat(leaves, { color: s === 'autumn' ? 0xffffff : 0xd8ecc0 }), snow];
+    case 'dead': return [mat('bark', { color: 0x9a9088 }), bark, lying];
+    case 'fruit': return [bark, s === 'winter' ? lying : mat(leaves, { color: s === 'spring' ? 0xffe0f0 : tint }), lying];
+    case 'bush': return [bark, s === 'winter' ? lying : mat(leaves, { color: s === 'autumn' ? 0xffffff : 0xd8ecc0 }), lying];
   }
 }
 
