@@ -509,6 +509,16 @@ def straight_neck(img, npx, d='front'):
     for i, (r, (a, b)) in enumerate(sp):     # jaw rows above: wider than the neck on BOTH sides (a bulge is one side);
         if (a < aT0-S and b > bT0+S) if d == 'front' else (r < npx[1]+S): k = i+1   # profile: the neck starts at the pivot
     neck = sp[k:-S]                        # the last rows carry the collar's own top outline: leave them
+    for r, (a, b) in sp[k:]:                 # short dark blots inside the neck (skin on both sides, <= 3 px): skin
+        x = a+1
+        while x < b:
+            if dark[r, x] and skin[r, x-1]:
+                e = x
+                while e < b and dark[r, e]: e += 1
+                if skin[r, e] and e-x <= 3:
+                    img[r, x:e] = img[r, x-1]; skin[r, x:e] = True; dark[r, x:e] = False
+                x = e
+            else: x += 1
     if DBG: print('SN', d, npx, [(r, ab) for r, ab in sp], 'k', k)
     if len(neck) < 2*S: return img
     low = neck[len(neck)//2:]
