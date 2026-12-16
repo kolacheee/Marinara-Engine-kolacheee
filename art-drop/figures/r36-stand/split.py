@@ -28,7 +28,32 @@ def face(n):
             if not (cy >= -9 and (abs(cx) <= 6 if v == 'front' else cx >= 6)): cls[c] = 1; tone[c] = 1
         h[v] = (cls, tone)
     rep = []; c, t, ok = symeyes.sym(*h['front'], rep); h['front'] = (c, t); h['_eyes'] = (ok, rep)
+    h['front'] = neck_front(*h['front'][:2]) + tuple(h['front'][2:])
     return h
+def neck_front(cls, tone):
+    """pins r41/r42 ('why do these neck problems keep being an issue'): every face sheet was drawn on the same head guide,
+    whose neck (from 4 art px under the pivot down) is one straight column. Between the jaw and that column each drawing
+    made up its own join: a dark line straight across the neck (fa, fb, fg, fh), or a pinched waist narrower than the neck
+    below it (fe, fc). Under every outfit that join showed as a choker line, a notch or a step at the neck's edge, and each
+    later fix only patched one of them. Here the join is redrawn once, the same for every face: the neck column runs
+    straight up until it meets the jaw, skin in jaw shadow, outlined on both sides."""
+    S = heads.S; AX, AY = heads.AX, heads.AY; g = AY+4*S
+    cls = cls.copy(); tone = tone.copy()
+    if cls[g, AX] != 1: return cls, tone
+    sl = AX
+    while sl-1 >= 0 and cls[g, sl-1] == 1: sl -= 1
+    sr = AX
+    while sr+1 < cls.shape[1] and cls[g, sr+1] == 1: sr += 1
+    for x in range(sl, sr+1):
+        face = False
+        for y in range(AY, g):
+            if cls[y, x] in (1, 12): face = True
+            elif face and cls[y, x] in (0, 9): cls[y, x] = 1; tone[y, x] = 1
+    for x in list(range(sl-S, sl))+list(range(sr+1, sr+S+1)):
+        if cls[g, x] != 9: continue
+        for y in range(AY, g):
+            if cls[y, x] == 0: cls[y, x] = 9; tone[y, x] = 0
+    return cls, tone
 PARTS = ('hq', 'bg')      # layers drawn in separate pieces (gnome tuft: bald crown between two puffs; dwarf beard braids)
 def hair(n, src=None):
     """hair-only sheet: keep hair, accessory and the dark outline that touches them; anything else the tool added goes"""
