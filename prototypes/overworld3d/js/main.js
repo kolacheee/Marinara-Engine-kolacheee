@@ -46,6 +46,7 @@ else {
     try { const M = await import(mod); const r = await M.build(W, { season: P.season, night: P.night, G, scene }); if (r?.group) scene.add(r.group); if (r) extras.push(r); log(mod); }
     catch (e) { if (!String(e).includes('Failed to fetch dynamically')) console.error(mod, e); }
   }
+  if (Q.get('contact') !== '0') { const CT = await import('./contact.js'); CT.apply(renderer, scene, W, terrain, hTex, [terrain.group, water.group]); log('contact'); }   // soft dark rims where models meet the ground (contact.js)
 }
 
 { const OV = await import('./overlay.js'); extras.push(OV.build(W, { scene, P, Q, space: !!SPACE })); log('overlay'); }
