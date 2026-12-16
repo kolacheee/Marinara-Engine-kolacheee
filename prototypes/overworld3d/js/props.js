@@ -211,7 +211,7 @@ export async function build(W, o) {
     const m = mergeGeometries(parts); m.clearGroups(); m.addGroup(0, Infinity, 0); return m; };
   const reedMats = [mat(null, { color: season === 3 ? 0xb8a880 : season === 2 ? 0xb89a50 : 0x7a9a48 })];
   for (let gz = 0; gz < W.UH / .55; gz++) for (let gx = 0; gx < W.UW / .55; gx++) {
-    const x = (gx + hash2(gx, gz, 111)) * .55, z = (gz + hash2(gx, gz, 112)) * .55; if (W.lookName(x, z) !== 'marsh' || vnoise(x * .5, z * .5, 113) < .45 || !free(x, z, .3)) continue;
+    const x = (gx + hash2(gx, gz, 111)) * .55, z = (gz + hash2(gx, gz, 112)) * .55; if (W.lookName(x, z) !== 'marsh' || W.heightAt(x, z) < -.03 || (vnoise(x * .5, z * .5, 113) < .3 && W.heightAt(x, z) > .06) || !free(x, z, .3)) continue;   // thick round the pools' edges
     F.add('reed', reedGeo, reedMats, x, W.heightAt(x, z) - .02, z, hash2(gx, gz, 114) * 6, .8 + hash2(gx, gz, 115) * .5, .85 + hash2(gx, gz, 116) * .3); }
   // ---- ruins: on the ruins look, and round settlements tagged with an old ruin
   for (const fld of W.ruinFields || []) { const r = fld.r;

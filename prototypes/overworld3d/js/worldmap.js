@@ -274,11 +274,23 @@ export function buildWorldMap(data) {
     if (mtnF[k] > .01) { const m = Math.pow(mtnF[k], 1.3), d = mDepthF[k];
       const wx = x + (fbm(x * .05, z * .05, seed + 18, 2) - .5) * 9, wz = z + (fbm(x * .05, z * .05, seed + 19, 2) - .5) * 9;
       const r = ridged(wx * .075, wz * .075, seed + 14, 5), peak = Math.pow(r, 1.6);
-      h += m * ((1.4 + d * 2.3) * (peak * 1.35 + .1) + fbm(x * .45, z * .45, seed + 15, 2) * .55); }
+      if (data.family === 'wuxia') {   // karst: clustered sheer limestone pillars with rounded green crowns over low jungle hills
+        let pk = 0; const G2 = 2.9, gx = Math.floor(x / G2), gz = Math.floor(z / G2);
+        for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const cx = gx + dx, cz = gz + dz, hs = hash2(cx, cz, seed + 61);
+          if (hs < .42) continue;
+          const px = (cx + .15 + .7 * hash2(cx, cz, seed + 62)) * G2, pz = (cz + .15 + .7 * hash2(cz, cx, seed + 63)) * G2, r = .8 + .6 * hash2(cx, cz, seed + 64);
+          const t = Math.hypot(x - px, z - pz) / r + (vnoise(x * 2.2, z * 2.2, seed + 65) - .5) * .18; if (t >= 1) continue;
+          const Hp = (2.6 + 6 * (hs - .42) / .58) * (.45 + .55 * Math.min(1, d / 2.2)) * Math.min(1, m * 1.4);
+          pk = Math.max(pk, Hp * Math.pow(1 - Math.pow(t, 6), .22) * (1 - .08 * vnoise(x * 1.5, z * 1.5, seed + 66))); }
+        h += m * (.5 + fbm(x * .3, z * .3, seed + 15, 3) * 1.1) + pk; }
+      else h += m * ((1.4 + d * 2.3) * (peak * 1.35 + .1) + fbm(x * .45, z * .45, seed + 15, 2) * .55); }
     // dunes: long ridges across the sand
     if (dunesF[k] > .01) { const r = Math.abs(Math.sin((x * .9 + z * .35 + fbm(x * .1, z * .1, seed + 16, 2) * 8) * .6)); h += dunesF[k] * (1 - r) * .55; }
     // marsh: low and flat
-    if (marshF[k] > .01) h = h * (1 - marshF[k] * .6);
+    if (marshF[k] > .01) { h = h * (1 - marshF[k] * .6);
+      // bog pools: still water in hollows, many small ones toward the marsh's heart, ragged edged
+      const pn = fbm(x * .55, z * .55, seed + 71, 3) + (vnoise(x * 2.1, z * 2.1, seed + 72) - .5) * .12;
+      if (marshF[k] > .55 && pn > .61 - (marshF[k] - .55) * .1) h = Math.min(h, .05 - (pn - .55) * 1.4); }
     // craters: bowls with a raised rim, one per crater cell, centre jittered
     if (craterF[k] > .01) { const cx = Math.floor(x / C), cz = Math.floor(z / C); let best = 0;
       for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const gx = cx + dx, gz = cz + dz; if (LOOKS[cl(gx, gz)] !== 'craters' || hash2(gx, gz, seed + 23) < .3) continue;   // not every cell took a hit: no grid of pits

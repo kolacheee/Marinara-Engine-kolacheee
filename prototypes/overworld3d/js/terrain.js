@@ -70,7 +70,7 @@ export function buildTerrain(W, G, opts = {}) {
   let hMax = 0; for (let k = 0; k < height.length; k++) if (height[k] > hMax) hMax = height[k];
   const mh = []; for (let k = 0; k < height.length; k += 5) if (W.look[k] === LID.mountains) mh.push(height[k]); mh.sort((a, b) => a - b);
   const q = (f) => mh[Math.floor(f * (mh.length - 1))];
-  W.snowLine = opts.snowLine ?? (mh.length > 50 ? (opts.season === 3 ? Math.max(3, q(.3)) : Math.max(5.5, q(.86))) : (opts.season === 3 ? Math.max(3.5, hMax * .4) : Math.max(6.5, hMax * .74)));
+  W.snowLine = opts.snowLine ?? ((opts.family === 'wuxia' && opts.season !== 3 ? hMax + 1 : 0) || (mh.length > 50 ? (opts.season === 3 ? Math.max(3, q(.3)) : Math.max(5.5, q(.86))) : (opts.season === 3 ? Math.max(3.5, hMax * .4) : Math.max(6.5, hMax * .74))));   // wuxia karst stays green
   // ---- data textures: looks (nearest) and distances (linear)
   const lookTex = new THREE.DataTexture(woodLook(W), NW, NH, THREE.RedFormat, THREE.UnsignedByteType);
   lookTex.magFilter = lookTex.minFilter = THREE.NearestFilter; lookTex.needsUpdate = true;
@@ -181,6 +181,8 @@ export function buildTerrain(W, G, opts = {}) {
         else layer = slope > .27 ? (nA > .55 ? uRockD : uRock) : (vn(tp * .9 + 4.) > .62 ? uRock : uScree);
         // snow: a ragged, pixel-dithered line; lying on the gentler ground, steep faces only well above it
         float sl = uSnowLine + (vn(tp * .4) - .5) * 1.8 + (nC - .5) * .7 + (nD - .5) * .25;
+        if (uTownKind > .5 && uTownKind < 1.5) {   // wuxia karst: green crowns and ledges, moss streaks down the grey faces
+          if (slope < .34 + (nC - .5) * .1) layer = uFieldL[5 * 4 + uSeason]; else if (vn(vec2(tp.x * 1.6, hgt * .9) + 3.) > .84 && slope < .8) layer = uFieldL[5 * 4 + uSeason]; else layer = nB > .45 ? uRock : uRockD; }
         if ((hgt > sl && slope < (uSeason == 3 ? .48 : .42) + min(.1, (hgt - sl) * .025) && vn(tp * .6 + 20.) < .74 + (hgt - sl) * .05) || (hgt > sl - .8 && slope < .26 && vn(tp * .8 + 1.) > .62 + (sl - hgt) * .2 + nD * .08)) layer = uSnow;
       }
       else if (slope > .62) layer = uRock;

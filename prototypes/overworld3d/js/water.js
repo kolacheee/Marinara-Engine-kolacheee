@@ -5,7 +5,7 @@ import { S } from './worldmap.js';
 
 export function heightTexture(W) {
   const { NW, NH, height } = W, d = new Uint8Array(NW * NH * 4);
-  for (let k = 0; k < NW * NH; k++) { const v = Math.max(0, Math.min(65535, Math.round((height[k] + 20) * 1000))); d[k * 4] = v >> 8; d[k * 4 + 1] = v & 255; d[k * 4 + 3] = W.isWater(((k % NW) + .5) / S, (Math.floor(k / NW) + .5) / S) ? 0 : 255; }   // A: land (255) or open water (0)
+  for (let k = 0; k < NW * NH; k++) { const v = Math.max(0, Math.min(65535, Math.round((height[k] + 20) * 1000))); d[k * 4] = v >> 8; d[k * 4 + 1] = v & 255; { const x = ((k % NW) + .5) / S, z = (Math.floor(k / NW) + .5) / S; d[k * 4 + 3] = W.isWater(x, z) ? 0 : W.lookName(x, z) === 'marsh' ? 100 : 255; } }   // A: land (255), bog (100: still pools may stand in its hollows) or open water (0)
   // B: how toxic the water is here (toxic_water look, softened over ~2 units so it bleeds into clean water)
   const tox = new Float32Array(NW * NH); let any = false;
   for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++) if (W.lookName((i + .5) / S, (j + .5) / S) === 'toxic_water') { tox[j * NW + i] = 1; any = true; }
@@ -61,6 +61,7 @@ export function waterMaterial(W, hTex, opts = {}) {
       vec3 silt0 = mix(uMid, vec3(.2, .56, .5), .3), silt1 = mix(uMid, vec3(.26, .58, .48), .45), siltS = mix(uShallow, vec3(.5, .66, .52), .3);
       // steps broken by soft blobs and a sparse dither only along each step's edge, so it reads as swirls of silt
       float es = est > .01 ? floor(clamp(est * 3. + (vn(tp * 1.4 + vec2(uTime * .06, 0.)) - .5) * .6 + (dth - .5) * .25, 0., 3.)) : 0.;
+      float bogA = vFlow < .5 ? texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).a : 1.; bool bog = bogA > .2 && bogA < .6;
       if (vFlow > .5) {   // rivers: darker mid-channel, a shallow margin that comes and goes along the banks, no surf
         float mg = .55 + vn(tp * .7) * .3 + (dth - .5) * .08;
         col = depth > .2 ? mix(uMid, uDeep, .5) : depth > .07 ? uMid : mix(uMid, uShallow, .55);
@@ -68,11 +69,17 @@ export function waterMaterial(W, hTex, opts = {}) {
         if (r1 > .82 && r2 > .68) col = mix(col, vec3(.7, .88, .92), .35);
         if (depth < .035 && vn(tp * 3. + vDir * uTime) > .45) col = mix(col, vec3(.8, .9, .9), .5);   // a lap of light at the edge
       }
-      else { if (depth < fo + .04 && vn(tp * 2.5 + uTime * .3) > .3) col = vec3(.86, .94, .95);
+      else {
+        if (bog) {   // a bog pool: still peaty water, duckweed at the margins, a lily pad here and there
+          col = pow(depth > .1 ? vec3(.13, .2, .15) : vec3(.2, .27, .17), vec3(2.2));   // (sRGB picks, made linear)
+          if (depth < .05 && vn(tp * 3.1) > .45) col = pow(vec3(.32, .42, .16), vec3(2.2));
+          if (h21(floor(tp * 16.) + 7.7) > .985) col = pow(vec3(.34, .52, .22), vec3(2.2));
+          if (r1 > .86 && r2 > .7) col = mix(col, pow(vec3(.5, .6, .56), vec3(2.2)), .3); }
+        else if (depth < fo + .04 && vn(tp * 2.5 + uTime * .3) > .3) col = vec3(.86, .94, .95);
       }
       // the estuary: river and sea take the same silty water, by plume strength and depth only (no seam where the
       // river ribbon hands over to the sea), with pale shallows over the bars and flats
-      if (es > 0.) { vec3 sc = depth < .12 ? siltS : es > 2.5 ? silt1 : es > 1.5 ? silt0 : mix(col, silt0, .3);
+      if (es > 0. && !bog) { vec3 sc = depth < .12 ? siltS : es > 2.5 ? silt1 : es > 1.5 ? silt0 : mix(col, silt0, .3);
         col = sc;
         if (r1 > .82 && r2 > .68) col = mix(col, vec3(.78, .86, .82), .35);
         if (depth < .04 && vn(tp * 3. + uTime * .25) > .5) col = mix(col, vec3(.86, .9, .84), .55); }
@@ -85,10 +92,12 @@ export function waterMaterial(W, hTex, opts = {}) {
         col = mix(col, tc, step(.5, tox + (h21(floor(tp * 16.)) - .5) * .3)); }
       diffuseColor.rgb = col;
       // a river ends where it meets open water: the sea plane takes over (no lighter ribbon laid over the sea)
-      if (vFlow > .5 && texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).a < .5) discard;
+      if (vFlow > .5 && texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).a < .2) discard;
       if (depth < -.02) discard;
       if (vFlow > .5 && vWP.y < .03 && terrainH(tp) < -.06) discard;   // a river at sea level over sea-deep ground: the sea plane alone shows (no two surfaces fighting)
       if (vFlow < .5 && texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).a > .5 && depth < .08) discard;   // land at sea level (marsh): no sea over it
+    `).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      if (bog) roughnessFactor = 1.;   // a peaty pool: no sheen of sky on it
     `);
   };
   m.userData.uniforms = uniforms;
