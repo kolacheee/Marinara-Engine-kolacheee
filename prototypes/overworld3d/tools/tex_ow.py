@@ -90,12 +90,18 @@ def sand(seed, base, ripples=True):
     return im
 
 def snow(seed):
-    R = np.array([(176, 188, 210), (198, 208, 226), (216, 224, 238), (232, 238, 247), (246, 249, 253)], np.uint8)
-    v = fbm(seed); im = quant(v, R, [(0, 2), (.4, 3), (.62, 4)])
+    # wind-packed snow: broad drifts in five cool steps, wind ripples (a lit crest over a blue shadow) running across
+    # them, a few sparkle texels; darker and bluer than before so it keeps its form under a bright sun
+    R = np.array([(150, 166, 198), (174, 188, 216), (198, 208, 230), (220, 228, 242), (242, 246, 252)], np.uint8)
+    v = fbm(seed); im = quant(v, R, [(0, 1), (.36, 2), (.52, 3), (.68, 4)])
     r = np.random.RandomState(seed)
-    for _ in range(60):
-        x, y, w = r.randint(N), r.randint(N), r.randint(5, 14)
-        for i in range(w): put(im, x + i, y, R[4]); put(im, x + i + 1, y + 1, R[1] if i % 3 else R[0])
+    for _ in range(46):                                            # ripples: gently curving lines, crest then shadow
+        x, y, w = r.randint(N), r.randint(N), r.randint(8, 22); s = r.uniform(-.25, .25)
+        for i in range(w):
+            yy = int(y + s * i + np.sin(i * .5) * .8)
+            put(im, x + i, yy, R[4]); put(im, x + i, yy + 1, R[1]); 
+            if i % 4 == 0: put(im, x + i, yy + 2, R[2])
+    for _ in range(40): put(im, r.randint(N), r.randint(N), (255, 255, 255))   # sparkle
     return im
 
 def rock(seed, base):
