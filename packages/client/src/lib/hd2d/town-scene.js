@@ -33,6 +33,7 @@ host.insertAdjacentHTML('beforeend', `<div data-h2="where" class="hd2d-where"></
 const $ = (id) => host.querySelector('[data-h2="' + id + '"]');
 const XK = extKitFor(opts.kit);   // a setting's town exterior kit (null = the medieval town)
 const NM = (s) => (XK?.rename ? XK.rename(s) : s);   // a name as the setting says it
+const LC = XK?.lampC ?? 0xffb060;   // the setting's lamp light (warm in the old world, cyan in the stacks, cold white in the hab)
 
 // A walled town district built from a seeded street plan: perimeter blocks of narrow houses along the streets, yards
 // inside, a square with church, guildhall, fountain and stalls, and the town wall with its gate. Same camera, light and
@@ -266,7 +267,7 @@ function buildWorld(spec, day, season, arriveAt) {
   if (LAKE && !Mt.lakeWater) { Mt.lakeWater = Mt.water.clone(); if (season !== 'winter') { Mt.lakeWater.color.setHex(0x6f9c80); Mt.lakeWater.roughness = .05; } }
   const snow = season === 'winter', autumn = season === 'autumn';
   const lights = [], solids = [], blockedCell = new Set(), openCell = new Set(), zoneName = new Map();   // openCell: building cells the party may walk (the guildhall's arcade)
-  const addLight = (x, y, z, power, dist, color = 0xffa04a, prio = 1) => lights.push({ x, y: y + (Bk.lift ?? hAt(x, z)), z, power, dist, color, prio });
+  const addLight = (x, y, z, power, dist, color = LC, prio = 1) => lights.push({ x, y: y + (Bk.lift ?? hAt(x, z)), z, power, dist, color, prio });
 
   // ground: merged per texture, 4-cell texture span
   const GT = { cliff: 'grass', main: 'setts', road: 'path', street: 'cobble', alley: 'cobble', lane: 'dirt', square: 'pave', yard: 'grass', yardC: 'grass', out: 'grass', lot: 'dirt', church: 'pave', guild: 'pave', wall: 'dirt', bridge: 'floor_wood', ditch: 'water', river: 'water', stream: 'water', sea: 'sea', quay: 'setts', pier: 'floor_wood', beach: 'sand', field: 'field', works: 'dirt', spoil: 'dirt', bld: 'pave', court: 'pave' };
@@ -476,6 +477,7 @@ function buildWorld(spec, day, season, arriveAt) {
       // string course over the stone ground floor
       if (i === 0 && st > 1) lbox('stone', -.02, -j - .06, y1 - .08, W + .02, D, y1 + .02, 32, 32, 'b');
     });
+    if (XK?.hab) { const bk = ['cloth_teal', 'cloth_ochre', 'cloth_red', 'cloth_green'][L.id % 4]; lbox(bk, -.01, -jet - .014, GH - .16, W + .01, -jet, GH - .04, 16, 16, ''); lbox(bk, -.01, -jet - .014, .16, W + .01, -jet, .26, 16, 16, ''); }   // each hab module wears its own colour band
     if (XK?.hab) for (const [ca, cd] of [[0, -jet], [W, -jet], [0, D], [W, D]]) { const [x, z] = toW(ca, cd); geo(wallK, new THREE.CylinderGeometry(.17, .17, eave, 10), new THREE.Matrix4().makeTranslation(x, eave / 2, z)); }   // hab modules: rounded corners
     if (XK?.patch && fate !== 'empty') for (let k = 0, n = 2 + Math.floor(r() * 3); k < n; k++) { const pw = .35 + r() * .6, ph2 = .35 + r() * .7, pa = r() * Math.max(.01, W - pw), py = .25 + r() * Math.max(.01, eave - ph2 - .4);   // patchwork: odd sheets nailed over the walls
       lbox(pick(['ashlar', 'ashlar_dark', 'roof_flat', 'roof_terra', 'brick_old', 'wood']), pa, -jet - .035 - k * .004, py, pa + pw, -jet - .005, py + ph2, 32, 32, ''); }
@@ -602,7 +604,7 @@ function buildWorld(spec, day, season, arriveAt) {
         // hanging sign on an iron bracket
         group(() => { const sa = mir ? (W >= 3 ? .08 : W - .1) : W >= 3 ? W - .08 : .1; lbox('iron', sa - .02, -.75, 2.05, sa + .02, 0, 2.09, 16, 16, '');
         lbox(XK?.neon && /^cloth_/.test(ck) ? 'neon_' + ck : ck, sa - .03, -.68, 1.62, sa + .03, -.28, 2.0, 32, 32, ''); lbox('wood', sa - .035, -.7, 1.6, sa + .035, -.26, 1.64, 32, 32, ''); });
-        if (!day) { const [lx, lz] = toW(W / 2, -.7); addLight(lx, 1.3, lz, 2.2, 4.5, XK?.lampC ?? 0xffb060, 1); }
+        if (!day) { const [lx, lz] = toW(W / 2, -.7); addLight(lx, 1.3, lz, 2.2, 4.5, XK?.lampC ?? LC, 1); }
       } else if (isInn) {
         const dA = W / 2; door(dA);
         for (const wa of [dA - 1.05, dA + 1.05]) if (wa > .35 && wa < W - .35) win('f', wa, .7, .6, .62, 0);
@@ -823,7 +825,7 @@ function buildWorld(spec, day, season, arriveAt) {
       for (const [px, pz] of [[cxm - hw + .2, czm + hd - .2], [cxm + hw - .2, czm + hd - .2], [cxm - hw + .2, czm - hd + .2], [cxm + hw - .2, czm - hd + .2]]) { cube('ashlar', px - .14, TH, pz - .14, px + .14, TH + .5, pz + .14, 64, 64, 'b'); geo('stone', new THREE.ConeGeometry(.16, .7, 4), new THREE.Matrix4().makeRotationY(Math.PI / 4).setPosition(px, TH + .85, pz)); }
       geo('gold', new THREE.SphereGeometry(.14, 8, 6), new THREE.Matrix4().makeTranslation(cxm, TH + sh + .1, czm));
       geo('gold', new THREE.BoxGeometry(.05, .6, .05), new THREE.Matrix4().makeTranslation(cxm, TH + sh + .45, czm)); geo('gold', new THREE.BoxGeometry(.32, .05, .05), new THREE.Matrix4().makeTranslation(cxm, TH + sh + .55, czm)); }
-    if (!day) addLight(tcx + 1.0, 1.6, tz1 + 1.5, 3, 5.5, 0xffb060, 2);
+    if (!day) addLight(tcx + 1.0, 1.6, tz1 + 1.5, 3, 5.5, LC, 2);
     for (let y = z0; y < z1; y++) for (let x = x0; x < x1; x++) zoneName.set(I(x, y), 'Church');
     // graves in the churchyard
     for (let y = ch.y; y <= ch.y + 10; y++) for (let x = ch.yx0 - 1; x <= x1 + 1; x++) if (at(x, y) === 'yardC' && (y - ch.y) % 2 === 0 && x % 2 === 0 && r() < .85 && !(x === x1 && y >= z0 + 1 && y < z1 - 1) && !(x >= ch.x + 4 && x <= ch.x + 6 && y >= ch.y + 8) && !(x >= ch.x && x <= ch.x + 3 && y >= ch.y + 8)) {
@@ -866,9 +868,9 @@ function buildWorld(spec, day, season, arriveAt) {
     // banners between the upper windows
     for (let i = 1; i < gh.w; i++) { const bx = x0 + i; cube(i % 2 ? 'cloth_red' : 'cloth_teal', bx - .14, G1 + .3, z1 + .16, bx + .14, G2 - .3, z1 + .2, 32, 32, ''); }
     { const dx = (x0 + x1) / 2; cube('door', dx - .45, .08, z1 - .9, dx + .45, 1.9, z1 - .86, 32, 32, ''); cube('stone', dx - .58, .08, z1 - .91, dx + .58, 2.05, z1 - .89, 32, 32, '');
-      for (const lx of [dx - .75, dx + .75]) { cube('iron', lx - .03, 1.5, z1 - .89, lx + .03, 1.54, z1 - .7, 16, 16, ''); cube('lamp', lx - .08, 1.25, z1 - .78, lx + .08, 1.48, z1 - .62, 16, 16, ''); addLight(lx, 1.4, z1 - .3, day ? 0 : 2.6, 5, 0xffb060, 2); }
+      for (const lx of [dx - .75, dx + .75]) { cube('iron', lx - .03, 1.5, z1 - .89, lx + .03, 1.54, z1 - .7, 16, 16, ''); cube('lamp', lx - .08, 1.25, z1 - .78, lx + .08, 1.48, z1 - .62, 16, 16, ''); addLight(lx, 1.4, z1 - .3, day ? 0 : 2.6, 5, LC, 2); }
       cube('wood', dx - .9, G1 + 1.75, z1 + .16, dx + .9, G1 + 2.05, z1 + .2, 32, 32, ''); cube('gold', dx - .8, G1 + 1.8, z1 + .2, dx + .8, G1 + 2.0, z1 + .21, 16, 16, ''); }
-    if (!day) for (let i = 1; i < gh.w; i += 2) addLight(x0 + i + .5, 1.8, z1 - .4, 2.6, 5, 0xffb060, 2);
+    if (!day) for (let i = 1; i < gh.w; i += 2) addLight(x0 + i + .5, 1.8, z1 - .4, 2.6, 5, LC, 2);
     for (let y = z0; y < z1; y++) for (let x = x0; x < x1; x++) zoneName.set(I(x, y), 'Guildhall');
     // the way in: under the arcade, at the door in the middle of its back wall (the interior is planned by civic.js)
     for (let x = x0; x < x1; x++) openCell.add(I(x, z1 - 1));   // the arcade is open: people shelter under it and reach the door through it
@@ -954,7 +956,7 @@ function buildWorld(spec, day, season, arriveAt) {
       if (!XF || XK.roof === 'pitch') group(() => gc(ban, g0 + .45, 2.6, z1 + .01, g0 + 1.05, 4.6, z1 + .05, 32, 32, '')); if (!XF || XK.roof === 'pitch') group(() => gc(ban, g1 - 1.05, 2.6, z1 + .01, g1 - .45, 4.6, z1 + .05, 32, 32, ''));
       for (const [a, b] of [[g0, gx], [gx + 2, g1]]) { const [xa, za] = W2(a, z0), [xb, zb] = W2(b, z1); const X0 = Math.min(xa, xb), X1 = Math.max(xa, xb), Z0 = Math.min(za, zb), Z1 = Math.max(za, zb);
         solids.push([X0, Z0, X1, Z1]); for (let y = Math.floor(Z0); y < Math.ceil(Z1); y++) for (let x = Math.floor(X0); x < Math.ceil(X1); x++) if (x + .5 > X0 && x + .5 < X1 && y + .5 > Z0 && y + .5 < Z1) blockedCell.add(I(x, y)); }
-      for (const x of [gx - .3, gx + 2.3]) { const [lx, lz] = W2(x, z1 + .5); addLight(lx, 2.2, lz, day ? 0 : 3.2, 6, 0xffa040, 2); }
+      for (const x of [gx - .3, gx + 2.3]) { const [lx, lz] = W2(x, z1 + .5); addLight(lx, 2.2, lz, day ? 0 : 3.2, 6, LC, 2); }
       for (const x of [gx - .25, gx + 2.05]) { gc('iron', x, 1.9, z1, x + .2, 1.95, z1 + .3, 16, 16, ''); if (XF) { gc('lamp', x + .02, 1.95, z1 + .12, x + .18, 2.1, z1 + .28, 16, 16, ''); continue; } const [fx2, fz2] = W2(x + .1, z1 + .3); flame(scene, fx2, 2.15, fz2, 1); }
       // the watch room's door opens off the gate passage in the left tower's side (the interior is planned by works.js)
       { const vm = (z0 + z1) / 2 - .2; gc('door', gx - .01, .08, vm - .34, gx + .03, 1.65, vm + .34, 32, 32, ''); gc('stone', gx - .02, 1.65, vm - .44, gx + .05, 1.78, vm + .44, 32, 32, '');
@@ -966,7 +968,18 @@ function buildWorld(spec, day, season, arriveAt) {
   // ---------- the square: fountain, market cross, stalls, lamps, trees ----------
   const props = [];
   const nearDoor = (x, z, r0) => HOUSES.some((h) => h.door && Math.hypot(h.door[0] - x, h.door[1] - z) < r0);   // nothing solid stands in front of a door
-  const place = (name, x, z, rot = 0, s = 1, solid = true, seed) => { if (solid && nearDoor(x, z, 1.05)) return null; const g = build(name, seed); if (!g) return null; g.position.set(x, Bk.lift ?? hAt(x, z), z); g.rotation.y = rot; g.scale.setScalar(s); scene.add(g);
+  // a setting's own stand-ins for the medieval props: hydroponic columns for trees (space), dead trees (scrap), canisters and drums for barrels, no carts in the hab or the stacks
+  const kitProp = (name, seed) => { const K = XK?.name; if (!K || K === 'eastern' || K === 'modern') return null; const g = new THREE.Group(), add = (k, geo2, x2 = 0, y2 = 0, z2 = 0, rz = 0, ry = 0) => { const m = new THREE.Mesh(geo2, Mt[k] || Mt.stone); m.position.set(x2, y2, z2); m.rotation.set(0, ry, rz); g.add(m); return m; };
+    const rr = rngOf((seed | 0) * 31 + 7);
+    if (name === 'cart' && (K === 'space' || K === 'cyber')) return false;
+    if (name === 'tree' && K === 'space') { add('plant', new THREE.CylinderGeometry(.42, .48, .5, 12), 0, .25); add('stained', new THREE.CylinderGeometry(.36, .36, 1.6, 12, 1, true), 0, 1.3); add('fl_g', new THREE.SphereGeometry(.3, 8, 6), 0, .85); add('fl_g', new THREE.SphereGeometry(.26, 8, 6), 0, 1.35); add('fl_g', new THREE.SphereGeometry(.2, 8, 6), 0, 1.8);
+      add('plant', new THREE.CylinderGeometry(.42, .42, .14, 12), 0, 2.15); add('lamp', new THREE.TorusGeometry(.38, .03, 4, 16).rotateX(Math.PI / 2), 0, 2.1); g.userData.fp = { w: 1, d: 1 }; return g; }
+    if (name === 'tree' && K === 'scrap') { add('beam', new THREE.CylinderGeometry(.08, .14, 2.2, 6), 0, 1.1, 0, (rr() - .5) * .15);
+      for (let k = 0; k < 4; k++) { const a = rr() * 6.28, h = 1.1 + rr() * .9, l = .5 + rr() * .5; const b = add('beam', new THREE.CylinderGeometry(.025, .05, l, 4), Math.cos(a) * l * .35, h + l * .3, Math.sin(a) * l * .35, .9 * (rr() < .5 ? 1 : -1), a); b.rotation.order = 'YXZ'; }
+      g.userData.fp = { w: .5, d: .5 }; return g; }
+    if (name === 'barrel') { const k = K === 'space' ? 'plant' : K === 'cyber' ? 'iron' : 'roof_terra'; add(k, new THREE.CylinderGeometry(.24, .24, .7, 10), 0, .35); add(K === 'space' ? 'cloth_teal' : K === 'cyber' ? 'cloth_red' : 'iron', new THREE.CylinderGeometry(.245, .245, .08, 10), 0, .5); add(K === 'space' ? 'cloth_teal' : 'iron', new THREE.CylinderGeometry(.245, .245, .06, 10), 0, .18); g.userData.fp = { w: .5, d: .5 }; return g; }
+    return null; };
+  const place = (name, x, z, rot = 0, s = 1, solid = true, seed) => { if (solid && nearDoor(x, z, 1.05)) return null; const kp = kitProp(name, seed ?? Math.floor(x * 13 + z * 7)); if (kp === false) return null; const g = kp || build(name, seed); if (!g) return null; g.position.set(x, Bk.lift ?? hAt(x, z), z); g.rotation.y = rot; g.scale.setScalar(s); scene.add(g);
     g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     if (solid) { const fp = g.userData.fp || { w: .6, d: .6 }; const hw = Math.max(fp.w, fp.d) * s / 2 * .8; solids.push([x - hw, z - hw, x + hw, z + hw]); } props.push(g); return g; };
   const [fx, fz] = P.fountain || [-99, -99];
@@ -995,9 +1008,9 @@ function buildWorld(spec, day, season, arriveAt) {
     cube(snow ? 'roof_snow' : 'ridge_brown', gm - .06, 2.4, (cy + 13.15), gm + .06, 2.5, (cy + 14.5), 32, 32, '');
     // path: from the lych-gate north, then east to a door in the nave's south wall
     const pa = ga + .18, pb = gb - .18; quad('path', V(pa, .012, (cy + 14.0)), V(pb, .012, (cy + 14.0)), V(pb, .012, (cy + 11.05)), V(pa, .012, (cy + 11.05)), 64, 64);
-    cube('stone', ga + .05, 0, (cy + 11), gb - .05, 1.95, (cy + 11.1), 32, 32, ''); cube('iron', gb + .05, 1.7, (cy + 11), gb + .09, 1.74, (cy + 11.3), 16, 16, ''); cube('lamp', gb - .02, 1.45, (cy + 11.2), gb + .14, 1.68, (cy + 11.38), 16, 16, ''); addLight(gb + .06, 1.5, (cy + 11.6), day ? 0 : 2.6, 5, 0xffb060, 2); cube('door', ga + .15, .1, (cy + 11.1), gb - .15, 1.8, (cy + 11.13), 32, 32, ''); tri('stone', V(ga + .05, 1.95, (cy + 11.1)), V(gb - .05, 1.95, (cy + 11.1)), V((ga + gb) / 2, 2.35, (cy + 11.1)));
+    cube('stone', ga + .05, 0, (cy + 11), gb - .05, 1.95, (cy + 11.1), 32, 32, ''); cube('iron', gb + .05, 1.7, (cy + 11), gb + .09, 1.74, (cy + 11.3), 16, 16, ''); cube('lamp', gb - .02, 1.45, (cy + 11.2), gb + .14, 1.68, (cy + 11.38), 16, 16, ''); addLight(gb + .06, 1.5, (cy + 11.6), day ? 0 : 2.6, 5, LC, 2); cube('door', ga + .15, .1, (cy + 11.1), gb - .15, 1.8, (cy + 11.13), 32, 32, ''); tri('stone', V(ga + .05, 1.95, (cy + 11.1)), V(gb - .05, 1.95, (cy + 11.1)), V((ga + gb) / 2, 2.35, (cy + 11.1)));
     const yew = place('tree', ch.yx0 + .9, (cy + 8.2), 1.3, 1.0, true, 77); if (yew) { yew.name = 'yew'; yew.traverse((o) => { if (o.isMesh && !/trunk|bark/.test(o.name + (o.material.name || ''))) { o.material = o.material.clone(); o.material.color.setHex(snow ? 0xc8d4dc : 0x9cba90); } }); }
-    cube('iron', gb + .05, 1.5, (cy + 14.32), gb + .09, 1.54, (cy + 14.55), 16, 16, ''); cube('lamp', gb - .02, 1.26, (cy + 14.45), gb + .14, 1.48, (cy + 14.62), 16, 16, ''); addLight(gb + .06, 1.4, (cy + 14.8), day ? 0 : 2.6, 5, 0xffb060, 2);
+    cube('iron', gb + .05, 1.5, (cy + 14.32), gb + .09, 1.54, (cy + 14.55), 16, 16, ''); cube('lamp', gb - .02, 1.26, (cy + 14.45), gb + .14, 1.48, (cy + 14.62), 16, 16, ''); addLight(gb + .06, 1.4, (cy + 14.8), day ? 0 : 2.6, 5, LC, 2);
     zoneName.set(I(Math.floor(ga), ch.y + 10), 'Lych-gate'); }
   // market cross near the church
   if (false) { const cx = sq.x0 + 1.6, cz = sq.y0 + 4.2;   // dropped r9: in the west houses' shadow it read as a black disc geo('ashlar', new THREE.CylinderGeometry(.7, .8, .2, 8), new THREE.Matrix4().makeTranslation(cx, .1, cz)); geo('ashlar', new THREE.CylinderGeometry(.5, .55, .2, 8), new THREE.Matrix4().makeTranslation(cx, .3, cz));
@@ -1036,7 +1049,7 @@ function buildWorld(spec, day, season, arriveAt) {
     group(() => { cube('iron', x - .05, 0, z - .05, x + .05, 2.3, z + .05, 16, 16, ''); cube('iron', x - .12, 0, z - .12, x + .12, .18, z + .12, 16, 16, '');
     cube('lamp', x - .13, 2.0, z - .13, x + .13, 2.38, z + .13, 16, 16, ''); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) cube('iron', x + a * .14 - .025, 1.98, z + b * .14 - .025, x + a * .14 + .025, 2.4, z + b * .14 + .025, 16, 16, '');
     cube('iron', x - .18, 1.94, z - .18, x + .18, 2.0, z + .18, 16, 16, ''); cube('iron', x - .19, 2.38, z - .19, x + .19, 2.46, z + .19, 16, 16, ''); geo('iron', new THREE.ConeGeometry(.14, .2, 4).rotateY(Math.PI / 4), new THREE.Matrix4().makeTranslation(x, 2.56, z)); });
-    addLight(x, 2.2, z, day ? 0 : 4.2, 7.5, 0xffb060, 2); solids.push([x - .12, z - .12, x + .12, z + .12]); };
+    addLight(x, 2.2, z, day ? 0 : 4.2, 7.5, LC, 2); solids.push([x - .12, z - .12, x + .12, z + .12]); };
   const clearAt = (x, z, rr) => WALKK.has(at(Math.floor(x), Math.floor(z))) && !awn.has(I(Math.floor(x), Math.floor(z))) && !solids.some((b) => x + rr > b[0] && x - rr < b[2] && z + rr > b[1] && z - rr < b[3]) && !P.gates.some((G) => Math.hypot(x - G.cx, z - G.cy) < 4.5) && Math.hypot(x - P.start[0] - .5, z - P.start[1] - .5) > 2;
   if (sq) for (const [x, z] of [[sq.x0 + 1.2, sq.y1 - .5], [sq.x1 - 1.2, sq.y1 - .6], [fx - 3, fz - 2.5], [sq.x1 - 1.2, sq.y0 + 1.5], [sq.x0 + 1.2, sq.y0 + 1.5]]) if (at(Math.floor(x), Math.floor(z)) === 'square' && clearAt(x, z, .6) && !inGh(x, z, 1)) lamp(x, z);
   const notWalk = (x, y) => !WALKK.has(at(x, y)) || at(x, y) === 'yard';
@@ -1072,12 +1085,13 @@ function buildWorld(spec, day, season, arriveAt) {
   }
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'yard' && ((x * 13 + y * 7) % 11 === 0) && !solids.some((b) => b[0] < x + 1 && b[2] > x && b[1] < y + 1 && b[3] > y)) {
     cube('beam', x + .45, 0, y + .45, x + .53, 1.7, y + .53, 32, 32, ''); cube('iron', x + .4, 1.7, y + .4, x + .58, 1.74, y + .58, 16, 16, ''); cube('lamp', x + .42, 1.5, y + .42, x + .56, 1.7, y + .56, 16, 16, '');
-    addLight(x + .5, 1.6, y + .5, day ? 0 : 2.4, 5, 0xffa850, 1); solids.push([x + .4, y + .4, x + .58, y + .58]); }
+    addLight(x + .5, 1.6, y + .5, day ? 0 : 2.4, 5, XK ? LC : 0xffa850, 1); solids.push([x + .4, y + .4, x + .58, y + .58]); }
+  const FK = XK?.hab || XK?.neon ? 'iron' : XK?.name === 'scrap' ? 'roof_terra' : 'wood', FR = XK?.hab ? 'lamp' : XK?.neon ? 'iron' : 'beam';   // fence pales and rail: steel in the hab and the stacks, sheet scraps in the wastes
   { // fences: where two yard cells belong behind different houses (nearest lot differs), a paling fence on the line between
     const owner = (x, y) => { let best = -1, bd = 9; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const id = lotId[I(x + dx, y + dy)]; if (x + dx < 0 || y + dy < 0 || x + dx >= MW || y + dy >= MH || id < 0) continue; const d = Math.abs(dx) + Math.abs(dy); if (d < bd) { bd = d; best = id; } } return best; };
     for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (at(x, y) === 'yard') {
-      if (at(x + 1, y) === 'yard' && owner(x, y) !== owner(x + 1, y) && (x + y) % 3 !== 0) { for (let k = 0; k < 4; k++) cube('wood', x + .97, 0, y + k * .25 + .03, x + 1.03, .7 + (k % 2) * .06, y + k * .25 + .2, 32, 32, ''); cube('beam', x + .96, .45, y, x + 1.04, .52, y + 1, 32, 32, ''); solids.push([x + .92, y, x + 1.08, y + 1]); }
-      if (at(x, y + 1) === 'yard' && owner(x, y) !== owner(x, y + 1) && (x * 2 + y) % 3 !== 0) { for (let k = 0; k < 4; k++) cube('wood', x + k * .25 + .03, 0, y + .97, x + k * .25 + .2, .7 + (k % 2) * .06, y + 1.03, 32, 32, ''); cube('beam', x, .45, y + .96, x + 1, .52, y + 1.04, 32, 32, ''); solids.push([x, y + .92, x + 1, y + 1.08]); }
+      if (at(x + 1, y) === 'yard' && owner(x, y) !== owner(x + 1, y) && (x + y) % 3 !== 0) { for (let k = 0; k < 4; k++) cube(FK, x + .97, 0, y + k * .25 + .03, x + 1.03, .7 + (k % 2) * .06, y + k * .25 + .2, 32, 32, ''); cube(FR, x + .96, .45, y, x + 1.04, .52, y + 1, 32, 32, ''); solids.push([x + .92, y, x + 1.08, y + 1]); }
+      if (at(x, y + 1) === 'yard' && owner(x, y) !== owner(x, y + 1) && (x * 2 + y) % 3 !== 0) { for (let k = 0; k < 4; k++) cube(FK, x + k * .25 + .03, 0, y + .97, x + k * .25 + .2, .7 + (k % 2) * .06, y + 1.03, 32, 32, ''); cube(FR, x, .45, y + .96, x + 1, .52, y + 1.04, 32, 32, ''); solids.push([x, y + .92, x + 1, y + 1.08]); }
     } }
   // street life: barrels and crates against house fronts on the streets, a cart near the gate
   for (const L of lots) if ((L.street === 'street' || L.street === 'main') && r() < .22) {
@@ -1348,8 +1362,10 @@ function buildWorld(spec, day, season, arriveAt) {
   const POOL = 18, SHADOWED = 3, pool = [];
   for (let i = 0; i < POOL; i++) { const pl = new THREE.PointLight(0xffffff, 0, 1, 1.6); if (i < SHADOWED && !day) { pl.castShadow = true; pl.shadow.mapSize.set(512, 512); pl.shadow.bias = -.004; pl.shadow.autoUpdate = false; } scene.add(pl); pool.push(pl); }
   const lit = lights.filter((L) => L.power > 0);
-  if (!day) { const pm = new THREE.MeshBasicMaterial({ map: blob, color: 0xffa850, transparent: true, opacity: .32, blending: THREE.AdditiveBlending, depthWrite: false }); const pg = [];
-    for (const L of lit) { const rad = Math.min(2.6, L.dist * .42); const g = new THREE.PlaneGeometry(rad * 2, rad * 2); g.rotateX(-Math.PI / 2); g.translate(L.x, .02 + hAt(L.x, L.z + .2), L.z + .2); pg.push(g); }
+  if (!day) { const pm = new THREE.MeshBasicMaterial({ map: blob, color: XK ? 0xffffff : 0xffa850, vertexColors: !!XK, transparent: true, opacity: .32, blending: THREE.AdditiveBlending, depthWrite: false }); const pg = [];
+    for (const L of lit) { const rad = Math.min(2.6, L.dist * .42); const g = new THREE.PlaneGeometry(rad * 2, rad * 2); g.rotateX(-Math.PI / 2); g.translate(L.x, .02 + hAt(L.x, L.z + .2), L.z + .2);
+      if (XK) { const c = new THREE.Color(L.color ?? LC), n = g.attributes.position.count, ca = new Float32Array(n * 3); for (let k = 0; k < n; k++) ca.set([c.r, c.g, c.b], k * 3); g.setAttribute('color', new THREE.BufferAttribute(ca, 3)); }   // each pool takes its own lamp's colour in a setting
+      pg.push(g); }
     if (pg.length) { const pool2 = new THREE.Mesh(mergeGeometries(pg), pm); pool2.material.map = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const rg = x.createRadialGradient(32, 32, 2, 32, 32, 32); rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(.5, 'rgba(255,255,255,.4)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = rg; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })(); scene.add(pool2); } }
   const assign = (px, pz) => {
     const near = lit.map((L) => ({ L, d: Math.hypot(L.x - px, L.z - pz) })).filter((o) => o.d < 16).sort((a, b) => a.d - b.d);

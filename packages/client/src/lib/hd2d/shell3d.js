@@ -186,13 +186,15 @@ export function buildShell(b, pl, X) {
 // a market cross: stepped base, shaft and head (no inside)
 export function buildCross(b, X) {
   const { cube, geo, THREE, solids } = X, cx = b.x0 + b.W / 2, cz = b.y0 + b.H / 2;
-  for (let k = 0; k < 3; k++) { const r = 1 - k * .25; cube('ashlar', cx - r, k * .18, cz - r, cx + r, (k + 1) * .18, cz + r, 64, 64, 'b'); }
-  const k = X.kitName;   // the square's mark in a setting: a clock post, a neon pylon, a light obelisk, a salvage totem, a stone lantern
+  const k = X.kitName;
+  if (!k || k === 'eastern') for (let s2 = 0; s2 < 3; s2++) { const r = 1 - s2 * .25; cube('ashlar', cx - r, s2 * .18, cz - r, cx + r, (s2 + 1) * .18, cz + r, 64, 64, 'b'); }
+  else { cube('stone', cx - .7, 0, cz - .7, cx + .7, .54, cz + .7, 32, 32, 'b'); cube('parapet', cx - .75, .5, cz - .75, cx + .75, .56, cz + .75, 32, 32, ''); }   // a plain plinth: the stepped market-cross base is a medieval thing   // the square's mark in a setting: a clock post, a neon pylon, a light obelisk, a salvage totem, a stone lantern
   if (k === 'modern') { cube('iron', cx - .08, .54, cz - .08, cx + .08, 2.9, cz + .08, 16, 16, ''); cube('iron', cx - .34, 2.9, cz - .14, cx + .34, 3.55, cz + .14, 16, 16, '');
     cube('plaster_white', cx - .3, 2.95, cz - .15, cx + .3, 3.5, cz + .15, 32, 32, ''); cube('iron', cx - .02, 3.2, cz + .15, cx + .02, 3.42, cz + .16, 16, 16, ''); cube('iron', cx - .02, 3.2, cz - .16, cx + .02, 3.42, cz - .15, 16, 16, ''); }
   else if (k === 'cyber') { cube('ashlar_dark', cx - .2, .54, cz - .2, cx + .2, 3.6, cz + .2, 64, 64, 'b'); for (const [dx, dz] of [[-.21, -.21], [.17, -.21], [-.21, .17], [.17, .17]]) cube('neon_cloth_teal', cx + dx, .7, cz + dz, cx + dx + .04, 3.5, cz + dz + .04, 16, 16, '');
     cube('iron', cx - .3, 3.6, cz - .3, cx + .3, 3.74, cz + .3, 16, 16, ''); cube('neon_cloth_red', cx - .31, 3.64, cz - .31, cx + .31, 3.68, cz + .31, 16, 16, ''); X.addLight?.(cx, 3.2, cz, X.day ? 0 : 3.5, 7, 0x40e8ff, 2); }
-  else if (k === 'space') { cube('ashlar', cx - .22, .54, cz - .22, cx + .22, 3.2, cz + .22, 64, 64, 'b'); cube('lamp', cx - .12, 3.2, cz - .12, cx + .12, 3.9, cz + .12, 16, 16, ''); X.addLight?.(cx, 3.4, cz, X.day ? 0 : 3.5, 7, 0xc8ecff, 2); }
+  else if (k === 'space') { const { THREE: T3 } = X, M4 = (y) => new T3.Matrix4().makeTranslation(cx, y, cz);   // a holo beacon: a slim mast with lit rings and a glowing core
+    X.geo('iron', new T3.CylinderGeometry(.06, .1, 3.4, 8), M4(.54 + 1.7)); for (const y of [1.4, 2.2, 3.0]) X.geo('lamp', new T3.TorusGeometry(.3 - y * .05, .03, 4, 16).rotateX(Math.PI / 2), M4(y)); X.geo('cloth_teal', new T3.SphereGeometry(.2, 12, 8), M4(4.05)); X.geo('glass', new T3.SphereGeometry(.3, 12, 8), M4(4.05)); X.addLight?.(cx, 3.4, cz, X.day ? 0 : 3.5, 7, 0xc8ecff, 2); }
   else if (k === 'scrap') { cube('iron', cx - .08, .54, cz - .08, cx + .08, 3.4, cz + .08, 16, 16, ''); for (const [y, dx, w] of [[2.9, .1, .9], [2.5, -.95, .85], [2.1, .1, .7]]) cube(y > 2.6 ? 'cloth_ochre' : 'plaster_cream', cx + dx, y, cz - .03, cx + dx + w, y + .26, cz + .03, 32, 32, '');
     cube('lamp', cx - .1, 3.4, cz - .1, cx + .1, 3.55, cz + .1, 16, 16, ''); }
   else if (k === 'eastern') { cube('stone', cx - .12, .54, cz - .12, cx + .12, 1.6, cz + .12, 32, 32, ''); cube('stone', cx - .38, 1.6, cz - .38, cx + .38, 1.75, cz + .38, 32, 32, '');

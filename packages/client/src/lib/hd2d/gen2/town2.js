@@ -302,7 +302,7 @@ export function generate(spec) {
       for (const [a, b, l, rr] of bands) for (let y = a; y <= b; y++) for (let x = l; x <= rr; x++) if (!isWater(k[I(x, y)]) && k[I(x, y)] !== K.BEACH) In[I(x, y)] = 1; }
     if (old) { // the old town: only the core round the market cross stays inside the ring (an oval about half the town's span)
       let x0 = 1e4, x1 = -1, y0 = 1e4, y1 = -1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (In[I(x, y)]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-      const [ccx, ccy] = P.cross, rx = Math.max(7, (x1 - x0) * .3), ry = Math.max(6, (y1 - y0) * .28);
+      const [ccx, ccy] = P.cross, rx = Math.max(7, (x1 - x0) * .2), ry = Math.max(6, (y1 - y0) * .2);
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = I(x, y); if (In[i] && Math.max(Math.abs(x - ccx) / rx, Math.abs(y - ccy) / ry) > 1) In[i] = 0; } }
     // a building outside that stands hard against the line (within two cells) is taken inside: the wall never squeezes past its door
     for (let pass = 0; pass < 2; pass++) for (const b of B) { const bx = b.box; let near = false, all = true;
