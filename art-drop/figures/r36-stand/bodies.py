@@ -362,6 +362,11 @@ def load_sheet(path, name, strip_prop=False):
         cloth = np.isin(mat, (3, 4, 5, 6, 7, 8))
         thick = ndi.binary_opening(cloth, np.ones((2*S+1, 2*S+1)))
         thin = cloth & ~ndi.binary_dilation(thick, np.ones((3, 3))) & zone
+        # a sliver climbs the neck: pieces lying wholly below the pivot are a small drawn collar, not a sliver (owner pin
+        # r45, gnome-g1 front: its white collar and the vest's shoulder tops were dropped and filled in as bare chest)
+        lab_t, n_t = ndi.label(thin, structure=np.ones((3, 3)))
+        for j in range(1, n_t+1):
+            if yy[lab_t == j].min() > p: thin[lab_t == j] = False
         if thin.any():
             sk = ndi.binary_dilation(mat == 1, np.ones((3, 3)), iterations=S)
             mat[thin & sk] = 1; tone[thin & sk] = 1; mat[thin & ~sk] = 0

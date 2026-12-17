@@ -317,6 +317,28 @@ def _vest_reclass():
             if not len(belt): continue
             z = c[0][:belt[0]]; z[z == src] = dst
 _vest_reclass()
+# owner pin r45 (gnome-g1 front 'clothes missing pixels'): the waistcoat's salmon shoulder highlights were read as skin and
+# showed as bare patches on the vest tops. Skin pieces near the shoulders walled in by the vest (cloth and its outline,
+# no air, no neck/arm skin) are vest in its light tone
+VEST_SKIN = ('gnome-g1',)
+def _vest_skin():
+    from scipy import ndimage as ndi
+    S_ = bodies.S
+    for (o, s), cells in B.items():
+        if o not in VEST_SKIN: continue
+        mn = meta_name(o, s)
+        if mn not in bodies.META: continue
+        for i, c in enumerate(cells):
+            px, py = bodies.META[mn][i][:2]; y = py-bodies.YTOP
+            m, t = c[0], c[1]
+            lab, n = ndi.label(m == 1, structure=np.ones((3, 3)))
+            for j in range(1, n+1):
+                cj = lab == j; ys = np.nonzero(cj.any(1))[0]
+                if cj.sum() > 24*S_*S_ or ys.min() < y or ys.max() > y+14*S_: continue
+                ring = ndi.binary_dilation(cj, np.ones((3, 3))) & ~cj; v = m[ring]
+                if (v == 0).any() or (v == 1).any() or not np.isin(v, (3, 4)).any(): continue
+                k = np.bincount(v[np.isin(v, (3, 4))]).argmax(); m[cj] = k; t[cj] = 2
+_vest_skin()
 CH = {
  'a': dict(head='h1', o='o1', p=pal('#dfa878', '#33457f', '#2f6e68', '#4a4352', '#c9562e', lea='#6b4630'), eye=(60, 150, 90)),
  'b': dict(head='h2', o='o2', p=pal('#9a5f3a', '#cfc9d6', '#6a3f7d', '#3a3a4e', '#d1a038', lea='#5a3d2c'), eye=(70, 130, 210)),
@@ -335,7 +357,7 @@ TALL_NECK = 2      # art px (pin r41 'taller bodies still have something weird g
                    # drawn collars still sit ~2 art px below the head pivot, so the bare neck read long and thin: the head sits this much lower and
                    # the shins grow by as much, so the figure keeps its height (earlier, pin r39: 'increase leg length instead')
 SHORT_NECK = 2     # art px (same pin, short bodies): the neck read ~2 art px long there too: the head sits this much lower (no leg change)
-NECK_DROP = {'curvy-e2': 2}  # art px (pin r43 'giraffe neck'): the elf robe's steep shoulders and low bow leave a long bare neck: head sits lower, all views
+NECK_DROP = {'curvy-e2': 2, 'k1': 1, 'k2': 1}   # k1/k2: pin r45 'the children all have giraffe necks'  # art px (pin r43 'giraffe neck'): the elf robe's steep shoulders and low bow leave a long bare neck: head sits lower, all views
 SIDE_DROP = {'slim-o5': 2, 'gnome-g1': 2, 'slim-o1': 2}   # QC16 #12 / #24: gnome-g1 and slim-o1 profile necks long too   # art px (pins r41 on slim-o5, 'neck/chest area STILL looks messed up'): in profile the slim robe starts
                    # ~2 art px lower under the jaw than the standard o5's, a long bare neck with a pale band at its base: head lower there
 SEAT_SIDE_DROP = {'seat-o3': 5, 'seat-o4': 4} # art px (pins r41 'wheelchair users necks are weird'): seated SIDE views showed several art px more bare neck
@@ -383,7 +405,34 @@ def get(c, s, i, breath=0, blink=False):
     if k['o'].startswith('seat-') and s == 'stand' and d == 'side': cell = feet_up(cell, SEAT_FEET_UP*bodies.S)
     img = bodies.figure(cell, npx, H[k['head']], d, k['p'], k['eye'], sw, breath, blink, [P[s][i] for P in k.get('props', ()) if s in P])
     img = longer_legs(img, TALL_NECK*bodies.S) if tall else img
+    img = _collar_slits(img, npx)
     return _white_specks(img) if (k['o'], s, i) in WHITE_SPECK else img
+# QC r45: with real collars kept (pin r45), the collar's top and the jaw / hair above it left see-through slits of 1-2 art
+# px (backdrop between collar and chin, across the nape). Near the neck, empty pixels with figure right above AND below
+# (within 2 art px, inside the outline) or right left AND right (within 1 art px) take the darkest colour beside them: an outline seam
+def _collar_slits(img, npx):
+    S_ = bodies.S; H_, W_ = img.shape[:2]
+    y0, y1 = max(1, npx[1]-4*S_), min(H_-1, npx[1]+10*S_); x0, x1 = max(1, npx[0]-12*S_), min(W_-1, npx[0]+12*S_)
+    out = img.copy()
+    for _ in range(2):
+        fg = out[..., 3] > 0
+        def near(dy, dx, n):
+            m = np.zeros_like(fg)
+            for k in range(1, n+1): m |= np.roll(fg, (dy*k, dx*k), (0, 1))
+            return m
+        gap = ~fg & near(1, 0, 2*S_) & near(-1, 0, 2*S_)
+        gap[:, :max(0, npx[0]-5*S_)] = False; gap[:, npx[0]+5*S_+1:] = False      # across the neck column only
+        from scipy import ndimage as ndi
+        hl, nh = ndi.label(ndi.binary_fill_holes(fg) & ~fg)                      # and small closed holes near it
+        for j in range(1, nh+1):
+            if (hl == j).sum() <= 4*S_*S_: gap |= hl == j
+        win = np.zeros_like(fg); win[y0:y1, x0:x1] = True; gap &= win
+        if not gap.any(): break
+        ys, xs = np.nonzero(gap); src = out.copy()
+        for y, x in zip(ys, xs):
+            nb = src[y-1:y+2, x-1:x+2].reshape(-1, 4); nb = nb[nb[:, 3] > 0]
+            if len(nb): out[y, x] = nb[nb[:, :3].sum(1).argmin()]
+    return out
 # QC17 (tall-o2 front: a 2-px white fleck on each shoulder edge): the composed figure lights a short run of the coat's
 # outline white. White specks of at most 2 art px take the darkest colour beside them (the outline they sit in)
 WHITE_SPECK = {('tall-o2', 'stand', 0)}
