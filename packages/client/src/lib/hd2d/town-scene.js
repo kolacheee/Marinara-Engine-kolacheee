@@ -461,6 +461,7 @@ function buildWorld(spec, day, season, arriveAt) {
       // string course over the stone ground floor
       if (i === 0 && st > 1) lbox('stone', -.02, -j - .06, y1 - .08, W + .02, D, y1 + .02, 32, 32, 'b');
     });
+    if (XK?.hab) for (const [ca, cd] of [[0, -jet], [W, -jet], [0, D], [W, D]]) { const [x, z] = toW(ca, cd); geo(wallK, new THREE.CylinderGeometry(.17, .17, eave, 10), new THREE.Matrix4().makeTranslation(x, eave / 2, z)); }   // hab modules: rounded corners
     // plinth with a lit top
     lbox('stone', -.02, -.05, 0, W + .02, D + .02, .16, 32, 32, 'b');
     { const [xa, za] = toW(0, -jet), [xb, zb] = toW(W, D); const x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), z0 = Math.min(za, zb), z1 = Math.max(za, zb); quad('floor', V(x0, .3, z1), V(x1, .3, z1), V(x1, .3, z0), V(x0, .3, z0), 128, 128); }
@@ -470,6 +471,11 @@ function buildWorld(spec, day, season, arriveAt) {
       const out = face === 'f' ? -jj : D, s = face === 'f' ? -1 : 1, o = out + s * .002;
       const dO = (v) => out + s * v; // depth outward from the wall
       const g0 = (quiet ? !day && L.id % 2 && fate !== 'empty' : litWin()) ? 'glass_lit' : 'glass', g = XK?.paper ? (g0 === 'glass_lit' ? 'shoji_lit' : 'shoji') : g0;
+      if (XK?.hab) { // a hab module's porthole: a round pane in a thick ring
+        const r0 = Math.min(w, h) * .46, cy = y0 + h / 2, [px, pz] = toW(a, out), [qx, qz] = toW(a, out + s), yaw = Math.atan2(qx - px, qz - pz), at2 = (dz) => toW(a, out + s * dz);
+        { const [x, z] = at2(.012); geo(g, new THREE.CylinderGeometry(r0, r0, .02, 14), new THREE.Matrix4().makeRotationY(yaw).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)).setPosition(x, cy, z)); }
+        { const [x, z] = at2(.03); geo('iron', new THREE.TorusGeometry(r0 + .035, .045, 4, 14), new THREE.Matrix4().makeRotationY(yaw).setPosition(x, cy, z)); }
+        return; }
       lbox(g, a - w / 2, Math.min(o, dO(.01)), y0, a + w / 2, Math.max(o, dO(.01)), y0 + h, 16, 16, '');
       lbox('wood', a - w / 2 - .06, Math.min(out, dO(.05)), y0 - .02, a - w / 2, Math.max(out, dO(.05)), y0 + h + .02, 32, 32, '');
       lbox('wood', a + w / 2, Math.min(out, dO(.05)), y0 - .02, a + w / 2 + .06, Math.max(out, dO(.05)), y0 + h + .02, 32, 32, '');
@@ -520,7 +526,9 @@ function buildWorld(spec, day, season, arriveAt) {
           for (const c of [-.22, .22]) lbox('iron', a + c - .02, -.13, 2.08, a + c + .02, 0, 2.14, 16, 16, ''); });
         lbox('door', a - hw, -.03, .16, a + hw, 0, 1.45, 32, 32, ''); lbox('stone', a - hw - .1, -.08, .16, a - hw, 0, 1.55, 32, 32, ''); lbox('stone', a + hw, -.08, .16, a + hw + .1, 0, 1.55, 32, 32, '');
         lbox('stone', a - hw - .1, -.08, 1.45, a + hw + .1, 0, 1.58, 32, 32, ''); lbox('stone', a - hw - .14, -.32, 0, a + hw + .14, 0, .1, 32, 32, '');   // jambs, lintel, step
-        lbox('iron', a + .18, -.06, .75, a + .24, -.03, .82, 16, 16, ''); };
+        lbox('iron', a + .18, -.06, .75, a + .24, -.03, .82, 16, 16, '');
+        if (XK?.hab) { lbox('iron', a - hw - .16, -.12, .16, a - hw - .04, -.02, 1.62, 16, 16, ''); lbox('iron', a + hw + .04, -.12, .16, a + hw + .16, -.02, 1.62, 16, 16, ''); lbox('cloth_ochre', a - hw - .16, -.13, 1.58, a + hw + .16, -.03, 1.7, 16, 16, '');
+          lbox('dark', a - .012, -.04, .16, a + .012, -.03, 1.45, 16, 16, ''); lbox('lamp', a - .08, -.15, 1.72, a + .08, -.05, 1.8, 16, 16, ''); } };
       if (isShop) {
         // a two-bay shop keeps a door beside its window: established shops are walked into, the door never stands behind the counter
         const mir = !frontOK(W >= 3 ? W - .55 : W - .5) && frontOK(W >= 3 ? .55 : .5);   // door end faces the next lot: mirror, door on the street end
@@ -583,7 +591,25 @@ function buildWorld(spec, day, season, arriveAt) {
     const oh = .24, ohL = cellOut(0, D / 2, 'l') ? .14 : 0, ohR = cellOut(W, D / 2, 'r') ? .14 : 0;
     const roofTex = (k) => snow ? 'roof_snow' : k;
     const front = -topJ;
-    if (XK && XK.roof === 'flat') {
+    if (XK?.hab) {
+      // a hab module: a barrel vault ribbed every bay (domes on the small ones), end caps in the wall panel, a mast on some
+      const span = D - front, rr = span / 2, md = front + rr, sq = .72, rk2 = snow ? 'roof_snow' : 'roof_flat', [ox, oz] = toW(0, 0), [ux, uz] = toW(1, 0), ax = ux - ox, az = uz - oz;
+      lbox('parapet', -.02, front, eave - .02, W + .02, D, eave + .05, 32, 32, '');
+      if (W <= 2.2 && span <= 2.4) { const rd = Math.min(W, span) / 2 * .96, [x, z] = toW(W / 2, md);
+        geo(rk2, new THREE.SphereGeometry(rd, 16, 7, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .8, 1), new THREE.Matrix4().makeTranslation(x, eave + .05, z));
+        geo('iron', new THREE.TorusGeometry(rd + .01, .04, 4, 16).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(x, eave + .07, z));
+        geo('glass', new THREE.SphereGeometry(rd * .32, 10, 4, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.Matrix4().makeTranslation(x, eave + .05 + rd * .8 - .04, z));
+        houseInfo.push({ id: L.id, top: eave + rd * .8 + .1 });
+      } else {
+        const th = Math.atan2(-az, ax), [cx, cz] = toW(W / 2, md);
+        geo(rk2, new THREE.CylinderGeometry(rr, rr, W + .1, 18, 1, true, 0, Math.PI).rotateZ(Math.PI / 2).scale(1, sq, 1), new THREE.Matrix4().makeRotationY(th).setPosition(cx, eave + .05, cz));
+        for (const [ea, sg] of [[-.05, -1], [W + .05, 1]]) { const [x, z] = toW(ea, md), phi = Math.atan2(sg * ax, sg * az); geo(wallK, new THREE.CircleGeometry(rr, 18, 0, Math.PI).scale(1, sq, 1), new THREE.Matrix4().makeRotationY(phi).setPosition(x, eave + .05, z)); }
+        const nR = Math.max(2, Math.round(W / .9)); for (let k = 0; k <= nR; k++) { const [x, z] = toW(-.03 + k * (W + .06) / nR, md); geo('iron', new THREE.TorusGeometry(rr + .015, .035, 4, 18, Math.PI).scale(1, sq, 1), new THREE.Matrix4().makeRotationY(Math.atan2(ax, az)).setPosition(x, eave + .05, z)); }
+        if (r() < .5) { const [x, z] = toW(W * .5, md); geo('lamp', new THREE.BoxGeometry(.12, .06, .12), new THREE.Matrix4().makeTranslation(x, eave + .05 + rr * sq + .01, z)); }
+        houseInfo.push({ id: L.id, top: eave + rr * sq + .1 });
+      }
+      if (r() < .35) group(() => { const va = r() < .5 ? .25 : W - .25, vd = D - .25; lbox('iron', va - .03, vd - .03, eave, va + .03, vd + .03, eave + 1.3, 16, 16, ''); lbox('lamp', va - .05, vd - .05, eave + 1.3, va + .05, vd + .05, eave + 1.38, 16, 16, ''); lbox('iron', va - .25, vd - .01, eave + 1.0, va + .25, vd + .01, eave + 1.03, 16, 16, ''); });
+    } else if (XK && XK.roof === 'flat') {
       // a flat roof behind a parapet, with roof plant: an air-conditioning box, a vent stack, a water tank on the bigger ones
       const ph = .3, pt = .1, rk2 = snow ? 'roof_snow' : 'roof_flat';
       lbox(rk2, 0, front, eave - .02, W, D, eave + .03, 64, 64, '');

@@ -92,7 +92,7 @@ const KITS = {
       plant: pmat(0x5a5e68, { rough: .4, metal: .3 }), plantD: pmat(0x30323a, { rough: .45 }), fl_r: pmat(0xff2a80, { emissive: 0xff2a80, ei: 1.5 }), fl_y: pmat(0x40e8ff, { emissive: 0x40e8ff, ei: 1.5 }) }),
   },
   space: {
-    roof: 'flat', timber: false, jetty: false, shutters: false, dormers: false, chimney: 'plant', ale: false, flowers: false, cellar: false, stele: true, solar: true, noWash: true, lampC: 0xd8f0ff,
+    roof: 'flat', timber: false, jetty: false, shutters: false, dormers: false, chimney: 'plant', ale: false, flowers: false, cellar: false, stele: true, solar: true, hab: true, noWash: true, lampC: 0xd8f0ff,
     gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', road: 'cobble', lot: 'pave', works: 'pave' },
     ground: () => ({ setts: tmat(G.deck('#8a929c', '#828a94', '#5a626c'), { rough: .5, metal: .15 }), cobble: tmat(G.deck('#9aa2ac', '#929aa4', '#6a727c'), { rough: .5, metal: .15 }),
       pave: tmat(G.slabs('#c4ccd4', '#b8c0c8', '#8a929c', 32)), path: tmat(G.slabs('#aab2bc', '#a0a8b2', '#7a828c', 32)), dirt: tmat(G.broken('#8a7e74', '#7e7268', '#6a6058')) }),
