@@ -101,7 +101,8 @@ void main() {
 const TEXDIM = { stained: [32, 32], roof_snow: [48, 40], plaster_cream: [128, 128], plaster_ochre: [128, 128], plaster_rose: [128, 128], plaster_white: [128, 128], roof_terra: [48, 40], roof_brown: [48, 40], ridge_terra: [48, 40], ridge_brown: [48, 40] };
 function Buckets() {
   const B = {};
-  let grp = null, lift = null; const add = (key, geo) => { if (lift !== null) geo.userData.dy = lift; (B[key] = B[key] || []).push(geo); if (grp) grp.push(geo); };
+  let grp = null, lift = null; const add = (key, geo) => {   // a NaN texture coordinate (a bad size passed by a caller) blacks out the whole frame through the post passes: zero it
+    const ua = geo.attributes.uv?.array; if (ua && ua.some((v) => !Number.isFinite(v))) { for (let i = 0; i < ua.length; i++) if (!Number.isFinite(ua[i])) ua[i] = 0; } if (lift !== null) geo.userData.dy = lift; (B[key] = B[key] || []).push(geo); if (grp) grp.push(geo); };
   // everything built inside fn vanishes from the see-through cut as one piece (lamp posts, signs, banners, chimneys)
   const group = (fn) => { const prev = grp; grp = []; fn(); const gs = grp; grp = prev; const bb = new THREE.Box3(); for (const g of gs) { g.computeBoundingBox(); bb.union(g.boundingBox); }
     const c = bb.getCenter(new THREE.Vector3()), r = bb.getSize(new THREE.Vector3()).length() / 2; for (const g of gs) g.userData.anc = [c.x, c.y, c.z, r]; for (const g of gs) g.userData.whole = true; if (prev) prev.push(...gs); };
@@ -115,9 +116,9 @@ function Buckets() {
     for (const p of A) { pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z); const d = new THREE.Vector3().subVectors(p, p0); uv.push(uo + d.dot(ua) * 32 / tw, vo + d.dot(va) * 32 / th); }
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     add(key, g); };
-  // a 3- or 4-corner face turned to face the point `toward`
+  // a 3- or 4-corner face turned to face the point `toward` (turned round keeping its first corner, so a quad whose top edge closed to a point keeps a real first edge)
   const quadF = (key, pts, toward) => { const [a, b, c] = pts, n = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a)), m = pts.reduce((q, p) => q.add(p), new THREE.Vector3()).multiplyScalar(1 / pts.length);
-    const ps = n.dot(new THREE.Vector3().subVectors(toward, m)) < 0 ? [...pts].reverse() : pts; if (ps.length === 3) tri(key, ps[0], ps[1], ps[2], 32, 32); else quad(key, ps[0], ps[1], ps[2], ps[3], 32, 32); };
+    const ps = n.dot(new THREE.Vector3().subVectors(toward, m)) < 0 ? [pts[0], ...pts.slice(1).reverse()] : pts; if (ps.length === 3) tri(key, ps[0], ps[1], ps[2], 32, 32); else quad(key, ps[0], ps[1], ps[2], ps[3], 32, 32); };
   const tri = (key, p0, p1, p2, tw = 64, th = 64, uo = 0, vo = 0) => {
     const dim = TEXDIM[key.split('#')[0]]; if (dim) { tw = dim[0]; th = dim[1]; }
     const g = new THREE.BufferGeometry(), ua = new THREE.Vector3().subVectors(p1, p0).normalize(), e2 = new THREE.Vector3().subVectors(p2, p0);
@@ -335,7 +336,13 @@ function buildWorld(spec, day, season, arriveAt) {
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'bridge') continue;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = at(x + dx, y + dy); if (!WATERK.has(n)) continue; const big = n === 'river';
       const [x0, z0, x1, z1] = dx > 0 ? [x + .86, y, x + 1, y + 1] : dx < 0 ? [x, y, x + .14, y + 1] : dy > 0 ? [x, y + .86, x + 1, y + 1] : [x, y, x + 1, y + .14];
-      if (big) { cube('ashlar', x0, 0, z0, x1, .62, z1, 64, 64, 'b'); cube('stone', x0 - .02, .62, z0 - .02, x1 + .02, .7, z1 + .02, 32, 32, 'b'); }
+      const along = dy !== 0 ? 'x' : 'z', post = (t, k, w, h, y0 = 0) => { const px = along === 'x' ? x + t : (x0 + x1) / 2, pz = along === 'z' ? y + t : (z0 + z1) / 2; cube(k, px - w, y0, pz - w, px + w, y0 + h, pz + w, 16, 16, ''); };
+      if (XK?.name === 'modern') { cube('parapet', x0, 0, z0, x1, .45, z1, 32, 32, 'b'); for (const t of [.25, .75]) post(t, 'iron', .02, .35, .45); cube('iron', x0, .78, z0, x1, .82, z1, 16, 16, ''); }   // a concrete upstand with a steel handrail
+      else if (XK?.name === 'cyber') { cube('iron', x0, 0, z0, x1, .7, z1, 16, 16, 'b'); cube('dark', x0 + .02, .1, z0 + .02, x1 - .02, .6, z1 - .02, 16, 16, ''); cube('neon_cloth_teal', x0 - .005, .64, z0 - .005, x1 + .005, .68, z1 + .005, 16, 16, ''); }   // a steel barrier with a neon lip
+      else if (XK?.name === 'space') { for (const t of [.05, .5, .95]) post(t, 'iron', .025, .75); cube('glass', x0 + .03, .12, z0 + .03, x1 - .03, .7, z1 - .03, 16, 16, ''); cube('lamp', x0, .73, z0, x1, .77, z1, 16, 16, ''); }   // glass panes on slim posts, a light strip on top
+      else if (XK?.name === 'scrap') { post(.15, 'iron', .04, .7); post(.85, 'iron', .04, .7); cube(((x + y) & 1) ? 'roof_terra' : 'ashlar', x0 + .02, .12, z0 + .02, x1 - .02, .62, z1 - .02, 32, 32, ''); }   // odd sheets wired between posts
+      else if (XK?.paper) { if (big) cube('ashlar', x0, 0, z0, x1, .3, z1, 64, 64, 'b'); for (const t of [.1, .9]) { post(t, 'cloth_red', .05, .72); post(t, 'stone', .07, .08, .72); } cube('cloth_red', x0 + .02, .55, z0 + .02, x1 - .02, .62, z1 - .02, 16, 16, ''); cube('cloth_red', x0 + .03, .3, z0 + .03, x1 - .03, .34, z1 - .03, 16, 16, ''); }   // a red-lacquered balustrade
+      else if (big) { cube('ashlar', x0, 0, z0, x1, .62, z1, 64, 64, 'b'); cube('stone', x0 - .02, .62, z0 - .02, x1 + .02, .7, z1 + .02, 32, 32, 'b'); }
       else { cube('wood', x0 + (dy ? 0 : .03), .5, z0 + (dx ? 0 : .03), x1 - (dy ? 0 : .03), .58, z1 - (dx ? 0 : .03), 32, 32, ''); for (const t of [.1, .9]) { const px = dy ? x + t : (x0 + x1) / 2, pz = dx ? y + t : (z0 + z1) / 2; cube('beam', px - .04, 0, pz - .04, px + .04, .62, pz + .04, 32, 32, ''); } }
       solids.push([x0, z0, x1, z1]); } }
   // pier posts and bollards
@@ -390,8 +397,14 @@ function buildWorld(spec, day, season, arriveAt) {
   // alehouses: about one drink-house per 187 people (1577 survey), the inn being one of them; ordinary houses on ordinary streets, from their own random stream
   const rA = rngOf(seed * 53 + 11), aleN = Math.max(1, Math.floor(lots.length * 4.5 / 187) - 1);
   const aleLots = new Set(lots.filter((L) => L !== innLot && !dropLot.has(L.id) && ['common', 'poor', 'craft'].includes(L.dist) && L.street !== 'square').map((L) => [rA(), L]).sort((a, b) => a[0] - b[0]).slice(0, aleN).map((q) => q[1].id));
+  // the setting's structures take a few plain lots of their own (a water tower, a mast, a pagoda), spread over the town, off the square and main street
+  const SITES = []; if (XK) { const rT = rngOf(seed * 13 + 4441), want = 1 + (P.rank | 0), mine = new Set([...(CH?.owned || [])]);
+    const cands = lots.filter((L) => L !== innLot && !dropLot.has(L.id) && !aleLots.has(L.id) && !mine.has(L.plot ?? L.id) && L.w >= 2 && L.d >= 2 && L.w * L.d >= 6 && L.street !== 'square' && L.street !== 'main' && ['ware', 'poor', 'cottage', 'common', 'craft'].includes(L.dist) && L.y + L.d < MH - 4)
+      .map((L) => [rT(), L]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);
+    for (const L of cands) { if (SITES.length >= want) break; if (SITES.some((o) => Math.hypot(o.x - L.x, o.y - L.y) < 12)) continue; SITES.push(L); } }
+  const siteIds = new Set(SITES.map((L) => L.id));
   for (const L of lots) {
-    if (dropLot.has(L.id)) continue;
+    if (dropLot.has(L.id) || siteIds.has(L.id)) continue;
     Bk.setLift(lotPlat[L.id]);
     // each house draws from its own stream (fork): a house burned or left empty leaves every other house as it was
     const r = rngOf(seed * 977 + ((L.plot ?? L.id) + 1) * 7919), ri = (a, b) => a + Math.floor(r() * (b - a + 1)), pick = (a) => a[Math.floor(r() * a.length)];
@@ -599,7 +612,7 @@ function buildWorld(spec, day, season, arriveAt) {
         group(() => { const sa = dA + 1.6 < W ? dA + 1.6 : .15; lbox('iron', sa - .02, -1.0, 2.25, sa + .02, 0, 2.3, 16, 16, ''); lbox('iron', sa - .02, -.5, 1.85, sa + .02, -.02, 1.89, 16, 16, '');
         lbox('wood', sa - .045, -.95, 1.55, sa + .045, -.4, 2.12, 32, 32, ''); lbox('cloth_red', sa - .05, -.9, 1.6, sa + .05, -.45, 2.07, 32, 32, ''); lbox('gold', sa - .06, -.76, 1.72, sa + .06, -.58, 1.95, 16, 16, ''); });
         // bench and barrels by the door
-        lbox('wood', dA - 2.0, -.5, .32, dA - .9, -.2, .38, 32, 32, ''); for (const ba of [dA - 1.95, dA - .95]) lbox('wood', ba, -.48, 0, ba + .06, -.22, .32, 32, '');
+        lbox('wood', dA - 2.0, -.5, .32, dA - .9, -.2, .38, 32, 32, ''); for (const ba of [dA - 1.95, dA - .95]) lbox('wood', ba, -.48, 0, ba + .06, -.22, .32, 32, 32, '');
         { const [bx0, bz0] = toW(dA - 2.0, -.5), [bx1, bz1] = toW(dA - .9, -.2); solids.push([Math.min(bx0, bx1), Math.min(bz0, bz1), Math.max(bx0, bx1), Math.max(bz0, bz1)]); }
         houseInfo.push({ inn: P3(dA, -.6, 0) });
       } else {
@@ -891,6 +904,15 @@ function buildWorld(spec, day, season, arriveAt) {
         if ((outer === 'w' || outer === 'e') && n % 4 === 1) { const fx = outer === 'w' ? x + 1 : x; cube(WK, Math.min(fx, fx + (outer === 'w' ? .02 : -.02)), .5, y + .3, Math.max(fx, fx + (outer === 'w' ? .02 : -.02)), 1.3, y + .9, 64, 64, ''); } } }
     // towers: round with conical roofs, standing a little proud of the wall so the lane behind stays open
     for (const T of P.towers) { const cx = T.x + .5 + T.ox * .4, cz = T.y + .5 + T.oy * .4, R = 1.25, H = 4.6;
+      if (XK?.paper || XK?.name === 'scrap') {   // eastern: a square plastered bastion under a swept hipped roof; scrap: a lookout of sheet panels on a girder frame
+        const w = R * .95; if (XK.paper) { cube('ashlar', cx - w, 0, cz - w, cx + w, H, cz + w, 64, 64, 'b'); cube('beam', cx - w - .05, H - .25, cz - w - .05, cx + w + .05, H, cz + w + .05, 32, 32, '');
+          const e = w + .5, ey = H + .05, E = [V(cx - e, ey, cz - e), V(cx + e, ey, cz - e), V(cx + e, ey, cz + e), V(cx - e, ey, cz + e)], T0 = V(cx, ey + 1.5, cz);
+          for (let q = 0; q < 4; q++) sweptSlope((p0, p1, p2, p3) => { quadF(snow ? 'roof_snow' : 'roof_slate', [p0, p1, p2, p3], p0.clone().add(p1).multiplyScalar(.5).sub(V(cx, ey - 2, cz)).multiplyScalar(5).add(V(cx, ey, cz))); quadF('beam', [p0, p1, p2, p3].map((p) => p.clone().setY(p.y - .03)), V(cx, -9, cz)); }, E[q], E[(q + 1) % 4], T0, T0, { vw: .15, lift: .35 });
+          geo('gold', new THREE.SphereGeometry(.1, 8, 6), new THREE.Matrix4().makeTranslation(cx, ey + 1.6, cz)); for (const sg of [-1, 1]) cube('dark', cx - .12, 2.3, cz + sg * w - .02, cx + .12, 2.9, cz + sg * w + .02, 16, 16, ''); }
+        else { for (const [dx, dz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) cube('iron', cx + dx * w - .08, 0, cz + dz * w - .08, cx + dx * w + .08, H + 1.2, cz + dz * w + .08, 16, 16, '');
+          for (let yy = 0; yy < H - .2; yy += .9) for (const sg of [-1, 1]) { cube(((yy * 10 | 0) + sg) % 3 ? 'ashlar' : 'roof_terra', cx - w, yy, cz + sg * w - .03, cx + w, yy + .86, cz + sg * w + .03, 32, 32, ''); cube(((yy * 10 | 0) - sg) % 3 ? 'ashlar_dark' : 'roof_terra', cx + sg * w - .03, yy, cz - w, cx + sg * w + .03, yy + .86, cz + w, 32, 32, ''); }
+          cube('wood', cx - w - .2, H, cz - w - .2, cx + w + .2, H + .1, cz + w + .2, 32, 32, ''); quadF('roof_terra', [V(cx - w - .3, H + 1.2, cz + w + .3), V(cx + w + .3, H + 1.2, cz + w + .3), V(cx + w + .3, H + 1.5, cz - w - .3), V(cx - w - .3, H + 1.5, cz - w - .3)], V(cx, 99, cz)); }
+        for (let y = T.y - 2; y <= T.y + 2; y++) for (let x = T.x - 2; x <= T.x + 2; x++) if (Math.abs(x + .5 - cx) < w && Math.abs(y + .5 - cz) < w) blockedCell.add(I(x, y)); solids.push([cx - w, cz - w, cx + w, cz + w]); continue; }
       const cyl = new THREE.CylinderGeometry(R, R + .08, H, 14, 1, true); const uv = cyl.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * 2 * Math.PI * R * 32 / 64, uv.getY(k) * H * 32 / 64);
       geo(WK, cyl, new THREE.Matrix4().makeTranslation(cx, H / 2, cz));
       const cone = new THREE.ConeGeometry(R + .3, 2.4, 14, 1, true); const cu = cone.attributes.uv; for (let k = 0; k < cu.count; k++) cu.setXY(k, cu.getX(k) * 2 * Math.PI * R * 32 / 64, cu.getY(k) * 2.6 * 32 / 64);
@@ -1234,6 +1256,64 @@ function buildWorld(spec, day, season, arriveAt) {
   // the season on the trees: autumn leaves in two oranges, winter boughs laden white
   if (autumn || snow) props.forEach((t, i) => { if (t.name !== 'tree') return;
     t.traverse((o) => { if (o.isMesh && !/trunk|bark/.test(o.name + (o.material.name || ''))) { const card = o.material.alphaTest > 0; o.material = o.material.clone(); o.material.map = tex('m/' + (card ? 'leafcard' : 'leaves') + (snow ? '_snow' : '_autumn')); o.material.color.setHex(snow ? 0xffffff : i % 2 ? 0xffe0c8 : 0xffffff); } }); });
+  // ---------- the setting's own structures (fork): water towers, masts, holo pylons, greenhouse domes, landing pads, wind pumps, lookouts, pagodas ----------
+  // the town plan leaves open ground round its edge; each setting raises its landmarks there, clear of every way, building and prop, never on the camera's south edge
+  if (XK) { const OPENK = new Set(['out', 'field', 'yard']), placed = [], rS = rngOf(seed * 7 + 991), want = 2 + (P.rank | 0);
+    const free = (x, y, n) => { for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (!inG(x + i, y + j) || !OPENK.has(at(x + i, y + j))) return false; } return !solids.some(([a, b, c, d]) => a < x + n && c > x && b < y + n && d > y); };
+    const M = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), C = (rt, rb, h, n = 10) => new THREE.CylinderGeometry(rt, rb, h, n);
+    const KINDS = { modern: ['watertower', 'mast'], cyber: ['holo', 'arcology', 'holo'], space: ['greenhouse', 'pad', 'mast'], scrap: ['tank', 'windpump', 'lookout'], eastern: ['pagoda', 'pavilion'] }[XK.name] || [];
+    const build1 = (kind, x, y, n) => { const cx = x + n / 2, cz = y + n / 2, g0 = 0; Bk.setLift(hAt(cx, cz));   // the whole structure stands at its centre's ground height
+      group(() => {
+        if (kind === 'watertower' || kind === 'tank') { const H = kind === 'tank' ? 3.2 : 4.6, R2 = kind === 'tank' ? .8 : 1.05, tk = kind === 'tank' ? 'roof_terra' : 'parapet';
+          for (const [dx, dz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const lx = cx + dx * R2 * .7, lz = cz + dz * R2 * .7; geo('iron', C(.06, .08, H, 6), M(lx, g0 + H / 2, lz)); }
+          for (const t of [.35, .7]) geo('iron', new THREE.TorusGeometry(R2 * .99, .025, 3, 4).rotateX(Math.PI / 2).rotateY(Math.PI / 4), M(cx, g0 + H * t, cz));
+          geo(tk, C(R2, R2, 1.5, 14), M(cx, g0 + H + .75, cz)); geo(kind === 'tank' ? 'iron' : 'roof_flat', new THREE.ConeGeometry(R2 * 1.04, .55, 14), M(cx, g0 + H + 1.78, cz));
+          if (kind === 'tank') for (let k = 0; k < 3; k++) cube(pick(['ashlar', 'ashlar_dark', 'wood']), cx - .4 + k * .25, g0 + H + .3 + k * .3, cz + R2 - .02, cx - .1 + k * .25, g0 + H + .6 + k * .3, cz + R2 + .02, 32, 32, '');
+          geo('iron', C(.05, .05, H + .8, 5), M(cx + R2 * .3, g0 + (H + .8) / 2, cz + R2 * .9)); }
+        else if (kind === 'mast') { const H = XK.name === 'space' ? 6.5 : 8; for (let k = 0; k < 6; k++) { const t0 = k / 6, w0 = .55 * (1 - t0) + .08, w1 = .55 * (1 - (k + 1) / 6) + .08;
+            for (const [dx, dz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const a = V(cx + dx * w0, g0 + H * t0, cz + dz * w0), b = V(cx + dx * w1, g0 + H * (k + 1) / 6, cz + dz * w1), m = new THREE.Matrix4().lookAt(a, b, V(0, 1, 0)).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)).setPosition(a.clone().add(b).multiplyScalar(.5)); geo('iron', C(.025, .025, a.distanceTo(b), 4), m); }
+            geo('iron', new THREE.TorusGeometry(w1 * 1.41, .02, 3, 4).rotateX(Math.PI / 2).rotateY(Math.PI / 4), M(cx, g0 + H * (k + 1) / 6, cz)); }
+          geo(XK.name === 'space' ? 'lamp' : XK.neon ? 'neon_cloth_red' : 'cloth_red', new THREE.SphereGeometry(.09, 6, 4), M(cx, g0 + H + .1, cz)); if (!day) addLight(cx, g0 + H, cz, 1.2, 3, 0xff3030, 1);
+          geo('plant', new THREE.SphereGeometry(.5, 12, 5, 0, Math.PI * 2, 0, Math.PI / 3).scale(1, .45, 1), new THREE.Matrix4().makeRotationX(-1.2).setPosition(cx, g0 + H * .62, cz + .35));
+          cube('plant', x + .2, g0, y + n - 1.2, x + 1.4, g0 + 1.1, y + n - .2, 32, 32, ''); }
+        else if (kind === 'holo') { const H = 4.2, nk = 'neon_' + pick(['cloth_teal', 'cloth_red', 'cloth_ochre', 'cloth_green']); geo('iron', C(.1, .14, H, 8), M(cx, g0 + H / 2, cz));
+          cube('dark', cx - 1.4, g0 + H, cz - .12, cx + 1.4, g0 + H + 1.6, cz + .12, 32, 32, ''); cube(nk, cx - 1.3, g0 + H + .1, cz + .12, cx + 1.3, g0 + H + 1.5, cz + .15, 16, 16, ''); cube(nk, cx - 1.3, g0 + H + .1, cz - .15, cx + 1.3, g0 + H + 1.5, cz - .12, 16, 16, '');
+          cube('dark', cx - 1.1, g0 + H + .45, cz + .15, cx + 1.1, g0 + H + .6, cz + .16, 16, 16, ''); cube('dark', cx - .7, g0 + H + .9, cz + .15, cx + .9, g0 + H + 1.05, cz + .16, 16, 16, '');
+          addLight(cx, g0 + H + .8, cz + 1, day ? .8 : 3, 6, nk.includes('teal') ? 0x40e8ff : nk.includes('red') ? 0xff2a80 : nk.includes('ochre') ? 0xffa020 : 0x30ff70, 1); }
+        else if (kind === 'arcology') { const H = 13 + rS() * 4, w = n / 2 - .3; cube('dark', cx - w, g0, cz - w, cx + w, g0 + H, cz + w, 32, 32, 'b');
+          for (let yy = 2; yy < H - .5; yy += 1.6) { const nk = (yy | 0) % 3 ? 'neon_cloth_teal' : 'neon_cloth_red'; cube(nk, cx - w - .01, g0 + yy, cz + w, cx + w + .01, g0 + yy + .05, cz + w + .02, 16, 16, ''); for (let a = -w + .3; a < w - .2; a += .5) cube(rS() < .6 ? 'glass_lit' : 'glass', cx + a, g0 + yy + .25, cz + w, cx + a + .3, g0 + yy + 1.1, cz + w + .01, 16, 16, ''); }
+          cube('dark', cx - w * .6, g0 + H, cz - w * .6, cx + w * .6, g0 + H + 1.4, cz + w * .6, 32, 32, ''); geo('iron', C(.04, .06, 3, 5), M(cx, g0 + H + 2.9, cz)); geo('neon_cloth_red', new THREE.SphereGeometry(.1, 6, 4), M(cx, g0 + H + 4.45, cz)); }
+        else if (kind === 'greenhouse') { const R2 = n / 2 - .2; geo('stone', C(R2 + .1, R2 + .15, .3, 16), M(cx, g0 + .15, cz)); geo('glass', new THREE.SphereGeometry(R2, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .75, 1), M(cx, g0 + .3, cz));
+          for (let k = 0; k < 4; k++) geo('iron', new THREE.TorusGeometry(R2 + .01, .025, 3, 16, Math.PI).scale(1, .75, 1).rotateY(k * Math.PI / 4), M(cx, g0 + .3, cz));
+          for (let k = 0; k < 5; k++) { const a = rS() * 6.28, d = rS() * R2 * .55; geo('fl_g', new THREE.SphereGeometry(.22 + rS() * .15, 6, 4), M(cx + Math.cos(a) * d, g0 + .45, cz + Math.sin(a) * d)); } }
+        else if (kind === 'pad') { const R2 = n / 2 - .1; geo('roof_flat', C(R2, R2 + .1, .2, 20), M(cx, g0 + .1, cz)); geo('cloth_ochre', new THREE.TorusGeometry(R2 * .7, .05, 3, 24).rotateX(Math.PI / 2), M(cx, g0 + .21, cz));
+          cube('cloth_ochre', cx - .35, g0 + .2, cz - .05, cx + .35, g0 + .22, cz + .05, 16, 16, ''); for (const sg of [-1, 1]) cube('cloth_ochre', cx + sg * .35 - .05, g0 + .2, cz - .4, cx + sg * .35 + .05, g0 + .22, cz + .4, 16, 16, '');
+          for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; geo('lamp', new THREE.BoxGeometry(.1, .08, .1), M(cx + Math.cos(a) * (R2 - .1), g0 + .24, cz + Math.sin(a) * (R2 - .1))); } }
+        else if (kind === 'windpump') { const H = 5; for (const [dx, dz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const a = V(cx + dx * .7, g0, cz + dz * .7), b = V(cx + dx * .12, g0 + H, cz + dz * .12), m = new THREE.Matrix4().lookAt(a, b, V(0, 1, 0)).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)).setPosition(a.clone().add(b).multiplyScalar(.5)); geo('iron', C(.035, .035, a.distanceTo(b), 4), m); }
+          const hub = V(cx, g0 + H + .2, cz + .25); geo('iron', new THREE.BoxGeometry(.2, .2, .6), M(cx, g0 + H + .2, cz)); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + .3; geo(k % 2 ? 'roof_terra' : 'ashlar', new THREE.BoxGeometry(.18, .8, .02).translate(0, .45, 0).rotateZ(a), M(hub.x, hub.y, hub.z)); }
+          geo('roof_terra', new THREE.BoxGeometry(.04, .5, .7), M(cx, g0 + H + .2, cz - .6)); geo('roof_terra', C(.5, .5, .7, 10), M(cx + 1, g0 + .35, cz + 1)); }
+        else if (kind === 'lookout') { const H = 4; for (const [dx, dz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) geo('beam', C(.07, .08, H + 1, 5), M(cx + dx * .75, g0 + (H + 1) / 2, cz + dz * .75));
+          cube('wood', cx - .95, g0 + H, cz - .95, cx + .95, g0 + H + .1, cz + .95, 32, 32, ''); for (const sg of [-1, 1]) { cube(pick(['roof_terra', 'ashlar']), cx - .95, g0 + H + .1, cz + sg * .93 - .02, cx + .95, g0 + H + .6, cz + sg * .93 + .02, 32, 32, ''); cube(pick(['roof_terra', 'ashlar']), cx + sg * .93 - .02, g0 + H + .1, cz - .95, cx + sg * .93 + .02, g0 + H + .6, cz + .95, 32, 32, ''); }
+          quadF('roof_terra', [V(cx - 1.1, g0 + H + 1.0, cz + 1.1), V(cx + 1.1, g0 + H + 1.0, cz + 1.1), V(cx + 1.1, g0 + H + 1.3, cz - 1.1), V(cx - 1.1, g0 + H + 1.3, cz - 1.1)], V(cx, 99, cz));
+          for (let k = 0; k < 8; k++) cube('wood', cx + .75, g0 + k * .5, cz + .82, cx + 1.05, g0 + k * .5 + .05, cz + .9, 16, 16, ''); }
+        else if (kind === 'pagoda') { const w = n / 2 - .5; cube('stone', cx - w - .3, g0, cz - w - .3, cx + w + .3, g0 + .35, cz + w + .3, 32, 32, 'b'); cube('plaster_cream', cx - w, g0 + .35, cz - w, cx + w, g0 + 1.9, cz + w, 32, 32, 'b');
+          cube('door', cx - .3, g0 + .35, cz + w, cx + .3, g0 + 1.5, cz + w + .02, 16, 16, ''); towerTop('eastern', { THREE, geo, cube, poly: (k, pts, away) => { const m = pts.reduce((q, p) => q.add(p), new THREE.Vector3()).multiplyScalar(1 / pts.length); quadF(k, pts, m.clone().multiplyScalar(2).sub(away)); } }, g0 + 1.9, cx, cz, w + .2, w + .2, snow); }
+        else if (kind === 'pavilion') { const w = n / 2 - .6, Ht = 1.8; cube('stone', cx - w - .2, g0, cz - w - .2, cx + w + .2, g0 + .25, cz + w + .2, 32, 32, 'b');
+          for (const [dx, dz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) cube('cloth_red', cx + dx * w - .08, g0 + .25, cz + dz * w - .08, cx + dx * w + .08, g0 + .25 + Ht, cz + dz * w + .08, 16, 16, '');
+          const e = w + .55, ey = g0 + .25 + Ht, E = [V(cx - e, ey, cz - e), V(cx + e, ey, cz - e), V(cx + e, ey, cz + e), V(cx - e, ey, cz + e)], T0 = V(cx, ey + 1.3, cz);
+          for (let q = 0; q < 4; q++) sweptSlope((p0, p1, p2, p3) => { quadF(snow ? 'roof_snow' : 'roof_slate', [p0, p1, p2, p3], V(cx, ey + 9, cz).add(p0.clone().sub(V(cx, ey, cz)).multiplyScalar(3))); quadF('beam', [p0, p1, p2, p3].map((p) => p.clone().setY(p.y - .03)), V(cx, -9, cz)); }, E[q], E[(q + 1) % 4], T0, T0, { vw: .15, lift: .35 });
+          geo('gold', new THREE.SphereGeometry(.1, 8, 6), M(cx, ey + 1.4, cz)); cube('stone', cx - .3, g0 + .25, cz - .3, cx + .3, g0 + .8, cz + .3, 32, 32, ''); }
+      });
+      Bk.setLift(null); solids.push([x + .1, y + .1, x + n - .1, y + n - .1]); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) blockedCell.add(I(x + i, y + j)); placed.push([cx, cz, kind]); };
+    let ki = 0; for (const L of SITES) { let kind = KINDS[ki % KINDS.length]; if (kind === 'arcology' && L.y > MH * .45) kind = 'holo'; const n = Math.min(4, L.w, L.d); build1(kind, L.x + Math.floor((L.w - n) / 2), L.y + Math.floor((L.d - n) / 2), n); ki++; }
+    const cand = []; for (let y = 2; y < MH - 7; y++) for (let x = 2; x < MW - 5; x++) cand.push([x, y]);
+    for (let k = cand.length - 1; k > 0; k--) { const j = Math.floor(rS() * (k + 1)); [cand[k], cand[j]] = [cand[j], cand[k]]; }
+    for (const [x, y] of cand) { if (placed.length >= want + SITES.length || !KINDS.length) break; const kind = KINDS[ki % KINDS.length], n = kind === 'arcology' ? 4 : kind === 'pagoda' || kind === 'greenhouse' || kind === 'pad' ? 4 : 3;
+      if (kind === 'arcology' && y > MH * .45) continue;   // a tower that tall only stands where the camera sees past it
+      if (placed.some(([px, pz]) => Math.hypot(px - x, pz - y) < 9) || !free(x, y, n)) continue; build1(kind, x, y, n); ki++; }
+    P.UNIQUE = placed;
+  }
+
   // ---------- merge and add all the bucketed geometry ----------
   const depthSee = seeThrough(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), true);
   const bb = new THREE.Box3(), bc = new THREE.Vector3(), bs = new THREE.Vector3();
