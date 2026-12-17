@@ -596,6 +596,7 @@ function buildWorld(spec, day, season, arriveAt) {
       if (r() < .55) group(() => { const va = r() < .5 ? .3 : W - .3, vd = D - .45; lbox('lead', va - .05, vd - .05, eave, va + .05, vd + .05, eave + .62, 16, 16, ''); lbox('lead', va - .09, vd - .09, eave + .62, va + .09, vd + .09, eave + .68, 16, 16, ''); });
       if (W >= 3 && D >= 3 && r() < .35) group(() => { const ta = W * .7, td = D * .6; for (const [dx, dz] of [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]]) lbox('iron', ta + dx - .03, td + dz - .03, eave, ta + dx + .03, td + dz + .03, eave + .5, 16, 16, '');
         lbox('plant', ta - .38, td - .38, eave + .5, ta + .38, td + .38, eave + 1.05, 32, 32, ''); });
+      if (XK.solar && W >= 2) group(() => { const sd0 = front + .25, sd1 = Math.min(D - .3, sd0 + 1.1); for (let a = .25; a < W - .6; a += .7) { lbox('iron', a, sd0, eave + .03, a + .6, sd1, eave + .12, 16, 16, ''); lbox('solar', a + .03, sd0 + .03, eave + .12, a + .57, sd1 - .03, eave + .15, 16, 16, ''); } });
       houseInfo.push({ id: L.id, top: eave + ph + .05 });
     } else if (!gableFront || XK?.roof === 'shed') {
       const span = D - front, rise = Math.min(L.f === 'N' && L.street === 'square' ? .85 : 1.5, span * .5) * (XK?.roof === 'shed' ? .4 : 1), mid = front + span / 2, ry = eave + rise;
@@ -831,13 +832,15 @@ function buildWorld(spec, day, season, arriveAt) {
     for (const G of P.gates) {
       const W2 = (u, v) => G.dir === 's' ? [u, G.line + v] : G.dir === 'n' ? [u, G.line + 1 - v] : G.dir === 'e' ? [G.line + v, u] : [G.line + 1 - v, u];
       const gc = (key, u0, y0, v0, u1, y1, v1, tw = 64, th = 64, skip = '') => { const [xa, za] = W2(u0, v0), [xb, zb] = W2(u1, v1); cube(key, Math.min(xa, xb), y0, Math.min(za, zb), Math.max(xa, xb), y1, Math.max(za, zb), tw, th, skip); };
-      const gx = G.u, gw = WSD % 2 ? 2.6 : 2, g0 = gx - gw, g1 = gx + 2 + gw, z0 = -1, z1 = 1.3 + (WSD % 2) * .3, H = 4.7 + (WSD % 3) * .5, ban = ['cloth_red', 'cloth_teal', 'cloth_green', 'cloth_ochre'][WSD % 4];
+      const gx = G.u, gw = WSD % 2 ? 2.6 : 2, g0 = gx - gw, g1 = gx + 2 + gw, z0 = -1, z1 = 1.3 + (WSD % 2) * .3, H = 4.7 + (WSD % 3) * .5, ban = XK?.paper ? 'cloth_red' : ['cloth_red', 'cloth_teal', 'cloth_green', 'cloth_ochre'][WSD % 4];
       gc('ashlar', g0, 0, z0, gx, H, z1, 64, 64, 'b'); gc('ashlar', gx + 2, 0, z0, g1, H, z1, 64, 64, 'b');
       gc('ashlar', gx, 2.5, z0, gx + 2, 3.6, z1, 64, 64, '');
       if (!XF) for (let x = gx; x < gx + 1.9; x += .5) { gc('ashlar', x + .05, 3.6, z1 - .24, x + .3, 4.0, z1, 64, 64, 'b'); gc('ashlar', x + .05, 3.6, z0, x + .3, 4.0, z0 + .24, 64, 64, 'b'); }
       for (const [a, b] of [[g0, gx], [gx + 2, g1]]) { gc(XF ? (snow ? 'roof_snow' : XK.roof === 'pitch' ? 'roof_slate' : 'roof_flat') : 'flags', a + .02, H + .01, z0 + .02, b - .02, H + .05, z1 - .02, 64, 64, 'b'); if (XF) continue; for (let x = a; x < b - .1; x += .5) for (const [za, zb] of [[z1 - .22, z1 + .1], [z0 - .1, z0 + .22]]) gc('ashlar', x + .06, H, za, x + .32, H + .5, zb, 64, 64, 'b');
         for (let z = z0 + .4; z < z1 - .3; z += .5) for (const [xa, xb] of [[a - .1, a + .22], [b - .22, b + .1]]) gc('ashlar', xa, H, z, xb, H + .5, z + .26, 64, 64, 'b'); }
       gc('stone', gx - .1, 2.3, z1, gx + 2.1, 2.55, z1 + .08, 32, 32, '');
+      if (XK?.neon) { for (const [a, b] of [[g0, gx], [gx + 2, g1]]) { gc('neon_cloth_teal', a + .05, H - .32, z1, b - .05, H - .26, z1 + .03, 16, 16, ''); gc('neon_cloth_red', a + .3, 1.2, z1, a + .36, H - .5, z1 + .03, 16, 16, ''); }
+        gc('neon_cloth_ochre', gx + .1, 2.56, z1, gx + 1.9, 2.62, z1 + .03, 16, 16, ''); }
       for (const [a, b] of [[g0, gx], [gx + 2, g1]]) gc('stone', a - .1, H - .2, z0 - .1, b + .1, H, z1 + .1, 32, 32, 'b');
       if (!XF) for (const x of [gx - .55, gx + 2.55]) { gc('stone', x - .16, 3.05, z1, x + .16, 4.35, z1 + .04, 32, 32, ''); gc('dark', x - .04, 3.15, z1 + .04, x + .04, 4.25, z1 + .05, 16, 16, ''); gc('dark', x - .13, 3.62, z1 + .04, x + .13, 3.7, z1 + .05, 16, 16, ''); }
       for (let x = gx + .15; x < gx + 1.95; x += .25) gc('iron', x, 2.28, z1 - .62, x + .05, 2.5, z1 - .57, 16, 16, ''); gc('iron', gx, 2.44, z1 - .63, gx + 2, 2.5, z1 - .56, 16, 16, '');
@@ -952,7 +955,7 @@ function buildWorld(spec, day, season, arriveAt) {
     if (v < .07) { const turn = r() < .5 ? 0 : Math.PI / 2; if (!XK || XK.roof === 'pitch' || XK.roof === 'shed') place('woodpile', x + .5, y + .5, turn, .9); else place('crate_sacks', x + .5, y + .5, turn, .8); }
     else if (v < .13) place('barrel', x + .35 + r() * .3, y + .4 + r() * .2, r() * 6, .85);
     else if (v < .16) { if (!XK || XK.roof !== 'flat') place('well', x + .5, y + .5, 0, .8); }
-    else if (v < .22 && at(x + 1, y) === 'yard') { // washing line between two posts with cloth
+    else if (v < .22 && at(x + 1, y) === 'yard' && (!XK || !XK.noWash)) { // washing line between two posts with cloth
       for (const px of [x + .15, x + 1.85]) cube('beam', px - .03, 0, y + .45, px + .03, 1.55, y + .51, 32, 32, '');
       cube('dark', x + .15, 1.48, y + .475, x + 1.85, 1.49, y + .485, 16, 16, '');
       for (let k = 0; k < 3; k++) { const c = pick(['cloth_linen', 'cloth_teal', 'cloth_red', 'cloth_ochre']); const cx = x + .4 + k * .5; cube(c, cx - .15, .95 + r() * .15, y + .47, cx + .15, 1.48, y + .49, 32, 32, ''); }
