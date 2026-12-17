@@ -134,7 +134,7 @@ export function buildShell(b, pl, X) {
       const ix = s === 'f' || s === 'b' ? i : s === 'l' ? 0 : Wi - 1, iy = s === 'f' ? 0 : s === 'b' ? Di - 1 : i; if (ix < 0 || iy < 0 || ix >= Wi || iy >= Di || top[iy * Wi + ix] <= fi) continue;
       const [nx, nz] = outward(s), [px, pz] = T(u, v); if (X.out && !X.out(px + nx * .5, pz + nz * .5)) continue;
       const y0 = fi === 0 ? .7 : hOf(fi) + .45, lancet = wn.kind === 'lancet', loop = wn.kind === 'loop', hh = lancet ? Math.min(h0 - 1.2, 2.2) : loop ? .7 : .62, hw = loop ? .06 : lancet ? .22 : .24;
-      const key = lancet ? 'stained' : loop || wn.kind === 'grate' || wn.kind === 'louvre' ? 'dark' : wn.kind === 'shut' || wn.kind === 'shutters' ? 'shutter_g' : day ? 'glass' : 'glass_lit';
+      const key = lancet ? 'stained' : loop || wn.kind === 'grate' || wn.kind === 'louvre' ? 'dark' : wn.kind === 'shut' || wn.kind === 'shutters' ? 'shutter_g' : X.paper ? (day ? 'shoji' : 'shoji_lit') : day ? 'glass' : 'glass_lit';
       const o = .02, ax = nx ? px + nx * o : px - hw, bx = nx ? px + nx * (o + .015) : px + hw, az = nz ? pz + nz * o : pz - hw, bz = nz ? pz + nz * (o + .015) : pz + hw;
       opens.push({ px, pz, hw: hw + .08, y0: y0 + (lancet ? .5 : 0) - .1, y1: y0 + hh + (lancet ? .5 : 0) + .05 });
       cube(key, Math.min(ax, bx), y0 + (lancet ? .5 : 0), Math.min(az, bz), Math.max(ax, bx), y0 + hh + (lancet ? .5 : 0), Math.max(az, bz), 16, 16, '');
@@ -188,6 +188,10 @@ export function buildCross(b, X) {
   const { cube, geo, THREE, solids } = X, cx = b.x0 + b.W / 2, cz = b.y0 + b.H / 2;
   const k = X.kitName;
   if (!k || k === 'eastern') for (let s2 = 0; s2 < 3; s2++) { const r = 1 - s2 * .25; cube('ashlar', cx - r, s2 * .18, cz - r, cx + r, (s2 + 1) * .18, cz + r, 64, 64, 'b'); }
+  else if (k === 'modern') { const M4 = (y) => new THREE.Matrix4().makeTranslation(cx, y, cz);   // a fountain: a round basin, a stem, a bowl and its jet
+    geo('stone', new THREE.CylinderGeometry(1.35, 1.4, .42, 24), M4(.21)); geo('parapet', new THREE.TorusGeometry(1.32, .08, 6, 24).rotateX(Math.PI / 2), M4(.43)); geo('glass', new THREE.CylinderGeometry(1.22, 1.22, .04, 24), M4(.36));
+    geo('stone', new THREE.CylinderGeometry(.14, .2, 1.1, 10), M4(.9)); geo('stone', new THREE.CylinderGeometry(.55, .18, .2, 16), M4(1.5)); geo('glass', new THREE.CylinderGeometry(.5, .5, .03, 16), M4(1.58));
+    geo('ice', new THREE.CylinderGeometry(.025, .05, .7, 6), M4(1.95)); for (let a = 0; a < 6; a++) { const t = a * Math.PI / 3; geo('ice', new THREE.SphereGeometry(.05, 6, 4), new THREE.Matrix4().makeTranslation(cx + Math.cos(t) * .34, 1.66, cz + Math.sin(t) * .34)); } solids?.push([cx - 1.4, cz - 1.4, cx + 1.4, cz + 1.4]); return; }
   else { cube('stone', cx - .7, 0, cz - .7, cx + .7, .54, cz + .7, 32, 32, 'b'); cube('parapet', cx - .75, .5, cz - .75, cx + .75, .56, cz + .75, 32, 32, ''); }   // a plain plinth: the stepped market-cross base is a medieval thing   // the square's mark in a setting: a clock post, a neon pylon, a light obelisk, a salvage totem, a stone lantern
   if (k === 'modern') { cube('iron', cx - .08, .54, cz - .08, cx + .08, 2.9, cz + .08, 16, 16, ''); cube('iron', cx - .34, 2.9, cz - .14, cx + .34, 3.55, cz + .14, 16, 16, '');
     cube('plaster_white', cx - .3, 2.95, cz - .15, cx + .3, 3.5, cz + .15, 32, 32, ''); cube('iron', cx - .02, 3.2, cz + .15, cx + .02, 3.42, cz + .16, 16, 16, ''); cube('iron', cx - .02, 3.2, cz - .16, cx + .02, 3.42, cz - .15, 16, 16, ''); }
@@ -196,7 +200,10 @@ export function buildCross(b, X) {
   else if (k === 'space') { const { THREE: T3 } = X, M4 = (y) => new T3.Matrix4().makeTranslation(cx, y, cz);   // a holo beacon: a slim mast with lit rings and a glowing core
     X.geo('iron', new T3.CylinderGeometry(.06, .1, 3.4, 8), M4(.54 + 1.7)); for (const y of [1.4, 2.2, 3.0]) X.geo('lamp', new T3.TorusGeometry(.3 - y * .05, .03, 4, 16).rotateX(Math.PI / 2), M4(y)); X.geo('cloth_teal', new T3.SphereGeometry(.2, 12, 8), M4(4.05)); X.geo('glass', new T3.SphereGeometry(.3, 12, 8), M4(4.05)); X.addLight?.(cx, 3.4, cz, X.day ? 0 : 3.5, 7, 0xc8ecff, 2); }
   else if (k === 'scrap') { cube('iron', cx - .08, .54, cz - .08, cx + .08, 3.4, cz + .08, 16, 16, ''); for (const [y, dx, w] of [[2.9, .1, .9], [2.5, -.95, .85], [2.1, .1, .7]]) cube(y > 2.6 ? 'cloth_ochre' : 'plaster_cream', cx + dx, y, cz - .03, cx + dx + w, y + .26, cz + .03, 32, 32, '');
-    cube('lamp', cx - .1, 3.4, cz - .1, cx + .1, 3.55, cz + .1, 16, 16, ''); }
+    cube('lamp', cx - .1, 3.4, cz - .1, cx + .1, 3.55, cz + .1, 16, 16, '');
+    const M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), bx = cx + 1.25, bz = cz + .5;   // a burn barrel beside it, and tyres stacked round the foot
+    geo('iron', new THREE.CylinderGeometry(.26, .24, .62, 12, 1, true), M4(bx, .31, bz)); geo('lamp', new THREE.CylinderGeometry(.24, .24, .02, 12), M4(bx, .58, bz)); X.addLight?.(bx, .9, bz, X.day ? 0 : 2.4, 5, 0xffa040, 2);
+    for (const [dx, dz, n] of [[-1.1, -.6, 3], [-1.15, .55, 2], [.9, -.9, 1]]) for (let t = 0; t < n; t++) geo('dark', new THREE.TorusGeometry(.26, .1, 6, 12).rotateX(Math.PI / 2), M4(cx + dx, .1 + t * .19, cz + dz)); }
   else if (k === 'eastern') { cube('stone', cx - .12, .54, cz - .12, cx + .12, 1.6, cz + .12, 32, 32, ''); cube('stone', cx - .38, 1.6, cz - .38, cx + .38, 1.75, cz + .38, 32, 32, '');
     cube('lamp', cx - .22, 1.75, cz - .22, cx + .22, 2.2, cz + .22, 16, 16, ''); for (const [dx, dz] of [[-.26, -.26], [.18, -.26], [-.26, .18], [.18, .18]]) cube('stone', cx + dx, 1.75, cz + dz, cx + dx + .08, 2.2, cz + dz + .08, 32, 32, '');
     cube('roof_slate', cx - .52, 2.2, cz - .52, cx + .52, 2.36, cz + .52, 32, 32, ''); cube('roof_slate', cx - .3, 2.36, cz - .3, cx + .3, 2.5, cz + .3, 32, 32, ''); cube('stone', cx - .07, 2.5, cz - .07, cx + .07, 2.72, cz + .07, 32, 32, ''); }

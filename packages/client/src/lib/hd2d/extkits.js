@@ -63,8 +63,8 @@ const pmat = (c, o = {}) => std({ color: c, roughness: o.rough ?? .7, metalness:
 // ground: the material for a ground texture kind; gt: which ground kind each plan cell kind wears
 const KITS = {
   modern: {
-    walls: 'old', roof: 'flat', timber: false, jetty: false, shutters: false, dormers: false, chimney: 'plant', ale: false, flowers: true, balc: true, mixed: true, bay: true, fascia: true, cellar: false,
-    gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', lot: 'dirt', road: 'cobble' },
+    walls: 'old', stele: true, roof: 'flat', timber: false, jetty: false, shutters: false, dormers: false, chimney: 'plant', ale: false, flowers: true, balc: true, mixed: true, bay: true, fascia: true, cellar: false,
+    gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', lot: 'dirt', road: 'cobble', bridge: 'setts', pier: 'pave' },
     ground: (day) => ({ setts: tmat(G.asphalt('#4a4a4e', '#424246', '#56565a'), { rough: .9 }), cobble: tmat(G.asphalt('#525256', '#4a4a4e', '#5e5e62'), { rough: .9 }),
       pave: tmat(G.slabs('#b8b4ac', '#aca8a0', '#8a8680')), path: tmat(G.slabs('#a8a49c', '#9c988f', '#807c74', 32)) }),
     mats: (day) => ({
@@ -78,7 +78,7 @@ const KITS = {
   },
   cyber: {
     walls: 'none', roof: 'flat', timber: false, jetty: false, shutters: false, dormers: false, chimney: 'plant', ale: false, flowers: false, neon: true, fascia: true, stack: true, balc: true, pipes: true, blade: true, cables: true, cellar: false, stele: true, noWash: true, lampC: 0x60e8ff,
-    gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', road: 'cobble' },
+    gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', road: 'cobble', bridge: 'setts', pier: 'pave', lot: 'pave', works: 'pave', yard: 'dirt', yardC: 'dirt' },
     ground: () => ({ field: tmat(G.broken('#4a4a4e', '#424246', '#2e2e32')),  setts: tmat(G.asphalt('#26282e', '#22242a', '#30323a'), { rough: .3, metal: .1 }), cobble: tmat(G.asphalt('#2c2e34', '#26282e', '#34363e'), { rough: .3, metal: .1 }),
       pave: tmat(G.slabs('#4a4c56', '#42444e', '#2a2c34')), path: tmat(G.slabs('#4a4c56', '#42444e', '#2a2c34', 32)), dirt: tmat(G.broken('#3e3c40', '#36343a', '#2a282c')) }),
     mats: (day) => ({
@@ -96,8 +96,8 @@ const KITS = {
       plant: pmat(0x5a5e68, { rough: .4, metal: .3 }), plantD: pmat(0x30323a, { rough: .45 }), fl_r: pmat(0xff2a80, { emissive: 0xff2a80, ei: 1.5 }), fl_y: pmat(0x40e8ff, { emissive: 0x40e8ff, ei: 1.5 }) }),
   },
   space: {
-    walls: 'none', roof: 'flat', timber: false, jetty: false, shutters: false, dormers: false, chimney: 'plant', ale: false, flowers: false, cellar: false, stele: true, solar: true, hab: true, noWash: true, lampC: 0xd8f0ff,
-    gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', road: 'cobble', lot: 'pave', works: 'pave' },
+    walls: 'none', roof: 'flat', timber: false, jetty: false, shutters: false, dormers: false, chimney: 'plant', ale: false, flowers: false, cellar: false, stele: true, solar: true, hab: true, noWash: true, lightK: .55, lampC: 0xd8f0ff,
+    gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', road: 'cobble', lot: 'pave', works: 'pave', bridge: 'setts', pier: 'setts', out: 'dirt', cliff: 'dirt', yard: 'path', yardC: 'field', wall: 'pave' },
     ground: () => ({ setts: tmat(G.deck('#8a929c', '#828a94', '#5a626c'), { rough: .5, metal: .15 }), cobble: tmat(G.deck('#9aa2ac', '#929aa4', '#6a727c'), { rough: .5, metal: .15 }),
       pave: tmat(G.slabs('#c4ccd4', '#b8c0c8', '#8a929c', 32)), path: tmat(G.slabs('#aab2bc', '#a0a8b2', '#7a828c', 32)), dirt: tmat(G.broken('#8a7e74', '#7e7268', '#6a6058')), field: tmat(G.hydro()) }),
     mats: (day) => ({
@@ -107,14 +107,14 @@ const KITS = {
       beam: pmat(0x7a828c, { rough: .4, metal: .3 }), wood: pmat(0xd0d6dc, { rough: .4 }), door: pmat(0x8a96a4, { rough: .35, emissive: 0x60d0ff, ei: .1 }),
       roof_flat: tmat(G.panel('#a8b0b8', '#b8c0c8', '#7a828c'), { rough: .55 }), parapet: tmat(G.concrete('#c8ced4', '#bcc2c8', '#a8aeb4')),
       glass: pmat(0x2a4a6a, { rough: .1, metal: .3, emissive: 0x3a7aaa, ei: day ? .1 : .4 }), glass_lit: pmat(0x203040, { emissive: 0xc8ecff, ei: day ? .2 : 1.6, rough: .3 }),
-      lamp: pmat(0xe8f6ff, { emissive: 0xc8ecff, ei: day ? .6 : 2.6 }), iron: pmat(0x8a929c, { rough: .4, metal: .3 }), lead: pmat(0xa8b0b8, { rough: .4, metal: .3 }),
+      lamp: pmat(0xe8f6ff, { emissive: 0xc8ecff, ei: day ? .6 : 1.7 }), iron: pmat(0x8a929c, { rough: .4, metal: .3 }), lead: pmat(0xa8b0b8, { rough: .4, metal: .3 }),
       cloth_red: pmat(0x9a4a3a, { rough: .6 }), cloth_teal: pmat(0x3a6a9a, { rough: .6 }), cloth_green: pmat(0x5a8a7a, { rough: .6 }), cloth_ochre: pmat(0xc8a050, { rough: .6 }), cloth_linen: pmat(0xd8dce2, { rough: .6 }),
-      stained: pmat(0x9ab8d0, { emissive: 0xc8ecff, ei: day ? .3 : 1.4, rough: .2 }), solar: tmat(G.panel('#1e2e4e', '#2a3e66', '#121c30'), { rough: .25 }),
+      stained: pmat(0x9ab8d0, { emissive: 0xc8ecff, ei: day ? .3 : .7, rough: .2 }), solar: tmat(G.panel('#1e2e4e', '#2a3e66', '#121c30'), { rough: .25 }),
       plant: pmat(0xd0d6dc, { rough: .4, metal: .2 }), plantD: pmat(0x5a626c, { rough: .45 }) }),
   },
   scrap: {
     walls: 'ring', roof: 'shed', timber: false, jetty: false, shutters: true, dormers: false, chimney: 'pipe', ale: false, flowers: false, patch: true, leanto: true, junk: true, cellar: true, lampC: 0xffb060, tint: { grass: 0xb09060, field: 0x8a7058 },
-    gt: { main: 'setts', street: 'cobble', alley: 'dirt', quay: 'setts' },
+    gt: { main: 'setts', street: 'cobble', alley: 'dirt', quay: 'setts', ditch: 'dirt', bridge: 'pave' },
     ground: () => ({ field: tmat(G.dry('#7a6248', '#6a5440', '#4e3e2e')), grass: tmat(G.dry('#8a7a58', '#7a6a4a', '#5e5038')), setts: tmat(G.broken('#6e6a64', '#646058', '#4e4a42'), { rough: .95 }), cobble: tmat(G.broken('#7a7064', '#6e6458', '#54493e'), { rough: .95 }),
       pave: tmat(G.broken('#8a8478', '#7e786c', '#5e584c'), { rough: .95 }) }),
     mats: (day) => ({
