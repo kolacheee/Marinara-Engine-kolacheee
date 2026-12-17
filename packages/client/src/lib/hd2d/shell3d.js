@@ -91,14 +91,15 @@ export function buildShell(b, pl, X) {
         box(/rack|post/.test(it.type) ? 'beam' : 'wood', cu - hu, cv - hv, 0, cu + hu, cv + hv, ht, 'b'); }
       if (Hh > h0) box(uk, u0, v0, h0, u1, v1, Hh, 'b');
     } else { box(gk, u0, v0, 0, u1, v1, Math.min(Hh, h0), 'b'); if (Hh > h0) box(uk, u0, v0, h0, u1, v1, Hh, 'b'); }
-    if (!stoneAt(0) && pl.posts !== false) for (const [uu, vv] of [[u0, v0], [u1, v0], [u0, v1], [u1, v1]]) { const [px, pz] = T(uu, vv); cube('beam', px - .06, 0, pz - .06, px + .06, Hh, pz + .06, 32, 32, ''); }
-    if (Hh > h0 && !stoneAt(1)) { const [xa, za] = T(u0, v0), [xb, zb] = T(u1, v1); cube('beam', Math.min(xa, xb) - .04, h0 - .06, Math.min(za, zb) - .04, Math.max(xa, xb) + .04, h0 + .06, Math.max(za, zb) + .04, 32, 32, ''); }
+    if (!stoneAt(0) && pl.posts !== false && !X.plainWalls) for (const [uu, vv] of [[u0, v0], [u1, v0], [u0, v1], [u1, v1]]) { const [px, pz] = T(uu, vv); cube('beam', px - .06, 0, pz - .06, px + .06, Hh, pz + .06, 32, 32, ''); }
+    if (Hh > h0 && !stoneAt(1) && !X.plainWalls) { const [xa, za] = T(u0, v0), [xb, zb] = T(u1, v1); cube('beam', Math.min(xa, xb) - .04, h0 - .06, Math.min(za, zb) - .04, Math.max(xa, xb) + .04, h0 + .06, Math.max(za, zb) + .04, 32, 32, ''); }
     solids.push((() => { const [xa, za] = T(u0, v0), [xb, zb] = T(u1, v1); return [Math.min(xa, xb), Math.min(za, zb), Math.max(xa, xb), Math.max(za, zb)]; })());
     // the roof: a tower gets a spire (a church) or battlements (a stronghold) or a pyramid; a range gets a gable along its length
     const [xa, za] = T(u0, v0), [xb, zb] = T(u1, v1), X0 = Math.min(xa, xb), X1 = Math.max(xa, xb), Z0 = Math.min(za, zb), Z1 = Math.max(za, zb), lx = X1 - X0, lz = Z1 - Z0;
     if (!stoneAt(0) && !os) bands.push({ X0, X1, Z0, Z1, ya: 0, yb: Math.min(Hh, h0), rail: .55 }); if (Hh > h0 && !stoneAt(1)) bands.push({ X0, X1, Z0, Z1, ya: h0, yb: Hh, rail: h0 + .38 });
     const tower = q.t >= 3 && (q.t === tall || q.t >= 4 && /worship|see|abbey/.test(b.role)) && (Math.max(lx, lz) <= 4.2 && rects.length > 1 || b.role === 'stronghold' || b.role === 'gate' || b.role === 'tower');   // a keep, a gatehouse or a tower house is a tower whatever its size
     if (tower && (b.role === 'stronghold' || b.role === 'gate' || b.role === 'tower')) { cube(snow ? 'roof_snow' : 'stone', X0 + .2, Hh - .05, Z0 + .2, X1 - .2, Hh + .02, Z1 - .2, 64, 64, '');   // the lead flat behind the parapet
+      if (X.flat) { cube('stone', X0 - .02, Hh, Z0 - .02, X1 + .02, Hh + .3, Z0 + .12, 32, 32, ''); cube('stone', X0 - .02, Hh, Z1 - .12, X1 + .02, Hh + .3, Z1 + .02, 32, 32, ''); cube('stone', X0 - .02, Hh, Z0, X0 + .12, Hh + .3, Z1, 32, 32, ''); cube('stone', X1 - .12, Hh, Z0, X1 + .02, Hh + .3, Z1, 32, 32, ''); continue; }
       for (let a = X0; a < X1 - .1; a += .5) for (const z of [Z0, Z1 - .2]) cube('ashlar', a, Hh, z, Math.min(X1, a + .28), Hh + .4, z + .2, 64, 64, 'b'); for (let a = Z0; a < Z1 - .1; a += .5) for (const x of [X0, X1 - .2]) cube('ashlar', x, Hh, a, x + .2, Hh + .4, Math.min(Z1, a + .28), 64, 64, 'b'); continue; }
     if (tower) { const church = b.role === 'worship' || b.role === 'see' || b.role === 'abbey', sh = church ? Math.max(lx, lz) * (b.role === 'see' ? 1.6 : 2.2) : Math.max(lx, lz) * .8, mx = (X0 + X1) / 2, mz = (Z0 + Z1) / 2, apex = V(mx, Hh + sh, mz), c = [V(X0 - .1, Hh, Z0 - .1), V(X1 + .1, Hh, Z0 - .1), V(X1 + .1, Hh, Z1 + .1), V(X0 - .1, Hh, Z1 + .1)];
       for (let i = 0; i < 4; i++) face(rk, [c[i], c[(i + 1) % 4], apex], V(mx, Hh, mz));
@@ -106,6 +107,10 @@ export function buildShell(b, pl, X) {
         // belfry openings below the eaves
         for (const [ax, az, nx, nz] of [[mx, Z1, 0, 1], [mx, Z0, 0, -1], [X0, mz, -1, 0], [X1, mz, 1, 0]]) { const o = .015; if (nz) cube('dark', ax - .3, Hh - 1.1, Math.min(az, az + nz * o), ax + .3, Hh - .35, Math.max(az, az + nz * o), 16, 16, ''); else cube('dark', Math.min(ax, ax + nx * o), Hh - 1.1, az - .3, Math.max(ax, ax + nx * o), Hh - .35, az + .3, 16, 16, ''); } }
       continue; }
+    if (X.flat && !(tower && /worship|see|abbey/.test(b.role))) {   // a setting's flat roof behind a parapet
+      cube(snow ? 'roof_snow' : 'roof_flat', X0, Hh - .02, Z0, X1, Hh + .03, Z1, 64, 64, '');
+      for (const [a0, a1, c0, c1] of [[X0 - .02, X1 + .02, Z0 - .02, Z0 + .1], [X0 - .02, X1 + .02, Z1 - .1, Z1 + .02], [X0 - .02, X0 + .1, Z0, Z1], [X1 - .1, X1 + .02, Z0, Z1]]) cube('parapet', a0, Hh, c0, a1, Hh + .32, c1, 32, 32, '');
+      roofs.push({ X0, X1, Z0, Z1, Hh, top: () => Hh }); continue; }
     const alongX = lx >= lz, half = (alongX ? lz : lx) / 2, rise = Math.min(b.role === 'see' || b.role === 'abbey' ? 3.4 : 2.6, half * (b.role === 'worship' || b.role === 'see' || b.role === 'abbey' ? 1.0 : .85)), ov = .22, ey = Hh - .12;
     if (alongX) { const mz = (Z0 + Z1) / 2, a = V(X0 - ov, ey, Z1 + ov), bb = V(X1 + ov, ey, Z1 + ov), c = V(X1 + ov, Hh + rise, mz), dd = V(X0 - ov, Hh + rise, mz), e = V(X1 + ov, ey, Z0 - ov), f = V(X0 - ov, ey, Z0 - ov);
       face(rk, [a, bb, c, dd], V((X0 + X1) / 2, Hh, mz - 5)); face(rk, [e, f, dd, c], V((X0 + X1) / 2, Hh, mz + 5));
@@ -147,8 +152,12 @@ export function buildShell(b, pl, X) {
   for (const F of pl.floors) for (const it of F.props || []) { if (!HEARTH.test(it.type)) continue;
     const [px, pz] = T((it.x + (it.w || 1) / 2) * sx, (it.y + (it.h || 1) / 2) * sy), R0 = roofs.find((r) => px >= r.X0 - .01 && px <= r.X1 + .01 && pz >= r.Z0 - .01 && pz <= r.Z1 + .01); if (!R0) continue;
     const cx = Math.min(R0.X1 - .25, Math.max(R0.X0 + .25, px)), cz = Math.min(R0.Z1 - .25, Math.max(R0.Z0 + .25, pz)), topY = R0.top(cx, cz) + .5;
+    if (X.chimney === 'none') continue;
+    if (X.chimney === 'plant') { cube('plant', cx - .25, R0.Hh, cz - .2, cx + .25, R0.Hh + .4, cz + .2, 32, 32, ''); cube('plantD', cx - .18, R0.Hh + .07, cz - .21, cx + .18, R0.Hh + .33, cz - .2, 16, 16, ''); continue; }
+    if (X.chimney === 'pipe') { cube('iron', cx - .06, R0.Hh - .3, cz - .06, cx + .06, topY + .3, cz + .06, 16, 16, ''); cube('iron', cx - .11, topY + .3, cz - .11, cx + .11, topY + .36, cz + .11, 16, 16, ''); continue; }
     cube('brick', cx - .22, R0.Hh - .3, cz - .22, cx + .22, topY, cz + .22, 32, 32, 'b'); cube('stone', cx - .27, topY, cz - .27, cx + .27, topY + .08, cz + .27, 32, 32, ''); cube('dark', cx - .13, topY + .081, cz - .13, cx + .13, topY + .085, cz + .13, 16, 16, ''); }
   // close studding on the timber-framed walls: posts at an even spacing and a rail, kept clear of windows and doors
+  if (X.plainWalls) bands.length = 0;
   for (const B of bands) for (const [axis, at, nrm] of [['z', B.Z0, -1], ['z', B.Z1, 1], ['x', B.X0, -1], ['x', B.X1, 1]]) {
     const a0 = axis === 'z' ? B.X0 : B.Z0, a1 = axis === 'z' ? B.X1 : B.Z1, L = a1 - a0, n = Math.max(1, Math.round(L / .62)), sp = L / n;
     const hit = (t, hw, y0, y1) => opens.some((o) => Math.abs((axis === 'z' ? o.pz : o.px) - at) < .08 && Math.abs((axis === 'z' ? o.px : o.pz) - t) < o.hw + hw && o.y1 > y0 && o.y0 < y1);
@@ -174,8 +183,19 @@ export function buildShell(b, pl, X) {
 export function buildCross(b, X) {
   const { cube, geo, THREE, solids } = X, cx = b.x0 + b.W / 2, cz = b.y0 + b.H / 2;
   for (let k = 0; k < 3; k++) { const r = 1 - k * .25; cube('ashlar', cx - r, k * .18, cz - r, cx + r, (k + 1) * .18, cz + r, 64, 64, 'b'); }
-  cube('ashlar', cx - .16, .54, cz - .16, cx + .16, 3.0, cz + .16, 64, 64, 'b'); cube('stone', cx - .26, 3.0, cz - .26, cx + .26, 3.18, cz + .26, 32, 32, '');
-  cube('ashlar', cx - .07, 3.18, cz - .07, cx + .07, 3.75, cz + .07, 64, 64, ''); cube('ashlar', cx - .25, 3.42, cz - .07, cx + .25, 3.54, cz + .07, 64, 64, '');
+  const k = X.kitName;   // the square's mark in a setting: a clock post, a neon pylon, a light obelisk, a salvage totem, a stone lantern
+  if (k === 'modern') { cube('iron', cx - .08, .54, cz - .08, cx + .08, 2.9, cz + .08, 16, 16, ''); cube('iron', cx - .34, 2.9, cz - .14, cx + .34, 3.55, cz + .14, 16, 16, '');
+    cube('plaster_white', cx - .3, 2.95, cz - .15, cx + .3, 3.5, cz + .15, 32, 32, ''); cube('iron', cx - .02, 3.2, cz + .15, cx + .02, 3.42, cz + .16, 16, 16, ''); cube('iron', cx - .02, 3.2, cz - .16, cx + .02, 3.42, cz - .15, 16, 16, ''); }
+  else if (k === 'cyber') { cube('ashlar_dark', cx - .2, .54, cz - .2, cx + .2, 3.6, cz + .2, 64, 64, 'b'); for (const [dx, dz] of [[-.21, -.21], [.17, -.21], [-.21, .17], [.17, .17]]) cube('neon_cloth_teal', cx + dx, .7, cz + dz, cx + dx + .04, 3.5, cz + dz + .04, 16, 16, '');
+    cube('neon_cloth_red', cx - .3, 3.6, cz - .3, cx + .3, 3.7, cz + .3, 16, 16, ''); X.addLight?.(cx, 3.2, cz, X.day ? 0 : 3.5, 7, 0x40e8ff, 2); }
+  else if (k === 'space') { cube('ashlar', cx - .22, .54, cz - .22, cx + .22, 3.2, cz + .22, 64, 64, 'b'); cube('lamp', cx - .12, 3.2, cz - .12, cx + .12, 3.9, cz + .12, 16, 16, ''); X.addLight?.(cx, 3.4, cz, X.day ? 0 : 3.5, 7, 0xc8ecff, 2); }
+  else if (k === 'scrap') { cube('iron', cx - .08, .54, cz - .08, cx + .08, 3.4, cz + .08, 16, 16, ''); for (const [y, dx, w] of [[2.9, .1, .9], [2.5, -.95, .85], [2.1, .1, .7]]) cube(y > 2.6 ? 'cloth_ochre' : 'plaster_cream', cx + dx, y, cz - .03, cx + dx + w, y + .26, cz + .03, 32, 32, '');
+    cube('lamp', cx - .1, 3.4, cz - .1, cx + .1, 3.55, cz + .1, 16, 16, ''); }
+  else if (k === 'eastern') { cube('stone', cx - .12, .54, cz - .12, cx + .12, 1.6, cz + .12, 32, 32, ''); cube('stone', cx - .38, 1.6, cz - .38, cx + .38, 1.75, cz + .38, 32, 32, '');
+    cube('lamp', cx - .22, 1.75, cz - .22, cx + .22, 2.2, cz + .22, 16, 16, ''); for (const [dx, dz] of [[-.26, -.26], [.18, -.26], [-.26, .18], [.18, .18]]) cube('stone', cx + dx, 1.75, cz + dz, cx + dx + .08, 2.2, cz + dz + .08, 32, 32, '');
+    cube('roof_slate', cx - .52, 2.2, cz - .52, cx + .52, 2.36, cz + .52, 32, 32, ''); cube('roof_slate', cx - .3, 2.36, cz - .3, cx + .3, 2.5, cz + .3, 32, 32, ''); cube('stone', cx - .07, 2.5, cz - .07, cx + .07, 2.72, cz + .07, 32, 32, ''); }
+  else { cube('ashlar', cx - .16, .54, cz - .16, cx + .16, 3.0, cz + .16, 64, 64, 'b'); cube('stone', cx - .26, 3.0, cz - .26, cx + .26, 3.18, cz + .26, 32, 32, '');
+    cube('ashlar', cx - .07, 3.18, cz - .07, cx + .07, 3.75, cz + .07, 64, 64, ''); cube('ashlar', cx - .25, 3.42, cz - .07, cx + .25, 3.54, cz + .07, 64, 64, ''); }
   solids.push([cx - 1, cz - 1, cx + 1, cz + 1]);
 }
 

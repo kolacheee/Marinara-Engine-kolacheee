@@ -21,6 +21,7 @@ import { build, tex, M, plain, box, flame, preloadGLB, hd2dAsset } from './model
 import { MW, MH, rngOf, WATERK, WALKK, BASES, RANKS, plan, carve } from './towngen.js';
 import { plan2, townOf, prepareCity } from './gen2/adapt.js';
 import { buildShell, buildCross, buildTenter } from './shell3d.js';
+import { extKitFor } from './extkits.js';
 
 export async function mountHd2dTown(host, opts = {}) {
 const hostW = () => Math.max(1, host.clientWidth), hostH = () => Math.max(1, host.clientHeight);
@@ -30,6 +31,8 @@ let paused = false, disposed = false;
 const owns = () => document.activeElement === renderer.domElement;
 host.insertAdjacentHTML('beforeend', `<div data-h2="where" class="hd2d-where"></div><canvas data-h2="sky" class="hd2d-sky" width="760" height="78" hidden></canvas><div data-h2="fade" class="hd2d-fade"></div><div data-h2="prompt" class="hd2d-prompt" hidden></div><div data-h2="tap" class="hd2d-tap off"></div><div data-h2="busy" class="hd2d-busy">${opts.busyText || 'Building town…'}</div>`);
 const $ = (id) => host.querySelector('[data-h2="' + id + '"]');
+const XK = extKitFor(opts.kit);   // a setting's town exterior kit (null = the medieval town)
+const NM = (s) => (XK?.rename ? XK.rename(s) : s);   // a name as the setting says it
 
 // A walled town district built from a seeded street plan: perimeter blocks of narrow houses along the streets, yards
 // inside, a square with church, guildhall, fountain and stalls, and the town wall with its gate. Same camera, light and
@@ -139,7 +142,7 @@ function Buckets() {
 }
 
 // ---------- materials ----------
-const MATC = {}; function mats(day, season) { const k = day + season; return MATC[k] || (MATC[k] = mats0(day, season)); }
+const MATC = {}; function mats(day, season) { const k = day + season + (opts.kit || ''); return MATC[k] || (MATC[k] = mats0(day, season)); }
 function mats0(day, season) {
   const T = (n, o = {}) => { const m = new THREE.MeshStandardMaterial({ map: tex('m/' + n), roughness: o.rough ?? .9, color: o.color ?? 0xffffff, metalness: o.metal ?? 0 });
     if (o.emissive) { m.emissive = new THREE.Color(o.emissive); m.emissiveIntensity = o.ei ?? 1; } return seeThrough(m, false, true, o.extra ?? 0); };
@@ -163,6 +166,8 @@ function mats0(day, season) {
     net: (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#5a4a3a'; for (let i = 0; i < 32; i += 4) { g.fillRect(i, 0, 1, 32); g.fillRect(0, i, 32, 1); }
       const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return seeThrough(new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide, roughness: 1 }), false, false); })(),
   };
+  // a setting's kit replaces the finishes (before the roof and awning variants below are cloned from them)
+  if (XK) for (const [k, m] of Object.entries(XK.mats(day))) O[k] = seeThrough(m, false, true);
   // per-building roof variants: the same tiles fired or weathered a little differently
   const TINT = { roof_terra: [0xffffff, 0xf0d8c8, 0xe0c0b0, 0xfff0e0], roof_slate: [0xffffff, 0xd8dce8, 0xc8ccd8, 0xe8e0e0], roof_brown: [0xffffff, 0xe8d8c8, 0xd0c0b0, 0xf8e8d0], roof_thatch: [0xffffff, 0xe8e0c8, 0xd8ccb0, 0xf0e8d0] };
   for (const k of ['cloth_red', 'cloth_teal', 'cloth_green', 'cloth_ochre', 'cloth_linen']) { O['sc_' + k] = seeThrough(O[k].clone()); O['sc_' + k].side = THREE.FrontSide; }
@@ -260,7 +265,9 @@ function buildWorld(spec, day, season, arriveAt) {
 
   // ground: merged per texture, 4-cell texture span
   const GT = { cliff: 'grass', main: 'setts', road: 'path', street: 'cobble', alley: 'cobble', lane: 'dirt', square: 'pave', yard: 'grass', yardC: 'grass', out: 'grass', lot: 'dirt', church: 'pave', guild: 'pave', wall: 'dirt', bridge: 'floor_wood', ditch: 'water', river: 'water', stream: 'water', sea: 'sea', quay: 'setts', pier: 'floor_wood', beach: 'sand', field: 'field', works: 'dirt', spoil: 'dirt', bld: 'pave', court: 'pave' };
-  if (LAKE) GT.beach = 'path';   // a lake's shore is shingle and gravel, not sand
+  if (LAKE) GT.beach = 'path';
+  if (XK) Object.assign(GT, XK.gt);
+  const XG = XK ? XK.ground(day) : {};   // a lake's shore is shingle and gravel, not sand
   const TEXF = { sand: 'snow', field: 'dirt', riser: 'ashlar' };   // ground kinds that reuse a texture under a tint
   const byTex = {};
   const planeAt = (x, y, h, span, dip) => { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); g.translate(x + .5, h, y + .5);
@@ -293,10 +300,11 @@ function buildWorld(spec, day, season, arriveAt) {
       const V4 = [[a[0], ya, a[1]], [b[0], yb, b[1]], [a[0], ya - 2.5, a[1]], [b[0], yb - 2.5, b[1]]]; V4.forEach((v, i) => { p.setXYZ(i, v[0], v[1], v[2]); uv.setXY(i, (v[0] + v[2]) / 4, v[1] / 4); }); g.computeVertexNormals(); const g2 = g.clone(); g2.setIndex([...g.index.array].reverse()); g2.computeVertexNormals(); (byTex[t] = byTex[t] || []).push(g, g2); }
     if (!stp && (autumn && (t === 'grass' || t === 'cobble' || t === 'pave' || t === 'dirt') && ((x * 5 + y * 3) % 4 !== 0)) || (snow && t !== 'snow' && t !== 'water' && t !== 'sea')) (byTex[snow ? (t === 'pave' ? 'snowdust' : 'snowfull') : 'leaves_fall'] = byTex[snow ? (t === 'pave' ? 'snowdust' : 'snowfull') : 'leaves_fall'] || []).push(planeAt(x, y, .004, 4)); }
   const groundTint = { riser: 0x9a9088, sand: 0xe2c48e, field: autumn ? 0xc8a070 : 0xb09070, grass: autumn ? 0xd8c07a : 0xffffff, dirt: snow ? 0xdde2ea : 0xffffff, cobble: snow ? 0xc8ccd4 : 0xffffff, setts: snow ? 0xc8ccd4 : 0xffffff, pave: snow ? 0xd8dce4 : 0xffffff, path: snow ? 0xe0e4ec : 0xffffff };
+  if (XK?.tint) Object.assign(groundTint, XK.tint);
   for (const [t, geos] of Object.entries(byTex)) { const over = t === 'leaves_fall' || t === 'snowdust';
     if (t === 'snowfull') { const m = new THREE.Mesh(mergeGeometries(geos), new THREE.MeshStandardMaterial({ map: tex('m/snow'), roughness: .9 })); m.receiveShadow = true; scene.add(m); continue; }   // lanes in shade keep their snow: bare cobbles read as black holes
     if (t === 'snowdust') { const m = new THREE.Mesh(mergeGeometries(geos), new THREE.MeshStandardMaterial({ map: tex('m/snowpatch'), alphaTest: .5, roughness: .9 })); m.receiveShadow = true; scene.add(m); continue; }
-    const mat = t === 'sea' ? (LAKE ? Mt.lakeWater : Mt.water) : t === 'water' ? (snow ? new THREE.MeshStandardMaterial({ color: 0xc8d8e8, roughness: .3, metalness: .1 }) : Mt.water) : new THREE.MeshStandardMaterial({ map: tex('m/' + (t === 'snowdust' ? 'snow' : TEXF[t] || t)), roughness: t === 'pave' ? .75 : .95, color: groundTint[t] ?? 0xffffff, transparent: over, opacity: t === 'snowdust' ? .55 : 1, alphaTest: t === 'leaves_fall' ? .5 : 0, depthWrite: !over });
+    const mat = XG[t] && !snow ? XG[t] : t === 'sea' ? (LAKE ? Mt.lakeWater : Mt.water) : t === 'water' ? (snow ? new THREE.MeshStandardMaterial({ color: 0xc8d8e8, roughness: .3, metalness: .1 }) : Mt.water) : new THREE.MeshStandardMaterial({ map: tex('m/' + (t === 'snowdust' ? 'snow' : TEXF[t] || t)), roughness: t === 'pave' ? .75 : .95, color: groundTint[t] ?? 0xffffff, transparent: over, opacity: t === 'snowdust' ? .55 : 1, alphaTest: t === 'leaves_fall' ? .5 : 0, depthWrite: !over });
     const m = new THREE.Mesh(mergeGeometries(geos), mat); m.receiveShadow = true; scene.add(m); }
   // banks: dressed stone where water meets land, timber under piers; the beach slopes in on its own
   for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { if (!WATERK.has(at(x, y))) continue;
@@ -412,10 +420,10 @@ function buildWorld(spec, day, season, arriveAt) {
     if (P.walls && P.basis !== 'port' && L.y > P.walls.y1 - 5) st = Math.min(st, 2);
     if (L.f === 'N') st = Math.min(st, L.street === 'square' ? 2 : 2), st = L.street === 'alley' || L.street === 'lane' ? 1 : st;
     lotSt.set(L.id, st);
-    const timber = r() < sty.timber && st > 1, wallK = pick(sty.walls), gk = pick(sty.ground), groundK = gk === 'plaster' ? wallK : gk;
+    const timber = r() < sty.timber && st > 1 && (!XK || XK.timber), wallK = pick(sty.walls), gk = pick(sty.ground), groundK = gk === 'plaster' ? wallK : gk;
     // the block's own roof, from the block's own stream: the same whichever house in it is drawn first (one may be burned)
     const bk = comp[I(L.x, L.y)] + ':' + L.dist; if (!blockRoof.has(bk)) { const rb0 = rngOf(seed * 31 + (comp[I(L.x, L.y)] + 1) * 1013 + Object.keys(STY).indexOf(L.dist) * 7); blockRoof.set(bk, sty.roofs[Math.floor(rb0() * sty.roofs.length)]); } let roofK = r() < .15 ? pick(sty.roofs) : blockRoof.get(bk); const roofVar = roofK + '#' + Math.floor(r() * 4);
-    const jet = timber ? .55 : 0, shutter = pick(['shutter_g', 'shutter_b', 'shutter_r', 'door']), flowers = L.dist !== 'poor' && r() < .45 && fate !== 'empty', flowerK = pick(['fl_r', 'fl_y', 'fl_w', 'fl_p']);
+    const jet = timber && (!XK || XK.jetty) ? .55 : 0, shutter0 = pick(['shutter_g', 'shutter_b', 'shutter_r', 'door']), shutter = XK && !XK.shutters ? 'door' : shutter0, flowers = L.dist !== 'poor' && r() < .45 && fate !== 'empty' && (!XK || XK.flowers), flowerK = pick(['fl_r', 'fl_y', 'fl_w', 'fl_p']);
     const byGate = P.gates.some((G) => Math.hypot(L.x + L.w / 2 - G.cx, L.y + L.d / 2 - G.cy) < 5.5);   // just inside the gate: plain fronts, no awnings or signs poking into the passage view
     const isShop = !isInn && !byGate && L.dist !== 'cottage' && L.dist !== 'miner' && L.dist !== 'ware' && (L.street === 'main' || L.street === 'square' || L.street === 'quay' || (L.street === 'street' && r() < .35)) && W >= 2 && !aleLots.has(L.id) && fate !== 'empty' && !owned;
     const HS = { id: L.id, plot: L.plot, ward: L.ward, empty: fate === 'empty', owned, x: L.x, y: L.y, w: L.w, d: L.d, f: L.f, street: L.street, dist: L.dist, W, D, st, timber, shop: isShop, inn: isInn, ale: aleLots.has(L.id), plat: lotPlat[L.id] }; HOUSES.push(HS);
@@ -439,7 +447,7 @@ function buildWorld(spec, day, season, arriveAt) {
         lbox('beam', 0, fz, y0, .12, -j, y1, 32, 32, ''); lbox('beam', W - .12, fz, y0, W, -j, y1, 32, 32, '');
         for (let a = 1; a < W; a += 1) lbox('beam', a - .05, fz, y0, a + .05, -j, y1, 32, 32, '');
         // braces: rotated thin boxes in the corner panels
-        for (const [a0, sgn] of [[.12, 1], [W - .12, -1]]) { const len = Math.hypot(.36, y1 - y0 - .2), ang = Math.atan2(y1 - y0 - .2, .36);
+        if (!XK) for (const [a0, sgn] of [[.12, 1], [W - .12, -1]]) { const len = Math.hypot(.36, y1 - y0 - .2), ang = Math.atan2(y1 - y0 - .2, .36);
           const [cx, cz] = toW(a0 + sgn * .18, fz / 2 + -j / 2 * 0); const m = new THREE.Matrix4();
           const yaw = L.f === 'S' ? 0 : L.f === 'N' ? Math.PI : L.f === 'E' ? Math.PI / 2 : -Math.PI / 2;
           m.compose(V(cx, (y0 + y1) / 2, cz), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, sgn * ang)), V(1, 1, 1));
@@ -458,14 +466,14 @@ function buildWorld(spec, day, season, arriveAt) {
     const win = (face, a, y0, w, h, jj, quiet) => { // face: front/back; quiet: draw from a side stream so the town's random sequence is unchanged
       const out = face === 'f' ? -jj : D, s = face === 'f' ? -1 : 1, o = out + s * .002;
       const dO = (v) => out + s * v; // depth outward from the wall
-      const g = (quiet ? !day && L.id % 2 && fate !== 'empty' : litWin()) ? 'glass_lit' : 'glass';
+      const g0 = (quiet ? !day && L.id % 2 && fate !== 'empty' : litWin()) ? 'glass_lit' : 'glass', g = XK?.paper ? (g0 === 'glass_lit' ? 'shoji_lit' : 'shoji') : g0;
       lbox(g, a - w / 2, Math.min(o, dO(.01)), y0, a + w / 2, Math.max(o, dO(.01)), y0 + h, 16, 16, '');
       lbox('wood', a - w / 2 - .06, Math.min(out, dO(.05)), y0 - .02, a - w / 2, Math.max(out, dO(.05)), y0 + h + .02, 32, 32, '');
       lbox('wood', a + w / 2, Math.min(out, dO(.05)), y0 - .02, a + w / 2 + .06, Math.max(out, dO(.05)), y0 + h + .02, 32, 32, '');
       lbox('wood', a - w / 2 - .06, Math.min(out, dO(.06)), y0 + h, a + w / 2 + .06, Math.max(out, dO(.06)), y0 + h + .08, 32, 32, '');
-      lbox('wood', a - .025, Math.min(out, dO(.03)), y0, a + .025, Math.max(out, dO(.03)), y0 + h, 32, 32, '');                    // mullion
-      lbox('wood', a - w / 2, Math.min(out, dO(.03)), y0 + h * .55, a + w / 2, Math.max(out, dO(.03)), y0 + h * .55 + .04, 32, 32, '');  // transom
-      lbox('stone', a - w / 2 - .1, Math.min(out, dO(.13)), y0 - .09, a + w / 2 + .1, Math.max(out, dO(.13)), y0, 32, 32, '');      // sill
+      if (!XK?.paper) lbox('wood', a - .025, Math.min(out, dO(.03)), y0, a + .025, Math.max(out, dO(.03)), y0 + h, 32, 32, '');                    // mullion
+      if (!XK?.paper) lbox('wood', a - w / 2, Math.min(out, dO(.03)), y0 + h * .55, a + w / 2, Math.max(out, dO(.03)), y0 + h * .55 + .04, 32, 32, '');  // transom
+      if (!XK?.paper) lbox('stone', a - w / 2 - .1, Math.min(out, dO(.13)), y0 - .09, a + w / 2 + .1, Math.max(out, dO(.13)), y0, 32, 32, '');      // sill
       if (face === 'f' && y0 > 1 && flowers && !snow) { lbox('wood', a - w / 2, Math.min(out, dO(.2)), y0 - .2, a + w / 2, Math.max(out, dO(.2)), y0 - .08, 32, 32, '');
         for (let k = 0; k < 4; k++) { const fa = a - w / 2 + .07 + k * (w - .14) / 3; lbox(k % 2 ? 'fl_g' : flowerK, fa - .05, Math.min(out, dO(.18)), y0 - .08, fa + .05, Math.max(out, dO(.08)), y0 + .02 + (k % 2) * .03, 16, 16, ''); } }
       if (fate === 'empty' && face === 'f') lbox(shutter === 'door' ? 'door' : shutter, a - w / 2 - .03, Math.min(out, dO(.075)), y0 - .03, a + w / 2 + .03, Math.max(out, dO(.075)), y0 + h + .03, 32, 32, '');   // an empty house: shutters closed
@@ -533,13 +541,13 @@ function buildWorld(spec, day, season, arriveAt) {
         HS.shopA = [s0, shopEnd]; if (W >= 3) door(mir ? .55 : W - .55); else door(mir ? .5 : W - .5, .3);
         // hanging sign on an iron bracket
         group(() => { const sa = mir ? (W >= 3 ? .08 : W - .1) : W >= 3 ? W - .08 : .1; lbox('iron', sa - .02, -.75, 2.05, sa + .02, 0, 2.09, 16, 16, '');
-        lbox(ck, sa - .03, -.68, 1.62, sa + .03, -.28, 2.0, 32, 32, ''); lbox('wood', sa - .035, -.7, 1.6, sa + .035, -.26, 1.64, 32, 32, ''); });
-        if (!day) { const [lx, lz] = toW(W / 2, -.7); addLight(lx, 1.3, lz, 2.2, 4.5, 0xffb060, 1); }
+        lbox(XK?.neon && /^cloth_/.test(ck) ? 'neon_' + ck : ck, sa - .03, -.68, 1.62, sa + .03, -.28, 2.0, 32, 32, ''); lbox('wood', sa - .035, -.7, 1.6, sa + .035, -.26, 1.64, 32, 32, ''); });
+        if (!day) { const [lx, lz] = toW(W / 2, -.7); addLight(lx, 1.3, lz, 2.2, 4.5, XK?.lampC ?? 0xffb060, 1); }
       } else if (isInn) {
         const dA = W / 2; door(dA);
         for (const wa of [dA - 1.05, dA + 1.05]) if (wa > .35 && wa < W - .35) win('f', wa, .7, .6, .62, 0);
         for (const la of [dA - .62, dA + .62]) { group(() => { lbox('iron', la - .02, -.25, 1.78, la + .02, 0, 1.82, 16, 16, ''); lbox('lamp', la - .07, -.3, 1.52, la + .07, -.16, 1.72, 16, 16, ''); lbox('iron', la - .09, -.32, 1.72, la + .09, -.14, 1.76, 16, 16, ''); });
-          const [lx, lz] = toW(la, -.4); addLight(lx, 1.6, lz, day ? 0 : 2.8, 5, 0xffa850, 2); }
+          const [lx, lz] = toW(la, -.4); addLight(lx, 1.6, lz, day ? 0 : 2.8, 5, XK?.lampC ?? 0xffa850, 2); }
         // a painted board on a long bracket over the street, with a gilt tankard on top
         group(() => { const sa = dA + 1.6 < W ? dA + 1.6 : .15; lbox('iron', sa - .02, -1.0, 2.25, sa + .02, 0, 2.3, 16, 16, ''); lbox('iron', sa - .02, -.5, 1.85, sa + .02, -.02, 1.89, 16, 16, '');
         lbox('wood', sa - .045, -.95, 1.55, sa + .045, -.4, 2.12, 32, 32, ''); lbox('cloth_red', sa - .05, -.9, 1.6, sa + .05, -.45, 2.07, 32, 32, ''); lbox('gold', sa - .06, -.76, 1.72, sa + .06, -.58, 1.95, 16, 16, ''); });
@@ -551,13 +559,13 @@ function buildWorld(spec, day, season, arriveAt) {
         // a one-bay front gets a narrower door to one side and a slit window beside it, so the ground floor has daylight
         if (W < 2) { door(.37, .27); win('f', .87, .7, .2, .62, 0, 1); } else door(doorA);
         // an alehouse hangs out its ale-stake: a pole over the street with a bush of greenery at its end
-        if (HS.ale && !owned) { const sa = W < 2 ? .37 : doorA; group(() => { lbox('wood', sa - .03, -1.0, 2.02, sa + .03, 0, 2.08, 16, 16, ''); lbox('iron', sa - .02, -.55, 1.7, sa + .02, -.02, 1.74, 16, 16, '');
+        if (HS.ale && !owned && (!XK || XK.ale)) { const sa = W < 2 ? .37 : doorA; group(() => { lbox('wood', sa - .03, -1.0, 2.02, sa + .03, 0, 2.08, 16, 16, ''); lbox('iron', sa - .02, -.55, 1.7, sa + .02, -.02, 1.74, 16, 16, '');
           lbox('grass', sa - .2, -1.18, 1.62, sa + .2, -.8, 2.0, 32, 32, ''); lbox('grass', sa - .14, -1.12, 1.52, sa + .14, -.86, 1.66, 32, 32, ''); }); }
         const wa = doorA < W / 2 ? doorA + 1 : doorA - 1; if (W >= 2 && wa > .3 && wa < W - .3) win('f', wa, .7, .5, .62, 0);
         if (W >= 3) win('f', doorA < W / 2 ? W - .5 : .5, .7, .5, .62, 0);
         // a lantern beside some doors
         if (r() < .45) { const la = doorA + (doorA < W / 2 ? .62 : -.62), lt = Math.min(1.72, eave - .42); lbox('iron', la - .02, -.25, lt + .06, la + .02, 0, lt + .1, 16, 16, ''); lbox('lamp', la - .07, -.3, lt - .2, la + .07, -.16, lt, 16, 16, ''); lbox('iron', la - .09, -.32, lt, la + .09, -.14, lt + .04, 16, 16, '');
-          const [lx, lz] = toW(la, -.4); addLight(lx, 1.6, lz, 2.6, 5, 0xffa850, 2); }
+          const [lx, lz] = toW(la, -.4); addLight(lx, 1.6, lz, 2.6, 5, XK?.lampC ?? 0xffa850, 2); }
       }
     }
     // cellar steps from the street: a pair of oak flaps flush in the paving by the front wall, iron-bound (planned by the interior planner's own seed, so the town's random stream is untouched)
@@ -572,8 +580,25 @@ function buildWorld(spec, day, season, arriveAt) {
     const oh = .24, ohL = cellOut(0, D / 2, 'l') ? .14 : 0, ohR = cellOut(W, D / 2, 'r') ? .14 : 0;
     const roofTex = (k) => snow ? 'roof_snow' : k;
     const front = -topJ;
-    if (!gableFront) {
-      const span = D - front, rise = Math.min(L.f === 'N' && L.street === 'square' ? .85 : 1.5, span * .5), mid = front + span / 2, ry = eave + rise;
+    if (XK && XK.roof === 'flat') {
+      // a flat roof behind a parapet, with roof plant: an air-conditioning box, a vent stack, a water tank on the bigger ones
+      const ph = .3, pt = .1, rk2 = snow ? 'roof_snow' : 'roof_flat';
+      lbox(rk2, 0, front, eave - .02, W, D, eave + .03, 64, 64, '');
+      lbox('parapet', -.02, front - .04, eave, W + .02, front + pt, eave + ph, 32, 32, '');
+      lbox('parapet', -.02, D - pt, eave, W + .02, D + .02, eave + ph, 32, 32, '');
+      lbox('parapet', -.02, front, eave, pt, D, eave + ph, 32, 32, ''); lbox('parapet', W - pt, front, eave, W + .02, D, eave + ph, 32, 32, '');
+      lbox('stone', -.04, front - .07, eave + ph, W + .04, front + pt + .02, eave + ph + .05, 32, 32, '');
+      if (XK.neon && r() < .45) { const nk = 'neon_' + pick(['cloth_red', 'cloth_teal', 'cloth_ochre', 'cloth_linen', 'cloth_green']); lbox(nk, .1, front - .06, eave + ph - .1, W - .1, front - .04, eave + ph - .06, 16, 16, '');
+        if (!day) { const [lx, lz] = toW(W / 2, -.4); addLight(lx, eave, lz, 1.6, 4, nk.includes('teal') ? 0x40e8ff : nk.includes('red') ? 0xff2a80 : nk.includes('ochre') ? 0xffa020 : nk.includes('green') ? 0x30ff70 : 0xa040ff, 1); } }
+      const units = (W >= 2 ? 1 : 0) + (r() < .6 ? 1 : 0);
+      for (let k = 0; k < units; k++) { const ua = (k + .5) * W / Math.max(1, units) + (r() - .5) * .3, ud = front + (D - front) * (.35 + r() * .35);
+        group(() => { lbox('plant', ua - .28, ud - .2, eave + .03, ua + .28, ud + .2, eave + .42, 32, 32, ''); lbox('plantD', ua - .2, ud - .21, eave + .1, ua + .2, ud - .2, eave + .36, 16, 16, ''); }); }
+      if (r() < .55) group(() => { const va = r() < .5 ? .3 : W - .3, vd = D - .45; lbox('lead', va - .05, vd - .05, eave, va + .05, vd + .05, eave + .62, 16, 16, ''); lbox('lead', va - .09, vd - .09, eave + .62, va + .09, vd + .09, eave + .68, 16, 16, ''); });
+      if (W >= 3 && D >= 3 && r() < .35) group(() => { const ta = W * .7, td = D * .6; for (const [dx, dz] of [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]]) lbox('iron', ta + dx - .03, td + dz - .03, eave, ta + dx + .03, td + dz + .03, eave + .5, 16, 16, '');
+        lbox('plant', ta - .38, td - .38, eave + .5, ta + .38, td + .38, eave + 1.05, 32, 32, ''); });
+      houseInfo.push({ id: L.id, top: eave + ph + .05 });
+    } else if (!gableFront || XK?.roof === 'shed') {
+      const span = D - front, rise = Math.min(L.f === 'N' && L.street === 'square' ? .85 : 1.5, span * .5) * (XK?.roof === 'shed' ? .4 : 1), mid = front + span / 2, ry = eave + rise;
       const a0 = -ohL, a1 = W + ohR, fo = front - oh, bo = D + oh, dropF = rise * oh / (span / 2);
       // front slope (faces the street), back slope
       quad(roofTex(rk), P3(a0, fo, eave - dropF), P3(a1, fo, eave - dropF), P3(a1, mid, ry), P3(a0, mid, ry), 64, 64, 0, 0);
@@ -583,6 +608,9 @@ function buildWorld(spec, day, season, arriveAt) {
       lbox('beam', a0, bo, eave - dropF - .1, a1, bo + .03, eave - dropF + .02, 32, 32, '');
       // ridge cap
       lbox(snow ? 'roof_snow' : ridgeK, a0 - .02, mid - (snow ? .17 : .09), ry - .06, a1 + .02, mid + (snow ? .17 : .09), ry + (snow ? .15 : .07), 32, 32, '');
+      if (XK?.paper) { lbox(ridgeK, a0 - .02, mid - .12, ry - .04, a1 + .02, mid + .12, ry + .16, 32, 32, '');   // a heavy tiled ridge with its ends swept up
+        for (const [e0, e1] of [[a0 - .12, a0 + .14], [a1 - .14, a1 + .12]]) lbox(ridgeK, e0, mid - .13, ry, e1, mid + .13, ry + .42, 32, 32, '');
+        for (const e of [a0, a1]) for (const [dd, sg] of [[fo, -1], [bo, 1]]) lbox(ridgeK, e - .08, Math.min(dd, dd + sg * .1), eave - dropF - .04, e + .08, Math.max(dd, dd + sg * .1), eave - dropF + .22, 32, 32, ''); }
       if (snow) for (const [dd, sg] of [[fo, -1], [bo, 1]]) { lbox('roof_snow', a0, Math.min(dd, dd + sg * .11), eave - dropF - .05, a1, Math.max(dd, dd + sg * .11), eave - dropF + .12, 32, 32, '');
         for (let a = a0 + .12; a < a1 - .08; a += .17 + rI() * .12) { const [ix, iz] = toW(a, dd + sg * .03), hgt = .1 + rI() * .18; geo('ice', new THREE.ConeGeometry(.025, hgt, 4).rotateX(Math.PI), new THREE.Matrix4().makeTranslation(ix, eave - dropF - .02 - hgt / 2, iz)); } }
       // gable ends in the top storey's wall, with barge boards
@@ -596,14 +624,14 @@ function buildWorld(spec, day, season, arriveAt) {
           const p2 = P3(a + sg * .01, mid, eave), p3 = P3(a + sg * .01, mid, ry); const m2 = new THREE.Matrix4().lookAt(p2, p3, V(0, 0, 1)); m2.setPosition(p2.clone().add(p3).multiplyScalar(.5)); geo('beam', new THREE.BoxGeometry(.08, .06, p2.distanceTo(p3)), m2); }
       }
       // dormer on deep roofs of tall houses
-      if (rise > 1.1 && W >= 2 && r() < .85) { group(() => { const da = W / 2, dw = .7, dd0 = front + span * .12, dy0 = eave + rise * .24, dh = .8;
+      if (rise > 1.1 && W >= 2 && r() < .85 && (!XK || XK.dormers)) { group(() => { const da = W / 2, dw = .7, dd0 = front + span * .12, dy0 = eave + rise * .24, dh = .8;
         lbox(wallK === 'brick' ? 'brick' : 'plaster_cream', da - dw / 2, dd0, dy0, da + dw / 2, mid - .1, dy0 + dh, 64, 64, 'tb');
         lbox(litWin() ? 'glass_lit' : 'glass', da - .2, dd0 - .01, dy0 + .12, da + .2, dd0, dy0 + .62, 16, 16, '');
         lbox('wood', da - .26, dd0 - .04, dy0 + .62, da + .26, dd0, dy0 + .68, 32, 32, '');
         quad(roofTex(rk), P3(da - dw / 2 - .1, dd0 - .1, dy0 + dh), P3(da - dw / 2 - .1, mid - .1, dy0 + dh + .45), P3(da, mid - .1, dy0 + dh + .45), P3(da, dd0 - .1, dy0 + dh + .45), 64, 64);
         quad(roofTex(rk), P3(da, dd0 - .1, dy0 + dh + .45), P3(da, mid - .1, dy0 + dh + .45), P3(da + dw / 2 + .1, mid - .1, dy0 + dh), P3(da + dw / 2 + .1, dd0 - .1, dy0 + dh), 64, 64);
         tri(wallK === 'brick' ? 'brick' : 'plaster_cream', P3(da - dw / 2, dd0, dy0 + dh), P3(da + dw / 2, dd0, dy0 + dh), P3(da, dd0, dy0 + dh + .42)); }); }
-      if (L.f === 'N' && W >= 2) for (const da of W >= 4 ? [W * .3, W * .72] : [W / 2]) { group(() => { const dw = .62, dd0 = D - span * .1, dy0 = eave + .12, dh = .46, ap = dy0 + dh + .26, wk = wallK === 'brick' ? 'brick' : 'plaster_cream';
+      if (L.f === 'N' && W >= 2 && (!XK || XK.dormers)) for (const da of W >= 4 ? [W * .3, W * .72] : [W / 2]) { group(() => { const dw = .62, dd0 = D - span * .1, dy0 = eave + .12, dh = .46, ap = dy0 + dh + .26, wk = wallK === 'brick' ? 'brick' : 'plaster_cream';
         lbox(wk, da - dw / 2, mid + .05, dy0, da + dw / 2, dd0, dy0 + dh, 64, 64, 'tb');
         lbox(litWin() ? 'glass_lit' : 'glass', da - .17, dd0, dy0 + .08, da + .17, dd0 + .01, dy0 + .4, 16, 16, '');
         lbox('wood', da - .22, dd0, dy0 + .4, da + .22, dd0 + .04, dy0 + .45, 32, 32, '');
@@ -611,7 +639,8 @@ function buildWorld(spec, day, season, arriveAt) {
         quad(roofTex(rk), P3(da, dd0 + .1, ap), P3(da, mid + .05, ap), P3(da - dw / 2 - .1, mid + .05, dy0 + dh), P3(da - dw / 2 - .1, dd0 + .1, dy0 + dh), 64, 64);
         tri(wk, P3(da + dw / 2, dd0, dy0 + dh), P3(da - dw / 2, dd0, dy0 + dh), P3(da, dd0, ap - .03)); }); }
       // chimney on the ridge near one end
-      const hasC = r() < .75; if (hasC || L.dist === 'rich' || L.dist === 'ware') { group(() => { const ca = hasC ? (r() < .5 ? .45 : W - .45) : (L.id % 2 ? .45 : W - .45), cd = mid + (hasC ? (r() < .5 ? .3 : -.1) : .3); lbox(L.dist === 'craft' ? 'brick' : 'stone', ca - .2, cd - .16, ry - .6, ca + .2, cd + .16, ry + .55, 32, 32, 'b');
+      const hasC = r() < .75; if (XK && XK.chimney === 'pipe' && hasC) group(() => { const ca = r() < .5 ? .4 : W - .4, cd = mid + .35, y0 = ry - .3 - .2; lbox('iron', ca - .06, cd - .06, y0, ca + .06, cd + .06, ry + .7, 16, 16, ''); lbox('iron', ca - .11, cd - .11, ry + .7, ca + .11, cd + .11, ry + .76, 16, 16, ''); houseInfo.push({ smoke: P3(ca, cd, ry + .8) }); });
+      else if ((hasC || L.dist === 'rich' || L.dist === 'ware') && !XK) { group(() => { const ca = hasC ? (r() < .5 ? .45 : W - .45) : (L.id % 2 ? .45 : W - .45), cd = mid + (hasC ? (r() < .5 ? .3 : -.1) : .3); lbox(L.dist === 'craft' ? 'brick' : 'stone', ca - .2, cd - .16, ry - .6, ca + .2, cd + .16, ry + .55, 32, 32, 'b');
         lbox('stone', ca - .25, cd - .21, ry + .55, ca + .25, cd + .21, ry + .63, 32, 32, ''); lbox('dark', ca - .12, cd - .08, ry + .631, ca + .12, cd + .08, ry + .632, 16, 16, '');
         HS.chim = [ca, cd]; houseInfo.push({ smoke: P3(ca, cd, ry + .7) }); }); }
       houseInfo.push({ id: L.id, top: ry });
@@ -622,7 +651,7 @@ function buildWorld(spec, day, season, arriveAt) {
       quad(roofTex(rk), P3(a1, fo, eave - drop), P3(a1, bo, eave - drop), P3(mid, bo, ry), P3(mid, fo, ry), 64, 64);
       const [xa, za] = toW(mid, fo), [xb, zb] = toW(mid, bo); { const p0 = P3(mid, fo, ry), p1 = P3(mid, bo, ry); const m = new THREE.Matrix4().lookAt(p0, p1, V(0, 1, 0)); m.setPosition(p0.clone().add(p1).multiplyScalar(.5)); geo(snow ? 'roof_snow' : ridgeK, new THREE.BoxGeometry(.18, .13, p0.distanceTo(p1)), m); }
       // front gable wall (plaster or timber), with a loft window and a hoist beam
-      if ((L.f === 'E' || L.f === 'W') && D >= 2.5) { const camA = L.f === 'E' ? 0 : W, sg = L.f === 'E' ? 1 : -1, af = camA + sg * W * .18, ah = mid - sg * .05, wk = wallK === 'brick' ? 'brick' : 'plaster_cream';
+      if ((L.f === 'E' || L.f === 'W') && D >= 2.5 && (!XK || XK.dormers)) { const camA = L.f === 'E' ? 0 : W, sg = L.f === 'E' ? 1 : -1, af = camA + sg * W * .18, ah = mid - sg * .05, wk = wallK === 'brick' ? 'brick' : 'plaster_cream';
         for (const dc of D >= 4 ? [D * .35, D * .72] : [D / 2]) { const y0 = eave + .05, y1 = eave + .55;
           lbox(wk, Math.min(af, ah), dc - .3, y0, Math.max(af, ah), dc + .3, y1, 64, 64, 'b');
           lbox(litWin() ? 'glass_lit' : 'glass', Math.min(af, af - sg * .01), dc - .16, y0 + .1, Math.max(af, af - sg * .01), dc + .16, y0 + .42, 16, 16, '');
@@ -636,7 +665,7 @@ function buildWorld(spec, day, season, arriveAt) {
       if (timber) { lbox('beam', 0, front - .035, eave, W, front, eave + .1, 32, 32, ''); lbox('beam', mid - .05, front - .035, eave, mid + .05, front, ry - .1, 32, 32, ''); }
       win('f', mid + (timber ? .32 : 0), eave + .25, .34, .5, topJ);
       lbox('beam', mid - .05, front - .5, ry - .45, mid + .05, front, ry - .35, 32, 32, '');
-      if (r() < .7 || L.dist === 'rich' || L.dist === 'ware') { const cd = D * .65; lbox('stone', W - .45, cd - .16, eave + rise * .45, W - .05, cd + .16, ry + .5, 32, 32, 'b'); lbox('stone', W - .5, cd - .21, ry + .5, W, cd + .21, ry + .58, 32, 32, ''); HS.chim = [W - .25, cd]; houseInfo.push({ smoke: P3(W - .25, cd, ry + .65) }); }
+      if ((r() < .7 || L.dist === 'rich' || L.dist === 'ware') && !XK) { const cd = D * .65; lbox('stone', W - .45, cd - .16, eave + rise * .45, W - .05, cd + .16, ry + .5, 32, 32, 'b'); lbox('stone', W - .5, cd - .21, ry + .5, W, cd + .21, ry + .58, 32, 32, ''); HS.chim = [W - .25, cd]; houseInfo.push({ smoke: P3(W - .25, cd, ry + .65) }); }
       houseInfo.push({ id: L.id, top: ry });
     }
     // snow on sills and roofs is the roof material swap; autumn adds nothing to houses
@@ -766,7 +795,8 @@ function buildWorld(spec, day, season, arriveAt) {
   // ---------- town wall, towers, gatehouses ----------
   if (P.walls) {
     const WSD = P.brief ? P.brief.spec.seed : P.seed;   // one city builds all its walls alike
-    const WH2 = 3.0 + (WSD % 4) * .2, WK = WSD % 3 === 2 ? 'brick_old' : 'ashlar_dark', TR = snow ? 'roof_snow' : WSD % 2 ? 'roof_terra' : 'roof_slate';   // each town builds its wall in its own stone or brick
+    const XF = !!XK, CAP = XK?.roof === 'pitch' ? 'roof_slate' : 'stone';   // a setting's wall: a plain coped barrier (tiled in the east), no battlements or spires
+    const WH2 = 3.0 + (WSD % 4) * .2, WK = XK?.roof === 'shed' ? 'brick_old' : WSD % 3 === 2 ? 'brick_old' : 'ashlar_dark', TR = snow ? 'roof_snow' : WSD % 2 ? 'roof_terra' : 'roof_slate';   // each town builds its wall in its own stone or brick
     const ins = (x, y) => inG(x, y) && P.walls.ins[I(x, y)] === 1;
     const gateAt = (x, y) => P.gates.some((G) => { const h = G.dir === 's' || G.dir === 'n', along = h ? x : y, across = h ? y : x; return across === G.line && along >= G.u - 2 && along <= G.u + 3; });
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'wall' || gateAt(x, y)) continue;
@@ -774,21 +804,23 @@ function buildWorld(spec, day, season, arriveAt) {
       const n = x * 7 + y * 3;
       for (const [dx, dy] of [[0, 1], [0, -1], [-1, 0], [1, 0]]) { if (ins(x + dx, y + dy) || at(x + dx, y + dy) === 'wall') continue; const outer = dy > 0 ? 's' : dy < 0 ? 'n' : dx < 0 ? 'w' : 'e';
         // merlons on the outer edge
-        for (let k = 0; k < 2; k++) { const o = k * .5 + .05;
+        if (XF) cube(CAP, x - .06, WH2, y - .06, x + 1.06, WH2 + .14, y + 1.06, 32, 32, '');
+        else for (let k = 0; k < 2; k++) { const o = k * .5 + .05;
           if (outer === 's') cube(WK, x + o, WH2, y + .78, x + o + .3, WH2 + .42, y + 1, 64, 64, 'b');
           if (outer === 'n') cube(WK, x + o, WH2, y, x + o + .3, WH2 + .42, y + .22, 64, 64, 'b');
           if (outer === 'w') cube(WK, x, WH2, y + o, x + .22, WH2 + .42, y + o + .3, 64, 64, 'b');
           if (outer === 'e') cube(WK, x + .78, WH2, y + o, x + 1, WH2 + .42, y + o + .3, 64, 64, 'b'); }
         if (outer === 's' && n % 4 === 0) { cube(WK, x + .3, 0, y + 1, x + .7, WH2 - .7, y + 1.35, 64, 64, 'b'); cube('stone', x + .28, WH2 - .7, y + 1, x + .72, WH2 - .55, y + 1.2, 32, 32, ''); }
-        if (outer === 's' && n % 4 === 2) cube('dark', x + .45, 1.4, y + 1, x + .55, 2.3, y + 1.01, 16, 16, '');
-        if (outer === 'n' && n % 5 === 3) { cube('dark', x + .4, 2.0, y + 1, x + .6, 2.8, y + 1.01, 16, 16, ''); cube('stone', x + .3, 1.95, y + 1, x + .7, 2.02, y + 1.08, 32, 32, ''); }
+        if (outer === 's' && n % 4 === 2 && !XF) cube('dark', x + .45, 1.4, y + 1, x + .55, 2.3, y + 1.01, 16, 16, '');
+        if (outer === 'n' && n % 5 === 3 && !XF) { cube('dark', x + .4, 2.0, y + 1, x + .6, 2.8, y + 1.01, 16, 16, ''); cube('stone', x + .3, 1.95, y + 1, x + .7, 2.02, y + 1.08, 32, 32, ''); }
         if ((outer === 'w' || outer === 'e') && n % 4 === 1) { const fx = outer === 'w' ? x + 1 : x; cube(WK, Math.min(fx, fx + (outer === 'w' ? .02 : -.02)), .5, y + .3, Math.max(fx, fx + (outer === 'w' ? .02 : -.02)), 1.3, y + .9, 64, 64, ''); } } }
     // towers: round with conical roofs, standing a little proud of the wall so the lane behind stays open
     for (const T of P.towers) { const cx = T.x + .5 + T.ox * .4, cz = T.y + .5 + T.oy * .4, R = 1.25, H = 4.6;
       const cyl = new THREE.CylinderGeometry(R, R + .08, H, 14, 1, true); const uv = cyl.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * 2 * Math.PI * R * 32 / 64, uv.getY(k) * H * 32 / 64);
       geo(WK, cyl, new THREE.Matrix4().makeTranslation(cx, H / 2, cz));
       const cone = new THREE.ConeGeometry(R + .3, 2.4, 14, 1, true); const cu = cone.attributes.uv; for (let k = 0; k < cu.count; k++) cu.setXY(k, cu.getX(k) * 2 * Math.PI * R * 32 / 64, cu.getY(k) * 2.6 * 32 / 64);
-      geo(TR, cone, new THREE.Matrix4().makeTranslation(cx, H + 1.2, cz));
+      if (!XF || XK.roof === 'pitch') geo(XK ? 'roof_slate' : TR, cone, new THREE.Matrix4().makeTranslation(cx, H + 1.2, cz));
+      else if (XK.roof !== 'pitch') { const lid = new THREE.CylinderGeometry(R + .02, R + .02, .08, 14); geo(snow ? 'roof_snow' : 'roof_flat', lid, new THREE.Matrix4().makeTranslation(cx, H + .1, cz)); }
       geo('stone', new THREE.CylinderGeometry(R + .12, R + .12, .14, 14), new THREE.Matrix4().makeTranslation(cx, H, cz));
       for (let k = 0; k < 3; k++) { const a = k * 2.1 + .4; geo('dark', new THREE.BoxGeometry(.1, .5, .06), new THREE.Matrix4().makeRotationY(-a).setPosition(cx + Math.cos(a) * (R + .03), 2.6, cz + Math.sin(a) * (R + .03))); }
       for (let y = T.y - 2; y <= T.y + 2; y++) for (let x = T.x - 2; x <= T.x + 2; x++) if (Math.hypot(x + .5 - cx, y + .5 - cz) < R) blockedCell.add(I(x, y));
@@ -802,18 +834,18 @@ function buildWorld(spec, day, season, arriveAt) {
       const gx = G.u, gw = WSD % 2 ? 2.6 : 2, g0 = gx - gw, g1 = gx + 2 + gw, z0 = -1, z1 = 1.3 + (WSD % 2) * .3, H = 4.7 + (WSD % 3) * .5, ban = ['cloth_red', 'cloth_teal', 'cloth_green', 'cloth_ochre'][WSD % 4];
       gc('ashlar', g0, 0, z0, gx, H, z1, 64, 64, 'b'); gc('ashlar', gx + 2, 0, z0, g1, H, z1, 64, 64, 'b');
       gc('ashlar', gx, 2.5, z0, gx + 2, 3.6, z1, 64, 64, '');
-      for (let x = gx; x < gx + 1.9; x += .5) { gc('ashlar', x + .05, 3.6, z1 - .24, x + .3, 4.0, z1, 64, 64, 'b'); gc('ashlar', x + .05, 3.6, z0, x + .3, 4.0, z0 + .24, 64, 64, 'b'); }
-      for (const [a, b] of [[g0, gx], [gx + 2, g1]]) { gc('flags', a + .02, H + .01, z0 + .02, b - .02, H + .05, z1 - .02, 64, 64, 'b'); for (let x = a; x < b - .1; x += .5) for (const [za, zb] of [[z1 - .22, z1 + .1], [z0 - .1, z0 + .22]]) gc('ashlar', x + .06, H, za, x + .32, H + .5, zb, 64, 64, 'b');
+      if (!XF) for (let x = gx; x < gx + 1.9; x += .5) { gc('ashlar', x + .05, 3.6, z1 - .24, x + .3, 4.0, z1, 64, 64, 'b'); gc('ashlar', x + .05, 3.6, z0, x + .3, 4.0, z0 + .24, 64, 64, 'b'); }
+      for (const [a, b] of [[g0, gx], [gx + 2, g1]]) { gc(XF ? (snow ? 'roof_snow' : XK.roof === 'pitch' ? 'roof_slate' : 'roof_flat') : 'flags', a + .02, H + .01, z0 + .02, b - .02, H + .05, z1 - .02, 64, 64, 'b'); if (XF) continue; for (let x = a; x < b - .1; x += .5) for (const [za, zb] of [[z1 - .22, z1 + .1], [z0 - .1, z0 + .22]]) gc('ashlar', x + .06, H, za, x + .32, H + .5, zb, 64, 64, 'b');
         for (let z = z0 + .4; z < z1 - .3; z += .5) for (const [xa, xb] of [[a - .1, a + .22], [b - .22, b + .1]]) gc('ashlar', xa, H, z, xb, H + .5, z + .26, 64, 64, 'b'); }
       gc('stone', gx - .1, 2.3, z1, gx + 2.1, 2.55, z1 + .08, 32, 32, '');
       for (const [a, b] of [[g0, gx], [gx + 2, g1]]) gc('stone', a - .1, H - .2, z0 - .1, b + .1, H, z1 + .1, 32, 32, 'b');
-      for (const x of [gx - .55, gx + 2.55]) { gc('stone', x - .16, 3.05, z1, x + .16, 4.35, z1 + .04, 32, 32, ''); gc('dark', x - .04, 3.15, z1 + .04, x + .04, 4.25, z1 + .05, 16, 16, ''); gc('dark', x - .13, 3.62, z1 + .04, x + .13, 3.7, z1 + .05, 16, 16, ''); }
+      if (!XF) for (const x of [gx - .55, gx + 2.55]) { gc('stone', x - .16, 3.05, z1, x + .16, 4.35, z1 + .04, 32, 32, ''); gc('dark', x - .04, 3.15, z1 + .04, x + .04, 4.25, z1 + .05, 16, 16, ''); gc('dark', x - .13, 3.62, z1 + .04, x + .13, 3.7, z1 + .05, 16, 16, ''); }
       for (let x = gx + .15; x < gx + 1.95; x += .25) gc('iron', x, 2.28, z1 - .62, x + .05, 2.5, z1 - .57, 16, 16, ''); gc('iron', gx, 2.44, z1 - .63, gx + 2, 2.5, z1 - .56, 16, 16, '');
-      group(() => gc(ban, g0 + .45, 2.6, z1 + .01, g0 + 1.05, 4.6, z1 + .05, 32, 32, '')); group(() => gc(ban, g1 - 1.05, 2.6, z1 + .01, g1 - .45, 4.6, z1 + .05, 32, 32, ''));
+      if (!XF || XK.roof === 'pitch') group(() => gc(ban, g0 + .45, 2.6, z1 + .01, g0 + 1.05, 4.6, z1 + .05, 32, 32, '')); if (!XF || XK.roof === 'pitch') group(() => gc(ban, g1 - 1.05, 2.6, z1 + .01, g1 - .45, 4.6, z1 + .05, 32, 32, ''));
       for (const [a, b] of [[g0, gx], [gx + 2, g1]]) { const [xa, za] = W2(a, z0), [xb, zb] = W2(b, z1); const X0 = Math.min(xa, xb), X1 = Math.max(xa, xb), Z0 = Math.min(za, zb), Z1 = Math.max(za, zb);
         solids.push([X0, Z0, X1, Z1]); for (let y = Math.floor(Z0); y < Math.ceil(Z1); y++) for (let x = Math.floor(X0); x < Math.ceil(X1); x++) if (x + .5 > X0 && x + .5 < X1 && y + .5 > Z0 && y + .5 < Z1) blockedCell.add(I(x, y)); }
       for (const x of [gx - .3, gx + 2.3]) { const [lx, lz] = W2(x, z1 + .5); addLight(lx, 2.2, lz, day ? 0 : 3.2, 6, 0xffa040, 2); }
-      for (const x of [gx - .25, gx + 2.05]) { gc('iron', x, 1.9, z1, x + .2, 1.95, z1 + .3, 16, 16, ''); const [fx2, fz2] = W2(x + .1, z1 + .3); flame(scene, fx2, 2.15, fz2, 1); }
+      for (const x of [gx - .25, gx + 2.05]) { gc('iron', x, 1.9, z1, x + .2, 1.95, z1 + .3, 16, 16, ''); if (XF) { gc('lamp', x + .02, 1.95, z1 + .12, x + .18, 2.1, z1 + .28, 16, 16, ''); continue; } const [fx2, fz2] = W2(x + .1, z1 + .3); flame(scene, fx2, 2.15, fz2, 1); }
       // the watch room's door opens off the gate passage in the left tower's side (the interior is planned by works.js)
       { const vm = (z0 + z1) / 2 - .2; gc('door', gx - .01, .08, vm - .34, gx + .03, 1.65, vm + .34, 32, 32, ''); gc('stone', gx - .02, 1.65, vm - .44, gx + .05, 1.78, vm + .44, 32, 32, '');
         const [xa, za] = W2(g0, z0), [xb, zb] = W2(gx, z1); P.GATES.push({ gate: true, id: 'gate' + P.GATES.length, door: W2(gx + .35, vm), x: Math.min(xa, xb), y: Math.min(za, zb), w: Math.abs(xb - xa), d: Math.abs(zb - za), G: { ...G, gw } }); }
@@ -885,7 +917,13 @@ function buildWorld(spec, day, season, arriveAt) {
     // bare earth inside the ring, a little below the kerb
     { const c = new THREE.CircleGeometry(.56, 8).rotateX(-Math.PI / 2); const cu = c.attributes.uv; for (let k = 0; k < cu.count; k++) cu.setXY(k, cu.getX(k) * .3, cu.getY(k) * .3); geo('soil', c, new THREE.Matrix4().makeTranslation(tx, .24, tz)); } }
   // lamp posts around the square and along the main street
-  const lamp = (x, z) => { group(() => { cube('iron', x - .05, 0, z - .05, x + .05, 2.3, z + .05, 16, 16, ''); cube('iron', x - .12, 0, z - .12, x + .12, .18, z + .12, 16, 16, '');
+  const lamp = (x, z) => { if (XK && XK.roof !== 'pitch') { group(() => { cube('iron', x - .05, 0, z - .05, x + .05, 2.9, z + .05, 16, 16, ''); cube('iron', x - .1, 0, z - .1, x + .1, .3, z + .1, 16, 16, '');
+      cube('iron', x - .04, 2.82, z - .5, x + .04, 2.9, z + .04, 16, 16, ''); cube('lamp', x - .1, 2.74, z - .62, x + .1, 2.84, z - .32, 16, 16, ''); if (XK.neon) cube('neon_cloth_teal', x - .055, 1.2, z - .055, x + .055, 2.2, z + .055, 16, 16, ''); });
+    addLight(x, 2.6, z - .45, day ? 0 : 4.2, 7.5, XK.lampC ?? 0xfff0d8, 2); solids.push([x - .1, z - .1, x + .1, z + .1]); return; }
+    if (XK) { group(() => { cube('beam', x - .06, 0, z - .06, x + .06, 2.5, z + .06, 16, 16, ''); cube('beam', x - .05, 2.38, z - .45, x + .05, 2.46, z + .06, 16, 16, '');   // a timber post and arm with a red paper lantern
+        cube('lamp', x - .14, 1.84, z - .58, x + .14, 2.28, z - .3, 16, 16, ''); cube('beam', x - .1, 2.28, z - .54, x + .1, 2.34, z - .34, 16, 16, ''); cube('beam', x - .1, 1.78, z - .54, x + .1, 1.84, z - .34, 16, 16, ''); });
+      addLight(x, 2.0, z - .44, day ? 0 : 4.2, 7.5, XK.lampC ?? 0xff6a40, 2); solids.push([x - .08, z - .08, x + .08, z + .08]); return; }
+    group(() => { cube('iron', x - .05, 0, z - .05, x + .05, 2.3, z + .05, 16, 16, ''); cube('iron', x - .12, 0, z - .12, x + .12, .18, z + .12, 16, 16, '');
     cube('lamp', x - .13, 2.0, z - .13, x + .13, 2.38, z + .13, 16, 16, ''); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) cube('iron', x + a * .14 - .025, 1.98, z + b * .14 - .025, x + a * .14 + .025, 2.4, z + b * .14 + .025, 16, 16, '');
     cube('iron', x - .18, 1.94, z - .18, x + .18, 2.0, z + .18, 16, 16, ''); cube('iron', x - .19, 2.38, z - .19, x + .19, 2.46, z + .19, 16, 16, ''); geo('iron', new THREE.ConeGeometry(.14, .2, 4).rotateY(Math.PI / 4), new THREE.Matrix4().makeTranslation(x, 2.56, z)); });
     addLight(x, 2.2, z, day ? 0 : 4.2, 7.5, 0xffb060, 2); solids.push([x - .12, z - .12, x + .12, z + .12]); };
@@ -911,9 +949,9 @@ function buildWorld(spec, day, season, arriveAt) {
   // yards: woodpiles, barrels, washing lines, a well; fences along plot lines
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'yard' && !treeCells.some(([a, b]) => a === x && b === y)) {
     const v = r();
-    if (v < .07) place('woodpile', x + .5, y + .5, (r() < .5 ? 0 : Math.PI / 2), .9);
+    if (v < .07) { const turn = r() < .5 ? 0 : Math.PI / 2; if (!XK || XK.roof === 'pitch' || XK.roof === 'shed') place('woodpile', x + .5, y + .5, turn, .9); else place('crate_sacks', x + .5, y + .5, turn, .8); }
     else if (v < .13) place('barrel', x + .35 + r() * .3, y + .4 + r() * .2, r() * 6, .85);
-    else if (v < .16) place('well', x + .5, y + .5, 0, .8);
+    else if (v < .16) { if (!XK || XK.roof !== 'flat') place('well', x + .5, y + .5, 0, .8); }
     else if (v < .22 && at(x + 1, y) === 'yard') { // washing line between two posts with cloth
       for (const px of [x + .15, x + 1.85]) cube('beam', px - .03, 0, y + .45, px + .03, 1.55, y + .51, 32, 32, '');
       cube('dark', x + .15, 1.48, y + .475, x + 1.85, 1.49, y + .485, 16, 16, '');
@@ -1040,7 +1078,7 @@ function buildWorld(spec, day, season, arriveAt) {
   }
   // ---------- gen2: every planned building raised from its own interior plan, turned and mirrored as the town placed it ----------
   P.BENTRY = [];
-  if (P.BLDS) { const outK = new Set(['bld', 'lot', 'wall', 'court']), X = { THREE, cube, quad, tri, geo, V, group, solids, day, snow, addLight, out: (x, z) => !outK.has(at(Math.floor(x), Math.floor(z))) };
+  if (P.BLDS) { const outK = new Set(['bld', 'lot', 'wall', 'court']), X = { THREE, cube, quad, tri, geo, V, group, solids, day, snow, addLight, flat: XK?.roof === 'flat', plainWalls: !!XK && !XK.timber, kitName: XK ? opts.kit : null, chimney: XK?.chimney, out: (x, z) => !outK.has(at(Math.floor(x), Math.floor(z))) };
     for (const b of P.BLDS) { Bk.setLift(bPlat.get(b.id) ?? 0);
       try { if (b.type === 'tenterground') { const cs = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (P.apr[I(x, y)] === b.id && P.g[I(x, y)] === 'yardC') cs.push([x, y]); buildTenter(b, X, cs); }
         else if (b.monument || !b.planner) buildCross(b, X);
@@ -1074,8 +1112,9 @@ function buildWorld(spec, day, season, arriveAt) {
       const mx = Math.min(...cs.map((c) => c[0])), my = Math.min(...cs.map((c) => c[1]));
       // the cross: before the church door (a churchyard cross, the friars' preaching cross), on the front ground two cells out
       const fr = cs.filter(([x, y]) => frontOf(x, y) && !ring(x, y) && !dn(x, y));
-      if (fr.length) { const [cx, cy] = fr[Math.floor(fr.length / 2)]; for (let k = 0; k < 2; k++) cube('ashlar', cx + .1 + k * .1, k * .16, cy + .1 + k * .1, cx + .9 - k * .1, (k + 1) * .16, cy + .9 - k * .1, 64, 64, 'b');
-        cube('ashlar', cx + .42, .32, cy + .42, cx + .58, 2.3, cy + .58, 64, 64, 'b'); cube('ashlar', cx + .28, 1.9, cy + .44, cx + .72, 2.02, cy + .56, 64, 64, ''); solids.push([cx + .1, cy + .1, cx + .9, cy + .9]); }
+      const STELE = XK && XK.stele;   // a setting without crosses: upright memorial stones
+      if (fr.length) { const [cx, cy] = fr[Math.floor(fr.length / 2)]; if (STELE) { cube('ashlar', cx + .15, 0, cy + .15, cx + .85, .2, cy + .85, 64, 64, 'b'); cube('ashlar_dark', cx + .3, .2, cy + .4, cx + .7, 1.9, cy + .6, 64, 64, ''); cube('stone', cx + .26, 1.9, cy + .36, cx + .74, 2.0, cy + .64, 32, 32, ''); solids.push([cx + .1, cy + .1, cx + .9, cy + .9]); } else { for (let k = 0; k < 2; k++) cube('ashlar', cx + .1 + k * .1, k * .16, cy + .1 + k * .1, cx + .9 - k * .1, (k + 1) * .16, cy + .9 - k * .1, 64, 64, 'b');
+        cube('ashlar', cx + .42, .32, cy + .42, cx + .58, 2.3, cy + .58, 64, 64, 'b'); cube('ashlar', cx + .28, 1.9, cy + .44, cx + .72, 2.02, cy + .56, 64, 64, ''); solids.push([cx + .1, cy + .1, cx + .9, cy + .9]); } }
       const crossAt = fr.length ? fr[Math.floor(fr.length / 2)] : null;
       // the chronicle: the war dead remembered at the churchyard cross, a wreath on its shaft and fresh flowers at its foot
       if (crossAt && CH && CH.memorial && b.apron === 'burial') { const [cx, cy] = crossAt; P.chronAt.memorial = [cx + .5, cy + .5]; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; cube(k % 2 ? 'fl_g' : 'fl_r', cx + .5 + Math.cos(a) * .16 - .04, 1.45, cy + .5 + Math.sin(a) * .16 - .04, cx + .5 + Math.cos(a) * .16 + .04, 1.55, cy + .5 + Math.sin(a) * .16 + .04, 16, 16, ''); }
@@ -1083,6 +1122,7 @@ function buildWorld(spec, day, season, arriveAt) {
       for (const [x, y] of cs) { if (ring(x, y) || dn(x, y) || crossAt && Math.abs(x - crossAt[0]) <= 1 && Math.abs(y - crossAt[1]) <= 1) continue;
         if (b.apron === 'burial') { if ((x - mx) % 2 || (y - my) % 2 || rr() > .8) continue; const k = rr(), gx = x + .2 + rr() * .2, gz = y + .25;
           if (k < .3) cube('soil', gx, 0, gz, gx + .55, .14, gz + .34, 32, 32, 'b');   // a fresh mound, low enough to step over
+          else if (k < .82 && STELE) { cube('soil', gx, 0, gz, gx + .55, .1, gz + .34, 32, 32, 'b'); cube('ashlar_dark', gx + .12, 0, gz - .07, gx + .44, .62, gz + .03, 64, 64, ''); solids.push([gx + .1, gz - .09, gx + .46, gz + .05]); }
           else if (k < .82) { cube('soil', gx, 0, gz, gx + .55, .1, gz + .34, 32, 32, 'b'); cube('wood', gx + .23, 0, gz - .07, gx + .33, .9, gz + .03, 32, 32, ''); cube('wood', gx + .08, .58, gz - .07, gx + .48, .68, gz + .03, 32, 32, ''); solids.push([gx + .2, gz - .09, gx + .36, gz + .05]); }   // a wooden cross at the head
           else { cube('ashlar_dark', gx - .05, 0, gz - .05, gx + .6, .12, gz + .4, 64, 64, 'b'); } }   // a ledger slab, flat in the turf
         else if (!frontOf(x, y)) { if ((x - mx) % 3 === 2 || (y - my) % 3 === 2) continue;   // garden beds two cells square, paths between
@@ -1430,7 +1470,7 @@ const SPEED = 4.2;
 let zEff = 1.35; const camGoal = () => { const L = world.lead; const z = zEff; return new THREE.Vector3(L.pos.x, (window.CAMH || 9.4) * z + (world.camY || 0), L.pos.y + (window.CAMD || 8.4) * z); };
 let clock = 0, lastCell = -1, shadowTick = 0, walkedAcc = 0, readyOnce = false;
 // what the Engine is told of a door the party walks through: the building's town-wide key and its words
-const doorInfo = (h) => ({ key: h.gen2 ? 'b' + h.bid : h.plot != null ? 'p' + h.plot : h.gate ? 'gate' : 'other', label: h.label || (h.owned ? 'Home' : h.empty ? 'Empty house' : h.inn ? 'Inn' : h.shop ? 'Shop' : h.gate ? 'Gatehouse' : 'House'), inn: !!h.inn, shop: !!h.shop, empty: !!h.empty, owned: !!h.owned, house: h.plot != null && h.W ? { w: h.W, d: h.D, st: h.st, dist: h.dist } : null, ward: h.ward ?? -1, street: world && h.door ? world.where(Math.floor(h.door[0]), Math.floor(h.door[1])) : '', tcell: S.tcell });
+const doorInfo = (h) => ({ key: h.gen2 ? 'b' + h.bid : h.plot != null ? 'p' + h.plot : h.gate ? 'gate' : 'other', label: NM(h.label || (h.owned ? 'Home' : h.empty ? 'Empty house' : h.inn ? 'Inn' : h.shop ? 'Shop' : h.gate ? 'Gatehouse' : 'House')), inn: !!h.inn, shop: !!h.shop, empty: !!h.empty, owned: !!h.owned, house: h.plot != null && h.W ? { w: h.W, d: h.D, st: h.st, dist: h.dist } : null, ward: h.ward ?? -1, street: world && h.door ? world.where(Math.floor(h.door[0]), Math.floor(h.door[1])) : '', tcell: S.tcell });
 // ---------- the weather (fork): the world's weather where the party stands, drawn over the town: the sky, light and fog it
 // brings, rain, snow, hail or dust falling round the party, lightning in a storm, and fewer people out in it ----------
 // dim: light (tone exposure); sun: how much of the sun (and its shadows) gets through; fogN/fogF: how near the fog closes in; tint/tm: the sky and fog colour it turns to, and how far;
@@ -1513,7 +1553,7 @@ function tick(dt, force) {
   W.party.forEach((C, i) => { const gy = W.hAt(C.pos.x, C.pos.y); C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + (C.moving ? Math.abs(Math.sin(clock * 14 + i)) * .045 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); });
   { const hl = W.hAt(L.pos.x, L.pos.y); W.camY = force || W.camY === undefined ? hl : W.camY + (hl - W.camY) * Math.min(1, dt * 3); }
   const cellKey = W.I(L.cell[0], L.cell[1]); if (force || cellKey !== lastCell) { W.assign(L.pos.x, L.pos.y); lastCell = cellKey;
-    { const qa = W.P.nav && W.P.nav.quarterAt(L.cell[0], L.cell[1]); opts.onWhere?.({ where: W.where(L.cell[0], L.cell[1]), quarter: qa ? qa.name : null, trade: qa ? qa.trade : null }); $('where').innerHTML = `${W.where(L.cell[0], L.cell[1])}<small>${qa ? `${qa.name}, ${qa.trade} · ` : ''}${S.season[0].toUpperCase() + S.season.slice(1)}, <span data-h2="clock"></span></small>`; } W.lastMin = -1; drawSky(W); }
+    { const qa = W.P.nav && W.P.nav.quarterAt(L.cell[0], L.cell[1]); opts.onWhere?.({ where: NM(W.where(L.cell[0], L.cell[1])), quarter: qa ? NM(qa.name) : null, trade: qa ? NM(qa.trade) : null }); $('where').innerHTML = `${NM(W.where(L.cell[0], L.cell[1]))}<small>${qa ? `${NM(qa.name)}, ${NM(qa.trade)} · ` : ''}${S.season[0].toUpperCase() + S.season.slice(1)}, <span data-h2="clock"></span></small>`; } W.lastMin = -1; drawSky(W); }
   W.sun.position.set(L.pos.x - 8, 14 + W.camY, L.pos.y + 7); W.sun.target.position.set(L.pos.x, W.camY, L.pos.y - 2);
   W.rim.position.set(L.pos.x + 3, 5 + W.camY, L.pos.y - 9); W.rim.target.position.set(L.pos.x, W.camY, L.pos.y);
   W.partyLight.position.set(L.pos.x, 1.7 + W.hAt(L.pos.x, L.pos.y + 1.6), L.pos.y + 1.6);
@@ -1563,7 +1603,7 @@ function drawSky(W) { const cv = $('sky'), nav = W && W.P.nav; if (!nav) { cv.hi
     if (l.h >= 1.4 || l.d < 60) labels.push(l); }
   c.font = '600 11px system-ui, sans-serif'; c.textAlign = 'center'; const used = [];
   for (const l of labels.sort((a, b) => b.h - a.h || a.d - b.d)) { const w = c.measureText(l.name).width + 10; if (used.some(([a, b]) => l.u + w / 2 > a && l.u - w / 2 < b)) continue; used.push([l.u - w / 2, l.u + w / 2]);
-    c.fillStyle = day ? 'rgba(40,44,56,.85)' : 'rgba(220,226,240,.9)'; c.fillText(l.name, l.u, Hd - 4); }
+    c.fillStyle = day ? 'rgba(40,44,56,.85)' : 'rgba(220,226,240,.9)'; c.fillText(NM(l.name), l.u, Hd - 4); }
 }
 function inward(h) { const [dx, dy] = h.door; if (dy < h.y) return [0, 1]; if (dy > h.y + h.d) return [0, -1]; if (dx < h.x) return [1, 0]; if (dx > h.x + h.w) return [-1, 0]; const ax = h.x + h.w / 2 - dx, ay = h.y + h.d / 2 - dy; return Math.abs(ax) > Math.abs(ay) ? [Math.sign(ax), 0] : [0, Math.sign(ay)]; }
 function flapNear(maxD = .55) { const L = world.lead; let best = null, bd = maxD; for (const h of world.P.HOUSES || []) { if (!h.cellarAt) continue; const d = Math.hypot(h.cellarAt[0] - L.pos.x, h.cellarAt[1] - L.pos.y); if (d < bd) { bd = d; best = h; } } return best; }
