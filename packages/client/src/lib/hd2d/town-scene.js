@@ -418,6 +418,7 @@ function buildWorld(spec, day, season, arriveAt) {
     if (L.street === 'square' && P.rank >= 1 && (L.dist === 'rich' || L.dist === 'common' || L.dist === 'craft')) st = Math.max(st, 3);
     if (L.street === 'quay' && L.dist === 'ware') st = Math.max(st, 3);
     if (isInn) st = 3;
+    if (XK?.stack && L.f !== 'N') st = Math.min(6, st + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 2 : 1));   // cyber stacks: a storey or two over the town's own height
     if (L.street === 'alley' || L.street === 'lane') st = Math.max(1, st - 1);
     // the near (south) edge of the town drops a storey so the street behind stays readable
     if (P.walls && P.basis !== 'port' && L.y > P.walls.y1 - 5) st = Math.min(st, 2);
@@ -462,6 +463,30 @@ function buildWorld(spec, day, season, arriveAt) {
       if (i === 0 && st > 1) lbox('stone', -.02, -j - .06, y1 - .08, W + .02, D, y1 + .02, 32, 32, 'b');
     });
     if (XK?.hab) for (const [ca, cd] of [[0, -jet], [W, -jet], [0, D], [W, D]]) { const [x, z] = toW(ca, cd); geo(wallK, new THREE.CylinderGeometry(.17, .17, eave, 10), new THREE.Matrix4().makeTranslation(x, eave / 2, z)); }   // hab modules: rounded corners
+    if (XK?.patch && fate !== 'empty') for (let k = 0, n = 2 + Math.floor(r() * 3); k < n; k++) { const pw = .35 + r() * .6, ph2 = .35 + r() * .7, pa = r() * Math.max(.01, W - pw), py = .25 + r() * Math.max(.01, eave - ph2 - .4);   // patchwork: odd sheets nailed over the walls
+      lbox(pick(['ashlar', 'ashlar_dark', 'roof_flat', 'roof_terra', 'brick_old', 'wood']), pa, -jet - .035 - k * .004, py, pa + pw, -jet - .005, py + ph2, 32, 32, ''); }
+    if (XK?.leanto && D >= 2) { const [bx, bz] = toW(W / 2, D + .5), bk2 = at(Math.floor(bx), Math.floor(bz)), lo = lotId[I(Math.floor(bx), Math.floor(bz))];   // a lean-to shed against the back wall, into the yard
+      if (bk2 && bk2 !== 'lot' && !WALKK.has(bk2) && !(lo >= 0)) { const la = W >= 2 ? .2 : 0, lb = W >= 2 ? Math.min(W - .2, la + 1.4) : W, lh = 1.25;
+        lbox(pick(['ashlar', 'ashlar_dark', 'brick_old']), la, D, 0, lb, D + .8, lh, 32, 32, '');
+        { const p0 = P3(la - .05, D + .9, lh - .1), p1 = P3(lb + .05, D + .9, lh - .1), p2 = P3(lb + .05, D, lh + .35), p3 = P3(la - .05, D, lh + .35); quadF('roof_terra', [p0, p1, p2, p3], P3((la + lb) / 2, D + 2, 9)); quadF('beam', [p0, p1, p2, p3].map((q) => q.clone().setY(q.y - .03)), P3((la + lb) / 2, D + .4, -9)); }
+        lbox('door', (la + lb) / 2 - .25, D + .8, .05, (la + lb) / 2 + .25, D + .83, 1.05, 32, 32, ''); } }
+    if (XK?.junk && r() < .55) group(() => { const ja = W >= 2 ? (r() < .5 ? .45 : W - .45) : W / 2, jd = D - .35, jy = eave + .55;   // rooftop junk: a water drum on a stilt frame, a bent aerial
+      for (const [dx, dz] of [[-.22, -.2], [.22, -.2], [-.22, .2], [.22, .2]]) lbox('iron', ja + dx - .03, jd + dz - .03, eave - .3, ja + dx + .03, jd + dz + .03, jy, 16, 16, '');
+      const [x, z] = toW(ja, jd); geo(pick(['roof_terra', 'iron', 'cloth_teal']), new THREE.CylinderGeometry(.3, .3, .55, 10), new THREE.Matrix4().makeTranslation(x, jy + .28, z));
+      if (r() < .6) { const [ax, az] = toW(W - ja, jd); geo('iron', new THREE.CylinderGeometry(.015, .02, 1.1, 4), new THREE.Matrix4().makeRotationZ(.25).setPosition(ax, eave + .5, az)); geo('iron', new THREE.BoxGeometry(.5, .02, .02), new THREE.Matrix4().makeTranslation(ax + .13, eave + .9, az)); } });
+    if (XK?.blade && st >= 3 && fate !== 'empty' && r() < .6) group(() => { // a vertical neon blade sign standing off the front corner
+      const ba = r() < .5 ? .14 : W - .14, nk = 'neon_' + pick(['cloth_red', 'cloth_teal', 'cloth_ochre', 'cloth_linen', 'cloth_green']), y0 = GH + .15, y1 = Math.min(eave - .2, y0 + 1.2 + r() * 1.4), dO = -jet - .08, dI = dO - .5;
+      lbox('dark', ba - .05, dI, y0, ba + .05, dO, y1, 16, 16, ''); for (const sg of [-1, 1]) lbox(nk, ba + sg * .05 - (sg < 0 ? .012 : 0), dI + .05, y0 + .06, ba + sg * .05 + (sg > 0 ? .012 : 0), dO - .05, y1 - .06, 16, 16, '');
+      lbox('iron', ba - .02, dO, y0 + .1, ba + .02, -jet, y0 + .14, 16, 16, ''); lbox('iron', ba - .02, dO, y1 - .14, ba + .02, -jet, y1 - .1, 16, 16, '');
+      if (!day) { const [lx, lz] = toW(ba, dI); addLight(lx, (y0 + y1) / 2, lz, 1.8, 4, nk.includes('teal') ? 0x40e8ff : nk.includes('red') ? 0xff2a80 : nk.includes('ochre') ? 0xffa020 : nk.includes('green') ? 0x30ff70 : 0xa040ff, 1); } });
+    if (XK?.pipes && r() < .7) { const pa = W >= 2 ? (r() < .5 ? .3 : W - .3) : .2, pk = r() < .5 ? 'lead' : 'iron';   // service pipes down the front and a run along a storey band
+      lbox(pk, pa - .05, -jet - .12, .2, pa + .05, -jet - .02, eave + .1, 16, 16, ''); for (let yy = .6; yy < eave; yy += 1.1) lbox('iron', pa - .08, -jet - .14, yy, pa + .08, -jet - .02, yy + .05, 16, 16, '');
+      if (st >= 2 && r() < .6) { const yy = GH + .05; lbox(pk, .05, -jet - .1, yy, W - .05, -jet - .02, yy + .08, 16, 16, ''); } }
+    if (XK?.cables && st >= 2 && r() < .45) { const ca = .2 + r() * (W - .4), yA = eave - .25 - r() * .5;   // cables slung across the street to the facing building
+      for (let k = 2; k <= 6; k++) { const [fx, fz] = toW(ca, -jet - k), ix = Math.floor(fx), iz = Math.floor(fz); if (ix < 0 || iz < 0 || ix >= MW || iz >= MH) break; const o = lotId[I(ix, iz)]; if (o < 0 || o === L.id) continue;
+        const A = P3(ca, -jet - .02, yA), B = P3(ca, -jet - k + .4, yA - .2 + r() * .4), N = 6; let prev = A;
+        for (let q = 1; q <= N; q++) { const t = q / N, p = A.clone().lerp(B, t); p.y -= Math.sin(Math.PI * t) * .35; const d = p.clone().sub(prev), m = new THREE.Matrix4().lookAt(prev, p, V(0, 1, 0)); m.multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)); m.setPosition(prev.clone().add(p).multiplyScalar(.5)); geo('dark', new THREE.CylinderGeometry(.015, .015, d.length(), 4), m); prev = p; }
+        break; } }
     // plinth with a lit top
     lbox('stone', -.02, -.05, 0, W + .02, D + .02, .16, 32, 32, 'b');
     { const [xa, za] = toW(0, -jet), [xb, zb] = toW(W, D); const x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), z0 = Math.min(za, zb), z1 = Math.max(za, zb); quad('floor', V(x0, .3, z1), V(x1, .3, z1), V(x1, .3, z0), V(x0, .3, z0), 128, 128); }
@@ -489,9 +514,18 @@ function buildWorld(spec, day, season, arriveAt) {
       else if (shutter !== 'door' && face === 'f') for (const sg of [-1, 1]) lbox(shutter, a + sg * (w / 2 + .06), Math.min(out, dO(.04)), y0, a + sg * (w / 2 + .06 + w * .48), Math.max(out, dO(.04)), y0 + h, 32, 32, '');
       if (face === 'f' && !quiet && r() < .25 && !day) {} };
     const nWin = Math.max(1, Math.round(W / .95));
+    const bay = XK?.bay && W >= 2 && st >= 2 && (L.dist === 'rich' || L.dist === 'common') && fate !== 'empty' && r() < .4;
+    const balc = XK?.balc && W >= 2 && L.dist !== 'ware' && L.dist !== 'miner' && fate !== 'empty' && r() < .55, bnK = XK?.neon ? pick(['cloth_red', 'cloth_teal', 'cloth_ochre', 'cloth_green']) : '';
     hs.forEach(([y0, y1, j], i) => {
       const ww = i === 0 ? .5 : .46, wh = i === 0 ? .7 : .72;
       if (i > 0) for (let k = 0; k < nWin; k++) win('f', (k + .5) * W / nWin, y0 + .38, ww, wh, j);
+      if (XK?.bay && i === 1 && bay) { const a = W / 2, bw = Math.min(1.1, W - .6);   // a bay window: panelled base, glazed front and cheeks, a capped top
+        lbox(wallK, a - bw / 2, -j - .34, y0 - .1, a + bw / 2, -j, y0 + .28, 32, 32, ''); lbox(day ? 'glass' : 'glass_lit', a - bw / 2 + .04, -j - .32, y0 + .28, a + bw / 2 - .04, -j - .3, y0 + 1.04, 16, 16, '');
+        for (const e of [a - bw / 2, a + bw / 2 - .04]) lbox('glass', e, -j - .32, y0 + .28, e + .04, -j, y0 + 1.04, 16, 16, ''); for (const e of [a - bw / 2, a - .02, a + bw / 2 - .05]) lbox('wood', e, -j - .35, y0 + .28, e + .05, -j - .3, y0 + 1.04, 16, 16, '');
+        lbox('parapet', a - bw / 2 - .04, -j - .38, y0 + 1.04, a + bw / 2 + .04, -j, y0 + 1.12, 32, 32, ''); }
+      else if (XK?.balc && i > 0 && balc && (i + L.id) % 2 === 0) { const b0 = W >= 3 ? .3 : .15, b1 = W - b0, dp = XK.neon ? .42 : .5, rk3 = XK.neon ? 'iron' : 'parapet';   // a balcony: slab, posts and a rail (cyber: steel with a neon lip)
+        lbox('stone', b0, -j - dp, y0 - .02, b1, -j, y0 + .06, 32, 32, ''); lbox(rk3, b0, -j - dp, y0 + .06, b1, -j - dp + .04, y0 + .5, 16, 16, ''); for (const e of [b0, b1 - .04]) lbox(rk3, e, -j - dp, y0 + .06, e + .04, -j, y0 + .5, 16, 16, '');
+        if (XK.neon) lbox('neon_' + bnK, b0, -j - dp - .015, y0 - .02, b1, -j - dp + .005, y0 + .02, 16, 16, ''); }
       if (i > 0 && cellOut(W / 2, D - .5, 'b')) for (let k = 0; k < Math.max(1, nWin - 1); k++) win('b', (k + .5) * W / Math.max(1, nWin - 1), y0 + .42, .36, .58, 0);
     });
     // side walls that face open air: timber frame on timber houses, and windows
@@ -536,6 +570,7 @@ function buildWorld(spec, day, season, arriveAt) {
         const shopEnd = s1;
         lbox('dark', s0, -.01, .25, shopEnd, 0, 1.45, 32, 32, '');
         lbox('wood', s0 - .08, -.06, .16, s0, 0, 1.55, 32, 32, ''); lbox('wood', shopEnd, -.06, .16, shopEnd + .08, 0, 1.55, 32, 32, ''); lbox('beam', s0 - .1, -.08, 1.45, shopEnd + .1, 0, 1.6, 32, 32, '');
+        if (XK?.fascia) { const fk = pick(['cloth_red', 'cloth_teal', 'cloth_green', 'cloth_ochre', 'cloth_linen']); lbox(XK.neon ? 'neon_' + fk : fk, s0 - .08, -.12, 1.6, shopEnd + .08, -.04, 1.88, 16, 16, ''); lbox('dark', s0 + .2, -.13, 1.68, shopEnd - .2, -.12, 1.8, 16, 16, ''); }   // a shop fascia with its name panel
         lbox('wood', s0, -.4, .55, shopEnd, 0, .7, 32, 32, ''); lbox('wood', s0 + .05, -.36, .16, shopEnd - .05, -.04, .55, 32, 32, '');   // counter
         // the counter is solid: walking through it put the party's legs inside the boards
         { const [cx0, cz0] = toW(s0, -.3), [cx1, cz1] = toW(shopEnd, 0); solids.push([Math.min(cx0, cx1), Math.min(cz0, cz1), Math.max(cx0, cx1), Math.max(cz0, cz1)]); }
@@ -585,6 +620,7 @@ function buildWorld(spec, day, season, arriveAt) {
       for (const d of [-.44, -.16]) lbox('iron', a - hw + .02, d - .02, .04, a + hw - .02, d + .02, .05, 16, 16, ''); lbox('iron', a - .05, -.33, .04, a + .05, -.27, .06, 16, 16, '');
       HS.cellarAt = toW(a, -.3); HS.cellarSx = cs.sx; } }
     // roof: ridge along the front for most, gable to the street on narrow deep plots; overhangs at eaves, none into a neighbour
+    const hRoof = XK?.mixed && st <= 3 && (L.dist === 'cottage' || L.dist === 'poor' || (L.dist === 'common' && L.street !== 'main' && L.street !== 'square')) ? 'pitch' : XK?.roof;   // modern towns mix pitched-roof houses into the flat blocks
     const gableFront = (L.f !== 'N' && (W <= 3 && D >= 3 && r() < (L.dist === 'ware' ? .95 : L.street === 'main' || L.street === 'square' ? .8 : .6)) || (W === 2 && D === 2 && r() < (L.dist === 'ware' ? .8 : .3))) && !XK?.paper;
     HS.gable = gableFront; HS.out = { l: cellOut(0, D / 2, 'l'), r: cellOut(W, D / 2, 'r'), b: cellOut(W / 2, D - .5, 'b') };
     const rk = roofVar, ridgeK = roofK.replace('roof', 'ridge');
@@ -609,7 +645,7 @@ function buildWorld(spec, day, season, arriveAt) {
         houseInfo.push({ id: L.id, top: eave + rr * sq + .1 });
       }
       if (r() < .35) group(() => { const va = r() < .5 ? .25 : W - .25, vd = D - .25; lbox('iron', va - .03, vd - .03, eave, va + .03, vd + .03, eave + 1.3, 16, 16, ''); lbox('lamp', va - .05, vd - .05, eave + 1.3, va + .05, vd + .05, eave + 1.38, 16, 16, ''); lbox('iron', va - .25, vd - .01, eave + 1.0, va + .25, vd + .01, eave + 1.03, 16, 16, ''); });
-    } else if (XK && XK.roof === 'flat') {
+    } else if (XK && hRoof === 'flat') {
       // a flat roof behind a parapet, with roof plant: an air-conditioning box, a vent stack, a water tank on the bigger ones
       const ph = .3, pt = .1, rk2 = snow ? 'roof_snow' : 'roof_flat';
       lbox(rk2, 0, front, eave - .02, W, D, eave + .03, 64, 64, '');
@@ -627,8 +663,8 @@ function buildWorld(spec, day, season, arriveAt) {
         lbox('plant', ta - .38, td - .38, eave + .5, ta + .38, td + .38, eave + 1.05, 32, 32, ''); });
       if (XK.solar && W >= 2) group(() => { const sd0 = front + .25, sd1 = Math.min(D - .3, sd0 + 1.1); for (let a = .25; a < W - .6; a += .7) { lbox('iron', a, sd0, eave + .03, a + .6, sd1, eave + .12, 16, 16, ''); lbox('solar', a + .03, sd0 + .03, eave + .12, a + .57, sd1 - .03, eave + .15, 16, 16, ''); } });
       houseInfo.push({ id: L.id, top: eave + ph + .05 });
-    } else if (!gableFront || XK?.roof === 'shed') {
-      const span = D - front, rise = Math.min(L.f === 'N' && L.street === 'square' ? .85 : 1.5, span * .5) * (XK?.roof === 'shed' ? .4 : 1), mid = front + span / 2, ry = eave + rise;
+    } else if (!gableFront || hRoof === 'shed') {
+      const span = D - front, rise = Math.min(L.f === 'N' && L.street === 'square' ? .85 : 1.5, span * .5) * (hRoof === 'shed' ? .4 : 1), mid = front + span / 2, ry = eave + rise;
       const oe = XK?.paper ? .2 : 0, a0 = -ohL - oe, a1 = W + ohR + oe, fo = front - oh - oe, bo = D + oh + oe, dropF = rise * (oh + oe) / (span / 2);
       // front slope (faces the street), back slope
       if (XK?.paper) {   // an eastern roof: the slope sags (concave) and the eaves sweep up toward the corners

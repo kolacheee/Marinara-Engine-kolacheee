@@ -59,7 +59,7 @@ const pmat = (c, o = {}) => std({ color: c, roughness: o.rough ?? .7, metalness:
 // ground: the material for a ground texture kind; gt: which ground kind each plan cell kind wears
 const KITS = {
   modern: {
-    roof: 'flat', timber: false, jetty: false, shutters: false, dormers: false, chimney: 'plant', ale: false, flowers: true, cellar: false,
+    roof: 'flat', timber: false, jetty: false, shutters: false, dormers: false, chimney: 'plant', ale: false, flowers: true, balc: true, mixed: true, bay: true, fascia: true, cellar: false,
     gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', lot: 'dirt', road: 'cobble' },
     ground: (day) => ({ setts: tmat(G.asphalt('#4a4a4e', '#424246', '#56565a'), { rough: .9 }), cobble: tmat(G.asphalt('#525256', '#4a4a4e', '#5e5e62'), { rough: .9 }),
       pave: tmat(G.slabs('#b8b4ac', '#aca8a0', '#8a8680')), path: tmat(G.slabs('#a8a49c', '#9c988f', '#807c74', 32)) }),
@@ -73,7 +73,7 @@ const KITS = {
       plant: pmat(0xb8bcc0, { rough: .5, metal: .2 }), plantD: pmat(0x6a6e74, { rough: .55 }) }),
   },
   cyber: {
-    roof: 'flat', timber: false, jetty: false, shutters: false, dormers: false, chimney: 'plant', ale: false, flowers: false, neon: true, cellar: false, stele: true, noWash: true, lampC: 0x60e8ff,
+    roof: 'flat', timber: false, jetty: false, shutters: false, dormers: false, chimney: 'plant', ale: false, flowers: false, neon: true, fascia: true, stack: true, balc: true, pipes: true, blade: true, cables: true, cellar: false, stele: true, noWash: true, lampC: 0x60e8ff,
     gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', road: 'cobble' },
     ground: () => ({ setts: tmat(G.asphalt('#26282e', '#22242a', '#30323a'), { rough: .3, metal: .1 }), cobble: tmat(G.asphalt('#2c2e34', '#26282e', '#34363e'), { rough: .3, metal: .1 }),
       pave: tmat(G.slabs('#4a4c56', '#42444e', '#2a2c34')), path: tmat(G.slabs('#4a4c56', '#42444e', '#2a2c34', 32)), dirt: tmat(G.broken('#3e3c40', '#36343a', '#2a282c')) }),
@@ -109,7 +109,7 @@ const KITS = {
       plant: pmat(0xd0d6dc, { rough: .4, metal: .2 }), plantD: pmat(0x5a626c, { rough: .45 }) }),
   },
   scrap: {
-    roof: 'shed', timber: false, jetty: false, shutters: true, dormers: false, chimney: 'pipe', ale: false, flowers: false, cellar: true, lampC: 0xffb060, tint: { grass: 0xb09060, field: 0x8a7058 },
+    roof: 'shed', timber: false, jetty: false, shutters: true, dormers: false, chimney: 'pipe', ale: false, flowers: false, patch: true, leanto: true, junk: true, cellar: true, lampC: 0xffb060, tint: { grass: 0xb09060, field: 0x8a7058 },
     gt: { main: 'setts', street: 'cobble', alley: 'dirt', quay: 'setts' },
     ground: () => ({ setts: tmat(G.broken('#6e6a64', '#646058', '#4e4a42'), { rough: .95 }), cobble: tmat(G.broken('#7a7064', '#6e6458', '#54493e'), { rough: .95 }),
       pave: tmat(G.broken('#8a8478', '#7e786c', '#5e584c'), { rough: .95 }) }),
