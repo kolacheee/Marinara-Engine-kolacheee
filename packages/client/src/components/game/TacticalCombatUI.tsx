@@ -1462,6 +1462,7 @@ export function TacticalCombatUI({
           height={gridH}
           environment={activeEnvironment}
           cells={cells3d}
+          weather={liveState.weather}
           onFailed={() => setFailed3d(true)}
         />
       )}

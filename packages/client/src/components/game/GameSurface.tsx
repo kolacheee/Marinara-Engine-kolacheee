@@ -9317,8 +9317,8 @@ function GameSurfaceComponent({
   const boardDungeonSet = useMemo(() => gameDungeonMapFromMetadata(chatMeta)?.set ?? null, [chatMeta]);
   const boardInTown = chatMeta.gameWorldView === "town";
   const boardPlace = useMemo(
-    () => ({ dungeonSet: boardDungeonSet, town: boardInTown }),
-    [boardDungeonSet, boardInTown],
+    () => ({ dungeonSet: boardDungeonSet, town: boardInTown, family: artFamily, kitId: gameKit?.id ?? null }),
+    [boardDungeonSet, boardInTown, artFamily, gameKit?.id],
   );
   const dungeonShown =
     dungeonMapOpen && chatMeta.gameDungeonView !== "scene" && !experienceOwnsGame && !combatUiActive && !replayActive;

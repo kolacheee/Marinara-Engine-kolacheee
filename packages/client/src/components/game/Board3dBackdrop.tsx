@@ -7,6 +7,8 @@
 import { createContext, useContext, useEffect, useMemo, useRef, type RefObject } from "react";
 import type { Board3dApi, Board3dCell } from "../../lib/board3d/scene";
 
+type Board3dWeather = Parameters<Board3dApi["update"]>[0]["weather"];
+
 /** Mirrors lib/board3d (kept here so the board's own bundle does not pull in three.js). */
 export const BOARD3D_LIFT = 0.4;
 export const BOARD3D_TILT = 26;
@@ -15,6 +17,9 @@ export const BOARD3D_TILT = 26;
 export interface BoardPlace {
   dungeonSet: string | null;
   town: boolean;
+  /** The setting's art family and kit id: a town board is built in that setting's street kit (else medieval). */
+  family?: string | null;
+  kitId?: string | null;
 }
 export const BoardPlaceContext = createContext<BoardPlace>({ dungeonSet: null, town: false });
 
@@ -28,6 +33,7 @@ export function Board3dBackdrop({
   height,
   environment,
   cells,
+  weather,
   onFailed,
 }: {
   room: RefObject<HTMLDivElement | null>;
@@ -36,6 +42,8 @@ export function Board3dBackdrop({
   height: number;
   environment?: string;
   cells: ReadonlyArray<Board3dCell>;
+  /** The fight's weather, drawn on an outdoor board (rain, snow, haze). */
+  weather?: Board3dWeather | null;
   onFailed?: () => void;
 }) {
   const host = useRef<HTMLDivElement | null>(null);
@@ -46,8 +54,8 @@ export function Board3dBackdrop({
     () => cells.map((c) => `${c.terrain}${c.height}${c.solid ? "s" : ""}${c.outside ? "o" : ""}`).join(","),
     [cells],
   );
-  const live = useRef({ width, height, environment, cells, onFailed, place });
-  live.current = { width, height, environment, cells, onFailed, place };
+  const live = useRef({ width, height, environment, cells, weather, onFailed, place });
+  live.current = { width, height, environment, cells, weather, onFailed, place };
   const remeasure = useRef<() => void>(() => {});
 
   // The room's perspective and the square's size (for the lifts) follow the board's size; the camera with them.
@@ -117,8 +125,11 @@ export function Board3dBackdrop({
           environment: now.environment,
           cells: now.cells,
           place: now.place,
+          weather: now.weather,
         });
         remeasure.current();
+        // a handle on the scene for tests and previews (a weather or setting change without a fight to stage it)
+        (el as HTMLDivElement & { board3d?: Board3dApi }).board3d = made;
         el.dataset.board3d = "ready";
       } catch (error) {
         console.error("[board3d]", error);
@@ -140,8 +151,22 @@ export function Board3dBackdrop({
       environment: now.environment,
       cells: now.cells,
       place: now.place,
+      weather: now.weather,
     });
-  }, [ground, width, height, environment, place.dungeonSet, place.town]);
+  }, [
+    ground,
+    width,
+    height,
+    environment,
+    place.dungeonSet,
+    place.town,
+    place.family,
+    place.kitId,
+    weather?.type,
+    weather?.wind,
+    weather?.visibility,
+    weather?.exposure,
+  ]);
 
   // Rendered beside the room (its sibling), sized onto the room's box by `measure`.
   return <div ref={host} data-board3d="building" aria-hidden="true" className="pointer-events-none absolute" />;

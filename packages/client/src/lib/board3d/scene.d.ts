@@ -32,8 +32,18 @@ export interface Board3dApi {
     environment?: string;
     cells: ReadonlyArray<Board3dCell>;
     /** Where the fight is: the dungeon set the party is in (the board takes its look and props), or a town. */
-    place?: { dungeonSet: string | null; town: boolean };
+    place?: {
+      dungeonSet: string | null;
+      town: boolean;
+      family?: string | null;
+      kitId?: string | null;
+      kit?: string | null;
+    };
+    /** The fight's weather (out of doors only): precipitation, haze, a duller or harsher sun. */
+    weather?: { type: string; wind?: string; visibility?: string; exposure?: string } | null;
   }): void;
+  /** Rebuild with some of the last board's fields changed (for tests and previews). */
+  rebuild(patch: Record<string, unknown>): void;
   dispose(): void;
 }
 

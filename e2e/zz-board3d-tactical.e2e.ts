@@ -42,10 +42,14 @@ const mapOf = (set: string) => ({
   at: { x: 1, y: 1 },
 });
 
-for (const entry of ENVS) {
-  const set = entry.startsWith("set:") ? entry.slice(4) : null;
-  const environment = set ? envOfSet(set) : entry === "town" ? "city" : entry;
-  test(`3D tactical board: ${entry}`, async ({ page, request }, testInfo) => {
+for (const spec of ENVS) {
+  // "plains~storm" stages that weather on the board, "town@cyber" a town street in that setting (both through the
+  // backdrop's rebuild handle, after the plain board is shot).
+  const [entry, weather] = spec.split("~");
+  const [base, kit] = entry.split("@");
+  const set = base.startsWith("set:") ? base.slice(4) : null;
+  const environment = set ? envOfSet(set) : base === "town" ? "city" : base;
+  test(`3D tactical board: ${spec}`, async ({ page, request }, testInfo) => {
     test.setTimeout(150_000);
     let chatId: string | undefined;
     try {
@@ -126,11 +130,28 @@ for (const entry of ENVS) {
       await expect(battle.locator('[data-board-view="3d"]')).toBeVisible({ timeout: 60_000 });
       await expect(battle.locator('[data-board3d="ready"]')).toBeVisible({ timeout: 60_000 });
       await page.waitForTimeout(2500);
-      await page.screenshot({ path: testInfo.outputPath(`tactical3d-${entry.replace(":", "-")}.png`) });
+      const shot = spec.replace(":", "-").replace("~", "-").replace("@", "-");
+      if (weather || kit) {
+        await page.evaluate(
+          ({ weather, kit }) => {
+            const host = document.querySelector('[data-board3d="ready"]') as
+              (HTMLElement & { board3d?: { rebuild(p: Record<string, unknown>): void } }) | null;
+            host?.board3d?.rebuild({
+              ...(weather
+                ? { weather: { type: weather, wind: "windy", visibility: "reduced", exposure: "exposed" } }
+                : {}),
+              ...(kit ? { place: { dungeonSet: null, town: true, kit } } : {}),
+            });
+          },
+          { weather, kit },
+        );
+        await page.waitForTimeout(2500);
+      }
+      await page.screenshot({ path: testInfo.outputPath(`tactical3d-${shot}.png`) });
       // A unit standing up is still picked by a click on it.
       await battle.getByRole("button", { name: /^Ana/ }).first().click();
       await page.waitForTimeout(600);
-      await page.screenshot({ path: testInfo.outputPath(`tactical3d-${entry.replace(":", "-")}-picked.png`) });
+      await page.screenshot({ path: testInfo.outputPath(`tactical3d-${shot}-picked.png`) });
     } finally {
       if (chatId) await request.delete(`/api/chats/${chatId}?force=true`).catch(() => undefined);
     }
