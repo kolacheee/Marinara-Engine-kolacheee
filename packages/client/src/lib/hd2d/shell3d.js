@@ -187,7 +187,7 @@ export function buildCross(b, X) {
   if (k === 'modern') { cube('iron', cx - .08, .54, cz - .08, cx + .08, 2.9, cz + .08, 16, 16, ''); cube('iron', cx - .34, 2.9, cz - .14, cx + .34, 3.55, cz + .14, 16, 16, '');
     cube('plaster_white', cx - .3, 2.95, cz - .15, cx + .3, 3.5, cz + .15, 32, 32, ''); cube('iron', cx - .02, 3.2, cz + .15, cx + .02, 3.42, cz + .16, 16, 16, ''); cube('iron', cx - .02, 3.2, cz - .16, cx + .02, 3.42, cz - .15, 16, 16, ''); }
   else if (k === 'cyber') { cube('ashlar_dark', cx - .2, .54, cz - .2, cx + .2, 3.6, cz + .2, 64, 64, 'b'); for (const [dx, dz] of [[-.21, -.21], [.17, -.21], [-.21, .17], [.17, .17]]) cube('neon_cloth_teal', cx + dx, .7, cz + dz, cx + dx + .04, 3.5, cz + dz + .04, 16, 16, '');
-    cube('neon_cloth_red', cx - .3, 3.6, cz - .3, cx + .3, 3.7, cz + .3, 16, 16, ''); X.addLight?.(cx, 3.2, cz, X.day ? 0 : 3.5, 7, 0x40e8ff, 2); }
+    cube('iron', cx - .3, 3.6, cz - .3, cx + .3, 3.74, cz + .3, 16, 16, ''); cube('neon_cloth_red', cx - .31, 3.64, cz - .31, cx + .31, 3.68, cz + .31, 16, 16, ''); X.addLight?.(cx, 3.2, cz, X.day ? 0 : 3.5, 7, 0x40e8ff, 2); }
   else if (k === 'space') { cube('ashlar', cx - .22, .54, cz - .22, cx + .22, 3.2, cz + .22, 64, 64, 'b'); cube('lamp', cx - .12, 3.2, cz - .12, cx + .12, 3.9, cz + .12, 16, 16, ''); X.addLight?.(cx, 3.4, cz, X.day ? 0 : 3.5, 7, 0xc8ecff, 2); }
   else if (k === 'scrap') { cube('iron', cx - .08, .54, cz - .08, cx + .08, 3.4, cz + .08, 16, 16, ''); for (const [y, dx, w] of [[2.9, .1, .9], [2.5, -.95, .85], [2.1, .1, .7]]) cube(y > 2.6 ? 'cloth_ochre' : 'plaster_cream', cx + dx, y, cz - .03, cx + dx + w, y + .26, cz + .03, 32, 32, '');
     cube('lamp', cx - .1, 3.4, cz - .1, cx + .1, 3.55, cz + .1, 16, 16, ''); }
