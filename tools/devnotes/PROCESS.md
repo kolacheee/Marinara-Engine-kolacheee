@@ -27,16 +27,17 @@ errors and warnings), `viewport`.
 5. Check what you changed: at least type-check the package you touched
    (`pnpm --filter @marinara-engine/client exec tsc --noEmit -p .`, same for `server` / `shared`).
 6. Write `fix` into the note JSON: `{ "summary": "<what was wrong and what you changed, 1-3 sentences>",
-"files": ["<changed paths>"], "at": "<ISO time>" }`, and set `status` to `"processed"`.
+"files": ["<changed paths>"] }`, and set `status` to `"processed"`.
 7. Commit only the files you changed for this note (never `git add -A`, never the `.devnotes/` folder: it is
    ignored), one commit per note:
 
    ```
    git add <changed files>
-   git commit -m "devnote: <the note's first line, max 60 chars>" -m "Note <id> (by <by>): <the full note>" -m "Fix: <fix.summary>"
+   git commit -m "devnote: <what you fixed, a short whole phrase under 60 chars>" -m "Note <id> (by <by>): <the full note>" -m "Fix: <fix.summary>"
    ```
 
-   No co-author or "Generated with" lines. Then put the commit's short hash in `fix.commit` in the note JSON.
+   No co-author or "Generated with" lines. Then put the commit's short hash in `fix.commit` and its time in `fix.at` (from
+   `git log -1 --format=%h%n%cI`) in the note JSON; never guess the time.
 
 Work through every new note, then report one line per note: id, status, commit, summary. Notes with another status
 are left alone. A playtest usually leaves several notes about the same thing: fix it once, mark the others

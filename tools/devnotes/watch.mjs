@@ -107,6 +107,11 @@ async function sweep() {
       // a run that died before finishing leaves the note marked, never "new" again (so it is not retried forever)
       try {
         const note = JSON.parse(readFileSync(file, "utf8"));
+        // the time is the watcher's, not the model's guess
+        if (note.fix && note.status !== "new" && note.status !== "processing") {
+          note.fix.at = new Date().toISOString();
+          writeFileSync(file, JSON.stringify(note, null, 2) + "\n");
+        }
         if (note.status === "new" || note.status === "processing") {
           note.status = "needs-human";
           note.fix = {
