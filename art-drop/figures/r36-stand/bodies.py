@@ -56,6 +56,15 @@ def despeckle(mat):
     for _ in range(2):      # flecks joined to the vest/coat beside the sleeve: a cloth pixel mostly ringed by white is white
         cw = ndi.convolve((out == 8).astype(int), np.ones((3, 3), int), mode='constant')
         out[np.isin(out, (3, 4, 5, 6)) & (cw >= 5)] = 8
+    # (QC17: blue flecks of backdrop colour along hands and forearms: small cloth pieces set in skin are skin)
+    for k in (3, 4, 5, 6):
+        lab, n = ndi.label(out == k, structure=np.ones((3, 3)))
+        for j in range(1, n+1):
+            c = lab == j
+            if c.sum() > 2*S*S: continue
+            ring = ndi.binary_dilation(c, np.ones((3, 3))) & ~c
+            sk = (out[ring] == 1).mean()
+            if sk >= .5 and sk+(out[ring] == 9).mean()+(out[ring] == 0).mean() >= .9: out[c] = 1
     for k in (3, 4, 5, 6):
         lab, n = ndi.label(out == k, structure=np.ones((3, 3)))
         for j in range(1, n+1):
@@ -490,6 +499,11 @@ def load_prop(path, name, kind):
                 if cm.sum() > 3*S*S: continue
                 ring = ndi.binary_dilation(cm, np.ones((3, 3))) & ~cm; dk = (ring & p & (mat == 9)).sum()
                 if dk >= .3*ring.sum() and dk+(ring & ~p).sum() >= .8*ring.sum(): mat[cm] = 9; tone[cm] = 0
+        if kind == 'cane':
+            # QC17: front views drew a grey metal cap at the TOP of the cane, under the hand, so it read upside down. The
+            # metal cap is the ferrule at the foot: metal in the cane's top quarter is wood
+            rows = np.nonzero(p.any(1))[0]
+            if len(rows): top = np.zeros_like(p); top[:rows.min()+(rows.max()-rows.min())//4] = True; mat[p & top & (mat == 7)] = 6
         if kind == 'arm':
             # QC sweep 12-16: in one walk frame the tool shaded the whole metal forearm in its darkest tone, so the brass
             # hand came out dark red-brown (every other frame reads brass). A frame mostly in the darkest tone goes up one
@@ -865,7 +879,8 @@ def figure(cell, npx, head, d, pal, eye, sway=0, breath=0, blink=False, props=()
                 lab, n = ndi.label(m, structure=np.ones((3, 3)))
                 for j in range(1, n+1):
                     cm = lab == j; ys = np.nonzero(cm.any(1))[0]
-                    if cm.sum() < 16*S*S and ys.max() < npx[1]+14*S: m &= ~cm
+                    if ys.max() < npx[1]+14*S: m &= ~cm     # (QC17: any size; posts that reach the seat stay)
+                m[:npx[1]+9*S] = False     # and the posts that do stay stop below the shoulder, as in the push frames
             img[m] = bk[m]
     if breath:                                   # chest and shoulders sink 1 px, the waist takes it up
         HIP = npx[1]+(16 if npx[1] < 75*S else 10)*S; img[S:HIP+S] = img[0:HIP].copy()
