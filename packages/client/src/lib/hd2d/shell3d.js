@@ -5,7 +5,7 @@
 //   X: the 3D builder's kit { THREE, cube, quad, tri, geo, V, group, solids, zone, day, snow, addLight, out(x,y) }
 const GH = 1.8, UH = 1.42, SH_IN = 2.4;
 
-import { sweptSlope, sweptGable } from './extkits.js';
+import { sweptSlope, sweptGable, towerTop } from './extkits.js';
 export function buildShell(b, pl, X) {
   const { THREE, cube, quad, tri, geo, V, solids, day, snow } = X;
   const w = b.w, d = b.d, Wi = pl.Wi, Di = pl.Di, sx = w / Wi, sy = d / Di;
@@ -102,6 +102,7 @@ export function buildShell(b, pl, X) {
     if (tower && (b.role === 'stronghold' || b.role === 'gate' || b.role === 'tower')) { cube(snow ? 'roof_snow' : 'stone', X0 + .2, Hh - .05, Z0 + .2, X1 - .2, Hh + .02, Z1 - .2, 64, 64, '');   // the lead flat behind the parapet
       if (X.flat) { cube('stone', X0 - .02, Hh, Z0 - .02, X1 + .02, Hh + .3, Z0 + .12, 32, 32, ''); cube('stone', X0 - .02, Hh, Z1 - .12, X1 + .02, Hh + .3, Z1 + .02, 32, 32, ''); cube('stone', X0 - .02, Hh, Z0, X0 + .12, Hh + .3, Z1, 32, 32, ''); cube('stone', X1 - .12, Hh, Z0, X1 + .02, Hh + .3, Z1, 32, 32, ''); continue; }
       for (let a = X0; a < X1 - .1; a += .5) for (const z of [Z0, Z1 - .2]) cube('ashlar', a, Hh, z, Math.min(X1, a + .28), Hh + .4, z + .2, 64, 64, 'b'); for (let a = Z0; a < Z1 - .1; a += .5) for (const x of [X0, X1 - .2]) cube('ashlar', x, Hh, a, x + .2, Hh + .4, Math.min(Z1, a + .28), 64, 64, 'b'); continue; }
+    if (tower && /worship|see|abbey/.test(b.role) && X.kitName && towerTop(X.kitName, { THREE, geo, cube, poly: face }, Hh, (X0 + X1) / 2, (Z0 + Z1) / 2, lx / 2 + .1, lz / 2 + .1, snow)) continue;   // a setting's own crown
     if (tower) { const church = b.role === 'worship' || b.role === 'see' || b.role === 'abbey', sh = church ? Math.max(lx, lz) * (b.role === 'see' ? 1.6 : 2.2) : Math.max(lx, lz) * .8, mx = (X0 + X1) / 2, mz = (Z0 + Z1) / 2, apex = V(mx, Hh + sh, mz), c = [V(X0 - .1, Hh, Z0 - .1), V(X1 + .1, Hh, Z0 - .1), V(X1 + .1, Hh, Z1 + .1), V(X0 - .1, Hh, Z1 + .1)];
       for (let i = 0; i < 4; i++) face(rk, [c[i], c[(i + 1) % 4], apex], V(mx, Hh, mz));
       if (church) { geo('gold', new THREE.SphereGeometry(.12, 8, 6), new THREE.Matrix4().makeTranslation(mx, Hh + sh + .08, mz)); geo('gold', new THREE.BoxGeometry(.05, .5, .05), new THREE.Matrix4().makeTranslation(mx, Hh + sh + .35, mz));

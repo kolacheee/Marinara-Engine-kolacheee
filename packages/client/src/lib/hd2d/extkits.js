@@ -144,7 +144,7 @@ const KITS = {
 };
 
 /** The exterior kit for an interior kit name (kits.js interiorKitFor), or null for the medieval town. */
-export function extKitFor(kit) { return (kit && KITS[kit]) || null; }
+export function extKitFor(kit) { const K = kit && KITS[kit]; if (!K) return null; K.name = kit; return K; }
 
 // pitched roofs that remain in flat-roofed kits (church, hall, gatehouses, planned buildings): the kit's own cover
 const PITCH = {
@@ -206,4 +206,44 @@ export function sweptGable(tri, base0, base1, apex, vw0, vw1, rise0) {
   const side = (b, vw) => { const o = []; for (let k = 1; k < N; k++) { const t = k / N, p = b.clone().lerp(apex, t), v = vw + (1 - vw) * t; p.y += sagOf(v, vw, rise) - .02; o.push(p); } return o; };
   const L = side(base0, vw0), R = side(base1, vw1).reverse(), top = [base0, ...L, apex, ...R, base1], c = base0.clone().lerp(base1, .5);
   for (let k = 0; k < top.length - 1; k++) tri(c, top[k], top[k + 1]);
+}
+
+// a landmark tower's crown per setting, in place of the medieval spire: a tiered pagoda (eastern), a comm mast with a dish (space),
+// a neon crown with an aerial (cyber). Returns the height it reaches above H, or 0 when the setting keeps the spire.
+// D = { THREE, geo(key, g, m), cube(key, x0, y0, z0, x1, y1, z1, tw, th, skip), poly(key, pts, away) }, hw/hd = the tower top's half sizes
+export function towerTop(kit, D, H, cx, cz, hw, hd, snow) {
+  const { THREE, geo, cube, poly } = D, V = (x, y, z) => new THREE.Vector3(x, y, z), s0 = Math.min(hw, hd), M = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
+  if (kit === 'eastern') {
+    const rk = snow ? 'roof_snow' : 'roof_slate', away = (y) => V(cx, y - 9, cz); let y = H, top = 0;
+    for (let k = 0; k < 3; k++) {
+      const s = s0 * (1 - .2 * k), w = s * .78, e = w + .5, i = w * .62, last = k === 2;
+      cube(k ? 'plaster_cream' : 'beam', cx - w, y, cz - w, cx + w, y + .62, cz + w, 32, 32, 'b');
+      for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) cube('cloth_red', cx + a * w - .07, y, cz + b * w - .07, cx + a * w + .07, y + .62, cz + b * w + .07, 16, 16, '');
+      const ey = y + .58, iy = y + (last ? 1.55 : .98), E = [V(cx - e, ey, cz - e), V(cx + e, ey, cz - e), V(cx + e, ey, cz + e), V(cx - e, ey, cz + e)];
+      const In = last ? [0, 1, 2, 3].map(() => V(cx, iy, cz)) : [V(cx - i, iy, cz - i), V(cx + i, iy, cz - i), V(cx + i, iy, cz + i), V(cx - i, iy, cz + i)];
+      for (let q = 0; q < 4; q++) sweptSlope((p0, p1, p2, p3) => { poly(rk, [p0, p1, p2, p3], away(iy)); poly('beam', [p0, p1, p2, p3].map((p) => p.clone().setY(p.y - .03)), V(cx, iy + 9, cz)); }, E[q], E[(q + 1) % 4], In[(q + 1) % 4], In[q], { vw: .18, lift: .32 });
+      y = iy; top = iy;
+    }
+    for (let k = 0; k < 5; k++) geo('gold', new THREE.CylinderGeometry(.09 - k * .01, .09 - k * .01, .05, 8), M(cx, top + .1 + k * .16, cz));
+    geo('gold', new THREE.CylinderGeometry(.025, .025, .9, 6), M(cx, top + .45, cz)); geo('gold', new THREE.SphereGeometry(.1, 8, 6), M(cx, top + .95, cz));
+    return top + 1.05 - H;
+  }
+  if (kit === 'space') {
+    cube(snow ? 'roof_snow' : 'roof_flat', cx - hw, H - .02, cz - hd, cx + hw, H + .06, cz + hd, 64, 64, '');
+    geo('plant', new THREE.CylinderGeometry(s0 * .55, s0 * .7, .5, 12), M(cx, H + .3, cz));
+    const mh = 3.4; geo('iron', new THREE.CylinderGeometry(.05, .08, mh, 6), M(cx, H + .55 + mh / 2, cz));
+    for (const t of [.3, .55, .8]) geo('iron', new THREE.BoxGeometry(.7 - t * .4, .035, .035), M(cx, H + .55 + mh * t, cz));
+    geo('plant', new THREE.SphereGeometry(.55, 14, 6, 0, Math.PI * 2, 0, Math.PI / 3).scale(1, .5, 1), new THREE.Matrix4().makeRotationX(-1.1).setPosition(cx, H + .55 + mh * .62, cz + .25));
+    geo('lamp', new THREE.SphereGeometry(.09, 8, 6), M(cx, H + .6 + mh, cz)); return mh + .7;
+  }
+  if (kit === 'cyber') {
+    const st = [[1, .9], [.72, .8], [.46, .7]]; let y = H;
+    for (const [f, h] of st) { const a = hw * f, b = hd * f; cube('dark', cx - a, y, cz - b, cx + a, y + h, cz + b, 32, 32, 'b');
+      const nk = f === 1 ? 'neon_cloth_teal' : f > .6 ? 'neon_cloth_red' : 'neon_cloth_ochre', t = .05;
+      cube(nk, cx - a - .02, y + h - .14, cz - b - .02, cx + a + .02, y + h - .14 + t, cz - b, 16, 16, ''); cube(nk, cx - a - .02, y + h - .14, cz + b, cx + a + .02, y + h - .14 + t, cz + b + .02, 16, 16, '');
+      cube(nk, cx - a - .02, y + h - .14, cz - b, cx - a, y + h - .14 + t, cz + b, 16, 16, ''); cube(nk, cx + a, y + h - .14, cz - b, cx + a + .02, y + h - .14 + t, cz + b, 16, 16, ''); y += h; }
+    geo('iron', new THREE.CylinderGeometry(.03, .05, 2.2, 5), M(cx, y + 1.1, cz)); geo('neon_cloth_red', new THREE.SphereGeometry(.08, 6, 4), M(cx, y + 2.25, cz));
+    return y - H + 2.3;
+  }
+  return 0;
 }

@@ -21,7 +21,7 @@ import { build, tex, M, plain, box, flame, preloadGLB, hd2dAsset } from './model
 import { MW, MH, rngOf, WATERK, WALKK, BASES, RANKS, plan, carve } from './towngen.js';
 import { plan2, townOf, prepareCity } from './gen2/adapt.js';
 import { buildShell, buildCross, buildTenter } from './shell3d.js';
-import { extKitFor, sweptSlope, sweptGable } from './extkits.js';
+import { extKitFor, sweptSlope, sweptGable, towerTop } from './extkits.js';
 
 export async function mountHd2dTown(host, opts = {}) {
 const hostW = () => Math.max(1, host.clientWidth), hostH = () => Math.max(1, host.clientHeight);
@@ -418,7 +418,7 @@ function buildWorld(spec, day, season, arriveAt) {
     if (L.street === 'square' && P.rank >= 1 && (L.dist === 'rich' || L.dist === 'common' || L.dist === 'craft')) st = Math.max(st, 3);
     if (L.street === 'quay' && L.dist === 'ware') st = Math.max(st, 3);
     if (isInn) st = 3;
-    if (XK?.stack && L.f !== 'N') st = Math.min(6, st + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 2 : 1));   // cyber stacks: a storey or two over the town's own height
+    if (XK?.stack && L.f === 'S') st = Math.min(5, st + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 2 : 1));   // cyber stacks: a storey or two over the town's own height
     if (L.street === 'alley' || L.street === 'lane') st = Math.max(1, st - 1);
     // the near (south) edge of the town drops a storey so the street behind stays readable
     if (P.walls && P.basis !== 'port' && L.y > P.walls.y1 - 5) st = Math.min(st, 2);
@@ -681,7 +681,7 @@ function buildWorld(spec, day, season, arriveAt) {
       // ridge cap
       lbox(snow ? 'roof_snow' : ridgeK, a0 - .02, mid - (snow ? .17 : .09), ry - .06, a1 + .02, mid + (snow ? .17 : .09), ry + (snow ? .15 : .07), 32, 32, '');
       if (XK?.paper) { lbox(ridgeK, a0 - .02, mid - .12, ry - .04, a1 + .02, mid + .12, ry + .16, 32, 32, '');   // a heavy tiled ridge with its ends swept up
-        for (const [e0, e1] of [[a0 - .12, a0 + .14], [a1 - .14, a1 + .12]]) lbox(ridgeK, e0, mid - .13, ry, e1, mid + .13, ry + .42, 32, 32, '');
+        for (const [e, sg, sd] of [[a0, -1, 'l'], [a1, 1, 'r']]) if (cellOut(sd === 'l' ? 0 : W, mid, sd)) { lbox(ridgeK, Math.min(e, e - sg * .2), mid - .12, ry + .1, Math.max(e, e - sg * .2), mid + .12, ry + .24, 32, 32, ''); lbox(ridgeK, Math.min(e + sg * .04, e - sg * .08), mid - .1, ry + .24, Math.max(e + sg * .04, e - sg * .08), mid + .1, ry + .34, 32, 32, ''); }   // ends curl up only where the roof ends in open air, not between row houses
         if (false) for (const e of [a0, a1]) for (const [dd, sg] of [[fo, -1], [bo, 1]]) lbox(ridgeK, e - .08, Math.min(dd, dd + sg * .1), eave - dropF - .04, e + .08, Math.max(dd, dd + sg * .1), eave - dropF + .22, 32, 32, ''); }
       if (snow) for (const [dd, sg] of [[fo, -1], [bo, 1]]) { lbox('roof_snow', a0, Math.min(dd, dd + sg * .11), eave - dropF - .05, a1, Math.max(dd, dd + sg * .11), eave - dropF + .12, 32, 32, '');
         for (let a = a0 + .12; a < a1 - .08; a += .17 + rI() * .12) { const [ix, iz] = toW(a, dd + sg * .03), hgt = .1 + rI() * .18; geo('ice', new THREE.ConeGeometry(.025, hgt, 4).rotateX(Math.PI), new THREE.Matrix4().makeTranslation(ix, eave - dropF - .02 - hgt / 2, iz)); } }
@@ -801,6 +801,7 @@ function buildWorld(spec, day, season, arriveAt) {
     // the way in: standing in the porch before the south door (the church interior is planned by church.js)
     P.CHURCH = { church: true, id: 'church', door: [tcx, tz1 + .3], x: tx0, y: tz0, w: tx1 - tx0, d: tz1 - tz0, ch };
     // spire: a four-sided pyramid in slate with a gilded finial
+    if (!(XK && towerTop(XK.name, { THREE, geo, cube, poly: (k, pts, away) => { const m = pts.reduce((q, p) => q.add(p), new THREE.Vector3()).multiplyScalar(1 / pts.length); quadF(k, pts, m.clone().multiplyScalar(2).sub(away)); } }, TH, (tx0 + tx1) / 2, (tz0 + tz1) / 2, (tx1 - tx0) / 2 + .05, (tz1 - tz0) / 2 + .05, snow)))
     { const sh = 7.4, cxm = (tx0 + tx1) / 2, czm = (tz0 + tz1) / 2, hw = (tx1 - tx0) / 2 + .05, hd = (tz1 - tz0) / 2 + .05, apex = V(cxm, TH + sh, czm);
       const c = [V(cxm - hw, TH, czm + hd), V(cxm + hw, TH, czm + hd), V(cxm + hw, TH, czm - hd), V(cxm - hw, TH, czm - hd)];
       const cone = new THREE.ConeGeometry(Math.min(hw, hd) * .82, sh, 8, 1, true); const cu = cone.attributes.uv; for (let k = 0; k < cu.count; k++) cu.setXY(k, cu.getX(k) * 8 * 32 / 64, cu.getY(k) * sh * 32 / 64);
