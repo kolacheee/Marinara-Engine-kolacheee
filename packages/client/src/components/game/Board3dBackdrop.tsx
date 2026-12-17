@@ -4,12 +4,20 @@
 // backdrop's camera is matched to it, so each square's button lies over its own patch of 3D ground. The board
 // keeps its clicks, highlights and tokens; this only draws, and says when it could not (onFailed).
 // ──────────────────────────────────────────────
-import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, type RefObject } from "react";
 import type { Board3dApi, Board3dCell } from "../../lib/board3d/scene";
 
 /** Mirrors lib/board3d (kept here so the board's own bundle does not pull in three.js). */
 export const BOARD3D_LIFT = 0.32;
 export const BOARD3D_TILT = 50;
+/** Where a fight is fought, for the board's look (given by the game screen): the dungeon the party is in (its
+ *  set: the board is that dungeon's own walls, floor and props), else whether the party is in a town. */
+export interface BoardPlace {
+  dungeonSet: string | null;
+  town: boolean;
+}
+export const BoardPlaceContext = createContext<BoardPlace>({ dungeonSet: null, town: false });
+
 /** The perspective's distance, in board widths. */
 const DEPTH = 1.6;
 
@@ -31,14 +39,15 @@ export function Board3dBackdrop({
   onFailed?: () => void;
 }) {
   const host = useRef<HTMLDivElement | null>(null);
+  const place = useContext(BoardPlaceContext);
   const api = useRef<Board3dApi | null>(null);
   // Only the ground counts: the cells change on every step (reach, aim), the ground only when the fight reshapes it.
   const ground = useMemo(
     () => cells.map((c) => `${c.terrain}${c.height}${c.solid ? "s" : ""}${c.outside ? "o" : ""}`).join(","),
     [cells],
   );
-  const live = useRef({ width, height, environment, cells, onFailed });
-  live.current = { width, height, environment, cells, onFailed };
+  const live = useRef({ width, height, environment, cells, onFailed, place });
+  live.current = { width, height, environment, cells, onFailed, place };
   const remeasure = useRef<() => void>(() => {});
 
   // The room's perspective and the square's size (for the lifts) follow the board's size; the camera with them.
@@ -102,7 +111,13 @@ export function Board3dBackdrop({
         }
         api.current = made;
         const now = live.current;
-        made.update({ width: now.width, height: now.height, environment: now.environment, cells: now.cells });
+        made.update({
+          width: now.width,
+          height: now.height,
+          environment: now.environment,
+          cells: now.cells,
+          place: now.place,
+        });
         remeasure.current();
         el.dataset.board3d = "ready";
       } catch (error) {
@@ -119,8 +134,14 @@ export function Board3dBackdrop({
 
   useEffect(() => {
     const now = live.current;
-    api.current?.update({ width: now.width, height: now.height, environment: now.environment, cells: now.cells });
-  }, [ground, width, height, environment]);
+    api.current?.update({
+      width: now.width,
+      height: now.height,
+      environment: now.environment,
+      cells: now.cells,
+      place: now.place,
+    });
+  }, [ground, width, height, environment, place.dungeonSet, place.town]);
 
   // Rendered beside the room (its sibling), sized onto the room's box by `measure`.
   return <div ref={host} data-board3d="building" aria-hidden="true" className="pointer-events-none absolute" />;

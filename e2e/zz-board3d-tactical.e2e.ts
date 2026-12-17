@@ -6,7 +6,8 @@ import { seedUIState } from "./ui-state-fixture.js";
 /**
  * The 3D combat board on a Classic tactical fight (fork, 3D pivot phase 7): the board lies tipped back over its
  * ground drawn in 3D, the units standing up as cards, and a unit is still picked by a click.
- * BOARD3D_ENVS picks the battlefields (comma list); screenshots land in the test's output.
+ * BOARD3D_ENVS picks the battlefields (comma list); an entry "set:<dungeon set>" fights inside a dungeon of that
+ * set (the party's map seeded on the chat), "town" fights in a town's streets. Screenshots land in the test's output.
  */
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 const ENVS = (process.env.BOARD3D_ENVS ?? "forest,mountains").split(",");
@@ -24,8 +25,27 @@ const unit = (id: string, name: string, side: "player" | "enemy") => ({
   side,
 });
 
-for (const environment of ENVS) {
-  test(`3D tactical board: ${environment}`, async ({ page, request }, testInfo) => {
+const envOfSet = (set: string) =>
+  set.startsWith("cave_") ? "cave" : set.startsWith("station_") ? "spaceship" : "dungeon";
+/** A small dungeon map of one set where the party stands (only its set matters to the board). */
+const mapOf = (set: string) => ({
+  id: `board3d-${set}`,
+  name: "The deep",
+  set,
+  seed: 7,
+  width: 4,
+  height: 4,
+  ground: "................",
+  props: "----------------",
+  rooms: [{ x: 0, y: 0, w: 4, h: 4 }],
+  entrance: { x: 0, y: 0 },
+  at: { x: 1, y: 1 },
+});
+
+for (const entry of ENVS) {
+  const set = entry.startsWith("set:") ? entry.slice(4) : null;
+  const environment = set ? envOfSet(set) : entry === "town" ? "city" : entry;
+  test(`3D tactical board: ${entry}`, async ({ page, request }, testInfo) => {
     test.setTimeout(150_000);
     let chatId: string | undefined;
     try {
@@ -80,6 +100,7 @@ for (const environment of ENVS) {
             formation: "line",
           },
           gameTacticalCombatSnapshot: state,
+          ...(set ? { gameDungeonMap: mapOf(set) } : {}),
         },
       });
       expect(patched.ok(), await patched.text()).toBeTruthy();
@@ -105,11 +126,11 @@ for (const environment of ENVS) {
       await expect(battle.locator('[data-board-view="3d"]')).toBeVisible({ timeout: 60_000 });
       await expect(battle.locator('[data-board3d="ready"]')).toBeVisible({ timeout: 60_000 });
       await page.waitForTimeout(2500);
-      await page.screenshot({ path: testInfo.outputPath(`tactical3d-${environment}.png`) });
+      await page.screenshot({ path: testInfo.outputPath(`tactical3d-${entry.replace(":", "-")}.png`) });
       // A unit standing up is still picked by a click on it.
       await battle.getByRole("button", { name: /^Ana/ }).first().click();
       await page.waitForTimeout(600);
-      await page.screenshot({ path: testInfo.outputPath(`tactical3d-${environment}-picked.png`) });
+      await page.screenshot({ path: testInfo.outputPath(`tactical3d-${entry.replace(":", "-")}-picked.png`) });
     } finally {
       if (chatId) await request.delete(`/api/chats/${chatId}?force=true`).catch(() => undefined);
     }

@@ -26,7 +26,14 @@ export interface Board3dCell {
 
 export interface Board3dApi {
   layout(l: Board3dLayout): void;
-  update(b: { width: number; height: number; environment?: string; cells: ReadonlyArray<Board3dCell> }): void;
+  update(b: {
+    width: number;
+    height: number;
+    environment?: string;
+    cells: ReadonlyArray<Board3dCell>;
+    /** Where the fight is: the dungeon set the party is in (the board takes its look and props), or a town. */
+    place?: { dungeonSet: string | null; town: boolean };
+  }): void;
   dispose(): void;
 }
 

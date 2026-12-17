@@ -68,6 +68,30 @@ function lookOf(setId) {
   return L[setId] || L.cave_rock;
 }
 
+/** A set's look with the materials its props are built of (rockMat, iceMat ...); returns the wall texture. */
+function withMaterials(look) {
+  const wallT = look.wall();
+  look.wallT = wallT;
+  look.wallMat = new THREE.MeshStandardMaterial({ map: wallT, color: look.wallTint, roughness: .92 });
+  look.rockMat = new THREE.MeshStandardMaterial({ map: look.cave ? wallT : owTex('space/rock_a'), color: look.cave ? look.wallTint : 0x9a9088, roughness: .95, flatShading: true });
+  look.trimMat = M('stone_smooth', { color: look.station ? 0x707880 : 0xb0a498, rough: .9 });
+  look.stairMat = look.station ? plain(0x6a707a, { metal: .6, rough: .4 }) : M('stone_block', { color: look.floorTint, rough: .95 });
+  look.iceMat = new THREE.MeshStandardMaterial({ color: 0xcfe8ff, roughness: .2, metalness: .05, flatShading: true, emissive: new THREE.Color(0x203850), emissiveIntensity: .5 });
+  look.iceGlass = new THREE.MeshStandardMaterial({ color: 0xbfe0ff, roughness: .08, transparent: true, opacity: .5, flatShading: true, depthWrite: false });
+  look.snowMat = new THREE.MeshStandardMaterial({ color: 0xf2f6ff, roughness: 1, flatShading: true });
+  look.basaltMat = new THREE.MeshStandardMaterial({ map: owTex('space/rock_b'), color: 0x4a4448, roughness: .9, flatShading: true });
+  return wallT;
+}
+
+/** A dungeon set's look (walls, floor, liquid, light) with its prop materials, for other views of the same place
+ *  (the 3D combat board fought inside it). Null for a set this view does not know. */
+export function dungeonLook(setId) {
+  if (!setId || !SET_PROPS[setId]) return null;
+  const look = lookOf(setId);
+  withMaterials(look);
+  return look;
+}
+
 /**
  * Mount the dungeon on `host`. opts: { map: DungeonMap (shared), at: {x,y}, low?: boolean, focus?: boolean,
  * onPick?: (x, y) => void (a floor cell was clicked), onReady?: () => void }.
@@ -91,15 +115,7 @@ export async function mountDungeon3d(host, opts) {
 
   // ---------- materials of the set ----------
   const rep = (t, x, y) => { const c = t.clone(); c.repeat.set(x, y); if (t.ready) t.ready.then(() => { c.image = t.image; c.needsUpdate = true; }); c.needsUpdate = true; return c; };
-  const wallT = look.wall();
-  look.wallMat = new THREE.MeshStandardMaterial({ map: wallT, color: look.wallTint, roughness: .92 });
-  look.rockMat = new THREE.MeshStandardMaterial({ map: look.cave ? wallT : owTex('space/rock_a'), color: look.cave ? look.wallTint : 0x9a9088, roughness: .95, flatShading: true });
-  look.trimMat = M('stone_smooth', { color: look.station ? 0x707880 : 0xb0a498, rough: .9 });
-  look.stairMat = look.station ? plain(0x6a707a, { metal: .6, rough: .4 }) : M('stone_block', { color: look.floorTint, rough: .95 });
-  look.iceMat = new THREE.MeshStandardMaterial({ color: 0xcfe8ff, roughness: .2, metalness: .05, flatShading: true, emissive: new THREE.Color(0x203850), emissiveIntensity: .5 });
-  look.iceGlass = new THREE.MeshStandardMaterial({ color: 0xbfe0ff, roughness: .08, transparent: true, opacity: .5, flatShading: true, depthWrite: false });
-  look.snowMat = new THREE.MeshStandardMaterial({ color: 0xf2f6ff, roughness: 1, flatShading: true });
-  look.basaltMat = new THREE.MeshStandardMaterial({ map: owTex('space/rock_b'), color: 0x4a4448, roughness: .9, flatShading: true });
+  const wallT = withMaterials(look);
 
   // ---------- the props first: which cells they take, and the way-out holes in the floor ----------
   const builders = SET_PROPS[map.set] || SET_PROPS.cave_rock;
