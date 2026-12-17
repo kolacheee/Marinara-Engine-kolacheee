@@ -30,10 +30,10 @@ const LOOKS = {
   default: { ground: G('grass@summer'), ruin: H('m/cobble'), rock: O('space/rock_a'), wall: H('ashlar'), water: 0x2a6a90, growth: 'tree', side: G('rock') },
   forest: { ground: G('forestfloor@summer'), ruin: G('rubbleground'), rock: O('space/rock_a'), wall: H('ashlar'), water: 0x2a5a70, growth: 'tree', side: G('rock') },
   plains: { ground: G('meadow@summer'), ruin: H('m/cobble'), rock: O('space/rock_a'), wall: H('ashlar'), water: 0x2a6a90, growth: 'tree', side: G('rock') },
-  mountains: { ground: G('hillgrass@summer'), ruin: G('scree'), rock: O('space/rock_b'), wall: H('ashlar'), water: 0x2a6a90, growth: 'pine', side: G('rock') },
+  mountains: { ground: G('hillgrass@summer'), ruin: G('scree'), rock: O('space/rock_a'), wall: H('ashlar'), water: 0x2a6a90, growth: 'pine', side: G('rock') },
   swamp: { ground: G('marsh@summer'), ruin: G('mud'), rock: O('space/rock_a'), wall: H('brick_a'), water: 0x3a4a28, growth: 'tree', side: G('mud') },
   desert: { ground: G('sand'), ruin: G('cracked'), rock: O('space/rock_a'), wall: H('ashlar'), water: 0x2a8090, growth: 'scrub', side: G('sand'), tint: 0xf0e0c0 },
-  snow: { ground: G('snow'), ruin: G('scree'), rock: O('space/rock_b'), wall: H('ashlar'), water: 0x4a7a98, growth: 'pine', side: G('rock'), snow: true },
+  snow: { ground: G('snow'), ruin: G('scree'), rock: O('space/rock_a'), wall: H('ashlar'), water: 0x4a7a98, growth: 'pine', side: G('rock'), snow: true },
   water: { ground: G('sand'), ruin: G('shingle'), rock: O('space/rock_a'), wall: H('ashlar'), water: 0x2a7aa0, growth: 'tree', side: G('sand') },
   wasteland: { ground: G('cracked'), ruin: G('rubbleground'), rock: O('space/rock_a'), wall: O('concrete'), water: 0x5a6a30, growth: 'dead', side: G('cracked') },
   volcanic: { ground: G('ash'), ruin: G('scorch'), rock: O('space/rock_hot'), wall: O('space/rock_b'), water: 0xff5a10, lava: true, growth: 'dead', side: G('rock_dark') },
@@ -101,7 +101,7 @@ export async function mountBoard3d(host, opts = {}) {
     // what stands on a cell, in a group per cell laid in board space (models are y-up: stood upright by a turn about x)
     const stand = (o, c, s = 1) => { const p = new THREE.Group(); p.rotation.x = Math.PI / 2; p.position.set(cx(c.x), cy(c.y), top(c)); o.scale.multiplyScalar(s); p.add(o); g.add(p);
       o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return p; };
-    const rockM = new THREE.MeshStandardMaterial({ map: look.rock(), color: look.dark ? 0xe0d8d0 : 0xb0a8a0, roughness: .95, flatShading: true });
+    const rockM = new THREE.MeshStandardMaterial({ map: look.rock(), color: look.snow ? 0xf0f0f4 : 0xe8e0d6, roughness: .95, flatShading: true });
     const wallM = new THREE.MeshStandardMaterial({ map: look.wall(), color: look.indoor ? 0x9a9088 : 0xffffff, roughness: .9 });
     for (const c of b.cells) { if (c.outside) continue; const r = (k) => hash(c.x, c.y, k), rnd = (() => { let k = 0; return () => r(++k); })();
       if (c.terrain === 'forest') {

@@ -1,0 +1,117 @@
+import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import type { TacticalCombatState } from "../packages/shared/src/index.js";
+import { seedUIState } from "./ui-state-fixture.js";
+
+/**
+ * The 3D combat board on a Classic tactical fight (fork, 3D pivot phase 7): the board lies tipped back over its
+ * ground drawn in 3D, the units standing up as cards, and a unit is still picked by a click.
+ * BOARD3D_ENVS picks the battlefields (comma list); screenshots land in the test's output.
+ */
+const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
+const ENVS = (process.env.BOARD3D_ENVS ?? "forest,mountains").split(",");
+const unit = (id: string, name: string, side: "player" | "enemy") => ({
+  id,
+  name,
+  hp: 30,
+  maxHp: 30,
+  mp: 10,
+  maxMp: 10,
+  attack: 7,
+  defense: 4,
+  speed: side === "player" ? 9 : 4,
+  level: 1,
+  side,
+});
+
+for (const environment of ENVS) {
+  test(`3D tactical board: ${environment}`, async ({ page, request }, testInfo) => {
+    test.setTimeout(150_000);
+    let chatId: string | undefined;
+    try {
+      const created = await request.post("/api/game/create", {
+        data: {
+          name: `Tactical ${environment}`,
+          setupConfig: {
+            genre: "Fantasy",
+            setting: "A pass",
+            tone: "Adventure",
+            difficulty: "normal",
+            playerGoals: "Hold",
+            gmMode: "standalone",
+            rating: "sfw",
+            partyCharacterIds: [],
+            combatStyle: "tactical",
+            tacticalBattlefield: { seed: 11, size: "medium" },
+          },
+        },
+      });
+      expect(created.ok(), await created.text()).toBeTruthy();
+      chatId = (await created.json()).sessionChat.id as string;
+      const party = [unit("ana", "Ana", "player"), unit("bo", "Bo", "player")];
+      const enemies = [
+        unit("g1", "Gnoll", "enemy"),
+        unit("g2", "Gnoll Brute", "enemy"),
+        unit("g3", "Gnoll Archer", "enemy"),
+      ];
+      const started = await request.post("/api/game/combat/tactical/start", {
+        data: { chatId, party, enemies, environment, formation: "line" },
+      });
+      expect(started.ok(), await started.text()).toBeTruthy();
+      const state = (await started.json()).state as TacticalCombatState;
+      const message = await request.post(`/api/chats/${chatId}/messages`, {
+        data: { role: "assistant", content: "Gnolls in the pass. [state: combat]" },
+      });
+      expect(message.ok(), await message.text()).toBeTruthy();
+      const patched = await request.patch(`/api/chats/${chatId}/metadata`, {
+        data: {
+          gameSessionStatus: "active",
+          gameIntroPresented: true,
+          gameActiveState: "combat",
+          gameImageAutoGenerationEnabled: false,
+          gameStoryboardAutoIllustrationsEnabled: false,
+          gameCombatStyle: "tactical",
+          gameCombatState: {
+            party,
+            enemies,
+            startMessageId: (await message.json()).id,
+            combatStyle: "tactical",
+            sceneEnvironmentType: environment,
+            formation: "line",
+          },
+          gameTacticalCombatSnapshot: state,
+        },
+      });
+      expect(patched.ok(), await patched.text()).toBeTruthy();
+      await page.route("**/api/app-settings/ui", (route) => route.fulfill({ json: { value: "" } }));
+      await seedUIState(page, {
+        hasCompletedOnboarding: true,
+        sidebarOpen: false,
+        rightPanelOpen: false,
+        chatHelpSeenModes: ["game"],
+        gameInstantTextReveal: true,
+        weatherEffects: false,
+      });
+      await page.addInitScript(
+        ({ id, version }) => {
+          localStorage.setItem("marinara-active-chat-id", id);
+          localStorage.setItem("marinara:whats-new:seen-version", version);
+          localStorage.setItem("marinara.overworld3d", "1");
+        },
+        { id: chatId, version },
+      );
+      await page.goto("/");
+      const battle = page.locator('[data-component="TacticalCombatUI"]');
+      await expect(battle.locator('[data-board-view="3d"]')).toBeVisible({ timeout: 60_000 });
+      await expect(battle.locator('[data-board3d="ready"]')).toBeVisible({ timeout: 60_000 });
+      await page.waitForTimeout(2500);
+      await page.screenshot({ path: testInfo.outputPath(`tactical3d-${environment}.png`) });
+      // A unit standing up is still picked by a click on it.
+      await battle.getByRole("button", { name: /^Ana/ }).first().click();
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: testInfo.outputPath(`tactical3d-${environment}-picked.png`) });
+    } finally {
+      if (chatId) await request.delete(`/api/chats/${chatId}?force=true`).catch(() => undefined);
+    }
+  });
+}

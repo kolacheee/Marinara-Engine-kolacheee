@@ -101,6 +101,8 @@ import {
   heightWash,
 } from "../../lib/tactical-board-look";
 import { TokenPicture } from "./TokenPicture";
+import { Board3dBackdrop, BOARD3D_LIFT, BOARD3D_TILT } from "./Board3dBackdrop";
+import { overworld3dOn } from "./Overworld3dView";
 
 // ── Props ──
 
@@ -1155,6 +1157,31 @@ export function TacticalCombatUI({
   const gridW = liveState?.grid.width ?? 0;
   const gridH = liveState?.grid.height ?? 0;
   const isPlayerPhaseNow = liveState?.phase === "player" && !animating;
+  // The HD-2D board (3D pivot, phase 7), as on the ruleset board: the squares tipped back over 3D ground, the
+  // units standing up as cards. Only a board that fits its room and has no pack art of its own.
+  const bigBoard = gridW > 14 || gridH > 10;
+  const [failed3d, setFailed3d] = useState(false);
+  const view3d = !!liveState && !bigBoard && !boardArt.board && !failed3d && overworld3dOn();
+  const room3d = useRef<HTMLDivElement>(null);
+  const board3d = useRef<HTMLDivElement>(null);
+  const grid3d = liveState?.grid;
+  const cells3d = useMemo(
+    () =>
+      !grid3d
+        ? []
+        : grid3d.tiles.flatMap((row, y) =>
+            row.map((terrain, x) => ({
+              x,
+              y,
+              terrain,
+              height: elevationAt(grid3d, x, y),
+              solid: !!TERRAIN_DATA[terrain]?.impassable || ((grid3d.walls?.[`${x},${y}`] ?? 0) & 1) === 1,
+              outside: !!grid3d.outside?.[y]?.[x],
+            })),
+          ),
+    [grid3d],
+  );
+  const lift3d = (height: number) => `translateZ(calc(var(--cell, 0px) * ${(height * BOARD3D_LIFT).toFixed(3)}))`;
 
   const renderUnits = useMemo(() => {
     if (!liveState) return [];
@@ -1429,30 +1456,54 @@ export function TacticalCombatUI({
       {/* Battlefield */}
       {/* A board bigger than the large one keeps squares a finger can pick and scrolls (2026-10-24). */}
       <div
+        ref={room3d}
         className={cn(
-          "relative z-10 flex min-h-0 flex-1 overflow-auto p-2 sm:p-4",
+          "relative z-10 flex min-h-0 flex-1 p-2 sm:p-4",
+          view3d ? "overflow-hidden" : "overflow-auto",
           gridW > 14 || gridH > 10 ? "items-start" : "items-center justify-center",
         )}
       >
+        {view3d && liveState && (
+          <Board3dBackdrop
+            room={room3d}
+            board={board3d}
+            width={gridW}
+            height={gridH}
+            environment={activeEnvironment}
+            cells={cells3d}
+            onFailed={() => setFailed3d(true)}
+          />
+        )}
         <div
+          ref={board3d}
+          data-board-view={view3d ? "3d" : "flat"}
           className="relative m-auto shrink-0"
           style={
-            gridW > 14 || gridH > 10
+            view3d
               ? {
                   aspectRatio: `${gridW} / ${gridH}`,
-                  width: `max(${gridW} * 1.75rem, min(100%, calc((100vh - 14rem) * ${gridW} / ${gridH})))`,
+                  // Tipped back, the board is seen shorter than it is: it may take more of the room's height.
+                  width: `min(82%, calc((100vh - 14rem) * ${gridW} / ${gridH} * 1.3))`,
+                  transform: `rotateX(${BOARD3D_TILT}deg)`,
+                  transformStyle: "preserve-3d",
                 }
-              : {
-                  aspectRatio: `${gridW} / ${gridH}`,
-                  width: "min(100%, calc((100vh - 14rem) * " + gridW + " / " + gridH + "))",
-                  maxWidth: "100%",
-                }
+              : gridW > 14 || gridH > 10
+                ? {
+                    aspectRatio: `${gridW} / ${gridH}`,
+                    width: `max(${gridW} * 1.75rem, min(100%, calc((100vh - 14rem) * ${gridW} / ${gridH})))`,
+                  }
+                : {
+                    aspectRatio: `${gridW} / ${gridH}`,
+                    width: "min(100%, calc((100vh - 14rem) * " + gridW + " / " + gridH + "))",
+                    maxWidth: "100%",
+                  }
           }
         >
           {/* Tile grid */}
           <div
-            className="absolute inset-0 grid gap-[2px]"
+            className={cn("absolute inset-0 grid", view3d ? "gap-0" : "gap-[2px]")}
             style={{
+              ...(view3d && { transformStyle: "preserve-3d" as const }),
               gridTemplateColumns: `repeat(${gridW}, 1fr)`,
               gridTemplateRows: `repeat(${gridH}, 1fr)`,
             }}
@@ -1490,7 +1541,11 @@ export function TacticalCombatUI({
                       "group relative overflow-hidden rounded-[3px] transition-all duration-150",
                       isInspected && "ring-1 ring-white/70",
                     )}
-                    style={{ backgroundColor: palette[terrain] + TILE_ALPHA, boxShadow: tileShadow(terrain) }}
+                    style={
+                      view3d
+                        ? { transform: lift3d(terrain === "water" ? 0 : height) }
+                        : { backgroundColor: palette[terrain] + TILE_ALPHA, boxShadow: tileShadow(terrain) }
+                    }
                     title={tileWords?.[terrain] ?? localizeUi(`ui.game.tacticalcombatui.terrain.${terrain}`)}
                     aria-label={localizeUi(
                       height > 0 ? "ui.game.tacticalcombatui.tileLabelHeight" : "ui.game.tacticalcombatui.tileLabel",
@@ -1502,7 +1557,7 @@ export function TacticalCombatUI({
                       },
                     )}
                   >
-                    {art?.ground ? (
+                    {view3d ? null : art?.ground ? (
                       // The pack's ground, then its edge blocks over it, a quarter of a corner each.
                       <>
                         <span className="pointer-events-none absolute inset-0" style={boardSliceStyle(art.ground)} />
@@ -1541,9 +1596,11 @@ export function TacticalCombatUI({
                       </>
                     )}
                     {/* Top-light depth gradient */}
-                    <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-black/25" />
+                    {!view3d && (
+                      <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-black/25" />
+                    )}
                     {/* Raised ground (combat C6b): lighter a level, marked in the corner. */}
-                    {height > 0 && (
+                    {height > 0 && !view3d && (
                       <span className="pointer-events-none absolute inset-0" style={heightWash(height)}>
                         <span className="absolute right-0.5 top-0 text-[0.5em] font-bold leading-none text-white/75">
                           {"▲".repeat(Math.min(height, 3))}
@@ -1551,7 +1608,7 @@ export function TacticalCombatUI({
                       </span>
                     )}
                     {/* Water shimmer (CSS only) */}
-                    {terrain === "water" && (
+                    {terrain === "water" && !view3d && (
                       <span
                         className="pointer-events-none absolute inset-0"
                         style={{
@@ -1562,7 +1619,7 @@ export function TacticalCombatUI({
                         }}
                       />
                     )}
-                    {icon && (
+                    {icon && !view3d && (
                       <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[0.7em] opacity-45">
                         {icon}
                       </span>
@@ -1627,6 +1684,11 @@ export function TacticalCombatUI({
                   gridH={gridH}
                   x={x}
                   y={y}
+                  stand={
+                    view3d
+                      ? lift3d(liveState.grid.tiles[y]?.[x] === "water" ? 0 : elevationAt(liveState.grid, x, y))
+                      : undefined
+                  }
                   selected={isSel}
                   targetable={isTarget}
                   forecastTarget={isForecastTarget}
@@ -2188,6 +2250,8 @@ export function TacticalCombatUI({
 
 interface UnitTokenProps {
   unit: TacticalUnit;
+  /** On the 3D board: the lift of the square it stands on; the token stands up off it as a card. */
+  stand?: string;
   hp: number;
   gridW: number;
   gridH: number;
@@ -2226,9 +2290,10 @@ function UnitToken({
   ariaLabel,
   onClick,
   art,
+  stand,
 }: UnitTokenProps) {
   const left = ((x + 0.5) / gridW) * 100;
-  const top = ((y + 0.5) / gridH) * 100;
+  const top = ((y + (stand ? 0.72 : 0.5)) / gridH) * 100;
   const cellW = 100 / gridW;
   const sprite = resolveSprite(unit.sprite);
   const ring = ringColorFor(unit.id, unit.side);
@@ -2260,9 +2325,17 @@ function UnitToken({
       exit={{ opacity: 0 }}
       whileHover={{ scale: 1.09 }}
       transition={{ type: "tween", duration: unit.movementMode === "teleport" && !preview ? 0.08 : 0.25 }}
-      style={style}
+      style={stand ? { ...style, transformOrigin: "50% 100%" } : style}
+      // Stood up off its square, facing the camera, its feet where it stands (framer's own scale after).
+      transformTemplate={
+        stand
+          ? (_: unknown, generated: string) =>
+              `translate(-50%, -100%) ${stand} rotateX(-${BOARD3D_TILT}deg) ${generated === "none" ? "" : generated}`
+          : undefined
+      }
       className={cn(
-        "absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center",
+        "absolute z-10 flex flex-col items-center",
+        !stand && "-translate-x-1/2 -translate-y-1/2",
         unit.hasActed && unit.side === "party" && "grayscale",
       )}
     >
