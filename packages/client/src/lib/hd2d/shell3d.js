@@ -5,6 +5,7 @@
 //   X: the 3D builder's kit { THREE, cube, quad, tri, geo, V, group, solids, zone, day, snow, addLight, out(x,y) }
 const GH = 1.8, UH = 1.42, SH_IN = 2.4;
 
+import { sweptSlope, sweptGable } from './extkits.js';
 export function buildShell(b, pl, X) {
   const { THREE, cube, quad, tri, geo, V, solids, day, snow } = X;
   const w = b.w, d = b.d, Wi = pl.Wi, Di = pl.Di, sx = w / Wi, sy = d / Di;
@@ -113,12 +114,14 @@ export function buildShell(b, pl, X) {
       roofs.push({ X0, X1, Z0, Z1, Hh, top: () => Hh }); continue; }
     const alongX = lx >= lz, half = (alongX ? lz : lx) / 2, rise = Math.min(b.role === 'see' || b.role === 'abbey' ? 3.4 : 2.6, half * (b.role === 'worship' || b.role === 'see' || b.role === 'abbey' ? 1.0 : .85)), ov = .22, ey = Hh - .12;
     if (alongX) { const mz = (Z0 + Z1) / 2, a = V(X0 - ov, ey, Z1 + ov), bb = V(X1 + ov, ey, Z1 + ov), c = V(X1 + ov, Hh + rise, mz), dd = V(X0 - ov, Hh + rise, mz), e = V(X1 + ov, ey, Z0 - ov), f = V(X0 - ov, ey, Z0 - ov);
-      face(rk, [a, bb, c, dd], V((X0 + X1) / 2, Hh, mz - 5)); face(rk, [e, f, dd, c], V((X0 + X1) / 2, Hh, mz + 5));
-      face(Hh > h0 ? uk : gk, [V(X0, Hh, Z0), V(X0, Hh, Z1), V(X0, Hh + rise, mz)], V(X0 + 1, Hh, mz)); face(Hh > h0 ? uk : gk, [V(X1, Hh, Z1), V(X1, Hh, Z0), V(X1, Hh + rise, mz)], V(X1 - 1, Hh, mz));
+      if (X.paper) { sweptSlope((p0, p1, p2, p3) => { face(rk, [p0, p1, p2, p3], V((X0 + X1) / 2, Hh, mz - 5)); const dn = V(0, -.03, 0); face('beam', [p0, p1, p2, p3].map((q) => q.clone().add(dn)), V(0, 99, 0)); }, a, bb, c, dd, { vw: ov / (half + ov) }); sweptSlope((p0, p1, p2, p3) => { face(rk, [p0, p1, p2, p3], V((X0 + X1) / 2, Hh, mz + 5)); const dn = V(0, -.03, 0); face('beam', [p0, p1, p2, p3].map((q) => q.clone().add(dn)), V(0, 99, 0)); }, e, f, dd, c, { vw: ov / (half + ov) }); }
+      else { face(rk, [a, bb, c, dd], V((X0 + X1) / 2, Hh, mz - 5)); face(rk, [e, f, dd, c], V((X0 + X1) / 2, Hh, mz + 5)); }
+      if (X.paper) { const vw = ov / (half + ov), gq = Hh > h0 ? uk : gk; sweptGable((cc, p, q) => face(gq, [cc, p, q], V(X0 + 1, Hh, mz)), V(X0, Hh, Z0), V(X0, Hh, Z1), V(X0, Hh + rise, mz), vw, vw, rise + .12); sweptGable((cc, p, q) => face(gq, [cc, p, q], V(X1 - 1, Hh, mz)), V(X1, Hh, Z1), V(X1, Hh, Z0), V(X1, Hh + rise, mz), vw, vw, rise + .12); } else { face(Hh > h0 ? uk : gk, [V(X0, Hh, Z0), V(X0, Hh, Z1), V(X0, Hh + rise, mz)], V(X0 + 1, Hh, mz)); face(Hh > h0 ? uk : gk, [V(X1, Hh, Z1), V(X1, Hh, Z0), V(X1, Hh + rise, mz)], V(X1 - 1, Hh, mz)); }
       cube(ridgeK, X0 - ov, Hh + rise - .06, mz - .09, X1 + ov, Hh + rise + .07, mz + .09, 32, 32, ''); roofs.push({ X0, X1, Z0, Z1, Hh, top: (x, z) => Hh + rise * (1 - Math.abs(z - mz) / half) }); }
     else { const mx = (X0 + X1) / 2, a = V(X1 + ov, ey, Z0 - ov), bb = V(X1 + ov, ey, Z1 + ov), c = V(mx, Hh + rise, Z1 + ov), dd = V(mx, Hh + rise, Z0 - ov), e = V(X0 - ov, ey, Z1 + ov), f = V(X0 - ov, ey, Z0 - ov);
-      face(rk, [a, bb, c, dd], V(mx - 5, Hh, (Z0 + Z1) / 2)); face(rk, [e, f, dd, c], V(mx + 5, Hh, (Z0 + Z1) / 2));
-      face(Hh > h0 ? uk : gk, [V(X0, Hh, Z0), V(X1, Hh, Z0), V(mx, Hh + rise, Z0)], V(mx, Hh, Z0 + 1)); face(Hh > h0 ? uk : gk, [V(X1, Hh, Z1), V(X0, Hh, Z1), V(mx, Hh + rise, Z1)], V(mx, Hh, Z1 - 1));
+      if (X.paper) { sweptSlope((p0, p1, p2, p3) => { face(rk, [p0, p1, p2, p3], V(mx - 5, Hh, (Z0 + Z1) / 2)); const dn = V(0, -.03, 0); face('beam', [p0, p1, p2, p3].map((q) => q.clone().add(dn)), V(0, 99, 0)); }, a, bb, c, dd, { vw: ov / (half + ov) }); sweptSlope((p0, p1, p2, p3) => { face(rk, [p0, p1, p2, p3], V(mx + 5, Hh, (Z0 + Z1) / 2)); const dn = V(0, -.03, 0); face('beam', [p0, p1, p2, p3].map((q) => q.clone().add(dn)), V(0, 99, 0)); }, e, f, dd, c, { vw: ov / (half + ov) }); }
+      else { face(rk, [a, bb, c, dd], V(mx - 5, Hh, (Z0 + Z1) / 2)); face(rk, [e, f, dd, c], V(mx + 5, Hh, (Z0 + Z1) / 2)); }
+      if (X.paper) { const vw = ov / (half + ov), gq = Hh > h0 ? uk : gk; sweptGable((cc, p, q) => face(gq, [cc, p, q], V(mx, Hh, Z0 + 1)), V(X0, Hh, Z0), V(X1, Hh, Z0), V(mx, Hh + rise, Z0), vw, vw, rise + .12); sweptGable((cc, p, q) => face(gq, [cc, p, q], V(mx, Hh, Z1 - 1)), V(X1, Hh, Z1), V(X0, Hh, Z1), V(mx, Hh + rise, Z1), vw, vw, rise + .12); } else { face(Hh > h0 ? uk : gk, [V(X0, Hh, Z0), V(X1, Hh, Z0), V(mx, Hh + rise, Z0)], V(mx, Hh, Z0 + 1)); face(Hh > h0 ? uk : gk, [V(X1, Hh, Z1), V(X0, Hh, Z1), V(mx, Hh + rise, Z1)], V(mx, Hh, Z1 - 1)); }
       cube(ridgeK, mx - .09, Hh + rise - .06, Z0 - ov, mx + .09, Hh + rise + .07, Z1 + ov, 32, 32, ''); roofs.push({ X0, X1, Z0, Z1, Hh, top: (x, z) => Hh + rise * (1 - Math.abs(x - mx) / half) }); }
   }
   // an open court laid to grass (a cloister garth, a garden) shows turf, not the building's paving

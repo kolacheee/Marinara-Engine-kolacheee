@@ -187,3 +187,23 @@ for (const [k, words] of Object.entries(WORDS)) { if (!KITS[k]) continue; const 
   KITS[k].rename = (s) => { if (typeof s !== 'string' || !s) return s;
     let o = ward ? s.replace(/\bSt\.? ([A-Z][a-z]+)/g, (m, n) => ward(n, hashOf(n))) : s;
     for (const [re, b] of res) o = o.replace(re, b); return o; }; }
+
+// An eastern roof slope: the four corners eave-left A, eave-right B, ridge-right C, ridge-left D (as a flat slope would
+// have them); between the wall line (o.vw, the share of the slope that overhangs the wall) and the ridge the slope sags,
+// and its eave sweeps up toward both ends. emit(p0, p1, p2, p3) draws a cell.
+export const sagOf = (v, vw = .2, rise = 1) => v <= vw ? 0 : -.16 * rise * Math.sin(Math.PI * (v - vw) / (1 - vw));
+export function sweptSlope(emit, A, B, C, D, o = {}) {
+  const lenU = A.distanceTo(B), NU = Math.max(4, Math.round(lenU * 3)), NV = 5, lift = o.lift ?? .3, reach = Math.min(1, lenU / 2), rise = Math.abs(D.y - A.y), vw = o.vw ?? .2;
+  const at = (u, v) => { const p = A.clone().lerp(B, u).lerp(D.clone().lerp(C, u), v), e = Math.max(0, 1 - Math.min(u, 1 - u) * lenU / reach);
+    p.y += sagOf(v, vw, rise) + lift * e * e * Math.max(0, 1 - v / Math.max(vw * 2, .35)); return p; };
+  for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const u0 = i / NU, u1 = (i + 1) / NU, v0 = j / NV, v1 = (j + 1) / NV;
+    emit(at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)); }
+}
+// the gable wall under a swept roof: its top follows the sag. base0/base1 = the wall's eave corners, apex = its ridge point,
+// e0/e1 = where the roof's eaves are (outside the wall) so the sag is measured the same way as on the slope
+export function sweptGable(tri, base0, base1, apex, vw0, vw1, rise0) {
+  const rise = rise0 ?? apex.y - base0.y, N = 6, pts = [base0];
+  const side = (b, vw) => { const o = []; for (let k = 1; k < N; k++) { const t = k / N, p = b.clone().lerp(apex, t), v = vw + (1 - vw) * t; p.y += sagOf(v, vw, rise) - .02; o.push(p); } return o; };
+  const L = side(base0, vw0), R = side(base1, vw1).reverse(), top = [base0, ...L, apex, ...R, base1], c = base0.clone().lerp(base1, .5);
+  for (let k = 0; k < top.length - 1; k++) tri(c, top[k], top[k + 1]);
+}

@@ -21,7 +21,7 @@ import { build, tex, M, plain, box, flame, preloadGLB, hd2dAsset } from './model
 import { MW, MH, rngOf, WATERK, WALKK, BASES, RANKS, plan, carve } from './towngen.js';
 import { plan2, townOf, prepareCity } from './gen2/adapt.js';
 import { buildShell, buildCross, buildTenter } from './shell3d.js';
-import { extKitFor } from './extkits.js';
+import { extKitFor, sweptSlope, sweptGable } from './extkits.js';
 
 export async function mountHd2dTown(host, opts = {}) {
 const hostW = () => Math.max(1, host.clientWidth), hostH = () => Math.max(1, host.clientHeight);
@@ -115,6 +115,9 @@ function Buckets() {
     for (const p of A) { pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z); const d = new THREE.Vector3().subVectors(p, p0); uv.push(uo + d.dot(ua) * 32 / tw, vo + d.dot(va) * 32 / th); }
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     add(key, g); };
+  // a 3- or 4-corner face turned to face the point `toward`
+  const quadF = (key, pts, toward) => { const [a, b, c] = pts, n = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a)), m = pts.reduce((q, p) => q.add(p), new THREE.Vector3()).multiplyScalar(1 / pts.length);
+    const ps = n.dot(new THREE.Vector3().subVectors(toward, m)) < 0 ? [...pts].reverse() : pts; if (ps.length === 3) tri(key, ps[0], ps[1], ps[2], 32, 32); else quad(key, ps[0], ps[1], ps[2], ps[3], 32, 32); };
   const tri = (key, p0, p1, p2, tw = 64, th = 64, uo = 0, vo = 0) => {
     const dim = TEXDIM[key.split('#')[0]]; if (dim) { tw = dim[0]; th = dim[1]; }
     const g = new THREE.BufferGeometry(), ua = new THREE.Vector3().subVectors(p1, p0).normalize(), e2 = new THREE.Vector3().subVectors(p2, p0);
@@ -138,7 +141,7 @@ function Buckets() {
   };
   // any three.js geometry placed with a matrix (cylinders, cones, rotated beams)
   const geo = (key, g0, mtx) => { let g = g0.index ? g0.toNonIndexed() : g0; g.applyMatrix4(mtx); for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(a)) g.deleteAttribute(a); add(key, g); };
-  return { B, quad, tri, cube, geo, V, group, setLift: (v) => { lift = v; }, get lift() { return lift; } };
+  return { B, quad, quadF, tri, cube, geo, V, group, setLift: (v) => { lift = v; }, get lift() { return lift; } };
 }
 
 // ---------- materials ----------
@@ -257,7 +260,7 @@ function buildWorld(spec, day, season, arriveAt) {
   const hAt = (px, pz) => { const f = flatAt(Math.floor(px), Math.floor(pz)); return f === f ? f : hnF(px, pz); };
   const scene = new THREE.Scene();
   const sky = day ? 0xa9c4dc : 0x0e1428; scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 18, 40);
-  const Mt = mats(day, season), Bk = Buckets(), { quad, tri, cube, geo, V, group } = Bk;
+  const Mt = mats(day, season), Bk = Buckets(), { quad, quadF, tri, cube, geo, V, group } = Bk;
   if (LAKE && !Mt.lakeWater) { Mt.lakeWater = Mt.water.clone(); if (season !== 'winter') { Mt.lakeWater.color.setHex(0x6f9c80); Mt.lakeWater.roughness = .05; } }
   const snow = season === 'winter', autumn = season === 'autumn';
   const lights = [], solids = [], blockedCell = new Set(), openCell = new Set(), zoneName = new Map();   // openCell: building cells the party may walk (the guildhall's arcade)
@@ -574,7 +577,7 @@ function buildWorld(spec, day, season, arriveAt) {
       for (const d of [-.44, -.16]) lbox('iron', a - hw + .02, d - .02, .04, a + hw - .02, d + .02, .05, 16, 16, ''); lbox('iron', a - .05, -.33, .04, a + .05, -.27, .06, 16, 16, '');
       HS.cellarAt = toW(a, -.3); HS.cellarSx = cs.sx; } }
     // roof: ridge along the front for most, gable to the street on narrow deep plots; overhangs at eaves, none into a neighbour
-    const gableFront = L.f !== 'N' && (W <= 3 && D >= 3 && r() < (L.dist === 'ware' ? .95 : L.street === 'main' || L.street === 'square' ? .8 : .6)) || (W === 2 && D === 2 && r() < (L.dist === 'ware' ? .8 : .3));
+    const gableFront = (L.f !== 'N' && (W <= 3 && D >= 3 && r() < (L.dist === 'ware' ? .95 : L.street === 'main' || L.street === 'square' ? .8 : .6)) || (W === 2 && D === 2 && r() < (L.dist === 'ware' ? .8 : .3))) && !XK?.paper;
     HS.gable = gableFront; HS.out = { l: cellOut(0, D / 2, 'l'), r: cellOut(W, D / 2, 'r'), b: cellOut(W / 2, D - .5, 'b') };
     const rk = roofVar, ridgeK = roofK.replace('roof', 'ridge');
     const oh = .24, ohL = cellOut(0, D / 2, 'l') ? .14 : 0, ohR = cellOut(W, D / 2, 'r') ? .14 : 0;
@@ -600,10 +603,16 @@ function buildWorld(spec, day, season, arriveAt) {
       houseInfo.push({ id: L.id, top: eave + ph + .05 });
     } else if (!gableFront || XK?.roof === 'shed') {
       const span = D - front, rise = Math.min(L.f === 'N' && L.street === 'square' ? .85 : 1.5, span * .5) * (XK?.roof === 'shed' ? .4 : 1), mid = front + span / 2, ry = eave + rise;
-      const a0 = -ohL, a1 = W + ohR, fo = front - oh, bo = D + oh, dropF = rise * oh / (span / 2);
+      const oe = XK?.paper ? .2 : 0, a0 = -ohL - oe, a1 = W + ohR + oe, fo = front - oh - oe, bo = D + oh + oe, dropF = rise * (oh + oe) / (span / 2);
       // front slope (faces the street), back slope
+      if (XK?.paper) {   // an eastern roof: the slope sags (concave) and the eaves sweep up toward the corners
+        const em = (p0, p1, p2, p3) => { quad(roofTex(rk), p0, p1, p2, p3, 64, 64, 0, 0); const dn = V(0, -.03, 0); quad('beam', p1.clone().add(dn), p0.clone().add(dn), p3.clone().add(dn), p2.clone().add(dn), 32, 32); };   // and the soffit under it, seen where the eaves sweep up
+        const vwF = (front - fo) / (mid - fo), vwB = (bo - D) / (bo - mid);
+        sweptSlope(em, P3(a0, fo, eave - dropF), P3(a1, fo, eave - dropF), P3(a1, mid, ry), P3(a0, mid, ry), { vw: vwF });
+        sweptSlope(em, P3(a1, bo, eave - dropF), P3(a0, bo, eave - dropF), P3(a0, mid, ry), P3(a1, mid, ry), { vw: vwB });
+      } else {
       quad(roofTex(rk), P3(a0, fo, eave - dropF), P3(a1, fo, eave - dropF), P3(a1, mid, ry), P3(a0, mid, ry), 64, 64, 0, 0);
-      quad(roofTex(rk), P3(a1, bo, eave - dropF), P3(a0, bo, eave - dropF), P3(a0, mid, ry), P3(a1, mid, ry), 64, 64, 0, 0);
+      quad(roofTex(rk), P3(a1, bo, eave - dropF), P3(a0, bo, eave - dropF), P3(a0, mid, ry), P3(a1, mid, ry), 64, 64, 0, 0); }
       // undersides, so the eaves have thickness from below, and fascia boards
       lbox('beam', a0, fo - .03, eave - dropF - .1, a1, fo, eave - dropF + .02, 32, 32, '');
       lbox('beam', a0, bo, eave - dropF - .1, a1, bo + .03, eave - dropF + .02, 32, 32, '');
@@ -611,13 +620,14 @@ function buildWorld(spec, day, season, arriveAt) {
       lbox(snow ? 'roof_snow' : ridgeK, a0 - .02, mid - (snow ? .17 : .09), ry - .06, a1 + .02, mid + (snow ? .17 : .09), ry + (snow ? .15 : .07), 32, 32, '');
       if (XK?.paper) { lbox(ridgeK, a0 - .02, mid - .12, ry - .04, a1 + .02, mid + .12, ry + .16, 32, 32, '');   // a heavy tiled ridge with its ends swept up
         for (const [e0, e1] of [[a0 - .12, a0 + .14], [a1 - .14, a1 + .12]]) lbox(ridgeK, e0, mid - .13, ry, e1, mid + .13, ry + .42, 32, 32, '');
-        for (const e of [a0, a1]) for (const [dd, sg] of [[fo, -1], [bo, 1]]) lbox(ridgeK, e - .08, Math.min(dd, dd + sg * .1), eave - dropF - .04, e + .08, Math.max(dd, dd + sg * .1), eave - dropF + .22, 32, 32, ''); }
+        if (false) for (const e of [a0, a1]) for (const [dd, sg] of [[fo, -1], [bo, 1]]) lbox(ridgeK, e - .08, Math.min(dd, dd + sg * .1), eave - dropF - .04, e + .08, Math.max(dd, dd + sg * .1), eave - dropF + .22, 32, 32, ''); }
       if (snow) for (const [dd, sg] of [[fo, -1], [bo, 1]]) { lbox('roof_snow', a0, Math.min(dd, dd + sg * .11), eave - dropF - .05, a1, Math.max(dd, dd + sg * .11), eave - dropF + .12, 32, 32, '');
         for (let a = a0 + .12; a < a1 - .08; a += .17 + rI() * .12) { const [ix, iz] = toW(a, dd + sg * .03), hgt = .1 + rI() * .18; geo('ice', new THREE.ConeGeometry(.025, hgt, 4).rotateX(Math.PI), new THREE.Matrix4().makeTranslation(ix, eave - dropF - .02 - hgt / 2, iz)); } }
       // gable ends in the top storey's wall, with barge boards
       for (const [a, sg] of [[0, -1], [W, 1]]) {
         const pA = P3(a, front, eave), pB = P3(a, D, eave), pC = P3(a, mid, ry);
-        if (sg < 0) tri(timber ? 'plaster_cream' : wallK, pB, pA, pC); else tri(timber ? 'plaster_cream' : wallK, pA, pB, pC);
+        if (XK?.paper) { const gk3 = timber ? 'plaster_cream' : wallK, vw = (front - fo) / (mid - fo), tr = (c, p, q) => tri(gk3, c, p, q); if (sg < 0) sweptGable(tr, pA, pB, pC, vw, vw, ry - eave + dropF); else sweptGable(tr, pB, pA, pC, vw, vw, ry - eave + dropF); }
+        else if (sg < 0) tri(timber ? 'plaster_cream' : wallK, pB, pA, pC); else tri(timber ? 'plaster_cream' : wallK, pA, pB, pC);
         const edge = a + sg * (sg < 0 ? ohL : ohR);
         if ((sg < 0 ? ohL : ohR) > 0) for (const [d0, d1] of [[fo, mid], [bo, mid]]) { const p0 = P3(edge, d0, eave - dropF), p1 = P3(edge, d1, ry);
           const len = p0.distanceTo(p1), m = new THREE.Matrix4().lookAt(p0, p1, V(0, 1, 0)); m.setPosition(p0.clone().add(p1).multiplyScalar(.5)); geo('beam', new THREE.BoxGeometry(.06, .14, len), m); }
@@ -839,6 +849,17 @@ function buildWorld(spec, day, season, arriveAt) {
       for (const [a, b] of [[g0, gx], [gx + 2, g1]]) { gc(XF ? (snow ? 'roof_snow' : XK.roof === 'pitch' ? 'roof_slate' : 'roof_flat') : 'flags', a + .02, H + .01, z0 + .02, b - .02, H + .05, z1 - .02, 64, 64, 'b'); if (XF) continue; for (let x = a; x < b - .1; x += .5) for (const [za, zb] of [[z1 - .22, z1 + .1], [z0 - .1, z0 + .22]]) gc('ashlar', x + .06, H, za, x + .32, H + .5, zb, 64, 64, 'b');
         for (let z = z0 + .4; z < z1 - .3; z += .5) for (const [xa, xb] of [[a - .1, a + .22], [b - .22, b + .1]]) gc('ashlar', xa, H, z, xb, H + .5, z + .26, 64, 64, 'b'); }
       gc('stone', gx - .1, 2.3, z1, gx + 2.1, 2.55, z1 + .08, 32, 32, '');
+      if (XK?.paper) { // eastern gate: the lintel rises to the tower tops, a red-posted pavilion with a swept tile roof spans the whole gate
+        gc('ashlar', gx, 3.6, z0, gx + 2, H, z1, 64, 64, ''); gc('beam', g0 - .05, H, z0 - .05, g1 + .05, H + .12, z1 + .05, 32, 32, '');
+        const PH = 1.25, yT = H + .12 + PH; for (const u of [g0 + .2, gx - .3, gx + .3 + 2 - .6, gx + 2.3, g1 - .45]) for (const v of [z0 + .15, z1 - .4]) gc('cloth_red', u, H + .12, v, u + .25, yT, v + .25, 16, 16, '');
+        gc('shoji', g0 + .3, H + .12, (z0 + z1) / 2 - .02, g1 - .3, yT - .25, (z0 + z1) / 2 + .02, 32, 32, ''); gc('beam', g0 + .1, yT - .18, z0 + .1, g1 - .1, yT, z1 - .1, 32, 32, '');
+        const ov = .55, rr = 1.5, eY = yT - .08, uA = g0 - ov, uB = g1 + ov, vA = z0 - ov, vB = z1 + ov, vm = (z0 + z1) / 2, P3 = (u, y, v) => { const [x, z] = W2(u, v); return new THREE.Vector3(x, y, z); };
+        const em = (k, hint) => (p0, p1, p2, p3) => { quadF('roof_slate', [p0, p1, p2, p3], hint); quadF('beam', [p0, p1, p2, p3].map((q) => q.clone().setY(q.y - .03)), P3((g0 + g1) / 2, -99, vm)); };
+        sweptSlope(em(0, P3((g0 + g1) / 2, eY, vm - 9)), P3(uA, eY, vA), P3(uB, eY, vA), P3(uB, eY + rr, vm), P3(uA, eY + rr, vm), { vw: ov / (vm - vA), lift: .4 });
+        sweptSlope(em(1, P3((g0 + g1) / 2, eY, vm + 9)), P3(uB, eY, vB), P3(uA, eY, vB), P3(uA, eY + rr, vm), P3(uB, eY + rr, vm), { vw: ov / (vB - vm), lift: .4 });
+        for (const [u, d] of [[uA, -1], [uB, 1]]) sweptGable((c, p, q) => quadF('plaster_cream', [c, p, q], P3(u + d * 9, eY, vm)), P3(u + d * -.4, eY, vA + .3), P3(u + d * -.4, eY, vB - .3), P3(u + d * -.4, eY + rr - .05, vm), .1, .1, rr);
+        gc('roof_slate', uA, eY + rr - .06, vm - .1, uB, eY + rr + .12, vm + .1, 32, 32, ''); for (const u of [uA - .15, uB - .1]) gc('roof_slate', u, eY + rr + .05, vm - .12, u + .25, eY + rr + .4, vm + .12, 16, 16, '');
+      }
       if (XK?.neon) { for (const [a, b] of [[g0, gx], [gx + 2, g1]]) { gc('neon_cloth_teal', a + .05, H - .32, z1, b - .05, H - .26, z1 + .03, 16, 16, ''); gc('neon_cloth_red', a + .3, 1.2, z1, a + .36, H - .5, z1 + .03, 16, 16, ''); }
         gc('neon_cloth_ochre', gx + .1, 2.56, z1, gx + 1.9, 2.62, z1 + .03, 16, 16, ''); }
       for (const [a, b] of [[g0, gx], [gx + 2, g1]]) gc('stone', a - .1, H - .2, z0 - .1, b + .1, H, z1 + .1, 32, 32, 'b');
@@ -1081,7 +1102,7 @@ function buildWorld(spec, day, season, arriveAt) {
   }
   // ---------- gen2: every planned building raised from its own interior plan, turned and mirrored as the town placed it ----------
   P.BENTRY = [];
-  if (P.BLDS) { const outK = new Set(['bld', 'lot', 'wall', 'court']), X = { THREE, cube, quad, tri, geo, V, group, solids, day, snow, addLight, flat: XK?.roof === 'flat', plainWalls: !!XK && !XK.timber, kitName: XK ? opts.kit : null, chimney: XK?.chimney, out: (x, z) => !outK.has(at(Math.floor(x), Math.floor(z))) };
+  if (P.BLDS) { const outK = new Set(['bld', 'lot', 'wall', 'court']), X = { THREE, cube, quad, tri, geo, V, group, solids, day, snow, addLight, flat: XK?.roof === 'flat', plainWalls: !!XK && !XK.timber, kitName: XK ? opts.kit : null, chimney: XK?.chimney, paper: !!XK?.paper, out: (x, z) => !outK.has(at(Math.floor(x), Math.floor(z))) };
     for (const b of P.BLDS) { Bk.setLift(bPlat.get(b.id) ?? 0);
       try { if (b.type === 'tenterground') { const cs = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (P.apr[I(x, y)] === b.id && P.g[I(x, y)] === 'yardC') cs.push([x, y]); buildTenter(b, X, cs); }
         else if (b.monument || !b.planner) buildCross(b, X);
