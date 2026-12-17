@@ -227,7 +227,7 @@ export async function mountOverworld3d(host, opts) {
   raf = requestAnimationFrame(tick);
 
   return {
-    W, scene, camera: cam, THREE,
+    W, scene, camera: cam, THREE, canvas: renderer.domElement,
     lookAt(x, y, distance) { lookAt(x, y); goal = null; follow = false; if (distance) P.d = distance; },
     /** Glides the view to a map cell, or to a place by id. */
     glideTo(where) { follow = false; if (typeof where === 'string') { const at = placeSpot(where); if (at) goal = new THREE.Vector3(at[0], 0, at[1]); } else { const [x, z] = cellToWorld(where[0], where[1]); goal = new THREE.Vector3(x, 0, z); } },
@@ -249,6 +249,11 @@ export async function mountOverworld3d(host, opts) {
     /** Keeps an element (absolutely placed in the host's box) on a place's spot on screen, each frame; null lets go. */
     pin(pel, id) { if (!pel) return; if (id) pins.set(pel, id); else pins.delete(pel); },
     pause(on) { paused = !!on; },
+    isPaused() { return paused; },
+    /** Dev chat: this frame as a PNG data URL (drawn again here, so the buffer is read before the browser clears it). */
+    capture() { place(); composer.render(); return renderer.domElement.toDataURL('image/png'); },
+    /** Dev chat: where the camera looks (map cell with fractions), how far and how steep, and the scene's build options. */
+    view() { return { target: [+(tgt.x / C - PAD - .5).toFixed(2), +(tgt.z / C - PAD - .5).toFixed(2)], distance: +P.d.toFixed(2), pitch: P.pitch, season: P.season, night: !!P.night, detail: P.low ? 'low' : 'high', party: partyCell() }; },
     dispose() {
       disposed = true; cancelAnimationFrame(raf); ro.disconnect();
       el.removeEventListener('keydown', onKeyDown); el.removeEventListener('keyup', onKeyUp); el.removeEventListener('blur', onBlur);

@@ -82,6 +82,8 @@ const VERSION_CHECK_INTERVAL_MS = 5 * 60_000;
 // until the browser's per-host connection pool is saturated (#5658).
 const VERSION_CHECK_TIMEOUT_MS = 10_000;
 const CLIENT_BUILD = formatRuntimeBuild(APP_VERSION, __MARINARA_BUILD_COMMIT__);
+// Fork, development builds only: the in-game dev chat (F1). The production build drops this branch and its chunk.
+const LazyDevChat = import.meta.env.DEV ? lazy(() => import("./components/devchat/DevChat")) : null;
 const LazyModalRenderer = lazy(() =>
   import("./components/layout/ModalRenderer").then((module) => ({ default: module.ModalRenderer })),
 );
@@ -1256,6 +1258,11 @@ export function App() {
       <CustomThemeInjector />
       <PersonalExtensionInjector />
       <ChibiProfessorMariEasterEgg />
+      {LazyDevChat && (
+        <Suspense fallback={null}>
+          <LazyDevChat />
+        </Suspense>
+      )}
       <Suspense fallback={null}>
         <LazyAppShell
           chatWindowIntroAllowed={

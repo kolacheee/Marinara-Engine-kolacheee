@@ -42,6 +42,7 @@ export interface Overworld3dApi {
   readonly W: unknown;
   readonly scene: unknown;
   readonly camera: unknown;
+  readonly canvas: HTMLCanvasElement;
   lookAt(x: number, y: number, distance?: number): void;
   /** Glides the view to a map cell, or to a place by id. */
   glideTo(where: [number, number] | string): void;
@@ -65,6 +66,11 @@ export interface Overworld3dApi {
    *  and the light, each only where its cells are. */
   setWeather(weather: { width: number; height: number; types: WeatherType[] } | null): void;
   pause(on: boolean): void;
+  isPaused(): boolean;
+  /** Dev chat: the current frame as a PNG data URL. */
+  capture(): string;
+  /** Dev chat: the camera and build options, for a note's state. */
+  view(): { target: [number, number]; distance: number; pitch: number; season: number; night: boolean; detail: string; party: [number, number] };
   dispose(): void;
 }
 export function mountOverworld3d(host: HTMLElement, opts: Overworld3dOptions): Promise<Overworld3dApi>;

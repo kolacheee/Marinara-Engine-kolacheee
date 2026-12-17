@@ -76,3 +76,6 @@ docker-compose.override.yaml
 # Dev MCP local state (journal, logs, lock)
 .dev-mcp/
 __pycache__/
+
+# In-game dev chat notes (fork, development only)
+.devnotes/

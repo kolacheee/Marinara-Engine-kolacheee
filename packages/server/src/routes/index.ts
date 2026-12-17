@@ -39,6 +39,7 @@ import { conversationRoutes } from "./conversation.routes.js";
 import { backupRoutes } from "./backup.routes.js";
 import { translateRoutes } from "./translate.routes.js";
 import { hapticRoutes } from "./haptic.routes.js";
+import { devNotesEnabled, devNotesRoutes } from "./devnotes.routes.js";
 import { botBrowserRoutes } from "./bot-browser.routes.js";
 import { botBrowserJannyRoutes } from "./bot-browser-janny.routes.js";
 import { botBrowserPygmalionRoutes } from "./bot-browser-pygmalion.routes.js";
@@ -198,4 +199,6 @@ export async function registerRoutes(app: FastifyInstance) {
   if (process.env.MARINARA_LITE !== "true" && process.env.MARINARA_LITE !== "1") {
     await app.register(sidecarRoutes, { prefix: "/api/sidecar" });
   }
+  // fork, development only: the in-game dev chat's notes (never registered in a production build)
+  if (devNotesEnabled()) await app.register(devNotesRoutes, { prefix: "/api/dev/notes" });
 }
