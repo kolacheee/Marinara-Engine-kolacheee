@@ -58,6 +58,8 @@ import {
 import { boardCellArt, boardSliceStyle, useBoardArt } from "../../lib/board-art";
 import { CreatureArtFigure, findCreatureArtIn, useCreatureFacings, useCreaturePacks } from "./CreatureArt";
 import { ArtIcon } from "./ArtIcon";
+import { Board3dBackdrop, BOARD3D_LIFT, BOARD3D_TILT } from "./Board3dBackdrop";
+import { overworld3dOn } from "./Overworld3dView";
 import { cn } from "../../lib/utils";
 import { rulesetHealthTone } from "./RulesetTurnOrder";
 import { useMatchMedia } from "../../hooks/use-match-media";
@@ -550,6 +552,13 @@ export function RulesetCombatBoard({
     [cells, boardArt, grid],
   );
   const drawn = !!boardArt.board;
+  // The HD-2D board (3D pivot, phase 7): the squares lie on a plane tipped back, raised ground lifted, the
+  // ground itself drawn in 3D behind them, and the fighters stand up as cards. Only a board that fits its room
+  // and has no pack art of its own; the rest are drawn flat as before.
+  const [failed3d, setFailed3d] = useState(false);
+  const view3d = !scrolls && !drawn && !failed3d && overworld3dOn();
+  const board = useRef<HTMLDivElement>(null);
+  const lift3d = (height: number) => `translateZ(calc(var(--cell, 0px) * ${(height * BOARD3D_LIFT).toFixed(3)}))`;
   // Creature art (design-game-creature-art.md): the library's creature pack, and which way each fighter faces.
   const creaturePacks = useCreaturePacks();
   const facings = useCreatureFacings(
@@ -603,7 +612,20 @@ export function RulesetCombatBoard({
             scrolls ? "overflow-auto pb-1.5 sm:pb-3" : "justify-center overflow-hidden",
           )}
         >
+          {view3d && (
+            <Board3dBackdrop
+              room={room}
+              board={board}
+              width={grid.width}
+              height={grid.height}
+              environment={grid.environment ?? environment}
+              cells={cells}
+              onFailed={() => setFailed3d(true)}
+            />
+          )}
           <div
+            ref={board}
+            data-board-view={view3d ? "3d" : "flat"}
             role="group"
             aria-label={t("game.combat.ruleset.board.title")}
             // Whole and square, whichever way the room runs out. The box above is a size container, so
@@ -611,17 +633,22 @@ export function RulesetCombatBoard({
             // width its own shape allows at the full height, whichever is smaller. (A width of 100%
             // with a ceiling on the height does NOT do this: the ceiling clamps the height and the
             // width stays, which stretched every square sideways on a wide screen.)
-            className="relative mx-auto mb-auto mt-0 shrink-0 md:m-auto"
+            className={cn("relative mx-auto shrink-0", view3d ? "m-auto" : "mb-auto mt-0 md:m-auto")}
             style={{
               aspectRatio: `${grid.width} / ${grid.height}`,
+              // Tipped back, the board is seen shorter than it is: it may take more of the room's height.
               width: scrolls
                 ? `max(${grid.width} * 1.75rem, min(100cqw, calc(100cqh * ${grid.width} / ${grid.height})))`
-                : `min(100cqw, calc(100cqh * ${grid.width} / ${grid.height}))`,
+                : view3d
+                  ? `min(82cqw, calc(100cqh * ${grid.width} / ${grid.height} * 1.3))`
+                  : `min(100cqw, calc(100cqh * ${grid.width} / ${grid.height}))`,
+              ...(view3d && { transform: `rotateX(${BOARD3D_TILT}deg)`, transformStyle: "preserve-3d" as const }),
             }}
           >
             <div
-              className={cn("absolute inset-0 grid", drawn ? "gap-0" : "gap-[2px]")}
+              className={cn("absolute inset-0 grid", drawn || view3d ? "gap-0" : "gap-[2px]")}
               style={{
+                ...(view3d && { transformStyle: "preserve-3d" as const }),
                 gridTemplateColumns: `repeat(${grid.width}, 1fr)`,
                 gridTemplateRows: `repeat(${grid.height}, 1fr)`,
               }}
@@ -700,9 +727,13 @@ export function RulesetCombatBoard({
                       "group relative overflow-hidden rounded-[3px] transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white",
                       cell.solid && "cursor-not-allowed",
                     )}
-                    style={{ backgroundColor: palette[cell.terrain] + TILE_ALPHA, boxShadow: tileShadow(cell.terrain) }}
+                    style={
+                      view3d
+                        ? { transform: lift3d(cell.terrain === "water" ? 0 : cell.height) }
+                        : { backgroundColor: palette[cell.terrain] + TILE_ALPHA, boxShadow: tileShadow(cell.terrain) }
+                    }
                   >
-                    {art?.ground ? (
+                    {view3d ? null : art?.ground ? (
                       // The pack's ground (1.333), then its edge blocks over it, a quarter of a corner each.
                       <>
                         <span className="pointer-events-none absolute inset-0" style={boardSliceStyle(art.ground)} />
@@ -736,7 +767,7 @@ export function RulesetCombatBoard({
                         <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-black/25" />
                       </>
                     )}
-                    {cell.terrain === "water" && !art?.ground && (
+                    {cell.terrain === "water" && !art?.ground && !view3d && (
                       <span
                         className="pointer-events-none absolute inset-0"
                         style={{
@@ -751,7 +782,7 @@ export function RulesetCombatBoard({
                     {cell.height > 0 && art?.rim && (
                       <span className="pointer-events-none absolute inset-0" style={boardSliceStyle(art.rim)} />
                     )}
-                    {cell.height > 0 && !art?.rim && (
+                    {cell.height > 0 && !art?.rim && !view3d && (
                       <span className="pointer-events-none absolute inset-0" style={heightWash(cell.height)}>
                         <span className="absolute right-0.5 top-0 text-[0.5em] font-bold leading-none text-white/75">
                           {"▲".repeat(Math.min(cell.height, 3))}
@@ -759,15 +790,15 @@ export function RulesetCombatBoard({
                       </span>
                     )}
                     {/* Nothing walks in and nothing sees through: drawn solid rather than merely dark. */}
-                    {cell.solid && (
+                    {cell.solid && !view3d && (
                       <span
                         className={cn(
                           "pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/25",
-                          !art?.ground && "bg-black/45",
+                          !art?.ground && !view3d && "bg-black/45",
                         )}
                       />
                     )}
-                    {icon && !art?.ground && (
+                    {icon && !art?.ground && !view3d && (
                       <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[0.7em] opacity-45">
                         {icon}
                       </span>
@@ -1005,7 +1036,8 @@ export function RulesetCombatBoard({
                   data-cell={key}
                   aria-hidden="true"
                   className={cn(
-                    "pointer-events-none absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center transition-all duration-200",
+                    "pointer-events-none absolute z-10 flex flex-col items-center transition-all duration-200",
+                    !view3d && "-translate-x-1/2 -translate-y-1/2",
                     // A prisoner (re-test 15) is no corpse: dimmed, in its colours, under a white flag.
                     combatant.defeated && !combatant.surrendered && "opacity-40 grayscale",
                     combatant.surrendered && "opacity-60",
@@ -1013,8 +1045,13 @@ export function RulesetCombatBoard({
                   )}
                   style={{
                     left: `${((cell.x + span / 2) / grid.width) * 100}%`,
-                    top: `${((cell.y + span / 2) / grid.height) * 100}%`,
+                    top: `${((cell.y + span * (view3d ? 0.72 : 0.5)) / grid.height) * 100}%`,
                     width: `${(100 / grid.width) * 0.84 * span}%`,
+                    // Stood up off its square, facing the camera, its feet where it stands.
+                    ...(view3d && {
+                      transform: `translate(-50%, -100%) ${lift3d(cell.terrain === "water" ? 0 : cell.height)} rotateX(-${BOARD3D_TILT}deg)`,
+                      transformOrigin: "50% 100%",
+                    }),
                   }}
                 >
                   {/* The party is round and the other side square-cornered, so shape tells the sides
