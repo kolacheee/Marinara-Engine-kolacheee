@@ -247,7 +247,9 @@ def _sleeve_bleed():
         for j in range(1, n+1):
             cj = lab == j
             if cj.sum() > maxpx: continue
-            ring = ndi.binary_dilation(cj, k3) & ~cj; v = m[ring]; v = v[(v != 9) & (v != 0)]
+            ring = ndi.binary_dilation(cj, k3) & ~cj; v = m[ring]
+            if (v == 9).mean() > .75: continue  # (QC17 leftovers) a strip fenced off by outline is the vest's own, not a bleed (muscular-o4 walk 1 sleeve edge had turned white)
+            v = v[(v != 9) & (v != 0)]
             if not len(v): continue
             k = np.bincount(v).argmax()
             if (into is not None and k != into) or (v == k).mean() < frac or k == m[cj][0]: continue
@@ -269,14 +271,49 @@ def _clasp():
 _clasp()
 # QC17 (short-o4 walk frame 4, 'dark seam lines cut across the white sleeve'): a strip of the white shirt shows between
 # the sleeve's outline and the vest, so the outline reads as a seam inside one sleeve. The strip becomes vest
-BOX_RECLASS = {('short-o4', 'walk-side', 3): [(88, 54, 12, 2, 8, 3, 2),   # top, left, rows, columns, from, to, tone
-                                              (116, 33, 6, 1, 7, 3, 2), (120, 33, 2, 1, 1, 3, 2)]}  # (+ an orange-and-skin fleck on the vest's back edge)
+BOX_RECLASS = {('short-o4', 'walk-side', 3): [(88, 54, 12, 2, 8, 3, 2), (96, 40, 5, 12, 8, 8, 2),   # (QC17 leftovers: + the sleeve's crease band flattened) top, left, rows, columns, from (class or classes), to, tone
+                                              (116, 33, 6, 1, 7, 3, 2), (120, 33, 2, 1, 1, 3, 2)],  # (+ an orange-and-skin fleck on the vest's back edge)
+               # QC17 leftovers, 1-2 art px flecks:
+               ('curvy-e2', 'walk-side', 1): [(100, 36, 8, 5, (4, 5, 6), 3, 1)],     # #2 buckle sliver + blue fleck between braid and arm
+               ('curvy-e2', 'walk-side', 3): [(101, 36, 8, 5, (4, 5, 6), 3, 1), (107, 52, 2, 2, 4, 6, 2)],   # (+ blue fleck in the pouch buckle)
+               ('muscular-o4', 'walk-side', 0): [(79, 53, 1, 1, 8, 9, 0)],          # #18 white fleck at the top of the shoulder
+               ('muscular-o4', 'walk-side', 2): [(96, 59, 14, 3, 8, 3, 0)],         # #17 white line between vest and far arm
+               ('short-o7', 'walk-side', 0): [(110, 33, 7, 9, (8, 1), 3, 1)],       # #25 white fleck at the back of the skirt
+               ('gnome-g1', 'walk-side', 2): [(128, 30, 13, 8, 8, 3, 0)],           # #13 grey bits of the far sleeve left of the vest
+               ('tall-o6', 'stand', 2): [(64, 44, 17, 22, 5, 3, 1)],                # #29 gold collar peeking round the braid (orange fleck)
+               ('tall-t1', 'walk-side', 0): [(152, 9, 1, 2, 3, 9, 0)],
+               ('heavy-o3', 'walk-side', 2): [(98, 69, 1, 1, 4, 9, 0)],
+               ('curvy-o3', 'walk-side', 0): [(117, 38, 14, 13, 1, 6, (1, 3, 3, 3))]}  # the redrawn tan pouch reads as skin: make it leather like frames 2-4              # far sleeve's blue cuff peeking past the bodice edge              # t1: hem's dangling 1-px column (below: cleared)
 def _box_reclass():
     for (o, s, i), boxes in BOX_RECLASS.items():
         for y, x, h, w, a, b, tn in boxes:
-            m, t = B[(o, s)][i][:2]; box = (slice(y, y+h), slice(x, x+w)); k = m[box] == a
-            m[box][k] = b; t[box][k] = tn
+            m, t = B[(o, s)][i][:2]; box = (slice(y, y+h), slice(x, x+w)); k = np.isin(m[box], a)
+            m[box][k] = b; t[box][k] = np.take(tn, t[box][k]) if isinstance(tn, tuple) else tn   # a tuple maps old tone -> new
 _box_reclass()
+# QC17 #19 (muscular-o8 front, neckerchief knot): a 1-art-px spur of gold and outline sticks straight up from the knot
+CLEAR_BOX = {('muscular-o8', 'stand', 0): [(74, 65, 4, 4, (5, 9))],     # top, left, rows, columns, classes that go
+             ('tall-t1', 'walk-side', 0): [(153, 7, 3, 6, (3, 9)), (155, 4, 4, 10, (9,))]}
+def _clear_box():
+    for (o, s, i), boxes in CLEAR_BOX.items():
+        for y, x, h, w, cls in boxes:
+            m, t = B[(o, s)][i][:2]; box = (slice(y, y+h), slice(x, x+w)); k = np.isin(m[box], cls)
+            m[box][k] = 0; t[box][k] = 0
+_clear_box()
+# QC17 #16 (muscular-o8 stand, 'colour bleed as smudges and bands' in the blue shirt): the shirt's tones are speckled
+# light/dark pixel by pixel. Each pixel of the listed classes takes the commonest tone of its class around it
+TONE_SMOOTH = {'muscular-o8': (4,)}
+def _tone_smooth():
+    from scipy import ndimage as ndi
+    for (o, s), cells in B.items():
+        if o not in TONE_SMOOTH: continue
+        for c in cells:
+            m, t = c[0], c[1]
+            for k in TONE_SMOOTH[o]:
+                km = m == k
+                if not km.any(): continue
+                cnt = np.stack([ndi.uniform_filter(((t == v) & km).astype(float), 2*bodies.S+1) for v in range(4)])
+                t[km] = cnt.argmax(0)[km]
+_tone_smooth()
 # QC16 #33 (tall-o6): the tall sheets drew the o6 coat a tone lighter than every other o6 (tan, not maroon)
 TONE_DOWN = {'tall-o6': 3}
 def _tone_down():
@@ -406,6 +443,7 @@ def get(c, s, i, breath=0, blink=False):
     img = bodies.figure(cell, npx, H[k['head']], d, k['p'], k['eye'], sw, breath, blink, [P[s][i] for P in k.get('props', ()) if s in P])
     img = longer_legs(img, TALL_NECK*bodies.S) if tall else img
     img = _collar_slits(img, npx)
+    if d == 'side' and k['o'] in THROAT_BACK: img = _throat(img, npx, THROAT_BACK[k['o']])
     return _white_specks(img) if (k['o'], s, i) in WHITE_SPECK else img
 # QC r45: with real collars kept (pin r45), the collar's top and the jaw / hair above it left see-through slits of 1-2 art
 # px (backdrop between collar and chin, across the nape). Near the neck, empty pixels with figure right above AND below
@@ -433,6 +471,28 @@ def _collar_slits(img, npx):
             nb = src[y-1:y+2, x-1:x+2].reshape(-1, 4); nb = nb[nb[:, 3] > 0]
             if len(nb): out[y, x] = nb[nb[:, :3].sum(1).argmin()]
     return out
+# QC17 #6 (dwarf-d1 profile, 'neck as wide as the head, flares from chin to collar, throat has no outline'): the dwarf's
+# collar sits high, so the few neck rows between chin and collar ran straight down from the chin tip. In profile the
+# throat goes back this many art px behind the chin, with an outline, down to the collar
+THROAT_BACK = {'dwarf-d1': 3}
+def _throat(img, npx, back):
+    S_ = bodies.S; img = img.copy(); c = img[..., :3].astype(int); R, G, B_ = c[..., 0], c[..., 1], c[..., 2]
+    al = img[..., 3] > 0; skin = al & (R > G) & (G > B_) & (R-B_ >= 40) & (R+G+B_ >= 200); dark = al & (R+G+B_ < 200)
+    y0 = npx[1]; xs = [np.nonzero(skin[y])[0] for y in range(y0-S_, y0+1)]
+    xs = [x.max() for x in xs if len(x)]
+    if not xs: return img
+    chin = max(xs); xT = chin-back*S_
+    oc = next((img[y0, x] for x in range(chin+1, min(chin+2*S_+1, img.shape[1])) if dark[y0, x]), np.array([56, 22, 28, 255], img.dtype))
+    for r in range(y0+1, y0+10*S_):
+        if not skin[r, xT-1]: break                  # the collar
+        e = xT
+        while e+1 < img.shape[1] and (skin[r, e+1] or dark[r, e+1]): e += 1
+        if e+1 < img.shape[1] and al[r, e+1]: continue  # cloth beyond: not the throat edge
+        # the first cut rows outline the underside of the chin (skin above them), the rest go to air
+        und = skin[r-1, xT+1:e+1] if r == y0+1 else (img[r-1, xT+1:e+1, 3] > 0) & (img[r-1, xT+1:e+1, :3].sum(-1) >= 200)
+        img[r, xT+1:e+1] = 0; img[r, xT+1:e+1][und] = oc
+        img[r, xT-S_+1:xT+1] = oc
+    return img
 # QC17 (tall-o2 front: a 2-px white fleck on each shoulder edge): the composed figure lights a short run of the coat's
 # outline white. White specks of at most 2 art px take the darkest colour beside them (the outline they sit in)
 WHITE_SPECK = {('tall-o2', 'stand', 0)}
