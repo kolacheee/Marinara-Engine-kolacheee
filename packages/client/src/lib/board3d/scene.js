@@ -105,7 +105,13 @@ export async function mountBoard3d(host, opts = {}) {
     const wallM = new THREE.MeshStandardMaterial({ map: look.wall(), color: look.indoor ? 0x9a9088 : 0xffffff, roughness: .9 });
     for (const c of b.cells) { if (c.outside) continue; const r = (k) => hash(c.x, c.y, k), rnd = (() => { let k = 0; return () => r(++k); })();
       if (c.terrain === 'forest') {
-        if (look.growth === 'tree' || look.growth === 'pine') { const t = build('tree', Math.floor(r(1) * 9)); if (t) { t.rotation.y = r(2) * 6.28; stand(t, c, .42 + r(3) * .12).position.x += (r(4) - .5) * .25; } }
+        if (look.growth === 'tree' || look.growth === 'pine') {
+          // a copse round the back and sides of the square: the fighter stands in among the trees, in front of them
+          const spots = [[-.3, .28], [.3, .3], [0, .36], [-.36, -.05], [.36, -.02]], n = 3 + Math.floor(r(1) * 2);
+          for (let i = 0; i < n; i++) { const [dx, dy] = spots[(i + Math.floor(r(2) * 5)) % 5], t = build('tree', Math.floor(r(10 + i) * 9)); if (!t) continue;
+            t.rotation.y = r(20 + i) * 6.28; const p = stand(t, c, .24 + r(30 + i) * .1); p.position.x += dx + (r(40 + i) - .5) * .08; p.position.y += dy + (r(50 + i) - .5) * .06; }
+          const tf = build('tufts', 10, .9, .9, Math.floor(r(9) * 99)); if (tf) stand(tf, c);
+        }
         else if (look.growth === 'crystal') { const o = new THREE.Group(); for (let i = 0; i < 4; i++) { const k = new THREE.Mesh(new THREE.ConeGeometry(.06 + r(i) * .05, .3 + r(i + 5) * .35, 5), new THREE.MeshStandardMaterial({ color: 0x9a70ff, emissive: 0x6a40e0, emissiveIntensity: .8, flatShading: true })); k.position.set((r(i + 9) - .5) * .5, .15, (r(i + 13) - .5) * .5); k.rotation.z = (r(i + 2) - .5) * .6; o.add(k); } stand(o, c); }
         else if (look.growth === 'column') { const t = build('column'); if (t) stand(t, c, .55); }
         else if (look.growth === 'console') { const o = new THREE.Group(); const bx = new THREE.Mesh(new THREE.BoxGeometry(.6, .7, .4), new THREE.MeshStandardMaterial({ color: 0x3a3e46, metalness: .4, roughness: .5 })); bx.position.y = .35; o.add(bx);
@@ -116,9 +122,17 @@ export async function mountBoard3d(host, opts = {}) {
       } else if (c.terrain === 'wall' || (c.solid && c.terrain !== 'mountain')) {
         const h = look.indoor ? 1.5 : 1.1, o = new THREE.Mesh(new THREE.BoxGeometry(1, h, 1), wallM); const uv = o.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * .5, uv.getY(k) * h / 2);
         o.position.y = h / 2; stand(o, c);
-      } else if (c.terrain === 'ruin' && r(7) < .45) {
-        const o = new THREE.Group(), h = .2 + r(8) * .45, w = new THREE.Mesh(new THREE.BoxGeometry(r(9) < .5 ? .9 : .25, h, r(9) < .5 ? .22 : .9), wallM); w.position.set((r(10) - .5) * .3, h / 2, (r(11) - .5) * .3); o.add(w);
-        const rb = build('rubble', Math.floor(r(12) * 9)); if (rb) { rb.scale.setScalar(.6); o.add(rb); } stand(o, c);
+      } else if (c.terrain === 'ruin') {
+        // a small broken fort: low walls along the back and the sides (the front left open to the camera), each
+        // broken into stretches of different heights with a gap or two, and rubble fallen in the corners
+        const o = new THREE.Group(), T = .12;   // model space: x right, z toward the camera, y up
+        const run = (x0, z0, x1, z1, k) => { const len = Math.hypot(x1 - x0, z1 - z0), parts = 3; for (let i = 0; i < parts; i++) {
+          if (r(k + i) < .28) continue; const a = i / parts + .02, b = (i + 1) / parts - .02, h = .1 + r(k + 9 + i) * .32;
+          const m = new THREE.Mesh(new THREE.BoxGeometry(len * (b - a), h, T), wallM); m.position.set(x0 + (x1 - x0) * (a + b) / 2, h / 2, z0 + (z1 - z0) * (a + b) / 2);
+          m.rotation.y = -Math.atan2(z1 - z0, x1 - x0); const uv = m.geometry.attributes.uv; for (let q = 0; q < uv.count; q++) uv.setXY(q, uv.getX(q) * len * (b - a) / 2, uv.getY(q) * h / 2); o.add(m); } };
+        const E = .44; run(-E, -E, E, -E, 100); if (r(60) < .8) run(-E, -E, -E, E * .6, 120); if (r(61) < .8) run(E, -E, E, E * .6, 140);
+        for (const [x, z] of [[-.32, -.3], [.32, .25]]) { const rb = build('rubble', Math.floor(r(70 + x * 10) * 9)); if (rb) { rb.scale.setScalar(.32); rb.position.set(x, 0, z); o.add(rb); } }
+        stand(o, c);
       } }
     // light: daylight outdoors, a dim cool cellar light indoors
     hemi.intensity = look.dark ? 1.7 : look.indoor ? 1.5 : 1.7; sun.intensity = look.dark ? 2 : 2.6; sun.color.set(look.dark ? 0xb8c4ff : 0xfff0d8);

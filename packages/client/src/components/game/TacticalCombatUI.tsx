@@ -1158,10 +1158,10 @@ export function TacticalCombatUI({
   const gridH = liveState?.grid.height ?? 0;
   const isPlayerPhaseNow = liveState?.phase === "player" && !animating;
   // The HD-2D board (3D pivot, phase 7), as on the ruleset board: the squares tipped back over 3D ground, the
-  // units standing up as cards. Only a board that fits its room and has no pack art of its own.
+  // units standing up as cards. A board with pack art of its own is drawn flat; a big board scrolls under the camera.
   const bigBoard = gridW > 14 || gridH > 10;
   const [failed3d, setFailed3d] = useState(false);
-  const view3d = !!liveState && !bigBoard && !boardArt.board && !failed3d && overworld3dOn();
+  const view3d = !!liveState && !boardArt.board && !failed3d && overworld3dOn();
   const room3d = useRef<HTMLDivElement>(null);
   const board3d = useRef<HTMLDivElement>(null);
   const grid3d = liveState?.grid;
@@ -1454,26 +1454,26 @@ export function TacticalCombatUI({
       </div>
 
       {/* Battlefield */}
+      {view3d && liveState && (
+        <Board3dBackdrop
+          room={room3d}
+          board={board3d}
+          width={gridW}
+          height={gridH}
+          environment={activeEnvironment}
+          cells={cells3d}
+          onFailed={() => setFailed3d(true)}
+        />
+      )}
       {/* A board bigger than the large one keeps squares a finger can pick and scrolls (2026-10-24). */}
       <div
         ref={room3d}
         className={cn(
           "relative z-10 flex min-h-0 flex-1 p-2 sm:p-4",
-          view3d ? "overflow-hidden" : "overflow-auto",
+          view3d && !bigBoard ? "overflow-hidden" : "overflow-auto",
           gridW > 14 || gridH > 10 ? "items-start" : "items-center justify-center",
         )}
       >
-        {view3d && liveState && (
-          <Board3dBackdrop
-            room={room3d}
-            board={board3d}
-            width={gridW}
-            height={gridH}
-            environment={activeEnvironment}
-            cells={cells3d}
-            onFailed={() => setFailed3d(true)}
-          />
-        )}
         <div
           ref={board3d}
           data-board-view={view3d ? "3d" : "flat"}
@@ -1483,7 +1483,9 @@ export function TacticalCombatUI({
               ? {
                   aspectRatio: `${gridW} / ${gridH}`,
                   // Tipped back, the board is seen shorter than it is: it may take more of the room's height.
-                  width: `min(82%, calc((100vh - 14rem) * ${gridW} / ${gridH} * 1.3))`,
+                  width: bigBoard
+                    ? `max(${gridW} * 1.75rem, min(82%, calc((100vh - 14rem) * ${gridW} / ${gridH} * 1.3)))`
+                    : `min(82%, calc((100vh - 14rem) * ${gridW} / ${gridH} * 1.3))`,
                   transform: `rotateX(${BOARD3D_TILT}deg)`,
                   transformStyle: "preserve-3d",
                 }

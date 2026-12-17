@@ -553,10 +553,10 @@ export function RulesetCombatBoard({
   );
   const drawn = !!boardArt.board;
   // The HD-2D board (3D pivot, phase 7): the squares lie on a plane tipped back, raised ground lifted, the
-  // ground itself drawn in 3D behind them, and the fighters stand up as cards. Only a board that fits its room
-  // and has no pack art of its own; the rest are drawn flat as before.
+  // ground itself drawn in 3D behind them, and the fighters stand up as cards. A board with pack art of its
+  // own is drawn flat as before; a big board scrolls under the camera.
   const [failed3d, setFailed3d] = useState(false);
-  const view3d = !scrolls && !drawn && !failed3d && overworld3dOn();
+  const view3d = !drawn && !failed3d && overworld3dOn();
   const board = useRef<HTMLDivElement>(null);
   const lift3d = (height: number) => `translateZ(calc(var(--cell, 0px) * ${(height * BOARD3D_LIFT).toFixed(3)}))`;
   // Creature art (design-game-creature-art.md): the library's creature pack, and which way each fighter faces.
@@ -605,6 +605,17 @@ export function RulesetCombatBoard({
       {/* The board keeps a floor of its own height, and takes whatever the log and the pane leave. */}
       {/* The room and the marks on its edges, which stay where they are while it scrolls. */}
       <div ref={stage} className="relative flex min-h-0 flex-1 flex-col">
+        {view3d && (
+          <Board3dBackdrop
+            room={room}
+            board={board}
+            width={grid.width}
+            height={grid.height}
+            environment={grid.environment ?? environment}
+            cells={cells}
+            onFailed={() => setFailed3d(true)}
+          />
+        )}
         <div
           ref={room}
           className={cn(
@@ -612,17 +623,6 @@ export function RulesetCombatBoard({
             scrolls ? "overflow-auto pb-1.5 sm:pb-3" : "justify-center overflow-hidden",
           )}
         >
-          {view3d && (
-            <Board3dBackdrop
-              room={room}
-              board={board}
-              width={grid.width}
-              height={grid.height}
-              environment={grid.environment ?? environment}
-              cells={cells}
-              onFailed={() => setFailed3d(true)}
-            />
-          )}
           <div
             ref={board}
             data-board-view={view3d ? "3d" : "flat"}
@@ -637,11 +637,14 @@ export function RulesetCombatBoard({
             style={{
               aspectRatio: `${grid.width} / ${grid.height}`,
               // Tipped back, the board is seen shorter than it is: it may take more of the room's height.
-              width: scrolls
-                ? `max(${grid.width} * 1.75rem, min(100cqw, calc(100cqh * ${grid.width} / ${grid.height})))`
-                : view3d
-                  ? `min(82cqw, calc(100cqh * ${grid.width} / ${grid.height} * 1.3))`
-                  : `min(100cqw, calc(100cqh * ${grid.width} / ${grid.height}))`,
+              width:
+                scrolls && view3d
+                  ? `max(${grid.width} * 1.75rem, min(82cqw, calc(100cqh * ${grid.width} / ${grid.height} * 1.3)))`
+                  : scrolls
+                    ? `max(${grid.width} * 1.75rem, min(100cqw, calc(100cqh * ${grid.width} / ${grid.height})))`
+                    : view3d
+                      ? `min(82cqw, calc(100cqh * ${grid.width} / ${grid.height} * 1.3))`
+                      : `min(100cqw, calc(100cqh * ${grid.width} / ${grid.height}))`,
               ...(view3d && { transform: `rotateX(${BOARD3D_TILT}deg)`, transformStyle: "preserve-3d" as const }),
             }}
           >

@@ -46,17 +46,26 @@ export function Board3dBackdrop({
     const box = room.current;
     const plane = board.current;
     if (!box || !plane) return;
+    // The backdrop lies over the room's box, outside it: a board that scrolls slides under a camera that stays,
+    // as a scrolled element's CSS perspective does (its origin is the room's box, not its scrolled content).
     const measure = () => {
       const size = plane.offsetWidth / live.current.width;
-      const perspective = plane.offsetWidth * DEPTH;
+      const perspective = Math.min(plane.offsetWidth, box.offsetWidth * 1.4) * DEPTH;
       box.style.perspective = `${perspective}px`;
       plane.style.setProperty("--cell", `${size}px`);
+      const el = host.current;
+      if (el) {
+        el.style.left = `${box.offsetLeft}px`;
+        el.style.top = `${box.offsetTop}px`;
+        el.style.width = `${box.offsetWidth}px`;
+        el.style.height = `${box.offsetHeight}px`;
+      }
       api.current?.layout({
-        roomW: box.clientWidth,
-        roomH: box.clientHeight,
+        roomW: box.offsetWidth,
+        roomH: box.offsetHeight,
         perspective,
-        cx: plane.offsetLeft + plane.offsetWidth / 2,
-        cy: plane.offsetTop + plane.offsetHeight / 2,
+        cx: plane.offsetLeft - box.scrollLeft + plane.offsetWidth / 2,
+        cy: plane.offsetTop - box.scrollTop + plane.offsetHeight / 2,
         size,
         tilt: BOARD3D_TILT,
       });
@@ -65,9 +74,11 @@ export function Board3dBackdrop({
     const sized = new ResizeObserver(measure);
     sized.observe(box);
     sized.observe(plane);
+    box.addEventListener("scroll", measure, { passive: true });
     remeasure.current = measure;
     return () => {
       sized.disconnect();
+      box.removeEventListener("scroll", measure);
       box.style.perspective = "";
       plane.style.removeProperty("--cell");
     };
@@ -111,5 +122,6 @@ export function Board3dBackdrop({
     api.current?.update({ width: now.width, height: now.height, environment: now.environment, cells: now.cells });
   }, [ground, width, height, environment]);
 
-  return <div ref={host} data-board3d="building" aria-hidden="true" className="pointer-events-none absolute inset-0" />;
+  // Rendered beside the room (its sibling), sized onto the room's box by `measure`.
+  return <div ref={host} data-board3d="building" aria-hidden="true" className="pointer-events-none absolute" />;
 }

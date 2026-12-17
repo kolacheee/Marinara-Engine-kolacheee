@@ -42,7 +42,7 @@ for (const environment of ENVS) {
             rating: "sfw",
             partyCharacterIds: [],
             combatStyle: "tactical",
-            tacticalBattlefield: { seed: 11, size: "medium" },
+            tacticalBattlefield: { seed: 11, size: (process.env.BOARD3D_SIZE ?? "medium") as "medium" },
           },
         },
       });
