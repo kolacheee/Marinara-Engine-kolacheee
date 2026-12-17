@@ -1,0 +1,26 @@
+import type { DungeonMap } from "@marinara-engine/shared";
+
+export interface Dungeon3dApi {
+  /** Walk the party along these cells (from where it stands) in `ms`; resolves when it arrives. */
+  walk(points: ReadonlyArray<{ x: number; y: number }>, ms: number): Promise<void>;
+  /** Put the party on a cell at once. */
+  place(at: { x: number; y: number }): void;
+  resize(): void;
+  partyAt(): { x: number; y: number };
+  screenOf(x: number, y: number): { x: number; y: number };
+  dispose(): void;
+}
+
+export interface Dungeon3dOptions {
+  map: DungeonMap;
+  at: { x: number; y: number };
+  low?: boolean;
+  zoom?: number;
+  /** How far south of the party the view aims (units), so the party stands higher on screen. */
+  lift?: number;
+  focus?: boolean;
+  onPick?: (x: number, y: number) => void;
+  onReady?: () => void;
+}
+
+export function mountDungeon3d(host: HTMLElement, opts: Dungeon3dOptions): Promise<Dungeon3dApi | null>;

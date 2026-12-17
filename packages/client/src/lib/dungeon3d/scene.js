@@ -1,0 +1,366 @@
+// @ts-nocheck
+// ──────────────────────────────────────────────
+// HD-2D dungeon view (fork, 3D pivot phase 6): the Engine's generated dungeon, cave and station maps drawn as the HD-2D
+// dungeon walk drew its buildings: pixel-textured walls that drop to stubs in front of the party (the cutaway), floors per
+// set, the set's props as 3D models, flickering lights handed to the nearest sources, the party as upright sprites, a
+// tilted camera with bloom and tilt-shift. Caves are sculpted rock (a height field round the open cells), built sets are
+// walls of blocks. Walking stays the Engine's: a click names a cell, the Engine finds the path and the scene walks it.
+// ──────────────────────────────────────────────
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { tex, M, plain, box, flame, preloadGLB, hd2dAsset } from '../hd2d/models.js';
+import { SET_PROPS, owTex, owBase } from './props.js';
+
+const WH = 2.3, STUB = .42, EXIT = 5;
+const rngOf = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const hash = (x, y, k = 0) => { const v = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+const vnoise = (x, y) => { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, sm = (t) => t * t * (3 - 2 * t);
+  const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1); return (a * (1 - sm(fx)) + b * sm(fx)) * (1 - sm(fy)) + (c * (1 - sm(fx)) + d * sm(fx)) * sm(fy); };
+
+/** A layer of the 3D Overworld's ground atlas (rock, snow, ash...) as its own repeating texture. */
+let atlasP = null;
+function groundLayer(name) {
+  const t = new THREE.Texture(); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  atlasP = atlasP || Promise.all([fetch(owBase() + 'ground.json').then((r) => r.json()), new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = owBase() + 'ground.png'; })]);
+  t.ready = atlasP.then(([meta, im]) => { const i = meta.layers.indexOf(name), n = meta.size, c = document.createElement('canvas'); c.width = c.height = n;
+    c.getContext('2d').drawImage(im, 0, Math.max(0, i) * n, n, n, 0, 0, n, n); t.image = c; t.needsUpdate = true; }).catch(() => {});
+  return t;
+}
+
+/** Texture laid from world position along whichever axis a face looks (rock has no sensible UVs): the map and any
+ *  emissive map are sampled three ways and blended by the normal. */
+function triplanar(m, scale) {
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTri = { value: scale };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTriP; varying vec3 vTriN;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvTriP = (modelMatrix * vec4(transformed, 1.)).xyz; vTriN = normalize(mat3(modelMatrix) * objectNormal);');
+    const tri = (s) => `vec4 ${s}Tri(sampler2D t){ vec3 w = pow(abs(normalize(vTriN)), vec3(4.)); w /= w.x + w.y + w.z; vec3 p = vTriP * uTri;
+      return texture2D(t, p.zy * vec2(1., -1.)) * w.x + texture2D(t, p.xz) * w.y + texture2D(t, p.xy * vec2(1., -1.)) * w.z; }`;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTriP; varying vec3 vTriN; uniform float uTri;\n' + tri('map'))
+      .replace('#include <map_fragment>', '#ifdef USE_MAP\n diffuseColor *= mapTri(map);\n#endif')
+      .replace('#include <emissivemap_fragment>', '#ifdef USE_EMISSIVEMAP\n totalEmissiveRadiance *= mapTri(emissiveMap).rgb;\n#endif');
+  };
+  m.customProgramCacheKey = () => 'tri' + scale;
+  return m;
+}
+
+/** How each set looks: walls (sculpted rock or blocks), floor, liquid, light. */
+function lookOf(setId) {
+  const rock = (o) => ({ cave: true, ...o }), built = (o) => ({ cave: false, ...o });
+  const L = {
+    cave_rock: rock({ wall: () => owTex('space/rock_a'), wallTint: 0xd8c8b8, floor: () => groundLayer('ash'), floorTint: 0xc8b8a8, liquid: 0x1a3040, amb: [0x8a98c0, 0x2a2018, 1.05], lamp: 0xffc890, fog: 0x050608 }),
+    cave_ice: rock({ wall: () => owTex('space/ice'), wallTint: 0xa8c0dc, floor: () => groundLayer('snow'), floorTint: 0x98b0cc, liquid: 0x285a80, amb: [0x98b8f0, 0x182840, .5], wallScale: .35, lamp: 0xd8ecff, fog: 0x0a1420 }),
+    cave_crystal: rock({ wall: () => owTex('space/rock_b'), wallTint: 0x9a90b0, floor: () => groundLayer('rock_dark'), floorTint: 0xa8a0c0, liquid: 0x30d0c0, liquidGlow: 1, amb: [0x8a78c8, 0x1c1028, .8], lamp: 0xd0b8ff, fog: 0x07050c, wallCrystals: true }),
+    cave_lava: rock({ wall: () => owTex('space/rock_hot'), wallE: () => owTex('space/rock_hot_e'), wallTint: 0x8a7a70, floor: () => groundLayer('rock_dark'), floorTint: 0x8a7a76, liquid: 0xff5a10, liquidGlow: 1, lava: true, amb: [0xc07860, 0x2a1008, 1], lamp: 0xffa060, fog: 0x0c0504 }),
+    dungeon_crypt: built({ wall: () => tex('crypt_stone'), wallTint: 0xd0d0dc, floor: () => tex('m/floor_worn'), floorTint: 0xa8a8b4, liquid: 0x2a3424, amb: [0x6a78a8, 0x18141c, .45], lamp: 0xffb070, fog: 0x06060a, cap: 0x2c303c, sconces: true }),
+    dungeon_sewer: built({ wall: () => tex('brick_a'), wallTint: 0x9aa48a, floor: () => tex('m/floor_slate'), floorTint: 0x8a9480, liquid: 0x4a5a28, amb: [0x7a9a80, 0x1a2014, .75], lamp: 0xffc080, fog: 0x050806, cap: 0x2a2e26, sconces: true, gutter: true }),
+    dungeon_temple: built({ wall: () => tex('ashlar'), wallTint: 0xf0d8b0, floor: () => tex('m/floor_hall'), floorTint: 0xe0c8a0, liquid: 0x3a7a8a, amb: [0xb0a080, 0x241a10, .7], lamp: 0xffc070, fog: 0x0a0806, cap: 0x4a3c2c, sconces: true }),
+    station_corridor: built({ wall: () => owTex('space/hull_a'), wallTint: 0xd0d8e0, floor: () => owTex('cyber_grate'), floorTint: 0x9aa4b0, liquid: 0x40c8e0, liquidGlow: .6, amb: [0x9ab0d0, 0x1a2028, .85], lamp: 0xe8f4ff, fog: 0x06080c, cap: 0x1c2026, strips: 0xcfe8ff, station: true }),
+    station_lab: built({ wall: () => owTex('space/hull_w'), wallTint: 0xf0f0f0, floor: () => tex('m/floor_hall'), floorTint: 0xdce8f0, liquid: 0x60ff60, liquidGlow: .7, amb: [0xd0e0f0, 0x283038, 1.05], lamp: 0xf0f8ff, fog: 0x080a0c, cap: 0x262a30, strips: 0xf0f8ff, station: true }),
+    station_engine: built({ wall: () => owTex('space/hull_b'), wallTint: 0xb8c0c8, floor: () => owTex('cyber_grate'), floorTint: 0x8a8a90, liquid: 0x40a0ff, liquidGlow: 1, amb: [0xa09080, 0x1a1410, .7], lamp: 0xffb060, fog: 0x08060a, cap: 0x1a1c20, strips: 0xffa040, station: true, pipes: true }),
+    station_hydro: built({ wall: () => owTex('space/hull_t'), wallTint: 0xc8e0d0, floor: () => owTex('cyber_grate'), floorTint: 0x90a098, liquid: 0x4aa040, liquidGlow: .3, amb: [0xc0e0c8, 0x1a2418, .95], lamp: 0xf0ffe8, fog: 0x060a08, cap: 0x1c2420, strips: 0xe070ff, station: true }),
+  };
+  return L[setId] || L.cave_rock;
+}
+
+/**
+ * Mount the dungeon on `host`. opts: { map: DungeonMap (shared), at: {x,y}, low?: boolean, focus?: boolean,
+ * onPick?: (x, y) => void (a floor cell was clicked), onReady?: () => void }.
+ * Returns { walk(points [{x,y}], ms) -> Promise, place({x,y}), resize(), dispose() }.
+ */
+export async function mountDungeon3d(host, opts) {
+  globalThis.HD2D_ASSETS = globalThis.HD2D_ASSETS || '/hd2d/assets/';
+  await preloadGLB(['barrel', 'chest', 'brazier', 'column', 'statue', 'crate_sacks', 'tree_1', 'tree_2', 'tree_3']);
+  const map = opts.map, MW = map.width, MH = map.height, low = !!opts.low, look = lookOf(map.set), rnd = rngOf(map.seed || 1);
+  const I = (x, y) => y * MW + x, inside = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
+  const G = (x, y) => inside(x, y) ? map.ground[I(x, y)] : 'rock', P = (x, y) => inside(x, y) ? map.props[I(x, y)] : -1;
+  const open = (x, y) => G(x, y) === 'floor' || G(x, y) === 'liquid', solid = (x, y) => !open(x, y);
+  const disposers = [];
+
+  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(1); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const el = renderer.domElement; Object.assign(el.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', outline: 'none', cursor: 'pointer' });
+  el.tabIndex = 0; el.setAttribute('data-dungeon3d-canvas', ''); host.prepend(el);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(look.fog); scene.fog = new THREE.Fog(look.fog, 15 * (opts.zoom || 1), 32 * (opts.zoom || 1));
+  const dummy = new THREE.Object3D();
+
+  // ---------- materials of the set ----------
+  const rep = (t, x, y) => { const c = t.clone(); c.repeat.set(x, y); if (t.ready) t.ready.then(() => { c.image = t.image; c.needsUpdate = true; }); c.needsUpdate = true; return c; };
+  const wallT = look.wall();
+  look.wallMat = new THREE.MeshStandardMaterial({ map: wallT, color: look.wallTint, roughness: .92 });
+  look.rockMat = new THREE.MeshStandardMaterial({ map: look.cave ? wallT : owTex('space/rock_a'), color: look.cave ? look.wallTint : 0x9a9088, roughness: .95, flatShading: true });
+  look.trimMat = M('stone_smooth', { color: look.station ? 0x707880 : 0xb0a498, rough: .9 });
+  look.stairMat = look.station ? plain(0x6a707a, { metal: .6, rough: .4 }) : M('stone_block', { color: look.floorTint, rough: .95 });
+  look.iceMat = new THREE.MeshStandardMaterial({ color: 0xcfe8ff, roughness: .2, metalness: .05, flatShading: true, emissive: new THREE.Color(0x203850), emissiveIntensity: .5 });
+  look.iceGlass = new THREE.MeshStandardMaterial({ color: 0xbfe0ff, roughness: .08, transparent: true, opacity: .5, flatShading: true, depthWrite: false });
+  look.snowMat = new THREE.MeshStandardMaterial({ color: 0xf2f6ff, roughness: 1, flatShading: true });
+  look.basaltMat = new THREE.MeshStandardMaterial({ map: owTex('space/rock_b'), color: 0x4a4448, roughness: .9, flatShading: true });
+
+  // ---------- the props first: which cells they take, and the way-out holes in the floor ----------
+  const builders = SET_PROPS[map.set] || SET_PROPS.cave_rock;
+  const holes = new Set(), props = [], lights = [], solids = [], sparks = [], smoke = [];
+  const addLight = (x, y, z, power, dist, color, prio = 1) => lights.push({ x, y, z, power, dist, color, prio });
+  // a prop faces away from the wall it stands against (or the room, when free)
+  const facing = (x, y) => solid(x, y - 1) ? 0 : solid(x - 1, y) ? Math.PI / 2 : solid(x + 1, y) ? -Math.PI / 2 : solid(x, y + 1) ? Math.PI : 0;
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    const slot = P(x, y); if (slot < 0 || !builders[slot]) continue;
+    const g = new THREE.Group(), r = rngOf(map.seed * 31 + I(x, y) * 7 + slot);
+    const fp = builders[slot](g, r, { look, x, y }) || { w: .6, d: .6 };
+    const rot = slot === EXIT ? (look.station || fp.hole ? 0 : facing(x, y)) : facing(x, y) + (fp.walk ? r() * 6.28 : (r() - .5) * .25);
+    g.rotation.y = rot;
+    // a prop stands against its wall: pushed back by the room it leaves in front of it
+    const back = slot === EXIT || fp.walk ? 0 : Math.max(0, .5 - fp.d / 2 - .04), fx = -Math.sin(rot) * back, fz = -Math.cos(rot) * back;
+    g.position.set(x + .5 + fx, 0, y + .5 + fz); scene.add(g); props.push(g);
+    g.traverse((o) => { if (o.isMesh) { o.castShadow = o.castShadow !== false; o.receiveShadow = true; if (o.geometry.type === 'CircleGeometry' && !o.material.map && !o.material.transparent) { o.material = o.material.clone(); o.material.color.set(look.floorTint).multiplyScalar(.5); } } if (o.userData.spark) sparks.push(o); if (o.userData.smoke !== undefined) smoke.push(o); });
+    if (fp.hole) holes.add(I(x, y));
+    if (!fp.walk) { const hw = Math.min(.48, Math.max(fp.w, fp.d) / 2); solids.push([x + .5 - hw, y + .5 - hw, x + .5 + hw, y + .5 + hw]); }
+    const wl = new THREE.Vector3();
+    for (const L of g.userData.lights || []) { wl.set(L.x, L.y, L.z); g.localToWorld(wl); addLight(wl.x, wl.y + .1, wl.z, 2.6 * L.s, 5.5, look.lamp === 0xffffff ? 0xffb070 : 0xffa860, 2); }
+    g.traverse((o) => { if (o !== g && o.userData.lights) for (const L of o.userData.lights) { wl.set(L.x, L.y, L.z); o.localToWorld(wl); addLight(wl.x, wl.y + .1, wl.z, 2.6 * L.s, 5.5, 0xffa860, 2); } });
+    if (fp.light) { const [lx, ly, lz, pw, dist, col] = fp.light; wl.set(lx, ly, lz); g.localToWorld(wl); addLight(wl.x, wl.y, wl.z, pw, dist, col, 1); }
+  }
+
+  // ---------- floor ----------
+  const plane = (x, y, h, span) => { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); g.translate(x + .5, h, y + .5);
+    const uv = g.attributes.uv, pos = g.attributes.position; for (let k = 0; k < uv.count; k++) uv.setXY(k, pos.getX(k) / span, -pos.getZ(k) / span); return g; };
+  { const fl = [], lq = [], cols = [];
+    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (!open(x, y) || holes.has(I(x, y))) continue;
+      const wet = G(x, y) === 'liquid'; if (wet) lq.push([x, y]);
+      const g = plane(x, y, 0, look.cave ? 4 : 4); fl.push(g);
+      // patchy tone, darker into corners: no tiled sameness across a big cave
+      const c = []; for (let k = 0; k < 4; k++) { const px = g.attributes.position.getX(k), pz = g.attributes.position.getZ(k); const v = (.78 + vnoise(px / 3, pz / 3) * .3) * (wet ? .45 : 1); c.push(v, v, v); } cols.push(...c);
+      g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); }
+    if (fl.length) { const ft = look.floor(); const m = new THREE.Mesh(mergeGeometries(fl), new THREE.MeshStandardMaterial({ map: ft, color: look.floorTint, vertexColors: true, roughness: look.station ? .55 : .92, metalness: look.station ? .3 : 0 })); m.receiveShadow = true; scene.add(m); }
+    // liquid: one sheet over the map whose shape comes from a soft, noisy mask of the liquid cells, so pools and channels
+    // have ragged shores instead of square edges; a wider, fainter mask darkens the wet ground round them
+    if (lq.length) {
+      const K = 8, mk = (blur, lo, hi, nz) => { const c = document.createElement('canvas'); c.width = MW * K; c.height = MH * K; const g = c.getContext('2d');
+        g.filter = `blur(${blur}px)`; g.fillStyle = '#fff'; for (const [x, y] of lq) g.fillRect(x * K, y * K, K, K); g.filter = 'none';
+        const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+        for (let k = 0; k < a.length; k += 4) { const px = (k / 4) % c.width, py = Math.floor(k / 4 / c.width), v = a[k + 3] / 255 + (vnoise(px / K * 1.7, py / K * 1.7) - .5) * nz, t = Math.min(1, Math.max(0, (v - lo) / (hi - lo))); a[k] = a[k + 1] = a[k + 2] = Math.round(t * t * (3 - 2 * t) * 255); a[k + 3] = 255; }
+        g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; return t; };
+      const sheet = (mat, h) => { const g = new THREE.PlaneGeometry(MW, MH); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat); m.position.set(MW / 2, h, MH / 2); m.receiveShadow = true; scene.add(m); return m; };
+      sheet(new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .45, alphaMap: mk(9, .12, .4, .5), depthWrite: false }), .006);
+      const lt = look.lava ? owTex('space/lava').clone() : tex('m/water').clone(); lt.repeat.set(MW / 2, MH / 2); lt.needsUpdate = true;
+      const lm = look.lava
+        ? new THREE.MeshStandardMaterial({ map: lt, emissiveMap: (() => { const e = owTex('space/lava_e').clone(); e.repeat.set(MW / 2, MH / 2); e.needsUpdate = true; return e; })(), emissive: new THREE.Color(0xff7a20), emissiveIntensity: 1.6, roughness: .8 })
+        : new THREE.MeshStandardMaterial({ map: lt, color: look.liquid, roughness: .1, metalness: .2, opacity: .9, ...(look.liquidGlow ? { emissive: new THREE.Color(look.liquid), emissiveIntensity: (look.station ? .18 : .45) * look.liquidGlow } : {}) });
+      Object.assign(lm, { transparent: true, alphaMap: mk(6, .42, .62, .55), depthWrite: false });
+      look.liquidMesh = sheet(lm, .014);
+      if (look.liquidGlow) { const seen = new Set(); for (let y = 0; y < MH; y += 3) for (let x = 0; x < MW; x += 3) { let hit = null; for (let dy = 0; dy < 3 && !hit; dy++) for (let dx = 0; dx < 3 && !hit; dx++) if (G(x + dx, y + dy) === 'liquid') hit = [x + dx, y + dy];
+        if (hit && !seen.has(I(...hit))) { seen.add(I(...hit)); addLight(hit[0] + .5, .5, hit[1] + .5, 1.6 * look.liquidGlow, 4, look.liquid, 1); } } }
+    }
+    // soft shade where floor meets wall
+    const grad = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 64; const g = c.getContext('2d'); const lg = g.createLinearGradient(0, 0, 0, 64); lg.addColorStop(0, 'rgba(0,0,0,0.6)'); lg.addColorStop(.45, 'rgba(0,0,0,0.2)'); lg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = lg; g.fillRect(0, 0, 4, 64); return new THREE.CanvasTexture(c); })();
+    const list = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (G(x, y) !== 'floor') continue; for (const [dx, dy, rot] of [[0, -1, 0], [-1, 0, Math.PI / 2], [1, 0, -Math.PI / 2]]) if (solid(x + dx, y + dy)) list.push([x + .5 + dx * .29, y + .5 + dy * .29, rot]); }
+    if (list.length) { const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, .42), new THREE.MeshBasicMaterial({ map: grad, transparent: true, depthWrite: false }), list.length);
+      list.forEach(([x, z, rot], i) => { dummy.position.set(x, .007, z); dummy.rotation.order = 'YXZ'; dummy.rotation.set(-Math.PI / 2, rot, 0); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); }); dummy.rotation.set(0, 0, 0); scene.add(im); }
+  }
+
+  // ---------- walls ----------
+  // the cutaway: a wall cell at or south of the party's row whose run northward ends in open floor stands in front of
+  // the party's view, so it drops to a stub; everything north of the party stands full height
+  const frontOf = (x, y, cut) => { if (y < cut) return false; let yy = y; while (yy >= 0 && solid(x, yy)) yy--; return yy >= 0 && open(x, yy) && yy >= cut - 1; };
+  let applyCut;
+  if (look.cave) {
+    // sculpted rock: a height field at 4 samples a cell, rising from the open floor's edge to the full wall height
+    const S = 4, PAD = 3, GW = (MW + PAD * 2) * S + 1, GH = (MH + PAD * 2) * S + 1;
+    const dist = new Float32Array(GW * GH);   // distance (cells) from each sample to the nearest open cell
+    { const near = []; for (let y = -PAD; y < MH + PAD; y++) for (let x = -PAD; x < MW + PAD; x++) if (open(x, y)) near.push([x, y]);
+      const R = 3;   // only the first few cells matter: beyond that the rock stands at full height
+      dist.fill(R);
+      for (const [cx, cy] of near) for (let sy = (cy + PAD - R) * S; sy <= (cy + PAD + 1 + R) * S; sy++) for (let sx = (cx + PAD - R) * S; sx <= (cx + PAD + 1 + R) * S; sx++) {
+        if (sx < 0 || sy < 0 || sx >= GW || sy >= GH) continue; const wx = sx / S - PAD, wy = sy / S - PAD;
+        const qx = Math.max(cx, Math.min(wx, cx + 1)), qy = Math.max(cy, Math.min(wy, cy + 1)), d = Math.hypot(wx - qx, wy - qy); const k = sy * GW + sx; if (d < dist[k]) dist[k] = d; }
+      // inside the open ground the distance runs negative (to the nearest rock), so the rock may bulge a little over the
+      // floor's edge and the cave's outline never follows the square cells
+      const rockNear = []; for (let y = -PAD; y < MH + PAD; y++) for (let x = -PAD; x < MW + PAD; x++) if (solid(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].some(([a, b]) => open(x + a, y + b))) rockNear.push([x, y]);
+      const neg = new Float32Array(GW * GH).fill(-1);
+      for (const [cx, cy] of rockNear) for (let sy = (cy + PAD - 1) * S; sy <= (cy + PAD + 2) * S; sy++) for (let sx = (cx + PAD - 1) * S; sx <= (cx + PAD + 2) * S; sx++) {
+        if (sx < 0 || sy < 0 || sx >= GW || sy >= GH) continue; const k = sy * GW + sx; if (dist[k] > 0) continue; const wx = sx / S - PAD, wy = sy / S - PAD;
+        const qx = Math.max(cx, Math.min(wx, cx + 1)), qy = Math.max(cy, Math.min(wy, cy + 1)), d = -Math.hypot(wx - qx, wy - qy); if (d > neg[k]) neg[k] = d; }
+      for (let k = 0; k < dist.length; k++) if (dist[k] <= 0) dist[k] = neg[k]; }
+    const geo = new THREE.PlaneGeometry(1, 1, GW - 1, GH - 1); geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position, base = new Float32Array(pos.count * 3), heightAt = new Float32Array(pos.count);
+    // sample k of the plane runs row by row from the north-west corner, as dist does
+    for (let k = 0; k < pos.count; k++) { const sx = k % GW, sy = Math.floor(k / GW), wx = sx / S - PAD, wy = sy / S - PAD, d = dist[k];
+      const n = vnoise(wx * 1.7, wy * 1.7), n2 = vnoise(wx * 4.1 + 7, wy * 4.1);
+      const o = vnoise(wx * .8 + 11, wy * .8 - 4), t = Math.min(1, Math.max(0, (d + .12 + (o - .5) * .7 + (n - .5) * .25) / .75)), h = t <= 0 ? (d < -.12 ? -.45 : -.06) : WH * (t * t * (3 - 2 * t)) * (.9 + n * .18) - .06 + (n2 - .5) * .12 * Math.min(1, t * 3);
+      // pushed sideways by the noise so the faces bulge and overhang a little, never in a straight line
+      const jx = d > -.3 && d < 1.2 ? (vnoise(wx * 1.6 + 3, wy * 1.6) - .5) * .5 : 0, jz = d > -.3 && d < 1.2 ? (vnoise(wx * 1.6, wy * 1.6 + 5) - .5) * .5 : 0;
+      base[k * 3] = wx + jx; base[k * 3 + 1] = h; base[k * 3 + 2] = wy + jz; heightAt[k] = h; }
+    const colors = new Float32Array(pos.count * 3); geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const rockMat = triplanar(new THREE.MeshStandardMaterial({ map: look.wall(), color: look.wallTint, vertexColors: true, roughness: .95, flatShading: true,
+      ...(look.wallE ? { emissiveMap: look.wallE(), emissive: new THREE.Color(0xff6a20), emissiveIntensity: 1.1 } : {}) }), look.wallScale || .5);
+    const rockMesh = new THREE.Mesh(geo, rockMat);
+    rockMesh.castShadow = rockMesh.receiveShadow = true; scene.add(rockMesh);
+    const cellRow = (k) => Math.floor(Math.floor(k / GW) / S) - PAD, cellCol = (k) => Math.floor((k % GW) / S) - PAD;
+    applyCut = (cut) => {
+      for (let k = 0; k < pos.count; k++) { let h = heightAt[k];
+        // the cut: any sample of a rock cell in front of the party is held down to a rough stub
+        if (h > STUB) { const cx = cellCol(k), cy = cellRow(k); if (cy >= cut && (frontOf(cx, cy, cut) || frontOf(cx, cy - 1, cut) && cy - 1 >= cut)) h = STUB + (vnoise(base[k * 3] * 3, base[k * 3 + 2] * 3) - .5) * .14; }
+        pos.setXYZ(k, base[k * 3], h, base[k * 3 + 2]); }
+      geo.computeVertexNormals();
+      // texture laid on whichever way each face looks (top from above, walls from the side), and the tops of solid rock dark
+      const nrm = geo.attributes.normal;
+      for (let k = 0; k < pos.count; k++) { const x = pos.getX(k), y = pos.getY(k), z = pos.getZ(k), nx = Math.abs(nrm.getX(k)), ny = Math.abs(nrm.getY(k));
+        const top = y > WH * .82 ? .28 : y > STUB * .9 && y < STUB * 1.3 && ny > .8 ? .45 : 1, v = top * (.85 + vnoise(x * 1.3, z * 1.3) * .25); colors[k * 3] = v; colors[k * 3 + 1] = v; colors[k * 3 + 2] = v * 1.03; }
+      pos.needsUpdate = geo.attributes.color.needsUpdate = true; geo.computeBoundingSphere();
+    };
+    // crystals grown out of the cave's walls
+    if (look.wallCrystals) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (G(x, y) !== 'floor' || !solid(x, y - 1) || hash(x, y, 9) > .22 || P(x, y) >= 0) continue;
+      const g = new THREE.Group(), c = hash(x, y, 4) < .5 ? 0xb070ff : 0x40e8d0, m = new THREE.MeshStandardMaterial({ color: c, emissive: new THREE.Color(c), emissiveIntensity: 1, roughness: .2, flatShading: true });
+      for (let i = 0; i < 4; i++) { const o = new THREE.Mesh(new THREE.ConeGeometry(.05 + hash(x, i) * .05, .3 + hash(i, y) * .4, 5), m); o.position.set((hash(x, y, i) - .5) * .6, .15, -.45); o.rotation.set(.5 + hash(x + i, y) * .4, 0, (hash(x, y + i) - .5) * .9); g.add(o); }
+      g.position.set(x + .5, 0, y + .5); scene.add(g); addLight(x + .5, .5, y + .3, 1.1, 3, c, 1); }
+  } else {
+    const walls = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (G(x, y) === 'wall' || (solid(x, y) && [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]].some(([dx, dy]) => open(x + dx, y + dy)))) walls.push([x, y]);
+    const tw = look.wall();
+    const wm = (h) => { const t = tw.clone(); t.repeat.set(look.station ? 1 : .5, (look.station ? h : h / 2)); t.needsUpdate = true; return new THREE.MeshStandardMaterial({ map: t, color: look.wallTint, roughness: look.station ? .55 : .9, metalness: look.station ? .35 : 0 }); };
+    const capT = tex('m/wallcap').clone(); capT.repeat.set(.5, .5); capT.needsUpdate = true;
+    const capMat = new THREE.MeshStandardMaterial({ map: capT, color: look.cap, roughness: 1 });
+    const mk = (h) => { const m = wm(h), im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, h, 1), [m, m, capMat, capMat, m, m], Math.max(1, walls.length)); im.castShadow = im.receiveShadow = true; scene.add(im); return im; };
+    const tall = mk(WH), stub = mk(STUB);
+    { const c = new THREE.Color(); walls.forEach(([x, y], i) => { const h = hash(x, y, 1), h2 = hash(x, y, 2), v = .8 + h * .2; c.setRGB(v * (1 - h2 * .05), v, v * (1 + (h2 - .5) * .06)); tall.setColorAt(i, c); stub.setColorAt(i, c); }); }
+    // the dark mass of rock round the dungeon: full height behind (north), stub height in front, so the frame never shows void
+    { const fm = new THREE.MeshStandardMaterial({ map: capT, color: look.cap, roughness: 1 }), F = 40;
+      const slab = (x0, z0, x1, z1, h) => { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); const m = new THREE.Mesh(g, fm); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, h, (z0 + z1) / 2); scene.add(m); };
+      const hi = [], lo = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (!solid(x, y) || walls.some(([a, b]) => a === x && b === y)) continue; let hides = false; for (let k = 1; k <= 3 && !hides; k++) if (open(x, y - k) || open(x - 1, y - k) || open(x + 1, y - k)) hides = true; (hides ? lo : hi).push([x, y]); }
+      for (const [list, h] of [[hi, WH], [lo, STUB]]) { if (!list.length) continue; const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); const im = new THREE.InstancedMesh(g, fm, list.length); list.forEach(([x, y], i) => { dummy.position.set(x + .5, h, y + .5); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); }); scene.add(im); }
+      slab(-F, -F, MW + F, 0, WH); slab(-F, 0, 0, MH, WH); slab(MW, 0, MW + F, MH, WH); slab(-F, MH, MW + F, MH + F, STUB); }
+    // what hangs on the walls: sconces (old stone), light strips and pipes (stations); hidden with their wall when cut down
+    const deco = new Map(), onWall = (x, y, o) => { const k = I(x, y); if (!deco.has(k)) deco.set(k, []); deco.get(k).push(o); };
+    const trim = look.station ? plain(0x30343c, { metal: .5, rough: .5 }) : look.trimMat;
+    for (const [x, y] of walls) if (open(x, y + 1)) { onWall(x, y, box(1, .12, .06, trim, x + .5, .06, y + 1.03, scene)); onWall(x, y, box(1, .07, .08, trim, x + .5, WH - .035, y + 1.04, scene)); }
+    const placed = {}, sconce = (x, y) => { const g = new THREE.Group(); g.position.set(x + .5, 0, y + .02); scene.add(g);
+      if (look.station) { const s = new THREE.Mesh(new THREE.BoxGeometry(.7, .06, .04), new THREE.MeshStandardMaterial({ color: look.strips, emissive: new THREE.Color(look.strips), emissiveIntensity: 1.3 })); s.position.set(0, 1.85, .02); g.add(s); addLight(x + .5, 1.8, y + .3, 1.6, 5.5, look.strips, 2); }
+      else { const ir = plain(0x2a2628, { metal: .5, rough: .5 }); box(.06, .3, .06, ir, 0, 1.45, .06, g); box(.12, .05, .14, ir, 0, 1.6, .1, g); flame(g, 0, 1.64, .1, .8); addLight(x + .5, 1.8, y + .25, 2.8, 5.5, look.lamp, 2); }
+      return g; };
+    for (let y = 1; y < MH; y++) for (let x = 0; x < MW; x++) { if (G(x, y) !== 'floor' || !solid(x, y - 1) || P(x, y) >= 0) continue; const key = y, prev = placed[key] = placed[key] || [];
+      if (prev.some((px) => Math.abs(px - x) < 5)) continue; if (!solid(x - 1, y - 1) || !solid(x + 1, y - 1)) continue; onWall(x, y - 1, sconce(x, y)); prev.push(x); }
+    if (look.pipes) { const pm = plain(0x8a6a4a, { metal: .6, rough: .45 }); for (const [x, y] of walls) if (open(x, y + 1)) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1, 8), pm); p.rotation.z = Math.PI / 2; p.position.set(x + .5, 1.2 + (x % 2) * .14, y + 1.07); p.castShadow = true; scene.add(p); onWall(x, y, p); } }
+    applyCut = (cut) => {
+      walls.forEach(([x, y], i) => { const front = frontOf(x, y, cut); dummy.position.set(x + .5, WH / 2, y + .5); dummy.scale.setScalar(front ? 0 : 1); dummy.updateMatrix(); tall.setMatrixAt(i, dummy.matrix);
+        dummy.position.y = STUB / 2; dummy.scale.setScalar(front ? 1 : 0); dummy.updateMatrix(); stub.setMatrixAt(i, dummy.matrix); for (const o of deco.get(I(x, y)) || []) o.visible = !front; });
+      dummy.scale.setScalar(1); tall.instanceMatrix.needsUpdate = stub.instanceMatrix.needsUpdate = true;
+      lights.forEach((L) => { if (L.wall !== undefined) L.off = frontOf(L.wall[0], L.wall[1], cut); });
+    };
+  }
+
+  // ---------- light ----------
+  scene.add(new THREE.HemisphereLight(look.amb[0], look.amb[1], look.amb[2] * 2.4));
+  scene.add(new THREE.AmbientLight(look.amb[0], look.amb[2] * .8));
+  const key = new THREE.DirectionalLight(look.station ? 0xe0ecff : 0x9aa8e0, look.station ? 1.1 : look.cave ? .9 : .55); key.castShadow = !low; key.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048);
+  Object.assign(key.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 40 }); key.shadow.bias = -.0008; key.shadow.normalBias = .02; scene.add(key); scene.add(key.target);
+  const POOL = low ? 8 : 14, SHADOWED = low ? 0 : 3, pool = [];
+  for (let i = 0; i < POOL; i++) { const pl = new THREE.PointLight(0xffffff, 0, 1, 1.6); if (i < SHADOWED) { pl.castShadow = true; pl.shadow.mapSize.set(512, 512); pl.shadow.bias = -.004; } scene.add(pl); pool.push(pl); }
+  const assign = (px, pz) => { const near = lights.filter((L) => !L.off).map((L) => ({ L, d: Math.hypot(L.x - px, L.z - pz) })).filter((o) => o.d < 13).sort((a, b) => a.d - b.d);
+    const sh = near.filter((o) => o.L.prio >= 2 && o.d < 7).slice(0, SHADOWED), rest = near.filter((o) => !sh.includes(o)).slice(0, POOL - sh.length);
+    pool.forEach((pl, i) => { const o = i < SHADOWED ? sh[i] : rest[i - SHADOWED]; if (!o) { pl.intensity = 0; pl.userData.base = 0; return; }
+      pl.position.set(o.L.x, o.L.y, o.L.z); pl.color.setHex(o.L.color); pl.distance = o.L.dist; pl.userData.base = o.L.power; pl.userData.seed = (o.L.x * 13.1 + o.L.z * 7.7) % 6.28; pl.userData.flick = o.L.prio >= 2 && !look.station; }); };
+  // the party carries a lantern: a cave's main light, a station's a faint torch
+  const partyLight = new THREE.PointLight(look.lamp, look.cave ? 4.5 : 1.6, look.cave ? 8 : 4.5, 1.3); scene.add(partyLight);
+
+  // ---------- the party ----------
+  const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const rg = g.createRadialGradient(32, 32, 4, 32, 32, 32); rg.addColorStop(0, 'rgba(0,0,0,0.55)'); rg.addColorStop(.6, 'rgba(0,0,0,0.3)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const charTex = (n) => { const t = new THREE.TextureLoader().load(hd2dAsset('cx/spr/' + n + '.png')); t.magFilter = t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const mkChar = (name) => { const t = charTex(name), w = 32 / 36 * 1.1, h = 48 / 36 * 1.1;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .14 })); m.rotation.x = -.18; m.castShadow = true;
+    m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .5 }); scene.add(m);
+    const sh = new THREE.Mesh(new THREE.CircleGeometry(.24, 16), new THREE.MeshBasicMaterial({ map: blob, color: 0, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.scale.set(1.5, .9, 1); scene.add(sh);
+    return { m, sh, h, w, pos: new THREE.Vector2() }; };
+  const party = ['knight', 'mage', 'rogue', 'cleric'].map(mkChar), lead = party[0];
+  let trail = [];
+  const hits = (px, py, r = .2) => { for (let y = Math.floor(py - r); y <= Math.floor(py + r); y++) for (let x = Math.floor(px - r); x <= Math.floor(px + r); x++) if (!open(x, y) || G(x, y) === 'liquid') { const qx = Math.max(x, Math.min(px, x + 1)), qy = Math.max(y, Math.min(py, y + 1)); if ((px - qx) ** 2 + (py - qy) ** 2 < r * r) return true; }
+    return solids.some((b) => { const qx = Math.max(b[0], Math.min(px, b[2])), qy = Math.max(b[1], Math.min(py, b[3])); return (px - qx) ** 2 + (py - qy) ** 2 < r * r; }); };
+  const place = (at) => { lead.pos.set(at.x + .5, at.y + .5); trail = [];
+    // the others gather on free cells round the leader (never inside a wall or a prop)
+    const spots = [[-1, 0], [1, 0], [0, 1], [-1, 1], [1, 1], [0, -1], [-1, -1], [1, -1], [0, 2], [-2, 0], [2, 0]].map(([dx, dy]) => [at.x + dx + .5, at.y + dy + .5]).filter(([x, y]) => !hits(x, y, .15));
+    party.slice(1).forEach((C, i) => { const s = spots[i] || [at.x + .5, at.y + .5]; C.pos.set(s[0], s[1]); }); };
+  place(opts.at);
+
+  // ---------- camera and post ----------
+  const cam = new THREE.PerspectiveCamera(30, 1, .1, 100);
+  let composer = null, W0 = 0, H0 = 0;
+  const vs = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }';
+  const makeComposer = (w, h) => {
+    composer?.dispose?.(); composer = new EffectComposer(renderer); composer.setPixelRatio(1); composer.setSize(w, h);
+    composer.addPass(new RenderPass(scene, cam));
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), .34, .4, .92));
+    if (!low) for (const dir of [new THREE.Vector2(1, 0), new THREE.Vector2(0, 1)]) composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(w, h) }, dir: { value: dir }, focus: { value: .52 }, band: { value: .27 }, amount: { value: 5.5 * Math.min(1, w / 1600) + 1.5 } }, vertexShader: vs,
+      fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 res; uniform vec2 dir; uniform float focus, band, amount; varying vec2 vUv;
+      void main(){ float dy = vUv.y - focus; float b = dy < 0. ? band * 1.55 : band; float d = max(0., abs(dy) - b) / (0.5 - b); float r = amount * d * d;
+        vec4 c = vec4(0.); float tw = 0.; for (int i=-6;i<=6;i++){ float w = exp(-float(i*i)/18.); c += texture2D(tDiffuse, vUv + dir * float(i) * r / res) * w; tw += w; } gl_FragColor = c / tw; }` }));
+    composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: vs, fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); vec2 p = vUv - .5; float v = smoothstep(.85, .28, length(p * vec2(1.05, 1.25))); gl_FragColor = vec4(c.rgb * mix(.35, 1., v), 1.); }` }));
+    composer.addPass(new OutputPass());
+  };
+  const resize = () => { const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight); if (w === W0 && h === H0) return; W0 = w; H0 = h;
+    renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 44 : 30; cam.updateProjectionMatrix(); makeComposer(w, h); };
+  resize();
+  const ro = new ResizeObserver(resize); ro.observe(host);
+  // lift: the view aims this far south of the party, so the party stands higher on screen (above the Engine's narration)
+  const Z = opts.zoom || 1, LIFT = opts.lift || 0, camGoal = () => new THREE.Vector3(lead.pos.x, 8.4 * Z, lead.pos.y + LIFT + 9.9 * Z);
+
+  // ---------- walking along the Engine's path ----------
+  let walkJob = null;
+  const walk = (points, ms) => new Promise((done) => {
+    const pts = points.map((p) => [p.x + .5, p.y + .5]); if (!pts.length) { done(); return; }
+    let length = 0; for (let i = 1; i < pts.length; i++) length += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    walkJob?.done(); walkJob = { pts, length: Math.max(.001, length), ms: Math.max(200, ms), t: 0, done };
+  });
+  const along = (J, s) => { let left = s * J.length; for (let i = 1; i < J.pts.length; i++) { const a = J.pts[i - 1], b = J.pts[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (left <= d || i === J.pts.length - 1) { const k = d ? Math.min(1, left / d) : 1; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; } left -= d; } return J.pts[J.pts.length - 1]; };
+
+  // ---------- picking a cell ----------
+  const ray = new THREE.Raycaster(), floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
+  const onDown = (e) => { const r = el.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam);
+    if (!ray.ray.intersectPlane(floorPlane, hit)) return; const x = Math.floor(hit.x), y = Math.floor(hit.z); if (inside(x, y)) opts.onPick?.(x, y); };
+  el.addEventListener('pointerdown', onDown);
+
+  // ---------- each frame ----------
+  let lastCut = null, lastCell = -1, clock = 0, last = performance.now(), disposed = false;
+  const tick = (dt, force) => {
+    clock += dt;
+    if (walkJob) { const J = walkJob; J.t = Math.min(1, J.t + dt * 1000 / J.ms); const [x, y] = along(J, J.t); lead.pos.set(x, y);
+      if (J.t >= 1) { walkJob = null; J.done(); } }
+    const moving = !!walkJob;
+    if (moving) { if (!trail.length || Math.hypot(trail[0][0] - lead.pos.x, trail[0][1] - lead.pos.y) > .05) trail.unshift([lead.pos.x, lead.pos.y]); if (trail.length > 200) trail.length = 200; }
+    party.slice(1).forEach((C, i) => { const want = (i + 1) * .8; let acc = 0, prev = [lead.pos.x, lead.pos.y], tgt = null;
+      for (const p of trail) { acc += Math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p; if (acc >= want) { tgt = p; break; } }
+      const ox = C.pos.x, oy = C.pos.y; if (tgt) { const gx = tgt[0] - ox, gy = tgt[1] - oy, dd = Math.hypot(gx, gy), st = Math.min(dd, 6 * dt); if (dd > .02) { C.pos.x += gx / dd * st; C.pos.y += gy / dd * st; } }
+      C.moving = C.pos.x !== ox || C.pos.y !== oy; });
+    lead.moving = moving;
+    party.forEach((C, i) => { C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + (C.moving ? Math.abs(Math.sin(clock * 14 + i)) * .045 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07); });
+    const cx = Math.floor(lead.pos.x), cy = Math.floor(lead.pos.y);
+    if (cy !== lastCut) { applyCut(cy); lastCut = cy; }
+    if (force || I(cx, cy) !== lastCell) { assign(lead.pos.x, lead.pos.y); lastCell = I(cx, cy); }
+    if (look.cave) key.position.set(lead.pos.x + 3, 7, lead.pos.y + 9); else key.position.set(lead.pos.x - 4, 12, lead.pos.y + 6); key.target.position.set(lead.pos.x, 0, lead.pos.y);
+    partyLight.position.set(lead.pos.x, 2.6, lead.pos.y + .7);
+    for (const pl of pool) if (pl.userData.base) pl.intensity = pl.userData.base * (pl.userData.flick ? 1 + .07 * Math.sin(clock * 9 + pl.userData.seed) + .04 * Math.sin(clock * 23 + pl.userData.seed * 2) : 1);
+    for (const s of sparks) s.visible = Math.sin(clock * 31 + s.id) > .55;
+    for (const s of smoke) { const k = (clock * .4 + s.userData.smoke * .2) % 1; s.position.y = .4 + k * 1.4; s.material.opacity = .3 * (1 - k); s.scale.setScalar(.8 + k * 1.2); }
+    if (look.liquidMesh?.material.map) look.liquidMesh.material.map.offset.set(clock * .02, clock * .013);
+    cam.position.lerp(camGoal(), force ? 1 : Math.min(1, dt * 5)); cam.lookAt(cam.position.x, .75, cam.position.z - 9.9 * Z - .5);
+  };
+  tick(0, true);
+  try { await renderer.compileAsync(scene, cam); } catch { /* older drivers: compiled on first draw */ }
+  if (disposed) return null;
+  renderer.setAnimationLoop((now) => { const dt = Math.min(.05, (now - last) / 1000); last = now; if (disposed) return; tick(dt); composer.render(); });
+  if (opts.focus !== false) setTimeout(() => el.focus({ preventScroll: true }), 0);
+  opts.onReady?.();
+
+  return {
+    walk,
+    place: (at) => { walkJob?.done(); walkJob = null; place(at); tick(0, true); },
+    resize,
+    /** The party leader's cell (tests). */
+    partyAt: () => ({ x: Math.floor(lead.pos.x), y: Math.floor(lead.pos.y) }),
+    /** Where a cell's centre lands on the canvas, in CSS pixels (tests). */
+    screenOf: (x, y) => { const v = new THREE.Vector3(x + .5, 0, y + .5).project(cam), r = el.getBoundingClientRect(); return { x: (v.x + 1) / 2 * r.width, y: (1 - v.y) / 2 * r.height }; },
+    dispose: () => { disposed = true; renderer.setAnimationLoop(null); ro.disconnect(); el.removeEventListener('pointerdown', onDown); walkJob?.done();
+      scene.traverse((o) => { o.geometry?.dispose?.(); }); composer?.dispose?.(); renderer.dispose(); renderer.forceContextLoss?.(); el.remove(); for (const d of disposers) d(); },
+  };
+}

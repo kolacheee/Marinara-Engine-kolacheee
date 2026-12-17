@@ -114,7 +114,7 @@ export function walls(W, s, K, o) {
         let ci = -1, cd = 9; P.forEach((p, i) => { const d = Math.hypot(p[0] - qx, p[1] - qz); if (d < cd) { cd = d; ci = i; } });
         if (cd < .3) { bi = ci; bd = cd; break walk; } } }
     if (bi >= 0 && bd < 1.2 && !gates.some((g) => Math.min(Math.abs(g - bi), n - Math.abs(g - bi)) < 6)) gates.push(bi); }
-  s._gates = gates.map((g) => P[g]); if (o.ring) console.log("walls", s.name, "ring", n, "gates", gates.length, "plan gates", (o.gatesAt || []).length);
+  s._gates = gates.map((g) => P[g]);
   const nearGate = (i) => gates.some((g) => Math.min(Math.abs(g - i), n - Math.abs(g - i)) <= 2);
   if (o.style?.walls) return o.style.walls(W, s, K, o, P, gates, nearGate);
   const wh = o.rank >= 3 ? .62 : .48, th = .15, key = o.rank >= 3 ? 'wallstone' : 'towerstone';

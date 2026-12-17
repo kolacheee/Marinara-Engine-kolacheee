@@ -4313,6 +4313,8 @@
   "game.dungeon.show": "Show the map",
   "game.dungeon.showScene": "Show the scene",
   "game.dungeon.walkFailed": "The party could not walk there.",
+  "game.dungeon3d.building": "Lighting the way…",
+  "game.dungeon3d.failed": "The 3D view could not be drawn on this device.",
   "game.dungeon.wayOut.ladder": "the ladder",
   "game.dungeon.wayOut.ladder_hatch": "the ladder hatch",
   "game.dungeon.wayOut.stairs": "the stairs",

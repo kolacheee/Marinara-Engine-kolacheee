@@ -33,6 +33,9 @@ import {
 import { api } from "../../lib/api-client";
 import { useGameStateStore } from "../../stores/game-state.store";
 import { OVERWORLD_TILE, cellNoise, paintParty } from "../../lib/overworld-paint";
+import type { Dungeon3dApi } from "../../lib/dungeon3d/scene";
+import { Dungeon3dView } from "./Dungeon3dView";
+import { overworld3dOn } from "./Overworld3dView";
 
 const T = OVERWORLD_TILE;
 type Point = { x: number; y: number };
@@ -106,6 +109,10 @@ export function DungeonMapView({
     : null;
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the layout key stands for every field the cells read
   const cells = useMemo(() => (kept ? dungeonFromGameDungeonMap(kept) : null), [layoutKey]);
+  // Drawn in 3D with the 3D Overworld (3D pivot phase 6); a map made by hand keeps its 2D look until tile packs
+  // return as 3D texture sets.
+  const view3d = Boolean(cells && !cells.drawnProps) && overworld3dOn();
+  const api3d = useRef<Dungeon3dApi | null>(null);
   const set = kept ? DUNGEON_SETS.find((each) => each.id === kept.set) : undefined;
   const pack = useDungeonPack(kept?.pack ?? kept?.set, dungeonLooks);
   // A pack of the set's own: "dungeon" names no family the library chooses for, so only `own` draws.
@@ -314,6 +321,21 @@ export function DungeonMapView({
       const points = [centreOf(kept.at), ...result.path.map(centreOf)];
       const duration = Math.min(WALK_LONGEST_MS, Math.max(300, result.path.length * WALK_MS_PER_CELL));
       setWalking(true);
+      if (api3d.current) {
+        // The 3D scene walks the path itself; the clock moves once it arrives (or by the clock, should it stall).
+        await Promise.race([
+          api3d.current.walk(result.path, duration),
+          new Promise((done) => setTimeout(done, duration + 800)),
+        ]);
+        walkingRef.current = false;
+        partyRef.current = centreOf(result.map.at);
+        if (!mountedRef.current) return;
+        setWalking(false);
+        const snapshot = useGameStateStore.getState().current;
+        if (snapshot?.chatId === chatId)
+          useGameStateStore.getState().setGameState({ ...snapshot, time: result.formatted });
+        return;
+      }
       const started = performance.now();
       // The walk ends on its last frame, or by the clock when frames stall (a hidden tab, a draw that throws).
       let ended = false;
@@ -358,6 +380,16 @@ export function DungeonMapView({
     [canWalk, cells, chatId, kept, t, walkMutation],
   );
 
+  // The party moved by other means (a new turn, a reload): the 3D scene follows.
+  const atX = kept?.at.x;
+  const atY = kept?.at.y;
+  useEffect(() => {
+    const api = api3d.current;
+    if (!api || walkingRef.current || atX === undefined || atY === undefined) return;
+    const now = api.partyAt();
+    if (now.x !== atX || now.y !== atY) api.place({ x: atX, y: atY });
+  }, [atX, atY]);
+
   const onCanvasClick = (event: React.MouseEvent<HTMLCanvasElement>) => {
     if (!cells) return;
     const rect = event.currentTarget.getBoundingClientRect();
@@ -381,7 +413,7 @@ export function DungeonMapView({
     }
   };
 
-  const onKeyDown = (event: React.KeyboardEvent<HTMLCanvasElement>) => {
+  const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     const step = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[event.key];
     if (!step) return;
     event.preventDefault();
@@ -401,15 +433,28 @@ export function DungeonMapView({
         data-can-walk={canWalk ? "true" : "false"}
         data-scale={scale}
         data-camera={`${Math.round(resting.x)},${Math.round(resting.y)}`}
+        data-view={view3d ? "3d" : "2d"}
+        onKeyDown={view3d ? onKeyDown : undefined}
       >
-        <canvas
-          ref={canvasRef}
-          onClick={onCanvasClick}
-          onKeyDown={onKeyDown}
-          tabIndex={0}
-          className="absolute inset-0 h-full w-full cursor-pointer [image-rendering:pixelated] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60"
-          aria-label={t("game.dungeon.canvas", { name: kept.name })}
-        />
+        {view3d ? (
+          <Dungeon3dView
+            map={cells}
+            at={kept.at}
+            onApi={(api) => {
+              api3d.current = api;
+            }}
+            onPick={(x, y) => void walkTo({ x, y })}
+          />
+        ) : (
+          <canvas
+            ref={canvasRef}
+            onClick={onCanvasClick}
+            onKeyDown={onKeyDown}
+            tabIndex={0}
+            className="absolute inset-0 h-full w-full cursor-pointer [image-rendering:pixelated] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60"
+            aria-label={t("game.dungeon.canvas", { name: kept.name })}
+          />
+        )}
       </div>
       {/* Above the narration, as the town's chrome is, so the way out is never under it. */}
       <div className="pointer-events-none absolute inset-x-0 top-16 z-[25] flex flex-col items-center gap-2 px-3">

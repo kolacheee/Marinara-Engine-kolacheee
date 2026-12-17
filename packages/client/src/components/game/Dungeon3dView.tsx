@@ -1,0 +1,88 @@
+// ──────────────────────────────────────────────
+// Game: a dungeon, cave or station map drawn in 3D (fork, 3D pivot phase 6) by lib/dungeon3d from the same cells
+// the 2D view draws. DungeonMapView keeps the walk, the way out and the labels; this view only draws, hands back
+// the scene's handle (onApi) and the cells clicked (onPick). Shown with the 3D Overworld's dev flag.
+// ──────────────────────────────────────────────
+import { useEffect, useRef, useState } from "react";
+import { Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import type { DungeonMap } from "@marinara-engine/shared";
+import type { Dungeon3dApi } from "../../lib/dungeon3d/scene";
+
+export function Dungeon3dView({
+  map,
+  at,
+  onApi,
+  onPick,
+}: {
+  map: DungeonMap;
+  /** Where the party stands when the scene is built (moved later through the handle). */
+  at: { x: number; y: number };
+  onApi?: (api: Dungeon3dApi | null) => void;
+  onPick?: (x: number, y: number) => void;
+}) {
+  const { t } = useTranslation();
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const [state, setState] = useState<"building" | "ready" | "failed">("building");
+  const live = useRef({ at, onApi, onPick });
+  live.current = { at, onApi, onPick };
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    let cancelled = false;
+    let api: Dungeon3dApi | null = null;
+    setState("building");
+    void (async () => {
+      try {
+        const { mountDungeon3d } = await import("../../lib/dungeon3d/scene.js");
+        if (cancelled) return;
+        const weak =
+          (navigator.hardwareConcurrency || 4) <= 2 ||
+          ((navigator as { deviceMemory?: number }).deviceMemory ?? 4) <= 2;
+        api = await mountDungeon3d(host, {
+          map,
+          at: live.current.at,
+          low: weak,
+          // a little further out than the walk demo, the party above the narration panel
+          zoom: 1.3,
+          lift: 1.6,
+          onPick: (x, y) => live.current.onPick?.(x, y),
+        });
+        if (!api) return;
+        if (cancelled) {
+          api.dispose();
+          return;
+        }
+        setState("ready");
+        live.current.onApi?.(api);
+        if (import.meta.env.DEV) (window as { __dungeon3d?: unknown }).__dungeon3d = api;
+      } catch (error) {
+        console.error("[dungeon3d]", error);
+        if (!cancelled) setState("failed");
+      }
+    })();
+    return () => {
+      cancelled = true;
+      live.current.onApi?.(null);
+      api?.dispose();
+    };
+  }, [map]);
+
+  return (
+    <div className="absolute inset-0 overflow-hidden bg-[#07060a]" data-dungeon3d={state}>
+      <div ref={hostRef} className="absolute inset-0" />
+      {state !== "ready" && (
+        <div className="absolute inset-0 grid place-items-center bg-[#07060a] text-sm text-white/70">
+          {state === "failed" ? (
+            <span>{t("game.dungeon3d.failed")}</span>
+          ) : (
+            <span className="flex items-center gap-2">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              {t("game.dungeon3d.building")}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
