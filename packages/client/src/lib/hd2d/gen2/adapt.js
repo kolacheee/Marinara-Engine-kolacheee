@@ -44,7 +44,7 @@ export async function prepareCity(spec) {
     return E; })();
   return E.ready;
 }
-const keyOf = (s) => [s.cpop ? 'city' + s.cpop + (s.csite || 'river') + (s.cyear || 1500) + (s.cflags || '') : '', s.grammar || 'latin', s.basis, s.rank, s.planted ? 1 : 0, s.seed, s.multi ? 1 : 0, s.region || 'en', (s.specs || []).join(',')].join('|');
+const keyOf = (s) => [s.cpop ? 'city' + s.cpop + (s.csite || 'river') + (s.cyear || 1500) + (s.cflags || '') : '', s.grammar || 'latin', s.basis, s.rank, s.planted ? 1 : 0, s.seed, s.multi ? 1 : 0, s.region || 'en', (s.specs || []).join(','), s.wallMode || '', s.walled ?? ''].join('|');
 export function townOf(spec) {
   const key = keyOf(spec); if (CACHE.has(key)) return CACHE.get(key);
   const gm = GRAMMARS[spec.grammar] || LATIN;
@@ -104,7 +104,7 @@ export function plan2(spec) {
     gen2: Q, g, I, bid, apr, apronNames: Object.fromEntries(Q.buildings.filter((b) => b.apron).map((b) => [b.id, (gm.apronName || {})[b.apron] || null])), at: (x, y) => T.g[GI(x + ox, y + oy)], r: Q.rng, ri: Q.ri, pick: Q.pick, seed: Q.seed + (wx * 7 + wy * 13) * 1009, basis: Q.pf.basis, rank: Q.pf.rank, planted: Q.pf.planted,
     sq, ch: null, gh: null, towers: T.towers.filter((t) => inW(t.x, t.y)).map((t) => ({ ...t, x: t.x - ox, y: t.y - oy })), feats: [],
     gates: Q.gates.filter((q) => !q.water && inW(Math.floor(q.cx), Math.floor(q.cy))).map((q) => { const ns = q.dir === 'n' || q.dir === 's'; return { dir: q.dir, u: q.u - (ns ? ox : oy), line: q.line - (ns ? oy : ox), cx: q.cx - ox, cy: q.cy - oy, wide: q.wide }; }),
-    walls: Q.pf.walled ? { ins, x0: 0, y0: 0, x1: MW - 1, y1: MH - 1 } : null, start, fountain: null, names: {}, mx: Q.cross[0] - 1 - ox, ey: Q.cross[1] - oy, R: { x0: 0, y0: 0, x1: MW - 1, y1: MH - 1 },
+    walls: Q.pf.walled || Q.pf.wallMode === 'old' ? { ins, old: Q.pf.wallMode === 'old', x0: 0, y0: 0, x1: MW - 1, y1: MH - 1 } : null, start, fountain: null, names: {}, mx: Q.cross[0] - 1 - ox, ey: Q.cross[1] - oy, R: { x0: 0, y0: 0, x1: MW - 1, y1: MH - 1 },
     quayY: Q.water.seaY > 0 ? Q.water.seaY - 3 - oy : -1, brief, win: [wx, wy], maps,
     district: (x, y) => dist[I(cl(x, 0, MW - 1), cl(y, 0, MH - 1))],
     green: (x, y) => x >= 0 && y >= 0 && x < MW && y < MH && Q.G.k[GI(x + ox, y + oy)] === K.GREEN,   // open ground inside the town: closes and orchards

@@ -7,7 +7,7 @@ export interface Hd2dTownIndex {
   greats: Array<{ key: string; type: string; label: string; ward: number }>;
   lots: Array<{ key: string; street: string; ward: number }>;
 }
-export function g2specOf(spec: Record<string, unknown>): Record<string, unknown>;
+export function g2specOf(spec: Record<string, unknown>, kit?: string | null): Record<string, unknown>;
 export function townIndex(spec: Record<string, unknown>): Hd2dTownIndex;
 export function placeWorldTown(
   index: Hd2dTownIndex,

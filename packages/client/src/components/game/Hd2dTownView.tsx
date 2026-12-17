@@ -341,7 +341,7 @@ export function Hd2dTownView({
         let earlyIndex: Hd2dTownIndex | null = null;
         const keyless = homes.filter((home) => !home.key);
         if (keyless.length) {
-          earlyIndex = indexLib.townIndex(indexLib.g2specOf(spec as unknown as Record<string, unknown>));
+          earlyIndex = indexLib.townIndex(indexLib.g2specOf(spec as unknown as Record<string, unknown>, interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id)));
           for (const found of indexLib.homeLots(earlyIndex, keyless, chron, [...plots.keys()])) {
             plots.set(found.plot, found.words);
           }
@@ -404,7 +404,7 @@ export function Hd2dTownView({
               if (cancelled) return;
               try {
                 const index =
-                  earlyIndex ?? indexLib.townIndex(indexLib.g2specOf(spec as unknown as Record<string, unknown>));
+                  earlyIndex ?? indexLib.townIndex(indexLib.g2specOf(spec as unknown as Record<string, unknown>, interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id)));
                 const { byKey } = indexLib.placeWorldTown(index, live.current.town, sceneChron);
                 placingRef.current = { index, byKey, spotWords: (key, info) => indexLib.spotWords(index, key, info) };
                 // For the end-to-end check: where the world's buildings stand.

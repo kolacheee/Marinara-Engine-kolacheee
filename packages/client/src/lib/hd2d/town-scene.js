@@ -202,6 +202,7 @@ let world = null;
 function buildWorld(spec, day, season, arriveAt) {
   // a lake's shore, not the sea's (fork): greener, still water, timber banks and jetties, no quays or tide
   const LAKE = !!(spec.lake || spec.csite === 'lake');
+  if (XK?.walls && spec.gen === 2 && !spec.cpop) spec = { ...spec, wallMode: XK.walls };   // the setting's walls: a full ring, only round the old town, or none
   const seed = spec.seed, P = spec.gen === 2 ? plan2(spec) : plan(spec), { at, I, sq, ch, gh, r, ri, pick } = P, inG = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
   const { lots, lotId } = P.carved || carve(P);
   // ---------- ground height: a hill crowned by the church, falling to the water; every building stands on a level platform ----------
@@ -233,7 +234,7 @@ function buildWorld(spec, day, season, arriveAt) {
   // upper town and lower town: in a walled hill town the upper ground (about the top two fifths) stands a storey higher behind a retaining wall,
   // with garden terraces along its edge; the streets cut ramps through it
   const dropLot = new Set();
-  if (HA && P.rank >= 2 && P.walls && !P.brief) { const at0 = (cx, cz) => HN[(cz + OY) * (NW + 1) + cx + OX], C = 1.6, inW = (x, y) => inG(x, y) && P.walls.ins[I(x, y)];
+  if (HA && P.rank >= 2 && P.walls && !P.walls.old && !P.brief) { const at0 = (cx, cz) => HN[(cz + OY) * (NW + 1) + cx + OX], C = 1.6, inW = (x, y) => inG(x, y) && P.walls.ins[I(x, y)];
     const hs = []; for (let cz = 0; cz <= MH; cz++) for (let cx = 0; cx <= MW; cx++) if (inW(cx, cz)) hs.push(at0(cx, cz)); hs.sort((a, b) => a - b); const Lc = hs[Math.floor(hs.length * .6)];
     const up = (cx, cz) => at0(cx, cz) > Lc && (inW(cx, cz) || inW(cx - 1, cz) || inW(cx, cz - 1) || inW(cx - 1, cz - 1));
     const lift = []; for (let cz = 0; cz <= MH; cz++) for (let cx = 0; cx <= MW; cx++) if (up(cx, cz)) lift.push((cz + OY) * (NW + 1) + cx + OX);
@@ -421,7 +422,7 @@ function buildWorld(spec, day, season, arriveAt) {
     if (XK?.stack && L.f === 'S') st = Math.min(5, st + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 2 : 1));   // cyber stacks: a storey or two over the town's own height
     if (L.street === 'alley' || L.street === 'lane') st = Math.max(1, st - 1);
     // the near (south) edge of the town drops a storey so the street behind stays readable
-    if (P.walls && P.basis !== 'port' && L.y > P.walls.y1 - 5) st = Math.min(st, 2);
+    if (P.walls && !P.walls.old && P.basis !== 'port' && L.y > P.walls.y1 - 5) st = Math.min(st, 2);
     if (L.f === 'N') st = Math.min(st, L.street === 'square' ? 2 : 2), st = L.street === 'alley' || L.street === 'lane' ? 1 : st;
     lotSt.set(L.id, st);
     const timber = r() < sty.timber && st > 1 && (!XK || XK.timber), wallK = pick(sty.walls), gk = pick(sty.ground), groundK = gk === 'plaster' ? wallK : gk;
@@ -1065,7 +1066,7 @@ function buildWorld(spec, day, season, arriveAt) {
   // ---------- the chronicle outside the walls (fork): a refugee camp by a gate, the burial ground of the latest plague ----------
   if (CH && (CH.camp || CH.burialGround)) { Bk.setLift(null);
     const WAYO = new Set(['main', 'street', 'lane', 'alley', 'square', 'road', 'bridge', 'quay']), OPEN = new Set(['out', 'field']);
-    const outside = (x, y) => !(P.walls && P.walls.ins) || P.walls.ins[I(x, y)] !== 1;
+    const outside = (x, y) => !(P.walls && P.walls.ins) || P.walls.old || P.walls.ins[I(x, y)] !== 1;
     const nearWay = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (WAYO.has(at(x + dx, y + dy))) return true; return false; };
     const blocked = (x0, z0, x1, z1) => solids.some((b) => x1 > b[0] && x0 < b[2] && z1 > b[1] && z0 < b[3]);
     const ground = (x0, y0, w, h) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) if (!inG(x, y) || !OPEN.has(at(x, y)) || nearWay(x, y) || !outside(x, y)) return false; return !blocked(x0, y0, x0 + w, y0 + h); };
@@ -1441,7 +1442,7 @@ vEmissiveMapUv.x = (mix(vEmissiveMapUv.x, 1. - vEmissiveMapUv.x, aFlip) + aLook)
     update(0, [], S.hour);
     return { get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf };
   })();
-  const walkF = new Float32Array(MW * MH * 2); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y), w = WALKK.has(k) ? (!P.walls || P.walls.ins[y * MW + x] ? 1 : .5) : 0; walkF[(y * MW + x) * 2] = w; walkF[(y * MW + x) * 2 + 1] = hAt(x + .5, y + .5); }
+  const walkF = new Float32Array(MW * MH * 2); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y), w = WALKK.has(k) ? (!P.walls || P.walls.old || P.walls.ins[y * MW + x] ? 1 : .5) : 0; walkF[(y * MW + x) * 2] = w; walkF[(y * MW + x) * 2 + 1] = hAt(x + .5, y + .5); }
   const lo = P.brief && HA ? Math.min(...P.brief.corners) : 0;
   return { ext, walkF, lo, solids, blockedCell, top, topW, hAt, scene, hits, path, canWalk, cellFree, lead, party, folk, crowd, sun, rim, pool, assign, partyLight, puffs, where, day, I, P };
 }
@@ -1489,7 +1490,7 @@ function rebuildWalk() {
   const t = new THREE.DataTexture(d, TW, TH, THREE.RGBAFormat, THREE.FloatType); t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; if (U.walk.value) U.walk.value.dispose(); U.walk.value = t; }
 // a gen2 town over several maps plays the part of a city plan: its maps are the plan's cells
 const G2 = () => true, MULTI = () => townNow().W * townNow().H > 1;
-const g2spec = () => ({ chron: S.chron || null, seed: +S.seed, basis: S.basis, rank: Math.min(2, +S.rank), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, cflags: S.cflags || '' });
+const g2spec = () => ({ chron: S.chron || null, seed: +S.seed, basis: S.basis, rank: Math.min(2, +S.rank), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, cflags: S.cflags || '', ...(XK?.walls && !(+S.cpop) ? { wallMode: XK.walls } : {}) });
 function townNow() { const T = townOf(g2spec()), [w, h] = T.maps, mk = T.Q.market; const core = mk ? Math.min(h - 1, Math.floor(mk.cy / MH)) * w + Math.min(w - 1, Math.floor(mk.cx / MW)) : 0; return { W: w, H: h, built: new Int8Array(w * h), core }; }
 const curCell = () => S.tcell >= 0 && S.tcell < townNow().W * townNow().H ? S.tcell : (S.tcell = townNow().core);
 function cellAtG(x, y) { const P = townNow(); return x < 0 || y < 0 || x >= P.W || y >= P.H ? -1 : y * P.W + x; }

@@ -14,7 +14,7 @@ export function profileOf(spec) {
   // one map of a town at real density (spec.multi off), or the whole town at its real size over as many maps as it needs
   const pop = spec.pop || (spec.multi ? [200, 750, 2000, 3500][rank] * (.85 + r() * .3) | 0 : [150, 320, 250, 280][rank] + Math.round((r() - .5) * 40));
   const water = basis === "fishing" ? false : spec.water ?? (basis === "bridge" || basis === "port" || basis === "mining" || r() < .6);
-  return { basis, rank, pop, households: Math.round(pop / 4.75), planted: !!spec.planted, walled: spec.walled ?? (rank >= 2 && basis !== 'fishing'),
+  return { basis, rank, pop, households: Math.round(pop / 4.75), planted: !!spec.planted, walled: spec.wallMode ? spec.wallMode === 'ring' && rank >= 1 && basis !== 'fishing' : spec.walled ?? (rank >= 2 && basis !== 'fishing'), wallMode: spec.wallMode || null,
     lord: spec.lord ?? (rank >= 2 && r() < .35), region: spec.region || 'en', spec: spec.specs || [], water, maps: spec.maps || (spec.multi ? mapsFor(pop, rank) : [1, 1]) };
 }
 
@@ -283,12 +283,12 @@ export function generate(spec) {
   for (const sp of byPhase(2)) place(sp, 'worship/lord');
   refields();
   for (const sp of byPhase(3)) place(sp, 'water works');
-  if (pf.walled) { walls(); refields(); }
+  if (pf.walled) { walls(); refields(); } else if (pf.wallMode === 'old' && pf.rank >= 2) walls(true);   // a setting whose towns outgrew their walls: only the old town keeps a ring, no ditch
   for (const sp of byPhase(5)) place(sp, 'edge');
   for (const sp of byPhase(6)) place(sp, 'frontage');
 
   // ---------------- walls: a ring just outside the town ground, gates where roads cross, a lane inside ----------------
-  function walls() {
+  function walls(old = false) {
     const In = new Uint8Array(G.n); for (let i = 0; i < G.n; i++) In[i] = R[i];
     for (const b of B) if (R[I(b.cx | 0, b.cy | 0)]) for (let y = b.box.y0; y < b.box.y0 + b.box.h; y++) for (let x = b.box.x0; x < b.box.x0 + b.box.w; x++) In[I(x, y)] = 1;
     // straighten: rows in bands of like extent, each band one rectangle, so the wall runs in long straight lengths
@@ -300,6 +300,10 @@ export function generate(spec) {
           if (e - s + 1 >= 5 && (nb - na > 3 || nrb - nra > 3) && !roadRow(e + 1) && !roadRow(e) && !roadRow(e + 2)) break; la = na; lb = nb; ra = nra; rb = nrb; e++; }
         bands.push([s, e, la, rb]); s = e + 1; }
       for (const [a, b, l, rr] of bands) for (let y = a; y <= b; y++) for (let x = l; x <= rr; x++) if (!isWater(k[I(x, y)]) && k[I(x, y)] !== K.BEACH) In[I(x, y)] = 1; }
+    if (old) { // the old town: only the core round the market cross stays inside the ring (an oval about half the town's span)
+      let x0 = 1e4, x1 = -1, y0 = 1e4, y1 = -1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (In[I(x, y)]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const [ccx, ccy] = P.cross, rx = Math.max(7, (x1 - x0) * .3), ry = Math.max(6, (y1 - y0) * .28);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = I(x, y); if (In[i] && Math.max(Math.abs(x - ccx) / rx, Math.abs(y - ccy) / ry) > 1) In[i] = 0; } }
     // a building outside that stands hard against the line (within two cells) is taken inside: the wall never squeezes past its door
     for (let pass = 0; pass < 2; pass++) for (const b of B) { const bx = b.box; let near = false, all = true;
       for (let y = bx.y0 - 2; y < bx.y0 + bx.h + 2; y++) for (let x = bx.x0 - 2; x < bx.x0 + bx.w + 2; x++) { if (!G.in(x, y)) continue; const inside = x >= bx.x0 && y >= bx.y0 && x < bx.x0 + bx.w && y < bx.y0 + bx.h; if (inside) { if (!In[I(x, y)]) all = false; } else if (In[I(x, y)]) near = true; }
@@ -314,7 +318,7 @@ export function generate(spec) {
         if (thr(true) && thr(false)) { k[i] = K.GATE; G.apr[i] = -2; continue; } } k[i] = K.WALL; }
     for (let i = 0; i < G.n; i++) G.ins[i] = In[i];
     // ditch four cells out (a berm between, where the gatehouses stand); ways cross it on bridges
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = I(x, y); if (In[i] || k[i] === K.WALL || k[i] === K.GATE) continue; let d = 9; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) if (G.in(x + dx, y + dy) && In[I(x + dx, y + dy)]) d = Math.min(d, Math.max(Math.abs(dx), Math.abs(dy)));
+    if (!old) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = I(x, y); if (In[i] || k[i] === K.WALL || k[i] === K.GATE) continue; let d = 9; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) if (G.in(x + dx, y + dy) && In[I(x + dx, y + dy)]) d = Math.min(d, Math.max(Math.abs(dx), Math.abs(dy)));
       if (d !== 4 || y >= H - 2) continue; const kk = k[i]; if (isWay(kk) && kk !== K.QUAY && kk !== K.BEACH) k[i] = K.BRIDGE; else if (kk === K.OUT) k[i] = K.DITCH; }
     // the lane inside the wall
     if (gm.wallLane) for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = I(x, y); if (!In[i] || k[i] !== K.OUT) continue; if (N8.some(([dx, dy]) => k[I(x + dx, y + dy)] === K.WALL || k[I(x + dx, y + dy)] === K.GATE)) k[i] = K.LANE; }
