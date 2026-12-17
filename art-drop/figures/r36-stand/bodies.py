@@ -508,7 +508,7 @@ def load_prop(path, name, kind):
             # QC sweep 12-16: in one walk frame the tool shaded the whole metal forearm in its darkest tone, so the brass
             # hand came out dark red-brown (every other frame reads brass). A frame mostly in the darkest tone goes up one
             mt = p & (mat == 7)
-            if mt.any() and (tone[mt] == 0).mean() > .45: tone[mt & (tone < 3)] += 1
+            if mt.any() and (tone[mt] == 0).mean() > .45: tone[mt & (tone < 2)] = 2    # (QC18: +1 still read brown)
         if kind in ('cane', 'chair'):
             fr = ndi.binary_dilation(up(MOBM[f'{name}/{i}/front']), np.ones((3, 3)), iterations=S) & p
         else: fr = p
