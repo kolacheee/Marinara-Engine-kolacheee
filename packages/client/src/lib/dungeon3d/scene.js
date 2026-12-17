@@ -139,18 +139,18 @@ export async function mountDungeon3d(host, opts) {
     // liquid: one sheet over the map whose shape comes from a soft, noisy mask of the liquid cells, so pools and channels
     // have ragged shores instead of square edges; a wider, fainter mask darkens the wet ground round them
     if (lq.length) {
-      const K = 8, mk = (blur, lo, hi, nz) => { const c = document.createElement('canvas'); c.width = MW * K; c.height = MH * K; const g = c.getContext('2d');
+      const K = 16, mk = (blur, lo, hi, nz) => { const c = document.createElement('canvas'); c.width = MW * K; c.height = MH * K; const g = c.getContext('2d');
         g.filter = `blur(${blur}px)`; g.fillStyle = '#fff'; for (const [x, y] of lq) g.fillRect(x * K, y * K, K, K); g.filter = 'none';
         const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
         for (let k = 0; k < a.length; k += 4) { const px = (k / 4) % c.width, py = Math.floor(k / 4 / c.width), v = a[k + 3] / 255 + (vnoise(px / K * 1.7, py / K * 1.7) - .5) * nz, t = Math.min(1, Math.max(0, (v - lo) / (hi - lo))); a[k] = a[k + 1] = a[k + 2] = Math.round(t * t * (3 - 2 * t) * 255); a[k + 3] = 255; }
         g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; return t; };
       const sheet = (mat, h) => { const g = new THREE.PlaneGeometry(MW, MH); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat); m.position.set(MW / 2, h, MH / 2); m.receiveShadow = true; scene.add(m); return m; };
-      sheet(new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .45, alphaMap: mk(9, .12, .4, .5), depthWrite: false }), .006);
+      sheet(new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: look.station ? .2 : .45, alphaMap: mk(18, .12, .4, .5), depthWrite: false }), .006);
       const lt = look.lava ? owTex('space/lava').clone() : tex('m/water').clone(); lt.repeat.set(MW / 2, MH / 2); lt.needsUpdate = true;
       const lm = look.lava
         ? new THREE.MeshStandardMaterial({ map: lt, emissiveMap: (() => { const e = owTex('space/lava_e').clone(); e.repeat.set(MW / 2, MH / 2); e.needsUpdate = true; return e; })(), emissive: new THREE.Color(0xff7a20), emissiveIntensity: 1.6, roughness: .8 })
-        : new THREE.MeshStandardMaterial({ map: lt, color: look.liquid, roughness: .1, metalness: .2, opacity: .9, ...(look.liquidGlow ? { emissive: new THREE.Color(look.liquid), emissiveIntensity: (look.station ? .18 : .45) * look.liquidGlow } : {}) });
-      Object.assign(lm, { transparent: true, alphaMap: mk(6, .42, .62, .55), depthWrite: false });
+        : new THREE.MeshStandardMaterial({ map: lt, color: look.liquid, roughness: .1, metalness: .2, opacity: .9, ...(look.liquidGlow ? { emissive: new THREE.Color(look.liquid), emissiveIntensity: (look.station ? .4 : .45) * look.liquidGlow } : {}) });
+      Object.assign(lm, { transparent: true, alphaMap: mk(12, .3, .5, .5), depthWrite: false });
       look.liquidMesh = sheet(lm, .014);
       if (look.liquidGlow) { const seen = new Set(); for (let y = 0; y < MH; y += 3) for (let x = 0; x < MW; x += 3) { let hit = null; for (let dy = 0; dy < 3 && !hit; dy++) for (let dx = 0; dx < 3 && !hit; dx++) if (G(x + dx, y + dy) === 'liquid') hit = [x + dx, y + dy];
         if (hit && !seen.has(I(...hit))) { seen.add(I(...hit)); addLight(hit[0] + .5, .5, hit[1] + .5, 1.6 * look.liquidGlow, 4, look.liquid, 1); } } }
@@ -237,7 +237,7 @@ export async function mountDungeon3d(host, opts) {
     const trim = look.station ? plain(0x30343c, { metal: .5, rough: .5 }) : look.trimMat;
     for (const [x, y] of walls) if (open(x, y + 1)) { onWall(x, y, box(1, .12, .06, trim, x + .5, .06, y + 1.03, scene)); onWall(x, y, box(1, .07, .08, trim, x + .5, WH - .035, y + 1.04, scene)); }
     const placed = {}, sconce = (x, y) => { const g = new THREE.Group(); g.position.set(x + .5, 0, y + .02); scene.add(g);
-      if (look.station) { const s = new THREE.Mesh(new THREE.BoxGeometry(.7, .06, .04), new THREE.MeshStandardMaterial({ color: look.strips, emissive: new THREE.Color(look.strips), emissiveIntensity: 1.3 })); s.position.set(0, 1.85, .02); g.add(s); addLight(x + .5, 1.8, y + .3, 1.6, 5.5, look.strips, 2); }
+      if (look.station) { const s = new THREE.Mesh(new THREE.BoxGeometry(.7, .06, .04), new THREE.MeshStandardMaterial({ color: look.strips, emissive: new THREE.Color(look.strips), emissiveIntensity: .8 })); s.position.set(0, 1.85, .02); g.add(s); addLight(x + .5, 1.8, y + .3, 1.6, 5.5, look.strips, 2); }
       else { const ir = plain(0x2a2628, { metal: .5, rough: .5 }); box(.06, .3, .06, ir, 0, 1.45, .06, g); box(.12, .05, .14, ir, 0, 1.6, .1, g); flame(g, 0, 1.64, .1, .8); addLight(x + .5, 1.8, y + .25, 2.8, 5.5, look.lamp, 2); }
       return g; };
     for (let y = 1; y < MH; y++) for (let x = 0; x < MW; x++) { if (G(x, y) !== 'floor' || !solid(x, y - 1) || P(x, y) >= 0) continue; const key = y, prev = placed[key] = placed[key] || [];

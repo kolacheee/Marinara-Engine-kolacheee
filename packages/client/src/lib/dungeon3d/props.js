@@ -190,7 +190,9 @@ export const SET_PROPS = {
     (g) => { add(g, 'barrel'); return { w: .55, d: .55 }; },
   ],
   dungeon_temple: [
-    (g, r) => { const st = build('statue'); if (st) { st.rotation.z = .08; st.scale.y = .72; g.add(st); } add(g, 'rubble', 2); return { w: .7, d: .7 }; },
+    (g, r, c) => { // the plinth still stands; the figure lies broken beside it
+      mesh(new THREE.BoxGeometry(.5, .4, .5), c.look.trimMat, g, -.18, .2, -.1); const st = build('statue'); if (st) { const lie = new THREE.Group(); st.scale.setScalar(.8); st.rotation.z = Math.PI / 2; lie.add(st); lie.rotation.y = -.35; lie.updateMatrixWorld(true);
+        const bb = new THREE.Box3().setFromObject(lie); lie.position.set(.3 - (bb.min.x + bb.max.x) / 2, -bb.min.y, .15 - (bb.min.z + bb.max.z) / 2); g.add(lie); } add(g, 'rubble', 2); return { w: .9, d: .7 }; },
     (g) => { add(g, 'altar'); return { w: 1, d: .6 }; },
     (g, r, c) => { const s = c.look.trimMat; const col = cyl(.17, .17, 1.4, s, g, 0, .18, 0, 10); col.rotation.z = Math.PI / 2; col.rotation.y = r() * 1.2; mesh(new THREE.BoxGeometry(.42, .36, .42), s, g, -.75, .18, 0).rotation.y = .3; return { w: 1.4, d: .45 }; },
     (g) => { const clay = mat({ color: 0xb8683c, roughness: .9 }); const urn = new THREE.LatheGeometry([[0, 0], [.12, 0], [.2, .12], [.22, .3], [.14, .48], [.1, .56], [.14, .62]].map(([a, b]) => new THREE.Vector2(a, b)), 12); mesh(urn, clay, g); return { w: .4, d: .4 }; },
