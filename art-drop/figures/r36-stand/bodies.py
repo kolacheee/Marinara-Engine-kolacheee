@@ -74,7 +74,7 @@ def despeckle(mat):
             w = (out[ring] == 8).mean()
             if w >= .7 or (w >= .45 and w+(out[ring] == 9).mean() >= .85): out[c] = 8
     return out
-def harmonise(cells_by_sheet, ref='stand'):
+def harmonise(cells_by_sheet, ref='stand', keep=()):
     """walk sheets of one outfit drawn with a hue drift (a blue skirt gone cyan -> leather): a family that covers a
     real area in a walk sheet but is (nearly) absent from the stand sheet becomes its hue neighbour that the stand has"""
     if ref not in cells_by_sheet: return
@@ -88,7 +88,7 @@ def harmonise(cells_by_sheet, ref='stand'):
         for i, (m_, t_) in enumerate(cells):
             m2 = m_.copy()
             for m, nbs in HUE_NB.items():
-                if wf[m] <= 1.5*frac[m]+.02: continue          # this family did not grow: nothing drifted into it
+                if m in keep or wf[m] <= 1.5*frac[m]+.02: continue    # keep: families the outfit really has more of in motion          # this family did not grow: nothing drifted into it
                 for nb in nbs:
                     # inside one cloth area (bounded by outlines), the drifted pixels sit among the true family
                     lab, k = ndi.label(np.isin(m2, (m, nb)))

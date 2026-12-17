@@ -83,8 +83,11 @@ def prop(kind, pose=None):
         g = n.replace('walk2-', 'walk-'); s = g.split('-', 1)[1].replace('push-', 'walk-')
         out[s], dr = bodies.load_prop(p, g, kind); print('prop', n, 'drift', dr, [c['n'] for c in out[s]])
     PROPS[kind] = out; return out
+# QC17 (gnome-g1 walk side): after the side-view hand redraw the stand sheet shows a little less of the belt tools, the
+# walk sheet's metal share crossed the drift threshold and the wrench and sock stripes were repainted vest red / brown
+HARMONISE_KEEP = {'gnome-g1': (7,)}
 for _o in sorted({o for o, _ in B}):      # one outfit's walk sheets keep the stand sheet's colour families
-    bodies.harmonise({s: B[(o, s)] for o, s in B if o == _o})
+    bodies.harmonise({s: B[(o, s)] for o, s in B if o == _o}, keep=HARMONISE_KEEP.get(_o, ()))
 # pin r41 (slim-o5 side): the drawn white collar band sat below the jaw and stuck out in front of the throat as a white
 # sliver; on these outfits the band right under the head takes the main cloth (like the standard o5, where it is hidden)
 COLLAR_TO_MAIN = ('slim-o5', 'o5')   # o5: sweep r44, white specks where the neck meets the shoulders in every frame
@@ -202,7 +205,7 @@ def _skin_fleck():
 _skin_fleck()
 # QC16 #22 again: the pale squares on slim-e1's shoulder tops are the coat's two top highlight tones, which come out
 # pink on this maroon coat. Cap the coat at its first highlight
-TONE_CAP = {'slim-e1': (3, 1)}
+TONE_CAP = {'slim-e1': (3, 1)}   # QC17: kept after the shoulder redraw (without it the boots and side shoulder go speckled pink)
 # QC16 #3: curvy-e2's far foot in walk frames 3-4 is drawn all in the darkest skin tone, which reads maroon.
 # Feet drawn that dark take the next tone on their rim and the feet's usual tone inside
 FOOT_LIFT = ('curvy-e2',)
@@ -233,6 +236,47 @@ def _lifts():
                     inner = ndi.binary_erosion(cm, np.ones((4*S_+1, 4*S_+1)))
                     t[inner & (t == 0)] = 1
 _lifts()
+# QC17: the vest's colour bled into muscular-o4's white sleeves (brown patches where the sleeve's shading was read as
+# the vest). Patches of another cloth class mostly ringed by the white sleeve become sleeve, in the ring's tone
+SLEEVE_BLEED = {'muscular-o4': 8}
+def _sleeve_bleed():
+    from scipy import ndimage as ndi
+    S_ = bodies.S; k3 = np.ones((3, 3))
+    def absorb(m, t, cls, maxpx, frac, into=None):
+        lab, n = ndi.label(np.isin(m, cls), structure=k3)
+        for j in range(1, n+1):
+            cj = lab == j
+            if cj.sum() > maxpx: continue
+            ring = ndi.binary_dilation(cj, k3) & ~cj; v = m[ring]; v = v[(v != 9) & (v != 0)]
+            if not len(v): continue
+            k = np.bincount(v).argmax()
+            if (into is not None and k != into) or (v == k).mean() < frac or k == m[cj][0]: continue
+            m[cj] = k; t[cj] = int(np.median(t[ring & (m == k)]))
+    for (o, s), cells in B.items():
+        for i, c in enumerate(cells):
+            m, t = c[0], c[1]
+            if o in SLEEVE_BLEED: absorb(m, t, (3, 1), 40*S_*S_, .6, into=SLEEVE_BLEED[o])
+_sleeve_bleed()
+# QC17 (curvy-e2 side view: no gold clasp at the collar, though all four walk frames show it): the stand sheet draws the
+# clasp, but its dark gold was read as shaded skin. The small skin patch set in the collar outline, in front of the
+# neck, is the clasp: it takes the walk frames' metal tones
+CLASP = {('curvy-e2', 'stand', 1): (80, 52, 3, 5)}     # top row, left column, rows, columns (cell px)
+def _clasp():
+    for (o, s, i), (y, x, h, w) in CLASP.items():
+        m, t = B[(o, s)][i][:2]; box = (slice(y, y+h), slice(x, x+w))
+        if (m[box] == 1).mean() < .8: continue          # the sheet changed: leave it
+        m[box] = 7; t[box] = 2; t[y+1, x+1:x+w-1] = 3
+_clasp()
+# QC17 (short-o4 walk frame 4, 'dark seam lines cut across the white sleeve'): a strip of the white shirt shows between
+# the sleeve's outline and the vest, so the outline reads as a seam inside one sleeve. The strip becomes vest
+BOX_RECLASS = {('short-o4', 'walk-side', 3): [(88, 54, 12, 2, 8, 3, 2),   # top, left, rows, columns, from, to, tone
+                                              (116, 33, 6, 1, 7, 3, 2), (120, 33, 2, 1, 1, 3, 2)]}  # (+ an orange-and-skin fleck on the vest's back edge)
+def _box_reclass():
+    for (o, s, i), boxes in BOX_RECLASS.items():
+        for y, x, h, w, a, b, tn in boxes:
+            m, t = B[(o, s)][i][:2]; box = (slice(y, y+h), slice(x, x+w)); k = m[box] == a
+            m[box][k] = b; t[box][k] = tn
+_box_reclass()
 # QC16 #33 (tall-o6): the tall sheets drew the o6 coat a tone lighter than every other o6 (tan, not maroon)
 TONE_DOWN = {'tall-o6': 3}
 def _tone_down():
@@ -318,6 +362,13 @@ def longer_legs(img, n):
         if best is None or cost < best[0]: best = (cost, y)
     ys = best[1]; out = img.copy()
     out[rows[0]-n:ys-n] = img[rows[0]:ys]; out[ys-n:ys] = img[ys-n:ys]
+    # QC17 (tall-t1 walk 1: a 2-px dark speck floating under the coat tail): the stretch can leave a cut-off scrap
+    from scipy import ndimage as ndi
+    a = out[..., 3] > 0; lab, k = ndi.label(a, structure=np.ones((3, 3)))
+    if k > 1:
+        sz = ndi.sum(a, lab, range(1, k+1))
+        for j, z in enumerate(sz):
+            if z <= 3*bodies.S**2: out[lab == j+1] = 0
     return out
 def get(c, s, i, breath=0, blink=False):
     k = CH[c]; d = VIEW[s][i]
@@ -331,7 +382,22 @@ def get(c, s, i, breath=0, blink=False):
     cell = B[(k['o'], s)][i]
     if k['o'].startswith('seat-') and s == 'stand' and d == 'side': cell = feet_up(cell, SEAT_FEET_UP*bodies.S)
     img = bodies.figure(cell, npx, H[k['head']], d, k['p'], k['eye'], sw, breath, blink, [P[s][i] for P in k.get('props', ()) if s in P])
-    return longer_legs(img, TALL_NECK*bodies.S) if tall else img
+    img = longer_legs(img, TALL_NECK*bodies.S) if tall else img
+    return _white_specks(img) if (k['o'], s, i) in WHITE_SPECK else img
+# QC17 (tall-o2 front: a 2-px white fleck on each shoulder edge): the composed figure lights a short run of the coat's
+# outline white. White specks of at most 2 art px take the darkest colour beside them (the outline they sit in)
+WHITE_SPECK = {('tall-o2', 'stand', 0)}
+def _white_specks(img):
+    from scipy import ndimage as ndi
+    out = img.copy(); w = (img[..., :3].min(-1) > 200) & (img[..., 3] > 0)
+    lab, n = ndi.label(w, structure=np.ones((3, 3)))
+    for j in range(1, n+1):
+        cj = lab == j
+        if cj.sum() > 2*bodies.S**2: continue
+        ring = ndi.binary_dilation(cj, np.ones((3, 3))) & ~cj & (img[..., 3] > 0) & ~w
+        if not ring.any(): continue
+        px = img[ring][:, :3]; out[cj, :3] = px[px.sum(1).argmin()]
+    return out
 def has(c, s): return (CH[c]['o'], s) in B
 def stand(c):
     return 'stand' if (CH[c]['o'], 'stand') in B else 'idle'
