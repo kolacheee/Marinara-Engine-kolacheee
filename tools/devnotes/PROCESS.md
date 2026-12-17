@@ -1,6 +1,6 @@
 # Processing dev notes
 
-Dev notes come from the in-game dev chat (F1 in a development build, or `window.__devchat.file()` from a
+Overworld playtests must file their findings this way (see `PLAYTEST.md`). Dev notes come from the in-game dev chat (F1 in a development build, or `window.__devchat.file()` from a
 playtesting agent). Each lives in `.devnotes/` at the repo root (or `$DEVNOTES_DIR`):
 
 - `<id>.json`: `note`, `by` (`player` or the agent's name), `status`, `state` (the game's moment, see below), `marks`, `fix`
