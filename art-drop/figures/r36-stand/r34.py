@@ -147,6 +147,122 @@ def _flat_streak():
             lt = (c[0] == k) & (c[1] >= 2)
             if lt.any(): c[1][lt & ~ndi.binary_opening(lt, np.ones((2*bodies.S, 2*bodies.S)))] = 1
 _flat_streak()
+FLAT_STREAK.update({('heavy-o9', 'stand'): 5, ('heavy-o9', 'walk-side'): 5})   # QC16 #14: the same streak on heavy-o9's boot
+_flat_streak()
+# QC16 #21 / #13 (o7 standard body, gnome-g2 walk): trouser blue (class 4) leaked into the boots, along the soles and outer
+# edges. In the boots (the body's lowest 12 art px, beside boot leather) it is leather, or outline where it meets the air
+BOOT_LEAK = ('o7', 'short-o7', 'gnome-g2')
+def _boot_leak():
+    from scipy import ndimage as ndi
+    for (o, s), cells in B.items():
+        if o not in BOOT_LEAK: continue
+        for c in cells:
+            m, t = c[0], c[1]; ys = np.nonzero(m.any(1))[0]
+            if not len(ys): continue
+            low = np.zeros(m.shape, bool); low[ys.max()-12*bodies.S:] = True
+            lk = low & (m == 4) & ndi.binary_dilation(m == 6, np.ones((3, 3)), iterations=bodies.S)
+            air = lk & ndi.binary_dilation(m == 0, np.ones((3, 3)))
+            m[air] = 9; t[air] = 0; m[lk & ~air] = 6; t[lk & ~air] = 1
+_boot_leak()
+# QC16 #3 (curvy-e2 walk, bare feet): the far foot's shading in frames 3 and 4 was read as the main cloth, so it came out
+# dark maroon while frames 1-2 show skin. Small cloth patches in the feet, ringed by skin and outline, are skin in shadow
+FOOT_SKIN = ('curvy-e2',)
+def _foot_skin():
+    from scipy import ndimage as ndi
+    S_ = bodies.S
+    for (o, s), cells in B.items():
+        if o not in FOOT_SKIN: continue
+        for c in cells:
+            m, t = c[0], c[1]; ys = np.nonzero(m.any(1))[0]
+            if not len(ys): continue
+            low = np.zeros(m.shape, bool); low[ys.max()-24*S_:] = True
+            lab, n = ndi.label(low & (m == 3), structure=np.ones((3, 3)))
+            for j in range(1, n+1):
+                cj = lab == j
+                if cj.sum() > 8*S_*S_: continue
+                v = m[ndi.binary_dilation(cj, np.ones((3, 3))) & ~cj]
+                if (v == 1).any() and np.isin(v, (0, 1, 9)).mean() > .8: m[cj] = 1; t[cj] = 0
+_foot_skin()
+# QC16 #22 (slim-e1): flecks of the coat's light shading were read as skin, so pale pink squares sat on the shoulder tops
+# and dotted the coat. A skin fleck of <= 3 art px with no other skin beside it takes the colour round it
+SKIN_FLECK = ('slim-e1',)
+def _skin_fleck():
+    from scipy import ndimage as ndi
+    S_ = bodies.S
+    for (o, s), cells in B.items():
+        if o not in SKIN_FLECK: continue
+        for c in cells:
+            m, t = c[0], c[1]; lab, n = ndi.label(m == 1, structure=np.ones((3, 3)))
+            for j in range(1, n+1):
+                cj = lab == j
+                if cj.sum() > 3*S_*S_: continue
+                ring = ndi.binary_dilation(cj, np.ones((3, 3))) & ~cj; v = m[ring]
+                if (v == 0).any() or not (v != 9).any(): continue
+                k = np.bincount(v[v != 9]).argmax(); m[cj] = k; t[cj] = int(np.median(t[ring & (m == k)]))
+_skin_fleck()
+# QC16 #22 again: the pale squares on slim-e1's shoulder tops are the coat's two top highlight tones, which come out
+# pink on this maroon coat. Cap the coat at its first highlight
+TONE_CAP = {'slim-e1': (3, 1)}
+# QC16 #3: curvy-e2's far foot in walk frames 3-4 is drawn all in the darkest skin tone, which reads maroon.
+# Feet drawn that dark take the next tone on their rim and the feet's usual tone inside
+FOOT_LIFT = ('curvy-e2',)
+# QC16 #30/#33: tall-o6 walk frame 2's coat was drawn a shade darker than frames 1, 3 and 4, so with the coat colour
+# matched to the stand it came out nearly black. Coats drawn almost all in the dark tone take the light tone inside
+COAT_LIFT = {('tall-o6', 'walk-side'): 3}
+def _lifts():
+    from scipy import ndimage as ndi
+    S_ = bodies.S
+    for (o, s), cells in B.items():
+        for c in cells:
+            m, t = c[0], c[1]
+            if o in TONE_CAP:
+                k, cap = TONE_CAP[o]; t[(m == k) & (t > cap)] = cap
+            if o in FOOT_LIFT:
+                ys = np.nonzero(m.any(1))[0]
+                if len(ys):
+                    low = np.zeros(m.shape, bool); low[ys.max()-24*S_:] = True
+                    lab, n = ndi.label(low & (m == 1), structure=np.ones((3, 3)))
+                    for j in range(1, n+1):
+                        cj = lab == j
+                        if cj.sum() < 6*S_*S_ or (t[cj] == 0).mean() < .6: continue
+                        inner = ndi.binary_erosion(cj, np.ones((2*S_+1, 2*S_+1)))
+                        t[cj & (t == 0)] = 1; t[inner] = 2     # the far foot's tones as frames 1-2 draw it
+            if (o, s) in COAT_LIFT:
+                k = COAT_LIFT[(o, s)]; cm = m == k
+                if cm.sum() and (t[cm] >= 1).mean() < .15:
+                    inner = ndi.binary_erosion(cm, np.ones((4*S_+1, 4*S_+1)))
+                    t[inner & (t == 0)] = 1
+_lifts()
+# QC16 #33 (tall-o6): the tall sheets drew the o6 coat a tone lighter than every other o6 (tan, not maroon)
+TONE_DOWN = {'tall-o6': 3}
+def _tone_down():
+    for (o, s), cells in B.items():
+        if o not in TONE_DOWN: continue
+        for c in cells:
+            cm = c[0] == TONE_DOWN[o]
+            if cm.any() and (c[1][cm] >= 2).mean() > .25: k = cm & (c[1] > 0); c[1][k] -= 1   # only frames drawn light
+_tone_down()
+# QC16 #27 / #29 / #35: a white speck inside the coat or on the neck, and 1-px holes between coat and leg. A white speck of
+# <= 3 art px ringed by one other colour takes it; a hole of <= 2 art px enclosed by the figure takes the colour round it
+SPECK_CELLS = {('tall-o2', 'stand', 0), ('tall-o2', 'walk-side', 3), ('tall-t1', 'stand', 0), ('tall-t1', 'stand', 1)}
+def _specks():
+    from scipy import ndimage as ndi
+    S_ = bodies.S
+    for o, s, i in SPECK_CELLS:
+        if (o, s) not in B: continue
+        m, t = B[(o, s)][i][0], B[(o, s)][i][1]
+        for cls_, lim, conn in ((8, 3, np.ones((3, 3))), (0, 2, None)):
+            lab, n = ndi.label(m == cls_, structure=conn)
+            for j in range(1, n+1):
+                c = lab == j
+                if c.sum() > lim*S_*S_: continue
+                ys, xs = np.nonzero(c)
+                if ys.min() == 0 or xs.min() == 0 or ys.max() == m.shape[0]-1 or xs.max() == m.shape[1]-1: continue
+                ring = ndi.binary_dilation(c, np.ones((3, 3))) & ~c; v = m[ring]
+                if (v == 0).any(): continue
+                if cls_ == 8 and (len(set(v.tolist()) - {9}) != 1 or (v == 8).any()): continue
+                k = np.bincount(v[v != 9] if (v != 9).any() else v).argmax(); m[c] = k; t[c] = int(np.median(t[ring & (m == k)]))
+_specks()
 # sweep r44 (gnome-g1 back walk): the image tool drew the waistcoat's back patches red and navy in the walk-back sheet only
 # (the stand back has two reds); navy reads as the trousers' cloth, a checkerboard. Above the belt that cloth is the vest's.
 VEST_RECLASS = {('gnome-g1', 'walk-back'): (4, 3)}
@@ -176,7 +292,7 @@ TALL_NECK = 2      # art px (pin r41 'taller bodies still have something weird g
                    # the shins grow by as much, so the figure keeps its height (earlier, pin r39: 'increase leg length instead')
 SHORT_NECK = 2     # art px (same pin, short bodies): the neck read ~2 art px long there too: the head sits this much lower (no leg change)
 NECK_DROP = {'curvy-e2': 2}  # art px (pin r43 'giraffe neck'): the elf robe's steep shoulders and low bow leave a long bare neck: head sits lower, all views
-SIDE_DROP = {'slim-o5': 2}   # art px (pins r41 on slim-o5, 'neck/chest area STILL looks messed up'): in profile the slim robe starts
+SIDE_DROP = {'slim-o5': 2, 'gnome-g1': 2, 'slim-o1': 2}   # QC16 #12 / #24: gnome-g1 and slim-o1 profile necks long too   # art px (pins r41 on slim-o5, 'neck/chest area STILL looks messed up'): in profile the slim robe starts
                    # ~2 art px lower under the jaw than the standard o5's, a long bare neck with a pale band at its base: head lower there
 SEAT_SIDE_DROP = {'seat-o3': 5, 'seat-o4': 4} # art px (pins r41 'wheelchair users necks are weird'): seated SIDE views showed several art px more bare neck
                    # than standing (the drawn seated collars sit lower than the guide's shoulders in profile): the head sits this much lower there
@@ -193,7 +309,14 @@ def longer_legs(img, n):
     """stretch the shins by n px: everything above mid-shin moves up n px, the band just above mid-shin is drawn twice"""
     rows = np.nonzero(img[..., 3].any(1))[0]
     if not len(rows) or rows[0] < n: return img
-    ys = rows[-1]-12*bodies.S; out = img.copy()
+    # QC16 (tall-o2 hem, tall-o6 / tall-t1 far boot: 1-px comb teeth, a loose fragment): a band at a fixed height cut
+    # through slanted hems and lifted feet, so their edges stepped. The band goes where the rows are most alike
+    # (straight shins), between the ankles and the knees
+    a = img[..., 3] > 0; best = None
+    for y in range(rows[-1]-22*bodies.S, rows[-1]-5*bodies.S):
+        cost = int((np.any(img[y-1] != img[y-n-1], -1) & (a[y-1] | a[y-n-1])).sum())
+        if best is None or cost < best[0]: best = (cost, y)
+    ys = best[1]; out = img.copy()
     out[rows[0]-n:ys-n] = img[rows[0]:ys]; out[ys-n:ys] = img[ys-n:ys]
     return out
 def get(c, s, i, breath=0, blink=False):

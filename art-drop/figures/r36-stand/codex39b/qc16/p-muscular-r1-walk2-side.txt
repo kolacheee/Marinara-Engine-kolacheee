@@ -1,0 +1,13 @@
+Use case: precise-object-edit. EDIT IMAGE in/muscular-r1-walk2-side.png (four right-facing walk frames, frames 1-4 left to right, muscular body in a fur-trimmed coat). Style only: in/style-ref-r26.png. CHANGE ONLY frames 2 and 4: at the front edge of the torso, chest to belly, skin-coloured bumps (the far arm and hand) poke out past the coat outline and read as lumps. In these passing frames the far arm hangs behind the body: remove those skin bumps and continue the coat's front outline smoothly there. Frames 1 and 3, the near arm and everything else stay pixel-identical.
+
+PIXEL MEDIUM (unchanged from the original): hard-edged aligned 8x8 image-pixel blocks, one art pixel = one solid 8x8 block, broad flat colour clusters, near-black #24161f outlines and darkest creases, no antialiasing, blur, gradients, dithering or texture noise. Coded palette only:
+main RED: #6a1414 #a82424 #d84040 #f08080
+second BLUE: #14246a #2440a8 #4068d8 #88a8f0
+accent GREEN: #145a1c #249838 #40c858 #90e8a0
+leather CYAN: #0c4a52 #168a96 #30bcc8 #88e0e8
+metal YELLOW: #6a5a0c #b09818 #e0c830 #f8ec90
+white cloth: #8a8a94 #b8b8c0 #dcdce0 #f8f8f8
+outline #24161f; skin only the guide's own skin colours; background flat exact #FF00FF.
+Keep the exact 1536x1024 canvas, every figure's position, pose, scale, bald head and neck, hands and feet, and every part not named below exactly as in the edit target. Nothing cut off at the cell edges. No labels, ground, shadows or borders.
+
+The palette above is the coded palette of these sheets; where the edit target uses other colours for an outfit, match the edit target's own colours instead. Save the single edited image, raw and unchanged, as out/muscular-r1-walk2-side.png (relative to this folder). Use the built-in image edit tool exactly once. Work only inside this folder. Then stop.

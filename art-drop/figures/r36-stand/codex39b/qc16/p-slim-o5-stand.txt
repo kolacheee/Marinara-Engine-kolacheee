@@ -1,0 +1,13 @@
+Use case: precise-object-edit. EDIT IMAGE in/slim-o5-stand.png (robe outfit: front, side and back views, left to right). Reference: in/slim-o5-walk2-side.png shows the side view's brown rope belt tied at the waist with two hanging cords and tassels. Style only: in/style-ref-r26.png. CHANGE ONLY the SIDE view (middle figure): it has no belt. Add the same rope belt round the waist with the knot and the two hanging tassel cords, the same colours, size and place as in the walk-side frames and as the front view shows. Front and back views stay pixel-identical.
+
+PIXEL MEDIUM (unchanged from the original): hard-edged aligned 8x8 image-pixel blocks, one art pixel = one solid 8x8 block, broad flat colour clusters, near-black #24161f outlines and darkest creases, no antialiasing, blur, gradients, dithering or texture noise. Coded palette only:
+main RED: #6a1414 #a82424 #d84040 #f08080
+second BLUE: #14246a #2440a8 #4068d8 #88a8f0
+accent GREEN: #145a1c #249838 #40c858 #90e8a0
+leather CYAN: #0c4a52 #168a96 #30bcc8 #88e0e8
+metal YELLOW: #6a5a0c #b09818 #e0c830 #f8ec90
+white cloth: #8a8a94 #b8b8c0 #dcdce0 #f8f8f8
+outline #24161f; skin only the guide's own skin colours; background flat exact #FF00FF.
+Keep the exact 1536x1024 canvas, every figure's position, pose, scale, bald head and neck, hands and feet, and every part not named below exactly as in the edit target. Nothing cut off at the cell edges. No labels, ground, shadows or borders.
+
+The palette above is the coded palette of these sheets; where the edit target uses other colours for an outfit, match the edit target's own colours instead. Save the single edited image, raw and unchanged, as out/slim-o5-stand.png (relative to this folder). Use the built-in image edit tool exactly once. Work only inside this folder. Then stop.
