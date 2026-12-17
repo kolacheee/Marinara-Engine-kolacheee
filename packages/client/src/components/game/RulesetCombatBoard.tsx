@@ -639,11 +639,11 @@ export function RulesetCombatBoard({
               // Tipped back, the board is seen shorter than it is: it may take more of the room's height.
               width:
                 scrolls && view3d
-                  ? `max(${grid.width} * 1.75rem, min(82cqw, calc(100cqh * ${grid.width} / ${grid.height} * 1.3)))`
+                  ? `max(${grid.width} * 1.75rem, min(82cqw, calc(100cqh * ${grid.width} / ${grid.height} * 1.15)))`
                   : scrolls
                     ? `max(${grid.width} * 1.75rem, min(100cqw, calc(100cqh * ${grid.width} / ${grid.height})))`
                     : view3d
-                      ? `min(82cqw, calc(100cqh * ${grid.width} / ${grid.height} * 1.3))`
+                      ? `min(82cqw, calc(100cqh * ${grid.width} / ${grid.height} * 1.15))`
                       : `min(100cqw, calc(100cqh * ${grid.width} / ${grid.height}))`,
               ...(view3d && { transform: `rotateX(${BOARD3D_TILT}deg)`, transformStyle: "preserve-3d" as const }),
             }}

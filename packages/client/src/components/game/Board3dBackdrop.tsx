@@ -9,7 +9,7 @@ import type { Board3dApi, Board3dCell } from "../../lib/board3d/scene";
 
 /** Mirrors lib/board3d (kept here so the board's own bundle does not pull in three.js). */
 export const BOARD3D_LIFT = 0.32;
-export const BOARD3D_TILT = 50;
+export const BOARD3D_TILT = 34;
 /** Where a fight is fought, for the board's look (given by the game screen): the dungeon the party is in (its
  *  set: the board is that dungeon's own walls, floor and props), else whether the party is in a town. */
 export interface BoardPlace {

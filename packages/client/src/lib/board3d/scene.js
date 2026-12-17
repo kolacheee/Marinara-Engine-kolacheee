@@ -8,6 +8,11 @@
 // ──────────────────────────────────────────────
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { build, tex, preloadGLB } from '../hd2d/models.js';
 import { owTex, owBase, lump, SET_PROPS } from '../dungeon3d/props.js';
 import { dungeonLook } from '../dungeon3d/scene.js';
@@ -15,7 +20,7 @@ import { dungeonLook } from '../dungeon3d/scene.js';
 /** How high one level of raised ground stands, in cells (the board's squares are lifted the same). */
 export const BOARD3D_LIFT = .32;
 /** How far the board is tipped back from flat (degrees). */
-export const BOARD3D_TILT = 50;
+export const BOARD3D_TILT = 34;
 
 let atlasP = null;
 function groundLayer(name) {
@@ -32,7 +37,7 @@ const LOOKS = {
   forest: { ground: G('forestfloor@summer'), ruin: G('rubbleground'), rock: O('space/rock_a'), wall: H('ashlar'), water: 0x2a5a70, growth: 'tree', side: G('rock') },
   plains: { ground: G('meadow@summer'), ruin: H('m/cobble'), rock: O('space/rock_a'), wall: H('ashlar'), water: 0x2a6a90, growth: 'tree', side: G('rock') },
   mountains: { ground: G('hillgrass@summer'), ruin: G('scree'), rock: O('space/rock_a'), wall: H('ashlar'), water: 0x2a6a90, growth: 'pine', side: G('rock') },
-  swamp: { ground: G('marsh@summer'), ruin: G('mud'), rock: O('space/rock_a'), wall: H('brick_a'), water: 0x3a4a28, growth: 'tree', side: G('mud') },
+  swamp: { ground: G('marsh@summer'), ruin: G('mud'), rock: O('space/rock_a'), wall: H('brick_a'), water: 0x5a7a50, growth: 'tree', side: G('mud') },
   desert: { ground: G('sand'), ruin: G('cracked'), rock: O('space/rock_a'), wall: H('ashlar'), water: 0x2a8090, growth: 'scrub', side: G('sand'), tint: 0xf0e0c0 },
   snow: { ground: G('snow'), ruin: G('scree'), rock: O('space/rock_a'), wall: H('ashlar'), water: 0x4a7a98, growth: 'pine', side: G('rock'), snow: true },
   water: { ground: G('sand'), ruin: G('shingle'), rock: O('space/rock_a'), wall: H('ashlar'), water: 0x2a7aa0, growth: 'tree', side: G('sand') },
@@ -64,13 +69,30 @@ const SET_COVER = {
   cave_crystal: { light: [0, 1, 2], heavy: [3, 4, 0, 1], solid: [0, 1] },
   cave_lava: { light: [1, 2, 6], heavy: [0, 3], solid: [0] },
   dungeon_crypt: { light: [1, 6, 3, 7], heavy: [0, 0, 1], solid: [7, 0] },
-  dungeon_sewer: { light: [4, 7, 6], heavy: [1, 2, 4], solid: [1] },
+  dungeon_sewer: { light: [4, 7, 6], heavy: [2, 4, 7], solid: null },
   dungeon_temple: { light: [3, 4, 7], heavy: [0, 1], solid: null },
   station_corridor: { light: [3, 4, 1], heavy: [7, 0, 1], solid: [7, 4] },
   station_lab: { light: [1, 2, 3, 7], heavy: [4, 1, 3], solid: [0, 6] },
   station_engine: { light: [3, 4, 6], heavy: [1, 7, 2], solid: [0] },
   station_hydro: { light: [0, 3, 6], heavy: [0, 1, 7], solid: [1, 2] },
 };
+/** A battlefield's mood: the dark it fades into, the colour grade's shadow and highlight tints, what drifts in the air. */
+const MOOD = {
+  default: { bg: 0x10141a, lo: [.9, .95, 1.08], hi: [1.05, 1.0, .92], air: 'dust' },
+  forest: { bg: 0x0c140e, lo: [.86, .98, 1.0], hi: [1.04, 1.02, .9], air: 'spores' },
+  swamp: { bg: 0x0e130c, lo: [.86, .96, .92], hi: [.98, 1.02, .88], air: 'spores' },
+  snow: { bg: 0x141a24, lo: [.88, .94, 1.12], hi: [.98, 1.0, 1.06], air: 'snow' },
+  mountains: { bg: 0x12161c, lo: [.88, .94, 1.08], hi: [1.02, 1.0, .96], air: 'dust' },
+  desert: { bg: 0x1a140c, lo: [.96, .92, 1.0], hi: [1.08, 1.0, .86], air: 'dust' },
+  wasteland: { bg: 0x16130e, lo: [.94, .92, .96], hi: [1.06, .98, .86], air: 'dust' },
+  volcanic: { bg: 0x160a06, lo: [.96, .86, .9], hi: [1.1, .96, .84], air: 'embers' },
+  cave: { bg: 0x06080a, lo: [.86, .92, 1.1], hi: [1.06, 1.0, .9], air: 'dust' },
+  dungeon: { bg: 0x08070a, lo: [.86, .9, 1.1], hi: [1.08, .98, .86], air: 'dust' },
+  spaceship: { bg: 0x080a10, lo: [.86, .94, 1.12], hi: [1.0, 1.02, 1.04], air: 'motes' },
+  city: { bg: 0x12100e, lo: [.9, .94, 1.06], hi: [1.06, 1.0, .9], air: 'dust' },
+};
+const AIR = { dust: { n: 120, c: 0xfff0d0, s: .05, v: [0, 0, .04], o: .5 }, spores: { n: 140, c: 0xd8ff90, s: .05, v: [0, 0, .06], o: .7 }, snow: { n: 260, c: 0xffffff, s: .07, v: [.12, 0, -.5], o: .85 },
+  embers: { n: 160, c: 0xff8a30, s: .06, v: [0, 0, .45], o: .9 }, motes: { n: 100, c: 0xa8e0ff, s: .04, v: [0, 0, .03], o: .6 } };
 const hash = (x, y, k = 0) => { const v = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
 /**
@@ -83,7 +105,7 @@ export async function mountBoard3d(host, opts = {}) {
   await preloadGLB(['tree_1', 'tree_2', 'tree_3', 'column']);
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
   renderer.setPixelRatio(Math.min(2, globalThis.devicePixelRatio || 1)); renderer.shadowMap.enabled = !opts.low; renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.setClearColor(0x000000, 1);
   const el = renderer.domElement; Object.assign(el.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', pointerEvents: 'none' }); el.setAttribute('data-board3d-canvas', '');
   host.appendChild(el);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 10000);
@@ -91,7 +113,26 @@ export async function mountBoard3d(host, opts = {}) {
   const hemi = new THREE.HemisphereLight(0xdfe8ff, 0x3a3028, 1.6); hemi.position.set(0, 0, 1); scene.add(hemi);   // board space is z-up
   const sun = new THREE.DirectionalLight(0xfff0d8, 2.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0005; sun.shadow.normalBias = .02;
   root.add(sun); root.add(sun.target);
-  let built = null, L = null, disposed = false;
+  let built = null, L = null, disposed = false, air = null;
+  // the HD-2D finish: bloom on what glows, a tilt-shift blur away from the board's band, a vignette and a colour grade
+  // (off on low-end devices, which draw the scene plainly)
+  const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
+  let composer = null, tilts = [], grade = null, bloom = null;
+  if (!opts.low) {
+    composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam));
+    bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .32, .45, .86); composer.addPass(bloom);
+    const tilt = (dir) => new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(1, 1) }, dir: { value: dir }, focus: { value: .5 }, band: { value: .3 }, amount: { value: 2.4 } }, vertexShader: vs,
+      fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 res; uniform vec2 dir; uniform float focus, band, amount; varying vec2 vUv;
+      void main(){ float dy = vUv.y - focus; float d = max(0., abs(dy) - band) / (0.5 - band); float r = amount * d * d;
+        vec4 c = vec4(0.); float tw = 0.; for (int i=-6;i<=6;i++){ float w = exp(-float(i*i)/18.); c += texture2D(tDiffuse, vUv + dir * float(i) * r / res) * w; tw += w; } gl_FragColor = c / tw; }` });
+    tilts = [tilt(new THREE.Vector2(1, 0)), tilt(new THREE.Vector2(0, 1))]; tilts.forEach((p) => composer.addPass(p));
+    composer.addPass(new OutputPass());
+    grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, lo: { value: new THREE.Vector3(.9, .95, 1.08) }, hi: { value: new THREE.Vector3(1.05, 1, .92) } }, vertexShader: vs,
+      fragmentShader: `uniform sampler2D tDiffuse; uniform vec3 lo, hi; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114));
+        c = mix(c, c * lo, 1. - smoothstep(.0, .45, l)); c = mix(c, c * hi, smoothstep(.5, 1., l)); c = (c - .5) * 1.07 + .5;
+        vec2 p = vUv - .5; float v = smoothstep(.85, .3, length(p * vec2(1.0, 1.2))); gl_FragColor = vec4(clamp(c * mix(.62, 1., v), 0., 1.), 1.); }` });
+    composer.addPass(grade);
+  }
 
   const build3d = (b) => {
     if (built) { root.remove(built); built.traverse((o) => o.geometry?.dispose?.()); }
@@ -122,7 +163,7 @@ export async function mountBoard3d(host, opts = {}) {
       const nz = (dx, dy) => { const n = C(c.x + dx, c.y + dy); return !n || n.outside ? BASE : top(n); };
       side(x0, y1, x1, y1, z, nz(0, -1), 0, 1); side(x0, y0, x1, y0, z, nz(0, 1), 0, -1); side(x0, y0, x0, y1, z, nz(-1, 0), -1, 0); side(x1, y0, x1, y1, z, nz(1, 0), 1, 0); }
     const tint = look.tint || 0xffffff;
-    const TOP = { ground: mat(look.ground(), { color: tint }), ruin: mat(look.ruin(), D ? { color: new THREE.Color(D.floorTint).multiplyScalar(.85) } : {}), rocky: mat(look.ground(), { color: 0xb8b0a8 }), bed: mat(look.ground(), { color: 0x5a5048 }) };
+    const TOP = { ground: mat(look.ground(), { color: tint }), ruin: mat(look.ruin(), D ? { color: new THREE.Color(D.floorTint).multiplyScalar(.85) } : {}), rocky: mat(look.ground(), { color: 0xb8b0a8 }), bed: mat(look.ground(), { color: 0x9a8a78 }) };
     for (const [k, list] of Object.entries(tops)) { const m = new THREE.Mesh(mergeGeometries(list), TOP[k]); m.receiveShadow = true; g.add(m); }
     if (sides.length) { const m = new THREE.Mesh(mergeGeometries(sides), mat(look.side(), { color: 0xa09088 })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
     // water: one sheet over the wet cells, a little under the ground; lava glows
@@ -130,7 +171,7 @@ export async function mountBoard3d(host, opts = {}) {
     if (wet.length) { const wm = look.lava
         ? new THREE.MeshStandardMaterial({ map: owTex('space/lava'), emissiveMap: owTex('space/lava_e'), emissive: new THREE.Color(0xff7a20), emissiveIntensity: 1.5, roughness: .8 })
         : new THREE.MeshStandardMaterial({ map: tex('m/water'), color: look.water, roughness: .08, metalness: .2, transparent: true, opacity: .85,
-            ...(look.glow ? { emissive: new THREE.Color(look.water), emissiveIntensity: look.glow * .8 } : {}) });
+            emissive: new THREE.Color(look.water), emissiveIntensity: look.glow ? look.glow * .8 : .45 });   // a pool reads as water, never as a hole
       const m = new THREE.Mesh(mergeGeometries(wet.map((c) => quad(c.x - W / 2, H / 2 - c.y - 1, c.x - W / 2 + 1, H / 2 - c.y, -.05, 2))), wm); m.receiveShadow = true; g.add(m); built.water = m; }
     // what stands on a cell, in a group per cell laid in board space (models are y-up: stood upright by a turn about x)
     const stand = (o, c, s = 1) => { const p = new THREE.Group(); p.rotation.x = Math.PI / 2; p.position.set(cx(c.x), cy(c.y), top(c)); o.scale.multiplyScalar(s); p.add(o); g.add(p);
@@ -215,9 +256,56 @@ export async function mountBoard3d(host, opts = {}) {
         for (const [x, z] of [[-.32, -.3], [.32, .25]]) { const rb = build('rubble', Math.floor(r(70 + x * 10) * 9)); if (rb) { rb.scale.setScalar(.32); rb.position.set(x, 0, z); o.add(rb); } }
         stand(o, c);
       } }
+    // ---------- the place round the board: its ground carried on past the edge and darkening away, with what stands
+    // there (a wood's edge, the room's walls, the street's houses), so the board is a patch of a place, not a slab in the dark
+    { const A = 5, X0 = -W / 2 - A, X1 = W / 2 + A, Y0 = -H / 2 - A, Y1 = H / 2 + A;
+      const ap = new THREE.PlaneGeometry(X1 - X0, Y1 - Y0, (W + 2 * A) * 2, (H + 2 * A) * 2); ap.translate(0, 0, BASE - .02);
+      const p = ap.attributes.position, uv = ap.attributes.uv, col = new Float32Array(p.count * 3);
+      for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k); uv.setXY(k, x / 4, y / 4);
+        const d = Math.max(Math.abs(x) - W / 2, Math.abs(y) - H / 2, 0), f = Math.max(0, 1 - d / A), v = .12 + .58 * f * f; col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v; }
+      ap.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const am = mat(look.ground(), { color: tint, vertexColors: true }), apron = new THREE.Mesh(ap, am); apron.receiveShadow = true; g.add(apron);
+      const out = (x, y) => ({ x, y, height: BASE / BOARD3D_LIFT, terrain: 'plains' });   // a spot off the board, on the apron
+      const ring = (fn, step = 1, sides = true) => { for (let x = -2; x < W + 2; x += step) for (const y of [-1, -2]) fn(out(x, y), x * 7 + y);
+        if (sides) for (let y = 0; y < H; y += step) for (const x of [-1, -2, W, W + 1]) fn(out(x, y), x * 13 + y * 3); };
+      const indoor = !!D || look.indoor;
+      if (town) ring((c, k) => { if (c.y === -2 || c.x === -2 || c.x === W + 1 || hash(c.x, c.y, 5) < .55) house(c, (q) => hash(c.x, c.y, q + k)); }, 1);
+      else if (D?.cave || b.environment === 'cave') ring((c) => { const o = new THREE.Group(), rr = (() => { let k = 0; return () => hash(c.x, c.y, ++k); })(); lump(.55, rockM, o, 0, .5, 0, rr, 2.6 + hash(c.x, c.y, 9)); stand(o, c); });
+      else if (indoor) { const wh = 2.4, back = new THREE.Mesh(new THREE.BoxGeometry(W + 2, wh, 1), wallM); const sideW = (sx) => new THREE.Mesh(new THREE.BoxGeometry(1, wh * .6, H + 1), wallM);
+        for (const [m, x, y, h] of [[back, 0, H / 2 + .5, wh], [sideW(-1), -W / 2 - .5, .5 - .5, wh * .6], [sideW(1), W / 2 + .5, 0, wh * .6]]) {
+          const uvq = m.geometry.attributes.uv; for (let k = 0; k < uvq.count; k++) uvq.setXY(k, uvq.getX(k) * (W + 2) / 2, uvq.getY(k) * h / 2);
+          const w = new THREE.Group(); w.rotation.x = Math.PI / 2; w.position.set(x, y, BASE); m.position.y = h / 2; w.add(m); m.castShadow = m.receiveShadow = true;
+          if (capM) { const cap = new THREE.Mesh(new THREE.BoxGeometry(m.geometry.parameters.width + .02, .08, m.geometry.parameters.depth + .02), capM); cap.position.y = h + .04; w.add(cap); }
+          g.add(w); } }
+      else if (b.environment === 'mountains' || b.environment === 'volcanic') ring((c) => { const h = hash(c.x, c.y, 3); if (h < .6) { const o = new THREE.Group(), rr = (() => { let k = 0; return () => hash(c.x, c.y, ++k); })();
+          const far = c.y === -2 || c.x === -2 || c.x === W + 1; lump(far ? .6 : .38, rockM, o, 0, far ? .5 : .25, 0, rr, far ? 2.2 + h * 1.6 : 1 + h); stand(o, c); }
+        else if (h < .75 && b.environment === 'mountains') { const t = build('tree', Math.floor(hash(c.x, c.y, 4) * 9)); if (t) stand(t, c, .7 + hash(c.x, c.y, 6) * .4); } });
+      else if (look.growth === 'tree' || look.growth === 'pine') { const tint = look.snow ? 0xf2f4fa : b.environment === 'swamp' ? 0x6a7048 : null;
+        ring((c, k) => { const h = hash(c.x, c.y, 3), edge = c.y === -1 || c.x === -1 || c.x === W;
+          if (b.environment === 'ruins' && h < .3) { const hh = .4 + hash(c.x, c.y, 9) * 1.1, m = new THREE.Mesh(new THREE.BoxGeometry(.9, hh, .35), wallM); m.position.y = hh / 2; const o = new THREE.Group(); o.add(m); o.rotation.y = hash(c.x, c.y, 10) < .5 ? 0 : Math.PI / 2; stand(o, c); return; }
+          if (h < (edge ? .5 : .82)) { const t = build('tree', Math.floor(hash(c.x, c.y, 4) * 9)); if (!t) return;
+            if (tint) t.traverse((m) => { if (!m.isMesh || !m.material) return; const n = m.material.map?.__name || ''; m.material = m.material.clone();   // snow on the leaves, a swamp's sickly green
+              if (look.snow && /leaves|leafcard/.test(n) && !/snow/.test(n)) { const sn = tex((n.startsWith('m/') ? '' : 'm/') + n.replace(/(_autumn|_gold)?$/, '_snow')); m.material.map = sn; }
+              else if (!look.snow) { const hsl = {}; m.material.color.getHSL(hsl); if (/leaves|leafcard/.test(n) || (hsl.h > .15 && hsl.h < .45)) m.material.color.lerp(new THREE.Color(tint), .45); } });
+            const s2 = .75 + hash(c.x, c.y, 6) * .6; stand(t, c, s2).position.x += (hash(c.x, c.y, 7) - .5) * .6; }
+          else if (h < .95 && b.environment !== 'snow') { const tf = build('tufts', 10, .9, .9, Math.floor(hash(c.x, c.y, 8) * 99)); if (tf) stand(tf, c); } }); }
+      else ring((c) => { if (hash(c.x, c.y, 3) < .3) { const o = new THREE.Group(), rr = (() => { let k = 0; return () => hash(c.x, c.y, ++k); })(); lump(.3, rockM, o, 0, .18, 0, rr, .9 + hash(c.x, c.y, 8)); stand(o, c); } });
+    }
+    // the mood: what the board fades into, the grade, what drifts in the air over it
+    const moodKey = town ? 'city' : D ? (D.cave ? 'cave' : D.station ? 'spaceship' : 'dungeon') : b.environment;
+    const mood = MOOD[moodKey] || MOOD.default; scene.background = new THREE.Color(mood.bg);
+    if (grade) { grade.uniforms.lo.value.set(...mood.lo); grade.uniforms.hi.value.set(...mood.hi); }
+    { const kind = D?.lava ? 'embers' : D?.cave && D.liquidGlow ? 'motes' : mood.air, A2 = AIR[kind], n = opts.low ? 0 : A2.n;
+      if (n) { const pos = new Float32Array(n * 3), ph = new Float32Array(n), hx = W / 2 + 3, hy = H / 2 + 3, topZ = 3.5;
+        for (let k = 0; k < n; k++) { pos[k * 3] = (Math.random() * 2 - 1) * hx; pos[k * 3 + 1] = (Math.random() * 2 - 1) * hy; pos[k * 3 + 2] = Math.random() * topZ; ph[k] = Math.random() * 6.3; }
+        const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        air = new THREE.Points(pg, new THREE.PointsMaterial({ color: A2.c, size: A2.s * 60 * renderer.getPixelRatio(), transparent: true, opacity: A2.o, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: false }));
+        air.userData = { v: A2.v, ph, hx, top: topZ }; g.add(air); } else air = null; }
     // light: daylight outdoors, a dim cool cellar light indoors
     hemi.intensity = look.dark ? 1.7 : look.indoor ? 1.5 : 1.7; sun.intensity = look.dark ? 2 : 2.6; sun.color.set(look.dark ? 0xb8c4ff : 0xfff0d8);
     hemi.color.set(0xdfe8ff); hemi.groundColor.set(0x3a3028);
+    if (look.snow) { hemi.intensity = 1.15; sun.intensity = 2.0; }   // snow is white enough: full light blows it out under the bloom
+    if (bloom) bloom.threshold = look.snow ? .95 : .86;
     if (D) { hemi.color.set(D.amb[0]); hemi.groundColor.set(D.amb[1]); hemi.intensity = Math.max(2.2, D.amb[2] * 2.6); sun.color.set(new THREE.Color(D.lamp).lerp(new THREE.Color(0xffffff), .5)); sun.intensity = 3;
       // the set's own lamp light pooled over the middle of the board, and a glow off each run of lava or glowing water
       const key = new THREE.PointLight(D.lamp, 3.5 * Math.max(W, H) / 8, Math.max(W, H) * 1.2, 1.2); key.position.set(-W * .1, -H * .15, 3.2); g.add(key);
@@ -229,16 +317,20 @@ export async function mountBoard3d(host, opts = {}) {
   // the camera that sees the room as the CSS perspective does: 1 unit = 1 css px at the screen plane, the room's middle
   // at the origin; the board's group sits at its middle, tipped back by the tilt, scaled by the square's size
   const layout = (l) => { L = l; const { roomW, roomH, perspective: P } = l;
-    renderer.setSize(roomW, roomH, false); cam.aspect = roomW / roomH; cam.fov = 2 * Math.atan(roomH / 2 / P) * 180 / Math.PI; cam.near = P / 20; cam.far = P * 6;
+    renderer.setSize(roomW, roomH, false); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(roomW, roomH); tilts.forEach((t) => t.uniforms.res.value.set(roomW, roomH)); } cam.aspect = roomW / roomH; cam.fov = 2 * Math.atan(roomH / 2 / P) * 180 / Math.PI; cam.near = P / 20; cam.far = P * 6;
     cam.position.set(0, 0, P); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
     root.position.set(l.cx - roomW / 2, roomH / 2 - l.cy, 0); root.rotation.set(-l.tilt * Math.PI / 180, 0, 0); root.scale.setScalar(l.size); };
   let raf = 0, clock = 0, last = performance.now();
   const frame = (now) => { raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
-    if (!L || !built) return; if (built.water?.material.map) built.water.material.map.offset.set(clock * .02, clock * .013); renderer.render(scene, cam); };
+    if (!L || !built) return; if (built.water?.material.map) built.water.material.map.offset.set(clock * .02, clock * .013);
+    if (air) { const P = air.geometry.attributes.position, a = air.userData, v = a.v; for (let k = 0; k < P.count; k++) { const ph = a.ph[k];
+        let x = P.getX(k) + (v[0] + Math.sin(clock * .7 + ph) * .08) * dt, y = P.getY(k) + (v[1] + Math.cos(clock * .6 + ph) * .08) * dt, z = P.getZ(k) + v[2] * dt;
+        if (z > a.top) z = 0; if (z < 0) z = a.top; if (x > a.hx) x = -a.hx; if (x < -a.hx) x = a.hx; P.setXYZ(k, x, y, z); } P.needsUpdate = true; }
+    if (composer) composer.render(dt); else renderer.render(scene, cam); };
   raf = requestAnimationFrame(frame);
   return {
     layout,
     update: (b) => { if (!disposed) build3d(b); },
-    dispose: () => { disposed = true; cancelAnimationFrame(raf); if (built) built.traverse((o) => o.geometry?.dispose?.()); renderer.dispose(); el.remove(); },
+    dispose: () => { disposed = true; cancelAnimationFrame(raf); composer?.dispose?.(); if (built) built.traverse((o) => o.geometry?.dispose?.()); renderer.dispose(); el.remove(); },
   };
 }
