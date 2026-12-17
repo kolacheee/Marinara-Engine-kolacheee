@@ -400,9 +400,9 @@ function buildWorld(spec, day, season, arriveAt) {
   const aleLots = new Set(lots.filter((L) => L !== innLot && !dropLot.has(L.id) && ['common', 'poor', 'craft'].includes(L.dist) && L.street !== 'square').map((L) => [rA(), L]).sort((a, b) => a[0] - b[0]).slice(0, aleN).map((q) => q[1].id));
   // the setting's structures take a few plain lots of their own (a water tower, a mast, a pagoda), spread over the town, off the square and main street
   const SITES = []; if (XK) { const rT = rngOf(seed * 13 + 4441), want = 1 + (P.rank | 0), mine = new Set([...(CH?.owned || [])]);
-    const cands = lots.filter((L) => L !== innLot && !dropLot.has(L.id) && !aleLots.has(L.id) && !mine.has(L.plot ?? L.id) && L.w >= 2 && L.d >= 2 && L.w * L.d >= 6 && L.street !== 'square' && L.street !== 'main' && ['ware', 'poor', 'cottage', 'common', 'craft'].includes(L.dist) && L.y + L.d < MH - 4)
-      .map((L) => [rT() * 6 + (sq ? Math.abs(Math.hypot(L.x + L.w / 2 - (sq.x0 + sq.x1) / 2, L.y + L.d / 2 - (sq.y0 + sq.y1) / 2) - 9) : 0), L]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);   // near the square (about nine cells out) where the party sees them
-    for (const L of cands) { if (SITES.length >= want) break; if (SITES.some((o) => Math.hypot(o.x - L.x, o.y - L.y) < 12)) continue; SITES.push(L); } }
+    const cands = lots.filter((L) => L !== innLot && !dropLot.has(L.id) && !aleLots.has(L.id) && !mine.has(L.plot ?? L.id) && L.w >= 2 && L.d >= 2 && L.street !== 'square' && L.street !== 'main' && L.dist !== 'church' && L.y + L.d < MH - 4)
+      .map((L) => [rT() * 3 + Math.abs(Math.hypot(L.x + L.w / 2 - (P.mx + 1), L.y + L.d / 2 - P.ey) - 9), L]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);   // near the square (about nine cells out) where the party sees them
+    for (const L of cands) { if (SITES.length >= want) break; if (SITES.some((o) => Math.hypot(o.x - L.x, o.y - L.y) < 8)) continue; SITES.push(L); } }
   const siteIds = new Set(SITES.map((L) => L.id));
   for (const L of lots) {
     if (dropLot.has(L.id) || siteIds.has(L.id)) continue;
@@ -1333,6 +1333,10 @@ function buildWorld(spec, day, season, arriveAt) {
       });
       Bk.setLift(null); solids.push([x + .1, y + .1, x + n - .1, y + n - .1]); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) blockedCell.add(I(x + i, y + j)); placed.push([cx, cz, kind]); };
     let ki = 0; for (const L of SITES) { let kind = KINDS[ki % KINDS.length]; if (kind === 'arcology' && L.y > MH * .45) kind = 'holo'; const n = Math.min(4, L.w, L.d); build1(kind, L.x + Math.floor((L.w - n) / 2), L.y + Math.floor((L.d - n) / 2), n); ki++; }
+    { const sk = { cyber: 'holo', space: 'greenhouse', eastern: 'pavilion', scrap: 'windpump' }[XK.name];   // one on the square itself, where every visit sees it
+      if (sk) { const n = 3, okSq = (x, y) => { for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) if (at(x + i, y + j) !== 'square') return false; return !solids.some(([a, b, c, d]) => a < x + n + .5 && c > x - .5 && b < y + n + .5 && d > y - .5) && !nearDoor(x + n / 2, y + n / 2, 2.2); };
+        let best = null, bd = 1e9; for (let y = 1; y < MH - 4; y++) for (let x = 1; x < MW - 4; x++) if (okSq(x, y)) { const d = Math.abs(Math.hypot(x + 1.5 - (P.mx + 1), y + 1.5 - P.ey) - 4); if (d < bd) { bd = d; best = [x, y]; } }
+        if (best) build1(sk, best[0], best[1], n); } }
     const cand = []; for (let y = 2; y < MH - 7; y++) for (let x = 2; x < MW - 5; x++) cand.push([x, y]);
     for (let k = cand.length - 1; k > 0; k--) { const j = Math.floor(rS() * (k + 1)); [cand[k], cand[j]] = [cand[j], cand[k]]; }
     for (const [x, y] of cand) { if (placed.length >= want + SITES.length || !KINDS.length) break; const kind = KINDS[ki % KINDS.length], n = kind === 'arcology' ? 4 : kind === 'pagoda' || kind === 'greenhouse' || kind === 'pad' ? 4 : 3;
