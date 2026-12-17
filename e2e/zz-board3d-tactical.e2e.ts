@@ -147,6 +147,30 @@ for (const spec of ENVS) {
         );
         await page.waitForTimeout(2500);
       }
+      // The frame must show a drawn board, not a blank one (a capture before the first render passed unseen once):
+      // the board's region of the page has to vary, not be one flat colour.
+      let spread = 0;
+      for (let k = 0; k < 10 && spread < 8; k++) {
+        const png = (await page.screenshot({ clip: { x: 60, y: 120, width: 800, height: 600 } })).toString("base64");
+        spread = await page.evaluate(async (b64) => {
+          const img = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
+          const c = new OffscreenCanvas(img.width, img.height).getContext("2d")!;
+          c.drawImage(img, 0, 0);
+          const d = c.getImageData(0, 0, img.width, img.height).data;
+          let n = 0,
+            s = 0,
+            s2 = 0;
+          for (let i = 0; i < d.length; i += 64) {
+            const l = (d[i] + d[i + 1] + d[i + 2]) / 3;
+            n++;
+            s += l;
+            s2 += l * l;
+          }
+          return Math.sqrt(s2 / n - (s / n) ** 2);
+        }, png);
+        if (spread < 8) await page.waitForTimeout(1500);
+      }
+      expect(spread, "the board drew nothing").toBeGreaterThanOrEqual(8);
       await page.screenshot({ path: testInfo.outputPath(`tactical3d-${shot}.png`) });
       // A unit standing up is still picked by a click on it.
       await battle.getByRole("button", { name: /^Ana/ }).first().click();
