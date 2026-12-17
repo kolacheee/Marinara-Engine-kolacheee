@@ -122,6 +122,8 @@ Claude나 Gemini 형식만 받는 프록시는 **Online service**에서 설정�
 
 페이지는 작업을 **Main model**, **Own model**(전용 모델, 자체 모델이 있는 작업), **Following another job**(다른 작업 따름, 대부분 Main 사용), **Off or not set**(꺼짐 또는 미설정)으로 나눕니다. Main과 다른 모델을 써야 할 때만 작업에 전용 모델이 필요합니다.
 
+Main, Agents와 미디어 작업 외에 **Image reading**(이미지 판독)과 **Schedules**(스케줄)도 있습니다. **Schedules**는 캐릭터의 스케줄을 작성하는 모델입니다([스케줄](../conversation/schedules.md) 참고). 자체 모델이 없으면 채팅의 모델을 따르고, 그것도 없으면 Main을 따릅니다.
+
 작업의 모델을 바꾸려면 **Jobs** 페이지에서 해당 작업을 클릭하세요. 그 작업의 **Model for**(용도별 모델) 창이 열립니다. **Decision**과 **Embeddings**는 [Decision 모델](decision-models.md)과 [지원하는 AI 제공자](providers-reference.md#embeddings)도 참고하세요. **Dictation**은 음성 설정을 엽니다.
 
 **Model for** 창에서는 다음과 같이 하세요.

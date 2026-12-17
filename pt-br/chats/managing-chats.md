@@ -156,6 +156,18 @@ Para manter o aplicativo rápido, a lista de chats não recarrega o tempo todo:
 
 **Exportar** baixa os chats selecionados como um arquivo `.zip` de arquivos `.jsonl`. **Excluir** remove os chats (se **Confirmar antes de excluir** estiver ativado, uma caixa de diálogo **Excluir N chats?** pede confirmação antes), e uma mensagem **N chats movidos para Excluídos recentemente** com **Desfazer** aparece por alguns segundos. **Desfazer** restaura todos eles; depois disso, restaure-os em [Excluídos recentemente](#recently-deleted) em até 30 dias. Clique de novo no botão de marca de seleção para sair do modo de seleção. Trocar de aba também limpa a seleção.
 
+### Aplicar uma configuração de chat a vários chats
+
+Nas abas Conversation e Roleplay, **Configuração de chat** aplica uma [configuração de chat](settings-profiles.md) a todos os chats selecionados. Escolha **Padrão** para restaurar as configurações padrão, o que desativa as mensagens autônomas. A consciência entre chats vem ativada por padrão, então Padrão a mantém ativada. Para desativar as duas opções em vários chats de uma vez, salve uma configuração de chat com ambas desativadas e aplique-a.
+
+1. Selecione os chats e clique em **Configuração de chat**.
+2. Escolha uma configuração de chat na lista.
+3. Confirme na caixa de diálogo.
+
+Os chats recebem as configurações dessa configuração de chat e passam a segui-la. Suas mensagens, personagens, Modelo, preset de prompt e persona ficam como estão. Para também trocar o Modelo, o preset de prompt e a persona pelos da configuração de chat, marque **Também trocar o Modelo, o preset de prompt e a persona pelos da configuração de chat** antes de confirmar. Os lorebooks da configuração de chat são adicionados a cada chat.
+
+Se um chat não puder ser alterado, ele continua selecionado e uma mensagem informa quantos chats foram alterados, para você tentar de novo.
+
 ## Chats recentes na tela inicial
 
 A tela inicial tem um widget **Chats recentes** com os seus chats mais recentes. Cada um mostra o nome, um selo do modo quando foi usado pela última vez e o começo da última mensagem. Os chats seguem a mesma ordem da opção **Recentes** na barra lateral: primeiro a mensagem mais nova. Uma resposta regenerada ou continuada conta como nova. Clique em um chat para abri-lo. Sem nenhum chat, o widget mostra **Os seus chats vão aparecer aqui**. Veja [Widgets da tela inicial](../home/welcome.md#home-widgets).

@@ -11,11 +11,11 @@
 1. Conversation 채팅을 열고 **Chat settings**(채팅 설정)를 여세요.
 2. **Agents** 섹션을 찾아 **Illustrator settings**(Illustrator 설정)를 여세요.
 3. **Generated selfies**(생성된 셀카)를 켜세요. 아래에 셀카 설정이 나타납니다.
-4. **Selfie model**(셀카 연결)에서 이미지 연결을 고르세요.
+4. **Selfie model**(셀카 연결)에서 이미지 연결을 고르거나, 비워 두어 기본 Images 모델(**Connections → Jobs**(연결 → 작업))을 사용하세요.
 
 **Generated selfies**를 켜면 이 채팅의 마스터 **Commands**(명령어) 스위치도 함께 켜집니다.
 
-**Selfie model**을 정하고 나서야 캐릭터가 셀카를 보냅니다. 그전까지 채팅에는 "Choose a Selfie Provider to let characters generate selfie images."라고 표시됩니다.
+**Selfie model**이나 기본 Images 모델이 있어야 캐릭터가 셀카를 보냅니다. 둘 다 없으면 설정에 "Choose a Selfie Provider to let characters generate selfie images."라고 표시됩니다.
 
 작동하지 않는 경우: **Illustrator settings**는 Illustrator가 설치되어 있을 때만 표시됩니다. 셀카에는 **Selfies** 명령도 켜져 있어야 합니다([캐릭터가 쓸 수 있는 Commands 고르기](getting-started.md#choose-which-commands-a-character-can-use) 참고).
 
@@ -23,11 +23,11 @@
 
 이 설정은 모두 **Illustrator settings**에 있으며 현재 채팅에만 적용됩니다.
 
-- **Selfie model**: 그림을 그리는 이미지 연결입니다. 기본값은 **None (selfies disabled)**(없음 (셀카 비활성화))입니다.
-- **Prompt model**(프롬프트 모델): 그림 설명을 쓰는 텍스트 모델입니다. 기본값은 **Agent default**입니다.
+- **Selfie model**: 그림을 그리는 이미지 연결입니다. 기본값은 **Images default**(이미지 기본값)로, **Connections → Jobs**의 기본 Images 모델입니다. 기본 Images 모델이 없으면 **None (no default Images model)**(없음 (기본 이미지 모델 없음))로 표시됩니다.
+- **Prompt model**(프롬프트 모델): 그림 설명을 쓰는 텍스트 모델입니다. 기본값은 **Agent default**로, Illustrator 자체 모델, Agents 모델, 채팅 모델 순서로 사용합니다.
 - **Image style**(이미지 스타일): "anime"처럼 그림체를 나타내는 단어를 모아 저장해 둔 것입니다. 기본값은 Advanced 설정의 스타일 프로필에 있는 기본 스타일입니다. [이미지 스타일 프로필](../media/style-profiles.md)을 참고하세요.
 - **Images per generation**(생성당 이미지 수): 그림이나 셀카마다 몇 가지 변형을 만들지 정합니다.
-- **Resolution**(해상도): 이미지 크기입니다. **Selfie model**을 정한 뒤에만 표시됩니다. 기본값은 896x1152입니다.
+- **Resolution**(해상도): 이미지 크기입니다. 셀카에 사용할 이미지 모델이 있으면 표시됩니다. 기본값은 896x1152입니다.
 - **Send avatar references**(아바타 참조 전송): 셀카에 나오는 캐릭터나 내 페르소나의 아바타 또는 스프라이트를 참조 그림으로 보냅니다. 기본값은 꺼짐입니다. 이미지 서비스가 참조 그림을 받을 때만 작동합니다.
 - **Attach card appearance**(카드 외형 첨부): 셀카에 나오는 각 캐릭터나 페르소나의 **Appearance**(모양) 텍스트를 프롬프트에 추가합니다. 기본값은 꺼짐입니다.
 
@@ -79,7 +79,7 @@
 
 그룹 채팅에서 **Character exchanges**(캐릭터 간 대화)가 켜져 있으면(**Chat settings → Autonomous messaging**(채팅 설정 → 자율 메시지)) 캐릭터가 채팅의 다른 캐릭터와 함께 셀카를 찍을 수도 있습니다. 태그에 함께 나오는 인물의 이름이 들어가고 그림에 모두 표시됩니다. **Character exchanges**가 꺼져 있거나 해당 이름이 이 채팅의 캐릭터가 아니면 셀카에는 보낸 캐릭터만 나옵니다. 캐릭터가 직접 "모두와 단체 셀카"를 요청해도 마찬가지입니다. 사용자가 직접 요청할 때는 이 표현이 여전히 채팅의 모든 인물을 뜻합니다.
 
-작동하지 않는 경우: 메시지에 `[selfie...]`라는 글자가 그대로 보이면 채팅이 Conversation Mode인지, **Commands**와 **Selfies**가 켜져 있는지, **Generated selfies**가 켜져 있고 **Selfie model**이 정해져 있는지 확인하세요. 생성이 시작된 뒤 실패한다면 이미지 연결의 오류를 확인하세요.
+작동하지 않는 경우: 메시지에 `[selfie...]`라는 글자가 그대로 보이면 채팅이 Conversation Mode인지, **Commands**와 **Selfies**가 켜져 있는지, **Generated selfies**가 켜져 있고 **Selfie model**이나 기본 Images 모델이 정해져 있는지 확인하세요. 생성이 시작된 뒤 실패한다면 이미지 연결의 오류를 확인하세요.
 
 ## 셀카 다시 만들기
 
@@ -111,8 +111,8 @@
 
 **First frame** 옵션은 다음과 같습니다.
 
-- **New selfie, or the avatar if no selfie provider**(새 셀카, 셀카 연결이 없으면 아바타)(기본값): 셀카를 켜고 **Selfie model**을 정했으면 새 셀카, 아니면 아바타.
-- **New selfie, then animate it**(새 셀카를 만든 뒤 움직이기): 항상 새 셀카를 만들고, 갤러리에도 저장합니다. 셀카를 켜고 **Selfie model**을 정해야 합니다.
+- **New selfie, or the avatar if no selfie provider**(새 셀카, 셀카 연결이 없으면 아바타)(기본값): 셀카를 켜고 이미지 모델이 있으면 새 셀카, 아니면 아바타.
+- **New selfie, then animate it**(새 셀카를 만든 뒤 움직이기): 항상 새 셀카를 만들고, 갤러리에도 저장합니다. 셀카를 켜고 이미지 모델이 있어야 합니다.
 - **Avatar or sprite**(아바타 또는 스프라이트): 아바타, 아바타가 없으면 전신 스프라이트.
 - **Prompt only (no picture)**(프롬프트만(그림 없음)): 그림이 없습니다. 일부 ComfyUI 워크플로는 그림 없이는 실패합니다. **Send avatar references**에 동영상이 포함되어 있으면 이 옵션은 **Prompt only**(아바타 참조에서 가져옴)를 읽고 아바타에서 시작합니다.
 

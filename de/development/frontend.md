@@ -65,13 +65,13 @@ Die großen Editoren und schweren Komponenten lädt `AppShell.tsx` verzögert na
 
 ### Zustand-Stores (Client-Zustand)
 
-Für Oberflächen- und Laufzeitzustand nutzt der Client mehrere Zustand-Stores unter `packages/client/src/stores/`. Nur `ui.store.ts` wird persistiert. Die übrigen halten Laufzeitzustand für Chats, Agenten, Spiele, die lokale Modell-Laufzeit, Übersetzung, Dialogfenster und Backfill.
+Für Oberflächen- und Laufzeitzustand nutzt der Client mehrere Zustand-Stores unter `packages/client/src/stores/`. `ui.store.ts` wird persistiert; `modal-sizes.store.ts` speichert nur die Größen verstellbarer Dialogfenster unter einem eigenen Speicherschlüssel, damit eine Größenänderung nie den UI-Snapshot neu schreibt. Die übrigen halten Laufzeitzustand für Chats, Agenten, Spiele, die lokale Modell-Laufzeit, Übersetzung, Dialogfenster und Backfill.
 
-Aktuell existieren diese Store-Dateien: `agent.store.ts`, `backfill.store.ts`, `chat-tools-menu.store.ts`, `chat.store.ts`, `combat-screen.store.ts`, `conversation-games.store.ts`, `dialog.store.ts`, `encounter.store.ts`, `floating-window.store.ts`, `gallery.store.ts`, `game-asset.store.ts`, `game-mode.store.ts`, `game-state.store.ts`, `roleplay-sheet.store.ts`, `sidecar.store.ts`, `translation.store.ts` und `ui.store.ts`. Die Stores der Tischspiele sind in ihre herunterladbaren Pakete umgezogen; `conversation-games.store.ts` verfolgt nur noch die Spielauswahl und Einrichtung in Conversation. `combat-screen.store.ts` verfolgt, welche Kampfansicht und welche Runde angezeigt werden, damit die obere Leiste nur dann die Kampfsteuerung zeigt. `roleplay-sheet.store.ts` verfolgt, wessen Regelsatzbogen in einem Roleplay-Chat geöffnet ist.
+Aktuell existieren diese Store-Dateien: `agent.store.ts`, `backfill.store.ts`, `chat-tools-menu.store.ts`, `chat.store.ts`, `combat-screen.store.ts`, `conversation-games.store.ts`, `dialog.store.ts`, `encounter.store.ts`, `floating-window.store.ts`, `gallery.store.ts`, `game-asset.store.ts`, `game-mode.store.ts`, `game-state.store.ts`, `modal-sizes.store.ts`, `roleplay-sheet.store.ts`, `sidecar.store.ts`, `translation.store.ts` und `ui.store.ts`. Die Stores der Tischspiele sind in ihre herunterladbaren Pakete umgezogen; `conversation-games.store.ts` verfolgt nur noch die Spielauswahl und Einrichtung in Conversation. `combat-screen.store.ts` verfolgt, welche Kampfansicht und welche Runde angezeigt werden, damit die obere Leiste nur dann die Kampfsteuerung zeigt. `roleplay-sheet.store.ts` verfolgt, wessen Regelsatzbogen in einem Roleplay-Chat geöffnet ist.
 
 #### `ui.store.ts`: Einstellungen und Oberflächenrahmen
 
-Der einzige persistierte Store (localStorage über die Zustand-`persist`-Middleware). Er enthält:
+Der persistierte Store (localStorage über die Zustand-`persist`-Middleware); alles Dauerhafte gehört hierher, außer Dialoggrößen (`modal-sizes.store.ts`). Er enthält:
 
 - Theme: `visualTheme` („default“ oder „sillytavern“), den `data-theme`-Wert (dark oder light) und eigene Farbüberschreibungen.
 - Darstellung: `fontSize`, `chatFontSize`, `fontFamily`, eigene Schriften und Cursor-Stil.
@@ -342,7 +342,7 @@ Panels behalten ihren Zustand über ein `mountedPanels`-Set, das in einem `useSt
 
 | Komponente         | Beschreibung                                                           |
 | ------------------ | --------------------------------------------------------------------- |
-| `Modal`            | Basisfenster mit Klick auf den Hintergrund, Esc-Taste sowie Ein- und Ausblendanimation |
+| `Modal`            | Basisfenster mit Klick auf den Hintergrund, Esc-Taste sowie Ein- und Ausblendanimation. `resizeKey` macht es am Rechner größenverstellbar (an Kanten und Ecken, bleibt zentriert) und merkt sich die Größe je Schlüssel im eigenen Store `modal-sizes.store.ts` |
 | `ColorPicker`      | Auswahl einer Volltonfarbe oder eines Verlaufs mit vorgegebenen Farbfeldern |
 | `ExpandedTextarea` | Bildschirmfüllendes Portal-Overlay zum Bearbeiten langer Texte        |
 | `EmojiPicker`      | Durchsuchbares Emoji-Popover (über ein Portal gerendert)              |
@@ -358,6 +358,33 @@ Alle UI-Komponenten arbeiten mit kontrollierten Props (value plus onChange) und 
 `LibraryToolbar.tsx` exportiert außerdem `SegmentedButtons`, eine lange Schaltfläche mit `.mari-chrome-segmented`, unterteilt durch `|`. Sie stellt das Paar Herunterladen / Bibliothek öffnen und die Tabs **Prompts** / **Regex-Skripte** / **Tools** / **Profile** des Presets-Panels dar, damit die oberste Zeile jedes Panels dieselbe Höhe hat. Mit `groupLabel` wird die Zeile zu einer Tab-Gruppe mit `role="group"`; `pressed` setzt das `aria-pressed` jedes Tabs. `.mari-chrome-segmented` hat `flex-shrink: 0`, sodass der eigene Flex-Scrollbereich eines Panels mit fester Höhe (wie bei Charakteren) die Zeile nicht zusammendrücken kann.
 
 **Ganzseitige Editoren verwenden `EditorHeader`.** Er zeichnet Zurück, die Symbolkachel, den Namen, optionale Abschnittstabs, Aktionen und Schließen in zwei Layouts. Mit `nav` (Abschnittstabs) richten die Dichteregeln von `mari-editor-header--with-nav` alles an den Tabs aus. Ohne diese Tabs bekommen Aktionen auf Handys eine eigene Zeile und Save zeigt dort nur sein Symbol. Name, Kachelinhalt und Buttons sind Slots, sodass jeder Editor sein Namensfeld und seine Bedienelemente behält. Baue Buttons mit `EditorSaveButton` und `EditorHeaderAction`: Ihr Label dient immer als Tooltip und barrierefreier Name. Ergänze dort einen Slot oder Part, statt einen eigenen Editor-Header zu bauen.
+
+### Welches gemeinsame Element du nutzen solltest
+
+Nutze diese Elemente, bevor du eigene Bedienelemente oder Hilfsfunktionen schreibst: Eine private Kopie bekommt Verbesserungen am gemeinsamen Element nicht mit. Die Pfade liegen unter `packages/client/src/`.
+
+| Für | Nutze | Aus |
+| --- | --- | --- |
+| Ein Dialogfenster oder eine Ansicht am unteren Handyrand | `Modal`, mit `footer` für die Schaltflächen | `components/ui/Modal.tsx` |
+| Bestätigung, Eingabe, Hinweis oder kurze Auswahl | `showConfirmDialog`, `showPromptDialog`, `showAlertDialog`, `showChoiceDialog` | `lib/app-dialogs.ts` |
+| Ein Menü oder kleines Panel neben Schaltfläche oder Feld | `Popover`, mit `MenuItems` für Menüzeilen | `components/ui/Popover.tsx` |
+| Escape, Klicks außerhalb und Zurück für eine Ebene | `useDismiss` | `hooks/use-dismiss.ts` |
+| Ein Wert aus einer festen Liste | `Select` (siehe [Auswahlfenster und Dropdowns](#pickers-and-dropdowns)) | `components/ui/Select.tsx` |
+| Ein Suchfeld | `SearchInput` | `components/ui/SearchInput.tsx` |
+| Ein Panel mit Titel und Feldern im Editor | `FieldGroup` | `components/ui/FieldGroup.tsx` |
+| Eine von wenigen Optionen als Schaltflächenreihe | `AgentSettingsSegmentedControl` (`variant="joined"` für eine umrandete Reihe) | `components/chat/AgentSettingsControls.tsx` |
+| Eine leere Seitenleistenliste | `EmptyState` | `components/ui/EmptyState.tsx` |
+| Die Kopfzeile eines Bibliotheksordners | `LibraryFolderHeader` | `components/ui/LibraryFolderHeader.tsx` |
+| Ein Zahlenfeld | `DraftNumberInput`: behält den eingegebenen Text und übernimmt ihn bei Fokusverlust oder Enter | `components/ui/DraftNumberInput.tsx` |
+| Eine Ladeanzeige | `Spinner` | `components/ui/Spinner.tsx` |
+| Eine Schaltfläche in Seitenleiste, Panel oder Werkzeugleiste | `.mari-chrome-control`, mit Modifikatoren wie `--primary`, `--small`, `--icon`, `--danger` | `styles/globals.css` |
+| Ein Textfeld im selben Rahmen | `.mari-chrome-field` (`--compact` für geringe Höhe) | `styles/globals.css` |
+| Schaltflächen im `Modal`-Fußbereich oder einer Handyansicht | `SHEET_BUTTON_PRIMARY`, `SHEET_BUTTON_SECONDARY`, `SHEET_BUTTON_DESTRUCTIVE`, `SHEET_BUTTON_QUIET` | `components/ui/neutral-surface-styles.ts` |
+| Eine Kurzmeldung für eine fehlgeschlagene Aktion | `toastError(error, fallback)` | `lib/error-text.ts` |
+| Eine Medienabfrage in einer Komponente | `useMatchMedia`, mit einer benannten Abfrage wie `PHONE_LAYOUT_QUERY` | `hooks/use-match-media.ts` |
+| Eine gewählte oder abgelegte Datei lesen | `readBlobAsDataUrl` | `lib/read-file.ts` |
+
+Vor dem Löschen fragt `showConfirmDialog({ ..., tone: "destructive" })` nach, niemals das `confirm()` des Browsers.
 
 ## API-Client (`lib/api-client.ts`)
 
@@ -382,7 +409,7 @@ Fehler werfen `ApiError` – dieses Objekt trägt die Eigenschaften `status` und
 
 ## Auswahlfelder und Dropdown-Menüs
 
-Jedes Bedienelement zur Auswahl eines Werts öffnet dasselbe gemeinsame Auswahlfenster. Eine Designänderung an Auswahlen (Oberfläche, Zeilenstil, Breite) gehört in die unten aufgeführten gemeinsamen Komponenten, nie in eine einzelne Funktion. Verwende weder ein natives `<select>` noch eine selbst gezeichnete Liste in einem eigenen Popover: Beides gibt es in der App nicht mehr.
+Jedes Bedienelement zur Auswahl eines Werts öffnet dasselbe gemeinsame Auswahlfenster. Eine Designänderung an Auswahlen (Oberfläche, Zeilenstil, Breite) gehört in die unten aufgeführten gemeinsamen Komponenten, nie in eine einzelne Funktion. Verwende weder ein natives `<select>` noch eine selbst gezeichnete Liste in einem eigenen Popover.
 
 | Ebene | Datei | Zuständigkeit |
 | --- | --- | --- |
@@ -400,7 +427,7 @@ So fügst du eine Auswahl hinzu:
 - **Mehrere Einträge:** `PickerListField`. Escape und Klicks außerhalb schließen das Fenster; eine Auswahl lässt es offen.
 - **Etwas, das kein Feld ist** (eine Schaltfläche, die eine kurze Auswahl öffnet, etwa „Mit Unterhaltung verknüpfen“): `useFieldWindow` für Öffnungszustand und Fokus, ein an der Schaltfläche verankertes `PickerWindow` und darin `PickerFolderList` oder `PickRow`s.
 
-Noch nicht auf die gemeinsame Auswahl umgestellt: die Verbindungs- und Modellauswahl (`ConnectionSelect` / `ModelPicker`, mit eigenem Fenster). Andere Bedienelemente mit eigenen Oberflächen sind keine Auswahlen: Symbolgalerien (`StatIconPicker`), Tag-Autovervollständigung, Kontext- und Aktionsmenüs.
+Noch nicht auf die gemeinsame Auswahl umgestellt: die Verbindungs- und Modellauswahl (`ConnectionSelect` / `ModelPicker`, mit eigenem Fenster) und das Statusmenü von Lorebook-Einträgen (`LorebookEntryRow.tsx`, ein selbst positioniertes Menü). Andere Bedienelemente mit eigenen Oberflächen sind keine Auswahlen: Symbolgalerien (`StatIconPicker`), Tag-Autovervollständigung, Kontext- und Aktionsmenüs.
 
 **Tests.** Ein `Select`-Auslöser hat `role="combobox"`, seinen ausgewählten Wert in `data-value` und ein Fenster mit der Rolle `dialog`, das nach dem Feldlabel benannt ist. Zeilen tragen `data-pick-row`; die gewählte Zeile einer Einfachauswahl hat `aria-current="true"`, Zeilen einer Mehrfachauswahl haben `aria-pressed`. `e2e/select-field.ts` enthält `chooseOption` und `pickerLabels`, die Playwrights `selectOption` für die alten nativen Select-Felder ersetzen.
 

@@ -122,6 +122,8 @@ Uma tarefa é algo que um modelo faz por você. Para ver todas, clique em **Tare
 
 A página organiza as tarefas em **Modelo principal**, **Modelo próprio** (tarefas com um modelo próprio), **Segue outra tarefa** (a maioria das tarefas usa o Principal) e **Desativado ou não configurado**. Uma tarefa só precisa de um modelo próprio quando deve usar algo diferente do Principal.
 
+Além de Principal, Agentes e das tarefas de mídia, a página tem **Leitura de imagens** e **Agendas**. **Agendas** é o modelo que escreve as agendas dos personagens (veja [Agendas](../conversation/schedules.md)); enquanto não tem um modelo, usa o modelo do chat e, depois, Principal.
+
 Para trocar o modelo de uma tarefa, clique nela na página **Tarefas**. Abre **Modelo para** aquela tarefa. Para **Decisão** e **Embeddings**, veja também [Modelos de decisão](decision-models.md) e [Provedores de IA compatíveis](providers-reference.md#embeddings). **Ditado** abre a configuração de fala.
 
 Em **Model for**:

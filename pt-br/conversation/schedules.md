@@ -54,6 +54,8 @@ Antes de começar: ative **Mensagens autônomas**.
 
 Uma agenda pertence ao personagem e é reutilizada em todo chat de Conversation. Desativar **Schedules** em um chat mantém a opção desativada ali e mantém a agenda.
 
+Toda requisição de agenda usa o modelo da tarefa **Agendas** em **Conexões → Tarefas**. Enquanto essa tarefa não tem modelo, usa o modelo do chat, ou o Principal quando nenhum chat está aberto. O modelo **Se falhar** da tarefa responde uma vez quando o primeiro retorna um erro. O **Character Schedule Manager** e o editor de agenda têm, cada um, uma lista **Modelo de geração** que substitui a tarefa só nessa janela; ela não é salva. Renovações e os outros lugares que geram agendas usam a tarefa.
+
 A renovação semanal automática fica desativada, a menos que você ative **Renew weekly** para esse personagem no **Character Schedule Manager**. Abra-o com o botão de calendário na parte de baixo da lista de chats, ao lado da caixa de status.
 
 O Marinara tenta uma renovação uma vez por chat a cada vez que a página do aplicativo carrega. Se ela falhar, ele não tenta de novo até você recarregar a página. Clique em **Generate** para tentar de novo.
@@ -68,7 +70,7 @@ Make everyone go to sleep before midnight. I work 9-5 on weekdays.
 
 O título do editor mostra **Edit**, o nome do personagem e **Schedule**.
 
-No topo, **Routine profile** mostra um resumo da semana em linguagem simples. Clique em **Generate summary** para criá-lo, ou em **Refresh summary** para atualizá-lo. Depois que você muda a agenda, aparece **Summary may be stale**. **Generation model** escolhe o modelo que escreve as agendas.
+No topo, **Routine profile** mostra um resumo da semana em linguagem simples. Clique em **Generate summary** para criá-lo, ou em **Refresh summary** para atualizá-lo. Depois que você muda a agenda, aparece **Summary may be stale**. **Generation model** escolhe o modelo que escreve as agendas. Começa em **Schedules job (→ model)**, o modelo da tarefa **Agendas** em **Conexões → Tarefas**; escolha outro modelo ali para usá-lo só neste editor.
 
 ### Tuning
 
@@ -83,6 +85,8 @@ Abra **Advanced timing** dentro de **Tuning** para mais três controles.
 - **Daily safety limit**: o máximo de check-ins por dia para este personagem. Deixe em **Default**, ou digite um número inteiro igual ou maior que 1. Se o chat também tem um limite numérico, vale o número menor. Caso contrário, este número substitui o número da loquacidade.
 - **Delay while you're away**: minutos extras antes de o personagem responder enquanto o status dele é **Away**. Deixe em branco para um tempo aleatório de 1 a 3 minutos. Você pode usar de 0 a 120.
 - **Delay while you're busy**: o mesmo enquanto o status dele é **Busy**. Deixe em branco para um tempo aleatório de 2 a 5 minutos. Você pode usar de 0 a 120.
+
+Uma resposta a uma `@mention` também espera esses atrasos, então 0 faz o personagem responder na hora. Com um campo vazio, uma resposta a uma `@mention` chega antes: de 5 a 15 segundos em **Ausente**, de 30 a 90 segundos em **Ocupado**.
 
 ### Tempo compartilhado: vincule as agendas dos personagens
 
@@ -144,7 +148,7 @@ Abra **Schedule AI** para fazer o modelo reescrever a agenda. Escolha uma **Week
 4. Clique no botão que tem o nome da sua ação, como **Rewrite week**.
 5. Clique em **Save schedule** para manter o resultado. Até lá, ele é só um rascunho (**Unsaved draft**).
 
-Se não funcionou: o seu rascunho é mantido. Uma chamada que falhou não é repetida, então clique no botão de novo. Clique em **Stop** ou feche o editor para cancelar uma requisição em andamento. Se o editor mostrar **Edit generated schedule JSON**, o modelo devolveu um texto que não pôde ser lido. Corrija o texto ali e clique em **Apply to draft**.
+Se não funcionou: o seu rascunho é mantido. Quando a chamada ainda falha depois do modelo **Se falhar**, clique no botão de novo. Uma resposta que o modelo escreveu no formato errado não é enviada ao modelo **Se falhar**. Clique em **Stop** ou feche o editor para cancelar uma requisição em andamento. Se o editor mostrar **Edit generated schedule JSON**, o modelo devolveu um texto que não pôde ser lido. Corrija o texto ali e clique em **Apply to draft**.
 
 ### Atividades diárias
 

@@ -15,6 +15,8 @@ Un **prompt preset** (preset de prompt) est autre chose. Il règle la structure 
 
 Le chat se met à jour aussitôt. Si la configuration de chat active ou désactive **Masquer les messages résumés**, les messages résumés du chat sont masqués au modèle, ou lui sont de nouveau montrés, au même moment.
 
+Pour appliquer une configuration de chat à plusieurs chats à la fois, ou les réinitialiser avec **Par défaut**, sélectionne-les dans la liste des chats. Voir [Appliquer une configuration de chat à plusieurs chats](managing-chats.md#applying-a-chat-setup-to-several-chats).
+
 Si ça n'a pas marché : quand les valeurs du chat ne correspondent à aucune configuration de chat enregistrée, le menu déroulant affiche **Configuration de chat personnalisée**. Si la configuration de chat appliquée a été supprimée, il affiche **Configuration de chat manquante - choisis une configuration de chat**. Choisis une autre configuration de chat.
 
 ## Créer ou modifier une configuration de chat

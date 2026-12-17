@@ -11,11 +11,11 @@
 1. 打开一个 Conversation 聊天，然后打开 **Chat settings**(聊天设置)。
 2. 找到 **Agents**(智能体) 部分，然后打开 **插画师设置**。
 3. 开启 **生成的自拍**。自拍设置会出现在它下方。
-4. 在 **Selfie model**(自拍模型) 中选择你的图像连接。
+4. 在 **Selfie model**(自拍模型) 中选择图像连接，或留空以使用默认图片模型（**连接 → 任务**）。
 
 开启 **生成的自拍** 也会打开本聊天的总开关 **Commands**(命令)。
 
-只有设置了 **Selfie model** 之后，角色才会发送自拍。在此之前，聊天中会显示 “Choose a Selfie Provider to let characters generate selfie images.”
+只有存在图像模型时，角色才会发送自拍：可以是 **Selfie model**，也可以是默认图片模型。两者都没有时，设置中会显示 “Choose a Selfie Provider to let characters generate selfie images.”
 
 如果没有成功：只有安装了 Illustrator，**插画师设置** 才会显示。自拍还需要开启 **Selfies**(自拍) 命令（参见[选择角色可以使用的命令](getting-started.md#choose-which-commands-a-character-can-use)）。
 
@@ -23,11 +23,11 @@
 
 以下设置都位于 **插画师设置** 中，且只对当前聊天生效。
 
-- **Selfie model**：负责绘制图片的图像连接。默认值为 **None (selfies disabled)**。
-- **提示词模型**：撰写图片描述的文本模型。默认值为 **Agent default**。
+- **Selfie model**：负责绘制图片的图像连接。默认值为 **图片默认值**：即 **连接 → 任务** 中的默认图片模型。没有默认图片模型时，显示 **无（没有默认图片模型）**。
+- **提示词模型**：撰写图片描述的文本模型。默认值为 **Agent default**：先使用 Illustrator 自己的模型，否则使用智能体模型，再否则使用聊天的模型。
 - **Image style**：一组保存好的画风词，例如 “anime”。默认值为高级设置中风格方案的默认风格。参见[图像风格方案](../media/style-profiles.md)。
 - **Images per generation**：每次生成时，为每张插图或自拍制作多少个变体。
-- **Resolution**：图片尺寸。只有设置了 **Selfie model** 之后才会显示。默认值为 896x1152。
+- **Resolution**：图片尺寸。自拍有图像模型时就会显示。默认值为 896x1152。
 - **发送头像参考图**：把自拍中角色或用户角色的头像或立绘作为参考图发送。默认关闭。只有图像服务接受参考图时才有效。
 - **附加卡片外观**：把自拍中每个角色或用户角色的 **Appearance**(外观) 文字加入提示词。默认关闭。
 
@@ -79,7 +79,7 @@
 
 在开启 **角色互动轮次** 的群聊中（**聊天设置 → 自主消息**），角色也可以与聊天中的其他角色一起自拍。标签会写明其他入镜者，图片会包含所有人。关闭 **角色互动轮次** 时，或名字不属于当前聊天中的角色时，自拍只会显示发送它的角色。角色自己请求“与所有人一起群体自拍”时也只会显示自己；手动请求时，这种说法仍表示整个聊天的所有人。
 
-如果没有成功：如果消息中直接显示 `[selfie...]` 文字，请检查聊天是否处于 Conversation 模式，**Commands** 和 **Selfies** 是否已开启，**生成的自拍** 是否已开启，以及 **Selfie model** 是否已设置。如果生成已开始但失败，请阅读有关图像连接的错误信息。
+如果没有成功：如果消息中直接显示 `[selfie...]` 文字，请检查聊天是否处于 Conversation 模式，**Commands** 和 **Selfies** 是否已开启，**生成的自拍** 是否已开启，以及 **Selfie model** 或默认图片模型是否已设置。如果生成已开始但失败，请阅读有关图像连接的错误信息。
 
 ## 重新生成自拍
 
@@ -111,8 +111,8 @@
 
 **First frame** 的选项：
 
-- **New selfie, or the avatar if no selfie provider**(默认)：自拍已开启且设置了 **Selfie model** 时拍一张新自拍，否则使用头像。
-- **New selfie, then animate it**：总是先拍一张新自拍，并同时保存到 Gallery。需要开启自拍并设置 **Selfie model**。
+- **New selfie, or the avatar if no selfie provider**(默认)：自拍已开启且有图像模型时拍一张新自拍，否则使用头像。
+- **New selfie, then animate it**：总是先拍一张新自拍，并同时保存到 Gallery。需要开启自拍并有图像模型。
 - **Avatar or sprite**：使用头像；没有头像时使用全身立绘。
 - **Prompt only (no picture)**：不使用图片。有些 ComfyUI 工作流没有图片就会失败。如果 **发送头像参考图** 包含视频，此选项会显示为 **仅提示词（头像来自“发送头像参考图”）**，并从头像开始。
 

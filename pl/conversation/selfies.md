@@ -11,11 +11,11 @@ Zanim zaczniesz: zainstaluj pakiet **Illustrator** z **Biblioteka → Agenci** i
 1. Otwórz czat Conversation, a potem otwórz **Ustawienia czatu**.
 2. Znajdź sekcję **Agenci** i otwórz **Ustawienia agenta Illustrator**.
 3. Włącz **Wygenerowane selfie**. Poniżej pojawią się ustawienia selfie.
-4. W polu **Selfie model** (model selfie) wybierz swoje połączenie obrazów.
+4. W polu **Selfie model** (model selfie) wybierz połączenie obrazów albo zostaw pole puste, żeby używać domyślnego modelu zadania Obrazy (**Połączenia → Zadania**).
 
 Włączenie **Wygenerowane selfie** włącza też główny przełącznik **Komendy** dla tego czatu.
 
-Postacie wysyłają selfie dopiero po ustawieniu **Selfie model**. Do tego czasu czat pokazuje komunikat "Choose a Selfie Provider to let characters generate selfie images."
+Postacie wysyłają selfie dopiero po ustawieniu modelu obrazów: **Selfie model** albo domyślnego modelu zadania Obrazy. Bez obu ustawienia pokazują komunikat "Choose a Selfie Provider to let characters generate selfie images."
 
 Jeśli to nie zadziałało: sekcja **Ustawienia agenta Illustrator** pokazuje się tylko wtedy, gdy zainstalowano Illustrator. Selfie wymagają też komendy **Selfie** (zobacz [Wybierz, których komend może używać postać](getting-started.md#choose-which-commands-a-character-can-use)).
 
@@ -23,11 +23,11 @@ Jeśli to nie zadziałało: sekcja **Ustawienia agenta Illustrator** pokazuje si
 
 Wszystkie znajdują się w sekcji **Ustawienia agenta Illustrator** i dotyczą tylko bieżącego czatu.
 
-- **Selfie model**: połączenie obrazów, które rysuje obraz. Domyślnie **None (selfies disabled)**.
-- **Model promptów**: model tekstowy, który pisze opis obrazu. Domyślnie **Domyślne dla agenta**.
+- **Selfie model**: połączenie obrazów, które rysuje obraz. Domyślnie **Domyślny model zadania Obrazy**: model z **Połączenia → Zadania**. Bez domyślnego modelu obrazów widnieje **None (no default Images model)**.
+- **Model promptów**: model tekstowy, który pisze opis obrazu. Domyślnie **Domyślne dla agenta**: własny model Illustrator, w przeciwnym razie model agentów, a następnie model czatu.
 - **Image Style** (styl obrazu): zapisany zestaw słów opisujących styl graficzny, takich jak "anime". Domyślnie jest to styl domyślny z Style Profiles w ustawieniach zaawansowanych. Zobacz [Profile stylu obrazów](../media/style-profiles.md).
 - **Images Per Generation** (obrazy na generowanie): ile wariantów zrobić dla każdej ilustracji lub selfie.
-- **Resolution** (rozdzielczość): rozmiar obrazu. Pokazuje się dopiero po ustawieniu **Selfie model**. Domyślnie 896x1152.
+- **Resolution** (rozdzielczość): rozmiar obrazu. Pokazuje się, gdy selfie mają model obrazów. Domyślnie 896x1152.
 - **Wysyłaj referencje awatarów**: wysyła awatar lub sprite'a każdej osoby na selfie jako obraz referencyjny, także twojej persony. Domyślnie wyłączone. Działa tylko wtedy, gdy usługa obrazów przyjmuje obrazy referencyjne.
 - **Dołączaj wygląd z karty**: dodaje do promptu tekst **Wygląd** każdej postaci lub persony na selfie. Domyślnie wyłączone.
 
@@ -79,7 +79,7 @@ Postać sama decyduje, kiedy wysłać selfie. Nie musisz nic wpisywać. Aplikacj
 
 W czacie grupowym z włączonym **Wymiany między postaciami** (**Ustawienia czatu → Autonomiczne wiadomości**) postać może też zrobić selfie razem z innymi postaciami czatu. Są wymienione w znaczniku, a obraz pokazuje je wszystkie. Gdy **Wymiany między postaciami** jest wyłączone albo imię nie należy do żadnej postaci tego czatu, selfie pokazuje tylko postać, która je wysłała. Tak samo działa własna prośba postaci o "grupowe selfie ze wszystkimi"; gdy prosisz ręcznie, to sformułowanie nadal oznacza cały czat.
 
-Jeśli to nie zadziałało: gdy w wiadomości widzisz dosłowny tekst `[selfie...]`, sprawdź, czy czat jest w trybie Conversation, czy **Komendy** i **Selfie** są włączone, a **Wygenerowane selfie** jest włączone i ustawiono **Połączenie selfie**. Jeśli generowanie się zaczyna, ale kończy się błędem, przeczytaj błąd o połączeniu obrazów.
+Jeśli to nie zadziałało: gdy w wiadomości widzisz dosłowny tekst `[selfie...]`, sprawdź, czy czat jest w trybie Conversation, czy **Komendy** i **Selfie** są włączone, a **Wygenerowane selfie** jest włączone i ustawiono **Połączenie selfie** albo domyślny model zadania Obrazy. Jeśli generowanie się zaczyna, ale kończy się błędem, przeczytaj błąd o połączeniu obrazów.
 
 ## Zrób selfie ponownie
 
@@ -111,8 +111,8 @@ Otwórz **Ustawienia czatu → Agenci → Ustawienia agenta Illustrator**, **Wia
 
 Opcje **First frame**:
 
-- **New selfie, or the avatar if no selfie provider** (domyślnie): nowe selfie, gdy selfie są włączone i ustawiono **Selfie model**, w przeciwnym razie awatar.
-- **New selfie, then animate it**: zawsze nowe selfie, zapisane też w galerii. Wymaga włączonych selfie i ustawionego **Selfie model**.
+- **New selfie, or the avatar if no selfie provider** (domyślnie): nowe selfie, gdy selfie są włączone i mają model obrazów, w przeciwnym razie awatar.
+- **New selfie, then animate it**: zawsze nowe selfie, zapisane też w galerii. Wymaga włączonych selfie i modelu obrazów.
 - **Avatar or sprite**: awatar albo sprite całej postaci, jeśli nie ma awatara.
 - **Tylko prompt (bez obrazu)**: bez obrazu. Niektóre przepływy ComfyUI nie działają bez obrazu. Jeśli **Wysyłaj referencje awatarów** obejmuje wideo, ta opcja ma nazwę **Tylko prompt (awatar z opcji Wysyłaj referencje awatarów)** i zaczyna od awatara.
 

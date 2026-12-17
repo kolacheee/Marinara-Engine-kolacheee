@@ -156,6 +156,18 @@ Para mantener la app rápida, la lista de Chats no se recarga constantemente:
 
 **Exportar** descarga los chats seleccionados como un archivo `.zip` de archivos `.jsonl`. **Eliminar** los elimina (si **Confirmar eliminaciones que se pueden deshacer** está activado, un cuadro de diálogo **¿Eliminar N chats?** pregunta primero) y muestra durante unos segundos un mensaje **Se movieron N chats a Eliminados recientemente** con **Deshacer**. **Deshacer** los restaura todos; después, restáuralos desde [Eliminados recientemente](#recently-deleted) en un plazo de 30 días. Haz clic de nuevo en el botón de marca de verificación para salir del modo de selección. Cambiar de pestaña también borra la selección.
 
+### Aplicar una configuración de chat a varios chats
+
+En las pestañas Conversation y Roleplay, **Configuración de chat** aplica una [configuración de chat](settings-profiles.md) a todos los chats seleccionados. Elige **Predeterminado** para devolverlos a los ajustes predeterminados, lo que desactiva los mensajes autónomos. La conciencia entre chats está activada de forma predeterminada, así que Predeterminado la deja activada. Para desactivar ambas opciones en muchos chats a la vez, guarda una configuración de chat con ambas desactivadas y aplícala.
+
+1. Selecciona los chats y haz clic en **Configuración de chat**.
+2. Elige una configuración de chat de la lista.
+3. Confirma en el cuadro de diálogo.
+
+Los chats adoptan los ajustes de la configuración de chat y la siguen desde ese momento. Sus mensajes, personajes, modelo, preset de prompt y persona se quedan como están. Para cambiar también el modelo, el preset de prompt y la persona por los de la configuración de chat, marca **Cambiar también su modelo, preset de prompt y persona por los de la configuración de chat** antes de confirmar. Los lorebooks de la configuración de chat se agregan a cada chat.
+
+Si no se puede cambiar un chat, permanece seleccionado y un mensaje indica cuántos chats se cambiaron, para que puedas volver a intentarlo.
+
 ## Chats recientes en la pantalla de inicio
 
 La pantalla de inicio tiene un widget **Recent chats** (Chats recientes) con tus chats más recientes. Cada uno muestra su nombre, una insignia de modo, cuándo se jugó por última vez y el inicio de su último mensaje. Los chats siguen el mismo orden que **Recientes** en la barra lateral: primero el mensaje más nuevo. Una respuesta regenerada o continuada cuenta como nueva. Haz clic en un chat para abrirlo. Si no tienes chats, dice **Your chats will show here** (Tus chats aparecerán aquí). Consulta [Widgets de inicio](../home/welcome.md#home-widgets).

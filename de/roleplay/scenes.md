@@ -44,7 +44,18 @@ In einer Szene sitzt über dem Nachrichtenfeld eine Leiste, mit der du entscheid
 | **Discard** (verwerfen) | Löscht die Szene und speichert nichts. Klick bei **Discard scene?** auf **Yes**. |
 | **Convert** (umwandeln) | Macht aus der Szene ein eigenständiges Roleplay. Siehe unten. |
 
-**End Scene** zeigt **Saving...**, schreibt eine kurze Zusammenfassung als Erinnerung in die Conversation und bringt dich dorthin zurück. **Discard** behält nichts. Beide entfernen die Szene aus deiner Conversation.
+Um die Szene zu beenden, klick auf **Szene beenden** und dann bei **Beenden und Zusammenfassung speichern?** auf **Ja**. Die Schaltfläche zeigt **Wird gespeichert…**, während Marinara eine kurze Zusammenfassung als Erinnerung in die Conversation schreibt, und bringt dich dann dorthin zurück. **Nein** hält die Szene offen. **Verwerfen** behält nichts. Beenden und Verwerfen entfernen die Szene aus deiner Conversation.
+
+## Festlegen, wie die Szenenzusammenfassung geschrieben wird
+
+Die Zusammenfassung folgt dem **Scene Summary Prompt**: den Anweisungen, die nach den Szenennachrichten an das Modell gehen. Standardmäßig verlangt er eine lebendige, knappe Zusammenfassung mit höchstens 200 Wörtern. Diese Einstellungen gelten für jede Szene und sind von den Roleplay-Prompts für **Chat-Zusammenfassung** getrennt. Siehe [Erinnerungen](../agents/memory.md#chat-summary-roleplay).
+
+1. Öffne in der Szene die **Chat-Einstellungen** und gehe zum Abschnitt **Scene Summary Prompt**. Das Zahnrad neben **Ja** und **Nein** bei **Beenden und Zusammenfassung speichern?** öffnet ihn ebenfalls.
+2. Klick auf **Save as template**, gib einen Namen ein und klick im geöffneten Fenster auf **Save as template**. Den eingebauten Standard kannst du nicht ändern, deshalb bearbeitest du deine eigene Kopie.
+3. Bearbeite den Text unter **Scene Summary Prompt**. Änderungen werden gespeichert, wenn du außerhalb des Felds klickst.
+4. Gib unter **Maximum words** eine Zahl ein. `{{maxWords}}` in den Anweisungen wird durch diese Zahl ersetzt.
+
+Um Prompts zu wechseln, wähle neben **Scene Summary Prompt** eine gespeicherte Vorlage oder **Built-in default**. **Vorlage löschen** entfernt die gewählte Vorlage. **Standardwerte wiederherstellen** stellt den eingebauten Standard und 200 Wörter wieder her und behält deine Vorlagen.
 
 ## Eine Szene ab einer Nachricht klonen
 

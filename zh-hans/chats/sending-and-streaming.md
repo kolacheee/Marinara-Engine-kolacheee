@@ -83,6 +83,7 @@ Conversation 和自拍一样，使用聊天的图像连接。Roleplay 使用 Ill
   - **Remind me** 会询问等待多久，以及提醒内容。可以输入小时和分钟，也可以用 **15 min**(15 分钟) 之类的按钮。
   - **Impersonate**(Roleplay) 是子菜单，见[子菜单](#submenus-and-more)。**Write it as a draft**(写成草稿) 会把回复放进消息框，供你先编辑。**Post it**(直接发布) 则写好后立即发送。两者都可以填写引导方向。**Impersonate prompt**(代写提示词) 显示这个聊天用于代写的指令，可以修改，或用 **Reset to default**(重置为默认值) 恢复。见[引导生成与代写](guided-and-impersonate.md)。
   - **Speak as**(Roleplay) 会询问由谁发言，以及消息内容。消息框里附加的文件会随该角色的消息一起发送，与 `/as` 相同。消息留空且不附加任何内容时，该角色会自己撰写回复。
+  - **Text a character**（Roleplay）会询问接收者、文字内容；连接了 Conversation 时，还会询问发到所连聊天还是私聊。见[从故事中给角色发消息](connected-chats.md#text-a-character-from-the-story)。
   - **New scene** 会询问接下来发生什么；也可以留空，沿着当前聊天继续。它会从聊天分出一个 Roleplay 场景，与 `/scene` 相同。
   - **HTML panel**(Roleplay) 会询问面板展示什么，并提供四个起点：**Map**(地图)、**Letter**(信件)、**Notice board**(公告栏) 和 **Character sheet**(人物卡)。面板不使用脚本，因此是静态画面，不能在上面移动棋子。
   - **Messages** 是子菜单，包含 **Hide messages**(隐藏消息)、**Unhide messages**(取消隐藏消息) 和 **Go to message**(跳转到消息)。前两项会询问消息编号，或范围的起止编号，从聊天的第一条消息开始计数。在 Roleplay 中，**Hide messages** 可以只对某个角色隐藏消息。**Go to message** 会询问一个编号，并滚动到那条消息。

@@ -65,13 +65,13 @@ Marinara Engine 是一个 AI 聊天应用，提供 Conversation(对话模式)、
 
 ### Zustand store(客户端状态)
 
-客户端在 `packages/client/src/stores/` 下放了一组 Zustand store，用来管理界面和运行时状态。只有 `ui.store.ts` 会持久化，其余保存的是聊天、智能体、游戏、本地模型运行时、翻译、窗口和回填的运行时状态。
+客户端在 `packages/client/src/stores/` 下放了一组 Zustand store，用来管理界面和运行时状态。`ui.store.ts` 会持久化；`modal-sizes.store.ts` 只保存可调整大小的窗口尺寸，使用独立的存储键，调整大小不会重写界面快照。其余保存的是聊天、智能体、游戏、本地模型运行时、翻译、窗口和回填的运行时状态。
 
-现有的 store 文件有：`agent.store.ts`、`backfill.store.ts`、`chat-tools-menu.store.ts`、`chat.store.ts`、`combat-screen.store.ts`、`conversation-games.store.ts`、`dialog.store.ts`、`encounter.store.ts`、`floating-window.store.ts`、`gallery.store.ts`、`game-asset.store.ts`、`game-mode.store.ts`、`game-state.store.ts`、`roleplay-sheet.store.ts`、`sidecar.store.ts`、`translation.store.ts` 和 `ui.store.ts`。桌面游戏的 store 已经移进各自的可下载包里；`conversation-games.store.ts` 只记录 Conversation 游戏选择器和设置。`combat-screen.store.ts` 记录正在显示哪个战斗界面及其回合，让顶栏只在这时显示战斗控件。`roleplay-sheet.store.ts` 记录 Roleplay 聊天当前打开了哪位成员的规则集人物卡。
+现有的 store 文件有：`agent.store.ts`、`backfill.store.ts`、`chat-tools-menu.store.ts`、`chat.store.ts`、`combat-screen.store.ts`、`conversation-games.store.ts`、`dialog.store.ts`、`encounter.store.ts`、`floating-window.store.ts`、`gallery.store.ts`、`game-asset.store.ts`、`game-mode.store.ts`、`game-state.store.ts`、`modal-sizes.store.ts`、`roleplay-sheet.store.ts`、`sidecar.store.ts`、`translation.store.ts` 和 `ui.store.ts`。桌面游戏的 store 已经移进各自的可下载包里；`conversation-games.store.ts` 只记录 Conversation 游戏选择器和设置。`combat-screen.store.ts` 记录正在显示哪个战斗界面及其回合，让顶栏只在这时显示战斗控件。`roleplay-sheet.store.ts` 记录 Roleplay 聊天当前打开了哪位成员的规则集人物卡。
 
 #### `ui.store.ts`：设置与界面外壳
 
-唯一持久化的 store(通过 Zustand 的 `persist` 中间件写入 localStorage)。它保存：
+持久化的 store(通过 Zustand 的 `persist` 中间件写入 localStorage)；除窗口尺寸（`modal-sizes.store.ts`）之外，所有持久化内容都放在这里。它保存：
 
 - 主题：`visualTheme`(“default”或“sillytavern”)、`data-theme` 的值（dark 或 light），以及自定义配色覆盖。
 - 外观：`fontSize`、`chatFontSize`、`fontFamily`、自定义字体和光标样式。
@@ -342,7 +342,7 @@ AI 游戏主持人（GM）界面。它不在 chat 文件夹里，而是位于 `c
 
 | 组件 | 说明 |
 | ------------------ | --------------------------------------------------------------------- |
-| `Modal` | 基础窗口，支持点击遮罩关闭、Esc 关闭、进出场动画 |
+| `Modal` | 基础窗口，支持点击遮罩关闭、Esc 关闭、进出场动画。`resizeKey` 让它在电脑上可调整大小（边缘和角落，保持居中），并在独立的 `modal-sizes.store.ts` 中按键记住尺寸 |
 | `ColorPicker` | 纯色或渐变选择器，带预设色板 |
 | `ExpandedTextarea` | 全屏 portal 浮层，用于编辑大段文本 |
 | `EmojiPicker` | 可搜索的表情弹出框（portal 渲染） |
@@ -358,6 +358,33 @@ AI 游戏主持人（GM）界面。它不在 chat 文件夹里，而是位于 `c
 `LibraryToolbar.tsx` 还导出 `SegmentedButtons`，这是一个用 `|` 分隔的长条 `.mari-chrome-segmented` 按钮。它渲染下载 / 打开资料库两个按钮，以及 Presets 面板的**提示词** / **正则脚本** / **工具** / **方案**选项卡，让每个面板的顶行高度一致。传入 `groupLabel` 会让该行成为一个带 `role="group"` 的选项卡组，`pressed` 则设置各个选项卡的 `aria-pressed`。`.mari-chrome-segmented` 设有 `flex-shrink: 0`，因此面板自身固定高度的 flex 滚动容器（如 Characters 中的容器）不会压缩这一行。
 
 **整页编辑器使用 `EditorHeader`。** 它以两种布局绘制返回、图标块、名称、可选区段标签、操作和关闭。有 `nav`（区段标签）时，`mari-editor-header--with-nav` 的密度规则按标签调整尺寸。没有时，手机上的操作单独占一行，Save 只显示图标。名称、图标块内容和按钮都是插槽，各编辑器可保留自己的名称字段和控件。按钮使用 `EditorSaveButton`、`EditorHeaderAction`，标签始终同时作为提示和无障碍名称。应在这里添加插槽或部件，避免在各编辑器中手工构建标题栏。
+
+### 选择哪个共享元素
+
+编写自己的控件或辅助函数前，先使用这些共享实现：私有副本无法获得共享实现的修复。路径均位于 `packages/client/src/` 下。
+
+| 用途 | 使用 | 来源 |
+| --- | --- | --- |
+| 对话框，或手机上的底部浮层 | `Modal`, 用 `footer` 放置按钮 | `components/ui/Modal.tsx` |
+| 确认、输入、警告或简短选择 | `showConfirmDialog`, `showPromptDialog`, `showAlertDialog`, `showChoiceDialog` | `lib/app-dialogs.ts` |
+| 按钮或字段旁的菜单或小面板 | `Popover`, 用 `MenuItems` 绘制菜单行 | `components/ui/Popover.tsx` |
+| 浮层的 Escape、外部点击和返回处理 | `useDismiss` | `hooks/use-dismiss.ts` |
+| 从固定列表选择一个值 | `Select` (见[选择器和下拉框](#pickers-and-dropdowns)) | `components/ui/Select.tsx` |
+| 搜索框 | `SearchInput` | `components/ui/SearchInput.tsx` |
+| 编辑器中带标题的字段面板 | `FieldGroup` | `components/ui/FieldGroup.tsx` |
+| 用一排按钮从少量选项中选一个 | `AgentSettingsSegmentedControl` (`variant="joined"` 用于带边框的一整行) | `components/chat/AgentSettingsControls.tsx` |
+| 空侧边栏列表 | `EmptyState` | `components/ui/EmptyState.tsx` |
+| 资料库文件夹的标题行 | `LibraryFolderHeader` | `components/ui/LibraryFolderHeader.tsx` |
+| 数字字段 | `DraftNumberInput`: 保留输入文字，在失焦或按 Enter 时提交 | `components/ui/DraftNumberInput.tsx` |
+| 加载指示器 | `Spinner` | `components/ui/Spinner.tsx` |
+| 侧边栏、面板或工具栏按钮 | `.mari-chrome-control`, 配合修饰符，例如 `--primary`, `--small`, `--icon`, `--danger` | `styles/globals.css` |
+| 同一区域内的文本字段 | `.mari-chrome-field` (`--compact` 用于较小高度) | `styles/globals.css` |
+| `Modal` 页脚或手机浮层中的按钮 | `SHEET_BUTTON_PRIMARY`, `SHEET_BUTTON_SECONDARY`, `SHEET_BUTTON_DESTRUCTIVE`, `SHEET_BUTTON_QUIET` | `components/ui/neutral-surface-styles.ts` |
+| 操作失败的提示 | `toastError(error, fallback)` | `lib/error-text.ts` |
+| 组件中的媒体查询 | `useMatchMedia`, 配合命名查询，例如 `PHONE_LAYOUT_QUERY` | `hooks/use-match-media.ts` |
+| 读取选中或拖入的文件 | `readBlobAsDataUrl` | `lib/read-file.ts` |
+
+删除前先用 `showConfirmDialog({ ..., tone: "destructive" })` 询问，不使用浏览器的 `confirm()`。
 
 ## API 客户端（`lib/api-client.ts`）
 
@@ -382,7 +409,7 @@ import { api, ApiError } from "@/lib/api-client";
 
 ## 选择器和下拉框
 
-所有“选择一个值”的控件都会打开同一种共用选择器窗口。选择器的设计改动（界面、行样式、宽度）应放在下面的共用组件中，不要放在某个功能里。不要使用原生 `<select>`，也不要自己在弹出框中绘制列表：应用中已经没有这两种做法了。
+所有“选择一个值”的控件都会打开同一种共用选择器窗口。选择器的设计改动（界面、行样式、宽度）应放在下面的共用组件中，不要放在某个功能里。不要使用原生 `<select>`，也不要自己在弹出框中绘制列表。
 
 | 层级 | 文件 | 负责内容 |
 | --- | --- | --- |
@@ -400,7 +427,7 @@ import { api, ApiError } from "@/lib/api-client";
 - **选择多项：**使用 `PickerListField`。按 Escape 和点击外部会关闭窗口，选择条目不会。
 - **不是字段的控件**（打开简短选项列表的按钮，例如“关联到对话”）：用 `useFieldWindow` 管理打开状态和焦点，将 `PickerWindow` 锚定到按钮，在里面放 `PickerFolderList` 或若干 `PickRow`。
 
-尚未使用共用选择器的有：连接和模型选择器（`ConnectionSelect` / `ModelPicker`，使用自己的窗口）。其他拥有独立界面的控件不属于选择器：图标库（`StatIconPicker`）、标签自动补全、上下文菜单和操作菜单。
+尚未使用共用选择器的有：连接和模型选择器（`ConnectionSelect` / `ModelPicker`，使用自己的窗口）和世界书条目的状态菜单（`LorebookEntryRow.tsx`，自行定位的菜单）。其他拥有独立界面的控件不属于选择器：图标库（`StatIconPicker`）、标签自动补全、上下文菜单和操作菜单。
 
 **测试。** `Select` 触发控件带有 `role="combobox"`，选中值保存在 `data-value` 中；其窗口是一个 `dialog`，名称取自字段标签。行带有 `data-pick-row`；单选中选中的行带有 `aria-current="true"`，多选的行带有 `aria-pressed`。`e2e/select-field.ts` 提供 `chooseOption` 和 `pickerLabels`，用来替代旧原生下拉框上使用的 Playwright `selectOption`。
 
@@ -723,7 +750,7 @@ pnpm dev:client
 pnpm dev:server
 ```
 
-跑基线校验（TypeScript 加 ESLint）：
+运行基线验证（Prettier、ESLint、类型检查和生产构建；内存较少的机器可设置 `MARINARA_CHECK_JOBS=1`）：
 
 ```bash
 pnpm check

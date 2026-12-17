@@ -129,7 +129,31 @@ Chaque PNJ de l'onglet **NPCs** affiche un portrait, un nom et une étiquette de
 | **Hostile** | Retourné contre toi |
 | **Enemy** | Ouvertement opposé |
 
-Chaque ligne de PNJ permet aussi de téléverser ou de remplacer le portrait, de générer un portrait avec l'IA (si la génération d'images est activée) et de retirer le PNJ du journal.
+Chaque ligne de PNJ permet aussi de téléverser ou de remplacer le portrait, de générer un portrait avec l'IA (si la génération d'images est activée), de définir l'apparence du PNJ dans les images et de retirer le PNJ du journal.
+
+### Définir l'apparence d'un PNJ dans les images
+
+Les portraits et illustrations de scène dessinent un PNJ à partir de ce que l'histoire en a dit, ce qui peut changer son apparence d'une image à l'autre. Écris toi-même son apparence pour la garder identique.
+
+1. Dans l'onglet **PNJ**, clique ou appuie sur **Edit image appearance** (le bouton palette) sur la ligne du PNJ.
+2. Sous **Image appearance**, décris son apparence : cheveux, yeux, visage, corpulence, vêtements habituels.
+3. Clique ou appuie sur **Enregistrer**.
+
+L'apparence s'affiche sur la ligne du PNJ. Les nouveaux portraits et illustrations de scène qui l'incluent l'utilisent à la place de sa description, et l'histoire ne la change jamais. Un portrait existant reste jusqu'à ce que tu en génères un autre. Pour revenir à la description, efface le texte et enregistre.
+
+Quand un PNJ porte le même nom qu'une de tes fiches de personnage, les illustrations de scène utilisent l'apparence de cette fiche jusqu'à ce que tu en écrives une ici.
+
+### Voix des PNJ
+
+Quand la synthèse vocale est activée, chaque ligne de PNJ affiche **Voix :** et la voix utilisée par ce PNJ. **Automatique** est la voix attribuée par Game Mode : celle d'un personnage du même nom, un choix parmi **Voix aléatoires des PNJ** ou ta voix par défaut. Voir [Configuration de la synthèse vocale (TTS)](../media/tts-setup.md#random-npc-voices-game-mode-only).
+
+1. Sélectionne **Voix :** sous le PNJ.
+2. Choisis une voix dans la liste. Elle est enregistrée immédiatement et lit les répliques du PNJ dans la narration et les combats, uniquement dans cette partie.
+3. Sélectionne **Aperçu** pour l'écouter.
+
+Pour revenir en arrière, sélectionne **Use automatic voice**.
+
+Une voix choisie appartient au modèle vocal sur lequel elle a été choisie. Si tu choisis un autre modèle pour la tâche **Voix**, le PNJ utilise la voix automatique et la ligne indique **The picked voice belongs to another voice model, so the automatic voice plays.** Choisis à nouveau une voix, ou reviens au modèle précédent.
 
 ## Les modes de Game Master
 

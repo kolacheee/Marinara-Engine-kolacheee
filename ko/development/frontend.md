@@ -65,13 +65,13 @@ Chats와 패널은 사이드바를 공유하므로 모든 화면 크기에서 �
 
 ### Zustand 스토어(클라이언트 상태)
 
-클라이언트는 UI 상태와 런타임 상태를 `packages/client/src/stores/`의 Zustand 스토어 묶음으로 관리합니다. 저장되는 스토어는 `ui.store.ts` 하나뿐입니다. 나머지는 채팅, 에이전트, 게임, 로컬 모델 런타임, 번역, 대화 상자, 백필의 런타임 상태를 담습니다.
+클라이언트는 UI 상태와 런타임 상태를 `packages/client/src/stores/`의 Zustand 스토어 묶음으로 관리합니다. `ui.store.ts`는 저장되는 스토어입니다. `modal-sizes.store.ts`는 크기 조절이 가능한 대화 상자의 크기만 별도 저장 키에 보관하므로, 크기를 바꿔도 UI 스냅샷을 다시 쓰지 않습니다. 나머지는 채팅, 에이전트, 게임, 로컬 모델 런타임, 번역, 대화 상자, 백필의 런타임 상태를 담습니다.
 
-현재 스토어 파일은 `agent.store.ts`, `backfill.store.ts`, `chat-tools-menu.store.ts`, `chat.store.ts`, `combat-screen.store.ts`, `conversation-games.store.ts`, `dialog.store.ts`, `encounter.store.ts`, `floating-window.store.ts`, `gallery.store.ts`, `game-asset.store.ts`, `game-mode.store.ts`, `game-state.store.ts`, `roleplay-sheet.store.ts`, `sidecar.store.ts`, `translation.store.ts`, `ui.store.ts`입니다. 테이블 게임 스토어는 다운로드 가능한 각 패키지로 옮겨졌으며, `conversation-games.store.ts`는 Conversation 게임 선택기와 설정만 추적합니다. `combat-screen.store.ts`는 표시 중인 전투 화면과 그 라운드를 추적하므로, 상단 바에는 그때만 전투 컨트롤이 표시됩니다. `roleplay-sheet.store.ts`는 Roleplay 채팅에서 어떤 멤버의 규칙 집합 시트를 열었는지 추적합니다.
+현재 스토어 파일은 `agent.store.ts`, `backfill.store.ts`, `chat-tools-menu.store.ts`, `chat.store.ts`, `combat-screen.store.ts`, `conversation-games.store.ts`, `dialog.store.ts`, `encounter.store.ts`, `floating-window.store.ts`, `gallery.store.ts`, `game-asset.store.ts`, `game-mode.store.ts`, `game-state.store.ts`, `modal-sizes.store.ts`, `roleplay-sheet.store.ts`, `sidecar.store.ts`, `translation.store.ts`, `ui.store.ts`입니다. 테이블 게임 스토어는 다운로드 가능한 각 패키지로 옮겨졌으며, `conversation-games.store.ts`는 Conversation 게임 선택기와 설정만 추적합니다. `combat-screen.store.ts`는 표시 중인 전투 화면과 그 라운드를 추적하므로, 상단 바에는 그때만 전투 컨트롤이 표시됩니다. `roleplay-sheet.store.ts`는 Roleplay 채팅에서 어떤 멤버의 규칙 집합 시트를 열었는지 추적합니다.
 
 #### `ui.store.ts`: 설정과 UI 외형
 
-유일하게 저장되는 스토어입니다(Zustand `persist` 미들웨어를 통해 localStorage에 저장). 다음을 담습니다.
+저장되는 스토어입니다(Zustand `persist` 미들웨어를 통해 localStorage에 저장). 대화 상자 크기(`modal-sizes.store.ts`)를 제외한 모든 영구 저장 값은 여기에 들어갑니다. 다음을 담습니다.
 
 - 테마: `visualTheme`("default" 또는 "sillytavern"), `data-theme` 값(dark 또는 light), 사용자 지정 색상 재정의.
 - 모양: `fontSize`, `chatFontSize`, `fontFamily`, 사용자 지정 글꼴, 커서 모양.
@@ -342,7 +342,7 @@ AI 게임 마스터(GM) 화면입니다. chat 폴더가 아니라 `components/ga
 
 | 컴포넌트 | 설명 |
 | ------------------ | --------------------------------------------------------------------- |
-| `Modal` | 배경 클릭, Esc 키, 열림과 닫힘 애니메이션을 갖춘 기본 창 |
+| `Modal` | 배경 클릭, Esc 키, 열림과 닫힘 애니메이션을 갖춘 기본 창. `resizeKey`를 지정하면 컴퓨터에서 가장자리와 모서리로 크기를 조절할 수 있고 중앙을 유지하며, 자체 스토어인 `modal-sizes.store.ts`에 키별 크기를 기억합니다. |
 | `ColorPicker` | 프리셋 견본을 갖춘 단색 또는 그라데이션 색상 선택기 |
 | `ExpandedTextarea` | 긴 텍스트를 편집하는 전체 화면 포털 오버레이 |
 | `EmojiPicker` | 검색할 수 있는 이모지 팝오버(포털로 렌더링) |
@@ -358,6 +358,33 @@ AI 게임 마스터(GM) 화면입니다. chat 폴더가 아니라 `components/ga
 `LibraryToolbar.tsx`는 `|`로 나뉜 하나의 긴 `.mari-chrome-segmented` 버튼인 `SegmentedButtons`도 내보냅니다. Download(다운로드) / Open Library(라이브러리 열기) 쌍과 Presets 패널의 **Prompts**(프롬프트) / **Regexes**(정규식) / **Tools**(도구) / **Profiles**(프로필) 탭을 그리므로, 모든 패널의 상단 행 높이가 같습니다. `groupLabel`을 전달하면 행이 탭으로 이루어진 `role="group"`이 되고, `pressed`는 각 탭의 `aria-pressed`를 설정합니다. `.mari-chrome-segmented`에는 `flex-shrink: 0`이 있어 Characters처럼 패널 자체의 높이가 고정된 flex 스크롤 영역도 행을 압축할 수 없습니다.
 
 **전체 페이지 편집기는 `EditorHeader`를 사용합니다.** 뒤로, 아이콘 타일, 이름, 선택적 섹션 탭, 작업, 닫기를 두 레이아웃으로 그립니다. `nav`(섹션 탭)가 있으면 `mari-editor-header--with-nav` 밀도 규칙이 탭 기준으로 크기를 맞춥니다. 없으면 휴대폰에서 작업이 별도 행을 쓰고 Save는 아이콘만 보입니다. 이름, 타일 내용, 버튼은 슬롯이므로 각 편집기가 고유한 이름 필드와 제어를 유지합니다. 버튼에는 `EditorSaveButton`, `EditorHeaderAction`을 쓰세요. 라벨은 항상 툴팁과 접근 가능한 이름입니다. 편집기마다 헤더를 직접 만들지 말고 여기에 슬롯이나 파트를 추가하세요.
+
+### 사용할 공유 요소 고르기
+
+컨트롤이나 헬퍼를 직접 작성하기 전에 다음을 사용하세요. 개별 사본에는 공유 요소의 수정 사항이 반영되지 않습니다. 경로는 `packages/client/src/` 기준입니다.
+
+| 용도 | 사용할 요소 | 위치 |
+| --- | --- | --- |
+| 대화 상자 또는 휴대폰의 하단 시트 | `Modal`, 버튼은 `footer`에 배치 | `components/ui/Modal.tsx` |
+| 확인, 입력, 알림 또는 짧은 선택 | `showConfirmDialog`, `showPromptDialog`, `showAlertDialog`, `showChoiceDialog` | `lib/app-dialogs.ts` |
+| 버튼이나 필드 옆의 메뉴 또는 작은 패널 | `Popover`, 메뉴 행에는 `MenuItems` | `components/ui/Popover.tsx` |
+| 레이어의 Escape, 바깥쪽 누르기, 뒤로 가기 | `useDismiss` | `hooks/use-dismiss.ts` |
+| 고정 목록에서 값 하나 선택 | `Select`([선택기와 드롭다운](#pickers-and-dropdowns) 참고) | `components/ui/Select.tsx` |
+| 검색 상자 | `SearchInput` | `components/ui/SearchInput.tsx` |
+| 편집기에서 제목이 있는 필드 패널 | `FieldGroup` | `components/ui/FieldGroup.tsx` |
+| 버튼 행으로 몇 가지 중 하나 선택 | `AgentSettingsSegmentedControl`(테두리 하나로 묶은 행에는 `variant="joined"`) | `components/chat/AgentSettingsControls.tsx` |
+| 빈 사이드바 목록 | `EmptyState` | `components/ui/EmptyState.tsx` |
+| 라이브러리 폴더의 헤더 행 | `LibraryFolderHeader` | `components/ui/LibraryFolderHeader.tsx` |
+| 숫자 필드 | `DraftNumberInput`: 입력 텍스트를 유지하고 포커스를 잃거나 Enter를 누르면 확정 | `components/ui/DraftNumberInput.tsx` |
+| 로딩 표시 | `Spinner` | `components/ui/Spinner.tsx` |
+| 사이드바, 패널 또는 도구 모음 버튼 | `.mari-chrome-control`, `--primary`, `--small`, `--icon`, `--danger` 등의 수정자 사용 | `styles/globals.css` |
+| 같은 UI 외형의 텍스트 필드 | `.mari-chrome-field`(낮은 높이에는 `--compact`) | `styles/globals.css` |
+| `Modal` 푸터 또는 휴대폰 시트의 버튼 | `SHEET_BUTTON_PRIMARY`, `SHEET_BUTTON_SECONDARY`, `SHEET_BUTTON_DESTRUCTIVE`, `SHEET_BUTTON_QUIET` | `components/ui/neutral-surface-styles.ts` |
+| 작업 실패 토스트 | `toastError(error, fallback)` | `lib/error-text.ts` |
+| 컴포넌트의 미디어 쿼리 | `useMatchMedia`, `PHONE_LAYOUT_QUERY` 같은 이름 있는 쿼리 사용 | `hooks/use-match-media.ts` |
+| 선택하거나 끌어다 놓은 파일 읽기 | `readBlobAsDataUrl` | `lib/read-file.ts` |
+
+삭제는 먼저 `showConfirmDialog({ ..., tone: "destructive" })`로 확인하며, 브라우저의 `confirm()`은 사용하지 않습니다.
 
 ## API 클라이언트(`lib/api-client.ts`)
 
@@ -382,7 +409,7 @@ import { api, ApiError } from "@/lib/api-client";
 
 ## 선택기와 드롭다운
 
-모든 "값 고르기" 컨트롤은 하나의 공유 선택 창을 엽니다. 선택기의 디자인(표면, 행 스타일, 너비)을 바꿀 때는 개별 기능이 아닌 아래 공유 컴포넌트에서 수정하세요. 네이티브 `<select>`를 쓰거나 직접 만든 팝오버에 목록을 그리지 마세요. 앱에는 둘 다 더 이상 남아 있지 않습니다.
+모든 "값 고르기" 컨트롤은 하나의 공유 선택 창을 엽니다. 선택기의 디자인(표면, 행 스타일, 너비)을 바꿀 때는 개별 기능이 아닌 아래 공유 컴포넌트에서 수정하세요. 네이티브 `<select>`를 쓰거나 직접 만든 팝오버에 목록을 그리지 마세요.
 
 | 계층 | 파일 | 담당 범위 |
 | --- | --- | --- |
@@ -400,7 +427,7 @@ import { api, ApiError } from "@/lib/api-client";
 - **여러 항목:** `PickerListField`를 사용하세요. Escape와 바깥쪽 클릭은 창을 닫지만, 선택할 때는 닫히지 않습니다.
 - **필드가 아닌 컨트롤**("Link to Conversation"(대화 연결)처럼 짧은 선택 목록을 여는 버튼): 열림 상태와 포커스에는 `useFieldWindow`를 사용하고, 버튼에 연결된 `PickerWindow` 안에 `PickerFolderList` 또는 `PickRow`들을 배치하세요.
 
-아직 공유 선택기를 사용하지 않는 것은 연결 및 모델 선택기(`ConnectionSelect` / `ModelPicker`, 자체 창 사용)입니다. 자체 표면을 갖춘 다른 컨트롤인 아이콘 갤러리(`StatIconPicker`), 태그 자동 완성, 컨텍스트 및 작업 메뉴는 선택기가 아닙니다.
+아직 공유 선택기를 사용하지 않는 것은 연결 및 모델 선택기(`ConnectionSelect` / `ModelPicker`, 자체 창 사용)와 로어북 항목의 상태 메뉴(`LorebookEntryRow.tsx`, 직접 배치하는 메뉴)입니다. 자체 표면을 갖춘 다른 컨트롤인 아이콘 갤러리(`StatIconPicker`), 태그 자동 완성, 컨텍스트 및 작업 메뉴는 선택기가 아닙니다.
 
 **테스트.** `Select` 트리거에는 `role="combobox"`가 있으며 선택한 값은 `data-value`에, 창은 필드의 레이블로 이름이 지정된 `dialog`에 담깁니다. 행에는 `data-pick-row`가 있고, 단일 선택에서 선택한 행에는 `aria-current="true"`가, 다중 선택의 행에는 `aria-pressed`가 있습니다. `e2e/select-field.ts`의 `chooseOption`과 `pickerLabels`는 기존 네이티브 select에서 쓰던 Playwright의 `selectOption`을 대체합니다.
 
@@ -722,7 +749,7 @@ API 서버만 실행합니다.
 pnpm dev:server
 ```
 
-기본 검증(TypeScript와 ESLint)을 실행합니다.
+기본 검증(Prettier, ESLint, 타입 검사, 프로덕션 빌드)을 실행하세요. 메모리가 적은 컴퓨터에서는 `MARINARA_CHECK_JOBS=1`을 설정하세요:
 
 ```bash
 pnpm check

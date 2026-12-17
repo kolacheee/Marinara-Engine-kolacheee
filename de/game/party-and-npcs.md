@@ -129,7 +129,31 @@ Jeder NPC im Tab **NPCs** zeigt ein Porträt, einen Namen und eine Ruf-Stufe, di
 | **Hostile** | Gegen dich gewandt |
 | **Enemy** | Offener Gegner |
 
-In jeder NPC-Zeile kannst du außerdem das Porträt hochladen oder ersetzen, ein Porträt per KI generieren (sofern die Bildgenerierung an ist) und den NPC aus dem Journal entfernen.
+In jeder NPC-Zeile kannst du außerdem das Porträt hochladen oder ersetzen, mit KI ein Porträt erzeugen (wenn Bildgenerierung an ist), das Aussehen für Bilder festlegen und den NPC aus dem Tagebuch entfernen.
+
+### Das Aussehen eines NPCs in Bildern festlegen
+
+Porträts und Szenenbilder zeichnen einen NPC anhand dessen, was die Geschichte über ihn erzählt hat. Ein wiederkehrender NPC kann deshalb von Bild zu Bild anders aussehen. Beschreibe sein Aussehen selbst, damit es gleich bleibt.
+
+1. Klick oder tippe im Tab **NPCs** in der Zeile des NPCs auf **Edit image appearance** (die Paletten-Schaltfläche).
+2. Beschreibe unter **Image appearance** sein Aussehen: Haare, Augen, Gesicht, Körperbau und übliche Kleidung.
+3. Klick oder tippe auf **Speichern**.
+
+Das Aussehen erscheint in der NPC-Zeile. Neue Porträts und Szenenbilder mit diesem NPC nutzen es statt seiner Beschreibung, und die Geschichte verändert es nie. Ein vorhandenes Porträt bleibt, bis du ein neues generierst. Um wieder die Beschreibung zu nutzen, leere den Text und speichere.
+
+Hat ein NPC denselben Namen wie eine deiner Charakterkarten, nutzen Szenenbilder das Aussehen der Karte, bis du hier ein Aussehen einträgst.
+
+### NPC-Stimmen
+
+Wenn Text to Speech an ist, zeigt jede NPC-Zeile **Stimme:** und die Stimme des NPCs. **Automatisch** ist die Stimme, die Game Mode ihm zuweist: die Stimme eines gleichnamigen Charakters, eine Auswahl aus **Zufällige NPC-Stimmen** oder deine Standardstimme. Siehe [Text to Speech (TTS) einrichten](../media/tts-setup.md#random-npc-voices-game-mode-only).
+
+1. Wähle **Stimme:** unter dem NPC.
+2. Wähle eine Stimme aus der Liste. Sie wird sofort gespeichert und liest die Zeilen des NPCs in Erzählung und Kampf, nur in diesem Spiel.
+3. Wähle **Vorschau**, um sie zu hören.
+
+Um zurückzuwechseln, wähle **Use automatic voice**.
+
+Eine gewählte Stimme gehört zu dem Sprachmodell, bei dem du sie ausgewählt hast. Wählst du für die Aufgabe **Stimme** ein anderes Modell, spricht der NPC mit der automatischen Stimme, und die Zeile zeigt **The picked voice belongs to another voice model, so the automatic voice plays.** Wähle erneut eine Stimme oder wechsle zum vorherigen Modell zurück.
 
 ## Game-Master-Modi
 

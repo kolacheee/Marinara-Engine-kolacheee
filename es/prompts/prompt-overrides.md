@@ -14,7 +14,7 @@ Las plantillas de imagen y video están en dos lugares:
 
 | Dónde | Plantillas que cubre |
 | --- | --- |
-| **Biblioteca → Configuraciones de chat → Ajustes de imagen → Prompts** | Selfies de Conversation, retratos de NPC (personaje no jugador) de Game, arte de escena, prompts de storyboard, ilustraciones de ubicaciones de Maps, la plantilla **Noodle Post Image** y otros constructores de imágenes. |
+| **Biblioteca → Configuraciones de chat → Ajustes de imagen → Prompts** | Selfies de Conversation, retratos de NPC (personaje no jugador) de Game, arte de escena, prompts de storyboard, ilustraciones de ubicaciones de Maps, la plantilla **Noodle Post Image**, las imágenes de **Generar con IA** de los editores y otros constructores de imágenes. |
 | **Configuración → Medios → Anulaciones de prompts** (**Anulaciones de prompts de generación de video**) | Videos de escena de Game y de la galería, mensajes de video de Conversation, clips de personaje de Conversation Call, retratos animados de expresiones. Hasta que se instale el agente Illustrator, la pestaña **Medios** solo ofrece descargarlo. |
 
 ## Editar una plantilla
@@ -43,6 +43,25 @@ Desactiva **Apply this override** (Aplicar esta anulación), debajo de la vista 
 ## Volver a la plantilla integrada
 
 Haz clic en **Reset to Default** (Restablecer al predeterminado). Si hay un override guardado, Marinara te pide que confirmes. La etiqueta vuelve a **Default**.
+
+## Plantillas para los botones Generar con IA de los editores
+
+Los botones **Generar con IA** de los editores de personajes, Persona, vestuario, sprites y lorebooks usan cada uno una plantilla de **Plantillas de prompts de imagen**:
+
+| Botón | Plantilla |
+| --- | --- |
+| Avatar → **Generar con IA** | **Character Avatar Portrait** |
+| **Vestuario** → **Imágenes** de un atuendo → **Generar con IA** | **Wardrobe Outfit Picture** |
+| **Character Sheet** → **Generar con IA**, o **Gallery** → **Generar con IA** → **Character sheet** | **Character Reference Sheet** |
+| **Gallery** → **Generar con IA** → **Background** | **Character Gallery Background** |
+| **Gallery** → **Generar con IA** → **Hoja de stickers** | **Character Sticker Sheet** |
+| **Gallery** → **Generar con IA** → **Hoja de emojis** | **Character Emoji Sheet** |
+| Editor de lorebooks → portada → **Generar con IA** | **Lorebook Cover** |
+| **Sprites** → **Full-body** → **Generate Sprites** | **Full-Body Sprite Framing**, agregada después de la plantilla del sprite de cuerpo completo |
+
+**Character Avatar Portrait** y **Wardrobe Outfit Picture** son el prompt de imagen al que se agregan las etiquetas de tu perfil de estilo. `${appearance}` es la apariencia del diálogo **Generar con IA**. Para un atuendo del vestuario, es el personaje con ese atuendo. Solo se envía donde tu plantilla tiene `${appearance}`. El texto integrado depende de la **Gramática del prompt** de tu perfil de estilo de imagen. Con **Natural language** o **Hybrid**, y con el perfil de estilo **Off**, es una oración. Con **Tags** o **Danbooru tags**, son etiquetas. Cuando el perfil ya tiene sus propias etiquetas de avatar, el texto integrado del avatar es solo `${appearance}`. Una plantilla que guardes se envía tal como la escribiste, sea cual sea la gramática. Las etiquetas que ya agrega tu perfil de estilo, como `upper body`, no se envían dos veces. Consulta [Perfiles de estilo de imagen](../media/style-profiles.md).
+
+**Full-Body Sprite Framing** se puede guardar en blanco. Un encuadre en blanco no agrega nada después del prompt del sprite. Las etiquetas negativas de cuerpo completo, como `cropped legs`, se conservan.
 
 ## Guías relacionadas
 

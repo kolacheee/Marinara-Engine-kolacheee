@@ -71,9 +71,10 @@ Un conjunto de reglas que tira dados con símbolos narrativos, como un sistema d
 
 ## Enfrentamientos
 
-Un conjunto de reglas puede permitir que cualquiera en una pelea inicie un enfrentamiento: una tirada contra un oponente. Puedes agarrar a alguien, derribarlo o apartarlo de un empujón, o liberarte de un agarre. Ambos lados tiran y suman su propio número, gana el total más alto, y el menú muestra tu probabilidad de ganar antes de elegir.
+Un conjunto de reglas puede permitir que cualquiera en una pelea inicie un enfrentamiento: una tirada contra un oponente. Puedes agarrar a alguien, derribarlo o apartarlo de un empujón, o liberarte de un agarre. En la mayoría de los enfrentamientos, ambos lados tiran y suman su propio número, y gana el total más alto. En otros, solo tú tiras, contra un número fijo o uno tomado de la salvación o habilidad del oponente. El menú muestra tu probabilidad de ganar antes de elegir.
 
-- Ganar un agarre retiene a tu oponente en su sitio hasta que se libere o caigas. Perder no hace nada.
+- Ganar un agarre retiene a tu oponente en su sitio hasta que se libere o caigas. Perder normalmente no hace nada.
+- En un conjunto de reglas con éxitos y fallos críticos, un enfrentamiento puede hacer más con un éxito crítico. Un fallo crítico también puede perjudicarte, por ejemplo, derribándote.
 - Liberarse solo está en el menú mientras algo te retiene, y solo contra quien te retiene.
 - Un empujón solo mueve a alguien en un campo de batalla, y se detiene ante los muros y ante cualquiera que esté en medio.
 

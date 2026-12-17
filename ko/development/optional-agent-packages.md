@@ -19,6 +19,8 @@ Marinara Engine의 기본 배포본은 선택 설치 에이전트와 기능 구�
 
 패키지는 버전이 매겨진 Marinara Capability API를 대상으로 만듭니다. 엔진의 비공개 소스 경로를 가져다 쓰면 안 됩니다.
 
+클라이언트 진입점은 Engine 페이지의 Content Security Policy 아래에서 실행됩니다. 이 정책은 WebAssembly 컴파일과 실행을 허용하지만 `eval()`과 `new Function()`은 거부합니다. 이전 Engine은 WebAssembly를 거부하므로 이를 사용하는 패키지는 Capability API 1.861을 선언합니다.
+
 클라이언트 기능 요소는 `lang`, `dir` 속성과 `capabilityProps.localization` 객체를 통해 엔진이 선택한 UI
 언어를 전달받습니다. 패키지가 소유한 인터페이스는 자체 언어 파일을 유지하고, 없으면 패키지에 포함된 영어로
 대체합니다. 엔진은 패키지의 프롬프트나 패키지가 정한 기계용 값을 번역하지 않습니다. 언어를 바꿀 때는 기존
@@ -88,7 +90,7 @@ globalThis.__MARINARA_HOST__ = {
 | `capabilityApi` | Engine의 `supportedCapabilityApi`입니다. 예: `{ major: 1, minor: 341 }`. |
 | `stores` | 실제로 동작 중인 zustand 스토어 `ui`, `chat`, `agent`, `sidecar`, `dialog`, `gallery`, `encounter`, `gameState`, `backfill`입니다. `chat`에는 대기 중인 공간 전환 슬라이스가 포함됩니다. |
 | `services.tts` | `lib/tts-service.ts` 모듈(`ttsService`, `playWhenAvailable`, ...)입니다. |
-| `services.audio` | Capability API 1.381부터 제공하는 `lib/audio-service.ts` 모듈입니다. 독립적인 음악/효과음 플레이어, 공유 에셋 매니페스트, 기본 음악 선택을 제공합니다. [패키지 오디오](#package-audio)를 참고하세요. |
+| `services.audio` | Capability API 1.381부터 제공하는 `lib/audio-service.ts` 모듈입니다. 독립적인 음악/효과음 플레이어, 공유 에셋 매니페스트, 기본 음악 선택을 제공합니다. 1.857부터는 패키지가 제공하는 음악 소스도 등록합니다. [패키지 오디오](#package-audio)를 참고하세요. |
 | `services.dialogs` | `lib/app-dialogs.ts` 모듈(`showAlertDialog`, `showConfirmDialog`, `showPromptDialog`, `showChoiceDialog`)입니다. |
 | `services.imageDownloads` | Capability API 1.385부터 갤러리의 기존 도우미 함수 `downloadUrlToDevice`, `shouldUseIosImageShare`, `prepareImageSave`, `savePreparedImageToDevice`를 제공합니다. |
 | `modules` | 베어 지정자를 키로 하는 라이브러리 모듈입니다(아래 참고). |
@@ -106,8 +108,9 @@ globalThis.__MARINARA_HOST__ = {
 | `components.PickerField`, `components.PickerListField`, `components.PickerListWindow` | Capability API 1.848부터 제공하는 범용 검색 가능 선택기입니다. `LorebookPickerField` / `LorebookListField`의 기반이며 폴더로 구성된 목록이나 사용자 지정 항목 목록에 사용할 수 있습니다. |
 | `components.FloatingWindow` | Capability API 1.848부터 제공하는 Engine의 공용 플로팅 창입니다(`id`, `title`, `closeLabel`, `getDefaultLayout`, `children`). 이동, 크기 조절, 고정, 잠금, 최소화 버블과 팝아웃을 지원합니다. |
 | `components.HelpTooltip` | Capability API 1.851부터 제공하는 Engine의 `?` 도움말 아이콘입니다(`text`, 선택 사항인 `label`, `ariaLabel`, `side`, `wide`, `icon`). 마우스를 올리거나 탭하면 도움말이 표시되며, 한 번에 하나만 열립니다. |
+| `components.ContextMenu` | Capability API 1.859부터 제공하는 Engine의 공유 우클릭 메뉴입니다(`x`, `y`, `items`, `onClose`, 선택적 `align`, `side`, `autoFocus`, `destructiveTone`, `zIndex`, `catchOutside`, `targetDocument`). 뷰포트 안에 머물도록 위치를 제한하며, `dividerBefore` 섹션 구분선, 키보드 탐색, 모바일 하단 시트 레이아웃을 지원합니다. |
 | `data.emojiCatalog` | `lib/emoji-catalog.generated.ts` 모듈입니다. |
-| `api` | `lib/api-client.ts` 모듈(`api`, `ApiError`, `getApiErrorMessage`, ...)입니다. |
+| `api` | `lib/api-client.ts` 모듈(`api`, `ApiError`, `getApiErrorMessage`, ...)입니다. `api.post`는 턴 게임의 수나 기권으로 결과를 저장한 뒤 채팅 메시지도 새로 고칩니다. |
 
 패키지는 멤버를 확인한 뒤에만 읽습니다. 예를 들면
 `const host = globalThis.__MARINARA_HOST__; if (host?.version === 1 && typeof host.stores?.ui?.getState === "function")`처럼 확인합니다.
@@ -1126,6 +1129,13 @@ const cacheRead = result.usage?.cachedPromptTokens ?? 0;
 
 `__MARINARA_HOST__.components.HelpTooltip`은 Engine의 공용 `?` 도움말 아이콘입니다. `text`를 전달하고, 필요하면 `label`, `ariaLabel`, `side`, `wide` 또는 `icon: "info"`도 전달하세요. 마우스를 올리거나 탭하면 표시되며, 하나를 열면 다른 도움말은 닫힙니다. 기능 제공 여부를 확인하세요. 권한은 필요 없습니다.
 
+### Capability API 1.859: 우클릭 컨텍스트 메뉴
+
+`__MARINARA_HOST__.components.ContextMenu`는 Engine의 공유 지점 기준 우클릭 메뉴입니다. `x`, `y`,
+`items`(각 항목은 `{ label, onSelect, icon?, disabled?, destructive?, hint?, checked?, toggle?, dividerBefore? }`),
+`onClose`를 전달하고, 선택적으로 `align`, `side`, `autoFocus`, `destructiveTone`, `zIndex`, `catchOutside` 또는 분리된 창을 위한 `targetDocument`를
+전달하세요. 기능이 제공되는지 확인하세요. 권한은 필요 없습니다.
+
 ### Capability API 1.850: 런타임 로어북 배치와 그룹화
 
 `api.registerLorebookProvider(handler, { timeoutMs })`를 사용하면 패키지가 로어북 항목을 반환하여 Engine에 배치를 맡길 수 있습니다. 옵션 인수는 선택 사항입니다. `prompt-context`와 `chat-read` 권한(핸들러가 `scanMessages`로 메시지 텍스트를 받습니다), 현재 채팅에 대한 `registerLorebookClaims` 담당 선언이 필요합니다. 이 선택적 메서드가 제공되는지 확인하거나, 패키지에 꼭 필요하면 Capability API 1.850을 선언하세요. 등록하면 정리 함수가 반환됩니다. 비활성화하면 제공자가 제거되고 종료된 활성화에서 오는 등록은 거부됩니다.
@@ -1339,6 +1349,17 @@ if (item) {
 - `data.avatarPath`는 레코드의 `avatarPath`를 반복해서 담으므로, 여전히 평면 행을 읽는 패키지도 실제 초상화 경로를 유지합니다. 이는 호환성을 위한 사본이며 카드의 일부가 아닙니다. `avatarPath`는 레코드에서 읽으세요.
 
 1.838 이전의 `data`는 평면 페르소나 행이었습니다(`data.appearance`, JSON 텍스트 형태의 `data.tags`). 레코드 필드와 `data.extensions.<key>`를 우선하며 두 형태를 모두 읽으면 패키지 버전 하나가 이전 및 새 Engine에서 모두 동작합니다. 쓰기(`createPersona`, `updatePersona`)는 이전과 같은 필드를 받습니다.
+
+### Capability API 1.858: Speak와 같은 방식으로 음성 텍스트 정리하기
+
+`services.tts.ttsService.cleanSpeechText(text)`는 사용자가 저장한 텍스트 음성 변환 설정으로 정리한 발화 텍스트를 반환합니다. Speak와 자동 재생은 모든 줄에 같은 정리를 적용하므로, `speak`나 `speakSequence`로 자체 대사를 읽는 패키지도 괄호 안 텍스트, 태그 내용, 코드 블록처럼 사용자가 건너뛰도록 정한 내용을 제외하고 마크다운과 장면 태그를 제거합니다. 읽을 내용이 없으면 `""`를 반환하므로 그 줄을 건너뛰세요.
+
+- 동기식입니다. Speak가 이미 불러온 설정을 읽으며 서버를 호출하지 않습니다. 설정을 불러오기 전에는 기본값을 적용합니다.
+- 결과는 합성용 한 줄 일반 텍스트입니다. 화면에는 원본 텍스트를 계속 표시하세요.
+- 텍스트만 정리합니다. **Only read dialogues**(대화만 읽기)를 위한 대사 추출, 답변의 화자별 분리, 음성 선택은 하지 않습니다. Speak가 이를 별도로 처리합니다. **Only read dialogues**가 켜져 있어도 `cleanSpeechText('She walks. "Hello."')`는 서술을 반환하므로, 서술을 읽는 패키지는 이를 건너뛸지 직접 결정합니다.
+- 정리한 텍스트를 `prepareAudio`와 이후의 `speak` 또는 `speakSequence` 양쪽에 전달하세요. 캐시는 `cacheKey`만으로 클립을 찾으므로, 원본 텍스트로 준비한 클립은 정리한 대사 대신 재생됩니다.
+
+권한은 필요 없습니다. 이전 Engine에는 이 메서드가 없으므로 `typeof ttsService.cleanSpeechText === "function"`을 확인하고 자체 정리를 대체 수단으로 유지하세요. 이 메서드 없이는 패키지가 작동할 수 없을 때만 1.858을 선언하세요.
 
 ### Capability API 1.835: 음성 클립 미리 준비하기
 
@@ -1768,6 +1789,8 @@ Capability API **1.381**부터 `__MARINARA_HOST__.services.audio`는 Engine이 �
 
 대사가 재생되기 전에 음성 클립을 만들려면 [Capability API 1.835](#capability-api-1835-prepare-voice-clips-ahead)를 참고하세요.
 
+음성을 내기 전에 Speak와 같은 방식으로 대사 텍스트를 정리하려면 [Capability API 1.858](#capability-api-1858-clean-speech-text-the-way-speak-does)을 참고하세요.
+
 - `createPlayer()`는 `unlock()`, `playMusic(tag, assets?)`,
   `stopMusic(immediate?)`, `playSfx(tag, assets?, loopCount?)`, `setVolumes({ music, sfx })`,
   `setMuted(boolean)`, `dispose()`가 있는 독립 플레이어를 반환합니다. 음량 범위는 0부터 1입니다. `assets`는 태그를 키로 쓰는 레코드이며
@@ -1786,6 +1809,19 @@ Capability API **1.381**부터 `__MARINARA_HOST__.services.audio`는 Engine이 �
   트랙은 제외합니다. 알맞은 음악을 안정적으로 유지하려면 현재 태그를 전달하세요. 음량이 바뀔 때가 아니라 큐가
   바뀔 때 다시 고르세요. 기본 제공 큐끼리는 같은 트랙을 공유할 수 있습니다. 이 도우미는 음악을 생성하거나
   분위기마다 다른 곡을 보장하지 않습니다.
+
+Capability API **1.857**부터 `registerMusicSource(packageId, source)`를 사용하면 패키지가 클립만 재생하는 대신
+음악 플레이어 자체가 될 수 있습니다. Engine은 음악 소스 선택기에 `package:<id>`로 소스를 표시하며,
+`<id>`는 Music DJ 에이전트 설정에서 패키지의 Music DJ 프롬프트 템플릿 이름이기도 합니다.
+Music DJ는 Spotify나 YouTube 도구 없이 실행되며 각 `local_music_control` 의도를
+`source.play(intent)`에 전달합니다. Game Mode에서는 장면이 바뀔 때마다 Engine이 `source.setScene({ state, tier })`를
+호출합니다. 소스는 `{ id, label, play(intent), stop() }`와 선택적
+`setVolume(v)`, `setMuted(m)`, `setActive(active, chatId?)`, `setScene(scene)`으로 구성됩니다. 패키지는
+오디오와 플레이어 상태를 유지하고, Engine은 공유 미니 플레이어를 표시하고 사용자의 선택을 전달하기만 합니다.
+`registerMusicSource`는 등록 해제 함수를 반환합니다. 같은 패키지에서 같은 id를 다시 등록하면 교체하며,
+다른 패키지가 등록하려 하면 거부합니다. 사용자가 플레이어를 끄거나 다른 소스를 고르면
+Engine은 `setActive(false)`를 호출한 다음 `stop()`을 호출합니다. 소스 메서드가 던진 오류는
+전파하지 않고 로그에 기록합니다. 이전 Engine에서는 함수가 있는지 확인하세요.
 
 Engine이 반환한 생성 결과 `{ tag, path }`는
 `player.playMusic(tag, { [tag]: { path } })`으로 재생하세요. 생성과 제공자 선택은 서버 측에서 처리합니다. 패키지는

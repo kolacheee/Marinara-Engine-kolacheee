@@ -44,7 +44,18 @@ Dentro de una escena, una barra encima del cuadro de mensaje decide qué pasa co
 | **Discard** (Descartar) | Borra la escena y no guarda nada. Haz clic en **Yes** en **Discard scene?** (¿Descartar la escena?). |
 | **Convert** (Convertir) | Convierte la escena en un Roleplay independiente propio. Consulta más abajo. |
 
-**End Scene** muestra **Saving...**, escribe un resumen corto en la conversación como una memoria y te devuelve allí. **Discard** no conserva nada. Ambos quitan la escena de tu conversación.
+Para terminar la escena, haz clic en **End Scene** y luego en **Yes** en **End and save summary?**. El botón muestra **Saving...** mientras Marinara escribe un resumen corto en la conversación como una memoria y luego te devuelve allí. **No** mantiene abierta la escena. **Discard** no conserva nada. Terminar y descartar quitan la escena de tu conversación.
+
+## Cambiar cómo se escribe el resumen de la escena
+
+El resumen sigue el **Scene Summary Prompt** (Prompt de resumen de escena): las instrucciones enviadas al modelo después de los mensajes de la escena. De forma predeterminada pide un resumen vívido pero conciso de hasta 200 palabras. Estos ajustes se aplican a todas las escenas y son independientes de los prompts de **Chat Summary** de Roleplay. Consulta [Memoria](../agents/memory.md#chat-summary-roleplay).
+
+1. Abre **Chat settings** en la escena y ve a la sección **Scene Summary Prompt**. El engranaje junto a **Yes** y **No** en **End and save summary?** también la abre.
+2. Haz clic en **Save as template** (Guardar como plantilla), escribe un nombre y haz clic en **Save as template** en el cuadro que se abre. El valor predeterminado integrado no se puede cambiar, así que editas tu propia copia.
+3. Edita el texto de **Scene Summary Prompt**. Los cambios se guardan cuando haces clic fuera del campo.
+4. Escribe un número en **Maximum words** (Máximo de palabras). `{{maxWords}}` en las instrucciones se convierte en este número.
+
+Para cambiar de prompt, elige una plantilla guardada o **Predeterminado integrado** en la lista junto a **Scene Summary Prompt**. **Eliminar la plantilla** quita la plantilla seleccionada. **Restaurar valores predeterminados** vuelve al valor predeterminado integrado y a 200 palabras, y conserva tus plantillas.
 
 ## Clonar una escena a partir de un mensaje
 

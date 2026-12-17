@@ -85,6 +85,7 @@ No Game Mode, um sprite de corpo inteiro aparece automaticamente para quem estiv
 ### Onde os sprites ficam
 
 Em um chat de Roleplay (fora do Visual Novel), os sprites ficam em uma coluna própria no lado deles do chat, entre a barra superior e a caixa em que você digita. As mensagens deixam essa coluna livre, então um sprite nunca aparece sobre ou atrás do texto das mensagens. No computador, a coluna é larga; no tablet ou celular, ela é mais estreita e os sprites são menores. Quando os personagens estão configurados em lados diferentes, cada lado ganha uma coluna. No Visual Novel, os sprites ficam na cena inteira, como antes.
+Um NPC com exatamente o mesmo nome de um dos seus cards de personagem também mostra os sprites desse card, sem entrar na sua equipe. Isso só funciona quando um único card tem esse nome. Um NPC na sua equipe como personagem próprio do jogo não mostra nenhum. Veja [Recrutar e remover membros da equipe](../game/party-and-npcs.md#recruit-and-remove-party-members).
 
 ### Mova e redimensione os sprites
 

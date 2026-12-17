@@ -14,7 +14,7 @@ Bild- und Videovorlagen findest du an zwei Stellen:
 
 | Wo | Welche Vorlagen |
 | --- | --- |
-| **Bibliothek → Chat-Setups → Bildeinstellungen → Prompts** | Selfies in Conversation, NPC-Porträts im Game Mode, Szenenkunst, Storyboard-Prompts, Ortsbilder für Maps, die Vorlage **Noodle Post Image** und weitere Bild-Builder. |
+| **Bibliothek → Chat-Setups → Bildeinstellungen → Prompts** | Selfies in Conversation, NPC-Porträts im Game Mode, Szenenkunst, Storyboard-Prompts, Ortsbilder für Maps, die Vorlage **Noodle Post Image**, die mit **Mit KI generieren** erstellten Bilder der Editoren und weitere Bild-Builder. |
 | **Einstellungen → Medien → Prompt-Überschreibungen** (**Video generation prompt overrides**) | Szenenvideos in Game und Galerie, Videonachrichten in Conversation, Charakter-Clips in Conversation-Anrufen, animierte Ausdrucksporträts. Solange der Agent Illustrator nicht installiert ist, bietet der Tab **Medien** nur an, ihn herunterzuladen. |
 
 ## Eine Vorlage bearbeiten
@@ -43,6 +43,25 @@ Schalte **Apply this override** (diese Überschreibung anwenden) unter der Vorsc
 ## Zurück zur eingebauten Vorlage
 
 Klick auf **Reset to Default** (auf Standard zurücksetzen). Ist eine Überschreibung gespeichert, bittet Marinara dich um Bestätigung. Die Plakette steht danach wieder auf **Default**.
+
+## Vorlagen für „Mit KI generieren“ in den Editoren
+
+Die Schaltflächen **Mit KI generieren** in den Editoren für Charaktere, Personas, Garderobe, Sprites und Lorebooks nutzen jeweils eine Vorlage unter **Image prompt templates**:
+
+| Schaltfläche | Vorlage |
+| --- | --- |
+| Avatar → **Mit KI generieren** | **Character Avatar Portrait** |
+| **Garderobe** → **Bilder** eines Eintrags → **Mit KI generieren** | **Wardrobe Outfit Picture** |
+| **Charakterbogen** → **Mit KI generieren**, oder **Galerie** → **Mit KI generieren** → **Charakterbogen** | **Character Reference Sheet** |
+| **Galerie** → **Mit KI generieren** → **Hintergrund** | **Character Gallery Background** |
+| **Galerie** → **Mit KI generieren** → **Sticker-Bogen** | **Character Sticker Sheet** |
+| **Galerie** → **Mit KI generieren** → **Emoji-Bogen** | **Character Emoji Sheet** |
+| Lorebook-Editor → Cover → **Mit KI generieren** | **Lorebook Cover** |
+| **Sprites** → **Ganzkörper** → **Sprites generieren** | **Full-Body Sprite Framing**, wird nach der Vorlage für Ganzkörper-Sprites angefügt |
+
+**Character Avatar Portrait** und **Wardrobe Outfit Picture** sind der Bild-Prompt, dem die Tags deines Stilprofils hinzugefügt werden. `${appearance}` ist das Aussehen im Dialog **Mit KI generieren**. Bei einem Garderobeneintrag ist das der Charakter, der den Eintrag trägt. Es wird nur dort gesendet, wo deine Vorlage `${appearance}` enthält. Der eingebaute Text hängt von der **Prompt-Grammatik** deines Bildstilprofils ab. Bei **Natürliche Sprache** oder **Hybrid** und beim Stilprofil **Aus** ist es ein Satz. Bei **Tags** oder **Danbooru-Tags** sind es Tags. Hat das Profil schon eigene Avatar-Tags, besteht der eingebaute Avatar-Text dort nur aus `${appearance}`. Eine gespeicherte Vorlage wird unabhängig von der Grammatik so gesendet, wie du sie geschrieben hast. Tags, die dein Stilprofil schon ergänzt, etwa `upper body`, werden nicht doppelt gesendet. Siehe [Stilprofile für Bilder](../media/style-profiles.md).
+
+**Full-Body Sprite Framing** kann leer gespeichert werden. Dann wird nach dem Sprite-Prompt nichts ergänzt. Die negativen Ganzkörper-Tags wie `cropped legs` bleiben.
 
 ## Verwandte Anleitungen
 

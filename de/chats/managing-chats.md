@@ -156,6 +156,18 @@ Damit die App schnell bleibt, lädt sich die Chatliste nicht ständig neu:
 
 **Exportieren** lädt die ausgewählten Chats als eine `.zip`-Datei mit `.jsonl`-Dateien herunter. **Löschen** entfernt sie (ist **Confirm deletes you can undo** eingeschaltet, fragt vorher ein Dialog **N Chats löschen?** nach). Für ein paar Sekunden erscheint die Meldung **N Chats nach „Kürzlich gelöscht“ verschoben** mit **Rückgängig**. **Rückgängig** stellt alle wieder her; danach kannst du sie innerhalb von 30 Tagen unter [Kürzlich gelöscht](#recently-deleted) wiederherstellen. Klick erneut auf die Häkchenschaltfläche, um den Auswahlmodus zu verlassen. Auch ein Tabwechsel hebt die Auswahl auf.
 
+### Ein Chat-Setup auf mehrere Chats anwenden
+
+Auf den Tabs Conversation und Roleplay wendet **Chat-Setup** ein [Chat-Setup](settings-profiles.md) auf jeden ausgewählten Chat an. Wähl **Standard**, um die Standardeinstellungen wiederherzustellen; dabei werden autonome Nachrichten ausgeschaltet. Chatübergreifendes Wissen ist standardmäßig an und bleibt daher bei Standard eingeschaltet. Um beides in vielen Chats zugleich auszuschalten, speichere ein Chat-Setup mit beiden Optionen aus und wende es an.
+
+1. Wähl die Chats aus und klick auf **Chat-Setup**.
+2. Wähl ein Chat-Setup aus der Liste.
+3. Bestätige im Dialog.
+
+Die Chats übernehmen die Einstellungen des Chat-Setups und folgen ihm von da an. Ihre Nachrichten, Charaktere, ihr Modell, Prompt-Preset und ihre Persona bleiben erhalten. Um auch Modell, Prompt-Preset und Persona auf die des Chat-Setups umzustellen, aktiviere vor dem Bestätigen **Also switch their Model, prompt preset and persona to the chat setup's**. Die Lorebooks des Chat-Setups werden jedem Chat hinzugefügt.
+
+Kann ein Chat nicht geändert werden, bleibt er ausgewählt. Eine Meldung nennt die Zahl der geänderten Chats, damit du es erneut versuchen kannst.
+
 ## Recent chats auf dem Home-Bildschirm
 
 Die Startseite hat ein Widget **Letzte Chats** mit deinen neuesten Chats. Jeder zeigt seinen Namen, ein Modus-Abzeichen, wann er zuletzt gespielt wurde und den Anfang seiner letzten Nachricht. Die Chats stehen in derselben Reihenfolge wie bei der Sortierung **Kürzlich** in der Seitenleiste: die neueste Nachricht zuerst. Eine neu generierte oder fortgesetzte Antwort zählt als neu. Klick auf einen Chat, um ihn zu öffnen. Gibt es keine Chats, steht dort **Hier erscheinen deine Chats**. Siehe [Widgets auf der Startseite](../home/welcome.md#home-widgets).

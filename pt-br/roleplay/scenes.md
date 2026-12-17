@@ -44,7 +44,18 @@ Dentro de uma cena, uma barra acima da caixa de mensagem decide o que acontece c
 | **Discard** (descartar) | Exclui a cena e não salva nada. Clique em **Yes** em **Discard scene?**. |
 | **Convert** (converter) | Transforma a cena em um Roleplay independente. Veja abaixo. |
 
-**End Scene** mostra **Saving...**, escreve um resumo curto na conversa como uma lembrança e leva você de volta para lá. **Discard** não guarda nada. Os dois tiram a cena da sua conversa.
+Para encerrar a cena, clique em **Encerrar a cena** e depois em **Sim** em **Encerrar e salvar o resumo?**. O botão mostra **Salvando...** enquanto Marinara escreve um resumo curto na conversa como uma lembrança e depois leva você de volta para lá. **Não** mantém a cena aberta. **Descartar** não guarda nada. Encerrar e descartar removem a cena da conversa.
+
+## Mudar como o resumo da cena é escrito
+
+O resumo segue o **Prompt de resumo da cena**: as instruções enviadas ao modelo depois das mensagens da cena. Por padrão, pede um resumo vívido, mas conciso, de no máximo 200 palavras. Estas configurações valem para todas as cenas e são separadas dos prompts de **Resumo do chat** do Roleplay. Veja [Memória](../agents/memory.md#chat-summary-roleplay).
+
+1. Abra **Configurações do chat** na cena e vá até **Prompt de resumo da cena**. A engrenagem ao lado de **Sim** e **Não** em **Encerrar e salvar o resumo?** também abre essa seção.
+2. Clique em **Salvar como modelo**, digite um nome e clique em **Salvar como modelo** na caixa que abre. O padrão integrado não pode ser alterado, então você edita a própria cópia.
+3. Edite o texto em **Prompt de resumo da cena**. As alterações são salvas quando você clica fora do campo.
+4. Digite um número em **Máximo de palavras**. `{{maxWords}}` nas instruções é substituído por esse número.
+
+Para trocar de prompt, escolha um modelo salvo ou **Padrão integrado** na lista ao lado de **Prompt de resumo da cena**. **Excluir o modelo** remove o modelo selecionado. **Restaurar padrões** volta ao padrão integrado e a 200 palavras, e mantém seus modelos.
 
 ## Clonar uma cena a partir de uma mensagem
 

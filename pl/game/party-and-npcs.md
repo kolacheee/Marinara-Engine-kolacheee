@@ -20,8 +20,6 @@ W nowym układzie zakładka **Drużyna** w panelu gry pokazuje, kto z tobą podr
 
 Żeby usunąć towarzysza, na komputerze najedź na jego portret i kliknij **X**. Działa to przy każdym towarzyszu zwerbowanym przez GM, zarówno podczas konfiguracji, jak i później. Twoja persona (postać, w którą się wcielasz) nie ma przycisku **X**.
 
-Ten przycisk możesz przeciągać po czacie na komputerze i na telefonie. Otwórz go i użyj **Lock window** (Zablokuj okno), żeby pozostał na miejscu. Na komputerze możesz też przesuwać okno i zmieniać jego rozmiar, a **Close** (Zamknij) zmienia je z powrotem w przycisk. Jego położenie zapisuje się razem z czatem, a wygląd dopasowuje się do stylu widgetów czatu z **Ustawienia → Wygląd → Przyciski i okna czatu**. Na telefonie pozostaje osobno, poza menu **Chat tools** z trzema kropkami.
-
 ## Arkusze postaci
 
 Arkusz postaci to podsumowanie jednego członka drużyny na potrzeby gry, oddzielne od karty postaci. W grze korzystającej z klas **MRPG**, czyli każdej nowej grze, otwiera się arkuszem klasy MRPG postaci: zakładkami **Status**, **Classes**, **Skills** i **Gear**, na których zmienia się klasy, przenosi umiejętności i zakłada wyposażenie. Zobacz [Arkusz postaci](mrpg-classes.md#the-character-sheet). Statystyki MRPG zastępują opisane niżej **Attributes**.
@@ -129,7 +127,33 @@ Przy każdej postaci NPC na zakładce **NPCs** widać portret, imię i etykietę
 | **Hostile** | Zwrócona przeciwko tobie |
 | **Enemy** | Czynnie wroga |
 
-W każdym wierszu postaci NPC możesz też wgrać albo podmienić portret, wygenerować portret przez AI (jeśli generowanie obrazów jest włączone) i usunąć postać NPC z dziennika.
+W każdym wierszu postaci NPC możesz też wgrać albo podmienić portret, wygenerować portret przez AI (jeśli generowanie obrazów jest włączone), ustawić wygląd postaci NPC na obrazach i usunąć postać NPC z dziennika.
+
+### Ustaw wygląd postaci NPC na obrazach
+
+Portrety i ilustracje scen rysują postać NPC na podstawie tego, co fabuła o niej powiedziała, więc powracająca postać może wyglądać inaczej na każdym obrazie. Opisz jej wygląd samodzielnie, żeby go utrzymać.
+
+1. Na zakładce **NPCs** kliknij lub dotknij **Edit image appearance** (przycisk palety) w wierszu postaci NPC.
+2. Pod **Image appearance** opisz jej włosy, oczy, twarz, budowę ciała i zwykłe ubrania.
+3. Kliknij lub dotknij **Zapisz**.
+
+Wygląd pojawia się w wierszu postaci NPC. Nowe portrety i ilustracje scen z tą postacią używają go zamiast jej opisu, a fabuła nigdy go nie zmienia. Obecny portret pozostaje, dopóki nie wygenerujesz nowego. Żeby wrócić do opisu, wyczyść tekst i zapisz.
+
+Gdy postać NPC ma takie samo imię jak jedna z twoich kart postaci, ilustracje scen używają wyglądu z karty, dopóki nie zapiszesz go tutaj.
+
+### Głosy postaci NPC
+
+Gdy synteza mowy jest włączona, każdy wiersz postaci NPC pokazuje **Głos:** i głos tej postaci. **Automatyczny** to głos nadawany przez tryb Game Mode: głos postaci o tym samym imieniu, wybór z **Losowe głosy postaci NPC** albo twój głos domyślny. Zobacz [Konfiguracja syntezy mowy (TTS)](../media/tts-setup.md#random-npc-voices-game-mode-only).
+
+1. Wybierz **Głos:** pod postacią NPC.
+2. Wybierz głos z listy. Zapisuje się od razu i czyta kwestie tej postaci w narracji i walce, tylko w tej grze.
+3. Wybierz **Podgląd**, żeby go usłyszeć.
+
+Żeby wrócić, wybierz **Use automatic voice**.
+
+Wybrany głos należy do modelu głosu, na którym go wybrano. Jeśli wybierzesz inny model dla zadania **Głos**, postać NPC mówi głosem automatycznym, a wiersz pokazuje **The picked voice belongs to another voice model, so the automatic voice plays.** Wybierz głos ponownie albo wróć do poprzedniego modelu.
+
+Ten przycisk możesz przeciągać po czacie na komputerze i na telefonie. Otwórz go i użyj **Lock window** (Zablokuj okno), żeby pozostał na miejscu. Na komputerze możesz też przesuwać okno i zmieniać jego rozmiar, a **Close** (Zamknij) zmienia je z powrotem w przycisk. Jego położenie zapisuje się razem z czatem, a wygląd dopasowuje się do stylu widgetów czatu z **Ustawienia → Wygląd → Przyciski i okna czatu**. Na telefonie pozostaje osobno, poza menu **Chat tools** z trzema kropkami.
 
 ## Tryby mistrza gry
 

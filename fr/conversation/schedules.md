@@ -54,6 +54,8 @@ Un personnage peut aussi avoir sa propre **Daily safety limit** (définie dans s
 
 Un emploi du temps appartient au personnage et sert dans chaque chat Conversation. Désactiver **Schedules** dans un chat le garde désactivé là et garde l'emploi du temps.
 
+Chaque demande d'emploi du temps utilise le modèle de la tâche **Emplois du temps** dans **Connexions → Tâches**. Si cette tâche n'a pas de modèle, elle utilise celui du chat, ou le modèle principal si aucun chat n'est ouvert. Le modèle **En cas d'échec** de la tâche répond une fois si le premier renvoie une erreur. Le **Gestionnaire des emplois du temps des personnages** et l'éditeur ont chacun une liste **Modèle de génération** qui remplace la tâche pour cette fenêtre seulement ; ce choix n'est pas enregistré. Les renouvellements et les autres endroits qui génèrent des emplois du temps utilisent la tâche.
+
 Le renouvellement hebdomadaire automatique est désactivé, sauf si tu actives **Renew weekly** pour ce personnage dans le **Character Schedule Manager** (gestionnaire d'emplois du temps). Ouvre-le avec le bouton calendrier en bas de la liste des chats, à côté de la zone de statut.
 
 Marinara tente un renouvellement une fois pour chaque personnage à chaque chargement de la page de l'application. S'il échoue, il ne réessaie pas avant que tu recharges la page. Clique sur **Generate** pour réessayer.
@@ -68,7 +70,7 @@ Make everyone go to sleep before midnight. I work 9-5 on weekdays.
 
 Le titre de l'éditeur affiche **Edit**, plus le nom du personnage et **Schedule**.
 
-En haut, **Routine profile** montre un résumé de la semaine en langage simple. Clique sur **Generate summary** pour le créer, ou sur **Refresh summary** pour le mettre à jour. Après une modification de l'emploi du temps, **Summary may be stale** apparaît. **Generation model** choisit le modèle qui écrit les emplois du temps.
+En haut, **Routine profile** montre un résumé de la semaine en langage simple. Clique sur **Generate summary** pour le créer, ou sur **Refresh summary** pour le mettre à jour. Après une modification de l'emploi du temps, **Summary may be stale** apparaît. **Generation model** choisit le modèle qui écrit les emplois du temps. Le choix initial est **Schedules job (→ model)**, le modèle de la tâche **Emplois du temps** dans **Connexions → Tâches** ; choisis un autre modèle pour cet éditeur seulement.
 
 ### Réglages fins
 
@@ -83,6 +85,8 @@ Ouvre **Advanced timing** dans **Tuning** pour trois contrôles de plus.
 - **Daily safety limit** : le maximum de check-ins par jour pour ce personnage. Laisse **Default**, ou saisis un nombre entier de 1 ou plus. Si le chat a aussi un plafond numérique, le nombre le plus bas gagne. Sinon, ce nombre remplace le nombre de sociabilité.
 - **Delay while you're away** : des minutes en plus avant que le personnage réponde quand son statut est **Away**. Laisse vide pour un délai aléatoire de 1 à 3 minutes. Tu peux utiliser de 0 à 120.
 - **Delay while you're busy** : la même chose quand son statut est **Busy**. Laisse vide pour un délai aléatoire de 2 à 5 minutes. Tu peux utiliser de 0 à 120.
+
+Une réponse à une `@mention` respecte aussi ces délais : 0 fait donc répondre le personnage immédiatement. Quand le champ reste vide, la réponse à une `@mention` arrive plus vite : 5 à 15 secondes avec **Absent**, 30 à 90 secondes avec **Occupé**.
 
 ### Temps partagé : lier les emplois du temps des personnages
 
@@ -144,7 +148,7 @@ Ouvre **Schedule AI** pour que le modèle réécrive l'emploi du temps. Choisis 
 4. Clique sur le bouton qui nomme ton action, comme **Rewrite week**.
 5. Clique sur **Save schedule** pour garder le résultat. Jusque-là, c'est un brouillon (**Unsaved draft**).
 
-Si ça n'a pas marché : ton brouillon est conservé. Un appel échoué n'est pas relancé, donc clique à nouveau sur le bouton. Clique sur **Stop** ou ferme l'éditeur pour annuler une requête en cours. Si l'éditeur affiche **Edit generated schedule JSON**, le modèle a renvoyé un texte illisible. Corrige le texte là et clique sur **Apply to draft**.
+Si ça n'a pas marché : ton brouillon est conservé. Si l'appel échoue encore après le modèle **En cas d'échec**, clique à nouveau sur le bouton. Une réponse dont le format est incorrect n'est pas envoyée au modèle **En cas d'échec**. Clique sur **Stop** ou ferme l'éditeur pour annuler une requête en cours. Si l'éditeur affiche **Edit generated schedule JSON**, le modèle a renvoyé un texte illisible. Corrige le texte là et clique sur **Apply to draft**.
 
 ### Activités quotidiennes
 

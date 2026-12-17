@@ -77,7 +77,7 @@ A linha **Em uso** ("Em uso: 0.95 · do preset") acompanha o que realmente é en
 
 ## Valores padrão
 
-Estes são os valores que o editor mostra, nem sempre o que é enviado. Sem um preset, a geração começa com 4096 tokens de saída antes das substituições do modelo e do chat. Uma cena ativa pode usar 8192. A linha **Em uso** mostra o valor resolvido. "Enviado" abaixo se refere a uma conta sem padrões salvos (veja [O botão de envio](#the-send-switch)).
+Estes são os valores que o editor mostra, nem sempre o que é enviado. Sem um preset, a geração começa com 4096 tokens de saída antes das substituições do modelo e do chat. A linha **Em uso** mostra o valor resolvido. "Enviado" abaixo se refere a uma conta sem padrões salvos (veja [O botão de envio](#the-send-switch)).
 
 | Parâmetro | Valor inicial | Enviado |
 | --- | --- | --- |
@@ -148,9 +148,11 @@ Vale em todo corte de mensagens antigas:
 - **Máximo de mensagens** de Chat History no preset.
 - Mensagens resumidas com **Hide summarised messages**. O passo é o resumo: saem só no turno que salva um novo, quando Past Events já muda, mantendo o início fixo entre resumos.
 
-Custo: logo após o passo, a IA vê até essa quantidade a menos de mensagens antigas do que caberia. Advanced Memory Recall dimensiona por cenas e oculta a opção.
+Custo: logo após o passo, a IA vê até essa quantidade a menos de mensagens antigas do que caberia. Um passo maior que metade de **Limitar as mensagens de contexto** conta como metade do limite, para nunca deixar só algumas mensagens. Advanced Memory Recall dimensiona por cenas e oculta a opção.
 
-Se resumos automáticos ocultam mensagens resumidas, mantenha **Limitar as mensagens de contexto** pelo menos em mensagens preservadas após resumo + duas vezes **A cada** (suas mensagens, cerca do dobro no total) + passo. Com 10, 5, 10 dá 30. Abaixo disso, remove entre resumos e reescreve o cache a cada corte. Parâmetros avançados mostra o número se o limite estiver abaixo.
+Com resumos automáticos ocultando mensagens resumidas, mantenha **Limitar as mensagens de contexto** igual ou acima desta soma: a **Cauda de mensagens recentes**, a contagem de **A cada** do resumo, duas mensagens para cada resposta em **Ler mensagens anteriores**, uma para a mensagem sendo respondida e o passo. Com uma cauda de 10, A cada 5, Ler mensagens anteriores 1 e um passo de 10, são 28. Um limite menor remove mensagens entre resumos, e cada remoção regrava o cache. Parâmetros avançados mostra o número quando o limite fica abaixo dele.
+
+Com **Recuperação de memórias** ativada, as mensagens são armazenadas para recuperação quando saem do limite. Com passos ativados, isso começa um passo antes, para que uma mensagem removida antecipadamente por um passo ainda possa ser recuperada.
 
 ## Excluir o raciocínio anterior
 
@@ -194,10 +196,11 @@ Marinara resolve cada parâmetro por esta lista. Os itens posteriores substituem
 1. Os **Parameters** do preset, ou os padrões integrados quando nenhum preset é usado. A saída começa em 4096 tokens, porque os presets não podem definir limites de saída. Em Roleplay, o preset definido como substituição na conexão tem prioridade sobre o preset selecionado no chat.
 2. Os **Parâmetros padrão de chat** do modelo.
 3. Os **Parâmetros avançados** deste chat.
-4. Regras do modo. Um chat de cena ativo define a saída como 8192, o raciocínio como **Maximum** e a verbosidade como **High**. Game usa os parâmetros salvos da conexão e do chat sem impor amostragem, raciocínio nem tamanho mínimo de saída.
-5. Limites de saída. O Game aplica o limite de saída conhecido do modelo, e **Máximo de tokens de saída (teto)** da conexão limita as requisições em todos os modos. O contexto disponível pode reduzir ainda mais o orçamento.
+4. Limites de saída. O Game aplica o limite de saída conhecido do modelo, e **Máximo de tokens de saída (teto)** da conexão limita as requisições em todos os modos. O contexto disponível pode reduzir ainda mais o orçamento.
 
-A linha **Em uso** ao lado de um parâmetro mostra o valor que prevalece e de qual camada ele veio, por exemplo **Em uso: 16384 · este chat**, ou **Em uso: 4096 · limite de tokens de saída** quando um limite do modelo se aplica. Um botão de envio desligado mostra **not sent**. Quando a conexão define um limite de tokens de saída menor que o campo, a linha mostra **Limitado pela conexão (400)**, com o valor da conexão. Top K, Min P e as duas penalidades em 0 ficam fora da requisição, então a linha mostra **Enviado: desativado (0)**. Os serviços ainda podem exigir parâmetros ou ajustar valores não aceitos. Custom Parameters e o ajuste ao contexto podem mudar a requisição final. Redefinir os parâmetros do chat remove só a substituição deste chat (item 3). O valor passa então a vir dos **Parâmetros padrão de chat** do modelo, se estiverem definidos, ou do preset. As regras do modo e os limites de saída (itens 4 e 5) continuam valendo depois disso.
+A linha **Em uso** ao lado de um parâmetro mostra o valor que prevalece e de qual camada ele veio, por exemplo **Em uso: 16384 · este chat**, ou **Em uso: 4096 · limite de tokens de saída** quando um limite do modelo se aplica. Um botão de envio desligado mostra **not sent**. Quando a conexão define um limite de tokens de saída menor que o campo, a linha mostra **Limitado pela conexão (400)**, com o valor da conexão. Top K, Min P e as duas penalidades em 0 ficam fora da requisição, então a linha mostra **Enviado: desativado (0)**. Os serviços ainda podem exigir parâmetros ou ajustar valores não aceitos. Custom Parameters e o ajuste ao contexto podem mudar a requisição final. Redefinir os parâmetros do chat remove só a substituição deste chat (item 3). O valor passa então a vir dos **Parâmetros padrão de chat** do modelo, se estiverem definidos, ou do preset. Os limites de saída (item 4) continuam valendo depois disso.
+
+Nenhum modo acrescenta valores próprios por cima. Uma [cena](../roleplay/scenes.md) segue essas camadas como qualquer chat de Roleplay. Game usa os parâmetros salvos da conexão e do chat sem impor amostragem, raciocínio nem tamanho mínimo de saída.
 
 <a id="parameters-for-agents"></a>
 
@@ -214,6 +217,8 @@ Em Roleplay, o **Reasoning Effort** de um chat e o botão de envio dele também 
 - **Espaço para pensar:** quando a conexão salva um Reasoning Effort, ou o modelo é Gemini 4 Argon, Carbon, Hydrogen ou Neon, Marinara acrescenta espaço para raciocínio além do **Max Output Tokens** do agente, dentro do limite de saída da conexão, do limite do modelo e do contexto livre. Um endpoint personalizado recebe esse espaço mesmo quando não envia o nível.
 
 Os pacotes de agentes instalados seguem os mesmos valores da conexão. Um valor que a conexão salva e envia substitui o que o pacote pede, e o que fica sem definição mantém a configuração do próprio pacote. **Reasoning Effort** ou **Max Output Tokens** desligados na conexão não são enviados, mesmo que o pacote peça. Temperature e Verbosity começam desligados, então o valor do próprio pacote se mantém.
+
+O planejamento de uma cena e o resumo que **Encerrar a cena** escreve seguem os valores da conta da mesma forma. O planejamento mantém seu próprio limite de 16384 tokens de saída, a menos que a conta salve um maior, para que um **Máximo de tokens de saída** salvo baixo não corte o plano.
 
 ## Alguns modelos ignoram alguns parâmetros
 

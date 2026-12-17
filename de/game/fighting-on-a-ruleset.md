@@ -71,9 +71,10 @@ Ein Regelsatz, der narrative Symbolwürfel verwendet, etwa ein System im Stil vo
 
 ## Vergleichende Proben
 
-Ein Regelsatz kann jedem im Kampf eine vergleichende Probe erlauben: einen Wurf gegen einen Gegner. Du kannst jemanden packen, ihn umstoßen oder zurückstoßen oder dich aus einem Griff losreißen. Beide Seiten würfeln und addieren ihren eigenen Wert, die höhere Summe gewinnt, und das Menü zeigt deine Gewinnchance, bevor du wählst.
+Ein Regelsatz kann jedem im Kampf eine vergleichende Probe erlauben: einen Wurf gegen einen Gegner. Du kannst jemanden packen, ihn umstoßen oder zurückstoßen oder dich aus einem Griff losreißen. Bei den meisten vergleichenden Proben würfeln beide Seiten und addieren ihren eigenen Wert; die höhere Summe gewinnt. Bei anderen würfelst nur du, gegen einen festen Wert oder einen Wert aus dem Rettungswurf oder der Fertigkeit deines Gegners. Das Menü zeigt deine Gewinnchance, bevor du wählst.
 
-- Gewinnst du beim Packen, hältst du deinen Gegner fest, bis er sich losreißt oder du ausfällst. Verlierst du, passiert nichts.
+- Gewinnst du beim Packen, hältst du deinen Gegner fest, bis er sich losreißt oder du ausfällst. Verlierst du, passiert normalerweise nichts.
+- In einem Regelsatz mit kritischen Erfolgen und Fehlschlägen kann eine vergleichende Probe bei einem kritischen Erfolg mehr bewirken. Ein kritischer Fehlschlag kann auch dir schaden, etwa indem du zu Boden gehst.
 - Losreißen steht nur im Menü, solange dich etwas festhält, und nur gegen den, der dich festhält.
 - Ein Stoß bewegt jemanden nur auf einem Schlachtfeld und endet an Wänden und an jedem, der im Weg steht.
 

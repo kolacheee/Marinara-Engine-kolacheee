@@ -156,6 +156,18 @@ Pour que l'application reste rapide, la liste des chats ne se recharge pas en pe
 
 **Exporter** télécharge les chats sélectionnés sous forme d'un fichier `.zip` contenant des fichiers `.jsonl`. **Supprimer** les retire (si **Confirmer avant de supprimer** est activé, une boîte de dialogue **Supprimer N chats ?** demande d'abord confirmation), et un message **N chats déplacés dans Suppressions récentes** avec **Annuler** s'affiche pendant quelques secondes. **Annuler** les remet tous ; ensuite, restaure-les depuis [Suppressions récentes](#recently-deleted) dans un délai de 30 jours. Clique de nouveau sur le bouton coche pour quitter le mode de sélection. Changer d'onglet efface aussi la sélection.
 
+### Appliquer une configuration de chat à plusieurs chats
+
+Dans les onglets Conversation et Roleplay, **Configuration de chat** applique une [configuration de chat](settings-profiles.md) à chaque chat sélectionné. Choisis **Par défaut** pour rétablir les réglages par défaut, ce qui désactive les messages autonomes. La connaissance des autres chats est activée par défaut : ce choix la laisse donc activée. Pour désactiver les deux dans plusieurs chats à la fois, enregistre une configuration de chat avec les deux désactivés et applique-la.
+
+1. Sélectionne les chats, puis clique sur **Configuration de chat**.
+2. Choisis une configuration de chat dans la liste.
+3. Confirme dans la boîte de dialogue.
+
+Les chats adoptent les réglages de la configuration de chat et la suivent désormais. Leurs messages, personnages, modèle, preset de prompt et persona restent tels quels. Pour aussi adopter le modèle, le preset de prompt et le persona de la configuration de chat, coche **Also switch their Model, prompt preset and persona to the chat setup's** avant de confirmer. Les lorebooks de la configuration de chat sont ajoutés à chaque chat.
+
+Si un chat ne peut pas être modifié, il reste sélectionné et un message indique combien de chats ont été modifiés, pour que tu puisses réessayer.
+
 ## Les chats récents sur l'écran d'accueil
 
 L'écran d'accueil comporte un widget **Chats récents** avec tes derniers chats. Chacun affiche son nom, un badge de mode, la date de sa dernière utilisation et le début de son dernier message. Les chats suivent le même ordre que le tri **Recent** (récent) de la barre latérale : le message le plus récent en premier. Une réponse régénérée ou continuée compte comme nouvelle. Clique sur un chat pour l'ouvrir. Sans chat, il affiche **Tes chats apparaîtront ici**. Voir [Widgets de l'accueil](../home/welcome.md#home-widgets).

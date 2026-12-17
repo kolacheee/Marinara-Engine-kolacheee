@@ -19,6 +19,8 @@ Ein Agent-Paket kann einen oder mehrere deklarative Agenten beisteuern, dazu opt
 
 Pakete richten sich nach einer versionierten Marinara-Capability-API. Private Quellpfade der Engine dürfen sie nicht importieren.
 
+Client-Einstiegspunkte laufen unter der Content Security Policy der Engine-Seite. Diese erlaubt das Kompilieren und Ausführen von WebAssembly, verweigert aber `eval()` und `new Function()`. Ein Paket mit WebAssembly deklariert Capability API 1.861, weil ältere Engines es verweigern.
+
 Client-seitige Capability-Elemente erhalten die in der Engine gewählte UI-Sprache über ihre Attribute `lang` und `dir` sowie über
 das Objekt `capabilityProps.localization`. Paketeigene Oberflächen bringen eigene Sprachdateien mit und fallen sonst auf das
 Englisch des Pakets zurück; die Engine übersetzt weder Paket-Prompts noch maschinenlesbare Werte aus dem Paket. Ein Sprachwechsel
@@ -89,7 +91,7 @@ Die Eigenschaft ist weder beschreibbar noch konfigurierbar, und der Namensraum s
 | `capabilityApi` | Die `supportedCapabilityApi` der Engine, zum Beispiel `{ major: 1, minor: 341 }`. |
 | `stores` | Die laufenden Zustand-Stores `ui`, `chat`, `agent`, `sidecar`, `dialog`, `gallery`, `encounter`, `gameState` und `backfill`. `chat` enthält den Slice für ausstehende räumliche Übergänge. |
 | `services.tts` | Das Modul `lib/tts-service.ts` (`ttsService`, `playWhenAvailable`, ...). |
-| `services.audio` | Ab Capability API 1.381 das Modul `lib/audio-service.ts`: unabhängige Player für Musik und Soundeffekte, das gemeinsame Asset-Manifest und die Standardmusikauswahl. Siehe [Audio in Paketen](#package-audio). |
+| `services.audio` | Ab Capability API 1.381 das Modul `lib/audio-service.ts`: unabhängige Player für Musik und Soundeffekte, das gemeinsame Asset-Manifest und die Standardmusikauswahl. Ab 1.857 registriert es auch eine vom Paket bereitgestellte Musikquelle. Siehe [Audio in Paketen](#package-audio). |
 | `services.dialogs` | Das Modul `lib/app-dialogs.ts` (`showAlertDialog`, `showConfirmDialog`, `showPromptDialog`, `showChoiceDialog`). |
 | `services.imageDownloads` | Ab Capability API 1.385: die vorhandenen Galerie-Hilfsfunktionen `downloadUrlToDevice`, `shouldUseIosImageShare`, `prepareImageSave` und `savePreparedImageToDevice`. |
 | `modules` | Bibliotheksmodule mit dem Bare Specifier als Schlüssel (siehe unten). |
@@ -107,8 +109,9 @@ Die Eigenschaft ist weder beschreibbar noch konfigurierbar, und der Namensraum s
 | `components.PickerField`, `components.PickerListField`, `components.PickerListWindow` | Ab Capability API 1.848: die allgemeinen durchsuchbaren Auswahlfelder hinter `LorebookPickerField` / `LorebookListField` für beliebige Listen mit Ordnern oder eigene Eintragslisten. |
 | `components.FloatingWindow` | Ab Capability API 1.848: das gemeinsame schwebende Fenster der Engine (`id`, `title`, `closeLabel`, `getDefaultLayout`, `children`), das sich verschieben, in der Größe ändern, anheften, sperren, zu einer Blase minimieren und in ein eigenes Fenster lösen lässt. |
 | `components.HelpTooltip` | Ab Capability API 1.851: das `?`-Hilfesymbol der Engine (`text`, optional `label`, `ariaLabel`, `side`, `wide`, `icon`). Darüberfahren oder Antippen zeigt die Hilfe; es ist immer nur eine geöffnet. |
+| `components.ContextMenu` | Ab Capability API 1.859 das gemeinsame Rechtsklickmenü der Engine (`x`, `y`, `items`, `onClose`, optional `align`, `side`, `autoFocus`, `destructiveTone`, `zIndex`, `catchOutside`, `targetDocument`). Bleibt innerhalb des sichtbaren Bereichs und unterstützt Abschnittstrenner mit `dividerBefore`, Tastaturnavigation und die Darstellung am unteren Handyrand. |
 | `data.emojiCatalog` | Das Modul `lib/emoji-catalog.generated.ts`. |
-| `api` | Das Modul `lib/api-client.ts` (`api`, `ApiError`, `getApiErrorMessage`, ...). |
+| `api` | Das Modul `lib/api-client.ts` (`api`, `ApiError`, `getApiErrorMessage`, ...). Sein `api.post` aktualisiert außerdem die Chat-Nachrichten, nachdem ein Zug oder Aufgeben in einem rundenbasierten Spiel ein Ergebnis speichert. |
 
 Ein Paket liest ein Mitglied erst nach einer Prüfung, zum Beispiel
 `const host = globalThis.__MARINARA_HOST__; if (host?.version === 1 && typeof host.stores?.ui?.getState === "function")`.
@@ -1129,6 +1132,13 @@ Ist **Prompt-Caching aktivieren** an einer Verbindung ausgeschaltet, ändert die
 `label`, `ariaLabel`, `side`, `wide` oder `icon: "info"`). Die Hilfe erscheint beim Darüberfahren oder Antippen; öffnest du eine, schließt sich jede andere.
 Prüfe, ob die Komponente verfügbar ist; eine Berechtigung ist nicht erforderlich.
 
+### Capability API 1.859: Kontextmenü per Rechtsklick
+
+`__MARINARA_HOST__.components.ContextMenu` ist das gemeinsame, an einem Punkt verankerte Rechtsklickmenü der Engine: Übergib `x`, `y`,
+`items` (jeweils `{ label, onSelect, icon?, disabled?, destructive?, hint?, checked?, toggle?, dividerBefore? }`) und
+`onClose`, dazu optional `align`, `side`, `autoFocus`, `destructiveTone`, `zIndex`, `catchOutside` oder `targetDocument`
+für ausgelagerte Fenster. Prüfe die Verfügbarkeit; eine Berechtigung ist nicht nötig.
+
 ### Capability API 1.850: Lorebooks zur Laufzeit platzieren und gruppieren
 
 Mit `api.registerLorebookProvider(handler, { timeoutMs })` kann ein Paket Lorebook-Einträge zurückgeben, die die Engine platziert. Das Optionsargument ist optional. Erforderlich sind
@@ -1413,6 +1423,17 @@ if (item) {
 - `data.avatarPath` wiederholt `avatarPath` des Datensatzes, damit ein Paket, das noch die flache Zeile liest, den tatsächlichen Porträtpfad behält. Es ist eine Kopie für die Kompatibilität, kein Teil der Karte: Lies `avatarPath` aus dem Datensatz.
 
 Vor 1.838 war `data` die flache Persona-Zeile (`data.appearance`, `data.tags` als JSON-Text). Lies beide Formen, bevorzuge dabei die Felder des Datensatzes und `data.extensions.<key>`, damit eine Paketversion auf älteren und neueren Engines funktioniert. Die Schreibzugriffe (`createPersona`, `updatePersona`) nehmen dieselben Felder wie zuvor an.
+
+### Capability API 1.858: Sprachtext wie Speak bereinigen
+
+`services.tts.ttsService.cleanSpeechText(text)` gibt den Text zurück, den eine Zeile nach der Bereinigung durch die gespeicherten Text-to-Speech-Einstellungen sprechen soll. Speak und automatische Wiedergabe bereinigen jede Zeile genauso. Ein Paket, das eigene Zeilen mit `speak` oder `speakSequence` spricht, überspringt damit die dort abgewählten Inhalte, etwa Klammertext, Tag-Inhalte und Codeblöcke, und entfernt Markdown und Szenen-Tags. Bleibt nichts zu sagen, kommt `""` zurück; überspringe dann die Zeile.
+
+- Die Methode ist synchron. Sie liest die von Speak bereits geladenen Einstellungen und ruft nie den Server auf. Bis diese geladen sind, gelten die Standardeinstellungen.
+- Das Ergebnis ist einzeiliger Klartext für die Synthese. Zeige weiterhin den Originaltext an.
+- Sie bereinigt nur Text. Sie wählt weder Dialoge für **Nur Dialoge vorlesen** aus noch teilt sie eine Antwort nach Sprechern auf oder wählt Stimmen; das erledigt Speak getrennt. Auch mit **Nur Dialoge vorlesen** gibt `cleanSpeechText('She walks. "Hello."')` die Erzählung zurück. Ein Paket, das Erzähltext spricht, entscheidet selbst, ob es ihn überspringt.
+- Übergib den bereinigten Text sowohl an `prepareAudio` als auch später an `speak` oder `speakSequence`. Der Cache findet einen Clip allein anhand seines `cacheKey`. Ein aus Rohtext vorbereiteter Clip würde daher statt der bereinigten Zeile abgespielt.
+
+Eine Berechtigung ist nicht nötig. Älteren Engines fehlt die Methode. Prüfe deshalb `typeof ttsService.cleanSpeechText === "function"` und behalte deine eigene Bereinigung als Ausweichlösung. Deklariere 1.858 nur, wenn das Paket ohne sie nicht funktioniert.
 
 ### Capability API 1.835: Sprachclips im Voraus vorbereiten
 
@@ -1865,6 +1886,8 @@ Pakete, die eine bestimmte Verbindung brauchen, sollten die gespeicherte ID vor 
 
 Wie du Sprachclips vor ihrer Wiedergabe erzeugst, erfährst du unter [Capability API 1.835](#capability-api-1835-prepare-voice-clips-ahead).
 
+Wie du den Text einer Zeile vor dem Sprechen genauso wie Speak bereinigst, steht unter [Capability API 1.858](#capability-api-1858-clean-speech-text-the-way-speak-does).
+
 - `createPlayer()` liefert einen unabhängigen Player mit `unlock()`, `playMusic(tag, assets?)`,
   `stopMusic(immediate?)`, `playSfx(tag, assets?, loopCount?)`, `setVolumes({ music, sfx })`,
   `setMuted(boolean)` und `dispose()`. Lautstärken reichen von 0 bis 1. `assets` ist eine nach Tag indizierte Zuordnung,
@@ -1883,6 +1906,19 @@ Wie du Sprachclips vor ihrer Wiedergabe erzeugst, erfährst du unter [Capability
   sind ausgeschlossen. Übergib den aktuellen Tag, damit passende Musik stabil bleibt. Wähle erneut, wenn sich die Stimmung
   ändert, statt bei Lautstärkeänderungen. Mehrere Stimmungen können denselben mitgelieferten Titel verwenden: Dieser Helfer erzeugt
   keine Musik und verspricht keine eigene Komposition für jede Stimmung.
+
+Ab Capability API **1.857** kann ein Paket mit `registerMusicSource(packageId, source)` selbst der Musikplayer sein,
+statt nur Clips abzuspielen. Die Engine listet die Quelle in der Musikquellenauswahl als
+`package:<id>`. Dabei bezeichnet `<id>` auch die Music-DJ-Prompt-Vorlage des Pakets in den Einstellungen des Music-DJ-Agenten.
+Music DJ läuft dann ohne Spotify- oder YouTube-Tools und übergibt jede `local_music_control`-Absicht
+an `source.play(intent)`; in Game Mode ruft die Engine `source.setScene({ state, tier })`
+bei jedem Szenenwechsel auf. Die Quelle besteht aus `{ id, label, play(intent), stop() }` und optional
+`setVolume(v)`, `setMuted(m)`, `setActive(active, chatId?)` sowie `setScene(scene)`. Das Paket hält
+Audio und Playerzustand; die Engine zeigt nur den gemeinsamen Miniplayer und leitet die Auswahl
+weiter. `registerMusicSource` gibt eine Funktion zum Abmelden zurück. Erneutes Registrieren derselben ID durch dasselbe
+Paket ersetzt sie; ein anderes Paket darf sie nicht registrieren. Schaltet der Nutzer den Player aus
+oder wählt eine andere Quelle, ruft die Engine `setActive(false)` und dann `stop()` auf. Ein Fehler einer Quellmethode
+wird protokolliert statt weitergereicht. Prüfe für ältere Engines die Verfügbarkeit der Funktion.
 
 Ein generiertes `{ tag, path }`, das die Engine zurückgibt, spielst du mit
 `player.playMusic(tag, { [tag]: { path } })` ab. Generierung und Anbieterauswahl bleiben auf dem Server; Pakete

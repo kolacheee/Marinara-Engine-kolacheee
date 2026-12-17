@@ -19,6 +19,8 @@ Un package d'agent peut apporter un ou plusieurs agents déclaratifs, ainsi que 
 
 Les packages ciblent une version précise de l'API de capacités Marinara. Ils ne doivent pas importer de chemins de source privés du moteur.
 
+Les points d'entrée client s'exécutent sous la Content Security Policy de la page Engine, qui autorise la compilation et l'exécution de WebAssembly mais refuse `eval()` et `new Function()`. Un package qui utilise WebAssembly déclare Capability API 1.861, car les anciens moteurs le refusent.
+
 Les éléments d'interface de capacité reçoivent la langue d'interface retenue par le moteur via leurs attributs `lang` et `dir` et via
 l'objet `capabilityProps.localization`. Les interfaces détenues par un package gardent leurs propres fichiers de langue et retombent sur
 l'anglais du package ; le moteur ne traduit ni les prompts du package ni les valeurs machine qu'il définit. Un changement de langue réutilise
@@ -106,8 +108,9 @@ La propriété n'est ni accessible en écriture ni configurable, et l'espace de 
 | `components.PickerField`, `components.PickerListField`, `components.PickerListWindow` | Depuis Capability API 1.848, les sélecteurs génériques avec recherche sur lesquels reposent `LorebookPickerField` / `LorebookListField`, pour toute liste d'éléments organisée en dossiers ou personnalisée. |
 | `components.FloatingWindow` | Depuis Capability API 1.848, la fenêtre flottante partagée du moteur (`id`, `title`, `closeLabel`, `getDefaultLayout`, `children`), avec déplacement, redimensionnement, épinglage, verrouillage, réduction en bulle et ouverture dans une fenêtre séparée. |
 | `components.HelpTooltip` | Depuis Capability API 1.851, l'icône d'aide `?` du moteur (`text`, et les propriétés facultatives `label`, `ariaLabel`, `side`, `wide`, `icon`). Un survol ou un appui affiche l'aide ; une seule est ouverte à la fois. |
+| `components.ContextMenu` | Depuis Capability API 1.859, le menu partagé du clic droit du moteur (`x`, `y`, `items`, `onClose`, et facultativement `align`, `side`, `autoFocus`, `destructiveTone`, `zIndex`, `catchOutside`, `targetDocument`). Reste dans la zone visible et prend en charge les séparateurs de section `dividerBefore`, la navigation au clavier et un panneau inférieur sur mobile. |
 | `data.emojiCatalog` | Le module `lib/emoji-catalog.generated.ts`.                                                                                                                                             |
-| `api`               | Le module `lib/api-client.ts` (`api`, `ApiError`, `getApiErrorMessage`, ...).                                                                                                           |
+| `api`               | Le module `lib/api-client.ts` (`api`, `ApiError`, `getApiErrorMessage`, ...). Son `api.post` actualise aussi les messages d'un chat après qu'un coup ou un abandon dans un jeu au tour par tour enregistre un résultat. |
 
 Un package ne lit un membre qu'après l'avoir vérifié, par exemple
 `const host = globalThis.__MARINARA_HOST__; if (host?.version === 1 && typeof host.stores?.ui?.getState === "function")`.
@@ -1309,6 +1312,13 @@ dépend.
 `label`, `ariaLabel`, `side`, `wide` ou `icon: "info"`). Elle s'affiche au survol ou à l'appui, et en ouvrir une ferme toute autre aide.
 Vérifie sa présence avant de l'utiliser ; aucune permission n'est nécessaire.
 
+### Capability API 1.859 : menu contextuel du clic droit
+
+`__MARINARA_HOST__.components.ContextMenu` est le menu partagé du clic droit du moteur, ancré à un point : passe `x`, `y`,
+`items` (chaque élément contient `{ label, onSelect, icon?, disabled?, destructive?, hint?, checked?, toggle?, dividerBefore? }`) et
+`onClose`, plus les options facultatives `align`, `side`, `autoFocus`, `destructiveTone`, `zIndex`, `catchOutside` ou `targetDocument`
+pour les fenêtres détachées. Vérifie sa présence ; aucune permission n'est requise.
+
 ### Capability API 1.850 : placement et regroupement des entrées de lorebook à l'exécution
 
 `api.registerLorebookProvider(handler, { timeoutMs })` permet à un package de renvoyer des entrées de lorebook que le moteur place. L'argument d'options est facultatif. Il nécessite
@@ -1601,6 +1611,17 @@ if (item) {
 - `data.avatarPath` reprend l'`avatarPath` de l'enregistrement, pour qu'un package qui lit encore la ligne plate garde le vrai chemin du portrait. C'est une copie de compatibilité, pas une partie de la fiche : lis `avatarPath` depuis l'enregistrement.
 
 Avant 1.838, `data` était la ligne plate de persona (`data.appearance`, `data.tags` en texte JSON). Lis les deux formes, en privilégiant les champs de l'enregistrement et `data.extensions.<key>`, pour qu'une même version du package fonctionne sur les anciens et les nouveaux moteurs. Les écritures (`createPersona`, `updatePersona`) acceptent les mêmes champs qu'avant.
+
+### Capability API 1.858 : nettoyer le texte vocal comme Speak
+
+`services.tts.ttsService.cleanSpeechText(text)` renvoie le texte à lire après application des réglages de synthèse vocale enregistrés par l'utilisateur. Speak et la lecture automatique appliquent le même nettoyage à chaque ligne. Un package qui lit ses propres lignes avec `speak` ou `speakSequence` ignore donc ce que l'utilisateur a choisi d'ignorer, comme le texte entre crochets, le contenu des balises et les blocs de code, et retire le Markdown et les balises de scène. La méthode renvoie `""` quand il ne reste rien à dire : ignore alors cette ligne.
+
+- Elle est synchrone. Elle lit les réglages déjà chargés par Speak sans jamais appeler le serveur. Tant qu'ils ne sont pas chargés, les réglages par défaut s'appliquent.
+- Le résultat est du texte brut sur une ligne destiné à la synthèse. Continue d'afficher le texte original.
+- Elle nettoie uniquement le texte. Elle n'extrait pas les dialogues pour **Lire uniquement les dialogues** et ne répartit pas les réponses par interlocuteur ni ne choisit les voix ; Speak le fait séparément. Avec **Lire uniquement les dialogues** activé, `cleanSpeechText('She walks. "Hello."')` renvoie toujours la narration ; un package qui lit la narration décide donc lui-même s'il doit l'ignorer.
+- Passe le texte nettoyé à `prepareAudio` et à l'appel ultérieur de `speak` ou `speakSequence`. Le cache retrouve un clip uniquement par sa `cacheKey` ; un clip préparé à partir du texte brut serait donc lu à la place de la ligne nettoyée.
+
+Aucune permission n'est requise. Les anciens moteurs n'ont pas cette méthode : vérifie `typeof ttsService.cleanSpeechText === "function"` et garde ton propre nettoyage comme solution de repli. Ne déclare 1.858 que si le package ne peut pas fonctionner sans elle.
 
 ### Capability API 1.835 : préparer les clips vocaux à l'avance
 
@@ -2075,6 +2096,8 @@ Les paquets qui exigent une connexion précise devraient vérifier l'identifiant
 
 Pour préparer les clips vocaux avant la lecture de leurs répliques, consulte [Capability API 1.835](#capability-api-1835-prepare-voice-clips-ahead).
 
+Pour nettoyer le texte d'une ligne comme Speak avant de la lire, voir [Capability API 1.858](#capability-api-1858-clean-speech-text-the-way-speak-does).
+
 - `createPlayer()` renvoie un lecteur indépendant avec `unlock()`, `playMusic(tag, assets?)`,
   `stopMusic(immediate?)`, `playSfx(tag, assets?, loopCount?)`, `setVolumes({ music, sfx })`,
   `setMuted(boolean)` et `dispose()`. Les volumes vont de 0 à 1. `assets` est une table indexée par tag,
@@ -2093,6 +2116,19 @@ Pour préparer les clips vocaux avant la lecture de leurs répliques, consulte [
   pour le contexte d'un paquet. Passe le tag actuel pour conserver une musique qui convient. Choisis de nouveau lorsque l'ambiance
   change, plutôt que lors des changements de volume. Plusieurs ambiances peuvent partager une piste fournie : cette fonction ne génère
   pas de musique et ne garantit pas une composition distincte pour chaque humeur.
+
+Depuis Capability API **1.857**, `registerMusicSource(packageId, source)` permet à un package d'être lui-même le lecteur de musique,
+au lieu de seulement lire des clips. Le moteur liste la source dans le sélecteur de source musicale sous
+`package:<id>`, où `<id>` désigne aussi le modèle de prompt Music DJ du package dans les
+réglages de l'agent Music DJ. Music DJ s'exécute alors sans outils Spotify ni YouTube et transmet chaque intention `local_music_control`
+à `source.play(intent)` ; en Game Mode, le moteur appelle `source.setScene({ state, tier })`
+à chaque changement de scène. La source contient `{ id, label, play(intent), stop() }` et facultativement
+`setVolume(v)`, `setMuted(m)`, `setActive(active, chatId?)` et `setScene(scene)`. Le package conserve
+l'audio et l'état du lecteur ; le moteur affiche seulement le mini-lecteur partagé et transmet les choix de
+l'utilisateur. `registerMusicSource` renvoie une fonction de désinscription ; réenregistrer le même identifiant depuis le même
+package remplace la source, mais son enregistrement par un autre package est refusé. Quand l'utilisateur désactive le lecteur
+ou choisit une autre source, le moteur appelle `setActive(false)` puis `stop()`. Une erreur levée par une méthode de la source
+est journalisée plutôt que propagée. Vérifie la présence de la fonction pour les anciens moteurs.
 
 Pour lire un résultat généré `{ tag, path }` renvoyé par le moteur, utilise
 `player.playMusic(tag, { [tag]: { path } })`. La génération et le choix du fournisseur restent côté serveur ; les paquets

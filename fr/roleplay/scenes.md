@@ -40,11 +40,22 @@ Dans une scène, une barre au-dessus de la zone de saisie décide de ce qu'il ad
 | Bouton | Ce qu'il fait |
 | --- | --- |
 | **Back to conversation** (retour à la conversation) | Revient au chat Conversation qui a lancé la scène. La scène reste ouverte. Affiché seulement quand il y a une conversation d'origine. |
-| **End Scene** (terminer la scène) | Enregistre un résumé et termine la scène. Clique sur **Yes** (oui) quand **End and save summary?** s'affiche. |
+| **End Scene** (terminer la scène) | Enregistre un résumé et termine la scène. Clique sur **Yes** (oui) quand **Terminer et enregistrer le résumé ?** s'affiche. |
 | **Discard** (abandonner) | Supprime la scène sans rien enregistrer. Clique sur **Yes** quand **Discard scene?** s'affiche. |
 | **Convert** (convertir) | Transforme la scène en Roleplay indépendant. Voir plus bas. |
 
-**End Scene** affiche **Saving...**, écrit un court résumé dans la conversation sous forme de souvenir, puis t'y ramène. **Discard** ne garde rien. Les deux retirent la scène de ta conversation.
+Pour terminer la scène, clique sur **Terminer la scène**, puis sur **Oui** à **Terminer et enregistrer le résumé ?**. Le bouton affiche **Saving...** pendant que Marinara écrit un court résumé dans la conversation comme souvenir, puis t'y ramène. **Non** garde la scène ouverte. **Abandonner** ne conserve rien. Terminer ou abandonner retire la scène de ta conversation.
+
+## Modifier la rédaction du résumé de scène
+
+Le résumé suit le **Scene Summary Prompt** : les instructions envoyées au modèle après les messages de la scène. Par défaut, il demande un résumé vivant mais concis de 200 mots au maximum. Ces réglages s'appliquent à toutes les scènes et sont distincts des prompts **Chat Summary** de Roleplay. Voir [Mémoire](../agents/memory.md#chat-summary-roleplay).
+
+1. Ouvre **Réglages du chat** dans la scène et va à la section **Scene Summary Prompt**. L'engrenage à côté de **Oui** et **Non** dans **Terminer et enregistrer le résumé ?** l'ouvre aussi.
+2. Clique sur **Enregistrer comme modèle**, saisis un nom, puis clique sur **Enregistrer comme modèle** dans la fenêtre qui s'ouvre. La valeur intégrée par défaut ne peut pas être modifiée ; tu modifies donc ta propre copie.
+3. Modifie le texte sous **Scene Summary Prompt**. Les modifications sont enregistrées quand tu cliques hors du champ.
+4. Saisis un nombre dans **Maximum words**. `{{maxWords}}` dans les instructions est remplacé par ce nombre.
+
+Pour changer de prompt, choisis un modèle enregistré ou **Valeur intégrée par défaut** dans la liste à côté de **Scene Summary Prompt**. **Supprimer le modèle** retire le modèle sélectionné. **Rétablir les valeurs par défaut** revient à la valeur intégrée et à 200 mots, tout en conservant tes modèles.
 
 ## Cloner une scène à partir d'un message
 

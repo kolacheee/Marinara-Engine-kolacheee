@@ -54,6 +54,8 @@ Zanim zaczniesz: włącz **Autonomiczne wiadomości**.
 
 Harmonogram należy do postaci i jest używany w każdym czacie Conversation. Wyłączenie **Schedules** w jednym czacie zostawia je wyłączone tylko tam i zachowuje harmonogram.
 
+Każde żądanie harmonogramu używa modelu zadania **Harmonogramy** w **Połączenia → Zadania**. Gdy zadanie nie ma modelu, używa modelu czatu lub modelu głównego, jeśli żaden czat nie jest otwarty. Model zadania **Jeśli zawiedzie** odpowiada jeden raz, gdy pierwszy model zwróci błąd. **Menedżer harmonogramów postaci** i edytor harmonogramu mają listę **Model generowania**, która zastępuje ustawienie zadania tylko w tym oknie; wybór nie jest zapisywany. Odnowienia i pozostałe miejsca generujące harmonogramy korzystają z zadania.
+
 Automatyczne tygodniowe odnawianie jest wyłączone, chyba że włączysz **Renew weekly** dla tej postaci w oknie **Character Schedule Manager** (menedżer harmonogramów postaci). Otworzysz je przyciskiem kalendarza na dole listy czatów, obok pola statusu.
 
 Aplikacja próbuje odnowić harmonogram raz dla każdego czatu przy każdym wczytaniu strony aplikacji. Jeśli się to nie uda, nie próbuje ponownie, dopóki nie wczytasz strony od nowa. Kliknij **Generate**, aby spróbować jeszcze raz.
@@ -68,7 +70,7 @@ Make everyone go to sleep before midnight. I work 9-5 on weekdays.
 
 Tytuł edytora składa się ze słowa **Edit**, imienia postaci i słowa **Schedule**.
 
-Na górze pole **Routine profile** (profil rutyny) pokazuje zwięzłe podsumowanie tygodnia. Kliknij **Generate summary**, aby je utworzyć, albo **Refresh summary**, aby je odświeżyć. Po zmianie harmonogramu pojawia się napis **Summary may be stale**. Lista **Generation model** wybiera model, który pisze harmonogramy.
+Na górze pole **Routine profile** (profil rutyny) pokazuje zwięzłe podsumowanie tygodnia. Kliknij **Generate summary**, aby je utworzyć, albo **Refresh summary**, aby je odświeżyć. Po zmianie harmonogramu pojawia się napis **Summary may be stale**. Lista **Generation model** wybiera model, który pisze harmonogramy. Początkowo wybrane jest **Schedules job (→ model)**, czyli model zadania **Harmonogramy** w **Połączenia → Zadania**; wybierz tam inny model, żeby używać go tylko w tym edytorze.
 
 ### Tuning
 
@@ -83,6 +85,8 @@ Otwórz **Advanced timing** wewnątrz sekcji **Tuning**, aby zobaczyć trzy kole
 - **Daily safety limit**: największa liczba odezwań na dobę dla tej postaci. Zostaw **Default** albo wpisz liczbę całkowitą równą 1 lub większą. Jeśli czat ma też limit liczbowy, wygrywa niższa liczba. W przeciwnym razie ta liczba zastępuje liczbę wynikającą z gadatliwości.
 - **Delay while you're away**: dodatkowe minuty, zanim postać odpowie, gdy jej status to **Away**. Zostaw puste, aby losowo czekać od 1 do 3 minut. Możesz ustawić od 0 do 120.
 - **Delay while you're busy**: to samo, gdy jej status to **Busy**. Zostaw puste, aby losowo czekać od 2 do 5 minut. Możesz ustawić od 0 do 120.
+
+Odpowiedź na `@mention` też czeka zgodnie z tymi opóźnieniami, więc 0 oznacza natychmiastową odpowiedź. Przy pustym polu odpowiedź na `@mention` przychodzi szybciej: po 5-15 sekundach przy statusie **Z dala** i po 30-90 sekundach przy **Zajęty**.
 
 ### Wspólny czas: łączenie harmonogramów postaci
 
@@ -144,7 +148,7 @@ Otwórz **Schedule AI**, aby model przepisał harmonogram. Wybierz jedną opcję
 4. Kliknij przycisk z nazwą twojego działania, na przykład **Rewrite week**.
 5. Kliknij **Save schedule** (zapisz harmonogram), aby zachować wynik. Do tego czasu jest to tylko szkic (**Unsaved draft**).
 
-Jeśli to nie zadziałało: twój szkic zostaje zachowany. Nieudane wywołanie nie jest ponawiane, więc kliknij przycisk jeszcze raz. Kliknij **Stop** albo zamknij edytor, aby przerwać trwające żądanie. Jeśli edytor pokazuje **Edit generated schedule JSON**, model zwrócił tekst, którego nie dało się odczytać. Popraw tam tekst i kliknij **Apply to draft**.
+Jeśli to nie zadziałało: twój szkic zostaje zachowany. Gdy wywołanie nadal kończy się błędem po użyciu modelu **Jeśli zawiedzie**, kliknij przycisk ponownie. Odpowiedź w nieprawidłowym formacie nie jest przekazywana do modelu **Jeśli zawiedzie**. Kliknij **Stop** albo zamknij edytor, aby przerwać trwające żądanie. Jeśli edytor pokazuje **Edit generated schedule JSON**, model zwrócił tekst, którego nie dało się odczytać. Popraw tam tekst i kliknij **Apply to draft**.
 
 ### Codzienne aktywności
 

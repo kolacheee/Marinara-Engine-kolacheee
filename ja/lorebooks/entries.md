@@ -103,9 +103,9 @@
 
 1. **Position**を**Outlet**にします。**Outlet name**欄が表示されます。
 2. `character_rules`のように、大文字と小文字まで正確な名前を入力します。
-3. [プリセット](../prompts/presets.md)のプロンプトのセクションに`{{outlet::character_rules}}`を書きます。
+3. [プリセット](../prompts/presets.md)のプロンプトのセクション、または[Conversationチャット](../prompts/presets.md#conversation-and-game-chats)のプロンプトに`{{outlet::character_rules}}`を書きます。
 
-同じ名前を持つエントリーは、**Order**の順に改行で区切って連結されます。Outletマクロは、Conversation、Roleplay、Gameのチャットのプロンプトのセクションで使えます。現れるのは、この返信で発動したエントリーだけです。これらのエントリーも、キー、確率、フィルター、タイミング、**エントリーの上限**、**Token Budget**(トークン予算)に従います。発動したエントリーがなければ、マクロは何も追加しません。Outletのエントリーから別のOutletマクロを呼ぶことはできません。このマクロについては[マクロ](../prompts/macros.md)を参照してください。
+同じ名前を持つエントリーは、**Order**の順に改行で区切って連結されます。Outletマクロは、Conversation、Roleplay、Gameのチャットのプロンプトのセクションで使えます。現れるのは、この返信で発動したエントリーだけです。これらのエントリーも、キー、確率、フィルター、タイミング、**エントリーの上限**、**Token Budget**(トークン予算)に従います。発動したエントリーがなければ、マクロは何も追加しません。Outletのエントリーから別のOutletマクロを呼ぶことはできません。このマクロについては[マクロ](../prompts/macros.md)を参照してください。Conversationのプロンプトでも使えます。Conversationチャットでは、プロンプトで名前を使っていないOutletエントリーも、ほかのエントリーと一緒にロアブロックに入り、モデルに届きます。
 
 ## 確率とタイミング
 

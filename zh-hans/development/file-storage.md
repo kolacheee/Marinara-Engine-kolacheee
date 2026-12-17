@@ -28,7 +28,7 @@ storage/
 
 ### 分片表
 
-从存储格式 5 开始，Engine 会把**每张文件后端表保存为按所有权键划分的分片文件**，不再重写整张表的单体 JSON 文件。子行会归入拥有其生命周期和访问方式的实体：消息、记忆、Agent 运行和游戏状态按聊天分组；卡片历史和图库按角色或 Persona 分组；世界书条目、文件夹和关联按世界书分组；提示词子项按预设分组；社交数据按账号或帖子分组。独立记录则按主键一条一个文件。`message_swipes` 是唯一的间接情况，它通过父消息确定所有者。`file-backed-store.ts` 中的 `FILE_BACKED_TABLES` 和 `getFileTableShardStrategy()` 是权威定义；为保证安全降级，`scripts/protect-launcher-data.mjs` 中的离线 `unshard` 命令会同步完整表列表，并由回归测试固定两者的一致性。
+从存储格式 5 开始，Engine 会把**每张文件后端表保存为按所有权键划分的分片文件**，不再重写整张表的单体 JSON 文件。子行会归入拥有其生命周期和访问方式的实体：消息、记忆、Agent 运行和游戏状态按聊天分组；卡片历史和图库按角色或 Persona 分组；世界书条目、文件夹和关联按世界书分组；提示词子项按预设分组；社交数据按账号或帖子分组。独立记录则按主键一条一个文件。`message_swipes` 是唯一的间接情况，它通过父消息确定所有者。`file-table-rows.ts` 中的 `FILE_BACKED_TABLES` 和 `getFileTableShardStrategy()` 是权威定义；为保证安全降级，`scripts/protect-launcher-data.mjs` 中的离线 `unshard` 命令会同步完整表列表，并由回归测试固定两者的一致性。
 
 脏数据跟踪在分片粒度上运行，因此刷新只会触碰发生变化的所有者。分片的行数降到零时会被删除，而不是写成空数组。文件名根据所有权键进行百分号编码；对于过长或保留名称则使用哈希后备方案。导入的配置可以携带任意 id，因此这种编码是安全边界。文件只是容器；每行仍携带自己的键。
 
@@ -66,7 +66,7 @@ storage/
 
 证明首先要求是同一台机器：主机 ID 一致、Termux 的应用私有主目录，或者在某一方没有主机 ID 时，存储只有这台机器能访问到。在 Linux 和 Android 上，这指的是本地文件系统。在 Windows 上，它是一个 `Fixed` 驱动器（不是网络、可移动或 UNC 路径），而且租约必须来自这台电脑名下的原生 Windows 写入者。同一台机器上的租约会在以下情况被回收：它属于更早的一次启动（在 Windows 上，启动时间相差不超过 5 分钟算作同一次启动），它的存活套接字不再响应（Docker 和 Termux），或者它的 PID 已经退出，或（Windows 驱动器证明除外）现在属于一个更新的进程。共享存储或网络存储保持锁定，错误信息会指出在所有进程停止后需要手动删除的租约。
 
-`scripts/regressions/storage-writer-lock.regression.ts` 覆盖了这些证明。
+`scripts/regressions/server/storage-writer-lock.regression.ts` 覆盖了这些证明。
 
 ## 事务
 
@@ -80,7 +80,7 @@ storage/
 2. 从 `db/schema/index.ts` 导出它。
 3. 用 `uniqueBy` 表选项声明自然键。
 4. 把表名注册到 `FILE_BACKED_TABLES`；如果需要按所有者而非主键分组，请将稳定的父列添加到 `SHARD_KEY_COLUMNS`。
-5. 需要时在 `file-backed-store.ts` 里定义级联或置空的关联关系。 如果某张表按消息的各条备选回复保存行（带 `swipeIndex` 列），就把它放进 `services/storage/swipe-state.ts` 的 `SWIPE_KEYED_TABLES`，这样删除备选回复时会删除对应行，并重新编号后续行；或者放进 `SWIPE_INDEX_EXEMPT_TABLES` 并注明原因。未加入其中之一时，备选回复状态回归测试会失败。如果某种状态在对应备选回复显示时会改动其他行，就把它加入 `chats.storage.ts` 的当前备选回复处理器列表；这些处理器在消息事务内运行。有两类效果在事务提交后才写入，因为它们要使用聊天的元数据队列：一类是处理器收集的聊天变量和世界书时序改动（消息队列释放后再重放），另一类是 Game Mode 的物品栏，由 `setActiveSwipe` 和 `removeSwipe` 自行切换。
+5. 需要时在 `file-table-rows.ts` 里定义级联或置空的关联关系。 如果某张表按消息的各条备选回复保存行（带 `swipeIndex` 列），就把它放进 `services/storage/swipe-state.ts` 的 `SWIPE_KEYED_TABLES`，这样删除备选回复时会删除对应行，并重新编号后续行；或者放进 `SWIPE_INDEX_EXEMPT_TABLES` 并注明原因。未加入其中之一时，备选回复状态回归测试会失败。如果某种状态在对应备选回复显示时会改动其他行，就把它加入 `chats.storage.ts` 的当前备选回复处理器列表；这些处理器在消息事务内运行。有两类效果在事务提交后才写入，因为它们要使用聊天的元数据队列：一类是处理器收集的聊天变量和世界书时序改动（消息队列释放后再重放），另一类是 Game Mode 的物品栏，由 `setActiveSwipe` 和 `removeSwipe` 自行切换。
 6. 如果某个文本字段存的是结构化 JSON，在 `services/mari-db/mari-db.service.ts` 里补上 JSON 列的元数据。
 7. 确认档案的备份和恢复行为正常。
 8. 运行 `pnpm check` 和相关的存储回归测试。

@@ -15,6 +15,8 @@ Czym innym jest **preset promptu**. Decyduje on o strukturze promptu systemowego
 
 Czat zmienia się od razu. Jeśli konfiguracja czatu włącza albo wyłącza **Hide summarised messages** (ukrywanie podsumowanych wiadomości), podsumowane wiadomości czatu w tej samej chwili zostają ukryte przed modelem albo znów stają się dla niego widoczne.
 
+Żeby zastosować konfigurację czatu do wielu czatów naraz albo przywrócić im ustawienia przez **Domyślne**, zaznacz je na liście czatów. Zobacz [Stosowanie konfiguracji czatu do kilku czatów](managing-chats.md#applying-a-chat-setup-to-several-chats).
+
 Jeśli to nie zadziałało: gdy wartości czatu nie odpowiadają żadnej zapisanej konfiguracji czatu, lista pokazuje **Niestandardowa konfiguracja czatu**. Jeśli zastosowana konfiguracja czatu została usunięta, lista pokazuje **Brak konfiguracji czatu - wybierz konfigurację czatu**. Wybierz inną konfigurację czatu.
 
 ## Tworzenie lub edycja konfiguracji czatu

@@ -14,7 +14,7 @@ Os modelos de imagem e vídeo ficam em dois lugares:
 
 | Onde | Modelos que ele cobre |
 | --- | --- |
-| **Biblioteca → Configurações de chat → Configurações de imagem → Prompts** | Selfies do Conversation, retratos de NPC do Game, arte de cena, prompts de storyboard, arte de locais do Maps, o modelo **Noodle Post Image** e outros construtores de imagem. |
+| **Biblioteca → Configurações de chat → Configurações de imagem → Prompts** | Selfies do Conversation, retratos de NPC do Game, arte de cena, prompts de storyboard, arte de locais do Maps, o modelo **Noodle Post Image**, as imagens de **Gerar com IA** dos editores e outros construtores de imagem. |
 | **Configurações → Mídia → Substituições de prompt** (**Substituições de prompt de geração de vídeos**) | Vídeos de cena do Game e da galeria, mensagens de vídeo do Conversation, clipes de personagem das chamadas do Conversation, retratos animados de expressão. Até que o agente Illustrator seja instalado, a aba **Mídia** só oferece a opção de baixá-lo. |
 
 ## Editar um modelo
@@ -43,6 +43,25 @@ Desative a opção **Apply this override** (aplicar esta substituição), abaixo
 ## Voltar ao modelo embutido
 
 Clique em **Reset to Default** (restaurar o padrão). Se houver uma substituição salva, Marinara pede que você confirme. A etiqueta volta para **Default**.
+
+## Modelos para os botões Gerar com IA dos editores
+
+Os botões **Gerar com IA** dos editores de personagem, Persona, guarda-roupa, sprites e lorebooks usam cada um um modelo em **Modelos de prompt de imagem**:
+
+| Botão | Modelo |
+| --- | --- |
+| Avatar → **Gerar com IA** | **Retrato de avatar de personagem** |
+| **Guarda-roupa** → **Imagens** de um item → **Gerar com IA** | **Imagem de roupa do guarda-roupa** |
+| **Ficha de personagem** → **Gerar com IA**, ou **Galeria** → **Gerar com IA** → **Ficha de personagem** | **Ficha de referência de personagem** |
+| **Galeria** → **Gerar com IA** → **Plano de fundo** | **Plano de fundo da galeria de personagem** |
+| **Galeria** → **Gerar com IA** → **Folha de stickers** | **Folha de stickers de personagem** |
+| **Galeria** → **Gerar com IA** → **Folha de emojis** | **Folha de emojis de personagem** |
+| Editor de lorebook → capa → **Gerar com IA** | **Capa de lorebook** |
+| **Sprites** → **Corpo inteiro** → **Gerar sprites** | **Enquadramento de sprite de corpo inteiro**, acrescentado depois do modelo de sprite de corpo inteiro |
+
+**Retrato de avatar de personagem** e **Imagem de roupa do guarda-roupa** são o prompt de imagem ao qual as tags do seu perfil de estilo são acrescentadas. `${appearance}` é a aparência na janela **Gerar com IA**. Para um item do guarda-roupa, é o personagem usando o item. Ela só é enviada onde o modelo tem `${appearance}`. O texto integrado depende da **Gramática do prompt** do perfil de estilo de imagem. Com **Linguagem natural** ou **Híbrida**, e com o perfil de estilo **Desativado**, é uma frase. Com **Tags** ou **Tags Danbooru**, são tags. Quando o perfil já tem tags próprias de avatar, o texto integrado do avatar ali é só `${appearance}`. Um modelo salvo é enviado como você o escreveu, qualquer que seja a gramática. Tags que o perfil de estilo já acrescenta, como `upper body`, não são enviadas duas vezes. Veja [Perfis de estilo de imagem](../media/style-profiles.md).
+
+**Enquadramento de sprite de corpo inteiro** pode ser salvo em branco. Um enquadramento em branco não acrescenta nada depois do prompt do sprite. As tags negativas de corpo inteiro, como `cropped legs`, permanecem.
 
 ## Guias relacionados
 

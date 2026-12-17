@@ -15,6 +15,8 @@ O **preset de prompt** é outra coisa. Ele controla a estrutura do prompt de sis
 
 O chat muda na hora. Se a configuração de chat liga ou desliga **Ocultar mensagens resumidas**, as mensagens resumidas do chat ficam ocultas para o modelo, ou voltam a aparecer para ele, no mesmo momento.
 
+Para aplicar uma configuração de chat a vários chats de uma vez, ou restaurá-los com **Padrão**, selecione-os na lista de chats. Veja [Aplicar uma configuração de chat a vários chats](managing-chats.md#applying-a-chat-setup-to-several-chats).
+
 Se não funcionou: quando os valores do chat não correspondem a nenhuma configuração de chat salva, o menu suspenso mostra **Configuração de chat personalizada**. Se a configuração de chat aplicada foi excluída, ele mostra **Configuração de chat ausente – escolha uma configuração de chat**. Escolha outra configuração de chat.
 
 ## Crie ou edite uma configuração de chat

@@ -57,7 +57,7 @@ Ostateczny wygląd zależy też od profilu stylu. Zobacz [Profile stylu obrazów
 
 ## Wybór modelu promptu
 
-**Model promptów** to model tekstowy, który pisze prompt obrazu. Nie rysuje. Wybierz go z listy **Model promptów** na karcie. Domyślna wartość to **Main chat model** (główny model czatu), czyli ponowne użycie modelu twojego czatu. Wybierz inny model tekstowy, jeśli prompty ma pisać inny model.
+**Model promptów** to model tekstowy, który pisze prompt obrazu. Nie rysuje. Wybierz go z listy **Model promptów** na karcie. Domyślna wartość to **Domyślne dla agenta**: własny model agenta Illustrator, jeśli go ustawisz, w przeciwnym razie model agentów, a następnie model czatu. Obrazy scen w trybie Game używają modelu sceny, potem modelu czatu, a następnie modelu agentów. Pole podaje nazwę używanego modelu; selfie, filmy i obrazy z pola wiadomości korzystają z tego samego modelu. Wybierz inny model tekstowy, jeśli prompty ma pisać inny model.
 
 Model obrazów, który rysuje obraz, to ten ustawiony w sekcji **Zanim zaczniesz**.
 

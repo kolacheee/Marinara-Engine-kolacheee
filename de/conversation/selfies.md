@@ -11,11 +11,11 @@ Bevor du anfängst: Installiere **Illustrator** unter **Library → Agents** (Bi
 1. Öffne einen Conversation-Chat und dann die **Chat-Einstellungen**.
 2. Suche den Bereich **Agents** und öffne **Illustrator-Einstellungen**.
 3. Schalte **Generierte Selfies** an. Darunter erscheinen die Selfie-Einstellungen.
-4. Wähle unter **Selfie model** deine Bild-Verbindung.
+4. Wähle unter **Selfie model** eine Bildverbindung oder lass das Feld leer, um dein Standardmodell für Bilder zu nutzen (**Verbindungen → Aufgaben**).
 
 Wenn du **Generierte Selfies** einschaltest, schaltest du auch den Hauptschalter **Commands** für den Chat ein.
 
-Charaktere senden Selfies erst, wenn **Selfie model** gesetzt ist. Bis dahin zeigt der Chat „Choose a Selfie Provider to let characters generate selfie images.“
+Charaktere senden Selfies erst, wenn es ein Bildmodell gibt: **Selfie model** oder dein Standardmodell für Bilder. Ohne beide zeigen die Einstellungen „Choose a Selfie Provider to let characters generate selfie images.“
 
 Wenn es nicht funktioniert hat: **Illustrator-Einstellungen** erscheinen nur, wenn Illustrator installiert ist. Außerdem muss der Befehl **Selfies** an sein (siehe [Wählen, welche Commands ein Charakter nutzen darf](getting-started.md#choose-which-commands-a-character-can-use)).
 
@@ -23,11 +23,11 @@ Wenn es nicht funktioniert hat: **Illustrator-Einstellungen** erscheinen nur, we
 
 Alle liegen in den **Illustrator-Einstellungen** und gelten nur für den aktuellen Chat.
 
-- **Selfie model**: die Bild-Verbindung, die das Bild zeichnet. Standard ist **None (selfies disabled)**.
-- **Prompt-Modell**: das Textmodell, das die Bildbeschreibung schreibt. Standard ist **Agent default**.
+- **Selfie model**: die Bildverbindung, die das Bild zeichnet. Standard ist **Standard für „Bilder“**: dein Standardmodell für Bilder unter **Verbindungen → Aufgaben**. Ohne Standardmodell für Bilder steht dort **None (no default Images model)**.
+- **Prompt-Modell**: das Textmodell, das die Bildbeschreibung schreibt. Standard ist **Agent default**: Illustrators eigenes Modell, sonst dein Agentenmodell, sonst das Chat-Modell.
 - **Bildstil**: ein gespeicherter Satz von Wörtern zum Zeichenstil, etwa „Anime“. Standardmäßig gilt der Standardstil aus den Stilprofilen in den erweiterten Einstellungen. Siehe [Bildstil-Profile](../media/style-profiles.md).
 - **Bilder pro Generierung**: wie viele Varianten pro Illustration oder Selfie erstellt werden.
-- **Resolution**: die Bildgröße. Sie erscheint erst, wenn du **Selfie model** gesetzt hast. Standard ist 896x1152.
+- **Resolution**: die Bildgröße. Sie erscheint, sobald Selfies ein Bildmodell haben. Standard ist 896x1152.
 - **Avatar-Referenzen senden**: sendet den Avatar oder das Sprite aller Personen im Selfie als Referenzbild, auch die deiner Persona. Standardmäßig aus. Es funktioniert nur, wenn der Bilddienst Referenzbilder akzeptiert.
 - **Aussehen aus der Karte anhängen**: fügt dem Prompt den Text **Aussehen** jedes Charakters oder jeder Persona im Selfie hinzu. Standardmäßig aus.
 
@@ -79,7 +79,7 @@ Ein Charakter entscheidet selbst, wann er ein Selfie sendet. Du musst nichts tip
 
 In einem Gruppenchat mit eingeschaltetem **Austausch zwischen Charakteren** (**Chat-Einstellungen → Autonome Nachrichten**) kann ein Charakter auch ein Selfie mit anderen Charakteren des Chats machen. Sie werden im Tag genannt, und das Bild zeigt sie alle. Ist **Austausch zwischen Charakteren** aus oder gehört ein Name zu keinem Charakter dieses Chats, zeigt das Selfie nur den Absender. Das gilt auch, wenn ein Charakter selbst ein „group selfie with everyone“ anfordert; wenn du es von Hand anforderst, meint diese Formulierung weiterhin den ganzen Chat.
 
-Wenn es nicht funktioniert hat: Siehst du den Text `[selfie...]` wörtlich in einer Nachricht, prüfe, ob der Chat in Conversation Mode ist, **Commands** und **Selfies** an sind, **Generierte Selfies** an ist und **Selfie model** gesetzt ist. Beginnt die Generierung und schlägt dann fehl, lies die Fehlermeldung zum Bildverbindung.
+Wenn es nicht funktioniert hat: Siehst du den Text `[selfie...]` wörtlich in einer Nachricht, prüfe, ob der Chat in Conversation Mode ist, **Commands** und **Selfies** an sind, **Generierte Selfies** an ist und **Selfie model** oder dein Standardmodell für Bilder gesetzt ist. Beginnt die Generierung und schlägt dann fehl, lies die Fehlermeldung zum Bildverbindung.
 
 ## Ein Selfie erneut erstellen
 
@@ -111,8 +111,8 @@ Lässt sich ein Clip nicht zum Chat hinzufügen, ist er trotzdem unter dem Tab *
 
 Optionen für **First frame**:
 
-- **New selfie, or the avatar if no selfie provider** (Standard): ein neues Selfie, wenn Selfies an sind und **Selfie model** gesetzt ist, sonst der Avatar.
-- **New selfie, then animate it**: immer ein neues Selfie, auch in der Gallery gespeichert. Es braucht eingeschaltete Selfies und **Selfie model**.
+- **New selfie, or the avatar if no selfie provider** (Standard): ein neues Selfie, wenn Selfies an sind und ein Bildmodell haben, sonst der Avatar.
+- **New selfie, then animate it**: immer ein neues Selfie, auch in der Gallery gespeichert. Es braucht eingeschaltete Selfies und ein Bildmodell.
 - **Avatar or sprite**: der Avatar, oder ein Ganzkörper-Sprite, wenn es keinen Avatar gibt.
 - **Nur Prompt (kein Bild)**: kein Bild. Manche ComfyUI-Workflows schlagen ohne eines fehl. Schließt **Avatar-Referenzen senden** Videos ein, heißt diese Option **Nur Prompt (Avatar aus „Avatar-Referenzen senden“)** und beginnt vom Avatar aus.
 

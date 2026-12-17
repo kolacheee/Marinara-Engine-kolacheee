@@ -107,6 +107,8 @@ Audio 연결에는 모델의 **Edit model**(모델 편집) 창과 **Voice settin
 
 개인 목소리가 없는 캐릭터는 AU 사본의 원본처럼 이름이 일치하는 카드의 목소리를 씁니다. 그런 카드도 없으면 공용 목소리를 씁니다. [캐릭터 만들기와 편집](../characters/creating-and-editing-characters.md)을 참고하세요.
 
+채팅 속 캐릭터나 내 페르소나의 이름과 콜론으로 시작하는 줄은 해당 캐릭터의 목소리로 읽으며 이름과 콜론은 읽지 않습니다. 예를 들면 `Lilya: I was hoping you'd stop by!`입니다. 캐릭터의 **Convo Display Name**(표시 이름)도 같은 방식으로 동작합니다.
+
 ### 내레이터 목소리
 
 서술은 어느 한 캐릭터가 말하는 것이 아닌 글입니다. 장면 묘사나 게임 마스터의 대사가 여기에 해당합니다.
@@ -129,6 +131,8 @@ Audio 연결에는 모델의 **Edit model**(모델 편집) 창과 **Voice settin
 2. **Male NPC defaults**(남성 NPC 기본값)와 **Female NPC defaults**(여성 NPC 기본값)에서 쓸 목소리에 체크하세요.
 
 개인 목소리가 없는 추적 대상 NPC(플레이어가 아닌 캐릭터)는 해당 묶음에서 일정하게 정해진 목소리를 받고, 세션 동안 그 목소리를 유지합니다. 목소리가 배정된 NPC는 그 목소리를 그대로 씁니다. 성별이 분명하지 않은 NPC는 두 묶음 모두에서 고릅니다. 앱이 남성이나 여성으로 표시된 목소리를 찾지 못하면 각 묶음은 전체 목록을 사용합니다.
+
+NPC 하나의 목소리를 직접 고르려면 Adventure Journal의 해당 NPC 행을 쓰세요. [NPC 목소리](../game/party-and-npcs.md#npc-voices)를 참고하세요.
 
 ## 오디오 형식과 속도
 
@@ -171,11 +175,12 @@ Auto-play나 **Speak**가 Roleplay 답변을 읽을 때 **Sound Cues**(사운드
 
 ### 텍스트 필터와 감정 지시
 
-이 필터는 Game 서술과 Roleplay 화자 추출을 포함해 수동 재생과 자동 재생에 모두 적용됩니다. 코드 블록은 기본적으로 건너뜁니다. 나머지 두 필터는 꺼진 상태로 시작합니다.
+이 필터는 Game 서술과 Roleplay 화자 추출을 포함해 수동 재생과 자동 재생에 모두 적용됩니다. 코드 블록, 이모지와 스티커는 기본적으로 건너뜁니다. 나머지 두 필터는 꺼진 상태로 시작합니다.
 
 - **Skip text inside HTML and custom tags**(HTML 및 사용자 지정 태그 안의 텍스트 건너뛰기): 숨겨진 `<simulation>...</simulation>` 블록처럼 태그로 둘러싼 텍스트를 제거합니다. 목소리를 고르는 데 쓰는 화자 태그는 남습니다.
 - **Skip fenced code blocks**(코드 블록 건너뛰기).
 - **Skip text inside square brackets**(대괄호 안의 텍스트 건너뛰기).
+- **Skip emojis and stickers**: 이모지, `:wave:` 같은 이모지 코드와 스티커를 제외합니다. 이모지나 스티커만 있는 메시지는 읽지 않습니다.
 
 **Roleplay speaker extractor**(롤플레이 화자 추출기)를 켜면 **Enable emotion indicators**(감정 표시기 활성화)가 나타납니다. 이 옵션은 대사의 단어를 바꾸지 않고 목소리 지시를 더합니다. 감정 표시기를 켜면 **Skip text inside square brackets**가 켜져 있어도 대괄호 안의 텍스트가 음성 서비스로 갑니다. 여기에는 메모가 섞일 수 있습니다. 대괄호 안의 메모를 음성에서 빼려면 감정 표시기는 끄고 대괄호 건너뛰기는 켜 두세요. `[Low, steady voice, restrained urgency]` 같은 지시는 긴 대사를 나눌 때도 끊기지 않습니다. 앱이 아는 화자 표시와 장면 표시는 계속 제거됩니다. 각 지시를 어떻게 쓸지는 음성 모델이 정합니다. **Voice** 작업에 모델이 있고 **Game narration**과 감정 표시기가 켜져 있으면 Game의 장면 대사, 파티 대사, 전투 대사에도 지시가 들어갈 수 있습니다.
 
@@ -186,7 +191,7 @@ Auto-play나 **Speak**가 Roleplay 답변을 읽을 때 **Sound Cues**(사운드
 - **Speak**를 클릭하면 메시지를 읽습니다. 음성을 받아 오는 동안 버튼이 로딩 상태로 표시됩니다.
 - **Roleplay speaker extractor**가 켜져 있으면 Roleplay 답변의 **Speak**는 Auto-play가 이미 확인한 경우를 제외하고 먼저 추출기에 각 줄의 화자를 묻습니다. 요청이 하나 더 발생하며, 기다리는 동안 로딩 상태가 표시됩니다.
 - 재생 중에 다시 클릭하면 멈춥니다. 툴팁에는 **Stop speaking**(말하기 중지)이라고 표시됩니다.
-- 이미지만 있는 메시지처럼 읽을 글이 없는 메시지에는 **No dialogue to speak**(말할 대사 없음)가 표시되고, 버튼은 비활성화된 채로 남습니다.
+- 이미지만 있거나 **Skip emojis and stickers**가 켜진 상태에서 이모지와 스티커만 있는 등 읽을 글이 없는 메시지에는 **No dialogue to speak**(말할 대사 없음)가 표시되고, 버튼은 비활성화된 채로 남습니다. **Roleplay speaker extractor**가 켜져 있으면 이모지나 스티커만 있는 Roleplay 답변에도 **Speak**가 활성화된 채로 남지만 아무것도 읽지 않습니다.
 
 메시지를 읽는 동안에는 **Pause speaking**(말하기 일시 중지), **Resume speaking**(말하기 재개), **Restart speaking**(말하기 다시 시작) 버튼이 나타납니다. 스피커 아이콘 버튼을 누르면 0에서 100퍼센트(기본값 50) 범위의 **Line volume**(대사 음량) 슬라이더가 열립니다. 이 음량은 Game Mode 믹서, Conversation 통화 음량과 별개입니다.
 

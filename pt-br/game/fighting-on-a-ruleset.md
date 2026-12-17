@@ -73,9 +73,10 @@ Um conjunto de regras que rola dados de símbolos narrativos, como um sistema no
 
 ## Disputas
 
-Um conjunto de regras pode permitir que qualquer um na luta inicie uma disputa: uma rolagem contra um oponente. Você pode agarrar alguém, derrubá-lo ou empurrá-lo para trás, ou se soltar de uma imobilização. Os dois lados rolam e somam o próprio número, o total mais alto vence, e o menu mostra a sua chance de vencer antes de você escolher.
+Um conjunto de regras pode permitir que qualquer um na luta inicie uma disputa: uma rolagem contra um oponente. Você pode agarrar alguém, derrubá-lo ou empurrá-lo para trás, ou se soltar de uma imobilização. Na maioria das disputas, os dois lados rolam e somam o próprio número, e o total mais alto vence. Em outras, só você rola, contra um número fixo ou um número obtido da salvaguarda ou perícia do oponente. O menu mostra a sua chance de vencer antes de você escolher.
 
-- Vencer uma agarrada prende o oponente no lugar até ele se soltar ou você cair. Perder não faz nada.
+- Vencer uma agarrada prende o oponente no lugar até ele se soltar ou você cair. Perder normalmente não faz nada.
+- Em um conjunto de regras com sucessos e falhas críticos, uma disputa pode fazer mais em um sucesso crítico. Uma falha crítica também pode prejudicar você, por exemplo, derrubando você.
 - Soltar-se só aparece no menu enquanto algo prende você, e só contra quem prende você.
 - Um empurrão só move alguém em um campo de batalha, e para em paredes e em quem estiver no caminho.
 

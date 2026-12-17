@@ -35,7 +35,7 @@
 
 把带变量的预设分配给聊天时，**Configure preset variables**(配置预设变量) 窗口会打开。它写着：“This preset has configurable variables. Select option(s) for each to customize your experience.”
 
-每个变量都会显示自己的问题、它的占位符（比如 `{{tone}}`），以及适用时的一个角标（**Boolean toggle**、**Multi-select** 或 **Random pick**）。
+每个变量都会显示自己的问题、它的占位符（比如 `{{tone}}`），以及适用时的一个角标（**Boolean toggle**、**Multi-select** 或 **Random pick**）。在电脑上，预设有多个变量时，窗口会以足够容纳两列变量的宽度打开。拖动边缘或角落可以调整大小，下次打开时会保留这个大小。
 
 1. 为每个变量选一个值。
 2. 点击 **Confirm choices**(确认选择)。

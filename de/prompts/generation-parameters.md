@@ -17,8 +17,7 @@ So überschreibst du Parameter für einen einzelnen Chat:
 1. Öffne den Chat.
 2. Öffne **Chat-Einstellungen**.
 3. Such **Erweiterte Parameter** und klick darauf, um den Bereich aufzuklappen. Tippe auf einem Handy oder Tablet auf **Alle Einstellungen** und dann auf **Erweiterte Parameter**; der Bereich öffnet sich als eigene Seite.
-4. Such den Parameter, zum Beispiel **Temperature**, und gib einen neuen Wert ein.
-5. Prüf den kleinen Schalter neben seinem Namen. Ist er aus, schalte ihn ein. Ein Parameter mit ausgeschaltetem Schalter wird nicht gesendet, deine Änderung bewirkt dann also nichts (siehe [Der Send-Schalter](#the-send-switch)).
+4. Prüf den kleinen Schalter neben seinem Namen. Ist er aus, schalte ihn ein. Ein Parameter mit ausgeschaltetem Schalter wird nicht gesendet, deine Änderung bewirkt dann also nichts (siehe [Der Send-Schalter](#the-send-switch)).
 
 Das **?** neben der Abschnittsüberschrift erklärt es: Änderungen gelten nur für diesen Chat. Die Zeile **Verwendet** unter jedem Parameter zeigt den Wert, der sich durchsetzt (siehe [Wie Standardwerte aufeinander aufbauen und sich überschreiben](#how-defaults-layer-and-override)). Zusätzliche Parameter wie Top A fügst du unter **Einstellungen**, dann **Erweitert**, dann **Eigene Anfrageparameter** hinzu (siehe [Eigene Anfrageparameter](#custom-request-parameters)). Einstellungen, die das Modell des Chats nicht verwendet, werden ausgeblendet (siehe [Manche Modelle ignorieren manche Parameter](#some-models-ignore-some-parameters)). **Erweiterte Parameter** gibt es in Conversation-, Roleplay- und Game-Chats.
 
@@ -75,7 +74,7 @@ Die Zeile **Verwendet** („Verwendet: 0,95 · aus Preset“) richtet sich danac
 
 ## Standardwerte
 
-Das sind die Werte, die der Editor anzeigt, nicht immer die, die gesendet werden. Ohne Preset beginnt die Generierung mit 4.096 Ausgabe-Tokens, bevor Modell- und Chat-Überschreibungen greifen. Eine aktive Szene kann 8.192 verwenden. Die Zeile **Verwendet** zeigt den aufgelösten Wert. „Gesendet“ bezieht sich unten auf ein Konto ohne gespeicherte Standardwerte (siehe [Der Send-Schalter](#the-send-switch)).
+Das sind die Werte, die der Editor anzeigt, nicht immer die, die gesendet werden. Ohne Preset beginnt die Generierung mit 4.096 Ausgabe-Tokens, bevor Modell- und Chat-Überschreibungen greifen. Die Zeile **Verwendet** zeigt den aufgelösten Wert. „Gesendet“ bezieht sich unten auf ein Konto ohne gespeicherte Standardwerte (siehe [Der Send-Schalter](#the-send-switch)).
 
 | Parameter | Startwert | Gesendet |
 | --- | --- | --- |
@@ -145,9 +144,11 @@ Das gilt überall, wo alte Nachrichten gekürzt werden:
 - **Max. Nachrichten** beim Chat History des Presets.
 - Zusammengefasste Nachrichten mit **Hide summarised messages**. Hier ist die Zusammenfassung der Schritt: Sie verlassen Chat History nur beim Speichern einer neuen Zusammenfassung, wenn sich Past Events ohnehin ändert. Dazwischen bleibt der Anfang gleich.
 
-Nachteil: Direkt nach einem Schritt sieht die KI um bis zu diese Anzahl weniger alte Nachrichten, als hineinpassen würden. Advanced Memory Recall bemisst den Verlauf nach Szenen; dabei ist diese Einstellung verborgen.
+Nachteil: Direkt nach einem Schritt sieht die KI um bis zu diese Anzahl weniger alte Nachrichten, als hineinpassen würden. Eine Schrittgröße über der Hälfte von **Kontextnachrichten begrenzen** zählt als halbes Limit, damit nie nur wenige Nachrichten übrig bleiben. Advanced Memory Recall bemisst den Verlauf nach Szenen; dabei ist diese Einstellung verborgen.
 
-Wenn automatische Zusammenfassungen zusammengefasste Nachrichten ausblenden, setze **Kontextnachrichten begrenzen** mindestens auf: nach der Zusammenfassung behaltene Nachrichten plus zweimal **Alle** (zählt deine Nachrichten, insgesamt etwa doppelt so viele) plus Schrittgröße. Bei 10, 5 und 10 sind das 30. Ein kleineres Limit entfernt zwischen Zusammenfassungen Nachrichten und schreibt jedes Mal den Cache neu. Der Bereich Erweiterte Parameter zeigt die Zahl, wenn das Limit zu klein ist.
+Wenn automatische Zusammenfassungen zusammengefasste Nachrichten ausblenden, setze **Kontextnachrichten begrenzen** mindestens auf diese Summe: **Ende der letzten Nachrichten**, den Wert **Alle** der Zusammenfassung, zwei Nachrichten pro Antwort unter **Rückblickend lesen**, eine für die beantwortete Nachricht und die Schrittgröße. Bei 10 behaltenen Nachrichten, Alle 5, Read behind 1 und Schrittgröße 10 sind das 28. Ein kleineres Limit entfernt zwischen Zusammenfassungen Nachrichten und schreibt jedes Mal den Cache neu. Der Bereich Erweiterte Parameter zeigt die Zahl, wenn das Limit zu klein ist.
+
+Ist **Memory Recall** an, werden Nachrichten für den Abruf gespeichert, sobald sie das Limit verlassen. Mit Schritten beginnt das einen Schritt früher, damit eine vorzeitig entfernte Nachricht weiterhin abgerufen werden kann.
 
 ## Frühere Reasoning-Blöcke ausschließen
 
@@ -191,10 +192,11 @@ Marinara löst jeden Parameter über diese Liste auf. Spätere Punkte überschre
 1. Die **Parameters** des Presets oder die eingebauten Standardwerte, wenn kein Preset genutzt wird. Die Ausgabe beginnt bei 4.096 Tokens, weil Presets keine Ausgabelimits setzen können. In Roleplay hat die Preset-Überschreibung einer Verbindung Vorrang vor dem im Chat gewählten Preset.
 2. Die **Standard-Chatparameter** des Modells.
 3. Der Bereich **Erweiterte Parameter** dieses Chats.
-4. Modusregeln. Ein aktiver Szenen-Chat setzt die Ausgabe auf 8.192, Reasoning auf **Maximum** und Verbosity auf **High**. Game nutzt die gespeicherten Verbindungs- und Chat-Parameter, ohne Sampling, Reasoning oder eine Mindestgröße für die Ausgabe zu erzwingen.
-5. Ausgabelimits. Game wendet das bekannte Ausgabelimit des Modells an, und **Maximale Ausgabe-Tokens (Obergrenze)** der Verbindung begrenzt Anfragen in jedem Modus. Der verfügbare Kontext kann das Budget weiter verringern.
+4. Ausgabelimits. Game wendet das bekannte Ausgabelimit des Modells an, und **Maximale Ausgabe-Tokens (Obergrenze)** der Verbindung begrenzt Anfragen in jedem Modus. Der verfügbare Kontext kann das Budget weiter verringern.
 
-Die Zeile **Verwendet** neben einem Parameter zeigt den Wert, der sich durchsetzt, und aus welcher Schicht er stammt, zum Beispiel **Verwendet: 16384 · dieser Chat** oder **Verwendet: 4096 · Obergrenze für Ausgabe-Tokens**, wenn ein Limit des Modells greift. Ein ausgeschalteter Send-Schalter erscheint als **not sent**. Legt die Verbindung einen niedrigeren Wert für Max Output Tokens fest als das Feld, steht in der Zeile **Capped by connection (400)** mit dem Wert der Verbindung. Top K, Min P und die beiden Penalties werden bei 0 nicht mitgeschickt, deshalb steht dort **Sent: off (0)**. Dienste können trotzdem Parameter verlangen oder nicht unterstützte Werte anpassen. Custom Parameters und die Anpassung an den Kontext können die endgültige Anfrage verändern. Das Zurücksetzen der Chat-Parameter entfernt nur die Überschreibung dieses Chats (Punkt 3). Der Wert kommt dann aus dem Abschnitt **Standard-Chatparameter** des Modells, falls gesetzt, sonst aus dem Preset. Modusregeln und Ausgabelimits (Punkte 4 und 5) gelten danach weiterhin.
+Die Zeile **Verwendet** neben einem Parameter zeigt den Wert, der sich durchsetzt, und aus welcher Schicht er stammt, zum Beispiel **Verwendet: 16384 · dieser Chat** oder **Verwendet: 4096 · Obergrenze für Ausgabe-Tokens**, wenn ein Limit des Modells greift. Ein ausgeschalteter Send-Schalter erscheint als **not sent**. Legt die Verbindung einen niedrigeren Wert für Max Output Tokens fest als das Feld, steht in der Zeile **Capped by connection (400)** mit dem Wert der Verbindung. Top K, Min P und die beiden Penalties werden bei 0 nicht mitgeschickt, deshalb steht dort **Sent: off (0)**. Dienste können trotzdem Parameter verlangen oder nicht unterstützte Werte anpassen. Custom Parameters und die Anpassung an den Kontext können die endgültige Anfrage verändern. Das Zurücksetzen der Chat-Parameter entfernt nur die Überschreibung dieses Chats (Punkt 3). Der Wert kommt dann aus dem Abschnitt **Standard-Chatparameter** des Modells, falls gesetzt, sonst aus dem Preset. Ausgabelimits (Punkt 4) gelten danach weiterhin.
+
+Kein Modus ergänzt eigene Werte. Eine [Szene](../roleplay/scenes.md) folgt diesen Ebenen wie jeder Roleplay-Chat. Game nutzt gespeicherte Verbindungs- und Chat-Parameter, ohne Sampling, Reasoning oder eine Mindestausgabe zu erzwingen.
 
 ## Parameter für Agenten
 
@@ -209,6 +211,8 @@ In Roleplay gelten der **Reasoning-Aufwand** eines Chats und sein Send-Schalter 
 - **Platz zum Nachdenken:** Speichert die Verbindung einen Reasoning Effort, oder läuft der Agent auf Gemini 4 Argon, Carbon, Hydrogen oder Neon, gibt Marinara zusätzlich zu **Max Output Tokens** des Agenten Platz zum Nachdenken – innerhalb der Ausgabegrenze der Verbindung, des Modelllimits und des freien Kontexts. Ein eigener Endpunkt bekommt diesen Platz auch dann, wenn er die Stufe nicht sendet.
 
 Installierte Agentenpakete folgen denselben Verbindungswerten. Ein Wert, den die Verbindung speichert und sendet, ersetzt die Vorgabe des Pakets; alles, was nicht gesetzt ist, behält die eigene Einstellung des Pakets. Sind **Reasoning Effort** oder **Max Output Tokens** in der Verbindung ausgeschaltet, werden sie nicht gesendet, auch wenn das Paket sie anfordert. Temperature und Verbosity sind anfangs ausgeschaltet, daher bleibt bei ihnen der eigene Wert des Pakets.
+
+Die Szenenplanung und die Zusammenfassung, die **Szene beenden** schreibt, folgen ebenso den Kontowerten. Die Planung behält ihr eigenes Limit von 16.384 Ausgabe-Tokens, sofern das Konto kein größeres speichert. Ein kleiner gespeicherter Wert für **Maximale Ausgabe-Tokens** kürzt den Plan also nicht.
 
 ## Manche Modelle ignorieren manche Parameter
 

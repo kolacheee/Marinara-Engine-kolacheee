@@ -122,6 +122,7 @@ Eine Aufgabe ist etwas, das ein Modell für dich erledigt. Um alle zu sehen, kli
 
 Die Seite ordnet sie unter **Hauptmodell**, **Eigenes Modell** (Aufgaben mit eigenem Modell), **Folgt einer anderen Aufgabe** (die meisten Aufgaben nutzen Main) und **Aus oder nicht eingerichtet** ein. Eine Aufgabe braucht nur dann ein eigenes Modell, wenn sie etwas anderes als Main nutzen soll.
 
+Neben Main, Agenten und den Medienaufgaben gibt es auf der Seite **Bilder lesen** und **Zeitplan**. **Zeitplan** ist das Modell, das Zeitpläne für Charaktere schreibt (siehe [Zeitpläne](../conversation/schedules.md)); solange kein Modell gewählt ist, nutzt es das Chat-Modell, danach Main.
 Um das Modell für eine Aufgabe zu ändern, klick auf der Seite **Aufgaben** auf sie. **Modell für** diese Aufgabe öffnet sich. Zu **Entscheidung** und **Embeddings** siehe auch [Decision-Modelle](decision-models.md) und [Unterstützte KI-Anbieter](providers-reference.md#embeddings). **Diktat** öffnet die Spracheinrichtung.
 
 In **Model for**:

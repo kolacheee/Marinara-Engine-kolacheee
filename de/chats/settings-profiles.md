@@ -15,6 +15,8 @@ Ein **Prompt-Preset** ist etwas anderes. Es steuert den Aufbau des System-Prompt
 
 Der Chat übernimmt die Werte sofort. Schaltet das Chat-Setup **Hide summarised messages** (zusammengefasste Nachrichten ausblenden) ein oder aus, werden die zusammengefassten Nachrichten des Chats im selben Moment vor dem Modell verborgen oder ihm wieder gezeigt.
 
+Um ein Chat-Setup auf viele Chats zugleich anzuwenden oder sie mit **Standard** zurückzusetzen, wähl sie in der Chatliste aus. Siehe [Ein Chat-Setup auf mehrere Chats anwenden](managing-chats.md#applying-a-chat-setup-to-several-chats).
+
 Wenn es nicht funktioniert hat: Passen die Werte des Chats zu keinem gespeicherten Chat-Setup, zeigt das Dropdown-Menü **Eigenes Chat-Setup**. Wurde das angewendete Chat-Setup gelöscht, zeigt es **Chat-Setup fehlt – wähle ein Chat-Setup**. Wähl ein anderes Chat-Setup.
 
 ## Ein Chat-Setup anlegen oder bearbeiten

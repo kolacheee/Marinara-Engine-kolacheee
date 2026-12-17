@@ -122,6 +122,8 @@ Zadanie to coś, co model robi dla ciebie. Żeby zobaczyć wszystkie, kliknij **
 
 Strona dzieli je na **Model Main**, **Osobny model** (zadania z własnym modelem), **Korzysta z innego zadania** (większość zadań używa Main) i **Wyłączone lub nieskonfigurowane**. Zadanie potrzebuje własnego modelu tylko wtedy, gdy ma używać czegoś innego niż Main.
 
+Oprócz Main, agentów i zadań multimedialnych strona zawiera **Odczytywanie obrazów** i **Harmonogramy**. **Harmonogramy** to model piszący harmonogramy postaci (zobacz [Harmonogramy](../conversation/schedules.md)); dopóki nie ma własnego modelu, używa modelu czatu, a następnie Main.
+
 Żeby zmienić model zadania, kliknij je na stronie **Zadania**. Otwiera się okno **Model dla:** tego zadania. Dla **Decyzje** i **Embeddingi** zobacz też [Modele decyzyjne](decision-models.md) i [Obsługiwani dostawcy AI](providers-reference.md#embeddings). **Dyktowanie** otwiera konfigurację mowy.
 
 W oknie **Model for**:

@@ -93,7 +93,15 @@ W trybie Conversation z opcją Indywidualnie każda tura pomija też tekst oznac
 
 ### **Wymiany między postaciami** (Conversation)
 
-Włącz **Wymiany między postaciami** w **Ustawienia czatu → Autonomiczne wiadomości**, aby postacie rozmawiały ze sobą podczas twojej nieobecności. Ta opcja jest domyślnie wyłączona i pojawia się tylko w czacie grupowym. Działa tylko wtedy, gdy aplikacja Marinara Engine jest otwarta w przeglądarce, i dzieli dzienny limit wiadomości z wiadomościami autonomicznymi. Działa z harmonogramami postaci i bez nich. W grupie **Individual** rozmowy między postaciami i odpowiedzi na wzmianki `@mention` nigdy nie wykorzystują ostatniego dziennego odezwania się grupy.
+Włącz **Wymiany między postaciami** w **Ustawienia czatu → Autonomiczne wiadomości**, aby postacie rozmawiały ze sobą, a nie tylko z tobą. Ta opcja jest domyślnie wyłączona i pojawia się tylko w czacie grupowym. Działa z harmonogramami postaci i bez nich.
+
+- **Po twojej wiadomości.** W czacie **Indywidualnie**, gdy postacie ci odpowiedzą, inna postać po krótkiej przerwie odpowiada ostatniej. Im bardziej rozmowna postać, tym większa szansa, że to ona odpowie. Mogą nastąpić jeszcze dwie odpowiedzi, każda zależna od rozmowności odpowiadającej postaci. Wysłanie nowej wiadomości lub naciśnięcie **Zatrzymaj** kończy wymianę. Działa to przy włączonej i wyłączonej opcji **Autonomiczne wiadomości**, tylko w otwartym czacie, i nie wlicza się do dziennego limitu wiadomości. W czacie **Wspólnie** postacie już rozmawiają ze sobą w ramach jednej odpowiedzi.
+- **Samodzielnie.** Tylko gdy **Autonomiczne wiadomości** też są włączone. Gdy cisza w czacie trwa przez czas oczekiwania postaci na odezwanie się, może ona zacząć rozmowę z pozostałymi. Bardziej rozmowne postacie zaczynają częściej. Postać offline, zajęta, wstrzymana w grupie lub uczestnicząca w scenie nie bierze udziału. Postacie zaczynają dopiero po twojej pierwszej wiadomości w czacie.
+- **Jak to brzmi.** W czacie **Wspólnie** postać rozpoczynająca i pozostałe mówią w jednej odpowiedzi. W czacie **Indywidualnie** pozostałe odpowiadają pojedynczo, do trzech odpowiedzi na wymianę. Po odezwaniu się postaci pozostałe nadal mogą odpowiedzieć w ten sam sposób.
+- **Kiedy następuje przerwa.** Po dwóch niewidzianych przez ciebie wymianach postacie czekają, aż otworzysz czat. Po sześciu wymianach od twojej ostatniej wiadomości czekają, aż coś napiszesz, niezależnie od tego, czy je czytasz. Każda wymiana bez twojej odpowiedzi wydłuża też nieco oczekiwanie na następną.
+- **Limity.** Wymiany rozpoczynane samodzielnie i odpowiedzi na odezwanie się dzielą dzienny limit z wiadomościami autonomicznymi. W grupie **Indywidualnie** wymiany i odpowiedzi na wzmianki `@mention` nigdy nie wykorzystują ostatniego dziennego odezwania się grupy.
+- **Gdzie działa.** Wymiany rozpoczynane samodzielnie działają, gdy aplikacja Marinara Engine jest otwarta, w tym czacie lub w tle, a także na serwerze, gdy nie jest otwarta w żadnej przeglądarce.
+- **Z powiązanym czatem Roleplay.** Gdy czat podąża za czasem swojego czatu Roleplay, postacie nie rozpoczynają wymiany, gdy grasz w tym czacie Roleplay.
 
 ## Ustawienia i wartości domyślne
 

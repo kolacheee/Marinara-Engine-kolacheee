@@ -7,7 +7,7 @@
 1. 在聊天底部的消息框里输入命令。
 2. 点击 **Send**(发送)；如果当前聊天模式开启了 **Send on Enter**(按 Enter 发送)，也可以按 <kbd>Enter</kbd>。见[发送与流式输出](sending-and-streaming.md#send-on-enter)。
 
-一输入 `/`，输入框上方就会弹出匹配命令的菜单。每一行显示命令格式和一句简短说明。点击某一行，命令就会填进输入框，补上额外的文字后发送即可。输入命令名后面的空格时，该行仍会保留，让你继续查看格式。这时第一次按 <kbd>Enter</kbd> 只会关闭菜单。输入框的提示文字也会提到命令：Roleplay(角色扮演) 中是 **Write your response, / for commands**，Conversation(对话模式) 中是“Message @Alice, / for commands”。 手机上的输入框太窄，放不下这些提示，因此只显示 **输入消息…** 或 **开始写作…**；输入 `/` 仍会打开菜单。输入框旁的加号菜单会列出最常用的命令，多数会打开一个表单，帮你填好命令：见[加号菜单](sending-and-streaming.md#the-plus-menu)。两个模式中都包括 `/hide`、`/unhide`、`/goto`、`/scene` 和 `/prompt`，Roleplay 还包括 `/as`、`/html` 和 `/impersonate` 系列命令。
+一输入 `/`，输入框上方就会弹出匹配命令的菜单。每一行显示命令格式和一句简短说明。点击某一行，命令就会填进输入框，补上额外的文字后发送即可。输入命令名后面的空格时，该行仍会保留，让你继续查看格式。这时第一次按 <kbd>Enter</kbd> 只会关闭菜单。输入框的提示文字也会提到命令：Roleplay(角色扮演) 中是 **Write your response, / for commands**，Conversation(对话模式) 中是“Message @Alice, / for commands”。 手机上的输入框太窄，放不下这些提示，因此只显示 **输入消息…** 或 **开始写作…**；输入 `/` 仍会打开菜单。输入框旁的加号菜单会列出最常用的命令，多数会打开一个表单，帮你填好命令：见[加号菜单](sending-and-streaming.md#the-plus-menu)。两个模式中都包括 `/hide`、`/unhide`、`/goto`、`/scene` 和 `/prompt`，Roleplay 还包括 `/as`、`/dm`、`/html` 和 `/impersonate` 系列命令。
 
 表格里每一行都写着该命令的格式。把 `[name]` 或 `[range]` 这样的方括号标签换成自己的值，不要输入方括号。标有 `(optional)` 的输入可以省略。`|` 用来分隔可选项。不少命令还有更短的别名，比如 `/cont` 就是 `/continue`。想在应用里查看全部命令，输入：
 
@@ -68,6 +68,7 @@
 |---|---|
 | `/guided` | 引导下一条回复。也可以用 `/narrator`、`/narrate`、`/nar`。格式：`/guided [direction]`。 |
 | `/as` | 以某个角色的身份发一条消息，或者请那个角色回复。输入框里附加的文件会随该角色的消息一起发送。也可以用 `/respond`。格式：`/as [name] [message (optional)]`。 |
+| `/dm` | 仅限 Roleplay。向故事角色发消息：发到关联的 Conversation，或用 `private` 发到与该角色的私聊。使用 `group` 则发给关联 Conversation 中的所有人，不选择角色。角色在那里回答，Roleplay 不会回复。别名 `/text`。见[给故事中的角色发消息](connected-chats.md#text-a-character-from-the-story)。格式：`/dm [name] [message]`、`/dm private [name] [message]`、`/dm group [message]`（不写名字）。 |
 | `/emote` | 列出或切换立绘表情。也可以用 `/emotion`、`/sprite`。格式：`/emote [expression]`。 |
 | `/roll` | 掷骰子并把结果发出来。也可以用 `/r`、`/dice`。格式：`/roll [dice (optional)]`。 |
 | `/random` | 让模型加一个意外事件。也可以用 `/rand`、`/event`。 |

@@ -109,7 +109,7 @@ In Roleplay presst der Abschnitt **Summaries** ältere Nachrichten zu kurzen Rü
 1. Wähl unter **Summary Scope** entweder **Last** für die neuesten Nachrichten oder **Range** für einen Nachrichtenbereich.
 2. Klick auf **Generate**, damit die KI einen Eintrag schreibt, oder auf **Write**, um selbst einen zu tippen.
 
-Jeder Eintrag zeigt einen Titel, seinen Quellbereich oder die Anzahl der Nachrichten und eine Token-Schätzung. Du kannst ihn an- oder abschalten, ausklappen, mit **Edit** bearbeiten oder mit **Delete** (Löschen) entfernen. **Show Inactive** und **Hide Inactive** ändern, was die Liste zeigt. **Activate All** und **Deactivate All** schalten alle Einträge auf einmal um.
+Jeder Eintrag zeigt einen Titel, seinen Quellbereich oder die Anzahl der Nachrichten, seinen Zeitraum, falls vorhanden, und eine Token-Schätzung. Der Zeitraum sagt, wann der Eintrag in der Geschichte spielt, etwa „Tag 3, abends“. Die KI füllt ihn aus, wenn ihr Zusammenfassungs-Prompt danach fragt; der eingebaute Prompt tut das. Du kannst ihn auch unter **Bearbeiten** festlegen. Du kannst ihn an- oder abschalten, ausklappen, mit **Edit** bearbeiten oder mit **Delete** (Löschen) entfernen. **Show Inactive** und **Hide Inactive** ändern, was die Liste zeigt. **Activate All** und **Deactivate All** schalten alle Einträge auf einmal um.
 
 Um mehrere Einträge zu ändern, hak sie an (am Computer wählst du mit Shift-Klick einen Bereich aus) und nutze dann **Enable selected** oder **Disable selected**.
 
@@ -120,8 +120,11 @@ Ist **Agentenausgaben prüfen** an, warten KI-Zusammenfassungen auf deine Freiga
 Das Panel **Automatic Summaries** hält die Zusammenfassungen aktuell, während du chattest.
 
 1. Schalte **Enabled** ein.
-2. Leg unter **Every** fest, wie viele Nutzernachrichten zwischen zwei Zusammenfassungen liegen. Der Standard ist 5, möglich sind 1 bis 200.
-3. Optional: Klick auf **Ältere Nachrichten zusammenfassen**, um einen älteren Chat zusammenzufassen, der nie Zusammenfassungen hatte. Ein Fortschrittsbalken erscheint. Mit **Stop** brichst du vorzeitig ab.
+2. Leg unter **Every** fest, wie viele Nachrichten von dir und der KI zwischen zwei Zusammenfassungen liegen. Der Standard ist 5, möglich sind 1 bis 200.
+3. Leg unter **Rückblickend lesen** fest, wie viele der neuesten KI-Antworten eine Zusammenfassung abwartet. Der Standard ist 1: Die neueste Antwort wird erst zusammengefasst, wenn die nächste eintrifft. Ein Swipe ändert so nie eine Antwort, die eine Zusammenfassung bereits abdeckt. 0 schließt die neueste Antwort ein. Möglich sind 0 bis 20.
+4. Optional: Klick auf **Ältere Nachrichten zusammenfassen**, um einen älteren Chat zusammenzufassen, der nie Zusammenfassungen hatte. Ein Fortschrittsbalken erscheint. Mit **Stop** brichst du vorzeitig ab.
+
+Jede automatische Zusammenfassung deckt nur Nachrichten ab, die noch keine Zusammenfassung abdeckt. Die Zählung beginnt nach der neuesten bereits abgedeckten Nachricht. Nach **Ältere Nachrichten zusammenfassen** oder einer selbst erstellten Zusammenfassung wartet die nächste automatische also auf die unter **Every** festgelegte Anzahl neuer Nachrichten. In einem Chat ohne Zusammenfassungen deckt die erste automatische nur die neuesten Nachrichten ab. Nutze für den Rest **Ältere Nachrichten zusammenfassen**.
 
 **Ältere Zusammenfassungen automatisch zusammenführen** ist standardmäßig aus. Schalte es ein und setze **Wenn es mehr gibt als** (anfangs 10, Bereich 2–100). Sobald eine neue automatische Zusammenfassung mehr als diese Anzahl eingeschalteter Zusammenfassungen außerhalb von Kapiteln ergibt, werden alle außer der neuesten mit deinem **Prompt zum Zusammenführen** zu einem **Kapitel**. Es behält die abgedeckten Nachrichten in Reihenfolge und trägt in der Liste das Tag **Kapitel**. Kapitel werden bei späteren Zusammenführungen nicht verändert, damit frühe Ereignisse nicht wiederholt gekürzt werden und Details verlieren. Erst wenn auch die Kapitel diese Anzahl überschreiten, werden alle außer dem neuesten Kapitel zusammengeführt; dafür braucht es einen langen Chat. Das läuft direkt nach dem Speichern der neuen Zusammenfassung, wenn sich der Zusammenfassungsblock ohnehin ändert, und unterbricht Prompt-Caching nicht zusätzlich. Schlägt es fehl, bleiben die Einträge erhalten.
 
@@ -131,13 +134,44 @@ Das Panel **Automatic Summaries** hält die Zusammenfassungen aktuell, während 
 - **Summary Provider**: die Verbindung, die die Zusammenfassungen schreibt. Verwendet wird zuerst deine Standard-Agent-Verbindung und danach die Verbindung des Chats selbst.
 - **Maximum output size**: wie lang eine Zusammenfassung sein darf. Der Standard sind 4096 Tokens, möglich sind 1 bis 32768.
 
+### Kontextquellen
+
+Was das Zusammenfassungsmodell neben dem Prompt und den zusammenzufassenden Nachrichten erhält, wählst du wie die Kontextquellen eines Agenten. Jede Zusammenfassungsanfrage nennt außerdem alle Charaktere des Chats, auch diejenigen außerhalb der aktuellen Szene, damit die Zusammenfassung die richtigen Namen verwendet. Das gilt für **Generieren**, **Bereich**, **Backfill** und automatische Zusammenfassungen; **Combine** erhält nichts davon.
+
+- **Charaktere**: die Karten aller Charaktere im Chat. **Öffentliche Zusammenfassung** sendet nur den jeweiligen Namen und die öffentliche Zusammenfassung. Standardmäßig mit öffentlicher Zusammenfassung an.
+- **Persona**: die Karte deiner Persona, als **Öffentliche Zusammenfassung** oder **Vollständige Karte**. Standardmäßig mit öffentlicher Zusammenfassung an.
+- **Tracker-Daten**: der Tracker zum Stand der letzten zusammenzufassenden Nachricht oder nur die gewählten Abschnitte, dazu Datum, Uhrzeit und Ort an allen Stellen, an denen sie sich innerhalb dieser Nachrichten geändert haben. Standardmäßig aus.
+- **Lorebook-Einträge**: immer aktive Einträge und Einträge, deren Schlüsselwörter irgendwo in den zusammenzufassenden Nachrichten vorkommen, unabhängig von der Suchtiefe des Lorebooks. Standardmäßig aus.
+- **Autorennotizen**: die aktuellen Autorennotizen des Chats. Standardmäßig aus.
+
+Wie die Anzeigeoptionen unten gelten diese für jeden Roleplay-Chat, bis du sie in einem Chat änderst. **Als Standard speichern** macht dann dessen Auswahl zum Standard, und **Zurücksetzen** stellt diesen wieder her.
+
 ### Anzeigeoptionen
+
+- **Summary headers & present range**: kennzeichnet jeden Eintrag im Antwort-Prompt mit Nachrichten, Zeitraum und Titel, etwa `Messages #40–#55 · Day 3 — The harbor`, und nennt die vollständig gesendeten Nachrichten. Standardmäßig aus. Gilt für jeden Roleplay-Chat, bis du es in einem Chat änderst. **Als Standard speichern** macht dann dessen Auswahl zum Standard, und **Zurücksetzen** stellt diesen wieder her.
 
 - **Hide summarised messages**: blendet die Originalnachrichten aus, sobald eine Zusammenfassung sie abdeckt. Standardmäßig aus.
 - **Recent message tail**: hält so viele der neuesten Nachrichten sichtbar, auch wenn das Ausblenden an ist. Der Standard ist 10. Jede ganze Zahl ab 0 ist möglich. Bei 0 wird der ganze zusammengefasste Block ausgeblendet. Höhere Werte machen Prompts größer und teurer.
 - **Collapse hidden messages**: ändert, wie ausgeblendete Nachrichten im Verlauf aussehen.
 
 **Recent message tail** begrenzt zusammengefasste Nachrichten. Eine zusammengefasste Nachricht, die älter ist als diese neuesten Nachrichten, bleibt sofort aus dem Prompt heraus, noch bevor die nächste Zusammenfassung sie ausblendet. Eine ältere Nachricht, die noch keine Zusammenfassung abdeckt, wird weiterhin gesendet, weil sie sonst verloren ginge. Gibt es solche Nachrichten, zeigt Summaries unter dieser Einstellung an, wie viele es sind. Klick auf **Ältere Nachrichten zusammenfassen**, um sie zusammenzufassen.
+
+Ist **Drop old messages in steps** an (Chat-Einstellungen → Erweiterte Parameter), zählt das Ende der letzten Nachrichten von der neuesten durch eine Zusammenfassung abgedeckten Nachricht zurück statt von der neuesten Nachricht. Zusammengefasste Nachrichten verlassen den Prompt dann nur in dem Zug, in dem eine neue Zusammenfassung gespeichert wird. Der Anfang des Chat-Verlaufs bleibt so zwischen Zusammenfassungen gleich, und das Prompt-Caching verwendet ihn weiter. Siehe [Alte Nachrichten schrittweise entfernen](../prompts/generation-parameters.md#drop-old-messages-in-steps).
+
+Ist **Drop Old Messages in Steps** an (Chat-Einstellungen → Erweiterte Parameter), zählt das Ende der letzten Nachrichten von der neuesten durch eine Zusammenfassung abgedeckten Nachricht zurück statt von der neuesten Nachricht. Zusammengefasste Nachrichten verlassen den Prompt dann nur in dem Zug, in dem eine neue Zusammenfassung gespeichert wird. Der Anfang des Chat-Verlaufs bleibt so zwischen Zusammenfassungen gleich, und das Prompt-Caching verwendet ihn weiter. Siehe [Alte Nachrichten schrittweise entfernen](../prompts/generation-parameters.md#drop-old-messages-in-steps).
+
+### Semantischer Abruf
+
+Lange Chats sammeln viele Zusammenfassungen. Mit **Semantischer Abruf** behält eine Antwort die neuesten Zusammenfassungen und ruft nur ältere ab, die zum aktuellen Geschehen passen, statt alle zu senden. Dafür braucht sie dieselbe Embedding-Quelle wie Memory Recall (siehe [Embedding-Quelle festlegen](#set-the-embedding-source-optional)). Ist Advanced Memory an, übernimmt es den Abruf von Zusammenfassungen, und diese Einstellung wird nicht verwendet.
+
+- **Recent summaries** bleiben immer erhalten.
+- **Older summaries** legt fest, wie viele ältere Zusammenfassungen eine Antwort abrufen darf.
+- **Relevance threshold** verwirft abgerufene Zusammenfassungen, die zu schwach passen.
+
+Zum Vergleich mit der Unterhaltung wandelt Marinara jede Zusammenfassung in einen Vektor (ein Embedding) um und speichert ihn mit dem Chat. Solange der semantische Abruf an ist, bekommt jede Zusammenfassung kurz nach dem Speichern oder Bearbeiten ihren Vektor – ob selbst geschrieben, automatisch erstellt, nachgetragen oder zusammengeführt. Unter den Reglern zeigt Chat Summary, wie viele Zusammenfassungen einen haben, etwa `12/15 summaries vectorized`, und welches Embedding-Modell sie erstellt:
+
+- **N fehlende vektorisieren** erstellt die fehlenden Vektoren jetzt. Nutze es nach dem Einschalten des semantischen Abrufs in einem Chat mit vorhandenen Zusammenfassungen.
+- **Alle neu vektorisieren** erstellt alle Vektoren neu. Nutze es nach einem Wechsel des Embedding-Modells.
 
 ### Nachrichten löschen
 

@@ -15,6 +15,8 @@ Un **preset de prompt** es algo distinto. Controla la estructura del system prom
 
 El chat se actualiza de inmediato. Si la configuración de chat activa o desactiva **Hide summarised messages** (Ocultar los mensajes resumidos), los mensajes resumidos del chat se ocultan al modelo, o vuelven a mostrársele, en ese mismo momento.
 
+Para aplicar una configuración de chat a muchos chats a la vez, o restablecerlos con **Predeterminado**, selecciónalos en la lista de chats. Consulta [Aplicar una configuración de chat a varios chats](managing-chats.md#applying-a-chat-setup-to-several-chats).
+
 Si no funcionó: cuando los valores del chat no coinciden con ninguna configuración de chat guardada, el menú muestra **Configuración de chat personalizada**. Si la configuración de chat aplicada se eliminó, muestra **Falta la configuración de chat: elige una configuración de chat**. Elige otra configuración de chat.
 
 ## Crear o editar una configuración de chat

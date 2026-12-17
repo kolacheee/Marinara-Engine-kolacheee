@@ -109,7 +109,7 @@ Abre **Chat Settings** y despliega **Resúmenes**, debajo de **Lorebooks**. En u
 1. En **Summary Scope**, elige **Last** para los mensajes más recientes, o **Range** para un rango de mensajes.
 2. Haz clic en **Generate** para que la IA escriba una entrada, o haz clic en **Write** para escribirla tú.
 
-Cada entrada muestra un título, su rango de origen o su recuento de mensajes, y una estimación de tokens. Puedes activarla o desactivarla, expandirla, cambiarla con **Edit** o borrarla con **Delete**. **Show Inactive** y **Hide Inactive** cambian lo que muestra la lista. **Activate All** y **Deactivate All** cambian todas las entradas a la vez.
+Cada entrada muestra un título, su rango de origen o su recuento de mensajes, su período si lo tiene, y una estimación de tokens. El período indica cuándo sucede la entrada en la historia, por ejemplo "Día 3, por la tarde". La IA lo completa cuando su prompt de resumen se lo pide, como hace el prompt integrado. También puedes definirlo en **Editar**. Puedes activarla o desactivarla, expandirla, cambiarla con **Edit** o borrarla con **Delete**. **Show Inactive** y **Hide Inactive** cambian lo que muestra la lista. **Activate All** y **Deactivate All** cambian todas las entradas a la vez.
 
 Para cambiar varias entradas, márcalas (en una computadora, mantén Shift y haz clic para seleccionar un rango) y luego usa **Enable selected** (Activar seleccionadas) o **Disable selected** (Desactivar seleccionadas).
 
@@ -120,8 +120,11 @@ Si **Revisar salidas de los agentes** está activado, los resúmenes de IA esper
 El panel **Automatic Summaries** mantiene los resúmenes al día mientras chateas.
 
 1. Activa **Enabled**.
-2. Define en **Every** cuántos mensajes del usuario pasan entre un resumen y otro. El valor predeterminado es 5. El rango va de 1 a 200.
-3. Opcional: haz clic en **Resumir mensajes anteriores** para resumir un chat antiguo que nunca tuvo resúmenes. Aparece una barra de progreso. Haz clic en **Stop** para terminarlo antes.
+2. Define en **Every** cuántos mensajes, tuyos y de la IA, pasan entre un resumen y otro. El valor predeterminado es 5. El rango va de 1 a 200.
+3. Define en **Read behind** (Lectura posterior) cuántas de las respuestas más recientes de la IA espera un resumen. El valor predeterminado es 1: la respuesta más reciente se resume cuando llega la siguiente, para que hacer swipe nunca cambie una respuesta que ya cubre un resumen. 0 incluye la respuesta más reciente. El rango va de 0 a 20.
+4. Opcional: haz clic en **Resumir mensajes anteriores** para resumir un chat antiguo que nunca tuvo resúmenes. Aparece una barra de progreso. Haz clic en **Stop** para terminarlo antes.
+
+Cada resumen automático cubre solo mensajes que todavía no cubre ningún resumen. El recuento empieza después del mensaje más reciente que cubre cualquier resumen, así que, después de **Resumir mensajes anteriores** o de un resumen que hayas creado tú, el siguiente resumen automático espera **Cada** mensajes nuevos. En un chat sin resúmenes, el primero automático cubre solo los mensajes más recientes. Usa **Resumir mensajes anteriores** para el resto.
 
 **Combinar resúmenes antiguos automáticamente** está desactivado por defecto. Actívalo y fija **Cuando haya más de** (inicia en 10, rango 2–100). Cuando un nuevo resumen automático supera esa cantidad de resúmenes activados fuera de capítulos, todos menos el más nuevo forman un **Capítulo** con tu **Prompt de combinación**. El capítulo conserva los mensajes cubiertos en orden y lleva la etiqueta **Capítulo** en la lista. Las combinaciones posteriores no lo alteran, para que los primeros sucesos no pierdan detalles al resumirse repetidamente. Solo cuando los capítulos superan esa misma cantidad se combinan todos menos el más nuevo, algo que requiere un chat largo. Ocurre justo al guardar el resumen nuevo, cuando el bloque ya cambia, sin romper otra vez la caché del prompt. Si falla, las entradas quedan intactas.
 
@@ -131,13 +134,44 @@ El panel **Automatic Summaries** mantiene los resúmenes al día mientras chatea
 - **Summary Provider** (Proveedor de resúmenes): la conexión que escribe los resúmenes. Usa primero tu conexión de agentes predeterminada y, en segundo lugar, la del propio chat.
 - **Maximum output size**: qué longitud puede tener un resumen. El valor predeterminado es 4096 tokens. El rango va de 1 a 32768.
 
+### Fuentes de contexto
+
+Lo que recibe el modelo de resúmenes además del prompt y los mensajes que resume, elegido como las fuentes de contexto de un agente. Cada solicitud de resumen también enumera por nombre a todos los personajes del chat, incluidos los que no están en la escena actual, para que el resumen use los nombres correctos. Esto se aplica a **Generate**, **Intervalo**, **Backfill** y Resúmenes automáticos; **Combine** no recibe nada de esto.
+
+- **Personajes**: las tarjetas de todos los personajes del chat. **Resumen público** envía solo cada nombre y Resumen público. Activado con Resumen público de forma predeterminada.
+- **Persona**: la tarjeta de tu persona, en **Resumen público** o **Full card** (Tarjeta completa). Activado con Resumen público de forma predeterminada.
+- **Tracker data** (Datos del tracker): el tracker en el momento del último mensaje que se resume, o solo las secciones que elijas, más la fecha, la hora y el lugar cada vez que cambiaron dentro de esos mensajes. Desactivado de forma predeterminada.
+- **Lorebook entries** (Entradas de lorebook): las entradas siempre activas y aquellas cuyas palabras clave aparecen en cualquier parte de los mensajes que se resumen, sin importar la profundidad de búsqueda del lorebook. Desactivado de forma predeterminada.
+- **Author notes** (Notas del autor): las notas actuales del autor del chat. Desactivado de forma predeterminada.
+
+Como las opciones de visualización siguientes, estas se aplican a todos los chats de Roleplay hasta que las cambies en un chat. Entonces **Save as default** (Guardar como predeterminado) convierte la elección de ese chat en la predeterminada, y **Reset** (Restablecer) vuelve a ella.
+
 ### Opciones de visualización
+
+- **Summary headers & present range** (Encabezados de resumen e intervalo presente): etiqueta cada entrada del prompt de respuesta con sus mensajes, período y título, por ejemplo `Messages #40–#55 · Day 3 — The harbor`, e indica qué mensajes envía completos el prompt. Desactivado de forma predeterminada. Se aplica a todos los chats de Roleplay salvo que lo cambies en uno. Entonces **Save as default** convierte la elección de ese chat en la predeterminada, y **Reset** vuelve a ella.
 
 - **Hide summarised messages**: oculta los mensajes originales una vez que un resumen los cubre. Desactivado de forma predeterminada.
 - **Recent message tail**: mantiene visible esta cantidad de los mensajes más nuevos incluso cuando la ocultación está activada. El valor predeterminado es 10. Sirve cualquier número entero desde 0. Poner 0 oculta todo el lote resumido. Los valores más altos hacen los prompts más grandes y más costosos.
 - **Collapse hidden messages**: cambia cómo se ven los mensajes ocultos en la transcripción.
 
 La cola de mensajes recientes limita los mensajes resumidos. Un mensaje resumido anterior a la cola queda fuera del prompt de inmediato, incluso antes de que el siguiente resumen lo oculte. Un mensaje anterior que todavía no cubre ningún resumen se sigue enviando, porque dejarlo fuera haría que se perdiera. Cuando hay mensajes así, Resúmenes muestra cuántos hay debajo de **Recent message tail**. Haz clic en **Resumir mensajes anteriores** para resumirlos.
+
+Con **Drop old messages in steps** activado (Ajustes del chat → Parámetros avanzados), la cola cuenta hacia atrás desde el mensaje más reciente que cubre un resumen, en lugar del mensaje más reciente. Los mensajes resumidos salen entonces del prompt solo en el turno en que se guarda un resumen nuevo, de modo que el principio del historial del chat permanece igual entre resúmenes y la caché del prompt sigue reutilizándolo. Consulta [Descartar mensajes antiguos por pasos](../prompts/generation-parameters.md#drop-old-messages-in-steps).
+
+Con **Drop Old Messages in Steps** activado (Ajustes del chat → Parámetros avanzados), la cola cuenta hacia atrás desde el mensaje más reciente que cubre un resumen, en lugar del mensaje más reciente. Los mensajes resumidos salen entonces del prompt solo en el turno en que se guarda un resumen nuevo, de modo que el principio del historial del chat permanece igual entre resúmenes y la caché del prompt sigue reutilizándolo. Consulta [Descartar mensajes antiguos por pasos](../prompts/generation-parameters.md#drop-old-messages-in-steps).
+
+### Recuperación semántica
+
+Los chats largos acumulan muchos resúmenes. Con **Recuperación semántica** activado, una respuesta conserva los resúmenes más recientes y recupera solo los antiguos que coinciden con lo que sucede ahora, en lugar de enviarlos todos. Necesita una fuente de embeddings, la misma que usa Memory Recall (consulta [Configurar la fuente de embeddings](#set-the-embedding-source-optional)). Con Advanced Memory activado, Advanced Memory gestiona la recuperación de resúmenes y no se usa este ajuste.
+
+- **Recent summaries** (Resúmenes recientes) se conservan siempre.
+- **Older summaries** (Resúmenes antiguos) define cuántos de los antiguos puede recuperar una respuesta.
+- **Relevance threshold** (Umbral de relevancia) descarta los resúmenes recuperados cuya coincidencia es demasiado débil.
+
+Para comparar los resúmenes con la conversación, Marinara convierte cada uno en un vector (un embedding) y lo guarda con el chat. Mientras Recuperación semántica está activado, cada resumen recibe su vector poco después de guardarse o editarse, tanto si lo escribiste tú como si se creó automáticamente, al resumir mensajes anteriores o al combinar resúmenes. Debajo de los controles deslizantes, Resumen del chat muestra cuántos resúmenes tienen uno, por ejemplo `12/15 summaries vectorized`, y qué modelo de embeddings los crea:
+
+- **Vectorize N missing** (Vectorizar los N que faltan) crea los vectores que faltan ahora. Úsalo después de activar Recuperación semántica en un chat que ya tiene resúmenes.
+- **Revectorizar todo** crea de nuevo todos los vectores. Úsalo después de cambiar el modelo de embeddings.
 
 ### Eliminar mensajes
 

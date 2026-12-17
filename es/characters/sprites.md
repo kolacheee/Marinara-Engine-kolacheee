@@ -85,6 +85,7 @@ En Game Mode, un sprite de cuerpo completo se muestra automáticamente para quie
 ### Dónde se colocan los sprites
 
 En un chat de Roleplay (fuera de Visual Novel), los sprites se colocan en una columna propia en su lado del chat, entre la barra superior y el cuadro donde escribes. Los mensajes dejan esa columna libre, así que un sprite nunca se dibuja encima ni detrás del texto de los mensajes. En una computadora, la columna es ancha; en una tableta o un teléfono, es más estrecha y los sprites son más pequeños. Cuando los personajes están configurados en lados distintos, cada lado tiene su columna. En Visual Novel, los sprites se colocan en toda la escena como antes.
+Un NPC que se llama exactamente igual que una de tus tarjetas de personaje también muestra los sprites de esa tarjeta, sin unirse a tu grupo. Esto solo funciona si una única tarjeta tiene ese nombre. Un NPC de tu grupo que sea un personaje propio del juego no muestra ninguno. Consulta [Reclutar y quitar miembros del grupo](../game/party-and-npcs.md#recruit-and-remove-party-members).
 
 ### Mover y redimensionar sprites
 

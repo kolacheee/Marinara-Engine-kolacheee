@@ -122,6 +122,8 @@ ClaudeやGeminiの形式にしか対応していないプロキシは、**オン
 
 ページでは、**Main model**、**Own model**(専用モデル)(独自のモデルを使う役割)、**Following another job**(別のタスクに従う)(ほとんどの役割はMainを使います)、**Off or not set**(オフまたは未設定)に分類されます。専用のモデルが必要なのは、Main以外のモデルを使いたい場合だけです。
 
+Main、Agents、メディアのジョブに加えて、このページには**画像の読み取り**と**スケジュール**があります。**スケジュール**はキャラクターの予定を書くモデルです([スケジュール](../conversation/schedules.md)を参照)。モデルが未設定の場合はチャットのモデルを使い、それもなければMainを使います。
+
 役割のモデルを変えるには、**Jobs**ページでその項目をクリックします。その役割の**Model for**(役割に使うモデル)が開きます。**Decision**と**Embeddings**については、[Decisionモデル](decision-models.md)と[対応しているAIプロバイダー](providers-reference.md#embeddings)も参照してください。**Dictation**は音声入力の設定を開きます。
 
 **Model for**では、次のようにします。

@@ -44,7 +44,18 @@
 | **Discard**(장면 취소) | 장면을 삭제하고 아무것도 저장하지 않습니다. **Discard scene?**(장면을 삭제하시겠습니까?)에서 **Yes**를 클릭하세요. |
 | **Convert**(변환) | 장면을 독립된 Roleplay로 바꿉니다. 아래를 참고하세요. |
 
-**End Scene**은 **Saving...**(저장 중...)을 표시하고, 짧은 요약을 기억으로 대화에 기록한 뒤 그 대화로 돌려보냅니다. **Discard**는 아무것도 남기지 않습니다. 둘 다 대화에서 장면을 떼어 냅니다.
+장면을 끝내려면 **End Scene**을 클릭한 다음 **End and save summary?**에서 **Yes**를 클릭하세요. Marinara가 짧은 요약을 기억으로 대화에 기록하는 동안 버튼에 **Saving...**(저장 중...)이 표시되고, 끝나면 그 대화로 돌아갑니다. **No**(아니요)는 장면을 열린 채로 둡니다. **Discard**는 아무것도 남기지 않습니다. 끝내기와 취소 모두 대화에서 장면을 떼어 냅니다.
+
+## 장면 요약 작성 방식 바꾸기
+
+요약은 장면 메시지 뒤에 모델에 보내는 지침인 **Scene Summary Prompt**(장면 요약 프롬프트)를 따릅니다. 기본 지침은 생생하고 간결한 요약을 최대 200단어로 작성하도록 요청합니다. 이 설정은 모든 장면에 적용되며 Roleplay의 **Chat Summary**(채팅 요약) 프롬프트와 별개입니다. [기억](../agents/memory.md#chat-summary-roleplay)을 참고하세요.
+
+1. 장면에서 **Chat settings**(채팅 설정)를 열고 **Scene Summary Prompt** 섹션으로 가세요. **End and save summary?**의 **Yes**, **No** 옆 톱니바퀴로도 열 수 있습니다.
+2. **Save as template**(템플릿으로 저장)을 클릭하고 이름을 입력한 다음 열린 상자에서 **Save as template**을 클릭하세요. 내장 기본값은 바꿀 수 없으므로 자신의 사본을 편집합니다.
+3. **Scene Summary Prompt** 아래의 텍스트를 편집하세요. 필드 바깥을 클릭하면 변경 사항이 저장됩니다.
+4. **Maximum words**(최대 단어 수)에 숫자를 입력하세요. 지침의 `{{maxWords}}`는 이 숫자로 바뀝니다.
+
+프롬프트를 전환하려면 **Scene Summary Prompt** 옆 목록에서 저장한 템플릿이나 **Built-in default**(내장 기본값)를 고르세요. **Delete template**(템플릿 삭제)은 선택한 템플릿을 제거합니다. **Restore defaults**(기본값 복원)는 내장 기본값과 200단어로 돌아가며 템플릿은 유지합니다.
 
 ## 메시지에서 장면 복제하기
 

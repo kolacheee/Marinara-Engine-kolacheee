@@ -31,7 +31,7 @@ Los tipos admitidos son MP4, WebM y MOV. Los videos más recientes aparecen prim
 
 ## Crear imágenes con IA
 
-**Create with AI** (Crear con IA) en la Gallery crea imágenes nuevas para este personaje o persona con tu conexión de generación de imágenes. Elige qué crear en **Type** (Tipo):
+**Generar con IA** en la Gallery crea imágenes nuevas para este personaje o persona con tu conexión de generación de imágenes. Elige qué crear en **Type** (Tipo):
 
 | Tipo                | Qué obtienes                                                                                                               |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -42,7 +42,7 @@ Los tipos admitidos son MP4, WebM y MOV. Los videos más recientes aparecen prim
 
 Antes de empezar: agrega una conexión de generación de imágenes.
 
-1. Abre **Images → Gallery** y haz clic en **Create with AI**.
+1. Abre **Images → Gallery** y haz clic en **Generar con IA**.
 2. Elige un **Type** y edita el prompt (las instrucciones enviadas a la IA) si quieres otro aspecto o lugar.
    La línea **Estilo** debajo del modelo de imagen muestra el estilo artístico que tendrá la imagen. Selecciona **Cambiar** para usar otro estilo solo en esta imagen. Consulta [Estilo para una sola imagen](../media/style-profiles.md#style-for-one-picture).
 3. Para una hoja de stickers o emojis, enumera los nombres en **Stickers to draw** (Stickers a dibujar) o **Emoji to draw** (Emojis a dibujar), separados por comas. Caben hasta 16 en una hoja.

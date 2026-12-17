@@ -85,6 +85,7 @@ Im Game Mode erscheint automatisch ein Ganzkörper-Sprite für den Charakter, de
 ### Wo Sprites stehen
 
 In einem Roleplay-Chat (außerhalb von Visual Novel) stehen Sprites in einer eigenen Spalte auf ihrer Seite des Chats, zwischen der oberen Leiste und dem Eingabefeld. Die Nachrichten lassen diese Spalte frei, sodass ein Sprite nie über oder hinter Nachrichtentext gezeichnet wird. Am Computer ist die Spalte breit; auf einem Tablet oder Handy ist sie schmaler und die Sprites sind kleiner. Sind Charaktere unterschiedlichen Seiten zugewiesen, bekommt jede Seite eine Spalte. In Visual Novel stehen die Sprites wie bisher auf der gesamten Szene.
+Ein NPC, der genau wie eine deiner Charakterkarten heißt, zeigt ebenfalls deren Sprites, ohne deiner Party beizutreten. Das funktioniert nur, wenn genau eine Karte diesen Namen hat. Ein NPC, der als eigener Charakter des Spiels in deiner Party ist, zeigt keine. Siehe [Partymitglieder aufnehmen und entfernen](../game/party-and-npcs.md#recruit-and-remove-party-members).
 
 ### Sprites verschieben und skalieren
 

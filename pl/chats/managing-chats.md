@@ -156,6 +156,18 @@ Lista początkowo pokazuje 40 czatów i dodaje kolejne 40, gdy przewiniesz ją p
 
 **Eksportuj** pobiera zaznaczone czaty jako jeden plik `.zip` z plikami `.jsonl`. **Usuń** usuwa je (jeśli **Confirm deletes you can undo** jest włączone, najpierw pyta okno **Usunąć czaty (N)?**), a potem na kilka sekund pojawia się komunikat **Przeniesiono czaty do sekcji Ostatnio usunięte: N** z przyciskiem **Cofnij**. **Cofnij** przywraca je wszystkie; później przywróć je z sekcji [Ostatnio usunięte](#recently-deleted) w ciągu 30 dni. Kliknij ponownie przycisk ze znakiem zaznaczenia, żeby wyjść z trybu zaznaczania. Przełączenie zakładki też czyści zaznaczenie.
 
+### Stosowanie konfiguracji czatu do kilku czatów
+
+Na zakładkach Conversation i Roleplay **Konfiguracja czatu** stosuje [konfigurację czatu](settings-profiles.md) do każdego zaznaczonego czatu. Wybierz **Domyślne**, żeby przywrócić ustawienia domyślne, co wyłącza wiadomości autonomiczne. Świadomość innych czatów jest domyślnie włączona, więc ta opcja pozostawia ją włączoną. Żeby wyłączyć obie funkcje w wielu czatach naraz, zapisz konfigurację czatu z obiema wyłączonymi i zastosuj ją.
+
+1. Zaznacz czaty, a potem kliknij **Konfiguracja czatu**.
+2. Wybierz konfigurację czatu z listy.
+3. Potwierdź w oknie dialogowym.
+
+Czaty przejmują ustawienia konfiguracji czatu i odtąd za nią podążają. Ich wiadomości, postacie, Model, preset promptu i persona pozostają bez zmian. Żeby również przełączyć Model, preset promptu i personę na te z konfiguracji czatu, przed potwierdzeniem zaznacz **Przełącz też ich Model, preset promptu i personę na te z konfiguracji czatu**. Lorebooki konfiguracji czatu zostają dodane do każdego czatu.
+
+Jeśli któregoś czatu nie da się zmienić, pozostaje zaznaczony, a komunikat podaje liczbę zmienionych czatów, żeby można było spróbować ponownie.
+
 ## Ostatnie czaty na ekranie startowym
 
 Ekran startowy ma widget **Recent chats** (ostatnie czaty) z twoimi najnowszymi czatami. Każdy czat pokazuje swoją nazwę, plakietkę trybu, czas ostatniej gry i początek ostatniej wiadomości. Czaty mają tę samą kolejność co przy sortowaniu **Ostatnie** na pasku bocznym: najnowsza wiadomość jest pierwsza. Ponownie wygenerowana lub kontynuowana odpowiedź liczy się jako nowa. Kliknij czat, żeby go otworzyć. Gdy nie ma czatów, widget pokazuje napis **Your chats will show here**. Zobacz [Widgety ekranu głównego](../home/welcome.md#home-widgets).

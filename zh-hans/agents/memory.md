@@ -109,7 +109,7 @@ Memory Recall 只会找回提示词里已放不下的消息。整个聊天都能
 1. 在 **Summary Scope** 下选 **Last** 摘要最近的消息，或者选 **Range** 指定一段消息范围。
 2. 点击 **Generate** 让 AI 写一条条目，或者点击 **Write** 自己写。
 
-每个条目显示标题、来源范围或消息条数，以及预估的 Token 数。条目可以启用或禁用、展开，也可以点 **Edit** 修改或点 **Delete** 删除。**Show Inactive** 和 **Hide Inactive** 决定列表显示哪些条目。**Activate All** 和 **Deactivate All** 一次切换所有条目。
+每个条目显示标题、来源范围或消息条数、时间段（如有），以及预估的 Token 数。时间段说明条目发生在故事中的何时，例如“第 3 天，晚上”。摘要提示词要求时间段时，AI 会填写；内置提示词就有这个要求。也可以在 **Edit** 中设置。条目可以启用或禁用、展开，也可以点 **Edit** 修改或点 **Delete** 删除。**Show Inactive** 和 **Hide Inactive** 决定列表显示哪些条目。**Activate All** 和 **Deactivate All** 一次切换所有条目。
 
 要一次更改多个条目，就勾选它们（在电脑上，按住 Shift 点击可以选中一段范围），然后用 **Enable selected**(启用所选) 或 **Disable selected**(禁用所选)。
 
@@ -120,8 +120,11 @@ Memory Recall 只会找回提示词里已放不下的消息。整个聊天都能
 **Automatic Summaries** 面板会在你聊天时让摘要保持最新。
 
 1. 开启 **Enabled**。
-2. 用 **Every** 设置两次摘要之间间隔多少条用户消息。默认 5，范围 1 到 200。
-3. 可选：点击 **Summarize older messages**(为较早的消息生成摘要)，给从来没做过摘要的旧聊天补上摘要。运行时会显示进度条。想提前停下就点 **Stop**。
+2. 用 **Every** 设置两次摘要之间间隔多少条消息（包括你的消息和 AI 的消息）。默认 5，范围 1 到 200。
+3. 用 **Read behind**(回读消息) 设置摘要要等待多少条最新 AI 回复。默认 1：最新回复会等下一条回复到来后才被摘要，因此切换其备选回复不会改变摘要已覆盖的回复。0 表示包含最新回复。范围是 0 到 20。
+4. 可选：点击 **Summarize older messages**(为较早的消息生成摘要)，给从来没做过摘要的旧聊天补上摘要。运行时会显示进度条。想提前停下就点 **Stop**。
+
+每份自动摘要只覆盖尚未被任何摘要覆盖的消息。计数从所有摘要覆盖的最新消息之后开始，因此执行 **Summarize older messages** 或自行创建摘要后，下一份自动摘要会等待 **Every** 条新消息。没有摘要的聊天中，第一份自动摘要只覆盖最新消息。其余消息用 **Summarize older messages** 处理。
 
 **自动合并旧摘要** 默认关闭。开启后设置 **数量超过**（初始 10，范围 2–100）。新自动摘要使章节外已启用摘要超过该数量时，除最新一条外都会按 **合并提示词** 合为一个**章节**，保留原条目覆盖的消息和顺序，并在列表显示 **章节** 标签。后续合并不会改动已有章节，避免早期事件反复概括而丢失细节。只有章节数量本身也超过同一阈值时，才合并最新章节以外的所有章节，因此要很长的聊天才会发生。操作在新摘要保存后立即运行，此时摘要区块本来就在改变，不会额外打断提示词缓存。合并失败时，条目保持原样。
 
@@ -131,13 +134,44 @@ Memory Recall 只会找回提示词里已放不下的消息。整个聊天都能
 - **Summary Provider**(摘要服务商)：写摘要的连接。它优先使用你的默认智能体连接，其次是聊天自己的连接。
 - **Maximum output size**：一条摘要最长多少。默认 4096 个 Token，范围 1 到 32768。
 
+### 上下文来源
+
+选择摘要模型除了提示词和待摘要消息之外还会收到什么，选法与智能体的上下文来源相同。每次摘要请求也会列出聊天中所有角色的名称，包括当前场景中不在场的角色，让摘要使用正确的名字。这适用于 **Generate**、**Range**、**Backfill** 和 Automatic Summaries；**Combine** 不会收到这些内容。
+
+- **Characters**(角色)：聊天中所有角色的角色卡。**Public Face**(公开简介) 只发送每个角色的名称和公开简介。默认开启，设为 Public Face。
+- **Persona**(人设)：你的用户角色卡，可选 **Public Face** 或 **Full card**(完整角色卡)。默认开启，设为 Public Face。
+- **Tracker data**(追踪器数据)：待摘要的最后一条消息时的追踪器，或仅选定的部分，加上这些消息中发生过变化的日期、时间和地点。默认关闭。
+- **Lorebook entries**(世界书条目)：常驻条目，以及关键词出现在待摘要消息任意位置的条目，不受世界书扫描深度限制。默认关闭。
+- **Author notes**(作者注释)：聊天当前的作者注释。默认关闭。
+
+与下方显示选项一样，这些设置适用于所有 Roleplay 聊天，直到你在某个聊天里修改。之后，**Save as default**(保存为默认值) 会将该聊天的选择设为默认值，**Reset**(重置) 则恢复默认值。
+
 ### 显示选项
+
+- **Summary headers & present range**：在回复提示词中为每个条目标上消息范围、时间段和标题，例如 `Messages #40–#55 · Day 3 — The harbor`，并说明提示词完整发送了哪些消息。默认关闭。它适用于所有 Roleplay 聊天，除非在某个聊天中修改。之后，**Save as default** 会将该聊天的选择设为默认值，**Reset** 则恢复默认值。
 
 - **Hide summarised messages**：一旦有摘要覆盖了原始消息，就把它们隐藏。默认关闭。
 - **Recent message tail**：即使开启了隐藏，也保留这么多条最新消息可见。默认 10。从 0 起的任何整数都可以。设成 0 会隐藏整批被摘要的消息。数值越大，提示词越长，费用也越高。
 - **Collapse hidden messages**：改变被隐藏的消息在聊天记录里的样子。
 
 最新消息尾部会限制已被摘要的消息。已被摘要、且比尾部更早的消息会立刻从提示词中去掉，哪怕下一次摘要还没有把它隐藏。还没有任何摘要覆盖的较早消息仍会发送，因为去掉它就会丢失这部分内容。出现这类消息时，Summaries 会在 **Recent message tail** 下显示有多少条。点击 **Summarize older messages**，为它们生成摘要。
+
+开启 **Drop old messages in steps** 后（Chat settings → Advanced parameters），尾部会从摘要覆盖的最新消息往前计数，而不是从最新消息开始。这样，被摘要的消息只在保存新摘要的回合才离开提示词，两次摘要之间聊天历史的开头保持不变，提示词缓存可以继续复用。见[分批移除旧消息](../prompts/generation-parameters.md#drop-old-messages-in-steps)。
+
+开启 **Drop Old Messages in Steps** 后（Chat Settings → Advanced Parameters），尾部会从摘要覆盖的最新消息往前计数，而不是从最新消息开始。这样，被摘要的消息只在保存新摘要的回合才离开提示词，两次摘要之间聊天历史的开头保持不变，提示词缓存可以继续复用。见[分批移除旧消息](../prompts/generation-parameters.md#drop-old-messages-in-steps)。
+
+### 语义检索
+
+长聊天会积累许多摘要。开启 **Semantic retrieval**(语义检索) 后，回复会保留最新摘要，只召回与当前情况匹配的旧摘要，而不会全部发送。它需要嵌入来源，与 Memory Recall 使用同一个来源（见[设置嵌入来源](#set-the-embedding-source-optional)）。开启 Advanced Memory 时，由 Advanced Memory 负责摘要召回，不使用这个设置。
+
+- **Recent summaries** 始终保留。
+- **Older summaries** 设置一次回复最多可召回多少份旧摘要。
+- **Relevance threshold** 会排除匹配度太低的召回摘要。
+
+为了将摘要与聊天内容比较，Marinara 会把每份摘要转换为向量（嵌入），并随聊天保存。开启 Semantic retrieval 期间，每份摘要保存或编辑后不久都会生成向量，无论是手写、Automatic Summary 生成，还是补处理或合并生成。滑块下方的 Chat Summary 会显示已有向量的摘要数量，例如 `12/15 summaries vectorized`，以及生成向量的嵌入模型：
+
+- **Vectorize N missing** 立即生成缺失的向量。在已有摘要的聊天中开启 Semantic retrieval 后可以使用。
+- **Re-vectorize all**(全部重新向量化) 重新生成所有向量。更换嵌入模型后使用。
 
 ### 删除消息
 

@@ -54,6 +54,8 @@
 
 日程属于角色，会在每个 Conversation 聊天中复用。在某个聊天中关闭 **Schedules**，只会让该聊天中的日程保持关闭，日程本身会保留。
 
+每次日程请求都使用 **Connections → Jobs**(连接 → 任务) 中 **Schedules** 任务的模型。该任务没有模型时，使用聊天模型；没有打开聊天时则使用 Main。第一个模型返回错误时，任务的 **If it fails**(失败时) 模型会回答一次。**Character Schedule Manager** 和日程编辑器各有一个 **Generation model** 列表，只在当前窗口覆盖任务的模型，不会保存。日程更新及其他生成日程的地方都使用该任务。
+
 除非你在 **Character Schedule Manager**(角色日程管理器) 中为该角色开启 **Renew weekly**(每周更新)，否则自动每周更新默认关闭。点击聊天列表底部状态框旁边的日历按钮即可打开它。
 
 每次加载应用页面时，Marinara 会对每个聊天尝试一次更新。如果失败，在你重新加载页面之前不会再次尝试。点击 **Generate** 即可重试。
@@ -68,7 +70,7 @@ Make everyone go to sleep before midnight. I work 9-5 on weekdays.
 
 编辑器的标题由 **Edit**、角色名和 **Schedule** 组成。
 
-编辑器顶部的 **Routine profile**(作息概况) 用通俗的语言概括一周的安排。点击 **Generate summary**(生成摘要) 即可生成它，点击 **Refresh summary**(刷新摘要) 即可更新它。修改日程后，会出现 **Summary may be stale**(摘要可能已过时) 提示。**Generation model**(生成模型) 用来选择负责编写日程的模型。
+编辑器顶部的 **Routine profile**(作息概况) 用通俗的语言概括一周的安排。点击 **Generate summary**(生成摘要) 即可生成它，点击 **Refresh summary**(刷新摘要) 即可更新它。修改日程后，会出现 **Summary may be stale**(摘要可能已过时) 提示。**Generation model**(生成模型) 用来选择负责编写日程的模型。初始选择为 **Schedules job (→ model)**，即 **Connections → Jobs** 中 **Schedules** 任务的模型；在这里另选模型，只会用于当前编辑器。
 
 ### 调节
 
@@ -83,6 +85,8 @@ Make everyone go to sleep before midnight. I work 9-5 on weekdays.
 - **Daily safety limit**(每日安全上限)：这个角色每天最多的问候次数。保持 **Default** 即可，也可以输入 1 或更大的整数。如果聊天也设置了数字上限，以较小的数字为准；否则，这个数字会取代健谈度对应的数字。
 - **Delay while you're away**(离开时的延迟)：角色状态为 **Away** 时，回复前额外等待的分钟数。留空则随机等待 1 到 3 分钟。可以设为 0 到 120。
 - **Delay while you're busy**(忙碌时的延迟)：角色状态为 **Busy** 时的相同设置。留空则随机等待 2 到 5 分钟。可以设为 0 到 120。
+
+回复 `@mention` 时也会等待这些延迟，因此设为 0 就会立即回复。字段留空时，`@mention` 回复会更快：**Away** 时等待 5 到 15 秒，**Busy** 时等待 30 到 90 秒。
 
 ### 共享时间：关联角色的日程
 
@@ -144,7 +148,7 @@ Make everyone go to sleep before midnight. I work 9-5 on weekdays.
 4. 点击写有你所选操作的按钮，例如 **Rewrite week**(重写整周)。
 5. 点击 **Save schedule**(保存日程) 保留结果。在此之前，它只是草稿（**Unsaved draft**(未保存的草稿)）。
 
-如果没有成功：草稿会保留。失败的调用不会自动重试，因此请再次点击按钮。点击 **Stop**(停止) 或关闭编辑器，即可取消正在运行的请求。如果编辑器显示 **Edit generated schedule JSON**，表示模型返回了它无法读取的文本。请在那里修正文本，然后点击 **Apply to draft**(应用到草稿)。
+如果没有成功：草稿会保留。调用在使用 **If it fails** 模型后仍失败时，再次点击按钮。模型写出的回复格式不正确时，不会转给 **If it fails** 模型。点击 **Stop**(停止) 或关闭编辑器，即可取消正在运行的请求。如果编辑器显示 **Edit generated schedule JSON**，表示模型返回了它无法读取的文本。请在那里修正文本，然后点击 **Apply to draft**(应用到草稿)。
 
 ### 每日活动
 

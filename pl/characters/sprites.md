@@ -85,6 +85,7 @@ W trybie Game Mode sprite całej sylwetki pokazuje się automatycznie dla postac
 ### Gdzie stoją sprite'y
 
 W czacie Roleplay (poza trybem Visual Novel) sprite'y stoją we własnej kolumnie po swojej stronie czatu, między górnym paskiem a polem wpisywania. Wiadomości pozostawiają tę kolumnę wolną, więc sprite nigdy nie pojawia się nad tekstem wiadomości ani za nim. Na komputerze kolumna jest szeroka; na tablecie lub telefonie jest węższa, a sprite'y są mniejsze. Gdy postacie są ustawione po różnych stronach, każda strona dostaje kolumnę. W trybie Visual Novel sprite'y stoją na całej scenie tak jak wcześniej.
+Postać NPC o imieniu identycznym z imieniem jednej z twoich kart postaci też pokazuje sprite'y tej karty, bez dołączania do drużyny. Działa to tylko wtedy, gdy takie imię ma jedna karta. Postać NPC należąca do drużyny jako własna postać gry nie pokazuje żadnych. Zobacz [Przyjmowanie i usuwanie członków drużyny](../game/party-and-npcs.md#recruit-and-remove-party-members).
 
 ### Przesuwanie i zmiana rozmiaru sprite'ów
 

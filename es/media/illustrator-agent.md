@@ -57,7 +57,7 @@ Para dibujar una imagen con otro estilo sin cambiar la elección del chat, escri
 
 ## Elegir el modelo de prompts
 
-El **Modelo de prompts** es el modelo de texto que escribe el prompt de imagen. No dibuja. Elígelo en la lista **Modelo de prompts** de la tarjeta. El valor predeterminado es **Main chat model** (Modelo principal del chat), que reutiliza el modelo de tu chat. Elige otro modelo de texto si quieres que uno diferente escriba los prompts.
+El **Modelo de prompts** es el modelo de texto que escribe el prompt de imagen. No dibuja. Elígelo en la lista **Modelo de prompts** de la tarjeta. El valor predeterminado es **Predeterminado del agente**: el modelo propio del Illustrator si le asignaste uno; si no, tu modelo de Agents y, si tampoco hay uno, el modelo del chat. Las imágenes de escenas de Game usan el modelo de la escena, después el del chat y después tu modelo de Agents. El campo indica el modelo que usará, y las selfies, los videos y las imágenes del cuadro de escritura usan el mismo. Elige otro modelo de texto si quieres que uno diferente escriba los prompts.
 
 El modelo de imagen que dibuja la imagen es el que estableciste en **Antes de empezar**.
 

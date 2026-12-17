@@ -71,9 +71,10 @@ Un ensemble de règles qui lance des dés à symboles narratifs, comme un systè
 
 ## Confrontations
 
-Un ensemble de règles peut permettre à n'importe qui dans un combat de lancer une confrontation : un jet contre un adversaire. Tu peux saisir quelqu'un, le renverser ou le repousser, ou te libérer d'une prise. Les deux camps lancent les dés et ajoutent leur propre nombre, le total le plus élevé l'emporte, et le menu affiche tes chances de gagner avant que tu choisisses.
+Un ensemble de règles peut permettre à n'importe qui dans un combat de lancer une confrontation : un jet contre un adversaire. Tu peux saisir quelqu'un, le renverser ou le repousser, ou te libérer d'une prise. Dans la plupart des confrontations, les deux camps lancent les dés et ajoutent leur propre nombre, et le total le plus élevé l'emporte. Dans d'autres, toi seul lances les dés, contre un nombre fixe ou tiré de la sauvegarde ou de la compétence de ton adversaire. Le menu affiche tes chances de gagner avant que tu choisisses.
 
-- Réussir une saisie immobilise ton adversaire jusqu'à ce qu'il se libère ou que tu tombes. Échouer n'a aucun effet.
+- Réussir une saisie immobilise ton adversaire jusqu'à ce qu'il se libère ou que tu tombes. Échouer n'a généralement aucun effet.
+- Dans un ensemble de règles avec des réussites et des échecs critiques, une confrontation peut avoir plus d'effet sur une réussite critique. Un échec critique peut aussi te coûter, par exemple en te renversant.
 - Se libérer n'apparaît dans le menu que tant que quelque chose te retient, et seulement contre celui qui te retient.
 - Une poussée ne déplace quelqu'un que sur un champ de bataille, et s'arrête aux murs et à quiconque se trouve sur le chemin.
 

@@ -65,13 +65,13 @@ Marinara Engineは、Conversation、Roleplay、Game Modeの3つのモードを�
 
 ### Zustandストア(クライアント側の状態)
 
-UIと実行時の状態には、`packages/client/src/stores/`にあるZustandストア群を使います。永続化しているストアは`ui.store.ts`だけです。残りは、チャット、エージェント、ゲーム、ローカルモデルのランタイム、翻訳、ダイアログ、バックフィルの実行時状態を保持します。
+UIと実行時の状態には、`packages/client/src/stores/`にあるZustandストア群を使います。`ui.store.ts`は永続化されるストアです。`modal-sizes.store.ts`はサイズ変更可能なダイアログのサイズだけを専用のストレージキーに保存し、サイズ変更でUIのスナップショットを書き直さないようにします。残りは、チャット、エージェント、ゲーム、ローカルモデルのランタイム、翻訳、ダイアログ、バックフィルの実行時状態を保持します。
 
-現在のストアファイルは次のとおりです: `agent.store.ts`、`backfill.store.ts`、`chat-tools-menu.store.ts`、`chat.store.ts`、`combat-screen.store.ts`、`conversation-games.store.ts`、`dialog.store.ts`、`encounter.store.ts`、`floating-window.store.ts`、`gallery.store.ts`、`game-asset.store.ts`、`game-mode.store.ts`、`game-state.store.ts`、`roleplay-sheet.store.ts`、`sidecar.store.ts`、`translation.store.ts`、`ui.store.ts`。テーブルゲームのストアは、それぞれのダウンロードできるパッケージに移りました。`conversation-games.store.ts`が扱うのは、Conversationのゲームの選択と準備だけです。`combat-screen.store.ts`は表示中の戦闘画面とラウンドを追跡し、その間だけ上部バーに戦闘の操作を表示できるようにします。`roleplay-sheet.store.ts`は、Roleplayチャットでどのメンバーのルールセットのシートを開いているかを追跡します。
+現在のストアファイルは次のとおりです: `agent.store.ts`、`backfill.store.ts`、`chat-tools-menu.store.ts`、`chat.store.ts`、`combat-screen.store.ts`、`conversation-games.store.ts`、`dialog.store.ts`、`encounter.store.ts`、`floating-window.store.ts`、`gallery.store.ts`、`game-asset.store.ts`、`game-mode.store.ts`、`game-state.store.ts`、`modal-sizes.store.ts`、`roleplay-sheet.store.ts`、`sidecar.store.ts`、`translation.store.ts`、`ui.store.ts`。テーブルゲームのストアは、それぞれのダウンロードできるパッケージに移りました。`conversation-games.store.ts`が扱うのは、Conversationのゲームの選択と準備だけです。`combat-screen.store.ts`は表示中の戦闘画面とラウンドを追跡し、その間だけ上部バーに戦闘の操作を表示できるようにします。`roleplay-sheet.store.ts`は、Roleplayチャットでどのメンバーのルールセットのシートを開いているかを追跡します。
 
 #### `ui.store.ts`: 設定とUIの外枠
 
-唯一の永続化ストアです(Zustandの`persist`ミドルウェア経由でlocalStorageに保存します)。保持する内容は次のとおりです。
+永続化ストアです(Zustandの`persist`ミドルウェア経由でlocalStorageに保存します)。保持する内容は次のとおりです。ダイアログのサイズ(`modal-sizes.store.ts`)以外の永続化する値は、すべてここに置きます。
 
 - テーマ: `visualTheme`(「default」または「sillytavern」)、`data-theme`の値(darkまたはlight)、色の個別上書き。
 - 外観: `fontSize`、`chatFontSize`、`fontFamily`、カスタムフォント、カーソルのスタイル。
@@ -342,7 +342,7 @@ AIゲームマスター(GM)の画面です。chatフォルダーの外、`compon
 
 | コンポーネント          | 説明                                                            |
 | ------------------ | --------------------------------------------------------------------- |
-| `Modal`            | 基本のウィンドウ。背景クリック、Escキー、開閉アニメーションに対応 |
+| `Modal`            | 基本のウィンドウ。背景クリック、Escキー、開閉アニメーションに対応。`resizeKey`を指定するとコンピューターで辺や角からサイズ変更でき(中央位置を保持)、専用ストア`modal-sizes.store.ts`でキーごとにサイズを記憶します。 |
 | `ColorPicker`      | 単色またはグラデーションのピッカー。プリセットの見本付き                   |
 | `ExpandedTextarea` | 長い文章を編集するための全画面ポータルオーバーレイ              |
 | `EmojiPicker`      | 検索できる絵文字のポップオーバー(ポータルで描画)                            |
@@ -358,6 +358,33 @@ UIコンポーネントはすべて制御コンポーネント(valueとonChange)
 `LibraryToolbar.tsx`は、`|`で区切った1本の長い`.mari-chrome-segmented`ボタンである`SegmentedButtons`もエクスポートします。ダウンロード / ライブラリーを開くの組み合わせと、Presetsパネルの**Prompts**(プロンプト) / **Regexes**(正規表現) / **Tools**(ツール) / **Profiles**(プロファイル)タブを描画するため、すべてのパネルの最上段が同じ高さになります。`groupLabel`を渡すと、その行はタブの`role="group"`となり、`pressed`が各タブの`aria-pressed`を設定します。`.mari-chrome-segmented`には`flex-shrink: 0`が指定されているため、Charactersのようにパネル独自の高さ固定のflexスクロール領域があっても、この行は押し縮められません。
 
 **全画面エディターは`EditorHeader`を使います。** 戻る、アイコンタイル、名前、任意のセクションタブ、操作、閉じるを2種類のレイアウトで描画します。`nav`（セクションタブ）があると`mari-editor-header--with-nav`の密度規則がタブ基準で寸法を決めます。ない場合、スマートフォンでは操作が別行になりSaveはアイコンだけになります。名前、タイル内容、ボタンはスロットなので各エディター固有の名前欄と操作を保てます。ボタンは`EditorSaveButton`と`EditorHeaderAction`で作り、ラベルをツールチップ兼アクセシブル名にします。独自ヘッダーを組む代わりに、ここへスロットやパーツを追加してください。
+
+### 使う共有要素の選び方
+
+独自のコントロールやヘルパーを書く前に、以下を使ってください。専用のコピーには共有版の修正が反映されません。パスは`packages/client/src/`以下です。
+
+| 用途 | 使うもの | 場所 |
+| --- | --- | --- |
+| ダイアログ、またはスマートフォンのボトムシート | `Modal`。ボタンには`footer`を使います | `components/ui/Modal.tsx` |
+| 確認、入力、警告、短い選択肢 | `showConfirmDialog`、`showPromptDialog`、`showAlertDialog`、`showChoiceDialog` | `lib/app-dialogs.ts` |
+| ボタンや欄の隣のメニューや小さなパネル | `Popover`。メニュー行には`MenuItems`を使います | `components/ui/Popover.tsx` |
+| レイヤーのEscape、外側の押下、戻る操作 | `useDismiss` | `hooks/use-dismiss.ts` |
+| 固定リストから1つの値を選ぶ | `Select`([ピッカーとドロップダウン](#pickers-and-dropdowns)を参照) | `components/ui/Select.tsx` |
+| 検索欄 | `SearchInput` | `components/ui/SearchInput.tsx` |
+| エディター内の見出し付きの設定パネル | `FieldGroup` | `components/ui/FieldGroup.tsx` |
+| 少数の選択肢を横並びのボタンで選ぶ | `AgentSettingsSegmentedControl`(枠付きの1行には`variant="joined"`) | `components/chat/AgentSettingsControls.tsx` |
+| 空のサイドバーリスト | `EmptyState` | `components/ui/EmptyState.tsx` |
+| ライブラリーのフォルダーの見出し行 | `LibraryFolderHeader` | `components/ui/LibraryFolderHeader.tsx` |
+| 数値欄 | `DraftNumberInput`: 入力中のテキストを保持し、フォーカスが外れたときかEnterで確定します | `components/ui/DraftNumberInput.tsx` |
+| 読み込み表示 | `Spinner` | `components/ui/Spinner.tsx` |
+| サイドバー、パネル、ツールバーのボタン | `.mari-chrome-control`。`--primary`、`--small`、`--icon`、`--danger`などの修飾子を使います | `styles/globals.css` |
+| 同じUI外枠内のテキスト欄 | `.mari-chrome-field`(高さを小さくするには`--compact`) | `styles/globals.css` |
+| `Modal`のフッターやスマートフォンのシートのボタン | `SHEET_BUTTON_PRIMARY`、`SHEET_BUTTON_SECONDARY`、`SHEET_BUTTON_DESTRUCTIVE`、`SHEET_BUTTON_QUIET` | `components/ui/neutral-surface-styles.ts` |
+| 操作失敗のトースト | `toastError(error, fallback)` | `lib/error-text.ts` |
+| コンポーネント内のメディアクエリー | `useMatchMedia`。`PHONE_LAYOUT_QUERY`などの名前付きクエリーを使います | `hooks/use-match-media.ts` |
+| 選択またはドロップしたファイルの読み取り | `readBlobAsDataUrl` | `lib/read-file.ts` |
+
+削除前には`showConfirmDialog({ ..., tone: "destructive" })`で確認し、ブラウザーの`confirm()`は使わないでください。
 
 ## APIクライアント(`lib/api-client.ts`)
 
@@ -382,7 +409,7 @@ import { api, ApiError } from "@/lib/api-client";
 
 ## ピッカーとドロップダウン
 
-「値を選ぶ」コントロールはすべて、共通のピッカーウィンドウを開きます。ピッカーのデザイン変更(表示面、行のスタイル、幅)は、機能側ではなく、以下の共有コンポーネントで行ってください。ネイティブの`<select>`を使ったり、独自のポップオーバーにリストを描画したりしないでください。アプリには、どちらももう残っていません。
+「値を選ぶ」コントロールはすべて、共通のピッカーウィンドウを開きます。ピッカーのデザイン変更(表示面、行のスタイル、幅)は、機能側ではなく、以下の共有コンポーネントで行ってください。ネイティブの`<select>`を使ったり、独自のポップオーバーにリストを描画したりしないでください。
 
 | レイヤー | ファイル | 担当する部分 |
 | --- | --- | --- |
@@ -400,7 +427,7 @@ import { api, ApiError } from "@/lib/api-client";
 - **複数の項目:** `PickerListField`を使ってください。Escapeと外側のクリックでウィンドウが閉じますが、選択では閉じません。
 - **フィールド以外のもの**(「Conversationにリンク」のように、少数の選択肢を開くボタン): 開閉状態とフォーカスに`useFieldWindow`を使い、ボタンを基準に配置する`PickerWindow`と、その内部の`PickerFolderList`または`PickRow`を使ってください。
 
-接続とモデルのピッカー(`ConnectionSelect` / `ModelPicker`、独自のウィンドウを使用)は、まだ共通ピッカーに移行していません。独自の表示面を持つほかのコントロールである、アイコンギャラリー(`StatIconPicker`)、タグの自動補完、コンテキストメニューとアクションメニューは、ピッカーではありません。
+接続とモデルのピッカー(`ConnectionSelect` / `ModelPicker`、独自のウィンドウを使用)と、ロアブックエントリーの状態メニュー(`LorebookEntryRow.tsx`、独自に配置するメニュー)は、まだ共通ピッカーに移行していません。独自の表示面を持つほかのコントロールである、アイコンギャラリー(`StatIconPicker`)、タグの自動補完、コンテキストメニューとアクションメニューは、ピッカーではありません。
 
 **テスト。** `Select`のトリガーは`role="combobox"`を持ち、選択した値を`data-value`に格納し、そのウィンドウはフィールドのラベルを名前にした`dialog`になります。行には`data-pick-row`が付き、単一選択の選択済み行には`aria-current="true"`、複数選択の行には`aria-pressed`が付きます。`e2e/select-field.ts`には`chooseOption`と`pickerLabels`があり、以前のネイティブのselectに対するPlaywrightの`selectOption`を置き換えます。
 

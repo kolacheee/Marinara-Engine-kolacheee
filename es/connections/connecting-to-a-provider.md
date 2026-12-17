@@ -122,6 +122,8 @@ Una tarea es algo que un modelo hace por ti. Para verlas todas, haz clic en **Ta
 
 La página las organiza en **Modelo principal**, **Modelo propio** (tareas con un modelo propio), **Sigue a otra tarea** (la mayoría usa el principal) y **Desactivado o sin configurar**. Una tarea solo necesita su propio modelo cuando debe usar otro distinto del principal.
 
+Además de Main, Agents y las tareas de medios, la página tiene **Lectura de imágenes** y **Horarios**. **Horarios** es el modelo que escribe los horarios de los personajes (consulta [Horarios](../conversation/schedules.md)); mientras no tenga un modelo, sigue el modelo del chat y luego Main.
+
 Para cambiar el modelo de una tarea, haz clic en ella en la página **Tareas**. Se abre **Modelo para** esa tarea. Para **Decisión** y **Embeddings**, consulta también [Modelos de decisión](decision-models.md) y [Proveedores de IA compatibles](providers-reference.md#embeddings). **Dictado** abre la configuración de voz.
 
 En **Model for**:

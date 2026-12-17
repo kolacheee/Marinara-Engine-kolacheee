@@ -31,7 +31,7 @@ Obsługiwane formaty to MP4, WebM i MOV. Najnowsze wideo są na początku listy.
 
 ## Tworzenie obrazów przy użyciu AI
 
-Przycisk **Utwórz z AI** w galerii tworzy nowe obrazy dla tej postaci lub persony przy użyciu twojego połączenia do generowania obrazów. W polu **Typ** wybierz, co chcesz utworzyć:
+Przycisk **Generuj z AI** w galerii tworzy nowe obrazy dla tej postaci lub persony przy użyciu twojego połączenia do generowania obrazów. W polu **Typ** wybierz, co chcesz utworzyć:
 
 | Typ | Co otrzymujesz |
 | --- | --- |
@@ -42,7 +42,7 @@ Przycisk **Utwórz z AI** w galerii tworzy nowe obrazy dla tej postaci lub perso
 
 Zanim zaczniesz: dodaj połączenie do generowania obrazów.
 
-1. Otwórz **Obrazy → Galeria** i kliknij **Utwórz z AI**.
+1. Otwórz **Obrazy → Galeria** i kliknij **Generuj z AI**.
 2. Wybierz **Typ** i edytuj prompt, jeśli chcesz innego wyglądu lub miejsca.
    Wiersz **Styl tego obrazu** pod modelem obrazów pokazuje styl graficzny, jaki otrzyma obraz. Wybierz **Zmień**, żeby użyć innego stylu tylko dla tego obrazu. Zobacz [Styl jednego obrazu](../media/style-profiles.md#style-for-one-picture).
 3. Dla arkusza naklejek lub emoji podaj nazwy w polu **Naklejki do narysowania** albo **Emoji do narysowania**, rozdzielając je przecinkami. Na jednym arkuszu mieści się do 16 elementów.

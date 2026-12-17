@@ -103,9 +103,9 @@ Una entrada **Outlet** solo aparece donde colocas una macro.
 
 1. Establece **Position** en **Outlet**. Aparece un campo **Outlet name** (Nombre del Outlet).
 2. Escribe un nombre exacto, que distingue mayúsculas de minúsculas, como `character_rules`.
-3. Pon `{{outlet::character_rules}}` en una sección del prompt de tu [preset](../prompts/presets.md) (ajuste guardado).
+3. Pon `{{outlet::character_rules}}` en una sección del prompt de tu [preset](../prompts/presets.md) (ajuste guardado), o en el prompt de un [chat de Conversation](../prompts/presets.md#conversation-and-game-chats).
 
-Las entradas que comparten un nombre se unen según su **Order**, separadas por saltos de línea. Las macros Outlet funcionan en las secciones de prompt de los chats de Conversation, Roleplay y Game. Solo aparecen las entradas que se activaron para esta respuesta. Siguen obedeciendo las palabras clave, la probabilidad, los filtros, los tiempos, el **Límite de entradas** y el **Token Budget** (Presupuesto de tokens). Sin entradas activas, la macro no agrega nada. Una entrada Outlet no puede llamar a otra macro Outlet. Consulta [macros](../prompts/macros.md) para ver la macro.
+Las entradas que comparten un nombre se unen según su **Order**, separadas por saltos de línea. Las macros Outlet funcionan en las secciones de prompt de los chats de Conversation, Roleplay y Game, y en el prompt de Conversation. En un chat de Conversation, una entrada Outlet cuyo nombre nunca se usa en el prompt se coloca en el bloque de trasfondo con las demás entradas, para que llegue al modelo. Solo aparecen las entradas que se activaron para esta respuesta. Siguen obedeciendo las palabras clave, la probabilidad, los filtros, los tiempos, el **Límite de entradas** y el **Token Budget** (Presupuesto de tokens). Sin entradas activas, la macro no agrega nada. Una entrada Outlet no puede llamar a otra macro Outlet. Consulta [macros](../prompts/macros.md) para ver la macro.
 
 ## Probabilidad y tiempos
 

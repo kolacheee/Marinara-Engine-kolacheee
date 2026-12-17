@@ -85,6 +85,7 @@ En Game Mode, un sprite en pied s'affiche automatiquement pour le personnage qui
 ### Où se placent les sprites
 
 Dans un chat Roleplay (hors Visual Novel), les sprites occupent leur propre colonne de leur côté du chat, entre la barre supérieure et la zone de saisie. Les messages laissent cette colonne libre : un sprite ne passe donc jamais devant ou derrière leur texte. Sur ordinateur, la colonne est large ; sur tablette ou téléphone, elle est plus étroite et les sprites sont plus petits. Quand les personnages sont placés de côtés différents, chaque côté a sa colonne. Dans Visual Novel, les sprites occupent toute la scène comme avant.
+Un PNJ qui porte exactement le nom d'une de tes fiches de personnage affiche aussi les sprites de cette fiche, sans rejoindre ton équipe. Cela fonctionne seulement si une seule fiche porte ce nom. Un PNJ de ton équipe qui est un personnage propre au jeu n'en affiche aucun. Voir [Recruter et retirer des membres de l'équipe](../game/party-and-npcs.md#recruit-and-remove-party-members).
 
 ### Déplacer et redimensionner les sprites
 

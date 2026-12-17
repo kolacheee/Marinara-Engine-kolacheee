@@ -109,7 +109,7 @@ Ouvre **Réglages du chat** et déplie **Summaries**, sous **Lorebooks**. Sur un
 1. Sous **Summary Scope** (portée du résumé), choisis **Last** (derniers) pour les messages les plus récents, ou **Range** (plage) pour une plage de messages.
 2. Clique sur **Generate** (générer) pour que l'IA rédige une entrée, ou sur **Write** (écrire) pour en écrire une toi-même.
 
-Chaque entrée affiche un titre, sa plage source ou son nombre de messages, et une estimation en tokens. Tu peux l'activer ou la désactiver, la déplier, la modifier avec **Edit** (modifier) ou la supprimer avec **Delete** (supprimer). **Show Inactive** (afficher les inactives) et **Hide Inactive** (masquer les inactives) changent ce que la liste affiche. **Activate All** (tout activer) et **Deactivate All** (tout désactiver) basculent toutes les entrées d'un coup.
+Chaque entrée affiche un titre, sa plage source ou son nombre de messages, sa période si elle en a une, et une estimation en tokens. La période indique quand l'entrée se déroule dans l'histoire, par exemple "Jour 3, soirée". L'IA la renseigne quand son prompt de résumé le demande, ce que fait le prompt intégré. Tu peux aussi la définir dans **Modifier**. Tu peux l'activer ou la désactiver, la déplier, la modifier avec **Edit** (modifier) ou la supprimer avec **Delete** (supprimer). **Show Inactive** (afficher les inactives) et **Hide Inactive** (masquer les inactives) changent ce que la liste affiche. **Activate All** (tout activer) et **Deactivate All** (tout désactiver) basculent toutes les entrées d'un coup.
 
 Pour modifier plusieurs entrées, coche-les (sur un ordinateur, clique en maintenant Shift pour sélectionner une plage), puis utilise **Enable selected** (activer la sélection) ou **Disable selected** (désactiver la sélection).
 
@@ -120,8 +120,11 @@ Si **Examiner les sorties des agents** est activé, les résumés de l'IA attend
 Le panneau **Automatic Summaries** (résumés automatiques) maintient les résumés à jour au fil du chat.
 
 1. Active **Enabled** (activé).
-2. Règle **Every** (tous les) sur le nombre de messages de l'utilisateur entre deux résumés. La valeur par défaut est 5. La plage va de 1 à 200.
-3. Facultatif : clique sur **Résumer les anciens messages** pour résumer un ancien chat qui n'a jamais eu de résumés. Une barre de progression s'affiche. Clique sur **Stop** (arrêter) pour l'interrompre avant la fin.
+2. Règle **Every** (tous les) sur le nombre de messages, les tiens et ceux de l'IA, entre deux résumés. La valeur par défaut est 5. La plage va de 1 à 200.
+3. Règle **Lecture en arrière** sur le nombre de réponses récentes de l'IA qu'un résumé attend. La valeur par défaut est 1 : la dernière réponse est résumée quand la suivante arrive, pour qu'un swipe ne modifie jamais une réponse déjà couverte par un résumé. 0 inclut la dernière réponse. La plage va de 0 à 20.
+4. Facultatif : clique sur **Résumer les anciens messages** pour résumer un ancien chat qui n'a jamais eu de résumés. Une barre de progression s'affiche. Clique sur **Stop** (arrêter) pour l'interrompre avant la fin.
+
+Chaque résumé automatique couvre uniquement les messages qu'aucun résumé ne couvre encore. Le compteur commence après le dernier message couvert par un résumé : après **Résumer les anciens messages** ou un résumé fait à la main, le prochain résumé automatique attend donc le nombre de nouveaux messages indiqué dans **Tous les**. Dans un chat sans résumé, le premier résumé automatique ne couvre que les messages les plus récents. Utilise **Résumer les anciens messages** pour le reste.
 
 **Combiner automatiquement les anciens résumés** est désactivé par défaut. Active-le et règle **Quand il y en a plus de** (10 au départ, de 2 à 100). Lorsqu’un nouveau résumé automatique dépasse ce nombre de résumés actifs hors chapitres, tous sauf le dernier deviennent un **Chapitre** avec ton **Prompt de fusion**. Le chapitre conserve les messages couverts dans l’ordre et porte l’étiquette **Chapitre**. Les regroupements suivants le laissent intact, évitant de résumer sans cesse les premiers événements et de perdre leurs détails. Ce n’est que lorsque les chapitres dépassent eux-mêmes ce nombre que tous sauf le dernier sont regroupés, ce qui demande un long chat. Cela suit immédiatement l’enregistrement du résumé, quand le bloc change déjà, sans casser davantage le cache du prompt. En cas d’échec, les entrées restent intactes.
 
@@ -131,13 +134,43 @@ Le panneau **Automatic Summaries** (résumés automatiques) maintient les résum
 - **Summary Provider** (fournisseur de résumés) : la connexion qui rédige les résumés. Elle utilise d'abord ta connexion d'agent par défaut, puis celle du chat.
 - **Maximum output size** (taille de sortie maximale) : la longueur maximale d'un résumé. La valeur par défaut est 4096 tokens. La plage va de 1 à 32768.
 
+### Sources de contexte
+
+Ce que le modèle de résumé reçoit en plus du prompt et des messages à résumer, choisi comme les sources de contexte d'un agent. Chaque demande de résumé liste aussi les noms de tous les personnages du chat, même ceux absents de la scène actuelle, pour utiliser les bons noms. Cela s'applique à **Générer**, **Plage**, **Backfill** et aux résumés automatiques ; **Combiner** ne reçoit rien de tout cela.
+
+- **Personnages** : les fiches de tous les personnages du chat. **Résumé public** envoie uniquement chaque nom et son résumé public. Activé sur Résumé public par défaut.
+- **Persona** : la fiche de ton persona, en **Résumé public** ou **Fiche complète**. Activé sur Résumé public par défaut.
+- **Données des trackers** : le tracker au dernier message résumé, ou seulement les sections choisies, ainsi que la date, l'heure et le lieu à chaque changement dans ces messages. Désactivé par défaut.
+- **Entrées de lorebook** : les entrées toujours actives et celles dont les mots-clés apparaissent dans les messages résumés, quelle que soit la profondeur de recherche du lorebook. Désactivé par défaut.
+- **Notes d'auteur** : les notes d'auteur actuelles du chat. Désactivé par défaut.
+
+Comme les options d'affichage ci-dessous, ces choix s'appliquent à tous les chats Roleplay jusqu'à leur modification dans un chat. **Enregistrer par défaut** fait alors du choix de ce chat la valeur par défaut, et **Réinitialiser** y revient.
+
 ### Options d'affichage
 
+- **Summary headers & present range** : identifie chaque entrée dans le prompt de réponse par ses messages, sa période et son titre, par exemple `Messages #40–#55 · Day 3 — The harbor`, et indique quels messages le prompt envoie en entier. Désactivé par défaut. Ce choix s'applique à tous les chats Roleplay, sauf si tu le modifies dans un chat. **Enregistrer par défaut** fait alors du choix de ce chat la valeur par défaut, et **Réinitialiser** y revient.
 - **Hide summarised messages** (masquer les messages résumés) : masque les messages bruts dès qu'un résumé les couvre. Désactivé par défaut.
 - **Recent message tail** (derniers messages conservés) : garde ce nombre de messages parmi les plus récents visibles, même quand le masquage est actif. La valeur par défaut est 10. Tout nombre entier à partir de 0 fonctionne. Avec 0, tout le lot résumé est masqué. Plus la valeur est élevée, plus les prompts sont longs et coûteux.
 - **Collapse hidden messages** (replier les messages masqués) : change l'apparence des messages masqués dans la transcription.
 
 Le nombre de derniers messages conservés limite les messages résumés. Un message résumé plus ancien que ces derniers messages est exclu du prompt tout de suite, avant même que le prochain résumé ne le masque. Un message plus ancien qui n'est encore couvert par aucun résumé est toujours envoyé, car l'exclure reviendrait à le perdre. Quand il y a de tels messages, Summaries en affiche le nombre sous **Recent message tail**. Clique sur **Résumer les anciens messages** pour les résumer.
+
+Avec **Drop old messages in steps** activé (Réglages du chat → Paramètres avancés), les derniers messages conservés sont comptés à partir du dernier message couvert par un résumé, au lieu du dernier message du chat. Les messages résumés quittent alors le prompt uniquement au tour où un nouveau résumé est enregistré : le début de l'historique reste donc identique entre les résumés et le cache du prompt continue de le réutiliser. Voir [Retirer les anciens messages par paliers](../prompts/generation-parameters.md#drop-old-messages-in-steps).
+
+Avec **Drop Old Messages in Steps** activé (Réglages du chat → Paramètres avancés), les derniers messages conservés sont comptés à partir du dernier message couvert par un résumé, au lieu du dernier message du chat. Les messages résumés quittent alors le prompt uniquement au tour où un nouveau résumé est enregistré : le début de l'historique reste donc identique entre les résumés et le cache du prompt continue de le réutiliser. Voir [Retirer les anciens messages par paliers](../prompts/generation-parameters.md#drop-old-messages-in-steps).
+
+### Récupération sémantique
+
+Les longs chats accumulent de nombreux résumés. Avec **Récupération sémantique** activé, une réponse conserve les résumés récents et ne rappelle que les anciens qui correspondent à la situation actuelle, au lieu de tous les envoyer. Il lui faut une source d'embeddings, la même que Memory Recall (voir [Définir la source d'embeddings](#set-the-embedding-source-optional)). Quand Advanced Memory est activé, il gère le rappel des résumés et ce réglage n'est pas utilisé.
+
+- Les **Résumés récents** sont toujours conservés.
+- **Anciens résumés** définit combien d'anciens résumés une réponse peut rappeler.
+- **Seuil de pertinence** écarte les résumés rappelés dont la correspondance est trop faible.
+
+Pour comparer les résumés à la conversation, Marinara transforme chacun en vecteur (un embedding) et l'enregistre avec le chat. Tant que la récupération sémantique est activée, chaque résumé reçoit son vecteur peu après son enregistrement ou sa modification, qu'il soit écrit par toi, créé automatiquement, par rattrapage ou par fusion. Sous les curseurs, Chat Summary indique combien de résumés en ont un, par exemple `12/15 summaries vectorized`, et quel modèle d'embeddings les crée :
+
+- **Vectoriser les N manquants** crée les vecteurs manquants immédiatement. Utilise cette option après avoir activé la récupération sémantique dans un chat qui a déjà des résumés.
+- **Tout revectoriser** recrée tous les vecteurs. Utilise cette option après un changement de modèle d'embeddings.
 
 ### Supprimer des messages
 

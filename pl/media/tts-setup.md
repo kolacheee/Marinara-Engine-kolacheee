@@ -107,6 +107,8 @@ Głos postaci można też ustawić na zakładce **Voice** w oknie **Character Ed
 
 Postać bez własnego głosu korzysta z głosu karty o pasującej nazwie, na przykład oryginału kopii AU. W przeciwnym razie używa wspólnego głosu. Zobacz [Tworzenie i edycja postaci](../characters/creating-and-editing-characters.md).
 
+Linia zaczynająca się od imienia postaci w czacie lub twojej persony i dwukropka, na przykład `Lilya: I was hoping you'd stop by!`, jest czytana głosem tej postaci, a imię i dwukropek są pomijane. Pole **Nazwa wyświetlana** postaci działa tak samo.
+
 ### Głos narratora
 
 Narracja to tekst, którego nie wypowiada żadna konkretna postać, na przykład opis sceny albo kwestie mistrza gry.
@@ -129,6 +131,8 @@ Ta funkcja przydziela zapasowe głosy pobocznym postaciom w grze, które śledzi
 2. Zaznacz głosy w polach **Male NPC defaults** (domyślne głosy męskie) i **Female NPC defaults** (domyślne głosy żeńskie).
 
 Śledzona postać NPC bez własnego głosu dostaje stały wybór z pasującej puli i zachowuje go przez całą sesję. Postać NPC z przypisanym głosem zostaje przy tym głosie. Postacie NPC o niejasnej płci wybierają z obu pul. Jeśli aplikacja nie znajdzie głosów oznaczonych jako męskie lub żeńskie, każda pula korzysta z pełnej listy.
+
+Żeby samodzielnie wybrać głos jednej postaci NPC, użyj jej wiersza w dzienniku przygody. Zobacz [Głosy postaci NPC](../game/party-and-npcs.md#npc-voices).
 
 ## Format dźwięku i prędkość
 
@@ -171,13 +175,14 @@ Gdy nic nie czyta odpowiedzi, każdy dźwięk odtwarza się, gdy tylko jest goto
 
 ### Filtry tekstu i wskazówki dotyczące emocji
 
-Te filtry działają przy ręcznym i automatycznym odtwarzaniu, także dla narracji Game i rozpoznawania mówców w trybie Roleplay. Bloki kodu są domyślnie pomijane. Pozostałe dwa filtry są początkowo wyłączone.
+Te filtry działają przy ręcznym i automatycznym odtwarzaniu, także dla narracji Game i rozpoznawania mówców w trybie Roleplay. Bloki kodu, emoji i naklejki są domyślnie pomijane. Pozostałe dwa filtry są początkowo wyłączone.
 
 - **Skip text inside HTML and custom tags** (pomijaj tekst wewnątrz znaczników HTML i własnych znaczników): usuwa zawartość znaczników, na przykład ukryty blok `<simulation>...</simulation>`. Znaczniki mówców używane do wyboru głosów zostają.
 - **Skip fenced code blocks** (pomijaj ogrodzone bloki kodu).
 - **Skip text inside square brackets** (pomijaj tekst w nawiasach kwadratowych).
+- **Pomijaj emoji i naklejki**: pomija emoji, kody emoji takie jak `:wave:` i naklejki. Wiadomość zawierająca tylko emoji lub naklejki nie jest odczytywana.
 
-Włącz **Roleplay speaker extractor** (rozpoznawanie mówców w trybie Roleplay), aby zobaczyć opcję **Enable emotion indicators** (włącz oznaczenia emocji). Dodaje ona wskazówki dotyczące głosu bez zmiany słów kwestii. Gdy oznaczenia emocji są włączone, tekst w nawiasach kwadratowych trafia do usługi syntezy mowy nawet przy włączonej opcji **Skip text inside square brackets**. Dotyczy to także notatek. Aby notatki w nawiasach nie były odczytywane, wyłącz oznaczenia emocji i zostaw pomijanie włączone. Wskazówki takie jak `[Low, steady voice, restrained urgency]` pozostają w całości, gdy długa kwestia jest dzielona. Znane oznaczenia mówców i scen nadal są usuwane. O tym, jak wykorzystać daną wskazówkę, decyduje model mowy. Gdy **Use text to speech**, **Game narration** i oznaczenia emocji są włączone, wskazówki mogą też trafiać do dialogów w scenach, w drużynie i podczas walki w trybie Game Mode.
+Włącz **Roleplay speaker extractor** (rozpoznawanie mówców w trybie Roleplay), aby zobaczyć opcję **Enable emotion indicators** (włącz oznaczenia emocji). Dodaje ona wskazówki dotyczące głosu bez zmiany słów kwestii. Gdy oznaczenia emocji są włączone, tekst w nawiasach kwadratowych trafia do usługi syntezy mowy nawet przy włączonej opcji **Skip text inside square brackets**. Dotyczy to także notatek. Aby notatki w nawiasach nie były odczytywane, wyłącz oznaczenia emocji i zostaw pomijanie włączone. Wskazówki takie jak `[Low, steady voice, restrained urgency]` pozostają w całości, gdy długa kwestia jest dzielona. Znane oznaczenia mówców i scen nadal są usuwane. O tym, jak wykorzystać daną wskazówkę, decyduje model mowy. Gdy model jest przypisany do zadania **Głos**, a **Game narration** i oznaczenia emocji są włączone, wskazówki mogą też trafiać do dialogów w scenach, w drużynie i podczas walki w trybie Game Mode.
 
 ## Odczytanie pojedynczej wiadomości
 
@@ -186,7 +191,7 @@ Gdy model jest przypisany do zadania **Głos**, na pasku narzędzi pod każdą w
 - Kliknij **Speak**, żeby odczytać wiadomość. W czasie pobierania dźwięku przycisk pokazuje stan wczytywania.
 - Przy włączonym **Rozpoznawanie mówiących w trybie Roleplay** przycisk **Czytaj na głos** przy odpowiedzi w trybie Roleplay najpierw pyta moduł rozpoznawania, kto wypowiada każdą kwestię, chyba że zrobiło to już automatyczne odtwarzanie. To jedno dodatkowe żądanie, a stan wczytywania obejmuje czas oczekiwania.
 - Kliknij go ponownie w trakcie odtwarzania, żeby przerwać. Podpowiedź brzmi wtedy **Stop speaking**.
-- Wiadomość bez tekstu do odczytania, na przykład sam obrazek, pokazuje **No dialogue to speak** i pozostaje nieaktywna.
+- Wiadomość bez tekstu do odczytania, na przykład sam obrazek albo same emoji i naklejki przy włączonej opcji **Pomijaj emoji i naklejki**, pokazuje **Brak dialogu do przeczytania** i pozostaje nieaktywna. Przy włączonym **Rozpoznawanie mówiących w trybie Roleplay** przycisk **Czytaj na głos** pozostaje aktywny przy odpowiedzi Roleplay z samymi emoji lub naklejkami, ale niczego nie czyta.
 
 W trakcie odczytywania wiadomości pojawiają się przyciski **Pause speaking**, **Resume speaking** i **Restart speaking**. Przycisk z ikoną głośnika otwiera suwak **Line volume** w zakresie od 0 do 100 procent (domyślnie 50). Ta głośność jest niezależna od miksera w trybie Game Mode i od głośności rozmowy w trybie Conversation.
 

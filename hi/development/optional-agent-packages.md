@@ -19,6 +19,8 @@ Marinara Engine का बेस डिस्ट्रिब्यूशन व�
 
 पैकेज एक वर्ज़न वाले Marinara कैपेबिलिटी API को टारगेट करते हैं। इंजन के प्राइवेट सोर्स पथ इंपोर्ट करना उनके लिए मना है।
 
+क्लाइंट एंट्री पॉइंट Engine पेज की Content Security Policy के तहत चलते हैं, जो WebAssembly कंपाइल करके चलाने देती है लेकिन `eval()` और `new Function()` रोकती है। WebAssembly इस्तेमाल करने वाला पैकेज Capability API 1.861 घोषित करता है, क्योंकि पुराने Engine इसे रोकते हैं।
+
 क्लाइंट कैपेबिलिटी एलिमेंट को Engine की चुनी हुई UI लोकेल उनके `lang` और `dir` एट्रिब्यूट तथा
 `capabilityProps.localization` ऑब्जेक्ट से मिलती है। पैकेज के अपने इंटरफ़ेस अपनी लोकेल फ़ाइलें रखते हैं और
 ज़रूरत पड़ने पर पैकेज की अंग्रेज़ी पर लौट जाते हैं। Engine न पैकेज के प्रॉम्प्ट अनुवाद करता है, न पैकेज में लिखी
@@ -87,7 +89,7 @@ globalThis.__MARINARA_HOST__ = {
 | `capabilityApi` | Engine का `supportedCapabilityApi`, जैसे `{ major: 1, minor: 341 }` |
 | `stores` | लाइव zustand स्टोर `ui`, `chat`, `agent`, `sidecar`, `dialog`, `gallery`, `encounter`, `gameState` और `backfill`। `chat` में इंतज़ार कर रहे स्पेशियल ट्रांज़िशन वाला स्लाइस भी शामिल है। |
 | `services.tts` | `lib/tts-service.ts` मॉड्यूल (`ttsService`, `playWhenAvailable`, ...) |
-| `services.audio` | Capability API 1.381 से `lib/audio-service.ts` मॉड्यूल: स्वतंत्र संगीत/SFX प्लेयर, साझा एसेट मैनिफ़ेस्ट और डिफ़ॉल्ट संगीत का चुनाव। [पैकेज का ऑडियो](#package-audio) देखें। |
+| `services.audio` | Capability API 1.381 से `lib/audio-service.ts` मॉड्यूल: स्वतंत्र संगीत/SFX प्लेयर, साझा एसेट मैनिफ़ेस्ट और डिफ़ॉल्ट संगीत का चुनाव; 1.857 से यह पैकेज का दिया म्यूज़िक सोर्स भी रजिस्टर करता है। [पैकेज का ऑडियो](#package-audio) देखें। |
 | `services.dialogs` | `lib/app-dialogs.ts` मॉड्यूल (`showAlertDialog`, `showConfirmDialog`, `showPromptDialog`, `showChoiceDialog`) |
 | `services.imageDownloads` | Capability API 1.385 से, गैलरी के मौजूदा `downloadUrlToDevice`, `shouldUseIosImageShare`, `prepareImageSave` और `savePreparedImageToDevice` सहायक फ़ंक्शन। |
 | `modules` | लाइब्रेरी मॉड्यूल, बेयर स्पेसिफ़ायर के हिसाब से (नीचे देखें) |
@@ -105,8 +107,9 @@ globalThis.__MARINARA_HOST__ = {
 | `components.PickerField`, `components.PickerListField`, `components.PickerListWindow` | Capability API 1.848 से `LorebookPickerField` / `LorebookListField` के पीछे काम करने वाले सामान्य खोज वाले पिकर, फ़ोल्डर में रखी या कस्टम आइटम लिस्ट के लिए। |
 | `components.FloatingWindow` | Capability API 1.848 से Engine की साझा फ़्लोटिंग विंडो (`id`, `title`, `closeLabel`, `getDefaultLayout`, `children`), जिसे खिसकाने, आकार बदलने, पिन करने, लॉक करने, छोटे बबल में समेटने और अलग विंडो में खोलने का सपोर्ट है। |
 | `components.HelpTooltip` | Capability API 1.851 से Engine का `?` मदद आइकन (`text`, वैकल्पिक `label`, `ariaLabel`, `side`, `wide`, `icon`)। होवर करने या टैप करने पर मदद दिखती है; एक समय में सिर्फ़ एक खुला रहता है। |
+| `components.ContextMenu` | Capability API 1.859 से Engine का साझा राइट-क्लिक मेन्यू (`x`, `y`, `items`, `onClose`, वैकल्पिक `align`, `side`, `autoFocus`, `destructiveTone`, `zIndex`, `catchOutside`, `targetDocument`)। व्यूपोर्ट के अंदर रहता है, `dividerBefore` सेक्शन विभाजक, कीबोर्ड नेविगेशन और मोबाइल बॉटम-शीट लेआउट सपोर्ट करता है। |
 | `data.emojiCatalog` | `lib/emoji-catalog.generated.ts` मॉड्यूल |
-| `api` | `lib/api-client.ts` मॉड्यूल (`api`, `ApiError`, `getApiErrorMessage`, ...) |
+| `api` | `lib/api-client.ts` मॉड्यूल (`api`, `ApiError`, `getApiErrorMessage`, ...)। टर्न वाले गेम में चाल चलने या हार मानने से नतीजा सेव होने के बाद इसका `api.post` चैट के संदेश भी रीफ़्रेश करता है। |
 
 पैकेज किसी सदस्य को जाँचने के बाद ही पढ़ता है, मिसाल के तौर पर `const host = globalThis.__MARINARA_HOST__; if (host?.version === 1 && typeof host.stores?.ui?.getState === "function")`।
 इमेज डाउनलोड के लिए `shouldUseIosImageShare()` से गैलरी की प्लेटफ़ॉर्म नीति अपनाएँ। iPhone पर सेव करने के जेस्चर से पहले `prepareImageSave(url, filename)` से इमेज तैयार करें, फिर उसी जेस्चर से सीधे `savePreparedImageToDevice(prepared)` कॉल करें। शेयर करना रद्द करने पर कोई त्रुटि नहीं दिखती और शेयर विफल होने पर उसकी जगह WebKit डाउनलोड प्रीव्यू नहीं खुलता। दूसरे प्लेटफ़ॉर्म `downloadUrlToDevice` इस्तेमाल करते हैं। ये सहायक फ़ंक्शन क्लाइंट डिवाइस पर सेव करते हैं, भले ही Engine सर्वर Docker में चल रहा हो।
@@ -1126,6 +1129,13 @@ const cacheRead = result.usage?.cachedPromptTokens ?? 0;
 `label`, `ariaLabel`, `side`, `wide`, या `icon: "info"`)। यह होवर करने या टैप करने पर दिखता है, और एक खोलने पर दूसरा बंद हो जाता है।
 इस्तेमाल से पहले जाँचें कि यह उपलब्ध है; कोई परमिशन नहीं चाहिए।
 
+### Capability API 1.859: राइट-क्लिक कॉन्टेक्स्ट मेन्यू
+
+`__MARINARA_HOST__.components.ContextMenu` Engine का साझा, बिंदु पर रखा राइट-क्लिक मेन्यू है: `x`, `y`,
+`items` (हर आइटम `{ label, onSelect, icon?, disabled?, destructive?, hint?, checked?, toggle?, dividerBefore? }`) और
+`onClose` दें, साथ में चाहें तो `align`, `side`, `autoFocus`, `destructiveTone`, `zIndex`, `catchOutside`, या पॉप-आउट विंडो के लिए `targetDocument` दें।
+पहले जाँचें कि सुविधा मौजूद है; कोई परमिशन नहीं चाहिए।
+
 ### Capability API 1.850: रनटाइम में लोरबुक रखना और ग्रुप बनाना
 
 `api.registerLorebookProvider(handler, { timeoutMs })` से पैकेज लोरबुक एंट्री लौटा सकता है, जिन्हें Engine प्रॉम्प्ट में रखता है। options आर्ग्युमेंट देना ज़रूरी नहीं है। इसके लिए
@@ -1411,6 +1421,17 @@ if (item) {
 
 1.838 से पहले, `data` सपाट पर्सोना पंक्ति थी (`data.appearance`, JSON टेक्स्ट के रूप में `data.tags`)। दोनों बनावट पढ़ें, रिकॉर्ड की फ़ील्ड और `data.extensions.<key>` को प्राथमिकता देते हुए, ताकि पैकेज का एक ही वर्ज़न पुराने और नए Engine पर काम करे। लिखने वाली कॉल (`createPersona`, `updatePersona`) पहले वाली ही फ़ील्ड लेती हैं।
 
+### Capability API 1.858: Speak की तरह स्पीच टेक्स्ट साफ़ करना
+
+`services.tts.ttsService.cleanSpeechText(text)` यूज़र की सेव की हुई टेक्स्ट टू स्पीच सेटिंग्स से साफ़ किया हुआ, बोलने लायक टेक्स्ट लौटाता है। Speak और ऑटो-प्ले हर पंक्ति पर यही सफ़ाई करते हैं, इसलिए `speak` या `speakSequence` से अपनी पंक्तियाँ बोलने वाला पैकेज वही छोड़ता है जो यूज़र ने वहाँ छोड़ने के लिए चुना है, जैसे ब्रैकेट वाला टेक्स्ट, टैग कंटेंट और कोड ब्लॉक, और मार्कडाउन तथा सीन टैग हटाता है। बोलने को कुछ न बचे तो यह `""` लौटाता है; वह पंक्ति छोड़ दें।
+
+- यह सिंक्रोनस है। Speak की पहले से लोड की गई सेटिंग्स पढ़ता है और सर्वर को कभी कॉल नहीं करता। उनके लोड होने तक डिफ़ॉल्ट सेटिंग्स लागू होती हैं।
+- नतीजा सिंथेसिस के लिए एक पंक्ति का सादा टेक्स्ट है। स्क्रीन पर मूल टेक्स्ट ही दिखाएँ।
+- यह सिर्फ़ टेक्स्ट साफ़ करता है। **सिर्फ़ डायलॉग पढ़ें** के लिए संवाद अलग नहीं निकालता, जवाब को वक्ताओं में नहीं बाँटता और आवाज़ नहीं चुनता; Speak ये काम अलग करता है। **सिर्फ़ डायलॉग पढ़ें** चालू हो तो भी `cleanSpeechText('She walks. "Hello."')` नैरेशन लौटाता है, इसलिए नैरेशन बोलने वाला पैकेज खुद तय करता है कि उसे छोड़ना है या नहीं।
+- साफ़ किया टेक्स्ट `prepareAudio` और बाद के `speak` या `speakSequence`, दोनों को दें। कैश सिर्फ़ `cacheKey` से क्लिप ढूँढता है, इसलिए कच्चे टेक्स्ट से तैयार क्लिप साफ़ पंक्ति की जगह बज जाएगी।
+
+कोई परमिशन नहीं चाहिए। पुराने Engine में यह मेथड नहीं है, इसलिए `typeof ttsService.cleanSpeechText === "function"` जाँचें और फ़ॉलबैक के लिए अपनी सफ़ाई रखें। पैकेज इसके बिना न चल सके, तभी 1.858 घोषित करें।
+
 ### Capability API 1.835: वॉइस क्लिप पहले से तैयार करना
 
 `services.tts.ttsService.prepareAudio(text, options?)` किसी लाइन की क्लिप साझा ऑडियो कैश में बनाता है, उसे बजाए बिना। इसे उसी टेक्स्ट और विकल्पों के साथ कॉल करें जिन्हें बाद में `speak` या `speakSequence` इस्तेमाल करेगा: `cacheKey`, `cacheAliases`, `voice`, `speaker`, `tone` और `audioConnectionId`। वह कॉल फिर तुरंत बजना शुरू कर देती है, दोबारा आवाज़ बनाए बिना।
@@ -1498,7 +1519,7 @@ const isGif = result.mimeType === "image/gif";
 | कनेक्शन की ID | उस कनेक्शन का अपना एम्बेडिंग सोर्स: उसका **एम्बेडिंग प्रोवाइडर**, **एम्बेडिंग एंडपॉइंट URL** और एम्बेडिंग मॉडल, जैसे **एम्बेडिंग टेस्ट करें** उन्हें ढूँढता है। |
 | ऐसी ID जिसका कोई कनेक्शन नहीं, या ऐसा कनेक्शन जिसमें इस्तेमाल लायक एम्बेडिंग सोर्स नहीं | `null`। यह लॉग करके नतीजा लौटाता है; एरर थ्रो नहीं करता। |
 
-लौटे हुए होस्ट का रूप `resolveEmbeddings()` जैसा ही है: `spaceId`, `label` और `embed(texts, signal?, inputType?)`, उन्हीं सीमाओं (128 टेक्स्ट, कुल 200,000 अक्षर) और 1.68 वाले इनपुट टाइप के साथ। कॉल फ़ेल हो तो `embed`, null लौटाता है। हर सोर्स का अपना `spaceId` है, इसलिए सेटिंग बदलने पर सेव किए हुए वेक्टर की एम्बेडिंग फिर बनाएँ।
+लौटे हुए होस्ट का रूप `resolveEmbeddings()` जैसा ही है: `spaceId`, `label` और `embed(texts, signal?, inputType?)`, उन्हीं सीमाओं (128 टेक्स्ट, कुल 200,000 अक्षर) और 1.68 वाले इनपुट टाइप के साथ। कॉल फ़ेल हो तो `embed`, `null` लौटाता है। हर सोर्स का अपना `spaceId` है, इसलिए सेटिंग बदलने पर सेव किए हुए वेक्टर की एम्बेडिंग फिर बनाएँ।
 
 ```ts
 const runtime = api.runtime;
@@ -1818,10 +1839,25 @@ Capability API **1.381** से `__MARINARA_HOST__.services.audio` में Eng
 
 लाइनें बजने से पहले उनकी वॉइस क्लिप बनाने के लिए [Capability API 1.835](#capability-api-1835-prepare-voice-clips-ahead) देखें।
 
+किसी पंक्ति को बोलने से पहले Speak की तरह उसका टेक्स्ट साफ़ करने के लिए [Capability API 1.858](#capability-api-1858-clean-speech-text-the-way-speak-does) देखें।
+
 - `createPlayer()` एक स्वतंत्र प्लेयर लौटाता है, जिसमें `unlock()`, `playMusic(tag, assets?)`, `stopMusic(immediate?)`, `playSfx(tag, assets?, loopCount?)`, `setVolumes({ music, sfx })`, `setMuted(boolean)` और `dispose()` होते हैं। आवाज़ की वैल्यू 0 से 1 तक होती है। `assets` टैग से कुंजीबद्ध रिकॉर्ड है, जिसकी एंट्री `{ path: string, url?: string }` रखती हैं। पाथ मौजूदा Game एसेट सर्वर इस्तेमाल करते हैं, जबकि `url` पैकेज के अपने एसेट का पता दे सकता है। प्लेबैक में Engine का क्रॉसफ़ेड, ऑटोप्ले की दोबारा कोशिश और SFX पूल इस्तेमाल होता है। ऑडियो शुरू करते समय यूज़र के क्लिक या टैप में सीधे `unlock()` कॉल करें; ब्राउज़र के ऑटोप्ले नियम अब भी लागू होते हैं।
 - माउंट किए गए पैकेज की स्क्रीन के लिए एक प्लेयर रखें और अनमाउंट होने पर `dispose()` कॉल करें। इससे उस प्लेयर का ऑडियो स्थायी रूप से रुकता है, उसका कॉन्टेक्स्ट और जेस्चर लिसनर हटते हैं, और बाद की कॉल कुछ नहीं करतीं। Game या दूसरे पैकेज का प्लेयर नहीं रुकता। स्क्रीन दोबारा माउंट होने पर नया प्लेयर बनाएँ।
 - `getAssetManifest()` Engine API क्लाइंट से `/api/game-assets/manifest` पढ़ता है और `{ scannedAt, count, assets, byCategory }` लौटाता है। हर एसेट में `tag`, `category`, `subcategory`, `name`, `path` और `ext` होते हैं। प्लेबैक को `manifest.assets` दें; जेनरेट किए गए एसेट जोड़ने के बाद ज़रूरत हो तो मैनिफ़ेस्ट दोबारा लें।
 - `selectDefaultMusic(cue, manifest, { currentTag?, genre? }?)` किसी मौजूदा संगीत टैग या `null` को लौटाता है। संकेत `home`, `combat`, `boss`, `happy`, `tense`, `sad` और `bond` हैं। यह Game का संगीत स्कोरर और सिर्फ़ स्टेट के हिसाब वाली लाइब्रेरी इस्तेमाल करता है। दूसरे Game के इलाके/स्तर वाले ट्रैक और जेनरेट किए गए पैकेज-कॉन्टेक्स्ट ट्रैक शामिल नहीं होते। उपयुक्त संगीत स्थिर रखने के लिए अभी बज रहा टैग दें। संकेत बदलने पर दोबारा चुनें, सिर्फ़ आवाज़ बदलने पर नहीं। साथ आने वाले संकेतों का ट्रैक एक ही हो सकता है: यह हेल्पर संगीत नहीं बनाता और हर मूड के लिए अलग धुन का वादा नहीं करता।
+
+Capability API **1.857** से `registerMusicSource(packageId, source)` पैकेज को सिर्फ़ क्लिप बजाने के बजाय
+खुद म्यूज़िक प्लेयर बनने देता है। Engine म्यूज़िक सोर्स पिकर में सोर्स को
+`package:<id>` के रूप में दिखाता है, जहाँ `<id>` Music DJ एजेंट की सेटिंग्स में पैकेज के Music DJ प्रॉम्प्ट टेम्पलेट का नाम भी है।
+इसके बाद Music DJ बिना Spotify या YouTube टूल के चलता है और हर `local_music_control`
+इरादा `source.play(intent)` को देता है; Game Mode में सीन बदलने पर Engine `source.setScene({ state, tier })`
+कॉल करता है। सोर्स `{ id, label, play(intent), stop() }` है, साथ में वैकल्पिक
+`setVolume(v)`, `setMuted(m)`, `setActive(active, chatId?)` और `setScene(scene)` हैं। पैकेज
+ऑडियो और प्लेयर की स्टेट रखता है; Engine सिर्फ़ साझा मिनी प्लेयर दिखाता है और यूज़र का चुनाव आगे भेजता है।
+`registerMusicSource` अनरजिस्टर करने वाला फ़ंक्शन लौटाता है; उसी पैकेज से उसी id को दोबारा रजिस्टर करने पर
+वह बदल जाता है, और दूसरे पैकेज से उसे रजिस्टर करना ठुकरा दिया जाता है। यूज़र प्लेयर बंद करे
+या दूसरा सोर्स चुने तो Engine `setActive(false)` और फिर `stop()` कॉल करता है। सोर्स के मेथड की एरर
+आगे भेजने के बजाय लॉग होती है। पुराने Engine के लिए पहले जाँचें कि फ़ंक्शन मौजूद है।
 
 Engine से लौटे जेनरेट किए गए `{ tag, path }` को `player.playMusic(tag, { [tag]: { path } })` से बजाएँ। जनरेशन और प्रोवाइडर का चुनाव सर्वर पर ही रहता है; पैकेज को प्रोवाइडर की रिक्वेस्ट दोहरानी या सेव किए गए क्रेडेंशियल पढ़ने नहीं चाहिए। यूज़र के चालू करने पर संगीत और इफ़ेक्ट जेनरेट करने के लिए Engine का जनरेशन एंडपॉइंट इस्तेमाल करें और हर पैकेज की दुनिया और संकेत के लिए जेनरेट किए गए कॉन्टेक्स्ट की कुंजियाँ अलग रखें। जेनरेट किया गया ट्रैक न बने या उपलब्ध न हो तो `selectDefaultMusic` से साथ आने वाला संगीत चुना जा सकता है।
 
@@ -1837,7 +1873,7 @@ Capability API 1.341 में `api.runtime` के नए सदस्य ह�
   मौजूद न हो या साझा कमरे में जनरेशन चल रहा हो, तो यह `null` लौटाता है। यह Engine की अपनी रजिस्ट्री पढ़ता है,
   इसलिए हर पैकेज वही सेवा देखता है। `agent-runtime:` और `mari-actions:` कुंजियाँ हमेशा `null` लौटाती हैं;
   सिर्फ़ Engine उन्हें पढ़ता है। `hostOnly` (Capability API 1.388) से रजिस्टर की गई सेवा भी हर पैकेज को
-  `null` लौटाती है, उसके मालिक पैकेज को भी।
+  वही लौटाती है, उसके मालिक पैकेज को भी।
 - `runtime.commands.parse(content)`, `strip(content)` और `instructions()` Engine के नियमों और हर पैकेज के
   रजिस्टर किए गए टैग के साथ बातचीत के कमांड पढ़ते हैं।
 - `runtime.logger.isLevelEnabled(level)` बताता है कि Engine का लॉगर अभी उस लेवल को लिखता है या नहीं।

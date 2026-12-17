@@ -109,7 +109,7 @@ Otwórz **Ustawienia czatu** i rozwiń sekcję **Podsumowania** pod **Księgi wi
 1. W sekcji **Summary Scope** (zakres podsumowania) wybierz **Last** (ostatnie), żeby objąć najnowsze wiadomości, albo **Range** (zakres), żeby wskazać zakres wiadomości.
 2. Kliknij **Generate** (generuj), żeby AI napisało wpis, albo **Write** (napisz), żeby wpisać go samodzielnie.
 
-Każdy wpis pokazuje tytuł, zakres źródłowy lub liczbę wiadomości oraz szacowaną liczbę tokenów. Możesz go włączyć lub wyłączyć, rozwinąć, zmienić przyciskiem **Edit** (edytuj) albo usunąć przyciskiem **Delete** (usuń). **Show Inactive** (pokaż nieaktywne) i **Hide Inactive** (ukryj nieaktywne) zmieniają to, co pokazuje lista. **Activate All** (aktywuj wszystkie) i **Deactivate All** (dezaktywuj wszystkie) przełączają naraz wszystkie wpisy.
+Każdy wpis pokazuje tytuł, zakres źródłowy lub liczbę wiadomości, ramy czasowe, jeśli je ma, oraz szacowaną liczbę tokenów. Ramy czasowe określają, kiedy w fabule dzieją się opisane wydarzenia, na przykład "Dzień 3, wieczór". AI wypełnia je, gdy wymaga tego prompt podsumowania; wbudowany prompt tego wymaga. Możesz też ustawić je przez **Edytuj**. Możesz go włączyć lub wyłączyć, rozwinąć, zmienić przyciskiem **Edit** (edytuj) albo usunąć przyciskiem **Delete** (usuń). **Show Inactive** (pokaż nieaktywne) i **Hide Inactive** (ukryj nieaktywne) zmieniają to, co pokazuje lista. **Activate All** (aktywuj wszystkie) i **Deactivate All** (dezaktywuj wszystkie) przełączają naraz wszystkie wpisy.
 
 Żeby zmienić kilka wpisów, zaznacz je (na komputerze kliknij z wciśniętym klawiszem Shift, żeby zaznaczyć zakres), a potem użyj **Enable selected** (włącz zaznaczone) lub **Disable selected** (wyłącz zaznaczone).
 
@@ -120,8 +120,11 @@ Jeśli włączone jest **Przeglądaj wyniki agentów**, podsumowania AI czekają
 Panel **Automatic Summaries** (automatyczne podsumowania) dba o aktualność podsumowań w trakcie rozmowy.
 
 1. Włącz **Enabled** (włączone).
-2. W polu **Every** (co) ustaw, ile wiadomości użytkownika mija między podsumowaniami. Domyślnie jest to 5, a zakres wynosi od 1 do 200.
-3. Opcjonalnie: kliknij **Podsumuj starsze wiadomości**, żeby podsumować starszy czat, który nigdy nie miał podsumowań. Pojawi się pasek postępu. Kliknij **Stop** (zatrzymaj), żeby przerwać wcześniej.
+2. W polu **Every** (co) ustaw, ile wiadomości, twoich i AI, mija między podsumowaniami. Domyślnie jest to 5, a zakres wynosi od 1 do 200.
+3. Ustaw **Czytaj wstecz**, czyli na ile najnowszych odpowiedzi AI czeka podsumowanie. Domyślna wartość to 1: najnowsza odpowiedź jest podsumowywana po nadejściu kolejnej, więc jej swipe nigdy nie zmienia odpowiedzi już objętej podsumowaniem. 0 uwzględnia najnowszą odpowiedź. Zakres wynosi od 0 do 20.
+4. Opcjonalnie: kliknij **Podsumuj starsze wiadomości**, żeby podsumować starszy czat, który nigdy nie miał podsumowań. Pojawi się pasek postępu. Kliknij **Stop** (zatrzymaj), żeby przerwać wcześniej.
+
+Każde automatyczne podsumowanie obejmuje tylko wiadomości, których nie obejmuje jeszcze żadne podsumowanie. Liczenie zaczyna się po najnowszej wiadomości objętej dowolnym podsumowaniem, więc po użyciu **Podsumuj starsze wiadomości** lub własnym podsumowaniu następne automatyczne czeka na liczbę nowych wiadomości z pola **Co**. W czacie bez podsumowań pierwsze automatyczne obejmuje tylko najnowsze wiadomości. Dla pozostałych użyj **Podsumuj starsze wiadomości**.
 
 **Automatycznie łącz starsze podsumowania** jest domyślnie wyłączone. Włącz i ustaw **Gdy jest więcej niż** (początkowo 10, zakres 2–100). Gdy nowe automatyczne podsumowanie przekroczy tę liczbę aktywnych podsumowań poza rozdziałami, wszystkie poza najnowszym stają się jednym **Rozdział** przy użyciu **Prompt łączenia**. Rozdział zachowuje zakres i kolejność wiadomości oraz etykietę **Rozdział** na liście. Późniejsze łączenie nie zmienia rozdziałów, więc wczesne zdarzenia nie tracą szczegółów przez wielokrotne streszczanie. Dopiero przekroczenie tej samej liczby rozdziałów łączy wszystkie poza najnowszym, co wymaga długiego czatu. Dzieje się to zaraz po zapisie podsumowania, gdy jego blok i tak się zmienia, bez dodatkowego przerywania pamięci podręcznej promptu. Przy błędzie wpisy pozostają bez zmian.
 
@@ -131,13 +134,44 @@ Panel **Automatic Summaries** (automatyczne podsumowania) dba o aktualność pod
 - **Summary Provider** (dostawca podsumowań): połączenie, które pisze podsumowania. W pierwszej kolejności używa domyślnego połączenia agentów, a w drugiej własnego połączenia czatu.
 - **Maximum output size** (maksymalny rozmiar wyniku): jak długie może być podsumowanie. Domyślnie jest to 4096 tokenów, a zakres wynosi od 1 do 32768.
 
+### Źródła kontekstu
+
+Określają, co model podsumowujący dostaje poza promptem i podsumowywanymi wiadomościami; wybiera się je jak źródła kontekstu agenta. Każde żądanie podsumowania wymienia też imiona wszystkich postaci czatu, również nieobecnych w bieżącej scenie, żeby podsumowanie używało właściwych imion. Dotyczy to **Generuj**, **Zakres**, **Uzupełnij** i automatycznych podsumowań; **Połącz** nie dostaje żadnego z tych danych.
+
+- **Postacie**: karty wszystkich postaci czatu. **Publiczne podsumowanie** wysyła tylko imię i publiczne podsumowanie każdej postaci. Domyślnie włączone z publicznym podsumowaniem.
+- **Persona**: karta twojej persony, jako **Publiczne podsumowanie** lub **Pełna karta**. Domyślnie włączone z publicznym podsumowaniem.
+- **Dane trackera**: tracker według stanu na ostatnią podsumowywaną wiadomość albo tylko wybrane sekcje, a także data, czas i miejsce przy każdej ich zmianie w tych wiadomościach. Domyślnie wyłączone.
+- **Wpisy lorebooka**: wpisy zawsze aktywne i te, których słowa kluczowe występują gdziekolwiek w podsumowywanych wiadomościach, niezależnie od głębokości skanowania lorebooka. Domyślnie wyłączone.
+- **Notatki autora**: bieżące notatki autora czatu. Domyślnie wyłączone.
+
+Podobnie jak poniższe opcje wyświetlania, dotyczą wszystkich czatów Roleplay, dopóki nie zmienisz ich w jednym czacie. Wtedy **Zapisz jako domyślne** ustawia wybór tego czatu jako domyślny, a **Resetuj** do niego wraca.
+
 ### Opcje wyświetlania
+
+- **Summary headers & present range**: oznacza każdy wpis w prompcie odpowiedzi jego wiadomościami, ramami czasowymi i tytułem, na przykład `Messages #40–#55 · Day 3 — The harbor`, oraz podaje, które wiadomości prompt wysyła w całości. Domyślnie wyłączone. Dotyczy wszystkich czatów Roleplay, chyba że zmienisz ustawienie w jednym czacie. Wtedy **Zapisz jako domyślne** ustawia wybór tego czatu jako domyślny, a **Resetuj** do niego wraca.
 
 - **Hide summarised messages** (ukrywanie podsumowanych wiadomości): ukrywa surowe wiadomości, gdy obejmie je podsumowanie. Domyślnie wyłączone.
 - **Recent message tail** (końcówka najnowszych wiadomości): określa, ile najnowszych wiadomości pozostaje widocznych nawet przy włączonym ukrywaniu. Domyślnie jest to 10. Działa każda liczba całkowita od 0 w górę. Wartość 0 ukrywa całą podsumowaną porcję. Wyższe wartości zwiększają rozmiar i koszt promptów.
 - **Collapse hidden messages** (zwijanie ukrytych wiadomości): zmienia wygląd ukrytych wiadomości w zapisie czatu.
 
 Końcówka ogranicza podsumowane wiadomości. Podsumowana wiadomość starsza niż końcówka od razu przestaje trafiać do promptu, jeszcze zanim ukryje ją następne podsumowanie. Starsza wiadomość, której nie obejmuje jeszcze żadne podsumowanie, nadal jest wysyłana, bo jej pominięcie oznaczałoby jej utratę. Gdy są takie wiadomości, sekcja Podsumowania pokazuje ich liczbę pod **Recent message tail**. Kliknij **Podsumuj starsze wiadomości**, żeby je podsumować.
+
+Przy włączonym **Usuwaj stare wiadomości etapami** (Ustawienia czatu → Parametry zaawansowane) końcówka odlicza od najnowszej wiadomości objętej podsumowaniem zamiast od najnowszej wiadomości. Podsumowane wiadomości opuszczają wtedy prompt tylko w turze zapisu nowego podsumowania, więc początek historii czatu pozostaje taki sam między podsumowaniami i pamięć podręczna promptu nadal go wykorzystuje. Zobacz [Usuwanie starych wiadomości etapami](../prompts/generation-parameters.md#drop-old-messages-in-steps).
+
+Przy włączonym **Usuwaj stare wiadomości etapami** (Ustawienia czatu → Parametry zaawansowane) końcówka odlicza od najnowszej wiadomości objętej podsumowaniem zamiast od najnowszej wiadomości. Podsumowane wiadomości opuszczają wtedy prompt tylko w turze zapisu nowego podsumowania, więc początek historii czatu pozostaje taki sam między podsumowaniami i pamięć podręczna promptu nadal go wykorzystuje. Zobacz [Usuwanie starych wiadomości etapami](../prompts/generation-parameters.md#drop-old-messages-in-steps).
+
+### Wyszukiwanie semantyczne
+
+Długie czaty gromadzą wiele podsumowań. Przy włączonym **Wyszukiwanie semantyczne** odpowiedź zachowuje najnowsze podsumowania i przywołuje tylko starsze pasujące do bieżących wydarzeń, zamiast wysyłać wszystkie. Wymaga źródła embeddingów, tego samego co Memory Recall (zobacz [Ustawianie źródła embeddingów](#set-the-embedding-source-optional)). Przy włączonym Advanced Memory to ono obsługuje przywoływanie podsumowań, a to ustawienie nie jest używane.
+
+- **Najnowsze podsumowania** są zawsze zachowywane.
+- **Starsze podsumowania** określa, ile starszych wpisów może przywołać odpowiedź.
+- **Próg istotności** odrzuca zbyt słabo dopasowane podsumowania.
+
+Żeby porównać podsumowania z rozmową, Marinara zamienia każde na wektor (embedding) i zapisuje go z czatem. Przy włączonym wyszukiwaniu semantycznym każde podsumowanie dostaje wektor wkrótce po zapisie lub edycji, niezależnie od tego, czy napiszesz je samodzielnie, utworzy je automatyczne podsumowanie, uzupełnianie czy łączenie. Pod suwakami Podsumowanie czatu pokazuje, ile podsumowań ma wektor, na przykład `12/15 summaries vectorized`, oraz model embeddingów, który je tworzy:
+
+- **Zwektoryzuj brakujące (N)** tworzy brakujące wektory od razu. Użyj po włączeniu wyszukiwania semantycznego w czacie, który ma już podsumowania.
+- **Zwektoryzuj wszystko ponownie** tworzy każdy wektor od nowa. Użyj po zmianie modelu embeddingów.
 
 ### Usuwanie wiadomości
 

@@ -136,7 +136,7 @@ Marinara 把数据保存为普通的 JSON 文件，所以备份可以直接复�
 | 变量 | 默认值 | 作用 |
 | --- | --- | --- |
 | `CHAT_GENERATION_TIMEOUT_MS` | `300000`(5 分钟) | Conversation(对话模式)、Roleplay(角色扮演) 和 Game 回复的首个 Token 等待时间以及分块间隔。也是那些自身没有超时设置的后台任务（Professor Mari、Noodle 刷新、Slurp 回复）的时间额度。范围 `10000`-`3600000`。不影响智能体、媒体、嵌入或工具的超时。 |
-| `FALLBACK_FIRST_OUTPUT_TIMEOUT_MS` | `90000`(90 秒) | 仅适用于设置了 **If it fails**(失败时) 模型的模型：首次输出文字前最多可以保持静默多久。超过这个时间后，改由 **If it fails** 模型回答。模型流式输出的推理也算文字。范围为 `10000`-`3600000`。没有设置 **If it fails** 模型的模型仍使用 `CHAT_GENERATION_TIMEOUT_MS`。 |
+| `FALLBACK_FIRST_OUTPUT_TIMEOUT_MS` | `90000`(90 秒) | 仅适用于设置了 **If it fails**(失败时) 模型的模型：首次输出文字前最多可以保持静默多久。超过这个时间后，改由 **If it fails** 模型回答。模型流式输出的推理也算文字。这个期限仅适用于流式回复；非流式回复仍使用普通超时。范围为 `10000`-`3600000`。没有设置 **If it fails** 模型的模型仍使用 `CHAT_GENERATION_TIMEOUT_MS`。 |
 | `AGENT_CALL_TIMEOUT_MS` | `300000`(5 分钟) | 单次智能体模型调用开始前或进行中允许的最长无数据时间，也适用于可下载的智能体。收到数据会重新计时。范围 `10000`-`3600000`。Illustrator 至少保留其内置的 30 分钟无数据时限。 |
 | `GAME_DYNAMIC_IMAGE_PROMPT_TIMEOUT_MS` | `45000`(45 秒) | 把 Game 场景转换成图像提示词的那次模型调用的总时长上限。范围 `10000`-`3600000`。 |
 | `EMBEDDING_TIMEOUT_MS` | `300000`(5 分钟) | 单次嵌入请求允许的时间。 |

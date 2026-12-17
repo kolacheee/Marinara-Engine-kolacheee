@@ -19,6 +19,8 @@ Pakiet agenta może wnosić jednego lub kilku deklaratywnych agentów oraz opcjo
 
 Pakiety celują w wersjonowane API możliwości aplikacji Marinara Engine. Nie mogą importować prywatnych ścieżek źródłowych silnika.
 
+Klienckie punkty wejścia działają zgodnie z Content Security Policy strony Engine, która pozwala kompilować i uruchamiać WebAssembly, ale odrzuca `eval()` i `new Function()`. Pakiet używający WebAssembly deklaruje Capability API 1.861, ponieważ starsze wersje Engine je odrzucają.
+
 Klienckie elementy możliwości dostają wybrany w aplikacji język interfejsu przez atrybuty `lang` i `dir` oraz przez
 obiekt `capabilityProps.localization`. Interfejsy należące do pakietu mają własne pliki językowe i wracają do angielskiego
 z pakietu; Marinara Engine nie tłumaczy promptów pakietu ani wartości maszynowych zapisanych w pakiecie. Zmiana języka
@@ -88,7 +90,7 @@ Ta właściwość nie jest zapisywalna ani konfigurowalna, a przestrzeń nazw or
 | `capabilityApi` | `supportedCapabilityApi` silnika, na przykład `{ major: 1, minor: 341 }`. |
 | `stores` | Działające magazyny Zustand `ui`, `chat`, `agent`, `sidecar`, `dialog`, `gallery`, `encounter`, `gameState` i `backfill`. `chat` zawiera wycinek oczekujących przejść przestrzennych. |
 | `services.tts` | Moduł `lib/tts-service.ts` (`ttsService`, `playWhenAvailable`, ...). |
-| `services.audio` | Od wersji 1.381 API możliwości moduł `lib/audio-service.ts`: niezależne odtwarzacze muzyki/efektów, współdzielony manifest zasobów i domyślny wybór muzyki. Zobacz [Dźwięk pakietu](#package-audio). |
+| `services.audio` | Od wersji 1.381 API możliwości moduł `lib/audio-service.ts`: niezależne odtwarzacze muzyki/efektów, współdzielony manifest zasobów i domyślny wybór muzyki. Od 1.857 rejestruje też źródło muzyki dostarczane przez pakiet. Zobacz [Dźwięk pakietu](#package-audio). |
 | `services.dialogs` | Moduł `lib/app-dialogs.ts` (`showAlertDialog`, `showConfirmDialog`, `showPromptDialog`, `showChoiceDialog`). |
 | `services.imageDownloads` | Od Capability API 1.385: istniejące funkcje galerii `downloadUrlToDevice`, `shouldUseIosImageShare`, `prepareImageSave` i `savePreparedImageToDevice`. |
 | `modules` | Moduły bibliotek według samego specyfikatora (poniżej). |
@@ -106,8 +108,9 @@ Ta właściwość nie jest zapisywalna ani konfigurowalna, a przestrzeń nazw or
 | `components.PickerField`, `components.PickerListField`, `components.PickerListWindow` | Od Capability API 1.848 ogólne selektory z wyszukiwaniem, na których opierają się `LorebookPickerField` / `LorebookListField`, do dowolnej listy elementów z folderami lub własnej listy. |
 | `components.FloatingWindow` | Od Capability API 1.848 wspólne ruchome okno silnika (`id`, `title`, `closeLabel`, `getDefaultLayout`, `children`), z obsługą przenoszenia, zmiany rozmiaru, przypinania, blokowania, minimalizowania do dymka i wydzielania do osobnego okna. |
 | `components.HelpTooltip` | Od Capability API 1.851 ikona pomocy `?` silnika (`text`, opcjonalnie `label`, `ariaLabel`, `side`, `wide`, `icon`). Najechanie kursorem lub dotknięcie pokazuje pomoc; naraz otwarta jest tylko jedna. |
+| `components.ContextMenu` | Od capability API 1.859 wspólne menu Engine otwierane prawym przyciskiem (`x`, `y`, `items`, `onClose`, opcjonalnie `align`, `side`, `autoFocus`, `destructiveTone`, `zIndex`, `catchOutside`, `targetDocument`). Pozostaje w obszarze widoku, obsługuje separatory sekcji `dividerBefore`, nawigację klawiaturą i dolny panel na urządzeniach mobilnych. |
 | `data.emojiCatalog` | Moduł `lib/emoji-catalog.generated.ts`. |
-| `api` | Moduł `lib/api-client.ts` (`api`, `ApiError`, `getApiErrorMessage`, ...). |
+| `api` | Moduł `lib/api-client.ts` (`api`, `ApiError`, `getApiErrorMessage`, ...). Jego `api.post` odświeża też wiadomości czatu, gdy ruch lub rezygnacja w grze turowej zapisze wynik. |
 
 Pakiet odczytuje element dopiero po sprawdzeniu go, na przykład `const host = globalThis.__MARINARA_HOST__; if (host?.version === 1 && typeof host.stores?.ui?.getState === "function")`.
 Do pobierania obrazów używaj `shouldUseIosImageShare()`, żeby stosować te same zasady dla platform co galeria. Na iPhonie przygotuj obraz przez `prepareImageSave(url, filename)` przed gestem zapisu, a potem wywołaj `savePreparedImageToDevice(prepared)` bezpośrednio z tego gestu. Anulowanie udostępniania nie wyświetla błędu, a nieudane udostępnienie nie jest zastępowane podglądem pobierania WebKit. Pozostałe platformy używają `downloadUrlToDevice`. Te funkcje zapisują obrazy na urządzeniu klienta, także wtedy, gdy serwer Marinara Engine działa w Dockerze.
@@ -1119,6 +1122,14 @@ Starsze wersje silnika ignorują tę opcję, więc pakiet może ją zawsze przek
 `label`, `ariaLabel`, `side`, `wide` lub `icon: "info"`). Pokazuje pomoc po najechaniu kursorem lub dotknięciu, a otwarcie jednej zamyka wszystkie pozostałe.
 Sprawdzaj dostępność tej funkcji; nie wymaga uprawnienia.
 
+
+### Capability API 1.859: menu kontekstowe pod prawym przyciskiem
+
+`__MARINARA_HOST__.components.ContextMenu` to wspólne menu Engine zakotwiczone w punkcie, otwierane prawym przyciskiem: przekaż `x`, `y`,
+`items` (każdy element `{ label, onSelect, icon?, disabled?, destructive?, hint?, checked?, toggle?, dividerBefore? }`) i
+`onClose`, a opcjonalnie `align`, `side`, `autoFocus`, `destructiveTone`, `zIndex`, `catchOutside` albo `targetDocument`
+dla odłączonych okien. Sprawdź dostępność funkcji; uprawnienie nie jest wymagane.
+
 ### Capability API 1.850: rozmieszczanie i grupowanie wpisów lorebooków podczas działania
 
 `api.registerLorebookProvider(handler, { timeoutMs })` pozwala pakietowi zwracać wpisy lorebooków do rozmieszczenia przez silnik. Argument opcji jest opcjonalny. Wymaga
@@ -1403,6 +1414,18 @@ if (item) {
 - `data.avatarPath` powtarza `avatarPath` rekordu, więc pakiet, który nadal odczytuje płaski wiersz, zachowuje rzeczywistą ścieżkę portretu. To kopia dla zgodności, a nie część karty: odczytuj `avatarPath` z rekordu.
 
 Przed 1.838 `data` było płaskim wierszem persony (`data.appearance`, `data.tags` jako tekst JSON). Odczytuj obie postacie danych, dając pierwszeństwo polom rekordu i `data.extensions.<key>`, żeby jedna wersja pakietu działała na starszych i nowszych wersjach silnika. Zapisy (`createPersona`, `updatePersona`) przyjmują te same pola co wcześniej.
+
+
+### Capability API 1.858: oczyszczanie tekstu mowy tak jak Speak
+
+`services.tts.ttsService.cleanSpeechText(text)` zwraca tekst kwestii po oczyszczeniu zgodnie z zapisanymi ustawieniami syntezy mowy użytkownika. Speak i automatyczne odtwarzanie oczyszczają każdą kwestię tak samo, więc pakiet odczytujący własne kwestie przez `speak` lub `speakSequence` pomija wybrane przez użytkownika treści, takie jak tekst w nawiasach, zawartość tagów i bloki kodu, oraz usuwa Markdown i tagi scen. Zwraca `""`, gdy nie ma już nic do powiedzenia, więc pomiń taką kwestię.
+
+- Działa synchronicznie. Odczytuje ustawienia już załadowane przez Speak i nigdy nie wywołuje serwera. Do czasu ich załadowania obowiązują ustawienia domyślne.
+- Wynik to zwykły tekst w jednej linii do syntezy. Nadal wyświetlaj oryginalny tekst.
+- Tylko oczyszcza tekst. Nie wyodrębnia dialogów dla **Czytaj tylko dialogi**, nie dzieli odpowiedzi między rozmówców ani nie wybiera głosów; Speak robi to osobno. Przy włączonym **Czytaj tylko dialogi** `cleanSpeechText('She walks. "Hello."')` nadal zwraca narrację, więc pakiet odczytujący narrację sam decyduje, czy ją pominąć.
+- Przekaż oczyszczony tekst zarówno do `prepareAudio`, jak i późniejszego `speak` lub `speakSequence`. Pamięć podręczna znajduje klip wyłącznie po `cacheKey`, więc klip przygotowany z surowego tekstu zostałby odtworzony zamiast oczyszczonej kwestii.
+
+Uprawnienie nie jest wymagane. Starsze wersje Engine nie mają tej metody, więc sprawdź `typeof ttsService.cleanSpeechText === "function"` i zachowaj własne oczyszczanie jako rozwiązanie zastępcze. Deklaruj 1.858 tylko wtedy, gdy pakiet nie może bez niej działać.
 
 ### Capability API 1.835: przygotowywanie nagrań głosu z wyprzedzeniem
 
@@ -1843,6 +1866,8 @@ wymagające konkretnego połączenia powinny sprawdzać zapisany identyfikator p
 
 Aby przygotować nagrania głosu przed odtworzeniem ich kwestii, zobacz [Capability API 1.835](#capability-api-1835-prepare-voice-clips-ahead).
 
+Oczyszczanie tekstu kwestii tak jak Speak przed jej odczytaniem opisuje [Capability API 1.858](#capability-api-1858-clean-speech-text-the-way-speak-does).
+
 - `createPlayer()` zwraca niezależny odtwarzacz z metodami `unlock()`, `playMusic(tag, assets?)`,
   `stopMusic(immediate?)`, `playSfx(tag, assets?, loopCount?)`, `setVolumes({ music, sfx })`,
   `setMuted(boolean)` i `dispose()`. Głośność mieści się w zakresie od 0 do 1. `assets` to rekord
@@ -1866,6 +1891,19 @@ Aby przygotować nagrania głosu przed odtworzeniem ich kwestii, zobacz [Capabil
   muzykę. Wybieraj ponownie przy zmianie wskazówki, a nie głośności. Wbudowane wskazówki mogą
   wskazywać ten sam utwór: ta funkcja nie generuje muzyki ani nie gwarantuje osobnej kompozycji
   dla każdego nastroju.
+
+Od capability API **1.857** `registerMusicSource(packageId, source)` pozwala pakietowi samemu być odtwarzaczem muzyki,
+a nie tylko odtwarzać klipy. Engine pokazuje źródło na liście źródeł muzyki jako
+`package:<id>`, gdzie `<id>` jest też nazwą szablonu promptu Music DJ pakietu w ustawieniach agenta
+Music DJ. Music DJ działa wtedy bez narzędzi Spotify lub YouTube i przekazuje każdą intencję `local_music_control`
+do `source.play(intent)`; w trybie Game Mode Engine wywołuje `source.setScene({ state, tier })`
+przy każdej zmianie sceny. Źródło to `{ id, label, play(intent), stop() }` oraz opcjonalne
+`setVolume(v)`, `setMuted(m)`, `setActive(active, chatId?)` i `setScene(scene)`. Pakiet przechowuje
+audio i stan odtwarzacza; Engine tylko pokazuje wspólny miniodtwarzacz i przekazuje wybory
+użytkownika. `registerMusicSource` zwraca funkcję wyrejestrowania; ponowna rejestracja tego samego identyfikatora przez ten sam
+pakiet zastępuje źródło, a rejestracja przez inny pakiet jest odrzucana. Gdy użytkownik wyłącza odtwarzacz
+albo wybiera inne źródło, Engine wywołuje `setActive(false)`, a potem `stop()`. Błąd zgłoszony przez metodę
+źródła jest zapisywany w logach zamiast przekazywany dalej. Sprawdź dostępność funkcji w starszych wersjach Engine.
 
 Wygenerowany wynik `{ tag, path }` zwrócony przez aplikację Marinara Engine odtwórz przez
 `player.playMusic(tag, { [tag]: { path } })`. Generowanie i wybór dostawcy pozostają po stronie serwera;

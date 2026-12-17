@@ -107,6 +107,8 @@ Die Stimme eines Charakters kannst du auch im **Charakter-Editor** auf dem Tab *
 
 Ein Charakter ohne eigene Stimme verwendet die Stimme einer Karte mit passendem Namen, etwa die des Originals einer AU-Kopie. Andernfalls nutzt er die gemeinsame Stimme. Siehe [Charaktere anlegen und bearbeiten](../characters/creating-and-editing-characters.md).
 
+Eine Zeile, die mit dem Namen eines Charakters im Chat oder deiner Persona und einem Doppelpunkt beginnt, etwa `Lilya: I was hoping you'd stop by!`, wird mit der Stimme dieses Charakters vorgelesen; Name und Doppelpunkt werden nicht vorgelesen. Der **Anzeigename** eines Charakters funktioniert genauso.
+
 ### Erzählerstimme
 
 Erzählung ist Text, den kein einzelner Charakter spricht, etwa eine Szenenbeschreibung oder die Zeilen eines Game Masters.
@@ -129,6 +131,8 @@ Damit bekommen Nebencharaktere, die der Game Mode mitführt, übrige Stimmen. In
 2. Setz Häkchen bei Stimmen in **Male NPC defaults** und **Female NPC defaults**.
 
 Ein mitgeführter NPC (Nicht-Spieler-Charakter) ohne eigene Stimme bekommt eine feste Zuteilung aus dem passenden Pool und behält sie für die Sitzung. Ein NPC mit zugewiesener Stimme behält diese Stimme. NPCs mit unklarem Geschlecht wählen aus beiden Pools. Findet die App keine als männlich oder weiblich gekennzeichneten Stimmen, nutzt jeder Pool die vollständige Liste.
+
+Um die Stimme eines einzelnen NPC selbst auszuwählen, nutze seine Zeile im Abenteuerjournal. Siehe [NPC-Stimmen](../game/party-and-npcs.md#npc-voices).
 
 ## Audioformat und Tempo
 
@@ -171,11 +175,12 @@ Wird die Antwort nicht vorgelesen, spielt jeder Effekt ab, sobald er fertig ist.
 
 ### Textfilter und Emotionsanweisungen
 
-Diese Filter gelten für die manuelle und die automatische Wiedergabe, einschließlich Game-Erzählung und Sprechererkennung in Roleplay. Codeblöcke werden standardmäßig übersprungen. Die anderen beiden Filter sind anfangs aus.
+Diese Filter gelten für die manuelle und die automatische Wiedergabe, einschließlich Game-Erzählung und Sprechererkennung in Roleplay. Codeblöcke, Emojis und Sticker werden standardmäßig übersprungen. Die anderen beiden Filter sind anfangs aus.
 
 - **Skip text inside HTML and custom tags** (Text in HTML- und eigenen Tags überspringen): entfernt den eingeschlossenen Text, etwa einen verborgenen Block `<simulation>...</simulation>`. Sprecher-Tags für die Stimmenwahl bleiben erhalten.
 - **Skip fenced code blocks** (abgegrenzte Codeblöcke überspringen).
 - **Skip text inside square brackets** (Text in eckigen Klammern überspringen).
+- **Skip emojis and stickers**: lässt Emojis, Emoji-Codes wie `:wave:` und Sticker aus. Eine Nachricht nur mit Emojis oder Stickern wird nicht vorgelesen.
 
 Schalte **Roleplay speaker extractor** (Sprechererkennung in Roleplay) ein, damit **Enable emotion indicators** (Emotionshinweise aktivieren) erscheint. Damit kommen Sprechanweisungen hinzu, ohne dass sich der Wortlaut der Dialoge ändert. Sind die Emotionshinweise eingeschaltet, geht Text in eckigen Klammern an den Sprachdienst, auch wenn **Skip text inside square brackets** eingeschaltet ist. Das kann auch Notizen einschließen. Sollen Notizen in Klammern nicht vorgelesen werden, schalte die Emotionshinweise aus und lass das Überspringen eingeschaltet. Anweisungen wie `[Low, steady voice, restrained urgency]` bleiben vollständig, wenn eine lange Zeile aufgeteilt wird. Bekannte Sprecher- und Szenenmarkierungen werden weiterhin entfernt. Das Sprachmodell entscheidet, wie es jede Anweisung umsetzt. Ist für die Aufgabe **Stimme (Text to Speech)** ein Modell gewählt und sind **Game narration** und die Emotionshinweise eingeschaltet, können auch Szenen-, Party- und Kampfdialoge im Game Mode Anweisungen enthalten.
 
@@ -186,7 +191,7 @@ Sobald für die Aufgabe **Stimme** ein Modell gewählt ist, erscheint in der Wer
 - Klick auf **Speak**, um die Nachricht vorzulesen. Während das Audio geladen wird, zeigt die Schaltfläche einen Ladezustand.
 - Ist **Sprechererkennung in Roleplay** an, fragt **Sprechen** bei einer Roleplay-Antwort zuerst die Sprechererkennung, wer welche Zeile spricht, sofern die automatische Wiedergabe das noch nicht getan hat. Das ist eine zusätzliche Anfrage; während der Wartezeit zeigt die Schaltfläche den Ladezustand.
 - Ein erneuter Klick während der Wiedergabe stoppt sie. Der Tooltip lautet dann **Stop speaking**.
-- Eine Nachricht ohne lesbaren Text, etwa nur mit einem Bild, zeigt **No dialogue to speak** und bleibt deaktiviert.
+- Eine Nachricht ohne lesbaren Text, etwa nur mit einem Bild oder nur mit Emojis und Stickern bei eingeschaltetem **Skip emojis and stickers**, zeigt **No dialogue to speak** und bleibt deaktiviert. Bei eingeschaltetem **Sprechererkennung in Roleplay** bleibt **Speak** für eine Roleplay-Antwort nur mit Emojis oder Stickern aktiviert, liest aber nichts vor.
 
 Während eine Nachricht gesprochen wird, erscheinen die Schaltflächen **Pause speaking**, **Resume speaking** und **Restart speaking**. Die Schaltfläche mit dem Lautsprechersymbol öffnet den Regler **Line volume** (Zeilenlautstärke) von 0 bis 100 Prozent (Standard 50). Er ist unabhängig vom Mischpult im Game Mode und von der Anruflautstärke in Conversation.
 

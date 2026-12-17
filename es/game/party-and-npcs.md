@@ -129,7 +129,31 @@ Cada NPC de la pestaña **NPCs** muestra un retrato, un nombre y una etiqueta de
 | **Hostile** | Se volvió en tu contra |
 | **Enemy** | Activamente opuesto |
 
-Cada fila de NPC también te permite subir o reemplazar el retrato, generar un retrato con IA (si la generación de imágenes está activada) y quitar el NPC del diario.
+Cada fila de NPC también te permite subir o reemplazar el retrato, generar un retrato con IA (si la generación de imágenes está activada), definir la apariencia del NPC para las imágenes y quitar el NPC del diario.
+
+### Definir cómo se ve un NPC en las imágenes
+
+Los retratos y las ilustraciones de escena dibujan al NPC a partir de lo que la historia ha contado sobre él, por lo que un NPC recurrente puede verse distinto de una imagen a otra. Escribe su apariencia para mantenerla igual.
+
+1. En la pestaña **NPCs**, haz clic o toca **Edit image appearance** (Editar apariencia de imagen), el botón de paleta de la fila del NPC.
+2. En **Image appearance** (Apariencia de imagen), describe su aspecto: cabello, ojos, rostro, complexión y ropa habitual.
+3. Haz clic o toca **Guardar**.
+
+La apariencia se muestra en la fila del NPC. Los nuevos retratos e ilustraciones de escena con ese NPC la usan en lugar de su descripción, y la historia nunca la cambia. Un retrato que ya tengas se conserva hasta que generes otro. Para volver a la descripción, borra el texto y guarda.
+
+Cuando un NPC tiene el mismo nombre que una de tus tarjetas de personaje, las ilustraciones de escena usan la apariencia de la tarjeta hasta que escribas una aquí.
+
+### Voces de los NPC
+
+Cuando texto a voz está activado, cada fila de NPC muestra **Voice:** (Voz:) y la voz con la que habla ese NPC. **Automatic** (Automática) es la voz que le asigna Game Mode: la de un personaje con el mismo nombre, una de **Random NPC voices** o tu voz predeterminada. Consulta [Configuración de texto a voz (TTS)](../media/tts-setup.md#random-npc-voices-game-mode-only).
+
+1. Selecciona **Voice:** debajo del NPC.
+2. Elige una voz de la lista. Se guarda al instante y lee las líneas del NPC en la narración y el combate, solo en esta partida.
+3. Selecciona **Vista previa** para escucharla.
+
+Para volver, selecciona **Use automatic voice** (Usar voz automática).
+
+La voz elegida pertenece al modelo de voz en el que se eligió. Si eliges otro modelo para la tarea **Voz**, el NPC habla con la voz automática y la fila dice **The picked voice belongs to another voice model, so the automatic voice plays.** (La voz elegida pertenece a otro modelo de voz, así que se reproduce la voz automática). Elige una voz de nuevo o vuelve al modelo anterior.
 
 ## Modos de Game Master
 

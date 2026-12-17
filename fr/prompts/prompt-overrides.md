@@ -14,7 +14,7 @@ Les gabarits d'image et de vidéo se trouvent à deux endroits :
 
 | Où | Gabarits concernés |
 | --- | --- |
-| **Bibliothèque → Configurations de chat → Réglages des images → Prompts** | Selfies en mode Conversation, portraits de PNJ (personnages non-joueurs) de Game Mode, illustrations de scène, prompts de storyboard, illustrations des lieux de Maps, le gabarit **Noodle Post Image**, et d'autres générateurs d'images. |
+| **Bibliothèque → Configurations de chat → Réglages des images → Prompts** | Selfies en mode Conversation, portraits de PNJ (personnages non-joueurs) de Game Mode, illustrations de scène, prompts de storyboard, illustrations des lieux de Maps, le gabarit **Noodle Post Image**, les images **Générer avec l'IA** des éditeurs et d'autres générateurs d'images. |
 | **Paramètres → Médias → Remplacements de prompt** (**Remplacements de prompt pour la génération de vidéos**) | Vidéos de scène de Game Mode et de la galerie, messages vidéo en mode Conversation, clips de personnage des appels en mode Conversation, portraits d'expression animés. Tant que l'agent Illustrator n'est pas installé, l'onglet **Médias** propose seulement de le télécharger. |
 
 ## Modifier un gabarit
@@ -43,6 +43,25 @@ Désactive **Apply this override** (appliquer ce remplacement), sous l'aperçu. 
 ## Revenir au gabarit intégré
 
 Clique sur **Reset to Default** (rétablir la valeur par défaut). Si un remplacement est enregistré, Marinara te demande de confirmer. La pastille revient à **Default**.
+
+## Modèles des boutons Générer avec l'IA des éditeurs
+
+Les boutons **Générer avec l'IA** des éditeurs de personnage, de persona, de garde-robe, de sprite et de lorebook utilisent chacun un modèle dans **Modèles de prompts d'image** :
+
+| Bouton | Modèle |
+| --- | --- |
+| Avatar → **Générer avec l'IA** | **Character Avatar Portrait** |
+| **Garde-robe** → **Images** d'un élément → **Générer avec l'IA** | **Wardrobe Outfit Picture** |
+| **Fiche de personnage** → **Générer avec l'IA**, ou **Galerie** → **Générer avec l'IA** → **Fiche de personnage** | **Character Reference Sheet** |
+| **Galerie** → **Générer avec l'IA** → **Arrière-plan** | **Character Gallery Background** |
+| **Galerie** → **Générer avec l'IA** → **Planche de stickers** | **Character Sticker Sheet** |
+| **Galerie** → **Générer avec l'IA** → **Planche d'emojis** | **Character Emoji Sheet** |
+| Éditeur de lorebook → couverture → **Générer avec l'IA** | **Lorebook Cover** |
+| **Sprites** → **Corps entier** → **Générer les sprites** | **Full-Body Sprite Framing**, ajouté après le modèle de sprite en pied |
+
+**Character Avatar Portrait** et **Wardrobe Outfit Picture** sont le prompt d'image auquel sont ajoutés les tags de ton profil de style. `${appearance}` est l'apparence dans la fenêtre **Générer avec l'IA**. Pour un élément de garde-robe, c'est le personnage portant cet élément. Elle n'est envoyée que là où ton modèle contient `${appearance}`. Le texte intégré dépend de la **Grammaire du prompt** de ton profil de style d'image. Avec **Langage naturel** ou **Hybride**, et avec le profil de style **Désactivé**, c'est une phrase. Avec **Tags** ou **Tags Danbooru**, ce sont des tags. Quand le profil a déjà ses propres tags d'avatar, le texte d'avatar intégré se limite à `${appearance}`. Un modèle enregistré est envoyé tel que tu l'as écrit, quelle que soit la grammaire. Les tags déjà ajoutés par ton profil de style, comme `upper body`, ne sont pas envoyés deux fois. Voir [Profils de style d'image](../media/style-profiles.md).
+
+**Full-Body Sprite Framing** peut être enregistré vide. Un cadrage vide n'ajoute rien après le prompt de sprite. Les tags négatifs du corps entier, comme `cropped legs`, restent.
 
 ## Guides associés
 

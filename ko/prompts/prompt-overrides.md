@@ -14,7 +14,7 @@ Prompt Overrides는 채팅 모델에 보내는 프롬프트를 바꾸지 않습�
 
 | 위치 | 다루는 템플릿 |
 | --- | --- |
-| **Library → Chat setups → Image settings → Prompts**(라이브러리 → 채팅 구성 → 이미지 설정 → 프롬프트) | Conversation(대화)의 셀카, Game의 NPC 초상화, 장면 그림, 스토리보드 프롬프트, Maps의 장소 그림, **Noodle Post Image** 템플릿, 그 밖의 이미지 빌더. |
+| **Library → Chat setups → Image settings → Prompts**(라이브러리 → 채팅 구성 → 이미지 설정 → 프롬프트) | Conversation(대화)의 셀카, Game의 NPC 초상화, 장면 그림, 스토리보드 프롬프트, Maps의 장소 그림, **Noodle Post Image** 템플릿, 편집기의 **Generate with AI**(AI로 생성) 그림, 그 밖의 이미지 빌더. |
 | **Settings → Media → Prompt overrides**(설정 → 미디어 → 프롬프트 재정의)(**Video generation prompt overrides**(동영상 생성 프롬프트 재정의)) | Game과 Gallery(갤러리)의 장면 동영상, Conversation 동영상 메시지, Conversation의 Call(통화) 캐릭터 클립, 움직이는 Expression(표정) 초상화. Illustrator 에이전트를 설치하기 전에는 **Media** 탭에 다운로드 안내만 표시됩니다. |
 
 ## 템플릿 고치기
@@ -43,6 +43,25 @@ Prompt Overrides는 채팅 모델에 보내는 프롬프트를 바꾸지 않습�
 ## 내장 템플릿으로 되돌리기
 
 **Reset to Default**(기본값으로 초기화)를 클릭하세요. 재정의가 저장되어 있으면 Marinara가 확인을 요청합니다. 상태 표시는 **Default**로 돌아갑니다.
+
+## 편집기의 Generate with AI 버튼용 템플릿
+
+캐릭터, Persona, 옷장, 스프라이트, 로어북 편집기의 **Generate with AI** 버튼은 각각 **Image prompt templates**(이미지 프롬프트 템플릿)의 템플릿을 사용합니다.
+
+| 버튼 | 템플릿 |
+| --- | --- |
+| 아바타 → **Generate with AI** | **Character Avatar Portrait**(캐릭터 아바타 초상화) |
+| **Wardrobe**(옷장) → 항목의 **Images**(이미지) → **Generate with AI** | **Wardrobe Outfit Picture**(옷장 의상 그림) |
+| **Character Sheet**(캐릭터 시트) → **Generate with AI**, 또는 **Gallery**(갤러리) → **Generate with AI** → **Character sheet**(캐릭터 시트) | **Character Reference Sheet**(캐릭터 참조 시트) |
+| **Gallery** → **Generate with AI** → **Background**(배경) | **Character Gallery Background**(캐릭터 갤러리 배경) |
+| **Gallery** → **Generate with AI** → **Sticker sheet**(스티커 시트) | **Character Sticker Sheet**(캐릭터 스티커 시트) |
+| **Gallery** → **Generate with AI** → **Emoji sheet**(이모지 시트) | **Character Emoji Sheet**(캐릭터 이모지 시트) |
+| 로어북 편집기 → 표지 → **Generate with AI** | **Lorebook Cover**(로어북 표지) |
+| **Sprites**(스프라이트) → **Full-body**(전신) → **Generate Sprites**(스프라이트 생성) | **Full-Body Sprite Framing**(전신 스프라이트 구도), 전신 스프라이트 템플릿 뒤에 추가 |
+
+**Character Avatar Portrait**와 **Wardrobe Outfit Picture**는 스타일 프로필의 태그가 추가되는 그림 프롬프트입니다. `${appearance}`는 **Generate with AI** 대화 상자의 외형입니다. 옷장 항목에서는 해당 의상을 입은 캐릭터의 모습입니다. 템플릿에 `${appearance}`가 있는 위치에만 전송됩니다. 내장 텍스트는 이미지 스타일 프로필의 **Prompt grammar**(프롬프트 문법)에 따라 달라집니다. **Natural language**(자연어), **Hybrid**(혼합) 또는 **Off**(꺼짐) 스타일 프로필에서는 문장입니다. **Tags**(태그)나 **Danbooru tags**(Danbooru 태그)에서는 태그입니다. 프로필에 자체 아바타 태그가 있으면 내장 아바타 텍스트는 `${appearance}`뿐입니다. 저장한 템플릿은 문법과 관계없이 작성한 그대로 전송됩니다. `upper body`처럼 스타일 프로필이 이미 추가하는 태그는 두 번 전송하지 않습니다. [이미지 스타일 프로필](../media/style-profiles.md)을 참고하세요.
+
+**Full-Body Sprite Framing**은 비워서 저장할 수 있습니다. 비어 있으면 스프라이트 프롬프트 뒤에 아무것도 추가하지 않습니다. `cropped legs` 같은 전신 네거티브 태그는 유지됩니다.
 
 ## 관련 가이드
 

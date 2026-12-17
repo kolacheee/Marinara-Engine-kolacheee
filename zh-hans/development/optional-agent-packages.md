@@ -19,6 +19,8 @@ Marinara Engine 的基础发行版不编译、也不附带任何可选的智能�
 
 包面向的是带版本号的 Marinara 能力 API，不允许从引擎导入私有源码路径。
 
+客户端入口点受 Engine 页面的内容安全策略约束：允许编译和运行 WebAssembly，但禁止 `eval()` 和 `new Function()`。使用 WebAssembly 的包需要声明 Capability API 1.861，因为旧版 Engine 不允许它。
+
 客户端的能力组件通过自身的 `lang`、`dir` 属性和 `capabilityProps.localization` 对象拿到 Engine 当前选中的界面语言。包自带的界面维护自己的语言文件，缺失时回退到包内的英文；Engine 不翻译包的提示词，也不翻译包自己写死的机器可读值。切换语言时复用现有的 `marinara-capability-props` 事件，已安装的界面无需重启 Engine 就能重新渲染。
 
 ### 共享的连接选择器
@@ -65,7 +67,7 @@ globalThis.__MARINARA_HOST__ = {
 | `capabilityApi` | Engine 的 `supportedCapabilityApi`，例如 `{ major: 1, minor: 341 }`。 |
 | `stores` | 实时的 zustand store：`ui`、`chat`、`agent`、`sidecar`、`dialog`、`gallery`、`encounter`、`gameState` 和 `backfill`。`chat` 包含待处理空间过渡的状态切片。 |
 | `services.tts` | `lib/tts-service.ts` 模块（`ttsService`、`playWhenAvailable` 等）。 |
-| `services.audio` | 从 Capability API 1.381 起提供的 `lib/audio-service.ts` 模块：独立的音乐/音效播放器、共享素材清单和默认音乐选择。见[包音频](#package-audio)。 |
+| `services.audio` | 从 Capability API 1.381 起提供的 `lib/audio-service.ts` 模块：独立的音乐/音效播放器、共享素材清单和默认音乐选择；从 1.857 起，还可注册包提供的音乐源。见[包音频](#package-audio)。 |
 | `services.dialogs` | `lib/app-dialogs.ts` 模块（`showAlertDialog`、`showConfirmDialog`、`showPromptDialog`、`showChoiceDialog`）。 |
 | `services.imageDownloads` | 从 Capability API 1.385 起提供图库现有的 `downloadUrlToDevice`、`shouldUseIosImageShare`、`prepareImageSave` 和 `savePreparedImageToDevice` 辅助函数。 |
 | `modules` | 库模块，以裸模块说明符为键（见下文）。 |
@@ -83,8 +85,9 @@ globalThis.__MARINARA_HOST__ = {
 | `components.PickerField`, `components.PickerListField`, `components.PickerListWindow` | 从 Capability API 1.848 起，`LorebookPickerField` / `LorebookListField` 底层的通用搜索选择器，适用于任何按文件夹组织或自定义的项目列表。 |
 | `components.FloatingWindow` | 从 Capability API 1.848 起，Engine 的共享浮动窗口（`id`、`title`、`closeLabel`、`getDefaultLayout`、`children`），支持移动、调整大小、固定、锁定、最小化为气泡和弹出。 |
 | `components.HelpTooltip` | 从 Capability API 1.851 起，Engine 的 `?` 帮助图标（`text`，以及可选的 `label`、`ariaLabel`、`side`、`wide`、`icon`）。悬停或点按显示帮助；同一时间只打开一个。 |
+| `components.ContextMenu` | 从 Capability API 1.859 起，Engine 的共享右键菜单（`x`、`y`、`items`、`onClose`，以及可选的 `align`、`side`、`autoFocus`、`destructiveTone`、`zIndex`、`catchOutside`、`targetDocument`）。保持在视口内，支持 `dividerBefore` 分区分隔线、键盘导航和移动端底部浮层布局。 |
 | `data.emojiCatalog` | `lib/emoji-catalog.generated.ts` 模块。 |
-| `api` | `lib/api-client.ts` 模块（`api`、`ApiError`、`getApiErrorMessage` 等）。 |
+| `api` | `lib/api-client.ts` 模块（`api`、`ApiError`、`getApiErrorMessage` 等）。回合制游戏走棋或认输保存结果后，其 `api.post` 也会刷新聊天消息。 |
 
 包只有先检查过某个成员，才会读取它，例如 `const host = globalThis.__MARINARA_HOST__; if (host?.version === 1 && typeof host.stores?.ui?.getState === "function")`。
 下载图片时，使用 `shouldUseIosImageShare()` 遵循图库的平台策略。在 iPhone 上，先在用户执行保存手势之前用 `prepareImageSave(url, filename)` 准备图片，再从该手势直接调用 `savePreparedImageToDevice(prepared)`。取消分享时不会显示错误；分享失败也不会改用 WebKit 下载预览。其他平台使用 `downloadUrlToDevice`。即使 Engine 服务器在 Docker 中运行，这些函数也会把图片保存到客户端设备。
@@ -1100,6 +1103,13 @@ const cacheRead = result.usage?.cachedPromptTokens ?? 0;
 `__MARINARA_HOST__.components.HelpTooltip` 是 Engine 的共享 `?` 帮助图标：传入 `text`（以及可选的 `label`、`ariaLabel`、`side`、`wide` 或 `icon: "info"`）。悬停或点按时显示，打开一个就会关闭其他已打开的帮助。
 使用前检查它是否存在；不需要权限。
 
+### Capability API 1.859：右键上下文菜单
+
+`__MARINARA_HOST__.components.ContextMenu` 是 Engine 按坐标定位的共享右键菜单：传入 `x`、`y`、
+`items`（每项为 `{ label, onSelect, icon?, disabled?, destructive?, hint?, checked?, toggle?, dividerBefore? }`）和
+`onClose`，还可传入 `align`、`side`、`autoFocus`、`destructiveTone`、`zIndex`、`catchOutside` 或用于弹出窗口的 `targetDocument`。
+使用前检测是否支持；不需要权限。
+
 ### Capability API 1.850：运行时世界书放置与分组
 
 `api.registerLorebookProvider(handler, { timeoutMs })` 允许包返回世界书条目，由 Engine 放置。选项参数可省略。它需要 `prompt-context` 和 `chat-read` 权限（处理函数会通过 `scanMessages` 收到消息文本），还需要通过 `registerLorebookClaims` 声明接管当前聊天的世界书。使用前检查这个可选方法是否存在，或者在包必需此方法时声明 Capability API 1.850。注册会返回清理函数；停用时会移除提供器，并拒绝来自已结束激活周期的注册。
@@ -1319,6 +1329,17 @@ if (item) {
 1.838 之前，`data` 是扁平的用户角色行（`data.appearance`、以 JSON 文本保存的 `data.tags`）。读取时兼容两种结构，优先使用记录字段和 `data.extensions.<key>`，这样同一个包版本就能在新旧 Engine 上运行。写入（`createPersona`、`updatePersona`）接受的字段与之前相同。
 
 <a id="capability-api-1835-prepare-voice-clips-ahead"></a>
+
+### Capability API 1.858：按 Speak 的方式清理语音文本
+
+`services.tts.ttsService.cleanSpeechText(text)` 按用户保存的文本转语音设置清理一行文字，返回应朗读的内容。Speak 和自动播放对每一行使用同样的清理流程。因此，用 `speak` 或 `speakSequence` 朗读自己文本的包会跳过用户选择忽略的括号文字、标签内容和代码块等，并移除 Markdown 和场景标签。没有可朗读内容时返回 `""`，应跳过该行。
+
+- 它是同步方法，读取 Speak 已加载的设置，不调用服务器。设置尚未加载时使用默认值。
+- 结果是供合成使用的单行纯文本。界面仍显示原文。
+- 它只清理文本，不为 **仅朗读对话** 提取对白，也不拆分说话者或选择语音；这些由 Speak 另行处理。开启 **仅朗读对话** 后，`cleanSpeechText('She walks. "Hello."')` 仍会返回旁白，因此朗读旁白的包要自行决定是否跳过。
+- 将清理后的文本同时传给 `prepareAudio` 和之后的 `speak` 或 `speakSequence`。缓存只按 `cacheKey` 查找片段，因此从原始文本准备的片段会代替清理后的文本播放。
+
+不需要权限。旧版 Engine 没有此方法，因此应检查 `typeof ttsService.cleanSpeechText === "function"`，并保留自己的清理逻辑作为回退。只有包缺少它就无法工作时，才声明 1.858。
 
 ### Capability API 1.835：提前准备语音片段
 
@@ -1734,10 +1755,14 @@ Engine 用 `view="widget"` 挂载包的客户端元素。除常见的 `packageId
 
 要在文本播放前生成语音片段，见 [Capability API 1.835](#capability-api-1835-prepare-voice-clips-ahead)。
 
+要在朗读前按 Speak 的方式清理文本，见 [Capability API 1.858](#capability-api-1858-clean-speech-text-the-way-speak-does)。
+
 - `createPlayer()` 返回独立的播放器，具有 `unlock()`、`playMusic(tag, assets?)`、`stopMusic(immediate?)`、`playSfx(tag, assets?, loopCount?)`、`setVolumes({ music, sfx })`、`setMuted(boolean)` 和 `dispose()`。音量范围是 0 到 1。`assets` 是以标签为键的记录，条目格式为 `{ path: string, url?: string }`；路径使用现有的 Game 素材服务器，`url` 则可指向包自己的素材。播放复用 Engine 的交叉淡化、自动播放重试和音效池。开始播放音频时，在用户操作中直接调用 `unlock()`；浏览器的自动播放规则仍然适用。
 - 为已挂载的包界面保留一个播放器，卸载时调用 `dispose()`。这会永久停止该播放器的音频，释放其上下文和手势监听器，并使之后的调用不再生效。它不会停止 Game 或另一个包的播放器。界面重新挂载时，创建新播放器。
 - `getAssetManifest()` 通过 Engine API 客户端获取 `/api/game-assets/manifest`，返回 `{ scannedAt, count, assets, byCategory }`。每个素材包含 `tag`、`category`、`subcategory`、`name`、`path` 和 `ext`。将 `manifest.assets` 传给播放方法；需要时在添加生成素材后重新获取。
 - `selectDefaultMusic(cue, manifest, { currentTag?, genre? }?)` 返回已有的音乐标签，或 `null`。情境包括 `home`、`combat`、`boss`、`happy`、`tense`、`sad` 和 `bond`。它复用 Game 音乐评分器，只使用按状态组织的音乐库；另一个 Game 的区域/等级曲目和生成的包情境曲目不参与选择。传入当前标签，让合适的音乐保持稳定。情境改变时再选，不要在音量变化时重新选择。自带的不同情境可能共用曲目：这个辅助函数不生成音乐，也不保证每种情绪都有独立曲目。
+
+从 Capability API **1.857** 起，`registerMusicSource(packageId, source)` 可让包自己担任音乐播放器，而不只是播放片段。Engine 在音乐源选择器中将其列为 `package:<id>`，其中 `<id>` 也是 Music DJ 智能体设置中该包的 Music DJ 提示词模板名称。Music DJ 不使用 Spotify 或 YouTube 工具，而是把每个 `local_music_control` 意图交给 `source.play(intent)`；在 Game Mode 中，每当场景变化，Engine 就调用 `source.setScene({ state, tier })`。源的结构为 `{ id, label, play(intent), stop() }`，另有可选的 `setVolume(v)`、`setMuted(m)`、`setActive(active, chatId?)` 和 `setScene(scene)`。包维护音频和播放器状态；Engine 只显示共享迷你播放器并转发用户的选择。`registerMusicSource` 返回注销函数；同一个包再次注册相同 id 会替换原来的源，其他包注册该 id 则会被拒绝。用户关闭播放器或选择其他源时，Engine 先调用 `setActive(false)`，再调用 `stop()`。源方法抛出的错误只记录日志，不再向上传递。兼容旧版 Engine 时，应检测该函数是否存在。
 
 对于 Engine 返回的生成结果 `{ tag, path }`，可用 `player.playMusic(tag, { [tag]: { path } })` 播放。生成和服务商选择保留在服务端；包不能自行重复向服务商发请求，也不能访问保存的凭据。按需启用的生成音乐和音效应使用 Engine 的生成端点，并为每个包的世界和情境保留独立的生成上下文键。生成曲目失败或不可用时，可以回退到 `selectDefaultMusic`。
 

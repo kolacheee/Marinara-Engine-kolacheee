@@ -35,7 +35,7 @@
 
 変数を持つプリセットをチャットに割り当てると、**Configure preset variables**(プリセットの変数を設定)ウィンドウが開きます。ウィンドウには「This preset has configurable variables. Select option(s) for each to customize your experience.」と表示されます。
 
-各変数には、質問文、`{{tone}}`のようなトークン、該当する場合はバッジ(**Boolean toggle**、**Multi-select**、**Random pick**)が表示されます。
+各変数には、質問文、`{{tone}}`のようなトークン、該当する場合はバッジ(**Boolean toggle**、**Multi-select**、**Random pick**)が表示されます。コンピューターでは、プリセットに変数が複数あると、変数を2列で表示できる幅でウィンドウが開きます。端や角をドラッグしてサイズを変更できます。次回もそのサイズで開きます。
 
 1. 変数ごとに値を選びます。
 2. **Confirm choices**(選択を確定)をクリックします。

@@ -122,6 +122,8 @@ Une tâche, c'est quelque chose qu'un modèle fait pour toi. Pour les voir toute
 
 La page les classe dans **Modèle principal**, **Modèle propre** (les tâches qui ont leur propre modèle), **Suit une autre tâche** (la plupart utilisent Principal) et **Désactivé ou non configuré**. Une tâche n'a besoin de son propre modèle que si elle doit utiliser autre chose que Principal.
 
+Outre Main, Agents et les tâches multimédias, la page propose **Lecture d'images** et **Emploi du temps**. **Emploi du temps** est le modèle qui écrit les emplois du temps des personnages (voir [Emplois du temps](../conversation/schedules.md)) ; sans modèle défini, il suit celui du chat, puis Main.
+
 Pour changer le modèle d'une tâche, clique dessus sur la page **Tâches**. La fenêtre **Modèle pour** cette tâche s'ouvre. Pour **Décision** et **Embeddings**, voir aussi [Modèles de décision](decision-models.md) et [Fournisseurs d'IA pris en charge](providers-reference.md#embeddings). **Dictée** ouvre la configuration de la reconnaissance vocale.
 
 Dans **Model for** :

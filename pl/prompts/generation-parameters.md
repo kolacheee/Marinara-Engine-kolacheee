@@ -75,7 +75,7 @@ Wiersz **Obowiązuje** ("Obowiązuje: 0,95 · z presetu") odzwierciedla to, co r
 
 ## Wartości domyślne
 
-To wartości, które pokazuje edytor, a nie zawsze te, które są wysyłane. Bez presetu generowanie zaczyna się od 4096 tokenów odpowiedzi, przed nadpisaniami modelu i czatu. Aktywna scena może użyć 8192. Wiersz **Obowiązuje** pokazuje wynikową wartość. Kolumna "Wysyłane" poniżej dotyczy konta bez zapisanych wartości domyślnych (zobacz [Przełącznik Send](#the-send-switch)).
+To wartości, które pokazuje edytor, a nie zawsze te, które są wysyłane. Bez presetu generowanie zaczyna się od 4096 tokenów odpowiedzi, przed nadpisaniami modelu i czatu. Wiersz **Obowiązuje** pokazuje wynikową wartość. Kolumna "Wysyłane" poniżej dotyczy konta bez zapisanych wartości domyślnych (zobacz [Przełącznik Send](#the-send-switch)).
 
 | Parametr | Wartość początkowa | Wysyłane |
 | --- | --- | --- |
@@ -145,9 +145,11 @@ Dotyczy wszystkich miejsc przycinania:
 - **Maks. wiadomości** w Chat History presetu.
 - Podsumowanych wiadomości przy **Hide summarised messages**. Krokiem jest wtedy podsumowanie: opuszczają historię tylko po zapisie nowego, gdy i tak zmienia się Past Events; pomiędzy początek jest stały.
 
-Koszt: tuż po kroku AI widzi do tylu mniej starych wiadomości, niż zmieściłoby się. Advanced Memory Recall dobiera historię scenami i ukrywa to ustawienie.
+Koszt: tuż po kroku AI widzi do tylu mniej starych wiadomości, niż zmieściłoby się. Krok większy niż połowa wartości **Ogranicz wiadomości w kontekście** liczy się jako połowa limitu, więc nigdy nie pozostawia tylko kilku wiadomości. Advanced Memory Recall dobiera historię scenami i ukrywa to ustawienie.
 
-Gdy automatyczne podsumowania ukrywają podsumowane wiadomości, ustaw **Ogranicz wiadomości w kontekście** co najmniej na liczbę wiadomości zachowywanych po podsumowaniu, plus dwukrotność wartości **Co** w ustawieniach podsumowania (liczy twoje wiadomości, więc łącznie jest ich około dwa razy więcej), plus krok usuwania. Dla wartości 10, 5 i 10 daje to 30. Niższy limit usuwa wiadomości między podsumowaniami, a każde usunięcie wymaga ponownego zapisania historii w pamięci podręcznej. Sekcja **Parametry zaawansowane** pokazuje wymaganą liczbę, gdy limit jest od niej niższy.
+Gdy automatyczne podsumowania ukrywają podsumowane wiadomości, ustaw **Ogranicz wiadomości w kontekście** co najmniej na sumę: **Końcówka ostatnich wiadomości**, wartość **Co** podsumowania, dwie wiadomości na każdą odpowiedź w **Czytaj wstecz**, jedna na wiadomość, na którą pada odpowiedź, oraz krok. Dla końcówki 10, Co 5, Czytaj wstecz 1 i kroku 10 daje to 28. Niższy limit usuwa wiadomości między podsumowaniami, a każde usunięcie wymaga ponownego zapisania historii w pamięci podręcznej. Sekcja **Parametry zaawansowane** pokazuje wymaganą liczbę, gdy limit jest od niej niższy.
+
+Gdy **Przywoływanie pamięci** jest włączone, wiadomości są zapisywane do przywołania po wyjściu poza limit. Przy włączonych krokach zaczyna się to o jeden krok wcześniej, więc wiadomość usuniętą wcześniej przez krok nadal można przywołać.
 
 ## Pomijaj wcześniejsze rozumowanie
 
@@ -191,10 +193,11 @@ Marinara ustala każdy parametr według tej listy. Późniejsze pozycje nadpisuj
 1. Sekcja **Parameters** presetu albo wbudowane wartości domyślne, gdy nie używasz presetu. Limit odpowiedzi zaczyna się od 4096 tokenów, bo presety nie mogą ustawiać limitów odpowiedzi. W trybie Roleplay nadpisanie presetu ustawione w połączeniu ma pierwszeństwo przed presetem wybranym w czacie.
 2. Sekcja **Domyślne parametry czatu** modelu.
 3. Sekcja **Parametry zaawansowane** tego czatu.
-4. Reguły trybu. Aktywny czat sceny ustawia limit odpowiedzi na 8192, rozumowanie na **Maximum**, a szczegółowość na **High**. Tryb Game używa zapisanych parametrów połączenia i czatu bez wymuszania próbkowania, rozumowania ani minimalnej długości odpowiedzi.
-5. Limity odpowiedzi. Tryb Game stosuje znany limit odpowiedzi modelu, a ustawienie **Maks. liczba tokenów odpowiedzi (górny limit)** połączenia ogranicza żądania w każdym trybie. Dostępny kontekst może dodatkowo zmniejszyć budżet.
+4. Limity odpowiedzi. Tryb Game stosuje znany limit odpowiedzi modelu, a ustawienie **Maks. liczba tokenów odpowiedzi (górny limit)** połączenia ogranicza żądania w każdym trybie. Dostępny kontekst może dodatkowo zmniejszyć budżet.
 
-Wiersz **Obowiązuje** obok parametru pokazuje wartość, która wygrywa, i warstwę, z której pochodzi, na przykład **Obowiązuje: 16384 · ten czat** albo **Obowiązuje: 4096 · limit tokenów wyjściowych**, gdy obowiązuje limit modelu. Wyłączony przełącznik Send pokazuje **nie jest wysyłane**. Gdy połączenie ustawia niższą maksymalną liczbę tokenów odpowiedzi niż pole, wiersz pokazuje **Capped by connection (400)** (ograniczone przez połączenie) z wartością połączenia. Top K, Min P i obie kary ustawione na 0 są pomijane w żądaniu, więc ich wiersz pokazuje **Sent: off (0)** (wysyłanie wyłączone). Usługi nadal mogą wymagać parametrów lub dostosowywać nieobsługiwane wartości. Custom Parameters i dopasowanie do kontekstu mogą zmienić ostateczne żądanie. Zresetowanie parametrów czatu usuwa tylko nadpisanie tego czatu (pozycja 3). Wartość pochodzi wtedy z sekcji **Domyślne parametry czatu** modelu, jeśli są ustawione, a w przeciwnym razie z presetu. Reguły trybu i limity odpowiedzi (pozycje 4 i 5) nadal obowiązują potem.
+Wiersz **Obowiązuje** obok parametru pokazuje wartość, która wygrywa, i warstwę, z której pochodzi, na przykład **Obowiązuje: 16384 · ten czat** albo **Obowiązuje: 4096 · limit tokenów wyjściowych**, gdy obowiązuje limit modelu. Wyłączony przełącznik Send pokazuje **nie jest wysyłane**. Gdy połączenie ustawia niższą maksymalną liczbę tokenów odpowiedzi niż pole, wiersz pokazuje **Capped by connection (400)** (ograniczone przez połączenie) z wartością połączenia. Top K, Min P i obie kary ustawione na 0 są pomijane w żądaniu, więc ich wiersz pokazuje **Sent: off (0)** (wysyłanie wyłączone). Usługi nadal mogą wymagać parametrów lub dostosowywać nieobsługiwane wartości. Custom Parameters i dopasowanie do kontekstu mogą zmienić ostateczne żądanie. Zresetowanie parametrów czatu usuwa tylko nadpisanie tego czatu (pozycja 3). Wartość pochodzi wtedy z sekcji **Domyślne parametry czatu** modelu, jeśli są ustawione, a w przeciwnym razie z presetu. Limity odpowiedzi (pozycja 4) nadal obowiązują potem.
+
+Żaden tryb nie dodaje własnych wartości na końcu. [Scena](../roleplay/scenes.md) podlega tym warstwom jak każdy czat Roleplay. Tryb Game używa zapisanych parametrów połączenia i czatu bez wymuszania próbkowania, rozumowania ani minimalnej długości odpowiedzi.
 
 ## Parametry agentów
 
@@ -209,6 +212,8 @@ W trybie Roleplay ustawienie **Wysiłek rozumowania** czatu i jego przełącznik
 - **Miejsce na myślenie:** gdy połączenie ma zapisany Reasoning Effort albo model to Gemini 4 Argon, Carbon, Hydrogen lub Neon, Marinara dodaje miejsce na myślenie ponad **Max Output Tokens** agenta, w granicach limitu odpowiedzi połączenia, limitu modelu i wolnego kontekstu. Własny endpoint dostaje je nawet wtedy, gdy nie wysyła poziomu.
 
 Zainstalowane pakiety agentów korzystają z tych samych wartości połączenia. Wartość, którą połączenie zapisuje i wysyła, zastępuje tę, o którą prosi pakiet, a wszystko, co nie jest ustawione, zachowuje ustawienie pakietu. **Reasoning Effort** albo **Max Output Tokens** wyłączone w połączeniu nie są wysyłane, nawet jeśli pakiet o nie prosi. Temperature i Verbosity są początkowo wyłączone, więc zostaje własna wartość pakietu.
+
+Planowanie sceny i podsumowanie tworzone przez **Zakończ scenę** tak samo stosują wartości konta. Planowanie zachowuje własny limit 16384 tokenów odpowiedzi, chyba że konto zapisze większy, więc mała zapisana **Maksymalna liczba tokenów wyjściowych** nie skraca planu.
 
 ## Część modeli ignoruje część parametrów
 

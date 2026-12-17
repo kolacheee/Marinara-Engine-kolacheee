@@ -19,6 +19,8 @@ Marinara Engineの基本配布物には、任意のエージェントと機能�
 
 パッケージは、バージョン管理されたMarinaraの機能APIを対象にします。エンジン内部のプライベートなソースパスをインポートしてはいけません。
 
+クライアントのエントリーポイントはEngineページのContent Security Policyに従って実行されます。このポリシーはWebAssemblyのコンパイルと実行を許可しますが、`eval()`と`new Function()`は拒否します。古いEngineはWebAssemblyを拒否するため、これを使うパッケージはCapability API 1.861を宣言します。
+
 クライアント側の機能要素には、Engineが選択しているUIのロケールが`lang`属性と`dir`属性、および
 `capabilityProps.localization`オブジェクトを通じて渡されます。パッケージが持つ画面は独自のロケールファイルを保持し、訳がなければパッケージ側の
 英語にフォールバックします。Engineはパッケージのプロンプトや、パッケージが定義した機械向けの値を翻訳しません。ロケールが変わったときは既存の
@@ -88,7 +90,7 @@ globalThis.__MARINARA_HOST__ = {
 | `capabilityApi` | Engineの`supportedCapabilityApi`。たとえば`{ major: 1, minor: 341 }`です。 |
 | `stores` | 実際に動いているzustandストア`ui`、`chat`、`agent`、`sidecar`、`dialog`、`gallery`、`encounter`、`gameState`、`backfill`。`chat`には保留中の空間遷移のスライスが含まれます。 |
 | `services.tts` | `lib/tts-service.ts`モジュール(`ttsService`、`playWhenAvailable`、...)。 |
-| `services.audio` | Capability API 1.381以降の`lib/audio-service.ts`モジュール。独立した音楽と効果音のプレイヤー、共有アセットマニフェスト、デフォルトの音楽選択を提供します。[パッケージの音声](#package-audio)を参照してください。 |
+| `services.audio` | Capability API 1.381以降の`lib/audio-service.ts`モジュール。独立した音楽と効果音のプレイヤー、共有アセットマニフェスト、デフォルトの音楽選択を提供します。1.857以降では、パッケージが提供する音楽ソースも登録できます。[パッケージの音声](#package-audio)を参照してください。 |
 | `services.dialogs` | `lib/app-dialogs.ts`モジュール(`showAlertDialog`、`showConfirmDialog`、`showPromptDialog`、`showChoiceDialog`)。 |
 | `services.imageDownloads` | Capability API 1.385以降では、ギャラリーの既存の補助関数`downloadUrlToDevice`、`shouldUseIosImageShare`、`prepareImageSave`、`savePreparedImageToDevice`を提供します。 |
 | `modules` | ライブラリーのモジュール。bare specifier(パスを含まないモジュール名)をキーにします(後述)。 |
@@ -106,8 +108,9 @@ globalThis.__MARINARA_HOST__ = {
 | `components.PickerField`, `components.PickerListField`, `components.PickerListWindow` | Capability API 1.848以降で使える、`LorebookPickerField` / `LorebookListField`の基盤となる汎用の検索できる選択UIです。フォルダーに整理された項目や、独自の項目一覧に使えます。 |
 | `components.FloatingWindow` | Capability API 1.848以降で使えるEngineの共通のフローティングウィンドウです(`id`、`title`、`closeLabel`、`getDefaultLayout`、`children`)。移動、サイズ変更、ピン留め、ロック、バブルへの最小化、別ウィンドウへの切り離しに対応しています。 |
 | `components.HelpTooltip` | Capability API 1.851以降で使えるEngineの`?`ヘルプアイコンです(`text`、任意の`label`、`ariaLabel`、`side`、`wide`、`icon`)。ポインターを重ねるかタップするとヘルプを表示します。同時に開くのは1つだけです。 |
+| `components.ContextMenu` | Capability API 1.859以降で使えるEngineの共有右クリックメニューです(`x`、`y`、`items`、`onClose`、任意の`align`、`side`、`autoFocus`、`destructiveTone`、`zIndex`、`catchOutside`、`targetDocument`)。ビューポート内に収まるよう位置を調整し、`dividerBefore`によるセクション区切り、キーボード操作、モバイルのボトムシートレイアウトに対応します。 |
 | `data.emojiCatalog` | `lib/emoji-catalog.generated.ts`モジュール。 |
-| `api` | `lib/api-client.ts`モジュール(`api`、`ApiError`、`getApiErrorMessage`、...)。 |
+| `api` | `lib/api-client.ts`モジュール(`api`、`ApiError`、`getApiErrorMessage`、...)。`api.post`は、ターン制ゲームの手や投了で結果を保存した後に、チャットのメッセージも更新します。 |
 
 パッケージは、メンバーを確認してから読み取ります。たとえば`const host = globalThis.__MARINARA_HOST__; if (host?.version === 1 && typeof host.stores?.ui?.getState === "function")`のようにします。画像のダウンロードには`shouldUseIosImageShare()`を使い、ギャラリーと同じプラットフォーム方針に従います。iPhoneでは保存操作の前に`prepareImageSave(url, filename)`で画像を準備し、その操作から直接`savePreparedImageToDevice(prepared)`を呼び出します。共有のキャンセルはエラー表示を出さずに処理し、共有に失敗してもWebKitのダウンロードプレビューへ切り替えません。他のプラットフォームでは`downloadUrlToDevice`を使います。これらの関数は、EngineサーバーがDockerで動いていてもクライアント端末に保存します。名前空間は増える一方です。新しいメンバーはCapability APIのマイナーバージョンとともに追加され、それを必要とするパッケージはそのマイナーバージョンを要求します。名前空間向けにビルドしたパッケージは、名前空間を追加したCapability APIのバージョンを要求するので、古いEngineはそれをインストールせず、今あるバージョンを使い続けます。それでもメンバーが欠けている場合、パッケージは状態を持つEngineのサービスを、同梱のコピーで代用することはありません。`ui`と`chat`のストアは書き込みをしない読み取り専用のコピーになり、それ以外のメンバーはすべて、その機能には新しいMarinara Engineが必要だと報告します。
 
@@ -1125,6 +1128,13 @@ const cacheRead = result.usage?.cachedPromptTokens ?? 0;
 `__MARINARA_HOST__.components.HelpTooltip`はEngine共通の`?`ヘルプアイコンです。`text`を渡してください(任意で`label`、`ariaLabel`、`side`、`wide`、`icon: "info"`も渡せます)。ポインターを重ねるかタップすると表示され、1つ開くとほかのヘルプは閉じます。
 利用可能かどうかを確認してください。権限は必要ありません。
 
+### Capability API 1.859: 右クリックのコンテキストメニュー
+
+`__MARINARA_HOST__.components.ContextMenu`は、指定した座標に開くEngineの共有右クリックメニューです。`x`、`y`、
+`items`(各項目は`{ label, onSelect, icon?, disabled?, destructive?, hint?, checked?, toggle?, dividerBefore? }`)、
+`onClose`を渡します。任意で`align`、`side`、`autoFocus`、`destructiveTone`、`zIndex`、`catchOutside`や、別ウィンドウ用の`targetDocument`も指定できます。
+利用できるか確認してから使ってください。権限は不要です。
+
 ### Capability API 1.850: 実行時のロアブックの配置とグループ化
 
 `api.registerLorebookProvider(handler, { timeoutMs })`を使うと、パッケージはEngineが配置するロアブックエントリーを返せます。オプション引数は省略できます。
@@ -1365,6 +1375,17 @@ if (item) {
 - `data.avatarPath`はレコードの`avatarPath`のコピーなので、フラットな行をまだ読み取るパッケージでも実際のポートレートのパスを取得できます。これは互換性のためのコピーで、カードの一部ではありません。`avatarPath`はレコードから読み取ってください。
 
 1.838より前では、`data`はフラットなペルソナの行でした(`data.appearance`、JSONテキストの`data.tags`)。1つのパッケージバージョンを新旧のEngineで使えるよう、レコードのフィールドと`data.extensions.<key>`を優先しつつ、両方の構造を読み取ってください。書き込み(`createPersona`、`updatePersona`)は、これまでと同じフィールドを受け取ります。
+
+### Capability API 1.858: Speakと同じ方法で読み上げテキストを整える
+
+`services.tts.ttsService.cleanSpeechText(text)`は、保存された読み上げ設定に従って整えた、実際に読み上げるテキストを返します。Speakと自動再生もすべての行に同じ処理を使うため、`speak`や`speakSequence`で独自の行を読み上げるパッケージも、括弧内のテキスト、タグの内容、コードブロックなど、設定で除外した部分を飛ばし、Markdownやシーンタグを取り除けます。読む内容が残らない場合は`""`を返すため、その行は飛ばしてください。
+
+- 同期処理です。Speakが読み込み済みの設定を参照し、サーバーは呼び出しません。読み込みが終わるまではデフォルト設定を使います。
+- 合成用の、1行のプレーンテキストを返します。画面には元のテキストを表示し続けてください。
+- テキストを整えるだけです。**セリフだけを読み上げる**のためのセリフ抽出、返信の話者別分割、声の選択は行いません。Speakが別に行います。**セリフだけを読み上げる**がオンでも、`cleanSpeechText('She walks. "Hello."')`はナレーションを返すため、ナレーションを読むパッケージ自身が除外するかを決めます。
+- 整えたテキストを、`prepareAudio`と、その後の`speak`または`speakSequence`の両方に渡してください。キャッシュは`cacheKey`だけでクリップを探すため、元のテキストで準備したクリップがあると、整えた行の代わりに再生されます。
+
+権限は不要です。古いEngineにはこのメソッドがないため、`typeof ttsService.cleanSpeechText === "function"`を確認し、フォールバックとして独自の整形処理を残してください。1.858を宣言するのは、この機能なしではパッケージが動作しない場合だけにしてください。
 
 ### Capability API 1.835: 音声クリップを事前に準備する
 
@@ -1788,6 +1809,8 @@ Capability API **1.381**以降では、`__MARINARA_HOST__.services.audio`がEngi
 
 セリフを再生する前に音声クリップを作る方法は、[Capability API 1.835](#capability-api-1835-prepare-voice-clips-ahead)を参照してください。
 
+読み上げる前にSpeakと同じ方法でテキストを整えるには、[Capability API 1.858](#capability-api-1858-clean-speech-text-the-way-speak-does)を参照してください。
+
 - `createPlayer()`は、`unlock()`、`playMusic(tag, assets?)`、
   `stopMusic(immediate?)`、`playSfx(tag, assets?, loopCount?)`、`setVolumes({ music, sfx })`、
   `setMuted(boolean)`、`dispose()`を持つ独立したプレイヤーを返します。音量は0から1です。`assets`はタグをキーとするレコードで、
@@ -1806,6 +1829,19 @@ Capability API **1.381**以降では、`__MARINARA_HOST__.services.audio`がEngi
   除外されます。合う音楽を維持するには、現在のタグを渡してください。音量が変わったときではなく、キューが
   変わったときに再選択してください。同梱のキューが同じトラックを使うこともあります。このヘルパーは音楽を生成せず、
   雰囲気ごとに別の曲があることも保証しません。
+
+Capability API **1.857**以降では、`registerMusicSource(packageId, source)`によって、パッケージはクリップを再生するだけでなく、音楽プレイヤー自体になれます。
+Engineは音楽ソースの選択欄に`package:<id>`として表示します。`<id>`はMusic DJエージェントの設定にある、そのパッケージのMusic DJプロンプトテンプレートの名前でもあります。
+Music DJはSpotifyやYouTubeのツールなしで動き、各`local_music_control`の意図を`source.play(intent)`に渡します。
+Game Modeでは、シーンが変わるたびにEngineが`source.setScene({ state, tier })`を呼び出します。
+ソースは`{ id, label, play(intent), stop() }`と、任意の
+`setVolume(v)`、`setMuted(m)`、`setActive(active, chatId?)`、`setScene(scene)`で構成します。
+パッケージが音声とプレイヤーの状態を保持し、Engineは共有ミニプレイヤーを表示して選んだ操作を渡すだけです。
+`registerMusicSource`は登録解除関数を返します。同じパッケージから同じIDを再登録すると置き換わり、
+別のパッケージからの登録は拒否されます。プレイヤーをオフにするか別のソースを選ぶと、
+Engineは`setActive(false)`、次に`stop()`を呼び出します。
+ソースのメソッドが投げたエラーは伝播せず、ログに記録します。
+古いEngineでは関数が利用できるか確認してください。
 
 Engineが返した生成結果`{ tag, path }`は、
 `player.playMusic(tag, { [tag]: { path } })`で再生してください。生成とプロバイダー選択はサーバー側にとどめます。パッケージは

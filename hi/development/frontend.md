@@ -65,13 +65,13 @@ Marinara Engine एक AI चैट ऐप है जिसमें Conversatio
 
 ### Zustand स्टोर (क्लाइंट स्टेट)
 
-UI और रनटाइम स्टेट के लिए क्लाइंट `packages/client/src/stores/` में Zustand स्टोर का एक सेट इस्तेमाल करता है। सिर्फ़ `ui.store.ts` ही परसिस्ट होता है। बाकी स्टोर चैट, एजेंट, गेम, लोकल मॉडल रनटाइम, ट्रांसलेशन, डायलॉग और बैकफ़िल की रनटाइम स्टेट रखते हैं।
+UI और रनटाइम स्टेट के लिए क्लाइंट `packages/client/src/stores/` में Zustand स्टोर का एक सेट इस्तेमाल करता है। `ui.store.ts` परसिस्ट होने वाला स्टोर है; `modal-sizes.store.ts` सिर्फ़ साइज़ बदलने वाले डायलॉग के साइज़ अलग स्टोरेज कुंजी में रखता है, ताकि साइज़ बदलने से UI स्नैपशॉट दोबारा न लिखा जाए। बाकी स्टोर चैट, एजेंट, गेम, लोकल मॉडल रनटाइम, ट्रांसलेशन, डायलॉग और बैकफ़िल की रनटाइम स्टेट रखते हैं।
 
-अभी की स्टोर फ़ाइलें ये हैं: `agent.store.ts`, `backfill.store.ts`, `chat-tools-menu.store.ts`, `chat.store.ts`, `combat-screen.store.ts`, `conversation-games.store.ts`, `dialog.store.ts`, `encounter.store.ts`, `floating-window.store.ts`, `gallery.store.ts`, `game-asset.store.ts`, `game-mode.store.ts`, `game-state.store.ts`, `roleplay-sheet.store.ts`, `sidecar.store.ts`, `translation.store.ts`, और `ui.store.ts`। टेबल-गेम के स्टोर उनके डाउनलोड होने वाले पैकेज में चले गए हैं; `conversation-games.store.ts` सिर्फ़ Conversation के गेम पिकर और सेटअप पर नज़र रखता है। `combat-screen.store.ts` यह याद रखता है कि कौन-सी लड़ाई की स्क्रीन और उसका कौन-सा राउंड दिख रहा है, ताकि ऊपर की पट्टी में कॉम्बैट कंट्रोल सिर्फ़ तभी दिखें। `roleplay-sheet.store.ts` याद रखता है कि Roleplay चैट में किस सदस्य की नियमसेट शीट खुली है।
+अभी की स्टोर फ़ाइलें ये हैं: `agent.store.ts`, `backfill.store.ts`, `chat-tools-menu.store.ts`, `chat.store.ts`, `combat-screen.store.ts`, `conversation-games.store.ts`, `dialog.store.ts`, `encounter.store.ts`, `floating-window.store.ts`, `gallery.store.ts`, `game-asset.store.ts`, `game-mode.store.ts`, `game-state.store.ts`, `modal-sizes.store.ts`, `roleplay-sheet.store.ts`, `sidecar.store.ts`, `translation.store.ts`, और `ui.store.ts`। टेबल-गेम के स्टोर उनके डाउनलोड होने वाले पैकेज में चले गए हैं; `conversation-games.store.ts` सिर्फ़ Conversation के गेम पिकर और सेटअप पर नज़र रखता है। `combat-screen.store.ts` यह याद रखता है कि कौन-सी लड़ाई की स्क्रीन और उसका कौन-सा राउंड दिख रहा है, ताकि ऊपर की पट्टी में कॉम्बैट कंट्रोल सिर्फ़ तभी दिखें। `roleplay-sheet.store.ts` याद रखता है कि Roleplay चैट में किस सदस्य की नियमसेट शीट खुली है।
 
 #### `ui.store.ts`: सेटिंग्स और UI क्रोम
 
-यही अकेला परसिस्ट होने वाला स्टोर है (Zustand के `persist` मिडलवेयर के ज़रिए localStorage में)। इसमें रहता है:
+परसिस्ट होने वाला स्टोर (Zustand के `persist` मिडलवेयर के ज़रिए localStorage में); डायलॉग साइज़ (`modal-sizes.store.ts`) के अलावा परसिस्ट होने वाली हर चीज़ यहाँ रहती है। इसमें रहता है:
 
 - थीम: `visualTheme` ("default" या "sillytavern"), `data-theme` की वैल्यू (dark या light), और कस्टम रंग ओवरराइड।
 - अपीयरेंस: `fontSize`, `chatFontSize`, `fontFamily`, कस्टम फ़ॉन्ट, और कर्सर स्टाइल।
@@ -342,7 +342,7 @@ AI Game Master वाला सरफ़ेस। यह चैट फ़ोल�
 
 | कंपोनेंट           | विवरण                                                                  |
 | ------------------ | --------------------------------------------------------------------- |
-| `Modal`            | बेस विंडो, जिसमें बैकड्रॉप क्लिक, Esc कुंजी, खुलने और बंद होने के एनिमेशन हैं |
+| `Modal`            | बेस विंडो, जिसमें बैकड्रॉप क्लिक, Esc कुंजी, खुलने और बंद होने के एनिमेशन हैं। `resizeKey` कंप्यूटर पर किनारों और कोनों से साइज़ बदलने देता है (केंद्र में रखते हुए) और हर कुंजी का साइज़ अपने स्टोर `modal-sizes.store.ts` में याद रखता है |
 | `ColorPicker`      | ठोस रंग या ग्रेडिएंट पिकर, प्रीसेट स्वैच के साथ                        |
 | `ExpandedTextarea` | बड़े टेक्स्ट ब्लॉक एडिट करने के लिए पूरी स्क्रीन वाला पोर्टल ओवरले      |
 | `EmojiPicker`      | सर्च वाला इमोजी पॉपओवर (पोर्टल से रेंडर होता है)                       |
@@ -358,6 +358,33 @@ AI Game Master वाला सरफ़ेस। यह चैट फ़ोल�
 `LibraryToolbar.tsx`, `SegmentedButtons` भी एक्सपोर्ट करता है, जो `|` से बँटा एक लंबा `.mari-chrome-segmented` बटन है। यह डाउनलोड करें / लाइब्रेरी खोलें की जोड़ी और प्रीसेट पैनल के **प्रॉम्प्ट** / **रेजेक्स** / **टूल** / **प्रोफ़ाइल** टैब बनाता है, ताकि हर पैनल की ऊपरी पंक्ति की ऊँचाई एक जैसी रहे। `groupLabel` देने पर पंक्ति टैब का `role="group"` बन जाती है, और `pressed` हर टैब का `aria-pressed` सेट करता है। `.mari-chrome-segmented` में `flex-shrink: 0` है, इसलिए पैनल का अपना तय ऊँचाई वाला फ़्लेक्स स्क्रॉलर (जैसे कैरेक्टर में) पंक्ति को सिकोड़ नहीं सकता।
 
 **पूरे-पेज एडिटर `EditorHeader` इस्तेमाल करते हैं।** यह Back, आइकन टाइल, नाम, वैकल्पिक सेक्शन टैब, ऐक्शन और Close को दो लेआउट में बनाता है। `nav` (सेक्शन टैब) के साथ `mari-editor-header--with-nav` के घनत्व नियम सबका आकार टैब के अनुसार रखते हैं। इसके बिना फ़ोन पर ऐक्शन की अलग पंक्ति होती है और Save में केवल आइकन दिखता है। नाम, टाइल की सामग्री और बटन slots हैं, इसलिए हर एडिटर अपना नाम फ़ील्ड और नियंत्रण रखता है। बटन के लिए `EditorSaveButton` और `EditorHeaderAction` लें: उनका label ही tooltip और सुलभ नाम है। खुद हेडर बनाने के बजाय वहीं slot या part जोड़ें।
+
+### कौन सा साझा एलिमेंट इस्तेमाल करें
+
+अपना कंट्रोल या हेल्पर लिखने से पहले इन्हें इस्तेमाल करें: निजी कॉपी में साझा वाले के सुधार नहीं पहुँचते। पथ `packages/client/src/` के अंदर हैं।
+
+| किसके लिए | इस्तेमाल करें | कहाँ से |
+| --- | --- | --- |
+| डायलॉग, या फ़ोन पर बॉटम शीट | `Modal`, बटन के लिए `footer` के साथ | `components/ui/Modal.tsx` |
+| पुष्टि, प्रॉम्प्ट, अलर्ट या छोटा चुनाव | `showConfirmDialog`, `showPromptDialog`, `showAlertDialog`, `showChoiceDialog` | `lib/app-dialogs.ts` |
+| बटन या फ़ील्ड के पास मेन्यू या छोटा पैनल | `Popover`, मेन्यू की पंक्तियों के लिए `MenuItems` के साथ | `components/ui/Popover.tsx` |
+| परत के लिए Escape, बाहर दबाना और Back | `useDismiss` | `hooks/use-dismiss.ts` |
+| तय लिस्ट से एक वैल्यू | `Select` ([पिकर और ड्रॉपडाउन](#pickers-and-dropdowns) देखें) | `components/ui/Select.tsx` |
+| सर्च बॉक्स | `SearchInput` | `components/ui/SearchInput.tsx` |
+| एडिटर में टाइटल वाला फ़ील्ड पैनल | `FieldGroup` | `components/ui/FieldGroup.tsx` |
+| कुछ विकल्पों में से एक, बटन की पंक्ति के रूप में | `AgentSettingsSegmentedControl` (एक बॉर्डर वाली पंक्ति के लिए `variant="joined"`) | `components/chat/AgentSettingsControls.tsx` |
+| खाली साइडबार लिस्ट | `EmptyState` | `components/ui/EmptyState.tsx` |
+| लाइब्रेरी फ़ोल्डर की हेडर पंक्ति | `LibraryFolderHeader` | `components/ui/LibraryFolderHeader.tsx` |
+| संख्या फ़ील्ड | `DraftNumberInput`: टाइप किया टेक्स्ट रखता है और फ़ोकस हटने या Enter पर लागू करता है | `components/ui/DraftNumberInput.tsx` |
+| लोडिंग संकेत | `Spinner` | `components/ui/Spinner.tsx` |
+| साइडबार, पैनल या टूलबार बटन | `.mari-chrome-control`, `--primary`, `--small`, `--icon`, `--danger` जैसे मॉडिफ़ायर के साथ | `styles/globals.css` |
+| उसी UI में टेक्स्ट फ़ील्ड | `.mari-chrome-field` (कम ऊँचाई के लिए `--compact`) | `styles/globals.css` |
+| `Modal` फ़ुटर या फ़ोन शीट में बटन | `SHEET_BUTTON_PRIMARY`, `SHEET_BUTTON_SECONDARY`, `SHEET_BUTTON_DESTRUCTIVE`, `SHEET_BUTTON_QUIET` | `components/ui/neutral-surface-styles.ts` |
+| असफल ऐक्शन का टोस्ट | `toastError(error, fallback)` | `lib/error-text.ts` |
+| कंपोनेंट में मीडिया क्वेरी | `useMatchMedia`, `PHONE_LAYOUT_QUERY` जैसी नाम वाली क्वेरी के साथ | `hooks/use-match-media.ts` |
+| चुनी या ड्रॉप की फ़ाइल पढ़ना | `readBlobAsDataUrl` | `lib/read-file.ts` |
+
+डिलीट करने से पहले `showConfirmDialog({ ..., tone: "destructive" })` से पुष्टि माँगें, ब्राउज़र के `confirm()` से कभी नहीं।
 
 ## API क्लाइंट (`lib/api-client.ts`)
 
@@ -382,7 +409,7 @@ import { api, ApiError } from "@/lib/api-client";
 
 ## पिकर और ड्रॉपडाउन
 
-हर "वैल्यू चुनें" कंट्रोल एक ही साझा पिकर विंडो खोलता है। पिकर के डिज़ाइन में बदलाव (सरफ़ेस, पंक्ति का स्टाइल, चौड़ाई) नीचे के साझा कंपोनेंट में होना चाहिए, किसी फ़ीचर में कभी नहीं। नेटिव `<select>` इस्तेमाल न करें और अपना पॉपओवर बनाकर उसमें लिस्ट न दिखाएँ: ऐप में अब दोनों में से कोई नहीं बचा है।
+हर "वैल्यू चुनें" कंट्रोल एक ही साझा पिकर विंडो खोलता है। पिकर के डिज़ाइन में बदलाव (सरफ़ेस, पंक्ति का स्टाइल, चौड़ाई) नीचे के साझा कंपोनेंट में होना चाहिए, किसी फ़ीचर में कभी नहीं। नेटिव `<select>` इस्तेमाल न करें और अपना पॉपओवर बनाकर उसमें लिस्ट न दिखाएँ।
 
 | परत | फ़ाइल | क्या सँभालती है |
 | --- | --- | --- |
@@ -400,7 +427,7 @@ import { api, ApiError } from "@/lib/api-client";
 - **कई आइटम:** `PickerListField`। Escape और बाहर क्लिक करने से विंडो बंद होती है; चुनने से नहीं।
 - **कुछ ऐसा जो फ़ील्ड नहीं है** (छोटा चुनाव खोलने वाला बटन, जैसे "Conversation से जोड़ें"): खुली स्थिति और फ़ोकस के लिए `useFieldWindow`, बटन से जुड़ा `PickerWindow`, और अंदर `PickerFolderList` या `PickRow`।
 
-अभी साझा पिकर पर नहीं हैं: कनेक्शन और मॉडल पिकर (`ConnectionSelect` / `ModelPicker`, जिसकी अपनी विंडो है)। अपने सरफ़ेस वाले दूसरे कंट्रोल पिकर नहीं हैं: आइकन गैलरी (`StatIconPicker`), टैग ऑटोकंप्लीट, कॉन्टेक्स्ट और ऐक्शन मेन्यू।
+अभी साझा पिकर पर नहीं हैं: कनेक्शन और मॉडल पिकर (`ConnectionSelect` / `ModelPicker`, जिसकी अपनी विंडो है) और लोरबुक एंट्री का स्टेटस मेन्यू (`LorebookEntryRow.tsx`, जो अपना मेन्यू खुद रखता है)। अपने सरफ़ेस वाले दूसरे कंट्रोल पिकर नहीं हैं: आइकन गैलरी (`StatIconPicker`), टैग ऑटोकंप्लीट, कॉन्टेक्स्ट और ऐक्शन मेन्यू।
 
 **टेस्टिंग।** `Select` ट्रिगर में `role="combobox"` और चुनी गई वैल्यू `data-value` में होती है, और इसकी विंडो एक `dialog` है जिसका नाम फ़ील्ड के लेबल से आता है। पंक्तियों में `data-pick-row` होता है; एक आइटम के चुनाव में चुनी पंक्ति पर `aria-current="true"` होता है, कई आइटम के चुनाव में पंक्तियों पर `aria-pressed` होता है। `e2e/select-field.ts` में `chooseOption` और `pickerLabels` हैं, जो पुराने नेटिव select पर Playwright के `selectOption` की जगह लेते हैं।
 

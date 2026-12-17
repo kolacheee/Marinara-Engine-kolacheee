@@ -35,7 +35,7 @@
 
 변수가 있는 프리셋을 채팅에 지정하면 **Configure preset variables**(프리셋 변수 구성) 창이 열립니다. 창에는 "This preset has configurable variables. Select option(s) for each to customize your experience."라고 적혀 있습니다.
 
-각 변수에는 질문, `{{tone}}` 같은 토큰, 그리고 해당할 때만 붙는 배지(**Boolean toggle**, **Multi-select**, **Random pick**)가 표시됩니다.
+각 변수에는 질문, `{{tone}}` 같은 토큰, 그리고 해당할 때만 붙는 배지(**Boolean toggle**, **Multi-select**, **Random pick**)가 표시됩니다. 컴퓨터에서 프리셋에 변수가 여러 개 있으면 창이 변수 두 열을 표시할 만큼 넓게 열립니다. 가장자리나 모서리를 끌어 크기를 조절하세요. 다음에도 그 크기가 유지됩니다.
 
 1. 변수마다 값을 고르세요.
 2. **Confirm choices**(선택 적용)를 클릭하세요.

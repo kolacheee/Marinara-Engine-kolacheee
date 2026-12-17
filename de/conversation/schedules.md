@@ -54,6 +54,8 @@ Bevor du anfängst: Schalte **Autonome Nachrichten** an.
 
 Ein Zeitplan gehört dem Charakter und wird in jedem Conversation-Chat wiederverwendet. Schaltest du **Schedules** in einem Chat aus, bleibt er dort erhalten, und der Zeitplan bleibt gespeichert.
 
+Jede Zeitplananfrage nutzt das Modell der Aufgabe **Zeitpläne** unter **Verbindungen → Aufgaben**. Solange dort kein Modell festgelegt ist, nutzt sie das Chat-Modell oder Main, wenn kein Chat geöffnet ist. Gibt das erste Modell einen Fehler zurück, antwortet einmal das Modell unter **Falls es fehlschlägt**. Der **Zeitplan-Manager für Charaktere** und der Zeitplan-Editor haben jeweils eine Liste **Generation model**, die die Aufgabe nur für dieses Fenster überschreibt; die Auswahl wird nicht gespeichert. Erneuerungen und andere Stellen, die Zeitpläne erzeugen, verwenden die Aufgabe.
+
 Die automatische wöchentliche Erneuerung ist aus, solange du nicht **Renew weekly** für diesen Charakter im **Character Schedule Manager** einschaltest. Öffne ihn über die Kalenderschaltfläche unten in der Chatliste, neben dem Statusfeld.
 
 Marinara versucht bei jedem Laden der App einmal pro Chat eine Erneuerung. Schlägt sie fehl, versucht es Marinara erst nach einem Neuladen der Seite wieder. Klicke auf **Generate**, um es erneut zu versuchen.
@@ -68,7 +70,7 @@ Make everyone go to sleep before midnight. I work 9-5 on weekdays.
 
 Der Titel des Editors lautet **Edit** plus Charaktername und **Schedule**.
 
-Oben zeigt **Routine profile** eine Zusammenfassung der Woche in einfacher Sprache. Klicke auf **Generate summary**, um sie zu erstellen, oder auf **Refresh summary**, um sie zu aktualisieren. Nach einer Änderung des Zeitplans erscheint **Summary may be stale**. **Generation model** wählt das Modell, das Zeitpläne schreibt.
+Oben zeigt **Routine profile** eine Zusammenfassung der Woche in einfacher Sprache. Klicke auf **Generate summary**, um sie zu erstellen, oder auf **Refresh summary**, um sie zu aktualisieren. Nach einer Änderung des Zeitplans erscheint **Summary may be stale**. **Generation model** wählt das Modell, das Zeitpläne schreibt. Anfangs ist **Schedules job (→ model)** gewählt, das Modell der Aufgabe **Zeitpläne** unter **Verbindungen → Aufgaben**; wähle dort ein anderes Modell, um es nur für diesen Editor zu verwenden.
 
 ### Tuning
 
@@ -83,6 +85,8 @@ Oben zeigt **Routine profile** eine Zusammenfassung der Woche in einfacher Sprac
 - **Daily safety limit**: die meisten Check-ins pro Tag für diesen Charakter. Lass es auf **Default**, oder gib eine ganze Zahl ab 1 ein. Hat auch der Chat ein Zahlenlimit, gilt die niedrigere Zahl. Sonst ersetzt dieses Limit die Zahl der Gesprächigkeit.
 - **Delay while you're away**: zusätzliche Minuten, bevor der Charakter antwortet, während sein Status **Away** ist. Lass es leer für zufällige 1 bis 3 Minuten. Du kannst 0 bis 120 nutzen.
 - **Delay while you're busy**: dasselbe, während sein Status **Busy** ist. Lass es leer für zufällige 2 bis 5 Minuten. Du kannst 0 bis 120 nutzen.
+
+Auch eine Antwort auf eine `@mention` wartet diese Verzögerungen ab; mit 0 antwortet der Charakter also sofort. Bei einem leeren Feld kommt eine Antwort auf eine `@mention` früher: nach 5 bis 15 Sekunden bei **Abwesend**, nach 30 bis 90 Sekunden bei **Beschäftigt**.
 
 ### Gemeinsame Zeit: Zeitpläne von Charakteren verknüpfen
 
@@ -144,7 +148,7 @@ Speicherst du einen geänderten Zeitplan, an dem sich andere Charaktere orientie
 4. Klicke auf die Schaltfläche mit dem Namen deiner Aktion, etwa **Rewrite week**.
 5. Klicke auf **Save schedule**, um das Ergebnis zu behalten. Bis dahin ist es nur ein Entwurf (**Unsaved draft**).
 
-Wenn es nicht funktioniert hat: Dein Entwurf bleibt erhalten. Ein fehlgeschlagener Aufruf wird nicht wiederholt, also klicke erneut auf die Schaltfläche. Klicke auf **Stop** oder schließe den Editor, um eine laufende Anfrage abzubrechen. Wenn der Editor unter **Edit generated schedule JSON** Text zeigt, den das Modell zurückgab und den er nicht lesen konnte, korrigiere den Text und klicke auf **Apply to draft**.
+Wenn es nicht funktioniert hat: Dein Entwurf bleibt erhalten. Schlägt der Aufruf auch mit dem Modell unter **Falls es fehlschlägt** fehl, klick erneut auf die Schaltfläche. Eine Antwort im falschen Format wird nicht an das Modell unter **Falls es fehlschlägt** gesendet. Klicke auf **Stop** oder schließe den Editor, um eine laufende Anfrage abzubrechen. Wenn der Editor unter **Edit generated schedule JSON** Text zeigt, den das Modell zurückgab und den er nicht lesen konnte, korrigiere den Text und klicke auf **Apply to draft**.
 
 ### Tägliche Aktivitäten
 

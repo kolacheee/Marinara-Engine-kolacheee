@@ -71,9 +71,10 @@ Zestaw zasad, który rzuca kośćmi narracyjnymi z symbolami, na przykład syste
 
 ## Testy przeciwstawne
 
-Zestaw zasad może pozwolić każdemu uczestnikowi walki rozpocząć test przeciwstawny: rzut przeciw przeciwnikowi. Możesz chwycić kogoś, przewrócić go albo odepchnąć lub wyrwać się z chwytu. Obie strony rzucają i dodają własną wartość, wygrywa wyższa suma, a menu przed wyborem pokazuje twoją szansę na wygraną.
+Zestaw zasad może pozwolić każdemu uczestnikowi walki rozpocząć test przeciwstawny: rzut przeciw przeciwnikowi. Możesz chwycić kogoś, przewrócić go albo odepchnąć lub wyrwać się z chwytu. W większości testów obie strony rzucają i dodają własną wartość, a wygrywa wyższa suma. W innych rzucasz tylko ty, przeciw stałej liczbie albo wartości z rzutu obronnego lub umiejętności przeciwnika. Menu przed wyborem pokazuje twoją szansę na wygraną.
 
-- Wygrany chwyt unieruchamia przeciwnika, dopóki się nie wyrwie albo ty nie padniesz. Przegrany nic nie zmienia.
+- Wygrany chwyt unieruchamia przeciwnika, dopóki się nie wyrwie albo ty nie padniesz. Przegrany zwykle nic nie zmienia.
+- W zestawie zasad z krytycznymi sukcesami i porażkami test przeciwstawny może dać więcej przy krytycznym sukcesie. Krytyczna porażka może też zaszkodzić tobie, na przykład cię przewrócić.
 - Wyrwanie się jest w menu tylko wtedy, gdy coś cię trzyma, i tylko wobec tego, kto cię trzyma.
 - Odepchnięcie przesuwa kogoś tylko na polu bitwy i zatrzymuje się na ścianach oraz na każdym, kto stoi na drodze.
 

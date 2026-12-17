@@ -35,7 +35,7 @@ Uma variável sempre mantém pelo menos uma opção. Se você tentar excluir a �
 
 Quando você atribui a um chat um preset que tem variáveis, a janela **Configurar as variáveis do preset** se abre. Ela diz: "This preset has configurable variables. Select option(s) for each to customize your experience."
 
-Cada variável mostra a pergunta, o token dela, como `{{tone}}`, e um selo (**Boolean toggle**, **Multi-select** ou **Random pick**) quando se aplica.
+Cada variável mostra a pergunta, o token dela, como `{{tone}}`, e um selo (**Boolean toggle**, **Multi-select** ou **Random pick**) quando se aplica. No computador, a janela abre com largura suficiente para duas colunas de variáveis quando o preset tem mais de uma. Arraste uma borda ou um canto para redimensioná-la; ela mantém esse tamanho na próxima vez.
 
 1. Escolha um valor para cada variável.
 2. Clique em **Confirmar as escolhas**.

@@ -7,7 +7,7 @@
 1. 채팅 아래쪽 메시지 입력란에 명령어를 입력하세요.
 2. **Send**(전송)를 클릭하세요. 사용 중인 채팅 모드에 **Send on Enter**(엔터 키로 전송)가 켜져 있으면 <kbd>Enter</kbd>를 눌러도 됩니다. [메시지 보내기와 스트리밍](sending-and-streaming.md#send-on-enter)을 참고하세요.
 
-`/`를 입력하는 순간 입력란 위에 일치하는 명령어 목록이 나타납니다. 각 줄에는 명령어 형식과 짧은 설명이 표시됩니다. 줄을 클릭해 입력란에 채우고, 필요한 텍스트를 덧붙인 다음 보내세요. 명령어 이름 뒤에 공백을 입력해도 줄이 남아 있어 형식을 계속 볼 수 있습니다. 이때 처음 누르는 <kbd>Enter</kbd>는 메뉴만 닫습니다. 입력란의 안내 문구도 명령어를 알려 줍니다. Roleplay(롤플레이)에서는 **Write your response, / for commands**(응답을 입력, / 입력 시 명령어), Conversation(대화)에서는 "Message @Alice, / for commands"입니다. 휴대폰에서는 입력란이 좁아 안내 문구가 **Message…**(메시지…) 또는 **Write…**(작성…)로만 표시됩니다. 그래도 `/`를 입력하면 메뉴가 열립니다. 입력란 옆의 더하기 메뉴에는 자주 쓰는 명령어가 나열되며, 대부분은 명령어를 대신 채워 주는 양식을 엽니다. [더하기 메뉴](sending-and-streaming.md#the-plus-menu)를 참고하세요. 두 모드 모두 `/hide`, `/unhide`, `/goto`, `/scene`, `/prompt`가 있고, Roleplay에는 `/as`, `/html`, `/impersonate` 명령어도 있습니다.
+`/`를 입력하는 순간 입력란 위에 일치하는 명령어 목록이 나타납니다. 각 줄에는 명령어 형식과 짧은 설명이 표시됩니다. 줄을 클릭해 입력란에 채우고, 필요한 텍스트를 덧붙인 다음 보내세요. 명령어 이름 뒤에 공백을 입력해도 줄이 남아 있어 형식을 계속 볼 수 있습니다. 이때 처음 누르는 <kbd>Enter</kbd>는 메뉴만 닫습니다. 입력란의 안내 문구도 명령어를 알려 줍니다. Roleplay(롤플레이)에서는 **Write your response, / for commands**(응답을 입력, / 입력 시 명령어), Conversation(대화)에서는 "Message @Alice, / for commands"입니다. 휴대폰에서는 입력란이 좁아 안내 문구가 **Message…**(메시지…) 또는 **Write…**(작성…)로만 표시됩니다. 그래도 `/`를 입력하면 메뉴가 열립니다. 입력란 옆의 더하기 메뉴에는 자주 쓰는 명령어가 나열되며, 대부분은 명령어를 대신 채워 주는 양식을 엽니다. [더하기 메뉴](sending-and-streaming.md#the-plus-menu)를 참고하세요. 두 모드 모두 `/hide`, `/unhide`, `/goto`, `/scene`, `/prompt`가 있고, Roleplay에는 `/as`, `/dm`, `/html`, `/impersonate` 명령어도 있습니다.
 
 표에는 명령어마다 형식이 해당 줄에 적혀 있습니다. `[name]`이나 `[range]`처럼 대괄호로 묶인 이름은 실제 값으로 바꾸고, 대괄호는 입력하지 마세요. `(optional)`로 표시된 입력은 생략할 수 있습니다. `|`는 선택지를 구분합니다. 명령어 상당수에는 `/continue`의 `/cont`처럼 더 짧은 별칭이 있습니다. 앱의 모든 명령어를 보려면 다음을 입력하세요.
 
@@ -68,6 +68,7 @@ Roleplay에서는 범위 뒤에 캐릭터 이름을 붙이면 그 캐릭터에�
 |---|---|
 | `/guided` | 다음 답변을 이끕니다. 별칭은 `/narrator`, `/narrate`, `/nar`입니다. 형식은 `/guided [direction]`입니다. |
 | `/as` | 캐릭터로 메시지를 게시하거나, 그 캐릭터에게 답변을 요청합니다. 입력란에 첨부한 파일은 캐릭터의 메시지와 함께 전송됩니다. 별칭은 `/respond`입니다. 형식은 `/as [name] [message (optional)]`입니다. |
+| `/dm` | Roleplay 전용입니다. 이야기 속 캐릭터에게 연결된 Conversation에서 문자를 보내거나, `private`로 해당 캐릭터와의 비공개 채팅에 보냅니다. `group`은 캐릭터를 고르지 않고 연결된 Conversation의 모두에게 보냅니다. 캐릭터는 그곳에서 답하며 Roleplay는 답하지 않습니다. `/text`도 같습니다. [이야기 속 캐릭터에게 문자 보내기](connected-chats.md#text-a-character-from-the-story)를 참고하세요. 형식: `/dm [name] [message]`, `/dm private [name] [message]`, `/dm group [message]`(이름 없음). |
 | `/emote` | 스프라이트 표정을 나열하거나 바꿉니다. 별칭은 `/emotion`, `/sprite`입니다. 형식은 `/emote [expression]`입니다. |
 | `/roll` | 주사위를 굴리고 결과를 게시합니다. 별칭은 `/r`, `/dice`입니다. 형식은 `/roll [dice (optional)]`입니다. |
 | `/random` | 모델에게 뜻밖의 사건을 넣도록 요청합니다. 별칭은 `/rand`, `/event`입니다. |

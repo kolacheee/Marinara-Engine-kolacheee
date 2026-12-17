@@ -44,7 +44,18 @@ W scenie nad polem wiadomości znajduje się pasek, który decyduje o jej losie.
 | **Discard** (odrzucenie) | Usuwa scenę i niczego nie zapisuje. Kliknij **Yes** przy pytaniu **Discard scene?**. |
 | **Convert** (przekształcenie) | Zamienia scenę w osobny, samodzielny czat Roleplay. Opis niżej. |
 
-**End Scene** pokazuje **Saving...**, zapisuje krótkie podsumowanie w czacie Conversation jako wspomnienie i przenosi cię tam z powrotem. **Discard** niczego nie zachowuje. Oba przyciski usuwają scenę z twojego czatu Conversation.
+Żeby zakończyć scenę, kliknij **Zakończ scenę**, a potem **Tak** przy pytaniu **Zakończyć i zapisać podsumowanie?**. Przycisk pokazuje **Zapisywanie...**, gdy Marinara zapisuje krótkie podsumowanie w czacie Conversation jako wspomnienie, po czym przenosi cię tam z powrotem. **Nie** pozostawia scenę otwartą. **Odrzuć** niczego nie zachowuje. Zakończenie i odrzucenie usuwają scenę z czatu Conversation.
+
+## Zmień sposób pisania podsumowania sceny
+
+Podsumowanie stosuje **Scene Summary Prompt**: instrukcje wysyłane do modelu po wiadomościach sceny. Domyślnie prosi o barwne, ale zwięzłe podsumowanie do 200 słów. Te ustawienia dotyczą każdej sceny i są oddzielne od promptów **Podsumowanie czatu** w trybie Roleplay. Zobacz [Pamięć](../agents/memory.md#chat-summary-roleplay).
+
+1. Otwórz **Ustawienia czatu** w scenie i przejdź do sekcji **Scene Summary Prompt**. Otwiera ją też koło zębate obok **Tak** i **Nie** przy pytaniu **Zakończyć i zapisać podsumowanie?**.
+2. Kliknij **Zapisz jako szablon**, wpisz nazwę i kliknij **Zapisz jako szablon** w otwartym oknie. Wbudowanej wartości domyślnej nie można zmienić, więc edytujesz własną kopię.
+3. Edytuj tekst pod **Scene Summary Prompt**. Zmiany zapisują się po kliknięciu poza polem.
+4. Wpisz liczbę w **Maximum words**. `{{maxWords}}` w instrukcjach zostanie zastąpione tą liczbą.
+
+Żeby zmienić prompt, wybierz zapisany szablon albo **Built-in default** z listy obok **Scene Summary Prompt**. **Usuń szablon** usuwa wybrany szablon. **Przywróć domyślne** wraca do wbudowanego promptu i 200 słów, zachowując twoje szablony.
 
 ## Sklonuj scenę od wybranej wiadomości
 

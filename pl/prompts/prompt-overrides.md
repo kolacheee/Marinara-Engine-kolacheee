@@ -14,7 +14,7 @@ Szablony obrazów i wideo są w dwóch miejscach:
 
 | Gdzie | Obsługiwane szablony |
 | --- | --- |
-| **Biblioteka → Konfiguracje czatu → Ustawienia obrazów → Prompty** | Selfie z trybu Conversation, portrety postaci NPC w trybie Game Mode, grafiki scen, prompty do storyboardów, grafiki miejsc w Maps, szablon **Noodle Post Image** i inne generatory obrazów. |
+| **Biblioteka → Konfiguracje czatu → Ustawienia obrazów → Prompty** | Selfie z trybu Conversation, portrety postaci NPC w trybie Game Mode, grafiki scen, prompty do storyboardów, grafiki miejsc w Maps, szablon **Noodle Post Image** obrazy z przycisków **Generuj z AI** w edytorach i inne generatory obrazów. |
 | **Ustawienia → Media → Nadpisania promptów** (**Nadpisania promptów generowania wideo**) | Wideo ze scen w trybie Game Mode i w galerii, wiadomości wideo w trybie Conversation, klipy postaci z rozmów w trybie Conversation, animowane portrety z wyrazem twarzy. Dopóki agent Illustrator nie jest zainstalowany, zakładka **Media** oferuje tylko jego pobranie. |
 
 ## Edytowanie szablonu
@@ -43,6 +43,25 @@ Wyłącz przełącznik **Apply this override** (stosowanie tego nadpisania) pod 
 ## Powrót do wbudowanego szablonu
 
 Kliknij przycisk **Reset to Default** (przywrócenie domyślnego). Jeśli zapisano nadpisanie, Marinara poprosi o potwierdzenie. Kafelek stanu wraca do **Default**.
+
+## Szablony przycisków Generuj z AI w edytorach
+
+Przyciski **Generuj z AI** w edytorach postaci, person, garderoby, sprite'ów i lorebooków używają własnych szablonów w **Szablony promptów obrazów**:
+
+| Przycisk | Szablon |
+| --- | --- |
+| Awatar → **Generuj z AI** | **Character Avatar Portrait** |
+| **Garderoba** → **Obrazy** przedmiotu → **Generuj z AI** | **Wardrobe Outfit Picture** |
+| **Arkusz postaci** → **Generuj z AI** albo **Galeria** → **Generuj z AI** → **Karta postaci** | **Character Reference Sheet** |
+| **Galeria** → **Generuj z AI** → **Tło** | **Character Gallery Background** |
+| **Galeria** → **Generuj z AI** → **Arkusz naklejek** | **Character Sticker Sheet** |
+| **Galeria** → **Generuj z AI** → **Arkusz emoji** | **Character Emoji Sheet** |
+| Edytor lorebooka → okładka → **Generuj z AI** | **Lorebook Cover** |
+| **Sprite'y** → **Cała postać** → **Generuj sprite'y** | **Full-Body Sprite Framing**, dodawany po szablonie sprite'a całej postaci |
+
+**Character Avatar Portrait** i **Wardrobe Outfit Picture** to prompt obrazu, do którego dodawane są tagi profilu stylu. `${appearance}` to wygląd w oknie **Generuj z AI**. Dla przedmiotu garderoby jest to postać ubrana w ten przedmiot. Trafia tylko tam, gdzie szablon zawiera `${appearance}`. Wbudowany tekst zależy od **Gramatyka promptu** profilu stylu obrazów. Przy **Język naturalny** lub **Hybrydowa** oraz profilu stylu **Wyłączone** jest zdaniem. Przy **Tagi** lub **Tagi Danbooru** składa się z tagów. Gdy profil ma już własne tagi awatara, wbudowany tekst awatara zawiera tylko `${appearance}`. Zapisany szablon jest wysyłany w zapisanej postaci niezależnie od gramatyki. Tagi już dodawane przez profil stylu, takie jak `upper body`, nie są wysyłane dwukrotnie. Zobacz [Profile stylu obrazów](../media/style-profiles.md).
+
+**Full-Body Sprite Framing** można zapisać jako pusty. Puste kadrowanie nic nie dodaje po prompcie sprite'a. Tagi negatywne całej postaci, takie jak `cropped legs`, pozostają.
 
 ## Powiązane przewodniki
 
