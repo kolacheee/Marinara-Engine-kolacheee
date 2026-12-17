@@ -39,17 +39,17 @@ const LOOKS = {
   plains: { ground: G('meadow@summer'), ruin: H('m/cobble'), rock: O('limestone'), wall: H('ashlar'), water: 0x2a6a90, growth: 'tree', side: G('rock') },
   mountains: { ground: G('hillgrass@summer'), ruin: G('scree'), rock: O('limestone'), wall: H('ashlar'), water: 0x2a6a90, growth: 'pine', side: G('rock') },
   swamp: { tint: 0xc8c8a0, ground: G('grass@summer'), ruin: G('mud'), rock: O('limestone'), rockTint: 0x8a8a74, wall: H('brick_a'), water: 0x3e5a58, growth: 'tree', side: G('mud') },
-  desert: { ground: G('sand'), ruin: G('cracked'), rock: O('limestone'), rockTint: 0xd0a878, wall: H('ashlar'), water: 0x2a8090, growth: 'scrub', side: G('sand'), tint: 0xf0e0c0 },
+  desert: { ground: G('sand'), ruin: G('cracked'), rock: O('limestone'), rockTint: 0xd0a878, wall: H('ashlar'), wallTint: 0xf0d4a8, water: 0x2a8090, growth: 'scrub', side: G('sand'), tint: 0xf0e0c0 },
   snow: { ground: G('snow'), ruin: G('scree'), rock: O('limestone'), wall: H('ashlar'), water: 0x4a7a98, growth: 'pine', side: G('rock'), snow: true, sideTint: 0xb8b0a8 },
-  water: { ground: G('sand'), ruin: G('shingle'), rock: O('limestone'), wall: H('ashlar'), water: 0x2a7aa0, growth: 'tree', side: G('sand') },
+  water: { ground: G('sand'), ruin: G('shingle'), rock: O('limestone'), rockTint: 0xb8ac98, wall: H('ashlar'), wallTint: 0xe8dcc8, water: 0x2a7aa0, growth: 'tree', side: G('sand') },
   wasteland: { ground: G('cracked'), ruin: G('rubbleground'), rock: O('limestone'), rockTint: 0xb0a088, wall: O('concrete'), wallTint: 0xc8bca8, water: 0x5a6a30, growth: 'dead', side: G('cracked') },
   volcanic: { ground: G('ash'), ruin: G('scorch'), rock: O('limestone'), rockTint: 0x6e5e58, wall: G('rock_dark'), wallTint: 0x8a6250, water: 0xff5a10, lava: true, growth: 'dead', side: G('rock_dark') },
   ruins: { ground: G('grass@summer'), ruin: G('rubbleground'), rock: O('limestone'), wall: H('ashlar'), wallTint: 0xd8d0c0, water: 0x2a6a90, growth: 'tree', side: G('rock') },
   city: { ground: G('setts'), ruin: H('m/cobble'), rock: O('limestone'), wall: H('brick_a'), water: 0x2a5a78, growth: 'tree', side: G('setts') },
-  castle: { ground: H('m/floor_hall'), ruin: H('m/floor_worn'), rock: O('space/rock_a'), wall: H('ashlar'), water: 0x2a5a78, growth: 'column', side: H('stone_block'), indoor: true },
-  mansion: { ground: H('m/floor_wood'), ruin: H('m/floor_worn'), rock: O('space/rock_a'), wall: H('m/plaster_cream'), wallTint: 0xd8cebe, water: 0x2a5a78, growth: 'column', side: H('stone_block'), indoor: true },
-  dungeon: { ground: H('m/floor_worn'), ruin: H('m/floor_slate'), rock: O('space/rock_a'), wall: H('crypt_stone'), water: 0x2a5a60, growth: 'crystal', side: H('crypt_stone'), indoor: true, dark: true },
-  cave: { ground: G('rock_dark'), ruin: G('scree'), rock: O('space/rock_a'), wall: O('space/rock_a'), water: 0x2a5a78, growth: 'crystal', side: O('space/rock_a'), indoor: true, dark: true },
+  castle: { ground: H('m/floor_hall'), ruin: H('m/floor_worn'), rock: O('limestone'), rockTint: 0x8a8680, wall: H('ashlar'), water: 0x2a5a78, growth: 'column', side: H('stone_block'), indoor: true },
+  mansion: { tint: 0xbcb0a8, ground: H('m/floor_wood'), ruin: H('m/floor_worn'), rock: O('limestone'), rockTint: 0x8a8680, wall: H('m/plaster_cream'), wallTint: 0xd8cebe, water: 0x2a5a78, growth: 'column', side: H('stone_block'), indoor: true },
+  dungeon: { ground: H('m/floor_worn'), ruin: H('m/floor_slate'), rock: O('limestone'), rockTint: 0x7a7670, wall: H('crypt_stone'), water: 0x2a5a60, growth: 'crystal', side: H('crypt_stone'), indoor: true, dark: true },
+  cave: { ground: G('rock_dark'), ruin: G('scree'), rock: O('limestone'), rockTint: 0x7a8090, wall: O('space/rock_a'), water: 0x2a5a78, growth: 'crystal', side: O('space/rock_a'), indoor: true, dark: true },
   spaceship: { ground: O('cyber_grate'), groundTint: 0x9aa0a8, ruin: O('space/hull_t'), rock: O('space/hull_b'), wall: O('space/hull_a'), water: 0x40c8e0, growth: 'console', side: O('space/hull_b'), indoor: true },
 };
 /** What stands on a cover square indoors and in town, by battlefield: light cover (the board's forest squares), heavy
@@ -211,13 +211,16 @@ export async function mountBoard3d(host, opts = {}) {
         ? new THREE.MeshStandardMaterial({ map: owTex('space/lava'), emissiveMap: owTex('space/lava_e'), emissive: new THREE.Color(0xff7a20), emissiveIntensity: 1.5, roughness: .8 })
         : new THREE.MeshStandardMaterial({ map: tex('m/water'), color: new THREE.Color(look.water).multiplyScalar(1.35), roughness: .08, metalness: .2, transparent: true, opacity: .82,
             emissive: new THREE.Color(look.water), emissiveIntensity: look.glow ? look.glow * .8 : .55 });   // a pool reads as water, never as a hole
-      const m = new THREE.Mesh(mergeGeometries(wet.map((c) => quad(c.x - W / 2, H / 2 - c.y - 1, c.x - W / 2 + 1, H / 2 - c.y, -.07, 2))), wm); m.receiveShadow = true; g.add(m); built.water = m;
-      // a pale rim where the water meets the bank (foam on water, a glowing crust on lava), so a pool has a shore
+      const m = new THREE.Mesh(mergeGeometries(wet.map((c) => quad(c.x - W / 2, H / 2 - c.y - 1, c.x - W / 2 + 1, H / 2 - c.y, -.15, 2))), wm); m.receiveShadow = true; g.add(m); built.water = m;
+      // a dark waterline where the water meets the bank (a cooled crust on lava), so the pool reads as sunk below it
       const rim = [], R = .07;
       for (const c of wet) { const x0 = c.x - W / 2, x1 = x0 + 1, y1 = H / 2 - c.y, y0 = y1 - 1;
-        if (!isWet(c.x, c.y - 1)) rim.push(quad(x0, y1 - R, x1, y1, -.06, 1)); if (!isWet(c.x, c.y + 1)) rim.push(quad(x0, y0, x1, y0 + R, -.06, 1));
-        if (!isWet(c.x - 1, c.y)) rim.push(quad(x0, y0, x0 + R, y1, -.06, 1)); if (!isWet(c.x + 1, c.y)) rim.push(quad(x1 - R, y0, x1, y1, -.06, 1)); }
-      if (rim.length) g.add(new THREE.Mesh(mergeGeometries(rim), new THREE.MeshBasicMaterial({ color: look.lava ? 0xffc060 : new THREE.Color(look.water).lerp(new THREE.Color(0xffffff), .6), transparent: true, opacity: look.lava ? .7 : .22, depthWrite: false }))); }
+        if (!isWet(c.x, c.y - 1)) rim.push(quad(x0, y1 - R, x1, y1, -.14, 1)); if (!isWet(c.x, c.y + 1)) rim.push(quad(x0, y0, x1, y0 + R, -.14, 1));
+        if (!isWet(c.x - 1, c.y)) rim.push(quad(x0, y0, x0 + R, y1, -.14, 1)); if (!isWet(c.x + 1, c.y)) rim.push(quad(x1 - R, y0, x1, y1, -.14, 1)); }
+      if (b.environment === 'swamp') { const padM = new THREE.MeshStandardMaterial({ color: 0x5a7a3a, roughness: .8 }), pads = [];
+        for (const c of wet) for (let i = 0; i < 3; i++) { const h = hash(c.x, c.y, 500 + i); if (h > .6) continue; const pg = new THREE.CircleGeometry(.07 + h * .08, 7, .4, 5.6); pg.translate(cx(c.x) + (hash(c.x, c.y, 510 + i) - .5) * .7, cy(c.y) + (hash(c.x, c.y, 520 + i) - .5) * .7, -.135); pads.push(pg); }
+        if (pads.length) g.add(new THREE.Mesh(mergeGeometries(pads), padM)); }
+      if (rim.length) g.add(new THREE.Mesh(mergeGeometries(rim), new THREE.MeshBasicMaterial({ color: look.lava ? 0x3a1e10 : new THREE.Color(look.water).multiplyScalar(.35), transparent: true, opacity: look.lava ? .8 : .5, depthWrite: false }))); }
     // what stands on a cell, in a group per cell laid in board space (models are y-up: stood upright by a turn about x)
     const stand = (o, c, s = 1) => { const p = new THREE.Group(); p.rotation.x = Math.PI / 2; p.position.set(cx(c.x), cy(c.y), top(c)); o.scale.multiplyScalar(s); p.add(o); g.add(p);
       o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return p; };
@@ -334,6 +337,7 @@ export async function mountBoard3d(host, opts = {}) {
           // a copse round the back and sides of the square: the fighter stands in among the trees, in front of them
           const spots = [[-.3, .28], [.3, .3], [0, .36], [-.36, -.05], [.36, -.02]], n = 3 + Math.floor(r(1) * 2);
           for (let i = 0; i < n; i++) { const [dx, dy] = spots[(i + Math.floor(r(2) * 5)) % 5], t = build('tree', Math.floor(r(10 + i) * 9)); if (!t) continue;
+            if (b.environment === 'swamp') t.traverse((m) => { if (m.isMesh && m.material?.color) { m.material = m.material.clone(); m.material.color.multiply(new THREE.Color(0x8a9070)); } });
             t.rotation.y = r(20 + i) * 6.28; const p = stand(t, c, .24 + r(30 + i) * .1); p.position.x += dx + (r(40 + i) - .5) * .08; p.position.y += dy + (r(50 + i) - .5) * .06; }
           const tf = build('tufts', 10, .9, .9, Math.floor(r(9) * 99)); if (tf) stand(tf, c);
         }
@@ -347,10 +351,12 @@ export async function mountBoard3d(host, opts = {}) {
       } else if ((D?.cave || b.environment === 'cave') && wallish) {
         const o = new THREE.Group(); lump(.52, rockM, o, 0, .3, 0, rnd, 1.4); stand(o, c);
       } else if (wallish) {
-        const h = look.indoor ? .75 : .7, o = new THREE.Mesh(new THREE.BoxGeometry(1, h, 1), wallM); const uv = o.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * .5, uv.getY(k) * h / 2);
+        const h = look.indoor ? .75 : .85, o = new THREE.Mesh(new THREE.BoxGeometry(1, h, 1), wallM); const uv = o.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * .5, uv.getY(k) * h / 2);
         o.position.y = h / 2;
         // inside a built dungeon a pale cap marks the wall's top from the floor round it
-        { const w = new THREE.Group(); w.add(o); const cap = new THREE.Mesh(new THREE.BoxGeometry(1.02, .08, 1.02), topM); cap.position.y = h + .04; w.add(cap); stand(w, c); }
+        { const w = new THREE.Group(); w.add(o);
+          if (b.environment === 'mansion') { const wain = new THREE.Mesh(new THREE.BoxGeometry(1.015, h * .38, 1.015), beamM); wain.position.y = h * .19; w.add(wain); const rail = new THREE.Mesh(new THREE.BoxGeometry(1.03, .035, 1.03), beamM); rail.position.y = h * .38; w.add(rail); }
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(1.02, .08, 1.02), b.environment === 'mansion' ? beamM : topM); cap.position.y = h + .04; w.add(cap); stand(w, c); }
       } else if (c.terrain === 'ruin') {
         // a small broken fort: low walls along the back and the sides (the front left open to the camera), each
         // broken into stretches of different heights with a gap or two, and rubble fallen in the corners
@@ -490,6 +496,7 @@ export async function mountBoard3d(host, opts = {}) {
         rain.userData = { v: t === 'hail' ? 6 : 9, wind: windK, hx, top }; g.add(rain); }
       if (open && air && ['snow', 'blizzard', 'sandstorm', 'wind'].includes(t)) { const v = air.userData.v; air.userData.v = [v[0] + windK * (t === 'blizzard' ? 1.4 : .8) + (t === 'sandstorm' ? 1.2 : 0), v[1], t === 'snow' || t === 'blizzard' ? -.5 : v[2]];
         if (t !== 'wind') air.material.color.set(t === 'sandstorm' ? 0xe0c090 : 0xffffff); } }
+    if (grade && b.environment === 'swamp' && grade.uniforms.haze.value < .12) { grade.uniforms.haze.value = .12; grade.uniforms.hazeC.value.set(0x9aa890); }
     sun.position.set(-W * .55, H * .35, Math.max(W, H) * .9); sun.target.position.set(0, 0, 0);
     const R = Math.max(W, H) * .75; Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: .1, far: Math.max(W, H) * 4 }); sun.shadow.camera.updateProjectionMatrix();
   };
