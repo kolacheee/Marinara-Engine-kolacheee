@@ -14,11 +14,11 @@ Regenerate from the repository root:
 
 The generator uses only numpy, Pillow and the Python standard library. It draws
 integer motifs with per-kit/per-material seeds: no blur, antialiasing, image generation,
-noise dithering or large lighting gradients. All 19 round-three revisions use 3–6
-colors. The 31 preserved round-two files retain their existing palettes (up to
-eight colors), honoring the instruction to leave the other textures unchanged.
-Source palette anchors are preserved exactly; stronger cool shadows, warm bevels and
-material accents are listed in `prototypes/overworld3d/codex/ext/validation.json`. Bevels are
+noise dithering or large lighting gradients. The nine round-four revisions use
+five or six colors. All 41 other textures retain their round-three PNG bytes
+and palettes (up to eight colors), including both optional repair candidates.
+Original source palette anchors remain present; the requested crest highlights,
+damp/crack shades and small material accents extend those palettes. Bevels are
 one texel; scratches, joints, corrosion and repairs are material marks rather
 than baked scene lighting. All files are opaque RGB, with no alpha channel.
 
@@ -28,8 +28,8 @@ Every filename is relative to this directory; the kit and name form its path.
 
 | Kit | Name | Size | What it is | Selected slot and original call/colors |
 | --- | --- | --- | --- | --- |
-| modern | [paint_cream.png](modern/paint_cream.png) | 32 x 32 | Cream render; quiet three-tone trowel grain without decals | `mats.plaster_cream` — `G.paint('#e6dfcf', '#ddd6c6', '#eee8da')` |
-| modern | [paint_white.png](modern/paint_white.png) | 32 x 32 | White render; soft plaster grain without bright dashes or cracks | `mats.plaster_white` — `G.paint('#f0eee8', '#e6e4de', '#f8f6f0')` |
+| modern | [paint_cream.png](modern/paint_cream.png) | 32 x 32 | Cream render; trowel blobs, broken damp band and one hairline crack | `mats.plaster_cream` — `G.paint('#e6dfcf', '#ddd6c6', '#eee8da')` |
+| modern | [paint_white.png](modern/paint_white.png) | 32 x 32 | White render; aperiodic plaster grain, damp edge and one offset hairline crack | `mats.plaster_white` — `G.paint('#f0eee8', '#e6e4de', '#f8f6f0')` |
 | modern | [siding_yellow.png](modern/siding_yellow.png) | 32 x 32 | Yellow lap siding; four-texel boards | `mats.plaster_ochre` — `G.siding('#e4d6a8', '#d8ca9c', '#b8aa80')` |
 | modern | [siding_blue.png](modern/siding_blue.png) | 32 x 32 | Blue lap siding; four-texel boards | `mats.plaster_rose` — `G.siding('#c8d4dc', '#bcc8d0', '#98a4ac')` |
 | modern | [concrete.png](modern/concrete.png) | 32 x 32 | Cast concrete panels, form seams and tie holes | `mats.ashlar` — `G.concrete('#bdb9b0', '#b0aca4', '#a09c94', true)` |
@@ -43,7 +43,7 @@ Every filename is relative to this directory; the kit and name form its path.
 | cyber | [concrete_mauve.png](cyber/concrete_mauve.png) | 32 x 32 | Mauve cast panels; form seams and fine cement grain | `mats.plaster_rose` — `G.concrete('#6a5e6a', '#625662', '#544854', true)` |
 | cyber | [panel.png](cyber/panel.png) | 32 x 32 | Bolted gunmetal wall plates | `mats.plaster_ochre` — `G.panel('#4e525e', '#5a5e6a', '#3a3e48')` |
 | cyber | [panel_light.png](cyber/panel_light.png) | 32 x 32 | Lighter bolted wall plates | `mats.plaster_white` — `G.panel('#70747e', '#7c808a', '#5a5e68')` |
-| cyber | [corrugated.png](cyber/corrugated.png) | 32 x 32 | Four-texel folded steel; sparse narrow plum wear in the troughs | `mats.brick_old` — `G.corr('#4a4e56', '#3e424a', '#5a3a4a')` |
+| cyber | [corrugated.png](cyber/corrugated.png) | 32 x 32 | Four-texel folded steel; lifted cool crests and two-texel plum corrosion with bright cores | `mats.brick_old` — `G.corr('#4a4e56', '#3e424a', '#5a3a4a')` |
 | cyber | [felt.png](cyber/felt.png) | 32 x 32 | Dark membrane roof and gravel | `mats.roof_flat` — `G.felt('#2e3036', '#383a42', '#26282e')` |
 | cyber | [asphalt_wet.png](cyber/asphalt_wet.png) | 128 x 128 | Wet road; shallow puddles and restrained glints | `ground.setts` — `G.asphalt('#26282e', '#22242a', '#30323a')` |
 | cyber | [asphalt.png](cyber/asphalt.png) | 128 x 128 | Dark asphalt with fine aggregate and repairs | `ground.cobble` — `G.asphalt('#2c2e34', '#26282e', '#34363e')` |
@@ -60,17 +60,17 @@ Every filename is relative to this directory; the kit and name form its path.
 | space | [slabs.png](space/slabs.png) | 128 x 128 | Cool 32-texel concrete flags | `ground.pave` — `G.slabs('#c4ccd4', '#b8c0c8', '#8a929c', 32)` |
 | space | [broken.png](space/broken.png) | 128 x 128 | Broken warm concrete; irregular fractures without repeated hardware clusters | `ground.dirt` — `G.broken('#8a7e74', '#7e7268', '#6a6058')` |
 | space | [hydro.png](space/hydro.png) | 128 x 128 | Two troughs at 32-texel pitch; dense tall shoots, return pipe and grating | `ground.field` — `G.hydro()`; embedded colors: `#7a828c`, `#3a4048`, `#5aa84a`, `#78c860`, `#c0e8ff`, `#6a727c` |
-| scrap | [corrugated_grey.png](scrap/corrugated_grey.png) | 32 x 32 | Grey corrugated sheet; two thin rust runs and lap fasteners | `mats.plaster_cream` — `G.corr('#8c8e8a', '#7c7e7a', '#8a6a4e')` |
-| scrap | [corrugated_rust.png](scrap/corrugated_rust.png) | 32 x 32 | Rust-brown corrugation; long vertical streaks, orange flecks and small bare-steel scars | `mats.plaster_ochre` — `G.corr('#8a6a4a', '#7a5a3e', '#5a3e28')` |
-| scrap | [corrugated_blue.png](scrap/corrugated_blue.png) | 32 x 32 | Blue corrugated sheet; sparse vertical rust streaks | `mats.plaster_rose` — `G.corr('#5e7a8a', '#526e7e', '#7a5a42')` |
+| scrap | [corrugated_grey.png](scrap/corrugated_grey.png) | 32 x 32 | Grey salvaged sheet; four-texel ribs, high lap seam, rust runs and one rivet row | `mats.plaster_cream` — `G.corr('#8c8e8a', '#7c7e7a', '#8a6a4e')` |
+| scrap | [corrugated_rust.png](scrap/corrugated_rust.png) | 32 x 32 | Rusty folded metal; bright crests, seam/rivet runoff and three bare-steel flecks | `mats.plaster_ochre` — `G.corr('#8a6a4a', '#7a5a3e', '#5a3e28')` |
+| scrap | [corrugated_blue.png](scrap/corrugated_blue.png) | 32 x 32 | Blue salvaged sheet; strong ribs, low lap seam, rust runs and one offset patch | `mats.plaster_rose` — `G.corr('#5e7a8a', '#526e7e', '#7a5a42')` |
 | scrap | [concrete.png](scrap/concrete.png) | 32 x 32 | Weathered cast concrete panels | `mats.plaster_white` — `G.concrete('#9a968c', '#8e8a80', '#7a766c', true)` |
-| scrap | [corrugated.png](scrap/corrugated.png) | 32 x 32 | Corrugated shed roof; sheet lap and thin rust runs | `mats.roof_terra` — `G.corr('#7a6a5c', '#6a5a4e', '#8a5a3a')` |
+| scrap | [corrugated.png](scrap/corrugated.png) | 32 x 32 | Salvaged shed sheet; strong ribs, middle lap seam and one low rivet row | `mats.roof_terra` — `G.corr('#7a6a5c', '#6a5a4e', '#8a5a3a')` |
 | scrap | [dry.png](scrap/dry.png) | 128 x 128 | Dry cracked dirt, small stones and dead stalks | `ground.field` — `G.dry('#7a6248', '#6a5440', '#4e3e2e')`; embedded stalk `#8a7a50` |
 | scrap | [dry_grass.png](scrap/dry_grass.png) | 128 x 128 | Olive soil; 42 clustered yellow-olive grass tufts and fewer fissures | `ground.grass` — `G.dry('#8a7a58', '#7a6a4a', '#5e5038')`; embedded stalk `#8a7a50` |
 | scrap | [broken.png](scrap/broken.png) | 128 x 128 | Broken grey concrete with dirt in fractures | `ground.setts` — `G.broken('#6e6a64', '#646058', '#4e4a42')` |
 | scrap | [broken_light.png](scrap/broken_light.png) | 128 x 128 | Light broken concrete and exposed dirt | `ground.pave` — `G.broken('#8a8478', '#7e786c', '#5e584c')` |
-| eastern | [paint_cream.png](eastern/paint_cream.png) | 32 x 32 | Cream lime plaster; quiet limewash texture, no exposed-brick decals | `mats.plaster_cream` — `G.paint('#ece6d8', '#e2dccc', '#f2ece0')` |
-| eastern | [paint_ochre.png](eastern/paint_ochre.png) | 32 x 32 | Ochre lime plaster; soft trowel grain, no exposed-brick decals | `mats.plaster_ochre` — `G.paint('#e0cfa8', '#d6c49c', '#e8d8b4')` |
+| eastern | [paint_cream.png](eastern/paint_cream.png) | 32 x 32 | Cream lime plaster; damp band, hairline crack and lower-left exposed brick | `mats.plaster_cream` — `G.paint('#ece6d8', '#e2dccc', '#f2ece0')` |
+| eastern | [paint_ochre.png](eastern/paint_ochre.png) | 32 x 32 | Ochre lime plaster; damp band, hairline crack and upper-right exposed brick | `mats.plaster_ochre` — `G.paint('#e0cfa8', '#d6c49c', '#e8d8b4')` |
 | eastern | [shoji.png](eastern/shoji.png) | 32 x 32 | Paper screen; dark wood lattice at eight texels | `mats.shoji; shutter_g/b/r, stained, shoji_lit` — `G.shoji()`; embedded colors: `#f2ead8`, `#4a2e1e` |
 | eastern | [brick_grey.png](eastern/brick_grey.png) | 32 x 32 | Small grey bricks in staggered eight-texel courses | `mats.brick` — `G.slabs('#6e6c6a', '#62605e', '#4a4846', 8)` |
 | eastern | [tile_dark.png](eastern/tile_dark.png) | 32 x 32 | Charcoal kawara; continuous convex columns and eight-texel courses | `mats.roof_terra` — `G.tile('#5e6066', '#4a4c52', '#3a3c42')` |
@@ -122,61 +122,74 @@ are explicit so the integration thread does not silently recolor another slot:
   Ground wear is placed across the entire 128 x 128 field, with 16 distinct
   32 x 32 blocks in every ground file. No extra alternate textures are supplied.
 
-## Review and validation
+## Round-four review and validation
 
-`prototypes/overworld3d/codex/ext/review.png` groups every material by kit,
-with an actual 2 x 2 repeat at 4x (no thumbnail rescaling). `x8-<kit>.png`
-compares native texels with 32 x 32 crops of medieval `plaster_cream.png` and
-`cobble.png`. Ground crops are labelled; `x8-ground/` shows every ground image
-in full at 8x next to the same references. `tile-<kit>-*.png` shows every
-complete material tiled 3 x 3, including whole 128 x 128 ground maps.
-`x8-tiled/<kit>-<name>.png` additionally provides every complete texture tiled
-3 x 3 at exactly 8x; open at 100% to inspect individual texels and joins.
+Only the nine mandatory PNGs, generator, this README and `review.png` change.
+The brief calls them ten files, but items 1–4 name nine textures; neither optional
+texture (`scrap/concrete`, `cyber/broken`) is changed. All 41 other PNGs are pinned
+by SHA-256 against the unchanged round-three `validation.json` manifest.
 
-`--check` rebuilds all 50 textures in memory, checks RGB/dimensions, 3–6 colors
-for revised textures (up to eight for preserved ones), exact source anchors
-and source-call agreement, compares independent
-3 x 3 geometry renders and shifted UV origins with repeated pixels, and checks
-byte-for-byte deterministic PNG output against every delivered file. It writes
-nothing. It also rejects duplicate 32-texel ground blocks and shorter exact
-periods, checks asphalt neutral range and visible grass pigment. Round-three
-checks pin the other 31 PNG hashes, reject wide rust blobs and interrupted kawara
-troughs, and verify denser hydro foliage with unchanged service geometry.
-`validation.json` records per-file palettes, luminance statistics and hashes.
-These numerical checks prove file contracts, not artistic quality.
+`prototypes/overworld3d/codex/ext/review.png` contains all 50 textures grouped by
+kit, each tiled 2 x 2 at exactly 4x. The nine revisions were also inspected as
+complete 3 x 3 repeats at exactly 8x beside the medieval plaster/cobble references.
+Those x8 views were rendered in memory; no historical review files were overwritten.
+The existing `x8-*`, `tile-*`, `round3-*` and `validation.json` files describe
+prior rounds, not the current nine revisions. The old 47 PASS / 3 WEAK / 0 FAIL
+self-score is superseded by the independent round-three review: 41 / 8 / 1.
+No new whole-set artistic score is inferred from numeric checks.
 
-Round 3 changes exactly 19 requested textures; the other 31 PNGs remain
-byte-for-byte identical to the round-two input. This includes the explicitly
-requested updates to the previously passing `eastern/tile_brown` and `space/hydro`.
-The affected paint walls are quiet three-color bases with no brick losses,
-cracks or bright white dashes. Cyber concrete has no conduit/label stamps;
-modern felt has no dark glyph. Corrugation uses narrow vertical wear, and the
-rust-brown sheet has no blob or repair-plate silhouettes. Space concrete has
-actual form joints, white panels have face variation and subdivisions, hydro
-plants are taller and denser, and space broken ground has irregular faults
-without the paired knot/plate motif. Kawara uses continuous six-texel convex
-covers, dark troughs and eight-texel courses with rounded bottom lips.
+`--check` rebuilds all 50 images in memory and verifies RGB mode, dimensions,
+source palette/call agreement, 3–6 tones on revisions, independent 3 x 3 geometry,
+shifted UV origins, deterministic PNG bytes, and exact README/review-sheet output.
+It checks the 41 preserved SHA-256 hashes, plaster std 6–8, damp/crack/brick marks,
+crest-to-trough separation, lap seams, bright plum cores and the absence of long
+dark rust gaps. Existing ground, kawara and hydro regression checks also remain.
+It writes nothing. Normal generation writes only the nine revised textures,
+README and review sheet; it does not refresh historical evidence.
 
-A second x8 polish pass improves seven of those 19 textures: all three kawara
-roofs, space white panels, concrete, hydro and broken ground. `round3-before/`
-and `round3-before.json` preserve the input PNGs and hashes; `round3-first-pass/`
-and its manifest preserve the intermediate pass. `round3-polish.png` and
-`round3-polish.json` record the final comparison and unchanged files.
-`round3-judgement.md` records the visual re-judgement at x8 tiled 3 x 3;
-its grades are subjective and separate from the automated contract checks.
-The current self-review is 47 PASS, 3 WEAK, 0 FAIL. The remaining weak reads
-are the unchanged `cyber/felt` repair glyph, `cyber/broken` bright fragment,
-and `scrap/concrete` damage cluster. None was named for revision in this round;
-their original bytes are preserved because the earlier per-file grades were
-not supplied and previously passing files must stay unchanged.
-`round3-kawara-study.png` compares the course profiles. Earlier round-one/two
-checkpoints and `polish.*` remain historical evidence, not the current review.
+### Measurements
 
-A 32 x 32 repeat cannot place one unique decal per four tiles. These revised
-walls therefore omit distinct decals; larger isolated damage needs a separate
-placement/variation system in the integration. Structural seams, folds and
-roof courses intentionally repeat. Ground still repeats at 128 texels.
+Population standard deviation is measured over every native texel, using
+`Y = 0.2126 R + 0.7152 G + 0.0722 B` on 0–255 RGB values (no gamma linearization).
+Repeating 3 x 3 and scaling by nearest-neighbour gives the same distribution.
+Pillow `convert("L")` std is also shown: the independent review did not supply its
+exact luminance formula. Rib separation is median crest-column Y minus median
+trough-column Y; the ~40-level target is distinct from whole-image std 35.
 
-Only assets, this README, the generator and review evidence are delivered.
-The runtime has not been wired or visually tested in the live town; the separate
-integration thread owns material assignment and final in-scene verification.
+| Texture | Round 3 Y std | Round 4 Y std | Pillow L std | Crest minus trough Y |
+| --- | ---: | ---: | ---: | ---: |
+| `modern/paint_cream.png` | 3.62 | 6.30 | 6.18 | — |
+| `modern/paint_white.png` | 3.49 | 6.10 | 6.15 | — |
+| `cyber/corrugated.png` | 7.99 | 16.45 | 16.37 | 44.14 |
+| `scrap/corrugated_grey.png` | 10.03 | 15.16 | 15.11 | 39.99 |
+| `scrap/corrugated_rust.png` | 15.48 | 19.07 | 19.34 | 48.26 |
+| `scrap/corrugated_blue.png` | 8.27 | 15.57 | 15.49 | 39.99 |
+| `scrap/corrugated.png` | 9.42 | 14.80 | 14.77 | 39.99 |
+| `eastern/paint_cream.png` | 3.81 | 7.46 | 7.27 | — |
+| `eastern/paint_ochre.png` | 4.25 | 7.82 | 7.87 | — |
+
+### Visual judgement and limits
+
+The rust sheet has one-texel `#b08a60` crests at four-texel pitch; its darkest
+brown is confined to the horizontal lap and rivets. Orange-brown runoff descends
+from both, and three small grey flecks expose metal. Grey/blue/roof sheets restore
+~40 Y levels between crest and trough, with different lap/accent positions:
+high lap/rivet row, low lap/offset patch, and middle lap/low rivet row respectively.
+Cyber crests use `#6a6e78`; two-texel plum streaks contain `#7a4a5e` cores.
+
+Paint retains the aperiodic round-three blobs, with a broken bottom damp band and
+one fine crack at a different location in each file. Only eastern paint exposes
+brick in a roughly 6 x 4 corner patch. No bright-white dash was introduced.
+The polish pass removes regularly spaced damp-band teeth, strengthens the blue
+sheet's ribs and confines bare-metal flecks to three spots on the rusty sheet.
+
+These are texture-space checks, not a live-town lighting approval. At 32 x 32,
+each crack, patch and damp band necessarily repeats once per world unit. The
+bottom band remains visible in 3 x 3 repeats by design; isolated damage would
+need variation in the integration. Rust remains predominantly brown to preserve
+the kit palette, so its metal read still warrants an in-scene check. The optional
+concrete stain and broken-ground cluster repetition remain unchanged.
+
+Only assets, this README and the generator are revised. Runtime wiring is owned
+by the separate integration thread; runtime code is untouched, with no installs
+or git mutations.

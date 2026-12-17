@@ -24,13 +24,12 @@ REVIEW = ROOT / 'prototypes/overworld3d/codex/ext'
 SOURCE = ROOT / 'packages/client/src/lib/hd2d/extkits.js'
 REF = ROOT / 'packages/client/public/hd2d/assets/m'
 KITS = ('modern', 'cyber', 'space', 'scrap', 'eastern')
-# The explicit round-three edit boundary; all other delivered PNGs are pinned.
+# Round four: nine mandatory textures; both optional repairs stay untouched.
 REVISED = {f'{kit}/{name}.png' for kit, names in {
-    'modern': 'paint_cream paint_white felt',
-    'cyber': 'concrete concrete_mauve corrugated',
-    'space': 'panel_white concrete broken hydro',
+    'modern': 'paint_cream paint_white',
+    'cyber': 'corrugated',
     'scrap': 'corrugated_grey corrugated_rust corrugated_blue corrugated',
-    'eastern': 'paint_cream paint_ochre tile_dark tile_slate tile_brown',
+    'eastern': 'paint_cream paint_ochre',
 }.items() for name in names.split()}
 
 
@@ -67,8 +66,8 @@ def add(kit, name, kind, colors, slot, description, size=32, step=16, call=None)
 
 
 # The first colors of each ramp are the exact extkits.js arguments, in order.
-add('modern','paint_cream','plaster','#e6dfcf #ddd6c6 #eee8da','mats.plaster_cream','Cream render; quiet three-tone trowel grain without decals')
-add('modern','paint_white','plaster','#f0eee8 #e6e4de #f8f6f0','mats.plaster_white','White render; soft plaster grain without bright dashes or cracks')
+add('modern','paint_cream','plaster','#e6dfcf #ddd6c6 #eee8da','mats.plaster_cream','Cream render; trowel blobs, broken damp band and one hairline crack')
+add('modern','paint_white','plaster','#f0eee8 #e6e4de #f8f6f0','mats.plaster_white','White render; aperiodic plaster grain, damp edge and one offset hairline crack')
 add('modern','siding_yellow','siding','#e4d6a8 #d8ca9c #b8aa80','mats.plaster_ochre','Yellow lap siding; four-texel boards')
 add('modern','siding_blue','siding','#c8d4dc #bcc8d0 #98a4ac','mats.plaster_rose','Blue lap siding; four-texel boards')
 add('modern','concrete','concrete','#bdb9b0 #b0aca4 #a09c94','mats.ashlar','Cast concrete panels, form seams and tie holes')
@@ -82,7 +81,7 @@ add('cyber','concrete','concrete','#62646e #5a5c66 #4e505a','mats.plaster_cream'
 add('cyber','concrete_mauve','concrete','#6a5e6a #625662 #544854','mats.plaster_rose','Mauve cast panels; form seams and fine cement grain')
 add('cyber','panel','metal','#4e525e #5a5e6a #3a3e48','mats.plaster_ochre','Bolted gunmetal wall plates')
 add('cyber','panel_light','metal','#70747e #7c808a #5a5e68','mats.plaster_white','Lighter bolted wall plates')
-add('cyber','corrugated','corrugated','#4a4e56 #3e424a #5a3a4a','mats.brick_old','Four-texel folded steel; sparse narrow plum wear in the troughs')
+add('cyber','corrugated','corrugated','#4a4e56 #3e424a #5a3a4a','mats.brick_old','Four-texel folded steel; lifted cool crests and two-texel plum corrosion with bright cores')
 add('cyber','felt','felt','#2e3036 #383a42 #26282e','mats.roof_flat','Dark membrane roof and gravel')
 add('cyber','asphalt_wet','wet','#26282e #22242a #30323a','ground.setts','Wet road; shallow puddles and restrained glints',128)
 add('cyber','asphalt','asphalt','#2c2e34 #26282e #34363e','ground.cobble','Dark asphalt with fine aggregate and repairs',128)
@@ -99,17 +98,17 @@ add('space','deck_light','deck','#9aa2ac #929aa4 #6a727c','ground.cobble','Servi
 add('space','slabs','slabs','#c4ccd4 #b8c0c8 #8a929c','ground.pave','Cool 32-texel concrete flags',128,32)
 add('space','broken','broken','#8a7e74 #7e7268 #6a6058','ground.dirt','Broken warm concrete; irregular fractures without repeated hardware clusters',128)
 add('space','hydro','hydro','#7a828c #3a4048 #5aa84a #78c860 #c0e8ff #6a727c','ground.field','Two troughs at 32-texel pitch; dense tall shoots, return pipe and grating',128,call='G.hydro()')
-add('scrap','corrugated_grey','corrugated','#8c8e8a #7c7e7a #8a6a4e','mats.plaster_cream','Grey corrugated sheet; two thin rust runs and lap fasteners')
-add('scrap','corrugated_rust','corrugated','#8a6a4a #7a5a3e #5a3e28','mats.plaster_ochre','Rust-brown corrugation; long vertical streaks, orange flecks and small bare-steel scars')
-add('scrap','corrugated_blue','corrugated','#5e7a8a #526e7e #7a5a42','mats.plaster_rose','Blue corrugated sheet; sparse vertical rust streaks')
+add('scrap','corrugated_grey','corrugated','#8c8e8a #7c7e7a #8a6a4e','mats.plaster_cream','Grey salvaged sheet; four-texel ribs, high lap seam, rust runs and one rivet row')
+add('scrap','corrugated_rust','corrugated','#8a6a4a #7a5a3e #5a3e28','mats.plaster_ochre','Rusty folded metal; bright crests, seam/rivet runoff and three bare-steel flecks')
+add('scrap','corrugated_blue','corrugated','#5e7a8a #526e7e #7a5a42','mats.plaster_rose','Blue salvaged sheet; strong ribs, low lap seam, rust runs and one offset patch')
 add('scrap','concrete','concrete','#9a968c #8e8a80 #7a766c','mats.plaster_white','Weathered cast concrete panels')
-add('scrap','corrugated','corrugated','#7a6a5c #6a5a4e #8a5a3a','mats.roof_terra','Corrugated shed roof; sheet lap and thin rust runs')
+add('scrap','corrugated','corrugated','#7a6a5c #6a5a4e #8a5a3a','mats.roof_terra','Salvaged shed sheet; strong ribs, middle lap seam and one low rivet row')
 add('scrap','dry','dry','#7a6248 #6a5440 #4e3e2e','ground.field','Dry cracked dirt, small stones and dead stalks',128)
 add('scrap','dry_grass','dry_grass','#8a7a58 #7a6a4a #5e5038','ground.grass','Olive soil; 42 clustered yellow-olive grass tufts and fewer fissures',128)
 add('scrap','broken','broken','#6e6a64 #646058 #4e4a42','ground.setts','Broken grey concrete with dirt in fractures',128)
 add('scrap','broken_light','broken','#8a8478 #7e786c #5e584c','ground.pave','Light broken concrete and exposed dirt',128)
-add('eastern','paint_cream','lime','#ece6d8 #e2dccc #f2ece0','mats.plaster_cream','Cream lime plaster; quiet limewash texture, no exposed-brick decals')
-add('eastern','paint_ochre','lime','#e0cfa8 #d6c49c #e8d8b4','mats.plaster_ochre','Ochre lime plaster; soft trowel grain, no exposed-brick decals')
+add('eastern','paint_cream','lime','#ece6d8 #e2dccc #f2ece0','mats.plaster_cream','Cream lime plaster; damp band, hairline crack and lower-left exposed brick')
+add('eastern','paint_ochre','lime','#e0cfa8 #d6c49c #e8d8b4','mats.plaster_ochre','Ochre lime plaster; damp band, hairline crack and upper-right exposed brick')
 add('eastern','shoji','shoji','#f2ead8 #4a2e1e','mats.shoji; shutter_g/b/r, stained, shoji_lit','Paper screen; dark wood lattice at eight texels',call='G.shoji()')
 add('eastern','brick_grey','bricks','#6e6c6a #62605e #4a4846','mats.brick','Small grey bricks in staggered eight-texel courses',step=8)
 add('eastern','tile_dark','tile','#5e6066 #4a4c52 #3a3c42','mats.roof_terra','Charcoal kawara; continuous convex columns and eight-texel courses')
@@ -131,7 +130,12 @@ def palette(s):
     # Original anchors remain exact. New colors describe form and material,
     # not a long lighting ramp. Every renderer uses at most eight flat tones.
     p = [rgb(c) for c in s.colors]
-    if s.kind in ('hydro','plaster','lime'):
+    if s.kind in ('plaster','lime'):
+        p += [shift(p[0],(-18,-18,-14)), shift(p[0],(-33,-31,-25))]
+        if s.kind=='lime':
+            p += [rgb('#d2bcb0' if s.name=='paint_cream' else '#c0ad8e')]
+        return p
+    if s.kind == 'hydro':
         return p
     if s.kind == 'shoji':
         return p + [rgb('#e3d9c3'), rgb('#745339'), rgb('#fff6e3'), rgb('#30251f')]
@@ -147,9 +151,11 @@ def palette(s):
         extra[2] = rgb('#e1e5e9')
     elif s.kind == 'corrugated':
         if s.name == 'corrugated_rust':
-            return p + [rgb('#7c8a8c'), rgb('#9c7951'), rgb('#b57643')]
-        return p + [shift(p[1],(-10,-8,-4)), shift(p[0],(12,10,6)),
-                    shift(p[2],(10,8,4))]
+            return p + [rgb('#7c8a8c'), rgb('#b08a60'), rgb('#b57643')]
+        if s.kit=='cyber':
+            return p + [rgb('#363a42'), rgb('#6a6e78'), rgb('#7a4a5e')]
+        return p + [shift(p[1],(-10,-8,-4)), shift(p[1],(42,40,34)),
+                    shift(p[2],(18,10,4))]
     elif s.kind in ('dry','dry_grass'):
         extra = [rgb('#4d4431'), shift(p[0],(21,17,9)), rgb('#8a7a50'),
                  rgb('#b0a060'), rgb('#6a613b')]
@@ -240,9 +246,7 @@ def plate(t, x, y, w, h, face=0, light=4, dark=3):
 
 def plaster(t, s):
     r=seed(s,'quiet-render-v3')
-    # A storey is only eight texels. No crack, white dash, brick loss or basal
-    # band: keep recurring marks below architectural detail scale. Three low-contrast
-    # pigments form connected trowel grain across the entire wrapping face.
+    # Preserve the aperiodic round-three trowel blobs exactly beneath the wear.
     for i in range(19):
         x,y=r.randrange(32),r.randrange(32)
         w,h=r.randrange(3,8),r.randrange(2,4)
@@ -250,6 +254,25 @@ def plaster(t, s):
         t.rect(x+1,y,w-2,h,tone)
         t.rect(x,y+1,w,1,tone)
         if i%4==0:t.rect(x+2,y+h,w-3,1,tone)
+    r=seed(s,'splash-v4')
+    # A broken, 2–4-texel damp edge; a few shoulders cross the vertical UV join.
+    for x,x2 in partitions(r,32,7):
+        y=r.randrange(28,31)
+        t.rect(x,y+1,x2-x,31-y,3)
+        t.rect(x+1,y,max(1,x2-x-3),1,3)
+        t.rect(x,31,2,1,1)
+        if x%2==0:t.rect(x+1,32,2,1,1)
+    cracks={('modern','paint_cream'):(9,9),('modern','paint_white'):(23,15),
+            ('eastern','paint_cream'):(19,5),('eastern','paint_ochre'):(8,17)}
+    x,y=cracks[s.kit,s.name]
+    t.line([(x,y),(x,y+2),(x-1,y+3),(x-1,y+5),(x-2,y+6)],4)
+    if s.kind=='lime':
+        x,y=(2,23) if s.name=='paint_cream' else (24,3)
+        # Six by four texels of dusty exposed brick, with a stepped plaster lip.
+        t.poly([(x+1,y),(x+5,y),(x+5,y+2),(x+4,y+3),(x,y+3),(x,y+1)],4)
+        t.rect(x+1,y,3,1,5);t.rect(x+4,y+1,2,1,5)
+        t.rect(x,y+2,2,2,5);t.rect(x+3,y+2,2,2,5)
+        t.rect(x+1,y+1,2,1,1)
 
 
 def siding(t, s):
@@ -353,28 +376,44 @@ def panels(t, s):
 
 
 def corrugated(t, s):
-    r=seed(s,'thin-runoff-v3')
     rusty=s.name=='corrugated_rust'
-    # Three face tones per fold. One-texel crown, continuous four-texel pitch.
-    # Corrosion follows a trough; never a blob, shoulder or repair-plate stamp.
+    # Three face tones: one trough, two shoulders and a one-texel metal crest.
     for x in range(0,32,4):
         t.rect(x,0,1,32,1);t.rect(x+2,0,1,32,4)
     if rusty:
-        for x,y,h in ((0,3,23),(8,19,17),(20,9,20),(28,25,11)):
-            t.rect(x,y,1,h,2)
-        for x,y,h in ((5,8,5),(25,23,3)):
-            t.rect(x,y,1,h,3)
-        for x,y in ((2,18),(10,4),(18,26),(26,12)):
-            t.rect(x,y,1,2 if x==18 else 1,5)
+        t.rect(0,1,32,1,2)
+        # Orange-brown runoff is rooted in the lap and fasteners, never a long
+        # dark plank gap. Uneven shoulders taper into short, wandering streaks.
+        for x,y,h in ((1,2,7),(13,2,10),(25,2,5),(6,19,8),(22,19,5)):
+            t.rect(x,y,2,2,5);t.rect(x+1,y+2,2,h-3,5)
+            t.rect(x+2,y+h-1,1,2,5);t.dot(x,y+2,0)
+        for x in (6,14,22,30):
+            t.dot(x,18,2);t.dot(x,17,4)
+        for x,y in ((10,12),(18,25),(29,8)):
+            t.rect(x,y,1,2,3);t.dot(x+1,y,3)
+        return
+    if s.kit=='cyber':
+        # Two-texel plum corrosion, with a brighter narrow core.
+        for x,y,h in ((4,3,10),(24,21,6)):
+            t.rect(x,y,2,h,2);t.rect(x+1,y+1,1,h-2,5)
+        t.rect(0,31,32,1,1)
+        for x in (2,18):t.dot(x,31,3)
+        return
+    seam={'corrugated_grey':5,'corrugated_blue':24,'corrugated':12}[s.name]
+    t.rect(0,seam,32,1,3)
+    for x,h in ((4,6),(24,4)):
+        t.rect(x,seam+1,2,2,2);t.rect(x+1,seam+3,1,h-2,2)
+        t.dot(x+1,seam+2,5)
+    if s.name=='corrugated_blue':
+        # One offset, ribbed repair patch, distinct from the other sheets' rows.
+        t.rect(17,7,9,6,1)
+        for x in (18,22):t.rect(x,8,1,4,4)
+        t.rect(17,12,9,1,3);t.rect(25,7,1,5,3)
+        t.dot(18,8,3);t.dot(24,11,3)
     else:
-        # Two narrow runs over the whole tile, at different heights and lengths.
-        for x,y,h in ((4,r.randrange(32),9),(24,r.randrange(32),5)):
-            t.rect(x,y,1,h,2)
-            t.dot(x,y+h,5)
-    # Structural sheet overlap is allowed to repeat; its marks stay one texel.
-    y=18 if s.name=='corrugated' and s.kit=='scrap' else 31
-    t.rect(0,y,32,1,1)
-    for x in (2,18):t.dot(x,y,2 if rusty else 3)
+        y=seam-1 if s.name=='corrugated_grey' else 25
+        for x in ((2,14,26) if s.name=='corrugated_grey' else (6,18,30)):
+            t.dot(x,y,3);t.dot(x,y-1,4)
 
 
 def felt(t, s):
@@ -730,7 +769,7 @@ def tiled(im, count=2, scale=4):
     return Image.fromarray(a).resize((im.width*count*scale,im.height*count*scale),Image.Resampling.NEAREST)
 
 
-def sheets(images):
+def review_sheet(images):
     # Same actual 4x magnification for every material (no fitting into thumbnails).
     width=3168
     heights={kit: 64+320+((sum(s.size==128 for s in SPECS if s.kit==kit)+2)//3)*1080 for kit in KITS}
@@ -752,92 +791,44 @@ def sheets(images):
             label(d,(x,y),s.name+' | 128 x 128')
             sheet.paste(tiled(images[kit,s.name]),(x,y+20))
         yy+=heights[kit]
-    sheet.save(REVIEW/'review.png')
-    # All assets at 8x beside the two requested medieval references; ground crop
-    # is explicitly labelled, with whole ground fields on the 3x3 proof sheets.
-    for kit in KITS:
-        group=[s for s in SPECS if s.kit==kit]
-        rows=(len(group)+2+3)//4
-        im=Image.new('RGB',(1136,rows*304+40),'#20272d'); d=ImageDraw.Draw(im)
-        label(d,(16,12),kit.upper()+' | 8x native texels, unfiltered 32 x 32 crops')
-        entries=[('REF plaster_cream',Image.open(REF/'plaster_cream.png').crop((0,0,32,32))),
-                 ('REF cobble',Image.open(REF/'cobble.png').crop((0,0,32,32)))]
-        entries += [(s.name+(' [crop]' if s.size==128 else ''),images[s.kit,s.name].crop((0,0,32,32))) for s in group]
-        for i,(name,tile) in enumerate(entries):
-            x=16+(i%4)*280; y=40+(i//4)*304
-            label(d,(x,y),name)
-            im.paste(tile.resize((256,256),Image.Resampling.NEAREST),(x,y+24))
-        im.save(REVIEW/f'x8-{kit}.png')
-        # Full-resolution ground review: every texel at 8x, not just the crop
-        # above. The reference crops use the same eight-pixel enlargement.
-        full_dir=REVIEW/'x8-ground'
-        full_dir.mkdir(exist_ok=True)
-        for s in (s for s in group if s.size==128):
-            full=Image.new('RGB',(1344,1096),'#20272d'); fd=ImageDraw.Draw(full)
-            label(fd,(16,12),kit+'/'+s.name+' | full 128 x 128 at 8x')
-            full.paste(images[kit,s.name].resize((1024,1024),Image.Resampling.NEAREST),(16,44))
-            for j,name in enumerate(('plaster_cream','cobble')):
-                label(fd,(1064,44+j*304),'REF '+name+' | 32 x 32 at 8x')
-                ref=Image.open(REF/(name+'.png')).crop((0,0,32,32))
-                full.paste(ref.resize((256,256),Image.Resampling.NEAREST),(1064,68+j*304))
-            full.save(full_dir/f'{kit}-{s.name}.png')
-        # Whole, independent 3x3 geometry renders, two ground fields per page.
-        ground=[s for s in group if s.size==128]
-        for page in range((len(ground)+1)//2):
-            proof=Image.new('RGB',(1584,826),'#20272d'); pd=ImageDraw.Draw(proof)
-            for col,s in enumerate(ground[page*2:page*2+2]):
-                label(pd,(16+col*792,12),kit+'/'+s.name+' | 3 x 3 at 2x')
-                patch=render(s,3).resize((768,768),Image.Resampling.NEAREST)
-                proof.paste(patch,(16+col*792,40))
-            proof.save(REVIEW/f'tile-{kit}-{page+1}.png')
-        walls=[s for s in group if s.size==32]
-        proof=Image.new('RGB',(1600,((len(walls)+3)//4)*424+32),'#20272d'); pd=ImageDraw.Draw(proof)
-        for i,s in enumerate(walls):
-            x=12+(i%4)*400; y=12+(i//4)*424
-            label(pd,(x,y),kit+'/'+s.name+' | 3 x 3 at 4x')
-            proof.paste(render(s,3).resize((384,384),Image.Resampling.NEAREST),(x,y+24))
-        proof.save(REVIEW/f'tile-{kit}-walls.png')
-
-    repeat_dir=REVIEW/'x8-tiled'
-    repeat_dir.mkdir(exist_ok=True)
-    for spec in SPECS:
-        patch=tiled(images[spec.kit,spec.name],3,8)
-        proof=Image.new('RGB',(patch.width+32,patch.height+56),'#20272d')
-        label(ImageDraw.Draw(proof),(16,12),spec.kit+'/'+spec.name+' | full 3 x 3 repeat at 8x')
-        proof.paste(patch,(16,40))
-        proof.save(repeat_dir/f'{spec.kit}-{spec.name}.png')
+    return sheet
 
 
-def polish_evidence(images, records):
-    before=json.loads((REVIEW/'round3-before.json').read_text())
-    first={r['file']:r['sha256'] for r in json.loads((REVIEW/'round3-first-pass.json').read_text())['textures']}
-    changed=[r for r in records if r['sha256']!=before[r['file']]]
-    polished=[r['file'] for r in changed if r['sha256']!=first[r['file']]]
-    sheet=Image.new('RGB',(1136,64+((len(changed)+1)//2)*304),'#20272d')
-    d=ImageDraw.Draw(sheet)
-    label(d,(16,12),'ROUND 3 | reviewed round 2 left / final right | 32 x 32 at 8x; ground crops labelled')
-    for i,r in enumerate(changed):
-        x=16+(i%2)*560; y=64+(i//2)*304
-        kit,filename=r['file'].split('/');name=Path(filename).stem
-        crop=(24,32,56,64) if name=='broken' else (0,24,32,56) if name=='hydro' else (0,0,32,32)
-        suffix=f' [crop {crop[0]},{crop[1]}]' if r['size'][0]==128 else ''
-        label(d,(x,y),r['file']+suffix)
-        old=Image.open(REVIEW/'round3-before'/r['file']).crop(crop)
-        new=images[kit,name].crop(crop)
-        sheet.paste(old.resize((256,256),Image.Resampling.NEAREST),(x,y+24))
-        sheet.paste(new.resize((256,256),Image.Resampling.NEAREST),(x+272,y+24))
-    sheet.save(REVIEW/'round3-polish.png')
-    evidence={'round':3,'revised_count':len(changed),'preserved_count':50-len(changed),
-              'polished_after_x8_count':len(polished),'polished_after_x8':polished,
-              'changes':[{'file':r['file'],'before':before[r['file']],'after':r['sha256']} for r in changed],
-              'preserved':[r['file'] for r in records if r['file'] not in REVISED]}
-    (REVIEW/'round3-polish.json').write_text(json.dumps(evidence,indent=2)+'\n')
+def check_revision(s, a):
+    """Numeric regression guards; the metal/plaster read still needs x8 review."""
+    name=f'{s.kit}/{s.name}.png'
+    luma=a @ np.array([0.2126,0.7152,0.0722])
+    if s.kind in ('plaster','lime'):
+        assert 6<=luma.std()<=8,(name,'plaster luminance std',luma.std())
+        gray=np.asarray(Image.fromarray(a).convert('L'))
+        assert 6<=gray.std()<=8,(name,'Pillow L std',gray.std())
+        assert luma[3:27].mean()-luma[29:].mean()>=8,(name,'missing damp band')
+        assert 7<=np.all(a==palette(s)[4],axis=2).sum()<=22,(name,'hairline crack')
+        if s.kind=='lime':
+            yy,xx=np.where(np.all(a==palette(s)[5],axis=2))
+            assert 8<=len(xx)<=24 and np.ptp(xx)<=5 and np.ptp(yy)<=3,(name,'brick patch')
+    if s.kind=='corrugated':
+        contrast=np.median(luma[:,2::4])-np.median(luma[:,0::4])
+        assert contrast>=38,(name,'weak metal rib',contrast)
+        if s.name=='corrugated_rust':
+            assert np.all(a==rgb('#b08a60'),axis=2).sum()>=170,(name,'missing crest')
+            dark=np.all(a==rgb(s.colors[2]),axis=2)
+            assert not np.any(dark & np.roll(dark,1,0) & np.roll(dark,2,0)),(name,'dark vertical gap')
+            assert np.all(a==rgb('#7c8a8c'),axis=2).sum()==9,(name,'bare-metal flecks')
+        elif s.kit=='cyber':
+            assert np.all(a==rgb('#6a6e78'),axis=2).sum()>=200,(name,'night crest')
+            core=np.all(a==rgb('#7a4a5e'),axis=2)
+            assert core.sum()>=10 and np.any(core & np.roll(core,1,0)),(name,'plum core')
+        else:
+            assert 38<=contrast<=44,(name,'scrap crest/trough range')
+            assert np.max(np.all(a==palette(s)[3],axis=2).sum(axis=1))>=28,(name,'lap seam')
 
 
 def validate(images, check_files=False):
     assert len(SPECS)==50 and len({(s.kit,s.name) for s in SPECS})==50
     source=SOURCE.read_text()
-    before=json.loads((REVIEW/'round3-before.json').read_text())
+    # Read-only final round-three manifest: pins all 41 unaffected PNGs.
+    before={r['file']:r['sha256'] for r in json.loads((REVIEW/'validation.json').read_text())['textures']}
     records=[]
     for s in SPECS:
         im=images[s.kit,s.name]
@@ -847,12 +838,11 @@ def validate(images, check_files=False):
         filename=f'{s.kit}/{s.name}.png'
         assert 3<=len(colors)<=(6 if filename in REVISED else 8),(s.name,len(colors))
         digest=hashlib.sha256(png_bytes(im)).hexdigest()
-        assert (digest!=before[filename])==(filename in REVISED),(filename,'round-three edit boundary')
-        if s.kind in ('plaster','lime'):
-            assert len(colors)==3,(filename,'decorative pigment on quiet plaster')
-        if s.kind=='corrugated':
-            rust=np.all(a==rgb(s.colors[2]),axis=2)
-            assert not np.any(rust & np.roll(rust,1,1)),(filename,'wide rust blob')
+        assert (digest!=before[filename])==(filename in REVISED),(filename,'round-four edit boundary')
+        if filename in REVISED:
+            check_revision(s,a)
+        else:
+            assert hashlib.sha256((OUT/filename).read_bytes()).hexdigest()==before[filename],(filename,'protected PNG changed')
         if s.kind=='tile':
             trough=np.all(a==rgb(s.colors[2]),axis=2)
             assert np.all(trough[:,[0,7,8,15,16,23,24,31]]),(filename,'interrupted kawara trough')
@@ -891,6 +881,8 @@ def validate(images, check_files=False):
                         'sha256':digest,
                         'mean_rgb':np.round(a.mean(axis=(0,1)),2).tolist(),
                         'luminance_std':round(float(luminance.std()),2),
+                        'grayscale_std':round(float(np.asarray(im.convert('L')).std()),2),
+                        'crest_trough':round(float(np.median(luminance[:,2::4])-np.median(luminance[:,0::4])),2) if s.kind=='corrugated' else None,
                         'luminance_range':round(float(luminance.max()-luminance.min()),2),
                         'unique_32px_blocks':blocks,
                         'source':s.call,'repeat_3x3':True,'offset_7_11':True,'deterministic':True})
@@ -898,7 +890,7 @@ def validate(images, check_files=False):
         actual={str(p.relative_to(OUT)) for p in OUT.glob('*/*.png')}
         assert actual=={r['file'] for r in records},'Missing or extra texture files'
         assert (OUT/'README.md').read_text()==readme(records),'Stale README inventory'
-        assert json.loads((REVIEW/'validation.json').read_text())['textures']==records,'Stale validation manifest'
+        assert (REVIEW/'review.png').read_bytes()==png_bytes(review_sheet(images)),'Stale review sheet'
     return records
 
 
@@ -919,11 +911,11 @@ Regenerate from the repository root:
 
 The generator uses only numpy, Pillow and the Python standard library. It draws
 integer motifs with per-kit/per-material seeds: no blur, antialiasing, image generation,
-noise dithering or large lighting gradients. All 19 round-three revisions use 3–6
-colors. The 31 preserved round-two files retain their existing palettes (up to
-eight colors), honoring the instruction to leave the other textures unchanged.
-Source palette anchors are preserved exactly; stronger cool shadows, warm bevels and
-material accents are listed in `prototypes/overworld3d/codex/ext/validation.json`. Bevels are
+noise dithering or large lighting gradients. The nine round-four revisions use
+five or six colors. All 41 other textures retain their round-three PNG bytes
+and palettes (up to eight colors), including both optional repair candidates.
+Original source palette anchors remain present; the requested crest highlights,
+damp/crack shades and small material accents extend those palettes. Bevels are
 one texel; scratches, joints, corrosion and repairs are material marks rather
 than baked scene lighting. All files are opaque RGB, with no alpha channel.
 
@@ -985,65 +977,76 @@ are explicit so the integration thread does not silently recolor another slot:
   Ground wear is placed across the entire 128 x 128 field, with 16 distinct
   32 x 32 blocks in every ground file. No extra alternate textures are supplied.
 
-## Review and validation
+## Round-four review and validation
 
-`prototypes/overworld3d/codex/ext/review.png` groups every material by kit,
-with an actual 2 x 2 repeat at 4x (no thumbnail rescaling). `x8-<kit>.png`
-compares native texels with 32 x 32 crops of medieval `plaster_cream.png` and
-`cobble.png`. Ground crops are labelled; `x8-ground/` shows every ground image
-in full at 8x next to the same references. `tile-<kit>-*.png` shows every
-complete material tiled 3 x 3, including whole 128 x 128 ground maps.
-`x8-tiled/<kit>-<name>.png` additionally provides every complete texture tiled
-3 x 3 at exactly 8x; open at 100% to inspect individual texels and joins.
+Only the nine mandatory PNGs, generator, this README and `review.png` change.
+The brief calls them ten files, but items 1–4 name nine textures; neither optional
+texture (`scrap/concrete`, `cyber/broken`) is changed. All 41 other PNGs are pinned
+by SHA-256 against the unchanged round-three `validation.json` manifest.
 
-`--check` rebuilds all 50 textures in memory, checks RGB/dimensions, 3–6 colors
-for revised textures (up to eight for preserved ones), exact source anchors
-and source-call agreement, compares independent
-3 x 3 geometry renders and shifted UV origins with repeated pixels, and checks
-byte-for-byte deterministic PNG output against every delivered file. It writes
-nothing. It also rejects duplicate 32-texel ground blocks and shorter exact
-periods, checks asphalt neutral range and visible grass pigment. Round-three
-checks pin the other 31 PNG hashes, reject wide rust blobs and interrupted kawara
-troughs, and verify denser hydro foliage with unchanged service geometry.
-`validation.json` records per-file palettes, luminance statistics and hashes.
-These numerical checks prove file contracts, not artistic quality.
+`prototypes/overworld3d/codex/ext/review.png` contains all 50 textures grouped by
+kit, each tiled 2 x 2 at exactly 4x. The nine revisions were also inspected as
+complete 3 x 3 repeats at exactly 8x beside the medieval plaster/cobble references.
+Those x8 views were rendered in memory; no historical review files were overwritten.
+The existing `x8-*`, `tile-*`, `round3-*` and `validation.json` files describe
+prior rounds, not the current nine revisions. The old 47 PASS / 3 WEAK / 0 FAIL
+self-score is superseded by the independent round-three review: 41 / 8 / 1.
+No new whole-set artistic score is inferred from numeric checks.
 
-Round 3 changes exactly 19 requested textures; the other 31 PNGs remain
-byte-for-byte identical to the round-two input. This includes the explicitly
-requested updates to the previously passing `eastern/tile_brown` and `space/hydro`.
-The affected paint walls are quiet three-color bases with no brick losses,
-cracks or bright white dashes. Cyber concrete has no conduit/label stamps;
-modern felt has no dark glyph. Corrugation uses narrow vertical wear, and the
-rust-brown sheet has no blob or repair-plate silhouettes. Space concrete has
-actual form joints, white panels have face variation and subdivisions, hydro
-plants are taller and denser, and space broken ground has irregular faults
-without the paired knot/plate motif. Kawara uses continuous six-texel convex
-covers, dark troughs and eight-texel courses with rounded bottom lips.
+`--check` rebuilds all 50 images in memory and verifies RGB mode, dimensions,
+source palette/call agreement, 3–6 tones on revisions, independent 3 x 3 geometry,
+shifted UV origins, deterministic PNG bytes, and exact README/review-sheet output.
+It checks the 41 preserved SHA-256 hashes, plaster std 6–8, damp/crack/brick marks,
+crest-to-trough separation, lap seams, bright plum cores and the absence of long
+dark rust gaps. Existing ground, kawara and hydro regression checks also remain.
+It writes nothing. Normal generation writes only the nine revised textures,
+README and review sheet; it does not refresh historical evidence.
 
-A second x8 polish pass improves seven of those 19 textures: all three kawara
-roofs, space white panels, concrete, hydro and broken ground. `round3-before/`
-and `round3-before.json` preserve the input PNGs and hashes; `round3-first-pass/`
-and its manifest preserve the intermediate pass. `round3-polish.png` and
-`round3-polish.json` record the final comparison and unchanged files.
-`round3-judgement.md` records the visual re-judgement at x8 tiled 3 x 3;
-its grades are subjective and separate from the automated contract checks.
-The current self-review is 47 PASS, 3 WEAK, 0 FAIL. The remaining weak reads
-are the unchanged `cyber/felt` repair glyph, `cyber/broken` bright fragment,
-and `scrap/concrete` damage cluster. None was named for revision in this round;
-their original bytes are preserved because the earlier per-file grades were
-not supplied and previously passing files must stay unchanged.
-`round3-kawara-study.png` compares the course profiles. Earlier round-one/two
-checkpoints and `polish.*` remain historical evidence, not the current review.
+### Measurements
 
-A 32 x 32 repeat cannot place one unique decal per four tiles. These revised
-walls therefore omit distinct decals; larger isolated damage needs a separate
-placement/variation system in the integration. Structural seams, folds and
-roof courses intentionally repeat. Ground still repeats at 128 texels.
+Population standard deviation is measured over every native texel, using
+`Y = 0.2126 R + 0.7152 G + 0.0722 B` on 0–255 RGB values (no gamma linearization).
+Repeating 3 x 3 and scaling by nearest-neighbour gives the same distribution.
+Pillow `convert("L")` std is also shown: the independent review did not supply its
+exact luminance formula. Rib separation is median crest-column Y minus median
+trough-column Y; the ~40-level target is distinct from whole-image std 35.
 
-Only assets, this README, the generator and review evidence are delivered.
-The runtime has not been wired or visually tested in the live town; the separate
-integration thread owns material assignment and final in-scene verification.
+| Texture | Round 3 Y std | Round 4 Y std | Pillow L std | Crest minus trough Y |
+| --- | ---: | ---: | ---: | ---: |
 '''
+    baseline={r['file']:r for r in json.loads((REVIEW/'validation.json').read_text())['textures']}
+    for r in records:
+        if r['file'] in REVISED:
+            contrast='—' if r['crest_trough'] is None else f"{r['crest_trough']:.2f}"
+            text+=f"| `{r['file']}` | {baseline[r['file']]['luminance_std']:.2f} | {r['luminance_std']:.2f} | {r['grayscale_std']:.2f} | {contrast} |\n"
+    text+='''
+### Visual judgement and limits
+
+The rust sheet has one-texel `#b08a60` crests at four-texel pitch; its darkest
+brown is confined to the horizontal lap and rivets. Orange-brown runoff descends
+from both, and three small grey flecks expose metal. Grey/blue/roof sheets restore
+~40 Y levels between crest and trough, with different lap/accent positions:
+high lap/rivet row, low lap/offset patch, and middle lap/low rivet row respectively.
+Cyber crests use `#6a6e78`; two-texel plum streaks contain `#7a4a5e` cores.
+
+Paint retains the aperiodic round-three blobs, with a broken bottom damp band and
+one fine crack at a different location in each file. Only eastern paint exposes
+brick in a roughly 6 x 4 corner patch. No bright-white dash was introduced.
+The polish pass removes regularly spaced damp-band teeth, strengthens the blue
+sheet's ribs and confines bare-metal flecks to three spots on the rusty sheet.
+
+These are texture-space checks, not a live-town lighting approval. At 32 x 32,
+each crack, patch and damp band necessarily repeats once per world unit. The
+bottom band remains visible in 3 x 3 repeats by design; isolated damage would
+need variation in the integration. Rust remains predominantly brown to preserve
+the kit palette, so its metal read still warrants an in-scene check. The optional
+concrete stain and broken-ground cluster repetition remain unchanged.
+
+Only assets, this README and the generator are revised. Runtime wiring is owned
+by the separate integration thread; runtime code is untouched, with no installs
+or git mutations.
+'''
+
     return text
 
 
@@ -1054,17 +1057,15 @@ def main():
     images={(s.kit,s.name):render(s) for s in SPECS}
     records=validate(images,args.check)
     if args.check:
-        print('PASS: 50 RGB PNGs; dimensions, source palettes/calls, 3x3 repeats, UV offsets, deterministic bytes; 19 revised at 3-6 tones, 31 byte-preserved; material regressions.')
+        print('PASS: 50 RGB PNGs; dimensions, palettes/calls, 3x3 repeats, UV offsets, deterministic bytes; 9 revised, 41 byte-preserved; round-four material guards; README and review sheet.')
         return
     OUT.mkdir(parents=True,exist_ok=True); REVIEW.mkdir(parents=True,exist_ok=True)
     for s in SPECS:
-        folder=OUT/s.kit; folder.mkdir(exist_ok=True)
-        (folder/(s.name+'.png')).write_bytes(png_bytes(images[s.kit,s.name]))
+        if f'{s.kit}/{s.name}.png' in REVISED:
+            (OUT/s.kit/(s.name+'.png')).write_bytes(png_bytes(images[s.kit,s.name]))
     (OUT/'README.md').write_text(readme(records))
-    (REVIEW/'validation.json').write_text(json.dumps({'texture_count':len(records),'textures':records},indent=2)+'\n')
-    sheets(images)
-    polish_evidence(images,records)
-    print('Wrote 50 RGB textures, palette/call inventory, review.png, x8 comparisons and complete 3x3 tiling proofs.')
+    review_sheet(images).save(REVIEW/'review.png')
+    print('Wrote 9 revised RGB textures, README and review.png; 41 texture PNGs and historical evidence untouched.')
 
 
 if __name__=='__main__':
