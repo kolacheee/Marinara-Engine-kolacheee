@@ -158,6 +158,30 @@ const PITCH = {
 for (const [k, f] of Object.entries(PITCH)) { const m0 = KITS[k].mats; KITS[k].mats = (day) => { const o = m0(day), [cover, ridge] = f();
   for (const r of ['terra', 'slate', 'brown', 'thatch']) { o['roof_' + r] ??= cover; o['ridge_' + r] ??= ridge; } return o; }; }
 
+// ---------------------------------------------------------------- drawn textures
+// Pixel-art maps drawn for the kits (public/hd2d/ext/<kit>/<name>.png, README there): each replaces a canvas texture once it has
+// loaded (the canvas one shows until then, and stays if the file is missing). The texture is a clone, so kits sharing a canvas keep theirs.
+const EXT = {
+  modern: { mats: { plaster_cream: 'paint_cream', plaster_white: 'paint_white', plaster_ochre: 'siding_yellow', plaster_rose: 'siding_blue', ashlar: 'concrete', ashlar_dark: 'concrete_dark', roof_flat: 'felt' },
+    ground: { setts: 'asphalt', cobble: 'asphalt_light', pave: 'slabs', path: 'slabs_big' } },
+  cyber: { mats: { plaster_cream: 'concrete', plaster_rose: 'concrete_mauve', plaster_ochre: 'panel', plaster_white: 'panel_light', brick_old: 'corrugated', roof_flat: 'felt' },
+    ground: { setts: 'asphalt_wet', cobble: 'asphalt', pave: 'slabs', dirt: 'broken' } },
+  space: { mats: { plaster_white: 'panel_white', plaster_ochre: 'panel_blue', plaster_rose: 'panel_lilac', ashlar: 'panel_steel', stone: 'concrete', roof_flat: 'panel' },
+    ground: { setts: 'deck', cobble: 'deck_light', pave: 'slabs', dirt: 'broken', field: 'hydro' } },
+  scrap: { mats: { plaster_cream: 'corrugated_grey', plaster_ochre: 'corrugated_rust', plaster_rose: 'corrugated_blue', plaster_white: 'concrete', roof_terra: 'corrugated' },
+    ground: { field: 'dry', grass: 'dry_grass', setts: 'broken', pave: 'broken_light' } },
+  eastern: { mats: { plaster_cream: 'paint_cream', plaster_ochre: 'paint_ochre', shoji: 'shoji', shoji_lit: 'shoji', shutter_g: 'shoji', shutter_b: 'shoji', shutter_r: 'shoji', stained: 'shoji', brick: 'brick_grey', roof_terra: 'tile_dark', roof_slate: 'tile_slate', roof_brown: 'tile_brown' },
+    ground: { setts: 'slabs_big', cobble: 'slabs' } },
+};
+const extBase = () => (globalThis.HD2D_ASSETS || 'assets/').replace(/assets\/?$/, 'ext/');
+const FILEIMG = {};
+function useFiles(kit, part, o) { const m = EXT[kit]?.[part]; if (!m || typeof document === 'undefined') return o;
+  for (const [slot, name] of Object.entries(m)) { const mt = o[slot]; if (!mt || !mt.map) continue; const t = mt.map.clone(); t.__name = mt.map.__name; mt.map = t;
+    const url = extBase() + kit + '/' + name + '.png'; const P = (FILEIMG[url] ??= new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url; }));
+    P.then((im) => { if (!im) return; t.image = im; t.needsUpdate = true; }); }
+  return o; }
+for (const k of Object.keys(EXT)) { const m0 = KITS[k].mats, g0 = KITS[k].ground; KITS[k].mats = (day) => useFiles(k, 'mats', m0(day)); KITS[k].ground = (day) => useFiles(k, 'ground', g0(day)); }
+
 // ---------------------------------------------------------------- names
 // The town planner names its wards after saints and its streets and buildings in medieval English; a setting renames them
 // as they are shown (the plan and its saved keys keep the planner's names). Saints become the setting's ward names, picked
