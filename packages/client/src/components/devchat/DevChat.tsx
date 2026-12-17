@@ -215,7 +215,9 @@ export default function DevChat() {
             className="w-full resize-none rounded-md border border-white/15 bg-black/40 p-2 text-sm outline-none focus:border-sky-400"
           />
           <div className="mt-2 flex items-center justify-between gap-2">
-            <span className="text-[11px] text-neutral-500">Saved to .devnotes/ with the game state</span>
+            <span className="truncate text-[11px] text-neutral-500" title="Saved to .devnotes/ with the game state">
+              Saves to .devnotes/
+            </span>
             <div className="flex gap-2">
               <button
                 type="button"
