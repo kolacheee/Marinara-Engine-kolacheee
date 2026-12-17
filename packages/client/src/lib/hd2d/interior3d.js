@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { build, M, plain, flame } from './models.js';
 import { PROP, ROOM } from './interior.js';
+import { makeKit } from './kits.js';
 
 const SH = 2.4;          // storey height (floor to floor)
 const WT = .16;          // wall thickness
@@ -17,7 +18,8 @@ const LOW = .42;         // cutaway height of walls between the camera and the p
 const SZ = { ashlar: 64, beam: 32, board: 32, brick_a: 64, cloth_linen: 32, cloth_red: 32, cloth_teal: 32, cobble: 128, crate: 24, dirt: 128, floor_hall: 128, floor_slate: 128,
   floor_tiles: 128, floor_wood: 128, floor_worn: 128, grass: 128, pave: 128, path: 128, plaster_white: 128, plaster_cream: 128, sack: 32, stone_big: 32, stone_block: 32,
   stone_smooth: 16, clay: 16, iron: 16, wainscot: 64, wallcap: 64, wood: 32, wood_v: 32, stair_tread: 32, setts: 128, stained: 12 };
-const T = (name, o) => { const m = M(name, o); m.map.__name = name; return m; };
+let TO = null;   // a setting kit's own textures by name while its interior is built (stairs, street, trade timber)
+const T = (name, o) => { if (TO && TO[name]) return TO[name](o); const m = M(name, o); m.map.__name = name; return m; };
 // small pixel textures drawn here (one 32-texel tile per cell, like the town's): encaustic floor tiles, grain spread on a floor
 const CT = {}; function ctex(key, draw) { if (CT[key]) return CT[key]; const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; draw(x, rnd);
   const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.__name = key; SZ[key] = 32;
@@ -539,7 +541,19 @@ function wedge(a0, a1, round, h) {
 }
 
 // ---------------------------------------------------------------- the interior
+/** opt.kit: a setting's interior kit (kits.js: modern, cyber, space, scrap, eastern) furnishes and finishes the house
+ *  for its world; without one it is the medieval interior. */
 export function buildInterior(pl, opt = {}) {
+  const K = opt.kit ? makeKit(opt.kit, { box, cyl, flame, build, fitTo, SZ }) : null;
+  if (!K) return buildInterior0(pl, opt);
+  const keepM = {}, keepB = {};
+  for (const [k, fn] of Object.entries(K.mat)) { keepM[k] = mat[k]; mat[k] = fn; }
+  for (const [k, fn] of Object.entries(K.build)) { keepB[k] = BUILD[k]; BUILD[k] = fn; }
+  TO = K.tex || null;
+  try { return buildInterior0(K.posts ? pl : { ...pl, posts: false }, opt); }
+  finally { TO = null; Object.assign(mat, keepM); for (const k of Object.keys(keepB)) { if (keepB[k]) BUILD[k] = keepB[k]; else delete BUILD[k]; } }
+}
+function buildInterior0(pl, opt = {}) {
   const { Wi, Di } = pl, day = opt.day !== false, stairStyle = opt.stair || null;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050404);
   const levels = new Map(), mats = { stained: (() => { const m = M('stained', { rough: .3 }).clone(); m.emissive = new THREE.Color(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = .55; return m; })(), lime: mat.lime(), dress: T('ashlar', { rough: .9, color: 0xf2ead8 }), dressCap: plain(0xa89c88, { rough: .9 }), plaster: mat.plaster(), plasterLow: mat.plasterLow(), beam: mat.beam(), cap: mat.cap(), stone: mat.stoneBig(), fence: mat.fence(), wood: mat.wood(), iron: mat.iron(), glass: mat.glass(), wains: mat.wains() };

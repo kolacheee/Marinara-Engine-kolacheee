@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><title>HD-2D interior preview</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../overworld3d/three/build/three.module.js","three/addons/":"../overworld3d/three/examples/jsm/"}}</script>
+</head><body><script type="module">
+// ?kit=modern|cyber|space|eastern|scrap|medieval &dist=rich|craft|poor|ware &W=3&D=2&st=2&seed=3&f=0&shop=1&night=1
+// One house planned by the town's interior planner, built by the client's interior scene in a setting's kit, seen from the street side.
+globalThis.HD2D_ASSETS = '/packages/client/public/hd2d/assets/';
+globalThis.OW3D_ASSETS = '/packages/client/public/overworld3d/';
+const THREE = await import('three');
+const { planInterior } = await import('/packages/client/src/lib/hd2d/interior.js');
+const { buildInterior } = await import('/packages/client/src/lib/hd2d/interior3d.js');
+const Q = new URLSearchParams(location.search), n = (k, d) => (Q.has(k) ? +Q.get(k) : d);
+const W = n('W', 3), D = n('D', 2), st = n('st', 2), dist = Q.get('dist') || 'rich', shop = Q.get('shop') === '1';
+const H = { id: n('id', 5), W, D, st, dist, shop, shopA: shop ? [0, W * .6] : null, doorA: W * .75, out: { l: true, r: true, b: true }, timber: true };
+const pl = planInterior(H, { seed: n('seed', 3) });
+const I = buildInterior(pl, { day: Q.get('night') !== '1', shadows: true, kit: Q.get('kit') || null });
+const f = n('f', 0); for (const [k, L] of I.levels) { L.g.visible = k === f; if (L.yard) L.yard.g.visible = k === 0 && f === 0; }
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(1); r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true;
+r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
+const cam = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, .1, 200), cx = I.Wi / 2, cz = I.Di / 2, R = Math.max(I.Wi, I.Di);
+const zf = n('zoom', 1); cam.position.set(cx + n('dx', 0), (R * 1.25 + n('y', 0)) / zf, cz + (I.Di / 2 + R * .95) / zf); cam.lookAt(cx + n('dx', 0), 0, cz - .3);
+window.__in = { I, pl, cam, THREE }; 
+r.setAnimationLoop(() => r.render(I.scene, cam));
+setTimeout(() => (document.body.dataset.ready = '1'), 1500);
+</script></body></html>

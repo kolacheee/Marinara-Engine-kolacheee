@@ -328,9 +328,10 @@ export function Hd2dTownView({
     void (async () => {
       try {
         (globalThis as { HD2D_ASSETS?: string }).HD2D_ASSETS = ASSETS;
-        const [{ mountHd2dTown }, indexLib] = await Promise.all([
+        const [{ mountHd2dTown }, indexLib, { interiorKitFor }] = await Promise.all([
           import("../../lib/hd2d/town-scene.js"),
           import("../../lib/hd2d/town-index.js"),
+          import("../../lib/hd2d/kits.js"),
         ]);
         if (cancelled) return;
         // Each home's house: the one bought at its door, else (a home from the start) one of its kind.
@@ -354,6 +355,7 @@ export function Hd2dTownView({
           season: live.current.season,
           weather: live.current.sceneWeather,
           clock: false,
+          kit: interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id),
           tcell: kept ? kept.c : -1,
           arriveAt: kept ? [Math.floor(kept.x), Math.floor(kept.y)] : null,
           busyText: t("game.town3d.building"),

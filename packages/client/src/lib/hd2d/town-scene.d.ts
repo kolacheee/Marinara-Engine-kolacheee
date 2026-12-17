@@ -25,6 +25,8 @@ export interface Hd2dTownOptions {
   hour?: number;
   season?: string;
   hq?: boolean;
+  /** The setting's interior kit (kits.js interiorKitFor): houses entered are furnished for that world. */
+  kit?: string | null;
   /** The town map to open on (-1: the town's own start) and the cell there. */
   tcell?: number;
   arriveAt?: [number, number] | null;

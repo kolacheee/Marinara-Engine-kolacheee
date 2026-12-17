@@ -1,0 +1,304 @@
+// @ts-nocheck
+// Interior kits by setting: the same planned house (interior.js) furnished and finished for its world.
+// A kit swaps the interior scene's materials (walls, floors, frames, cloth) and the models of the household's
+// furniture; anything a kit does not name (a trade's tools, a church fitting) keeps the medieval model.
+// Kits: modern (a present-day flat), cyber (a neon-lit stack apartment), space (a station habitat),
+// scrap (a post-collapse squat built from salvage), eastern (a wuxia courtyard house).
+import * as THREE from 'three';
+
+/** Which kit a world furnishes its houses with, by its art family and its kit's id (null: the medieval interior). */
+export function interiorKitFor(family, kitId) {
+  if (kitId === 'cyberpunk') return 'cyber';
+  switch (family) {
+    case 'modern': case 'jazz_age': return 'modern';   // ponytail: the 1920s share the present-day flat until a period kit exists
+    case 'scifi': return 'space';
+    case 'wasteland': return 'scrap';
+    case 'wuxia': return 'eastern';
+    default: return null;
+  }
+}
+
+// ---------------------------------------------------------------- 32-texel pixel textures drawn here (one tile per world unit)
+const TX = {};
+function ptex(key, draw) {
+  if (TX[key]) return TX[key];
+  const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d');
+  let sd = 0; for (const ch of key) sd = (sd * 31 + ch.charCodeAt(0)) % 2147483647; sd = sd || 7;
+  const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const px = (col, X, Y, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(X, Y, w, h); };
+  draw(px, rnd);
+  const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.__name = 'kit_' + key; return (TX[key] = t);
+}
+const speck = (px, rnd, cols, n) => { for (let i = 0; i < n; i++) px(cols[Math.floor(rnd() * cols.length)], Math.floor(rnd() * 32), Math.floor(rnd() * 32)); };
+const TEX = {
+  // painted plaster: a flat colour with faint roller texture
+  paint: (base, a, b) => ptex('paint' + base, (px, rnd) => { px(base, 0, 0, 32, 32); speck(px, rnd, [a, b], 90); }),
+  // wallpaper: thin vertical stripes over the paint
+  paper: (base, stripe) => ptex('paper' + base + stripe, (px, rnd) => { px(base, 0, 0, 32, 32); for (let X = 0; X < 32; X += 8) { px(stripe, X, 0, 2, 32); px(stripe, X + 4, 0, 1, 32); } speck(px, rnd, [stripe], 20); }),
+  // parquet: herring-free plank floor, four boards to a unit, staggered joints
+  parquet: (a, b, line) => ptex('parquet' + a, (px, rnd) => { for (let i = 0; i < 4; i++) { px(i % 2 ? a : b, 0, i * 8, 32, 8); px(line, 0, i * 8 + 7, 32, 1); const j = (i * 13 + 5) % 32; px(line, j, i * 8, 1, 7);
+    for (let k = 0; k < 10; k++) px(i % 2 ? b : a, Math.floor(rnd() * 32), i * 8 + 1 + Math.floor(rnd() * 5), 2 + Math.floor(rnd() * 4), 1); } }),
+  // square tiles with grout
+  tile: (a, b, grout, n = 2) => ptex('tile' + a + b + n, (px, rnd) => { const s = 32 / n; for (let ty = 0; ty < n; ty++) for (let tx = 0; tx < n; tx++) { px((tx + ty) % 2 ? a : b, tx * s, ty * s, s, s); px(grout, tx * s, ty * s + s - 1, s, 1); px(grout, tx * s + s - 1, ty * s, 1, s); }
+    speck(px, rnd, [grout], 12); }),
+  // carpet: dense two-tone fleck
+  carpet: (a, b, c) => ptex('carpet' + a, (px, rnd) => { px(a, 0, 0, 32, 32); speck(px, rnd, [b, c], 380); }),
+  // poured concrete: grey with pits and a faint form-board seam
+  concrete: (a, b, c) => ptex('concrete' + a, (px, rnd) => { px(a, 0, 0, 32, 32); speck(px, rnd, [b, c], 140); px(c, 0, 15, 32, 1); }),
+  // metal deck panel with rivets and a seam
+  panel: (a, b, c) => ptex('panel' + a, (px, rnd) => { px(a, 0, 0, 32, 32); px(b, 0, 0, 32, 1); px(b, 0, 0, 1, 32); px(c, 0, 31, 32, 1); px(c, 31, 0, 1, 32); for (const [X, Y] of [[3, 3], [28, 3], [3, 28], [28, 28]]) { px(c, X, Y); px(b, X - 1, Y - 1); }
+    speck(px, rnd, [b], 30); }),
+  // deck grating: dark slots between bars
+  grate: (a, b) => ptex('grate' + a, (px) => { px(a, 0, 0, 32, 32); for (let Y = 2; Y < 32; Y += 4) px(b, 1, Y, 30, 2); px(b, 0, 0, 32, 1); }),
+  // corrugated sheet: vertical ribs, rust streaks
+  corr: (a, b, rust) => ptex('corr' + a, (px, rnd) => { for (let X = 0; X < 32; X++) px(X % 4 < 2 ? a : b, X, 0, 1, 32); for (let i = 0; i < 6; i++) { const X = Math.floor(rnd() * 32), Y = Math.floor(rnd() * 16); px(rust, X, Y, 1, 6 + Math.floor(rnd() * 12)); } speck(px, rnd, [rust], 40); }),
+  // tatami: woven straw with a dark cloth edge
+  tatami: () => ptex('tatami', (px, rnd) => { px('#b8b070', 0, 0, 32, 32); for (let Y = 0; Y < 32; Y += 2) px('#a8a060', 0, Y, 32, 1); speck(px, rnd, ['#c8c080', '#98904c'], 80); px('#2c3428', 0, 0, 32, 2); px('#2c3428', 0, 30, 32, 2); }),
+  // lacquer-dark boards
+  boards: (a, b, line) => ptex('boards' + a, (px, rnd) => { for (let i = 0; i < 4; i++) { px(i % 2 ? a : b, i * 8, 0, 8, 32); px(line, i * 8 + 7, 0, 1, 32); px(line, i * 8, (i * 11 + 7) % 32, 7, 1); } speck(px, rnd, [line], 30); }),
+  // paper screen lattice (shoji): white paper in a dark wooden grid
+  shoji: () => ptex('shoji', (px) => { px('#f2ead8', 0, 0, 32, 32); for (let k = 0; k < 32; k += 8) { px('#4a2e1e', k, 0, 1, 32); px('#4a2e1e', 0, k, 32, 1); } }),
+  // screen of a terminal: dark glass with lines of light
+  screen: (glow) => ptex('screen' + glow, (px, rnd) => { px('#06101a', 0, 0, 32, 32); for (let Y = 4; Y < 28; Y += 3) px(glow, 3, Y, 6 + Math.floor(rnd() * 20), 1); px(glow, 3, 2, 26, 1); }),
+};
+const tm = (t, o = {}) => new THREE.MeshStandardMaterial({ map: t, color: o.color ?? 0xffffff, roughness: Math.max(.45, o.rough ?? .85), metalness: Math.min(.25, (o.metal ?? 0) * .4),
+  ...(o.emissive ? { emissive: new THREE.Color(o.emissive), emissiveIntensity: o.ei ?? 1, ...(o.emap ? { emissiveMap: t } : {}) } : {}) });
+const pl = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: Math.max(.45, o.rough ?? .7), metalness: Math.min(.25, (o.metal ?? 0) * .4),   // no environment map indoors: real metalness reads black flatShading: !!o.flat,
+  ...(o.emissive ? { emissive: new THREE.Color(o.emissive), emissiveIntensity: o.ei ?? 1 } : {}), ...(o.transparent ? { transparent: true, opacity: o.opacity ?? .5, depthWrite: false } : {}) });
+
+// ---------------------------------------------------------------- palettes: what each kit's rooms are finished in
+const PAL = {
+  modern: { street: () => tm(TEX.tile('#b8b4ac', '#aca8a0', '#8a8680', 2)), tread: () => tm(TEX.carpet('#7a6a5a', '#6a5a4a', '#8a7a6a')), stairWood: () => pl(0xa07a52, { rough: .55 }), wall: () => tm(TEX.paint('#e4ded2', '#dcd6ca', '#ece6da')), wallLow: () => tm(TEX.paper('#d8cfbc', '#cbbfa8')), beam: () => pl(0xf0ece4, { rough: .6 }), cap: () => pl(0x3a3430),
+    floor: () => tm(TEX.parquet('#b07a4c', '#a06c40', '#6a4428')), boards: () => tm(TEX.parquet('#c08a5a', '#b07c4e', '#7a5232')), worn: () => tm(TEX.tile('#e8e4dc', '#d8d4cc', '#a8a49c')),
+    hall: () => tm(TEX.tile('#e8e4dc', '#d8d4cc', '#a8a49c')), earth: () => tm(TEX.tile('#c8b48a', '#9a7a5a', '#8a7050', 4)), stone: () => tm(TEX.concrete('#a09c94', '#908c84', '#b0aca4')),
+    fence: () => pl(0x8a6a4a, { rough: .6 }), wood: () => pl(0xb08860, { rough: .55 }), dark: () => pl(0x4a4038, { rough: .5 }), fabric: [0x4a6a8a, 0x8a4a4a, 0x6a8a5a, 0xd8c8a8, 0x5a5a6a],
+    metal: () => pl(0xc8ccd0, { metal: .6, rough: .35 }), glow: 0xfff0d0, screen: '#60b0ff', posts: false },
+  cyber: { street: () => tm(TEX.concrete('#2e3036', '#26282e', '#3a3c44'), { rough: .25 }), tread: () => tm(TEX.grate('#5a5e68', '#1a1c22'), { metal: .5, rough: .4 }), stairWood: () => pl(0x2a2c34, { metal: .5, rough: .35 }), wall: () => tm(TEX.concrete('#7a7e88', '#6e727c', '#868a94')), wallLow: () => tm(TEX.panel('#5a5e6a', '#6a6e7a', '#3e424c')), beam: () => pl(0x24262c, { metal: .5, rough: .4 }), cap: () => pl(0x16181c),
+    floor: () => tm(TEX.tile('#4e5260', '#464a58', '#7a2a6a', 2)), boards: () => tm(TEX.grate('#5e626e', '#22242c')), worn: () => tm(TEX.tile('#4e5260', '#464a58', '#2a6a7a', 2)),
+    hall: () => tm(TEX.tile('#4e5260', '#464a58', '#7a2a6a', 2)), earth: () => tm(TEX.concrete('#5a5c64', '#50525a', '#64666e')), stone: () => tm(TEX.concrete('#5a5c64', '#50525a', '#64666e')),
+    fence: () => pl(0x3e4048, { metal: .6, rough: .4 }), wood: () => pl(0x4a4c58, { metal: .4, rough: .45 }), dark: () => pl(0x34363e, { metal: .4, rough: .45 }), fabric: [0x7a2a6a, 0x2a5a7a, 0x3a3a4a, 0x8a3a2a, 0x2a7a6a],
+    metal: () => pl(0x8a8e98, { metal: .7, rough: .3 }), glow: 0xff40c0, glow2: 0x40e8ff, screen: '#40e8ff', posts: false, neon: true },
+  space: { street: () => tm(TEX.grate('#6a727c', '#22262c'), { metal: .4, rough: .4 }), tread: () => tm(TEX.grate('#9aa2ac', '#3a3e44'), { metal: .5, rough: .4 }), stairWood: () => pl(0x8a929c, { metal: .6, rough: .35 }), wall: () => tm(TEX.panel('#d8dce2', '#eef0f4', '#a8b0b8')), wallLow: () => tm(TEX.panel('#c0c6ce', '#d8dce2', '#8a929a')), beam: () => pl(0x8a929c, { metal: .6, rough: .35 }), cap: () => pl(0x2a2e34),
+    floor: () => tm(TEX.panel('#a8b0ba', '#bec6d0', '#78808a')), boards: () => tm(TEX.grate('#9aa2ac', '#4a4e56')), worn: () => tm(TEX.panel('#8a929c', '#a0a8b2', '#5a626c')),
+    hall: () => tm(TEX.tile('#c8d0d8', '#b8c0c8', '#7a8a9a', 2)), earth: () => tm(TEX.panel('#8a929c', '#a0a8b2', '#5a626c')), stone: () => tm(TEX.panel('#7a828c', '#8a929c', '#4a525c')),
+    fence: () => pl(0x9aa2ac, { metal: .6, rough: .35 }), wood: () => pl(0xe8ecf0, { rough: .4 }), dark: () => pl(0x5a626c, { metal: .5, rough: .4 }), fabric: [0x3a6a9a, 0x5a8aaa, 0xd8dce2, 0x9a5a3a, 0x4a4a5a],
+    metal: () => pl(0xb8c0c8, { metal: .7, rough: .3 }), glow: 0xd8f0ff, glow2: 0x60d0ff, screen: '#60d0ff', posts: false, strips: true },
+  scrap: { street: () => tm(TEX.concrete('#8a7e6a', '#7a6e5a', '#9a8e7a')), tread: () => tm(TEX.concrete('#8a8478', '#7a7468', '#9a9488')), stairWood: () => pl(0x6a5a48, { rough: .9 }), wall: () => tm(TEX.corr('#8a8c88', '#6e706c', '#8a5a34')), wallLow: () => tm(TEX.concrete('#8a8478', '#7a7468', '#9a9488')), beam: () => pl(0x5a4a3a, { rough: .9 }), cap: () => pl(0x2a241e),
+    floor: () => tm(TEX.concrete('#7a7468', '#6a6458', '#8a8478')), boards: () => tm(TEX.boards('#7a6048', '#6a5240', '#3a2a1e')), worn: () => tm(TEX.concrete('#7a7468', '#6a6458', '#8a8478')),
+    hall: () => tm(TEX.concrete('#7e786c', '#6e685c', '#8e887c')), earth: () => tm(TEX.concrete('#6a6052', '#5a5244', '#7a7060')), stone: () => tm(TEX.concrete('#7a7468', '#6a6458', '#8a8478')),
+    fence: () => tm(TEX.corr('#7a5a3a', '#6a4a2e', '#4a3020')), wood: () => pl(0x8a6a4a, { rough: .9 }), dark: () => pl(0x4a3a2c, { rough: .9 }), fabric: [0x6a7a4a, 0x8a6a3a, 0x5a5a5a, 0x7a4a3a, 0xa89a7a],
+    metal: () => pl(0x7a7068, { metal: .5, rough: .7 }), glow: 0xffc070, screen: '#80ff90', posts: false, rust: true },
+  eastern: { street: () => tm(TEX.tile('#8a8478', '#7e786c', '#4a4640', 2)), tread: () => pl(0x6a4630, { rough: .5 }), stairWood: () => pl(0x4a2a1c, { rough: .5 }), wall: () => tm(TEX.paint('#ece6d8', '#e2dccc', '#f2ece0')), wallLow: () => tm(TEX.shoji()), beam: () => pl(0x5a2a1e, { rough: .6 }), cap: () => pl(0x2a1a14),
+    floor: () => tm(TEX.boards('#6a4630', '#5e3e2a', '#3a2418')), boards: () => tm(TEX.boards('#7a543a', '#6e4a32', '#40281a')), worn: () => tm(TEX.tile('#8a8478', '#7e786c', '#4a4640', 2)),
+    hall: () => tm(TEX.tile('#5a5a5e', '#505054', '#2e2e32', 2)), earth: () => tm(TEX.concrete('#8a7a64', '#7a6a54', '#9a8a74')), stone: () => tm(TEX.tile('#8a8478', '#7e786c', '#4a4640', 2)),
+    fence: () => pl(0x6a3a26, { rough: .6 }), wood: () => pl(0x7a3a22, { rough: .45 }), dark: () => pl(0x2a1410, { rough: .4 }), fabric: [0xa83a30, 0x3a5a6a, 0xc8a040, 0x5a7a4a, 0x7a3a5a],
+    metal: () => pl(0xb08a40, { metal: .7, rough: .35 }), glow: 0xffb060, screen: null, posts: true, lacquer: 0x8a1e16, tat: () => tm(TEX.tatami()) },
+};
+
+/**
+ * The kit `name` for the interior scene, built with its helpers h = { box, cyl, flame, fitTo, build, SZ }.
+ * Returns { mat: overrides of the scene's material makers, build: models by prop type, posts }.
+ */
+export function makeKit(name, h) {
+  const P = PAL[name]; if (!P) return null;
+  const { box, cyl, flame, build, fitTo, SZ } = h;
+  for (const t of Object.values(TX)) SZ[t.__name] = 32;
+  const reg = (m) => { if (m.map) SZ[m.map.__name] = 32; return m; };
+  const M = new Proxy({}, { get: (o, k) => (o[k] ??= reg(P[k]())) });   // each material made once per kit
+  const fab = (i) => pl(P.fabric[i % P.fabric.length], { rough: .95 });
+  const met = () => M.metal, wd = () => M.wood, dk = () => M.dark;
+  const white = pl(name === 'scrap' ? 0xc8c0b0 : 0xf2f2f0, { rough: .35 }), black = pl(0x141416, { rough: .4 });
+  const glowM = (c, ei = 1.6) => pl(c, { emissive: c, ei, rough: .5 });
+  const scr = (w2, h2) => { const t = P.screen ? TEX.screen(P.screen) : null; return t ? new THREE.Mesh(new THREE.PlaneGeometry(w2, h2), tm(t, { emissive: 0xffffff, emap: true, ei: 1.1 })) : null; };
+  const lampAt = (g, x, y, z) => { g.userData.candle = [x, y, z]; };
+  const neon = (g, w2, x, y, z, c = P.glow) => { if (!P.neon && !P.strips) return; const s = box(w2, .03, .03, glowM(c, 2.2), x, y, z, g); s.castShadow = false; };
+  const R = (n) => Math.floor(Math.random() * n);
+  // ---------------------------------------------------------------- the contemporary household (modern, cyber, space, scrap)
+  const bedC = (w, d, dbl) => { const g = new THREE.Group(), W = w * .86, L = d * .9, sheet = pl(name === 'scrap' ? 0xb8ae98 : 0xeeeae2, { rough: .95 });
+    if (name === 'scrap') { box(W, .16, L, M.wood, 0, .08, 0, g); for (let i = 0; i < 3; i++) box(W, .02, .08, dk(), 0, .17, -L / 2 + .15 + i * L * .4, g); box(W - .06, .16, L - .08, sheet, 0, .26, 0, g); box(W - .04, .06, L * .55, fab(R(5)), 0, .36, L * .2, g); box(W * .6, .1, .26, sheet, 0, .37, -L / 2 + .22, g); return g; }
+    const frame = name === 'space' ? met() : name === 'cyber' ? dk() : wd();
+    box(W, .26, L, frame, 0, .2, 0, g); box(W - .06, .18, L - .08, sheet, 0, .42, 0, g); box(W - .02, .08, L * .6, fab(R(5)), 0, .53, L * .18, g);
+    for (const sx of dbl ? [-1, 1] : [0]) box(dbl ? W * .38 : W * .6, .1, .26, sheet, sx * W * .22, .54, -L / 2 + .24, g);
+    box(W + .04, name === 'space' ? .9 : .8, .08, name === 'space' ? M.wallLow : frame, 0, name === 'space' ? .55 : .5, -L / 2 + .04, g);
+    if (name === 'space') { const s = box(W * .8, .03, .03, glowM(P.glow2), 0, .98, -L / 2 + .09, g); s.castShadow = false; }
+    neon(g, W * .9, 0, .12, L / 2 + .01, P.glow);
+    return g; };
+  const C = {
+    bed: (w, d) => bedC(w, d, false), kingbed: (w, d) => bedC(w, d, true), greatbed: (w, d) => bedC(w, d, true),
+    bunk: (w, d) => { const g = new THREE.Group(), W = w * .86, L = d * .9, sheet = pl(0xe8e4dc, { rough: .95 }), m = met();
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.05, 1.7, .05, m, sx * (W / 2 - .03), .85, sz * (L / 2 - .03), g);
+      for (const y of [.25, 1.1]) { box(W, .06, L, m, 0, y, 0, g); box(W - .06, .14, L - .08, sheet, 0, y + .1, 0, g); box(W - .04, .05, L * .55, fab(y > 1 ? 1 : 0), 0, y + .19, L * .2, g); }
+      for (let i = 1; i <= 4; i++) box(.3, .03, .03, m, 0, i * .28, L / 2 + .02, g); return g; },
+    ...(name === 'scrap' ? { bunk: (w, d) => C.pallet(w, d) } : {}),
+    pallet: (w, d) => { const g = new THREE.Group(); box(w * .78, .16, d * .86, pl(0xd8d0c0, { rough: 1 }), 0, .08, 0, g); box(w * .74, .05, d * .5, fab(R(5)), 0, .18, d * .14, g); box(w * .5, .08, .22, pl(0xe8e4dc), 0, .2, -d * .32, g); return g; },
+    cradle: () => { const g = new THREE.Group(), m = name === 'scrap' ? wd() : white; box(.7, .06, .5, m, 0, .45, 0, g); box(.6, .1, .42, pl(0xe8e4dc), 0, .52, 0, g);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.04, .85, .04, m, sx * .33, .42, sz * .23, g); for (let i = 0; i < 7; i++) for (const sz of [-1, 1]) box(.02, .35, .02, m, -.3 + i * .1, .66, sz * .23, g); return g; },
+    table: (w, d, o) => { const g = new THREE.Group(), L = w * .9, D = d * .7, top = name === 'space' ? white : name === 'cyber' ? pl(0x2a2c34, { metal: .3, rough: .25 }) : name === 'scrap' ? tm(TEX.corr('#7a7c78', '#6a6c68', '#7a4a2a')) : wd();
+      box(L, .05, D, top, 0, .74, 0, g); const leg = name === 'modern' ? dk() : met(); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.05, .72, .05, leg, sx * (L / 2 - .08), .36, sz * (D / 2 - .08), g);
+      if (name === 'scrap') { for (const sx of [-1, 1]) box(.3, .7, .3, pl(0x5a6a7a, { metal: .4, rough: .6 }), sx * (L / 2 - .2), .35, 0, g); }
+      cyl(.05, .04, .1, white, -L * .2, .8, .05, g); cyl(.12, .12, .02, white, L * .1, .76, -.05, g); box(L * .2, .02, .26, fab(3), L * .3, .76, 0, g);
+      if (o && o.night) { cyl(.04, .05, .12, glowM(P.glow, 1.2), -L * .05, .82, .02, g); lampAt(g, -L * .05, .95, .02); }
+      if (!o || o.forms !== false) for (const sx of [-1, 1]) { const ch = C.chair(); ch.position.set(sx * L * .25, 0, D / 2 + .2); ch.rotation.y = Math.PI; g.add(ch); }
+      return g; },
+    longtable: (w, d, o) => C.table(w, d, o),
+    chair: () => { const g = new THREE.Group(); g.scale.setScalar(1.15);
+      const seat = name === 'cyber' ? fab(0) : name === 'space' ? white : name === 'scrap' ? pl(0x9a3a2a, { rough: .6 }) : wd(), leg = name === 'modern' ? dk() : met();
+      box(.44, .05, .42, seat, 0, .45, 0, g); box(.44, .44, .05, seat, 0, .7, -.19, g); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.03, .45, .03, leg, sx * .19, .22, sz * .18, g); return g; },
+    stool: () => { const g = new THREE.Group(); cyl(.17, .17, .05, name === 'scrap' ? pl(0x3a5a7a, { rough: .6 }) : name === 'modern' ? wd() : fab(1), 0, .62, 0, g); cyl(.03, .03, .6, met(), 0, .3, 0, g); cyl(.16, .18, .03, met(), 0, .02, 0, g); return g; },
+    settle: (w, d) => { const g = new THREE.Group(), W = w * .92, f = fab(name === 'scrap' ? 0 : R(5));   // a sofa
+      box(W, .3, d * .6, f, 0, .3, 0, g); box(W, .5, .18, f, 0, .6, -d * .25, g); for (const sx of [-1, 1]) box(.16, .45, d * .6, f, sx * (W / 2 - .08), .4, 0, g);
+      for (let i = 0; i < 2; i++) box(W * .42, .1, d * .45, f, -W * .22 + i * W * .44, .49, .02, g); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.05, .12, .05, dk(), sx * (W / 2 - .06), .06, sz * (d * .25), g); return g; },
+    form: (w, d) => { const g = new THREE.Group(), W = w * .86; box(W, .05, d * .4, name === 'modern' ? wd() : met(), 0, .44, 0, g); for (const sx of [-1, 1]) box(.05, .42, d * .3, met(), sx * (W / 2 - .1), .21, 0, g); return g; },
+    desk: (w, d) => { const g = new THREE.Group(); box(w * .86, .05, d * .6, name === 'space' ? white : wd(), 0, .76, -d * .1, g); box(.36, .7, d * .55, dk(), w * .25, .37, -d * .1, g); box(.04, .72, d * .5, met(), -w * .38, .36, -d * .1, g);
+      const s = scr(.42, .26); if (s) { box(.46, .3, .03, black, 0, 1.0, -d * .3, g); s.position.set(0, 1.0, -d * .3 + .02); g.add(s); box(.04, .14, .04, black, 0, .84, -d * .3, g); box(.36, .02, .12, black, 0, .79, -d * .05, g); }
+      else { box(.3, .02, .22, pl(0xe8e0cc), -.1, .79, 0, g); cyl(.02, .02, .16, dk(), .15, .86, -.08, g); }
+      lampAt(g, -w * .3, 1.0, -d * .2); cyl(.02, .02, .3, met(), -w * .3, .92, -d * .25, g); cyl(.06, .1, .1, glowM(P.glow, 1.2), -w * .3, 1.08, -d * .2, g); return g; },
+    cupboard: (w, d) => { const g = new THREE.Group(), z = -d * .12;   // a refrigerator
+      const body = name === 'scrap' ? pl(0xb8b0a0, { rough: .6 }) : name === 'cyber' ? pl(0x3a3e48, { metal: .5, rough: .3 }) : name === 'space' ? white : pl(0xe8e8e4, { rough: .35 });
+      box(w * .7, 1.75, d * .62, body, 0, .875, z, g); box(w * .7, .02, .02, black, 0, 1.15, z + d * .31 + .01, g); for (const y of [.75, 1.4]) box(.03, .3, .04, met(), w * .28, y, z + d * .31 + .03, g);
+      if (P.neon || P.strips) { const s = box(.16, .05, .01, glowM(P.glow2 || P.glow, 2), -w * .15, 1.5, z + d * .31 + .01, g); s.castShadow = false; }
+      if (name === 'scrap') for (let i = 0; i < 3; i++) box(.12 + Math.random() * .1, .08, .01, pl([0x8a4a2a, 0x4a6a8a, 0xc8b040][i]), -w * .1 + i * .08, .9 + i * .25, z + d * .31 + .01, g);
+      return g; },
+    dresser: (w, d) => { const g = new THREE.Group(), z = -d * .2, top = name === 'scrap' ? wd() : name === 'cyber' ? pl(0x1e2026, { metal: .3, rough: .25 }) : pl(0x6a6660, { rough: .3 }), front = name === 'space' ? white : name === 'cyber' ? dk() : name === 'scrap' ? pl(0x7a8a6a, { rough: .8 }) : white;   // kitchen run: base units, worktop, wall cupboards
+      box(w * .94, .86, d * .55, front, 0, .43, z, g); box(w * .98, .05, d * .6, top, 0, .89, z, g); for (let i = 0; i < 3; i++) box(.14, .02, .02, met(), -w * .3 + i * w * .3, .74, z + d * .28 + .01, g);
+      box(w * .94, .6, d * .32, front, 0, 1.75, -d * .32, g); cyl(.1, .1, .02, met(), -w * .2, .93, z, g); box(.34, .02, .24, met(), w * .22, .92, z, g); cyl(.015, .015, .25, met(), w * .22, 1.04, z - .14, g);
+      neon(g, w * .9, 0, 1.43, -d * .2, P.glow2 || P.glow); return g; },
+    sideboard: (w, d) => { const g = new THREE.Group(), z = -d * .15; box(w * .9, .5, d * .5, name === 'scrap' ? wd() : dk(), 0, .25, z, g);   // a low unit with a screen on it
+      if (name === 'scrap') { box(.5, .38, .4, pl(0x5a5048, { rough: .6 }), 0, .69, z, g); const s = box(.36, .26, .01, glowM(0x9ab89a, .6), 0, .7, z + .21, g); s.castShadow = false; return g; }
+      box(w * .6, .4, .04, black, 0, .78, z - .1, g); const s = scr(w * .56, .36); if (s) { s.position.set(0, .78, z - .075); g.add(s); } else box(w * .56, .36, .01, pl(0x1a2026, { rough: .2 }), 0, .78, z - .075, g);
+      box(.14, .1, .1, black, 0, .55, z - .1, g); return g; },
+    shelf: (w, d) => { const g = new THREE.Group(), z = -d * .25, fr = name === 'modern' ? wd() : met();
+      for (const sx of [-1, 1]) box(.04, 1.8, d * .4, fr, sx * w * .42, .9, z, g); for (let i = 0; i < 5; i++) box(w * .84, .03, d * .4, fr, 0, .1 + i * .42, z, g);
+      for (let i = 0; i < 4; i++) { let x = -w * .38; while (x < w * .36) { if (name === 'scrap' && Math.random() < .45) { x += .12; continue; } const bw = .04 + Math.random() * .05, bh = .2 + Math.random() * .14; box(bw, bh, d * .3, fab(Math.floor(Math.random() * 5)), x + bw / 2, .12 + i * .42 + bh / 2, z, g); x += bw + .005; if (Math.random() < .12) x += .08; } }
+      return g; },
+    chest: (w, d) => { const g = new THREE.Group(), c = name === 'space' ? pl(0x5a6a7a, { metal: .5, rough: .4 }) : name === 'cyber' ? pl(0x2a2c34, { metal: .4, rough: .4 }) : name === 'scrap' ? pl(0x4a5a3a, { metal: .3, rough: .7 }) : pl(0x8a9aa8, { rough: .5 });   // a footlocker / storage trunk
+      box(w * .8, .42, d * .55, c, 0, .21, 0, g); box(w * .82, .04, d * .57, dk(), 0, .44, 0, g); for (const sx of [-1, 1]) box(.06, .3, d * .58, met(), sx * w * .28, .22, 0, g); box(.1, .06, .02, met(), 0, .35, d * .28, g);
+      if (P.strips || P.neon) { const s = box(w * .4, .02, .01, glowM(P.glow2 || P.glow, 2), 0, .3, d * .28, g); s.castShadow = false; } return g; },
+    coffer: (w, d) => { const g = C.chest(w * .8, d * .9); return g; },
+    barrel: () => { const g = new THREE.Group();   // a bin, a water drum, a fuel drum
+      if (name === 'scrap') { cyl(.28, .28, .85, pl(0x4a6a8a, { metal: .4, rough: .6 }), 0, .43, 0, g); for (const y of [.25, .6]) cyl(.29, .29, .03, pl(0x3a5a7a, { metal: .4 }), 0, y, 0, g); cyl(.27, .27, .02, pl(0x2a2a2a), 0, .86, 0, g); return g; }
+      cyl(.22, .19, .7, name === 'space' ? white : name === 'cyber' ? pl(0x2a6a5a, { rough: .4 }) : pl(0x5a6a5a, { rough: .5 }), 0, .35, 0, g); cyl(.23, .23, .05, black, 0, .72, 0, g); return g; },
+    stillage: (w, d) => { const g = new THREE.Group(), m = met();   // a steel rack of boxes
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.04, 1.6, .04, m, sx * w * .44, .8, sz * d * .3, g); for (let i = 0; i < 4; i++) box(w * .9, .03, d * .62, m, 0, .1 + i * .48, 0, g);
+      for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) if (Math.random() < .75) box(.3, .28, .34, pl(name === 'space' ? 0x6a7a8a : 0xb08a5a, { rough: .9 }), -w * .3 + k * w * .3, .26 + i * .48, 0, g); return g; },
+    crate: () => { const g = new THREE.Group(), c = pl(name === 'space' ? 0x8a929c : 0xb08a5a, { rough: .95, metal: name === 'space' ? .4 : 0 });   // cardboard boxes, stacked
+      box(.55, .4, .45, c, 0, .2, 0, g); box(.42, .32, .36, c, .04, .56, -.02, g); box(.56, .02, .1, pl(0xd8c8a0), 0, .41, 0, g); return g; },
+    bale: () => C.crate(),
+    sack: () => { const g = new THREE.Group(); for (let i = 0; i < 2; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(.2, 8, 6), pl(name === 'scrap' ? 0x8a7a5a : [0x2a2a2a, 0x3a5a8a][i], { rough: .6 })); b.scale.set(1, 1.1, .8); b.position.set(-.12 + i * .24, .2, 0); b.castShadow = true; g.add(b); } return g; },
+    basket: () => { const g = new THREE.Group(); cyl(.22, .18, .36, pl(name === 'scrap' ? 0x8a6a4a : 0xd8d4cc, { rough: .7 }), 0, .18, 0, g); box(.36, .08, .3, fab(3), 0, .36, 0, g); return g; },
+    tub: () => { const g = new THREE.Group(); cyl(.3, .26, .3, pl(name === 'scrap' ? 0x7a7a72 : 0x4a8ab8, { rough: .4, metal: name === 'scrap' ? .5 : 0 }), 0, .15, 0, g); cyl(.26, .26, .02, pl(0x8ab8d8, { rough: .1 }), 0, .26, 0, g); return g; },
+    woodpile: () => name === 'scrap' ? null : C.crate(),
+    wheel: () => { const g = new THREE.Group(); box(.8, .05, .45, wd(), 0, .74, 0, g); for (const sx of [-1, 1]) box(.05, .72, .4, met(), sx * .35, .36, 0, g);   // a sewing machine on its table
+      box(.34, .2, .14, white, -.05, .87, 0, g); box(.08, .2, .14, white, .14, .87, 0, g); box(.3, .06, .14, white, -.05, 1.0, 0, g); return g; },
+    closestool: () => { const g = new THREE.Group(), c = name === 'space' ? pl(0xd8dce2, { metal: .3, rough: .3 }) : name === 'scrap' ? pl(0x8a8478, { rough: .8 }) : white;   // a toilet
+      cyl(.14, .1, .38, c, 0, .19, .05, g); const bowl = new THREE.Mesh(new THREE.CylinderGeometry(.2, .14, .1, 12), c); bowl.scale.z = 1.25; bowl.position.set(0, .42, .07); bowl.castShadow = true; g.add(bowl);
+      box(.4, .4, .16, c, 0, .6, -.2, g); return g; },
+    washstand: () => { const g = new THREE.Group(); box(.56, .78, .42, name === 'scrap' ? wd() : white, 0, .39, -.05, g); cyl(.18, .14, .06, white, 0, .8, -.05, g); cyl(.015, .015, .16, met(), 0, .9, -.22, g);   // a basin and mirror
+      if (name !== 'scrap') { box(.44, .5, .02, pl(0xb8d8e8, { metal: .6, rough: .1 }), 0, 1.35, -.25, g); } return g; },
+    candlestand: () => { const g = new THREE.Group(); cyl(.15, .15, .03, met(), 0, .015, 0, g); cyl(.02, .02, 1.4, met(), 0, .7, 0, g);   // a floor lamp
+      cyl(.14, .2, .26, glowM(P.glow, name === 'cyber' ? 2 : 1.1), 0, 1.45, 0, g); lampAt(g, 0, 1.45, 0); return g; },
+    scales: (w, d) => { const g = new THREE.Group(); box(.4, .14, .32, black, 0, .07, 0, g); box(.3, .02, .24, met(), 0, .15, 0, g); const s = box(.16, .06, .01, glowM(0x60ff90, 1.6), 0, .09, .165, g); s.castShadow = false; return g; },
+    counter: (w, d) => { const g = new THREE.Group(), front = name === 'cyber' ? dk() : name === 'space' ? white : name === 'scrap' ? tm(TEX.corr('#7a7c78', '#6a6c68', '#7a4a2a')) : wd();
+      box(w * .96, .92, d * .55, front, 0, .46, 0, g); box(w * .98, .05, d * .64, name === 'scrap' ? wd() : pl(0x2a2a2e, { rough: .3 }), 0, .95, 0, g);
+      box(.36, .14, .3, black, w * .3, 1.04, 0, g); const s = box(.2, .1, .01, glowM(0x60ff90, 1.6), w * .3, 1.06, .16, g); s.castShadow = false; neon(g, w * .9, 0, .9, d * .28, P.glow); return g; },
+    trough: (w, d) => C.dresser(w, d),
+    hearth: (w, d) => C.stove(w, d), hoodhearth: (w, d) => C.stove(w, d), fireplace: (w, d) => C.stove(w, d),
+    stove: (w, d) => { const g = new THREE.Group(), z = -d * .2;
+      if (name === 'scrap') { const drum = cyl(.3, .3, .8, pl(0x3a3430, { metal: .5, rough: .7 }), -w * .15, .4, z, g, 12); drum.rotation.x = 0; const pipe = cyl(.07, .07, 1.6, pl(0x5a5048, { metal: .5, rough: .6 }), -w * .15, 1.55, z - .1, g, 8);
+        box(.24, .16, .02, glowM(0xff7a20, 2.2), -w * .15, .35, z + .3, g); flame(g, -w * .15, .82, z, .7); g.userData.fire = [-w * .15, .5, z]; box(w * .4, .7, d * .5, M.wood, w * .25, .35, z, g); return g; }
+      const body = name === 'space' ? white : name === 'cyber' ? pl(0x2a2c34, { metal: .5, rough: .3 }) : pl(0xe8e8e4, { rough: .35 });
+      box(w * .94, .86, d * .55, body, 0, .43, z, g); box(w * .98, .05, d * .6, pl(0x1a1a1e, { rough: .2 }), 0, .89, z, g);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(.08, .012, 4, 12), name === 'modern' ? black : glowM(0xff4020, 1.4)); ring.rotation.x = Math.PI / 2; ring.position.set(-w * .2 + sx * .12, .92, z + sz * .1); g.add(ring); }
+      box(w * .3, .32, .02, pl(0x1a1c20, { rough: .2 }), -w * .2, .45, z + d * .28, g); cyl(.14, .12, .12, met(), w * .2, .97, z, g);
+      box(w * .7, .3, d * .4, name === 'space' ? white : met(), 0, 1.8, z - .05, g); box(w * .3, .7, d * .26, met(), 0, 2.15, z - .1, g); neon(g, w * .6, 0, 1.64, z + .14, P.glow2 || P.glow);
+      if (name === 'space') { box(w * .4, .3, .02, glowM(0x60d0ff, 1.2), w * .2, .5, z + d * .28, g); }
+      return g; },
+    oven: (w, d) => { const g = new THREE.Group(), body = name === 'scrap' ? pl(0x5a5048, { metal: .5, rough: .7 }) : name === 'space' ? white : pl(0x9aa0a8, { metal: .6, rough: .3 });   // a baker's deck oven: stacked steel decks with glass doors
+      box(w * .8, 1.1, d * .55, body, 0, .55, -d * .15, g); for (let i = 0; i < 2; i++) { box(w * .6, .3, .02, pl(0x1a1c20, { rough: .2 }), 0, .3 + i * .48, d * .13 + .01, g); const s = box(w * .56, .03, .01, glowM(0xff8a30, 1.4), 0, .2 + i * .48, d * .13 + .02, g); s.castShadow = false;
+        box(w * .4, .03, .04, met(), 0, .48 + i * .48, d * .13 + .04, g); } return g; },
+    candle: null,
+  };
+  // ---------------------------------------------------------------- the eastern household (a wuxia courtyard house)
+  const lac = () => pl(P.lacquer, { rough: .3 }), brass = met;
+  const E = {
+    bed: (w, d) => { const g = new THREE.Group(), W = w * .9, L = d * .9, red = lac(), silk = fab(R(5));   // a canopy bed: lacquered frame, curtains tied back
+      box(W, .4, L, red, 0, .22, 0, g); box(W - .06, .12, L - .06, pl(0xe8e0cc, { rough: 1 }), 0, .48, 0, g); box(W - .04, .06, L * .55, silk, 0, .57, L * .18, g); box(W * .5, .1, .22, fab(2), 0, .58, -L / 2 + .2, g);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.07, 1.9, .07, red, sx * (W / 2 - .03), .95, sz * (L / 2 - .03), g);
+      box(W, .12, L, red, 0, 1.9, 0, g); box(W, .9, .04, red, 0, .9, -L / 2 + .02, g); for (const sx of [-1, 1]) { const cur = box(.12, 1.3, .1, fab(0), sx * (W / 2 - .08), 1.15, L / 2 - .06, g); cur.scale.z = .8; } return g; },
+    kingbed: (w, d) => E.bed(w, d), greatbed: (w, d) => E.bed(w, d),
+    pallet: (w, d) => { const g = new THREE.Group(); box(w * .8, .08, d * .86, tm(TEX.tatami()), 0, .04, 0, g); box(w * .74, .1, d * .7, pl(0xe8dcc0, { rough: 1 }), 0, .13, .02, g); box(w * .7, .05, d * .45, fab(R(5)), 0, .2, d * .12, g); return g; },
+    bunk: (w, d) => E.pallet(w, d),
+    cradle: () => { const g = new THREE.Group(); box(.7, .32, .45, pl(0xc8a060, { rough: .8 }), 0, .32, 0, g); box(.62, .06, .38, fab(0), 0, .5, 0, g); for (const sx of [-1, 1]) box(.06, .5, .5, dk(), sx * .35, .25, 0, g); return g; },
+    table: (w, d, o) => { const g = new THREE.Group(), L = w * .8, D = d * .7, red = lac();   // a square table with a tea set, drum stools round it
+      box(L, .07, D, red, 0, .76, 0, g); box(L - .08, .12, D - .08, dk(), 0, .66, 0, g); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.07, .7, .07, dk(), sx * (L / 2 - .06), .35, sz * (D / 2 - .06), g);
+      const cel = pl(0x8ab8a0, { rough: .25 }); cyl(.08, .06, .12, cel, 0, .85, 0, g); for (let i = 0; i < 3; i++) cyl(.035, .03, .05, cel, Math.cos(i * 2.1) * .2, .82, Math.sin(i * 2.1) * .14, g);
+      if (o && o.night) { cyl(.05, .05, .12, glowM(P.glow, 1.2), L * .3, .86, 0, g); lampAt(g, L * .3, .98, 0); }
+      if (!o || o.forms !== false) for (const sx of [-1, 1]) { const s = E.stool(); s.position.set(sx * L * .3, 0, D / 2 + .22); g.add(s); } return g; },
+    longtable: (w, d, o) => E.table(w, d, o),
+    chair: () => { const g = new THREE.Group(), c = dk(); g.scale.setScalar(1.15);   // a yoke-back armchair
+      box(.46, .05, .42, c, 0, .46, 0, g); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.04, .46, .04, c, sx * .2, .23, sz * .18, g); box(.06, .5, .04, c, 0, .72, -.19, g); box(.56, .05, .06, c, 0, .98, -.19, g);
+      for (const sx of [-1, 1]) { box(.04, .5, .04, c, sx * .2, .72, -.19, g); box(.04, .04, .38, c, sx * .21, .68, -.02, g); } return g; },
+    stool: () => { const g = new THREE.Group(); cyl(.17, .17, .42, lac(), 0, .21, 0, g); for (const y of [.06, .36]) cyl(.18, .18, .03, brass(), 0, y, 0, g); return g; },   // a drum stool
+    settle: (w, d) => { const g = new THREE.Group(), W = w * .94, c = dk();   // a luohan couch: a low daybed with rail back, a little table on it
+      box(W, .4, d * .7, c, 0, .2, 0, g); box(W - .06, .06, d * .64, fab(R(5)), 0, .43, 0, g); box(W, .4, .05, c, 0, .62, -d * .33, g); for (const sx of [-1, 1]) box(.05, .3, d * .7, c, sx * (W / 2 - .03), .58, 0, g);
+      box(.4, .14, .3, lac(), 0, .53, 0, g); return g; },
+    form: (w, d) => { const g = new THREE.Group(), W = w * .86; box(W, .05, d * .36, dk(), 0, .44, 0, g); for (const sx of [-1, 1]) box(.05, .42, d * .3, dk(), sx * (W / 2 - .1), .21, 0, g); return g; },
+    desk: (w, d) => { const g = new THREE.Group(); box(w * .88, .06, d * .55, lac(), 0, .76, -d * .1, g); for (const sx of [-1, 1]) box(.08, .74, d * .5, dk(), sx * w * .38, .37, -d * .1, g);   // a scholar's desk: paper, ink stone, brush rest
+      box(.36, .01, .26, pl(0xf2ecd8), -.08, .8, -d * .05, g); box(.12, .03, .08, black, .2, .8, -d * .1, g); for (let i = 0; i < 4; i++) cyl(.008, .008, .18, dk(), .12 + i * .03, .88, -d * .28, g);
+      lampAt(g, -w * .3, 1.0, -d * .2); cyl(.07, .07, .2, glowM(P.glow, 1.2), -w * .3, .92, -d * .22, g); return g; },
+    cupboard: (w, d) => { const g = new THREE.Group(), z = -d * .15, red = lac(), b = brass();   // a tall round-cornered cabinet with brass plates
+      box(w * .82, 1.7, d * .56, red, 0, .9, z, g); box(w * .86, .06, d * .6, dk(), 0, 1.78, z, g); for (const sx of [-1, 1]) box(.02, 1.5, .01, dk(), 0, .9, z + d * .28 + .01, g);
+      box(.22, .32, .01, b, 0, 1.0, z + d * .28 + .015, g); for (const sx of [-1, 1]) box(.03, .12, .02, b, sx * .04, 1.0, z + d * .28 + .025, g); return g; },
+    dresser: (w, d) => { const g = new THREE.Group(), z = -d * .2;   // a stepped curio shelf with vases
+      box(w * .9, .04, d * .4, dk(), 0, .05, z, g); for (const sx of [-1, 1]) box(.05, 1.7, d * .4, dk(), sx * w * .44, .85, z, g);
+      for (let i = 1; i < 4; i++) box(w * .44, .04, d * .4, dk(), (i % 2 ? -1 : 1) * w * .22, i * .42, z, g); box(w * .9, .05, d * .4, dk(), 0, 1.7, z, g);
+      const cols = [0x2a5a9a, 0x8ab8a0, 0xd8c890, 0xa83a30]; for (let i = 0; i < 5; i++) { const v = cyl(.04, .07, .18 + (i % 2) * .08, pl(cols[i % 4], { rough: .25 }), -w * .3 + (i % 3) * w * .3, .55 + Math.floor(i / 2) * .42, z, g); } return g; },
+    sideboard: (w, d) => E.cupboard(w, d),
+    shelf: (w, d) => { const g = new THREE.Group(), z = -d * .25;   // scroll shelves
+      for (const sx of [-1, 1]) box(.05, 1.8, d * .4, dk(), sx * w * .42, .9, z, g); for (let i = 0; i < 5; i++) box(w * .84, .03, d * .4, dk(), 0, .1 + i * .42, z, g);
+      for (let i = 0; i < 4; i++) for (let k = 0; k < 6; k++) { const s = cyl(.04, .04, d * .34, pl([0xe8dcc0, 0xc8a870, 0xa83a30][(i + k) % 3], { rough: .8 }), -w * .32 + k * w * .13, .16 + i * .42, z, g, 8); s.rotation.x = Math.PI / 2; } return g; },
+    chest: (w, d) => { const g = new THREE.Group(), red = lac(), b = brass(); box(w * .8, .44, d * .55, red, 0, .22, 0, g); box(w * .82, .05, d * .57, dk(), 0, .46, 0, g);   // a lacquered trunk with brass corners
+      for (const sx of [-1, 1]) box(.06, .44, .02, b, sx * w * .38, .22, d * .28, g); box(.12, .14, .02, b, 0, .32, d * .28 + .005, g); return g; },
+    coffer: (w, d) => E.chest(w * .8, d * .9),
+    barrel: () => { const g = new THREE.Group(), j = pl(0x4a3a2a, { rough: .35 }); const body = new THREE.Mesh(new THREE.SphereGeometry(.28, 12, 8), j); body.scale.set(1, 1.2, 1); body.position.y = .34; body.castShadow = true; g.add(body);   // a big glazed jar
+      cyl(.14, .18, .1, j, 0, .7, 0, g); cyl(.16, .16, .04, pl(0xa83a30, { rough: .9 }), 0, .76, 0, g); return g; },
+    stillage: (w, d) => { const g = new THREE.Group(); for (let i = 0; i < 3; i++) { const b = E.barrel(); b.position.set(-w * .3 + i * w * .3, 0, 0); b.scale.setScalar(.8); g.add(b); } return g; },
+    crate: () => { const g = new THREE.Group(), bam = pl(0xc8b070, { rough: .8 }); box(.5, .36, .4, bam, 0, .18, 0, g); for (let i = 0; i < 4; i++) box(.52, .02, .02, pl(0x8a7040), 0, .05 + i * .1, .21, g); box(.4, .3, .34, bam, .02, .51, 0, g); return g; },
+    bale: () => { const g = new THREE.Group(); for (let i = 0; i < 3; i++) box(.7, .14, .46, fab(i), 0, .07 + i * .15, 0, g); return g; },   // folded silks
+    sack: () => { const g = new THREE.Group(); for (let i = 0; i < 2; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(.2, 8, 6), pl(0xc8b890, { rough: 1 })); b.scale.set(1, 1.2, .8); b.position.set(-.12 + i * .24, .22, 0); b.castShadow = true; g.add(b); } return g; },   // rice sacks
+    basket: () => { const g = new THREE.Group(); cyl(.24, .16, .3, pl(0xc8a860, { rough: .9 }), 0, .15, 0, g); cyl(.25, .25, .03, pl(0x8a6a3a), 0, .3, 0, g); return g; },
+    tub: () => { const g = new THREE.Group(); cyl(.32, .3, .32, pl(0x9a6a3a, { rough: .8 }), 0, .16, 0, g); for (const y of [.06, .26]) cyl(.33, .33, .03, pl(0x3a2a1a), 0, y, 0, g); return g; },
+    wheel: () => { const g = new THREE.Group(); box(.8, .05, .4, dk(), 0, .5, 0, g); for (const sx of [-1, 1]) box(.05, .5, .36, dk(), sx * .35, .25, 0, g);   // a qin on its low table
+      box(.7, .06, .18, lac(), 0, .56, 0, g); for (let i = 0; i < 6; i++) box(.68, .004, .004, pl(0xe8dcc0), 0, .6, -.06 + i * .024, g); return g; },
+    candlestand: () => { const g = new THREE.Group(); cyl(.12, .14, .04, dk(), 0, .02, 0, g); cyl(.02, .02, 1.2, dk(), 0, .6, 0, g);   // a paper lantern on a stand
+      const l = new THREE.Mesh(new THREE.SphereGeometry(.17, 12, 8), glowM(0xffb070, 1.3)); l.scale.y = 1.2; l.position.y = 1.35; g.add(l); cyl(.08, .08, .03, dk(), 0, 1.56, 0, g); cyl(.08, .08, .03, dk(), 0, 1.14, 0, g); lampAt(g, 0, 1.35, 0); return g; },
+    hearth: (w, d) => E.stove(w, d), hoodhearth: (w, d) => E.stove(w, d), fireplace: (w, d) => E.stove(w, d),
+    stove: (w, d) => { const g = new THREE.Group(), z = -d * .1, clay = pl(0xb8a088, { rough: .95 });   // a brick-and-clay stove with a wok and a steamer
+      box(w * .9, .8, d * .6, clay, 0, .4, z, g); box(w * .94, .06, d * .64, pl(0x6a5a4a, { rough: .9 }), 0, .82, z, g);
+      const wok = new THREE.Mesh(new THREE.SphereGeometry(.26, 12, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), pl(0x2a2a2c, { metal: .6, rough: .4 })); wok.position.set(-w * .2, .92, z); g.add(wok);
+      for (let i = 0; i < 2; i++) cyl(.2, .2, .12, pl(0xc8a868, { rough: .9 }), w * .22, .9 + i * .12, z, g); cyl(.2, .14, .04, pl(0xc8a868), w * .22, 1.14, z, g);
+      box(.3, .22, .02, glowM(0xff7a20, 2), -w * .2, .3, z + d * .3, g); flame(g, -w * .2, .3, z + d * .25, .6); box(w * .22, 1.4, d * .22, clay, w * .36, 1.5, z - d * .18, g); g.userData.fire = [-w * .2, .4, z + .1]; return g; },
+    closestool: () => { const g = new THREE.Group(); cyl(.2, .18, .4, lac(), 0, .2, 0, g); cyl(.21, .21, .04, dk(), 0, .41, 0, g); return g; },   // a lidded commode bucket
+    washstand: () => { const g = new THREE.Group(); for (const a of [0, 2.1, 4.2]) { const l = box(.04, .8, .04, dk(), Math.cos(a) * .16, .4, Math.sin(a) * .16, g); } cyl(.2, .14, .08, pl(0xb08a40, { metal: .6, rough: .35 }), 0, .82, 0, g); box(.04, .5, .04, dk(), 0, 1.05, -.18, g); box(.3, .04, .04, dk(), 0, 1.28, -.18, g); box(.24, .3, .01, pl(0xe8e0d0), 0, 1.1, -.17, g); return g; },
+    scales: () => { const g = new THREE.Group(); box(.04, .6, .04, dk(), 0, .3, 0, g); box(.5, .03, .03, dk(), 0, .6, 0, g); for (const sx of [-1, 1]) cyl(.1, .08, .03, brass(), sx * .24, .38, 0, g); box(.6, .04, .3, dk(), 0, .02, 0, g); return g; },   // a steelyard balance
+    counter: (w, d) => { const g = new THREE.Group(); box(w * .96, .9, d * .5, dk(), 0, .45, 0, g); box(w * .98, .06, d * .6, lac(), 0, .93, 0, g);   // a shop counter with an abacus
+      box(.4, .03, .2, dk(), w * .25, .97, 0, g); for (let i = 0; i < 5; i++) for (let k = 0; k < 5; k++) box(.03, .02, .025, black, w * .25 - .16 + k * .08, .985, -.08 + i * .04, g); return g; },
+    trough: (w, d) => E.stove(w, d), oven: (w, d) => { const g = E.stove(w, d); return g; },
+    woodpile: null,
+  };
+  const set = name === 'eastern' ? E : C;
+  const build2 = {}; for (const [k, fn] of Object.entries(set)) if (fn) build2[k] = fn;
+  if (false) { const t = ptex('cyberline', (px) => { px('#000000', 0, 0, 32, 32); px('#ff3ab0', 0, 26, 32, 1); px('#40e8ff', 0, 4, 32, 1); });   // a pink line low on the wall, a cyan one high
+    const w0 = M.wall; w0.emissive = new THREE.Color(0xffffff); w0.emissiveMap = t; w0.emissiveIntensity = 1.4; }
+  const matOver = {
+    plaster: () => M.wall, plasterLow: () => M.wallLow, lime: () => M.wall, beam: () => M.beam, cap: () => M.cap, wood: () => M.wood, dark: () => M.dark,
+    floor: () => M.floor, boards: () => M.boards, worn: () => M.worn, hallF: () => M.hall, earth: () => M.earth, yardE: () => M.earth, stone: () => M.stone, stoneBig: () => M.stone, fence: () => M.fence,
+    wains: () => M.wallLow,
+  };
+  if (name === 'eastern') matOver.floor = () => M.tat;
+  matOver.cobble = () => M.street;
+  // stairs, the spiral's stone, timber in a trade's tools: the kit's own
+  const tex = { stair_tread: () => M.tread, wood: () => M.stairWood, pave: () => M.stone, cobble: () => M.street };
+  return { name, mat: matOver, build: build2, posts: P.posts, tex };
+}
