@@ -401,7 +401,7 @@ function buildWorld(spec, day, season, arriveAt) {
   // the setting's structures take a few plain lots of their own (a water tower, a mast, a pagoda), spread over the town, off the square and main street
   const SITES = []; if (XK) { const rT = rngOf(seed * 13 + 4441), want = 1 + (P.rank | 0), mine = new Set([...(CH?.owned || [])]);
     const cands = lots.filter((L) => L !== innLot && !dropLot.has(L.id) && !aleLots.has(L.id) && !mine.has(L.plot ?? L.id) && L.w >= 2 && L.d >= 2 && L.w * L.d >= 6 && L.street !== 'square' && L.street !== 'main' && ['ware', 'poor', 'cottage', 'common', 'craft'].includes(L.dist) && L.y + L.d < MH - 4)
-      .map((L) => [rT(), L]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);
+      .map((L) => [rT() * 6 + (sq ? Math.abs(Math.hypot(L.x + L.w / 2 - (sq.x0 + sq.x1) / 2, L.y + L.d / 2 - (sq.y0 + sq.y1) / 2) - 9) : 0), L]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);   // near the square (about nine cells out) where the party sees them
     for (const L of cands) { if (SITES.length >= want) break; if (SITES.some((o) => Math.hypot(o.x - L.x, o.y - L.y) < 12)) continue; SITES.push(L); } }
   const siteIds = new Set(SITES.map((L) => L.id));
   for (const L of lots) {
@@ -433,7 +433,7 @@ function buildWorld(spec, day, season, arriveAt) {
     if (L.street === 'square' && P.rank >= 1 && (L.dist === 'rich' || L.dist === 'common' || L.dist === 'craft')) st = Math.max(st, 3);
     if (L.street === 'quay' && L.dist === 'ware') st = Math.max(st, 3);
     if (isInn) st = 3;
-    if (XK?.stack && L.f === 'S') st = Math.min(5, st + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 2 : 1));   // cyber stacks: a storey or two over the town's own height
+    if (XK?.stack && L.f !== 'N') st = Math.min(5, st + (L.f !== 'S' ? 0 : 1) + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 2 : 1));   // cyber stacks: a storey or two over the town's own height
     if (L.street === 'alley' || L.street === 'lane') st = Math.max(1, st - 1);
     // the near (south) edge of the town drops a storey so the street behind stays readable
     if (P.walls && !P.walls.old && P.basis !== 'port' && L.y > P.walls.y1 - 5) st = Math.min(st, 2);
@@ -460,7 +460,9 @@ function buildWorld(spec, day, season, arriveAt) {
         for (let a = .25; a < W; a += .5) lbox('beam', a - .07, -j - .09, y0 - .14, a + .07, 0, y0, 32, 32, '');
         lbox('beam', 0, -j - .06, y0 - .02, W, -j + .04, y0 + .16, 32, 32, ''); }   // bressumer: the heavy beam carrying the overhang
       // timber frame: corner posts, sill and head rails, braces in the end panels, studs between the windows
-      if (timber && i > 0) {
+      if (timber && i > 0 && XK?.paper) { const fz = -j - .05;   // eastern: lacquered columns between the bays and one head beam, no half-timber rails
+        for (let a = 0; a <= W + .01; a += 1) lbox('cloth_red', Math.max(0, a - .07), fz, y0, Math.min(W, a + .07), -j, y1, 16, 16, ''); lbox('beam', 0, fz - .01, y1 - .12, W, -j, y1, 32, 32, ''); }
+      else if (timber && i > 0) {
         const fz = -j - .035;
         lbox('beam', 0, fz, y0, W, -j, y0 + .1, 32, 32, ''); lbox('beam', 0, fz, y1 - .1, W, -j, y1, 32, 32, '');
         lbox('beam', 0, fz, y0, .12, -j, y1, 32, 32, ''); lbox('beam', W - .12, fz, y0, W, -j, y1, 32, 32, '');
@@ -481,6 +483,12 @@ function buildWorld(spec, day, season, arriveAt) {
     if (XK?.hab) for (const [ca, cd] of [[0, -jet], [W, -jet], [0, D], [W, D]]) { const [x, z] = toW(ca, cd); geo(wallK, new THREE.CylinderGeometry(.17, .17, eave, 10), new THREE.Matrix4().makeTranslation(x, eave / 2, z)); }   // hab modules: rounded corners
     if (XK?.patch && fate !== 'empty') for (let k = 0, n = 2 + Math.floor(r() * 3); k < n; k++) { const pw = .35 + r() * .6, ph2 = .35 + r() * .7, pa = r() * Math.max(.01, W - pw), py = .25 + r() * Math.max(.01, eave - ph2 - .4);   // patchwork: odd sheets nailed over the walls
       lbox(pick(['ashlar', 'ashlar_dark', 'roof_flat', 'roof_terra', 'brick_old', 'wood']), pa, -jet - .035 - k * .004, py, pa + pw, -jet - .005, py + ph2, 32, 32, ''); }
+    if (XK?.patch && fate !== 'empty') {   // the wastes: holes torn in the cladding, a sheet canopy propped on poles over the door side, a shack built onto the roof
+      if (r() < .5) for (let k = 0; k < 2; k++) { const ha = .2 + r() * Math.max(.1, W - .6), hy = .5 + r() * Math.max(.1, eave - 1.1); lbox('dark', ha, -jet - .04, hy, ha + .18 + r() * .2, -jet - .036, hy + .12 + r() * .25, 16, 16, ''); }
+      if (W >= 2 && r() < .45) { const c0 = W > 2 ? .2 : .1, c1 = Math.min(W - .1, c0 + 1.6), cy = GH - .1; for (const a of [c0, c1 - .06]) lbox('iron', a, -1.0, 0, a + .06, -.94, cy - .15, 16, 16, '');
+        quadF('roof_terra', [P3(c0 - .05, -1.1, cy - .2), P3(c1 + .05, -1.1, cy - .2), P3(c1 + .05, -jet, cy + .15), P3(c0 - .05, -jet, cy + .15)], P3((c0 + c1) / 2, -.5, 99)); quadF('roof_terra', [P3(c0 - .05, -1.1, cy - .23), P3(c1 + .05, -1.1, cy - .23), P3(c1 + .05, -jet, cy + .12), P3(c0 - .05, -jet, cy + .12)], P3((c0 + c1) / 2, -.5, -99)); }
+      if (W >= 2 && D >= 2 && r() < .3) group(() => { const sa = r() < .5 ? .15 : W - 1.25, sd = -topJ + .3; lbox(pick(['wood', 'ashlar', 'ashlar_dark']), sa, sd, eave - .1, sa + 1.1, sd + .9, eave + .75, 32, 32, ''); quadF('roof_terra', [P3(sa - .08, sd - .1, eave + .72), P3(sa + 1.18, sd - .1, eave + .72), P3(sa + 1.18, sd + 1.0, eave + .92), P3(sa - .08, sd + 1.0, eave + .92)], P3(sa + .5, sd + .4, 99)); lbox('dark', sa + .3, sd - .005, eave + .05, sa + .6, sd, eave + .5, 16, 16, ''); });
+    }
     if (XK?.leanto && D >= 2) { const [bx, bz] = toW(W / 2, D + .5), bk2 = at(Math.floor(bx), Math.floor(bz)), lo = lotId[I(Math.floor(bx), Math.floor(bz))];   // a lean-to shed against the back wall, into the yard
       if (bk2 && bk2 !== 'lot' && !WALKK.has(bk2) && !(lo >= 0)) { const la = W >= 2 ? .2 : 0, lb = W >= 2 ? Math.min(W - .2, la + 1.4) : W, lh = 1.25;
         lbox(pick(['ashlar', 'ashlar_dark', 'brick_old']), la, D, 0, lb, D + .8, lh, 32, 32, '');
@@ -547,7 +555,8 @@ function buildWorld(spec, day, season, arriveAt) {
     // side walls that face open air: timber frame on timber houses, and windows
     for (const sd of ['l', 'r']) if (cellOut(sd === 'l' ? 0 : W, D / 2, sd)) {
       const a = sd === 'l' ? -.03 : W + .03, a2 = sd === 'l' ? 0 : W;
-      if (timber) hs.forEach(([y0, y1, j], i) => { if (i === 0) return;
+      if (timber && XK?.paper) hs.forEach(([y0, y1, j], i) => { if (i === 0) return; for (let d = -j; d <= D + .01; d += (D + j) / Math.max(1, Math.round(D + j))) lbox('cloth_red', Math.min(a, a2), Math.max(-j, d - .07), y0, Math.max(a, a2), Math.min(D, d + .07), y1, 16, 16, ''); });
+      else if (timber) hs.forEach(([y0, y1, j], i) => { if (i === 0) return;
         lbox('beam', Math.min(a, a2), -j, y0, Math.max(a, a2), D, y0 + .1, 32, 32, ''); lbox('beam', Math.min(a, a2), -j, y1 - .1, Math.max(a, a2), D, y1, 32, 32, '');
         for (let d = -j; d <= D + .01; d += (D + j) / Math.max(2, Math.round(D + j))) lbox('beam', Math.min(a, a2), d - .05, y0, Math.max(a, a2), d + .05, y1, 32, 32, ''); });
       if (!timber && r() < .4) lbox('lead', Math.min(a, a2) - .03, -.02, .1, Math.max(a, a2) + .03, .06, eave, 16, 16, '');
@@ -1036,6 +1045,10 @@ function buildWorld(spec, day, season, arriveAt) {
   const sqTrees = []; if (sq) for (const [tx, tz] of [[sq.x0 + 1.5, sq.y1 - 1.5], [sq.x1 - 1.5, sq.y1 - 1.5], [sq.x1 - 1.5, sq.y0 + 3.5], [sq.x0 + 1.5, sq.y0 + 3.5], [sq.x1 - 3.5, sq.y1 - .8]]) {
     if (sqTrees.length >= 3 || !sqAll(tx - 1, tz - 1, tx + 1, tz + 1) || Math.hypot(tx - fx, tz - fz) < 3.2 || inGh(tx, tz, 1.5) || Math.abs(tx - (P.mx + 1.5)) < 2.5 || (ch && Math.abs(tx - ch.cx) < 3.5 && tz < ch.y + 15) || stallSpots.some(([a, b]) => Math.abs(a - tx) < 2.2 && Math.abs(b - tz) < 1.8)) continue;
     sqTrees.push([tx, tz]); const t = place('tree', tx, tz, r() * 6, .9, true, Math.floor(tx * 3 + tz));
+    if (XK?.name === 'space') continue;   // the hydroponic column stands on its own base
+    if (XK?.name === 'scrap') { for (let k = 0; k < 6; k++) { const a = k * 1.05 + r() * .3; geo(k % 2 ? 'iron' : 'roof_terra', new THREE.TorusGeometry(.18, .07, 4, 8).rotateX(Math.PI / 2 + (r() - .5) * .5), new THREE.Matrix4().makeTranslation(tx + Math.cos(a) * .6, .08, tz + Math.sin(a) * .6)); } continue; }   // a ring of old tyres round a dead tree
+    if (XK && XK.name !== 'eastern') { const pk = XK.neon ? 'iron' : 'parapet'; cube(pk, tx - .6, 0, tz - .6, tx + .6, .42, tz + .6, 32, 32, 'b'); cube('soil', tx - .5, .3, tz - .5, tx + .5, .38, tz + .5, 32, 32, '');   // a square concrete planter with a bench on its south side
+      if (XK.neon) cube('neon_cloth_teal', tx - .61, .38, tz - .61, tx + .61, .42, tz + .61, 16, 16, ''); else cube('wood', tx - .55, .44, tz + .62, tx + .55, .5, tz + .9, 32, 32, ''); continue; }
     geo('stone', new THREE.CylinderGeometry(.55, .6, .3, 8, 1, true), new THREE.Matrix4().makeTranslation(tx, .15, tz)); geo('stone', new THREE.TorusGeometry(.57, .06, 4, 8).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(tx, .3, tz));
     // bare earth inside the ring, a little below the kerb
     { const c = new THREE.CircleGeometry(.56, 8).rotateX(-Math.PI / 2); const cu = c.attributes.uv; for (let k = 0; k < cu.count; k++) cu.setXY(k, cu.getX(k) * .3, cu.getY(k) * .3); geo('soil', c, new THREE.Matrix4().makeTranslation(tx, .24, tz)); } }
