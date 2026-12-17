@@ -260,7 +260,7 @@ import type {
   GenerateSpatialMapDraftResponse,
   PendingSpatialTransition,
 } from "@marinara-engine/shared";
-import { worldTownHd2d, worldTownHd2dSpotsFromMetadata } from "@marinara-engine/shared";
+import { worldTownHd2dSpotsFromMetadata } from "@marinara-engine/shared";
 import type { AvatarCrop, CombatIconChoice, Persona, SceneSegmentEffect } from "@marinara-engine/shared";
 import { GAME_LIGHT_HOURS, normalizeWeatherType, type GameLightHold } from "@marinara-engine/shared";
 import {
@@ -315,7 +315,6 @@ import { GameSkillCheckResult } from "./GameSkillCheckResult";
 import { GameElementReaction } from "./GameElementReaction";
 import { GameTravelView } from "./GameTravelView";
 import type { WorldOverworldHandle } from "./WorldOverworld";
-import { overworld3dOn } from "./Overworld3dView";
 import type { CurrentSessionSecrets } from "./GameSessionHistory";
 import { GameTransitionManager } from "./GameTransitionManager";
 import { GameChoiceCards } from "./GameChoiceCards";
@@ -1693,10 +1692,6 @@ const DungeonMapView = lazy(async () => {
   return { default: module.DungeonMapView };
 });
 
-const TownView = lazy(async () => {
-  const module = await import("./TownView");
-  return { default: module.TownView };
-});
 // HD-2D towns (fork): a fantasy game's settlements open as walkable 3D towns.
 const Hd2dTownView = lazy(async () => {
   const module = await import("./Hd2dTownView");
@@ -2474,7 +2469,6 @@ function GameSurfaceComponent({
       ? (chatMeta.gameMapPack as { packageId: string }).packageId
       : null;
   const mapPackQuery = useExperienceMapPack(mapPackId);
-  const mapPackTiles = mapPackId && mapPackQuery.isLoading ? ("loading" as const) : (mapPackQuery.data?.tiles ?? null);
   // Its creature packs (Capability API 1.344): the game's fights draw from them before the library's.
   const mapPackCreatures = useMemo(() => mapPackQuery.data?.creatures ?? [], [mapPackQuery.data]);
   // Its people's walking looks (1.346), by person id, for the maps to dress them in.
@@ -14143,8 +14137,6 @@ function GameSurfaceComponent({
                           : null,
                         clockRunning: !isStreaming && narrationDone && sessionInteractive,
                         canWalk: !isStreaming && narrationDone && sessionInteractive,
-                        family: artFamily,
-                        tilePack: mapPackTiles,
                         handleRef: overworldClockRef,
                         partyWeather:
                           normalizeWeatherType(metaWeather) ?? normalizeWeatherType(gameSnapshot?.weather) ?? null,
@@ -14152,7 +14144,7 @@ function GameSurfaceComponent({
                       };
                       return (
                         <Suspense fallback={null}>
-                          {townShown && worldTownHd2d(gameWorld) ? (
+                          {townShown ? (
                             <Hd2dTownView
                               chatId={view.chatId}
                               game={view.game}
@@ -14166,12 +14158,9 @@ function GameSurfaceComponent({
                               weatherEffects={view.weatherEffects}
                               onLeave={() => setWorldView("overworld")}
                             />
-                          ) : townShown ? (
-                            <TownView {...view} onLeave={() => setWorldView("overworld")} />
                           ) : (
                             <WorldOverworld
                               {...view}
-                              view3d={overworld3dOn()}
                               onSendTurn={(text: string) => void handleSendGameTurn(text)}
                               onEnterTown={() => setWorldView("town")}
                             />

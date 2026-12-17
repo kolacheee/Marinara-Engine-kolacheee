@@ -379,6 +379,7 @@ import {
   worldTownHd2dSpotsWith,
   worldTownHd2dSpotsFromMetadata,
   worldTownHd2d,
+  worldTownHd2dPlanned,
   worldTownHd2dSpec,
   worldTownHd2dKeptSchema,
   worldTownHd2dKeptWith,
@@ -13068,7 +13069,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         ...(hidden.size ? { hidden: [...hidden] } : {}),
         // HD-2D towns as first seen (fork): the 3D map draws each settlement from the same plan its town is walked in.
         ...(() => {
-          const kept = worldTownHd2d(world) ? worldTownHd2dKeptFromMetadata(meta) : [];
+          const kept = worldTownHd2dPlanned(world) ? worldTownHd2dKeptFromMetadata(meta) : [];
           return kept.length ? { towns: Object.fromEntries(kept.map((each) => [each.settlementId, each.spec])) } : {};
         })(),
         // Only when the story holds a place at a season (1.351).

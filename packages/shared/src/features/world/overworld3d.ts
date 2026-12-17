@@ -10,7 +10,7 @@ import type { GameWorld } from "./game-world.js";
 import { worldHistory } from "./history.js";
 import { worldGroundCells, worldGroundLooks, type WorldGroundLook } from "./overworld.js";
 import { worldSites } from "./sites.js";
-import { worldTownHd2d, worldTownHd2dSpec, type WorldTownHd2dSpec } from "./town-hd2d.js";
+import { worldTownHd2dPlanned, worldTownHd2dSpec, type WorldTownHd2dSpec } from "./town-hd2d.js";
 
 /** Cells of the land past the edge the scene draws on every side. */
 export const WORLD_OVERWORLD_3D_PAD = 3;
@@ -53,7 +53,7 @@ export interface WorldOverworld3dData {
 export function worldOverworld3dData(game: GameWorld): WorldOverworld3dData {
   const { kit, world } = game;
   const looks = worldGroundLooks(game);
-  const hd2d = worldTownHd2d(game);
+  const hd2d = worldTownHd2dPlanned(game);
   const isWater = world.terrain.map(
     (id) => (kit.terrain?.find((entry) => entry.id === id)?.kind ?? "open") === "water",
   );
@@ -100,7 +100,9 @@ export function worldOverworld3dData(game: GameWorld): WorldOverworld3dData {
       tags: place.tags,
       site: sites.has(place.id),
       culture: place.culture,
-      ...(hd2d && place.rank !== undefined && !sites.has(place.id) ? { town: worldTownHd2dSpec(game, place.id) ?? undefined } : {}),
+      ...(hd2d && place.rank !== undefined && !sites.has(place.id)
+        ? { town: worldTownHd2dSpec(game, place.id) ?? undefined }
+        : {}),
     })),
     links: world.links,
     rivers: world.rivers ?? [],

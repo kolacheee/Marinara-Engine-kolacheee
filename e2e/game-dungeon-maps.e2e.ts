@@ -101,7 +101,6 @@ test("the Game Master opens a crypt, the party walks it, and leaves by the way o
     await page.getByRole("button", { name: "Send game turn", exact: true }).click();
     const view = page.locator('[data-component="DungeonMapView"]');
     await expect(view).toBeVisible({ timeout: 30_000 });
-    await expect(view).toHaveAttribute("data-tiles", /plain|image/);
     const kept = (await metadataOf(request, chatId)).gameDungeonMap;
     expect(kept.name).toBe("The Old Crypt");
     expect(kept.set).toBe("dungeon_crypt");
@@ -121,43 +120,51 @@ test("the Game Master opens a crypt, the party walks it, and leaves by the way o
           break;
         }
     expect(goal).not.toBeNull();
-    const click = async (cell: { x: number; y: number }) => {
-      // The view follows the party once its walk is drawn, so the next cell is read off where it stands.
-      await expect(view).toHaveAttribute("data-walking", "false");
-      const scale = Number(await view.getAttribute("data-scale"));
-      const [camX, camY] = (await view.getAttribute("data-camera"))!.split(",").map(Number) as [number, number];
-      const x = (cell.x * 16 + 8) * scale - camX;
-      const y = (cell.y * 16 + 8) * scale - camY;
-      const walked = page.waitForResponse((response) => response.url().includes("/map/walk"));
-      await view.locator("canvas").click({ position: { x, y } });
-      return (await walked).json();
-    };
-    // A few cells at a time, so the next one is always on screen (the view follows the party).
+    // The map is drawn in 3D (the 2D map was retired): a cell is clicked where the scene shows it.
+    await expect(page.locator("[data-dungeon3d]")).toHaveAttribute("data-dungeon3d", "ready", { timeout: 60_000 });
+    type Dg = { screenOf(x: number, y: number): { x: number; y: number } };
+    const canvas = page.locator("[data-dungeon3d-canvas]");
     let here = kept.at;
     const walkTo = async (target: { x: number; y: number }) => {
       while (here.x !== target.x || here.y !== target.y) {
         const path = dungeonPath(cells, here, target)!;
-        // As far along the way as is on screen now (the view follows the party).
         await expect(view).toHaveAttribute("data-walking", "false");
         await expect(view).toHaveAttribute("data-can-walk", "true", { timeout: 30_000 });
-        const scale = Number(await view.getAttribute("data-scale"));
-        const [camX, camY] = (await view.getAttribute("data-camera"))!.split(",").map(Number) as [number, number];
-        // Only cells the canvas itself answers for: the composer, minimap and toolbar sit over its edges.
-        const points = path.map((cell) => [(cell.x * 16 + 8) * scale - camX, (cell.y * 16 + 8) * scale - camY]);
-        const open = await view.locator("canvas").evaluate((canvas, list) => {
-          const rect = canvas.getBoundingClientRect();
-          return list.map(([x, y]) => {
-            if (x! < 8 || y! < 8 || x! > rect.width - 8 || y! > rect.height - 8) return false;
-            return document.elementFromPoint(rect.left + x!, rect.top + y!) === canvas;
-          });
-        }, points);
-        const index = open.lastIndexOf(true);
+        // The camera eases after the party for a moment once a walk ends.
+        await page.waitForTimeout(1500);
+        // As far along the way as the canvas itself answers for (the composer and toolbar sit over its edges),
+        // read and pressed in one go: the camera eases after the party, so the screen is read the moment it is pressed.
+        const walked = page
+          .waitForResponse((response) => response.url().includes("/map/walk"), { timeout: 8000 })
+          .catch(() => null);
+        const index = await canvas.evaluate(
+          (element, list) => {
+            const scene = (window as unknown as { __dungeon3d: Dg }).__dungeon3d;
+            const rect = element.getBoundingClientRect();
+            const open = list.map(([x, y]) => {
+              const at = scene.screenOf(x!, y!);
+              if (at.x < 8 || at.y < 8 || at.x > rect.width - 8 || at.y > rect.height - 8) return null;
+              return document.elementFromPoint(rect.left + at.x, rect.top + at.y) === element ? at : null;
+            });
+            const last = open.map((at) => !!at).lastIndexOf(true);
+            const at = open[last];
+            if (at) {
+              const point = { clientX: rect.left + at.x, clientY: rect.top + at.y, bubbles: true, pointerId: 1 };
+              element.dispatchEvent(new PointerEvent("pointerdown", point));
+              element.dispatchEvent(new PointerEvent("pointerup", point));
+            }
+            return last;
+          },
+          path.map((cell) => [cell.x, cell.y]),
+        );
         expect(index, "some cell along the way is clickable").toBeGreaterThanOrEqual(0);
         const step = path[index]!;
-        const answer = await click(step);
+        const response = await walked;
+        // A press the scene did not take as a walk: read the screen again.
+        if (!response) continue;
+        const answer = await response.json();
         expect(answer.map.at).toEqual(step);
         here = step;
-        await expect(page.locator('[data-component="DungeonMapView"]')).toHaveAttribute("data-camera", /\d/u);
       }
     };
     await walkTo(goal!);

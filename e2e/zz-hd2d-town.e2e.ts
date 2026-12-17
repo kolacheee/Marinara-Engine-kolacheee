@@ -91,7 +91,7 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
       console.log("city made ahead in", Date.now() - t0, "ms");
     }
     const entering = Date.now();
-    await page.getByRole("button", { name: /: the party is here$/u }).click();
+    await page.getByRole("button", { name: /: the party is here$/u }).press("Enter");
     await page.getByRole("button", { name: /^Enter /u }).click();
     await expect(page.getByTestId("hd2d-town")).toBeVisible();
     await page.waitForFunction(() => (window as unknown as { __hd2d?: { world?: unknown } }).__hd2d?.world, null, {
@@ -101,10 +101,14 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
     await page.waitForTimeout(6000);
     await page.screenshot({ path: testInfo.outputPath(`hd2d-${SIZE}-arrive.png`) });
     // The weather is drawn over the town and changes without a rebuild.
-    await page.evaluate(() => (window as unknown as { __hd2d: { setWeather(w: string): void } }).__hd2d.setWeather("storm"));
+    await page.evaluate(() =>
+      (window as unknown as { __hd2d: { setWeather(w: string): void } }).__hd2d.setWeather("storm"),
+    );
     await page.waitForTimeout(3000);
     await page.screenshot({ path: testInfo.outputPath(`hd2d-${SIZE}-storm.png`) });
-    await page.evaluate(() => (window as unknown as { __hd2d: { setWeather(w: string): void } }).__hd2d.setWeather("clear"));
+    await page.evaluate(() =>
+      (window as unknown as { __hd2d: { setWeather(w: string): void } }).__hd2d.setWeather("clear"),
+    );
     // The layout for the Game Master is kept once the town is up.
     await expect
       .poll(
@@ -195,7 +199,9 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
     await page.screenshot({ path: testInfo.outputPath(`hd2d-${SIZE}-world-place.png`) });
     // Homes (fork): an empty house's door offers it for sale, priced in the game's money; buying it takes
     // the coins and keeps the home's tag for the next reply.
-    await page.evaluate(() => (window as unknown as { __hd2d: { __in: { leaveHouse: () => void } } }).__hd2d.__in.leaveHouse());
+    await page.evaluate(() =>
+      (window as unknown as { __hd2d: { __in: { leaveHouse: () => void } } }).__hd2d.__in.leaveHouse(),
+    );
     await page.waitForTimeout(1500);
     await request.patch(`/api/chats/${chatId}/metadata`, {
       data: { gameInventory: [{ id: "purse-gold", name: "gold", item: "coin:gold", quantity: 400 }] },
@@ -203,7 +209,9 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
     const sale = await page.evaluate(() => {
       const w = window as unknown as {
         __hd2d: {
-          world: { P: { HOUSES: Array<{ plot?: number; door?: number[]; empty?: boolean; W?: number; gen2?: unknown }> } };
+          world: {
+            P: { HOUSES: Array<{ plot?: number; door?: number[]; empty?: boolean; W?: number; gen2?: unknown }> };
+          };
           __in: { enterHouse: (h: unknown) => unknown };
         };
       };
@@ -241,9 +249,11 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
       (await (await request.get(`/api/game/${chatId}/town`)).json()) as { town: { homes?: Array<{ key?: string }> } }
     ).town.homes;
     expect(homesNow?.some((home) => home.key === sale)).toBe(true);
-    const allHomes = ((await (await request.get(`/api/game/${chatId}/homes`)).json()) as {
-      homes: Array<{ key?: string; place: string }>;
-    }).homes;
+    const allHomes = (
+      (await (await request.get(`/api/game/${chatId}/homes`)).json()) as {
+        homes: Array<{ key?: string; place: string }>;
+      }
+    ).homes;
     expect(allHomes.find((home) => home.key === sale)?.place).toBe("Hollin");
     // The house is the party's now: the town is drawn again with it lived in, and its door opens the Home
     // card, where what is left stays.
@@ -280,14 +290,19 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
     console.log("home", await homeCard.innerText());
     await page.screenshot({ path: testInfo.outputPath(`hd2d-${SIZE}-home.png`) });
     // Outside again: the house lived in, its sign by the door.
-    await page.evaluate(() => (window as unknown as { __hd2d: { __in: { leaveHouse: () => void } } }).__hd2d.__in.leaveHouse());
+    await page.evaluate(() =>
+      (window as unknown as { __hd2d: { __in: { leaveHouse: () => void } } }).__hd2d.__in.leaveHouse(),
+    );
     await page.waitForTimeout(2500);
     await page.screenshot({ path: testInfo.outputPath(`hd2d-${SIZE}-home-outside.png`) });
     await expect
       .poll(
         async () =>
-          ((await (await request.get(`/api/game/${chatId}/town`)).json()) as { town: { visit: { label?: string } | null } })
-            .town.visit?.label ?? "",
+          (
+            (await (await request.get(`/api/game/${chatId}/town`)).json()) as {
+              town: { visit: { label?: string } | null };
+            }
+          ).town.visit?.label ?? "",
         { timeout: 20_000 },
       )
       .toContain("home, the house on");

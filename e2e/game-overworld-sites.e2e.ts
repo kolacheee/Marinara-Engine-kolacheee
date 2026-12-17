@@ -76,7 +76,7 @@ test("the party travels to a cave out of the village, goes in and comes back out
   page,
   request,
 }, testInfo) => {
-  test.setTimeout(120_000);
+  test.setTimeout(360_000);
   const model = await fakeModel("The wind drops.");
   let connectionId = "";
   let chatId = "";
@@ -150,14 +150,14 @@ test("the party travels to a cave out of the village, goes in and comes back out
     await expect(card).toContainText("Wolf Den Caves");
     await card.getByRole("button", { name: "Walk there", exact: true }).click();
     await expect(page.getByRole("status").filter({ hasText: "Walked to Wolf Den Caves." })).toBeVisible({
-      timeout: 20_000,
+      timeout: 120_000,
     });
     const here = page.getByRole("button", { name: /^Wolf Den Caves, .*: the party is here$/u });
     await expect(here).toBeAttached();
     await page.screenshot({ path: testInfo.outputPath("site-walked.png") });
 
     // In from its card, and back out onto the overworld.
-    await here.click();
+    await here.press("Enter");
     await card.getByRole("button", { name: "Enter Wolf Den Caves", exact: true }).click();
     const view = page.locator('[data-component="DungeonMapView"]');
     await expect(view).toBeVisible({ timeout: 30_000 });

@@ -5,7 +5,7 @@
 // gives the same spec, so the same town, on every visit and every computer.
 //
 // The town generator (the client's hd2d library) knows one culture grammar so far, the Latin European
-// one, so only fantasy-family games open their settlements this way; the rest keep the 2D town.
+// one; other families' games use it too until their own kits exist (the 2D town was retired 2026-12-17).
 //
 // The 3D town is the look and the streets. The Engine's own town (town.ts) stays what the Game Master
 // is told: its named places, hall, workplaces, homes and people are put on fitting 3D buildings by the
@@ -18,11 +18,18 @@ import type { WorldTownChronicle } from "./chronicle.js";
 import type { GameWorld } from "./game-world.js";
 import { worldKitArtFamily } from "./art-family.js";
 
-/** The families whose settlements open as HD-2D towns. */
+/** The families whose own culture grammar the town generator has (their towns look as they should). */
 export const WORLD_HD2D_FAMILIES: ReadonlySet<string> = new Set(["fantasy"]);
 
-/** Whether a game's settlements open as HD-2D towns. */
+/** Whether a game's settlements open as HD-2D towns: every game's, since the 2D town was retired (the owner,
+ *  2026-12-17). Families without a grammar of their own use the fantasy one until their kits exist. */
 export function worldTownHd2d(game: GameWorld | null | undefined): boolean {
+  return !!game;
+}
+
+/** Whether a game's settlements on the 3D Overworld are laid out by their town's plan: only the families whose
+ *  grammar the generator has (a modern city keeps the Overworld's own modern look rather than a medieval plan). */
+export function worldTownHd2dPlanned(game: GameWorld | null | undefined): boolean {
   const family = game ? worldKitArtFamily(game.kit) : undefined;
   return !!family && WORLD_HD2D_FAMILIES.has(family);
 }
@@ -77,7 +84,12 @@ function groundAround(game: GameWorld, place: WorldPlace, reach: number) {
     for (let i = 0; i < part.length && part.length <= WORLD_LAKE_MAX_CELLS; i++) {
       const [x, y] = [part[i]! % world.width, Math.floor(part[i]! / world.width)];
       if (x === 0 || y === 0 || x === world.width - 1 || y === world.height - 1) edge = true;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
         const [nx, ny] = [x + dx, y + dy];
         const at = ny * world.width + nx;
         if (nx < 0 || ny < 0 || nx >= world.width || ny >= world.height || seen.has(at) || !isWater(nx, ny)) continue;
@@ -116,7 +128,13 @@ function groundAround(game: GameWorld, place: WorldPlace, reach: number) {
       each.kind === "harbor" && Math.max(Math.abs(each.at.x - place.at.x), Math.abs(each.at.y - place.at.y)) <= 2,
   );
   // Fresh water: most of the water round it is a lake's.
-  return { water: cells ? water / cells : 0, lake: water > 0 && lake * 2 > water, hills: cells ? hills / cells : 0, river, harbour };
+  return {
+    water: cells ? water / cells : 0,
+    lake: water > 0 && lake * 2 > water,
+    hills: cells ? hills / cells : 0,
+    river,
+    harbour,
+  };
 }
 
 /** The settlement's spec for the town generator, or null for a place that is not a settlement. */

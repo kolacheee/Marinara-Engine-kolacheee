@@ -1,9 +1,9 @@
 // ──────────────────────────────────────────────
 // Game: the 3D Overworld (fork, phase 1 of the Engine hookup plan). The game's world built as a lit HD-2D
-// diorama by lib/overworld3d from the shared worldOverworld3dData. It replaces the 2D Overworld's canvas inside
+// diorama by lib/overworld3d from the shared worldOverworld3dData. It is drawn inside
 // WorldOverworld, which keeps the party, the card, the places and the walk; this view only draws and hands
-// WorldOverworld the scene's handle (onApi) and the places clicked (onPick). Shown behind a dev flag
-// (localStorage "marinara.overworld3d" = "1") until the 2D map is retired.
+// WorldOverworld the scene's handle (onApi) and the places clicked (onPick). The only Overworld since the 2D
+// map was retired (2026-12-17).
 // ──────────────────────────────────────────────
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
@@ -17,14 +17,19 @@ import {
 } from "@marinara-engine/shared";
 import type { Overworld3dApi, Overworld3dOptions } from "../../lib/overworld3d/scene";
 
-/** The dev flag that shows this view in place of the 2D Overworld. */
-export const OVERWORLD_3D_FLAG = "marinara.overworld3d";
+/** Whether this browser can draw the 3D views (WebGL). The Overworld is 3D only and says so when it cannot be
+ *  drawn; dungeons and combat boards fall back to their flat drawing. Asked once. */
+let webgl: boolean | undefined;
 export const overworld3dOn = () => {
-  try {
-    return globalThis.localStorage?.getItem(OVERWORLD_3D_FLAG) === "1";
-  } catch {
-    return false;
+  if (webgl === undefined) {
+    try {
+      const canvas = document.createElement("canvas");
+      webgl = !!(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
+    } catch {
+      webgl = false;
+    }
   }
+  return webgl;
 };
 
 const SEASONS = ["spring", "summer", "autumn", "winter"] as const;
@@ -165,8 +170,6 @@ export function Overworld3dView({
 
   return (
     <div
-      role="region"
-      aria-label={t("game.overworld.region")}
       className="absolute inset-0 overflow-hidden bg-[#0b0c10]"
       data-overworld3d={ready ? "ready" : failed ? "failed" : "building"}
     >

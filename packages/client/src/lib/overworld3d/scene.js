@@ -219,7 +219,8 @@ export async function mountOverworld3d(host, opts) {
     water.tick(now / 1000); for (const x of extras) x.tick?.(now / 1000, cam); WX?.tick(now / 1000, cam, tgt);
     composer.render(); frames++;
     if (pins.size) { const [w, h] = size(); for (const [pel, id] of pins) { const at = placeSpot(id); if (!at) continue; hit.set(at[0], SPACE ? 4.9 : Math.max(0, W.heightAt(at[0], at[1])), at[1]).project(cam);
-      pel.style.left = ((hit.x + 1) / 2 * w).toFixed(1) + 'px'; pel.style.top = ((1 - hit.y) / 2 * h).toFixed(1) + 'px'; pel.style.visibility = hit.z > 1 ? 'hidden' : ''; } }
+      const L = Math.round((hit.x + 1) / 2 * w) + 'px', T = Math.round((1 - hit.y) / 2 * h) + 'px';   // whole pixels: a card at rest stays still (clickable)
+      if (pel.style.left !== L) pel.style.left = L; if (pel.style.top !== T) pel.style.top = T; pel.style.visibility = hit.z > 1 ? 'hidden' : ''; } }
     if (frames === 3) { log('ready'); readyCb?.(); readyCb = null; }
   }
   // shaders compiled ahead (in parallel where the driver can), so the first frame is not one long stall

@@ -7,12 +7,15 @@
 // to the Game Master while the party walks it.
 // ──────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowDownToLine, ArrowLeft, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
   WORLD_TOWN_SPOT,
   WORLD_TOWN_HD2D_CELLS_PER_MINUTE,
+  dungeonSetForPlace,
+  worldKitArtFamily,
+  worldPlaceMap,
   worldDrawnSeason,
   worldTownHd2dSpec,
   type GameWorld,
@@ -30,6 +33,7 @@ import {
   useTownHd2dSave,
   useTownHome,
   useTownVisit,
+  useDungeonEnter,
   type TownHomeQuote,
 } from "../../hooks/use-game";
 import { ApiError } from "../../lib/api-client";
@@ -117,6 +121,18 @@ export function Hd2dTownView({
   } | null>(null);
   const homeMutation = useTownHome();
   // Storage at home: the Home card, while the party is inside one of its homes.
+  // A place in town to go down into (a cave, a mine, a crypt, a sewer: a map made for it by hand, or its words
+  // say so), offered while the party stands in its door, as the 2D town offered it on the building's card.
+  const [below, setBelow] = useState<{ at: string; name: string } | null>(null);
+  const enterMutation = useDungeonEnter();
+  const belowOf = (at: string) => {
+    const building = live.current.town?.buildings.find((each) => each.id === at);
+    if (!building) return null;
+    const place = building.placeId ? game.world.places.find((each) => each.id === building.placeId) : undefined;
+    const name = building.name ?? place?.name;
+    if (building.placeId && worldPlaceMap(game, building.placeId)) return { at, name: name ?? "" };
+    return name && dungeonSetForPlace({ name, tags: place?.tags }, worldKitArtFamily(game.kit)) ? { at, name } : null;
+  };
   const [atHome, setAtHome] = useState<{
     words: string;
     door: Hd2dDoor;
@@ -206,8 +222,9 @@ export function Hd2dTownView({
     if (door.owned || homeWordsRef.current.has(door.key) || homes.some((home) => home.key === door.key)) return;
     // Its words, unique among the party's homes here: "the house on Bell Street", "the second house on …".
     const placing = placingRef.current;
-    const where = (placing ? placing.spotWords(door.key, { ...door, empty: false, inn: false, shop: false }) : "a house")
-      .replace(/^a house/, "house");
+    const where = (
+      placing ? placing.spotWords(door.key, { ...door, empty: false, inn: false, shop: false }) : "a house"
+    ).replace(/^a house/, "house");
     const ordinals = ["", "second ", "third ", "fourth ", "fifth "];
     const taken = new Set(homes.map((home) => home.words.toLowerCase()));
     const words =
@@ -280,7 +297,13 @@ export function Hd2dTownView({
       {
         onSuccess: (res) => {
           setForSale(null);
-          toast.success(t(how === "bought" ? "game.town3d.home.bought" : "game.town3d.home.rented", { owner: res.owner, words, price: res.said }));
+          toast.success(
+            t(how === "bought" ? "game.town3d.home.bought" : "game.town3d.home.rented", {
+              owner: res.owner,
+              words,
+              price: res.said,
+            }),
+          );
         },
         onError: (error) =>
           toast.error(
@@ -339,6 +362,7 @@ export function Hd2dTownView({
           onExit: () => {
             setForSale(null);
             setAtHome(null);
+            setBelow(null);
           },
           onEnter: (door) => {
             offerHome(door);
@@ -350,6 +374,7 @@ export function Hd2dTownView({
             if (!live.current.canWalk) return;
             // Before the world's buildings are placed (the first moments of a town), a door is told by its words.
             const worldId = placing?.byKey.get(door.key);
+            setBelow(worldId ? belowOf(worldId) : null);
             visitMutation.mutate(
               worldId
                 ? { chatId, to: worldId, walked }
@@ -521,6 +546,34 @@ export function Hd2dTownView({
           {t("game.town.leave")}
         </button>
       </div>
+      {below && (
+        <div
+          className="pointer-events-auto absolute bottom-16 left-1/2 z-20 w-[min(20rem,calc(100%-2rem))] -translate-x-1/2 rounded-xl border border-white/15 bg-black/80 p-3 text-white shadow-2xl backdrop-blur-md"
+          data-component="Hd2dTownView.Below"
+          role="dialog"
+          aria-label={below.name}
+        >
+          <div className="text-sm font-semibold">{below.name}</div>
+          <button
+            type="button"
+            disabled={!canWalk || enterMutation.isPending}
+            onClick={() =>
+              enterMutation.mutate(
+                { chatId, at: below.at },
+                {
+                  onSuccess: () => setBelow(null),
+                  onError: (error) =>
+                    toast.error(error instanceof Error && error.message ? error.message : t("game.town.goDownFailed")),
+                },
+              )
+            }
+            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-40"
+          >
+            <ArrowDownToLine size={13} />
+            {t("game.town.goDown")}
+          </button>
+        </div>
+      )}
       {atHome && (
         <div
           className="pointer-events-auto absolute bottom-16 left-1/2 z-20 w-[min(24rem,calc(100%-2rem))] -translate-x-1/2 rounded-xl border border-emerald-200/25 bg-black/80 p-3 text-white shadow-2xl backdrop-blur-md"
@@ -613,9 +666,14 @@ export function Hd2dTownView({
               <p className="mt-1.5 text-xs text-white/85">
                 {t("game.town3d.home.asking", { price: forSale.quote.priceSaid, rent: forSale.quote.rentSaid })}
               </p>
-              <p className="mt-0.5 text-xs text-white/55">{t("game.town3d.home.purse", { purse: forSale.quote.purseSaid })}</p>
+              <p className="mt-0.5 text-xs text-white/55">
+                {t("game.town3d.home.purse", { purse: forSale.quote.purseSaid })}
+              </p>
               {(forSale.quote.party?.length ?? 0) > 1 && (
-                <fieldset className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs" data-component="Hd2dTownView.Owners">
+                <fieldset
+                  className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs"
+                  data-component="Hd2dTownView.Owners"
+                >
                   <legend className="mb-0.5 text-white/60">{t("game.town3d.home.owners")}</legend>
                   {forSale.quote.party!.map((name) => (
                     <label key={name} className="flex items-center gap-1">
