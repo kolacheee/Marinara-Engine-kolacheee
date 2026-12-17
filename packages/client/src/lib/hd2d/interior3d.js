@@ -25,7 +25,7 @@ const CT = {}; function ctex(key, draw) { if (CT[key]) return CT[key]; const c =
   const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.__name = key; SZ[key] = 32;
   const m = new THREE.MeshStandardMaterial({ map: t, roughness: .85 }); CT[key] = m; return m; }
 const px = (x, c, X, Y, w = 1, h = 1) => { x.fillStyle = c; x.fillRect(X, Y, w, h); };
-const encaustic = () => ctex('encaustic', (x, rnd) => {   // 2 x 2 tiles a cell: red tiles inlaid in yellow slip (a lion-less quatrefoil, a ring of dots), set diagonally with plain dark ones
+const encaustic = () => TO && TO.encaustic ? TO.encaustic() : ctex('encaustic', (x, rnd) => {   // 2 x 2 tiles a cell: red tiles inlaid in yellow slip (a lion-less quatrefoil, a ring of dots), set diagonally with plain dark ones
   for (let ty = 0; ty < 2; ty++) for (let tx = 0; tx < 2; tx++) { const X = tx * 16, Y = ty * 16, inl = (tx + ty) % 2 === 0;
     px(x, inl ? '#8c4c3a' : '#4e3c32', X, Y, 16, 16); for (let i = 0; i < 18; i++) px(x, inl ? '#7a4232' : '#443428', X + Math.floor(rnd() * 16), Y + Math.floor(rnd() * 16));
     if (inl) { const Y2 = '#c8a25a'; for (const [a, b] of [[7, 2], [8, 2], [2, 7], [2, 8], [13, 7], [13, 8], [7, 13], [8, 13]]) px(x, Y2, X + a, Y + b);
@@ -550,13 +550,13 @@ export function buildInterior(pl, opt = {}) {
   for (const [k, fn] of Object.entries(K.mat)) { keepM[k] = mat[k]; mat[k] = fn; }
   for (const [k, fn] of Object.entries(K.build)) { keepB[k] = BUILD[k]; BUILD[k] = fn; }
   TO = K.tex || null;
-  try { return buildInterior0(K.posts ? pl : { ...pl, posts: false }, opt); }
+  try { return buildInterior0(K.posts ? pl : { ...pl, posts: false }, K.stair && !opt.stair ? { ...opt, stair: K.stair } : opt); }
   finally { TO = null; Object.assign(mat, keepM); for (const k of Object.keys(keepB)) { if (keepB[k]) BUILD[k] = keepB[k]; else delete BUILD[k]; } }
 }
 function buildInterior0(pl, opt = {}) {
   const { Wi, Di } = pl, day = opt.day !== false, stairStyle = opt.stair || null;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050404);
-  const levels = new Map(), mats = { stained: (() => { const m = M('stained', { rough: .3 }).clone(); m.emissive = new THREE.Color(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = .55; return m; })(), lime: mat.lime(), dress: T('ashlar', { rough: .9, color: 0xf2ead8 }), dressCap: plain(0xa89c88, { rough: .9 }), plaster: mat.plaster(), plasterLow: mat.plasterLow(), beam: mat.beam(), cap: mat.cap(), stone: mat.stoneBig(), fence: mat.fence(), wood: mat.wood(), iron: mat.iron(), glass: mat.glass(), wains: mat.wains() };
+  const levels = new Map(), mats = { stained: TO && TO.stained ? TO.stained() : (() => { const m = M('stained', { rough: .3 }).clone(); m.emissive = new THREE.Color(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = .55; return m; })(), lime: mat.lime(), dress: T('ashlar', { rough: .9, color: 0xf2ead8 }), dressCap: plain(0xa89c88, { rough: .9 }), plaster: mat.plaster(), plasterLow: mat.plasterLow(), beam: mat.beam(), cap: mat.cap(), stone: mat.stoneBig(), fence: mat.fence(), wood: mat.wood(), iron: mat.iron(), glass: mat.glass(), wains: mat.wains() };
   const coreKind = (S) => (S && S.kind) || (pl.core && pl.core.kind) || 'ladder';
   const oneKind = (k) => k === 'winder' || k === 'spiral' || k === 'newel' ? (stairStyle || k) : k;
   const FLOORS = { pave: () => T('pave', { rough: .95, color: 0xe8e0d4 }), tiles: () => encaustic(), boards: () => mat.boards(), floor: () => mat.floor(), earth: () => mat.earth(), yard: () => mat.yardE(),
@@ -639,7 +639,8 @@ function buildInterior0(pl, opt = {}) {
           const tg = new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false }), tm = new THREE.Mesh(tg, wm); tm.castShadow = tm.receiveShadow = true;
           if (horiz) tm.position.set(x0, 0, mz - t / 2); else { tm.rotation.y = -Math.PI / 2; tm.position.set(mx + t / 2, 0, z0); } full.add(tm); }
         mk(0, .14, mats.beam, full, .03); mk(0, LOW, wm, low); mk(LOW, LOW + .02, mats.cap, low, .01); L.segs.push([x0, z0, x1, z1]); L.cut.push({ z: Math.min(z0, z1), full, low }); return; }
-      if (d) { mk(DOORH, wallH - .02, wm); mk(DOORH - .1, DOORH + .02, mats.beam); }   // door: a lintel over the opening
+      if (d) { mk(DOORH, wallH - .02, wm); mk(DOORH - .1, DOORH + .02, mats.beam);   // door: a lintel over the opening (and in a setting kit, its frame)
+        if (TO && TO.jamb) { const jm = TO.jamb(); for (const u of [.06, len - .06]) box(horiz ? .08 : t + .05, DOORH, horiz ? t + .05 : .08, jm, horiz ? x0 + u : mx, DOORH / 2, horiz ? mz : z0 + u, full); } }
       else if (wn && wn.kind === 'shopfront') { mk(0, .8, wm); mk(1.9, wallH - .02, wm); mk(.8, .86, mats.wood); mk(1.86, 1.94, mats.beam); }
       else if (wn && (wn.kind === 'lancet' || wn.kind === 'louvre')) { const lv = wn.kind === 'louvre', a = lv ? 1.0 : 1.15, b = lv ? 1.9 : wallH - .75;   // a tall church lancet of coloured glass, or a belfry opening with oak louvres
         mk(0, a, wm); mk(b, wallH - .02, wm); const gl = mk(a, b, lv ? mats.beam : mats.stained); gl.scale.set(horiz ? .42 : .3, 1, horiz ? .3 : .42);
@@ -768,8 +769,8 @@ function buildInterior0(pl, opt = {}) {
       const side = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([sx, sy]) => (sx && !wx) || (sy && !wz)) || [1, 0];
       return g; }
     const [x, y] = S.block[0], X = x + .5, Zc = Di - y - .5;
-    if (kind === 'ladder') { const lean = .36; for (const sx of [-1, 1]) { const r = box(.06, 2.75, .08, dk, X + sx * .24, 1.3, Zc - .02, g); r.rotation.x = -lean; }
-      for (let i = 0; i < 9; i++) { const yy = .22 + i * .27; box(.5, .04, .05, wd, X, yy, Zc + .44 - yy * Math.tan(lean), g); }
+    if (kind === 'ladder') { const lean = .36, lm = TO && TO.ladder ? TO.ladder() : null; for (const sx of [-1, 1]) { const r = box(.06, 2.75, .08, lm || dk, X + sx * .24, 1.3, Zc - .02, g); r.rotation.x = -lean; }
+      for (let i = 0; i < 9; i++) { const yy = .22 + i * .27; box(.5, .04, .05, lm || wd, X, yy, Zc + .44 - yy * Math.tan(lean), g); }
       return g; }
     // 1x1 winder / spiral: the first tread faces the landing on this floor; one full turn per storey
     const nb = (F && F.stair && (F.stair.need || [])[0]) || [x, y - 1];
@@ -779,13 +780,13 @@ function buildInterior0(pl, opt = {}) {
     const n = 12, round = kind === 'spiral', cut = SH * .58, oak = T('wood', { rough: .75, color: 0xc0a080 }), lightW = T('wood', { rough: .7, color: 0xe0c4a0 });
     const keep = (h) => fromBelow ? h > SH - cut + .01 : h <= cut + .01;
     for (let i = 0; i < n; i++) { const aa = a0 + i * Math.PI * 2 / n * .94, ab = aa + Math.PI * 2 / n * .94, h = (i + 1) * SH / n; if (!keep(h)) continue;
-      if (round) { const body = new THREE.Mesh(wedge(aa, ab, true, .15), T('pave', { rough: .9, color: 0xe4e0d8 })); body.position.set(X, h - .15, Zc); body.castShadow = body.receiveShadow = true; g.add(body); }
+      if (round) { const body = new THREE.Mesh(wedge(aa, ab, true, .15), TO && TO.spiral ? TO.spiral() : T('pave', { rough: .9, color: 0xe4e0d8 })); body.position.set(X, h - .15, Zc); body.castShadow = body.receiveShadow = true; g.add(body); }
       else { const body = new THREE.Mesh(wedge(aa, ab, false, .15), i % 2 ? oak : lightW); body.position.set(X, h - .2, Zc); body.castShadow = body.receiveShadow = true; g.add(body);
         const top = new THREE.Mesh(wedge(aa, ab, false, .05), T('stair_tread', { rough: .8, color: 0xf0dcc0 })); top.position.set(X, h - .05, Zc); top.receiveShadow = true; g.add(top); } }
     const y0p = fromBelow ? SH - cut : 0, hp = fromBelow ? cut : cut + .25;
-    if (round) { cyl(.1, .1, hp, T('pave', { rough: .9, color: 0xd0ccc4 }), X, y0p + hp / 2, Zc, g, 10);
+    if (round) { cyl(.1, .1, hp, TO && TO.newel ? TO.newel() : T('pave', { rough: .9, color: 0xd0ccc4 }), X, y0p + hp / 2, Zc, g, 10);
       // the stone drum round the back half only, so the steps show from the camera's side
-      const dm = T('stone_big', { rough: .95, color: 0xb0aaa0 }).clone(); dm.side = THREE.DoubleSide; const wall = new THREE.Mesh(new THREE.CylinderGeometry(.58, .58, hp, 20, 1, true, Math.PI / 2, Math.PI), dm); wall.position.set(X, y0p + hp / 2, Zc); wall.castShadow = wall.receiveShadow = true; g.add(wall);
+      const dm = (TO && TO.drum ? TO.drum() : T('stone_big', { rough: .95, color: 0xb0aaa0 })).clone(); dm.side = THREE.DoubleSide; const wall = new THREE.Mesh(new THREE.CylinderGeometry(.58, .58, hp, 20, 1, true, Math.PI / 2, Math.PI), dm); wall.position.set(X, y0p + hp / 2, Zc); wall.castShadow = wall.receiveShadow = true; g.add(wall);
       const cm = mat.cap().clone(); cm.side = THREE.DoubleSide; const capR = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, .05, 20, 1, false, Math.PI / 2, Math.PI), cm); capR.position.set(X, y0p + hp, Zc); g.add(capR); }
     else { cyl(.07, .07, hp, dk, X, y0p + hp / 2, Zc, g, 8); if (!fromBelow) { const k = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), dk); k.position.set(X, hp + .05, Zc); k.castShadow = true; g.add(k); } }
     return g; }

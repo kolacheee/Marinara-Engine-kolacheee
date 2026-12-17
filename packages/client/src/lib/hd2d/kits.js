@@ -5,6 +5,7 @@
 // Kits: modern (a present-day flat), cyber (a neon-lit stack apartment), space (a station habitat),
 // scrap (a post-collapse squat built from salvage), eastern (a wuxia courtyard house).
 import * as THREE from 'three';
+import { worksC, worksE } from './kits-works.js';
 
 /** Which kit a world furnishes its houses with, by its art family and its kit's id (null: the medieval interior). */
 export function interiorKitFor(family, kitId) {
@@ -71,28 +72,28 @@ const pl = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness:
 const PAL = {
   modern: { street: () => tm(TEX.tile('#b8b4ac', '#aca8a0', '#8a8680', 2)), tread: () => tm(TEX.carpet('#7a6a5a', '#6a5a4a', '#8a7a6a')), stairWood: () => pl(0xa07a52, { rough: .55 }), wall: () => tm(TEX.paint('#e4ded2', '#dcd6ca', '#ece6da')), wallLow: () => tm(TEX.paper('#d8cfbc', '#cbbfa8')), beam: () => pl(0xf0ece4, { rough: .6 }), cap: () => pl(0x3a3430),
     floor: () => tm(TEX.parquet('#b07a4c', '#a06c40', '#6a4428')), boards: () => tm(TEX.parquet('#c08a5a', '#b07c4e', '#7a5232')), worn: () => tm(TEX.tile('#e8e4dc', '#d8d4cc', '#a8a49c')),
-    hall: () => tm(TEX.tile('#e8e4dc', '#d8d4cc', '#a8a49c')), earth: () => tm(TEX.tile('#c8b48a', '#9a7a5a', '#8a7050', 4)), stone: () => tm(TEX.concrete('#a09c94', '#908c84', '#b0aca4')),
+    hall: () => tm(TEX.tile('#e8e4dc', '#d8d4cc', '#a8a49c')), earth: () => tm(TEX.concrete('#a8a49a', '#989488', '#b4b0a6')), stone: () => tm(TEX.concrete('#a09c94', '#908c84', '#b0aca4')),
     fence: () => pl(0x8a6a4a, { rough: .6 }), wood: () => pl(0xb08860, { rough: .55 }), dark: () => pl(0x4a4038, { rough: .5 }), fabric: [0x4a6a8a, 0x8a4a4a, 0x6a8a5a, 0xd8c8a8, 0x5a5a6a],
     metal: () => pl(0xc8ccd0, { metal: .6, rough: .35 }), glow: 0xfff0d0, screen: '#60b0ff', posts: false },
   cyber: { street: () => tm(TEX.concrete('#2e3036', '#26282e', '#3a3c44'), { rough: .25 }), tread: () => tm(TEX.grate('#5a5e68', '#1a1c22'), { metal: .5, rough: .4 }), stairWood: () => pl(0x2a2c34, { metal: .5, rough: .35 }), wall: () => tm(TEX.concrete('#7a7e88', '#6e727c', '#868a94')), wallLow: () => tm(TEX.panel('#5a5e6a', '#6a6e7a', '#3e424c')), beam: () => pl(0x24262c, { metal: .5, rough: .4 }), cap: () => pl(0x16181c),
     floor: () => tm(TEX.tile('#4e5260', '#464a58', '#7a2a6a', 2)), boards: () => tm(TEX.grate('#5e626e', '#22242c')), worn: () => tm(TEX.tile('#4e5260', '#464a58', '#2a6a7a', 2)),
     hall: () => tm(TEX.tile('#4e5260', '#464a58', '#7a2a6a', 2)), earth: () => tm(TEX.concrete('#5a5c64', '#50525a', '#64666e')), stone: () => tm(TEX.concrete('#5a5c64', '#50525a', '#64666e')),
-    fence: () => pl(0x3e4048, { metal: .6, rough: .4 }), wood: () => pl(0x4a4c58, { metal: .4, rough: .45 }), dark: () => pl(0x34363e, { metal: .4, rough: .45 }), fabric: [0x7a2a6a, 0x2a5a7a, 0x3a3a4a, 0x8a3a2a, 0x2a7a6a],
+    fence: () => pl(0x3e4048, { metal: .6, rough: .4 }), wood: () => pl(0x5e6272, { metal: .4, rough: .45 }), dark: () => pl(0x464a56, { metal: .4, rough: .45 }), fabric: [0x7a2a6a, 0x2a5a7a, 0x3a3a4a, 0x8a3a2a, 0x2a7a6a],
     metal: () => pl(0x8a8e98, { metal: .7, rough: .3 }), glow: 0xff40c0, glow2: 0x40e8ff, screen: '#40e8ff', posts: false, neon: true },
-  space: { street: () => tm(TEX.grate('#6a727c', '#22262c'), { metal: .4, rough: .4 }), tread: () => tm(TEX.grate('#9aa2ac', '#3a3e44'), { metal: .5, rough: .4 }), stairWood: () => pl(0x8a929c, { metal: .6, rough: .35 }), wall: () => tm(TEX.panel('#d8dce2', '#eef0f4', '#a8b0b8')), wallLow: () => tm(TEX.panel('#c0c6ce', '#d8dce2', '#8a929a')), beam: () => pl(0x8a929c, { metal: .6, rough: .35 }), cap: () => pl(0x2a2e34),
-    floor: () => tm(TEX.panel('#a8b0ba', '#bec6d0', '#78808a')), boards: () => tm(TEX.grate('#9aa2ac', '#4a4e56')), worn: () => tm(TEX.panel('#8a929c', '#a0a8b2', '#5a626c')),
+  space: { street: () => tm(TEX.grate('#6a727c', '#22262c'), { metal: .4, rough: .4 }), tread: () => tm(TEX.grate('#9aa2ac', '#3a3e44'), { metal: .5, rough: .4 }), stairWood: () => pl(0x8a929c, { metal: .6, rough: .35 }), wall: () => tm(TEX.panel('#e8ecf0', '#f6f8fa', '#bcc4cc')), wallLow: () => tm(TEX.panel('#d0d6dc', '#e4e8ec', '#9aa2aa')), beam: () => pl(0x8a929c, { metal: .6, rough: .35 }), cap: () => pl(0x2a2e34),
+    floor: () => tm(TEX.panel('#c0c8d2', '#d2d8e0', '#8a929c')), boards: () => tm(TEX.grate('#9aa2ac', '#4a4e56')), worn: () => tm(TEX.panel('#8a929c', '#a0a8b2', '#5a626c')),
     hall: () => tm(TEX.tile('#c8d0d8', '#b8c0c8', '#7a8a9a', 2)), earth: () => tm(TEX.panel('#8a929c', '#a0a8b2', '#5a626c')), stone: () => tm(TEX.panel('#7a828c', '#8a929c', '#4a525c')),
     fence: () => pl(0x9aa2ac, { metal: .6, rough: .35 }), wood: () => pl(0xe8ecf0, { rough: .4 }), dark: () => pl(0x5a626c, { metal: .5, rough: .4 }), fabric: [0x3a6a9a, 0x5a8aaa, 0xd8dce2, 0x9a5a3a, 0x4a4a5a],
     metal: () => pl(0xb8c0c8, { metal: .7, rough: .3 }), glow: 0xd8f0ff, glow2: 0x60d0ff, screen: '#60d0ff', posts: false, strips: true },
-  scrap: { street: () => tm(TEX.concrete('#8a7e6a', '#7a6e5a', '#9a8e7a')), tread: () => tm(TEX.concrete('#8a8478', '#7a7468', '#9a9488')), stairWood: () => pl(0x6a5a48, { rough: .9 }), wall: () => tm(TEX.corr('#8a8c88', '#6e706c', '#8a5a34')), wallLow: () => tm(TEX.concrete('#8a8478', '#7a7468', '#9a9488')), beam: () => pl(0x5a4a3a, { rough: .9 }), cap: () => pl(0x2a241e),
-    floor: () => tm(TEX.concrete('#7a7468', '#6a6458', '#8a8478')), boards: () => tm(TEX.boards('#7a6048', '#6a5240', '#3a2a1e')), worn: () => tm(TEX.concrete('#7a7468', '#6a6458', '#8a8478')),
+  scrap: { street: () => tm(TEX.concrete('#8a7e6a', '#7a6e5a', '#9a8e7a')), tread: () => tm(TEX.concrete('#8a8478', '#7a7468', '#9a9488')), stairWood: () => pl(0x6a5a48, { rough: .9 }), wall: () => tm(TEX.corr('#8c8e8a', '#80827e', '#8a6a4e')), wallLow: () => tm(TEX.concrete('#8a8478', '#7a7468', '#9a9488')), beam: () => pl(0x5a4a3a, { rough: .9 }), cap: () => pl(0x2a241e),
+    floor: () => tm(TEX.concrete('#86847e', '#767470', '#96948e')), boards: () => tm(TEX.boards('#7a6048', '#6a5240', '#3a2a1e')), worn: () => tm(TEX.concrete('#7a7468', '#6a6458', '#8a8478')),
     hall: () => tm(TEX.concrete('#7e786c', '#6e685c', '#8e887c')), earth: () => tm(TEX.concrete('#6a6052', '#5a5244', '#7a7060')), stone: () => tm(TEX.concrete('#7a7468', '#6a6458', '#8a8478')),
     fence: () => tm(TEX.corr('#7a5a3a', '#6a4a2e', '#4a3020')), wood: () => pl(0x8a6a4a, { rough: .9 }), dark: () => pl(0x4a3a2c, { rough: .9 }), fabric: [0x6a7a4a, 0x8a6a3a, 0x5a5a5a, 0x7a4a3a, 0xa89a7a],
     metal: () => pl(0x7a7068, { metal: .5, rough: .7 }), glow: 0xffc070, screen: '#80ff90', posts: false, rust: true },
   eastern: { street: () => tm(TEX.tile('#8a8478', '#7e786c', '#4a4640', 2)), tread: () => pl(0x6a4630, { rough: .5 }), stairWood: () => pl(0x4a2a1c, { rough: .5 }), wall: () => tm(TEX.paint('#ece6d8', '#e2dccc', '#f2ece0')), wallLow: () => tm(TEX.shoji()), beam: () => pl(0x5a2a1e, { rough: .6 }), cap: () => pl(0x2a1a14),
     floor: () => tm(TEX.boards('#6a4630', '#5e3e2a', '#3a2418')), boards: () => tm(TEX.boards('#7a543a', '#6e4a32', '#40281a')), worn: () => tm(TEX.tile('#8a8478', '#7e786c', '#4a4640', 2)),
     hall: () => tm(TEX.tile('#5a5a5e', '#505054', '#2e2e32', 2)), earth: () => tm(TEX.concrete('#8a7a64', '#7a6a54', '#9a8a74')), stone: () => tm(TEX.tile('#8a8478', '#7e786c', '#4a4640', 2)),
-    fence: () => pl(0x6a3a26, { rough: .6 }), wood: () => pl(0x7a3a22, { rough: .45 }), dark: () => pl(0x2a1410, { rough: .4 }), fabric: [0xa83a30, 0x3a5a6a, 0xc8a040, 0x5a7a4a, 0x7a3a5a],
+    fence: () => pl(0x6a3a26, { rough: .6 }), wood: () => pl(0x7a3a22, { rough: .45 }), dark: () => pl(0x2a1410, { rough: .4 }), fabric: [0xa83a30, 0x3a5a6a, 0xc8a040, 0x5a7a4a, 0x2e3a5e],
     metal: () => pl(0xb08a40, { metal: .7, rough: .35 }), glow: 0xffb060, screen: null, posts: true, lacquer: 0x8a1e16, tat: () => tm(TEX.tatami()) },
 };
 
@@ -143,7 +144,7 @@ export function makeKit(name, h) {
       return g; },
     longtable: (w, d, o) => C.table(w, d, o),
     chair: () => { const g = new THREE.Group(); g.scale.setScalar(1.15);
-      const seat = name === 'cyber' ? fab(0) : name === 'space' ? white : name === 'scrap' ? pl(0x9a3a2a, { rough: .6 }) : wd(), leg = name === 'modern' ? dk() : met();
+      const seat = name === 'cyber' ? fab(0) : name === 'space' ? white : name === 'scrap' ? pl(0x5e5c58, { rough: .7 }) : wd(), leg = name === 'modern' ? dk() : met();
       box(.44, .05, .42, seat, 0, .45, 0, g); box(.44, .44, .05, seat, 0, .7, -.19, g); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.03, .45, .03, leg, sx * .19, .22, sz * .18, g); return g; },
     stool: () => { const g = new THREE.Group(); cyl(.17, .17, .05, name === 'scrap' ? pl(0x3a5a7a, { rough: .6 }) : name === 'modern' ? wd() : fab(1), 0, .62, 0, g); cyl(.03, .03, .6, met(), 0, .3, 0, g); cyl(.16, .18, .03, met(), 0, .02, 0, g); return g; },
     settle: (w, d) => { const g = new THREE.Group(), W = w * .92, f = fab(name === 'scrap' ? 0 : R(5));   // a sofa
@@ -287,18 +288,33 @@ export function makeKit(name, h) {
     trough: (w, d) => E.stove(w, d), oven: (w, d) => { const g = E.stove(w, d); return g; },
     woodpile: null,
   };
-  const set = name === 'eastern' ? E : C;
-  const build2 = {}; for (const [k, fn] of Object.entries(set)) if (fn) build2[k] = fn;
+  // the rest of the town's gear (trade tools, church, hall, mill, stable, yard) for this kit: kits-works.js
+  const KH = { P, M, box, cyl, pl, tm, TEX, fab, met, wd, dk, white, black, glowM, scr, neon, lampAt, flame, build, fitTo, R, C, E };
+  const set = name === 'eastern' ? { ...worksE(KH), ...E } : { ...worksC(name, KH), ...C };
+  const build2 = {}; for (const [k, fn] of Object.entries(set)) build2[k] = fn || (() => null);
   if (false) { const t = ptex('cyberline', (px) => { px('#000000', 0, 0, 32, 32); px('#ff3ab0', 0, 26, 32, 1); px('#40e8ff', 0, 4, 32, 1); });   // a pink line low on the wall, a cyan one high
     const w0 = M.wall; w0.emissive = new THREE.Color(0xffffff); w0.emissiveMap = t; w0.emissiveIntensity = 1.4; }
+  const MK = {};   // the small materials, made once
   const matOver = {
     plaster: () => M.wall, plasterLow: () => M.wallLow, lime: () => M.wall, beam: () => M.beam, cap: () => M.cap, wood: () => M.wood, dark: () => M.dark,
     floor: () => M.floor, boards: () => M.boards, worn: () => M.worn, hallF: () => M.hall, earth: () => M.earth, yardE: () => M.earth, stone: () => M.stone, stoneBig: () => M.stone, fence: () => M.fence,
     wains: () => M.wallLow,
+    // the small stuff the medieval builders still reach for: iron, pewter, linen, coloured cloth, clay, straw
+    iron: () => (MK.ironK ??= name === 'eastern' ? pl(0x3a3430, { metal: .5, rough: .5 }) : M.metal), pewter: () => M.metal, linen: () => (MK.linenK ??= pl(name === 'scrap' ? 0xb8ae98 : 0xeae6dc, { rough: .95 })),
+    red: () => (MK.redK ??= fab(0)), teal: () => (MK.tealK ??= fab(1)), clay: () => (MK.clayK ??= pl(name === 'eastern' ? 0x8a5a3a : 0xd8d4cc, { rough: name === 'eastern' ? .6 : .35 })),
+    ...(name === 'eastern' ? { glass: () => (MK.glassK ??= pl(0xf2ead8, { rough: .9, emissive: 0xf0e0c0, ei: .35 })) } : {}),   // paper-screened windows
+    ...(name === 'space' || name === 'cyber' ? { straw: () => (MK.strawK ??= pl(name === 'space' ? 0xc8ccd2 : 0x3a3c44, { rough: .8 })), glass: () => (MK.glassK ??= pl(0x2a3a58, { rough: .2, emissive: name === 'cyber' ? 0x5a2a7a : 0x6a8ab0, ei: .5 })) } : {}),
   };
-  if (name === 'eastern') matOver.floor = () => M.tat;
+  if (name === 'eastern') { matOver.wood = () => (MK.timber ??= pl(0x9a7a58, { rough: .8 })); matOver.dark = () => (MK.timberD ??= pl(0x5e4230, { rough: .8 })); }   // trade tools in plain timber, not the house's lacquer
   matOver.cobble = () => M.street;
   // stairs, the spiral's stone, timber in a trade's tools: the kit's own
-  const tex = { stair_tread: () => M.tread, wood: () => M.stairWood, pave: () => M.stone, cobble: () => M.street };
-  return { name, mat: matOver, build: build2, posts: P.posts, tex };
+  const tex = { stair_tread: () => M.tread, wood: () => M.stairWood, pave: () => M.stone, cobble: () => M.street, wood_v: () => M.fence, board: () => M.boards, floor_hall: () => M.hall, ashlar: () => M.wall, encaustic: () => M.hall,
+    // church windows: paper lattice (eastern), neon glass (cyber), a lit panel (station); modern and salvage keep stained glass
+    ...(name === 'eastern' ? { stained: () => tm(TEX.shoji(), { emissive: 0xfff0d8, emap: true, ei: .5 }) } : name === 'cyber' ? { stained: () => pl(0x4a2a6a, { rough: .2, emissive: 0xb040ff, ei: .9 }) } : name === 'space' ? { stained: () => pl(0xc8e0f0, { rough: .3, emissive: 0x9ad0ff, ei: .9 }) } : name === 'scrap' ? { stained: () => tm(TEX.tile('#6a9a7a', '#a8804a', '#2a2a24', 4), { emissive: 0xffffff, emap: true, ei: .5 }) } : {}),
+    ...(name === 'eastern' ? {} : { brick_a: () => M.wallLow, stone_big: () => M.stone, bark: () => M.wood, dirt: () => M.earth }) };
+  // stairs, ladders and door frames: steel for the contemporary kits, lacquered timber for the eastern
+  if (name === 'eastern') Object.assign(tex, { ladder: () => (MK.timberD ??= pl(0x5e4230, { rough: .8 })), jamb: () => (MK.jamb ??= pl(P.lacquer, { rough: .35 })) });
+  else Object.assign(tex, { ladder: () => (MK.ladder ??= pl(name === 'scrap' ? 0x7a7a74 : name === 'space' ? 0xd0d6dc : name === 'cyber' ? 0x6a6e7a : 0x9aa0a8, { metal: .6, rough: .4 })), spiral: () => M.tread, newel: () => M.metal, drum: () => M.wallLow,
+    jamb: () => (MK.jamb ??= name === 'cyber' ? pl(0x3a3c46, { emissive: 0xb02a8a, ei: .45, rough: .4 }) : name === 'space' ? pl(0xd8dce2, { emissive: 0x60d0ff, ei: .25, rough: .4 }) : name === 'scrap' ? pl(0x6a6a66, { metal: .5, rough: .7 }) : pl(0xf2f0ea, { rough: .4 })) });
+  return { name, mat: matOver, build: build2, posts: P.posts, tex, stair: name === 'eastern' ? 'winder' : null };
 }

@@ -9,7 +9,7 @@ const SIZE = process.env.HD2D_SIZE ?? "town";
 
 test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInfo) => {
   test.setTimeout(600_000);
-  const parsed = parseWorldKit(WORLD_STARTER_KITS.find((kit) => kit.id === "high_fantasy")!);
+  const parsed = parseWorldKit(WORLD_STARTER_KITS.find((kit) => kit.id === (process.env.HD2D_KIT || "high_fantasy"))!);
   if (!parsed.ok) throw new Error("kit");
   const kit = parsed.kit;
   const brief = {

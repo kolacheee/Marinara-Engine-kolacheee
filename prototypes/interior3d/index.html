@@ -1,7 +1,8 @@
 <!doctype html><html><head><meta charset="utf-8"><title>HD-2D interior preview</title>
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block}</style>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block}div{pointer-events:none}</style>
 <script type="importmap">{"imports":{"three":"../overworld3d/three/build/three.module.js","three/addons/":"../overworld3d/three/examples/jsm/"}}</script>
 </head><body><script type="module">
+// ?p=<planner from buildings.js PLANNERS> or ?trade=smith|weaver|turner... (a house)
 // ?kit=modern|cyber|space|eastern|scrap|medieval &dist=rich|craft|poor|ware &W=3&D=2&st=2&seed=3&f=0&shop=1&night=1
 // One house planned by the town's interior planner, built by the client's interior scene in a setting's kit, seen from the street side.
 globalThis.HD2D_ASSETS = '/packages/client/public/hd2d/assets/';
@@ -12,7 +13,17 @@ const { buildInterior } = await import('/packages/client/src/lib/hd2d/interior3d
 const Q = new URLSearchParams(location.search), n = (k, d) => (Q.has(k) ? +Q.get(k) : d);
 const W = n('W', 3), D = n('D', 2), st = n('st', 2), dist = Q.get('dist') || 'rich', shop = Q.get('shop') === '1';
 const H = { id: n('id', 5), W, D, st, dist, shop, shopA: shop ? [0, W * .6] : null, doorA: W * .75, out: { l: true, r: true, b: true }, timber: true };
-const pl = planInterior(H, { seed: n('seed', 3) });
+const { PROP } = await import('/packages/client/src/lib/hd2d/interior.js');
+const { PLANNERS } = await import('/packages/client/src/lib/hd2d/buildings.js');
+// ?props=a,b,c: a gallery room, each prop in its own 4 x 4 bay (sizes from the planner's PROP table)
+// the size and turn each prop really gets: the first one any planner places (houses for the trade tools), else its PROP size unturned
+const REAL = {}; { const seen = (pl2) => { for (const F of pl2.floors || []) for (const p of F.props || []) REAL[p.type] ??= { w: p.w, h: p.h, rot: p.rot, horse: p.horse }; if (p.horse && REAL[p.type]) REAL[p.type].horse ??= p.horse; };
+  for (const f of Object.values(PLANNERS)) try { seen(f({ seed: 2 })); } catch (e) {}
+  for (const t of ['smith', 'weaver', 'turner', 'cutler', 'chandler', 'shoemaker', 'tailor', 'cooper', 'carpenter', 'dyer', 'baker', 'apothecary', 'ironmonger', 'inn']) try { seen(planInterior({ id: 5, W: 3, D: 3, st: 2, dist: 'craft', shop: true, shopA: [0, 1.8], doorA: 2.2, out: { l: true, r: true, b: true }, timber: true, inn: t === 'inn' }, { seed: 3, trade: t === 'inn' ? undefined : t })); } catch (e) {} }
+const galleryPlan = (types) => { const C = n('cols', 5), S = 4, Wi = C * S, Di = Math.ceil(types.length / C) * S + 3;
+  const props = types.map((t, i) => { const P = REAL[t] || PROP[t] || { w: 1, h: 1 }, w = Math.min(P.w || 1, 3), h = Math.min(P.h || 1, 3); return { type: t, x: (i % C) * S + Math.floor((S - w) / 2), y: 3 + Math.floor(i / C) * S + Math.floor((S - h) / 2), w, h, rot: P.rot || 0, comp: [], horse: P.horse }; });
+  return { Wi, Di, tier: 'artisan', kind: 'house', posts: false, floors: [{ f: 0, rooms: [{ x0: 0, y0: 0, x1: Wi - 1, y1: Di - 1, t: 'workshop' }], doors: [], windows: [], props, stair: {} }] }; };
+const pl = Q.get('props') ? galleryPlan(Q.get('props').split(',')) : Q.get('p') ? PLANNERS[Q.get('p')]({ seed: n('seed', 3) }) : planInterior(H, { seed: n('seed', 3), trade: Q.get('trade') || undefined });
 const I = buildInterior(pl, { day: Q.get('night') !== '1', shadows: true, kit: Q.get('kit') || null });
 const f = n('f', 0); for (const [k, L] of I.levels) { L.g.visible = k === f; if (L.yard) L.yard.g.visible = k === 0 && f === 0; }
 const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(1); r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true;
@@ -21,5 +32,7 @@ const cam = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, .1, 200), 
 const zf = n('zoom', 1); cam.position.set(cx + n('dx', 0), (R * 1.25 + n('y', 0)) / zf, cz + (I.Di / 2 + R * .95) / zf); cam.lookAt(cx + n('dx', 0), 0, cz - .3);
 window.__in = { I, pl, cam, THREE }; 
 r.setAnimationLoop(() => r.render(I.scene, cam));
+if (Q.get('props')) { cam.updateMatrixWorld(); for (const p of pl.floors[0].props) { const v = new THREE.Vector3(p.x + p.w / 2, 0, I.Di - (p.y + p.h / 2) + .9).project(cam);   // a label under each prop
+  const d = document.createElement('div'); d.textContent = p.type; d.style.cssText = `position:fixed;left:${(v.x + 1) / 2 * innerWidth}px;top:${(1 - v.y) / 2 * innerHeight}px;transform:translateX(-50%);font:bold 13px sans-serif;color:#ff0;background:#000a;padding:1px 4px`; document.body.appendChild(d); } }
 setTimeout(() => (document.body.dataset.ready = '1'), 1500);
 </script></body></html>
