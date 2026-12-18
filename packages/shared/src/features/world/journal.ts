@@ -45,6 +45,11 @@ export interface WorldJournal {
   /** The game's Experience track for here (Capability API 1.345): null when none applies. Left out for a
    *  game without Experience music. */
   music?: string | null;
+  /** The 3D Overworld's collections (gameplay plan step 5): every kind of thing the party has gathered or caught,
+   *  and how many, rare finds marked. Left out before the first. */
+  collection?: Array<{ kind: string; item: string; count: number; rare: boolean }>;
+  /** Places the party came upon while roaming, first found first. */
+  discovered?: string[];
 }
 
 /** How many of each the tab shows. */

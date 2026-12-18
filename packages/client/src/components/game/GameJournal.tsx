@@ -5,7 +5,7 @@
 // NPC notes, locations, inventory, and events —
 // all assembled from committed snapshots, no LLM.
 // ──────────────────────────────────────────────
-import { useState, useEffect, useRef, useCallback, useMemo, type ComponentProps, type ReactNode } from "react";
+import { Fragment, useState, useEffect, useRef, useCallback, useMemo, type ComponentProps, type ReactNode } from "react";
 import {
   X,
   MapPin,
@@ -847,6 +847,28 @@ function WorldView({ chatId, turnKey }: { chatId: string; turnKey: string | null
   );
   return (
     <div className="flex flex-col gap-4">
+      {shown.collection?.length
+        ? section(
+            localizeUi("ui.game.worldview.collection"),
+            <div className={cn(row, "grid grid-cols-[1fr_auto] gap-x-3 gap-y-1")} data-component="WorldView.Collection">
+              {shown.collection.map((each) => (
+                <Fragment key={each.item}>
+                  <span className={cn(each.rare ? "text-amber-200" : "text-white/80")}>
+                    {each.rare ? "★ " : ""}
+                    {each.item}
+                  </span>
+                  <span className="text-white/50">× {each.count}</span>
+                </Fragment>
+              ))}
+            </div>,
+          )
+        : null}
+      {shown.discovered?.length
+        ? section(
+            localizeUi("ui.game.worldview.discovered"),
+            <div className={row}>{shown.discovered.join(" · ")}</div>,
+          )
+        : null}
       {shown.clocks?.length
         ? section(
             localizeUi("ui.game.worldview.clocks"),

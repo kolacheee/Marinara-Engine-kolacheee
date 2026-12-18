@@ -123,6 +123,12 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     expect((after.gameActsPending as { lines: string[] }).lines.length).toBe(1);
     expect(JSON.stringify(after.gameTime)).not.toBe(JSON.stringify(before.gameTime));
     expect(Object.keys(after.gameNodesTaken as object)).toContain(node.id);
+    // Collections: the World tab's journal counts what was taken.
+    const wj = (await request.get(`/api/game/${chatId}/world-journal`).then((r) => r.json())) as {
+      journal: { collection?: Array<{ item: string; count: number }> };
+    };
+    console.log("collection", JSON.stringify(wj.journal.collection));
+    expect(wj.journal.collection?.length).toBe(1);
     // Taken: the prompt goes, and the Engine refuses a second take until it grows back.
     await expect(prompt).toBeHidden({ timeout: 10_000 });
     const again = await request.post(`/api/game/${chatId}/overworld/act`, {

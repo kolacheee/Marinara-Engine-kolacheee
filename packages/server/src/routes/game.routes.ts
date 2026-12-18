@@ -11823,9 +11823,26 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         ...(clocks.length ? { clocks } : {}),
         ...(story && storyNow?.ended ? { ending: storyEndingOf(story, storyNow.ended) } : {}),
         ...(music !== undefined ? { music } : {}),
+        ...worldCollectionsOf(meta, world),
       },
     };
   });
+
+  /** The collections and the places come upon, from the 3D Overworld's acts, for the World tab. */
+  function worldCollectionsOf(meta: Record<string, unknown>, world: GameWorld) {
+    const kept = (meta.gameCollected as Record<string, { kind?: string; count?: number; rare?: boolean }>) ?? {};
+    const collection = Object.entries(kept)
+      .filter(([, each]) => typeof each?.count === "number" && each.count > 0)
+      .map(([item, each]) => ({ kind: String(each.kind ?? ""), item, count: each.count!, rare: !!each.rare }))
+      .sort((a, b) => a.kind.localeCompare(b.kind) || Number(a.rare) - Number(b.rare) || a.item.localeCompare(b.item));
+    const discovered = ((meta.gameDiscovered as string[] | undefined) ?? [])
+      .map((id) => world.world.places.find((each) => each.id === id)?.name)
+      .filter((name): name is string => !!name);
+    return {
+      ...(collection.length ? { collection } : {}),
+      ...(discovered.length ? { discovered } : {}),
+    };
+  }
 
   /** Free roaming: where the party stands in the wild (a map point), kept until fast travel or the story
    *  takes it to a place. */
@@ -13598,6 +13615,16 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         metadata: {
           gameNodesTaken: taken,
           gameActCount: counter,
+          gameCollected: {
+            ...((current.gameCollected as Record<string, { kind: string; count: number; rare?: boolean }>) ?? {}),
+            [roll.item]: {
+              kind: node.kind,
+              count:
+                ((current.gameCollected as Record<string, { count?: number }> | undefined)?.[roll.item]?.count ?? 0) +
+                roll.count,
+              ...(roll.rare ? { rare: true } : {}),
+            },
+          },
           gameTime: clock,
           gameActsPending: { lines: [...pending.lines, roll.line].slice(-60), notable: !!pending.notable || roll.rare },
         },

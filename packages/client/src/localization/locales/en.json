@@ -13394,6 +13394,8 @@
   "ui.game.worldview.brewingLine_other": "Tension between {{a}} and {{b}}, for {{count}} weeks.",
   "ui.game.worldview.clockFilled": "{{filled}} of {{segments}}",
   "ui.game.worldview.clocks": "Clocks",
+  "ui.game.worldview.collection": "Collection",
+  "ui.game.worldview.discovered": "Places found",
   "ui.game.worldview.deeds": "What your party has done",
   "ui.game.worldview.download": "Download the world",
   "ui.game.worldview.downloadFailed": "The world could not be downloaded.",
