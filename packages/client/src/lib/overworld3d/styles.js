@@ -140,11 +140,13 @@ function palace(K, F, sz, big, rank, winter) {
 }
 function eWalls(W, s, K, o, P, gates, nearGate) {
   const n = P.length, wh = o.rank >= 3 ? .55 : .42, th = .16;
+  const wet = (x, z) => W.isWater(x, z) || W.riverDist(x, z) < .12;
   for (let i = 0; i < n; i++) { if (nearGate(i)) continue; const a = P[i], b = P[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]) + .02, ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    if (wet((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) continue;   // the wall stops at the water's edge
     const y = Math.min(W.heightAt(a[0], a[1]), W.heightAt(b[0], b[1]));
     const f = new Frame((a[0] + b[0]) / 2, y - .05, (a[1] + b[1]) / 2, -ang); box(K, f, 'greybrick', L, wh + .05, th, 0, 0, 0);
     if (i % 2 === 0) box(K, f, 'greybrick', .08, .06, th + .02, 0, wh + .05, 0); }
-  for (let i = 4; i < n; i += 11) { if (nearGate(i)) continue; const [x, z] = P[i], a = P[(i + n - 1) % n], b = P[(i + 1) % n], f = new Frame(x, W.heightAt(x, z) - .05, z, -Math.atan2(b[1] - a[1], b[0] - a[0]));
+  for (let i = 4; i < n; i += 11) { if (nearGate(i) || wet(P[i][0], P[i][1])) continue; const [x, z] = P[i], a = P[(i + n - 1) % n], b = P[(i + 1) % n], f = new Frame(x, W.heightAt(x, z) - .05, z, -Math.atan2(b[1] - a[1], b[0] - a[0]));
     box(K, f, 'greybrick', .34, wh + .12, .3, 0, 0, 0); box(K, f, 'plaster_white', .26, .16, .22, 0, wh + .12, 0); eRoof(K, f, 'roof_etile', .26, .22, wh + .28, o.winter, .07); }
   for (const g of gates) { const a = P[(g - 2 + n) % n], b = P[(g + 2) % n], [x, z] = P[g], ang = Math.atan2(b[1] - a[1], b[0] - a[0]), f = new Frame(x, W.heightAt(x, z) - .05, z, -ang);
     for (const sx of [-1, 1]) box(K, f, 'greybrick', .3, wh + .1, .36, sx * .3, 0, 0);

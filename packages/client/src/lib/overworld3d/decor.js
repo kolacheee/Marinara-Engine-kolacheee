@@ -69,16 +69,32 @@ function outline(W, s, inset, square = false) {
   const inS = (x, z) => keep.has(x + ',' + z) && own[z * UW + x] === idx;
   if (square) {   // eastern towns: one rectangle, if it hugs the footprint and holds no water or other town
     let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const k of keep) { const [x, z] = k.split(',').map(Number); x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x + 1); z1 = Math.max(z1, z + 1); }
-    let ok = keep.size >= (x1 - x0) * (z1 - z0) * .72;
-    for (let z = z0; ok && z < z1; z++) for (let x = x0; x < x1; x++) { const o2 = own[z * UW + x]; if ((o2 >= 0 && o2 !== idx) || W.isWater(x + .5, z + .5)) { ok = false; break; } }
-    if (ok) { const i = inset + .1, R = [[x0 + i, z0 + i], [x1 - i, z0 + i], [x1 - i, z1 - i], [x0 + i, z1 - i]]; s._square = [x0, z0, x1, z1]; return R; }
+    // water inside the rectangle is fine (the wall stops at the shore and starts again: QC r3, a ragged outline
+    // fallback zig-zagged through the houses); another town inside it is not
+    let ok = keep.size >= (x1 - x0) * (z1 - z0) * .55, wet = 0;
+    for (let z = z0; ok && z < z1; z++) for (let x = x0; x < x1; x++) { const o2 = own[z * UW + x]; if (o2 >= 0 && o2 !== idx) { ok = false; break; } if (W.isWater(x + .5, z + .5)) wet++; }
+    if (ok && wet > (x1 - x0) * (z1 - z0) * .35) ok = false;
+    if (ok) { const i = Math.min(inset, .06), R = [[x0 + i, z0 + i], [x1 - i, z0 + i], [x1 - i, z1 - i], [x0 + i, z1 - i]]; s._square = [x0, z0, x1, z1]; return R; }
+  }
+  // eastern towns that cannot take a rectangle: the footprint closed twice over (bays and notches two units deep
+  // filled, on free dry land), so the wall runs in long straight stretches round the houses rather than in and out
+  // between them (QC r3)
+  let inK = inS;
+  if (square) {
+    const free = (x, z) => { const o2 = own[z * UW + x]; return (o2 < 0 || o2 === idx) && !W.isWater(x + .5, z + .5); };
+    let cur = new Set([...keep].filter((k) => { const [x, z] = k.split(',').map(Number); return own[z * UW + x] === idx; }));
+    const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (let it = 0; it < 2; it++) { const nx = new Set(cur); for (const k of cur) { const [x, z] = k.split(',').map(Number); for (const [dx, dz] of N4) if (free(x + dx, z + dz)) nx.add((x + dx) + ',' + (z + dz)); } cur = nx; }
+    for (let it = 0; it < 2; it++) { const nx = new Set(); for (const k of cur) { const [x, z] = k.split(',').map(Number); if (N4.every(([dx, dz]) => cur.has((x + dx) + ',' + (z + dz)) || !free(x + dx, z + dz))) nx.add(k); } cur = nx; }
+    for (const k of keep) { const [x, z] = k.split(',').map(Number); if (own[z * UW + x] === idx) cur.add(k); }
+    keep.clear(); for (const k of cur) keep.add(k); inK = (x, z) => keep.has(x + ',' + z);
   }
   const edges = new Map();
   for (const k of keep) { const [x, z] = k.split(',').map(Number);
-    if (!inS(x, z - 1)) edges.set(`${x},${z}`, [x + 1, z]);            // north edge, west->east
-    if (!inS(x + 1, z)) edges.set(`${x + 1},${z}`, [x + 1, z + 1]);
-    if (!inS(x, z + 1)) edges.set(`${x + 1},${z + 1}`, [x, z + 1]);
-    if (!inS(x - 1, z)) edges.set(`${x},${z + 1}`, [x, z]);
+    if (!inK(x, z - 1)) edges.set(`${x},${z}`, [x + 1, z]);            // north edge, west->east
+    if (!inK(x + 1, z)) edges.set(`${x + 1},${z}`, [x + 1, z + 1]);
+    if (!inK(x, z + 1)) edges.set(`${x + 1},${z + 1}`, [x, z + 1]);
+    if (!inK(x - 1, z)) edges.set(`${x},${z + 1}`, [x, z]);
   }
   // chain into loops (a vertex shared by two edges: pick any), keep the longest
   let bestLoop = [];
@@ -87,7 +103,7 @@ function outline(W, s, inset, square = false) {
     while (!used.has(cur) && edges.has(cur)) { used.add(cur); const [x, z] = cur.split(',').map(Number); loop.push([x, z]); const nx = edges.get(cur); cur = `${nx[0]},${nx[1]}`; }
     if (loop.length > bestLoop.length) bestLoop = loop; }
   let P = bestLoop;
-  if (!square) for (let it = 0; it < 3; it++) { const o = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } P = o; }
+  for (let it = 0; it < (square ? 1 : 3); it++) { const o = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; o.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } P = o; }
   // inset toward the inside (loop runs with the inside on the right in x-east z-south: normal = (-dz, dx))
   return P.map((p, i) => { const a = P[(i - 1 + P.length) % P.length], b = P[(i + 1) % P.length]; let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l; return [p[0] - tz * inset, p[1] + tx * inset]; });
 }
