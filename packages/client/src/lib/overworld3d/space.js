@@ -262,7 +262,7 @@ export async function build(W, opt) {
         float wm = smoothstep(.15, .7, m.b);
         float g1 = (mod(tc.x, 64.) < .5 || mod(tc.y, 64.) < .5) ? 1. : 0., g4 = (mod(tc.x, 256.) < .5 || mod(tc.y, 256.) < .5) ? 1. : 0.;
         float gu = ((mod(tc.x, 16.) < .5 && mod(tc.y, 4.) < 1.5) || (mod(tc.y, 16.) < .5 && mod(tc.x, 4.) < 1.5)) ? 1. : 0.;
-        col += ${lin('#2a3c8c')} * (g1 * .1 + g4 * .14) * (1. + wm * 4.) + ${lin('#5a48d8')} * gu * wm * .3;
+        col += ${lin('#2a3c8c')} * (g1 * .05 + g4 * .08) * (1. + wm * 5.) + ${lin('#5a48d8')} * gu * wm * .3;
         // matter spiralling into each well: dashes along log-spiral arms, stepping inward
         for (int i = 0; i < 4; i++) { vec4 c = uCore[i]; if (c.w < .5) continue; vec2 dl = tp - c.xy; float r = length(dl); if (r > c.z * 10. || r < c.z * .9) continue;
           float a = atan(dl.y, dl.x) / 6.2832, lr = log(r / c.z), N = 40., arm = a * N + lr * 9., ai = mod(floor(arm), N), af = fract(arm);
@@ -497,8 +497,8 @@ export async function build(W, opt) {
     // dust: a drift of fine grit over the field's floor, so the belt reads as one region from far out
     { const dust = []; for (let t = 0; t < UW * UH * 6; t++) { const x = R0() * UW, z = R0() * UH, a = bil(ASTI, x, z); if (a < .3 || R0() > a) continue;
         if (Math.abs(Math.sin((x * .42 + z * .2) * .6 + fbm(x * .04, z * .04, seed + 9, 2) * 6)) < .3 + R0() * .3) continue; dust.push([x, z]); }
-      if (dust.length) { const g = new THREE.PlaneGeometry(.09, .09); g.rotateX(-Math.PI / 2);
-        const im = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0x7a6c60, transparent: true, opacity: .42, depthWrite: false, fog: true }), dust.length);
+      if (dust.length) { const g = new THREE.PlaneGeometry(.055, .055); g.rotateX(-Math.PI / 2);
+        const im = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0x6a6878, transparent: true, opacity: .3, depthWrite: false, fog: true }), dust.length);
         dust.forEach(([x, z], i) => { const k = R0(); M.compose(V.set(x, floorH(x, z) + .04 + R0() * .4, z), Q.identity(), S.setScalar(.6 + R0() * 1.2)); im.setMatrixAt(i, M); im.setColorAt(i, col.setRGB(.9 + k * .3, .8 + k * .25, .7 + k * .2)); });
         im.frustumCulled = false; root.add(im); } }
     console.log('[space] rocks', items.map((l) => l.length).join('/'), 'wells', wells.length);

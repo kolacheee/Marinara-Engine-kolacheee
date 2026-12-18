@@ -36,7 +36,7 @@ function boxUV(g, w, h, d, key) {
 }
 // a transform helper: pieces are built in a local frame (x right, z toward the front, y up) then placed
 export class Frame {
-  constructor(x, y, z, rot) { this.m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot), new THREE.Vector3(1, 1, 1)); }
+  constructor(x, y, z, rot, s = 1) { this.m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot), new THREE.Vector3(s, s, s)); }
   apply(g) { g.applyMatrix4(this.m); return g; }
   // a child frame offset (x, y, z) and turned by rot inside this one
   sub(x, y, z, rot = 0) { const f = new Frame(x, y, z, rot); f.m.premultiply(this.m); return f; }
