@@ -206,7 +206,10 @@ export async function mountBoard3d(host, opts = {}) {
       for (const c of b.cells) { if (c.outside) continue; const z = top(c), x0 = c.x - W / 2, y1 = H / 2 - c.y;
         for (const [dx, dy, ax, ay, bx, by] of [[1, 0, 1, 0, 1, -1], [0, 1, 0, -1, 1, -1], [-1, 0, 0, 0, 0, -1], [0, -1, 0, 0, 1, 0]]) {
           const n = C(c.x + dx, c.y + dy), nz = n && !n.outside ? top(n) : null, key = [c.x * 2 + dx, c.y * 2 + dy].join();
-          if (nz !== null && nz < z - .05) { drop.push(x0 + ax, y1 + ay, z + Z, x0 + bx, y1 + by, z + Z); continue; }
+          if (nz !== null && nz < z - .05) { drop.push(x0 + ax, y1 + ay, z + Z, x0 + bx, y1 + by, z + Z);
+            // a line round the face at each further step down, so two steps read as two and not as one tall one
+            for (let k = 1; z - k * BOARD3D_LIFT > nz + .05; k++) { const zz = z - k * BOARD3D_LIFT, ox = dx * .006, oy = -dy * .006; drop.push(x0 + ax + ox, y1 + ay + oy, zz, x0 + bx + ox, y1 + by + oy, zz); }
+            continue; }
           if (nz === null || Math.abs(nz - z) > .05 || seen.has(key)) continue; seen.add(key); seam.push(x0 + ax, y1 + ay, z + Z, x0 + bx, y1 + by, z + Z); } }
       const lines = (arr, color, opacity) => { const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
         g.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false }))); };
@@ -448,12 +451,14 @@ export async function mountBoard3d(host, opts = {}) {
         if (d === 0 && (Math.abs(x) < W / 2 - .01 && Math.abs(y) < H / 2 - .01)) p.setZ(k, BASE); }   // under the board it sinks away, out of the pools' way
       ap.setAttribute('color', new THREE.BufferAttribute(col, 3));
       const am = mat(look.ground(), { color: tint, vertexColors: true }), apron = new THREE.Mesh(ap, am); apron.receiveShadow = true; g.add(apron);
-      const out = (x, y) => ({ x, y, height: 0, terrain: 'plains' });   // a spot off the board, on the apron
+      const out = (x, y) => ({ x, y, height: 0, terrain: 'plains' });
+      // the rock round the board is darker than a rock on it, so scenery never reads as a square's mountain
+      const ringRockM = rockM.clone(); ringRockM.color = rockM.color.clone().multiplyScalar(.68);   // a spot off the board, on the apron
       const ring = (fn, step = 1, sides = true) => { for (let x = -2; x < W + 2; x += step) for (const y of [-1, -2]) fn(out(x, y), x * 7 + y);
         if (sides) for (let y = 0; y < H; y += step) for (const x of [-1, -2, W, W + 1]) fn(out(x, y), x * 13 + y * 3); };
       const indoor = !!D || look.indoor;
       if (town) ring((c, k) => { if (c.y === -2 || c.x === -2 || c.x === W + 1 || hash(c.x, c.y, 5) < .55) house(c, (q) => hash(c.x, c.y, q + k)); }, 1);
-      else if (D?.cave || b.environment === 'cave') ring((c) => { const o = new THREE.Group(), rr = (() => { let k = 0; return () => hash(c.x, c.y, ++k); })(); lump(.55, rockM, o, 0, .5, 0, rr, 2.6 + hash(c.x, c.y, 9)); stand(o, c); });
+      else if (D?.cave || b.environment === 'cave') ring((c) => { const o = new THREE.Group(), rr = (() => { let k = 0; return () => hash(c.x, c.y, ++k); })(); lump(.55, ringRockM, o, 0, .5, 0, rr, 2.6 + hash(c.x, c.y, 9)); stand(o, c); });
       else if (indoor) { const wh = 2.4, back = new THREE.Mesh(new THREE.BoxGeometry(W + 2, wh, 1), wallM); const sideW = (sx) => new THREE.Mesh(new THREE.BoxGeometry(1, wh * .6, H + 1), wallM);
         for (const [m, x, y, h] of [[back, 0, H / 2 + .5, wh], [sideW(-1), -W / 2 - .5, .5 - .5, wh * .6], [sideW(1), W / 2 + .5, 0, wh * .6]]) {
           const uvq = m.geometry.attributes.uv; for (let k = 0; k < uvq.count; k++) uvq.setXY(k, uvq.getX(k) * (W + 2) / 2, uvq.getY(k) * h / 2);
@@ -461,7 +466,7 @@ export async function mountBoard3d(host, opts = {}) {
           if (capM) { const cap = new THREE.Mesh(new THREE.BoxGeometry(m.geometry.parameters.width + .02, .08, m.geometry.parameters.depth + .02), capM); cap.position.y = h + .04; w.add(cap); }
           g.add(w); } }
       else if (b.environment === 'mountains' || b.environment === 'volcanic') ring((c) => { const h = hash(c.x, c.y, 3); if (h < .6) { const o = new THREE.Group(), rr = (() => { let k = 0; return () => hash(c.x, c.y, ++k); })();
-          const far = c.y === -2 || c.x === -2 || c.x === W + 1; lump(far ? .6 : .26, rockM, o, 0, far ? .5 : .15, 0, rr, far ? 2.2 + h * 1.6 : .6 + h * .4); stand(o, c); }
+          const far = c.y === -2 || c.x === -2 || c.x === W + 1; lump(far ? .6 : .26, ringRockM, o, 0, far ? .5 : .15, 0, rr, far ? 2.2 + h * 1.6 : .6 + h * .4); stand(o, c); }
         else if (h < .75 && b.environment === 'mountains' && (c.y === -2 || c.x === -2 || c.x === W + 1)) { const t = build('tree', Math.floor(hash(c.x, c.y, 4) * 9)); if (t) stand(t, c, .7 + hash(c.x, c.y, 6) * .4); } });
       else if (look.growth === 'tree' || look.growth === 'pine') { const tint = look.snow ? 0xf2f4fa : b.environment === 'swamp' ? 0x6a7048 : null;
         ring((c, k) => { const h = hash(c.x, c.y, 3), edge = c.y === -1 || c.x === -1 || c.x === W;
