@@ -550,15 +550,15 @@ export function buildInterior(pl, opt = {}) {
   for (const [k, fn] of Object.entries(K.mat)) { keepM[k] = mat[k]; mat[k] = fn; }
   for (const [k, fn] of Object.entries(K.build)) { keepB[k] = BUILD[k]; BUILD[k] = fn; }
   TO = K.tex || null;
-  try { return buildInterior0(K.posts ? pl : { ...pl, posts: false }, K.stair && !opt.stair ? { ...opt, stair: K.stair } : opt); }
+  try { return buildInterior0(K.posts ? pl : { ...pl, posts: false }, { ...(K.stair && !opt.stair ? { ...opt, stair: K.stair } : opt), ladder: K.ladder || null }); }
   finally { TO = null; Object.assign(mat, keepM); for (const k of Object.keys(keepB)) { if (keepB[k]) BUILD[k] = keepB[k]; else delete BUILD[k]; } }
 }
 function buildInterior0(pl, opt = {}) {
-  const { Wi, Di } = pl, day = opt.day !== false, stairStyle = opt.stair || null;
+  const { Wi, Di } = pl, day = opt.day !== false, stairStyle = opt.stair || null, ladderStyle = opt.ladder || null;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050404);
   const levels = new Map(), mats = { stained: TO && TO.stained ? TO.stained() : (() => { const m = M('stained', { rough: .3 }).clone(); m.emissive = new THREE.Color(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = .55; return m; })(), lime: mat.lime(), dress: T('ashlar', { rough: .9, color: 0xf2ead8 }), dressCap: plain(0xa89c88, { rough: .9 }), plaster: mat.plaster(), plasterLow: mat.plasterLow(), beam: mat.beam(), cap: mat.cap(), stone: mat.stoneBig(), fence: mat.fence(), wood: mat.wood(), iron: mat.iron(), glass: mat.glass(), wains: mat.wains() };
   const coreKind = (S) => (S && S.kind) || (pl.core && pl.core.kind) || 'ladder';
-  const oneKind = (k) => k === 'winder' || k === 'spiral' || k === 'newel' ? (stairStyle || k) : k;
+  const oneKind = (k) => k === 'winder' || k === 'spiral' || k === 'newel' ? (stairStyle || k) : k === 'ladder' && ladderStyle ? ladderStyle : k;   // a kit's houses may climb to the loft by a stair, not a ladder
   const FLOORS = { pave: () => T('pave', { rough: .95, color: 0xe8e0d4 }), tiles: () => encaustic(), boards: () => mat.boards(), floor: () => mat.floor(), earth: () => mat.earth(), yard: () => mat.yardE(),
     worn: () => mat.worn(), hall: () => mat.hallF(), cobble: () => mat.cobble(), grass: () => T('grass', { rough: 1, color: 0xc8d8b0 }), slate: () => T('floor_slate', { rough: .9, color: 0xd0ccc4 }), path: () => T('path', { rough: 1 }) };
   const floorMat = (F, q) => { const t = q.t; if (q.floor && FLOORS[q.floor]) return FLOORS[q.floor](); if (q.open) return mat.cobble(); if (pl.tier === 'civic') return F.f === 0 ? T('pave', { rough: .95, color: 0xe8e0d4 }) : mat.floor();

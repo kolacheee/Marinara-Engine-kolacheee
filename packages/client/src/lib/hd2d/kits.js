@@ -54,6 +54,8 @@ const TEX = {
   grate: (a, b) => ptex('grate' + a, (px) => { px(a, 0, 0, 32, 32); for (let Y = 2; Y < 32; Y += 4) px(b, 1, Y, 30, 2); px(b, 0, 0, 32, 1); }),
   // corrugated sheet: vertical ribs, rust streaks
   corr: (a, b, rust) => ptex('corr' + a, (px, rnd) => { for (let X = 0; X < 32; X++) px(X % 4 < 2 ? a : b, X, 0, 1, 32); for (let i = 0; i < 6; i++) { const X = Math.floor(rnd() * 32), Y = Math.floor(rnd() * 16); px(rust, X, Y, 1, 6 + Math.floor(rnd() * 12)); } speck(px, rnd, [rust], 40); }),
+  // a viewport onto space: black with stars and a sliver of planet
+  stars: () => ptex('stars', (px, rnd) => { px('#04060c', 0, 0, 32, 32); for (let i = 0; i < 14; i++) px(rnd() < .3 ? '#a8c8ff' : '#e8eef8', Math.floor(rnd() * 32), Math.floor(rnd() * 32), 1, 1); px('#2a4a7a', 22, 26, 10, 6); px('#3a6aa0', 25, 27, 7, 5); px('#6a9ac8', 28, 28, 4, 1); }),
   // tatami: woven straw with a dark cloth edge
   tatami: () => ptex('tatami', (px, rnd) => { px('#b8b070', 0, 0, 32, 32); for (let Y = 0; Y < 32; Y += 2) px('#a8a060', 0, Y, 32, 1); speck(px, rnd, ['#c8c080', '#98904c'], 80); px('#2c3428', 0, 0, 32, 2); px('#2c3428', 0, 30, 32, 2); }),
   // lacquer-dark boards
@@ -169,9 +171,17 @@ export function makeKit(name, h) {
       if (name === 'scrap') { box(.5, .38, .4, pl(0x5a5048, { rough: .6 }), 0, .69, z, g); const s = box(.36, .26, .01, glowM(0x9ab89a, .6), 0, .7, z + .21, g); s.castShadow = false; return g; }
       box(w * .6, .4, .04, black, 0, .78, z - .1, g); const s = scr(w * .56, .36); if (s) { s.position.set(0, .78, z - .075); g.add(s); } else box(w * .56, .36, .01, pl(0x1a2026, { rough: .2 }), 0, .78, z - .075, g);
       box(.14, .1, .1, black, 0, .55, z - .1, g); return g; },
-    shelf: (w, d) => { const g = new THREE.Group(), z = -d * .25, fr = name === 'modern' ? wd() : met();
+    shelf: (w, d) => { if (name === 'cyber' || name === 'space') return C.rack(w, d); const g = new THREE.Group(), z = -d * .25, fr = name === 'modern' ? wd() : met();
       for (const sx of [-1, 1]) box(.04, 1.8, d * .4, fr, sx * w * .42, .9, z, g); for (let i = 0; i < 5; i++) box(w * .84, .03, d * .4, fr, 0, .1 + i * .42, z, g);
       for (let i = 0; i < 4; i++) { let x = -w * .38; while (x < w * .36) { if (name === 'scrap' && Math.random() < .45) { x += .12; continue; } const bw = .04 + Math.random() * .05, bh = .2 + Math.random() * .14; box(bw, bh, d * .3, fab(Math.floor(Math.random() * 5)), x + bw / 2, .12 + i * .42 + bh / 2, z, g); x += bw + .005; if (Math.random() < .12) x += .08; } }
+      return g; },
+    // cyber: a server rack with blinking lights and cable looms; space: suit and gear lockers with labels
+    rack: (w, d) => { const g = new THREE.Group(), z = -d * .25;
+      if (name === 'cyber') { for (let k = 0; k < 2; k++) { const x = (k - .5) * w * .44; box(w * .42, 1.9, d * .5, pl(0x16181e, { metal: .4, rough: .4 }), x, .95, z, g);
+          for (let i = 0; i < 9; i++) { box(w * .36, .12, .01, pl(0x24262e, { rough: .5 }), x, .25 + i * .18, z + d * .25 + .005, g); const s = box(.03, .02, .01, glowM([0x40ff90, 0x40d8ff, 0xff3fb0][(i + k) % 3], 2), x + w * .12, .25 + i * .18, z + d * .25 + .012, g); s.castShadow = false; } }
+        for (let i = 0; i < 3; i++) box(.025, .025, d * .5, pl([0x2a6aff, 0xff3a8a, 0xe8c020][i], { rough: .6 }), -w * .1 + i * .1, .02, z + d * .25, g); return g; }
+      for (let k = 0; k < 3; k++) { const x = (k - 1) * w * .3; box(w * .28, 1.85, d * .5, pl(0xc8ced6, { metal: .3, rough: .4 }), x, .925, z, g); box(.02, 1.7, .01, pl(0x8a929c), x + w * .13, .92, z + d * .25 + .005, g);
+        box(w * .16, .06, .01, pl(k === 1 ? 0xe8a020 : 0x3a7ac8, { rough: .5 }), x, 1.6, z + d * .25 + .008, g); for (let i = 0; i < 4; i++) box(w * .2, .01, .01, pl(0x5a626c), x, .4 + i * .06, z + d * .25 + .008, g); }
       return g; },
     chest: (w, d) => { const g = new THREE.Group(), c = name === 'space' ? pl(0x5a6a7a, { metal: .5, rough: .4 }) : name === 'cyber' ? pl(0x2a2c34, { metal: .4, rough: .4 }) : name === 'scrap' ? pl(0x4a5a3a, { metal: .3, rough: .7 }) : pl(0x8a9aa8, { rough: .5 });   // a footlocker / storage trunk
       box(w * .8, .42, d * .55, c, 0, .21, 0, g); box(w * .82, .04, d * .57, dk(), 0, .44, 0, g); for (const sx of [-1, 1]) box(.06, .3, d * .58, met(), sx * w * .28, .22, 0, g); box(.1, .06, .02, met(), 0, .35, d * .28, g);
@@ -223,11 +233,12 @@ export function makeKit(name, h) {
   // ---------------------------------------------------------------- the eastern household (a wuxia courtyard house)
   const lac = () => pl(P.lacquer, { rough: .3 }), brass = met;
   const E = {
-    bed: (w, d) => { const g = new THREE.Group(), W = w * .9, L = d * .9, red = lac(), silk = fab(R(5));   // a canopy bed: lacquered frame, curtains tied back
+    bed: (w, d) => E.pallet(w, d),   // a futon on the floor; only the big houses' beds are canopy beds
+    canopy: (w, d) => { const g = new THREE.Group(), W = w * .9, L = d * .9, red = lac(), silk = fab(R(5));   // a canopy bed: lacquered frame, curtains tied back
       box(W, .4, L, red, 0, .22, 0, g); box(W - .06, .12, L - .06, pl(0xe8e0cc, { rough: 1 }), 0, .48, 0, g); box(W - .04, .06, L * .55, silk, 0, .57, L * .18, g); box(W * .5, .1, .22, fab(2), 0, .58, -L / 2 + .2, g);
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.07, 1.9, .07, red, sx * (W / 2 - .03), .95, sz * (L / 2 - .03), g);
       box(W, .12, L, red, 0, 1.9, 0, g); box(W, .9, .04, red, 0, .9, -L / 2 + .02, g); for (const sx of [-1, 1]) { const cur = box(.12, 1.3, .1, fab(0), sx * (W / 2 - .08), 1.15, L / 2 - .06, g); cur.scale.z = .8; } return g; },
-    kingbed: (w, d) => E.bed(w, d), greatbed: (w, d) => E.bed(w, d),
+    kingbed: (w, d) => E.canopy(w, d), greatbed: (w, d) => E.canopy(w, d),
     pallet: (w, d) => { const g = new THREE.Group(); box(w * .8, .08, d * .86, tm(TEX.tatami()), 0, .04, 0, g); box(w * .74, .1, d * .7, pl(0xe8dcc0, { rough: 1 }), 0, .13, .02, g); box(w * .7, .05, d * .45, fab(R(5)), 0, .2, d * .12, g); return g; },
     bunk: (w, d) => E.pallet(w, d),
     cradle: () => { const g = new THREE.Group(); box(.7, .32, .45, pl(0xc8a060, { rough: .8 }), 0, .32, 0, g); box(.62, .06, .38, fab(0), 0, .5, 0, g); for (const sx of [-1, 1]) box(.06, .5, .5, dk(), sx * .35, .25, 0, g); return g; },
@@ -303,7 +314,7 @@ export function makeKit(name, h) {
     iron: () => (MK.ironK ??= name === 'eastern' ? pl(0x3a3430, { metal: .5, rough: .5 }) : M.metal), pewter: () => M.metal, linen: () => (MK.linenK ??= pl(name === 'scrap' ? 0xb8ae98 : 0xeae6dc, { rough: .95 })),
     red: () => (MK.redK ??= fab(0)), teal: () => (MK.tealK ??= fab(1)), clay: () => (MK.clayK ??= pl(name === 'eastern' ? 0x8a5a3a : 0xd8d4cc, { rough: name === 'eastern' ? .6 : .35 })),
     ...(name === 'eastern' ? { glass: () => (MK.glassK ??= pl(0xf2ead8, { rough: .9, emissive: 0xf0e0c0, ei: .35 })) } : {}),   // paper-screened windows
-    ...(name === 'space' || name === 'cyber' ? { straw: () => (MK.strawK ??= pl(name === 'space' ? 0xc8ccd2 : 0x3a3c44, { rough: .8 })), glass: () => (MK.glassK ??= pl(0x2a3a58, { rough: .2, emissive: name === 'cyber' ? 0x5a2a7a : 0x6a8ab0, ei: .5 })) } : {}),
+    ...(name === 'space' || name === 'cyber' ? { straw: () => (MK.strawK ??= pl(name === 'space' ? 0xc8ccd2 : 0x3a3c44, { rough: .8 })), glass: () => (MK.glassK ??= name === 'space' ? tm(TEX.stars(), { emissive: 0xffffff, emap: true, ei: .9 }) : pl(0x2a3a58, { rough: .2, emissive: 0x5a2a7a, ei: .5 })) } : {}),
   };
   if (name === 'eastern') { matOver.wood = () => (MK.timber ??= pl(0x9a7a58, { rough: .8 })); matOver.dark = () => (MK.timberD ??= pl(0x5e4230, { rough: .8 })); }   // trade tools in plain timber, not the house's lacquer
   matOver.cobble = () => M.street;
@@ -316,5 +327,5 @@ export function makeKit(name, h) {
   if (name === 'eastern') Object.assign(tex, { ladder: () => (MK.timberD ??= pl(0x5e4230, { rough: .8 })), jamb: () => (MK.jamb ??= pl(P.lacquer, { rough: .35 })) });
   else Object.assign(tex, { ladder: () => (MK.ladder ??= pl(name === 'scrap' ? 0x7a7a74 : name === 'space' ? 0xd0d6dc : name === 'cyber' ? 0x6a6e7a : 0x9aa0a8, { metal: .6, rough: .4 })), spiral: () => M.tread, newel: () => M.metal, drum: () => M.wallLow,
     jamb: () => (MK.jamb ??= name === 'cyber' ? pl(0x3a3c46, { emissive: 0xb02a8a, ei: .45, rough: .4 }) : name === 'space' ? pl(0xd8dce2, { emissive: 0x60d0ff, ei: .25, rough: .4 }) : name === 'scrap' ? pl(0x6a6a66, { metal: .5, rough: .7 }) : pl(0xf2f0ea, { rough: .4 })) });
-  return { name, mat: matOver, build: build2, posts: P.posts, tex, stair: name === 'eastern' ? 'winder' : null };
+  return { name, mat: matOver, build: build2, posts: P.posts, tex, stair: name === 'eastern' ? 'winder' : null, ladder: name === 'modern' || name === 'cyber' || name === 'space' ? 'spiral' : null };
 }
