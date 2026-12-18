@@ -115,7 +115,7 @@ export function tierOf(H) {
 // ---------- who lives here ----------
 // a modern setting's home (modern, supernatural, cyber, space, scrap): no live-in servants or apprentices, smaller households,
 // and nobody sleeps in the living room, kitchen or shop (the planner's medieval rules put the poor and the staff in the hall)
-const MODERN_KITS = new Set(['modern', 'cyber', 'space', 'scrap']);
+export const MODERN_KITS = new Set(['modern', 'cyber', 'space', 'scrap']);
 const MODERN_NAMES = {
   modern: { hall: 'Living room', kitchen: 'Kitchen', chamber: 'Bedroom', great: 'Main bedroom', garret: 'Attic room', loft: 'Attic', shop: 'Shop', workshop: 'Workshop', counting: 'Study', parlour: 'Lounge', goods: 'Stockroom', passage: 'Hallway', lobby: 'Landing', service: 'Utility room', buttery: 'Utility room', pantry: 'Pantry', closet: 'Bathroom', cellar: 'Basement' },
   cyber: { hall: 'Living unit', kitchen: 'Kitchenette', chamber: 'Sleep cell', great: 'Main bedroom', garret: 'Loft unit', loft: 'Loft', shop: 'Storefront', workshop: 'Workshop', counting: 'Office', parlour: 'Den', goods: 'Stockroom', passage: 'Corridor', lobby: 'Landing', service: 'Utility', buttery: 'Utility', pantry: 'Storage', closet: 'Washroom', cellar: 'Sublevel' },
@@ -134,7 +134,8 @@ const PUBLIC_KIT = { space: { stable: 'Hangar', coachhouse: 'Docking bay', yard:
 export function kitRoomNames(kit, pl) {
   if (!MODERN_KITS.has(kit) || !pl) return pl?.roomNames;
   const inn = pl.H?.inn || pl.H?.ale;
-  if (pl.roomNames === MODERN_NAMES[kit]) return pl.roomNames;   // a modern home planned as one already
+  if (pl.roomNames === MODERN_NAMES[kit]) return pl.roomNames;
+  if (pl.kind === 'hotel') return pl.roomNames;   // planned as one   // a modern home planned as one already
   return { ...(pl.roomNames || {}), ...PUBLIC_NAMES, ...(PUBLIC_KIT[kit] || {}), ...(inn ? { hall: 'Bar' } : {}) };
 }
 function household(H, tier, hh, r, modern) {

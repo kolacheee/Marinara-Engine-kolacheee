@@ -217,6 +217,9 @@ export function worksC(name, K) {
       box(w * .96, .01, d * .96, M.stone, 0, .005, 0, g); for (const sx of [-1, 1]) box(.06, .012, d * .9, pl(0xe8d040, { rough: .7 }), sx * w * .45, .011, 0, g); box(w * .5, .1, .14, pl(0xd8b030, { rough: .7 }), 0, .05, -d / 2 + .2, g);
       if (o && o.p && o.p.horse) { const b = bike(); b.rotation.y = 0; b.position.z = .1; g.add(b); } return g; },
     horse: () => bike(),
+    lift: (w, d) => { const g = new THREE.Group(), st = steel(), dkS = pl(space ? 0x9aa2ac : cyber ? 0x3a3e48 : scrap ? 0x6a6458 : 0x8a9098, { metal: .7, rough: .3 }), z = -d / 2;   // a lift: steel-framed doors in the wall, the floor light over them, the call button beside
+      box(w * .92, 2.45, .12, st, 0, 1.22, z + .06, g); for (const sx of [-1, 1]) box(w * .4, 2.1, .04, dkS, sx * (w * .2 + .01), 1.05, z + .14, g);
+      const ind = box(w * .3, .1, .03, glowM(P.glow2 || 0xffb040, 2.2), 0, 2.28, z + .14, g); ind.castShadow = false; const b = box(.07, .12, .03, glowM(0xfff0d0, 2), w * .5 - .02, 1.1, z + .14, g); b.castShadow = false; return g; },
     dung: (w, d) => { const g = new THREE.Group();   // a heap of rubbish bags (sealed waste canisters on the station, scrap in the wastes)
       if (space) { for (let i = 0; i < 3; i++) { cyl(.2, .2, .6, pl(0xd8b030, { rough: .5 }), -.25 + i * .25, .3, (i % 2) * .15, g, 12); } return g; }
       if (scrap) { for (let i = 0; i < 3; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(.22, .09, 6, 14), rubber()); t.rotation.x = Math.PI / 2; t.position.set(-.25 + (i % 2) * .2, .09 + i * .17, -.1 + (i % 2) * .1); g.add(t); }

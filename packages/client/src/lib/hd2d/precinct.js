@@ -171,3 +171,84 @@ export function planSchool(opt = {}) {
   const site = { w: 6, d: 3, storeys: 2, front: 'street', doors: [{ side: 'f', at: 2 }, { side: 'f', at: 5 }], needs: ['near the parish church or in its churchyard'], open: [], rank: '1+, one (chantry or guild school)' };
   return plan({ kind: 'school', tier: 'merchant', Wi, Di, floors: [f0, f1], names, site, doorX: 5, core: { kind: 'spiral', cells: [[12, 0]] } });
 }
+
+// ---- a hotel (fork, the modern settings' lodging): not an inn round a yard but a block. The lobby on the street with the
+// front desk and a lounge; a corridor back through the ground floor to the lift and the stair, the bar and breakfast room
+// off it, the kitchen behind; the manager's office, the luggage room and the washrooms across. Two floors of guest rooms
+// above, each with its own bathroom, either side of a corridor ending at the lift and stair. Cars park outside.
+// Same footprint as the coaching inn (towngen reserves that lot), so the town plan does not change under it.
+export function planHotel(opt = {}) {
+  const r = rngOf((opt.seed || 1) * 433 + 7), Wi = 16, Di = 22, E = Wi - 1, N = Di - 1, cx0 = 7, cx1 = 8, fy = 8, st = [cx1, N];
+  const inside = (x, y, f) => x >= cx0 && x <= cx1 && y >= (f ? 4 : fy);
+  const stair = spiral(st, 3, inside);
+  // ---- ground floor
+  const lob = R(0, 'lobby', 0, 0, E, fy - 1, { floor: 'hall' }), cor = R(1, 'corridor', cx0, fy, cx1, N, { floor: 'floor' });
+  const bar = R(2, 'barroom', 0, fy, cx0 - 1, 15, { floor: 'floor' }), kit = R(3, 'kitchen', 0, 16, cx0 - 1, N, { floor: 'worn' });
+  const off = R(4, 'office', cx1 + 1, fy, E, 11, { floor: 'floor' }), lug = R(5, 'luggage', cx1 + 1, 12, E, 16, { floor: 'worn' }), wc = R(6, 'washrooms', cx1 + 1, 17, E, N, { floor: 'worn' });
+  const rooms0 = [lob, cor, bar, kit, off, lug, wc];
+  const d0 = [door('h,7,0', -1, 0, { street: 1 }), door('h,8,0', -1, 0, { street: 1 }), door(`h,7,${fy}`, 0, 1), door(`h,8,${fy}`, 0, 1), door(`h,3,${fy}`, 0, 2), door(`h,13,${fy}`, 0, 4),
+    door(`v,${cx0},12`, 2, 1), door(`v,${cx0},18`, 3, 1), door('h,6,16', 2, 3), door(`v,${cx1 + 1},14`, 1, 5), door(`v,${cx1 + 1},19`, 1, 6)];
+  const A = props(rooms0), P = A.P;
+  // the lobby: the front desk on the right with the key rack behind it, a lounge of sofas and low tables on the left, a luggage trolley by the door
+  P('counter', 12, 2, 1, 4, 3); P('chair', 14, 3, 1, 1, 1); P('shelf', E, 2, 1, 1, 3); P('cupboard', E, 5, 1, 1, 3); P('desk', 13, 0, 2, 1, 2);
+  P('settle', 0, 1, 1, 2, 1); P('table', 1, 1, 1, 2, 0); P('chair', 2, 1, 1, 1, 3); P('chair', 2, 2, 1, 1, 3);
+  P('settle', 0, 4, 1, 2, 1); P('table', 1, 4, 1, 2, 0); P('settle', 4, 7, 2, 1, 0); P('sideboard', 10, 7, 2, 1, 0); P('basket', 5, 0, 1, 1, 2);
+  // the bar and breakfast room: the bar counter along the back, tables for two and four, the breakfast buffet on the wall
+  P('counter', 1, 15, 4, 1, 0); P('shelf', 0, 15, 1, 1, 1); for (const x of [1, 4]) P('stool', x, 14, 1, 1, 0);
+  for (const [x, y] of [[1, 9], [4, 9], [1, 12], [4, 12]]) { P('table', x, y, 1, 1, 0); P('chair', x + 1, y, 1, 1, 3); if (r() < .7) P('chair', x, y + 1, 1, 1, 2); }
+  P('sideboard', 0, 10, 1, 2, 1);
+  // the kitchen: stoves, the steel counter, the pass, cold store and racks
+  P('stove', 0, 17, 1, 2, 1); P('counter', 2, N, 3, 1, 0); P('table', 2, 18, 2, 1, 0); P('cupboard', 5, N, 1, 1, 0); P('rack', 0, 20, 1, 1, 1); P('crate', 5, 16, 1, 1, 2);
+  // the back office, the luggage room, the washrooms
+  P('desk', E, 9, 1, 2, 3); P('chair', 14, 9, 1, 1, 1); P('shelf', 10, fy, 1, 1, 2); P('coffer', E, 11, 1, 1, 3); P('cupboard', 9, 11, 1, 1, 1);
+  P('rack', E, 12, 1, 2, 3); P('chest', E, 15, 1, 1, 3); P('crate', 10, 16, 1, 1, 0); P('sack', 11, 16, 1, 1, 0);
+  for (const x of [11, 13, E]) P('closestool', x, N, 1, 1, 0); P('washstand', 10, 17, 1, 1, 2); P('washstand', 12, 17, 1, 1, 2);
+  // the lift beside the stair at the end of the corridor
+  const lift = (Q) => Q('lift', cx1, N - 1, 1, 1, 3);   // in the corridor's side wall, the stair beyond it
+  lift(P);
+  const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: stair(0),
+    windows: [...[1, 3, 5, 10, 12, 14].map((i) => ({ side: 'f', i, kind: 'win' })), ...[9, 11, 13].map((i) => ({ side: 'l', i, kind: 'win' })), { side: 'l', i: 18, kind: 'win' }, { side: 'r', i: 9, kind: 'win' }, { side: 'r', i: 14, kind: 'win' }] };
+  // ---- the guest floors: a corridor from the stair to the front, two rooms across the front and three a side, each with its bathroom by the door
+  // a guest room is three rooms: the little entry off the corridor, the bathroom beside it, the bedroom at the window
+  const floor = (f) => {
+    const rooms = [R(0, 'hallway', cx0, 4, cx1, N, { floor: 'floor' })], doors = [], wins = [], Q0 = { list: [] };
+    const add = (t, x0, y0, x1, y1, fl) => { const id = rooms.length; rooms.push(R(id, t, x0, y0, x1, y1, { floor: fl })); return id; };
+    const B = [];
+    // the front pair (window wall at the street): bedroom on the outer side, entry and bathroom by the corridor
+    { const bd = add('guestroom', 0, 0, 4, 3, 'floor'), ba = add('ensuite', 5, 0, cx0, 1, 'worn'), en = add('entry', 5, 2, cx0, 3, 'floor');
+      doors.push(door('h,7,4', 0, en), door('h,6,2', en, ba), door('v,5,3', en, bd)); B.push({ bd, ba, front: 1, L: 1, bx: [5, cx0], by: [0, 1], room: [0, 0, 4, 3] }); }
+    { const bd = add('guestroom', 11, 0, E, 3, 'floor'), ba = add('ensuite', cx1, 0, 10, 1, 'worn'), en = add('entry', cx1, 2, 10, 3, 'floor');
+      doors.push(door('h,8,4', 0, en), door('h,9,2', en, ba), door('v,11,3', en, bd)); B.push({ bd, ba, front: 1, L: 0, bx: [cx1, 10], by: [0, 1], room: [11, 0, E, 3] }); }
+    // three a side (window wall at the side): bathroom and entry by the corridor, bedroom against the outer wall
+    for (const [y0, y1] of [[4, 9], [10, 15], [16, N]]) {
+      { const bd = add('guestroom', 0, y0, 3, y1, 'floor'), ba = add('ensuite', 4, y0, cx0 - 1, y0 + 2, 'worn'), en = add('entry', 4, y0 + 3, cx0 - 1, y1, 'floor');
+        doors.push(door(`v,${cx0},${y0 + 3}`, 0, en), door(`h,5,${y0 + 3}`, en, ba), door(`v,4,${y1}`, en, bd)); B.push({ bd, ba, L: 1, bx: [4, cx0 - 1], by: [y0, y0 + 2], room: [0, y0, 3, y1] }); }
+      { const bd = add('guestroom', 12, y0, E, y1, 'floor'), ba = add('ensuite', cx1 + 1, y0, 11, y0 + 2, 'worn'), en = add('entry', cx1 + 1, y0 + 3, 11, y1, 'floor');
+        doors.push(door(`v,${cx1 + 1},${y0 + 3}`, 0, en), door(`h,10,${y0 + 3}`, en, ba), door(`v,12,${y1}`, en, bd)); B.push({ bd, ba, L: 0, bx: [cx1 + 1, 11], by: [y0, y0 + 2], room: [12, y0, E, y1] }); }
+      wins.push({ side: 'l', i: y0 + 1, kind: 'win' }, { side: 'l', i: y0 + 4, kind: 'win' }, { side: 'r', i: y0 + 1, kind: 'win' }, { side: 'r', i: y0 + 4, kind: 'win' });
+    }
+    const T = props(rooms), Q = T.P;
+    for (const b of B) {
+      const [x0, y0, x1, y1] = b.room, [bx0, bx1] = b.bx, [by0, by1] = b.by;
+      // the bathroom: the bath along its far wall, the toilet and the basin by the door
+      if (b.front) { Q('bathtub', b.L ? bx0 : bx0 + 1, by0, 2, 1, 2); Q('closestool', b.L ? bx1 : bx0, by0, 1, 1, 2); Q('washstand', b.L ? bx0 : bx1, by1, 1, 1, b.L ? 1 : 3); }
+      else { Q('bathtub', bx0, by0, 3, 1, 2); Q('closestool', b.L ? bx0 : bx1, by1, 1, 1, b.L ? 1 : 3); Q('washstand', b.L ? bx1 : bx0, by1, 1, 1, b.L ? 3 : 1); }
+      if (b.front) {   // bed head to the side wall, desk under the window
+        Q(r() < .5 ? 'kingbed' : 'bed', b.L ? x0 : x1 - 1, 2, 2, 2, b.L ? 1 : 3); Q('chest', b.L ? x0 : x1, 1, 1, 1, b.L ? 1 : 3); Q('desk', b.L ? x0 + 2 : x1 - 2, 0, 1, 1, 2); Q('chair', b.L ? x0 + 3 : x1 - 3, 0, 1, 1, b.L ? 1 : 3);
+      } else {   // bed head to the inner wall, night tables, the desk and the wardrobe at either end
+        const bx = b.L ? x1 - 1 : x0, rot = b.L ? 3 : 1, wall = b.L ? x1 : x0;
+        Q(r() < .5 ? 'kingbed' : 'bed', bx, y0 + 2, 2, 2, rot); Q('chest', wall, y0 + 1, 1, 1, rot);
+        Q('desk', b.L ? x0 : x1, y0, 1, 1, b.L ? 1 : 3); Q('chair', b.L ? x0 + 1 : x1 - 1, y0, 1, 1, b.L ? 1 : 3); Q('settle', b.L ? x0 + 1 : x1 - 2, y1, 2, 1, 0);
+      }
+    }
+    // the wardrobe and the luggage rack stand in the entry, by the corridor wall
+    for (const q of rooms) if (q.t === 'entry') { const L = q.x0 < cx0, front = q.y0 < 4; if (front) Q('cupboard', L ? q.x0 : q.x1, q.y0, 1, 1, 2); else { Q('cupboard', L ? q.x1 : q.x0, q.y1, 1, 1, L ? 3 : 1); Q('bench', L ? q.x0 + 1 : q.x1 - 1, q.y1, 1, 1, 0); } }
+    lift(Q);
+    return { f, rooms, doors, props: T.list, stair: stair(f), windows: [...[1, 3, 12, 14].map((i) => ({ side: 'f', i, kind: 'win' })), ...wins] };
+  };
+  const f1 = floor(1), f2 = floor(2);
+  const names = { lobby: 'Lobby', corridor: 'Corridor', barroom: 'Bar and breakfast room', kitchen: 'Kitchen', office: "Manager's office", luggage: 'Luggage room', washrooms: 'Washrooms',
+    hallway: 'Corridor', guestroom: 'Guest room', ensuite: 'Bathroom', entry: 'Entry' };
+  const site = { w: 5, d: U(Di), storeys: 3, front: 'street', doors: [{ side: 'f', at: 2 }], needs: ['main road or square', 'a car park beside or behind'], open: [], rank: '1+' };
+  return plan({ kind: 'hotel', tier: 'merchant', Wi, Di, floors: [f0, f1, f2], names, site, doorX: 7, core: { kind: 'spiral', cells: [st] } });
+}
