@@ -71,7 +71,8 @@ function eHouse(K, F, w, d, storeys, c) {
   windows(K, F, w, -.03, storeys, sh, -d / 2 - .005, Math.max(1, Math.round(w / .3)), c.seed);
   for (const sx of [-1, 1]) box(K, F, ((c.seed + (sx > 0 ? 1 : 0)) % 3) ? '#3a2e24!e' : '#2a2a30', .012, .09, d * .4, sx * (w / 2 + .006), .07, 0);   // side windows
   // red paper lanterns hanging from the front eaves, just outside the roof's edge
-  if (c.R() < .75) for (const sx of [-1, 1]) if (sx < 0 || c.R() < .75) hangLantern(K, F, sx * (w / 2 - .03), h - .02, d / 2 + .13, 1.45);
+  // (a pair on few houses, one on some, none on most: lanterns everywhere read as red noise from afar)
+  { const q = c.R(); if (q < .12) for (const sx of [-1, 1]) hangLantern(K, F, sx * (w / 2 - .03), h - .02, d / 2 + .13, 1.45); else if (q < .32) hangLantern(K, F, (c.R() < .5 ? -1 : 1) * (w / 2 - .03), h - .02, d / 2 + .13, 1.45); }
   if (storeys > 1) { for (let s = 1; s < storeys; s++) eSkirt(K, F, c.roof, w, d, s * sh + .01, c.winter, .045); windows(K, F, w, sh - .03, storeys - 1, sh, d / 2 + .005, Math.max(1, Math.round(w / .22)), c.seed + 1); }
   eRoof(K, F, eRoofKey(c), w, d, h, c.winter, .06);
 }

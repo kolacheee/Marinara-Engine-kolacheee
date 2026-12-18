@@ -115,6 +115,10 @@ export function walls(W, s, K, o) {
         let ci = -1, cd = 9; P.forEach((p, i) => { const d = Math.hypot(p[0] - qx, p[1] - qz); if (d < cd) { cd = d; ci = i; } });
         if (cd < .3) { bi = ci; bd = cd; break walk; } } }
     if (bi >= 0 && bd < 1.2 && !gates.some((g) => Math.min(Math.abs(g - bi), n - Math.abs(g - bi)) < 6)) gates.push(bi); }
+  // any street or way that still crosses the wall where no gate stands gets one (a lane through a wall reads as a bug)
+  const crossings = [...(s.plan?.streets || []).map((st) => st.pts), ...(o.ring ? [] : W.roads.map((r) => r.pts))];
+  for (const pts of crossings) for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1];
+    if (inRing(ax, az) !== inRing(bx, bz)) gateNear((ax + bx) / 2, (az + bz) / 2, .8); }
   s._gates = gates.map((g) => P[g]);
   const nearGate = (i) => gates.some((g) => Math.min(Math.abs(g - i), n - Math.abs(g - i)) <= 2);
   if (o.style?.walls) return o.style.walls(W, s, K, o, P, gates, nearGate);
