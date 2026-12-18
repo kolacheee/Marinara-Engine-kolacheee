@@ -305,7 +305,10 @@ export function planInterior(H, opt = {}) {
     if (shopX && doorX >= shopX[0] && doorX <= shopX[1]) pass = false;   // the door is the shop's own door
   }
   // the trade: artisans with a shop or in the craft quarter work one; merchants with a shop sell one line of goods
-  const rt = rngOf(seed + 3), trade = H.inn ? 'inn' : H.ale ? 'alehouse' : opt.trade || (tier === 'artisan' && (H.shop || craft) ? ART_TRADES[Math.floor(rt() * ART_TRADES.length)] : (tier === 'merchant' || tier === 'patrician') && H.shop ? MER_TRADES[Math.floor(rt() * MER_TRADES.length)] : null);
+  // a modern street's shops and workshops are the trades that still keep a shop: bakery, tailor, furniture maker, cobbler;
+  // grocery, pharmacy, clothes, hardware, wine (no forge, cooperage or dye vats behind a modern shopfront)
+  const ARTS = modern ? ['baker', 'tailor', 'carpenter', 'shoemaker'] : ART_TRADES, MERS = modern ? ['grocer', 'apothecary', 'draper', 'ironmonger', 'vintner'] : MER_TRADES;
+  const rt = rngOf(seed + 3), trade = H.inn ? 'inn' : H.ale ? 'alehouse' : opt.trade || (tier === 'artisan' && (H.shop || craft) ? ARTS[Math.floor(rt() * ARTS.length)] : (tier === 'merchant' || tier === 'patrician') && H.shop ? MERS[Math.floor(rt() * MERS.length)] : null);
   const workT = tier === 'artisan' ? (trade ? TRADE[trade].room || null : null) : H.shop ? 'shop' : null;
   const ctx = { Wi, Di, st, shop: !!H.shop, craft, pass, passSide, passW, loft, front: workT, inn: !!H.inn, ale: !!H.ale, ware: H.dist === 'ware' && !H.shop && !H.inn && !H.ale && tierOf(H) === 'merchant', modern: modernProg };
   // chimney: the stack stands on a side wall (or, on a gable house, toward the back), the hearth below it
