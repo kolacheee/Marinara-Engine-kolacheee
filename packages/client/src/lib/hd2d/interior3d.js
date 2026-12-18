@@ -786,8 +786,8 @@ function buildInterior0(pl, opt = {}) {
     const y0p = fromBelow ? SH - cut : 0, hp = fromBelow ? cut : cut + .25;
     if (round) { cyl(.1, .1, hp, TO && TO.newel ? TO.newel() : T('pave', { rough: .9, color: 0xd0ccc4 }), X, y0p + hp / 2, Zc, g, 10);
       // the stone drum round the back half only, so the steps show from the camera's side
-      const dm = (TO && TO.drum ? TO.drum() : T('stone_big', { rough: .95, color: 0xb0aaa0 })).clone(); dm.side = THREE.DoubleSide; const wall = new THREE.Mesh(new THREE.CylinderGeometry(.58, .58, hp, 20, 1, true, Math.PI / 2, Math.PI), dm); wall.position.set(X, y0p + hp / 2, Zc); wall.castShadow = wall.receiveShadow = true; g.add(wall);
-      const cm = mat.cap().clone(); cm.side = THREE.DoubleSide; const capR = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, .05, 20, 1, false, Math.PI / 2, Math.PI), cm); capR.position.set(X, y0p + hp, Zc); g.add(capR); }
+      const dm = (TO && TO.drum ? TO.drum() : T('stone_big', { rough: .95, color: 0xb0aaa0 })).clone(); dm.side = THREE.DoubleSide; const wall = new THREE.Mesh(new THREE.CylinderGeometry(TO && TO.drum ? .49 : .58, TO && TO.drum ? .49 : .58, hp, 20, 1, true, Math.PI / 2, Math.PI), dm); wall.position.set(X, y0p + hp / 2, Zc); wall.castShadow = wall.receiveShadow = true; g.add(wall);
+      const cm = mat.cap().clone(); cm.side = THREE.DoubleSide; const capR = new THREE.Mesh(new THREE.CylinderGeometry(TO && TO.drum ? .5 : .6, TO && TO.drum ? .5 : .6, .05, 20, 1, false, Math.PI / 2, Math.PI), cm); capR.position.set(X, y0p + hp, Zc); g.add(capR); }
     else { cyl(.07, .07, hp, dk, X, y0p + hp / 2, Zc, g, 8); if (!fromBelow) { const k = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), dk); k.position.set(X, hp + .05, Zc); k.castShadow = true; g.add(k); } }
     return g; }
 

@@ -158,8 +158,9 @@ export function makeKit(name, h) {
       else { box(.3, .02, .22, pl(0xe8e0cc), -.1, .79, 0, g); cyl(.02, .02, .16, dk(), .15, .86, -.08, g); }
       lampAt(g, -w * .3, 1.0, -d * .2); cyl(.02, .02, .3, met(), -w * .3, .92, -d * .25, g); cyl(.06, .1, .1, glowM(P.glow, 1.2), -w * .3, 1.08, -d * .2, g); return g; },
     cupboard: (w, d) => { const g = new THREE.Group(), z = -d * .12;   // a refrigerator
-      const body = name === 'scrap' ? pl(0xb8b0a0, { rough: .6 }) : name === 'cyber' ? pl(0x3a3e48, { metal: .5, rough: .3 }) : name === 'space' ? white : pl(0xe8e8e4, { rough: .35 });
-      box(w * .7, 1.75, d * .62, body, 0, .875, z, g); box(w * .7, .02, .02, black, 0, 1.15, z + d * .31 + .01, g); for (const y of [.75, 1.4]) box(.03, .3, .04, met(), w * .28, y, z + d * .31 + .03, g);
+      const body = name === 'scrap' ? pl(0xb8b0a0, { rough: .6 }) : name === 'cyber' ? pl(0x687080, { metal: .5, rough: .3 }) : name === 'space' ? white : pl(0xe8e8e4, { rough: .35 });
+      box(w * .7, 1.75, d * .62, body, 0, .875, z, g);
+      if (name === 'cyber') for (const sx of [-1, 1]) { const s = box(.02, 1.7, .02, glowM(P.glow, 1.6), sx * w * .35, .875, z + d * .31, g); s.castShadow = false; } box(w * .7, .02, .02, black, 0, 1.15, z + d * .31 + .01, g); for (const y of [.75, 1.4]) box(.03, .3, .04, met(), w * .28, y, z + d * .31 + .03, g);
       if (P.neon || P.strips) { const s = box(.16, .05, .01, glowM(P.glow2 || P.glow, 2), -w * .15, 1.5, z + d * .31 + .01, g); s.castShadow = false; }
       if (name === 'scrap') for (let i = 0; i < 3; i++) box(.12 + Math.random() * .1, .08, .01, pl([0x8a4a2a, 0x4a6a8a, 0xc8b040][i]), -w * .1 + i * .08, .9 + i * .25, z + d * .31 + .01, g);
       return g; },
