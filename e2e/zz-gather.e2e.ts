@@ -179,7 +179,11 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     expect(JSON.stringify(done.gameInventory)).toContain("Herbal remedy");
     // Supplies (supplies.ts): the first camp set the party out with a stock, a tent among it, and the panel shows them.
     const supplies = done.gameSupplies as { started?: boolean; away: number };
-    console.log("supplies", JSON.stringify(supplies), JSON.stringify(lines.filter((line) => /set out|used|short/u.test(line))));
+    console.log(
+      "supplies",
+      JSON.stringify(supplies),
+      JSON.stringify(lines.filter((line) => /set out|used|short/u.test(line))),
+    );
     expect(supplies.started).toBe(true);
     expect(lines.some((line) => line.startsWith("set out with"))).toBe(true);
     const owNow = await (await request.get(`/api/game/${chatId}/overworld`)).json();
@@ -190,7 +194,9 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     await page.reload();
     await expect(page.locator("[data-overworld3d]")).toHaveAttribute("data-overworld3d", "ready", { timeout: 400_000 });
     await page.getByRole("button", { name: "Camp & craft" }).click();
-    await expect(page.locator('[data-component="WorldOverworld.Supplies"]')).toContainText("Provisions", { timeout: 20_000 });
+    await expect(page.locator('[data-component="WorldOverworld.Supplies"]')).toContainText("Provisions", {
+      timeout: 20_000,
+    });
     await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-supplies.png`) });
     await page.getByRole("button", { name: "Camp & craft" }).click();
     // Step 3: back in town, a gathering order is handed in for the game's money.
@@ -233,6 +239,19 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     const paid = await meta();
     console.log("after job", JSON.stringify(paid.gameActsPending), JSON.stringify(paid.gameInventory).slice(0, 400));
     expect((paid.gameJobsDone as string[]).length).toBe(1);
+    // Supplies for sale in town (supplies.ts): bought on the town card, paid in the game's coins, no GM turn.
+    const shop = page.locator('[data-component="WorldOverworld.SupplyShop"]');
+    await expect(shop).toBeVisible({ timeout: 20_000 });
+    console.log("supply shop", (await shop.textContent())?.slice(0, 300));
+    await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-supply-shop.png`) });
+    const tent = shop.locator("li").filter({ hasText: /tent/iu }).first();
+    const goodName = (await tent.count()) ? "tent" : "";
+    await (goodName ? tent : shop.locator("li").first()).getByRole("button", { name: "Buy 1" }).click();
+    await expect(page.getByText(/bought 1 × /u).first()).toBeVisible({ timeout: 20_000 });
+    const bought = await meta();
+    const boughtLines = (bought.gameActsPending as { lines: string[] }).lines;
+    console.log("after buy", JSON.stringify(boughtLines.slice(-2)));
+    expect(boughtLines.some((line) => line.startsWith("bought 1 × "))).toBe(true);
   } finally {
     await request.delete(`/api/chats/${chatId}`);
   }

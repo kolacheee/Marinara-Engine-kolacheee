@@ -1053,6 +1053,8 @@ export interface OverworldState {
   supplies?: Array<{ id: string; label: string; use: string; names: string[]; held: number; short: number }>;
   /** How far the party sees now, in map cells (light sets it at night). */
   sight?: number;
+  /** Supplies for sale in the settlement the party stands in (none in the wild). */
+  supplyShop?: Array<{ supply: string; name: string; price: number; said: string }>;
   /** Exploration: the land seen, six cells to a character (explore.ts; older servers: none, no fog). */
   seen?: string;
   /** Sites the story keeps closed until the Game Master opens them, shown sealed (older servers: none). */
@@ -1242,7 +1244,11 @@ export function useOverworldCraft() {
   return useMutation({
     mutationFn: (data: {
       chatId: string;
-      body: { kind: "craft"; recipe: string } | { kind: "camp" } | { kind: "job"; job: string };
+      body:
+        | { kind: "craft"; recipe: string }
+        | { kind: "camp" }
+        | { kind: "job"; job: string }
+        | { kind: "buy"; item: string; count: number };
       at?: { x: number; y: number };
     }) =>
       api.post<{ line: string; formatted: string; met?: boolean }>(`/game/${data.chatId}/overworld/act`, {

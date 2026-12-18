@@ -7,6 +7,7 @@
 // ──────────────────────────────────────────────
 import type { RulesetCatalogEntry, RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
+import { worldSupplyShopGoods } from "./supplies.js";
 
 /** The one catalog a kit's shop is, and the one coin family its money is. */
 export const WORLD_KIT_SHOP_CATALOG = "shop";
@@ -53,7 +54,8 @@ export function worldKitItems(kit: WorldKit | null | undefined): WorldKitItems |
   const coinFor = (price: number) => largestFirst.find((unit) => price % unit.value === 0) ?? units[0]!;
   const places = kit.sizes.map((size) => ({ id: size.id, label: size.label }));
   const entryIds = new Set<string>();
-  const shop: RulesetCatalogEntry[] = (kit.shop ?? []).map((thing, index) => ({
+  // The setting's supplies (fork, supplies.ts): provisions, light, a tent and a vehicle's upkeep, for sale too.
+  const shop: RulesetCatalogEntry[] = [...(kit.shop ?? []), ...worldSupplyShopGoods(kit)].map((thing, index) => ({
     id: slug(thing.name, "-", `thing-${index + 1}`, entryIds),
     label: thing.name,
     item: {

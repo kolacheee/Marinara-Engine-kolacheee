@@ -88,6 +88,47 @@ const FAMILY: Record<
   },
 };
 
+/** Shop goods that count as a supply too, by name: a kit's own "Torch" or "Bread and cheese". */
+const SHOP_ALIASES: Record<string, RegExp> = {
+  provisions:
+    /\b(bread|rations?|sandwich(es)?|buns?|jerky|biscuits?|tins?|canned|dumplings?|rice balls?|noodles?|meals?)\b/i,
+  light: /\b(torch(es)?|candles?|flares?|glow ?sticks?|lamp oil)\b/i,
+};
+
+/** What a settlement's shop sells of the setting's supplies (fork): food and light in every place, a tent and
+ *  a vehicle's upkeep from a village up, priced off the kit's cheapest everyday good (a meal). Goods the kit's
+ *  own shop already has keep its price. */
+export function worldSupplyShopGoods(kit: {
+  id: string;
+  family?: string;
+  shop?: ReadonlyArray<{ name: string; price: number; from?: number; service?: boolean }>;
+}): Array<{ name: string; price: number; from: number; service?: boolean }> {
+  const f = FAMILY[worldKitArtFamily(kit) ?? "fantasy"] ?? FAMILY.fantasy!;
+  const goods = (kit.shop ?? []).filter((thing) => !thing.service);
+  if (!goods.length) return [];
+  const base = Math.max(
+    1,
+    Math.min(...goods.filter((thing) => (thing.from ?? 0) === 0).map((thing) => thing.price), Infinity) ||
+      goods[0]!.price,
+  );
+  const have = new Set(goods.map((thing) => thing.name.toLowerCase()));
+  const round = (value: number) => {
+    const step = value >= 1000 ? 50 : value >= 100 ? 10 : 1;
+    return Math.max(1, Math.round(value / step) * step);
+  };
+  return [
+    // a kit that already sells a meal or a torch sells that as the supply
+    ...(goods.some((thing) => SHOP_ALIASES.provisions!.test(thing.name))
+      ? []
+      : [{ name: f.food, price: round(base * 1.5), from: 0 }]),
+    ...(goods.some((thing) => SHOP_ALIASES.light!.test(thing.name))
+      ? []
+      : [{ name: f.light, price: round(base), from: 0 }]),
+    { name: f.tent, price: round(base * 12), from: 1 },
+    ...f.upkeep.map(([, item]) => ({ name: item, price: round(base * 3), from: 1 })),
+  ].filter((thing) => !have.has(thing.name.toLowerCase()));
+}
+
 /** The supplies in force: a ruleset's own where it declares any, else the setting's. */
 export function worldSupplies(
   game: GameWorld,
@@ -120,11 +161,15 @@ export function worldSupplies(
   const f = FAMILY[family] ?? FAMILY.fantasy!;
   const cooked = worldRecipeOutputName(game, "cook");
   const torch = worldRecipeOutputName(game, "torch");
+  const shopped = (id: string) =>
+    (game.kit.shop ?? [])
+      .filter((thing) => !thing.service && SHOP_ALIASES[id]!.test(thing.name))
+      .map((thing) => thing.name);
   return [
     {
       id: "provisions",
       label: "Provisions",
-      names: [...(cooked ? [cooked] : []), f.food],
+      names: [...new Set([...(cooked ? [cooked] : []), ...shopped("provisions"), f.food])],
       use: "day",
       per: "member",
       count: 1,
@@ -136,7 +181,7 @@ export function worldSupplies(
     {
       id: "light",
       label: "Light",
-      names: [...(torch ? [torch] : []), f.light],
+      names: [...new Set([...(torch ? [torch] : []), ...shopped("light"), f.light])],
       use: "dark",
       per: "party",
       count: 1,

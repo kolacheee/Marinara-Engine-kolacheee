@@ -411,7 +411,13 @@ export function WorldOverworld({
     [canRoam, game, here, selected, today],
   );
   const craft = useCallback(
-    async (body: { kind: "craft"; recipe: string } | { kind: "camp" } | { kind: "job"; job: string }) => {
+    async (
+      body:
+        | { kind: "craft"; recipe: string }
+        | { kind: "camp" }
+        | { kind: "job"; job: string }
+        | { kind: "buy"; item: string; count: number },
+    ) => {
       try {
         await flush();
         const spot = scene3dRef.current?.partyAt();
@@ -796,6 +802,37 @@ export function WorldOverworld({
                       name: stonesOpen.find((stone) => stone.town === chosen.id)!.name,
                     })}
                   </button>
+                )}
+                {chosen.id === here && (overworld?.supplyShop?.length ?? 0) > 0 && (
+                  <div className="mt-2 border-t border-white/10 pt-2" data-component="WorldOverworld.SupplyShop">
+                    <div className="mb-1 font-semibold text-white/80">{t("game.overworld3d.supplyShop")}</div>
+                    <ul className="flex flex-col gap-1">
+                      {overworld!.supplyShop!.map((good) => (
+                        <li key={good.name} className="flex items-center justify-between gap-2">
+                          <span>
+                            {t("game.overworld3d.supplyGood", {
+                              item: good.name,
+                              price: good.said,
+                              have: held.get(good.name.toLowerCase()) ?? 0,
+                            })}
+                          </span>
+                          <span className="flex shrink-0 gap-1">
+                            {[1, 5].map((count) => (
+                              <button
+                                key={count}
+                                type="button"
+                                disabled={craftMutation.isPending || roamHeld}
+                                onClick={() => void craft({ kind: "buy", item: good.name, count })}
+                                className="rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
+                              >
+                                {t("game.overworld3d.supplyBuy", { count })}
+                              </button>
+                            ))}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
                 {townJobs.length > 0 && (
                   <div className="mt-2 border-t border-white/10 pt-2" data-component="WorldOverworld.Jobs">

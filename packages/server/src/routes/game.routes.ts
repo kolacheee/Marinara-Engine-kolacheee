@@ -432,6 +432,7 @@ import {
   worldHomeStoreKey,
   worldHomeAsk,
   worldHomeSaid,
+  gameInventoryCoinRef,
   applyGameInventoryOps,
   worldHomeStoresFromMetadata,
   WORLD_HOME_STORE_MAX,
@@ -13185,6 +13186,8 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
                 short: state.short[supply.id] ?? 0,
               })),
             sight: await overworldSight(req.params.chatId, meta, world),
+            // Supplies for sale where the party stands (none out in the wild).
+            supplyShop: (await overworldSupplyShop(req.params.chatId, meta, world))?.goods ?? [],
           };
         })()),
         // Exploration: the land seen, with the party's own surroundings (a game from before it was kept).
@@ -13836,6 +13839,38 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return worldSupplies(world, definition, (ref) => book?.entries.find((entry) => entry.item === ref)?.name);
   }
 
+  /** Supplies for sale in the settlement the party stands in (fork, supplies.ts): each supply's items the game's
+   *  item book prices, sold at a place of this size or smaller, with the price in the game's smallest coin. */
+  async function overworldSupplyShop(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
+    const town = here ? world.world.places.find((each) => each.id === here) : undefined;
+    const stood = walk?.at ?? stoodAt ?? town?.at;
+    if (!town || town.rank === undefined || !stood) return null;
+    if (Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > WORLD_ROAM_AT_PLACE) return null;
+    const money = await gameHomeMoney(app.db, chatId);
+    const book = await loadGameInventoryItemBook(app.db, { chatId }, "player");
+    if (!money || !book) return null;
+    const value = new Map(book.coins.map((coin) => [coin.item, coin.coin!.value]));
+    const sizes = world.kit.sizes.map((size) => size.id);
+    const supplies = await overworldSupplyList(chatId, meta, world);
+    const goods: Array<{ supply: string; name: string; price: number; said: string }> = [];
+    const owned = normalizeGameInventoryStacks(meta.gameInventory).map((stack) => stack.name);
+    for (const supply of supplies)
+      for (const name of supply.names) {
+        // a vehicle's upkeep only once the party has a vehicle it feeds
+        if (supply.per === "vehicle" && !owned.some((each) => worldSupplyFeeds(supply, each))) break;
+        const found = book.entries.find((one) => one.name.toLowerCase() === name.toLowerCase());
+        const cost = found?.entry.item?.cost;
+        if (!found || !cost || found.entry.item?.service) continue;
+        const rank = sizes.indexOf(String(found.entry.item?.sold?.place ?? ""));
+        if (rank > town.rank) continue;
+        const price = Math.max(1, Math.round(cost.amount * (value.get(gameInventoryCoinRef(cost.unit)) ?? 1)));
+        if (goods.some((each) => each.name === found.name)) continue;
+        goods.push({ supply: supply.id, name: found.name, price, said: worldHomeSaid(price, money.family) });
+      }
+    return { town, money, goods };
+  }
+
   /** How many of an item name the bags hold, own name or nickname, any case. */
   function overworldHeld(stacks: readonly GameInventoryStack[]) {
     return (name: string) => {
@@ -14009,6 +14044,64 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { line, inventory: committed.stacks };
   }
 
+  /** Buy supplies at the settlement the party stands in, from data with no model call: paid in the game's coins,
+   *  the goods into the bags and a line into the digest for the Game Master. */
+  async function overworldBuy(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    body: { item: string; count: number },
+    reply: FastifyReply,
+  ) {
+    const shop = await overworldSupplyShop(chatId, meta, world);
+    if (!shop) return reply.status(409).send({ error: "Buy supplies in a settlement." });
+    const good = shop.goods.find((each) => each.name.toLowerCase() === body.item.toLowerCase());
+    if (!good) return reply.status(404).send({ error: `${shop.town.name} does not sell that.` });
+    const owed = good.price * body.count;
+    const said = worldHomeSaid(owed, shop.money.family);
+    const rules = await loadGameInventoryItemBook(app.db, { chatId }, "player");
+    let refused: string | null = null;
+    const line = `bought ${body.count} × ${good.name} in ${shop.town.name} for ${said}`;
+    const committed = await commitGameInventoryChange(app.db, chatId, (stacks, current) => {
+      const paid = gameHomePay(stacks, shop.money, owed);
+      if (!paid.ok) {
+        refused = `That costs ${said}; the party cannot pay it.`;
+        return { stacks, journal: [], value: null };
+      }
+      const added = applyGameInventoryOps(
+        paid.stacks,
+        [{ op: "add" as const, name: good.name, count: body.count, log: true }],
+        undefined,
+        rules,
+        rollDieSecurely,
+      );
+      const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      return {
+        stacks: added.stacks,
+        journal: [
+          ...paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count })),
+          ...paid.change.map((each) => ({ item: each.name, action: "acquired" as const, quantity: each.count })),
+          ...added.journal,
+        ],
+        value: null,
+        metadata: {
+          gameActCount: Number(current.gameActCount ?? 0) + 1,
+          gameActsPending: {
+            lines: [...pending.lines, line].slice(-60),
+            ...(pending.notable ? { notable: true } : {}),
+          },
+        },
+      };
+    });
+    if (!committed) return reply.status(404).send({ error: "Chat not found" });
+    if (refused) return reply.status(409).send({ error: refused });
+    return {
+      line,
+      inventory: committed.stacks,
+      formatted: formatGameTime((meta.gameTime as GameTime) ?? createInitialTime()),
+    };
+  }
+
   // ── POST /game/:chatId/overworld/act ──
   // Gathering on the map (gather.ts, gameplay plan foundation): the party takes from a node it stands by. The
   // take is resolved here from data with a seeded roll (game seed + action counter), never by a model call: the
@@ -14022,6 +14115,14 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         z.object({ kind: z.literal("gather"), target: z.string().regex(/^g\d+$/), at: point.optional() }).strict(),
         z.object({ kind: z.literal("craft"), recipe: z.string().max(40), at: point.optional() }).strict(),
         z.object({ kind: z.literal("camp"), at: point.optional() }).strict(),
+        z
+          .object({
+            kind: z.literal("buy"),
+            item: z.string().min(1).max(120),
+            count: z.number().int().min(1).max(50),
+            at: point.optional(),
+          })
+          .strict(),
         z.object({ kind: z.literal("job"), job: z.string().max(120), at: point.optional() }).strict(),
         z
           .object({
@@ -14054,6 +14155,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     if (body.kind === "job") return overworldHandIn(chatId, meta, world, body.job, reply);
     if (body.kind === "waystone") return overworldWaystone(chatId, meta, world, body, reply);
     if (body.kind === "hire") return overworldHire(chatId, meta, world, body, reply);
+    if (body.kind === "buy") return overworldBuy(chatId, meta, world, body, reply);
     if (body.kind !== "gather") return overworldCraftOrCamp(chatId, meta, world, body, reply);
     const target = body.target;
     const node = worldGatherNode(world, target);
