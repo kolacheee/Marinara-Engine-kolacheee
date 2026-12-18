@@ -110,7 +110,7 @@ export function worldSupplies(
       ...(supply.vehicles ? { vehicles: [...supply.vehicles] } : {}),
       out: {
         effects: [...supply.out.effects],
-        ...(supply.out.condition ? { condition: supply.out.condition } : {}),
+        ...(supply.out.puts ? { condition: supply.out.puts } : {}),
         after: supply.out.after,
       },
       start: 0,
