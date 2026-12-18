@@ -196,6 +196,41 @@ export function validateTacticalBattlefieldBrief(value: unknown): TacticalBattle
   };
 }
 
+/** The dungeon sets whose liquid is a hazard on a fight's board (fork 2026-12-18: lava cave and sewer
+ *  boards came out dry, the server's generator not knowing the place had lava or sewage). */
+export const TACTICAL_WET_DUNGEON_SETS: ReadonlySet<string> = new Set(["cave_lava", "dungeon_sewer"]);
+const WET_ENVIRONMENTS = new Set(["volcanic", "swamp"]);
+
+/**
+ * A brief for a place whose ground is partly lava, sewage or bog: the Game Master's own brief with a
+ * patch of `water` (drawn as the place's liquid) laid north and south, where it names none and those
+ * sides are free. Unchanged elsewhere, and where the brief already lays water.
+ */
+export function tacticalHazardBrief(
+  brief: TacticalBattlefieldBrief | undefined,
+  environment: string | null | undefined,
+  dungeonSet?: string | null,
+): TacticalBattlefieldBrief | undefined {
+  const wet =
+    (environment != null && WET_ENVIRONMENTS.has(environment)) ||
+    (dungeonSet != null && TACTICAL_WET_DUNGEON_SETS.has(dungeonSet));
+  if (!wet) return brief;
+  const features = [...(brief?.features ?? [])];
+  if (features.some((feature) => feature.terrain === "water") || brief?.scatter?.terrain === "water") return brief;
+  for (const placement of ["north", "south"] as const) {
+    if (features.length >= 4 || features.some((feature) => feature.placement === placement)) continue;
+    features.push({ terrain: "water", placement, shape: "patch" });
+  }
+  // A dungeon's liquid also lies in runs and puddles over the floor (a patch alone can fall outside a
+  // narrow cave's outline), unless the brief scatters something of its own.
+  const dungeon = dungeonSet != null && TACTICAL_WET_DUNGEON_SETS.has(dungeonSet);
+  return {
+    ...(brief ?? {}),
+    features,
+    ...(dungeon && !brief?.scatter ? { scatter: { terrain: "water" as const, share: 0.06 } } : {}),
+  };
+}
+
 /**
  * What can be kept of a brief that does not validate (laptop interim 2026-10-26: one barrier of
  * passable terrain threw away a whole defense board's brief): each of its size, outline and exposure
@@ -266,7 +301,7 @@ const ENV_PROFILES: Record<TacticalEnvironment, EnvProfile> = {
   plains: { weights: { forest: 2, mountain: 1, ruin: 1, water: 1, wall: 1 }, density: 0.5 },
   mountains: { weights: { forest: 2, mountain: 6, ruin: 1, water: 1, wall: 3 }, density: 1.1 },
   swamp: { weights: { forest: 4, mountain: 1, ruin: 1, water: 6, wall: 1 }, density: 1.1 },
-  volcanic: { weights: { forest: 0, mountain: 4, ruin: 4, water: 0, wall: 3 }, density: 1.0 },
+  volcanic: { weights: { forest: 0, mountain: 4, ruin: 3, water: 3, wall: 2 }, density: 1.0 },
   spaceship: { weights: { forest: 0, mountain: 0, ruin: 4, water: 0, wall: 6 }, density: 1.0 },
   mansion: { weights: { forest: 1, mountain: 0, ruin: 5, water: 0, wall: 5 }, density: 1.0 },
 };

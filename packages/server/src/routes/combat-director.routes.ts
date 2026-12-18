@@ -20,6 +20,7 @@ import {
   WORLD_DEFAULT_BATTLEFIELDS,
   gameWorldBattlefields,
   worldSceneLike,
+  tacticalHazardBrief,
   type CombatItemEffect,
 } from "@marinara-engine/shared";
 import {
@@ -1402,6 +1403,13 @@ export async function combatDirectorRoutes(
           here?.scene ??
           worldSceneLike(gameWorldBattlefields(meta) ?? WORLD_DEFAULT_BATTLEFIELDS, input.environment) ??
           input.environment;
+        // Lava, sewage or bog on the ground where the place has it (fork): a patch of it on the board.
+        if (!here)
+          battlefield.battlefield = tacticalHazardBrief(
+            battlefield.battlefield,
+            environment,
+            (meta.gameDungeonMap as { set?: string } | null | undefined)?.set,
+          );
         // Classic Marinara classes (combat overhaul): the party fights with the progressions kept on their
         // cards and the opponents by tier, in a Classic fight of a game without a ruleset.
         let marinara: MarinaraFightStart | null = null;

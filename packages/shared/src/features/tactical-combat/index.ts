@@ -59,6 +59,8 @@ export {
   tacticalEngagement,
   validateTacticalBattlefieldBrief,
   salvageTacticalBattlefieldBrief,
+  tacticalHazardBrief,
+  TACTICAL_WET_DUNGEON_SETS,
   type GenerateTacticalBattlefieldResult,
   type TacticalBattlefieldBriefValidation,
   type TacticalPlaceable,

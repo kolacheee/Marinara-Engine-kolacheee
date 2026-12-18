@@ -78,6 +78,8 @@ for (const spec of ENVS) {
         unit("g2", "Gnoll Brute", "enemy"),
         unit("g3", "Gnoll Archer", "enemy"),
       ];
+      // The place is known before the fight starts, so the board is laid for it (a sewer's or a lava cave's liquid).
+      if (set) await request.patch(`/api/chats/${chatId}/metadata`, { data: { gameDungeonMap: mapOf(set) } });
       const started = await request.post("/api/game/combat/tactical/start", {
         data: { chatId, party, enemies, environment, formation: "line" },
       });

@@ -353,6 +353,7 @@ import {
   WORLD_DEFAULT_BATTLEFIELDS,
   gameWorldBattlefields,
   worldSceneLike,
+  tacticalHazardBrief,
   gameArtFamily,
   WORLD_ART_FAMILIES,
   worldAssetsForFamily,
@@ -11470,6 +11471,13 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       here?.scene ??
       worldSceneLike(gameWorldBattlefields(meta) ?? WORLD_DEFAULT_BATTLEFIELDS, parsed.data.environment) ??
       parsed.data.environment;
+    // Lava, sewage or bog on the ground where the place has it (fork): a patch of it on the board.
+    if (!here)
+      preferences.battlefield = tacticalHazardBrief(
+        preferences.battlefield,
+        environment,
+        (meta.gameDungeonMap as { set?: string } | null | undefined)?.set,
+      );
 
     let state: TacticalCombatState;
     let opening: { before: TacticalCombatState; events: TacticalEvent[] } | undefined;
