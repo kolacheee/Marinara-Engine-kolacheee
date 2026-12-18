@@ -60,6 +60,17 @@ async function makeGame(request: APIRequestContext, kitId: string) {
   return { chatId, game, meta };
 }
 
+/** A purse for the party (a step through the stones costs a toll, 2026-12-18). */
+async function givePurse(request: import("@playwright/test").APIRequestContext, chatId: string) {
+  const ow = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
+    overworld: { fares?: { family: Array<{ name: string; value: number }> } };
+  };
+  const family = ow.overworld.fares?.family;
+  if (!family?.length) return;
+  const big = [...family].sort((a, b) => b.value - a.value)[0]!;
+  await request.post(`/api/game/inventory`, { data: { chatId, ops: [{ op: "add", name: big.name, count: 500 } ] } });
+}
+
 test("space: fast travel needs a ship; transit gates do not", async ({ request }) => {
   const { chatId, game, meta } = await makeGame(request, "space_opera");
   try {
@@ -82,6 +93,7 @@ test("space: fast travel needs a ship; transit gates do not", async ({ request }
     const homeGate = gates.find((stone) => stone.town === start.id);
     if (homeGate) {
       const dest = gates.find((stone) => stone.id !== homeGate.id)!;
+      await givePurse(request, chatId);
       const went = await request.post(`/api/game/${chatId}/overworld/act`, {
         data: { kind: "waystone", target: homeGate.id, to: dest.id },
       });
@@ -222,6 +234,8 @@ test("fantasy: touch a wild waystone, then step through to a town", async ({ pag
     await page.waitForTimeout(1200);
     await page.screenshot({ path: testInfo.outputPath("waystone-panel.png") });
     const before = touched.gameTime as { day: number; hour: number; minute: number };
+    await givePurse(request, chatId);
+    await page.waitForTimeout(800);
     await panel.getByRole("button", { name: "Travel" }).first().click();
     await expect(page.locator("[data-sonner-toast]").filter({ hasText: "Arrived at" }).first()).toBeVisible({
       timeout: 20_000,
@@ -230,6 +244,7 @@ test("fantasy: touch a wild waystone, then step through to a town", async ({ pag
     const walk = after.gameWorldWalk as { by?: string; to: string; at?: unknown };
     console.log("walk", JSON.stringify(walk), "time", JSON.stringify(before), JSON.stringify(after.gameTime));
     expect(walk.by).toContain("stepped through the waystone");
+    expect(walk.by).toContain("toll");
     expect(after.gameWorldAt ?? null).toBeNull();
     expect(game.world.places.find((place) => place.id === walk.to)?.rank).toBeDefined();
     await page.waitForTimeout(2500);

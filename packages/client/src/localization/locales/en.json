@@ -4447,6 +4447,7 @@
   "game.overworld3d.waystoneHold": "Hold E to use {{item}}",
   "game.overworld3d.waystoneUse": "Use {{name}}",
   "game.overworld3d.waystoneGo": "Travel",
+  "game.overworld3d.waystoneToll": "toll {{toll}}",
   "game.overworld3d.waystoneButton": "Use",
   "game.overworld3d.hireTake": "Take the {{line}}",
   "game.overworld3d.hireCost": "{{days}}, {{fare}}",

@@ -176,7 +176,7 @@ export function worldSupplies(
       every: 1,
       harsh: { habitats: family === "wasteland" ? "all" : ["desert"], times: 2 },
       out: { effects: ["no-recovery"], condition: f.starving, after: 2 },
-      start: 4,
+      start: 7,   // a week's food (the owner 2026-12-18: real distances, so a party sets out for a week)
     },
     {
       id: "light",
@@ -187,7 +187,7 @@ export function worldSupplies(
       count: 1,
       every: 3,
       out: { effects: ["short-sight", "more-ambush"], after: 0 },
-      start: 8,
+      start: 18,   // about a week of nights
     },
     {
       id: "tent",

@@ -24,6 +24,8 @@ import {
   worldRoamOpen,
   worldGatherNodes,
   worldWaystones,
+  worldWaystoneStep,
+  worldWaystoneWords,
   worldWaystonesOpen,
   worldTransportLines,
   worldTransportTrip,
@@ -1004,15 +1006,35 @@ export function WorldOverworld({
                 <div className="text-white/55">{t("game.overworld3d.waystoneNone")}</div>
               ) : (
                 <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto">
-                  {stonesOpen
-                    .filter((stone) => stone.id !== stoneAt)
-                    .sort((a, b) => a.name.localeCompare(b.name))
-                    .map((stone) => (
+                  {(() => {
+                    // nearest first, each with its time and toll (a step costs hours by the distance and a toll)
+                    const from = stonesOpen.find((each) => each.id === stoneAt) ?? worldWaystones(game).find((each) => each.id === stoneAt);
+                    const base = worldWaystoneWords(game)?.minutes ?? 60;
+                    const fares = overworld?.fares;
+                    return stonesOpen
+                      .filter((stone) => stone.id !== stoneAt)
+                      .map((stone) => ({
+                        stone,
+                        d: from ? Math.hypot(stone.at.x - from.at.x, stone.at.y - from.at.y) : 0,
+                        step: from ? worldWaystoneStep(game, from.at, stone.at, base, fares?.everyday ?? 0) : null,
+                      }))
+                      .sort((a, b) => a.d - b.d);
+                  })().map(({ stone, step }) => (
                       <li
                         key={stone.id}
                         className="flex items-center justify-between gap-2 rounded px-1 py-0.5 hover:bg-white/5"
                       >
-                        <span>{stone.name}</span>
+                        <span className="min-w-0">
+                          <span className="block">{stone.name}</span>
+                          {step && (
+                            <span className="block text-[0.65rem] text-white/50">
+                              {tripText(step.minutes / (24 * 60))}
+                              {step.toll && overworld?.fares
+                                ? ` · ${t("game.overworld3d.waystoneToll", { toll: worldHomeSaid(step.toll, overworld.fares.family) })}`
+                                : ""}
+                            </span>
+                          )}
+                        </span>
                         <button
                           type="button"
                           disabled={stoneMutation.isPending || roamHeld}

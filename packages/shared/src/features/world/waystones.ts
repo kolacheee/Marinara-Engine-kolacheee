@@ -84,6 +84,14 @@ const HIRED: Array<[RegExp, string, number, boolean]> = [
   [/air|plane/, "air service", 12, false],
   [/aerodyne/, "AV cab company", 5, false],
   [/(^|_)car$|motorcar/, "car hire", 4, false],
+  // equivalents where a setting's own vehicle is one nobody would lend (the owner 2026-12-18: "think of what the other
+  // setting types could use for equivalents"): a rented bike, a sword-flight escort, a berth on a liner or shuttle
+  [/motorbike/, "bike rental", 2, false],
+  [/bicycle/, "bike share", 0.5, false],
+  [/flying_sword/, "sword-flight escort", 8, false],
+  [/jump_lane/, "passenger liner", 6, false],
+  [/shuttle/, "shuttle service", 3, false],
+  [/freighter/, "freighter berth", 3, false],
 ];
 /** The road service per setting family, where there is one. */
 const COACH: Record<string, string> = {
@@ -93,6 +101,14 @@ const COACH: Record<string, string> = {
   wasteland: "caravan company",
 };
 
+/** A one-town map's buses and trains, per family. */
+const CITY: Record<string, { bus: string; rail: string }> = {
+  modern: { bus: "city bus", rail: "metro" },
+  scifi: { bus: "grav-bus", rail: "maglev" },
+  jazz_age: { bus: "streetcar", rail: "elevated railway" },
+};
+/** The boats on a setting's rivers and canals. */
+const BOAT: Record<string, string> = { fantasy: "riverboat", wuxia: "canal boat", wasteland: "barge crew", jazz_age: "river steamer" };
 /** The cab of a one-town map, per family. */
 const TAXI: Record<string, string> = { modern: "taxi", scifi: "air cab", fantasy: "hackney carriage", jazz_age: "cab", wuxia: "sedan chair", wasteland: "rickshaw" };
 
@@ -113,7 +129,7 @@ export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
   // The public ways (roads, ferries, rail): a line uses them to and from its offices.
   const open = kit.travel.filter((each) => !each.needs?.length).map((each) => each.id);
   const lines: WorldTransportLine[] = [];
-  if (kit.scale !== "sector")
+  if (kit.scale !== "town")
     for (const way of kit.travel) {
       if (!way.needs?.length) continue;
       const hired = HIRED.find(([words]) => words.test(way.id));
@@ -134,14 +150,43 @@ export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
   // A coach goes the public ways twice as fast as the party would on foot or by its own cart.
   if (coach && larger.length >= 2)
     lines.push({ id: "coach", word: coach, ways: open, offices: larger, fare: 3, pace: 2 });
-  // A map of one town and its surrounds (modern day: one city, its tunnels and parks) has a taxi to every place on
-  // it: with offices only in the larger settlements it had no line at all.
-  else if (kit.scale === "town" && !lines.length) {
+  // Boats on the rivers and canals (public water ways): faster than walking the bank, from the towns on the water.
+  const water = kit.travel.filter((each) => !each.needs?.length && each.crosses === "water" && /river|canal|barge/.test(each.id));
+  if (kit.scale !== "town" && water.length) {
+    const quays = towns.filter((place) => world.links.some((link) => water.some((w) => w.id === link.way) && (link.from === place.id || link.to === place.id))).map((place) => place.id);
+    if (quays.length >= 2) lines.push({ id: "boat", word: BOAT[family] ?? "riverboat", ways: [...water.map((w) => w.id), ...open], offices: quays, fare: 1.5, pace: 1.5 });
+  }
+  // A map of one town and its surrounds (modern day: one city, its tunnels and parks): the city's own transport, straight
+  // across the map (it has no links): buses everywhere, a metro or train between stations, cabs anywhere.
+  if (kit.scale === "town") {
     const all = world.places.map((place) => place.id);
-    if (all.length >= 2) lines.push({ id: "taxi", word: TAXI[family] ?? "taxi", ways: open, offices: all, fare: 2, pace: 3 });
+    // stations: the settlements and every other place (a deterministic half of the sites)
+    const stations = world.places.filter((place, i) => place.rank !== undefined || i % 2 === 0).map((place) => place.id);
+    const ids = kit.travel.map((each) => each.id).join(" ");
+    if (all.length >= 2) {
+      if (/bus|tram|streetcar/.test(ids)) lines.push({ id: "city-bus", word: CITY[family]?.bus ?? "city bus", ways: open, offices: all, fare: 0.4, pace: 4 });
+      if (/train|metro|rail|subway/.test(ids) && stations.length >= 2) lines.push({ id: "city-rail", word: CITY[family]?.rail ?? "metro", ways: open, offices: stations, fare: 0.6, pace: 8 });
+      lines.push({ id: "taxi", word: TAXI[family] ?? "taxi", ways: open, offices: all, fare: 3, pace: 6 });
+    }
   }
   lineCache.set(game.world, lines);
   return lines;
+}
+
+/** A step through the stones (the owner 2026-12-18: real distances kept, so a stone must not make walking pointless):
+ *  it takes the stone's own hour plus a fortieth of the walk (at most half a day) and costs a toll in everyday prices,
+ *  two at least, half the walking days beyond that (at most twelve). */
+export function worldWaystoneStep(
+  game: GameWorld,
+  from: WorldPoint,
+  to: WorldPoint,
+  baseMinutes: number,
+  everyday: number,
+): { minutes: number; toll: number } {
+  const walkDays = Math.hypot(to.x - from.x, to.y - from.y) * WORLD_DAYS_PER_CELL[game.kit.scale];
+  const minutes = Math.min(12 * 60, baseMinutes + Math.round((walkDays * 24 * 60) / 40));
+  const toll = everyday > 0 ? Math.max(1, Math.round(everyday * Math.min(12, Math.max(2, walkDays / 2)))) : 0;
+  return { minutes, toll };
 }
 
 /** How close the party must stand to touch a wild stone or use one (cells). */
@@ -315,16 +360,31 @@ export function worldTransportTrip(
   toId: string,
 ): WorldRoute | null {
   if (!line.offices.includes(fromId) || !line.offices.includes(toId)) return null;
-  // a cab goes straight across its one town's map, links or none (a modern map's tunnels and parks have no links)
-  if (line.id === "taxi") {
+  // a one-town map's own transport goes straight across it, links or none (a modern map's tunnels and parks have no links)
+  if (line.id === "taxi" || line.id.startsWith("city-")) {
     const from = game.world.places.find((place) => place.id === fromId), to = game.world.places.find((place) => place.id === toId);
     if (!from || !to || fromId === toId) return null;
     const days = Math.max(0.01, Math.round(((Math.hypot(to.at.x - from.at.x, to.at.y - from.at.y) * WORLD_DAYS_PER_CELL[game.kit.scale]) / line.pace) * 100) / 100);
     return { path: [fromId, toId], legs: [{ from: fromId, to: toId, way: line.ways[0] ?? "walking", days }], days };
   }
+  const own = line.id.startsWith("line-") ? game.kit.travel.find((each) => each.id === line.ways[0]) : undefined;
+  // A flight (an airliner, a flying sword, an aerodyne) goes straight between its offices at its own speed.
+  if (own && own.crosses === "any") {
+    const from = game.world.places.find((place) => place.id === fromId), to = game.world.places.find((place) => place.id === toId);
+    if (!from || !to || fromId === toId) return null;
+    const days = Math.max(0.02, Math.round(((Math.hypot(to.at.x - from.at.x, to.at.y - from.at.y) * WORLD_DAYS_PER_CELL[game.kit.scale]) / Math.max(1, own.speed ?? 1)) * 100) / 100);
+    return { path: [fromId, toId], legs: [{ from: fromId, to: toId, way: own.id, days }], days };
+  }
   const trip = worldTrip(game, fromId, toId, { ways: new Set(line.ways), kit: game.kit.travel });
-  // A line for a way is offered only where its own way is used: elsewhere the public ways go there anyway.
-  if (trip && line.id.startsWith("line-") && !trip.legs.some((leg) => leg.way === line.ways[0])) return null;
+  // A hired vehicle on the land (a car, a motorbike) drives the public roads at its own pace (the world draws no
+  // links for a way that needs a vehicle, so a line that waited for one never ran).
+  if (trip && own && own.crosses !== "water" && !trip.legs.some((leg) => leg.way === own.id)) {
+    const speedOf = new Map(game.kit.travel.map((each) => [each.id, each.speed ?? 1]));
+    const legs = trip.legs.map((leg) => ({ ...leg, days: Math.round((leg.days * Math.min(1, (speedOf.get(leg.way) ?? 1) / Math.max(1, own.speed ?? 1))) * 100) / 100 }));
+    return { ...trip, legs, days: Math.round(legs.reduce((sum, leg) => sum + leg.days, 0) * 100) / 100 };
+  }
+  // A ship line is offered only where its own sea lane is used: elsewhere the public ways go there anyway.
+  if (trip && own && !trip.legs.some((leg) => leg.way === own.id)) return null;
   if (!trip || line.pace === 1) return trip;
   const legs = trip.legs.map((leg) => ({ ...leg, days: Math.round((leg.days / line.pace) * 100) / 100 }));
   return { ...trip, legs, days: Math.round((trip.days / line.pace) * 100) / 100 };

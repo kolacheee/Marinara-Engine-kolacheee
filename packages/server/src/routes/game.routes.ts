@@ -389,6 +389,7 @@ import {
   worldWaystone,
   worldWaystonesOpen,
   worldWaystoneWords,
+  worldWaystoneStep,
   worldTransportLines,
   worldRulesetRecipes,
   worldRulesetGatherTable,
@@ -13686,18 +13687,77 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           const d = Math.hypot(place.at.x - at.x, place.at.y - at.y);
           return !best || d < best.d ? { id: place.id, d } : best;
         }, undefined)?.id;
-    const minutes = dest ? words.minutes : 10;
+    // a step costs hours by the distance and a toll (worldWaystoneStep); touching a stone is ten minutes and free
+    const money = dest ? await gameHomeMoney(app.db, chatId) : null;
+    const step = dest ? worldWaystoneStep(world, stone.at, dest.at, words.minutes, money?.everyday ?? 0) : null;
+    const minutes = step ? step.minutes : 10;
     let walked: WorldWalk | undefined;
     let time: GameTime | undefined;
-    const updated = await createChatsStorage(app.db).patchMetadata(chatId, (fresh) => {
+    if (dest && step) {
+      const tollSaid = money && step.toll ? worldHomeSaid(step.toll, money.family) : undefined;
+      let refused: string | null = null;
+      const committed = await commitGameInventoryChange(app.db, chatId, (stacks, fresh) => {
+        if ((worldWalkFromMetadata(fresh)?.id ?? null) !== (walk?.id ?? null)) {
+          refused = "The party has moved since; try again.";
+          return { stacks, journal: [], value: null };
+        }
+        let paidStacks = stacks;
+        const journal: Array<{ item: string; action: "used" | "acquired"; quantity: number }> = [];
+        if (money && step.toll > 0) {
+          const paid = gameHomePay(stacks, money, step.toll);
+          if (!paid.ok) {
+            refused = `The toll is ${tollSaid}; the party cannot pay it.`;
+            return { stacks, journal: [], value: null };
+          }
+          paidStacks = paid.stacks;
+          journal.push(
+            ...paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count })),
+            ...paid.change.map((each) => ({ item: each.name, action: "acquired" as const, quantity: each.count })),
+          );
+        }
+        time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), minutes);
+        const kept = (fresh.gameWaystones as string[] | undefined) ?? [];
+        const gameWaystones = attuned.length > kept.length ? [...new Set([...kept, ...attuned])].slice(-200) : kept;
+        const fromId = walk?.from ?? here ?? nearest(stone.at);
+        const toId = dest.town ?? nearest(dest.at);
+        if (!fromId || !toId) {
+          refused = "The party is nowhere on the map.";
+          return { stacks, journal: [], value: null };
+        }
+        walked = {
+          id: randomUUID(),
+          from: fromId,
+          to: toId,
+          days: Math.round(((walk?.days ?? 0) + minutes / (24 * 60)) * 100) / 100,
+          ways: walk?.ways ?? [],
+          ...(dest.town ? {} : { at: dest.at }),
+          by: `${words.went} ${stone.name} to ${dest.name}${tollSaid ? ` (toll ${tollSaid})` : ""}`.slice(0, 240),
+        };
+        const { width, height } = world.world;
+        return {
+          stacks: paidStacks,
+          journal,
+          value: null,
+          metadata: {
+            gameWorldWalk: walked,
+            gameTime: time,
+            gameWorldAt: dest.town ? null : dest.at,
+            gameWaystones,
+            gameSeen: worldSeenMark(fresh.gameSeen as string | undefined, width, height, [dest.at]),
+          },
+        };
+      });
+      if (!committed) return reply.status(404).send({ error: "Chat not found" });
+      if (refused) return reply.status(409).send({ error: refused });
+    }
+    const updated = dest ? true : await createChatsStorage(app.db).patchMetadata(chatId, (fresh) => {
       if ((worldWalkFromMetadata(fresh)?.id ?? null) !== (walk?.id ?? null))
         throw Object.assign(new Error("The party has moved since; try again."), { statusCode: 409 });
       time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), minutes);
       const pending = (fresh.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
       const kept = (fresh.gameWaystones as string[] | undefined) ?? [];
       const gameWaystones = attuned.length > kept.length ? [...new Set([...kept, ...attuned])].slice(-200) : kept;
-      if (!dest)
-        return {
+      return {
           gameTime: time,
           gameWaystones,
           gameActsPending: {
@@ -13705,26 +13765,6 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
             notable: true,
           },
         };
-      const fromId = walk?.from ?? here ?? nearest(stone.at);
-      const toId = dest.town ?? nearest(dest.at);
-      if (!fromId || !toId) throw Object.assign(new Error("The party is nowhere on the map."), { statusCode: 400 });
-      walked = {
-        id: randomUUID(),
-        from: fromId,
-        to: toId,
-        days: Math.round(((walk?.days ?? 0) + minutes / (24 * 60)) * 100) / 100,
-        ways: walk?.ways ?? [],
-        ...(dest.town ? {} : { at: dest.at }),
-        by: `${words.went} ${stone.name} to ${dest.name}`.slice(0, 240),
-      };
-      const { width, height } = world.world;
-      return {
-        gameWorldWalk: walked,
-        gameTime: time,
-        gameWorldAt: dest.town ? null : dest.at,
-        gameWaystones,
-        gameSeen: worldSeenMark(fresh.gameSeen as string | undefined, width, height, [dest.at]),
-      };
     });
     if (!updated || !time) return reply.status(404).send({ error: "Chat not found" });
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, { time: formatGameTime(time) });
