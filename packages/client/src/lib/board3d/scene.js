@@ -191,7 +191,7 @@ export async function mountBoard3d(host, opts = {}) {
     const cornerShade = (c, z) => (x, y) => { const sx = x > cx(c.x) ? 1 : -1, sy = y > cy(c.y) ? -1 : 1; let up = 0, down = 0;
       for (const [dx, dy] of [[sx, 0], [0, sy], [sx, sy]]) { const n = C(c.x + dx, c.y + dy), nz = n && !n.outside ? top(n) : 0;
         const solidUp = n && !n.outside && n.solid && n.terrain !== 'water' ? .3 : 0; if (nz + solidUp > z + .05) up = Math.max(up, dx && dy ? .5 : 1); if (nz < z - .05) down = 1; }
-      const lvl = 1 + Math.min(.12, Math.max(-.08, z / BOARD3D_LIFT * .045));
+      const lvl = 1 + Math.min(.24, Math.max(-.1, z / BOARD3D_LIFT * .08));   // each level up a little lighter, so tiers read apart
       return lvl * (up ? 1 - .32 * up : down ? 1.06 : 1); };
     for (const c of b.cells) { const x0 = c.x - W / 2, x1 = x0 + 1, y1 = H / 2 - c.y, y0 = y1 - 1;
       if (c.outside) { (tops.ground = tops.ground || []).push(quad(x0, y0, x1, y1, 0, 4, () => .62)); continue; }   // beyond the board's outline: plain ground, dimmed
@@ -435,7 +435,8 @@ export async function mountBoard3d(host, opts = {}) {
       if (kinds) for (const c of b.cells) { if (c.outside || c.solid || c.terrain !== 'plains') continue; const r = (k) => hash(c.x, c.y, 300 + k); if (r(0) > .32) continue;
         // a seep only spills beside a real lava square: scattered over open ground it read as polka dots, and as danger where there is none
         let kind = kinds[Math.floor(r(1) * kinds.length)]; if (kind === 'lavapool' && !(wet.length ? [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isWet(c.x + dx, c.y + dy)) : (c.x === 0 || c.y === 0 || c.x === W - 1 || c.y === H - 1) && seeps++ < 4)) kind = 'crack';   // (with no lava square, a few on the board's edge)
-        if (kind === 'crack' && r(9) > .5) continue;
+        // cracks too keep to lava and the board's edge: floating mid-board they read as dashes
+        if (kind === 'crack' && (r(9) > .5 || !(c.x === 0 || c.y === 0 || c.x === W - 1 || c.y === H - 1 || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isWet(c.x + dx, c.y + dy))))) continue;
         const o = new THREE.Group(), ox = (r(2) - .5) * .6, oz = (r(3) - .5) * .6;
         if (kind === 'tuft' || kind === 'dry') { const t = build('tufts', 4 + Math.floor(r(4) * 4), .55, .55, Math.floor(r(5) * 99)); if (!t) continue;
           if (kind === 'dry' || look.snow) t.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set(look.snow ? 0xc8c8b8 : dryTint); } }); t.scale.setScalar(.8); t.position.set(ox, 0, oz); o.add(t); }
