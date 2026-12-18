@@ -208,12 +208,13 @@ export async function mountBoard3d(host, opts = {}) {
     const TOP = { ground: mat(look.ground(), { color: tint, vertexColors: true }), ruin: ownFloor ? mat(look.ground(), { color: new THREE.Color(tint).multiplyScalar(.84), vertexColors: true }) : mat(look.ruin(), { vertexColors: true, ...(D ? { color: new THREE.Color(D.floorTint).multiplyScalar(.85) } : {}) }),
       rocky: mat(look.ground(), { color: 0xb8b0a8, vertexColors: true }), bed: mat(look.ground(), { color: 0x7a6a5a, vertexColors: true }) };
     for (const [k, list] of Object.entries(tops)) { const m = new THREE.Mesh(mergeGeometries(list), TOP[k]); m.receiveShadow = true; g.add(m); }
-    { const seam = [], drop = [], Z = .006, seen = new Set();
+    { const seam = [], drop = [], rim = [], Z = .006, seen = new Set();
       for (const c of b.cells) { if (c.outside) continue; const z = top(c), x0 = c.x - W / 2, y1 = H / 2 - c.y;
         for (const [dx, dy, ax, ay, bx, by] of [[1, 0, 1, 0, 1, -1], [0, 1, 0, -1, 1, -1], [-1, 0, 0, 0, 0, -1], [0, -1, 0, 0, 1, 0]]) {
           const n = C(c.x + dx, c.y + dy), nz = n && !n.outside ? top(n) : null, key = [c.x * 2 + dx, c.y * 2 + dy].join();
           if (nz !== null && nz < z - .05) { drop.push(x0 + ax, y1 + ay, z + Z, x0 + bx, y1 + by, z + Z);
             // a line round the face at each further step down, so two steps read as two and not as one tall one
+            rim.push(x0 + ax, y1 + ay, z + Z, x0 + bx, y1 + by, z + Z);
             for (let k = 1; z - k * BOARD3D_LIFT > nz + .05; k++) { const zz = z - k * BOARD3D_LIFT, ox = dx * .006, oy = -dy * .006; drop.push(x0 + ax + ox, y1 + ay + oy, zz, x0 + bx + ox, y1 + by + oy, zz); }
             continue; }
           if (nz === null || Math.abs(nz - z) > .05 || seen.has(key)) continue; seen.add(key); seam.push(x0 + ax, y1 + ay, z + Z, x0 + bx, y1 + by, z + Z); } }
@@ -223,7 +224,9 @@ export async function mountBoard3d(host, opts = {}) {
       const strokes = (arr, w, off, color, opacity) => { const qs = []; for (let k = 0; k < arr.length; k += 6) { const [ax, ay, az, bx, by] = arr.slice(k, k + 5), vx = bx === ax, len = vx ? Math.abs(by - ay) : Math.abs(bx - ax);
           const q = new THREE.PlaneGeometry(vx ? w : len, vx ? len : w); q.translate((ax + bx) / 2 + (vx ? off : 0), (ay + by) / 2 + (vx ? 0 : off), az + .002); qs.push(q); }
         if (qs.length) { const m = new THREE.Mesh(mergeGeometries(qs), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false })); m.renderOrder = 2; g.add(m); } };
-      if (seam.length) { strokes(seam, .028, 0, 0x000000, look.snow ? .16 : .26); strokes(seam, .014, .022, 0xffffff, look.dark || D?.dark ? .16 : .12); } if (drop.length) lines(drop, 0x0a0806, .5); }
+      if (seam.length) { strokes(seam, .028, 0, 0x000000, look.snow ? .16 : .26); strokes(seam, .014, .022, 0xffffff, look.dark || D?.dark ? .16 : .12); } if (drop.length) lines(drop, 0x0a0806, .5);
+      // a lit lip along every raised edge: seen steeply, a step's face is a sliver, and the lip is what says "this is higher"
+      if (rim.length) strokes(rim, .035, 0, 0xfff2dc, look.dark || D?.dark ? .22 : .3); }
     if (sides.length) { const m = new THREE.Mesh(mergeGeometries(sides), mat(look.side(), { color: new THREE.Color(look.sideTint || 0xece0d4).multiplyScalar(look.indoor || D ? (look.dark || D?.dark ? .7 : .88) : .74), vertexColors: true,   // faces darker than tops, so a step reads as height
  emissive: 0x2a2620 })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
     // water: one sheet over the wet cells, a little under the ground; lava glows
@@ -620,9 +623,11 @@ export async function mountBoard3d(host, opts = {}) {
       if (open && air && ['snow', 'blizzard', 'sandstorm', 'wind'].includes(t)) { const v = air.userData.v; air.userData.v = [v[0] + windK * (t === 'blizzard' ? 1.4 : .8) + (t === 'sandstorm' ? 1.2 : 0), v[1], t === 'snow' || t === 'blizzard' ? -.5 : v[2]];
         if (t !== 'wind') air.material.color.set(t === 'sandstorm' ? 0xe0c090 : 0xffffff); } }
     if (grade && outside && b.environment === 'swamp' && grade.uniforms.haze.value < .12) { grade.uniforms.haze.value = .12; grade.uniforms.hazeC.value.set(0x9aa890); }
-    fill.position.set(W * .7, -H * .2, Math.max(W, H) * .6); fill.color.set(townKit === 'cyber' ? 0xc060ff : 0x7890e0);
+    // the light stays with the world when the view is turned: its direction is turned with the board's cells
+    const spin = (x, y) => { for (let k = 0; k < ((((b.src?.turn | 0) % 4) + 4) % 4); k++) [x, y] = [y, -x]; return [x, y]; };
+    fill.position.set(...spin(W * .7, -H * .2), Math.max(W, H) * .6); fill.color.set(townKit === 'cyber' ? 0xc060ff : 0x7890e0);
     fill.intensity = (townKit === 'cyber' ? 1.6 : D ? (pale ? .35 : .9) : look.indoor ? .7 : .75) * (look.snow ? .6 : 1);
-    sun.position.set(-W * .55, H * .35, Math.max(W, H) * .9); sun.target.position.set(0, 0, 0);
+    sun.position.set(...spin(-W * .55, H * .35), Math.max(W, H) * .9); sun.target.position.set(0, 0, 0);
     built.userData.span = Math.max(W, H); fitLights();
   };
   // The board's group is scaled to the square's size in css px, and a light's reach and falloff are taken in world units:
