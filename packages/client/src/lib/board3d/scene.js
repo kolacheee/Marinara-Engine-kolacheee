@@ -69,7 +69,7 @@ const SET_COVER = {
   cave_ice: { light: [1, 3, 6], heavy: [2, 7, 0], solid: [0, 6] },
   cave_crystal: { light: [0, 1, 2], heavy: [3, 4, 0, 1], solid: [0, 1] },
   cave_lava: { light: [1, 2, 6], heavy: [0, 3], solid: [0] },
-  dungeon_crypt: { light: [1, 6, 3, 7], heavy: [0, 0, 1], solid: [7, 0] },
+  dungeon_crypt: { light: [1, 6, 3], heavy: ['sarc', 'sarc', 1], solid: ['pillar', 'pillar', 'sarc'] },
   dungeon_sewer: { light: [0, 3, 6, 0], heavy: [1, 2, 6], solid: ['pier'] },   // grates, valves, outflows and spoil; a crate or barrel only rarely
   dungeon_temple: { light: [3, 4, 7], heavy: [0, 1], solid: null },
   station_corridor: { light: [3, 4, 1], heavy: [7, 0, 1], solid: [7, 4] },
@@ -284,7 +284,6 @@ export async function mountBoard3d(host, opts = {}) {
         m.material = m.material.clone(); if (hsl.s > .4) m.material.color.setHSL(hsl.h, hsl.s * .35, hsl.l * .95); if (m.material.map) return;
         if (hsl.l < .18) m.material.color.setHSL(hsl.h, hsl.s * .5, .3);
         const gp = m.geometry?.parameters; if (gp && gp.width > .12 && gp.height > .12 && m.geometry.type === 'BoxGeometry') { m.material.map = stationPanel; m.material.color.lerp(new THREE.Color(0xffffff), .35); } });
-      if (b.place.dungeonSet === 'dungeon_crypt' && slot === 0) o.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set(0x9a98a0); } });
       const p = stand(o, c, s); lampOf(p, fp.light); return true; };
     const stationPanel = extTex('space/panel_steel');
     const stoneM = new THREE.MeshStandardMaterial({ map: tex('m/stone_smooth'), color: 0xd8d0c4, roughness: .9 });
@@ -384,6 +383,37 @@ export async function mountBoard3d(host, opts = {}) {
     const street = (c, r, heavy) => { const S = STREET[townKit || (b.environment === 'spaceship' ? 'space' : '')]; if (!S) return false; const list = heavy ? S.heavy : S.light, f = list[Math.floor(r(85) * list.length)];
       const o0 = new THREE.Group(), made = f(o0, r); const o = made && made !== o0 && made.isObject3D ? made : o0; if (!o.children.length) return false;
       o.rotation.y = (r(86) < .5 ? 0 : Math.PI) + (r(87) - .5) * .3; const p = stand(o, c, made && made !== o0 ? .8 : 1); fireLight(p, o); return true; };
+    // volcanic ground's own cover: basalt columns for a wall, a crust of cooled lava glowing at its cracks for heavy
+    // cover, burnt snags for light (the generic broken fort and flat stone blocks read as nothing that grows there)
+    const basaltM = !D && b.environment === 'volcanic' && [new THREE.MeshStandardMaterial({ map: look.wall(), color: 0x9a8a84, roughness: .95, flatShading: true }), SM(0x6a605c, { roughness: .9, flatShading: true })];
+    const charM = SM(0x1c1816, { roughness: 1, flatShading: true }), emberM = new THREE.MeshStandardMaterial({ color: 0xff6a20, emissive: 0xff4a10, emissiveIntensity: 1.6 });
+    const volcanic = (c, r, rnd, wallish) => { const o = new THREE.Group();
+      if (wallish) { const R = .17, H = .7 + r(3) * .2;   // a hexagonal pack of prisms, the middle one tallest, a few broken short
+        for (const [k, [x, z]] of [[0, 0], [.3, 0], [-.3, 0], [.15, .26], [-.15, .26], [.15, -.26], [-.15, -.26]].entries()) { const h = H * (k ? .78 + r(10 + k) * .3 : 1.08) * (r(20 + k) < .15 ? .55 : 1);
+          const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, h, 6), [basaltM[0], basaltM[1], basaltM[1]]); m.position.set(x, h / 2, z); m.rotation.y = Math.PI / 6; o.add(m); }
+        stand(o, c); return true; }
+      if (c.terrain === 'ruin') { const glow = new THREE.Mesh(new THREE.CircleGeometry(.4, 9), emberM); glow.rotation.x = -Math.PI / 2; glow.position.y = .015; glow.castShadow = false; o.add(glow);
+        lump(.3, basaltM[1], o, -.12, .1, -.08, rnd, .75); lump(.22, basaltM[1], o, .2, .08, .14, rnd, .7); lump(.16, basaltM[1], o, -.06, .06, .28, rnd, .6);
+        stand(o, c); return true; }
+      if (c.terrain === 'forest') { const n = 2 + Math.floor(r(1) * 2);
+        for (let i = 0; i < n; i++) { const h = .55 + r(5 + i) * .4, x = (r(10 + i) - .5) * .5, z = (r(15 + i) - .5) * .45, t = new THREE.Mesh(new THREE.CylinderGeometry(.025, .06, h, 5), charM);
+          t.position.set(x, h / 2, z); t.rotation.set((r(20 + i) - .5) * .25, 0, (r(25 + i) - .5) * .25); o.add(t);
+          for (let k = 0; k < 2; k++) { const br = new THREE.Mesh(new THREE.CylinderGeometry(.01, .02, .22, 4), charM); const a = r(30 + i * 3 + k) * 6.28; br.position.set(x + Math.cos(a) * .07, h * (.55 + k * .2), z + Math.sin(a) * .07); br.rotation.set(Math.sin(a) * .9, 0, -Math.cos(a) * .9); o.add(br); }
+          const e = new THREE.Mesh(new THREE.SphereGeometry(.03, 5, 4), emberM); e.position.set(x, .02, z + .05); e.castShadow = false; o.add(e); }
+        stand(o, c); return true; }
+      return false; };
+    // a wasteland wall is a broken slab of old weathered concrete with rebar sticking out (clean pale blocks read as new brick)
+    // (a station's pale panel top and sides, tiled, read from above as a stack of crates: a dark steel top and greyer sides)
+    const capSteelM = new THREE.MeshStandardMaterial({ map: stationPanel, color: 0x7a8290, metalness: .35, roughness: .5 }), bulkSideM = D?.station && wallM.clone(); if (bulkSideM) bulkSideM.color = new THREE.Color(wallM.color).multiplyScalar(.72);
+    const bulkM = SM(0x2a2e36, { metalness: .4, roughness: .5 }), stripM = new THREE.MeshStandardMaterial({ color: 0x60c8ff, emissive: 0x40a8ff, emissiveIntensity: .7 });
+    const wasteM = !D && b.environment === 'wasteland' && new THREE.MeshStandardMaterial({ map: look.wall(), color: 0x8c8478, roughness: 1 }), grimeM = SM(0x4a4236, { roughness: 1 }), rebarM = SM(0x6a3a22, { roughness: .8, metalness: .3 });
+    const wasteWall = (c, r) => { const o = new THREE.Group();
+      for (let i = 0; i < 3; i++) { const h = .6 + r(4 + i) * .3, x = -.335 + i * .335;
+        const m = new THREE.Mesh(new THREE.BoxGeometry(.335, h, 1), wasteM); m.position.set(x, h / 2, 0); const uv = m.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * .5, uv.getY(k) * h / 2); o.add(m);
+        const chip = new THREE.Mesh(new THREE.BoxGeometry(.2, .14, .5), wasteM); chip.position.set(x + (r(8 + i) - .5) * .1, h + .02, (r(11 + i) - .5) * .4); chip.rotation.set(0, 0, (r(14 + i) - .5) * .9); o.add(chip);
+        if (r(17 + i) < .6) for (let k = 0; k < 2; k++) { const rb = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .3, 4), rebarM); rb.position.set(x + (k - .5) * .14, h + .12, (r(20 + i + k) - .5) * .6); rb.rotation.z = (r(23 + i + k) - .5) * .7; o.add(rb); } }
+      const grime = new THREE.Mesh(new THREE.BoxGeometry(1.015, .16, 1.015), grimeM); grime.position.y = .08; o.add(grime);
+      stand(o, c); return true; };
     for (const c of b.cells) { if (c.outside) continue; const r = (k) => hash(c.x, c.y, k), rnd = (() => { let k = 0; return () => r(++k); })();
       const wallish = c.terrain === 'wall' || (c.solid && c.terrain !== 'mountain' && c.terrain !== 'water');
       // inside a dungeon or a building, or in town: the place's own furniture and fittings as the cover
@@ -396,6 +426,8 @@ export async function mountBoard3d(host, opts = {}) {
       if (cover && c.terrain === 'ruin' && named(c, cover.heavy, r, .85)) continue;
       if (cover && c.terrain === 'mountain' && named(c, cover.solid, r, .72)) continue;
       if (town && (wallish || (c.terrain === 'mountain' && c.solid))) { house(c, r, true); continue; }
+      if (basaltM && volcanic(c, r, rnd, wallish)) continue;
+      if (wasteM && wallish && wasteWall(c, r)) continue;
       if (c.terrain === 'forest') {
         if (look.growth === 'tree' || look.growth === 'pine') {
           // a copse round the back and sides of the square: the fighter stands in among the trees, in front of them
@@ -421,12 +453,16 @@ export async function mountBoard3d(host, opts = {}) {
       } else if ((D?.cave || b.environment === 'cave') && wallish) {
         const o = new THREE.Group(); lump(.52, rockM, o, 0, .3, 0, rnd, 1.4); stand(o, c);
       } else if (wallish) {
-        const h = look.indoor ? .75 : .85, o = new THREE.Mesh(new THREE.BoxGeometry(1, h, 1), wallM); const uv = o.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * .5, uv.getY(k) * h / 2);
+        const h = look.indoor ? .75 : .85, o = new THREE.Mesh(new THREE.BoxGeometry(1, h, 1), D?.station ? bulkSideM : wallM); const uv = o.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * .5, uv.getY(k) * h / 2);
         o.position.y = h / 2;
         // inside a built dungeon a pale cap marks the wall's top from the floor round it
         { const w = new THREE.Group(); w.add(o);
           if (b.environment === 'mansion') { const wain = new THREE.Mesh(new THREE.BoxGeometry(1.015, h * .38, 1.015), beamM); wain.position.y = h * .19; w.add(wain); const rail = new THREE.Mesh(new THREE.BoxGeometry(1.03, .035, 1.03), beamM); rail.position.y = h * .38; w.add(rail); }
-          const cap = new THREE.Mesh(new THREE.BoxGeometry(1.02, .08, 1.02), b.environment === 'mansion' ? capWoodM : topM); cap.position.y = h + .04; w.add(cap); stand(w, c); }
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(1.02, .08, 1.02), b.environment === 'mansion' ? capWoodM : D?.station ? capSteelM : topM); cap.position.y = h + .04; w.add(cap);
+          // a station's wall block is a bulkhead: a dark kick plate and a lit strip, so a run of them stops reading as stacked crates
+          if (D?.station) { const kick = new THREE.Mesh(new THREE.BoxGeometry(1.012, .14, 1.012), bulkM); kick.position.y = .07; w.add(kick);
+            const strip = new THREE.Mesh(new THREE.BoxGeometry(1.014, .03, 1.014), stripM); strip.position.y = h * .66; strip.castShadow = false; w.add(strip); }
+          stand(w, c); }
       } else if (c.terrain === 'ruin') {
         // a small broken fort: low walls along the back and the sides (the front left open to the camera), each
         // broken into stretches of different heights with a gap or two, and rubble fallen in the corners

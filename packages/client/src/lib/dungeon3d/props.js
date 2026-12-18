@@ -101,12 +101,31 @@ function tank(g, c, h = 1.3, r = .3, glow) {
 /** Builders per set: index = prop slot (0..7; 5 is always the way out). */
 /** Props a fight's board stands on its squares beside the set's own eight (board3d SET_COVER names them): what a
  *  square of solid cover is in a place whose own props are all low (a sewer's brick pier, not a marble column). */
+// stone_smooth is a warm brown; these channel weights turn it a cool grey stone (the crypt's tombs read as wood)
+const grey = (k) => new THREE.Color(1.05 * k, 1.33 * k, 1.66 * k);
 export const SET_BOARD_PROPS = {
   dungeon_sewer: {
     pier: (g, r, c) => { const brick = c.look.wallMat; mesh(new THREE.BoxGeometry(.7, 1.3, .7), brick, g, 0, .65, 0);
       mesh(new THREE.BoxGeometry(.8, .1, .8), plain(0x4a4c44, { rough: .9 }), g, 0, 1.35, 0);
       const slime = mesh(new THREE.BoxGeometry(.72, .18, .72), mat({ color: 0x3a4a22, roughness: .3 }), g, 0, .09, 0); slime.castShadow = false;
       return { w: .7, d: .7 }; },
+  },
+  // a crypt's tomb is a carved stone sarcophagus with a knight lying on the lid (the town church's chest-tomb read as
+  // a brown wooden box), and its pillars are the crypt's own dark masonry, not a white marble column glaring unlit
+  dungeon_crypt: {
+    sarc: (g) => { const st = M('stone_smooth', { color: grey(1) }), dk = M('stone_smooth', { color: grey(.62) });
+      mesh(new THREE.BoxGeometry(.86, .1, 1.5), dk, g, 0, .05, 0); mesh(new THREE.BoxGeometry(.74, .44, 1.36), st, g, 0, .32, 0);
+      for (const z of [-.3, .3]) mesh(new THREE.BoxGeometry(.76, .2, .03), dk, g, 0, .32, z * 2.2);   // carved panels
+      for (const x of [-.375, .375]) for (const z of [-.42, 0, .42]) mesh(new THREE.BoxGeometry(.02, .26, .3), dk, g, x, .32, z);
+      mesh(new THREE.BoxGeometry(.82, .1, 1.44), st, g, 0, .59, 0);
+      // the effigy: body, folded hands, head on a cushion, a sword down the middle
+      mesh(new THREE.BoxGeometry(.3, .1, .82), st, g, 0, .69, .08); mesh(new THREE.BoxGeometry(.32, .06, .18), st, g, 0, .66, -.48);
+      mesh(new THREE.SphereGeometry(.09, 8, 6), st, g, 0, .73, -.46); mesh(new THREE.BoxGeometry(.04, .03, .7), dk, g, 0, .755, .12);
+      return { w: .86, d: 1.5 }; },
+    pillar: (g, r, c) => { const s = c.look.wallMat, cap = M('stone_smooth', { color: grey(.8) });
+      mesh(new THREE.BoxGeometry(.66, .16, .66), cap, g, 0, .08, 0); mesh(new THREE.BoxGeometry(.5, 1.5, .5), s, g, 0, .9, 0); mesh(new THREE.BoxGeometry(.66, .14, .66), cap, g, 0, 1.69, 0);
+      if (r() < .5) mesh(new THREE.BoxGeometry(.22, .14, .18), cap, g, .3, .07, .28).rotation.y = .5;   // a chip fallen at its foot
+      return { w: .66, d: .66 }; },
   },
 };
 
