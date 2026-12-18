@@ -314,7 +314,12 @@ export function makeKit(name, h) {
       box(.7, .06, .18, lac(), 0, .56, 0, g); for (let i = 0; i < 6; i++) box(.68, .004, .004, pl(0xe8dcc0), 0, .6, -.06 + i * .024, g); return g; },
     candlestand: () => { const g = new THREE.Group(); cyl(.12, .14, .04, dk(), 0, .02, 0, g); cyl(.02, .02, 1.2, dk(), 0, .6, 0, g);   // a paper lantern on a stand
       const l = new THREE.Mesh(new THREE.SphereGeometry(.17, 12, 8), glowM(0xffb070, 1.3)); l.scale.y = 1.2; l.position.y = 1.35; g.add(l); cyl(.08, .08, .03, dk(), 0, 1.56, 0, g); cyl(.08, .08, .03, dk(), 0, 1.14, 0, g); lampAt(g, 0, 1.35, 0); return g; },
-    hearth: (w, d) => E.stove(w, d), hoodhearth: (w, d) => E.stove(w, d), fireplace: (w, d) => E.stove(w, d),
+    hearth: (w, d) => E.stove(w, d), hoodhearth: (w, d) => E.stove(w, d),
+    fireplace: () => { const g = new THREE.Group(), br = pl(0x6a5030, { metal: .6, rough: .45 });   // a chamber is warmed by a bronze brazier, not a cooking stove (QC layouts r1)
+      for (let k = 0; k < 3; k++) { const a = k * 2.094, l = cyl(.025, .025, .5, br, Math.cos(a) * .18, .25, Math.sin(a) * .18, g, 6); l.rotation.z = Math.cos(a) * .2; l.rotation.x = -Math.sin(a) * .2; }
+      cyl(.3, .18, .18, br, 0, .56, 0, g, 16); const e = cyl(.26, .26, .03, glowM(0xff6a20, 2.2), 0, .64, 0, g, 16); e.castShadow = false; flame(g, 0, .66, 0, .4); g.userData.fire = [0, .7, 0]; return g; },
+    stack: (w, d) => { const g = new THREE.Group(), brick = pl(0x6e6a64, { rough: .9 });   // the flue from the stove below: a grey-brick column with a timber collar (was a shoji-papered block, read as a tile stove)
+      box(w * .7, 2.05, d * .7, brick, 0, .3 + (2.05) / 2, -d * .15, g); box(w * .8, .12, d * .8, pl(0x5e4230, { rough: .8 }), 0, 1.0, -d * .15, g); return g; },
     stove: (w, d) => { const g = new THREE.Group(), z = -d * .1, clay = pl(0xb8a088, { rough: .95 });   // a brick-and-clay stove with a wok and a steamer
       box(w * .9, .8, d * .6, clay, 0, .4, z, g); box(w * .94, .06, d * .64, pl(0x6a5a4a, { rough: .9 }), 0, .82, z, g);
       const wok = new THREE.Mesh(new THREE.SphereGeometry(.26, 12, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), pl(0x2a2a2c, { metal: .6, rough: .4 })); wok.position.set(-w * .2, .92, z); g.add(wok);

@@ -120,6 +120,7 @@ const MODERN_NAMES = {
   modern: { hall: 'Living room', kitchen: 'Kitchen', chamber: 'Bedroom', great: 'Main bedroom', garret: 'Attic room', loft: 'Attic', shop: 'Shop', workshop: 'Workshop', counting: 'Study', parlour: 'Lounge', goods: 'Stockroom', passage: 'Hallway', lobby: 'Landing', service: 'Utility room', buttery: 'Utility room', pantry: 'Pantry', closet: 'Bathroom', cellar: 'Basement' },
   cyber: { hall: 'Living unit', kitchen: 'Kitchenette', chamber: 'Sleep cell', great: 'Main bedroom', garret: 'Loft unit', loft: 'Loft', shop: 'Storefront', workshop: 'Workshop', counting: 'Office', parlour: 'Den', goods: 'Stockroom', passage: 'Corridor', lobby: 'Landing', service: 'Utility', buttery: 'Utility', pantry: 'Storage', closet: 'Washroom', cellar: 'Sublevel' },
   space: { hall: 'Common room', kitchen: 'Galley', chamber: 'Bunk room', great: 'Main quarters', garret: 'Upper bunk room', loft: 'Crawlspace', shop: 'Counter', workshop: 'Workbay', counting: 'Office', parlour: 'Lounge', goods: 'Hold', passage: 'Corridor', lobby: 'Landing', service: 'Utility', buttery: 'Utility', pantry: 'Stores', closet: 'Hygiene cell', cellar: 'Lower deck' },
+  eastern: { hall: 'Main hall', kitchen: 'Kitchen', chamber: 'Bedchamber', great: "Master's chamber", garret: 'Upper room', loft: 'Loft', shop: 'Shop front', workshop: 'Workshop', counting: 'Study', parlour: 'Sitting room', goods: 'Storeroom', passage: 'Passage', lobby: 'Landing', service: 'Scullery', buttery: 'Wine store', pantry: 'Larder', closet: 'Washroom', cellar: 'Cellar' },
   scrap: { hall: 'Main room', kitchen: 'Cookroom', chamber: 'Sleeping room', great: 'Back room', garret: 'Roof room', loft: 'Roof space', shop: 'Trade counter', workshop: 'Workshop', counting: 'Lockup', parlour: 'Side room', goods: 'Stash', passage: 'Passage', lobby: 'Landing', service: 'Wash room', buttery: 'Water store', pantry: 'Food store', closet: 'Wash room', cellar: 'Bunker' },
 };
 // the rooms of a modern setting's inns, halls, schools and hospitals, by the planners' room types (the plan stays
@@ -144,7 +145,7 @@ const EASTERN_NAMES = { tower: 'Bell pavilion', nave: 'Main hall', chancel: 'Alt
   wardenlodging: "Overseer's house", assay: 'Assay room', counting: 'Counting room', shop: 'Shop', workshop: 'Workshop', goods: 'Storeroom', garret: 'Attic', loft: 'Loft', kitchen: 'Kitchen', pantry: 'Pantry' };
 /** A modern setting's names for a plan's rooms (fork, interiors per setting): homes keep their own; an inn's hall is its bar. */
 export function kitRoomNames(kit, pl) {
-  if (kit === 'eastern' && pl) return pl.kind === 'temple' || pl.kind === 'yamen' ? pl.roomNames : { ...(pl.roomNames || {}), ...EASTERN_NAMES };
+  if (kit === 'eastern' && pl) return pl.kind === 'temple' || pl.kind === 'yamen' || pl.roomNames === MODERN_NAMES.eastern ? pl.roomNames : { ...(pl.roomNames || {}), ...EASTERN_NAMES };
   if (!MODERN_KITS.has(kit) || !pl) return pl?.roomNames;
   const inn = pl.H?.inn || pl.H?.ale;
   if (pl.roomNames === MODERN_NAMES[kit]) return pl.roomNames;
@@ -313,7 +314,7 @@ export function cellarSteps(H, opt = {}) {
 
 export function planInterior(H, opt = {}) {
   const tier = opt.tier || tierOf(H); if (!tier) return null;
-  const modern = MODERN_KITS.has(opt.kit) && !H.inn && !H.ale;
+  const modern = (MODERN_KITS.has(opt.kit) || opt.kit === 'eastern') && !H.inn && !H.ale;   // an eastern home takes the same room programme (QC layouts r1: beds in kitchens and shops), its own names and trades
   const modernProg = modern && !opt.oldProg;   // (the medieval room plan, still with modern sleeping, where a modern one finds no fit)
   // (a setting's own seed: the same house in another kit is not the same plan reskinned)
   const W = H.W, D = H.D, Wi = 3 * W + 1, Di = 3 * D + 1, st0 = Math.max(1, H.st), seed = (opt.seed || 1) * 131 + H.id * 7919 + 17 + (modern ? 101 * [...opt.kit].reduce((a, c) => a + c.charCodeAt(0), 0) : 0);
@@ -336,7 +337,7 @@ export function planInterior(H, opt = {}) {
   // the trade: artisans with a shop or in the craft quarter work one; merchants with a shop sell one line of goods
   // a modern street's shops and workshops are the trades that still keep a shop: bakery, tailor, furniture maker, cobbler;
   // grocery, pharmacy, clothes, hardware, wine (no forge, cooperage or dye vats behind a modern shopfront)
-  const ARTS = modern ? ['baker', 'tailor', 'carpenter', 'shoemaker'] : ART_TRADES, MERS = modern ? ['grocer', 'apothecary', 'draper', 'ironmonger', 'vintner'] : MER_TRADES;
+  const ARTS = modern && opt.kit !== 'eastern' ? ['baker', 'tailor', 'carpenter', 'shoemaker'] : ART_TRADES, MERS = modern && opt.kit !== 'eastern' ? ['grocer', 'apothecary', 'draper', 'ironmonger', 'vintner'] : MER_TRADES;
   const rt = rngOf(seed + 3), trade = H.inn ? 'inn' : H.ale ? 'alehouse' : opt.trade || (tier === 'artisan' && (H.shop || craft) ? ARTS[Math.floor(rt() * ARTS.length)] : (tier === 'merchant' || tier === 'patrician') && H.shop ? MERS[Math.floor(rt() * MERS.length)] : null);
   const workT = tier === 'artisan' ? (trade ? TRADE[trade].room || null : null) : H.shop ? 'shop' : null;
   const ctx = { Wi, Di, st, shop: !!H.shop, craft, pass, passSide, passW, loft, front: workT, inn: !!H.inn, ale: !!H.ale, ware: H.dist === 'ware' && !H.shop && !H.inn && !H.ale && tierOf(H) === 'merchant', modern: modernProg };
