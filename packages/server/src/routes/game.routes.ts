@@ -146,6 +146,15 @@ import {
   worldRecipes,
   worldTownJobs,
   worldSeenMark,
+  worldSupplies,
+  worldSupplyState,
+  worldSupplyTick,
+  worldSupplyStandingVehicles,
+  worldSupplyFeeds,
+  worldSightRadius,
+  type WorldSupply,
+  type WorldSupplyOccasion,
+  type WorldSupplyOutcome,
   worldSeenBits,
   worldCellPoints,
   WORLD_SEEN_RADIUS,
@@ -12509,7 +12518,18 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       time: formatGameTime(time),
     });
     await passGameInventoryTime(app.db, chatId, minutes);
-    return { map, walk, path, minutes, time, formatted: formatGameTime(time) };
+    // Supplies: caves, mines and dungeons are dark (light by the hour); every map is time away from a town.
+    const chatNow = await chats.getById(chatId);
+    const metaNow = chatNow ? parseMeta(chatNow.metadata) : null;
+    const worldNow = chatNow?.mode === "game" && metaNow ? await loadGameWorld(app.db, chatId, metaNow) : null;
+    const supplied =
+      worldNow && metaNow
+        ? await overworldUseSupplies(chatId, metaNow, worldNow, {
+            awayMinutes: minutes,
+            darkMinutes: /^(cave|dungeon|mine)/.test(map.set) ? minutes : 0,
+          })
+        : null;
+    return { map, walk, path, minutes, time, formatted: formatGameTime(time), supplies: supplied?.lines ?? [] };
   });
 
   // POST /game/:chatId/map/leave: the party leaves by the way out it stands on; the next turn says so.
@@ -13139,10 +13159,34 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         // Waystones the party touched (fork, waystones.ts): the stones themselves come from the world.
         waystones: ((meta.gameWaystones as string[] | undefined) ?? []).slice(-200),
         // Fast travel only by what the party can take (fork): the kit's way ids open to it.
-        ...(() => {
-          const means = overworldMeans(world, meta);
-          return means ? { means: [...means.ways] } : {};
-        })(),
+        ...(await (async () => {
+          const supplies = await overworldSupplyList(req.params.chatId, meta, world);
+          const means = overworldMeans(world, meta, supplies);
+          // Supplies (supplies.ts): what the party holds of each, and which have run short.
+          const held = overworldHeld(normalizeGameInventoryStacks(meta.gameInventory));
+          const state = worldSupplyState(meta.gameSupplies);
+          return {
+            ...(means ? { means: [...means.ways] } : {}),
+            // a vehicle's upkeep only for a vehicle the party has
+            supplies: supplies
+              .filter(
+                (supply) =>
+                  supply.per !== "vehicle" ||
+                  normalizeGameInventoryStacks(meta.gameInventory).some((stack) =>
+                    worldSupplyFeeds(supply, stack.name),
+                  ),
+              )
+              .map((supply) => ({
+                id: supply.id,
+                label: supply.label,
+                use: supply.use,
+                names: supply.names,
+                held: supply.names.reduce((sum, name) => sum + held(name), 0),
+                short: state.short[supply.id] ?? 0,
+              })),
+            sight: await overworldSight(req.params.chatId, meta, world),
+          };
+        })()),
         // Exploration: the land seen, with the party's own surroundings (a game from before it was kept).
         seen: (() => {
           const spot = at ?? (here ? world.world.places.find((each) => each.id === here)?.at : undefined);
@@ -13204,7 +13248,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     if (locks.has(to)) return reply.status(400).send({ error: "That place is closed to the party for now." });
     // Only by what the party can take (fork, the owner 2026-12-18): a ship for a sea lane, a flying sword
     // over the peaks; a waystone (or the story) takes it anywhere else.
-    const means = overworldMeans(world, meta);
+    const means = overworldMeans(world, meta, await overworldSupplyList(chatId, meta, world));
     const route = here ? worldTrip(world, here, to, means) : null;
     if (!route) {
       const open = here && means ? worldTrip(world, here, to) : null;
@@ -13242,7 +13286,17 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       time: formatGameTime(time),
     });
     await passGameInventoryTime(app.db, chatId, Math.round(route.days * 24 * 60));
-    return { walk: walked, route, time, formatted: formatGameTime(time) };
+    // Supplies (supplies.ts): food for the days on the road, a vehicle's upkeep for the cells it went.
+    const routeCells = route.legs.flatMap((leg) => leg.path ?? []);
+    const supplied = await overworldUseSupplies(chatId, meta, world, {
+      awayMinutes: Math.round(route.days * 24 * 60),
+      habitatShare: overworldHabitatShare(world, routeCells),
+      vehicleCells: route.legs.map((leg) => ({
+        means: `${leg.way.replace(/[_-]/g, " ")} ${(world.kit.travel.find((way) => way.id === leg.way)?.needs ?? []).join(" ")}`,
+        cells: (leg.path ?? []).length,
+      })),
+    });
+    return { walk: walked, route, time, formatted: formatGameTime(time), supplies: supplied?.lines ?? [] };
   });
 
   // ── GET /game/:chatId/overworld/meeting ──
@@ -13296,6 +13350,8 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const steps = worldRoamSteps(world, path[0]!, path.slice(1));
     if ("error" in steps) return reply.status(400).send({ error: steps.error });
     const roamId = randomUUID();
+    // Light sets how far the party sees (supplies.ts): at night, without light (or short of it), half as far.
+    const sight = await overworldSight(chatId, meta, world);
     const replies = (await gameRepliesBefore(app.db, chatId)).all;
     const spawns = regionSpawnGame(world, meta, replies);
     // A ruleset game meets the land's creatures from its own bestiary.
@@ -13308,9 +13364,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           setting: spawns.setting,
           difficulty: spawns.difficulty,
           partySize: Math.max(1, spawns.partyLevels.length || 1),
+          odds: sight < WORLD_SEEN_RADIUS ? 1.5 : 1,
         })
       : rulesetSpawns
-        ? rulesetRoamEncounter(rulesetSpawns, roamId, steps.cells)
+        ? rulesetRoamEncounter(rulesetSpawns, roamId, steps.cells, sight < WORLD_SEEN_RADIUS ? 1.5 : 1)
         : null;
     // Met on the way: the party stops in the cell where it met them, the time taken to there.
     const width = world.world.width;
@@ -13352,10 +13409,13 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       const seenStored =
         (fresh.gameSeen as string | undefined) ??
         worldSeenMark(undefined, width, world.world.height, [stood], WORLD_SEEN_RADIUS + 1.5);
-      const seenNow = worldSeenMark(seenStored, width, world.world.height, [
-        ...worldCellPoints(steps.cells, width),
-        at,
-      ]);
+      const seenNow = worldSeenMark(
+        seenStored,
+        width,
+        world.world.height,
+        [...worldCellPoints(steps.cells, width), at],
+        sight,
+      );
       const seenBits = worldSeenBits(seenNow, width, world.world.height);
       const seenBefore = worldSeenBits(seenStored, width, world.world.height);
       const discovered = (fresh.gameDiscovered as string[] | undefined) ?? [];
@@ -13392,7 +13452,15 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     if (!updated || !roamed || !time) return reply.status(404).send({ error: "Chat not found" });
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, { time: formatGameTime(time) });
     await passGameInventoryTime(app.db, chatId, Math.round(days * 24 * 60));
+    // Supplies: food for the time out, light for the hours of it that fell in the night.
+    const roamMinutes = Math.round(days * 24 * 60);
+    const supplied = await overworldUseSupplies(chatId, meta, world, {
+      awayMinutes: roamMinutes,
+      darkMinutes: overworldNightMinutes((meta.gameTime as GameTime) ?? createInitialTime(), roamMinutes),
+      habitatShare: overworldHabitatShare(world, steps.cells),
+    });
     return {
+      supplies: supplied?.lines ?? [],
       walk: roamed,
       at: roamed.at,
       met: !!met,
@@ -13440,6 +13508,12 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       const perCell = Math.max(1 / 8, WORLD_DAYS_PER_CELL[world.kit.scale] ?? 1 / 4);
       const of = Math.max(1, Math.round(WORLD_CAMP_HOURS / 24 / perCell));
       const cells = Array.from({ length: of }, () => cell);
+      // A camp with no light through the night is found more easily (supplies.ts).
+      const campSupplies = await overworldSupplyList(chatId, meta, world);
+      const campHeld = overworldHeld(normalizeGameInventoryStacks(meta.gameInventory));
+      const campLight = campSupplies.filter((supply) => supply.use === "dark");
+      const campOdds =
+        campLight.length && !campLight.some((supply) => supply.names.some((name) => campHeld(name) > 0)) ? 1.5 : 1;
       const replies = (await gameRepliesBefore(app.db, chatId)).all;
       const spawns = regionSpawnGame(world, meta, replies);
       const rulesetSpawns = spawns ? null : await rulesetSpawnGame(world, meta, replies);
@@ -13451,9 +13525,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
             setting: spawns.setting,
             difficulty: spawns.difficulty,
             partySize: Math.max(1, spawns.partyLevels.length || 1),
+            odds: campOdds,
           })
         : rulesetSpawns
-          ? rulesetRoamEncounter(rulesetSpawns, campId, cells)
+          ? rulesetRoamEncounter(rulesetSpawns, campId, cells, campOdds)
           : null;
       if (met) {
         ambush = { step: met.step, of, at: { x: cell % width, y: Math.floor(cell / width) } };
@@ -13532,7 +13607,31 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     if (!time) return reply.status(500).send({ error: "Nothing was done." });
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, { time: formatGameTime(time) });
     await passGameInventoryTime(app.db, chatId, minutes);
-    return { line, time, formatted: formatGameTime(time), inventory: committed.stacks, met: !!ambush };
+    // Supplies: food for the hours out, light for the night's dark, a tent for the rest (a craft is short).
+    const supplied =
+      body.kind === "camp"
+        ? await overworldUseSupplies(chatId, meta, world, {
+            awayMinutes: minutes,
+            darkMinutes: overworldNightMinutes((meta.gameTime as GameTime) ?? createInitialTime(), minutes),
+            rest: !ambush,
+            habitatShare: overworldHabitatShare(world, [Math.round(stood.y) * world.world.width + Math.round(stood.x)]),
+          })
+        : null;
+    const restLine =
+      supplied?.rest === "none"
+        ? "nothing restored: the party went hungry"
+        : supplied?.rest === "half"
+          ? "a poor night: only half restored"
+          : null;
+    return {
+      line: restLine ? `${line}; ${restLine}` : line,
+      time,
+      formatted: formatGameTime(time),
+      inventory: committed.stacks,
+      met: !!ambush,
+      ...(supplied?.rest ? { rest: supplied.rest } : {}),
+      supplies: supplied?.lines ?? [],
+    };
   }
 
   // Jobs (gather.ts): a gathering order handed in at the town that posted it, this week: the goods are taken and
@@ -13704,6 +13803,118 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   }
 
   /** The game's ruleset definition, where it has one that reads (for its gathering lines and recipes, 1.870). */
+  /** Minutes of a stretch from `start` that fall at night (21:00 to 05:00). */
+  function overworldNightMinutes(start: GameTime, minutes: number) {
+    let night = 0;
+    const from = gameTimeMinutes(start);
+    for (let m = 0; m < minutes; m += 30) {
+      const hour = Math.floor(((from + m) % 1440) / 60);
+      if (hour >= 21 || hour < 5) night += Math.min(30, minutes - m);
+    }
+    return night;
+  }
+
+  /** How far the party sees now (the fog of war's radius in map cells): light sets it at night. */
+  async function overworldSight(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    const time = (meta.gameTime as GameTime) ?? createInitialTime();
+    const dark = overworldNightMinutes(time, 1) > 0;
+    if (!dark) return WORLD_SEEN_RADIUS;
+    const supplies = await overworldSupplyList(chatId, meta, world);
+    const held = overworldHeld(normalizeGameInventoryStacks(meta.gameInventory));
+    const state = worldSupplyState(meta.gameSupplies);
+    const light = supplies.filter((supply) => supply.use === "dark");
+    const lit =
+      !light.length || light.some((supply) => !state.short[supply.id] && supply.names.some((name) => held(name) > 0));
+    return worldSightRadius(WORLD_SEEN_RADIUS, true, lit);
+  }
+
+  /** The supplies in force (supplies.ts): a ruleset's own (1.873) where it declares any, else the setting's. */
+  async function overworldSupplyList(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    const definition = await overworldRulesetDefinition(meta);
+    if (!definition?.items?.supplies?.length) return worldSupplies(world);
+    const book = await loadGameInventoryItemBook(app.db, { chatId }, "player");
+    return worldSupplies(world, definition, (ref) => book?.entries.find((entry) => entry.item === ref)?.name);
+  }
+
+  /** How many of an item name the bags hold, own name or nickname, any case. */
+  function overworldHeld(stacks: readonly GameInventoryStack[]) {
+    return (name: string) => {
+      const want = name.toLowerCase();
+      return stacks
+        .filter((stack) => stack.name.toLowerCase() === want || stack.nickname?.toLowerCase() === want)
+        .reduce((sum, stack) => sum + (stack.quantity ?? 1), 0);
+    };
+  }
+
+  /** The share of a path's cells (map cells) on any of these habitats ("all": every wild land). */
+  function overworldHabitatShare(world: GameWorld, cells: readonly number[]) {
+    return (habitats: string[] | "all") => {
+      if (!cells.length) return 0;
+      const width = world.world.width;
+      let hits = 0;
+      for (const cell of cells) {
+        const here = worldCellHabitats(world, { x: cell % width, y: Math.floor(cell / width) });
+        if (habitats === "all" ? !here.includes("urban") : here.some((one) => habitats.includes(one))) hits++;
+      }
+      return hits / cells.length;
+    };
+  }
+
+  /** Supplies used up on an occasion (fork, the owner 2026-12-18): taken from the bags, a first stock added the
+   *  first time, the count kept in `gameSupplies` and the lines added to the acts digest for the Game Master. */
+  async function overworldUseSupplies(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    at: Omit<WorldSupplyOccasion, "members" | "vehicles">,
+  ): Promise<{ rest?: "half" | "none"; lines: string[] } | null> {
+    const supplies = await overworldSupplyList(chatId, meta, world);
+    if (!supplies.length) return null;
+    const members = Math.max(1, Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 1);
+    const rules = await loadGameInventoryItemBook(app.db, { chatId }, "player");
+    let outcome: WorldSupplyOutcome | null = null;
+    await commitGameInventoryChange(app.db, chatId, (stacks, current) => {
+      const held = overworldHeld(stacks);
+      outcome = worldSupplyTick(supplies, worldSupplyState(current.gameSupplies), held, {
+        ...at,
+        members,
+        vehicles: stacks.map((stack) => stack.name),
+      });
+      const ops = [
+        ...outcome.add.map((each) => ({ op: "add" as const, name: each.name, count: each.count, log: true })),
+        ...outcome.take.map((each) => ({
+          op: "take" as const,
+          name: each.name,
+          count: each.count,
+          as: "used" as const,
+        })),
+      ];
+      const applied = ops.length
+        ? applyGameInventoryOps(stacks, ops, undefined, rules, rollDieSecurely)
+        : { stacks, journal: [] as ReturnType<typeof applyGameInventoryOps>["journal"] };
+      const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      const short = Object.keys(outcome.state.short).length > 0;
+      return {
+        stacks: applied.stacks,
+        journal: applied.journal,
+        value: null,
+        metadata: {
+          gameSupplies: outcome.state,
+          ...(outcome.lines.length
+            ? {
+                gameActsPending: {
+                  lines: [...pending.lines, ...outcome.lines].slice(-60),
+                  ...(pending.notable || short ? { notable: true } : {}),
+                },
+              }
+            : {}),
+        },
+      };
+    });
+    const done = outcome as WorldSupplyOutcome | null;
+    return done ? { ...(done.rest ? { rest: done.rest } : {}), lines: done.lines } : null;
+  }
+
   async function overworldRulesetDefinition(meta: Record<string, unknown>) {
     if (meta.gameRuleset == null) return null;
     const pinned = resolveGameRuleset(meta, await loadRulesetRegistry());
@@ -13722,11 +13933,14 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   }
 
   /** The ways the party can take, by what it carries (null: the kit gates none). */
-  function overworldMeans(world: GameWorld, meta: Record<string, unknown>) {
+  function overworldMeans(world: GameWorld, meta: Record<string, unknown>, supplies?: readonly WorldSupply[]) {
     const stacks = normalizeGameInventoryStacks(meta.gameInventory);
+    const names = stacks.flatMap((stack) => (stack.nickname ? [stack.name, stack.nickname] : [stack.name]));
+    // A vehicle with no fodder, fuel or charge left stands (supplies.ts): it opens no way.
+    const standing = worldSupplyStandingVehicles(supplies ?? worldSupplies(world), overworldHeld(stacks), names);
     return worldTravelMeans(
       world.kit,
-      stacks.flatMap((stack) => (stack.nickname ? [stack.name, stack.nickname] : [stack.name])),
+      names.filter((name) => !standing.has(name)),
     );
   }
 

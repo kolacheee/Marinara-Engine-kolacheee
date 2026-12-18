@@ -321,8 +321,9 @@ export function rulesetRoamEncounter(
   spawns: RulesetSpawnGame,
   roamId: string,
   cells: readonly number[],
+  odds = 1,
 ): { step: number; encounter: WorldRulesetEncounter } | null {
-  const meet = worldRoamMeet({ game: spawns.game, roamId, cells, difficulty: spawns.difficulty });
+  const meet = worldRoamMeet({ game: spawns.game, roamId, cells, difficulty: spawns.difficulty, odds });
   const encounter = meet && rulesetRoamFoes(spawns, roamId, meet.at);
   return meet && encounter ? { step: meet.step, encounter } : null;
 }

@@ -955,6 +955,23 @@ export function WorldOverworld({
               className="w-72 rounded-xl border border-white/15 bg-black/80 p-2 text-xs text-white/85 shadow-xl backdrop-blur-md"
               data-component="WorldOverworld.Craft"
             >
+              {(overworld?.supplies?.length ?? 0) > 0 && (
+                <div className="mb-2 flex flex-wrap gap-1" data-component="WorldOverworld.Supplies">
+                  {overworld!.supplies!.map((supply) => (
+                    <span
+                      key={supply.id}
+                      title={supply.names.join(", ")}
+                      className={`rounded border px-1.5 py-0.5 text-[0.65rem] ${
+                        supply.short > 0 || supply.held === 0
+                          ? "border-red-400/50 bg-red-900/40 text-red-100"
+                          : "border-white/15 bg-white/5 text-white/80"
+                      }`}
+                    >
+                      {supply.label} {supply.held}
+                    </span>
+                  ))}
+                </div>
+              )}
               <button
                 type="button"
                 disabled={craftMutation.isPending || roamHeld}

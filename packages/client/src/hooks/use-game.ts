@@ -1049,6 +1049,10 @@ export interface OverworldState {
   waystones?: string[];
   /** Fast travel only by what the party can take: the kit's way ids open to it (none: every way). */
   means?: string[];
+  /** Supplies (supplies.ts, fork): what the party holds of each and how many uses each has gone short. */
+  supplies?: Array<{ id: string; label: string; use: string; names: string[]; held: number; short: number }>;
+  /** How far the party sees now, in map cells (light sets it at night). */
+  sight?: number;
   /** Exploration: the land seen, six cells to a character (explore.ts; older servers: none, no fog). */
   seen?: string;
   /** Sites the story keeps closed until the Game Master opens them, shown sealed (older servers: none). */

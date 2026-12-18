@@ -501,3 +501,9 @@ export function worldRulesetGatherTable(
   }
   return undefined;
 }
+
+/** What a setting's camp recipe of this id makes, by name ("Torches", "Grilled fish"). */
+export function worldRecipeOutputName(game: GameWorld, id: string): string | undefined {
+  const family = worldKitArtFamily(game.kit) ?? "fantasy";
+  return (OUTPUTS[family] ?? OUTPUTS.fantasy!)[id];
+}

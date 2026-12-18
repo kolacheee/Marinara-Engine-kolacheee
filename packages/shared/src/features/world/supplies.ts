@@ -1,0 +1,402 @@
+// Supplies on the world map (fork; the owner 2026-12-18): what the party carries and uses up out on the land.
+// Food and water each day away from a settlement (twice as fast in deserts and wastelands), light for each
+// stretch in the dark (a dungeon, a cave, a night's roam), a tent for a full rest in the wild, and a vehicle's
+// fodder, fuel or charge by the distance it goes. A ruleset's own `items.supplies` (upstream Capability API 1.873)
+// replace the setting's; Marinara RPG games and games without a ruleset use the setting's, named per setting.
+// Running out: rests restore nothing or half, the party sees less far and is set upon more often, a vehicle
+// stands. Resolved from data with no model call; what happened goes to the Game Master in the acts digest.
+
+import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
+import type { RulesetSupplyOut } from "../rulesets/supplies.js";
+import { worldKitArtFamily } from "./art-family.js";
+import type { GameWorld } from "./game-world.js";
+import { worldRecipeOutputName } from "./gather.js";
+
+export type WorldSupplyUse = "day" | "rest" | "dark" | "distance";
+
+export interface WorldSupply {
+  id: string;
+  label: string;
+  /** Item names that count as it, one each, in the order they are used. */
+  names: string[];
+  use: WorldSupplyUse;
+  per: "member" | "party" | "vehicle";
+  count: number;
+  /** dark: hours one use lasts; distance: map cells. */
+  every: number;
+  kept?: boolean;
+  /** Habitats (the world map's land names) where it goes `times` as fast; `all` for every wild land. */
+  harsh?: { habitats: string[] | "all"; times: number };
+  vehicles?: string[];
+  out: { effects: RulesetSupplyOut[]; condition?: string; after: number };
+  /** What the party starts with, per member (per party or vehicle by `per`), the first time supplies count. */
+  start: number;
+}
+
+/** Per setting family: [provisions, light, tent, [upkeep label, item, vehicle words, cells per use]...]. */
+const FAMILY: Record<
+  string,
+  { food: string; light: string; tent: string; upkeep: Array<[string, string, string[], number]>; starving: string }
+> = {
+  fantasy: {
+    food: "Trail rations",
+    light: "Lamp oil",
+    tent: "Canvas tent",
+    upkeep: [["Fodder", "Fodder sacks", ["horse", "horses", "wagon", "cart", "carriage", "mount", "coach"], 6]],
+    starving: "Starving",
+  },
+  wuxia: {
+    food: "Dried rations",
+    light: "Lantern candles",
+    tent: "Travel tent",
+    upkeep: [["Fodder", "Fodder bundles", ["horse", "horses", "mule", "cart", "carriage", "mount"], 6]],
+    starving: "Starving",
+  },
+  modern: {
+    food: "Canned food",
+    light: "Batteries",
+    tent: "Camping tent",
+    upkeep: [["Fuel", "Fuel cans", ["car", "motorbike", "truck", "jeep", "van", "motorcycle"], 8]],
+    starving: "Starving",
+  },
+  jazz_age: {
+    food: "Tinned provisions",
+    light: "Lamp oil",
+    tent: "Canvas tent",
+    upkeep: [
+      ["Fuel", "Petrol cans", ["motorcar", "car", "airplane", "aeroplane", "truck"], 8],
+      ["Fodder", "Fodder sacks", ["horse", "horses", "wagon", "carriage"], 6],
+    ],
+    starving: "Starving",
+  },
+  wasteland: {
+    food: "Scavenged tins",
+    light: "Lamp fuel",
+    tent: "Tarp shelter",
+    upkeep: [["Fuel", "Fuel cans", ["car", "truck", "bike", "motorbike", "buggy", "rig", "jeep"], 6]],
+    starving: "Starving",
+  },
+  scifi: {
+    food: "Ration packs",
+    light: "Power cells",
+    tent: "Shelter pod",
+    upkeep: [
+      ["Charge", "Fuel cells", ["ship", "shuttle", "freighter", "aerodyne", "skiff", "hover", "rover"], 10],
+      ["Charge", "Battery packs", ["motorbike", "bike", "car"], 8],
+    ],
+    starving: "Starving",
+  },
+};
+
+/** The supplies in force: a ruleset's own where it declares any, else the setting's. */
+export function worldSupplies(
+  game: GameWorld,
+  definition?: RulesetDefinition | null,
+  nameOf?: (ref: string) => string | undefined,
+): WorldSupply[] {
+  const declared = definition?.items?.supplies;
+  if (declared?.length) {
+    const name = (ref: string) => nameOf?.(ref) ?? ref.split("/")[1]!.replace(/-/g, " ");
+    return declared.map((supply) => ({
+      id: supply.id,
+      label: supply.label ?? supply.id.replace(/_/g, " "),
+      names: supply.items.map(name),
+      use: supply.use,
+      per: supply.per,
+      count: supply.count,
+      every: supply.every ?? 1,
+      ...(supply.kept ? { kept: true } : {}),
+      ...(supply.harsh ? { harsh: { habitats: [...supply.harsh.habitats], times: supply.harsh.times } } : {}),
+      ...(supply.vehicles ? { vehicles: [...supply.vehicles] } : {}),
+      out: {
+        effects: [...supply.out.effects],
+        ...(supply.out.condition ? { condition: supply.out.condition } : {}),
+        after: supply.out.after,
+      },
+      start: 0,
+    }));
+  }
+  const family = worldKitArtFamily(game.kit) ?? "fantasy";
+  const f = FAMILY[family] ?? FAMILY.fantasy!;
+  const cooked = worldRecipeOutputName(game, "cook");
+  const torch = worldRecipeOutputName(game, "torch");
+  return [
+    {
+      id: "provisions",
+      label: "Provisions",
+      names: [...(cooked ? [cooked] : []), f.food],
+      use: "day",
+      per: "member",
+      count: 1,
+      every: 1,
+      harsh: { habitats: family === "wasteland" ? "all" : ["desert"], times: 2 },
+      out: { effects: ["no-recovery"], condition: f.starving, after: 2 },
+      start: 4,
+    },
+    {
+      id: "light",
+      label: "Light",
+      names: [...(torch ? [torch] : []), f.light],
+      use: "dark",
+      per: "party",
+      count: 1,
+      every: 3,
+      out: { effects: ["short-sight", "more-ambush"], after: 0 },
+      start: 8,
+    },
+    {
+      id: "tent",
+      label: "Tent",
+      names: [f.tent],
+      use: "rest",
+      per: "party",
+      count: 1,
+      every: 1,
+      kept: true,
+      out: { effects: ["half-rest"], after: 0 },
+      start: 1,
+    },
+    ...f.upkeep.map(([label, item, vehicles, every], index): WorldSupply => ({
+      id: index ? `upkeep_${index}` : "upkeep",
+      label,
+      names: [item],
+      use: "distance",
+      per: "vehicle",
+      count: 1,
+      every,
+      vehicles,
+      out: { effects: ["no-travel"], after: 0 },
+      start: 3,
+    })),
+  ];
+}
+
+/** The count of supplies kept in metadata (`gameSupplies`): minutes away and in the dark not yet used up, cells a
+ *  vehicle supply went, and how many uses each supply has gone short in a row. */
+export interface WorldSupplyState {
+  started?: boolean;
+  away: number;
+  dark: number;
+  cells: Record<string, number>;
+  short: Record<string, number>;
+}
+
+export function worldSupplyState(stored: unknown): WorldSupplyState {
+  const s = (stored && typeof stored === "object" ? stored : {}) as Partial<WorldSupplyState>;
+  return {
+    ...(s.started ? { started: true } : {}),
+    away: Number(s.away) || 0,
+    dark: Number(s.dark) || 0,
+    cells: { ...(s.cells ?? {}) },
+    short: { ...(s.short ?? {}) },
+  };
+}
+
+/** Whether a vehicle supply feeds a means (an item or a way name), by a whole word. */
+export function worldSupplyFeeds(supply: WorldSupply, means: string): boolean {
+  const words = new Set(
+    means
+      .toLowerCase()
+      .split(/[^a-z-]+/)
+      .filter(Boolean),
+  );
+  return (supply.vehicles ?? []).some((word) => words.has(word));
+}
+
+export interface WorldSupplyOccasion {
+  /** Party members it is counted for. */
+  members: number;
+  /** Minutes spent away from a settlement (walking, roaming, camping, a waystone's step). */
+  awayMinutes?: number;
+  /** Minutes in the dark. */
+  darkMinutes?: number;
+  /** A rest taken out on the land. */
+  rest?: boolean;
+  /** Map cells a vehicle went, by the vehicle (its means' name). */
+  vehicleCells?: Array<{ means: string; cells: number }>;
+  /** The share (0..1) of the way that lay on each habitat, for harsh supplies. */
+  habitatShare?: (habitats: string[] | "all") => number;
+  /** Vehicles the party owns, by item name (for a first grant of their upkeep). */
+  vehicles?: string[];
+}
+
+export interface WorldSupplyOutcome {
+  state: WorldSupplyState;
+  take: Array<{ name: string; count: number }>;
+  add: Array<{ name: string; count: number }>;
+  lines: string[];
+  /** Effects in force after this occasion. */
+  effects: RulesetSupplyOut[];
+  conditions: string[];
+  /** A rest out without its kept supply: what it gives instead. */
+  rest?: "half" | "none";
+}
+
+const EFFECT_WORDS: Record<RulesetSupplyOut, string> = {
+  "no-recovery": "rests restore nothing",
+  "half-rest": "rests restore half",
+  "short-sight": "the party sees less far",
+  "more-ambush": "ambushes come more often",
+  "no-travel": "the vehicle cannot be used",
+};
+
+/** Use supplies up for one occasion: what to take from the bags, what to add the first time (a starting stock),
+ *  the lines for the Game Master and what running short does now. */
+export function worldSupplyTick(
+  supplies: readonly WorldSupply[],
+  stored: WorldSupplyState,
+  held: (name: string) => number,
+  at: WorldSupplyOccasion,
+): WorldSupplyOutcome {
+  const state = worldSupplyState(stored);
+  const take: WorldSupplyOutcome["take"] = [];
+  const add: WorldSupplyOutcome["add"] = [];
+  const lines: string[] = [];
+  const members = Math.max(1, at.members);
+  const have = new Map<string, number>();
+  const count = (name: string) => have.get(name) ?? Math.max(0, held(name));
+  if (!state.started) {
+    state.started = true;
+    const owned = at.vehicles ?? [];
+    for (const supply of supplies) {
+      if (!supply.start) continue;
+      if (supply.per === "vehicle" && !owned.some((name) => worldSupplyFeeds(supply, name))) continue;
+      const n = supply.start * (supply.per === "member" ? members : 1);
+      const name = supply.names.at(-1)!;
+      if (count(name) >= n) continue;
+      add.push({ name, count: n - count(name) });
+      have.set(name, n);
+    }
+    if (add.length) lines.push(`set out with ${add.map((each) => `${each.count} × ${each.name}`).join(", ")}`);
+  }
+  let rest: WorldSupplyOutcome["rest"];
+  const use = (supply: WorldSupply, needed: number, why: string, perUse = needed) => {
+    if (needed <= 0) return;
+    let left = needed;
+    for (const name of supply.names) {
+      const n = Math.min(left, count(name));
+      if (n <= 0) continue;
+      take.push({ name, count: n });
+      have.set(name, count(name) - n);
+      left -= n;
+    }
+    const used = needed - left;
+    if (used) lines.push(`used ${used} × ${supply.label.toLowerCase()} (${why})`);
+    if (left > 0) {
+      state.short[supply.id] = (state.short[supply.id] ?? 0) + Math.max(1, Math.ceil(left / Math.max(1, perUse)));
+      lines.push(
+        `ran short of ${supply.label.toLowerCase()}: ${supply.out.effects.map((e) => EFFECT_WORDS[e]).join(", ") || "no effect yet"}`,
+      );
+    } else delete state.short[supply.id];
+  };
+  for (const supply of supplies) {
+    const heads = supply.per === "member" ? members : 1;
+    if (supply.use === "day" && at.awayMinutes) {
+      state.away += at.awayMinutes;
+      const days = Math.floor(state.away / 1440);
+      if (days > 0) {
+        state.away -= days * 1440;
+        const share = supply.harsh ? (at.habitatShare?.(supply.harsh.habitats) ?? 0) : 0;
+        const times = 1 + share * ((supply.harsh?.times ?? 1) - 1);
+        use(
+          supply,
+          Math.ceil(days * heads * supply.count * times),
+          `${days} day${days > 1 ? "s" : ""}${share >= 0.5 ? ", harsh land" : ""}`,
+          Math.ceil(heads * supply.count * times),
+        );
+      }
+    } else if (supply.use === "dark" && at.darkMinutes) {
+      state.dark += at.darkMinutes;
+      const uses = Math.floor(state.dark / (supply.every * 60));
+      if (uses > 0) {
+        state.dark -= uses * supply.every * 60;
+        use(supply, uses * heads * supply.count, `${uses * supply.every} h in the dark`);
+      }
+    } else if (supply.use === "rest" && at.rest) {
+      if (supply.kept) {
+        const n = supply.names.reduce((sum, name) => sum + count(name), 0);
+        if (n >= supply.count * heads) delete state.short[supply.id];
+        else {
+          state.short[supply.id] = (state.short[supply.id] ?? 0) + 1;
+          lines.push(`rested without a ${supply.label.toLowerCase()}`);
+          if (supply.out.effects.includes("no-recovery")) rest = "none";
+          else if (supply.out.effects.includes("half-rest") && rest !== "none") rest = "half";
+        }
+      } else use(supply, heads * supply.count, "a rest");
+    } else if (supply.use === "distance" && at.vehicleCells?.length) {
+      for (const leg of at.vehicleCells) {
+        if (!worldSupplyFeeds(supply, leg.means)) continue;
+        const key = supply.id;
+        state.cells[key] = (state.cells[key] ?? 0) + leg.cells;
+        const uses = Math.floor(state.cells[key]! / supply.every);
+        if (uses > 0) {
+          state.cells[key]! -= uses * supply.every;
+          use(supply, uses * supply.count, `${uses * supply.every} cells by ${leg.means.toLowerCase()}`);
+        }
+      }
+    }
+  }
+  // A rest out with no food: nothing restored.
+  if (at.rest) {
+    for (const supply of supplies) {
+      if (supply.kept || !state.short[supply.id]) continue;
+      if (supply.out.effects.includes("no-recovery")) rest = "none";
+      else if (supply.out.effects.includes("half-rest") && rest !== "none") rest = "half";
+    }
+  }
+  const { effects, conditions } = worldSupplyEffects(supplies, state);
+  for (const supply of supplies) {
+    const short = state.short[supply.id] ?? 0;
+    if (supply.out.condition && short > supply.out.after && short - 1 <= supply.out.after)
+      lines.push(
+        `the party is now ${supply.out.condition}${supply.start ? " (max stamina capped until a full meal and a rest)" : ""}`,
+      );
+  }
+  // Running low: under a day's food, the last light.
+  for (const supply of supplies) {
+    if (supply.kept || supply.use === "distance" || state.short[supply.id]) continue;
+    const left = supply.names.reduce((sum, name) => sum + count(name), 0);
+    const perUse = (supply.per === "member" ? members : 1) * supply.count;
+    if (left > 0 && left < perUse * 2) lines.push(`${supply.label.toLowerCase()} running low (${left} left)`);
+  }
+  return { state, take, add, lines, effects, conditions, ...(rest ? { rest } : {}) };
+}
+
+/** What running short does now, from the stored state. */
+export function worldSupplyEffects(
+  supplies: readonly WorldSupply[],
+  state: WorldSupplyState,
+): { effects: RulesetSupplyOut[]; conditions: string[] } {
+  const effects = new Set<RulesetSupplyOut>();
+  const conditions: string[] = [];
+  for (const supply of supplies) {
+    const short = state.short[supply.id] ?? 0;
+    if (short <= 0 || supply.kept) continue;
+    supply.out.effects.forEach((effect) => effects.add(effect));
+    if (supply.out.condition && short > supply.out.after) conditions.push(supply.out.condition);
+  }
+  return { effects: [...effects], conditions };
+}
+
+/** Vehicles with no upkeep left stand: item names the party holds that such a supply feeds are left out of
+ *  the means fast travel counts. */
+export function worldSupplyStandingVehicles(
+  supplies: readonly WorldSupply[],
+  held: (name: string) => number,
+  names: readonly string[],
+): Set<string> {
+  const out = new Set<string>();
+  for (const supply of supplies) {
+    if (supply.use !== "distance" || !supply.out.effects.includes("no-travel")) continue;
+    if (supply.names.some((name) => held(name) > 0)) continue;
+    for (const name of names) if (worldSupplyFeeds(supply, name)) out.add(name);
+  }
+  return out;
+}
+
+/** How far the party sees (the fog of war's radius, in map cells): light sets it at night or underground,
+ *  and running short of light (or carrying none in the dark) shrinks it. */
+export function worldSightRadius(base: number, dark: boolean, lit: boolean): number {
+  if (!dark) return base;
+  return lit ? base : Math.max(1, base * 0.5);
+}

@@ -127,6 +127,7 @@ export const CHECKPOINT_GAME_METADATA_KEYS = [
   "gameActCount",
   "gameActsPending",
   "gameJobsDone",
+  "gameSupplies",
   "gameDiscovered",
   "gameSeen",
   "gameCollected",

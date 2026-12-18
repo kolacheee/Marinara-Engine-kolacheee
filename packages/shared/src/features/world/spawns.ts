@@ -642,6 +642,8 @@ export function worldRoamEncounter(input: {
   setting: MarinaraBestiarySetting;
   difficulty?: string | null;
   partySize: number;
+  /** More often (supplies.ts: no light in the dark), as a multiplier. */
+  odds?: number;
 }): { step: number; encounter: WorldRegionEncounter } | null {
   const meet = worldRoamMeet(input);
   const encounter = meet && worldRoamFoes({ ...input, at: meet.at });
@@ -654,12 +656,13 @@ export function worldRoamMeet(input: {
   roamId: string;
   cells: readonly number[];
   difficulty?: string | null;
+  odds?: number;
 }): { step: number; at: WorldCell } | null {
   const { game } = input;
   const grid = bandGrid(game);
   const random = marinaraRandom(`region-roam:${game.seed}:${input.roamId}`);
   const perCell = Math.max(1 / 8, WORLD_DAYS_PER_CELL[game.kit.scale] ?? 1 / 4);
-  const more = DIFFICULTY_ENCOUNTERS[input.difficulty ?? "normal"] ?? 1;
+  const more = (DIFFICULTY_ENCOUNTERS[input.difficulty ?? "normal"] ?? 1) * (input.odds ?? 1);
   const width = game.world.width;
   for (let step = 0; step < input.cells.length; step++) {
     const index = input.cells[step]!;

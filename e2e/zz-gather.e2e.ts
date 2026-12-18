@@ -120,7 +120,12 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
       JSON.stringify(after.gameTime),
     );
     expect(JSON.stringify(after.gameInventory)).not.toBe(JSON.stringify(before.gameInventory));
-    expect((after.gameActsPending as { lines: string[] }).lines.length).toBe(1);
+    // one gathering line (the roam there also used supplies: those lines say "set out", "used", "short" or "low")
+    expect(
+      (after.gameActsPending as { lines: string[] }).lines.filter(
+        (line) => !/^(set out|used|ran short|rested without|the party is now)|running low/u.test(line),
+      ).length,
+    ).toBe(1);
     expect(JSON.stringify(after.gameTime)).not.toBe(JSON.stringify(before.gameTime));
     expect(Object.keys(after.gameNodesTaken as object)).toContain(node.id);
     // Collections: the World tab's journal counts what was taken.
@@ -172,6 +177,22 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     expect(lines.some((line) => line.includes("Herbal remedy"))).toBe(true);
     expect(lines.some((line) => line.includes("made camp"))).toBe(true);
     expect(JSON.stringify(done.gameInventory)).toContain("Herbal remedy");
+    // Supplies (supplies.ts): the first camp set the party out with a stock, a tent among it, and the panel shows them.
+    const supplies = done.gameSupplies as { started?: boolean; away: number };
+    console.log("supplies", JSON.stringify(supplies), JSON.stringify(lines.filter((line) => /set out|used|short/u.test(line))));
+    expect(supplies.started).toBe(true);
+    expect(lines.some((line) => line.startsWith("set out with"))).toBe(true);
+    const owNow = await (await request.get(`/api/game/${chatId}/overworld`)).json();
+    const list = owNow.overworld.supplies as Array<{ id: string; held: number }>;
+    console.log("overworld supplies", JSON.stringify(list), owNow.overworld.sight);
+    expect(list.find((each) => each.id === "provisions")!.held).toBeGreaterThan(0);
+    expect(list.find((each) => each.id === "tent")!.held).toBe(1);
+    await page.reload();
+    await expect(page.locator("[data-overworld3d]")).toHaveAttribute("data-overworld3d", "ready", { timeout: 400_000 });
+    await page.getByRole("button", { name: "Camp & craft" }).click();
+    await expect(page.locator('[data-component="WorldOverworld.Supplies"]')).toContainText("Provisions", { timeout: 20_000 });
+    await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-supplies.png`) });
+    await page.getByRole("button", { name: "Camp & craft" }).click();
     // Step 3: back in town, a gathering order is handed in for the game's money.
     const back = await meta();
     const stoodNow = (back.gameWorldWalk as { at: { x: number; y: number } }).at;

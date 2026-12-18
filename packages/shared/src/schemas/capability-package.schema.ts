@@ -1573,8 +1573,8 @@ const capabilityPackageManifestBaseSchema = z
 //        so a package checks `__MARINARA_HOST__.capabilityApi` (client) or `api.runtime.capabilityApi`
 //        (server, absent on older Engines) before asking. No permission.
 // (Fork: the ruleset keys `habitats`, `wild` and `combat.threat.wildLevels` are upstream's Capability API 1.863,
-//  Pasta-Devs/Marinara-Engine#10930, and `items.gathering` and `items.recipes` are its 1.870, #11110; this fork line is
-//  still at 1.816 and reads them ahead of it.)
+//  Pasta-Devs/Marinara-Engine#10930, and `items.gathering` and `items.recipes` are its 1.870, #11110, and `items.supplies`
+//  its 1.873, #11132; this fork line is still at 1.816 and reads them ahead of it.)
 export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 816 } as const);
 
 const capabilityApiVersionSchema = z
