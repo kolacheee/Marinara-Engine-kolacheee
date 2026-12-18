@@ -695,6 +695,7 @@ export function WorldOverworld({
           hidden={overworld?.hidden}
           ruined={overworld?.ruined}
           towns={overworld?.towns}
+          townPlaced={overworld?.townPlaced}
         />
         {/* The settlements as buttons for the keyboard and screen readers (the 3D map is a picture to them):
           the same choice as a click on the map, the scene turning to each one focused. */}

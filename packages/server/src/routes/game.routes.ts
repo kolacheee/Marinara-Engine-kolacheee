@@ -13186,6 +13186,28 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
                 short: state.short[supply.id] ?? 0,
               })),
             sight: await overworldSight(req.params.chatId, meta, world),
+            // Buildings the story placed beside another (ledger "stands", fork): each such town's named buildings, so the
+            // map's miniature town is planned with the real building beside its anchor, as the walked town is.
+            townPlaced: (() => {
+              const out: Record<
+                string,
+                Array<{ name?: string; role?: string; use?: string; kind?: string; near?: string }>
+              > = {};
+              for (const placeId of new Set((present?.stands ?? []).map((each) => each.placeId))) {
+                const town = worldTown(world, placeId, present);
+                if (!town?.buildings.some((each) => each.near)) continue;
+                out[placeId] = town.buildings
+                  .filter((each) => each.near || each.name)
+                  .map((each) => ({
+                    ...(each.name ? { name: each.name } : {}),
+                    ...(each.role ? { role: each.role } : {}),
+                    ...(each.use ? { use: each.use } : {}),
+                    ...(each.kind ? { kind: each.kind } : {}),
+                    ...(each.near ? { near: each.near } : {}),
+                  }));
+              }
+              return out;
+            })(),
             // Supplies for sale where the party stands (none out in the wild).
             supplyShop: (await overworldSupplyShop(req.params.chatId, meta, world))?.goods ?? [],
           };
@@ -13715,7 +13737,16 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     if (!updated || !time) return reply.status(404).send({ error: "Chat not found" });
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, { time: formatGameTime(time) });
     await passGameInventoryTime(app.db, chatId, minutes);
-    return { attuned, walk: walked ?? null, to: dest?.id ?? null, time, formatted: formatGameTime(time) };
+    // Supplies: a waystone's step is short, but its time still counts toward the day's food.
+    const supplied = await overworldUseSupplies(chatId, meta, world, { awayMinutes: minutes });
+    return {
+      attuned,
+      walk: walked ?? null,
+      to: dest?.id ?? null,
+      time,
+      formatted: formatGameTime(time),
+      supplies: supplied?.lines ?? [],
+    };
   }
 
   /** A transport line for hire (waystones.ts, fork, the owner 2026-12-18: transportation companies that provide a
@@ -13802,7 +13833,24 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     if (!walked || !time) return reply.status(500).send({ error: "Nothing was booked." });
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, { time: formatGameTime(time) });
     await passGameInventoryTime(app.db, chatId, minutes);
-    return { walk: walked, route, fare, fareSaid: said ?? null, time, formatted: formatGameTime(time) };
+    // Supplies: the days aboard are days away from town; the party eats its own food on the way (the fare is the
+    // passage only), harder through deserts and wastelands.
+    const supplied = await overworldUseSupplies(chatId, meta, world, {
+      awayMinutes: minutes,
+      habitatShare: overworldHabitatShare(
+        world,
+        route.legs.flatMap((leg) => leg.path ?? []),
+      ),
+    });
+    return {
+      walk: walked,
+      route,
+      fare,
+      fareSaid: said ?? null,
+      time,
+      formatted: formatGameTime(time),
+      supplies: supplied?.lines ?? [],
+    };
   }
 
   /** The game's ruleset definition, where it has one that reads (for its gathering lines and recipes, 1.870). */

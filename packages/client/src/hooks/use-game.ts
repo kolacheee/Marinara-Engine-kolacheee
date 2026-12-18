@@ -1063,6 +1063,8 @@ export interface OverworldState {
   hidden?: string[];
   /** HD-2D towns as the party first saw them (their plan never moves), by settlement id: the 3D map draws these. */
   towns?: Record<string, WorldTownHd2dSpec>;
+  /** Towns with a building the story placed beside another (fork): their named buildings, for the map's plan. */
+  townPlaced?: Record<string, Array<{ name?: string; role?: string; use?: string; kind?: string; near?: string }>>;
   /** The places the story holds at a season whatever the day (1.351), by place id; none: the day's. */
   seasons?: Record<string, WorldSeason>;
   /** Places the Game Master holds at night, dusk or day (environment.ts), by place id (`*` everywhere). */

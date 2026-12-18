@@ -51,6 +51,8 @@ interface Overworld3dViewProps {
   ruined?: readonly string[];
   /** HD-2D towns as first seen, by settlement id: their plans are drawn instead of today's specs. */
   towns?: Record<string, WorldTownHd2dSpec>;
+  /** Buildings the story placed beside another, by town: the miniature is planned with them (town-index wishes). */
+  townPlaced?: Record<string, Array<{ name?: string; role?: string; use?: string; kind?: string; near?: string }>>;
   /** Gathering nodes (gameplay plan): drawn on the map; holding E by one takes from it. */
   nodes?: GatherNodeView[];
   onGather?: (node: GatherNodeView) => Promise<void> | void;
@@ -70,6 +72,7 @@ export function Overworld3dView({
   hidden,
   ruined,
   towns,
+  townPlaced,
   nodes,
   onGather,
 }: Overworld3dViewProps) {
@@ -82,25 +85,28 @@ export function Overworld3dView({
   const hiddenKey = (hidden ?? []).join(",");
   const ruinedKey = (ruined ?? []).join(",");
   const townsKey = towns ? JSON.stringify(towns) : "";
+  const placedKey = townPlaced ? JSON.stringify(townPlaced) : "";
   const data = useMemo(() => {
     const all = worldOverworld3dData(game);
     const gone = new Set(hiddenKey ? hiddenKey.split(",") : []);
     const fallen = new Set(ruinedKey ? ruinedKey.split(",") : []);
     const firstSeen: Record<string, WorldTownHd2dSpec> = townsKey ? JSON.parse(townsKey) : {};
+    const placed: NonNullable<typeof townPlaced> = placedKey ? JSON.parse(placedKey) : {};
     const next =
-      gone.size || fallen.size || townsKey
+      gone.size || fallen.size || townsKey || placedKey
         ? {
             ...all,
             places: all.places
               .filter((place) => !gone.has(place.id))
               .map((place) => (fallen.has(place.id) ? { ...place, ruined: true } : place))
-              .map((place) => (place.town && firstSeen[place.id] ? { ...place, town: firstSeen[place.id] } : place)),
+              .map((place) => (place.town && firstSeen[place.id] ? { ...place, town: firstSeen[place.id] } : place))
+              .map((place) => (place.town && placed[place.id] ? { ...place, placed: placed[place.id] } : place)),
           }
         : all;
     const key = JSON.stringify(next);
     if (kept.current?.key !== key) kept.current = { key, data: next };
     return kept.current.data;
-  }, [game, hiddenKey, ruinedKey, townsKey]);
+  }, [game, hiddenKey, ruinedKey, townsKey, placedKey]);
   const season = time ? SEASONS.indexOf(worldDrawnSeason(game, time.day)) : 1;
   const night = time ? time.hour < 6 || time.hour >= 20 : undefined;
   const live = useRef({ party, onApi, onPick, roam, onRoam, nodes, onGather });
