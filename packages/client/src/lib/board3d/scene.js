@@ -221,7 +221,7 @@ export async function mountBoard3d(host, opts = {}) {
       const strokes = (arr, w, off, color, opacity) => { const qs = []; for (let k = 0; k < arr.length; k += 6) { const [ax, ay, az, bx, by] = arr.slice(k, k + 5), vx = bx === ax, len = vx ? Math.abs(by - ay) : Math.abs(bx - ax);
           const q = new THREE.PlaneGeometry(vx ? w : len, vx ? len : w); q.translate((ax + bx) / 2 + (vx ? off : 0), (ay + by) / 2 + (vx ? 0 : off), az + .002); qs.push(q); }
         if (qs.length) { const m = new THREE.Mesh(mergeGeometries(qs), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false })); m.renderOrder = 2; g.add(m); } };
-      if (seam.length) { strokes(seam, .028, 0, 0x000000, look.snow ? .16 : .26); strokes(seam, .014, .022, 0xffffff, look.dark ? .08 : .12); } if (drop.length) lines(drop, 0x0a0806, .5); }
+      if (seam.length) { strokes(seam, .028, 0, 0x000000, look.snow ? .16 : .26); strokes(seam, .014, .022, 0xffffff, look.dark || D?.dark ? .16 : .12); } if (drop.length) lines(drop, 0x0a0806, .5); }
     if (sides.length) { const m = new THREE.Mesh(mergeGeometries(sides), mat(look.side(), { color: new THREE.Color(look.sideTint || 0xece0d4).multiplyScalar(look.indoor || D ? .88 : .74), vertexColors: true,   // faces darker than tops, so a step reads as height
  emissive: 0x2a2620 })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
     // water: one sheet over the wet cells, a little under the ground; lava glows
@@ -284,7 +284,7 @@ export async function mountBoard3d(host, opts = {}) {
       if (hsl.l > .72 && hsl.s < .25 && !(m.material.emissiveIntensity > 0 && m.material.emissive?.getHex())) m.material = stoneM; }); return o; };
     const named = (c, names, r, s = .8) => { if (!names) return false; const o = build(names[Math.floor(r(82) * names.length)], Math.floor(r(83) * 9)); if (!o) return false; dress(o);
       // a quarter turn, a little more, a size a little off and off the centre: a row of the same model never reads as stamped
-      o.rotation.y = Math.floor(r(84) * 4) * Math.PI / 2 + (r(85) - .5) * .5; const p = stand(o, c, s * (.88 + r(86) * .24)); p.position.x += (r(87) - .5) * .14; p.position.y += (r(88) - .5) * .1; fireLight(p, o); return true; };
+      o.rotation.y = Math.floor(r(84) * 4) * Math.PI / 2 + (r(85) - .5) * .17; const p = stand(o, c, s * (.88 + r(86) * .24)); p.position.x += (r(87) - .5) * .08; p.position.y += (r(88) - .5) * .06; fireLight(p, o); return true; };
     const plasterM = ['plaster_cream', 'plaster_ochre', 'plaster_white', 'plaster_rose'].map((n) => new THREE.MeshStandardMaterial({ map: tex('m/' + n), roughness: .95 }));
     const capWoodM = new THREE.MeshStandardMaterial({ map: tex('m/beam'), color: 0xe0c8a8, roughness: .7 });
     const beamM = new THREE.MeshStandardMaterial({ map: tex('m/beam'), color: 0x8a6a50, roughness: .9 });
