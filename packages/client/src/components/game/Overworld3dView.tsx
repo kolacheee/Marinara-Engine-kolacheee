@@ -120,9 +120,14 @@ export function Overworld3dView({
     }
   }, []);
   const canGather = !!onGather;
+  // The hold is keyed by the node's id, not the object: a scene built anew beside the shown one (night falls, the
+  // season turns) reports the same node again as a new object, and that must not cancel a hold under way.
+  const nearId = nearNode?.id ?? null;
+  const nearRef = useRef(nearNode);
+  nearRef.current = nearNode;
   // The hold lives across the parent's re-renders (a new onGather each time): it reads the latest through `live`.
   useEffect(() => {
-    if (!nearNode || !canGather) return;
+    if (!nearId || !canGather) return;
     let raf = 0;
     const step = () => {
       const start = holdStart.current;
@@ -132,7 +137,7 @@ export function Overworld3dView({
       if (k >= 1) {
         holdStart.current = null;
         setHold(0);
-        void take(nearNode);
+        if (nearRef.current) void take(nearRef.current);
         return;
       }
       raf = requestAnimationFrame(step);
@@ -162,7 +167,7 @@ export function Overworld3dView({
       holdStart.current = null;
       setHold(0);
     };
-  }, [nearNode, canGather, take]);
+  }, [nearId, canGather, take]);
   useEffect(() => {
     shown.current?.api.setNodes(nodes ?? []);
   }, [nodes]);
