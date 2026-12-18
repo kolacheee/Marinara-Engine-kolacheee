@@ -830,7 +830,11 @@ export function WorldOverworld({
                             <span className="block text-[0.65rem] text-white/50">
                               {t("game.overworld3d.supplyGood", {
                                 price: good.said,
-                                have: held.get(good.name.toLowerCase()) ?? 0,
+                                // all of the supply held, whatever its name (the starting "Scavenged tins" are food too)
+                                have:
+                                  overworld?.supplies?.find((supply) => supply.id === good.supply)?.held ??
+                                  held.get(good.name.toLowerCase()) ??
+                                  0,
                               })}
                             </span>
                           </span>
