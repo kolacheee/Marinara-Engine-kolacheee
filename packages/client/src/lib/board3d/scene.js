@@ -70,7 +70,7 @@ const SET_COVER = {
   cave_crystal: { light: [0, 1, 2], heavy: [3, 4, 0, 1], solid: [0, 1] },
   cave_lava: { light: [1, 2, 6], heavy: [0, 3], solid: [0] },
   dungeon_crypt: { light: [1, 6, 3, 7], heavy: [0, 0, 1], solid: [7, 0] },
-  dungeon_sewer: { light: [4, 7, 6], heavy: [2, 4, 7], solid: null },
+  dungeon_sewer: { light: [0, 3, 6, 0], heavy: [1, 2, 6], solid: null },   // grates, valves, outflows and spoil; a crate or barrel only rarely
   dungeon_temple: { light: [3, 4, 7], heavy: [0, 1], solid: null },
   station_corridor: { light: [3, 4, 1], heavy: [7, 0, 1], solid: [7, 4] },
   station_lab: { light: [1, 2, 3, 7], heavy: [4, 1, 3], solid: [0, 6] },
@@ -259,8 +259,8 @@ export async function mountBoard3d(host, opts = {}) {
       o.traverse((m) => { if (m.isMesh && m.material?.emissiveIntensity > .6 && m.material.emissive && m.material.emissive.getHSL({}).l > .5) { m.material = m.material.clone(); m.material.emissiveIntensity = .6; } });
       // a crypt's tombs are carved stone, not the wooden chest-tomb of a town church
       if (!D.station) dress(o);
-      else o.traverse((m) => { if (!m.isMesh || !m.material || m.material.map || !m.material.color || m.material.emissiveIntensity > .3) return; const hsl = m.material.color.getHSL({});
-        m.material = m.material.clone(); if (hsl.s > .4) m.material.color.setHSL(hsl.h, hsl.s * .35, hsl.l * .95);
+      else o.traverse((m) => { if (!m.isMesh || !m.material || !m.material.color || m.material.emissiveIntensity > .3) return; const hsl = m.material.color.getHSL({});
+        m.material = m.material.clone(); if (hsl.s > .4) m.material.color.setHSL(hsl.h, hsl.s * .35, hsl.l * .95); if (m.material.map) return;
         if (hsl.l < .18) m.material.color.setHSL(hsl.h, hsl.s * .5, .3);
         const gp = m.geometry?.parameters; if (gp && gp.width > .12 && gp.height > .12 && m.geometry.type === 'BoxGeometry') { m.material.map = stationPanel; m.material.color.lerp(new THREE.Color(0xffffff), .35); } });
       if (b.place.dungeonSet === 'dungeon_crypt' && slot === 0) o.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set(0x9a98a0); } });
@@ -465,6 +465,16 @@ export async function mountBoard3d(host, opts = {}) {
         desert: ['column', 'bones', 'cart'], snow: ['woodpile', 'brazier'], water: ['cart', 'barrel', 'crate_sacks'], wasteland: ['cart', 'rubble', 'barrel'], ruins: ['statue', 'column'] }[town || D ? '' : b.environment];
       if (LANDMARK) for (const [x, k] of [[-.75, 1], [W - .25, 2]]) { const y = Math.floor(hash(k, W, 77) * Math.max(1, H - 2)) + 1, name = LANDMARK[Math.floor(hash(k, H, 78) * LANDMARK.length)];
         const o = build(name, Math.floor(hash(x, y, 79) * 9)); if (!o) continue; dress(o); o.rotation.y = hash(x, y, 80) * 6.28; const p = stand(o, { x, y, height: 0, terrain: 'plains' }, .85); fireLight(p, o); } }
+    // ---------- a cave's camp: a fire in a ring of stones on an open square or two, the warm light against the cave's cold
+    if (D?.cave && !D.lava) { const open = b.cells.filter((c) => !c.outside && !c.solid && c.terrain === 'plains'); let n = 0;
+      for (const c of open) { if (n >= 2 || hash(c.x, c.y, 700) > 2.2 / Math.max(1, open.length)) continue; n++; const o = new THREE.Group();
+        for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28, st = new THREE.Mesh(new THREE.DodecahedronGeometry(.05, 0), rockM); st.position.set(Math.cos(a) * .17, .03, Math.sin(a) * .17); o.add(st); }
+        for (let i = 0; i < 3; i++) { const lg = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .24, 5), SM(0x5a3a22)); lg.rotation.set(Math.PI / 2, 0, i * 1.05); lg.position.y = .04; o.add(lg); }
+        flame(o, 0, .14, 0, .7); const p = stand(o, c); lampOf(p, [0, .45, 0, 2.6, 4.2, 0xff9040]); } }
+    // ---------- a sewer's gutter: a channel of sludge along the back of the board under the wall, with a walk beside it
+    if (b.place?.dungeonSet === 'dungeon_sewer') { const sl = new THREE.Mesh(new THREE.PlaneGeometry(W, .3), new THREE.MeshStandardMaterial({ map: tex('m/water'), color: 0x4a5a30, emissive: 0x1e2a10, emissiveIntensity: .5, roughness: .15, metalness: .2 }));
+      sl.position.set(0, H / 2 - .17, .012); g.add(sl); built.water ??= sl;
+      for (const y of [H / 2 - .34]) { const lip = new THREE.Mesh(new THREE.BoxGeometry(W, .04, .04), new THREE.MeshStandardMaterial({ color: 0x5a5650, roughness: .9 })); lip.position.set(0, y, .02); g.add(lip); } }
     // ---------- the back wall of a room dressed: torches with their light, banners or windows, a station's lit ports
     if (!town && (D ? !D.cave : look.indoor && b.environment !== 'cave')) { const kind = D ? (D.station ? 'station' : 'stone') : b.environment === 'mansion' ? 'mansion' : b.environment === 'spaceship' ? 'station' : 'stone';
       const set = b.place?.dungeonSet, cloth = set === 'dungeon_sewer' || set === 'dungeon_crypt' ? null : set === 'dungeon_temple' ? 0xd8b060 : 0xffffff;
