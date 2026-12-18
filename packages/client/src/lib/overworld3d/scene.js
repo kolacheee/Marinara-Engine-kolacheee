@@ -232,7 +232,10 @@ export async function mountOverworld3d(host, opts) {
     water.tick(now / 1000); for (const x of extras) x.tick?.(now / 1000, cam); WX?.tick(now / 1000, cam, tgt);
     composer.render(); frames++;
     if (pins.size) { const [w, h] = size(); for (const [pel, id] of pins) { const at = placeSpot(id); if (!at) continue; hit.set(at[0], SPACE ? 4.9 : Math.max(0, W.heightAt(at[0], at[1])), at[1]).project(cam);
-      const L = Math.round((hit.x + 1) / 2 * w) + 'px', T = Math.round((1 - hit.y) / 2 * h) + 'px';   // whole pixels: a card at rest stays still (clickable)
+      // the card stands above its place: kept clear of the top bar and the banners under it (a tall town card ran off
+      // the top) and inside the sides; whole pixels, so a card at rest stays still (clickable)
+      const ph = pel.offsetHeight, pw = pel.offsetWidth;
+      const L = Math.round(Math.min(w - pw / 2 - 8, Math.max(pw / 2 + 8, (hit.x + 1) / 2 * w))) + 'px', T = Math.round(Math.max(132 + ph, (1 - hit.y) / 2 * h)) + 'px';
       if (pel.style.left !== L) pel.style.left = L; if (pel.style.top !== T) pel.style.top = T; pel.style.visibility = hit.z > 1 ? 'hidden' : ''; } }
     if (frames === 3) { log('ready'); readyCb?.(); readyCb = null; }
   }

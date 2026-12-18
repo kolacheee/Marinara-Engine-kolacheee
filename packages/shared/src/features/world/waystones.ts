@@ -17,6 +17,7 @@ import { worldGroundCells, worldGroundLooks, type WorldRoute } from "./overworld
 import { worldTrip } from "./sites.js";
 import { worldRoamGrid, type WorldPoint } from "./roam.js";
 import { worldKitArtFamily } from "./art-family.js";
+import { WORLD_DAYS_PER_CELL } from "./compile.js";
 
 export interface WorldWaystone {
   /** `t<placeId>` for a town stone, `w<cell>` for a wild one. */
@@ -77,10 +78,12 @@ export interface WorldTransportLine {
 
 /** What a way that needs something is hired as, by the words in its id: [word, fare, ports only]. */
 const HIRED: Array<[RegExp, string, number, boolean]> = [
-  [/sea|ship|steam|ferry|barge/, "shipping line", 1, true],
-  [/air|plane/, "air service", 3, false],
-  [/aerodyne/, "AV cab company", 1.5, false],
-  [/(^|_)car$|motorcar/, "car hire", 1, false],
+  // (fares in everyday prices a day: a passage costs a few meals and beds' worth, never less than the walk's own food;
+  // at one everyday price a day a hire cost a copper and always beat walking)
+  [/sea|ship|steam|ferry|barge/, "shipping line", 4, true],
+  [/air|plane/, "air service", 12, false],
+  [/aerodyne/, "AV cab company", 5, false],
+  [/(^|_)car$|motorcar/, "car hire", 4, false],
 ];
 /** The road service per setting family, where there is one. */
 const COACH: Record<string, string> = {
@@ -89,6 +92,9 @@ const COACH: Record<string, string> = {
   jazz_age: "motor coach line",
   wasteland: "caravan company",
 };
+
+/** The cab of a one-town map, per family. */
+const TAXI: Record<string, string> = { modern: "taxi", scifi: "air cab", fantasy: "hackney carriage", jazz_age: "cab", wuxia: "sedan chair", wasteland: "rickshaw" };
 
 const lineCache = new WeakMap<GameWorld["world"], WorldTransportLine[]>();
 
@@ -127,7 +133,13 @@ export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
   const coach = COACH[family];
   // A coach goes the public ways twice as fast as the party would on foot or by its own cart.
   if (coach && larger.length >= 2)
-    lines.push({ id: "coach", word: coach, ways: open, offices: larger, fare: 0.5, pace: 2 });
+    lines.push({ id: "coach", word: coach, ways: open, offices: larger, fare: 3, pace: 2 });
+  // A map of one town and its surrounds (modern day: one city, its tunnels and parks) has a taxi to every place on
+  // it: with offices only in the larger settlements it had no line at all.
+  else if (kit.scale === "town" && !lines.length) {
+    const all = world.places.map((place) => place.id);
+    if (all.length >= 2) lines.push({ id: "taxi", word: TAXI[family] ?? "taxi", ways: open, offices: all, fare: 2, pace: 3 });
+  }
   lineCache.set(game.world, lines);
   return lines;
 }
@@ -303,6 +315,13 @@ export function worldTransportTrip(
   toId: string,
 ): WorldRoute | null {
   if (!line.offices.includes(fromId) || !line.offices.includes(toId)) return null;
+  // a cab goes straight across its one town's map, links or none (a modern map's tunnels and parks have no links)
+  if (line.id === "taxi") {
+    const from = game.world.places.find((place) => place.id === fromId), to = game.world.places.find((place) => place.id === toId);
+    if (!from || !to || fromId === toId) return null;
+    const days = Math.max(0.01, Math.round(((Math.hypot(to.at.x - from.at.x, to.at.y - from.at.y) * WORLD_DAYS_PER_CELL[game.kit.scale]) / line.pace) * 100) / 100);
+    return { path: [fromId, toId], legs: [{ from: fromId, to: toId, way: line.ways[0] ?? "walking", days }], days };
+  }
   const trip = worldTrip(game, fromId, toId, { ways: new Set(line.ways), kit: game.kit.travel });
   // A line for a way is offered only where its own way is used: elsewhere the public ways go there anyway.
   if (trip && line.id.startsWith("line-") && !trip.legs.some((leg) => leg.way === line.ways[0])) return null;

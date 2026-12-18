@@ -25,6 +25,7 @@ import {
   type RulesetLiveStates,
   type RulesetSheetEnvelope,
   buildChatImageGenerationRecord,
+  gameInventoryCoinWorth,
   type ChatImageGenerationRecord,
   type MacroContext,
 } from "@marinara-engine/shared";
@@ -677,6 +678,7 @@ import {
   gameHomePay,
   gameHomePlayerName,
   gameHomeQuote,
+  gameHomePayers,
   gameHomeStacks,
   gameHomeWorth,
 } from "../services/game/game-homes.service.js";
@@ -13164,27 +13166,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           const supplies = await overworldSupplyList(req.params.chatId, meta, world);
           const means = overworldMeans(world, meta, supplies);
           // Supplies (supplies.ts): what the party holds of each, and which have run short.
-          const held = overworldHeld(normalizeGameInventoryStacks(meta.gameInventory));
-          const state = worldSupplyState(meta.gameSupplies);
           return {
             ...(means ? { means: [...means.ways] } : {}),
             // a vehicle's upkeep only for a vehicle the party has
-            supplies: supplies
-              .filter(
-                (supply) =>
-                  supply.per !== "vehicle" ||
-                  normalizeGameInventoryStacks(meta.gameInventory).some((stack) =>
-                    worldSupplyFeeds(supply, stack.name),
-                  ),
-              )
-              .map((supply) => ({
-                id: supply.id,
-                label: supply.label,
-                use: supply.use,
-                names: supply.names,
-                held: supply.names.reduce((sum, name) => sum + held(name), 0),
-                short: state.short[supply.id] ?? 0,
-              })),
+            supplies: overworldSupplyChips(supplies, meta),
             sight: await overworldSight(req.params.chatId, meta, world),
             // Buildings the story placed beside another (ledger "stands", fork): each such town's named buildings, so the
             // map's miniature town is planned with the real building beside its anchor, as the walked town is.
@@ -13209,7 +13194,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
               return out;
             })(),
             // Supplies for sale where the party stands (none out in the wild).
-            supplyShop: (await overworldSupplyShop(req.params.chatId, meta, world))?.goods ?? [],
+            ...(await overworldSupplyShop(req.params.chatId, meta, world).then((shop) => ({
+              supplyShop: shop?.goods ?? [],
+              supplyPurse: shop ? { value: shop.purse, said: shop.purseSaid } : undefined,
+            }))),
           };
         })()),
         // Exploration: the land seen, with the party's own surroundings (a game from before it was kept).
@@ -13484,8 +13472,12 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       darkMinutes: overworldNightMinutes((meta.gameTime as GameTime) ?? createInitialTime(), roamMinutes),
       habitatShare: overworldHabitatShare(world, steps.cells),
     });
+    // the chips as they stand after the roam ate its food and light (the map shows them without a fresh read)
+    const after = await chats.getById(chatId);
+    const chips = after ? overworldSupplyChips(await overworldSupplyList(chatId, parseMeta(after.metadata), world), parseMeta(after.metadata)) : undefined;
     return {
       supplies: supplied?.lines ?? [],
+      ...(chips ? { supplyChips: chips } : {}),
       walk: roamed,
       at: roamed.at,
       met: !!met,
@@ -13916,7 +13908,27 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         if (goods.some((each) => each.name === found.name)) continue;
         goods.push({ supply: supply.id, name: found.name, price, said: worldHomeSaid(price, money.family) });
       }
-    return { town, money, goods };
+    // what the party's purses hold, so the card can say a good is out of reach before the party tries
+    const stacks = normalizeGameInventoryStacks(meta.gameInventory);
+    const purse = gameHomePayers(stacks).reduce((sum, holder) => sum + gameInventoryCoinWorth(stacks, holder, money.family), 0);
+    return { town, money, goods, purse, purseSaid: worldHomeSaid(purse, money.family) };
+  }
+
+  /** The supply chips the map shows: what the party holds of each, and how many uses each has gone short. */
+  function overworldSupplyChips(supplies: Awaited<ReturnType<typeof overworldSupplyList>>, meta: Record<string, unknown>) {
+    const stacks = normalizeGameInventoryStacks(meta.gameInventory);
+    const held = overworldHeld(stacks);
+    const state = worldSupplyState(meta.gameSupplies);
+    return supplies
+      .filter((supply) => supply.per !== "vehicle" || stacks.some((stack) => worldSupplyFeeds(supply, stack.name)))
+      .map((supply) => ({
+        id: supply.id,
+        label: supply.label,
+        use: supply.use,
+        names: supply.names,
+        held: supply.names.reduce((sum, name) => sum + held(name), 0),
+        short: state.short[supply.id] ?? 0,
+      }));
   }
 
   /** How many of an item name the bags hold, own name or nickname, any case. */
@@ -13933,11 +13945,13 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   function overworldHabitatShare(world: GameWorld, cells: readonly number[]) {
     return (habitats: string[] | "all") => {
       if (!cells.length) return 0;
+      // a wasteland is harsh all the way out (its ruins and old roads read as urban ground, which halved the cost)
+      if (habitats === "all") return 1;
       const width = world.world.width;
       let hits = 0;
       for (const cell of cells) {
         const here = worldCellHabitats(world, { x: cell % width, y: Math.floor(cell / width) });
-        if (habitats === "all" ? !here.includes("urban") : here.some((one) => habitats.includes(one))) hits++;
+        if (here.some((one) => habitats.includes(one))) hits++;
       }
       return hits / cells.length;
     };

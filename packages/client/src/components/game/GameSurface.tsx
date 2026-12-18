@@ -13936,7 +13936,10 @@ function GameSurfaceComponent({
     <>
       <span>
         Day {currentGameDay}
-        {gameSnapshot?.time || metaTime ? ` · ${gameSnapshot?.time ?? metaTime}` : ""}
+        {/* the time label carries its own "Day N, ": the heading says the day once */}
+        {gameSnapshot?.time || metaTime
+          ? ` · ${String(gameSnapshot?.time ?? metaTime).replace(/^Day \d+,\s*/, "")}`
+          : ""}
       </span>
       {gameSnapshot?.location ? <b>{gameSnapshot.location}</b> : null}
       <small>

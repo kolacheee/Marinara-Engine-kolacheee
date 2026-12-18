@@ -117,6 +117,13 @@ export function WorldOverworld({
 }: WorldOverworldProps) {
   const { t } = useTranslation();
   const { data: overworld } = useOverworld(chatId, turnKey, true);
+  // supplies gone: none held and a use already missed (the map's warning), and what a rest would want and lacks
+  const outOf = (overworld?.supplies ?? [])
+    .filter((supply) => supply.held === 0 && supply.short > 0)
+    .map((supply) => supply.label);
+  const restOut = (overworld?.supplies ?? [])
+    .filter((supply) => supply.held === 0 && (supply.use === "rest" || supply.use === "day"))
+    .map((supply) => supply.label);
   const walkMutation = useOverworldWalk();
   const roamMutation = useOverworldRoam();
   const actMutation = useOverworldAct();
@@ -347,6 +354,7 @@ export function WorldOverworld({
           // the party is put down where the Engine now keeps it
           roamedRef.current = 0;
           setStoneAt(null);
+          setSelected(null);   // the card of the town left behind closes (it stayed until a reload)
           const dest = stonesOpen.find((stone) => stone.id === to);
           toast.success(t("game.overworld3d.waystoneWent", { name: dest?.name ?? "" }));
         } else {
@@ -729,7 +737,7 @@ export function WorldOverworld({
             data-game-section="world-card"
             className={cn(
               GAME_SECTION_CLASS,
-              "pointer-events-auto absolute z-10 w-56 -translate-x-1/2 rounded-xl border border-white/15 bg-black/80 p-3 text-xs text-white/85 shadow-xl backdrop-blur-md",
+              "pointer-events-auto absolute z-10 max-h-[calc(100%-8rem)] w-64 -translate-x-1/2 overflow-y-auto rounded-xl border border-white/15 bg-black/80 p-3 text-xs text-white/85 shadow-xl backdrop-blur-md",
               "-translate-y-full",
             )}
             style={{ marginTop: -28 }}
@@ -806,23 +814,41 @@ export function WorldOverworld({
                 )}
                 {chosen.id === here && (overworld?.supplyShop?.length ?? 0) > 0 && (
                   <div className="mt-2 border-t border-white/10 pt-2" data-component="WorldOverworld.SupplyShop">
-                    <div className="mb-1 font-semibold text-white/80">{t("game.overworld3d.supplyShop")}</div>
+                    <div className="mb-1 flex items-baseline justify-between gap-2">
+                      <span className="font-semibold text-white/80">{t("game.overworld3d.supplyShop")}</span>
+                      {overworld?.supplyPurse && (
+                        <span className="text-[0.65rem] text-white/50">
+                          {t("game.overworld3d.supplyPurse", { purse: overworld.supplyPurse.said })}
+                        </span>
+                      )}
+                    </div>
                     <ul className="flex flex-col gap-1">
                       {overworld!.supplyShop!.map((good) => (
                         <li key={good.name} className="flex items-center justify-between gap-2">
-                          <span>
-                            {t("game.overworld3d.supplyGood", {
-                              item: good.name,
-                              price: good.said,
-                              have: held.get(good.name.toLowerCase()) ?? 0,
-                            })}
+                          <span className="min-w-0">
+                            <span className="block truncate text-white/85">{good.name}</span>
+                            <span className="block text-[0.65rem] text-white/50">
+                              {t("game.overworld3d.supplyGood", {
+                                price: good.said,
+                                have: held.get(good.name.toLowerCase()) ?? 0,
+                              })}
+                            </span>
                           </span>
                           <span className="flex shrink-0 gap-1">
                             {[1, 5].map((count) => (
                               <button
                                 key={count}
                                 type="button"
-                                disabled={craftMutation.isPending || roamHeld}
+                                disabled={
+                                  craftMutation.isPending ||
+                                  roamHeld ||
+                                  (overworld?.supplyPurse !== undefined && overworld.supplyPurse.value < good.price * count)
+                                }
+                                title={
+                                  overworld?.supplyPurse !== undefined && overworld.supplyPurse.value < good.price * count
+                                    ? t("game.overworld3d.supplyBroke", { purse: overworld.supplyPurse.said })
+                                    : undefined
+                                }
                                 onClick={() => void craft({ kind: "buy", item: good.name, count })}
                                 className="rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
                               >
@@ -919,6 +945,15 @@ export function WorldOverworld({
         {/* The places, nearest first: the same choice as the map, by keyboard or for a place off screen. */}
         <div className="pointer-events-auto absolute right-3 top-14 z-10 flex flex-col items-end gap-1.5">
           {weatherBadge}
+          {/* a supply that has run out, on the map itself: running short was only a line in the story */}
+          {outOf.length > 0 && (
+            <div
+              className="rounded-full bg-red-950/85 px-3 py-1 text-xs font-semibold text-red-100 shadow-lg"
+              data-component="WorldOverworld.OutOf"
+            >
+              {t("game.overworld3d.outOf", { names: outOf.join(", ") })}
+            </div>
+          )}
           <button
             type="button"
             onClick={() => setPlacesOpen((open) => !open)}
@@ -1000,9 +1035,11 @@ export function WorldOverworld({
                       key={supply.id}
                       title={supply.names.join(", ")}
                       className={`rounded border px-1.5 py-0.5 text-[0.65rem] ${
-                        supply.short > 0 || supply.held === 0
+                        supply.short > 0 && supply.held === 0
                           ? "border-red-400/50 bg-red-900/40 text-red-100"
-                          : "border-white/15 bg-white/5 text-white/80"
+                          : supply.held === 0 || supply.short > 0
+                            ? "border-amber-300/40 bg-amber-900/30 text-amber-100"
+                            : "border-white/15 bg-white/5 text-white/80"
                       }`}
                     >
                       {supply.label} {supply.held}
@@ -1019,6 +1056,11 @@ export function WorldOverworld({
                 <Tent size={13} />
                 {t("game.overworld3d.camp")}
               </button>
+              {restOut.length > 0 && (
+                <div className="-mt-1 mb-2 text-center text-[0.65rem] text-amber-200/90">
+                  {t("game.overworld3d.campPoor", { names: restOut.join(", ") })}
+                </div>
+              )}
               <ul className="flex flex-col gap-1">
                 {recipes.map((recipe) => {
                   const enough = recipe.inputs.every(
@@ -1102,7 +1144,12 @@ export function WorldOverworld({
           >
             {overworld?.walk?.by
               ? t("game.overworld3d.waystoneTold", { name: walkedTo.name })
-              : overworld?.walk?.at
+              : overworld?.walk?.at &&
+                  !(
+                    walkedTo.rank !== undefined &&
+                    Math.hypot(walkedTo.at.x - overworld.walk.at.x, walkedTo.at.y - overworld.walk.at.y) <=
+                      WORLD_ROAM_AT_PLACE
+                  )
                 ? t("game.overworld.roamed", { name: walkedTo.name })
                 : t("game.overworld.walked", { name: walkedTo.name })}
           </div>
