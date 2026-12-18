@@ -50,7 +50,7 @@ const LOOKS = {
   mansion: { tint: 0xd8ccc0, ground: H('m/floor_wood'), ruin: H('m/floor_hall'), rock: O('limestone'), rockTint: 0x8a8680, wall: H('m/plaster_cream'), wallTint: 0xd8cebe, water: 0x2a5a78, growth: 'column', side: H('stone_block'), indoor: true },
   dungeon: { ground: H('m/floor_worn'), ruin: H('m/floor_hall'), rock: O('limestone'), rockTint: 0x7a7670, wall: H('ashlar'), wallTint: 0x9a928a, water: 0x2a5a60, growth: 'crystal', side: H('crypt_stone'), indoor: true, dark: true },
   cave: { ground: G('rock_dark'), ruin: G('scree'), rock: O('limestone'), rockTint: 0x7a8090, wall: O('space/rock_a'), water: 0x2a5a78, growth: 'crystal', side: O('space/rock_a'), indoor: true, dark: true },
-  spaceship: { ground: O('cyber_grate'), groundTint: 0x9aa0a8, ruin: O('space/hull_t'), rock: O('space/hull_b'), wall: O('space/hull_a'), water: 0x40c8e0, growth: 'console', side: O('space/hull_b'), indoor: true },
+  spaceship: { ground: () => extTex('space/deck'), groundTint: 0xc8ccd4, ruin: () => extTex('space/deck_light'), rock: O('space/hull_b'), wall: O('space/hull_a'), water: 0x40c8e0, growth: 'console', side: O('space/hull_b'), indoor: true },
 };
 /** What stands on a cover square indoors and in town, by battlefield: light cover (the board's forest squares), heavy
  *  cover (its ruins) and what fills a square nothing passes (a solid one that is not a wall). hd2d model names. */
@@ -163,7 +163,9 @@ export async function mountBoard3d(host, opts = {}) {
     const TG = townKit && TOWN_GROUND[townKit];
     const base = TG ? { ...LOOKS.city, tint: townKit === 'space' ? 0xc4c8d2 : 0xffffff, ground: () => extTex(TG[0]), ruin: () => extTex(TG[1]), side: () => extTex(TG[2]) } : LOOKS[town ? 'city' : b.environment] || LOOKS.default;
     // Fought inside a dungeon: the board is that dungeon's own walls, floor, liquid and light (lib/dungeon3d).
-    const look = D ? { ...base, ground: D.floor, tint: new THREE.Color(D.floorTint).lerp(new THREE.Color(0xffffff), .2).getHex(), ruin: D.floor, side: () => D.wallT, wall: () => D.wallT, wallTint: D.wallTint,
+    // a station's own floor is dark vent grating, which on the board read as a pit: it walks on riveted deck plate
+    const deck = () => extTex('space/deck'), deckHi = () => extTex('space/deck_light');
+    const look = D ? { ...base, ground: D.station ? deck : D.floor, tint: D.station ? 0xc8ccd4 : new THREE.Color(D.floorTint).lerp(new THREE.Color(0xffffff), .2).getHex(), ruin: D.station ? deckHi : D.floor, side: () => D.wallT, wall: () => D.wallT, wallTint: D.wallTint,
       water: D.liquid, glow: Math.min(.4, D.liquidGlow || .35), lava: !!D.lava, indoor: true, dark: true, cave: D.cave, growth: null, amb: D.amb, lamp: D.lamp } : base;
     const cover = D ? null : COVER[town ? 'town' : b.environment] || null;
     const W = b.width, H = b.height, g = new THREE.Group(); built = g; root.add(g);
@@ -220,7 +222,8 @@ export async function mountBoard3d(host, opts = {}) {
           const q = new THREE.PlaneGeometry(vx ? w : len, vx ? len : w); q.translate((ax + bx) / 2 + (vx ? off : 0), (ay + by) / 2 + (vx ? 0 : off), az + .002); qs.push(q); }
         if (qs.length) { const m = new THREE.Mesh(mergeGeometries(qs), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false })); m.renderOrder = 2; g.add(m); } };
       if (seam.length) { strokes(seam, .028, 0, 0x000000, look.snow ? .16 : .26); strokes(seam, .014, .022, 0xffffff, look.dark ? .08 : .12); } if (drop.length) lines(drop, 0x0a0806, .5); }
-    if (sides.length) { const m = new THREE.Mesh(mergeGeometries(sides), mat(look.side(), { color: look.sideTint || 0xece0d4, vertexColors: true, emissive: 0x2a2620 })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
+    if (sides.length) { const m = new THREE.Mesh(mergeGeometries(sides), mat(look.side(), { color: new THREE.Color(look.sideTint || 0xece0d4).multiplyScalar(look.indoor || D ? .88 : .74), vertexColors: true,   // faces darker than tops, so a step reads as height
+ emissive: 0x2a2620 })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
     // water: one sheet over the wet cells, a little under the ground; lava glows
     const wet = b.cells.filter((c) => c.terrain === 'water' && !c.outside), isWet = (x, y) => C(x, y)?.terrain === 'water' && !C(x, y)?.outside;
     if (wet.length) { const wm = look.lava
@@ -422,10 +425,13 @@ export async function mountBoard3d(host, opts = {}) {
         ruins: ['tuft', 'flower'] }[env] || null;
       const FLOWER = [0xf0e070, 0xf4f4f0, 0xe07090, 0x90a8f0], flowerG = new THREE.IcosahedronGeometry(.028, 0), flowerM = FLOWER.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: .8, emissive: c, emissiveIntensity: .12 }));
       const reedM = new THREE.MeshStandardMaterial({ color: 0x8a8a50, roughness: .9 }), boneM = new THREE.MeshStandardMaterial({ color: 0xe4dccb, roughness: .8 });
-      const dryTint = env === 'wasteland' ? 0xf0d0a0 : 0xfff0b0, lavaLights = [];
+      const dryTint = env === 'wasteland' ? 0xf0d0a0 : 0xfff0b0, lavaLights = []; let seeps = 0;
       const seepM = new THREE.MeshStandardMaterial({ map: owTex('space/lava'), emissiveMap: owTex('space/lava_e'), emissive: new THREE.Color(0xff7a20), emissiveIntensity: 2.4, roughness: .8 }), haloM = new THREE.MeshBasicMaterial({ map: halo(), color: 0xff6a20, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false }), crustM = new THREE.MeshStandardMaterial({ color: 0x24140c, roughness: 1 });
       if (kinds) for (const c of b.cells) { if (c.outside || c.solid || c.terrain !== 'plains') continue; const r = (k) => hash(c.x, c.y, 300 + k); if (r(0) > .32) continue;
-        const kind = kinds[Math.floor(r(1) * kinds.length)], o = new THREE.Group(), ox = (r(2) - .5) * .6, oz = (r(3) - .5) * .6;
+        // a seep only spills beside a real lava square: scattered over open ground it read as polka dots, and as danger where there is none
+        let kind = kinds[Math.floor(r(1) * kinds.length)]; if (kind === 'lavapool' && !(wet.length ? [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isWet(c.x + dx, c.y + dy)) : (c.x === 0 || c.y === 0 || c.x === W - 1 || c.y === H - 1) && seeps++ < 4)) kind = 'crack';   // (with no lava square, a few on the board's edge)
+        if (kind === 'crack' && r(9) > .5) continue;
+        const o = new THREE.Group(), ox = (r(2) - .5) * .6, oz = (r(3) - .5) * .6;
         if (kind === 'tuft' || kind === 'dry') { const t = build('tufts', 4 + Math.floor(r(4) * 4), .55, .55, Math.floor(r(5) * 99)); if (!t) continue;
           if (kind === 'dry' || look.snow) t.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set(look.snow ? 0xc8c8b8 : dryTint); } }); t.scale.setScalar(.8); t.position.set(ox, 0, oz); o.add(t); }
         else if (kind === 'flower') for (let i = 0; i < 5; i++) { const f = new THREE.Mesh(flowerG, flowerM[Math.floor(r(6) * 4)]); f.position.set(ox + (r(10 + i) - .5) * .3, .06, oz + (r(20 + i) - .5) * .3); o.add(f); }
@@ -436,8 +442,8 @@ export async function mountBoard3d(host, opts = {}) {
             const crust = new THREE.Mesh(new THREE.CircleGeometry(rad + .04, 7), crustM); crust.rotation.x = -Math.PI / 2; crust.position.set(px, .012, pz); o.add(crust);
             const lp = new THREE.Mesh(new THREE.CircleGeometry(rad, 7), seepM); lp.rotation.x = -Math.PI / 2; lp.rotation.z = r(140 + i) * 6; lp.position.set(px, .016 + i * .001, pz); o.add(lp); }
           lavaLights.push([c, ox, oz]); }
-        else if (kind === 'crack') { const cm = new THREE.MeshBasicMaterial({ color: 0xff8a28 }); let px = ox - .2, pz = oz + (r(130) - .5) * .2;
-          for (let i = 0; i < 4; i++) { const nx = px + .1 + r(140 + i) * .08, nz = pz + (r(150 + i) - .5) * .16, len = Math.hypot(nx - px, nz - pz), m = new THREE.Mesh(new THREE.PlaneGeometry(len, .045), cm);
+        else if (kind === 'crack') { const cm = new THREE.MeshBasicMaterial({ color: 0xe0601c }); let px = ox - .2, pz = oz + (r(130) - .5) * .2;
+          for (let i = 0; i < 4; i++) { const nx = px + .1 + r(140 + i) * .08, nz = pz + (r(150 + i) - .5) * .16, len = Math.hypot(nx - px, nz - pz), m = new THREE.Mesh(new THREE.PlaneGeometry(len, .032), cm);
             m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.atan2(nz - pz, nx - px); m.position.set((px + nx) / 2, .012, (pz + nz) / 2); o.add(m); px = nx; pz = nz; } }
         else if (kind === 'reed') for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.008, .012, .22 + r(70 + i) * .12, 3), reedM); m.position.set(ox + (r(80 + i) - .5) * .2, .12, oz + (r(90 + i) - .5) * .2); m.rotation.z = (r(95 + i) - .5) * .4; o.add(m); }
         else if (kind === 'bones') { for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .14, 4), boneM); m.rotation.set(Math.PI / 2, r(100 + i) * 3, 0); m.position.set(ox + (r(110 + i) - .5) * .2, .015, oz + (r(120 + i) - .5) * .2); o.add(m); }
@@ -537,9 +543,9 @@ export async function mountBoard3d(host, opts = {}) {
         const p = stand(o, at); lampOf(p, [0, townKit === 'scrap' ? .5 : 1.15, .35, townKit === 'cyber' ? 2.4 : 1.8, 4.2, col]); } }
     // ---------- cloud shadows drifting over an outdoor board
     built.clouds = null;
-    if (!town && !D && !look.indoor && !opts.low) { const ct = owTex('space/clouds_l'); ct.wrapS = ct.wrapT = THREE.RepeatWrapping; ct.repeat.set(1.5, 1.5);
+    if (!town && !D && !look.indoor && !opts.low) { const ct = owTex('space/clouds_l');
       const cm = new THREE.Mesh(new THREE.PlaneGeometry(W + 10, H + 10), new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: ct, transparent: true, opacity: .16, depthWrite: false }));
-      cm.position.z = 2.6; cm.renderOrder = 5; g.add(cm); built.clouds = ct; }
+      cm.position.z = 2.6; cm.renderOrder = 5; g.add(cm); built.clouds = cm.material; }
     built.lamps = lamps;
     // the mood: what the board fades into, the grade, what drifts in the air over it
     const moodKey = town ? 'city' : D ? (D.cave ? 'cave' : D.station ? 'spaceship' : 'dungeon') : b.environment;
@@ -605,10 +611,15 @@ export async function mountBoard3d(host, opts = {}) {
     renderer.setSize(roomW, roomH, false); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(roomW, roomH); tilts.forEach((t) => t.uniforms.res.value.set(roomW, roomH)); } cam.aspect = roomW / roomH; cam.fov = 2 * Math.atan(roomH / 2 / P) * 180 / Math.PI; cam.near = P / 20; cam.far = P * 6;
     cam.position.set(0, 0, P); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
     root.position.set(l.cx - roomW / 2, roomH / 2 - l.cy, 0); root.rotation.set(-l.tilt * Math.PI / 180, 0, 0); root.scale.setScalar(l.size); fitLights(); };
+  const own = (m, keys, setup) => { if (m.userData.own) return true; if (!keys.every((k) => m[k]?.image)) return false;
+    for (const k of keys) { m[k] = m[k].clone(); setup?.(m[k]); } m.userData.own = true; m.needsUpdate = true; return true; };
   let raf = 0, clock = 0, last = performance.now();
   const frame = (now) => { raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
     if (!L || !built) return; built.lamps?.forEach((l, i) => { l.intensity = l.userData.base * (.86 + .1 * Math.sin(clock * 9 + i * 1.7) + .04 * Math.sin(clock * 23 + i)); });
-    if (built.clouds) built.clouds.offset.set(clock * .006, clock * .004); if (built.water?.material.map) built.water.material.map.offset.set(clock * .02, clock * .013); if (built.glints) built.glints.material.opacity = .35 + .25 * Math.sin(clock * 1.7);
+    // the scrolled maps are this board's own copies, made once the cached image is in (the cache is shared with the
+    // town and dungeon views, which must not drift with the board)
+    const cl = built.clouds; if (cl && own(cl, ['alphaMap'], (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.5, 1.5); })) cl.alphaMap.offset.set(clock * .006, clock * .004);
+    const wm = built.water?.material; if (wm && own(wm, wm.emissiveMap ? ['map', 'emissiveMap'] : ['map'])) { wm.map.offset.set(clock * .02, clock * .013); wm.emissiveMap?.offset.copy(wm.map.offset); } if (built.glints) built.glints.material.opacity = .35 + .25 * Math.sin(clock * 1.7);
     if (rain) { const P = rain.geometry.attributes.position, a = rain.userData; for (let k = 0; k < P.count; k += 2) { let z = P.getZ(k) - a.v * dt, x = P.getX(k) + a.wind * a.v * .12 * dt;
         if (z < 0) { z = a.top; x = (Math.random() * 2 - 1) * a.hx; } if (x > a.hx) x = -a.hx; const dz = P.getZ(k + 1) - P.getZ(k), dx = P.getX(k + 1) - P.getX(k); P.setXYZ(k, x, P.getY(k), z); P.setXYZ(k + 1, x + dx, P.getY(k + 1), z + dz); } P.needsUpdate = true; }
     if (storm) { if (!built.flash && Math.random() < dt * .25) built.flash = .35; if (built.flash) { built.flash = Math.max(0, built.flash - dt); hemi.intensity = (built.hemiBase ??= hemi.intensity) * (1 + built.flash * 6); if (!built.flash) hemi.intensity = built.hemiBase; } }
