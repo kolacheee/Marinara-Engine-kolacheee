@@ -494,8 +494,8 @@ export async function mountBoard3d(host, opts = {}) {
         for (let i = 0; i < n; i++) { const x = cx(c.x) - .38 + i * .15, y = cy(c.y) - .38, z = top(c) + .03; pips.push(pipG.clone().translate(x, y, z + .001)); rims.push(rimG.clone().translate(x, y, z)); } }
       if (pips.length) { const rm = new THREE.Mesh(mergeGeometries(rims), rimM), pm = new THREE.Mesh(mergeGeometries(pips), pipM); rm.renderOrder = 5; pm.renderOrder = 6; g.add(rm); g.add(pm); } }
     // ---------- a mansion's rug down the middle of the floor, so a hall is a room and not a plank field
-    if (b.environment === 'mansion' && !D) { const rt = tex('m/cloth_red').clone(); rt.wrapS = rt.wrapT = THREE.RepeatWrapping; rt.repeat.set(Math.max(1, W * .4), Math.max(1, H * .3)); rt.needsUpdate = true;
-      const rug = new THREE.Mesh(new THREE.PlaneGeometry(W * .5, H * .4), new THREE.MeshStandardMaterial({ map: rt, color: 0xd8c0b0, roughness: 1 })); rug.position.set(0, 0, .008); rug.receiveShadow = true; g.add(rug);
+    if (b.environment === 'mansion' && !D) { const rt = tex('m/cloth_red'), rg = new THREE.PlaneGeometry(W * .5, H * .4), ruv = rg.attributes.uv; for (let k = 0; k < ruv.count; k++) ruv.setXY(k, ruv.getX(k) * Math.max(1, W * .4), ruv.getY(k) * Math.max(1, H * .3));   // repeats by its UVs: a clone of a texture still loading warns
+      const rug = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: rt, color: 0xd8c0b0, roughness: 1 })); rug.position.set(0, 0, .008); rug.receiveShadow = true; g.add(rug);
       const border = new THREE.Mesh(new THREE.PlaneGeometry(W * .5 + .16, H * .4 + .16), new THREE.MeshStandardMaterial({ color: 0xb08a40, roughness: .9 })); border.position.set(0, 0, .006); g.add(border); }
     // ---------- a cave's camp: a fire in a ring of stones on an open square or two, the warm light against the cave's cold
     if ((D?.cave && !D.lava) || (!D && b.environment === 'cave')) { const open = b.cells.filter((c) => !c.outside && !c.solid && c.terrain === 'plains'); let n = 0;
