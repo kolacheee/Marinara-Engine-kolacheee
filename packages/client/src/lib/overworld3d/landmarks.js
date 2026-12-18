@@ -5,7 +5,7 @@
 //         zone fence;  modern: festival grounds (big top and a wheel), a train station;  cyberpunk: a club with
 //         rooftop lamps, a data haven, a capsule hotel stack, a combat zone barricade
 import * as THREE from 'three';
-import { Frame, box, cyl, spire } from './kit.js';
+import { Frame, box, cyl } from './kit.js';
 import * as STY from './styles.js';
 
 const disc = (K, f, key, r, y, seg = 16) => { const g = new THREE.CylinderGeometry(r, r, .01, seg); g.translate(0, y, 0); K.push(key, f.apply(g)); };
