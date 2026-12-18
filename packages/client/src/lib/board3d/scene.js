@@ -271,7 +271,9 @@ export async function mountBoard3d(host, opts = {}) {
       // a set's lit panels glow softly on the board: at full strength under the bloom a lab's white props blow out
       o.traverse((m) => { if (m.isMesh && m.material?.emissiveIntensity > .6 && m.material.emissive && m.material.emissive.getHSL({}).l > .5) { m.material = m.material.clone(); m.material.emissiveIntensity = .6; } });
       // a crypt's tombs are carved stone, not the wooden chest-tomb of a town church
-      if (!D.station) dress(o);
+      if (!D.station) { dress(o);
+        // in a dark room, near-white stone (a sewer's or a crypt's columns) is toned down to the room's light: left white it glared unlit
+        toneDown(o); }
       else o.traverse((m) => { if (!m.isMesh || !m.material || !m.material.color || (m.material.emissive?.getHex() && m.material.emissiveIntensity > .3)) return; const hsl = m.material.color.getHSL({});
         m.material = m.material.clone(); if (hsl.s > .4) m.material.color.setHSL(hsl.h, hsl.s * .35, hsl.l * .95); if (m.material.map) return;
         if (hsl.l < .18) m.material.color.setHSL(hsl.h, hsl.s * .5, .3);
@@ -282,7 +284,12 @@ export async function mountBoard3d(host, opts = {}) {
     const stoneM = new THREE.MeshStandardMaterial({ map: tex('m/stone_smooth'), color: 0xd8d0c4, roughness: .9 });
     const dress = (o) => { o.traverse((m) => { if (!m.isMesh || !m.material || m.material.map || !m.material.color) return; const hsl = {}; m.material.color.getHSL(hsl);
       if (hsl.l > .72 && hsl.s < .25 && !(m.material.emissiveIntensity > 0 && m.material.emissive?.getHex())) m.material = stoneM; }); return o; };
-    const named = (c, names, r, s = .8) => { if (!names) return false; const o = build(names[Math.floor(r(82) * names.length)], Math.floor(r(83) * 9)); if (!o) return false; dress(o);
+    // in a dark room, near-white stone (a sewer's or a crypt's columns) is toned to the room's light: left white it glared unlit
+    const toneDown = (o) => { if (!D || pale || D.station) return; o.traverse((m) => { if (!m.isMesh || !m.material?.color || (m.material.emissive && m.material.emissive.getHSL({}).l * (m.material.emissiveIntensity ?? 1) > .2)) return;   // (a faint emissive lift is not a glow)
+ const l = m.material.color.getHSL({}).l;
+      if (/stone_smooth|marble/.test(m.material.map?.__name || '')) { m.material = m.material.clone(); m.material.color.multiplyScalar(.6); return; }   // a near-white texture: its colour may be grey and it still glares
+      if (l > .72) { m.material = m.material.clone(); m.material.color.multiplyScalar(.5 / l).lerp(new THREE.Color(D.wallTint).multiplyScalar(.7), .35); } }); };
+    const named = (c, names, r, s = .8) => { if (!names) return false; const o = build(names[Math.floor(r(82) * names.length)], Math.floor(r(83) * 9)); if (!o) return false; dress(o); toneDown(o);
       // a quarter turn, a little more, a size a little off and off the centre: a row of the same model never reads as stamped
       o.rotation.y = Math.floor(r(84) * 4) * Math.PI / 2 + (r(85) - .5) * .17; const p = stand(o, c, s * (.88 + r(86) * .24)); p.position.x += (r(87) - .5) * .08; p.position.y += (r(88) - .5) * .06; fireLight(p, o); return true; };
     const plasterM = ['plaster_cream', 'plaster_ochre', 'plaster_white', 'plaster_rose'].map((n) => new THREE.MeshStandardMaterial({ map: tex('m/' + n), roughness: .95 }));
@@ -586,7 +593,7 @@ export async function mountBoard3d(host, opts = {}) {
       if (D.cave) { hemi.intensity *= D.lava ? 1.5 : 1.25; sun.intensity *= 1.2; }   // a cave's rock is dark: lift it so the ground reads
       if (pale) { hemi.intensity *= .6; sun.intensity *= .6; lamps.forEach((l) => { l.intensity *= .45; l.userData.base = l.intensity; }); }
       // the set's own lamp light pooled over the middle of the board, and a glow off each run of lava or glowing water
-      const key = new THREE.PointLight(D.lamp, (pale ? .3 : D.station ? 1.6 : 3.5) * Math.max(W, H) / 8, Math.max(W, H) * 1.2, 1.2); key.position.set(-W * .1, -H * .15, 3.2); g.add(key);
+      const key = new THREE.PointLight(D.lamp, (pale ? .3 : D.station ? 1.6 : 2.4) * Math.max(W, H) / 8, Math.max(W, H) * 1.4, 1.2); key.position.set(-W * .1, -H * .15, 5);   // high and soft: low and strong (once it lit at all) it blew out tall columns g.add(key);
       if (D.liquidGlow) { const pools = wet.filter((c, i) => i % 4 === 0).slice(0, 4); for (const c of pools) { const l = new THREE.PointLight(D.liquid, pale ? .8 : 2.2, 3.6, 1.6); l.position.set(cx(c.x), cy(c.y), 1.4);   // high enough not to pinpoint on the glassy liquid
  g.add(l); } } }
     if (townKit === 'space') { sun.intensity *= .8; hemi.intensity *= .8; }
