@@ -135,7 +135,7 @@ export function kitRoomNames(kit, pl) {
   if (!MODERN_KITS.has(kit) || !pl) return pl?.roomNames;
   const inn = pl.H?.inn || pl.H?.ale;
   if (pl.roomNames === MODERN_NAMES[kit]) return pl.roomNames;
-  if (pl.kind === 'hotel') return pl.roomNames;   // planned as one   // a modern home planned as one already
+  if (pl.kind === 'hotel' || pl.kind === 'villa') return pl.roomNames;   // planned as one   // a modern home planned as one already
   return { ...(pl.roomNames || {}), ...PUBLIC_NAMES, ...(PUBLIC_KIT[kit] || {}), ...(inn ? { hall: 'Bar' } : {}) };
 }
 function household(H, tier, hh, r, modern) {
@@ -604,7 +604,7 @@ export function planInterior(H, opt = {}) {
     let chimPairUsed = null;
     if (chim) { const pair = f === 0 ? chimPair(rooms, (x, y) => occ[I(x, y)] || keep[I(x, y)]) : chimFix; if (!pair) return null; chimPairUsed = pair;
       const q = rooms[cell[I(pair[0][0], pair[0][1])]], yy = Math.min(pair[0][1], pair[1][1]); if (!q || cell[I(pair[1][0], pair[1][1])] !== q.id) return null;
-      const fire = f === 0 ? 'hearth' : (tier === 'merchant' || tier === 'patrician' || lodgers) && q.t !== 'garret' && q.t !== 'loft' && q.t !== 'counting' ? 'fireplace' : 'stack';
+      const fire = f === 0 ? (ctx.modern && q.t !== 'kitchen' ? 'fireplace' : 'hearth') : (tier === 'merchant' || tier === 'patrician' || lodgers) && q.t !== 'garret' && q.t !== 'loft' && q.t !== 'counting' ? 'fireplace' : 'stack';
       const cs = fire === 'stack' ? [[chim.x, yy]] : [[chim.x, yy], [chim.x, yy + 1]];
       if (cs.some(([x, y]) => occ[I(x, y)] || keep[I(x, y)])) return null;
       for (const [x, y] of cs) occ[I(x, y)] = 1; const fx = chim.x === 0 ? 1 : Wi - 2; const front = cs.map(([, y]) => [fx, y]);
@@ -642,7 +642,7 @@ export function planInterior(H, opt = {}) {
       else if (t === 'goods') { need('crate', far); need('scales', near); opt2('desk', near); opt2('coffer', far); if (ctx.ware) { for (const k of ['bale', 'sack', 'barrel', 'bale', 'crate', 'sack', 'barrel', 'bale']) opt2(k, far); } }
       if (t === 'hall') { const small = (q.x1 - q.x0 + 1) * (q.y1 - q.y0 + 1) <= 16;
         // no chimney: an open hearth against the wall under a timber smoke hood
-        if (!chim && f === 0) { const hh = need('hoodhearth', (c) => (c.rot === 1 || c.rot === 3 ? 0 : 1.5) + (onWin(c) ? 2 : 0) + (st > 1 && sp.block.concat(sp.well).some(([x, y]) => Math.abs(x - c.x) + Math.abs(y - c.y) <= 1) ? 4 : 0)); if (hh) { hh.fixed = 1; if (!flueK) flueK = [hh.x, hh.y]; } }   // the hood's flue rises through the floors above
+        if (!chim && f === 0 && !ctx.modern) { const hh = need('hoodhearth', (c) => (c.rot === 1 || c.rot === 3 ? 0 : 1.5) + (onWin(c) ? 2 : 0) + (st > 1 && sp.block.concat(sp.well).some(([x, y]) => Math.abs(x - c.x) + Math.abs(y - c.y) <= 1) ? 4 : 0)); if (hh) { hh.fixed = 1; if (!flueK) flueK = [hh.x, hh.y]; } }   // the hood's flue rises through the floors above
         need(tier === 'patrician' && !small ? 'longtable' : 'table', (c) => hearthNear(c) * .2 + (onWin(c) ? -.5 : 0));
         if (tier !== 'poor') { place(q, 'chair', (c) => hearthNear(c) * .5); opt2('settle', hearthNear); }
         if (ctx.ale && !programme(tier, 0, ctx).flat().some((b) => b.cols.some((c) => c.t === 'buttery'))) opt2('stillage', far); if (ctx.inn || ctx.ale) { opt2('table', far); opt2('table', far); opt2('stool', far); opt2('stool', far); opt2('cupboard', far); if (ctx.inn) { opt2('table', far); opt2('stool', far); } }   /* drinkers at board tables on forms and stools, first of all; cups and jacks in the cupboard */

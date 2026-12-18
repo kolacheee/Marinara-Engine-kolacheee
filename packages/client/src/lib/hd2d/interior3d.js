@@ -580,7 +580,7 @@ function buildInterior0(pl, opt = {}) {
       for (let y = q.y0; y <= q.y1; y++) { let x = q.x0; while (x <= q.x1) { if (wellSet.has(x + ',' + y)) { x++; continue; } let e = x; while (e + 1 <= q.x1 && !wellSet.has((e + 1) + ',' + y)) e++;
         const fl = box(e - x + 1, .12, 1, m, (x + e + 1) / 2, -.06, zOf(y) - .5, g); fl.castShadow = false; x = e + 1; } } }
     // from an upper floor the open courts below show through gallery rails: their ground drawn a storey down
-    if (kind === 'upper') for (const q of (pl.floors[0] && pl.floors[0].rooms) || []) if (q.open) { const fl = box(q.x1 - q.x0 + 1, .12, q.y1 - q.y0 + 1, floorMat(pl.floors[0], q), (q.x0 + q.x1 + 1) / 2, -SH - .06, Di - (q.y0 + q.y1 + 1) / 2, g); fl.castShadow = false; }
+    if (kind === 'upper' && F.rooms.some((q) => q.gallery)) for (const q of (pl.floors[0] && pl.floors[0].rooms) || []) if (q.open) { const fl = box(q.x1 - q.x0 + 1, .12, q.y1 - q.y0 + 1, floorMat(pl.floors[0], q), (q.x0 + q.x1 + 1) / 2, -SH - .06, Di - (q.y0 + q.y1 + 1) / 2, g); fl.castShadow = false; }
     // walls on every edge between two rooms or a room and the outside, with the door and window openings
     const doorE = new Map(F.doors.map((d) => [d.e, d])), winE = new Map();
     for (const w of F.windows || []) winE.set(w.e ? w.e : w.side === 'f' ? `h,${w.i},0` : w.side === 'b' ? `h,${w.i},${rows}` : w.side === 'l' ? `v,0,${w.i}` : `v,${Wi},${w.i}`, w);

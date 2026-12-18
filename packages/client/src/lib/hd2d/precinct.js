@@ -252,3 +252,46 @@ export function planHotel(opt = {}) {
   const site = { w: 5, d: U(Di), storeys: 3, front: 'street', doors: [{ side: 'f', at: 2 }], needs: ['main road or square', 'a car park beside or behind'], open: [], rank: '1+' };
   return plan({ kind: 'hotel', tier: 'merchant', Wi, Di, floors: [f0, f1, f2], names, site, doorX: 7, core: { kind: 'spiral', cells: [st] } });
 }
+
+// ---- a modern great house (fork; the setting kits' `mansion`): a detached villa on the inn's lot. Entrance hall with the stair,
+// living room and dining room either side of it, kitchen and study behind, a back hall to the garden and the garage; four
+// bedrooms upstairs (the main one with its own bathroom and dressing room) round a landing, and the family bathroom.
+export function planVilla(opt = {}) {
+  const r = rngOf((opt.seed || 1) * 457 + 11), Wi = 16, Di = 22, E = Wi - 1, N = Di - 1, hx0 = 6, hx1 = 9, by = 15, st = [hx1, 6];
+  const stair = spiral(st, 2, (x, y) => x >= hx0 && x <= hx1 && y <= by);
+  const hall = R(0, 'hallv', hx0, 0, hx1, 7, { floor: 'hall' }), liv = R(1, 'living', 0, 0, hx0 - 1, 9, { floor: 'floor' }), din = R(2, 'dining', hx1 + 1, 0, E, 7, { floor: 'floor' });
+  const back = R(3, 'backhall', hx0, 8, hx1, by, { floor: 'hall' }), kit = R(4, 'kitchen', 0, 10, hx0 - 1, by, { floor: 'worn' }), study = R(5, 'study', hx1 + 1, 8, E, 12, { floor: 'floor' }), util = R(6, 'utility', hx1 + 1, 13, E, by, { floor: 'worn' });
+  const gard = R(7, 'garden', 0, by + 1, 9, N, { open: 1, floor: 'grass' }), gar = R(8, 'garage', 10, by + 1, E, N, { floor: 'worn' });
+  const rooms0 = [hall, liv, din, back, kit, study, util, gard, gar];
+  const d0 = [door('h,7,0', -1, 0, { street: 1 }), door('h,8,0', -1, 0, { street: 1 }), door('v,6,3', 0, 1), door('v,10,3', 0, 2), door('h,7,8', 0, 3), door('h,8,8', 0, 3),
+    door('v,6,12', 3, 4), door('h,2,10', 1, 4), door('v,10,10', 3, 5), door('v,10,14', 3, 6), door('h,7,16', 3, 7), door('h,8,16', 3, 7), door('h,12,16', 6, 8), door('v,10,19', 7, 8)];
+  const A = props(rooms0), P = A.P;
+  P('sideboard', hx0, 1, 1, 2, 1); P('shelf', hx1, 1, 1, 1, 3); P('candlestand', hx0, 5, 1, 1, 1);
+  P('settle', 0, 3, 1, 3, 1); P('table', 2, 3, 1, 2, 0); P('chair', 2, 7, 1, 1, 2); P('chair', 4, 6, 1, 1, 3); P('fireplace', 0, 7, 1, 2, 1); P('shelf', 5, 9, 1, 1, 0); P('candlestand', 0, 0, 1, 1, 1); P('cupboard', 3, 9, 1, 1, 0);
+  P('longtable', 12, 2, 2, 3, 0, { nochair: 1 }); for (const y of [2, 3, 4]) { P('chair', 11, y, 1, 1, 1); P('chair', 14, y, 1, 1, 3); } P('sideboard', 12, 7, 2, 1, 0); P('cupboard', E, 7, 1, 1, 3);
+  P('stove', 0, 12, 1, 2, 1); P('counter', 1, by, 3, 1, 0); P('dresser', 4, by, 1, 1, 0); P('table', 2, 12, 2, 1, 0); P('chair', 2, 13, 1, 1, 2); P('chair', 3, 13, 1, 1, 2); P('cupboard', 0, 10, 1, 1, 1);
+  P('desk', E, 9, 1, 2, 3); P('chair', 14, 10, 1, 1, 1); P('shelf', 11, 12, 1, 1, 0); P('shelf', 12, 12, 1, 1, 0); P('settle', 11, 8, 2, 1, 2);
+  P('washtub', E, 14, 1, 1, 3); P('rack', 13, by, 1, 1, 0); P('closestool', 11, by, 1, 1, 0);
+  P('garden', 1, 18, 2, 2, 0); P('garden', 5, 18, 2, 2, 0); P('table', 2, 16, 2, 1, 0); P('chair', 1, 16, 1, 1, 1);
+  P('wagon', 11, 17, 2, 3, 0); P('rack', E, 20, 1, 2, 3); P('crate', 14, 17, 1, 1, 3);
+  const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: stair(0),
+    windows: [...[1, 3, 12, 14].map((i) => ({ side: 'f', i, kind: 'win' })), { side: 'l', i: 4, kind: 'win' }, { side: 'l', i: 12, kind: 'win' }, { side: 'r', i: 4, kind: 'win' }, { side: 'r', i: 10, kind: 'win' }, ewin('h,3,16', 'win'), ewin('h,14,16', 'win')] };
+  // upstairs over the house (rows 0..by): the landing, four bedrooms, the main bathroom
+  const land = R(0, 'landing', hx0, 0, hx1, by, { floor: 'floor' }), mb = R(1, 'mainbed', 0, 0, hx0 - 1, 7, { floor: 'floor' }), en = R(2, 'ensuite', 0, 8, 2, 10, { floor: 'worn' }), dr = R(3, 'dressing', 3, 8, hx0 - 1, 10, { floor: 'floor' });
+  const b2 = R(4, 'bedroom', hx1 + 1, 0, E, 7, { floor: 'floor' }), bath = R(5, 'bathroom', hx1 + 1, 8, E, 10, { floor: 'worn' }), b3 = R(6, 'bedroom', 0, 11, hx0 - 1, by, { floor: 'floor' }), b4 = R(7, 'bedroom', hx1 + 1, 11, E, by, { floor: 'floor' });
+  const rooms1 = [land, mb, en, dr, b2, bath, b3, b4];
+  const d1 = [door('v,6,3', 0, 1), door('v,6,9', 0, 3), door('v,3,9', 3, 2), door('h,4,8', 1, 3), door('v,10,3', 0, 4), door('v,10,9', 0, 5), door('v,6,13', 0, 6), door('v,10,13', 0, 7)];
+  const B = props(rooms1), Q = B.P;
+  Q('kingbed', 0, 2, 2, 2, 1); Q('chest', 0, 1, 1, 1, 1); Q('chest', 0, 4, 1, 1, 1); Q('settle', 3, 0, 2, 1, 2); Q('desk', 5, 6, 1, 1, 3); Q('chair', 4, 6, 1, 1, 1);
+  Q('bathtub', 0, 8, 2, 1, 2); Q('closestool', 0, 10, 1, 1, 1); Q('washstand', 2, 10, 1, 1, 0); Q('cupboard', 5, 8, 1, 1, 3); Q('cupboard', 5, 10, 1, 1, 3);
+  Q(r() < .5 ? 'kingbed' : 'bed', 14, 2, 2, 2, 3); Q('chest', E, 1, 1, 1, 3); Q('cupboard', 10, 0, 1, 1, 2); Q('desk', 12, 7, 1, 1, 0); Q('chair', 12, 6, 1, 1, 2);
+  Q('bathtub', 13, 8, 3, 1, 2); Q('closestool', E, 10, 1, 1, 3); Q('washstand', 12, 10, 1, 1, 0);
+  Q('bed', 0, 12, 2, 1, 1); Q('chest', 0, 14, 1, 1, 1); Q('desk', 4, by, 1, 1, 0); Q('chair', 4, 14, 1, 1, 2); Q('cupboard', 5, 11, 1, 1, 3);
+  Q('bed', 14, 12, 2, 1, 3); Q('chest', E, 14, 1, 1, 3); Q('desk', 11, by, 1, 1, 0); Q('chair', 11, 14, 1, 1, 2); Q('shelf', 10, 11, 1, 1, 1);
+  Q('settle', hx0, by, 2, 1, 0); Q('shelf', hx1, 12, 1, 1, 3);
+  const f1 = { f: 1, rooms: rooms1, doors: d1, props: B.list, stair: stair(1), windows: [...[1, 3, 12, 14].map((i) => ({ side: 'f', i, kind: 'win' })), { side: 'l', i: 4, kind: 'win' }, { side: 'l', i: 13, kind: 'win' }, { side: 'r', i: 4, kind: 'win' }, { side: 'r', i: 13, kind: 'win' }, ewin('h,8,16', 'win')] };
+  const names = { hallv: 'Entrance hall', living: 'Living room', dining: 'Dining room', backhall: 'Back hall', kitchen: 'Kitchen', study: 'Study', utility: 'Utility room', garden: 'Garden', garage: 'Garage',
+    landing: 'Landing', mainbed: 'Main bedroom', ensuite: 'Bathroom', dressing: 'Dressing room', bedroom: 'Bedroom', bathroom: 'Bathroom' };
+  const site = { w: 5, d: U(Di), storeys: 2, front: 'street', doors: [{ side: 'f', at: 2 }], needs: ['a quiet street'], open: [{ x: 0, y: 5, w: 3, d: 2, what: 'back garden' }], rank: '2+' };
+  return plan({ kind: 'villa', tier: 'patrician', Wi, Di, floors: [f0, f1], names, site, doorX: 7, core: { kind: 'spiral', cells: [st] } });
+}

@@ -221,7 +221,13 @@ export function makeKit(name, h) {
       box(w * .96, .92, d * .55, front, 0, .46, 0, g); box(w * .98, .05, d * .64, name === 'scrap' ? wd() : pl(name === 'space' ? 0xc8ced6 : name === 'cyber' ? 0x56606e : 0x8a7a68, { rough: .3 }), 0, .95, 0, g);   // a lit top: a near-black one read as a black box from the room's high camera (QC r3)
       box(.36, .14, .3, black, w * .3, 1.04, 0, g); const s = box(.2, .1, .01, glowM(0x60ff90, 1.6), w * .3, 1.06, .16, g); s.castShadow = false; neon(g, w * .9, 0, .9, d * .28, P.glow); return g; },
     trough: (w, d) => C.dresser(w, d),
-    hearth: (w, d) => C.stove(w, d), hoodhearth: (w, d) => C.stove(w, d), fireplace: (w, d) => C.stove(w, d),
+    hearth: (w, d) => C.stove(w, d), hoodhearth: (w, d) => C.stove(w, d),
+    fireplace: (w, d) => { const g = new THREE.Group(), z = -d / 2, W = Math.min(w, d) > 1.2 ? 1.3 : .95;   // a living room's fire, not a cooker (QC layouts r1): a mantel and grate, a media wall in the stack or on the station, a drum stove in the wastes
+      if (name === 'scrap') { cyl(.28, .28, .75, pl(0x3a3430, { metal: .5, rough: .7 }), 0, .38, z + .4, g, 12); const f2 = box(.2, .12, .02, glowM(0xff7a30, 2.2), 0, .4, z + .69, g); f2.castShadow = false; cyl(.06, .06, 1.7, pl(0x5a5048, { metal: .5, rough: .6 }), 0, 1.6, z + .35, g, 8); return g; }
+      if (name === 'cyber' || name === 'space') { box(W * 1.1, .4, .4, name === 'space' ? white : dk(), 0, .2, z + .22, g); const s2 = box(W, .62, .03, glowM(name === 'space' ? 0x8ad8ff : (P.glow2 || P.glow), 1.4), 0, 1.25, z + .03, g); s2.castShadow = false;
+        const fl = box(W * .7, .08, .02, glowM(0xff8a40, 2), 0, .28, z + .43, g); fl.castShadow = false; return g; }   // a long cabinet with an electric fire in its face, a wall screen above
+      const sur = pl(0xe8e2d6, { rough: .6 }); box(W, 1.0, .22, sur, 0, .5, z + .11, g); box(W * 1.1, .06, .3, sur, 0, 1.03, z + .15, g); box(W * .55, .55, .05, black, 0, .32, z + .2, g);
+      const ember = box(W * .4, .08, .02, glowM(0xff7a30, 2), 0, .12, z + .23, g); ember.castShadow = false; box(W * .2, .22, .06, wd(), -W * .3, 1.17, z + .1, g); box(.12, .3, .06, met(), W * .3, 1.2, z + .1, g); return g; },
     stove: (w, d) => { const g = new THREE.Group(), z = -d * .2;
       if (name === 'scrap') { const drum = cyl(.3, .3, .8, pl(0x3a3430, { metal: .5, rough: .7 }), -w * .15, .4, z, g, 12); drum.rotation.x = 0; const pipe = cyl(.07, .07, 1.6, pl(0x5a5048, { metal: .5, rough: .6 }), -w * .15, 1.55, z - .1, g, 8);
         box(.24, .16, .02, glowM(0xff7a20, 2.2), -w * .15, .35, z + .3, g); flame(g, -w * .15, .82, z, .7); g.userData.fire = [-w * .15, .5, z]; box(w * .4, .7, d * .5, M.wood, w * .25, .35, z, g); return g; }
