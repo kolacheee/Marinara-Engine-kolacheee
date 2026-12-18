@@ -51,22 +51,24 @@ export function planBossHouse(opt = {}) {
   const Wi = opt.Wi || 22, Di = opt.Di || 16, E = Wi - 1, N = Di - 1, hy = Math.floor(Di * .58), a = Math.floor(Wi / 3), b = Math.floor(Wi * 2 / 3), c = Math.floor(Wi / 2);
   // QC r4: the crew's kitchen, latrine and bunks along the hall's right side
   const k = E - 4, kit = R(4, 'crewkitchen', k, 0, E, 2, { floor: 'worn' }), lat = R(5, 'latrine', k, 3, E, 4, { floor: 'worn' }), crew = R(6, 'crewbunks', k, 5, E, hy - 1, { floor: 'worn' });
-  const hall = R(0, 'bosshall', 0, 0, k - 1, hy - 1, { floor: 'worn' }), room = R(1, 'bossroom', 0, hy, a - 1, N, { floor: 'worn' }), arm = R(2, 'armoury', a, hy, b - 1, N, { floor: 'worn' }), gar = R(3, 'riggarage', b, hy, E, N, { floor: 'worn' });
-  const rooms = [hall, room, arm, gar, kit, lat, crew];
-  const d = [door(`h,${c - 1},0`, -1, 0, { street: 1 }), door(`h,${c},0`, -1, 0, { street: 1 }), door(`h,1,${hy}`, 0, 1), door(`h,${a},${hy}`, 0, 2), door(`h,${b},${hy}`, 0, 3), door(`v,${k},1`, 0, 4), door(`v,${k},3`, 0, 5), door(`v,${k},6`, 0, 6)];
-  for (let x = b + 1; x <= E - 1; x++) d.push(door(`h,${x},${Di}`, 3, -1));   // the rig's gate
+  // the rig garage on the street at the front left (QC: its gate used to open onto the back edge, where no lane is guaranteed); the scrap workshop behind
+  const hall = R(0, 'bosshall', a, 0, k - 1, hy - 1, { floor: 'worn' }), room = R(1, 'bossroom', 0, hy, a - 1, N, { floor: 'worn' }), arm = R(2, 'armoury', a, hy, b - 1, N, { floor: 'worn' }), gar = R(3, 'riggarage', 0, 0, a - 1, hy - 1, { floor: 'worn' }), shop = R(7, 'scrapshop', b, hy, E, N, { floor: 'worn' });
+  const rooms = [hall, room, arm, gar, kit, lat, crew, shop];
+  const d = [door(`h,${c - 1},0`, -1, 0, { street: 1 }), door(`h,${c},0`, -1, 0, { street: 1 }), door(`v,${a},${hy + 2}`, 2, 1), door(`h,${a},${hy}`, 0, 2), door(`h,${b},${hy}`, 0, 7), door(`v,${a},${hy - 3}`, 0, 3), door(`v,${k},1`, 0, 4), door(`v,${k},3`, 0, 5), door(`v,${k},6`, 0, 6)];
+  for (let x = 1; x <= a - 2; x++) d.push(door(`h,${x},0`, -1, 3, { street: 1 }));   // the rig's gate onto the street
   const A = props(rooms), P = A.P;
   P('dais', c - 2, hy - 3, 4, 3, 0, { walk: 1 }); P('chairstate', c - 1, hy - 1, 1, 1, 0); P('crate', c - 2, hy - 1, 1, 1, 0); P('crate', c + 1, hy - 1, 1, 1, 0);   // the seat on its crates, against the back wall
   P('longtable', c - 2, 4, 4, 1, 0, { nochair: 1 }); for (let x = c - 2; x <= c + 1; x++) { P('stool', x, 3, 1, 1, 2); P('stool', x, 5, 1, 1, 0); }   // the lieutenants' table clear of the street door (QC r3)
-  P('desk', 0, 2, 1, 1, 1); P('stool', 1, 2, 1, 1, 3); P('shelf', 0, 4, 1, 1, 1); P('brazier', k - 1, hy - 4, 1, 1, 0); P('barrel', 0, 6, 1, 1, 1); P('armsrack', k - 1, 2, 1, 1, 3); P('hanging', 2, hy - 1, 2, 1, 0);
+  P('desk', a, 0, 1, 1, 1); P('stool', a + 1, 0, 1, 1, 3); P('shelf', a, 6, 1, 1, 1); P('brazier', k - 1, hy - 4, 1, 1, 0); P('armsrack', k - 1, 2, 1, 1, 3);
   P('kingbed', 0, N - 1, 2, 2, 1); P('chest', 0, hy + 1, 1, 1, 1); P('crate', a - 1, N, 1, 1, 3); P('hanging', a - 2, hy, 1, 1, 2);
-  for (let x = a; x < b - 1; x += 2) P('armsrack', x, N, 1, 1, 0); P('coffer', b - 1, hy + 1, 1, 1, 3); P('crate', a, hy + 1, 1, 1, 1);
-  P('wagon', b + 1, hy + 1, 2, Math.min(3, N - hy - 1), 0); P('dung', E, hy, 1, 1, 3); P('barrel', E, N, 1, 1, 3); P('workbench', E, hy + 2, 1, 2, 3);
+  for (let x = a; x < b - 1; x += 2) P('armsrack', x, N, 1, 1, 0); P('coffer', b - 1, hy + 1, 1, 1, 3); P('crate', b - 1, N - 1, 1, 1, 3);
+  P('wagon', 1, 2, 2, 3, 0); P('barrel', 0, hy - 1, 1, 1, 1); P('barrel', a - 1, 0, 1, 1, 3); P('workbench', 0, 6, 1, 2, 1);
+  P('workbench', E, hy + 2, 1, 2, 3); P('barrel', E, N, 1, 1, 3); P('crate', b + 1, N, 1, 1, 0); P('anvil', b + 2, hy + 2, 1, 1, 0); P('dung', E, hy, 1, 1, 3);
   P('stove', E, 1, 1, 1, 3); P('table', k + 2, 1, 2, 1, 0, { plain: 1 }); P('barrel', E, 2, 1, 1, 3);
   P('wcstall', E, 3, 1, 2, 3); P('bucket', k + 1, 4, 1, 1, 0); P('washstand', k + 2, 4, 1, 1, 0);
   P('bunk', k + 1, hy - 1, 2, 1, 0); P('bunk', k + 3, hy - 1, 2, 1, 0); P('bunk', k + 3, 5, 2, 1, 2); P('chest', k, hy - 1, 1, 1, 1);
-  const names = { bosshall: 'Boss hall', bossroom: "Boss's room", armoury: 'Armoury', riggarage: 'Rig garage', crewkitchen: 'Crew kitchen', latrine: 'Latrine', crewbunks: 'Crew bunks' };
-  return one('bosshouse', Wi, Di, rooms, d, A.list, names, c - 1, [{ side: 'f', i: 2, kind: 'grate' }, { side: 'f', i: E - 2, kind: 'grate' }]);
+  const names = { bosshall: 'Boss hall', scrapshop: 'Scrap workshop', bossroom: "Boss's room", armoury: 'Armoury', riggarage: 'Rig garage', crewkitchen: 'Crew kitchen', latrine: 'Latrine', crewbunks: 'Crew bunks' };
+  return one('bosshouse', Wi, Di, rooms, d, A.list, names, c - 1, [{ side: 'f', i: E - 2, kind: 'grate' }]);
 }
 
 // ---- the shelter school (19 x 10, the school's lot): one room, benches and crates facing a painted board, a drum stove, water.

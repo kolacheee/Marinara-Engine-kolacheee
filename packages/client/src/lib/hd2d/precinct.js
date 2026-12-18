@@ -258,23 +258,23 @@ export function planHotel(opt = {}) {
 export function planVilla(opt = {}) {
   const r = rngOf((opt.seed || 1) * 457 + 11), Wi = 16, Di = 22, E = Wi - 1, N = Di - 1, hx0 = 6, hx1 = 9, by = 15, st = [hx1, 6];
   const stair = flight([[8, 10], [8, 11], [8, 12]], [8, 9], [8, 13], 2);   // a straight flight up the back hall (QC r3: a spiral)
-  const hall = R(0, 'hallv', hx0, 0, hx1, 7, { floor: 'hall' }), liv = R(1, 'living', 0, 0, hx0 - 1, 9, { floor: 'floor' }), din = R(2, 'dining', hx1 + 1, 0, E, 7, { floor: 'floor' });
-  const back = R(3, 'backhall', hx0, 8, hx1, by, { floor: 'hall' }), kit = R(4, 'kitchen', 0, 10, hx0 - 1, by, { floor: 'worn' }), study = R(5, 'study', hx1 + 1, 8, E, 12, { floor: 'floor' }), util = R(6, 'utility', hx1 + 1, 13, 13, by, { floor: 'worn' }), wc = R(9, 'wc', 14, 13, E, by, { floor: 'worn' });
-  const gard = R(7, 'garden', 0, by + 1, 9, N, { open: 1, floor: 'grass' }), gar = R(8, 'garage', 10, by + 1, E, N, { floor: 'worn' });
+  const hall = R(0, 'hallv', hx0, 0, hx1, 7, { floor: 'hall' }), liv = R(1, 'living', 0, 0, hx0 - 1, 9, { floor: 'floor' }), gar = R(8, 'garage', hx1 + 1, 0, E, 5, { floor: 'worn' });   // the garage on the street (QC: its car door used to open onto the back edge, where no lane is guaranteed)
+  const back = R(3, 'backhall', hx0, 8, hx1, by, { floor: 'hall' }), kit = R(4, 'kitchen', 0, 10, hx0 - 1, by, { floor: 'worn' }), din = R(2, 'dining', hx1 + 1, 6, E, 12, { floor: 'floor' }), util = R(6, 'utility', hx1 + 1, 13, 13, by, { floor: 'worn' }), wc = R(9, 'wc', 14, 13, E, by, { floor: 'worn' });
+  const gard = R(7, 'garden', 0, by + 1, 9, N, { open: 1, floor: 'grass' }), study = R(5, 'study', 10, by + 1, E, N, { floor: 'floor' });   // a garden office
   const rooms0 = [hall, liv, din, back, kit, study, util, gard, gar, wc];
-  const d0 = [door('h,7,0', -1, 0, { street: 1 }), door('h,8,0', -1, 0, { street: 1 }), door('v,6,3', 0, 1), door('v,10,3', 0, 2), door('h,7,8', 0, 3), door('h,8,8', 0, 3),
-    door('v,6,12', 3, 4), door('h,2,10', 1, 4), door('v,10,10', 3, 5), door('v,10,14', 3, 6), door('h,7,16', 3, 7), door('h,8,16', 3, 7), door('h,12,16', 6, 8), door('v,10,19', 7, 8), door('v,14,14', 6, 9)]; for (const x of [11, 12, 13]) d0.push(door(`h,${x},${Di}`, 8, -1));   // the garage door onto the back lane (QC r2)
+  const d0 = [door('h,7,0', -1, 0, { street: 1 }), door('h,8,0', -1, 0, { street: 1 }), door('v,6,3', 0, 1), door('v,10,4', 0, 8), door('v,10,7', 0, 2), door('h,7,8', 0, 3), door('h,8,8', 0, 3),
+    door('v,6,12', 3, 4), door('h,2,10', 1, 4), door('v,10,10', 3, 2), door('v,10,14', 3, 6), door('h,7,16', 3, 7), door('h,8,16', 3, 7), door('v,10,19', 7, 5), door('v,14,14', 6, 9)]; for (const x of [11, 12, 13]) d0.push(door(`h,${x},0`, -1, 8, { street: 1 }));   // the garage door onto the street
   const A = props(rooms0), P = A.P;
   P('table', hx0, 1, 1, 2, 1, { plain: 1 }); P('shelf', hx1, 1, 1, 1, 3); P('candlestand', hx0, 5, 1, 1, 1);   // a console table, not a television (QC r4)
   P('settle', 0, 3, 1, 3, 1); P('table', 2, 3, 1, 2, 0); P('chair', 2, 7, 1, 1, 2); P('chair', 4, 6, 1, 1, 3); P('fireplace', 0, 7, 1, 2, 1); P('shelf', 5, 9, 1, 1, 0); P('candlestand', 0, 0, 1, 1, 1); P('shelf', 3, 9, 1, 1, 0);
-  P('longtable', 12, 2, 2, 3, 0, { nochair: 1 }); for (const y of [2, 3, 4]) { P('chair', 11, y, 1, 1, 1); P('chair', 14, y, 1, 1, 3); } P('dresser', 12, 7, 2, 1, 0); P('shelf', E, 7, 1, 1, 3); P('sideboard', 5, 4, 1, 2, 3);   // the television in the living room, facing the sofa
+  P('longtable', 12, 8, 2, 3, 0, { nochair: 1 }); for (const y of [8, 9, 10]) { P('chair', 11, y, 1, 1, 1); P('chair', 14, y, 1, 1, 3); } P('dresser', 12, 12, 2, 1, 0); P('shelf', E, 6, 1, 1, 3); P('sideboard', 5, 4, 1, 2, 3);   // the television in the living room, facing the sofa
   P('stove', 0, 12, 1, 2, 1); P('worktop', 1, by, 3, 1, 0); P('dresser', 4, by, 1, 1, 0); P('table', 2, 12, 2, 1, 0); P('chair', 2, 13, 1, 1, 2); P('chair', 3, 13, 1, 1, 2); P('cupboard', 0, 10, 1, 1, 1);
-  P('desk', E, 9, 1, 2, 3); P('chair', 14, 10, 1, 1, 1); P('shelf', 11, 12, 1, 1, 0); P('shelf', 12, 12, 1, 1, 0); P('settle', 11, 8, 2, 1, 2);
+  P('desk', E, 17, 1, 2, 3); P('chair', 14, 18, 1, 1, 1); P('shelf', 11, N, 1, 1, 0); P('shelf', 12, N, 1, 1, 0); P('settle', 12, 16, 2, 1, 2);
   P('washtub', 11, 13, 1, 1, 2); P('rack', 13, by, 1, 1, 0); P('closestool', E, by, 1, 1, 3); P('washstand', E, 13, 1, 1, 3);   // the downstairs WC walled off the utility room (QC r3)
   P('garden', 1, 18, 2, 2, 0); P('garden', 5, 18, 2, 2, 0); P('table', 2, 16, 2, 1, 0); P('chair', 1, 16, 1, 1, 1);
-  P('wagon', 11, 17, 2, 3, 0); P('rack', E, 20, 1, 2, 3); P('crate', 14, 17, 1, 1, 3);
+  P('wagon', 11, 1, 2, 3, 0); P('rack', E, 1, 1, 2, 3); P('crate', 14, 5, 1, 1, 3); P('bikerack', E, 4, 1, 1, 3);
   const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: stair(0),
-    windows: [...[1, 3, 12, 14].map((i) => ({ side: 'f', i, kind: 'win' })), { side: 'l', i: 4, kind: 'win' }, { side: 'l', i: 12, kind: 'win' }, { side: 'r', i: 4, kind: 'win' }, { side: 'r', i: 10, kind: 'win' }, ewin('h,3,16', 'win'), ewin('h,14,16', 'win')] };
+    windows: [...[1, 3].map((i) => ({ side: 'f', i, kind: 'win' })), { side: 'l', i: 4, kind: 'win' }, { side: 'l', i: 12, kind: 'win' }, { side: 'r', i: 9, kind: 'win' }, { side: 'r', i: 18, kind: 'win' }, ewin('h,3,16', 'win'), ewin('h,14,16', 'win')] };
   // upstairs over the house (rows 0..by): the landing, four bedrooms, the main bathroom
   const land = R(0, 'landing', hx0, 0, hx1, by, { floor: 'floor' }), mb = R(1, 'mainbed', 0, 0, hx0 - 1, 7, { floor: 'floor' }), en = R(2, 'ensuite', 0, 8, 2, 10, { floor: 'worn' }), dr = R(3, 'dressing', 3, 8, hx0 - 1, 10, { floor: 'floor' });
   const b2 = R(4, 'bedroom', hx1 + 1, 0, E, 7, { floor: 'floor' }), bath = R(5, 'bathroom', hx1 + 1, 8, E, 10, { floor: 'worn' }), b3 = R(6, 'bedroom', 0, 11, hx0 - 1, by, { floor: 'floor' }), b4 = R(7, 'bedroom', hx1 + 1, 11, E, by, { floor: 'floor' });
