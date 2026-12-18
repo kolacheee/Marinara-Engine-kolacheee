@@ -212,7 +212,7 @@ export function makeKit(name, h) {
       cyl(.14, .2, .26, glowM(P.glow, name === 'cyber' ? 2 : 1.1), 0, 1.45, 0, g); lampAt(g, 0, 1.45, 0); return g; },
     scales: (w, d) => { const g = new THREE.Group(); box(.4, .14, .32, black, 0, .07, 0, g); box(.3, .02, .24, met(), 0, .15, 0, g); const s = box(.16, .06, .01, glowM(0x60ff90, 1.6), 0, .09, .165, g); s.castShadow = false; return g; },
     counter: (w, d) => { const g = new THREE.Group(), front = name === 'cyber' ? dk() : name === 'space' ? white : name === 'scrap' ? tm(TEX.corr('#7a7c78', '#6a6c68', '#7a4a2a')) : wd();
-      box(w * .96, .92, d * .55, front, 0, .46, 0, g); box(w * .98, .05, d * .64, name === 'scrap' ? wd() : pl(0x2a2a2e, { rough: .3 }), 0, .95, 0, g);
+      box(w * .96, .92, d * .55, front, 0, .46, 0, g); box(w * .98, .05, d * .64, name === 'scrap' ? wd() : pl(name === 'space' ? 0xc8ced6 : name === 'cyber' ? 0x56606e : 0x8a7a68, { rough: .3 }), 0, .95, 0, g);   // a lit top: a near-black one read as a black box from the room's high camera (QC r3)
       box(.36, .14, .3, black, w * .3, 1.04, 0, g); const s = box(.2, .1, .01, glowM(0x60ff90, 1.6), w * .3, 1.06, .16, g); s.castShadow = false; neon(g, w * .9, 0, .9, d * .28, P.glow); return g; },
     trough: (w, d) => C.dresser(w, d),
     hearth: (w, d) => C.stove(w, d), hoodhearth: (w, d) => C.stove(w, d), fireplace: (w, d) => C.stove(w, d),
