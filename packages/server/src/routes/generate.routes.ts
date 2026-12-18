@@ -320,6 +320,7 @@ import {
   worldWalkFromMetadata,
   worldActsFromMetadata,
   worldActsDigest,
+  worldGoodsEffectsLine,
   type WorldActsPending,
   worldWalkSchema,
   worldWalkTags,
@@ -5864,9 +5865,15 @@ export async function generateRoutes(app: FastifyInstance, options: GenerateRout
                   (id) => promptWorld.world.places.find((place) => place.id === id)?.name,
                 );
                 const actsLine = worldActsDigest(await turnActsPromise);
+                // What gathered and made goods do (fork): plain items carry no rules, so the GM is told.
+                const goodsLine = worldGoodsEffectsLine(
+                  promptWorld,
+                  normalizeGameInventoryStacks(chatMeta.gameInventory).map((stack) => stack.name),
+                );
                 const walked =
                   layoutLine +
                   (actsLine ? `${actsLine}\n` : "") +
+                  (goodsLine ? `${goodsLine}\n` : "") +
                   (walk && visit && visit.settlementId !== walk.to ? visitLine + walkLine : walkLine + visitLine) +
                   homesLine +
                   rentLine +

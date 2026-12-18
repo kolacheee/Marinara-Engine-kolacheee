@@ -30,6 +30,7 @@ import {
   worldTransportFare,
   worldHomeSaid,
   worldRecipes,
+  worldGoodsEffects,
   worldTownJobs,
   worldSeenBits,
   WORLD_ROAM_AT_PLACE,
@@ -396,6 +397,8 @@ export function WorldOverworld({
     return counts;
   }, [chatDetail?.metadata]);
   const recipes = useMemo(() => (canRoam ? worldRecipes(game) : []), [canRoam, game]);
+  // What the made goods do (world data, as the item names are).
+  const goodsEffects = useMemo(() => worldGoodsEffects(game), [game]);
   // The gathering orders the town the party stands in posts this week (gather.ts).
   const today = time?.day ?? null;
   const townJobs = useMemo(
@@ -984,6 +987,9 @@ export function WorldOverworld({
                           .map((input) => `${input.count} × ${input.item} (${held.get(input.item.toLowerCase()) ?? 0})`)
                           .join(", ")}
                       </div>
+                      {goodsEffects[recipe.output.item] && (
+                        <div className="text-[0.65rem] italic text-white/45">{goodsEffects[recipe.output.item]}</div>
+                      )}
                     </li>
                   );
                 })}

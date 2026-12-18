@@ -103,7 +103,13 @@ const YIELDS: Record<string, Record<WorldGatherKind, [string, string]>> = {
 /** Days a taken node takes to grow back. */
 export const WORLD_GATHER_REGROW_DAYS = 3;
 /** Minutes one take spends. */
-export const WORLD_GATHER_MINUTES: Record<WorldGatherKind, number> = { herb: 20, ore: 45, timber: 40, salvage: 30, fish: 40 };
+export const WORLD_GATHER_MINUTES: Record<WorldGatherKind, number> = {
+  herb: 20,
+  ore: 45,
+  timber: 40,
+  salvage: 30,
+  fish: 40,
+};
 /** How near (in cells) the party must stand to take from a node. */
 export const WORLD_GATHER_REACH = 1.2;
 
@@ -141,7 +147,9 @@ export function worldGatherNodes(game: GameWorld): WorldGatherNode[] {
   const family = worldKitArtFamily(game.kit) ?? "fantasy";
   const yields = YIELDS[family] ?? YIELDS.fantasy!;
   const towns = world.places.filter((place) => place.rank !== undefined).map((place) => place.at);
-  const riverCells = new Set((world.rivers ?? []).flatMap((river) => river.path.filter((_, i) => (river.width[i] ?? 1) >= 2)));
+  const riverCells = new Set(
+    (world.rivers ?? []).flatMap((river) => river.path.filter((_, i) => (river.width[i] ?? 1) >= 2)),
+  );
   const nodes: WorldGatherNode[] = [];
   for (let y = 1; y < world.height - 1; y++)
     for (let x = 1; x < world.width - 1; x++) {
@@ -162,7 +170,8 @@ export function worldGatherNodes(game: GameWorld): WorldGatherNode[] {
       let rule: [WorldGatherKind, number] | undefined = fishing ? ["fish", 1] : look ? KIND_OF[look] : undefined;
       if (rule && !fishing && worldGatherHash(world.seed, cell, 1) > rule[1]) rule = undefined;
       // Herbs also grow under trees and on hillsides, more thinly: a land of forest and hills still has some.
-      if (!rule && look && UNDERGROWTH[look] && worldGatherHash(world.seed, cell, 5) < UNDERGROWTH[look]!) rule = ["herb", 1];
+      if (!rule && look && UNDERGROWTH[look] && worldGatherHash(world.seed, cell, 5) < UNDERGROWTH[look]!)
+        rule = ["herb", 1];
       if (!rule) continue;
       const [item, rare] = yields[rule[0]];
       const jx = (worldGatherHash(world.seed, cell, 2) - 0.5) * 0.5;
@@ -411,7 +420,48 @@ export function worldTownJobs(game: GameWorld, townId: string, day: number): Wor
     const item = items[Math.floor(r * items.length)]!;
     if (jobs.some((job) => job.item === item)) continue;
     const count = 3 + Math.floor(worldGatherHash(game.seed, townKey, week, i, 5) * 5);
-    jobs.push({ id: `${townId}:${week}:${i}`, town: townId, item, count, rate: Math.round(count * 2.5 * (JOB_KIND_PAY[kindOf.get(item)!] ?? 1) * 10) / 10 });
+    jobs.push({
+      id: `${townId}:${week}:${i}`,
+      town: townId,
+      item,
+      count,
+      rate: Math.round(count * 2.5 * (JOB_KIND_PAY[kindOf.get(item)!] ?? 1) * 10) / 10,
+    });
   }
   return jobs;
+}
+
+// ── What gathered and made goods do (the owner 2026-12-18: "record the effect of what these things do (maybe a herb
+// poisons someone when consumed raw but when made into a potion it heals)"). In a game without a ruleset its
+// goods are plain items, so the effect is said in words the Game Master keeps to; a ruleset's own items say it
+// with their `use` (Capability API 1.870 lets a ruleset's gathering and recipes be its items). ──
+
+/** What each of a world's gathered and made goods does, by item name. */
+export function worldGoodsEffects(game: GameWorld): Record<string, string> {
+  const family = worldKitArtFamily(game.kit) ?? "fantasy";
+  const y = YIELDS[family] ?? YIELDS.fantasy!;
+  const o = OUTPUTS[family] ?? OUTPUTS.fantasy!;
+  return {
+    [y.herb[0]]:
+      `bitter and mildly poisonous eaten raw (an upset stomach, a little harm); made into ${o.remedy} it heals`,
+    [y.herb[1]]:
+      `potent: eaten raw it dizzies and sickens (poisoned for an hour or so); with common herbs it makes ${o.tonic}`,
+    [y.fish[0]]: `raw, it can make whoever eats it ill; cooked as ${o.cook} it is a good meal`,
+    [y.fish[1]]: "a prize catch, worth good money to a cook or a collector",
+    [o.remedy!]: "heals light wounds (about a quarter of a character's health) and settles a poisoned stomach",
+    [o.tonic!]: "restores stamina and clears tiredness; heals a little too",
+    [o.cook!]: "a hearty meal: ends hunger for the day",
+    [o.torch!]: "light for an hour or so each, in the dark or underground",
+    [o.kit!]: "mends one damaged piece of gear or a broken lock, cart wheel or device",
+  };
+}
+
+/** A line for the Game Master on what the goods the party carries do, or "" when it carries none of them. */
+export function worldGoodsEffectsLine(game: GameWorld, held: ReadonlyArray<string>): string {
+  const effects = worldGoodsEffects(game);
+  const names = [...new Set(held)].filter((name) => effects[name]);
+  if (!names.length) return "";
+  return `What the party's gathered and made goods do (keep to this when they are eaten or used): ${names
+    .map((name) => `${name}: ${effects[name]}`)
+    .join("; ")}.`;
 }
