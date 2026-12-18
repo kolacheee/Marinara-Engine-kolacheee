@@ -30,16 +30,17 @@ export function planFlophouse() {
 // lamp, the boiler and the locked med cage, a ward of camp cots, the quarantine corner behind a partition.
 export function planSickHouse() {
   const Wi = 25, Di = 19, E = Wi - 1, N = Di - 1;
-  const tri = R(0, 'triage', 0, 0, 11, 8, { floor: 'worn' }), sur = R(1, 'surgery', 12, 0, E, 8, { floor: 'worn' }), cots = R(2, 'cots', 0, 9, 17, N, { floor: 'worn' }), qu = R(3, 'quarantine', 18, 9, E, N, { floor: 'worn' });
-  const rooms = [tri, sur, cots, qu];
-  const d = [door('h,5,0', -1, 0, { street: 1 }), door('h,6,0', -1, 0, { street: 1 }), door('v,12,4', 0, 1), door('h,6,9', 0, 2), door('v,18,14', 2, 3)];
+  const tri = R(0, 'triage', 0, 0, 11, 8, { floor: 'worn' }), sur = R(1, 'surgery', 12, 0, E, 8, { floor: 'worn' }), cots = R(2, 'cots', 0, 9, 17, N, { floor: 'worn' }), qu = R(3, 'quarantine', 18, 9, E, 15, { floor: 'worn' }), lat = R(4, 'latrine', 18, 16, E, N, { floor: 'worn' });
+  const rooms = [tri, sur, cots, qu, lat];
+  const d = [door('h,5,0', -1, 0, { street: 1 }), door('h,6,0', -1, 0, { street: 1 }), door('v,12,4', 0, 1), door('h,6,9', 0, 2), door('v,18,14', 2, 3), door('v,18,17', 2, 4)];
   const A = props(rooms), P = A.P;
   P('sickbed', 5, 4, 2, 1, 0); P('candlestand', 7, 4, 1, 1, 0); P('chair', 4, 1, 1, 1, 1); P('armsrack', 3, 0, 1, 1, 2); for (const y of [2, 4, 6]) P('form', 0, y, 2, 1, 1); P('bucket', 9, 7, 1, 1, 0); P('crate', E - 13, 0, 1, 1, 2);
   P('sickbed', 17, 4, 2, 1, 0); P('candlestand', 19, 4, 1, 1, 0); P('workbench', 21, 8, 2, 1, 0); P('stove', E, 2, 1, 2, 3); P('washtub', E, 6, 1, 1, 3); P('bucket', 16, 4, 1, 1, 0);
   P('coffer', 13, 8, 1, 1, 0); P('rack', 14, 8, 1, 1, 0); P('crate', 15, 8, 1, 1, 0);   // the med cage: scavenged boxes under lock
   for (const x of [1, 4, 7, 10, 13]) { P('pallet', x, 10, 1, 2, 2); P('pallet', x, 16, 1, 2, 0); } P('chest', 16, 10, 1, 1, 2); P('barrel', 0, 13, 1, 1, 1); P('bucket', 16, 16, 1, 1, 0);
-  P('pallet', 20, 10, 1, 2, 2); P('pallet', 23, 10, 1, 2, 2); P('pallet', 21, 16, 1, 2, 0); P('bucket', E, 14, 1, 1, 3);
-  const names = { triage: 'Triage', surgery: 'Surgery', cots: 'Ward', quarantine: 'Quarantine' };
+  P('pallet', 20, 10, 1, 2, 2); P('pallet', 23, 10, 1, 2, 2); P('pallet', 21, 13, 1, 2, 0); P('bucket', E, 14, 1, 1, 3);
+  for (const x of [21, 22, 23]) P('wcstall', x, 17, 1, 2, 0); P('bucket', E, 16, 1, 1, 3); P('washtub', 19, N, 1, 1, 0);
+  const names = { triage: 'Triage', surgery: 'Surgery', cots: 'Ward', quarantine: 'Quarantine', latrine: 'Latrine' };
   return one('sickhouse', Wi, Di, rooms, d, A.list, names, 5, [{ side: 'f', i: 2, kind: 'grate' }, { side: 'f', i: 18, kind: 'grate' }, { side: 'l', i: 13, kind: 'grate' }, { side: 'r', i: 13, kind: 'grate' }]);
 }
 
@@ -54,7 +55,7 @@ export function planBossHouse(opt = {}) {
   for (let x = b + 1; x <= E - 1; x++) d.push(door(`h,${x},${Di}`, 3, -1));   // the rig's gate
   const A = props(rooms), P = A.P;
   P('dais', c - 2, hy - 3, 4, 3, 0, { walk: 1 }); P('chairstate', c - 1, hy - 1, 1, 1, 0); P('crate', c - 2, hy - 1, 1, 1, 0); P('crate', c + 1, hy - 1, 1, 1, 0);   // the seat on its crates, against the back wall
-  P('longtable', c - 2, 2, 4, 1, 0, { nochair: 1 }); for (let x = c - 2; x <= c + 1; x++) { P('stool', x, 1, 1, 1, 2); P('stool', x, 3, 1, 1, 0); }
+  P('longtable', c - 2, 4, 4, 1, 0, { nochair: 1 }); for (let x = c - 2; x <= c + 1; x++) { P('stool', x, 3, 1, 1, 2); P('stool', x, 5, 1, 1, 0); }   // the lieutenants' table clear of the street door (QC r3)
   P('desk', 0, 2, 1, 1, 1); P('stool', 1, 2, 1, 1, 3); P('shelf', 0, 4, 1, 1, 1); P('brazier', c + 3, 4, 1, 1, 0); P('barrel', E, 0, 1, 1, 3); P('barrel', E, 1, 1, 1, 3); P('armsrack', E, hy - 2, 1, 1, 3); P('hanging', 2, hy - 1, 2, 1, 0);
   P('kingbed', 0, N - 1, 2, 2, 1); P('chest', 0, hy + 1, 1, 1, 1); P('crate', a - 1, N, 1, 1, 3); P('hanging', a - 2, hy, 1, 1, 2);
   for (let x = a; x < b - 1; x += 2) P('armsrack', x, N, 1, 1, 0); P('coffer', b - 1, hy + 1, 1, 1, 3); P('crate', a, hy + 1, 1, 1, 1);

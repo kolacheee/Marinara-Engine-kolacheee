@@ -17,8 +17,20 @@ export const door = (e, a, b, more = {}) => { const [k, x, y] = e.split(','); re
 export const wins = (side, i0, i1, step, kind = 'win') => { const o = []; for (let i = i0; i <= i1; i += step) o.push({ side, i, kind }); return o; };
 export const ewin = (e, kind = 'win') => ({ e, kind, side: e[0] === 'h' ? 'f' : 'l', i: +e.split(',')[e[0] === 'h' ? 1 : 2] });
 
+// tidy a planner's props as the room builder reads them (layout QC r3): a bed turned side-on (rot 1 or 3) lies along x, so its plan
+// footprint is 2 x 1, not 1 x 2 (it came out twice as wide as long); a chair touching a table or desk turns to face it
+// (rot 0 faces the street, 1 right, 2 back, 3 left).
+const BEDS = new Set(['bed', 'bunk', 'pallet', 'sickbed', 'kingbed']), TABLES = new Set(['table', 'longtable', 'desk', 'counter', 'hightable']);
+export function tidy(F) {
+  for (const p of F.props) if (BEDS.has(p.type) && p.rot % 2 && p.h > p.w) { const d = p.h - p.w; [p.w, p.h] = [p.h, p.w]; if (p.rot === 3) p.x -= d; }
+  const occ = new Map(); for (const p of F.props) for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) occ.set((p.x + i) + ',' + (p.y + j), p);
+  const D = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  for (const p of F.props) if (p.type === 'chair' && p.w === 1 && p.h === 1) { const hits = D.map(([dx, dy], i) => { const q = occ.get((p.x + dx) + ',' + (p.y + dy)); return q && TABLES.has(q.type) ? i : -1; }).filter((i) => i >= 0);
+    if (hits.length && !hits.includes(p.rot)) p.rot = hits[0]; }
+}
 export function plan(o) {
   const { kind, Wi, Di, floors, names, site, zone = () => null } = o, st = floors.length;
+  for (const F of floors) tidy(F);
   return { H: { id: kind, W: (Wi - 1) / 3, D: (Di - 1) / 3, st, gable: false }, kind, tier: o.tier || 'civic', Wi, Di, st, P: [], floors, yard: null, core: o.core || null, doorX: o.doorX,
     trade: null, wallH0: o.wallH0 || null, lift: o.lift || null, stone: o.stone ?? false, posts: o.posts ?? true, zone, roomNames: names, site, checks: { ok: true, fails: [] } };
 }
