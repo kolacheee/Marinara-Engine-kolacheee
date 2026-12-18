@@ -145,7 +145,102 @@ for (const environment of ENVS) {
       else expect(await press("ArrowLeft"), "left on screen is down the turned board").toBe(`${jx},${jy + 1}`);
       await page.reload();
       await expect(page.locator('[data-board3d="ready"]')).toBeVisible({ timeout: 60_000 });
-      expect(await page.locator('[data-board-view="3d"]').evaluate((el) => (el as HTMLElement).style.transform), "the turn is kept").toContain("rotateZ(90deg)");
+      expect(
+        await page.locator('[data-board-view="3d"]').evaluate((el) => (el as HTMLElement).style.transform),
+        "the turn is kept",
+      ).toContain("rotateZ(90deg)");
     });
   });
 }
+
+/** A foe two levels up right in front of the party's fighter, seen with the board turned a quarter: the one behind is
+ *  raised clear of it, or its card would be covered whole. The squares are staged in the answer the page is given. */
+test("3D board: a fighter behind one on higher ground is seen", async ({ page, request }, testInfo) => {
+  test.setTimeout(180_000);
+  const doc = JSON.parse(readFileSync(new URL("../docs/examples/rulesets/ember-roads.json", import.meta.url), "utf8"));
+  doc.id = "ember-board3d-step";
+  await withImports(request, async (cleanup) => {
+    const seeded = await seedFight(
+      request,
+      doc,
+      { name: "Board step", genre: "Fantasy", setting: "The road", tone: "Adventure" },
+      {
+        gameCharacterCards: [
+          {
+            name: "Juno",
+            rulesetSheet: {
+              v: 1,
+              build: { abilities: { brawn: 1, wits: 3, heart: 0 }, fields: { toughness: 6 }, lists: {} },
+            },
+          },
+        ],
+      },
+      { juno: { pools: { grit: { value: 11 } } } },
+      "Wings beat in the dark ahead of the lantern.",
+    );
+    cleanup.push(seeded);
+    const body = { hp: 40, maxHp: 40, attack: 8, defense: 4, speed: 30, level: 2 };
+    const party = { ...body, id: "juno", name: "Juno", side: "player" };
+    const foe = { ...body, id: "moth-1", name: "Cinder-moth", creature: "road_trouble/cinder-moth", side: "enemy" };
+    const start = await request.post("/api/game/combat/director/start", {
+      data: {
+        chatId: seeded.chatId,
+        anchor: seeded.anchor,
+        style: "ruleset",
+        positioned: true,
+        party: [party],
+        enemies: [foe],
+        environment: "plains",
+      },
+    });
+    expect(start.ok(), await start.text()).toBeTruthy();
+    const combat = await request.patch(`/api/chats/${seeded.chatId}/metadata`, {
+      data: {
+        gameActiveState: "combat",
+        gameCombatState: {
+          party: [party],
+          enemies: [foe],
+          itemEffects: [],
+          mechanics: [],
+          dialogueCues: [],
+          startMessageId: seeded.anchor,
+          combatStyle: "tactical",
+        },
+      },
+    });
+    expect(combat.ok(), await combat.text()).toBeTruthy();
+    await page.route(/\/api\/game\/combat\/director\/(start|state)/, async (route) => {
+      const response = await route.fetch();
+      const json = await response.json();
+      const view = json.session?.ruleset;
+      if (view?.grid) {
+        const { grid } = view;
+        for (const [id, x] of [
+          ["juno", 3],
+          ["moth-1", 4],
+        ] as const)
+          Object.assign(
+            view.combatants.find((c: { id: string }) => c.id === id),
+            { x, y: 3 },
+          );
+        grid.elevation = Array.from({ length: grid.height }, () => Array<number>(grid.width).fill(0));
+        grid.elevation[3][4] = 2;
+        grid.tiles[3][3] = grid.tiles[3][4] = "plains";
+      }
+      await route.fulfill({ response, json });
+    });
+    await page.addInitScript(() => {
+      localStorage.setItem("marinara.overworld3d", "1");
+      localStorage.setItem("marinara.board3d.turn", "1");
+    });
+    await openGame(page, seeded.chatId);
+    await expect(page.locator('[data-board3d="ready"]')).toBeVisible({ timeout: 60_000 });
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: testInfo.outputPath("board3d-step.png") });
+    await expect(page.locator('[data-combatant="juno"]')).toHaveAttribute("data-cell", "3,3");
+    await expect(page.locator('[data-combatant="moth-1"]')).toHaveAttribute("data-cell", "4,3");
+    const behind = (await page.locator('[data-combatant="juno"] > div').first().boundingBox())!;
+    const front = (await page.locator('[data-combatant="moth-1"] > div').first().boundingBox())!;
+    expect(front.y - behind.y, "the one behind shows above the one in front").toBeGreaterThan(behind.height * 0.2);
+  });
+});
