@@ -101,12 +101,15 @@ export function planKeep(opt = {}) {
   const spine = (ys) => ys.map((y) => ({ e: `v,${sx},${y}`, a: 0, b: 1 }));
   const inR = (x) => x < sx ? 0 : 1;
   const floors = [];
-  // ground: the entrance with the porter / guard, the stores with the well
-  { const p = [], P = mkP(p, inR);
+  // ground: the entrance with the porter / guard, the stores with the well, the kitchen behind them
+  { const ky = Math.floor(Di / 2), p = [], P = mkP(p, (x, y) => x < sx ? 0 : y < ky ? 1 : 2);
     P('form', 0, 3, 1, 2, 1); P('table', 1, 6, 2, 1, 1); P('stool', 3, 6, 1, 1, 0); P('armsrack', 0, 9, 1, 2, 1); P('brazier', 4, 10, 1, 1, 0); P('chest', sx - 1, 0, 1, 1, 2); P('pallet', sx - 1, 12, 1, 2, 3);
-    P('well', sx + 3, 8, 1, 1, 0); for (let x = sx + 1; x < E; x++) P(r() < .5 ? 'barrel' : 'sack', x, N, 1, 1, 0); for (let y = 2; y < N - 1; y += 2) P(r() < .5 ? 'barrel' : 'crate', E, y, 1, 1, 3);
+    // the stores (the well, casks, sacks) and, behind them, the kitchen (QC layouts r3: the keep had none)
+    P('well', sx + 3, ky - 2, 1, 1, 0); for (let y = 2; y < ky - 1; y += 2) P(r() < .5 ? 'barrel' : 'crate', E, y, 1, 1, 3); for (let x = sx + 4; x < E; x++) P(r() < .5 ? 'barrel' : 'sack', x, ky - 1, 1, 1, 0);
     P('sack', sx + 1, 0, 1, 1, 2); P('sack', sx + 2, 0, 1, 1, 2); P('stillage', sx + 4, 0, 2, 1, 2);
-    floors.push({ f: 0, rooms: two(0, 'guard', 'stores'), doors: [{ e: `h,${doorX},0`, x: doorX, y: 0, street: 1, a: -1, b: 0 }, ...spine([4])], props: p,
+    P('hoodhearth', E, ky + 1, 1, 2, 3); P('oven', E, N, 1, 1, 3); P('table', sx + 2, ky + 4, 2, 1, 0); P('trough', sx + 1, N, 2, 1, 0); P('dresser', sx + 4, N, 1, 1, 0); P('woodpile', E, ky + 4, 1, 1, 3); P('barrel', sx, ky + 1, 1, 1, 1);
+    const R0 = two(0, 'guard', 'stores'); R0[1].y1 = ky - 1; R0.push({ id: 2, t: 'kitchen', x0: sx, y0: ky, x1: E, y1: N });
+    floors.push({ f: 0, rooms: R0, doors: [{ e: `h,${doorX},0`, x: doorX, y: 0, street: 1, a: -1, b: 0 }, ...spine([4]), { e: `h,${sx + 2},${ky}`, a: 1, b: 2 }, { e: `v,${sx},${N - 1}`, a: 0, b: 2 }], props: p,
       windows: [{ side: 'f', i: 2, kind: 'grate' }, { side: 'l', i: 8, kind: 'grate' }, { side: 'r', i: 9, kind: 'grate' }], stair: sp(0) }); }
   // first floor: the hall, its high table on a dais across the far (north) end, and the chamber through the spine wall
   { const p = [], P = mkP(p, inR);
@@ -129,7 +132,7 @@ export function planKeep(opt = {}) {
     for (let x = sx + 1; x < E; x += 2) P('armsrack', x, N, 2, 1, 0); for (let y = 2; y < N - 3; y += 3) P('armsrack', E, y, 1, 2, 3); P('chest', sx, 0, 1, 1, 2); P('coffer', sx + 1, 0, 1, 1, 2); P('grindstone', sx + 4, 6, 1, 1, 0);
     floors.push({ f: 3, rooms: two(3, 'garrison', 'armoury'), doors: spine([N - 3]), props: p,
       windows: [{ side: 'f', i: 2, kind: 'win' }, { side: 'f', i: E - 2, kind: 'win' }, { side: 'l', i: 9, kind: 'win' }, { side: 'r', i: 9, kind: 'win' }], stair: sp(3) }); }
-  const ZN = { guard: 'Guard room', stores: 'Stores', hall: 'Hall', chamber: 'Chamber', great: 'Great chamber', chapel: 'Chapel', garrison: 'Garrison', armoury: 'Armoury' };
+  const ZN = { guard: 'Guard room', stores: 'Stores', kitchen: 'Kitchen', hall: 'Hall', chamber: 'Chamber', great: 'Great chamber', chapel: 'Chapel', garrison: 'Garrison', armoury: 'Armoury' };
   const zone = (f, x, y) => f === 1 && x < sx && y >= N - 2 ? ['Dais', 'High end of the hall'] : null;
   return { H: { id: 'keep', W, D, st, gable: false }, kind: 'keep', tier: 'civic', Wi, Di, st, P: [], floors, yard: null, core, doorX, trade: null, wallH0: null, stoneWalls: true,
     zone, roomNames: ZN, checks: { ok: true, fails: [] },
