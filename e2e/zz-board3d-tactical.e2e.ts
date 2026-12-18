@@ -45,7 +45,7 @@ const mapOf = (set: string) => ({
 });
 
 for (const spec of ENVS) {
-  // "plains~storm" stages that weather on the board, "town@cyber" a town street in that setting (both through the
+  // "plains~storm" stages that weather on the board, "town@cyber" a town street in that setting, "mansion@cyber" a room in it (all through the
   // backdrop's rebuild handle, after the plain board is shot).
   const [entry, weather] = spec.split("~");
   const [base, kit] = entry.split("@");
@@ -142,17 +142,17 @@ for (const spec of ENVS) {
       }
       if (weather || kit) {
         await page.evaluate(
-          ({ weather, kit }) => {
+          ({ weather, kit, town }) => {
             const host = document.querySelector('[data-board3d="ready"]') as
               (HTMLElement & { board3d?: { rebuild(p: Record<string, unknown>): void } }) | null;
             host?.board3d?.rebuild({
               ...(weather
                 ? { weather: { type: weather, wind: "windy", visibility: "reduced", exposure: "exposed" } }
                 : {}),
-              ...(kit ? { place: { dungeonSet: null, town: true, kit } } : {}),
+              ...(kit ? { place: { dungeonSet: null, town, kit } } : {}),
             });
           },
-          { weather, kit },
+          { weather, kit, town: base === "town" },
         );
         await page.waitForTimeout(2500);
       }
