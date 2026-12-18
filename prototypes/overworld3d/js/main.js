@@ -29,5 +29,11 @@ if (Q.has('weather')) {
   }
   api.setWeather({ width, height, types });
 }
+// ?seen=x,y,r : exploration fog everywhere but a circle (radius r cells round x,y)
+if (Q.has('seen')) {
+  const { width, height } = data.world ?? data, [px, py, r] = Q.get('seen').split(',').map(Number), bits = new Uint8Array(width * height);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (Math.hypot(x - px, y - py) <= r) bits[y * width + x] = 1;
+  api.setSeen(width, height, bits);
+}
 window.__W = api.W;
 window.__ow3d = { THREE, scene: api.scene, W: api.W, camera: api.camera, api };
