@@ -203,7 +203,9 @@ export async function mountBoard3d(host, opts = {}) {
       const nz = (dx, dy) => edgeZ(C(c.x + dx, c.y + dy));
       side(x0, y1, x1, y1, z, nz(0, -1), 0, 1); side(x0, y0, x1, y0, z, nz(0, 1), 0, -1); side(x0, y0, x0, y1, z, nz(-1, 0), -1, 0); side(x1, y0, x1, y1, z, nz(1, 0), 1, 0); }
     const tint = look.tint || look.groundTint || 0xffffff;
-    const TOP = { ground: mat(look.ground(), { color: tint, vertexColors: true }), ruin: mat(look.ruin(), { vertexColors: true, ...(D ? { color: new THREE.Color(D.floorTint).multiplyScalar(.85) } : {}) }),
+    // in a town or a mansion a covering square keeps the board's own floor, a shade darker: another floor under it read as a missing texture
+    const ownFloor = town || b.environment === 'mansion';
+    const TOP = { ground: mat(look.ground(), { color: tint, vertexColors: true }), ruin: ownFloor ? mat(look.ground(), { color: new THREE.Color(tint).multiplyScalar(.84), vertexColors: true }) : mat(look.ruin(), { vertexColors: true, ...(D ? { color: new THREE.Color(D.floorTint).multiplyScalar(.85) } : {}) }),
       rocky: mat(look.ground(), { color: 0xb8b0a8, vertexColors: true }), bed: mat(look.ground(), { color: 0x7a6a5a, vertexColors: true }) };
     for (const [k, list] of Object.entries(tops)) { const m = new THREE.Mesh(mergeGeometries(list), TOP[k]); m.receiveShadow = true; g.add(m); }
     { const seam = [], drop = [], Z = .006, seen = new Set();
@@ -222,7 +224,7 @@ export async function mountBoard3d(host, opts = {}) {
           const q = new THREE.PlaneGeometry(vx ? w : len, vx ? len : w); q.translate((ax + bx) / 2 + (vx ? off : 0), (ay + by) / 2 + (vx ? 0 : off), az + .002); qs.push(q); }
         if (qs.length) { const m = new THREE.Mesh(mergeGeometries(qs), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false })); m.renderOrder = 2; g.add(m); } };
       if (seam.length) { strokes(seam, .028, 0, 0x000000, look.snow ? .16 : .26); strokes(seam, .014, .022, 0xffffff, look.dark || D?.dark ? .16 : .12); } if (drop.length) lines(drop, 0x0a0806, .5); }
-    if (sides.length) { const m = new THREE.Mesh(mergeGeometries(sides), mat(look.side(), { color: new THREE.Color(look.sideTint || 0xece0d4).multiplyScalar(look.indoor || D ? .88 : .74), vertexColors: true,   // faces darker than tops, so a step reads as height
+    if (sides.length) { const m = new THREE.Mesh(mergeGeometries(sides), mat(look.side(), { color: new THREE.Color(look.sideTint || 0xece0d4).multiplyScalar(look.indoor || D ? (look.dark || D?.dark ? .7 : .88) : .74), vertexColors: true,   // faces darker than tops, so a step reads as height
  emissive: 0x2a2620 })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
     // water: one sheet over the wet cells, a little under the ground; lava glows
     const wet = b.cells.filter((c) => c.terrain === 'water' && !c.outside), isWet = (x, y) => C(x, y)?.terrain === 'water' && !C(x, y)?.outside;
