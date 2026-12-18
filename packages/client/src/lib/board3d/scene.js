@@ -309,6 +309,10 @@ export async function mountBoard3d(host, opts = {}) {
     const house = (c, r, low) => { const o = new THREE.Group(), h = (low ? .62 : 1.3) + Math.floor(r(90) * 3) * (low ? .08 : .15);
       const body = new THREE.Mesh(new THREE.BoxGeometry(1, h, .96), TK ? tkWalls[Math.floor(r(93) * 4)] : plasterM[Math.floor(r(93) * 4)]); body.position.y = h / 2; o.add(body);
       const uv = body.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k), uv.getY(k) * h);
+      if (townKit === 'eastern' && low) {   // a wall on an eastern board is a courtyard wall under a tile cap, not a little house (whose ribbed roof read as a crate)
+        body.material = tkWalls[Math.floor(r(93) * 2) * 2];   // cream or ochre plaster, not brick
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(1.06, .06, 1.0), SM(0x5a524c, { roughness: .9 })); cap.position.y = h + .035; o.add(cap);
+        const ridge = new THREE.Mesh(new THREE.BoxGeometry(1.08, .07, .2), tkRoof); ridge.position.y = h + .09; o.add(ridge); stand(o, c); return; }
       if (!TK || TK.beams) { for (const x of [-.47, .47]) { const p = new THREE.Mesh(new THREE.BoxGeometry(.07, h, .07), beamM); p.position.set(x, h / 2, .46); o.add(p); }
         for (const y of [.03, h * .5, h - .03]) { const p = new THREE.Mesh(new THREE.BoxGeometry(1, .07, .07), beamM); p.position.set(0, y, .46); o.add(p); } }
       const lit = TK ? tkLit : litM;
@@ -575,7 +579,7 @@ export async function mountBoard3d(host, opts = {}) {
     hemi.intensity = look.dark ? 1.7 : look.indoor ? 1.6 : 1.35; sun.intensity = look.dark ? 2.2 : 3.1; sun.color.set(look.dark ? 0xb8c4ff : 0xffe6c4);
     hemi.color.set(0xd0dcff); hemi.groundColor.set(0x4a3a2c);
     if (look.snow) { hemi.intensity = 1.15; sun.intensity = 2.0; }   // snow is white enough: full light blows it out under the bloom
-    if (bloom) bloom.threshold = look.snow || D?.station ? .95 : .86;
+    if (bloom) bloom.threshold = pale ? 1.1 : look.snow || D?.station ? .95 : .86;   // a pale set's floor never blooms
     if (D) { hemi.color.set(D.amb[0]); hemi.groundColor.set(D.amb[1]); hemi.intensity = Math.max(2.6, D.amb[2] * 2.9); sun.color.set(new THREE.Color(D.lamp).lerp(new THREE.Color(0xffd8a8), .55)); sun.intensity = 3;
       hemi.color.lerp(new THREE.Color(0xb8bcc8), .35);   // a set's ambient leans to its hue, but not all the way: the key and fill carry the colour
       // a white set (a lab) is lit less, or its pale props and floor blow out to white under the bloom
