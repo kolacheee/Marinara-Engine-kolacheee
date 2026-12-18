@@ -157,6 +157,14 @@ export function makeKit(name, h) {
       const s = scr(.42, .26); if (s) { box(.46, .3, .03, black, 0, 1.0, -d * .3, g); s.position.set(0, 1.0, -d * .3 + .02); g.add(s); box(.04, .14, .04, black, 0, .84, -d * .3, g); box(.36, .02, .12, black, 0, .79, -d * .05, g); }
       else { box(.3, .02, .22, pl(0xe8e0cc), -.1, .79, 0, g); cyl(.02, .02, .16, dk(), .15, .86, -.08, g); }
       lampAt(g, -w * .3, 1.0, -d * .2); cyl(.02, .02, .3, met(), -w * .3, .92, -d * .25, g); cyl(.06, .1, .1, glowM(P.glow, 1.2), -w * .3, 1.08, -d * .2, g); return g; },
+    wardrobe: (w, d) => { const g = new THREE.Group(), z = -d * .15, body = name === 'space' ? white : name === 'cyber' ? dk() : name === 'scrap' ? tm(TEX.corr('#7a7c78', '#6a6c68', '#7a4a2a')) : wd();   // a tall two-door wardrobe (QC layouts r2: the cupboard is a fridge)
+      box(w * .86, 1.9, d * .6, body, 0, .95, z, g); box(.01, 1.7, .01, black, 0, .98, z + d * .3 + .005, g); for (const sx of [-1, 1]) box(.03, .18, .03, met(), sx * .06, 1.0, z + d * .3 + .02, g); return g; },
+    worktop: (w, d) => { const g = new THREE.Group(), front = name === 'cyber' ? dk() : name === 'space' ? white : name === 'scrap' ? wd() : pl(0xe8e4dc, { rough: .5 });   // a kitchen run: base units, a worktop, a sink (no till)
+      box(w * .96, .88, d * .58, front, 0, .44, -d * .18, g); box(w * .98, .05, d * .64, pl(name === 'modern' ? 0x6a6058 : 0x8a929c, { rough: .3 }), 0, .9, -d * .18, g);
+      box(.36, .04, .3, met(), w * .25, .93, -d * .18, g); cyl(.015, .015, .22, met(), w * .25, 1.03, -d * .4, g); for (let i = 0; i < Math.max(1, Math.round(w)); i++) box(.02, .5, .02, black, -w / 2 + (i + .5) * w / Math.max(1, Math.round(w)), .5, d * .12 + .005, g); return g; },
+    board: (w, d) => { const g = new THREE.Group(), z = -d / 2;   // a teaching board on the wall (a wall screen on the station and in the stack)
+      if (name === 'cyber' || name === 'space') { const s = box(w * .9, .9, .03, glowM(name === 'space' ? 0x8ad8ff : (P.glow2 || P.glow), 1.2), 0, 1.45, z + .04, g); s.castShadow = false; return g; }
+      box(w * .94, 1.0, .04, met(), 0, 1.45, z + .03, g); box(w * .88, .9, .02, name === 'scrap' ? pl(0x2a3a2a, { rough: .9 }) : pl(0xf4f4f0, { rough: .3 }), 0, 1.45, z + .06, g); box(w * .8, .04, .08, met(), 0, .98, z + .08, g); return g; },
     cupboard: (w, d) => { const g = new THREE.Group(), z = -d * .12;   // a refrigerator
       const body = name === 'scrap' ? pl(0xb8b0a0, { rough: .6 }) : name === 'cyber' ? pl(0x687080, { metal: .5, rough: .3 }) : name === 'space' ? white : pl(0xe8e8e4, { rough: .35 });
       box(w * .7, 1.75, d * .62, body, 0, .875, z, g);
