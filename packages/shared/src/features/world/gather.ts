@@ -340,6 +340,10 @@ export interface WorldJob {
   rate: number;
 }
 
+/** What an order pays per piece, in everyday prices, by the work of gathering it: a few pieces fill an hour, so
+ *  an order of six herbs pays about a day's plain living, ore and salvage more for the heavier work. */
+const JOB_KIND_PAY: Record<string, number> = { herb: 1, timber: 1.2, salvage: 1.4, ore: 1.6 };
+
 /** The gathering orders a settlement posts in a week (game day / 7). */
 export function worldTownJobs(game: GameWorld, townId: string, day: number): WorldJob[] {
   const town = game.world.places.find((place) => place.id === townId);
@@ -347,6 +351,7 @@ export function worldTownJobs(game: GameWorld, townId: string, day: number): Wor
   const week = Math.floor(Math.max(0, day - 1) / 7);
   const near = worldGatherNodes(game).filter((node) => Math.hypot(node.at.x - town.at.x, node.at.y - town.at.y) <= 8);
   const items = [...new Set(near.map((node) => node.item))];
+  const kindOf = new Map(near.map((node) => [node.item, node.kind]));
   if (!items.length) return [];
   const n = Math.min(3, 1 + (town.rank ?? 0));
   const townKey = [...townId].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
@@ -356,7 +361,7 @@ export function worldTownJobs(game: GameWorld, townId: string, day: number): Wor
     const item = items[Math.floor(r * items.length)]!;
     if (jobs.some((job) => job.item === item)) continue;
     const count = 3 + Math.floor(worldGatherHash(game.seed, townKey, week, i, 5) * 5);
-    jobs.push({ id: `${townId}:${week}:${i}`, town: townId, item, count, rate: Math.round(count * 0.6 * 10) / 10 });
+    jobs.push({ id: `${townId}:${week}:${i}`, town: townId, item, count, rate: Math.round(count * 2.5 * (JOB_KIND_PAY[kindOf.get(item)!] ?? 1) * 10) / 10 });
   }
   return jobs;
 }

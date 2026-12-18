@@ -121,6 +121,14 @@ export const CHECKPOINT_GAME_METADATA_KEYS = [
   "gameWidgetState",
   // Its own setting, not a count of the widgets: setup can keep widgets with it off.
   "enableCustomWidgets",
+  // The 3D Overworld's local actions (gather, craft, camp, jobs, discoveries): a load takes them back with
+  // the inventory and clock they changed, so nodes regrow, orders reopen and the fog returns as it was.
+  "gameNodesTaken",
+  "gameActCount",
+  "gameActsPending",
+  "gameJobsDone",
+  "gameDiscovered",
+  "gameSeen",
 ] as const;
 
 /**

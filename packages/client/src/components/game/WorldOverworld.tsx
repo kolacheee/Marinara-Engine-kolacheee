@@ -343,11 +343,16 @@ export function WorldOverworld({
         if (snapshot?.chatId === chatId)
           useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted });
         toast.success(t("game.overworld3d.done", { what: res.line }));
+        // set upon in the night: the Game Master is asked at once, as a roam's meeting is
+        if (res.met) {
+          setCraftOpen(false);
+          onSendTurn?.(t("game.overworld.ambushTurn"));
+        }
       } catch (error) {
         toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
       }
     },
-    [chatId, craftMutation, flush, t],
+    [chatId, craftMutation, flush, onSendTurn, t],
   );
   // The weather over the 3D map, cell by cell as the 2D map drew it: holds, the party's own block, the blocks.
   const partyCell = roamAt ? [Math.floor(roamAt.x), Math.floor(roamAt.y)] : homeAt ? [homeAt.at.x, homeAt.at.y] : null;

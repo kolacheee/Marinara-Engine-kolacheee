@@ -1188,7 +1188,7 @@ export function useOverworldCraft() {
       body: { kind: "craft"; recipe: string } | { kind: "camp" } | { kind: "job"; job: string };
       at?: { x: number; y: number };
     }) =>
-      api.post<{ line: string; formatted: string }>(`/game/${data.chatId}/overworld/act`, {
+      api.post<{ line: string; formatted: string; met?: boolean }>(`/game/${data.chatId}/overworld/act`, {
         ...data.body,
         ...(data.at ? { at: data.at } : {}),
       }),

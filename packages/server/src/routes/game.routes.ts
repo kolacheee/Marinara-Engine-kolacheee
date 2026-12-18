@@ -142,6 +142,7 @@ import {
   WORLD_GATHER_REACH,
   WORLD_GATHER_REGROW_DAYS,
   WORLD_CAMP_HOURS,
+  WORLD_DAYS_PER_CELL,
   worldRecipes,
   worldTownJobs,
   worldSeenMark,
@@ -13352,7 +13353,38 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     if (station === "town" && !inTown)
       return reply.status(409).send({ error: "That needs a workshop in a settlement." });
     if (station === "camp" && inTown) return reply.status(409).send({ error: "Make camp out in the wild." });
-    const minutes = recipe ? recipe.minutes : WORLD_CAMP_HOURS * 60;
+    let minutes = recipe ? recipe.minutes : WORLD_CAMP_HOURS * 60;
+    // A night in the wild may be broken by the land's own foes (the plan's night ambush roll): the same roll
+    // as a roam standing in the camp's cell for the hours of the night, seeded by the action count and the spot. Met, the
+    // rest stops when they come and the Game Master is asked at once, as a roam's meeting is.
+    const campId = `camp-${Number(meta.gameActCount ?? 0)}-${Math.round(stood.x)}-${Math.round(stood.y)}`;
+    let ambush: { step: number; of: number; at: WorldPoint } | null = null;
+    if (body.kind === "camp") {
+      const width = world.world.width;
+      const cell = Math.round(stood.y) * width + Math.round(stood.x);
+      const perCell = Math.max(1 / 8, WORLD_DAYS_PER_CELL[world.kit.scale] ?? 1 / 4);
+      const of = Math.max(1, Math.round(WORLD_CAMP_HOURS / 24 / perCell));
+      const cells = Array.from({ length: of }, () => cell);
+      const replies = (await gameRepliesBefore(app.db, chatId)).all;
+      const spawns = regionSpawnGame(world, meta, replies);
+      const rulesetSpawns = spawns ? null : await rulesetSpawnGame(world, meta, replies);
+      const met = spawns
+        ? worldRoamEncounter({
+            game: spawns.game,
+            roamId: campId,
+            cells,
+            setting: spawns.setting,
+            difficulty: spawns.difficulty,
+            partySize: Math.max(1, spawns.partyLevels.length || 1),
+          })
+        : rulesetSpawns
+          ? rulesetRoamEncounter(rulesetSpawns, campId, cells)
+          : null;
+      if (met) {
+        ambush = { step: met.step, of, at: { x: cell % width, y: Math.floor(cell / width) } };
+        minutes = Math.max(30, Math.round((minutes * (met.step + 0.5)) / of / 30) * 30);
+      }
+    }
     const rules = await loadGameInventoryItemBook(app.db, { chatId }, "player");
     let refused: string | null = null;
     let line = "";
@@ -13383,10 +13415,27 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         next = outcome.stacks;
         journal = outcome.journal;
         line = `${station === "camp" ? "made at camp" : "made in a workshop"} ${recipe.output.count} × ${recipe.output.item}`;
-      } else line = `made camp and rested ${WORLD_CAMP_HOURS} h (a long rest)`;
+      } else
+        line = ambush
+          ? `made camp, but was set upon in the night after ${Math.round(minutes / 60)} h of rest (no long rest)`
+          : `made camp and rested ${WORLD_CAMP_HOURS} h (a long rest)`;
       const time = (current.gameTime as GameTime) ?? createInitialTime();
       clock = addMinutes(time, minutes);
       const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      // Set upon: the party's walk stops at the camp with the meeting on it, the way a roam's does.
+      const walkNow = worldWalkFromMetadata(current);
+      const metWalk: WorldWalk | null =
+        ambush && here
+          ? {
+              id: campId,
+              from: walkNow?.from ?? here,
+              to: walkNow?.to ?? here,
+              days: walkNow?.days ?? 0,
+              ways: walkNow?.ways ?? [],
+              at: { x: Math.round(stood.x * 100) / 100, y: Math.round(stood.y * 100) / 100 },
+              met: { x: ambush.at.x, y: ambush.at.y, id: campId },
+            }
+          : null;
       return {
         stacks: next,
         journal,
@@ -13396,8 +13445,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           gameTime: clock,
           gameActsPending: {
             lines: [...pending.lines, line].slice(-60),
-            ...(pending.notable ? { notable: true } : {}),
+            ...(pending.notable || metWalk ? { notable: true } : {}),
           },
+          ...(metWalk ? { gameWorldWalk: metWalk } : {}),
         },
       };
     });
@@ -13407,7 +13457,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     if (!time) return reply.status(500).send({ error: "Nothing was done." });
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, { time: formatGameTime(time) });
     await passGameInventoryTime(app.db, chatId, minutes);
-    return { line, time, formatted: formatGameTime(time), inventory: committed.stacks };
+    return { line, time, formatted: formatGameTime(time), inventory: committed.stacks, met: !!ambush };
   }
 
   // Jobs (gather.ts): a gathering order handed in at the town that posted it, this week: the goods are taken and
