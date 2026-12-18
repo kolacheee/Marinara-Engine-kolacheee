@@ -354,3 +354,26 @@ export function planChapelSpace(opt = {}) {
   const wins = [...[bx0 + 2, bx1 - 2].map((i) => ({ side: 'f', i, kind: 'win' })), ...[cc - 3, cc - 1, cc + 1, cc + 3].map((i) => ({ e: `h,${i},${by1 + 1}`, side: 'b', i, kind: 'win' }))];
   return plan({ kind: 'churchm', tier: 'church', Wi, Di, floors: [{ f: 0, rooms, doors: d, props: A.list, stair: noStair(), windows: wins }], names, site: ref.site, doorX: c, posts: false, core: null });
 }
+
+// ---- a modern warehouse (the medieval warehouse's lot and storeys; QC survey: an undercroft of barrels behind glass doors).
+// The loading bay at the street with the dock door, the goods-in office in the corner, aisles of pallet racking behind,
+// a forklift; the upper floors are mezzanine stores with racking and the stair up the back wall.
+export function planWarehouseModern(opt = {}) {
+  const Wi = opt.W ? opt.W * 3 + 1 : 13, Di = opt.D ? opt.D * 3 + 1 : 19, E = Wi - 1, N = Di - 1, st = opt.storeys || 3, dx = Wi >> 1;
+  const cells = [[E, N - 3], [E, N - 2], [E, N - 1]], stair = flight(cells, [E, N - 4], [E, N], st), floors = [];
+  for (let f = 0; f < st; f++) {
+    const main = R(0, f === 0 ? 'loadingbay' : 'mezzanine', 0, 0, f === 0 ? E - 4 : E, f === 0 ? 4 : N, { floor: 'worn' }), rooms = [main], doors = [];
+    let off = null, racks = null;
+    if (f === 0) { off = R(1, 'goodsin', E - 3, 0, E, 4, { floor: 'floor' }); racks = R(2, 'racking', 0, 5, E, N, { floor: 'worn' }); rooms.push(off, racks);
+      doors.push(door(`h,${dx - 1},0`, -1, 0, { street: 1 }), door(`h,${dx},0`, -1, 0, { street: 1 }), door(`v,${E - 3},2`, 0, 1), door(`h,${dx - 1},5`, 0, 2), door(`h,${dx},5`, 0, 2)); }
+    const A = props(rooms), P = A.P, y0 = f === 0 ? 6 : 2;
+    for (let x = 1; x <= E - 2; x += 3) if (f > 0 || x < dx - 1 || x > dx) P('palletrack', x, y0, 1, N - 1 - y0, 1);   // long runs of racking, the aisle from the dock door kept clear
+    if (f === 0) { P('forklift', dx, 2, 1, 1, 0); for (const x of [1, 2]) { P('crate', x, 1, 1, 1, 0); P('crate', x, 3, 1, 1, 0); } P('scales', E - 5, 3, 1, 1, 0); P('bin', 0, 4, 1, 1, 1);
+      P('desk', E, 1, 1, 1, 3); P('chair', E - 1, 1, 1, 1, 1); P('shelf', E - 3, 0, 1, 1, 0); P('cupboard', E, 4, 1, 1, 3); P('board', E - 2, 4, 2, 1, 0); }
+    else { P('crate', 0, 0, 1, 1, 1); P('crate', 1, 0, 1, 1, 0); P('bin', E, 0, 1, 1, 3); }
+    floors.push({ f, rooms, doors, props: A.list, stair: stair(f), windows: f === 0 ? [{ side: 'f', i: E - 2, kind: 'win' }] : [{ side: 'f', i: 2, kind: 'win' }, { side: 'f', i: E - 2, kind: 'win' }] });
+  }
+  const names = { loadingbay: 'Loading bay', goodsin: 'Goods-in office', racking: 'Racking', mezzanine: 'Mezzanine store' };
+  return plan({ kind: 'warehousem', tier: 'civic', Wi, Di, floors, names, site: { w: Math.round(Wi / 3), d: Math.round(Di / 3), storeys: st, front: 'yard', doors: [{ side: 'f', at: Math.round(dx / 3) }], needs: [], open: [], rank: 'port and staple towns' },
+    doorX: dx - 1, posts: false, core: { kind: 'flight', cells } });
+}

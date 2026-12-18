@@ -160,7 +160,7 @@ export function kitRoomNames(kit, pl) {
   if (!MODERN_KITS.has(kit) || !pl) return pl?.roomNames;
   const inn = pl.H?.inn || pl.H?.ale;
   if (pl.roomNames === MODERN_NAMES[kit]) return pl.roomNames;
-  if (['hotel', 'capsule', 'churchm', 'villa', 'townhallm', 'clinic', 'schoolm', 'flophouse', 'sickhouse', 'bosshouse', 'shelterschool', 'police', 'bank', 'spa', 'manor', 'apartments', 'sheltered'].includes(pl.kind)) return KIT_CIVIC[kit]?.[pl.kind] ? { ...(pl.roomNames || {}), ...KIT_CIVIC[kit][pl.kind] } : pl.roomNames;   // planned for the setting already   // planned as one   // a modern home planned as one already
+  if (['hotel', 'capsule', 'churchm', 'villa', 'townhallm', 'clinic', 'schoolm', 'flophouse', 'sickhouse', 'bosshouse', 'shelterschool', 'police', 'bank', 'spa', 'manor', 'apartments', 'sheltered', 'warehousem', 'megachurch'].includes(pl.kind)) return KIT_CIVIC[kit]?.[pl.kind] ? { ...(pl.roomNames || {}), ...KIT_CIVIC[kit][pl.kind] } : pl.roomNames;   // planned for the setting already   // planned as one   // a modern home planned as one already
   return { ...(pl.roomNames || {}), ...PUBLIC_NAMES, ...(PUBLIC_KIT[kit] || {}), ...(inn ? { hall: 'Bar' } : {}) };
 }
 function household(H, tier, hh, r, modern) {

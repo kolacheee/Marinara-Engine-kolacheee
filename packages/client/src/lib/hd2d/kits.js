@@ -186,6 +186,18 @@ export function makeKit(name, h) {
       for (const sx of [-1, 1]) cyl(.02, .02, 1.5, fr, sx * .33, .9, 0, g, 6); const top = cyl(.02, .02, .7, fr, 0, 1.64, 0, g, 6); top.rotation.z = Math.PI / 2;
       for (const [x, y, wv, h, c] of [[-.12, .4, .42, .44, 0x2a3a5a], [.18, .32, .28, .28, 0x5a3a2a], [.02, .7, .36, .2, 0x3a5a3a]]) { box(wv, h, .3, pl(c, { rough: .7 }), x, y, 0, g); box(.1, .03, .03, black, x, y + h / 2 + .02, 0, g); }
       return g; },
+    // warehouse pallet racking: blue uprights, orange beams, three levels of wrapped goods on pallets (fork, the modern warehouse)
+    palletrack: (w, d) => { const g = new THREE.Group(), L = Math.max(w, d) * .96, D = Math.min(w, d) * .8, gg = new THREE.Group(); g.add(gg); if (d > w) gg.rotation.y = Math.PI / 2;
+      const up = pl(name === 'scrap' ? 0x6a6a5a : 0x2a4a8a, { metal: .4, rough: .5 }), bm = pl(name === 'scrap' ? 0x8a5a2a : 0xe07a20, { metal: .3, rough: .5 }), pal = pl(0xb08a58, { rough: .9 });
+      const bays = Math.max(1, Math.round(L / 1.4)); for (let i = 0; i <= bays; i++) for (const sz of [-1, 1]) box(.07, 2.6, .07, up, -L / 2 + i * L / bays, 1.3, sz * D / 2, gg);
+      for (let lv = 0; lv < 3; lv++) { const y = .12 + lv * .9; for (const sz of [-1, 1]) box(L, .08, .05, bm, 0, y, sz * D / 2, gg);
+        for (let i = 0; i < bays; i++) { if (Math.random() < .15) continue; const x = -L / 2 + (i + .5) * L / bays; box(L / bays * .8, .1, D * .9, pal, x, y + .08, 0, gg); box(L / bays * .7, .45 + Math.random() * .25, D * .8, pl([0xc8b090, 0x9a7a58, 0xe8e8e0, 0x4a6a8a][(i + lv) % 4], { rough: .8 }), x, y + .4, 0, gg); } }
+      return g; },
+    // a forklift: the yellow body, the counterweight, the overhead guard, the mast and forks
+    forklift: (w, d) => { const g = new THREE.Group(), yl = pl(name === 'cyber' ? 0x3a3c48 : 0xe8b820, { rough: .5 }), bl = black;
+      box(.8, .5, 1.1, yl, 0, .45, .1, g); box(.8, .4, .3, pl(0x2a2a2a, { rough: .6 }), 0, .5, .6, g); for (const sx of [-1, 1]) for (const sz of [-.3, .45]) cyl(.18, .18, .14, bl, sx * .42, .18, sz, g, 10).rotation.z = Math.PI / 2;
+      for (const sx of [-1, 1]) { box(.04, 1.2, .04, bl, sx * .36, 1.2, .5, g); box(.04, 1.2, .04, bl, sx * .36, 1.2, -.2, g); box(.06, 1.9, .06, met(), sx * .3, .95, -.5, g); box(.1, .04, .7, met(), sx * .2, .08, -.85, g); }
+      box(.8, .04, .8, bl, 0, 1.8, .15, g); box(.4, .1, .35, pl(0x2a2a2a, { rough: .7 }), 0, .78, .15, g); return g; },
     // a pool lounger: a low frame, the seat and the raised back, a rolled towel (fork, the spa; QC r4: sofas by the pool)
     lounger: (w, d) => { const g = new THREE.Group(), L = Math.max(w, d) * .9, gg = new THREE.Group(); g.add(gg); if (w > d) gg.rotation.y = Math.PI / 2; const fr = name === 'cyber' ? dk() : white, pad = pl(name === 'cyber' ? 0x3a4a6a : 0x5a8aa8, { rough: .8 });
       box(.56, .06, L * .62, pad, 0, .3, L * .17, gg); for (const sx of [-1, 1]) { box(.04, .3, .04, fr, sx * .26, .15, L * .45, gg); box(.04, .3, .04, fr, sx * .26, .15, -L * .1, gg); }
