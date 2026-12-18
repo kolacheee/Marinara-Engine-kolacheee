@@ -51,9 +51,9 @@ export function planClinic(opt = {}) {
   const stair = flight([[cx1, 11], [cx1, 12], [cx1, 13]], [cx1, 10], [cx1, 14], 2);   // a straight flight up the corridor (QC r3: a spiral)
   const recF = R(0, 'reception', 0, 0, cx0 - 1, 7, { floor: 'hall' }), wc = R(1, 'washroom', 0, 16, cx0 - 1, N, { floor: 'worn' });
   const cor = R(2, 'corridor', cx0, 0, cx1, N, { floor: 'floor' }), c1 = R(3, 'consult', 0, 8, cx0 - 1, 12, { floor: 'floor' }), ph = R(4, 'pharmacy', 0, 13, cx0 - 1, 15, { floor: 'worn' });
-  const c2 = R(5, 'consult', cx1 + 1, 0, 17, 5, { floor: 'floor' }), ex = R(8, 'exam', 18, 0, E, 5, { floor: 'floor' }), ward = R(6, 'ward', cx1 + 1, 6, E, 13, { floor: 'floor' }), tr = R(7, 'treatment', cx1 + 1, 14, E, N, { floor: 'worn' });
-  const rooms0 = [recF, wc, cor, c1, ph, c2, ward, tr, ex];
-  const d0 = [door('h,3,0', -1, 0, { street: 1 }), door('h,4,0', -1, 0, { street: 1 }), door('v,10,16', 2, 1), door('v,10,6', 0, 2), door('v,10,10', 2, 3), door('v,10,14', 2, 4), door('v,12,3', 2, 5), door('v,12,9', 2, 6), door('v,12,16', 2, 7), door('v,18,3', 5, 8)]   // the exam room off the consulting room, treatment off the corridor (QC r2);
+  const c2 = R(5, 'consult', cx1 + 1, 0, 17, 5, { floor: 'floor' }), ex = R(8, 'exam', 18, 0, E, 5, { floor: 'floor' }), ward = R(6, 'ward', cx1 + 1, 6, E, 13, { floor: 'floor' }), tr = R(7, 'treatment', cx1 + 1, 14, E - 3, N, { floor: 'worn' }), wwc = R(9, 'wardwc', E - 2, 14, E, N, { floor: 'worn' });   // a WC for the ward (QC r4)
+  const rooms0 = [recF, wc, cor, c1, ph, c2, ward, tr, ex, wwc];
+  const d0 = [door('h,3,0', -1, 0, { street: 1 }), door('h,4,0', -1, 0, { street: 1 }), door('v,10,16', 2, 1), door('v,10,6', 0, 2), door('v,10,10', 2, 3), door('v,10,14', 2, 4), door('v,12,3', 2, 5), door('v,12,9', 2, 6), door('v,12,16', 2, 7), door('v,18,3', 5, 8), door(`h,${E - 1},14`, 6, 9)]   // the exam room off the consulting room, treatment off the corridor (QC r2);
   const A = props(rooms0), P = A.P;
   P('counter', 7, 1, 1, 4, 3); P('chair', 8, 2, 1, 1, 1); P('shelf', 9, 0, 1, 1, 2); P('desk', 9, 4, 1, 1, 3);
   for (const x of [1, 2, 3]) { P('chair', x, 1, 1, 1, 0); P('chair', x, 3, 1, 1, 2); } P('table', 5, 2, 1, 1, 0); P('candlestand', 0, 0, 1, 1, 1); P('settle', 5, 6, 2, 1, 0);
@@ -62,9 +62,10 @@ export function planClinic(opt = {}) {
   consult(0, 8, 9, 12); consult(12, 0, 17, 5); P('sickbed', 19, 2, 1, 2, 1); P('rack', E, 0, 1, 1, 3); P('desk', E, 3, 1, 1, 3); P('chair', 23, 3, 1, 1, 1); P('washstand', 18, 5, 1, 1, 0);
   for (const x of [1, 3, 6, 8]) P('rack', x, 15, 1, 1, 0); P('counter', 1, 13, 4, 1, 2); P('chest', 8, 13, 1, 1, 2);
   // the ward: beds in their bays down the back and the outer wall, the nurses' desk by the door, screens between
-  for (const x of [14, 17, 20]) { P('sickbed', x, 12, 1, 2, 0); P('chest', x + 1, 13, 1, 1, 0); } P('sickbed', E - 1, 7, 2, 1, 3); P('sickbed', E - 1, 10, 2, 1, 3);
+  for (const x of [14, 17, 20]) { P('sickbed', x, 12, 1, 2, 0); P('chest', x + 1, 13, 1, 1, 0); } P('sickbed', E - 1, 7, 2, 1, 3); P('sickbed', E - 1, 10, 2, 1, 3); for (const x of [16, 19]) P('screen', x, 12, 1, 2, 0); P('screen', E - 1, 9, 2, 1, 0);
+  P('closestool', E, N, 1, 1, 3); P('washstand', E - 2, N, 1, 1, 0); P('rack', E, 16, 1, 1, 3);
   P('counter', 13, 6, 2, 1, 2); P('chair', 13, 7, 1, 1, 0); P('shelf', 16, 6, 1, 1, 2);
-  P('sickbed', 18, 16, 2, 1, 0); P('shelf', E, N, 1, 1, 3); P('washstand', 17, N, 1, 1, 0); P('cupboard', 13, N, 1, 1, 0); P('rack', 21, N, 2, 1, 0); P('desk', E, 15, 1, 1, 3); P('candlestand', 16, 14, 1, 1, 1);
+  P('sickbed', 17, 16, 2, 1, 0); P('shelf', E - 3, N, 1, 1, 3); P('washstand', 16, N, 1, 1, 0); P('cupboard', 13, N, 1, 1, 0); P('rack', 19, N, 2, 1, 0); P('desk', E - 3, 15, 1, 1, 3); P('candlestand', 15, 14, 1, 1, 1);
   P('lift', cx0, N - 1, 1, 1, 1);
   const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: stair(0), windows: [...winsF([1, 6, 14, 18, 22]), { side: 'l', i: 10, kind: 'win' }, { side: 'l', i: 16, kind: 'win' }, ...[2, 8, 11, 16].map((i) => ({ side: 'r', i, kind: 'win' }))] };
   const sr = R(0, 'staff', 0, 0, cx0 - 1, 7, { floor: 'floor' }), crr = R(1, 'corridor', cx0, 0, cx1, N, { floor: 'floor' }), of1 = R(2, 'office', 0, 8, cx0 - 1, 12, { floor: 'floor' }), oc = R(3, 'oncall', 0, 13, 6, N, { floor: 'floor' }), en1 = R(4, 'ensuite', 7, 13, cx0 - 1, N, { floor: 'worn' });   // the on-call room's own shower room (QC r3: an open toilet by the bed)
@@ -73,7 +74,7 @@ export function planClinic(opt = {}) {
   Q('desk', 1, 9, 1, 1, 1); Q('chair', 2, 9, 1, 1, 3); Q('desk', 6, 9, 1, 1, 3); Q('chair', 5, 9, 1, 1, 1); Q('shelf', 0, 12, 1, 1, 1); Q('rack', 8, 12, 1, 1, 0);
   Q('bed', 0, 15, 2, 1, 1); Q('chest', 0, N, 1, 1, 1); Q('washstand', 7, 13, 1, 1, 2); Q('closestool', 9, N, 1, 1, 0); Q('shower', 7, 17, 1, 2, 0); Q('lift', cx0, N - 1, 1, 1, 1);
   const f1 = { f: 1, rooms: [sr, crr, of1, oc, en1], doors: [door('v,10,3', 1, 0), door('v,10,10', 1, 2), door('v,10,15', 1, 3), door('v,7,15', 3, 4), door('v,10,14', 1, 4)], props: B.list, stair: stair(1), windows: [...winsF([2, 6]), { side: 'l', i: 3, kind: 'win' }, { side: 'l', i: 10, kind: 'win' }, { side: 'l', i: 16, kind: 'win' }] };
-  const names = { ensuite: 'Shower room', reception: 'Reception', washroom: 'Washroom', corridor: 'Corridor', consult: 'Consulting room', exam: 'Examination room', pharmacy: 'Pharmacy', ward: 'Ward', treatment: 'Treatment room', staff: 'Staff room', office: 'Office', oncall: 'On-call room' };
+  const names = { ensuite: 'Shower room', reception: 'Reception', washroom: 'Washroom', corridor: 'Corridor', consult: 'Consulting room', exam: 'Examination room', pharmacy: 'Pharmacy', ward: 'Ward', wardwc: 'WC', treatment: 'Treatment room', staff: 'Staff room', office: 'Office', oncall: 'On-call room' };
   return plan({ kind: 'clinic', tier: 'civic', Wi, Di, floors: [f0, f1], names, site: { w: 8, d: 6, storeys: 2, front: 'street', doors: [{ side: 'f', at: 1 }], needs: [], open: [], rank: '1+' }, doorX: 3, posts: false, core: { kind: 'flight', cells: [[cx1, 11], [cx1, 12], [cx1, 13]] } });
 }
 
@@ -273,7 +274,7 @@ export function planApartments(opt = {}) {
       Pf('bed', 0, N, 2, 1, 0); Pf('desk', 2, ly + 6, 1, 1, 0); Pf('chair', 2, ly + 7, 1, 1, 2); };
     if (f) flat(0, h0 - 1, 1);
     else { const bk = R(id++, 'bikestore', 0, 0, h0 - 1, ly, { floor: 'worn' }), bn = R(id++, 'binstore', 0, ly + 1, h0 - 1, N, { floor: 'worn' }); rooms.push(bk, bn); doors.push(door(`v,${h0},3`, 0, bk.id), door(`v,${h0},${ly + 3}`, 0, bn.id));
-      for (let y = 1; y <= ly - 1; y += 2) P('rack', 0, y, 1, 1, 1); for (let y = ly + 2; y <= N; y += 2) P('crate', 0, y, 1, 1, 1); P('shelf', h1, 1, 1, 1, 3); P('candlestand', h0, 1, 1, 1, 1); }
+      for (let y = 1; y <= ly - 1; y += 2) P('bikerack', 0, y, 2, 1, 1); for (let y = ly + 2; y <= N; y += 2) P('bin', 0, y, 1, 1, 1); P('shelf', h1, 1, 1, 1, 3); P('candlestand', h0, 1, 1, 1, 1); }
     P('lift', h1, N, 1, 1, 0);
     flat(h1 + 1, E, -1);
     floors.push({ f, rooms, doors, props: A.list, stair: stair(f), windows: [...winsF([2, E - 2]), { side: 'l', i: 3, kind: 'win' }, { side: 'r', i: 3, kind: 'win' }, { side: 'l', i: N - 3, kind: 'win' }, { side: 'r', i: N - 3, kind: 'win' }] }); }

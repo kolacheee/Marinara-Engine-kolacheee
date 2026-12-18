@@ -351,7 +351,7 @@ export function planManor(opt = {}) {
   // the great hall: the high table on the dais at the back, the lord's chair, the long table with its forms, the hearth, the plate cupboard
   P('dais', 1, hy1 - 1, 8, 2, 0, { walk: 1 }); P('longtable', 2, hy1 - 1, 4, 1, 0, { nochair: 1 }); P('chairstate', 3, hy1, 1, 1, 0); P('chair', 4, hy1, 1, 1, 0); P('chair', 2, hy1, 1, 1, 0);
   P('longtable', 2, hy0 + 2, 5, 1, 0, { nochair: 1 }); P('form', 2, hy0 + 1, 5, 1, 0); P('form', 2, hy0 + 3, 5, 1, 0); P('hearth', 0, hy0 + 1, 1, 2, 1); P('dresser', 10, hy0 + 4, 1, 1, 3); P('candlestand', 9, hy0 + 1, 1, 1, 0);
-  P('hanging', 8, hy1 - 2, 2, 1, 0);
+  P('hanging', 8, hy1, 2, 1, 0);
   // the buttery: ale and wine; the kitchen: the hooded hearth, the oven, the work table, the sink, the wood
   P('stillage', 14, hy0, 2, 1, 0); P('barrel', E, 14, 1, 1, 3); P('shelf', 11, hy0, 1, 1, 1);
   P('hoodhearth', E, 16, 1, 2, 3); P('oven', E, 19, 1, 1, 3); P('table', 12, 17, 2, 1, 0); P('trough', 12, N, 2, 1, 0); P('woodpile', E, N, 1, 1, 0); P('barrel', 14, N, 1, 1, 0); P('dresser', 11, 15, 1, 1, 1);

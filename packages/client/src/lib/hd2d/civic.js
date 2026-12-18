@@ -103,7 +103,7 @@ export function planKeep(opt = {}) {
   const floors = [];
   // ground: the entrance with the porter / guard, the stores with the well, the kitchen behind them
   { const ky = Math.floor(Di / 2), p = [], P = mkP(p, (x, y) => x < sx ? 0 : y < ky ? 1 : 2);
-    P('form', 0, 3, 1, 2, 1); P('table', 1, 6, 2, 1, 1); P('stool', 3, 6, 1, 1, 0); P('armsrack', 0, 9, 1, 2, 1); P('brazier', 4, 10, 1, 1, 0); P('chest', sx - 1, 0, 1, 1, 2); P('pallet', sx - 1, 12, 1, 2, 3);
+    P('form', 0, 3, 1, 2, 1); P('table', 1, 6, 2, 1, 1); P('stool', 3, 6, 1, 1, 0); P('armsrack', 0, 9, 1, 2, 1); P('brazier', 4, 10, 1, 1, 0); P('chest', sx - 1, 0, 1, 1, 2); P('closestool', sx - 1, 2, 1, 1, 3); P('pallet', sx - 1, 12, 1, 2, 3);
     // the stores (the well, casks, sacks) and, behind them, the kitchen (QC layouts r3: the keep had none)
     P('well', sx + 3, ky - 2, 1, 1, 0); for (let y = 2; y < ky - 1; y += 2) P(r() < .5 ? 'barrel' : 'crate', E, y, 1, 1, 3); for (let x = sx + 4; x < E; x++) P(r() < .5 ? 'barrel' : 'sack', x, ky - 1, 1, 1, 0);
     P('sack', sx + 1, 0, 1, 1, 2); P('sack', sx + 2, 0, 1, 1, 2); P('stillage', sx + 4, 0, 2, 1, 2);
@@ -128,7 +128,7 @@ export function planKeep(opt = {}) {
   // top floor: the garrison's lodging (a handful of men, pallets and a chest each) and the armoury (racks of bills and pikes, harness, crossbows)
   { const p = [], P = mkP(p, inR), men = 4 + Math.floor(r() * 4);
     for (let i = 0; i < men; i++) { const y = 1 + (i % 4) * 3, x = i < 4 ? 0 : sx - 1; P('pallet', x, y, 1, 2, i < 4 ? 1 : 3); }
-    P('table', 2, 7, 2, 1, 0); P('form', 2, 6, 2, 1, 2); P('chest', 2, N, 1, 1, 0); P('chest', 3, N, 1, 1, 0); P('brazier', 3, 3, 1, 1, 0);
+    P('table', 2, 7, 2, 1, 0); P('form', 2, 6, 2, 1, 2); P('chest', 2, N, 1, 1, 0); P('chest', 3, N, 1, 1, 0); P('brazier', 3, 3, 1, 1, 0); P('closestool', sx - 1, N - 2, 1, 1, 3);   // the garrison's garderobe (QC r4)
     for (let x = sx + 1; x < E; x += 2) P('armsrack', x, N, 2, 1, 0); for (let y = 2; y < N - 3; y += 3) P('armsrack', E, y, 1, 2, 3); P('chest', sx, 0, 1, 1, 2); P('coffer', sx + 1, 0, 1, 1, 2); P('grindstone', sx + 4, 6, 1, 1, 0);
     floors.push({ f: 3, rooms: two(3, 'garrison', 'armoury'), doors: spine([N - 3]), props: p,
       windows: [{ side: 'f', i: 2, kind: 'win' }, { side: 'f', i: E - 2, kind: 'win' }, { side: 'l', i: 9, kind: 'win' }, { side: 'r', i: 9, kind: 'win' }], stair: sp(3) }); }

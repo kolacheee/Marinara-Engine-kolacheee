@@ -112,7 +112,7 @@ export function planSiheyuan(opt = {}) {
   P('well', 9, N, 1, 1, 0); P('tub', 7, N, 1, 1, 0); P('closestool', E, my1 + 1, 1, 1, 3);
   P('sack', 13, N, 1, 1, 0); P('sack', 14, N, 1, 1, 0); P('basket', E, N, 1, 1, 0);
   const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: noStair(),
-    windows: [...[2, 4, 11, 13].map((i) => ({ side: 'f', i, kind: 'win' })), { side: 'l', i: 7, kind: 'win' }, { side: 'r', i: 7, kind: 'win' }, { side: 'l', i: 15, kind: 'win' }, { side: 'r', i: 15, kind: 'win' }] };
+    windows: [{ side: 'f', i: 3, kind: 'grate' }, { side: 'f', i: 12, kind: 'grate' }] };   // a blank street wall but for two small high grilles; the rooms look onto the court (QC r4)
   const names = { gatehall: 'Gate', guesthall: 'Guest hall', studyroom: 'Study', court: 'Court', wingroom: 'Wing room', mainhall: 'Main hall', masterbed: "Master's bedroom", bedroom: 'Bedroom',
     kitchen: 'Kitchen', backyard: 'Back yard', latrine: 'Latrine', store: 'Storeroom' };
   const site = { w: 5, d: 8, storeys: 1, front: 'street', doors: [{ side: 'f', at: 2 }], needs: ['a quiet street'], open: [{ x: 1, y: 1, w: 3, d: 3, what: 'court' }], rank: '2+' };

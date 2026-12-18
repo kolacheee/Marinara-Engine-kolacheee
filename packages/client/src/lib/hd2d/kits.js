@@ -170,6 +170,11 @@ export function makeKit(name, h) {
       const wt = box(W - .3, .02, D - .3, pl(name === 'cyber' ? 0x1a6a8a : 0x4aa8c8, { rough: .05, metal: .1, emissive: name === 'cyber' ? 0x0a4a6a : 0x0a3a4a, ei: .5 }), 0, .02, 0, g); wt.castShadow = false;
       if (D > 1.6) { const ln = box(W - .4, .03, .03, pl(0xc84040, { rough: .5 }), 0, .06, 0, g); ln.castShadow = false; }
       for (const sx of [-1, 1]) { const h = cyl(.02, .02, .7, met(), W / 2 - .3 + sx * .14, .35, -D / 2 + .22, g, 6); h.rotation.x = .2; } return g; },
+    // two bicycles in a floor stand (fork, the flats' bike store; QC r4: lockers)
+    bikerack: (w, d) => { const g = new THREE.Group(), L = Math.max(w, d) * .9, gg = new THREE.Group(); g.add(gg); if (w > d) gg.rotation.y = Math.PI / 2; box(.5, .04, L * .9, met(), 0, .02, 0, gg);
+      for (const [x, c] of [[-.14, 0x2a5a8a], [.14, 0x8a2a2a]]) { const fr = pl(c, { metal: .4, rough: .4 }); for (const z of [-.32, .32]) { const t = new THREE.Mesh(new THREE.TorusGeometry(.3, .025, 6, 18), black); t.rotation.y = Math.PI / 2; t.position.set(x, .32, z * L / 1.2); gg.add(t); }
+        const a = box(.03, .03, .6, fr, x, .5, 0, gg); a.rotation.x = .25; box(.03, .36, .03, fr, x, .5, -.12, gg); box(.03, .03, .4, fr, x, .7, .1, gg); box(.32, .025, .025, met(), x, .78, .26, gg); box(.06, .03, .14, black, x, .72, -.14, gg); }
+      return g; },
     // a pool lounger: a low frame, the seat and the raised back, a rolled towel (fork, the spa; QC r4: sofas by the pool)
     lounger: (w, d) => { const g = new THREE.Group(), L = Math.max(w, d) * .9, gg = new THREE.Group(); g.add(gg); if (w > d) gg.rotation.y = Math.PI / 2; const fr = name === 'cyber' ? dk() : white, pad = pl(name === 'cyber' ? 0x3a4a6a : 0x5a8aa8, { rough: .8 });
       box(.56, .06, L * .62, pad, 0, .3, L * .17, gg); for (const sx of [-1, 1]) { box(.04, .3, .04, fr, sx * .26, .15, L * .45, gg); box(.04, .3, .04, fr, sx * .26, .15, -L * .1, gg); }
