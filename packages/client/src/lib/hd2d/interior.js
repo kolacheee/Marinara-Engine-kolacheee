@@ -135,7 +135,7 @@ export function kitRoomNames(kit, pl) {
   if (!MODERN_KITS.has(kit) || !pl) return pl?.roomNames;
   const inn = pl.H?.inn || pl.H?.ale;
   if (pl.roomNames === MODERN_NAMES[kit]) return pl.roomNames;
-  if (pl.kind === 'hotel' || pl.kind === 'villa') return pl.roomNames;   // planned as one   // a modern home planned as one already
+  if (['hotel', 'villa', 'townhallm', 'clinic', 'schoolm'].includes(pl.kind)) return pl.roomNames;   // planned for the setting already   // planned as one   // a modern home planned as one already
   return { ...(pl.roomNames || {}), ...PUBLIC_NAMES, ...(PUBLIC_KIT[kit] || {}), ...(inn ? { hall: 'Bar' } : {}) };
 }
 function household(H, tier, hh, r, modern) {

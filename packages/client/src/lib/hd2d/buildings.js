@@ -7,9 +7,10 @@ import { planGate, planMill, planSmelter } from './works.js';
 import * as T from './trades.js';
 import * as T2 from './trades2.js';
 import * as GR from './great.js';
+import { planTownHallModern, planClinic, planSchoolModern } from './civic-modern.js';
 // a dissolved house left unroofed (England after 1538): the same plan, drawn as broken walls and not entered
 const ruined = (pl, o) => { if (o && o.ruin) pl.ruin = true; return pl; };
-export const PLANNERS = { parish: (o) => planParish(o), courtinn: (o) => planCourtInn(o), hotel: planHotel, villa: planVilla, friary: (o) => ruined(planFriary(o), o), hospital: planHospital, school: planSchool,
+export const PLANNERS = { parish: (o) => planParish(o), courtinn: (o) => planCourtInn(o), hotel: planHotel, villa: planVilla, townhallm: planTownHallModern, clinic: planClinic, schoolm: planSchoolModern, friary: (o) => ruined(planFriary(o), o), hospital: planHospital, school: planSchool,
   guildhall: (o) => planGuild({}, { ...o, kind: 'guild' }), townhall: (o) => planGuild({}, { ...o, kind: 'town' }), keep: planKeep,
   gate: (o) => planGate({ gw: 2.6 }, o), mill: (o) => planMill({ x0: 0, y0: 5, y1: 8, wz: 0 }, o), smelter: (o) => planSmelter({}, o),
   barn: T.planBarn, bakehouse: T.planBakehouse, brewhouse: T.planBrewhouse, tannery: T.planTannery, dyeworks: T.planDyeworks, bathhouse: T.planBathhouse,
