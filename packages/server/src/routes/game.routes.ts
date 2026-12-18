@@ -13513,7 +13513,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const station = body.kind === "camp" ? "camp" : recipe!.station;
     if (station === "town" && !inTown)
       return reply.status(409).send({ error: "That needs a workshop in a settlement." });
-    if (station === "camp" && inTown) return reply.status(409).send({ error: "Make camp out in the wild." });
+    // (on a star map the party rests aboard wherever it is: there is no wild to camp in)
+    if (station === "camp" && inTown && world.kit.scale !== "sector")
+      return reply.status(409).send({ error: "Make camp out in the wild." });
     let minutes = recipe ? recipe.minutes : WORLD_CAMP_HOURS * 60;
     // A night in the wild may be broken by the land's own foes (the plan's night ambush roll): the same roll
     // as a roam standing in the camp's cell for the hours of the night, seeded by the action count and the spot. Met, the
@@ -13585,8 +13587,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         line = `${station === "camp" ? "made at camp" : "made in a workshop"} ${recipe.output.count} × ${recipe.output.item}`;
       } else
         line = ambush
-          ? `made camp, but was set upon in the night after ${Math.round(minutes / 60)} h of rest (no long rest)`
-          : `made camp and rested ${WORLD_CAMP_HOURS} h (a long rest)`;
+          ? `${world.kit.scale === "sector" ? "rested aboard" : "made camp"}, but was set upon in the night after ${Math.round(minutes / 60)} h of rest (no long rest)`
+          : world.kit.scale === "sector"
+            ? `rested aboard ${WORLD_CAMP_HOURS} h (a long rest)`
+            : `made camp and rested ${WORLD_CAMP_HOURS} h (a long rest)`;
       const time = (current.gameTime as GameTime) ?? createInitialTime();
       clock = addMinutes(time, minutes);
       const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };

@@ -143,11 +143,24 @@ export function worldGatherNodes(game: GameWorld): WorldGatherNode[] {
   const cached = cache.get(game.world);
   if (cached) return cached;
   const { world } = game;
+  const family = worldKitArtFamily(game.kit) ?? "fantasy";
+  const yields = YIELDS[family] ?? YIELDS.fantasy!;
+  // A star map has no land to roam (the owner 2026-12-18: an equivalent for what space is missing): every place is
+  // worked from orbit or its docks: a world's surface yields samples or its seas' fauna, a station or wreck salvage,
+  // the rest (belts, moons, outposts) ore. Taken from the place card, not by walking up to it.
+  if (game.kit.scale === "sector") {
+    const nodes: WorldGatherNode[] = world.places.map((place) => {
+      const cell = Math.round(place.at.y) * world.width + Math.round(place.at.x), h = worldGatherHash(world.seed, cell, 7);
+      const kind: WorldGatherKind = place.rank !== undefined ? (h < 0.6 ? "herb" : "fish") : h < 0.5 ? "salvage" : "ore";
+      const [item, rare] = yields[kind];
+      return { id: `g${cell}`, kind, at: { x: place.at.x, y: place.at.y }, item, rare };
+    });
+    cache.set(game.world, nodes);
+    return nodes;
+  }
   const looks = worldGroundLooks(game);
   const cells = worldGroundCells(world);
   const grid = worldRoamGrid(game);
-  const family = worldKitArtFamily(game.kit) ?? "fantasy";
-  const yields = YIELDS[family] ?? YIELDS.fantasy!;
   const towns = world.places.filter((place) => place.rank !== undefined).map((place) => place.at);
   const riverCells = new Set(
     (world.rivers ?? []).flatMap((river) => river.path.filter((_, i) => (river.width[i] ?? 1) >= 2)),

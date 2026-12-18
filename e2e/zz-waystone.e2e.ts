@@ -8,6 +8,7 @@ import {
   WORLD_STARTER_KITS,
   parseWorldKit,
   worldWaystones,
+  worldGatherNodes,
   worldTransportLines,
   worldTransportTrip,
   type GameWorld,
@@ -104,6 +105,20 @@ test("space: fast travel needs a ship; transit gates do not", async ({ request }
       // the next fast travel starts from there: put the party back for the ship check
       await request.patch(`/api/chats/${chatId}/metadata`, { data: { gameWorldWalk: null } });
     } else console.log("start world has no gate; gate step skipped");
+    // Space's equivalents of the land loop (2026-12-18): the place the party is at is worked from the card, and the
+    // party rests aboard wherever it is.
+    {
+      const here = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as { overworld: { here: string } };
+      const place = game.world.places.find((each) => each.id === here.overworld.here)!;
+      const node = worldGatherNodes(game).find((each) => Math.hypot(each.at.x - place.at.x, each.at.y - place.at.y) < 0.01)!;
+      expect(node).toBeTruthy();
+      const took = await request.post(`/api/game/${chatId}/overworld/act`, { data: { kind: "gather", target: node.id } });
+      console.log("orbit take", took.status(), (await took.text()).slice(0, 200));
+      expect(took.ok()).toBe(true);
+      const rested = await request.post(`/api/game/${chatId}/overworld/act`, { data: { kind: "camp" } });
+      console.log("rest aboard", rested.status(), (await rested.text()).slice(0, 200));
+      expect(rested.ok()).toBe(true);
+    }
     await request.post(`/api/game/inventory`, {
       data: { chatId, ops: [{ op: "add", name: "Starship deed", count: 1 }] },
     });

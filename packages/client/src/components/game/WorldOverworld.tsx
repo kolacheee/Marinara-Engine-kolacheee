@@ -318,6 +318,14 @@ export function WorldOverworld({
     const taken = new Set(takenKey ? takenKey.split(",") : []);
     return worldGatherNodes(game).map((node) => ({ ...node, taken: taken.has(node.id) }));
   }, [canRoam, game, takenKey]);
+  // On a star map the place the party is at is worked from the card (mined, salvaged, surveyed): no walking up to it.
+  const orbitNode = useMemo(() => {
+    if (canRoam || !here) return null;
+    const place = game.world.places.find((each) => each.id === here);
+    const node = place && worldGatherNodes(game).find((each) => Math.hypot(each.at.x - place.at.x, each.at.y - place.at.y) < 0.01);
+    if (!node) return null;
+    return { ...node, taken: (takenKey ? takenKey.split(",") : []).includes(node.id) };
+  }, [canRoam, game, here, takenKey]);
   // Waystones (fork, waystones.ts): wild stones drawn among the nodes, lit once on the party's network.
   const attunedKey = (overworld?.waystones ?? []).join(",");
   const stoneNodes = useMemo(() => {
@@ -409,8 +417,9 @@ export function WorldOverworld({
   // A ruleset's own recipes (1.870) where it declares any, else the setting's.
   const rulesetRecipes = overworld?.recipes;
   const recipes = useMemo(
-    () => (canRoam ? (rulesetRecipes ?? worldRecipes(game)) : []),
-    [canRoam, game, rulesetRecipes],
+    // (a star map too: the party rests and makes things aboard, and works the places it stops at for the inputs)
+    () => rulesetRecipes ?? worldRecipes(game),
+    [game, rulesetRecipes],
   );
   // What the made goods do (world data, as the item names are).
   const goodsEffects = useMemo(() => worldGoodsEffects(game), [game]);
@@ -766,6 +775,19 @@ export function WorldOverworld({
             ) : chosen.id === here ? (
               <>
                 <div className="mt-2 text-white/60">{t("game.overworld.here")}</div>
+                {orbitNode && (
+                  <button
+                    type="button"
+                    disabled={orbitNode.taken || actMutation.isPending}
+                    onClick={() => void onGather(orbitNode)}
+                    className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 font-semibold text-white/90 hover:bg-white/10 disabled:opacity-40"
+                    data-component="WorldOverworld.OrbitTake"
+                  >
+                    {orbitNode.taken
+                      ? t("game.overworld3d.orbitTaken")
+                      : t(`game.overworld3d.orbit_${orbitNode.kind}`, { item: orbitNode.item })}
+                  </button>
+                )}
                 {siteIds.has(chosen.id) ? (
                   <button
                     type="button"
@@ -1080,7 +1102,7 @@ export function WorldOverworld({
                 className="mb-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-700/80 px-3 py-1.5 font-semibold text-white hover:bg-amber-700 disabled:opacity-40"
               >
                 <Tent size={13} />
-                {t("game.overworld3d.camp")}
+                {canRoam ? t("game.overworld3d.camp") : t("game.overworld3d.restAboard")}
               </button>
               {restOut.length > 0 && (
                 <div className="-mt-1 mb-2 text-center text-[0.65rem] text-amber-200/90">
