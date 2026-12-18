@@ -53,15 +53,15 @@ function triplanar(m, scale) {
 function lookOf(setId) {
   const rock = (o) => ({ cave: true, ...o }), built = (o) => ({ cave: false, ...o });
   const L = {
-    cave_rock: rock({ wall: () => owTex('space/rock_a'), wallTint: 0xd8c8b8, floor: () => groundLayer('ash'), floorTint: 0xc8b8a8, liquid: 0x1a3040, amb: [0x8a98c0, 0x2a2018, 1.05], lamp: 0xffc890, fog: 0x050608 }),
+    cave_rock: rock({ wall: () => owTex('space/rock_a'), wallTint: 0xd8c8b8, floor: () => groundLayer('ash'), floorTint: 0xc8b8a8, liquid: 0x1a3040, amb: [0x8a98c0, 0x2a2018, 1.3], lamp: 0xffc890, fog: 0x050608 }),
     cave_ice: rock({ wall: () => owTex('space/ice'), wallTint: 0xa8c0dc, floor: () => groundLayer('snow'), floorTint: 0x98b0cc, liquid: 0x285a80, amb: [0x98b8f0, 0x182840, .5], wallScale: .35, lamp: 0xd8ecff, fog: 0x0a1420 }),
     cave_crystal: rock({ wall: () => owTex('space/rock_b'), wallTint: 0x9a90b0, floor: () => groundLayer('rock_dark'), floorTint: 0xa8a0c0, liquid: 0x30d0c0, liquidGlow: 1, amb: [0x8a78c8, 0x1c1028, .8], lamp: 0xd0b8ff, fog: 0x07050c, wallCrystals: true }),
     cave_lava: rock({ wall: () => owTex('space/rock_hot'), wallE: () => owTex('space/rock_hot_e'), wallTint: 0x8a7a70, floor: () => groundLayer('rock_dark'), floorTint: 0x8a7a76, liquid: 0xff5a10, liquidGlow: 1, lava: true, amb: [0xc07860, 0x2a1008, 1], lamp: 0xffa060, fog: 0x0c0504 }),
-    dungeon_crypt: built({ wall: () => tex('crypt_stone'), wallTint: 0xd0d0dc, floor: () => tex('m/floor_worn'), floorTint: 0xa8a8b4, liquid: 0x2a3424, amb: [0x6a78a8, 0x18141c, .45], lamp: 0xffb070, fog: 0x06060a, cap: 0x2c303c, sconces: true }),
-    dungeon_sewer: built({ wall: () => tex('brick_a'), wallTint: 0x9aa48a, floor: () => tex('m/floor_slate'), floorTint: 0x8a9480, liquid: 0x4a5a28, amb: [0x7a9a80, 0x1a2014, .75], lamp: 0xffc080, fog: 0x050806, cap: 0x2a2e26, sconces: true, gutter: true }),
+    dungeon_crypt: built({ wall: () => tex('crypt_stone'), wallTint: 0xd0d0dc, floor: () => tex('m/floor_worn'), floorTint: 0xa8a8b4, liquid: 0x2a3424, amb: [0x6a78a8, 0x18141c, .7], lamp: 0xffb070, fog: 0x06060a, cap: 0x2c303c, sconces: true }),
+    dungeon_sewer: built({ wall: () => tex('brick_a'), wallTint: 0x9aa48a, floor: () => tex('m/floor_slate'), floorTint: 0x8a9480, liquid: 0x4a5a28, amb: [0x7a9a80, 0x1a2014, .95], lamp: 0xffc080, fog: 0x050806, cap: 0x2a2e26, sconces: true, gutter: true }),
     dungeon_temple: built({ wall: () => tex('ashlar'), wallTint: 0xf0d8b0, floor: () => tex('m/floor_hall'), floorTint: 0xe0c8a0, liquid: 0x3a7a8a, amb: [0xb0a080, 0x241a10, .7], lamp: 0xffc070, fog: 0x0a0806, cap: 0x4a3c2c, sconces: true }),
     station_corridor: built({ wall: () => owTex('space/hull_a'), wallTint: 0xd0d8e0, floor: () => owTex('cyber_grate'), floorTint: 0x9aa4b0, liquid: 0x40c8e0, liquidGlow: .6, amb: [0x9ab0d0, 0x1a2028, .85], lamp: 0xe8f4ff, fog: 0x06080c, cap: 0x1c2026, strips: 0xcfe8ff, station: true }),
-    station_lab: built({ wall: () => owTex('space/hull_w'), wallTint: 0xf0f0f0, floor: () => tex('m/floor_hall'), floorTint: 0xdce8f0, liquid: 0x60ff60, liquidGlow: .7, amb: [0xd0e0f0, 0x283038, 1.05], lamp: 0xf0f8ff, fog: 0x080a0c, cap: 0x262a30, strips: 0xf0f8ff, station: true }),
+    station_lab: built({ wall: () => owTex('space/hull_w'), wallTint: 0xf0f0f0, floor: () => tex('m/floor_hall'), floorTint: 0xdce8f0, liquid: 0x60ff60, liquidGlow: .7, amb: [0xd0e0f0, 0x283038, .8], lamp: 0xf0f8ff, fog: 0x080a0c, cap: 0x262a30, strips: 0xf0f8ff, station: true }),
     station_engine: built({ wall: () => owTex('space/hull_b'), wallTint: 0xb8c0c8, floor: () => owTex('cyber_grate'), floorTint: 0x8a8a90, liquid: 0x40a0ff, liquidGlow: 1, amb: [0xa09080, 0x1a1410, .7], lamp: 0xffb060, fog: 0x08060a, cap: 0x1a1c20, strips: 0xffa040, station: true, pipes: true }),
     station_hydro: built({ wall: () => owTex('space/hull_t'), wallTint: 0xc8e0d0, floor: () => owTex('cyber_grate'), floorTint: 0x90a098, liquid: 0x4aa040, liquidGlow: .3, amb: [0xc0e0c8, 0x1a2418, .95], lamp: 0xf0ffe8, fog: 0x060a08, cap: 0x1c2420, strips: 0xe070ff, station: true }),
   };
@@ -258,6 +258,38 @@ export async function mountDungeon3d(host, opts) {
       return g; };
     for (let y = 1; y < MH; y++) for (let x = 0; x < MW; x++) { if (G(x, y) !== 'floor' || !solid(x, y - 1) || P(x, y) >= 0) continue; const key = y, prev = placed[key] = placed[key] || [];
       if (prev.some((px) => Math.abs(px - x) < 5)) continue; if (!solid(x - 1, y - 1) || !solid(x + 1, y - 1)) continue; onWall(x, y - 1, sconce(x, y)); prev.push(x); }
+    // doorways: where a corridor meets a room through a one-cell gap, a frame of the set's own (a stone arch with its
+    // iron gate swung open, a sewer arch with the grate raised, a temple's gilded lintel, a station's hazard-striped
+    // bulkhead); hidden with the wall it stands in when the cutaway drops that wall
+    { const inRoom = (x, y) => (map.rooms || []).some((r) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h);
+      const iron = plain(0x2a2628, { metal: .6, rough: .5 }), rust = plain(0x5a3a28, { metal: .5, rough: .7 }), gold = plain(0xc8a040, { metal: .7, rough: .35 });
+      const frame = look.station ? plain(0x3a4048, { metal: .6, rough: .45 }) : look.trimMat;
+      const temple = map.set === 'dungeon_temple', sewer = map.set === 'dungeon_sewer';
+      const doorAt = (x, y, ns) => { const g = new THREE.Group(); g.position.set(x + .5, 0, y + .5); g.rotation.y = ns ? 0 : Math.PI / 2; scene.add(g);
+        const H = look.station ? 1.95 : 1.75, jw = look.station ? .14 : .18;
+        for (const s of [-1, 1]) box(jw, H, .26, frame, s * (.5 - jw / 2), H / 2, 0, g);
+        box(1, look.station ? .2 : .26, .3, frame, 0, H + (look.station ? .1 : .13), 0, g);
+        if (look.station) { for (let i = 0; i < 6; i++) box(.15, .06, .02, plain(i % 2 ? 0x1a1a1a : 0xe8c020, { rough: .6 }), -.375 + i * .15, H + .1, .16, g);
+          const st = new THREE.Mesh(new THREE.BoxGeometry(.5, .03, .02), new THREE.MeshStandardMaterial({ color: look.strips, emissive: new THREE.Color(look.strips), emissiveIntensity: .9 })); st.position.set(0, H - .03, .14); g.add(st);
+          for (const s of [-1, 1]) box(.06, H * .9, .2, plain(0x6a727c, { metal: .6, rough: .4 }), s * (.5 - jw - .03), H * .45, 0, g); }
+        else if (temple) { box(1.06, .07, .34, gold, 0, H + .02, 0, g); box(.3, .14, .04, gold, 0, H + .14, .16, g); for (const s of [-1, 1]) box(jw + .04, .08, .3, gold, s * (.5 - jw / 2), .04, 0, g); }
+        else if (sewer) { for (let i = 0; i < 6; i++) box(.03, .42, .03, rust, -.3 + i * .12, H - .2, .1, g); box(.66, .04, .04, rust, 0, H - .38, .1, g); }
+        else { const gate = new THREE.Group(); gate.position.set(-.5 + jw, 0, .12); gate.rotation.y = -1.35; g.add(gate);   // hung on the left jamb, swung back
+          for (let i = 0; i < 5; i++) box(.03, 1.45, .03, iron, .06 + i * .13, .76, 0, gate); for (const yy of [.3, 1.2]) box(.6, .04, .03, iron, .32, yy, 0, gate); }
+        return g; };
+      const doors = [];
+      for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { if (G(x, y) !== 'floor' || P(x, y) >= 0 || inRoom(x, y) || doors.some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) < 2)) continue;
+        if (solid(x - 1, y) && solid(x + 1, y) && open(x, y - 1) && open(x, y + 1) && (inRoom(x, y - 1) || inRoom(x, y + 1)) || solid(x, y - 1) && solid(x, y + 1) && open(x - 1, y) && open(x + 1, y) && (inRoom(x - 1, y) || inRoom(x + 1, y))) doors.push([x, y]); else continue;
+        if (solid(x - 1, y) && solid(x + 1, y) && open(x, y - 1) && open(x, y + 1) && (inRoom(x, y - 1) || inRoom(x, y + 1))) onWall(x - 1, y, doorAt(x, y, true));
+        else if (solid(x, y - 1) && solid(x, y + 1) && open(x - 1, y) && open(x + 1, y) && (inRoom(x - 1, y) || inRoom(x + 1, y))) onWall(x, y + 1, doorAt(x, y, false)); } }
+    // a sewer room's gutter: a narrow channel of slow water down its long axis, kerbed, with a plank across it now and then
+    if (look.gutter) { const wt = rep(tex('m/water'), 2, .4);
+      const wm = new THREE.MeshStandardMaterial({ map: wt, color: 0x6a7a50, roughness: .08, metalness: .3, emissive: new THREE.Color(0x182410), emissiveIntensity: .6 }), kerb = look.trimMat, plank = M('wood', { color: 0x8a6a48 });
+      for (const r of map.rooms || []) { const along = r.w >= r.h, L = along ? r.w : r.h; if (L < 4) continue;
+        const cx = r.x + r.w / 2, cz = r.y + r.h / 2, g = new THREE.Group(); g.position.set(cx, 0, cz); if (!along) g.rotation.y = Math.PI / 2; scene.add(g);
+        const ch = new THREE.Mesh(new THREE.PlaneGeometry(L - .2, .5), wm); ch.rotation.x = -Math.PI / 2; ch.position.y = .012; ch.receiveShadow = true; g.add(ch);
+        for (const sd of [-1, 1]) box(L - .2, .05, .06, kerb, 0, .025, sd * .28, g);
+        for (let i = 1; i < L - 1; i += 3) box(.3, .03, .66, plank, -L / 2 + i + .5, .05, 0, g); } }
     if (look.pipes) { const pm = plain(0x8a6a4a, { metal: .6, rough: .45 }); for (const [x, y] of walls) if (open(x, y + 1)) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1, 8), pm); p.rotation.z = Math.PI / 2; p.position.set(x + .5, 1.2 + (x % 2) * .14, y + 1.07); p.castShadow = true; scene.add(p); onWall(x, y, p); } }
     applyCut = (cut) => {
       walls.forEach(([x, y], i) => { const front = frontOf(x, y, cut); dummy.position.set(x + .5, WH / 2, y + .5); dummy.scale.setScalar(front ? 0 : 1); dummy.updateMatrix(); tall.setMatrixAt(i, dummy.matrix);
