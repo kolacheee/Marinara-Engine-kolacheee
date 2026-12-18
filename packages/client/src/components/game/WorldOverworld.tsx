@@ -396,7 +396,12 @@ export function WorldOverworld({
         counts.set(stack.name.toLowerCase(), (counts.get(stack.name.toLowerCase()) ?? 0) + (stack.quantity ?? 1));
     return counts;
   }, [chatDetail?.metadata]);
-  const recipes = useMemo(() => (canRoam ? worldRecipes(game) : []), [canRoam, game]);
+  // A ruleset's own recipes (1.870) where it declares any, else the setting's.
+  const rulesetRecipes = overworld?.recipes;
+  const recipes = useMemo(
+    () => (canRoam ? (rulesetRecipes ?? worldRecipes(game)) : []),
+    [canRoam, game, rulesetRecipes],
+  );
   // What the made goods do (world data, as the item names are).
   const goodsEffects = useMemo(() => worldGoodsEffects(game), [game]);
   // The gathering orders the town the party stands in posts this week (gather.ts).

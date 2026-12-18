@@ -379,6 +379,11 @@ import {
   worldWaystonesOpen,
   worldWaystoneWords,
   worldTransportLines,
+  worldRulesetRecipes,
+  worldRulesetGatherTable,
+  worldCellHabitats,
+  rollRulesetLootTable,
+  rulesetCombatRoller,
   worldTransportTrip,
   worldTransportFare,
   WORLD_WAYSTONE_REACH,
@@ -13116,6 +13121,13 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           const money = await gameHomeMoney(app.db, req.params.chatId);
           return money ? { fares: { everyday: money.everyday, family: money.family } } : {};
         })()),
+        // A ruleset's own recipes (1.870), in place of the setting's.
+        ...(await (async () => {
+          const definition = await overworldRulesetDefinition(meta);
+          return definition?.items?.recipes?.length
+            ? { recipes: await overworldRecipes(req.params.chatId, meta, world) }
+            : {};
+        })()),
         // Waystones the party touched (fork, waystones.ts): the stones themselves come from the world.
         waystones: ((meta.gameWaystones as string[] | undefined) ?? []).slice(-200),
         // Fast travel only by what the party can take (fork): the kit's way ids open to it.
@@ -13399,7 +13411,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const inTown = world.world.places.some(
       (each) => each.rank !== undefined && Math.hypot(each.at.x - stood.x, each.at.y - stood.y) <= WORLD_ROAM_AT_PLACE,
     );
-    const recipe = body.kind === "craft" ? worldRecipes(world).find((each) => each.id === body.recipe) : undefined;
+    const recipe =
+      body.kind === "craft"
+        ? (await overworldRecipes(chatId, meta, world)).find((each) => each.id === body.recipe)
+        : undefined;
     if (body.kind === "craft" && !recipe) return reply.status(404).send({ error: "No such recipe." });
     const station = body.kind === "camp" ? "camp" : recipe!.station;
     if (station === "town" && !inTown)
@@ -13680,6 +13695,24 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { walk: walked, route, fare, fareSaid: said ?? null, time, formatted: formatGameTime(time) };
   }
 
+  /** The game's ruleset definition, where it has one that reads (for its gathering lines and recipes, 1.870). */
+  async function overworldRulesetDefinition(meta: Record<string, unknown>) {
+    if (meta.gameRuleset == null) return null;
+    const pinned = resolveGameRuleset(meta, await loadRulesetRegistry());
+    return pinned?.status === "ok" ? pinned.definition : null;
+  }
+
+  /** The recipes in force: a ruleset's own (1.870) where it declares any, else the setting's. */
+  async function overworldRecipes(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    const definition = await overworldRulesetDefinition(meta);
+    if (!definition?.items?.recipes?.length) return worldRecipes(world);
+    const book = await loadGameInventoryItemBook(app.db, { chatId }, "player");
+    return (
+      worldRulesetRecipes(definition, (ref) => book?.entries.find((entry) => entry.item === ref)?.name) ??
+      worldRecipes(world)
+    );
+  }
+
   /** The ways the party can take, by what it carries (null: the kit gates none). */
   function overworldMeans(world: GameWorld, meta: Record<string, unknown>) {
     const stacks = normalizeGameInventoryStacks(meta.gameInventory);
@@ -13814,6 +13847,13 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     if (!near(stood) && !(from && near(from) && Math.hypot(from.x - stood.x, from.y - stood.y) <= 2))
       return reply.status(409).send({ error: "The party is too far away." });
     const rules = await loadGameInventoryItemBook(app.db, { chatId }, "player");
+    // A ruleset's own gathering line for the spot (1.870): its loot table rolled, its own items taken.
+    const definition = await overworldRulesetDefinition(meta);
+    const rulesetTable = worldRulesetGatherTable(
+      definition,
+      worldCellHabitats(world, { x: Math.round(node.at.x), y: Math.round(node.at.y) }),
+      node.kind,
+    );
     let refused: string | null = null;
     let took: ReturnType<typeof worldGatherRoll> | null = null;
     let clock: GameTime | null = null;
@@ -13826,14 +13866,25 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         return { stacks, journal: [], value: null };
       }
       const counter = Number(current.gameActCount ?? 0) + 1;
-      const roll = worldGatherRoll(world, node, counter);
-      const outcome = applyGameInventoryOps(
-        stacks,
-        [{ op: "add", name: roll.item, count: roll.count, log: true }],
-        undefined,
-        rules,
-        rollDieSecurely,
-      );
+      let roll = worldGatherRoll(world, node, counter);
+      let ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = [
+        { op: "add", name: roll.item, count: roll.count, log: true },
+      ];
+      const drops =
+        definition && rulesetTable && rules
+          ? (rollRulesetLootTable(
+              definition,
+              rules,
+              rulesetTable,
+              rulesetCombatRoller((world.seed ^ Number(node.id.slice(1))) >>> 0, counter),
+            ) ?? [])
+          : [];
+      if (drops.length) {
+        const said = drops.map((drop) => `${drop.count} × ${drop.name}`).join(", ");
+        roll = { ...roll, item: drops[0]!.name, count: drops[0]!.count, rare: false, line: `gathered ${said}` };
+        ops = drops.map((drop) => ({ op: "add" as const, name: drop.name, item: drop.item, count: drop.count, log: true }));
+      }
+      const outcome = applyGameInventoryOps(stacks, ops, undefined, rules, rollDieSecurely);
       took = roll;
       clock = addMinutes(time, roll.minutes);
       taken[node.id] = now + WORLD_GATHER_REGROW_DAYS * 24 * 60;

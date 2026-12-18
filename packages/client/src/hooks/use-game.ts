@@ -62,6 +62,7 @@ import type {
   WorldHomeHouse,
   WorldSeason,
   WorldWalk,
+  WorldRecipe,
   GameLightHold,
   WeatherType,
 } from "@marinara-engine/shared";
@@ -1042,6 +1043,8 @@ export interface OverworldState {
   jobsDone?: string[];
   /** The game's everyday price and coins, for quoting a transport line's fare (none: no money system). */
   fares?: { everyday: number; family: Array<{ name: string; value: number; one?: string }> };
+  /** A ruleset's own recipes (Capability API 1.870), in place of the setting's (none: the setting's). */
+  recipes?: WorldRecipe[];
   /** Waystones the party touched (waystones.ts; older servers: none). */
   waystones?: string[];
   /** Fast travel only by what the party can take: the kit's way ids open to it (none: every way). */

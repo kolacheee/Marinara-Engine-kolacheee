@@ -10,6 +10,8 @@ import type { GameWorld } from "./game-world.js";
 import { worldGroundCells, worldGroundLooks, type WorldGroundLook } from "./overworld.js";
 import { worldRoamGrid, type WorldPoint } from "./roam.js";
 import { worldKitArtFamily } from "./art-family.js";
+import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
+import { rulesetGatherTable } from "../rulesets/gathering.js";
 
 export const WORLD_GATHER_KINDS = Object.freeze(["herb", "ore", "timber", "salvage", "fish"] as const);
 export type WorldGatherKind = (typeof WORLD_GATHER_KINDS)[number];
@@ -464,4 +466,38 @@ export function worldGoodsEffectsLine(game: GameWorld, held: ReadonlyArray<strin
   return `What the party's gathered and made goods do (keep to this when they are eaten or used): ${names
     .map((name) => `${name}: ${effects[name]}`)
     .join("; ")}.`;
+}
+
+// ── A ruleset's own gathering and recipes (Capability API 1.870, read ahead on the fork) ──
+
+/** A ruleset's recipes in the world's own shape, its items by name (`nameOf` a ref, from the game's item book);
+ *  null when it declares none (the setting's own recipes stand). A workshop is a town's. */
+export function worldRulesetRecipes(
+  definition: RulesetDefinition | null | undefined,
+  nameOf: (ref: string) => string | undefined,
+): WorldRecipe[] | null {
+  const recipes = definition?.items?.recipes;
+  if (!recipes?.length) return null;
+  const name = (ref: string) => nameOf(ref) ?? ref.split("/")[1]!.replace(/-/g, " ");
+  return recipes.map((recipe) => ({
+    id: recipe.id,
+    station: recipe.station === "workshop" ? "town" : "camp",
+    inputs: recipe.inputs.map((part) => ({ item: name(part.item), count: part.count })),
+    output: { item: name(recipe.output.item), count: recipe.output.count },
+    minutes: recipe.minutes ?? (recipe.station === "workshop" ? 60 : 30),
+  }));
+}
+
+/** The loot table a ruleset rolls for a gathering node, by the habitats of its cell (the first that has a line). */
+export function worldRulesetGatherTable(
+  definition: RulesetDefinition | null | undefined,
+  habitats: readonly string[],
+  kind: WorldGatherKind,
+): string | undefined {
+  if (!definition?.items?.gathering?.length) return undefined;
+  for (const habitat of habitats) {
+    const table = rulesetGatherTable(definition, habitat as Parameters<typeof rulesetGatherTable>[1], kind);
+    if (table) return table;
+  }
+  return undefined;
 }
