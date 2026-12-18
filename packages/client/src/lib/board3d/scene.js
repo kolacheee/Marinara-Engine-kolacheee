@@ -48,7 +48,7 @@ const LOOKS = {
   city: { ground: G('setts'), ruin: H('m/cobble'), rock: O('limestone'), wall: H('brick_a'), water: 0x2a5a78, growth: 'tree', side: G('setts') },
   castle: { ground: H('m/floor_hall'), ruin: H('m/floor_worn'), rock: O('limestone'), rockTint: 0x8a8680, wall: H('ashlar'), water: 0x2a5a78, growth: 'column', side: H('stone_block'), indoor: true },
   mansion: { tint: 0xd8ccc0, ground: H('m/floor_wood'), ruin: H('m/floor_hall'), rock: O('limestone'), rockTint: 0x8a8680, wall: H('m/plaster_cream'), wallTint: 0xd8cebe, water: 0x2a5a78, growth: 'column', side: H('stone_block'), indoor: true },
-  dungeon: { ground: H('m/floor_worn'), ruin: H('m/floor_hall'), rock: O('limestone'), rockTint: 0x7a7670, wall: H('crypt_stone'), wallTint: 0xc8bcb0, water: 0x2a5a60, growth: 'crystal', side: H('crypt_stone'), indoor: true, dark: true },
+  dungeon: { ground: H('m/floor_worn'), ruin: H('m/floor_hall'), rock: O('limestone'), rockTint: 0x7a7670, wall: H('ashlar'), wallTint: 0x9a928a, water: 0x2a5a60, growth: 'crystal', side: H('crypt_stone'), indoor: true, dark: true },
   cave: { ground: G('rock_dark'), ruin: G('scree'), rock: O('limestone'), rockTint: 0x7a8090, wall: O('space/rock_a'), water: 0x2a5a78, growth: 'crystal', side: O('space/rock_a'), indoor: true, dark: true },
   spaceship: { ground: O('cyber_grate'), groundTint: 0x9aa0a8, ruin: O('space/hull_t'), rock: O('space/hull_b'), wall: O('space/hull_a'), water: 0x40c8e0, growth: 'console', side: O('space/hull_b'), indoor: true },
 };
@@ -88,7 +88,7 @@ const MOOD = {
   wasteland: { bg: 0x16130e, lo: [.94, .92, .96], hi: [1.06, .98, .86], air: 'dust' },
   volcanic: { bg: 0x160a06, lo: [.96, .86, .9], hi: [1.1, .96, .84], air: 'embers' },
   cave: { bg: 0x06080a, lo: [.86, .92, 1.1], hi: [1.06, 1.0, .9], air: 'dust' },
-  dungeon: { bg: 0x08070a, lo: [.86, .9, 1.1], hi: [1.08, .98, .86], air: 'dust' },
+  dungeon: { bg: 0x08070a, lo: [.92, .92, 1.0], hi: [1.08, .98, .86], air: 'dust' },
   spaceship: { bg: 0x080a10, lo: [.86, .94, 1.12], hi: [1.0, 1.02, 1.04], air: 'motes' },
   cyber: { bg: 0x0a0812, lo: [.86, .9, 1.14], hi: [1.06, .96, 1.08], air: 'motes' },
   city: { bg: 0x12100e, lo: [.9, .94, 1.06], hi: [1.06, 1.0, .9], air: 'dust' },
@@ -159,7 +159,7 @@ export async function mountBoard3d(host, opts = {}) {
     const town = !D && (b.place?.town || b.environment === 'city');
     const kitName = b.place?.kit ?? interiorKitFor(b.place?.family, b.place?.kitId), townKit = town && TOWN_GROUND[kitName] ? kitName : null;
     const TG = townKit && TOWN_GROUND[townKit];
-    const base = TG ? { ...LOOKS.city, ground: () => extTex(TG[0]), ruin: () => extTex(TG[1]), side: () => extTex(TG[2]) } : LOOKS[town ? 'city' : b.environment] || LOOKS.default;
+    const base = TG ? { ...LOOKS.city, tint: townKit === 'space' ? 0xc4c8d2 : 0xffffff, ground: () => extTex(TG[0]), ruin: () => extTex(TG[1]), side: () => extTex(TG[2]) } : LOOKS[town ? 'city' : b.environment] || LOOKS.default;
     // Fought inside a dungeon: the board is that dungeon's own walls, floor, liquid and light (lib/dungeon3d).
     const look = D ? { ...base, ground: D.floor, tint: new THREE.Color(D.floorTint).lerp(new THREE.Color(0xffffff), .2).getHex(), ruin: D.floor, side: () => D.wallT, wall: () => D.wallT, wallTint: D.wallTint,
       water: D.liquid, glow: Math.min(.4, D.liquidGlow || .35), lava: !!D.lava, indoor: true, dark: true, cave: D.cave, growth: null, amb: D.amb, lamp: D.lamp } : base;
@@ -306,6 +306,7 @@ export async function mountBoard3d(host, opts = {}) {
       const lit = TK ? tkLit : litM;
       for (const x of [-.24, .24]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(TK?.flat ? .26 : .2, TK?.flat ? .14 : .2), r(91 + x) < (TK?.neon ? .6 : .35) ? lit : glassM); w.position.set(x, h * .72, .485); o.add(w); }
       if (r(94) < .5) { const dh = Math.min(.36, h * .5), d = new THREE.Mesh(new THREE.PlaneGeometry(.2, dh), beamM); d.position.set((r(95) - .5) * .4, dh / 2 + .02, .485); o.add(d); }
+      if (townKit === 'space') { const band = new THREE.Mesh(new THREE.BoxGeometry(1.01, .05, .97), SM(r(87) < .5 ? 0xe08a20 : 0x3a8ad8, { roughness: .5 })); band.position.y = h * .35; o.add(band); }
       if (TK?.neon) { const strip = new THREE.Mesh(new THREE.BoxGeometry(.03, h * .8, .03), NEONC[Math.floor(r(88) * 2)]); strip.position.set(r(89) < .5 ? -.49 : .49, h * .5, .49); o.add(strip); }
       if (TK?.neon && r(97) < .7) { const n = new THREE.Mesh(new THREE.PlaneGeometry(.8, .38), NEON[Math.floor(r(98) * NEON.length)]); n.position.set((r(99) - .5) * .3, h * .45 + .05, .5); o.add(n); }
       if (TK?.flat) {   // a flat roof: a slab with a parapet lip
