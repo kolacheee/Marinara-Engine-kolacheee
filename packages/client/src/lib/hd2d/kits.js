@@ -300,6 +300,12 @@ export function makeKit(name, h) {
   // ---------------------------------------------------------------- the eastern household (a wuxia courtyard house)
   const lac = () => pl(P.lacquer, { rough: .3 }), brass = met;
   const E = {
+    // a medicine cabinet: a wall of small drawers with brass pulls and paper labels, jars on its top (fork, the medicine hall)
+    medchest: (w, d) => { const g = new THREE.Group(), z = -d * .22, W = w * .94, wood = pl(0x7a5234, { rough: .7 }), brass = pl(0xc8a040, { metal: .7, rough: .35 }), lab = pl(0xf0e6c8, { rough: 1 });
+      box(W, 1.9, d * .44, wood, 0, .95, z, g); const cols = Math.max(4, Math.round(w * 5)), cw = W / cols;
+      for (let r = 0; r < 8; r++) for (let c = 0; c < cols; c++) { const x = -W / 2 + cw * (c + .5), y = .2 + r * .21; box(cw * .86, .18, .02, pl(0x8a6040, { rough: .7 }), x, y, z + d * .22 + .01, g); box(.03, .03, .03, brass, x, y - .03, z + d * .22 + .03, g); box(cw * .4, .05, .01, lab, x, y + .04, z + d * .22 + .025, g); }
+      for (let i = 0; i < Math.round(w * 2); i++) cyl(.07, .08, .2, pl([0x3a5a6a, 0xd8d0c0, 0x6a3a2a][i % 3], { rough: .4 }), -W / 2 + .2 + i * .45, 2.0, z, g, 8);
+      return g; },
     bed: (w, d) => E.pallet(w, d),   // a futon on the floor; only the big houses' beds are canopy beds
     canopy: (w, d) => { const g = new THREE.Group(), W = w * .9, L = d * .9, red = lac(), silk = fab(R(5));   // a canopy bed: lacquered frame, curtains tied back
       box(W, .4, L, red, 0, .22, 0, g); box(W - .06, .12, L - .06, pl(0xe8e0cc, { rough: 1 }), 0, .48, 0, g); box(W - .04, .06, L * .55, silk, 0, .57, L * .18, g); box(W * .5, .1, .22, fab(2), 0, .58, -L / 2 + .2, g);

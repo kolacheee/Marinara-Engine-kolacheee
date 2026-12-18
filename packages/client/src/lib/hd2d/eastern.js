@@ -118,3 +118,66 @@ export function planSiheyuan(opt = {}) {
   const site = { w: 5, d: 8, storeys: 1, front: 'street', doors: [{ side: 'f', at: 2 }], needs: ['a quiet street'], open: [{ x: 1, y: 1, w: 3, d: 3, what: 'court' }], rank: '2+' };
   return plan({ kind: 'siheyuan', tier: 'patrician', Wi, Di, floors: [f0], names, site, doorX: 7, posts: false, core: null });
 }
+
+// ---- a medicine hall (25 x 19, the hospital's lot; survey: the eastern town had a monastic infirmary with a chapel).
+// The dispensary along the street with the hundred-drawer cabinets behind its counter and the physician's consulting room
+// beside it; a court behind with the decoction kitchen west and the drying room east; a veranda across the back with the
+// patients' rooms, the physician's quarters, the linen store and the latrine off it.
+export function planMedicineHall(opt = {}) {
+  const Wi = 25, Di = 19, E = Wi - 1, N = Di - 1;
+  const shop = R(0, 'dispensary', 0, 0, 15, 5, { floor: 'boards' }), cons = R(1, 'consulting', 16, 0, E, 5, { floor: 'tiles' });
+  const court = R(2, 'mcourt', 5, 6, 19, 11, { open: 1, floor: 'pave' }), kit = R(3, 'decoction', 0, 6, 4, 11, { floor: 'pave' }), dry = R(4, 'drying', 20, 6, E, 11, { floor: 'boards' });
+  const ver = R(5, 'veranda', 0, 12, E, 12, { floor: 'boards' });
+  const pr = [0, 5, 10].map((x0, i) => R(6 + i, 'patients', x0, 13, x0 + 4, N, { floor: 'boards' }));
+  const qu = R(9, 'physician', 15, 13, 19, N, { floor: 'boards' }), lin = R(10, 'linen', 20, 13, 22, N, { floor: 'boards' }), lat = R(11, 'latrine', 23, 13, E, N, { floor: 'earth' });
+  const rooms0 = [shop, cons, court, kit, dry, ver, ...pr, qu, lin, lat];
+  const d0 = [door('h,7,0', -1, 0, { street: 1 }), door('h,8,0', -1, 0, { street: 1 }), door('v,16,3', 0, 1), door('h,7,6', 0, 2), door('h,8,6', 0, 2), door('v,5,8', 3, 2), door('v,20,8', 2, 4),
+    door('h,11,12', 2, 5), door('h,12,12', 2, 5), door('h,2,13', 5, 6), door('h,7,13', 5, 7), door('h,12,13', 5, 8), door('h,17,13', 5, 9), door('h,21,13', 5, 10), door('h,23,13', 5, 11)];
+  const A = props(rooms0), P = A.P;
+  // the dispensary: two runs of counter with the way through between, the drawer cabinets on the back wall, the scales, a bench for those waiting
+  P('counter', 2, 3, 5, 1, 0); P('counter', 9, 3, 5, 1, 0); for (const x of [0, 3, 10, 13]) P('medchest', x, 5, 3, 1, 0); P('scales', 12, 4, 1, 1, 0);
+  P('settle', 0, 0, 1, 2, 1); P('settle', 15, 0, 1, 2, 3); P('candlestand', 5, 0, 1, 1, 2); P('candlestand', 10, 0, 1, 1, 2); P('wallpaint', 6, 5, 1, 1, 0);
+  // the consulting room: the physician's table with the pulse cushion, a chair either side, the case books, a couch
+  P('table', 19, 2, 2, 1, 0, { plain: 1 }); P('chair', 19, 3, 1, 1, 0); P('chair', 20, 1, 1, 1, 2); P('press', E, 1, 1, 2, 3, { books: 1 }); P('bed', 22, 4, 2, 1, 0); P('image', 17, 0, 1, 1, 2);
+  // the decoction kitchen: the stoves with their pots, the water jar, the chopping table and the mortar
+  P('stove', 0, 6, 2, 1, 2); P('stove', 2, 6, 2, 1, 2); P('tun', 0, 11, 1, 1, 1); P('table', 1, 9, 2, 1, 0, { plain: 1 }); P('mortar', 0, 8, 1, 1, 1); P('basket', 4, 11, 1, 1, 0);
+  // the court: herb beds, a water jar, baskets of roots set out to dry
+  P('garden', 6, 7, 2, 2, 0); P('garden', 17, 7, 2, 2, 0); P('tun', 12, 9, 1, 1, 0); for (const x of [8, 9, 15, 16]) P('basket', x, 11, 1, 1, 0);
+  // the drying room: racks of herbs, sacks and the store cabinets
+  P('press', E, 7, 1, 2, 3); P('press', E, 10, 1, 2, 3); for (const x of [21, 22]) P('sack', x, 6, 1, 1, 0); P('rack', 22, 11, 1, 1, 0); P('basket', 20, 11, 1, 1, 0);
+  // the patients' rooms: two beds, a stool and a chest each
+  for (const x0 of [0, 5, 10]) { P('bed', x0, 15, 2, 1, 1); P('bed', x0, N - 1, 2, 1, 1); P('stool', x0 + 3, 16, 1, 1, 0); P('chest', x0 + 4, N, 1, 1, 3); P('bucket', x0 + 4, 14, 1, 1, 0); }
+  // the physician's quarters, the linen store, the latrine
+  P('bed', 15, 16, 2, 1, 1); P('desk', 19, 15, 1, 1, 3); P('stool', 18, 15, 1, 1, 1); P('press', 19, N - 1, 1, 2, 3, { books: 1 }); P('chest', 15, N, 1, 1, 1);
+  P('chest', 20, 15, 1, 1, 1); P('chest', 22, 16, 1, 1, 3); P('sack', 20, N, 1, 1, 0); P('closestool', 23, N, 1, 1, 0); P('closestool', E, N, 1, 1, 0); P('bucket', E, 15, 1, 1, 3);
+  const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: noStair(),
+    windows: [...[2, 12, 19, 22].map((i) => ({ side: 'f', i, kind: 'win' })), { side: 'l', i: 9, kind: 'win' }, { side: 'r', i: 9, kind: 'win' }, ...[2, 7, 12, 17].map((i) => ({ side: 'b', i, kind: 'win' }))] };
+  const names = { dispensary: 'Dispensary', consulting: "Physician's room", mcourt: 'Court', decoction: 'Decoction kitchen', drying: 'Drying room', veranda: 'Veranda', patients: "Patients' room",
+    physician: "Physician's quarters", linen: 'Linen store', latrine: 'Latrine' };
+  const site = { w: 8, d: 6, storeys: 1, front: 'street', doors: [{ side: 'f', at: 2 }], needs: [], open: [{ x: 2, y: 2, w: 5, d: 2, what: 'court' }], rank: '1+' };
+  return plan({ kind: 'medhall', tier: 'civic', Wi, Di, floors: [f0], names, site, doorX: 7, posts: false, core: null });
+}
+
+// ---- an academy (19 x 10, the grammar school's lot): the lecture hall with the master's dais under the sage's image and
+// the pupils' desks in rows facing it; a side gate into a small court with the library and the master's room behind it.
+export function planAcademy(opt = {}) {
+  const Wi = 19, Di = 10, E = Wi - 1, N = Di - 1;
+  const hall = R(0, 'lecture', 0, 0, 11, N, { floor: 'boards' }), porch = R(1, 'sidegate', 12, 0, 14, 1, { floor: 'pave' }), lat = R(2, 'latrine', 15, 0, E, 1, { floor: 'earth' });
+  const court = R(3, 'acourt', 12, 2, E, 4, { open: 1, floor: 'pave' }), lib = R(4, 'library', 12, 5, 15, N, { floor: 'boards' }), mr = R(5, 'masterroom', 16, 5, E, N, { floor: 'boards' });
+  const rooms0 = [hall, porch, lat, court, lib, mr];
+  const d0 = [door('h,5,0', -1, 0, { street: 1 }), door('h,6,0', -1, 0, { street: 1 }), door('h,13,0', -1, 1, { street: 1 }), door('h,13,2', 1, 3), door('h,16,2', 3, 2), door('v,12,3', 0, 3), door('h,13,5', 3, 4), door('h,17,5', 3, 5)];
+  const A = props(rooms0), P = A.P;
+  // the hall: the master's dais with his desk and chair, the sage's image and a scroll on the back wall, the pupils' desks in two blocks
+  P('dais', 3, 8, 6, 2, 0, { walk: 1 }); P('desk', 5, 8, 2, 1, 0); P('chairstate', 5, N, 1, 1, 0); P('image', 9, N, 1, 1, 0); P('wallpaint', 1, N, 2, 1, 0);
+  for (const y of [3, 6]) for (const x of [1, 3, 8, 10]) { P('desk', x, y, 1, 1, 2); P('stool', x, y - 1, 1, 1, 2); }
+  P('press', 0, 7, 1, 2, 1, { books: 1 }); P('candlestand', 0, 0, 1, 1, 1); P('candlestand', 11, 0, 1, 1, 3); P('brazier', 10, 8, 1, 1, 0);
+  // the gate, the latrine, the court with its water jar and a flower bed; the library's cases; the master's bed, desk and chest
+  P('candlestand', 12, 0, 1, 1, 1); P('closestool', E, 0, 1, 1, 3); P('bucket', 15, 0, 1, 1, 0); P('tun', E, 3, 1, 1, 3); P('garden', 15, 3, 1, 1, 0);
+  P('press', 12, 7, 1, 2, 1, { books: 1 }); P('press', 15, 6, 1, 2, 3, { books: 1 }); P('press', 12, N, 2, 1, 0, { books: 1 }); P('table', 14, 8, 1, 1, 0, { plain: 1 }); P('stool', 14, 7, 1, 1, 2);
+  P('bed', 17, N, 2, 1, 3); P('desk', E, 6, 1, 1, 3); P('stool', 17, 6, 1, 1, 1); P('chest', 16, N, 1, 1, 1);
+  const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: noStair(),
+    windows: [...[2, 9].map((i) => ({ side: 'f', i, kind: 'win' })), { side: 'l', i: 5, kind: 'win' }, { side: 'b', i: 13, kind: 'win' }, { side: 'r', i: 7, kind: 'win' }] };
+  const names = { lecture: 'Lecture hall', sidegate: 'Side gate', latrine: 'Latrine', acourt: 'Court', library: 'Library', masterroom: "Master's room" };
+  const site = { w: 6, d: 3, storeys: 1, front: 'street', doors: [{ side: 'f', at: 2 }, { side: 'f', at: 4 }], needs: [], open: [], rank: '1+' };
+  return plan({ kind: 'academy', tier: 'civic', Wi, Di, floors: [f0], names, site, doorX: 5, posts: false, core: null });
+}
