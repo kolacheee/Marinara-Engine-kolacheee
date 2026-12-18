@@ -181,3 +181,22 @@ export function planAcademy(opt = {}) {
   const site = { w: 6, d: 3, storeys: 1, front: 'street', doors: [{ side: 'f', at: 2 }, { side: 'f', at: 4 }], needs: [], open: [], rank: '1+' };
   return plan({ kind: 'academy', tier: 'civic', Wi, Di, floors: [f0], names, site, doorX: 5, posts: false, core: null });
 }
+
+// ---- a bathhouse (13 x 10, the medieval bathhouse's lot; QC: open tubs in a row): the entry with the attendant's counter
+// and the clothes cabinets, the resting room where bathers lie and take tea, the bath hall with the washing stools along
+// the wall and the shared hot pool, the boiler room behind that heats it.
+export function planBathEast(opt = {}) {
+  const Wi = 13, Di = 10, E = Wi - 1, N = Di - 1;
+  const ent = R(0, 'bathentry', 0, 0, 3, N, { floor: 'boards' }), rest = R(1, 'resting', 4, 0, E, 3, { floor: 'boards' }), hall = R(2, 'bathhall', 4, 4, 9, N, { floor: 'pave' }), boil = R(3, 'boiler', 10, 4, E, N, { floor: 'earth' });
+  const rooms0 = [ent, rest, hall, boil];
+  const d0 = [door('h,1,0', -1, 0, { street: 1 }), door('h,2,0', -1, 0, { street: 1 }), door('v,4,2', 0, 1), door('v,4,5', 0, 2), door('v,10,5', 2, 3)];
+  const A = props(rooms0), P = A.P;
+  P('counter', 3, 0, 1, 2, 3); P('stool', 2, 1, 1, 1, 1); for (const y of [2, 3, 4, 5, 6, 7]) P('cupboard', 0, y, 1, 1, 1); P('settle', 3, N - 1, 1, 2, 3); P('candlestand', 0, 0, 1, 1, 1);
+  for (const x of [5, 8, 11]) P('bed', x, 0, 1, 2, 2); P('table', 6, 2, 1, 1, 0, { plain: 1 }); P('table', 10, 2, 1, 1, 0, { plain: 1 }); P('candlestand', E, 3, 1, 1, 3);
+  P('pool', 6, 6, 4, 4, 0); for (const y of [6, 8]) P('stool', 4, y, 1, 1, 3); for (const y of [7, 9]) P('bucket', 4, y, 1, 1, 3); P('tun', 9, 4, 1, 1, 0);
+  P('copper', 10, 6, 2, 2, 0); P('woodpile', E, N, 1, 1, 3); P('woodpile', 10, N, 1, 1, 0); P('tun', E, 4, 1, 1, 3);
+  const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: noStair(), windows: [{ side: 'f', i: 6, kind: 'win' }, { side: 'f', i: 10, kind: 'win' }, { side: 'r', i: 6, kind: 'grate' }, { side: 'b', i: 7, kind: 'grate' }] };
+  const names = { bathentry: 'Entry', resting: 'Resting room', bathhall: 'Bath hall', boiler: 'Boiler room' };
+  const site = { w: 4, d: 3, storeys: 1, front: 'street', doors: [{ side: 'f', at: 0 }], needs: [], open: [], rank: '2+' };
+  return plan({ kind: 'bathe', tier: 'works', Wi, Di, floors: [f0], names, site, doorX: 1, posts: false, core: null });
+}

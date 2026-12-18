@@ -306,6 +306,12 @@ export function makeKit(name, h) {
       for (let r = 0; r < 8; r++) for (let c = 0; c < cols; c++) { const x = -W / 2 + cw * (c + .5), y = .2 + r * .21; box(cw * .86, .18, .02, pl(0x8a6040, { rough: .7 }), x, y, z + d * .22 + .01, g); box(.03, .03, .03, brass, x, y - .03, z + d * .22 + .03, g); box(cw * .4, .05, .01, lab, x, y + .04, z + d * .22 + .025, g); }
       for (let i = 0; i < Math.round(w * 2); i++) cyl(.07, .08, .2, pl([0x3a5a6a, 0xd8d0c0, 0x6a3a2a][i % 3], { rough: .4 }), -W / 2 + .2 + i * .45, 2.0, z, g, 8);
       return g; },
+    // a bathhouse's hot pool: a raised stone kerb round steaming water, steps in at one end, wooden buckets on the kerb (fork, the eastern bathhouse)
+    pool: (w, d) => { const g = new THREE.Group(), st = pl(0x8a8680, { rough: .9 }), W = w * .96, D = d * .96;
+      for (const sz of [-1, 1]) box(W, .45, .22, st, 0, .22, sz * (D / 2 - .11), g); for (const sx of [-1, 1]) box(.22, .45, D, st, sx * (W / 2 - .11), .22, 0, g);
+      const wt = box(W - .44, .02, D - .44, pl(0x5a8a8a, { rough: .1, metal: .1, emissive: 0x1a3a3a, ei: .4 }), 0, .36, 0, g); wt.castShadow = false;
+      box(.5, .2, .3, st, -W / 2 + .5, .1, D / 2 + .1, g); for (const x of [W / 2 - .4, W / 2 - .75]) cyl(.12, .1, .18, pl(0x9a7a58, { rough: .8 }), x, .54, -D / 2 + .11, g, 10);
+      return g; },
     bed: (w, d) => E.pallet(w, d),   // a futon on the floor; only the big houses' beds are canopy beds
     canopy: (w, d) => { const g = new THREE.Group(), W = w * .9, L = d * .9, red = lac(), silk = fab(R(5));   // a canopy bed: lacquered frame, curtains tied back
       box(W, .4, L, red, 0, .22, 0, g); box(W - .06, .12, L - .06, pl(0xe8e0cc, { rough: 1 }), 0, .48, 0, g); box(W - .04, .06, L * .55, silk, 0, .57, L * .18, g); box(W * .5, .1, .22, fab(2), 0, .58, -L / 2 + .2, g);

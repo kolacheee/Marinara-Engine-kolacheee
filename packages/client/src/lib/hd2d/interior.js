@@ -156,7 +156,7 @@ const KIT_CIVIC = {
 };
 /** A modern setting's names for a plan's rooms (fork, interiors per setting): homes keep their own; an inn's hall is its bar. */
 export function kitRoomNames(kit, pl) {
-  if (kit === 'eastern' && pl) return ['temple', 'yamen', 'siheyuan', 'medhall', 'academy'].includes(pl.kind) || pl.roomNames === MODERN_NAMES.eastern ? pl.roomNames : { ...(pl.roomNames || {}), ...EASTERN_NAMES };
+  if (kit === 'eastern' && pl) return ['temple', 'yamen', 'siheyuan', 'medhall', 'academy', 'bathe'].includes(pl.kind) || pl.roomNames === MODERN_NAMES.eastern ? pl.roomNames : { ...(pl.roomNames || {}), ...EASTERN_NAMES };
   if (!MODERN_KITS.has(kit) || !pl) return pl?.roomNames;
   const inn = pl.H?.inn || pl.H?.ale;
   if (pl.roomNames === MODERN_NAMES[kit]) return pl.roomNames;
