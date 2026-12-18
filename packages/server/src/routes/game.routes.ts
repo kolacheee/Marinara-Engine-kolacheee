@@ -143,6 +143,7 @@ import {
   WORLD_GATHER_REGROW_DAYS,
   WORLD_CAMP_HOURS,
   worldRecipes,
+  worldTownJobs,
   WORLD_ROAM_AT_PLACE,
   type WorldActsPending,
   worldSettlementBands,
@@ -13075,6 +13076,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         here,
         walk,
         nodesTaken,
+        jobsDone: ((meta.gameJobsDone as string[] | undefined) ?? []).slice(-50),
         // Free roaming: where the party stands in the wild (a map point), else it stands at `here`.
         at,
         ruined: present.ruined,
@@ -13341,6 +13343,73 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { line, time, formatted: formatGameTime(time), inventory: committed.stacks };
   }
 
+  // Jobs (gather.ts): a gathering order handed in at the town that posted it, this week: the goods are taken and
+  // the pay comes in the game's own coins. Resolved from data; a line joins the digest.
+  async function overworldHandIn(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    jobId: string,
+    reply: FastifyReply,
+  ) {
+    const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
+    if (walk?.met) return reply.status(409).send({ error: "The party has met trouble; take a turn first." });
+    const day = ((meta.gameTime as GameTime) ?? createInitialTime()).day;
+    const townId = jobId.split(":")[0] ?? "";
+    const job = worldTownJobs(world, townId, day).find((each) => each.id === jobId);
+    if (!job) return reply.status(404).send({ error: "That order is no longer posted." });
+    const town = world.world.places.find((place) => place.id === job.town)!;
+    const stood = walk?.at ?? stoodAt ?? (here ? world.world.places.find((each) => each.id === here)?.at : undefined);
+    if (!stood || Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > WORLD_ROAM_AT_PLACE)
+      return reply.status(409).send({ error: `Hand it in at ${town.name}.` });
+    const money = await gameHomeMoney(app.db, chatId);
+    const earned = money ? Math.max(1, Math.round(money.everyday * job.rate)) : 0;
+    const said = money && earned ? worldHomeSaid(earned, money.family) : undefined;
+    const book = await loadGameInventoryItemBook(app.db, { chatId }, "game-master");
+    let refused: string | null = null;
+    const line = `filled a gathering order in ${town.name}: ${job.count} × ${job.item}${said ? ` for ${said}` : ""}`;
+    const committed = await commitGameInventoryChange(app.db, chatId, (stacks, current) => {
+      const done = (current.gameJobsDone as string[] | undefined) ?? [];
+      if (done.includes(job.id)) {
+        refused = "That order is already filled.";
+        return { stacks, journal: [], value: null };
+      }
+      const ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = [
+        { op: "take", name: job.item, count: job.count, as: "sold" },
+      ];
+      if (money && earned > 0) {
+        let rest = earned;
+        for (const coin of [...money.family].sort((a, b) => b.value - a.value)) {
+          const count = Math.floor(rest / coin.value);
+          if (count > 0) ops.push({ op: "add", name: coin.name, item: coin.item, count, log: true });
+          rest -= count * coin.value;
+        }
+      }
+      const outcome = applyGameInventoryOps(stacks, ops, undefined, book, rollDieSecurely);
+      if (outcome.results.some((result) => !result.ok)) {
+        refused = `The order wants ${job.count} × ${job.item}.`;
+        return { stacks, journal: [], value: null };
+      }
+      const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      return {
+        stacks: outcome.stacks,
+        journal: outcome.journal,
+        value: null,
+        metadata: {
+          gameJobsDone: [...done, job.id].slice(-200),
+          gameActCount: Number(current.gameActCount ?? 0) + 1,
+          gameActsPending: {
+            lines: [...pending.lines, line].slice(-60),
+            ...(pending.notable ? { notable: true } : {}),
+          },
+        },
+      };
+    });
+    if (!committed) return reply.status(404).send({ error: "Chat not found" });
+    if (refused) return reply.status(409).send({ error: refused });
+    return { line, inventory: committed.stacks };
+  }
+
   // ── POST /game/:chatId/overworld/act ──
   // Gathering on the map (gather.ts, gameplay plan foundation): the party takes from a node it stands by. The
   // take is resolved here from data with a seeded roll (game seed + action counter), never by a model call: the
@@ -13354,6 +13423,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         z.object({ kind: z.literal("gather"), target: z.string().regex(/^g\d+$/), at: point.optional() }).strict(),
         z.object({ kind: z.literal("craft"), recipe: z.string().max(40), at: point.optional() }).strict(),
         z.object({ kind: z.literal("camp"), at: point.optional() }).strict(),
+        z.object({ kind: z.literal("job"), job: z.string().max(120), at: point.optional() }).strict(),
       ])
       .parse(req.body);
     const from = body.at;
@@ -13363,6 +13433,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const meta = parseMeta(chat.metadata);
     const world = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, meta) : null;
     if (!world) return reply.status(400).send({ error: "This game has no world." });
+    if (body.kind === "job") return overworldHandIn(chatId, meta, world, body.job, reply);
     if (body.kind !== "gather") return overworldCraftOrCamp(chatId, meta, world, body, reply);
     const target = body.target;
     const node = worldGatherNode(world, target);

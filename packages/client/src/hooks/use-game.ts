@@ -1038,6 +1038,8 @@ export interface OverworldState {
   ruined: string[];
   /** Gathering nodes taken and not grown back (older servers: none). */
   nodesTaken?: string[];
+  /** Gathering orders handed in (older servers: none). */
+  jobsDone?: string[];
   /** Sites the story keeps closed until the Game Master opens them, shown sealed (older servers: none). */
   locked?: Record<string, "sealed">;
   /** Sites the story keeps off the overworld until revealed. */
@@ -1181,7 +1183,7 @@ export function useOverworldCraft() {
   return useMutation({
     mutationFn: (data: {
       chatId: string;
-      body: { kind: "craft"; recipe: string } | { kind: "camp" };
+      body: { kind: "craft"; recipe: string } | { kind: "camp" } | { kind: "job"; job: string };
       at?: { x: number; y: number };
     }) =>
       api.post<{ line: string; formatted: string }>(`/game/${data.chatId}/overworld/act`, {

@@ -152,6 +152,46 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     expect(lines.some((line) => line.includes("Herbal remedy"))).toBe(true);
     expect(lines.some((line) => line.includes("made camp"))).toBe(true);
     expect(JSON.stringify(done.gameInventory)).toContain("Herbal remedy");
+    // Step 3: back in town, a gathering order is handed in for the game's money.
+    const back = await meta();
+    const stoodNow = (back.gameWorldWalk as { at: { x: number; y: number } }).at;
+    const home = { x: start[0]!, y: start[1]! };
+    const steps = Math.max(2, Math.ceil(Math.hypot(home.x - stoodNow.x, home.y - stoodNow.y) / 0.5));
+    const way = Array.from({ length: steps + 1 }, (_, i) => ({
+      x: stoodNow.x + ((home.x - stoodNow.x) * i) / steps,
+      y: stoodNow.y + ((home.y - stoodNow.y) * i) / steps,
+    }));
+    const returned = await request.post(`/api/game/${chatId}/overworld/roam`, { data: { path: way } });
+    console.log("back to town", returned.status());
+    expect(returned.ok()).toBe(true);
+    await page.reload();
+    await expect(page.locator("[data-overworld3d]")).toHaveAttribute("data-overworld3d", "ready", { timeout: 400_000 });
+    await page.getByRole("button", { name: "Places", exact: true }).click();
+    await page
+      .getByRole("list", { name: "Places" })
+      .getByRole("button")
+      .filter({ hasText: "You are here" })
+      .first()
+      .click();
+    const jobs = page.locator('[data-component="WorldOverworld.Jobs"]');
+    await expect(jobs).toBeVisible({ timeout: 20_000 });
+    const order = (await jobs.locator("li span").first().textContent())!;
+    const wanted = /Bring (\d+) × (.+) \(you have/u.exec(order)!;
+    console.log("order", order);
+    await request.post(`/api/game/inventory`, {
+      data: { chatId, ops: [{ op: "add", name: wanted[2], count: Number(wanted[1]) }] },
+    });
+    // the card's counts come from the chat: open the craft panel once to read them again
+    await page.getByRole("button", { name: "Camp & craft" }).click();
+    await page.getByRole("button", { name: "Camp & craft" }).click();
+    const handIn = jobs.locator("li").first().getByRole("button", { name: "Hand in" });
+    await expect(handIn).toBeEnabled({ timeout: 20_000 });
+    await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-jobs.png`) });
+    await handIn.click();
+    await expect(page.getByText(/filled a gathering order/u).first()).toBeVisible({ timeout: 20_000 });
+    const paid = await meta();
+    console.log("after job", JSON.stringify(paid.gameActsPending), JSON.stringify(paid.gameInventory).slice(0, 400));
+    expect((paid.gameJobsDone as string[]).length).toBe(1);
   } finally {
     await request.delete(`/api/chats/${chatId}`);
   }

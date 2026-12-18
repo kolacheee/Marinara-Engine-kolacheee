@@ -21,6 +21,7 @@ import {
   worldRoamOpen,
   worldGatherNodes,
   worldRecipes,
+  worldTownJobs,
   WORLD_ROAM_AT_PLACE,
   type WeatherType,
   type WorldSeason,
@@ -315,8 +316,14 @@ export function WorldOverworld({
     return counts;
   }, [chatDetail?.metadata]);
   const recipes = useMemo(() => (canRoam ? worldRecipes(game) : []), [canRoam, game]);
+  // The gathering orders the town the party stands in posts this week (gather.ts).
+  const today = time?.day ?? null;
+  const townJobs = useMemo(
+    () => (canRoam && selected && selected === here && today !== null ? worldTownJobs(game, selected, today) : []),
+    [canRoam, game, here, selected, today],
+  );
   const craft = useCallback(
-    async (body: { kind: "craft"; recipe: string } | { kind: "camp" }) => {
+    async (body: { kind: "craft"; recipe: string } | { kind: "camp" } | { kind: "job"; job: string }) => {
       try {
         await flush();
         const spot = scene3dRef.current?.partyAt();
@@ -645,6 +652,32 @@ export function WorldOverworld({
                       {t("game.overworld.enter", { name: chosen.name })}
                     </button>
                   )
+                )}
+                {townJobs.length > 0 && (
+                  <div className="mt-2 border-t border-white/10 pt-2" data-component="WorldOverworld.Jobs">
+                    <div className="mb-1 font-semibold text-white/80">{t("game.overworld3d.jobs")}</div>
+                    <ul className="flex flex-col gap-1">
+                      {townJobs.map((job) => {
+                        const have = held.get(job.item.toLowerCase()) ?? 0;
+                        const done = (overworld?.jobsDone ?? []).includes(job.id);
+                        return (
+                          <li key={job.id} className="flex items-center justify-between gap-2">
+                            <span className={done ? "text-white/40 line-through" : ""}>
+                              {t("game.overworld3d.jobBring", { count: job.count, item: job.item, have })}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={done || have < job.count || craftMutation.isPending || roamHeld}
+                              onClick={() => void craft({ kind: "job", job: job.id })}
+                              className="shrink-0 rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
+                            >
+                              {t("game.overworld3d.handIn")}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
                 )}
               </>
             ) : sealed(chosen.id) ? (

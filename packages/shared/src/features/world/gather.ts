@@ -323,3 +323,40 @@ export function worldRecipes(game: GameWorld): WorldRecipe[] {
 
 /** Hours a camp rests the party. */
 export const WORLD_CAMP_HOURS = 8;
+
+// ──────────────────────────────────────────────
+// Jobs (gameplay plan step 3, first pass): each settlement posts gathering orders for goods its own land
+// gives, new each week, seeded by the world, the town and the week. Handing one in at that town takes the
+// goods and pays in the game's money, resolved from data; the line joins the digest.
+// ──────────────────────────────────────────────
+
+export interface WorldJob {
+  /** `<town>:<week>:<n>` */
+  id: string;
+  town: string;
+  item: string;
+  count: number;
+  /** The pay, in everyday prices (the server turns it into coins). */
+  rate: number;
+}
+
+/** The gathering orders a settlement posts in a week (game day / 7). */
+export function worldTownJobs(game: GameWorld, townId: string, day: number): WorldJob[] {
+  const town = game.world.places.find((place) => place.id === townId);
+  if (!town || town.rank === undefined) return [];
+  const week = Math.floor(Math.max(0, day - 1) / 7);
+  const near = worldGatherNodes(game).filter((node) => Math.hypot(node.at.x - town.at.x, node.at.y - town.at.y) <= 8);
+  const items = [...new Set(near.map((node) => node.item))];
+  if (!items.length) return [];
+  const n = Math.min(3, 1 + (town.rank ?? 0));
+  const townKey = [...townId].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+  const jobs: WorldJob[] = [];
+  for (let i = 0; i < n; i++) {
+    const r = worldGatherHash(game.seed, townKey, week, i);
+    const item = items[Math.floor(r * items.length)]!;
+    if (jobs.some((job) => job.item === item)) continue;
+    const count = 3 + Math.floor(worldGatherHash(game.seed, townKey, week, i, 5) * 5);
+    jobs.push({ id: `${townId}:${week}:${i}`, town: townId, item, count, rate: Math.round(count * 0.6 * 10) / 10 });
+  }
+  return jobs;
+}
