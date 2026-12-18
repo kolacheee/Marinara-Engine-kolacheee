@@ -32,7 +32,7 @@ export function planTownHallModern(opt = {}) {
   const B = props([ch, cr, may, meet, ops, wc1]), Q = B.P;
   // the council chamber: the members' table, the mayor's seat at its head, rows of public seats behind a rail
   Q('longtable', 6, 2, 10, 1, 0, { nochair: 1 }); for (let x = 6; x <= 15; x += 2) { Q('chair', x, 1, 1, 1, 0); Q('chair', x, 3, 1, 1, 2); } Q('chairstate', 16, 2, 1, 1, 3);
-  for (const y of [1, 3]) for (const x of [1, 2, 3]) Q('chair', x, y, 1, 1, 3);   // public seats facing the members (QC r2: forms read as coffee tables) Q('shelf', 19, 0, 1, 1, 2); Q('candlestand', 20, 4, 1, 1, 3);
+  for (const y of [1, 3]) for (const x of [1, 2, 3]) Q('chair', x, y, 1, 1, 3); Q('shelf', 19, 0, 1, 1, 2); Q('candlestand', 20, 4, 1, 1, 3);   // public seats facing the members (QC r2: forms read as coffee tables)
   Q('desk', 4, 9, 2, 1, 0); Q('chair', 4, 8, 1, 1, 2); Q('settle', 0, 7, 1, 2, 1); Q('shelf', 1, 10, 1, 1, 0); Q('shelf', 8, 10, 1, 1, 0);
   Q('longtable', 3, 12, 4, 2, 0, { nochair: 1 }); for (let x = 3; x <= 6; x++) { Q('chair', x, 11, 1, 1, 2); Q('chair', x, 14, 1, 1, 0); } Q('shelf', 0, N, 1, 1, 1);
   for (const x of [14, 17, 20]) { Q('desk', x, 7, 1, 1, 2); Q('chair', x, 8, 1, 1, 0); } Q('shelf', 13, 10, 1, 1, 0); Q('rack', E, 10, 1, 1, 3);

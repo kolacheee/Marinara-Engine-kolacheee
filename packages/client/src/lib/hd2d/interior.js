@@ -143,13 +143,24 @@ const EASTERN_NAMES = { tower: 'Bell pavilion', nave: 'Main hall', chancel: 'Alt
   crossing: 'Central hall', stransept: 'East side hall', ntransept: 'West side hall', quire: 'Inner sanctum', squireaisle: 'Side hall', nquireaisle: 'Side hall', retrochoir: 'Rear hall', ladychapel: 'Shrine of Guanyin',
   cellarium: 'Storehouse', sarcade: 'Covered walk', narcade: 'Covered walk', warcade: 'Covered walk', earcade: 'Covered walk', court: 'Courtyard', cnave: 'Main hall', cchancel: 'Altar hall', mintoffice: "Overseer's office",
   wardenlodging: "Overseer's house", assay: 'Assay room', counting: 'Counting room', shop: 'Shop', workshop: 'Workshop', goods: 'Storeroom', garret: 'Attic', loft: 'Loft', kitchen: 'Kitchen', pantry: 'Pantry' };
+// the modern civic plans as the cyber city and the station call their rooms (fork, QC: a cyber corp office, a station's administration)
+const KIT_CIVIC = {
+  cyber: { townhallm: { foyer: 'Lobby', office: 'Compliance office', registry: 'ID registry', records: 'Server room', staffroom: 'Break room', chamber: 'Boardroom', mayor: "Director's office", meeting: 'Conference room', openoffice: 'Open-plan office' },
+    clinic: { reception: 'Clinic front desk', consult: 'Ripperdoc bay', exam: 'Implant fitting', pharmacy: 'Dispensary', ward: 'Recovery ward', treatment: 'Surgery', staff: 'Staff lounge' },
+    schoolm: { classroom: 'Learning room', staffroom: 'Tutors\' room' },
+    villa: { living: 'Lounge', study: 'Home office', garage: 'Car port' } },
+  space: { townhallm: { foyer: 'Admin concourse', office: 'Permits office', registry: 'Berth registry', records: 'Data core', staffroom: 'Crew mess', chamber: 'Station council', mayor: "Station master's office", meeting: 'Briefing room', openoffice: 'Operations' },
+    clinic: { reception: 'Medbay reception', consult: 'Exam bay', exam: 'Scanner room', pharmacy: 'Dispensary', ward: 'Medbay', treatment: 'Surgery bay', staff: 'Crew room', oncall: 'Duty bunk' },
+    schoolm: { classroom: 'Classroom', staffroom: 'Teachers\' room', entrance: 'Entry lock' },
+    villa: { hallv: 'Entry lock', living: 'Lounge', garden: 'Hydroponic garden', garage: 'Shuttle bay' } },
+};
 /** A modern setting's names for a plan's rooms (fork, interiors per setting): homes keep their own; an inn's hall is its bar. */
 export function kitRoomNames(kit, pl) {
   if (kit === 'eastern' && pl) return pl.kind === 'temple' || pl.kind === 'yamen' || pl.kind === 'siheyuan' || pl.roomNames === MODERN_NAMES.eastern ? pl.roomNames : { ...(pl.roomNames || {}), ...EASTERN_NAMES };
   if (!MODERN_KITS.has(kit) || !pl) return pl?.roomNames;
   const inn = pl.H?.inn || pl.H?.ale;
   if (pl.roomNames === MODERN_NAMES[kit]) return pl.roomNames;
-  if (['hotel', 'capsule', 'churchm', 'villa', 'townhallm', 'clinic', 'schoolm', 'flophouse', 'sickhouse', 'bosshouse', 'shelterschool', 'police', 'bank', 'spa', 'manor', 'apartments', 'sheltered'].includes(pl.kind)) return pl.roomNames;   // planned for the setting already   // planned as one   // a modern home planned as one already
+  if (['hotel', 'capsule', 'churchm', 'villa', 'townhallm', 'clinic', 'schoolm', 'flophouse', 'sickhouse', 'bosshouse', 'shelterschool', 'police', 'bank', 'spa', 'manor', 'apartments', 'sheltered'].includes(pl.kind)) return KIT_CIVIC[kit]?.[pl.kind] ? { ...(pl.roomNames || {}), ...KIT_CIVIC[kit][pl.kind] } : pl.roomNames;   // planned for the setting already   // planned as one   // a modern home planned as one already
   return { ...(pl.roomNames || {}), ...PUBLIC_NAMES, ...(PUBLIC_KIT[kit] || {}), ...(inn ? { hall: 'Bar' } : {}) };
 }
 function household(H, tier, hh, r, modern) {
