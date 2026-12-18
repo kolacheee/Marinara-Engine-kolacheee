@@ -48,7 +48,7 @@ const LOOKS = {
   city: { ground: G('setts'), ruin: H('m/cobble'), rock: O('limestone'), wall: H('brick_a'), water: 0x2a5a78, growth: 'tree', side: G('setts') },
   castle: { ground: H('m/floor_hall'), ruin: H('m/floor_worn'), rock: O('limestone'), rockTint: 0x8a8680, wall: H('ashlar'), water: 0x2a5a78, growth: 'column', side: H('stone_block'), indoor: true },
   mansion: { tint: 0xd8ccc0, ground: H('m/floor_wood'), ruin: H('m/floor_hall'), rock: O('limestone'), rockTint: 0x8a8680, wall: H('m/plaster_cream'), wallTint: 0xd8cebe, water: 0x2a5a78, growth: 'column', side: H('stone_block'), indoor: true },
-  dungeon: { ground: H('m/floor_worn'), ruin: H('m/floor_slate'), rock: O('limestone'), rockTint: 0x7a7670, wall: H('crypt_stone'), water: 0x2a5a60, growth: 'crystal', side: H('crypt_stone'), indoor: true, dark: true },
+  dungeon: { ground: H('m/floor_worn'), ruin: H('m/floor_slate'), rock: O('limestone'), rockTint: 0x7a7670, wall: H('crypt_stone'), wallTint: 0xc8bcb0, water: 0x2a5a60, growth: 'crystal', side: H('crypt_stone'), indoor: true, dark: true },
   cave: { ground: G('rock_dark'), ruin: G('scree'), rock: O('limestone'), rockTint: 0x7a8090, wall: O('space/rock_a'), water: 0x2a5a78, growth: 'crystal', side: O('space/rock_a'), indoor: true, dark: true },
   spaceship: { ground: O('cyber_grate'), groundTint: 0x9aa0a8, ruin: O('space/hull_t'), rock: O('space/hull_b'), wall: O('space/hull_a'), water: 0x40c8e0, growth: 'console', side: O('space/hull_b'), indoor: true },
 };
@@ -310,6 +310,10 @@ export async function mountBoard3d(host, opts = {}) {
       const rm = TK ? tkRoof : roofM[Math.floor(r(96) * 3)], pitch = TK?.pitch ?? .62;
       for (const sgn of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.06, .05, .64), rm); sl.rotation.x = sgn * pitch; sl.position.set(0, h + Math.sin(pitch) * .3, sgn * Math.cos(pitch) * .27); o.add(sl); }
       const gab = new THREE.Shape([new THREE.Vector2(-.48, 0), new THREE.Vector2(.48, 0), new THREE.Vector2(0, Math.sin(pitch) * .6)]);
+      if (townKit === 'eastern') { // a heavy ridge and eaves that turn up at the corners
+        const rh = h + Math.sin(pitch) * .6, ridge = new THREE.Mesh(new THREE.BoxGeometry(1.2, .07, .08), tkRoof); ridge.position.y = rh + .01; o.add(ridge);
+        for (const x of [-.6, .6]) { const fin = new THREE.Mesh(new THREE.BoxGeometry(.06, .14, .06), tkRoof); fin.position.set(x, rh + .06, 0); fin.rotation.z = x > 0 ? -.5 : .5; o.add(fin);
+          for (const z of [-.55, .55]) { const tip = new THREE.Mesh(new THREE.BoxGeometry(.16, .04, .06), tkRoof); tip.position.set(x * .95, h + .06, z); tip.rotation.z = x > 0 ? .45 : -.45; o.add(tip); } } }
       for (const x of [-.5, .5]) { const gm = new THREE.Mesh(new THREE.ShapeGeometry(gab), body.material); gm.rotation.y = Math.PI / 2 * (x < 0 ? -1 : 1); gm.position.set(x * .99, h, 0); o.add(gm); }
       stand(o, c); };
     // ---------- a town street in its own setting: its own street furniture as cover (cars, skips, barriers, stalls)
@@ -370,7 +374,12 @@ export async function mountBoard3d(host, opts = {}) {
         else if (look.growth === 'column') { const t = build('column'); if (t) stand(dress(t), c, .5); }
         else if (look.growth === 'console') { const o = new THREE.Group(); const bx = new THREE.Mesh(new THREE.BoxGeometry(.6, .7, .4), new THREE.MeshStandardMaterial({ color: 0x3a3e46, metalness: .4, roughness: .5 })); bx.position.y = .35; o.add(bx);
           const s = new THREE.Mesh(new THREE.PlaneGeometry(.45, .25), new THREE.MeshStandardMaterial({ color: 0x40d0ff, emissive: 0x40d0ff, emissiveIntensity: 1.4 })); s.position.set(0, .55, .205); o.add(s); stand(o, c); }
-        else { const o = build('tufts', 14, .9, .9, Math.floor(r(1) * 99)); if (o) { o.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set(look.growth === 'dead' ? 0x9a8058 : 0xb0a060); } }); stand(o, c); } }
+        else { // dry country: a few low bushes of bare twigs with a little grey-green leaf, not a mat of green blades
+          const o = new THREE.Group(), twig = SM(look.growth === 'dead' ? 0x7a5a40 : 0x8a7048, { roughness: 1 }), leaf = SM(look.growth === 'dead' ? 0x8a7a5a : 0x9a9a68, { roughness: 1, flatShading: true });
+          for (let k = 0; k < 3; k++) { const bx = (r(60 + k) - .5) * .55, bz = (r(63 + k) - .5) * .5, sc = .7 + r(66 + k) * .5;
+            for (let t = 0; t < 7; t++) { const tw = new THREE.Mesh(new THREE.CylinderGeometry(.006, .012, .3 * sc, 4), twig); const a = t / 7 * 6.28 + r(70 + t); tw.position.set(bx + Math.cos(a) * .05, .13 * sc, bz + Math.sin(a) * .05); tw.rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5); o.add(tw); }
+            if (look.growth !== 'dead' || r(80 + k) < .4) for (let t = 0; t < 3; t++) { const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(.06 * sc, 0), leaf); lf.position.set(bx + (r(90 + t) - .5) * .14, .2 * sc + r(95 + t) * .06, bz + (r(98 + t) - .5) * .12); o.add(lf); } }
+          stand(o, c); }
       } else if (c.terrain === 'mountain') {
         const o = new THREE.Group(); lump(.34, rockM, o, (r(1) - .5) * .2, .18, (r(2) - .5) * .2, rnd, c.solid ? 1.6 : .9); if (!c.solid) lump(.16, rockM, o, .25, .05, .2, rnd, .8); stand(o, c);
       } else if ((D?.cave || b.environment === 'cave') && wallish) {
@@ -465,6 +474,10 @@ export async function mountBoard3d(host, opts = {}) {
         desert: ['column', 'bones', 'cart'], snow: ['woodpile', 'brazier'], water: ['cart', 'barrel', 'crate_sacks'], wasteland: ['cart', 'rubble', 'barrel'], ruins: ['statue', 'column'] }[town || D ? '' : b.environment];
       if (LANDMARK) for (const [x, k] of [[-.75, 1], [W - .25, 2]]) { const y = Math.floor(hash(k, W, 77) * Math.max(1, H - 2)) + 1, name = LANDMARK[Math.floor(hash(k, H, 78) * LANDMARK.length)];
         const o = build(name, Math.floor(hash(x, y, 79) * 9)); if (!o) continue; dress(o); o.rotation.y = hash(x, y, 80) * 6.28; const p = stand(o, { x, y, height: 0, terrain: 'plains' }, .85); fireLight(p, o); } }
+    // ---------- a mansion's rug down the middle of the floor, so a hall is a room and not a plank field
+    if (b.environment === 'mansion' && !D) { const rt = tex('m/cloth_red').clone(); rt.wrapS = rt.wrapT = THREE.RepeatWrapping; rt.repeat.set(Math.max(1, W * .4), Math.max(1, H * .3)); rt.needsUpdate = true;
+      const rug = new THREE.Mesh(new THREE.PlaneGeometry(W * .5, H * .4), new THREE.MeshStandardMaterial({ map: rt, color: 0xd8c0b0, roughness: 1 })); rug.position.set(0, 0, .008); rug.receiveShadow = true; g.add(rug);
+      const border = new THREE.Mesh(new THREE.PlaneGeometry(W * .5 + .16, H * .4 + .16), new THREE.MeshStandardMaterial({ color: 0xb08a40, roughness: .9 })); border.position.set(0, 0, .006); g.add(border); }
     // ---------- a cave's camp: a fire in a ring of stones on an open square or two, the warm light against the cave's cold
     if (D?.cave && !D.lava) { const open = b.cells.filter((c) => !c.outside && !c.solid && c.terrain === 'plains'); let n = 0;
       for (const c of open) { if (n >= 2 || hash(c.x, c.y, 700) > 2.2 / Math.max(1, open.length)) continue; n++; const o = new THREE.Group();
