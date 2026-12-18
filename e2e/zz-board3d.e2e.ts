@@ -131,6 +131,21 @@ for (const environment of ENVS) {
       expect(box, "the party's square is on screen").toBeTruthy();
       await square.hover();
       await page.screenshot({ path: testInfo.outputPath(`board3d-${environment}-hover.png`) });
+      // Turned a quarter, the arrow keys follow the screen: right on screen is a step toward the board's top (y - 1),
+      // down on screen a step toward its right (x + 1); and the turn is kept when the page is loaded again.
+      await page.locator('[data-board3d-turn="1"]').click();
+      await page.waitForTimeout(800);
+      const [jx, jy] = cell!.split(",").map(Number);
+      const press = async (key: string) => {
+        await square.focus();
+        await page.keyboard.press(key);
+        return page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.cell ?? null);
+      };
+      if (jy > 0) expect(await press("ArrowRight"), "right on screen is up the turned board").toBe(`${jx},${jy - 1}`);
+      else expect(await press("ArrowLeft"), "left on screen is down the turned board").toBe(`${jx},${jy + 1}`);
+      await page.reload();
+      await expect(page.locator('[data-board3d="ready"]')).toBeVisible({ timeout: 60_000 });
+      expect(await page.locator('[data-board-view="3d"]').evaluate((el) => (el as HTMLElement).style.transform), "the turn is kept").toContain("rotateZ(90deg)");
     });
   });
 }

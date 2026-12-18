@@ -58,7 +58,7 @@ import {
 import { boardCellArt, boardSliceStyle, useBoardArt } from "../../lib/board-art";
 import { CreatureArtFigure, findCreatureArtIn, useCreatureFacings, useCreaturePacks } from "./CreatureArt";
 import { ArtIcon } from "./ArtIcon";
-import { Board3dBackdrop, BOARD3D_LIFT, board3dPlane, board3dStand, useBoard3dTurn } from "./Board3dBackdrop";
+import { Board3dBackdrop, BOARD3D_LIFT, board3dPlane, board3dStand, board3dStep, useBoard3dTurn } from "./Board3dBackdrop";
 import { overworld3dOn } from "./Overworld3dView";
 import { cn } from "../../lib/utils";
 import { rulesetHealthTone } from "./RulesetTurnOrder";
@@ -502,7 +502,7 @@ export function RulesetCombatBoard({
       ArrowUp: [0, -1],
       ArrowDown: [0, 1],
     };
-    const delta = moves[event.key];
+    const delta = moves[event.key] && (view3d ? board3dStep(turn3d, moves[event.key]) : moves[event.key]);
     if (delta) {
       event.preventDefault();
       focusCell(cell.x + delta[0], cell.y + delta[1]);

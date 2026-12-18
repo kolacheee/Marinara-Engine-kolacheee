@@ -15,11 +15,32 @@ export const BOARD3D_TILT = 36;
 /** The view turned round the board in quarter turns (0-3, clockwise), shared by every 3D board on the page. The board's
  *  squares turn with a CSS rotateZ, its tokens turn back to face the camera, and the 3D ground is built from the
  *  board turned the same way, so whichever side is far is drawn as the back (its walls, its treeline). */
-let turnNow = 0;
+const TURN_KEY = "marinara.board3d.turn";
+/** The turn is kept between visits (a player who likes the board from one side keeps it). */
+let turnNow = (() => {
+  try {
+    const v = Number(globalThis.localStorage?.getItem(TURN_KEY));
+    return Number.isInteger(v) && v >= 0 && v < 4 ? v : 0;
+  } catch {
+    return 0;
+  }
+})();
 const turnSubs = new Set<() => void>();
 export function turnBoard3d(by: number): void {
   turnNow = (((turnNow + by) % 4) + 4) % 4;
+  try {
+    globalThis.localStorage?.setItem(TURN_KEY, String(turnNow));
+  } catch {
+    /* storage refused (private mode): the turn lasts for this page */
+  }
   turnSubs.forEach((f) => f());
+}
+/** A step on screen (an arrow key: x right, y down) as a step on the board under the turned view. */
+export function board3dStep(turn: number, [sx, sy]: [number, number]): [number, number] {
+  let gx = sx,
+    gy = sy;
+  for (let k = 0; k < turn; k++) [gx, gy] = [gy, -gx];
+  return [gx, gy];
 }
 export function useBoard3dTurn(): number {
   return useSyncExternalStore(
