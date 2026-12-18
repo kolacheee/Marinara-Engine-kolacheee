@@ -99,6 +99,17 @@ function tank(g, c, h = 1.3, r = .3, glow) {
 }
 
 /** Builders per set: index = prop slot (0..7; 5 is always the way out). */
+/** Props a fight's board stands on its squares beside the set's own eight (board3d SET_COVER names them): what a
+ *  square of solid cover is in a place whose own props are all low (a sewer's brick pier, not a marble column). */
+export const SET_BOARD_PROPS = {
+  dungeon_sewer: {
+    pier: (g, r, c) => { const brick = c.look.wallMat; mesh(new THREE.BoxGeometry(.7, 1.3, .7), brick, g, 0, .65, 0);
+      mesh(new THREE.BoxGeometry(.8, .1, .8), plain(0x4a4c44, { rough: .9 }), g, 0, 1.35, 0);
+      const slime = mesh(new THREE.BoxGeometry(.72, .18, .72), mat({ color: 0x3a4a22, roughness: .3 }), g, 0, .09, 0); slime.castShadow = false;
+      return { w: .7, d: .7 }; },
+  },
+};
+
 export const SET_PROPS = {
   cave_rock: [
     (g, r, c) => { spire(.28, 1.3 + r() * .5, c.look.rockMat, g, 0, 0, r); return { w: .5, d: .5 }; },
@@ -217,17 +228,17 @@ export const SET_PROPS = {
   ],
   station_lab: [
     (g) => { cyl(.24, .26, .12, steel(), g, 0, .06, 0, 14); cyl(.24, .26, .12, steel(), g, 0, 1.4, 0, 14);
-      const glass = mesh(new THREE.CylinderGeometry(.21, .21, 1.2, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0x80ffd0, emissive: new THREE.Color(0x30c890), emissiveIntensity: .9, transparent: true, opacity: .45, roughness: .1, side: THREE.DoubleSide, depthWrite: false }), g, 0, .72, 0); glass.castShadow = false;
+      const glass = mesh(new THREE.CylinderGeometry(.21, .21, 1.2, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0x80ffd0, emissive: new THREE.Color(0x30c890), emissiveIntensity: .9, transparent: true, opacity: .72, roughness: .1, side: THREE.DoubleSide, depthWrite: false }), g, 0, .72, 0); glass.castShadow = false;
       mesh(new THREE.SphereGeometry(.1, 8, 6), plain(0x3a4a3a), g, 0, .8, 0).scale.set(.8, 1.6, .8); return { w: .5, d: .5, light: [0, .8, .3, 1.4, 2.8, 0x50ffb0] }; },
-    (g, r) => { const top = plain(0xe8ecef, { rough: .4 }); mesh(new THREE.BoxGeometry(1, .06, .5), top, g, 0, .8, 0); mesh(new THREE.BoxGeometry(.96, .74, .44), plain(0xb8c0c8, { rough: .5 }), g, 0, .38, 0);
+    (g, r) => { const top = plain(0xc4ccd4, { rough: .4 }); mesh(new THREE.BoxGeometry(1, .06, .5), top, g, 0, .8, 0); mesh(new THREE.BoxGeometry(.96, .74, .44), plain(0x7c8896, { rough: .5 }), g, 0, .38, 0);
       for (let i = 0; i < 4; i++) { const f = cyl(.04, .04, .14, new THREE.MeshStandardMaterial({ color: [0x60ff90, 0xff6080, 0x60b0ff][i % 3], emissive: new THREE.Color([0x208040, 0x802030, 0x204080][i % 3]), transparent: true, opacity: .8 }), g, -.35 + i * .2, .9, (r() - .5) * .2, 8); f.castShadow = false; }
       return { w: 1, d: .5 }; },
     (g) => { mesh(new THREE.BoxGeometry(.3, .1, .3), steel(), g, 0, .05, 0); cyl(.03, .03, .5, dark(), g, 0, .3, 0, 6);
       const h = mesh(new THREE.PlaneGeometry(.7, .45), new THREE.MeshBasicMaterial({ color: 0x40c8ff, transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }), g, 0, .9, 0); h.castShadow = false;
       return { w: .3, d: .3, light: [0, .9, .2, 1.3, 2.8, 0x40c8ff] }; },
-    (g) => { mesh(new THREE.BoxGeometry(.6, .1, 1.3), plain(0xe8eef2, { rough: .5 }), g, 0, .6, 0); mesh(new THREE.BoxGeometry(.56, .1, .3), plain(0xd8e8f0), g, 0, .69, -.45);
+    (g) => { mesh(new THREE.BoxGeometry(.6, .1, 1.3), plain(0xa8b4c0, { rough: .5 }), g, 0, .6, 0); mesh(new THREE.BoxGeometry(.56, .1, .3), plain(0xd8e8f0), g, 0, .69, -.45);
       for (const sz of [-.5, .5]) cyl(.03, .03, .55, steel(), g, 0, .28, sz, 6); mesh(new THREE.BoxGeometry(.3, .4, .06), dark(), g, .4, .9, -.6); screen(g, .24, .16, .4, .95, -.565, 0x50ff80); return { w: .7, d: 1.3 }; },
-    (g, r) => { mesh(new THREE.BoxGeometry(.7, 1.1, .5), plain(0xdfe6ec, { rough: .45 }), g, 0, .55, -.2); mesh(new THREE.BoxGeometry(.6, .5, .02), mat({ color: 0xa8d8ff, transparent: true, opacity: .6, emissive: new THREE.Color(0x203850) }), g, 0, .7, .055);
+    (g, r) => { mesh(new THREE.BoxGeometry(.7, 1.1, .5), plain(0x8e9aa8, { rough: .45 }), g, 0, .55, -.2); mesh(new THREE.BoxGeometry(.6, .5, .02), mat({ color: 0xa8d8ff, transparent: true, opacity: .85, emissive: new THREE.Color(0x203850) }), g, 0, .7, .055);
       leds(g, 3, 0, 1, .056, .3, r, [0x40c0ff]); return { w: .7, d: .5 }; },
     (g, r, c) => wayDown(g, r, c, 'hatch'),
     (g, r) => { mesh(new THREE.BoxGeometry(.6, 1.8, .55), plain(0x22262e, { metal: .4, rough: .5 }), g, 0, .9, -.2); for (let k = 0; k < 8; k++) { mesh(new THREE.BoxGeometry(.54, .02, .01), plain(0x0c0e12), g, 0, .2 + k * .2, .08); leds(g, 5, 0, .28 + k * .2, .081, .4, r); } return { w: .6, d: .55 }; },

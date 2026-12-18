@@ -14,7 +14,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { build, tex, preloadGLB, flame } from '../hd2d/models.js';
-import { owTex, owBase, lump, SET_PROPS } from '../dungeon3d/props.js';
+import { owTex, owBase, lump, SET_PROPS, SET_BOARD_PROPS } from '../dungeon3d/props.js';
 import { dungeonLook } from '../dungeon3d/scene.js';
 import { interiorKitFor } from '../hd2d/kits.js';
 
@@ -70,10 +70,10 @@ const SET_COVER = {
   cave_crystal: { light: [0, 1, 2], heavy: [3, 4, 0, 1], solid: [0, 1] },
   cave_lava: { light: [1, 2, 6], heavy: [0, 3], solid: [0] },
   dungeon_crypt: { light: [1, 6, 3, 7], heavy: [0, 0, 1], solid: [7, 0] },
-  dungeon_sewer: { light: [0, 3, 6, 0], heavy: [1, 2, 6], solid: null },   // grates, valves, outflows and spoil; a crate or barrel only rarely
+  dungeon_sewer: { light: [0, 3, 6, 0], heavy: [1, 2, 6], solid: ['pier'] },   // grates, valves, outflows and spoil; a crate or barrel only rarely
   dungeon_temple: { light: [3, 4, 7], heavy: [0, 1], solid: null },
   station_corridor: { light: [3, 4, 1], heavy: [7, 0, 1], solid: [7, 4] },
-  station_lab: { light: [1, 2, 3, 7], heavy: [4, 1, 3], solid: [0, 6] },
+  station_lab: { light: [1, 3, 7], heavy: [4, 1, 3], solid: [0, 6] },   // no hologram: a see-through thing on a square read as nothing there
   station_engine: { light: [3, 4, 6], heavy: [1, 7, 2], solid: [0] },
   station_hydro: { light: [0, 3, 6], heavy: [0, 1, 7], solid: [1, 2] },
 };
@@ -267,7 +267,8 @@ export async function mountBoard3d(host, opts = {}) {
       const l = new THREE.PointLight(color, power * (look.indoor ? 1.7 : 1.2), dist * 1.3, 1.6); l.position.set(lx, ly, lz); p.children[0]?.add(l); l.userData.base = l.intensity; lamps.push(l); };
     const fireLight = (p, o) => { let f = null; o.traverse((m) => { if (!f && m.isSprite) f = m; }); if (f) lampOf(p, [f.position.x, f.position.y + .1, f.position.z + .15, 1.3, 3.2, 0xff9a48]); };
     // a dungeon set's own prop in a slot, or a named model, stood on the cell; false when there is none
-    const setProp = (c, slots, r, s = .8) => { const builders = SET_PROPS[b.place.dungeonSet]; const slot = slots[Math.floor(r(80) * slots.length)];
+    const setProp = (c, slots, r, s = .8) => { const slot = slots[Math.floor(r(80) * slots.length)];
+      const builders = typeof slot === 'string' ? SET_BOARD_PROPS[b.place.dungeonSet] : SET_PROPS[b.place.dungeonSet];
       if (!builders?.[slot]) return false; const o = new THREE.Group(); let k = 0; const fp = builders[slot](o, () => r(200 + ++k), { look: D, x: c.x, y: c.y }) || {};
       o.rotation.y = Math.floor(r(81) * 4) * Math.PI / 2;
       // a set's lit panels glow softly on the board: at full strength under the bloom a lab's white props blow out
