@@ -154,6 +154,8 @@ export async function mountBoard3d(host, opts = {}) {
   }
 
   const build3d = (b) => {
+    // the last board's meshes go with their geometry (materials stay: many are shared with the model caches, and freeing
+    // those would recompile their programs on every update)
     if (built) { root.remove(built); built.traverse((o) => o.geometry?.dispose?.()); }
     const D = b.place?.dungeonSet ? dungeonLook(b.place.dungeonSet) : null;
     const town = !D && (b.place?.town || b.environment === 'city');
@@ -484,7 +486,7 @@ export async function mountBoard3d(host, opts = {}) {
     // ---------- a landmark or two just past the board's sides (a well, a cart, a campfire), so an open field is a place
     { const LANDMARK = { default: ['well', 'cart', 'hay', 'woodpile'], plains: ['well', 'cart', 'hay', 'woodpile'], forest: ['woodpile', 'cart'], mountains: ['woodpile', 'cart'], swamp: ['cart', 'barrel'],
         desert: ['column', 'bones', 'cart'], snow: ['woodpile', 'brazier'], water: ['cart', 'barrel', 'crate_sacks'], wasteland: ['cart', 'rubble', 'barrel'], ruins: ['statue', 'column'] }[town || D ? '' : b.environment];
-      if (LANDMARK) for (const [x, k] of [[-.75, 1], [W - .25, 2]]) { const y = Math.floor(hash(k, W, 77) * Math.max(1, H - 2)) + 1, name = LANDMARK[Math.floor(hash(k, H, 78) * LANDMARK.length)];
+      if (LANDMARK) for (const [x, k] of [[-.75, 1], [W - .25, 2]]) { const y = Math.min(H - 1, Math.floor(hash(k, W, 77) * Math.max(1, H - 2)) + 1), name = LANDMARK[Math.floor(hash(k, H, 78) * LANDMARK.length)];
         const o = build(name, Math.floor(hash(x, y, 79) * 9)); if (!o) continue; dress(o); o.rotation.y = hash(x, y, 80) * 6.28; const p = stand(o, { x, y, height: 0, terrain: 'plains' }, .85); fireLight(p, o); } }
     // ---------- cover marks: a small pip in the near corner of each covering square (one for light, two for heavy), drawn
     // over everything so a prop of any kind reads as the cover it is
@@ -583,19 +585,26 @@ export async function mountBoard3d(host, opts = {}) {
         rain.userData = { v: t === 'hail' ? 6 : 9, wind: windK, hx, top }; g.add(rain); }
       if (open && air && ['snow', 'blizzard', 'sandstorm', 'wind'].includes(t)) { const v = air.userData.v; air.userData.v = [v[0] + windK * (t === 'blizzard' ? 1.4 : .8) + (t === 'sandstorm' ? 1.2 : 0), v[1], t === 'snow' || t === 'blizzard' ? -.5 : v[2]];
         if (t !== 'wind') air.material.color.set(t === 'sandstorm' ? 0xe0c090 : 0xffffff); } }
-    if (grade && b.environment === 'swamp' && grade.uniforms.haze.value < .12) { grade.uniforms.haze.value = .12; grade.uniforms.hazeC.value.set(0x9aa890); }
+    if (grade && outside && b.environment === 'swamp' && grade.uniforms.haze.value < .12) { grade.uniforms.haze.value = .12; grade.uniforms.hazeC.value.set(0x9aa890); }
     fill.position.set(W * .7, -H * .2, Math.max(W, H) * .6); fill.color.set(townKit === 'cyber' ? 0xc060ff : 0x7890e0);
     fill.intensity = (townKit === 'cyber' ? 1.6 : D ? (pale ? .35 : .9) : look.indoor ? .7 : .75) * (look.snow ? .6 : 1);
     sun.position.set(-W * .55, H * .35, Math.max(W, H) * .9); sun.target.position.set(0, 0, 0);
-    const R = Math.max(W, H) * .75; Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: .1, far: Math.max(W, H) * 4 }); sun.shadow.camera.updateProjectionMatrix();
+    built.userData.span = Math.max(W, H); fitLights();
   };
+  // The board's group is scaled to the square's size in css px, and a light's reach and falloff are taken in world units:
+  // so each point light's distance and power, and the sun's shadow box, are set in the scaled units (again on every
+  // layout). Left in board units, a lamp's 4-square reach was 4 px and lit nothing, and the shadow box missed the board.
+  const fitLights = () => { if (!built || !L) return; const k = L.size || 1;
+    built.traverse((o) => { if (!o.isPointLight) return; const u = o.userData; u.d0 ??= o.distance; u.i0 ??= o.intensity; if (u.base !== undefined) u.b0 ??= u.base;
+      const f = Math.pow(k, o.decay); o.distance = u.d0 * k; o.intensity = u.i0 * f; if (u.b0 !== undefined) u.base = u.b0 * f; });
+    const R = (built.userData.span || 8) * .75 * k; Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: .1 * k, far: (built.userData.span || 8) * 4 * k }); sun.shadow.camera.updateProjectionMatrix(); };
 
   // the camera that sees the room as the CSS perspective does: 1 unit = 1 css px at the screen plane, the room's middle
   // at the origin; the board's group sits at its middle, tipped back by the tilt, scaled by the square's size
   const layout = (l) => { L = l; const { roomW, roomH, perspective: P } = l;
     renderer.setSize(roomW, roomH, false); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(roomW, roomH); tilts.forEach((t) => t.uniforms.res.value.set(roomW, roomH)); } cam.aspect = roomW / roomH; cam.fov = 2 * Math.atan(roomH / 2 / P) * 180 / Math.PI; cam.near = P / 20; cam.far = P * 6;
     cam.position.set(0, 0, P); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
-    root.position.set(l.cx - roomW / 2, roomH / 2 - l.cy, 0); root.rotation.set(-l.tilt * Math.PI / 180, 0, 0); root.scale.setScalar(l.size); };
+    root.position.set(l.cx - roomW / 2, roomH / 2 - l.cy, 0); root.rotation.set(-l.tilt * Math.PI / 180, 0, 0); root.scale.setScalar(l.size); fitLights(); };
   let raf = 0, clock = 0, last = performance.now();
   const frame = (now) => { raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
     if (!L || !built) return; built.lamps?.forEach((l, i) => { l.intensity = l.userData.base * (.86 + .1 * Math.sin(clock * 9 + i * 1.7) + .04 * Math.sin(clock * 23 + i)); });
