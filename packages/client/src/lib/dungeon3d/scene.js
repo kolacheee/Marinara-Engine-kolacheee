@@ -290,6 +290,22 @@ export async function mountDungeon3d(host, opts) {
         const ch = new THREE.Mesh(new THREE.PlaneGeometry(L - .2, .5), wm); ch.rotation.x = -Math.PI / 2; ch.position.y = .012; ch.receiveShadow = true; g.add(ch);
         for (const sd of [-1, 1]) box(L - .2, .05, .06, kerb, 0, .025, sd * .28, g);
         for (let i = 1; i < L - 1; i += 3) box(.3, .03, .66, plank, -L / 2 + i + .5, .05, 0, g); } }
+    // wall dressing on the faces the view sees (north walls facing into a room) and debris strewn on the floor, per set:
+    // burial niches with skulls (crypt), slime streaks and outflow pipes (sewer), hanging banners (temple), vents, panels
+    // and warning plates (stations); bone chips, rubble, puddles, papers on the floor
+    { const crypt = map.set === 'dungeon_crypt', sewer = map.set === 'dungeon_sewer', temple = map.set === 'dungeon_temple';
+      const dark = plain(0x0c0a0c, { rough: 1 }), bone = plain(0xd8d0b8, { rough: .9 }), slime = plain(0x3a5a20, { rough: .3 }), cloth = plain(0x8a2a24, { rough: 1 }), goldT = plain(0xc8a040, { metal: .6, rough: .4 }),
+        vent = plain(0x4a525c, { metal: .6, rough: .5 }), warn = plain(0xe8c020, { rough: .6 }), pipe = plain(0x6a5040, { metal: .5, rough: .6 });
+      for (const [x, y] of walls) { if (!open(x, y + 1) || P(x, y + 1) >= 0 || hash(x, y, 21) > .3) continue; const g = new THREE.Group(); g.position.set(x + .5, 0, y + 1); scene.add(g); onWall(x, y, g);
+        if (crypt) for (const yy of [.55, 1.25]) { box(.5, .32, .04, dark, 0, yy, .015, g); if (hash(x, yy, 22) < .6) { const sk = new THREE.Mesh(new THREE.SphereGeometry(.07, 6, 4), bone); sk.position.set((hash(x, y, 23) - .5) * .25, yy - .09, .05); g.add(sk); } }
+        else if (sewer) { box(.18, 1.3, .015, slime, (hash(x, y, 24) - .5) * .6, .65, .01, g); if (hash(x, y, 25) < .4) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .22, 10, 1, true), pipe); p.rotation.x = Math.PI / 2; p.position.set(0, .45, .1); g.add(p); box(.12, .3, .02, slime, 0, .2, .02, g); } }
+        else if (temple) { box(.36, 1.1, .02, cloth, 0, 1.4, .03, g); box(.4, .05, .05, goldT, 0, 1.97, .03, g); box(.14, .14, .025, goldT, 0, 1.45, .045, g); }
+        else if (look.station) { box(.42, .26, .04, vent, (hash(x, y, 26) - .5) * .3, 1.2, .02, g); for (let i = 0; i < 4; i++) box(.36, .02, .05, dark, (hash(x, y, 26) - .5) * .3, 1.12 + i * .055, .03, g); if (hash(x, y, 27) < .5) box(.2, .12, .02, warn, .25, .7, .02, g); } }
+      const bits = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (G(x, y) !== 'floor' || P(x, y) >= 0 || hash(x, y, 31) > (look.station ? .1 : .35)) continue; const n = 1 + Math.floor(hash(x, y, 32) * 3); for (let i = 0; i < n; i++) bits.push([x + .15 + hash(x, y, 33 + i) * .7, y + .15 + hash(x, y, 40 + i) * .7, hash(x, y, 50 + i)]); }
+      if (bits.length) { const bm = look.station ? plain(0x7a8088, { rough: .8 }) : crypt ? bone : sewer ? plain(0x2a3020, { rough: .2 }) : plain(0x8a8070, { rough: 1 });
+        const bg = look.station ? new THREE.BoxGeometry(.12, .005, .09) : sewer ? new THREE.CylinderGeometry(.16, .16, .004, 10) : crypt ? new THREE.BoxGeometry(.1, .025, .03) : new THREE.DodecahedronGeometry(.045, 0);
+        const im = new THREE.InstancedMesh(bg, bm, bits.length); im.receiveShadow = true;
+        bits.forEach(([x, z, r], i) => { dummy.position.set(x, sewer ? .008 : .015, z); dummy.rotation.set(0, r * 6.28, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); }); dummy.rotation.set(0, 0, 0); scene.add(im); } }
     if (look.pipes) { const pm = plain(0x8a6a4a, { metal: .6, rough: .45 }); for (const [x, y] of walls) if (open(x, y + 1)) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1, 8), pm); p.rotation.z = Math.PI / 2; p.position.set(x + .5, 1.2 + (x % 2) * .14, y + 1.07); p.castShadow = true; scene.add(p); onWall(x, y, p); } }
     applyCut = (cut) => {
       walls.forEach(([x, y], i) => { const front = frontOf(x, y, cut); dummy.position.set(x + .5, WH / 2, y + .5); dummy.scale.setScalar(front ? 0 : 1); dummy.updateMatrix(); tall.setMatrixAt(i, dummy.matrix);
@@ -312,6 +328,20 @@ export async function mountDungeon3d(host, opts) {
       pl.position.set(o.L.x, o.L.y, o.L.z); pl.color.setHex(o.L.color); pl.distance = o.L.dist; pl.userData.base = o.L.power; pl.userData.seed = (o.L.x * 13.1 + o.L.z * 7.7) % 6.28; pl.userData.flick = o.L.prio >= 2 && !look.station; }); };
   // the party carries a lantern: a cave's main light, a station's a faint torch
   const partyLight = new THREE.PointLight(look.lamp, look.cave ? 4.5 : 1.6, look.cave ? 8 : 4.5, 1.3); scene.add(partyLight);
+
+  // ---------- motes in the air round the party: dust in old stone, snow in ice caves, embers over lava, spores in
+  // crystal caves, faint drips in the sewer; none in stations (filtered air) ----------
+  const moteKind = look.lava ? 'ember' : map.set === 'cave_ice' ? 'snow' : map.set === 'cave_crystal' ? 'spore' : look.station ? null : 'dust';
+  let motes = null;
+  if (moteKind && !low) { const N = 140, pos = new Float32Array(N * 3), seed = new Float32Array(N * 3); for (let i = 0; i < N; i++) { seed[i * 3] = hash(i, 1, 3) * 10 - 5; seed[i * 3 + 1] = hash(i, 2, 3); seed[i * 3 + 2] = hash(i, 3, 3) * 10 - 5; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const col = { dust: 0xffe0b0, snow: 0xf0f6ff, ember: 0xff8030, spore: 0xc0a0ff }[moteKind];
+    const m = new THREE.PointsMaterial({ color: col, size: moteKind === 'snow' ? .06 : .035, transparent: true, opacity: moteKind === 'dust' ? .45 : .8, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    motes = new THREE.Points(g, m); motes.frustumCulled = false; motes.userData = { N, pos, seed }; scene.add(motes); }
+  const moveMotes = () => { if (!motes) return; const { N, pos, seed } = motes.userData, rise = moteKind === 'snow' ? -.25 : moteKind === 'ember' ? .5 : .06;
+    for (let i = 0; i < N; i++) { const k = (seed[i * 3 + 1] + clock * rise / 2.4 + 10) % 1, sx = seed[i * 3], sz = seed[i * 3 + 2];
+      pos[i * 3] = lead.pos.x + sx + Math.sin(clock * .3 + i) * .3; pos[i * 3 + 1] = .1 + k * 2.3; pos[i * 3 + 2] = lead.pos.y + sz + Math.cos(clock * .25 + i * 1.7) * .3; }
+    motes.geometry.attributes.position.needsUpdate = true; };
 
   // ---------- the party ----------
   const blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const rg = g.createRadialGradient(32, 32, 4, 32, 32, 32); rg.addColorStop(0, 'rgba(0,0,0,0.55)'); rg.addColorStop(.6, 'rgba(0,0,0,0.3)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
@@ -388,6 +418,7 @@ export async function mountDungeon3d(host, opts) {
     if (look.cave) key.position.set(lead.pos.x + 3, 7, lead.pos.y + 9); else key.position.set(lead.pos.x - 4, 12, lead.pos.y + 6); key.target.position.set(lead.pos.x, 0, lead.pos.y);
     partyLight.position.set(lead.pos.x, 2.6, lead.pos.y + .7);
     for (const pl of pool) if (pl.userData.base) pl.intensity = pl.userData.base * (pl.userData.flick ? 1 + .07 * Math.sin(clock * 9 + pl.userData.seed) + .04 * Math.sin(clock * 23 + pl.userData.seed * 2) : 1);
+    moveMotes();
     for (const s of sparks) s.visible = Math.sin(clock * 31 + s.id) > .55;
     for (const s of smoke) { const k = (clock * .4 + s.userData.smoke * .2) % 1; s.position.y = .4 + k * 1.4; s.material.opacity = .3 * (1 - k); s.scale.setScalar(.8 + k * 1.2); }
     if (look.liquidMesh?.material.map) look.liquidMesh.material.map.offset.set(clock * .02, clock * .013);
