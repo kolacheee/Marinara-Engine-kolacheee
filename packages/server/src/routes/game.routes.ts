@@ -13882,7 +13882,13 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       if (drops.length) {
         const said = drops.map((drop) => `${drop.count} × ${drop.name}`).join(", ");
         roll = { ...roll, item: drops[0]!.name, count: drops[0]!.count, rare: false, line: `gathered ${said}` };
-        ops = drops.map((drop) => ({ op: "add" as const, name: drop.name, item: drop.item, count: drop.count, log: true }));
+        ops = drops.map((drop) => ({
+          op: "add" as const,
+          name: drop.name,
+          item: drop.item,
+          count: drop.count,
+          log: true,
+        }));
       }
       const outcome = applyGameInventoryOps(stacks, ops, undefined, rules, rollDieSecurely);
       took = roll;
