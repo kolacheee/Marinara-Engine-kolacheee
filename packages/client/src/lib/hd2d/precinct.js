@@ -265,9 +265,9 @@ export function planVilla(opt = {}) {
   const d0 = [door('h,7,0', -1, 0, { street: 1 }), door('h,8,0', -1, 0, { street: 1 }), door('v,6,3', 0, 1), door('v,10,3', 0, 2), door('h,7,8', 0, 3), door('h,8,8', 0, 3),
     door('v,6,12', 3, 4), door('h,2,10', 1, 4), door('v,10,10', 3, 5), door('v,10,14', 3, 6), door('h,7,16', 3, 7), door('h,8,16', 3, 7), door('h,12,16', 6, 8), door('v,10,19', 7, 8), door('v,14,14', 6, 9)]; for (const x of [11, 12, 13]) d0.push(door(`h,${x},${Di}`, 8, -1));   // the garage door onto the back lane (QC r2)
   const A = props(rooms0), P = A.P;
-  P('sideboard', hx0, 1, 1, 2, 1); P('shelf', hx1, 1, 1, 1, 3); P('candlestand', hx0, 5, 1, 1, 1);
+  P('table', hx0, 1, 1, 2, 1, { plain: 1 }); P('shelf', hx1, 1, 1, 1, 3); P('candlestand', hx0, 5, 1, 1, 1);   // a console table, not a television (QC r4)
   P('settle', 0, 3, 1, 3, 1); P('table', 2, 3, 1, 2, 0); P('chair', 2, 7, 1, 1, 2); P('chair', 4, 6, 1, 1, 3); P('fireplace', 0, 7, 1, 2, 1); P('shelf', 5, 9, 1, 1, 0); P('candlestand', 0, 0, 1, 1, 1); P('shelf', 3, 9, 1, 1, 0);
-  P('longtable', 12, 2, 2, 3, 0, { nochair: 1 }); for (const y of [2, 3, 4]) { P('chair', 11, y, 1, 1, 1); P('chair', 14, y, 1, 1, 3); } P('sideboard', 12, 7, 2, 1, 0); P('shelf', E, 7, 1, 1, 3);
+  P('longtable', 12, 2, 2, 3, 0, { nochair: 1 }); for (const y of [2, 3, 4]) { P('chair', 11, y, 1, 1, 1); P('chair', 14, y, 1, 1, 3); } P('dresser', 12, 7, 2, 1, 0); P('shelf', E, 7, 1, 1, 3); P('sideboard', 5, 4, 1, 2, 3);   // the television in the living room, facing the sofa
   P('stove', 0, 12, 1, 2, 1); P('worktop', 1, by, 3, 1, 0); P('dresser', 4, by, 1, 1, 0); P('table', 2, 12, 2, 1, 0); P('chair', 2, 13, 1, 1, 2); P('chair', 3, 13, 1, 1, 2); P('cupboard', 0, 10, 1, 1, 1);
   P('desk', E, 9, 1, 2, 3); P('chair', 14, 10, 1, 1, 1); P('shelf', 11, 12, 1, 1, 0); P('shelf', 12, 12, 1, 1, 0); P('settle', 11, 8, 2, 1, 2);
   P('washtub', 11, 13, 1, 1, 2); P('rack', 13, by, 1, 1, 0); P('closestool', E, by, 1, 1, 3); P('washstand', E, 13, 1, 1, 3);   // the downstairs WC walled off the utility room (QC r3)
@@ -362,11 +362,11 @@ export function planManor(opt = {}) {
   // upstairs over the street range
   const land = R(0, 'landing', 6, 0, 9, 7, { floor: 'boards' }), sol = R(1, 'solar', 0, 0, 5, 7, { floor: 'boards' }), ch = R(2, 'chamber', 10, 0, E, 4, { floor: 'boards' });
   const gar = R(3, 'garderobe', 10, 5, 12, 7, { floor: 'boards' }), war = R(4, 'wardrobe', 13, 5, E, 7, { floor: 'boards' });
-  const rooms1 = [land, sol, ch, gar, war], d1 = [door('v,6,3', 0, 1), door('v,10,2', 0, 2), door('h,11,5', 2, 3), door('h,14,5', 2, 4)];
+  const rooms1 = [land, sol, ch, gar, war], d1 = [door('v,6,3', 0, 1), door('v,10,2', 0, 2), door('v,10,7', 0, 3), door('h,14,5', 2, 4)];   // the garderobe off the landing (QC r4)
   const B = props(rooms1), Q = B.P;
   Q('kingbed', 0, 2, 2, 2, 1); Q('chest', 0, 4, 1, 1, 1); Q('hearth', 2, 7, 2, 1, 0); Q('settle', 2, 5, 2, 1, 2); Q('chest', 4, 1, 1, 1, 0); Q('hanging', 0, 7, 1, 1, 0);
   Q('bed', 14, 1, 2, 2, 3); Q('chest', E, 3, 1, 1, 3); Q('washstand', 12, 4, 1, 1, 0);
-  Q('closestool', 12, 7, 1, 1, 3); Q('bucket', 10, 7, 1, 1, 0); Q('chest', 13, 7, 1, 1, 0); Q('chest', E, 7, 1, 1, 0); Q('press', E, 5, 1, 1, 3); Q('settle', 6, 1, 1, 2, 1);
+  Q('closestool', 12, 7, 1, 1, 3); Q('bucket', 12, 5, 1, 1, 0); Q('chest', 13, 7, 1, 1, 0); Q('chest', E, 7, 1, 1, 0); Q('press', E, 5, 1, 1, 3); Q('settle', 6, 1, 1, 2, 1);
   const f1 = { f: 1, rooms: rooms1, doors: d1, props: B.list, stair: stair(1), windows: [...[2, 4, 11, 13].map((i) => ({ side: 'f', i, kind: 'win' })), { side: 'l', i: 3, kind: 'win' }, { side: 'r', i: 2, kind: 'win' }] };
   const names = { lodge: "Porter's lodge", gatepass: 'Gate passage', counting: 'Counting house', mcourt: 'Court', greathall: 'Great hall', buttery: 'Buttery', kitchen: 'Kitchen', garden: 'Garden', privy: 'Privy',
     landing: 'Landing', solar: 'Solar', chamber: 'Guest chamber', garderobe: 'Garderobe', wardrobe: 'Wardrobe' };

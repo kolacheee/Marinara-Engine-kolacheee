@@ -18,7 +18,7 @@ export function planTemple(opt = {}) {
   const d0 = [door(`h,${c},0`, -1, 0, { street: 1 }), door(`h,${c - 1},0`, -1, 0, { street: 1 }), door(`h,${c},5`, 0, 3), door(`h,${c - 1},5`, 0, 3), door('h,3,5', 1, 4), door(`h,${E - 3},5`, 2, 5),
     door(`v,${sw + 1},9`, 4, 3), door(`v,${sw + 1},10`, 4, 3), door(`v,${E - sw},9`, 3, 5), door(`v,${E - sw},10`, 3, 5),
     door(`h,${c},${cy + 1}`, 3, 6), door(`h,${c - 1},${cy + 1}`, 3, 6), door(`h,${c + 1},${cy + 1}`, 3, 6),
-    door(`h,3,${cy + 1}`, 4, 7), door(`v,${sw + 1},${cy + 3}`, 7, 6), door(`h,2,${ly}`, 7, 8), door(`h,${E - 3},${cy + 1}`, 5, 9), door(`v,${E - sw},${cy + 3}`, 6, 9)];
+    door(`h,3,${cy + 1}`, 4, 7), door(`v,${sw + 1},${cy + 3}`, 7, 6), door(`h,2,${ly}`, 7, 8), door(`v,${sw + 1},${ly + 1}`, 6, 8), door(`h,${E - 3},${cy + 1}`, 5, 9), door(`v,${E - sw},${cy + 3}`, 6, 9)];
   const A = props(rooms0), P = A.P;
   // the gate hall: a guardian either side of the way through
   P('guardian', c - 4, 1, 1, 2, 1); P('guardian', c + 4, 1, 1, 2, 3); P('candlestand', c - 3, 4, 1, 1, 0); P('candlestand', c + 3, 4, 1, 1, 0);
@@ -37,7 +37,7 @@ export function planTemple(opt = {}) {
   // the monks' quarters: sleeping mats along both walls, chests at their feet, a small shrine
   P('pallet', 0, cy + 2, 2, 1, 1); P('pallet', 0, cy + 4, 2, 1, 1); P('pallet', sw - 1, cy + 2, 2, 1, 3); P('pallet', sw - 1, cy + 4, 2, 1, 3); P('chest', 0, ly - 1, 1, 1, 0); P('image', sw, ly - 1, 1, 1, 0);
   // the latrine: three commodes along the back wall, a wash bucket
-  P('closestool', 0, N, 1, 1, 0); P('closestool', 2, N, 1, 1, 0); P('closestool', 4, N, 1, 1, 0); P('washstand', sw, ly + 1, 1, 1, 3); P('bucket', 0, ly, 1, 1, 0);
+  P('closestool', 0, N, 1, 1, 0); P('closestool', 2, N, 1, 1, 0); P('closestool', 4, N, 1, 1, 0); P('washstand', sw, ly + 2, 1, 1, 3); P('bucket', 0, ly, 1, 1, 0);
   // the kitchen and refectory: the stove, the water jar, the rice store, a long table with stools
   P('stove', E - 2, N, 2, 1, 0); P('tun', E, N - 2, 1, 1, 3); P('basket', E - sw, N, 1, 1, 0); P('sack', E - sw + 1, N, 1, 1, 0);
   P('table', E - 3, cy + 4, 2, 1, 0); P('stool', E - 3, cy + 3, 1, 1, 2); P('stool', E - 2, cy + 3, 1, 1, 2); P('stool', E - 3, cy + 5, 1, 1, 0); P('stool', E - 2, cy + 5, 1, 1, 0);
@@ -55,13 +55,13 @@ export function planTemple(opt = {}) {
 export function planYamen(opt = {}) {
   const Wi = 22, Di = 16, E = Wi - 1, N = Di - 1;
   const gate = R(0, 'ygate', 8, 0, 13, 3, { floor: 'pave' }), runL = R(1, 'runners', 3, 0, 7, 3, { floor: 'worn' }), runR = R(2, 'runners', 14, 0, 18, 3, { floor: 'worn' });
-  const court = R(3, 'ycourt', 0, 4, E, 8, { open: 1, floor: 'pave' }), cells = R(4, 'cells', 0, 9, 4, 12, { floor: 'earth' }), clerks = R(5, 'clerks', E - 4, 9, E, 12, { floor: 'floor' });
-  const lat = R(7, 'latrine', 0, 13, 4, N, { floor: 'earth' }), study = R(8, 'study', E - 4, 13, E, N, { floor: 'boards' });
+  const court = R(3, 'ycourt', 0, 4, E, 8, { open: 1, floor: 'pave' }), cells = R(4, 'cells', 0, 11, 4, N, { floor: 'earth' }), clerks = R(5, 'clerks', E - 4, 9, E, 12, { floor: 'floor' });
+  const lat = R(7, 'latrine', 0, 9, 4, 10, { floor: 'earth' }), study = R(8, 'study', E - 4, 13, E, N, { floor: 'boards' });
   const hall = R(6, 'courthall', 5, 9, E - 5, N, { floor: 'tiles' });
   const rooms0 = [gate, runL, runR, court, cells, clerks, hall, lat, study];
   const d0 = [door('h,10,0', -1, 0, { street: 1 }), door('h,11,0', -1, 0, { street: 1 }), door('h,10,4', 0, 3), door('h,11,4', 0, 3), door('v,8,2', 1, 0), door('v,14,2', 0, 2),
-    door('h,2,9', 3, 4), door(`h,${E - 2},9`, 3, 5), door('h,9,9', 3, 6), door('h,10,9', 3, 6), door('h,11,9', 3, 6), door('h,12,9', 3, 6),
-    door('v,5,14', 6, 7), door(`v,${E - 4},14`, 6, 8), door(`h,${E - 2},13`, 5, 8)];
+    door('h,2,9', 3, 7), door(`h,${E - 2},9`, 3, 5), door('h,9,9', 3, 6), door('h,10,9', 3, 6), door('h,11,9', 3, 6), door('h,12,9', 3, 6),
+    door('v,5,14', 6, 4), door(`v,${E - 4},14`, 6, 8), door(`h,${E - 2},13`, 5, 8)];
   const A = props(rooms0), P = A.P;
   P('post', 8, 1, 1, 1, 1); P('post', 13, 1, 1, 1, 3); P('pulpit', 9, 1, 1, 1, 0);   // the complaint drum at the gate, on its frame
   for (const x0 of [3, 14]) { P('form', x0, 3, 3, 1, 0); P('armsrack', x0 + (x0 === 3 ? 0 : 4), 0, 1, 1, x0 === 3 ? 1 : 3); P('table', x0 + 2, 1, 1, 1, 0); }
@@ -70,8 +70,8 @@ export function planYamen(opt = {}) {
   P('dais', 8, 13, 6, 3, 0, { walk: 1 }); P('desk', 10, 14, 2, 1, 0); P('chairstate', 10, N, 1, 1, 0); P('hallscreen', 8, N, 1, 1, 0); P('hanging', 12, N, 2, 1, 0);
   P('armsrack', 5, 12, 1, 2, 1); P('armsrack', E - 5, 12, 1, 2, 3); P('table', 6, 10, 1, 1, 0); P('stool', 6, 11, 1, 1, 0); P('table', E - 6, 10, 1, 1, 0); P('stool', E - 6, 11, 1, 1, 0); P('stocks', 10, 11, 2, 1, 0);
   // the cells: two barred wooden cages, the gaoler's chest; the latrine behind; the clerks' office and the magistrate's study
-  P('cage', 0, 10, 2, 3, 0); P('cage', 3, 10, 2, 3, 0); P('chest', 4, 9, 1, 1, 0);
-  P('closestool', 0, N, 1, 1, 0); P('closestool', 2, N, 1, 1, 0); P('bucket', 4, N, 1, 1, 0); P('washstand', 0, 13, 1, 1, 1);
+  P('cage', 0, 12, 2, 3, 0); P('cage', 2, 12, 2, 3, 0); P('chest', 4, 11, 1, 1, 0);
+  P('closestool', 0, 10, 1, 1, 0); P('closestool', 4, 10, 1, 1, 0); P('bucket', 0, 9, 1, 1, 0); P('washstand', 4, 9, 1, 1, 3);
   P('desk', E, 10, 1, 1, 3); P('stool', E - 1, 10, 1, 1, 1); P('press', E, 11, 1, 2, 3, { books: 1 }); P('townchest', E - 4, 9, 1, 1, 0);
   P('desk', E - 2, N, 2, 1, 0); P('chair', E - 2, N - 1, 1, 1, 0); P('press', E, 13, 1, 2, 3, { books: 1 }); P('wallpaint', E - 4, N, 1, 1, 0); P('image', E - 4, 13, 1, 1, 1);
   const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: noStair(), windows: [{ side: 'f', i: 5, kind: 'win' }, { side: 'f', i: 16, kind: 'win' }, { side: 'l', i: 12, kind: 'grate' }, { side: 'r', i: 11, kind: 'win' }, { side: 'b', i: 6, kind: 'win' }, { side: 'b', i: 15, kind: 'win' }] };
@@ -89,11 +89,11 @@ export function planSiheyuan(opt = {}) {
   const gate = R(0, 'gatehall', 7, 0, 8, 3, { floor: 'pave' }), guest = R(1, 'guesthall', 0, 0, 6, 3, { floor: 'tiles' }), study = R(2, 'studyroom', 9, 0, E, 3, { floor: 'boards' });
   const court = R(3, 'court', 4, 4, 11, my0 - 1, { open: 1, floor: 'pave' }), ww = R(4, 'wingroom', 0, 4, 3, my0 - 1, { floor: 'boards' }), ew = R(5, 'wingroom', 12, 4, E, my0 - 1, { floor: 'boards' });
   const main = R(6, 'mainhall', 5, my0, 10, my1, { floor: 'tiles' }), mb = R(7, 'masterbed', 0, my0, 4, my1, { floor: 'boards' }), b2 = R(8, 'bedroom', 11, my0, E, my1, { floor: 'boards' });
-  const kit = R(9, 'kitchen', 0, my1 + 1, 5, N, { floor: 'pave' }), by = R(10, 'backyard', 6, my1 + 1, 9, N, { open: 1, floor: 'pave' }), lat = R(11, 'latrine', 10, my1 + 1, 11, N, { floor: 'earth' }), sto = R(12, 'store', 12, my1 + 1, E, N, { floor: 'earth' });
+  const kit = R(9, 'kitchen', 0, my1 + 1, 5, N, { floor: 'pave' }), by = R(10, 'backyard', 6, my1 + 1, 11, N, { open: 1, floor: 'pave' }), lat = R(11, 'latrine', 12, my1 + 1, E, my1 + 1, { floor: 'earth' }), sto = R(12, 'store', 12, my1 + 2, E, N, { floor: 'earth' });   // latrine and store off the yard (QC r4)
   const rooms0 = [gate, guest, study, court, ww, ew, main, mb, b2, kit, by, lat, sto];
   const d0 = [door('h,7,0', -1, 0, { street: 1 }), door('h,8,0', -1, 0, { street: 1 }), door('h,7,4', 0, 3), door('h,8,4', 0, 3), door('v,7,2', 1, 0), door('v,9,2', 0, 2),
     door('v,4,8', 4, 3), door('v,12,8', 3, 5), door(`h,7,${my0}`, 3, 6), door(`h,8,${my0}`, 3, 6), door(`v,5,${my0 + 2}`, 7, 6), door(`v,11,${my0 + 2}`, 6, 8),
-    door(`h,7,${my1 + 1}`, 6, 10), door(`h,8,${my1 + 1}`, 6, 10), door(`v,6,${my1 + 2}`, 9, 10), door(`v,10,${my1 + 2}`, 10, 11), door(`h,13,${my1 + 1}`, 8, 12)];
+    door(`h,7,${my1 + 1}`, 6, 10), door(`h,8,${my1 + 1}`, 6, 10), door(`v,6,${my1 + 2}`, 9, 10), door(`v,12,${my1 + 1}`, 10, 11), door(`v,12,${my1 + 2}`, 10, 12)];
   const A = props(rooms0), P = A.P;
   // along the street: the guest hall (a table with two chairs under a scroll, a cabinet), the study (the desk, the books, the qin)
   P('table', 2, 2, 2, 1, 0); P('chair', 2, 3, 1, 1, 0); P('chair', 3, 3, 1, 1, 0); P('wallpaint', 4, 3, 2, 1, 0); P('press', 0, 1, 1, 2, 1);
@@ -109,8 +109,8 @@ export function planSiheyuan(opt = {}) {
   P('bed', 14, my0 + 3, 2, 2, 3); P('chest', E, my0 + 2, 1, 1, 3); P('washstand', 12, my0, 1, 1, 0); P('press', 11, my1, 1, 1, 0);
   // behind: the kitchen (the stove, the water jar, the work table), the yard with the well, the latrine, the store
   P('stove', 1, N, 2, 1, 0); P('tun', 0, my1 + 1, 1, 1, 1); P('basket', 4, N, 1, 1, 0); P('table', 2, my1 + 1, 2, 1, 0); P('sack', 0, N, 1, 1, 0);
-  P('well', 8, N, 1, 1, 0); P('tub', 6, N, 1, 1, 0); P('closestool', 11, N, 1, 1, 3); P('bucket', 11, my1 + 1, 1, 1, 0);
-  P('sack', 12, N, 1, 1, 0); P('sack', 14, N, 1, 1, 0); P('chest', E, my1 + 2, 1, 1, 3); P('basket', 12, my1 + 2, 1, 1, 0);
+  P('well', 9, N, 1, 1, 0); P('tub', 7, N, 1, 1, 0); P('closestool', E, my1 + 1, 1, 1, 3);
+  P('sack', 13, N, 1, 1, 0); P('sack', 14, N, 1, 1, 0); P('basket', E, N, 1, 1, 0);
   const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: noStair(),
     windows: [...[2, 4, 11, 13].map((i) => ({ side: 'f', i, kind: 'win' })), { side: 'l', i: 7, kind: 'win' }, { side: 'r', i: 7, kind: 'win' }, { side: 'l', i: 15, kind: 'win' }, { side: 'r', i: 15, kind: 'win' }] };
   const names = { gatehall: 'Gate', guesthall: 'Guest hall', studyroom: 'Study', court: 'Court', wingroom: 'Wing room', mainhall: 'Main hall', masterbed: "Master's bedroom", bedroom: 'Bedroom',

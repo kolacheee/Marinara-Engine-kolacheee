@@ -72,7 +72,7 @@ export function planClinic(opt = {}) {
   Q('table', 3, 3, 2, 1, 0); Q('chair', 3, 2, 1, 1, 2); Q('chair', 4, 4, 1, 1, 0); Q('settle', 0, 1, 1, 2, 1); Q('worktop', 5, 7, 3, 1, 0); Q('cupboard', 8, 7, 1, 1, 0);
   Q('desk', 1, 9, 1, 1, 1); Q('chair', 2, 9, 1, 1, 3); Q('desk', 6, 9, 1, 1, 3); Q('chair', 5, 9, 1, 1, 1); Q('shelf', 0, 12, 1, 1, 1); Q('rack', 8, 12, 1, 1, 0);
   Q('bed', 0, 15, 2, 1, 1); Q('chest', 0, N, 1, 1, 1); Q('washstand', 7, 13, 1, 1, 2); Q('closestool', 9, N, 1, 1, 0); Q('shower', 7, 17, 1, 2, 0); Q('lift', cx0, N - 1, 1, 1, 1);
-  const f1 = { f: 1, rooms: [sr, crr, of1, oc, en1], doors: [door('v,10,3', 1, 0), door('v,10,10', 1, 2), door('v,10,15', 1, 3), door('v,7,15', 3, 4)], props: B.list, stair: stair(1), windows: [...winsF([2, 6]), { side: 'l', i: 3, kind: 'win' }, { side: 'l', i: 10, kind: 'win' }, { side: 'l', i: 16, kind: 'win' }] };
+  const f1 = { f: 1, rooms: [sr, crr, of1, oc, en1], doors: [door('v,10,3', 1, 0), door('v,10,10', 1, 2), door('v,10,15', 1, 3), door('v,7,15', 3, 4), door('v,10,14', 1, 4)], props: B.list, stair: stair(1), windows: [...winsF([2, 6]), { side: 'l', i: 3, kind: 'win' }, { side: 'l', i: 10, kind: 'win' }, { side: 'l', i: 16, kind: 'win' }] };
   const names = { ensuite: 'Shower room', reception: 'Reception', washroom: 'Washroom', corridor: 'Corridor', consult: 'Consulting room', exam: 'Examination room', pharmacy: 'Pharmacy', ward: 'Ward', treatment: 'Treatment room', staff: 'Staff room', office: 'Office', oncall: 'On-call room' };
   return plan({ kind: 'clinic', tier: 'civic', Wi, Di, floors: [f0, f1], names, site: { w: 8, d: 6, storeys: 2, front: 'street', doors: [{ side: 'f', at: 1 }], needs: [], open: [], rank: '1+' }, doorX: 3, posts: false, core: { kind: 'flight', cells: [[cx1, 11], [cx1, 12], [cx1, 13]] } });
 }
@@ -140,22 +140,25 @@ export function planChurchModern(opt = {}) {
 export function planPolice(opt = {}) {
   const W = opt.W || 6, D = opt.D || 6, Wi = 3 * W + 1, Di = 3 * D + 1, E = Wi - 1, N = Di - 1, lx = Math.floor(E / 2), cb = Math.max(10, lx + 1);
   const stair = flight([[0, 9], [0, 10], [0, 11]], [0, 8], [0, 12], 2);
-  const lob = R(0, 'frontoffice', 0, 0, lx, 4, { floor: 'hall' }), cus = R(1, 'custody', lx + 1, 0, E, 4, { floor: 'worn' }), cor = R(2, 'corridor', 0, 5, E, 6, { floor: 'worn' });
-  const sts = R(3, 'stairs', 0, 7, 1, N, { floor: 'worn' }), intv = R(4, 'interview', 2, 7, 5, 10, { floor: 'floor' }), wc = R(5, 'wc', 2, 11, 5, N, { floor: 'worn' }), duty = R(6, 'dutyoffice', 6, 7, cb - 1, N, { floor: 'floor' });
-  const ch = R(7, 'cellhall', cb, 7, E, N - 3, { floor: 'worn' }), rooms0 = [lob, cus, cor, sts, intv, wc, duty, ch];
-  const d0 = [door('h,2,0', -1, 0, { street: 1 }), door('h,3,0', -1, 0, { street: 1 }), door(`h,${E - 1},0`, -1, 1, { street: 1 }), door(`h,${lx - 1},5`, 0, 2), door(`h,${E - 1},5`, 1, 2),
-    door('h,1,7', 2, 3), door('h,3,7', 2, 4), door('v,2,12', 3, 5), door('h,7,7', 2, 6), door(`h,${cb + 1},7`, 2, 7)];
+  // QC r4: the public desk now runs the full width of the front office with a staff gate, a public WC opens off the lobby,
+  // custody opens straight into the cell block (the corridor reaches it only through a staff door), a lift by the stair
+  const lob = R(0, 'frontoffice', 2, 0, lx, 4, { floor: 'hall' }), cus = R(1, 'custody', lx + 1, 0, E, 4, { floor: 'worn' }), cor = R(2, 'corridor', 0, 5, cb - 1, 6, { floor: 'worn' });
+  const sts = R(3, 'stairs', 0, 7, 1, N, { floor: 'worn' }), wc = R(4, 'wc', 2, 7, 5, 9, { floor: 'worn' }), intv = R(5, 'interview', 2, 10, 5, N, { floor: 'floor' }), duty = R(6, 'dutyoffice', 6, 7, cb - 1, N, { floor: 'floor' });
+  const ch = R(7, 'cellhall', cb, 5, E, N - 3, { floor: 'worn' }), pwc = R(99, 'publicwc', 0, 0, 1, 4, { floor: 'worn' }), rooms0 = [lob, cus, cor, sts, wc, intv, duty, ch, pwc];
+  const d0 = [door('h,3,0', -1, 0, { street: 1 }), door('h,4,0', -1, 0, { street: 1 }), door(`h,${E - 1},0`, -1, 1, { street: 1 }), door('v,2,1', 0, 99), door(`h,${lx - 1},5`, 0, 2), door(`h,${E - 1},5`, 1, 7),
+    door('h,1,7', 2, 3), door('h,3,7', 2, 4), door('v,2,12', 3, 5), door('h,7,7', 2, 6), door(`v,${cb},6`, 2, 7)];
   const A = props(rooms0), P = A.P;
   // the cells: three cells wide each along the back, a bench-bed and a pan in each, a barred door onto the cell corridor
   let id = 8; for (let x = cb; x + 2 <= E; x += 3) { const x1 = x + 5 > E ? E : x + 2, c = R(id, 'cell', x, N - 2, x1, N, { floor: 'worn' }); rooms0.push(c); d0.push(door(`h,${x + 1},${N - 2}`, 7, id)); id++; }
   for (const c of rooms0.filter((q) => q.t === 'cell')) { P('pallet', c.x0 + 1, c.y1, 2, 1, 0); P('closestool', c.x0, c.y1, 1, 1, 0); }
   // the front office: benches for those waiting, the desk across the room with the officer behind it, notices
-  P('settle', 0, 1, 1, 2, 1); P('settle', lx, 1, 1, 2, 3); P('counter', lx - 4, 3, 3, 1, 0); P('chair', lx - 3, 4, 1, 1, 0); P('board', 2, 4, 2, 1, 0);
+  for (let x = 2; x <= lx - 2; x += 3) { const w = Math.min(3, lx - 1 - x); P('counter', x, 3, w, 1, 0); P('chair', x + Math.floor(w / 2), 4, 1, 1, 0); } P('parclose', lx, 3, 1, 1, 0);   // the gap at lx - 1 is the staff gate
+  P('settle', lx, 1, 1, 2, 3); P('board', 4, 2, 2, 1, 2); P('closestool', 0, 4, 1, 1, 0); P('washstand', 0, 2, 1, 1, 1);
   // custody: the high booking desk, the sergeant's seat, the property lockers, a bench to wait on
   P('counter', lx + 3, 2, 3, 1, 0); P('chair', lx + 4, 3, 1, 1, 0); P('wardrobe', E, 2, 1, 1, 3); P('wardrobe', E, 3, 1, 1, 3); P('settle', lx + 1, 1, 1, 2, 1);
   // interview room, WC, duty office (desks, the briefing board, the radio), the cell corridor (a desk for the gaoler)
-  P('table', 3, 9, 2, 1, 0, { plain: 1 }); P('chair', 3, 8, 1, 1, 2); P('chair', 4, 8, 1, 1, 2); P('chair', 3, 10, 1, 1, 0); P('chair', 4, 10, 1, 1, 0);
-  P('wcstall', 4, N - 1, 1, 2, 0); P('wcstall', 5, N - 1, 1, 2, 0); P('washstand', 2, N, 1, 1, 0);
+  P('table', 3, 13, 2, 1, 0, { plain: 1 }); P('chair', 3, 12, 1, 1, 2); P('chair', 4, 12, 1, 1, 2); P('chair', 3, 14, 1, 1, 0); P('chair', 4, 14, 1, 1, 0);
+  P('wcstall', 4, 8, 1, 2, 0); P('wcstall', 5, 8, 1, 2, 0); P('washstand', 2, 9, 1, 1, 0); P('lift', 1, N, 1, 1, 0);
   P('board', 7, N, 3, 1, 0); for (const y of [9, 12]) if (y + 1 < N) { P('desk', 7, y, 2, 1, 0); P('chair', 7, y + 1, 1, 1, 0); } P('shelf', cb - 1, 8, 1, 1, 3); P('sideboard', 6, N, 1, 1, 0);
   P('desk', E, 9, 1, 2, 3); P('chair', E - 1, 9, 1, 1, 1);
   const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: stair(0), windows: [...winsF([1, lx - 2, lx + 2, E - 3]), { side: 'l', i: 3, kind: 'win' }, { side: 'r', i: 3, kind: 'win' }, { side: 'b', i: 7, kind: 'win' }] };
@@ -165,71 +168,81 @@ export function planPolice(opt = {}) {
   const B = props(rooms1), Q = B.P;
   for (let x = 0; x + 1 <= lx - 2; x += 3) { Q('desk', x, 2, 2, 1, 0); Q('chair', x, 3, 1, 1, 0); } Q('board', 0, 4, 2, 1, 2); Q('shelf', lx, 1, 1, 1, 3);
   Q('desk', lx + 3, 2, 2, 1, 0); Q('chair', lx + 3, 1, 1, 1, 2); Q('chair', lx + 3, 3, 1, 1, 0); Q('chair', lx + 4, 3, 1, 1, 0); Q('shelf', E, 1, 1, 1, 3); Q('settle', E, 3, 1, 1, 3);
-  for (let y = 8; y <= N - 2; y++) Q('wardrobe', 5, y, 1, 1, 3); Q('settle', 3, 9, 1, 2, 1); Q('shower', 2, N, 1, 1, 0); Q('shower', 3, N, 1, 1, 0); Q('wcstall', 4, N, 1, 1, 0);
+  Q('lift', 1, N, 1, 1, 0); for (let y = 8; y <= N - 2; y++) Q('wardrobe', 5, y, 1, 1, 3); Q('settle', 3, 9, 1, 2, 1); Q('shower', 2, N, 1, 1, 0); Q('shower', 3, N, 1, 1, 0); Q('wcstall', 4, N, 1, 1, 0);
   Q('table', 7, 10, 2, 1, 0); Q('chair', 7, 9, 1, 1, 2); Q('chair', 8, 11, 1, 1, 0); Q('worktop', 6, N, 2, 1, 0); Q('cupboard', cb - 1, N, 1, 1, 0); Q('settle', cb - 1, 8, 1, 2, 3);
   for (let x = cb + 2; x <= E; x++) Q('rack', x, N, 1, 1, 0); Q('townchest', E, 8, 1, 1, 3); Q('armsrack', E, 10, 1, 2, 3); Q('desk', cb, 10, 1, 1, 1); Q('chair', cb + 1, 10, 1, 1, 3);
   const f1 = { f: 1, rooms: rooms1, doors: d1, props: B.list, stair: stair(1), windows: [...winsF([1, lx - 2, lx + 2, E - 3]), { side: 'l', i: 3, kind: 'win' }, { side: 'r', i: 3, kind: 'win' }, { side: 'b', i: 7, kind: 'win' }] };
   const names = { frontoffice: 'Front office', custody: 'Custody suite', corridor: 'Corridor', stairs: 'Stairs', interview: 'Interview room', wc: 'WC', dutyoffice: 'Duty office', cellhall: 'Cell block', cell: 'Cell',
     cid: "Detectives' office", chiefoffice: "Chief's office", lockers: 'Locker room', breakroom: 'Break room', evidence: 'Evidence store' };
-  return plan({ kind: 'police', tier: 'civic', Wi, Di, floors: [f0, f1], names, site: { w: W, d: D, storeys: 2, front: 'street', doors: [{ side: 'f', at: 0 }], needs: [], open: [], rank: '2+, one' }, doorX: 2, posts: false, core: { kind: 'flight', cells: [[0, 9], [0, 10], [0, 11]] } });
+  return plan({ kind: 'police', tier: 'civic', Wi, Di, floors: [f0, f1], names, site: { w: W, d: D, storeys: 2, front: 'street', doors: [{ side: 'f', at: 0 }], needs: [], open: [], rank: '2+, one' }, doorX: 3, posts: false, core: { kind: 'flight', cells: [[0, 9], [0, 10], [0, 11]] } });
 }
 
 // ---- a bank (22 x 19, the exchange's lot; QC layouts r3: modern towns kept a merchants' bourse with arcades round a court).
-// Ground: the banking hall with the tellers' counter across it, the tellers behind, then the manager's office, the vault
-// with its deposit boxes, the staff room, the stair and the WC off a corridor. Upstairs: the open office, the boardroom,
-// the archive, a kitchenette and the WC.
+// Ground: the banking hall, one room split by the tellers' counter (a staff gate at its end), the manager's office off the
+// customers' side, the vault behind its grille lobby off the staff side; behind, a staff corridor to the staff room, the
+// WC, the stair with the lift and the cash room. Upstairs: the open office, the boardroom, the records room, a kitchenette,
+// the WC and the archive (QC layouts r4: tellers walled off from their counter, the vault off a corridor customers used).
 export function planBank(opt = {}) {
-  const Wi = 22, Di = 19, E = Wi - 1, N = Di - 1, sx = 17;
-  const stair = flight([[sx, 13], [sx, 14], [sx, 15]], [sx, 12], [sx, 16], 2);
-  const hall = R(0, 'bankhall', 0, 0, E, 5, { floor: 'hall' }), tel = R(1, 'tellers', 0, 6, E, 8, { floor: 'floor' }), cor = R(2, 'corridor', 0, 9, E, 10, { floor: 'floor' });
-  const man = R(3, 'manager', 0, 11, 6, N, { floor: 'floor' }), vault = R(4, 'vault', 7, 11, 13, N, { floor: 'worn' }), stf = R(5, 'staffroom', 14, 11, 16, N, { floor: 'floor' }), sts = R(6, 'stairs', sx, 11, sx + 1, N, { floor: 'worn' }), wc = R(7, 'wc', 19, 11, E, N, { floor: 'worn' });
-  const rooms0 = [hall, tel, cor, man, vault, stf, sts, wc];
-  const d0 = [door('h,10,0', -1, 0, { street: 1 }), door('h,11,0', -1, 0, { street: 1 }), door(`h,${E - 1},6`, 0, 1), door(`h,${E - 2},9`, 1, 2), door('h,3,11', 2, 3), door('h,10,11', 2, 4), door('h,15,11', 2, 5), door(`h,${sx + 1},11`, 2, 6), door('h,20,11', 2, 7)];
+  const Wi = 22, Di = 19, E = Wi - 1, N = Di - 1, hx = 14, sx = 9, cy = 4;
+  const stair = flight([[sx, 12], [sx, 13], [sx, 14]], [sx, 11], [sx, 15], 2);
+  const hall = R(0, 'bankhall', 0, 0, hx, 7, { floor: 'hall' }), man = R(1, 'manager', hx + 1, 0, E, cy, { floor: 'floor' }), lob = R(2, 'vaultlobby', hx + 1, cy + 1, E, 7, { floor: 'worn' });
+  const vault = R(3, 'vault', hx + 1, 8, E, N, { floor: 'worn' }), cor = R(4, 'corridor', 0, 8, hx, 9, { floor: 'floor' });
+  const stf = R(5, 'staffroom', 0, 10, 5, N, { floor: 'floor' }), wc = R(6, 'wc', 6, 10, 8, N, { floor: 'worn' }), sts = R(7, 'stairs', sx, 10, sx + 1, N, { floor: 'worn' }), cash = R(8, 'cashroom', 11, 10, hx, N, { floor: 'worn' });
+  const rooms0 = [hall, man, lob, vault, cor, stf, wc, sts, cash];
+  const d0 = [door('h,6,0', -1, 0, { street: 1 }), door('h,7,0', -1, 0, { street: 1 }), door(`v,${hx + 1},2`, 0, 1), door(`v,${hx + 1},6`, 0, 2), door('h,18,8', 2, 3), door('h,2,8', 0, 4),
+    door('h,2,10', 4, 5), door('h,7,10', 4, 6), door(`h,${sx + 1},10`, 4, 7), door('h,12,10', 4, 8)];
   const A = props(rooms0), P = A.P;
-  // the hall: benches, writing desks, the counter in five bays with a teller behind each
-  P('settle', 0, 1, 1, 2, 1); P('settle', E, 1, 1, 2, 3); P('table', 5, 2, 2, 1, 0, { plain: 1 }); P('table', 14, 2, 2, 1, 0, { plain: 1 }); P('candlestand', 0, 4, 1, 1, 1);
-  for (const x of [2, 5, 8, 11, 14]) { P('counter', x, 5, 3, 1, 0); P('chair', x + 1, 6, 1, 1, 2); } P('shelf', 2, 8, 1, 1, 0); P('shelf', 8, 8, 1, 1, 0); P('townchest', 13, 8, 1, 1, 0); P('desk', 17, 8, 2, 1, 0);
-  // the manager's office, the vault (deposit boxes round the walls, the strongboxes, the viewing table), the staff room
-  P('desk', 2, 14, 2, 1, 0); P('chair', 2, 15, 1, 1, 0); P('chair', 2, 13, 1, 1, 2); P('chair', 3, 13, 1, 1, 2); P('shelf', 0, N, 1, 1, 0); P('shelf', 1, N, 1, 1, 0); P('settle', 6, 16, 1, 2, 3);
-  for (let y = 12; y <= N; y++) { P('rack', 7, y, 1, 1, 1); P('rack', 13, y, 1, 1, 3); } P('townchest', 9, N, 1, 1, 0); P('townchest', 11, N, 1, 1, 0); P('table', 9, 14, 3, 1, 0, { plain: 1 });
-  P('table', 14, 14, 2, 1, 0); P('chair', 14, 15, 1, 1, 0); P('chair', 15, 13, 1, 1, 2); P('worktop', 14, N, 2, 1, 0); P('cupboard', 16, N, 1, 1, 0);
-  P('wcstall', 19, N - 1, 1, 2, 0); P('wcstall', 20, N - 1, 1, 2, 0); P('washstand', E, 12, 1, 1, 3);
-  const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: stair(0), windows: winsF([2, 5, 8, 13, 16, 19]) };
-  const off = R(0, 'office', 0, 0, 13, 8, { floor: 'floor' }), brd = R(1, 'boardroom', 14, 0, E, 8, { floor: 'floor' }), cor1 = R(2, 'corridor', 0, 9, E, 10, { floor: 'floor' }), arc = R(3, 'archive', 0, 11, 13, N, { floor: 'worn' });
-  const sts1 = R(4, 'stairs', sx, 11, sx + 1, N, { floor: 'worn' }), kn = R(5, 'kitchenette', 14, 11, 16, N, { floor: 'worn' }), wc1 = R(6, 'wc', 19, 11, E, N, { floor: 'worn' });
-  const rooms1 = [off, brd, cor1, arc, sts1, kn, wc1], d1 = [door('h,6,9', 0, 2), door('h,17,9', 1, 2), door('h,6,11', 2, 3), door(`h,${sx + 1},11`, 2, 4), door('h,15,11', 2, 5), door('h,20,11', 2, 6)];
+  // the hall: benches and writing tables on the customers' side; the counter in four bays across the room, the staff gate at its end, a teller behind each bay
+  P('settle', 0, 1, 1, 2, 1); P('table', 3, 1, 2, 1, 0, { plain: 1 }); P('table', 10, 1, 2, 1, 0, { plain: 1 }); P('candlestand', hx, 0, 1, 1, 3);
+  for (const x of [0, 3, 6, 9]) { P('counter', x, cy, 3, 1, 0); P('chair', x + 1, cy + 1, 1, 1, 0); } P('parclose', 13, cy, 2, 1, 0);   // the gap at x 12 is the staff gate
+  P('shelf', 0, 7, 1, 1, 0); P('townchest', 5, 7, 1, 1, 0); P('desk', 12, 7, 2, 1, 0); P('chair', 13, 6, 1, 1, 2); P('shelf', hx, 7, 1, 1, 3);
+  // the manager's office (a desk facing the door, two chairs for customers); the grille lobby with its viewing table; the vault
+  P('desk', 17, 2, 2, 1, 0); P('chair', 17, 1, 1, 1, 2); P('chair', 17, 3, 1, 1, 0); P('chair', 18, 3, 1, 1, 0); P('shelf', E, 1, 1, 1, 3); P('shelf', E, 3, 1, 1, 3);
+  P('table', 19, 6, 2, 1, 0, { plain: 1 }); P('chair', 20, 5, 1, 1, 2); P('parclose', 16, 7, 2, 1, 0);
+  for (let y = 9; y <= N; y++) { P('rack', hx + 1, y, 1, 1, 1); P('rack', E, y, 1, 1, 3); } P('townchest', 17, N, 1, 1, 0); P('townchest', 19, N, 1, 1, 0);
+  // staff room, WC, the lift beside the stair, the cash room
+  P('table', 2, 13, 2, 1, 0, { plain: 1 }); P('chair', 2, 12, 1, 1, 2); P('chair', 3, 14, 1, 1, 0); P('worktop', 0, N, 2, 1, 0); P('cupboard', 2, N, 1, 1, 0); P('stove', 3, N, 1, 1, 0); P('settle', 5, 12, 1, 2, 3);
+  P('wcstall', 6, N - 1, 1, 2, 0); P('wcstall', 7, N - 1, 1, 2, 0); P('washstand', 8, 11, 1, 1, 3); P('lift', sx + 1, N, 1, 1, 0);
+  P('townchest', 11, N, 1, 1, 0); P('townchest', hx, N, 1, 1, 0); P('table', 12, 13, 2, 1, 0, { plain: 1 }); P('chair', 12, 14, 1, 1, 2); P('shelf', hx, 11, 1, 1, 3);
+  const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: stair(0), windows: winsF([2, 5, 9, 12, 16, 19]) };
+  const off = R(0, 'office', 0, 0, hx, 7, { floor: 'floor' }), brd = R(1, 'boardroom', hx + 1, 0, E, 7, { floor: 'floor' }), rec = R(2, 'records', hx + 1, 8, E, N, { floor: 'worn' }), cor1 = R(3, 'corridor', 0, 8, hx, 9, { floor: 'floor' });
+  const kn = R(4, 'kitchenette', 0, 10, 5, N, { floor: 'worn' }), wc1 = R(5, 'wc', 6, 10, 8, N, { floor: 'worn' }), sts1 = R(6, 'stairs', sx, 10, sx + 1, N, { floor: 'worn' }), arc = R(7, 'archive', 11, 10, hx, N, { floor: 'worn' });
+  const rooms1 = [off, brd, rec, cor1, kn, wc1, sts1, arc], d1 = [door('h,6,8', 0, 3), door(`v,${hx + 1},3`, 0, 1), door(`v,${hx + 1},9`, 3, 2), door('h,2,10', 3, 4), door('h,7,10', 3, 5), door(`h,${sx + 1},10`, 3, 6), door('h,12,10', 3, 7)];
   const B = props(rooms1), Q = B.P;
   for (const y of [2, 5]) for (const x of [1, 4, 8, 11]) { Q('desk', x, y, 2, 1, 0); Q('chair', x, y + 1, 1, 1, 0); }
-  Q('longtable', 16, 2, 3, 4, 0, { nochair: 1 }); for (const y of [2, 3, 4, 5]) { Q('chair', 15, y, 1, 1, 1); Q('chair', 19, y, 1, 1, 3); } Q('board', E, 2, 1, 3, 3); Q('sideboard', 14, 7, 2, 1, 0);
-  for (const x of [1, 4, 8, 11]) for (let y = 13; y <= N - 1; y++) Q('rack', x, y, 1, 1, 1);
-  Q('worktop', 14, N, 2, 1, 0); Q('cupboard', 16, N, 1, 1, 0); Q('table', 15, 14, 1, 1, 0); Q('chair', 15, 15, 1, 1, 0);
-  Q('wcstall', 19, N - 1, 1, 2, 0); Q('wcstall', 20, N - 1, 1, 2, 0); Q('washstand', E, 12, 1, 1, 3);
-  const f1 = { f: 1, rooms: rooms1, doors: d1, props: B.list, stair: stair(1), windows: winsF([2, 5, 8, 13, 16, 19]) };
-  const names = { bankhall: 'Banking hall', tellers: "Tellers' counter", corridor: 'Corridor', manager: "Manager's office", vault: 'Vault', staffroom: 'Staff room', stairs: 'Stairs', wc: 'WC',
-    office: 'Office', boardroom: 'Boardroom', archive: 'Archive', kitchenette: 'Kitchenette' };
-  return plan({ kind: 'bank', tier: 'civic', Wi, Di, floors: [f0, f1], names, site: { w: 7, d: 6, storeys: 2, front: 'street', doors: [{ side: 'f', at: 3 }], needs: [], open: [], rank: '2+' }, doorX: 10, posts: false, core: { kind: 'flight', cells: [[sx, 13], [sx, 14], [sx, 15]] } });
+  Q('longtable', 17, 2, 3, 4, 0, { nochair: 1 }); for (const y of [2, 3, 4, 5]) { Q('chair', 16, y, 1, 1, 1); Q('chair', 20, y, 1, 1, 3); } Q('board', 17, 7, 3, 1, 0); Q('shelf', hx + 1, 7, 1, 1, 0);
+  for (const x of [17, 19]) for (let y = 10; y <= N - 1; y++) Q('rack', x, y, 1, 1, 1);
+  Q('worktop', 0, N, 2, 1, 0); Q('cupboard', 2, N, 1, 1, 0); Q('table', 2, 13, 1, 1, 0, { plain: 1 }); Q('chair', 2, 14, 1, 1, 0);
+  Q('wcstall', 6, N - 1, 1, 2, 0); Q('wcstall', 7, N - 1, 1, 2, 0); Q('washstand', 8, 11, 1, 1, 3); Q('lift', sx + 1, N, 1, 1, 0);
+  for (const y of [12, 14, 16]) Q('rack', 11, y, 1, 1, 1); Q('rack', hx, 12, 1, 1, 3); Q('rack', hx, 14, 1, 1, 3);
+  const f1 = { f: 1, rooms: rooms1, doors: d1, props: B.list, stair: stair(1), windows: winsF([2, 5, 9, 12, 16, 19]) };
+  const names = { bankhall: 'Banking hall', manager: "Manager's office", vaultlobby: 'Vault lobby', vault: 'Vault', corridor: 'Staff corridor', staffroom: 'Staff room', wc: 'WC', stairs: 'Stairs', cashroom: 'Cash room',
+    office: 'Office', boardroom: 'Boardroom', records: 'Records', kitchenette: 'Kitchenette', archive: 'Archive' };
+  return plan({ kind: 'bank', tier: 'civic', Wi, Di, floors: [f0, f1], names, site: { w: 7, d: 6, storeys: 2, front: 'street', doors: [{ side: 'f', at: 2 }], needs: [], open: [], rank: '2+' }, doorX: 6, posts: false, core: { kind: 'flight', cells: [[sx, 12], [sx, 13], [sx, 14]] } });
 }
 
-// ---- public baths / a spa (13 x 10, the bathhouse's lot; QC layouts r3: open wooden tubs in a modern town). Reception,
-// the changing room (lockers, showers, a WC) with the stair, the pool hall, the sauna, the plant room; upstairs a quiet
-// lounge and two treatment rooms.
+// ---- public baths / a spa (13 x 10, the bathhouse's lot; QC layouts r3: open wooden tubs in a modern town). Reception in
+// the middle with the stair, a changing room either side of it (lockers, a bench, a shower), each opening onto the pool hall
+// behind (QC r4: reception led straight to the pool, one shared changing room held the stair); the sauna and the plant room
+// at the pool hall's ends. Upstairs the relaxation lounge and two treatment rooms.
 export function planSpa(opt = {}) {
-  const Wi = 13, Di = 10, E = Wi - 1, N = Di - 1, stair = flight([[0, 6], [0, 7], [0, 8]], [0, 5], [0, 9], 2);
-  const rec = R(0, 'reception', 0, 0, 3, 4, { floor: 'hall' }), chg = R(1, 'changing', 0, 5, 3, N, { floor: 'worn' }), pool = R(2, 'poolhall', 4, 0, E, 5, { floor: 'worn' }), sau = R(3, 'sauna', 4, 6, 7, N, { floor: 'boards' }), plant = R(4, 'plant', 8, 6, E, N, { floor: 'worn' });
-  const rooms0 = [rec, chg, pool, sau, plant], d0 = [door('h,1,0', -1, 0, { street: 1 }), door('h,2,5', 0, 1), door('v,4,7', 1, 3), door('v,4,2', 0, 2), door('h,5,6', 2, 3), door('h,10,6', 2, 4)];
+  const Wi = 13, Di = 10, E = Wi - 1, N = Di - 1, sx = 8, stair = flight([[sx, 1], [sx, 2], [sx, 3]], [sx, 0], [sx, 4], 2);
+  const ca = R(0, 'changing', 0, 0, 3, 4, { floor: 'worn' }), rec = R(1, 'reception', 4, 0, sx, 4, { floor: 'hall' }), cb = R(2, 'changing', sx + 1, 0, E, 4, { floor: 'worn' });
+  const pool = R(3, 'poolhall', 2, 5, E - 2, N, { floor: 'worn' }), sau = R(4, 'sauna', 0, 5, 1, N, { floor: 'boards' }), plant = R(5, 'plant', E - 1, 5, E, N, { floor: 'worn' });
+  const rooms0 = [ca, rec, cb, pool, sau, plant], d0 = [door('h,6,0', -1, 1, { street: 1 }), door('v,4,2', 1, 0), door(`v,${sx + 1},4`, 1, 2), door('h,3,5', 0, 3), door(`h,${sx + 1},5`, 2, 3), door('v,2,7', 3, 4), door(`v,${E - 1},7`, 3, 5)];
   const A = props(rooms0), P = A.P;
-  P('counter', 0, 3, 2, 1, 0); P('chair', 0, 4, 1, 1, 0); P('settle', 0, 1, 1, 2, 1); P('shelf', 3, 4, 1, 1, 3);
-  P('wardrobe', 3, 6, 1, 1, 3); P('wardrobe', 3, 8, 1, 1, 3); P('shower', 1, N, 1, 1, 0); P('wcstall', 2, N - 1, 1, 2, 0); P('settle', 2, 6, 1, 1, 0);
-  P('pool', 6, 1, 5, 3, 0); P('settle', E, 1, 1, 2, 3); P('settle', E, 4, 1, 1, 3); P('shower', 4, 0, 1, 1, 0); P('candlestand', 4, 5, 1, 1, 0);
-  P('saunabench', 5, N, 3, 1, 0); P('copper', 10, N - 1, 2, 2, 0); P('rack', 8, N, 1, 1, 0); P('shelf', E, 7, 1, 1, 3);
-  const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: stair(0), windows: [{ side: 'f', i: 2, kind: 'win' }, { side: 'f', i: 6, kind: 'win' }, { side: 'f', i: 9, kind: 'win' }, { side: 'r', i: 2, kind: 'win' }] };
-  const lng = R(0, 'lounge', 0, 0, 6, N, { floor: 'floor' }), t1 = R(1, 'treatment', 7, 0, E, 4, { floor: 'floor' }), t2 = R(2, 'treatment', 7, 5, E, N, { floor: 'floor' });
+  for (const y of [1, 2]) { P('wardrobe', 0, y, 1, 1, 1); P('wardrobe', E, y, 1, 1, 3); } P('settle', 2, 1, 1, 1, 0); P('settle', E - 2, 1, 1, 1, 0); P('washstand', 0, 3, 1, 1, 1); P('shower', 0, 4, 1, 1, 0); P('washstand', E, 3, 1, 1, 3); P('shower', E, 4, 1, 1, 0);
+  P('counter', 5, 3, 2, 1, 0); P('chair', 5, 4, 1, 1, 0); P('candlestand', 4, 0, 1, 1, 1); P('shelf', 7, 4, 1, 1, 0);
+  P('pool', 4, 6, 5, 3, 0); P('lounger', 3, 8, 1, 2, 1); P('lounger', E - 3, 8, 1, 2, 3); P('candlestand', 2, 5, 1, 1, 1);
+  P('saunabench', 0, N, 2, 1, 0); P('copper', E - 1, N - 1, 2, 2, 0); P('rack', E, 5, 1, 1, 3);
+  const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: stair(0), windows: [{ side: 'f', i: 2, kind: 'win' }, { side: 'f', i: 10, kind: 'win' }, { side: 'b', i: 6, kind: 'win' }, { side: 'b', i: 4, kind: 'win' }] };
+  const lng = R(0, 'lounge', 0, 0, sx, N, { floor: 'floor' }), t1 = R(1, 'treatment', sx + 1, 0, E, 4, { floor: 'floor' }), t2 = R(2, 'treatment', sx + 1, 5, E, N, { floor: 'floor' });
   const B = props([lng, t1, t2]), Q = B.P;
-  Q('settle', 2, 2, 2, 1, 0); Q('settle', 2, 5, 2, 1, 2); Q('table', 2, 3, 2, 1, 0); Q('candlestand', 5, 1, 1, 1, 0); Q('shelf', 6, N, 1, 1, 0); Q('settle', 3, N, 2, 1, 0);
-  for (const y0 of [0, 5]) { Q('table', 9, y0 + 2, 2, 1, 0, { plain: 1 }); Q('stool', 11, y0 + 1, 1, 1, 0); Q('shelf', E, y0 + 3, 1, 1, 3); Q('washstand', 8, y0 + (y0 ? 4 : 1), 1, 1, 0); }
-  const f1 = { f: 1, rooms: [lng, t1, t2], doors: [door('v,7,2', 0, 1), door('v,7,7', 0, 2)], props: B.list, stair: stair(1), windows: [{ side: 'f', i: 2, kind: 'win' }, { side: 'f', i: 9, kind: 'win' }, { side: 'l', i: 4, kind: 'win' }, { side: 'r', i: 7, kind: 'win' }] };
+  Q('lounger', 0, 2, 1, 2, 1); Q('lounger', 0, 5, 1, 2, 1); Q('table', 2, 4, 1, 1, 0, { plain: 1 }); Q('settle', 2, N, 3, 1, 0); Q('shelf', 6, N, 1, 1, 0); Q('candlestand', 5, 1, 1, 1, 0); Q('lounger', 6, 6, 1, 2, 3);
+  for (const y0 of [0, 5]) { Q('massagebed', 10, y0 + 1, 1, 3, 0); Q('stool', E, y0 + 2, 1, 1, 3); Q('shelf', E, y0 + (y0 ? 4 : 3), 1, 1, 3); Q('washstand', sx + 1, y0 + (y0 ? 4 : 3), 1, 1, 1); }
+  const f1 = { f: 1, rooms: [lng, t1, t2], doors: [door(`v,${sx + 1},1`, 0, 1), door(`v,${sx + 1},7`, 0, 2)], props: B.list, stair: stair(1), windows: [{ side: 'f', i: 2, kind: 'win' }, { side: 'f', i: 10, kind: 'win' }, { side: 'l', i: 4, kind: 'win' }, { side: 'r', i: 7, kind: 'win' }] };
   const names = { reception: 'Reception', changing: 'Changing room', poolhall: 'Pool', sauna: 'Sauna', plant: 'Plant room', lounge: 'Relaxation lounge', treatment: 'Treatment room' };
-  return plan({ kind: 'spa', tier: 'works', Wi, Di, floors: [f0, f1], names, site: { w: 4, d: 3, storeys: 2, front: 'street', doors: [{ side: 'f', at: 0 }], needs: [], open: [], rank: '2+' }, doorX: 1, posts: false, core: { kind: 'flight', cells: [[0, 6], [0, 7], [0, 8]] } });
+  return plan({ kind: 'spa', tier: 'works', Wi, Di, floors: [f0, f1], names, site: { w: 4, d: 3, storeys: 2, front: 'street', doors: [{ side: 'f', at: 2 }], needs: [], open: [], rank: '2+' }, doorX: 6, posts: false, core: { kind: 'flight', cells: [[sx, 1], [sx, 2], [sx, 3]] } });
 }
 
 // ---- a block of flats (on the tower house's lot, its size and its four storeys; QC layouts r3: modern towns kept a
@@ -243,18 +256,25 @@ export function planApartments(opt = {}) {
   for (let f = 0; f < storeys; f++) { const rooms = [], doors = [], hall = R(0, 'stairhall', h0, 0, h1, N, { floor: f ? 'floor' : 'hall' }); rooms.push(hall); let id = 1;
     const A = props(rooms), P = A.P;   // rooms are pushed into the same array, so props see them
     if (!f) doors.push(door(`h,${sx},0`, -1, 0, { street: 1 }));
-    const flat = (fx0, fx1, s) => { const inner = s > 0 ? fx1 : fx0, hx = s > 0 ? fx1 + 1 : fx0, o = (dx) => (s > 0 ? fx0 + dx : fx1 - dx);
-      const Pf = (t, dx, y, w, h, rot, more) => P(t, s > 0 ? fx0 + dx : fx1 - dx - (w - 1), y, w, h, rot === 1 ? (s > 0 ? 1 : 3) : rot === 3 ? (s > 0 ? 3 : 1) : rot, more);
-      const liv = R(id++, 'living', fx0, 0, fx1, ly, { floor: 'floor' }), bed = R(id++, 'bedroom', fx0, ly + 1, fx1, by, { floor: 'floor' });
-      const bx0 = s > 0 ? fx0 : fx1 - 2, bx1 = s > 0 ? fx0 + 2 : fx1, bath = R(id++, 'bathroom', bx0, by + 1, bx1, N, { floor: 'worn' }), b2 = R(id++, 'bedroom', s > 0 ? fx0 + 3 : fx0, by + 1, s > 0 ? fx1 : fx1 - 3, N, { floor: 'floor' });
-      rooms.push(liv, bed, bath, b2); doors.push(door(`v,${hx},${ly - 1}`, 0, liv.id), door(`h,${o(4)},${ly + 1}`, liv.id, bed.id), door(`h,${o(1)},${by + 1}`, bed.id, bath.id), door(`h,${o(4)},${by + 1}`, bed.id, b2.id));
-      Pf('sideboard', 0, 2, 1, 2, 1); Pf('settle', 3, 2, 1, 2, 3); Pf('table', 2, 5, 1, 1, 0, { plain: 1 }); Pf('worktop', 0, ly, 3, 1, 0); Pf('cupboard', 3, ly, 1, 1, 0); Pf('candlestand', 0, 1, 1, 1, 1);
-      Pf('bed', 0, ly + 2, 2, 2, 1); Pf('wardrobe', 5, ly + 2, 1, 1, 3); Pf('chest', 0, by, 1, 1, 1);
-      Pf('bathtub', 0, N, 2, 1, 0); Pf('closestool', 2, N, 1, 1, 0); Pf('washstand', 0, by + 1, 1, 1, 1);
-      Pf('bed', 3, N, 2, 1, 0); Pf('desk', 5, by + 1, 1, 1, 3); void inner; };
+    // a flat (QC r4: the bathroom and the small bedroom opened only off the main bedroom; no cooker; no chairs at the table):
+    // its own hall down the side next to the stair hall, the living room and kitchen in front, the bedroom, the bathroom and
+    // the small bedroom behind, each off the flat's hall
+    const flat = (fx0, fx1, s) => { const w = fx1 - fx0 + 1, hx = s > 0 ? fx1 + 1 : fx0, o = (dx) => (s > 0 ? fx0 + dx : fx1 - dx), ix = o(w - 1);
+      const Pf = (t, dx, y, ww, h, rot, more) => P(t, s > 0 ? fx0 + dx : fx1 - dx - (ww - 1), y, ww, h, rot === 1 ? (s > 0 ? 1 : 3) : rot === 3 ? (s > 0 ? 3 : 1) : rot, more);
+      const ox0 = s > 0 ? fx0 : fx0 + 1, ox1 = s > 0 ? fx1 - 1 : fx1;
+      const liv = R(id++, 'living', fx0, 0, fx1, ly, { floor: 'floor' }), fh = R(id++, 'flathall', ix, ly + 1, ix, N, { floor: 'floor' });
+      const bed = R(id++, 'bedroom', ox0, ly + 1, ox1, ly + 3, { floor: 'floor' }), bath = R(id++, 'bathroom', ox0, ly + 4, ox1, ly + 5, { floor: 'worn' }), b2 = R(id++, 'bedroom', ox0, ly + 6, ox1, N, { floor: 'floor' });
+      rooms.push(liv, fh, bed, bath, b2); const iv = s > 0 ? ix : ix + 1;
+      doors.push(door(`v,${hx},${ly + 2}`, 0, fh.id), door(`h,${ix},${ly + 1}`, fh.id, liv.id), door(`v,${iv},${ly + 2}`, fh.id, bed.id), door(`v,${iv},${ly + 4}`, fh.id, bath.id), door(`v,${iv},${ly + 7}`, fh.id, b2.id));
+      Pf('sideboard', 0, 1, 1, 2, 1); Pf('settle', 3, 1, 1, 2, 3); Pf('table', 1, 4, 2, 1, 0, { plain: 1 }); for (const dx of [1, 2]) { Pf('chair', dx, 3, 1, 1, 2); Pf('chair', dx, 5, 1, 1, 0); }
+      Pf('worktop', 0, ly, 3, 1, 0); Pf('stove', 3, ly, 1, 1, 0); Pf('cupboard', 4, ly, 1, 1, 0); Pf('candlestand', 0, 0, 1, 1, 1); Pf('rack', w - 1, N, 1, 1, 0);
+      Pf('bed', 0, ly + 1, 2, 2, 1); Pf('wardrobe', w - 2, ly + 1, 1, 1, 3); Pf('chest', 0, ly + 3, 1, 1, 1);
+      Pf('bathtub', 0, ly + 5, 2, 1, 0); Pf('closestool', 2, ly + 5, 1, 1, 0); Pf('washstand', 0, ly + 4, 1, 1, 1);
+      Pf('bed', 0, N, 2, 1, 0); Pf('desk', 2, ly + 6, 1, 1, 0); Pf('chair', 2, ly + 7, 1, 1, 2); };
     if (f) flat(0, h0 - 1, 1);
     else { const bk = R(id++, 'bikestore', 0, 0, h0 - 1, ly, { floor: 'worn' }), bn = R(id++, 'binstore', 0, ly + 1, h0 - 1, N, { floor: 'worn' }); rooms.push(bk, bn); doors.push(door(`v,${h0},3`, 0, bk.id), door(`v,${h0},${ly + 3}`, 0, bn.id));
       for (let y = 1; y <= ly - 1; y += 2) P('rack', 0, y, 1, 1, 1); for (let y = ly + 2; y <= N; y += 2) P('crate', 0, y, 1, 1, 1); P('shelf', h1, 1, 1, 1, 3); P('candlestand', h0, 1, 1, 1, 1); }
+    P('lift', h1, N, 1, 1, 0);
     flat(h1 + 1, E, -1);
     floors.push({ f, rooms, doors, props: A.list, stair: stair(f), windows: [...winsF([2, E - 2]), { side: 'l', i: 3, kind: 'win' }, { side: 'r', i: 3, kind: 'win' }, { side: 'l', i: N - 3, kind: 'win' }, { side: 'r', i: N - 3, kind: 'win' }] }); }
   const names = { stairhall: 'Stair hall', living: 'Living room', bedroom: 'Bedroom', bathroom: 'Bathroom', bikestore: 'Bike store', binstore: 'Bin store' };
@@ -272,10 +292,10 @@ export function planSheltered(opt = {}) {
     rooms.push(bs, kn, sh); doors.push(door(`h,${x0 + 2},0`, -1, bs.id, { street: 1 }), door(`h,${x0 + 1},4`, bs.id, kn.id), door(`v,${x0 + 3},5`, kn.id, sh.id), door(`h,${x0 + 2},${g0}`, kn.id, 1)); }
   const A = props(rooms), P = A.P;
   P('table', 1, 4, 2, 1, 0, { plain: 1 }); for (const x of [1, 2]) { P('chair', x, 3, 1, 1, 2); P('chair', x, 5, 1, 1, 0); } P('settle', 4, 4, 1, 2, 3); P('sideboard', 0, 1, 1, 1, 1); P('settle', 3, 1, 1, 1, 3);
-  P('worktop', 0, N, 2, 1, 0); P('cupboard', 2, N, 1, 1, 0); P('board', 3, N, 1, 1, 0);
+  P('worktop', 0, N, 2, 1, 0); P('cupboard', 2, N, 1, 1, 0); P('board', 3, N, 1, 1, 0); P('stove', 4, N, 1, 1, 0);
   for (let k = 0; k < n; k++) { const x0 = 5 + k * cw;
     P('settle', x0, 1, 1, 2, 1); P('bed', x0 + 3, 2, 2, 1, 3); P('chest', x0 + 4, 1, 1, 1, 3); P('sideboard', x0 + 2, 3, 1, 1, 0);
-    P('worktop', x0, g0 - 1, 2, 1, 0); P('cupboard', x0, 4, 1, 1, 1); P('shower', x0 + 4, 4, 1, 1, 3); P('closestool', x0 + 4, g0 - 1, 1, 1, 3); P('washstand', x0 + 3, g0 - 1, 1, 1, 0); }
+    P('worktop', x0, g0 - 1, 2, 1, 0); P('cupboard', x0, 4, 1, 1, 1); P('stove', x0, 5, 1, 1, 1); P('shower', x0 + 4, 4, 1, 1, 3); P('closestool', x0 + 4, g0 - 1, 1, 1, 3); P('washstand', x0 + 3, g0 - 1, 1, 1, 0); }
   for (const x of [8, 18]) P('settle', x, N, 2, 1, 0); P('candlestand', 13, N, 1, 1, 0);
   const win = [{ side: 'f', i: 0, kind: 'win' }, { side: 'l', i: 4, kind: 'win' }]; for (let k = 0; k < n; k++) win.push({ side: 'f', i: 5 + k * cw + 4, kind: 'win' }); for (let x = 7; x <= E; x += 6) win.push({ side: 'b', i: x, kind: 'win' });
   const f0 = { f: 0, rooms, doors, props: A.list, stair: noStair(), windows: win };

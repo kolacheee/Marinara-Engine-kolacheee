@@ -74,7 +74,7 @@ export function worksC(name, K) {
       box(.5, .05, .24, steel(), 0, .55, .28, g); for (const sx of [-1, 1]) box(.03, .55, .03, steel(), sx * .22, .27, .28, g);
       for (let i = 0; i < 5; i++) { const x = -.2 + i * .1; cyl(.03, .03, .08 + (i % 2) * .05, pl(0xf2ece0), x, .62 + (i % 2) * .025, .28, g, 8); if (space || cyber) box(.02, .03, .02, glowM(0xffc060, 2.4), x, .68 + (i % 2) * .05, .28, g); else flame(g, x, .69 + (i % 2) * .05, .28, .22); }
       lampAt(g, 0, .75, .28); return g; },
-    wallpaint: (w, d) => { const g = new THREE.Group(), W = Math.min(w * .9, 3), z = -(d || 1) / 2 + .04;   // a mural on the wall (modern, salvage) or a wall screen of light (cyber, station)
+    wallpaint: (w, d) => { const g = new THREE.Group(), W = Math.min(w * .9, 3), z = -(d || 1) / 2 + .14;   // a mural on the wall (modern, salvage) or a wall screen of light (cyber, station)
       const s = (cyber || space) && scr(W, 1.6); if (s) { box(W + .08, 1.68, .04, black, 0, 1.7, z, g); s.position.set(0, 1.7, z + .025); g.add(s); return g; }
       box(W + .1, 1.7, .03, scrap ? steel() : wd(), 0, 1.7, z, g); const cs = scrap ? [0x8a6a3a, 0x5a7a6a, 0xa84a2a, 0xc8b070, 0x4a5a6a] : [0x4a7ab0, 0xe8c060, 0xd86a4a, 0x6aaa7a, 0xf2ece0];
       for (let i = 0; i < 9; i++) { const c = cs[i % cs.length], bw = W * (.18 + (i * 37 % 5) * .05), bh = .3 + (i * 53 % 4) * .14; box(bw, bh, .02, pl(c, { rough: .95 }), -W * .38 + (i * 71 % 9) / 9 * W * .76, 1.15 + (i * 29 % 7) / 7 * 1.1, z + .02 + i * .001, g); }
@@ -107,7 +107,7 @@ export function worksC(name, K) {
       box(W, .9, .06, scrap ? M.fence : fr, 0, .45, 0, g); if (scrap) box(W, 1.3, .03, M.fence, 0, 1.55, 0, g); else box(W, 1.3, .02, pl(0xc8dcea, { transparent: true, opacity: .3, rough: .1 }), 0, 1.55, 0, g);
       for (const sx of [-1, 1]) box(.06, 2.3, .08, fr, sx * (W / 2 - .03), 1.15, 0, g); box(.04, 1.3, .06, fr, 0, 1.55, 0, g); box(W, .08, .08, fr, 0, 2.24, 0, g); box(W, .06, .08, fr, 0, .92, 0, g);
       if (cyber || space) bar(g, W, 0, 2.2, .05); return g; },
-    hanging: (w, d) => { const g = new THREE.Group(), z = -d * .44, W = Math.min(w * .9, 4);   // banners behind the top table, or a wall screen
+    hanging: (w, d) => { const g = new THREE.Group(), z = -d / 2 + .16, W = Math.min(w * .9, 4);   // clear of the outer wall's depth (QC r4: sunk into it)   // banners behind the top table, or a wall screen
       const s = (cyber || space) && scr(W * .7, 1.2); if (s) { box(W * .7 + .08, 1.28, .04, black, 0, 1.9, z, g); s.position.set(0, 1.9, z + .03); g.add(s); return g; }
       const n = Math.max(2, Math.round(W / 1.1)); for (let i = 0; i < n; i++) { const x = -W / 2 + (i + .5) * W / n; box(.04, .04, .6, steel(), x, 2.6, z + .3, g); box(.7, 1.5, .02, fab(i + 1), x, 1.85, z + .05, g); box(.5, .5, .01, pl(0xe8e0c8, { rough: .9 }), x, 1.95, z + .065, g); }
       return g; },
@@ -434,7 +434,7 @@ export function worksE(K) {
       box(.5, .7, .04, dk2, 0, 1.31, -.26, g); for (const sx of [-1, 1]) { box(.04, .7, .36, red, sx * .25, 1.31, -.1, g); const dr = box(.2, .6, .02, red, sx * .37, 1.3, .14, g); dr.rotation.y = sx * -.9; } box(.58, .05, .4, red, 0, 1.67, -.1, g);
       const rf = box(.7, .05, .48, dk(), 0, 1.72, -.1, g); for (const sx of [-1, 1]) { const t = box(.12, .04, .48, dk(), sx * .36, 1.76, -.1, g); t.rotation.z = sx * .4; }
       figure(g, .38, 0, .98, -.12); incense(g, 0, .96, .14, .7); lampAt(g, 0, 1.1, .12); return g; },
-    wallpaint: (w, d) => { const g = new THREE.Group(), n = Math.max(1, Math.min(3, Math.round(w / 1.2))), z = -(d || 1) / 2 + .05;   // hanging scrolls: calligraphy, and an ink landscape in the middle
+    wallpaint: (w, d) => { const g = new THREE.Group(), n = Math.max(1, Math.min(3, Math.round(w / 1.2))), z = -(d || 1) / 2 + .15;   // hanging scrolls: calligraphy, and an ink landscape in the middle
       for (let i = 0; i < n; i++) { const x = -w * .35 + (i + .5) * w * .7 / n; if (i === Math.floor(n / 2) && n > 1 || n === 1) { box(.68, .04, .04, dk(), x, 2.47, z, g); box(.7, .05, .05, dk(), x, .93, z, g); box(.6, 1.5, .01, paper(), x, 1.7, z, g);
           for (const [mx, mh, mw] of [[-.12, .5, .22], [.08, .7, .26], [.2, .35, .16]]) { const mt = new THREE.Mesh(new THREE.ConeGeometry(mw, mh, 4), pl(0x5a6058, { rough: 1 })); mt.scale.z = .03; mt.position.set(x + mx, 1.35 + mh / 2, z + .012); g.add(mt); } continue; }
         scroll(g, x, 1.7, z, .5, 1.4, i); } return g; },
@@ -458,7 +458,7 @@ export function worksE(K) {
         box(W / n - .03, 1.8, .04, paper(), 0, 1.0, 0, gp); box(W / n, .06, .06, lac(), 0, 1.92, 0, gp); box(W / n, .06, .06, lac(), 0, .08, 0, gp); for (const sx of [-1, 1]) box(.04, 1.9, .06, lac(), sx * (W / n / 2 - .02), .97, 0, gp);
         const mt = new THREE.Mesh(new THREE.ConeGeometry(W / n * .32, .6, 4), pl(0x5a6a5a, { rough: 1 })); mt.scale.z = .05; mt.position.set(0, 1.15, .025); gp.add(mt); }
       return g; },
-    hanging: (w, d) => { const g = new THREE.Group(), z = -d * .44, n = Math.max(2, Math.min(4, Math.round(w / 1.1))); for (let i = 0; i < n; i++) scroll(g, -w * .4 + (i + .5) * w * .8 / n, 1.85, z, .6, 1.5); return g; },
+    hanging: (w, d) => { const g = new THREE.Group(), z = -d / 2 + .16, n = Math.max(2, Math.min(4, Math.round(w / 1.1))); for (let i = 0; i < n; i++) scroll(g, -w * .4 + (i + .5) * w * .8 / n, 1.85, z, .6, 1.5); return g; },
     townchest: (w, d) => { const g = K.E.chest(w, d); g.scale.multiplyScalar(1.2); return g; },
     stocks: (w, d) => { const g = new THREE.Group(), wd2 = pl(0x7a5a3a, { rough: .9 }), dk2 = pl(0x1a1410); box(.12, 1.6, .12, dk(), 0, .8, -.2, g);   // a cangue hung on a post: a wide board, the neck hole, a paper seal
       box(.9, .9, .08, wd2, 0, 1.15, -.1, g); cyl(.09, .09, .09, dk2, 0, 1.15, -.1, g, 10).rotation.x = Math.PI / 2; box(.22, .4, .005, paper(), .25, 1.15, -.055, g); return g; },

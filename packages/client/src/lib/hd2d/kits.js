@@ -170,6 +170,14 @@ export function makeKit(name, h) {
       const wt = box(W - .3, .02, D - .3, pl(name === 'cyber' ? 0x1a6a8a : 0x4aa8c8, { rough: .05, metal: .1, emissive: name === 'cyber' ? 0x0a4a6a : 0x0a3a4a, ei: .5 }), 0, .02, 0, g); wt.castShadow = false;
       if (D > 1.6) { const ln = box(W - .4, .03, .03, pl(0xc84040, { rough: .5 }), 0, .06, 0, g); ln.castShadow = false; }
       for (const sx of [-1, 1]) { const h = cyl(.02, .02, .7, met(), W / 2 - .3 + sx * .14, .35, -D / 2 + .22, g, 6); h.rotation.x = .2; } return g; },
+    // a pool lounger: a low frame, the seat and the raised back, a rolled towel (fork, the spa; QC r4: sofas by the pool)
+    lounger: (w, d) => { const g = new THREE.Group(), L = Math.max(w, d) * .9, gg = new THREE.Group(); g.add(gg); if (w > d) gg.rotation.y = Math.PI / 2; const fr = name === 'cyber' ? dk() : white, pad = pl(name === 'cyber' ? 0x3a4a6a : 0x5a8aa8, { rough: .8 });
+      box(.56, .06, L * .62, pad, 0, .3, L * .17, gg); for (const sx of [-1, 1]) { box(.04, .3, .04, fr, sx * .26, .15, L * .45, gg); box(.04, .3, .04, fr, sx * .26, .15, -L * .1, gg); }
+      const bk = box(.56, .06, L * .38, pad, 0, .5, -L * .28, gg); bk.rotation.x = -.7; cyl(.07, .07, .4, pl(0xf2f0ea, { rough: 1 }), 0, .4, L * .38, gg, 8).rotation.z = Math.PI / 2; return g; },
+    // a massage couch: a padded top on legs, the face cradle at the head, a folded towel
+    massagebed: (w, d) => { const g = new THREE.Group(), L = Math.max(w, d) * .9, gg = new THREE.Group(); g.add(gg); if (w > d) gg.rotation.y = Math.PI / 2;
+      box(.62, .1, L * .86, pl(0xe8e2d8, { rough: .7 }), 0, .72, .04, gg); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.05, .68, .05, wd(), sx * .25, .34, sz * L * .36, gg);
+      const fc = new THREE.Mesh(new THREE.TorusGeometry(.12, .05, 6, 12), pl(0xe8e2d8, { rough: .7 })); fc.rotation.x = Math.PI / 2; fc.position.set(0, .74, -L / 2 + .02); gg.add(fc); box(.4, .06, .3, pl(0xf2f0ea, { rough: 1 }), 0, .8, L * .3, gg); return g; },
     // a sauna's slatted benches in two tiers against the wall, the stove with its stones in the corner
     saunabench: (w, d) => { const g = new THREE.Group(), slat = pl(0xc89a60, { rough: .7 }), z = -d * .1;
       box(w * .96, .06, d * .4, slat, 0, .45, z + d * .2, g); box(w * .96, .45, .05, slat, 0, .22, z + d * .4, g); box(w * .96, .06, d * .4, slat, 0, .9, z - d * .2, g); box(w * .96, .45, .05, slat, 0, .67, z, g);
@@ -182,7 +190,7 @@ export function makeKit(name, h) {
     worktop: (w, d) => { const g = new THREE.Group(), front = name === 'cyber' ? dk() : name === 'space' ? white : name === 'scrap' ? wd() : pl(0xe8e4dc, { rough: .5 });   // a kitchen run: base units, a worktop, a sink (no till)
       box(w * .96, .88, d * .58, front, 0, .44, -d * .18, g); box(w * .98, .05, d * .64, pl(name === 'modern' ? 0x6a6058 : 0x8a929c, { rough: .3 }), 0, .9, -d * .18, g);
       box(.36, .04, .3, met(), w * .25, .93, -d * .18, g); cyl(.015, .015, .22, met(), w * .25, 1.03, -d * .4, g); for (let i = 0; i < Math.max(1, Math.round(w)); i++) box(.02, .5, .02, black, -w / 2 + (i + .5) * w / Math.max(1, Math.round(w)), .5, d * .12 + .005, g); return g; },
-    board: (w, d) => { const g = new THREE.Group(), z = -d / 2;   // a teaching board on the wall (a wall screen on the station and in the stack)
+    board: (w, d) => { const g = new THREE.Group(), z = -d / 2 + .12;   // clear of the outer wall (QC r4)   // a teaching board on the wall (a wall screen on the station and in the stack)
       if (name === 'cyber' || name === 'space') { const s = box(w * .9, .9, .03, glowM(name === 'space' ? 0x8ad8ff : (P.glow2 || P.glow), 1.2), 0, 1.45, z + .04, g); s.castShadow = false; return g; }
       box(w * .94, 1.0, .04, met(), 0, 1.45, z + .03, g); box(w * .88, .9, .02, name === 'scrap' ? pl(0x2a3a2a, { rough: .9 }) : pl(0xf4f4f0, { rough: .3 }), 0, 1.45, z + .06, g); box(w * .8, .04, .08, met(), 0, .98, z + .08, g); return g; },
     cupboard: (w, d) => { const g = new THREE.Group(), z = -d * .12;   // a refrigerator

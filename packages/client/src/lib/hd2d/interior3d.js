@@ -289,7 +289,7 @@ const BUILD = {
   chairstate: () => { const g = new THREE.Group(), oak = mat.dark(), red = mat.red(); g.scale.setScalar(1.15);   // the chair of state: a box chair with a high panelled back and a cushion
     box(.6, .5, .5, oak, 0, .25, 0, g); box(.62, .06, .54, oak, 0, .52, 0, g); box(.5, .07, .44, red, 0, .58, .02, g); box(.62, 1.1, .08, oak, 0, 1.08, -.24, g); for (const sx of [-1, 1]) box(.07, .3, .5, oak, sx * .28, .72, 0, g);
     box(.68, .08, .14, oak, 0, 1.66, -.22, g); return g; },
-  hanging: (w, d, o) => { const g = new THREE.Group(), P2 = (c) => plain(c, { rough: 1 }), z = -d * .44;   // painted cloths behind the high table (the cloth of estate); in the council chamber the Doom that reminds judges of their own judgement
+  hanging: (w, d, o) => { const g = new THREE.Group(), P2 = (c) => plain(c, { rough: 1 }), z = -d / 2 + .16;   // clear of the outer wall (QC r4)   // painted cloths behind the high table (the cloth of estate); in the council chamber the Doom that reminds judges of their own judgement
     if (o && o.p && o.p.doom) { box(w * .9, 1.6, .02, P2(0xd8c8a0), 0, 2.1, z, g); box(w * .3, .4, .02, P2(0xc8a040), 0, 2.6, z + .01, g); box(w * .3, .5, .02, P2(0x7a2a20), -w * .28, 1.6, z + .01, g); box(w * .3, .5, .02, P2(0x5a7a9a), w * .28, 1.6, z + .01, g); return g; }
     box(w * .92, 2.0, .02, P2(0x7a2a24), 0, 2.0, z, g); for (let i = 0; i < Math.max(2, Math.round(w)); i++) box(.06, 2.0, .025, P2(0xc8a040), -w * .4 + i * w * .8 / Math.max(1, Math.round(w) - 1), 2.0, z + .006, g);
     box(w * .96, .1, .06, mat.dark(), 0, 3.05, z, g); return g; },

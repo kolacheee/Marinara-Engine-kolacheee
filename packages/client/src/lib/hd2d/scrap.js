@@ -32,7 +32,7 @@ export function planSickHouse() {
   const Wi = 25, Di = 19, E = Wi - 1, N = Di - 1;
   const tri = R(0, 'triage', 0, 0, 11, 8, { floor: 'worn' }), sur = R(1, 'surgery', 12, 0, E, 8, { floor: 'worn' }), cots = R(2, 'cots', 0, 9, 17, N, { floor: 'worn' }), qu = R(3, 'quarantine', 18, 9, E, 15, { floor: 'worn' }), lat = R(4, 'latrine', 18, 16, E, N, { floor: 'worn' });
   const rooms = [tri, sur, cots, qu, lat];
-  const d = [door('h,5,0', -1, 0, { street: 1 }), door('h,6,0', -1, 0, { street: 1 }), door('v,12,4', 0, 1), door('h,6,9', 0, 2), door('v,18,14', 2, 3), door('v,18,17', 2, 4)];
+  const d = [door('h,5,0', -1, 0, { street: 1 }), door('h,6,0', -1, 0, { street: 1 }), door('v,12,4', 0, 1), door('h,6,9', 0, 2), door('h,20,9', 1, 3), door('v,18,17', 2, 4), door('h,20,16', 3, 4)];   // quarantine off the surgery with its own way to the latrine, not through the ward (QC r4)
   const A = props(rooms), P = A.P;
   P('sickbed', 5, 4, 2, 1, 0); P('candlestand', 7, 4, 1, 1, 0); P('chair', 4, 1, 1, 1, 1); P('armsrack', 3, 0, 1, 1, 2); for (const y of [2, 4, 6]) P('form', 0, y, 2, 1, 1); P('bucket', 9, 7, 1, 1, 0); P('crate', E - 13, 0, 1, 1, 2);
   P('sickbed', 17, 4, 2, 1, 0); P('candlestand', 19, 4, 1, 1, 0); P('workbench', 21, 8, 2, 1, 0); P('stove', E, 2, 1, 2, 3); P('washtub', E, 6, 1, 1, 3); P('bucket', 16, 4, 1, 1, 0);
@@ -49,18 +49,23 @@ export function planSickHouse() {
 // war-rig garage with its gate to the back lane.
 export function planBossHouse(opt = {}) {
   const Wi = opt.Wi || 22, Di = opt.Di || 16, E = Wi - 1, N = Di - 1, hy = Math.floor(Di * .58), a = Math.floor(Wi / 3), b = Math.floor(Wi * 2 / 3), c = Math.floor(Wi / 2);
-  const hall = R(0, 'bosshall', 0, 0, E, hy - 1, { floor: 'worn' }), room = R(1, 'bossroom', 0, hy, a - 1, N, { floor: 'worn' }), arm = R(2, 'armoury', a, hy, b - 1, N, { floor: 'worn' }), gar = R(3, 'riggarage', b, hy, E, N, { floor: 'worn' });
-  const rooms = [hall, room, arm, gar];
-  const d = [door(`h,${c - 1},0`, -1, 0, { street: 1 }), door(`h,${c},0`, -1, 0, { street: 1 }), door(`h,1,${hy}`, 0, 1), door(`h,${a},${hy}`, 0, 2), door(`h,${b + 1},${hy}`, 0, 3)];
+  // QC r4: the crew's kitchen, latrine and bunks along the hall's right side
+  const k = E - 4, kit = R(4, 'crewkitchen', k, 0, E, 2, { floor: 'worn' }), lat = R(5, 'latrine', k, 3, E, 4, { floor: 'worn' }), crew = R(6, 'crewbunks', k, 5, E, hy - 1, { floor: 'worn' });
+  const hall = R(0, 'bosshall', 0, 0, k - 1, hy - 1, { floor: 'worn' }), room = R(1, 'bossroom', 0, hy, a - 1, N, { floor: 'worn' }), arm = R(2, 'armoury', a, hy, b - 1, N, { floor: 'worn' }), gar = R(3, 'riggarage', b, hy, E, N, { floor: 'worn' });
+  const rooms = [hall, room, arm, gar, kit, lat, crew];
+  const d = [door(`h,${c - 1},0`, -1, 0, { street: 1 }), door(`h,${c},0`, -1, 0, { street: 1 }), door(`h,1,${hy}`, 0, 1), door(`h,${a},${hy}`, 0, 2), door(`h,${b},${hy}`, 0, 3), door(`v,${k},1`, 0, 4), door(`v,${k},3`, 0, 5), door(`v,${k},6`, 0, 6)];
   for (let x = b + 1; x <= E - 1; x++) d.push(door(`h,${x},${Di}`, 3, -1));   // the rig's gate
   const A = props(rooms), P = A.P;
   P('dais', c - 2, hy - 3, 4, 3, 0, { walk: 1 }); P('chairstate', c - 1, hy - 1, 1, 1, 0); P('crate', c - 2, hy - 1, 1, 1, 0); P('crate', c + 1, hy - 1, 1, 1, 0);   // the seat on its crates, against the back wall
   P('longtable', c - 2, 4, 4, 1, 0, { nochair: 1 }); for (let x = c - 2; x <= c + 1; x++) { P('stool', x, 3, 1, 1, 2); P('stool', x, 5, 1, 1, 0); }   // the lieutenants' table clear of the street door (QC r3)
-  P('desk', 0, 2, 1, 1, 1); P('stool', 1, 2, 1, 1, 3); P('shelf', 0, 4, 1, 1, 1); P('brazier', c + 3, 4, 1, 1, 0); P('barrel', E, 0, 1, 1, 3); P('barrel', E, 1, 1, 1, 3); P('armsrack', E, hy - 2, 1, 1, 3); P('hanging', 2, hy - 1, 2, 1, 0);
+  P('desk', 0, 2, 1, 1, 1); P('stool', 1, 2, 1, 1, 3); P('shelf', 0, 4, 1, 1, 1); P('brazier', k - 1, hy - 4, 1, 1, 0); P('barrel', 0, 6, 1, 1, 1); P('armsrack', k - 1, 2, 1, 1, 3); P('hanging', 2, hy - 1, 2, 1, 0);
   P('kingbed', 0, N - 1, 2, 2, 1); P('chest', 0, hy + 1, 1, 1, 1); P('crate', a - 1, N, 1, 1, 3); P('hanging', a - 2, hy, 1, 1, 2);
   for (let x = a; x < b - 1; x += 2) P('armsrack', x, N, 1, 1, 0); P('coffer', b - 1, hy + 1, 1, 1, 3); P('crate', a, hy + 1, 1, 1, 1);
   P('wagon', b + 1, hy + 1, 2, Math.min(3, N - hy - 1), 0); P('dung', E, hy, 1, 1, 3); P('barrel', E, N, 1, 1, 3); P('workbench', E, hy + 2, 1, 2, 3);
-  const names = { bosshall: 'Boss hall', bossroom: "Boss's room", armoury: 'Armoury', riggarage: 'Rig garage' };
+  P('stove', E, 1, 1, 1, 3); P('table', k + 2, 1, 2, 1, 0, { plain: 1 }); P('barrel', E, 2, 1, 1, 3);
+  P('wcstall', E, 3, 1, 2, 3); P('bucket', k + 1, 4, 1, 1, 0); P('washstand', k + 2, 4, 1, 1, 0);
+  P('bunk', k + 1, hy - 1, 2, 1, 0); P('bunk', k + 3, hy - 1, 2, 1, 0); P('bunk', k + 3, 5, 2, 1, 2); P('chest', k, hy - 1, 1, 1, 1);
+  const names = { bosshall: 'Boss hall', bossroom: "Boss's room", armoury: 'Armoury', riggarage: 'Rig garage', crewkitchen: 'Crew kitchen', latrine: 'Latrine', crewbunks: 'Crew bunks' };
   return one('bosshouse', Wi, Di, rooms, d, A.list, names, c - 1, [{ side: 'f', i: 2, kind: 'grate' }, { side: 'f', i: E - 2, kind: 'grate' }]);
 }
 
