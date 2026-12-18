@@ -64,6 +64,7 @@ export async function mountOverworld3d(host, opts) {
       try { const r = await M.build(W, { season: P.season, night: P.night, G, scene }); if (r?.group) scene.add(r.group); if (r) extras.push(r); log(name); await breathe(); }
       catch (e) { console.error('[ow3d]', name, e); }
     }
+    if (P.night) { const lp = lampPools(W); if (lp) scene.add(lp); }   // warm pools of light on the ground under the street lamps
     if (opts.contact !== false) { CONTACT.apply(renderer, scene, W, terrain, hTex, [terrain.group, water.group]); log('contact'); }   // soft dark rims where models meet the ground
   }
   const overlay = OV.build(W, { scene, P, host, labels: opts.labels !== false, party: opts.party ?? null, game: !!opts.onPick, space: !!SPACE }); extras.push(overlay); log('overlay');
@@ -265,4 +266,16 @@ export async function mountOverworld3d(host, opts) {
       composer?.dispose(); renderer.dispose(); renderer.forceContextLoss(); el.remove();
     },
   };
+}
+
+// a soft additive pool of light on the ground under each street lamp (W.lampPts [x, z, colour], gathered while building)
+function lampPools(W) {
+  const pts = W.lampPts; if (!pts?.length) return null;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.3, 'rgba(255,255,255,.3)'); gr.addColorStop(.6, 'rgba(255,255,255,.08)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(cv), g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2);
+  const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .3, fog: false, toneMapped: false });
+  const im = new THREE.InstancedMesh(g, m, pts.length), M = new THREE.Matrix4(), c = new THREE.Color();
+  pts.forEach(([x, z, col], i) => { const s = .75; M.makeScale(s, 1, s); M.setPosition(x, W.heightAt(x, z) + .02, z); im.setMatrixAt(i, M); im.setColorAt(i, c.setHex(col)); });
+  im.renderOrder = 2; im.frustumCulled = false; return im;
 }

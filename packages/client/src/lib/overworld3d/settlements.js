@@ -406,7 +406,7 @@ function buildOne(W, s, K, o) {
   if (ST?.lamp && !fallen) for (const st of P.streets) for (let q = 0; q < st.pts.length - 1; q++) {
     const [ax, az] = st.pts[q], [bx, bz] = st.pts[q + 1], len = Math.hypot(bx - ax, bz - az), ang = Math.atan2(bz - az, bx - ax);
     for (let t = .4; t < len; t += 1.1) for (const side of [1, -1]) { const nx = -Math.sin(ang) * side, nz = Math.cos(ang) * side, x = ax + (bx - ax) * t / len + nx * (st.hw + .05), z = az + (bz - az) * t / len + nz * (st.hw + .05);
-      if (din(x, z) < .1 || W.isWater(x, z) || overlaps(corners(x, z, .05, .05, 0)) || sdAt(x, z) < .03 || Math.hypot(x - M[0], z - M[1]) < P.plazaR + .1 || lamps.some(([lx, lz]) => Math.hypot(lx - x, lz - z) < .8)) continue; lamps.push([x, z]); ST.lamp(K, new Frame(x, y0, z, -Math.atan2(-nz, -nx))); }
+      if (din(x, z) < .1 || W.isWater(x, z) || overlaps(corners(x, z, .05, .05, 0)) || sdAt(x, z) < .03 || Math.hypot(x - M[0], z - M[1]) < P.plazaR + .1 || lamps.some(([lx, lz]) => Math.hypot(lx - x, lz - z) < .8)) continue; lamps.push([x, z]); ST.lamp(K, new Frame(x, y0, z, -Math.atan2(-nz, -nx))); (W.lampPts ||= []).push([x - nx * .06, z - nz * .06, ST.name === 'neon' ? 0x40e0ff : ST.name === 'eastern' ? 0xff9a50 : 0xffc070]); }
   }
   // the walls with their towers and gates
   // a ruined town's walls stand broken: roofs gone, about a fifth of every piece fallen
