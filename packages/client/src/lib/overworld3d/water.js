@@ -5,7 +5,7 @@ import { S } from './worldmap.js';
 
 export function heightTexture(W) {
   const { NW, NH, height } = W, d = new Uint8Array(NW * NH * 4);
-  for (let k = 0; k < NW * NH; k++) { const v = Math.max(0, Math.min(65535, Math.round((height[k] + 20) * 1000))); d[k * 4] = v >> 8; d[k * 4 + 1] = v & 255; { const x = ((k % NW) + .5) / S, z = (Math.floor(k / NW) + .5) / S; d[k * 4 + 3] = W.isWater(x, z) ? (W.lookName(x, z) === 'sea' ? 0 : 40) : W.lookName(x, z) === 'marsh' || (height[k] < 0 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => W.lookName(x + a, z + b) === 'marsh')) ? 100 : 255; } }   // A: land (255), bog (100: still pools may stand in its hollows) or open water (0)
+  for (let k = 0; k < NW * NH; k++) { const v = Math.max(0, Math.min(65535, Math.round((height[k] + 20) * 1000))); d[k * 4] = v >> 8; d[k * 4 + 1] = v & 255; { const x = ((k % NW) + .5) / S, z = (Math.floor(k / NW) + .5) / S; d[k * 4 + 3] = W.isWater(x, z) ? (W.lookName(x, z) === 'sea' ? 0 : 40) : (W.estF && W.estF[k] > .05) || (W.riverF && W.riverF.d && W.riverF.d[k] < .8) ? 255 : W.lookName(x, z) === 'marsh' || (height[k] < 0 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => W.lookName(x + a, z + b) === 'marsh')) ? 100 : 255; } }   // A: land (255), bog (100: still pools may stand in its hollows) or open water (0)
   // B: how toxic the water is here (toxic_water look, softened over ~2 units so it bleeds into clean water)
   const tox = new Float32Array(NW * NH); let any = false;
   for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++) if (W.lookName((i + .5) / S, (j + .5) / S) === 'toxic_water') { tox[j * NW + i] = 1; any = true; }
