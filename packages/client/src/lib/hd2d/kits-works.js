@@ -407,6 +407,26 @@ export function worksE(K) {
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.14, .12, .16, st, sx * w * .3, .06, sz * d * .28, g);
       box(w * .42, 1.3, .2, st, 0, 1.0, 0, g); const tp = cyl(w * .23, w * .23, .22, st, 0, 1.68, 0, g, 14); tp.rotation.x = Math.PI / 2; tp.scale.set(1, 1, .6); box(w * .3, .85, .01, dk2, 0, .95, .105, g);
       for (const cx of [-.06, .06]) for (let k = 0; k < 7; k++) box(.07 - (k % 3) * .015, .05, .005, ink, cx * w * 1.2, 1.3 - k * .11, .112, g); return g; },
+    // the great image at the back of a main hall: a lacquer dais, the seated gilt figure (person-high and more), a flame-shaped
+    // mandorla behind, an offering table in front with the incense burner and two lamps (QC layouts r3: the household shrine was used)
+    greatimage: (w, d) => { const g = new THREE.Group(), W = Math.min(w * .9, 3.2), z0 = -d * .18, s = Math.min(W * .62, 2.1);
+      box(W, .5, d * .55, lac(), 0, .25, z0, g); box(W + .1, .06, d * .58, gold(), 0, .52, z0, g);
+      const md = new THREE.Mesh(new THREE.CircleGeometry(s * .62, 20), pl(0xd8b048, { metal: .5, rough: .4, emissive: 0x6a4a10, ei: .35, side: THREE.DoubleSide })); md.scale.y = 1.45; md.position.set(0, .55 + s * .78, z0 - d * .2); g.add(md);
+      figure(g, s, 0, .55, z0); const zt = d * .33; box(W * .55, .78, .38, lac(), 0, .39, zt, g); box(W * .58, .04, .42, dk(), 0, .8, zt, g); incense(g, 0, .82, zt, 1.1);
+      for (const sx of [-1, 1]) { cyl(.04, .06, .3, gold(), sx * W * .22, .97, zt, g, 8); flame(g, sx * W * .22, 1.15, zt, .4); lampAt(g, sx * W * .22, 1.16, zt); } return g; },
+    // a gate guardian: a standing armoured figure on a plinth, fierce faced, a staff in the hand (red on one side, blue on the other)
+    guardian: (w, d) => { const g = new THREE.Group(), n = (K.guardN = (K.guardN || 0) + 1), face = pl(n % 2 ? 0xb03a28 : 0x3a5a9a, { rough: .4 }), arm = pl(0x4a5a3a, { metal: .3, rough: .5 }), gl = gold(), red = lac();
+      box(.8, .3, .6, stone(), 0, .15, 0, g); for (const sx of [-1, 1]) box(.2, .8, .24, arm, sx * .16, .7, 0, g); box(.62, .5, .3, red, 0, 1.25, 0, g); box(.66, .14, .34, gl, 0, 1.08, 0, g);
+      box(.56, .3, .28, arm, 0, 1.62, 0, g); for (const sx of [-1, 1]) { box(.3, .18, .3, gl, sx * .38, 1.72, 0, g); const a = box(.14, .6, .14, face, sx * .4, 1.4, .06, g); a.rotation.x = -.3; }
+      const h = new THREE.Mesh(new THREE.SphereGeometry(.17, 10, 8), face); h.position.set(0, 1.95, .02); g.add(h); for (const sx of [-1, 1]) box(.05, .03, .02, pl(0xf0e8d0), sx * .06, 1.98, .17, g);
+      box(.3, .14, .26, gl, 0, 2.13, 0, g); const st = cyl(.03, .03, 2.3, dk(), .42, 1.15, .22, g, 6); st.rotation.z = .08; box(.12, .3, .04, gl, .5, 2.3, .22, g); return g; },
+    // a wooden cage cell in a yamen's lock-up: corner posts, square bars on every side, a barred door at the front, straw inside
+    cage: (w, d) => { const g = new THREE.Group(), W = w * .92, D = d * .92, H = 1.9, t = dk();
+      box(W, .06, D, pl(0xb8a060, { rough: 1 }), 0, .03, 0, g); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.12, H, .12, t, sx * W / 2, H / 2, sz * D / 2, g);
+      for (const y of [.12, H]) { box(W, .1, .1, t, 0, y, D / 2, g); box(W, .1, .1, t, 0, y, -D / 2, g); box(.1, .1, D, t, W / 2, y, 0, g); box(.1, .1, D, t, -W / 2, y, 0, g); }
+      const n = Math.round(W / .16); for (let i = 1; i < n; i++) { const x = -W / 2 + i * W / n; box(.05, H, .05, t, x, H / 2, D / 2, g); box(.05, H, .05, t, x, H / 2, -D / 2, g); }
+      const m = Math.round(D / .16); for (let i = 1; i < m; i++) { const z = -D / 2 + i * D / m; box(.05, H, .05, t, W / 2, H / 2, z, g); box(.05, H, .05, t, -W / 2, H / 2, z, g); }
+      box(.1, .1, .14, pl(0x3a3430, { metal: .5 }), W * .2, 1.0, D / 2 + .06, g); return g; },
     image: () => { const g = new THREE.Group(), red = pl(0xb03a28, { rough: .3 }), dk2 = pl(0x2a1410);   // a household shrine: a red lacquer stand, an open cabinet on it (doors swung out, a small gilt figure inside), incense in front, an upswept roof
       box(.6, .9, .44, red, 0, .45, -.05, g); box(.64, .06, .48, gold(), 0, .93, -.05, g);
       box(.5, .7, .04, dk2, 0, 1.31, -.26, g); for (const sx of [-1, 1]) { box(.04, .7, .36, red, sx * .25, 1.31, -.1, g); const dr = box(.2, .6, .02, red, sx * .37, 1.3, .14, g); dr.rotation.y = sx * -.9; } box(.58, .05, .4, red, 0, 1.67, -.1, g);

@@ -330,7 +330,9 @@ export function makeKit(name, h) {
     scales: () => { const g = new THREE.Group(); box(.04, .6, .04, dk(), 0, .3, 0, g); box(.5, .03, .03, dk(), 0, .6, 0, g); for (const sx of [-1, 1]) cyl(.1, .08, .03, brass(), sx * .24, .38, 0, g); box(.6, .04, .3, dk(), 0, .02, 0, g); return g; },   // a steelyard balance
     counter: (w, d) => { const g = new THREE.Group(); box(w * .96, .9, d * .5, dk(), 0, .45, 0, g); box(w * .98, .06, d * .6, lac(), 0, .93, 0, g);   // a shop counter with an abacus
       box(.4, .03, .2, dk(), w * .25, .97, 0, g); for (let i = 0; i < 5; i++) for (let k = 0; k < 5; k++) box(.03, .02, .025, black, w * .25 - .16 + k * .08, .985, -.08 + i * .04, g); return g; },
-    trough: (w, d) => E.stove(w, d), oven: (w, d) => { const g = E.stove(w, d); return g; },
+    trough: (w, d) => { const g = new THREE.Group(), st = pl(0x8a8680, { rough: .95 }), W = w * .9, D = Math.min(d * .7, .7);   // a stone water trough (was drawn as the stove, QC layouts r3)
+      box(W, .5, D, st, 0, .25, 0, g); const wt = box(W - .14, .02, D - .14, pl(0x3a5a6a, { rough: .1, metal: .2 }), 0, .46, 0, g); wt.castShadow = false; return g; },
+    oven: (w, d) => { const g = E.stove(w, d); return g; },
     woodpile: null,
   };
   // the rest of the town's gear (trade tools, church, hall, mill, stable, yard) for this kit: kits-works.js
