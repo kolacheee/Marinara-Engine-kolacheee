@@ -103,7 +103,7 @@ function extTex(name) {
   return (extCache[name] = t);
 }
 /** A town board's ground by setting: the street, the heavy-cover squares, the sides of raised ground. */
-const TOWN_GROUND = { modern: ['modern/slabs', 'modern/asphalt', 'modern/concrete'], cyber: ['cyber/asphalt', 'cyber/asphalt_wet', 'cyber/concrete'], space: ['space/deck', 'space/slabs', 'space/panel_steel'],
+const TOWN_GROUND = { modern: ['modern/slabs', 'modern/asphalt_light', 'modern/concrete'], cyber: ['cyber/asphalt', 'cyber/asphalt_wet', 'cyber/concrete'], space: ['space/deck', 'space/slabs', 'space/panel_steel'],
   scrap: ['scrap/dry', 'scrap/broken', 'scrap/concrete'], eastern: ['eastern/slabs_big', 'eastern/slabs', 'eastern/brick_grey'] };
 // a soft round glow, drawn additively round what burns (a lava seep's halo on the rock)
 let haloTex = null;
@@ -290,6 +290,7 @@ export async function mountBoard3d(host, opts = {}) {
     }[townKit];
     const tkWalls = TK && kitM(TK.walls), tkRoof = TK && kitM([TK.roof])[0], tkLit = TK && new THREE.MeshStandardMaterial({ color: 0x20262e, emissive: TK.lit, emissiveIntensity: .7 });
     const NEON = ['cyber_neon_pink', 'cyber_neon_cyan', 'cyber_neon_amber', 'cyber_neon_green', 'cyber_neon_violet'].map((n) => new THREE.MeshStandardMaterial({ map: owTex(n), emissiveMap: owTex(n), emissive: 0xffffff, emissiveIntensity: 1.4 }));
+    const NEONC = [0xff40c0, 0x40e8ff].map((c) => new THREE.MeshBasicMaterial({ color: c }));
     const house = (c, r, low) => { const o = new THREE.Group(), h = (low ? .62 : 1.3) + Math.floor(r(90) * 3) * (low ? .08 : .15);
       const body = new THREE.Mesh(new THREE.BoxGeometry(1, h, .96), TK ? tkWalls[Math.floor(r(93) * 4)] : plasterM[Math.floor(r(93) * 4)]); body.position.y = h / 2; o.add(body);
       const uv = body.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k), uv.getY(k) * h);
@@ -298,7 +299,8 @@ export async function mountBoard3d(host, opts = {}) {
       const lit = TK ? tkLit : litM;
       for (const x of [-.24, .24]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(TK?.flat ? .26 : .2, TK?.flat ? .14 : .2), r(91 + x) < (TK?.neon ? .6 : .35) ? lit : glassM); w.position.set(x, h * .72, .485); o.add(w); }
       if (r(94) < .5) { const dh = Math.min(.36, h * .5), d = new THREE.Mesh(new THREE.PlaneGeometry(.2, dh), beamM); d.position.set((r(95) - .5) * .4, dh / 2 + .02, .485); o.add(d); }
-      if (TK?.neon && r(97) < .55) { const n = new THREE.Mesh(new THREE.PlaneGeometry(.5, .25), NEON[Math.floor(r(98) * NEON.length)]); n.position.set((r(99) - .5) * .3, h * .45 + .05, .5); o.add(n); }
+      if (TK?.neon) { const strip = new THREE.Mesh(new THREE.BoxGeometry(.03, h * .8, .03), NEONC[Math.floor(r(88) * 2)]); strip.position.set(r(89) < .5 ? -.49 : .49, h * .5, .49); o.add(strip); }
+      if (TK?.neon && r(97) < .7) { const n = new THREE.Mesh(new THREE.PlaneGeometry(.8, .38), NEON[Math.floor(r(98) * NEON.length)]); n.position.set((r(99) - .5) * .3, h * .45 + .05, .5); o.add(n); }
       if (TK?.flat) {   // a flat roof: a slab with a parapet lip
         const slab = new THREE.Mesh(new THREE.BoxGeometry(1.02, .06, .98), tkRoof); slab.position.y = h + .03; o.add(slab);
         const par = new THREE.Mesh(new THREE.BoxGeometry(1.02, .08, .05), body.material); par.position.set(0, h + .08, .47); o.add(par);
@@ -359,7 +361,7 @@ export async function mountBoard3d(host, opts = {}) {
           // a copse round the back and sides of the square: the fighter stands in among the trees, in front of them
           const spots = [[-.3, .28], [.3, .3], [0, .36], [-.36, -.05], [.36, -.02]], n = 3 + Math.floor(r(1) * 2);
           for (let i = 0; i < n; i++) { const [dx, dy] = spots[(i + Math.floor(r(2) * 5)) % 5], t = build('tree', Math.floor(r(10 + i) * 9)); if (!t) continue;
-            if (look.snow) t.traverse((m) => { if (m.isMesh && m.material?.color) { m.material = m.material.clone(); m.material.color.lerp(new THREE.Color(0xf0f4ff), .45); } });
+            if (look.snow) t.traverse((m) => { if (m.isMesh && m.material?.color) { m.material = m.material.clone(); m.material.color.lerp(new THREE.Color(0xf0f4ff), .62); } });
             if (b.environment === 'swamp') t.traverse((m) => { if (m.isMesh && m.material?.color) { m.material = m.material.clone(); m.material.color.multiply(new THREE.Color(0x8a9070)); } });
             t.rotation.y = r(20 + i) * 6.28; const p = stand(t, c, .24 + r(30 + i) * .1); p.position.x += dx + (r(40 + i) - .5) * .08; p.position.y += dy + (r(50 + i) - .5) * .06; }
           const tf = build('tufts', 10, .9, .9, Math.floor(r(9) * 99)); if (tf) stand(tf, c);
@@ -519,6 +521,7 @@ export async function mountBoard3d(host, opts = {}) {
       // the set's own lamp light pooled over the middle of the board, and a glow off each run of lava or glowing water
       const key = new THREE.PointLight(D.lamp, (pale ? .8 : D.station ? 1.6 : 3.5) * Math.max(W, H) / 8, Math.max(W, H) * 1.2, 1.2); key.position.set(-W * .1, -H * .15, 3.2); g.add(key);
       if (D.liquidGlow) { const pools = wet.filter((c, i) => i % 4 === 0).slice(0, 4); for (const c of pools) { const l = new THREE.PointLight(D.liquid, 2.2, 3.2, 1.6); l.position.set(cx(c.x), cy(c.y), .6); g.add(l); } } }
+    if (townKit === 'space') { sun.intensity *= .8; hemi.intensity *= .8; }
     if (townKit === 'cyber') { hemi.color.set(0xc4bce0); hemi.groundColor.set(0x4a3a60); hemi.intensity = 4; sun.color.set(0xd8d0ff); sun.intensity = 3.2; }   // night, but the street must still read
     // ---------- the fight's weather, out of doors: a duller sun, rain or snow falling, haze, a storm's flashes
     rain = null; storm = false; if (grade) { grade.uniforms.haze.value = 0; }
