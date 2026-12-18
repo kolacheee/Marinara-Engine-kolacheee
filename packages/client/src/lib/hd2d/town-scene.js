@@ -1873,7 +1873,8 @@ function doorNear(maxD = .7) { const L = world.lead; let best = null, bd = maxD;
 // test hook: walk into a hand-made plan (prop sheets)
 // a modern setting's lodging is a hotel block, not the coaching inn round its yard (same lot, its own plan)
 const MODERN_SWAP = { courtinn: 'hotel', mansion: 'villa', townhall: 'townhallm', guildhall: 'townhallm', hospital: 'clinic', school: 'schoolm' };
-function planOf(name, o) { return PLANNERS[(MODERN_KITS.has(opts.kit) && MODERN_SWAP[name]) || name](o); }
+const EASTERN_SWAP = { parish: 'temple', townhall: 'yamen', guildhall: 'yamen' };
+function planOf(name, o) { return PLANNERS[(MODERN_KITS.has(opts.kit) && MODERN_SWAP[name]) || (opts.kit === 'eastern' && EASTERN_SWAP[name]) || name](o); }
 function enterPlan(pl, o = {}) { if (pl && opts.kit) pl.roomNames = kitRoomNames(opts.kit, pl); const I = buildInterior(pl, { kit: opts.kit || null, day: o.day ?? S.day, shadows: S.hq, stair: null });
   const W = makeWalk(I, ['knight', 'mage', 'rogue', 'cleric'].map((n) => charTex[n]), { blob, day: o.day ?? S.day }); W.enter(); IN = { I, W, h: pl.H, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear();
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }

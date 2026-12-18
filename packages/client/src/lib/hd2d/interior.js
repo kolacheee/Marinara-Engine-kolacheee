@@ -130,8 +130,21 @@ const PUBLIC_NAMES = { tap: 'Bar', carriage: 'Entrance', parlour: 'Lounge', offi
   schoolroom: 'Classroom', masterhall: 'Staff room', boarders: 'Dormitory', masterchamber: "Head's office", infirmary: 'Ward', hchapel: 'Chapel', lodging: 'Staff quarters',
   herbgarden: 'Garden', kyard: 'Service yard' };
 const PUBLIC_KIT = { space: { stable: 'Hangar', coachhouse: 'Docking bay', yard: 'Atrium', herbgarden: 'Hydroponics', gaol: 'Brig' }, cyber: { stable: 'Garage', coachhouse: 'AV pad', herbgarden: 'Grow room' }, scrap: { stable: 'Pen', coachhouse: 'Vehicle yard', tap: 'Bar', bestchamber: 'Best room' } };
+// an eastern (wuxia) town's names for the medieval planners' rooms (QC layouts r1: "Solar", "Screens passage", "Friars' choir" stood untranslated)
+const EASTERN_NAMES = { tower: 'Bell pavilion', nave: 'Main hall', chancel: 'Altar hall', porch: 'Gate hall', ringing: 'Bell loft', belfry: 'Bell loft', tap: 'Tea hall', carriage: 'Cart gate', parlour: 'Guest parlour',
+  office: "Innkeeper's room", buttery: 'Wine store', walk: 'Covered way', yard: 'Inn courtyard', stable: 'Stables', coachhouse: 'Cart shed', bestchamber: 'Best room', guest: 'Guest room', gallery: 'Veranda',
+  fnave: 'Main hall', walkplace: 'Passage', fchoir: 'Meditation hall', cwalk: 'Covered walk', garth: 'Inner courtyard', guesthall: 'Pilgrims\' hall', refectory: 'Dining hall', sacristy: 'Scripture store', chapterhouse: 'Lecture hall',
+  warming: 'Brazier room', landing: 'Stair head', dorter: "Monks' quarters", library: 'Sutra library', infirmary: 'Sick hall', hchapel: 'Shrine', lodging: "Physician's house", herbgarden: 'Herb garden', kyard: 'Kitchen court',
+  masterchamber: "Master's room", schoolroom: 'Lecture hall', masterhall: "Master's hall", boarders: "Students' loft", stairbay: 'Stair', store: 'Storehouse', undercroft: 'Lower hall', gaol: 'Cells', tollhouse: 'Tax office',
+  hall: 'Main hall', council: 'Court hall', treasury: 'Treasury', guard: 'Guard room', chamber: 'Chamber', great: "Lord's chamber", chapel: 'Shrine', garrison: 'Barracks', armoury: 'Armoury', watch: 'Watch room',
+  keeper: "Gatekeeper's room", portcullis: 'Gate room', lockup: 'Cells', bakery: 'Bakehouse', brewing: 'Wine house', maltloft: 'Grain loft', courtroom: 'Court hall', fighttop: 'Tower top', dwelling: 'Room',
+  guildroom: 'Guild hall', drapershall: "Cloth merchants' hall", screens: 'Entry passage', greathall: 'Great hall', solar: 'Inner chamber', swtower: 'Drum tower', nwtower: 'Bell tower', saisle: 'East wing', naisle: 'West wing',
+  crossing: 'Central hall', stransept: 'East side hall', ntransept: 'West side hall', quire: 'Inner sanctum', squireaisle: 'Side hall', nquireaisle: 'Side hall', retrochoir: 'Rear hall', ladychapel: 'Shrine of Guanyin',
+  cellarium: 'Storehouse', sarcade: 'Covered walk', narcade: 'Covered walk', warcade: 'Covered walk', earcade: 'Covered walk', court: 'Courtyard', cnave: 'Main hall', cchancel: 'Altar hall', mintoffice: "Overseer's office",
+  wardenlodging: "Overseer's house", assay: 'Assay room', counting: 'Counting room', shop: 'Shop', workshop: 'Workshop', goods: 'Storeroom', garret: 'Attic', loft: 'Loft', kitchen: 'Kitchen', pantry: 'Pantry' };
 /** A modern setting's names for a plan's rooms (fork, interiors per setting): homes keep their own; an inn's hall is its bar. */
 export function kitRoomNames(kit, pl) {
+  if (kit === 'eastern' && pl) return pl.kind === 'temple' || pl.kind === 'yamen' ? pl.roomNames : { ...(pl.roomNames || {}), ...EASTERN_NAMES };
   if (!MODERN_KITS.has(kit) || !pl) return pl?.roomNames;
   const inn = pl.H?.inn || pl.H?.ale;
   if (pl.roomNames === MODERN_NAMES[kit]) return pl.roomNames;
