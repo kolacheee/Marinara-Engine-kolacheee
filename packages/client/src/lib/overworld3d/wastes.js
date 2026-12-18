@@ -10,6 +10,7 @@ import { hash2, vnoise, rng, strSeed } from './noise.js';
 import { Frame, box, cyl } from './kit.js';
 import { panel } from './modern.js';
 import * as STY from './styles.js';
+import { squat, stackTower, factory } from './cyber.js';
 
 const CON = ['concrete', 'concrete_dark'];
 const HOLO = ['cyber_holo_ad_face', 'cyber_holo_ad_bottle', 'cyber_holo_ad_shoe'];
@@ -188,6 +189,24 @@ function husk(K, f, r) {
   if (r() < .6) { const s = new Frame(0, 0, 0, 0); s.m.copy(f.m); panel(K, s, ['cyber_neon_pink', 'cyber_neon_cyan', 'cyber_neon_amber'][Math.floor(r() * 3)] + '!n', .5, .25, .02, 0, .9, w * .45); }
   box(K, f, RED, .05, .05, .05, 0, 2.4, 0);
 }
+// the sprawl round each city: low container slums on a lane grid, thinning out with distance; industrial blocks
+// (sawtooth sheds, stacks) where a slow noise is high; a cyan lamp at the lane crossings
+function sprawl(W, K, free) {
+  const WL = LOOKS.indexOf('wasteland'), S = 1.25; let n = 0;
+  for (let gz = 0; gz < W.UH / S; gz++) for (let gx = 0; gx < W.UW / S; gx++) {
+    const x = (gx + .5) * S, z = (gz + .5) * S; if (W.cl(Math.floor(x / C), Math.floor(z / C)) !== WL) continue;
+    const d = ownD(W, x, z), want = d < 1.5 ? 0 : Math.max(0, Math.min(1, 1 - (d - 20) / 14)) * (.4 + vnoise(x * .2, z * .2, 302) * .6);
+    const lane = gx % 4 === 0 || gz % 4 === 0, y = W.heightAt(x, z) - .04;
+    if (lane) { if (gx % 4 === 0 && gz % 4 === 0 && want > .25 && free(x, z, .2)) { const f = new Frame(x, y, z, 0); cyl(K, f, 'iron', .012, .01, .5, 0, 0, 0, 4); box(K, f, '#7affff!c', .05, .02, .05, 0, .5, 0); } continue; }
+    if (hash2(gx, gz, W.seed + 301) > want || !free(x, z, .5)) continue;
+    const r = rng(strSeed(`sp${gx},${gz}`) ^ W.seed), f = new Frame(x + (r() - .5) * .08, y, z + (r() - .5) * .08, (Math.floor(r() * 4)) * Math.PI / 2), p = r();
+    if (vnoise(x * .07, z * .07, 303) > .64) factory(K, f, .95, .7, r);
+    else if (p < .55) squat(K, f, .9, .9, r);
+    else if (p < .8) stackTower(K, f, .55, .5, 2 + Math.floor(r() * (d < 6 ? 5 : 3)), r);
+    else { const st = 2 + Math.floor(r() * 3); box(K, f, 'cyber_facade_stack', .7, st * .267, .6, 0, -.05, 0); box(K, f, 'corr_grey', .74, .02, .64, 0, st * .267 - .05, 0); }
+    W.taken.push([x, z, .55]); n++; }
+  console.log('cyber sprawl lots', n);
+}
 export function neonWaste(W, K, free) {
   pylonLine(W, K, free); holoBoards(W, K, free);
   const WL = LOOKS.indexOf('wasteland'), sites = [], KINDS = [husk, solarArray, mast, scrapHeap, coolingTowers, crash, solarArray, husk];
@@ -196,6 +215,7 @@ export function neonWaste(W, K, free) {
     if (sites.some(([a, b]) => Math.hypot(a - px, b - pz) < 9) || ownD(W, px, pz) < 8 || !free(px, pz, 1.6) || !free(px + 1, pz, 1) || !free(px - 1, pz, 1)) continue;
     sites.push([px, pz]); const r = rng(strSeed(`nw${x},${y}`) ^ W.seed), kind = KINDS[(sites.length + Math.floor(hash2(x, y, 194) * 3)) % KINDS.length];
     kind(K, new Frame(px, W.heightAt(px, pz) - .04, pz, r() * 6.28), r); W.taken.push([px, pz, 1.8]); }
+  sprawl(W, K, free);
   // junk between: wrecks, drums, dumped containers, rubble
   for (let y = PAD; y < W.GH - PAD; y++) for (let x = PAD; x < W.GW - PAD; x++) { if (W.cl(x, y) !== WL || hash2(x, y, W.seed + 195) > .4) continue;
     const r = rng(strSeed(`nj${x},${y}`) ^ W.seed);
@@ -203,7 +223,7 @@ export function neonWaste(W, K, free) {
       const f = new Frame(px, W.heightAt(px, pz) - .03, pz, r() * 6.28);
       if (p < .35) STY.wreck(K, f, r, r() < .15);
       else if (p < .6) { for (let k = 0; k < 3 + r() * 4; k++) { const tip = r() < .3; tbox(K, f, r() < .6 ? 'corr_rust' : 'corr_blue', .08, .12, .08, (r() - .5) * .4, 0, (r() - .5) * .4, 0, tip ? 1.57 : 0, 0); } }
-      else if (p < .68) { cyl(K, f, 'corr_rust', .07, .07, .14, 0, 0, 0, 6); box(K, f, '#ff8a30!c', .08, .06, .08, 0, .14, 0); for (let k = 0; k < 3; k++) box(K, f, '#3a3440', .08, .14, .05, Math.cos(k * 2.1) * .3, 0, Math.sin(k * 2.1) * .3, k * 2.1); }   // a scavengers' fire drum, shelters round it
+      else if (p < .68) { tbox(K, f, ['modern_container_red', 'modern_container_blue', 'corr_grey'][Math.floor(r() * 3)], .4, .16, .18, 0, 0, 0); box(K, f, ['#40d8ff!c', '#ff3fb0!c'][Math.floor(r() * 2)], .3, .012, .012, 0, .17, .095); box(K, f, 'cloth_teal', .3, .01, .14, 0, .17, .14); }   // a squatter's container with a neon strip and a tarp
       else if (p < .82) tbox(K, f, ['modern_container_red', 'modern_container_blue', 'corr_grey'][Math.floor(r() * 3)], .5, .2, .2, 0, 0, 0, 0, 0, r() < .3 ? .2 : 0);
       else mound(K, f, r, .6);
       W.taken.push([px, pz, .4]); } }

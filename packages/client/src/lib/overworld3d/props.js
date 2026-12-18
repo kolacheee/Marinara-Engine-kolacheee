@@ -170,7 +170,7 @@ export async function build(W, o) {
     box(K, f, 'wood', 1.25, .015, .015, -.1, .09, -.45);
   }
   // ---- bridges where the ways cross rivers (found in prepare): stone arches, deck at the banks' height
-  for (const [a, b] of W.bridges || []) bridge(K, W, a, b, winter);
+  for (const [a, b] of W.bridges || []) bridge(K, W, a, b, winter, fam);
   // ---- modern towns: the woods (or scrub) come back up to the outer lots, over the strip of the town's own ground past
   // its gardens that the forest keeps off (trees stand clear of every footprint); never on a lot, a street or the lawn
   if (W.data.family === 'modern') {
@@ -205,7 +205,7 @@ export async function build(W, o) {
   const rockMats = [mat('towerstone', { color: 0xd8d4cc, flat: true })];
   const RATE = { hills: .2, mountains: .14, scrub: .35, desert: .12, snow: .18, wasteland: .3, grass: .03, plains: .03, craters: .5, ruins: .1, marsh: .02 };
   for (let gz = 0; gz < W.UH / 1.3; gz++) for (let gx = 0; gx < W.UW / 1.3; gx++) {
-    const x = (gx + hash2(gx, gz, 101)) * 1.3, z = (gz + hash2(gx, gz, 102)) * 1.3, L = W.lookName(x, z), rt = RATE[L] || 0;
+    const x = (gx + hash2(gx, gz, 101)) * 1.3, z = (gz + hash2(gx, gz, 102)) * 1.3, L = W.lookName(x, z), rt = fam === 'neon' && L === 'wasteland' ? .02 : RATE[L] || 0;
     if (hash2(gx, gz, 103) > rt || !free(x, z, .5) || W.heightAt(x, z) > (W.snowLine ?? 99) - .8) continue; const v = Math.floor(hash2(gx, gz, 104) * 4), s = .6 + hash2(gx, gz, 105) * (L === 'mountains' ? 1.6 : .9);
     F.add('rock' + v, rockGeo(v), rockMats, x, W.heightAt(x, z) - .05, z, hash2(gx, gz, 106) * 6, s, .85 + hash2(gx, gz, 107) * .25);
     if (L === 'scrub' || L === 'desert' && hash2(gx, gz, 108) < .5) F.add('dbush', () => bush(707), treeMats('bush', 2), x + .4, W.heightAt(x + .4, z) - .02, z + .2, 0, .7, .8);
@@ -356,13 +356,40 @@ function ruinHall(K, f, r) {
   for (let i = 0; i < 3; i++) { const c = new THREE.CylinderGeometry(.05, .05, .5 * r() + .2, 6); c.translate((r() - .5) * w, .2, (r() - .5) * d); K.push('limestone', f.apply(c)); }
   for (let i = 0; i < 5; i++) box(K, f, 'rubble', .08 + r() * .08, .05, .06 + r() * .06, (r() - .5) * (w + .6), 0, (r() - .5) * (d + .6), r() * 3);
 }
-function bridge(K, W, a, b, winter) {
+function bridge(K, W, a, b, winter, fam) {
   const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = Math.hypot(b[0] - a[0], b[1] - a[1]) + .3, cx = (a[0] + b[0]) / 2, cz = (a[1] + b[1]) / 2;
-  const y = Math.max(W.heightAt(a[0], a[1]), W.heightAt(b[0], b[1])) + .02, f = new Frame(cx, y, cz, -ang);
+  const y = Math.max(W.heightAt(a[0], a[1]), W.heightAt(b[0], b[1])) + .02, f = new Frame(cx, y, cz, -ang), n = Math.max(1, Math.round(L / 1.1));
+  if (fam === 'modern' || fam === 'neon') {
+    // a concrete girder bridge: slab deck on round piers, steel guard rails on posts (a neon strip under the rails in cyberpunk)
+    box(K, f, 'concrete', L, .14, .52, 0, -.08, 0); box(K, f, 'concrete_dark', L, .1, .36, 0, -.18, 0);
+    for (let i = 1; i < n; i++) { const px = -L / 2 + i * L / n; cyl(K, f, 'concrete', .09, .11, .7, px, -.82, -.1, 10); cyl(K, f, 'concrete', .09, .11, .7, px, -.82, .1, 10); box(K, f, 'concrete_dark', .16, .08, .44, px, -.2, 0); }
+    for (const sz of [-1, 1]) { box(K, f, 'iron', L, .025, .02, 0, .14, sz * .24); box(K, f, 'iron', L, .02, .02, 0, .08, sz * .24);
+      for (let x = -L / 2 + .05; x <= L / 2; x += .3) box(K, f, 'iron', .02, .14, .02, x, .02, sz * .24);
+      if (fam === 'neon') box(K, f, sz < 0 ? '#40d8ff!c' : '#ff3fb0!c', L, .012, .012, 0, .045, sz * .262); }
+    for (const e of [-1, 1]) box(K, f, 'concrete_dark', .3, .3, .56, e * (L / 2 - .1), -.26, 0);
+    return; }
+  if (fam === 'eastern') {
+    // a humpbacked stone bridge with a red-lacquered timber rail and lantern posts at the ends
+    const m = Math.max(6, Math.round(L / .3)), hump = Math.min(.32, L * .07);
+    for (let i = 0; i < m; i++) { const t0 = i / m, t1 = (i + 1) / m, y0 = Math.sin(Math.PI * t0) * hump, y1 = Math.sin(Math.PI * t1) * hump, x0 = -L / 2 + t0 * L, x1 = -L / 2 + t1 * L;
+      const sl = Math.atan2(y1 - y0, x1 - x0), sx = Math.hypot(x1 - x0, y1 - y0) + .01;
+      const g = new THREE.BoxGeometry(sx, .14, .46); g.rotateZ(sl); g.translate((x0 + x1) / 2, (y0 + y1) / 2 - .06, 0); K.push('wallstone', f.apply(g));
+      for (const sz of [-1, 1]) { const r = new THREE.BoxGeometry(sx, .03, .03); r.rotateZ(sl); r.translate((x0 + x1) / 2, (y0 + y1) / 2 + .13, sz * .22); K.push('#b0302a', f.apply(r));
+        if (i % 2 === 0) box(K, f, '#b0302a', .03, .14, .03, x0, y0, sz * .22); } }
+    for (let i = 1; i < n; i++) { const px = -L / 2 + i * L / n; box(K, f, 'wallstone', .22, .7, .42, px, -.78 + Math.sin(Math.PI * (px / L + .5)) * hump * .5, 0); }
+    for (const e of [-1, 1]) for (const sz of [-1, 1]) { box(K, f, 'wallstone', .07, .26, .07, e * (L / 2 - .04), 0, sz * .22); box(K, f, '#f0c070!c', .06, .06, .06, e * (L / 2 - .04), .26, sz * .22); box(K, f, 'roof_etile_dark', .1, .03, .1, e * (L / 2 - .04), .32, sz * .22); }
+    return; }
+  if (fam === 'scrap') {
+    // a patched crossing: plank and sheet-iron deck on piers of stacked drums and a sunk container, rope rails
+    box(K, f, 'board', L, .06, .42, 0, -.03, 0);
+    for (let x = -L / 2 + .2; x < L / 2; x += .55 + (Math.abs(Math.sin(x * 7)) * .3)) box(K, f, 'corr_rust', .4, .015, .42, x, .03, 0);
+    for (let i = 1; i < n; i++) { const px = -L / 2 + i * L / n; if (i % 2) box(K, f, 'modern_container_red', .26, .7, .44, px, -.73, 0); else for (const sz of [-1, 1]) for (let k = 0; k < 3; k++) cyl(K, f, 'corr_rust', .08, .08, .24, px, -.75 + k * .24, sz * .12, 7); }
+    for (const sz of [-1, 1]) { for (let x = -L / 2 + .05; x <= L / 2; x += .5) box(K, f, 'wood', .03, .2, .03, x, 0, sz * .2); box(K, f, '#3a3028', L, .012, .012, 0, .17, sz * .2); }
+    return; }
   // deck, parapets, and squat piers with cutwaters; the water hides their feet
   box(K, f, 'wallstone', L, .16, .5, 0, -.1, 0);
   for (const sz of [-1, 1]) box(K, f, 'wallstone', L, .1, .06, 0, .06, sz * .24);
-  const n = Math.max(1, Math.round(L / 1.1)); for (let i = 1; i < n; i++) { const px = -L / 2 + i * L / n; box(K, f, 'wallstone', .2, .6, .44, px, -.7, 0);
+  for (let i = 1; i < n; i++) { const px = -L / 2 + i * L / n; box(K, f, 'wallstone', .2, .6, .44, px, -.7, 0);
     const c = new THREE.CylinderGeometry(.22, .22, .6, 4); c.rotateY(Math.PI / 4); c.scale(.5, 1, 1.2); c.translate(px, -.4, 0); K.push('wallstone', f.apply(c)); }
   for (const e of [-1, 1]) box(K, f, 'wallstone', .3, .36, .56, e * (L / 2 - .1), -.3, 0);
 }

@@ -3,7 +3,7 @@
 // ground is made (the streets go into W.street); W.urb marks built units so trees and props keep off them.
 import * as THREE from 'three';
 import { S } from './worldmap.js';
-import { rng } from './noise.js';
+import { rng, vnoise } from './noise.js';
 import { Kit, Frame, matFor, box } from './kit.js';
 import { STYLES, styleOf } from './styles.js';
 
@@ -20,7 +20,11 @@ export function prepare(W) {
       for (const [cx, cz] of [[ux, uz], [ux + 1, uz], [ux, uz + 1], [ux + 1, uz + 1], [x, z]]) if (Math.hypot(cx - P.M[0], cz - P.M[1]) < P.plazaR + .35 || P.reserved.some((r) => inRect(cx, cz, r, .25))) return null;
       return s.rank >= 2 ? 'city' : s.rank === 1 ? 'city' : 'slums'; }
     const k = W.lookName(x, z); if (KINDS.has(k)) return k;
-    if (ST.gridTown && W.ownDist && W.ownDist(x, z) < 3 && !['mountains', 'marsh', 'sea', 'lake'].includes(k)) return 'city';   // the sprawl closes round a grid-built town
+    if (ST.gridTown && W.ownDist && !['mountains', 'marsh', 'sea', 'lake'].includes(k)) { const od = W.ownDist(x, z);
+      if (od < 3) return 'city';   // the sprawl closes round a grid-built town
+      // and runs on past it as slums and industrial blocks, a ragged edge that reaches further in some directions
+      const bx = Math.floor(x / 2) * 2 + 1, bz = Math.floor(z / 2) * 2 + 1;
+      if (od < 11 + 13 * vnoise(bx * .11, bz * .11, 417)) return vnoise(bx * .07, bz * .07, 418) > .63 ? 'industry' : 'slums'; }
     return null; };
   for (let bz = 2; bz < W.UH - 3; bz += 2) for (let bx = 2; bx < W.UW - 3; bx += 2) {
     const ks = [unitKind(bx, bz), unitKind(bx + 1, bz), unitKind(bx, bz + 1), unitKind(bx + 1, bz + 1)];
