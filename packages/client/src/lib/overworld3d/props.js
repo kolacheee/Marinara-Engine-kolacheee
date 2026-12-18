@@ -36,6 +36,16 @@ export function prepare(W) {
   }
   W.fields = f;
   W.bridges = findBridges(W);
+  // roadside stops between towns (built in build: wayside()); chosen here so the woods leave them a clearing
+  W.waysides = [];
+  if (STY.styleOf(W.data.family) !== 'neon') for (const road of W.roads) { if (road.broken && STY.styleOf(W.data.family) !== 'scrap') continue;
+    const P = road.pts, r = rng(strSeed(`ws${P[0][0]},${P[0][1]}`) ^ W.seed); let acc = 0, next = 7 + r() * 10;
+    for (let k = 1; k < P.length; k++) { const [ax, az] = P[k - 1], [bx, bz] = P[k], L = Math.hypot(bx - ax, bz - az); if (!L) continue; const tx = (bx - ax) / L, tz = (bz - az) / L;
+      for (; next < acc + L; next += 13 + r() * 12) { const t = next - acc, sd = r() < .5 ? -1 : 1, x = ax + tx * t - tz * 1.25 * sd, z = az + tz * t + tx * 1.25 * sd;
+        const clear = (px, pz, rr) => !W.isTaken(px, pz, rr) && !W.isWater(px, pz) && W.roadDist(px, pz) > .5 && W.riverDist(px, pz) > .6;
+        if (ownD(W, x, z) < 7 || W.waysides.some(([qx, qz]) => Math.hypot(qx - x, qz - z) < 14) || !clear(x, z, .9) || !clear(x + tx * .8, z + tz * .8, .4) || !clear(x - tx * .8, z - tz * .8, .4) || x < PAD * C || z < PAD * C || x > (W.GW - PAD) * C || z > (W.GH - PAD) * C) continue;
+        W.waysides.push([x, z, -Math.atan2(tz, tx) + (sd > 0 ? 0 : Math.PI), (r() * 4294967296) >>> 0]); W.taken.push([x, z, 1.1]); }   // local -z faces the road
+      acc += L; } }
   // wasteland: the ruins gathered into a few old-town fields (streets marked in the ground now, shells placed in build)
   W.ruinFields = STY.styleOf(W.data.family) === 'scrap' ? planRuinFields(W) : [];
   WASTES.planDowntown(W);   // the middle blocks of each field become gutted high-rises (wastes.js)
@@ -169,6 +179,11 @@ export async function build(W, o) {
     for (let i = 0; i < 7; i++) box(K, f, 'wood', .02, .12, .02, -.7 + i * .2, 0, -.45);
     box(K, f, 'wood', 1.25, .015, .015, -.1, .09, -.45);
   }
+  // ---- by the roads between towns, every so often a stop of the setting's own: a coaching inn with its stable and well
+  // (or a cluster of cottages), a teahouse with a red lantern, a filling station under its canopy, a fortified trading
+  // post; set back off the verge, facing the road
+  for (const [x, z, rot, seed] of W.waysides || []) { const r = rng(seed); wayside(K, new Frame(x, W.heightAt(x, z) - .04, z, rot), fam, r(), winter, r); }
+  console.log('wayside stops', (W.waysides || []).length);
   // ---- bridges where the ways cross rivers (found in prepare): stone arches, deck at the banks' height
   for (const [a, b] of W.bridges || []) bridge(K, W, a, b, winter, fam);
   // ---- modern towns: the woods (or scrub) come back up to the outer lots, over the strip of the town's own ground past
@@ -355,6 +370,48 @@ function ruinHall(K, f, r) {
       box(K, f, 'rubble', ang ? .1 : L / n + .01, h, ang ? L / n + .01 : .1, ang ? x : x + t, 0, ang ? z + t : z); } }
   for (let i = 0; i < 3; i++) { const c = new THREE.CylinderGeometry(.05, .05, .5 * r() + .2, 6); c.translate((r() - .5) * w, .2, (r() - .5) * d); K.push('limestone', f.apply(c)); }
   for (let i = 0; i < 5; i++) box(K, f, 'rubble', .08 + r() * .08, .05, .06 + r() * .06, (r() - .5) * (w + .6), 0, (r() - .5) * (d + .6), r() * 3);
+}
+// one roadside stop in the setting's style; frame's -z faces the road
+function wayside(K, f, fam, q, winter, r) {
+  const snow = (k) => (winter ? 'roof_snow' : k);
+  if (fam === 'eastern') {
+    // a teahouse: white walls, a flared tile roof, an open front with benches, a red lantern pair and a cloth banner on a pole
+    box(K, f, 'plaster_white', .7, .3, .45, 0, 0, 0); STY.eRoof(K, f, 'roof_etile', .7, .45, .3, winter, .1);
+    box(K, f, 'wood', .5, .16, .02, 0, .04, -.235); for (const x of [-.25, .25]) { box(K, f, 'wood', .22, .04, .08, x, .06, -.38); box(K, f, '#e8a040!c', .05, .07, .05, x * 1.3, .22, -.26); }
+    box(K, f, 'wood', .02, .55, .02, .45, 0, -.3); box(K, f, 'cloth_red', .015, .26, .12, .45, .25, -.24);
+    if (q < .5) { box(K, f, 'plaster_white', .4, .24, .34, -.65, 0, .1); STY.eRoof(K, f, 'roof_etile_dark', .4, .34, .24, winter, .06); }
+    return; }
+  if (fam === 'modern') {
+    // a filling station: a flat canopy on posts over two pump islands, a lit fascia, a small shop behind, a price sign pole
+    box(K, f, '#d83a2a', .92, .06, .52, 0, .32, -.2); box(K, f, '#e8e8e4', .9, .012, .5, 0, .38, -.2); box(K, f, '#fff2c8!e', .8, .01, .4, 0, .315, -.2);
+    for (const x of [-.35, .35]) for (const z of [-.38, -.02]) box(K, f, '#c8c8c4', .04, .32, .04, x, 0, z);
+    for (const x of [-.2, .2]) { box(K, f, '#b8b8b4', .14, .03, .08, x, 0, -.2); box(K, f, '#d83a2a', .05, .12, .04, x, .03, -.2); }
+    box(K, f, '#d8d4cc', .6, .22, .3, 0, 0, .3); box(K, f, '#2a3440', .5, .1, .01, 0, .04, .145); box(K, f, '#ffe8a0!e', .46, .08, .008, 0, .045, .142); box(K, f, '#8a8e94', .64, .02, .34, 0, .22, .3);
+    box(K, f, 'iron', .03, .6, .03, .55, 0, -.42); box(K, f, '#d83a2a', .14, .16, .03, .55, .5, -.42); box(K, f, '#fff2c8!e', .1, .06, .035, .55, .52, -.42);
+    return; }
+  if (fam === 'scrap') {
+    // a trading post: a sheet-iron shack behind a barricade of drums and car doors, a water tank on legs, a fire barrel, a flag
+    box(K, f, 'corr_rust', .55, .26, .36, 0, 0, .1); box(K, f, 'corr_grey', .62, .03, .42, 0, .26, .1, .08);
+    for (let i = 0; i < 6; i++) { const x = -.5 + i * .2; if (i === 2 || i === 3) continue; cyl(K, f, i % 2 ? 'corr_rust' : 'corr_grey', .06, .06, .16, x, 0, -.3, 7); }
+    for (const x of [-.45, -.3]) box(K, f, 'wood', .03, .34, .03, x + .9, 0, .25); cyl(K, f, 'corr_grey', .12, .12, .16, .53, .34, .25, 8);
+    cyl(K, f, 'corr_rust', .05, .05, .1, .2, 0, -.18, 6); box(K, f, '#ff8a30!c', .06, .04, .06, .2, .1, -.18);
+    box(K, f, 'wood', .02, .6, .02, -.3, 0, .32); box(K, f, '#c8b070', .2, .12, .01, -.2, .46, .32);
+    return; }
+  if (q < .55) {
+    // a coaching inn: two storeys of plaster and timber, a hanging sign, a stable with a hay rack, a well, a cart by the door
+    box(K, f, 'plaster_cream', .7, .45, .42, 0, 0, 0); gable(K, f, snow('roof_brown'), .7, .42, .45, 1, .07, 'plaster_cream');
+    for (const x of [-.3, 0, .3]) box(K, f, 'wood', .03, .45, .01, x, 0, -.215); box(K, f, 'wood', .72, .03, .01, 0, .22, -.215);
+    box(K, f, '#ffd890!e', .08, .06, .01, -.15, .28, -.218); box(K, f, '#ffd890!e', .08, .06, .01, .15, .28, -.218); box(K, f, 'wallstone', .08, .26, .08, .22, .58, .05);
+    box(K, f, 'wood', .2, .015, .015, .2, .38, -.29); box(K, f, 'cloth_red', .12, .1, .012, .25, .28, -.3);
+    box(K, f, 'board', .55, .24, .32, -.7, 0, .15); gable(K, f, snow('roof_thatch'), .55, .32, .24, .9, .05, 'board');
+    cyl(K, f, 'wallstone', .07, .07, .1, .55, 0, -.35, 8); box(K, f, 'wood', .02, .2, .02, .5, .1, -.35); box(K, f, 'wood', .02, .2, .02, .6, .1, -.35); box(K, f, 'wood', .14, .02, .02, .55, .3, -.35);
+    return; }
+  // a hamlet: two or three cottages round a yard, a woodpile, a fence on the road side
+  const n = 2 + (r() < .5 ? 1 : 0);
+  for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * .62, z = (i % 2) * .25, g = f.sub(x, 0, z, (r() - .5) * .3);
+    box(K, g, i % 2 ? 'board' : 'plaster_cream', .42, .26, .34, 0, 0, 0); gable(K, g, snow(i % 2 ? 'roof_brown' : 'roof_thatch'), .42, .34, .26, 1, .05, i % 2 ? 'board' : 'plaster_cream'); box(K, g, '#ffd890!e', .06, .05, .01, .08, .1, -.172); }
+  for (let i = 0; i < 9; i++) box(K, f, 'wood', .02, .1, .02, -.8 + i * .2, 0, -.42); box(K, f, 'wood', 1.62, .015, .015, 0, .08, -.42);
+  box(K, f, 'wood', .2, .08, .1, .75, 0, .25);
 }
 function bridge(K, W, a, b, winter, fam) {
   const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = Math.hypot(b[0] - a[0], b[1] - a[1]) + .3, cx = (a[0] + b[0]) / 2, cz = (a[1] + b[1]) / 2;
