@@ -6,7 +6,7 @@
 // seconds, and a walk passes its days. The next turn tells the Game Master where the party walked.
 // ──────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import { DoorOpen, Footprints, MapPin, X } from "lucide-react";
+import { DoorOpen, Footprints, Hammer, MapPin, Tent, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
@@ -20,6 +20,7 @@ import {
   worldRoamGrid,
   worldRoamOpen,
   worldGatherNodes,
+  worldRecipes,
   WORLD_ROAM_AT_PLACE,
   type WeatherType,
   type WorldSeason,
@@ -36,10 +37,11 @@ import {
   useDungeonEnter,
   useOverworld,
   useOverworldAct,
+  useOverworldCraft,
   useOverworldRoam,
   useOverworldWalk,
 } from "../../hooks/use-game";
-import { chatKeys } from "../../hooks/use-chats";
+import { chatKeys, useChat } from "../../hooks/use-chats";
 import { useQueryClient } from "@tanstack/react-query";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
 import { useGameStateStore } from "../../stores/game-state.store";
@@ -104,6 +106,9 @@ export function WorldOverworld({
   const walkMutation = useOverworldWalk();
   const roamMutation = useOverworldRoam();
   const actMutation = useOverworldAct();
+  const craftMutation = useOverworldCraft();
+  const { data: chatDetail } = useChat(chatId);
+  const [craftOpen, setCraftOpen] = useState(false);
   const queryClient = useQueryClient();
   const enterMutation = useDungeonEnter();
 
@@ -298,6 +303,37 @@ export function WorldOverworld({
       }
     },
     [actMutation, chatId, flush, t],
+  );
+  // What the party holds, by item name (all bags), for the recipes' counts.
+  const held = useMemo(() => {
+    const raw = (chatDetail?.metadata as Record<string, unknown> | string | undefined) ?? {};
+    const meta = (typeof raw === "string" ? JSON.parse(raw || "{}") : raw) as Record<string, unknown>;
+    const counts = new Map<string, number>();
+    for (const stack of (meta.gameInventory as Array<{ name?: string; quantity?: number }> | undefined) ?? [])
+      if (stack?.name)
+        counts.set(stack.name.toLowerCase(), (counts.get(stack.name.toLowerCase()) ?? 0) + (stack.quantity ?? 1));
+    return counts;
+  }, [chatDetail?.metadata]);
+  const recipes = useMemo(() => (canRoam ? worldRecipes(game) : []), [canRoam, game]);
+  const craft = useCallback(
+    async (body: { kind: "craft"; recipe: string } | { kind: "camp" }) => {
+      try {
+        await flush();
+        const spot = scene3dRef.current?.partyAt();
+        const res = await craftMutation.mutateAsync({
+          chatId,
+          body,
+          ...(spot ? { at: { x: spot[0]!, y: spot[1]! } } : {}),
+        });
+        const snapshot = useGameStateStore.getState().current;
+        if (snapshot?.chatId === chatId)
+          useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted });
+        toast.success(t("game.overworld3d.done", { what: res.line }));
+      } catch (error) {
+        toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
+      }
+    },
+    [chatId, craftMutation, flush, t],
   );
   // The weather over the 3D map, cell by cell as the 2D map drew it: holds, the party's own block, the blocks.
   const partyCell = roamAt ? [Math.floor(roamAt.x), Math.floor(roamAt.y)] : homeAt ? [homeAt.at.x, homeAt.at.y] : null;
@@ -653,6 +689,69 @@ export function WorldOverworld({
             <MapPin size={13} />
             {t("game.overworld.places")}
           </button>
+          {recipes.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                // fresh counts each time it opens (the inventory may have changed in another panel)
+                if (!craftOpen) void queryClient.invalidateQueries({ queryKey: chatKeys.detail(chatId) });
+                setCraftOpen((open) => !open);
+              }}
+              className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/65 px-3 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-md transition-colors hover:bg-black/80 hover:text-white"
+              aria-expanded={craftOpen}
+            >
+              <Hammer size={13} />
+              {t("game.overworld3d.craft")}
+            </button>
+          )}
+          {craftOpen && recipes.length > 0 && (
+            <div
+              className="w-72 rounded-xl border border-white/15 bg-black/80 p-2 text-xs text-white/85 shadow-xl backdrop-blur-md"
+              data-component="WorldOverworld.Craft"
+            >
+              <button
+                type="button"
+                disabled={craftMutation.isPending || roamHeld}
+                onClick={() => void craft({ kind: "camp" })}
+                className="mb-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-700/80 px-3 py-1.5 font-semibold text-white hover:bg-amber-700 disabled:opacity-40"
+              >
+                <Tent size={13} />
+                {t("game.overworld3d.camp")}
+              </button>
+              <ul className="flex flex-col gap-1">
+                {recipes.map((recipe) => {
+                  const enough = recipe.inputs.every(
+                    (input) => (held.get(input.item.toLowerCase()) ?? 0) >= input.count,
+                  );
+                  return (
+                    <li key={recipe.id} className="rounded-lg px-2 py-1.5 hover:bg-white/5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium text-white">
+                          {recipe.output.count > 1 ? `${recipe.output.count} × ` : ""}
+                          {recipe.output.item}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={!enough || craftMutation.isPending || roamHeld}
+                          onClick={() => void craft({ kind: "craft", recipe: recipe.id })}
+                          className="rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
+                        >
+                          {t("game.overworld3d.make")}
+                        </button>
+                      </div>
+                      <div className="text-[0.65rem] text-white/55">
+                        {recipe.station === "camp" ? t("game.overworld3d.atCamp") : t("game.overworld3d.atWorkshop")}
+                        {" · "}
+                        {recipe.inputs
+                          .map((input) => `${input.count} × ${input.item} (${held.get(input.item.toLowerCase()) ?? 0})`)
+                          .join(", ")}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
           {placesOpen && (
             <ul
               className="max-h-[45vh] w-60 overflow-y-auto rounded-xl border border-white/15 bg-black/80 p-1 text-xs text-white/85 shadow-xl backdrop-blur-md"

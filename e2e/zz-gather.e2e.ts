@@ -129,6 +129,29 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
       data: { kind: "gather", target: node.id, at: node.at },
     });
     expect(again.status()).toBe(409);
+    // Step 2: camp and craft. The fantasy remedy takes 3 Wild herbs at a campfire in the wild.
+    await request.post(`/api/game/inventory`, {
+      data: { chatId, ops: [{ op: "add", name: "Wild herbs", count: 3 }] },
+    });
+    await page.getByRole("button", { name: "Camp & craft" }).click();
+    const panel = page.locator('[data-component="WorldOverworld.Craft"]');
+    await expect(panel).toBeVisible();
+    const remedy = panel.locator("li").filter({ hasText: "Herbal remedy" });
+    await expect(remedy.getByRole("button", { name: "Make" })).toBeEnabled({ timeout: 20_000 });
+    await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-craft.png`) });
+    await remedy.getByRole("button", { name: "Make" }).click();
+    await expect(page.getByText(/made at camp 1 × Herbal remedy/u).first()).toBeVisible({ timeout: 20_000 });
+    // a workshop recipe is refused out here
+    const ingot = await request.post(`/api/game/${chatId}/overworld/act`, { data: { kind: "craft", recipe: "ingot" } });
+    expect(ingot.status()).toBe(409);
+    await panel.getByRole("button", { name: "Make camp and rest" }).click();
+    await expect(page.getByText(/made camp and rested/u).first()).toBeVisible({ timeout: 20_000 });
+    const done = await meta();
+    console.log("after camp", JSON.stringify(done.gameActsPending), JSON.stringify(done.gameTime));
+    const lines = (done.gameActsPending as { lines: string[] }).lines;
+    expect(lines.some((line) => line.includes("Herbal remedy"))).toBe(true);
+    expect(lines.some((line) => line.includes("made camp"))).toBe(true);
+    expect(JSON.stringify(done.gameInventory)).toContain("Herbal remedy");
   } finally {
     await request.delete(`/api/chats/${chatId}`);
   }

@@ -1175,6 +1175,26 @@ export function useOverworldAct() {
   });
 }
 
+/** Crafting at a campfire or a workshop, or making camp (gameplay plan step 2): resolved by the Engine from data. */
+export function useOverworldCraft() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: {
+      chatId: string;
+      body: { kind: "craft"; recipe: string } | { kind: "camp" };
+      at?: { x: number; y: number };
+    }) =>
+      api.post<{ line: string; formatted: string }>(`/game/${data.chatId}/overworld/act`, {
+        ...data.body,
+        ...(data.at ? { at: data.at } : {}),
+      }),
+    onSettled: (_res, _error, variables) => {
+      qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      qc.invalidateQueries({ queryKey: gameKeys.overworld(variables.chatId) });
+    },
+  });
+}
+
 /** Free roaming (the 3D Overworld): the party's steps since the last, sent as map points. The Engine checks
  *  them, passes their time and may stop the party where it met the land's foes (`met`). */
 export function useOverworldRoam() {

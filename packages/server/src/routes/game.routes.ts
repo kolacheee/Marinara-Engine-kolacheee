@@ -141,6 +141,9 @@ import {
   worldGatherRoll,
   WORLD_GATHER_REACH,
   WORLD_GATHER_REGROW_DAYS,
+  WORLD_CAMP_HOURS,
+  worldRecipes,
+  WORLD_ROAM_AT_PLACE,
   type WorldActsPending,
   worldSettlementBands,
   worldSites,
@@ -13257,6 +13260,87 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { walk: roamed, at: roamed.at, met: !!met, time, formatted: formatGameTime(time) };
   });
 
+  // Crafting and camping (gather.ts): a craft at a campfire in the wild or a workshop in a settlement, a camp
+  // anywhere in the wild (a long rest by the clock). Resolved from data like a take; a line joins the digest.
+  async function overworldCraftOrCamp(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    body: { kind: "craft"; recipe: string; at?: WorldPoint } | { kind: "camp"; at?: WorldPoint },
+    reply: FastifyReply,
+  ) {
+    const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
+    if (walk?.met) return reply.status(409).send({ error: "The party has met trouble; take a turn first." });
+    const place = here ? world.world.places.find((each) => each.id === here) : undefined;
+    const stood = walk?.at ?? stoodAt ?? place?.at;
+    if (!stood) return reply.status(400).send({ error: "The party is nowhere on the map." });
+    const inTown = world.world.places.some(
+      (each) => each.rank !== undefined && Math.hypot(each.at.x - stood.x, each.at.y - stood.y) <= WORLD_ROAM_AT_PLACE,
+    );
+    const recipe = body.kind === "craft" ? worldRecipes(world).find((each) => each.id === body.recipe) : undefined;
+    if (body.kind === "craft" && !recipe) return reply.status(404).send({ error: "No such recipe." });
+    const station = body.kind === "camp" ? "camp" : recipe!.station;
+    if (station === "town" && !inTown)
+      return reply.status(409).send({ error: "That needs a workshop in a settlement." });
+    if (station === "camp" && inTown) return reply.status(409).send({ error: "Make camp out in the wild." });
+    const minutes = recipe ? recipe.minutes : WORLD_CAMP_HOURS * 60;
+    const rules = await loadGameInventoryItemBook(app.db, { chatId }, "player");
+    let refused: string | null = null;
+    let line = "";
+    let clock: GameTime | null = null;
+    const committed = await commitGameInventoryChange(app.db, chatId, (stacks, current) => {
+      let next = stacks;
+      let journal: ReturnType<typeof applyGameInventoryOps>["journal"] = [];
+      if (recipe) {
+        const outcome = applyGameInventoryOps(
+          stacks,
+          [
+            ...recipe.inputs.map((input) => ({
+              op: "take" as const,
+              name: input.item,
+              count: input.count,
+              as: "used" as const,
+            })),
+            { op: "add" as const, name: recipe.output.item, count: recipe.output.count, log: true },
+          ],
+          undefined,
+          rules,
+          rollDieSecurely,
+        );
+        if (outcome.results.some((result) => !result.ok)) {
+          refused = `Not enough to make ${recipe.output.item}.`;
+          return { stacks, journal: [], value: null };
+        }
+        next = outcome.stacks;
+        journal = outcome.journal;
+        line = `${station === "camp" ? "made at camp" : "made in a workshop"} ${recipe.output.count} × ${recipe.output.item}`;
+      } else line = `made camp and rested ${WORLD_CAMP_HOURS} h (a long rest)`;
+      const time = (current.gameTime as GameTime) ?? createInitialTime();
+      clock = addMinutes(time, minutes);
+      const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      return {
+        stacks: next,
+        journal,
+        value: null,
+        metadata: {
+          gameActCount: Number(current.gameActCount ?? 0) + 1,
+          gameTime: clock,
+          gameActsPending: {
+            lines: [...pending.lines, line].slice(-60),
+            ...(pending.notable ? { notable: true } : {}),
+          },
+        },
+      };
+    });
+    if (!committed) return reply.status(404).send({ error: "Chat not found" });
+    if (refused) return reply.status(409).send({ error: refused });
+    const time = clock as GameTime | null;
+    if (!time) return reply.status(500).send({ error: "Nothing was done." });
+    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, { time: formatGameTime(time) });
+    await passGameInventoryTime(app.db, chatId, minutes);
+    return { line, time, formatted: formatGameTime(time), inventory: committed.stacks };
+  }
+
   // ── POST /game/:chatId/overworld/act ──
   // Gathering on the map (gather.ts, gameplay plan foundation): the party takes from a node it stands by. The
   // take is resolved here from data with a seeded roll (game seed + action counter), never by a model call: the
@@ -13264,20 +13348,23 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   // joins the digest the GM reads on the next turn. All in one write.
   app.post<{ Params: { chatId: string } }>("/:chatId/overworld/act", async (req, reply) => {
     const { chatId } = req.params;
-    const { target, at: from } = z
-      .object({
-        kind: z.literal("gather"),
-        target: z.string().regex(/^g\d+$/),
-        at: z.object({ x: z.number().finite(), y: z.number().finite() }).strict().optional(),
-      })
-      .strict()
+    const point = z.object({ x: z.number().finite(), y: z.number().finite() }).strict();
+    const body = z
+      .discriminatedUnion("kind", [
+        z.object({ kind: z.literal("gather"), target: z.string().regex(/^g\d+$/), at: point.optional() }).strict(),
+        z.object({ kind: z.literal("craft"), recipe: z.string().max(40), at: point.optional() }).strict(),
+        z.object({ kind: z.literal("camp"), at: point.optional() }).strict(),
+      ])
       .parse(req.body);
+    const from = body.at;
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(chatId);
     if (!chat) return reply.status(404).send({ error: "Chat not found" });
     const meta = parseMeta(chat.metadata);
     const world = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, meta) : null;
     if (!world) return reply.status(400).send({ error: "This game has no world." });
+    if (body.kind !== "gather") return overworldCraftOrCamp(chatId, meta, world, body, reply);
+    const target = body.target;
     const node = worldGatherNode(world, target);
     if (!node) return reply.status(404).send({ error: "Nothing to gather there." });
     const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);

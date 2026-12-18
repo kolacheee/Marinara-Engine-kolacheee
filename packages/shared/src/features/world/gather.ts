@@ -195,3 +195,131 @@ export function worldActsDigest(pending: WorldActsPending | null): string {
   const parts = [...folded].map(([line, n]) => (n > 1 ? `${line} (${n} times)` : line));
   return `Since the last turn, on the map the party ${parts.join("; ")}. These are done and already in the inventory: acknowledge them briefly if it fits, do not narrate them again or add them twice.`;
 }
+
+// ──────────────────────────────────────────────
+// Crafting and camping (gameplay plan step 2, first pass): recipes turn gathered goods into useful things,
+// at a campfire anywhere in the wild or at a workshop in a settlement. Like a take, a craft is resolved from
+// data (inputs held, the station where the party is) and joins the digest; no model call.
+// ──────────────────────────────────────────────
+
+export type WorldCraftStation = "camp" | "town";
+
+export interface WorldRecipe {
+  id: string;
+  station: WorldCraftStation;
+  inputs: Array<{ item: string; count: number }>;
+  output: { item: string; count: number };
+  minutes: number;
+}
+
+/** Outputs per art family, by recipe id. */
+const OUTPUTS: Record<string, Record<string, string>> = {
+  fantasy: {
+    remedy: "Herbal remedy",
+    tonic: "Potent tonic",
+    ingot: "Iron ingot",
+    planks: "Timber planks",
+    kit: "Repair kit",
+    torch: "Torches",
+  },
+  wuxia: {
+    remedy: "Herbal decoction",
+    tonic: "Spirit elixir",
+    ingot: "Iron ingot",
+    planks: "Bamboo slats",
+    kit: "Repair kit",
+    torch: "Lanterns",
+  },
+  modern: {
+    remedy: "Herbal remedy",
+    tonic: "Strong tonic",
+    ingot: "Copper wire spool",
+    planks: "Lumber",
+    kit: "Repair kit",
+    torch: "Flares",
+  },
+  jazz_age: {
+    remedy: "Herbal remedy",
+    tonic: "Strong tonic",
+    ingot: "Copper wire spool",
+    planks: "Lumber",
+    kit: "Repair kit",
+    torch: "Flares",
+  },
+  wasteland: {
+    remedy: "Weed poultice",
+    tonic: "Seed broth",
+    ingot: "Scrap plate",
+    planks: "Boards",
+    kit: "Repair kit",
+    torch: "Rag torches",
+  },
+  scifi: {
+    remedy: "Med gel",
+    tonic: "Stim shot",
+    ingot: "Refined ore",
+    planks: "Fibre panels",
+    kit: "Repair kit",
+    torch: "Glow sticks",
+  },
+};
+
+/** The recipes of a world's setting, named from its own gathered goods. */
+export function worldRecipes(game: GameWorld): WorldRecipe[] {
+  const family = worldKitArtFamily(game.kit) ?? "fantasy";
+  const y = YIELDS[family] ?? YIELDS.fantasy!;
+  const o = OUTPUTS[family] ?? OUTPUTS.fantasy!;
+  return [
+    {
+      id: "remedy",
+      station: "camp",
+      inputs: [{ item: y.herb[0], count: 3 }],
+      output: { item: o.remedy!, count: 1 },
+      minutes: 30,
+    },
+    {
+      id: "tonic",
+      station: "camp",
+      inputs: [
+        { item: y.herb[1], count: 1 },
+        { item: y.herb[0], count: 2 },
+      ],
+      output: { item: o.tonic!, count: 1 },
+      minutes: 45,
+    },
+    {
+      id: "torch",
+      station: "camp",
+      inputs: [{ item: y.timber[0], count: 2 }],
+      output: { item: o.torch!, count: 3 },
+      minutes: 20,
+    },
+    {
+      id: "ingot",
+      station: "town",
+      inputs: [{ item: y.ore[0], count: 3 }],
+      output: { item: o.ingot!, count: 1 },
+      minutes: 60,
+    },
+    {
+      id: "planks",
+      station: "town",
+      inputs: [{ item: y.timber[0], count: 3 }],
+      output: { item: o.planks!, count: 2 },
+      minutes: 45,
+    },
+    {
+      id: "kit",
+      station: "town",
+      inputs: [
+        { item: y.salvage[0], count: 2 },
+        { item: y.ore[0], count: 1 },
+      ],
+      output: { item: o.kit!, count: 1 },
+      minutes: 50,
+    },
+  ];
+}
+
+/** Hours a camp rests the party. */
+export const WORLD_CAMP_HOURS = 8;
