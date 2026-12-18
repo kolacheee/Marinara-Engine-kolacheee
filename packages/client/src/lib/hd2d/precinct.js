@@ -4,7 +4,7 @@
 //                 (kitchen and buttery below, guest chambers off the gallery above); stables and coach house across the back of the yard.
 //   planFriary, planHospital, planSchool: see each function.
 // Plan rows run from the street (y = 0) back; x left -> right as seen from the street. One unit = 3 cells (+1).
-import { rngOf, spiral, R, door, wins, ewin, plan, props, noStair } from './bkit.js';
+import { rngOf, spiral, flight, R, door, wins, ewin, plan, props, noStair } from './bkit.js';
 
 const U = (c) => Math.ceil(c / 3);
 
@@ -179,15 +179,14 @@ export function planSchool(opt = {}) {
 // Same footprint as the coaching inn (towngen reserves that lot), so the town plan does not change under it.
 export function planHotel(opt = {}) {
   const r = rngOf((opt.seed || 1) * 433 + 7), Wi = 16, Di = 22, E = Wi - 1, N = Di - 1, cx0 = 7, cx1 = 8, fy = 8, st = [cx1, N];
-  const inside = (x, y, f) => x >= cx0 && x <= cx1 && y >= (f ? 4 : fy);
-  const stair = spiral(st, 3, inside);
+  const stair = flight([[cx0, 16], [cx0, 17], [cx0, 18]], [cx0, 15], [cx0, 19], 3);   // a straight flight up the corridor, climbing away from the street (QC r2: a 1-cell spiral at the dead end)
   // ---- ground floor
   const lob = R(0, 'lobby', 0, 0, E, fy - 1, { floor: 'hall' }), cor = R(1, 'corridor', cx0, fy, cx1, N, { floor: 'floor' });
   const bar = R(2, 'barroom', 0, fy, cx0 - 1, 15, { floor: 'floor' }), kit = R(3, 'kitchen', 0, 16, cx0 - 1, N, { floor: 'worn' });
   const off = R(4, 'office', cx1 + 1, fy, E, 11, { floor: 'floor' }), lug = R(5, 'luggage', cx1 + 1, 12, E, 16, { floor: 'worn' }), wc = R(6, 'washrooms', cx1 + 1, 17, E, N, { floor: 'worn' });
   const rooms0 = [lob, cor, bar, kit, off, lug, wc];
   const d0 = [door('h,7,0', -1, 0, { street: 1 }), door('h,8,0', -1, 0, { street: 1 }), door(`h,7,${fy}`, 0, 1), door(`h,8,${fy}`, 0, 1), door(`h,3,${fy}`, 0, 2), door(`h,13,${fy}`, 0, 4),
-    door(`v,${cx0},12`, 2, 1), door(`v,${cx0},18`, 3, 1), door('h,6,16', 2, 3), door(`v,${cx1 + 1},14`, 1, 5), door(`v,${cx1 + 1},19`, 1, 6)];
+    door(`v,${cx0},12`, 2, 1), door(`v,${cx0},20`, 3, 1), door('h,6,16', 2, 3), door(`v,${cx1 + 1},14`, 1, 5), door(`v,${cx1 + 1},19`, 1, 6)];
   const A = props(rooms0), P = A.P;
   // the lobby: the front desk on the right with the key rack behind it, a lounge of sofas and low tables on the left, a luggage trolley by the door
   P('counter', 12, 2, 1, 4, 3); P('chair', 14, 3, 1, 1, 1); P('shelf', E, 2, 1, 1, 3); P('shelf', E, 5, 1, 1, 3); P('desk', 13, 0, 2, 1, 2);
@@ -250,7 +249,7 @@ export function planHotel(opt = {}) {
   const names = { lobby: 'Lobby', corridor: 'Corridor', barroom: 'Bar and breakfast room', kitchen: 'Kitchen', office: "Manager's office", luggage: 'Luggage room', washrooms: 'Washrooms',
     hallway: 'Corridor', guestroom: 'Guest room', ensuite: 'Bathroom', entry: 'Entry' };
   const site = { w: 5, d: U(Di), storeys: 3, front: 'street', doors: [{ side: 'f', at: 2 }], needs: ['main road or square', 'a car park beside or behind'], open: [], rank: '1+' };
-  return plan({ kind: 'hotel', tier: 'merchant', Wi, Di, floors: [f0, f1, f2], names, site, doorX: 7, core: { kind: 'spiral', cells: [st] } });
+  return plan({ kind: 'hotel', tier: 'merchant', Wi, Di, floors: [f0, f1, f2], names, site, doorX: 7, core: { kind: 'flight', cells: [[cx0, 16], [cx0, 17], [cx0, 18]] } });
 }
 
 // ---- a modern great house (fork; the setting kits' `mansion`): a detached villa on the inn's lot. Entrance hall with the stair,
@@ -301,7 +300,7 @@ export function planVilla(opt = {}) {
 // toilets, then halls of sleeping pods stacked two high in rows off an aisle; a lounge and two more pod halls upstairs.
 export function planCapsule(opt = {}) {
   const Wi = 16, Di = 22, E = Wi - 1, N = Di - 1, cx0 = 7, cx1 = 8, st = [cx1, N], hostel = !!opt.hostel;
-  const stair = spiral(st, 2, (x, y) => x >= cx0 && x <= cx1 && y >= 4);
+  const stair = flight([[cx1, 17], [cx1, 18], [cx1, 19]], [cx1, 16], [cx1, 20], 2);
   const podRow = (Q, x, y0, y1, rot) => { for (let y = y0; y <= y1; y++) Q('capsule', x, y, 2, 1, rot); };
   // ground floor
   const lob = R(0, 'lobby', 0, 0, E, 3, { floor: 'hall' }), cor = R(1, 'corridor', cx0, 4, cx1, N, { floor: 'floor' }), lock = R(2, 'lockers', 0, 4, cx0 - 1, 9, { floor: 'worn' });
@@ -323,5 +322,5 @@ export function planCapsule(opt = {}) {
   const f1 = { f: 1, rooms: [lo, c1, pl1, pr1], doors: d1, props: B.list, stair: stair(1), windows: [...[1, 4, 11, 14].map((i) => ({ side: 'f', i, kind: 'win' }))] };
   const names = hostel ? { lobby: 'Front desk', corridor: 'Corridor', lockers: 'Locker room', washroom: 'Hygiene unit', podhall: 'Bunk pods', lounge: 'Lounge' }
     : { lobby: 'Front desk', corridor: 'Corridor', lockers: 'Locker room', washroom: 'Showers and toilets', podhall: 'Capsule hall', lounge: 'Lounge' };
-  return plan({ kind: 'capsule', tier: 'merchant', Wi, Di, floors: [f0, f1], names, site: { w: 5, d: U(Di), storeys: 2, front: 'street', doors: [{ side: 'f', at: 2 }], needs: [], open: [], rank: '1+' }, doorX: 7, posts: false, core: { kind: 'spiral', cells: [st] } });
+  return plan({ kind: 'capsule', tier: 'merchant', Wi, Di, floors: [f0, f1], names, site: { w: 5, d: U(Di), storeys: 2, front: 'street', doors: [{ side: 'f', at: 2 }], needs: [], open: [], rank: '1+' }, doorX: 7, posts: false, core: { kind: 'flight', cells: [[cx1, 17], [cx1, 18], [cx1, 19]] } });
 }

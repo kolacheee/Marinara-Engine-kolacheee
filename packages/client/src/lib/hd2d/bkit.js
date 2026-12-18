@@ -51,3 +51,8 @@ export function reach(pl) {
   }
   return out;
 }
+// a straight flight up a column of cells (fork, the modern plans): every floor climbs the same way from `foot` (the cell before
+// the first step) to `head` (the cell past the top), each flight hung over the one below; the floor above shows it as a well
+export const flight = (cells, foot, head, st) => (f) => { const climb = f < st - 1, upper = cells.slice(1);
+  return { block: climb ? cells : [], well: f > 0 ? upper : [], need: [...(climb ? [foot] : []), ...(f > 0 ? [head] : [])], nbs: [head], stacked: true, kind: 'flight',
+    climb: climb ? { cells, low: foot, high: head } : null, wellCells: f > 0 ? upper : [] }; };
