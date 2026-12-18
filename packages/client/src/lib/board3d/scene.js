@@ -140,7 +140,7 @@ export async function mountBoard3d(host, opts = {}) {
   if (!opts.low) {
     composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam));
     bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .32, .45, .86); composer.addPass(bloom);
-    const tilt = (dir) => new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(1, 1) }, dir: { value: dir }, focus: { value: .5 }, band: { value: .3 }, amount: { value: 2.4 } }, vertexShader: vs,
+    const tilt = (dir) => new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(1, 1) }, dir: { value: dir }, focus: { value: .5 }, band: { value: .36 }, amount: { value: 1.5 } }, vertexShader: vs,
       fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 res; uniform vec2 dir; uniform float focus, band, amount; varying vec2 vUv;
       void main(){ float dy = vUv.y - focus; float d = max(0., abs(dy) - band) / (0.5 - band); float r = amount * d * d;
         vec4 c = vec4(0.); float tw = 0.; for (int i=-6;i<=6;i++){ float w = exp(-float(i*i)/18.); c += texture2D(tDiffuse, vUv + dir * float(i) * r / res) * w; tw += w; } gl_FragColor = c / tw; }` });
@@ -210,7 +210,11 @@ export async function mountBoard3d(host, opts = {}) {
           if (nz === null || Math.abs(nz - z) > .05 || seen.has(key)) continue; seen.add(key); seam.push(x0 + ax, y1 + ay, z + Z, x0 + bx, y1 + by, z + Z); } }
       const lines = (arr, color, opacity) => { const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
         g.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false }))); };
-      if (seam.length) lines(seam, look.dark || look.indoor ? 0x000000 : 0x1a1408, look.snow ? .1 : .16); if (drop.length) lines(drop, 0x0a0806, .5); }
+      // the grid as two strokes, a dark line with a light one beside it, so it reads on dark and pale ground alike
+      const strokes = (arr, w, off, color, opacity) => { const qs = []; for (let k = 0; k < arr.length; k += 6) { const [ax, ay, az, bx, by] = arr.slice(k, k + 5), vx = bx === ax, len = vx ? Math.abs(by - ay) : Math.abs(bx - ax);
+          const q = new THREE.PlaneGeometry(vx ? w : len, vx ? len : w); q.translate((ax + bx) / 2 + (vx ? off : 0), (ay + by) / 2 + (vx ? 0 : off), az + .002); qs.push(q); }
+        if (qs.length) { const m = new THREE.Mesh(mergeGeometries(qs), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false })); m.renderOrder = 2; g.add(m); } };
+      if (seam.length) { strokes(seam, .028, 0, 0x000000, look.snow ? .16 : .26); strokes(seam, .014, .022, 0xffffff, look.dark ? .08 : .12); } if (drop.length) lines(drop, 0x0a0806, .5); }
     if (sides.length) { const m = new THREE.Mesh(mergeGeometries(sides), mat(look.side(), { color: look.sideTint || 0xece0d4, vertexColors: true, emissive: 0x2a2620 })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
     // water: one sheet over the wet cells, a little under the ground; lava glows
     const wet = b.cells.filter((c) => c.terrain === 'water' && !c.outside), isWet = (x, y) => C(x, y)?.terrain === 'water' && !C(x, y)?.outside;
@@ -406,9 +410,10 @@ export async function mountBoard3d(host, opts = {}) {
     // ---------- small things on open ground (grass, flowers, pebbles, bones): low enough to read as ground, never as
     // cover, and only on a share of the open squares so the board stays legible
     { const env = town ? 'city' : D ? (D.lava ? 'lavacave' : D.cave ? 'cave' : D.station ? 'station' : 'dungeon') : b.environment;
-      const kinds = { default: ['tuft', 'tuft', 'flower', 'pebble'], plains: ['tuft', 'flower', 'flower', 'pebble'], forest: ['tuft', 'tuft', 'pebble', 'flower'], mountains: ['pebble', 'pebble', 'tuft'],
-        swamp: ['tuft', 'tuft', 'reed'], desert: ['pebble', 'dry'], snow: ['pebble'], water: ['pebble', 'tuft'], wasteland: ['pebble', 'dry', 'bones'], volcanic: ['pebble', 'crack', 'lavapool', 'lavapool'], lavacave: ['crack', 'lavapool', 'lavapool'],
-        ruins: ['tuft', 'pebble', 'flower'], cave: ['pebble', 'pebble'], dungeon: ['pebble', 'bones'], castle: ['bones'] }[env] || null;
+      // (flat things only: grass, flowers, cracks, lava seeps; no pebbles or bones, which read as cover on an open square)
+      const kinds = { default: ['tuft', 'tuft', 'flower'], plains: ['tuft', 'flower', 'flower'], forest: ['tuft', 'tuft', 'flower'], mountains: ['tuft'],
+        swamp: ['tuft', 'tuft', 'reed'], desert: ['dry'], water: ['tuft'], wasteland: ['dry'], volcanic: ['crack', 'crack', 'lavapool'], lavacave: ['crack', 'lavapool', 'lavapool'],
+        ruins: ['tuft', 'flower'] }[env] || null;
       const FLOWER = [0xf0e070, 0xf4f4f0, 0xe07090, 0x90a8f0], flowerG = new THREE.IcosahedronGeometry(.028, 0), flowerM = FLOWER.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: .8, emissive: c, emissiveIntensity: .12 }));
       const reedM = new THREE.MeshStandardMaterial({ color: 0x8a8a50, roughness: .9 }), boneM = new THREE.MeshStandardMaterial({ color: 0xe4dccb, roughness: .8 });
       const dryTint = env === 'wasteland' ? 0xf0d0a0 : 0xfff0b0, lavaLights = [];
@@ -456,12 +461,13 @@ export async function mountBoard3d(host, opts = {}) {
           if (capM) { const cap = new THREE.Mesh(new THREE.BoxGeometry(m.geometry.parameters.width + .02, .08, m.geometry.parameters.depth + .02), capM); cap.position.y = h + .04; w.add(cap); }
           g.add(w); } }
       else if (b.environment === 'mountains' || b.environment === 'volcanic') ring((c) => { const h = hash(c.x, c.y, 3); if (h < .6) { const o = new THREE.Group(), rr = (() => { let k = 0; return () => hash(c.x, c.y, ++k); })();
-          const far = c.y === -2 || c.x === -2 || c.x === W + 1; lump(far ? .6 : .38, rockM, o, 0, far ? .5 : .25, 0, rr, far ? 2.2 + h * 1.6 : 1 + h); stand(o, c); }
-        else if (h < .75 && b.environment === 'mountains') { const t = build('tree', Math.floor(hash(c.x, c.y, 4) * 9)); if (t) stand(t, c, .7 + hash(c.x, c.y, 6) * .4); } });
+          const far = c.y === -2 || c.x === -2 || c.x === W + 1; lump(far ? .6 : .26, rockM, o, 0, far ? .5 : .15, 0, rr, far ? 2.2 + h * 1.6 : .6 + h * .4); stand(o, c); }
+        else if (h < .75 && b.environment === 'mountains' && (c.y === -2 || c.x === -2 || c.x === W + 1)) { const t = build('tree', Math.floor(hash(c.x, c.y, 4) * 9)); if (t) stand(t, c, .7 + hash(c.x, c.y, 6) * .4); } });
       else if (look.growth === 'tree' || look.growth === 'pine') { const tint = look.snow ? 0xf2f4fa : b.environment === 'swamp' ? 0x6a7048 : null;
         ring((c, k) => { const h = hash(c.x, c.y, 3), edge = c.y === -1 || c.x === -1 || c.x === W;
-          if (b.environment === 'ruins' && h < .3) { const hh = .4 + hash(c.x, c.y, 9) * 1.1, m = new THREE.Mesh(new THREE.BoxGeometry(.9, hh, .35), wallM); m.position.y = hh / 2; const o = new THREE.Group(); o.add(m); o.rotation.y = hash(c.x, c.y, 10) < .5 ? 0 : Math.PI / 2; stand(o, c); return; }
-          if (h < (edge ? .5 : .82)) { const t = build('tree', Math.floor(hash(c.x, c.y, 4) * 9)); if (!t) return;
+          if (b.environment === 'ruins' && h < .3 && !edge) { const hh = .4 + hash(c.x, c.y, 9) * 1.1, m = new THREE.Mesh(new THREE.BoxGeometry(.9, hh, .35), wallM); m.position.y = hh / 2; const o = new THREE.Group(); o.add(m); o.rotation.y = hash(c.x, c.y, 10) < .5 ? 0 : Math.PI / 2; stand(o, c); return; }
+          if (edge) { if (h < .5) { const tf = build('tufts', 10, .8, .8, Math.floor(h * 99)); if (tf) stand(tf, c); } return; }   // a canopy here would hang over the board's edge squares
+          if (h < .82) { const t = build('tree', Math.floor(hash(c.x, c.y, 4) * 9)); if (!t) return;
             if (tint) t.traverse((m) => { if (!m.isMesh || !m.material) return; const n = m.material.map?.__name || ''; m.material = m.material.clone();   // snow on the leaves, a swamp's sickly green
               if (look.snow && /leaves|leafcard/.test(n) && !/snow/.test(n)) { const sn = tex((n.startsWith('m/') ? '' : 'm/') + n.replace(/(_autumn|_gold)?$/, '_snow')); m.material.map = sn; }
               else if (!look.snow) { const hsl = {}; m.material.color.getHSL(hsl); if (/leaves|leafcard/.test(n) || (hsl.h > .15 && hsl.h < .45)) m.material.color.lerp(new THREE.Color(tint), .45); } });
@@ -474,6 +480,13 @@ export async function mountBoard3d(host, opts = {}) {
         desert: ['column', 'bones', 'cart'], snow: ['woodpile', 'brazier'], water: ['cart', 'barrel', 'crate_sacks'], wasteland: ['cart', 'rubble', 'barrel'], ruins: ['statue', 'column'] }[town || D ? '' : b.environment];
       if (LANDMARK) for (const [x, k] of [[-.75, 1], [W - .25, 2]]) { const y = Math.floor(hash(k, W, 77) * Math.max(1, H - 2)) + 1, name = LANDMARK[Math.floor(hash(k, H, 78) * LANDMARK.length)];
         const o = build(name, Math.floor(hash(x, y, 79) * 9)); if (!o) continue; dress(o); o.rotation.y = hash(x, y, 80) * 6.28; const p = stand(o, { x, y, height: 0, terrain: 'plains' }, .85); fireLight(p, o); } }
+    // ---------- cover marks: a small pip in the near corner of each covering square (one for light, two for heavy), drawn
+    // over everything so a prop of any kind reads as the cover it is
+    { const pipM = new THREE.MeshBasicMaterial({ color: 0xf4ecd8, transparent: true, opacity: .85, depthTest: false }), rimM = new THREE.MeshBasicMaterial({ color: 0x14100c, transparent: true, opacity: .7, depthTest: false });
+      const pipG = new THREE.CircleGeometry(.05, 4), rimG = new THREE.CircleGeometry(.075, 4), pips = [], rims = [];
+      for (const c of b.cells) { if (c.outside || c.solid) continue; const n = c.terrain === 'forest' ? 1 : c.terrain === 'ruin' ? 2 : 0; if (!n) continue;
+        for (let i = 0; i < n; i++) { const x = cx(c.x) - .38 + i * .15, y = cy(c.y) - .38, z = top(c) + .03; pips.push(pipG.clone().translate(x, y, z + .001)); rims.push(rimG.clone().translate(x, y, z)); } }
+      if (pips.length) { const rm = new THREE.Mesh(mergeGeometries(rims), rimM), pm = new THREE.Mesh(mergeGeometries(pips), pipM); rm.renderOrder = 5; pm.renderOrder = 6; g.add(rm); g.add(pm); } }
     // ---------- a mansion's rug down the middle of the floor, so a hall is a room and not a plank field
     if (b.environment === 'mansion' && !D) { const rt = tex('m/cloth_red').clone(); rt.wrapS = rt.wrapT = THREE.RepeatWrapping; rt.repeat.set(Math.max(1, W * .4), Math.max(1, H * .3)); rt.needsUpdate = true;
       const rug = new THREE.Mesh(new THREE.PlaneGeometry(W * .5, H * .4), new THREE.MeshStandardMaterial({ map: rt, color: 0xd8c0b0, roughness: 1 })); rug.position.set(0, 0, .008); rug.receiveShadow = true; g.add(rug);
