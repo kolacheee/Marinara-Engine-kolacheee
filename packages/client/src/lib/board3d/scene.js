@@ -492,10 +492,13 @@ export async function mountBoard3d(host, opts = {}) {
           if (b.environment === 'ruins' && h < .3 && !edge) { const hh = .4 + hash(c.x, c.y, 9) * 1.1, m = new THREE.Mesh(new THREE.BoxGeometry(.9, hh, .35), wallM); m.position.y = hh / 2; const o = new THREE.Group(); o.add(m); o.rotation.y = hash(c.x, c.y, 10) < .5 ? 0 : Math.PI / 2; stand(o, c); return; }
           if (edge) { if (h < .5) { const tf = build('tufts', 10, .8, .8, Math.floor(h * 99)); if (tf) stand(tf, c); } return; }   // a canopy here would hang over the board's edge squares
           if (h < .82) { const t = build('tree', Math.floor(hash(c.x, c.y, 4) * 9)); if (!t) return;
-            if (tint) t.traverse((m) => { if (!m.isMesh || !m.material) return; const n = m.material.map?.__name || ''; m.material = m.material.clone();   // snow on the leaves, a swamp's sickly green
+            const tintT = (tt) => { if (tint) tt.traverse((m) => { if (!m.isMesh || !m.material) return; const n = m.material.map?.__name || ''; m.material = m.material.clone();   // snow on the leaves, a swamp's sickly green
               if (look.snow && /leaves|leafcard/.test(n) && !/snow/.test(n)) { const sn = tex((n.startsWith('m/') ? '' : 'm/') + n.replace(/(_autumn|_gold)?$/, '_snow')); m.material.map = sn; }
-              else if (!look.snow) { const hsl = {}; m.material.color.getHSL(hsl); if (/leaves|leafcard/.test(n) || (hsl.h > .15 && hsl.h < .45)) m.material.color.lerp(new THREE.Color(tint), .45); } });
-            const s2 = .75 + hash(c.x, c.y, 6) * .6; stand(t, c, s2).position.x += (hash(c.x, c.y, 7) - .5) * .6; }
+              else if (!look.snow) { const hsl = {}; m.material.color.getHSL(hsl); if (/leaves|leafcard/.test(n) || (hsl.h > .15 && hsl.h < .45)) m.material.color.lerp(new THREE.Color(tint), .45); } }); }; tintT(t);
+            const s2 = .75 + hash(c.x, c.y, 6) * .6; stand(t, c, s2).position.x += (hash(c.x, c.y, 7) - .5) * .6;
+            // now and then a second, smaller tree further back, so the treeline has depth and never one file
+            if (c.iy === -2 && h < .45) { const t2 = build('tree', Math.floor(hash(c.x, c.y, 14) * 9)); if (t2) { tintT(t2);
+              const p2 = stand(t2, { ...c, x: c.x + (hash(c.x, c.y, 15) - .5) * .9, y: c.y - .7 - hash(c.x, c.y, 16) * .6 }, .55 + hash(c.x, c.y, 17) * .4); p2.position.z -= .02; } } }
           else if (h < .95 && b.environment !== 'snow') { const tf = build('tufts', 10, .9, .9, Math.floor(hash(c.x, c.y, 8) * 99)); if (tf) stand(tf, c); } }); }
       else ring((c) => { if (hash(c.x, c.y, 3) < .3) { const o = new THREE.Group(), rr = (() => { let k = 0; return () => hash(c.x, c.y, ++k); })(); lump(.3, rockM, o, 0, .18, 0, rr, .9 + hash(c.x, c.y, 8)); stand(o, c); } });
     }
