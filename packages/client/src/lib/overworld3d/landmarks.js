@@ -34,7 +34,9 @@ export function tagMarks(K, W, o, tags, R, near) {
     cyl(K, f, 'corr_grey', .06, .06, .3, .45, 0, .2, 6); box(K, f, 'iron', .2, .02, .02, .55, .28, .2); cyl(K, f, '#5a7a8a', .14, .14, .04, .62, 0, -.2, 10); }, 1.5, 4);
   if (T('fuel_depot')) near((x, y, z) => { const f = new Frame(x, y - .04, z, R() * 6);
     for (const [ox, oz, r] of [[-.3, 0, .2], [.2, .1, .16], [.1, -.35, .12]]) { cyl(K, f, 'corr_rust', r, r, r * 1.3, ox, 0, oz, 12); cyl(K, f, 'corr_grey', r * .95, r * .6, .05, ox, r * 1.3, oz, 12); }
-    box(K, f, 'concrete', .7, .03, .8, 0, -.02, 0); box(K, f, 'iron', .08, .2, .06, .45, 0, -.3); box(K, f, '#d8b020', .6, .02, .02, 0, .02, .42); }, 2.5, 4.5, 1.1);
+    box(K, f, 'concrete', 1, .07, .95, 0, -.02, -.05); for (const sz of [-1, 1]) box(K, f, '#d8b020', 1, .012, .04, 0, .05, -.05 + sz * .45);
+    box(K, f, 'iron', .1, .22, .08, .4, .04, -.36); box(K, f, '#d83a2a', .06, .05, .085, .4, .2, -.36);
+    box(K, f, '#8a8e94', .58, .03, .03, .05, .1, -.2, -.5); for (const t of [-.2, .1, .32]) box(K, f, 'iron', .02, .08, .02, t, .04, -.2 - (t - .05) * .55); }, 2.5, 4.5, 1.1);
   if (T('scrapyard')) near((x, y, z) => { const f = new Frame(x, y - .04, z, R() * 6);
     for (let i = 0; i < 14; i++) { const a = R() * 6.28, q = Math.sqrt(R()) * .6, g = new THREE.DodecahedronGeometry(.08 + R() * .08, 0); g.scale(1.4, .7, 1.1); g.translate(Math.cos(a) * q, .03, Math.sin(a) * q); K.push(['corr_rust', 'corr_grey', 'iron'][i % 3], f.apply(g)); }
     for (let i = 0; i < 3; i++) STY.wreck(K, f.sub((R() - .5) * 1.4, 0, (R() < .5 ? -1 : 1) * (.6 + R() * .2), R() * 6), R);

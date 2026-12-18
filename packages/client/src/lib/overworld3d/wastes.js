@@ -104,10 +104,12 @@ export function scrapRuins(W, K, free) {
   const RU = LOOKS.indexOf('ruins');
   for (let y = PAD; y < W.GH - PAD; y++) for (let x = PAD; x < W.GW - PAD; x++) { if (W.cl(x, y) !== RU) continue;
     const cx = (x + .5) * C, cz = (y + .5) * C; if ((W.ruinFields || []).some((f) => Math.hypot(f.x - cx, f.z - cz) < f.R + .5)) continue;
-    const r = rng(strSeed(`sb${x},${y}`) ^ W.seed), n = 3 + Math.floor(vnoise(cx * .09, cz * .09, 181) * 6);
-    for (let i = 0; i < n; i++) { const px = x * C + .4 + r() * (C - .8), pz = y * C + .4 + r() * (C - .8), p = r();
+    // lots stand in rows along the old (gone) suburb streets, a street angle per district, whole stretches razed bare
+    const r = rng(strSeed(`sb${x},${y}`) ^ W.seed), n = Math.floor(Math.max(0, vnoise(cx * .07, cz * .07, 181) * 2.4 - .75) * 10);
+    const a0 = Math.round(vnoise(cx * .02, cz * .02, 182) * 4) * Math.PI / 4, ux = Math.cos(a0), uz = Math.sin(a0);
+    for (let i = 0; i < n; i++) { const t = (r() - .5) * (C - .6), row = (r() < .5 ? -1 : 1) * (.5 + (r() < .3 ? 1.1 : 0)), px = cx + ux * t - uz * row, pz = cz + uz * t + ux * row, p = r();
       if (!free(px, pz, .55) || ownD(W, px, pz) < 3) continue;
-      const f = new Frame(px, W.heightAt(px, pz) - .04, pz, r() * 6.28);
+      const f = new Frame(px, W.heightAt(px, pz) - .04, pz, -a0 + (row > 0 ? 0 : Math.PI) + (r() - .5) * .25);
       if (p < .45) collapsed(K, f, r); else if (p < .6) foundation(K, f, r); else if (p < .78) mound(K, f, r, .7 + r() * .5); else if (p < .92) STY.concreteShell(K, f, r); else STY.wreck(K, f, r);
       W.taken.push([px, pz, .5]); } }
 }

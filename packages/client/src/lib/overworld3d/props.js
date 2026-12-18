@@ -220,7 +220,7 @@ export async function build(W, o) {
   const rockMats = [mat('towerstone', { color: 0xd8d4cc, flat: true })];
   const RATE = { hills: .2, mountains: .14, scrub: .35, desert: .12, snow: .18, wasteland: .3, grass: .03, plains: .03, craters: .5, ruins: .1, marsh: .02 };
   for (let gz = 0; gz < W.UH / 1.3; gz++) for (let gx = 0; gx < W.UW / 1.3; gx++) {
-    const x = (gx + hash2(gx, gz, 101)) * 1.3, z = (gz + hash2(gx, gz, 102)) * 1.3, L = W.lookName(x, z), rt = fam === 'neon' && L === 'wasteland' ? .02 : RATE[L] || 0;
+    const x = (gx + hash2(gx, gz, 101)) * 1.3, z = (gz + hash2(gx, gz, 102)) * 1.3, L = W.lookName(x, z), rt = (fam === 'neon' && L === 'wasteland' ? .02 : RATE[L] || 0) * Math.max(0, Math.min(1.8, vnoise(x * .13, z * .13, 109) * 2.6 - .8));   // in clumps and screes, open ground between
     if (hash2(gx, gz, 103) > rt || !free(x, z, .5) || W.heightAt(x, z) > (W.snowLine ?? 99) - .8) continue; const v = Math.floor(hash2(gx, gz, 104) * 4), s = .6 + hash2(gx, gz, 105) * (L === 'mountains' ? 1.6 : .9);
     F.add('rock' + v, rockGeo(v), rockMats, x, W.heightAt(x, z) - .05, z, hash2(gx, gz, 106) * 6, s, .85 + hash2(gx, gz, 107) * .25);
     if (L === 'scrub' || L === 'desert' && hash2(gx, gz, 108) < .5) F.add('dbush', () => bush(707), treeMats('bush', 2), x + .4, W.heightAt(x + .4, z) - .02, z + .2, 0, .7, .8);
