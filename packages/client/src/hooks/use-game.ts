@@ -1205,10 +1205,13 @@ export function useOverworldRoam() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: { chatId: string; path: Array<{ x: number; y: number }> }) =>
-      api.post<{ walk: WorldWalk; at: { x: number; y: number }; met: boolean; formatted: string }>(
-        `/game/${data.chatId}/overworld/roam`,
-        { path: data.path },
-      ),
+      api.post<{
+        walk: WorldWalk;
+        at: { x: number; y: number };
+        met: boolean;
+        formatted: string;
+        discovered?: string[];
+      }>(`/game/${data.chatId}/overworld/roam`, { path: data.path }),
     onSuccess: (res, variables) => {
       qc.setQueriesData<{ overworld: OverworldState | null }>(
         { queryKey: gameKeys.overworld(variables.chatId) },

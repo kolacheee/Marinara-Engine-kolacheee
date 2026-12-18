@@ -379,6 +379,7 @@ export function WorldOverworld({
       const res = await roamMutation.mutateAsync({ chatId, path });
       const snapshot = useGameStateStore.getState().current;
       if (snapshot?.chatId === chatId) useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted });
+      for (const name of res.discovered ?? []) toast(t("game.overworld3d.discovered", { name }));
       if (res.met) {
         roamQueueRef.current = [];
         scene3dRef.current?.haltRoam(true, [res.at.x, res.at.y]);

@@ -145,6 +145,7 @@ import {
   worldRecipes,
   worldTownJobs,
   worldSeenMark,
+  worldSeenBits,
   worldCellPoints,
   WORLD_SEEN_RADIUS,
   WORLD_ROAM_AT_PLACE,
@@ -13259,6 +13260,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         near = each;
     let roamed: WorldWalk | undefined;
     let time: GameTime | undefined;
+    let found: typeof world.world.places = [];
     const updated = await chats.patchMetadata(chatId, (fresh) => {
       const pending = worldWalkFromMetadata(fresh);
       if ((pending?.id ?? null) !== (walk?.id ?? null)) {
@@ -13273,21 +13275,58 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         at: { x: Math.round(at.x * 100) / 100, y: Math.round(at.y * 100) / 100 },
         ...(met ? { met: { x: met.encounter.at.x, y: met.encounter.at.y, id: roamId } } : {}),
       };
+      // a game from before the seen land was kept starts with the party's own surroundings, as the map shows it
+      const seenStored =
+        (fresh.gameSeen as string | undefined) ??
+        worldSeenMark(undefined, width, world.world.height, [stood], WORLD_SEEN_RADIUS + 1.5);
+      const seenNow = worldSeenMark(seenStored, width, world.world.height, [
+        ...worldCellPoints(steps.cells, width),
+        at,
+      ]);
+      const seenBits = worldSeenBits(seenNow, width, world.world.height);
+      const seenBefore = worldSeenBits(seenStored, width, world.world.height);
+      const discovered = (fresh.gameDiscovered as string[] | undefined) ?? [];
+      found = world.world.places.filter(
+        (each) =>
+          (each.rank !== undefined || shown.has(each.id)) &&
+          !discovered.includes(each.id) &&
+          each.id !== place.id &&
+          seenBits[Math.round(each.at.y) * width + Math.round(each.at.x)] === 1 &&
+          seenBefore[Math.round(each.at.y) * width + Math.round(each.at.x)] !== 1,
+      );
       time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), Math.round(days * 24 * 60));
       return {
         gameWorldWalk: roamed,
         gameTime: time,
         gameWorldAt: { ...roamed.at!, near: near.id, place: told?.name ?? null },
-        gameSeen: worldSeenMark(fresh.gameSeen as string | undefined, width, world.world.height, [
-          ...worldCellPoints(steps.cells, width),
-          at,
-        ]),
+        gameSeen: seenNow,
+        // Discoveries (exploration): a place or a site the story shows, seen for the first time on this roam,
+        // goes to the Game Master in the digest, once.
+        ...(found.length
+          ? {
+              gameDiscovered: [...discovered, ...found.map((each) => each.id)].slice(-400),
+              gameActsPending: {
+                lines: [
+                  ...(((fresh.gameActsPending as WorldActsPending | undefined) ?? { lines: [] }).lines ?? []),
+                  ...found.map((each) => `came upon ${each.name}`),
+                ].slice(-60),
+                notable: true,
+              },
+            }
+          : {}),
       };
     });
     if (!updated || !roamed || !time) return reply.status(404).send({ error: "Chat not found" });
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, { time: formatGameTime(time) });
     await passGameInventoryTime(app.db, chatId, Math.round(days * 24 * 60));
-    return { walk: roamed, at: roamed.at, met: !!met, time, formatted: formatGameTime(time) };
+    return {
+      walk: roamed,
+      at: roamed.at,
+      met: !!met,
+      time,
+      formatted: formatGameTime(time),
+      discovered: found.map((each) => each.name),
+    };
   });
 
   // Crafting and camping (gather.ts): a craft at a campfire in the wild or a workshop in a settlement, a camp
