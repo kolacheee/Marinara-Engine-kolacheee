@@ -356,6 +356,14 @@ export function buildWorldMap(data) {
         const k = j * NW + i, t = q < 1 ? .03 + .06 * Math.sqrt(1 - q) : .03 - (q - 1) * .2;   // shelving gently under the water all round
         if (height[k] < t) height[k] = t; if (q < 1.3) estF[k] = 1;
       } } }
+  // a river that ends inland (no sea, lake or map edge at its last point) runs into a pool there, not a blunt tip on dry ground
+  const pools = [];
+  for (const R of rivers) { if (R.mouth) continue; const [ex, ez] = R.pts[R.pts.length - 1], w = R.w ? R.w[R.w.length - 1] || .3 : .3;
+    if (ex < 2 || ez < 2 || ex > UW - 2 || ez > UH - 2) continue; let wet = false; for (let t = 0; t < 40 && !wet; t++) { const a = t * 2.39996, r = Math.sqrt(t / 40) * 2.2; if (isWater(ex + Math.cos(a) * r, ez + Math.sin(a) * r)) wet = true; } if (wet) continue;
+    const [px, pz] = R.pts[Math.max(0, R.pts.length - 3)], dl = Math.hypot(ex - px, ez - pz) || 1, cx = ex + (ex - px) / dl * .5, cz = ez + (ez - pz) / dl * .5, rad = 1.1 + w * 1.6; pools.push({ x: cx, z: cz, r: rad });
+    for (let j = Math.floor((cz - rad * 1.8) * S); j <= Math.ceil((cz + rad * 1.8) * S); j++) for (let i = Math.floor((cx - rad * 1.8) * S); i <= Math.ceil((cx + rad * 1.8) * S); i++) {
+      if (i < 0 || j < 0 || i >= NW || j >= NH) continue; const x = (i + .5) / S, z = (j + .5) / S, q = Math.hypot(x - cx, z - cz) / rad + (vnoise(x * 1.7, z * 1.7, seed + 77) - .5) * .35, k = j * NW + i;
+      if (q < 1) height[k] = Math.min(height[k], -.12 - .3 * (1 - q * q)); else if (q < 1.8) height[k] = Math.min(height[k], height[k] + ((.04 + (q - 1) * .3) - height[k]) * (1 - (q - 1) / .8)); } }
   // caves: each cave site gets a rock face to open in. On a steep slope already facing the viewer (south) the mouth
   // goes there; on gentle ground a rocky knoll is raised, steep on its south side, and the mouth cut into that face.
   const caves = [];
@@ -383,7 +391,7 @@ export function buildWorldMap(data) {
 
   const heightAt = (x, z) => { const gx = x * S - .5, gz = z * S - .5, i0 = Math.max(0, Math.min(NW - 2, Math.floor(gx))), j0 = Math.max(0, Math.min(NH - 2, Math.floor(gz))), fx = Math.max(0, Math.min(1, gx - i0)), fz = Math.max(0, Math.min(1, gz - j0));
     const a = height[j0 * NW + i0], b = height[j0 * NW + i0 + 1], c = height[(j0 + 1) * NW + i0], d = height[(j0 + 1) * NW + i0 + 1]; return (a * (1 - fx) + b * fx) * (1 - fz) + (c * (1 - fx) + d * fx) * fz; };
-  return { data, seed, GW, GH, UW, UH, NW, NH, look, lookAt, height, heightAt, coast, isWater, roads, rivers, roadF, riverF, estF, settlements, own, cellPos, cl, caves,
+  return { data, seed, GW, GH, UW, UH, NW, NH, look, lookAt, height, heightAt, coast, isWater, roads, rivers, roadF, riverF, estF, pools, settlements, own, cellPos, cl, caves,
     ownDist, lookName: (x, z) => LOOKS[lookAt(x, z)], roadDist: (x, z) => sample(roadF.d, x, z), riverDist: (x, z) => sample(riverF.d, x, z) };
 }
 

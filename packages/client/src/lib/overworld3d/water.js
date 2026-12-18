@@ -5,7 +5,7 @@ import { S } from './worldmap.js';
 
 export function heightTexture(W) {
   const { NW, NH, height } = W, d = new Uint8Array(NW * NH * 4);
-  for (let k = 0; k < NW * NH; k++) { const v = Math.max(0, Math.min(65535, Math.round((height[k] + 20) * 1000))); d[k * 4] = v >> 8; d[k * 4 + 1] = v & 255; { const x = ((k % NW) + .5) / S, z = (Math.floor(k / NW) + .5) / S; d[k * 4 + 3] = W.isWater(x, z) ? (W.lookName(x, z) === 'sea' ? 0 : 40) : (W.estF && W.estF[k] > .05) || (W.riverF && W.riverF.d && W.riverF.d[k] < .8) ? 255 : W.lookName(x, z) === 'marsh' || (height[k] < 0 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => W.lookName(x + a, z + b) === 'marsh')) ? 100 : 255; } }   // A: land (255), bog (100: still pools may stand in its hollows) or open water (0)
+  for (let k = 0; k < NW * NH; k++) { const v = Math.max(0, Math.min(65535, Math.round((height[k] + 20) * 1000))); d[k * 4] = v >> 8; d[k * 4 + 1] = v & 255; { const x = ((k % NW) + .5) / S, z = (Math.floor(k / NW) + .5) / S; d[k * 4 + 3] = W.isWater(x, z) || (W.pools && W.pools.some((P) => Math.hypot(x - P.x, z - P.z) < P.r * 1.3)) ? (W.lookName(x, z) === 'sea' ? 0 : 40) : (W.estF && W.estF[k] > .05) || (W.riverF && W.riverF.d && W.riverF.d[k] < .8) ? 255 : W.lookName(x, z) === 'marsh' || (height[k] < 0 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => W.lookName(x + a, z + b) === 'marsh')) ? 100 : 255; } }   // A: land (255), bog (100: still pools may stand in its hollows) or open water (0)
   // B: how toxic the water is here (toxic_water look, softened over ~2 units so it bleeds into clean water)
   const tox = new Float32Array(NW * NH); let any = false;
   for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++) if (W.lookName((i + .5) / S, (j + .5) / S) === 'toxic_water') { tox[j * NW + i] = 1; any = true; }
@@ -19,12 +19,12 @@ export function heightTexture(W) {
 export function waterMaterial(W, hTex, opts = {}) {
   // river mouths: where each course meets open water, its outward direction and width; the silt the river carries fans
   // out into the sea along that direction as a plume (long for big rivers), and river and sea share its colour there
-  const mouths = [], mdirs = [];
+  const mouths = [], mdirs = [], WL = W.data && W.data.family === 'wasteland';
   for (const R of W.rivers || []) { const M = R.mouth; if (!M || mouths.length >= 16) continue;
     mouths.push(new THREE.Vector4(M.x, M.z, 5 + M.w * 3, 0)); mdirs.push(new THREE.Vector4(M.dx, M.dz, M.w, 0)); }
   while (mouths.length < 16) { mouths.push(new THREE.Vector4(-999, -999, 1, 0)); mdirs.push(new THREE.Vector4(1, 0, 1, 0)); }
   const uniforms = { uMouth: { value: mouths }, uMouthD: { value: mdirs }, tH: { value: hTex }, uN: { value: new THREE.Vector2(W.NW, W.NH) }, uTime: { value: 0 }, uIce: { value: opts.ice ? 1 : 0 }, uWinter: { value: opts.winter ? 1 : 0 },
-    uDeep: { value: new THREE.Color(opts.deep ?? 0x1f5a78) }, uMid: { value: new THREE.Color(opts.mid ?? 0x2f7f96) }, uShallow: { value: new THREE.Color(opts.shallow ?? 0x5faeb0) } };
+    uDeep: { value: new THREE.Color(opts.deep ?? (WL ? 0x2a3a34 : 0x1f5a78)) }, uMid: { value: new THREE.Color(opts.mid ?? (WL ? 0x4a5a40 : 0x2f7f96)) }, uShallow: { value: new THREE.Color(opts.shallow ?? (WL ? 0x7a7a52 : 0x5faeb0)) } };   // the wastes' water runs murky olive-brown
   const m = new THREE.MeshStandardMaterial({ roughness: .55, metalness: 0, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms);
@@ -97,17 +97,22 @@ export function waterMaterial(W, hTex, opts = {}) {
       if (uIce > .5) { col = mix(vec3(.74, .84, .9), vec3(.86, .92, .96), step(.5, vn(tp * .9))); if (h21(floor(tp * 16.)) > .97) col = vec3(.96); }
       // toxic water: a sickly green-yellow scum with oily dark swirls
       float tox = texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).b;
-      if (tox > .02 && uIce < .5) { vec3 tc = depth > 1.2 ? vec3(.17, .24, .1) : depth > .5 ? vec3(.3, .38, .12) : depth > .16 ? vec3(.42, .5, .14) : vec3(.6, .64, .24);
-        float sw = vn(tp * 1.3 + vec2(uTime * .03, 0.)); if (sw > .72) tc = mix(tc, vec3(.2, .16, .22), .5); if (r1 > .82 && r2 > .68) tc = vec3(.78, .82, .4);
-        if (depth < fo + .04 && vn(tp * 2.5 + uTime * .3) > .3) tc = vec3(.82, .8, .5);
-        col = mix(col, tc, step(.5, tox + (h21(floor(tp * 16.)) - .5) * .3)); }
+      vec3 toxG = vec3(0.); float toxR = 0.;
+      if (tox > .02 && uIce < .5) { vec3 tc = pow(depth > 1.2 ? vec3(.17, .26, .06) : depth > .5 ? vec3(.24, .36, .07) : depth > .16 ? vec3(.4, .56, .1) : vec3(.62, .78, .16), vec3(2.2));   // acid green, deeper = darker sludge
+        float sw = vn(tp * 1.3 + vec2(uTime * .03, 0.)); if (sw > .74) tc = mix(tc, pow(vec3(.12, .1, .12), vec3(2.2)), .6); if (sw > .72 && sw < .74) tc = pow(vec3(.55, .45, .6), vec3(2.2));   // oily swirls with a violet rim
+        if (r1 > .8 && r2 > .64) tc = pow(vec3(.85, .95, .3), vec3(2.2));   // bubbles of scum
+        if (depth < fo + .06 && vn(tp * 2.5 + uTime * .3) > .25) tc = pow(vec3(.9, .95, .55), vec3(2.2));   // yellow foam at the shore
+        float on = step(.5, tox + (h21(floor(tp * 16.)) - .5) * .3); col = mix(col, tc, on); toxG = tc * on * .22 * (sw > .74 ? .2 : 1.); toxR = on; }
       diffuseColor.rgb = col;
       // a river ends where it meets open water: the sea plane takes over (no lighter ribbon laid over the sea)
       if (vFlow > .5 && texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).a < .2) discard;
       if (depth < -.02) discard;
       if (vFlow > .5 && vWP.y < .03 && terrainH(tp) < -.06) discard;   // a river at sea level over sea-deep ground: the sea plane alone shows (no two surfaces fighting)
       if (vFlow < .5 && texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).a > .5 && depth < .08) discard;   // land at sea level (marsh): no sea over it
+    `).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      totalEmissiveRadiance += toxG;   // toxic water glows faintly of itself
     `).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      if (toxR > .5) roughnessFactor = .18;   // an oily sheen
       if (bog) roughnessFactor = uWinter > .5 ? .7 : 1.; if (vFlow > .5 && uWinter > .5) roughnessFactor = .75;   // a peaty pool: no sheen of sky on it
     `);
   };
