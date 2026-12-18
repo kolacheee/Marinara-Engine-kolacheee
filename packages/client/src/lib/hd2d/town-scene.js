@@ -1873,7 +1873,7 @@ function doorNear(maxD = .7) { const L = world.lead; let best = null, bd = maxD;
 // test hook: walk into a hand-made plan (prop sheets)
 // a modern setting's lodging is a hotel block, not the coaching inn round its yard (same lot, its own plan)
 const MODERN_SWAP = { courtinn: 'hotel', mansion: 'villa', townhall: 'townhallm', guildhall: 'townhallm', hospital: 'clinic', school: 'schoolm' };
-const NOW_SWAP = { keep: 'police', bourse: 'bank', bathhouse: 'spa' };   // modern, cyber and space towns (scrap keeps the fort, the trading arcade and the open tubs)
+const NOW_SWAP = { keep: 'police', bourse: 'bank', bathhouse: 'spa', towerhouse: 'apartments', almshouse: 'sheltered' };   // modern, cyber and space towns (scrap keeps the fort, the trading arcade and the open tubs)
 const EASTERN_SWAP = { parish: 'temple', townhall: 'yamen', guildhall: 'yamen', mansion: 'siheyuan' };
 const SCRAP_SWAP = { courtinn: 'flophouse', mansion: 'bossmanor', townhall: 'bosshouse', guildhall: 'bosshouse', hospital: 'sickhouse', school: 'shelterschool' };
 const CHURCH_OF = { modern: 'churchm', cyber: 'megachurch', space: 'chapelspace' };
