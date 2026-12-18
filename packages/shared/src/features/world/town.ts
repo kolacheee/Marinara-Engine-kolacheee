@@ -56,6 +56,9 @@ export interface WorldTownBuilding {
    *  its place's tags, its trade and its name); none for a part of town, which has no rooms. A town kept
    *  in a snapshot made before W13 has none, and it is worked out when asked for. */
   use?: WorldInteriorUse;
+  /** What the story says it stands beside (fork, a place's `stands` fact): another building's name or a part
+   *  of town. The 3D town gives it the lot nearest that. */
+  near?: string;
 }
 
 export interface WorldTown {
@@ -143,9 +146,35 @@ export function worldTown(
     town,
     (present?.places ?? []).filter((place) => place.parentId === settlementId),
   );
+  // Where the story put the town's buildings (fork): the last word on each stands.
+  for (const stand of (present?.stands ?? []).filter((each) => each.placeId === settlementId)) {
+    const building = worldTownBuildingNamed(town, stand.what);
+    if (building) building.near = stand.near;
+  }
   // Those who died in play are followed by their successors, in the same homes and work (the chronicle).
   if (present?.deaths?.length) town.people = worldPeopleNow(game, town.people, present);
   return town;
+}
+
+const bareWords = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s'-]/gu, " ")
+    .replace(/^\s*the\s+/u, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** The building of a town a story's words name: by its name, else the first whose name, trade or furnishing
+ *  holds those words ("the inn", "the smithy"). */
+export function worldTownBuildingNamed(town: WorldTown, words: string): WorldTownBuilding | undefined {
+  const want = bareWords(words);
+  if (!want) return undefined;
+  const said = (building: WorldTownBuilding) =>
+    ` ${bareWords(`${building.name ?? ""} ${building.role ?? ""} ${building.use ?? ""}`)} `;
+  return (
+    town.buildings.find((building) => building.name && bareWords(building.name) === want) ??
+    town.buildings.find((building) => building.kind !== "home" && said(building).includes(` ${want} `))
+  );
 }
 
 /** A settlement's town as the world and its edits lay it out, with none of the story's places: what a

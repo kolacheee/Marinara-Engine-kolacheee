@@ -31,6 +31,9 @@ import {
   worldTownVisitText,
   type GameWorld,
   type WorldTownHd2dSpot,
+  applyWorldTags,
+  readWorldLedger,
+  worldPresent,
 } from "../../packages/shared/src/index.js";
 
 const gameOf = (id: string, seed: number): GameWorld => {
@@ -45,7 +48,7 @@ const gameOf = (id: string, seed: number): GameWorld => {
 
 for (const kit of WORLD_STARTER_KITS) {
   const game = gameOf(kit.id, 41);
-  assert.equal(worldTownHd2d(game), kit.family === "fantasy", `${kit.id}: HD-2D towns only for fantasy`);
+  assert.equal(worldTownHd2d(game), true, `${kit.id}: every setting opens HD-2D towns (2D towns retired)`);
 }
 
 const fantasy = WORLD_STARTER_KITS.filter((kit) => kit.family === "fantasy");
@@ -81,7 +84,8 @@ for (const kit of fantasy)
 // Generated worlds have lakes (small closed water bodies, whatever the kit calls its water), and towns on them.
 for (let seed = 1; seed <= 40 && !lakes; seed++) {
   const game = gameOf(fantasy[0]!.id, seed);
-  for (const place of game.world.places) if (place.rank !== undefined && worldTownHd2dSpec(game, place.id)?.lake) lakes++;
+  for (const place of game.world.places)
+    if (place.rank !== undefined && worldTownHd2dSpec(game, place.id)?.lake) lakes++;
 }
 assert.ok(lakes > 0, "some towns stand on a lake");
 assert.ok(cities > 0 && villages > 0, "the ladder runs from villages to cities");
@@ -128,3 +132,19 @@ assert.equal(drawn.prosperity, "struggling");
 assert.ok(drawn.empty >= 0 && drawn.empty <= 1 && drawn.ruined >= 0 && drawn.ruined <= 1);
 
 console.log("world-towns-hd2d: ok");
+
+// Where the story puts a town's buildings (fork): a new place's `near` and a `stands` fact reach the town's
+// building, the last word standing; a town that is not the world's refuses the fact.
+{
+  const game = gameOf("high_fantasy", 41);
+  const town = game.world.places.find((place) => place.rank !== undefined)!;
+  const reply = applyWorldTags(
+    `[world: fact="place" name="The Gilded Goose" in="${town.name}" near="the church"] [world: fact="stands" name="The Gilded Goose" in="${town.name}" near="the square"] [world: fact="stands" name="x" in="Nowhere at all" near="y"]`,
+    game,
+    [],
+  );
+  assert.match(reply, /reason="unknown-place"/);
+  const present = worldPresent(game, readWorldLedger([reply]));
+  const goose = worldTown(game, town.id, present)!.buildings.find((building) => building.name === "The Gilded Goose");
+  assert.equal(goose?.near, "the square");
+}

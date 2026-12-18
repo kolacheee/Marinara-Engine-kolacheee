@@ -93,26 +93,64 @@ export function placeWorldTown(index, worldTown, chron = null) {
   if (!worldTown) return { byKey, byWorld };
   const named = new Set(worldTown.people.filter((p) => p.named).map((p) => p.id));
   const order = { place: 0, landmark: 1, work: 2, home: 3 };
-  const list = [...worldTown.buildings].sort((a, b) => order[a.kind] - order[b.kind]
+  const sorted = [...worldTown.buildings].sort((a, b) => order[a.kind] - order[b.kind]
     || (b.people.some((id) => named.has(id)) ? 1 : 0) - (a.people.some((id) => named.has(id)) ? 1 : 0)
     || (a.id < b.id ? -1 : 1));
+  // Those the story says stand beside something (fork, a `stands` fact) go after the rest, so what they stand
+  // beside has its place first.
+  const list = [...sorted.filter((b) => !b.near), ...sorted.filter((b) => b.near)];
   const used = new Set();
   const front = new Set(['square', 'main', 'market']);
+  const at = (key) => index.greats.find((g) => g.key === key) ?? index.lots.find((l) => l.key === key);
+  const free = () => index.lots.filter((l) => !used.has(l.key) && !lotFate(index.spec.seed, chron, l) && !(chron?.owned || []).includes(l.plot));
   for (const wb of list) {
     const words = wordsOf(wb);
+    const want = wb.kind !== 'home' ? WANTS.find(([w]) => w.test(words)) : null;
     let pick = null;
-    if (wb.kind !== 'home') {
-      const want = WANTS.find(([w]) => w.test(words));
-      if (want) pick = index.greats.find((g) => !used.has(g.key) && !g.ruin && want[1].test(g.type));
+    const near = wb.near ? anchorOf(index, worldTown, wb, byWorld, at) : null;
+    if (near) {
+      // The free house nearest what it stands beside; a planned building of its own kind there if one is about as near.
+      const d = (p) => Math.hypot(p.x - near.x, p.y - near.y);
+      const lot = free().sort((a, b) => d(a) - d(b))[0] ?? null;
+      const great = want ? index.greats.filter((g) => !used.has(g.key) && !g.ruin && want[1].test(g.type)).sort((a, b) => d(a) - d(b))[0] : null;
+      pick = great && (!lot || d(great) <= d(lot) * 1.5 + 6) ? great : lot;
     }
+    if (!pick && want) pick = index.greats.find((g) => !used.has(g.key) && !g.ruin && want[1].test(g.type));
     if (!pick) {
-      const lots = index.lots.filter((l) => !used.has(l.key) && !lotFate(index.spec.seed, chron, l) && !(chron?.owned || []).includes(l.plot));
+      const lots = free();
       pick = (wb.kind !== 'home' ? lots.find((l) => front.has(l.street)) : null) ?? (wb.kind === 'home' ? lots.find((l) => !front.has(l.street)) : null) ?? lots[0] ?? null;
     }
     if (!pick) continue;
     used.add(pick.key); byKey.set(pick.key, wb.id); byWorld.set(wb.id, pick.key);
   }
   return { byKey, byWorld };
+}
+
+const bare = (t) => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}\s'-]/gu, ' ').replace(/^\s*the\s+/u, '').replace(/\s+/g, ' ').trim();
+/** Parts of town a building can stand beside, by the words for them. */
+const PARTS = [
+  [/\b(square|market|plaza|bazaar|forum|green|crossroads?)\b/, 'market'],
+  [/\b(church|temple|chapel|shrine|cathedral|abbey|monastery|minster|priory)\b/, /church|temple|chapel|shrine|cathedral|parish|abbey|friary|priory|monaster|minster|pagoda/],
+  [/\b(castle|keep|palace|fort|citadel)\b/, /castle|keep|palace|fort|citadel/],
+  [/\b(hall|guildhall|town hall|council)\b/, /hall/],
+  [/\b(harbou?r|port|docks?|quay|wharf|pier)\b/, /harbou?r|dock|quay|wharf|warehouse|ware/],
+];
+/** Where a building the story placed stands beside: the world building it names (where it was put), else a
+ *  part of town its words name. Null when the town has nothing of the kind. */
+function anchorOf(index, worldTown, wb, byWorld, at) {
+  const want = bare(wb.near);
+  const other = worldTown.buildings.find((b) => b !== wb && b.name && bare(b.name) === want)
+    ?? worldTown.buildings.find((b) => b !== wb && b.kind !== 'home' && ` ${bare(`${b.name || ''} ${b.role || ''} ${b.use || ''}`)} `.includes(` ${want} `));
+  const placed = other && byWorld.get(other.id);
+  if (placed) return at(placed);
+  for (const [words, kind] of PARTS) {
+    if (!words.test(want)) continue;
+    if (kind === 'market') return index.market;
+    const g = index.greats.find((each) => !each.ruin && (kind.test(each.type) || kind.test(String(each.label).toLowerCase())));
+    if (g) return g;
+    if (kind.source.startsWith('harbou')) { const l = index.lots.find((each) => kind.test(each.dist)); if (l) return l; }
+  }
+  return null;
 }
 
 /** The town as the Game Master is told it: its size, market, quarters and landmarks, gates. */

@@ -62,7 +62,9 @@ const DEEDS = Object.keys(WORLD_DEED_KINDS) as WorldDeed[];
 
 export interface WorldLedgerEntry {
   deed?: WorldDeed;
-  fact?: "place" | "group" | "people";
+  fact?: "place" | "group" | "people" | "stands";
+  /** Where in its town a place stands (fork): beside this other place, building or part of town. */
+  near?: string;
   /** A people's temper, when the story says it (generator 9). */
   temper?: string;
   /** The group a deed is done to, or the first of two. */
@@ -142,6 +144,9 @@ export interface WorldPresent extends WorldEngineState {
   arrivals?: Array<{ placeId: string; origin: string; kind: "refugees" | "settlers"; day: number }>;
   /** The homes the players' characters own or rent. Missing from a fold made before them. */
   homes?: WorldHome[];
+  /** Where the story put a town's places (fork): this building of the settlement stands near that one, as
+   *  the lore says. Missing from a fold made before them. */
+  stands?: Array<{ placeId: string; what: string; near: string }>;
 }
 
 /** The two grounds on which the Game Master may hold a pending outcome (worldgen plan section 7). */
@@ -270,6 +275,7 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       "price",
       "status",
       "house",
+      "near",
     ] as const) {
       const value = values.get(key);
       if (value) (entry as Record<string, string>)[key] = value;
@@ -330,6 +336,19 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       ledger.push(entry);
       return serialize(entry, { result: "ok" });
     }
+    // Where a building of a town stands, as the lore says (fork): beside another place or part of town.
+    if (entry.fact === "stands") {
+      if (!entry.name?.trim() || !entry.near?.trim()) return refuse("unreadable");
+      const inside = placeName(entry.in);
+      if (!inside) return refuse("unknown-place");
+      entry.in = inside;
+      entry.name = entry.name.trim().slice(0, 80);
+      entry.near = entry.near.trim().slice(0, 80);
+      ledger.push(entry);
+      return serialize(entry, { result: "ok" });
+    }
+    if (entry.near !== undefined) entry.near = entry.near.trim().slice(0, 80) || undefined;
+    if (entry.near === undefined) delete entry.near;
     if (entry.fact === "place" || entry.fact === "group") {
       if (!entry.name) return refuse("unreadable");
       if (entry.fact === "place") {
@@ -674,6 +693,16 @@ function foldPresent(
       const parentId =
         byName.get(key)?.id ?? present.places.find((place) => place.name.toLowerCase() === key)?.parentId;
       if (parentId) present.places.push({ id: `x${present.places.length + 1}`, name: entry.name, parentId });
+      if (parentId && entry.near) {
+        const town = worldSettlementOf(game, parentId)?.id ?? parentId;
+        (present.stands ??= []).push({ placeId: town, what: entry.name, near: entry.near });
+      }
+      continue;
+    }
+    if (entry.fact === "stands" && entry.name && entry.in && entry.near) {
+      const at = worldPlaceId(entry.in);
+      const town = at ? (worldSettlementOf(game, at)?.id ?? at) : undefined;
+      if (town) (present.stands ??= []).push({ placeId: town, what: entry.name, near: entry.near });
       continue;
     }
     if (entry.fact === "people" && entry.name && entry.kind && entry.in) {
@@ -776,6 +805,7 @@ export function worldLedgerInstructions(game: GameWorld): string {
     ...(toTwo ? [`- Between two groups: [world: deed="..." group="Name" with="Other"] for ${toTwo}.`] : []),
     ...(toPlace ? [`- To a place: [world: deed="..." place="Name"] for ${toPlace}.`] : []),
     ...(on("take") ? [`- A place taken for a group: [world: deed="take" place="Name" group="Name"].`] : []),
+    `- Where a building of a town stands, when the lore or the story says (the inn beside the church, the smithy by the gate): [world: fact="stands" name="The building" in="The town" near="What it is beside"], or near="..." on a new place's tag. near is another place or building, or a part of town (the square, the market, the gate, the harbour).`,
     `- A place or group the story brings in: [world: fact="place" name="Name" in="Where it is"] or [world: fact="group" name="Name" kind="${game.kit.groupKinds[0]!.id}" seat="Where"], kind one of ${game.kit.groupKinds.map((kind) => kind.id).join(", ")}.`,
     ...(game.world.generatorVersion >= 9
       ? [
