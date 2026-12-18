@@ -129,6 +129,20 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
       data: { kind: "gather", target: node.id, at: node.at },
     });
     expect(again.status()).toBe(409);
+    // Step 4: the land seen is kept; the rest lies under a light fog.
+    const ow = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
+      overworld: { seen?: string };
+    };
+    const seen = ow.overworld.seen ?? "";
+    console.log("seen", seen.length, seen.replace(/A/gu, "").length);
+    expect(seen.replace(/A/gu, "").length).toBeGreaterThan(2);
+    expect(seen.replace(/_/gu, "").length).toBeGreaterThan(seen.length / 2);
+    await page.evaluate(
+      (at) => (window as unknown as { __ow3dScene: Scene }).__ow3dScene.lookAt(at[0]!, at[1]!, 40),
+      [start[0]!, start[1]!],
+    );
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-fog.png`) });
     // Step 2: camp and craft. The fantasy remedy takes 3 Wild herbs at a campfire in the wild.
     await request.post(`/api/game/inventory`, {
       data: { chatId, ops: [{ op: "add", name: "Wild herbs", count: 3 }] },

@@ -20,6 +20,7 @@ import * as CONTACT from './contact.js';
 import * as OV from './overlay.js';
 import * as WEATHER from './weather.js';
 import { buildNodes } from './nodes.js';
+import { buildUnseen } from './unseen.js';
 import { styleOf } from './styles.js';
 
 export { loadTownPlans } from './townplans.js';
@@ -160,6 +161,8 @@ export async function mountOverworld3d(host, opts) {
   // party stands by is outlined and reported (opts.onNodeNear) for the take prompt
   const NODES = buildNodes(W, opts.nodes || [], cellToWorld, SPACE ? 'space' : styleOf(W.data.family)); scene.add(NODES.group);
   let nodeNear = null;
+  // ---- exploration: a light fog over the land the party has not seen (setSeen; none until it is given)
+  const UNSEEN = SPACE ? null : buildUnseen(W, C, PAD); if (UNSEEN) scene.add(UNSEEN.mesh);
 
   // ---- free roaming (WASD moves the party; the Engine's own rules say where it may step): the steps are
   // gathered as map points and handed over in batches (opts.onRoam), at most a second's walk at a time
@@ -223,7 +226,7 @@ export async function mountOverworld3d(host, opts) {
     tgt.x = Math.max(PAD * C, Math.min(W.UW - PAD * C, tgt.x)); tgt.z = Math.max(PAD * C, Math.min(W.UH - PAD * C, tgt.z));
     tgt.y += (Math.max(0, W.heightAt(tgt.x, tgt.z)) - tgt.y) * .1;
     place(); fogFit();
-    NODES.tick(now / 1000);
+    NODES.tick(now / 1000); UNSEEN?.tick(now / 1000);
     if (opts.onNodeNear) { const [pcx, pcy] = partyCell(), n = NODES.near(pcx, pcy, opts.nodeReach ?? 1.1), id = n ? n.id : null;
       if (id !== nodeNear) { nodeNear = id; NODES.setActive(id); opts.onNodeNear(n); } }
     water.tick(now / 1000); for (const x of extras) x.tick?.(now / 1000, cam); WX?.tick(now / 1000, cam, tgt);
@@ -252,6 +255,7 @@ export async function mountOverworld3d(host, opts) {
     setWeather(weather) { WX?.set(weather); },
     setNodes(list) { NODES.set(list || []); nodeNear = undefined; },
     nodeList() { return NODES.list(); },
+    setSeen(width, height, bits) { UNSEEN?.set(width, height, bits); },
     haltRoam(on, at) { if (!roam) return; roam.held = !!on; roam.path = []; if (at) setParty(at[0], at[1]); },
     /** The view follows the party (while it walks). */
     follow(on) { follow = !!on; goal = on ? null : party.clone(); },   // let go: the view still settles on the party

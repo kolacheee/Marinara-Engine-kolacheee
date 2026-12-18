@@ -22,6 +22,7 @@ import {
   worldGatherNodes,
   worldRecipes,
   worldTownJobs,
+  worldSeenBits,
   WORLD_ROAM_AT_PLACE,
   type WeatherType,
   type WorldSeason,
@@ -273,6 +274,12 @@ export function WorldOverworld({
   const met = Boolean(overworld?.walk?.met);
   const roamHeld = met || !canWalk || walking;
   useEffect(() => scene3d?.haltRoam(roamHeld), [scene3d, roamHeld]);
+  // Exploration: a light fog over the land the party has not seen (the Engine keeps what it has).
+  const seen = overworld?.seen ?? null;
+  useEffect(() => {
+    if (!scene3d) return;
+    scene3d.setSeen(world.width, world.height, seen ? worldSeenBits(seen, world.width, world.height) : null);
+  }, [scene3d, seen, world.width, world.height]);
   // Gathering (gameplay plan): the world's nodes, those taken shown bare until they grow back. A take is the
   // Engine's to resolve from data; the party's own spot goes with it, since its last steps may still be on the way.
   const takenKey = (overworld?.nodesTaken ?? []).join(",");

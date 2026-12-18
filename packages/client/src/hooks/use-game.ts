@@ -1040,6 +1040,8 @@ export interface OverworldState {
   nodesTaken?: string[];
   /** Gathering orders handed in (older servers: none). */
   jobsDone?: string[];
+  /** Exploration: the land seen, six cells to a character (explore.ts; older servers: none, no fog). */
+  seen?: string;
   /** Sites the story keeps closed until the Game Master opens them, shown sealed (older servers: none). */
   locked?: Record<string, "sealed">;
   /** Sites the story keeps off the overworld until revealed. */

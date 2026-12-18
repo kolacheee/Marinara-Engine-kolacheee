@@ -144,6 +144,9 @@ import {
   WORLD_CAMP_HOURS,
   worldRecipes,
   worldTownJobs,
+  worldSeenMark,
+  worldCellPoints,
+  WORLD_SEEN_RADIUS,
   WORLD_ROAM_AT_PLACE,
   type WorldActsPending,
   worldSettlementBands,
@@ -13077,6 +13080,17 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         walk,
         nodesTaken,
         jobsDone: ((meta.gameJobsDone as string[] | undefined) ?? []).slice(-50),
+        // Exploration: the land seen, with the party's own surroundings (a game from before it was kept).
+        seen: (() => {
+          const spot = at ?? (here ? world.world.places.find((each) => each.id === here)?.at : undefined);
+          return worldSeenMark(
+            meta.gameSeen as string | undefined,
+            world.world.width,
+            world.world.height,
+            spot ? [spot] : [],
+            WORLD_SEEN_RADIUS + 1.5,
+          );
+        })(),
         // Free roaming: where the party stands in the wild (a map point), else it stands at `here`.
         at,
         ruined: present.ruined,
@@ -13136,8 +13150,18 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       }
       walked = worldWalkJoined(walk, route, randomUUID());
       time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), Math.round(route.days * 24 * 60));
+      // Exploration (explore.ts): the land along the way is seen.
+      const { width, height } = world.world;
+      const dest = world.world.places.find((each) => each.id === to);
+      const gameSeen = worldSeenMark(fresh.gameSeen as string | undefined, width, height, [
+        ...worldCellPoints(
+          route.legs.flatMap((leg) => leg.path ?? []),
+          width,
+        ),
+        ...(dest ? [dest.at] : []),
+      ]);
       // fast travel ends at the place: the party no longer stands out in the wild
-      return { gameWorldWalk: walked, gameTime: time, gameWorldAt: null };
+      return { gameWorldWalk: walked, gameTime: time, gameWorldAt: null, gameSeen };
     });
     if (!updated || !walked || !time) return reply.status(404).send({ error: "Chat not found" });
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, {
@@ -13254,6 +13278,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         gameWorldWalk: roamed,
         gameTime: time,
         gameWorldAt: { ...roamed.at!, near: near.id, place: told?.name ?? null },
+        gameSeen: worldSeenMark(fresh.gameSeen as string | undefined, width, world.world.height, [
+          ...worldCellPoints(steps.cells, width),
+          at,
+        ]),
       };
     });
     if (!updated || !roamed || !time) return reply.status(404).send({ error: "Chat not found" });

@@ -78,6 +78,8 @@ export interface Overworld3dApi {
   /** The weather over the map, one type per map cell (row by row), or none: clouds, rain, snow, sand, fog
    *  and the light, each only where its cells are. */
   setNodes(nodes: GatherNodeView[]): void;
+  /** Exploration: per map cell 1 when seen (a light fog over the rest); null: no fog. */
+  setSeen(width: number, height: number, bits: Uint8Array | null): void;
   nodeList(): Array<{ id: string; at: { x: number; y: number }; taken: boolean }>;
   setWeather(weather: { width: number; height: number; types: WeatherType[] } | null): void;
   pause(on: boolean): void;
