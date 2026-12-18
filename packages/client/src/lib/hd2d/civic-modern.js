@@ -12,7 +12,7 @@ const winsF = (is) => is.map((i) => ({ side: 'f', i, kind: 'win' }));
 // a meeting room and an open office behind it. Lift and stair at the end of the corridor.
 export function planTownHallModern(opt = {}) {
   const Wi = 22, Di = 16, E = Wi - 1, N = Di - 1, cx0 = 10, cx1 = 11, st = [cx1, N];
-  const stair = spiral(st, 2, (x, y) => x >= cx0 && x <= cx1 && y >= 6);
+  const stair = flight([[cx0, 10], [cx0, 11], [cx0, 12]], [cx0, 9], [cx0, 13], 2);   // a straight flight up the corridor (QC r3: a spiral)
   const foy = R(0, 'foyer', 6, 0, 15, 5, { floor: 'hall' }), cor = R(1, 'corridor', cx0, 6, cx1, N, { floor: 'floor' }), off = R(2, 'office', 0, 0, 5, 5, { floor: 'floor' }), reg = R(3, 'registry', 16, 0, E, 5, { floor: 'floor' });
   const rec = R(4, 'records', 0, 6, cx0 - 1, N, { floor: 'worn' }), stf = R(5, 'staffroom', cx1 + 1, 6, E, 10, { floor: 'floor' }), wc = R(6, 'washrooms', cx1 + 1, 11, E, N, { floor: 'worn' });
   const d0 = [door('h,10,0', -1, 0, { street: 1 }), door('h,11,0', -1, 0, { street: 1 }), door('h,10,6', 0, 1), door('h,11,6', 0, 1), door('v,6,3', 0, 2), door('v,16,3', 0, 3), door('v,10,9', 1, 4), door('v,12,8', 1, 5), door('v,12,13', 1, 6)];
@@ -41,14 +41,14 @@ export function planTownHallModern(opt = {}) {
   const f1 = { f: 1, rooms: [ch, cr, may, meet, ops, wc1], doors: d1, props: B.list, stair: stair(1), windows: [...winsF([1, 4, 7, 10, 14, 17, 20]), { side: 'l', i: 8, kind: 'win' }, { side: 'l', i: 13, kind: 'win' }, { side: 'r', i: 8, kind: 'win' }] };
   const names = { foyer: 'Public foyer', corridor: 'Corridor', office: 'Council office', registry: 'Registry', records: 'Records store', staffroom: 'Staff room', washrooms: 'Washrooms',
     chamber: 'Council chamber', mayor: "Mayor's office", meeting: 'Meeting room', openoffice: 'Open office' };
-  return plan({ kind: 'townhallm', tier: 'civic', Wi, Di, floors: [f0, f1], names, site: { w: 7, d: 5, storeys: 2, front: 'street', doors: [{ side: 'f', at: 3 }], needs: [], open: [], rank: '1+' }, doorX: 10, posts: false, core: { kind: 'spiral', cells: [st] } });
+  return plan({ kind: 'townhallm', tier: 'civic', Wi, Di, floors: [f0, f1], names, site: { w: 7, d: 5, storeys: 2, front: 'street', doors: [{ side: 'f', at: 3 }], needs: [], open: [], rank: '1+' }, doorX: 10, posts: false, core: { kind: 'flight', cells: [[cx0, 10], [cx0, 11], [cx0, 12]] } });
 }
 
 // ---- clinic (25 x 19, the hospital's lot): reception and waiting room with the washroom off it, a corridor back past two
 // consulting rooms and the pharmacy to the ward and the treatment room; staff rooms upstairs over the front.
 export function planClinic(opt = {}) {
   const Wi = 25, Di = 19, E = Wi - 1, N = Di - 1, cx0 = 10, cx1 = 11, st = [cx1, N];
-  const stair = spiral(st, 2, (x, y) => x >= cx0 && x <= cx1);
+  const stair = flight([[cx1, 11], [cx1, 12], [cx1, 13]], [cx1, 10], [cx1, 14], 2);   // a straight flight up the corridor (QC r3: a spiral)
   const recF = R(0, 'reception', 0, 0, cx0 - 1, 7, { floor: 'hall' }), wc = R(1, 'washroom', 0, 16, cx0 - 1, N, { floor: 'worn' });
   const cor = R(2, 'corridor', cx0, 0, cx1, N, { floor: 'floor' }), c1 = R(3, 'consult', 0, 8, cx0 - 1, 12, { floor: 'floor' }), ph = R(4, 'pharmacy', 0, 13, cx0 - 1, 15, { floor: 'worn' });
   const c2 = R(5, 'consult', cx1 + 1, 0, 17, 5, { floor: 'floor' }), ex = R(8, 'exam', 18, 0, E, 5, { floor: 'floor' }), ward = R(6, 'ward', cx1 + 1, 6, E, 13, { floor: 'floor' }), tr = R(7, 'treatment', cx1 + 1, 14, E, N, { floor: 'worn' });
@@ -74,14 +74,14 @@ export function planClinic(opt = {}) {
   Q('bed', 0, 15, 2, 1, 1); Q('chest', 0, N, 1, 1, 1); Q('washstand', 7, 13, 1, 1, 2); Q('closestool', 9, N, 1, 1, 0); Q('shower', 7, 17, 1, 2, 0); Q('lift', cx0, N - 1, 1, 1, 1);
   const f1 = { f: 1, rooms: [sr, crr, of1, oc, en1], doors: [door('v,10,3', 1, 0), door('v,10,10', 1, 2), door('v,10,15', 1, 3), door('v,7,15', 3, 4)], props: B.list, stair: stair(1), windows: [...winsF([2, 6]), { side: 'l', i: 3, kind: 'win' }, { side: 'l', i: 10, kind: 'win' }, { side: 'l', i: 16, kind: 'win' }] };
   const names = { ensuite: 'Shower room', reception: 'Reception', washroom: 'Washroom', corridor: 'Corridor', consult: 'Consulting room', exam: 'Examination room', pharmacy: 'Pharmacy', ward: 'Ward', treatment: 'Treatment room', staff: 'Staff room', office: 'Office', oncall: 'On-call room' };
-  return plan({ kind: 'clinic', tier: 'civic', Wi, Di, floors: [f0, f1], names, site: { w: 8, d: 6, storeys: 2, front: 'street', doors: [{ side: 'f', at: 1 }], needs: [], open: [], rank: '1+' }, doorX: 3, posts: false, core: { kind: 'spiral', cells: [st] } });
+  return plan({ kind: 'clinic', tier: 'civic', Wi, Di, floors: [f0, f1], names, site: { w: 8, d: 6, storeys: 2, front: 'street', doors: [{ side: 'f', at: 1 }], needs: [], open: [], rank: '1+' }, doorX: 3, posts: false, core: { kind: 'flight', cells: [[cx1, 11], [cx1, 12], [cx1, 13]] } });
 }
 
 // ---- school (19 x 10, the grammar school's lot): two classrooms either side of the entrance hall below, a classroom,
 // the staff room and the toilets above; a corridor along the back with the stair at its end.
 export function planSchoolModern(opt = {}) {
   const r = rngOf((opt.seed || 1) * 389 + 9), Wi = 19, Di = 10, E = Wi - 1, N = Di - 1, st = [0, N];
-  const stair = spiral(st, 2, (x, y) => y >= 8);
+  const stair = flight([[1, N], [2, N], [3, N]], [0, N], [4, N], 2);   // a straight flight along the corridor (QC r3: a spiral)
   const cA = R(0, 'classroom', 0, 0, 7, 7, { floor: 'floor' }), hall = R(1, 'entrance', 8, 0, 10, 7, { floor: 'hall' }), cB = R(2, 'classroom', 11, 0, E, 7, { floor: 'floor' }), cor = R(3, 'corridor', 0, 8, E - 3, N, { floor: 'worn' });
   const d0 = [door('h,9,0', -1, 1, { street: 1 }), door('h,9,8', 1, 3), door('h,6,8', 0, 3), door('h,12,8', 2, 3), door(`v,${E - 2},9`, 3, 4)];
   const gwc = R(4, 'wc', E - 2, 8, E, N, { floor: 'worn' });   // a ground-floor WC at the corridor's end (QC r3)
@@ -97,7 +97,7 @@ export function planSchoolModern(opt = {}) {
   Q('longtable', 13, 3, 3, 2, 0, { nochair: 1 }); for (const x of [13, 14, 15]) { Q('chair', x, 2, 1, 1, 2); Q('chair', x, 5, 1, 1, 0); } Q('settle', 17, 0, 1, 2, 3); Q('worktop', 11, 7, 3, 1, 0); Q('cupboard', E, 7, 1, 1, 3); Q('shelf', 16, 7, 1, 1, 0);
   const f1 = { f: 1, rooms: [cC, wc, sr, c1], doors: [door('h,6,8', 0, 3), door('h,9,8', 1, 3), door('h,14,8', 2, 3)], props: B.list, stair: stair(1), windows: [...winsF([1, 3, 5, 12, 14, 16]), { side: 'l', i: 3, kind: 'win' }, { side: 'r', i: 3, kind: 'win' }] };
   const names = { classroom: 'Classroom', entrance: 'Entrance hall', corridor: 'Corridor', toilets: 'Toilets', staffroom: 'Staff room', wc: 'WC' };
-  return plan({ kind: 'schoolm', tier: 'civic', Wi, Di, floors: [f0, f1], names, site: { w: 6, d: 3, storeys: 2, front: 'street', doors: [{ side: 'f', at: 3 }], needs: [], open: [], rank: '1+' }, doorX: 9, posts: false, core: { kind: 'spiral', cells: [st] } });
+  return plan({ kind: 'schoolm', tier: 'civic', Wi, Di, floors: [f0, f1], names, site: { w: 6, d: 3, storeys: 2, front: 'street', doors: [{ side: 'f', at: 3 }], needs: [], open: [], rank: '1+' }, doorX: 9, posts: false, core: { kind: 'flight', cells: [[1, N], [2, N], [3, N]] } });
 }
 
 // ---- a church for the modern settings (on the parish church's lot, the churchyard kept round it; QC layouts r1/r2: the

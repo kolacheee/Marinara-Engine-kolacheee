@@ -257,7 +257,7 @@ export function planHotel(opt = {}) {
 // bedrooms upstairs (the main one with its own bathroom and dressing room) round a landing, and the family bathroom.
 export function planVilla(opt = {}) {
   const r = rngOf((opt.seed || 1) * 457 + 11), Wi = 16, Di = 22, E = Wi - 1, N = Di - 1, hx0 = 6, hx1 = 9, by = 15, st = [hx1, 6];
-  const stair = spiral(st, 2, (x, y) => x >= hx0 && x <= hx1 && y <= by);
+  const stair = flight([[8, 10], [8, 11], [8, 12]], [8, 9], [8, 13], 2);   // a straight flight up the back hall (QC r3: a spiral)
   const hall = R(0, 'hallv', hx0, 0, hx1, 7, { floor: 'hall' }), liv = R(1, 'living', 0, 0, hx0 - 1, 9, { floor: 'floor' }), din = R(2, 'dining', hx1 + 1, 0, E, 7, { floor: 'floor' });
   const back = R(3, 'backhall', hx0, 8, hx1, by, { floor: 'hall' }), kit = R(4, 'kitchen', 0, 10, hx0 - 1, by, { floor: 'worn' }), study = R(5, 'study', hx1 + 1, 8, E, 12, { floor: 'floor' }), util = R(6, 'utility', hx1 + 1, 13, 13, by, { floor: 'worn' }), wc = R(9, 'wc', 14, 13, E, by, { floor: 'worn' });
   const gard = R(7, 'garden', 0, by + 1, 9, N, { open: 1, floor: 'grass' }), gar = R(8, 'garage', 10, by + 1, E, N, { floor: 'worn' });
@@ -292,7 +292,7 @@ export function planVilla(opt = {}) {
   const names = { hallv: 'Entrance hall', living: 'Living room', dining: 'Dining room', backhall: 'Back hall', kitchen: 'Kitchen', study: 'Study', utility: 'Utility room', wc: 'WC', garden: 'Garden', garage: 'Garage',
     landing: 'Landing', mainbed: 'Main bedroom', ensuite: 'Bathroom', dressing: 'Dressing room', bedroom: 'Bedroom', bathroom: 'Bathroom' };
   const site = { w: 5, d: U(Di), storeys: 2, front: 'street', doors: [{ side: 'f', at: 2 }], needs: ['a quiet street'], open: [{ x: 0, y: 5, w: 3, d: 2, what: 'back garden' }], rank: '2+' };
-  return plan({ kind: 'villa', tier: 'patrician', Wi, Di, floors: [f0, f1], names, site, doorX: 7, core: { kind: 'spiral', cells: [st] } });
+  return plan({ kind: 'villa', tier: 'patrician', Wi, Di, floors: [f0, f1], names, site, doorX: 7, core: { kind: 'flight', cells: [[8, 10], [8, 11], [8, 12]] } });
 }
 
 // ---- a capsule hotel (cyber) or a pod hostel (space) on the inn's lot (QC layouts r2: the setting's sign says "Capsule hotel"
