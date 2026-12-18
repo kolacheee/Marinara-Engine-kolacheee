@@ -154,8 +154,9 @@ export function makeKit(name, h) {
       box(W, .3, d * .6, f, 0, .3, 0, g); box(W, .5, .18, f, 0, .6, -d * .25, g); for (const sx of [-1, 1]) box(.16, .45, d * .6, f, sx * (W / 2 - .08), .4, 0, g);
       for (let i = 0; i < 2; i++) box(W * .42, .1, d * .45, f, -W * .22 + i * W * .44, .49, .02, g); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.05, .12, .05, dk(), sx * (W / 2 - .06), .06, sz * (d * .25), g); return g; },
     form: (w, d) => { const g = new THREE.Group(), W = w * .86; box(W, .05, d * .4, name === 'modern' ? wd() : met(), 0, .44, 0, g); for (const sx of [-1, 1]) box(.05, .42, d * .3, met(), sx * (W / 2 - .1), .21, 0, g); return g; },
+    // a desk: a computer on it, except in the wasteland (QC r3), which gets papers and a pen
     desk: (w, d) => { const g = new THREE.Group(); box(w * .86, .05, d * .6, name === 'space' ? white : wd(), 0, .76, -d * .1, g); box(.36, .7, d * .55, dk(), w * .25, .37, -d * .1, g); box(.04, .72, d * .5, met(), -w * .38, .36, -d * .1, g);
-      const s = scr(.42, .26); if (s) { box(.46, .3, .03, black, 0, 1.0, -d * .3, g); s.position.set(0, 1.0, -d * .3 + .02); g.add(s); box(.04, .14, .04, black, 0, .84, -d * .3, g); box(.36, .02, .12, black, 0, .79, -d * .05, g); }
+      const s = name === 'scrap' ? null : scr(.42, .26); if (s) { box(.46, .3, .03, black, 0, 1.0, -d * .3, g); s.position.set(0, 1.0, -d * .3 + .02); g.add(s); box(.04, .14, .04, black, 0, .84, -d * .3, g); box(.36, .02, .12, black, 0, .79, -d * .05, g); }
       else { box(.3, .02, .22, pl(0xe8e0cc), -.1, .79, 0, g); cyl(.02, .02, .16, dk(), .15, .86, -.08, g); }
       lampAt(g, -w * .3, 1.0, -d * .2); cyl(.02, .02, .3, met(), -w * .3, .92, -d * .25, g); cyl(.06, .1, .1, glowM(P.glow, 1.2), -w * .3, 1.08, -d * .2, g); return g; },
     capsule: (w, d) => { const g = new THREE.Group(), shell = name === 'space' ? white : name === 'cyber' ? pl(0xd8dce4, { rough: .35 }) : pl(0xe4e0d8, { rough: .4 }), hole = pl(0x1a1c22, { rough: .8 }), D = d * .94, W = w * .84;   // two sleeping pods stacked, their open ends to the aisle, a step up to the top one
@@ -241,7 +242,9 @@ export function makeKit(name, h) {
       return g; },
     washstand: () => { const g = new THREE.Group(); box(.56, .78, .42, name === 'scrap' ? wd() : white, 0, .39, -.05, g); cyl(.18, .14, .06, white, 0, .8, -.05, g); cyl(.015, .015, .16, met(), 0, .9, -.22, g);   // a basin and mirror
       if (name !== 'scrap') { box(.44, .5, .02, pl(0xb8d8e8, { metal: .6, rough: .1 }), 0, 1.35, -.25, g); } return g; },
-    candlestand: () => { const g = new THREE.Group(); cyl(.15, .15, .03, met(), 0, .015, 0, g); cyl(.02, .02, 1.4, met(), 0, .7, 0, g);   // a floor lamp
+    candlestand: () => { const g = new THREE.Group(); if (name === 'scrap') { box(.42, .42, .38, wd(), 0, .21, 0, g); cyl(.07, .08, .04, met(), 0, .44, 0, g); const gl = cyl(.06, .06, .14, glowM(0xffa040, 1.4), 0, .53, 0, g, 8); gl.castShadow = false;   // an oil lantern on a crate (QC r3: standard lamps in the wasteland)
+        for (const a of [0, 1.57, 3.14, 4.71]) box(.012, .16, .012, met(), Math.cos(a) * .07, .53, Math.sin(a) * .07, g); cyl(.07, .05, .03, met(), 0, .62, 0, g); lampAt(g, 0, .55, 0); return g; }
+      cyl(.15, .15, .03, met(), 0, .015, 0, g); cyl(.02, .02, 1.4, met(), 0, .7, 0, g);   // a floor lamp
       cyl(.14, .2, .26, glowM(P.glow, name === 'cyber' ? 2 : 1.1), 0, 1.45, 0, g); lampAt(g, 0, 1.45, 0); return g; },
     scales: (w, d) => { const g = new THREE.Group(); box(.4, .14, .32, black, 0, .07, 0, g); box(.3, .02, .24, met(), 0, .15, 0, g); const s = box(.16, .06, .01, glowM(0x60ff90, 1.6), 0, .09, .165, g); s.castShadow = false; return g; },
     counter: (w, d) => { const g = new THREE.Group(), front = name === 'cyber' ? dk() : name === 'space' ? white : name === 'scrap' ? tm(TEX.corr('#7a7c78', '#6a6c68', '#7a4a2a')) : wd();
