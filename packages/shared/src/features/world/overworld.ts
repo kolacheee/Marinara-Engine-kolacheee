@@ -219,6 +219,80 @@ export function worldOverworldHere(
 
 // ── Routes ──
 
+/** (fork, the owner 2026-12-18: "fast travel should only work if the party is able to feasibly reach that
+ *  location with the resources/vehicle they currently have") The kit's ways the party can take: every way
+ *  that needs nothing, and each that `needs` something an item the party carries is named for (whole
+ *  words, any case: "Airship" holds "ship" only as part of a word, so it does not count for a ship; a
+ *  "Ship's deed" or "Sea passage" does). */
+export interface WorldTravelMeans {
+  /** The way ids the party can take. */
+  ways: Set<string>;
+  /** Every way of the kit, for what a closed link's crossing can be made by instead. */
+  kit: ReadonlyArray<{ id: string; crosses?: string; speed?: number; needs?: string[] }>;
+}
+
+const wordsIn = (text: string) =>
+  ` ${text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()} `;
+
+/** The ways a party carrying these items (names and nicknames) can take, or null when the kit's every way
+ *  is open to anyone (nothing to gate). */
+export function worldTravelMeans(
+  kit: { travel: ReadonlyArray<{ id: string; crosses?: string; speed?: number; needs?: string[] }> },
+  items: ReadonlyArray<string>,
+): WorldTravelMeans | null {
+  if (!kit.travel.some((way) => way.needs?.length)) return null;
+  const held = items.map(wordsIn);
+  const ways = new Set(
+    kit.travel
+      .filter((way) => !way.needs?.length || way.needs.some((need) => held.some((item) => item.includes(wordsIn(need)))))
+      .map((way) => way.id),
+  );
+  return { ways, kit: kit.travel };
+}
+
+/** What a closed way needs, said for the player: its first word with its article ("a ship"). */
+export function worldWayNeeds(
+  kit: { travel: ReadonlyArray<{ id: string; needs?: string[] }> },
+  wayId: string,
+): string | undefined {
+  const need = kit.travel.find((way) => way.id === wayId)?.needs?.[0];
+  if (!need || /^(a|an|the|some)\s/i.test(need)) return need;
+  return `${/^[aeiou]/i.test(need) ? "an" : "a"} ${need}`;
+}
+
+/** A link as a party with these means takes it: by its own way when the party can, else by the fastest way
+ *  it can take over the same kind of ground (or by a flying way of its own), the days stretched or shrunk
+ *  by the pace. Null when
+ *  nothing the party can take makes the crossing. */
+export function worldLinkBy(link: WorldLink, means: WorldTravelMeans): WorldLink | null {
+  if (means.ways.has(link.way)) return link;
+  const own = means.kit.find((way) => way.id === link.way);
+  const crosses = own?.crosses ?? "open";
+  const usable = means.kit.filter((way) => means.ways.has(way.id));
+  const fastest = (kind: string) =>
+    usable
+      .filter((way) => (way.crosses ?? "open") === kind)
+      .sort((a, b) => (b.speed ?? 1) - (a.speed ?? 1))[0];
+  // A way over land laid along the land (its path) is crossed on the ground; any other link by its kind.
+  // A way that crosses anything stands in for another only when it is the party's own (a flying sword, an
+  // aerodyne): a gate or a mountain pass goes where it goes, never over the sea in a ship's place.
+  const flown = () =>
+    usable
+      .filter((way) => way.crosses === "any" && way.needs?.length)
+      .sort((a, b) => (b.speed ?? 1) - (a.speed ?? 1))[0];
+  const kind = link.path ? "open" : crosses;
+  const by = kind === "any" ? fastest("any") : (fastest(kind) ?? flown());
+  if (!by) return null;
+  const days = Math.round(((link.days * (own?.speed ?? 1)) / (by.speed ?? 1)) * 100) / 100;
+  return { ...link, way: by.id, days };
+}
+
+
 export interface WorldRoute {
   /** The settlements on the way, from the first to the last. */
   path: string[];
@@ -230,12 +304,19 @@ const round2 = (value: number) => Math.round(value * 100) / 100;
 
 /** The cheapest way between two settlements along the world's links, by days (ties to the settlement
  *  the world lists first), or null when none joins them or they are the same. */
-export function worldRoute(world: CompiledWorld, fromId: string, toId: string): WorldRoute | null {
+export function worldRoute(
+  world: CompiledWorld,
+  fromId: string,
+  toId: string,
+  means?: WorldTravelMeans,
+): WorldRoute | null {
   if (fromId === toId) return null;
   const order = new Map(world.places.map((place, index) => [place.id, index]));
   if (!order.has(fromId) || !order.has(toId)) return null;
   const next = new Map<string, Array<{ to: string; link: WorldLink }>>();
-  for (const link of world.links) {
+  for (const stored of world.links) {
+    const link = means ? worldLinkBy(stored, means) : stored;
+    if (!link) continue;
     next.set(link.from, [...(next.get(link.from) ?? []), { to: link.to, link }]);
     next.set(link.to, [...(next.get(link.to) ?? []), { to: link.from, link }]);
   }

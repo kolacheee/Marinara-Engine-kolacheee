@@ -58,6 +58,10 @@ const travelWay = z
     label: word,
     crosses: z.enum(WORLD_TRAVEL_CROSSES).optional(),
     speed: z.number().min(0.25).max(500).optional(),
+    /** (fork) What the party must carry or own to take it on its own, as words an item's name holds (a ship,
+     *  a flying sword, a passage bought): fast travel by this way is closed to a party without one. Left
+     *  out: anyone can take it (on foot, a public road or line). */
+    needs: z.array(word).min(1).max(8).optional(),
   })
   .strict();
 

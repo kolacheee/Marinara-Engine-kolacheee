@@ -374,6 +374,10 @@ import {
   worldPresent,
   worldOverworldSpot,
   worldTrip,
+  worldTravelMeans,
+  worldLinkBy,
+  worldWayNeeds,
+  normalizeGameInventoryStacks,
   worldIsSite,
   worldSettlementOf,
   worldSiteLocks,
@@ -13099,6 +13103,11 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         walk,
         nodesTaken,
         jobsDone: ((meta.gameJobsDone as string[] | undefined) ?? []).slice(-50),
+        // Fast travel only by what the party can take (fork): the kit's way ids open to it.
+        ...(() => {
+          const means = overworldMeans(world, meta);
+          return means ? { means: [...means.ways] } : {};
+        })(),
         // Exploration: the land seen, with the party's own surroundings (a game from before it was kept).
         seen: (() => {
           const spot = at ?? (here ? world.world.places.find((each) => each.id === here)?.at : undefined);
@@ -13158,8 +13167,21 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     if (!world) return reply.status(400).send({ error: "This game has no world." });
     const { here, walk, locks } = await overworldPlace(chatId, meta, world);
     if (locks.has(to)) return reply.status(400).send({ error: "That place is closed to the party for now." });
-    const route = here ? worldTrip(world, here, to) : null;
-    if (!route) return reply.status(400).send({ error: "No way leads there from where the party is." });
+    // Only by what the party can take (fork, the owner 2026-12-18): a ship for a sea lane, a flying sword
+    // over the peaks; a waystone (or the story) takes it anywhere else.
+    const means = overworldMeans(world, meta);
+    const route = here ? worldTrip(world, here, to, means) : null;
+    if (!route) {
+      const open = here && means ? worldTrip(world, here, to) : null;
+      const closed = open && means ? open.legs.find((leg) => !worldLinkBy(leg, means)) : undefined;
+      const needs = closed ? worldWayNeeds(world.kit, closed.way) : undefined;
+      return reply.status(400).send({
+        error: needs
+          ? `The party cannot get there without ${needs}.`
+          : "No way leads there from where the party is.",
+        ...(needs ? { needs } : {}),
+      });
+    }
     let walked: WorldWalk | undefined;
     let time: GameTime | undefined;
     const updated = await chats.patchMetadata(chatId, (fresh) => {
@@ -13479,6 +13501,15 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
 
   // Jobs (gather.ts): a gathering order handed in at the town that posted it, this week: the goods are taken and
   // the pay comes in the game's own coins. Resolved from data; a line joins the digest.
+  /** The ways the party can take, by what it carries (null: the kit gates none). */
+  function overworldMeans(world: GameWorld, meta: Record<string, unknown>) {
+    const stacks = normalizeGameInventoryStacks(meta.gameInventory);
+    return worldTravelMeans(
+      world.kit,
+      stacks.flatMap((stack) => (stack.nickname ? [stack.name, stack.nickname] : [stack.name])),
+    );
+  }
+
   async function overworldHandIn(
     chatId: string,
     meta: Record<string, unknown>,

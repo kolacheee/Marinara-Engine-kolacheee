@@ -4413,6 +4413,7 @@
   "game.overworld.enterFailed": "The party could not go in there.",
   "game.overworld.here": "The party is here.",
   "game.overworld.noWay": "No way leads there from here.",
+  "game.overworld.needsWay": "The party can't get there without {{needs}}. A waystone, or someone who takes them, could.",
   "game.overworld.places": "Places",
   "game.overworld.region": "Overworld",
   "game.overworld.roamCloser": "Walk closer to go in.",

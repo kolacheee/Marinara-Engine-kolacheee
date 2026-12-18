@@ -12,6 +12,9 @@ import { toast } from "sonner";
 import {
   worldSites,
   worldTrip,
+  worldLinkBy,
+  worldWayNeeds,
+  type WorldTravelMeans,
   type GameWorld,
   type WorldPlace,
   environmentHeldCells,
@@ -146,15 +149,21 @@ export function WorldOverworld({
     );
   }, [game, hiddenKey]);
   const sealed = (id: string) => overworld?.locked?.[id] === "sealed";
+  // Fast travel only by what the party can take (fork): the server reads what it carries.
+  const meansKey = overworld?.means?.join(",");
+  const means = useMemo<WorldTravelMeans | null>(
+    () => (meansKey === undefined ? null : { ways: new Set(meansKey ? meansKey.split(",") : []), kit: kit.travel }),
+    [meansKey, kit],
+  );
   // Settlements and sites nearest the party first, by the days the way takes; those no way reaches last.
   const settlements = useMemo(() => {
     const days = (place: WorldPlace) =>
-      place.id === here ? -1 : here ? (worldTrip(game, here, place.id)?.days ?? Infinity) : 0;
+      place.id === here ? -1 : here ? (worldTrip(game, here, place.id, means)?.days ?? Infinity) : 0;
     return world.places
       .filter((place) => place.rank !== undefined || siteIds.has(place.id))
       .map((place) => ({ place, days: days(place) }))
       .sort((a, b) => a.days - b.days || a.place.name.localeCompare(b.place.name));
-  }, [game, here, siteIds, world]);
+  }, [game, here, means, siteIds, world]);
 
   // ── The clock (Pixelforge's): a game minute every five real seconds while the overworld waits ──
   const { flush } = useOverworldClock(chatId, clockRunning, () => walkingRef.current, handleRef);
@@ -437,9 +446,16 @@ export function WorldOverworld({
 
   // ── Walking ──
   const route = useMemo(
-    () => (here && selected && selected !== here ? worldTrip(game, here, selected) : null),
-    [game, here, selected],
+    () => (here && selected && selected !== here ? worldTrip(game, here, selected, means) : null),
+    [game, here, means, selected],
   );
+  // What the party would need to get there, when only its means close the way (a ship, a flying sword).
+  const routeNeeds = useMemo(() => {
+    if (route || !means || !here || !selected || selected === here) return undefined;
+    const open = worldTrip(game, here, selected);
+    const closed = open?.legs.find((leg) => !worldLinkBy(leg, means));
+    return closed ? worldWayNeeds(kit, closed.way) : undefined;
+  }, [game, here, kit, means, route, selected]);
   const startWalk = useCallback(
     async (to: string) => {
       if (!canWalk || walkingRef.current) return;
@@ -717,6 +733,10 @@ export function WorldOverworld({
                   {t("game.overworld.walk")}
                 </button>
               </>
+            ) : routeNeeds ? (
+              <div className="mt-2 text-white/60" data-component="WorldOverworld.Needs">
+                {t("game.overworld.needsWay", { needs: routeNeeds })}
+              </div>
             ) : (
               <div className="mt-2 text-white/60">{t("game.overworld.noWay")}</div>
             )}

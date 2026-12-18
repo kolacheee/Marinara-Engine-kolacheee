@@ -68,11 +68,12 @@ const roles = (...entries: Array<[label: string, tags: string[]]>) =>
   entries.map(([label, tags]) => (tags.length ? { label, tags } : { label }));
 type Crosses = "open" | "water" | "any";
 /** Ways of travel: what each crosses and how many times walking pace it goes. */
-const ways = (...entries: Array<[label: string, crosses: Crosses, speed: number]>) =>
+const ways = (...entries: Array<[label: string, crosses: Crosses, speed: number, needs?: string[]]>) =>
   worldKitEntries(entries.map(([label]) => label)).map((entry, index) => ({
     ...entry,
     crosses: entries[index]![1],
     speed: entries[index]![2],
+    ...(entries[index]![3] ? { needs: entries[index]![3] } : {}),
   }));
 type TerrainKind = "open" | "water" | "barrier";
 /** The ground's classes, each with its kind and its share of the ground. */
@@ -129,7 +130,7 @@ const highFantasy: WorldKitInput = {
   travel: ways(
     ["road", "open", 1],
     ["river", "water", 1.5],
-    ["sea lane", "water", 2.5],
+    ["sea lane", "water", 2.5, ["ship", "boat", "passage"]],
     ["mountain pass", "any", 0.5],
     ["forest track", "open", 0.75],
   ),
@@ -333,7 +334,7 @@ const wuxia: WorldKitInput = {
     ["canal", "water", 1.25],
     ["mountain path", "any", 0.5],
     ["qinggong over the rooftops", "open", 1],
-    ["flying sword", "any", 8],
+    ["flying sword", "any", 8, ["flying sword", "spirit sword", "cloud"]],
   ),
   terrain: ground(
     ["rice paddies", "open", 20],
@@ -573,10 +574,10 @@ const modernDay: WorldKitInput = {
   ),
   travel: ways(
     ["walking", "open", 1],
-    ["bicycle", "open", 3],
+    ["bicycle", "open", 3, ["bicycle", "bike"]],
     ["bus", "open", 6],
     ["train", "open", 10],
-    ["car", "open", 12],
+    ["car", "open", 12, ["car", "truck", "van", "jeep"]],
     ["ferry", "water", 5],
     ["plane", "any", 100],
   ),
@@ -744,7 +745,7 @@ const modernSupernatural: WorldKitInput = {
     ["walking", "open", 1],
     ["bus", "open", 6],
     ["train", "open", 15],
-    ["car", "open", 12],
+    ["car", "open", 12, ["car", "truck", "van", "jeep"]],
     ["plane", "any", 100],
     ["hidden paths", "any", 4],
   ),
@@ -932,10 +933,10 @@ const twenties: WorldKitInput = {
   travel: ways(
     ["walking", "open", 1],
     ["streetcar", "open", 4],
-    ["motorcar", "open", 8],
+    ["motorcar", "open", 8, ["motorcar", "automobile", "car"]],
     ["rail", "open", 12],
     ["steamship", "water", 6],
-    ["airplane", "any", 40],
+    ["airplane", "any", 40, ["airplane", "aeroplane", "plane ticket", "air ticket"]],
   ),
   terrain: ground(
     ["farmland", "open", 18],
@@ -1106,8 +1107,8 @@ const cyberpunk: WorldKitInput = {
     ["walking", "open", 1],
     ["metro", "open", 10],
     ["maglev", "any", 30],
-    ["aerodyne", "any", 40],
-    ["motorbike", "open", 12],
+    ["aerodyne", "any", 40, ["aerodyne", "AV", "flying car"]],
+    ["motorbike", "open", 12, ["motorbike", "motorcycle", "bike"]],
   ),
   terrain: ground(
     ["sprawl", "open", 35],
@@ -1260,7 +1261,12 @@ const spaceOpera: WorldKitInput = {
     "trade hub",
     "frontier",
   ),
-  travel: ways(["jump lane", "open", 20], ["shuttle", "open", 1], ["freighter route", "open", 2], ["gate", "any", 60]),
+  travel: ways(
+    ["jump lane", "open", 20, ["ship", "starship", "spaceship", "freighter", "corvette"]],
+    ["shuttle", "open", 1, ["shuttle", "ship", "starship", "spaceship"]],
+    ["freighter route", "open", 2, ["ship", "starship", "spaceship", "passage", "berth"]],
+    ["gate", "any", 60],
+  ),
   terrain: ground(
     ["open space", "open", 60],
     ["nebula", "open", 15],

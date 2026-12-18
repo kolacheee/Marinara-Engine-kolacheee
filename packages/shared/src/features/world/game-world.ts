@@ -507,6 +507,14 @@ export function worldWhereYouAreText(
           )
           .join("; ")}.`,
       );
+      // (fork) The player's fast travel takes only what the party has: the Game Master gives the item.
+      const gated = [...new Set(routes.map(({ link }) => link.way))]
+        .map((id) => kit.travel.find((way) => way.id === id))
+        .filter((way) => way?.needs?.length);
+      if (gated.length)
+        lines.push(
+          `- The player's own travel goes ${gated.map((way) => `by ${way!.label} only with ${way!.needs!.join(" / ")} in the party's inventory`).join("; ")}. When the story gives the party one (bought, lent, won), add it to the inventory; someone who takes them there you play out yourself.`,
+        );
     }
   }
   // The living world (worldgen W5): the news that has reached here, and what is brewing near it.

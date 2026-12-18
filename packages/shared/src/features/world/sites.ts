@@ -11,7 +11,7 @@ import { dungeonSetForPlace, readGameDungeonTags } from "./dungeon-map.js";
 import { worldSettlementOf } from "./engine.js";
 import { worldPlaceByName, type GameWorld } from "./game-world.js";
 import type { WorldPresent } from "./ledger.js";
-import { worldOverworldHere, worldRoute, type WorldRoute } from "./overworld.js";
+import { worldLinkBy, worldOverworldHere, worldRoute, type WorldRoute, type WorldTravelMeans } from "./overworld.js";
 import { worldPlaceMap, worldSiteLock } from "./place-maps.js";
 import type { StoryScript } from "./story.js";
 
@@ -71,30 +71,41 @@ function offRoad(game: GameWorld, from: WorldPlace, to: WorldPlace): WorldLink {
 /** A trip on the overworld between two settlements or sites: off the road from a site to its settlement,
  *  the world's ways between settlements, off the road to a site. Null when it is no trip (the same spot,
  *  or no way joins them). */
-export function worldTrip(game: GameWorld, fromId: string, toId: string): WorldRoute | null {
+export function worldTrip(
+  game: GameWorld,
+  fromId: string,
+  toId: string,
+  means?: WorldTravelMeans | null,
+): WorldRoute | null {
   if (fromId === toId) return null;
   const place = (id: string) => game.world.places.find((each) => each.id === id);
   const [from, to] = [place(fromId), place(toId)];
   if (!from || !to) return null;
   const [fromSite, toSite] = [worldIsSite(game, fromId), worldIsSite(game, toId)];
-  if (!fromSite && !toSite) return worldRoute(game.world, fromId, toId);
+  if (!fromSite && !toSite) return worldRoute(game.world, fromId, toId, means ?? undefined);
   const fromAnchor = fromSite ? worldSiteAnchor(game, from) : from;
   const toAnchor = toSite ? worldSiteAnchor(game, to) : to;
   if (!fromAnchor || !toAnchor) return null;
   const path: string[] = [fromId];
   const legs: WorldLink[] = [];
+  // Off the road too, only by what the party can take (in space, the first way is a ship's).
+  const off = (a: WorldPlace, b: WorldPlace) => (means ? worldLinkBy(offRoad(game, a, b), means) : offRoad(game, a, b));
   if (fromSite) {
-    legs.push(offRoad(game, from, fromAnchor));
+    const leg = off(from, fromAnchor);
+    if (!leg) return null;
+    legs.push(leg);
     path.push(fromAnchor.id);
   }
   if (fromAnchor.id !== toAnchor.id) {
-    const between = worldRoute(game.world, fromAnchor.id, toAnchor.id);
+    const between = worldRoute(game.world, fromAnchor.id, toAnchor.id, means ?? undefined);
     if (!between) return null;
     legs.push(...between.legs);
     path.push(...between.path.slice(1));
   }
   if (toSite) {
-    legs.push(offRoad(game, toAnchor, to));
+    const leg = off(toAnchor, to);
+    if (!leg) return null;
+    legs.push(leg);
     path.push(toId);
   }
   // A settlement's trip to its own site never passes through the settlement twice.
