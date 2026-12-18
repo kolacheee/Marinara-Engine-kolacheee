@@ -198,6 +198,12 @@ export function makeKit(name, h) {
       box(.8, .5, 1.1, yl, 0, .45, .1, g); box(.8, .4, .3, pl(0x2a2a2a, { rough: .6 }), 0, .5, .6, g); for (const sx of [-1, 1]) for (const sz of [-.3, .45]) cyl(.18, .18, .14, bl, sx * .42, .18, sz, g, 10).rotation.z = Math.PI / 2;
       for (const sx of [-1, 1]) { box(.04, 1.2, .04, bl, sx * .36, 1.2, .5, g); box(.04, 1.2, .04, bl, sx * .36, 1.2, -.2, g); box(.06, 1.9, .06, met(), sx * .3, .95, -.5, g); box(.1, .04, .7, met(), sx * .2, .08, -.85, g); }
       box(.8, .04, .8, bl, 0, 1.8, .15, g); box(.4, .1, .35, pl(0x2a2a2a, { rough: .7 }), 0, .78, .15, g); return g; },
+    // a drip stand: the pole (a length of pipe on a tyre rim in the scrap towns), the bag or bottle at the top, the line down
+    drip: (w, d) => { const g = new THREE.Group(), sc = name === 'scrap', pole = sc ? pl(0x6a5a4a, { metal: .4, rough: .7 }) : met();
+      if (sc) { const t = new THREE.Mesh(new THREE.TorusGeometry(.2, .06, 6, 12), black); t.rotation.x = Math.PI / 2; t.position.y = .06; g.add(t); } else for (let i = 0; i < 4; i++) { const l = box(.3, .03, .03, pole, 0, .05, 0, g); l.rotation.y = i * Math.PI / 4; }
+      cyl(.02, .02, 1.8, pole, 0, .95, 0, g, 6); box(.3, .02, .02, pole, 0, 1.84, 0, g);
+      if (sc) cyl(.06, .06, .22, pl(0x9ab0a0, { transparent: true, opacity: .6, rough: .2 }), .13, 1.66, 0, g, 8); else box(.12, .2, .04, pl(0xe8f0f4, { transparent: true, opacity: .7, rough: .2 }), .13, 1.68, 0, g);
+      box(.008, .9, .008, pl(0xd8e0e0, { rough: .3 }), .13, 1.1, 0, g); return g; },
     // a pool lounger: a low frame, the seat and the raised back, a rolled towel (fork, the spa; QC r4: sofas by the pool)
     lounger: (w, d) => { const g = new THREE.Group(), L = Math.max(w, d) * .9, gg = new THREE.Group(); g.add(gg); if (w > d) gg.rotation.y = Math.PI / 2; const fr = name === 'cyber' ? dk() : white, pad = pl(name === 'cyber' ? 0x3a4a6a : 0x5a8aa8, { rough: .8 });
       box(.56, .06, L * .62, pad, 0, .3, L * .17, gg); for (const sx of [-1, 1]) { box(.04, .3, .04, fr, sx * .26, .15, L * .45, gg); box(.04, .3, .04, fr, sx * .26, .15, -L * .1, gg); }

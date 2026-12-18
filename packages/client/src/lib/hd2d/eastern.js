@@ -140,9 +140,9 @@ export function planMedicineHall(opt = {}) {
   // the consulting room: the physician's table with the pulse cushion, a chair either side, the case books, a couch
   P('table', 19, 2, 2, 1, 0, { plain: 1 }); P('chair', 19, 3, 1, 1, 0); P('chair', 20, 1, 1, 1, 2); P('press', E, 1, 1, 2, 3, { books: 1 }); P('bed', 22, 4, 2, 1, 0); P('image', 17, 0, 1, 1, 2);
   // the decoction kitchen: the stoves with their pots, the water jar, the chopping table and the mortar
-  P('stove', 0, 6, 2, 1, 2); P('stove', 2, 6, 2, 1, 2); P('tun', 0, 11, 1, 1, 1); P('table', 1, 9, 2, 1, 0, { plain: 1 }); P('mortar', 0, 8, 1, 1, 1); P('basket', 4, 11, 1, 1, 0);
+  P('stove', 0, 11, 2, 1, 0); P('stove', 2, 11, 2, 1, 0); P('tun', 0, 6, 1, 1, 1);   // stoves on the back wall, where they can be seen (QC r6) P('table', 1, 9, 2, 1, 0, { plain: 1 }); P('mortar', 0, 8, 1, 1, 1); P('basket', 4, 6, 1, 1, 0);
   // the court: herb beds, a water jar, baskets of roots set out to dry
-  P('garden', 6, 7, 2, 2, 0); P('garden', 17, 7, 2, 2, 0); P('tun', 12, 9, 1, 1, 0); for (const x of [8, 9, 15, 16]) P('basket', x, 11, 1, 1, 0);
+  P('garden', 6, 7, 2, 2, 0); P('garden', 17, 7, 2, 2, 0); P('tun', 5, 11, 1, 1, 0); for (const x of [8, 9, 15, 16]) P('basket', x, 11, 1, 1, 0);
   // the drying room: racks of herbs, sacks and the store cabinets
   P('press', E, 7, 1, 2, 3); P('press', E, 10, 1, 2, 3); for (const x of [21, 22]) P('sack', x, 6, 1, 1, 0); P('rack', 22, 11, 1, 1, 0); P('basket', 20, 11, 1, 1, 0);
   // the patients' rooms: two beds, a stool and a chest each

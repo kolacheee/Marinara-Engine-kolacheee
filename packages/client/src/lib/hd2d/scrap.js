@@ -37,8 +37,9 @@ export function planSickHouse() {
   P('sickbed', 5, 4, 2, 1, 0); P('candlestand', 7, 4, 1, 1, 0); P('chair', 4, 1, 1, 1, 1); P('armsrack', 3, 0, 1, 1, 2); for (const y of [2, 4, 6]) P('form', 0, y, 2, 1, 1); P('bucket', 9, 7, 1, 1, 0); P('crate', E - 13, 0, 1, 1, 2);
   P('sickbed', 17, 4, 2, 1, 0); P('candlestand', 19, 4, 1, 1, 0); P('workbench', 21, 8, 2, 1, 0); P('stove', E, 2, 1, 2, 3); P('washtub', E, 6, 1, 1, 3); P('bucket', 16, 4, 1, 1, 0);
   P('coffer', 13, 8, 1, 1, 0); P('rack', 14, 8, 1, 1, 0); P('crate', 15, 8, 1, 1, 0);   // the med cage: scavenged boxes under lock
-  for (const x of [1, 4, 7, 10, 13]) { P('pallet', x, 10, 1, 2, 2); P('pallet', x, 16, 1, 2, 0); } P('chest', 16, 10, 1, 1, 2); P('barrel', 0, 13, 1, 1, 1); P('bucket', 16, 16, 1, 1, 0);
-  P('pallet', 20, 10, 1, 2, 2); P('pallet', 23, 10, 1, 2, 2); P('pallet', 21, 13, 1, 2, 0); P('bucket', E, 14, 1, 1, 3);
+  P('mortar', 13, 0, 2, 1, 2); P('drip', 18, 3, 1, 1, 0); P('shelf', 16, 0, 1, 1, 2); P('rack', 20, 0, 2, 1, 2); P('drip', 8, 4, 1, 1, 0);   // the dispensing bench, the drip by the table, the supplies, the lock-up for the drugs (QC r6: no medical gear)
+  for (const x of [1, 4, 7, 10, 13]) { P('pallet', x, 10, 1, 2, 2); P('pallet', x, 16, 1, 2, 0); } P('chest', 16, 10, 1, 1, 2); P('barrel', 0, 13, 1, 1, 1); P('bucket', 16, 16, 1, 1, 0); for (const x of [2, 8, 14]) { P('drip', x, 10, 1, 1, 2); P('drip', x, 17, 1, 1, 0); } P('table', 8, 13, 1, 1, 0, { plain: 1 }); P('stool', 9, 13, 1, 1, 3); P('candlestand', 7, 13, 1, 1, 0);
+  P('pallet', 20, 10, 1, 2, 2); P('pallet', 23, 10, 1, 2, 2); P('pallet', 21, 13, 1, 2, 0); P('screen', 22, 10, 1, 2, 0); P('drip', 19, 13, 1, 1, 0); P('bucket', E, 14, 1, 1, 3);
   for (const x of [21, 22, 23]) P('wcstall', x, 17, 1, 2, 0); P('bucket', E, 16, 1, 1, 3); P('washtub', 19, N, 1, 1, 0);
   const names = { triage: 'Triage', surgery: 'Surgery', cots: 'Ward', quarantine: 'Quarantine', latrine: 'Latrine' };
   return one('sickhouse', Wi, Di, rooms, d, A.list, names, 5, [{ side: 'f', i: 2, kind: 'grate' }, { side: 'f', i: 18, kind: 'grate' }, { side: 'l', i: 13, kind: 'grate' }, { side: 'r', i: 13, kind: 'grate' }]);
@@ -73,10 +74,15 @@ export function planBossHouse(opt = {}) {
 
 // ---- the shelter school (19 x 10, the school's lot): one room, benches and crates facing a painted board, a drum stove, water.
 export function planShelterSchool() {
-  const Wi = 19, Di = 10, E = Wi - 1, N = Di - 1, rm = R(0, 'shelter', 0, 0, E, N, { floor: 'worn' });
-  const A = props([rm]), P = A.P;
-  P('board', 7, N, 4, 1, 0); P('table', 12, N - 1, 1, 1, 2, { books: 1 }); P('stool', 13, N - 1, 1, 1, 3);
-  for (const y of [2, 4, 6]) { P('form', 4, y, 4, 1, 0); P('form', 10, y, 4, 1, 0); } P('crate', 2, 3, 1, 1, 0); P('crate', 2, 5, 1, 1, 0);
-  P('stove', 0, 4, 1, 2, 1); P('bucket', E, 1, 1, 1, 3); P('barrel', E, N, 1, 1, 3); P('shelf', 0, N, 1, 1, 1);
-  return one('shelterschool', Wi, Di, [rm], [door('h,9,0', -1, 0, { street: 1 })], A.list, { shelter: 'Schoolroom' }, 9, [{ side: 'f', i: 3, kind: 'grate' }, { side: 'f', i: 15, kind: 'grate' }]);
+  // QC r6: one bare box. The schoolroom with desks facing the board, the kitchen store where the meal is cooked, the latrine
+  const Wi = 19, Di = 10, E = Wi - 1, N = Di - 1, sx = 14;
+  const rm = R(0, 'shelter', 0, 0, sx - 1, N, { floor: 'worn' }), st = R(1, 'store', sx, 0, E, 5, { floor: 'worn' }), lat = R(2, 'latrine', sx, 6, E, N, { floor: 'worn' });
+  const A = props([rm, st, lat]), P = A.P;
+  P('board', 4, N, 4, 1, 0); P('table', 10, N - 1, 1, 1, 2, { books: 1 }); P('stool', 11, N - 1, 1, 1, 3);
+  for (const y of [3, 5]) for (const x of [2, 4, 7, 9]) { P('table', x, y + 1, 1, 1, 0, { books: 1 }); P('stool', x, y, 1, 1, 2); }
+  P('stove', 0, 4, 1, 2, 1); P('bucket', 0, 1, 1, 1, 1); P('shelf', 0, N, 1, 1, 1); P('crate', sx - 1, 0, 1, 1, 3); P('basket', 1, N, 1, 1, 0);
+  P('stove', E, 1, 1, 2, 3); P('barrel', E, 4, 1, 1, 3); P('shelf', sx, 0, 1, 1, 2); P('crate', sx, 4, 1, 1, 1); P('sack', E - 1, 0, 1, 1, 2);
+  for (const x of [16, 17, E]) P('wcstall', x, N - 1, 1, 2, 0); P('bucket', sx, N, 1, 1, 1);
+  const d = [door('h,6,0', -1, 0, { street: 1 }), door('v,14,2', 0, 1), door('v,14,7', 0, 2)];
+  return one('shelterschool', Wi, Di, [rm, st, lat], d, A.list, { shelter: 'Schoolroom', store: 'Kitchen store', latrine: 'Latrine' }, 6, [{ side: 'f', i: 3, kind: 'grate' }, { side: 'f', i: 10, kind: 'grate' }, { side: 'r', i: 3, kind: 'grate' }]);
 }
