@@ -399,11 +399,11 @@ export async function mountBoard3d(host, opts = {}) {
       if (c.terrain === 'forest') {
         if (look.growth === 'tree' || look.growth === 'pine') {
           // a copse round the back and sides of the square: the fighter stands in among the trees, in front of them
-          const spots = [[-.3, .28], [.3, .3], [0, .36], [-.36, -.05], [.36, -.02]], n = 3 + Math.floor(r(1) * 2);
+          const spots = [[-.22, .2], [.22, .22], [0, .26], [-.25, -.04], [.25, -.02]], n = 3 + Math.floor(r(1) * 2);   // kept in: a canopy spilling onto the next square hid it
           for (let i = 0; i < n; i++) { const [dx, dy] = spots[(i + Math.floor(r(2) * 5)) % 5], t = build('tree', Math.floor(r(10 + i) * 9)); if (!t) continue;
             if (look.snow) t.traverse((m) => { if (m.isMesh && m.material?.color) { m.material = m.material.clone(); m.material.color.lerp(new THREE.Color(0xf0f4ff), .62); } });
             if (b.environment === 'swamp') t.traverse((m) => { if (m.isMesh && m.material?.color) { m.material = m.material.clone(); m.material.color.multiply(new THREE.Color(0x8a9070)); } });
-            t.rotation.y = r(20 + i) * 6.28; const p = stand(t, c, .24 + r(30 + i) * .1); p.position.x += dx + (r(40 + i) - .5) * .08; p.position.y += dy + (r(50 + i) - .5) * .06; }
+            t.rotation.y = r(20 + i) * 6.28; const p = stand(t, c, .2 + r(30 + i) * .07); p.position.x += dx + (r(40 + i) - .5) * .08; p.position.y += dy + (r(50 + i) - .5) * .06; }
           const tf = build('tufts', 10, .9, .9, Math.floor(r(9) * 99)); if (tf) stand(tf, c);
         }
         else if (look.growth === 'crystal') { const o = new THREE.Group(); for (let i = 0; i < 4; i++) { const k = new THREE.Mesh(new THREE.ConeGeometry(.06 + r(i) * .05, .3 + r(i + 5) * .35, 5), new THREE.MeshStandardMaterial({ color: 0x9a70ff, emissive: 0x6a40e0, emissiveIntensity: .8, flatShading: true })); k.position.set((r(i + 9) - .5) * .5, .15, (r(i + 13) - .5) * .5); k.rotation.z = (r(i + 2) - .5) * .6; o.add(k); } stand(o, c); }
