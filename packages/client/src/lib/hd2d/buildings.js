@@ -8,12 +8,12 @@ import * as T from './trades.js';
 import * as T2 from './trades2.js';
 import * as GR from './great.js';
 import { tidy } from './bkit.js';
-import { planTownHallModern, planClinic, planSchoolModern, planChurchModern, planPolice, planBank, planSpa, planApartments, planSheltered } from './civic-modern.js';
+import { planTownHallModern, planClinic, planSchoolModern, planChurchModern, planPolice, planBank, planSpa, planApartments, planSheltered, planMegachurch, planChapelSpace } from './civic-modern.js';
 import { planTemple, planYamen, planSiheyuan } from './eastern.js';
 import { planFlophouse, planSickHouse, planBossHouse, planShelterSchool } from './scrap.js';
 // a dissolved house left unroofed (England after 1538): the same plan, drawn as broken walls and not entered
 const ruined = (pl, o) => { if (o && o.ruin) pl.ruin = true; return pl; };
-export const PLANNERS = { parish: (o) => planParish(o), courtinn: (o) => planCourtInn(o), hotel: planHotel, capsule: planCapsule, hostel: (o) => planCapsule({ ...o, hostel: 1 }), villa: planVilla, townhallm: planTownHallModern, clinic: planClinic, schoolm: planSchoolModern, churchm: planChurchModern, megachurch: (o) => planChurchModern({ ...o, style: 'cyber' }), chapelspace: (o) => planChurchModern({ ...o, style: 'space' }), police: planPolice, bank: planBank, spa: planSpa, apartments: planApartments, sheltered: planSheltered, temple: planTemple, yamen: planYamen, siheyuan: planSiheyuan, flophouse: planFlophouse, sickhouse: planSickHouse, bosshouse: planBossHouse, bossmanor: () => planBossHouse({ Wi: 16, Di: 22 }), shelterschool: planShelterSchool, friary: (o) => ruined(planFriary(o), o), hospital: planHospital, school: planSchool,
+export const PLANNERS = { parish: (o) => planParish(o), courtinn: (o) => planCourtInn(o), hotel: planHotel, capsule: planCapsule, hostel: (o) => planCapsule({ ...o, hostel: 1 }), villa: planVilla, townhallm: planTownHallModern, clinic: planClinic, schoolm: planSchoolModern, churchm: planChurchModern, megachurch: planMegachurch, chapelspace: planChapelSpace, police: planPolice, bank: planBank, spa: planSpa, apartments: planApartments, sheltered: planSheltered, temple: planTemple, yamen: planYamen, siheyuan: planSiheyuan, flophouse: planFlophouse, sickhouse: planSickHouse, bosshouse: planBossHouse, bossmanor: () => planBossHouse({ Wi: 16, Di: 22 }), shelterschool: planShelterSchool, friary: (o) => ruined(planFriary(o), o), hospital: planHospital, school: planSchool,
   guildhall: (o) => planGuild({}, { ...o, kind: 'guild' }), townhall: (o) => planGuild({}, { ...o, kind: 'town' }), keep: planKeep,
   gate: (o) => planGate({ gw: 2.6 }, o), mill: (o) => planMill({ x0: 0, y0: 5, y1: 8, wz: 0 }, o), smelter: (o) => planSmelter({}, o),
   barn: T.planBarn, bakehouse: T.planBakehouse, brewhouse: T.planBrewhouse, tannery: T.planTannery, dyeworks: T.planDyeworks, bathhouse: T.planBathhouse,

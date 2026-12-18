@@ -303,3 +303,53 @@ export function planSheltered(opt = {}) {
   return plan({ kind: 'sheltered', tier: 'civic', Wi, Di, floors: [f0], names: { commonroom: 'Common room', corridor: 'Corridor', bedsit: 'Bed-sitting room', kitchenette: 'Kitchenette', showerroom: 'Shower room' }, doorX: 2,
     site: { w: 8, d: 3, storeys: 1, front: 'street', doors: [{ side: 'f', at: 0, what: 'one door per flat' }], needs: [], open: [], rank: '1+' } });
 }
+
+// ---- a megachurch (cyber; on the parish lot, inside the churchyard like the modern church; QC layouts r3: the modern
+// parish church with screens). The foyer across the front with the café, the info desk and the bookshop; the auditorium
+// with the stage across the back (screens either side, lights, the lectern), rows of seats either side of the aisle, the
+// sound desk at the back; the side wing with the children's room, the toilets and the green room behind the stage.
+export function planMegachurch(opt = {}) {
+  const ref = planParish(opt), Wi = ref.Wi, Di = ref.Di, bx0 = 2, bx1 = Wi - 3, by1 = Di - 3, ax1 = bx1 - 7, c = Math.floor((bx0 + ax1) / 2), wx = ax1 + 1;
+  const foy = R(0, 'foyer', bx0, 0, bx1, 4, { floor: 'hall' }), aud = R(1, 'auditorium', bx0, 5, ax1, by1, { floor: 'boards' });
+  const kids = R(2, 'kidsroom', wx, 5, bx1, 10, { floor: 'floor' }), wc = R(3, 'toilets', wx, 11, bx1, 13, { floor: 'worn' }), grn = R(4, 'greenroom', wx, 14, bx1, by1, { floor: 'floor' });
+  const rooms = [foy, aud, kids, wc, grn];
+  const d = [door(`h,${c},0`, -1, 0, { street: 1 }), door(`h,${c + 1},0`, -1, 0, { street: 1 }), door(`h,${c},5`, 0, 1), door(`h,${c + 1},5`, 0, 1), door(`h,${wx + 2},5`, 0, 2), door(`v,${wx},12`, 1, 3), door(`v,${wx},${by1 - 1}`, 1, 4)];
+  const A = props(rooms), P = A.P;
+  // the foyer: the café counter and its tables, the info desk, the bookshop shelves, a sofa
+  P('counter', bx0, 2, 1, 3, 1); P('table', bx0 + 3, 2, 1, 1, 0, { plain: 1 }); P('chair', bx0 + 2, 2, 1, 1, 1); P('chair', bx0 + 4, 2, 1, 1, 3); P('settle', c - 3, 1, 2, 1, 0);
+  P('counter', c + 3, 2, 2, 1, 0); P('chair', c + 3, 3, 1, 1, 0); for (let y = 1; y <= 3; y++) P('shelf', bx1, y, 1, 1, 3); P('candlestand', bx1, 0, 1, 1, 3);
+  // the stage and its screens, lights and lectern; the seats; the sound desk at the back
+  P('footpace', c - 5, by1 - 3, 11, 4, 0, { walk: 1 }); P('lectern', c, by1 - 2, 1, 1, 0); P('board', bx0, by1, 3, 1, 0); P('board', ax1 - 2, by1, 3, 1, 0);
+  for (const x of [c - 5, c + 5]) P('candlestand', x, by1 - 3, 1, 1, 0); P('rack', c - 4, by1, 1, 1, 0); P('rack', c + 4, by1, 1, 1, 0);
+  for (let y = 9; y <= by1 - 6; y += 2) { for (let x = bx0 + 1; x + 2 <= c - 1; x += 3) P('pew', x, y, 3, 1, 2); for (let x = c + 2; x + 2 <= ax1 - 1; x += 3) P('pew', x, y, 3, 1, 2); }
+  P('desk', c, 7, 2, 1, 2); P('chair', c, 6, 1, 1, 2);
+  // the children's room, the toilets, the green room
+  P('table', wx + 2, 7, 2, 1, 0, { plain: 1 }); for (const x of [wx + 2, wx + 3]) { P('chair', x, 6, 1, 1, 2); P('chair', x, 8, 1, 1, 0); } P('shelf', bx1, 6, 1, 1, 3); P('shelf', bx1, 8, 1, 1, 3); P('board', wx + 4, 10, 2, 1, 0);
+  for (let x = wx + 2; x <= bx1 - 1; x++) P('wcstall', x, 11, 1, 2, 2); P('washstand', bx1, 13, 1, 1, 3); P('washstand', wx + 1, 11, 1, 1, 0);
+  P('settle', bx1, 15, 1, 2, 3); P('table', wx + 2, 16, 2, 1, 0, { plain: 1 }); P('chair', wx + 2, 17, 1, 1, 0); P('wardrobe', bx1, 19, 1, 1, 3); P('worktop', wx + 1, by1, 3, 1, 0); P('cupboard', wx + 4, by1, 1, 1, 0);
+  const names = { foyer: 'Foyer and café', auditorium: 'Auditorium', kidsroom: "Children's room", toilets: 'Toilets', greenroom: 'Green room' };
+  return plan({ kind: 'churchm', tier: 'church', Wi, Di, floors: [{ f: 0, rooms, doors: d, props: A.list, stair: noStair(), windows: [...[bx0 + 2, c - 4, c + 5, bx1 - 2].map((i) => ({ side: 'f', i, kind: 'win' }))] }],
+    names, site: ref.site, doorX: c, posts: false, core: null });
+}
+
+// ---- a station chapel (space; on the parish lot; QC layouts r3: a parish church re-dressed). A small foyer, the quiet room:
+// benches in a ring round a planted bed under the big window onto the stars, the memorial wall; a garden atrium, the
+// counselling room and the toilets beside it.
+export function planChapelSpace(opt = {}) {
+  const ref = planParish(opt), Wi = ref.Wi, Di = ref.Di, bx0 = 2, bx1 = Wi - 3, by1 = Di - 3, W = bx1 - bx0 + 1, cx1 = bx0 + Math.floor(W * .55), cc = Math.floor((bx0 + cx1) / 2), c = Math.floor((bx0 + bx1) / 2), gx = cx1 + 1;
+  const foy = R(0, 'foyer', bx0, 0, bx1, 3, { floor: 'hall' }), ch = R(1, 'quietroom', bx0, 4, cx1, by1, { floor: 'floor' }), gar = R(2, 'atrium', gx, 4, bx1, 12, { floor: 'worn' });
+  const cou = R(3, 'counselling', gx, 13, bx1, 17, { floor: 'floor' }), wc = R(4, 'toilets', gx, 18, bx1, by1, { floor: 'worn' }), rooms = [foy, ch, gar, cou, wc];
+  const d = [door(`h,${c},0`, -1, 0, { street: 1 }), door(`h,${c + 1},0`, -1, 0, { street: 1 }), door(`h,${cc},4`, 0, 1), door(`h,${gx + 3},4`, 0, 2), door(`h,${gx + 3},13`, 2, 3), door(`v,${gx},${by1 - 1}`, 1, 4)];
+  const A = props(rooms), P = A.P, my = Math.floor((4 + by1) / 2);
+  P('settle', bx0, 1, 1, 2, 1); P('board', bx0, 3, 1, 1, 1); P('shelf', bx1, 1, 1, 1, 3); P('candlestand', c - 2, 0, 1, 1, 0);
+  // the ring of benches round the planted bed, the memorial wall, lights, the reading stand
+  P('garden', cc - 1, my - 1, 2, 2, 0); P('pew', cc - 2, my - 4, 4, 1, 2); P('pew', cc - 2, my + 3, 4, 1, 0); P('pew', cc - 4, my - 2, 1, 4, 1); P('pew', cc + 3, my - 2, 1, 4, 3);
+  P('board', bx0, 7, 1, 3, 1); P('board', bx0, 12, 1, 3, 1); for (const y of [6, by1]) { P('candlestand', cx1, y, 1, 1, 3); } P('lectern', cc, by1, 1, 1, 0);
+  // the atrium: planted beds and benches; counselling: two armchairs and a low table; toilets
+  P('garden', gx + 1, 6, 2, 2, 0); P('garden', bx1 - 2, 6, 2, 2, 0); P('garden', gx + 1, 10, 2, 2, 0); P('settle', bx1, 9, 1, 2, 3); P('settle', gx + 5, 11, 2, 1, 0);
+  P('table', gx + 4, 15, 1, 1, 0, { plain: 1 }); P('settle', gx + 3, 15, 1, 1, 1); P('settle', gx + 5, 15, 1, 1, 3); P('shelf', bx1, 14, 1, 1, 3); P('candlestand', bx1, 17, 1, 1, 3);
+  for (let x = gx + 3; x <= Math.min(gx + 6, bx1 - 2); x++) P('wcstall', x, 18, 1, 2, 2); P('washstand', bx1, by1, 1, 1, 3); P('washstand', bx1 - 1, by1, 1, 1, 0);
+  const names = { foyer: 'Foyer', quietroom: 'Quiet room', atrium: 'Garden atrium', counselling: 'Counselling room', toilets: 'Toilets' };
+  const wins = [...[bx0 + 2, bx1 - 2].map((i) => ({ side: 'f', i, kind: 'win' })), ...[cc - 3, cc - 1, cc + 1, cc + 3].map((i) => ({ e: `h,${i},${by1 + 1}`, side: 'b', i, kind: 'win' }))];
+  return plan({ kind: 'churchm', tier: 'church', Wi, Di, floors: [{ f: 0, rooms, doors: d, props: A.list, stair: noStair(), windows: wins }], names, site: ref.site, doorX: c, posts: false, core: null });
+}
