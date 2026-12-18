@@ -156,7 +156,7 @@ export async function mountBoard3d(host, opts = {}) {
   const build3d = (b) => {
     // the last board's meshes go with their geometry (materials stay: many are shared with the model caches, and freeing
     // those would recompile their programs on every update)
-    if (built) { root.remove(built); built.traverse((o) => o.geometry?.dispose?.()); }
+    if (built) { root.remove(built); built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); }
     const D = b.place?.dungeonSet ? dungeonLook(b.place.dungeonSet) : null;
     const town = !D && (b.place?.town || b.environment === 'city');
     const kitName = b.place?.kit ?? interiorKitFor(b.place?.family, b.place?.kitId), townKit = town && TOWN_GROUND[kitName] ? kitName : null;
@@ -618,7 +618,7 @@ export async function mountBoard3d(host, opts = {}) {
     cam.position.set(0, 0, P); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
     root.position.set(l.cx - roomW / 2, roomH / 2 - l.cy, 0); root.rotation.set(-l.tilt * Math.PI / 180, 0, 0); root.scale.setScalar(l.size); fitLights(); };
   const own = (m, keys, setup) => { if (m.userData.own) return true; if (!keys.every((k) => m[k]?.image)) return false;
-    for (const k of keys) { m[k] = m[k].clone(); setup?.(m[k]); } m.userData.own = true; m.needsUpdate = true; return true; };
+    for (const k of keys) { m[k] = m[k].clone(); setup?.(m[k]); (built.userData.ownTex ||= []).push(m[k]); } m.userData.own = true; m.needsUpdate = true; return true; };
   let raf = 0, clock = 0, last = performance.now();
   const frame = (now) => { raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
     if (!L || !built) return; built.lamps?.forEach((l, i) => { l.intensity = l.userData.base * (.86 + .1 * Math.sin(clock * 9 + i * 1.7) + .04 * Math.sin(clock * 23 + i)); });
@@ -639,6 +639,6 @@ export async function mountBoard3d(host, opts = {}) {
     update: (b) => { if (!disposed) { lastB = b; build3d(b); } },
     /** Rebuild with some of the last board's fields changed (weather, place): for tests and previews. */
     rebuild: (patch) => { if (!disposed && lastB) { lastB = { ...lastB, ...patch }; build3d(lastB); } },
-    dispose: () => { disposed = true; cancelAnimationFrame(raf); composer?.dispose?.(); if (built) built.traverse((o) => o.geometry?.dispose?.()); renderer.dispose(); el.remove(); },
+    dispose: () => { disposed = true; cancelAnimationFrame(raf); composer?.dispose?.(); if (built) { built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); } renderer.dispose(); el.remove(); },
   };
 }
