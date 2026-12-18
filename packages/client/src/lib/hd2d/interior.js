@@ -122,6 +122,21 @@ const MODERN_NAMES = {
   space: { hall: 'Common room', kitchen: 'Galley', chamber: 'Bunk room', great: 'Main quarters', garret: 'Upper bunk room', loft: 'Crawlspace', shop: 'Counter', workshop: 'Workbay', counting: 'Office', parlour: 'Lounge', goods: 'Hold', passage: 'Corridor', lobby: 'Landing', service: 'Utility', buttery: 'Utility', pantry: 'Stores', closet: 'Hygiene cell', cellar: 'Lower deck' },
   scrap: { hall: 'Main room', kitchen: 'Cookroom', chamber: 'Sleeping room', great: 'Back room', garret: 'Roof room', loft: 'Roof space', shop: 'Trade counter', workshop: 'Workshop', counting: 'Lockup', parlour: 'Side room', goods: 'Stash', passage: 'Passage', lobby: 'Landing', service: 'Wash room', buttery: 'Water store', pantry: 'Food store', closet: 'Wash room', cellar: 'Bunker' },
 };
+// the rooms of a modern setting's inns, halls, schools and hospitals, by the planners' room types (the plan stays
+// the building's own; its rooms are what a hotel, a bar, a town hall or a clinic calls them)
+const PUBLIC_NAMES = { tap: 'Bar', carriage: 'Entrance', parlour: 'Lounge', office: 'Reception', kitchen: 'Kitchen', buttery: 'Bar store', walk: 'Corridor',
+  yard: 'Courtyard', stable: 'Garage', coachhouse: 'Car park', bestchamber: 'Suite', guest: 'Guest room', gallery: 'Balcony', lobby: 'Landing', garret: 'Staff room', great: "Manager's room",
+  undercroft: 'Basement', gaol: 'Holding cells', tollhouse: 'Front desk', council: 'Meeting room', treasury: 'Records office', store: 'Storeroom', stairbay: 'Stairwell',
+  schoolroom: 'Classroom', masterhall: 'Staff room', boarders: 'Dormitory', masterchamber: "Head's office", infirmary: 'Ward', hchapel: 'Chapel', lodging: 'Staff quarters',
+  herbgarden: 'Garden', kyard: 'Service yard' };
+const PUBLIC_KIT = { space: { stable: 'Hangar', coachhouse: 'Docking bay', yard: 'Atrium', herbgarden: 'Hydroponics', gaol: 'Brig' }, cyber: { stable: 'Garage', coachhouse: 'AV pad', herbgarden: 'Grow room' }, scrap: { stable: 'Pen', coachhouse: 'Vehicle yard', tap: 'Bar', bestchamber: 'Best room' } };
+/** A modern setting's names for a plan's rooms (fork, interiors per setting): homes keep their own; an inn's hall is its bar. */
+export function kitRoomNames(kit, pl) {
+  if (!MODERN_KITS.has(kit) || !pl) return pl?.roomNames;
+  const inn = pl.H?.inn || pl.H?.ale;
+  if (pl.roomNames === MODERN_NAMES[kit]) return pl.roomNames;   // a modern home planned as one already
+  return { ...(pl.roomNames || {}), ...PUBLIC_NAMES, ...(PUBLIC_KIT[kit] || {}), ...(inn ? { hall: 'Bar' } : {}) };
+}
 function household(H, tier, hh, r, modern) {
   if (modern) { const size = hh ? Math.max(1, Math.min(6, hh.size)) : Math.max(1, Math.min(tier === 'poor' ? 4 : 5, 1 + Math.floor(r() * 3) + Math.floor(r() * 2) + (tier === 'patrician' ? 1 : 0))), adults = size === 1 ? 1 : 2, P = [{ role: 'master' }];
     if (adults === 2) P.push({ role: 'mistress' }); const kids = hh ? Math.min(hh.kids, size - P.length) : size - P.length;
