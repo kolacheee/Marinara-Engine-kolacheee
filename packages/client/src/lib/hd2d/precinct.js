@@ -129,7 +129,7 @@ export function planHospital(opt = {}) {
   const lodge = R(2, 'lodging', 0, 10, 5, N, { floor: 'floor' }), kit = R(3, 'kitchen', 6, 10, 11, 15, { floor: 'worn' }), gard = R(4, 'herbgarden', 6, 16, E, N, { open: 1, floor: 'grass' }), yd = R(5, 'kyard', 12, 10, E, 15, { open: 1, floor: 'yard' });
   const rooms0 = [hall, chap, lodge, kit, gard, yd];
   const d0 = [door('h,3,0', -1, 0, { street: 1 })]; for (let y = 0; y <= 9; y++) d0.push(door(`v,${xc},${y}`, 0, 1));
-  d0.push(door('h,3,10', 0, 2), door('h,8,10', 0, 3), door('v,12,12', 3, 5), door('h,8,16', 3, 4));
+  d0.push(door('h,3,10', 0, 2), door('h,8,10', 0, 3), door('v,12,12', 3, 5), door('h,7,16', 3, 4));   // beside the first herb bed, not into it (QC r3)
   const A = props(rooms0), P = A.P;
   // beds down both long walls, each in its curtained bay; a hearth in the middle of the floor, a table for the sisters, chests at the bed feet
   for (let x = 1; x <= 15; x += 2) { if (x !== 3) P('sickbed', x, 0, 1, 2, 2); if (x !== 3) P('sickbed', x, 8, 1, 2, 0); }

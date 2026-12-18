@@ -82,20 +82,21 @@ export function planClinic(opt = {}) {
 export function planSchoolModern(opt = {}) {
   const r = rngOf((opt.seed || 1) * 389 + 9), Wi = 19, Di = 10, E = Wi - 1, N = Di - 1, st = [0, N];
   const stair = spiral(st, 2, (x, y) => y >= 8);
-  const cA = R(0, 'classroom', 0, 0, 7, 7, { floor: 'floor' }), hall = R(1, 'entrance', 8, 0, 10, 7, { floor: 'hall' }), cB = R(2, 'classroom', 11, 0, E, 7, { floor: 'floor' }), cor = R(3, 'corridor', 0, 8, E, N, { floor: 'worn' });
-  const d0 = [door('h,9,0', -1, 1, { street: 1 }), door('h,9,8', 1, 3), door('h,6,8', 0, 3), door('h,17,8', 2, 3)];
-  const A = props([cA, hall, cB, cor]), P = A.P;
+  const cA = R(0, 'classroom', 0, 0, 7, 7, { floor: 'floor' }), hall = R(1, 'entrance', 8, 0, 10, 7, { floor: 'hall' }), cB = R(2, 'classroom', 11, 0, E, 7, { floor: 'floor' }), cor = R(3, 'corridor', 0, 8, E - 3, N, { floor: 'worn' });
+  const d0 = [door('h,9,0', -1, 1, { street: 1 }), door('h,9,8', 1, 3), door('h,6,8', 0, 3), door('h,12,8', 2, 3), door(`v,${E - 2},9`, 3, 4)];
+  const gwc = R(4, 'wc', E - 2, 8, E, N, { floor: 'worn' });   // a ground-floor WC at the corridor's end (QC r3)
+  const A = props([cA, hall, cB, cor, gwc]), P = A.P;
   // a classroom: the board on the back wall with the teacher's desk before it, eight pupils' tables in pairs either side of an aisle, facing it (QC r2: six PC desks)
   const room = (x0, x1, Px) => { Px('board', x0 + 2, 7, 3, 1, 0); Px('desk', x1 - 2, 6, 1, 1, 2); Px('chair', x1 - 2, 7, 1, 1, 0); Px('shelf', x0, 7, 1, 1, 1); Px('shelf', x1, 7, 1, 1, 3);
     for (const y of [2, 4]) for (const x of [x0 + 1, x0 + 2, x0 + 4, x0 + 5]) { Px('table', x, y, 1, 1, 0); Px('stool', x, y - 1, 1, 1, 0); } };
-  room(0, 7, P); room(11, E, P); P('sideboard', 8, 1, 1, 2, 1); P('shelf', 10, 1, 1, 1, 3); P('candlestand', 10, 5, 1, 1, 3); for (const x of [4, 6, 12, 15]) P('rack', x, N, 1, 1, 0);
-  const f0 = { f: 0, rooms: [cA, hall, cB, cor], doors: d0, props: A.list, stair: stair(0), windows: [...winsF([1, 3, 5, 12, 14, 16]), { side: 'l', i: 3, kind: 'win' }, { side: 'r', i: 3, kind: 'win' }] };
+  room(0, 7, P); room(11, E, P); P('sideboard', 8, 1, 1, 2, 1); P('shelf', 10, 1, 1, 1, 3); P('candlestand', 10, 5, 1, 1, 3); for (const x of [4, 6, 13, 14]) P('rack', x, N, 1, 1, 0); P('wcstall', E, 8, 1, 2, 3); P('washstand', E - 1, 8, 1, 1, 0);
+  const f0 = { f: 0, rooms: [cA, hall, cB, cor, gwc], doors: d0, props: A.list, stair: stair(0), windows: [...winsF([1, 3, 5, 12, 14, 16]), { side: 'l', i: 3, kind: 'win' }, { side: 'r', i: 3, kind: 'win' }] };
   const cC = R(0, 'classroom', 0, 0, 7, 7, { floor: 'floor' }), wc = R(1, 'toilets', 8, 0, 10, 7, { floor: 'worn' }), sr = R(2, 'staffroom', 11, 0, E, 7, { floor: 'floor' }), c1 = R(3, 'corridor', 0, 8, E, N, { floor: 'worn' });
   const B = props([cC, wc, sr, c1]), Q = B.P; room(0, 7, Q);
   for (const x of [8, 9, 10]) Q('wcstall', x, 0, 1, 2, 2); Q('washstand', 8, 4, 1, 1, 1); Q('washstand', 10, 4, 1, 1, 3);
   Q('longtable', 13, 3, 3, 2, 0, { nochair: 1 }); for (const x of [13, 14, 15]) { Q('chair', x, 2, 1, 1, 2); Q('chair', x, 5, 1, 1, 0); } Q('settle', 17, 0, 1, 2, 3); Q('worktop', 11, 7, 3, 1, 0); Q('cupboard', E, 7, 1, 1, 3); Q('shelf', 16, 7, 1, 1, 0);
   const f1 = { f: 1, rooms: [cC, wc, sr, c1], doors: [door('h,6,8', 0, 3), door('h,9,8', 1, 3), door('h,14,8', 2, 3)], props: B.list, stair: stair(1), windows: [...winsF([1, 3, 5, 12, 14, 16]), { side: 'l', i: 3, kind: 'win' }, { side: 'r', i: 3, kind: 'win' }] };
-  const names = { classroom: 'Classroom', entrance: 'Entrance hall', corridor: 'Corridor', toilets: 'Toilets', staffroom: 'Staff room' };
+  const names = { classroom: 'Classroom', entrance: 'Entrance hall', corridor: 'Corridor', toilets: 'Toilets', staffroom: 'Staff room', wc: 'WC' };
   return plan({ kind: 'schoolm', tier: 'civic', Wi, Di, floors: [f0, f1], names, site: { w: 6, d: 3, storeys: 2, front: 'street', doors: [{ side: 'f', at: 3 }], needs: [], open: [], rank: '1+' }, doorX: 9, posts: false, core: { kind: 'spiral', cells: [st] } });
 }
 
