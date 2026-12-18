@@ -1,5 +1,5 @@
 // Gathering nodes on the map (gameplay plan foundation, shared gather.ts places them): a small model per kind
-// (a herb tuft with flowers, an ore rock with glinting crystals, a log pile, a salvage heap), a slow sparkle over
+// (per setting: see variant(); medieval: a herb tuft with flowers, an ore rock with glinting crystals, a log pile, a salvage heap), a slow sparkle over
 // each node that can be taken, and a ring under the one the party stands by (the interaction outline). A node
 // taken and not grown back shows bare (stub, rubble) with no sparkle.
 import * as THREE from 'three';
@@ -14,8 +14,113 @@ const FAM = {
   salvage: { crate: 0x8a6a3a, sheet: 0x8a9098, rust: 0x9a5a2a, spark: 0xffd080 },
 };
 
+
+const cyl = (g, m, rt, rb, h, x, y, z, seg = 7) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); c.position.set(x, y + h / 2, z); c.castShadow = true; g.add(c); return c; };
+const glow = (c, e, ei = .8) => M(c, { emissive: e, ei, rough: .4 });
+
+// Each setting's own node looks (the medieval ones below are the fallback): eastern bamboo and lingzhi, scrap
+// rebar rubble, glowing fungus and a car-wreck heap, modern paint-marked logs and copper rock, neon data crates and
+// glow-weed, space asteroid chunks, polymer tube bundles and hull panels. Returns false when the family has none.
+function variant(g, kind, fam, taken, r) {
+  if (kind === 'herb' && fam !== 'medieval' && fam !== 'modern') {
+    // mushrooms / fungus / pods: caps on stalks, a few spent stalks when taken
+    const C = { eastern: [0x8a3020, 0x000000], scrap: [0x9ac040, 0x3a6010], neon: [0x40e0d0, 0x108080], space: [0xa060e0, 0x502080] }[fam];
+    const St = M(fam === 'eastern' ? 0xd8c8a0 : fam === 'space' ? 0x6a5a80 : 0xb8b890), Cap = C[1] ? glow(C[0], C[1], .9) : M(C[0], { rough: .5 });
+    const n = taken ? 2 : 5;
+    for (let i = 0; i < n; i++) { const a = i * 2.3 + r() * .4, d = i ? .06 + (i % 2) * .05 : 0, h = taken ? .03 : .07 + r() * .07, x = Math.cos(a) * d, z = Math.sin(a) * d;
+      cyl(g, St, .014, .018, h, x, 0, z, 5);
+      if (!taken) { const cap = new THREE.Mesh(fam === 'space' ? new THREE.SphereGeometry(.04 + r() * .02, 6, 4) : new THREE.CylinderGeometry(.015, .05 + r() * .02, .035, 7), Cap); cap.position.set(x, h + .015, z); if (fam === 'eastern') cap.scale.set(1.2, .7, 1); cap.castShadow = true; g.add(cap); } }
+    // a low leafy (or mossy) bed under them
+    box(g, M(fam === 'scrap' ? 0x5a5a38 : fam === 'space' ? 0x3a3048 : fam === 'neon' ? 0x2a3a34 : 0x4a7038), .2, .02, .16, 0, 0, 0, r());
+    return true;
+  }
+  if (kind === 'ore') {
+    if (fam === 'scrap') { // broken concrete with rebar and a coil of copper wire
+      const Cn = M(0x8a8478), Rb = M(0x6a3a20);
+      box(g, Cn, .26, .09, .18, 0, 0, 0, .3); box(g, Cn, .14, .07, .12, .12, .02, .1, -.5).rotation.z = .3;
+      for (let i = 0; i < 3; i++) { const b = box(g, Rb, .012, .2, .012, -.06 + i * .05, .06, -.02 + i * .02); b.rotation.z = .3 - i * .25; b.rotation.x = .2; }
+      if (!taken) { const w = new THREE.Mesh(new THREE.TorusGeometry(.06, .018, 5, 10), glow(0xd88a40, 0x803a10, .7)); w.rotation.x = Math.PI / 2; w.position.set(-.1, .1, .07); g.add(w); }
+      return true;
+    }
+    if (fam === 'space') { // dark asteroid chunk with glowing veins
+      const R = M(0x3a3640), rock = new THREE.Mesh(new THREE.IcosahedronGeometry(.17, 0), R); rock.scale.set(1.3, .75, 1); rock.position.y = .09; rock.rotation.set(r(), r(), r()); rock.castShadow = true; g.add(rock);
+      const r2 = new THREE.Mesh(new THREE.IcosahedronGeometry(.08, 0), R); r2.position.set(.17, .04, -.05); g.add(r2);
+      if (!taken) { const V = glow(0x60fff0, 0x20c0b0, 1.2); for (let i = 0; i < 4; i++) { const v = box(g, V, .02, .015, .16, -.05 + i * .035, .13 + (i % 2) * .03, 0, i * .7); v.rotation.z = .4; } }
+      return true;
+    }
+    return false;
+  }
+  if (kind === 'timber') {
+    if (fam === 'eastern') { // tied bundle of cut bamboo, a few cut culms standing
+      const Bm = M(0x8aa848), Nd = M(0x6a8838), Tie = M(0xb08848), Ct = M(0xe8e0b0);
+      for (let i = 0; i < 3; i++) { const x = .12 + (i % 2) * .05, z = -.08 + i * .06; cyl(g, Bm, .022, .024, .07 + i * .03, x, 0, z, 6); }
+      if (!taken) { for (let i = 0; i < 7; i++) { const y = .03 + (i % 3) * .035, z = -.07 + (i % 4) * .045; const c = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .36, 6), i % 3 ? Bm : Nd); c.rotation.z = Math.PI / 2; c.position.set(-.06, y, z); c.castShadow = true; g.add(c);
+          for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.CircleGeometry(.019, 6), Ct); e.rotation.y = s * Math.PI / 2; e.position.set(-.06 + s * .181, y, z); g.add(e); } }
+        for (const x of [-.16, .04]) box(g, Tie, .025, .12, .19, x, -.005, .0); }
+      return true;
+    }
+    if (fam === 'neon' || fam === 'space') { // bundle of polymer pipes / conduit on a strap, cap colours
+      const P = M(fam === 'space' ? 0xd0d4d8 : 0x8a96a4, { rough: .5 }), Cp = glow(fam === 'space' ? 0xffa040 : 0xff3aa0, fam === 'space' ? 0x804010 : 0x801050, .8);
+      box(g, M(0x2a2e34), .3, .02, .2, 0, 0, 0, .1);
+      if (!taken) for (let i = 0; i < 6; i++) { const y = .04 + Math.floor(i / 3) * .055, z = -.06 + (i % 3) * .06; const c = new THREE.Mesh(new THREE.CylinderGeometry(.026, .026, .34, 8), P); c.rotation.z = Math.PI / 2; c.position.set(0, y, z); c.castShadow = true; g.add(c);
+        const e = new THREE.Mesh(new THREE.CircleGeometry(.024, 8), Cp); e.rotation.y = Math.PI / 2; e.position.set(.171, y, z); g.add(e); }
+      return true;
+    }
+    if (fam === 'scrap') { // pallets and planks off a wreck
+      const Wd = M(0x8a7458), Dk = M(0x5a4a38);
+      box(g, Dk, .26, .02, .2, 0, 0, 0, .2);
+      if (!taken) { for (let k = 0; k < 2; k++) { for (let i = 0; i < 4; i++) box(g, Wd, .26, .015, .04, 0, .03 + k * .05, -.075 + i * .05, .2 + k * .15); for (const z of [-.08, 0, .08]) box(g, Dk, .24, .025, .03, 0, .005 + k * .05, z, .2 + k * .15); }
+        box(g, M(0x9a8868), .04, .02, .32, .14, .1, 0, .5).rotation.x = .3; }
+      return true;
+    }
+    if (fam === 'modern') return false; // logs with an orange paint mark are added after the medieval pile
+    return false;
+  }
+  if (kind === 'salvage') {
+    if (fam === 'scrap') { // car door, oil drum, tyre
+      const Dr = M(0x9a4a2a), Tyr = M(0x2a2826), Dor = M(0x6a7a6a);
+      box(g, M(0x7a5a3a), .3, .02, .22, 0, 0, 0, .4);
+      const t = new THREE.Mesh(new THREE.TorusGeometry(.07, .03, 6, 12), Tyr); t.rotation.x = Math.PI / 2; t.position.set(.1, .03, .08); g.add(t);
+      if (!taken) { cyl(g, Dr, .06, .06, .16, -.08, 0, -.03, 9);
+        const d = box(g, Dor, .18, .12, .02, .04, .02, -.08, .3); d.rotation.z = .25; box(g, M(0x9ab0c0, { rough: .2 }), .1, .05, .022, .06, .09, -.08, .3).rotation.z = .25; }
+      return true;
+    }
+    if (fam === 'neon') { // dumped data crate with a status strip and cables
+      box(g, M(0x22262c), .28, .02, .2, 0, 0, 0, .2);
+      const C = M(0x5a6472, { rough: .5 }); const Cb = M(0x1a1a1e);
+      for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.TorusGeometry(.05 + i * .015, .008, 4, 10, 3.5), Cb); c.rotation.x = Math.PI / 2; c.position.set(.08, .02 + i * .004, .06); g.add(c); }
+      if (!taken) { box(g, C, .16, .11, .12, -.04, .02, -.02, .2); box(g, glow(0x30f0ff, 0x10a0c0, 1.3), .162, .012, .02, -.04, .1, .045, .2); box(g, glow(0xff3a80, 0x901040, 1.2), .02, .02, .02, .03, .07, .045, .2); }
+      return true;
+    }
+    if (fam === 'modern') { // fly-tipped heap: a tipped-over white appliance, a cardboard box, a black bin bag
+      box(g, M(0x6a6058), .3, .015, .22, 0, 0, 0, .3);
+      if (!taken) { const f = box(g, M(0xe8e8e0, { rough: .4 }), .2, .09, .12, -.03, .01, -.03, .4); f.rotation.z = .12; box(g, M(0x9aa0a8), .01, .06, .02, -.13, .03, -.0, .4);
+        box(g, M(0xb08a58), .1, .08, .09, .1, .015, .07, -.3); const b = new THREE.Mesh(new THREE.DodecahedronGeometry(.06, 0), M(0x1e2024, { rough: .3 })); b.scale.set(1, .8, 1); b.position.set(-.09, .05, .08); b.castShadow = true; g.add(b); }
+      return true;
+    }
+    if (fam === 'eastern') { // spilled cart: clay jars, a broken spoked wheel, a split basket
+      box(g, M(0x7a6a50), .28, .015, .2, 0, 0, 0, .2);
+      const w = new THREE.Mesh(new THREE.TorusGeometry(.08, .012, 4, 12), M(0x5a3a22)); w.rotation.x = Math.PI / 2 - .2; w.position.set(.08, .03, .06); g.add(w);
+      if (!taken) { const J = M(0x9a5a3a, { rough: .6 }), Jd = M(0x3a3a40);
+        for (const [x, z, s] of [[-.08, -.04, 1], [-.01, -.07, .8]]) { const j = new THREE.Mesh(new THREE.SphereGeometry(.05 * s, 7, 5), J); j.scale.y = 1.2; j.position.set(x, .055 * s, z); j.castShadow = true; g.add(j); cyl(g, Jd, .022 * s, .028 * s, .025, x, .1 * s, z, 7); }
+        const k = new THREE.Mesh(new THREE.CylinderGeometry(.05, .04, .05, 8, 1, true), M(0xc8a060)); k.rotation.z = 1.3; k.position.set(-.1, .03, .07); g.add(k); }
+      return true;
+    }
+    if (fam === 'space') { // torn hull panel and a capsule canister
+      const H = M(0xc8ccd0, { rough: .5 }), Or = M(0xe07a30);
+      const p = box(g, H, .26, .015, .18, 0, 0, 0, .3); p.rotation.z = .08; box(g, Or, .26, .016, .03, 0, .0, -.06, .3);
+      if (!taken) { const c = new THREE.Mesh(new THREE.CapsuleGeometry(.045, .12, 3, 8), H); c.rotation.z = Math.PI / 2; c.position.set(-.02, .065, .06); c.castShadow = true; g.add(c);
+        box(g, glow(0x80ff80, 0x20a020, 1.2), .03, .02, .03, -.02, .105, .06); }
+      return true;
+    }
+    return false;
+  }
+  return false;
+}
+
 function model(kind, fam, taken, r) {
   const g = new THREE.Group();
+  if (variant(g, kind, fam, taken, r)) return g;
   if (kind === 'herb') {
     const L = M(taken ? 0x7a7a50 : FAM.herb.leaf), L2 = M(taken ? 0x6a6a48 : FAM.herb.leaf2);
     for (let i = 0; i < (taken ? 3 : 7); i++) { const a = i * 2.4 + r() * .5, d = .04 + (i % 3) * .05, h = taken ? .03 : .08 + r() * .06; box(g, i % 2 ? L : L2, .06, h, .06, Math.cos(a) * d, 0, Math.sin(a) * d, a); }
@@ -24,14 +129,14 @@ function model(kind, fam, taken, r) {
     const R = M(FAM.ore.rock), R2 = M(FAM.ore.rock2);
     const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(.16, 0), R); rock.scale.set(1.2, .8, 1); rock.position.y = .08; rock.castShadow = true; g.add(rock);
     const r2 = new THREE.Mesh(new THREE.DodecahedronGeometry(.09, 0), R2); r2.position.set(.15, .04, .06); g.add(r2);
-    if (!taken) { const G = M(fam === 'scrap' ? 0xd88a40 : FAM.ore.gem, { emissive: fam === 'scrap' ? 0x803a10 : 0x2a7aa0, ei: .9, rough: .3 });
+    if (!taken) { const G = M(fam === 'modern' ? 0x50c0a0 : FAM.ore.gem, { emissive: fam === 'modern' ? 0x186050 : 0x2a7aa0, ei: .9, rough: .3 });
       for (const [x, y, z, s] of [[.04, .2, -.02, .05], [-.08, .16, .06, .04], [.1, .14, .1, .035]]) { const c = new THREE.Mesh(new THREE.OctahedronGeometry(s, 0), G); c.position.set(x, y, z); c.scale.y = 1.8; g.add(c); } }
   } else if (kind === 'timber') {
-    const Lg = M(FAM.timber.log), E = M(FAM.timber.end);
+    const Lg = M(FAM.timber.log), E = M(FAM.timber.end), PAINT = M(0xff7a20, { emissive: 0x602000, ei: .4 });
     const stump = new THREE.Mesh(new THREE.CylinderGeometry(.07, .08, .1, 8), Lg); stump.position.set(.14, .05, .08); g.add(stump);
     const top = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .01, 8), E); top.position.set(.14, .105, .08); g.add(top);
     if (!taken) for (const [y, z] of [[.04, -.05], [.04, .05], [.11, 0]]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .3, 7), Lg); l.rotation.z = Math.PI / 2; l.position.set(-.04, y, z); l.castShadow = true; g.add(l);
-      for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.CircleGeometry(.044, 7), E); e.rotation.y = s * Math.PI / 2; e.position.set(-.04 + s * .151, y, z); g.add(e); } }
+      for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.CircleGeometry(.044, 7), fam === 'modern' && s > 0 ? PAINT : E); e.rotation.y = s * Math.PI / 2; e.position.set(-.04 + s * .151, y, z); g.add(e); } }
   } else {
     const Cr = M(fam === 'space' || fam === 'neon' ? 0x5a6470 : FAM.salvage.crate), S = M(FAM.salvage.sheet), Ru = M(FAM.salvage.rust);
     box(g, Ru, .26, .03, .18, 0, 0, 0, .3); box(g, S, .2, .02, .14, .02, .03, .02, -.4);

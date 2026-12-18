@@ -35,5 +35,8 @@ if (Q.has('seen')) {
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (Math.hypot(x - px, y - py) <= r) bits[y * width + x] = 1;
   api.setSeen(width, height, bits);
 }
+// ?nodes=1 : one gathering node of each kind in a 2x2 square by the view (?nodes=taken: taken ones), for looks
+if (Q.has('nodes')) { const x0 = +(Q.get('x') || 0), y0 = +(Q.get('y') || 0), t = Q.get('nodes') === 'taken', kinds = ['herb', 'ore', 'timber', 'salvage'];
+  api.setNodes(kinds.map((kind, i) => ({ id: `g${i + 1}`, kind, at: { x: x0 + (i % 2 ? .22 : -.22), y: y0 + (i < 2 ? -.2 : .2) }, taken: t }))); }
 window.__W = api.W;
 window.__ow3d = { THREE, scene: api.scene, W: api.W, camera: api.camera, api };
