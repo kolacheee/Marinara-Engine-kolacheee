@@ -49,7 +49,7 @@ export function build(W, { scene, P, host, labels: show = true, party = null, ga
       const el = document.createElement('div'); el.className = 'owl r' + p.rank; el.textContent = (game ? p.name : nameOf(p.name, p.id, fam));
       el.style.fontSize = [11, 12, 13, 15, 17][p.rank] + 'px'; if (p.rank >= 3) el.style.fontWeight = '600';
       const t = document.createElement('span'); t.className = 't'; el.appendChild(t); root.appendChild(el);
-      labels.push({ el, v: new THREE.Vector3(p.x, p.y, p.z), min: [0, 0, 0, 0, 0][p.rank], max: [26, 40, 70, 999, 999][p.rank] });
+      labels.push({ el, rank: p.rank, v: new THREE.Vector3(p.x, p.y, p.z), min: [0, 0, 0, 0, 0][p.rank], max: [26, 40, 70, 999, 999][p.rank] });
     }
     // regions (provinces / sectors): wide names, only from far out
     const depthOf = (l) => W.data.places.filter((p) => p.layer === l)[0]?.depth;
@@ -108,10 +108,20 @@ export function build(W, { scene, P, host, labels: show = true, party = null, ga
       }
       if (!labels.length) return;
       const w = host.clientWidth, h = host.clientHeight, d = P.d;
+      // bigger places first; a plate that would overlap one already placed waits until the view opens up; region names
+      // are kept whole on screen (slid in from the edges)
+      if (!labels.sorted) { labels.sort((a, b) => (a.region ? -1 : 0) - (b.region ? -1 : 0) || (b.rank ?? 0) - (a.rank ?? 0)); labels.sorted = true; }
+      const boxes = [];
       for (const L of labels) {
         const on = d >= L.min && d <= L.max; if (!on) { L.el.style.display = 'none'; continue; }
-        v.copy(L.v).project(cam); if (v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1) { L.el.style.display = 'none'; continue; }
-        L.el.style.display = ''; L.el.style.left = ((v.x + 1) / 2 * w).toFixed(1) + 'px'; L.el.style.top = ((1 - v.y) / 2 * h).toFixed(1) + 'px';
+        v.copy(L.v).project(cam); if (v.z > 1 || Math.abs(v.x) > (L.region ? 1.4 : 1.1) || Math.abs(v.y) > (L.region ? 1.3 : 1.1)) { L.el.style.display = 'none'; continue; }
+        if (L.ew === undefined) { L.el.style.display = ''; L.ew = L.el.offsetWidth; L.eh = L.el.offsetHeight; }
+        let x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h;
+        if (L.region) { x = Math.max(L.ew / 2 + 6, Math.min(w - L.ew / 2 - 6, x)); y = Math.max(L.eh / 2 + 6, Math.min(h - L.eh / 2 - 6, y)); }
+        const bx = [x - L.ew / 2 - 2, L.region ? y - L.eh / 2 : y - L.eh - 5, x + L.ew / 2 + 2, L.region ? y + L.eh / 2 : y + 2];
+        if (!L.region && boxes.some((b) => !b.region && bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1])) { L.el.style.display = 'none'; continue; }
+        boxes.push(bx); bx.region = L.region;
+        L.el.style.display = ''; L.el.style.left = x.toFixed(1) + 'px'; L.el.style.top = y.toFixed(1) + 'px';
         const far = cam.position.distanceTo(L.v); L.el.style.opacity = L.region ? .82 : Math.max(.35, Math.min(1, 1.6 - far / 90)).toFixed(2);
       }
     },
