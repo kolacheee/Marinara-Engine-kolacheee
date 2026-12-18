@@ -302,6 +302,7 @@ export async function mountBoard3d(host, opts = {}) {
     }[townKit];
     const tkWalls = TK && kitM(TK.walls), tkRoofs = TK && kitM(TK.roofs || [TK.roof]), tkRoof = TK && tkRoofs[0], tkLit = TK && new THREE.MeshStandardMaterial({ color: 0x20262e, emissive: TK.lit, emissiveIntensity: .7 });
     const NEON = ['cyber_neon_pink', 'cyber_neon_cyan', 'cyber_neon_amber', 'cyber_neon_green', 'cyber_neon_violet'].map((n) => new THREE.MeshStandardMaterial({ map: owTex(n), emissiveMap: owTex(n), emissive: 0xffffff, emissiveIntensity: 1.4 }));
+    const NEONHUE = [0xff40c0, 0x40e8ff, 0xffb040, 0x60ff80, 0xa060ff]; let neonLit = 0;
     const NEONC = [0xff40c0, 0x40e8ff].map((c) => new THREE.MeshBasicMaterial({ color: c }));
     const house = (c, r, low) => { const o = new THREE.Group(), h = (low ? .62 : 1.3) + Math.floor(r(90) * 3) * (low ? .08 : .15);
       const body = new THREE.Mesh(new THREE.BoxGeometry(1, h, .96), TK ? tkWalls[Math.floor(r(93) * 4)] : plasterM[Math.floor(r(93) * 4)]); body.position.y = h / 2; o.add(body);
@@ -313,14 +314,17 @@ export async function mountBoard3d(host, opts = {}) {
       if (r(94) < .5) { const dh = Math.min(.36, h * .5), d = new THREE.Mesh(new THREE.PlaneGeometry(.2, dh), beamM); d.position.set((r(95) - .5) * .4, dh / 2 + .02, .485); o.add(d); }
       if (townKit === 'space') { const band = new THREE.Mesh(new THREE.BoxGeometry(1.01, .05, .97), SM(r(87) < .5 ? 0xe08a20 : 0x3a8ad8, { roughness: .5 })); band.position.y = h * .35; o.add(band); }
       if (TK?.neon) { const strip = new THREE.Mesh(new THREE.BoxGeometry(.03, h * .8, .03), NEONC[Math.floor(r(88) * 2)]); strip.position.set(r(89) < .5 ? -.49 : .49, h * .5, .49); o.add(strip); }
-      if (TK?.neon && r(97) < .7) { const n = new THREE.Mesh(new THREE.PlaneGeometry(.8, .38), NEON[Math.floor(r(98) * NEON.length)]); n.position.set((r(99) - .5) * .3, h * .45 + .05, .5); o.add(n); }
+      if (TK?.neon && r(97) < .7) { const ni = Math.floor(r(98) * NEON.length), n = new THREE.Mesh(new THREE.PlaneGeometry(.8, .38), NEON[ni]); n.position.set((r(99) - .5) * .3, h * .45 + .05, .5); o.add(n);
+        if (neonLit < 6 && c.y >= -1) { neonLit++; const nl = new THREE.PointLight(NEONHUE[ni], 2.2, 2.6, 1.6); nl.position.set(n.position.x, h * .3, 1); o.add(nl); } }   // a few signs spill their colour on the street
       if (TK?.flat) {   // a flat roof: a slab with a parapet lip
         const slab = new THREE.Mesh(new THREE.BoxGeometry(1.02, .06, .98), tkRoof); slab.position.y = h + .03; o.add(slab);
         const par = new THREE.Mesh(new THREE.BoxGeometry(1.02, .08, .05), body.material); par.position.set(0, h + .08, .47); o.add(par);
         if (r(92) < .35) { const unit = new THREE.Mesh(new THREE.BoxGeometry(.22, .14, .2), new THREE.MeshStandardMaterial({ color: 0x8a8e94, roughness: .5, metalness: .3 })); unit.position.set((r(89) - .5) * .5, h + .13, -.15); o.add(unit); }
         stand(o, c); return; }
       // a gable roof, its ridge along the row so neighbouring houses read as one terrace
-      const rm = TK ? tkRoofs[Math.floor(r(96) * tkRoofs.length)] : roofM[Math.floor(r(96) * 3)], pitch = TK?.pitch ?? .62;
+      // one roof colour per 2x2 block, so a cluster of squares reads as one building; a low one (a wall on the board) never in the darkest tile
+      const blk = hash(Math.floor(c.x / 2), Math.floor(c.y / 2), 96), rs = TK ? (low && tkRoofs.length > 1 ? tkRoofs.slice(1) : tkRoofs) : roofM;
+      const rm = rs[Math.floor(blk * (TK ? rs.length : 3))], pitch = TK?.pitch ?? .62;
       for (const sgn of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.06, .05, .64), rm); sl.rotation.x = sgn * pitch; sl.position.set(0, h + Math.sin(pitch) * .3, sgn * Math.cos(pitch) * .27); o.add(sl); }
       const gab = new THREE.Shape([new THREE.Vector2(-.48, 0), new THREE.Vector2(.48, 0), new THREE.Vector2(0, Math.sin(pitch) * .6)]);
       if (townKit === 'eastern') { // a heavy ridge and eaves that turn up at the corners
@@ -569,8 +573,9 @@ export async function mountBoard3d(host, opts = {}) {
       if (D.cave) { hemi.intensity *= D.lava ? 1.5 : 1.25; sun.intensity *= 1.2; }   // a cave's rock is dark: lift it so the ground reads
       if (pale) { hemi.intensity *= .6; sun.intensity *= .6; lamps.forEach((l) => { l.intensity *= .45; l.userData.base = l.intensity; }); }
       // the set's own lamp light pooled over the middle of the board, and a glow off each run of lava or glowing water
-      const key = new THREE.PointLight(D.lamp, (pale ? .8 : D.station ? 1.6 : 3.5) * Math.max(W, H) / 8, Math.max(W, H) * 1.2, 1.2); key.position.set(-W * .1, -H * .15, 3.2); g.add(key);
-      if (D.liquidGlow) { const pools = wet.filter((c, i) => i % 4 === 0).slice(0, 4); for (const c of pools) { const l = new THREE.PointLight(D.liquid, 2.2, 3.2, 1.6); l.position.set(cx(c.x), cy(c.y), .6); g.add(l); } } }
+      const key = new THREE.PointLight(D.lamp, (pale ? .3 : D.station ? 1.6 : 3.5) * Math.max(W, H) / 8, Math.max(W, H) * 1.2, 1.2); key.position.set(-W * .1, -H * .15, 3.2); g.add(key);
+      if (D.liquidGlow) { const pools = wet.filter((c, i) => i % 4 === 0).slice(0, 4); for (const c of pools) { const l = new THREE.PointLight(D.liquid, pale ? .8 : 2.2, 3.6, 1.6); l.position.set(cx(c.x), cy(c.y), 1.4);   // high enough not to pinpoint on the glassy liquid
+ g.add(l); } } }
     if (townKit === 'space') { sun.intensity *= .8; hemi.intensity *= .8; }
     if (!D && (b.environment === 'forest' || b.environment === 'swamp')) { sun.intensity *= 1.2; hemi.intensity *= 1.15; sun.color.set(0xffdcae); }   // under the trees the key light still lands warm
     if (townKit === 'cyber') { hemi.color.set(0xc4bce0); hemi.groundColor.set(0x4a3a60); hemi.intensity = 4; sun.color.set(0xd8d0ff); sun.intensity = 3.2; }   // night, but the street must still read
