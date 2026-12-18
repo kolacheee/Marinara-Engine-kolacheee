@@ -613,8 +613,13 @@ function buildWorld(spec, day, season, arriveAt) {
         quad(ck, P3(shopEnd + .1, ao, av - .14), P3(s0 - .1, ao, av - .14), P3(s0 - .1, ao, av), P3(shopEnd + .1, ao, av), 32, 32); });
         HS.shopA = [s0, shopEnd]; if (W >= 3) door(mir ? .55 : W - .55); else door(mir ? .5 : W - .5, .3);
         // hanging sign on an iron bracket
-        group(() => { const sa = mir ? (W >= 3 ? .08 : W - .1) : W >= 3 ? W - .08 : .1; lbox('iron', sa - .02, -.75, 2.05, sa + .02, 0, 2.09, 16, 16, '');
-        lbox(XK?.neon && /^cloth_/.test(ck) ? 'neon_' + ck : ck, sa - .03, -.68, 1.62, sa + .03, -.28, 2.0, 32, 32, ''); lbox('wood', sa - .035, -.7, 1.6, sa + .035, -.26, 1.64, 32, 32, ''); });
+        group(() => { const sa = mir ? (W >= 3 ? .08 : W - .1) : W >= 3 ? W - .08 : .1;
+          if (XK?.paper) { lbox('beam', sa - .02, -.5, 2.25, sa + .02, 0, 2.29, 16, 16, ''); lbox(L.id % 3 ? 'cloth_red' : 'dark', sa - .015, -.44, .95, sa + .015, -.1, 2.25, 32, 32, ''); lbox('gold', sa - .017, -.31, 1.15, sa + .017, -.23, 2.1, 16, 16, '');   // a long shop banner, its name in gold down the cloth
+            for (const la of [s0 + .2, shopEnd - .2]) { lbox('iron', la - .01, -.1, 1.9, la + .01, 0, 1.92, 16, 16, ''); lbox('cloth_red', la - .09, -.21, 1.6, la + .09, -.03, 1.88, 16, 16, ''); lbox('gold', la - .06, -.18, 1.56, la + .06, -.06, 1.6, 16, 16, ''); } }
+          else if (XK && !XK.neon && !XK.hab && XK.name !== 'scrap') { lbox('iron', sa - .02, -.55, 2.05, sa + .02, 0, 2.09, 16, 16, ''); lbox('lamp', sa - .05, -.5, 1.62, sa + .05, -.1, 2.02, 16, 16, ''); lbox(ck, sa - .055, -.46, 1.66, sa + .055, -.14, 1.98, 32, 32, ''); }   // a lit box sign
+          else if (XK?.hab) { lbox('iron', sa - .02, -.1, 1.5, sa + .02, 0, 2.2, 16, 16, ''); lbox('stained', sa - .01, -.62, 1.55, sa + .01, -.1, 2.1, 16, 16, ''); lbox('lamp', sa - .02, -.64, 1.53, sa + .02, -.08, 1.56, 16, 16, ''); }   // a holo pane on a stalk
+          else { lbox('iron', sa - .02, -.75, 2.05, sa + .02, 0, 2.09, 16, 16, '');
+            lbox(XK?.neon && /^cloth_/.test(ck) ? 'neon_' + ck : ck, sa - .03, -.68, 1.62, sa + .03, -.28, 2.0, 32, 32, ''); lbox('wood', sa - .035, -.7, 1.6, sa + .035, -.26, 1.64, 32, 32, ''); } });
         if (!day) { const [lx, lz] = toW(W / 2, -.7); addLight(lx, 1.3, lz, 2.2, 4.5, XK?.lampC ?? LC, 1); }
       } else if (isInn) {
         const dA = W / 2; door(dA);
@@ -1535,10 +1540,12 @@ function buildWorld(spec, day, season, arriveAt) {
         if (kid) hh.kids++; P_home.push(hm); P_work.push(work); P_role.push(kid ? 2 : role); P_third.push(Math.floor(rc() * 3)); P_look.push(Math.floor(rc() * NL)); P_sc.push(kid ? .82 / 1.15 : 1); P_spd.push(kid ? 1.9 : 1.0 + rc() * .45); P_jit.push(rc() * .75); } }
     const n = window.CROWD_N ? Math.min(window.CROWD_N, P_home.length) : P_home.length, residents = n;
     // where someone wants to be at hour h: a place index, or -2 = free (errands)
+    const LATE = XK?.neon ? 27 : XK ? 23 : 21;   // when the evening crowd goes home: the stacks' night market runs till three, the newer settings till eleven
     const want = (i, h) => { h = ((h - P_jit[i]) % 24 + 24) % 24; const role = P_role[i], home = P_home[i];
       if (WX.indoors && ((Math.imul(i + 1, 2654435761) >>> 0) / 4294967296) < WX.indoors) return home;   // the weather keeps them in
       if (role === 3) return h >= 11 ? P_work[i] : home;
       if (h >= 7 && h < 18) return role === 0 ? (P_work[i] >= 0 ? P_work[i] : -2) : -2;
+      if ((h >= 21 && h < LATE) || h < LATE - 24) return i % 5 === 0 ? (P_third[i] === 1 && inns.length ? inns[i % inns.length] : squares.length ? squares[i % squares.length] : home) : home;   // a late few stay out
       if (h >= 18 && h < 21) { const t = P_third[i]; if (t === 1 && inns.length) return inns[i % inns.length]; if (t === 2) return home; return squares.length ? squares[i % squares.length] : home; }
       return home; };
     const ST_IN = 0, ST_WALK = 1, ST_STAND = 2;
