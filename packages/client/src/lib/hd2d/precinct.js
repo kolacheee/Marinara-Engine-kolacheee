@@ -191,7 +191,7 @@ export function planHotel(opt = {}) {
   // the lobby: the front desk on the right with the key rack behind it, a lounge of sofas and low tables on the left, a luggage trolley by the door
   P('counter', 12, 2, 1, 4, 3); P('chair', 14, 3, 1, 1, 1); P('keyrack', E, 2, 1, 2, 3); P('shelf', E, 5, 1, 1, 3); P('desk', 13, 0, 2, 1, 2);
   P('settle', 0, 1, 1, 2, 1); P('table', 1, 1, 1, 2, 0, { plain: 1 }); P('chair', 2, 1, 1, 1, 3); P('chair', 2, 2, 1, 1, 3);
-  P('settle', 0, 4, 1, 2, 1); P('table', 1, 4, 1, 2, 0, { plain: 1 }); P('settle', 4, 7, 2, 1, 0); P('sideboard', 10, 7, 2, 1, 0); P('trolley', 5, 0, 1, 1, 2);
+  P('settle', 0, 4, 1, 2, 1); P('table', 1, 4, 1, 2, 0, { plain: 1 }); P('settle', 10, 5, 2, 1, 2); P('sideboard', 10, 7, 2, 1, 0); P('trolley', 5, 0, 1, 1, 2);
   // the bar and breakfast room: the bar counter along the back, tables for two and four, the breakfast buffet on the wall
   P('counter', 1, 14, 4, 1, 0); P('shelf', 0, 15, 1, 1, 1); P('shelf', 3, 15, 1, 1, 0); for (const x of [2, 3]) P('stool', x, 13, 1, 1, 0);   // room behind the bar for the bartender (QC r2)
   for (const [x, y] of [[1, 9], [4, 9], [1, 11], [4, 11]]) { P('table', x, y, 1, 1, 0); P('chair', x + 1, y, 1, 1, 3); if (r() < .7) P('chair', x, y + 1, 1, 1, 2); }

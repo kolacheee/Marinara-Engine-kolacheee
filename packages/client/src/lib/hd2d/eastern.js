@@ -192,9 +192,9 @@ export function planBathEast(opt = {}) {
   const d0 = [door('h,1,0', -1, 0, { street: 1 }), door('h,2,0', -1, 0, { street: 1 }), door('v,4,2', 0, 1), door('v,4,5', 0, 2), door('v,10,5', 2, 3)];
   const A = props(rooms0), P = A.P;
   P('counter', 3, 0, 1, 2, 3); P('stool', 2, 1, 1, 1, 1); for (const y of [2, 3, 4, 5, 6, 7]) P('cupboard', 0, y, 1, 1, 1); P('settle', 3, N - 1, 1, 2, 3); P('candlestand', 0, 0, 1, 1, 1);
-  for (const x of [5, 8, 11]) P('bed', x, 0, 1, 2, 2); P('table', 6, 2, 1, 1, 0, { plain: 1 }); P('table', 10, 2, 1, 1, 0, { plain: 1 }); P('candlestand', E, 3, 1, 1, 3);
+  for (const x of [5, 8, 11]) P('bed', x, 0, 1, 2, 2); P('table', 6, 2, 1, 1, 0, { plain: 1 }); P('table', 10, 2, 1, 1, 0, { plain: 1 }); P('candlestand', E, 3, 1, 1, 3); P('basket', 4, 3, 1, 1, 1);
   P('pool', 6, 6, 4, 4, 0); for (const y of [6, 8]) P('stool', 4, y, 1, 1, 3); for (const y of [7, 9]) P('bucket', 4, y, 1, 1, 3); P('tun', 9, 4, 1, 1, 0);
-  P('copper', 10, 6, 2, 2, 0); P('woodpile', E, N, 1, 1, 3); P('woodpile', 10, N, 1, 1, 0); P('tun', E, 4, 1, 1, 3);
+  P('stove', 10, 6, 2, 1, 2); P('copper', 10, 7, 2, 1, 0); P('woodpile', E, N, 1, 1, 3); P('woodpile', 10, N, 1, 1, 0); P('tun', E, 4, 1, 1, 3);   // the fire box under the boiler (QC r5)
   const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: noStair(), windows: [{ side: 'f', i: 6, kind: 'win' }, { side: 'f', i: 10, kind: 'win' }, { side: 'r', i: 6, kind: 'grate' }, { side: 'b', i: 7, kind: 'grate' }] };
   const names = { bathentry: 'Entry', resting: 'Resting room', bathhall: 'Bath hall', boiler: 'Boiler room' };
   const site = { w: 4, d: 3, storeys: 1, front: 'street', doors: [{ side: 'f', at: 0 }], needs: [], open: [], rank: '2+' };
