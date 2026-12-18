@@ -1876,7 +1876,7 @@ function enterPlan(pl, o = {}) { const I = buildInterior(pl, { kit: opts.kit || 
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
 function enterHouse(h, o = {}) {
   const P = world.P, hh = (P.HH || []).find((q) => q.house === h.id) || null;
-  const pl = h.gen2 ? PLANNERS[h.planner]({ seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P) });
+  const pl = h.gen2 ? PLANNERS[h.planner]({ seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
   const I = buildInterior(pl, { kit: opts.kit || null, day: S.day, shadows: S.hq, stair: o.stair || window.STAIR || null });
   const W = makeWalk(I, ['knight', 'mage', 'rogue', 'cleric'].map((n) => charTex[n]), { blob, day: S.day });
   if (!(o.cellar && W.enterCellar())) W.enter(); IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); opts.onEnter?.(doorInfo(h));

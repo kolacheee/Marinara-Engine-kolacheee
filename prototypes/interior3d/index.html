@@ -23,7 +23,7 @@ const REAL = {}; { const seen = (pl2) => { for (const F of pl2.floors || []) for
 const galleryPlan = (types) => { const C = n('cols', 5), S = 4, Wi = C * S, Di = Math.ceil(types.length / C) * S + 3;
   const props = types.map((t, i) => { const P = REAL[t] || PROP[t] || { w: 1, h: 1 }, w = Math.min(P.w || 1, 3), h = Math.min(P.h || 1, 3); return { type: t, x: (i % C) * S + Math.floor((S - w) / 2), y: 3 + Math.floor(i / C) * S + Math.floor((S - h) / 2), w, h, rot: P.rot || 0, comp: [], horse: P.horse }; });
   return { Wi, Di, tier: 'artisan', kind: 'house', posts: false, floors: [{ f: 0, rooms: [{ x0: 0, y0: 0, x1: Wi - 1, y1: Di - 1, t: 'workshop' }], doors: [], windows: [], props, stair: {} }] }; };
-const pl = Q.get('props') ? galleryPlan(Q.get('props').split(',')) : Q.get('p') ? PLANNERS[Q.get('p')]({ seed: n('seed', 3) }) : planInterior(H, { seed: n('seed', 3), trade: Q.get('trade') || undefined });
+const pl = Q.get('props') ? galleryPlan(Q.get('props').split(',')) : Q.get('p') ? PLANNERS[Q.get('p')]({ seed: n('seed', 3) }) : planInterior(H, { seed: n('seed', 3), trade: Q.get('trade') || undefined, kit: Q.get('kit') || undefined });
 const I = buildInterior(pl, { day: Q.get('night') !== '1', shadows: true, kit: Q.get('kit') || null });
 const f = n('f', 0); for (const [k, L] of I.levels) { L.g.visible = k === f; if (L.yard) L.yard.g.visible = k === 0 && f === 0; }
 const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(1); r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true;

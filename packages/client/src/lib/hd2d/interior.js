@@ -113,7 +113,19 @@ export function tierOf(H) {
 }
 
 // ---------- who lives here ----------
-function household(H, tier, hh, r) {
+// a modern setting's home (modern, supernatural, cyber, space, scrap): no live-in servants or apprentices, smaller households,
+// and nobody sleeps in the living room, kitchen or shop (the planner's medieval rules put the poor and the staff in the hall)
+const MODERN_KITS = new Set(['modern', 'cyber', 'space', 'scrap']);
+const MODERN_NAMES = {
+  modern: { hall: 'Living room', kitchen: 'Kitchen', chamber: 'Bedroom', great: 'Main bedroom', garret: 'Attic room', loft: 'Attic', shop: 'Shop', workshop: 'Workshop', counting: 'Study', parlour: 'Lounge', goods: 'Stockroom', passage: 'Hallway', lobby: 'Landing', service: 'Utility room', buttery: 'Utility room', pantry: 'Pantry', closet: 'Bathroom', cellar: 'Basement' },
+  cyber: { hall: 'Living unit', kitchen: 'Kitchenette', chamber: 'Sleep cell', great: 'Main bedroom', garret: 'Loft unit', loft: 'Loft', shop: 'Storefront', workshop: 'Workshop', counting: 'Office', parlour: 'Den', goods: 'Stockroom', passage: 'Corridor', lobby: 'Landing', service: 'Utility', buttery: 'Utility', pantry: 'Storage', closet: 'Washroom', cellar: 'Sublevel' },
+  space: { hall: 'Common room', kitchen: 'Galley', chamber: 'Bunk room', great: 'Main quarters', garret: 'Upper bunk room', loft: 'Crawlspace', shop: 'Counter', workshop: 'Workbay', counting: 'Office', parlour: 'Lounge', goods: 'Hold', passage: 'Corridor', lobby: 'Landing', service: 'Utility', buttery: 'Utility', pantry: 'Stores', closet: 'Hygiene cell', cellar: 'Lower deck' },
+  scrap: { hall: 'Main room', kitchen: 'Cookroom', chamber: 'Sleeping room', great: 'Back room', garret: 'Roof room', loft: 'Roof space', shop: 'Trade counter', workshop: 'Workshop', counting: 'Lockup', parlour: 'Side room', goods: 'Stash', passage: 'Passage', lobby: 'Landing', service: 'Wash room', buttery: 'Water store', pantry: 'Food store', closet: 'Wash room', cellar: 'Bunker' },
+};
+function household(H, tier, hh, r, modern) {
+  if (modern) { const size = hh ? Math.max(1, Math.min(6, hh.size)) : Math.max(1, Math.min(tier === 'poor' ? 4 : 5, 1 + Math.floor(r() * 3) + Math.floor(r() * 2) + (tier === 'patrician' ? 1 : 0))), adults = size === 1 ? 1 : 2, P = [{ role: 'master' }];
+    if (adults === 2) P.push({ role: 'mistress' }); const kids = hh ? Math.min(hh.kids, size - P.length) : size - P.length;
+    for (let i = 0; i < kids; i++) P.push({ role: 'child' }); for (let i = P.length; i < size; i++) P.push({ role: 'kin' }); return P; }
   const base = 2 + Math.floor(r() * 3) + Math.floor(r() * 3), bays = H.W * H.D * Math.max(1, H.st), lo = tier === 'patrician' ? 7 : tier === 'merchant' ? 4 : 2;
   const size = hh ? hh.size : Math.max(lo, Math.min(Math.max(lo, Math.min(tier === 'patrician' ? 11 : 9, 2 + bays)), base + (tier === 'patrician' ? 4 : tier === 'merchant' ? 1 : 0))), kids = hh ? hh.kids : Math.max(0, Math.floor((size - 2) * .6));
   const adults = size - kids, P = [];
@@ -156,6 +168,22 @@ function programme(tier, f, ctx) {
     if (st === 1) return Wi >= 7 ? [[{ d: [Di, Di], cols: [{ ...H1, w: [4, Wi - 3] }, R('chamber', [3, 3])] }], [{ d: [Di, Di], cols: [R('chamber', [3, 3]), { ...H1, w: [4, Wi - 3] }] }]] : [[{ d: [Di, Di], cols: [H1] }]];
     if (Di >= 7) return [[{ d: [4, Di - 3], cols: [H1] }, { d: [3, Di - 4], cols: [R('buttery')] }]];
     return Wi >= 7 ? [[{ d: [Di, Di], cols: [{ ...H1, w: [4, Wi - 2] }, R('buttery', [2, 3])] }], [{ d: [Di, Di], cols: [R('buttery', [2, 3]), { ...H1, w: [4, Wi - 2] }] }]] : [[{ d: [Di, Di], cols: [H1] }]];
+  }
+  // a modern home: the living room at the street door, the kitchen behind or beside it, bedrooms upstairs (or at the
+  // back of a one-storey house); a shop takes the front with the living rooms behind and above
+  if (ctx.modern && !ctx.ware) {
+    if (f === 0) {
+      const work = ctx.front || (ctx.shop ? 'shop' : null), LV = { t: work || 'hall', w: [3, Wi], door: work ? 2 : 1 }, one = st === 1;
+      const back = one ? (work ? [R('hall', [3, Wi - 3]), R('chamber', [3, Wi - 3])] : Wi >= 7 ? [R('kitchen', [3, Wi - 3]), R('chamber', [3, Wi - 3])] : [R('chamber')]) : Wi >= 7 && !work ? [R('kitchen', [3, Wi - 3]), R('parlour', [3, Wi - 3])] : [R(work ? 'hall' : 'kitchen')];
+      if (Di >= 7) return [[{ d: [3, Di - 3], cols: [LV] }, { d: [3, Di - 3], cols: back }], ...(back.length === 2 ? [[{ d: [3, Di - 3], cols: [LV] }, { d: [3, Di - 3], cols: [back[1], back[0]] }]] : [])];
+      if (Wi >= 7) return one && !work ? [[{ d: [Di, Di], cols: [{ ...LV, w: [3, Wi - 3] }, R('chamber', [3, Wi - 3])] }], [{ d: [Di, Di], cols: [R('chamber', [3, Wi - 3]), { ...LV, w: [3, Wi - 3] }] }]]
+        : [[{ d: [Di, Di], cols: [{ ...LV, w: [3, Wi - 3] }, R(work ? (one ? 'chamber' : 'hall') : 'kitchen', [3, Wi - 3])] }], [{ d: [Di, Di], cols: [R(work ? (one ? 'chamber' : 'hall') : 'kitchen', [3, Wi - 3]), { ...LV, w: [3, Wi - 3] }] }]];   /* a one-storey shop: the family's room beside it */
+      return [[{ d: [Di, Di], cols: [LV] }]];
+    }
+    if (ctx.loft && f === 1) return [[{ d: [Di, Di], cols: [R('loft')] }]];
+    const beds = f === 1 && Wi >= 7 && Di >= 7 ? ['great', 'chamber'] : ['chamber', 'chamber'];
+    if (Di >= 7) return [[{ d: [3, Di - 3], cols: Wi >= 7 ? [R(beds[0], [3, Wi - 3]), R('closet', [2, 3])] : [R(beds[0])] }, { d: [3, Di - 3], cols: [R(beds[1])] }], [{ d: [3, Di - 3], cols: [R(beds[1])] }, { d: [3, Di - 3], cols: Wi >= 7 ? [R(beds[0], [3, Wi - 3]), R('closet', [2, 3])] : [R(beds[0])] }]];
+    return Wi >= 7 ? [[{ d: [Di, Di], cols: [R(beds[0], [3, Wi - 3]), R(beds[1], [3, Wi - 3])] }]] : [[{ d: [Di, Di], cols: [R(beds[0])] }]];
   }
   const withPass = (cols) => { if (ctx.pass) cols.splice(ctx.passSide === 'l' ? 0 : cols.length, 0, { t: 'passage', w: [ctx.passW, ctx.passW], door: 1 }); return cols; };
   // upper floors: a 3-bay-wide single room is split at a bay line; a two-band floor may run either way round (the heated room is the best one)
@@ -256,9 +284,12 @@ export function cellarSteps(H, opt = {}) {
 
 export function planInterior(H, opt = {}) {
   const tier = opt.tier || tierOf(H); if (!tier) return null;
-  const W = H.W, D = H.D, Wi = 3 * W + 1, Di = 3 * D + 1, st0 = Math.max(1, H.st), seed = (opt.seed || 1) * 131 + H.id * 7919 + 17;
+  const modern = MODERN_KITS.has(opt.kit) && !H.inn && !H.ale;
+  const modernProg = modern && !opt.oldProg;   // (the medieval room plan, still with modern sleeping, where a modern one finds no fit)
+  // (a setting's own seed: the same house in another kit is not the same plan reskinned)
+  const W = H.W, D = H.D, Wi = 3 * W + 1, Di = 3 * D + 1, st0 = Math.max(1, H.st), seed = (opt.seed || 1) * 131 + H.id * 7919 + 17 + (modern ? 101 * [...opt.kit].reduce((a, c) => a + c.charCodeAt(0), 0) : 0);
   // a one-storey cottage sleeps its overflow in a loft under the roof, reached by a ladder
-  const P = household(H, tier, opt.hh, rngOf(seed + 1));
+  const P = household(H, tier, opt.hh, rngOf(seed + 1), modern);
   // an inn's staff: tapster, cook, chamberlain and a maid at least (the ostler sleeps over the stable)
   if (H.inn) { const P2 = P.filter((q) => q.role !== 'kin'); P.length = 0; P.push(...P2); while (P.filter((q) => q.role === 'servant').length < 4) P.push({ role: 'servant' }); }
   // a one-storey house sleeps its overflow in a loft under the roof (small cottages, or any one-storey house too full for its floor)
@@ -276,7 +307,7 @@ export function planInterior(H, opt = {}) {
   // the trade: artisans with a shop or in the craft quarter work one; merchants with a shop sell one line of goods
   const rt = rngOf(seed + 3), trade = H.inn ? 'inn' : H.ale ? 'alehouse' : opt.trade || (tier === 'artisan' && (H.shop || craft) ? ART_TRADES[Math.floor(rt() * ART_TRADES.length)] : (tier === 'merchant' || tier === 'patrician') && H.shop ? MER_TRADES[Math.floor(rt() * MER_TRADES.length)] : null);
   const workT = tier === 'artisan' ? (trade ? TRADE[trade].room || null : null) : H.shop ? 'shop' : null;
-  const ctx = { Wi, Di, st, shop: !!H.shop, craft, pass, passSide, passW, loft, front: workT, inn: !!H.inn, ale: !!H.ale, ware: H.dist === 'ware' && !H.shop && !H.inn && !H.ale && tierOf(H) === 'merchant' };
+  const ctx = { Wi, Di, st, shop: !!H.shop, craft, pass, passSide, passW, loft, front: workT, inn: !!H.inn, ale: !!H.ale, ware: H.dist === 'ware' && !H.shop && !H.inn && !H.ale && tierOf(H) === 'merchant', modern: modernProg };
   // chimney: the stack stands on a side wall (or, on a gable house, toward the back), the hearth below it
   let chim = null;
   if (H.chim) { const [ca, cd] = H.chim, side = ca < W / 2 ? 0 : Wi - 1, cy = Math.max(1, Math.min(Di - 2, Y(cd))); chim = { x: side, y: cy, cells: [[side, cy], [side, cy + 1 < Di ? cy + 1 : cy - 1]], alt: [[side, cy - 1], [side, cy]] }; chim.all = [...chim.cells, chim.alt[0]]; }
@@ -295,7 +326,7 @@ export function planInterior(H, opt = {}) {
     return w.filter((q) => !(chim && (q.side === 'l' || q.side === 'r') && (q.side === 'l' ? 0 : Wi - 1) === chim.x && chim.all.some((c) => c[1] === q.i)) && !(f === 0 && q.side === 'f' && q.i === doorX));
   };
   // a poor house holding a second family is split by floor: the lodgers have the upper chamber, with their own fire, board and bed
-  const lodgers = tier === 'poor' && st >= 2 && !loft && P.filter((p) => p.role === 'kin').length >= 2;
+  const lodgers = !modern && tier === 'poor' && st >= 2 && !loft && P.filter((p) => p.role === 'kin').length >= 2;
 
   // ---------- stair core candidates (same cells on every floor) ----------
   const stairKind = st === 1 ? null : tier === 'poor' || loft ? 'ladder' : tier === 'artisan' || Wi < 7 || Di < 7 ? 'winder' : 'flight';   // narrow or shallow houses wind up in a corner
@@ -376,6 +407,7 @@ export function planInterior(H, opt = {}) {
     if (ok) break; }
     if (best && best.score < 2) break;
   }
+  if (!best && modernProg) return planInterior(H, { ...opt, oldProg: true });
   if (!best) return { H, tier, Wi, Di, st, P, floors: [], checks: { ok: false, fails: ['no valid plan'] } };
 
   function planFloor(f, core, many) {
@@ -627,12 +659,13 @@ export function planInterior(H, opt = {}) {
   let slept = 0; const tasks = [];
   const give = (b, who, label) => { b[1].spare = 0; b[1].sleeps = who; b[1].who = label; slept += who; };
   const mb = lodgers ? null : take(([F, p]) => F.rooms[p.room].t === 'great') || take(() => true);
-  const best1 = mb ? [mb[0], mb[0].rooms[mb[1].room]] : lodgers ? roomsOf(['hall'])[0] : (roomsOf(['great', 'chamber', 'parlour'].concat(ctx.ale ? ['garret', 'loft', 'hall'] : ['hall']))[0] || fl.flatMap((F) => F.rooms.filter((q) => q.t !== 'passage').map((q) => [F, q]))[0]);
-  if (mb) give(mb, couple + Math.min(2, kids), 'master'); else tasks.push({ room: best1, type: tier === 'poor' ? 'bed' : tier === 'patrician' ? 'greatbed' : 'kingbed', who: couple + Math.min(2, kids), label: 'master' });
+  const best1 = mb ? [mb[0], mb[0].rooms[mb[1].room]] : lodgers ? roomsOf(['hall'])[0] : modern ? (roomsOf(['great', 'chamber', 'loft', 'garret'])[0] || fl.flatMap((F) => F.rooms.filter((q) => q.t !== 'passage').map((q) => [F, q]))[0]) : (roomsOf(['great', 'chamber', 'parlour'].concat(ctx.ale ? ['garret', 'loft', 'hall'] : ['hall']))[0] || fl.flatMap((F) => F.rooms.filter((q) => q.t !== 'passage').map((q) => [F, q]))[0]);
+  const withParents = modern ? 0 : Math.min(2, kids);   // a modern child has a bed of its own, not the parents'
+  if (mb) give(mb, couple + withParents, 'master'); else tasks.push({ room: best1, type: tier === 'poor' ? 'bed' : tier === 'patrician' ? 'greatbed' : 'kingbed', who: couple + withParents, label: 'master' });
   // older children and kin two to a bed, in another chamber than the parents' where the house has one
-  let k = kids - Math.min(2, kids), others = kin;
+  let k = kids - withParents, others = kin;
   // children in the living floors first (chamber, great chamber, parlour, hall), the garret only as a last resort; lodgers on their own floor
-  const sleepRooms = (lodgers ? roomsOf(['chamber']) : roomsOf(['chamber', 'great']).concat(roomsOf(['parlour']), ctx.ale ? roomsOf(['garret', 'loft']) : roomsOf(['hall']), ctx.ale ? roomsOf(['hall']) : roomsOf(['garret', 'loft']))   /* in an alehouse the drinking room is the last place anyone sleeps */).filter((z) => z[1] !== best1[1]);
+  const sleepRooms = (modern ? roomsOf(['chamber', 'great']).concat(roomsOf(['garret', 'loft'])) : lodgers ? roomsOf(['chamber']) : roomsOf(['chamber', 'great']).concat(roomsOf(['parlour']), ctx.ale ? roomsOf(['garret', 'loft']) : roomsOf(['hall']), ctx.ale ? roomsOf(['hall']) : roomsOf(['garret', 'loft']))   /* in an alehouse the drinking room is the last place anyone sleeps */).filter((z) => z[1] !== best1[1]);
   while (k > 0 || others > 0) { const n = Math.min(2, k + others), lab = k > 0 ? 'children' : 'kin';
     const b = take(([F, p]) => F.rooms[p.room] !== best1[1]) || take(() => true);
     if (b) give(b, n, lab); else { const room = sleepRooms.length ? sleepRooms[0] : best1; tasks.push({ room, type: 'bed', who: n, label: lab }); if (sleepRooms.length > 1 && tasks.filter((t) => t.room === sleepRooms[0]).length >= 2) sleepRooms.shift(); }
@@ -643,10 +676,12 @@ export function planInterior(H, opt = {}) {
   for (let i = 0; i < apps; i += 2) tasks.push({ room: work[0] || best1, type: apps - i >= 2 && !ctx.ale ? 'bunk' : 'pallet', who: Math.min(2, apps - i), label: 'apprentice' });   /* in an alehouse a straw pallet rolled out in the hall at night, never a bunk among the drinkers */
   const sv = roomsOf(['kitchen']).concat(roomsOf(['garret']), roomsOf(['hall']));
   for (let i = 0; i < serv; i += 2) tasks.push({ room: sv[Math.floor(i / 3)] || sv[0] || best1, type: serv - i >= 2 ? 'bunk' : 'pallet', who: Math.min(2, serv - i), label: 'servant' });
-  const sleepT = ['great', 'chamber', 'garret', 'loft', 'hall', 'parlour', 'kitchen'];
+  const bedsit = modern && !roomsOf(['great', 'chamber', 'garret', 'loft']).length;   // a one-room flat: the bed stands in its one room
+  const sleepT = modern && !bedsit ? ['great', 'chamber', 'garret', 'loft'] : ['great', 'chamber', 'garret', 'loft', 'hall', 'parlour', 'kitchen'];
   for (const tsk of tasks) {
-    const [F0, q0] = tsk.room, here = [[F0, q0], ...F0.rooms.filter((z) => z !== q0 && (sleepT.includes(z.t) || ['shop', 'workshop', 'service', 'goods'].includes(z.t))).map((z) => [F0, z])];
-    const rest = fl.filter((F) => F !== F0).flatMap((F) => F.rooms.filter((z) => sleepT.includes(z.t) || ['shop', 'workshop', 'service', 'goods'].includes(z.t)).map((z) => [F, z]));
+    const extra = modern && !bedsit ? [] : ['shop', 'workshop', 'service', 'goods'];
+    const [F0, q0] = tsk.room, here = [[F0, q0], ...F0.rooms.filter((z) => z !== q0 && (sleepT.includes(z.t) || extra.includes(z.t))).map((z) => [F0, z])];
+    const rest = fl.filter((F) => F !== F0).flatMap((F) => F.rooms.filter((z) => sleepT.includes(z.t) || extra.includes(z.t)).map((z) => [F, z]));
     // only apprentices sleep in the shop or workshop; servants overflow to the kitchen, then the hall
     const okR = ([, z]) => tsk.label === 'apprentice' || !['shop', 'workshop'].includes(z.t);
     const types = tsk.type === 'greatbed' ? ['greatbed', 'kingbed', 'bed'] : tsk.type === 'kingbed' ? ['kingbed', 'bed'] : tsk.type === 'bed' ? ['bed', 'pallet'] : tsk.type === 'bunk' ? ['bunk', 'pallet'] : ['pallet'];
@@ -661,9 +696,11 @@ export function planInterior(H, opt = {}) {
   // a spare bed is the guest bed; every bed gets a chest at its foot where there is room
   for (const F of fl) for (const p of F.props.slice()) if (p.type === 'greatbed' || p.type === 'kingbed' || p.type === 'bed') { if (p.spare) { p.who = 'spare'; p.sleeps = 0; } if (p.guest) { p.who = 'guests'; p.sleeps = 0; } placeFoot(F, p); }
   // close-stools: one in a merchant house, two in a patrician one, by the best beds; a basin and ewer in the patrician great chamber; a cradle when small children
-  { let cs = { merchant: 1, patrician: 2 }[tier] || 0; for (const [F, q] of roomsOf(['great', 'chamber'])) { if (cs > 0 && placeOn(F, q, 'closestool')) cs--; if (tier === 'patrician' && q.t === 'great') placeOn(F, q, 'washstand'); } }
+  // (a modern home's toilet and basin stand in its bathroom, never by the beds)
+  if (modern) for (const F of fl) for (const q of F.rooms) if (q.t === 'closet') { placeOn(F, q, 'closestool'); placeOn(F, q, 'washstand'); }
+  if (!modern) { let cs = { merchant: 1, patrician: 2 }[tier] || 0; for (const [F, q] of roomsOf(['great', 'chamber'])) { if (cs > 0 && placeOn(F, q, 'closestool')) cs--; if (tier === 'patrician' && q.t === 'great') placeOn(F, q, 'washstand'); } }
   for (const F of fl) for (const [id, type] of F.later) placeOn(F, F.rooms[id], type);
-  for (const F of fl) for (const q of F.rooms) { const L = DRESS[q.t] && (DRESS[q.t][tier] || DRESS[q.t]._); if (!L || !L.length) continue;
+  for (const F of fl) for (const q of F.rooms) { const L = modern && q.t === 'closet' ? ['shelf'] : DRESS[q.t] && (DRESS[q.t][tier] || DRESS[q.t]._); if (!L || !L.length) continue;
     // poor homes held little; each listed piece is placed at most once (a type listed twice may appear twice)
     const area = (q.x1 - q.x0 + 1) * (q.y1 - q.y0 + 1), want = Math.round(area / ({ poor: 9, artisan: 6 }[tier] || 4.5)); let have = F.props.filter((p) => p.room === q.id && p.type !== 'stack').length;
     const cnt = (t) => F.props.filter((p) => p.room === q.id && p.type === t).length;
@@ -828,7 +865,7 @@ export function planInterior(H, opt = {}) {
   // what's on the shop's shelves, counter and tables: the trade's own wares (the 3D builder lays them out)
   if (trade) for (const F of best.floors) for (const p of F.props) { const q = F.rooms.find((r) => r.id === p.room); if (q && ['shop', 'workshop'].includes(q.t) && ['shelf', 'counter', 'table'].includes(p.type)) p.goods = trade;
     if (q && (ctx.inn || ctx.ale) && ['hall', 'buttery'].includes(q.t) && ['shelf', 'table', 'longtable', 'hatch'].includes(p.type)) p.goods = 'inn'; }
-  return { H, tier, Wi, Di, st, P, slept, floors: (cellar ? [cellar, ...best.floors] : best.floors).map(({ f, rooms, doors, windows, props, sp, street, csteps }) => ({ f, rooms, doors, windows, props, stair: sp, street, csteps })), yard: yard && { rooms: yard.rooms, doors: yard.doors, windows: [], props: yard.props, stair: yard.sp, rows: yard.rowsN, work: yard.work }, core: best.core, chim, chimPair: chimFix, flue2, trade, doorX, checks };
+  return { ...(modern ? { roomNames: MODERN_NAMES[opt.kit] } : {}), H, tier, Wi, Di, st, P, slept, floors: (cellar ? [cellar, ...best.floors] : best.floors).map(({ f, rooms, doors, windows, props, sp, street, csteps }) => ({ f, rooms, doors, windows, props, stair: sp, street, csteps })), yard: yard && { rooms: yard.rooms, doors: yard.doors, windows: [], props: yard.props, stair: yard.sp, rows: yard.rowsN, work: yard.work }, core: best.core, chim, chimPair: chimFix, flue2, trade, doorX, checks };
 }
 
 // ---------- invariants: every plan must pass these before it is shown ----------
