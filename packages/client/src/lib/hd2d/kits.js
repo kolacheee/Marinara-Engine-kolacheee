@@ -140,7 +140,8 @@ export function makeKit(name, h) {
     table: (w, d, o) => { const g = new THREE.Group(), L = w * .9, D = d * .7, top = name === 'space' ? white : name === 'cyber' ? pl(0x2a2c34, { metal: .3, rough: .25 }) : name === 'scrap' ? tm(TEX.corr('#7a7c78', '#6a6c68', '#7a4a2a')) : wd();
       box(L, .05, D, top, 0, .74, 0, g); const leg = name === 'modern' ? dk() : met(); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.05, .72, .05, leg, sx * (L / 2 - .08), .36, sz * (D / 2 - .08), g);
       if (name === 'scrap') { for (const sx of [-1, 1]) box(.3, .7, .3, pl(0x5a6a7a, { metal: .4, rough: .6 }), sx * (L / 2 - .2), .35, 0, g); }
-      cyl(.05, .04, .1, white, -L * .2, .8, .05, g); cyl(.12, .12, .02, white, L * .1, .76, -.05, g); box(L * .2, .02, .26, fab(3), L * .3, .76, 0, g);
+      if (o && o.p && o.p.books) { for (let i = 0; i < 2; i++) box(.22, .03, .3, fab(i + 1), -L * .25 + i * L * .5, .78, 0, g); box(.16, .01, .22, white, L * .1, .77, .05, g); }   // a school desk: exercise books, a sheet (QC r3: dinner plates)
+      else if (!(o && o.p && o.p.plain)) { cyl(.05, .04, .1, white, -L * .2, .8, .05, g); cyl(.12, .12, .02, white, L * .1, .76, -.05, g); box(L * .2, .02, .26, fab(3), L * .3, .76, 0, g); }
       if (o && o.night) { cyl(.04, .05, .12, glowM(P.glow, 1.2), -L * .05, .82, .02, g); lampAt(g, -L * .05, .95, .02); }
       if (!o || o.forms !== false) for (const sx of [-1, 1]) { const ch = C.chair(); ch.position.set(sx * L * .25, 0, D / 2 + .2); ch.rotation.y = Math.PI; g.add(ch); }
       return g; },
@@ -162,6 +163,16 @@ export function makeKit(name, h) {
         const s = box(W * .7, .03, .02, glowM(name === 'cyber' ? (P.glow2 || P.glow) : 0x9ad8ff, 1.6), 0, y0 + .9, D / 2 + .012, g); s.castShadow = false; }
       for (let k = 0; k < 3; k++) box(.18, .04, .1, met(), W / 2 - .12, .35 + k * .35, D / 2 + .06, g);
       box(W * .5, .03, D * .18, hole, 0, 2.09, -D * .25, g); const t = box(W * .3, .02, .1, glowM(name === 'cyber' ? (P.glow2 || P.glow) : 0x9ad8ff, 1.8), 0, 2.1, D / 2 - .12, g); t.castShadow = false; return g; },   // a vent and the pod's lit number on the roof, so rows read from above
+    // a pool sunk in the floor: a tiled rim, the water just below it, a lane rope, a steel ladder at one end (fork, the spa)
+    pool: (w, d) => { const g = new THREE.Group(), rim = name === 'space' ? white : pl(0xe8ecee, { rough: .35 }), W = w * .96, D = d * .96;
+      for (const sz of [-1, 1]) box(W, .1, .16, rim, 0, .05, sz * (D / 2 - .08), g); for (const sx of [-1, 1]) box(.16, .1, D, rim, sx * (W / 2 - .08), .05, 0, g);
+      const wt = box(W - .3, .02, D - .3, pl(name === 'cyber' ? 0x1a6a8a : 0x4aa8c8, { rough: .05, metal: .1, emissive: name === 'cyber' ? 0x0a4a6a : 0x0a3a4a, ei: .5 }), 0, .02, 0, g); wt.castShadow = false;
+      if (D > 1.6) { const ln = box(W - .4, .03, .03, pl(0xc84040, { rough: .5 }), 0, .06, 0, g); ln.castShadow = false; }
+      for (const sx of [-1, 1]) { const h = cyl(.02, .02, .7, met(), W / 2 - .3 + sx * .14, .35, -D / 2 + .22, g, 6); h.rotation.x = .2; } return g; },
+    // a sauna's slatted benches in two tiers against the wall, the stove with its stones in the corner
+    saunabench: (w, d) => { const g = new THREE.Group(), slat = pl(0xc89a60, { rough: .7 }), z = -d * .1;
+      box(w * .96, .06, d * .4, slat, 0, .45, z + d * .2, g); box(w * .96, .45, .05, slat, 0, .22, z + d * .4, g); box(w * .96, .06, d * .4, slat, 0, .9, z - d * .2, g); box(w * .96, .45, .05, slat, 0, .67, z, g);
+      box(.4, .5, .4, pl(0x2a2a2c, { metal: .5, rough: .5 }), w / 2 - .25, .25, d / 2 - .25, g); for (let i = 0; i < 5; i++) cyl(.06, .06, .06, pl(0x6a6660, { rough: .9 }), w / 2 - .35 + (i % 3) * .1, .53, d / 2 - .3 + Math.floor(i / 3) * .1, g, 6); return g; },
     shower: (w, d) => { const g = new THREE.Group(), pm = name === 'space' ? pl(0xc8d0da, { rough: .4 }) : name === 'cyber' ? pl(0x3a3e4a, { metal: .3, rough: .4 }) : pl(0x8aa0a8, { rough: .45 }), z0 = -d / 2;   // a shower cubicle: tray, partitions, the rose on the wall, a glass door
       box(w * .94, .06, d * .94, pl(0xe8eaec, { rough: .3 }), 0, .03, 0, g); for (const sx of [-1, 1]) box(.04, 1.95, d * .96, pm, sx * (w / 2 - .02), 1.0, 0, g);
       cyl(.012, .012, .5, met(), 0, 1.75, z0 + .06, g); cyl(.08, .08, .02, met(), 0, 2.0, z0 + .14, g); box(w * .8, 1.7, .02, pl(0xb8d8e8, { metal: .3, rough: .05 }), 0, 1.0, d / 2 - .03, g); return g; },

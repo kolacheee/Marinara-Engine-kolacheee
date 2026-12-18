@@ -68,7 +68,7 @@ export function planBossHouse(opt = {}) {
 export function planShelterSchool() {
   const Wi = 19, Di = 10, E = Wi - 1, N = Di - 1, rm = R(0, 'shelter', 0, 0, E, N, { floor: 'worn' });
   const A = props([rm]), P = A.P;
-  P('board', 7, N, 4, 1, 0); P('desk', 12, N - 1, 1, 1, 2); P('stool', 13, N - 1, 1, 1, 3);
+  P('board', 7, N, 4, 1, 0); P('table', 12, N - 1, 1, 1, 2, { books: 1 }); P('stool', 13, N - 1, 1, 1, 3);
   for (const y of [2, 4, 6]) { P('form', 4, y, 4, 1, 0); P('form', 10, y, 4, 1, 0); } P('crate', 2, 3, 1, 1, 0); P('crate', 2, 5, 1, 1, 0);
   P('stove', 0, 4, 1, 2, 1); P('bucket', E, 1, 1, 1, 3); P('barrel', E, N, 1, 1, 3); P('shelf', 0, N, 1, 1, 1);
   return one('shelterschool', Wi, Di, [rm], [door('h,9,0', -1, 0, { street: 1 })], A.list, { shelter: 'Schoolroom' }, 9, [{ side: 'f', i: 3, kind: 'grate' }, { side: 'f', i: 15, kind: 'grate' }]);
