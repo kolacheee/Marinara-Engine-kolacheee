@@ -101,7 +101,15 @@ import {
   heightWash,
 } from "../../lib/tactical-board-look";
 import { TokenPicture } from "./TokenPicture";
-import { Board3dBackdrop, BOARD3D_LIFT, board3dPlane, board3dStand, useBoard3dTurn } from "./Board3dBackdrop";
+import {
+  Board3dBackdrop,
+  BOARD3D_LIFT,
+  board3dFeet,
+  board3dPlane,
+  board3dSeen,
+  board3dStand,
+  useBoard3dTurn,
+} from "./Board3dBackdrop";
 import { overworld3dOn } from "./Overworld3dView";
 
 // ── Props ──
@@ -1220,6 +1228,10 @@ export function TacticalCombatUI({
         .filter((r) => r.hp > 0)
     );
   }, [liveState, animUnits, stagedMove, selectedUnitId, optimisticMove]);
+  // Who stands where on the 3D board, so a token behind one on higher ground is raised clear of it.
+  const ground3d = (x: number, y: number) =>
+    !liveState || liveState.grid.tiles[y]?.[x] === "water" ? 0 : elevationAt(liveState.grid, x, y);
+  const standing3d = new Set(renderUnits.map(({ x, y }) => `${x},${y}`));
   // Creature art (design-game-creature-art.md): the library's creature pack, and which way each fighter faces.
   const creaturePacks = useCreaturePacks();
   const facings = useCreatureFacings(
@@ -1690,7 +1702,11 @@ export function TacticalCombatUI({
                   y={y}
                   stand={
                     view3d
-                      ? lift3d(liveState.grid.tiles[y]?.[x] === "water" ? 0 : elevationAt(liveState.grid, x, y))
+                      ? lift3d(
+                          board3dSeen(turn3d, x, y, ground3d(x, y), (cx, cy) =>
+                            standing3d.has(`${cx},${cy}`) ? ground3d(cx, cy) : null,
+                          ),
+                        )
                       : undefined
                   }
                   selected={isSel}
@@ -2296,9 +2312,10 @@ function UnitToken({
   art,
   stand,
 }: UnitTokenProps) {
-  const left = ((x + 0.5) / gridW) * 100;
   const turn3d = useBoard3dTurn();
-  const top = ((y + (stand ? 0.72 : 0.5)) / gridH) * 100;
+  const [feetX, feetY] = stand ? board3dFeet(turn3d) : [0, 0];
+  const left = ((x + 0.5 + feetX) / gridW) * 100;
+  const top = ((y + 0.5 + feetY) / gridH) * 100;
   const cellW = 100 / gridW;
   const sprite = resolveSprite(unit.sprite);
   const ring = ringColorFor(unit.id, unit.side);

@@ -58,7 +58,16 @@ import {
 import { boardCellArt, boardSliceStyle, useBoardArt } from "../../lib/board-art";
 import { CreatureArtFigure, findCreatureArtIn, useCreatureFacings, useCreaturePacks } from "./CreatureArt";
 import { ArtIcon } from "./ArtIcon";
-import { Board3dBackdrop, BOARD3D_LIFT, board3dPlane, board3dStand, board3dStep, useBoard3dTurn } from "./Board3dBackdrop";
+import {
+  Board3dBackdrop,
+  BOARD3D_LIFT,
+  board3dFeet,
+  board3dPlane,
+  board3dSeen,
+  board3dStand,
+  board3dStep,
+  useBoard3dTurn,
+} from "./Board3dBackdrop";
 import { overworld3dOn } from "./Overworld3dView";
 import { cn } from "../../lib/utils";
 import { rulesetHealthTone } from "./RulesetTurnOrder";
@@ -560,6 +569,11 @@ export function RulesetCombatBoard({
   const board = useRef<HTMLDivElement>(null);
   const turn3d = useBoard3dTurn();
   const lift3d = (height: number) => `translateZ(calc(var(--cell, 0px) * ${(height * BOARD3D_LIFT).toFixed(3)}))`;
+  const ground3d = (cell: { terrain: string; height: number }) => (cell.terrain === "water" ? 0 : cell.height);
+  const standing3d = (x: number, y: number) => {
+    const cell = byKey.get(rulesetCellKey({ x, y }));
+    return cell?.occupant ? ground3d(cell) : null;
+  };
   // Creature art (design-game-creature-art.md): the library's creature pack, and which way each fighter faces.
   const creaturePacks = useCreaturePacks();
   const facings = useCreatureFacings(
@@ -995,6 +1009,7 @@ export function RulesetCombatBoard({
               // Drawn once, from its top-left cell, across every cell it fills (1.194).
               if (!combatant || !cell.anchor) return null;
               const span = Math.max(1, combatant.span ?? 1);
+              const [feetX, feetY] = view3d ? board3dFeet(turn3d, span) : [0, 0];
               const key = rulesetCellKey(cell);
               const onTurn = combatant.id === view.actorId;
               const party = combatant.side === "party";
@@ -1048,12 +1063,12 @@ export function RulesetCombatBoard({
                     !combatant.defeated && combatant.down && "opacity-70 grayscale",
                   )}
                   style={{
-                    left: `${((cell.x + span / 2) / grid.width) * 100}%`,
-                    top: `${((cell.y + span * (view3d ? 0.72 : 0.5)) / grid.height) * 100}%`,
+                    left: `${((cell.x + span / 2 + feetX) / grid.width) * 100}%`,
+                    top: `${((cell.y + span / 2 + feetY) / grid.height) * 100}%`,
                     width: `${(100 / grid.width) * 0.84 * span}%`,
                     // Stood up off its square, facing the camera, its feet where it stands.
                     ...(view3d && {
-                      transform: `translate(-50%, -100%) ${lift3d(cell.terrain === "water" ? 0 : cell.height)} ${board3dStand(turn3d)}`,
+                      transform: `translate(-50%, -100%) ${lift3d(span > 1 ? ground3d(cell) : board3dSeen(turn3d, cell.x, cell.y, ground3d(cell), standing3d))} ${board3dStand(turn3d)}`,
                       transformOrigin: "50% 100%",
                     }),
                   }}
