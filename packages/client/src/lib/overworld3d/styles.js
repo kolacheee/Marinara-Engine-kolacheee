@@ -454,7 +454,7 @@ export const STYLES = {
     stall: sStall, stallSize: [.36, .28], marketFill: sMarketFill, fill: sFill,
   },
 };
-export { leanto, scaffoldTower, eHouse, sHouse, pagoda, paifang };
+export { leanto, scaffoldTower, eHouse, sHouse, pagoda, paifang, waterTower };
 
 // ---- wasteland props: a gutted concrete block (broken top storeys, black window holes, rebar, rubble heaps)
 export function concreteShell(K, f, r) {

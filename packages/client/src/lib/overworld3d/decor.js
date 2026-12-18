@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Frame, box, gable, hip, cyl, spire, windows } from './kit.js';
 import { hash2 } from './noise.js';
 import * as STY from './styles.js';
+import { tagMarks } from './landmarks.js';
 
 const ROOFW = (winter, k) => (winter ? 'roof_snow' : k);
 
@@ -300,6 +301,7 @@ export function outside(W, s, K, o) {
   if (tags.has('holy_site') || tags.has('temple') && o.rank === 0) near((x, y, z) => { const f = new Frame(x, y - .03, z, R() * 6); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28; box(K, f, 'rubble', .1, .3 + (i % 3) * .05, .07, Math.cos(a) * .45, 0, Math.sin(a) * .45, -a); } box(K, f, 'rubble', .22, .08, .14, 0, 0, 0); }, 1.5, 3);
   if (tags.has('crossroads')) near((x, y, z) => { const f = new Frame(x, y - .03, z, 0); box(K, f, 'wallstone', .12, .05, .12, 0, 0, 0); box(K, f, 'wood', .035, .32, .035, 0, .05, 0); box(K, f, 'wood', .16, .03, .03, 0, .28, 0); }, 1.2, 2.5);
   if (tags.has('forest_edge')) near((x, y, z) => { const f = new Frame(x, y - .03, z, R() * 3); for (let i = 0; i < 5; i++) { const g = new THREE.CylinderGeometry(.04, .04, .5, 6); g.rotateZ(Math.PI / 2); g.translate(0, .04 + (i > 2 ? .07 : 0), (i % 3 - 1) * .08); K.push('bark', f.apply(g)); } box(K, f, 'wood', .5, .2, .35, .7, 0, 0); gable(K, f, ROOFW(o.winter, 'roof_brown'), .5, .35, .2, .9, .05, 'wood'); }, 1.5, 3.5);
+  tagMarks(K, W, o, tags, R, near);
 }
 export function windmill(K, x, y, z, ang, winter) {
   const f = new Frame(x, y - .05, z, ang);
