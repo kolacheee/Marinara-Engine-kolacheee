@@ -295,3 +295,33 @@ export function planVilla(opt = {}) {
   const site = { w: 5, d: U(Di), storeys: 2, front: 'street', doors: [{ side: 'f', at: 2 }], needs: ['a quiet street'], open: [{ x: 0, y: 5, w: 3, d: 2, what: 'back garden' }], rank: '2+' };
   return plan({ kind: 'villa', tier: 'patrician', Wi, Di, floors: [f0, f1], names, site, doorX: 7, core: { kind: 'spiral', cells: [st] } });
 }
+
+// ---- a capsule hotel (cyber) or a pod hostel (space) on the inn's lot (QC layouts r2: the setting's sign says "Capsule hotel"
+// / "Hostel" over a four-star block). A small front desk and a vending lounge, the locker room and the shared showers and
+// toilets, then halls of sleeping pods stacked two high in rows off an aisle; a lounge and two more pod halls upstairs.
+export function planCapsule(opt = {}) {
+  const Wi = 16, Di = 22, E = Wi - 1, N = Di - 1, cx0 = 7, cx1 = 8, st = [cx1, N], hostel = !!opt.hostel;
+  const stair = spiral(st, 2, (x, y) => x >= cx0 && x <= cx1 && y >= 4);
+  const podRow = (Q, x, y0, y1, rot) => { for (let y = y0; y <= y1; y++) Q('capsule', x, y, 2, 1, rot); };
+  // ground floor
+  const lob = R(0, 'lobby', 0, 0, E, 3, { floor: 'hall' }), cor = R(1, 'corridor', cx0, 4, cx1, N, { floor: 'floor' }), lock = R(2, 'lockers', 0, 4, cx0 - 1, 9, { floor: 'worn' });
+  const wash = R(3, 'washroom', 0, 10, cx0 - 1, N, { floor: 'worn' }), pods = R(4, 'podhall', cx1 + 1, 4, E, N, { floor: 'floor' });
+  const d0 = [door('h,7,0', -1, 0, { street: 1 }), door('h,8,0', -1, 0, { street: 1 }), door('h,7,4', 0, 1), door('h,8,4', 0, 1), door(`v,${cx0},6`, 1, 2), door(`v,${cx0},12`, 1, 3), door(`v,${cx1 + 1},6`, 1, 4), door(`v,${cx1 + 1},16`, 1, 4)];
+  const A = props([lob, cor, lock, wash, pods]), P = A.P;
+  P('counter', 12, 1, 3, 1, 2); P('chair', 13, 0, 1, 1, 0); P('shelf', E, 0, 1, 1, 3); P('cupboard', 0, 0, 1, 1, 1); P('cupboard', 1, 0, 1, 1, 2); P('settle', 3, 3, 2, 1, 0); P('table', 3, 2, 1, 1, 0); P('candlestand', 10, 3, 1, 1, 0);
+  for (let y = 4; y <= 9; y++) if (y !== 6) P('rack', 0, y, 1, 1, 1); for (const y of [4, 5, 7, 8, 9]) P('rack', cx0 - 1, y, 1, 1, 3); P('form', 3, 6, 2, 1, 0);
+  for (const x of [0, 1, 2]) P('shower', x, 10, 1, 2, 2); for (const x of [0, 1, 2, 3]) P('wcstall', x, N - 1, 1, 2, 0); P('washstand', cx0 - 1, 14, 1, 1, 3); P('washstand', cx0 - 1, 15, 1, 1, 3); P('washstand', cx0 - 1, 16, 1, 1, 3);
+  podRow(P, E - 1, 4, N, 3); podRow(P, cx1 + 1, 8, 15, 1); podRow(P, cx1 + 1, 18, N, 1);
+  const lift = (Q) => Q('lift', cx0, N - 1, 1, 1, 1); lift(P);
+  const f0 = { f: 0, rooms: [lob, cor, lock, wash, pods], doors: d0, props: A.list, stair: stair(0), windows: [...[1, 3, 12, 14].map((i) => ({ side: 'f', i, kind: 'win' }))] };
+  // upstairs: the lounge over the lobby, pod halls either side of the corridor
+  const lo = R(0, 'lounge', 0, 0, E, 3, { floor: 'floor' }), c1 = R(1, 'corridor', cx0, 4, cx1, N, { floor: 'floor' }), pl1 = R(2, 'podhall', 0, 4, cx0 - 1, N, { floor: 'floor' }), pr1 = R(3, 'podhall', cx1 + 1, 4, E, N, { floor: 'floor' });
+  const d1 = [door('h,7,4', 0, 1), door('h,8,4', 0, 1), door(`v,${cx0},6`, 1, 2), door(`v,${cx0},16`, 1, 2), door(`v,${cx1 + 1},6`, 1, 3), door(`v,${cx1 + 1},16`, 1, 3)];
+  const B = props([lo, c1, pl1, pr1]), Q = B.P;
+  for (const x of [1, 4, 11, 14]) { Q('table', x, 1, 1, 1, 0); Q('chair', x, 2, 1, 1, 2); } Q('cupboard', 6, 0, 1, 1, 2); Q('cupboard', 9, 0, 1, 1, 2); Q('settle', 7, 0, 2, 1, 2);
+  podRow(Q, 0, 4, N, 1); podRow(Q, cx0 - 2, 8, 15, 3); podRow(Q, cx0 - 2, 18, N, 3); podRow(Q, E - 1, 4, N, 3); podRow(Q, cx1 + 1, 8, 15, 1); podRow(Q, cx1 + 1, 18, N, 1); lift(Q);
+  const f1 = { f: 1, rooms: [lo, c1, pl1, pr1], doors: d1, props: B.list, stair: stair(1), windows: [...[1, 4, 11, 14].map((i) => ({ side: 'f', i, kind: 'win' }))] };
+  const names = hostel ? { lobby: 'Front desk', corridor: 'Corridor', lockers: 'Locker room', washroom: 'Hygiene unit', podhall: 'Bunk pods', lounge: 'Lounge' }
+    : { lobby: 'Front desk', corridor: 'Corridor', lockers: 'Locker room', washroom: 'Showers and toilets', podhall: 'Capsule hall', lounge: 'Lounge' };
+  return plan({ kind: 'capsule', tier: 'merchant', Wi, Di, floors: [f0, f1], names, site: { w: 5, d: U(Di), storeys: 2, front: 'street', doors: [{ side: 'f', at: 2 }], needs: [], open: [], rank: '1+' }, doorX: 7, posts: false, core: { kind: 'spiral', cells: [st] } });
+}
