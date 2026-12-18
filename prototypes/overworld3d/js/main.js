@@ -40,3 +40,6 @@ if (Q.has('nodes')) { const x0 = +(Q.get('x') || 0), y0 = +(Q.get('y') || 0), t 
   api.setNodes(kinds.map((kind, i) => ({ id: `g${i + 1}`, kind, at: i === 4 ? { x: x0 + +(Q.get('fx') || 0), y: y0 + +(Q.get('fy') || 0) } : { x: x0 + (i % 2 ? .3 : -.3), y: y0 + (i < 2 ? -.25 : .25) }, taken: t }))); }
 window.__W = api.W;
 window.__ow3d = { THREE, scene: api.scene, W: api.W, camera: api.camera, api };
+// ?stones=1 : an unlit and a lit waystone side by side by the view (?stones=lit: both lit), for looks
+if (Q.has('stones')) { const x0 = +(Q.get('x') || 0), y0 = +(Q.get('y') || 0), lit = Q.get('stones') === 'lit';
+  api.setNodes([{ id: 'w1', kind: 'waystone', at: { x: x0 - .22, y: y0 }, lit }, { id: 'w2', kind: 'waystone', at: { x: x0 + .22, y: y0 }, lit: true }]); }

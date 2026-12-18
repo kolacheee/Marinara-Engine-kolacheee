@@ -1040,6 +1040,8 @@ export interface OverworldState {
   nodesTaken?: string[];
   /** Gathering orders handed in (older servers: none). */
   jobsDone?: string[];
+  /** Waystones the party touched (waystones.ts; older servers: none). */
+  waystones?: string[];
   /** Fast travel only by what the party can take: the kit's way ids open to it (none: every way). */
   means?: string[];
   /** Exploration: the land seen, six cells to a character (explore.ts; older servers: none, no fog). */
@@ -1177,6 +1179,33 @@ export function useOverworldAct() {
     },
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+    },
+  });
+}
+
+/** Waystones (fork): touch one to put it on the party's network, or step from it to another on the network. */
+export function useOverworldWaystone() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { chatId: string; target: string; to?: string; at?: { x: number; y: number } }) =>
+      api.post<{ attuned: string[]; walk: WorldWalk | null; to: string | null; formatted: string }>(
+        `/game/${data.chatId}/overworld/act`,
+        {
+          kind: "waystone",
+          target: data.target,
+          ...(data.to ? { to: data.to } : {}),
+          ...(data.at ? { at: data.at } : {}),
+        },
+      ),
+    onSuccess: (res, variables) => {
+      qc.setQueriesData<{ overworld: OverworldState | null }>(
+        { queryKey: gameKeys.overworld(variables.chatId) },
+        (old) => (old?.overworld ? { overworld: { ...old.overworld, waystones: res.attuned } } : old),
+      );
+    },
+    onSettled: (_res, _error, variables) => {
+      qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      qc.invalidateQueries({ queryKey: gameKeys.overworld(variables.chatId) });
     },
   });
 }

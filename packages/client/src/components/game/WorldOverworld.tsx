@@ -6,7 +6,7 @@
 // seconds, and a walk passes its days. The next turn tells the Game Master where the party walked.
 // ──────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import { DoorOpen, Footprints, Hammer, MapPin, Tent, X } from "lucide-react";
+import { DoorOpen, Footprints, Hammer, MapPin, Sparkles, Tent, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
@@ -23,6 +23,8 @@ import {
   worldRoamGrid,
   worldRoamOpen,
   worldGatherNodes,
+  worldWaystones,
+  worldWaystonesOpen,
   worldRecipes,
   worldTownJobs,
   worldSeenBits,
@@ -45,6 +47,7 @@ import {
   useOverworldCraft,
   useOverworldRoam,
   useOverworldWalk,
+  useOverworldWaystone,
 } from "../../hooks/use-game";
 import { chatKeys, useChat } from "../../hooks/use-chats";
 import { useQueryClient } from "@tanstack/react-query";
@@ -111,6 +114,9 @@ export function WorldOverworld({
   const walkMutation = useOverworldWalk();
   const roamMutation = useOverworldRoam();
   const actMutation = useOverworldAct();
+  const stoneMutation = useOverworldWaystone();
+  // Waystones (fork): the stone whose network panel is open (the one the party stands at).
+  const [stoneAt, setStoneAt] = useState<string | null>(null);
   const craftMutation = useOverworldCraft();
   const { data: chatDetail } = useChat(chatId);
   const [craftOpen, setCraftOpen] = useState(false);
@@ -297,8 +303,61 @@ export function WorldOverworld({
     const taken = new Set(takenKey ? takenKey.split(",") : []);
     return worldGatherNodes(game).map((node) => ({ ...node, taken: taken.has(node.id) }));
   }, [canRoam, game, takenKey]);
+  // Waystones (fork, waystones.ts): wild stones drawn among the nodes, lit once on the party's network.
+  const attunedKey = (overworld?.waystones ?? []).join(",");
+  const stoneNodes = useMemo(() => {
+    if (!canRoam) return [];
+    const attuned = new Set(attunedKey ? attunedKey.split(",") : []);
+    return worldWaystones(game)
+      .filter((stone) => !stone.town)
+      .map((stone) => ({
+        id: stone.id,
+        kind: "waystone",
+        at: stone.at,
+        item: stone.name,
+        lit: stone.known || attuned.has(stone.id),
+      }));
+  }, [attunedKey, canRoam, game]);
+  const mapNodes = useMemo(() => [...gatherNodes, ...stoneNodes], [gatherNodes, stoneNodes]);
+  const stonesOpen = useMemo(
+    () => worldWaystonesOpen(game, attunedKey ? attunedKey.split(",") : []),
+    [attunedKey, game],
+  );
+  const stoneAct = useCallback(
+    async (target: string, to?: string) => {
+      try {
+        await flush();
+        const spot = scene3dRef.current?.partyAt();
+        const res = await stoneMutation.mutateAsync({
+          chatId,
+          target,
+          ...(to ? { to } : {}),
+          ...(spot ? { at: { x: spot[0], y: spot[1] } } : {}),
+        });
+        const snapshot = useGameStateStore.getState().current;
+        if (snapshot?.chatId === chatId)
+          useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted });
+        if (to) {
+          // the party is put down where the Engine now keeps it
+          roamedRef.current = 0;
+          setStoneAt(null);
+          const dest = stonesOpen.find((stone) => stone.id === to);
+          toast.success(t("game.overworld3d.waystoneWent", { name: dest?.name ?? "" }));
+        } else {
+          setStoneAt(target);
+          const stone = worldWaystones(game).find((each) => each.id === target);
+          if (stone && !stone.known && !(overworld?.waystones ?? []).includes(target))
+            toast.success(t("game.overworld3d.waystoneAttuned", { name: stone.name }));
+        }
+      } catch (error) {
+        toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
+      }
+    },
+    [chatId, flush, game, overworld?.waystones, stoneMutation, stonesOpen, t],
+  );
   const onGather = useCallback(
-    async (node: { id: string }) => {
+    async (node: { id: string; kind?: string }) => {
+      if (node.kind === "waystone") return stoneAct(node.id);
       try {
         await flush();
         const spot = scene3dRef.current?.partyAt();
@@ -319,7 +378,7 @@ export function WorldOverworld({
         toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
       }
     },
-    [actMutation, chatId, flush, t],
+    [actMutation, chatId, flush, t, stoneAct],
   );
   // What the party holds, by item name (all bags), for the recipes' counts.
   const held = useMemo(() => {
@@ -583,7 +642,7 @@ export function WorldOverworld({
           onPick={pick3d}
           roam={roamOptions}
           onRoam={onRoam}
-          nodes={gatherNodes}
+          nodes={mapNodes}
           onGather={canRoam ? onGather : undefined}
           hidden={overworld?.hidden}
           ruined={overworld?.ruined}
@@ -682,6 +741,20 @@ export function WorldOverworld({
                     </button>
                   )
                 )}
+                {stonesOpen.some((stone) => stone.town === chosen.id) && (
+                  <button
+                    type="button"
+                    disabled={walking || stoneMutation.isPending || roamHeld}
+                    onClick={() => setStoneAt(`t${chosen.id}`)}
+                    className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-sky-300/40 bg-sky-900/40 px-3 py-1.5 text-xs font-semibold text-sky-50 hover:bg-sky-900/70 disabled:opacity-40"
+                    data-component="WorldOverworld.TownStone"
+                  >
+                    <Sparkles size={13} />
+                    {t("game.overworld3d.waystoneUse", {
+                      name: stonesOpen.find((stone) => stone.town === chosen.id)!.name,
+                    })}
+                  </button>
+                )}
                 {townJobs.length > 0 && (
                   <div className="mt-2 border-t border-white/10 pt-2" data-component="WorldOverworld.Jobs">
                     <div className="mb-1 font-semibold text-white/80">{t("game.overworld3d.jobs")}</div>
@@ -769,6 +842,51 @@ export function WorldOverworld({
               <Hammer size={13} />
               {t("game.overworld3d.craft")}
             </button>
+          )}
+          {stoneAt && (
+            <div
+              className="w-72 rounded-xl border border-sky-300/30 bg-black/80 p-2 text-xs text-white/85 shadow-xl backdrop-blur-md"
+              data-component="WorldOverworld.Waystones"
+            >
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <span className="font-semibold text-sky-100">
+                  {worldWaystones(game).find((stone) => stone.id === stoneAt)?.name ?? ""}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setStoneAt(null)}
+                  className="rounded p-0.5 text-white/60 hover:bg-white/10 hover:text-white"
+                  aria-label={t("game.overworld3d.waystoneClose")}
+                >
+                  <X size={12} />
+                </button>
+              </div>
+              {stonesOpen.filter((stone) => stone.id !== stoneAt).length === 0 ? (
+                <div className="text-white/55">{t("game.overworld3d.waystoneNone")}</div>
+              ) : (
+                <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto">
+                  {stonesOpen
+                    .filter((stone) => stone.id !== stoneAt)
+                    .sort((a, b) => a.name.localeCompare(b.name))
+                    .map((stone) => (
+                      <li
+                        key={stone.id}
+                        className="flex items-center justify-between gap-2 rounded px-1 py-0.5 hover:bg-white/5"
+                      >
+                        <span>{stone.name}</span>
+                        <button
+                          type="button"
+                          disabled={stoneMutation.isPending || roamHeld}
+                          onClick={() => void stoneAct(stoneAt, stone.id)}
+                          className="shrink-0 rounded border border-sky-200/40 px-2 py-0.5 text-[0.65rem] hover:bg-sky-200/15 disabled:opacity-35"
+                        >
+                          {t("game.overworld3d.waystoneGo")}
+                        </button>
+                      </li>
+                    ))}
+                </ul>
+              )}
+            </div>
           )}
           {craftOpen && recipes.length > 0 && (
             <div
@@ -862,9 +980,11 @@ export function WorldOverworld({
             className="pointer-events-none absolute left-1/2 top-16 max-sm:top-28 z-10 max-w-[60%] -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-center text-xs text-white/85 shadow-lg"
             role="status"
           >
-            {overworld?.walk?.at
-              ? t("game.overworld.roamed", { name: walkedTo.name })
-              : t("game.overworld.walked", { name: walkedTo.name })}
+            {overworld?.walk?.by
+              ? t("game.overworld3d.waystoneTold", { name: walkedTo.name })
+              : overworld?.walk?.at
+                ? t("game.overworld.roamed", { name: walkedTo.name })
+                : t("game.overworld.walked", { name: walkedTo.name })}
           </div>
         )}
       </div>

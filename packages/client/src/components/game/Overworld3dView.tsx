@@ -265,13 +265,22 @@ export function Overworld3dView({
               />
             </svg>
           </kbd>
-          <span>{t(nearNode.kind === "fish" ? "game.overworld3d.gatherHoldFish" : "game.overworld3d.gatherHold", { item: nearNode.item ?? "" })}</span>
+          <span>
+            {t(
+              nearNode.kind === "waystone"
+                ? "game.overworld3d.waystoneHold"
+                : nearNode.kind === "fish"
+                  ? "game.overworld3d.gatherHoldFish"
+                  : "game.overworld3d.gatherHold",
+              { item: nearNode.item ?? "" },
+            )}
+          </span>
           <button
             type="button"
             className="rounded border border-amber-200/50 px-2 py-0.5 text-xs hover:bg-amber-200/20"
             onClick={() => void take(nearNode)}
           >
-            {t("game.overworld3d.gatherButton")}
+            {t(nearNode.kind === "waystone" ? "game.overworld3d.waystoneButton" : "game.overworld3d.gatherButton")}
           </button>
         </div>
       )}

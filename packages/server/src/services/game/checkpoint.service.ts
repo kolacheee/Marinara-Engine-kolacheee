@@ -130,6 +130,7 @@ export const CHECKPOINT_GAME_METADATA_KEYS = [
   "gameDiscovered",
   "gameSeen",
   "gameCollected",
+  "gameWaystones",
 ] as const;
 
 /**

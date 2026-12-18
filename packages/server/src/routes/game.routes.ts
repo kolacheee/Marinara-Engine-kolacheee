@@ -375,6 +375,10 @@ import {
   worldOverworldSpot,
   worldTrip,
   worldTravelMeans,
+  worldWaystone,
+  worldWaystonesOpen,
+  worldWaystoneWords,
+  WORLD_WAYSTONE_REACH,
   worldLinkBy,
   worldWayNeeds,
   normalizeGameInventoryStacks,
@@ -13103,6 +13107,8 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         walk,
         nodesTaken,
         jobsDone: ((meta.gameJobsDone as string[] | undefined) ?? []).slice(-50),
+        // Waystones the party touched (fork, waystones.ts): the stones themselves come from the world.
+        waystones: ((meta.gameWaystones as string[] | undefined) ?? []).slice(-200),
         // Fast travel only by what the party can take (fork): the kit's way ids open to it.
         ...(() => {
           const means = overworldMeans(world, meta);
@@ -13176,9 +13182,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       const closed = open && means ? open.legs.find((leg) => !worldLinkBy(leg, means)) : undefined;
       const needs = closed ? worldWayNeeds(world.kit, closed.way) : undefined;
       return reply.status(400).send({
-        error: needs
-          ? `The party cannot get there without ${needs}.`
-          : "No way leads there from where the party is.",
+        error: needs ? `The party cannot get there without ${needs}.` : "No way leads there from where the party is.",
         ...(needs ? { needs } : {}),
       });
     }
@@ -13501,6 +13505,85 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
 
   // Jobs (gather.ts): a gathering order handed in at the town that posted it, this week: the goods are taken and
   // the pay comes in the game's own coins. Resolved from data; a line joins the digest.
+  /** Waystones (waystones.ts, fork): touch one to attune it, or step from one the party stands at to any other
+   *  on its network, whatever the ways between would need. A flat, short time; no meeting on the way. */
+  async function overworldWaystone(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    body: { target: string; to?: string; at?: { x: number; y: number } },
+    reply: FastifyReply,
+  ) {
+    const stone = worldWaystone(world, body.target);
+    if (!stone) return reply.status(404).send({ error: "There is no waystone there." });
+    const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
+    if (walk?.met) return reply.status(409).send({ error: "The party has met trouble; take a turn first." });
+    const stood = walk?.at ?? stoodAt ?? (here ? world.world.places.find((each) => each.id === here)?.at : undefined);
+    if (!stood) return reply.status(400).send({ error: "The party is nowhere on the map." });
+    const reach = stone.town ? WORLD_ROAM_AT_PLACE : WORLD_WAYSTONE_REACH;
+    const near = (p: { x: number; y: number }) => Math.hypot(p.x - stone.at.x, p.y - stone.at.y) <= reach;
+    const from = body.at;
+    if (!near(stood) && !(from && near(from) && Math.hypot(from.x - stood.x, from.y - stood.y) <= 2))
+      return reply.status(409).send({ error: "The party is too far from it." });
+    const words = worldWaystoneWords(world);
+    const attunedBefore = (meta.gameWaystones as string[] | undefined) ?? [];
+    const attuned = stone.known || attunedBefore.includes(stone.id) ? attunedBefore : [...attunedBefore, stone.id];
+    const dest = body.to ? worldWaystonesOpen(world, attuned).find((each) => each.id === body.to) : undefined;
+    if (body.to && !dest) return reply.status(409).send({ error: "That waystone is not on the party's network yet." });
+    if (dest && dest.id === stone.id) return reply.status(400).send({ error: "The party is already there." });
+    const nearest = (at: { x: number; y: number }) =>
+      world.world.places
+        .filter((place) => place.rank !== undefined)
+        .reduce<{ id: string; d: number } | undefined>((best, place) => {
+          const d = Math.hypot(place.at.x - at.x, place.at.y - at.y);
+          return !best || d < best.d ? { id: place.id, d } : best;
+        }, undefined)?.id;
+    const minutes = dest ? words.minutes : 10;
+    let walked: WorldWalk | undefined;
+    let time: GameTime | undefined;
+    const updated = await createChatsStorage(app.db).patchMetadata(chatId, (fresh) => {
+      if ((worldWalkFromMetadata(fresh)?.id ?? null) !== (walk?.id ?? null))
+        throw Object.assign(new Error("The party has moved since; try again."), { statusCode: 409 });
+      time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), minutes);
+      const pending = (fresh.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      const kept = (fresh.gameWaystones as string[] | undefined) ?? [];
+      const gameWaystones = attuned.length > kept.length ? [...new Set([...kept, ...attuned])].slice(-200) : kept;
+      if (!dest)
+        return {
+          gameTime: time,
+          gameWaystones,
+          gameActsPending: {
+            lines: [...pending.lines, `touched ${stone.name}: it is on their network now`].slice(-60),
+            notable: true,
+          },
+        };
+      const fromId = walk?.from ?? here ?? nearest(stone.at);
+      const toId = dest.town ?? nearest(dest.at);
+      if (!fromId || !toId) throw Object.assign(new Error("The party is nowhere on the map."), { statusCode: 400 });
+      walked = {
+        id: randomUUID(),
+        from: fromId,
+        to: toId,
+        days: Math.round(((walk?.days ?? 0) + minutes / (24 * 60)) * 100) / 100,
+        ways: walk?.ways ?? [],
+        ...(dest.town ? {} : { at: dest.at }),
+        by: `${words.went} ${stone.name} to ${dest.name}`.slice(0, 240),
+      };
+      const { width, height } = world.world;
+      return {
+        gameWorldWalk: walked,
+        gameTime: time,
+        gameWorldAt: dest.town ? null : dest.at,
+        gameWaystones,
+        gameSeen: worldSeenMark(fresh.gameSeen as string | undefined, width, height, [dest.at]),
+      };
+    });
+    if (!updated || !time) return reply.status(404).send({ error: "Chat not found" });
+    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, { time: formatGameTime(time) });
+    await passGameInventoryTime(app.db, chatId, minutes);
+    return { attuned, walk: walked ?? null, to: dest?.id ?? null, time, formatted: formatGameTime(time) };
+  }
+
   /** The ways the party can take, by what it carries (null: the kit gates none). */
   function overworldMeans(world: GameWorld, meta: Record<string, unknown>) {
     const stacks = normalizeGameInventoryStacks(meta.gameInventory);
@@ -13589,6 +13672,17 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         z.object({ kind: z.literal("craft"), recipe: z.string().max(40), at: point.optional() }).strict(),
         z.object({ kind: z.literal("camp"), at: point.optional() }).strict(),
         z.object({ kind: z.literal("job"), job: z.string().max(120), at: point.optional() }).strict(),
+        z
+          .object({
+            kind: z.literal("waystone"),
+            target: z.string().regex(/^[tw][\w-]{1,40}$/),
+            to: z
+              .string()
+              .regex(/^[tw][\w-]{1,40}$/)
+              .optional(),
+            at: point.optional(),
+          })
+          .strict(),
       ])
       .parse(req.body);
     const from = body.at;
@@ -13599,6 +13693,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const world = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, meta) : null;
     if (!world) return reply.status(400).send({ error: "This game has no world." });
     if (body.kind === "job") return overworldHandIn(chatId, meta, world, body.job, reply);
+    if (body.kind === "waystone") return overworldWaystone(chatId, meta, world, body, reply);
     if (body.kind !== "gather") return overworldCraftOrCamp(chatId, meta, world, body, reply);
     const target = body.target;
     const node = worldGatherNode(world, target);

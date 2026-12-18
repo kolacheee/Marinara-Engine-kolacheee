@@ -7,6 +7,8 @@ export interface GatherNodeView {
   at: { x: number; y: number };
   item?: string;
   taken?: boolean;
+  /** A waystone on the party's network (drawn lit). */
+  lit?: boolean;
 }
 
 export interface Overworld3dOptions {

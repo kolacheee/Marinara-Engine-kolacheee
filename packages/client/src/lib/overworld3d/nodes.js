@@ -13,7 +13,46 @@ const FAM = {
   timber: { log: 0x7a5232, end: 0xd8b080, spark: 0xffe0a0 },
   salvage: { crate: 0x8a6a3a, sheet: 0x8a9098, rust: 0x9a5a2a, spark: 0xffd080 },
   fish: { spark: 0xa0e8ff },
+  waystone: { spark: 0x9ad0ff },
 };
+
+// A waystone (shared waystones.ts): a standing stone with a rune strip, an eastern array platform, a ring gate in
+// space, a transit pod in the wastes. Lit (on the party's network): the runes / ring glow.
+function waystone(g, fam, lit) {
+  const glowC = fam === 'eastern' ? [0xffd890, 0xc08020] : fam === 'scrap' ? [0xffb050, 0xa05010] : [0x9ad8ff, 0x2a80d0];
+  const Rn = lit ? glow(glowC[0], glowC[1], 1.6) : M(0x4a5058, { rough: .6 });
+  if (fam === 'space') {
+    const F = M(0x8a96a4, { rough: .45 }), D = M(0x3a404a);
+    cyl(g, D, .2, .22, .03, 0, 0, 0, 10);
+    box(g, F, .04, .3, .06, -.15, .03, 0); box(g, F, .04, .3, .06, .15, .03, 0);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.15, .025, 6, 18), F); ring.position.set(0, .24, 0); ring.castShadow = true; g.add(ring);
+    const inner = new THREE.Mesh(new THREE.TorusGeometry(.12, .008, 4, 18), Rn); inner.position.set(0, .24, 0); g.add(inner);
+    if (lit) { const f = new THREE.Mesh(new THREE.CircleGeometry(.115, 18), new THREE.MeshBasicMaterial({ color: 0x9ad8ff, transparent: true, opacity: .35, side: THREE.DoubleSide, depthWrite: false })); f.position.set(0, .24, 0); g.add(f); }
+    return;
+  }
+  if (fam === 'eastern') {
+    const S = M(0x8a8478), S2 = M(0x6a6458);
+    cyl(g, S2, .24, .26, .04, 0, 0, 0, 8); cyl(g, S, .2, .22, .03, 0, .04, 0, 8);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; box(g, S2, .03, .12, .03, Math.cos(a) * .21, .04, Math.sin(a) * .21, a); box(g, Rn, .035, .015, .035, Math.cos(a) * .21, .16, Math.sin(a) * .21, a); }
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.12, .012, 4, 8), Rn); ring.rotation.x = Math.PI / 2; ring.position.y = .075; g.add(ring);
+    box(g, Rn, .05, .008, .05, 0, .07, 0, .4);
+    return;
+  }
+  if (fam === 'scrap') {
+    const P = M(0xb8b0a0, { rough: .5 }), R = M(0x7a5a3a), D = M(0x3a3a40);
+    box(g, R, .5, .03, .05, 0, 0, -.05); box(g, R, .5, .03, .05, 0, 0, .05);
+    const c = new THREE.Mesh(new THREE.CapsuleGeometry(.08, .2, 3, 9), P); c.rotation.z = Math.PI / 2; c.position.set(0, .12, 0); c.castShadow = true; g.add(c);
+    box(g, D, .1, .06, .162, .02, .1, 0); cyl(g, D, .01, .01, .18, .2, .02, .09, 5); box(g, Rn, .04, .04, .04, .2, .2, .09);
+    return;
+  }
+  // a standing stone: tapered, on a ring of small stones, a rune strip down its face
+  const S = M(0x8a8a84), S2 = M(0x6e6e68);
+  const st = new THREE.Mesh(new THREE.CylinderGeometry(.06, .1, .52, 4), S); st.rotation.y = Math.PI / 4; st.scale.set(1, 1, .7); st.position.y = .26; st.castShadow = true; g.add(st);
+  box(g, Rn, .02, .3, .012, 0, .1, .052);
+  for (const [y, w] of [[.43, .05], [.36, .035], [.06, .045]]) box(g, Rn, w, .012, .012, 0, y, .045);
+  if (lit) { const c = new THREE.Mesh(new THREE.RingGeometry(.15, .19, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: glowC[0], transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending })); c.position.y = .04; g.add(c); }
+  for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; box(g, S2, .06, .03 + (i % 3) * .01, .05, Math.cos(a) * .22, 0, Math.sin(a) * .22, a); }
+}
 
 
 const cyl = (g, m, rt, rb, h, x, y, z, seg = 7) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); c.position.set(x, y + h / 2, z); c.castShadow = true; g.add(c); return c; };
@@ -135,8 +174,9 @@ function variant(g, kind, fam, taken, r) {
   return false;
 }
 
-function model(kind, fam, taken, r) {
+function model(kind, fam, taken, r, lit) {
   const g = new THREE.Group();
+  if (kind === 'waystone') { waystone(g, fam, lit); return g; }
   if (variant(g, kind, fam, taken, r)) return g;
   if (kind === 'herb') {
     const L = M(taken ? 0x7a7a50 : FAM.herb.leaf), L2 = M(taken ? 0x6a6a48 : FAM.herb.leaf2);
@@ -174,13 +214,13 @@ export function buildNodes(W, nodes, cellToWorld, fam) {
   const draw = (n) => {
     const old = byId.get(n.id); if (old) { group.remove(old.obj); if (old.sp) spark.remove(old.sp); }
     const [x, z] = cellToWorld(n.at.x, n.at.y), y = W.heightAt(x, z) - .02;
-    seed = (Number(n.id.slice(1)) || 1) % 2147483646 + 1;
-    const obj = model(n.kind, fam, !!n.taken, r); obj.position.set(x, y, z); obj.rotation.y = r() * 6.28; obj.scale.setScalar(2.2); group.add(obj);
+    seed = (Number(n.id.slice(1)) || 7) % 2147483646 + 1;
+    const obj = model(n.kind, fam, !!n.taken, r, !!n.lit); obj.position.set(x, y, z); obj.rotation.y = r() * 6.28; obj.scale.setScalar(n.kind === 'waystone' ? 2.3 : 2.2); group.add(obj);
     // a fishing spot turns its rod and rings to the water (the sea or lake beside it, or the river through it)
     if (n.kind === 'fish') { let best = null; for (let k = 0; k < 16 && !best; k++) for (const d of [.45, .8]) { const a = k / 16 * 6.283, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (W.isWater?.(px, pz) || (W.riverDist?.(px, pz) ?? 9) < .12) { best = a; break; } }
       if (best !== null) obj.rotation.y = -best; }
     let sp = null;
-    if (!n.taken) { sp = new THREE.Sprite(sparkMat.clone()); sp.material.color.set(FAM[n.kind]?.spark ?? 0xffffff); sp.position.set(x, y + .55, z); sp.scale.setScalar(.16); sp.userData.ph = r() * 6.28; spark.add(sp); }
+    if (!n.taken) { sp = new THREE.Sprite(sparkMat.clone()); sp.material.color.set(FAM[n.kind]?.spark ?? 0xffffff); sp.position.set(x, y + (n.kind === 'waystone' ? 1.35 : .55), z); sp.scale.setScalar(.16); sp.userData.ph = r() * 6.28; spark.add(sp); }
     byId.set(n.id, { n, obj, sp, x, y, z });
   };
   for (const n of nodes) draw(n);
@@ -188,13 +228,13 @@ export function buildNodes(W, nodes, cellToWorld, fam) {
   return {
     group,
     set(list) { const keep = new Set(list.map((n) => n.id)); for (const [id, e] of byId) if (!keep.has(id)) { group.remove(e.obj); if (e.sp) spark.remove(e.sp); byId.delete(id); }
-      for (const n of list) { const e = byId.get(n.id); if (!e || !!e.n.taken !== !!n.taken) draw(n); } },
+      for (const n of list) { const e = byId.get(n.id); if (!e || !!e.n.taken !== !!n.taken || !!e.n.lit !== !!n.lit) draw(n); } },
     // the node the party stands by (within reach, in cells), not taken
     near(cx, cy, reach) { let best = null, bd = reach; for (const e of byId.values()) { if (e.n.taken) continue; const d = Math.hypot(e.n.at.x - cx, e.n.at.y - cy); if (d <= bd) { bd = d; best = e.n; } } return best; },
     list() { return [...byId.values()].map((e) => ({ id: e.n.id, at: e.n.at, taken: !!e.n.taken })); },
     setActive(id) { active = id ? byId.get(id) ?? null : null; ring.visible = !!active; if (active) ring.position.set(active.x, active.y + .05, active.z); },
     tick(t) {
-      for (const e of byId.values()) if (e.sp) { const k = .5 + .5 * Math.sin(t * 2.2 + e.sp.userData.ph); e.sp.material.opacity = .25 + k * .75; e.sp.position.y = e.y + .5 + k * .08; e.sp.material.rotation = t * .6; }
+      for (const e of byId.values()) if (e.sp) { const k = .5 + .5 * Math.sin(t * 2.2 + e.sp.userData.ph); e.sp.material.opacity = .25 + k * .75; e.sp.position.y = e.y + (e.n.kind === 'waystone' ? 1.3 : .5) + k * .08; e.sp.material.rotation = t * .6; }
       if (active) { const k = .5 + .5 * Math.sin(t * 4); ring.material.opacity = .45 + k * .45; ring.scale.setScalar(1 + k * .06); }
     },
   };

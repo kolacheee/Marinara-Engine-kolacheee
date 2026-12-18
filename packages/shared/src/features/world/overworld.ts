@@ -249,7 +249,9 @@ export function worldTravelMeans(
   const held = items.map(wordsIn);
   const ways = new Set(
     kit.travel
-      .filter((way) => !way.needs?.length || way.needs.some((need) => held.some((item) => item.includes(wordsIn(need)))))
+      .filter(
+        (way) => !way.needs?.length || way.needs.some((need) => held.some((item) => item.includes(wordsIn(need)))),
+      )
       .map((way) => way.id),
   );
   return { ways, kit: kit.travel };
@@ -275,9 +277,7 @@ export function worldLinkBy(link: WorldLink, means: WorldTravelMeans): WorldLink
   const crosses = own?.crosses ?? "open";
   const usable = means.kit.filter((way) => means.ways.has(way.id));
   const fastest = (kind: string) =>
-    usable
-      .filter((way) => (way.crosses ?? "open") === kind)
-      .sort((a, b) => (b.speed ?? 1) - (a.speed ?? 1))[0];
+    usable.filter((way) => (way.crosses ?? "open") === kind).sort((a, b) => (b.speed ?? 1) - (a.speed ?? 1))[0];
   // A way over land laid along the land (its path) is crossed on the ground; any other link by its kind.
   // A way that crosses anything stands in for another only when it is the party's own (a flying sword, an
   // aerodyne): a gate or a mountain pass goes where it goes, never over the sea in a ship's place.
@@ -291,7 +291,6 @@ export function worldLinkBy(link: WorldLink, means: WorldTravelMeans): WorldLink
   const days = Math.round(((link.days * (own?.speed ?? 1)) / (by.speed ?? 1)) * 100) / 100;
   return { ...link, way: by.id, days };
 }
-
 
 export interface WorldRoute {
   /** The settlements on the way, from the first to the last. */
@@ -369,6 +368,9 @@ export const worldWalkSchema = z
       .object({ x: z.number().int(), y: z.number().int(), id: z.string().min(1).max(64) })
       .strict()
       .optional(),
+    /** (fork) A trip by waystone, as the Game Master is told it: "stepped through the waystone at Ashby to the
+     *  waystone near Tarn". */
+    by: z.string().min(1).max(240).optional(),
   })
   .strict();
 export type WorldWalk = z.infer<typeof worldWalkSchema>;
@@ -396,8 +398,10 @@ export function worldWalkText(game: GameWorld, walk: WorldWalk): string {
   const { kit, world } = game;
   const name = (id: string) => world.places.find((place) => place.id === id)?.name ?? id;
   const ways = walk.ways.map((id) => kit.travel.find((way) => way.id === id)?.label ?? id).join(" and ");
-  const trip = `${worldTripDays(kit, walk.days)}${ways ? ` by ${ways}` : ""}`;
+  const trip = `${worldTripDays(kit, walk.days)}${ways ? ` by ${ways}` : ""}${walk.by ? `${ways ? ", then " : ", "}${walk.by}` : ""}`;
   const wild = worldWalkWild(game, walk);
+  if (wild && walk.by)
+    return `On the overworld, the party has travelled from ${name(walk.from)} (${trip}) and now stands in the wild, ${wild}. That time is counted already: tell the crossing and where the party is now, out in the open (not in any settlement), and do not record that time again.`;
   if (wild)
     return `On the overworld, the party has roamed out from ${name(walk.from)} across the land (${trip}) and now stands in the wild, ${wild}. That time is counted already: tell the journey and where the party is now, out in the open (not in any settlement), and do not record those days again.`;
   return walk.from === walk.to
