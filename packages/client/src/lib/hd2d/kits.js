@@ -67,7 +67,7 @@ const TEX = {
 };
 const tm = (t, o = {}) => new THREE.MeshStandardMaterial({ map: t, color: o.color ?? 0xffffff, roughness: Math.max(.45, o.rough ?? .85), metalness: Math.min(.25, (o.metal ?? 0) * .4),
   ...(o.emissive ? { emissive: new THREE.Color(o.emissive), emissiveIntensity: o.ei ?? 1, ...(o.emap ? { emissiveMap: t } : {}) } : {}) });
-const pl = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: Math.max(.45, o.rough ?? .7), metalness: Math.min(.25, (o.metal ?? 0) * .4),   // no environment map indoors: real metalness reads black flatShading: !!o.flat,
+const pl = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: Math.max(.45, o.rough ?? .7), metalness: Math.min(.25, (o.metal ?? 0) * .4), flatShading: !!o.flat,   // no environment map indoors: real metalness reads black
   ...(o.emissive ? { emissive: new THREE.Color(o.emissive), emissiveIntensity: o.ei ?? 1 } : {}), ...(o.transparent ? { transparent: true, opacity: o.opacity ?? .5, depthWrite: false } : {}) });
 
 // ---------------------------------------------------------------- palettes: what each kit's rooms are finished in
@@ -174,6 +174,17 @@ export function makeKit(name, h) {
     bikerack: (w, d) => { const g = new THREE.Group(), L = Math.max(w, d) * .9, gg = new THREE.Group(); g.add(gg); if (w > d) gg.rotation.y = Math.PI / 2; box(.5, .04, L * .9, met(), 0, .02, 0, gg);
       for (const [x, c] of [[-.14, 0x2a5a8a], [.14, 0x8a2a2a]]) { const fr = pl(c, { metal: .4, rough: .4 }); for (const z of [-.32, .32]) { const t = new THREE.Mesh(new THREE.TorusGeometry(.3, .025, 6, 18), black); t.rotation.y = Math.PI / 2; t.position.set(x, .32, z * L / 1.2); gg.add(t); }
         const a = box(.03, .03, .6, fr, x, .5, 0, gg); a.rotation.x = .25; box(.03, .36, .03, fr, x, .5, -.12, gg); box(.03, .03, .4, fr, x, .7, .1, gg); box(.32, .025, .025, met(), x, .78, .26, gg); box(.06, .03, .14, black, x, .72, -.14, gg); }
+      return g; },
+    // a hotel key rack: a board of numbered pigeonholes on the wall behind the desk, a key on its fob hanging in most (fork, the hotel; QC: real key rack)
+    keyrack: (w, d) => { const g = new THREE.Group(), z = -d / 2 + .1, cyb = name === 'cyber' || name === 'space', bd = cyb ? dk() : wd(), brass = pl(0xc8a040, { metal: .7, rough: .35 });
+      box(w * .9, .9, .08, bd, 0, 1.5, z, g); const cols = Math.max(3, Math.round(w * 5)), cw = w * .8 / cols;
+      for (let r = 0; r < 4; r++) for (let c = 0; c < cols; c++) { const x = -w * .4 + cw * (c + .5), y = 1.2 + r * .2; box(cw * .8, .14, .02, black, x, y, z + .05, g); if (Math.random() < .7) { box(.02, .07, .02, brass, x, y - .02, z + .07, g); box(cw * .4, .04, .02, cyb ? glowM(P.glow || 0x60d0ff, .8) : pl(0x8a2a2a, { rough: .8 }), x, y - .07, z + .07, g); } }
+      return g; },
+    // a luggage trolley: the brass frame with its hanging rail, the carpeted deck, cases stacked on it
+    trolley: (w, d) => { const g = new THREE.Group(), cyb = name === 'cyber' || name === 'space', fr = cyb ? met() : pl(0xc8a040, { metal: .8, rough: .3 });
+      box(.7, .06, .5, pl(cyb ? 0x3a3a48 : 0x8a2a2a, { rough: 1 }), 0, .16, 0, g); for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(.05, .05, .04, black, sx * .3, .05, sz * .2, g, 8).rotation.z = Math.PI / 2;
+      for (const sx of [-1, 1]) cyl(.02, .02, 1.5, fr, sx * .33, .9, 0, g, 6); const top = cyl(.02, .02, .7, fr, 0, 1.64, 0, g, 6); top.rotation.z = Math.PI / 2;
+      for (const [x, y, wv, h, c] of [[-.12, .4, .42, .44, 0x2a3a5a], [.18, .32, .28, .28, 0x5a3a2a], [.02, .7, .36, .2, 0x3a5a3a]]) { box(wv, h, .3, pl(c, { rough: .7 }), x, y, 0, g); box(.1, .03, .03, black, x, y + h / 2 + .02, 0, g); }
       return g; },
     // a pool lounger: a low frame, the seat and the raised back, a rolled towel (fork, the spa; QC r4: sofas by the pool)
     lounger: (w, d) => { const g = new THREE.Group(), L = Math.max(w, d) * .9, gg = new THREE.Group(); g.add(gg); if (w > d) gg.rotation.y = Math.PI / 2; const fr = name === 'cyber' ? dk() : white, pad = pl(name === 'cyber' ? 0x3a4a6a : 0x5a8aa8, { rough: .8 });
