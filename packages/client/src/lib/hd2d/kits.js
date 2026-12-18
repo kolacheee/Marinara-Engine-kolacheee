@@ -206,6 +206,12 @@ export function makeKit(name, h) {
     closestool: () => { const g = new THREE.Group(), c = name === 'space' ? pl(0xd8dce2, { metal: .3, rough: .3 }) : name === 'scrap' ? pl(0x8a8478, { rough: .8 }) : white;   // a toilet
       cyl(.14, .1, .38, c, 0, .19, .05, g); const bowl = new THREE.Mesh(new THREE.CylinderGeometry(.2, .14, .1, 12), c); bowl.scale.z = 1.25; bowl.position.set(0, .42, .07); bowl.castShadow = true; g.add(bowl);
       box(.4, .4, .16, c, 0, .6, -.2, g); return g; },
+    wcstall: (w, d) => { const g = new THREE.Group(), c = name === 'space' ? pl(0xd8dce2, { metal: .3, rough: .3 }) : name === 'scrap' ? pl(0x8a8478, { rough: .8 }) : white;   // a toilet cubicle: the pan at the back, partitions either side, a door ajar at the front
+      const pm = name === 'space' ? pl(0xc8d0da, { rough: .4 }) : name === 'cyber' ? pl(0x3a3e4a, { metal: .3, rough: .4 }) : name === 'scrap' ? pl(0x7a6a52, { metal: .3, rough: .85 }) : pl(0x8aa0a8, { rough: .45 }), z0 = -d / 2;
+      cyl(.14, .1, .38, c, 0, .19, z0 + .45, g); const bowl = new THREE.Mesh(new THREE.CylinderGeometry(.2, .14, .1, 12), c); bowl.scale.z = 1.25; bowl.position.set(0, .42, z0 + .47); bowl.castShadow = true; g.add(bowl); box(.4, .4, .16, c, 0, .6, z0 + .1, g);
+      for (const sx of [-1, 1]) box(.04, 1.75, d * .96, pm, sx * (w / 2 - .02), 1.0, 0, g);
+      const dr = box(w * .82, 1.75, .04, pm, 0, 1.0, 0, new THREE.Group()); const hinge = new THREE.Group(); hinge.position.set(-w / 2 + .04, 0, d / 2 - .04); dr.position.set(w * .41, 1.0, 0); hinge.add(dr); hinge.rotation.y = -0.5; g.add(hinge);
+      return g; },
     washstand: () => { const g = new THREE.Group(); box(.56, .78, .42, name === 'scrap' ? wd() : white, 0, .39, -.05, g); cyl(.18, .14, .06, white, 0, .8, -.05, g); cyl(.015, .015, .16, met(), 0, .9, -.22, g);   // a basin and mirror
       if (name !== 'scrap') { box(.44, .5, .02, pl(0xb8d8e8, { metal: .6, rough: .1 }), 0, 1.35, -.25, g); } return g; },
     candlestand: () => { const g = new THREE.Group(); cyl(.15, .15, .03, met(), 0, .015, 0, g); cyl(.02, .02, 1.4, met(), 0, .7, 0, g);   // a floor lamp

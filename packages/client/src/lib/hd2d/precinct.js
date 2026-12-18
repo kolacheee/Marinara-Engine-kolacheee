@@ -202,7 +202,7 @@ export function planHotel(opt = {}) {
   // the back office, the luggage room, the washrooms
   P('desk', E, 9, 1, 2, 3); P('chair', 14, 9, 1, 1, 1); P('shelf', 10, fy, 1, 1, 2); P('coffer', E, 11, 1, 1, 3); P('cupboard', 9, 11, 1, 1, 1);
   P('rack', E, 12, 1, 2, 3); P('chest', E, 15, 1, 1, 3); P('crate', 10, 16, 1, 1, 0); P('sack', 11, 16, 1, 1, 0);
-  for (const x of [11, 13, E]) P('closestool', x, N, 1, 1, 0); P('washstand', 10, 17, 1, 1, 2); P('washstand', 12, 17, 1, 1, 2);
+  for (const x of [12, 13, 14, E]) P('wcstall', x, N - 1, 1, 2, 0); P('washstand', 10, 17, 1, 1, 2); P('washstand', 12, 17, 1, 1, 2);
   // the lift beside the stair at the end of the corridor
   const lift = (Q) => Q('lift', cx1, N - 1, 1, 1, 3);   // in the corridor's side wall, the stair beyond it
   lift(P);
