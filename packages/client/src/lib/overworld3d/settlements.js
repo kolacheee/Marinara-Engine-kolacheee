@@ -345,8 +345,14 @@ function buildOne(W, s, K, o) {
     }
     // city: its wards' blocks filled at map scale, fronts to the nearest street (down the street field's slope)
     if (cp.city) { const step = .26;
+      // outside the wall the suburbs knot up (QC r3: one-house "centipedes" down every road): where a slow noise
+      // runs high, houses stand two and three deep off the road; between the knots the ribbon thins to gaps
+      const ring = P.ring, inRing = (x, z) => { if (!ring) return true; let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [xi, zi] = ring[i], [xj, zj] = ring[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
       for (let z = P.L.z0; z < P.L.z0 + P.L.h / S; z += step) for (let x = P.L.x0; x < P.L.x0 + P.L.w / S; x += step) {
-        const [px, py] = tf.from(x, z); if (P.kAt(px, py) !== PK.BUILT) continue;
+        const [px, py] = tf.from(x, z), pk = P.kAt(px, py), out = ring && !inRing(x, z);
+        const knot = out ? vnoise(x * .9, z * .9, 307) : 1;
+        if (pk !== PK.BUILT) { if (!out || pk !== PK.OPEN || knot < .56 || W.isWater(x, z) || P.bil(P.dS, px, py) * sc > 1.3 || hash2(Math.round(x * 40), Math.round(z * 40), 311) < .3) continue; }
+        else if (out && knot < .45 && hash2(Math.round(x * 40), Math.round(z * 40), 313) < .62) continue;
         const e = .7, gx = P.bil(P.dS, px + e, py) - P.bil(P.dS, px - e, py), gy = P.bil(P.dS, px, py + e) - P.bil(P.dS, px, py - e);
         const near = P.bil(P.dS, px, py) * sc;
         const dx = Math.abs(gx) > Math.abs(gy) ? -Math.sign(gx) : 0, dy = dx ? 0 : -Math.sign(gy) || 1, ang = angTo(dx, dy);
