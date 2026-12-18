@@ -547,7 +547,7 @@ export async function mountBoard3d(host, opts = {}) {
       if (n) { const pos = new Float32Array(n * 3), ph = new Float32Array(n), hx = W / 2 + 3, hy = H / 2 + 3, topZ = 3.5;
         for (let k = 0; k < n; k++) { pos[k * 3] = (Math.random() * 2 - 1) * hx; pos[k * 3 + 1] = (Math.random() * 2 - 1) * hy; pos[k * 3 + 2] = Math.random() * topZ; ph[k] = Math.random() * 6.3; }
         const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        air = new THREE.Points(pg, new THREE.PointsMaterial({ color: A2.c, size: A2.s * 60 * renderer.getPixelRatio(), transparent: true, opacity: A2.o, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: false }));
+        air = new THREE.Points(pg, new THREE.PointsMaterial({ color: A2.c, map: halo(), size: A2.s * 60 * renderer.getPixelRatio() * Math.min(1, Math.max(.4, (renderer.domElement.clientWidth || 1000) / 1000)), transparent: true, opacity: A2.o, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: false }));
         air.userData = { v: A2.v, ph, hx, top: topZ }; g.add(air); } else air = null; }
     // light: daylight outdoors, a dim cool cellar light indoors
     hemi.intensity = look.dark ? 1.7 : look.indoor ? 1.6 : 1.35; sun.intensity = look.dark ? 2.2 : 3.1; sun.color.set(look.dark ? 0xb8c4ff : 0xffe6c4);
