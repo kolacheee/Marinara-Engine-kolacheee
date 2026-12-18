@@ -2,7 +2,8 @@
 // Fork: the modern settings' own civic buildings (town hall, clinic, school), each on the lot of the medieval building it
 // stands in for (towngen reserves that lot), so the town plan does not change under it. QC layouts r1: the medieval plans
 // re-dressed read as a guildhall almshouse, an infirmary hall and a one-room grammar school.
-import { rngOf, spiral, R, door, ewin, plan, props } from './bkit.js';
+import { rngOf, spiral, R, door, ewin, plan, props, noStair } from './bkit.js';
+import { planParish } from './church.js';
 
 const winsF = (is) => is.map((i) => ({ side: 'f', i, kind: 'win' }));
 
@@ -96,4 +97,36 @@ export function planSchoolModern(opt = {}) {
   const f1 = { f: 1, rooms: [cC, wc, sr, c1], doors: [door('h,6,8', 0, 3), door('h,9,8', 1, 3), door('h,14,8', 2, 3)], props: B.list, stair: stair(1), windows: [...winsF([1, 3, 5, 12, 14, 16]), { side: 'l', i: 3, kind: 'win' }, { side: 'r', i: 3, kind: 'win' }] };
   const names = { classroom: 'Classroom', entrance: 'Entrance hall', corridor: 'Corridor', toilets: 'Toilets', staffroom: 'Staff room' };
   return plan({ kind: 'schoolm', tier: 'civic', Wi, Di, floors: [f0, f1], names, site: { w: 6, d: 3, storeys: 2, front: 'street', doors: [{ side: 'f', at: 3 }], needs: [], open: [], rank: '1+' }, doorX: 9, posts: false, core: { kind: 'spiral', cells: [st] } });
+}
+
+// ---- a church for the modern settings (on the parish church's lot, the churchyard kept round it; QC layouts r1/r2: the
+// medieval nave, chancel and west tower re-dressed). A foyer across the front, the worship hall with pews either side of an
+// aisle facing the altar on its platform, and beside it the toilets, the church hall with its kitchen and the vestry.
+// style: 'modern' a parish church, 'cyber' a megachurch (screens, a stage, more seats), 'space' a quiet multi-faith chapel.
+export function planChurchModern(opt = {}) {
+  const ref = planParish(opt), style = opt.style || 'modern', Wi = ref.Wi, Di = ref.Di, bx0 = 2, bx1 = Wi - 3, by1 = Di - 3, hx1 = bx1 - 7, c = Math.floor((bx0 + hx1) / 2), rx = hx1 + 1;
+  const foy = R(0, 'foyer', bx0, 0, bx1, 3, { floor: 'hall' }), hall = R(1, 'worship', bx0, 4, hx1, by1, { floor: style === 'space' ? 'floor' : 'boards' });
+  const wc = R(2, 'toilets', rx, 4, bx1, 6, { floor: 'worn' }), ch = R(3, 'churchhall', rx, 7, bx1, 16, { floor: 'floor' }), kit = R(4, 'kitchen', rx, 17, bx1, 19, { floor: 'worn' }), ves = R(5, 'vestry', rx, 20, bx1, by1, { floor: 'floor' });
+  const rooms = [foy, hall, wc, ch, kit, ves];
+  const d = [door(`h,${c},0`, -1, 0, { street: 1 }), door(`h,${c + 1},0`, -1, 0, { street: 1 }), door(`h,${c},4`, 0, 1), door(`h,${c + 1},4`, 0, 1), door(`h,${rx + 5},4`, 0, 2), door(`v,${rx},10`, 1, 3), door(`h,${rx + 3},17`, 3, 4), door(`v,${rx},${by1}`, 1, 5)];
+  const A = props(rooms), P = A.P;
+  // the foyer: notices, a welcome table, coats
+  P('table', c - 3, 1, 2, 1, 0); P('shelf', bx0, 0, 1, 1, 1); P('rack', bx0, 3, 1, 1, 1); P('settle', c + 3, 3, 2, 1, 0); P('candlestand', bx1, 0, 1, 1, 3);
+  // the worship hall: the platform and altar against the back wall, the lectern, pews in rows either side of the aisle
+  P('footpace', c - 2, by1 - 2, 6, 2, 0, { walk: 1 }); P('altar', c, by1, 2, 1, 0); P('lectern', c - 2, by1 - 1, 1, 1, 2); P('candlestand', c - 1, by1, 1, 1, 0); P('candlestand', c + 2, by1, 1, 1, 0);
+  if (style === 'cyber') { P('board', c - 6, by1, 3, 1, 0); P('board', c + 4, by1, 3, 1, 0); P('sideboard', hx1 - 2, by1 - 3, 2, 1, 2); }   // the screens either side of the stage, the sound desk
+  const lastRow = by1 - 4, rowStep = style === 'space' ? 3 : 2;
+  for (let y = 6; y <= lastRow; y += rowStep) { for (let x = bx0 + 1; x + 2 <= c - 1; x += 3) P('pew', x, y, 3, 1, 2); for (let x = c + 2; x + 2 <= hx1 - 1; x += 3) P('pew', x, y, 3, 1, 2); }
+  // toilets, the church hall (stacked chairs, tables, a piano), the kitchen, the vestry
+  for (let x = rx; x <= rx + 3; x++) P('wcstall', x, 4, 1, 2, 2); P('washstand', bx1, 5, 1, 1, 3); P('washstand', bx1 - 1, 6, 1, 1, 0);
+  for (const y of [9, 13]) { P('table', rx + 1, y, 2, 1, 0); P('chair', rx + 1, y - 1, 1, 1, 2); P('chair', rx + 2, y + 1, 1, 1, 0); P('table', rx + 4, y, 2, 1, 0); P('chair', rx + 5, y - 1, 1, 1, 2); P('chair', rx + 4, y + 1, 1, 1, 0); }
+  P('rack', bx1, 7, 1, 1, 3); P('shelf', bx1, 16, 1, 1, 3);
+  P('worktop', rx, 19, 3, 1, 0); P('stove', bx1, 18, 1, 2, 3); P('cupboard', rx + 4, 19, 1, 1, 0);
+  P('wardrobe', bx1, 20, 1, 1, 3); P('desk', bx1 - 2, by1, 1, 1, 0); P('chair', bx1 - 3, by1, 1, 1, 3); P('chest', rx, 20, 1, 1, 1);
+  const names = style === 'cyber' ? { foyer: 'Foyer', worship: 'Auditorium', toilets: 'Toilets', churchhall: 'Fellowship hall', kitchen: 'Kitchen', vestry: 'Green room' }
+    : style === 'space' ? { foyer: 'Foyer', worship: 'Multi-faith chapel', toilets: 'Toilets', churchhall: 'Meeting room', kitchen: 'Kitchenette', vestry: "Chaplain's office" }
+    : { foyer: 'Foyer', worship: 'Church', toilets: 'Toilets', churchhall: 'Church hall', kitchen: 'Kitchen', vestry: 'Vestry' };
+  return plan({ kind: 'churchm', tier: 'church', Wi, Di, floors: [{ f: 0, rooms, doors: d, props: A.list, stair: noStair(),
+    windows: [...[bx0 + 2, c - 4, c + 5, bx1 - 2].map((i) => ({ side: 'f', i, kind: 'win' })), ...[7, 10, 13, 16].map((i) => ({ e: `v,${bx0},${i}`, side: 'l', i, kind: style === 'modern' ? 'lancet' : 'win' }))] },
+  ], names, site: ref.site, doorX: c, posts: false, core: null });
 }
