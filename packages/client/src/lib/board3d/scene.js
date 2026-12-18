@@ -123,7 +123,7 @@ export async function mountBoard3d(host, opts = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
   renderer.setPixelRatio(Math.min(2, globalThis.devicePixelRatio || 1)); renderer.shadowMap.enabled = !opts.low; renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.setClearColor(0x000000, 1);
-  const el = renderer.domElement; Object.assign(el.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', pointerEvents: 'none' }); el.setAttribute('data-board3d-canvas', '');
+  const el = renderer.domElement; Object.assign(el.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', pointerEvents: 'none' }); el.setAttribute('data-board3d-canvas', ''); el.setAttribute('aria-hidden', 'true');
   host.appendChild(el);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 10000);
   const root = new THREE.Group(); scene.add(root);   // the board, in cells: x right, y toward the top of the board, z up
@@ -641,6 +641,11 @@ export async function mountBoard3d(host, opts = {}) {
     root.position.set(l.cx - roomW / 2, roomH / 2 - l.cy, 0); root.rotation.set(-l.tilt * Math.PI / 180, 0, 0); root.scale.setScalar(l.size); fitLights(); };
   const own = (m, keys, setup) => { if (m.userData.own) return true; if (!keys.every((k) => m[k]?.image)) return false;
     for (const k of keys) { m[k] = m[k].clone(); setup?.(m[k]); (built.userData.ownTex ||= []).push(m[k]); } m.userData.own = true; m.needsUpdate = true; return true; };
+  /* the board seen from another side: its cells turned a quarter clockwise per turn (as the squares' rotateZ turns
+     them on screen), so the far side is always built as the back */
+  const turned = (b) => { const t = (((b.turn | 0) % 4) + 4) % 4; let W = b.width, H = b.height, cells = b.cells;
+    for (let k = 0; k < t; k++) { const h = H; cells = cells.map((c) => ({ ...c, x: h - 1 - c.y, y: c.x })); [W, H] = [H, W]; }
+    return { ...b, width: W, height: H, cells, src: b }; };
   let raf = 0, clock = 0, last = performance.now();
   const frame = (now) => { raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
     if (!L || !built) return; built.lamps?.forEach((l, i) => { l.intensity = l.userData.base * (.86 + .1 * Math.sin(clock * 9 + i * 1.7) + .04 * Math.sin(clock * 23 + i)); });
@@ -658,13 +663,17 @@ export async function mountBoard3d(host, opts = {}) {
   raf = requestAnimationFrame(frame);
   return {
     layout,
-    update: (b) => { if (!disposed) { lastB = b; build3d(b); } },
+    update: (b) => { if (!disposed) { lastB = turned(b); build3d(lastB); } },
     /** Rebuild with some of the last board's fields changed (weather, place): for tests and previews. */
-    rebuild: (patch) => { if (!disposed && lastB) { lastB = { ...lastB, ...patch }; build3d(lastB); } },
+    rebuild: (patch) => { if (!disposed && lastB) { lastB = turned({ ...lastB.src, ...patch }); build3d(lastB); } },
     /* where the board's middle row falls on screen (css px in the room), and where the layout says it should: the row
        lies in the screen plane, so with the camera fitted the two agree to a pixel (a check for tests) */
     frame: () => { if (!L || !lastB) return null; root.updateMatrixWorld(true); const pr = (x) => { const v = new THREE.Vector3(x, 0, 0).applyMatrix4(root.matrixWorld).project(cam); return [(v.x + 1) / 2 * L.roomW, (1 - v.y) / 2 * L.roomH]; };
-      const [l, y] = pr(-lastB.width / 2), [r] = pr(lastB.width / 2); return { got: { left: l, right: r, cy: y }, want: { left: L.cx - lastB.width * L.size / 2, right: L.cx + lastB.width * L.size / 2, cy: L.cy } }; },
+      const [l, y] = pr(-lastB.width / 2), [r] = pr(lastB.width / 2);
+      /* and where the unturned board's top left corner is drawn: the squares' own corner, turned by their rotateZ, must be there */
+      let cx = 0, cy = 0, h = lastB.src.height; for (let k = 0; k < ((((lastB.src.turn | 0) % 4) + 4) % 4); k++) { [cx, cy] = [h - cy, cx]; h = k % 2 ? lastB.src.height : lastB.src.width; }
+      const v = new THREE.Vector3(cx - lastB.width / 2, lastB.height / 2 - cy, 0).applyMatrix4(root.matrixWorld).project(cam);
+      return { got: { left: l, right: r, cy: y }, want: { left: L.cx - lastB.width * L.size / 2, right: L.cx + lastB.width * L.size / 2, cy: L.cy }, corner: [(v.x + 1) / 2 * L.roomW, (1 - v.y) / 2 * L.roomH] }; },
     dispose: () => { disposed = true; cancelAnimationFrame(raf); composer?.dispose?.(); if (built) { built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); } renderer.dispose(); el.remove(); },
   };
 }

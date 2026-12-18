@@ -4,7 +4,7 @@
 // backdrop's camera is matched to it, so each square's button lies over its own patch of 3D ground. The board
 // keeps its clicks, highlights and tokens; this only draws, and says when it could not (onFailed).
 // ──────────────────────────────────────────────
-import { createContext, useContext, useEffect, useMemo, useRef, type RefObject } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from "react";
 import type { Board3dApi, Board3dCell } from "../../lib/board3d/scene";
 
 type Board3dWeather = Parameters<Board3dApi["update"]>[0]["weather"];
@@ -12,6 +12,30 @@ type Board3dWeather = Parameters<Board3dApi["update"]>[0]["weather"];
 /** Mirrors lib/board3d (kept here so the board's own bundle does not pull in three.js). */
 export const BOARD3D_LIFT = 0.4;
 export const BOARD3D_TILT = 36;
+/** The view turned round the board in quarter turns (0-3, clockwise), shared by every 3D board on the page. The board's
+ *  squares turn with a CSS rotateZ, its tokens turn back to face the camera, and the 3D ground is built from the
+ *  board turned the same way, so whichever side is far is drawn as the back (its walls, its treeline). */
+let turnNow = 0;
+const turnSubs = new Set<() => void>();
+export function turnBoard3d(by: number): void {
+  turnNow = (((turnNow + by) % 4) + 4) % 4;
+  turnSubs.forEach((f) => f());
+}
+export function useBoard3dTurn(): number {
+  return useSyncExternalStore(
+    (f) => {
+      turnSubs.add(f);
+      return () => turnSubs.delete(f);
+    },
+    () => turnNow,
+    () => 0,
+  );
+}
+/** The board plane's transform: tipped back, then turned. */
+export const board3dPlane = (turn: number) => `rotateX(${BOARD3D_TILT}deg) rotateZ(${turn * 90}deg)`;
+/** A standing token's turn back to the camera (after its lift). */
+export const board3dStand = (turn: number) => `rotateZ(${-turn * 90}deg) rotateX(-${BOARD3D_TILT}deg)`;
+
 /** Where a fight is fought, for the board's look (given by the game screen): the dungeon the party is in (its
  *  set: the board is that dungeon's own walls, floor and props), else whether the party is in a town. */
 export interface BoardPlace {
@@ -48,14 +72,15 @@ export function Board3dBackdrop({
 }) {
   const host = useRef<HTMLDivElement | null>(null);
   const place = useContext(BoardPlaceContext);
+  const turn = useBoard3dTurn();
   const api = useRef<Board3dApi | null>(null);
   // Only the ground counts: the cells change on every step (reach, aim), the ground only when the fight reshapes it.
   const ground = useMemo(
     () => cells.map((c) => `${c.terrain}${c.height}${c.solid ? "s" : ""}${c.outside ? "o" : ""}`).join(","),
     [cells],
   );
-  const live = useRef({ width, height, environment, cells, weather, onFailed, place });
-  live.current = { width, height, environment, cells, weather, onFailed, place };
+  const live = useRef({ width, height, environment, cells, weather, onFailed, place, turn });
+  live.current = { width, height, environment, cells, weather, onFailed, place, turn };
   const remeasure = useRef<() => void>(() => {});
 
   // The room's perspective and the square's size (for the lifts) follow the board's size; the camera with them.
@@ -126,6 +151,7 @@ export function Board3dBackdrop({
           cells: now.cells,
           place: now.place,
           weather: now.weather,
+          turn: now.turn,
         });
         remeasure.current();
         // a handle on the scene for tests and previews (a weather or setting change without a fight to stage it)
@@ -152,8 +178,10 @@ export function Board3dBackdrop({
       cells: now.cells,
       place: now.place,
       weather: now.weather,
+      turn: now.turn,
     });
   }, [
+    turn,
     ground,
     width,
     height,
@@ -169,5 +197,28 @@ export function Board3dBackdrop({
   ]);
 
   // Rendered beside the room (its sibling), sized onto the room's box by `measure`.
-  return <div ref={host} data-board3d="building" aria-hidden="true" className="pointer-events-none absolute" />;
+  // The turn buttons ride in the backdrop's box (over the room's top right corner); the canvas itself is hidden from
+  // assistive tech by the scene.
+  return (
+    <div ref={host} data-board3d="building" className="pointer-events-none absolute">
+      <div className="pointer-events-auto absolute right-2 top-2 z-30 flex gap-1">
+        {[
+          [-1, "\u21ba", "Turn the view left"],
+          [1, "\u21bb", "Turn the view right"],
+        ].map(([by, glyph, label]) => (
+          <button
+            key={by as number}
+            type="button"
+            data-board3d-turn={by as number}
+            onClick={() => turnBoard3d(by as number)}
+            title={label as string}
+            aria-label={label as string}
+            className="flex h-7 w-7 items-center justify-center rounded-md border border-white/15 bg-black/55 text-sm text-white/85 backdrop-blur hover:bg-black/75"
+          >
+            {glyph}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }

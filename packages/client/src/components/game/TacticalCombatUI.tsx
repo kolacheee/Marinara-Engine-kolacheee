@@ -101,7 +101,7 @@ import {
   heightWash,
 } from "../../lib/tactical-board-look";
 import { TokenPicture } from "./TokenPicture";
-import { Board3dBackdrop, BOARD3D_LIFT, BOARD3D_TILT } from "./Board3dBackdrop";
+import { Board3dBackdrop, BOARD3D_LIFT, board3dPlane, board3dStand, useBoard3dTurn } from "./Board3dBackdrop";
 import { overworld3dOn } from "./Overworld3dView";
 
 // ── Props ──
@@ -1181,6 +1181,7 @@ export function TacticalCombatUI({
           ),
     [grid3d],
   );
+  const turn3d = useBoard3dTurn();
   const lift3d = (height: number) => `translateZ(calc(var(--cell, 0px) * ${(height * BOARD3D_LIFT).toFixed(3)}))`;
 
   const renderUnits = useMemo(() => {
@@ -1487,7 +1488,7 @@ export function TacticalCombatUI({
                   width: bigBoard
                     ? `max(${gridW} * 1.75rem, min(82%, calc((100vh - 14rem) * ${gridW} / ${gridH} * 1.15)))`
                     : `min(82%, calc((100vh - 14rem) * ${gridW} / ${gridH} * 1.15))`,
-                  transform: `rotateX(${BOARD3D_TILT}deg)`,
+                  transform: board3dPlane(turn3d),
                   transformStyle: "preserve-3d",
                 }
               : gridW > 14 || gridH > 10
@@ -2296,6 +2297,7 @@ function UnitToken({
   stand,
 }: UnitTokenProps) {
   const left = ((x + 0.5) / gridW) * 100;
+  const turn3d = useBoard3dTurn();
   const top = ((y + (stand ? 0.72 : 0.5)) / gridH) * 100;
   const cellW = 100 / gridW;
   const sprite = resolveSprite(unit.sprite);
@@ -2333,7 +2335,7 @@ function UnitToken({
       transformTemplate={
         stand
           ? (_: unknown, generated: string) =>
-              `translate(-50%, -100%) ${stand} rotateX(-${BOARD3D_TILT}deg) ${generated === "none" ? "" : generated}`
+              `translate(-50%, -100%) ${stand} ${board3dStand(turn3d)} ${generated === "none" ? "" : generated}`
           : undefined
       }
       className={cn(

@@ -58,7 +58,7 @@ import {
 import { boardCellArt, boardSliceStyle, useBoardArt } from "../../lib/board-art";
 import { CreatureArtFigure, findCreatureArtIn, useCreatureFacings, useCreaturePacks } from "./CreatureArt";
 import { ArtIcon } from "./ArtIcon";
-import { Board3dBackdrop, BOARD3D_LIFT, BOARD3D_TILT } from "./Board3dBackdrop";
+import { Board3dBackdrop, BOARD3D_LIFT, board3dPlane, board3dStand, useBoard3dTurn } from "./Board3dBackdrop";
 import { overworld3dOn } from "./Overworld3dView";
 import { cn } from "../../lib/utils";
 import { rulesetHealthTone } from "./RulesetTurnOrder";
@@ -558,6 +558,7 @@ export function RulesetCombatBoard({
   const [failed3d, setFailed3d] = useState(false);
   const view3d = !drawn && !failed3d && overworld3dOn();
   const board = useRef<HTMLDivElement>(null);
+  const turn3d = useBoard3dTurn();
   const lift3d = (height: number) => `translateZ(calc(var(--cell, 0px) * ${(height * BOARD3D_LIFT).toFixed(3)}))`;
   // Creature art (design-game-creature-art.md): the library's creature pack, and which way each fighter faces.
   const creaturePacks = useCreaturePacks();
@@ -645,7 +646,7 @@ export function RulesetCombatBoard({
                     : view3d
                       ? `min(82cqw, calc(100cqh * ${grid.width} / ${grid.height} * 1.15))`
                       : `min(100cqw, calc(100cqh * ${grid.width} / ${grid.height}))`,
-              ...(view3d && { transform: `rotateX(${BOARD3D_TILT}deg)`, transformStyle: "preserve-3d" as const }),
+              ...(view3d && { transform: board3dPlane(turn3d), transformStyle: "preserve-3d" as const }),
             }}
           >
             <div
@@ -1052,7 +1053,7 @@ export function RulesetCombatBoard({
                     width: `${(100 / grid.width) * 0.84 * span}%`,
                     // Stood up off its square, facing the camera, its feet where it stands.
                     ...(view3d && {
-                      transform: `translate(-50%, -100%) ${lift3d(cell.terrain === "water" ? 0 : cell.height)} rotateX(-${BOARD3D_TILT}deg)`,
+                      transform: `translate(-50%, -100%) ${lift3d(cell.terrain === "water" ? 0 : cell.height)} ${board3dStand(turn3d)}`,
                       transformOrigin: "50% 100%",
                     }),
                   }}

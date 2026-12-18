@@ -11,6 +11,8 @@ import { seedUIState } from "./ui-state-fixture.js";
  */
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 const ENVS = (process.env.BOARD3D_ENVS ?? "forest,mountains").split(",");
+/** Quarter turns of the view to make (by its turn button) before the checks. */
+const TURN = Number(process.env.BOARD3D_TURN ?? 0);
 const unit = (id: string, name: string, side: "player" | "enemy") => ({
   id,
   name,
@@ -133,6 +135,11 @@ for (const spec of ENVS) {
       await expect(battle.locator('[data-board3d="ready"]')).toBeVisible({ timeout: 60_000 });
       await page.waitForTimeout(2500);
       const shot = spec.replace(":", "-").replace("~", "-").replace("@", "-");
+      // turned first: a turn rebuilds from the board's own props, which would drop a test's injected weather or kit
+      for (let k = 0; k < TURN; k++) {
+        await page.locator('[data-board3d-turn="1"]').click();
+        await page.waitForTimeout(1500);
+      }
       if (weather || kit) {
         await page.evaluate(
           ({ weather, kit }) => {
@@ -182,6 +189,20 @@ for (const spec of ENVS) {
       });
       expect(frame, "the board's handle answers").not.toBeNull();
       for (const k of ["left", "right", "cy"]) expect(Math.abs(frame!.got[k] - frame!.want[k]), `board ${k} off its squares`).toBeLessThan(3);
+      // The squares' top left corner (turned with the view) must lie where the drawn board has it, so a turn is not mirrored.
+      const corner = await page.evaluate(() => {
+        const grid = document.querySelector('[data-board-view="3d"] [style*="grid-template-columns"]') as HTMLElement | null;
+        const host = document.querySelector('[data-board3d="ready"]') as HTMLElement | null;
+        if (!grid || !host) return null;
+        const m = document.createElement("div");
+        Object.assign(m.style, { position: "absolute", left: "0", top: "0", width: "1px", height: "1px" });
+        grid.appendChild(m);
+        const r = m.getBoundingClientRect(), h = host.getBoundingClientRect();
+        m.remove();
+        return [r.left - h.left, r.top - h.top];
+      });
+      expect(corner, "the squares' grid is found").not.toBeNull();
+      expect(Math.hypot(corner![0] - (frame as unknown as { corner: number[] }).corner[0], corner![1] - (frame as unknown as { corner: number[] }).corner[1]), "the board's corner off its squares' corner").toBeLessThan(4);
       await page.screenshot({ path: testInfo.outputPath(`tactical3d-${shot}.png`) });
       // A unit standing up is still picked by a click on it.
       await battle.getByRole("button", { name: /^Ana/ }).first().click();
