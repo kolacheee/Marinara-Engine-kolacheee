@@ -91,9 +91,16 @@ export function waterMaterial(W, hTex, opts = {}) {
         col = sc;
         if (r1 > .82 && r2 > .68) col = mix(col, vec3(.78, .86, .82), .35);
         if (depth < .04 && vn(tp * 3. + uTime * .25) > .5) col = mix(col, vec3(.86, .9, .84), .55); }
-      if (uWinter > .5 && vFlow < .5 && bogA > .1 && bogA < .2) {   // inland water (lakes, pools a stream ends in): frozen over in winter; the sea stays open
-        col = pow(mix(vec3(.66, .74, .8), vec3(.74, .81, .86), step(.55, vn(tp * 1.7))), vec3(2.2));
-        if (depth < .04 || vn(tp * 2.3 + 3.1) > .72) col = pow(vec3(.9, .93, .96), vec3(2.2)); }
+      // inland water (lakes, pools a stream ends in): frozen over in winter; the sea stays open. The ice edge is looked up
+      // through a noise warp so it breaks into floes instead of following the map's cell lines
+      float iceA = bogA;
+      if (uWinter > .5 && vFlow < .5) { vec2 wq = tp + (vec2(vn(tp * .45 + 11.), vn(tp * .45 + 47.)) - .5) * 3.2;
+        iceA = texelFetch(tH, clamp(ivec2(wq * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).a; }
+      if (uWinter > .5 && vFlow < .5 && iceA > .1 && iceA < .2 && !(bogA > .2 && bogA < .6)) {
+        float cr = abs(vn(tp * .9 + 5.) - .5), cr2 = abs(vn(tp * 2.1 + 9.) - .5);
+        col = pow(mix(vec3(.58, .7, .78), vec3(.68, .78, .84), step(.5, vn(tp * .6 + 2.))), vec3(2.2));
+        if (cr < .018 || cr2 < .012) col = pow(vec3(.44, .56, .66), vec3(2.2));
+        if (depth < .04 || vn(tp * 1.3 + 3.1) > .8) col = pow(vec3(.9, .93, .96), vec3(2.2)); }
       if (uIce > .5) { col = mix(vec3(.74, .84, .9), vec3(.86, .92, .96), step(.5, vn(tp * .9))); if (h21(floor(tp * 16.)) > .97) col = vec3(.96); }
       // toxic water: a sickly green-yellow scum with oily dark swirls
       float tox = texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).b;
