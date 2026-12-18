@@ -35,6 +35,12 @@ export function megablock(K, F, w, d, storeys, R) {
   if (R() < .5) sign(K, F, R, (R() - .5) * w * .3, SH + h * (.2 + R() * .5), d / 2 + .012, 0, 1.1);
   if (storeys > 8 && R() < .5) { const s2 = 2 + Math.floor(R() * 4), top = h + SH * .85 - .05; box(K, F, fk, w * .6, s2 * SH, d * .6, 0, top, 0); techRoof(K, F, w * .6, d * .6, top + s2 * SH, R); if (R() < .6) holo(K, F, R, w * .3, top, d * .3); }
   else if (R() < .3) holo(K, F, R, 0, h + SH * .85 - .02, 0, 1.2);
+  // silhouette (QC r3: "near-black boxes with no variety"): a lit crown band, a mast with a warning light, a rooftop
+  // billboard frame; each tower its own mix
+  const top = h + SH * .85 - .05, C = ['#ff3aa0!e', '#30e8ff!e', '#ffb030!e', '#9a6aff!e'][Math.floor(R() * 4)];
+  if (R() < .6) { const y = top - SH * (.3 + R() * .4); box(K, F, C, w + .03, .012, .012, 0, y, d / 2 + .01); box(K, F, C, w + .03, .012, .012, 0, y, -d / 2 - .01); box(K, F, C, .012, .012, d + .03, w / 2 + .01, y, 0); box(K, F, C, .012, .012, d + .03, -w / 2 - .01, y, 0); }
+  if (storeys > 6 && R() < .45) { const mx = (R() - .5) * w * .4, mz = (R() - .5) * d * .4, mh = .25 + R() * .45; box(K, F, '#3a4048', .025, mh, .025, mx, top, mz); box(K, F, '#ff2a2a!e', .04, .04, .04, mx, top + mh, mz); }
+  else if (R() < .35) { const bw = Math.min(.5, w * .8), bz = (R() - .5) * d * .3; box(K, F, '#2a2e36', .02, .14, .02, -bw * .4, top, bz); box(K, F, '#2a2e36', .02, .14, .02, bw * .4, top, bz); box(K, F, '#1e1a2a', bw, .16, .02, 0, top + .14, bz); box(K, F, C, bw, .012, .024, 0, top + .14, bz); box(K, F, C, bw, .012, .024, 0, top + .288, bz); box(K, F, C, bw * .5, .03, .024, -bw * .15, top + .21, bz); }
 }
 // container-stack tower: stacked container homes on a steel frame, stairs zigzag, laundry and tarps
 export function stackTower(K, F, w, d, storeys, R) {
