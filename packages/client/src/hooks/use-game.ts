@@ -1036,6 +1036,8 @@ export interface OverworldState {
   /** Free roaming: where the party stands in the wild (a map point); none when it stands at `here`. */
   at?: { x: number; y: number } | null;
   ruined: string[];
+  /** Gathering nodes taken and not grown back (older servers: none). */
+  nodesTaken?: string[];
   /** Sites the story keeps closed until the Game Master opens them, shown sealed (older servers: none). */
   locked?: Record<string, "sealed">;
   /** Sites the story keeps off the overworld until revealed. */
@@ -1143,6 +1145,31 @@ export function useOverworldWalk() {
     },
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: gameKeys.overworld(variables.chatId) });
+      qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+    },
+  });
+}
+
+/** Gathering on the map (gameplay plan): a take from the node the party stands by, resolved by the Engine from
+ *  data (no model call); the items go into the inventory and the GM hears of it on the next turn. */
+export function useOverworldAct() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { chatId: string; target: string; at?: { x: number; y: number } }) =>
+      api.post<{ node: string; item: string; count: number; rare: boolean; line: string; formatted: string }>(
+        `/game/${data.chatId}/overworld/act`,
+        { kind: "gather", target: data.target, ...(data.at ? { at: data.at } : {}) },
+      ),
+    onSuccess: (res, variables) => {
+      qc.setQueriesData<{ overworld: OverworldState | null }>(
+        { queryKey: gameKeys.overworld(variables.chatId) },
+        (old) =>
+          old?.overworld
+            ? { overworld: { ...old.overworld, nodesTaken: [...(old.overworld.nodesTaken ?? []), res.node] } }
+            : old,
+      );
+    },
+    onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
     },
   });

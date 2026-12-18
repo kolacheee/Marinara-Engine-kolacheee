@@ -318,6 +318,9 @@ import {
   type WorldPresent,
   type WorldTravel,
   worldWalkFromMetadata,
+  worldActsFromMetadata,
+  worldActsDigest,
+  type WorldActsPending,
   worldWalkSchema,
   worldWalkTags,
   worldWalkText,
@@ -2253,6 +2256,19 @@ export async function generateRoutes(app: FastifyInstance, options: GenerateRout
             })()
           : Promise.resolve(null);
       let turnRentOwed: string[] = [];
+      // Gathering on the map since the last turn (gather.ts, gameplay plan): a digest the Game Master reads. A
+      // regeneration reads again the digest the reply it replaces read.
+      const turnActsPromise: Promise<WorldActsPending | null> =
+        chatMode === "game" && !input.impersonate && !input.continueMessageId
+          ? (async () => {
+              if (input.regenerateMessageId) {
+                const replaced = await chats.getMessage(input.regenerateMessageId);
+                const own = parseExtra(replaced?.extra).worldActsTold as WorldActsPending | undefined;
+                if (own && Array.isArray(own.lines)) return own;
+              }
+              return worldActsFromMetadata(chatMeta);
+            })()
+          : Promise.resolve(null);
       // Homes bought or rented at a door (fork, homes step 2), as the visit is told: their tags go before the
       // reply. A regeneration tells again the ones the reply it replaces told.
       const turnHomesPromise: Promise<string[]> =
@@ -5847,8 +5863,10 @@ export async function generateRoutes(app: FastifyInstance, options: GenerateRout
                   worldHomeStoresFromMetadata(chatMeta),
                   (id) => promptWorld.world.places.find((place) => place.id === id)?.name,
                 );
+                const actsLine = worldActsDigest(await turnActsPromise);
                 const walked =
                   layoutLine +
+                  (actsLine ? `${actsLine}\n` : "") +
                   (walk && visit && visit.settlementId !== walk.to ? visitLine + walkLine : walkLine + visitLine) +
                   homesLine +
                   rentLine +
@@ -10654,6 +10672,7 @@ export async function generateRoutes(app: FastifyInstance, options: GenerateRout
           let turnToldWalk: WorldWalk | null = null;
           let turnToldVisit: WorldTownVisit | null = null;
           let turnToldHomes: string[] = [];
+          let turnToldActs: WorldActsPending | null = null;
           let turnClockDays = 0;
           // A game with no ruleset has its setting kit's market (worldgen W6b).
           const turnKitItems =
@@ -10719,6 +10738,7 @@ export async function generateRoutes(app: FastifyInstance, options: GenerateRout
               // In the order they happened, so the place the reply leaves the party in is the last one.
               const homes = fullResponse.trim() ? await turnHomesPromise : [];
               if (homes.length) turnToldHomes = homes;
+              if (fullResponse.trim()) turnToldActs = await turnActsPromise;
               const told =
                 (walk && visit && visit.settlementId !== walk.to ? visitTags + walkTags : walkTags + visitTags) +
                 homes.join("");
@@ -11247,7 +11267,10 @@ export async function generateRoutes(app: FastifyInstance, options: GenerateRout
           }
           // The walk the reply told (worldgen W8) stays with it, so a regeneration tells it again, and is
           // no longer pending; the days the Game Master's telling passed go on the game's clock.
-          if (savedMsg?.id && (turnToldWalk || turnToldVisit || turnToldHomes.length || turnClockDays > 0)) {
+          if (
+            savedMsg?.id &&
+            (turnToldWalk || turnToldVisit || turnToldHomes.length || turnToldActs || turnClockDays > 0)
+          ) {
             try {
               // Cleared first, so a failed write never leaves a told walk pending to be told twice.
               let clock: GameTime | undefined;
@@ -11265,6 +11288,14 @@ export async function generateRoutes(app: FastifyInstance, options: GenerateRout
                       ),
                     }
                   : {}),
+                ...(turnToldActs && !input.regenerateMessageId
+                  ? (() => {
+                      // Only the lines this reply read: a take made while the reply was written waits for the next.
+                      const now = worldActsFromMetadata(fresh);
+                      const left = now ? now.lines.slice(turnToldActs.lines.length) : [];
+                      return { gameActsPending: left.length ? { lines: left } : null };
+                    })()
+                  : {}),
                 ...(turnClockDays > 0
                   ? {
                       gameTime: (clock = addMinutes(
@@ -11274,8 +11305,9 @@ export async function generateRoutes(app: FastifyInstance, options: GenerateRout
                     }
                   : {}),
               }));
-              if (turnToldWalk || turnToldVisit || turnToldHomes.length) {
+              if (turnToldWalk || turnToldVisit || turnToldHomes.length || turnToldActs) {
                 await chats.updateMessageExtra(savedMsg.id, {
+                  ...(turnToldActs ? { worldActsTold: turnToldActs } : {}),
                   ...(turnToldWalk ? { worldWalk: turnToldWalk } : {}),
                   ...(turnToldVisit ? { worldTownVisit: turnToldVisit } : {}),
                   ...(turnToldHomes.length ? { worldHomesTold: turnToldHomes } : {}),

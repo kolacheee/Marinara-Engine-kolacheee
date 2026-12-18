@@ -19,6 +19,7 @@ import {
   worldWeatherBlocks,
   worldRoamGrid,
   worldRoamOpen,
+  worldGatherNodes,
   WORLD_ROAM_AT_PLACE,
   type WeatherType,
   type WorldSeason,
@@ -30,7 +31,14 @@ import {
   type OverworldWeatherScene,
   overworldWeatherIcon,
 } from "./overworld-weather";
-import { gameKeys, useDungeonEnter, useOverworld, useOverworldRoam, useOverworldWalk } from "../../hooks/use-game";
+import {
+  gameKeys,
+  useDungeonEnter,
+  useOverworld,
+  useOverworldAct,
+  useOverworldRoam,
+  useOverworldWalk,
+} from "../../hooks/use-game";
 import { chatKeys } from "../../hooks/use-chats";
 import { useQueryClient } from "@tanstack/react-query";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
@@ -95,6 +103,7 @@ export function WorldOverworld({
   const { data: overworld } = useOverworld(chatId, turnKey, true);
   const walkMutation = useOverworldWalk();
   const roamMutation = useOverworldRoam();
+  const actMutation = useOverworldAct();
   const queryClient = useQueryClient();
   const enterMutation = useDungeonEnter();
 
@@ -258,6 +267,38 @@ export function WorldOverworld({
   const met = Boolean(overworld?.walk?.met);
   const roamHeld = met || !canWalk || walking;
   useEffect(() => scene3d?.haltRoam(roamHeld), [scene3d, roamHeld]);
+  // Gathering (gameplay plan): the world's nodes, those taken shown bare until they grow back. A take is the
+  // Engine's to resolve from data; the party's own spot goes with it, since its last steps may still be on the way.
+  const takenKey = (overworld?.nodesTaken ?? []).join(",");
+  const gatherNodes = useMemo(() => {
+    if (!canRoam) return [];
+    const taken = new Set(takenKey ? takenKey.split(",") : []);
+    return worldGatherNodes(game).map((node) => ({ ...node, taken: taken.has(node.id) }));
+  }, [canRoam, game, takenKey]);
+  const onGather = useCallback(
+    async (node: { id: string }) => {
+      try {
+        await flush();
+        const spot = scene3dRef.current?.partyAt();
+        const res = await actMutation.mutateAsync({
+          chatId,
+          target: node.id,
+          ...(spot ? { at: { x: spot[0], y: spot[1] } } : {}),
+        });
+        const snapshot = useGameStateStore.getState().current;
+        if (snapshot?.chatId === chatId)
+          useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted });
+        toast.success(
+          res.rare
+            ? t("game.overworld3d.gatheredRare", { item: res.item })
+            : t("game.overworld3d.gathered", { count: res.count, item: res.item }),
+        );
+      } catch (error) {
+        toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
+      }
+    },
+    [actMutation, chatId, flush, t],
+  );
   // The weather over the 3D map, cell by cell as the 2D map drew it: holds, the party's own block, the blocks.
   const partyCell = roamAt ? [Math.floor(roamAt.x), Math.floor(roamAt.y)] : homeAt ? [homeAt.at.x, homeAt.at.y] : null;
   useEffect(() => {
@@ -470,6 +511,8 @@ export function WorldOverworld({
           onPick={pick3d}
           roam={roamOptions}
           onRoam={onRoam}
+          nodes={gatherNodes}
+          onGather={canRoam ? onGather : undefined}
           hidden={overworld?.hidden}
           ruined={overworld?.ruined}
           towns={overworld?.towns}

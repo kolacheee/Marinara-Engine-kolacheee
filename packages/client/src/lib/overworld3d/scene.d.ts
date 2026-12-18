@@ -1,6 +1,14 @@
 // Types for the 3D Overworld scene (scene.js, plain JavaScript moved from prototypes/overworld3d).
 import type { WeatherType, WorldOverworld3dData } from "@marinara-engine/shared";
 
+export interface GatherNodeView {
+  id: string;
+  kind: string;
+  at: { x: number; y: number };
+  item?: string;
+  taken?: boolean;
+}
+
 export interface Overworld3dOptions {
   /** The world to build (shared worldOverworld3dData). */
   data: WorldOverworld3dData;
@@ -35,6 +43,11 @@ export interface Overworld3dOptions {
   roam?: { open: (x: number, y: number) => boolean; road?: (x: number, y: number) => boolean; speed?: number } | null;
   /** Free roaming: the party's steps since the last batch, as map points (cells with fractions). */
   onRoam?: (path: Array<[number, number]>) => void;
+  /** Gathering nodes to draw (shared gather.ts), `taken` when not grown back. */
+  nodes?: GatherNodeView[];
+  /** Called when the node the party stands by changes (null: none in reach). */
+  onNodeNear?: (node: GatherNodeView | null) => void;
+  nodeReach?: number;
   /** A click on the map (not a drag): the pickable place under it, or null for open ground. */
   onPick?: (placeId: string | null) => void;
 }
@@ -64,6 +77,8 @@ export interface Overworld3dApi {
   pin(element: HTMLElement | null, id: string | null): void;
   /** The weather over the map, one type per map cell (row by row), or none: clouds, rain, snow, sand, fog
    *  and the light, each only where its cells are. */
+  setNodes(nodes: GatherNodeView[]): void;
+  nodeList(): Array<{ id: string; at: { x: number; y: number }; taken: boolean }>;
   setWeather(weather: { width: number; height: number; types: WeatherType[] } | null): void;
   pause(on: boolean): void;
   isPaused(): boolean;

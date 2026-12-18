@@ -137,6 +137,11 @@ import {
   worldBandCells,
   worldRoamEncounter,
   worldRoamSteps,
+  worldGatherNode,
+  worldGatherRoll,
+  WORLD_GATHER_REACH,
+  WORLD_GATHER_REGROW_DAYS,
+  type WorldActsPending,
   worldSettlementBands,
   worldSites,
   WORLD_ROAM_MAX_STEPS,
@@ -13057,10 +13062,16 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     // A hidden site is never sent: the player does not know it is there.
     const locked = Object.fromEntries([...locks].filter(([, lock]) => lock === "sealed"));
     const hidden = new Set([...locks].filter(([, lock]) => lock === "hidden").map(([id]) => id));
+    // Gathering (gather.ts): the nodes taken and not grown back yet.
+    const nowMinutes = gameTimeMinutes((meta.gameTime as GameTime) ?? createInitialTime());
+    const nodesTaken = Object.entries((meta.gameNodesTaken as Record<string, number> | undefined) ?? {})
+      .filter(([, until]) => until > nowMinutes)
+      .map(([id]) => id);
     return {
       overworld: {
         here,
         walk,
+        nodesTaken,
         // Free roaming: where the party stands in the wild (a map point), else it stands at `here`.
         at,
         ruined: present.ruined,
@@ -13244,6 +13255,96 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, { time: formatGameTime(time) });
     await passGameInventoryTime(app.db, chatId, Math.round(days * 24 * 60));
     return { walk: roamed, at: roamed.at, met: !!met, time, formatted: formatGameTime(time) };
+  });
+
+  // ── POST /game/:chatId/overworld/act ──
+  // Gathering on the map (gather.ts, gameplay plan foundation): the party takes from a node it stands by. The
+  // take is resolved here from data with a seeded roll (game seed + action counter), never by a model call: the
+  // items go into the inventory, the time onto the clock, the node is marked taken until it regrows, and a line
+  // joins the digest the GM reads on the next turn. All in one write.
+  app.post<{ Params: { chatId: string } }>("/:chatId/overworld/act", async (req, reply) => {
+    const { chatId } = req.params;
+    const { target, at: from } = z
+      .object({
+        kind: z.literal("gather"),
+        target: z.string().regex(/^g\d+$/),
+        at: z.object({ x: z.number().finite(), y: z.number().finite() }).strict().optional(),
+      })
+      .strict()
+      .parse(req.body);
+    const chats = createChatsStorage(app.db);
+    const chat = await chats.getById(chatId);
+    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    const meta = parseMeta(chat.metadata);
+    const world = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, meta) : null;
+    if (!world) return reply.status(400).send({ error: "This game has no world." });
+    const node = worldGatherNode(world, target);
+    if (!node) return reply.status(404).send({ error: "Nothing to gather there." });
+    const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
+    if (walk?.met) return reply.status(409).send({ error: "The party has met trouble; take a turn first." });
+    const place = here ? world.world.places.find((each) => each.id === here) : undefined;
+    const stood = walk?.at ?? stoodAt ?? place?.at;
+    if (!stood) return reply.status(400).send({ error: "The party is nowhere on the map." });
+    // The party's own spot may lag the scene by a few steps not yet sent; the client's spot counts when it is
+    // close to the one stored.
+    const near = (p: { x: number; y: number }) => Math.hypot(p.x - node.at.x, p.y - node.at.y) <= WORLD_GATHER_REACH;
+    if (!near(stood) && !(from && near(from) && Math.hypot(from.x - stood.x, from.y - stood.y) <= 2))
+      return reply.status(409).send({ error: "The party is too far away." });
+    const rules = await loadGameInventoryItemBook(app.db, { chatId }, "player");
+    let refused: string | null = null;
+    let took: ReturnType<typeof worldGatherRoll> | null = null;
+    let clock: GameTime | null = null;
+    const committed = await commitGameInventoryChange(app.db, chatId, (stacks, current) => {
+      const time = (current.gameTime as GameTime) ?? createInitialTime();
+      const now = gameTimeMinutes(time);
+      const taken = { ...((current.gameNodesTaken as Record<string, number> | undefined) ?? {}) };
+      if ((taken[node.id] ?? -Infinity) > now) {
+        refused = "Already taken; it has not grown back yet.";
+        return { stacks, journal: [], value: null };
+      }
+      const counter = Number(current.gameActCount ?? 0) + 1;
+      const roll = worldGatherRoll(world, node, counter);
+      const outcome = applyGameInventoryOps(
+        stacks,
+        [{ op: "add", name: roll.item, count: roll.count, log: true }],
+        undefined,
+        rules,
+        rollDieSecurely,
+      );
+      took = roll;
+      clock = addMinutes(time, roll.minutes);
+      taken[node.id] = now + WORLD_GATHER_REGROW_DAYS * 24 * 60;
+      for (const [id, until] of Object.entries(taken)) if (until <= now) delete taken[id];
+      const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      return {
+        stacks: outcome.stacks,
+        journal: outcome.journal,
+        value: null,
+        metadata: {
+          gameNodesTaken: taken,
+          gameActCount: counter,
+          gameTime: clock,
+          gameActsPending: { lines: [...pending.lines, roll.line].slice(-60), notable: !!pending.notable || roll.rare },
+        },
+      };
+    });
+    if (!committed) return reply.status(404).send({ error: "Chat not found" });
+    if (refused) return reply.status(409).send({ error: refused });
+    const roll = took as ReturnType<typeof worldGatherRoll> | null;
+    const time = clock as GameTime | null;
+    if (!roll || !time) return reply.status(500).send({ error: "Nothing was taken." });
+    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, { time: formatGameTime(time) });
+    await passGameInventoryTime(app.db, chatId, roll.minutes);
+    return {
+      node: node.id,
+      item: roll.item,
+      count: roll.count,
+      rare: roll.rare,
+      line: roll.line,
+      time,
+      formatted: formatGameTime(time),
+      inventory: committed.stacks,
+    };
   });
 
   // ── PUT /game/:chatId/journal/entries/:entryIndex ──

@@ -1,0 +1,135 @@
+// Gathering on the 3D Overworld (gameplay plan foundation): the party walks to a node near its start, the take
+// prompt shows, holding E takes from it with no model call (the item lands in the inventory, the clock moves,
+// the node shows taken and a line waits for the Game Master's next turn), and a second take is refused.
+import { expect, test } from "@playwright/test";
+import { WORLD_GENERATOR_VERSION, WORLD_STARTER_KITS, parseWorldKit } from "@marinara-engine/shared";
+import { openGame } from "./game-ruleset-fight-fixture.js";
+
+const KIT = process.env.GATHER_KIT ?? "high_fantasy";
+const NAMES = ["Ashby", "Wending", "Calder", "Ravel", "Brennock", "Sallow", "Merrow", "Tarn", "Hale", "Oakes"];
+type Scene = {
+  partyAt(): number[];
+  nodeList(): Array<{ id: string; at: { x: number; y: number }; taken: boolean }>;
+  haltRoam(on: boolean, at?: number[]): void;
+  lookAt(x: number, y: number, d?: number): void;
+};
+
+test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInfo) => {
+  test.setTimeout(600_000);
+  const parsed = parseWorldKit(WORLD_STARTER_KITS.find((kit) => kit.id === KIT)!);
+  if (!parsed.ok) throw new Error("kit");
+  const kit = parsed.kit;
+  const brief = {
+    briefVersion: 1 as const,
+    premise: "A quiet season before trouble.",
+    placeNames: kit.cultures.map((culture) => ({ culture: culture.id, names: NAMES })),
+    peopleNames: [],
+    groups: [],
+    events: [],
+  };
+  const created = await request.post("/api/chats", { data: { name: `Gather ${KIT}`, mode: "game", characterIds: [] } });
+  const chatId = ((await created.json()) as { id: string }).id;
+  const meta = async () => {
+    const m = ((await request.get(`/api/chats/${chatId}`).then((r) => r.json())) as { metadata: string | object })
+      .metadata;
+    return (typeof m === "string" ? JSON.parse(m) : m) as Record<string, unknown>;
+  };
+  try {
+    await request.patch(`/api/chats/${chatId}/metadata`, {
+      data: {
+        gameId: `gather-${chatId}`,
+        gameSessionStatus: "active",
+        gameIntroPresented: true,
+        gameImageAutoGenerationEnabled: false,
+        enableAgents: false,
+        enableTools: false,
+        gameWorldKit: kit,
+        gameWorld: { seed: 21, generatorVersion: WORLD_GENERATOR_VERSION, grounding: "expand", brief },
+        gameTime: { day: 100, hour: 11, minute: 0 },
+      },
+    });
+    await request.post(`/api/chats/${chatId}/messages`, { data: { role: "assistant", content: "The road waits." } });
+    await openGame(page, chatId);
+    const map = page.locator("[data-overworld3d]");
+    await expect(map).toHaveAttribute("data-overworld3d", "ready", { timeout: 400_000 });
+    await page.waitForTimeout(1500);
+    const start = await page.evaluate(() => (window as unknown as { __ow3dScene: Scene }).__ow3dScene.partyAt());
+    const nodes = await page.evaluate(() => (window as unknown as { __ow3dScene: Scene }).__ow3dScene.nodeList());
+    console.log("party", JSON.stringify(start), "nodes", nodes.length);
+    expect(nodes.length).toBeGreaterThan(5);
+    // Walk (through the Engine's own roam check) to the nearest node that a straight walk reaches.
+    const byDistance = [...nodes].sort(
+      (a, b) => Math.hypot(a.at.x - start[0]!, a.at.y - start[1]!) - Math.hypot(b.at.x - start[0]!, b.at.y - start[1]!),
+    );
+    let target: (typeof nodes)[number] | null = null;
+    for (const node of byDistance.slice(0, 12)) {
+      const dx = node.at.x - start[0]!;
+      const dy = node.at.y - start[1]!;
+      const n = Math.max(2, Math.ceil(Math.hypot(dx, dy) / 0.5));
+      if (n > 60) break;
+      const path = Array.from({ length: n + 1 }, (_, i) => ({
+        x: start[0]! + (dx * i) / n,
+        y: start[1]! + (dy * i) / n,
+      }));
+      const res = await request.post(`/api/game/${chatId}/overworld/roam`, { data: { path } });
+      const body = (await res.json()) as { met?: boolean; error?: string };
+      console.log("roam to", node.id, res.status(), JSON.stringify(body).slice(0, 160));
+      if (res.ok() && !body.met) {
+        target = node;
+        break;
+      }
+      if (res.ok() && body.met) throw new Error("met foes on the way: pick another seed");
+    }
+    expect(target).toBeTruthy();
+    const node = target!;
+    // The scene's party goes where the Engine now has it, by the node.
+    await page.evaluate(
+      (at) => (window as unknown as { __ow3dScene: Scene }).__ow3dScene.haltRoam(false, at),
+      [node.at.x - 0.3, node.at.y],
+    );
+    await page.evaluate(
+      (at) => (window as unknown as { __ow3dScene: Scene }).__ow3dScene.lookAt(at[0]!, at[1]!, 11),
+      [node.at.x, node.at.y],
+    );
+    const prompt = page.locator(`[data-gather-prompt="${node.id}"]`);
+    await expect(prompt).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-prompt.png`) });
+    const before = await meta();
+    page.on("response", async (r) => {
+      if (r.url().includes("/overworld/act")) console.log("act", r.status(), (await r.text()).slice(0, 200));
+    });
+    page.on("console", (m) => {
+      if (m.type() === "error" || m.text().includes("[gather]")) console.log("console error", m.text().slice(0, 200));
+    });
+    await page.locator("[data-overworld3d] canvas").last().focus();
+    await page.keyboard.down("e");
+    await page.waitForTimeout(900);
+    await page.keyboard.up("e");
+    await expect(page.getByText(/^(\+\d+ |Rare find: )/u).first()).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-taken.png`) });
+    const after = await meta();
+    console.log("inventory", JSON.stringify(after.gameInventory).slice(0, 300));
+    console.log(
+      "pending",
+      JSON.stringify(after.gameActsPending),
+      "clock",
+      JSON.stringify(before.gameTime),
+      "->",
+      JSON.stringify(after.gameTime),
+    );
+    expect(JSON.stringify(after.gameInventory)).not.toBe(JSON.stringify(before.gameInventory));
+    expect((after.gameActsPending as { lines: string[] }).lines.length).toBe(1);
+    expect(JSON.stringify(after.gameTime)).not.toBe(JSON.stringify(before.gameTime));
+    expect(Object.keys(after.gameNodesTaken as object)).toContain(node.id);
+    // Taken: the prompt goes, and the Engine refuses a second take until it grows back.
+    await expect(prompt).toBeHidden({ timeout: 10_000 });
+    const again = await request.post(`/api/game/${chatId}/overworld/act`, {
+      data: { kind: "gather", target: node.id, at: node.at },
+    });
+    expect(again.status()).toBe(409);
+  } finally {
+    await request.delete(`/api/chats/${chatId}`);
+  }
+});

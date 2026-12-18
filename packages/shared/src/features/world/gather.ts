@@ -1,0 +1,197 @@
+// ──────────────────────────────────────────────
+// Gathering on the 3D Overworld (gameplay plan, "play without a model call per action", foundation step):
+// the land carries gathering nodes (herbs, ore, timber, salvage), placed from the world's own seed by the ground
+// look of each cell, so client and server see the same nodes without storing them. Taking from a node is
+// resolved here from data with a seeded roll (game seed + the game's action counter): no model call. The take
+// goes into the inventory, passes time on the clock and is written to a digest the GM reads on the next turn.
+// A node regrows a few days after it was taken.
+// ──────────────────────────────────────────────
+import type { GameWorld } from "./game-world.js";
+import { worldGroundCells, worldGroundLooks, type WorldGroundLook } from "./overworld.js";
+import { worldRoamGrid, type WorldPoint } from "./roam.js";
+import { worldKitArtFamily } from "./art-family.js";
+
+export const WORLD_GATHER_KINDS = Object.freeze(["herb", "ore", "timber", "salvage"] as const);
+export type WorldGatherKind = (typeof WORLD_GATHER_KINDS)[number];
+
+/** Which node a ground look grows, and how often a cell of it carries one. */
+const KIND_OF: Partial<Record<WorldGroundLook, [WorldGatherKind, number]>> = {
+  grass: ["herb", 0.07],
+  plains: ["herb", 0.07],
+  scrub: ["herb", 0.08],
+  marsh: ["herb", 0.12],
+  paddies: ["herb", 0.05],
+  jungle: ["herb", 0.12],
+  forest: ["timber", 0.1],
+  conifer_forest: ["timber", 0.1],
+  autumn_forest: ["timber", 0.1],
+  bamboo: ["timber", 0.1],
+  dead_forest: ["timber", 0.08],
+  hills: ["ore", 0.1],
+  mountains: ["ore", 0.12],
+  desert: ["ore", 0.04],
+  snow: ["ore", 0.04],
+  craters: ["ore", 0.12],
+  asteroids: ["ore", 0.14],
+  wasteland: ["salvage", 0.1],
+  ruins: ["salvage", 0.14],
+  industry: ["salvage", 0.08],
+  slums: ["salvage", 0.06],
+};
+
+/** What a node gives, per art family: [common, rare]. */
+const YIELDS: Record<string, Record<WorldGatherKind, [string, string]>> = {
+  fantasy: {
+    herb: ["Wild herbs", "Silverleaf"],
+    ore: ["Iron ore", "Silver nugget"],
+    timber: ["Firewood", "Heartwood"],
+    salvage: ["Old stonework", "Tarnished coin"],
+  },
+  wuxia: {
+    herb: ["Spirit grass", "Lingzhi mushroom"],
+    ore: ["Iron ore", "Spirit jade"],
+    timber: ["Bamboo poles", "Fragrant camphor"],
+    salvage: ["Broken tiles", "Old bronze coin"],
+  },
+  modern: {
+    herb: ["Wild herbs", "Wild ginseng"],
+    ore: ["Copper ore", "Quartz crystal"],
+    timber: ["Firewood", "Burl wood"],
+    salvage: ["Scrap metal", "Working electronics"],
+  },
+  jazz_age: {
+    herb: ["Wild herbs", "Wild ginseng"],
+    ore: ["Copper ore", "Gold flake"],
+    timber: ["Firewood", "Burl wood"],
+    salvage: ["Scrap metal", "Silver pocket watch"],
+  },
+  wasteland: {
+    herb: ["Edible weeds", "Clean seeds"],
+    ore: ["Scrap iron", "Copper wire"],
+    timber: ["Dry wood", "Seasoned plank"],
+    salvage: ["Salvage", "Sealed ration tin"],
+  },
+  scifi: {
+    herb: ["Bio samples", "Rare spores"],
+    ore: ["Ore chunks", "Iridium"],
+    timber: ["Fibre cane", "Living resin"],
+    salvage: ["Scrap parts", "Data chip"],
+  },
+};
+
+/** Days a taken node takes to grow back. */
+export const WORLD_GATHER_REGROW_DAYS = 3;
+/** Minutes one take spends. */
+export const WORLD_GATHER_MINUTES: Record<WorldGatherKind, number> = { herb: 20, ore: 45, timber: 40, salvage: 30 };
+/** How near (in cells) the party must stand to take from a node. */
+export const WORLD_GATHER_REACH = 1.2;
+
+export interface WorldGatherNode {
+  /** Stable id: `g<cell>`. */
+  id: string;
+  kind: WorldGatherKind;
+  /** Map point (cells with fractions), inside its cell. */
+  at: WorldPoint;
+  /** What it gives, common and rare. */
+  item: string;
+  rare: string;
+}
+
+/** A small seeded hash (0..1) of integers. */
+export function worldGatherHash(...parts: number[]): number {
+  let h = 2166136261;
+  for (const part of parts) {
+    h = Math.imul(h ^ (part | 0), 16777619) >>> 0;
+    h = Math.imul(h ^ (h >>> 13), 0x5bd1e995) >>> 0;
+  }
+  return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
+}
+
+const cache = new WeakMap<GameWorld["world"], WorldGatherNode[]>();
+
+/** The gathering nodes of a world (kept per world): seeded by its seed and each cell's ground look. */
+export function worldGatherNodes(game: GameWorld): WorldGatherNode[] {
+  const cached = cache.get(game.world);
+  if (cached) return cached;
+  const { world } = game;
+  const looks = worldGroundLooks(game);
+  const cells = worldGroundCells(world);
+  const grid = worldRoamGrid(game);
+  const family = worldKitArtFamily(game.kit) ?? "fantasy";
+  const yields = YIELDS[family] ?? YIELDS.fantasy!;
+  const towns = world.places.filter((place) => place.rank !== undefined).map((place) => place.at);
+  const nodes: WorldGatherNode[] = [];
+  for (let y = 1; y < world.height - 1; y++)
+    for (let x = 1; x < world.width - 1; x++) {
+      const cell = y * world.width + x;
+      const look = looks[cells[cell]!];
+      const rule = look ? KIND_OF[look] : undefined;
+      if (!rule || !(grid.days[cell]! > 0) || grid.road[cell]) continue;
+      if (worldGatherHash(world.seed, cell, 1) > rule[1]) continue;
+      if (towns.some((at) => Math.hypot(at.x - x, at.y - y) < 1.6)) continue;
+      const [item, rare] = yields[rule[0]];
+      nodes.push({
+        id: `g${cell}`,
+        kind: rule[0],
+        at: {
+          x: Math.round((x + (worldGatherHash(world.seed, cell, 2) - 0.5) * 0.5) * 100) / 100,
+          y: Math.round((y + (worldGatherHash(world.seed, cell, 3) - 0.5) * 0.5) * 100) / 100,
+        },
+        item,
+        rare,
+      });
+    }
+  cache.set(game.world, nodes);
+  return nodes;
+}
+
+/** A node by id. */
+export function worldGatherNode(game: GameWorld, id: string): WorldGatherNode | undefined {
+  return worldGatherNodes(game).find((node) => node.id === id);
+}
+
+export interface WorldGatherTake {
+  item: string;
+  count: number;
+  rare: boolean;
+  minutes: number;
+  /** One line for the GM's digest. */
+  line: string;
+}
+
+/** What a take gives: seeded by the game seed and the action counter, so a take is the same if asked again. */
+export function worldGatherRoll(game: GameWorld, node: WorldGatherNode, counter: number): WorldGatherTake {
+  const roll = worldGatherHash(game.seed, counter, Number(node.id.slice(1)) || 0, 7);
+  const rare = roll > 0.9;
+  const count = rare ? 1 : 1 + Math.floor(worldGatherHash(game.seed, counter, 11) * 3);
+  const item = rare ? node.rare : node.item;
+  const verb = { herb: "gathered", ore: "mined", timber: "cut", salvage: "salvaged" }[node.kind];
+  return {
+    item,
+    count,
+    rare,
+    minutes: WORLD_GATHER_MINUTES[node.kind],
+    line: `${verb} ${count} × ${item}${rare ? " (a rare find)" : ""}`,
+  };
+}
+
+/** Pending actions since the last turn, kept in chat metadata (`gameActsPending`). */
+export interface WorldActsPending {
+  lines: string[];
+  /** Notable beats the GM should hear at once (a rare find). */
+  notable?: boolean;
+}
+
+export function worldActsFromMetadata(meta: Record<string, unknown> | null | undefined): WorldActsPending | null {
+  const raw = meta?.gameActsPending as WorldActsPending | undefined;
+  return raw && Array.isArray(raw.lines) && raw.lines.length ? raw : null;
+}
+
+/** The digest the GM reads: what the party did on the map since the last turn, folded by item. */
+export function worldActsDigest(pending: WorldActsPending | null): string {
+  if (!pending) return "";
+  const folded = new Map<string, number>();
+  for (const line of pending.lines) folded.set(line, (folded.get(line) ?? 0) + 1);
+  const parts = [...folded].map(([line, n]) => (n > 1 ? `${line} (${n} times)` : line));
+  return `Since the last turn, on the map the party ${parts.join("; ")}. These are done and already in the inventory: acknowledge them briefly if it fits, do not narrate them again or add them twice.`;
+}

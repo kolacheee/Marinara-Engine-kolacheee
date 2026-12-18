@@ -5,7 +5,7 @@
 // WorldOverworld the scene's handle (onApi) and the places clicked (onPick). The only Overworld since the 2D
 // map was retired (2026-12-17).
 // ──────────────────────────────────────────────
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
@@ -15,7 +15,7 @@ import {
   type WorldOverworld3dData,
   type WorldTownHd2dSpec,
 } from "@marinara-engine/shared";
-import type { Overworld3dApi, Overworld3dOptions } from "../../lib/overworld3d/scene";
+import type { GatherNodeView, Overworld3dApi, Overworld3dOptions } from "../../lib/overworld3d/scene";
 
 /** Whether this browser can draw the 3D views (WebGL). The Overworld is 3D only and says so when it cannot be
  *  drawn; dungeons and combat boards fall back to their flat drawing. Asked once. */
@@ -51,7 +51,13 @@ interface Overworld3dViewProps {
   ruined?: readonly string[];
   /** HD-2D towns as first seen, by settlement id: their plans are drawn instead of today's specs. */
   towns?: Record<string, WorldTownHd2dSpec>;
+  /** Gathering nodes (gameplay plan): drawn on the map; holding E by one takes from it. */
+  nodes?: GatherNodeView[];
+  onGather?: (node: GatherNodeView) => Promise<void> | void;
 }
+
+/** How long E is held to take from a node. */
+const GATHER_HOLD_MS = 600;
 
 export function Overworld3dView({
   game,
@@ -64,6 +70,8 @@ export function Overworld3dView({
   hidden,
   ruined,
   towns,
+  nodes,
+  onGather,
 }: Overworld3dViewProps) {
   const { t } = useTranslation();
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -95,8 +103,69 @@ export function Overworld3dView({
   }, [game, hiddenKey, ruinedKey, townsKey]);
   const season = time ? SEASONS.indexOf(worldDrawnSeason(game, time.day)) : 1;
   const night = time ? time.hour < 6 || time.hour >= 20 : undefined;
-  const live = useRef({ party, onApi, onPick, roam, onRoam });
-  live.current = { party, onApi, onPick, roam, onRoam };
+  const live = useRef({ party, onApi, onPick, roam, onRoam, nodes, onGather });
+  live.current = { party, onApi, onPick, roam, onRoam, nodes, onGather };
+  // The node the party stands by, and how far the hold to take from it has come (0..1).
+  const [nearNode, setNearNode] = useState<GatherNodeView | null>(null);
+  const [hold, setHold] = useState(0);
+  const busy = useRef(false);
+  const holdStart = useRef<number | null>(null);
+  const take = useCallback(async (node: GatherNodeView) => {
+    if (busy.current) return;
+    busy.current = true;
+    try {
+      await live.current.onGather?.(node);
+    } finally {
+      busy.current = false;
+    }
+  }, []);
+  const canGather = !!onGather;
+  // The hold lives across the parent's re-renders (a new onGather each time): it reads the latest through `live`.
+  useEffect(() => {
+    if (!nearNode || !canGather) return;
+    let raf = 0;
+    const step = () => {
+      const start = holdStart.current;
+      if (start === null) return;
+      const k = Math.min(1, (performance.now() - start) / GATHER_HOLD_MS);
+      setHold(k);
+      if (k >= 1) {
+        holdStart.current = null;
+        setHold(0);
+        void take(nearNode);
+        return;
+      }
+      raf = requestAnimationFrame(step);
+    };
+    // anywhere but a text field: the map need not hold the focus
+    const typing = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      return !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/u.test(el.tagName));
+    };
+    const down = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "e" || e.repeat || holdStart.current !== null || typing(e)) return;
+      holdStart.current = performance.now();
+      raf = requestAnimationFrame(step);
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "e") return;
+      holdStart.current = null;
+      cancelAnimationFrame(raf);
+      setHold(0);
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      cancelAnimationFrame(raf);
+      holdStart.current = null;
+      setHold(0);
+    };
+  }, [nearNode, canGather, take]);
+  useEffect(() => {
+    shown.current?.api.setNodes(nodes ?? []);
+  }, [nodes]);
   // Season and night are fixed when a scene is built (snow, lit windows), so a change builds a new one beside the
   // shown one, which stays until the new one is drawn.
   const shown = useRef<{ api: Overworld3dApi; el: HTMLDivElement } | null>(null);
@@ -127,6 +196,8 @@ export function Overworld3dView({
           onPick: (id) => live.current.onPick?.(id),
           roam: live.current.roam ?? null,
           onRoam: (path) => live.current.onRoam?.(path),
+          nodes: live.current.nodes ?? [],
+          onNodeNear: (node) => setNearNode(node),
           onReady: () => {
             if (cancelled || !built) return;
             const before = shown.current;
@@ -138,6 +209,7 @@ export function Overworld3dView({
             }
             setReady(true);
             live.current.onApi?.(shown.current.api);
+            shown.current.api.setNodes(live.current.nodes ?? []);
             // dev builds: the browser checks reach the scene
             if (import.meta.env.DEV) (window as { __ow3dScene?: unknown }).__ow3dScene = shown.current.api;
           },
@@ -174,6 +246,35 @@ export function Overworld3dView({
       data-overworld3d={ready ? "ready" : failed ? "failed" : "building"}
     >
       <div ref={hostRef} className="absolute inset-0" />
+      {ready && nearNode && onGather && (
+        <div
+          className="pointer-events-auto absolute bottom-[38%] left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-md border border-amber-200/60 bg-black/70 px-3 py-1.5 text-sm text-amber-50 shadow-lg"
+          data-gather-prompt={nearNode.id}
+        >
+          <kbd className="relative grid h-6 w-6 place-items-center rounded border border-amber-200/70 text-xs font-semibold">
+            E
+            <svg className="absolute -inset-1 h-8 w-8 -rotate-90" viewBox="0 0 32 32" aria-hidden="true">
+              <circle
+                cx="16"
+                cy="16"
+                r="14"
+                fill="none"
+                stroke="rgba(253,230,138,.9)"
+                strokeWidth="2.5"
+                strokeDasharray={`${hold * 88} 88`}
+              />
+            </svg>
+          </kbd>
+          <span>{t("game.overworld3d.gatherHold", { item: nearNode.item ?? "" })}</span>
+          <button
+            type="button"
+            className="rounded border border-amber-200/50 px-2 py-0.5 text-xs hover:bg-amber-200/20"
+            onClick={() => void take(nearNode)}
+          >
+            {t("game.overworld3d.gatherButton")}
+          </button>
+        </div>
+      )}
       {!ready && (
         <div className="absolute inset-0 grid place-items-center bg-[#0b0c10] text-sm text-white/70">
           {failed ? (
