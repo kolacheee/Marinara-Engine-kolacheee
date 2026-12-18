@@ -171,6 +171,15 @@ for (const spec of ENVS) {
         if (spread < 8) await page.waitForTimeout(1500);
       }
       expect(spread, "the board drew nothing").toBeGreaterThanOrEqual(8);
+      // The drawn board must sit under the squares: its middle row lies in the screen plane, so with the camera fitted to
+      // the room it lands where the layout puts it, to a pixel (a camera left unfitted once drew every board oversized).
+      const frame = await page.evaluate(() => {
+        const host = document.querySelector('[data-board3d="ready"]') as
+          (HTMLElement & { board3d?: { frame(): { got: Record<string, number>; want: Record<string, number> } | null } }) | null;
+        return host?.board3d?.frame() ?? null;
+      });
+      expect(frame, "the board's handle answers").not.toBeNull();
+      for (const k of ["left", "right", "cy"]) expect(Math.abs(frame!.got[k] - frame!.want[k]), `board ${k} off its squares`).toBeLessThan(3);
       await page.screenshot({ path: testInfo.outputPath(`tactical3d-${shot}.png`) });
       // A unit standing up is still picked by a click on it.
       await battle.getByRole("button", { name: /^Ana/ }).first().click();

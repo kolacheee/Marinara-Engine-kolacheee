@@ -644,6 +644,10 @@ export async function mountBoard3d(host, opts = {}) {
     update: (b) => { if (!disposed) { lastB = b; build3d(b); } },
     /** Rebuild with some of the last board's fields changed (weather, place): for tests and previews. */
     rebuild: (patch) => { if (!disposed && lastB) { lastB = { ...lastB, ...patch }; build3d(lastB); } },
+    /* where the board's middle row falls on screen (css px in the room), and where the layout says it should: the row
+       lies in the screen plane, so with the camera fitted the two agree to a pixel (a check for tests) */
+    frame: () => { if (!L || !lastB) return null; root.updateMatrixWorld(true); const pr = (x) => { const v = new THREE.Vector3(x, 0, 0).applyMatrix4(root.matrixWorld).project(cam); return [(v.x + 1) / 2 * L.roomW, (1 - v.y) / 2 * L.roomH]; };
+      const [l, y] = pr(-lastB.width / 2), [r] = pr(lastB.width / 2); return { got: { left: l, right: r, cy: y }, want: { left: L.cx - lastB.width * L.size / 2, right: L.cx + lastB.width * L.size / 2, cy: L.cy } }; },
     dispose: () => { disposed = true; cancelAnimationFrame(raf); composer?.dispose?.(); if (built) { built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); } renderer.dispose(); el.remove(); },
   };
 }
