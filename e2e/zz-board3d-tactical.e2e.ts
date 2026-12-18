@@ -47,7 +47,9 @@ const mapOf = (set: string) => ({
 for (const spec of ENVS) {
   // "plains~storm" stages that weather on the board, "town@cyber" a town street in that setting, "mansion@cyber" a room in it (all through the
   // backdrop's rebuild handle, after the plain board is shot).
-  const [entry, weather] = spec.split("~");
+  // "plains^step" stands the second fighter two levels up, right in front of the first with BOARD3D_TURN=1.
+  const [plainSpec, staged] = spec.split("^");
+  const [entry, weather] = plainSpec.split("~");
   const [base, kit] = entry.split("@");
   const set = base.startsWith("set:") ? base.slice(4) : null;
   const environment = set ? envOfSet(set) : base === "town" ? "city" : base;
@@ -87,6 +89,14 @@ for (const spec of ENVS) {
       });
       expect(started.ok(), await started.text()).toBeTruthy();
       const state = (await started.json()).state as TacticalCombatState;
+      if (staged === "step") {
+        const [back, front] = state.units.filter((u) => u.side === "party");
+        const rows = state.grid.tiles.length;
+        const cols = state.grid.tiles[0]!.length;
+        state.grid.elevation = Array.from({ length: rows }, () => Array<number>(cols).fill(0));
+        state.grid.elevation[front!.y]![front!.x] = 2;
+        for (const u of [back!, front!]) state.grid.tiles[u.y]![u.x] = "plains";
+      }
       const message = await request.post(`/api/chats/${chatId}/messages`, {
         data: { role: "assistant", content: "Gnolls in the pass. [state: combat]" },
       });
@@ -134,7 +144,7 @@ for (const spec of ENVS) {
       await expect(battle.locator('[data-board-view="3d"]')).toBeVisible({ timeout: 60_000 });
       await expect(battle.locator('[data-board3d="ready"]')).toBeVisible({ timeout: 60_000 });
       await page.waitForTimeout(2500);
-      const shot = spec.replace(":", "-").replace("~", "-").replace("@", "-");
+      const shot = spec.replace(":", "-").replace("~", "-").replace("@", "-").replace("^", "-");
       // turned first: a turn rebuilds from the board's own props, which would drop a test's injected weather or kit
       for (let k = 0; k < TURN; k++) {
         await page.locator('[data-board3d-turn="1"]').click();

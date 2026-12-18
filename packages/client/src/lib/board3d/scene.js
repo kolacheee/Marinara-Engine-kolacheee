@@ -117,19 +117,19 @@ const kitCache = {}, roomKitOf = (name) => (kitCache[name] ??= makeKit(name, { b
  *  one (a car park, a warehouse, a bunker), `castle` a temple's court. */
 const ROOMS = {
   mansion: {
-    modern: { floor: 'floor', rug: 0x5a6a78, edge: 0xc8c0b0, lamp: 0xffe2b0, light: [['settle', .85], ['table', .85], ['desk', .85], ['sideboard', .85], ['chest', .9]], heavy: [['shelf', .62], ['counter', .9], ['cupboard', .62], ['counter', .9]], solid: [['shelf', .62], ['wardrobe', .62]] },
-    cyber: { floor: 'floor', lamp: 0xff40c0, light: [['settle', .85], ['table', .85], ['desk', .85], ['sideboard', .85], ['chest', .9]], heavy: [['dresser', .62], ['counter', .9], ['cupboard', .62]], solid: [['rack', .62]] },
-    space: { floor: 'worn', dim: .85, lamp: 0xc8ecff, light: [['settle', .85], ['table', .85], ['desk', .85], ['chest', .9]], heavy: [['dresser', .62], ['counter', .9], ['crate', 1]], solid: [['rack', .62], ['wardrobe', .62]] },
-    scrap: { floor: 'boards', lamp: 0xffb060, light: [['settle', .85], ['table', .85], ['barrel', .85], ['chest', .9]], heavy: [['crate', 1], ['counter', .9], ['stillage', .62]], solid: [['shelf', .62], ['wardrobe', .62]] },
-    eastern: { floor: 'boards', rug: 0xa89c68, edge: 0x2c3428, lamp: 0xff8a50, light: [['table', .85], ['chest', .9], ['desk', .85], ['settle', .85]], heavy: [['counter', .9], ['dresser', .62], ['cupboard', .62]], solid: [['shelf', .62]] },
+    modern: { floor: 'floor', cap: 0x8c8478, rug: 0x5a6a78, edge: 0xc8c0b0, lamp: 0xffe2b0, light: [['settle', .85], ['table', .85], ['desk', .85], ['sideboard', .85], ['chest', .9]], heavy: [['shelf', .62], ['counter', .9], ['cupboard', .62]], solid: ['pillar'] },
+    cyber: { floor: 'floor', span: 2, cap: 0x3e4250, lamp: 0xff40c0, light: [['settle', .85], ['table', .85], ['desk', .85], ['sideboard', .85], ['chest', .9]], heavy: [['rack', .62], ['counter', .9], ['cupboard', .62]], solid: ['pillar'] },
+    space: { floor: 'worn', dim: .85, cap: 0x5a6674, rug: 0x2e5478, edge: 0xc8ced6, lamp: 0xc8ecff, light: [['settle', .85], ['table', .85], ['desk', .85], ['chest', .9]], heavy: [['rack', .62], ['counter', .9], ['crate', 1]], solid: ['pillar'] },
+    scrap: { floor: 'boards', cap: 0x6e6254, lamp: 0xffb060, light: [['settle', .85], ['table', .85], ['barrel', .85], ['chest', .9]], heavy: [['crate', 1], ['counter', .9], ['stillage', .62]], solid: ['pillar'] },
+    eastern: { floor: 'boards', cap: 0x6a4434, rug: 0xa89c68, edge: 0x2c3428, lamp: 0xff8a50, light: [['table', .85], ['chest', .9], ['desk', .85], ['settle', .85]], heavy: [['counter', .9], ['dresser', .62], ['cupboard', .62]], solid: ['pillar'] },
   },
   dungeon: {
-    modern: { floor: 'stone', dim: .62, bare: true, lamp: 0xe8f0ff, light: [['barrel', .85], ['crate', .85]], heavy: [['crate', 1.1], ['stillage', .62]], solid: [['stillage', .66]] },
-    cyber: { floor: 'stone', bare: true, lamp: 0x40e8ff, light: [['barrel', .85], ['chest', .9]], heavy: [['crate', 1.1], ['stillage', .62]], solid: [['rack', .62]] },
-    space: { floor: 'worn', dim: .8, bare: true, lamp: 0xc8ecff, light: [['barrel', .85], ['chest', .9]], heavy: [['crate', 1.1], ['stillage', .62]], solid: [['rack', .62]] },
-    scrap: { floor: 'stone', dim: .8, bare: true, lamp: 0xffb060, light: [['barrel', .85], ['chest', .9]], heavy: [['crate', 1.1], ['stillage', .62]], solid: [['stillage', .66]] },
+    modern: { floor: 'stone', dim: .62, bare: true, cap: 0x7a766e, lamp: 0xe8f0ff, light: [['barrel', .85], ['sack', 1]], heavy: [['crate', 1.1], ['stillage', .62]], solid: ['pillar'] },
+    cyber: { floor: 'stone', bare: true, cap: 0x4a4e5c, lamp: 0x40e8ff, light: [['barrel', .85], ['sack', 1]], heavy: [['chest', 1.1], ['rack', .62]], solid: ['pillar'] },
+    space: { floor: 'worn', dim: .8, bare: true, cap: 0x5a6674, lamp: 0xc8ecff, light: [['barrel', .85], ['sack', 1]], heavy: [['crate', 1.1], ['stillage', .62]], solid: ['pillar'] },
+    scrap: { floor: 'stone', dim: .8, bare: true, cap: 0x6e6254, lamp: 0xffb060, light: [['barrel', .85], ['sack', 1]], heavy: [['crate', 1.1], ['stillage', .62]], solid: ['pillar'] },
   },
-  castle: { eastern: { floor: 'hallF', bare: true, lamp: 0xff8a50, light: [['chest', .9], ['barrel', .85]], heavy: [['counter', .9], ['dresser', .62]], solid: null } },
+  castle: { eastern: { floor: 'hallF', span: 2, bare: true, cap: 0x6a4434, lamp: 0xff8a50, light: [['brazier', .8], ['barrel', .85]], heavy: [['image', .75], ['table', .95]], solid: ['pillar'] } },
 };
 // a soft round glow, drawn additively round what burns (a lava seep's halo on the rock)
 let haloTex = null;
@@ -195,7 +195,7 @@ export async function mountBoard3d(host, opts = {}) {
     const deck = () => extTex('space/deck'), deckHi = () => extTex('space/panel_steel');   // raised blocks in plain big panels: in deck plate they read as stacked boxes
     const look = D ? { ...base, ground: D.station ? deck : D.floor, tint: D.station ? 0xc8ccd4 : new THREE.Color(D.floorTint).lerp(new THREE.Color(0xffffff), .2).getHex(), ruin: D.station ? deckHi : D.floor, side: () => D.wallT, wall: () => D.wallT, wallTint: D.wallTint,
       water: D.liquid, glow: Math.min(.4, D.liquidGlow || .35), lava: !!D.lava, indoor: true, dark: true, cave: D.cave, growth: null, amb: D.amb, lamp: D.lamp } : RM
-      ? { ...base, dark: false, tint: new THREE.Color(hex(RM.floor)).multiplyScalar(RM.dim || 1).getHex(), ground: rm(RM.floor), ruin: rm(RM.floor), side: rm('stone'), wall: rm(RM.bare ? 'stone' : 'plaster'), wallTint: new THREE.Color(hex(RM.bare ? 'stone' : 'plaster')).multiplyScalar((RM.bare && RM.dim) || .78).getHex(), growth: null, span: 1 } : base;
+      ? { ...base, dark: false, tint: new THREE.Color(hex(RM.floor)).multiplyScalar(RM.dim || 1).getHex(), ground: rm(RM.floor), ruin: rm(RM.floor), side: rm('stone'), wall: rm(RM.bare ? 'stone' : 'plaster'), wallTint: new THREE.Color(hex(RM.bare ? 'stone' : 'plaster')).multiplyScalar((RM.bare && RM.dim) || .78).getHex(), growth: null, span: RM.span || 1 } : base;
     const cover = D || RM ? null : COVER[town ? 'town' : b.environment] || null;
     const W = b.width, H = b.height, g = new THREE.Group(); built = g; root.add(g);
     const at = new Map(b.cells.map((c) => [c.x + ',' + c.y, c])), C = (x, y) => at.get(x + ',' + y);
@@ -204,9 +204,9 @@ export async function mountBoard3d(host, opts = {}) {
     const mat = (t, o = {}) => { const m = new THREE.MeshStandardMaterial({ map: t, roughness: .92, ...o }); return m; };
     // tops: one quad per cell at its height, UVs in board space so the texture runs on across cells; each corner
     // shaded by what stands round it: darker at the foot of a step up (ambient occlusion), a touch brighter on a lip
-    const tops = {}, sides = [];
+    const tops = {}, sides = [], UO = RM ? [W / 2, H / 2] : [0, 0];   // (a room's tiles start at the board's corner, so each lies on a square)
     const quad = (x0, y0, x1, y1, z, span = 4, shade) => { const q = new THREE.PlaneGeometry(x1 - x0, y1 - y0); q.translate((x0 + x1) / 2, (y0 + y1) / 2, z);
-      const uv = q.attributes.uv, p = q.attributes.position; for (let k = 0; k < uv.count; k++) uv.setXY(k, p.getX(k) / span, p.getY(k) / span);
+      const uv = q.attributes.uv, p = q.attributes.position; for (let k = 0; k < uv.count; k++) uv.setXY(k, (p.getX(k) + UO[0]) / span, (p.getY(k) + UO[1]) / span);
       const col = new Float32Array(p.count * 3); for (let k = 0; k < p.count; k++) { const v = shade ? shade(p.getX(k), p.getY(k)) : 1; col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v; }
       q.setAttribute('color', new THREE.BufferAttribute(col, 3)); return q; };
     // a cell's side faces down to its lower neighbour, shaded from a lit lip to a dark foot, so raised ground reads as a block of earth
@@ -327,17 +327,24 @@ export async function mountBoard3d(host, opts = {}) {
       // a quarter turn, a little more, a size a little off and off the centre: a row of the same model never reads as stamped
       o.rotation.y = Math.floor(r(84) * 4) * Math.PI / 2 + (r(85) - .5) * .17; const p = stand(o, c, s * (.88 + r(86) * .24)); p.position.x += (r(87) - .5) * .08; p.position.y += (r(88) - .5) * .06; fireLight(p, o); return true; };
     const plasterM = ['plaster_cream', 'plaster_ochre', 'plaster_white', 'plaster_rose'].map((n) => new THREE.MeshStandardMaterial({ map: tex('m/' + n), roughness: .95 }));
+    const SM0 = (color) => new THREE.MeshStandardMaterial({ color, roughness: .85 });
     const capWoodM = new THREE.MeshStandardMaterial({ map: tex('m/beam'), color: 0xe0c8a8, roughness: .7 });
     const beamM = new THREE.MeshStandardMaterial({ map: tex('m/beam'), color: 0x8a6a50, roughness: .9 });
-    const roomCapM = RM && RK.mat.beam().clone(); if (roomCapM) { const l = roomCapM.color.getHSL({}).l;   // a wall's top neither glares nor reads as a pit
-      if (l > .6) roomCapM.color.multiplyScalar(.5); else if (l < .12) roomCapM.color.lerp(new THREE.Color(0x8a90a8), .35); }
+    const roomCapM = RM && SM0(RM.cap), roomTrimM = RM && SM0(new THREE.Color(RM.cap).multiplyScalar(.55).getHex());   // a wall's top in the room's own colour, a darker edge round it
     const dimmed = new Map();   // the kits' white furniture, toned to the board's brighter light
     // a room's own furniture on a covering square (the kits pick colours by chance: by the square's here, so a turn of the view keeps them)
-    const furnish = (c, list, r) => { if (!list) return false; const [type, s] = list[Math.floor(r(82) * list.length)], fn = RK.build[type]; if (!fn) return false;
+    const furnish = (c, list, r) => { if (!list) return false;
+      if (list[0] === 'pillar') { const o = new THREE.Group(), h = .82, eastern = kitName === 'eastern';   // what nothing passes is a pillar of the room, never a piece of its furniture
+        if (eastern) { kCyl(.26, .28, h, lacquerM, 0, h / 2, 0, o, 14); kCyl(.36, .4, .12, SM0(0x8a8478), 0, .06, 0, o, 14); } else { kBox(.74, h, .74, wallM, 0, h / 2, 0, o); kBox(.8, .1, .8, RK.mat.dark(), 0, .05, 0, o); }
+        kBox(eastern ? .62 : .8, .07, eastern ? .62 : .8, roomCapM, 0, h + .03, 0, o); stand(o, c); return true; }
+      const [type, s] = list[Math.floor(r(82) * list.length)], fn = RK.build[type]; if (!fn) { const o = build(type, 1); if (!o) return false; const p = stand(dress(o), c, s); fireLight(p, o); return true; }
       const random = Math.random; let k = 300, o; Math.random = () => r(++k); try { o = fn(1, 1, { forms: false, p: {} }); } finally { Math.random = random; } if (!o) return false;
-      o.traverse((m) => { const q = m.isMesh && m.material; if (!q?.color || q.emissive?.getHex() && q.emissiveIntensity > 0) return; const l = q.color.getHSL({}).l; if (l < .6 || q.map) return;
-        if (!dimmed.has(q)) { const d = q.clone(); d.color.multiplyScalar(.55); dimmed.set(q, d); } m.material = dimmed.get(q); });
-      o.rotation.y = [0, 0, Math.PI / 2, -Math.PI / 2][Math.floor(r(84) * 4)] + (r(85) - .5) * .12; stand(o, c, s); return true; };
+      o.traverse((m) => { const q = m.isMesh && m.material; if (!q?.color || q.emissive?.getHex() && q.emissiveIntensity > 0) return; const { h, s: sat, l } = q.color.getHSL({}), red = sat > .5 && (h < .04 || h > .96); if (q.map || (l < .6 && l > .05 && !red)) return;
+        if (!dimmed.has(q)) { const d = q.clone(); if (l >= .6) d.color.multiplyScalar(.55); else if (red) d.color.set(0x6e2a20); else d.color.lerp(new THREE.Color(0x6a6460), .3); dimmed.set(q, d); } m.material = dimmed.get(q); });
+      o.rotation.y = [0, 0, Math.PI / 2, -Math.PI / 2][Math.floor(r(84) * 4)] + (r(85) - .5) * .12;
+      { const hi = new THREE.Box3().setFromObject(o).max.y * s; if (hi > .8) o.scale.y *= .8 / hi; }   // no taller than the walls, so it never hides the square behind
+      stand(o, c, s); return true; };
+    const lacquerM = SM0(0x7a2a20);
     const roofM = ['roof_terra', 'roof_brown', 'roof_slate'].map((n) => new THREE.MeshStandardMaterial({ map: tex('m/' + n), roughness: .9 }));
     const glassM = new THREE.MeshStandardMaterial({ color: 0x2a3440, roughness: .3 }), litM = new THREE.MeshStandardMaterial({ color: 0x2a3440, emissive: 0xffb060, emissiveIntensity: .6 });
     // a house front on a wall square in town, in the town's own setting: timber-framed plaster under a pitched roof
@@ -452,8 +459,13 @@ export async function mountBoard3d(host, opts = {}) {
         if (r(17 + i) < .6) for (let k = 0; k < 2; k++) { const rb = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .3, 4), rebarM); rb.position.set(x + (k - .5) * .14, h + .12, (r(20 + i + k) - .5) * .6); rb.rotation.z = (r(23 + i + k) - .5) * .7; o.add(rb); } }
       const grime = new THREE.Mesh(new THREE.BoxGeometry(1.015, .16, 1.015), grimeM); grime.position.y = .08; o.add(grime);
       stand(o, c); return true; };
-    for (const c of b.cells) { if (c.outside) continue; const r = (k) => hash(c.x, c.y, k), rnd = (() => { let k = 0; return () => r(++k); })();
+    // a square the board's outline cut off is closed to steps and to sight: indoors it is wall, in a cave or among
+    // mountains and ruins it is rock (drawn as dim floor it read as a square to stand on)
+    const offMap = (c) => !c.outside ? c : town ? null : (D ? !D.cave : look.indoor && b.environment !== 'cave') ? { ...c, terrain: 'wall', solid: true, outside: false, off: true, height: 0 }
+      : D?.cave || ['cave', 'mountains', 'snow', 'ruins', 'volcanic', 'desert', 'wasteland'].includes(b.environment) ? { ...c, terrain: 'rock', solid: true, outside: false, off: true, height: 0 } : null;
+    for (const c0 of b.cells) { const c = offMap(c0); if (!c) continue; const r = (k) => hash(c.x, c.y, k), rnd = (() => { let k = 0; return () => r(++k); })();
       const wallish = c.terrain === 'wall' || (c.solid && c.terrain !== 'mountain' && c.terrain !== 'water');
+      if (c.terrain === 'rock') { const o = new THREE.Group(); lump(.5, rockM, o, 0, .25, 0, rnd, 1.35); lump(.26, rockM, o, .3 * (r(1) < .5 ? 1 : -1), .12, .28, rnd, 1); stand(o, c); continue; }
       // inside a dungeon or a building, or in town: the place's own furniture and fittings as the cover
       const SC = D && SET_COVER[b.place.dungeonSet];
       if (SC && c.terrain === 'forest' && setProp(c, SC.light, r)) continue;
@@ -500,6 +512,8 @@ export async function mountBoard3d(host, opts = {}) {
           if (RM) { const kick = new THREE.Mesh(new THREE.BoxGeometry(1.015, .09, 1.015), RK.mat.dark()); kick.position.y = .045; w.add(kick); }
           else if (b.environment === 'mansion') { const wain = new THREE.Mesh(new THREE.BoxGeometry(1.015, h * .38, 1.015), beamM); wain.position.y = h * .19; w.add(wain); const rail = new THREE.Mesh(new THREE.BoxGeometry(1.03, .035, 1.03), beamM); rail.position.y = h * .38; w.add(rail); }
           const cap = new THREE.Mesh(new THREE.BoxGeometry(1.02, .08, 1.02), RM ? roomCapM : b.environment === 'mansion' ? capWoodM : D?.station ? capSteelM : topM); cap.position.y = h + .04; w.add(cap);
+          if (RM) for (const [dx, dy, sx, sz, x, z] of [[1, 0, .07, 1.03, .485, 0], [-1, 0, .07, 1.03, -.485, 0], [0, 1, 1.03, .07, 0, .485], [0, -1, 1.03, .07, 0, -.485]]) { const n = C(c.x + dx, c.y + dy);   // only where the wall ends, so a run of it is one wall
+            if (n && (n.outside || n.terrain === 'wall')) continue; const t = new THREE.Mesh(new THREE.BoxGeometry(sx, .03, sz), roomTrimM); t.position.set(x, h + .085, z); w.add(t); }
           // a station's wall block is a bulkhead: a dark kick plate and a lit strip, so a run of them stops reading as stacked crates
           if (D?.station) { const kick = new THREE.Mesh(new THREE.BoxGeometry(1.012, .14, 1.012), bulkM); kick.position.y = .07; w.add(kick);
             const strip = new THREE.Mesh(new THREE.BoxGeometry(1.014, .03, 1.014), stripM); strip.position.y = h * .66; strip.castShadow = false; w.add(strip); }
@@ -556,7 +570,7 @@ export async function mountBoard3d(host, opts = {}) {
     { const A = 5, X0 = -W / 2 - A, X1 = W / 2 + A, Y0 = -H / 2 - A, Y1 = H / 2 + A;
       const ap = new THREE.PlaneGeometry(X1 - X0, Y1 - Y0, (W + 2 * A) * 2, (H + 2 * A) * 2); ap.translate(0, 0, 0);
       const p = ap.attributes.position, uv = ap.attributes.uv, col = new Float32Array(p.count * 3);
-      for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k); uv.setXY(k, x / (look.span || 4), y / (look.span || 4));
+      for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k); uv.setXY(k, (x + UO[0]) / (look.span || 4), (y + UO[1]) / (look.span || 4));
         const d = Math.max(Math.abs(x) - W / 2, Math.abs(y) - H / 2, 0), f = Math.max(0, 1 - d / A), v = (.1 + (look.indoor || D ? .8 : .64) * Math.pow(f, 1.3)) * ((look.indoor || D) && !D?.cave && b.environment !== 'cave' && (Math.abs(x) > W / 2 + 1 || y > H / 2 + 1) ? .3 : 1); col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v;   // a step darker right off the board, so its edge reads; inside, past the walls the floor falls to dark, so a room ends at its walls
         if (d === 0 && (Math.abs(x) < W / 2 - .01 && Math.abs(y) < H / 2 - .01)) p.setZ(k, BASE); }   // under the board it sinks away, out of the pools' way
       ap.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -574,7 +588,7 @@ export async function mountBoard3d(host, opts = {}) {
       else if (D?.cave || b.environment === 'cave') ring((c) => { const o = new THREE.Group(), rr = (() => { let k = 0; return () => hash(c.x, c.y, ++k); })(); lump(.55, ringRockM, o, 0, .5, 0, rr, 2.6 + hash(c.x, c.y, 9)); stand(o, c); });
       else if (indoor) { const wh = 2.4, back = new THREE.Mesh(new THREE.BoxGeometry(W + 2, wh, 1), wallM); const sideW = (sx) => new THREE.Mesh(new THREE.BoxGeometry(1, wh * .6, H + 1), wallM);
         for (const [m, x, y, h] of [[back, 0, H / 2 + .5, wh], [sideW(-1), -W / 2 - .5, .5 - .5, wh * .6], [sideW(1), W / 2 + .5, 0, wh * .6]]) {
-          const uvq = m.geometry.attributes.uv; for (let k = 0; k < uvq.count; k++) uvq.setXY(k, uvq.getX(k) * (W + 2) / (look.span || 2), uvq.getY(k) * h / (look.span || 2));
+          const uvq = m.geometry.attributes.uv; for (let k = 0; k < uvq.count; k++) uvq.setXY(k, uvq.getX(k) * (W + 2) / (RM ? 1 : 2), uvq.getY(k) * h / (RM ? 1 : 2));
           const w = new THREE.Group(); w.rotation.x = Math.PI / 2; w.position.set(x, y, BASE); m.position.y = h / 2; w.add(m); m.castShadow = m.receiveShadow = true;
           if (capM) { const cap = new THREE.Mesh(new THREE.BoxGeometry(m.geometry.parameters.width + .02, .08, m.geometry.parameters.depth + .02), capM); cap.position.y = h + .04; w.add(cap); }
           g.add(w); } }
@@ -601,12 +615,12 @@ export async function mountBoard3d(host, opts = {}) {
         desert: ['column', 'bones', 'cart'], snow: ['woodpile', 'brazier'], water: ['cart', 'barrel', 'crate_sacks'], wasteland: ['cart', 'rubble', 'barrel'], ruins: ['statue', 'column'] }[town || D ? '' : b.environment];
       if (LANDMARK) for (const [x, k] of [[-.75, 1], [W - .25, 2]]) { const y = Math.min(H - 1, Math.floor(hash(k, W, 77) * Math.max(1, H - 2)) + 1), name = LANDMARK[Math.floor(hash(k, H, 78) * LANDMARK.length)];
         const o = build(name, Math.floor(hash(x, y, 79) * 9)); if (!o) continue; dress(o); o.rotation.y = hash(x, y, 80) * 6.28; const p = stand(o, { x, y, height: 0, terrain: 'plains' }, .85); fireLight(p, o); } }
-    // ---------- cover marks: a small pip in the near corner of each covering square (one for light, two for heavy), drawn
+    // ---------- cover marks: a small pip in the far corner of each covering square (in the near one a wall in front had them on its top) (one for light, two for heavy), drawn
     // over everything so a prop of any kind reads as the cover it is
     { const pipM = new THREE.MeshBasicMaterial({ color: 0xf4ecd8, transparent: true, opacity: .85, depthTest: false }), rimM = new THREE.MeshBasicMaterial({ color: 0x14100c, transparent: true, opacity: .7, depthTest: false });
       const pipG = new THREE.CircleGeometry(.05, 4), rimG = new THREE.CircleGeometry(.075, 4), pips = [], rims = [];
       for (const c of b.cells) { if (c.outside || c.solid) continue; const n = c.terrain === 'forest' ? 1 : c.terrain === 'ruin' ? 2 : 0; if (!n) continue;
-        for (let i = 0; i < n; i++) { const x = cx(c.x) - .38 + i * .15, y = cy(c.y) - .38, z = top(c) + .03; pips.push(pipG.clone().translate(x, y, z + .001)); rims.push(rimG.clone().translate(x, y, z)); } }
+        for (let i = 0; i < n; i++) { const x = cx(c.x) - .38 + i * .15, y = cy(c.y) + .38, z = top(c) + .03; pips.push(pipG.clone().translate(x, y, z + .001)); rims.push(rimG.clone().translate(x, y, z)); } }
       if (pips.length) { const rm = new THREE.Mesh(mergeGeometries(rims), rimM), pm = new THREE.Mesh(mergeGeometries(pips), pipM); rm.renderOrder = 5; pm.renderOrder = 6; g.add(rm); g.add(pm); } }
     // ---------- a mansion's rug down the middle of the floor, so a hall is a room and not a plank field
     if (RM?.rug) { for (const [w2, h2, z, color] of [[W * .5 + .16, H * .4 + .16, .006, RM.edge], [W * .5, H * .4, .008, RM.rug]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w2, h2), new THREE.MeshStandardMaterial({ color, roughness: 1, depthWrite: false })); m.position.z = z; m.renderOrder = z * 100; m.receiveShadow = true; g.add(m); } }
@@ -631,7 +645,7 @@ export async function mountBoard3d(host, opts = {}) {
         else if (kitName === 'scrap') { box(o, .015, .25, .015, frameM, 0, 1.6, .14); const l = new THREE.Mesh(new THREE.SphereGeometry(.06, 8, 6), lampM); l.position.set(0, 1.45, .14); o.add(l); }
         else box(o, RM.bare ? 1 : .5, .06, .08, lampM, 0, 1.62, .05);
         if (!RM.bare && x + 1.5 < W - .5) { box(o, .8, .85, .03, frameM, 1.5, 1.35, .015); box(o, .7, .75, .02, paneM, 1.5, 1.35, .03); box(o, .03, .75, .03, frameM, 1.5, 1.35, .035); }
-        const p = stand(o, at); lampOf(p, [0, 1.45, .4, 1.2, 3.4, RM.lamp]); } }
+        const p = stand(o, at); lampOf(p, [0, 1.45, .7, .7, 3.4, RM.lamp]); } }
     else if (!town && (D ? !D.cave : look.indoor && b.environment !== 'cave')) { const kind = D ? (D.station ? 'station' : 'stone') : b.environment === 'mansion' ? 'mansion' : b.environment === 'spaceship' ? 'station' : 'stone';
       const set = b.place?.dungeonSet, cloth = set === 'dungeon_sewer' || set === 'dungeon_crypt' ? null : set === 'dungeon_temple' ? 0xd8b060 : 0xffffff;
       const bannerM = new THREE.MeshStandardMaterial({ map: tex('m/cloth_red'), side: THREE.DoubleSide, roughness: .9 }), winM = new THREE.MeshStandardMaterial({ map: tex('m/window_glow'), emissive: 0xffd8a0, emissiveMap: tex('m/window_glow'), emissiveIntensity: .7 });
