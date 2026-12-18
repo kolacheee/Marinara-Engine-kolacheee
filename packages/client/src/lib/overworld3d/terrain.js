@@ -110,7 +110,8 @@ export function buildTerrain(W, G, opts = {}) {
   fieldTex.magFilter = fieldTex.minFilter = THREE.NearestFilter; fieldTex.needsUpdate = true;
   // layer table: look x season -> layer
   const lay = new Float32Array(LOOKS.length * 4);
-  LOOKS.forEach((l, i) => SEASONS.forEach((s, j) => { const m = FAM_MAT[opts.family]?.[l] || LOOK_MAT[l] || 'grass'; lay[i * 4 + j] = G.index[m + '@' + s] ?? G.index[m] ?? 0; }));
+  LOOKS.forEach((l, i) => SEASONS.forEach((s, j) => { let m = FAM_MAT[opts.family]?.[l] || LOOK_MAT[l] || 'grass'; if (m === 'paddy' && s === 'winter') m = 'plough';   // paddies drained for the winter: snow in the furrows
+    lay[i * 4 + j] = G.index[m + '@' + s] ?? G.index[m] ?? 0; }));
   const L = (n) => SEASONS.map((s) => G.index[n + '@' + s] ?? G.index[n] ?? 0);
   const uniforms = {
     tGround: { value: G.tex }, tMtn: { value: mtnTex }, tCrat: { value: cratTex }, uCrat: { value: LID.craters }, uSub: { value: LID.suburb }, uAsh: { value: G.index.ash ?? 0 }, uScorch: { value: G.index.scorch ?? 0 }, tFields: { value: fieldTex }, tLook: { value: lookTex }, tDist: { value: distTex }, uSize: { value: new THREE.Vector2(NW / S, NH / S) },

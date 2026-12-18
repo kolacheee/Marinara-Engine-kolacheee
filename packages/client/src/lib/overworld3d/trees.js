@@ -57,8 +57,8 @@ function jungletree(seed) {
 }
 function bamboo(seed) {
   const r = rng(seed), parts = [];
-  for (let k = 0; k < 7; k++) { const a = r() * 6.28, d = r() * .22, h = .9 + r() * .6; parts.push([trunk(.022, .018, h, Math.cos(a) * d, Math.sin(a) * d, 5, (r() - .5) * .12), 2]);
-    parts.push([clump(.13 + r() * .06, Math.cos(a) * d, h, Math.sin(a) * d, seed + k, .5, 0), 1]); }
+  for (let k = 0; k < 9; k++) { const a = r() * 6.28, d = r() * .26, h = 1.1 + r() * .75, lean = (r() - .5) * .16; parts.push([trunk(.02, .016, h, Math.cos(a) * d, Math.sin(a) * d, 5, lean), 2]);   // tall pale culms, feathery leaf sprays up the top third
+    for (const [f, sz] of [[1, .1], [.82, .085], [.66, .07]]) parts.push([clump(sz + r() * .03, Math.cos(a) * d + lean * h * f * .5 + (r() - .5) * .08, h * f, Math.sin(a) * d + (r() - .5) * .08, seed + k * 3 + f * 10, .45, 0), 1]); }
   return merge(parts);
 }
 export function bush(seed, size = 1) {
@@ -84,7 +84,7 @@ export function treeMats(kind, season) {
     case 'autumn': return [mat('bark', { color: 0xe8e0d8 }), mat(s === 'winter' ? 'leaves' : 'leaves_autumn', { color: s === 'spring' ? 0xfff0c0 : 0xffffff }), lying];
     case 'conifer': return [bark, mat('leaves', { color: 0xb4d4b0 }), snow];
     case 'jungle': return [bark, mat('leaves', { color: 0xa8e090 }), snow];
-    case 'bamboo': return [bark, mat('leaves', { color: 0xc8f090 }), mat('leaves', { color: 0x9ccf70 })];
+    case 'bamboo': return [bark, mat('leaves', { color: s === 'winter' ? 0xc8d8b0 : 0xe4ffb0 }), mat(null, { color: 0xa8c862 })];   // yellow-green culms, bright leaves
     case 'dead': return [mat('bark', { color: 0x9a9088 }), bark, lying];
     case 'fruit': return [bark, s === 'winter' ? lying : mat(leaves, { color: s === 'spring' ? 0xffe0f0 : tint }), lying];
     case 'bush': return [bark, s === 'winter' ? lying : mat(leaves, { color: s === 'autumn' ? 0xffffff : 0xd8ecc0 }), lying];
