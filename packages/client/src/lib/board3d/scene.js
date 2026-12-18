@@ -463,7 +463,7 @@ export async function mountBoard3d(host, opts = {}) {
       const ap = new THREE.PlaneGeometry(X1 - X0, Y1 - Y0, (W + 2 * A) * 2, (H + 2 * A) * 2); ap.translate(0, 0, 0);
       const p = ap.attributes.position, uv = ap.attributes.uv, col = new Float32Array(p.count * 3);
       for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k); uv.setXY(k, x / 4, y / 4);
-        const d = Math.max(Math.abs(x) - W / 2, Math.abs(y) - H / 2, 0), f = Math.max(0, 1 - d / A), v = .1 + .8 * Math.pow(f, 1.6); col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v;
+        const d = Math.max(Math.abs(x) - W / 2, Math.abs(y) - H / 2, 0), f = Math.max(0, 1 - d / A), v = .1 + (look.indoor || D ? .8 : .64) * Math.pow(f, 1.3); col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v;   // a step darker right off the board, so its edge reads (inside, walls mark it)
         if (d === 0 && (Math.abs(x) < W / 2 - .01 && Math.abs(y) < H / 2 - .01)) p.setZ(k, BASE); }   // under the board it sinks away, out of the pools' way
       ap.setAttribute('color', new THREE.BufferAttribute(col, 3));
       const am = mat(look.ground(), { color: tint, vertexColors: true }), apron = new THREE.Mesh(ap, am); apron.receiveShadow = true; g.add(apron);
@@ -619,7 +619,7 @@ export async function mountBoard3d(host, opts = {}) {
   // the camera that sees the room as the CSS perspective does: 1 unit = 1 css px at the screen plane, the room's middle
   // at the origin; the board's group sits at its middle, tipped back by the tilt, scaled by the square's size
   const layout = (l) => { L = l; const { roomW, roomH, perspective: P } = l;
-    renderer.setSize(roomW, roomH, false); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(roomW, roomH); tilts.forEach((t) => { t.uniforms.res.value.set(roomW, roomH); t.uniforms.focus.value = Math.min(.7, Math.max(.3, 1 - l.cy / roomH)); }); }   // sharp where the board is, not the room's middle cam.aspect = roomW / roomH; cam.fov = 2 * Math.atan(roomH / 2 / P) * 180 / Math.PI; cam.near = P / 20; cam.far = P * 6;
+    renderer.setSize(roomW, roomH, false); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(roomW, roomH); tilts.forEach((t) => { t.uniforms.res.value.set(roomW, roomH); t.uniforms.focus.value = Math.min(.7, Math.max(.3, 1 - l.cy / roomH)); }); }   /* sharp where the board is, not the room's middle */ cam.aspect = roomW / roomH; cam.fov = 2 * Math.atan(roomH / 2 / P) * 180 / Math.PI; cam.near = P / 20; cam.far = P * 6;
     cam.position.set(0, 0, P); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
     root.position.set(l.cx - roomW / 2, roomH / 2 - l.cy, 0); root.rotation.set(-l.tilt * Math.PI / 180, 0, 0); root.scale.setScalar(l.size); fitLights(); };
   const own = (m, keys, setup) => { if (m.userData.own) return true; if (!keys.every((k) => m[k]?.image)) return false;
