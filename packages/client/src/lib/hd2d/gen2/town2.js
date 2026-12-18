@@ -80,6 +80,16 @@ export function generate(spec) {
 
   // ---------------- the town's ground: grown out from the crossing along its roads to the area it needs ----------------
   const specs = (spec.buildings || gm.counts(pf, r)).map((b) => gm.spec(b.type, b.variant));
+  // What the story says stands beside what (fork, a world `stands` fact: "the inn by the church"): that building
+  // gets a strong need to stand by the other's role (its own spread-out need dropped), placed no earlier than the
+  // other; the town gets one if its plan had none. A town's ward of a city keeps its plan (the 3D town still gives
+  // the world's place the house nearest).
+  if (!B0) for (const w of (spec.wish || []).slice(0, 8)) {
+    let i = specs.findIndex((s) => s.type === w.type && !s.wished);
+    if (i < 0) { let s1 = null; try { s1 = gm.spec(w.type); } catch { s1 = null; } if (!s1) continue; specs.push(s1); i = specs.length - 1; }
+    const s0 = specs[i]; let after = 1; try { after = w.anchor ? gm.spec(w.anchor).phase : 1; } catch { after = 1; }
+    specs[i] = { ...s0, wished: 1, phase: Math.max(s0.phase, after), req: [...s0.req.filter((q) => !(q.t === 'far' && q.role === s0.role) && q.t !== 'market' && q.t !== 'gate'), { t: 'near', role: w.role, w: 12 }] };
+  }
   const apA = (s) => (s.w + (s.apron ? s.apron.l + s.apron.r : 0)) * (s.d + (s.apron ? s.apron.f + s.apron.b : 0));
   const instA = specs.filter((s) => !s.req.some((q) => q.t === 'outside') && s.mode !== 'wall').reduce((a, s) => a + apA(s), 0);
   const need = Math.round(pf.households * 9.5 / (1 - .24) + instA);

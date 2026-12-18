@@ -16,6 +16,8 @@ export function placeWorldTown(
   chron?: { empty?: number; ruined?: number; owned?: number[] } | null,
 ): { byKey: Map<string, string>; byWorld: Map<string, string> };
 export function townBrief(index: Hd2dTownIndex): string;
+/** What the story's placings ask of the town generator: building type, the role it stands by. */
+export function townWishes(town: WorldTown | null | undefined): Array<{ type: string; role: string; anchor?: string }>;
 export function spotWords(
   index: Hd2dTownIndex,
   key: string,

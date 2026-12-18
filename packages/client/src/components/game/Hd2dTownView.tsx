@@ -334,6 +334,9 @@ export function Hd2dTownView({
           import("../../lib/hd2d/kits.js"),
         ]);
         if (cancelled) return;
+        // The town as the story placed its buildings (fork: "the inn by the church" plans an inn beside the church).
+        const wishes = indexLib.townWishes(live.current.town);
+        const planSpec = (wishes.length ? { ...spec, wish: wishes } : spec) as unknown as Record<string, unknown>;
         // Each home's house: the one bought at its door, else (a home from the start) one of its kind.
         const homes = live.current.town?.homes ?? [];
         const plots = new Map<number, string>();
@@ -341,7 +344,7 @@ export function Hd2dTownView({
         let earlyIndex: Hd2dTownIndex | null = null;
         const keyless = homes.filter((home) => !home.key);
         if (keyless.length) {
-          earlyIndex = indexLib.townIndex(indexLib.g2specOf(spec as unknown as Record<string, unknown>, interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id)));
+          earlyIndex = indexLib.townIndex(indexLib.g2specOf(planSpec, interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id)));
           for (const found of indexLib.homeLots(earlyIndex, keyless, chron, [...plots.keys()])) {
             plots.set(found.plot, found.words);
           }
@@ -350,7 +353,7 @@ export function Hd2dTownView({
         const sceneChron = plots.size ? { ...(chron ?? {}), owned: [...plots.keys()] } : chron;
         const kept = live.current.spots.find((spot) => spot.settlementId === settlementId);
         api = await mountHd2dTown(host, {
-          spec: { ...spec, chron: sceneChron } as unknown as Record<string, unknown>,
+          spec: { ...planSpec, chron: sceneChron },
           hour: live.current.hour,
           season: live.current.season,
           weather: live.current.sceneWeather,
@@ -404,7 +407,7 @@ export function Hd2dTownView({
               if (cancelled) return;
               try {
                 const index =
-                  earlyIndex ?? indexLib.townIndex(indexLib.g2specOf(spec as unknown as Record<string, unknown>, interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id)));
+                  earlyIndex ?? indexLib.townIndex(indexLib.g2specOf(planSpec, interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id)));
                 const { byKey } = indexLib.placeWorldTown(index, live.current.town, sceneChron);
                 placingRef.current = { index, byKey, spotWords: (key, info) => indexLib.spotWords(index, key, info) };
                 // For the end-to-end check: where the world's buildings stand.

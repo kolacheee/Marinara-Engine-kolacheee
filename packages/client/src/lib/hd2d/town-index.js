@@ -41,7 +41,7 @@ const wordsOf = (b) => `${b.name || ''} ${b.role || ''} ${b.use || ''} ${b.kind 
 
 /** The town generator's spec as the scene builds it (the same object shape, so one cached town serves both). */
 /** kit: the setting's exterior kit name (hd2d/kits interiorKitFor), whose wall rule changes the plan */
-export const g2specOf = (S, kit) => ({ seed: +S.seed, basis: S.basis || 'market', rank: Math.min(2, +S.rank || 0), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, cflags: S.cflags || '' , ...(extKitFor(kit)?.walls && !S.cpop ? { wallMode: extKitFor(kit).walls } : {}) });
+export const g2specOf = (S, kit) => ({ ...(Array.isArray(S.wish) && S.wish.length ? { wish: S.wish } : {}), seed: +S.seed, basis: S.basis || 'market', rank: Math.min(2, +S.rank || 0), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, cflags: S.cflags || '' , ...(extKitFor(kit)?.walls && !S.cpop ? { wallMode: extKitFor(kit).walls } : {}) });
 
 /** The town's index: its planned buildings and house lots town-wide, its quarters and landmarks. */
 export function townIndex(spec) {
@@ -124,6 +124,30 @@ export function placeWorldTown(index, worldTown, chron = null) {
     used.add(pick.key); byKey.set(pick.key, wb.id); byWorld.set(wb.id, pick.key);
   }
   return { byKey, byWorld };
+}
+
+/** What the story's placings ask of the town generator (fork): for each world building the story says stands
+ *  beside something, the generator's building type it is and the role (with a type of that role) of what it
+ *  stands beside. Only what the generator can build (an inn, a hall, a school...) and stand by (the market, a
+ *  church, the castle, a hall, an inn...); the rest are given the nearest house as placed. */
+const WISH = [[/inn|tavern|alehouse|hostel|lodg/, 'courtinn'], [/hospital|healer|infirm|clinic/, 'hospital'], [/alms/, 'almshouse'], [/school|college|academ|library|scholar/, 'school'],
+  [/guild/, 'guildhall'], [/town ?hall|council|mayor|moot/, 'townhall'], [/chapel|shrine/, 'chapel'], [/brew/, 'brewhouse'], [/bake/, 'bakehouse'], [/bath/, 'bathhouse'],
+  [/warehouse|granary/, 'warehouse'], [/butcher|shambles/, 'shambles'], [/tann/, 'tannery'], [/weigh/, 'weighhouse'], [/mint/, 'mint']];
+const ANCHOR = [[/\b(square|market|plaza|bazaar|forum|green|crossroads?)\b/, 'market', null], [/church|temple|cathedral|abbey|priory|minster|kirk/, 'worship', 'parish'],
+  [/chapel|shrine/, 'chapel', 'chapel'], [/castle|keep|palace|fort|citadel/, 'stronghold', 'keep'], [/guild|town ?hall|council|moot/, 'seat', 'guildhall'],
+  [/inn|tavern|alehouse/, 'lodging', 'courtinn'], [/hospital|infirm/, 'care', 'hospital'], [/school|college/, 'learning', 'school'], [/friary|convent/, 'mendicant', 'friary']];
+export function townWishes(worldTown) {
+  const out = [];
+  for (const wb of worldTown?.buildings || []) {
+    if (!wb.near || out.length >= 8) continue;
+    const type = WISH.find(([re]) => re.test(wordsOf(wb)))?.[1]; if (!type) continue;
+    const want = bare(wb.near);
+    const other = worldTown.buildings.find((b) => b !== wb && b.name && bare(b.name) === want);
+    const said = other ? wordsOf(other) : want;
+    const a = ANCHOR.find(([re]) => re.test(said)); if (!a || a[2] === type) continue;
+    out.push({ type, role: a[1], ...(a[2] ? { anchor: a[2] } : {}) });
+  }
+  return out;
 }
 
 const bare = (t) => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}\s'-]/gu, ' ').replace(/^\s*the\s+/u, '').replace(/\s+/g, ' ').trim();

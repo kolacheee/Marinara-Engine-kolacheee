@@ -44,7 +44,7 @@ export async function prepareCity(spec) {
     return E; })();
   return E.ready;
 }
-const keyOf = (s) => [s.cpop ? 'city' + s.cpop + (s.csite || 'river') + (s.cyear || 1500) + (s.cflags || '') : '', s.grammar || 'latin', s.basis, s.rank, s.planted ? 1 : 0, s.seed, s.multi ? 1 : 0, s.region || 'en', (s.specs || []).join(','), s.wallMode || '', s.walled ?? ''].join('|');
+const keyOf = (s) => [s.cpop ? 'city' + s.cpop + (s.csite || 'river') + (s.cyear || 1500) + (s.cflags || '') : '', s.grammar || 'latin', s.basis, s.rank, s.planted ? 1 : 0, s.seed, s.multi ? 1 : 0, s.region || 'en', (s.specs || []).join(','), s.wallMode || '', s.walled ?? '', (s.wish || []).map((w) => w.type + '>' + w.role).join(',')].join('|');
 export function townOf(spec) {
   const key = keyOf(spec); if (CACHE.has(key)) return CACHE.get(key);
   const gm = GRAMMARS[spec.grammar] || LATIN;
