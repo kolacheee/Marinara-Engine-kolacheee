@@ -31,8 +31,14 @@ export function useBoard3dTurn(): number {
     () => 0,
   );
 }
-/** The board plane's transform: tipped back, then turned. */
-export const board3dPlane = (turn: number) => `rotateX(${BOARD3D_TILT}deg) rotateZ(${turn * 90}deg)`;
+/** How much a board turned on its side is shrunk to fit the room it was laid out for (a wide board turned stands
+ *  tall: its far wall would run under the bar above), never below .72 so its squares stay big enough to use. */
+export const board3dFit = (turn: number, w: number, h: number) => (turn % 2 && w > h ? Math.max(0.72, h / w) : 1);
+/** The board plane's transform: tipped back, turned, and fitted. */
+export const board3dPlane = (turn: number, w = 1, h = 1) => {
+  const k = board3dFit(turn, w, h);
+  return `rotateX(${BOARD3D_TILT}deg) rotateZ(${turn * 90}deg)${k === 1 ? "" : ` scale(${k.toFixed(4)})`}`;
+};
 /** A standing token's turn back to the camera (after its lift). */
 export const board3dStand = (turn: number) => `rotateZ(${-turn * 90}deg) rotateX(-${BOARD3D_TILT}deg)`;
 
@@ -92,6 +98,7 @@ export function Board3dBackdrop({
     // as a scrolled element's CSS perspective does (its origin is the room's box, not its scrolled content).
     const measure = () => {
       const size = plane.offsetWidth / live.current.width;
+      const fit = board3dFit(live.current.turn, live.current.width, live.current.height);
       const perspective = Math.min(plane.offsetWidth, box.offsetWidth * 1.4) * DEPTH;
       box.style.perspective = `${perspective}px`;
       plane.style.setProperty("--cell", `${size}px`);
@@ -108,7 +115,7 @@ export function Board3dBackdrop({
         perspective,
         cx: plane.offsetLeft - box.scrollLeft + plane.offsetWidth / 2,
         cy: plane.offsetTop - box.scrollTop + plane.offsetHeight / 2,
-        size,
+        size: size * fit,
         tilt: BOARD3D_TILT,
       });
     };
@@ -180,6 +187,7 @@ export function Board3dBackdrop({
       weather: now.weather,
       turn: now.turn,
     });
+    remeasure.current();
   }, [
     turn,
     ground,

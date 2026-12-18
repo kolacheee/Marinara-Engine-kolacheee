@@ -1488,7 +1488,7 @@ export function TacticalCombatUI({
                   width: bigBoard
                     ? `max(${gridW} * 1.75rem, min(82%, calc((100vh - 14rem) * ${gridW} / ${gridH} * 1.15)))`
                     : `min(82%, calc((100vh - 14rem) * ${gridW} / ${gridH} * 1.15))`,
-                  transform: board3dPlane(turn3d),
+                  transform: board3dPlane(turn3d, gridW, gridH),
                   transformStyle: "preserve-3d",
                 }
               : gridW > 14 || gridH > 10

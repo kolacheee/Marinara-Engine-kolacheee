@@ -646,7 +646,7 @@ export function RulesetCombatBoard({
                     : view3d
                       ? `min(82cqw, calc(100cqh * ${grid.width} / ${grid.height} * 1.15))`
                       : `min(100cqw, calc(100cqh * ${grid.width} / ${grid.height}))`,
-              ...(view3d && { transform: board3dPlane(turn3d), transformStyle: "preserve-3d" as const }),
+              ...(view3d && { transform: board3dPlane(turn3d, grid.width, grid.height), transformStyle: "preserve-3d" as const }),
             }}
           >
             <div
