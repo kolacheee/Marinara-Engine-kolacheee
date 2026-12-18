@@ -11,7 +11,7 @@ import * as STY from './styles.js';
 const disc = (K, f, key, r, y, seg = 16) => { const g = new THREE.CylinderGeometry(r, r, .01, seg); g.translate(0, y, 0); K.push(key, f.apply(g)); };
 
 export function tagMarks(K, W, o, tags, R, near) {
-  let cur = ''; const place = near; near = (fn, a, b) => place((x, y, z) => { (W.tagMarks ||= []).push([cur, x, z]); fn(x, y, z); }, a, b);   // W.tagMarks: what went where
+  let cur = ''; const place = near; near = (fn, a, b, rad = .8) => place((x, y, z) => { (W.tagMarks ||= []).push([cur, x, z]); fn(x, y, z); }, a, b + 2, rad);   // W.tagMarks: what went where
   const w = o.winter, T = (t) => (cur = t, tags.has(t));
   // ---- wuxia
   if (T('sect_gate')) near((x, y, z) => { const f = new Frame(x, y - .03, z, R() * 6); STY.paifang(K, f, w); for (let i = 1; i < 6; i++) box(K, f, 'wallstone', .3, .03, .14, 0, 0, -.2 - i * .17); }, 1.5, 3.5);
@@ -34,7 +34,7 @@ export function tagMarks(K, W, o, tags, R, near) {
     cyl(K, f, 'corr_grey', .06, .06, .3, .45, 0, .2, 6); box(K, f, 'iron', .2, .02, .02, .55, .28, .2); cyl(K, f, '#5a7a8a', .14, .14, .04, .62, 0, -.2, 10); }, 1.5, 4);
   if (T('fuel_depot')) near((x, y, z) => { const f = new Frame(x, y - .04, z, R() * 6);
     for (const [ox, oz, r] of [[-.3, 0, .2], [.2, .1, .16], [.1, -.35, .12]]) { cyl(K, f, 'corr_rust', r, r, r * 1.3, ox, 0, oz, 12); cyl(K, f, 'corr_grey', r * .95, r * .6, .05, ox, r * 1.3, oz, 12); }
-    box(K, f, 'concrete', .7, .03, .8, 0, -.02, 0); box(K, f, 'iron', .08, .2, .06, .45, 0, -.3); box(K, f, '#d8b020', .6, .02, .02, 0, .02, .42); }, 2, 4.5);
+    box(K, f, 'concrete', .7, .03, .8, 0, -.02, 0); box(K, f, 'iron', .08, .2, .06, .45, 0, -.3); box(K, f, '#d8b020', .6, .02, .02, 0, .02, .42); }, 2.5, 4.5, 1.1);
   if (T('scrapyard')) near((x, y, z) => { const f = new Frame(x, y - .04, z, R() * 6);
     for (let i = 0; i < 14; i++) { const a = R() * 6.28, q = Math.sqrt(R()) * .6, g = new THREE.DodecahedronGeometry(.08 + R() * .08, 0); g.scale(1.4, .7, 1.1); g.translate(Math.cos(a) * q, .03, Math.sin(a) * q); K.push(['corr_rust', 'corr_grey', 'iron'][i % 3], f.apply(g)); }
     for (let i = 0; i < 3; i++) STY.wreck(K, f.sub((R() - .5) * 1.4, 0, (R() < .5 ? -1 : 1) * (.6 + R() * .2), R() * 6), R);
@@ -51,14 +51,14 @@ export function tagMarks(K, W, o, tags, R, near) {
     const top = new THREE.ConeGeometry(.4, .3, 10); top.translate(-.35, .4, 0); K.push('#d83a2a', f.apply(top)); cyl(K, f, '#f0e8d8', .38, .38, .25, -.35, 0, 0, 10); for (let i = 0; i < 10; i += 2) { const a = i / 10 * 6.28; box(K, f, '#d83a2a', .2, .24, .01, -.35 + Math.cos(a) * .385, 0, Math.sin(a) * .385, -a + Math.PI / 2); } cyl(K, f, 'iron', .01, .01, .25, -.35, .5, 0, 4); box(K, f, '#f0c040', .1, .05, .005, -.3, .7, 0);
     const wh = new THREE.TorusGeometry(.4, .025, 6, 18); wh.translate(.55, .55, 0); K.push('#e8e8e4', f.apply(wh));
     for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; box(K, f, i % 2 ? '#ffd860!e' : '#60c8ff!e', .06, .06, .06, .55 + Math.cos(a) * .4, .52 + Math.sin(a) * .4, 0); }
-    for (const s of [-1, 1]) { const g = new THREE.BoxGeometry(.03, .6, .03); g.rotateZ(s * .3); g.translate(.55 + s * .09, .27, 0); K.push('iron', f.apply(g)); } }, 2.5, 5);
+    for (const s of [-1, 1]) { const g = new THREE.BoxGeometry(.03, .6, .03); g.rotateZ(s * .3); g.translate(.55 + s * .09, .27, 0); K.push('iron', f.apply(g)); } }, 2.5, 5, 1.1);
   if (T('train_station')) near((x, y, z) => { const f = new Frame(x, y - .03, z, R() < .5 ? 0 : Math.PI / 2);
     box(K, f, 'concrete', 1.6, .08, .3, 0, 0, .2); box(K, f, '#7a5a40', 1.8, .02, .22, 0, 0, -.12); for (const s of [-1, 1]) box(K, f, 'iron', 1.8, .02, .015, 0, .02, -.12 + s * .06);
     for (let i = 0; i < 4; i++) box(K, f, 'iron', .025, .3, .025, -.6 + i * .4, .08, .3); box(K, f, '#5a6470', 1.4, .03, .3, 0, .38, .22);
-    box(K, f, '#c8b8a0', .5, .3, .3, .2, .08, .55); box(K, f, '#ffe8a0!e', .3, .08, .01, .2, .2, .395); }, 2, 4.5);
+    box(K, f, '#c8b8a0', .5, .3, .3, .2, .08, .55); box(K, f, '#ffe8a0!e', .3, .08, .01, .2, .2, .395); }, 2, 6, .9);
   // ---- cyberpunk
   if (T('club')) near((x, y, z) => { const f = new Frame(x, y - .03, z, R() * 6);
-    box(K, f, '#1a1424', .6, .35, .5, 0, 0, 0); box(K, f, '#ff3fb0!c', .62, .02, .52, 0, .34, 0); box(K, f, '#40d8ff!c', .4, .12, .01, 0, .15, -.255); for (const s of [-1, 1]) { cyl(K, f, 'iron', .04, .05, .06, s * .2, .36, -.1, 8); box(K, f, '#e8f0ff!c', .05, .012, .05, s * .2, .42, -.1); } }, 1.5, 3.5);
+    box(K, f, '#1a1424', .7, .45, .6, 0, 0, 0); box(K, f, '#2a2234', .72, .03, .62, 0, .45, 0); for (const sz of [-1, 1]) { box(K, f, '#ff3fb0!c', .72, .015, .015, 0, .47, sz * .31); box(K, f, '#ff3fb0!c', .015, .015, .62, sz * .36, .47, 0); } box(K, f, '#40d8ff!c', .4, .12, .01, 0, .2, -.305); box(K, f, '#ff3fb0!c', .02, .3, .12, .37, .1, -.2); for (const s of [-1, 1]) { cyl(K, f, 'iron', .04, .05, .06, s * .2, .48, -.1, 8); box(K, f, '#e8f0ff!c', .05, .012, .05, s * .2, .54, -.1); } }, 1.5, 3.5);
   if (T('data_haven')) near((x, y, z) => { const f = new Frame(x, y - .03, z, R() * 6);
     box(K, f, 'concrete_dark', .55, .5, .45, 0, 0, 0); for (let i = 0; i < 5; i++) box(K, f, '#40ff90!c', .02, .3, .01, -.2 + i * .1, .1, -.228);
     cyl(K, f, 'iron', .012, .01, .9, .15, .5, .1, 4); const d = new THREE.SphereGeometry(.12, 10, 4, 0, 6.283, 0, 1.2); d.rotateX(-.8); d.translate(-.12, .6, .05); K.push('#c8ccd0', f.apply(d)); box(K, f, '#ff3048!c', .04, .04, .04, .15, 1.4, .1); }, 1.5, 3.5);

@@ -281,7 +281,7 @@ function buildOne(W, s, K, o) {
       for (let st = 1; st <= storeys; st++) { box(K, F, bk, w + .01, .035, .02, 0, st * sh - .06, d / 2); box(K, F, bk, w + .01, .035, .02, 0, st * sh - .06, -d / 2); } }
     const pitch = rk === 'roof_thatch' ? 1.15 : .95;
     gable(K, F, winter ? 'roof_snow' : rk, w, d, h - .05, pitch, rk === 'roof_thatch' ? .08 : .05, wall);
-    if (R() < .7) box(K, F, 'wallstone', .07, .2, .07, (R() - .5) * w * .6, h - .05 + d / 2 * pitch * .5, -d * .15);
+    if (R() < .4) box(K, F, 'wallstone#8a8078', .07, .16, .07, (R() - .5) * w * .6, h - .05 + d / 2 * pitch * .5, -d * .15);
     windows(K, F, w, -.05, storeys, sh, d / 2 + .005, Math.max(1, Math.round(w / .22)), seed);
     windows(K, F, w, -.05, storeys, sh, -d / 2 - .005, Math.max(1, Math.round(w / .26)), seed + 3);
     houses++;
