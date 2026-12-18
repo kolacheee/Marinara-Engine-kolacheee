@@ -12,6 +12,7 @@ const FAM = {
   ore: { rock: 0x7a746c, rock2: 0x5e5852, gem: 0x7ad8ff, spark: 0xbfefff },
   timber: { log: 0x7a5232, end: 0xd8b080, spark: 0xffe0a0 },
   salvage: { crate: 0x8a6a3a, sheet: 0x8a9098, rust: 0x9a5a2a, spark: 0xffd080 },
+  fish: { spark: 0xa0e8ff },
 };
 
 
@@ -22,6 +23,22 @@ const glow = (c, e, ei = .8) => M(c, { emissive: e, ei, rough: .4 });
 // rebar rubble, glowing fungus and a car-wreck heap, modern paint-marked logs and copper rock, neon data crates and
 // glow-weed, space asteroid chunks, polymer tube bundles and hull panels. Returns false when the family has none.
 function variant(g, kind, fam, taken, r) {
+  if (kind === 'fish') {
+    // a fishing spot: rippling rings on the water, a fish leaping, a rod propped in a forked stick by the edge
+    const ringC = fam === 'scrap' ? 0xb8e060 : fam === 'neon' ? 0x60f0ff : 0xe8f4ff;
+    const Rg = new THREE.MeshBasicMaterial({ color: ringC, transparent: true, opacity: .55, depthWrite: false });
+    for (const [rr, x, z] of [[.1, .1, 0], [.16, .1, 0], [.06, .2, .1]]) { const m = new THREE.Mesh(new THREE.RingGeometry(rr, rr + .008, 20).rotateX(-Math.PI / 2), Rg); m.position.set(x, .02, z); g.add(m); }
+    const Wd = M(fam === 'eastern' ? 0x8aa848 : fam === 'neon' || fam === 'space' ? 0x40464e : 0x6a4a2a);
+    const st = box(g, Wd, .015, .08, .015, -.12, 0, 0); st.rotation.z = .1;
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(.006, .01, .42, 5), Wd); rod.rotation.z = -1.05; rod.position.set(.05, .17, 0); rod.castShadow = true; g.add(rod);
+    if (!taken) {
+      const F = M(fam === 'scrap' ? 0x8a9a50 : fam === 'eastern' ? 0xe08030 : fam === 'neon' || fam === 'space' ? 0x8060e0 : 0x8aa0b0, { rough: .3 });
+      const body = new THREE.Mesh(new THREE.SphereGeometry(.035, 7, 5), F); body.scale.set(2, 1, .7); body.position.set(.12, .12, 0); body.rotation.z = .5; body.castShadow = true; g.add(body);
+      const tail = new THREE.Mesh(new THREE.ConeGeometry(.03, .05, 4), F); tail.rotation.z = Math.PI / 2 + .5; tail.position.set(.055, .085, 0); g.add(tail);
+      box(g, M(0xe04030, { emissive: 0x601010, ei: .5 }), .02, .02, .02, .25, .015, 0);
+    }
+    return true;
+  }
   if (kind === 'herb' && fam !== 'medieval' && fam !== 'modern') {
     // mushrooms / fungus / pods: caps on stalks, a few spent stalks when taken
     const C = { eastern: [0x8a3020, 0x000000], scrap: [0x9ac040, 0x3a6010], neon: [0x40e0d0, 0x108080], space: [0xa060e0, 0x502080] }[fam];
@@ -159,6 +176,9 @@ export function buildNodes(W, nodes, cellToWorld, fam) {
     const [x, z] = cellToWorld(n.at.x, n.at.y), y = W.heightAt(x, z) - .02;
     seed = (Number(n.id.slice(1)) || 1) % 2147483646 + 1;
     const obj = model(n.kind, fam, !!n.taken, r); obj.position.set(x, y, z); obj.rotation.y = r() * 6.28; obj.scale.setScalar(2.2); group.add(obj);
+    // a fishing spot turns its rod and rings to the water (the sea or lake beside it, or the river through it)
+    if (n.kind === 'fish') { let best = null; for (let k = 0; k < 16 && !best; k++) for (const d of [.45, .8]) { const a = k / 16 * 6.283, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (W.isWater?.(px, pz) || (W.riverDist?.(px, pz) ?? 9) < .12) { best = a; break; } }
+      if (best !== null) obj.rotation.y = -best; }
     let sp = null;
     if (!n.taken) { sp = new THREE.Sprite(sparkMat.clone()); sp.material.color.set(FAM[n.kind]?.spark ?? 0xffffff); sp.position.set(x, y + .55, z); sp.scale.setScalar(.16); sp.userData.ph = r() * 6.28; spark.add(sp); }
     byId.set(n.id, { n, obj, sp, x, y, z });

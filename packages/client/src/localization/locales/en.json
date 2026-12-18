@@ -4436,6 +4436,7 @@
   "game.overworld.youAreHere": "You are here",
   "game.overworld3d.building": "Building the world…",
   "game.overworld3d.gatherHold": "Hold E to gather {{item}}",
+  "game.overworld3d.gatherHoldFish": "Hold E to fish for {{item}}",
   "game.overworld3d.gatherButton": "Gather",
   "game.overworld3d.craft": "Camp & craft",
   "game.overworld3d.camp": "Make camp and rest",

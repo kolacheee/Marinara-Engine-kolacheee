@@ -11,7 +11,7 @@ import { worldGroundCells, worldGroundLooks, type WorldGroundLook } from "./over
 import { worldRoamGrid, type WorldPoint } from "./roam.js";
 import { worldKitArtFamily } from "./art-family.js";
 
-export const WORLD_GATHER_KINDS = Object.freeze(["herb", "ore", "timber", "salvage"] as const);
+export const WORLD_GATHER_KINDS = Object.freeze(["herb", "ore", "timber", "salvage", "fish"] as const);
 export type WorldGatherKind = (typeof WORLD_GATHER_KINDS)[number];
 
 /** Which node a ground look grows, and how often a cell of it carries one. */
@@ -39,6 +39,21 @@ const KIND_OF: Partial<Record<WorldGroundLook, [WorldGatherKind, number]>> = {
   slums: ["salvage", 0.06],
 };
 
+/** Herbs under other ground's main node, and how often. */
+const UNDERGROWTH: Partial<Record<WorldGroundLook, number>> = {
+  forest: 0.035,
+  conifer_forest: 0.025,
+  autumn_forest: 0.035,
+  bamboo: 0.03,
+  hills: 0.03,
+  scrub: 0.02,
+  farmland: 0.05,
+  dead_forest: 0.02,
+};
+
+/** Water a shore fishing spot looks out on. */
+const FISH_WATER = new Set<WorldGroundLook>(["sea", "lake", "toxic_water"]);
+
 /** What a node gives, per art family: [common, rare]. */
 const YIELDS: Record<string, Record<WorldGatherKind, [string, string]>> = {
   fantasy: {
@@ -46,43 +61,49 @@ const YIELDS: Record<string, Record<WorldGatherKind, [string, string]>> = {
     ore: ["Iron ore", "Silver nugget"],
     timber: ["Firewood", "Heartwood"],
     salvage: ["Old stonework", "Tarnished coin"],
+    fish: ["Trout", "Golden carp"],
   },
   wuxia: {
     herb: ["Spirit grass", "Lingzhi mushroom"],
     ore: ["Iron ore", "Spirit jade"],
     timber: ["Bamboo poles", "Fragrant camphor"],
     salvage: ["Broken tiles", "Old bronze coin"],
+    fish: ["River carp", "Jade koi"],
   },
   modern: {
     herb: ["Wild herbs", "Wild ginseng"],
     ore: ["Copper ore", "Quartz crystal"],
     timber: ["Firewood", "Burl wood"],
     salvage: ["Scrap metal", "Working electronics"],
+    fish: ["Bass", "Prize trout"],
   },
   jazz_age: {
     herb: ["Wild herbs", "Wild ginseng"],
     ore: ["Copper ore", "Gold flake"],
     timber: ["Firewood", "Burl wood"],
     salvage: ["Scrap metal", "Silver pocket watch"],
+    fish: ["Bass", "Prize trout"],
   },
   wasteland: {
     herb: ["Edible weeds", "Clean seeds"],
     ore: ["Scrap iron", "Copper wire"],
     timber: ["Dry wood", "Seasoned plank"],
     salvage: ["Salvage", "Sealed ration tin"],
+    fish: ["Mutant fish", "Clean-water eel"],
   },
   scifi: {
     herb: ["Bio samples", "Rare spores"],
     ore: ["Ore chunks", "Iridium"],
     timber: ["Fibre cane", "Living resin"],
     salvage: ["Scrap parts", "Data chip"],
+    fish: ["Gill fauna", "Luminous ray"],
   },
 };
 
 /** Days a taken node takes to grow back. */
 export const WORLD_GATHER_REGROW_DAYS = 3;
 /** Minutes one take spends. */
-export const WORLD_GATHER_MINUTES: Record<WorldGatherKind, number> = { herb: 20, ore: 45, timber: 40, salvage: 30 };
+export const WORLD_GATHER_MINUTES: Record<WorldGatherKind, number> = { herb: 20, ore: 45, timber: 40, salvage: 30, fish: 40 };
 /** How near (in cells) the party must stand to take from a node. */
 export const WORLD_GATHER_REACH = 1.2;
 
@@ -120,22 +141,38 @@ export function worldGatherNodes(game: GameWorld): WorldGatherNode[] {
   const family = worldKitArtFamily(game.kit) ?? "fantasy";
   const yields = YIELDS[family] ?? YIELDS.fantasy!;
   const towns = world.places.filter((place) => place.rank !== undefined).map((place) => place.at);
+  const riverCells = new Set((world.rivers ?? []).flatMap((river) => river.path.filter((_, i) => (river.width[i] ?? 1) >= 2)));
   const nodes: WorldGatherNode[] = [];
   for (let y = 1; y < world.height - 1; y++)
     for (let x = 1; x < world.width - 1; x++) {
       const cell = y * world.width + x;
       const look = looks[cells[cell]!];
-      const rule = look ? KIND_OF[look] : undefined;
-      if (!rule || !(grid.days[cell]! > 0) || grid.road[cell]) continue;
-      if (worldGatherHash(world.seed, cell, 1) > rule[1]) continue;
+      if (!(grid.days[cell]! > 0) || grid.road[cell]) continue;
       if (towns.some((at) => Math.hypot(at.x - x, at.y - y) < 1.6)) continue;
+      // A fishing spot: a shore cell (land beside a sea or lake), standing at the water's edge, or a river's bank.
+      const wet = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ].find(([dx, dy]) => FISH_WATER.has(looks[cells[cell + dy! * world.width + dx!]!]!));
+      const fishing = wet
+        ? worldGatherHash(world.seed, cell, 4) < 0.1
+        : riverCells.has(cell) && worldGatherHash(world.seed, cell, 4) < 0.14;
+      let rule: [WorldGatherKind, number] | undefined = fishing ? ["fish", 1] : look ? KIND_OF[look] : undefined;
+      if (rule && !fishing && worldGatherHash(world.seed, cell, 1) > rule[1]) rule = undefined;
+      // Herbs also grow under trees and on hillsides, more thinly: a land of forest and hills still has some.
+      if (!rule && look && UNDERGROWTH[look] && worldGatherHash(world.seed, cell, 5) < UNDERGROWTH[look]!) rule = ["herb", 1];
+      if (!rule) continue;
       const [item, rare] = yields[rule[0]];
+      const jx = (worldGatherHash(world.seed, cell, 2) - 0.5) * 0.5;
+      const jy = (worldGatherHash(world.seed, cell, 3) - 0.5) * 0.5;
       nodes.push({
         id: `g${cell}`,
         kind: rule[0],
         at: {
-          x: Math.round((x + (worldGatherHash(world.seed, cell, 2) - 0.5) * 0.5) * 100) / 100,
-          y: Math.round((y + (worldGatherHash(world.seed, cell, 3) - 0.5) * 0.5) * 100) / 100,
+          x: Math.round((x + (wet ? wet[0]! * 0.42 + jy * 0.4 : jx)) * 100) / 100,
+          y: Math.round((y + (wet ? wet[1]! * 0.42 + jx * 0.4 : jy)) * 100) / 100,
         },
         item,
         rare,
@@ -165,7 +202,7 @@ export function worldGatherRoll(game: GameWorld, node: WorldGatherNode, counter:
   const rare = roll > 0.9;
   const count = rare ? 1 : 1 + Math.floor(worldGatherHash(game.seed, counter, 11) * 3);
   const item = rare ? node.rare : node.item;
-  const verb = { herb: "gathered", ore: "mined", timber: "cut", salvage: "salvaged" }[node.kind];
+  const verb = { herb: "gathered", ore: "mined", timber: "cut", salvage: "salvaged", fish: "caught" }[node.kind];
   return {
     item,
     count,
@@ -221,6 +258,7 @@ const OUTPUTS: Record<string, Record<string, string>> = {
     planks: "Timber planks",
     kit: "Repair kit",
     torch: "Torches",
+    cook: "Grilled fish",
   },
   wuxia: {
     remedy: "Herbal decoction",
@@ -229,6 +267,7 @@ const OUTPUTS: Record<string, Record<string, string>> = {
     planks: "Bamboo slats",
     kit: "Repair kit",
     torch: "Lanterns",
+    cook: "Steamed fish",
   },
   modern: {
     remedy: "Herbal remedy",
@@ -237,6 +276,7 @@ const OUTPUTS: Record<string, Record<string, string>> = {
     planks: "Lumber",
     kit: "Repair kit",
     torch: "Flares",
+    cook: "Campfire fish",
   },
   jazz_age: {
     remedy: "Herbal remedy",
@@ -245,6 +285,7 @@ const OUTPUTS: Record<string, Record<string, string>> = {
     planks: "Lumber",
     kit: "Repair kit",
     torch: "Flares",
+    cook: "Campfire fish",
   },
   wasteland: {
     remedy: "Weed poultice",
@@ -253,6 +294,7 @@ const OUTPUTS: Record<string, Record<string, string>> = {
     planks: "Boards",
     kit: "Repair kit",
     torch: "Rag torches",
+    cook: "Smoked fish strips",
   },
   scifi: {
     remedy: "Med gel",
@@ -261,6 +303,7 @@ const OUTPUTS: Record<string, Record<string, string>> = {
     planks: "Fibre panels",
     kit: "Repair kit",
     torch: "Glow sticks",
+    cook: "Seared fillet",
   },
 };
 
@@ -293,6 +336,13 @@ export function worldRecipes(game: GameWorld): WorldRecipe[] {
       inputs: [{ item: y.timber[0], count: 2 }],
       output: { item: o.torch!, count: 3 },
       minutes: 20,
+    },
+    {
+      id: "cook",
+      station: "camp",
+      inputs: [{ item: y.fish[0], count: 2 }],
+      output: { item: o.cook!, count: 2 },
+      minutes: 30,
     },
     {
       id: "ingot",
@@ -342,7 +392,7 @@ export interface WorldJob {
 
 /** What an order pays per piece, in everyday prices, by the work of gathering it: a few pieces fill an hour, so
  *  an order of six herbs pays about a day's plain living, ore and salvage more for the heavier work. */
-const JOB_KIND_PAY: Record<string, number> = { herb: 1, timber: 1.2, salvage: 1.4, ore: 1.6 };
+const JOB_KIND_PAY: Record<string, number> = { herb: 1, fish: 1.2, timber: 1.2, salvage: 1.4, ore: 1.6 };
 
 /** The gathering orders a settlement posts in a week (game day / 7). */
 export function worldTownJobs(game: GameWorld, townId: string, day: number): WorldJob[] {
