@@ -8,6 +8,8 @@ import {
   WORLD_STARTER_KITS,
   parseWorldKit,
   worldWaystones,
+  worldTransportLines,
+  worldTransportTrip,
   type GameWorld,
 } from "@marinara-engine/shared";
 import { openGame } from "./game-ruleset-fight-fixture.js";
@@ -100,6 +102,57 @@ test("space: fast travel needs a ship; transit gates do not", async ({ request }
     const ok = await request.post(`/api/game/${chatId}/overworld/walk`, { data: { to } });
     console.log("with a ship", ok.status());
     expect(ok.ok()).toBe(true);
+  } finally {
+    await request.delete(`/api/chats/${chatId}`);
+  }
+});
+
+test("post-apocalyptic: no waystones; the caravan company takes the party for a fare", async ({ request }) => {
+  const { chatId, game, meta } = await makeGame(request, "post_apocalyptic");
+  try {
+    expect(worldWaystones(game)).toHaveLength(0);
+    const line = worldTransportLines(game).find((each) => each.id === "coach")!;
+    expect(line.word).toBe("caravan company");
+    const ow = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
+      overworld: { here: string; fares?: { everyday: number; family: Array<{ name: string; value: number }> } };
+    };
+    // Put the party in a town with an office, by the walk route (an office town another office's caravans reach).
+    let from = ow.overworld.here;
+    if (!line.offices.includes(from)) {
+      from = line.offices.find((id) =>
+        worldTransportTrip(
+          game,
+          line,
+          id,
+          line.offices.find((o) => o !== id)!,
+        ),
+      )!;
+      const walked = await request.post(`/api/game/${chatId}/overworld/walk`, { data: { to: from } });
+      expect(walked.ok()).toBe(true);
+    }
+    const to = line.offices.find((id) => id !== from && worldTransportTrip(game, line, from, id))!;
+    const trip = worldTransportTrip(game, line, from, to)!;
+    console.log("hire", from, "->", to, trip.days, "days; fares", JSON.stringify(ow.overworld.fares));
+    const fares = ow.overworld.fares;
+    if (fares) {
+      const broke = await request.post(`/api/game/${chatId}/overworld/act`, {
+        data: { kind: "hire", line: "coach", to },
+      });
+      console.log("without money", broke.status(), (await broke.text()).slice(0, 160));
+      expect(broke.status()).toBe(409);
+      const big = [...fares.family].sort((a, b) => b.value - a.value)[0]!;
+      await request.post(`/api/game/inventory`, { data: { chatId, ops: [{ op: "add", name: big.name, count: 500 }] } });
+    }
+    const hired = await request.post(`/api/game/${chatId}/overworld/act`, {
+      data: { kind: "hire", line: "coach", to },
+    });
+    const body = (await hired.json()) as { fareSaid?: string; walk?: { by: string; to: string } };
+    console.log("hired", hired.status(), JSON.stringify(body).slice(0, 300));
+    expect(hired.ok()).toBe(true);
+    expect(body.walk?.to).toBe(to);
+    expect(body.walk?.by).toContain("took the caravan company");
+    const after = await meta();
+    expect((after.gameWorldWalk as { by: string }).by).toContain("caravan company");
   } finally {
     await request.delete(`/api/chats/${chatId}`);
   }

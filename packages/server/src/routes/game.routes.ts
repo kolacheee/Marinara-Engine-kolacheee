@@ -378,6 +378,9 @@ import {
   worldWaystone,
   worldWaystonesOpen,
   worldWaystoneWords,
+  worldTransportLines,
+  worldTransportTrip,
+  worldTransportFare,
   WORLD_WAYSTONE_REACH,
   worldLinkBy,
   worldWayNeeds,
@@ -13107,6 +13110,12 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         walk,
         nodesTaken,
         jobsDone: ((meta.gameJobsDone as string[] | undefined) ?? []).slice(-50),
+        // Transport lines for hire (fork): the game's everyday price and coins, so the card can quote a fare.
+        ...(await (async () => {
+          if (!worldTransportLines(world).length) return {};
+          const money = await gameHomeMoney(app.db, req.params.chatId);
+          return money ? { fares: { everyday: money.everyday, family: money.family } } : {};
+        })()),
         // Waystones the party touched (fork, waystones.ts): the stones themselves come from the world.
         waystones: ((meta.gameWaystones as string[] | undefined) ?? []).slice(-200),
         // Fast travel only by what the party can take (fork): the kit's way ids open to it.
@@ -13525,7 +13534,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const from = body.at;
     if (!near(stood) && !(from && near(from) && Math.hypot(from.x - stood.x, from.y - stood.y) <= 2))
       return reply.status(409).send({ error: "The party is too far from it." });
-    const words = worldWaystoneWords(world);
+    const words = worldWaystoneWords(world)!;
     const attunedBefore = (meta.gameWaystones as string[] | undefined) ?? [];
     const attuned = stone.known || attunedBefore.includes(stone.id) ? attunedBefore : [...attunedBefore, stone.id];
     const dest = body.to ? worldWaystonesOpen(world, attuned).find((each) => each.id === body.to) : undefined;
@@ -13582,6 +13591,93 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, { time: formatGameTime(time) });
     await passGameInventoryTime(app.db, chatId, minutes);
     return { attuned, walk: walked ?? null, to: dest?.id ?? null, time, formatted: formatGameTime(time) };
+  }
+
+  /** A transport line for hire (waystones.ts, fork, the owner 2026-12-18: transportation companies that provide a
+   *  ship or carriage ride): from the office in the town the party stands in to another of the line's offices,
+   *  by the line's own ways whatever the party has, the fare paid out of the party's purses in the game's money.
+   *  The journey takes its real time; nothing on the road meets a party in a company's care. */
+  async function overworldHire(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    body: { line: string; to: string },
+    reply: FastifyReply,
+  ) {
+    const line = worldTransportLines(world).find((each) => each.id === body.line);
+    if (!line) return reply.status(404).send({ error: "There is no such line here." });
+    const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
+    if (walk?.met) return reply.status(409).send({ error: "The party has met trouble; take a turn first." });
+    const town = here ? world.world.places.find((each) => each.id === here) : undefined;
+    const stood = walk?.at ?? stoodAt ?? town?.at;
+    if (!town || !stood || Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > WORLD_ROAM_AT_PLACE)
+      return reply.status(409).send({ error: "Book it in town." });
+    if (!line.offices.includes(town.id))
+      return reply.status(409).send({ error: `The ${line.word} has no office in ${town.name}.` });
+    const route = worldTransportTrip(world, line, town.id, body.to);
+    if (!route) return reply.status(409).send({ error: `The ${line.word} does not go there.` });
+    const dest = world.world.places.find((each) => each.id === body.to)!;
+    const money = await gameHomeMoney(app.db, chatId);
+    const fare = money ? worldTransportFare(line, route.days, money.everyday) : 0;
+    const said = money && fare ? worldHomeSaid(fare, money.family) : undefined;
+    const minutes = Math.max(30, Math.round(route.days * 24 * 60));
+    let walked: WorldWalk | undefined;
+    let clock: GameTime | undefined;
+    let refused: string | null = null;
+    const committed = await commitGameInventoryChange(app.db, chatId, (stacks, current) => {
+      if ((worldWalkFromMetadata(current)?.id ?? null) !== (walk?.id ?? null)) {
+        refused = "The party has moved since; try again.";
+        return { stacks, journal: [], value: null };
+      }
+      let paidStacks = stacks;
+      const journal: Array<{ item: string; action: "used" | "acquired"; quantity: number }> = [];
+      if (money && fare > 0) {
+        const paid = gameHomePay(stacks, money, fare);
+        if (!paid.ok) {
+          refused = `The fare is ${said}; the party cannot pay it.`;
+          return { stacks, journal: [], value: null };
+        }
+        paidStacks = paid.stacks;
+        journal.push(
+          ...paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count })),
+          ...paid.change.map((each) => ({ item: each.name, action: "acquired" as const, quantity: each.count })),
+        );
+      }
+      clock = addMinutes((current.gameTime as GameTime) ?? createInitialTime(), minutes);
+      walked = {
+        id: randomUUID(),
+        from: walk?.from ?? town.id,
+        to: dest.id,
+        days: Math.round(((walk?.days ?? 0) + route.days) * 100) / 100,
+        ways: [...new Set([...(walk?.ways ?? []), ...route.legs.map((leg) => leg.way)])].slice(0, 32),
+        by: `took the ${line.word} from ${town.name} to ${dest.name}${said ? ` for ${said}` : ""}`.slice(0, 240),
+      };
+      const { width, height } = world.world;
+      return {
+        stacks: paidStacks,
+        journal,
+        value: null,
+        metadata: {
+          gameWorldWalk: walked,
+          gameTime: clock,
+          gameWorldAt: null,
+          gameSeen: worldSeenMark(current.gameSeen as string | undefined, width, height, [
+            ...worldCellPoints(
+              route.legs.flatMap((leg) => leg.path ?? []),
+              width,
+            ),
+            dest.at,
+          ]),
+        },
+      };
+    });
+    if (!committed) return reply.status(404).send({ error: "Chat not found" });
+    if (refused) return reply.status(409).send({ error: refused });
+    const time = clock as GameTime | undefined;
+    if (!walked || !time) return reply.status(500).send({ error: "Nothing was booked." });
+    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, { time: formatGameTime(time) });
+    await passGameInventoryTime(app.db, chatId, minutes);
+    return { walk: walked, route, fare, fareSaid: said ?? null, time, formatted: formatGameTime(time) };
   }
 
   /** The ways the party can take, by what it carries (null: the kit gates none). */
@@ -13674,6 +13770,14 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         z.object({ kind: z.literal("job"), job: z.string().max(120), at: point.optional() }).strict(),
         z
           .object({
+            kind: z.literal("hire"),
+            line: z.string().regex(/^[\w-]{1,80}$/),
+            to: z.string().min(1).max(16),
+            at: point.optional(),
+          })
+          .strict(),
+        z
+          .object({
             kind: z.literal("waystone"),
             target: z.string().regex(/^[tw][\w-]{1,40}$/),
             to: z
@@ -13694,6 +13798,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     if (!world) return reply.status(400).send({ error: "This game has no world." });
     if (body.kind === "job") return overworldHandIn(chatId, meta, world, body.job, reply);
     if (body.kind === "waystone") return overworldWaystone(chatId, meta, world, body, reply);
+    if (body.kind === "hire") return overworldHire(chatId, meta, world, body, reply);
     if (body.kind !== "gather") return overworldCraftOrCamp(chatId, meta, world, body, reply);
     const target = body.target;
     const node = worldGatherNode(world, target);

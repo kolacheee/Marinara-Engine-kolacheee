@@ -25,6 +25,10 @@ import {
   worldGatherNodes,
   worldWaystones,
   worldWaystonesOpen,
+  worldTransportLines,
+  worldTransportTrip,
+  worldTransportFare,
+  worldHomeSaid,
   worldRecipes,
   worldTownJobs,
   worldSeenBits,
@@ -48,6 +52,7 @@ import {
   useOverworldRoam,
   useOverworldWalk,
   useOverworldWaystone,
+  useOverworldHire,
 } from "../../hooks/use-game";
 import { chatKeys, useChat } from "../../hooks/use-chats";
 import { useQueryClient } from "@tanstack/react-query";
@@ -508,6 +513,35 @@ export function WorldOverworld({
     () => (here && selected && selected !== here ? worldTrip(game, here, selected, means) : null),
     [game, here, means, selected],
   );
+  // Transport lines for hire (fork): each line with an office here and at the chosen place, its days and fare.
+  const hireMutation = useOverworldHire();
+  const hireOptions = useMemo(() => {
+    if (!here || !selected || selected === here) return [];
+    return worldTransportLines(game).flatMap((line) => {
+      const trip = worldTransportTrip(game, line, here, selected);
+      if (!trip) return [];
+      const fares = overworld?.fares;
+      const fare = fares ? worldTransportFare(line, trip.days, fares.everyday) : 0;
+      return [{ line, days: trip.days, fareSaid: fares && fare ? worldHomeSaid(fare, fares.family) : "" }];
+    });
+  }, [game, here, overworld?.fares, selected]);
+  const hire = useCallback(
+    async (line: string, to: string) => {
+      try {
+        await flush();
+        const res = await hireMutation.mutateAsync({ chatId, line, to });
+        const snapshot = useGameStateStore.getState().current;
+        if (snapshot?.chatId === chatId)
+          useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted });
+        roamedRef.current = 0;
+        setSelected(null);
+        toast.success(t("game.overworld3d.hired", { name: byId.get(to)?.name ?? "" }));
+      } catch (error) {
+        toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
+      }
+    },
+    [byId, chatId, flush, hireMutation, t],
+  );
   // What the party would need to get there, when only its means close the way (a ship, a flying sword).
   const routeNeeds = useMemo(() => {
     if (route || !means || !here || !selected || selected === here) return undefined;
@@ -812,6 +846,26 @@ export function WorldOverworld({
               </div>
             ) : (
               <div className="mt-2 text-white/60">{t("game.overworld.noWay")}</div>
+            )}
+            {chosen.id !== here && hireOptions.length > 0 && (
+              <div className="mt-2 border-t border-white/10 pt-2" data-component="WorldOverworld.Hire">
+                {hireOptions.map(({ line, days, fareSaid }) => (
+                  <button
+                    key={line.id}
+                    type="button"
+                    disabled={walking || hireMutation.isPending || roamHeld}
+                    onClick={() => void hire(line.id, chosen.id)}
+                    className="mt-1 flex w-full items-center justify-between gap-2 rounded-lg border border-white/20 px-2.5 py-1.5 text-left text-xs hover:bg-white/10 disabled:opacity-40"
+                  >
+                    <span className="font-semibold">{t("game.overworld3d.hireTake", { line: line.word })}</span>
+                    <span className="text-white/60">
+                      {fareSaid
+                        ? t("game.overworld3d.hireCost", { days: tripText(days), fare: fareSaid })
+                        : tripText(days)}
+                    </span>
+                  </button>
+                ))}
+              </div>
             )}
           </div>
         )}

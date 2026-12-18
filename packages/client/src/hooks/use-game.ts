@@ -1040,6 +1040,8 @@ export interface OverworldState {
   nodesTaken?: string[];
   /** Gathering orders handed in (older servers: none). */
   jobsDone?: string[];
+  /** The game's everyday price and coins, for quoting a transport line's fare (none: no money system). */
+  fares?: { everyday: number; family: Array<{ name: string; value: number; one?: string }> };
   /** Waystones the party touched (waystones.ts; older servers: none). */
   waystones?: string[];
   /** Fast travel only by what the party can take: the kit's way ids open to it (none: every way). */
@@ -1203,6 +1205,23 @@ export function useOverworldWaystone() {
         (old) => (old?.overworld ? { overworld: { ...old.overworld, waystones: res.attuned } } : old),
       );
     },
+    onSettled: (_res, _error, variables) => {
+      qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      qc.invalidateQueries({ queryKey: gameKeys.overworld(variables.chatId) });
+    },
+  });
+}
+
+/** A transport line for hire (fork): booked from the town the party stands in, paid in the game's money. */
+export function useOverworldHire() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { chatId: string; line: string; to: string }) =>
+      api.post<{ walk: WorldWalk; fareSaid: string | null; formatted: string }>(`/game/${data.chatId}/overworld/act`, {
+        kind: "hire",
+        line: data.line,
+        to: data.to,
+      }),
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
       qc.invalidateQueries({ queryKey: gameKeys.overworld(variables.chatId) });

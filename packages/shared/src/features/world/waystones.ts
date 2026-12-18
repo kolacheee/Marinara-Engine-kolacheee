@@ -13,7 +13,8 @@
 // ──────────────────────────────────────────────
 import type { GameWorld } from "./game-world.js";
 import { worldGatherHash } from "./gather.js";
-import { worldGroundCells, worldGroundLooks } from "./overworld.js";
+import { worldGroundCells, worldGroundLooks, type WorldRoute } from "./overworld.js";
+import { worldTrip } from "./sites.js";
 import { worldRoamGrid, type WorldPoint } from "./roam.js";
 import { worldKitArtFamily } from "./art-family.js";
 
@@ -41,18 +42,94 @@ export interface WorldWaystoneWords {
   minutes: number;
 }
 
-export function worldWaystoneWords(game: GameWorld): WorldWaystoneWords {
+/** What waystones are called in a setting, or null for a setting without them (the owner 2026-12-18: "not all
+ *  settings will have waystones, as that's more of a magical/fantasy/sci-fi type of vibe"): those settings have
+ *  transport lines for hire instead (`worldTransportLines`). */
+export function worldWaystoneWords(game: GameWorld): WorldWaystoneWords | null {
   const family = worldKitArtFamily(game.kit) ?? "fantasy";
   const id = game.kit.id;
-  if (/cyber/.test(id)) return { town: "hyperloop terminal", went: "rode the hyperloop", minutes: 90 };
+  if (/cyber/.test(id)) return null;
   if (family === "scifi") return { town: "transit gate", wild: "ancient gate", went: "stepped through", minutes: 60 };
   if (family === "wuxia")
     return { town: "teleportation array", wild: "teleportation array", went: "stepped through", minutes: 60 };
-  if (family === "wasteland") return { town: "transit pod", wild: "old transit pod", went: "rode", minutes: 90 };
   if (/supernatural/.test(id)) return { town: "ley stone", wild: "ley stone", went: "stepped through", minutes: 60 };
-  if (family === "modern") return { town: "airport", went: "flew", minutes: 180 };
-  if (family === "jazz_age") return { town: "airfield", went: "flew", minutes: 240 };
-  return { town: "waystone", wild: "waystone", went: "stepped through", minutes: 60 };
+  if (family === "fantasy") return { town: "waystone", wild: "waystone", went: "stepped through", minutes: 60 };
+  return null;
+}
+
+// ── Transport lines for hire (the owner 2026-12-18: "non-magical historical settings could have transportation
+// companies that provide a ship or carriage ride service") ──
+
+export interface WorldTransportLine {
+  /** `line-<way>` for a way it lends, `coach` for the road service. */
+  id: string;
+  /** In the setting's words: "shipping line", "coach line". */
+  word: string;
+  /** The kit ways a trip with it may take, whatever the party has. */
+  ways: string[];
+  /** The settlements with an office, where trips start and end. */
+  offices: string[];
+  /** Fare per day of travel, in the game's everyday price (a meal, a night's bed). */
+  fare: number;
+  /** How much faster than the ways' own pace it goes (a coach changes horses). */
+  pace: number;
+}
+
+/** What a way that needs something is hired as, by the words in its id: [word, fare, ports only]. */
+const HIRED: Array<[RegExp, string, number, boolean]> = [
+  [/sea|ship|steam|ferry|barge/, "shipping line", 1, true],
+  [/air|plane/, "air service", 3, false],
+  [/aerodyne/, "AV cab company", 1.5, false],
+  [/(^|_)car$|motorcar/, "car hire", 1, false],
+];
+/** The road service per setting family, where there is one. */
+const COACH: Record<string, string> = {
+  fantasy: "coach line",
+  wuxia: "escort agency",
+  jazz_age: "motor coach line",
+  wasteland: "caravan company",
+};
+
+const lineCache = new WeakMap<GameWorld["world"], WorldTransportLine[]>();
+
+/** The transport lines a world has for hire: a line for each way the kit gates that a company would run (a ship
+ *  for the sea lanes, an airliner, hired cars), with offices in the larger settlements (ports only, for a ship),
+ *  and the road service of a setting that has one. None in space: its gates are the way without a ship. */
+export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
+  const cached = lineCache.get(game.world);
+  if (cached) return cached;
+  const { world, kit } = game;
+  const family = worldKitArtFamily(kit) ?? "fantasy";
+  const top = Math.max(0, kit.sizes.length - 1);
+  const least = top <= 1 ? 0 : Math.ceil(top / 2);
+  const towns = world.places.filter((place) => place.rank !== undefined);
+  const larger = towns.filter((place) => place.rank! >= least).map((place) => place.id);
+  // The public ways (roads, ferries, rail): a line uses them to and from its offices.
+  const open = kit.travel.filter((each) => !each.needs?.length).map((each) => each.id);
+  const lines: WorldTransportLine[] = [];
+  if (kit.scale !== "sector")
+    for (const way of kit.travel) {
+      if (!way.needs?.length) continue;
+      const hired = HIRED.find(([words]) => words.test(way.id));
+      if (!hired) continue;
+      const [, word, fare, ports] = hired;
+      const offices = ports
+        ? towns
+            .filter((place) =>
+              world.links.some((link) => link.way === way.id && (link.from === place.id || link.to === place.id)),
+            )
+            .map((place) => place.id)
+        : larger;
+      if (offices.length < 2) continue;
+      // A line carries the party by its own way, and by the public ways to and from its offices.
+      lines.push({ id: `line-${way.id}`, word, ways: [way.id, ...open], offices, fare, pace: 1 });
+    }
+  const coach = COACH[family];
+  // A coach goes the public ways twice as fast as the party would on foot or by its own cart.
+  if (coach && larger.length >= 2)
+    lines.push({ id: "coach", word: coach, ways: open, offices: larger, fare: 0.5, pace: 2 });
+  lineCache.set(game.world, lines);
+  return lines;
 }
 
 /** How close the party must stand to touch a wild stone or use one (cells). */
@@ -71,6 +148,10 @@ export function worldWaystones(game: GameWorld): WorldWaystone[] {
   const { world, kit } = game;
   const words = worldWaystoneWords(game);
   const stones: WorldWaystone[] = [];
+  if (!words) {
+    cache.set(game.world, stones);
+    return stones;
+  }
   // Town stones: the larger half of the size ladder (every settlement on a ladder of one or two).
   const top = Math.max(0, kit.sizes.length - 1);
   const least = top <= 1 ? 0 : Math.ceil(top / 2);
@@ -211,4 +292,26 @@ export function worldWaystoneAt(game: GameWorld, at: WorldPoint | null | undefin
     }
   }
   return found;
+}
+
+/** A trip with a transport line between two of its offices: by the line's own ways only. Null when they are not
+ *  both its offices or its ways do not join them. */
+export function worldTransportTrip(
+  game: GameWorld,
+  line: WorldTransportLine,
+  fromId: string,
+  toId: string,
+): WorldRoute | null {
+  if (!line.offices.includes(fromId) || !line.offices.includes(toId)) return null;
+  const trip = worldTrip(game, fromId, toId, { ways: new Set(line.ways), kit: game.kit.travel });
+  // A line for a way is offered only where its own way is used: elsewhere the public ways go there anyway.
+  if (trip && line.id.startsWith("line-") && !trip.legs.some((leg) => leg.way === line.ways[0])) return null;
+  if (!trip || line.pace === 1) return trip;
+  const legs = trip.legs.map((leg) => ({ ...leg, days: Math.round((leg.days / line.pace) * 100) / 100 }));
+  return { ...trip, legs, days: Math.round((trip.days / line.pace) * 100) / 100 };
+}
+
+/** What a trip costs, in the game's smallest coin, given its everyday price: never less than one day's fare. */
+export function worldTransportFare(line: WorldTransportLine, days: number, everyday: number): number {
+  return Math.max(1, Math.round(everyday * line.fare * Math.max(1, days)));
 }
