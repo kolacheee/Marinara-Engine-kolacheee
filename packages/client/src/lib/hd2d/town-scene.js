@@ -433,7 +433,7 @@ function buildWorld(spec, day, season, arriveAt) {
     if (L.street === 'square' && P.rank >= 1 && (L.dist === 'rich' || L.dist === 'common' || L.dist === 'craft')) st = Math.max(st, 3);
     if (L.street === 'quay' && L.dist === 'ware') st = Math.max(st, 3);
     if (isInn) st = 3;
-    if (XK?.stack && L.f !== 'N') st = Math.min(5, st + (L.f !== 'S' ? 0 : 1) + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 2 : 1));   // cyber stacks: a storey or two over the town's own height
+    if (XK?.stack && L.f !== 'N') st = L.f === 'S' && L.y + L.d < P.ey + 2 ? Math.min(9, st + 2 + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 3 : 1) + (L.id % 3)) : Math.min(5, st + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 2 : 1));   // towers on the rows facing south north of the market (behind their street from the camera, a skyline over the square), mid-rises elsewhere   // cyber stacks: a storey or two over the town's own height
     if (L.street === 'alley' || L.street === 'lane') st = Math.max(1, st - 1);
     // the near (south) edge of the town drops a storey so the street behind stays readable
     if (P.walls && !P.walls.old && P.basis !== 'port' && L.y > P.walls.y1 - 5) st = Math.min(st, 2);
