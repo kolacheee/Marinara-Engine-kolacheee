@@ -221,7 +221,7 @@ export async function mountBoard3d(host, opts = {}) {
       const strokes = (arr, w, off, color, opacity) => { const qs = []; for (let k = 0; k < arr.length; k += 6) { const [ax, ay, az, bx, by] = arr.slice(k, k + 5), vx = bx === ax, len = vx ? Math.abs(by - ay) : Math.abs(bx - ax);
           const q = new THREE.PlaneGeometry(vx ? w : len, vx ? len : w); q.translate((ax + bx) / 2 + (vx ? off : 0), (ay + by) / 2 + (vx ? 0 : off), az + .002); qs.push(q); }
         if (qs.length) { const m = new THREE.Mesh(mergeGeometries(qs), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false })); m.renderOrder = 2; g.add(m); } };
-      if (seam.length) { strokes(seam, .028, 0, 0x000000, look.snow ? .16 : .26); strokes(seam, .014, .022, 0xffffff, look.dark ? .08 : .12); } if (drop.length) lines(drop, 0x0a0806, .5); }
+      if (seam.length) { strokes(seam, .028, 0, 0x000000, look.snow ? .16 : .26); strokes(seam, .014, .022, 0xffffff, look.dark || D?.dark ? .16 : .12); } if (drop.length) lines(drop, 0x0a0806, .5); }
     if (sides.length) { const m = new THREE.Mesh(mergeGeometries(sides), mat(look.side(), { color: new THREE.Color(look.sideTint || 0xece0d4).multiplyScalar(look.indoor || D ? .88 : .74), vertexColors: true,   // faces darker than tops, so a step reads as height
  emissive: 0x2a2620 })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
     // water: one sheet over the wet cells, a little under the ground; lava glows
@@ -284,7 +284,7 @@ export async function mountBoard3d(host, opts = {}) {
       if (hsl.l > .72 && hsl.s < .25 && !(m.material.emissiveIntensity > 0 && m.material.emissive?.getHex())) m.material = stoneM; }); return o; };
     const named = (c, names, r, s = .8) => { if (!names) return false; const o = build(names[Math.floor(r(82) * names.length)], Math.floor(r(83) * 9)); if (!o) return false; dress(o);
       // a quarter turn, a little more, a size a little off and off the centre: a row of the same model never reads as stamped
-      o.rotation.y = Math.floor(r(84) * 4) * Math.PI / 2 + (r(85) - .5) * .5; const p = stand(o, c, s * (.88 + r(86) * .24)); p.position.x += (r(87) - .5) * .14; p.position.y += (r(88) - .5) * .1; fireLight(p, o); return true; };
+      o.rotation.y = Math.floor(r(84) * 4) * Math.PI / 2 + (r(85) - .5) * .17; const p = stand(o, c, s * (.88 + r(86) * .24)); p.position.x += (r(87) - .5) * .08; p.position.y += (r(88) - .5) * .06; fireLight(p, o); return true; };
     const plasterM = ['plaster_cream', 'plaster_ochre', 'plaster_white', 'plaster_rose'].map((n) => new THREE.MeshStandardMaterial({ map: tex('m/' + n), roughness: .95 }));
     const capWoodM = new THREE.MeshStandardMaterial({ map: tex('m/beam'), color: 0xe0c8a8, roughness: .7 });
     const beamM = new THREE.MeshStandardMaterial({ map: tex('m/beam'), color: 0x8a6a50, roughness: .9 });
@@ -309,6 +309,10 @@ export async function mountBoard3d(host, opts = {}) {
     const house = (c, r, low) => { const o = new THREE.Group(), h = (low ? .62 : 1.3) + Math.floor(r(90) * 3) * (low ? .08 : .15);
       const body = new THREE.Mesh(new THREE.BoxGeometry(1, h, .96), TK ? tkWalls[Math.floor(r(93) * 4)] : plasterM[Math.floor(r(93) * 4)]); body.position.y = h / 2; o.add(body);
       const uv = body.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k), uv.getY(k) * h);
+      if (townKit === 'eastern' && low) {   // a wall on an eastern board is a courtyard wall under a tile cap, not a little house (whose ribbed roof read as a crate)
+        body.material = tkWalls[Math.floor(r(93) * 2) * 2];   // cream or ochre plaster, not brick
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(1.06, .06, 1.0), SM(0x5a524c, { roughness: .9 })); cap.position.y = h + .035; o.add(cap);
+        const ridge = new THREE.Mesh(new THREE.BoxGeometry(1.08, .07, .2), tkRoof); ridge.position.y = h + .09; o.add(ridge); stand(o, c); return; }
       if (!TK || TK.beams) { for (const x of [-.47, .47]) { const p = new THREE.Mesh(new THREE.BoxGeometry(.07, h, .07), beamM); p.position.set(x, h / 2, .46); o.add(p); }
         for (const y of [.03, h * .5, h - .03]) { const p = new THREE.Mesh(new THREE.BoxGeometry(1, .07, .07), beamM); p.position.set(0, y, .46); o.add(p); } }
       const lit = TK ? tkLit : litM;
@@ -575,7 +579,7 @@ export async function mountBoard3d(host, opts = {}) {
     hemi.intensity = look.dark ? 1.7 : look.indoor ? 1.6 : 1.35; sun.intensity = look.dark ? 2.2 : 3.1; sun.color.set(look.dark ? 0xb8c4ff : 0xffe6c4);
     hemi.color.set(0xd0dcff); hemi.groundColor.set(0x4a3a2c);
     if (look.snow) { hemi.intensity = 1.15; sun.intensity = 2.0; }   // snow is white enough: full light blows it out under the bloom
-    if (bloom) bloom.threshold = look.snow || D?.station ? .95 : .86;
+    if (bloom) bloom.threshold = pale ? 1.1 : look.snow || D?.station ? .95 : .86;   // a pale set's floor never blooms
     if (D) { hemi.color.set(D.amb[0]); hemi.groundColor.set(D.amb[1]); hemi.intensity = Math.max(2.6, D.amb[2] * 2.9); sun.color.set(new THREE.Color(D.lamp).lerp(new THREE.Color(0xffd8a8), .55)); sun.intensity = 3;
       hemi.color.lerp(new THREE.Color(0xb8bcc8), .35);   // a set's ambient leans to its hue, but not all the way: the key and fill carry the colour
       // a white set (a lab) is lit less, or its pale props and floor blow out to white under the bloom
