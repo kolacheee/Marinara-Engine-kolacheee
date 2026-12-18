@@ -50,7 +50,7 @@ const LOOKS = {
   mansion: { tint: 0xd8ccc0, ground: H('m/floor_wood'), ruin: H('m/floor_hall'), rock: O('limestone'), rockTint: 0x8a8680, wall: H('m/plaster_cream'), wallTint: 0xd8cebe, water: 0x2a5a78, growth: 'column', side: H('stone_block'), indoor: true },
   dungeon: { ground: H('m/floor_worn'), ruin: H('m/floor_hall'), rock: O('limestone'), rockTint: 0x7a7670, wall: H('ashlar'), wallTint: 0x9a928a, water: 0x2a5a60, growth: 'crystal', side: H('crypt_stone'), indoor: true, dark: true },
   cave: { ground: G('rock_dark'), ruin: G('scree'), rock: O('limestone'), rockTint: 0x7a8090, wall: O('space/rock_a'), water: 0x2a5a78, growth: 'crystal', side: O('space/rock_a'), indoor: true, dark: true },
-  spaceship: { ground: () => extTex('space/deck'), groundTint: 0xc8ccd4, ruin: () => extTex('space/deck_light'), rock: O('space/hull_b'), wall: O('space/hull_a'), water: 0x40c8e0, growth: 'console', side: O('space/hull_b'), indoor: true },
+  spaceship: { ground: () => extTex('space/deck'), groundTint: 0xc8ccd4, ruin: () => extTex('space/panel_steel'), rock: O('space/hull_b'), wall: O('space/hull_a'), water: 0x40c8e0, growth: 'console', side: O('space/hull_b'), indoor: true },
 };
 /** What stands on a cover square indoors and in town, by battlefield: light cover (the board's forest squares), heavy
  *  cover (its ruins) and what fills a square nothing passes (a solid one that is not a wall). hd2d model names. */
@@ -164,7 +164,7 @@ export async function mountBoard3d(host, opts = {}) {
     const base = TG ? { ...LOOKS.city, tint: townKit === 'space' ? 0xc4c8d2 : 0xffffff, ground: () => extTex(TG[0]), ruin: () => extTex(TG[1]), side: () => extTex(TG[2]) } : LOOKS[town ? 'city' : b.environment] || LOOKS.default;
     // Fought inside a dungeon: the board is that dungeon's own walls, floor, liquid and light (lib/dungeon3d).
     // a station's own floor is dark vent grating, which on the board read as a pit: it walks on riveted deck plate
-    const deck = () => extTex('space/deck'), deckHi = () => extTex('space/deck_light');
+    const deck = () => extTex('space/deck'), deckHi = () => extTex('space/panel_steel');   // raised blocks in plain big panels: in deck plate they read as stacked boxes
     const look = D ? { ...base, ground: D.station ? deck : D.floor, tint: D.station ? 0xc8ccd4 : new THREE.Color(D.floorTint).lerp(new THREE.Color(0xffffff), .2).getHex(), ruin: D.station ? deckHi : D.floor, side: () => D.wallT, wall: () => D.wallT, wallTint: D.wallTint,
       water: D.liquid, glow: Math.min(.4, D.liquidGlow || .35), lava: !!D.lava, indoor: true, dark: true, cave: D.cave, growth: null, amb: D.amb, lamp: D.lamp } : base;
     const cover = D ? null : COVER[town ? 'town' : b.environment] || null;
@@ -237,11 +237,12 @@ export async function mountBoard3d(host, opts = {}) {
         if (!isWet(c.x, c.y - 1)) rim.push(quad(x0, y1 - R, x1, y1, -.14, 1)); if (!isWet(c.x, c.y + 1)) rim.push(quad(x0, y0, x1, y0 + R, -.14, 1));
         if (!isWet(c.x - 1, c.y)) rim.push(quad(x0, y0, x0 + R, y1, -.14, 1)); if (!isWet(c.x + 1, c.y)) rim.push(quad(x1 - R, y0, x1, y1, -.14, 1)); }
       // shallow water along each bank, lighter than the deep middle: the pool has a depth, not one flat colour
-      if (!look.lava) { const sh = [], S2 = .26;
-        for (const c of wet) { const x0 = c.x - W / 2, x1 = x0 + 1, y1 = H / 2 - c.y, y0 = y1 - 1;
-          if (!isWet(c.x, c.y - 1)) sh.push(quad(x0, y1 - S2, x1, y1, -.145, 1)); if (!isWet(c.x, c.y + 1)) sh.push(quad(x0, y0, x1, y0 + S2, -.145, 1));
-          if (!isWet(c.x - 1, c.y)) sh.push(quad(x0, y0, x0 + S2, y1, -.145, 1)); if (!isWet(c.x + 1, c.y)) sh.push(quad(x1 - S2, y0, x1, y1, -.145, 1)); }
-        if (sh.length) g.add(new THREE.Mesh(mergeGeometries(sh), new THREE.MeshBasicMaterial({ color: new THREE.Color(look.water).lerp(new THREE.Color(0x9ad8d0), .45), transparent: true, opacity: .3, depthWrite: false })));
+      if (!look.lava) { // (two bands, the outer one stronger, so the shallows fade into the deep and never draw a frame)
+        for (const [S2, op] of [[.12, .14], [.3, .09]]) { const sh = [];
+          for (const c of wet) { const x0 = c.x - W / 2, x1 = x0 + 1, y1 = H / 2 - c.y, y0 = y1 - 1;
+            if (!isWet(c.x, c.y - 1)) sh.push(quad(x0, y1 - S2, x1, y1, -.145, 1)); if (!isWet(c.x, c.y + 1)) sh.push(quad(x0, y0, x1, y0 + S2, -.145, 1));
+            if (!isWet(c.x - 1, c.y)) sh.push(quad(x0, y0, x0 + S2, y1, -.145, 1)); if (!isWet(c.x + 1, c.y)) sh.push(quad(x1 - S2, y0, x1, y1, -.145, 1)); }
+          if (sh.length) g.add(new THREE.Mesh(mergeGeometries(sh), new THREE.MeshBasicMaterial({ color: new THREE.Color(look.water).lerp(new THREE.Color(0x9ad8d0), .45), transparent: true, opacity: op, depthWrite: false }))); }
         // a few glints on the surface, catching the key light
         const gl = []; for (const c of wet) for (let i = 0; i < 2; i++) { if (hash(c.x, c.y, 600 + i) > .45) continue; const q = new THREE.PlaneGeometry(.18, .02); q.translate(cx(c.x) + (hash(c.x, c.y, 610 + i) - .5) * .6, cy(c.y) + (hash(c.x, c.y, 620 + i) - .5) * .6, -.14); gl.push(q); }
         if (gl.length) { const gm = new THREE.Mesh(mergeGeometries(gl), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55, depthWrite: false })); g.add(gm); built.glints = gm; } }
