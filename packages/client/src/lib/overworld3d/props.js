@@ -327,9 +327,14 @@ function caveMouth(K, W, c, r, fam) {
   box(K, f, '#07060a', R0 * 2 - .1, R0 * .7, .4, 0, 0, -.2);
   // the frame: rough rock lumps round the arch, bigger at the feet, a lintel slab on top
   const rock = fam === 'scrap' ? 'concrete_dark' : 'towerstone';
-  for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI, s = .13 + r() * .07 + (i === 0 || i === 8 ? .06 : 0), g = new THREE.DodecahedronGeometry(s, 0);
+  const portal = fam === 'modern' || fam === 'neon';   // the newer worlds: a sealed tunnel portal in the hillside, fenced off, not a rock-rimmed cave
+  if (portal) { box(K, f, 'concrete_dark', .14, R0 + .12, .2, -R0 - .05, 0, 0); box(K, f, 'concrete_dark', .14, R0 + .12, .2, R0 + .05, 0, 0); box(K, f, 'concrete_dark', R0 * 2 + .4, .16, .22, 0, R0 + .1, 0);
+    box(K, f, '#d8b020', R0 * 2 + .42, .04, .225, 0, R0 + .1, 0); for (let i = 0; i < 4; i++) box(K, f, '#1a1a1a', .07, .042, .226, -R0 - .05 + i * .3, R0 + .1, 0);
+    for (let i = 0; i < 5; i++) { const x = -.6 + i * .3; box(K, f, '#8a8e94', .025, .34, .025, x, 0, .55); if (i < 4) box(K, f, '#a8acb2', .28, .3, .008, x + .15, .02, .55); }
+    box(K, f, '#d8b020', .18, .12, .01, .15, .16, .56); box(K, f, '#1a1a1a', .1, .025, .012, .15, .2, .561); }
+  else { for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI, s = .13 + r() * .07 + (i === 0 || i === 8 ? .06 : 0), g = new THREE.DodecahedronGeometry(s, 0);
     g.scale(1, .8 + r() * .4, .9); g.rotateY(r() * 3); g.translate(Math.cos(a) * (R0 + s * .55), Math.sin(a) * (R0 + s * .45) - .02, -.02); K.push(rock, f.apply(g)); }
-  { const g = new THREE.DodecahedronGeometry(.34, 0); g.scale(1.5, .55, 1.1); g.translate(0, R0 + .2, -.18); K.push(rock, f.apply(g)); }
+  { const g = new THREE.DodecahedronGeometry(.34, 0); g.scale(1.5, .55, 1.1); g.translate(0, R0 + .2, -.18); K.push(rock, f.apply(g)); } }
   // the crag the mouth opens in: big weathered blocks stepping up behind and beside it (fewer on a real cliff)
   for (let i = 0; i < (c.knoll ? 9 : 4); i++) { const a = (r() - .5) * 2.6, d = .55 + r() * .9, s = .3 + r() * .35, g = new THREE.DodecahedronGeometry(s, 0);
     g.scale(1.2, .9 + r() * .5, 1); g.rotateY(r() * 3); g.translate(Math.sin(a) * d * 1.3, s * .3 + (1 - Math.abs(a)) * .25, -Math.cos(a) * d * .7 - .2); K.push(rock, f.apply(g)); }
@@ -337,7 +342,7 @@ function caveMouth(K, W, c, r, fam) {
   for (let i = 0; i < 9; i++) { const g = new THREE.DodecahedronGeometry(.04 + r() * .06, 0), a = (r() - .5) * 1.8, d = .25 + r() * .55;
     g.translate(Math.sin(a) * d, .03, .1 + Math.cos(a) * d); K.push(rock, f.apply(g)); }
   if (fam === 'scrap') { box(K, f, 'corr_rust', .5, .32, .03, -.05, 0, .1, .2); }                    // a bunker door half open
-  else if (r() < .5) { for (const sx of [-1, 1]) box(K, f, 'beam', .04, .34, .04, sx * .26, 0, .08); box(K, f, 'beam', .62, .05, .05, 0, .32, .08); }   // old timbering
+  else if (!portal && r() < .5) { for (const sx of [-1, 1]) box(K, f, 'beam', .04, .34, .04, sx * .26, 0, .08); box(K, f, 'beam', .62, .05, .05, 0, .32, .08); }   // old timbering
 }
 function ruinTowerLocal(K, f, r) {   // a broken keep: wall stubs round a stump, fallen blocks
   for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28; if (r() < .25) continue; box(K, f, 'towerstone', .18, .2 + r() * .6, .09, Math.cos(a) * .32, 0, Math.sin(a) * .32, -a + Math.PI / 2); }
