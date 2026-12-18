@@ -305,16 +305,6 @@ function buildWorld(spec, day, season, arriveAt) {
       const h0 = WATERK.has(k) ? -.35 : 0, ya = h0 + (cornerOf(x, y, a[0], a[1]) || 0), yb = h0 + (cornerOf(x, y, b[0], b[1]) || 0), g = new THREE.PlaneGeometry(1, 1), p = g.attributes.position, uv = g.attributes.uv;
       const V4 = [[a[0], ya, a[1]], [b[0], yb, b[1]], [a[0], ya - 2.5, a[1]], [b[0], yb - 2.5, b[1]]]; V4.forEach((v, i) => { p.setXYZ(i, v[0], v[1], v[2]); uv.setXY(i, (v[0] + v[2]) / 4, v[1] / 4); }); g.computeVertexNormals(); const g2 = g.clone(); g2.setIndex([...g.index.array].reverse()); g2.computeVertexNormals(); (byTex[t] = byTex[t] || []).push(g, g2); }
     if (!stp && (autumn && (t === 'grass' || t === 'cobble' || t === 'pave' || t === 'dirt') && ((x * 5 + y * 3) % 4 !== 0)) || (snow && t !== 'snow' && t !== 'water' && t !== 'sea')) (byTex[snow ? (t === 'pave' ? 'snowdust' : 'snowfull') : 'leaves_fall'] = byTex[snow ? (t === 'pave' ? 'snowdust' : 'snowfull') : 'leaves_fall'] || []).push(planeAt(x, y, .004, 4)); }
-  // land past the map's edge where no neighbouring map is loaded: the edge's own ground carried out flat, so the view never ends in sky
-  { const ot = snow ? 'snow' : GT.out || 'grass', R = 36, strip = [], hE = (x, y, cx, cz) => (WATERK.has(at(x, y)) ? -.35 : 0) + (cornerOf(x, y, cx, cz) || 0);
-    const qd = (a, b, c, d) => { const g = new THREE.BufferGeometry(), P4 = [a, b, c, d]; g.setAttribute('position', new THREE.Float32BufferAttribute(P4.flat(), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(P4.flatMap((v) => [v[0] / 4, -v[2] / 4]), 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); const ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]); g.setIndex(ny >= 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]); strip.push(g); };
-    const open = (sd) => !(EB && EB[sd] && EB[sd].exists);
-    if (open('n')) for (let x = 0; x < MW; x++) { const a = hE(x, 0, x, 0), b = hE(x, 0, x + 1, 0); qd([x, a, 0], [x + 1, b, 0], [x + 1, b, -R], [x, a, -R]); }
-    if (open('s')) for (let x = 0; x < MW; x++) { const a = hE(x, MH - 1, x, MH), b = hE(x, MH - 1, x + 1, MH); qd([x, a, MH + R], [x + 1, b, MH + R], [x + 1, b, MH], [x, a, MH]); }
-    if (open('w')) for (let y = 0; y < MH; y++) { const a = hE(0, y, 0, y), b = hE(0, y, 0, y + 1); qd([-R, a, y], [0, a, y], [0, b, y + 1], [-R, b, y + 1]); }
-    if (open('e')) for (let y = 0; y < MH; y++) { const a = hE(MW - 1, y, MW, y), b = hE(MW - 1, y, MW, y + 1); qd([MW, b, y + 1], [MW + R, b, y + 1], [MW + R, a, y], [MW, a, y]); }
-    for (const [cx, cz, ox, oz] of [[0, 0, -R, -R], [MW, 0, MW, -R], [0, MH, -R, MH], [MW, MH, MW, MH]]) { const h = hE(Math.min(cx, MW - 1), Math.min(cz, MH - 1), cx, cz); qd([ox, h, oz + R], [ox + R, h, oz + R], [ox + R, h, oz], [ox, h, oz]); }
-    if (strip.length) for (const g of strip) (byTex[ot] = byTex[ot] || []).push(g); }
   const groundTint = { riser: 0x9a9088, sand: 0xe2c48e, field: autumn ? 0xc8a070 : 0xb09070, grass: autumn ? 0xd8c07a : 0xffffff, dirt: snow ? 0xdde2ea : 0xffffff, cobble: snow ? 0xc8ccd4 : 0xffffff, setts: snow ? 0xc8ccd4 : 0xffffff, pave: snow ? 0xd8dce4 : 0xffffff, path: snow ? 0xe0e4ec : 0xffffff };
   if (XK?.tint) Object.assign(groundTint, XK.tint);
   for (const [t, geos] of Object.entries(byTex)) { const over = t === 'leaves_fall' || t === 'snowdust';
@@ -1058,9 +1048,34 @@ function buildWorld(spec, day, season, arriveAt) {
   const inGh = (x, z, m) => gh && x > gh.x - m && x < gh.x + gh.w + m && z > gh.y - m && z < gh.y + gh.d + 1 + m;
   const sqAll = (x0, z0, x1, z1) => { for (let y = Math.floor(z0); y <= Math.floor(z1); y++) for (let x = Math.floor(x0); x <= Math.floor(x1); x++) if (at(x, y) !== 'square') return false; return true; };
   const stallSpots = [], stallBase = [2, 4, 6, 6][P.rank], stallCap = !CH ? stallBase : CH.prosperity === 'struggling' ? Math.max(1, Math.floor(stallBase / 2)) : CH.prosperity === 'thriving' ? stallBase + 2 : stallBase;   // a struggling market keeps fewer stalls
-  if (P.fountain) for (const [ox, oz] of [[4, -2.5], [6.5, -2.5], [-4, 2], [-6.5, 2], [9, -2.5], [4.5, 2.2], [-4, -2.5], [-6.5, -2.5], [7, 2.2], [-9, 2]]) { if (stallSpots.length >= stallCap) break; const sx = fx + ox, sz = fz + oz;
+  // round the fountain where the plan has one; else (the gen-2 towns) on square cells about five from the market cross, nearest first
+  const stallTry = P.fountain ? [[4, -2.5], [6.5, -2.5], [-4, 2], [-6.5, 2], [9, -2.5], [4.5, 2.2], [-4, -2.5], [-6.5, -2.5], [7, 2.2], [-9, 2]].map(([ox, oz]) => [fx + ox, fz + oz])
+    : (() => { const c = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'square') { const d = Math.hypot(x + .5 - (P.mx + 1), y + .5 - P.ey); if (d > 3.2 && d < 11) c.push([x + .5, y + .3, Math.abs(d - 5) + ((x * 7 + y * 3) % 5) * .15]); } return c.sort((a, b) => a[2] - b[2]).map(([x, y]) => [x, y]); })();
+  // the setting's square structure (built with the others below) keeps its spot: chosen now, before the stalls take the square
+  let sqFeat = null; { const sk = XK && { cyber: 'holo', space: 'greenhouse', eastern: 'pavilion', scrap: 'windpump' }[XK.name];
+    if (sk) { const n = 3, okSq = (x, y) => { for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) if (at(x + i, y + j) !== 'square') return false; return !solids.some(([a, b, c, d]) => a < x + n + .5 && c > x - .5 && b < y + n + .5 && d > y - .5) && !nearDoor(x + n / 2, y + n / 2, 2.2); };
+      let bd = 1e9; for (let y = 1; y < MH - 4; y++) for (let x = 1; x < MW - 4; x++) if (okSq(x, y)) { const d = Math.abs(Math.hypot(x + 1.5 - (P.mx + 1), y + 1.5 - P.ey) - 4); if (d < bd) { bd = d; sqFeat = [x, y, sk]; } }
+      if (sqFeat) solids.push([sqFeat[0] - .5, sqFeat[1] - .5, sqFeat[0] + n + .5, sqFeat[1] + n + .5]); } }
+  const stallMax = XK && XK.name !== 'modern' ? Math.min(stallCap, 4) : stallCap;   // leaves the square room for the setting's own structure
+  for (const [sx, sz] of stallTry) { if (stallSpots.length >= stallMax) break; if (solids.some((b) => sx + 1 > b[0] && sx - 1 < b[2] && sz + .8 > b[1] && sz - .5 < b[3]) || nearDoor(sx, sz, 1.6)) continue;
     if (!sqAll(sx - 1, sz - .5, sx + 1.4, sz + .8) || inGh(sx, sz, 1.6) || Math.abs(sx - (P.mx + 1.5)) < 2.4 || (ch && Math.abs(sx - (ch.x + 1.5)) < 3.6 && sz < ch.y + 16.5) || stallSpots.some(([a, b]) => Math.abs(a - sx) < 2.3 && Math.abs(b - sz) < 1.6)) continue; stallSpots.push([sx, sz]); }
+  const SK = XK?.name;
   stallSpots.forEach(([sx, sz], i) => { const [ck, gc] = STALL[i];
+    if (SK && SK !== 'scrap') { const M4 = (x2, y2, z2) => new THREE.Matrix4().makeTranslation(x2, y2, z2);   // the setting's own stall: a market gazebo, a neon food kiosk, a hab vending pod, a parasol stand
+      if (SK === 'modern') { cube('parapet', sx - .7, .62, sz - .1, sx + .7, .68, sz + .4, 32, 32, ''); for (const px of [-.6, .6]) cube('iron', sx + px - .02, 0, sz + .1, sx + px + .02, .62, sz + .14, 16, 16, '');
+        for (const px of [-.85, .85]) for (const pz of [-.4, .65]) cube('iron', sx + px - .025, 0, sz + pz - .025, sx + px + .025, 1.7, sz + pz + .025, 16, 16, '');
+        geo('plaster_white', new THREE.ConeGeometry(1.3, .45, 4, 1).rotateY(Math.PI / 4).scale(1, 1, .82), M4(sx, 1.92, sz + .12)); cube(ck, sx - .88, 1.55, sz + .64, sx + .88, 1.7, sz + .67, 32, 32, ''); }
+      else if (SK === 'cyber') { cube('iron', sx - .7, 0, sz, sx + .7, .72, sz + .4, 16, 16, 'b'); cube('neon_' + ck, sx - .71, .66, sz + .39, sx + .71, .7, sz + .42, 16, 16, ''); for (const px of [-.7, .7]) cube('iron', sx + px - .04, 0, sz - .3, sx + px + .04, 1.8, sz - .22, 16, 16, '');
+        cube('iron', sx - .85, 1.8, sz - .4, sx + .85, 1.88, sz + .6, 16, 16, ''); cube('neon_' + ck, sx - .86, 1.76, sz + .58, sx + .86, 1.8, sz + .62, 16, 16, ''); cube('dark', sx - .5, 1.88, sz - .3, sx + .5, 2.3, sz - .24, 16, 16, ''); cube('neon_' + (ck === 'cloth_red' ? 'cloth_teal' : 'cloth_red'), sx - .45, 1.95, sz - .242, sx + .45, 2.22, sz - .238, 16, 16, '');
+        geo('cloth_linen', new THREE.CylinderGeometry(.14, .14, .3, 8), M4(sx + .4, 1.0, sz - .1)); if (!day) addLight(sx, 1.4, sz + .4, 1.6, 3.5, 0xff60c0, 1); }
+      else if (SK === 'space') { cube('plaster_white', sx - .7, 0, sz, sx + .7, .72, sz + .4, 32, 32, 'b'); cube('lamp', sx - .7, .72, sz + .38, sx + .7, .75, sz + .41, 16, 16, ''); cube(ck, sx - .7, .3, sz + .4, sx + .7, .42, sz + .41, 16, 16, '');
+        cube('plaster_white', sx - .7, 0, sz - .35, sx + .7, 1.75, sz - .15, 32, 32, 'b'); cube('glass', sx - .6, .9, sz - .151, sx + .6, 1.6, sz - .14, 16, 16, ''); cube('glass', sx - .8, 1.75, sz - .35, sx + .8, 1.8, sz + .6, 16, 16, ''); cube('iron', sx - .8, 1.73, sz + .56, sx + .8, 1.8, sz + .6, 16, 16, ''); }
+      else if (SK === 'eastern') { cube('wood', sx - .7, .55, sz - .1, sx + .7, .7, sz + .4, 32, 32, ''); cube('wood', sx - .65, 0, sz, sx + .65, .55, sz + .35, 32, 32, ''); cube('beam', sx - .03, 0, sz - .33, sx + .03, 1.9, sz - .27, 16, 16, '');
+        geo(ck, new THREE.ConeGeometry(1.15, .45, 12, 1, true), M4(sx, 2.05, sz - .1));
+        for (const px of [-.6, .6]) { cube('iron', sx + px - .01, 1.55, sz + .5, sx + px + .01, 1.84, sz + .52, 16, 16, ''); geo('cloth_red', new THREE.SphereGeometry(.09, 8, 6).scale(1, 1.3, 1), M4(sx + px, 1.48, sz + .51)); } if (!day) addLight(sx, 1.5, sz + .5, 1.6, 3.5, 0xff7040, 1); }
+      const gm = [seeThrough(new THREE.MeshStandardMaterial({ color: gc[0], roughness: .8 })), seeThrough(new THREE.MeshStandardMaterial({ color: gc[1], roughness: .8 }))], top = SK === 'modern' ? .7 : .78;
+      for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(k % 2 ? new THREE.SphereGeometry(.1, 6, 4) : new THREE.BoxGeometry(.24, .14, .2), gm[k % 2]); m.position.set(sx - .5 + k * .33, top, sz + .15); m.castShadow = true; scene.add(m); }
+      place(i % 2 ? 'barrel' : 'crate_sacks', sx + .95, sz - .3, i, .75); solids.push([sx - .75, sz - .3, sx + .75, sz + .45]); return; }
     cube('wood', sx - .7, .55, sz - .1, sx + .7, .7, sz + .4, 32, 32, ''); cube('wood', sx - .65, 0, sz, sx + .65, .55, sz + .35, 32, 32, '');
     for (const px of [-.7, .7]) for (const pz of [-.25, .45]) cube('beam', sx + px - .04, 0, sz + pz - .04, sx + px + .04, pz < 0 ? 1.85 : 1.6, sz + pz + .04, 32, 32, '');
     quad('sc_' + ck, V(sx - .85, 1.55, sz + .65), V(sx + .85, 1.55, sz + .65), V(sx + .85, 1.95, sz - .4), V(sx - .85, 1.95, sz - .4), 32, 32);
@@ -1373,7 +1388,7 @@ function buildWorld(spec, day, season, arriveAt) {
       Bk.setLift(null); solids.push([x + .1, y + .1, x + n - .1, y + n - .1]); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) blockedCell.add(I(x + i, y + j)); placed.push([cx, cz, kind]); };
     let ki = 0; for (const L of SITES) { let kind = KINDS[ki % KINDS.length]; if (kind === 'arcology' && L.y > MH * .45) kind = 'holo'; const n = Math.min(4, L.w, L.d); build1(kind, L.x + Math.floor((L.w - n) / 2), L.y + Math.floor((L.d - n) / 2), n); ki++; }
     { const sk = { cyber: 'holo', space: 'greenhouse', eastern: 'pavilion', scrap: 'windpump' }[XK.name];   // one on the square itself, where every visit sees it
-      if (sk) { const n = 3, okSq = (x, y) => { for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) if (at(x + i, y + j) !== 'square') return false; return !solids.some(([a, b, c, d]) => a < x + n + .5 && c > x - .5 && b < y + n + .5 && d > y - .5) && !nearDoor(x + n / 2, y + n / 2, 2.2); };
+      if (sqFeat) build1(sqFeat[2], sqFeat[0], sqFeat[1], 3); else if (sk) { const n = 3, okSq = (x, y) => { for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) if (at(x + i, y + j) !== 'square') return false; return !solids.some(([a, b, c, d]) => a < x + n + .5 && c > x - .5 && b < y + n + .5 && d > y - .5) && !nearDoor(x + n / 2, y + n / 2, 2.2); };
         let best = null, bd = 1e9; for (let y = 1; y < MH - 4; y++) for (let x = 1; x < MW - 4; x++) if (okSq(x, y)) { const d = Math.abs(Math.hypot(x + 1.5 - (P.mx + 1), y + 1.5 - P.ey) - 4); if (d < bd) { bd = d; best = [x, y]; } }
         if (best) build1(sk, best[0], best[1], n); } }
     const cand = []; for (let y = 2; y < MH - 7; y++) for (let x = 2; x < MW - 5; x++) cand.push([x, y]);
