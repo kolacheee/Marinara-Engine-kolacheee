@@ -21,7 +21,7 @@ import { interiorKitFor } from '../hd2d/kits.js';
 /** How high one level of raised ground stands, in cells (the board's squares are lifted the same). */
 export const BOARD3D_LIFT = .4;
 /** How far the board is tipped back from flat (degrees). */
-export const BOARD3D_TILT = 26;
+export const BOARD3D_TILT = 36;
 
 let atlasP = null;
 function groundLayer(name) {
@@ -42,7 +42,7 @@ const LOOKS = {
   desert: { ground: G('sand'), ruin: G('cracked'), rock: O('limestone'), rockTint: 0xd0a878, wall: H('ashlar'), wallTint: 0xf0d4a8, water: 0x2a8090, growth: 'scrub', side: G('sand'), tint: 0xf0e0c0 },
   snow: { ground: G('snow'), ruin: G('scree'), rock: O('limestone'), wall: H('ashlar'), water: 0x4a7a98, growth: 'pine', side: G('rock'), snow: true, sideTint: 0xb8b0a8, tint: 0xf4f6ff },
   water: { ground: G('sand'), ruin: G('shingle'), rock: O('limestone'), rockTint: 0xb8ac98, wall: H('ashlar'), wallTint: 0xe8dcc8, water: 0x2a7aa0, growth: 'tree', side: G('sand') },
-  wasteland: { ground: G('cracked'), ruin: G('rubbleground'), rock: O('limestone'), rockTint: 0xb0a088, wall: O('concrete'), wallTint: 0xc8bca8, water: 0x5a6a30, growth: 'dead', side: G('cracked') },
+  wasteland: { ground: G('cracked'), ruin: G('rubbleground'), rock: O('limestone'), rockTint: 0xb0a088, wall: O('limestone'), wallTint: 0xa89880, water: 0x5a6a30, growth: 'dead', side: G('cracked') },
   volcanic: { ground: G('ash'), ruin: G('scorch'), rock: O('limestone'), rockTint: 0x6e5e58, wall: G('rock_dark'), wallTint: 0x8a6250, water: 0xff5a10, lava: true, growth: 'dead', side: G('rock_dark'), sideTint: 0xd0a890 },
   ruins: { ground: G('grass@summer'), ruin: G('rubbleground'), rock: O('limestone'), wall: H('ashlar'), wallTint: 0xd8d0c0, water: 0x2a6a90, growth: 'tree', side: G('rock') },
   city: { ground: G('setts'), ruin: H('m/cobble'), rock: O('limestone'), wall: H('brick_a'), water: 0x2a5a78, growth: 'tree', side: G('setts') },
@@ -566,8 +566,8 @@ export async function mountBoard3d(host, opts = {}) {
       for (let x = 1, i = 0; x < W - 1; x += 4, i++) { const o = new THREE.Group(), col = LC[i % LC.length], at = { x, y: -0.5, height: 0, terrain: 'plains' };
         if (townKit === 'eastern') { cyl(o, .025, 1.1, SM(0x5a3a28), 0, .55); const l = new THREE.Mesh(new THREE.SphereGeometry(.11, 10, 8), SM(0x000000, { emissive: col, emissiveIntensity: 1.6 })); l.scale.y = 1.3; l.position.set(0, 1.0, .08); o.add(l); }
         else if (townKit === 'scrap') { cyl(o, .16, .36, SM(0x7a4a28, { roughness: 1 }), 0, .18); flame(o, 0, .42, 0, .6); }
-        else { cyl(o, .025, 1.25, postM, 0, .625); box(o, .05, .03, .3, postM, 0, 1.24, .13); box(o, .14, .04, .1, SM(0x000000, { emissive: col, emissiveIntensity: 2 }), 0, 1.21, .26); }
-        const p = stand(o, at); lampOf(p, [0, townKit === 'scrap' ? .5 : 1.15, .35, townKit === 'cyber' ? 2.4 : 1.8, 4.2, col]); } }
+        else { cyl(o, .025, 1.25, postM, 0, .625); box(o, .05, .03, .3, postM, 0, 1.24, .13); box(o, .14, .04, .1, SM(0x000000, { emissive: col, emissiveIntensity: townKit === 'space' ? 1.1 : 2 }), 0, 1.21, .26); }   /* hab white is near white already: at 2 it clipped */
+        const p = stand(o, at); lampOf(p, [0, townKit === 'scrap' ? .5 : 1.15, .35, townKit === 'cyber' ? 2.4 : townKit === 'space' ? 1.2 : 1.8, 4.2, col]); } }
     // ---------- cloud shadows drifting over an outdoor board
     built.clouds = null;
     if (!town && !D && !look.indoor && !opts.low) { const ct = owTex('space/clouds_l');
