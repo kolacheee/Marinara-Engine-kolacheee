@@ -1873,7 +1873,7 @@ function doorNear(maxD = .7) { const L = world.lead; let best = null, bd = maxD;
 // test hook: walk into a hand-made plan (prop sheets)
 // a modern setting's lodging is a hotel block, not the coaching inn round its yard (same lot, its own plan)
 const MODERN_SWAP = { courtinn: 'hotel', mansion: 'villa', townhall: 'townhallm', guildhall: 'townhallm', hospital: 'clinic', school: 'schoolm' };
-const EASTERN_SWAP = { parish: 'temple', townhall: 'yamen', guildhall: 'yamen' };
+const EASTERN_SWAP = { parish: 'temple', townhall: 'yamen', guildhall: 'yamen', mansion: 'siheyuan' };
 const SCRAP_SWAP = { courtinn: 'flophouse', mansion: 'bossmanor', townhall: 'bosshouse', guildhall: 'bosshouse', hospital: 'sickhouse', school: 'shelterschool' };
 const CHURCH_OF = { modern: 'churchm', cyber: 'megachurch', space: 'chapelspace' };
 function planOf(name, o) { return PLANNERS[(name === 'parish' && CHURCH_OF[opts.kit]) || (opts.kit === 'cyber' && name === 'courtinn' && 'capsule') || (opts.kit === 'space' && name === 'courtinn' && 'hostel') || (opts.kit === 'scrap' && SCRAP_SWAP[name]) || (MODERN_KITS.has(opts.kit) && MODERN_SWAP[name]) || (opts.kit === 'eastern' && EASTERN_SWAP[name]) || name](o); }

@@ -145,7 +145,7 @@ const EASTERN_NAMES = { tower: 'Bell pavilion', nave: 'Main hall', chancel: 'Alt
   wardenlodging: "Overseer's house", assay: 'Assay room', counting: 'Counting room', shop: 'Shop', workshop: 'Workshop', goods: 'Storeroom', garret: 'Attic', loft: 'Loft', kitchen: 'Kitchen', pantry: 'Pantry' };
 /** A modern setting's names for a plan's rooms (fork, interiors per setting): homes keep their own; an inn's hall is its bar. */
 export function kitRoomNames(kit, pl) {
-  if (kit === 'eastern' && pl) return pl.kind === 'temple' || pl.kind === 'yamen' || pl.roomNames === MODERN_NAMES.eastern ? pl.roomNames : { ...(pl.roomNames || {}), ...EASTERN_NAMES };
+  if (kit === 'eastern' && pl) return pl.kind === 'temple' || pl.kind === 'yamen' || pl.kind === 'siheyuan' || pl.roomNames === MODERN_NAMES.eastern ? pl.roomNames : { ...(pl.roomNames || {}), ...EASTERN_NAMES };
   if (!MODERN_KITS.has(kit) || !pl) return pl?.roomNames;
   const inn = pl.H?.inn || pl.H?.ale;
   if (pl.roomNames === MODERN_NAMES[kit]) return pl.roomNames;

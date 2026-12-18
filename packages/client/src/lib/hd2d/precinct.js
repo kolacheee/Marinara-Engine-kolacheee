@@ -325,3 +325,51 @@ export function planCapsule(opt = {}) {
     : { lobby: 'Front desk', corridor: 'Corridor', lockers: 'Locker room', washroom: 'Showers and toilets', podhall: 'Capsule hall', lounge: 'Lounge' };
   return plan({ kind: 'capsule', tier: 'merchant', Wi, Di, floors: [f0, f1], names, site: { w: 5, d: U(Di), storeys: 2, front: 'street', doors: [{ side: 'f', at: 2 }], needs: [], open: [], rank: '1+' }, doorX: 7, posts: false, core: { kind: 'flight', cells: [[cx1, 17], [cx1, 18], [cx1, 19]] } });
 }
+
+// ---- a town mansion (fork; the medieval `mansion`, until now the coaching inn's plan; QC layouts r3). A merchant's or a
+// lord's town house on the inn's lot: the street range with the porter's lodge, the gate passage (the stair turret at its
+// end) and the counting house; the court with the well; the great hall across the back (the high table on its dais, the
+// hearth on the side wall) with the buttery and the kitchen beside it; the garden and the privy behind. Upstairs over the
+// street range: the solar, the guest chamber, the garderobe and the wardrobe.
+export function planManor(opt = {}) {
+  const r = rngOf((opt.seed || 1) * 613 + 5), Wi = 16, Di = 22, E = Wi - 1, N = Di - 1, st = [9, 6], hy0 = 12, hy1 = 18;
+  const stair = spiral(st, 2, (x, y) => x >= 6 && x <= 9 && y <= 7);
+  const lodge = R(0, 'lodge', 0, 0, 5, 7, { floor: 'worn' }), pass = R(1, 'gatepass', 6, 0, 9, 7, { floor: 'pave' }), count = R(2, 'counting', 10, 0, E, 7, { floor: 'boards' });
+  const court = R(3, 'mcourt', 0, 8, E, hy0 - 1, { open: 1, floor: 'yard' }), hall = R(4, 'greathall', 0, hy0, 10, hy1, { floor: 'hall' }), but = R(5, 'buttery', 11, hy0, E, 14, { floor: 'worn' });
+  const kit = R(6, 'kitchen', 11, 15, E, N, { floor: 'worn' }), gard = R(7, 'garden', 2, hy1 + 1, 10, N, { open: 1, floor: 'grass' }), priv = R(8, 'privy', 0, hy1 + 1, 1, N, { floor: 'earth' });
+  const rooms0 = [lodge, pass, count, court, hall, but, kit, gard, priv];
+  const d0 = [door('h,7,0', -1, 1, { street: 1 }), door('h,8,0', -1, 1, { street: 1 }), door('v,6,3', 1, 0), door('v,10,3', 1, 2), door('h,7,8', 1, 3), door('h,8,8', 1, 3),
+    door(`h,4,${hy0}`, 3, 4), door(`h,5,${hy0}`, 3, 4), door(`h,13,${hy0}`, 3, 5), door(`v,11,${hy0 + 1}`, 4, 5), door('h,13,15', 5, 6), door(`v,11,${hy1 + 1}`, 6, 7), door(`h,6,${hy1 + 1}`, 4, 7), door(`v,2,${hy1 + 2}`, 7, 8)];
+  const A = props(rooms0), P = A.P;
+  // the porter's lodge: his bed, chest and fire, a table by the door
+  P('bed', 0, 1, 2, 1, 1); P('chest', 0, 2, 1, 1, 1); P('hearth', 0, 5, 1, 2, 1); P('table', 3, 5, 1, 1, 0); P('stool', 3, 6, 1, 1, 0); P('candlestand', 5, 7, 1, 1, 0);
+  // the gate passage: a bench, a lantern; the counting house: the desk, the strongbox, the scales, the books
+  P('settle', 6, 5, 1, 2, 1); P('candlestand', 6, 1, 1, 1, 1);
+  P('desk', E, 2, 1, 2, 3); P('chair', 14, 2, 1, 1, 1); P('press', E, 5, 1, 2, 3, { books: 1 }); P('townchest', 10, 7, 1, 1, 0); P('scales', 12, 2, 1, 1, 0); P('shelf', 10, 6, 1, 1, 1);
+  // the court: the well, the horse trough, a tree in a bed
+  P('well', 2, 9, 1, 1, 0); P('trough', 11, 10, 2, 1, 0); P('garden', 14, 8, 2, 2, 0);
+  // the great hall: the high table on the dais at the back, the lord's chair, the long table with its forms, the hearth, the plate cupboard
+  P('dais', 1, hy1 - 1, 8, 2, 0, { walk: 1 }); P('longtable', 2, hy1 - 1, 4, 1, 0, { nochair: 1 }); P('chairstate', 3, hy1, 1, 1, 0); P('chair', 4, hy1, 1, 1, 0); P('chair', 2, hy1, 1, 1, 0);
+  P('longtable', 2, hy0 + 2, 5, 1, 0, { nochair: 1 }); P('form', 2, hy0 + 1, 5, 1, 0); P('form', 2, hy0 + 3, 5, 1, 0); P('hearth', 0, hy0 + 1, 1, 2, 1); P('dresser', 10, hy0 + 4, 1, 1, 3); P('candlestand', 9, hy0 + 1, 1, 1, 0);
+  P('hanging', 8, hy1 - 2, 2, 1, 0);
+  // the buttery: ale and wine; the kitchen: the hooded hearth, the oven, the work table, the sink, the wood
+  P('stillage', 14, hy0, 2, 1, 0); P('barrel', E, 14, 1, 1, 3); P('shelf', 11, hy0, 1, 1, 1);
+  P('hoodhearth', E, 16, 1, 2, 3); P('oven', E, 19, 1, 1, 3); P('table', 12, 17, 2, 1, 0); P('trough', 12, N, 2, 1, 0); P('woodpile', E, N, 1, 1, 0); P('barrel', 14, N, 1, 1, 0); P('dresser', 11, 15, 1, 1, 1);
+  // the garden: two beds and a hen coop; the privy
+  P('garden', 4, hy1 + 2, 2, 2, 0); P('garden', 8, hy1 + 2, 2, 2, 0); P('coop', 10, N, 1, 1, 3); P('closestool', 0, hy1 + 2, 1, 1, 1); P('bucket', 1, N, 1, 1, 0);
+  const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: stair(0),
+    windows: [...[2, 4, 11, 13].map((i) => ({ side: 'f', i, kind: 'win' })), { side: 'l', i: 3, kind: 'win' }, { side: 'l', i: 15, kind: 'win' }, { side: 'r', i: 3, kind: 'win' }, { side: 'r', i: 18, kind: 'win' }, ewin(`h,2,${hy0}`, 'win'), ewin(`h,8,${hy0}`, 'win')] };
+  // upstairs over the street range
+  const land = R(0, 'landing', 6, 0, 9, 7, { floor: 'boards' }), sol = R(1, 'solar', 0, 0, 5, 7, { floor: 'boards' }), ch = R(2, 'chamber', 10, 0, E, 4, { floor: 'boards' });
+  const gar = R(3, 'garderobe', 10, 5, 12, 7, { floor: 'boards' }), war = R(4, 'wardrobe', 13, 5, E, 7, { floor: 'boards' });
+  const rooms1 = [land, sol, ch, gar, war], d1 = [door('v,6,3', 0, 1), door('v,10,2', 0, 2), door('h,11,5', 2, 3), door('h,14,5', 2, 4)];
+  const B = props(rooms1), Q = B.P;
+  Q('kingbed', 0, 2, 2, 2, 1); Q('chest', 0, 4, 1, 1, 1); Q('hearth', 2, 7, 2, 1, 0); Q('settle', 2, 5, 2, 1, 2); Q('chest', 4, 1, 1, 1, 0); Q('hanging', 0, 7, 1, 1, 0);
+  Q('bed', 14, 1, 2, 2, 3); Q('chest', E, 3, 1, 1, 3); Q('washstand', 12, 4, 1, 1, 0);
+  Q('closestool', 12, 7, 1, 1, 3); Q('bucket', 10, 7, 1, 1, 0); Q('chest', 13, 7, 1, 1, 0); Q('chest', E, 7, 1, 1, 0); Q('press', E, 5, 1, 1, 3); Q('settle', 6, 1, 1, 2, 1);
+  const f1 = { f: 1, rooms: rooms1, doors: d1, props: B.list, stair: stair(1), windows: [...[2, 4, 11, 13].map((i) => ({ side: 'f', i, kind: 'win' })), { side: 'l', i: 3, kind: 'win' }, { side: 'r', i: 2, kind: 'win' }] };
+  const names = { lodge: "Porter's lodge", gatepass: 'Gate passage', counting: 'Counting house', mcourt: 'Court', greathall: 'Great hall', buttery: 'Buttery', kitchen: 'Kitchen', garden: 'Garden', privy: 'Privy',
+    landing: 'Landing', solar: 'Solar', chamber: 'Guest chamber', garderobe: 'Garderobe', wardrobe: 'Wardrobe' };
+  const site = { w: 5, d: U(Di), storeys: 2, front: 'street', doors: [{ side: 'f', at: 2 }], needs: ['a good street near the market or the castle'], open: [{ x: 0, y: 3, w: 5, d: 1, what: 'court' }, { x: 0, y: 6, w: 3, d: 1, what: 'garden' }], rank: '2+' };
+  void r; return plan({ kind: 'manor', tier: 'patrician', Wi, Di, floors: [f0, f1], names, site, doorX: 7, core: { kind: 'spiral', cells: [st] } });
+}
