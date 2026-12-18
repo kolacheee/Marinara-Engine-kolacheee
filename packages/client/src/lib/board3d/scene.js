@@ -140,7 +140,7 @@ export async function mountBoard3d(host, opts = {}) {
   if (!opts.low) {
     composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam));
     bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .32, .45, .86); composer.addPass(bloom);
-    const tilt = (dir) => new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(1, 1) }, dir: { value: dir }, focus: { value: .5 }, band: { value: .36 }, amount: { value: 1.5 } }, vertexShader: vs,
+    const tilt = (dir) => new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(1, 1) }, dir: { value: dir }, focus: { value: .5 }, band: { value: .4 }, amount: { value: 1.5 } }, vertexShader: vs,
       fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 res; uniform vec2 dir; uniform float focus, band, amount; varying vec2 vUv;
       void main(){ float dy = vUv.y - focus; float d = max(0., abs(dy) - band) / (0.5 - band); float r = amount * d * d;
         vec4 c = vec4(0.); float tw = 0.; for (int i=-6;i<=6;i++){ float w = exp(-float(i*i)/18.); c += texture2D(tDiffuse, vUv + dir * float(i) * r / res) * w; tw += w; } gl_FragColor = c / tw; }` });
@@ -619,7 +619,7 @@ export async function mountBoard3d(host, opts = {}) {
   // the camera that sees the room as the CSS perspective does: 1 unit = 1 css px at the screen plane, the room's middle
   // at the origin; the board's group sits at its middle, tipped back by the tilt, scaled by the square's size
   const layout = (l) => { L = l; const { roomW, roomH, perspective: P } = l;
-    renderer.setSize(roomW, roomH, false); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(roomW, roomH); tilts.forEach((t) => t.uniforms.res.value.set(roomW, roomH)); } cam.aspect = roomW / roomH; cam.fov = 2 * Math.atan(roomH / 2 / P) * 180 / Math.PI; cam.near = P / 20; cam.far = P * 6;
+    renderer.setSize(roomW, roomH, false); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(roomW, roomH); tilts.forEach((t) => { t.uniforms.res.value.set(roomW, roomH); t.uniforms.focus.value = Math.min(.7, Math.max(.3, 1 - l.cy / roomH)); }); }   // sharp where the board is, not the room's middle cam.aspect = roomW / roomH; cam.fov = 2 * Math.atan(roomH / 2 / P) * 180 / Math.PI; cam.near = P / 20; cam.far = P * 6;
     cam.position.set(0, 0, P); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
     root.position.set(l.cx - roomW / 2, roomH / 2 - l.cy, 0); root.rotation.set(-l.tilt * Math.PI / 180, 0, 0); root.scale.setScalar(l.size); fitLights(); };
   const own = (m, keys, setup) => { if (m.userData.own) return true; if (!keys.every((k) => m[k]?.image)) return false;
