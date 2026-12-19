@@ -244,9 +244,8 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     await expect(shop).toBeVisible({ timeout: 20_000 });
     console.log("supply shop", (await shop.textContent())?.slice(0, 300));
     await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-supply-shop.png`) });
-    const tent = shop.locator("li").filter({ hasText: /tent/iu }).first();
-    const goodName = (await tent.count()) ? "tent" : "";
-    await (goodName ? tent : shop.locator("li").first()).getByRole("button", { name: "Buy 1" }).click();
+    // the first good the purse can pay for (orders now pay in days of food, so a tent may be out of reach)
+    await shop.getByRole("button", { name: "Buy 1" }).and(page.locator(":enabled")).first().click();
     await expect(page.getByText(/bought 1 × /u).first()).toBeVisible({ timeout: 20_000 });
     const bought = await meta();
     const boughtLines = (bought.gameActsPending as { lines: string[] }).lines;
@@ -255,6 +254,9 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     // A day's paid shift (gather.ts worldTownWork): eight hours pass, the wage comes in coins, once a day.
     const work = page.locator('[data-component="WorldOverworld.Work"]');
     await expect(work).toBeVisible({ timeout: 20_000 });
+    // nobody hires at night (06:00 to 17:00): start the shift in the morning
+    const clock = bought.gameTime as { day: number; hour: number; minute: number };
+    await request.patch(`/api/chats/${chatId}/metadata`, { data: { gameTime: { ...clock, hour: 9, minute: 0 } } });
     const shiftFrom = String((bought.gameTime as { day: number; hour: number } | undefined)?.hour ?? "");
     await work.getByRole("button", { name: "Work a shift" }).click();
     await expect(page.getByText(/worked 8 hours in /u).first()).toBeVisible({ timeout: 20_000 });

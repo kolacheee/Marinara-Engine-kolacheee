@@ -4476,6 +4476,7 @@
   "game.overworld3d.work": "Work a shift",
   "game.overworld3d.discovered": "Discovered {{name}}",
   "game.overworld3d.atCamp": "At a campfire in the wild",
+  "game.overworld3d.atAboard": "Aboard, in the galley",
   "game.overworld3d.atWorkshop": "At a workshop in a settlement",
   "game.overworld3d.done": "The party {{what}}.",
   "game.overworld3d.gathered": "+{{count}} {{item}}",

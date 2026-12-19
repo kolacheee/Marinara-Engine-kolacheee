@@ -13585,7 +13585,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         }
         next = outcome.stacks;
         journal = outcome.journal;
-        line = `${station === "camp" ? "made at camp" : "made in a workshop"} ${recipe.output.count} × ${recipe.output.item}`;
+        line = `${station === "camp" ? (world.kit.scale === "sector" ? "made aboard" : "made at camp") : "made in a workshop"} ${recipe.output.count} × ${recipe.output.item}`;
       } else
         line = ambush
           ? `${world.kit.scale === "sector" ? "rested aboard" : "made camp"}, but was set upon in the night after ${Math.round(minutes / 60)} h of rest (no long rest)`
@@ -13635,7 +13635,8 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       body.kind === "camp"
         ? await overworldUseSupplies(chatId, meta, world, {
             awayMinutes: minutes,
-            darkMinutes: overworldNightMinutes((meta.gameTime as GameTime) ?? createInitialTime(), minutes),
+            // light only for the evening before sleep, none aboard a ship (loop panel r2: batteries burned while asleep)
+            darkMinutes: world.kit.scale === "sector" ? 0 : Math.min(120, overworldNightMinutes((meta.gameTime as GameTime) ?? createInitialTime(), minutes)),
             rest: !ambush,
             habitatShare: overworldHabitatShare(world, [Math.round(stood.y) * world.world.width + Math.round(stood.x)]),
           })
@@ -14104,7 +14105,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     if (!stood || Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > WORLD_ROAM_AT_PLACE)
       return reply.status(409).send({ error: `Hand it in at ${town.name}.` });
     const money = await gameHomeMoney(app.db, chatId);
-    const earned = money ? Math.max(1, Math.round(money.everyday * job.rate)) : 0;
+    const earned = money ? Math.max(1, Math.round((await overworldDayFood(chatId, meta, world, money.everyday)) * job.rate)) : 0;
     const said = money && earned ? worldHomeSaid(earned, money.family) : undefined;
     const book = await loadGameInventoryItemBook(app.db, { chatId }, "game-master");
     let refused: string | null = null;
@@ -14151,6 +14152,14 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { line, inventory: committed.stacks };
   }
 
+  /** What a day's food costs in the town the party stands in, in the smallest coin: the shop's price of the
+   *  provisions supply, else the money's everyday price. Pay for work and orders is counted in it, so a shift keeps the
+   *  same worth against food in every setting (loop panel r2: everyday prices ran far from the shops' food). */
+  async function overworldDayFood(chatId: string, meta: Record<string, unknown>, world: GameWorld, everyday: number) {
+    const shop = await overworldSupplyShop(chatId, meta, world);
+    return shop?.goods.find((good) => good.supply === "provisions")?.price ?? everyday;
+  }
+
   /** A day's paid shift in the settlement the party stands in (gather.ts worldTownWork): eight hours pass, the
    *  wage is paid in the game's coins, the party eats through it, and a line joins the digest. */
   async function overworldWork(chatId: string, meta: Record<string, unknown>, world: GameWorld, reply: FastifyReply) {
@@ -14163,8 +14172,11 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const stood = walk?.at ?? stoodAt ?? town.at;
     if (Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > WORLD_ROAM_AT_PLACE)
       return reply.status(409).send({ error: `Work is to be had in ${town.name}.` });
+    const clock = (meta.gameTime as GameTime) ?? createInitialTime();
+    if (clock.hour < 6 || clock.hour >= 17)
+      return reply.status(409).send({ error: "Nobody takes on hands at this hour; come back in the morning." });   // loop panel r2: a shift across midnight let a second one start at once
     const money = await gameHomeMoney(app.db, chatId);
-    const earned = money ? Math.max(1, Math.round(money.everyday * shift.rate)) : 0;
+    const earned = money ? Math.max(1, Math.round((await overworldDayFood(chatId, meta, world, money.everyday)) * shift.rate)) : 0;
     const said = money && earned ? worldHomeSaid(earned, money.family) : undefined;
     const book = await loadGameInventoryItemBook(app.db, { chatId }, "game-master");
     const minutes = shift.hours * 60;

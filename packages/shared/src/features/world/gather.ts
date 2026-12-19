@@ -410,7 +410,7 @@ export interface WorldJob {
   town: string;
   item: string;
   count: number;
-  /** The pay, in everyday prices (the server turns it into coins). */
+  /** The pay, in the price of a day's food in that town (the server turns it into coins). */
   rate: number;
 }
 
@@ -440,7 +440,7 @@ export function worldTownJobs(game: GameWorld, townId: string, day: number): Wor
       town: townId,
       item,
       count,
-      rate: Math.round(count * 2.5 * (JOB_KIND_PAY[kindOf.get(item)!] ?? 1) * 10) / 10,
+      rate: Math.round(count * 0.6 * (JOB_KIND_PAY[kindOf.get(item)!] ?? 1) * 10) / 10,   // in days of food (loop panel r2: orders paid ~15 times a shift)
     });
   }
   return jobs;
@@ -456,7 +456,7 @@ export interface WorldWorkShift {
   town: string;
   label: string;
   hours: number;
-  /** The pay, in everyday prices (the server turns it into coins). */
+  /** The pay, in the price of a day's food in that town (the server turns it into coins). */
   rate: number;
 }
 
@@ -474,7 +474,7 @@ export function worldTownWork(game: GameWorld, townId: string, day: number): Wor
   const town = game.world.places.find((place) => place.id === townId);
   if (!town || town.rank === undefined) return null;
   const family = worldKitArtFamily(game.kit) ?? "fantasy";
-  return { id: `work:${townId}:${day}`, town: townId, label: WORK_LABELS[family] ?? WORK_LABELS.fantasy!, hours: 8, rate: 2.5 + 0.5 * Math.min(4, town.rank) };
+  return { id: `work:${townId}:${day}`, town: townId, label: WORK_LABELS[family] ?? WORK_LABELS.fantasy!, hours: 8, rate: 1.5 + 0.25 * Math.min(4, town.rank) };   // days of food (loop panel r2: a space shift paid 13 days of rations)
 }
 
 // ── What gathered and made goods do (the owner 2026-12-18: "record the effect of what these things do (maybe a herb

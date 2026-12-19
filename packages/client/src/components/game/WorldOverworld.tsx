@@ -427,12 +427,12 @@ export function WorldOverworld({
   // The gathering orders the town the party stands in posts this week (gather.ts).
   const today = time?.day ?? null;
   const townJobs = useMemo(
-    () => (canRoam && selected && selected === here && today !== null ? worldTownJobs(game, selected, today) : []),
+    () => (selected && selected === here && today !== null ? worldTownJobs(game, selected, today) : []),
     [canRoam, game, here, selected, today],
   );
   // The day's paid shift in that town (gather.ts worldTownWork): an income besides the gathering orders.
   const townWork = useMemo(
-    () => (canRoam && selected && selected === here && today !== null ? worldTownWork(game, selected, today) : null),
+    () => (selected && selected === here && today !== null ? worldTownWork(game, selected, today) : null),   // on a sector map too (loop panel r2)
     [canRoam, game, here, selected, today],
   );
   const craft = useCallback(
@@ -1153,7 +1153,7 @@ export function WorldOverworld({
                         </button>
                       </div>
                       <div className="text-[0.65rem] text-white/55">
-                        {recipe.station === "camp" ? t("game.overworld3d.atCamp") : t("game.overworld3d.atWorkshop")}
+                        {recipe.station === "camp" ? t(canRoam ? "game.overworld3d.atCamp" : "game.overworld3d.atAboard") : t("game.overworld3d.atWorkshop")}
                         {" · "}
                         {recipe.inputs
                           .map((input) => `${input.count} × ${input.item} (${held.get(input.item.toLowerCase()) ?? 0})`)
