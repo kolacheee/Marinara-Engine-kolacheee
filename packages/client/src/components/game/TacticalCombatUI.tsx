@@ -2392,25 +2392,28 @@ function UnitToken({
         opacity: preview ? 0.75 : unit.hasActed && unit.side === "party" ? 0.6 : 1,
       }}
       exit={{ opacity: 0 }}
-      whileHover={{ scale: 1.09 }}
       transition={{ type: "tween", duration: unit.movementMode === "teleport" && !preview ? 0.08 : 0.25 }}
-      style={stand ? { ...style, transformOrigin: "50% 100%" } : style}
-      // Stood up off its square, facing the camera, its feet where it stands (framer's own scale after).
-      transformTemplate={
+      // Stood up off its square, facing the camera, its feet where it stands. Plain CSS, and the hover's growing is the
+      // face's own (below): while framer scaled the button, it dropped this for a frame as the pointer came or went, and
+      // a click in it missed the fighter or hit one fallen over the square in front.
+      style={
         stand
-          ? (_: unknown, generated: string) =>
-              `translate(-50%, -100%) ${stand} ${board3dStand(turn3d)} ${generated === "none" ? "" : generated}`
-          : undefined
+          ? {
+              ...style,
+              transformOrigin: "50% 100%",
+              transform: `translate(-50%, -100%) ${stand} ${board3dStand(turn3d)}`,
+            }
+          : style
       }
       className={cn(
-        "absolute z-10 flex flex-col items-center",
+        "group/token absolute z-10 flex flex-col items-center",
         !stand && "-translate-x-1/2 -translate-y-1/2",
         unit.hasActed && unit.side === "party" && "grayscale",
       )}
     >
       <div
         className={cn(
-          "relative flex aspect-square w-full items-center justify-center rounded-full border-2 shadow-lg drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)]",
+          "relative flex aspect-square w-full origin-bottom items-center justify-center rounded-full border-2 shadow-lg drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)] transition-transform duration-200 group-hover/token:scale-[1.09]",
           selected && "ring-2 ring-[var(--primary)] ring-offset-1 ring-offset-slate-900",
           targetable && "ring-2 ring-[var(--destructive)] animate-pulse",
           forecastTarget && "ring-2 ring-[var(--destructive)] ring-offset-1 ring-offset-slate-900",
