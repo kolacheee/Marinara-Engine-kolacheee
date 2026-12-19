@@ -219,7 +219,12 @@ export async function mountOverworld3d(host, opts) {
     const sp = P.d * .8 * dt;
     const kx = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
     const kz = (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - (keys.has('w') || keys.has('arrowup') ? 1 : 0);
-    if (roam && roam.on) roamStep(kx, kz, real); // walking keeps pace on slow frames
+    if (roam && roam.on && roam.auto && !kx && !kz && !roam.held) {
+      // walking itself to a spot (the card's Walk in): steered like a held key, ends close by or when stuck
+      const [cx, cy] = partyCell(), a = roam.auto, gx = a.to[0] - cx, gy = a.to[1] - cy, d = Math.hypot(gx, gy);
+      if (d <= a.within || (a.stuck += real) > .6) { roam.auto = null; roamStep(0, 0, real); }
+      else { roamStep(gx, gy, real); const [mx, my] = partyCell(); if (Math.hypot(mx - cx, my - cy) > 1e-4) a.stuck = 0; }
+    } else if (roam && roam.on) { if (kx || kz) roam.auto = null; roamStep(kx, kz, real); } // walking keeps pace on slow frames
     else if (kx || kz) { tgt.x += kx * sp; tgt.z += kz * sp; goal = null; follow = false; }
     const aim = follow ? party : goal;
     if (aim) { const k = 1 - Math.exp(-dt * (follow ? 8 : 5)); tgt.x += (aim.x - tgt.x) * k; tgt.z += (aim.z - tgt.z) * k; if (!follow && Math.hypot(aim.x - tgt.x, aim.z - tgt.z) < .02) goal = null; }
@@ -259,7 +264,10 @@ export async function mountOverworld3d(host, opts) {
     setNodes(list) { NODES.set(list || []); nodeNear = undefined; },
     nodeList() { return NODES.list(); },
     setSeen(width, height, bits) { UNSEEN?.set(width, height, bits); },
-    haltRoam(on, at) { if (!roam) return; roam.held = !!on; roam.path = []; if (at) setParty(at[0], at[1]); },
+    haltRoam(on, at) { if (!roam) return; roam.held = !!on; roam.path = []; roam.auto = null; if (at) setParty(at[0], at[1]); },
+    /** Free roaming: the party walks itself toward a map cell (fractions allowed) until it is `within` of it, the way
+     *  the keys walk it (same rules, same batches to the Engine); a key pressed takes over. False when not roaming. */
+    roamTo(at, within = .8) { if (!roam || !roam.on) return false; roam.auto = { to: at, within, stuck: 0 }; el.focus(); return true; },
     /** The view follows the party (while it walks). */
     follow(on) { follow = !!on; goal = on ? null : party.clone(); },   // let go: the view still settles on the party
     /** The places a click picks (settlements and sites shown on the map). */

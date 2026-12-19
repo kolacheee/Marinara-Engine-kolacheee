@@ -202,7 +202,11 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     // Step 3: back in town, a gathering order is handed in for the game's money.
     const back = await meta();
     const stoodNow = (back.gameWorldWalk as { at: { x: number; y: number } }).at;
-    const home = { x: start[0]!, y: start[1]! };
+    const town = { x: start[0]!, y: start[1]! };
+    // stopped a couple of cells short of the town: the card's Walk in takes the party the rest of the way
+    const gap = Math.hypot(town.x - stoodNow.x, town.y - stoodNow.y);
+    const short = gap > 2.2 ? 2.2 / gap : 0;
+    const home = { x: town.x + (stoodNow.x - town.x) * short, y: town.y + (stoodNow.y - town.y) * short };
     const steps = Math.max(2, Math.ceil(Math.hypot(home.x - stoodNow.x, home.y - stoodNow.y) / 0.5));
     const way = Array.from({ length: steps + 1 }, (_, i) => ({
       x: stoodNow.x + ((home.x - stoodNow.x) * i) / steps,
@@ -220,6 +224,14 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
       .filter({ hasText: "You are here" })
       .first()
       .click();
+    if (short) {
+      const walkIn = page.locator('[data-component="WorldOverworld.WalkIn"]');
+      await expect(walkIn).toBeEnabled({ timeout: 20_000 });
+      await walkIn.click();
+      await expect(walkIn).toBeHidden({ timeout: 30_000 });
+      const inTown = (await meta()).gameWorldWalk as { at: { x: number; y: number } };
+      console.log("walked in", JSON.stringify(inTown.at), "town", JSON.stringify(town));
+    }
     const jobs = page.locator('[data-component="WorldOverworld.Jobs"]');
     await expect(jobs).toBeVisible({ timeout: 20_000 });
     const order = (await jobs.locator("li span").first().textContent())!;

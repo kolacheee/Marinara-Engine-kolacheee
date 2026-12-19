@@ -69,6 +69,8 @@ export interface Overworld3dApi {
   /** Where the party stands now (map cells with fractions). */
   partyAt(): [number, number];
   haltRoam(on: boolean, at?: [number, number] | null): void;
+  /** Free roaming: the party walks itself toward a map cell until it is `within` of it; a key pressed takes over. */
+  roamTo(at: [number, number], within?: number): boolean;
   /** The view follows the party. */
   follow(on: boolean): void;
   /** The places a click picks. */

@@ -778,7 +778,22 @@ export function WorldOverworld({
             {chosen.id === here &&
             roamAt &&
             Math.hypot(chosen.at.x - roamAt.x, chosen.at.y - roamAt.y) > WORLD_ROAM_AT_PLACE ? (
-              <div className="mt-2 text-white/60">{t("game.overworld.roamCloser")}</div>
+              <>
+                <div className="mt-2 text-white/60">{t("game.overworld.roamCloser")}</div>
+                {/* loop panel r2: a step short of a town, nothing on the card took the party in but the keys */}
+                <button
+                  type="button"
+                  disabled={roamHeld || !scene3d?.spotOf(chosen.id)}
+                  onClick={() => {
+                    const spot = scene3d?.spotOf(chosen.id);
+                    if (spot) scene3d?.roamTo(spot);
+                  }}
+                  className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-700/80 px-3 py-1.5 font-semibold text-white hover:bg-amber-700 disabled:opacity-40"
+                  data-component="WorldOverworld.WalkIn"
+                >
+                  {t("game.overworld3d.walkIn", { name: chosen.name })}
+                </button>
+              </>
             ) : chosen.id === here ? (
               <>
                 <div className="mt-2 text-white/60">{t("game.overworld.here")}</div>
