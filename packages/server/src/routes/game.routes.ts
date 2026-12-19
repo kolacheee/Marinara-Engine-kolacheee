@@ -14149,8 +14149,12 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     // Starving (the owner 2026-12-19): health and a share of its maximum lost for each day without food, the maximum
     // back once fed. On the members' ruleset sheets; the lines join the digest for the Game Master.
     const foodAfter = overworldFoodShort(supplies, (done as WorldSupplyOutcome).state);
-    const starved =
-      foodAfter > foodBefore
+    // a ruleset that says what going without food puts on a member (its own condition) keeps to that alone (loop
+    // panel r3: the two starvings ran side by side)
+    const ownStarving = supplies.some((each) => each.use === "day" && each.per === "member" && each.out.condition);
+    const starved = ownStarving
+      ? []
+      : foodAfter > foodBefore
         ? await starveGameRulesetParty(app.db, chatId, { starvedDays: foodAfter, newDays: foodAfter - foodBefore })
         : foodBefore > 0 && foodAfter === 0
           ? await starveGameRulesetParty(app.db, chatId, { fed: true })
