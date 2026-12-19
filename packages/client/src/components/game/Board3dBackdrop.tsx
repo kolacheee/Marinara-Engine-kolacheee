@@ -42,6 +42,9 @@ export function board3dStep(turn: number, [sx, sy]: [number, number]): [number, 
   for (let k = 0; k < turn; k++) [gx, gy] = [gy, -gx];
   return [gx, gy];
 }
+/** A standing token's width, in squares: at the flat board's size it stood over the health bar of whoever was a row
+ *  behind (rows are closer together on a board tipped back). */
+export const BOARD3D_TOKEN = 0.76;
 /** How high a standing token is drawn, in height levels: its own ground, or that of the tokens standing right in front
  *  of it when theirs is higher, or they would cover it whole. `standing` gives a square's height when somebody
  *  stands there, else null. */
@@ -60,6 +63,11 @@ export function board3dSeen(
     best = Math.max(best, front);
   }
 }
+/** The square right in front of one, toward the viewer. */
+export function board3dFront(turn: number, x: number, y: number): [number, number] {
+  const [dx, dy] = board3dStep(turn, [0, 1]);
+  return [x + dx, y + dy];
+}
 /** Where in its square (or squares) a standing token's feet are, from the middle: toward the viewer. */
 export const board3dFeet = (turn: number, span = 1) => board3dStep(turn, [0, 0.22 * span]);
 export function useBoard3dTurn(): number {
@@ -75,10 +83,10 @@ export function useBoard3dTurn(): number {
 /** How much a board turned on its side is shrunk to fit the room it was laid out for (a wide board turned stands
  *  tall: its far wall would run under the bar above), never below .72 so its squares stay big enough to use. */
 export const board3dFit = (turn: number, w: number, h: number) => (turn % 2 && w > h ? Math.max(0.72, h / w) : 1);
-/** The board plane's transform: tipped back, turned, and fitted. */
+/** The board plane's transform: tipped back, turned, and fitted (in height too, or what stands on it is stretched tall). */
 export const board3dPlane = (turn: number, w = 1, h = 1) => {
   const k = board3dFit(turn, w, h);
-  return `rotateX(${BOARD3D_TILT}deg) rotateZ(${turn * 90}deg)${k === 1 ? "" : ` scale(${k.toFixed(4)})`}`;
+  return `rotateX(${BOARD3D_TILT}deg) rotateZ(${turn * 90}deg)${k === 1 ? "" : ` scale3d(${k.toFixed(4)}, ${k.toFixed(4)}, ${k.toFixed(4)})`}`;
 };
 /** A standing token's turn back to the camera (after its lift). */
 export const board3dStand = (turn: number) => `rotateZ(${-turn * 90}deg) rotateX(-${BOARD3D_TILT}deg)`;

@@ -213,6 +213,14 @@ for (const spec of ENVS) {
       });
       expect(corner, "the squares' grid is found").not.toBeNull();
       expect(Math.hypot(corner![0] - (frame as unknown as { corner: number[] }).corner[0], corner![1] - (frame as unknown as { corner: number[] }).corner[1]), "the board's corner off its squares' corner").toBeLessThan(4);
+      if (TURN === 1) {
+        // Bo stands right in front of Ana in this view: her bar still shows, and neither token is stretched.
+        const token = (name: RegExp) => battle.getByRole("button", { name }).first();
+        const bar = (await token(/^Ana/).locator("[data-unit-bar]").boundingBox())!;
+        const front = (await token(/^Bo/).locator("> div.rounded-full.aspect-square").boundingBox())!;
+        expect(bar.y + bar.height, "the health bar of the one behind is covered").toBeLessThan(front.y);
+        expect(Math.abs(front.height / front.width - 1), "a token is stretched").toBeLessThan(0.08);
+      }
       await page.screenshot({ path: testInfo.outputPath(`tactical3d-${shot}.png`) });
       // A unit standing up is still picked by a click on it.
       await battle.getByRole("button", { name: /^Ana/ }).first().click();

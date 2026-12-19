@@ -242,5 +242,7 @@ test("3D board: a fighter behind one on higher ground is seen", async ({ page, r
     const behind = (await page.locator('[data-combatant="juno"] > div').first().boundingBox())!;
     const front = (await page.locator('[data-combatant="moth-1"] > div').first().boundingBox())!;
     expect(front.y - behind.y, "the one behind shows above the one in front").toBeGreaterThan(behind.height * 0.2);
+    const bar = (await page.locator('[data-combatant="juno"] [data-health-bar]').boundingBox())!;
+    expect(bar.y + bar.height, "the health bar of the one behind is not covered").toBeLessThan(front.y);
   });
 });
