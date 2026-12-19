@@ -38,7 +38,7 @@ const LOOKS = {
   forest: { ground: G('forestfloor@summer'), ruin: G('rubbleground'), rock: O('limestone'), rockTint: 0x8e8c80, wall: H('ashlar'), water: 0x2a5a70, growth: 'tree', side: G('rock') },
   plains: { ground: G('meadow@summer'), ruin: H('m/cobble'), rock: O('limestone'), wall: H('ashlar'), water: 0x2a6a90, growth: 'tree', side: G('rock') },
   mountains: { ground: G('hillgrass@summer'), ruin: G('scree'), rock: O('limestone'), wall: H('ashlar'), water: 0x2a6a90, growth: 'pine', side: G('rock') },
-  swamp: { tint: 0xc8c8a0, ground: G('grass@summer'), ruin: G('mud'), rock: O('limestone'), rockTint: 0x8a8a74, wall: H('brick_a'), water: 0x3e5a58, growth: 'tree', side: G('mud') },
+  swamp: { tint: 0x9a9468, ground: G('grass@summer'), ruin: G('mud'), rock: O('limestone'), rockTint: 0x8a8a74, wall: H('brick_a'), water: 0x3e5a58, growth: 'tree', side: G('mud') },
   desert: { ground: G('sand'), ruin: G('cracked'), rock: O('limestone'), rockTint: 0xd0a878, wall: H('ashlar'), wallTint: 0xf0d4a8, water: 0x2a8090, growth: 'scrub', side: G('sand'), tint: 0xf0e0c0 },
   snow: { ground: G('snow'), ruin: G('scree'), rock: O('limestone'), wall: H('ashlar'), water: 0x4a7a98, growth: 'pine', side: G('rock'), snow: true, sideTint: 0xb8b0a8, tint: 0xf4f6ff },
   water: { ground: G('sand'), ruin: G('shingle'), rock: O('limestone'), rockTint: 0xb8ac98, wall: H('ashlar'), wallTint: 0xe8dcc8, water: 0x2a7aa0, growth: 'tree', side: G('sand') },
@@ -57,25 +57,26 @@ const LOOKS = {
 const COVER = {
   mansion: { light: ['table_small', 'bench', 'shelf', 'wardrobe', 'barrel', 'desk'], heavy: ['tipped_stool', 'crate', 'table_long', 'wine_rack'], solid: ['column', 'statue'] },
   castle: { light: ['weapon_rack', 'armour_stand', 'brazier', 'barrel', 'shield_stack'], heavy: ['crate', 'table_long', 'rubble'], solid: ['column', 'statue'] },
-  dungeon: { light: ['crate', 'barrel', 'chains', 'skulls', 'brazier'], heavy: ['rubble', 'bones', 'tomb'], solid: ['column', 'tomb'] },
+  dungeon: { light: ['crate', 'barrel', 'chains', 'skulls', 'brazier'], heavy: ['rubble', 'bones', 'tomb'], solid: ['column'] },
   ruins: { light: null, heavy: null, solid: ['column', 'statue'] },
   spaceship: { light: null, heavy: ['crate', 'pallet'], solid: null },
   town: { light: ['hay', 'barrel', 'crate_sacks', 'planter', 'woodpile'], heavy: ['crate', 'barrel', 'crate_sacks'], solid: null },
 };
 /** A dungeon set's own prop slots used as cover, by set: light cover, heavy cover, solid (slot 5, the way out,
- *  never; thin stands and lamps that read as sticks from the board's height left out). */
+ *  never; a set whose solid squares are 'rock' or a 'pillar' has no prop for them: what is cover on one square is
+ *  never what nothing passes on another; thin stands and lamps that read as sticks from the board's height left out). */
 const SET_COVER = {
-  cave_rock: { light: [1, 4, 3, 7], heavy: [2, 0], solid: [0, 2] },
-  cave_ice: { light: [1, 3, 6], heavy: [2, 7, 0], solid: [0, 6] },
-  cave_crystal: { light: [0, 1, 2], heavy: [3, 4, 0, 1], solid: [0, 1] },
-  cave_lava: { light: [1, 2, 6], heavy: [0, 3], solid: [0] },
-  dungeon_crypt: { light: [1, 6, 3], heavy: ['sarc', 'sarc', 1], solid: ['pillar', 'pillar', 'sarc'] },
-  dungeon_sewer: { light: [0, 3, 6, 0], heavy: [1, 2, 6], solid: ['pier'] },   // grates, valves, outflows and spoil; a crate or barrel only rarely
-  dungeon_temple: { light: [3, 4, 7], heavy: [0, 1], solid: null },
-  station_corridor: { light: [3, 4, 1], heavy: [7, 0, 1], solid: [7, 4] },
-  station_lab: { light: [1, 3, 7], heavy: [4, 1, 3], solid: [0, 6] },   // no hologram: a see-through thing on a square read as nothing there
-  station_engine: { light: [3, 4, 6], heavy: [1, 7, 2], solid: [0] },
-  station_hydro: { light: [0, 3, 6], heavy: [0, 1, 7], solid: [1, 2] },
+  cave_rock: { light: [1, 4, 3, 7], heavy: [2, 0], solid: 'rock' },
+  cave_ice: { light: [1, 3, 6], heavy: [2, 7, 0], solid: 'rock' },
+  cave_crystal: { light: [0, 1, 2], heavy: [3, 4, 0, 1], solid: 'rock' },
+  cave_lava: { light: [1, 2, 6], heavy: [0, 3], solid: 'rock' },
+  dungeon_crypt: { light: [1, 6, 3], heavy: ['sarc', 'sarc', 1], solid: 'pillar' },
+  dungeon_sewer: { light: [0, 3, 6, 0], heavy: [1, 2, 6], solid: 'pillar' },   // grates, valves, outflows and spoil; a crate or barrel only rarely
+  dungeon_temple: { light: [3, 4, 7], heavy: [0, 1], solid: 'pillar' },
+  station_corridor: { light: [3, 4, 1], heavy: [7, 0, 1], solid: 'pillar' },
+  station_lab: { light: [1, 3, 7], heavy: [4, 1, 3], solid: 'pillar' },   // no hologram: a see-through thing on a square read as nothing there
+  station_engine: { light: [3, 4, 6], heavy: [1, 7, 2], solid: 'pillar' },
+  station_hydro: { light: [0, 3, 6], heavy: [0, 1, 7], solid: 'pillar' },
 };
 /** A battlefield's mood: the dark it fades into, the colour grade's shadow and highlight tints, what drifts in the air. */
 const MOOD = {
@@ -197,8 +198,13 @@ export async function mountBoard3d(host, opts = {}) {
       water: D.liquid, glow: Math.min(.4, D.liquidGlow || .35), lava: !!D.lava, indoor: true, dark: true, cave: D.cave, growth: null, amb: D.amb, lamp: D.lamp } : RM
       ? { ...base, dark: false, tint: new THREE.Color(hex(RM.floor)).multiplyScalar(RM.dim || 1).getHex(), ground: rm(RM.floor), ruin: rm(RM.floor), side: rm('stone'), wall: rm(RM.bare ? 'stone' : 'plaster'), wallTint: new THREE.Color(hex(RM.bare ? 'stone' : 'plaster')).multiplyScalar((RM.bare && RM.dim) || .78).getHex(), growth: null, span: RM.span || 1 } : base;
     const cover = D || RM ? null : COVER[town ? 'town' : b.environment] || null;
+    const ice = b.place?.dungeonSet === 'cave_ice', pale = ice || (!!D && new THREE.Color(D.wallTint).getHSL({}).l > .8);
     const W = b.width, H = b.height, g = new THREE.Group(); built = g; root.add(g);
     const at = new Map(b.cells.map((c) => [c.x + ',' + c.y, c])), C = (x, y) => at.get(x + ',' + y);
+    // a square the board's outline cut off is closed to steps and to sight: indoors it is wall, in a cave or among
+    // mountains and ruins it is rock (drawn as dim floor it read as a square to stand on)
+    const offMap = (c) => !c.outside ? c : town ? null : (D ? !D.cave : look.indoor && b.environment !== 'cave') ? { ...c, terrain: 'wall', solid: true, outside: false, off: true, height: 0 }
+      : D?.cave || ['cave', 'mountains', 'snow', 'ruins', 'volcanic', 'desert', 'wasteland'].includes(b.environment) ? { ...c, terrain: 'rock', solid: true, outside: false, off: true, height: 0 } : null;
     const cx = (x) => x + .5 - W / 2, cy = (y) => H / 2 - y - .5;   // cell centre in board space
     const top = (c) => c ? (c.terrain === 'water' ? -.2 : c.height * BOARD3D_LIFT) : 0;
     const mat = (t, o = {}) => { const m = new THREE.MeshStandardMaterial({ map: t, roughness: .92, ...o }); return m; };
@@ -255,7 +261,7 @@ export async function mountBoard3d(host, opts = {}) {
         if (qs.length) { const m = new THREE.Mesh(mergeGeometries(qs), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false })); m.renderOrder = 2; g.add(m); } };
       if (seam.length) { strokes(seam, .028, 0, 0x000000, look.snow ? .16 : .26); strokes(seam, .014, .022, 0xffffff, look.dark || D?.dark ? .16 : .12); } if (drop.length) lines(drop, 0x0a0806, .5);
       // a lit lip along every raised edge: seen steeply, a step's face is a sliver, and the lip is what says "this is higher"
-      if (rim.length) strokes(rim, .035, 0, 0xfff2dc, look.dark || D?.dark ? .22 : .3); }
+      if (rim.length) { if (look.snow || pale) strokes(rim, .06, 0, 0x1e3a66, .5); else strokes(rim, .035, 0, 0xfff2dc, look.dark || D?.dark ? .22 : .3); } }   // (on snow, ice and white deck a lit lip is lost: there the edge is a dark blue line)
     if (sides.length) { const m = new THREE.Mesh(mergeGeometries(sides), mat(look.side(), { color: new THREE.Color(look.sideTint || 0xece0d4).multiplyScalar(look.indoor || D ? (look.dark || D?.dark ? .7 : .88) : .74), vertexColors: true,   // faces darker than tops, so a step reads as height
  emissive: 0x2a2620 })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
     // water: one sheet over the wet cells, a little under the ground; lava glows
@@ -284,17 +290,25 @@ export async function mountBoard3d(host, opts = {}) {
         for (const c of wet) for (let i = 0; i < 3; i++) { const h = hash(c.x, c.y, 500 + i); if (h > .6) continue; const pg = new THREE.CircleGeometry(.07 + h * .08, 7, .4, 5.6); pg.translate(cx(c.x) + (hash(c.x, c.y, 510 + i) - .5) * .7, cy(c.y) + (hash(c.x, c.y, 520 + i) - .5) * .7, -.135); pads.push(pg); }
         if (pads.length) g.add(new THREE.Mesh(mergeGeometries(pads), padM)); }
       if (rim.length) g.add(new THREE.Mesh(mergeGeometries(rim), new THREE.MeshBasicMaterial({ color: look.lava ? 0x3a1e10 : new THREE.Color(look.water).multiplyScalar(.35), transparent: true, opacity: look.lava ? .8 : .5, depthWrite: false }))); }
+    // a prop on the board keeps to about a wall's height, or it hides the squares behind it
+    const keepLow = (o, s, max = .95) => { const hi = new THREE.Box3().setFromObject(o).max.y * s; if (hi > max) o.scale.y *= max / hi; };
     // what stands on a cell, in a group per cell laid in board space (models are y-up: stood upright by a turn about x)
     const stand = (o, c, s = 1) => { const p = new THREE.Group(); p.rotation.x = Math.PI / 2; p.position.set(cx(c.x), cy(c.y), top(c)); o.scale.multiplyScalar(s); p.add(o); g.add(p);
       o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return p; };
-    const capM = D && new THREE.MeshStandardMaterial({ map: D.cave ? null : D.wallT, color: new THREE.Color(D.wallTint).lerp(new THREE.Color(0xffffff), .3), roughness: D.station ? .5 : .95, metalness: D.station ? .2 : 0 });
     if (D?.lava) { D.basaltMat = D.basaltMat.clone(); D.basaltMat.color.set(0xb4acae); }
     const rockM = D ? (D.lava ? D.basaltMat : D.rockMat) : new THREE.MeshStandardMaterial({ map: look.rock(), color: new THREE.Color(look.snow ? 0xf4f4f8 : look.rockTint || 0x9c968c).multiplyScalar(look.indoor ? 1.6 : 1), roughness: .95, flatShading: true });
-    // a wall's top: its own stone, lighter, so a block reads as a block and never as a pit
-    const topM = new THREE.MeshStandardMaterial({ map: D ? D.wallT : look.wall(), color: new THREE.Color(D ? D.wallTint : look.wallTint || 0xffffff).lerp(new THREE.Color(0xffffff), .35).multiplyScalar(1.15), roughness: .9 });
+    // a wall's top: plain and dark, with a pale coping where the wall ends. In the wall's own stone it was the floor's
+    // twin seen from above, and a run of walls read as raised ground to stand on.
+    const capHue = new THREE.Color(RM ? RM.cap : D ? D.wallTint : look.wallTint || (b.environment === 'mansion' ? 0x7a5238 : b.environment === 'spaceship' ? 0x708090 : 0x8a8078)), capHsl = capHue.getHSL({});
+    const topM = new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(capHsl.h, Math.min(.3, capHsl.s), look.dark || D ? .17 : .21, THREE.SRGBColorSpace), roughness: .95 });
+    const copeM = new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(capHsl.h, Math.min(.25, capHsl.s), D?.dark || look.dark ? .5 : .64, THREE.SRGBColorSpace), roughness: .85 });
+    const isWall = (n) => { const m = n && offMap(n); return !!m && (m.terrain === 'wall' || (m.solid && m.terrain !== 'mountain' && m.terrain !== 'water' && m.terrain !== 'rock')); };
+    const capWall = (w, c, h) => { const cap = new THREE.Mesh(new THREE.BoxGeometry(1.02, .08, 1.02), topM); cap.position.y = h + .04; w.add(cap);
+      for (const [dx, dy, sx, sz, x, z] of [[1, 0, .09, 1.04, .475, 0], [-1, 0, .09, 1.04, -.475, 0], [0, 1, 1.04, .09, 0, .475], [0, -1, 1.04, .09, 0, -.475]]) { if (isWall(C(c.x + dx, c.y + dy))) continue;   // only where the wall ends, so a run of it is one wall
+        const t = new THREE.Mesh(new THREE.BoxGeometry(sx, .05, sz), copeM); t.position.set(x, h + .1, z); w.add(t); } };
     const wallM = D ? D.wallMat : new THREE.MeshStandardMaterial({ map: look.wall(), color: look.wallTint || (look.indoor ? 0xb0a69c : 0xffffff), roughness: .9 });
     // lights the props bring (a brazier, a glowing pool, a lamp), the strongest few kept
-    const lamps = [], pale = !!D && new THREE.Color(D.wallTint).getHSL({}).l > .8;
+    const lamps = [];
     const lampOf = (p, light) => { if (!light || lamps.length >= 10) return; const [lx, ly, lz, power, dist, color] = light;
       const l = new THREE.PointLight(color, power * (look.indoor ? 1.7 : 1.2), dist * 1.3, 1.6); l.position.set(lx, ly, lz); p.children[0]?.add(l); l.userData.base = l.intensity; lamps.push(l); };
     const fireLight = (p, o) => { let f = null; o.traverse((m) => { if (!f && m.isSprite) f = m; }); if (f) lampOf(p, [f.position.x, f.position.y + .1, f.position.z + .15, 1.3, 3.2, 0xff9a48]); };
@@ -305,6 +319,7 @@ export async function mountBoard3d(host, opts = {}) {
       o.rotation.y = Math.floor(r(81) * 4) * Math.PI / 2;
       // a set's lit panels glow softly on the board: at full strength under the bloom a lab's white props blow out
       o.traverse((m) => { if (m.isMesh && m.material?.emissiveIntensity > .6 && m.material.emissive && m.material.emissive.getHSL({}).l > .5) { m.material = m.material.clone(); m.material.emissiveIntensity = .6; } });
+      if (D.cave) o.traverse((m) => { const q = m.isMesh && m.material; if (q?.emissiveIntensity > .35 && q.emissive?.getHex()) { m.material = q.clone(); m.material.emissiveIntensity = ice ? .2 : q.emissiveIntensity * .6; } });   // crystals glow, and never wash out the squares round them
       // a crypt's tombs are carved stone, not the wooden chest-tomb of a town church
       if (!D.station) { dress(o);
         // in a dark room, near-white stone (a sewer's or a crypt's columns) is toned down to the room's light: left white it glared unlit
@@ -313,7 +328,7 @@ export async function mountBoard3d(host, opts = {}) {
         m.material = m.material.clone(); if (hsl.s > .4) m.material.color.setHSL(hsl.h, hsl.s * .35, hsl.l * .95); if (m.material.map) return;
         if (hsl.l < .18) m.material.color.setHSL(hsl.h, hsl.s * .5, .3);
         const gp = m.geometry?.parameters; if (gp && gp.width > .12 && gp.height > .12 && m.geometry.type === 'BoxGeometry') { m.material.map = stationPanel; m.material.color.lerp(new THREE.Color(0xffffff), .35); } });
-      const p = stand(o, c, s); lampOf(p, fp.light); return true; };
+      keepLow(o, s); const p = stand(o, c, s); lampOf(p, fp.light); return true; };
     const stationPanel = extTex('space/panel_steel');
     const stoneM = new THREE.MeshStandardMaterial({ map: tex('m/stone_smooth'), color: 0xd8d0c4, roughness: .9 });
     const dress = (o) => { o.traverse((m) => { if (!m.isMesh || !m.material || m.material.map || !m.material.color) return; const hsl = {}; m.material.color.getHSL(hsl);
@@ -325,18 +340,25 @@ export async function mountBoard3d(host, opts = {}) {
       if (l > .72) { m.material = m.material.clone(); m.material.color.multiplyScalar(.5 / l).lerp(new THREE.Color(D.wallTint).multiplyScalar(.7), .35); } }); };
     const named = (c, names, r, s = .8) => { if (!names) return false; const o = build(names[Math.floor(r(82) * names.length)], Math.floor(r(83) * 9)); if (!o) return false; dress(o); toneDown(o);
       // a quarter turn, a little more, a size a little off and off the centre: a row of the same model never reads as stamped
-      o.rotation.y = Math.floor(r(84) * 4) * Math.PI / 2 + (r(85) - .5) * .17; const p = stand(o, c, s * (.88 + r(86) * .24)); p.position.x += (r(87) - .5) * .08; p.position.y += (r(88) - .5) * .06; fireLight(p, o); return true; };
+      o.rotation.y = Math.floor(r(84) * 4) * Math.PI / 2 + (r(85) - .5) * .17; const s2 = s * (.88 + r(86) * .24); keepLow(o, s2); const p = stand(o, c, s2); p.position.x += (r(87) - .5) * .08; p.position.y += (r(88) - .5) * .06; fireLight(p, o); return true; };
     const plasterM = ['plaster_cream', 'plaster_ochre', 'plaster_white', 'plaster_rose'].map((n) => new THREE.MeshStandardMaterial({ map: tex('m/' + n), roughness: .95 }));
     const SM0 = (color) => new THREE.MeshStandardMaterial({ color, roughness: .85 });
-    const capWoodM = new THREE.MeshStandardMaterial({ map: tex('m/beam'), color: 0xe0c8a8, roughness: .7 });
     const beamM = new THREE.MeshStandardMaterial({ map: tex('m/beam'), color: 0x8a6a50, roughness: .9 });
-    const roomCapM = RM && SM0(RM.cap), roomTrimM = RM && SM0(new THREE.Color(RM.cap).multiplyScalar(.55).getHex());   // a wall's top in the room's own colour, a darker edge round it
+    // what nothing passes indoors is a pillar of the place: round, standing on a base, narrower than its square, so it is
+    // no wall (a block with a dark top) and no furniture
+    const pillar = (c) => { const o = new THREE.Group(), h = .86, style = RM ? kitName : D?.station ? 'space' : 'stone', m = (color, e) => new THREE.MeshStandardMaterial(e ? { color: 0x000000, emissive: color, emissiveIntensity: e } : { color, roughness: .8 });
+      const body = { modern: 0x8e8a82, cyber: 0x4c5266, space: 0x86909c, scrap: 0x8a5a38, eastern: 0x8a2e22, stone: new THREE.Color(D?.wallTint ?? 0xffffff).lerp(new THREE.Color(0x8a8478), .6).getHex() }[style];
+      kCyl(.27, .27, h, m(body), 0, h / 2, 0, o, 18); kCyl(.37, .4, .1, m(style === 'eastern' ? 0x8a8478 : 0x3a3c42), 0, .05, 0, o, 18); kCyl(.34, .3, .08, m(style === 'eastern' ? 0x5a3424 : body), 0, h, 0, o, 18);
+      if (style === 'modern' && RM.bare) { kCyl(.277, .277, .12, m(0xd8a820), 0, .3, 0, o, 18); kCyl(.277, .277, .06, m(0x24242a), 0, .3, 0, o, 18).scale.set(1.01, 1, 1.01); }   // a car park's painted band
+      else if (style === 'cyber') kCyl(.277, .277, .04, m(RM.lamp, 1.4), 0, .55, 0, o, 18);
+      else if (style === 'space') kCyl(.277, .277, .05, m(0x60c0ff, .8), 0, .55, 0, o, 18);
+      else if (style === 'scrap') for (const y of [.22, .62]) kCyl(.285, .285, .05, m(0x4a3a30), 0, y, 0, o, 18);
+      else if (style === 'eastern') kCyl(.277, .277, .05, m(0xb08a40), 0, .72, 0, o, 18);
+      stand(o, c); return true; };
     const dimmed = new Map();   // the kits' white furniture, toned to the board's brighter light
     // a room's own furniture on a covering square (the kits pick colours by chance: by the square's here, so a turn of the view keeps them)
     const furnish = (c, list, r) => { if (!list) return false;
-      if (list[0] === 'pillar') { const o = new THREE.Group(), h = .82, eastern = kitName === 'eastern';   // what nothing passes is a pillar of the room, never a piece of its furniture
-        if (eastern) { kCyl(.26, .28, h, lacquerM, 0, h / 2, 0, o, 14); kCyl(.36, .4, .12, SM0(0x8a8478), 0, .06, 0, o, 14); } else { kBox(.74, h, .74, wallM, 0, h / 2, 0, o); kBox(.8, .1, .8, RK.mat.dark(), 0, .05, 0, o); }
-        kBox(eastern ? .62 : .8, .07, eastern ? .62 : .8, roomCapM, 0, h + .03, 0, o); stand(o, c); return true; }
+      if (list[0] === 'pillar') return pillar(c);
       const [type, s] = list[Math.floor(r(82) * list.length)], fn = RK.build[type]; if (!fn) { const o = build(type, 1); if (!o) return false; const p = stand(dress(o), c, s); fireLight(p, o); return true; }
       const random = Math.random; let k = 300, o; Math.random = () => r(++k); try { o = fn(1, 1, { forms: false, p: {} }); } finally { Math.random = random; } if (!o) return false;
       o.traverse((m) => { const q = m.isMesh && m.material; if (!q?.color || q.emissive?.getHex() && q.emissiveIntensity > 0) return; const { h, s: sat, l } = q.color.getHSL({}), red = sat > .5 && (h < .04 || h > .96); if (q.map || (l < .6 && l > .05 && !red)) return;
@@ -344,7 +366,6 @@ export async function mountBoard3d(host, opts = {}) {
       o.rotation.y = [0, 0, Math.PI / 2, -Math.PI / 2][Math.floor(r(84) * 4)] + (r(85) - .5) * .12;
       { const hi = new THREE.Box3().setFromObject(o).max.y * s; if (hi > .8) o.scale.y *= .8 / hi; }   // no taller than the walls, so it never hides the square behind
       stand(o, c, s); return true; };
-    const lacquerM = SM0(0x7a2a20);
     const roofM = ['roof_terra', 'roof_brown', 'roof_slate'].map((n) => new THREE.MeshStandardMaterial({ map: tex('m/' + n), roughness: .9 }));
     const glassM = new THREE.MeshStandardMaterial({ color: 0x2a3440, roughness: .3 }), litM = new THREE.MeshStandardMaterial({ color: 0x2a3440, emissive: 0xffb060, emissiveIntensity: .6 });
     // a house front on a wall square in town, in the town's own setting: timber-framed plaster under a pitched roof
@@ -368,8 +389,8 @@ export async function mountBoard3d(host, opts = {}) {
       const uv = body.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k), uv.getY(k) * h);
       if (townKit === 'eastern' && low) {   // a wall on an eastern board is a courtyard wall under a tile cap, not a little house (whose ribbed roof read as a crate)
         body.material = tkWalls[Math.floor(r(93) * 2) * 2];   // cream or ochre plaster, not brick
-        const cap = new THREE.Mesh(new THREE.BoxGeometry(1.06, .06, 1.0), SM(0x5a524c, { roughness: .9 })); cap.position.y = h + .035; o.add(cap);
-        const ridge = new THREE.Mesh(new THREE.BoxGeometry(1.08, .07, .2), tkRoof); ridge.position.y = h + .09; o.add(ridge); stand(o, c); return; }
+for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04, .05, .58), tkRoofs[1]); sl.rotation.x = sg * .32; sl.position.set(0, h + .06, sg * .27); o.add(sl); }
+        const ridge = new THREE.Mesh(new THREE.BoxGeometry(1.05, .09, .12), tkRoof); ridge.position.y = h + .17; o.add(ridge); stand(o, c); return; }
       if (!TK || TK.beams) { for (const x of [-.47, .47]) { const p = new THREE.Mesh(new THREE.BoxGeometry(.07, h, .07), beamM); p.position.set(x, h / 2, .46); o.add(p); }
         for (const y of [.03, h * .5, h - .03]) { const p = new THREE.Mesh(new THREE.BoxGeometry(1, .07, .07), beamM); p.position.set(0, y, .46); o.add(p); } }
       const lit = TK ? tkLit : litM;
@@ -411,7 +432,7 @@ export async function mountBoard3d(host, opts = {}) {
         light: [(o, r) => { for (const [x, z, s2] of [[-.18, 0, 1], [.15, .08, .8], [0, -.15, .7]]) { const j = new THREE.Mesh(new THREE.SphereGeometry(.13 * s2, 10, 8), SM(r(x) < .5 ? 0x6a4a34 : 0x3a4a5a, { roughness: .5 })); j.scale.y = 1.2; j.position.set(x, .14 * s2, z); o.add(j); } },
           (o) => { const m = SM(0x8aa050, { roughness: .9 }); for (let i = 0; i < 7; i++) cyl(o, .025, .5 + (i % 3) * .15, m, -.3 + i * .1, .3, (i % 2) * .08, 6); box(o, .76, .04, .04, SM(0x6a5a3a), 0, .2, .06); }] },
       modern: { heavy: [(o, r) => car(o, [0x9a3030, 0x34507a, 0xd8d8d0, 0xd0a838, 0x3a4a3a][Math.floor(r(1) * 5)], r), (o) => { box(o, .8, .42, .46, SM(0x3a6a4a)); box(o, .82, .04, .48, SM(0x2a4a34), 0, .44); },
-          (o) => { for (const x of [-.3, .3]) box(o, .5, .3, .18, concM, x, .15, (x > 0 ? .1 : -.1)); }],
+          (o) => { for (const x of [-.3, .3]) { box(o, .42, .3, .18, SM(0x8a867c, { roughness: .95 }), x * .85, .15, (x > 0 ? .1 : -.1)); box(o, .425, .1, .185, SM(0xd8641e), x * .85, .2, (x > 0 ? .1 : -.1)); } }],
         light: [(o, r) => { for (const x of [-.18, .18]) cyl(o, .13, .34, SM(r(x) < .5 ? 0x2a5a8a : 0x4a4a4e), x, .17); }, () => build('bench'), () => build('planter')] },
       cyber: { heavy: [(o, r) => { car(o, [0x24242e, 0x3a2a4a, 0x2a3a48][Math.floor(r(1) * 3)], r); box(o, .78, .015, .4, SM(0x000000, { emissive: r(2) < .5 ? 0xff40c0 : 0x40e8ff, emissiveIntensity: 2 }), 0, .05); },
           (o) => { box(o, .8, .42, .46, SM(0x3a3640)); box(o, .5, .1, .02, SM(0x000000, { emissive: 0xff8a20, emissiveIntensity: 1.6 }), 0, .3, .235); }],
@@ -449,7 +470,7 @@ export async function mountBoard3d(host, opts = {}) {
       return false; };
     // a wasteland wall is a broken slab of old weathered concrete with rebar sticking out (clean pale blocks read as new brick)
     // (a station's pale panel top and sides, tiled, read from above as a stack of crates: a dark steel top and greyer sides)
-    const capSteelM = new THREE.MeshStandardMaterial({ map: stationPanel, color: 0x7a8290, metalness: .35, roughness: .5 }), bulkSideM = D?.station && wallM.clone(); if (bulkSideM) bulkSideM.color = new THREE.Color(wallM.color).multiplyScalar(.72);
+    const bulkSideM = D?.station && wallM.clone(); if (bulkSideM) bulkSideM.color = new THREE.Color(wallM.color).multiplyScalar(.72);
     const bulkM = SM(0x2a2e36, { metalness: .4, roughness: .5 }), stripM = new THREE.MeshStandardMaterial({ color: 0x60c8ff, emissive: 0x40a8ff, emissiveIntensity: .7 });
     const wasteM = !D && b.environment === 'wasteland' && new THREE.MeshStandardMaterial({ map: look.wall(), color: 0x8c8478, roughness: 1 }), grimeM = SM(0x4a4236, { roughness: 1 }), rebarM = SM(0x6a3a22, { roughness: .8, metalness: .3 });
     const wasteWall = (c, r) => { const o = new THREE.Group();
@@ -459,18 +480,17 @@ export async function mountBoard3d(host, opts = {}) {
         if (r(17 + i) < .6) for (let k = 0; k < 2; k++) { const rb = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .3, 4), rebarM); rb.position.set(x + (k - .5) * .14, h + .12, (r(20 + i + k) - .5) * .6); rb.rotation.z = (r(23 + i + k) - .5) * .7; o.add(rb); } }
       const grime = new THREE.Mesh(new THREE.BoxGeometry(1.015, .16, 1.015), grimeM); grime.position.y = .08; o.add(grime);
       stand(o, c); return true; };
-    // a square the board's outline cut off is closed to steps and to sight: indoors it is wall, in a cave or among
-    // mountains and ruins it is rock (drawn as dim floor it read as a square to stand on)
-    const offMap = (c) => !c.outside ? c : town ? null : (D ? !D.cave : look.indoor && b.environment !== 'cave') ? { ...c, terrain: 'wall', solid: true, outside: false, off: true, height: 0 }
-      : D?.cave || ['cave', 'mountains', 'snow', 'ruins', 'volcanic', 'desert', 'wasteland'].includes(b.environment) ? { ...c, terrain: 'rock', solid: true, outside: false, off: true, height: 0 } : null;
+    // snow lying on a rock's head
+    const snowM = look.snow && SM(0xf4f6fc, { roughness: 1, flatShading: true }), snowOn = (o, rad, tall) => { if (!snowM) return; const hi = new THREE.Box3().setFromObject(o).max.y, m = new THREE.Mesh(new THREE.IcosahedronGeometry(rad * .56, 1), snowM); m.scale.set(1, .34, .86); m.rotation.y = hi * 40; m.position.set(Math.sin(hi * 90) * rad * .16, hi - rad * .16, -rad * .1); o.add(m); };
     for (const c0 of b.cells) { const c = offMap(c0); if (!c) continue; const r = (k) => hash(c.x, c.y, k), rnd = (() => { let k = 0; return () => r(++k); })();
       const wallish = c.terrain === 'wall' || (c.solid && c.terrain !== 'mountain' && c.terrain !== 'water');
-      if (c.terrain === 'rock') { const o = new THREE.Group(); lump(.5, rockM, o, 0, .25, 0, rnd, 1.35); lump(.26, rockM, o, .3 * (r(1) < .5 ? 1 : -1), .12, .28, rnd, 1); stand(o, c); continue; }
+      if (c.terrain === 'rock') { const o = new THREE.Group(); lump(.5, rockM, o, 0, .25, 0, rnd, 1.35); lump(.26, rockM, o, .3 * (r(1) < .5 ? 1 : -1), .12, .28, rnd, 1); snowOn(o, .5, 1.35); stand(o, c); continue; }
       // inside a dungeon or a building, or in town: the place's own furniture and fittings as the cover
       const SC = D && SET_COVER[b.place.dungeonSet];
       if (SC && c.terrain === 'forest' && setProp(c, SC.light, r)) continue;
       if (SC && c.terrain === 'ruin' && setProp(c, SC.heavy, r, .9)) continue;
-      if (SC && c.terrain === 'mountain' && c.solid && (SC.solid ? setProp(c, SC.solid, r, 1) : named(c, ['column'], r, 1))) continue;
+      if (SC?.solid === 'pillar' && c.terrain === 'mountain' && c.solid) { pillar(c); continue; }
+      if (SC && SC.solid !== 'rock' && c.terrain === 'mountain' && c.solid && (SC.solid ? setProp(c, SC.solid, r, 1) : named(c, ['column'], r, 1))) continue;
       if ((townKit || b.environment === 'spaceship') && (c.terrain === 'forest' || c.terrain === 'ruin') && street(c, r, c.terrain === 'ruin')) continue;
       if (RM && !wallish && furnish(c, c.terrain === 'forest' ? RM.light : c.terrain === 'ruin' ? RM.heavy : c.terrain === 'mountain' ? RM.solid : null, r)) continue;
       if (RM && c.terrain === 'mountain' && c.solid && furnish(c, RM.solid, r)) continue;
@@ -501,7 +521,7 @@ export async function mountBoard3d(host, opts = {}) {
             if (look.growth !== 'dead' || r(80 + k) < .4) for (let t = 0; t < 3; t++) { const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(.06 * sc, 0), leaf); lf.position.set(bx + (r(90 + t) - .5) * .14, .2 * sc + r(95 + t) * .06, bz + (r(98 + t) - .5) * .12); o.add(lf); } }
           stand(o, c); }
       } else if (c.terrain === 'mountain') {
-        const o = new THREE.Group(); lump(.34, rockM, o, (r(1) - .5) * .2, .18, (r(2) - .5) * .2, rnd, c.solid ? 1.6 : .9); if (!c.solid) lump(.16, rockM, o, .25, .05, .2, rnd, .8); stand(o, c);
+        const o = new THREE.Group(); lump(.34, rockM, o, (r(1) - .5) * .2, .18, (r(2) - .5) * .2, rnd, c.solid ? 1.6 : .9); if (c.solid) snowOn(o, .34, 1.6); if (!c.solid) lump(.16, rockM, o, .25, .05, .2, rnd, .8); stand(o, c);
       } else if ((D?.cave || b.environment === 'cave') && wallish) {
         const o = new THREE.Group(); lump(.52, rockM, o, 0, .3, 0, rnd, 1.4); stand(o, c);
       } else if (wallish) {
@@ -511,9 +531,7 @@ export async function mountBoard3d(host, opts = {}) {
         { const w = new THREE.Group(); w.add(o);
           if (RM) { const kick = new THREE.Mesh(new THREE.BoxGeometry(1.015, .09, 1.015), RK.mat.dark()); kick.position.y = .045; w.add(kick); }
           else if (b.environment === 'mansion') { const wain = new THREE.Mesh(new THREE.BoxGeometry(1.015, h * .38, 1.015), beamM); wain.position.y = h * .19; w.add(wain); const rail = new THREE.Mesh(new THREE.BoxGeometry(1.03, .035, 1.03), beamM); rail.position.y = h * .38; w.add(rail); }
-          const cap = new THREE.Mesh(new THREE.BoxGeometry(1.02, .08, 1.02), RM ? roomCapM : b.environment === 'mansion' ? capWoodM : D?.station ? capSteelM : topM); cap.position.y = h + .04; w.add(cap);
-          if (RM) for (const [dx, dy, sx, sz, x, z] of [[1, 0, .07, 1.03, .485, 0], [-1, 0, .07, 1.03, -.485, 0], [0, 1, 1.03, .07, 0, .485], [0, -1, 1.03, .07, 0, -.485]]) { const n = C(c.x + dx, c.y + dy);   // only where the wall ends, so a run of it is one wall
-            if (n && (n.outside || n.terrain === 'wall')) continue; const t = new THREE.Mesh(new THREE.BoxGeometry(sx, .03, sz), roomTrimM); t.position.set(x, h + .085, z); w.add(t); }
+          capWall(w, c, h);
           // a station's wall block is a bulkhead: a dark kick plate and a lit strip, so a run of them stops reading as stacked crates
           if (D?.station) { const kick = new THREE.Mesh(new THREE.BoxGeometry(1.012, .14, 1.012), bulkM); kick.position.y = .07; w.add(kick);
             const strip = new THREE.Mesh(new THREE.BoxGeometry(1.014, .03, 1.014), stripM); strip.position.y = h * .66; strip.castShadow = false; w.add(strip); }
@@ -535,15 +553,13 @@ export async function mountBoard3d(host, opts = {}) {
     { const env = town ? 'city' : D ? (D.lava ? 'lavacave' : D.cave ? 'cave' : D.station ? 'station' : 'dungeon') : b.environment;
       // (flat things only: grass, flowers, cracks, lava seeps; no pebbles or bones, which read as cover on an open square)
       const kinds = { default: ['tuft', 'tuft', 'flower'], plains: ['tuft', 'flower', 'flower'], forest: ['tuft', 'tuft', 'flower'], mountains: ['tuft'],
-        swamp: ['tuft', 'tuft', 'reed'], desert: ['dry'], water: ['tuft'], wasteland: ['dry'], volcanic: ['crack', 'crack', 'lavapool'], lavacave: ['crack', 'lavapool', 'lavapool'],
+        swamp: ['tuft', 'tuft', 'reed'], desert: ['dry'], water: ['tuft'], wasteland: ['dry'], volcanic: ['crack'], lavacave: ['crack'],
         ruins: ['tuft', 'flower'] }[env] || null;
       const FLOWER = [0xf0e070, 0xf4f4f0, 0xe07090, 0x90a8f0], flowerG = new THREE.IcosahedronGeometry(.028, 0), flowerM = FLOWER.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: .8, emissive: c, emissiveIntensity: .12 }));
       const reedM = new THREE.MeshStandardMaterial({ color: 0x8a8a50, roughness: .9 }), boneM = new THREE.MeshStandardMaterial({ color: 0xe4dccb, roughness: .8 });
-      const dryTint = env === 'wasteland' ? 0xf0d0a0 : 0xfff0b0, lavaLights = []; let seeps = 0;
-      const seepM = new THREE.MeshStandardMaterial({ map: owTex('space/lava'), emissiveMap: owTex('space/lava_e'), emissive: new THREE.Color(0xff7a20), emissiveIntensity: 2.4, roughness: .8 }), haloM = new THREE.MeshBasicMaterial({ map: halo(), color: 0xff6a20, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false }), crustM = new THREE.MeshStandardMaterial({ color: 0x24140c, roughness: 1 });
+      const dryTint = env === 'wasteland' ? 0xf0d0a0 : 0xfff0b0;
       if (kinds) for (const c of b.cells) { if (c.outside || c.solid || c.terrain !== 'plains') continue; const r = (k) => hash(c.x, c.y, 300 + k); if (r(0) > .32) continue;
-        // a seep only spills beside a real lava square: scattered over open ground it read as polka dots, and as danger where there is none
-        let kind = kinds[Math.floor(r(1) * kinds.length)]; if (kind === 'lavapool' && !(wet.length ? [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isWet(c.x + dx, c.y + dy)) : (c.x === 0 || c.y === 0 || c.x === W - 1 || c.y === H - 1) && seeps++ < 4)) kind = 'crack';   // (with no lava square, a few on the board's edge)
+        const kind = kinds[Math.floor(r(1) * kinds.length)];
         // cracks too keep to lava and the board's edge: floating mid-board they read as dashes
         if (kind === 'crack' && (r(9) > .5 || !(c.x === 0 || c.y === 0 || c.x === W - 1 || c.y === H - 1 || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isWet(c.x + dx, c.y + dy))))) continue;
         const o = new THREE.Group(), ox = (r(2) - .5) * .6, oz = (r(3) - .5) * .6;
@@ -551,12 +567,6 @@ export async function mountBoard3d(host, opts = {}) {
           if (kind === 'dry' || look.snow) t.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set(look.snow ? 0xc8c8b8 : dryTint); } }); t.scale.setScalar(.8); t.position.set(ox, 0, oz); o.add(t); }
         else if (kind === 'flower') for (let i = 0; i < 5; i++) { const f = new THREE.Mesh(flowerG, flowerM[Math.floor(r(6) * 4)]); f.position.set(ox + (r(10 + i) - .5) * .3, .06, oz + (r(20 + i) - .5) * .3); o.add(f); }
         else if (kind === 'pebble') { const rr = (() => { let k = 0; return () => r(40 + ++k); })(); for (let i = 0; i < 2 + Math.floor(r(7) * 3); i++) lump(.04 + r(30 + i) * .05, rockM, o, ox + (r(50 + i) - .5) * .4, .02, oz + (r(60 + i) - .5) * .4, rr, .6); }
-        else if (kind === 'lavapool') { // a seep of lava: a few overlapping blobs of the lava texture in a dark crust, never one round coin
-          { const hm = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.2), haloM); hm.rotation.x = -Math.PI / 2; hm.position.set(ox, .02, oz); o.add(hm); }
-          for (let i = 0; i < 4; i++) { const rad = .13 + r(131 + i) * .12, px = ox + (r(134 + i) - .5) * .4, pz = oz + (r(137 + i) - .5) * .28;
-            const crust = new THREE.Mesh(new THREE.CircleGeometry(rad + .04, 7), crustM); crust.rotation.x = -Math.PI / 2; crust.position.set(px, .012, pz); o.add(crust);
-            const lp = new THREE.Mesh(new THREE.CircleGeometry(rad, 7), seepM); lp.rotation.x = -Math.PI / 2; lp.rotation.z = r(140 + i) * 6; lp.position.set(px, .016 + i * .001, pz); o.add(lp); }
-          lavaLights.push([c, ox, oz]); }
         else if (kind === 'crack') { const cm = new THREE.MeshBasicMaterial({ color: 0xe0601c }); let px = ox - .2, pz = oz + (r(130) - .5) * .2;
           for (let i = 0; i < 4; i++) { const nx = px + .1 + r(140 + i) * .08, nz = pz + (r(150 + i) - .5) * .16, len = Math.hypot(nx - px, nz - pz), m = new THREE.Mesh(new THREE.PlaneGeometry(len, .032), cm);
             m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.atan2(nz - pz, nx - px); m.position.set((px + nx) / 2, .012, (pz + nz) / 2); o.add(m); px = nx; pz = nz; } }
@@ -564,7 +574,8 @@ export async function mountBoard3d(host, opts = {}) {
         else if (kind === 'bones') { for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .14, 4), boneM); m.rotation.set(Math.PI / 2, r(100 + i) * 3, 0); m.position.set(ox + (r(110 + i) - .5) * .2, .015, oz + (r(120 + i) - .5) * .2); o.add(m); }
           const sk = new THREE.Mesh(new THREE.IcosahedronGeometry(.045, 1), boneM); sk.position.set(ox, .04, oz); o.add(sk); }
         o.traverse((m) => { if (m.isMesh) m.castShadow = false; }); stand(o, c); o.traverse((m) => { if (m.isMesh) m.castShadow = false; }); }
-      for (const [c, ox, oz] of lavaLights.slice(0, 5)) { const l = new THREE.PointLight(0xff7a30, 3.2, 3.6, 1.5); l.position.set(cx(c.x) + ox, cy(c.y) - oz, top(c) + .5); g.add(l); } }
+      if (look.lava) for (const c of wet.filter((_, k) => k % Math.ceil(wet.length / 5) === 0)) {   // (a glowing seep on a square to stand on read as lava: the pools themselves light the rock)
+        const l = new THREE.PointLight(0xff7a30, 3.2, 3.6, 1.5); l.position.set(cx(c.x), cy(c.y), .5); g.add(l); } }
     // ---------- the place round the board: its ground carried on past the edge and darkening away, with what stands
     // there (a wood's edge, the room's walls, the street's houses), so the board is a patch of a place, not a slab in the dark
     { const A = 5, X0 = -W / 2 - A, X1 = W / 2 + A, Y0 = -H / 2 - A, Y1 = H / 2 + A;
@@ -590,7 +601,7 @@ export async function mountBoard3d(host, opts = {}) {
         for (const [m, x, y, h] of [[back, 0, H / 2 + .5, wh], [sideW(-1), -W / 2 - .5, .5 - .5, wh * .6], [sideW(1), W / 2 + .5, 0, wh * .6]]) {
           const uvq = m.geometry.attributes.uv; for (let k = 0; k < uvq.count; k++) uvq.setXY(k, uvq.getX(k) * (W + 2) / (RM ? 1 : 2), uvq.getY(k) * h / (RM ? 1 : 2));
           const w = new THREE.Group(); w.rotation.x = Math.PI / 2; w.position.set(x, y, BASE); m.position.y = h / 2; w.add(m); m.castShadow = m.receiveShadow = true;
-          if (capM) { const cap = new THREE.Mesh(new THREE.BoxGeometry(m.geometry.parameters.width + .02, .08, m.geometry.parameters.depth + .02), capM); cap.position.y = h + .04; w.add(cap); }
+          { const cap = new THREE.Mesh(new THREE.BoxGeometry(m.geometry.parameters.width + .02, .08, m.geometry.parameters.depth + .02), topM); cap.position.y = h + .04; w.add(cap); }
           g.add(w); } }
       else if (b.environment === 'mountains' || b.environment === 'volcanic') ring((c) => { const h = hash(c.x, c.y, 3); if (h < .6) { const o = new THREE.Group(), rr = (() => { let k = 0; return () => hash(c.x, c.y, ++k); })();
           const far = c.iy === -2 || c.ix === -2 || c.ix === W + 1; lump(far ? .6 : .26, ringRockM, o, 0, far ? .5 : .15, 0, rr, far ? 2.2 + h * 1.6 : .6 + h * .4); stand(o, c); }
@@ -629,7 +640,7 @@ export async function mountBoard3d(host, opts = {}) {
       rug.receiveShadow = true; g.add(rug);
       const border = new THREE.Mesh(new THREE.PlaneGeometry(W * .5 + .16, H * .4 + .16), new THREE.MeshStandardMaterial({ color: 0xb08a40, roughness: .9, depthWrite: false })); border.position.set(0, 0, .006); border.renderOrder = .6; g.add(border); }
     // ---------- a cave's camp: a fire in a ring of stones on an open square or two, the warm light against the cave's cold
-    if ((D?.cave && !D.lava) || (!D && b.environment === 'cave')) { const open = b.cells.filter((c) => !c.outside && !c.solid && c.terrain === 'plains'); let n = 0;
+    if ((D?.cave && !D.lava) || (!D && b.environment === 'cave')) { const open = b.cells.filter((c) => { const f = C(c.x, c.y + 1); return !c.outside && !c.solid && c.terrain === 'plains' && f && !f.outside && !f.solid && top(f) <= top(c); }); let n = 0;   // (nothing in front of it, or it burns on a boulder's head)
       for (const c of open) { if (n >= 2 || hash(c.x, c.y, 700) > 2.2 / Math.max(1, open.length)) continue; n++; const o = new THREE.Group();
         for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28, st = new THREE.Mesh(new THREE.DodecahedronGeometry(.05, 0), rockM); st.position.set(Math.cos(a) * .17, .03, Math.sin(a) * .17); o.add(st); }
         for (let i = 0; i < 3; i++) { const lg = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .24, 5), SM(0x5a3a22)); lg.rotation.set(Math.PI / 2, 0, i * 1.05); lg.position.y = .04; o.add(lg); }
@@ -691,13 +702,15 @@ export async function mountBoard3d(host, opts = {}) {
     // light: daylight outdoors, a dim cool cellar light indoors
     hemi.intensity = look.dark ? 1.7 : look.indoor ? 1.6 : 1.35; sun.intensity = look.dark ? 2.2 : 3.1; sun.color.set(look.dark ? 0xb8c4ff : 0xffe6c4);
     hemi.color.set(0xd0dcff); hemi.groundColor.set(0x4a3a2c);
+    if (townKit === 'cyber') hemi.intensity *= 1.35;
     if (look.snow) { hemi.intensity = 1.15; sun.intensity = 2.0; }   // snow is white enough: full light blows it out under the bloom
     if (bloom) bloom.threshold = pale ? 1.1 : look.snow || D?.station ? .95 : .86;   // a pale set's floor never blooms
     if (D) { hemi.color.set(D.amb[0]); hemi.groundColor.set(D.amb[1]); hemi.intensity = Math.max(2.6, D.amb[2] * 2.9); sun.color.set(new THREE.Color(D.lamp).lerp(new THREE.Color(0xffd8a8), .55)); sun.intensity = 3;
       hemi.color.lerp(new THREE.Color(0xb8bcc8), .35);   // a set's ambient leans to its hue, but not all the way: the key and fill carry the colour
       // a white set (a lab) is lit less, or its pale props and floor blow out to white under the bloom
+      if (b.place?.dungeonSet === 'dungeon_sewer' || b.place?.dungeonSet === 'dungeon_crypt') { hemi.intensity *= 1.35; }
       if (D.cave) { hemi.intensity *= D.lava ? 1.5 : 1.25; sun.intensity *= 1.2; }   // a cave's rock is dark: lift it so the ground reads
-      if (pale) { hemi.intensity *= .6; sun.intensity *= .6; lamps.forEach((l) => { l.intensity *= .45; l.userData.base = l.intensity; }); }
+      if (pale) { hemi.intensity *= ice ? .72 : .6; sun.intensity *= ice ? .72 : .6; lamps.forEach((l) => { l.intensity *= ice ? .12 : .45; l.userData.base = l.intensity; }); }
       // the set's own lamp light pooled over the middle of the board, and a glow off each run of lava or glowing water
       const key = new THREE.PointLight(D.lamp, (pale ? .3 : D.station ? 1.6 : 2.4) * Math.max(W, H) / 8, Math.max(W, H) * 1.4, 1.2); key.position.set(-W * .1, -H * .15, 5);   // high and soft: low and strong (once it lit at all) it blew out tall columns g.add(key);
       if (D.liquidGlow) { const pools = wet.filter((c, i) => i % 4 === 0).slice(0, 4); for (const c of pools) { const l = new THREE.PointLight(D.liquid, pale ? .8 : 2.2, 3.6, 1.6); l.position.set(cx(c.x), cy(c.y), 1.4);   // high enough not to pinpoint on the glassy liquid
