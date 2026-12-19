@@ -222,8 +222,10 @@ export async function mountOverworld3d(host, opts) {
     if (roam && roam.on && roam.auto && !kx && !kz && !roam.held) {
       // walking itself to a spot (the card's Walk in): steered like a held key, ends close by or when stuck
       const [cx, cy] = partyCell(), a = roam.auto, gx = a.to[0] - cx, gy = a.to[1] - cy, d = Math.hypot(gx, gy);
-      if (d <= a.within || (a.stuck += real) > .6) { roam.auto = null; roamStep(0, 0, real); }
-      else { roamStep(gx, gy, real); const [mx, my] = partyCell(); if (Math.hypot(mx - cx, my - cy) > 1e-4) a.stuck = 0; }
+      // stuck: no real gain on the goal for most of a second (loop panel r3: sliding along an edge kept the clock running)
+      if (d < a.best - .05) { a.best = d; a.stuck = 0; }
+      if (d <= a.within || (a.stuck += real) > .8) { roam.auto = null; roamStep(0, 0, real); opts.onRoamTo?.(d <= a.within); }
+      else roamStep(gx, gy, real);
     } else if (roam && roam.on) { if (kx || kz) roam.auto = null; roamStep(kx, kz, real); } // walking keeps pace on slow frames
     else if (kx || kz) { tgt.x += kx * sp; tgt.z += kz * sp; goal = null; follow = false; }
     const aim = follow ? party : goal;
@@ -267,7 +269,7 @@ export async function mountOverworld3d(host, opts) {
     haltRoam(on, at) { if (!roam) return; roam.held = !!on; roam.path = []; roam.auto = null; if (at) setParty(at[0], at[1]); },
     /** Free roaming: the party walks itself toward a map cell (fractions allowed) until it is `within` of it, the way
      *  the keys walk it (same rules, same batches to the Engine); a key pressed takes over. False when not roaming. */
-    roamTo(at, within = .8) { if (!roam || !roam.on) return false; roam.auto = { to: at, within, stuck: 0 }; el.focus(); return true; },
+    roamTo(at, within = .8) { if (!roam || !roam.on) return false; roam.auto = { to: at, within, stuck: 0, best: Infinity }; el.focus(); return true; },
     /** The view follows the party (while it walks). */
     follow(on) { follow = !!on; goal = on ? null : party.clone(); },   // let go: the view still settles on the party
     /** The places a click picks (settlements and sites shown on the map). */

@@ -132,11 +132,12 @@ export function worldSupplyShopGoods(kit: {
 /** The word a vehicle for sale is named after, of a way's `needs`: the plain vehicle where the list has one. */
 const VEHICLE_WORDS = ["boat", "shuttle", "starship", "motorcar", "car", "bicycle", "motorbike", "aerodyne", "flying sword", "airplane"];
 const VEHICLE_NAMES: Record<string, string> = { boat: "Sailing boat", car: "Used car", ship: "Sailing ship" };
-/** Its price, in the kit's dearest good for sale (a riding horse, a good suit, a shield emitter): a boat is two
- *  horses, a motorcar ten good suits, a starship fifty shield emitters. */
+/** Its price in days of one member's food (loop panel r3: priced off the dearest good, a 1920s motorcar was 7000
+ *  shifts): with the whole party working shifts and filling orders, a bicycle is a couple of weeks away, a car or
+ *  a boat a season, a starship a long campaign. */
 const VEHICLE_PRICE: Record<string, number> = {
-  bicycle: 1, bike: 1, boat: 2, ship: 8, "flying sword": 5, motorcar: 10, car: 15, motorbike: 15,
-  shuttle: 5, starship: 50, airplane: 100, aerodyne: 150,
+  bicycle: 15, bike: 15, motorbike: 60, boat: 60, car: 100, motorcar: 100, "flying sword": 150, shuttle: 120,
+  ship: 200, aerodyne: 300, airplane: 400, starship: 500,
 };
 
 /**
@@ -148,14 +149,18 @@ const VEHICLE_PRICE: Record<string, number> = {
  */
 export function worldVehicleShopGoods(kit: {
   shop?: ReadonlyArray<{ name: string; price: number; from?: number; service?: boolean }>;
-  travel?: ReadonlyArray<{ label: string; crosses?: string; speed?: number; needs?: readonly string[] }>;
+  travel?: ReadonlyArray<{ id?: string; label: string; crosses?: string; speed?: number; needs?: readonly string[] }>;
   sizes?: readonly unknown[];
-}): Array<{ name: string; price: number; from: number; service?: undefined; vehicle: true }> {
-  const base = Math.max(0, ...(kit.shop ?? []).filter((thing) => !thing.service).map((thing) => thing.price));
-  if (!base) return [];
+}): Array<{ name: string; price: number; from: number; service?: undefined; vehicle: true; way?: string; ways: string[] }> {
+  const goods = (kit.shop ?? []).filter((thing) => !thing.service);
+  if (!goods.length) return [];
+  // a day's food for one, as the shop sells it (worldSupplyShopGoods): the kit's own meal, else half again its
+  // cheapest everyday good
+  const cheapest = Math.max(1, Math.min(...goods.filter((thing) => (thing.from ?? 0) === 0).map((thing) => thing.price), Infinity) || goods[0]!.price);
+  const base = goods.find((thing) => SHOP_ALIASES.provisions!.test(thing.name))?.price ?? Math.max(1, Math.round(cheapest * 1.5));
   const top = Math.max(1, (kit.sizes?.length ?? 4) - 1);
   const ways = [...(kit.travel ?? [])].filter((way) => way.needs?.length).sort((a, b) => (a.speed ?? 1) - (b.speed ?? 1));
-  const out: Array<{ name: string; price: number; from: number; service?: undefined; vehicle: true }> = [];
+  const out: Array<{ name: string; price: number; from: number; service?: undefined; vehicle: true; way?: string; ways: string[] }> = [];
   const opens = (name: string, needs: readonly string[]) =>
     needs.some((word) => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(name));
   for (const way of ways) {
@@ -170,11 +175,13 @@ export function worldVehicleShopGoods(kit: {
     const speed = way.speed ?? 1;
     const times =
       VEHICLE_PRICE[word] ??
-      (way.crosses === "any" || speed >= 20 ? 50 : way.crosses === "water" ? 2 : speed <= 3 ? 1 : 10);
-    const from = way.crosses === "any" || speed >= 20 || times >= 50 ? top : times > 1 ? Math.min(2, top) : 1;
+      (way.crosses === "any" ? 300 : speed >= 20 ? 500 : way.crosses === "water" ? 60 : speed <= 3 ? 15 : 100);
+    const from = way.crosses === "any" || speed >= 20 || times >= 300 ? top : times > 20 ? Math.min(2, top) : 1;
     const price = base * times;
     const step = price >= 1000 ? 50 : price >= 100 ? 10 : 1;
-    out.push({ name, price: Math.max(1, Math.round(price / step) * step), from, vehicle: true });
+    // every way of the kit this vehicle's name opens (a starship flies the freighter routes too)
+    const ways = (kit.travel ?? []).filter((each) => each.id && each.needs?.length && opens(name, each.needs)).map((each) => each.id!);
+    out.push({ name, price: Math.max(1, Math.round(price / step) * step), from, vehicle: true, ...(way.id ? { way: way.id } : {}), ways });
   }
   return out;
 }

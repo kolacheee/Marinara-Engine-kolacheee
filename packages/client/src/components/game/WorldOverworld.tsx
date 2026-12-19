@@ -302,6 +302,7 @@ export function WorldOverworld({
   const roamBusyRef = useRef(false);
   const roamedRef = useRef(0);
   const roamQueueRef = useRef<Array<{ x: number; y: number }>>([]);
+  const walkInRef = useRef<string | null>(null);
   const met = Boolean(overworld?.walk?.met);
   const roamHeld = met || !canWalk || walking;
   useEffect(() => scene3d?.haltRoam(roamHeld), [scene3d, roamHeld]);
@@ -504,7 +505,10 @@ export function WorldOverworld({
         onSendTurn?.(t("game.overworld.ambushTurn"));
       } else if (!roamQueueRef.current.length) {
         // stopped by a place: its card, to go in
-        const near = res.walk.to ? byId.get(res.walk.to) : undefined;
+        // the town the card's Walk in was for, else the place the Engine says the party stopped by
+        const aimed = walkInRef.current ? byId.get(walkInRef.current) : undefined;
+        walkInRef.current = null;
+        const near = aimed ?? (res.walk.to ? byId.get(res.walk.to) : undefined);
         if (near && Math.hypot(near.at.x - res.at.x, near.at.y - res.at.y) <= WORLD_ROAM_AT_PLACE) choose(near.id);
       }
     } catch (error) {
@@ -781,18 +785,20 @@ export function WorldOverworld({
               <>
                 <div className="mt-2 text-white/60">{t("game.overworld.roamCloser")}</div>
                 {/* loop panel r2: a step short of a town, nothing on the card took the party in but the keys */}
+                {canRoam && (
                 <button
                   type="button"
                   disabled={roamHeld || !scene3d?.spotOf(chosen.id)}
                   onClick={() => {
                     const spot = scene3d?.spotOf(chosen.id);
-                    if (spot) scene3d?.roamTo(spot);
+                    if (spot && scene3d?.roamTo(spot)) walkInRef.current = chosen.id;
                   }}
                   className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-700/80 px-3 py-1.5 font-semibold text-white hover:bg-amber-700 disabled:opacity-40"
                   data-component="WorldOverworld.WalkIn"
                 >
                   {t("game.overworld3d.walkIn", { name: chosen.name })}
                 </button>
+                )}
               </>
             ) : chosen.id === here ? (
               <>

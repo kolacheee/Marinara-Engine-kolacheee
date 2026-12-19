@@ -13958,7 +13958,12 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       }
     // Vehicles (the owner 2026-12-19): one of each the kit's closed ways needs, in the places big enough to sell
     // it; buying one opens that way. Not offered again once the party owns it.
+    // only where it takes the party somewhere (loop panel r3: a sailing boat in a world with no sea lanes): a way it
+    // opens is one some trip in this world goes by, or one that flies over anything
+    const linked = new Set(world.world.links.map((link) => link.way));
+    const flying = new Set(world.kit.travel.filter((way) => way.crosses === "any").map((way) => way.id));
     for (const car of worldVehicleShopGoods(world.kit)) {
+      if (!car.ways.some((way) => linked.has(way) || flying.has(way))) continue;
       const found = book.entries.find((one) => one.name.toLowerCase() === car.name.toLowerCase());
       const cost = found?.entry.item?.cost;
       if (!found || !cost) continue;
@@ -14154,6 +14159,11 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         refused = "That order is already filled.";
         return { stacks, journal: [], value: null };
       }
+      // loop panel r3: a take hands over what there is, so the order checks the whole count is held first
+      if (overworldHeld(stacks)(job.item) < job.count) {
+        refused = `The order wants ${job.count} × ${job.item}.`;
+        return { stacks, journal: [], value: null };
+      }
       const ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = [
         { op: "take", name: job.item, count: job.count, as: "sold" },
       ];
@@ -14214,7 +14224,11 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     if (clock.hour < 6 || clock.hour >= 17)
       return reply.status(409).send({ error: "Nobody takes on hands at this hour; come back in the morning." });   // loop panel r2: a shift across midnight let a second one start at once
     const money = await gameHomeMoney(app.db, chatId);
-    const earned = money ? Math.max(1, Math.round((await overworldDayFood(chatId, meta, world, money.everyday)) * shift.rate)) : 0;
+    // the whole party works the shift, so each member earns a wage (loop panel r3: one wage fed a party of two and no more)
+    const hands = Math.max(1, Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 1);
+    const earned = money
+      ? Math.max(1, Math.round((await overworldDayFood(chatId, meta, world, money.everyday)) * shift.rate * hands))
+      : 0;
     const said = money && earned ? worldHomeSaid(earned, money.family) : undefined;
     const book = await loadGameInventoryItemBook(app.db, { chatId }, "game-master");
     const minutes = shift.hours * 60;
