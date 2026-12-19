@@ -160,16 +160,35 @@ for (const spec of ENVS) {
       // a plain click on its middle, as a hand would make it (drawn without a graphics card, a frame takes seconds, and
       // Playwright's own checked click gives up)
       const click = async (target: ReturnType<typeof page.locator>, what: string) => {
-        // once it stands still: drawn slowly, a fighter's quarter-second walk lasts many
-        let box = await target.boundingBox({ timeout: 8_000 });
-        for (let k = 0; k < 20; k++) {
-          await page.waitForTimeout(250);
-          const next = await target.boundingBox();
-          if (next && box && Math.hypot(next.x - box.x, next.y - box.y) < 1) break;
-          box = next;
-        }
+        // Once it stands still, counted in drawn frames: without a graphics card there are one or two a second, and a
+        // fighter's quarter-second walk lasts many.
+        await target.evaluate(async (el) => {
+          const box = () => {
+            const r = el.getBoundingClientRect();
+            return [r.left, r.top, r.width, r.height].map((v) => Math.round(v)).join();
+          };
+          let was = box();
+          for (let still = 0, k = 0; still < 8 && k < 60; k++) {
+            await new Promise((ok) => requestAnimationFrame(ok));
+            const now = box();
+            still = now === was ? still + 1 : 0;
+            was = now;
+          }
+        });
+        const box = await target.boundingBox({ timeout: 8_000 });
         expect(box, `${what}: not on screen`).not.toBeNull();
-        await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+        // where it shows: somebody in front may stand over its middle, and a player clicks what they see of it
+        const spot = await target.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          for (const fy of [0.5, 0.3, 0.7, 0.15, 0.85])
+            for (const fx of [0.5, 0.3, 0.7, 0.15, 0.85]) {
+              const [x, y] = [r.left + r.width * fx, r.top + r.height * fy];
+              if (el.contains(document.elementFromPoint(x, y))) return { x, y };
+            }
+          return null;
+        });
+        if (!spot) console.log("[covered]", what);
+        await page.mouse.click(spot?.x ?? box!.x + box!.width / 2, spot?.y ?? box!.y + box!.height / 2);
       };
       // Clicks count for nothing while a blow or the enemies' turn plays out: End Turn is off just as long.
       const settled = async () => {
@@ -216,9 +235,13 @@ for (const spec of ENVS) {
           const attack = battle.getByRole("button", { name: "Attack", exact: true });
           if (!(await attack.isVisible())) {
             const cells = await lit.evaluateAll((els) =>
-              els.map((e, i) => {
+              els.flatMap((e, i) => {
                 const m = e.getAttribute("aria-label")!.match(/row (\d+), column (\d+)/)!;
-                return { i, x: Number(m[2]) - 1, y: Number(m[1]) - 1 };
+                // not one whose middle a friend stands over: a click there picks the friend
+                const r = e.getBoundingClientRect();
+                const over = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest("button");
+                if (/^(Ana|Bo),/.test(over?.getAttribute("aria-label") ?? "")) return [];
+                return [{ i, x: Number(m[2]) - 1, y: Number(m[1]) - 1 }];
               }),
             );
             const foes = now.filter((u) => foe(u.name));
@@ -229,7 +252,10 @@ for (const spec of ENVS) {
             if (best && near(best) < near(me)) {
               await click(lit.nth(best.i), `${name} to ${best.x},${best.y}`);
               moves++;
-              await page.waitForTimeout(400);
+              await expect(
+                battle.getByRole("button", { name: "Confirm Move" }),
+                `${name}'s move is picked`,
+              ).toBeVisible();
             }
           }
           if (await attack.isVisible()) {

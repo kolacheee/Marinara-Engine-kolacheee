@@ -21,7 +21,16 @@ import { CreatureArtFigure, findCreatureArtIn, useCreatureFacings, useCreaturePa
 // through while the grid stays readable. Terrain palettes are themed by the
 // authoritative `state.environment` so restored snapshots keep their look.
 // ──────────────────────────────────────────────
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+  type RefObject,
+} from "react";
 import { AnimatePresence, motion, useMotionValue } from "framer-motion";
 import {
   Sword,
@@ -1571,6 +1580,7 @@ export function TacticalCombatUI({
                   <button
                     type="button"
                     key={key}
+                    data-tile={key}
                     onClick={() => {
                       // A square somebody stands on is a click on them: stood up, a token leaves most of its square bare.
                       const here = renderUnits.find((u) => u.x === x && u.y === y && u.hp > 0);
@@ -1748,7 +1758,22 @@ export function TacticalCombatUI({
                       row: y + 1,
                       column: x + 1,
                     })}
-                    onClick={() => pressUnit(unit)}
+                    onClick={(event) => {
+                      // Stood up, a foe covers much of the square behind it: while a move is being picked, a click there
+                      // is one on that square when it may be moved to. (An ally is picked instead, as everywhere.)
+                      if (view3d && event.detail > 0 && unit.side !== "party" && ui.kind !== "target") {
+                        const under = document
+                          .elementsFromPoint(event.clientX, event.clientY)
+                          .find((el) => el instanceof HTMLElement && el.dataset.tile) as HTMLElement | undefined;
+                        const spot = under?.dataset.tile;
+                        if (spot && spot !== `${x},${y}` && movementKeys.has(spot)) {
+                          const [tx, ty] = spot.split(",").map(Number);
+                          onTileClick(tx!, ty!);
+                          return;
+                        }
+                      }
+                      pressUnit(unit);
+                    }}
                   />
                 );
               })}
@@ -2304,7 +2329,7 @@ interface UnitTokenProps {
   preview: boolean;
   ready: boolean;
   ariaLabel: string;
-  onClick: () => void;
+  onClick: (event: ReactMouseEvent) => void;
   /** Its creature art, when the creature pack has it (design-game-creature-art.md). */
   art?: {
     pack: CreaturePack;
