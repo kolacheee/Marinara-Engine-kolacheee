@@ -1251,6 +1251,7 @@ export function useOverworldCraft() {
         | { kind: "craft"; recipe: string }
         | { kind: "camp" }
         | { kind: "job"; job: string }
+        | { kind: "work" }
         | { kind: "buy"; item: string; count: number };
       at?: { x: number; y: number };
     }) =>

@@ -34,6 +34,7 @@ import {
   worldRecipes,
   worldGoodsEffects,
   worldTownJobs,
+  worldTownWork,
   worldSeenBits,
   WORLD_ROAM_AT_PLACE,
   type WeatherType,
@@ -429,12 +430,18 @@ export function WorldOverworld({
     () => (canRoam && selected && selected === here && today !== null ? worldTownJobs(game, selected, today) : []),
     [canRoam, game, here, selected, today],
   );
+  // The day's paid shift in that town (gather.ts worldTownWork): an income besides the gathering orders.
+  const townWork = useMemo(
+    () => (canRoam && selected && selected === here && today !== null ? worldTownWork(game, selected, today) : null),
+    [canRoam, game, here, selected, today],
+  );
   const craft = useCallback(
     async (
       body:
         | { kind: "craft"; recipe: string }
         | { kind: "camp" }
         | { kind: "job"; job: string }
+        | { kind: "work" }
         | { kind: "buy"; item: string; count: number },
     ) => {
       try {
@@ -887,6 +894,21 @@ export function WorldOverworld({
                         </li>
                       ))}
                     </ul>
+                  </div>
+                )}
+                {townWork && (
+                  <div className="mt-2 flex items-center justify-between gap-2 border-t border-white/10 pt-2" data-component="WorldOverworld.Work">
+                    <span className={(overworld?.jobsDone ?? []).includes(townWork.id) ? "text-white/40 line-through" : "text-white/80"}>
+                      {t("game.overworld3d.workShift", { label: townWork.label, hours: townWork.hours })}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={(overworld?.jobsDone ?? []).includes(townWork.id) || craftMutation.isPending || roamHeld}
+                      onClick={() => void craft({ kind: "work" })}
+                      className="shrink-0 rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
+                    >
+                      {t("game.overworld3d.work")}
+                    </button>
                   </div>
                 )}
                 {townJobs.length > 0 && (

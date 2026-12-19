@@ -146,6 +146,7 @@ import {
   WORLD_DAYS_PER_CELL,
   worldRecipes,
   worldTownJobs,
+  worldTownWork,
   worldSeenMark,
   worldSupplies,
   worldSupplyState,
@@ -14150,6 +14151,70 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { line, inventory: committed.stacks };
   }
 
+  /** A day's paid shift in the settlement the party stands in (gather.ts worldTownWork): eight hours pass, the
+   *  wage is paid in the game's coins, the party eats through it, and a line joins the digest. */
+  async function overworldWork(chatId: string, meta: Record<string, unknown>, world: GameWorld, reply: FastifyReply) {
+    const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
+    if (walk?.met) return reply.status(409).send({ error: "The party has met trouble; take a turn first." });
+    const day = ((meta.gameTime as GameTime) ?? createInitialTime()).day;
+    const shift = here ? worldTownWork(world, here, day) : null;
+    if (!shift) return reply.status(409).send({ error: "Nobody is hiring here." });
+    const town = world.world.places.find((place) => place.id === shift.town)!;
+    const stood = walk?.at ?? stoodAt ?? town.at;
+    if (Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > WORLD_ROAM_AT_PLACE)
+      return reply.status(409).send({ error: `Work is to be had in ${town.name}.` });
+    const money = await gameHomeMoney(app.db, chatId);
+    const earned = money ? Math.max(1, Math.round(money.everyday * shift.rate)) : 0;
+    const said = money && earned ? worldHomeSaid(earned, money.family) : undefined;
+    const book = await loadGameInventoryItemBook(app.db, { chatId }, "game-master");
+    const minutes = shift.hours * 60;
+    const line = `worked ${shift.hours} hours in ${town.name} (${shift.label.toLowerCase()})${said ? ` for ${said}` : ""}`;
+    let refused: string | null = null;
+    let time: GameTime | null = null;
+    const committed = await commitGameInventoryChange(app.db, chatId, (stacks, current) => {
+      const done = (current.gameJobsDone as string[] | undefined) ?? [];
+      if (done.includes(shift.id)) {
+        refused = "The party has already worked a shift here today.";
+        return { stacks, journal: [], value: null };
+      }
+      const ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = [];
+      if (money && earned > 0) {
+        let rest = earned;
+        for (const coin of [...money.family].sort((a, b) => b.value - a.value)) {
+          const count = Math.floor(rest / coin.value);
+          if (count > 0) ops.push({ op: "add", name: coin.name, item: coin.item, count, log: true });
+          rest -= count * coin.value;
+        }
+      }
+      const outcome = ops.length
+        ? applyGameInventoryOps(stacks, ops, undefined, book, rollDieSecurely)
+        : { stacks, journal: [] as ReturnType<typeof applyGameInventoryOps>["journal"] };
+      time = addMinutes((current.gameTime as GameTime) ?? createInitialTime(), minutes);
+      const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      return {
+        stacks: outcome.stacks,
+        journal: outcome.journal,
+        value: null,
+        metadata: {
+          gameTime: time,
+          gameJobsDone: [...done, shift.id].slice(-200),
+          gameActCount: Number(current.gameActCount ?? 0) + 1,
+          gameActsPending: {
+            lines: [...pending.lines, line].slice(-60),
+            ...(pending.notable ? { notable: true } : {}),
+          },
+        },
+      };
+    });
+    if (!committed) return reply.status(404).send({ error: "Chat not found" });
+    if (refused) return reply.status(409).send({ error: refused });
+    if (time) await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, { time: formatGameTime(time) });
+    await passGameInventoryTime(app.db, chatId, minutes);
+    // Supplies: the party eats through the shift like any other time (no light: it is worked in town).
+    const supplied = await overworldUseSupplies(chatId, meta, world, { awayMinutes: minutes });
+    return { line, inventory: committed.stacks, formatted: time ? formatGameTime(time) : undefined, supplies: supplied?.lines ?? [] };
+  }
+
   /** Buy supplies at the settlement the party stands in, from data with no model call: paid in the game's coins,
    *  the goods into the bags and a line into the digest for the Game Master. */
   async function overworldBuy(
@@ -14230,6 +14295,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           })
           .strict(),
         z.object({ kind: z.literal("job"), job: z.string().max(120), at: point.optional() }).strict(),
+        z.object({ kind: z.literal("work"), at: point.optional() }).strict(),
         z
           .object({
             kind: z.literal("hire"),
@@ -14259,6 +14325,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const world = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, meta) : null;
     if (!world) return reply.status(400).send({ error: "This game has no world." });
     if (body.kind === "job") return overworldHandIn(chatId, meta, world, body.job, reply);
+    if (body.kind === "work") return overworldWork(chatId, meta, world, reply);
     if (body.kind === "waystone") return overworldWaystone(chatId, meta, world, body, reply);
     if (body.kind === "hire") return overworldHire(chatId, meta, world, body, reply);
     if (body.kind === "buy") return overworldBuy(chatId, meta, world, body, reply);

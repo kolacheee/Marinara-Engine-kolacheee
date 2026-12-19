@@ -252,6 +252,16 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     const boughtLines = (bought.gameActsPending as { lines: string[] }).lines;
     console.log("after buy", JSON.stringify(boughtLines.slice(-2)));
     expect(boughtLines.some((line) => line.startsWith("bought 1 × "))).toBe(true);
+    // A day's paid shift (gather.ts worldTownWork): eight hours pass, the wage comes in coins, once a day.
+    const work = page.locator('[data-component="WorldOverworld.Work"]');
+    await expect(work).toBeVisible({ timeout: 20_000 });
+    const shiftFrom = String((bought.gameTime as { day: number; hour: number } | undefined)?.hour ?? "");
+    await work.getByRole("button", { name: "Work a shift" }).click();
+    await expect(page.getByText(/worked 8 hours in /u).first()).toBeVisible({ timeout: 20_000 });
+    const worked = await meta();
+    console.log("after work", shiftFrom, JSON.stringify(worked.gameTime), JSON.stringify((worked.gameActsPending as { lines: string[] }).lines.slice(-1)));
+    expect((worked.gameJobsDone as string[]).some((id) => id.startsWith("work:"))).toBe(true);
+    await expect(work.getByRole("button", { name: "Work a shift" })).toBeDisabled({ timeout: 20_000 });
   } finally {
     await request.delete(`/api/chats/${chatId}`);
   }

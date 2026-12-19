@@ -446,6 +446,37 @@ export function worldTownJobs(game: GameWorld, townId: string, day: number): Wor
   return jobs;
 }
 
+// ── Paid work (fork, loop panel r1: a new party had no coin and the only income was a gathering order a long walk
+// away). A settlement with a rank offers one shift a day: eight hours of the town's plain work, paid in the game's
+// money at a few everyday prices; the party eats through the shift like any other time. ──
+
+export interface WorldWorkShift {
+  /** `work:<town>:<day>`: one shift a day in each town. */
+  id: string;
+  town: string;
+  label: string;
+  hours: number;
+  /** The pay, in everyday prices (the server turns it into coins). */
+  rate: number;
+}
+
+const WORK_LABELS: Record<string, string> = {
+  fantasy: "Day labour at the market and the wharves",
+  wuxia: "Hire on as a porter",
+  modern: "A temp shift",
+  jazz_age: "Odd jobs about town",
+  wasteland: "A shift with the scrap crew",
+  scifi: "A shift on the cargo docks",
+};
+
+/** The day's shift a settlement offers, or null where nobody hires (a place with no rank). */
+export function worldTownWork(game: GameWorld, townId: string, day: number): WorldWorkShift | null {
+  const town = game.world.places.find((place) => place.id === townId);
+  if (!town || town.rank === undefined) return null;
+  const family = worldKitArtFamily(game.kit) ?? "fantasy";
+  return { id: `work:${townId}:${day}`, town: townId, label: WORK_LABELS[family] ?? WORK_LABELS.fantasy!, hours: 8, rate: 2.5 + 0.5 * Math.min(4, town.rank) };
+}
+
 // ── What gathered and made goods do (the owner 2026-12-18: "record the effect of what these things do (maybe a herb
 // poisons someone when consumed raw but when made into a potion it heals)"). In a game without a ruleset its
 // goods are plain items, so the effect is said in words the Game Master keeps to; a ruleset's own items say it
