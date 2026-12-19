@@ -15369,7 +15369,8 @@ function GameSurfaceComponent({
         {overhaulActive && ovGameSettingsSlot && createPortal(renderOvGameSettings(), ovGameSettingsSlot)}
         {/* The new layout has no game controls window, and switching between the map and the scene is
           something a player does all game long: keep the switch on the surface, not only in Chat settings. */}
-        {overhaulActive && !introCinematicActive && !replayActive && (dungeonMapOpen || gameWorld) && (
+        {/* not over a fight's board: it covered the board's "Player Phase" label (board playtest 12-19) */}
+        {overhaulActive && !introCinematicActive && !replayActive && !boardFightOnScreen && (dungeonMapOpen || gameWorld) && (
           <div className="pointer-events-auto absolute left-3 top-3 z-[30] flex gap-1.5" data-ov-view-switch>
             {dungeonMapOpen && (
               <button
