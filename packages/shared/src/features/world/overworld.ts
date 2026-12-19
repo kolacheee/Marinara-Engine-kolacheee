@@ -272,8 +272,16 @@ export function worldWayNeeds(
  *  by the pace. Null when
  *  nothing the party can take makes the crossing. */
 export function worldLinkBy(link: WorldLink, means: WorldTravelMeans): WorldLink | null {
-  if (means.ways.has(link.way)) return link;
   const own = means.kit.find((way) => way.id === link.way);
+  if (means.ways.has(link.way)) {
+    // the party's own flier (an airplane, an aerodyne, a flying sword) beats a slower open way (loop panel r3: a
+    // bought airplane never flew, every trip still went by rail)
+    const flier = means.kit
+      .filter((way) => means.ways.has(way.id) && way.crosses === "any" && way.needs?.length)
+      .sort((a, b) => (b.speed ?? 1) - (a.speed ?? 1))[0];
+    if (!flier || (flier.speed ?? 1) <= (own?.speed ?? 1)) return link;
+    return { ...link, way: flier.id, days: Math.round(((link.days * (own?.speed ?? 1)) / (flier.speed ?? 1)) * 100) / 100 };
+  }
   const crosses = own?.crosses ?? "open";
   const usable = means.kit.filter((way) => means.ways.has(way.id));
   const fastest = (kind: string) =>

@@ -122,8 +122,9 @@ for (const kitId of KITS)
         }
         // Phase 2b: WASD roams the party off the roads; each walked stretch is sent and the clock moves.
         const before = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
-          overworld: { at?: { x: number; y: number } };
+          overworld: { at?: { x: number; y: number }; walk?: { met?: unknown } };
         };
+        console.log(kitId, "before roam: met", JSON.stringify(before.overworld.walk?.met ?? null), "canWalk/state", JSON.stringify(Object.keys(before.overworld)));
         const t0 = ((await request.get(`/api/chats/${chatId}`).then((r) => r.json())) as { metadata: string | object })
           .metadata;
         page.on("response", async (r) => {

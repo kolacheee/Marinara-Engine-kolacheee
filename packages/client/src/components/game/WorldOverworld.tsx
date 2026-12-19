@@ -880,7 +880,7 @@ export function WorldOverworld({
                           <span className="min-w-0">
                             <span className="block truncate text-white/85">{good.name}</span>
                             <span className="block text-[0.65rem] text-white/50">
-                              {good.supply === "vehicle" ? t("game.overworld3d.vehicleGood", { price: good.said }) : t("game.overworld3d.supplyGood", {
+                              {good.supply === "vehicle" ? (good.runsOn ? t("game.overworld3d.vehicleGoodRuns", { price: good.said, fuel: good.runsOn }) : t("game.overworld3d.vehicleGood", { price: good.said })) : t("game.overworld3d.supplyGood", {
                                 price: good.said,
                                 // all of the supply held, whatever its name (the starting "Scavenged tins" are food too)
                                 have:

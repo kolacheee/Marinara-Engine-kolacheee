@@ -1054,7 +1054,7 @@ export interface OverworldState {
   /** How far the party sees now, in map cells (light sets it at night). */
   sight?: number;
   /** Supplies for sale in the settlement the party stands in (none in the wild). */
-  supplyShop?: Array<{ supply: string; name: string; price: number; said: string }>;
+  supplyShop?: Array<{ supply: string; name: string; price: number; said: string; runsOn?: string }>;
   supplyPurse?: { value: number; said: string };
   /** Exploration: the land seen, six cells to a character (explore.ts; older servers: none, no fog). */
   seen?: string;

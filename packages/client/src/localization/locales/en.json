@@ -4440,6 +4440,7 @@
   "game.overworld3d.supplyBuy": "Buy {{count}}",
   "game.overworld3d.supplyGood": "{{price}} each, {{have}} held",
   "game.overworld3d.vehicleGood": "{{price}}; opens the routes it travels",
+  "game.overworld3d.vehicleGoodRuns": "{{price}}; opens the routes it travels, runs on {{fuel}} (a few come with it)",
   "game.overworld3d.walkIn": "Walk into {{name}}",
   "game.overworld3d.supplyPurse": "Purse: {{purse}}",
   "game.overworld3d.outOf": "Out of {{names}}",

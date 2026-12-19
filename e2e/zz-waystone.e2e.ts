@@ -307,6 +307,13 @@ test("1920s: the rail is paid for by the ride", async ({ request }) => {
     const lines = ((await meta()).gameActsPending as { lines: string[] } | undefined)?.lines ?? [];
     console.log("lines", JSON.stringify(lines));
     expect(lines.some((line) => /in fares/u.test(line))).toBe(true);
+    // the party's own airplane flies it back, faster than the rail and with no fare (loop panel r3)
+    await request.post(`/api/game/inventory`, { data: { chatId, ops: [{ op: "add", name: "Airplane", count: 1 }, { op: "add", name: "Petrol cans", count: 3 }] } });
+    const flew = await request.post(`/api/game/${chatId}/overworld/walk`, { data: { to: here } });
+    const flown = (await flew.json()) as { walk?: { ways?: string[] } };
+    console.log("flew", flew.status(), JSON.stringify(flown.walk?.ways));
+    expect(flew.ok()).toBe(true);
+    expect(flown.walk?.ways).toContain("airplane");
   } finally {
     await request.delete(`/api/chats/${chatId}`);
   }

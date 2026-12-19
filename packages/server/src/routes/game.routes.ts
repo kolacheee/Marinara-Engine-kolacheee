@@ -13983,7 +13983,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const value = new Map(book.coins.map((coin) => [coin.item, coin.coin!.value]));
     const sizes = world.kit.sizes.map((size) => size.id);
     const supplies = await overworldSupplyList(chatId, meta, world);
-    const goods: Array<{ supply: string; name: string; price: number; said: string }> = [];
+    const goods: Array<{ supply: string; name: string; price: number; said: string; runsOn?: string }> = [];
     const owned = normalizeGameInventoryStacks(meta.gameInventory).map((stack) => stack.name);
     for (const supply of supplies)
       for (const name of supply.names) {
@@ -14014,7 +14014,14 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       if (owned.some((each) => each.toLowerCase() === found.name.toLowerCase())) continue;
       if (goods.some((each) => each.name === found.name)) continue;
       const price = Math.max(1, Math.round(cost.amount * (value.get(gameInventoryCoinRef(cost.unit)) ?? 1)));
-      goods.push({ supply: "vehicle", name: found.name, price, said: worldHomeSaid(price, money.family) });
+      const feeds = supplies.find((each) => each.per === "vehicle" && worldSupplyFeeds(each, found.name));
+      goods.push({
+        supply: "vehicle",
+        name: found.name,
+        price,
+        said: worldHomeSaid(price, money.family),
+        ...(feeds ? { runsOn: feeds.names.at(-1)! } : {}),
+      });
     }
     // what the party's purses hold, so the card can say a good is out of reach before the party tries
     const stacks = normalizeGameInventoryStacks(meta.gameInventory);
@@ -14356,10 +14363,14 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       const state = worldSupplyState(current.gameSupplies);
       const wasShort = supply ? (state.short[supply.id] ?? 0) > 0 : false;
       const meal = food && wasShort ? Math.min(body.count, food.count * members) : 0;
+      // a vehicle comes with its first upkeep in the tank (loop panel r3: a bought car or airplane stood still
+      // until fuel was bought, and nothing said so)
+      const tank = good.supply === "vehicle" ? supplies.find((each) => each.per === "vehicle" && worldSupplyFeeds(each, good.name)) : undefined;
       const added = applyGameInventoryOps(
         paid.stacks,
         [
           { op: "add" as const, name: good.name, count: body.count, log: true },
+          ...(tank ? [{ op: "add" as const, name: tank.names.at(-1)!, count: Math.max(1, tank.start || tank.count * 3), log: true }] : []),
           ...(meal > 0 ? [{ op: "take" as const, name: good.name, count: meal, as: "used" as const }] : []),
         ],
         undefined,
