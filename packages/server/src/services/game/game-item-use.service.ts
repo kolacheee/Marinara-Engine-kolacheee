@@ -518,7 +518,10 @@ export async function starveGameRulesetParty(
         const pool = live.pools.find((entry) => entry.key === poolId);
         if (!pool || pool.max <= 0) continue;
         if ("fed" in change) {
-          const own = (stored[key] ?? {}) as { pools?: Record<string, { value: number; sealed?: number }>; lowered?: Record<string, number> };
+          const own = (stored[key] ?? {}) as {
+            pools?: Record<string, { value: number; sealed?: number; lasting?: number }>;
+            lowered?: Record<string, number>;
+          };
           const lowered = own.lowered?.[STARVING] ?? 0;
           if (lowered <= 0) continue;
           const entry = own.pools?.[pool.key];
@@ -526,9 +529,14 @@ export async function starveGameRulesetParty(
           delete lowerTo[STARVING];
           const pools = { ...(own.pools ?? {}) };
           if (entry) {
+            // what the damage both sealed off the maximum and kept past a rest comes back together (as live-state's
+            // giveBackLowered does for a cured condition)
             const sealed = Math.max(0, (entry.sealed ?? 0) - lowered);
-            pools[pool.key] = { ...entry, ...(sealed > 0 ? { sealed } : {}) };
-            if (sealed <= 0) delete (pools[pool.key] as { sealed?: number }).sealed;
+            const lasting = Math.max(0, (entry.lasting ?? 0) - lowered);
+            const back: { value: number; sealed?: number; lasting?: number } = { ...entry, sealed, lasting };
+            if (sealed <= 0) delete back.sealed;
+            if (lasting <= 0) delete back.lasting;
+            pools[pool.key] = back;
           }
           next[key] = { ...own, pools, ...(Object.keys(lowerTo).length ? { lowered: lowerTo } : {}) } as never;
           if (!Object.keys(lowerTo).length) delete (next[key] as { lowered?: unknown }).lowered;
