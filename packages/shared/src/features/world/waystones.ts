@@ -164,9 +164,9 @@ export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
     const stations = world.places.filter((place, i) => place.rank !== undefined || i % 2 === 0).map((place) => place.id);
     const ids = kit.travel.map((each) => each.id).join(" ");
     if (all.length >= 2) {
-      if (/bus|tram|streetcar/.test(ids)) lines.push({ id: "city-bus", word: CITY[family]?.bus ?? "city bus", ways: open, offices: all, fare: 0.4, pace: 4 });
+      if (/bus|tram|streetcar/.test(ids)) lines.push({ id: "city-bus", word: CITY[family]?.bus ?? "city bus", ways: open, offices: all, fare: 0.4, pace: 3 });
       if (/train|metro|rail|subway/.test(ids) && stations.length >= 2) lines.push({ id: "city-rail", word: CITY[family]?.rail ?? "metro", ways: open, offices: stations, fare: 0.6, pace: 8 });
-      lines.push({ id: "taxi", word: TAXI[family] ?? "taxi", ways: open, offices: all, fare: 3, pace: 6 });
+      lines.push({ id: "taxi", word: TAXI[family] ?? "taxi", ways: open, offices: all, fare: 3, pace: 14 });   // door to door, no stops: the fastest way across town (loop panel r2: a taxi took as long as the bus)
     }
   }
   lineCache.set(game.world, lines);
@@ -183,7 +183,17 @@ export function worldWaystoneStep(
   baseMinutes: number,
   everyday: number,
 ): { minutes: number; toll: number } {
-  const walkDays = Math.hypot(to.x - from.x, to.y - from.y) * WORLD_DAYS_PER_CELL[game.kit.scale];
+  const cells = Math.hypot(to.x - from.x, to.y - from.y);
+  if (game.kit.scale === "sector") {
+    // A sector's cells are days of flight, so every gate hit the caps (loop panel r2: 180 credit and 12 h to anywhere):
+    // count by the share of the map crossed instead, a short hop an hour or two and a few prices, across the map 12 h.
+    const share = Math.min(1, cells / Math.max(1, Math.hypot(game.world.width, game.world.height) * 0.7));
+    return {
+      minutes: Math.round(baseMinutes + share * (12 * 60 - baseMinutes)),
+      toll: everyday > 0 ? Math.max(1, Math.round(everyday * (2 + 10 * share))) : 0,
+    };
+  }
+  const walkDays = cells * WORLD_DAYS_PER_CELL[game.kit.scale];
   const minutes = Math.min(12 * 60, baseMinutes + Math.round((walkDays * 24 * 60) / 40));
   const toll = everyday > 0 ? Math.max(1, Math.round(everyday * Math.min(12, Math.max(2, walkDays / 2)))) : 0;
   return { minutes, toll };
