@@ -87,6 +87,10 @@ test("a ruleset's gathering lines and recipes on the world map", async ({ reques
       overworld: { here: string; recipes?: Array<{ id: string; station: string; inputs: Array<{ item: string }> }> };
     };
     console.log("recipes", JSON.stringify(ow.overworld.recipes));
+    // the town shop still sells the setting's supplies, priced in the ruleset's money (loop panel r3)
+    const shop = (ow.overworld as { supplyShop?: Array<{ name: string; said: string }> }).supplyShop ?? [];
+    console.log("ruleset shop", JSON.stringify(shop));
+    expect(shop.length).toBeGreaterThan(0);
     expect(ow.overworld.recipes?.map((recipe) => recipe.id)).toEqual(["tonic_from_pages"]);
     expect(ow.overworld.recipes![0]!.station).toBe("town");
     // the setting's own recipes are gone

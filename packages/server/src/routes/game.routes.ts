@@ -154,6 +154,8 @@ import {
   worldSupplyStandingVehicles,
   worldSupplyFeeds,
   worldVehicleShopGoods,
+  worldSupplyShopGoods,
+  worldHomeEverydayPrice,
   worldSightRadius,
   type WorldSupply,
   type WorldSupplyOccasion,
@@ -13985,18 +13987,38 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const supplies = await overworldSupplyList(chatId, meta, world);
     const goods: Array<{ supply: string; name: string; price: number; said: string; runsOn?: string }> = [];
     const owned = normalizeGameInventoryStacks(meta.gameInventory).map((stack) => stack.name);
+    // The setting's own goods, for a ruleset whose book lacks them (loop panel r3: a game on an imported ruleset had
+    // no shop and no vehicles): priced in the ruleset's money by what an everyday good costs in each.
+    const kitGoods = [...(world.kit.shop ?? []), ...worldSupplyShopGoods(world.kit), ...worldVehicleShopGoods(world.kit)].filter(
+      (thing) => !thing.service,
+    );
+    const kitEveryday = worldHomeEverydayPrice(kitGoods.filter((thing) => (thing.from ?? 0) === 0).map((thing) => thing.price));
+    const priced = (name: string): { name: string; price: number; rank: number } | null => {
+      const found = book.entries.find((one) => one.name.toLowerCase() === name.toLowerCase());
+      const cost = found?.entry.item?.cost;
+      if (found && cost && !found.entry.item?.service)
+        return {
+          name: found.name,
+          price: Math.max(1, Math.round(cost.amount * (value.get(gameInventoryCoinRef(cost.unit)) ?? 1))),
+          rank: sizes.indexOf(String(found.entry.item?.sold?.place ?? "")),
+        };
+      if (meta.gameRuleset == null || !kitEveryday) return null;
+      const thing = kitGoods.find((each) => each.name.toLowerCase() === name.toLowerCase());
+      if (!thing) return null;
+      return {
+        name: thing.name,
+        price: Math.max(1, Math.round((thing.price * money.everyday) / kitEveryday)),
+        rank: Math.min(thing.from ?? 0, sizes.length - 1),
+      };
+    };
     for (const supply of supplies)
       for (const name of supply.names) {
         // a vehicle's upkeep only once the party has a vehicle it feeds
         if (supply.per === "vehicle" && !owned.some((each) => worldSupplyFeeds(supply, each))) break;
-        const found = book.entries.find((one) => one.name.toLowerCase() === name.toLowerCase());
-        const cost = found?.entry.item?.cost;
-        if (!found || !cost || found.entry.item?.service) continue;
-        const rank = sizes.indexOf(String(found.entry.item?.sold?.place ?? ""));
-        if (rank > town.rank) continue;
-        const price = Math.max(1, Math.round(cost.amount * (value.get(gameInventoryCoinRef(cost.unit)) ?? 1)));
+        const found = priced(name);
+        if (!found || found.rank > town.rank) continue;
         if (goods.some((each) => each.name === found.name)) continue;
-        goods.push({ supply: supply.id, name: found.name, price, said: worldHomeSaid(price, money.family) });
+        goods.push({ supply: supply.id, name: found.name, price: found.price, said: worldHomeSaid(found.price, money.family) });
       }
     // Vehicles (the owner 2026-12-19): one of each the kit's closed ways needs, in the places big enough to sell
     // it; buying one opens that way. Not offered again once the party owns it.
@@ -14006,14 +14028,11 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const flying = new Set(world.kit.travel.filter((way) => way.crosses === "any").map((way) => way.id));
     for (const car of worldVehicleShopGoods(world.kit)) {
       if (!car.ways.some((way) => linked.has(way) || flying.has(way))) continue;
-      const found = book.entries.find((one) => one.name.toLowerCase() === car.name.toLowerCase());
-      const cost = found?.entry.item?.cost;
-      if (!found || !cost) continue;
-      const rank = sizes.indexOf(String(found.entry.item?.sold?.place ?? ""));
-      if (rank > town.rank) continue;
+      const found = priced(car.name);
+      if (!found || found.rank > town.rank) continue;
       if (owned.some((each) => each.toLowerCase() === found.name.toLowerCase())) continue;
       if (goods.some((each) => each.name === found.name)) continue;
-      const price = Math.max(1, Math.round(cost.amount * (value.get(gameInventoryCoinRef(cost.unit)) ?? 1)));
+      const price = found.price;
       const feeds = supplies.find((each) => each.per === "vehicle" && worldSupplyFeeds(each, found.name));
       goods.push({
         supply: "vehicle",
