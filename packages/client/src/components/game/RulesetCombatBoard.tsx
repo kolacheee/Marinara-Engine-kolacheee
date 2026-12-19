@@ -8,7 +8,7 @@
 // It looks like the Tactical style's board on purpose, out of the same palettes, textures and token
 // shapes (`lib/tactical-board-look.ts`), because it IS the same battlefield: the same generator,
 // the same terrain and the same deployment. What it does with it is the ruleset's.
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 import { Flag, Skull, Sword, Zap } from "lucide-react";
 import {
   creatureArtVariant,
@@ -571,6 +571,10 @@ export function RulesetCombatBoard({
   const board = useRef<HTMLDivElement>(null);
   const turn3d = useBoard3dTurn();
   const lift3d = (height: number) => `translateZ(calc(var(--cell, 0px) * ${(height * BOARD3D_LIFT).toFixed(3)}))`;
+  // The squares and the fighters are each on a plane of their own, tipped back alike.
+  const plane3d: CSSProperties | undefined = view3d
+    ? { transform: board3dPlane(turn3d, grid.width, grid.height), transformStyle: "preserve-3d" }
+    : undefined;
   const tokenSize = view3d ? BOARD3D_TOKEN : 0.84;
   const ground3d = (cell: { terrain: string; height: number }) => (cell.terrain === "water" ? 0 : cell.height);
   const standing3d = (x: number, y: number) => {
@@ -663,13 +667,16 @@ export function RulesetCombatBoard({
                     : view3d
                       ? `min(82cqw, calc(100cqh * ${grid.width} / ${grid.height} * 1.15))`
                       : `min(100cqw, calc(100cqh * ${grid.width} / ${grid.height}))`,
-              ...(view3d && { transform: board3dPlane(turn3d, grid.width, grid.height), transformStyle: "preserve-3d" as const }),
             }}
           >
             <div
-              className={cn("absolute inset-0 grid", drawn || view3d ? "gap-0" : "gap-[2px]")}
+              // Only its squares take a click: tipped back, the browser finds the plane itself in front of some of them.
+              className={cn(
+                "pointer-events-none absolute inset-0 grid [&>button]:pointer-events-auto",
+                drawn || view3d ? "gap-0" : "gap-[2px]",
+              )}
               style={{
-                ...(view3d && { transformStyle: "preserve-3d" as const }),
+                ...plane3d,
                 gridTemplateColumns: `repeat(${grid.width}, 1fr)`,
                 gridTemplateRows: `repeat(${grid.height}, 1fr)`,
               }}
@@ -1005,8 +1012,10 @@ export function RulesetCombatBoard({
               })}
             </div>
 
-            {/* Tokens never take the pointer: a click on one lands on the square beneath it, so the
-              board has exactly one focusable thing per square and the arrow keys mean one thing. */}
+            {/* Tokens are never focusable: a click on one lands on the square beneath it, so the
+              board has exactly one focusable thing per square and the arrow keys mean one thing. (Stood up on the 3D
+              board, one covers the square behind it too, so there it takes the click itself, for its own square.) */}
+            <div className="pointer-events-none absolute inset-0" style={plane3d}>
             {cells.map((cell) => {
               const combatant = cell.occupant;
               // Drawn once, from its top-left cell, across every cell it fills (1.194).
@@ -1081,8 +1090,20 @@ export function RulesetCombatBoard({
                   {/* The party is round and the other side square-cornered, so shape tells the sides
                     apart and the ring's colour only repeats it. */}
                   <div
+                    onPointerDown={(event) => {
+                      lastPointer.current = event.pointerType;
+                    }}
+                    onClick={() => takeCell(cell)}
+                    onPointerEnter={(event) => {
+                      if (event.pointerType !== "touch") setReading({ x: cell.x, y: cell.y });
+                    }}
+                    onPointerLeave={(event) => {
+                      if (event.pointerType === "touch") return;
+                      setReading((current) => (current?.x === cell.x && current.y === cell.y ? null : current));
+                    }}
                     className={cn(
                       "relative flex aspect-square w-full items-center justify-center border-2 shadow-lg drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)] @container",
+                      view3d && "pointer-events-auto",
                       party ? "rounded-full" : "rounded-[24%]",
                     )}
                     style={{
@@ -1200,6 +1221,7 @@ export function RulesetCombatBoard({
                 </div>
               );
             })}
+            </div>
           </div>
         </div>
         {scrolls && seen && (

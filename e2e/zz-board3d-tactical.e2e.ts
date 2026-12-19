@@ -213,6 +213,26 @@ for (const spec of ENVS) {
       });
       expect(corner, "the squares' grid is found").not.toBeNull();
       expect(Math.hypot(corner![0] - (frame as unknown as { corner: number[] }).corner[0], corner![1] - (frame as unknown as { corner: number[] }).corner[1]), "the board's corner off its squares' corner").toBeLessThan(4);
+      // Every point over the squares takes a click: tipped back, the planes they lie on once caught one in five.
+      const lost = await page.evaluate(() => {
+        const cells = [...document.querySelectorAll('[data-board-view="3d"] [style*="grid-template-columns"] > button')];
+        let n = 0;
+        for (const cell of cells) {
+          const r = cell.getBoundingClientRect();
+          for (const [fx, fy] of [
+            [0.5, 0.5],
+            [0.4, 0.3],
+            [0.6, 0.4],
+            [0.4, 0.6],
+            [0.6, 0.7],
+          ] as const) {
+            const at = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy);
+            if (at && at.closest('[data-board-view="3d"]') && !at.closest("button, [data-combatant]")) n++;
+          }
+        }
+        return cells.length ? n : -1;
+      });
+      expect(lost, "points on the board that take no click").toBe(0);
       if (TURN === 1) {
         // Bo stands right in front of Ana in this view: her bar still shows, and neither token is stretched.
         const token = (name: RegExp) => battle.getByRole("button", { name }).first();

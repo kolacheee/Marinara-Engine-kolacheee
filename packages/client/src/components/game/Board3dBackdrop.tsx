@@ -138,7 +138,7 @@ export function Board3dBackdrop({
   live.current = { width, height, environment, cells, weather, onFailed, place, turn };
   const remeasure = useRef<() => void>(() => {});
 
-  // The room's perspective and the square's size (for the lifts) follow the board's size; the camera with them.
+  // The board's perspective and the square's size (for the lifts) follow the board's size; the camera with them.
   useEffect(() => {
     const box = room.current;
     const plane = board.current;
@@ -149,7 +149,10 @@ export function Board3dBackdrop({
       const size = plane.offsetWidth / live.current.width;
       const fit = board3dFit(live.current.turn, live.current.width, live.current.height);
       const perspective = Math.min(plane.offsetWidth, box.offsetWidth * 1.4) * DEPTH;
-      box.style.perspective = `${perspective}px`;
+      // On the board's own box, not the room: the squares and the fighters are each tipped back on a plane of their
+      // own in it. In one shared 3D space the browser sorts them against each other and loses parts of a tall figure.
+      plane.style.perspective = `${perspective}px`;
+      plane.style.perspectiveOrigin = `${box.offsetWidth / 2 - plane.offsetLeft + box.scrollLeft}px ${box.offsetHeight / 2 - plane.offsetTop + box.scrollTop}px`;
       plane.style.setProperty("--cell", `${size}px`);
       const el = host.current;
       if (el) {
@@ -177,7 +180,7 @@ export function Board3dBackdrop({
     return () => {
       sized.disconnect();
       box.removeEventListener("scroll", measure);
-      box.style.perspective = "";
+      plane.style.perspective = plane.style.perspectiveOrigin = "";
       plane.style.removeProperty("--cell");
     };
   }, [room, board]);

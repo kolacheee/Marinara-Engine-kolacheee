@@ -118,7 +118,7 @@ for (const environment of ENVS) {
           return JSON.stringify({
             canvas: c && [c.width, c.height, c.clientWidth, c.clientHeight],
             board: b && [b.offsetLeft, b.offsetTop, b.offsetWidth, b.offsetHeight, b.style.cssText],
-            room: r && [r.clientWidth, r.clientHeight, r.style.perspective],
+            room: r && [r.clientWidth, r.clientHeight, b?.style.perspective],
           });
         }),
       );
@@ -129,7 +129,37 @@ for (const environment of ENVS) {
       const square = page.locator(`button[data-cell="${cell}"]`);
       const box = await square.boundingBox();
       expect(box, "the party's square is on screen").toBeTruthy();
-      await square.hover();
+      // Every point over the squares takes a click: tipped back, the planes they lie on once caught one in five.
+      const lost = await page.evaluate(() => {
+        const cells = [...document.querySelectorAll('[data-board-view="3d"] [style*="grid-template-columns"] > button')];
+        let n = 0;
+        for (const cell of cells) {
+          const r = cell.getBoundingClientRect();
+          for (const [fx, fy] of [
+            [0.5, 0.5],
+            [0.4, 0.3],
+            [0.6, 0.4],
+            [0.4, 0.6],
+            [0.6, 0.7],
+          ] as const) {
+            const at = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy);
+            if (at && at.closest('[data-board-view="3d"]') && !at.closest("button, [data-combatant]")) n++;
+          }
+        }
+        return cells.length ? n : -1;
+      });
+      expect(lost, "points on the board that take no click").toBe(0);
+      // and a click on the token itself is one on its own square, not on the one drawn behind it
+      const face = (await juno.locator("> div").first().boundingBox())!;
+      for (const f of [0.2, 0.5, 0.8])
+        expect(
+          await page.evaluate(
+            ([x, y]) => document.elementFromPoint(x!, y!)?.closest("[data-cell]")?.getAttribute("data-cell"),
+            [face.x + face.width / 2, face.y + face.height * f],
+          ),
+          "the token stands for its own square",
+        ).toBe(cell);
+      await page.mouse.move(face.x + face.width / 2, face.y + face.height / 2);
       await page.screenshot({ path: testInfo.outputPath(`board3d-${environment}-hover.png`) });
       // Turned a quarter, the arrow keys follow the screen: right on screen is a step toward the board's top (y - 1),
       // down on screen a step toward its right (x + 1); and the turn is kept when the page is loaded again.
@@ -146,7 +176,7 @@ for (const environment of ENVS) {
       await page.reload();
       await expect(page.locator('[data-board3d="ready"]')).toBeVisible({ timeout: 60_000 });
       expect(
-        await page.locator('[data-board-view="3d"]').evaluate((el) => (el as HTMLElement).style.transform),
+        await page.locator('[data-board-view="3d"]').evaluate((el) => (el.firstElementChild as HTMLElement).style.transform),
         "the turn is kept",
       ).toContain("rotateZ(90deg)");
     });

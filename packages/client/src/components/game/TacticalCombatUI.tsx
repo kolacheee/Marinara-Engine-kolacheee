@@ -1151,6 +1151,17 @@ export function TacticalCombatUI({
     [selectedUnit, ui, stagedMove, sendAction],
   );
 
+  const pressUnit = (unit: TacticalUnit) => {
+    if (ui.kind === "target" && targetIds.has(unit.id) && ui.action !== "attack") {
+      const isSupport = ui.action === "item" || (ui.action === "skill" && ui.skill?.type !== "attack");
+      if (isSupport) {
+        onSupportTarget(unit.id);
+        return;
+      }
+    }
+    onTokenClick(unit);
+  };
+
   const endTurn = useCallback(() => {
     resetSelection();
     sendAction({ type: "endTurn" });
@@ -1193,6 +1204,10 @@ export function TacticalCombatUI({
   );
   const turn3d = useBoard3dTurn();
   const lift3d = (height: number) => `translateZ(calc(var(--cell, 0px) * ${(height * BOARD3D_LIFT).toFixed(3)}))`;
+  // The squares and the fighters are each on a plane of their own, tipped back alike.
+  const plane3d: CSSProperties | undefined = view3d
+    ? { transform: board3dPlane(turn3d, gridW, gridH), transformStyle: "preserve-3d" }
+    : undefined;
 
   const renderUnits = useMemo(() => {
     if (!liveState) return [];
@@ -1502,8 +1517,6 @@ export function TacticalCombatUI({
                   width: bigBoard
                     ? `max(${gridW} * 1.75rem, min(82%, calc((100vh - 14rem) * ${gridW} / ${gridH} * 1.15)))`
                     : `min(82%, calc((100vh - 14rem) * ${gridW} / ${gridH} * 1.15))`,
-                  transform: board3dPlane(turn3d, gridW, gridH),
-                  transformStyle: "preserve-3d",
                 }
               : gridW > 14 || gridH > 10
                 ? {
@@ -1519,9 +1532,13 @@ export function TacticalCombatUI({
         >
           {/* Tile grid */}
           <div
-            className={cn("absolute inset-0 grid", view3d ? "gap-0" : "gap-[2px]")}
+            // Only its squares take a click: tipped back, the browser finds the plane itself in front of some of them.
+            className={cn(
+              "pointer-events-none absolute inset-0 grid [&>button]:pointer-events-auto",
+              view3d ? "gap-0" : "gap-[2px]",
+            )}
             style={{
-              ...(view3d && { transformStyle: "preserve-3d" as const }),
+              ...plane3d,
               gridTemplateColumns: `repeat(${gridW}, 1fr)`,
               gridTemplateRows: `repeat(${gridH}, 1fr)`,
             }}
@@ -1554,7 +1571,12 @@ export function TacticalCombatUI({
                   <button
                     type="button"
                     key={key}
-                    onClick={() => onTileClick(x, y)}
+                    onClick={() => {
+                      // A square somebody stands on is a click on them: stood up, a token leaves most of its square bare.
+                      const here = renderUnits.find((u) => u.x === x && u.y === y && u.hp > 0);
+                      if (here && (ui.kind === "target" || here.unit.id !== selectedUnitId)) pressUnit(here.unit);
+                      else onTileClick(x, y);
+                    }}
                     className={cn(
                       "group relative overflow-hidden rounded-[3px] transition-all duration-150",
                       isInspected && "ring-1 ring-white/70",
@@ -1663,110 +1685,103 @@ export function TacticalCombatUI({
             )}
           </div>
 
-          {/* Unit tokens (KO'd units exit-fade off the board) */}
-          <AnimatePresence>
-            {renderUnits.map(({ unit, x, y, hp, staged }) => {
-              // An enemy with no picture of its own is drawn with its creature art when the pack has it.
-              const creature =
-                unit.side === "enemy" && resolveSprite(unit.sprite).kind !== "url"
-                  ? findCreatureArtIn(creaturePacks, { name: unit.name })
-                  : null;
-              const isSel = selectedUnitId === unit.id;
-              const isTarget = ui.kind === "target" && targetIds.has(unit.id);
-              const isForecastTarget = forecastTargetId === unit.id;
-              const ready =
-                !isSel &&
-                isPlayerPhase &&
-                unit.side === "party" &&
-                !unit.hasActed &&
-                !unit.hasMoved &&
-                (!liveState.initiative || unit.id === currentActor?.id);
-              return (
-                <UnitToken
-                  key={unit.id}
-                  unit={unit}
-                  hp={hp}
-                  art={
-                    creature
-                      ? {
-                          pack: creature.pack,
-                          creature: creature.creature,
-                          variant: creatureArtVariant(creature.creature, String(liveState?.seed ?? ""), unit.id),
-                          facing: facings.get(unit.id) ?? "down",
-                          // A flier is drawn in its flying art (1.352).
-                          flying: unit.movementMode === "fly",
-                        }
-                      : undefined
-                  }
-                  gridW={gridW}
-                  gridH={gridH}
-                  x={x}
-                  y={y}
-                  behind={view3d && standing3d.has(board3dFront(turn3d, x, y).join())}
-                  stand={
-                    view3d
-                      ? lift3d(
-                          board3dSeen(turn3d, x, y, ground3d(x, y), (cx, cy) =>
-                            standing3d.has(`${cx},${cy}`) ? ground3d(cx, cy) : null,
-                          ),
-                        )
-                      : undefined
-                  }
-                  selected={isSel}
-                  targetable={isTarget}
-                  forecastTarget={isForecastTarget}
-                  preview={staged}
-                  ready={ready}
-                  ariaLabel={localizeUi("ui.game.tacticalcombatui.unitLabel", {
-                    name: unit.name,
-                    movement: localizeUi(movementLabelKey(unit.movementMode)),
-                    hp,
-                    maxHp: unit.maxHp,
-                    row: y + 1,
-                    column: x + 1,
-                  })}
-                  onClick={() => {
-                    if (isTarget && ui.kind === "target" && ui.action !== "attack") {
-                      const isSupport = ui.action === "item" || (ui.action === "skill" && ui.skill?.type !== "attack");
-                      if (isSupport) {
-                        onSupportTarget(unit.id);
-                        return;
-                      }
+          {/* Unit tokens (KO'd units exit-fade off the board), on a plane of their own over the squares' */}
+          <div className="pointer-events-none absolute inset-0 [&>button]:pointer-events-auto" style={plane3d}>
+            <AnimatePresence>
+              {renderUnits.map(({ unit, x, y, hp, staged }) => {
+                // An enemy with no picture of its own is drawn with its creature art when the pack has it.
+                const creature =
+                  unit.side === "enemy" && resolveSprite(unit.sprite).kind !== "url"
+                    ? findCreatureArtIn(creaturePacks, { name: unit.name })
+                    : null;
+                const isSel = selectedUnitId === unit.id;
+                const isTarget = ui.kind === "target" && targetIds.has(unit.id);
+                const isForecastTarget = forecastTargetId === unit.id;
+                const ready =
+                  !isSel &&
+                  isPlayerPhase &&
+                  unit.side === "party" &&
+                  !unit.hasActed &&
+                  !unit.hasMoved &&
+                  (!liveState.initiative || unit.id === currentActor?.id);
+                return (
+                  <UnitToken
+                    key={unit.id}
+                    unit={unit}
+                    hp={hp}
+                    art={
+                      creature
+                        ? {
+                            pack: creature.pack,
+                            creature: creature.creature,
+                            variant: creatureArtVariant(creature.creature, String(liveState?.seed ?? ""), unit.id),
+                            facing: facings.get(unit.id) ?? "down",
+                            // A flier is drawn in its flying art (1.352).
+                            flying: unit.movementMode === "fly",
+                          }
+                        : undefined
                     }
-                    onTokenClick(unit);
-                  }}
-                />
-              );
-            })}
-          </AnimatePresence>
+                    gridW={gridW}
+                    gridH={gridH}
+                    x={x}
+                    y={y}
+                    behind={view3d && standing3d.has(board3dFront(turn3d, x, y).join())}
+                    stand={
+                      view3d
+                        ? lift3d(
+                            board3dSeen(turn3d, x, y, ground3d(x, y), (cx, cy) =>
+                              standing3d.has(`${cx},${cy}`) ? ground3d(cx, cy) : null,
+                            ),
+                          )
+                        : undefined
+                    }
+                    selected={isSel}
+                    targetable={isTarget}
+                    forecastTarget={isForecastTarget}
+                    preview={staged}
+                    ready={ready}
+                    ariaLabel={localizeUi("ui.game.tacticalcombatui.unitLabel", {
+                      name: unit.name,
+                      movement: localizeUi(movementLabelKey(unit.movementMode)),
+                      hp,
+                      maxHp: unit.maxHp,
+                      row: y + 1,
+                      column: x + 1,
+                    })}
+                    onClick={() => pressUnit(unit)}
+                  />
+                );
+              })}
+            </AnimatePresence>
 
-          {/* Floating damage popups */}
-          <AnimatePresence>
-            {popups.map((p) => {
-              const left = ((p.x + 0.5) / gridW) * 100;
-              const top = ((p.y + 0.5) / gridH) * 100;
-              return (
-                <motion.div
-                  key={p.id}
-                  initial={{ opacity: 0, y: 0, scale: 0.7 }}
-                  animate={{ opacity: 1, y: -24, scale: p.tone === "crit" ? 1.35 : 1 }}
-                  exit={{ opacity: 0, y: -38 }}
-                  transition={{ duration: 0.5 }}
-                  className={cn(
-                    "pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-sm font-black drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]",
-                    p.tone === "damage" && "text-red-300",
-                    p.tone === "crit" && "text-amber-300",
-                    p.tone === "heal" && "text-emerald-300",
-                    p.tone === "miss" && "text-white/70 italic",
-                    p.tone === "status" && "text-violet-300 text-xs",
-                  )}
-                  style={{ left: `${left}%`, top: `${top}%` }}
-                >
-                  {p.text}
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
+            {/* Floating damage popups */}
+            <AnimatePresence>
+              {popups.map((p) => {
+                const left = ((p.x + 0.5) / gridW) * 100;
+                const top = ((p.y + 0.5) / gridH) * 100;
+                return (
+                  <motion.div
+                    key={p.id}
+                    initial={{ opacity: 0, y: 0, scale: 0.7 }}
+                    animate={{ opacity: 1, y: -24, scale: p.tone === "crit" ? 1.35 : 1 }}
+                    exit={{ opacity: 0, y: -38 }}
+                    transition={{ duration: 0.5 }}
+                    className={cn(
+                      "pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-sm font-black drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]",
+                      p.tone === "damage" && "text-red-300",
+                      p.tone === "crit" && "text-amber-300",
+                      p.tone === "heal" && "text-emerald-300",
+                      p.tone === "miss" && "text-white/70 italic",
+                      p.tone === "status" && "text-violet-300 text-xs",
+                    )}
+                    style={{ left: `${left}%`, top: `${top}%` }}
+                  >
+                    {p.text}
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+          </div>
         </div>
 
         {/* Phase banner sweep (FE-style, tinted by side) */}

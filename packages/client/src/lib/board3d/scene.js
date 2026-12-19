@@ -411,7 +411,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       // a gable roof, its ridge along the row so neighbouring houses read as one terrace
       // one roof colour per 2x2 block, so a cluster of squares reads as one building; a low one (a wall on the board) never in the darkest tile
       const blk = hash(Math.floor(c.x / 2), Math.floor(c.y / 2), 96), rs = TK ? (low && tkRoofs.length > 1 ? tkRoofs.slice(1) : tkRoofs) : roofM;
-      const rm = rs[Math.floor(blk * (TK ? rs.length : 3))], pitch = TK?.pitch ?? .62;
+      const rm = rs[Math.floor(blk * (TK ? rs.length : 3))], pitch = low ? Math.min(.42, TK?.pitch ?? .42) : TK?.pitch ?? .62;   // (a low house keeps a flatter roof, to hide less of the square behind it)
       for (const sgn of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.06, .05, .64), rm); sl.rotation.x = sgn * pitch; sl.position.set(0, h + Math.sin(pitch) * .3, sgn * Math.cos(pitch) * .27); o.add(sl); }
       const gab = new THREE.Shape([new THREE.Vector2(-.48, 0), new THREE.Vector2(.48, 0), new THREE.Vector2(0, Math.sin(pitch) * .6)]);
       if (townKit === 'eastern') { // a heavy ridge and eaves that turn up at the corners
@@ -456,10 +456,12 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     // cover, burnt snags for light (the generic broken fort and flat stone blocks read as nothing that grows there)
     const basaltM = !D && b.environment === 'volcanic' && [new THREE.MeshStandardMaterial({ map: look.wall(), color: 0x9a8a84, roughness: .95, flatShading: true }), SM(0x6a605c, { roughness: .9, flatShading: true })];
     const charM = SM(0x1c1816, { roughness: 1, flatShading: true }), emberM = new THREE.MeshStandardMaterial({ color: 0xff6a20, emissive: 0xff4a10, emissiveIntensity: 1.6 });
+    const basaltTopM = SM(0x2e2220, { roughness: 1, flatShading: true });   // dark on top, as every wall is on a board
     const volcanic = (c, r, rnd, wallish) => { const o = new THREE.Group();
       if (wallish) { const R = .17, H = .7 + r(3) * .2;   // a hexagonal pack of prisms, the middle one tallest, a few broken short
         for (const [k, [x, z]] of [[0, 0], [.3, 0], [-.3, 0], [.15, .26], [-.15, .26], [.15, -.26], [-.15, -.26]].entries()) { const h = H * (k ? .78 + r(10 + k) * .3 : 1.08) * (r(20 + k) < .15 ? .55 : 1);
-          const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, h, 6), [basaltM[0], basaltM[1], basaltM[1]]); m.position.set(x, h / 2, z); m.rotation.y = Math.PI / 6; o.add(m); }
+          const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, h, 6), [basaltM[0], basaltTopM, basaltTopM]); m.position.set(x, h / 2, z); m.rotation.y = Math.PI / 6; o.add(m); }
+        box(o, .96, .5, .96, basaltM[0]); box(o, .97, .02, .97, basaltTopM, 0, .51);   // filled in between: a wall from edge to edge, nothing to stand in
         stand(o, c); return true; }
       if (c.terrain === 'ruin') { const glow = new THREE.Mesh(new THREE.CircleGeometry(.4, 9), emberM); glow.rotation.x = -Math.PI / 2; glow.position.y = .015; glow.castShadow = false; o.add(glow);
         lump(.3, basaltM[1], o, -.12, .1, -.08, rnd, .75); lump(.22, basaltM[1], o, .2, .08, .14, rnd, .7); lump(.16, basaltM[1], o, -.06, .06, .28, rnd, .6);
@@ -479,6 +481,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     const wasteWall = (c, r) => { const o = new THREE.Group();
       for (let i = 0; i < 3; i++) { const h = .6 + r(4 + i) * .3, x = -.335 + i * .335;
         const m = new THREE.Mesh(new THREE.BoxGeometry(.335, h, 1), wasteM); m.position.set(x, h / 2, 0); const uv = m.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * .5, uv.getY(k) * h / 2); o.add(m);
+        box(o, .34, .03, 1.01, topM, x, h + .015);   // dark on top, as every wall is on a board
         const chip = new THREE.Mesh(new THREE.BoxGeometry(.2, .14, .5), wasteM); chip.position.set(x + (r(8 + i) - .5) * .1, h + .02, (r(11 + i) - .5) * .4); chip.rotation.set(0, 0, (r(14 + i) - .5) * .9); o.add(chip);
         if (r(17 + i) < .6) for (let k = 0; k < 2; k++) { const rb = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .3, 4), rebarM); rb.position.set(x + (k - .5) * .14, h + .12, (r(20 + i + k) - .5) * .6); rb.rotation.z = (r(23 + i + k) - .5) * .7; o.add(rb); } }
       const grime = new THREE.Mesh(new THREE.BoxGeometry(1.015, .16, 1.015), grimeM); grime.position.y = .08; o.add(grime);
