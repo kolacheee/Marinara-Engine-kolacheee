@@ -14283,20 +14283,38 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const said = worldHomeSaid(owed, shop.money.family);
     const rules = await loadGameInventoryItemBook(app.db, { chatId }, "player");
     let refused: string | null = null;
-    const line = `bought ${body.count} × ${good.name} in ${shop.town.name} for ${said}`;
+    let line = `bought ${body.count} × ${good.name} in ${shop.town.name} for ${said}`;
+    // Bought while short of it (loop panel r2: chips stayed amber after a restock): the shortage ends now, and food
+    // is eaten at once, a meal for each member, which is what ends starving.
+    const supplies = await overworldSupplyList(chatId, meta, world);
+    const supply = supplies.find((each) => each.id === good.supply);
+    const food = supply && overworldFoodShort(supplies, { short: { [supply.id]: 1 } }) > 0 ? supply : undefined;
+    const members = Math.max(1, Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 1);
+    let fed = false;
     const committed = await commitGameInventoryChange(app.db, chatId, (stacks, current) => {
       const paid = gameHomePay(stacks, shop.money, owed);
       if (!paid.ok) {
         refused = `That costs ${said}; the party cannot pay it.`;
         return { stacks, journal: [], value: null };
       }
+      const state = worldSupplyState(current.gameSupplies);
+      const wasShort = supply ? (state.short[supply.id] ?? 0) > 0 : false;
+      const meal = food && wasShort ? Math.min(body.count, food.count * members) : 0;
       const added = applyGameInventoryOps(
         paid.stacks,
-        [{ op: "add" as const, name: good.name, count: body.count, log: true }],
+        [
+          { op: "add" as const, name: good.name, count: body.count, log: true },
+          ...(meal > 0 ? [{ op: "take" as const, name: good.name, count: meal, as: "used" as const }] : []),
+        ],
         undefined,
         rules,
         rollDieSecurely,
       );
+      if (wasShort && supply && (!food || meal >= food.count * members)) {
+        delete state.short[supply.id];
+        fed = Boolean(food);
+      }
+      if (meal > 0) line += `; the party ate ${meal} at once`;
       const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
       return {
         stacks: added.stacks,
@@ -14307,6 +14325,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         ],
         value: null,
         metadata: {
+          ...(supply ? { gameSupplies: state } : {}),
           gameActCount: Number(current.gameActCount ?? 0) + 1,
           gameActsPending: {
             lines: [...pending.lines, line].slice(-60),
@@ -14317,6 +14336,16 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     });
     if (!committed) return reply.status(404).send({ error: "Chat not found" });
     if (refused) return reply.status(409).send({ error: refused });
+    if (fed) {
+      const back = await starveGameRulesetParty(app.db, chatId, { fed: true });
+      if (back.length) {
+        await createChatsStorage(app.db).patchMetadata(chatId, (fresh) => {
+          const pending = (fresh.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+          return { gameActsPending: { lines: [...pending.lines, ...back].slice(-60), notable: true } };
+        });
+        line = [line, ...back].join("; ");
+      }
+    }
     return {
       line,
       inventory: committed.stacks,

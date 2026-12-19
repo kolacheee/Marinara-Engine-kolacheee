@@ -264,6 +264,34 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     console.log("after work", shiftFrom, JSON.stringify(worked.gameTime), JSON.stringify((worked.gameActsPending as { lines: string[] }).lines.slice(-1)));
     expect((worked.gameJobsDone as string[]).some((id) => id.startsWith("work:"))).toBe(true);
     await expect(work.getByRole("button", { name: "Work a shift" })).toBeDisabled({ timeout: 20_000 });
+    // Food bought while the party has gone without (the owner 2026-12-19: starving lasts until fed): eaten at once,
+    // and the shortage is over.
+    {
+      const ow = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
+        overworld: {
+          supplyShop?: Array<{ supply: string; name: string; price: number }>;
+          fares?: { family: Array<{ name: string; value: number }> };
+        };
+      };
+      const food = ow.overworld.supplyShop?.find((good) => good.supply === "provisions");
+      const big = [...(ow.overworld.fares?.family ?? [])].sort((a, b) => b.value - a.value)[0];
+      if (food && big) {
+        await request.post(`/api/game/inventory`, { data: { chatId, ops: [{ op: "add", name: big.name, count: 20 }] } });
+        const before = (await meta()).gameSupplies as { short?: Record<string, number> };
+        await request.patch(`/api/chats/${chatId}/metadata`, {
+          data: { gameSupplies: { ...before, short: { ...(before.short ?? {}), provisions: 2 } } },
+        });
+        const ate = await request.post(`/api/game/${chatId}/overworld/act`, {
+          data: { kind: "buy", item: food.name, count: 8 },
+        });
+        const said = (await ate.json()) as { line?: string };
+        console.log("bought while starving", ate.status(), said.line);
+        expect(ate.ok()).toBe(true);
+        expect(said.line).toMatch(/ate \d+ at once/u);
+        const after = (await meta()).gameSupplies as { short?: Record<string, number> };
+        expect(after.short?.provisions ?? 0).toBe(0);
+      } else console.log("no food for sale here; starving-buy step skipped");
+    }
   } finally {
     await request.delete(`/api/chats/${chatId}`);
   }
