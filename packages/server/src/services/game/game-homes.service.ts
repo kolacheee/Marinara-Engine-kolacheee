@@ -10,6 +10,7 @@ import {
   gameInventoryCoinWorth,
   normalizeGameInventoryStacks,
   payGameInventoryCoinsTogether,
+  gatherGameInventoryCoins,
   worldHomeAsk,
   worldHomeEverydayPrice,
   worldHomeSaid,
@@ -103,7 +104,23 @@ export function gameHomeQuote(
 
 /** Pay `owed` out of the party's purses, as a change to the saved stacks. */
 export function gameHomePay(stacks: readonly GameInventoryStack[], money: GameHomeMoney, owed: number) {
-  return payGameInventoryCoinsTogether(stacks, gameHomePayers(stacks), money.family, owed, money.usual);
+  const payers = gameHomePayers(stacks);
+  const paid = payGameInventoryCoinsTogether(stacks, payers, money.family, owed, money.usual);
+  if (!paid.ok) return paid;
+  // Change gathered back into the fewest coins (the owner 2026-12-19: coins merge into bigger ones).
+  return { ...paid, stacks: gameHomeGatherCoins(paid.stacks, money, payers) };
+}
+
+/** Each of these bags' coins of the game's family gathered into the fewest coins worth the same. */
+export function gameHomeGatherCoins(
+  stacks: readonly GameInventoryStack[],
+  money: GameHomeMoney,
+  holders: ReadonlyArray<string | undefined> = [undefined],
+) {
+  return holders.reduce<GameInventoryStack[]>(
+    (next, holder) => gatherGameInventoryCoins(next, holder, money.family, money.usual),
+    [...stacks],
+  );
 }
 
 /** The player's character's name, as a turn reads it. */

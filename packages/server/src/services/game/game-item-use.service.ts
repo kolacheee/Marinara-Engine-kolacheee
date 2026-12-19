@@ -4,6 +4,7 @@
 // chat's metadata queue and one transaction, so a use either changes both or changes neither.
 import {
   applyRulesetSheetOp,
+  readRulesetLive,
   defaultRulesetSheetBuild,
   normalizeCharacterLookupName,
   normalizeGameInventoryStacks,
@@ -482,6 +483,76 @@ export async function restGameRulesetCharacter(
  * Writes the game's live sheets onto the row the player sees. A game with no state yet (its sheets
  * used before the first turn) gets one, made from the visible message or, with none, as a first row.
  */
+/** The key a starving member's lost maximum is kept under on their sheet (live-state `lowered`). */
+const STARVING = "starving";
+
+/**
+ * Starving (fork, the owner 2026-12-19: "starving can cost health and temporarily reduce max HP (scaling) until the
+ * member is fed"). Each day the party goes without food, every member loses 5% of their health's maximum for each
+ * day starved so far (day 1 5%, day 2 10%, ...), never below 1, and what it takes stays off their maximum (sealed,
+ * kept by `starving`) so no healing gets it back. Fed again, the maximum comes back; the hit points themselves
+ * heal the usual way. A game with no ruleset health pool is left to the Game Master's line.
+ */
+export async function starveGameRulesetParty(
+  db: DB,
+  chatId: string,
+  change: { starvedDays: number; newDays: number } | { fed: true },
+): Promise<string[]> {
+  const context = await loadGameRulesetSheetContext(db, chatId);
+  if (!context) return [];
+  const rule = context.definition.combat?.health ?? context.definition.battle?.health;
+  if (!rule || !("pool" in rule)) return [];
+  const poolId = rule.pool;
+  const lines: string[] = [];
+  await withChatMetadataPatchQueue(chatId, () =>
+    db.transaction(async () => {
+      const states = createGameStateStorage(db);
+      const visibleAnchor = resolveVisibleGameStateAnchor(await createChatsStorage(db).listMessages(chatId));
+      const row = await states.getForGeneration(chatId, { preferLatestVisible: true, visibleAnchor });
+      const stored: RulesetLiveStates = parseStoredRulesetLive(row?.rulesetLive) ?? {};
+      const next: RulesetLiveStates = { ...stored };
+      let changed = false;
+      for (const card of context.cards) {
+        const key = normalizeCharacterLookupName(card.name);
+        const live = readRulesetLive(context.definition, card.build, stored[key]);
+        const pool = live.pools.find((entry) => entry.key === poolId);
+        if (!pool || pool.max <= 0) continue;
+        if ("fed" in change) {
+          const own = (stored[key] ?? {}) as { pools?: Record<string, { value: number; sealed?: number }>; lowered?: Record<string, number> };
+          const lowered = own.lowered?.[STARVING] ?? 0;
+          if (lowered <= 0) continue;
+          const entry = own.pools?.[pool.key];
+          const lowerTo = { ...(own.lowered ?? {}) };
+          delete lowerTo[STARVING];
+          const pools = { ...(own.pools ?? {}) };
+          if (entry) {
+            const sealed = Math.max(0, (entry.sealed ?? 0) - lowered);
+            pools[pool.key] = { ...entry, ...(sealed > 0 ? { sealed } : {}) };
+            if (sealed <= 0) delete (pools[pool.key] as { sealed?: number }).sealed;
+          }
+          next[key] = { ...own, pools, ...(Object.keys(lowerTo).length ? { lowered: lowerTo } : {}) } as never;
+          if (!Object.keys(lowerTo).length) delete (next[key] as { lowered?: unknown }).lowered;
+          lines.push(`${card.name} has eaten: ${pool.label}'s maximum is back up by ${lowered}`);
+          changed = true;
+          continue;
+        }
+        let amount = 0;
+        for (let day = change.starvedDays - change.newDays + 1; day <= change.starvedDays; day++)
+          amount += Math.ceil(pool.max * 0.05 * Math.max(1, day));
+        amount = Math.min(amount, Math.max(0, pool.value - 1));   // starving wears a member down; it does not kill outright
+        if (amount <= 0) continue;
+        const hurt = applyRulesetSheetOp(context.definition, card.build, stored[key], { op: "damage", pool: pool.key, amount, keptBy: STARVING });
+        if (!hurt.ok) continue;
+        next[key] = hurt.live as never;
+        lines.push(`${card.name} is starving: loses ${amount} ${pool.label} and the same off their maximum until fed`);
+        changed = true;
+      }
+      if (changed) await writeGameRulesetLive(db, chatId, visibleAnchor, next);
+    }),
+  );
+  return lines;
+}
+
 async function writeGameRulesetLive(
   db: DB,
   chatId: string,

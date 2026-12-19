@@ -859,7 +859,7 @@ export function WorldOverworld({
                           <span className="min-w-0">
                             <span className="block truncate text-white/85">{good.name}</span>
                             <span className="block text-[0.65rem] text-white/50">
-                              {t("game.overworld3d.supplyGood", {
+                              {good.supply === "vehicle" ? t("game.overworld3d.vehicleGood", { price: good.said }) : t("game.overworld3d.supplyGood", {
                                 price: good.said,
                                 // all of the supply held, whatever its name (the starting "Scavenged tins" are food too)
                                 have:
@@ -870,7 +870,7 @@ export function WorldOverworld({
                             </span>
                           </span>
                           <span className="flex shrink-0 gap-1">
-                            {[1, 5].map((count) => (
+                            {(good.supply === "vehicle" ? [1] : [1, 5]).map((count) => (
                               <button
                                 key={count}
                                 type="button"

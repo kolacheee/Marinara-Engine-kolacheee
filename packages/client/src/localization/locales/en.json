@@ -4439,6 +4439,7 @@
   "game.overworld3d.gatherHold": "Hold E to gather {{item}}",
   "game.overworld3d.supplyBuy": "Buy {{count}}",
   "game.overworld3d.supplyGood": "{{price}} each, {{have}} held",
+  "game.overworld3d.vehicleGood": "{{price}}; opens the routes it travels",
   "game.overworld3d.supplyPurse": "Purse: {{purse}}",
   "game.overworld3d.outOf": "Out of {{names}}",
   "game.overworld3d.campPoor": "No {{names}}: the rest will be poor",

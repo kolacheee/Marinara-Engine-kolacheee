@@ -158,3 +158,61 @@ export function payGameInventoryCoinsTogether(
   const listed = (counts: Map<string, number>) => [...counts].map(([name, count]) => ({ name, count }));
   return { ok: true, stacks: current, paid: listed(paid), change: listed(change) };
 }
+
+/**
+ * Gather one bag's coins of `family` into the fewest coins worth the same (overworld loop panel r2,
+ * 2026-12-19: "225 cents next to 2 dollars"; the owner asked for it). Never into a coin bigger than the
+ * biggest the bag already holds, so a purse of gold is not turned into platinum nobody asked for; in the
+ * usual coins where they make it exactly. The bag's first stack of a coin keeps its id. Pure.
+ */
+export function gatherGameInventoryCoins(
+  stacks: readonly GameInventoryStack[],
+  holder: string | undefined,
+  family: readonly GameInventoryCoin[],
+  usual?: readonly string[],
+): GameInventoryStack[] {
+  const bag = gameInventoryBagKey(holder);
+  const items = new Set(family.map((coin) => coin.item));
+  const mine = stacks.filter(
+    (stack) => stack.item && items.has(stack.item) && gameInventoryBagKey(stack.holder) === bag && stack.quantity > 0,
+  );
+  if (mine.length === 0) return [...stacks];
+  const held = new Map<string, number>();
+  for (const stack of mine) held.set(stack.item!, (held.get(stack.item!) ?? 0) + stack.quantity);
+  const top = Math.max(...family.filter((coin) => held.has(coin.item)).map((coin) => coin.value));
+  const worth = gameInventoryCoinWorth(stacks, holder, family);
+  const split = (coins: readonly GameInventoryCoin[]) => {
+    const out = new Map<string, number>();
+    let left = worth;
+    for (const coin of [...coins].filter((each) => each.value <= top).sort((a, b) => b.value - a.value)) {
+      const count = Math.floor(left / coin.value);
+      if (count > 0) out.set(coin.item, count);
+      left -= count * coin.value;
+    }
+    return left === 0 ? out : undefined;
+  };
+  const usualCoins = usual ? family.filter((coin) => usual.includes(coin.item)) : undefined;
+  const want = (usualCoins && split(usualCoins)) || split(family);
+  if (!want) return [...stacks];
+  const same =
+    want.size === held.size && [...want].every(([item, count]) => held.get(item) === count) && mine.length === held.size;
+  if (same) return [...stacks];
+  // Each coin's first stack in the bag takes the new count; the rest go; coins newly needed come as new stacks.
+  const placed = new Set<string>();
+  let next: GameInventoryStack[] = stacks.flatMap((stack) => {
+    if (!mine.includes(stack)) return [stack];
+    const item = stack.item!;
+    if (placed.has(item) || !want.get(item)) return [];
+    placed.add(item);
+    return [{ ...stack, quantity: want.get(item)! }];
+  });
+  for (const coin of [...family].sort((a, b) => b.value - a.value)) {
+    const count = want.get(coin.item) ?? 0;
+    if (count === 0 || placed.has(coin.item)) continue;
+    next = [
+      ...next,
+      { id: newGameInventoryStackId(next), name: coin.name, item: coin.item, quantity: count, ...(holder ? { holder } : {}) },
+    ];
+  }
+  return next;
+}

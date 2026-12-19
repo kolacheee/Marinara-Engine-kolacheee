@@ -129,6 +129,56 @@ export function worldSupplyShopGoods(kit: {
   ].filter((thing) => !have.has(thing.name.toLowerCase()));
 }
 
+/** The word a vehicle for sale is named after, of a way's `needs`: the plain vehicle where the list has one. */
+const VEHICLE_WORDS = ["boat", "shuttle", "starship", "motorcar", "car", "bicycle", "motorbike", "aerodyne", "flying sword", "airplane"];
+const VEHICLE_NAMES: Record<string, string> = { boat: "Sailing boat", car: "Used car", ship: "Sailing ship" };
+/** Its price, in the kit's dearest good for sale (a riding horse, a good suit, a shield emitter): a boat is two
+ *  horses, a motorcar ten good suits, a starship fifty shield emitters. */
+const VEHICLE_PRICE: Record<string, number> = {
+  bicycle: 1, bike: 1, boat: 2, ship: 8, "flying sword": 5, motorcar: 10, car: 15, motorbike: 15,
+  shuttle: 5, starship: 50, airplane: 100, aerodyne: 150,
+};
+
+/**
+ * The vehicles a settlement sells (the owner 2026-12-19: big stations sell ships, other settings cars and boats
+ * the same way): one for each of the kit's ways of travel that needs something owned, named so that its name
+ * holds a word the way needs (whole words, overworld.ts worldWayNeeds), so buying it opens that way. A way an
+ * earlier vehicle already opens gets none of its own (a starship also flies the freighter routes). Cheap ones
+ * from a village up, fast ones from a town, flying and star-going ones only in the largest places.
+ */
+export function worldVehicleShopGoods(kit: {
+  shop?: ReadonlyArray<{ name: string; price: number; from?: number; service?: boolean }>;
+  travel?: ReadonlyArray<{ label: string; crosses?: string; speed?: number; needs?: readonly string[] }>;
+  sizes?: readonly unknown[];
+}): Array<{ name: string; price: number; from: number; service?: undefined; vehicle: true }> {
+  const base = Math.max(0, ...(kit.shop ?? []).filter((thing) => !thing.service).map((thing) => thing.price));
+  if (!base) return [];
+  const top = Math.max(1, (kit.sizes?.length ?? 4) - 1);
+  const ways = [...(kit.travel ?? [])].filter((way) => way.needs?.length).sort((a, b) => (a.speed ?? 1) - (b.speed ?? 1));
+  const out: Array<{ name: string; price: number; from: number; service?: undefined; vehicle: true }> = [];
+  const opens = (name: string, needs: readonly string[]) =>
+    needs.some((word) => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(name));
+  for (const way of ways) {
+    const needs = way.needs!;
+    if (out.some((each) => opens(each.name, needs))) continue;
+    const word =
+      (way.crosses === "water" && needs.includes("boat") ? "boat" : undefined) ??
+      VEHICLE_WORDS.find((each) => needs.includes(each)) ??
+      needs.find((each) => !/^(passage|berth|ticket|plane ticket|air ticket)$/i.test(each)) ??
+      needs[0]!;
+    const name = VEHICLE_NAMES[word] ?? word.charAt(0).toUpperCase() + word.slice(1);
+    const speed = way.speed ?? 1;
+    const times =
+      VEHICLE_PRICE[word] ??
+      (way.crosses === "any" || speed >= 20 ? 50 : way.crosses === "water" ? 2 : speed <= 3 ? 1 : 10);
+    const from = way.crosses === "any" || speed >= 20 || times >= 50 ? top : times > 1 ? Math.min(2, top) : 1;
+    const price = base * times;
+    const step = price >= 1000 ? 50 : price >= 100 ? 10 : 1;
+    out.push({ name, price: Math.max(1, Math.round(price / step) * step), from, vehicle: true });
+  }
+  return out;
+}
+
 /** The supplies in force: a ruleset's own where it declares any, else the setting's. */
 export function worldSupplies(
   game: GameWorld,

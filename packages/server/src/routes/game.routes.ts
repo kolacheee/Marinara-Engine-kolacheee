@@ -153,6 +153,7 @@ import {
   worldSupplyTick,
   worldSupplyStandingVehicles,
   worldSupplyFeeds,
+  worldVehicleShopGoods,
   worldSightRadius,
   type WorldSupply,
   type WorldSupplyOccasion,
@@ -678,6 +679,7 @@ import {
 import {
   gameHomeMoney,
   gameHomePay,
+  gameHomeGatherCoins,
   gameHomePlayerName,
   gameHomeQuote,
   gameHomePayers,
@@ -685,7 +687,7 @@ import {
   gameHomeWorth,
 } from "../services/game/game-homes.service.js";
 import { gameRepliesBefore, isGameMasterReply } from "../services/game/game-market.service.js";
-import { rollGameFightItemGate } from "../services/game/game-item-use.service.js";
+import { rollGameFightItemGate, starveGameRulesetParty } from "../services/game/game-item-use.service.js";
 import { gameSetupBlueprintSchema } from "../services/game/game-setup-blueprint.js";
 import {
   normalizeIllustratorAppearance,
@@ -12240,7 +12242,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         }
         const added = applyGameInventoryOps(next, ops, undefined, book);
         if (added.results.some((result) => !result.ok)) return { stacks, journal: [], value: false };
-        next = added.stacks;
+        next = gameHomeGatherCoins(added.stacks, money);
         journal.push(...added.journal.filter((each): each is (typeof journal)[number] => each.action === "acquired"));
       }
       const { [storeKey]: _gone, ...otherStores } = stores;
@@ -13954,6 +13956,19 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         if (goods.some((each) => each.name === found.name)) continue;
         goods.push({ supply: supply.id, name: found.name, price, said: worldHomeSaid(price, money.family) });
       }
+    // Vehicles (the owner 2026-12-19): one of each the kit's closed ways needs, in the places big enough to sell
+    // it; buying one opens that way. Not offered again once the party owns it.
+    for (const car of worldVehicleShopGoods(world.kit)) {
+      const found = book.entries.find((one) => one.name.toLowerCase() === car.name.toLowerCase());
+      const cost = found?.entry.item?.cost;
+      if (!found || !cost) continue;
+      const rank = sizes.indexOf(String(found.entry.item?.sold?.place ?? ""));
+      if (rank > town.rank) continue;
+      if (owned.some((each) => each.toLowerCase() === found.name.toLowerCase())) continue;
+      if (goods.some((each) => each.name === found.name)) continue;
+      const price = Math.max(1, Math.round(cost.amount * (value.get(gameInventoryCoinRef(cost.unit)) ?? 1)));
+      goods.push({ supply: "vehicle", name: found.name, price, said: worldHomeSaid(price, money.family) });
+    }
     // what the party's purses hold, so the card can say a good is out of reach before the party tries
     const stacks = normalizeGameInventoryStacks(meta.gameInventory);
     const purse = gameHomePayers(stacks).reduce((sum, holder) => sum + gameInventoryCoinWorth(stacks, holder, money.family), 0);
@@ -14016,8 +14031,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const members = Math.max(1, Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 1);
     const rules = await loadGameInventoryItemBook(app.db, { chatId }, "player");
     let outcome: WorldSupplyOutcome | null = null;
+    let foodBefore = 0;
     await commitGameInventoryChange(app.db, chatId, (stacks, current) => {
       const held = overworldHeld(stacks);
+      foodBefore = overworldFoodShort(supplies, worldSupplyState(current.gameSupplies));
       outcome = worldSupplyTick(supplies, worldSupplyState(current.gameSupplies), held, {
         ...at,
         members,
@@ -14055,7 +14072,28 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       };
     });
     const done = outcome as WorldSupplyOutcome | null;
-    return done ? { ...(done.rest ? { rest: done.rest } : {}), lines: done.lines } : null;
+    if (!done) return null;
+    // Starving (the owner 2026-12-19): health and a share of its maximum lost for each day without food, the maximum
+    // back once fed. On the members' ruleset sheets; the lines join the digest for the Game Master.
+    const foodAfter = overworldFoodShort(supplies, (done as WorldSupplyOutcome).state);
+    const starved =
+      foodAfter > foodBefore
+        ? await starveGameRulesetParty(app.db, chatId, { starvedDays: foodAfter, newDays: foodAfter - foodBefore })
+        : foodBefore > 0 && foodAfter === 0
+          ? await starveGameRulesetParty(app.db, chatId, { fed: true })
+          : [];
+    if (starved.length)
+      await createChatsStorage(app.db).patchMetadata(chatId, (fresh) => {
+        const pending = (fresh.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+        return { gameActsPending: { lines: [...pending.lines, ...starved].slice(-60), notable: true } };
+      });
+    return { ...(done.rest ? { rest: done.rest } : {}), lines: [...done.lines, ...starved] };
+  }
+
+  /** Days in a row the party has gone without its food supply (the per-member daily one). */
+  function overworldFoodShort(supplies: readonly WorldSupply[], state: { short: Record<string, number> }) {
+    const food = supplies.find((each) => each.id === "provisions") ?? supplies.find((each) => each.use === "day" && each.per === "member");
+    return food ? (state.short[food.id] ?? 0) : 0;
   }
 
   async function overworldRulesetDefinition(meta: Record<string, unknown>) {
@@ -14134,7 +14172,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       }
       const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
       return {
-        stacks: outcome.stacks,
+        stacks: money ? gameHomeGatherCoins(outcome.stacks, money) : outcome.stacks,
         journal: outcome.journal,
         value: null,
         metadata: {
@@ -14204,7 +14242,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       time = addMinutes((current.gameTime as GameTime) ?? createInitialTime(), minutes);
       const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
       return {
-        stacks: outcome.stacks,
+        stacks: money ? gameHomeGatherCoins(outcome.stacks, money) : outcome.stacks,
         journal: outcome.journal,
         value: null,
         metadata: {
@@ -14240,6 +14278,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     if (!shop) return reply.status(409).send({ error: "Buy supplies in a settlement." });
     const good = shop.goods.find((each) => each.name.toLowerCase() === body.item.toLowerCase());
     if (!good) return reply.status(404).send({ error: `${shop.town.name} does not sell that.` });
+    if (good.supply === "vehicle") body = { ...body, count: 1 };   // one vehicle at a time
     const owed = good.price * body.count;
     const said = worldHomeSaid(owed, shop.money.family);
     const rules = await loadGameInventoryItemBook(app.db, { chatId }, "player");

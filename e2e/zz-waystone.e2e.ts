@@ -119,9 +119,29 @@ test("space: fast travel needs a ship; transit gates do not", async ({ request }
       console.log("rest aboard", rested.status(), (await rested.text()).slice(0, 200));
       expect(rested.ok()).toBe(true);
     }
-    await request.post(`/api/game/inventory`, {
-      data: { chatId, ops: [{ op: "add", name: "Starship deed", count: 1 }] },
-    });
+    // Big stations sell ships (the owner 2026-12-19): bought at the station's shop where it is big enough, the
+    // starship opens the jump lanes; a smaller start station gets one handed over instead.
+    {
+      const here = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
+        overworld: { here: string; supplyShop?: Array<{ supply: string; name: string; price: number }> };
+      };
+      const place = game.world.places.find((each) => each.id === here.overworld.here)!;
+      const cars = (here.overworld.supplyShop ?? []).filter((good) => good.supply === "vehicle");
+      console.log("station rank", place.rank, "vehicles", JSON.stringify(cars));
+      if ((place.rank ?? 0) >= 2) expect(cars.length).toBeGreaterThan(0);
+      const ship = cars.find((good) => /starship/i.test(good.name));
+      if (ship) {
+        await request.post(`/api/game/inventory`, { data: { chatId, ops: [{ op: "add", name: "credit", count: ship.price }] } });
+        const bought = await request.post(`/api/game/${chatId}/overworld/act`, {
+          data: { kind: "buy", item: ship.name, count: 5 },
+        });
+        console.log("bought ship", bought.status(), (await bought.text()).slice(0, 200));
+        expect(bought.ok()).toBe(true);
+        const inv = ((await meta()).gameInventory as Array<{ name: string; quantity: number }>).filter((each) => each.name === ship.name);
+        expect(inv.reduce((sum, each) => sum + each.quantity, 0)).toBe(1);
+      } else
+        await request.post(`/api/game/inventory`, { data: { chatId, ops: [{ op: "add", name: "Starship", count: 1 }] } });
+    }
     const means = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
       overworld: { means?: string[] };
     };
