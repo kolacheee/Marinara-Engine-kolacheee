@@ -288,3 +288,26 @@ test("fantasy: touch a wild waystone, then step through to a town", async ({ pag
     await request.delete(`/api/chats/${chatId}`);
   }
 });
+
+test("1920s: the rail is paid for by the ride", async ({ request }) => {
+  const { chatId, game, meta } = await makeGame(request, "the_1920s");
+  try {
+    const ow = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as { overworld: { here: string } };
+    const here = ow.overworld.here;
+    const link = game.world.links.find((each) => (each.from === here || each.to === here) && /rail|streetcar|steamship/u.test(each.way));
+    if (!link) {
+      console.log("no public line from the start town; fare check skipped", JSON.stringify(game.world.links.map((each) => each.way)));
+      return;
+    }
+    const to = link.from === here ? link.to : link.from;
+    await givePurse(request, chatId);
+    const went = await request.post(`/api/game/${chatId}/overworld/walk`, { data: { to } });
+    console.log("by", link.way, went.status(), (await went.text()).slice(0, 160));
+    expect(went.ok()).toBe(true);
+    const lines = ((await meta()).gameActsPending as { lines: string[] } | undefined)?.lines ?? [];
+    console.log("lines", JSON.stringify(lines));
+    expect(lines.some((line) => /in fares/u.test(line))).toBe(true);
+  } finally {
+    await request.delete(`/api/chats/${chatId}`);
+  }
+});

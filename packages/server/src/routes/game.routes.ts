@@ -13252,6 +13252,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   // ── POST /game/:chatId/overworld/walk ──
   // A walk to a settlement along the world's ways: its route and days read here, never the client's, the
   // days passed on the game's clock, and the walk kept for the next turn to tell the Game Master.
+  /** Ways that are public lines, paid by the ride (the kit's own words for them). */
+  const OVERWORLD_FARE_WAY = /\b(bus|train|rail|ferry|plane|airplane|streetcar|tram|steamship|metro|subway|maglev|monorail|coach)\b/i;
+  const labelOfWay = (world: GameWorld, id: string) => world.kit.travel.find((each) => each.id === id)?.label ?? id.replace(/_/g, " ");
+
   app.post<{ Params: { chatId: string } }>("/:chatId/overworld/walk", async (req, reply) => {
     const { chatId } = req.params;
     const { to } = z.object({ to: z.string().min(1).max(16) }).parse(req.body);
@@ -13275,6 +13279,44 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         error: needs ? `The party cannot get there without ${needs}.` : "No way leads there from where the party is.",
         ...(needs ? { needs } : {}),
       });
+    }
+    // Public transport is paid for (loop panel r3: rail was free and faster than the party's own motorcar): each
+    // leg by a line anyone may ride (a way that needs nothing owned and is not the party's own feet) costs a fare
+    // per member, more the longer it runs.
+    const fareMoney = await gameHomeMoney(app.db, chatId);
+    const members = Math.max(1, Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 1);
+    const fareLegs = route.legs.filter((leg) => {
+      const way = world.kit.travel.find((each) => each.id === leg.way);
+      return way && !way.needs?.length && OVERWORLD_FARE_WAY.test(`${way.id} ${way.label}`);
+    });
+    const fare =
+      fareMoney && fareLegs.length
+        ? members * fareLegs.reduce((sum, leg) => sum + Math.max(1, Math.round(fareMoney.everyday * (1 + 3 * leg.days))), 0)
+        : 0;
+    if (fare > 0 && fareMoney) {
+      const said = worldHomeSaid(fare, fareMoney.family);
+      let broke = false;
+      const lines = fareLegs.map((leg) => labelOfWay(world, leg.way)).join(", ");
+      await commitGameInventoryChange(app.db, chatId, (stacks, current) => {
+        const paid = gameHomePay(stacks, fareMoney, fare);
+        if (!paid.ok) {
+          broke = true;
+          return { stacks, journal: [], value: null };
+        }
+        const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+        return {
+          stacks: paid.stacks,
+          journal: paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count })),
+          value: null,
+          metadata: {
+            gameActsPending: {
+              lines: [...pending.lines, `paid ${said} in fares (${lines})`].slice(-60),
+              ...(pending.notable ? { notable: true } : {}),
+            },
+          },
+        };
+      });
+      if (broke) return reply.status(400).send({ error: `The fare there is ${said}; the party cannot pay it.`, fare: said });
     }
     let walked: WorldWalk | undefined;
     let time: GameTime | undefined;
