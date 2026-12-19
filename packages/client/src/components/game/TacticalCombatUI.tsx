@@ -104,7 +104,9 @@ import { TokenPicture } from "./TokenPicture";
 import {
   Board3dBackdrop,
   BOARD3D_LIFT,
+  BOARD3D_TOKEN,
   board3dFeet,
+  board3dFront,
   board3dPlane,
   board3dSeen,
   board3dStand,
@@ -1700,6 +1702,7 @@ export function TacticalCombatUI({
                   gridH={gridH}
                   x={x}
                   y={y}
+                  behind={view3d && standing3d.has(board3dFront(turn3d, x, y).join())}
                   stand={
                     view3d
                       ? lift3d(
@@ -2272,6 +2275,8 @@ interface UnitTokenProps {
   unit: TacticalUnit;
   /** On the 3D board: the lift of the square it stands on; the token stands up off it as a card. */
   stand?: string;
+  /** Somebody stands right in front on the 3D board: the bars go above the token, where they still show. */
+  behind?: boolean;
   hp: number;
   gridW: number;
   gridH: number;
@@ -2311,12 +2316,14 @@ function UnitToken({
   onClick,
   art,
   stand,
+  behind,
 }: UnitTokenProps) {
   const turn3d = useBoard3dTurn();
   const [feetX, feetY] = stand ? board3dFeet(turn3d) : [0, 0];
   const left = ((x + 0.5 + feetX) / gridW) * 100;
   const top = ((y + 0.5 + feetY) / gridH) * 100;
   const cellW = 100 / gridW;
+  const size = stand ? BOARD3D_TOKEN : 0.9;
   const sprite = resolveSprite(unit.sprite);
   const ring = ringColorFor(unit.id, unit.side);
   const ClassIcon = CLASS_ICONS[unitClassOf(unit)];
@@ -2327,7 +2334,7 @@ function UnitToken({
   const style: CSSProperties = {
     left: `${left}%`,
     top: `${top}%`,
-    width: `${cellW * 0.9}%`,
+    width: `${cellW * size}%`,
   };
 
   return (
@@ -2376,8 +2383,8 @@ function UnitToken({
         }}
       >
         {art ? (
-          // The token is 0.9 of a cell: its art is drawn at the creature's own size, standing on the cell.
-          <CreatureArtFigure {...art} cellFraction={1 / 0.9} label={unit.name} />
+          // The token is smaller than its cell: its art is drawn at the creature's own size, standing on the cell.
+          <CreatureArtFigure {...art} cellFraction={1 / size} label={unit.name} />
         ) : sprite.kind === "url" ? (
           <TokenPicture
             src={sprite.value}
@@ -2408,11 +2415,22 @@ function UnitToken({
         </span>
       </div>
       {/* HP bar */}
-      <div className="mt-0.5 h-1 w-full overflow-hidden rounded-full bg-black/60">
+      <div
+        data-unit-bar={unit.id}
+        className={cn(
+          "h-1 w-full shrink-0 overflow-hidden rounded-full bg-black/60",
+          behind ? "order-first mb-0.5" : "mt-0.5",
+        )}
+      >
         <div className={cn("h-full transition-all duration-300", hpColor)} style={{ width: `${hpPct}%` }} />
       </div>
       {unit.maxMp > 0 && (
-        <div className="mt-[1px] h-[2px] w-full overflow-hidden rounded-full bg-black/60">
+        <div
+          className={cn(
+            "h-[2px] w-full shrink-0 overflow-hidden rounded-full bg-black/60",
+            behind ? "order-first mb-0.5" : "mt-[1px]",
+          )}
+        >
           <div className="h-full bg-sky-400 transition-all duration-300" style={{ width: `${mpPct}%` }} />
         </div>
       )}

@@ -37,7 +37,7 @@ const LOOKS = {
   default: { ground: G('grass@summer'), ruin: H('m/cobble'), rock: O('limestone'), wall: H('ashlar'), water: 0x2a6a90, growth: 'tree', side: G('rock') },
   forest: { ground: G('forestfloor@summer'), ruin: G('rubbleground'), rock: O('limestone'), rockTint: 0x8e8c80, wall: H('ashlar'), water: 0x2a5a70, growth: 'tree', side: G('rock') },
   plains: { ground: G('meadow@summer'), ruin: H('m/cobble'), rock: O('limestone'), wall: H('ashlar'), water: 0x2a6a90, growth: 'tree', side: G('rock') },
-  mountains: { ground: G('hillgrass@summer'), ruin: G('scree'), rock: O('limestone'), wall: H('ashlar'), water: 0x2a6a90, growth: 'pine', side: G('rock') },
+  mountains: { ground: G('scree'), tint: 0xc4c0b0, ruin: G('rock'), rock: O('limestone'), wall: H('ashlar'), water: 0x2a6a90, growth: 'pine', side: G('rock') },
   swamp: { tint: 0x9a9468, ground: G('grass@summer'), ruin: G('mud'), rock: O('limestone'), rockTint: 0x8a8a74, wall: H('brick_a'), water: 0x3e5a58, growth: 'tree', side: G('mud') },
   desert: { ground: G('sand'), ruin: G('cracked'), rock: O('limestone'), rockTint: 0xd0a878, wall: H('ashlar'), wallTint: 0xf0d4a8, water: 0x2a8090, growth: 'scrub', side: G('sand'), tint: 0xf0e0c0 },
   snow: { ground: G('snow'), ruin: G('scree'), rock: O('limestone'), wall: H('ashlar'), water: 0x4a7a98, growth: 'pine', side: G('rock'), snow: true, sideTint: 0xb8b0a8, tint: 0xf4f6ff },
@@ -66,10 +66,10 @@ const COVER = {
  *  never; a set whose solid squares are 'rock' or a 'pillar' has no prop for them: what is cover on one square is
  *  never what nothing passes on another; thin stands and lamps that read as sticks from the board's height left out). */
 const SET_COVER = {
-  cave_rock: { light: [1, 4, 3, 7], heavy: [2, 0], solid: 'rock' },
+  cave_rock: { light: [1, 4, 3, 7], heavy: ['slabs', 'slabs', 2], solid: 'rock' },
   cave_ice: { light: [1, 3, 6], heavy: [2, 7, 0], solid: 'rock' },
-  cave_crystal: { light: [0, 1, 2], heavy: [3, 4, 0, 1], solid: 'rock' },
-  cave_lava: { light: [1, 2, 6], heavy: [0, 3], solid: 'rock' },
+  cave_crystal: { light: [0, 1, 2], heavy: ['slabs', 3, 4, 0, 1], solid: 'rock' },
+  cave_lava: { light: [1, 2, 6], heavy: ['slabs'], solid: 'rock' },
   dungeon_crypt: { light: [1, 6, 3], heavy: ['sarc', 'sarc', 1], solid: 'pillar' },
   dungeon_sewer: { light: [0, 3, 6, 0], heavy: [1, 2, 6], solid: 'pillar' },   // grates, valves, outflows and spoil; a crate or barrel only rarely
   dungeon_temple: { light: [3, 4, 7], heavy: [0, 1], solid: 'pillar' },
@@ -195,7 +195,7 @@ export async function mountBoard3d(host, opts = {}) {
     // a station's own floor is dark vent grating, which on the board read as a pit: it walks on riveted deck plate
     const deck = () => extTex('space/deck'), deckHi = () => extTex('space/panel_steel');   // raised blocks in plain big panels: in deck plate they read as stacked boxes
     const look = D ? { ...base, ground: D.station ? deck : D.floor, tint: D.station ? 0xc8ccd4 : new THREE.Color(D.floorTint).lerp(new THREE.Color(0xffffff), .2).getHex(), ruin: D.station ? deckHi : D.floor, side: () => D.wallT, wall: () => D.wallT, wallTint: D.wallTint,
-      water: D.liquid, glow: Math.min(.4, D.liquidGlow || .35), lava: !!D.lava, indoor: true, dark: true, cave: D.cave, growth: null, amb: D.amb, lamp: D.lamp } : RM
+      water: b.place.dungeonSet === 'dungeon_sewer' ? 0x7a9a30 : D.liquid, glow: Math.min(.4, D.liquidGlow || .35), lava: !!D.lava, indoor: true, dark: true, cave: D.cave, growth: null, amb: D.amb, lamp: D.lamp } : RM
       ? { ...base, dark: false, tint: new THREE.Color(hex(RM.floor)).multiplyScalar(RM.dim || 1).getHex(), ground: rm(RM.floor), ruin: rm(RM.floor), side: rm('stone'), wall: rm(RM.bare ? 'stone' : 'plaster'), wallTint: new THREE.Color(hex(RM.bare ? 'stone' : 'plaster')).multiplyScalar((RM.bare && RM.dim) || .78).getHex(), growth: null, span: RM.span || 1 } : base;
     const cover = D || RM ? null : COVER[town ? 'town' : b.environment] || null;
     const ice = b.place?.dungeonSet === 'cave_ice', pale = ice || (!!D && new THREE.Color(D.wallTint).getHSL({}).l > .8);
@@ -259,9 +259,10 @@ export async function mountBoard3d(host, opts = {}) {
       const strokes = (arr, w, off, color, opacity) => { const qs = []; for (let k = 0; k < arr.length; k += 6) { const [ax, ay, az, bx, by] = arr.slice(k, k + 5), vx = bx === ax, len = vx ? Math.abs(by - ay) : Math.abs(bx - ax);
           const q = new THREE.PlaneGeometry(vx ? w : len, vx ? len : w); q.translate((ax + bx) / 2 + (vx ? off : 0), (ay + by) / 2 + (vx ? 0 : off), az + .002); qs.push(q); }
         if (qs.length) { const m = new THREE.Mesh(mergeGeometries(qs), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false })); m.renderOrder = 2; g.add(m); } };
-      if (seam.length) { strokes(seam, .028, 0, 0x000000, look.snow ? .16 : .26); strokes(seam, .014, .022, 0xffffff, look.dark || D?.dark ? .16 : .12); } if (drop.length) lines(drop, 0x0a0806, .5);
+      if (seam.length) { const paved = town || D?.station || b.environment === 'spaceship'; strokes(seam, paved ? .036 : .028, 0, 0x000000, look.snow ? .2 : paved ? .5 : .28); strokes(seam, .016, .024, 0xffffff, paved ? .22 : look.dark || D?.dark ? .18 : .13); } if (drop.length) lines(drop, 0x0a0806, .5);
       // a lit lip along every raised edge: seen steeply, a step's face is a sliver, and the lip is what says "this is higher"
-      if (rim.length) { if (look.snow || pale) strokes(rim, .06, 0, 0x1e3a66, .5); else strokes(rim, .035, 0, 0xfff2dc, look.dark || D?.dark ? .22 : .3); } }   // (on snow, ice and white deck a lit lip is lost: there the edge is a dark blue line)
+      if (rim.length) { const sandy = ['water', 'desert'].includes(b.environment), white = look.snow || pale || D?.station || ['modern', 'space', 'eastern'].includes(townKit);
+        if (white) strokes(rim, .06, 0, 0x1e3a66, .55); else if (sandy) strokes(rim, .05, 0, 0x5a3414, .5); else strokes(rim, .045, 0, 0xfff2dc, look.dark || D?.dark ? .38 : .5); } }   // (on snow, ice and white deck a lit lip is lost: there the edge is a dark blue line)
     if (sides.length) { const m = new THREE.Mesh(mergeGeometries(sides), mat(look.side(), { color: new THREE.Color(look.sideTint || 0xece0d4).multiplyScalar(look.indoor || D ? (look.dark || D?.dark ? .7 : .88) : .74), vertexColors: true,   // faces darker than tops, so a step reads as height
  emissive: 0x2a2620 })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
     // water: one sheet over the wet cells, a little under the ground; lava glows
@@ -313,7 +314,9 @@ export async function mountBoard3d(host, opts = {}) {
       const l = new THREE.PointLight(color, power * (look.indoor ? 1.7 : 1.2), dist * 1.3, 1.6); l.position.set(lx, ly, lz); p.children[0]?.add(l); l.userData.base = l.intensity; lamps.push(l); };
     const fireLight = (p, o) => { let f = null; o.traverse((m) => { if (!f && m.isSprite) f = m; }); if (f) lampOf(p, [f.position.x, f.position.y + .1, f.position.z + .15, 1.3, 3.2, 0xff9a48]); };
     // a dungeon set's own prop in a slot, or a named model, stood on the cell; false when there is none
-    const setProp = (c, slots, r, s = .8) => { const slot = slots[Math.floor(r(80) * slots.length)];
+    const slabM = D?.cave && rockM.clone(); if (slabM) slabM.color = new THREE.Color(D.lava ? 0xb09088 : 0xc8bcae);
+    const slabs = (c, r) => { const o = new THREE.Group(); for (const [k, [x, z, w, d]] of [[0, 0, .82, .6], [-.1, -.04, .6, .46], [.16, .02, .36, .34]].entries()) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.5, .54, .15, 6), slabM); m.scale.set(w, 1, d); m.position.set(x, .08 + k * .14, z); m.rotation.set((r(60 + k) - .5) * .12, r(63 + k) * 3, (r(66 + k) - .5) * .12); o.add(m); } stand(o, c); return true; };
+    const setProp = (c, slots, r, s = .8) => { const slot = slots[Math.floor(r(80) * slots.length)]; if (slot === 'slabs') return slabs(c, r);
       const builders = typeof slot === 'string' ? SET_BOARD_PROPS[b.place.dungeonSet] : SET_PROPS[b.place.dungeonSet];
       if (!builders?.[slot]) return false; const o = new THREE.Group(); let k = 0; const fp = builders[slot](o, () => r(200 + ++k), { look: D, x: c.x, y: c.y }) || {};
       o.rotation.y = Math.floor(r(81) * 4) * Math.PI / 2;
@@ -362,7 +365,7 @@ export async function mountBoard3d(host, opts = {}) {
       const [type, s] = list[Math.floor(r(82) * list.length)], fn = RK.build[type]; if (!fn) { const o = build(type, 1); if (!o) return false; const p = stand(dress(o), c, s); fireLight(p, o); return true; }
       const random = Math.random; let k = 300, o; Math.random = () => r(++k); try { o = fn(1, 1, { forms: false, p: {} }); } finally { Math.random = random; } if (!o) return false;
       o.traverse((m) => { const q = m.isMesh && m.material; if (!q?.color || q.emissive?.getHex() && q.emissiveIntensity > 0) return; const { h, s: sat, l } = q.color.getHSL({}), red = sat > .5 && (h < .04 || h > .96); if (q.map || (l < .6 && l > .05 && !red)) return;
-        if (!dimmed.has(q)) { const d = q.clone(); if (l >= .6) d.color.multiplyScalar(.55); else if (red) d.color.set(0x6e2a20); else d.color.lerp(new THREE.Color(0x6a6460), .3); dimmed.set(q, d); } m.material = dimmed.get(q); });
+        if (!dimmed.has(q)) { const d = q.clone(); if (l >= .6) d.color.multiplyScalar(.55); else if (red) d.color.set(0x7e3628); else d.color.lerp(new THREE.Color(0x8a8890), kitName === 'cyber' ? .6 : .35); dimmed.set(q, d); } m.material = dimmed.get(q); });
       o.rotation.y = [0, 0, Math.PI / 2, -Math.PI / 2][Math.floor(r(84) * 4)] + (r(85) - .5) * .12;
       { const hi = new THREE.Box3().setFromObject(o).max.y * s; if (hi > .8) o.scale.y *= .8 / hi; }   // no taller than the walls, so it never hides the square behind
       stand(o, c, s); return true; };
@@ -376,11 +379,11 @@ export async function mountBoard3d(host, opts = {}) {
     const TK = townKit && {
       modern: { walls: ['modern/paint_cream', 'modern/paint_white', 'modern/siding_yellow', 'modern/siding_blue'], roof: 'modern/felt', flat: true, lit: 0xffd89a },
       cyber: { walls: ['cyber/concrete', 'cyber/panel', 'cyber/concrete_mauve', 'cyber/panel_light'], roof: 'cyber/felt', flat: true, lit: 0x60e8ff, neon: true },
-      space: { walls: ['space/panel_white', 'space/panel_blue', 'space/panel_lilac', 'space/panel_steel'], roof: 'space/panel', flat: true, lit: 0xc8ecff },
-      scrap: { walls: ['scrap/corrugated_grey', 'scrap/corrugated_rust', 'scrap/corrugated_blue', 'scrap/concrete'], roof: 'scrap/corrugated', pitch: .22, lit: 0xffa850 },
+      space: { walls: ['space/panel_white', 'space/panel_blue', 'space/panel_lilac', 'space/panel_steel'], roof: 'space/panel', roofTint: 0x5c6c84, flat: true, lit: 0xc8ecff },
+      scrap: { walls: ['scrap/corrugated_grey', 'scrap/corrugated_rust', 'scrap/corrugated_blue', 'scrap/concrete'], roof: 'scrap/corrugated', roofs: ['scrap/corrugated', 'scrap/corrugated_rust', 'scrap/corrugated_blue'], pitch: .22, lit: 0xffa850 },
       eastern: { walls: ['eastern/paint_cream', 'eastern/paint_ochre', 'eastern/paint_cream', 'eastern/brick_grey'], roof: 'eastern/tile_dark', roofs: ['eastern/tile_dark', 'eastern/tile_brown', 'eastern/tile_slate'], pitch: .5, lit: 0xff9a60, beams: true },
     }[townKit];
-    const tkWalls = TK && kitM(TK.walls), tkRoofs = TK && kitM(TK.roofs || [TK.roof]), tkRoof = TK && tkRoofs[0], tkLit = TK && new THREE.MeshStandardMaterial({ color: 0x20262e, emissive: TK.lit, emissiveIntensity: .7 });
+    const tkWalls = TK && kitM(TK.walls), tkRoofs = TK && kitM(TK.roofs || [TK.roof]), tkRoof = TK && tkRoofs[0], tkTop = TK?.roofTint && new THREE.MeshStandardMaterial({ map: tkRoof.map, color: TK.roofTint, roughness: .9 }), tkLit = TK && new THREE.MeshStandardMaterial({ color: 0x20262e, emissive: TK.lit, emissiveIntensity: .7 });
     const NEON = ['cyber_neon_pink', 'cyber_neon_cyan', 'cyber_neon_amber', 'cyber_neon_green', 'cyber_neon_violet'].map((n) => new THREE.MeshStandardMaterial({ map: owTex(n), emissiveMap: owTex(n), emissive: 0xffffff, emissiveIntensity: 1.4 }));
     const NEONHUE = [0xff40c0, 0x40e8ff, 0xffb040, 0x60ff80, 0xa060ff]; let neonLit = 0;
     const NEONC = [0xff40c0, 0x40e8ff].map((c) => new THREE.MeshBasicMaterial({ color: c }));
@@ -401,7 +404,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       if (TK?.neon && r(97) < .7) { const ni = Math.floor(r(98) * NEON.length), n = new THREE.Mesh(new THREE.PlaneGeometry(.8, .38), NEON[ni]); n.position.set((r(99) - .5) * .3, h * .45 + .05, .5); o.add(n);
         if (neonLit < 6 && c.y >= -1) { neonLit++; const nl = new THREE.PointLight(NEONHUE[ni], 2.2, 2.6, 1.6); nl.position.set(n.position.x, h * .3, 1); o.add(nl); } }   // a few signs spill their colour on the street
       if (TK?.flat) {   // a flat roof: a slab with a parapet lip
-        const slab = new THREE.Mesh(new THREE.BoxGeometry(1.02, .06, .98), tkRoof); slab.position.y = h + .03; o.add(slab);
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(1.02, .06, .98), low && tkTop || tkRoof); slab.position.y = h + .03; o.add(slab);
         const par = new THREE.Mesh(new THREE.BoxGeometry(1.02, .08, .05), body.material); par.position.set(0, h + .08, .47); o.add(par);
         if (r(92) < .35) { const unit = new THREE.Mesh(new THREE.BoxGeometry(.22, .14, .2), new THREE.MeshStandardMaterial({ color: 0x8a8e94, roughness: .5, metalness: .3 })); unit.position.set((r(89) - .5) * .5, h + .13, -.15); o.add(unit); }
         stand(o, c); return; }
@@ -434,14 +437,14 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       modern: { heavy: [(o, r) => car(o, [0x9a3030, 0x34507a, 0xd8d8d0, 0xd0a838, 0x3a4a3a][Math.floor(r(1) * 5)], r), (o) => { box(o, .8, .42, .46, SM(0x3a6a4a)); box(o, .82, .04, .48, SM(0x2a4a34), 0, .44); },
           (o) => { for (const x of [-.3, .3]) { box(o, .42, .3, .18, SM(0x8a867c, { roughness: .95 }), x * .85, .15, (x > 0 ? .1 : -.1)); box(o, .425, .1, .185, SM(0xd8641e), x * .85, .2, (x > 0 ? .1 : -.1)); } }],
         light: [(o, r) => { for (const x of [-.18, .18]) cyl(o, .13, .34, SM(r(x) < .5 ? 0x2a5a8a : 0x4a4a4e), x, .17); }, () => build('bench'), () => build('planter')] },
-      cyber: { heavy: [(o, r) => { car(o, [0x24242e, 0x3a2a4a, 0x2a3a48][Math.floor(r(1) * 3)], r); box(o, .78, .015, .4, SM(0x000000, { emissive: r(2) < .5 ? 0xff40c0 : 0x40e8ff, emissiveIntensity: 2 }), 0, .05); },
-          (o) => { box(o, .8, .42, .46, SM(0x3a3640)); box(o, .5, .1, .02, SM(0x000000, { emissive: 0xff8a20, emissiveIntensity: 1.6 }), 0, .3, .235); }],
-        light: [(o, r) => { box(o, .42, .62, .3, SM(0x2a2a34)); box(o, .34, .46, .02, SM(0x000000, { emissive: r(3) < .5 ? 0x40e8ff : 0xff50d0, emissiveIntensity: 1.5 }), 0, .36, .16); },
-          (o, r) => { for (const x of [-.18, .18]) cyl(o, .12, .32, SM(0x34343c), x, .16); cyl(o, .02, .3, SM(0x000000, { emissive: 0x40ff90, emissiveIntensity: 1.4 }), r(4) < .5 ? -.18 : .18, .15, .12); }] },
-      space: { heavy: [(o) => { const m = new THREE.MeshStandardMaterial({ map: extTex('space/panel_steel'), roughness: .5, metalness: .3 }); box(o, .82, .46, .6, m); box(o, .84, .03, .62, SM(0xe0a030), 0, .3); },
-          (o) => { box(o, .86, .3, .5, SM(0xd0d4da, { metalness: .3 })); box(o, .3, .06, .02, SM(0x000000, { emissive: 0x60d0ff, emissiveIntensity: 1.6 }), .2, .2, .26); }],
-        light: [(o) => { for (const x of [-.2, .2]) cyl(o, .14, .4, SM(0xe8e8ec, { metalness: .2 }), x, .2); box(o, .5, .03, .03, SM(0xe0a030), 0, .3, .14); }] },
-      scrap: { heavy: [(o, r) => car(o, [0x7a4a2a, 0x6a5a48, 0x5a3a2a][Math.floor(r(1) * 3)], r, true), (o) => { box(o, .84, .36, .3, SM(0x8a6a4a, { roughness: 1 }), 0, .18, -.1); box(o, .3, .5, .1, SM(0x6a6460), .25, .25, .08); }],
+      cyber: { heavy: [(o, r) => { car(o, [0x8a8a9a, 0xa8508a, 0x3a8a9a][Math.floor(r(1) * 3)], r); box(o, .78, .015, .4, SM(0x000000, { emissive: r(2) < .5 ? 0xff40c0 : 0x40e8ff, emissiveIntensity: 2 }), 0, .05); },
+          (o) => { box(o, .8, .42, .46, SM(0x7a7688)); box(o, .5, .1, .02, SM(0x000000, { emissive: 0xff8a20, emissiveIntensity: 1.6 }), 0, .3, .235); }],
+        light: [(o, r) => { box(o, .42, .62, .3, SM(0x6a6a7a)); box(o, .34, .46, .02, SM(0x000000, { emissive: r(3) < .5 ? 0x40e8ff : 0xff50d0, emissiveIntensity: 1.5 }), 0, .36, .16); },
+          (o, r) => { for (const x of [-.18, .18]) cyl(o, .12, .32, SM(0x8a7a3a), x, .16); cyl(o, .02, .3, SM(0x000000, { emissive: 0x40ff90, emissiveIntensity: 1.4 }), r(4) < .5 ? -.18 : .18, .15, .12); }] },
+      space: { heavy: [(o) => { const m = new THREE.MeshStandardMaterial({ map: extTex('space/panel_steel'), color: 0x5a6880, roughness: .5, metalness: .2 }); box(o, .82, .46, .6, m); box(o, .84, .06, .62, SM(0xe0902a), 0, .32); },
+          (o) => { box(o, .86, .3, .5, SM(0x3e6a8e, { metalness: .2 })); box(o, .7, .04, .36, SM(0x24384c), 0, .32); box(o, .3, .06, .02, SM(0x000000, { emissive: 0x60d0ff, emissiveIntensity: 1.6 }), .2, .2, .26); }],
+        light: [(o) => { for (const x of [-.2, .2]) cyl(o, .14, .4, SM(0xc8662a, { metalness: .1 }), x, .2); box(o, .5, .03, .03, SM(0xe0a030), 0, .3, .14); }] },
+      scrap: { heavy: [(o, r) => car(o, [0xa8742a, 0x3e6468, 0x8a2e20][Math.floor(r(1) * 3)], r, true), (o) => { box(o, .84, .36, .3, SM(0x8a6a4a, { roughness: 1 }), 0, .18, -.1); box(o, .3, .5, .1, SM(0x6a6460), .25, .25, .08); }],
         light: [(o) => { for (const [x, z] of [[-.15, 0], [.15, .05], [0, -.1]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(.13, .05, 6, 12), tyreM); t.rotation.x = Math.PI / 2; t.position.set(x, .05, z); o.add(t); }
             const t2 = new THREE.Mesh(new THREE.TorusGeometry(.13, .05, 6, 12), tyreM); t2.rotation.x = Math.PI / 2; t2.position.set(-.05, .15, -.02); o.add(t2); },
           (o) => { cyl(o, .16, .36, SM(0x7a4a28, { roughness: 1 }), 0, .18); flame(o, 0, .42, 0, .5); }] },
@@ -480,11 +483,16 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         if (r(17 + i) < .6) for (let k = 0; k < 2; k++) { const rb = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .3, 4), rebarM); rb.position.set(x + (k - .5) * .14, h + .12, (r(20 + i + k) - .5) * .6); rb.rotation.z = (r(23 + i + k) - .5) * .7; o.add(rb); } }
       const grime = new THREE.Mesh(new THREE.BoxGeometry(1.015, .16, 1.015), grimeM); grime.position.y = .08; o.add(grime);
       stand(o, c); return true; };
+    // the crystal cave's rocks bear its crystals, and light it
+    const gems = b.place?.dungeonSet === 'cave_crystal' && [0xb070ff, 0x40e8d0].map((c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .55, roughness: .3, flatShading: true }));
+    const gemsOn = (o, c, rad) => { if (!gems || hash(c.x, c.y, 900) > .55) return; const hi = new THREE.Box3().setFromObject(o).max.y, k = hash(c.x, c.y, 901) < .5 ? 0 : 1;
+      for (let i = 0; i < 5; i++) { const h = (i ? .2 : .46) + hash(c.x, c.y, 910 + i) * .16, a = i * 1.57 + hash(c.x, c.y, 920), d = i ? rad * .24 : 0, m = new THREE.Mesh(new THREE.CylinderGeometry(0, .05 + h * .1, h, 5), gems[k]);   // one tall spike, smaller ones leaning a little away round its foot
+        m.position.set(Math.cos(a) * d, hi - rad * .3 + h / 2, Math.sin(a) * d); m.rotation.set(i ? Math.sin(a) * .28 : 0, 0, i ? -Math.cos(a) * .28 : 0); o.add(m); } };
     // snow lying on a rock's head
     const snowM = look.snow && SM(0xf4f6fc, { roughness: 1, flatShading: true }), snowOn = (o, rad, tall) => { if (!snowM) return; const hi = new THREE.Box3().setFromObject(o).max.y, m = new THREE.Mesh(new THREE.IcosahedronGeometry(rad * .56, 1), snowM); m.scale.set(1, .34, .86); m.rotation.y = hi * 40; m.position.set(Math.sin(hi * 90) * rad * .16, hi - rad * .16, -rad * .1); o.add(m); };
     for (const c0 of b.cells) { const c = offMap(c0); if (!c) continue; const r = (k) => hash(c.x, c.y, k), rnd = (() => { let k = 0; return () => r(++k); })();
       const wallish = c.terrain === 'wall' || (c.solid && c.terrain !== 'mountain' && c.terrain !== 'water');
-      if (c.terrain === 'rock') { const o = new THREE.Group(); lump(.5, rockM, o, 0, .25, 0, rnd, 1.35); lump(.26, rockM, o, .3 * (r(1) < .5 ? 1 : -1), .12, .28, rnd, 1); snowOn(o, .5, 1.35); stand(o, c); continue; }
+      if (c.terrain === 'rock') { const o = new THREE.Group(); lump(.5, rockM, o, 0, .25, 0, rnd, 1.35); lump(.26, rockM, o, .3 * (r(1) < .5 ? 1 : -1), .12, .28, rnd, 1); snowOn(o, .5, 1.35); gemsOn(o, c, .5); stand(o, c); continue; }
       // inside a dungeon or a building, or in town: the place's own furniture and fittings as the cover
       const SC = D && SET_COVER[b.place.dungeonSet];
       if (SC && c.terrain === 'forest' && setProp(c, SC.light, r)) continue;
@@ -506,7 +514,8 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
           const spots = [[-.22, .2], [.22, .22], [0, .26], [-.25, -.04], [.25, -.02]], n = 3 + Math.floor(r(1) * 2);   // kept in: a canopy spilling onto the next square hid it
           for (let i = 0; i < n; i++) { const [dx, dy] = spots[(i + Math.floor(r(2) * 5)) % 5], t = build('tree', Math.floor(r(10 + i) * 9)); if (!t) continue;
             if (look.snow) t.traverse((m) => { if (m.isMesh && m.material?.color) { m.material = m.material.clone(); m.material.color.lerp(new THREE.Color(0xf0f4ff), .62); } });
-            if (b.environment === 'swamp') t.traverse((m) => { if (m.isMesh && m.material?.color) { m.material = m.material.clone(); m.material.color.multiply(new THREE.Color(0x8a9070)); } });
+            if (b.environment === 'swamp') t.traverse((m) => { if (m.isMesh && m.material?.color) { m.material = m.material.clone(); m.material.color.multiply(new THREE.Color(0xb8c090)).multiplyScalar(1.7); } });
+            if (b.environment === 'forest') t.traverse((m) => { if (m.isMesh && m.material?.color) { m.material = m.material.clone(); m.material.color.multiplyScalar(1.7); } });   // (lighter than the wood round the board, and than its own shadow)
             t.rotation.y = r(20 + i) * 6.28; const p = stand(t, c, .2 + r(30 + i) * .07); p.position.x += dx + (r(40 + i) - .5) * .08; p.position.y += dy + (r(50 + i) - .5) * .06; }
           const tf = build('tufts', 10, .9, .9, Math.floor(r(9) * 99)); if (tf) stand(tf, c);
         }
@@ -521,7 +530,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
             if (look.growth !== 'dead' || r(80 + k) < .4) for (let t = 0; t < 3; t++) { const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(.06 * sc, 0), leaf); lf.position.set(bx + (r(90 + t) - .5) * .14, .2 * sc + r(95 + t) * .06, bz + (r(98 + t) - .5) * .12); o.add(lf); } }
           stand(o, c); }
       } else if (c.terrain === 'mountain') {
-        const o = new THREE.Group(); lump(.34, rockM, o, (r(1) - .5) * .2, .18, (r(2) - .5) * .2, rnd, c.solid ? 1.6 : .9); if (c.solid) snowOn(o, .34, 1.6); if (!c.solid) lump(.16, rockM, o, .25, .05, .2, rnd, .8); stand(o, c);
+        const o = new THREE.Group(); lump(.34, rockM, o, (r(1) - .5) * .2, .18, (r(2) - .5) * .2, rnd, c.solid ? 1.6 : .9); if (c.solid) { snowOn(o, .34, 1.6); gemsOn(o, c, .34); } if (!c.solid) lump(.16, rockM, o, .25, .05, .2, rnd, .8); stand(o, c);
       } else if ((D?.cave || b.environment === 'cave') && wallish) {
         const o = new THREE.Group(); lump(.52, rockM, o, 0, .3, 0, rnd, 1.4); stand(o, c);
       } else if (wallish) {
@@ -596,13 +605,23 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         if (sides) for (let y = 0; y < H; y += step) for (const x of [-1, -2, W, W + 1]) { const c = out(x + (jit ? (x < 0 ? -1 : 1) * j(x, y, 3) * .3 : 0), y + (j(x, y, 4) - .5) * .8); c.ix = x; c.iy = y; fn(c, x * 13 + y * 3); } };
       const indoor = !!D || look.indoor;
       if (town) ring((c, k) => { if (c.iy === -2 || c.ix === -2 || c.ix === W + 1 || hash(c.x, c.y, 5) < .55) house(c, (q) => hash(c.x, c.y, q + k)); }, 1);
-      else if (D?.cave || b.environment === 'cave') ring((c) => { const o = new THREE.Group(), rr = (() => { let k = 0; return () => hash(c.x, c.y, ++k); })(); lump(.55, ringRockM, o, 0, .5, 0, rr, 2.6 + hash(c.x, c.y, 9)); stand(o, c); });
+      else if (D?.cave || b.environment === 'cave') ring((c) => { const o = new THREE.Group(), rr = (() => { let k = 0; return () => hash(c.x, c.y, ++k); })(); lump(.55, ringRockM, o, 0, .5, 0, rr, 2.6 + hash(c.x, c.y, 9)); gemsOn(o, c, .55); stand(o, c); });
       else if (indoor) { const wh = 2.4, back = new THREE.Mesh(new THREE.BoxGeometry(W + 2, wh, 1), wallM); const sideW = (sx) => new THREE.Mesh(new THREE.BoxGeometry(1, wh * .6, H + 1), wallM);
         for (const [m, x, y, h] of [[back, 0, H / 2 + .5, wh], [sideW(-1), -W / 2 - .5, .5 - .5, wh * .6], [sideW(1), W / 2 + .5, 0, wh * .6]]) {
           const uvq = m.geometry.attributes.uv; for (let k = 0; k < uvq.count; k++) uvq.setXY(k, uvq.getX(k) * (W + 2) / (RM ? 1 : 2), uvq.getY(k) * h / (RM ? 1 : 2));
-          const w = new THREE.Group(); w.rotation.x = Math.PI / 2; w.position.set(x, y, BASE); m.position.y = h / 2; w.add(m); m.castShadow = m.receiveShadow = true;
+          const w = new THREE.Group(); w.rotation.x = Math.PI / 2; w.position.set(x, y, BASE); m.position.y = h / 2; w.add(m); m.receiveShadow = true; m.castShadow = x < 0;   // (the others' shadows fall outside the room, a black patch on nothing)
           { const cap = new THREE.Mesh(new THREE.BoxGeometry(m.geometry.parameters.width + .02, .08, m.geometry.parameters.depth + .02), topM); cap.position.y = h + .04; w.add(cap); }
           g.add(w); } }
+      else if (b.environment === 'water') { // the shore: sand for a step or so past the board, then open water that darkens away
+        const line = (off) => { const pts = [], N = 72; for (let k = 0; k < N; k++) { const a = k / N * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), q = Math.max(Math.abs(ca) / (W / 2 + 1.35), Math.abs(sa) / (H / 2 + 1.35)), w = off + Math.sin(a * 5 + W) * .16 + Math.sin(a * 11 + H) * .09; pts.push(new THREE.Vector2(ca / q + ca * w, sa / q + sa * w)); } return pts; };
+        const ringOf = (outer, inner, z, m) => { const sh = new THREE.Shape(outer); sh.holes.push(new THREE.Path(inner)); const sg = new THREE.ShapeGeometry(sh), sp = sg.attributes.position, suv = sg.attributes.uv, sc = new Float32Array(sp.count * 3);
+          for (let k = 0; k < sp.count; k++) { const x = sp.getX(k), y = sp.getY(k), far = Math.max(Math.abs(x) - W / 2, Math.abs(y) - H / 2); suv.setXY(k, x / 2, y / 2); sc[k * 3] = sc[k * 3 + 1] = sc[k * 3 + 2] = far > 4 ? .12 : 1; }
+          sg.setAttribute('color', new THREE.BufferAttribute(sc, 3)); const me = new THREE.Mesh(sg, m); me.position.z = z; me.receiveShadow = true; g.add(me); return me; };
+        const rect = [new THREE.Vector2(X0, Y0), new THREE.Vector2(X1, Y0), new THREE.Vector2(X1, Y1), new THREE.Vector2(X0, Y1)];
+        ringOf(rect, line(0), .012, new THREE.MeshStandardMaterial({ map: tex('m/water'), color: new THREE.Color(look.water).multiplyScalar(1.6), roughness: .95, vertexColors: true }));
+        ringOf(line(.45), line(0), .016, new THREE.MeshBasicMaterial({ color: 0x8ad0d0, transparent: true, opacity: .22, depthWrite: false }));
+        ringOf(line(.09), line(-.02), .02, new THREE.MeshBasicMaterial({ color: 0xf4fbff, transparent: true, opacity: .6, depthWrite: false }));
+        ring((c) => { if (hash(c.x, c.y, 3) < .2 && (c.iy === -2 || c.ix === -2 || c.ix === W + 1)) { const o = new THREE.Group(), rr = (() => { let k = 0; return () => hash(c.x, c.y, ++k); })(); lump(.28, ringRockM, o, 0, .12, 0, rr, .8); stand(o, c); } }); }
       else if (b.environment === 'mountains' || b.environment === 'volcanic') ring((c) => { const h = hash(c.x, c.y, 3); if (h < .6) { const o = new THREE.Group(), rr = (() => { let k = 0; return () => hash(c.x, c.y, ++k); })();
           const far = c.iy === -2 || c.ix === -2 || c.ix === W + 1; lump(far ? .6 : .26, ringRockM, o, 0, far ? .5 : .15, 0, rr, far ? 2.2 + h * 1.6 : .6 + h * .4); stand(o, c); }
         else if (h < .75 && b.environment === 'mountains' && (c.iy === -2 || c.ix === -2 || c.ix === W + 1)) { const t = build('tree', Math.floor(hash(c.x, c.y, 4) * 9)); if (t) stand(t, c, .7 + hash(c.x, c.y, 6) * .4); } });
@@ -610,7 +629,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         ring((c, k) => { const h = hash(c.x, c.y, 3), edge = c.iy === -1 || c.ix === -1 || c.ix === W;
           if (b.environment === 'ruins' && h < .3 && !edge) { const hh = .4 + hash(c.x, c.y, 9) * 1.1, m = new THREE.Mesh(new THREE.BoxGeometry(.9, hh, .35), wallM); m.position.y = hh / 2; const o = new THREE.Group(); o.add(m); o.rotation.y = hash(c.x, c.y, 10) < .5 ? 0 : Math.PI / 2; stand(o, c); return; }
           if (edge) { if (h < .5) { const tf = build('tufts', 10, .8, .8, Math.floor(h * 99)); if (tf) stand(tf, c); } return; }   // a canopy here would hang over the board's edge squares
-          if (h < .82) { const t = build('tree', Math.floor(hash(c.x, c.y, 4) * 9)); if (!t) return;
+          if (h < (b.environment === 'plains' ? .3 : .82)) { const t = build('tree', Math.floor(hash(c.x, c.y, 4) * 9)); if (!t) return;
             const tintT = (tt) => { if (tint) tt.traverse((m) => { if (!m.isMesh || !m.material) return; const n = m.material.map?.__name || ''; m.material = m.material.clone();   // snow on the leaves, a swamp's sickly green
               if (look.snow && /leaves|leafcard/.test(n) && !/snow/.test(n)) { const sn = tex((n.startsWith('m/') ? '' : 'm/') + n.replace(/(_autumn|_gold)?$/, '_snow')); m.material.map = sn; }
               else if (!look.snow) { const hsl = {}; m.material.color.getHSL(hsl); if (/leaves|leafcard/.test(n) || (hsl.h > .15 && hsl.h < .45)) m.material.color.lerp(new THREE.Color(tint), .45); } }); }; tintT(t);
@@ -628,10 +647,14 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         const o = build(name, Math.floor(hash(x, y, 79) * 9)); if (!o) continue; dress(o); o.rotation.y = hash(x, y, 80) * 6.28; const p = stand(o, { x, y, height: 0, terrain: 'plains' }, .85); fireLight(p, o); } }
     // ---------- cover marks: a small pip in the far corner of each covering square (in the near one a wall in front had them on its top) (one for light, two for heavy), drawn
     // over everything so a prop of any kind reads as the cover it is
-    { const pipM = new THREE.MeshBasicMaterial({ color: 0xf4ecd8, transparent: true, opacity: .85, depthTest: false }), rimM = new THREE.MeshBasicMaterial({ color: 0x14100c, transparent: true, opacity: .7, depthTest: false });
-      const pipG = new THREE.CircleGeometry(.05, 4), rimG = new THREE.CircleGeometry(.075, 4), pips = [], rims = [];
+    { const pipM = new THREE.MeshBasicMaterial({ color: 0xfff6e0, transparent: true, opacity: .95, depthTest: false }), rimM = new THREE.MeshBasicMaterial({ color: 0x14100c, transparent: true, opacity: .7, depthTest: false });
+      const pipG = new THREE.CircleGeometry(.066, 4), plate = (w, h, q) => { const sh = new THREE.Shape(); sh.moveTo(-w + q, -h); sh.lineTo(w - q, -h); sh.quadraticCurveTo(w, -h, w, -h + q); sh.lineTo(w, h - q); sh.quadraticCurveTo(w, h, w - q, h); sh.lineTo(-w + q, h); sh.quadraticCurveTo(-w, h, -w, h - q); sh.lineTo(-w, -h + q); sh.quadraticCurveTo(-w, -h, -w + q, -h); return new THREE.ShapeGeometry(sh, 4); };
+      const plates = [null, plate(.1, .1, .05), plate(.18, .1, .05)], pips = [], rims = [], ghosts = [];
       for (const c of b.cells) { if (c.outside || c.solid) continue; const n = c.terrain === 'forest' ? 1 : c.terrain === 'ruin' ? 2 : 0; if (!n) continue;
-        for (let i = 0; i < n; i++) { const x = cx(c.x) - .38 + i * .15, y = cy(c.y) + .38, z = top(c) + .03; pips.push(pipG.clone().translate(x, y, z + .001)); rims.push(rimG.clone().translate(x, y, z)); } }
+        const px = cx(c.x) - .36, y = cy(c.y) + .36, z = top(c) + .03; rims.push(plates[n].clone().translate(px + (n - 1) * .08, y, z));
+        for (let i = 0; i < n; i++) pips.push(pipG.clone().translate(px + i * .16, y, z + .001));
+        const f = C(c.x, c.y + 1), fm = f && offMap(f); if (fm && (town ? f.solid : isWall(f)) && top(f) >= top(c)) for (const [dx, dy, w, h] of [[0, .48, .98, .025], [0, -.48, .98, .025], [.48, 0, .025, .98], [-.48, 0, .025, .98]]) ghosts.push(new THREE.PlaneGeometry(w, h).translate(cx(c.x) + dx, cy(c.y) + dy, z)); }
+      if (ghosts.length) { const gm = new THREE.Mesh(mergeGeometries(ghosts), new THREE.MeshBasicMaterial({ color: 0xf4ecd8, transparent: true, opacity: .38, depthTest: false })); gm.renderOrder = 4; g.add(gm); }   // a covering square a wall stands in front of: its outline shows through
       if (pips.length) { const rm = new THREE.Mesh(mergeGeometries(rims), rimM), pm = new THREE.Mesh(mergeGeometries(pips), pipM); rm.renderOrder = 5; pm.renderOrder = 6; g.add(rm); g.add(pm); } }
     // ---------- a mansion's rug down the middle of the floor, so a hall is a room and not a plank field
     if (RM?.rug) { for (const [w2, h2, z, color] of [[W * .5 + .16, H * .4 + .16, .006, RM.edge], [W * .5, H * .4, .008, RM.rug]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w2, h2), new THREE.MeshStandardMaterial({ color, roughness: 1, depthWrite: false })); m.position.z = z; m.renderOrder = z * 100; m.receiveShadow = true; g.add(m); } }
@@ -639,9 +662,9 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       const rug = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: rt, color: 0xd8c0b0, roughness: 1, depthWrite: false })); rug.position.set(0, 0, .008); rug.renderOrder = .8;   // no depth written: the square grid still shows on it
       rug.receiveShadow = true; g.add(rug);
       const border = new THREE.Mesh(new THREE.PlaneGeometry(W * .5 + .16, H * .4 + .16), new THREE.MeshStandardMaterial({ color: 0xb08a40, roughness: .9, depthWrite: false })); border.position.set(0, 0, .006); border.renderOrder = .6; g.add(border); }
-    // ---------- a cave's camp: a fire in a ring of stones on an open square or two, the warm light against the cave's cold
-    if ((D?.cave && !D.lava) || (!D && b.environment === 'cave')) { const open = b.cells.filter((c) => { const f = C(c.x, c.y + 1); return !c.outside && !c.solid && c.terrain === 'plains' && f && !f.outside && !f.solid && top(f) <= top(c); }); let n = 0;   // (nothing in front of it, or it burns on a boulder's head)
-      for (const c of open) { if (n >= 2 || hash(c.x, c.y, 700) > 2.2 / Math.max(1, open.length)) continue; n++; const o = new THREE.Group();
+    // ---------- a cave's camp: a fire in a ring of stones just off the board at each side (on a square it read as something in the way), the warm light against the cave's cold
+    if ((D?.cave && !D.lava) || (!D && b.environment === 'cave')) {
+      for (const [x, k] of [[-.95, 1], [W - .05, 2]]) { const c = { x, y: 1 + Math.floor(hash(k, H, 700) * Math.max(1, H - 3)), height: 0, terrain: 'plains' }; const o = new THREE.Group();
         for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28, st = new THREE.Mesh(new THREE.DodecahedronGeometry(.05, 0), rockM); st.position.set(Math.cos(a) * .17, .03, Math.sin(a) * .17); o.add(st); }
         for (let i = 0; i < 3; i++) { const lg = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .24, 5), SM(0x5a3a22)); lg.rotation.set(Math.PI / 2, 0, i * 1.05); lg.position.y = .04; o.add(lg); }
         flame(o, 0, .2, 0, 1.6); stand(o, c); const fl = new THREE.PointLight(0xff9040, 4, 4.5, 1.4); fl.position.set(cx(c.x), cy(c.y), top(c) + .6); fl.userData.base = 4; g.add(fl); lamps.push(fl); } }
@@ -708,7 +731,8 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     if (D) { hemi.color.set(D.amb[0]); hemi.groundColor.set(D.amb[1]); hemi.intensity = Math.max(2.6, D.amb[2] * 2.9); sun.color.set(new THREE.Color(D.lamp).lerp(new THREE.Color(0xffd8a8), .55)); sun.intensity = 3;
       hemi.color.lerp(new THREE.Color(0xb8bcc8), .35);   // a set's ambient leans to its hue, but not all the way: the key and fill carry the colour
       // a white set (a lab) is lit less, or its pale props and floor blow out to white under the bloom
-      if (b.place?.dungeonSet === 'dungeon_sewer' || b.place?.dungeonSet === 'dungeon_crypt') { hemi.intensity *= 1.35; }
+      if (b.place?.dungeonSet === 'dungeon_sewer' || b.place?.dungeonSet === 'dungeon_crypt') { hemi.intensity *= b.place.dungeonSet === 'dungeon_sewer' ? 1.9 : 1.35; }
+      if (b.place?.dungeonSet === 'cave_crystal') { hemi.intensity *= 1.5; sun.intensity *= 1.25; }
       if (D.cave) { hemi.intensity *= D.lava ? 1.5 : 1.25; sun.intensity *= 1.2; }   // a cave's rock is dark: lift it so the ground reads
       if (pale) { hemi.intensity *= ice ? .72 : .6; sun.intensity *= ice ? .72 : .6; lamps.forEach((l) => { l.intensity *= ice ? .12 : .45; l.userData.base = l.intensity; }); }
       // the set's own lamp light pooled over the middle of the board, and a glow off each run of lava or glowing water

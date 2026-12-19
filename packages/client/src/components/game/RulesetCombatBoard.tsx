@@ -61,7 +61,9 @@ import { ArtIcon } from "./ArtIcon";
 import {
   Board3dBackdrop,
   BOARD3D_LIFT,
+  BOARD3D_TOKEN,
   board3dFeet,
+  board3dFront,
   board3dPlane,
   board3dSeen,
   board3dStand,
@@ -569,6 +571,7 @@ export function RulesetCombatBoard({
   const board = useRef<HTMLDivElement>(null);
   const turn3d = useBoard3dTurn();
   const lift3d = (height: number) => `translateZ(calc(var(--cell, 0px) * ${(height * BOARD3D_LIFT).toFixed(3)}))`;
+  const tokenSize = view3d ? BOARD3D_TOKEN : 0.84;
   const ground3d = (cell: { terrain: string; height: number }) => (cell.terrain === "water" ? 0 : cell.height);
   const standing3d = (x: number, y: number) => {
     const cell = byKey.get(rulesetCellKey({ x, y }));
@@ -1010,6 +1013,8 @@ export function RulesetCombatBoard({
               if (!combatant || !cell.anchor) return null;
               const span = Math.max(1, combatant.span ?? 1);
               const [feetX, feetY] = view3d ? board3dFeet(turn3d, span) : [0, 0];
+              // Somebody right in front on the 3D board covers a bar at the token's foot: it goes to the top.
+              const behind = view3d && span === 1 && standing3d(...board3dFront(turn3d, cell.x, cell.y)) !== null;
               const key = rulesetCellKey(cell);
               const onTurn = combatant.id === view.actorId;
               const party = combatant.side === "party";
@@ -1065,7 +1070,7 @@ export function RulesetCombatBoard({
                   style={{
                     left: `${((cell.x + span / 2 + feetX) / grid.width) * 100}%`,
                     top: `${((cell.y + span / 2 + feetY) / grid.height) * 100}%`,
-                    width: `${(100 / grid.width) * 0.84 * span}%`,
+                    width: `${(100 / grid.width) * tokenSize * span}%`,
                     // Stood up off its square, facing the camera, its feet where it stands.
                     ...(view3d && {
                       transform: `translate(-50%, -100%) ${lift3d(span > 1 ? ground3d(cell) : board3dSeen(turn3d, cell.x, cell.y, ground3d(cell), standing3d))} ${board3dStand(turn3d)}`,
@@ -1087,7 +1092,7 @@ export function RulesetCombatBoard({
                     }}
                   >
                     {creature ? (
-                      // The token is 0.84 of a cell: its art is drawn at the creature's own size, on the cell.
+                      // The token is smaller than its cell: its art is drawn at the creature's own size, on the cell.
                       <CreatureArtFigure
                         pack={creature.pack}
                         creature={creature.creature}
@@ -1095,7 +1100,7 @@ export function RulesetCombatBoard({
                         variant={creatureArtVariant(creature.creature, view.ruleset.id, combatant.id)}
                         facing={facings.get(combatant.id) ?? "down"}
                         flying={combatant.flying}
-                        cellFraction={1 / 0.84}
+                        cellFraction={1 / tokenSize}
                         label={combatant.name}
                       />
                     ) : sprite.kind === "url" ? (
@@ -1179,7 +1184,13 @@ export function RulesetCombatBoard({
                       </span>
                     )}
                     {/* Thick enough to read at a glance, and never thinner than a sliver while any health is left. */}
-                    <div className="absolute -bottom-1.5 left-0 right-0 h-1.5 overflow-hidden rounded-full bg-black/75 ring-1 ring-black/60 sm:h-2">
+                    <div
+                      data-health-bar=""
+                      className={cn(
+                        "absolute left-0 right-0 h-1.5 overflow-hidden rounded-full bg-black/75 ring-1 ring-black/60 sm:h-2",
+                        behind ? "-top-1.5" : "-bottom-1.5",
+                      )}
+                    >
                       <div
                         className={cn("h-full transition-all duration-300", bar)}
                         style={{ width: `${percent > 0 ? Math.max(percent, 8) : 0}%` }}
