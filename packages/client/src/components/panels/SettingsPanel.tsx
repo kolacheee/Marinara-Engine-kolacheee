@@ -4038,7 +4038,7 @@ function AppearanceSettings({ group = "app" }: { group?: AppearanceGroup }) {
                 disabled={overhaulLayoutEnabled}
                 help={
                   overhaulLayoutEnabled
-                    ? "Off in the new layout: animating the accent restyles every element twice a second and freezes large pages."
+                    ? localizeUi("ui.panels.appearancesettings.offInTheNewLayoutAnimatingTheAccentRestyles")
                     : localizeUi("settings.controls.accentPulse.help")
                 }
               />
@@ -4062,7 +4062,7 @@ function AppearanceSettings({ group = "app" }: { group?: AppearanceGroup }) {
                 switchClassName={appAccentRgbMode && !overhaulLayoutEnabled ? "mari-rgb-toggle-track" : undefined}
                 help={
                   overhaulLayoutEnabled
-                    ? "Off in the new layout: animating the accent restyles every element twice a second and freezes large pages."
+                    ? localizeUi("ui.panels.appearancesettings.offInTheNewLayoutAnimatingTheAccentRestyles")
                     : localizeUi("settings.controls.rainbowAccent.help")
                 }
               />

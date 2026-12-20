@@ -603,7 +603,7 @@ export function useRegexImport() {
         await importRegex.mutateAsync(normalized);
         imported += 1;
       }
-      if (imported) toast.success(`${localize("Imported")} ${imported}`);
+      if (imported) toast.success([localize("Imported"), imported].join(" "));
       else toast.error(localize("No valid regex scripts found in file."));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : localize("Failed to import regex scripts"));

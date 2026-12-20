@@ -13907,7 +13907,7 @@ function GameSurfaceComponent({
       </ChatSettingsSection>
       <ChatSettingsSection
         id="game-tools"
-        label="Game tools"
+        label={localizeUi("ui.game.gamesurfacecomponent.gameTools")}
         icon={<Gamepad2 size="0.875rem" />}
         style={{ order: -1248 }}
       >
@@ -13935,10 +13935,12 @@ function GameSurfaceComponent({
   const ovHeading = (
     <>
       <span>
-        Day {currentGameDay}
+        {localizeUi("ui.game.daytimeindicator.day")} {currentGameDay}
         {/* the time label carries its own "Day N, ": the heading says the day once */}
         {gameSnapshot?.time || metaTime
-          ? ` · ${String(gameSnapshot?.time ?? metaTime).replace(/^Day \d+,\s*/, "")}`
+          ? localizeUi("ui.characters.characterversionhistorypanel.value1", {
+              value1: String(gameSnapshot?.time ?? metaTime).replace(/^Day \d+,\s*/, ""),
+            })
           : ""}
       </span>
       {gameSnapshot?.location ? <b>{gameSnapshot.location}</b> : null}

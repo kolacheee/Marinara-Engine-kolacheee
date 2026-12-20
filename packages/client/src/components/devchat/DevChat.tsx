@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { captureFrame, captureState, sendNote, watchPage, type DevMark, type DevShot } from "./capture";
 import type { Overworld3dApi } from "../../lib/overworld3d/scene";
+import { useTranslation as useUiTranslation } from "react-i18next";
 
 watchPage();
 
@@ -38,6 +39,7 @@ declare global {
 }
 
 export default function DevChat() {
+  const { t: localizeUi } = useUiTranslation();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [shot, setShot] = useState<DevShot | null>(null);
   const [open, setOpen] = useState(false);
@@ -78,14 +80,14 @@ export default function DevChat() {
       setOpen(true);
     } catch (error) {
       console.error("[devchat] capture failed", error);
-      toast.error("Dev chat: the screenshot failed (note still possible)");
+      toast.error(localizeUi("ui.devchat.devchat.devChatTheScreenshotFailedNoteStillPossible"));
       setShot(null);
       setOpen(true);
     } finally {
       busyRef.current = false;
       setBusy(null);
     }
-  }, []);
+  }, [localizeUi]);
 
   const send = useCallback(async () => {
     if (busyRef.current || (!note.trim() && !shot)) return;
@@ -94,16 +96,20 @@ export default function DevChat() {
     try {
       const saved = await sendNote({ note: note.trim(), shot, marks });
       setSent((n) => n + 1);
-      toast.success(`Dev note saved: .devnotes/${saved.id}`);
+      toast.success(localizeUi("ui.devchat.devchat.devNoteSavedDevnotesValue1", { value1: saved.id }));
       close();
     } catch (error) {
       console.error("[devchat] send failed", error);
-      toast.error(`Dev note not saved: ${error instanceof Error ? error.message : String(error)}`);
+      toast.error(
+        localizeUi("ui.devchat.devchat.devNoteNotSavedValue1", {
+          value1: error instanceof Error ? error.message : String(error),
+        }),
+      );
     } finally {
       busyRef.current = false;
       setBusy(null);
     }
-  }, [close, marks, note, shot]);
+  }, [close, localizeUi, marks, note, shot]);
 
   // F1 anywhere (the browser's help page is held back); a second F1 while open takes a fresh frame
   useEffect(() => {
@@ -182,28 +188,36 @@ export default function DevChat() {
       {open && (
         <div
           role="dialog"
-          aria-label="Dev chat"
+          aria-label={localizeUi("ui.devchat.devchat.devChat")}
           className="fixed right-4 bottom-4 z-[2147483001] w-[22rem] rounded-xl border border-white/15 bg-neutral-900/95 p-3 text-sm text-neutral-100 shadow-2xl backdrop-blur"
         >
           <div className="mb-2 flex items-center justify-between">
-            <span className="font-semibold">Dev note</span>
-            <span className="text-xs text-neutral-400">{sent ? `${sent} saved this session · ` : ""}Esc closes</span>
+            <span className="font-semibold">{localizeUi("ui.devchat.devchat.devNote")}</span>
+            <span className="text-xs text-neutral-400">
+              {sent ? localizeUi("ui.devchat.devchat.value1SavedThisSession", { value1: sent }) : ""}
+              {localizeUi("ui.devchat.devchat.escCloses")}
+            </span>
           </div>
           {shot ? (
             <button
               type="button"
               className="group relative mb-2 block w-full overflow-hidden rounded-md border border-white/10"
               onClick={() => setMarking(true)}
-              title="Mark the problem"
+              title={localizeUi("ui.devchat.devchat.markTheProblem")}
             >
               <MarkedImage shot={shot} marks={marks} />
               <span className="absolute right-1 bottom-1 rounded bg-black/70 px-1.5 py-0.5 text-[11px] opacity-80 group-hover:opacity-100">
-                {marks.length ? `${marks.length} mark${marks.length > 1 ? "s" : ""} · edit` : "Click to mark"}
+                {marks.length
+                  ? localizeUi("ui.devchat.devchat.value1MarkValue2Edit", {
+                      value1: marks.length,
+                      value2: marks.length > 1 ? localizeUi("ui.noodle.stageprofileview.s") : "",
+                    })
+                  : localizeUi("ui.devchat.devchat.clickToMark")}
               </span>
             </button>
           ) : (
             <div className="mb-2 rounded-md border border-dashed border-white/15 p-3 text-center text-xs text-neutral-400">
-              No screenshot
+              {localizeUi("ui.devchat.devchat.noScreenshot")}
             </div>
           )}
           <textarea
@@ -211,12 +225,15 @@ export default function DevChat() {
             value={note}
             onChange={(event) => setNote(event.target.value)}
             rows={3}
-            placeholder="What's wrong here? (Enter sends, Shift+Enter new line)"
+            placeholder={localizeUi("ui.devchat.devchat.whatSWrongHereEnterSendsShiftEnterNew")}
             className="w-full resize-none rounded-md border border-white/15 bg-black/40 p-2 text-sm outline-none focus:border-sky-400"
           />
           <div className="mt-2 flex items-center justify-between gap-2">
-            <span className="truncate text-[11px] text-neutral-500" title="Saved to .devnotes/ with the game state">
-              Saves to .devnotes/
+            <span
+              className="truncate text-[11px] text-neutral-500"
+              title={localizeUi("ui.devchat.devchat.savedToDevnotesWithTheGameState")}
+            >
+              {localizeUi("ui.devchat.devchat.savesToDevnotes")}
             </span>
             <div className="flex gap-2">
               <button
@@ -224,7 +241,7 @@ export default function DevChat() {
                 onClick={close}
                 className="rounded-md px-2.5 py-1 text-neutral-300 hover:bg-white/10"
               >
-                Cancel
+                {localizeUi("avatars.generation.cancel")}
               </button>
               <button
                 type="button"
@@ -232,7 +249,7 @@ export default function DevChat() {
                 onClick={() => void send()}
                 className="rounded-md bg-sky-500 px-3 py-1 font-medium text-white hover:bg-sky-400 disabled:opacity-50"
               >
-                {busy === "sending" ? "Saving…" : "Send"}
+                {busy === "sending" ? localizeUi("chat.settings.inlineEditor.saving") : localizeUi("chat.input.send")}
               </button>
             </div>
           </div>
@@ -253,9 +270,15 @@ export default function DevChat() {
 }
 
 function MarkedImage({ shot, marks }: { shot: DevShot; marks: DevMark[] }) {
+  const { t: localizeUi } = useUiTranslation();
   return (
     <div className="relative">
-      <img src={shot.png} alt="Screenshot" className="block w-full" draggable={false} />
+      <img
+        src={shot.png}
+        alt={localizeUi("ui.devchat.markedimage.screenshot")}
+        className="block w-full"
+        draggable={false}
+      />
       <svg viewBox={`0 0 ${shot.width} ${shot.height}`} className="pointer-events-none absolute inset-0 h-full w-full">
         <defs>
           <marker
@@ -316,6 +339,7 @@ function MarkingView({
   onMarks: (marks: DevMark[]) => void;
   onDone: () => void;
 }) {
+  const { t: localizeUi } = useUiTranslation();
   const areaRef = useRef<HTMLDivElement | null>(null);
   const [draft, setDraft] = useState<DevMark | null>(null);
   const toShot = (event: React.PointerEvent) => {
@@ -335,7 +359,7 @@ function MarkingView({
             onClick={() => onTool(kind)}
             className={`rounded-md px-3 py-1 ${tool === kind ? "bg-sky-500 text-white" : "bg-white/10 hover:bg-white/20"}`}
           >
-            {kind === "box" ? "Box" : "Arrow"}
+            {kind === "box" ? localizeUi("ui.devchat.markingview.box") : localizeUi("ui.devchat.markingview.arrow")}
           </button>
         ))}
         <button
@@ -344,7 +368,7 @@ function MarkingView({
           onClick={() => onMarks(marks.slice(0, -1))}
           className="rounded-md bg-white/10 px-3 py-1 hover:bg-white/20 disabled:opacity-40"
         >
-          Undo
+          {localizeUi("connections.star.undo")}
         </button>
         <button
           type="button"
@@ -352,12 +376,14 @@ function MarkingView({
           onClick={() => onMarks([])}
           className="rounded-md bg-white/10 px-3 py-1 hover:bg-white/20 disabled:opacity-40"
         >
-          Clear
+          {localizeUi("connections.defaults.fix.clear")}
         </button>
         <button type="button" onClick={onDone} className="rounded-md bg-sky-500 px-3 py-1 font-medium text-white">
-          Done
+          {localizeUi("chat.settingsProfile.builder.done")}
         </button>
-        <span className="text-xs text-neutral-400">Drag on the shot · Esc goes back</span>
+        <span className="text-xs text-neutral-400">
+          {localizeUi("ui.devchat.markingview.dragOnTheShotEscGoesBack")}
+        </span>
       </div>
       <div
         ref={areaRef}

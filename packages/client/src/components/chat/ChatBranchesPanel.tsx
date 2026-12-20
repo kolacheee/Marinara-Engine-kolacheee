@@ -225,7 +225,7 @@ export function ChatBranchesPanel({
                 onClick={() => setExportMenuOpen((open) => !open)}
               >
                 <Upload size="0.8125rem" />
-                {exportChat.isPending ? "..." : "Export"}
+                {exportChat.isPending ? "..." : localizeUi("chat.advancedMemory.export")}
                 <ChevronDown size="0.75rem" />
               </button>
               {exportMenuOpen ? (

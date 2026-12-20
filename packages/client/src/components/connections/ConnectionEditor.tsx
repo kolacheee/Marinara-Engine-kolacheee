@@ -3689,7 +3689,7 @@ export function ConnectionEditor({
 
             {overhaulActive &&
               (localProvider === "anthropic" || localProvider === "openrouter" || isClaudeSubscriptionProvider) && (
-                <OvEyebrow>Prompt caching</OvEyebrow>
+                <OvEyebrow>{localizeUi("ui.connections.connectioneditor.promptCaching")}</OvEyebrow>
               )}
             {/* ── Prompt Caching (Anthropic + compatible OpenRouter models) ── */}
             {(localProvider === "anthropic" || localProvider === "openrouter") && (
@@ -4008,7 +4008,9 @@ export function ConnectionEditor({
                   </FieldGroup>
                 )}
 
-                {overhaulActive && !isMediaGenerationProvider && <OvEyebrow>Semantic search (embeddings)</OvEyebrow>}
+                {overhaulActive && !isMediaGenerationProvider && (
+                  <OvEyebrow>{localizeUi("ui.connections.connectioneditor.semanticSearchEmbeddings")}</OvEyebrow>
+                )}
                 {/* ── Embedding Model (for lorebook vectorization) ── */}
                 {!isMediaGenerationProvider && (
                   <FieldGroup label={localizeUi("ui.connections.connectioneditor.semanticSearchEmbeddings")}>

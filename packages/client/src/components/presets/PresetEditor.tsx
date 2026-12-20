@@ -982,7 +982,9 @@ export function PresetEditor() {
             </div>
             <p className="ov-preset__eyebrow">
               {localizeUi("ui.overhaul.promptOrder")}
-              <small>~{totalTokens.toLocaleString()} tk</small>
+              <small>
+                ~{totalTokens.toLocaleString()} {localizeUi("ui.presets.preseteditor.tk")}
+              </small>
             </p>
             {renderSections({
               compact: true,
@@ -1553,6 +1555,7 @@ function OvPresetOverview({
   sectionCount: number;
   groupCount: number;
 }) {
+  const { t: localizeUi } = useUiTranslation();
   const { data: scripts } = useRegexScripts();
   const linkedCount = useMemo(
     () =>
@@ -1568,33 +1571,41 @@ function OvPresetOverview({
   );
   return (
     <div className="ov-povw">
-      <h2 className="ov-povw__title">Overview</h2>
+      <h2 className="ov-povw__title">{localizeUi("editor.tabs.overview")}</h2>
       <div className="ov-povw__grid">
         <label className="ov-lf ov-povw__name">
-          <span>Name</span>
-          <input value={name} onChange={(e) => onNameChange(e.target.value)} placeholder="Preset name" />
+          <span>{localizeUi("ui.presets.overviewtab.name")}</span>
+          <input
+            value={name}
+            onChange={(e) => onNameChange(e.target.value)}
+            placeholder={localizeUi("ui.presets.ovpresetoverview.presetName")}
+          />
         </label>
         <label className="ov-lf">
-          <span>Author</span>
-          <input value={author} onChange={(e) => onAuthorChange(e.target.value)} placeholder="Your name (optional)" />
+          <span>{localizeUi("ui.presets.overviewtab.author")}</span>
+          <input
+            value={author}
+            onChange={(e) => onAuthorChange(e.target.value)}
+            placeholder={localizeUi("ui.presets.overviewtab.yourNameOptional")}
+          />
         </label>
         <div className="ov-lf">
-          <span>Picture</span>
+          <span>{localizeUi("ui.presets.overviewtab.picture")}</span>
           <PresetPictureField preset={preset} compact />
         </div>
         <label className="ov-lf ov-povw__full">
-          <span>Description</span>
+          <span>{localizeUi("chat.settings.inlineEditor.fields.description")}</span>
           <textarea
             value={description}
             rows={3}
             onChange={(e) => onDescriptionChange(e.target.value)}
-            placeholder="What does this preset do?"
+            placeholder={localizeUi("ui.presets.overviewtab.whatDoesThisPresetDo")}
           />
         </label>
         <div className="ov-lf">
-          <span>Wrap format</span>
+          <span>{localizeUi("commandCenter.preview.wrapFormat")}</span>
           <OvSeg
-            label="Wrap format"
+            label={localizeUi("commandCenter.preview.wrapFormat")}
             value={wrapFormat}
             options={[
               { value: "xml", label: "XML" },
@@ -1605,9 +1616,9 @@ function OvPresetOverview({
           />
         </div>
         <div className="ov-lf">
-          <span>Scoped regex default</span>
+          <span>{localizeUi("presets.regex.defaultMode")}</span>
           <OvSeg
-            label="Scoped regex default"
+            label={localizeUi("presets.regex.defaultMode")}
             value={scopedRegexMode}
             options={[
               { value: "disabled", label: "Disabled" },
@@ -1618,18 +1629,27 @@ function OvPresetOverview({
           />
         </div>
         <div className="ov-lf">
-          <span>Regex scripts</span>
+          <span>{localizeUi("ui.modals.importcharactermodal.ovRegexScripts")}</span>
           <p className="ov-povw__line">
-            {linkedCount === 1 ? "1 script targets" : `${linkedCount} scripts target`} this preset{" "}
+            {linkedCount === 1
+              ? localizeUi("ui.presets.ovpresetoverview.text1ScriptTargets")
+              : localizeUi("ui.presets.ovpresetoverview.value1ScriptsTarget", { value1: linkedCount })}{" "}
+            {localizeUi("ui.presets.ovpresetoverview.thisPreset")}{" "}
             <button type="button" className="ov-ed__link" onClick={onOpenRegex}>
-              Open in Regex ›
+              {localizeUi("ui.presets.ovpresetoverview.openInRegex")}
             </button>
           </p>
         </div>
       </div>
       <p className="ov-povw__stats">
-        {sectionCount} {sectionCount === 1 ? "section" : "sections"} · {groupCount}{" "}
-        {groupCount === 1 ? "group" : "groups"}
+        {sectionCount}{" "}
+        {sectionCount === 1
+          ? localizeUi("ui.chat.peekpromptmodal.section")
+          : localizeUi("ui.presets.sectionstab.sections")}{" "}
+        · {groupCount}{" "}
+        {groupCount === 1
+          ? localizeUi("ui.presets.ovpresetoverview.group")
+          : localizeUi("ui.presets.ovpresetoverview.groups")}
       </p>
     </div>
   );
@@ -1696,7 +1716,9 @@ function PresetPictureField({ preset, compact = false }: { preset: PromptPreset;
         </button>
         <button type="button" className="ov-ed__link" onClick={pick} disabled={uploadPresetImage.isPending}>
           <Upload size={12} aria-hidden="true" />
-          {artwork ? "Replace" : "Upload"}
+          {artwork
+            ? localizeUi("connections.accounts.editor.replace")
+            : localizeUi("ui.characters.characterclipcard.upload")}
         </button>
       </div>
     );

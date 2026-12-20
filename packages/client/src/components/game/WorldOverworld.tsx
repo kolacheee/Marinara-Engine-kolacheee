@@ -7,7 +7,7 @@
 // ──────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { DoorOpen, Footprints, Hammer, MapPin, Sparkles, Tent, X } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation, useTranslation as useUiTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
   worldSites,
@@ -119,6 +119,7 @@ export function WorldOverworld({
   weatherEffects = true,
   onSendTurn,
 }: WorldOverworldProps) {
+  const { t: localizeUi } = useUiTranslation();
   const { t } = useTranslation();
   const { data: overworld } = useOverworld(chatId, turnKey, true);
   // supplies gone: none held and a use already missed (the map's warning), and what a rest would want and lacks
@@ -1132,7 +1133,11 @@ export function WorldOverworld({
                           <span className="block text-[0.65rem] text-white/50">
                             {tripText(step.minutes / (24 * 60))}
                             {step.toll && overworld?.fares
-                              ? ` · ${t("game.overworld3d.waystoneToll", { toll: worldHomeSaid(step.toll, overworld.fares.family) })}`
+                              ? localizeUi("ui.characters.characterversionhistorypanel.value1", {
+                                  value1: t("game.overworld3d.waystoneToll", {
+                                    toll: worldHomeSaid(step.toll, overworld.fares.family),
+                                  }),
+                                })
                               : ""}
                           </span>
                         )}
@@ -1198,7 +1203,9 @@ export function WorldOverworld({
                     <li key={recipe.id} className="rounded-lg px-2 py-1.5 hover:bg-white/5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-medium text-white">
-                          {recipe.output.count > 1 ? `${recipe.output.count} × ` : ""}
+                          {recipe.output.count > 1
+                            ? localizeUi("ui.game.worldoverworld.value1", { value1: recipe.output.count })
+                            : ""}
                           {recipe.output.item}
                         </span>
                         <button

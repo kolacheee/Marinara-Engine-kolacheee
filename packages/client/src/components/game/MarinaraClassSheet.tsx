@@ -2,7 +2,7 @@
 // classes their two trees open, and the skills they carry from other classes.
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useTranslation } from "react-i18next";
+import { useTranslation, useTranslation as useUiTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
   MARINARA_ARCHETYPES,
@@ -47,6 +47,7 @@ const blockKey = (block: string) => block.replace(/-(\w)/g, (_, c: string) => c.
 type Props = { chatId: string; name: string; stored: unknown };
 
 export function MarinaraClassSheet({ chatId, name, stored }: Props) {
+  const { t: localizeUi } = useUiTranslation();
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -436,8 +437,16 @@ export function MarinaraClassSheet({ chatId, name, stored }: Props) {
                       <span className="text-[var(--muted-foreground)]">
                         {t(`game.combat.marinara.stat.${one.stat}`, { defaultValue: one.stat })} +
                         {Math.round(marinaraCompanionBonus(one) * 100)}%
-                        {one.level ? ` · ${t("game.combat.marinara.level", { level: one.level })}` : ""}
-                        {one.tier && one.tier !== "standard" ? ` · ${t(`game.combat.marinara.tier.${one.tier}`)}` : ""}
+                        {one.level
+                          ? localizeUi("ui.characters.characterversionhistorypanel.value1", {
+                              value1: t("game.combat.marinara.level", { level: one.level }),
+                            })
+                          : ""}
+                        {one.tier && one.tier !== "standard"
+                          ? localizeUi("ui.characters.characterversionhistorypanel.value1", {
+                              value1: t(`game.combat.marinara.tier.${one.tier}`),
+                            })
+                          : ""}
                       </span>
                     </label>
                     <button

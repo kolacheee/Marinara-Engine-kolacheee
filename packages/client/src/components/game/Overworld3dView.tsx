@@ -7,7 +7,7 @@
 // ──────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation, useTranslation as useUiTranslation } from "react-i18next";
 import {
   worldDrawnSeason,
   worldOverworld3dData,
@@ -76,6 +76,7 @@ export function Overworld3dView({
   nodes,
   onGather,
 }: Overworld3dViewProps) {
+  const { t: localizeUi } = useUiTranslation();
   const { t } = useTranslation();
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
@@ -263,7 +264,7 @@ export function Overworld3dView({
           data-gather-prompt={nearNode.id}
         >
           <kbd className="relative grid h-6 w-6 place-items-center rounded border border-amber-200/70 text-xs font-semibold">
-            E
+            {localizeUi("ui.game.overworld3dview.e")}
             <svg className="absolute -inset-1 h-8 w-8 -rotate-90" viewBox="0 0 32 32" aria-hidden="true">
               <circle
                 cx="16"
