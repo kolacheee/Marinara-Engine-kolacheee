@@ -17,6 +17,7 @@ import { build, tex, preloadGLB, flame } from '../hd2d/models.js';
 import { owTex, owBase, lump, SET_PROPS, SET_BOARD_PROPS } from '../dungeon3d/props.js';
 import { dungeonLook } from '../dungeon3d/scene.js';
 import { interiorKitFor, makeKit } from '../hd2d/kits.js';
+import { pavingTex } from './paving.js';
 
 /** How high one level of raised ground stands, in cells (the board's squares are lifted the same). */
 export const BOARD3D_LIFT = .4;
@@ -189,6 +190,8 @@ export async function mountBoard3d(host, opts = {}) {
     const kitName = b.place?.kit ?? interiorKitFor(b.place?.family, b.place?.kitId), townKit = town && TOWN_GROUND[kitName] ? kitName : null;
     const TG = townKit && TOWN_GROUND[townKit];
     const base = TG ? { ...LOOKS.city, tint: townKit === 'space' ? 0xc4c8d2 : 0xffffff, ground: () => extTex(TG[0]), ruin: () => extTex(TG[1]), side: () => extTex(TG[2]) } : LOOKS[town ? 'city' : b.environment] || LOOKS.default;
+    // a street of big stones is laid to the board's own squares
+    const paving = TG && pavingTex(townKit); if (paving) { base.ground = () => paving; base.span = 8; }
     // fought inside a building of a setting that is not medieval: that setting's own room
     const RM = !D && !town && ROOMS[b.environment]?.[kitName] || null, RK = RM && roomKitOf(kitName), rm = (k) => () => RK.mat[k]().map, hex = (k) => RK.mat[k]().color.getHex();
     // Fought inside a dungeon: the board is that dungeon's own walls, floor, liquid and light (lib/dungeon3d).
@@ -210,7 +213,7 @@ export async function mountBoard3d(host, opts = {}) {
     const mat = (t, o = {}) => { const m = new THREE.MeshStandardMaterial({ map: t, roughness: .92, ...o }); return m; };
     // tops: one quad per cell at its height, UVs in board space so the texture runs on across cells; each corner
     // shaded by what stands round it: darker at the foot of a step up (ambient occlusion), a touch brighter on a lip
-    const tops = {}, sides = [], UO = RM ? [W / 2, H / 2] : [0, 0];   // (a room's tiles start at the board's corner, so each lies on a square)
+    const tops = {}, sides = [], UO = RM || paving || townKit === 'space' ? [W / 2, H / 2] : [0, 0];   // (a room's tiles, a street's stones and deck plates start at the board's corner, so each lies on a square)
     const quad = (x0, y0, x1, y1, z, span = 4, shade) => { const q = new THREE.PlaneGeometry(x1 - x0, y1 - y0); q.translate((x0 + x1) / 2, (y0 + y1) / 2, z);
       const uv = q.attributes.uv, p = q.attributes.position; for (let k = 0; k < uv.count; k++) uv.setXY(k, (p.getX(k) + UO[0]) / span, (p.getY(k) + UO[1]) / span);
       const col = new Float32Array(p.count * 3); for (let k = 0; k < p.count; k++) { const v = shade ? shade(p.getX(k), p.getY(k)) : 1; col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v; }
@@ -431,25 +434,39 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       if (!wreck) for (const x of [-.44, .44]) box(o, .02, .05, .32, SM(x > 0 ? 0xfff0c0 : 0xc02020, { emissive: x > 0 ? 0xfff0c0 : 0xa01010, emissiveIntensity: .5 }), x, .24); return o; };
     const STREET = {
       eastern: { heavy: [(o) => { box(o, .3, .1, .3, concM, 0, .05); cyl(o, .06, .22, concM, 0, .21); box(o, .36, .14, .36, concM, 0, .38); box(o, .1, .06, .02, SM(0x000000, { emissive: 0xffa050, emissiveIntensity: 1.4 }), 0, .38, .19); const rf = new THREE.Mesh(new THREE.ConeGeometry(.32, .16, 4), concM); rf.rotation.y = Math.PI / 4; rf.position.y = .53; o.add(rf); },
-          (o) => { const m = SM(0x9a6a3a, { roughness: .9 }); box(o, .8, .05, .5, m, 0, .32); for (const x of [-.35, .35]) for (const z of [-.2, .2]) box(o, .05, .32, .05, m, x, .16, z); const cl = SM(0x2a3a5a); box(o, .86, .02, .56, cl, 0, .62); for (const x of [-.4, .4]) box(o, .03, .3, .03, m, x, .47, .25); for (const x of [-.25, 0, .25]) cyl(o, .07, .12, SM(0x7a5a40), x, .405, 0); }],
+          (o) => { const m = SM(0x9a6a3a, { roughness: .9 }); box(o, .8, .05, .5, m, 0, .32); for (const x of [-.35, .35]) for (const z of [-.2, .2]) box(o, .05, .32, .05, m, x, .16, z); const cl = SM(0x2a3a5a); box(o, .86, .02, .56, cl, 0, .62); for (const x of [-.4, .4]) box(o, .03, .3, .03, m, x, .47, .25); for (const x of [-.25, 0, .25]) cyl(o, .07, .12, SM(0x7a5a40), x, .405, 0); },
+          (o) => { const m = SM(0x7a5232, { roughness: .9 }), bale = SM(0xc0a468, { roughness: 1 }); box(o, .62, .05, .42, m, -.06, .24); for (const z of [-.2, .2]) { box(o, .34, .03, .03, m, .4, .25, z * .8); const t = cyl(o, .17, .04, m, -.1, .17, z * 1.2, 12); t.rotation.x = Math.PI / 2; } for (const [x, z] of [[-.2, -.1], [-.2, .1], [.06, 0]]) { const k = cyl(o, .1, .3, bale, x, .36, z); k.rotation.x = Math.PI / 2; } },
+          (o) => { const straw = SM(0xd0bc8c, { roughness: 1 }), band = SM(0x9a3a2a); for (const [x, y] of [[-.22, .17], [.22, .17], [0, .47]]) { const k = cyl(o, .17, .34, straw, x, y, 0, 12); k.rotation.x = Math.PI / 2; const q = cyl(o, .175, .05, band, x, y, 0, 12); q.rotation.x = Math.PI / 2; } }],
         light: [(o, r) => { for (const [x, z, s2] of [[-.18, 0, 1], [.15, .08, .8], [0, -.15, .7]]) { const j = new THREE.Mesh(new THREE.SphereGeometry(.13 * s2, 10, 8), SM(r(x) < .5 ? 0x6a4a34 : 0x3a4a5a, { roughness: .5 })); j.scale.y = 1.2; j.position.set(x, .14 * s2, z); o.add(j); } },
-          (o) => { const m = SM(0x8aa050, { roughness: .9 }); for (let i = 0; i < 7; i++) cyl(o, .025, .5 + (i % 3) * .15, m, -.3 + i * .1, .3, (i % 2) * .08, 6); box(o, .76, .04, .04, SM(0x6a5a3a), 0, .2, .06); }] },
+          (o) => { const m = SM(0x8aa050, { roughness: .9 }); for (let i = 0; i < 7; i++) cyl(o, .025, .5 + (i % 3) * .15, m, -.3 + i * .1, .3, (i % 2) * .08, 6); box(o, .76, .04, .04, SM(0x6a5a3a), 0, .2, .06); },
+          (o) => { box(o, .4, .16, .24, SM(0x5a6a70, { roughness: .9 }), 0, .08); cyl(o, .03, .24, SM(0x5a4030), -.04, .26); for (const [x, y, q] of [[-.12, .4, .12], [.08, .46, .13], [0, .34, .1]]) { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(q, 0), SM(0x3e5a34, { roughness: 1, flatShading: true })); l.scale.y = .6; l.position.set(x, y, 0); o.add(l); } }] },
       modern: { heavy: [(o, r) => car(o, [0x9a3030, 0x34507a, 0xd8d8d0, 0xd0a838, 0x3a4a3a][Math.floor(r(1) * 5)], r), (o) => { box(o, .8, .42, .46, SM(0x3a6a4a)); box(o, .82, .04, .48, SM(0x2a4a34), 0, .44); },
-          (o) => { for (const x of [-.3, .3]) { box(o, .42, .3, .18, SM(0x8a867c, { roughness: .95 }), x * .85, .15, (x > 0 ? .1 : -.1)); box(o, .425, .1, .185, SM(0xd8641e), x * .85, .2, (x > 0 ? .1 : -.1)); } }],
+          (o) => { for (const x of [-.3, .3]) { box(o, .42, .3, .18, SM(0x8a867c, { roughness: .95 }), x * .85, .15, (x > 0 ? .1 : -.1)); box(o, .425, .1, .185, SM(0xd8641e), x * .85, .2, (x > 0 ? .1 : -.1)); } },
+          (o, r) => { const m = SM([0xc8c8c4, 0x4a6a8a, 0x8a5a3a][Math.floor(r(2) * 3)], { roughness: .5, metalness: .2 }); box(o, .58, .42, .44, m, -.12, .32); box(o, .26, .26, .42, m, .3, .24); box(o, .14, .13, .425, glassC, .3, .36); for (const [x, z] of [[-.26, .21], [.28, .21], [-.26, -.21], [.28, -.21]]) { const t = cyl(o, .09, .06, tyreM, x, .09, z); t.rotation.x = Math.PI / 2; } },
+          (o) => { for (const [x, k] of [[-.2, 0xa83a34], [.2, 0x3a6a9a]]) { box(o, .36, .6, .3, SM(k), x); box(o, .22, .32, .02, SM(0x000000, { emissive: 0xd8e8f0, emissiveIntensity: .7 }), x - .03, .38, .16); } }],
         light: [(o, r) => { for (const x of [-.18, .18]) cyl(o, .13, .34, SM(r(x) < .5 ? 0x2a5a8a : 0x4a4a4e), x, .17); }, () => build('bench'), () => build('planter')] },
       cyber: { heavy: [(o, r) => { car(o, [0x8a8a9a, 0xa8508a, 0x3a8a9a][Math.floor(r(1) * 3)], r); box(o, .78, .015, .4, SM(0x000000, { emissive: r(2) < .5 ? 0xff40c0 : 0x40e8ff, emissiveIntensity: 2 }), 0, .05); },
-          (o) => { box(o, .8, .42, .46, SM(0x7a7688)); box(o, .5, .1, .02, SM(0x000000, { emissive: 0xff8a20, emissiveIntensity: 1.6 }), 0, .3, .235); }],
-        light: [(o, r) => { box(o, .42, .62, .3, SM(0x6a6a7a)); box(o, .34, .46, .02, SM(0x000000, { emissive: r(3) < .5 ? 0x40e8ff : 0xff50d0, emissiveIntensity: 1.5 }), 0, .36, .16); },
+          (o) => { box(o, .8, .42, .46, SM(0x7a7688)); box(o, .5, .1, .02, SM(0x000000, { emissive: 0xff8a20, emissiveIntensity: 1.6 }), 0, .3, .235); },
+          (o) => { const m = SM(0x5a5a6e, { metalness: .3 }); box(o, .72, .34, .42, m); for (const x of [-.2, 0, .2]) cyl(o, .06, .16, SM(0x9a94a8, { metalness: .3 }), x, .42, -.06); box(o, .6, .03, .02, SM(0x000000, { emissive: 0x40ff90, emissiveIntensity: 1.4 }), 0, .26, .215); }],
+        light: [() => build('planter'), (o, r) => { box(o, .42, .62, .3, SM(0x6a6a7a)); box(o, .34, .46, .02, SM(0x000000, { emissive: r(3) < .5 ? 0x40e8ff : 0xff50d0, emissiveIntensity: 1.5 }), 0, .36, .16); },
           (o, r) => { for (const x of [-.18, .18]) cyl(o, .12, .32, SM(0x8a7a3a), x, .16); cyl(o, .02, .3, SM(0x000000, { emissive: 0x40ff90, emissiveIntensity: 1.4 }), r(4) < .5 ? -.18 : .18, .15, .12); }] },
       space: { heavy: [(o) => { const m = new THREE.MeshStandardMaterial({ map: extTex('space/panel_steel'), color: 0x5a6880, roughness: .5, metalness: .2 }); box(o, .82, .46, .6, m); box(o, .84, .06, .62, SM(0xe0902a), 0, .32); },
-          (o) => { box(o, .86, .3, .5, SM(0x3e6a8e, { metalness: .2 })); box(o, .7, .04, .36, SM(0x24384c), 0, .32); box(o, .3, .06, .02, SM(0x000000, { emissive: 0x60d0ff, emissiveIntensity: 1.6 }), .2, .2, .26); }],
-        light: [(o) => { for (const x of [-.2, .2]) cyl(o, .14, .4, SM(0xc8662a, { metalness: .1 }), x, .2); box(o, .5, .03, .03, SM(0xe0a030), 0, .3, .14); }] },
-      scrap: { heavy: [(o, r) => car(o, [0xa8742a, 0x3e6468, 0x8a2e20][Math.floor(r(1) * 3)], r, true), (o) => { box(o, .84, .36, .3, SM(0x8a6a4a, { roughness: 1 }), 0, .18, -.1); box(o, .3, .5, .1, SM(0x6a6460), .25, .25, .08); }],
+          (o) => { box(o, .86, .3, .5, SM(0x3e6a8e, { metalness: .2 })); box(o, .7, .04, .36, SM(0x24384c), 0, .32); box(o, .3, .06, .02, SM(0x000000, { emissive: 0x60d0ff, emissiveIntensity: 1.6 }), .2, .2, .26); },
+          (o) => { const m = SM(0xb8bec8, { metalness: .25, roughness: .5 }), cr = SM(0x4a5260); box(o, .74, .08, .5, cr); for (const z of [-.14, .14]) { const t = cyl(o, .14, .76, m, 0, .22, z, 14); t.rotation.z = Math.PI / 2; const q = cyl(o, .145, .08, SM(0xc84a30), .2, .22, z, 14); q.rotation.z = Math.PI / 2; } },
+          (o) => { const a = SM(0xc4c0b4), k = SM(0x8a9098); box(o, .8, .05, .56, SM(0x4a5260)); box(o, .38, .26, .46, a, -.19, .18); box(o, .34, .18, .46, k, .2, .14); box(o, .3, .18, .34, a, -.16, .4); box(o, .39, .04, .47, SM(0x3a7ab0), -.19, .2); }],
+        light: [(o) => { for (const x of [-.2, .2]) cyl(o, .14, .4, SM(0xc8662a, { metalness: .1 }), x, .2); box(o, .5, .03, .03, SM(0xe0a030), 0, .3, .14); },
+          (o) => { const m = SM(0x9aa2ac); for (const x of [-.14, .14]) { const d = cyl(o, .2, .04, m, x, .2, 0, 14); d.rotation.z = Math.PI / 2; } const c = cyl(o, .13, .26, SM(0x2a2e36), 0, .2, 0, 12); c.rotation.z = Math.PI / 2; },
+          (o) => { box(o, .3, .22, .26, SM(0xb8bec8), -.12); box(o, .24, .16, .22, SM(0xd09a3a), .17, .08, .06); }] },
+      town: { heavy: [(o) => { const m = SM(0x7a5434, { roughness: .9 }), d = SM(0x54381f, { roughness: .9 }); box(o, .58, .05, .42, m, -.1, .26); for (const z of [-.2, .2]) { box(o, .58, .14, .03, m, -.1, .35, z); box(o, .36, .03, .03, d, .34, .25, z * .7); const t = cyl(o, .18, .04, d, -.12, .18, z * 1.25, 12); t.rotation.x = Math.PI / 2; } box(o, .03, .14, .42, m, -.38, .35); for (const [x, z] of [[-.24, -.06], [0, .05], [-.1, .1]]) { const k = new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 6), SM(0xb09a6c, { roughness: 1 })); k.position.set(x, .38, z); o.add(k); } },
+          (o, r) => { const m = SM(0x7a5434, { roughness: .9 }); box(o, .8, .05, .46, m, 0, .3); for (const x of [-.35, .35]) for (const z of [-.18, .18]) box(o, .05, z < 0 ? .66 : .3, .05, m, x, z < 0 ? .33 : .15, z); for (let i = 0; i < 4; i++) { const k = box(o, .21, .02, .52, SM(i % 2 ? 0xd8ccb0 : r(5) < .5 ? 0x9a3a30 : 0x3a5a7a, { roughness: 1 }), -.315 + i * .21, .64, 0); k.rotation.x = .28; } for (const [x, k] of [[-.25, 0xc87a30], [0, 0x7a9a3a], [.25, 0xb04030]]) for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(.045, 6, 5), SM(k)); f.position.set(x + (i % 2) * .08 - .04, .36, (i >> 1) * .09); o.add(f); } }],
+        light: [(o) => { const m = SM(0x8a8478, { roughness: 1 }); box(o, .74, .2, .34, m); box(o, .62, .02, .22, SM(0x3a6a88, { roughness: .2 }), 0, .205); }] },
+      scrap: { heavy: [(o, r) => car(o, [0xa8742a, 0x3e6468, 0x8a2e20][Math.floor(r(1) * 3)], r, true), (o) => { box(o, .84, .36, .3, SM(0x8a6a4a, { roughness: 1 }), 0, .18, -.1); box(o, .3, .5, .1, SM(0x6a6460), .25, .25, .08); },
+          (o, r) => { for (const [x, z, y] of [[-.24, 0, .17], [.02, .1, .17], [.26, -.06, .17], [-.08, .02, .5]]) cyl(o, .12, .33, SM([0x7a4a28, 0x3e5a60, 0x8a6a2a][Math.floor(r(x * 9 + 4) * 3)], { roughness: 1 }), x, y, z); }],
         light: [(o) => { for (const [x, z] of [[-.15, 0], [.15, .05], [0, -.1]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(.13, .05, 6, 12), tyreM); t.rotation.x = Math.PI / 2; t.position.set(x, .05, z); o.add(t); }
             const t2 = new THREE.Mesh(new THREE.TorusGeometry(.13, .05, 6, 12), tyreM); t2.rotation.x = Math.PI / 2; t2.position.set(-.05, .15, -.02); o.add(t2); },
           (o) => { cyl(o, .16, .36, SM(0x7a4a28, { roughness: 1 }), 0, .18); flame(o, 0, .42, 0, .5); }] },
     };
-    const street = (c, r, heavy) => { const S = STREET[townKit || (b.environment === 'spaceship' ? 'space' : '')]; if (!S) return false; const list = heavy ? S.heavy : S.light, f = list[Math.floor(r(85) * list.length)];
+    const street = (c, r, heavy) => { const S = STREET[townKit || (b.environment === 'spaceship' ? 'space' : town ? 'town' : '')]; if (!S) return false; const list = heavy ? S.heavy : S.light, f = list[(Math.floor(hash(c.x >> 1, c.y >> 1, heavy ? 85 : 89) * list.length) + (c.x & 1) + 2 * (c.y & 1)) % list.length];   // neighbours differ: a row of one thing read as stamped
       const o0 = new THREE.Group(), made = f(o0, r); const o = made && made !== o0 && made.isObject3D ? made : o0; if (!o.children.length) return false;
       o.rotation.y = (r(86) < .5 ? 0 : Math.PI) + (r(87) - .5) * .3; const p = stand(o, c, made && made !== o0 ? .8 : 1); fireLight(p, o); return true; };
     // volcanic ground's own cover: basalt columns for a wall, a crust of cooled lava glowing at its cracks for heavy
@@ -503,6 +520,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       if (SC?.solid === 'pillar' && c.terrain === 'mountain' && c.solid) { pillar(c); continue; }
       if (SC && SC.solid !== 'rock' && c.terrain === 'mountain' && c.solid && (SC.solid ? setProp(c, SC.solid, r, 1) : named(c, ['column'], r, 1))) continue;
       if ((townKit || b.environment === 'spaceship') && (c.terrain === 'forest' || c.terrain === 'ruin') && street(c, r, c.terrain === 'ruin')) continue;
+      if (town && !townKit && (c.terrain === 'forest' ? r(79) < .25 : c.terrain === 'ruin' && r(79) < .5) && street(c, r, c.terrain === 'ruin')) continue;
       if (RM && !wallish && furnish(c, c.terrain === 'forest' ? RM.light : c.terrain === 'ruin' ? RM.heavy : c.terrain === 'mountain' ? RM.solid : null, r)) continue;
       if (RM && c.terrain === 'mountain' && c.solid && furnish(c, RM.solid, r)) continue;
       if (cover && c.terrain === 'forest' && named(c, cover.light, r)) continue;
