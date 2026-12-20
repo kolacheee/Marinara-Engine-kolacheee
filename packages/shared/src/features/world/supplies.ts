@@ -116,16 +116,18 @@ export function worldSupplyShopGoods(kit: {
     const step = value >= 1000 ? 50 : value >= 100 ? 10 : 1;
     return Math.max(1, Math.round(value / step) * step);
   };
+  // the rest is priced off a day's food (loop panel r3: off the cheapest good, a 1920s matchbook, a tent was 12 cents)
+  const meal = goods.find((thing) => SHOP_ALIASES.provisions!.test(thing.name))?.price ?? round(base * 1.5);
   return [
     // a kit that already sells a meal or a torch sells that as the supply
     ...(goods.some((thing) => SHOP_ALIASES.provisions!.test(thing.name))
       ? []
-      : [{ name: f.food, price: round(base * 1.5), from: 0 }]),
+      : [{ name: f.food, price: meal, from: 0 }]),
     ...(goods.some((thing) => SHOP_ALIASES.light!.test(thing.name))
       ? []
-      : [{ name: f.light, price: round(base), from: 0 }]),
-    { name: f.tent, price: round(base * 12), from: 1 },
-    ...f.upkeep.map(([, item]) => ({ name: item, price: round(base * 3), from: 1 })),
+      : [{ name: f.light, price: round(Math.max(base, meal / 3)), from: 0 }]),
+    { name: f.tent, price: round(meal * 8), from: 1 },
+    ...f.upkeep.map(([, item]) => ({ name: item, price: round(meal * 2), from: 1 })),
   ].filter((thing) => !have.has(thing.name.toLowerCase()));
 }
 
