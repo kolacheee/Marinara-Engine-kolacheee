@@ -31,6 +31,7 @@ import {
   worldTransportTrip,
   worldTransportFare,
   worldHomeSaid,
+  worldTripFare,
   worldRecipes,
   worldGoodsEffects,
   worldTownJobs,
@@ -496,6 +497,8 @@ export function WorldOverworld({
     try {
       await flush();
       const res = await roamMutation.mutateAsync({ chatId, path });
+      // the answer can come seconds later on a slow server: the scene is not put back to an older spot meanwhile
+      roamedRef.current = Date.now();
       const snapshot = useGameStateStore.getState().current;
       if (snapshot?.chatId === chatId) useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted });
       for (const name of res.discovered ?? []) toast(t("game.overworld3d.discovered", { name }));
@@ -557,6 +560,10 @@ export function WorldOverworld({
     () => (here && selected && selected !== here ? worldTrip(game, here, selected, means) : null),
     [game, here, means, selected],
   );
+  // The fare a trip's public legs cost (worldTripFare, as the Engine charges it), and whether the purses hold it.
+  const fares = overworld?.fares;
+  const tripFare = route && fares ? worldTripFare(kit, route.legs, fares.everyday, fares.members ?? 1).fare : 0;
+  const tripBroke = tripFare > 0 && fares?.purse !== undefined && fares.purse < tripFare;
   // Transport lines for hire (fork): each line with an office here and at the chosen place, its days and fare.
   const hireMutation = useOverworldHire();
   const hireOptions = useMemo(() => {
@@ -973,9 +980,16 @@ export function WorldOverworld({
                     ].join(", "),
                   })}
                 </div>
+                {tripFare > 0 && overworld?.fares && (
+                  <div className={tripBroke ? "text-amber-200/90" : "text-white/55"} data-component="WorldOverworld.Fare">
+                    {t(tripBroke ? "game.overworld3d.tripFareBroke" : "game.overworld3d.tripFare", {
+                      fare: worldHomeSaid(tripFare, overworld.fares.family),
+                    })}
+                  </div>
+                )}
                 <button
                   type="button"
-                  disabled={!canWalk || walking || walkMutation.isPending}
+                  disabled={!canWalk || walking || walkMutation.isPending || tripBroke}
                   onClick={() => void startWalk(chosen.id)}
                   className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-40"
                 >

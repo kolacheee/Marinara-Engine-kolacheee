@@ -271,6 +271,28 @@ export function worldWayNeeds(
  *  it can take over the same kind of ground (or by a flying way of its own), the days stretched or shrunk
  *  by the pace. Null when
  *  nothing the party can take makes the crossing. */
+/** Ways that are public lines, paid by the ride (the kit's own words for them). */
+export const WORLD_FARE_WAY = /\b(bus|train|rail|ferry|plane|airplane|streetcar|tram|steamship|metro|subway|maglev|monorail|coach)\b/i;
+
+/** What a trip's public legs cost the party (loop panel r3: rail was free): per member and leg, an everyday
+ *  good's price, and three more for each day the leg runs. A leg by the party's own way (one that needs
+ *  something owned) or on foot is free. In the money's smallest coin. */
+export function worldTripFare(
+  kit: { travel: ReadonlyArray<{ id: string; label: string; needs?: readonly string[] }> },
+  legs: ReadonlyArray<{ way: string; days: number }>,
+  everyday: number,
+  members: number,
+): { fare: number; ways: string[] } {
+  const paid = legs.filter((leg) => {
+    const way = kit.travel.find((each) => each.id === leg.way);
+    return way && !way.needs?.length && WORLD_FARE_WAY.test(`${way.id} ${way.label}`);
+  });
+  return {
+    fare: Math.max(1, members) * paid.reduce((sum, leg) => sum + Math.max(1, Math.round(everyday * (1 + 3 * leg.days))), 0),
+    ways: [...new Set(paid.map((leg) => kit.travel.find((each) => each.id === leg.way)!.label))],
+  };
+}
+
 export function worldLinkBy(link: WorldLink, means: WorldTravelMeans): WorldLink | null {
   const own = means.kit.find((way) => way.id === link.way);
   if (means.ways.has(link.way)) {

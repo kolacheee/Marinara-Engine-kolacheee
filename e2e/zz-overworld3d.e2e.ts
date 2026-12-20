@@ -66,6 +66,14 @@ for (const kitId of KITS)
       });
       // a told turn, so the game waits on the player and the party may walk
       await request.post(`/api/chats/${chatId}/messages`, { data: { role: "assistant", content: "The road waits." } });
+      // money for the fares of public lines (a metro or a bus is paid for by the ride)
+      {
+        const ow = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
+          overworld: { fares?: { family: Array<{ name: string; value: number }> } } | null;
+        };
+        const big = [...(ow.overworld?.fares?.family ?? [])].sort((a, b) => b.value - a.value)[0];
+        if (big) await request.post(`/api/game/inventory`, { data: { chatId, ops: [{ op: "add", name: big.name, count: 200 }] } });
+      }
       await page.addInitScript(() => localStorage.setItem("marinara.overworld3d", "1"));
       await openGame(page, chatId);
       const map = page.locator("[data-overworld3d]");

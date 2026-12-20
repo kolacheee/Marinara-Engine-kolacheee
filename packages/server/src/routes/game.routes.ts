@@ -154,6 +154,7 @@ import {
   worldSupplyStandingVehicles,
   worldSupplyFeeds,
   worldVehicleShopGoods,
+  worldTripFare,
   worldSupplyShopGoods,
   worldHomeEverydayPrice,
   worldSightRadius,
@@ -13156,7 +13157,12 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         ...(await (async () => {
           if (!worldTransportLines(world).length) return {};
           const money = await gameHomeMoney(app.db, req.params.chatId);
-          return money ? { fares: { everyday: money.everyday, family: money.family } } : {};
+          if (!money) return {};
+          // what the party holds and how many ride, so the card can show a trip's fare before it is walked
+          const stacks = normalizeGameInventoryStacks(meta.gameInventory);
+          const purse = gameHomePayers(stacks).reduce((sum, holder) => sum + gameInventoryCoinWorth(stacks, holder, money.family), 0);
+          const members = Math.max(1, Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 1);
+          return { fares: { everyday: money.everyday, family: money.family, purse, members } };
         })()),
         // A ruleset's own recipes (1.870), in place of the setting's.
         ...(await (async () => {
@@ -13254,10 +13260,6 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   // ── POST /game/:chatId/overworld/walk ──
   // A walk to a settlement along the world's ways: its route and days read here, never the client's, the
   // days passed on the game's clock, and the walk kept for the next turn to tell the Game Master.
-  /** Ways that are public lines, paid by the ride (the kit's own words for them). */
-  const OVERWORLD_FARE_WAY = /\b(bus|train|rail|ferry|plane|airplane|streetcar|tram|steamship|metro|subway|maglev|monorail|coach)\b/i;
-  const labelOfWay = (world: GameWorld, id: string) => world.kit.travel.find((each) => each.id === id)?.label ?? id.replace(/_/g, " ");
-
   app.post<{ Params: { chatId: string } }>("/:chatId/overworld/walk", async (req, reply) => {
     const { chatId } = req.params;
     const { to } = z.object({ to: z.string().min(1).max(16) }).parse(req.body);
@@ -13287,18 +13289,12 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     // per member, more the longer it runs.
     const fareMoney = await gameHomeMoney(app.db, chatId);
     const members = Math.max(1, Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 1);
-    const fareLegs = route.legs.filter((leg) => {
-      const way = world.kit.travel.find((each) => each.id === leg.way);
-      return way && !way.needs?.length && OVERWORLD_FARE_WAY.test(`${way.id} ${way.label}`);
-    });
-    const fare =
-      fareMoney && fareLegs.length
-        ? members * fareLegs.reduce((sum, leg) => sum + Math.max(1, Math.round(fareMoney.everyday * (1 + 3 * leg.days))), 0)
-        : 0;
+    const tripFare = fareMoney ? worldTripFare(world.kit, route.legs, fareMoney.everyday, members) : { fare: 0, ways: [] };
+    const fare = tripFare.fare;
     if (fare > 0 && fareMoney) {
       const said = worldHomeSaid(fare, fareMoney.family);
       let broke = false;
-      const lines = fareLegs.map((leg) => labelOfWay(world, leg.way)).join(", ");
+      const lines = tripFare.ways.join(", ");
       await commitGameInventoryChange(app.db, chatId, (stacks, current) => {
         const paid = gameHomePay(stacks, fareMoney, fare);
         if (!paid.ok) {

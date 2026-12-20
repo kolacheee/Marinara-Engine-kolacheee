@@ -1042,7 +1042,7 @@ export interface OverworldState {
   /** Gathering orders handed in (older servers: none). */
   jobsDone?: string[];
   /** The game's everyday price and coins, for quoting a transport line's fare (none: no money system). */
-  fares?: { everyday: number; family: Array<{ name: string; value: number; one?: string }> };
+  fares?: { everyday: number; family: Array<{ name: string; value: number; one?: string }>; purse?: number; members?: number };
   /** A ruleset's own recipes (Capability API 1.870), in place of the setting's (none: the setting's). */
   recipes?: WorldRecipe[];
   /** Waystones the party touched (waystones.ts; older servers: none). */

@@ -4442,6 +4442,8 @@
   "game.overworld3d.vehicleGood": "{{price}}; opens the routes it travels",
   "game.overworld3d.vehicleGoodRuns": "{{price}}; opens the routes it travels, runs on {{fuel}} (a few come with it)",
   "game.overworld3d.walkIn": "Walk into {{name}}",
+  "game.overworld3d.tripFare": "Fares: {{fare}}",
+  "game.overworld3d.tripFareBroke": "Fares: {{fare}}, more than the party holds",
   "game.overworld3d.supplyPurse": "Purse: {{purse}}",
   "game.overworld3d.outOf": "Out of {{names}}",
   "game.overworld3d.campPoor": "No {{names}}: the rest will be poor",

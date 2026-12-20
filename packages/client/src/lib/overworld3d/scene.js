@@ -215,7 +215,7 @@ export async function mountOverworld3d(host, opts) {
     if (disposed) return;
     raf = requestAnimationFrame(tick);
     if (paused) { last = now; return; }
-    const real = Math.min(.25, (now - last) / 1000), dt = Math.min(.05, real); last = now;
+    const real = Math.min(.25, (now - last) / 1000), dt = Math.min(.05, real), walkT = Math.min(1, (now - last) / 1000); last = now;
     const sp = P.d * .8 * dt;
     const kx = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
     const kz = (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - (keys.has('w') || keys.has('arrowup') ? 1 : 0);
@@ -226,7 +226,13 @@ export async function mountOverworld3d(host, opts) {
       if (d < a.best - .05) { a.best = d; a.stuck = 0; }
       if (d <= a.within || (a.stuck += real) > .8) { roam.auto = null; roamStep(0, 0, real); opts.onRoamTo?.(d <= a.within); }
       else roamStep(gx, gy, real);
-    } else if (roam && roam.on) { if (kx || kz) roam.auto = null; roamStep(kx, kz, real); } // walking keeps pace on slow frames
+    } else if (roam && roam.on) {
+      // walking keeps pace on slow frames (a slow device drew a frame a second or two and the party barely
+      // moved): the time since the last frame is walked in short steps, each checked against the ground
+      if (kx || kz) roam.auto = null;
+      if (!kx && !kz) roamStep(0, 0, real);
+      else for (let left = walkT; left > 1e-4; left -= .1) roamStep(kx, kz, Math.min(.1, left));
+    }
     else if (kx || kz) { tgt.x += kx * sp; tgt.z += kz * sp; goal = null; follow = false; }
     const aim = follow ? party : goal;
     if (aim) { const k = 1 - Math.exp(-dt * (follow ? 8 : 5)); tgt.x += (aim.x - tgt.x) * k; tgt.z += (aim.z - tgt.z) * k; if (!follow && Math.hypot(aim.x - tgt.x, aim.z - tgt.z) < .02) goal = null; }
