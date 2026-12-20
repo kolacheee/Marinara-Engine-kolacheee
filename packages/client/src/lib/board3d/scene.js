@@ -229,7 +229,7 @@ export async function mountBoard3d(host, opts = {}) {
     const cornerShade = (c, z) => (x, y) => { const sx = x > cx(c.x) ? 1 : -1, sy = y > cy(c.y) ? -1 : 1; let up = 0, down = 0;
       for (const [dx, dy] of [[sx, 0], [0, sy], [sx, sy]]) { const n = C(c.x + dx, c.y + dy), nz = n && !n.outside ? top(n) : 0;
         const solidUp = n && !n.outside && n.solid && n.terrain !== 'water' ? .3 : 0; if (nz + solidUp > z + .05) up = Math.max(up, dx && dy ? .5 : 1); if (nz < z - .05) down = 1; }
-      const lvl = 1 + Math.min(.24, Math.max(-.1, z / BOARD3D_LIFT * .08));   // each level up a little lighter, so tiers read apart
+      const lvl = 1 + Math.min(.32, Math.max(-.1, z / BOARD3D_LIFT * .13));   // each level up a little lighter, so tiers read apart
       return lvl * (up ? 1 - .32 * up : down ? 1.06 : 1); };
     for (const c of b.cells) { const x0 = c.x - W / 2, x1 = x0 + 1, y1 = H / 2 - c.y, y0 = y1 - 1;
       if (c.outside) { (tops.ground = tops.ground || []).push(quad(x0, y0, x1, y1, 0, look.span || 4, () => .62)); continue; }   // beyond the board's outline: plain ground, dimmed
@@ -265,7 +265,7 @@ export async function mountBoard3d(host, opts = {}) {
       if (seam.length) { const paved = town || D?.station || b.environment === 'spaceship'; strokes(seam, paved ? .036 : .028, 0, 0x000000, look.snow ? .2 : paved ? .5 : .28); strokes(seam, .016, .024, 0xffffff, paved ? .22 : look.dark || D?.dark ? .18 : .13); } if (drop.length) lines(drop, 0x0a0806, .5);
       // a lit lip along every raised edge: seen steeply, a step's face is a sliver, and the lip is what says "this is higher"
       if (rim.length) { const sandy = ['water', 'desert'].includes(b.environment), white = look.snow || pale || D?.station || ['modern', 'space', 'eastern'].includes(townKit);
-        if (white) strokes(rim, .06, 0, 0x1e3a66, .55); else if (sandy) strokes(rim, .05, 0, 0x5a3414, .5); else strokes(rim, .045, 0, 0xfff2dc, look.dark || D?.dark ? .38 : .5); } }   // (on snow, ice and white deck a lit lip is lost: there the edge is a dark blue line)
+        if (white) strokes(rim, .045, 0, 0x1e3a66, .4); else if (sandy) strokes(rim, .04, 0, 0x5a3414, .38); else strokes(rim, .03, 0, 0xfff2dc, look.dark || D?.dark ? .24 : .32); } }   // (on snow, ice and white deck a lit lip is lost: there the edge is a dark blue line)
     if (sides.length) { const m = new THREE.Mesh(mergeGeometries(sides), mat(look.side(), { color: new THREE.Color(look.sideTint || 0xece0d4).multiplyScalar(look.indoor || D ? (look.dark || D?.dark ? .7 : .88) : .74), vertexColors: true,   // faces darker than tops, so a step reads as height
  emissive: 0x2a2620 })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
     // water: one sheet over the wet cells, a little under the ground; lava glows
@@ -683,9 +683,9 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       if (ghosts.length) { const gm = new THREE.Mesh(mergeGeometries(ghosts), new THREE.MeshBasicMaterial({ color: 0xf4ecd8, transparent: true, opacity: .38, depthTest: false })); gm.renderOrder = 4; g.add(gm); }   // a covering square a wall stands in front of: its outline shows through
       if (pips.length) { const rm = new THREE.Mesh(mergeGeometries(rims), rimM), pm = new THREE.Mesh(mergeGeometries(pips), pipM); rm.renderOrder = 5; pm.renderOrder = 6; g.add(rm); g.add(pm); } }
     // ---------- a mansion's rug down the middle of the floor, so a hall is a room and not a plank field
-    if (RM?.rug) { for (const [w2, h2, z, color] of [[W * .5 + .16, H * .4 + .16, .006, RM.edge], [W * .5, H * .4, .008, RM.rug]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w2, h2), new THREE.MeshStandardMaterial({ color, roughness: 1, depthWrite: false })); m.position.z = z; m.renderOrder = z * 100; m.receiveShadow = true; g.add(m); } }
+    if (RM?.rug) { for (const [w2, h2, z, color] of [[W * .5 + .16, H * .4 + .16, .006, RM.edge], [W * .5, H * .4, .008, new THREE.Color(RM.rug).lerp(new THREE.Color(0x6a625a), .45).getHex()]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w2, h2), new THREE.MeshStandardMaterial({ color, roughness: 1, depthWrite: false })); m.position.z = z; m.renderOrder = z * 100; m.receiveShadow = true; g.add(m); } }
     if (b.environment === 'mansion' && !D && !RM) { const rt = tex('m/cloth_red'), rg = new THREE.PlaneGeometry(W * .5, H * .4), ruv = rg.attributes.uv; for (let k = 0; k < ruv.count; k++) ruv.setXY(k, ruv.getX(k) * Math.max(1, W * .4), ruv.getY(k) * Math.max(1, H * .3));   // repeats by its UVs: a clone of a texture still loading warns
-      const rug = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: rt, color: 0xd8c0b0, roughness: 1, depthWrite: false })); rug.position.set(0, 0, .008); rug.renderOrder = .8;   // no depth written: the square grid still shows on it
+      const rug = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: rt, color: 0x9a8078, roughness: 1, depthWrite: false })); rug.position.set(0, 0, .008); rug.renderOrder = .8;   // no depth written: the square grid still shows on it
       rug.receiveShadow = true; g.add(rug);
       const border = new THREE.Mesh(new THREE.PlaneGeometry(W * .5 + .16, H * .4 + .16), new THREE.MeshStandardMaterial({ color: 0xb08a40, roughness: .9, depthWrite: false })); border.position.set(0, 0, .006); border.renderOrder = .6; g.add(border); }
     // ---------- a cave's camp: a fire in a ring of stones just off the board at each side (on a square it read as something in the way), the warm light against the cave's cold
