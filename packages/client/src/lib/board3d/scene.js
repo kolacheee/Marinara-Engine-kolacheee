@@ -521,8 +521,8 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       if (c.terrain === 'rock') { const o = new THREE.Group(); lump(.5, rockM, o, 0, .25, 0, rnd, 1.35); lump(.26, rockM, o, .3 * (r(1) < .5 ? 1 : -1), .12, .28, rnd, 1); snowOn(o, .5, 1.35); gemsOn(o, c, .5); stand(o, c); continue; }
       // inside a dungeon or a building, or in town: the place's own furniture and fittings as the cover
       const SC = D && SET_COVER[b.place.dungeonSet];
-      if (SC && c.terrain === 'forest' && setProp(c, SC.light, r)) continue;
-      if (SC && c.terrain === 'ruin' && setProp(c, SC.heavy, r, .9)) continue;
+      if (SC && c.terrain === 'forest' && setProp(c, SC.light, r, D.station ? 1 : .8)) continue;   // a station's fittings are small boxes: drawn larger, or the cover could not be seen
+      if (SC && c.terrain === 'ruin' && setProp(c, SC.heavy, r, D.station ? 1.1 : .9)) continue;
       if (SC?.solid === 'pillar' && c.terrain === 'mountain' && c.solid) { pillar(c); continue; }
       if (SC && SC.solid !== 'rock' && c.terrain === 'mountain' && c.solid && (SC.solid ? setProp(c, SC.solid, r, 1) : named(c, ['column'], r, 1))) continue;
       if ((townKit || b.environment === 'spaceship') && (c.terrain === 'forest' || c.terrain === 'ruin') && street(c, r, c.terrain === 'ruin')) continue;
