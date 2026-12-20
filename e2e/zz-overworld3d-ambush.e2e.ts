@@ -179,14 +179,18 @@ async function roamUntilAmbushed(page: Page, request: APIRequestContext, chatId:
     overworld: { at?: { x: number; y: number } };
   };
   expect(ow.overworld.at).toEqual(hit.at);
-  await expect(page.getByText(/Something stirs in the wild!/u)).toBeVisible({ timeout: 20_000 });
+  // the map's banner, unless the fight already took the screen (a Classic battle starts within a second or two)
+  await expect(page.getByText(/Something stirs in the wild!|Battle starts\./u).first()).toBeVisible({ timeout: 20_000 });
   // No more walking until the meeting is told.
   const before = JSON.stringify(ow.overworld.at);
-  await page.locator("[data-overworld3d] canvas").last().focus();
-  await page.keyboard.down("d");
-  await page.waitForTimeout(2000);
-  await page.keyboard.up("d");
-  await page.waitForTimeout(1500);
+  const map = page.locator("[data-overworld3d] canvas").last();
+  if (await map.isVisible()) {
+    await map.focus();
+    await page.keyboard.down("d");
+    await page.waitForTimeout(2000);
+    await page.keyboard.up("d");
+    await page.waitForTimeout(1500);
+  }
   const after = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
     overworld: { at?: unknown };
   };
