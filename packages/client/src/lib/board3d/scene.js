@@ -306,7 +306,7 @@ export async function mountBoard3d(host, opts = {}) {
     const capHue = new THREE.Color(RM ? RM.cap : D ? D.wallTint : look.wallTint || (b.environment === 'mansion' ? 0x7a5238 : b.environment === 'spaceship' ? 0x708090 : 0x8a8078)), capHsl = capHue.getHSL({});
     // (plain, a block of wall read as a hole in the floor: it carries the wall's own stone, dark and laid crosswise, and it
     // is lighter toward the edges, so it reads as a solid top)
-    const capMap = (D ? D.wallMat?.map : look.wall?.()) || null;
+    const capMap = (D ? D.wallMat?.map : look.indoor ? look.wall?.() : null) || null;   // indoors only: on broken concrete or a field wall outdoors it read as planks
     const topM = new THREE.MeshStandardMaterial({ map: capMap, color: new THREE.Color().setHSL(capHsl.h, Math.min(.3, capHsl.s), capMap ? (look.dark || D ? .3 : .34) : look.dark || D ? .17 : .21, THREE.SRGBColorSpace), roughness: .95 });
     const copeM = new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(capHsl.h, Math.min(.25, capHsl.s), D?.dark || look.dark ? .5 : .64, THREE.SRGBColorSpace), roughness: .85 });
     const isWall = (n) => { const m = n && offMap(n); return !!m && (m.terrain === 'wall' || (m.solid && m.terrain !== 'mountain' && m.terrain !== 'water' && m.terrain !== 'rock')); };
@@ -547,11 +547,13 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         else if (look.growth === 'column') { const t = build('column'); if (t) stand(dress(t), c, .5); }
         else if (look.growth === 'console') { const o = new THREE.Group(); const bx = new THREE.Mesh(new THREE.BoxGeometry(.6, .7, .4), new THREE.MeshStandardMaterial({ color: 0x3a3e46, metalness: .4, roughness: .5 })); bx.position.y = .35; o.add(bx);
           const s = new THREE.Mesh(new THREE.PlaneGeometry(.45, .25), new THREE.MeshStandardMaterial({ color: 0x40d0ff, emissive: 0x40d0ff, emissiveIntensity: 1.4 })); s.position.set(0, .55, .205); o.add(s); stand(o, c); }
-        else { // dry country: a few low bushes of bare twigs with a little grey-green leaf, not a mat of green blades
-          const o = new THREE.Group(), twig = SM(look.growth === 'dead' ? 0x7a5a40 : 0x8a7048, { roughness: 1 }), leaf = SM(look.growth === 'dead' ? 0x8a7a5a : 0x9a9a68, { roughness: 1, flatShading: true });
-          for (let k = 0; k < 3; k++) { const bx = (r(60 + k) - .5) * .55, bz = (r(63 + k) - .5) * .5, sc = .7 + r(66 + k) * .5;
-            for (let t = 0; t < 7; t++) { const tw = new THREE.Mesh(new THREE.CylinderGeometry(.006, .012, .3 * sc, 4), twig); const a = t / 7 * 6.28 + r(70 + t); tw.position.set(bx + Math.cos(a) * .05, .13 * sc, bz + Math.sin(a) * .05); tw.rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5); o.add(tw); }
-            if (look.growth !== 'dead' || r(80 + k) < .4) for (let t = 0; t < 3; t++) { const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(.06 * sc, 0), leaf); lf.position.set(bx + (r(90 + t) - .5) * .14, .2 * sc + r(95 + t) * .06, bz + (r(98 + t) - .5) * .12); o.add(lf); } }
+        else { // dry country: a thicket of bare twigs with a little grey-green leaf on a low mound, not a mat of green blades
+          // (three thin bushes were no bigger than the grass tufts on open ground, and a square of cover could not be told from one without)
+          const o = new THREE.Group(), twig = SM(look.growth === 'dead' ? 0x6a4a32 : 0x7a6040, { roughness: 1 }), leaf = SM(look.growth === 'dead' ? 0x8a7a5a : 0x9a9a68, { roughness: 1, flatShading: true });
+          lump(.2, rockM, o, (r(58) - .5) * .3, .04, (r(59) - .5) * .3, rnd, .45);
+          for (let k = 0; k < 4; k++) { const bx = (r(60 + k) - .5) * .5, bz = (r(63 + k) - .5) * .45, sc = 1.05 + r(66 + k) * .5;
+            for (let t = 0; t < 9; t++) { const tw = new THREE.Mesh(new THREE.CylinderGeometry(.01, .02, .3 * sc, 4), twig); const a = t / 9 * 6.28 + r(70 + t); tw.position.set(bx + Math.cos(a) * .05, .13 * sc, bz + Math.sin(a) * .05); tw.rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5); o.add(tw); }
+            if (look.growth !== 'dead' || r(80 + k) < .6) for (let t = 0; t < 4; t++) { const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(.07 * sc, 0), leaf); lf.position.set(bx + (r(90 + t) - .5) * .14, .2 * sc + r(95 + t) * .06, bz + (r(98 + t) - .5) * .12); o.add(lf); } }
           stand(o, c); }
       } else if (c.terrain === 'mountain') {
         const o = new THREE.Group(); lump(.34, rockM, o, (r(1) - .5) * .2, .18, (r(2) - .5) * .2, rnd, c.solid ? 1.6 : .9); if (c.solid) { snowOn(o, .34, 1.6); gemsOn(o, c, .34); } if (!c.solid) lump(.16, rockM, o, .25, .05, .2, rnd, .8); stand(o, c);
@@ -597,7 +599,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         if (kind === 'crack' && (r(9) > .5 || !(c.x === 0 || c.y === 0 || c.x === W - 1 || c.y === H - 1 || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isWet(c.x + dx, c.y + dy))))) continue;
         const o = new THREE.Group(), ox = (r(2) - .5) * .6, oz = (r(3) - .5) * .6;
         if (kind === 'tuft' || kind === 'dry') { const t = build('tufts', 4 + Math.floor(r(4) * 4), .55, .55, Math.floor(r(5) * 99)); if (!t) continue;
-          if (kind === 'dry' || look.snow) t.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set(look.snow ? 0xc8c8b8 : dryTint); } }); t.scale.set(.8, .42, .8); t.position.set(ox, 0, oz); o.add(t); }   // pressed low: at full height they read a little as cover
+          if (kind === 'dry' || look.snow) t.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set(look.snow ? 0xc8c8b8 : dryTint); } }); t.scale.set(.8, kind === 'dry' ? .3 : .42, .8); t.position.set(ox, 0, oz); o.add(t); }   // pressed low: at full height they read a little as cover
         else if (kind === 'flower') for (let i = 0; i < 5; i++) { const f = new THREE.Mesh(flowerG, flowerM[Math.floor(r(6) * 4)]); f.position.set(ox + (r(10 + i) - .5) * .3, .06, oz + (r(20 + i) - .5) * .3); o.add(f); }
         else if (kind === 'pebble') { const rr = (() => { let k = 0; return () => r(40 + ++k); })(); for (let i = 0; i < 2 + Math.floor(r(7) * 3); i++) lump(.04 + r(30 + i) * .05, rockM, o, ox + (r(50 + i) - .5) * .4, .02, oz + (r(60 + i) - .5) * .4, rr, .6); }
         else if (kind === 'crack') { const cm = new THREE.MeshBasicMaterial({ color: 0xe0601c }); let px = ox - .2, pz = oz + (r(130) - .5) * .2;
