@@ -307,8 +307,9 @@ export async function mountBoard3d(host, opts = {}) {
     // (plain, a block of wall read as a hole in the floor: it carries the wall's own stone, dark and laid crosswise, and it
     // is lighter toward the edges, so it reads as a solid top)
     const capMap = (D ? D.wallMat?.map : look.indoor ? look.wall?.() : null) || null;   // indoors only: on broken concrete or a field wall outdoors it read as planks
-    const topM = new THREE.MeshStandardMaterial({ map: capMap, color: new THREE.Color().setHSL(capHsl.h, Math.min(.3, capHsl.s), capMap ? (look.dark || D ? .3 : .34) : look.dark || D ? .17 : .21, THREE.SRGBColorSpace), roughness: .95 });
-    const copeM = new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(capHsl.h, Math.min(.25, capHsl.s), D?.dark || look.dark ? .5 : .64, THREE.SRGBColorSpace), roughness: .85 });
+    const topM = new THREE.MeshStandardMaterial({ map: capMap, color: new THREE.Color().setHSL(capHsl.h, Math.min(.3, capHsl.s), capMap ? (look.dark || D ? .4 : .44) : look.dark || D ? .17 : .21, THREE.SRGBColorSpace), roughness: .95 });
+    // (pale, it ringed the dark top like the lip of a hole: on a stone top it is the top's own edge in shadow, darker)
+    const copeM = new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(capHsl.h, Math.min(.25, capHsl.s), capMap ? .1 : D?.dark || look.dark ? .5 : .64, THREE.SRGBColorSpace), roughness: .85 });
     const isWall = (n) => { const m = n && offMap(n); return !!m && (m.terrain === 'wall' || (m.solid && m.terrain !== 'mountain' && m.terrain !== 'water' && m.terrain !== 'rock')); };
     const capWall = (w, c, h) => { const cap = new THREE.Mesh(new THREE.BoxGeometry(1.02, .08, 1.02), topM); cap.position.y = h + .04; w.add(cap);
       for (const [dx, dy, sx, sz, x, z] of [[1, 0, .09, 1.04, .475, 0], [-1, 0, .09, 1.04, -.475, 0], [0, 1, 1.04, .09, 0, .475], [0, -1, 1.04, .09, 0, -.475]]) { if (isWall(C(c.x + dx, c.y + dy))) continue;   // only where the wall ends, so a run of it is one wall
