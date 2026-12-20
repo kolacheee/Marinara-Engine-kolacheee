@@ -8,7 +8,7 @@
 // ──────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { ArrowDownToLine, ArrowLeft, Loader2 } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useTranslation, useTranslation as useUiTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
   WORLD_TOWN_SPOT,
@@ -93,6 +93,7 @@ export function Hd2dTownView({
   handleRef,
   onLeave,
 }: Hd2dTownViewProps) {
+  const { t: localizeUi } = useUiTranslation();
   const { t } = useTranslation();
   const { data: town } = useTown(chatId, turnKey, true);
   const { data: overworld } = useOverworld(chatId, turnKey, true);
@@ -344,7 +345,9 @@ export function Hd2dTownView({
         let earlyIndex: Hd2dTownIndex | null = null;
         const keyless = homes.filter((home) => !home.key);
         if (keyless.length) {
-          earlyIndex = indexLib.townIndex(indexLib.g2specOf(planSpec, interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id)));
+          earlyIndex = indexLib.townIndex(
+            indexLib.g2specOf(planSpec, interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id)),
+          );
           for (const found of indexLib.homeLots(earlyIndex, keyless, chron, [...plots.keys()])) {
             plots.set(found.plot, found.words);
           }
@@ -407,7 +410,10 @@ export function Hd2dTownView({
               if (cancelled) return;
               try {
                 const index =
-                  earlyIndex ?? indexLib.townIndex(indexLib.g2specOf(planSpec, interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id)));
+                  earlyIndex ??
+                  indexLib.townIndex(
+                    indexLib.g2specOf(planSpec, interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id)),
+                  );
                 const { byKey } = indexLib.placeWorldTown(index, live.current.town, sceneChron);
                 placingRef.current = { index, byKey, spotWords: (key, info) => indexLib.spotWords(index, key, info) };
                 // For the end-to-end check: where the world's buildings stand.
@@ -509,7 +515,7 @@ export function Hd2dTownView({
           {where?.quarter && (
             <span className="truncate text-xs text-white/60">
               {where.quarter}
-              {where.trade ? `, ${where.trade}` : ""}
+              {where.trade ? localizeUi("ui.noodle.noodlehome.value1", { value1: where.trade }) : ""}
             </span>
           )}
           {!ready && !failed && <Loader2 size={13} className="animate-spin text-white/60" />}
@@ -610,7 +616,7 @@ export function Hd2dTownView({
                     {list.map((stack) => (
                       <li key={stack.id} className="flex items-center gap-1">
                         <span className="min-w-0 flex-1 truncate" title={stack.name}>
-                          {stack.quantity > 1 ? `${stack.quantity} ` : ""}
+                          {stack.quantity > 1 ? localizeUi("ui.game.npcsview.value1", { value1: stack.quantity }) : ""}
                           {stack.name}
                         </span>
                         <button

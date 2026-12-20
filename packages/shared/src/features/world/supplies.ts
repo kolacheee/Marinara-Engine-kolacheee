@@ -132,14 +132,35 @@ export function worldSupplyShopGoods(kit: {
 }
 
 /** The word a vehicle for sale is named after, of a way's `needs`: the plain vehicle where the list has one. */
-const VEHICLE_WORDS = ["boat", "shuttle", "starship", "motorcar", "car", "bicycle", "motorbike", "aerodyne", "flying sword", "airplane"];
+const VEHICLE_WORDS = [
+  "boat",
+  "shuttle",
+  "starship",
+  "motorcar",
+  "car",
+  "bicycle",
+  "motorbike",
+  "aerodyne",
+  "flying sword",
+  "airplane",
+];
 const VEHICLE_NAMES: Record<string, string> = { boat: "Sailing boat", car: "Used car", ship: "Sailing ship" };
 /** Its price in days of one member's food (loop panel r3: priced off the dearest good, a 1920s motorcar was 7000
  *  shifts): with the whole party working shifts and filling orders, a bicycle is a couple of weeks away, a car or
  *  a boat a season, a starship a long campaign. */
 const VEHICLE_PRICE: Record<string, number> = {
-  bicycle: 15, bike: 15, motorbike: 60, boat: 60, car: 100, motorcar: 100, "flying sword": 150, shuttle: 120,
-  ship: 200, aerodyne: 300, airplane: 400, starship: 500,
+  bicycle: 15,
+  bike: 15,
+  motorbike: 60,
+  boat: 60,
+  car: 100,
+  motorcar: 100,
+  "flying sword": 150,
+  shuttle: 120,
+  ship: 200,
+  aerodyne: 300,
+  airplane: 400,
+  starship: 500,
 };
 
 /**
@@ -153,16 +174,39 @@ export function worldVehicleShopGoods(kit: {
   shop?: ReadonlyArray<{ name: string; price: number; from?: number; service?: boolean }>;
   travel?: ReadonlyArray<{ id?: string; label: string; crosses?: string; speed?: number; needs?: readonly string[] }>;
   sizes?: readonly unknown[];
-}): Array<{ name: string; price: number; from: number; service?: undefined; vehicle: true; way?: string; ways: string[] }> {
+}): Array<{
+  name: string;
+  price: number;
+  from: number;
+  service?: undefined;
+  vehicle: true;
+  way?: string;
+  ways: string[];
+}> {
   const goods = (kit.shop ?? []).filter((thing) => !thing.service);
   if (!goods.length) return [];
   // a day's food for one, as the shop sells it (worldSupplyShopGoods): the kit's own meal, else half again its
   // cheapest everyday good
-  const cheapest = Math.max(1, Math.min(...goods.filter((thing) => (thing.from ?? 0) === 0).map((thing) => thing.price), Infinity) || goods[0]!.price);
-  const base = goods.find((thing) => SHOP_ALIASES.provisions!.test(thing.name))?.price ?? Math.max(1, Math.round(cheapest * 1.5));
+  const cheapest = Math.max(
+    1,
+    Math.min(...goods.filter((thing) => (thing.from ?? 0) === 0).map((thing) => thing.price), Infinity) ||
+      goods[0]!.price,
+  );
+  const base =
+    goods.find((thing) => SHOP_ALIASES.provisions!.test(thing.name))?.price ?? Math.max(1, Math.round(cheapest * 1.5));
   const top = Math.max(1, (kit.sizes?.length ?? 4) - 1);
-  const ways = [...(kit.travel ?? [])].filter((way) => way.needs?.length).sort((a, b) => (a.speed ?? 1) - (b.speed ?? 1));
-  const out: Array<{ name: string; price: number; from: number; service?: undefined; vehicle: true; way?: string; ways: string[] }> = [];
+  const ways = [...(kit.travel ?? [])]
+    .filter((way) => way.needs?.length)
+    .sort((a, b) => (a.speed ?? 1) - (b.speed ?? 1));
+  const out: Array<{
+    name: string;
+    price: number;
+    from: number;
+    service?: undefined;
+    vehicle: true;
+    way?: string;
+    ways: string[];
+  }> = [];
   const opens = (name: string, needs: readonly string[]) =>
     needs.some((word) => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(name));
   for (const way of ways) {
@@ -182,8 +226,17 @@ export function worldVehicleShopGoods(kit: {
     const price = base * times;
     const step = price >= 1000 ? 50 : price >= 100 ? 10 : 1;
     // every way of the kit this vehicle's name opens (a starship flies the freighter routes too)
-    const ways = (kit.travel ?? []).filter((each) => each.id && each.needs?.length && opens(name, each.needs)).map((each) => each.id!);
-    out.push({ name, price: Math.max(1, Math.round(price / step) * step), from, vehicle: true, ...(way.id ? { way: way.id } : {}), ways });
+    const ways = (kit.travel ?? [])
+      .filter((each) => each.id && each.needs?.length && opens(name, each.needs))
+      .map((each) => each.id!);
+    out.push({
+      name,
+      price: Math.max(1, Math.round(price / step) * step),
+      from,
+      vehicle: true,
+      ...(way.id ? { way: way.id } : {}),
+      ways,
+    });
   }
   return out;
 }
@@ -235,7 +288,7 @@ export function worldSupplies(
       every: 1,
       harsh: { habitats: family === "wasteland" ? "all" : ["desert"], times: 2 },
       out: { effects: ["no-recovery"], condition: f.starving, after: 2 },
-      start: 7,   // a week's food (the owner 2026-12-18: real distances, so a party sets out for a week)
+      start: 7, // a week's food (the owner 2026-12-18: real distances, so a party sets out for a week)
     },
     {
       id: "light",
@@ -246,7 +299,7 @@ export function worldSupplies(
       count: 1,
       every: 3,
       out: { effects: ["short-sight", "more-ambush"], after: 0 },
-      start: 18,   // about a week of nights
+      start: 18, // about a week of nights
     },
     {
       id: "tent",

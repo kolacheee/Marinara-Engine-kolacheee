@@ -58,7 +58,9 @@ export function worldKitItems(kit: WorldKit | null | undefined): WorldKitItems |
   const shop: RulesetCatalogEntry[] = [
     ...(kit.shop ?? []),
     ...worldSupplyShopGoods(kit),
-    ...worldVehicleShopGoods(kit).filter((car) => !(kit.shop ?? []).some((thing) => thing.name.toLowerCase() === car.name.toLowerCase())),
+    ...worldVehicleShopGoods(kit).filter(
+      (car) => !(kit.shop ?? []).some((thing) => thing.name.toLowerCase() === car.name.toLowerCase()),
+    ),
   ].map((thing, index) => ({
     id: slug(thing.name, "-", `thing-${index + 1}`, entryIds),
     label: thing.name,
