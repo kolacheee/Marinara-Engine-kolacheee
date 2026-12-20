@@ -13414,7 +13414,20 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     // The scene stands a party on a town's square, a little off its cell: a roam may start that close.
     if (Math.hypot(path[0]!.x - stood.x, path[0]!.y - stood.y) > 3)
       return reply.status(409).send({ error: "The party has moved since; try again." });
-    const steps = worldRoamSteps(world, path[0]!, path.slice(1));
+    // the party's own craft over any ground (an owned flier; any owned ship on a star map) sets the pace
+    const owned = overworldMeans(world, meta, await overworldSupplyList(chatId, meta, world));
+    const pace = Math.max(
+      1,
+      ...world.kit.travel
+        .filter(
+          (way) =>
+            way.needs?.length &&
+            (owned ? owned.ways.has(way.id) : false) &&
+            (way.crosses === "any" || world.kit.scale === "sector"),
+        )
+        .map((way) => way.speed ?? 1),
+    );
+    const steps = worldRoamSteps(world, path[0]!, path.slice(1), pace);
     if ("error" in steps) return reply.status(400).send({ error: steps.error });
     const roamId = randomUUID();
     // Light sets how far the party sees (supplies.ts): at night, without light (or short of it), half as far.

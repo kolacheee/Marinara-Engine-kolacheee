@@ -47,6 +47,8 @@ export interface WorldRoamGrid {
   days: Float64Array;
   /** Per cell: on a way over land (a road, a bridge, a pass). */
   road: Uint8Array;
+  /** The days a step takes on open ground at walking pace. */
+  perCell: number;
 }
 
 const grids = new WeakMap<GameWorld["world"], WorldRoamGrid>();
@@ -79,7 +81,7 @@ export function worldRoamGrid(game: GameWorld): WorldRoamGrid {
     else if ((kinds[ground] ?? "open") !== "open") days[i] = 0;
     else days[i] = perCell * (ROUGH[looks[ground]!] ?? 1);
   }
-  const grid = { width, height, days, road };
+  const grid = { width, height, days, road, perCell };
   grids.set(game.world, grid);
   return grid;
 }
@@ -106,6 +108,9 @@ export function worldRoamSteps(
   game: GameWorld,
   from: WorldPoint,
   path: readonly WorldPoint[],
+  /** Times walking pace the party's own craft goes over any ground (an owned flier, a ship on a star map): a step
+   *  takes no longer than that (loop panel r3: a party with a starship drifted at walking pace). */
+  pace = 1,
 ): { cells: number[]; days: number } | { error: string } {
   const grid = worldRoamGrid(game);
   if (!path.length) return { error: "No steps." };
@@ -118,7 +123,8 @@ export function worldRoamSteps(
     if (Math.hypot(at.x - before.x, at.y - before.y) > 1.01) return { error: "The party cannot leap." };
     const next = cellOf(grid, at);
     if (next < 0 || grid.days[next]! <= 0) return { error: "The party cannot cross there." };
-    days += (grid.days[next]! * Math.hypot(at.x - before.x, at.y - before.y)) / 1;
+    const step = pace > 1 ? Math.min(grid.days[next]!, grid.perCell / pace) : grid.days[next]!;
+    days += step * Math.hypot(at.x - before.x, at.y - before.y);
     if (next !== cell) cells.push(next);
     cell = next;
     before = at;

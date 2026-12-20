@@ -69,7 +69,7 @@ async function givePurse(request: import("@playwright/test").APIRequestContext, 
   const family = ow.overworld.fares?.family;
   if (!family?.length) return;
   const big = [...family].sort((a, b) => b.value - a.value)[0]!;
-  await request.post(`/api/game/inventory`, { data: { chatId, ops: [{ op: "add", name: big.name, count: 500 } ] } });
+  await request.post(`/api/game/inventory`, { data: { chatId, ops: [{ op: "add", name: big.name, count: 500 }] } });
 }
 
 test("space: fast travel needs a ship; transit gates do not", async ({ request }) => {
@@ -108,11 +108,17 @@ test("space: fast travel needs a ship; transit gates do not", async ({ request }
     // Space's equivalents of the land loop (2026-12-18): the place the party is at is worked from the card, and the
     // party rests aboard wherever it is.
     {
-      const here = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as { overworld: { here: string } };
+      const here = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
+        overworld: { here: string };
+      };
       const place = game.world.places.find((each) => each.id === here.overworld.here)!;
-      const node = worldGatherNodes(game).find((each) => Math.hypot(each.at.x - place.at.x, each.at.y - place.at.y) < 0.01)!;
+      const node = worldGatherNodes(game).find(
+        (each) => Math.hypot(each.at.x - place.at.x, each.at.y - place.at.y) < 0.01,
+      )!;
       expect(node).toBeTruthy();
-      const took = await request.post(`/api/game/${chatId}/overworld/act`, { data: { kind: "gather", target: node.id } });
+      const took = await request.post(`/api/game/${chatId}/overworld/act`, {
+        data: { kind: "gather", target: node.id },
+      });
       console.log("orbit take", took.status(), (await took.text()).slice(0, 200));
       expect(took.ok()).toBe(true);
       const rested = await request.post(`/api/game/${chatId}/overworld/act`, { data: { kind: "camp" } });
@@ -131,21 +137,44 @@ test("space: fast travel needs a ship; transit gates do not", async ({ request }
       if ((place.rank ?? 0) >= 2) expect(cars.length).toBeGreaterThan(0);
       const ship = cars.find((good) => /starship/i.test(good.name));
       if (ship) {
-        await request.post(`/api/game/inventory`, { data: { chatId, ops: [{ op: "add", name: "credit", count: ship.price }] } });
+        await request.post(`/api/game/inventory`, {
+          data: { chatId, ops: [{ op: "add", name: "credit", count: ship.price }] },
+        });
         const bought = await request.post(`/api/game/${chatId}/overworld/act`, {
           data: { kind: "buy", item: ship.name, count: 5 },
         });
         console.log("bought ship", bought.status(), (await bought.text()).slice(0, 200));
         expect(bought.ok()).toBe(true);
-        const inv = ((await meta()).gameInventory as Array<{ name: string; quantity: number }>).filter((each) => each.name === ship.name);
+        const inv = ((await meta()).gameInventory as Array<{ name: string; quantity: number }>).filter(
+          (each) => each.name === ship.name,
+        );
         expect(inv.reduce((sum, each) => sum + each.quantity, 0)).toBe(1);
       } else
-        await request.post(`/api/game/inventory`, { data: { chatId, ops: [{ op: "add", name: "Starship", count: 1 }] } });
+        await request.post(`/api/game/inventory`, {
+          data: { chatId, ops: [{ op: "add", name: "Starship", count: 1 }] },
+        });
     }
     const means = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
       overworld: { means?: string[] };
     };
     expect(means.overworld.means).toContain("jump_lane");
+    // With a ship the party roams the sector at the ship's pace, not at 2 days a cell (loop panel r3).
+    {
+      const ow = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
+        overworld: { here: string; at?: { x: number; y: number } };
+      };
+      const from = ow.overworld.at ?? game.world.places.find((each) => each.id === ow.overworld.here)!.at;
+      const clock = (m: Record<string, unknown>) => {
+        const t = m.gameTime as { day: number; hour: number; minute: number };
+        return t.day * 1440 + t.hour * 60 + t.minute;
+      };
+      const before = clock(await meta());
+      const path = [0, 0.5, 1].map((d) => ({ x: from.x + d, y: from.y }));
+      const roamed = await request.post(`/api/game/${chatId}/overworld/roam`, { data: { path } });
+      const after = clock(await meta());
+      console.log("roam with a ship", roamed.status(), after - before, "minutes");
+      if (roamed.ok()) expect(after - before).toBeLessThan(12 * 60);
+    }
     const ok = await request.post(`/api/game/${chatId}/overworld/walk`, { data: { to } });
     console.log("with a ship", ok.status());
     expect(ok.ok()).toBe(true);
@@ -292,11 +321,18 @@ test("fantasy: touch a wild waystone, then step through to a town", async ({ pag
 test("1920s: the rail is paid for by the ride", async ({ request }) => {
   const { chatId, game, meta } = await makeGame(request, "the_1920s");
   try {
-    const ow = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as { overworld: { here: string } };
+    const ow = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
+      overworld: { here: string };
+    };
     const here = ow.overworld.here;
-    const link = game.world.links.find((each) => (each.from === here || each.to === here) && /rail|streetcar|steamship/u.test(each.way));
+    const link = game.world.links.find(
+      (each) => (each.from === here || each.to === here) && /rail|streetcar|steamship/u.test(each.way),
+    );
     if (!link) {
-      console.log("no public line from the start town; fare check skipped", JSON.stringify(game.world.links.map((each) => each.way)));
+      console.log(
+        "no public line from the start town; fare check skipped",
+        JSON.stringify(game.world.links.map((each) => each.way)),
+      );
       return;
     }
     const to = link.from === here ? link.to : link.from;
@@ -308,7 +344,15 @@ test("1920s: the rail is paid for by the ride", async ({ request }) => {
     console.log("lines", JSON.stringify(lines));
     expect(lines.some((line) => /in fares/u.test(line))).toBe(true);
     // the party's own airplane flies it back, faster than the rail and with no fare (loop panel r3)
-    await request.post(`/api/game/inventory`, { data: { chatId, ops: [{ op: "add", name: "Airplane", count: 1 }, { op: "add", name: "Petrol cans", count: 3 }] } });
+    await request.post(`/api/game/inventory`, {
+      data: {
+        chatId,
+        ops: [
+          { op: "add", name: "Airplane", count: 1 },
+          { op: "add", name: "Petrol cans", count: 3 },
+        ],
+      },
+    });
     const flew = await request.post(`/api/game/${chatId}/overworld/walk`, { data: { to: here } });
     const flown = (await flew.json()) as { walk?: { ways?: string[] } };
     console.log("flew", flew.status(), JSON.stringify(flown.walk?.ways));
