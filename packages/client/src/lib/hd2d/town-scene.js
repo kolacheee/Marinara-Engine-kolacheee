@@ -11,7 +11,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { planInterior, cellarSteps, kitRoomNames, MODERN_KITS } from './interior.js';
+import { planInterior, cellarSteps, kitRoomNames, kitDress, MODERN_KITS } from './interior.js';
 import { buildInterior, makeWalk } from './interior3d.js';
 import { planChurch } from './church.js';
 import { PLANNERS } from './buildings.js';
@@ -1873,18 +1873,18 @@ function doorNear(maxD = .7) { const L = world.lead; let best = null, bd = maxD;
 // test hook: walk into a hand-made plan (prop sheets)
 // a modern setting's lodging is a hotel block, not the coaching inn round its yard (same lot, its own plan)
 const MODERN_SWAP = { courtinn: 'hotel', mansion: 'villa', townhall: 'townhallm', guildhall: 'townhallm', hospital: 'clinic', school: 'schoolm' };
-const NOW_SWAP = { keep: 'police', bourse: 'bank', bathhouse: 'spa', towerhouse: 'apartments', almshouse: 'sheltered', warehouse: 'warehousem' };   // modern, cyber and space towns (scrap keeps the fort, the trading arcade and the open tubs)
+const NOW_SWAP = { keep: 'police', bourse: 'bank', bathhouse: 'spa', towerhouse: 'apartments', almshouse: 'sheltered', warehouse: 'warehousem', shambles: 'butcherm', tannery: 'tannerym' };   // modern, cyber and space towns (scrap keeps the fort, the trading arcade and the open tubs)
 const EASTERN_SWAP = { parish: 'temple', townhall: 'yamen', guildhall: 'yamen', mansion: 'siheyuan', hospital: 'medhall', school: 'academy', bathhouse: 'bathe' };
 const SCRAP_SWAP = { courtinn: 'flophouse', mansion: 'bossmanor', townhall: 'bosshouse', guildhall: 'bosshouse', hospital: 'sickhouse', school: 'shelterschool' };
 const CHURCH_OF = { modern: 'churchm', cyber: 'megachurch', space: 'chapelspace' };
 function planOf(name, o) { return PLANNERS[(name === 'parish' && CHURCH_OF[opts.kit]) || (opts.kit === 'cyber' && name === 'courtinn' && 'capsule') || (opts.kit === 'space' && name === 'courtinn' && 'hostel') || (opts.kit === 'scrap' && SCRAP_SWAP[name]) || (MODERN_KITS.has(opts.kit) && MODERN_SWAP[name]) || ((opts.kit === 'modern' || opts.kit === 'cyber' || opts.kit === 'space') && NOW_SWAP[name]) || (opts.kit === 'eastern' && EASTERN_SWAP[name]) || name](o); }
-function enterPlan(pl, o = {}) { if (pl && opts.kit) pl.roomNames = kitRoomNames(opts.kit, pl); const I = buildInterior(pl, { kit: opts.kit || null, day: o.day ?? S.day, shadows: S.hq, stair: null });
+function enterPlan(pl, o = {}) { if (pl && opts.kit) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); } const I = buildInterior(pl, { kit: opts.kit || null, day: o.day ?? S.day, shadows: S.hq, stair: null });
   const W = makeWalk(I, ['knight', 'mage', 'rogue', 'cleric'].map((n) => charTex[n]), { blob, day: o.day ?? S.day }); W.enter(); IN = { I, W, h: pl.H, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear();
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
 function enterHouse(h, o = {}) {
   const P = world.P, hh = (P.HH || []).find((q) => q.house === h.id) || null;
   const pl = h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
-  if (pl && opts.kit) pl.roomNames = kitRoomNames(opts.kit, pl);
+  if (pl && opts.kit) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
   const I = buildInterior(pl, { kit: opts.kit || null, day: S.day, shadows: S.hq, stair: o.stair || window.STAIR || null });
   const W = makeWalk(I, ['knight', 'mage', 'rogue', 'cleric'].map((n) => charTex[n]), { blob, day: S.day });
   if (!(o.cellar && W.enterCellar())) W.enter(); IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); opts.onEnter?.(doorInfo(h));

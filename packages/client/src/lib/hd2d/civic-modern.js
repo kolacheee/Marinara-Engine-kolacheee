@@ -381,3 +381,52 @@ export function planWarehouseModern(opt = {}) {
   return plan({ kind: 'warehousem', tier: 'civic', Wi, Di, floors, names, site: { w: Math.round(Wi / 3), d: Math.round(Di / 3), storeys: st, front: 'yard', doors: [{ side: 'f', at: Math.round(dx / 3) }], needs: [], open: [], rank: 'port and staple towns' },
     doorX: dx - 1, posts: false, core: { kind: 'flight', cells } });
 }
+
+// ---- a butcher's (19 x 7, the shambles' lot; QC: the modern shambles was the medieval open shed re-dressed). The shop along the
+// street with its chilled display cases and the till, the staff walk behind them; behind, the cutting room (the block, the bench,
+// the sink, a rail of cuts) and the walk-in cold room; the office and the staff toilet at the end of the shop. Cyber and space
+// sell vat meat from the same cases.
+export function planButcher(opt = {}) {
+  const Wi = 19, Di = 7, E = Wi - 1, N = Di - 1;
+  const shop = R(0, 'butchershop', 0, 0, 12, 3, { floor: 'tiles' }), off = R(1, 'office', 13, 0, 16, 3, { floor: 'floor' }), wc = R(2, 'staffwc', 17, 0, E, 3, { floor: 'tiles' });
+  const prep = R(3, 'cutting', 0, 4, 12, N, { floor: 'tiles' }), cold = R(4, 'coldroom', 13, 4, E, N, { floor: 'tiles' });
+  const rooms = [shop, off, wc, prep, cold];
+  const doors = [door('h,5,0', -1, 0, { street: 1 }), door('h,6,0', -1, 0, { street: 1 }), door('h,10,4', 0, 3), door('v,13,3', 0, 1), door('v,17,3', 1, 2), door('v,13,5', 3, 4)];
+  const A = props(rooms), P = A.P;
+  // the shop: two display cases and the till across it, the staff walk behind; a shelf of sauces and a fridge of drinks for the customers
+  P('meatcase', 1, 2, 4, 1, 2); P('meatcase', 5, 2, 4, 1, 2); P('counter', 10, 2, 2, 1, 2); P('scales', 9, 2, 1, 1, 2); P('shelf', 0, 0, 1, 1, 1); P('cupboard', 12, 0, 1, 1, 3); P('bin', 0, 3, 1, 1, 1);
+  // the cutting room: the block, the bench along the back wall, the sink, a rail of cuts; the cold room hung with sides
+  P('choppingblock', 5, 5, 2, 1, 0); P('worktop', 1, N, 3, 1, 0); P('washstand', 0, 4, 1, 1, 1); P('meatrail', 8, N, 3, 1, 0); P('bin', 12, N, 1, 1, 3); P('scales', 4, N, 1, 1, 0);
+  P('meatrail', 14, N, 4, 1, 0); P('meatrail', 14, 4, 3, 1, 2); P('crate', E, 4, 1, 1, 3);
+  // the office (the desk, the lockers) and the staff toilet
+  P('desk', 16, 1, 1, 1, 3); P('chair', 15, 1, 1, 1, 1); P('wardrobe', 13, 0, 1, 1, 2); P('board', 14, 0, 1, 1, 2); P('closestool', E, 0, 1, 1, 2); P('washstand', 17, 0, 1, 1, 2);
+  const f0 = { f: 0, rooms, doors, props: A.list, stair: noStair(), windows: [{ side: 'f', i: 2, kind: 'win' }, { side: 'f', i: 9, kind: 'win' }, { side: 'f', i: 15, kind: 'win' }, { side: 'b', i: 3, kind: 'win' }] };
+  const names = { butchershop: "Butcher's shop", office: 'Office', staffwc: 'Staff toilet', cutting: 'Cutting room', coldroom: 'Cold room' };
+  return plan({ kind: 'butcherm', tier: 'works', Wi, Di, floors: [f0], names, site: { w: 6, d: 2, storeys: 1, front: 'street', doors: [{ side: 'f', at: 2 }], needs: [], open: [], rank: '1+' }, doorX: 5, posts: false, core: null });
+}
+
+// ---- a leather works (13 x 13, the tannery's lot; QC: the modern tannery was the medieval tan yard re-dressed). Ground floor: the
+// wet end along the lane (the tanning drums, the lime and tan tanks, the fleshing tables, hides on a horse), the chemical store, the
+// washroom and lockers, the dispatch bay with the stair; upstairs the drying room (hides on rails, the dryer), the finishing room
+// (the dye vats and the benches) and the office.
+export function planLeatherWorks(opt = {}) {
+  const Wi = 13, Di = 13, E = Wi - 1, N = Di - 1, cells = [[E, 8], [E, 9], [E, 10]], stair = flight(cells, [E, 7], [E, 11], 2);
+  const wet = R(0, 'wetend', 0, 0, E, 6, { floor: 'worn' }), chem = R(1, 'chemstore', 0, 7, 4, N, { floor: 'worn' }), wc = R(2, 'staffwc', 5, 7, 7, N, { floor: 'tiles' }), dis = R(3, 'dispatch', 8, 7, E, N, { floor: 'worn' });
+  const r0 = [wet, chem, wc, dis], d0 = [door('h,6,0', -1, 0, { street: 1 }), door('h,7,0', -1, 0, { street: 1 }), door('h,2,7', 0, 1), door('h,6,7', 0, 2), door('h,10,7', 0, 3)];
+  const A = props(r0), P = A.P;
+  P('barkmill', 1, 1, 2, 2, 0); P('barkmill', 4, 1, 2, 2, 0); P('pit', 8, 1, 2, 2, 0, { liquor: 'lime' }); P('pit', 8, 4, 2, 2, 0, { liquor: 'tan' }); P('hides', E, 1, 1, 2, 3, { flat: 1 });
+  P('fleshbeam', 1, 5, 2, 1, 0); P('fleshbeam', 4, 5, 2, 1, 0); P('bin', 0, 0, 1, 1, 1); P('bucket', 8, 0, 1, 1, 0);
+  P('barkheap', 0, 9, 3, 4, 0); P('bin', 4, 8, 1, 1, 3); P('crate', 4, N, 1, 1, 0);
+  P('wcstall', 5, 11, 1, 2, 0); P('wcstall', 6, 11, 1, 2, 0); P('washstand', 7, 9, 1, 1, 3); P('wardrobe', 5, 8, 1, 1, 1);
+  P('crate', 8, N, 1, 1, 0); P('crate', 9, N, 1, 1, 0); P('hides', 8, 9, 1, 2, 1, { flat: 1 }); P('scales', 10, N, 1, 1, 0); P('trolley', 9, 8, 1, 1, 0);
+  const f0 = { f: 0, rooms: r0, doors: d0, props: A.list, stair: stair(0), windows: [{ side: 'f', i: 2, kind: 'win' }, { side: 'f', i: 10, kind: 'win' }, { side: 'l', i: 3, kind: 'win' }, { side: 'r', i: 4, kind: 'win' }] };
+  const dry = R(0, 'dryroom', 0, 0, E, 6, { floor: 'worn' }), fin = R(1, 'finishing', 0, 7, 7, N, { floor: 'floor' }), off = R(2, 'office', 8, 7, E, N, { floor: 'floor' });
+  const r1 = [dry, fin, off], d1 = [door('h,10,7', 0, 2), door('v,8,10', 1, 2), door('h,3,7', 0, 1)];
+  const B = props(r1), Q = B.P;
+  for (const x of [0, 4, 8]) { Q('hides', x, 1, 3, 1, 2); Q('hides', x, 4, 3, 1, 2); } Q('kiln', 11, 4, 2, 2, 3);
+  Q('worktop', 0, N, 3, 1, 0); Q('worktop', 4, N, 3, 1, 0); Q('dyevat', 5, 8, 2, 2, 0); Q('shelf', 0, 8, 1, 1, 1); Q('bin', 0, 10, 1, 1, 1);
+  Q('desk', 8, N, 2, 1, 0); Q('chair', 8, N - 1, 1, 1, 2); Q('shelf', 8, 7, 1, 1, 2); Q('cupboard', 11, 7, 1, 1, 2);
+  const f1 = { f: 1, rooms: r1, doors: d1, props: B.list, stair: stair(1), windows: [{ side: 'f', i: 2, kind: 'win' }, { side: 'f', i: 6, kind: 'win' }, { side: 'f', i: 10, kind: 'win' }, { side: 'b', i: 10, kind: 'win' }] };
+  const names = { wetend: 'Wet end', chemstore: 'Chemical store', staffwc: 'Washroom and lockers', dispatch: 'Dispatch', dryroom: 'Drying room', finishing: 'Finishing room', office: 'Office' };
+  return plan({ kind: 'tannerym', tier: 'works', Wi, Di, floors: [f0, f1], names, site: { w: 4, d: 4, storeys: 2, front: 'lane', doors: [{ side: 'f', at: 2 }], needs: [], open: [], rank: '1+' }, doorX: 6, posts: false, core: { kind: 'flight', cells } });
+}

@@ -49,33 +49,39 @@ export function planTemple(opt = {}) {
   return plan({ kind: 'temple', tier: 'church', Wi, Di, floors: [f0, f1], names, site: ref.site, doorX: c, posts: false, core: { kind: 'spiral', cells: [st] } });
 }
 
-// ---- a yamen (22 x 16, the town hall's lot): the gate with the runners' rooms either side, the front court with the clerks'
-// office and the cells down its sides, the court hall across the back (the magistrate's bench on its dais under the
-// plaque, the runners' staves either side), the magistrate's study and his residence behind its ends.
+// ---- a yamen (22 x 16, the town hall's lot): the gate with the runners' rooms either side, the front court, then the
+// court hall across the middle (the magistrate's bench on its dais under the plaque, the runners' staves either side)
+// with the latrine and the cells west of it and the clerks' office and the magistrate's study east; behind the hall, reached
+// only through the study, the magistrate's residence: his bedroom and the residence hall with its own stove (QC: no residence).
 export function planYamen(opt = {}) {
   const Wi = 22, Di = 16, E = Wi - 1, N = Di - 1;
   const gate = R(0, 'ygate', 8, 0, 13, 3, { floor: 'pave' }), runL = R(1, 'runners', 3, 0, 7, 3, { floor: 'worn' }), runR = R(2, 'runners', 14, 0, 18, 3, { floor: 'worn' });
-  const court = R(3, 'ycourt', 0, 4, E, 8, { open: 1, floor: 'pave' }), cells = R(4, 'cells', 0, 11, 4, N, { floor: 'earth' }), clerks = R(5, 'clerks', E - 4, 9, E, 12, { floor: 'floor' });
-  const lat = R(7, 'latrine', 0, 9, 4, 10, { floor: 'earth' }), study = R(8, 'study', E - 4, 13, E, N, { floor: 'boards' });
-  const hall = R(6, 'courthall', 5, 9, E - 5, N, { floor: 'tiles' });
-  const rooms0 = [gate, runL, runR, court, cells, clerks, hall, lat, study];
+  const court = R(3, 'ycourt', 0, 4, E, 7, { open: 1, floor: 'pave' }), cells = R(4, 'cells', 0, 10, 4, N, { floor: 'earth' }), clerks = R(5, 'clerks', E - 4, 8, E, 10, { floor: 'floor' });
+  const lat = R(7, 'latrine', 0, 8, 4, 9, { floor: 'earth' }), study = R(8, 'study', E - 4, 11, E, N, { floor: 'boards' });
+  const hall = R(6, 'courthall', 5, 8, E - 5, 12, { floor: 'tiles' });
+  const bed = R(9, 'resbed', 5, 13, 10, N, { floor: 'boards' }), home = R(10, 'reshall', 11, 13, E - 5, N, { floor: 'boards' });
+  const rooms0 = [gate, runL, runR, court, cells, clerks, hall, lat, study, bed, home];
   const d0 = [door('h,10,0', -1, 0, { street: 1 }), door('h,11,0', -1, 0, { street: 1 }), door('h,10,4', 0, 3), door('h,11,4', 0, 3), door('v,8,2', 1, 0), door('v,14,2', 0, 2),
-    door('h,2,9', 3, 7), door(`h,${E - 2},9`, 3, 5), door('h,9,9', 3, 6), door('h,10,9', 3, 6), door('h,11,9', 3, 6), door('h,12,9', 3, 6),
-    door('v,5,14', 6, 4), door(`v,${E - 4},14`, 6, 8), door(`h,${E - 2},13`, 5, 8)];
+    door('h,2,8', 3, 7), door(`h,${E - 2},8`, 3, 5), door('h,9,8', 3, 6), door('h,10,8', 3, 6), door('h,11,8', 3, 6), door('h,12,8', 3, 6),
+    door('v,5,10', 6, 4), door(`v,${E - 4},12`, 6, 8), door(`h,${E - 2},11`, 5, 8), door(`v,${E - 4},14`, 10, 8), door('v,11,14', 9, 10)];
   const A = props(rooms0), P = A.P;
   P('post', 8, 1, 1, 1, 1); P('post', 13, 1, 1, 1, 3); P('pulpit', 9, 1, 1, 1, 0);   // the complaint drum at the gate, on its frame
   for (const x0 of [3, 14]) { P('form', x0, 3, 3, 1, 0); P('armsrack', x0 + (x0 === 3 ? 0 : 4), 0, 1, 1, x0 === 3 ? 1 : 3); P('table', x0 + 2, 1, 1, 1, 0); }
   P('brazier', 10, 6, 1, 1, 0); P('garden', 2, 5, 2, 2, 0); P('garden', E - 3, 5, 2, 2, 0);
   // the court hall: the bench on its dais at the back under the plaque, the screen behind it, the staves and the clerks' tables
-  P('dais', 8, 13, 6, 3, 0, { walk: 1 }); P('desk', 10, 14, 2, 1, 0); P('chairstate', 10, N, 1, 1, 0); P('hallscreen', 8, N, 1, 1, 0); P('hanging', 12, N, 2, 1, 0);
-  P('armsrack', 5, 12, 1, 2, 1); P('armsrack', E - 5, 12, 1, 2, 3); P('table', 6, 10, 1, 1, 0); P('stool', 6, 11, 1, 1, 0); P('table', E - 6, 10, 1, 1, 0); P('stool', E - 6, 11, 1, 1, 0); P('stocks', 10, 11, 2, 1, 0);
-  // the cells: two barred wooden cages, the gaoler's chest; the latrine behind; the clerks' office and the magistrate's study
-  P('cage', 0, 12, 2, 3, 0); P('cage', 2, 12, 2, 3, 0); P('chest', 4, 11, 1, 1, 0);
-  P('closestool', 0, 10, 1, 1, 0); P('closestool', 4, 10, 1, 1, 0); P('bucket', 0, 9, 1, 1, 0); P('washstand', 4, 9, 1, 1, 3);
-  P('desk', E, 10, 1, 1, 3); P('stool', E - 1, 10, 1, 1, 1); P('press', E, 11, 1, 2, 3, { books: 1 }); P('townchest', E - 4, 9, 1, 1, 0);
-  P('desk', E - 2, N, 2, 1, 0); P('chair', E - 2, N - 1, 1, 1, 0); P('press', E, 13, 1, 2, 3, { books: 1 }); P('wallpaint', E - 4, N, 1, 1, 0); P('image', E - 4, 13, 1, 1, 1);
-  const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: noStair(), windows: [{ side: 'f', i: 5, kind: 'win' }, { side: 'f', i: 16, kind: 'win' }, { side: 'l', i: 12, kind: 'grate' }, { side: 'r', i: 11, kind: 'win' }, { side: 'b', i: 6, kind: 'win' }, { side: 'b', i: 15, kind: 'win' }] };
-  const names = { ygate: 'Yamen gate', runners: "Runners' room", ycourt: 'Front court', cells: 'Cells', clerks: "Clerks' office", courthall: 'Court hall', latrine: 'Latrine', study: "Magistrate's study" };
+  P('dais', 8, 10, 6, 3, 0, { walk: 1 }); P('desk', 10, 11, 2, 1, 0); P('chairstate', 10, 12, 1, 1, 0); P('hallscreen', 8, 12, 1, 1, 0); P('hanging', 12, 12, 2, 1, 0);
+  P('armsrack', 5, 11, 1, 2, 1); P('armsrack', E - 5, 10, 1, 2, 3); P('table', 6, 8, 1, 1, 0); P('stool', 6, 9, 1, 1, 0); P('table', E - 6, 8, 1, 1, 0); P('stool', E - 6, 9, 1, 1, 0); P('stocks', 10, 9, 2, 1, 0);
+  // the cells: two barred wooden cages, the gaoler's chest and stool; the latrine; the clerks' office and the magistrate's study
+  P('cage', 0, 11, 2, 3, 0); P('cage', 2, 11, 2, 3, 0); P('chest', 3, N, 1, 1, 0); P('stool', 4, N, 1, 1, 3); P('bucket', 0, 14, 1, 1, 0);
+  P('closestool', 0, 9, 1, 1, 0); P('closestool', 4, 9, 1, 1, 0); P('bucket', 0, 8, 1, 1, 0); P('washstand', 4, 8, 1, 1, 3);
+  P('desk', E, 9, 1, 1, 3); P('stool', E - 1, 9, 1, 1, 1); P('press', E, 10, 1, 1, 3, { books: 1 }); P('townchest', E - 4, 8, 1, 1, 0);
+  P('desk', E - 2, N, 2, 1, 0); P('chair', E - 2, N - 1, 1, 1, 2); P('press', E, 12, 1, 2, 3, { books: 1 }); P('wallpaint', E, N, 1, 1, 0); P('image', E - 4, 13, 1, 1, 1);
+  // the residence: the magistrate's bed, his chest and washstand; the residence hall with its stove, water jar and family table
+  P('bed', 5, 14, 2, 2, 1); P('chest', 5, 13, 1, 1, 1); P('washstand', 8, 13, 1, 1, 0); P('press', 10, 13, 1, 1, 3); P('table', 8, N, 1, 1, 0); P('stool', 9, N, 1, 1, 3);
+  P('stove', E - 6, N, 2, 1, 0); P('tun', E - 5, 13, 1, 1, 3); P('table', 12, 14, 2, 1, 0); P('chair', 12, 13, 1, 1, 2); P('chair', 13, 13, 1, 1, 2); P('basket', E - 6, 13, 1, 1, 0);
+  const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: noStair(), windows: [{ side: 'f', i: 5, kind: 'win' }, { side: 'f', i: 16, kind: 'win' }, { side: 'l', i: 12, kind: 'grate' }, { side: 'r', i: 13, kind: 'win' }, { side: 'b', i: 7, kind: 'win' }, { side: 'b', i: 13, kind: 'win' }] };
+  const names = { ygate: 'Yamen gate', runners: "Runners' room", ycourt: 'Front court', cells: 'Cells', clerks: "Clerks' office", courthall: 'Court hall', latrine: 'Latrine', study: "Magistrate's study",
+    resbed: "Magistrate's bedroom", reshall: 'Residence hall' };
   return plan({ kind: 'yamen', tier: 'civic', Wi, Di, floors: [f0], names, site: { w: 7, d: 5, storeys: 1, front: 'street', doors: [{ side: 'f', at: 3 }], needs: [], open: [], rank: '1+' }, doorX: 10, posts: false, core: null });
 }
 

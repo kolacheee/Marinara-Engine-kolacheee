@@ -198,6 +198,40 @@ export function makeKit(name, h) {
       box(.8, .5, 1.1, yl, 0, .45, .1, g); box(.8, .4, .3, pl(0x2a2a2a, { rough: .6 }), 0, .5, .6, g); for (const sx of [-1, 1]) for (const sz of [-.3, .45]) cyl(.18, .18, .14, bl, sx * .42, .18, sz, g, 10).rotation.z = Math.PI / 2;
       for (const sx of [-1, 1]) { box(.04, 1.2, .04, bl, sx * .36, 1.2, .5, g); box(.04, 1.2, .04, bl, sx * .36, 1.2, -.2, g); box(.06, 1.9, .06, met(), sx * .3, .95, -.5, g); box(.1, .04, .7, met(), sx * .2, .08, -.85, g); }
       box(.8, .04, .8, bl, 0, 1.8, .15, g); box(.4, .1, .35, pl(0x2a2a2a, { rough: .7 }), 0, .78, .15, g); return g; },
+    // a butcher's chilled display counter (fork, the modern butcher's): the steel base, a sloped glass front over trays of cuts,
+    // a price tag on each; the vat-meat counter in the stacks and on the station glows under its lamp
+    meatcase: (w, d) => { const g = new THREE.Group(), L = w * .96, D = d * .7, vat = name === 'cyber' || name === 'space', base = name === 'space' ? white : name === 'cyber' ? dk() : pl(0xe8e8e4, { rough: .4 });
+      box(L, .7, D, base, 0, .35, 0, g); box(L, .04, D, met(), 0, .72, 0, g);
+      const n = Math.max(2, Math.round(L / .4)); for (let i = 0; i < n; i++) { const x = -L / 2 + (i + .5) * L / n, c = vat ? [0xd85a6a, 0xc84a8a, 0xe87a70][i % 3] : [0xa82a2a, 0xc84a3a, 0xe8b0a0, 0x8a2a24][i % 4];
+        box(L / n * .8, .03, D * .7, pl(0xf4f4f0, { rough: .5 }), x, .76, 0, g); const m = box(L / n * .66, .06, D * .5, pl(c, { rough: .6, emissive: vat ? c : 0, ei: vat ? .25 : 0 }), x, .8, 0, g); m.castShadow = false;
+        box(.08, .05, .01, white, x, .8, D * .36, g); }
+      const gl = box(L, .02, D * .7, pl(0xcfe6ee, { rough: .05, transparent: true, opacity: .3 }), 0, 1.0, D * .1, g); gl.rotation.x = -.5; gl.castShadow = false; box(L, .04, .1, met(), 0, 1.14, -D * .3, g);
+      neon(g, L * .9, 0, .2, D / 2 + .01); return g; },
+    // open steel shelving stacked with labelled boxes and supplies (fork, the civic plans per setting: archive and clinic shelves)
+    shelving: (w, d) => { const g = new THREE.Group(), z = -d * .25, fr = name === 'space' ? white : name === 'cyber' ? dk() : met(), cs = name === 'space' ? [0xe8ecef, 0x8ab0d8, 0xd8dce2] : name === 'cyber' ? [0x2a2c34, 0x3a3c48, 0x1e2026] : [0xc8b090, 0xe8e4dc, 0x9ab0c8];
+      for (const sx of [-1, 1]) box(.04, 1.9, d * .45, fr, sx * w * .44, .95, z, g); for (let i = 0; i < 5; i++) box(w * .88, .03, d * .45, fr, 0, .08 + i * .44, z, g);
+      for (let i = 0; i < 4; i++) { const n = Math.max(2, Math.round(w * 2.4)); for (let k = 0; k < n; k++) { if ((i * 7 + k * 3) % 5 === 0) continue; const bw = w * .8 / n * .86, bh = .2 + ((i + k) % 3) * .05; box(bw, bh, d * .34, pl(cs[(i + k) % 3], { rough: .7 }), -w * .4 + (k + .5) * w * .8 / n, .1 + i * .44 + bh / 2, z, g); } }
+      neon(g, w * .86, 0, 1.92, z + d * .23); return g; },
+    // a server rack: a tall black cabinet, rows of units with status lights (the station's racks white); cyber's shelves are these too
+    serverrack: (w, d) => { const g = new THREE.Group(), z = -d * .25, body = name === 'space' ? pl(0xd8dce2, { metal: .3, rough: .35 }) : pl(0x16181e, { metal: .4, rough: .4 }), unit = name === 'space' ? pl(0xb8bec8, { rough: .4 }) : pl(0x24262e, { rough: .5 });
+      const n = Math.max(1, Math.round(w / .7)); for (let k = 0; k < n; k++) { const x = -w / 2 + (k + .5) * w / n; box(w / n * .9, 1.95, d * .5, body, x, .975, z, g);
+        for (let i = 0; i < 10; i++) { box(w / n * .76, .12, .01, unit, x, .2 + i * .17, z + d * .25 + .005, g); const l = box(.03, .02, .01, glowM([0x40ff90, 0x40d8ff, name === 'space' ? 0x40ff90 : 0xff3fb0][(i + k) % 3], 2), x + w / n * .28, .2 + i * .17, z + d * .25 + .012, g); l.castShadow = false; } }
+      return g; },
+    // a ripperdoc's chair (cyber clinic): a reclining surgical chair on a pedestal, two jointed robot arms over it, a lamp ring
+    ripperchair: (w, d) => { const g = new THREE.Group(), gg = new THREE.Group(); g.add(gg); if (w > d) gg.rotation.y = Math.PI / 2; const L = Math.max(w, d) * .85, s = met(), pad = pl(0x2a2c34, { rough: .5 });
+      cyl(.18, .26, .4, s, 0, .2, 0, gg, 12); box(.6, .1, L * .55, pad, 0, .5, .05, gg); const back = box(.6, .1, L * .4, pad, 0, .72, -L * .38, gg); back.rotation.x = -.5; box(.5, .08, .3, pad, 0, .44, L * .42, gg);
+      for (const sx of [-1, 1]) { box(.06, 1.5, .06, s, sx * .5, .75, -L * .2, gg); const a = box(.05, .05, .55, s, sx * .38, 1.45, -L * .05, gg); a.rotation.y = sx * .5; box(.06, .14, .06, s, sx * .24, 1.3, L * .12, gg); cyl(.02, .01, .1, glowM(0xff3fb0, 2.2), sx * .24, 1.18, L * .12, gg, 6); }
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(.32, .03, 6, 24), glowM(0x40d8ff, 1.8)); ring.rotation.x = Math.PI / 2; ring.position.set(0, 1.85, 0); gg.add(ring); return g; },
+    // a med pod (the station's medbay): a white capsule bed under a hinged clear canopy, a glow strip and a panel at the head
+    medpod: (w, d) => { const g = new THREE.Group(), gg = new THREE.Group(); g.add(gg); if (w > d) gg.rotation.y = Math.PI / 2; const W = Math.min(w, d) * .7, L = Math.max(w, d) * .88;
+      box(W, .5, L, white, 0, .25, 0, gg); box(W * .84, .06, L * .9, pl(0x9ab8d8, { rough: .6 }), 0, .53, 0, gg); box(W * .5, .06, .24, white, 0, .58, -L / 2 + .2, gg);
+      const cv = new THREE.Mesh(new THREE.CylinderGeometry(W / 2, W / 2, L * .92, 16, 1, true, -Math.PI / 2, Math.PI), pl(0xcfe6ee, { rough: .05, transparent: true, opacity: .25 })); cv.rotation.x = Math.PI / 2; cv.position.y = .55; cv.castShadow = false; gg.add(cv);
+      const st = box(W * 1.02, .03, .03, glowM(0x40d8ff, 2), 0, .4, L / 2 + .01, gg); st.castShadow = false; box(W * .6, .35, .06, pl(0xd8dce2, { rough: .4 }), 0, .8, -L / 2 - .02, gg); return g; },
+    // a meat rail: a steel rail on two posts, sides and cuts hanging from it on hooks (fork, the butcher's cold room)
+    meatrail: (w, d) => { const g = new THREE.Group(), L = Math.max(w, d) * .9, gg = new THREE.Group(); g.add(gg); if (d > w) gg.rotation.y = Math.PI / 2;
+      for (const sx of [-1, 1]) box(.06, 2.1, .06, met(), sx * L / 2, 1.05, 0, gg); box(L, .05, .05, met(), 0, 2.08, 0, gg);
+      const n = Math.max(2, Math.round(L / .45)); for (let i = 0; i < n; i++) { const x = -L / 2 + (i + .5) * L / n; box(.015, .25, .015, met(), x, 1.92, 0, gg);
+        const m = box(.26, .9 - (i % 2) * .25, .18, pl(i % 3 ? 0xa83a32 : 0xd8b0a0, { rough: .7 }), x, 1.35 + (i % 2) * .12, 0, gg); m.castShadow = true; } return g; },
     // a drip stand: the pole (a length of pipe on a tyre rim in the scrap towns), the bag or bottle at the top, the line down
     drip: (w, d) => { const g = new THREE.Group(), sc = name === 'scrap', pole = sc ? pl(0x6a5a4a, { metal: .4, rough: .7 }) : met();
       if (sc) { const t = new THREE.Mesh(new THREE.TorusGeometry(.2, .06, 6, 12), black); t.rotation.x = Math.PI / 2; t.position.y = .06; g.add(t); } else for (let i = 0; i < 4; i++) { const l = box(.3, .03, .03, pole, 0, .05, 0, g); l.rotation.y = i * Math.PI / 4; }

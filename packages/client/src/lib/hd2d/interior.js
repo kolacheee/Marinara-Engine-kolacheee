@@ -148,19 +148,37 @@ const KIT_CIVIC = {
   cyber: { townhallm: { foyer: 'Lobby', office: 'Compliance office', registry: 'ID registry', records: 'Server room', staffroom: 'Break room', chamber: 'Boardroom', mayor: "Director's office", meeting: 'Conference room', openoffice: 'Open-plan office' },
     clinic: { reception: 'Clinic front desk', consult: 'Ripperdoc bay', exam: 'Implant fitting', pharmacy: 'Dispensary', ward: 'Recovery ward', treatment: 'Surgery', staff: 'Staff lounge' },
     schoolm: { classroom: 'Learning room', staffroom: 'Tutors\' room' },
-    villa: { living: 'Lounge', study: 'Home office', garage: 'Car port' } },
+    villa: { living: 'Lounge', study: 'Home office', garage: 'Car port' },
+    butcherm: { butchershop: 'Vat-meat shop', coldroom: 'Cold store', cutting: 'Prep room' }, tannerym: { wetend: 'Process floor', chemstore: 'Reagent store', dryroom: 'Curing room' } },
   space: { townhallm: { foyer: 'Admin concourse', office: 'Permits office', registry: 'Berth registry', records: 'Data core', staffroom: 'Crew mess', chamber: 'Station council', mayor: "Station master's office", meeting: 'Briefing room', openoffice: 'Operations' },
     clinic: { reception: 'Medbay reception', consult: 'Exam bay', exam: 'Scanner room', pharmacy: 'Dispensary', ward: 'Medbay', treatment: 'Surgery bay', staff: 'Crew room', oncall: 'Duty bunk' },
     schoolm: { classroom: 'Classroom', staffroom: 'Teachers\' room', entrance: 'Entry lock' },
-    villa: { hallv: 'Entry lock', living: 'Lounge', garden: 'Hydroponic garden', garage: 'Shuttle bay' } },
+    villa: { hallv: 'Entry lock', living: 'Lounge', garden: 'Hydroponic garden', garage: 'Shuttle bay' },
+    butcherm: { butchershop: 'Protein shop', coldroom: 'Cold store', cutting: 'Prep room' }, tannerym: { wetend: 'Process floor', chemstore: 'Reagent store', dryroom: 'Curing room' } },
 };
+// the civic plans' furniture per setting (fork, QC: the cyber and station civic plans were only renamed): by plan kind and room,
+// a prop type swapped for the setting's own. The archive shelves are steel shelving (a server rack in the cyber city and on the
+// station), the clinic's couches a ripperdoc's chair in the stack and a med pod in the medbay; plain shelves are steel shelving.
+const KIT_DRESS = {
+  modern: { '*': { records: { rack: 'shelving' }, pharmacy: { rack: 'shelving' }, exam: { rack: 'shelving' }, treatment: { rack: 'shelving' } } },
+  cyber: { '*': { records: { rack: 'serverrack', shelf: 'serverrack' }, '*': { shelf: 'shelving', rack: 'shelving' } }, clinic: { consult: { sickbed: 'ripperchair' }, exam: { sickbed: 'ripperchair' }, treatment: { sickbed: 'ripperchair' } } },
+  space: { '*': { records: { rack: 'serverrack', shelf: 'serverrack' }, '*': { shelf: 'shelving', rack: 'shelving' } }, clinic: { ward: { sickbed: 'medpod' }, exam: { sickbed: 'medpod' }, treatment: { sickbed: 'medpod' } } },
+};
+const DRESS_KINDS = new Set(['townhallm', 'clinic', 'schoolm', 'police', 'bank']);
+/** Swaps a modern civic plan's props for the setting's own (in place; homes, shops and medieval plans are left alone). */
+export function kitDress(kit, pl) {
+  const K = KIT_DRESS[kit]; if (!K || !pl || !DRESS_KINDS.has(pl.kind) || pl.dressed === kit) return pl;
+  for (const F of pl.floors || []) for (const p of F.props || []) { const r = F.rooms.find((q) => p.x >= q.x0 && p.x <= q.x1 && p.y >= q.y0 && p.y <= q.y1); if (!r) continue;
+    const t = K[pl.kind]?.[r.t]?.[p.type] || K['*']?.[r.t]?.[p.type] || K['*']?.['*']?.[p.type]; if (t) p.type = t; }
+  pl.dressed = kit; return pl;
+}
 /** A modern setting's names for a plan's rooms (fork, interiors per setting): homes keep their own; an inn's hall is its bar. */
 export function kitRoomNames(kit, pl) {
   if (kit === 'eastern' && pl) return ['temple', 'yamen', 'siheyuan', 'medhall', 'academy', 'bathe'].includes(pl.kind) || pl.roomNames === MODERN_NAMES.eastern ? pl.roomNames : { ...(pl.roomNames || {}), ...EASTERN_NAMES };
   if (!MODERN_KITS.has(kit) || !pl) return pl?.roomNames;
   const inn = pl.H?.inn || pl.H?.ale;
   if (pl.roomNames === MODERN_NAMES[kit]) return pl.roomNames;
-  if (['hotel', 'capsule', 'churchm', 'villa', 'townhallm', 'clinic', 'schoolm', 'flophouse', 'sickhouse', 'bosshouse', 'shelterschool', 'police', 'bank', 'spa', 'manor', 'apartments', 'sheltered', 'warehousem', 'megachurch'].includes(pl.kind)) return KIT_CIVIC[kit]?.[pl.kind] ? { ...(pl.roomNames || {}), ...KIT_CIVIC[kit][pl.kind] } : pl.roomNames;   // planned for the setting already   // planned as one   // a modern home planned as one already
+  if (['hotel', 'capsule', 'churchm', 'villa', 'townhallm', 'clinic', 'schoolm', 'flophouse', 'sickhouse', 'bosshouse', 'shelterschool', 'police', 'bank', 'spa', 'manor', 'apartments', 'sheltered', 'warehousem', 'megachurch', 'butcherm', 'tannerym'].includes(pl.kind)) return KIT_CIVIC[kit]?.[pl.kind] ? { ...(pl.roomNames || {}), ...KIT_CIVIC[kit][pl.kind] } : pl.roomNames;   // planned for the setting already   // planned as one   // a modern home planned as one already
   return { ...(pl.roomNames || {}), ...PUBLIC_NAMES, ...(PUBLIC_KIT[kit] || {}), ...(inn ? { hall: 'Bar' } : {}) };
 }
 function household(H, tier, hh, r, modern) {
