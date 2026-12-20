@@ -10,8 +10,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 // #7115: native character/persona exports embedded every gallery image at once and a large gallery killed
 // the server. The export now streams one image at a time, so a server with a small heap exports ~64 MB galleries.
-// Leave room for the loaded server and one streamed image; the buffered-export control below must still OOM.
-const HEAP_LIMIT_MB = 160;
+// Leave room for the loaded server (about 102 MB) and one streamed image, also on a busy machine (peaks of 165 MB with three
+// runs at once); the buffered-export control below must still OOM, which it no longer does at 192.
+const HEAP_LIMIT_MB = 176;
 const IMAGE_COUNT = 16;
 const IMAGE_BYTES = 4 * 1024 * 1024;
 const role = process.env.NATIVE_EXPORT_ROLE;
