@@ -393,6 +393,9 @@ export async function mountBoard3d(host, opts = {}) {
     const NEON = ['cyber_neon_pink', 'cyber_neon_cyan', 'cyber_neon_amber', 'cyber_neon_green', 'cyber_neon_violet'].map((n) => new THREE.MeshStandardMaterial({ map: owTex(n), emissiveMap: owTex(n), emissive: 0xffffff, emissiveIntensity: 1.4 }));
     const NEONHUE = [0xff40c0, 0x40e8ff, 0xffb040, 0x60ff80, 0xa060ff]; let neonLit = 0;
     const NEONC = [0xff40c0, 0x40e8ff].map((c) => new THREE.MeshBasicMaterial({ color: c }));
+    // a house off the board stands back in the dusk, darker and greyer: alike, the walls on the board and the street round it ran together
+    const backed = new Map(), backOff = (o, low) => { if (!low) o.traverse((m) => { const q = m.isMesh && m.material; if (!q?.color || (q.emissive?.getHex() && q.emissiveIntensity > 0)) return;
+      if (!backed.has(q)) { const d = q.clone(); d.color.lerp(new THREE.Color(0x6a6a72), .3).multiplyScalar(.62); backed.set(q, d); } m.material = backed.get(q); }); };
     const house = (c, r, low) => { const o = new THREE.Group(), h = (low ? .62 : 1.3) + Math.floor(r(90) * 3) * (low ? .08 : .15);
       const body = new THREE.Mesh(new THREE.BoxGeometry(1, h, .96), TK ? tkWalls[Math.floor(r(93) * 4)] : plasterM[Math.floor(r(93) * 4)]); body.position.y = h / 2; o.add(body);
       const uv = body.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k), uv.getY(k) * h);
@@ -413,7 +416,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         const slab = new THREE.Mesh(new THREE.BoxGeometry(1.02, .06, .98), low && tkTop || tkRoof); slab.position.y = h + .03; o.add(slab);
         const par = new THREE.Mesh(new THREE.BoxGeometry(1.02, .08, .05), body.material); par.position.set(0, h + .08, .47); o.add(par);
         if (r(92) < .35) { const unit = new THREE.Mesh(new THREE.BoxGeometry(.22, .14, .2), new THREE.MeshStandardMaterial({ color: 0x8a8e94, roughness: .5, metalness: .3 })); unit.position.set((r(89) - .5) * .5, h + .13, -.15); o.add(unit); }
-        stand(o, c); return; }
+        backOff(o, low); stand(o, c); return; }
       // a gable roof, its ridge along the row so neighbouring houses read as one terrace
       // one roof colour per 2x2 block, so a cluster of squares reads as one building; a low one (a wall on the board) never in the darkest tile
       const blk = hash(Math.floor(c.x / 2), Math.floor(c.y / 2), 96), rs = TK ? (low && tkRoofs.length > 1 ? tkRoofs.slice(1) : tkRoofs) : roofM;
@@ -425,7 +428,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         for (const x of [-.6, .6]) { const fin = new THREE.Mesh(new THREE.BoxGeometry(.06, .14, .06), tkRoof); fin.position.set(x, rh + .06, 0); fin.rotation.z = x > 0 ? -.5 : .5; o.add(fin);
           for (const z of [-.55, .55]) { const tip = new THREE.Mesh(new THREE.BoxGeometry(.16, .04, .06), tkRoof); tip.position.set(x * .95, h + .06, z); tip.rotation.z = x > 0 ? .45 : -.45; o.add(tip); } } }
       for (const x of [-.5, .5]) { const gm = new THREE.Mesh(new THREE.ShapeGeometry(gab), body.material); gm.rotation.y = Math.PI / 2 * (x < 0 ? -1 : 1); gm.position.set(x * .99, h, 0); o.add(gm); }
-      stand(o, c); };
+      backOff(o, low); stand(o, c); };
     // ---------- a town street in its own setting: its own street furniture as cover (cars, skips, barriers, stalls)
     const SM = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .7, ...o });
     const box = (o, w, h, d, m, x = 0, y = h / 2, z = 0) => { const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); k.position.set(x, y, z); o.add(k); return k; };
