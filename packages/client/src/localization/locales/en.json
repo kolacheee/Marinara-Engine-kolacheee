@@ -4482,6 +4482,7 @@
   "game.overworld3d.orbitTaken": "Worked out for now (back in a few days)",
   "game.overworld3d.outOf": "Out of {{names}}",
   "game.overworld3d.restAboard": "Rest aboard",
+  "game.overworld3d.sleepRough": "Sleep rough (no money)",
   "game.overworld3d.supplyBroke": "Not enough money (purse: {{purse}})",
   "game.overworld3d.supplyBuy": "Buy {{count}}",
   "game.overworld3d.supplyGood": "{{price}} each, {{have}} held",

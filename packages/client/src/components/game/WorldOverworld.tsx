@@ -974,15 +974,13 @@ export function WorldOverworld({
                     </span>
                     <button
                       type="button"
-                      disabled={
-                        craftMutation.isPending ||
-                        roamHeld ||
-                        (overworld.supplyPurse !== undefined && overworld.supplyPurse.value < overworld.lodging.price)
-                      }
+                      disabled={craftMutation.isPending || roamHeld}
                       onClick={() => void craft({ kind: "camp" })}
                       className="shrink-0 rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
                     >
-                      {t("game.overworld3d.lodge")}
+                      {overworld.supplyPurse !== undefined && overworld.supplyPurse.value < overworld.lodging.price
+                        ? t("game.overworld3d.sleepRough")
+                        : t("game.overworld3d.lodge")}
                     </button>
                   </div>
                 )}

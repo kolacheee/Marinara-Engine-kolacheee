@@ -13641,18 +13641,22 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     let refused: string | null = null;
     let line = "";
     let clock: GameTime | null = null;
+    let roughNight = false;
     const committed = await commitGameInventoryChange(app.db, chatId, (stacks, current) => {
       let next = stacks;
       let journal: ReturnType<typeof applyGameInventoryOps>["journal"] = [];
       if (lodging) {
         const paid = gameHomePay(stacks, lodging.money, lodging.price);
+        // no money for rooms: the night in a doorway, nothing restored, but the morning comes (loop panel r3: a broke
+        // party in town at night was stuck, with no camp, no shift and no rooms)
         if (!paid.ok) {
-          refused = `A night's rooms cost ${lodging.said}; the party has not got it.`;
-          return { stacks, journal: [], value: null };
+          roughNight = true;
+          line = `had no money for rooms and slept rough in ${townName ?? "town"} (nothing restored)`;
+        } else {
+          next = paid.stacks;
+          journal = paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count }));
+          line = `took rooms for the night in ${townName ?? "town"} for ${lodging.said} and slept ${WORLD_CAMP_HOURS} h (a long rest)`;
         }
-        next = paid.stacks;
-        journal = paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count }));
-        line = `took rooms for the night in ${townName ?? "town"} for ${lodging.said} and slept ${WORLD_CAMP_HOURS} h (a long rest)`;
       } else if (recipe) {
         const outcome = applyGameInventoryOps(
           stacks,
@@ -13735,7 +13739,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           })
         : null;
     const restLine =
-      supplied?.rest === "none"
+      supplied?.rest === "none" && !roughNight
         ? "nothing restored: the party went hungry"
         : supplied?.rest === "half"
           ? "a poor night: only half restored"
@@ -13746,7 +13750,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       formatted: formatGameTime(time),
       inventory: committed.stacks,
       met: !!ambush,
-      ...(supplied?.rest ? { rest: supplied.rest } : {}),
+      ...(roughNight ? { rest: "none" as const } : supplied?.rest ? { rest: supplied.rest } : {}),
       supplies: supplied?.lines ?? [],
     };
   }
