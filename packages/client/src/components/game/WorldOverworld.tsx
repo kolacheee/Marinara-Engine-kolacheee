@@ -439,6 +439,8 @@ export function WorldOverworld({
     () => (selected && selected === here && today !== null ? worldTownWork(game, selected, today) : null), // on a sector map too (loop panel r2)
     [canRoam, game, here, selected, today],
   );
+  // the server takes on hands only from 6:00 to 17:00 (loop panel r3: the button stayed on at night)
+  const workClosed = !!time && (time.hour < 6 || time.hour >= 17);
   const craft = useCallback(
     async (
       body:
@@ -949,12 +951,38 @@ export function WorldOverworld({
                     <button
                       type="button"
                       disabled={
-                        (overworld?.jobsDone ?? []).includes(townWork.id) || craftMutation.isPending || roamHeld
+                        (overworld?.jobsDone ?? []).includes(townWork.id) ||
+                        workClosed ||
+                        craftMutation.isPending ||
+                        roamHeld
                       }
+                      title={workClosed ? t("game.overworld3d.workHours") : undefined}
                       onClick={() => void craft({ kind: "work" })}
                       className="shrink-0 rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
                     >
                       {t("game.overworld3d.work")}
+                    </button>
+                  </div>
+                )}
+                {overworld?.lodging && selected === here && (
+                  <div
+                    className="mt-2 flex items-center justify-between gap-2 border-t border-white/10 pt-2"
+                    data-component="WorldOverworld.Lodging"
+                  >
+                    <span className="text-white/80">
+                      {t("game.overworld3d.lodging", { price: overworld.lodging.said })}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={
+                        craftMutation.isPending ||
+                        roamHeld ||
+                        (overworld.supplyPurse !== undefined && overworld.supplyPurse.value < overworld.lodging.price)
+                      }
+                      onClick={() => void craft({ kind: "camp" })}
+                      className="shrink-0 rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
+                    >
+                      {t("game.overworld3d.lodge")}
                     </button>
                   </div>
                 )}
@@ -1182,7 +1210,10 @@ export function WorldOverworld({
               )}
               <button
                 type="button"
-                disabled={craftMutation.isPending || roamHeld}
+                disabled={craftMutation.isPending || roamHeld || !!overworld?.lodging}
+                title={
+                  overworld?.lodging ? t("game.overworld3d.lodging", { price: overworld.lodging.said }) : undefined
+                }
                 onClick={() => void craft({ kind: "camp" })}
                 className="mb-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-700/80 px-3 py-1.5 font-semibold text-white hover:bg-amber-700 disabled:opacity-40"
               >

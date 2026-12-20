@@ -13213,6 +13213,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
               supplyShop: shop?.goods ?? [],
               supplyPurse: shop ? { value: shop.purse, said: shop.purseSaid } : undefined,
             }))),
+            // a night's rooms where the party stands (a town has no wild to camp in)
+            ...(await overworldLodging(req.params.chatId, meta, world).then((room) =>
+              room ? { lodging: { price: room.price, said: room.said } } : {},
+            )),
           };
         })()),
         // Exploration: the land seen, with the party's own surroundings (a game from before it was kept).
@@ -13568,15 +13572,26 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     if (station === "town" && !inTown)
       return reply.status(409).send({ error: "That needs a workshop in a settlement." });
     // (on a star map the party rests aboard wherever it is: there is no wild to camp in)
-    if (station === "camp" && inTown && world.kit.scale !== "sector")
+    // In a settlement the party takes rooms for the night instead (loop panel r3: a party in town at night was stuck):
+    // paid in the game's coins, no meeting in the night, no tent or light needed.
+    const lodging =
+      station === "camp" && inTown && world.kit.scale !== "sector" ? await overworldLodging(chatId, meta, world) : null;
+    if (station === "camp" && inTown && world.kit.scale !== "sector" && !lodging)
       return reply.status(409).send({ error: "Make camp out in the wild." });
+    const townName = lodging
+      ? world.world.places
+          .filter((each) => each.rank !== undefined)
+          .sort(
+            (a, b) => Math.hypot(a.at.x - stood.x, a.at.y - stood.y) - Math.hypot(b.at.x - stood.x, b.at.y - stood.y),
+          )[0]?.name
+      : undefined;
     let minutes = recipe ? recipe.minutes : WORLD_CAMP_HOURS * 60;
     // A night in the wild may be broken by the land's own foes (the plan's night ambush roll): the same roll
     // as a roam standing in the camp's cell for the hours of the night, seeded by the action count and the spot. Met, the
     // rest stops when they come and the Game Master is asked at once, as a roam's meeting is.
     const campId = `camp-${Number(meta.gameActCount ?? 0)}-${Math.round(stood.x)}-${Math.round(stood.y)}`;
     let ambush: { step: number; of: number; at: WorldPoint } | null = null;
-    if (body.kind === "camp") {
+    if (body.kind === "camp" && !lodging) {
       const width = world.world.width;
       const cell = Math.round(stood.y) * width + Math.round(stood.x);
       const perCell = Math.max(1 / 8, WORLD_DAYS_PER_CELL[world.kit.scale] ?? 1 / 4);
@@ -13616,7 +13631,16 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const committed = await commitGameInventoryChange(app.db, chatId, (stacks, current) => {
       let next = stacks;
       let journal: ReturnType<typeof applyGameInventoryOps>["journal"] = [];
-      if (recipe) {
+      if (lodging) {
+        const paid = gameHomePay(stacks, lodging.money, lodging.price);
+        if (!paid.ok) {
+          refused = `A night's rooms cost ${lodging.said}; the party has not got it.`;
+          return { stacks, journal: [], value: null };
+        }
+        next = paid.stacks;
+        journal = paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count }));
+        line = `took rooms for the night in ${townName ?? "town"} for ${lodging.said} and slept ${WORLD_CAMP_HOURS} h (a long rest)`;
+      } else if (recipe) {
         const outcome = applyGameInventoryOps(
           stacks,
           [
@@ -13639,7 +13663,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         next = outcome.stacks;
         journal = outcome.journal;
         line = `${station === "camp" ? (world.kit.scale === "sector" ? "made aboard" : "made at camp") : "made in a workshop"} ${recipe.output.count} × ${recipe.output.item}`;
-      } else
+      } else if (!lodging)
         line = ambush
           ? `${world.kit.scale === "sector" ? "rested aboard" : "made camp"}, but was set upon in the night after ${Math.round(minutes / 60)} h of rest (no long rest)`
           : world.kit.scale === "sector"
@@ -13690,10 +13714,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
             awayMinutes: minutes,
             // light only for the evening before sleep, none aboard a ship (loop panel r2: batteries burned while asleep)
             darkMinutes:
-              world.kit.scale === "sector"
+              world.kit.scale === "sector" || lodging
                 ? 0
                 : Math.min(120, overworldNightMinutes((meta.gameTime as GameTime) ?? createInitialTime(), minutes)),
-            rest: !ambush,
+            rest: !ambush && !lodging, // a bed in town needs no tent
             habitatShare: overworldHabitatShare(world, [Math.round(stood.y) * world.world.width + Math.round(stood.x)]),
           })
         : null;
@@ -14163,7 +14187,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           ...(outcome.lines.length
             ? {
                 gameActsPending: {
-                  lines: [...pending.lines, ...outcome.lines].slice(-60),
+                  // a line the Game Master has not read yet is not said again (loop panel r3: 21 of 45 lines were one line)
+                  lines: [...pending.lines, ...outcome.lines.filter((line) => !pending.lines.includes(line))].slice(
+                    -60,
+                  ),
                   ...(pending.notable || short ? { notable: true } : {}),
                 },
               }
@@ -14306,6 +14333,18 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   /** What a day's food costs in the town the party stands in, in the smallest coin: the shop's price of the
    *  provisions supply, else the money's everyday price. Pay for work and orders is counted in it, so a shift keeps the
    *  same worth against food in every setting (loop panel r2: everyday prices ran far from the shops' food). */
+  /** A night's rooms in the settlement the party stands in (loop panel r3: a party in town at night could neither camp
+   *  nor work till morning): half a day's food for each member, in the game's coins. Null out in the wild or with no money. */
+  async function overworldLodging(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    const money = await gameHomeMoney(app.db, chatId);
+    const shop = money ? await overworldSupplyShop(chatId, meta, world) : null;
+    if (!money || !shop) return null;
+    const members = Math.max(1, Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 1);
+    const food = shop.goods.find((good) => good.supply === "provisions")?.price ?? money.everyday;
+    const price = Math.max(1, Math.round(food * 0.5 * members));
+    return { price, said: worldHomeSaid(price, money.family), money };
+  }
+
   async function overworldDayFood(chatId: string, meta: Record<string, unknown>, world: GameWorld, everyday: number) {
     const shop = await overworldSupplyShop(chatId, meta, world);
     return shop?.goods.find((good) => good.supply === "provisions")?.price ?? everyday;

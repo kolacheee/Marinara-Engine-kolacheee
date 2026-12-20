@@ -273,9 +273,24 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     await work.getByRole("button", { name: "Work a shift" }).click();
     await expect(page.getByText(/worked 8 hours in /u).first()).toBeVisible({ timeout: 20_000 });
     const worked = await meta();
-    console.log("after work", shiftFrom, JSON.stringify(worked.gameTime), JSON.stringify((worked.gameActsPending as { lines: string[] }).lines.slice(-1)));
+    console.log(
+      "after work",
+      shiftFrom,
+      JSON.stringify(worked.gameTime),
+      JSON.stringify((worked.gameActsPending as { lines: string[] }).lines.slice(-1)),
+    );
     expect((worked.gameJobsDone as string[]).some((id) => id.startsWith("work:"))).toBe(true);
     await expect(work.getByRole("button", { name: "Work a shift" })).toBeDisabled({ timeout: 20_000 });
+    // A night in town (loop panel r3: camp was refused in town and the shift till morning): rooms for the night,
+    // paid in coins, eight hours of rest.
+    {
+      const lodging = page.locator('[data-component="WorldOverworld.Lodging"]');
+      await expect(lodging).toBeVisible({ timeout: 20_000 });
+      await lodging.getByRole("button", { name: "Take rooms" }).click();
+      await expect(page.getByText(/took rooms for the night in /u).first()).toBeVisible({ timeout: 20_000 });
+      const slept = await meta();
+      console.log("after rooms", JSON.stringify((slept.gameActsPending as { lines: string[] }).lines.slice(-1)));
+    }
     // Food bought while the party has gone without (the owner 2026-12-19: starving lasts until fed): eaten at once,
     // and the shortage is over.
     {
@@ -288,7 +303,9 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
       const food = ow.overworld.supplyShop?.find((good) => good.supply === "provisions");
       const big = [...(ow.overworld.fares?.family ?? [])].sort((a, b) => b.value - a.value)[0];
       if (food && big) {
-        await request.post(`/api/game/inventory`, { data: { chatId, ops: [{ op: "add", name: big.name, count: 20 }] } });
+        await request.post(`/api/game/inventory`, {
+          data: { chatId, ops: [{ op: "add", name: big.name, count: 20 }] },
+        });
         const before = (await meta()).gameSupplies as { short?: Record<string, number> };
         await request.patch(`/api/chats/${chatId}/metadata`, {
           data: { gameSupplies: { ...before, short: { ...(before.short ?? {}), provisions: 2 } } },
