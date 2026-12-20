@@ -8,7 +8,16 @@
 // It looks like the Tactical style's board on purpose, out of the same palettes, textures and token
 // shapes (`lib/tactical-board-look.ts`), because it IS the same battlefield: the same generator,
 // the same terrain and the same deployment. What it does with it is the ruleset's.
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type RefObject,
+} from "react";
 import { Flag, Skull, Sword, Zap } from "lucide-react";
 import {
   creatureArtVariant,
@@ -64,6 +73,7 @@ import {
   BOARD3D_TOKEN,
   board3dFeet,
   board3dFront,
+  board3dHides,
   board3dPlane,
   board3dSeen,
   board3dStand,
@@ -397,6 +407,16 @@ export function RulesetCombatBoard({
   };
 
   const touch = useMatchMedia("(pointer: coarse)");
+  /** The square a pointer on a standing token is for (3D board): the token's own, but while a walk is being picked the
+   *  lit square it stands in front of, which it covers much of and which would be hard to take otherwise. */
+  const pointedCell = (event: { clientX: number; clientY: number }, cell: RulesetBoardCell): RulesetBoardCell => {
+    if (step?.stage !== "move" || cell.reach) return cell;
+    const under = document
+      .elementsFromPoint(event.clientX, event.clientY)
+      .find((el): el is HTMLButtonElement => el instanceof HTMLButtonElement && !!el.dataset.cell);
+    const behind = under && byKey.get(under.dataset.cell!);
+    return behind?.reach ? behind : cell;
+  };
   /** What clicking or pressing Enter on this square does, which is only ever finishing a step the
    *  player opened. A square outside the step is inert: it is information, not a command. */
   const takeCell = (cell: RulesetBoardCell) => {
@@ -1016,211 +1036,224 @@ export function RulesetCombatBoard({
               board has exactly one focusable thing per square and the arrow keys mean one thing. (Stood up on the 3D
               board, one covers the square behind it too, so there it takes the click itself, for its own square.) */}
             <div className="pointer-events-none absolute inset-0" style={plane3d}>
-            {cells.map((cell) => {
-              const combatant = cell.occupant;
-              // Drawn once, from its top-left cell, across every cell it fills (1.194).
-              if (!combatant || !cell.anchor) return null;
-              const span = Math.max(1, combatant.span ?? 1);
-              const [feetX, feetY] = view3d ? board3dFeet(turn3d, span) : [0, 0];
-              // Somebody right in front on the 3D board covers a bar at the token's foot: it goes to the top.
-              const behind = view3d && span === 1 && standing3d(...board3dFront(turn3d, cell.x, cell.y)) !== null;
-              const key = rulesetCellKey(cell);
-              const onTurn = combatant.id === view.actorId;
-              const party = combatant.side === "party";
-              const ai = party && played.has(combatant.id);
-              const sprite = resolveSprite(sprites.get(combatant.id));
-              // An opponent with no picture of its own is drawn with its creature art when the pack has it.
-              const creature =
-                combatant.side !== "party" && sprite.kind !== "url"
-                  ? findCreatureArtIn(creaturePacks, {
-                      creature: combatant.creature,
-                      rulesetId: view.ruleset.id,
-                      name: combatant.name,
-                    })
-                  : null;
-              const percent = rulesetHealthPercent(combatant.health);
-              const bar = rulesetHealthTone(percent);
-              // What they are doing (dodging, hidden), beside what the fight put on them, which the
-              // condition marks show.
-              const stances = (combatant.stances ?? []).map((stance) => ({
-                id: `stance:${stance}`,
-                label: t(`game.combat.ruleset.stance.${stance}`),
-              }));
-              // A trait they hold all fight is never marked, or Lucky would hide Blessed.
-              const marked = combatant.conditions.filter((condition) => !condition.trait);
-              // One ring, the strongest that applies: who is up, who may be picked, who an area catches
-              // (red where it is one of the caster's own side).
-              const glow = onTurn
-                ? "0 0 0 2px #ffffff, 0 0 14px 3px rgba(255,255,255,0.55)"
-                : cell.targetable
-                  ? "0 0 0 2px #ff5d73, 0 0 12px 2px rgba(255,93,115,0.6)"
-                  : alliesCaught.has(combatant.id)
-                    ? "0 0 0 3px #ef4444, 0 0 12px 2px rgba(239,68,68,0.7)"
-                    : caught.has(combatant.id)
-                      ? "0 0 0 2px #f5c97a, 0 0 12px 2px rgba(245,201,122,0.6)"
-                      : // A prisoner reads at a glance (re-test 16): a white ring as well as its flag.
-                        combatant.surrendered
-                        ? "0 0 0 2px rgba(255,255,255,0.9)"
-                        : undefined;
-              return (
-                <div
-                  key={combatant.id}
-                  data-combatant={combatant.id}
-                  data-cell={key}
-                  aria-hidden="true"
-                  className={cn(
-                    "pointer-events-none absolute z-10 flex flex-col items-center transition-all duration-200",
-                    !view3d && "-translate-x-1/2 -translate-y-1/2",
-                    // A prisoner (re-test 15) is no corpse: dimmed, in its colours, under a white flag.
-                    combatant.defeated && !combatant.surrendered && "opacity-40 grayscale",
-                    combatant.surrendered && "opacity-60",
-                    !combatant.defeated && combatant.down && "opacity-70 grayscale",
-                  )}
-                  style={{
-                    left: `${((cell.x + span / 2 + feetX) / grid.width) * 100}%`,
-                    top: `${((cell.y + span / 2 + feetY) / grid.height) * 100}%`,
-                    width: `${(100 / grid.width) * tokenSize * span}%`,
-                    // Stood up off its square, facing the camera, its feet where it stands.
-                    ...(view3d && {
-                      transform: `translate(-50%, -100%) ${lift3d(span > 1 ? ground3d(cell) : board3dSeen(turn3d, cell.x, cell.y, ground3d(cell), standing3d))} ${board3dStand(turn3d)}`,
-                      transformOrigin: "50% 100%",
-                    }),
-                  }}
-                >
-                  {/* The party is round and the other side square-cornered, so shape tells the sides
-                    apart and the ring's colour only repeats it. */}
+              {cells.map((cell) => {
+                const combatant = cell.occupant;
+                // Drawn once, from its top-left cell, across every cell it fills (1.194).
+                if (!combatant || !cell.anchor) return null;
+                const span = Math.max(1, combatant.span ?? 1);
+                const [feetX, feetY] = view3d ? board3dFeet(turn3d, span) : [0, 0];
+                // Somebody right in front on the 3D board covers a bar at the token's foot: it goes to the top.
+                const behind = view3d && span === 1 && standing3d(...board3dFront(turn3d, cell.x, cell.y)) !== null;
+                const key = rulesetCellKey(cell);
+                const onTurn = combatant.id === view.actorId;
+                const party = combatant.side === "party";
+                const ai = party && played.has(combatant.id);
+                const sprite = resolveSprite(sprites.get(combatant.id));
+                // An opponent with no picture of its own is drawn with its creature art when the pack has it.
+                const creature =
+                  combatant.side !== "party" && sprite.kind !== "url"
+                    ? findCreatureArtIn(creaturePacks, {
+                        creature: combatant.creature,
+                        rulesetId: view.ruleset.id,
+                        name: combatant.name,
+                      })
+                    : null;
+                const percent = rulesetHealthPercent(combatant.health);
+                const bar = rulesetHealthTone(percent);
+                // What they are doing (dodging, hidden), beside what the fight put on them, which the
+                // condition marks show.
+                const stances = (combatant.stances ?? []).map((stance) => ({
+                  id: `stance:${stance}`,
+                  label: t(`game.combat.ruleset.stance.${stance}`),
+                }));
+                // A trait they hold all fight is never marked, or Lucky would hide Blessed.
+                const marked = combatant.conditions.filter((condition) => !condition.trait);
+                // One ring, the strongest that applies: who is up, who may be picked, who an area catches
+                // (red where it is one of the caster's own side).
+                const glow = onTurn
+                  ? "0 0 0 2px #ffffff, 0 0 14px 3px rgba(255,255,255,0.55)"
+                  : cell.targetable
+                    ? "0 0 0 2px #ff5d73, 0 0 12px 2px rgba(255,93,115,0.6)"
+                    : alliesCaught.has(combatant.id)
+                      ? "0 0 0 3px #ef4444, 0 0 12px 2px rgba(239,68,68,0.7)"
+                      : caught.has(combatant.id)
+                        ? "0 0 0 2px #f5c97a, 0 0 12px 2px rgba(245,201,122,0.6)"
+                        : // A prisoner reads at a glance (re-test 16): a white ring as well as its flag.
+                          combatant.surrendered
+                          ? "0 0 0 2px rgba(255,255,255,0.9)"
+                          : undefined;
+                return (
                   <div
-                    onPointerDown={(event) => {
-                      lastPointer.current = event.pointerType;
-                    }}
-                    onClick={() => takeCell(cell)}
-                    onPointerEnter={(event) => {
-                      if (event.pointerType !== "touch") setReading({ x: cell.x, y: cell.y });
-                    }}
-                    onPointerLeave={(event) => {
-                      if (event.pointerType === "touch") return;
-                      setReading((current) => (current?.x === cell.x && current.y === cell.y ? null : current));
-                    }}
+                    key={combatant.id}
+                    data-combatant={combatant.id}
+                    data-cell={key}
+                    aria-hidden="true"
                     className={cn(
-                      "relative flex aspect-square w-full items-center justify-center border-2 shadow-lg drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)] @container",
-                      view3d && "pointer-events-auto",
-                      party ? "rounded-full" : "rounded-[24%]",
+                      "pointer-events-none absolute z-10 flex flex-col items-center transition-all duration-200",
+                      !view3d && "-translate-x-1/2 -translate-y-1/2",
+                      // A prisoner (re-test 15) is no corpse: dimmed, in its colours, under a white flag.
+                      combatant.defeated && !combatant.surrendered && "opacity-40 grayscale",
+                      combatant.surrendered && "opacity-60",
+                      !combatant.defeated && combatant.down && "opacity-70 grayscale",
                     )}
                     style={{
-                      borderColor: party ? "#9dbdff" : "#ff9aaa",
-                      backgroundColor: party ? "rgba(42,71,120,0.92)" : "rgba(106,33,51,0.92)",
-                      boxShadow: glow,
+                      left: `${((cell.x + span / 2 + feetX) / grid.width) * 100}%`,
+                      top: `${((cell.y + span / 2 + feetY) / grid.height) * 100}%`,
+                      width: `${(100 / grid.width) * tokenSize * span}%`,
+                      // Stood up off its square, facing the camera, its feet where it stands.
+                      ...(view3d && {
+                        transform: `translate(-50%, -100%) ${lift3d(span > 1 ? ground3d(cell) : board3dSeen(turn3d, cell.x, cell.y, ground3d(cell), standing3d))} ${board3dStand(turn3d)}`,
+                        transformOrigin: "50% 100%",
+                      }),
                     }}
                   >
-                    {creature ? (
-                      // The token is smaller than its cell: its art is drawn at the creature's own size, on the cell.
-                      <CreatureArtFigure
-                        pack={creature.pack}
-                        creature={creature.creature}
-                        // Fights of one ruleset share the key: a fighter keeps its look across them.
-                        variant={creatureArtVariant(creature.creature, view.ruleset.id, combatant.id)}
-                        facing={facings.get(combatant.id) ?? "down"}
-                        flying={combatant.flying}
-                        cellFraction={1 / tokenSize}
-                        label={combatant.name}
-                      />
-                    ) : sprite.kind === "url" ? (
-                      <img
-                        src={sprite.value}
-                        alt=""
-                        className={cn("h-full w-full object-cover", party ? "rounded-full" : "rounded-[24%]")}
-                      />
-                    ) : sprite.kind === "emoji" ? (
-                      <span className="text-[min(4vw,1.5rem)] leading-none">{sprite.value}</span>
-                    ) : (
-                      // Sized by the token itself, so the letters stay inside it however small the
-                      // squares are; a token too small for two keeps the first.
-                      <span className="text-[38cqw] font-black leading-none text-white/90">
-                        <span className="hidden @min-[24px]:inline">{initialsOf(combatant.name)}</span>
-                        <span className="@min-[24px]:hidden">{initialsOf(combatant.name).slice(0, 1)}</span>
-                      </span>
-                    )}
-                    {combatant.surrendered ? (
-                      <span className="absolute -left-1 -top-1 z-20 flex h-[45%] w-[45%] items-center justify-center rounded-full bg-slate-900/90 ring-1 ring-white/80">
-                        <Flag className="h-[70%] w-[70%] text-white" aria-hidden="true" />
-                      </span>
-                    ) : (
-                      (combatant.defeated || combatant.down) && (
-                        <Skull className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 text-[var(--destructive)] drop-shadow" />
-                      )
-                    )}
-                    {/* Caught unaware (1.237): marked until their first turn is over. */}
-                    {combatant.surprised && !combatant.defeated && !combatant.down && (
-                      <Zap className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 text-[var(--primary)] drop-shadow" />
-                    )}
-                    {/* What they are doing (a letter each, three at most) and a ring for a spell they hold
+                    {/* The party is round and the other side square-cornered, so shape tells the sides
+                    apart and the ring's colour only repeats it. */}
+                    <div
+                      onPointerDown={(event) => {
+                        lastPointer.current = event.pointerType;
+                      }}
+                      onClick={(event) => takeCell(pointedCell(event, cell))}
+                      // The strip says the square a click would take, which over a lit one behind is that one.
+                      onPointerMove={(event) => {
+                        if (event.pointerType === "touch") return;
+                        const { x, y } = pointedCell(event, cell);
+                        setReading((current) => (current?.x === x && current.y === y ? current : { x, y }));
+                      }}
+                      onPointerLeave={(event) => {
+                        if (event.pointerType !== "touch") setReading(null);
+                      }}
+                      className={cn(
+                        "relative flex aspect-square w-full items-center justify-center border-2 shadow-lg drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)] @container",
+                        view3d && "pointer-events-auto",
+                        party ? "rounded-full" : "rounded-[24%]",
+                      )}
+                      style={{
+                        borderColor: party ? "#9dbdff" : "#ff9aaa",
+                        backgroundColor: party ? "rgba(42,71,120,0.92)" : "rgba(106,33,51,0.92)",
+                        boxShadow: glow,
+                      }}
+                    >
+                      {creature ? (
+                        // The token is smaller than its cell: its art is drawn at the creature's own size, on the cell.
+                        <span
+                          className={cn(
+                            "pointer-events-none absolute inset-0 transition-opacity",
+                            // One with somebody close behind it is drawn see-through, or it hides them.
+                            view3d &&
+                              span === 1 &&
+                              board3dHides(turn3d, cell.x, cell.y, (x, y) => standing3d(x, y) !== null) &&
+                              "opacity-45",
+                          )}
+                        >
+                          <CreatureArtFigure
+                            pack={creature.pack}
+                            creature={creature.creature}
+                            // Fights of one ruleset share the key: a fighter keeps its look across them.
+                            variant={creatureArtVariant(creature.creature, view.ruleset.id, combatant.id)}
+                            facing={facings.get(combatant.id) ?? "down"}
+                            flying={combatant.flying}
+                            cellFraction={1 / tokenSize}
+                            label={combatant.name}
+                          />
+                        </span>
+                      ) : sprite.kind === "url" ? (
+                        <img
+                          src={sprite.value}
+                          alt=""
+                          className={cn("h-full w-full object-cover", party ? "rounded-full" : "rounded-[24%]")}
+                        />
+                      ) : sprite.kind === "emoji" ? (
+                        <span className="text-[min(4vw,1.5rem)] leading-none">{sprite.value}</span>
+                      ) : (
+                        // Sized by the token itself, so the letters stay inside it however small the
+                        // squares are; a token too small for two keeps the first.
+                        <span className="text-[38cqw] font-black leading-none text-white/90">
+                          <span className="hidden @min-[24px]:inline">{initialsOf(combatant.name)}</span>
+                          <span className="@min-[24px]:hidden">{initialsOf(combatant.name).slice(0, 1)}</span>
+                        </span>
+                      )}
+                      {combatant.surrendered ? (
+                        <span className="absolute -left-1 -top-1 z-20 flex h-[45%] w-[45%] items-center justify-center rounded-full bg-slate-900/90 ring-1 ring-white/80">
+                          <Flag className="h-[70%] w-[70%] text-white" aria-hidden="true" />
+                        </span>
+                      ) : (
+                        (combatant.defeated || combatant.down) && (
+                          <Skull className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 text-[var(--destructive)] drop-shadow" />
+                        )
+                      )}
+                      {/* Caught unaware (1.237): marked until their first turn is over. */}
+                      {combatant.surprised && !combatant.defeated && !combatant.down && (
+                        <Zap className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 text-[var(--primary)] drop-shadow" />
+                      )}
+                      {/* What they are doing (a letter each, three at most) and a ring for a spell they hold
                       together, down the right side. The square's own sentence names them in full. */}
-                    {!combatant.defeated && (stances.length > 0 || combatant.concentrating) && (
-                      <div className="absolute -right-1.5 top-1/2 flex -translate-y-1/2 flex-col gap-px">
-                        {combatant.concentrating && (
-                          <span className="flex h-3 w-3 items-center justify-center rounded-full border border-sky-300 bg-sky-500/80 text-[0.45rem] font-black leading-none text-white">
-                            {t("game.combat.ruleset.board.concentratingBadge")}
-                          </span>
-                        )}
-                        {stances.slice(0, 3).map((stance) => (
-                          <span
-                            key={stance.id}
-                            title={stance.label}
-                            className="flex h-3 w-3 items-center justify-center rounded-full border border-emerald-200 bg-emerald-600/85 text-[0.45rem] font-black uppercase leading-none text-white"
-                          >
-                            {stance.label.charAt(0)}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    {/* The health bar sits ON the token rather than under it: a bar below the circle
+                      {!combatant.defeated && (stances.length > 0 || combatant.concentrating) && (
+                        <div className="absolute -right-1.5 top-1/2 flex -translate-y-1/2 flex-col gap-px">
+                          {combatant.concentrating && (
+                            <span className="flex h-3 w-3 items-center justify-center rounded-full border border-sky-300 bg-sky-500/80 text-[0.45rem] font-black leading-none text-white">
+                              {t("game.combat.ruleset.board.concentratingBadge")}
+                            </span>
+                          )}
+                          {stances.slice(0, 3).map((stance) => (
+                            <span
+                              key={stance.id}
+                              title={stance.label}
+                              className="flex h-3 w-3 items-center justify-center rounded-full border border-emerald-200 bg-emerald-600/85 text-[0.45rem] font-black uppercase leading-none text-white"
+                            >
+                              {stance.label.charAt(0)}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      {/* The health bar sits ON the token rather than under it: a bar below the circle
                       is taller than the square it belongs to, and on a small board it laps over the
                       combatant in the next row. */}
-                    {ai && (
-                      <span className="absolute -right-1.5 -top-1.5 rounded-[4px] bg-[#9dbdff] px-[3px] text-[0.45rem] font-black leading-tight text-[#140e1c]">
-                        {t("game.combat.ruleset.screen.aiTag")}
-                      </span>
-                    )}
-                    {/* What is on them, by icon where the art pack has one and by the first letters of its
-                      name where it does not: one letter is too many conditions' (Shielded, Stunned). */}
-                    {marked.length > 0 && !combatant.defeated && (
-                      <span className="absolute -left-1.5 -top-1.5 flex items-center gap-px">
-                        {marked.slice(0, 2).map((condition) => (
-                          <ArtIcon
-                            key={condition.id}
-                            ids={condition.icons ?? []}
-                            className="h-3.5 w-3.5 rounded-sm bg-black/70 ring-1 ring-white/60"
-                            fallback={
-                              <span className="rounded-[3px] bg-black/75 px-[2px] text-[0.45rem] font-bold leading-tight text-white ring-1 ring-white/50">
-                                {condition.label.slice(0, 3)}
-                              </span>
-                            }
-                          />
-                        ))}
-                        {marked.length > 2 && (
-                          <span className="rounded-[3px] bg-black/75 px-[2px] text-[0.45rem] font-bold leading-tight text-white">
-                            +{marked.length - 2}
-                          </span>
-                        )}
-                      </span>
-                    )}
-                    {/* Thick enough to read at a glance, and never thinner than a sliver while any health is left. */}
-                    <div
-                      data-health-bar=""
-                      className={cn(
-                        "absolute left-0 right-0 h-1.5 overflow-hidden rounded-full bg-black/75 ring-1 ring-black/60 sm:h-2",
-                        behind ? "-top-1.5" : "-bottom-1.5",
+                      {ai && (
+                        <span className="absolute -right-1.5 -top-1.5 rounded-[4px] bg-[#9dbdff] px-[3px] text-[0.45rem] font-black leading-tight text-[#140e1c]">
+                          {t("game.combat.ruleset.screen.aiTag")}
+                        </span>
                       )}
-                    >
+                      {/* What is on them, by icon where the art pack has one and by the first letters of its
+                      name where it does not: one letter is too many conditions' (Shielded, Stunned). */}
+                      {marked.length > 0 && !combatant.defeated && (
+                        <span className="absolute -left-1.5 -top-1.5 flex items-center gap-px">
+                          {marked.slice(0, 2).map((condition) => (
+                            <ArtIcon
+                              key={condition.id}
+                              ids={condition.icons ?? []}
+                              className="h-3.5 w-3.5 rounded-sm bg-black/70 ring-1 ring-white/60"
+                              fallback={
+                                <span className="rounded-[3px] bg-black/75 px-[2px] text-[0.45rem] font-bold leading-tight text-white ring-1 ring-white/50">
+                                  {condition.label.slice(0, 3)}
+                                </span>
+                              }
+                            />
+                          ))}
+                          {marked.length > 2 && (
+                            <span className="rounded-[3px] bg-black/75 px-[2px] text-[0.45rem] font-bold leading-tight text-white">
+                              +{marked.length - 2}
+                            </span>
+                          )}
+                        </span>
+                      )}
+                      {/* Thick enough to read at a glance, and never thinner than a sliver while any health is left. */}
                       <div
-                        className={cn("h-full transition-all duration-300", bar)}
-                        style={{ width: `${percent > 0 ? Math.max(percent, 8) : 0}%` }}
-                      />
+                        data-health-bar=""
+                        className={cn(
+                          "absolute left-0 right-0 h-1.5 overflow-hidden rounded-full bg-black/75 ring-1 ring-black/60 sm:h-2",
+                          behind ? "-top-1.5" : "-bottom-1.5",
+                        )}
+                      >
+                        <div
+                          className={cn("h-full transition-all duration-300", bar)}
+                          style={{ width: `${percent > 0 ? Math.max(percent, 8) : 0}%` }}
+                        />
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
             </div>
           </div>
         </div>

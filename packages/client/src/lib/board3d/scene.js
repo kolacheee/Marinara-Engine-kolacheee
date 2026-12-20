@@ -576,7 +576,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         if (kind === 'crack' && (r(9) > .5 || !(c.x === 0 || c.y === 0 || c.x === W - 1 || c.y === H - 1 || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isWet(c.x + dx, c.y + dy))))) continue;
         const o = new THREE.Group(), ox = (r(2) - .5) * .6, oz = (r(3) - .5) * .6;
         if (kind === 'tuft' || kind === 'dry') { const t = build('tufts', 4 + Math.floor(r(4) * 4), .55, .55, Math.floor(r(5) * 99)); if (!t) continue;
-          if (kind === 'dry' || look.snow) t.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set(look.snow ? 0xc8c8b8 : dryTint); } }); t.scale.setScalar(.8); t.position.set(ox, 0, oz); o.add(t); }
+          if (kind === 'dry' || look.snow) t.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set(look.snow ? 0xc8c8b8 : dryTint); } }); t.scale.set(.8, .42, .8); t.position.set(ox, 0, oz); o.add(t); }   // pressed low: at full height they read a little as cover
         else if (kind === 'flower') for (let i = 0; i < 5; i++) { const f = new THREE.Mesh(flowerG, flowerM[Math.floor(r(6) * 4)]); f.position.set(ox + (r(10 + i) - .5) * .3, .06, oz + (r(20 + i) - .5) * .3); o.add(f); }
         else if (kind === 'pebble') { const rr = (() => { let k = 0; return () => r(40 + ++k); })(); for (let i = 0; i < 2 + Math.floor(r(7) * 3); i++) lump(.04 + r(30 + i) * .05, rockM, o, ox + (r(50 + i) - .5) * .4, .02, oz + (r(60 + i) - .5) * .4, rr, .6); }
         else if (kind === 'crack') { const cm = new THREE.MeshBasicMaterial({ color: 0xe0601c }); let px = ox - .2, pz = oz + (r(130) - .5) * .2;

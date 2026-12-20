@@ -48,6 +48,7 @@ for (const spec of ENVS) {
   // "plains~storm" stages that weather on the board, "town@cyber" a town street in that setting, "mansion@cyber" a room in it (all through the
   // backdrop's rebuild handle, after the plain board is shot).
   // "plains^step" stands the second fighter two levels up, right in front of the first with BOARD3D_TURN=1.
+  // "plains^hide" stands Bo right behind a gnoll, whose tall picture has to turn see-through for him to show.
   const [plainSpec, staged] = spec.split("^");
   const [entry, weather] = plainSpec.split("~");
   const [base, kit] = entry.split("@");
@@ -96,6 +97,17 @@ for (const spec of ENVS) {
         state.grid.elevation = Array.from({ length: rows }, () => Array<number>(cols).fill(0));
         state.grid.elevation[front!.y]![front!.x] = 2;
         for (const u of [back!, front!]) state.grid.tiles[u.y]![u.x] = "plains";
+      }
+      if (staged === "hide") {
+        const bo = state.units.find((u) => u.id === "bo")!;
+        const gnoll = state.units.find((u) => u.id === "g1")!;
+        const [x, y] = [Math.floor(state.grid.tiles[0]!.length / 2), Math.floor(state.grid.tiles.length / 2)];
+        Object.assign(bo, { x, y });
+        Object.assign(gnoll, { x, y: y + 1 });
+        for (const u of [bo, gnoll]) {
+          state.grid.tiles[u.y]![u.x] = "plains";
+          if (state.grid.elevation) state.grid.elevation[u.y]![u.x] = 0;
+        }
       }
       const message = await request.post(`/api/chats/${chatId}/messages`, {
         data: { role: "assistant", content: "Gnolls in the pass. [state: combat]" },
@@ -240,6 +252,12 @@ for (const spec of ENVS) {
         const front = (await token(/^Bo/).locator("> div.rounded-full.aspect-square").boundingBox())!;
         expect(bar.y + bar.height, "the health bar of the one behind is covered").toBeLessThan(front.y);
         expect(Math.abs(front.height / front.width - 1), "a token is stretched").toBeLessThan(0.08);
+      }
+      if (staged === "hide") {
+        const art = (name: string) => battle.getByRole("button", { name }).first().locator("[data-creature-art]");
+        const seen = (name: string) => art(name).evaluate((el) => Number(getComputedStyle(el.parentElement!).opacity));
+        await expect(art("Gnoll,"), "the gnoll is drawn by its art").toHaveCount(1);
+        await expect.poll(() => seen("Gnoll,"), "the gnoll in front of Bo is see-through").toBeLessThan(0.8);
       }
       await page.screenshot({ path: testInfo.outputPath(`tactical3d-${shot}.png`) });
       // A unit standing up is still picked by a click on it.

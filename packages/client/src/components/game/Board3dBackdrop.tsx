@@ -68,6 +68,12 @@ export function board3dFront(turn: number, x: number, y: number): [number, numbe
   const [dx, dy] = board3dStep(turn, [0, 1]);
   return [x + dx, y + dy];
 }
+/** Whether somebody stands close behind a square, where a tall creature's art would cover them (it stands over about two
+ *  rows of a board tipped back): its art is then drawn see-through. */
+export const board3dHides = (turn: number, x: number, y: number, standing: (x: number, y: number) => boolean) => {
+  const [dx, dy] = board3dStep(turn, [0, 1]);
+  return standing(x - dx, y - dy) || standing(x - 2 * dx, y - 2 * dy);
+};
 /** Where in its square (or squares) a standing token's feet are, from the middle: toward the viewer. */
 export const board3dFeet = (turn: number, span = 1) => board3dStep(turn, [0, 0.22 * span]);
 export function useBoard3dTurn(): number {

@@ -116,6 +116,7 @@ import {
   BOARD3D_TOKEN,
   board3dFeet,
   board3dFront,
+  board3dHides,
   board3dPlane,
   board3dSeen,
   board3dStand,
@@ -1735,6 +1736,7 @@ export function TacticalCombatUI({
                     gridH={gridH}
                     x={x}
                     y={y}
+                    seeThrough={view3d && board3dHides(turn3d, x, y, (cx, cy) => standing3d.has(`${cx},${cy}`))}
                     behind={view3d && standing3d.has(board3dFront(turn3d, x, y).join())}
                     stand={
                       view3d
@@ -2317,6 +2319,8 @@ interface UnitTokenProps {
   stand?: string;
   /** Somebody stands right in front on the 3D board: the bars go above the token, where they still show. */
   behind?: boolean;
+  /** Somebody stands close behind on the 3D board: a tall creature's art is drawn see-through, or it hides them. */
+  seeThrough?: boolean;
   hp: number;
   gridW: number;
   gridH: number;
@@ -2357,6 +2361,7 @@ function UnitToken({
   art,
   stand,
   behind,
+  seeThrough,
 }: UnitTokenProps) {
   const turn3d = useBoard3dTurn();
   const [feetX, feetY] = stand ? board3dFeet(turn3d) : [0, 0];
@@ -2427,7 +2432,9 @@ function UnitToken({
       >
         {art ? (
           // The token is smaller than its cell: its art is drawn at the creature's own size, standing on the cell.
-          <CreatureArtFigure {...art} cellFraction={1 / size} label={unit.name} />
+          <span className={cn("pointer-events-none absolute inset-0 transition-opacity", seeThrough && "opacity-45")}>
+            <CreatureArtFigure {...art} cellFraction={1 / size} label={unit.name} />
+          </span>
         ) : sprite.kind === "url" ? (
           <TokenPicture
             src={sprite.value}
