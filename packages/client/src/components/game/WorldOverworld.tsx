@@ -325,7 +325,8 @@ export function WorldOverworld({
   const orbitNode = useMemo(() => {
     if (canRoam || !here) return null;
     const place = game.world.places.find((each) => each.id === here);
-    const node = place && worldGatherNodes(game).find((each) => Math.hypot(each.at.x - place.at.x, each.at.y - place.at.y) < 0.01);
+    const node =
+      place && worldGatherNodes(game).find((each) => Math.hypot(each.at.x - place.at.x, each.at.y - place.at.y) < 0.01);
     if (!node) return null;
     return { ...node, taken: (takenKey ? takenKey.split(",") : []).includes(node.id) };
   }, [canRoam, game, here, takenKey]);
@@ -367,7 +368,7 @@ export function WorldOverworld({
           // the party is put down where the Engine now keeps it
           roamedRef.current = 0;
           setStoneAt(null);
-          setSelected(null);   // the card of the town left behind closes (it stayed until a reload)
+          setSelected(null); // the card of the town left behind closes (it stayed until a reload)
           const dest = stonesOpen.find((stone) => stone.id === to);
           toast.success(t("game.overworld3d.waystoneWent", { name: dest?.name ?? "" }));
         } else {
@@ -434,7 +435,7 @@ export function WorldOverworld({
   );
   // The day's paid shift in that town (gather.ts worldTownWork): an income besides the gathering orders.
   const townWork = useMemo(
-    () => (selected && selected === here && today !== null ? worldTownWork(game, selected, today) : null),   // on a sector map too (loop panel r2)
+    () => (selected && selected === here && today !== null ? worldTownWork(game, selected, today) : null), // on a sector map too (loop panel r2)
     [canRoam, game, here, selected, today],
   );
   const craft = useCallback(
@@ -793,18 +794,18 @@ export function WorldOverworld({
                 <div className="mt-2 text-white/60">{t("game.overworld.roamCloser")}</div>
                 {/* loop panel r2: a step short of a town, nothing on the card took the party in but the keys */}
                 {canRoam && (
-                <button
-                  type="button"
-                  disabled={roamHeld || !scene3d?.spotOf(chosen.id)}
-                  onClick={() => {
-                    const spot = scene3d?.spotOf(chosen.id);
-                    if (spot && scene3d?.roamTo(spot)) walkInRef.current = chosen.id;
-                  }}
-                  className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-700/80 px-3 py-1.5 font-semibold text-white hover:bg-amber-700 disabled:opacity-40"
-                  data-component="WorldOverworld.WalkIn"
-                >
-                  {t("game.overworld3d.walkIn", { name: chosen.name })}
-                </button>
+                  <button
+                    type="button"
+                    disabled={roamHeld || !scene3d?.spotOf(chosen.id)}
+                    onClick={() => {
+                      const spot = scene3d?.spotOf(chosen.id);
+                      if (spot && scene3d?.roamTo(spot)) walkInRef.current = chosen.id;
+                    }}
+                    className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-amber-700/80 px-3 py-1.5 font-semibold text-white hover:bg-amber-700 disabled:opacity-40"
+                    data-component="WorldOverworld.WalkIn"
+                  >
+                    {t("game.overworld3d.walkIn", { name: chosen.name })}
+                  </button>
                 )}
               </>
             ) : chosen.id === here ? (
@@ -887,14 +888,18 @@ export function WorldOverworld({
                           <span className="min-w-0">
                             <span className="block truncate text-white/85">{good.name}</span>
                             <span className="block text-[0.65rem] text-white/50">
-                              {good.supply === "vehicle" ? (good.runsOn ? t("game.overworld3d.vehicleGoodRuns", { price: good.said, fuel: good.runsOn }) : t("game.overworld3d.vehicleGood", { price: good.said })) : t("game.overworld3d.supplyGood", {
-                                price: good.said,
-                                // all of the supply held, whatever its name (the starting "Scavenged tins" are food too)
-                                have:
-                                  overworld?.supplies?.find((supply) => supply.id === good.supply)?.held ??
-                                  held.get(good.name.toLowerCase()) ??
-                                  0,
-                              })}
+                              {good.supply === "vehicle"
+                                ? good.runsOn
+                                  ? t("game.overworld3d.vehicleGoodRuns", { price: good.said, fuel: good.runsOn })
+                                  : t("game.overworld3d.vehicleGood", { price: good.said })
+                                : t("game.overworld3d.supplyGood", {
+                                    price: good.said,
+                                    // all of the supply held, whatever its name (the starting "Scavenged tins" are food too)
+                                    have:
+                                      overworld?.supplies?.find((supply) => supply.id === good.supply)?.held ??
+                                      held.get(good.name.toLowerCase()) ??
+                                      0,
+                                  })}
                             </span>
                           </span>
                           <span className="flex shrink-0 gap-1">
@@ -905,10 +910,12 @@ export function WorldOverworld({
                                 disabled={
                                   craftMutation.isPending ||
                                   roamHeld ||
-                                  (overworld?.supplyPurse !== undefined && overworld.supplyPurse.value < good.price * count)
+                                  (overworld?.supplyPurse !== undefined &&
+                                    overworld.supplyPurse.value < good.price * count)
                                 }
                                 title={
-                                  overworld?.supplyPurse !== undefined && overworld.supplyPurse.value < good.price * count
+                                  overworld?.supplyPurse !== undefined &&
+                                  overworld.supplyPurse.value < good.price * count
                                     ? t("game.overworld3d.supplyBroke", { purse: overworld.supplyPurse.said })
                                     : undefined
                                 }
@@ -925,13 +932,24 @@ export function WorldOverworld({
                   </div>
                 )}
                 {townWork && (
-                  <div className="mt-2 flex items-center justify-between gap-2 border-t border-white/10 pt-2" data-component="WorldOverworld.Work">
-                    <span className={(overworld?.jobsDone ?? []).includes(townWork.id) ? "text-white/40 line-through" : "text-white/80"}>
+                  <div
+                    className="mt-2 flex items-center justify-between gap-2 border-t border-white/10 pt-2"
+                    data-component="WorldOverworld.Work"
+                  >
+                    <span
+                      className={
+                        (overworld?.jobsDone ?? []).includes(townWork.id)
+                          ? "text-white/40 line-through"
+                          : "text-white/80"
+                      }
+                    >
                       {t("game.overworld3d.workShift", { label: townWork.label, hours: townWork.hours })}
                     </span>
                     <button
                       type="button"
-                      disabled={(overworld?.jobsDone ?? []).includes(townWork.id) || craftMutation.isPending || roamHeld}
+                      disabled={
+                        (overworld?.jobsDone ?? []).includes(townWork.id) || craftMutation.isPending || roamHeld
+                      }
                       onClick={() => void craft({ kind: "work" })}
                       className="shrink-0 rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"
                     >
@@ -981,7 +999,10 @@ export function WorldOverworld({
                   })}
                 </div>
                 {tripFare > 0 && overworld?.fares && (
-                  <div className={tripBroke ? "text-amber-200/90" : "text-white/55"} data-component="WorldOverworld.Fare">
+                  <div
+                    className={tripBroke ? "text-amber-200/90" : "text-white/55"}
+                    data-component="WorldOverworld.Fare"
+                  >
                     {t(tripBroke ? "game.overworld3d.tripFareBroke" : "game.overworld3d.tripFare", {
                       fare: worldHomeSaid(tripFare, overworld.fares.family),
                     })}
@@ -1087,7 +1108,9 @@ export function WorldOverworld({
                 <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto">
                   {(() => {
                     // nearest first, each with its time and toll (a step costs hours by the distance and a toll)
-                    const from = stonesOpen.find((each) => each.id === stoneAt) ?? worldWaystones(game).find((each) => each.id === stoneAt);
+                    const from =
+                      stonesOpen.find((each) => each.id === stoneAt) ??
+                      worldWaystones(game).find((each) => each.id === stoneAt);
                     const base = worldWaystoneWords(game)?.minutes ?? 60;
                     const fares = overworld?.fares;
                     return stonesOpen
@@ -1099,31 +1122,31 @@ export function WorldOverworld({
                       }))
                       .sort((a, b) => a.d - b.d);
                   })().map(({ stone, step }) => (
-                      <li
-                        key={stone.id}
-                        className="flex items-center justify-between gap-2 rounded px-1 py-0.5 hover:bg-white/5"
+                    <li
+                      key={stone.id}
+                      className="flex items-center justify-between gap-2 rounded px-1 py-0.5 hover:bg-white/5"
+                    >
+                      <span className="min-w-0">
+                        <span className="block">{stone.name}</span>
+                        {step && (
+                          <span className="block text-[0.65rem] text-white/50">
+                            {tripText(step.minutes / (24 * 60))}
+                            {step.toll && overworld?.fares
+                              ? ` · ${t("game.overworld3d.waystoneToll", { toll: worldHomeSaid(step.toll, overworld.fares.family) })}`
+                              : ""}
+                          </span>
+                        )}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={stoneMutation.isPending || roamHeld}
+                        onClick={() => void stoneAct(stoneAt, stone.id)}
+                        className="shrink-0 rounded border border-sky-200/40 px-2 py-0.5 text-[0.65rem] hover:bg-sky-200/15 disabled:opacity-35"
                       >
-                        <span className="min-w-0">
-                          <span className="block">{stone.name}</span>
-                          {step && (
-                            <span className="block text-[0.65rem] text-white/50">
-                              {tripText(step.minutes / (24 * 60))}
-                              {step.toll && overworld?.fares
-                                ? ` · ${t("game.overworld3d.waystoneToll", { toll: worldHomeSaid(step.toll, overworld.fares.family) })}`
-                                : ""}
-                            </span>
-                          )}
-                        </span>
-                        <button
-                          type="button"
-                          disabled={stoneMutation.isPending || roamHeld}
-                          onClick={() => void stoneAct(stoneAt, stone.id)}
-                          className="shrink-0 rounded border border-sky-200/40 px-2 py-0.5 text-[0.65rem] hover:bg-sky-200/15 disabled:opacity-35"
-                        >
-                          {t("game.overworld3d.waystoneGo")}
-                        </button>
-                      </li>
-                    ))}
+                        {t("game.overworld3d.waystoneGo")}
+                      </button>
+                    </li>
+                  ))}
                 </ul>
               )}
             </div>
@@ -1188,7 +1211,9 @@ export function WorldOverworld({
                         </button>
                       </div>
                       <div className="text-[0.65rem] text-white/55">
-                        {recipe.station === "camp" ? t(canRoam ? "game.overworld3d.atCamp" : "game.overworld3d.atAboard") : t("game.overworld3d.atWorkshop")}
+                        {recipe.station === "camp"
+                          ? t(canRoam ? "game.overworld3d.atCamp" : "game.overworld3d.atAboard")
+                          : t("game.overworld3d.atWorkshop")}
                         {" · "}
                         {recipe.inputs
                           .map((input) => `${input.count} × ${input.item} (${held.get(input.item.toLowerCase()) ?? 0})`)

@@ -72,7 +72,10 @@ for (const kitId of KITS)
           overworld: { fares?: { family: Array<{ name: string; value: number }> } } | null;
         };
         const big = [...(ow.overworld?.fares?.family ?? [])].sort((a, b) => b.value - a.value)[0];
-        if (big) await request.post(`/api/game/inventory`, { data: { chatId, ops: [{ op: "add", name: big.name, count: 200 }] } });
+        if (big)
+          await request.post(`/api/game/inventory`, {
+            data: { chatId, ops: [{ op: "add", name: big.name, count: 200 }] },
+          });
       }
       await page.addInitScript(() => localStorage.setItem("marinara.overworld3d", "1"));
       await openGame(page, chatId);
@@ -132,7 +135,13 @@ for (const kitId of KITS)
         const before = (await request.get(`/api/game/${chatId}/overworld`).then((r) => r.json())) as {
           overworld: { at?: { x: number; y: number }; walk?: { met?: unknown } };
         };
-        console.log(kitId, "before roam: met", JSON.stringify(before.overworld.walk?.met ?? null), "canWalk/state", JSON.stringify(Object.keys(before.overworld)));
+        console.log(
+          kitId,
+          "before roam: met",
+          JSON.stringify(before.overworld.walk?.met ?? null),
+          "canWalk/state",
+          JSON.stringify(Object.keys(before.overworld)),
+        );
         const t0 = ((await request.get(`/api/chats/${chatId}`).then((r) => r.json())) as { metadata: string | object })
           .metadata;
         page.on("response", async (r) => {
@@ -281,10 +290,10 @@ for (const kitId of KITS)
             [-1, 0],
             [0, 1],
             [0, -1],
-          ]) {
+          ] as const) {
             const pt = await page.evaluate(
               ([x, y]) => (window as unknown as { __dungeon3d: Dg }).__dungeon3d.screenOf(x, y),
-              [start.x + dx, start.y + dy],
+              [start.x + dx, start.y + dy] as const,
             );
             const box = (await page.locator("[data-dungeon3d-canvas]").boundingBox())!;
             await page.mouse.click(box.x + pt.x, box.y + pt.y);
@@ -300,7 +309,7 @@ for (const kitId of KITS)
           // back to the way out to leave
           const back = await page.evaluate(
             ([x, y]) => (window as unknown as { __dungeon3d: Dg }).__dungeon3d.screenOf(x, y),
-            [start.x, start.y],
+            [start.x, start.y] as const,
           );
           const box2 = (await page.locator("[data-dungeon3d-canvas]").boundingBox())!;
           await page.mouse.click(box2.x + back.x, box2.y + back.y);

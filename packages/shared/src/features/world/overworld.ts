@@ -272,7 +272,8 @@ export function worldWayNeeds(
  *  by the pace. Null when
  *  nothing the party can take makes the crossing. */
 /** Ways that are public lines, paid by the ride (the kit's own words for them). */
-export const WORLD_FARE_WAY = /\b(bus|train|rail|ferry|plane|airplane|streetcar|tram|steamship|metro|subway|maglev|monorail|coach)\b/i;
+export const WORLD_FARE_WAY =
+  /\b(bus|train|rail|ferry|plane|airplane|streetcar|tram|steamship|metro|subway|maglev|monorail|coach)\b/i;
 
 /** What a trip's public legs cost the party (loop panel r3: rail was free): per member and leg, an everyday
  *  good's price, and three more for each day the leg runs. A leg by the party's own way (one that needs
@@ -288,7 +289,8 @@ export function worldTripFare(
     return way && !way.needs?.length && WORLD_FARE_WAY.test(`${way.id} ${way.label}`);
   });
   return {
-    fare: Math.max(1, members) * paid.reduce((sum, leg) => sum + Math.max(1, Math.round(everyday * (1 + 3 * leg.days))), 0),
+    fare:
+      Math.max(1, members) * paid.reduce((sum, leg) => sum + Math.max(1, Math.round(everyday * (1 + 3 * leg.days))), 0),
     ways: [...new Set(paid.map((leg) => kit.travel.find((each) => each.id === leg.way)!.label))],
   };
 }
@@ -302,7 +304,11 @@ export function worldLinkBy(link: WorldLink, means: WorldTravelMeans): WorldLink
       .filter((way) => means.ways.has(way.id) && way.crosses === "any" && way.needs?.length)
       .sort((a, b) => (b.speed ?? 1) - (a.speed ?? 1))[0];
     if (!flier || (flier.speed ?? 1) <= (own?.speed ?? 1)) return link;
-    return { ...link, way: flier.id, days: Math.round(((link.days * (own?.speed ?? 1)) / (flier.speed ?? 1)) * 100) / 100 };
+    return {
+      ...link,
+      way: flier.id,
+      days: Math.round(((link.days * (own?.speed ?? 1)) / (flier.speed ?? 1)) * 100) / 100,
+    };
   }
   const crosses = own?.crosses ?? "open";
   const usable = means.kit.filter((way) => means.ways.has(way.id));
