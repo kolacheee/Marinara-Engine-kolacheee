@@ -300,7 +300,7 @@ export async function mountBoard3d(host, opts = {}) {
     const stand = (o, c, s = 1) => { const p = new THREE.Group(); p.rotation.x = Math.PI / 2; p.position.set(cx(c.x), cy(c.y), top(c)); o.scale.multiplyScalar(s); p.add(o); g.add(p);
       o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return p; };
     if (D?.lava) { D.basaltMat = D.basaltMat.clone(); D.basaltMat.color.set(0xb4acae); }
-    const rockM = D ? (D.lava ? D.basaltMat : D.rockMat) : new THREE.MeshStandardMaterial({ map: look.rock(), color: new THREE.Color(look.snow ? 0xf4f4f8 : look.rockTint || 0x9c968c).multiplyScalar(look.indoor ? 1.6 : 1), roughness: .95, flatShading: true });
+    const rockM = D ? (D.lava ? D.basaltMat : D.rockMat) : new THREE.MeshStandardMaterial({ map: look.rock(), color: new THREE.Color(look.snow ? 0xa8acb8 : look.rockTint || 0x9c968c).multiplyScalar(look.indoor ? 1.6 : 1), roughness: .95, flatShading: true });
     // a wall's top: plain and dark, with a pale coping where the wall ends. In the wall's own stone it was the floor's
     // twin seen from above, and a run of walls read as raised ground to stand on.
     const capHue = new THREE.Color(RM ? RM.cap : D ? D.wallTint : look.wallTint || (b.environment === 'mansion' ? 0x7a5238 : b.environment === 'spaceship' ? 0x708090 : 0x8a8078)), capHsl = capHue.getHSL({});
