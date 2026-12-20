@@ -47,7 +47,11 @@ export interface Board3dApi {
   /** Rebuild with some of the last board's fields changed (for tests and previews). */
   rebuild(patch: Record<string, unknown>): void;
   /** Where the board's middle row is drawn and where the layout puts it (css px in the room), for tests. */
-  frame(): { got: { left: number; right: number; cy: number }; want: { left: number; right: number; cy: number }; corner: [number, number] } | null;
+  frame(): {
+    got: { left: number; right: number; cy: number };
+    want: { left: number; right: number; cy: number };
+    corner: [number, number];
+  } | null;
   dispose(): void;
 }
 

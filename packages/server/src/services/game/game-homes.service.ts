@@ -56,8 +56,7 @@ export async function gameHomeMoney(db: DB, chatId: string): Promise<GameHomeMon
     if (!family) continue;
     priced.set(family, [...(priced.get(family) ?? []), item.cost.amount * (valueOf.get(ref) ?? 1)]);
   }
-  const main =
-    [...priced].sort((a, b) => b[1].length - a[1].length)[0]?.[0] ?? book.coins[0]!.coin!.family;
+  const main = [...priced].sort((a, b) => b[1].length - a[1].length)[0]?.[0] ?? book.coins[0]!.coin!.family;
   const first = book.coins.find((coin) => coin.coin!.family === main)!;
   const named = book.coinNamed(first.entry.id) ?? book.coinNamed(first.name);
   if (!named) return null;
@@ -163,7 +162,7 @@ export async function collectGameHomeRent(
     const place = placeName(home.placeId);
     if (!place || home.price === undefined) continue;
     // The rent as the tag said it, in the family's smallest coin when it said only a number.
-    const monthly = home.priceWords ? gameHomeWorth(home.priceWords, money) ?? home.price : home.price;
+    const monthly = home.priceWords ? (gameHomeWorth(home.priceWords, money) ?? home.price) : home.price;
     const total = monthly * months;
     const said = worldHomeSaid(total, money.family);
     const tag = worldHomeTag({
@@ -192,7 +191,8 @@ export async function collectGameHomeRent(
         value: true,
       };
     });
-    if (!committed?.value) owed.push(`${worldHomeLine(home)} in ${place}: ${said} is owed and the party's purses cannot pay it`);
+    if (!committed?.value)
+      owed.push(`${worldHomeLine(home)} in ${place}: ${said} is owed and the party's purses cannot pay it`);
   }
   return { owed };
 }
@@ -203,7 +203,9 @@ export function gameHomeWorth(words: string, money: GameHomeMoney): number | und
   let found = false;
   for (const [, count, name] of words.matchAll(/(\d+)\s+([^\d]+?)(?=\s+\d|$)/g)) {
     const coin = money.family.find(
-      (each) => each.name.toLowerCase() === name!.trim().toLowerCase() || each.one?.toLowerCase() === name!.trim().toLowerCase(),
+      (each) =>
+        each.name.toLowerCase() === name!.trim().toLowerCase() ||
+        each.one?.toLowerCase() === name!.trim().toLowerCase(),
     );
     if (!coin) return undefined;
     worth += Number(count) * coin.value;

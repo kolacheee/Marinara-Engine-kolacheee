@@ -3064,6 +3064,8 @@ assert.ok(!("mariDetailId" in mariSession));
   assert.ok(layer > 10_050, "the omnibar layer must clear the highest app overlay (the chat help overlay)");
   assert.ok(layer < 999_999_999, "the sonner toaster (999999999) must stay above the omnibar layer");
   const aboveLayerAllowed = new Set([
+    // The playtest notes window (fork): opened by F1 over whatever is on screen, to mark it up.
+    "components/devchat/DevChat.tsx",
     "components/layout/PersonalExtensionContributionsMenu.tsx",
     "components/layout/PersonalExtensionInjector.tsx",
     "hooks/use-touch-folder-drag.ts",

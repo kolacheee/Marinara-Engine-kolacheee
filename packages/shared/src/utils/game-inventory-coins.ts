@@ -195,7 +195,9 @@ export function gatherGameInventoryCoins(
   const want = (usualCoins && split(usualCoins)) || split(family);
   if (!want) return [...stacks];
   const same =
-    want.size === held.size && [...want].every(([item, count]) => held.get(item) === count) && mine.length === held.size;
+    want.size === held.size &&
+    [...want].every(([item, count]) => held.get(item) === count) &&
+    mine.length === held.size;
   if (same) return [...stacks];
   // Each coin's first stack in the bag takes the new count; the rest go; coins newly needed come as new stacks.
   const placed = new Set<string>();
@@ -211,7 +213,13 @@ export function gatherGameInventoryCoins(
     if (count === 0 || placed.has(coin.item)) continue;
     next = [
       ...next,
-      { id: newGameInventoryStackId(next), name: coin.name, item: coin.item, quantity: count, ...(holder ? { holder } : {}) },
+      {
+        id: newGameInventoryStackId(next),
+        name: coin.name,
+        item: coin.item,
+        quantity: count,
+        ...(holder ? { holder } : {}),
+      },
     ];
   }
   return next;

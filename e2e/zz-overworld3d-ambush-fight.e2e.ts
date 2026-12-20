@@ -67,7 +67,7 @@ function localModel(asked: Asked[]) {
       const met = text.match(MEETING)?.[1] ?? "";
       const names = met
         .split(",")
-        .map((part) =>
+        .map((part: string) =>
           part
             .replace(/\([^)]*\)/gu, "")
             .replace(/^\s*\d+\s*[x×]?\s*/iu, "")

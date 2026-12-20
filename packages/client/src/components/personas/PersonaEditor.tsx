@@ -10,6 +10,7 @@ import {
   usePersonas,
   useUpdatePersona,
   useUploadAvatar,
+  useRemovePersonaAvatar,
   useUploadPersonaAvatar,
   useDeletePersona,
   useDuplicatePersona,
@@ -308,7 +309,7 @@ function formatPersonaFieldValue<K extends keyof PersonaFormData>(
 
 /** Persona mutations the editor coordinates. Only one may run at a time,
  *  because each writes or removes the same Persona row. */
-type PersonaMutationKind = "save" | "avatar" | "gallery-avatar" | "delete";
+type PersonaMutationKind = "save" | "avatar" | "gallery-avatar" | "remove-avatar" | "delete";
 
 /** The decoded PATCH contract this editor writes: the shared update input plus
  *  the character-sheet fields the Persona route still handles separately. */
@@ -1334,6 +1335,7 @@ export function PersonaEditor() {
   const updatePersona = useUpdatePersona();
   const uploadCharacterAvatar = useUploadAvatar();
   const uploadAvatar = useUploadPersonaAvatar();
+  const removeAvatar = useRemovePersonaAvatar();
   const setGalleryImageAsAvatar = useSetPersonaGalleryImageAsAvatar(personaId ?? "");
   const deletePersona = useDeletePersona();
   const duplicatePersona = useDuplicatePersona();
@@ -1525,7 +1527,10 @@ export function PersonaEditor() {
 
     // An avatar/gallery replacement owns the preview and crop until it settles;
     // an interim refetch must not flip the image back and forth underneath it.
-    const avatarOperationActive = mutationKindRef.current === "avatar" || mutationKindRef.current === "gallery-avatar";
+    const avatarOperationActive =
+      mutationKindRef.current === "avatar" ||
+      mutationKindRef.current === "gallery-avatar" ||
+      mutationKindRef.current === "remove-avatar";
     const baseline = baselineFormRef.current;
     const avatarUnchanged = authoritativeAvatarPathRef.current === rawPersona.avatarPath;
     if (
@@ -1801,6 +1806,41 @@ export function PersonaEditor() {
       setGalleryImageAsAvatar,
     ],
   );
+
+  const handleRemoveAvatar = async () => {
+    if (!personaId || !avatarPreview) return;
+    // As with Delete below: the confirmation is for the persona it was asked about.
+    const ownerId = personaId;
+    const session = editorSessionRef.current;
+    if (
+      !(await showConfirmDialog({
+        title: localizeUi("ui.ui.avatarcropwidget.removeAvatar"),
+        message: localizeUi("ui.personas.personaeditor.removeTheAvatarFromValue1", {
+          value1: formDataRef.current?.name || localizeUi("ui.characters.cardlibrarydetailcard.persona"),
+        }),
+        confirmLabel: localizeUi("settings.notifications.customSound.actions.remove"),
+        tone: "destructive",
+      }))
+    ) {
+      return;
+    }
+    if (!isCurrentEditorSession(session) || loadedPersonaIdRef.current !== ownerId) return;
+    const removeToken = beginMutation("remove-avatar");
+    if (!removeToken) return;
+    try {
+      const authoritativePersona = await removeAvatar.mutateAsync(ownerId);
+      if (!isCurrentEditorSession(session) || mutationTokenRef.current !== removeToken) return;
+      adoptAuthoritativePersona(authoritativePersona, { adoptAvatar: true });
+      toast.success(localizeUi("ui.characters.charactereditor.avatarRemoved"));
+    } catch (error) {
+      if (!isCurrentEditorSession(session)) return;
+      toast.error(
+        formatFirstApiValidationIssue(error, localizeUi("ui.characters.charactereditor.failedToRemoveAvatar")),
+      );
+    } finally {
+      finishMutation(removeToken);
+    }
+  };
 
   const handleDelete = async () => {
     if (!personaId) return;
@@ -2354,6 +2394,8 @@ export function PersonaEditor() {
                   onGenerateAvatar={() => {
                     if (!mutationBusy) setAvatarGeneratorOpen(true);
                   }}
+                  onRemoveAvatar={() => void handleRemoveAvatar()}
+                  removingAvatar={mutationKind === "remove-avatar"}
                   imageGenerationAvailable={imageGenerationAvailable}
                   avatarUploading={avatarBusy}
                   hasUnsavedChanges={dirty}
@@ -3845,6 +3887,8 @@ function PersonaMetadataTab({
   avatarPreview,
   onSelectAvatar,
   onGenerateAvatar,
+  onRemoveAvatar,
+  removingAvatar,
   imageGenerationAvailable,
   avatarUploading,
   hasUnsavedChanges,
@@ -3862,6 +3906,8 @@ function PersonaMetadataTab({
   avatarPreview: string | null;
   onSelectAvatar: () => void;
   onGenerateAvatar: () => void;
+  onRemoveAvatar: () => void;
+  removingAvatar: boolean;
   imageGenerationAvailable: boolean;
   avatarUploading: boolean;
   hasUnsavedChanges: boolean;
@@ -3942,6 +3988,8 @@ function PersonaMetadataTab({
                   if (avatarMutationBusy) return;
                   updateField("avatarCrop", next);
                 }}
+                onRemove={onRemoveAvatar}
+                removing={removingAvatar}
               />
             </fieldset>
           )}

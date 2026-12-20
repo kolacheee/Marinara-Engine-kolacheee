@@ -220341,6 +220341,295 @@
             "additionalProperties": false
           }
         },
+        "gathering": {
+          "maxItems": 40,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "table": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "habitats": {
+                "minItems": 1,
+                "maxItems": 10,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "grassland",
+                    "forest",
+                    "desert",
+                    "snow",
+                    "swamp",
+                    "mountain",
+                    "coast",
+                    "ruins",
+                    "underground",
+                    "urban"
+                  ]
+                }
+              },
+              "kinds": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "herb",
+                    "ore",
+                    "timber",
+                    "salvage",
+                    "fish"
+                  ]
+                }
+              },
+              "$comment": {}
+            },
+            "required": [
+              "table",
+              "habitats"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "recipes": {
+          "maxItems": 64,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "station": {
+                "type": "string",
+                "enum": [
+                  "camp",
+                  "workshop"
+                ]
+              },
+              "inputs": {
+                "minItems": 1,
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "item": {
+                      "type": "string",
+                      "maxLength": 81,
+                      "pattern": "^[a-z][a-z0-9_]{0,39}\\/[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "count": {
+                      "default": 1,
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 99
+                    },
+                    "$comment": {}
+                  },
+                  "required": [
+                    "item"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "output": {
+                "type": "object",
+                "properties": {
+                  "item": {
+                    "type": "string",
+                    "maxLength": 81,
+                    "pattern": "^[a-z][a-z0-9_]{0,39}\\/[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "count": {
+                    "default": 1,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 99
+                  },
+                  "$comment": {}
+                },
+                "required": [
+                  "item"
+                ],
+                "additionalProperties": false
+              },
+              "minutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1440
+              },
+              "$comment": {}
+            },
+            "required": [
+              "id",
+              "station",
+              "inputs",
+              "output"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "supplies": {
+          "maxItems": 12,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "items": {
+                "minItems": 1,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 81,
+                  "pattern": "^[a-z][a-z0-9_]{0,39}\\/[a-z0-9]+(?:-[a-z0-9]+)*$"
+                }
+              },
+              "use": {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "rest",
+                  "dark",
+                  "distance"
+                ]
+              },
+              "per": {
+                "default": "member",
+                "type": "string",
+                "enum": [
+                  "member",
+                  "party",
+                  "vehicle"
+                ]
+              },
+              "count": {
+                "default": 1,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              },
+              "every": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "kept": {
+                "type": "boolean"
+              },
+              "harsh": {
+                "type": "object",
+                "properties": {
+                  "habitats": {
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "grassland",
+                        "forest",
+                        "desert",
+                        "snow",
+                        "swamp",
+                        "mountain",
+                        "coast",
+                        "ruins",
+                        "underground",
+                        "urban"
+                      ]
+                    }
+                  },
+                  "times": {
+                    "default": 2,
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 4
+                  },
+                  "$comment": {}
+                },
+                "required": [
+                  "habitats"
+                ],
+                "additionalProperties": false
+              },
+              "vehicles": {
+                "minItems": 1,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 24,
+                  "pattern": "^[a-z][a-z-]*$"
+                }
+              },
+              "out": {
+                "type": "object",
+                "properties": {
+                  "effects": {
+                    "default": [],
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "no-recovery",
+                        "half-rest",
+                        "short-sight",
+                        "more-ambush",
+                        "no-travel"
+                      ]
+                    }
+                  },
+                  "puts": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  },
+                  "after": {
+                    "default": 0,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 30
+                  },
+                  "$comment": {}
+                },
+                "additionalProperties": false
+              },
+              "$comment": {}
+            },
+            "required": [
+              "id",
+              "items",
+              "use",
+              "out"
+            ],
+            "additionalProperties": false
+          }
+        },
         "freeform": {
           "default": "plain",
           "type": "string",

@@ -239,7 +239,12 @@ export function worldHomeAsk(
   const floor = house.w * house.d * Math.min(house.st, 4);
   const wage = Math.max(1, everyday) * 10;
   const raw =
-    floor * DAYS_PER_CELL * wage * DIST_TIMES[house.dist] * (PROSPERITY_TIMES[prosperity ?? ""] ?? 1) * (empty ? 0.85 : 1);
+    floor *
+    DAYS_PER_CELL *
+    wage *
+    DIST_TIMES[house.dist] *
+    (PROSPERITY_TIMES[prosperity ?? ""] ?? 1) *
+    (empty ? 0.85 : 1);
   const price = roundPrice(raw);
   return { price, rent: roundPrice(Math.max(1, price * WORLD_HOME_RENT_SHARE)) };
 }
@@ -279,7 +284,9 @@ export function worldHomeTag(home: {
 }): string {
   return `[world: owned="${quoted(home.words)}" place="${quoted(home.place)}" owner="${home.owners
     .map(quoted)
-    .join(", ")}" how="${home.how}"${home.price ? ` price="${quoted(home.price)}"` : ""}${home.status ? ` status="${home.status}"` : ""}${
+    .join(
+      ", ",
+    )}" how="${home.how}"${home.price ? ` price="${quoted(home.price)}"` : ""}${home.status ? ` status="${home.status}"` : ""}${
     home.key ? ` house="${home.key}"` : ""
   }${home.note ? ` note="${quoted(home.note)}"` : ""}]`;
 }
@@ -289,14 +296,19 @@ export const WORLD_HOMES_PENDING_MAX = 8;
 export function worldHomesPendingFromMetadata(metadata: Record<string, unknown>): string[] {
   const raw = metadata.gameHomesPending;
   return Array.isArray(raw)
-    ? raw.filter((each): each is string => typeof each === "string" && each.startsWith("[world: owned=")).slice(0, WORLD_HOMES_PENDING_MAX)
+    ? raw
+        .filter((each): each is string => typeof each === "string" && each.startsWith("[world: owned="))
+        .slice(0, WORLD_HOMES_PENDING_MAX)
     : [];
 }
 
 // ── Storage at home (homes step 3): what the party leaves in a home stays there ──
 
 /** The stacks left at each home, by `worldHomeStoreKey`, kept on the game (`gameHomeStores`). */
-export type WorldHomeStores = Record<string, Array<{ id: string; name: string; quantity: number } & Record<string, unknown>>>;
+export type WorldHomeStores = Record<
+  string,
+  Array<{ id: string; name: string; quantity: number } & Record<string, unknown>>
+>;
 export const WORLD_HOME_STORE_MAX = 60;
 export function worldHomeStoreKey(home: { placeId: string; words: string }): string {
   return `${home.placeId}:${home.words.trim().toLowerCase()}`;

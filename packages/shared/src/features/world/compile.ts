@@ -195,9 +195,9 @@ function valueNoise(seed: number, label: string, width: number, height: number):
         const fy = gy - y0;
         const sx = fx * fx * (3 - 2 * fx);
         const sy = fy * fy * (3 - 2 * fy);
-        const at = (cx: number, cy: number) => lattice[cy * columns + cx]!;
-        const top = at(x0, y0) * (1 - sx) + at(x0 + 1, y0) * sx;
-        const bottom = at(x0, y0 + 1) * (1 - sx) + at(x0 + 1, y0 + 1) * sx;
+        const corner = y0 * columns + x0;
+        const top = lattice[corner]! * (1 - sx) + lattice[corner + 1]! * sx;
+        const bottom = lattice[corner + columns]! * (1 - sx) + lattice[corner + columns + 1]! * sx;
         out[y * width + x] = out[y * width + x]! + (top * (1 - sy) + bottom * sy) * amplitude;
       }
     }
@@ -460,8 +460,12 @@ function compileShapedGround(seed: number, kit: WorldKit, width: number, height:
     const [x0, y0] = [Math.floor(cx), Math.floor(cy)];
     const [x1, y1] = [Math.min(width - 1, x0 + 1), Math.min(height - 1, y0 + 1)];
     const [fx, fy] = [cx - x0, cy - y0];
-    const at = (xx: number, yy: number) => field[yy * width + xx]!;
-    return (at(x0, y0) * (1 - fx) + at(x1, y0) * fx) * (1 - fy) + (at(x0, y1) * (1 - fx) + at(x1, y1) * fx) * fy;
+    // Read in place: this runs for every cell of every wind step, and a helper made here each time cost half the compile.
+    const [top, bottom] = [y0 * width, y1 * width];
+    return (
+      (field[top + x0]! * (1 - fx) + field[top + x1]! * fx) * (1 - fy) +
+      (field[bottom + x0]! * (1 - fx) + field[bottom + x1]! * fx) * fy
+    );
   };
   const steps = Math.max(width, height);
   for (let step = 0; step < steps; step++) {

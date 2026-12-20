@@ -5,7 +5,16 @@
 // NPC notes, locations, inventory, and events —
 // all assembled from committed snapshots, no LLM.
 // ──────────────────────────────────────────────
-import { Fragment, useState, useEffect, useRef, useCallback, useMemo, type ComponentProps, type ReactNode } from "react";
+import {
+  Fragment,
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  useMemo,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import {
   X,
   MapPin,
@@ -864,10 +873,7 @@ function WorldView({ chatId, turnKey }: { chatId: string; turnKey: string | null
           )
         : null}
       {shown.discovered?.length
-        ? section(
-            localizeUi("ui.game.worldview.discovered"),
-            <div className={row}>{shown.discovered.join(" · ")}</div>,
-          )
+        ? section(localizeUi("ui.game.worldview.discovered"), <div className={row}>{shown.discovered.join(" · ")}</div>)
         : null}
       {shown.clocks?.length
         ? section(

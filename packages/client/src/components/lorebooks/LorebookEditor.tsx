@@ -2168,8 +2168,8 @@ export function LorebookEditor() {
     <div className="ov-bk-head">
       <EditorCrumbs
         items={[
-          { label: localizeUi("Library"), onClick: () => openLibrarySection("characters") },
-          { label: localizeUi("Lorebooks"), onClick: handleClose },
+          { label: localizeUi("ui.overhaul.library"), onClick: () => openLibrarySection("characters") },
+          { label: localizeUi("ui.overhaul.lorebooks"), onClick: handleClose },
           { label: lorebook.name },
         ]}
       />
@@ -2193,14 +2193,14 @@ export function LorebookEditor() {
         ) : null}
         <button type="button" className="ov-btn" onClick={() => setExportDialogOpen(true)}>
           <Upload size={13} aria-hidden="true" />
-          {localizeUi("Export")}
+          {localizeUi("ui.overhaul.export")}
         </button>
         {overhaulMobile ? (
           <button
             type="button"
             className="ov-btn ov-btn--icon"
-            aria-label={localizeUi("Book settings")}
-            title={localizeUi("Book settings")}
+            aria-label={localizeUi("ui.overhaul.bookSettings")}
+            title={localizeUi("ui.overhaul.bookSettings")}
             onClick={() => openOvPanel("book")}
           >
             <SlidersHorizontal size={16} aria-hidden="true" />
@@ -2213,7 +2213,7 @@ export function LorebookEditor() {
             onClick={() => openOvPanel("book")}
           >
             <SlidersHorizontal size={13} aria-hidden="true" />
-            {localizeUi("Book settings")}
+            {localizeUi("ui.overhaul.bookSettings")}
           </button>
         )}
         <button
@@ -2227,13 +2227,13 @@ export function LorebookEditor() {
             ? localizeUi("chat.settings.inlineEditor.saving")
             : lorebookDirty
               ? localizeUi("ui.noodle.noodlehome.save")
-              : localizeUi("Saved")}
+              : localizeUi("ui.overhaul.saved")}
         </button>
         <div className="ov-bk-head__more">
           <button
             type="button"
             className="ov-btn ov-btn--icon"
-            aria-label={localizeUi("More")}
+            aria-label={localizeUi("ui.overhaul.more")}
             aria-expanded={ovMoreOpen}
             onClick={() => setOvMoreOpen((open) => !open)}
           >
@@ -2244,7 +2244,7 @@ export function LorebookEditor() {
               {overhaulMobile ? (
                 <>
                   <button type="button" role="menuitem" onClick={() => openOvPanel("check")}>
-                    <ListChecks size={13} aria-hidden="true" /> {localizeUi("Check lorebook")}
+                    <ListChecks size={13} aria-hidden="true" /> {localizeUi("ui.overhaul.checkLorebook")}
                   </button>
                   <button type="button" role="menuitem" onClick={() => openOvPanel("keyword")}>
                     <FlaskConical size={13} aria-hidden="true" />{" "}
@@ -2284,7 +2284,7 @@ export function LorebookEditor() {
         aria-expanded={ovBookOpen}
       >
         <ChevronDown size={14} aria-hidden="true" />
-        <strong>{localizeUi("Book settings")}</strong>
+        <strong>{localizeUi("ui.overhaul.bookSettings")}</strong>
         <span>{ovSummary}</span>
       </button>
       {ovBookOpen || overhaulMobile ? (
@@ -2359,7 +2359,7 @@ export function LorebookEditor() {
                     }
                   }}
                   onBlur={() => newTag.trim() && handleAddTags()}
-                  placeholder={localizeUi("tag…")}
+                  placeholder={localizeUi("ui.overhaul.tag")}
                 />
               </div>
             </div>
@@ -2371,7 +2371,7 @@ export function LorebookEditor() {
             )}
             {scopeSummary && !formIsGlobal && "text" in scopeSummary ? (
               <div className="ov-bk__field">
-                <span>{localizeUi("Scope")}</span>
+                <span>{localizeUi("ui.overhaul.scope")}</span>
                 <small className="ov-bk__note">{scopeSummary.text}</small>
               </div>
             ) : (
@@ -2423,7 +2423,7 @@ export function LorebookEditor() {
             </div>
           ) : null}
 
-          <p className="ov-bk__eyebrow">{localizeUi("Scanning")}</p>
+          <p className="ov-bk__eyebrow">{localizeUi("ui.overhaul.scanning")}</p>
           <div className="ov-bk__grid ov-bk__grid--five">
             {ovNumber(
               localizeUi("ui.lorebooks.lorebookeditor.scanDepth"),
@@ -2470,7 +2470,7 @@ export function LorebookEditor() {
             )}
           </div>
 
-          <p className="ov-bk__eyebrow">{localizeUi("Semantic search (embeddings)")}</p>
+          <p className="ov-bk__eyebrow">{localizeUi("ui.overhaul.semanticSearchEmbeddings")}</p>
           <div className="ov-bk__grid ov-bk__grid--five">
             {ovSwitch(localizeUi("ui.lorebooks.lorebookeditor.vectors"), "", !formExcludeFromVectorization, (value) =>
               setFormExcludeFromVectorization(!value),
@@ -3346,12 +3346,12 @@ export function LorebookEditor() {
                   >
                     {overhaulHeader}
                     <div className="ov-lv__body">
-                      <aside className="ov-lv__left" aria-label={localizeUi("Entries")}>
-                        {overhaulMobile ? null : <p className="ov-vw__label">{localizeUi("Lorebook")}</p>}
+                      <aside className="ov-lv__left" aria-label={localizeUi("ui.overhaul.entries")}>
+                        {overhaulMobile ? null : <p className="ov-vw__label">{localizeUi("ui.overhaul.lorebook")}</p>}
                         <div className="ov-vw__tools" hidden={overhaulMobile}>
                           {(
                             [
-                              ["check", localizeUi("Check lorebook"), ListChecks],
+                              ["check", localizeUi("ui.overhaul.checkLorebook"), ListChecks],
                               ["keyword", localizeUi("ui.lorebooks.lorebookeditor.keywordTest"), FlaskConical],
                             ] as const
                           ).map(([id, label, Icon]) => (
@@ -3368,7 +3368,7 @@ export function LorebookEditor() {
                           ))}
                         </div>
                         <p className="ov-vw__label">
-                          {localizeUi("Entries")}
+                          {localizeUi("ui.overhaul.entries")}
                           <small>
                             {entries.length} · ~{ovTotalTokens.toLocaleString()} tk
                           </small>
@@ -3381,7 +3381,7 @@ export function LorebookEditor() {
                             <button
                               type="button"
                               className="ovm-drill-page__back"
-                              aria-label={localizeUi("Back")}
+                              aria-label={localizeUi("ui.overhaul.back")}
                               onClick={() => {
                                 setOvmDetail(false);
                                 setOvPanel(null);
@@ -3391,9 +3391,9 @@ export function LorebookEditor() {
                             </button>
                             <span className="ovm-drill-page__title">
                               {ovPanel === "book"
-                                ? localizeUi("Book settings")
+                                ? localizeUi("ui.overhaul.bookSettings")
                                 : ovPanel === "check"
-                                  ? localizeUi("Check lorebook")
+                                  ? localizeUi("ui.overhaul.checkLorebook")
                                   : ovPanel === "keyword"
                                     ? localizeUi("ui.lorebooks.lorebookeditor.keywordTest")
                                     : (entries.find((entry) => entry.id === expandedEntryId)?.name ?? "")}
@@ -3412,7 +3412,7 @@ export function LorebookEditor() {
                           hidden={overhaulMobile && ovPanel !== null}
                         />
                         {!expandedEntryId ? (
-                          <p className="ov-vw__pick">{localizeUi("Pick an entry on the left, or add one.")}</p>
+                          <p className="ov-vw__pick">{localizeUi("ui.overhaul.pickAnEntryOnTheLeftOrAddOne")}</p>
                         ) : null}
                       </div>
                     </div>

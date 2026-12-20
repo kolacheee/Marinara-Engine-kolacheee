@@ -134,6 +134,8 @@ import { requestProfessorMariOpen } from "../../lib/professor-mari-open";
 import { MariContextChip } from "../chat/MariContextChip";
 import { cn, copyToClipboard, generateClientId, getAvatarCropStyle } from "../../lib/utils";
 import {
+  independentCardFields,
+  personaFromCard,
   applyBakedGreetingImages,
   findGreetingImageUrls,
   getCardVariableChipNames,
@@ -1000,39 +1002,14 @@ export function CharacterEditor() {
       return;
     }
 
-    const rpgStats = formData.extensions.rpgStats as RPGStatsConfig | undefined;
-    const personaStats = rpgStats
-      ? {
-          enabled: !!rpgStats.enabled,
-          bars: [
-            { name: "Satiety", value: 100, max: 100, color: "#f59e0b" },
-            { name: "Energy", value: 100, max: 100, color: "#22c55e" },
-            { name: "Hygiene", value: 100, max: 100, color: "#3b82f6" },
-            { name: "Mood", value: 100, max: 100, color: "#eab308" },
-          ],
-          rpgStats,
-        }
-      : null;
-
+    // The shared adapter carries every field a persona keeps; a list written out here once left several behind.
+    const authored = independentCardFields(personaFromCard(formData));
     try {
       const created = (await createPersona.mutateAsync({
+        ...authored,
         name: personaName,
         comment: formData.creator_notes ?? "",
-        creator: formData.creator ?? "",
-        personaVersion: formData.character_version ?? "1.0",
-        versioningEnabled: formData.extensions.versioningEnabled !== false,
-        creatorNotes: formData.creator_notes ?? "",
-        description: formData.description ?? "",
-        personality: formData.personality ?? "",
-        scenario: formData.scenario ?? "",
-        backstory: (formData.extensions.backstory as string) ?? "",
-        appearance: (formData.extensions.appearance as string) ?? "",
-        nameColor: (formData.extensions.nameColor as string) ?? "",
-        dialogueColor: (formData.extensions.dialogueColor as string) ?? "",
-        boxColor: (formData.extensions.boxColor as string) ?? "",
         trackerCardColors: parseTrackerCardColorConfig(formData.extensions.trackerCardColors),
-        personaStats,
-        tags: formData.tags ?? [],
       })) as { id?: string };
 
       const personaId = created?.id;
@@ -3839,6 +3816,7 @@ function DialogueTab({
                 </div>
               </div>
               <MacroTextarea
+                showTokenCount
                 value={g}
                 onChange={(value) => updateGreeting(i, value)}
                 rows={3}

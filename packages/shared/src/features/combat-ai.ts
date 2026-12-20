@@ -442,7 +442,7 @@ export interface RankedCombatCandidate<T> {
 /** What each weighed part of a candidate added to its score, after the unit's weights. */
 export type CombatAiScoreParts = Partial<
   Record<
-    "damage"
+    | "damage"
     | "finish"
     | "healing"
     | "support"

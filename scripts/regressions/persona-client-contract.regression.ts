@@ -420,7 +420,7 @@ assert.match(closeScope, /if \(mutationTokenRef\.current\) return;/u);
 assert.match(closeScope, /closeDetail\(\);/u);
 assert.match(editor, /useEditorLeaveSave\(`personaDetailId:\$\{personaId\}`, dirty, handleSave, mutationBusy\);/u);
 assert.doesNotMatch(
-  balanced(saveScope, "(error) => {", "save failure"),
+  balanced(saveScope, "} catch (error) {", "save failure", "catch (error) {"),
   /adoptAuthoritativePersona|commitBaseline|reconcileVersionedPersonaEditorSave/u,
 );
 

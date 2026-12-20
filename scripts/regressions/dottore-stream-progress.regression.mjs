@@ -247,7 +247,8 @@ class StreamProgress(unittest.TestCase):
             modules = {"openai": NS(Timeout=lambda *args, **kwargs: None, APIConnectionError=ConnectionError),
                        "httpx2": NS(TimeoutException=TimeoutError, TransportError=OSError)}
             settings = {"slot": "large", "model": "gpt-5.6-sol", "effort": "xhigh", "max_tokens": 0}
-            with patch.dict(sys.modules, modules):
+            # The call starts at 0 on this clock: the machine's own counts from its boot, hours past the stream limit.
+            with patch.dict(sys.modules, modules), patch.object(reviewer.time, "monotonic", lambda: 0):
                 return reviewer.responses_reply(NS(clients={"large": client}), settings, [{"role": "user", "content": "Review."}], [], "auto", 600, 0, {}, "")
         # A response cut short before any output is resent like a failure without a code; a filter stops every resend.
         for reason, code in (("max_output_tokens", ""), (None, ""), ("content_filter", "content_filter")):

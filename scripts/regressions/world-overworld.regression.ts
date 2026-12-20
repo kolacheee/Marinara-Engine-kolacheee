@@ -358,7 +358,11 @@ try {
     const minutesOf = (time: { day: number; hour: number; minute: number }) =>
       time.day * 24 * 60 + time.hour * 60 + time.minute;
 
-    assert.deepEqual((await overworld()).overworld, { here: start.id, walk: null, ruined: [] });
+    const { here, walk: walking, ruined, nodesTaken, jobsDone, waystones } = (await overworld()).overworld;
+    assert.deepEqual(
+      { here, walking, ruined, nodesTaken, jobsDone, waystones },
+      { here: start.id, walking: null, ruined: [], nodesTaken: [], jobsDone: [], waystones: [] },
+    );
     // A chat that is not a game has no overworld, whatever its metadata says.
     const roleplay = await chats.create({ name: "Not a game", mode: "roleplay", characterIds: [] });
     await chats.patchMetadata(roleplay.id, { gameWorldKit: game.kit, gameWorld: (await meta()).gameWorld });

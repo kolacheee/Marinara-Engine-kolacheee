@@ -450,7 +450,7 @@ console.log("game-marinara-items (equipping) passed");
 
 // ── Shops in a Classic game's kit market ──
 {
-  const { marinaraGameWorldKit, marinaraShopCatalog, worldKitItems } =
+  const { marinaraGameWorldKit, marinaraShopCatalog, worldKitItems, worldSupplyShopGoods, worldVehicleShopGoods } =
     await import("../../packages/shared/src/index.js");
   const kit = WORLD_STARTER_KITS.find((one) => one.id === "high_fantasy")!;
   const card = (level: number) => ({ marinara: { level } });
@@ -471,7 +471,18 @@ console.log("game-marinara-items (equipping) passed");
   assert.ok(!catalog.some((ware) => /-t[456]$/.test(ware.id)));
   // The market the Engine builds from it prices them in the kit's coins.
   const items = worldKitItems(classic)!;
-  assert.ok(items.entries.shop!.length === classic.shop!.length);
+  // The kit's wares first, then the setting's supplies and the vehicles the kit does not already sell.
+  const sold = classic.shop!.map((thing) => thing.name.toLowerCase());
+  assert.deepEqual(
+    items.entries.shop!.map((entry) => entry.label),
+    [
+      ...classic.shop!.map((thing) => thing.name),
+      ...worldSupplyShopGoods(classic).map((thing) => thing.name),
+      ...worldVehicleShopGoods(classic)
+        .map((thing) => thing.name)
+        .filter((name) => !sold.includes(name.toLowerCase())),
+    ],
+  );
   // Only the party's classes' weapons and armour: a lone Blade's town has no staffs or wands.
   const blade = marinaraGameWorldKit({
     ...meta,

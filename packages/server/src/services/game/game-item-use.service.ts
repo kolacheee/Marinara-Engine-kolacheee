@@ -547,9 +547,14 @@ export async function starveGameRulesetParty(
         let amount = 0;
         for (let day = change.starvedDays - change.newDays + 1; day <= change.starvedDays; day++)
           amount += Math.ceil(pool.max * 0.05 * Math.max(1, day));
-        amount = Math.min(amount, Math.max(0, pool.value - 1));   // starving wears a member down; it does not kill outright
+        amount = Math.min(amount, Math.max(0, pool.value - 1)); // starving wears a member down; it does not kill outright
         if (amount <= 0) continue;
-        const hurt = applyRulesetSheetOp(context.definition, card.build, stored[key], { op: "damage", pool: pool.key, amount, keptBy: STARVING });
+        const hurt = applyRulesetSheetOp(context.definition, card.build, stored[key], {
+          op: "damage",
+          pool: pool.key,
+          amount,
+          keptBy: STARVING,
+        });
         if (!hurt.ok) continue;
         next[key] = hurt.live as never;
         lines.push(`${card.name} is starving: loses ${amount} ${pool.label} and the same off their maximum until fed`);

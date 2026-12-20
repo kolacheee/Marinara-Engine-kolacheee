@@ -48,7 +48,7 @@ const mapOf = (set: string) => ({
  *  end the turn, until somebody wins. Every square that may be moved to must take the click made on it.
  *  BOARD3D_ENVS picks the battlefields, BOARD3D_TURN the view; each round leaves a picture in the test's output. */
 for (const spec of ENVS) {
-  const [base, kit] = spec.split("@");
+  const [base, kit] = spec.split("@") as [string, string?];
   const set = base.startsWith("set:") ? base.slice(4) : null;
   const environment = set ? envOfSet(set) : base === "town" ? "city" : base;
   test(`3D tactical fight: ${spec}`, async ({ page, request }, testInfo) => {

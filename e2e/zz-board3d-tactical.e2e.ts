@@ -49,9 +49,9 @@ for (const spec of ENVS) {
   // backdrop's rebuild handle, after the plain board is shot).
   // "plains^step" stands the second fighter two levels up, right in front of the first with BOARD3D_TURN=1.
   // "plains^hide" stands Bo right behind a gnoll, whose tall picture has to turn see-through for him to show.
-  const [plainSpec, staged] = spec.split("^");
-  const [entry, weather] = plainSpec.split("~");
-  const [base, kit] = entry.split("@");
+  const [plainSpec, staged] = spec.split("^") as [string, string?];
+  const [entry, weather] = plainSpec.split("~") as [string, string?];
+  const [base, kit] = entry.split("@") as [string, string?];
   const set = base.startsWith("set:") ? base.slice(4) : null;
   const environment = set ? envOfSet(set) : base === "town" ? "city" : base;
   test(`3D tactical board: ${spec}`, async ({ page, request }, testInfo) => {
@@ -192,7 +192,7 @@ for (const spec of ENVS) {
             s = 0,
             s2 = 0;
           for (let i = 0; i < d.length; i += 64) {
-            const l = (d[i] + d[i + 1] + d[i + 2]) / 3;
+            const l = (d[i]! + d[i + 1]! + d[i + 2]!) / 3;
             n++;
             s += l;
             s2 += l * l;
@@ -210,7 +210,7 @@ for (const spec of ENVS) {
         return host?.board3d?.frame() ?? null;
       });
       expect(frame, "the board's handle answers").not.toBeNull();
-      for (const k of ["left", "right", "cy"]) expect(Math.abs(frame!.got[k] - frame!.want[k]), `board ${k} off its squares`).toBeLessThan(3);
+      for (const k of ["left", "right", "cy"]) expect(Math.abs(frame!.got[k]! - frame!.want[k]!), `board ${k} off its squares`).toBeLessThan(3);
       // The squares' top left corner (turned with the view) must lie where the drawn board has it, so a turn is not mirrored.
       const corner = await page.evaluate(() => {
         const grid = document.querySelector('[data-board-view="3d"] [style*="grid-template-columns"]') as HTMLElement | null;
@@ -224,7 +224,7 @@ for (const spec of ENVS) {
         return [r.left - h.left, r.top - h.top];
       });
       expect(corner, "the squares' grid is found").not.toBeNull();
-      expect(Math.hypot(corner![0] - (frame as unknown as { corner: number[] }).corner[0], corner![1] - (frame as unknown as { corner: number[] }).corner[1]), "the board's corner off its squares' corner").toBeLessThan(4);
+      expect(Math.hypot(corner![0]! - (frame as unknown as { corner: [number, number] }).corner[0], corner![1]! - (frame as unknown as { corner: [number, number] }).corner[1]), "the board's corner off its squares' corner").toBeLessThan(4);
       // Every point over the squares takes a click: tipped back, the planes they lie on once caught one in five.
       const lost = await page.evaluate(() => {
         const cells = [...document.querySelectorAll('[data-board-view="3d"] [style*="grid-template-columns"] > button')];

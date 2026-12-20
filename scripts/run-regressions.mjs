@@ -44,6 +44,8 @@ export function regressionTimeoutMs(relativePath) {
   if (relativePath === 'scripts/regressions/game-ruleset-caps.regression.ts') return 120_000;
   // Every language's ruleset strings read and drawn against the whole 5e ruleset: about 60 s alone.
   if (relativePath === 'scripts/regressions/game-ruleset-locales.regression.ts') return 120_000;
+  // Dozens of whole worlds made and checked, over every kit and several seeds: about 45 s each alone.
+  if (/^scripts\/regressions\/world-(history|places)\.regression\.ts$/.test(relativePath)) return 120_000;
   return FILE_TIMEOUT_MS;
 }
 

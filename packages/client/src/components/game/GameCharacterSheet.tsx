@@ -730,7 +730,10 @@ export function GameCharacterSheet({
             </p>
           )}
           {homes && homes.length > 0 && (
-            <div className="mt-2 text-[0.6875rem] text-[var(--muted-foreground)]" data-component="GameCharacterSheet.Homes">
+            <div
+              className="mt-2 text-[0.6875rem] text-[var(--muted-foreground)]"
+              data-component="GameCharacterSheet.Homes"
+            >
               <span className="font-semibold uppercase tracking-wider">{localizeUi("game.sheet.homes")}</span>{" "}
               {homes
                 .map((home) =>

@@ -800,7 +800,7 @@ export function PresetEditor() {
               <button
                 type="button"
                 className="ovm-drill-page__back"
-                aria-label={localizeUi("Back")}
+                aria-label={localizeUi("ui.overhaul.back")}
                 onClick={() => setOvmPage(null)}
               >
                 <ChevronLeft size={26} aria-hidden="true" />
@@ -812,8 +812,8 @@ export function PresetEditor() {
             <header className="ov-preset__head">
               <EditorCrumbs
                 items={[
-                  { label: localizeUi("Library"), onClick: () => openLibrarySection("characters") },
-                  { label: localizeUi("Presets"), onClick: handleClose },
+                  { label: localizeUi("ui.overhaul.library"), onClick: () => openLibrarySection("characters") },
+                  { label: localizeUi("ui.overhaul.presets"), onClick: handleClose },
                   { label: data.preset.name },
                 ]}
               />
@@ -829,7 +829,9 @@ export function PresetEditor() {
                   <strong>{localName || data.preset.name}</strong>
                   <small>
                     <span className={cn("ov-dot", dirty ? "is-dirty" : "is-saved")} />
-                    {dirty ? localizeUi("Unsaved changes") : localizeUi("ui.presets.preseteditor.changesSaved")}
+                    {dirty
+                      ? localizeUi("ui.overhaul.unsavedChanges")
+                      : localizeUi("ui.presets.preseteditor.changesSaved")}
                   </small>
                 </span>
                 {saveButton}
@@ -845,11 +847,11 @@ export function PresetEditor() {
                 {hubRow("parameters", <SlidersHorizontal />)}
                 {hubRow("regex", <Regex />)}
                 {hubRow("overview", <FileText />, localAuthor || undefined)}
-                <p className="ovm-drill-group">{localizeUi("More")}</p>
-                {actionRow(localizeUi("Macro Reference"), <ExternalLink />, () =>
+                <p className="ovm-drill-group">{localizeUi("ui.overhaul.more")}</p>
+                {actionRow(localizeUi("ui.overhaul.macroReference"), <ExternalLink />, () =>
                   useUIStore.getState().openModal("docs-viewer", { initialDoc: "prompts/macros.md", newTab: true }),
                 )}
-                {actionRow(localizeUi("Export"), <Upload />, handleExportPreset)}
+                {actionRow(localizeUi("ui.overhaul.export"), <Upload />, handleExportPreset)}
                 {actionRow(localizeUi("professorMari.handoff.ask"), <MessageCircleQuestion />, () =>
                   requestProfessorMariOpen({
                     destination: "omnibar",
@@ -861,7 +863,7 @@ export function PresetEditor() {
                     },
                   }),
                 )}
-                {actionRow(localizeUi("Delete preset"), <Trash2 />, handleDelete, true)}
+                {actionRow(localizeUi("ui.overhaul.deletePreset"), <Trash2 />, handleDelete, true)}
               </>
             ) : null}
             {ovmPage === "order" ? renderSections({ compact: true, variablesTarget: null }) : null}
@@ -887,8 +889,8 @@ export function PresetEditor() {
         <header className="ov-preset__head">
           <EditorCrumbs
             items={[
-              { label: localizeUi("Library"), onClick: () => openLibrarySection("characters") },
-              { label: localizeUi("Presets"), onClick: handleClose },
+              { label: localizeUi("ui.overhaul.library"), onClick: () => openLibrarySection("characters") },
+              { label: localizeUi("ui.overhaul.presets"), onClick: handleClose },
               { label: data.preset.name },
             ]}
           />
@@ -897,7 +899,7 @@ export function PresetEditor() {
             <span className="ov-bk-head__spacer" />
             <span className="ov-preset__state">
               <span className={cn("ov-dot", dirty ? "is-dirty" : "is-saved")} />
-              {dirty ? localizeUi("Unsaved changes") : localizeUi("ui.presets.preseteditor.changesSaved")}
+              {dirty ? localizeUi("ui.overhaul.unsavedChanges") : localizeUi("ui.presets.preseteditor.changesSaved")}
             </span>
             <button
               type="button"
@@ -906,12 +908,12 @@ export function PresetEditor() {
                 useUIStore.getState().openModal("docs-viewer", { initialDoc: "prompts/macros.md", newTab: true })
               }
             >
-              {localizeUi("Macro Reference")}
+              {localizeUi("ui.overhaul.macroReference")}
               <ExternalLink size={13} aria-hidden="true" />
             </button>
             <button type="button" className="ov-btn" onClick={handleExportPreset}>
               <Upload size={13} aria-hidden="true" />
-              {localizeUi("Export")}
+              {localizeUi("ui.overhaul.export")}
             </button>
             <button
               type="button"
@@ -926,7 +928,7 @@ export function PresetEditor() {
               <button
                 type="button"
                 className="ov-btn ov-btn--icon"
-                aria-label={localizeUi("More")}
+                aria-label={localizeUi("ui.overhaul.more")}
                 aria-expanded={ovMoreOpen}
                 onClick={() => setOvMoreOpen((open) => !open)}
               >
@@ -952,7 +954,7 @@ export function PresetEditor() {
                     <MessageCircleQuestion size={13} aria-hidden="true" /> {localizeUi("professorMari.handoff.ask")}
                   </button>
                   <button type="button" role="menuitem" className="is-danger" onClick={handleDelete}>
-                    <Trash2 size={13} aria-hidden="true" /> {localizeUi("Delete preset")}
+                    <Trash2 size={13} aria-hidden="true" /> {localizeUi("ui.overhaul.deletePreset")}
                   </button>
                 </div>
               ) : null}
@@ -961,7 +963,7 @@ export function PresetEditor() {
         </header>
         <div className="ov-preset__body">
           <aside className="ov-preset__left">
-            <p className="ov-preset__eyebrow">{localizeUi("Preset")}</p>
+            <p className="ov-preset__eyebrow">{localizeUi("ui.overhaul.preset")}</p>
             <div className="ov-preset__chips">
               {pages.map((page) => (
                 <button
@@ -979,7 +981,7 @@ export function PresetEditor() {
               ))}
             </div>
             <p className="ov-preset__eyebrow">
-              {localizeUi("Prompt order")}
+              {localizeUi("ui.overhaul.promptOrder")}
               <small>~{totalTokens.toLocaleString()} tk</small>
             </p>
             {renderSections({

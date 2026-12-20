@@ -181,7 +181,10 @@ try {
     assert.equal(new Set(unitIds).size, 2);
     for (const id of unitIds) assert.match(id, /^[a-z][a-z0-9_]*$/);
     const entryIds = items.entries.shop!.map((entry) => entry.id);
-    assert.deepEqual(entryIds, ["cafe-au-lait", "cafe-au-lait-2", "thing-3"]);
+    assert.deepEqual(entryIds.slice(0, 3), ["cafe-au-lait", "cafe-au-lait-2", "thing-3"]);
+    // After the kit's own goods come the setting's supplies and vehicles, with ids as unique.
+    for (const id of ["canned-food", "camping-tent", "bicycle"]) assert.ok(entryIds.includes(id), `sells ${id}`);
+    assert.equal(new Set(entryIds).size, entryIds.length);
   }
 
   // ── In a game with no ruleset: the server's book, market and the Game Master's lines ──

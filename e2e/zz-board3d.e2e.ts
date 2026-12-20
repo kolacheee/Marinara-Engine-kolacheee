@@ -165,7 +165,7 @@ for (const environment of ENVS) {
       // down on screen a step toward its right (x + 1); and the turn is kept when the page is loaded again.
       await page.locator('[data-board3d-turn="1"]').click();
       await page.waitForTimeout(800);
-      const [jx, jy] = cell!.split(",").map(Number);
+      const [jx, jy] = cell!.split(",").map(Number) as [number, number];
       const press = async (key: string) => {
         await square.focus();
         await page.keyboard.press(key);

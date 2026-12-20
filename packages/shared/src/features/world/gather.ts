@@ -150,8 +150,10 @@ export function worldGatherNodes(game: GameWorld): WorldGatherNode[] {
   // the rest (belts, moons, outposts) ore. Taken from the place card, not by walking up to it.
   if (game.kit.scale === "sector") {
     const nodes: WorldGatherNode[] = world.places.map((place) => {
-      const cell = Math.round(place.at.y) * world.width + Math.round(place.at.x), h = worldGatherHash(world.seed, cell, 7);
-      const kind: WorldGatherKind = place.rank !== undefined ? (h < 0.6 ? "herb" : "fish") : h < 0.5 ? "salvage" : "ore";
+      const cell = Math.round(place.at.y) * world.width + Math.round(place.at.x),
+        h = worldGatherHash(world.seed, cell, 7);
+      const kind: WorldGatherKind =
+        place.rank !== undefined ? (h < 0.6 ? "herb" : "fish") : h < 0.5 ? "salvage" : "ore";
       const [item, rare] = yields[kind];
       return { id: `g${cell}`, kind, at: { x: place.at.x, y: place.at.y }, item, rare };
     });
@@ -440,7 +442,7 @@ export function worldTownJobs(game: GameWorld, townId: string, day: number): Wor
       town: townId,
       item,
       count,
-      rate: Math.round(count * 0.6 * (JOB_KIND_PAY[kindOf.get(item)!] ?? 1) * 10) / 10,   // in days of food (loop panel r2: orders paid ~15 times a shift)
+      rate: Math.round(count * 0.6 * (JOB_KIND_PAY[kindOf.get(item)!] ?? 1) * 10) / 10, // in days of food (loop panel r2: orders paid ~15 times a shift)
     });
   }
   return jobs;
@@ -474,7 +476,13 @@ export function worldTownWork(game: GameWorld, townId: string, day: number): Wor
   const town = game.world.places.find((place) => place.id === townId);
   if (!town || town.rank === undefined) return null;
   const family = worldKitArtFamily(game.kit) ?? "fantasy";
-  return { id: `work:${townId}:${day}`, town: townId, label: WORK_LABELS[family] ?? WORK_LABELS.fantasy!, hours: 8, rate: 1.5 + 0.25 * Math.min(4, town.rank) };   // days of food (loop panel r2: a space shift paid 13 days of rations)
+  return {
+    id: `work:${townId}:${day}`,
+    town: townId,
+    label: WORK_LABELS[family] ?? WORK_LABELS.fantasy!,
+    hours: 8,
+    rate: 1.5 + 0.25 * Math.min(4, town.rank),
+  }; // days of food (loop panel r2: a space shift paid 13 days of rations)
 }
 
 // ── What gathered and made goods do (the owner 2026-12-18: "record the effect of what these things do (maybe a herb

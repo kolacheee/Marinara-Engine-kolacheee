@@ -72,6 +72,10 @@ const brief = {
   groups: [],
   peopleNames: [] as Array<{ culture: string; given: string[]; family: string[]; order: "given-family" }>,
   events: [],
+  peoples: [],
+  folk: [],
+  faiths: [],
+  environments: [],
 };
 const gameWorld = { seed: 20261001, generatorVersion: WORLD_GENERATOR_VERSION, grounding: "expand" as const, brief };
 

@@ -9,7 +9,7 @@ import {
   readNewsDate,
   worldNewsAnswer,
 } from "../../packages/server/src/services/game/world-news.service.js";
-import { worldEarthNews } from "@marinara-engine/shared";
+import { worldEarthNews } from "../../packages/shared/src/index.js";
 
 const data = await loadWorldEarthNews();
 const names = (result: ReturnType<typeof worldNewsAnswer>) => {

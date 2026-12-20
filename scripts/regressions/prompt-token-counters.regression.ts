@@ -44,12 +44,12 @@ assert.match(
   "the description must render through CardProse",
 );
 
-// These two count through TextareaTab, an alias of the CardProse textarea checked above.
+// The redesigned editor draws these two with the shared textarea itself, which is asked to count.
 for (const field of ["first_mes", "mes_example"]) {
   assert.match(
     source("components/characters/CharacterEditor.tsx"),
-    new RegExp(`mariField="${field}"\\s+value=\\{formData\\.${field}\\}`),
-    `${field} must render through TextareaTab to keep the shared token counter`,
+    new RegExp(`showTokenCount\\s+value=\\{formData\\.${field}\\}`),
+    `${field} must opt in to the shared token counter`,
   );
 }
 
