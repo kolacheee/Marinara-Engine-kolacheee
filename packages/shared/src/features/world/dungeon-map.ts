@@ -307,13 +307,34 @@ function mulberry32(seed: number): () => number {
 
 const at = (map: { width: number }, x: number, y: number) => y * map.width + x;
 
-/** Whether the party can stand on a cell: floor, or the way out. Liquid, walls, rock and props block. */
+/** Props that lie flat on the floor (rubble, bones, a vent grate, spilt coins): drawn underfoot, so walked over.
+ *  Slots per set, as the set's props list them. A spike trap lies flat too but stays in the way. */
+export const DUNGEON_FLOOR_PROPS: Readonly<Record<string, readonly number[]>> = {
+  cave_rock: [3, 4, 7],
+  cave_ice: [1, 3],
+  cave_crystal: [2],
+  cave_lava: [2],
+  dungeon_crypt: [1],
+  dungeon_sewer: [0, 2, 3],
+  dungeon_temple: [6],
+  station_corridor: [6],
+};
+
+/** Whether a prop is one the party steps over (DUNGEON_FLOOR_PROPS). */
+export function dungeonFloorProp(set: string, prop: number): boolean {
+  return DUNGEON_FLOOR_PROPS[set]?.includes(prop) ?? false;
+}
+
+/** Whether the party can stand on a cell: floor, the way out, or floor clutter. Liquid, walls, rock and props block. */
 export function dungeonWalkable(map: DungeonMap, x: number, y: number): boolean {
   if (x < 0 || y < 0 || x >= map.width || y >= map.height) return false;
   const i = at(map, x, y);
   if (map.drawnProps) return map.ground[i] === "floor";
   if (map.blocked?.has(i)) return false;
-  return map.ground[i] === "floor" && (map.props[i] === -1 || map.props[i] === DUNGEON_EXIT_PROP);
+  const prop = map.props[i]!;
+  return (
+    map.ground[i] === "floor" && (prop === -1 || prop === DUNGEON_EXIT_PROP || dungeonFloorProp(map.set, prop))
+  );
 }
 
 /** The shortest walk between two cells, four ways, as the cells after the start; null when none. */

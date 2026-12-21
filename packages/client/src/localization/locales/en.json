@@ -6091,6 +6091,7 @@
   "game.dungeon.trapSprung": "The party set off a hidden trap.",
   "game.dungeon.unlocked": "Unlocked: {{rooms}}",
   "game.dungeon.up": "Go up to floor {{floor}}",
+  "game.dungeon.inTheWay": "Something is in the way there.",
   "game.dungeon.walkFailed": "The party could not walk there.",
   "game.dungeon.wayOut.door": "the door",
   "game.dungeon.wayOut.ladder": "the ladder",
