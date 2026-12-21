@@ -233,6 +233,8 @@ function refusedRequestField(errorText: string, body: Record<string, unknown>): 
     /(?:^|[\s"'`])([a-zA-Z_][a-zA-Z0-9_]*)["'`]?\s*:\s*Extra inputs are not permitted\b/i,
     /\bUnrecognized request argument supplied\s*:\s*["'`]?([a-zA-Z_][a-zA-Z0-9_]*)["'`]?(?=\s|[,.](?:\s|$)|$)/i,
     /\bunknown field\s*[:=]?\s*["'`]?([a-zA-Z_][a-zA-Z0-9_]*)["'`]?(?=\s|[,.](?:\s|$)|$)/i,
+    // Anthropic, for its newest models: "`temperature` is deprecated for this model."
+    /["'`]([a-zA-Z_][a-zA-Z0-9_]*)["'`]\s+is (?:deprecated|not supported) for this model\b/i,
   ];
   for (const pattern of patterns) {
     const field = pattern.exec(detail)?.[1];
