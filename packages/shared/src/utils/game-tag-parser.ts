@@ -198,10 +198,23 @@ function parseCombatAllies(raw: string | undefined): string[] | null | undefined
 function parseCombatEncounter(body: string): CombatEncounterTag | null {
   const attributes = parseTagAttributes(body);
   const raw = attributes.get("enemies") ?? body;
-  const enemyEntries = raw
-    .split(",")
-    .map((entry) => entry.trim())
-    .filter(Boolean);
+  // Commas inside parentheses or brackets belong to one foe's description: "Gutter Mutt (minion, level 6)" is
+  // one foe, never "Gutter Mutt (minion" and "level 6)" (fork, Codex play 12).
+  const enemyEntries: string[] = [];
+  {
+    let depth = 0;
+    let start = 0;
+    for (let i = 0; i <= raw.length; i++) {
+      const ch = raw[i];
+      if (ch === "(" || ch === "[") depth++;
+      else if ((ch === ")" || ch === "]") && depth > 0) depth--;
+      else if (i === raw.length || (ch === "," && depth === 0)) {
+        const entry = raw.slice(start, i).trim();
+        if (entry) enemyEntries.push(entry);
+        start = i + 1;
+      }
+    }
+  }
   const enemies: CombatEncounterTag["enemies"] = [];
 
   for (const entry of enemyEntries) {
@@ -217,8 +230,11 @@ function parseCombatEncounter(body: string): CombatEncounterTag | null {
         element: parts[6] || undefined,
       });
     } else {
-      const name = parts[0]!;
-      const level = parts.length >= 2 ? parseInt(parts[1]!, 10) || 1 : 3;
+      // A description in parentheses after the name: its level, if it says one, and not part of the name.
+      const described = /^(.*?)\s*\(([^()]*)\)\s*$/u.exec(parts[0]!);
+      const name = described?.[1]?.trim() || parts[0]!;
+      const saidLevel = described ? /\b(?:level|lvl|lv)\.?\s*(\d{1,2})\b/iu.exec(described[2]!)?.[1] : undefined;
+      const level = parts.length >= 2 ? parseInt(parts[1]!, 10) || 1 : saidLevel ? Number(saidLevel) : 3;
       enemies.push({
         name,
         level,
