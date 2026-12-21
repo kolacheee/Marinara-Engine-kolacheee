@@ -6,12 +6,14 @@
 import * as THREE from 'three';
 import { Frame, box, cyl, spire, windows, TD, tsz } from './kit.js';
 import { MODERN } from './modern.js';
+import { TWENTIES } from './twenties.js';
 import { CYBER } from './cyber.js';
 
 export function styleOf(family) {
   if (family === 'wuxia') return 'eastern';
   if (family === 'wasteland') return 'scrap';
   if (family === 'modern') return 'modern';
+  if (family === 'jazz_age') return 'jazz_age';
   if (family === 'scifi') return 'neon';
   return 'medieval';
 }
@@ -438,6 +440,7 @@ function sFill(W, s, K, o, dec) {
 // ---- the style records settlements.js and decor.js ask for
 export const STYLES = {
   modern: MODERN,
+  jazz_age: TWENTIES,
   neon: CYBER,
   eastern: {
     name: 'eastern', squareWalls: true, roofs: () => 'roof_etile', house: eHouse, hW: [.46, .46, .44, .42, .42], hD: [.44, .46, .5, .52, .56],
