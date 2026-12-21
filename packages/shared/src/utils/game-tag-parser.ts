@@ -509,6 +509,7 @@ export function parseSegmentInventoryUpdates(content: string): SegmentInventoryU
   source = extractFlatTags(source, /\[party_change:/gi).remaining;
   source = extractFlatTags(source, /\[party_add:/gi).remaining;
   source = extractFlatTags(source, /\[mrpg_join:/gi).remaining;
+  source = extractFlatTags(source, /\[mend:/gi).remaining;
   source = source.replace(/\[party-turn\]/gi, "");
   source = source.replace(/\[party-chat\]/gi, "");
   source = extractFlatTags(source, /\[dice:/gi).remaining;

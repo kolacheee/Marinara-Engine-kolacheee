@@ -88,6 +88,45 @@ export function restMarinaraVitals(
   return touched ? next : null;
 }
 
+const MEND_TAG = /\[mend:([^\]]*)\]/gi;
+
+/** The Game Master's `[mend: who="party|Name" amount="full|half|N"]` lines (owner 12-21: wounds carried between
+ *  Classic fights stay until a member is healed or rests): a rest or healing told in the story heals the cards,
+ *  and the lines leave the reply. N is hit points back. */
+export function applyMarinaraMendTags(
+  cards: readonly Record<string, unknown>[],
+  content: string,
+): { cards: Record<string, unknown>[] | null; content: string } {
+  const tags = [...content.matchAll(MEND_TAG)];
+  if (!tags.length) return { cards: null, content };
+  let next: Record<string, unknown>[] = [...cards];
+  let touched = false;
+  for (const [, body] of tags) {
+    const attr = (key: string) => new RegExp(`${key}\\s*=\\s*"([^"]*)"`, "i").exec(body ?? "")?.[1]?.trim() ?? "";
+    const who = attr("who") || "party";
+    const amount = (attr("amount") || "full").toLowerCase();
+    const whole = /^(party|all|everyone)$/i.test(who);
+    const key = normalizeCharacterLookupName(who);
+    next = next.map((card) => {
+      if (!whole && (typeof card.name !== "string" || normalizeCharacterLookupName(card.name) !== key)) return card;
+      const vitals = readMarinaraVitals(card);
+      if (!vitals) return card;
+      touched = true;
+      const points = Number(amount);
+      const healed =
+        amount === "full"
+          ? null
+          : amount === "half"
+            ? { hpLost: Math.floor(vitals.hpLost / 2), mpLost: Math.floor(vitals.mpLost / 2) }
+            : Number.isFinite(points) && points > 0
+              ? { hpLost: Math.max(0, vitals.hpLost - Math.round(points)), mpLost: vitals.mpLost }
+              : vitals;
+      return withMarinaraVitals(card, healed);
+    });
+  }
+  return { cards: touched ? next : null, content: content.replace(MEND_TAG, "").replace(/[ \t]+\n/g, "\n") };
+}
+
 /** What the Engine keeps of a fight's own unit on the Classic Marinara one it becomes. */
 function kept(unit: Combatant): Partial<Combatant> {
   const {

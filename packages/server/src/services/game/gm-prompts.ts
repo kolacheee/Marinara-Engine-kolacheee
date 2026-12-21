@@ -2483,6 +2483,11 @@ export function buildGmFormatReminder(
               : []),
           ]
         : []),
+      ...(ctx.mrpg
+        ? [
+            `- [mend: who="party|Exact Name" amount="full|half|N"] - wounds stay between fights until healed: write it when the story heals someone or the party rests (a night's sleep, a healer, a potion drunk outside a fight). full for a long rest or a full cure, half for a short or poor rest, N for N hit points back.`,
+          ]
+        : []),
       ...(ctx.mrpgRoom?.away.length
         ? [
             `- Away: ${ctx.mrpgRoom.away.map((name) => `"${name}"`).join(", ")}. Their player isn't at the table: leave them out of scenes and fights, and never speak or act for them. They come back as they were when their player returns.`,

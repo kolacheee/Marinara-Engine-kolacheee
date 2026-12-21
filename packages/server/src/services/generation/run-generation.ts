@@ -1,5 +1,6 @@
 // One generation from the request to its last event (#10605): the chat's checks, the prompt, the agents, the reply
 // and the work after it. routes/generate.routes.ts registers the routes and passes in the registries it shares.
+import { applyMarinaraMendTags } from "../game/marinara-fight-start.service.js";
 import { isDeepStrictEqual } from "../../platform/deep-equal.js";
 import {
   characterDepthPeekBlocks,
@@ -11919,6 +11920,30 @@ export function createGenerationRunner(
             }
           }
 
+          // Classic wounds (owner 12-21): a rest or healing the Game Master tells mends the cards' carried HP/MP.
+          if (
+            chatMode === "game" &&
+            !input.impersonate &&
+            chatMeta.gameRuleset == null &&
+            (chatMeta.gameSetupConfig as { marinaraClasses?: boolean } | undefined)?.marinaraClasses === true &&
+            /\[mend:/i.test(fullResponse)
+          ) {
+            let mendedCards: Record<string, unknown>[] | null = null;
+            const mended = applyMarinaraMendTags([], fullResponse);
+            await chats.patchMetadata(input.chatId, (current) => {
+              const applied = applyMarinaraMendTags(
+                Array.isArray(current.gameCharacterCards) ? current.gameCharacterCards : [],
+                fullResponse,
+              );
+              mendedCards = applied.cards;
+              return applied.cards ? { gameCharacterCards: applied.cards } : {};
+            });
+            if (mended.content !== fullResponse) {
+              fullResponse = mended.content;
+              contentReplaced = true;
+            }
+            if (mendedCards) sendSseEvent(reply, { type: "metadata_patch", data: { gameCharacterCards: mendedCards } });
+          }
           let rulesetClocksAfterTurn: RulesetClocks | undefined;
           if (turnSheetContext?.definition.clocks) {
             const clockTurn = applyClockCommandTags(

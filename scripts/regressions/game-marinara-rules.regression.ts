@@ -29,6 +29,7 @@ import {
 import {
   marinaraFightEnd,
   marinaraFightStart,
+  applyMarinaraMendTags,
   readMarinaraVitals,
   restMarinaraVitals,
 } from "../../packages/server/src/services/game/marinara-fight-start.service.js";
@@ -391,6 +392,27 @@ for (const tier of ["boss", "standard"] as const) {
     permadeath: false,
   });
   assert.equal(readMarinaraVitals(downed.cards?.[0])?.hpLost, again.maxHp - 1, "one knocked out gets up with 1 HP");
+}
+
+// The Game Master's [mend] lines heal the carried wounds a story's rest or healing gives, and leave the reply.
+{
+  const cards = [
+    { name: "Ayla", marinaraVitals: { hpLost: 10, mpLost: 4 } },
+    { name: "Bren", marinaraVitals: { hpLost: 6, mpLost: 0 } },
+    { name: "Cass" },
+  ];
+  const one = applyMarinaraMendTags(cards, 'Mira binds the cut. [mend: who="Ayla" amount="4"]\nThey walk on.');
+  assert.deepEqual(readMarinaraVitals(one.cards?.[0]), { hpLost: 6, mpLost: 4 }, "N hit points back");
+  assert.deepEqual(readMarinaraVitals(one.cards?.[1]), { hpLost: 6, mpLost: 0 }, "only the one named");
+  assert.equal(one.content, "Mira binds the cut.\nThey walk on.", "the line leaves the reply");
+  const night = applyMarinaraMendTags(cards, 'You sleep at the inn. [mend: who="party" amount="full"]');
+  assert.ok(
+    night.cards?.every((card) => readMarinaraVitals(card) === null),
+    "a long rest heals the whole party",
+  );
+  const short = applyMarinaraMendTags(cards, '[mend: who="party" amount="half"]');
+  assert.deepEqual(readMarinaraVitals(short.cards?.[0]), { hpLost: 5, mpLost: 2 }, "a short rest heals half");
+  assert.equal(applyMarinaraMendTags(cards, "No rest here.").cards, null, "no line, no change");
 }
 
 console.log("game-marinara-rules: ok");
