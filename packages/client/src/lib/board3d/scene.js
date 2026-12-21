@@ -44,13 +44,13 @@ const LOOKS = {
   snow: { ground: G('snow'), ruin: G('scree'), rock: O('limestone'), wall: H('ashlar'), water: 0x4a7a98, growth: 'pine', side: G('rock'), snow: true, sideTint: 0xb8b0a8, tint: 0xf4f6ff },
   water: { ground: G('sand'), ruin: G('shingle'), rock: O('limestone'), rockTint: 0xb8ac98, wall: H('ashlar'), wallTint: 0xe8dcc8, water: 0x2a7aa0, growth: 'tree', side: G('sand') },
   wasteland: { ground: G('cracked'), ruin: G('rubbleground'), rock: O('limestone'), rockTint: 0xb0a088, wall: O('limestone'), wallTint: 0xa89880, water: 0x5a6a30, growth: 'dead', side: G('cracked') },
-  volcanic: { ground: G('ash'), ruin: G('scorch'), rock: O('limestone'), rockTint: 0x6e5e58, wall: G('rock_dark'), wallTint: 0x8a6250, water: 0xff5a10, lava: true, growth: 'dead', side: G('rock_dark'), sideTint: 0xd0a890 },
+  volcanic: { ground: G('ash'), ruin: G('scorch'), rock: O('limestone'), rockTint: 0x9a8c86, wall: G('rock_dark'), wallTint: 0x8a6250, water: 0xff5a10, lava: true, growth: 'dead', side: G('rock_dark'), sideTint: 0xd0a890 },
   ruins: { ground: G('grass@summer'), ruin: G('rubbleground'), rock: O('limestone'), wall: H('ashlar'), wallTint: 0xd8d0c0, water: 0x2a6a90, growth: 'tree', side: G('rock') },
   city: { ground: G('setts'), ruin: H('m/cobble'), rock: O('limestone'), wall: H('brick_a'), water: 0x2a5a78, growth: 'tree', side: G('setts') },
   castle: { ground: H('m/floor_hall'), ruin: H('m/floor_worn'), rock: O('limestone'), rockTint: 0x8a8680, wall: H('ashlar'), water: 0x2a5a78, growth: 'column', side: H('stone_block'), indoor: true },
   mansion: { tint: 0xd8ccc0, ground: H('m/floor_wood'), ruin: H('m/floor_hall'), rock: O('limestone'), rockTint: 0x8a8680, wall: H('m/plaster_cream'), wallTint: 0xd8cebe, water: 0x2a5a78, growth: 'column', side: H('stone_block'), indoor: true },
   dungeon: { ground: H('m/floor_worn'), ruin: H('m/floor_hall'), rock: O('limestone'), rockTint: 0x7a7670, wall: H('ashlar'), wallTint: 0x9a928a, water: 0x2a5a60, growth: 'crystal', side: H('crypt_stone'), indoor: true, dark: true },
-  cave: { ground: G('rock_dark'), ruin: G('scree'), rock: O('limestone'), rockTint: 0x7a8090, wall: O('space/rock_a'), water: 0x2a5a78, growth: 'crystal', side: O('space/rock_a'), indoor: true, dark: true },
+  cave: { ground: G('rock_dark'), tint: 0xecd4b4, ruin: G('scree'), rock: O('limestone'), rockTint: 0x7a8090, wall: O('space/rock_a'), water: 0x2a5a78, growth: 'crystal', side: O('space/rock_a'), indoor: true, dark: true },
   spaceship: { ground: () => extTex('space/deck'), groundTint: 0xc8ccd4, ruin: () => extTex('space/panel_steel'), rock: O('space/hull_b'), wall: O('space/hull_a'), water: 0x40c8e0, growth: 'console', side: O('space/hull_b'), indoor: true },
 };
 /** What stands on a cover square indoors and in town, by battlefield: light cover (the board's forest squares), heavy
@@ -534,7 +534,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     const snowM = look.snow && SM(0xf4f6fc, { roughness: 1, flatShading: true }), snowOn = (o, rad, tall) => { if (!snowM) return; const hi = new THREE.Box3().setFromObject(o).max.y, m = new THREE.Mesh(new THREE.IcosahedronGeometry(rad * .56, 1), snowM); m.scale.set(1, .34, .86); m.rotation.y = hi * 40; m.position.set(Math.sin(hi * 90) * rad * .16, hi - rad * .16, -rad * .1); o.add(m); };
     // an impassable rock square: a crag that fills the square, square-sided with a broken top, so a run of them is a
     // rock wall; a round boulder is cover you can stand behind (the two were the same lump, told apart only by height)
-    const cragM = rockM.clone(); cragM.vertexColors = true; cragM.flatShading = true;
+    const cragM = rockM.clone(); cragM.vertexColors = true; cragM.flatShading = true; if (b.environment === 'cave') cragM.color.multiplyScalar(.7);   // a cave's crags a step darker than its floor
     const crag = (c, h = .92) => { const q = new THREE.BoxGeometry(.98, h, .98, 3, 3, 3), p = q.attributes.position;
       for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k), z = p.getZ(k), wx = Math.round((x + c.x) * 60), wz = Math.round((z + c.y) * 60), wy = Math.round(y * 60), j = (n) => hash(wx, wz + wy * 7, n) - .5;
         const edge = Math.abs(x) > .48 || Math.abs(z) > .48, topV = y > h / 2 - 1e-3;
