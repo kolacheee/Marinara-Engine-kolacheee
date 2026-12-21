@@ -508,7 +508,13 @@ export function DungeonMapView({
     async (to: Point) => {
       if (!kept || !cells || !canWalk || walkingRef.current) return;
       if (to.x === kept.at.x && to.y === kept.at.y) return;
-      if (!dungeonWalkable(cells, to.x, to.y)) return;
+      if (!dungeonWalkable(cells, to.x, to.y)) {
+        // A wall says so itself; something standing on open floor gets a word (Codex playtest 14).
+        const i = to.y * cells.width + to.x;
+        if (cells.ground[i] === "floor" && (cells.props[i] !== -1 || cells.blocked?.has(i)))
+          toast.info(t("game.dungeon.inTheWay"), { id: "dungeon-in-the-way" });
+        return;
+      }
       walkingRef.current = true;
       let result;
       try {
