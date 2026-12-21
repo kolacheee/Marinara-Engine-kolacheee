@@ -652,11 +652,256 @@ def kit_stove():
     box('chimney',(.42,.60,.26),(0,2.20,-.10),'kit_frame',.015)
 
 
+# Batch 3: open washroom forms, sleeping pods, civic furniture and trade machines.
+def kit_bathtub():
+    # A continuous rolled rim, sloping inner walls and a recessed basin floor.
+    lathe('enamel tub',[(0,0),(.66,0),(.78,.06),(.97,.43),(1,.50),(.98,.55),(.92,.56),(.87,.52),(.82,.42),(.65,.12),(0,.12)],(0,0,0),'kit_white',.80,.30,32)
+    rod('drain',( .48,.12,0),(.48,.125,0),.035,'kit_frame',12)
+    path('swan neck tap',[(-.65,.48,0),(-.65,.72,0),(-.60,.76,0),(-.52,.76,0),(-.49,.72,0)],.021,'kit_frame')
+    for z in (-.12,.12):
+        rod('tap stem',(-.65,.5,z),(-.65,.57,z),.018)
+        rod('cross tap',(-.70,.57,z),(-.60,.57,z),.012)
+    for i in range(5):box('drain slot',(.035,.003,.004),(.48,.128,-.012+i*.006),'kit_unit',0)
+
+
+def kit_shower():
+    box('recessed shower floor',(1.68,.04,.82),(0,.02,0),'kit_white')
+    for x in (-.86,.86):
+        box('tray curb',(.08,.10,.90),(x,.05,0),'kit_white')
+        box('privacy partition',(.035,1.83,.85),(x,.99,0),'kit_partition')
+        for z in (-.43,.43):rod('corner extrusion',(x,.08,z),(x,1.95,z),.016)
+    for z in (-.43,.43):box('tray threshold',(1.72,.10,.07),(0,.05,z),'kit_white')
+    box('rear tiled panel',(1.69,1.83,.025),(0,.99,-.43),'kit_partition')
+    # Sliding glass leaves: visible framing, transparent glass, usable opening.
+    for x in (-.40,.27):
+        z = .40 if x < 0 else .38
+        box('glass leaf',(.72,1.63,.012),(x,.96,z),'kit_glass',0)
+        for xx in (x-.36,x+.36):rod('glass stile',(xx,.15,z+.01),(xx,1.78,z+.01),.009)
+        for y in (.15,1.78):rod('glass rail',(x-.36,y,z+.01),(x+.36,y,z+.01),.009)
+    path('door pull',[(.57,.85,.40),(.57,.85,.435),(.57,1.10,.435),(.57,1.10,.40)],.012)
+    path('riser pipe',[(0,.95,-.38),(0,1.86,-.38),(0,1.96,-.28),(0,1.96,-.15)],.014)
+    rod('rain rose',(0,1.92,-.15),(0,1.95,-.15),.09,'kit_frame',16)
+    for x in (-.12,.12):rod('mixer control',(x,.99,-.39),(x,.99,-.34),.035)
+    rod('mixer bar',(-.14,.99,-.37),(.14,.99,-.37),.025)
+    box('drain grate',(.20,.008,.10),(.50,.044,-.25),'kit_frame',.006)
+    for i in range(6):box('grate slot',(.012,.002,.075),(.43+i*.027,.049,-.25),'kit_unit',0)
+
+
+def kit_privy():
+    box('moulded base',(.96,.12,.94),(0,.06,0),'kit_unit',.035)
+    for x in (-.44,.44):box('moulded side',(.065,1.85,.86),(x,1.03,0),'kit_body',.026)
+    box('rear wall',(.84,1.85,.055),(0,1.03,-.415),'kit_body',.025)
+    for x in (-.46,.46):
+        for z in (-.40,.40):rod('corner rib',(x,.16,z),(x,1.93,z),.025,'kit_body')
+        for z in (-.28,-.08,.12,.30):box('side moulding',(.025,1.43,.025),(x*1.0435,1.01,z),'kit_body',.01)
+    box('door jamb',(.83,1.81,.035),(0,1.01,.424),'kit_unit',.016)
+    box('inset door',(.72,1.71,.045),(0,1.01,.445),'kit_body',.028)
+    box('door recessed panel',(.53,1.13,.02),(0,.99,.472),'kit_body',.025)
+    for x in (-.30,.30):box('door stiffener',(.026,1.49,.023),(x,.99,.48),'kit_body',.009)
+    for y in (.42,1.56):rod('hinge',(-.37,y-.055,.47),(-.37,y+.055,.47),.018,'kit_frame')
+    pull(.24,1.04,.48,.085,'kit_unit')
+    box('occupied indicator',(.045,.035,.012),(.24,1.17,.483),'kit_meat',.003)
+    box('vent recess',(.53,.13,.016),(0,1.76,.47),'kit_unit')
+    for y in (1.72,1.76,1.80):box('vent louvre',(.55,.018,.027),(0,y,.482),'kit_body',.004)
+    cushion('domed roof',(.98,.16,1.0),(0,2.02,0),'kit_white',.075)
+
+
+def kit_capsule():
+    for y in (0,1.08):
+        box('pod floor',(1.58,.11,.94),(0,y+.055,0),'kit_body',.035)
+        box('pod ceiling',(1.58,.10,.94),(0,y+.95,0),'kit_body',.035)
+        for x in (-.73,.73):box('pod side',(.12,.88,.94),(x,y+.50,0),'kit_body',.035)
+        box('recessed back',(1.35,.82,.055),(0,y+.51,-.442),'kit_unit')
+        cushion('pod mattress',(1.29,.12,.77),(0,y+.19,0),'linen',.05)
+        cushion('pod duvet',(1.30,.07,.45),(0,y+.28,.16),'kit_fabric',.03)
+        cushion('pod pillow',(.67,.10,.22),(0,y+.29,-.25),'linen',.045)
+        box('reading strip',(1.18,.025,.025),(0,y+.88,.40),'kit_led',.006)
+        box('bedside console',(.17,.12,.025),(.55,y+.50,-.40),'kit_frame')
+    for x in (.51,.70):rod('ladder upright',(x,.12,.50),(x,1.28,.50),.014)
+    for y in (.35,.70,1.05):box('ladder tread',(.22,.035,.12),(.605,y,.49),'kit_frame')
+    box('roof vent recess',(.65,.015,.20),(-.15,2.086,-.14),'kit_unit')
+    for i in range(7):box('roof vent fin',(.025,.024,.19),(-.42+i*.09,2.095,-.14),'kit_body',.003)
+
+
+def kit_bunk():
+    for x in (-.45,.45):
+        for z in (-.87,.87):rod('bedpost',(x,.02,z),(x,1.70,z),.024)
+    for y in (.25,1.10):
+        for x in (-.44,.44):box('bed rail',(.04,.07,1.75),(x,y,0),'kit_frame')
+        for z in (-.85,.85):box('bed end',(.88,.07,.04),(0,y,z),'kit_frame')
+        for i in range(9):box('support slat',(.86,.025,.09),(0,y,-.76+i*.19),'kit_frame',.003)
+        cushion('mattress',(.87,.14,1.69),(0,y+.10,0),'linen',.06)
+        cushion('blanket',(.89,.065,1.04),(0,y+.20,.30),'kit_fabric',.03)
+        cushion('folded hem',(.89,.04,.14),(0,y+.235,-.18),'kit_fabric',.019)
+        cushion('pillow',(.57,.10,.29),(0,y+.22,-.60),'linen',.045)
+    for y in (1.48,1.64):
+        rod('rear guard',(-.45,y,-.87),(.45,y,-.87),.017)
+        for x in (-.45,.45):rod('side guard',(x,y,-.87),(x,y,.87),.017)
+    for x in (-.19,.19):rod('ladder rail',(x,.06,.92),(x,1.45,.92),.018)
+    for y in (.28,.56,.84,1.12):rod('ladder rung',(-.19,y,.92),(.19,y,.92),.017)
+
+
+def kit_lathe():
+    for x in (-.69,.69):
+        box('pedestal foot',(.42,.06,.52),(x,.03,0),'kit_unit')
+        box('cast pedestal',(.34,.73,.43),(x,.42,0),'kit_body',.035)
+        box('access panel',(.25,.45,.015),(x,.41,.223),'kit_body')
+        pull(x,.61,.236,.12)
+    tray(0,.80,0,1.80,.52,'kit_frame')
+    for z in (-.11,.11):box('precision bed way',(1.70,.08,.065),(0,.89,z),'kit_frame')
+    box('headstock',(.36,.43,.40),(-.63,1.09,0),'kit_body',.045)
+    rod('chuck',(-.45,1.12,0),(-.31,1.12,0),.13,'kit_frame',16)
+    for a in (0,math.tau/3,2*math.tau/3):
+        y=1.12+.075*math.cos(a);z=.075*math.sin(a)
+        box('chuck jaw',(.05,.045,.045),(-.30,y,z),'kit_unit',.004)
+    rod('workpiece',(-.30,1.12,0),(.50,1.12,0),.035,'kit_frame',12)
+    box('tailstock saddle',(.29,.07,.30),(.57,.95,0),'kit_frame')
+    box('tailstock casting',(.22,.21,.21),(.62,1.08,0),'kit_body',.035)
+    rod('quill',(.43,1.12,0),(.62,1.12,0),.06,'kit_frame')
+    box('cross slide',(.29,.08,.38),(.08,.97,.02),'kit_frame')
+    box('apron',(.30,.22,.07),(.08,.84,.24),'kit_body')
+    box('tool post',(.11,.15,.12),(.08,1.08,.10),'kit_unit')
+    box('cutting tool',(.19,.025,.035),(.025,1.14,.045),'kit_frame',.003)
+    rod('leadscrew',(-.77,.80,.23),(.77,.80,.23),.018,'kit_frame')
+    for x,y,z in [(.08,.84,.30),(-.64,1.08,.24),(.67,1.12,.15)]:
+        ring('handwheel',(x,y,z),.075,.012,'kit_frame')
+        for a in range(3):rod('handwheel spoke',(x,y,z),(x+.07*math.cos(a*math.tau/3),y+.07*math.sin(a*math.tau/3),z),.006)
+    for y in (1.05,1.16):box('control button',(.035,.03,.017),(-.74,y,.21),'kit_unit',.004)
+
+
+def kit_loom():
+    for x in (-.83,.83):
+        for z in (-.33,.33):box('cast foot',(.20,.06,.20),(x,.03,z),'kit_unit')
+        for z in (-.30,.30):box('loom upright',(.09,1.28,.09),(x,.65,z),'kit_body')
+        for y in (.30,1.27):box('side tie',(.09,.08,.66),(x,y,0),'kit_body')
+    box('creel beam',(1.72,.08,.08),(0,1.31,-.31),'kit_body')
+    for y in (.99,1.19):
+        rod('bobbin rack',(-.79,y-.07,-.28),(.79,y-.07,-.28),.017)
+        for i in range(10):
+            x=-.70+i*.155
+            rod('spindle',(x,y-.07,-.28),(x,y+.075,-.28),.009)
+            rod('thread cone',(x,y-.05,-.28),(x,y+.05,-.28),.035,['kit_fabric','linen'][i%2],8)
+    for i in range(28):
+        x=-.72+i*.053
+        path('warp thread',[(x,1.07,-.24),(x,.94,-.04),(x,.90,.25)],.003,'linen')
+    for y in (.86,1.12):box('heddle bar',(1.56,.025,.025),(0,y,-.04),'kit_frame',.004)
+    for i in range(20):rod('heddle',(-.70+i*.074,.86,-.04),(-.70+i*.074,1.12,-.04),.003,'kit_frame',6)
+    rod('cloth roll',(-.78,.79,.27),(.78,.79,.27),.095,'kit_fabric',16)
+    box('woven cloth',(1.46,.012,.21),(0,.89,.17),'kit_fabric',0)
+    box('beater',(1.56,.055,.035),(0,.98,.10),'kit_frame')
+    for x in (-.77,.77):rod('beater arm',(x,.45,.29),(x,1.02,.10),.018,'kit_body')
+    ring('drive pulley',(.89,.53,0),.21,.025,'kit_unit','yz')
+    for i in range(4):rod('pulley spoke',(.89,.53,0),(.89,.53+.19*math.cos(i*math.pi/2),.19*math.sin(i*math.pi/2)),.014,'kit_frame')
+    box('control housing',(.22,.30,.12),(.69,1.03,.34),'kit_body')
+    for y in (.98,1.09):rod('control button',(.69,y,.40),(.69,y,.42),.022,'kit_unit',8)
+
+
+def kit_forge():
+    for x in (-.70,.70):
+        for z in (-.25,.25):box('bench leg',(.07,.77,.07),(x,.385,z),'kit_body')
+    tray(0,.77,0,1.58,.64,'kit_frame')
+    box('lower shelf',(1.43,.035,.48),(0,.19,0),'kit_body')
+    box('refractory floor',(.77,.07,.46),(-.20,.85,0),'kit_goods0')
+    for x in (-.61,.21):box('forge wall',(.12,.30,.46),(x,1.02,0),'kit_frame',.035)
+    box('arched chamber roof',(.88,.10,.46),(-.20,1.20,0),'kit_frame',.035)
+    box('deep chamber back',(.71,.28,.025),(-.20,1.02,-.215),'kit_unit')
+    box('hot refractory',(.65,.035,.28),(-.20,.90,-.03),'kit_orange')
+    for x in (-.41,.01):
+        rod('burner',(x,1.24,0),(x,1.42,0),.045,'kit_unit')
+        path('gas pipe',[(x,1.42,0),(x,1.46,-.17),(.55,1.46,-.17),(.55,1.10,-.17)],.012,'kit_frame')
+    lathe('gas bottle',[(0,0),(.095,0),(.11,.04),(.11,.40),(.08,.46),(.03,.48),(.03,.53),(0,.53)],(.58,.80,-.06),'kit_meat',1,1,16)
+    # Four-sided tapered extraction hood, open underneath.
+    verts=[point((x,y,z)) for y,w,d in [(1.95,1.36,.55),(2.35,.28,.22)] for x,z in [(-w/2,-.25-d/2),(w/2,-.25-d/2),(w/2,-.25+d/2),(-w/2,-.25+d/2)]]
+    faces=[(i,(i+1)%4,(i+1)%4+4,i+4) for i in range(4)]
+    me=bpy.data.meshes.new('hood');me.from_pydata(verts,[],faces);me.update()
+    o=bpy.data.objects.new('tapered hood',me);bpy.context.collection.objects.link(o);finish(o,'tapered hood','kit_frame')
+    # Thickness makes the underside readable without double-sided rendering.
+    mod=o.modifiers.new('hood sheet','SOLIDIFY');mod.thickness=.015;bpy.context.view_layer.objects.active=o;bpy.ops.object.modifier_apply(modifier=mod.name)
+    rod('exhaust flue',(0,2.33,-.25),(0,2.85,-.25),.105,'kit_frame',12)
+
+
+def kit_oven():
+    feet(1.45,.42,.10)
+    box('oven case',(1.60,.96,.55),(0,.61,0),'kit_body',.035)
+    for y in (.35,.80):
+        box('door gasket',(1.30,.35,.018),(-.08,y,.28),'kit_unit')
+        box('door frame',(1.25,.32,.035),(-.08,y,.30),'kit_frame')
+        box('oven window',(1.05,.20,.014),(-.08,y,.323),'kit_screen',.014)
+        box('warm chamber line',(.99,.017,.008),(-.08,y-.066,.333),'kit_orange',.003)
+        pull(-.08,y+.14,.33,.86)
+        for dy in (-.08,.08):rod('temperature dial',(.68,y+dy,.28),(.68,y+dy,.32),.030,'kit_unit',12)
+    for i in range(12):box('top vent',(.055,.003,.10),(-.64+i*.115,1.09,-.10),'kit_unit',.004)
+    box('lower plinth',(1.52,.10,.52),(0,.12,0),'kit_frame')
+
+
+def kit_sideboard():
+    feet(1.58,.32,.10)
+    box('cabinet base',(1.77,.05,.49),(0,.13,0),'kit_timber')
+    box('cabinet top',(1.80,.05,.51),(0,.48,0),'kit_timber',.015)
+    for x in (-.86,-.31,.31,.86):box('carcass stile',(.04,.31,.46),(x,.30,0),'kit_timber')
+    box('cabinet back',(1.72,.31,.025),(0,.30,-.225),'kit_timber')
+    for x in (-.58,.58):
+        box('recessed door',(.49,.28,.025),(x,.30,.218),'kit_timber')
+        pull(x,.39,.239,.17)
+    box('open media shelf',(.58,.025,.42),(0,.29,0),'kit_timber')
+    box('receiver',(.42,.065,.28),(0,.345,.04),'kit_unit')
+    for x in (-.14,.14):rod('receiver knob',(x,.345,.18),(x,.345,.19),.014,'kit_frame',8)
+    box('screen pedestal',(.34,.018,.19),(0,.52,-.10),'kit_unit')
+    rod('screen stalk',(0,.52,-.10),(0,.64,-.10),.026,'kit_unit')
+    cushion('thin display bezel',(1.20,.43,.035),(0,.77,-.10),'kit_unit',.014)
+    box('display glass',(1.13,.36,.008),(0,.78,-.078),'kit_screen',.005)
+
+
+def kit_shelf():
+    for x in (-.83,.83):box('bookcase side',(.045,1.80,.40),(x,.90,0),'kit_timber')
+    box('back panel',(1.65,1.71,.022),(0,.92,-.19),'kit_timber')
+    for y in (.10,.52,.94,1.36,1.78):box('shelf board',(1.69,.035,.40),(0,y,0),'kit_timber')
+    for row,y in enumerate((.12,.54,.96,1.38)):
+        x=-.76
+        for i in range(15):
+            if i in (5,11): x+=.09;continue
+            w=[.055,.075,.065,.09][(i+row)%4];h=[.25,.29,.23,.32,.27][(i+2*row)%5]
+            m=['kit_fabric','kit_goods0','kit_goods2'][ (i+row)%3]
+            box('book pages',(w-.012,h-.014,.26),(x+w/2,y+h/2,-.015),'linen',.003)
+            for xx in (x,x+w):box('book cover',(.006,h,.28),(xx,y+h/2,-.01),m,.002)
+            box('book spine',(w,h,.012),(x+w/2,y+h/2,.13),m,.004)
+            for yy in (y+.035,y+h-.035):box('spine band',(w*.75,.008,.003),(x+w/2,yy,.138),'linen',0)
+            x+=w+.013
+        # Low horizontal stack leaves deliberate negative space above it.
+        for j in range(2):box('stacked folio',(.24,.035,.26),(.62,y+.025+j*.04,0),'kit_goods0',.005)
+
+
+def kit_pew():
+    # Solid shaped pew ends carry the seat and rise into the tall back.
+    profile=[(-.30,0),(.22,0),(.22,.48),(.16,.58),(.04,.64),
+             (-.12,1.0),(-.18,1.06),(-.30,1.06)]
+    for x in (-.88,.88):
+        verts=[point((xx,y,z)) for xx in (x-.045,x+.045) for z,y in profile]
+        n=len(profile)
+        faces=[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]
+        faces += [(i,n+i,n+(i+1)%n,(i+1)%n) for i in range(n)]
+        me=bpy.data.meshes.new('solid pew end');me.from_pydata(verts,[],faces);me.update()
+        o=bpy.data.objects.new('shaped solid end panel',me);bpy.context.collection.objects.link(o)
+        finish(o,'shaped solid end panel','kit_timber',.008)
+    box('plank seat',(1.76,.065,.43),(0,.46,-.015),'kit_timber',.01)
+    box('lower stretcher',(1.76,.08,.06),(0,.20,-.08),'kit_timber')
+    box('solid back panel',(1.76,.57,.045),(0,.755,-.245),'kit_timber',.006)
+    for y in (.51,1.025):
+        box('back panel rail',(1.76,.055,.065),(0,y,-.229),'kit_timber',.007)
+    for x in (-.83,-.28,.28,.83):
+        box('back panel stile',(.045,.49,.065),(x,.77,-.229),'kit_timber',.006)
+    box('back crown',(1.76,.045,.08),(0,1.05,-.245),'kit_timber',.009)
+    box('rear book ledge',(1.67,.035,.12),(0,.75,-.31),'kit_timber',.006)
+    box('book ledge lip',(1.67,.055,.018),(0,.77,-.361),'kit_timber',.004)
+
+BATCH3 = {f.__name__: f for f in (kit_bathtub,kit_shower,kit_privy,kit_capsule,kit_bunk,kit_forge,kit_lathe,kit_oven,kit_sideboard,kit_shelf,kit_pew,kit_loom)}
+
 BATCH2 = {f.__name__: f for f in (kit_chair,kit_desk,kit_bed,kit_kingbed,kit_washstand,kit_settle,kit_cupboard,kit_closestool,kit_counter,kit_wardrobe,kit_dresser,kit_worktop,kit_stove)}
 
 BUILDERS = {f.__name__: f for f in (meatcase,meatrail,serverrack,ripperchair,medpod,shelving,palletrack,forklift,keyrack,trolley,wcstall)}
 
 BUILDERS.update(BATCH2)
+BUILDERS.update(BATCH3)
 
 def bake(samples):
     """Deterministic cosine hemisphere AO, evaluated against all opaque prop parts.
@@ -688,6 +933,9 @@ def bake(samples):
             for li in p.loop_indices:
                 pos=o.matrix_world @ me.vertices[me.loops[li].vertex_index].co
                 uv.data[li].uv=(pos[axes[0]]*(2 if mat=='iron_dark' else 1),pos[axes[1]]*(2 if mat=='iron_dark' else 1))
+                # The sideboard's existing kit screen is a single face image.
+                if o.name.startswith('display glass'):
+                    uv.data[li].uv=((pos.x+.565)/1.13,(pos.z-.60)/.36)
                 key=tuple(round(v,5) for v in (*pos,*n))
                 if key not in cached:
                     occ=0
@@ -791,7 +1039,8 @@ def main():
                 transform=Matrix.Translation(target_center) @ Matrix.Diagonal((dims[0]/sz.x,dims[2]/sz.y,dims[1]/sz.z,1)) @ Matrix.Translation(-(lo+hi)/2)
                 for o in OBJECTS: o.matrix_world=transform @ o.matrix_world
             overrides={'serverrack':{'kit_body':0x16181e},'keyrack':{'kit_body':0xb08860},'forklift':{'kit_body':0xe8b820},'meatcase':{'kit_accent':0xb8c0c4}}
-            if args.layout: overrides[name]={slot:int(col,16) for slot,col in layout['variants'][name.removeprefix('kit_')]['modern'].items() if slot in MATS}
+            if args.layout: overrides[name]={slot:int(col,16) for slot,col in layout['variants'][name.removeprefix('kit_')]['modern'].items() if slot in MATS and not (name=='kit_sideboard' and slot=='kit_screen')}
+            # Canvas screens are omitted in geometry proofs; retain dark glass.
             saved=[]
             for slot,col in overrides.get(name,{}).items():
                 nodes=material(slot).node_tree.nodes; node=nodes.get('texture_tint') or nodes.get('ao_tint'); index=2 if node.name=='texture_tint' else 1
