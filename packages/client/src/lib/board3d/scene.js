@@ -213,6 +213,8 @@ export async function mountBoard3d(host, opts = {}) {
     const mat = (t, o = {}) => { const m = new THREE.MeshStandardMaterial({ map: t, roughness: .92, ...o }); return m; };
     // tops: one quad per cell at its height, UVs in board space so the texture runs on across cells; each corner
     // shaded by what stands round it: darker at the foot of a step up (ambient occlusion), a touch brighter on a lip
+    // (a trial, behind marinara.board3d.cliffs: raised ground outdoors with cliff faces of its own)
+    const cliffs = !look.indoor && !D && !RM && !town && globalThis.localStorage?.getItem('marinara.board3d.cliffs') === '1', cliffRock = [], cliffEarth = [];
     const tops = {}, sides = [], UO = RM || paving || townKit === 'space' ? [W / 2, H / 2] : [0, 0];   // (a room's tiles, a street's stones and deck plates start at the board's corner, so each lies on a square)
     const quad = (x0, y0, x1, y1, z, span = 4, shade) => { const q = new THREE.PlaneGeometry(x1 - x0, y1 - y0); q.translate((x0 + x1) / 2, (y0 + y1) / 2, z);
       const uv = q.attributes.uv, p = q.attributes.position; for (let k = 0; k < uv.count; k++) uv.setXY(k, (p.getX(k) + UO[0]) / span, (p.getY(k) + UO[1]) / span);
@@ -223,7 +225,11 @@ export async function mountBoard3d(host, opts = {}) {
       q.rotateX(Math.PI / 2); q.rotateZ(Math.atan2(ny, nx) + Math.PI / 2); q.translate((x0 + x1) / 2, (y0 + y1) / 2, (zTop + zBot) / 2);
       const uv = q.attributes.uv, p = q.attributes.position, col = new Float32Array(p.count * 3);
       for (let k = 0; k < uv.count; k++) { uv.setXY(k, uv.getX(k) * len / 4, uv.getY(k) * (zTop - zBot) / 4); const v = p.getZ(k) > (zTop + zBot) / 2 ? 1.15 : .72; col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v; }
-      q.setAttribute('color', new THREE.BufferAttribute(col, 3)); sides.push(q); };
+      q.setAttribute('color', new THREE.BufferAttribute(col, 3)); (cliffs ? cliffRock : sides).push(q);
+      // a cliff outdoors: a band of earth (snow, sand) under the lip, then bare rock in strata down to the foot
+      if (cliffs && b.environment !== 'cave') { const band = Math.min(.16, (zTop - zBot) * .4), e = new THREE.PlaneGeometry(len, band); e.rotateX(Math.PI / 2); e.rotateZ(Math.atan2(ny, nx) + Math.PI / 2); e.translate((x0 + x1) / 2 + nx * .003, (y0 + y1) / 2 + ny * .003, zTop - band / 2);
+        const eu = e.attributes.uv; for (let k = 0; k < eu.count; k++) eu.setXY(k, eu.getX(k) * len / 2, eu.getY(k) * band / 2); cliffEarth.push(e);
+        for (let k = 0; k < p.count; k++) { const t = (p.getZ(k) - zBot) / (zTop - zBot), v = .85 + t * .4; col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v; } } };
     const BASE = -.35, edgeZ = (n) => !n || n.outside ? 0 : top(n);
     // a corner of a cell is in shadow when a neighbour sharing it stands higher, and on a lip when one stands lower
     const cornerShade = (c, z) => (x, y) => { const sx = x > cx(c.x) ? 1 : -1, sy = y > cy(c.y) ? -1 : 1; let up = 0, down = 0;
@@ -268,6 +274,10 @@ export async function mountBoard3d(host, opts = {}) {
         if (white) strokes(rim, .045, 0, 0x1e3a66, .4); else if (sandy) strokes(rim, .04, 0, 0x5a3414, .38); else strokes(rim, .03, 0, 0xfff2dc, look.dark || D?.dark ? .24 : .32); } }   // (on snow, ice and white deck a lit lip is lost: there the edge is a dark blue line)
     if (sides.length) { const m = new THREE.Mesh(mergeGeometries(sides), mat(look.side(), { color: new THREE.Color(look.sideTint || 0xece0d4).multiplyScalar(look.indoor || D ? (look.dark || D?.dark ? .7 : .88) : .74), vertexColors: true,   // faces darker than tops, so a step reads as height
  emissive: 0x2a2620 })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
+    if (cliffRock.length) { if (!cliffEarth.length) cliffEarth.push(new THREE.PlaneGeometry(0, 0)); const rt = (look.rock || look.side)(), m = new THREE.Mesh(mergeGeometries(cliffRock), mat(rt, { color: new THREE.Color(look.snow ? 0x9a9ea8 : look.rockTint || 0x9c968c).multiplyScalar(1.1), vertexColors: true, flatShading: true, emissive: 0x1e1a16 }));
+      m.receiveShadow = true; m.castShadow = true; g.add(m);
+      const soil = look.snow ? 0xf0f2f8 : ['desert', 'water'].includes(b.environment) ? 0xc8a878 : b.environment === 'volcanic' ? 0x3a302c : b.environment === 'wasteland' ? 0x6a5a48 : 0x5a4230;
+      const e = new THREE.Mesh(mergeGeometries(cliffEarth), mat(look.ground(), { color: new THREE.Color(soil).multiplyScalar(look.snow ? 1 : .8) })); e.receiveShadow = true; g.add(e); }
     // water: one sheet over the wet cells, a little under the ground; lava glows
     const wet = b.cells.filter((c) => c.terrain === 'water' && !c.outside), isWet = (x, y) => C(x, y)?.terrain === 'water' && !C(x, y)?.outside;
     if (wet.length) { const wm = look.lava
@@ -675,17 +685,27 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         desert: ['column', 'bones', 'cart'], snow: ['woodpile', 'brazier'], water: ['cart', 'barrel', 'crate_sacks'], wasteland: ['cart', 'rubble', 'barrel'], ruins: ['statue', 'column'] }[town || D ? '' : b.environment];
       if (LANDMARK) for (const [x, k] of [[-.75, 1], [W - .25, 2]]) { const y = Math.min(H - 1, Math.floor(hash(k, W, 77) * Math.max(1, H - 2)) + 1), name = LANDMARK[Math.floor(hash(k, H, 78) * LANDMARK.length)];
         const o = build(name, Math.floor(hash(x, y, 79) * 9)); if (!o) continue; dress(o); o.rotation.y = hash(x, y, 80) * 6.28; const p = stand(o, { x, y, height: 0, terrain: 'plains' }, .85); fireLight(p, o); } }
-    // ---------- cover marks: a small pip in the far corner of each covering square (in the near one a wall in front had them on its top) (one for light, two for heavy), drawn
+    // ---------- cover marks: a small shield in the far corner of each covering square (in the near one a wall in front had them on its top), half filled for light
+    // cover and whole for heavy (user, 2026-12-20: a pair of dots read as a creature's eyes), drawn
     // over everything so a prop of any kind reads as the cover it is
     { const pipM = new THREE.MeshBasicMaterial({ color: 0xfff6e0, transparent: true, opacity: .95, depthTest: false }), rimM = new THREE.MeshBasicMaterial({ color: 0x14100c, transparent: true, opacity: .7, depthTest: false });
+      const halfM = new THREE.MeshBasicMaterial({ color: 0x5a5448, transparent: true, opacity: .9, depthTest: false }), halves = [];
+      // a heater shield: a flat top, straight sides, curving to a point; `side` -1 or 1 keeps only that half
+      const shield = (k, side = 0) => { const sh = new THREE.Shape(), L = side > 0 ? 0 : -.62 * k, R = side < 0 ? 0 : .62 * k;
+        sh.moveTo(L, .72 * k); sh.lineTo(R, .72 * k);
+        if (side >= 0) { sh.lineTo(R, .08 * k); sh.quadraticCurveTo(R, -.45 * k, 0, -.8 * k); } else sh.lineTo(0, -.8 * k);
+        if (side <= 0) { sh.quadraticCurveTo(-.62 * k, -.45 * k, -.62 * k, .08 * k); sh.lineTo(L, .72 * k); } else sh.lineTo(0, .72 * k);
+        return new THREE.ShapeGeometry(sh, 6); };
+      const markRim = shield(.18), markFull = shield(.14), markLeft = shield(.14, -1), markRight = shield(.14, 1);
       const pipG = new THREE.CircleGeometry(.066, 4), plate = (w, h, q) => { const sh = new THREE.Shape(); sh.moveTo(-w + q, -h); sh.lineTo(w - q, -h); sh.quadraticCurveTo(w, -h, w, -h + q); sh.lineTo(w, h - q); sh.quadraticCurveTo(w, h, w - q, h); sh.lineTo(-w + q, h); sh.quadraticCurveTo(-w, h, -w, h - q); sh.lineTo(-w, -h + q); sh.quadraticCurveTo(-w, -h, -w + q, -h); return new THREE.ShapeGeometry(sh, 4); };
       const plates = [null, plate(.1, .1, .05), plate(.18, .1, .05)], pips = [], rims = [], ghosts = [];
       for (const c of b.cells) { if (c.outside || c.solid) continue; const n = c.terrain === 'forest' ? 1 : c.terrain === 'ruin' ? 2 : 0; if (!n) continue;
-        const px = cx(c.x) - .36, y = cy(c.y) + .36, z = top(c) + .03; rims.push(plates[n].clone().translate(px + (n - 1) * .08, y, z));
-        for (let i = 0; i < n; i++) pips.push(pipG.clone().translate(px + i * .16, y, z + .001));
+        const px = cx(c.x) - .35, y = cy(c.y) + .33, z = top(c) + .03; rims.push(markRim.clone().translate(px, y, z));
+        if (n === 2) pips.push(markFull.clone().translate(px, y, z + .001)); else { pips.push(markLeft.clone().translate(px, y, z + .001)); halves.push(markRight.clone().translate(px, y, z + .001)); }
         const f = C(c.x, c.y + 1), fm = f && offMap(f); if (fm && (town ? f.solid : isWall(f)) && top(f) >= top(c)) for (const [dx, dy, w, h] of [[0, .48, .98, .025], [0, -.48, .98, .025], [.48, 0, .025, .98], [-.48, 0, .025, .98]]) ghosts.push(new THREE.PlaneGeometry(w, h).translate(cx(c.x) + dx, cy(c.y) + dy, z)); }
       if (ghosts.length) { const gm = new THREE.Mesh(mergeGeometries(ghosts), new THREE.MeshBasicMaterial({ color: 0xf4ecd8, transparent: true, opacity: .38, depthTest: false })); gm.renderOrder = 4; g.add(gm); }   // a covering square a wall stands in front of: its outline shows through
-      if (pips.length) { const rm = new THREE.Mesh(mergeGeometries(rims), rimM), pm = new THREE.Mesh(mergeGeometries(pips), pipM); rm.renderOrder = 5; pm.renderOrder = 6; g.add(rm); g.add(pm); } }
+      if (pips.length) { const rm = new THREE.Mesh(mergeGeometries(rims), rimM), pm = new THREE.Mesh(mergeGeometries(pips), pipM); rm.renderOrder = 5; pm.renderOrder = 6; g.add(rm); g.add(pm);
+        if (halves.length) { const hm = new THREE.Mesh(mergeGeometries(halves), halfM); hm.renderOrder = 6; g.add(hm); } } }
     // ---------- a mansion's rug down the middle of the floor, so a hall is a room and not a plank field
     if (RM?.rug) { for (const [w2, h2, z, color] of [[W * .5 + .16, H * .4 + .16, .006, RM.edge], [W * .5, H * .4, .008, new THREE.Color(RM.rug).lerp(new THREE.Color(0x6a625a), .45).getHex()]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w2, h2), new THREE.MeshStandardMaterial({ color, roughness: 1, depthWrite: false })); m.position.z = z; m.renderOrder = z * 100; m.receiveShadow = true; g.add(m); } }
     if (b.environment === 'mansion' && !D && !RM) { const rt = tex('m/cloth_red'), rg = new THREE.PlaneGeometry(W * .5, H * .4), ruv = rg.attributes.uv; for (let k = 0; k < ruv.count; k++) ruv.setXY(k, ruv.getX(k) * Math.max(1, W * .4), ruv.getY(k) * Math.max(1, H * .3));   // repeats by its UVs: a clone of a texture still loading warns

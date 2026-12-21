@@ -144,12 +144,13 @@ for (const spec of ENVS) {
         weatherEffects: false,
       });
       await page.addInitScript(
-        ({ id, version }) => {
+        ({ id, version, cliffs }) => {
           localStorage.setItem("marinara-active-chat-id", id);
           localStorage.setItem("marinara:whats-new:seen-version", version);
           localStorage.setItem("marinara.overworld3d", "1");
+          if (cliffs) localStorage.setItem("marinara.board3d.cliffs", "1");
         },
-        { id: chatId, version },
+        { id: chatId, version, cliffs: process.env.BOARD3D_CLIFFS === "1" },
       );
       await page.goto("/");
       const battle = page.locator('[data-component="TacticalCombatUI"]');
