@@ -535,7 +535,11 @@ const GLB = {};
 export const GLB_NAMES = ['barrel', 'chest', 'tree_1', 'tree_2', 'tree_3', 'sarcophagus', 'crate_sacks', 'stool', 'cot', 'weapon_rack', 'candelabra', 'brazier', 'fireplace', 'wardrobe', 'shelf', 'column', 'altar', 'portcullis', 'pew', 'well', 'statue',
   'meatcase', 'meatrail', 'serverrack', 'ripperchair', 'medpod', 'shelving', 'palletrack', 'forklift', 'keyrack', 'trolley', 'wcstall',
   'kit_chair', 'kit_desk', 'kit_bed', 'kit_kingbed', 'kit_washstand', 'kit_settle', 'kit_cupboard', 'kit_closestool', 'kit_counter', 'kit_wardrobe', 'kit_dresser', 'kit_worktop', 'kit_stove',
-  'kit_bathtub', 'kit_shower', 'kit_privy', 'kit_capsule', 'kit_bunk', 'kit_forge', 'kit_lathe', 'kit_oven', 'kit_sideboard', 'kit_shelf', 'kit_pew', 'kit_loom'];
+  'kit_bathtub', 'kit_shower', 'kit_privy', 'kit_capsule', 'kit_bunk', 'kit_forge', 'kit_lathe', 'kit_oven', 'kit_sideboard', 'kit_shelf', 'kit_pew', 'kit_loom',
+  'kit_rack', 'kit_sickbed', 'kit_chest', 'kit_sbench', 'kit_wheel', 'kit_mortar', 'kit_laver', 'kit_saunabench',
+  'kit_eastern_bed', 'kit_eastern_settle', 'kit_eastern_cupboard', 'kit_eastern_medchest',
+  'kit_crate', 'kit_stillage', 'kit_eastern_chair', 'kit_stall', 'kit_table', 'kit_form',
+  'kit_eastern_counter', 'kit_hightable', 'kit_eastern_cradle', 'kit_board', 'kit_bikerack', 'kit_cradle'];
 // The artifact viewer's sandbox refuses fetch() of data: URLs, so the embedded buffer is decoded here and the model is
 // handed to the loader as a binary .glb in memory: nothing but the .json file itself is fetched
 function toGLB(json) { const b64 = json.buffers[0].uri.split(',')[1], bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));

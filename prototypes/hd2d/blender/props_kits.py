@@ -894,14 +894,438 @@ def kit_pew():
     box('rear book ledge',(1.67,.035,.12),(0,.75,-.31),'kit_timber',.006)
     box('book ledge lip',(1.67,.055,.018),(0,.77,-.361),'kit_timber',.004)
 
+# Batch 4: remaining high-blockiness audit candidates, including period furniture.
+def kit_rack():
+    # Three separate pressed-steel lockers, with recessed doors and louvres.
+    for x in (-.59,0,.59):
+        box('locker plinth',(.55,.07,.46),(x,.035,0),'kit_unit')
+        box('locker shell',(.57,1.78,.49),(x,.96,0),'kit_body',.018)
+        box('door recess',(.512,1.69,.012),(x,.96,.250),'kit_unit',.004)
+        box('inset steel door',(.488,1.66,.024),(x,.96,.266),'kit_body',.012)
+        for y in (.30,.36,.42,1.42,1.48):
+            box('louvre opening',(.34,.019,.007),(x,y,.281),'kit_unit',.002)
+            box('louvre lip',(.34,.012,.014),(x,y+.013,.285),'kit_frame',.003)
+        box('label holder',(.24,.055,.012),(x,1.62,.284),'kit_frame',.003)
+        box('locker label',(.20,.033,.005),(x,1.62,.292),'kit_blue' if x else 'kit_orange',.002)
+        pull(x+.16,.95,.283,.055)
+        rod('key barrel',(x+.16,.86,.28),(x+.16,.86,.294),.016,'kit_unit',8)
+        for y in (.27,1.54):box('door hinge',(.025,.08,.03),(x-.24,y,.279),'kit_frame',.004)
+
+
+def kit_chest():
+    feet(1.36,.43,.07)
+    box('trunk body',(1.6,.37,.55),(0,.24,0),'kit_body',.025)
+    box('lid gasket',(1.61,.018,.56),(0,.432,0),'kit_unit',.004)
+    box('overlapping lid',(1.64,.06,.58),(0,.468,0),'kit_body',.018)
+    for x in (-.55,.55):
+        box('lid strap',(.045,.012,.58),(x,.503,0),'kit_frame',.003)
+        box('strap front',(.045,.28,.012),(x,.32,.282),'kit_frame',.003)
+        box('latch plate',(.08,.10,.022),(x,.407,.299),'kit_frame',.006)
+        box('latch tongue',(.029,.066,.014),(x,.407,.316),'kit_unit',.003)
+        box('rear hinge',(.13,.045,.027),(x,.447,-.294),'kit_frame',.005)
+    pull(0,.27,.282,.28)
+    for sx in (-1,1):
+        path('side carrying handle',[(sx*.806,.30,-.10),(sx*.845,.30,-.10),(sx*.845,.30,.10),(sx*.806,.30,.10)],.014)
+        for z in (-.25,.25):box('corner shoe',(.065,.065,.055),(sx*.785,.10,z),'kit_frame',.006)
+
+
+def kit_sickbed():
+    first = len(OBJECTS)
+    # Hospital bed, not the salvage camp cot. Open rails, four castors, IV and monitor.
+    for x in (-.25,.25):
+        for z in (-.70,.70):
+            wheel(x,.065,z,.06,.034)
+            rod('castor fork',(x,.10,z),(x,.43,z),.022)
+        rod('mattress frame',(x,.46,-.80),(x,.46,.80),.024)
+        path('safety rail',[(x*1.18,.47,-.5),(x*1.18,.85,-.5),(x*1.18,.85,.32),(x*1.18,.47,.32)],.018)
+        for z in (-.32,.12):rod('rail upright',(x*1.18,.52,z),(x*1.18,.85,z),.012)
+    box('articulated mattress deck',(.59,.055,1.65),(0,.48,0),'kit_frame')
+    cushion('hospital mattress',(.58,.14,1.60),(0,.58,0),'linen',.05)
+    cushion('folded blanket',(.59,.06,.83),(0,.68,.36),'kit_fabric',.026)
+    cushion('blanket fold',(.59,.04,.14),(0,.72,.01),'kit_fabric',.018)
+    cushion('pillow',(.40,.09,.26),(0,.69,-.57),'linen',.038)
+    for z in (-.80,.80):
+        for x in (-.28,.28):rod('endboard post',(x,.35,z),(x,.94 if z<0 else .70,z),.022)
+        cushion('endboard',(.55,.26,.045),(0,.81 if z<0 else .57,z),'kit_body',.018)
+        box('endboard hand slot',(.26,.038,.049),(0,.88 if z<0 else .64,z),'kit_unit',.012)
+    for x in (-.47,.47):
+        rod('equipment stand',(x,.035,-.68),(x,1.53,-.68),.012)
+        for a in range(4):
+            dx=.10*math.cos(a*math.pi/2);dz=.10*math.sin(a*math.pi/2)
+            rod('stand foot',(x,.07,-.68),(x+dx,.02,-.68+dz),.012)
+    box('monitor bezel',(.30,.22,.055),(-.47,1.29,-.68),'kit_unit',.014)
+    box('monitor glass',(.264,.183,.008),(-.47,1.29,-.648),'kit_screen',.003)
+    path('pulse trace',[(-.58,1.28,-.642),(-.54,1.28,-.642),(-.52,1.32,-.642),(-.50,1.24,-.642),(-.48,1.28,-.642),(-.36,1.28,-.642)],.003,'kit_green')
+    path('IV hook',[(.47,1.50,-.68),(.47,1.59,-.68),(.54,1.59,-.68),(.54,1.54,-.68)],.008)
+    cushion('IV bag',(.12,.18,.035),(.54,1.42,-.68),'kit_glass',.012)
+    path('IV tubing',[(.54,1.32,-.68),(.55,1.10,-.66),(.48,.87,-.34),(.29,.76,-.2)],.004,'kit_white')
+
+
+    for o in OBJECTS[first:]:
+        slot = o.data.materials[0].name
+        o.data.materials[0] = material({'iron_dark': 'kit_unit', 'steel': 'kit_frame', 'linen': 'kit_white', 'kit_body': 'kit_frame', 'kit_screen': 'kit_unit'}.get(slot, slot))
+
+
+def kit_sbench():
+    # Public stone bench with a timber seat; stone piers leave legroom below.
+    for x in (-.70,.70):
+        box('stone pier',(.22,.40,.43),(x,.20,0),'kit_body',.025)
+        box('pier foot',(.29,.06,.47),(x,.03,0),'kit_body',.012)
+    for z in (-.19,-.063,.063,.19):
+        box('seat plank',(1.96,.07,.116),(0,.455,z),'kit_timber',.012)
+    for x in (-.70,.70):
+        for z in (-.19,.19):rod('seat bolt',(x,.489,z),(x,.492,z),.009,'kit_frame',8)
+
+
+def kit_wheel():
+    # Domestic sewing machine: an open throat between needle and right pillar.
+    box('sewing tabletop',(.80,.045,.45),(0,.72,0),'kit_timber',.012)
+    for x in (-.34,.34):
+        for z in (-.17,.17):rod('table leg',(x,0,z),(x,.70,z),.014)
+        rod('foot stretcher',(x,.15,-.17),(x,.15,.17),.012)
+    rod('table crossbar',(-.34,.16,-.15),(.34,.16,-.15),.012)
+    box('foot controller',(.12,.028,.12),(.08,.025,.03),'kit_unit',.009)
+    path('power lead',[(.11,.03,.01),(.26,.03,-.10),(.29,.65,-.15),(.16,.76,-.08)],.004,'kit_unit')
+    cushion('machine bed',(.42,.032,.18),(0,.758,0),'kit_white',.014)
+    cushion('motor pillar',(.10,.20,.15),(.15,.865,0),'kit_white',.034)
+    cushion('overhanging arm',(.35,.07,.14),(.025,.978,0),'kit_white',.028)
+    cushion('needle head',(.078,.13,.12),(-.12,.923,0),'kit_white',.025)
+    rod('needle bar',(-.12,.776,.008),(-.12,.867,.008),.004,'kit_frame',8)
+    box('presser foot',(.04,.007,.035),(-.12,.783,.02),'kit_frame',.001)
+    box('needle plate',(.11,.004,.105),(-.10,.777,0),'kit_frame',.002)
+    rod('handwheel',(.19,.925,0),(.225,.925,0),.046,'kit_unit',16)
+    rod('wheel center',(.224,.925,0),(.228,.925,0),.023,'kit_frame',12)
+    rod('thread spindle',(.12,.998,0),(.12,1.03,0),.004,'kit_frame',8)
+    rod('thread spool',(.12,1.002,0),(.12,1.026,0),.015,'kit_fabric',10)
+    path('top thread',[(.12,1.026,0),(-.09,1.016,.03),(-.13,.92,.061),(-.12,.80,.01)],.0018,'linen')
+    rod('stitch selector',(.14,.86,.072),(.14,.86,.081),.020,'kit_frame',12)
+
+
+def kit_mortar():
+    box('cabinet plinth',(.80,.08,.44),(0,.04,0),'kit_unit')
+    box('dispensary carcass',(.86,.74,.50),(0,.45,0),'kit_body')
+    for x in (-.275,0,.275):
+        for y,h in ((.25,.34),(.56,.23),(.73,.08)):
+            box('drawer front',(.255,h,.025),(x,y,.263),'kit_body',.008)
+            pull(x,y+h*.2,.280,.15)
+    box('chemical resistant top',(.90,.05,.55),(0,.845,0),'kit_unit',.012)
+    for x,mat in ((-.31,'kit_goods2'),(-.20,'kit_goods2'),(-.09,'kit_goods2')):
+        lathe('reagent flask',[(0,0),(.045,0),(.055,.015),(.055,.07),(.022,.115),(.022,.18),(.016,.18),(.016,.115),(.045,.06),(0,.012)],(x,.87,-.12),'kit_glass',segments=12)
+        rod('reagent',(x,.884,-.12),(x,.916,-.12),.044,mat,12)
+        rod('flask stopper',(x,1.041,-.12),(x,1.058,-.12),.024,'kit_unit',10)
+    box('digital balance',(.17,.04,.15),(-.04,.895,.12),'kit_white',.009)
+    rod('weighing pan',(-.04,.916,.12),(-.04,.923,.12),.058,'kit_frame',16)
+    box('balance readout',(.06,.012,.007),(-.04,.895,.199),'kit_unit',.002)
+    cushion('microscope foot',(.17,.035,.19),(.27,.889,0),'kit_unit',.012)
+    path('microscope curved arm',[(.30,.90,-.06),(.34,.97,-.065),(.34,1.08,-.05),(.28,1.14,0)],.025,'kit_unit')
+    box('specimen stage',(.12,.017,.10),(.25,1.001,.018),'kit_unit',.003)
+    box('slide',(.07,.005,.022),(.25,1.013,.026),'kit_frame',.001)
+    rod('objective',(.25,1.026,.02),(.27,1.09,.008),.014,'kit_frame',10)
+    rod('eyepiece',(.28,1.11,0),(.25,1.19,-.025),.021,'kit_unit',12)
+    rod('focus knob',(.32,1.04,-.05),(.38,1.04,-.05),.024,'kit_frame',12)
+
+
+def kit_laver():
+    # Open steel basin, sloped inner walls and a drain. No cap at rim height.
+    for x in (-.83,.83):
+        for z in (-.16,.16):rod('trough leg',(x,0,z),(x,.69,z),.022)
+        rod('leg brace',(x,.22,-.16),(x,.22,.16),.016)
+    rod('long brace',(-.83,.25,-.16),(.83,.25,-.16),.016)
+    box('basin floor',(1.81,.026,.365),(0,.69,0),'kit_frame',.012)
+    for z in (-.197,.197):box('basin wall',(1.84,.20,.027),(0,.79,z),'kit_frame',.012,tilt=.20 if z<0 else -.20)
+    for x in (-.905,.905):box('basin end',(.03,.20,.40),(x,.79,0),'kit_frame',.012)
+    for z in (-.22,.22):rod('rolled long rim',(-.91,.89,z),(.91,.89,z),.013)
+    for x in (-.915,.915):rod('rolled end rim',(x,.89,-.22),(x,.89,.22),.013)
+    rod('drain',(0,.704,0),(0,.707,0),.036,'kit_unit',16)
+    for x in (-.46,.46):
+        path('curved spout',[(x,.88,-.19),(x,1.11,-.19),(x,1.16,-.17),(x,1.16,-.10),(x,1.12,-.08)],.013)
+        rod('tap valve',(x,.94,-.19),(x,.98,-.19),.022,'kit_frame',12)
+        rod('tap crossbar',(x-.04,.99,-.19),(x+.04,.99,-.19),.008,'kit_frame',8)
+
+
+def kit_saunabench():
+    # Two open slatted tiers and a guarded heater with irregular stones.
+    for y,z in ((.45,.18),(.90,-.24)):
+        width, center = (1.42, -.25) if y < .5 else (1.92, 0)
+        for x in (center-width/2+.08, center+width/2-.08):
+            for zz in (z-.16,z+.16):box('tier leg',(.05,y-.03,.05),(x,(y-.03)/2,zz),'kit_timber',.006)
+            box('seat bearer',(.06,.07,.40),(x,y-.07,z),'kit_timber',.005)
+        for i in range(5):box('sauna slat',(width,.06,.074),(center,y,z-.16+i*.08),'kit_timber',.008)
+        for yy in (y-.16,y-.29):box('front apron slat',(width,.075,.025),(center,yy,z+.17),'kit_timber',.005)
+    box('heater shell',(.32,.43,.32),(.72,.245,.38),'kit_unit',.018)
+    for x in (.54,.90):
+        for z in (.20,.56):box('heater guard post',(.025,.51,.025),(x,.255,z),'kit_timber',.004)
+    for y in (.22,.43):
+        box('heater guard front',(.38,.035,.025),(.72,y,.56),'kit_timber',.004)
+        for x in (.54,.90):box('heater guard side',(.025,.035,.36),(x,y,.38),'kit_timber',.004)
+    # Explicit latitude rings give the stones stable face order on each export.
+    profile = [(.053*math.cos(-math.pi/2+j*math.pi/8), .037*math.sin(-math.pi/2+j*math.pi/8)) for j in range(9)]
+    for i in range(8):
+        lathe('sauna stone',profile,(.62+(i%3)*.09,.485+(i//5)*.025,.29+(i//3)*.085),'kit_body',1,.047/.053,12)
+    for i in range(5):box('heater vent',(.23,.013,.008),(.72,.13+i*.045,.544),'kit_frame',.002)
+
+
+def kit_eastern_bed():
+    # Tatami and futon on the floor, not a western bedframe.
+    box('woven sleeping mat',(.96,.045,1.72),(0,.0225,0),'kit_goods0',.005)
+    for x in (-.46,.46):box('mat cloth border',(.04,.004,1.72),(x,.047,0),'kit_timber',.001)
+    for i in range(36):box('mat weave',(.86,.002,.009),(0,.047,-.83+i*.047),'kit_goods1',0)
+    cushion('floor mattress',(.89,.10,1.40),(0,.11,.02),'linen',.043)
+    cushion('futon quilt',(.85,.055,.90),(0,.183,.24),'kit_fabric',.023)
+    cushion('turned quilt edge',(.85,.032,.14),(0,.215,-.14),'kit_fabric',.014)
+    cushion('small pillow',(.47,.07,.25),(0,.191,-.48),'linen',.029)
+    for x in (-.28,0,.28):
+        for z in (.03,.30,.57):box('quilt tie',(.012,.003,.012),(x,.212,z),'kit_seam',0)
+
+
+def kit_eastern_settle():
+    # Luohan couch: waisted daybed, open rail panels, loose cushions and tea table.
+    for x in (-.85,.85):
+        for z in (-.29,.29):
+            box('square couch foot',(.09,.30,.09),(x,.15,z),'kit_timber',.01)
+            box('foot return',(.13,.06,.11),(x,.03,z),'kit_timber',.008)
+    box('waisted apron',(1.79,.13,.63),(0,.30,0),'kit_timber',.012)
+    box('seat frame',(1.88,.07,.70),(0,.40,0),'kit_timber',.014)
+    for x in (-.46,.46):cushion('silk seat cushion',(.85,.065,.59),(x,.465,.015),'kit_fabric',.028)
+    for x in (-.91,.91):
+        for z in (-.32,.32):box('rail post',(.045,.39,.045),(x,.60,z),'kit_timber',.008)
+        box('side top rail',(.06,.055,.70),(x,.76,0),'kit_timber',.009)
+        box('side lower rail',(.035,.035,.64),(x,.54,0),'kit_timber',.004)
+        for z in (-.20,0,.20):box('side lattice',(.025,.19,.025),(x,.64,z),'kit_timber',.004)
+    for y in (.55,.79):box('back rail',(1.88,.055,.05),(0,y,-.32),'kit_timber',.008)
+    for x in (-.60,-.30,0,.30,.60):
+        box('back lattice stile',(.028,.21,.035),(x,.67,-.32),'kit_timber',.003)
+        box('back lattice return',(.16,.025,.035),(x+.065,.69,-.32),'kit_timber',.003)
+    for x in (-.15,.15):
+        for z in (-.10,.10):box('tea table leg',(.03,.105,.03),(x,.545,z),'kit_body',.004)
+    box('tea table top',(.40,.035,.30),(0,.605,0),'kit_body',.008)
+    lathe('tea bowl',[(0,0),(.025,0),(.04,.035),(.035,.038),(.028,.008),(0,.008)],(.07,.624,0),'kit_goods2',segments=12)
+
+
+def kit_eastern_cupboard():
+    # Round-corner cabinet with projecting cap, recessed panels and split brass plate.
+    for x in (-.71,.71):
+        for z in (-.22,.22):box('cabinet leg',(.075,.18,.075),(x,.09,z),'kit_timber',.014)
+    cushion('round corner carcass',(1.64,1.48,.56),(0,.94,0),'kit_body',.065)
+    box('door shadow',(1.49,1.36,.012),(0,.95,.286),'kit_timber',.005)
+    for x in (-.375,.375):
+        box('floating door panel',(.65,1.24,.025),(x,.95,.302),'kit_body',.015)
+        for xx in (x-.343,x+.343):box('door stile',(.035,1.37,.040),(xx,.95,.319),'kit_body',.007)
+        for y in (.28,1.62):box('door rail',(.72,.035,.040),(x,y,.319),'kit_body',.007)
+    cushion('overhanging cap',(1.72,.075,.60),(0,1.765,0),'kit_timber',.025)
+    box('lower apron',(1.50,.085,.55),(0,.19,0),'kit_body',.012)
+    for x in (-.055,.055):
+        box('brass lock plate',(.10,.23,.012),(x,1.03,.348),'kit_trim',.016)
+        ring('pendant pull',(x,1.025,.370),.026,.005,'kit_trim','xy')
+    for x in (-.73,.73):
+        for y in (.42,1.48):box('brass hinge',(.10,.04,.012),(x,y,.346),'kit_trim',.004)
+
+
+def kit_eastern_medchest():
+    # Apothecary drawers sit inside a frame, with finger pulls and label pockets.
+    box('cabinet base',(1.88,.10,.46),(0,.05,0),'kit_timber',.016)
+    box('cabinet back',(1.80,1.74,.03),(0,.94,-.205),'kit_timber',.005)
+    for x in (-.91,.91):box('cabinet side',(.06,1.80,.45),(x,.99,0),'kit_timber',.009)
+    for r in range(8):
+        y=.22+r*.205
+        box('drawer shelf',(1.80,.018,.42),(0,y-.09,0),'kit_timber',.003)
+        for c in range(8):
+            x=-.7875+c*.225
+            box('drawer box',(.211,.184,.38),(x,y,.005),'kit_body',.006)
+            box('raised drawer lip',(.198,.170,.018),(x,y,.207),'kit_body',.004)
+            box('label pocket',(.095,.038,.006),(x,y+.038,.220),'kit_trim',.001)
+            box('paper label',(.083,.027,.004),(x,y+.038,.225),'linen',.001)
+            pull(x,y-.035,.221,.055,'kit_trim')
+    box('cabinet cornice',(1.90,.065,.49),(0,1.90,0),'kit_timber',.014)
+    for i,x in enumerate((-.65,-.22,.22,.65)):
+        lathe('medicine jar',[(0,0),(.06,0),(.078,.025),(.075,.135),(.052,.16),(.052,.18),(0,.18)],(x,1.935,0),['kit_goods2','linen','kit_body','kit_goods2'][i],segments=12)
+        rod('jar lid',(x,2.115,0),(x,2.13,0),.058,'kit_trim',12)
+
+
+BATCH4 = {f.__name__: f for f in (kit_rack,kit_sickbed,kit_chest,kit_sbench,kit_wheel,kit_mortar,kit_laver,kit_saunabench,kit_eastern_bed,kit_eastern_settle,kit_eastern_cupboard,kit_eastern_medchest)}
+
 BATCH3 = {f.__name__: f for f in (kit_bathtub,kit_shower,kit_privy,kit_capsule,kit_bunk,kit_forge,kit_lathe,kit_oven,kit_sideboard,kit_shelf,kit_pew,kit_loom)}
 
 BATCH2 = {f.__name__: f for f in (kit_chair,kit_desk,kit_bed,kit_kingbed,kit_washstand,kit_settle,kit_cupboard,kit_closestool,kit_counter,kit_wardrobe,kit_dresser,kit_worktop,kit_stove)}
+
+# Batch 5: storage, shared tables and the remaining eastern furniture.
+def kit_crate():
+    for pos,size in [((0,.2,0),(.55,.4,.45)),((.04,.56,-.02),(.42,.32,.36))]:
+        parcel(pos,size)
+        x,y,z=pos; w,h,d=size
+        for s in (-1,1):
+            box('fold seam',(w*.42,.004,.005),(x+s*w*.26,y+h/2+.002,z),'kit_unit',0)
+            box('tape return',(.032,h*.25,.005),(x,y+h*.375,z+s*d/2),'rope',0)
+        # Recessed hand grip, with a folded cardboard lip.
+        box('carry slot',(.12,.025,.006),(x+w/2+.002,y+h*.18,z),'kit_unit',.005).rotation_euler.z=math.pi/2
+
+
+def kit_stillage():
+    for x in (-.88,.88):
+        for z in (-.3,.3):
+            box('angle upright',(.045,1.6,.045),(x,.8,z),'kit_frame',.007)
+            box('rack shoe',(.11,.035,.12),(x,.0175,z),'kit_frame')
+            for y in [.3,.65,1,1.35]:box('adjustment slot',(.012,.025,.003),(x,y,z+.024),'kit_unit',.002)
+    for y in [.1,.58,1.06,1.54]:
+        box('folded shelf',(1.8,.025,.62),(0,y,0),'kit_frame',.006)
+        for z in (-.3,.3):box('shelf stiffener',(1.78,.045,.018),(0,y-.025,z),'kit_frame',.005)
+    for a,b in [((-.86,.15,-.3),(.86,1.5,-.3)),((.86,.15,-.3),(-.86,1.5,-.3))]:rod('rear diagonal',a,b,.012,'kit_frame',6)
+    for row in range(3):
+        for col in range(3):
+            if (row,col)==(1,1):continue
+            parcel((-.58+col*.58,.255+row*.48,-.025),(.40 if col==0 else .32,.28,.39),'kit_goods0')
+
+
+def kit_eastern_chair():
+    box('seat frame',(.46,.055,.42),(0,.46,0),'kit_timber',.014)
+    box('woven seat insert',(.37,.012,.33),(0,.493,0),'linen',.005)
+    for x in (-.2,.2):
+        for z in (-.18,.18):
+            rod('splayed leg',(x*1.05,.02,z*1.08),(x,.45,z),.023,'kit_timber',8)
+        path('back upright',[(x,.46,-.18),(x,.73,-.205),(x,.99,-.19)],.022,'kit_timber')
+        path('shaped arm',[(x,.69,.19),(x,.71,.07),(x,.73,-.12),(x,.75,-.19)],.022,'kit_timber')
+        rod('arm support',(x,.48,.14),(x,.69,.14),.014,'kit_timber',8)
+        rod('side stretcher',(x,.18,-.18),(x,.18,.18),.015,'kit_timber',8)
+    path('yoke crest',[(-.28,.97,-.18),(-.23,.995,-.19),(-.12,.98,-.205),(0,.97,-.21),(.12,.98,-.205),(.23,.995,-.19),(.28,.97,-.18)],.026,'kit_timber')
+    path('curved back splat',[(0,.49,-.18),(0,.66,-.23),(0,.83,-.23),(0,.96,-.21)],.035,'kit_timber')
+    rod('front stretcher',(-.2,.16,.18),(.2,.16,.18),.017,'kit_timber',8)
+
+
+def kit_stall():
+    # Reading rail only; kits.js retains its variable-length row of batch-2 chairs.
+    for x in (-.9,0,.9):
+        box('reading rail post',(.065,.8,.065),(x,.4,0),'kit_timber',.01)
+        box('post foot',(.14,.04,.24),(x,.02,-.045),'kit_timber')
+    for y in (.16,.65):box('panel rail',(1.8,.065,.045),(0,y,0),'kit_timber')
+    for x in (-.45,.45):
+        box('recessed panel',(.79,.42,.02),(x,.4,0),'kit_timber',.006)
+        for dx in (-.35,.35):box('panel stile',(.035,.43,.025),(x+dx,.4,.022),'kit_timber',.004)
+    box('sloped book rest',(1.92,.04,.3),(0,.82,-.08),'kit_timber',.014,tilt=-.2)
+    box('book stop',(1.87,.025,.025),(0,.802,.063),'kit_timber',.005)
+
+
+def kit_table():
+    box('bevel table top',(1.8,.05,.7),(0,.74,0),'kit_timber',.02)
+    for z in (-.29,.29):box('apron',(1.58,.09,.035),(0,.675,z),'kit_timber',.009)
+    for x in (-.82,.82):
+        box('end apron',(.035,.09,.58),(x,.675,0),'kit_timber',.009)
+        for z in (-.27,.27):
+            rod('taper leg',(x,.018,z),(x,.71,z),.029,'kit_frame',8)
+            box('foot glide',(.05,.025,.05),(x,.0125,z),'kit_unit',.006)
+
+
+def kit_form():
+    for z in (-.15,-.05,.05,.15):box('seat slat',(1.72,.05,.087),(0,.44,z),'kit_timber',.012)
+    for x in (-.7,.7):
+        path('bent trestle',[(x,.02,-.15),(x,.37,-.11),(x,.4,0),(x,.37,.11),(x,.02,.15)],.028,'kit_frame')
+        for z in (-.15,.15):box('foot',(.09,.025,.08),(x,.0125,z),'kit_frame',.008)
+    rod('underseat stretcher',(-.7,.2,0),(.7,.2,0),.02,'kit_frame',8)
+
+
+def kit_eastern_counter():
+    for x in (-.88,.88):
+        for z in (-.22,.22):box('cabinet leg',(.075,.92,.075),(x,.46,z),'kit_timber',.018)
+    box('lower rail',(1.81,.08,.48),(0,.16,0),'kit_timber')
+    box('carcase',(1.76,.65,.43),(0,.53,0),'kit_timber',.012)
+    for x in (-.46,.46):
+        box('recessed front',(.8,.56,.025),(x,.54,.225),'kit_body',.012)
+        for dx in (-.4,.4):box('joinery stile',(.04,.62,.045),(x+dx,.54,.24),'kit_timber',.006)
+        for y in (.23,.85):box('joinery rail',(.84,.035,.045),(x,y,.24),'kit_timber',.006)
+        rod('brass door plate',(x,.57,.24),(x,.57,.25),.035,'kit_trim',12)
+        ring('drop pull',(x,.53,.265),.021,.006,'kit_trim')
+    box('lacquer counter top',(1.96,.06,.6),(0,.93,0),'kit_body',.018)
+    for z in (-.11,.11):box('abacus rail',(.44,.032,.025),(.5,.978,z),'kit_timber',.005)
+    for x in (.28,.72):box('abacus end',(.025,.032,.22),(x,.978,0),'kit_timber',.005)
+    box('abacus divider',(.42,.022,.016),(.5,.982,-.045),'kit_timber',.003)
+    for i in range(7):
+        x=.32+i*.06;rod('abacus wire',(x,.978,-.10),(x,.978,.10),.003,'kit_trim',6)
+        for z in [-.078,-.012,.018,.047,.076]:lathe('abacus bead',[(0,-.012),(.016,-.008),(.022,0),(.016,.008),(0,.012)],(x,.983,z),'kit_unit',1,.55,8)
+
+
+def kit_hightable():
+    # Bare conference table; papers, glasses and setting-specific screens stay live.
+    box('conference top',(2.82,.06,.9),(0,.76,0),'kit_timber',.025)
+    box('underside apron',(2.56,.065,.68),(0,.7,0),'kit_timber',.012)
+    for x in (-.9,.9):
+        box('pedestal foot',(.30,.05,.52),(x,.025,0),'kit_frame',.02)
+        box('tapered pedestal',(.14,.62,.27),(x,.36,0),'kit_frame',.024)
+        box('pedestal saddle',(.34,.05,.52),(x,.695,0),'kit_frame',.012)
+    box('cable channel',(1.8,.07,.1),(0,.6,0),'kit_unit',.012)
+
+
+def kit_eastern_cradle():
+    # Open slatted bassinet with two segmented, curved wooden rockers.
+    for x in (-.31,.31):
+        pts=[(x,.025+.48*z*z,z) for z in [-.25,-.20,-.12,0,.12,.20,.25]]
+        path('curved rocker',pts,.025,'kit_timber')
+        for z in (-.16,.16):rod('end support',(x,.055,z),(x*1.095,.51,z*1.2),.022,'kit_timber',8)
+    box('woven mattress',(.61,.06,.35),(0,.23,0),'linen',.022)
+    for z in (-.21,.21):
+        path('swept rim',[(-.35,.5,z),(-.29,.47,z),(-.16,.44,z),(0,.43,z),(.16,.44,z),(.29,.47,z),(.35,.5,z)],.023,'kit_goods0')
+        rod('bottom rail',(-.30,.2,z*.8),(.30,.2,z*.8),.018,'kit_goods0',8)
+        for i in range(11):
+            x=-.29+i*.058;rod('basket spindle',(x,.22,z*.8),(x,.435+.4*x*x,z),.008,'kit_goods0',6)
+    for x in (-.34,.34):
+        path('end bow',[(x,.50,-.21),(x,.52,-.16),(x,.55,0),(x,.52,.16),(x,.50,.21)],.022,'kit_timber')
+        for z in (-.12,0,.12):rod('end spindle',(x*.9,.22,z),(x,.54,z),.01,'kit_goods0',6)
+    box('folded quilt',(.29,.035,.32),(.13,.277,0),'kit_fabric',.014)
+
+
+def kit_board():
+    box('board backing',(1.88,1,.04),(0,.5,0),'kit_frame',.012)
+    box('writing surface',(1.78,.90,.012),(0,.5,.026),'kit_white',.005)
+    for x in (-.91,.91):box('edge extrusion',(.04,.96,.025),(x,.5,.031),'kit_frame',.008)
+    for y in (.02,.98):box('edge extrusion',(1.84,.04,.025),(0,y,.031),'kit_frame',.008)
+    tray(0,.035,.073,1.6,.085,'kit_frame')
+    for i in range(3):rod('marker barrel',(-.48+i*.13,.056,.073),(-.40+i*.13,.056,.073),.009,['kit_blue','kit_unit','kit_fob'][i],8)
+    box('eraser',(.14,.025,.055),(.42,.061,.073),'kit_unit',.007)
+
+
+def kit_bikerack():
+    box('floor stand',(.57,.035,1.35),(0,.0175,0),'kit_frame')
+    for x in (-.17,.17):
+        for z in (-.36,.36):
+            path('parking hoop',[(x-.045,.035,z-.10),(x-.045,.20,z),(x+.045,.20,z),(x+.045,.035,z+.10)],.012,'kit_frame')
+    for x,mat in [(-.17,'kit_blue'),(.17,'kit_fob')]:
+        rear=(x,.32,-.44);front=(x,.32,.44);crank=(x,.29,-.04);seat=(x,.65,-.16);head=(x,.63,.30)
+        for z in (-.44,.44):
+            ring('tire',(x,.32,z),.29,.023,'kit_unit','yz')
+            ring('wheel rim',(x,.32,z),.265,.009,'kit_frame','yz')
+            rod('hub',(x-.035,.32,z),(x+.035,.32,z),.023,'kit_frame',8)
+            for i in range(12):
+                a=i*math.tau/12;rod('spoke',(x,.32,z),(x,.32+.26*math.cos(a),z+.26*math.sin(a)),.0025,'kit_frame',6)
+        for a,b in [(rear,seat),(rear,crank),(crank,seat),(seat,head),(head,crank),(head,front)]:rod('diamond frame',a,b,.014,mat,8)
+        rod('seatpost',seat,(x,.72,-.18),.012,'kit_frame',8)
+        box('saddle',(.095,.035,.16),(x,.73,-.19),'kit_unit',.016)
+        path('handlebar',[(x-.13,.78,.35),(x-.13,.76,.31),(x,.75,.31),(x+.13,.76,.31),(x+.13,.78,.35)],.012,'kit_frame')
+        rod('stem',head,(x,.75,.31),.012,'kit_frame',8)
+        ring('chainwheel', (x+.023,.29,-.04),.065,.008,'kit_frame','yz')
+        path('chain',[(x+.026,.29,-.43),(x+.026,.355,-.04),(x+.026,.225,-.04),(x+.026,.29,-.43)],.005,'kit_unit')
+        rod('pedal axle',(x-.06,.29,-.04),(x+.06,.29,-.04),.009,'kit_frame',8)
+        for s in (-1,1):box('pedal',(.05,.02,.065),(x+s*.07,.29,-.04),'kit_unit',.004)
+
+
+def kit_cradle():
+    box('cot mattress deck',(.7,.06,.5),(0,.45,0),'kit_timber',.018)
+    box('cot mattress',(.61,.10,.42),(0,.53,0),'linen',.03)
+    for x in (-.33,.33):
+        for z in (-.23,.23):rod('rounded corner post',(x,.0,z),(x,.85,z),.023,'kit_timber',10)
+        for y in (.6,.82):rod('end rail',(x,y,-.23),(x,y,.23),.022,'kit_timber',10)
+        for z in (-.12,0,.12):rod('end spindle',(x,.58,z),(x,.81,z),.009,'kit_timber',8)
+    for z in (-.23,.23):
+        rod('top safety rail',(-.33,.83,z),(.33,.83,z),.022,'kit_timber',10)
+        for i in range(7):rod('side spindle',(-.28+i*.093,.49,z),(-.28+i*.093,.82,z),.009,'kit_timber',8)
+    box('folded blanket',(.26,.028,.38),(.16,.592,0),'kit_fabric',.012)
+
+BATCH5 = {f.__name__: f for f in (kit_crate,kit_stillage,kit_eastern_chair,kit_stall,kit_table,kit_form,kit_eastern_counter,kit_hightable,kit_eastern_cradle,kit_board,kit_bikerack,kit_cradle)}
+
 
 BUILDERS = {f.__name__: f for f in (meatcase,meatrail,serverrack,ripperchair,medpod,shelving,palletrack,forklift,keyrack,trolley,wcstall)}
 
 BUILDERS.update(BATCH2)
 BUILDERS.update(BATCH3)
+BUILDERS.update(BATCH4)
+BUILDERS.update(BATCH5)
 
 def bake(samples):
     """Deterministic cosine hemisphere AO, evaluated against all opaque prop parts.
@@ -1033,6 +1457,8 @@ def main():
             # Match modern kit role colours in proofs (the JSON keeps semantic slots).
             if args.layout:
                 layout=json.loads(args.layout.read_text()); target=layout['loaded'][name.removeprefix('kit_')]
+                if target.get('turn'):
+                    for o in OBJECTS: o.matrix_world = Matrix.Rotation(math.pi/2,4,'Z') @ o.matrix_world
                 pts=[o.matrix_world@v.co for o in OBJECTS for v in o.data.vertices]
                 lo=Vector(tuple(min(v[k] for v in pts) for k in range(3))); hi=Vector(tuple(max(v[k] for v in pts) for k in range(3)))
                 sz=hi-lo; dims=target['size']; target_center=point([(a+b)/2 for a,b in zip(target['min'],target['max'])])
@@ -1045,6 +1471,7 @@ def main():
             for slot,col in overrides.get(name,{}).items():
                 nodes=material(slot).node_tree.nodes; node=nodes.get('texture_tint') or nodes.get('ao_tint'); index=2 if node.name=='texture_tint' else 1
                 saved.append((node,index,tuple(node.inputs[index].default_value))); node.inputs[index].default_value=(*rgb(col),1)
+            if args.layout and target.get('extras'): load_legacy(target['extras'])
             render(name.removeprefix('kit_'),args.proof)
             for node,index,col in saved: node.inputs[index].default_value=col
     statsfile=args.proof/'model-stats.json'
