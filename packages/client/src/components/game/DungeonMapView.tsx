@@ -609,6 +609,41 @@ export function DungeonMapView({
     if (now.x !== atX || now.y !== atY) api.place({ x: atX, y: atY });
   }, [atX, atY]);
 
+  // A room entered for the first time says what is in it (Codex playtest 15: a walk only changed the area number).
+  const roomsSeen = useRef(new Set<string>());
+  const enteredArea = kept && cells ? dungeonAreaAt(kept, kept.at.x, kept.at.y) : 0;
+  useEffect(() => {
+    if (!kept || !cells || !set || !enteredArea) return;
+    const key = `${kept.id}:${kept.floor ?? 1}:${enteredArea}`;
+    if (roomsSeen.current.has(key)) return;
+    const first = roomsSeen.current.size === 0;
+    roomsSeen.current.add(key);
+    // the room the party starts in is the one the narration just described
+    if (first) return;
+    const room = kept.rooms[enteredArea - 1]!;
+    const things = new Map<string, number>();
+    for (let y = room.y; y < room.y + room.h; y++)
+      for (let x = room.x; x < room.x + room.w; x++) {
+        const prop = cells.props[y * cells.width + x] ?? -1;
+        const name = prop >= 0 ? set.props[prop] : undefined;
+        if (name) things.set(name, (things.get(name) ?? 0) + 1);
+      }
+    const name = kept.roomInfo?.[enteredArea - 1]?.name ?? t("game.dungeon.area", { area: enteredArea });
+    const size = t(
+      room.w * room.h >= 48
+        ? "game.dungeon.roomLarge"
+        : room.w * room.h >= 20
+          ? "game.dungeon.roomMid"
+          : "game.dungeon.roomSmall",
+    );
+    toast(name, {
+      id: "dungeon-room",
+      description: things.size
+        ? t("game.dungeon.roomWith", { size, things: [...things.keys()].slice(0, 4).join(", ") })
+        : t("game.dungeon.roomEmpty", { size }),
+    });
+  }, [kept, cells, set, enteredArea, t]);
+
   const onCanvasClick = (event: React.MouseEvent<HTMLCanvasElement>) => {
     if (!cells) return;
     const rect = event.currentTarget.getBoundingClientRect();
