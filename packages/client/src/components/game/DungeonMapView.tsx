@@ -641,7 +641,21 @@ export function DungeonMapView({
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    const step = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[event.key];
+    // WASD as on the Overworld and in town (Codex playtest 4: only the arrows stepped in a dungeon).
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    const step = (
+      {
+        ArrowUp: [0, -1],
+        ArrowDown: [0, 1],
+        ArrowLeft: [-1, 0],
+        ArrowRight: [1, 0],
+        w: [0, -1],
+        s: [0, 1],
+        a: [-1, 0],
+        d: [1, 0],
+      } as Record<string, [number, number] | undefined>
+    )[key];
     if (!step) return;
     event.preventDefault();
     void walkTo({ x: kept.at.x + step[0]!, y: kept.at.y + step[1]! });
