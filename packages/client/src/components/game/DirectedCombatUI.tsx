@@ -538,7 +538,7 @@ export function DirectedCombatUI(props: Props) {
               )}
               {s.stage === "select" && s.style === "tactical" && !busy && !s.mercy && (
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <p className="w-full text-xs text-[var(--muted-foreground)]">{t("game.combat.director.beginHint")}</p>
+                  <CombatBeginHint text={t("game.combat.director.beginHint")} />
                   {s.party
                     .filter(
                       (u) =>
@@ -666,5 +666,44 @@ function RulesetFightContexts({
     <RulesetNarrationContext.Provider value={narration}>
       <RulesetKindsContext.Provider value={kinds}>{children}</RulesetKindsContext.Provider>
     </RulesetNarrationContext.Provider>
+  );
+}
+
+const BEGIN_HINT_SEEN = "marinara.combatHint.begin.seen";
+
+/** The "choose who begins" tip shows in full the first time only; after that it waits behind a "?" button. */
+function CombatBeginHint({ text }: { text: string }) {
+  const [seen] = useState(() => {
+    try {
+      return localStorage.getItem(BEGIN_HINT_SEEN) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [open, setOpen] = useState(!seen);
+  useEffect(
+    () => () => {
+      try {
+        localStorage.setItem(BEGIN_HINT_SEEN, "1");
+      } catch {
+        /* storage off: the tip just keeps showing */
+      }
+    },
+    [],
+  );
+  return (
+    <div className="flex w-full items-start gap-1.5 text-xs text-[var(--muted-foreground)]">
+      <button
+        type="button"
+        aria-label={text}
+        aria-expanded={open}
+        title={text}
+        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[var(--border)] font-semibold"
+        onClick={() => setOpen((v) => !v)}
+      >
+        ?
+      </button>
+      {open && <p className="pt-0.5">{text}</p>}
+    </div>
   );
 }

@@ -15,6 +15,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { tex, M, plain, box, flame, preloadGLB, hd2dAsset } from '../hd2d/models.js';
+import { settingLook, wallFixture, templeBay, templeProp } from './dressing.js';
 import { dungeonSurfaces } from './tilepack.js';
 import { SET_PROPS, owTex, owBase } from './props.js';
 
@@ -52,7 +53,7 @@ function triplanar(m, scale) {
 }
 
 /** How each set looks: walls (sculpted rock or blocks), floor, liquid, light. */
-function lookOf(setId) {
+function lookOf(setId, setting) {
   const rock = (o) => ({ cave: true, ...o }), built = (o) => ({ cave: false, ...o });
   const L = {
     cave_rock: rock({ wall: () => owTex('space/rock_a'), wallTint: 0xd8c8b8, floor: () => groundLayer('ash'), floorTint: 0xc8b8a8, liquid: 0x1a3040, amb: [0x8a98c0, 0x2a2018, 1.3], lamp: 0xffc890, fog: 0x050608 }),
@@ -67,7 +68,7 @@ function lookOf(setId) {
     station_engine: built({ wall: () => owTex('space/hull_b'), wallTint: 0xb8c0c8, floor: () => owTex('cyber_grate'), floorTint: 0x8a8a90, liquid: 0x40a0ff, liquidGlow: 1, amb: [0xa09080, 0x1a1410, .7], lamp: 0xffb060, fog: 0x08060a, cap: 0x1a1c20, strips: 0xffa040, station: true, pipes: true }),
     station_hydro: built({ wall: () => owTex('space/hull_t'), wallTint: 0xc8e0d0, floor: () => owTex('cyber_grate'), floorTint: 0x90a098, liquid: 0x4aa040, liquidGlow: .3, amb: [0xc0e0c8, 0x1a2418, .95], lamp: 0xf0ffe8, fog: 0x060a08, cap: 0x1c2420, strips: 0xe070ff, station: true }),
   };
-  return L[setId] || L.cave_rock;
+  return settingLook(L[setId] || L.cave_rock, setId, setting);
 }
 
 /** A set's look with the materials its props are built of (rockMat, iceMat ...); returns the wall texture. */
@@ -87,9 +88,9 @@ function withMaterials(look) {
 
 /** A dungeon set's look (walls, floor, liquid, light) with its prop materials, for other views of the same place
  *  (the 3D combat board fought inside it). Null for a set this view does not know. */
-export function dungeonLook(setId) {
+export function dungeonLook(setId, setting) {
   if (!setId || !SET_PROPS[setId]) return null;
-  const look = lookOf(setId);
+  const look = lookOf(setId, setting);
   withMaterials(look);
   return look;
 }
@@ -102,7 +103,7 @@ export function dungeonLook(setId) {
 export async function mountDungeon3d(host, opts) {
   globalThis.HD2D_ASSETS = globalThis.HD2D_ASSETS || '/hd2d/assets/';
   await preloadGLB(['barrel', 'chest', 'brazier', 'column', 'statue', 'crate_sacks', 'tree_1', 'tree_2', 'tree_3']);
-  const map = opts.map, MW = map.width, MH = map.height, low = !!opts.low, look = lookOf(map.set), rnd = rngOf(map.seed || 1);
+  const map = opts.map, MW = map.width, MH = map.height, low = !!opts.low, look = lookOf(map.set, opts.setting), rnd = rngOf(map.seed || 1);
   const I = (x, y) => y * MW + x, inside = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
   const G = (x, y) => inside(x, y) ? map.ground[I(x, y)] : 'rock', P = (x, y) => inside(x, y) ? map.props[I(x, y)] : -1;
   const open = (x, y) => G(x, y) === 'floor' || G(x, y) === 'liquid', solid = (x, y) => !open(x, y);
@@ -130,7 +131,7 @@ export async function mountDungeon3d(host, opts) {
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const slot = P(x, y); if (slot < 0 || !builders[slot]) continue;
     const g = new THREE.Group(), r = rngOf(map.seed * 31 + I(x, y) * 7 + slot);
-    const fp = builders[slot](g, r, { look, x, y }) || { w: .6, d: .6 };
+    const fp = (look.eastern && templeProp(g, slot)) || builders[slot](g, r, { look, x, y }) || { w: .6, d: .6 };
     const rot = slot === EXIT ? (look.station || fp.hole ? 0 : facing(x, y)) : facing(x, y) + (fp.walk ? r() * 6.28 : (r() - .5) * .25);
     g.rotation.y = rot;
     // a prop stands against its wall: pushed back by the room it leaves in front of it
@@ -242,7 +243,21 @@ export async function mountDungeon3d(host, opts) {
   } else {
     const walls = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (G(x, y) === 'wall' || (solid(x, y) && [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]].some(([dx, dy]) => open(x + dx, y + dy)))) walls.push([x, y]);
     const tw = look.wall();
-    const wm = (h) => { const t = tw.clone(); t.repeat.set(look.station ? 1 : .5, (look.station ? h : h / 2)); t.needsUpdate = true; return new THREE.MeshStandardMaterial({ map: t, color: look.wallTint, roughness: look.station ? .55 : .9, metalness: look.station ? .35 : 0 }); };
+    const wm = (h) => {
+      const t = look.bays ? tw : tw.clone();
+      if (!look.bays) { t.repeat.set(look.station ? 1 : .5, look.eastern ? h / WH : (look.station ? h : h / 2)); t.needsUpdate = true; }
+      const m = new THREE.MeshStandardMaterial({ map: t, color: look.wallTint, roughness: look.station ? .55 : .9, metalness: look.station ? .35 : 0 });
+      // Three different three-cell bays; world UVs keep panels continuous across wall cells and cutaways.
+      if (look.bays) {
+        m.onBeforeCompile = (sh) => {
+          sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
+            vec3 bayP = (instanceMatrix * vec4(position, 1.)).xyz;
+            vMapUv = vec2(abs(normal.x) > .5 ? bayP.z / 9. : bayP.x / 9., bayP.y / ${WH});`);
+        };
+        m.customProgramCacheKey = () => 'dungeon-bays';
+      }
+      return m;
+    };
     const capT = tex('m/wallcap').clone(); capT.repeat.set(.5, .5); capT.needsUpdate = true;
     const capMat = new THREE.MeshStandardMaterial({ map: capT, color: look.cap, roughness: 1 });
     surfaces?.apply(capMat, 'wall');
@@ -260,8 +275,38 @@ export async function mountDungeon3d(host, opts) {
     const deco = new Map(), onWall = (x, y, o) => { const k = I(x, y); if (!deco.has(k)) deco.set(k, []); deco.get(k).push(o); };
     const trim = look.station ? plain(0x30343c, { metal: .5, rough: .5 }) : look.trimMat;
     for (const [x, y] of walls) if (open(x, y + 1)) { onWall(x, y, box(1, .12, .06, trim, x + .5, .06, y + 1.03, scene)); onWall(x, y, box(1, .07, .08, trim, x + .5, WH - .035, y + 1.04, scene)); }
+    if (look.bays || look.eastern || look.fixture) {
+      const frameMat = look.eastern ? plain(0x8c302a, { rough: .72 }) : plain(0x303f4d, { metal: .5, rough: .6 });
+      const routeMat = plain(0x69b3bd, { rough: .65 });
+      for (const [x, y] of walls) for (const [dx, dy, rot] of [[0, 1, 0], [1, 0, Math.PI / 2], [-1, 0, -Math.PI / 2], [0, -1, Math.PI]]) {
+        if (!open(x + dx, y + dy)) continue;
+        const g = new THREE.Group(), along = dx ? y : x;
+        g.position.set(x + .5 + dx * .5, 0, y + .5 + dy * .5); g.rotation.y = rot; scene.add(g); onWall(x, y, g);
+        if (look.eastern) templeBay(g, along % 3 === 0);
+        else if (look.bays) {
+          box(1, .18, .08, frameMat, 0, .09, .03, g);
+          box(1, .14, .1, frameMat, 0, WH - .07, .03, g);
+          if (along % 3 === 0) {
+            box(.16, WH, .16, frameMat, -.42, WH / 2, .06, g);
+            box(.24, .3, .2, frameMat, -.42, WH - .15, .06, g);
+          }
+          box(.88, .04, .02, routeMat, 0, .22, .08, g);
+          box(1, .008, .06, routeMat, 0, .02, .15, g);
+        } else {
+          // Continuous conduit and junction boxes belong to the electric sewer fixtures.
+          box(1, .035, .035, frameMat, 0, 2.05, .06, g);
+          if (along % 5 === 0) box(.14, .18, .08, frameMat, 0, 2.02, .06, g);
+        }
+      }
+    }
     const placed = {}, sconce = (x, y) => { const g = new THREE.Group(); g.position.set(x + .5, 0, y + .02); scene.add(g);
-      if (look.station) { const s = new THREE.Mesh(new THREE.BoxGeometry(.7, .06, .04), new THREE.MeshStandardMaterial({ color: look.strips, emissive: new THREE.Color(look.strips), emissiveIntensity: .8 })); s.position.set(0, 1.85, .02); g.add(s); addLight(x + .5, 1.8, y + .3, 1.6, 5.5, look.strips, 2); }
+      if (look.fixture) {
+        wallFixture(g, look.fixture, look.lamp, look.fixture === 'strip');
+        addLight(x + .5, 1.75, y + (look.fixture === 'lantern' ? .32 : .65), look.fixture === 'bulb' ? 2.4 : 2, 5.5, look.lamp, 2);
+        lights[lights.length - 1].wall = [x, y - 1];
+        if (look.fixture === 'strip') { addLight(x + .78, 1.46, y + .3, .45, 2, 0xe65948); lights[lights.length - 1].wall = [x, y - 1]; }
+      }
+      else if (look.station) { const s = new THREE.Mesh(new THREE.BoxGeometry(.7, .06, .04), new THREE.MeshStandardMaterial({ color: look.strips, emissive: new THREE.Color(look.strips), emissiveIntensity: .8 })); s.position.set(0, 1.85, .02); g.add(s); addLight(x + .5, 1.8, y + .3, 1.6, 5.5, look.strips, 2); }
       else { const ir = plain(0x2a2628, { metal: .5, rough: .5 }); box(.06, .3, .06, ir, 0, 1.45, .06, g); box(.12, .05, .14, ir, 0, 1.6, .1, g); flame(g, 0, 1.64, .1, .8); addLight(x + .5, 1.8, y + .25, 2.8, 5.5, look.lamp, 2); }
       return g; };
     for (let y = 1; y < MH; y++) for (let x = 0; x < MW; x++) { if (G(x, y) !== 'floor' || !solid(x, y - 1) || P(x, y) >= 0) continue; const key = y, prev = placed[key] = placed[key] || [];
@@ -271,20 +316,52 @@ export async function mountDungeon3d(host, opts) {
     // bulkhead); hidden with the wall it stands in when the cutaway drops that wall
     { const inRoom = (x, y) => (map.rooms || []).some((r) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h);
       const iron = plain(0x2a2628, { metal: .6, rough: .5 }), rust = plain(0x5a3a28, { metal: .5, rough: .7 }), gold = plain(0xc8a040, { metal: .7, rough: .35 });
-      const frame = look.station ? plain(0x3a4048, { metal: .6, rough: .45 }) : look.trimMat;
+      const frame = look.eastern ? plain(0x8c302a, { rough: .72 }) : look.station ? plain(0x3a4048, { metal: .6, rough: .45 }) : look.trimMat;
       const temple = map.set === 'dungeon_temple', sewer = map.set === 'dungeon_sewer';
       const doorAt = (x, y, ns) => { const g = new THREE.Group(); g.position.set(x + .5, 0, y + .5); g.rotation.y = ns ? 0 : Math.PI / 2; scene.add(g);
         const H = look.station ? 1.95 : 1.75, jw = look.station ? .14 : .18;
         for (const s of [-1, 1]) box(jw, H, .26, frame, s * (.5 - jw / 2), H / 2, 0, g);
         box(1, look.station ? .2 : .26, .3, frame, 0, H + (look.station ? .1 : .13), 0, g);
-        if (look.station) { for (let i = 0; i < 6; i++) box(.15, .06, .02, plain(i % 2 ? 0x1a1a1a : 0xe8c020, { rough: .6 }), -.375 + i * .15, H + .1, .16, g);
+        if (look.station) {
+          if (look.bays) {
+            box(.95, .012, .24, plain(0x7a929d, { metal: .4, rough: .7 }), 0, .018, 0, g);
+            for (const side of [-1, 1]) box(.06, H * .72, .025, plain(0x71c0c9), side * .37, H * .52, .16, g);
+          }
+          for (let i = 0; i < 6; i++) box(.15, .06, .02, plain(i % 2 ? 0x1a1a1a : 0xe8c020, { rough: .6 }), -.375 + i * .15, H + .1, .16, g);
           const st = new THREE.Mesh(new THREE.BoxGeometry(.5, .03, .02), new THREE.MeshStandardMaterial({ color: look.strips, emissive: new THREE.Color(look.strips), emissiveIntensity: .9 })); st.position.set(0, H - .03, .14); g.add(st);
           for (const s of [-1, 1]) box(.06, H * .9, .2, plain(0x6a727c, { metal: .6, rough: .4 }), s * (.5 - jw - .03), H * .45, 0, g); }
+        else if (look.eastern) {
+          box(1.12, .12, .34, frame, 0, H + .28, 0, g);
+          for (const side of [-1, 1]) box(.2, .12, .34, frame, side * .48, H + .37, 0, g);
+          box(.72, .08, .3, frame, 0, .04, 0, g);
+          box(.76, .025, .32, gold, 0, .092, 0, g);
+        }
         else if (temple) { box(1.06, .07, .34, gold, 0, H + .02, 0, g); box(.3, .14, .04, gold, 0, H + .14, .16, g); for (const s of [-1, 1]) box(jw + .04, .08, .3, gold, s * (.5 - jw / 2), .04, 0, g); }
         else if (sewer) { for (let i = 0; i < 6; i++) box(.03, .42, .03, rust, -.3 + i * .12, H - .2, .1, g); box(.66, .04, .04, rust, 0, H - .38, .1, g); }
         else { const gate = new THREE.Group(); gate.position.set(-.5 + jw, 0, .12); gate.rotation.y = -1.35; g.add(gate);   // hung on the left jamb, swung back
           for (let i = 0; i < 5; i++) box(.03, 1.45, .03, iron, .06 + i * .13, .76, 0, gate); for (const yy of [.3, 1.2]) box(.6, .04, .03, iron, .32, yy, 0, gate); }
         return g; };
+      // Generated station corridors can be two to four cells wide. Frame the mouth at a room edge,
+      // using the same open cells; the painted threshold and jambs are decoration, never new solids.
+      if (look.bays) for (const room of map.rooms || []) {
+        for (const [sx, sy, dx, dy, count, ns] of [
+          [room.x, room.y - 1, 1, 0, room.w, true],
+          [room.x, room.y + room.h, 1, 0, room.w, true],
+          [room.x - 1, room.y, 0, 1, room.h, false],
+          [room.x + room.w, room.y, 0, 1, room.h, false],
+        ]) for (let start = 0; start < count;) {
+          if (G(sx + start * dx, sy + start * dy) !== 'floor') { start++; continue; }
+          let end = start;
+          while (end < count && G(sx + end * dx, sy + end * dy) === 'floor' && P(sx + end * dx, sy + end * dy) < 0) end++;
+          const span = end - start, x = sx + start * dx, y = sy + start * dy;
+          if (span >= 2 && span <= 4 && solid(x - dx, y - dy) && solid(sx + end * dx, sy + end * dy)) {
+            const portal = doorAt(x + dx * (span - 1) / 2, y + dy * (span - 1) / 2, ns);
+            portal.scale.x = span;
+            onWall(x - dx, y - dy, portal);
+          }
+          start = Math.max(start + 1, end);
+        }
+      }
       const doors = [];
       for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { if (G(x, y) !== 'floor' || P(x, y) >= 0 || inRoom(x, y) || doors.some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) < 2)) continue;
         if (solid(x - 1, y) && solid(x + 1, y) && open(x, y - 1) && open(x, y + 1) && (inRoom(x, y - 1) || inRoom(x, y + 1)) || solid(x, y - 1) && solid(x, y + 1) && open(x - 1, y) && open(x + 1, y) && (inRoom(x - 1, y) || inRoom(x + 1, y))) doors.push([x, y]); else continue;
@@ -307,8 +384,8 @@ export async function mountDungeon3d(host, opts) {
       for (const [x, y] of walls) { if (!open(x, y + 1) || P(x, y + 1) >= 0 || hash(x, y, 21) > .3) continue; const g = new THREE.Group(); g.position.set(x + .5, 0, y + 1); scene.add(g); onWall(x, y, g);
         if (crypt) for (const yy of [.55, 1.25]) { box(.5, .32, .04, dark, 0, yy, .015, g); if (hash(x, yy, 22) < .6) { const sk = new THREE.Mesh(new THREE.SphereGeometry(.07, 6, 4), bone); sk.position.set((hash(x, y, 23) - .5) * .25, yy - .09, .05); g.add(sk); } }
         else if (sewer) { box(.18, 1.3, .015, slime, (hash(x, y, 24) - .5) * .6, .65, .01, g); if (hash(x, y, 25) < .4) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .22, 10, 1, true), pipe); p.rotation.x = Math.PI / 2; p.position.set(0, .45, .1); g.add(p); box(.12, .3, .02, slime, 0, .2, .02, g); } }
-        else if (temple) { box(.36, 1.1, .02, cloth, 0, 1.4, .03, g); box(.4, .05, .05, goldT, 0, 1.97, .03, g); box(.14, .14, .025, goldT, 0, 1.45, .045, g); }
-        else if (look.station) { box(.42, .26, .04, vent, (hash(x, y, 26) - .5) * .3, 1.2, .02, g); for (let i = 0; i < 4; i++) box(.36, .02, .05, dark, (hash(x, y, 26) - .5) * .3, 1.12 + i * .055, .03, g); if (hash(x, y, 27) < .5) box(.2, .12, .02, warn, .25, .7, .02, g); } }
+        else if (temple && !look.eastern) { box(.36, 1.1, .02, cloth, 0, 1.4, .03, g); box(.4, .05, .05, goldT, 0, 1.97, .03, g); box(.14, .14, .025, goldT, 0, 1.45, .045, g); }
+        else if (look.station && !look.bays) { box(.42, .26, .04, vent, (hash(x, y, 26) - .5) * .3, 1.2, .02, g); for (let i = 0; i < 4; i++) box(.36, .02, .05, dark, (hash(x, y, 26) - .5) * .3, 1.12 + i * .055, .03, g); if (hash(x, y, 27) < .5) box(.2, .12, .02, warn, .25, .7, .02, g); } }
       const bits = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (G(x, y) !== 'floor' || P(x, y) >= 0 || hash(x, y, 31) > (look.station ? .1 : .35)) continue; const n = 1 + Math.floor(hash(x, y, 32) * 3); for (let i = 0; i < n; i++) bits.push([x + .15 + hash(x, y, 33 + i) * .7, y + .15 + hash(x, y, 40 + i) * .7, hash(x, y, 50 + i)]); }
       if (bits.length) { const bm = look.station ? plain(0x7a8088, { rough: .8 }) : crypt ? bone : sewer ? plain(0x2a3020, { rough: .2 }) : plain(0x8a8070, { rough: 1 });
         const bg = look.station ? new THREE.BoxGeometry(.12, .005, .09) : sewer ? new THREE.CylinderGeometry(.16, .16, .004, 10) : crypt ? new THREE.BoxGeometry(.1, .025, .03) : new THREE.DodecahedronGeometry(.045, 0);
@@ -333,7 +410,7 @@ export async function mountDungeon3d(host, opts) {
   const assign = (px, pz) => { const near = lights.filter((L) => !L.off).map((L) => ({ L, d: Math.hypot(L.x - px, L.z - pz) })).filter((o) => o.d < 13).sort((a, b) => a.d - b.d);
     const sh = near.filter((o) => o.L.prio >= 2 && o.d < 7).slice(0, SHADOWED), rest = near.filter((o) => !sh.includes(o)).slice(0, POOL - sh.length);
     pool.forEach((pl, i) => { const o = i < SHADOWED ? sh[i] : rest[i - SHADOWED]; if (!o) { pl.intensity = 0; pl.userData.base = 0; return; }
-      pl.position.set(o.L.x, o.L.y, o.L.z); pl.color.setHex(o.L.color); pl.distance = o.L.dist; pl.userData.base = o.L.power; pl.userData.seed = (o.L.x * 13.1 + o.L.z * 7.7) % 6.28; pl.userData.flick = o.L.prio >= 2 && !look.station; }); };
+      pl.position.set(o.L.x, o.L.y, o.L.z); pl.color.setHex(o.L.color); pl.distance = o.L.dist; pl.userData.base = o.L.power; pl.userData.seed = (o.L.x * 13.1 + o.L.z * 7.7) % 6.28; pl.userData.flick = o.L.prio >= 2 && !look.station && !look.fixture; }); };
   // the party carries a lantern: a cave's main light, a station's a faint torch
   const partyLight = new THREE.PointLight(look.lamp, look.cave ? 4.5 : 1.6, look.cave ? 8 : 4.5, 1.3); scene.add(partyLight);
 

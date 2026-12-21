@@ -1,7 +1,7 @@
 // Jazz-age town: brownstone rows, brick shops, slate cottages, a deco picture house,
 // a warehouse with a water tank and chimney, and a tram stop. All faces are script-drawn.
 import * as THREE from 'three';
-import { box, gable, cyl, spire, TD } from './kit.js';
+import { box, gable, hip, cyl, spire, TD } from './kit.js';
 
 const SH = 7 / TD;
 const STONE = '#c4b494', IVORY = '#e3cf9f', GOLD = '#d1ad65', IRON = '#303441';
@@ -55,7 +55,8 @@ function house(K, F, w, d, storeys, c) {
   const brown = small || R() < .6, key = brown ? 'twenties_facade_brownstone' : 'twenties_facade_brick';
   // Leave a pavement/stoop within the allocated lot, including tiny plan-derived lots.
   const apron = Math.min(.09, d * .25), depth = d - apron, H = F.sub(0, 0, -apron / 2);
-  const floors = Math.max(1, Math.min(small ? 2 : 4, storeys)), h = floors * SH;
+  const district = c.mass?.district;
+  const floors = Math.max(1, Math.min(small ? 2 : 4, storeys + (district === 2 ? 1 : district === 0 ? -1 : 0))), h = floors * SH;
   box(K, F, STONE, w, .025, d, 0, -.05, 0);
   faceBox(K, H, key, w, h, depth, 0, -.025, 0);
   if (shopfront) shop(K, H, w, depth, c.winter);
@@ -66,9 +67,14 @@ function house(K, F, w, d, storeys, c) {
     box(K, H, GOLD, .008, .008, .017, dx + dw * .25, .045, depth / 2 + .01);
     for (let i = 0; i < 2; i++) box(K, H, STONE, dw + .03, .018, .026, dx, -.025 + i * .018, depth / 2 + .04 - i * .022);
   }
-  if (small || R() < .22) {
+  // Consume the original choice even when a neighbourhood supplies the silhouette: later lots must not move.
+  const pitched = small || R() < .22;
+  if (district === undefined ? pitched : district === 1 || district === 3) {
     cornice(K, H, w, depth, h - .04);
-    gable(K, H, c.winter ? 'roof_snow' : 'twenties_roof_slate', w, depth, h, .65, .015, brown ? 'twenties_brownstone' : 'twenties_brick');
+    const turn = c.mass?.turn, RF = turn ? H.sub(0, 0, 0, Math.PI / 2) : H, rw = turn ? depth : w, rd = turn ? w : depth;
+    const roof = c.winter ? 'roof_snow' : 'twenties_roof_slate';
+    if (district === 3) hip(K, RF, roof, rw, rd, h, rd * .32, .015);
+    else gable(K, RF, roof, rw, rd, h, .65, .015, brown ? 'twenties_brownstone' : 'twenties_brick');
   } else flatRoof(K, H, w, depth, h - .025, c.winter);
   box(K, H, 'twenties_brick', .045, .12, .055, -w * .28, h, -depth * .22);
   box(K, H, STONE, .06, .018, .07, -w * .28, h + .11, -depth * .22);

@@ -57,10 +57,10 @@ function eSkirt(K, F, key, w, d, y, winter, o = .1) { frustum(K, F, SNOW(winter,
 // house roofs: mostly grey tile in a few tones (plain, dark, a cool blue-grey, an old weathered brownish one), now and
 // then green glaze; temples and halls are glazed green throughout
 const EROOFS = [[.3, null], [.55, 'roof_etile_dark'], [.75, 'roof_etile#b4c4e4'], [.92, 'roof_etile#e4c8a8'], [1, 'roof_etile_green']];
-const eRoofKey = (c) => { const p = c.R(); return EROOFS.find(([t]) => p < t)[1] || c.roof; };
+const eRoofKey = (c) => { const p = c.R(); return c.mass ? ['roof_etile_dark', 'roof_etile#e4c8a8', 'roof_etile#b4c4e4', 'roof_etile'][c.mass.district] : EROOFS.find(([t]) => p < t)[1] || c.roof; };
 function eHouse(K, F, w, d, storeys, c) {
   if (storeys === 1 && d >= .42 && c.R() < .3) return eCourtHouse(K, F, w, d, c);
-  const sh = .25, h = storeys * sh + .05, wall = c.R() < .65 ? 'plaster_white' : 'plaster_ochre';
+  const sh = .25 * (c.mass?.height || 1), h = storeys * sh + .05, wall = c.R() < .65 ? 'plaster_white' : 'plaster_ochre';
   box(K, F, 'greybrick', w + .05, .06, d + .05, 0, -.05, 0);
   box(K, F, wall, w, h - .02, d, 0, .01, 0);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(K, F, RED, .035, h - .02, .035, sx * (w / 2 - .005), .01, sz * (d / 2 - .005));
@@ -75,8 +75,9 @@ function eHouse(K, F, w, d, storeys, c) {
   // red paper lanterns hanging from the front eaves, just outside the roof's edge
   // (a pair on few houses, one on some, none on most: lanterns everywhere read as red noise from afar)
   { const q = c.R(); if (q < .12) for (const sx of [-1, 1]) hangLantern(K, F, sx * (w / 2 - .03), h - .02, d / 2 + .13, 1.45); else if (q < .32) hangLantern(K, F, (c.R() < .5 ? -1 : 1) * (w / 2 - .03), h - .02, d / 2 + .13, 1.45); }
-  if (storeys > 1) { for (let s = 1; s < storeys; s++) eSkirt(K, F, c.roof, w, d, s * sh + .01, c.winter, .045); windows(K, F, w, sh - .03, storeys - 1, sh, d / 2 + .005, Math.max(1, Math.round(w / .22)), c.seed + 1); }
-  eRoof(K, F, eRoofKey(c), w, d, h, c.winter, .06);
+  if (storeys > 1) { for (let s = 1; s < storeys; s++) eSkirt(K, F, c.roof, w, d, s * sh + .01, c.winter, Math.min(.045, Math.min(w, d) * .05)); windows(K, F, w, sh - .03, storeys - 1, sh, d / 2 + .005, Math.max(1, Math.round(w / .22)), c.seed + 1); }
+  const turn = c.mass?.turn, RF = turn ? F.sub(0, 0, 0, Math.PI / 2) : F;
+  eRoof(K, RF, eRoofKey(c), turn ? d : w, turn ? w : d, h, c.winter, Math.min(.06, Math.min(w, d) * .05));
 }
 // a courtyard house in the same footprint: the hall across the back, a walled yard in front with a gate in the wall
 // to the street, a tree or a water jar inside

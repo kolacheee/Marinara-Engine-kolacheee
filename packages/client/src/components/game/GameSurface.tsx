@@ -11563,17 +11563,23 @@ function GameSurfaceComponent({
       gameRuleset.status === "none"
     ) {
       for (const [id, card] of Object.entries(cards)) {
-        const progression = readMarinaraCardProgression(findGameCard(card.title)?.marinara);
+        const gameCard = findGameCard(card.title);
+        const progression = readMarinaraCardProgression(gameCard?.marinara);
         if (!progression) continue;
         const fighter = marinaraPartyFighter(card.title, card.title, progression);
+        // Wounds carried from the last fight until a rest or healing (owner 12-21), as the next fight starts them.
+        const vitals = (gameCard as { marinaraVitals?: { hpLost?: number; mpLost?: number } } | undefined)
+          ?.marinaraVitals;
+        const hpNow = Math.max(1, fighter.maxHp - Math.max(0, Number(vitals?.hpLost) || 0));
+        const mpNow = Math.max(0, fighter.maxMp - Math.max(0, Number(vitals?.mpLost) || 0));
         const others = (card.stats ?? []).filter((stat) => !/^(hp|health|mp|mana)$/i.test(stat.name.trim()));
         cards[id] = {
           ...card,
           subtitle: marinaraClass(progression.activeClass)?.label ?? card.subtitle,
           level: progression.level,
           stats: [
-            { name: "HP", value: fighter.maxHp, max: fighter.maxHp },
-            { name: "MP", value: fighter.maxMp, max: fighter.maxMp },
+            { name: "HP", value: hpNow, max: fighter.maxHp },
+            { name: "MP", value: mpNow, max: fighter.maxMp },
             ...others,
           ],
         };

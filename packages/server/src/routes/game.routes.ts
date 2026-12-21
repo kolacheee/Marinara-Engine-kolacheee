@@ -1,3 +1,4 @@
+import { restMarinaraVitals } from "../services/game/marinara-fight-start.service.js";
 import { readChatMetadataSecret } from "../utils/stored-secrets.js";
 import { createRoomGameRuntime, type RoomGameRuntime } from "../services/multiplayer/game-runtime.js";
 import type { MultiplayerService } from "../services/multiplayer/service.js";
@@ -223,6 +224,7 @@ import {
 } from "../services/storage/chats.storage.js";
 import { createGameWorldSnapshotsStorage } from "../services/storage/game-world-snapshots.storage.js";
 import { loadGameWorld, saveGameWorldSnapshot } from "../services/game/game-world.service.js";
+import { createGamePlaces } from "../services/game/game-map.service.js";
 import {
   regionSpawnGame,
   regionWalkEncounterText,
@@ -12830,6 +12832,19 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { left };
   });
 
+  // POST /game/:chatId/map/stairs: the party takes the stairs or the link it stands on (Codex playtest 14: the
+  // route was lost in a merge, so "Go down" answered 404).
+  app.post<{ Params: { chatId: string } }>("/:chatId/map/stairs", async (req, reply) => {
+    const body = z.object({ map: z.string().min(1).max(80) }).parse(req.body);
+    return sendGameRouteResult(
+      req,
+      reply,
+      "game/map/stairs",
+      req.params.chatId,
+      createGamePlaces(app.db).takeDungeonStairs(req.params.chatId, body),
+    );
+  });
+
   // POST /game/:chatId/map/enter: the party goes down into the place in town it stands at (a cave, a
   // mine, a crypt, a sewer, by its words): its map, laid out from the game and the
   // place's name as the Game Master's `[map:]` would be, or the one the party is already on.
@@ -14002,6 +14017,22 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
             habitatShare: overworldHabitatShare(world, [Math.round(stood.y) * world.world.width + Math.round(stood.x)]),
           })
         : null;
+    // Classic wounds carried between fights (owner 12-21) mend with the night: a long rest heals them, a poor
+    // one half; a night broken by an ambush, a hungry one or one slept rough heals nothing.
+    const mend =
+      body.kind === "camp" && !ambush && !roughNight && supplied?.rest !== "none"
+        ? supplied?.rest === "half"
+          ? "half"
+          : "full"
+        : null;
+    if (mend)
+      await createChatsStorage(app.db).patchMetadata(chatId, (current) => {
+        const cards = restMarinaraVitals(
+          Array.isArray(current.gameCharacterCards) ? current.gameCharacterCards : [],
+          mend,
+        );
+        return cards ? { gameCharacterCards: cards } : {};
+      });
     const restLine =
       supplied?.rest === "none" && !roughNight
         ? "nothing restored: the party went hungry"

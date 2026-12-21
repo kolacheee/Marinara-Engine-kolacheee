@@ -24,8 +24,10 @@ export interface Overworld3dOptions {
   /** 0 spring, 1 summer, 2 autumn, 3 winter. */
   season?: number;
   night?: boolean;
-  /** Tilt-shift blur on (default true). */
+  /** Tilt-shift blur on (default true); false keeps the whole frame sharp. */
   hq?: boolean;
+  /** Soft edges by default; "strong" preserves the original miniature effect. Ignored when hq is false or detail is low. */
+  tiltShift?: "soft" | "strong";
   /** Detail tier: "low" (no blur, half the trees, smaller shadows), "high", or "auto" (default: low on weak devices). */
   detail?: "low" | "high" | "auto";
   /** Camera distance and pitch (degrees). */
