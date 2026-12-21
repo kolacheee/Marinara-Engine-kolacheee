@@ -1,7 +1,8 @@
 """Grid-authored creature sheets. Pillow only; no resampling in production sprites.
 
 Run with the art-tools Python; --batch2 draws spirits; --batch3 draws/registers
-the drakes, courtiers and two corrections, with review plates and MISSING.md. Frames
+the drakes, courtiers and two corrections; --batch4 draws/registers the louts and
+undead. Both include review plates and MISSING.md. Frames
 are 48x96, or 96x144 for colossi, drawn with integer coordinates and fixed indexed
 palettes. Rows: down, left, right, up. No argument reproduces batch 1.
 """
@@ -1493,9 +1494,582 @@ def batch3_main():
     batch3_review()
 
 
+# Batch 4: offset heads, turned chests and near/far limb overlap in down poses.
+# Material ramps are shared with earlier batches; all geometry stays on native pixels.
+BATCH4 = {
+    'hill-lout': ('Hill Lout', 'large', 1, 2),
+    'boulder-thrower': ('Boulder-Thrower', 'huge', 1, 2),
+    'peak-colossus': ('Peak Colossus', 'gargantuan', 2, 3),
+    'ditch-ghoul': ('Ditch Ghoul', 'medium', 1, 2),
+    'crypt-gorger': ('Crypt Gorger', 'medium', 1, 2),
+    'mound-glutton': ('Mound Glutton', 'large', 1, 2),
+    'oathbroken-squire': ('Oathbroken Squire', 'medium', 1, 2),
+    'grave-sentinel': ('Grave Sentinel', 'medium', 1, 2),
+    'barrow-kings-champion': ("Barrow King's Champion", 'medium', 1, 2),
+    'barrow-bones': ('Barrow Bones', 'medium', 1, 2),
+    'grave-legionary': ('Grave Legionary', 'medium', 1, 2),
+    'ossuary-knight': ('Ossuary Knight', 'medium', 1, 2),
+    'marsh-light': ('Marsh Light', 'tiny', 1, 2),
+    'weeping-shade': ('Weeping Shade', 'medium', 1, 2),
+    'bell-tolled-wraith': ('Bell-Tolled Wraith', 'medium', 1, 2),
+}
+
+
+def batch4_figure(facing, phase, large=False):
+    p=Figure(2 if large else 1,facing,phase)
+    p.im.putpalette(BATCH3_PALETTE)
+    return p
+
+
+def rock(p,x,y,w,h):
+    p.poly([(x-w,y-h+3),(x-w+3,y-h),(x+w-2,y-h+1),(x+w,y-3),
+            (x+w-3,y),(x-w+1,y-1)],40)
+    p.poly([(x-w+2,y-h+3),(x-w+4,y-h+1),(x+1,y-h+2),(x+3,y-3),
+            (x-w+2,y-2)],42,None)
+    p.line([(x-w+3,y-h+3),(x,y-h+2)],44)
+    p.line([(x+2,y-h+3),(x,y-4),(x+3,y-2)],41)
+
+
+def lout(facing,phase,stage):
+    p=batch4_figure(facing,phase,stage==2)
+    s=p.step
+    top=[-65,-77,-78][stage]
+    sh=top+17
+    r=[28,12,40][stage]
+    # Bent legs have different projected widths and heights, even at rest.
+    for x,near in [(6,False),(-5,True)]:
+        st=s*(1 if near else -1)
+        xx=(-1 if near else 4) if p.side else x
+        p.poly([(xx-4,-26),(xx+4,-26),(xx+4+st,-14),
+                (xx+3+st*2,-5+st),(xx+4+st*2,-2+st),
+                (xx-6+st*2,-2+st),(xx-7+st*2,-4+st),(xx-3+st,-13)],r)
+        p.poly([(xx-3,-22),(xx+1,-22),(xx+1+st,-13),(xx-1+st*2,-6+st),
+                (xx-4+st*2,-5+st),(xx-2+st,-14)],r+2,None)
+        p.line([(xx-5+st*2,-3+st),(xx+1+st*2,-3+st)],r+3)
+    if p.side:
+        # Hunched profile: belly forward, shoulder and neck rising behind it.
+        p.poly([(-7,sh+3),(1,sh-3),(9,sh+1),(12,-34),(9,-23),
+                (3,-20),(-8,-23),(-12,-31),(-11,sh+10)],r)
+        p.poly([(-7,sh+5),(-1,sh+1),(5,sh+3),(7,-30),(3,-24),
+                (-7,-26),(-9,-32)],r+1,None)
+        p.line([(-8,sh+8),(-9,-35),(-7,-30)],r+3)
+        hx=-7
+    else:
+        # Compressed far shoulder and broad near shoulder establish the turn.
+        p.poly([(-10,sh+2),(-1,sh-2),(7,sh),(11,sh+7),(10,-31),
+                (8,-23),(-6,-22),(-13,-29),(-14,sh+10)],r)
+        p.poly([(-9,sh+3),(-2,sh),(4,sh+4),(4,-29),(-4,-25),
+                (-10,-29),(-12,sh+10)],r+1,None)
+        p.poly([(-8,sh+4),(-3,sh+3),(0,sh+8),(-1,-32),(-7,-31),
+                (-10,sh+12)],r+2,None)
+        if not p.back:
+            p.line([(-10,sh+12),(-6,sh+14),(-2,sh+12)],r+3)
+            p.line([(1,sh+12),(5,sh+11)],r+2)
+            p.line([(-3,-29),(-1,-28)],r)
+        else:
+            p.line([(-1,sh+4),(0,sh+14),(1,-31)],r)
+            p.line([(-9,sh+9),(-5,sh+6),(-2,sh+8)],r+3)
+        hx=-3
+    # Ragged hide kilt and diagonal sling; tier two carries a boulder at the hip.
+    p.poly([(-9,-28),(8,-27),(10,-18),(5,-17),(2,-19),(-3,-16),(-10,-19)],BARK0)
+    p.poly([(-8,-26),(-2,-26),(0,-20),(-4,-19),(-8,-20)],BARK2,None)
+    p.line([(-7,sh+1),(2,-24)],BARK0,3)
+    p.line([(-7,sh+1),(1,-24)],BARK3)
+    if stage==2:
+        # Crags on the shoulder grow from the hide; no floating debris.
+        for x,y,w,h in [(7,sh+7,6,12),(-10,sh+8,5,9),(9,-28,4,8)]:
+            rock(p,x,y,w,h)
+        p.line([(-5,sh+18),(-2,sh+20),(-4,-32)],41)
+        p.line([(-7,-34),(-5,-32),(-6,-29)],43)
+    # Near arm is thick and low; the far hand stays behind the body/equipment.
+    ax=3 if p.side else 10
+    p.poly([(ax-3,sh+5),(ax+3,sh+6),(ax+5,-33-s),(ax+3,-26-s),
+            (ax-1,-26-s),(ax-3,-30-s)],r)
+    p.line([(ax+1,sh+8),(ax+2,-33-s)],r+2,2)
+    ax=-1 if p.side else -12
+    p.poly([(ax-3,sh+4),(ax+3,sh+3),(ax+5,sh+10),(ax+3,-31+s),
+            (ax+2,-23+s),(ax-4,-22+s),(ax-6,-27+s),(ax-4,-33+s)],r)
+    p.poly([(ax-2,sh+6),(ax+1,sh+6),(ax+2,sh+12),(ax,-30+s),
+            (ax-3,-27+s),(ax-4,-30+s)],r+2,None)
+    p.line([(ax-3,-26+s),(ax,-25+s)],r+3)
+    if stage==0:
+        p.line([(ax-1,-24+s),(ax+2,-8)],BARK0,3)
+        p.poly([(ax-1,-17),(ax+4,-18),(ax+7,-10),(ax+5,-6),
+                (ax,-7),(ax-2,-12)],BARK1)
+        p.line([(ax,-15),(ax+3,-9)],BARK3)
+    else:
+        rock(p,ax-1,-18+s,9 if stage==1 else 8,17)
+        p.line([(ax-5,-24+s),(ax-3,-22+s),(ax,-22+s)],r+2,2)
+    # Heavy brow, off-centre nose and jaw. Back view has no facial features.
+    p.poly([(hx-5,top+3),(hx,top),(hx+6,top+2),(hx+8,top+8),
+            (hx+5,top+17),(hx-2,top+19),(hx-7,top+13),(hx-8,top+8)],r)
+    if not p.back:
+        p.poly([(hx-5,top+4),(hx,top+2),(hx+3,top+5),(hx+2,top+10),
+                (hx-3,top+13),(hx-6,top+10)],r+2,None)
+        p.line([(hx-6,top+7),(hx-2,top+7)],r,2)
+        p.line([(hx-5,top+8),(hx-4,top+8)],GOLD)
+        if not p.side:p.line([(hx+2,top+7),(hx+4,top+7)],INK)
+        p.poly([(hx-4,top+9),(hx-2,top+9),(hx-2,top+12),(hx-6,top+12)],r+3,r+1)
+        p.line([(hx-5,top+15),(hx+1,top+15),(hx+3,top+13)],INK)
+        p.line([(hx-4,top+14),(hx-4,top+15)],BARK4)
+    else:
+        p.line([(hx-5,top+5),(hx-4,top+10),(hx,top+13)],r+2)
+    if stage==0:
+        p.poly([(hx-6,top+4),(hx-5,top),(hx-1,top-2),(hx+4,top),
+                (hx+6,top+5),(hx+1,top+3),(hx-2,top+4)],BARK0)
+    elif stage==1:
+        p.line([(hx+4,top+10),(hx+3,top+17),(hx,top+20),(hx-4,top+17)],BARK0,3)
+        p.line([(hx+2,top+17),(hx,top+18)],BARK2)
+    else:
+        rock(p,hx+1,top+5,7,9)
+    return p.finish()
+
+
+def gorger(facing,phase,stage):
+    p=batch4_figure(facing,phase)
+    s=p.step
+    r=[SKIN,22,12][stage]
+    top=[-46,-57,-66][stage]
+    broad=[7,10,14][stage]
+    # Splayed, bent legs and bare hooked toes.
+    for x,st in [(5,-s),(-5,s)]:
+        if p.side:x=2 if x>0 else -2
+        p.poly([(x-3,-24),(x+3,-24),(x+4+st*2,-14),(x+st*2,-7),
+                (x+st*3,-3),(x-6+st*3,-2),(x-7+st*3,-4),(x-3+st*2,-7),
+                (x+st,-14),(x-4,-20)],r)
+        p.line([(x-1,-21),(x+1+st*2,-14),(x-2+st*2,-7)],r+2,2)
+        p.line([(x-5+st*3,-3),(x-3+st*3,-3)],r+4)
+    # Tattered burial cloth separates the pelvis from the bloated torso.
+    p.poly([(-8,-29),(9,-28),(10,-19),(4,-17),(1,-21),(-3,-18),(-9,-22)],VELVET)
+    p.line([(-7,-26),(-3,-23),(-3,-20)],VELVET+2)
+    hx=-8 if p.side else -5
+    p.poly([(-broad,top+17),(-4,top+8),(6,top+9),(broad,top+17),
+            (broad+1,-31),(7,-23),(-3,-22),(-broad-2,-30)],r)
+    p.poly([(-broad+2,top+17),(-4,top+10),(3,top+12),(7,top+20),
+            (6,-28),(-1,-25),(-broad+1,-30)],r+1,None)
+    p.poly([(-broad+2,-35),(-3,top+17),(2,top+19),(4,-30),
+            (0,-27),(-7,-29)],r+2,None)
+    if p.back:
+        p.line([(1,top+13),(3,top+23),(3,-29)],r,2)
+        for y in range(top+16,-29,5):p.line([(1,y),(4,y+1)],r+3)
+    elif stage==0:
+        for y in range(top+20,-28,4):p.line([(-7,y),(-4,y+2),(0,y)],r)
+    else:
+        p.line([(-4,-31),(-2,-30),(1,-31)],r)
+        p.line([(-7,-28),(-3,-26),(2,-27)],r+3)
+        if stage==2:
+            # Sewn belly and broad tomb collar give the glutton its own design.
+            p.line([(4,top+22),(6,-33),(4,-27)],r)
+            for y in range(top+24,-27,4):p.line([(3,y),(6,y+1)],BARK3)
+            p.line([(-9,top+15),(-3,top+19),(6,top+16)],40,3)
+            p.line([(-9,top+14),(-3,top+18),(6,top+15)],43)
+    # Far reaching arm, followed by the near hanging arm and three long claws.
+    for near in (False,True):
+        ax=(-4 if p.side else -broad) if near else broad-1
+        st=s if near else -s
+        end=ax-2 if near else ax+2
+        p.poly([(ax-2,top+17),(ax+3,top+17),(ax+4,top+25),
+                (end+3,-20+st),(end,-15+st),(end-3,-17+st),
+                (end-3,-22+st),(ax-3,top+27)],r)
+        p.line([(ax,top+20),(ax+1,top+27),(end,-21+st)],r+3 if near else r+1,2)
+        for dx,dy in [(-2,0),(0,2),(2,1)]:
+            p.line([(end+dx,-18+st),(end+dx-1,-13+st+dy),
+                    (end+dx-3,-12+st+dy)],r+4)
+    p.poly([(hx-4,top+3),(hx,top),(hx+7,top+3),(hx+7,top+10),
+            (hx+3,top+19),(hx-4,top+19),(hx-7,top+12),(hx-7,top+7)],r)
+    if p.back:
+        p.line([(hx-3,top+3),(hx+2,top+4),(hx+4,top+9)],r+2)
+    else:
+        p.poly([(hx-4,top+4),(hx+1,top+2),(hx+3,top+6),
+                (hx+1,top+11),(hx-5,top+10)],r+3,None)
+        p.line([(hx-5,top+7),(hx-2,top+8)],INK,2)
+        p.line([(hx-4,top+7),(hx-3,top+7)],GOLD)
+        if not p.side:p.line([(hx+2,top+7),(hx+4,top+6)],INK)
+        p.poly([(hx-6,top+12),(hx+3,top+11),(hx+2,top+17),(hx-3,top+18)],INK)
+        for dx in (-4,-1,2):p.line([(hx+dx,top+12),(hx+dx,top+14)],BARK4)
+        p.line([(hx-4,top+17),(hx+1,top+17)],r+4)
+    # Sparse swept hair is a single designed shape, not random texture.
+    p.poly([(hx-5,top+2),(hx-1,top-2),(hx+5,top),(hx+8,top+4),
+            (hx+6,top+9),(hx+3,top+4),(hx,top+3)],ASH0)
+    p.line([(hx,top),(hx+4,top+2),(hx+5,top+4)],ASH2)
+    if stage==1 and not p.back:
+        p.line([(-5,top+19),(-2,top+22),(2,top+21)],BARK1,2)
+        p.poly([(-2,top+22),(0,top+22),(1,top+26),(-2,top+27)],BARK3)
+    return p.finish()
+
+
+def blade(p,x,y,length,royal=False):
+    p.line([(x,y+2),(x,y+7)],BARK1,2)
+    p.poly([(x-1,y),(x-1,y-length+3),(x+1,y-length),
+            (x+2,y-length+4),(x+1,y)],40)
+    p.line([(x,y-2),(x,y-length+4)],44)
+    p.line([(x+1,y-3),(x+1,y-length+5)],42)
+    p.line([(x-4,y),(x+4,y)],BARK3 if royal else 42,2)
+    if royal:p.line([(x,y+5),(x,y+6)],GOLD)
+
+
+def skull(p,x,y,side=False,back=False,large=False):
+    w=5 if large else 4
+    p.poly([(x-w,y+2),(x-2,y),(x+3,y),(x+w+1,y+3),
+            (x+w,y+8),(x+2,y+9),(x+1,y+13),(x-3,y+13),
+            (x-4,y+9),(x-w-1,y+6)],BARK1)
+    p.poly([(x-w+1,y+3),(x-2,y+1),(x+2,y+1),(x+3,y+5),
+            (x+1,y+8),(x-3,y+8)],BARK3,None)
+    p.line([(x-2,y+2),(x+1,y+2)],BARK4)
+    if back:
+        p.line([(x+1,y+4),(x,y+7),(x+1,y+9)],BARK2)
+    else:
+        p.poly([(x-4,y+5),(x-1,y+5),(x-1,y+8),(x-3,y+8)],INK,None)
+        p.line([(x-3,y+6),(x-2,y+6)],SPIRIT_RAMPS['water']+3)
+        if not side:p.line([(x+2,y+5),(x+3,y+6)],INK,2)
+        p.line([(x-1,y+9),(x-2,y+10)],INK)
+        p.line([(x-3,y+12),(x+1,y+12)],BARK4)
+        p.line([(x-1,y+11),(x-1,y+12)],BARK1)
+
+
+def undead_warrior(facing,phase,stage,bones=False):
+    p=batch4_figure(facing,phase)
+    s=p.step
+    top=([-60,-65,-73] if bones else [-62,-71,-80])[stage]
+    sh=top+16
+    # Lengthen the legs as the upper tiers grow; chest stays anatomical.
+    # This is a coordinate projection before drawing, never bitmap resizing.
+    waist=[-28,-33,-38][stage]
+    native_pts=p.pts
+    def anatomy(points):
+        def ycoord(y):
+            if y<=sh:return y
+            if y>=-27:return y*waist/-27
+            return sh+(y-sh)*(waist-sh)/(-27-sh)
+        return native_pts([(round(x*.78) if p.side else x,round(ycoord(y))) for x,y in points])
+    p.pts=anatomy
+    cloth=VELVET if not bones else 34
+    armor=40
+    # Trailing cape belongs to duelists; legionaries have short split tabards.
+    if not bones:
+        tail=[-16,-10,-7][stage]
+        p.poly([(-4,sh),(7,sh+1),(10,-31),(14+s,tail),
+                (8+s,tail+2),(4+s,tail-2),(-1+s,tail+1),(-6,-30)],cloth)
+        p.poly([(2,sh+5),(6,sh+5),(7,-31),(10+s,tail-1),
+                (6+s,tail),(3,-30)],cloth+1,None)
+        p.line([(5,sh+8),(5,-30),(8+s,tail-1)],cloth+3)
+        if stage==2:p.line([(5+s,tail),(8+s,tail+1),(12+s,tail-1)],BARK3)
+    for near in (False,True):
+        x=(-4 if near else 5) if not p.side else (-2 if near else 2)
+        st=s*(1 if near else -1)
+        if bones and stage<2:
+            p.line([(x,-25),(x+st*2,-14),(x-1+st*3,-4)],BARK1,4)
+            p.line([(x-1,-24),(x-1+st*2,-15)],BARK4)
+            p.line([(x+st*2,-12),(x-2+st*3,-5)],BARK3,2)
+            p.line([(x-3+st*3,-3),(x+1+st*3,-3)],BARK3,2)
+        else:
+            p.poly([(x-3,-27),(x+3,-27),(x+3+st,-16),
+                    (x+2+st*2,-5),(x+1+st*3,-2),(x-5+st*3,-2),
+                    (x-6+st*3,-4),(x-2+st*2,-7),(x-3+st,-16)],armor)
+            p.line([(x-1,-24),(x+st,-17),(x-1+st*2,-8)],43,2)
+            p.line([(x-2+st,-15),(x+2+st,-15)],44)
+            p.line([(x-4+st*3,-3),(x+st*3,-3)],42)
+    # Chest plane is shifted left, with the narrow side plane on screen right.
+    chest=[(-7,sh+1),(2,sh-1),(8,sh+3),(7,-27),(2,-23),(-6,-25),(-9,sh+9)]
+    p.poly(chest,armor if not bones or stage else BARK1)
+    if bones and stage==0:
+        p.poly([(-6,sh+4),(2,sh+3),(5,sh+7),(4,-29),(-5,-29)],INK,None)
+        p.line([(-1,sh+4),(0,-27)],BARK2,2)
+        for y in range(sh+5,-29,4):
+            p.line([(-6,y),(-4,y+2),(0,y+1),(4,y-1)],BARK3)
+        p.poly([(-6,-28),(0,-26),(5,-29),(4,-24),(0,-23),(-4,-24)],BARK2)
+    else:
+        p.poly([(-6,sh+2),(1,sh+1),(3,sh+6),(2,-29),(-4,-28),(-7,sh+9)],42,None)
+        p.line([(-5,sh+4),(0,sh+3),(1,sh+9)],44)
+        p.line([(3,sh+5),(5,sh+8),(4,-29)],41)
+        # Overlapping lower breastplate/lames prevent a featureless metal tube.
+        for y in (-35,-31):
+            if y>sh+12:p.line([(-5,y),(-1,y+1),(4,y-1)],41)
+        if stage==2 and not p.back:
+            p.line([(-4,sh+14),(-3,-33),(0,-31),(2,-33),(3,sh+14)],BARK2)
+        if p.back:p.line([(-3,sh+7),(1,sh+10),(3,sh+7)],41)
+        else:
+            p.line([(-5,sh+11),(-1,sh+14),(2,sh+12)],43)
+            p.line([(-2,sh+7),(-2,sh+11)],BARK3 if stage==2 else VELVET+3)
+        p.poly([(-7,-29),(6,-29),(8,-22),(4,-20),(0,-23),(-5,-21),(-8,-23)],41)
+        p.line([(-6,-27),(5,-27)],BARK2)
+        if bones:
+            p.poly([(-3,-26),(3,-26),(4,-16),(0,-18),(-3,-17)],cloth)
+            p.line([(-1,-25),(0,-19)],cloth+3)
+    if p.back and not bones:
+        p.poly([(-6,sh),(5,sh),(7,-30),(11+s,-10),(5+s,-7),
+                (0+s,-10),(-4+s,-8),(-7,-29)],cloth)
+        p.line([(-5,sh+2),(0,sh+5),(4,sh+2)],BARK2 if stage==2 else cloth+2)
+        p.line([(-3,sh+7),(-3,-29),(s,-12)],cloth+2)
+        p.line([(3,sh+8),(4,-28),(7+s,-11)],cloth+1)
+    if p.back and bones and stage==0:
+        p.line([(0,sh+4),(1,-26)],BARK1,3)
+        for y in range(sh+5,-27,3):p.line([(-1,y),(1,y)],BARK4)
+    # Narrow far arm and sword project outside the torso, held on the far side.
+    ax=7 if not p.side else -7
+    st=-s
+    p.line([(ax,sh+5),(ax+2,sh+15),(ax+3,-26+st)],BARK1 if bones and stage==0 else 41,3)
+    p.line([(ax,sh+7),(ax+1,sh+14)],BARK3 if bones and stage==0 else 43)
+    swordx=-13 if p.side else ax+4
+    if p.side:p.line([(ax+2,sh+15),(swordx,-24+st)],BARK1 if bones and stage==0 else 41,3)
+    blade(p,swordx,-28+st,[18,24,30][stage],stage==2)
+    p.line([(swordx-1,-24+st),(swordx+2,-24+st)],BARK3,2)
+    # Near pauldron overlaps chest; a larger shield changes armored silhouettes.
+    ax=-3 if p.side else -9
+    if bones and stage==0:
+        p.line([(ax,sh+5),(ax-2,sh+14),(ax-1,-21+s)],BARK1,3)
+        p.line([(ax,sh+6),(ax-2,sh+13)],BARK4)
+        p.line([(ax-2,sh+16),(ax-2,-22+s)],BARK3)
+        p.line([(ax-3,-21+s),(ax,-21+s)],BARK4)
+    else:
+        p.plate(ax,sh+10,5 if stage==2 else 4,10,armor)
+        p.line([(ax-1,sh+10),(ax-2,-27+s)],41,4)
+        p.line([(ax-2,sh+11),(ax-3,-29+s)],43)
+        shield=(bones and stage>=1) or (not bones and stage==1)
+        if shield:
+            w=3 if p.side else 6
+            y=-24+s
+            p.poly([(ax-w,y-13),(ax+w,y-12),(ax+w,y-2),
+                    (ax,y+4),(ax-w,y-2)],BARK1)
+            p.poly([(ax-w+1,y-11),(ax+w-1,y-10),(ax+w-1,y-3),
+                    (ax,y+1),(ax-w+1,y-3)],cloth+1,None)
+            if p.back:
+                p.line([(ax-w+2,y-9),(ax+w-2,y-2)],BARK1,2)
+                p.line([(ax-1,y-7),(ax+1,y-5)],43,2)
+            else:
+                p.line([(ax,y-9),(ax,y-1)],BARK3,2)
+                p.line([(ax-w+2,y-6),(ax+w-2,y-6)],BARK3)
+        else:
+            p.line([(ax-2,-28+s),(ax-1,-23+s)],43,3)
+            p.line([(ax-2,-22+s),(ax,-21+s)],BARK3,2)
+    hx=-5 if p.side else -3
+    # Vertebrae physically join jaw and gorget in every view.
+    p.line([(hx,top+11),(hx+1,sh+3)],BARK1,4)
+    p.line([(hx-1,top+13),(hx,sh+1)],BARK3)
+    p.line([(hx-2,sh),(hx+3,sh)],41,2)
+    skull(p,hx,top,p.side,p.back,stage==2)
+    if stage>=1:
+        # Open-faced sallet leaves the skull jaw visible from the down view.
+        p.poly([(hx-6,top+5),(hx-5,top),(hx,top-3),(hx+5,top-1),
+                (hx+7,top+4),(hx+5,top+10),(hx+3,top+9),(hx+3,top+3),
+                (hx-2,top+2),(hx-4,top+5)],armor)
+        p.line([(hx-4,top),(hx,top-2),(hx+3,top)],43)
+        if p.back:p.poly([(hx-4,top+3),(hx+4,top+2),(hx+4,top+9),(hx-2,top+11)],41)
+        if stage==2 and not bones:
+            p.poly([(hx-5,top),(hx-6,top-6),(hx-2,top-3),(hx,top-7),
+                    (hx+2,top-3),(hx+5,top-5),(hx+4,top)],BARK2)
+            p.line([(hx-4,top-1),(hx+3,top-1)],BARK4)
+        elif bones:
+            p.poly([(hx+1,top-2),(hx+2,top-7),(hx+5,top-8),
+                    (hx+8,top-4),(hx+8,top+4),(hx+5,top+1),(hx+4,top-4)],cloth)
+            p.line([(hx+3,top-5),(hx+5,top-5),(hx+6,top-2)],cloth+3)
+    elif not bones:
+        p.poly([(hx-5,top+3),(hx-4,top-1),(hx+1,top-3),(hx+5,top),
+                (hx+5,top+5),(hx+2,top+2),(hx-1,top+1)],41)
+        p.line([(hx-3,top),(hx+1,top-1)],43)
+    if stage==2 and bones:
+        # An ossuary reliquary fixed to the near shoulder, rather than a crown.
+        skull(p,ax,sh-1,p.side,p.back)
+    return p.finish()
+
+
+def shade(facing,phase,stage):
+    p=batch4_figure(facing,phase)
+    s=p.step
+    r=SPIRIT_RAMPS['water'] if stage==0 else SPIRIT_RAMPS['wind']
+    if stage==0:
+        # A small lantern soul with a turned face and one long trailing flame.
+        ox=-3 if p.side else 0
+        p.poly([(ox+2,-42),(ox+6,-35),(ox+9,-30),(ox+8,-23),
+                (ox+4,-18),(ox+3+s*2,-13),(ox+8+s*2,-9),
+                (ox+1+s,-10),(ox-3,-17),(ox-8,-21),(ox-9,-28),
+                (ox-6,-34),(ox-1,-36)],r)
+        p.poly([(ox,-37),(ox+4,-31),(ox+5,-26),(ox+2,-20),
+                (ox-3,-21),(ox-6,-26),(ox-4,-31)],r+2,None)
+        p.poly([(ox-1,-33),(ox+2,-29),(ox+1,-24),(ox-3,-25),(ox-4,-28)],r+4,None)
+        if not p.back:
+            p.line([(ox-4,-28),(ox-2,-28)],r)
+            if not p.side:p.line([(ox+2,-28),(ox+3,-29)],r)
+            p.line([(ox-2,-24),(ox,-23)],r+1)
+        else:p.line([(ox+2,-31),(ox+3,-27),(ox+1,-24)],r+3)
+        p.line([(ox+4,-17),(ox+5+s,-14),(ox+9+s,-12)],r+2)
+        return p.finish()
+    top=-62 if stage==1 else -78
+    sh=top+16
+    # Attached drifting robe tails; no blurred glow or disconnected noise pixels.
+    p.poly([(-8,sh+2),(-2,sh-2),(7,sh),(10,sh+8),(7,-29),
+            (12+s*2,-13),(8+s,-7),(2+s,-10),(-1+s,-6),(-5,-14),
+            (-10+s,-10),(-13+s,-15),(-10,-30)],r)
+    p.poly([(-7,sh+4),(-2,sh),(2,sh+4),(2,-30),(5+s,-15),
+            (2+s,-13),(-2,-21),(-5,-16),(-8,-20),(-8,-32)],r+1,None)
+    p.poly([(-5,sh+6),(-2,sh+5),(-1,-31),(-3,-22),(-6,-26)],r+2,None)
+    p.line([(-6,-30),(-5,-22),(-7+s,-16)],r+3)
+    p.line([(5,sh+7),(4,-31),(8+s,-15)],r+2)
+    if p.back:
+        p.line([(-3,sh+3),(1,sh+8),(4,sh+4)],r+3)
+        p.line([(0,sh+10),(1,-30),(3+s,-17)],r)
+    # Trailing far sleeve; near arm crosses the body or carries the tolling bell.
+    p.poly([(7,sh+3),(11,sh+8),(12,-30-s),(15,-25-s),(11,-24-s),
+            (7,-29-s),(5,sh+13)],r)
+    p.line([(9,sh+7),(10,-30-s),(12,-27-s)],r+2)
+    ax=-4 if p.side else -10
+    p.poly([(ax,sh+2),(ax+4,sh+5),(ax+3,sh+15),(ax+5,-29+s),
+            (ax+1,-24+s),(ax-3,-26+s),(ax-4,sh+14)],r)
+    p.line([(ax,sh+6),(ax-1,sh+14),(ax+1,-28+s)],r+3)
+    hx=-5 if p.side else -3
+    p.poly([(hx-6,top+6),(hx-3,top),(hx+3,top-1),(hx+8,top+6),
+            (hx+7,top+16),(hx+3,top+20),(hx-5,top+18),(hx-8,top+12)],r)
+    if not p.back:
+        p.poly([(hx-4,top+5),(hx+1,top+3),(hx+4,top+7),(hx+3,top+13),
+                (hx-1,top+17),(hx-5,top+12)],r+3,None)
+        p.line([(hx-3,top+5),(hx,top+4),(hx+1,top+7)],r+5)
+        p.line([(hx-4,top+8),(hx-2,top+8),(hx-2,top+12)],r)
+        if not p.side:p.line([(hx+1,top+8),(hx+2,top+8),(hx+2,top+13)],r)
+        p.line([(hx-1,top+13),(hx-1,top+15)],r)
+    else:p.line([(hx-3,top+4),(hx+1,top+2),(hx+4,top+7),(hx+3,top+13)],r+2)
+    p.line([(hx-5,top+3),(hx-7,top+9),(hx-5,top+15)],r+2)
+    if stage==1:
+        # A mourning veil trails behind the head; near hand clutches the breast.
+        p.poly([(hx+5,top+2),(hx+9,top+8),(hx+8,-35),
+                (hx+12+s,-28),(hx+6,-31),(hx+4,top+15)],r)
+        p.line([(hx+7,top+9),(hx+6,-37),(hx+8,-32)],r+2)
+        if not p.back:p.line([(ax+2,-28+s),(ax+5,-32+s),(ax+7,-32+s)],r+4,2)
+    else:
+        # Bronze funeral bell hangs visibly from the near hand on a short chain.
+        bx=ax+1
+        p.line([(bx,-26+s),(bx,-20+s)],BARK3)
+        p.poly([(bx-3,-19+s),(bx-4,-13+s),(bx-6,-11+s),
+                (bx-6,-9+s),(bx+6,-9+s),(bx+6,-11+s),
+                (bx+4,-13+s),(bx+3,-19+s),(bx,-21+s)],28)
+        p.poly([(bx-2,-18+s),(bx+1,-19+s),(bx+2,-12+s),
+                (bx-3,-12+s)],30,None)
+        p.line([(bx-1,-18+s),(bx-2,-13+s)],32)
+        p.line([(bx-5,-10+s),(bx+5,-10+s)],31)
+        p.line([(bx,-8+s),(bx+s,-6+s)],BARK3,2)
+        p.line([(-5,sh+2),(0,sh+5),(6,sh+2)],BARK1,2)
+        for x,y in [(-5,sh+4),(0,sh+7),(6,sh+4)]:p.line([(x,y),(x,y+2)],BARK3)
+    return p.finish()
+
+
+def batch4_painter(cid):
+    family,stage=divmod(list(BATCH4).index(cid),3)
+    painters=[lout,gorger,
+              lambda f,p,s:undead_warrior(f,p,s,False),
+              lambda f,p,s:undead_warrior(f,p,s,True),shade]
+    return lambda f,p:painters[family](f,p,stage)
+
+
+def batch4_review():
+    credits=[]
+    refs=['gnoll','pebble-mote','bedrock-spirit']
+    contact=Image.new('RGB',(5*384,5*640),'#45484a')
+    cd=ImageDraw.Draw(contact)
+    ids=list(BATCH4)
+    for row in range(5):
+        for col,cid in enumerate(ids[row*3:row*3+3]+['gnoll','bedrock-spirit']):
+            im=Image.open(ART/(cid+'-walk.png')).convert('RGBA')
+            w,h=im.width//3,im.height//4
+            stand=im.crop((w,0,2*w,h)).resize((w*4,h*4),Image.Resampling.NEAREST)
+            contact.paste(stand,(col*384+(384-w*4)//2,row*640+(144-h)*4),stand)
+            cd.text((col*384+8,row*640+586),cid,fill='#eee8d2')
+    contact.save(JOB/'contact-sheet-x4.png')
+    credits.append('- `contact-sheet-x4.png` — generated by script; nearest-neighbour x4, with existing reference art.')
+    for cid in ids:
+        im=Image.open(ART/(cid+'-walk.png')).convert('RGBA')
+        w,h=im.width//3,im.height//4
+        for facing,label in enumerate(['down','left','right','up']):
+            plate=Image.new('RGBA',(w*3+144,max(h,96)+10),'#45484a')
+            plate.alpha_composite(im.crop((0,facing*h,w*3,(facing+1)*h)),(0,10))
+            for i,ref in enumerate(refs):
+                refim=Image.open(ART/(ref+'-walk.png')).convert('RGBA')
+                plate.alpha_composite(refim.crop((48,0,96,96)),(w*3+i*48,max(h,96)-86))
+            plate=plate.resize((plate.width*8,plate.height*8),Image.Resampling.NEAREST).convert('RGB')
+            ImageDraw.Draw(plate).text((8,6),f'{cid} / {label} / step - stand - step / x8 | gnoll / pebble / bedrock',fill='#eee8d2')
+            name=f'{cid}-{label}-x8.png'
+            plate.save(JOB/name)
+            credits.append(f'- `{name}` — generated by script; nearest-neighbour x8, with existing reference art.')
+        # Compact all-direction plate for inspecting a whole gait at once.
+        rows=[im.crop((0,row*h,w*3,(row+1)*h)) for row in range(4)]
+        top=min(row.getbbox()[1] for row in rows)
+        bottom=max(row.getbbox()[3] for row in rows)
+        rh=max(bottom-top,96)+5
+        allviews=Image.new('RGBA',(w*3+96,rh*4),'#45484a')
+        for row,crop in enumerate(rows):
+            allviews.alpha_composite(crop.crop((0,top,w*3,bottom)),(0,row*rh+rh-(bottom-top)))
+            for i,ref in enumerate(['gnoll','bedrock-spirit']):
+                refim=Image.open(ART/(ref+'-walk.png')).convert('RGBA')
+                allviews.alpha_composite(refim.crop((48,0,96,96)),(w*3+i*48,row*rh+rh-96))
+        allviews=allviews.resize((allviews.width*8,allviews.height*8),Image.Resampling.NEAREST).convert('RGB')
+        d=ImageDraw.Draw(allviews)
+        for row,label in enumerate(['down','left','right','up']):
+            d.text((8,row*rh*8+4),f'{cid} / {label} / x8',fill='#eee8d2')
+        name=f'{cid}-all-frames-x8.png'
+        allviews.save(JOB/name)
+        credits.append(f'- `{name}` — generated by script; all twelve frames, nearest-neighbour x8, with existing reference art.')
+    (JOB/'CREDITS.md').write_text('# Batch 4 review images\n\nExisting reference art retains its provenance in the creature-art README.\n\n'+'\n'.join(credits)+'\n')
+
+
+def batch4_register():
+    import json
+    from pathlib import Path
+    from inventory import families,find,write_report
+    path=ART/'pack.json'
+    pack=json.loads(path.read_text())
+    creatures={c['id']:c for c in pack['creatures']}
+    sheets={s['id']:s for s in pack['sheets']}
+    old_ids=['ogre','hill-giant','stone-giant','ghoul','ghast','ghast',
+             'skeleton','wight','wight','skeleton','skeleton','wight',
+             'will-o-wisp','specter','wraith']
+    for (cid,(name,size,w,h)),old in zip(BATCH4.items(),old_ids):
+        if name in creatures[old]['match']:creatures[old]['match'].remove(name)
+        c={'id':cid,'match':[name],'size':size,'w':w,'h':h,'frames':3,
+           'variants':[{'sheet':cid+'-walk','x':0,'y':0}]}
+        entry={'id':cid+'-walk','png':f'/api/game-tile-packs/creatures/builtin/sheet/{cid}-walk.png',
+               'width':w*144,'height':h*192}
+        if cid in creatures:assert creatures[cid]==c,cid
+        else:pack['creatures'].append(c)
+        if entry['id'] in sheets:assert sheets[entry['id']]==entry,cid
+        else:pack['sheets'].append(entry)
+    path.write_text(json.dumps(pack,separators=(',',':'),ensure_ascii=False)+'\n')
+    path=ART/'CREDITS.md'
+    text=path.read_text()
+    for cid in BATCH4:
+        if f'`{cid}-walk.png`' not in text:
+            text+=f'- `{cid}-walk.png` — generated by script; native grid drawing, indexed palette.\n'
+    path.write_text(text)
+    baseline=json.loads(Path(__file__).with_name('coverage-before.json').read_text())
+    write_report(pack,baseline,JOB)
+    path=JOB/'MISSING.md'
+    text=path.read_text().replace('this job’s starting coverage','batch 1’s starting coverage')
+    text+='\n## Classic art assignments\n\nBatch 4 adds fifteen bespoke sheets for louts, gorgers, grave-duelists, bones and shades. '
+    text+='Only Peak Colossus uses 96×144 frames; the other fourteen use 48×96. Down poses turn in three-quarter view. '
+    text+='Classic fantasy now has 55 names using scripted art and 58 borrowing existing figures. No rules or combat footprints change.\n\n'
+    text+='| Family | Display name | Pack art | Source |\n| --- | --- | --- | --- |\n'
+    bespoke=set(BATCH4)|set(BATCH3)|{c for ids in SPIRIT_IDS.values() for c in ids}|set(GEL_RAMPS)|{'mire-tick','cinder-moth'}
+    for family in families():
+        for name in family['names'].get('high_fantasy',[]):
+            cid=find(pack,name)
+            text+=f"| {family['id']} | {name} | {cid} | {'scripted' if cid in bespoke else 'existing'} |\n"
+    path.write_text(text)
+
+
+def batch4_main():
+    import os
+    from pathlib import Path
+    global JOB
+    JOB=Path(os.environ.get('SPRITE_JOB_DIR',JOB.parent/'sprites4'))
+    JOB.mkdir(parents=True,exist_ok=True)
+    for cid,(_,_,w,h) in BATCH4.items():
+        sheet(cid+'-walk',batch4_painter(cid),(w*48,h*48))
+    batch4_register()
+    batch4_review()
+
+
 if __name__ == '__main__':
     import sys
-    if '--batch3' in sys.argv:
+    if '--batch4' in sys.argv:
+        batch4_main()
+    elif '--batch3' in sys.argv:
         batch3_main()
     elif '--batch2' in sys.argv:
         spirits_main()
