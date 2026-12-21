@@ -1,7 +1,7 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { sheetPngSize, type CreaturePack, type CreaturePackCreature } from "@marinara-engine/shared";
 import { decodePartySprite } from "../../lib/party-sprite-image";
-import { findPartySpriteMember } from "../../lib/party-sprite-member";
+import { findPartySpriteMember, partySpriteMemberSheets } from "../../lib/party-sprite-member";
 
 interface Member {
   id: string;
@@ -11,6 +11,9 @@ interface Member {
 type Art = { pack: CreaturePack; creature: CreaturePackCreature };
 const PartySpriteContext = createContext<(id: string, name: string) => Art | null>(() => null);
 export const usePartySpriteArt = () => useContext(PartySpriteContext);
+const PartySpriteSheetsContext = createContext<readonly (string | null)[] | undefined>(undefined);
+/** Validated sheets in party order; undefined outside a game preserves the scenes' legacy party. */
+export const usePartySpriteSheets = () => useContext(PartySpriteSheetsContext);
 
 /** Validate imported pixels once per mounted party, then reuse the normal board art renderer. */
 export function PartySpriteProvider({ members, children }: { members: readonly Member[]; children: ReactNode }) {
@@ -53,15 +56,21 @@ export function PartySpriteProvider({ members, children }: { members: readonly M
       active = false;
     };
   }, [members]);
+  const artFor = useMemo(
+    () => (id: string, name: string) => {
+      if (ready?.members !== members) return null;
+      const member = findPartySpriteMember(members, id, name);
+      return member ? (ready.art.get(member.id) ?? null) : null;
+    },
+    [members, ready],
+  );
+  const sheets = useMemo(
+    () => partySpriteMemberSheets(members, (id, name) => artFor(id, name)?.pack.sheets[0]?.png ?? null),
+    [members, artFor],
+  );
   return (
-    <PartySpriteContext.Provider
-      value={(id, name) => {
-        if (ready?.members !== members) return null;
-        const member = findPartySpriteMember(members, id, name);
-        return member ? (ready.art.get(member.id) ?? null) : null;
-      }}
-    >
-      {children}
+    <PartySpriteContext.Provider value={artFor}>
+      <PartySpriteSheetsContext.Provider value={sheets}>{children}</PartySpriteSheetsContext.Provider>
     </PartySpriteContext.Provider>
   );
 }

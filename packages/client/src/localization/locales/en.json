@@ -9278,7 +9278,7 @@
   "ui.characters.partySprite.body": "Base body",
   "ui.characters.partySprite.cloth": "Clothes",
   "ui.characters.partySprite.defaultHint": "Keep each view’s default appearance. The walking example below shows a built-in human base.",
-  "ui.characters.partySprite.description": "A portable walking sprite for combat boards. Overworld, town and dungeon views currently keep their existing look.",
+  "ui.characters.partySprite.description": "A portable walking sprite for combat boards and 3D dungeons. The leader also appears on the Overworld. Towns and 2D dungeons keep their existing look.",
   "ui.characters.partySprite.direction.down": "Down",
   "ui.characters.partySprite.direction.left": "Left",
   "ui.characters.partySprite.direction.right": "Right",

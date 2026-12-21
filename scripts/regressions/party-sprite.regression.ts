@@ -14,7 +14,7 @@ import {
   personaFromCard,
 } from "../../packages/shared/src/utils/authored-card.js";
 import { personaCreateInputSchema } from "../../packages/shared/src/schemas/persona.schema.js";
-import { findPartySpriteMember } from "../../packages/client/src/lib/party-sprite-member.js";
+import { findPartySpriteMember, partySpriteMemberSheets } from "../../packages/client/src/lib/party-sprite-member.js";
 
 const bytes = readFileSync(new URL("../../packages/client/public/party-sprites/commoner.png", import.meta.url));
 const sprite = { version: 1 as const, png: `data:image/png;base64,${bytes.toString("base64")}` };
@@ -82,4 +82,41 @@ assert.equal(findPartySpriteMember(members, "b", "Ada"), members[1]);
 assert.equal(findPartySpriteMember(members, "fight-1", " ada "), null);
 assert.equal(findPartySpriteMember(members, "fight-2", " BRYN "), members[2]);
 assert.equal(findPartySpriteMember(members, "fight-3", "Unknown"), null);
-process.stdout.write("Party sprite validation, projection and identity regressions passed.\n");
+// The exact same resolution feeds boards and ordered map figures. Missing/invalid sheets keep
+// their slots, including the leader: the Overworld must not borrow the first equipped follower.
+const validated = new Map([
+  ["b", sprite.png],
+  ["c", "second-validated-sheet"],
+]);
+const sheetFor = (id: string, name: string) => {
+  const member = findPartySpriteMember(members, id, name);
+  return member ? (validated.get(member.id) ?? null) : null;
+};
+assert.deepEqual(partySpriteMemberSheets(members, sheetFor), [null, sprite.png, "second-validated-sheet"]);
+assert.equal(partySpriteMemberSheets(members, sheetFor)[0], null);
+assert.deepEqual(partySpriteMemberSheets([members[2]!, members[0]!, members[1]!], sheetFor), [
+  "second-validated-sheet",
+  null,
+  sprite.png,
+]);
+assert.deepEqual(partySpriteMemberSheets([members[1]!], sheetFor), [sprite.png]);
+assert.deepEqual(partySpriteMemberSheets([], sheetFor), []);
+assert.deepEqual(
+  partySpriteMemberSheets(members, () => null),
+  [null, null, null],
+);
+assert.deepEqual(
+  partySpriteMemberSheets(
+    [
+      { id: "combat-ada", name: "Ada" },
+      { id: "combat-bryn", name: " BRYN " },
+    ],
+    sheetFor,
+  ),
+  [null, "second-validated-sheet"],
+);
+// Clearing, removal, or validation failure cannot leave the previous member's art in a slot.
+validated.delete("b");
+assert.deepEqual(partySpriteMemberSheets(members, sheetFor), [null, null, "second-validated-sheet"]);
+assert.deepEqual(partySpriteMemberSheets([members[0]!], sheetFor), [null]);
+process.stdout.write("Party sprite validation, projection, identity and ordered scene-list regressions passed.\n");

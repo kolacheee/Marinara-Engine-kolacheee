@@ -2,6 +2,7 @@
 // marker (a standard with a pennant, a turning crystal and a pulsing ground ring). labels: false hides names,
 // party [x, y] puts the party on a map cell (default: the start place's settlement, on its square).
 import * as THREE from 'three';
+import { creatureFacingToward, CREATURE_FACINGS } from '@marinara-engine/shared';
 import { styleOf } from './styles.js';
 
 const FONTS = { medieval: "'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif", eastern: "'Palatino Linotype', Palatino, Georgia, serif",
@@ -27,7 +28,7 @@ export function nameOf(name, id, fam) {
   return a[h % a.length] + b[(h >>> 8) % b.length];
 }
 
-export function build(W, { scene, P, host, labels: show = true, party = null, game = false, space }) {
+export function build(W, { scene, P, host, labels: show = true, party = null, partySheet = null, game = false, space }) {
   const fam = space ? 'space' : styleOf(W.data.family), [ink, bg, edge] = PLATE[fam] || PLATE.medieval, font = FONTS[fam] || FONTS.medieval;
   const root = document.createElement('div');
   root.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden;';
@@ -62,7 +63,7 @@ export function build(W, { scene, P, host, labels: show = true, party = null, ga
   }
 
   // ---- party marker
-  const g = new THREE.Group();
+  const g = new THREE.Group(), standard = new THREE.Group(); g.add(standard);
   let px, pz;
   if (party) [px, pz] = W.cellPos(party[0], party[1]);
   else {
@@ -84,9 +85,27 @@ export function build(W, { scene, P, host, labels: show = true, party = null, ga
     ring.rotation.x = -Math.PI / 2; ring.position.y = .03;
     const base = new THREE.Mesh(new THREE.CylinderGeometry(.16, .2, .06, 8), new THREE.MeshStandardMaterial({ color: 0x7a7066, roughness: .9 })); base.position.y = .03;
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, 1.3, 6), new THREE.MeshBasicMaterial({ color: 0xffe0a0, transparent: true, opacity: .55, depthWrite: false })); beam.position.y = .65;
-    if (space) g.add(gem); else { if (party || game) g.add(pole, flag, base); else g.add(beam); g.add(gem, ring); } g.position.set(px, gy, pz); g.scale.setScalar(1.4); scene.add(g);
+    if (space) standard.add(gem); else { if (party || game) standard.add(pole, flag, base); else standard.add(beam); standard.add(gem, ring); } g.position.set(px, gy, pz); g.scale.setScalar(1.4); scene.add(g);
     marker = { flag, gem, ring, base: flag.geometry.attributes.position.array.slice() };
   }
+
+  // The provider supplies an already validated sheet. Keep the standard visible until the texture loads.
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, alphaTest: .5 }));
+  sprite.center.set(.5, 0); sprite.scale.set(.8, 1.6, 1); sprite.visible = false; g.add(sprite);
+  let png = null, texture = null, disposed = false, facing = 'down', step = 0, lastTick = null;
+  const lastParty = g.position.clone();
+  const setPartySheet = (next) => {
+    if (next === png || disposed) return;
+    png = next; texture?.dispose(); texture = null; sprite.material.map = null; sprite.visible = false; standard.visible = true;
+    if (!next) return;
+    const t = new THREE.TextureLoader().load(next, () => {
+      if (disposed || texture !== t) { t.dispose(); return; }
+      sprite.material.map = t; sprite.material.needsUpdate = true; sprite.visible = !!marker; standard.visible = false;
+    }, undefined, () => { if (texture === t) { texture = null; sprite.visible = false; standard.visible = true; } t.dispose(); });
+    t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;
+    t.repeat.set(1 / 3, 1 / 4); t.offset.set(1 / 3, 3 / 4); texture = t;
+  };
+  setPartySheet(partySheet);
 
   // the chosen place: a slow gold ring on the ground round it
   const pickRing = new THREE.Mesh(new THREE.RingGeometry(.92, 1, 48), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: .75, depthWrite: false }));
@@ -94,12 +113,19 @@ export function build(W, { scene, P, host, labels: show = true, party = null, ga
   const v = new THREE.Vector3();
   return {
     group: null,
-    dispose() { root.remove(); },
+    dispose() { disposed = true; texture?.dispose(); sprite.material.dispose(); g.remove(sprite); root.remove(); },
+    setPartySheet,
     /** Moves the party marker to a world point (x, z). */
     setParty(x, z) { g.position.set(x, space ? 4.9 : Math.max(W.heightAt(x, z), 0), z); },
     /** Rings the chosen place (world x, z and radius), or none. */
     setSelected(at) { pickRing.visible = !!at; if (at) { pickRing.position.set(at[0], Math.max(W.heightAt(at[0], at[1]), 0) + .06, at[1]); pickRing.scale.setScalar(at[2]); } },
     tick(t, cam) {
+      const dx = g.position.x - lastParty.x, dz = g.position.z - lastParty.z, moving = Math.hypot(dx, dz) > 1e-6;
+      if (moving) facing = creatureFacingToward(dx, dz, facing);
+      step = moving ? step + (lastTick === null ? 0 : Math.min(.25, t - lastTick)) : 0;
+      lastParty.copy(g.position); lastTick = t;
+      if (sprite.visible && texture) { const frame = moving ? [0, 1, 2, 1][Math.floor(step / .15) % 4] : 1;
+        texture.offset.set(frame / 3, (3 - CREATURE_FACINGS.indexOf(facing)) / 4); }
       if (pickRing.visible) pickRing.material.opacity = .55 + Math.sin(t * 3) * .2;
       if (marker) {
         marker.gem.rotation.y = t * 1.6; marker.gem.position.y = 1.45 + Math.sin(t * 2.2) * .06;

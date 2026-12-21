@@ -35,6 +35,8 @@ export interface Overworld3dOptions {
   target?: [number, number] | null;
   /** The map cell the party stands on (default: the start place's square). */
   party?: [number, number] | null;
+  /** The leader's validated card PNG, or null for the standard marker. */
+  partySheet?: string | null;
   labels?: boolean;
   water?: boolean;
   /** Contact shadows under models (default true). */
@@ -65,6 +67,7 @@ export interface Overworld3dApi {
   glideTo(where: [number, number] | string): void;
   /** The party on a map cell (fractions between cells while it walks). */
   setParty(x: number, y: number): void;
+  setPartySheet(sheet: string | null): void;
   /** Where a place stands in the scene, as a map cell with fractions (a town's square, a site's mouth). */
   spotOf(id: string): [number, number] | null;
   /** Free roaming: hold the party (a meeting on the way) or let it walk again; `at` puts it on a map point. */
