@@ -215,28 +215,102 @@ Pour trouver le serveur des avis, et le proxy quand un [proxy sortant](#outbound
 
 ## Multijoueur facultatif
 
-Le multijoueur est désactivé par défaut. Il permet de partager un salon privé Conversation, Roleplay ou Game sans plafond fixe de participants. Chaque invité utilise sa propre installation Marinara de confiance. Les invités n'ont besoin d'aucune connexion d'IA. L'hôte fournit les connexions d'IA et peut lire et conserver les contenus partagés. Tant que l'une des deux barrières est fermée, Marinara n'effectue aucune vérification de session, de certificat ou de pair en arrière-plan.
+Partage une nouvelle session Conversation, Roleplay ou Game Mode avec des amis. Chacun utilise son propre Marinara. Seul l'hôte a besoin d'une connexion IA pour les réponses. Un chat existant peut fournir la configuration, mais ses messages, notes et souvenirs restent privés.
 
-1. Définis `MULTIPLAYER_ENABLED=true` dans le `.env` de chaque installation Marinara participante et redémarre-la. Seule la valeur exacte `true` fonctionne, et le rechargement à chaud ne l'applique pas.
-2. Ouvre **Settings → Advanced → Multiplayer** (Paramètres → Avancé → Multijoueur), lis l'avertissement et active le réglage. Cela ne lance aucune écoute et ne rejoint aucun salon.
-3. Pour héberger, utilise **Create shared session** (créer une session partagée) ou **Play together** (jouer ensemble) dans le parcours de mode ou de configuration. Vérifie la configuration, ton nom affiché et le texte de persona que tu partages. Un chat existant ne partage que ses choix de configuration, jamais son historique, ses notes ni ses souvenirs.
-4. Sur l'hôte, définis `SSL_CERT` et `SSL_KEY` pour un certificat valide pour le nom d'hôte du salon et reconnu par les invités. Choisis une adresse HTTPS et un port distincts pour le salon, par exemple `https://room.example.org:7861`. L'action d'hébergement ouvre ce port. Ne fais passer que le port du salon par ton pare-feu ou ton routeur. N'expose pas l'API normale de Marinara. Aucune redirection de port, aucun relais ni aucun contournement de certificat n'est configuré pour toi.
-5. Définis un mot de passe de salon d'au moins 12 caractères, différent de tes identifiants d'administration. Envoie séparément l'invitation à durée limitée et le mot de passe à des personnes de confiance. L'invité vérifie l'empreinte liée au nom d'hôte, le nom du salon et le texte de persona, puis demande à entrer. L'hôte approuve chaque demande dans **Players** (joueurs) avant tout envoi d'historique.
+> **Attention :** Joue uniquement avec des personnes de confiance. L'hôte peut voir ton adresse réseau, conserver ce que tu partages et l'envoyer à ses services d'IA. Ne partage jamais d'identifiants, de clés API ou d'informations personnelles, et n'installe aucun fichier, extension ou client fourni par un hôte.
 
-Limites et comportement :
+### Activer le multijoueur
 
-- TLS vérifie la chaîne du certificat et le nom d'hôte, ainsi que l'empreinte du certificat de l'invitation, avant l'envoi d'un mot de passe. Les certificats autosignés ne sont pas acceptés silencieusement. Un certificat renouvelé demande une nouvelle invitation.
-- Les invitations expirent après 30 minutes. Les sessions admises durent au plus 12 heures. Le remplacement ou la révocation met fin aux invitations inutilisées. **Kick** (expulser) retire un invité admis.
-- L'hôte contrôle les réponses automatiques ou manuelles, **Pause**/**Resume** (mettre en pause/reprendre) et **Stop** (arrêter). L'allocation par défaut est de 100 tours de génération coordonnée par session d'hébergement. Un tour de groupe ou la configuration de Game peut faire plus d'un appel au modèle. C'est une limite de tours, pas une estimation de prix.
-- Dans Game, vérifie l'équipe avant **Start Game** (démarrer la partie). Chaque joueur requis soumet une action ou passe, et le GM (Game Master, le maître du jeu) résout le tour quand tous sont prêts. Un joueur déconnecté reste requis jusqu'à son retour ou jusqu'à ce que l'hôte le fasse passer ou le retire. Les tours suspendus ou interrompus ne répètent jamais d'eux-mêmes une requête payante ni des effets déjà enregistrés sur le monde.
-- **Stop**, **Leave** (quitter), la désactivation du réglage et un redémarrage du serveur terminent la session en cours. Un redémarrage n'héberge ni ne rejoint jamais de lui-même.
-- Les outils personnalisés et de packages ainsi que les commandes dangereuses restent indisponibles dans les salons. Les invités n'exécutent jamais de planificateur ni de commandes locales à partir du texte reçu. Les emplois du temps de Conversation utilisent le planificateur de l'hôte.
-- Les nouveaux joueurs et les changements de persona prennent effet au tour suivant.
-- Les salons ne transportent que du texte de taille limitée. Il n'y a aucun transfert de fichiers, de médias, d'extensions ni de packages. L'enveloppe Android native ne peut pas rejoindre de salon.
+1. Définis `MULTIPLAYER_ENABLED=true` dans le fichier `.env` du Marinara de chaque joueur. Seule la valeur exacte `true` fonctionne.
+2. Redémarre chaque Marinara.
+3. Ouvre **Paramètres → Avancé → Multijoueur**. Lis l'avertissement et sélectionne **Activer le multijoueur**.
 
-> **Avertissement :** ne te connecte qu'à des personnes de confiance, et utilise ton propre client Marinara. N'installe jamais un client, une extension ou un fichier fourni par l'hôte. L'hôte peut lire ce que tu partages, et le contenu partagé peut être envoyé à ses services d'IA. Les connexions directes révèlent les adresses réseau. Ne partage ni mots de passe, ni clés API, ni informations personnelles. Quitte immédiatement le salon si quelque chose semble anormal.
+Le multijoueur est désactivé par défaut. Ces étapes rendent les commandes disponibles. Personne ne se connecte tant que tu n'héberges pas ou ne rejoins pas une session.
 
-Pour les restrictions exactes et les plateformes testées, consulte le [registre de compatibilité et de vérification](development/multiplayer.md). En cas de problème, consulte [Résoudre les problèmes](TROUBLESHOOTING.md#multiplayer-connection-or-turn-problems).
+### Préparer l'adresse HTTPS de l'hôte
+
+Choisis un nom joignable par les Engines de tes invités et un port de salon séparé, comme `7861`. Autorise tes joueurs à atteindre ce port à travers ton pare-feu. Garde le port normal de Marinara privé. Marinara ne redirige pas les ports pour toi.
+
+L'hôte a besoin d'un certificat pour ce nom, délivré par une autorité reconnue par les Engines des invités. Si tes `SSL_CERT` et `SSL_KEY` existants remplissent déjà ces deux conditions, passe à [Héberger un salon](#host-a-room).
+
+Par exemple, si tu utilises Tailscale, connecte tous les ordinateurs exécutant Marinara au même réseau privé Tailscale. Active MagicDNS et HTTPS dans les [réglages DNS de Tailscale](https://tailscale.com/docs/how-to/set-up-https-certificates). La délivrance d'un certificat inscrit le nom complet de l'appareil hôte dans un journal public.
+
+1. Ouvre un terminal dans un dossier privé sur l'hôte. Remplace `host.example.ts.net` par le nom Tailscale complet de l'hôte et lance la [commande de certificat](https://tailscale.com/docs/reference/tailscale-cli#cert).
+
+   ```bash
+   tailscale cert --cert-file=room.crt --key-file=room.key host.example.ts.net
+   ```
+
+2. Définis les deux chemins dans le fichier `.env` de l'hôte. Remplace les exemples par les chemins complets de tes fichiers. Garde la clé privée sur l'hôte.
+
+   ```text
+   MULTIPLAYER_SSL_CERT=/path/to/room.crt
+   MULTIPLAYER_SSL_KEY=/path/to/room.key
+   ```
+
+3. Redémarre le Marinara de l'hôte. Utilise le même nom complet dans l'adresse du salon, par exemple `https://host.example.ts.net:7861`.
+
+Ces deux réglages s'appliquent uniquement au salon. Renouvelle le certificat avant son expiration. Redémarre Marinara et envoie une nouvelle invitation quand le certificat change.
+
+### Héberger un salon
+
+1. Sélectionne **Créer une session partagée** ou **Jouer ensemble**. Vérifie la configuration, ton nom affiché et le texte de persona que tu partages.
+2. Saisis **Ton adresse HTTPS multijoueur** et un mot de passe de salon distinct. Utilise au moins 12 caractères. Les espaces au début et à la fin ne comptent pas.
+3. Sélectionne **Lancer l'hébergement**. Cela ouvre le port du salon.
+4. Ouvre **Joueurs** et sélectionne **Copier le code d'invitation**. Envoie le code à tes invités. Envoie le mot de passe séparément.
+5. Vérifie chaque demande dans **Joueurs**. Examine le personnage du joueur et sélectionne **Approuver** pour partager l'historique du salon.
+
+Les invitations expirent après 30 minutes. **Remplacer l'invitation** et **Révoquer l'invitation** empêchent de nouveaux invités d'utiliser l'ancien code. Pour déconnecter un invité admis, sélectionne **Retirer le joueur**. Une session d'invité dure au plus 12 heures.
+
+### Rejoindre un salon
+
+1. Ouvre **Rejoindre la session** dans ton propre Marinara. Colle le code dans **Code d'invitation** et sélectionne **Examiner l'invitation**.
+2. Vérifie le nom du salon. Compare **Empreinte de l'hôte** avec l'hôte par un canal de confiance. Marinara vérifie la chaîne de certificats, le nom d'hôte et l'empreinte avant d'envoyer ton mot de passe.
+3. Saisis le mot de passe du salon et vérifie le nom affiché et le texte de persona que tu partages.
+4. Sélectionne **Demander à rejoindre**. Le salon s'ouvre quand l'hôte t'approuve.
+
+Si l'invitation échoue, vérifie [l'adresse et le certificat du salon](TROUBLESHOOTING.md#multiplayer-connection-or-turn-problems). L'application Android native ne peut pas rejoindre comme invitée.
+
+### Jouer en groupe en Game Mode
+
+1. En tant qu'hôte, vérifie le groupe dans **Joueurs** et sélectionne **Démarrer la partie**. Les compagnons IA sont facultatifs.
+2. En tant qu'invité, ouvre **État du jeu** pour consulter ton personnage, ton sac, les quêtes du groupe et les lieux découverts. Sélectionne un objet, une aptitude, une destination ou une action suggérée pour l'ajouter à ton brouillon. **Lancer les dés** commence un lancer modifiable dans un brouillon vide.
+3. Avant d'envoyer, ouvre **Personnage** pour modifier ta **Fiche de personnage** ou gérer **Ton sac**. Voir [Gérer ton personnage](#manage-your-character).
+4. Choisis **Envoyer l'action** ou **Passer**. L'hôte peut aussi jouer depuis **Écran Game**. Utilise **Modifier l'action** pour changer ton action tant que le groupe réfléchit encore.
+
+Le Game Master résout le round quand tout le monde est prêt. Les nouveaux joueurs et les changements de persona prennent effet au round suivant. Si quelqu'un se déconnecte, l'hôte peut attendre, choisir **Enregistrer un passage** pour ce joueur ou choisir **Retirer le joueur**.
+
+L'hôte contrôle les réponses automatiques, **Mettre la session en pause** et **Reprendre la session**. La limite par défaut est de 100 tours de génération par session d'hébergement. Un tour de groupe ou la configuration d'une partie peut faire plusieurs appels au modèle.
+
+Choisis **Quitter** pour te déconnecter comme invité ou **Arrêter l'hébergement** pour fermer le salon pour tout le monde. Désactiver le multijoueur ou redémarrer ton Engine met fin à sa connexion en cours. Marinara ne se reconnecte jamais automatiquement après un redémarrage.
+
+L'hôte exécute les emplois du temps de Conversation. Certaines commandes et certains outils restent locaux. Voir la [compatibilité multijoueur](development/multiplayer.md#command-and-feature-compatibility) pour la liste complète.
+
+#### Gérer ton personnage
+
+En tant qu'invité, tu peux faire des changements entre les tours pendant que le groupe décide quoi faire. Après avoir envoyé ton action ou passé, attends le round suivant. Pendant un combat, utilise les commandes de combat.
+
+- Dans **Fiche de personnage**, change ta description, ta classe, tes aptitudes, tes forces ou tes faiblesses. Sélectionne **Enregistrer la fiche**. Cela modifie le personnage dans cette partie.
+- Dans **Character progression**, sélectionne un champ et une valeur, puis **Apply change**. Tes options dépendent de l'ensemble de règles et du niveau de ton personnage.
+- Dans **Ton sac**, choisis un objet. Tu peux le renommer ou diviser une pile. Pour partager un objet ordinaire, définis **Quantité**, choisis un joueur et sélectionne **Donner**. Pour donner de l'équipement, retire-le et romps d'abord son lien. Choisis un joueur et sélectionne **Offer**.
+- Quand quelqu'un te propose de l'équipement, sélectionne **Accept gear** ou **Refuser**. Un objet peut sembler inoffensif et quand même infliger des dégâts quand tu le prends. L'offre expire quand l'un de vous envoie son action ou passe.
+- Les règles de la partie décident quels objets tu peux équiper, lier ou activer. Ces changements laissent ton tour ouvert.
+- **Use and submit turn** consomme immédiatement l'objet ou une charge et indique au Game Master ce qui s'est passé. Tu ne peux plus modifier cette action ensuite. Pour décrire d'abord une action, choisis plutôt l'objet dans **État du jeu**.
+
+#### Se déplacer et combattre ensemble
+
+- Dans **État du jeu**, ouvre **Party map** et choisis un lieu découvert. Cela ajoute une proposition de voyage à ton brouillon. Le Game Master décide où le groupe va à la fin du round.
+- Pendant un combat, attends le tour de ton personnage. Sélectionne une action et suis les indications pour choisir une cible ou une case. Si tu perds la connexion, l'hôte peut prendre le relais. Quand tu reviens, vérifie à qui c'est le tour avant d'agir.
+- Ouvre **Party minigames** pour jouer à **Match the runes** ou **Pick the lock**. Tout le monde reçoit le même défi pour ce round. Pour un **Quick-time event**, démarre le chronomètre quand tu es prêt. Sélectionne **Submit result as my action** pour envoyer ton résultat au Game Master. Cela utilise ton tour.
+
+### Partager une scène
+
+1. Ouvre **Shared scene** dans le salon. Pour permettre aux joueurs de partager des aperçus, l'hôte sélectionne **Allow guests to replace the shared scene**.
+2. Choisis une image ou un fichier audio de 24 Mo au plus. L'hôte peut aussi choisir une vidéo. Vérifie l'aperçu avant de le partager. L'audio dure au plus 5 secondes et une boucle vidéo muette couvre les 3 premières secondes.
+3. Sélectionne **Share with everyone**. Toute personne dans le salon, y compris les joueurs qui le rejoignent plus tard, peut ouvrir l'aperçu. Sélectionne **Lire** pour écouter l'audio ou lancer une boucle.
+4. Pour retirer l'aperçu, l'expéditeur ou l'hôte sélectionne **Clear for everyone**.
+
+Le fichier original reste sur ton appareil. L'Engine de l'hôte conserve un aperçu jusqu'à ce que quelqu'un le remplace, l'efface ou arrête l'hébergement. Marinara exclut les aperçus de l'historique du chat et des requêtes à l'IA.
 
 ## Agents et extensions
 

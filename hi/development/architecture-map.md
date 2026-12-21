@@ -81,25 +81,26 @@ Fastify API, फ़ाइल-नेटिव स्टोरेज और प्
 अभी का ऊपरी ढाँचा:
 
 - `app.ts`, `index.ts`: ऐप फ़ैक्टरी, बूटस्ट्रैप, स्टैटिक फ़ाइलें परोसना, फ़ाइल-स्टोरेज हाइड्रेशन और सीडर।
-- `routes`: बहुत सारी रूट फ़ाइलें। ज़्यादातर पतली CRUD API हैं, पर `generate.routes.ts` और `game.routes.ts` बड़ी ऑर्केस्ट्रेशन फ़ाइलें हैं। जेनरेशन पथ से अब तक निकाले गए हिस्से `routes/generate/` फ़ोल्डर में हैं, जिनमें टोकन आउटपुट चेन (`generation-stream-output.ts`), टूल-कॉल राउंड (`tool-rounds.ts`), जवाब के कमांड की पार्सिंग और टेक्स्ट की सफ़ाई, और जवाब सेव करना (`save-generated-reply.ts`) शामिल हैं।
+- `routes`: कई रूट फ़ाइलें। ज़्यादातर पतली CRUD API हैं, पर `game.routes.ts` बड़ी ऑर्केस्ट्रेशन फ़ाइल है। `generate.routes.ts` जेनरेशन रूट रजिस्टर करती है, और `services/generation/run-generation.ts` हर जेनरेशन चलाती है। `routes/generate/` फ़ोल्डर में जेनरेशन पथ से अब तक निकाले हिस्से हैं, जिनमें टोकन आउटपुट चेन (`generation-stream-output.ts`), टूल-कॉल राउंड (`tool-rounds.ts`), जवाब के कमांड पार्स करना और टेक्स्ट साफ़ करना, और जवाब सेव करना (`save-generated-reply.ts`) शामिल हैं।
 - `services/storage`: चैट, कैरेक्टर, प्रॉम्प्ट, लोरबुक, सेटिंग्स, असेट, थीम और वर्ल्ड स्टेट के लिए स्टोरेज की फ़साड लेयर।
 - `services/llm`: प्रोवाइडर रजिस्ट्री, बेस प्रोवाइडर कॉन्ट्रैक्ट, OpenAI-कंपैटिबल प्रोवाइडर, लोकल sidecar ब्रिज।
 - `services/prompt`: Game Mode के बाहर की जेनरेशन के लिए साझा प्रॉम्प्ट असेंबली।
 - `services/conversation`: शेड्यूल, ऑटोनॉमस संदेश, अवेयरनेस, conversation प्रोफ़ाइल, Conversation के कमांड संभालना।
 - `services/game`: GM प्रॉम्प्ट, डाइस, कॉम्बैट, स्टेट मशीन, पार्टी प्रॉम्प्ट, मैप, मौसम, समय, सेशन, चेकपॉइंट, रेप्युटेशन, असेट।
-- `services/sidecar`: लोकल रनटाइम, मॉडल मैनेजमेंट, सीन एनालिसिस, सीन पोस्टप्रोसेसिंग।
+- `services/sidecar`: मॉडल मैनेजमेंट, सीन एनालिसिस, सीन पोस्टप्रोसेसिंग।
+- `platform/local-models`: लोकल रनटाइम, जिसमें मॉडल डाउनलोड, रनटाइम इंस्टॉल, मॉडल प्रोसेस और वर्कर थ्रेड हैं।
 - `services/agents`: एजेंट एक्ज़ीक्यूशन और नॉलेज रूटिंग।
 - फ़ीचर की नींव: `services/import`, `services/lorebook`, `services/image`, `services/haptic`, `services/tools`, `services/regex`, `services/professor-mari`, `services/mari-db`, `services/turn-games`, `services/spotify`, `services/video`, `services/generation`, `services/chat-summary`, `services/achievements`, `services/prompt-overrides`, `services/setup`, `services/noodle`, `services/memory-recall`, `services/avatars` (अवतार एजेंट के लिए अवतार मॉडल का स्टोरेज, जेनरेशन और भाव पहचानने वाला क्लासिफ़ायर), `speech-to-text.service.ts` और `discord-webhook.ts`।
 - `bin/mari.ts`: `mari` कमांड-लाइन टूल (पैकेज की इकलौती `bin` एंट्री), जो चल रहे लोकल सर्वर से बात करता है।
 - `assets/`: सर्वर के साथ आने वाला डेटा, जैसे डिफ़ॉल्ट बैकग्राउंड, डिफ़ॉल्ट गेम असेट, बोर्ड पैक, ओवरवर्ल्ड टाइल, Mari स्किल, Claude Code प्लगइन, रनटाइम की ज़रूरतों की लॉकफ़ाइलें और पर्सनल एक्सटेंशन चलाने वाली स्क्रिप्ट।
 - `db/schema`: `DATA_DIR/storage` के नीचे सेव होने वाले डेटा की फ़ाइल-टेबल परिभाषाएँ।
 - `db/file-schema.ts`, `db/file-query.ts`: नेटिव टेबल मेटाडेटा और क्वेरी एक्सप्रेशन।
-- `db/file-backed-store.ts`: इन-मेमोरी टेबल स्टोर, ट्रांज़ैक्शन की सीमा, क्रैश रिकवरी और JSON स्नैपशॉट सेव करना। देखें [फ़ाइल-नेटिव स्टोरेज](file-storage.md)।
+- `db/file-backed-store.ts`: फ़ाइल-नेटिव स्टोर खोलती है और `STORAGE_VERSION` घोषित करती है। `db/file-table-store.ts` इन-मेमोरी टेबल स्टोर और ट्रांज़ैक्शन की सीमा है, और `platform/file-table-disk.ts` क्रैश रिकवरी और JSON स्नैपशॉट सेव करती है। देखें [फ़ाइल-नेटिव स्टोरेज](file-storage.md)।
 
 अभी के अहम क्रॉसओवर:
 
 - रूट फ़ाइलें स्टोरेज, LLM, प्रॉम्प्ट, लोरबुक, गेम, sidecar और फ़ीचर सर्विसेज़ को सीधे इंपोर्ट करती हैं।
-- `generate.routes.ts` Conversation और Roleplay, दोनों का मुख्य जेनरेशन पथ चलाता है, और साथ में एजेंट पाइपलाइन भी।
+- `services/generation/run-generation.ts`, `generate.routes.ts` के लिए Conversation और Roleplay का मुख्य जेनरेशन पथ और एजेंट पाइपलाइन चलाती है।
 - `game.routes.ts` के पास गेम ऑर्केस्ट्रेशन तो है ही, वह LLM, sidecar, लोरबुक, इमेज, स्टोरेज और Discord वेबहुक के व्यवहार तक भी पहुँचता है।
 - सीन एनालिसिस sidecar सर्विसेज़ में रहती है, पर Game Mode उसे या तो sidecar से चला सकता है या चुने हुए LLM कनेक्शन से।
 
@@ -119,7 +120,7 @@ Fastify API, फ़ाइल-नेटिव स्टोरेज और प्
     सर्वर कार्ड की लाइब्रेरी के हिसाब से रखता है। पैकेज चैट रिकॉर्ड में `player` पढ़ते हैं (Capability API 1.844)।
 - कनेक्शन और प्रोवाइडर: कनेक्शन रूट, स्टोरेज, साझा प्रोवाइडर कॉन्स्टेंट और `services/llm`।
 - प्रॉम्प्ट प्रीसेट, लोरबुक, रेजेक्स, कस्टम टूल: लिखने और प्रॉम्प्ट में जोड़ने की साझा नींव।
-- जेनरेशन ट्रांसपोर्ट: `packages/client/src/hooks/use-generate.ts`, `packages/server/src/routes/generate.routes.ts` और प्रोवाइडर रजिस्ट्री।
+- जेनरेशन ट्रांसपोर्ट: `packages/client/src/hooks/use-generate.ts`, `packages/server/src/routes/generate.routes.ts`, `packages/server/src/services/generation/run-generation.ts` और प्रोवाइडर रजिस्ट्री।
 - TTS, ट्रांसलेशन, गैलरी, थीम, सेटिंग्स, इंपोर्ट, बैकअप।
 
 ### Conversation मोड
@@ -168,7 +169,7 @@ Fastify API, फ़ाइल-नेटिव स्टोरेज और प्
 
 | फ़ाइल | सेक्शन | दिक्कत |
 | --- | --- | --- |
-| `packages/server/src/routes/generate.routes.ts` | साझा जेनरेशन और एजेंट | रूट, स्ट्रीमिंग, प्रॉम्प्ट, एजेंट, स्टोरेज और साइड इफ़ेक्ट, सब एक ही फ़ाइल में हैं। |
+| `packages/server/src/services/generation/run-generation.ts` | साझा जेनरेशन और एजेंट | स्ट्रीमिंग, प्रॉम्प्ट, एजेंट, स्टोरेज और साइड इफ़ेक्ट एक ही फ़ंक्शन में हैं। |
 | `packages/server/src/routes/game.routes.ts` | `MODE-GAME` | API हैंडलर, GM फ़्लो, सीन एनालिसिस, असेट, कॉम्बैट और सेव करना, सब आपस में गुँथे हुए हैं। |
 | `packages/client/src/components/game/GameSurface.tsx` | `MODE-GAME` | रेंडरिंग, स्टेट ऑर्केस्ट्रेशन, असेट, लॉग, नैरेशन, कॉम्बैट और इफ़ेक्ट आपस में गुँथे हुए हैं। |
 | `packages/client/src/features/chat-settings/ChatSettingsDrawer.tsx` | मिली-जुली चैट सेटिंग्स | `features/chat-settings/sections` में सेक्शन अलग निकालने का काम चल रहा है, फिर भी यह पैनल अभी बड़ा है। |
@@ -295,7 +296,7 @@ packages/shared/src/
 4. `GameNarration.tsx` को कमांड पार्सिंग तथा फ़ॉर्मैटिंग और डिस्प्ले कंपोनेंट में बाँटें।
 5. `game.routes.ts` को हैंडलर के समूह के हिसाब से बाँटें।
    - संभावित समूह: सेटअप और सेशन, टर्न जेनरेशन, डाइस तथा स्किल और क्विक-टाइम इवेंट, जर्नल और इन्वेंटरी, मैप तथा यात्रा और मौसम, कॉम्बैट, असेट और सीन एनालिसिस।
-6. `generate.routes.ts` को जेनरेशन ट्रांसपोर्ट, एजेंट पाइपलाइन, रीट्राई रूट, और कमांड तथा पोस्टप्रोसेस हेल्पर में बाँटें। Issue #7573 से यह काम शुरू हो चुका है: टोकन आउटपुट चेन, टूल राउंड, जवाब के कमांड, जवाब के टेक्स्ट की सफ़ाई, सेव हुए संदेश की जेनरेशन जानकारी, छिपा कमांड एंकर और जवाब सेव करना अब `routes/generate/` में हैं, हर एक का अपना रिग्रेशन है।
+6. `services/generation/run-generation.ts` को एजेंट पाइपलाइन, कमांड तथा पोस्टप्रोसेस हेल्पर में बाँटें। Issue #7573 से यह काम शुरू हो चुका है: टोकन आउटपुट चेन, टूल राउंड, जवाब के कमांड, जवाब के टेक्स्ट की सफ़ाई, सेव हुए संदेश की जेनरेशन जानकारी, छिपा कमांड एंकर और जवाब सेव करना अब `routes/generate/` में हैं, हर एक का अपना रिग्रेशन है।
 7. `ChatMetadata` को मोड-विशेष मेटाडेटा कॉन्ट्रैक्ट में बाँटें।
 8. Roleplay और गेम के साझा विज़ुअल को `components/chat` से बाहर ले जाएँ, इससे पहले कि गेम और ज़्यादा चैट इंटरनल इंपोर्ट करने लगे।
 

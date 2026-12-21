@@ -37,7 +37,7 @@ Du kannst das später unter **Chat-Einstellungen → Autonome Nachrichten** änd
 
 Commands sind Aktionen, die der Charakter von sich aus ausführt. Du tippst sie nicht ein. Öffne nach der Einrichtung **Chat-Einstellungen → Agenten → Befehle**. Der Hauptschalter **Befehle** steuert alle Kategorien: Ist er aus, funktioniert keine davon.
 
-Jede Familie hat einen eigenen Schalter. Alle sind zunächst an, außer **Videos**, das du selbst einschalten musst. Familien, die zu einem optionalen Agenten gehören, erscheinen nur, wenn du diesen Agenten unter **Library → Agents** (Bibliothek → Agenten) installierst.
+Jede Familie hat einen eigenen Schalter. Alle sind zunächst an, außer **Videos** und **Gallery Pictures**, die du selbst einschalten musst. Familien, die zu einem optionalen Agenten gehören, erscheinen nur, wenn du diesen Agenten unter **Library → Agents** (Bibliothek → Agenten) installierst.
 
 | Familie | Was ein Charakter tun kann | Braucht einen Agenten |
 | --- | --- | --- |
@@ -48,6 +48,7 @@ Jede Familie hat einen eigenen Schalter. Alle sind zunächst an, außer **Videos
 | **Influence** | Einen verbundenen Chat beeinflussen. | Nein |
 | **Notes** | Dauerhafte Notizen für einen verbundenen Chat speichern. | Nein |
 | **Reactions** | Auf Nachrichten mit Emoji-Badges reagieren. | Nein |
+| **Gallery Pictures** | Ein Bild aus seiner eigenen Galerie senden. | Nein |
 | **Selfies** | Ein generiertes Selfie anfordern. | Illustrator |
 | **Videos** | Kurze Videonachrichten senden. | Illustrator |
 | **Music** | Songs über den aktiven Music Player abspielen. | Music DJ |
@@ -62,6 +63,8 @@ Jede Familie hat einen eigenen Schalter. Alle sind zunächst an, außer **Videos
 | Weitere Spiele, nach dem jeweiligen Spiel benannt | Starte das Spiel oder nimm eine Einladung dazu an. | Das jeweilige Spiel, etwa Blackjack oder Wordle |
 
 Zu **Influence** und **Notes** siehe [Eine Conversation mit einem Roleplay oder Game verknüpfen](../chats/connected-chats.md). Die letzte Spalte nennt den Agenten, den du unter **Library → Agents** installierst.
+
+**Gallery Pictures** zeigt jedem Charakter bis zu 20 der neuesten Bilder seiner eigenen Galerie anhand ihrer Beschreibungen, und er wählt bei passender Gelegenheit eines aus. Bilder ohne Beschreibung und als Emojis oder Sticker markierte Bilder werden nicht angeboten. Wie du Beschreibungen ergänzt, steht unter [Bilder beschreiben](../characters/galleries.md#describe-pictures).
 
 ## Dein Anwesenheitsstatus
 

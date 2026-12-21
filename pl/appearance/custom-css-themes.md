@@ -168,9 +168,9 @@ Trzy przełączniki pod narzędziami wyboru kolorów rozszerzają działanie sty
 
 | Przełącznik | Co stosuje |
 | --- | --- |
-| **Apply preset font** (zastosowanie czcionki presetu) | Czcionkę widgetów w wiadomościach, polach wpisywania i kontrolkach czatu. |
-| **Apply preset shape** (zastosowanie kształtu presetu) | Kształt ramki w wiadomościach Roleplay (w układzie klasycznym i visual novel), polu dialogowym Game, polach wpisywania i kontrolkach. Wiadomości Conversation zachowują swój kształt. |
-| **Apply preset colors** (zastosowanie kolorów presetu) | Kolory obramowań, tła i tekstu w tych obszarach, także w wiadomościach Conversation. Twoje własne kolory i gradienty też są stosowane. Wypowiedzi w cudzysłowie zachowują kolor Dialogue Highlight Color ustawiony dla danej postaci lub persony. Wiadomość złożona z HTML, na przykład ostylowany blok od agenta, zachowuje kolory tekstu, które sama ustawia. |
+| **Zastosuj czcionkę presetu** | Czcionkę widgetów w wiadomościach, polach wpisywania i kontrolkach czatu. |
+| **Zastosuj kształt presetu** | Kształt ramki w wiadomościach Roleplay (w układzie klasycznym i visual novel), polu dialogowym Game, polach wpisywania i kontrolkach. Wiadomości Conversation zachowują swój kształt. |
+| **Zastosuj kolory presetu** | Kolory obramowań, tła i tekstu w tych obszarach, także w wiadomościach Conversation. Twoje własne kolory i gradienty też są stosowane. Wypowiedzi w cudzysłowie zachowują kolor Dialogue Highlight Color ustawiony dla danej postaci lub persony. Wiadomość złożona z HTML, na przykład ostylowany blok od agenta, zachowuje kolory tekstu, które sama ustawia. |
 
 Przyciski historii, czyli **Load More** (wczytaj więcej) i **Show older** (pokaż starsze), stosują się do przełączników tak jak pozostałe kontrolki czatu. W trybie Game Mode przełączniki obejmują też uwagi poboczne, widgety paska HUD, panel mapy, karty postaci, dzienniki, ekwipunek, panele walki i okna dialogowe. Asystentka Professor Mari może też tworzyć własne motywy dla tych obszarów.
 
@@ -209,7 +209,7 @@ Edytor motywu ma rozwijaną sekcję **CSS Variable Reference**. Kliknij ją, aby
 | `--sidebar-border` | Obramowanie paska bocznego |
 | `--marinara-shell-edge-border` | Lewa i prawa krawędź obudowy |
 | `--destructive` | Błędy i usuwanie |
-| `--popover` | Tło listy rozwijanej |
+| `--popover` | Kilka małych przycisków |
 | `--accent` | Podświetlenia pod kursorem |
 
 Motyw może ustawić dowolną zmienną CSS używaną przez aplikację Marinara Engine, nie tylko te. Niektóre efekty mają własne zmienne. Na przykład `--marinara-theme-accent-pulse: enabled` prosi o animację pulsowania akcentu.
@@ -223,7 +223,8 @@ Niektóre zmienne nadają kolor większej liczbie obszarów, niż sugeruje ich n
 | Pasek boczny i panel otwarty obok niego lub w osobnym pływającym oknie (Ustawienia, Czaty, Postacie, Persony, Lorebooki, Presety, Połączenia, Agenci) | `--sidebar` |
 | Strony edytorów (postaci, person, presetów, lorebooków, połączeń i agentów) | `--sidebar` w trybie ciemnym z domyślnym motywem wizualnym, w pozostałych przypadkach `--background` |
 | Karty, pola wewnątrz edytorów oraz panele i przyciski kontrolek czatu | `--card` |
-| Menu rozwijane | `--popover` |
+| Menu: menu kontekstowe, listy i selektory, menu pola czatu i asystentki Professor Mari, wyskakujące okna, podpowiedzi i dymki pomocy | `--mari-menu-bg`. Gdy nie ustawiono, używa `--mari-window-bg`, a potem `--card` (zobacz [Styl menu](#styling-menus)) |
+| Przyciski odbierania połączenia przychodzącego i kilka innych małych przycisków nakładanych na inne elementy | `--popover` |
 | Ustawienia czatu i pozostałe okna czatu | `--mari-window-bg`. Gdy nie jest ustawiona, używa własnego koloru stylu widgetów czatu (style Mari i Dottore go ustawiają), a następnie `--card`. Przy tych stylach samo `--card` nie zmienia koloru okien; ustaw `--mari-window-bg` (zobacz [Styl okien i rozwijanych sekcji czatu](#styling-chat-windows-and-drawers)) |
 | Strona pod wszystkimi elementami | `--background` |
 
@@ -334,6 +335,37 @@ Ustaw zmienną w `:root`, aby zmienić wszystkie okna, albo na wybranym selektor
 }
 ```
 
+## Styl menu
+
+Menu kontekstowe, listy i selektory otwierane z pola, menu pola czatu i asystentki Professor Mari, okna emoji i inne wyskakujące okna oraz dymki pomocy mają klasę `.mari-menu`. Wyglądają jak okna czatu, więc motyw ustawiający zmienne `--mari-window-*` otrzymuje pasujące menu. Aby nadać menu własny wygląd, ustaw te zmienne:
+
+| Zmienna | Co kontroluje | Gdy nie ustawiono, używa |
+| --- | --- | --- |
+| `--mari-menu-bg` | Tło menu | `--mari-window-bg`, potem `--card` |
+| `--mari-menu-text` | Tekst menu; szary tekst jest mieszany z tego koloru | `--mari-window-text`, potem `--foreground` |
+| `--mari-menu-border` | Kolor obramowania menu | `--mari-window-border` |
+| `--mari-menu-radius` | Zaokrąglenie narożników menu | `--mari-window-radius` |
+| `--mari-menu-shadow` | Cień menu | `--mari-window-shadow` |
+| `--mari-menu-backdrop-filter` | Rozmycie za menu | `--mari-window-backdrop-filter`, potem rozmycie 12px |
+
+Na przykład poniższy kod sprawia, że każde menu jest bardziej przezroczyste od okien i ma mocniejsze rozmycie:
+
+```css
+:root {
+  --mari-menu-bg: rgb(24 40 64 / 0.55);
+  --mari-menu-backdrop-filter: blur(20px);
+}
+```
+
+Gdy w **Ustawienia → Wygląd** włączona jest opcja **Tint menus with the accent color**, kolor akcentu nakłada się na tło menu. Żeby użyć innego koloru, ustaw `--mari-menu-tint` w `:root`, na przykład `--mari-menu-tint: #7cc8ff;`. Przyjmuje jeden kolor, nie gradient, i nie działa przy wyłączonym przełączniku. Kolor jest używany dokładnie tak, jak go zapiszesz, więc sprawdź, czy szary tekst nadal jest na nim czytelny.
+
+- **Model dla tego czatu** pozostaje nieprzezroczysty, żeby złożone tło czatu nigdy nie prześwitywało przez nazwy modeli. Przy włączonej opcji **Zastosuj kolory presetu** stosuje `--mari-menu-bg` i `--mari-window-bg` tak jak pozostałe menu.
+- Przy włączonej opcji **Zastosuj kolory presetu** menu czatu przejmują kolory stylu widgetów czatu, jeśli motyw nie ustawia żadnej z tych zmiennych. Zmienne `--mari-chat-*` malują wiadomości i pola wpisywania, a nie menu.
+- Tam, gdzie efekty są ograniczone, nie ma rozmycia, więc przezroczyste tło menu leży na jednolitym kolorze strony.
+- Wiersz pod wskaźnikiem otrzymuje delikatny odcień koloru tekstu menu, żeby pasował do dowolnego tła menu. `--accent` go nie zmienia.
+- Tło ustawione dla **Menus and pop-ups** w edytorze interfejsu zastępuje całe tło menu, w tym opisane wyżej nieprzezroczyste tła i zabarwienie akcentem. Przezroczysty kolor w tym miejscu sprawia, że **Model dla tego czatu** też staje się przezroczysty.
+- Na telefonie wiele menu otwiera się jako panel od dołu ekranu. Używają tych samych zmiennych, ale panel ma własne zaokrąglenie u góry. Na iPhone i iPad większość takich paneli nie ma rozmycia, więc tam przezroczyste tło menu też leży na jednolitym kolorze strony.
+
 ## Stylowanie pływających paneli
 
 Na komputerze Ustawienia, Czaty, Postacie, Persony, Lorebooki, Presety, Połączenia i Agenci mogą unosić się w osobnym oknie (zobacz [Panel obok miejsca pracy](../settings/settings-overview.md#float-a-panel-beside-your-work-computer)). To nie są okna czatu, więc powyższe klasy ich nie obejmują. Motyw może korzystać z tych selektorów:
@@ -363,7 +395,7 @@ Zmieniaj tylko styl tych okien. Nigdy nie używaj ich do ukrywania, zasłaniania
 
 ## Stylowanie wiadomości, pól wpisywania i kontrolek czatu
 
-Trzy przełączniki **Apply preset** pozwalają też własnemu motywowi stosować wygląd widgetów w pozostałej części czatu. Motyw może nadpisywać poszczególne elementy za pomocą poniższych zmiennych. Jeśli nie chcesz pisać CSS, poproś asystentkę Professor Mari o pasujący motyw czatu.
+Trzy przełączniki **Używaj widgetów w czacie** pozwalają też własnemu motywowi stosować wygląd widgetów w pozostałej części czatu. Motyw może nadpisywać poszczególne elementy za pomocą poniższych zmiennych. Jeśli nie chcesz pisać CSS, poproś asystentkę Professor Mari o pasujący motyw czatu.
 
 | Element | Klasa |
 | --- | --- |
@@ -374,7 +406,7 @@ Trzy przełączniki **Apply preset** pozwalają też własnemu motywowi stosowa�
 | Tekst wiadomości Conversation bez obramowania | `.mari-chat-style-text` |
 | Kontrolki czatu, w tym Calls i kontrolki grup Conversation | `.mari-chat-style-control` |
 | Przyciski historii: **Load More**, **Show older**, **Show newer** (pokaż nowsze), **Latest** (najnowsze) oraz **Older** (starsze), **All** (wszystkie) i **Show more older logs** (pokaż więcej starszych dzienników) w dziennikach Game. Mają też `.mari-chat-style-control` | `.mari-chat-history-pager` |
-| Wiadomość złożona z HTML, na przykład ostylowany blok od agenta. Ustawione w niej kolory tekstu zostają zachowane przy włączonym **Apply preset colors** | `.mari-html-content` |
+| Wiadomość złożona z HTML, na przykład ostylowany blok od agenta. Ustawione w niej kolory tekstu zostają zachowane przy włączonym **Zastosuj kolory presetu** | `.mari-html-content` |
 
 | Zmienna | Co zmienia |
 | --- | --- |
@@ -388,7 +420,7 @@ Trzy przełączniki **Apply preset** pozwalają też własnemu motywowi stosowa�
 | `--mari-chat-control-color`, `--mari-chat-control-radius` | Kolor ikon i zaokrąglenie przycisków czatu |
 | `--mari-chat-input-bg` | Tło wewnątrz pól edycji |
 
-Na przykład przy włączonych **Apply preset font** i **Apply preset colors**:
+Na przykład przy włączonych **Zastosuj czcionkę presetu** i **Zastosuj kolory presetu**:
 
 ```css
 :root {
@@ -399,7 +431,7 @@ Na przykład przy włączonych **Apply preset font** i **Apply preset colors**:
 }
 ```
 
-Nieustawione zmienne korzystają z ustawień widgetów i presetu. Aby te zmienne działały przez wbudowane style, odpowiedni przełącznik musi być włączony. Wiadomości Conversation zachowują swój kształt nawet przy włączonym **Apply preset shape**. Własne motywy mogą też bezpośrednio odwoływać się do klas; ozdobne przycinanie nie powinno obejmować obrysów fokusu, menu ani treści wiadomości.
+Nieustawione zmienne korzystają z ustawień widgetów i presetu. Aby te zmienne działały przez wbudowane style, odpowiedni przełącznik musi być włączony. Wiadomości Conversation zachowują swój kształt nawet przy włączonym **Zastosuj kształt presetu**. Własne motywy mogą też bezpośrednio odwoływać się do klas; ozdobne przycinanie nie powinno obejmować obrysów fokusu, menu ani treści wiadomości.
 
 Dymki Conversation domyślnie mają maksymalną szerokość `32rem`. Ustaw `--mari-conversation-bubble-max-width`, żeby ją zmienić, niezależnie od przełączników **Apply preset**, na przykład `:root { --mari-conversation-bubble-max-width: 100%; }`. Na komputerze włączone **Custom bubble width** (własna szerokość dymka) w **Ustawienia → Conversation → Układ Conversation** ma pierwszeństwo.
 

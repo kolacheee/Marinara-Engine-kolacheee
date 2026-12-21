@@ -37,7 +37,7 @@ Zmienisz je później w **Ustawienia czatu → Autonomiczne wiadomości**. Jeśl
 
 Komendy to działania, które postać podejmuje sama. Nie wpisujesz ich. Po konfiguracji otwórz **Ustawienia czatu → Agents → Commands**. Główny przełącznik **Commands** steruje wszystkimi rodzinami: gdy jest wyłączony, żadna rodzina nie działa.
 
-Każda rodzina ma własny przełącznik. Wszystkie są na początku włączone z wyjątkiem **Videos**, który musisz włączyć samodzielnie. Rodziny należące do opcjonalnego agenta pokazują się dopiero po zainstalowaniu tego agenta w **Biblioteka → Agenci**.
+Każda rodzina ma własny przełącznik. Wszystkie są na początku włączone z wyjątkiem **Videos** i **Gallery Pictures**, które musisz włączyć samodzielnie. Rodziny należące do opcjonalnego agenta pokazują się dopiero po zainstalowaniu tego agenta w **Biblioteka → Agenci**.
 
 | Rodzina | Co może zrobić postać | Wymaga agenta |
 | --------------------------------- | ------------------------------------------- | -------------------------------------- |
@@ -48,6 +48,7 @@ Każda rodzina ma własny przełącznik. Wszystkie są na początku włączone z
 | **Influence** | Wpływać na połączony czat. | Nie |
 | **Notes** | Zapisywać trwałe notatki dla połączonego czatu. | Nie |
 | **Reactions** | Reagować na wiadomości plakietkami emoji. | Nie |
+| **Gallery Pictures** | Wysłać obraz z własnej galerii. | Nie |
 | **Selfies** | Poprosić o wygenerowane selfie. | Illustrator |
 | **Videos** | Wysyłać krótkie wiadomości wideo. | Illustrator |
 | **Music** | Odtwarzać utwory przez aktywny odtwarzacz muzyki. | Music DJ |
@@ -62,6 +63,8 @@ Każda rodzina ma własny przełącznik. Wszystkie są na początku włączone z
 | Inne gry, nazwane od danej gry | Rozpocznij albo zaakceptuj tę grę. | Ta gra, np. Blackjack lub Wordle |
 
 Informacje o **Influence** i **Notes** znajdziesz w [Łączenie czatu Conversation z czatem Roleplay lub Game](../chats/connected-chats.md). Ostatnia kolumna podaje agenta, którego trzeba zainstalować z **Biblioteka → Agenci**.
+
+**Gallery Pictures** pokazuje każdej postaci opisy najwyżej 20 najnowszych obrazów z jej własnej galerii, a postać wybiera pasujący obraz. Obrazy bez opisu oraz oznaczone jako emoji lub naklejki nie są proponowane. Dodawanie opisów opisuje sekcja [Opisywanie obrazów](../characters/galleries.md#describe-pictures).
 
 ## Twój status obecności
 

@@ -92,6 +92,20 @@ Si sigues silenciado un rato, ves "You are muted! Remember to unmute yourself fi
 
 Si sales de la Conversation durante una llamada, se reduce a una ventana flotante con el nombre del chat, el tiempo transcurrido y **End call**. Haz clic en la ventana flotante para volver. La llamada sigue mientras navegas.
 
+La reproducción en segundo plano y los controles del micrófono siguientes requieren Calls 1.6.0 o posterior.
+
+Marinara intenta reproducir las respuestas habladas mientras estás en otra pestaña. Si tu navegador pausa la reproducción, vuelve a la pestaña de la llamada y haz clic o toca para reanudarla.
+
+### Controles del micrófono
+
+Selecciona el botón del altavoz (**Character volume**, Volumen del personaje). Encontrarás estos ajustes en **Microphone** (Micrófono).
+
+- Activa **Push to talk** (Pulsar para hablar) y mantén pulsado el botón del micrófono o la tecla de acceso directo mientras hablas. La tecla predeterminada es **V**. Puedes elegir otra letra.
+- Activa **Pause mic during replies** (Pausar el micrófono durante las respuestas) para que el micrófono no capte la voz de un personaje. **Resume after** (Reanudar después de) establece cuánto esperar antes de volver a escuchar, de 0 a 2 segundos. El valor predeterminado es 0,5 segundos.
+- Con Local Whisper o la entrada nativa del proveedor, activa **Noise suppression** (Supresión de ruido) para reducir el sonido de fondo. **End turn after silence** (Terminar el turno tras un silencio) establece cuánto esperar a que continúes, de 1 a 10 segundos. El valor predeterminado es 3 segundos.
+
+El reconocimiento de voz del navegador controla sus propios tiempos. Para el dictado del sistema, usa los controles del micrófono de tu dispositivo.
+
 ### Soundboard
 
 El soundboard tiene cuatro sonidos integrados que no puedes borrar: **Soft Chime**, **Tap**, **Sparkle** y **Pop**. Haz clic en **Upload** para añadir los tuyos (mp3, wav, ogg, webm o m4a, hasta 8 MB cada uno). Puedes borrar tus propias subidas. Los personajes pueden reproducir un sonido con el comando del soundboard.

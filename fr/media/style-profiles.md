@@ -38,7 +38,7 @@ Le **Texte du style** de chaque profil intégré décrit un aspect, par exemple 
 Le profil par défaut s'applique à toutes les images, sauf si un chat ou un modèle d'image le remplace.
 
 1. Ouvre **Bibliothèque → Configurations de chat → Réglages des images → Styles**.
-2. Choisis un profil dans la liste **Profils**. Sur téléphone, choisis-le dans le menu déroulant **Profils**.
+2. Choisis un profil dans la liste **Profils**. Choisir un profil ouvre seulement son édition ; ton style par défaut reste le même. Sur téléphone, choisis-le dans le menu déroulant **Profils**.
 3. Clique sur **Définir par défaut**. Le profil affiche **Par défaut** dans la liste, et le bouton indique **Le style par défaut**.
 
 Ton choix s'enregistre aussitôt, et les nouvelles images l'utilisent.
@@ -48,13 +48,13 @@ Ton choix s'enregistre aussitôt, et les nouvelles images l'utilisent.
 Tu peux modifier un profil intégré directement, ou utiliser **Clone** (dupliquer) pour garder l'original et construire le tien.
 
 1. Choisis le profil le plus proche de ce que tu veux dans la liste **Profils**.
-2. Clique sur **Clone**. Marinara crée une copie nommée d'après l'original avec "Custom" ajouté, la sélectionne pour l'édition et en fait aussitôt le style par défaut de toute l'application.
+2. Clique sur **Cloner**. Marinara crée une copie nommée d'après l'original avec "Custom" ajouté, et la sélectionne pour l'édition. Ton style par défaut reste le même.
 3. Remplace le contenu du champ **Name** (nom) par un intitulé que tu reconnaîtras.
 4. Choisis une **Prompt grammar** (grammaire du prompt), expliquée dans la section suivante.
 5. Renseigne le champ **Style text** (texte de style) avec une description simple du rendu voulu. Quand une IA écrit le prompt d'image, comme le font l'agent Illustrator, les selfies et Noodle, elle suit ton Style text au lieu de le recopier. Pour d'autres images, comme les avatars, le Style text peut être ajouté tel quel.
 6. Ajoute des **Positive tags** (mots à inclure) et des **Negative tags** (mots à éviter).
 7. Ouvre l'onglet **Tags par image** pour ajouter des tags propres à chaque type d'image (avatar, portrait, selfie, arrière-plan, illustration, sprite).
-8. Ta copie est devenue le style par défaut de l'application à l'étape 2. Pour rendre ce rôle à un autre profil, choisis-le dans **Profils** et clique sur **Définir par défaut**.
+8. Pour faire de ta copie le style par défaut de toute l'application, clique sur **Définir par défaut**. Un chat ou un modèle d'image ayant son propre profil de style continue de l'utiliser.
 
 Deux boutons aident à gérer les profils :
 

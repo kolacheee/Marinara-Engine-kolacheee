@@ -139,9 +139,10 @@ Roleplay(롤플레이)는 이야기를 위한 채팅 모드입니다. 메시지 
 - **Illustrations**(일러스트), **Video clips**(동영상 클립): 이 채팅에 Illustrator 에이전트를 추가하세요.
 - **Combat**(전투): 이 채팅에 Combat 에이전트를 추가하세요.
 - **Soundtrack**(사운드트랙): Music DJ 에이전트를 추가하고 에이전트를 켜세요.
-- **Personal Notes**(개인 메모), **Reminders**(미리 알림), **Whisper**(귓속말): 일대일 채팅이나 **Individual**(개별) 생성을 쓰는 그룹 채팅을 사용하세요.
+- **Whisper**(귓속말): 일대일 채팅이나 **Individual**(개별) 생성을 쓰는 그룹 채팅을 사용하세요.
 - **Sound Cues**(사운드 큐): Game Assets의 소리를 재생할 때는 따로 필요한 것이 없습니다. 새 소리를 생성하려면 효과음이 켜진 Music & Sound Effects(음악 및 효과음) 연결을 고르세요.
-- **Documents**(문서), **HTML Artifacts**(HTML 아티팩트), **Rolls**(주사위 굴리기), **Direct Messages**(DM), **Interruptions**(끼어들기): 따로 필요한 것이 없습니다.
+- **Gallery Pictures**(갤러리 사진): 각 캐릭터의 Gallery에서 설명을 붙인 사진입니다. 이모지와 스티커를 제외하고 최신 사진을 최대 20개 제공합니다. [사진 설명하기](../characters/galleries.md#describe-pictures)를 참고하세요.
+- **Documents**(문서), **HTML Artifacts**(HTML 아티팩트), **Personal Notes**(개인 메모), **Reminders**(미리 알림), **Rolls**(주사위 굴리기), **Direct Messages**(DM), **Interruptions**(끼어들기): 따로 필요한 것이 없습니다.
 
 **Rolls**, **Combat**, **Documents**, **Whisper**는 누가 쓸 수 있는지도 묻습니다. **All**(모두) 캐릭터 또는 **Narrator**(내레이터)만 고를 수 있습니다. 내레이터는 **Narrator character**(내레이터 캐릭터)에서 고른 캐릭터입니다. 내레이터는 내레이터 전용 명령을 쓸 수 있고, 모두의 메모와 미리 알림, 귓속말을 읽을 수 있습니다.
 
@@ -200,6 +201,14 @@ Roleplay(롤플레이)는 이야기를 위한 채팅 모드입니다. 메시지 
 - Relationship Tracker와 Memory Nag는 채팅을 직접 읽으며 아직 귓속말을 보지 못합니다.
 
 <a id="your-private-notes"></a>
+
+### Merged 그룹의 메모
+
+**Merged (Narrator)** 생성에서는 하나의 답변이 모든 캐릭터의 말을 전하므로 내레이터가 메모와 미리 알림을 모두 관리합니다.
+
+- 캐릭터를 지정하지 않은 메모는 기억해 둘 이야기 흐름을 위한 내레이터 자신의 메모입니다. **Narrator character**를 골랐다면 그 캐릭터의 메모가 됩니다.
+- 내레이터는 특정 캐릭터의 비밀이나 계획처럼 그 캐릭터를 위한 메모도 남길 수 있습니다. 모델에는 해당 캐릭터만 아는 것으로 표시됩니다.
+- 그룹을 **Individual** 생성으로 바꿔도 각 메모의 소유자는 유지됩니다. 캐릭터는 다시 자신의 메모만 받으며, 내레이터 캐릭터는 여전히 모든 메모를 읽습니다.
 
 ### 나의 비공개 메모
 

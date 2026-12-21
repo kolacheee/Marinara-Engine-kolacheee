@@ -14,6 +14,8 @@ Ekran należy do zestawu zasad:
 
 Każde działanie zapisuje się w arkuszu postaci w chwili, gdy dochodzi do skutku. Zamknięcie karty przeglądarki w trakcie walki niczego nie gubi, a GM dostaje potem informację, że liczby są już rozstrzygnięte.
 
+Żeby sprawdzić akcję bez jej używania, najedź na nią kursorem lub naciśnij <kbd>Tab</kbd>, żeby ją zaznaczyć. Na telefonie stuknij obok niej **Inspect action**. Szczegóły pokazują opis i możliwe efekty podane przez zestaw zasad. Naciśnij <kbd>Esc</kbd> lub stuknij poza szczegółami, żeby je zamknąć.
+
 ## Rozgrywanie tury
 
 1. Odczytaj z dziennika i panelu rundę, kolejność i swoje budżety.
@@ -54,6 +56,22 @@ O tym, co mieści się w jednej turze, decyduje zestaw zasad.
 ## Stany
 
 Stan to trwały efekt nałożony na uczestnika walki. Zależnie od zestawu zasad może utrudniać lub ułatwiać twoje rzuty obronne (rzuty na oparcie się efektowi), zmniejszać o połowę wszystkie rodzaje obrażeń, nie pozwalać ci atakować tego, kto go nałożył, ani się do niego zbliżać albo znikać, gdy tamten padnie. Może też zmieniać liczbę: dodawać do obrony, dodawać albo odejmować kości w atakach, rzutach obronnych i testach przeciwstawnych albo cię spowalniać. Dziennik pokazuje każdy taki stan obok rzutu, który zmienił, a szanse w menu go uwzględniają. Niektóre stany trwają do początku twojej następnej tury albo tylko do najbliższego ataku lub rzutu obronnego, którego dotyczą. Zestaw zasad może też liczyć coś takiego jak wyczerpanie na torze w twoim arkuszu, tak że każdy poziom nieco pogarsza sytuację, dopóki trwa.
+
+## Gdy postać pada
+
+Niektóre zestawy zasad liczą umieranie jako jedną liczbę, która rośnie i maleje, zamiast zliczać udane i nieudane rzuty. Karta stanu pokazuje licznik jako etykietę i rząd kropek, po jednej na każdy krok do śmierci, wypełnionych do aktualnego poziomu postaci. Wiersz postaci w kolejności tur też to podaje, a kropki pojawiają się po jego otwarciu. Czytnik ekranu mówi "Umieranie 2 z 4", a dziennik używa tych samych słów. Nazwy pochodzą z zestawu zasad, tak samo jak etykiety postaci wcześniej zranionej (wounded) i obciążonej zgubą (doomed). Każda pojawia się tylko przy wartości powyżej 0.
+
+- **Powalenie.** Przy 0 punktów zdrowia postać zaczyna umierać od liczby ustalonej przez zestaw zasad, np. 1, albo wyższej, np. 2 po trafieniu krytycznym. Zranienie dodaje się do niej, więc postać, która już umierała, następnym razem zaczyna bliżej śmierci. Większość zestawów zasad pozbawia też postać przytomności i przesuwa jej turę tuż przed turę, w której padła. Sama siła ciosu nigdy nie zabija według tej reguły: postać umiera, gdy licznik osiąga limit.
+- **Test odzyskania stabilności.** Na początku tury umierającej postaci Marinara wykonuje test bez modyfikatorów przeciw liczbie rosnącej wraz z licznikiem. Nie rzucasz samodzielnie i nie możesz go pominąć. Sukces obniża licznik, a krytyczny sukces obniża go o 2. Porażka podnosi licznik, a krytyczna porażka podnosi go o 2. Wynik jest krytyczny, gdy różnica wynosi co najmniej 10 w dowolną stronę. Niezależnie od różnicy najwyższa ścianka kości poprawia potem wynik o jeden stopień, a najniższa pogarsza go o jeden. Dziennik podaje rzut, wymaganą liczbę i zmianę: "Test odzyskania stabilności Miry: 15 przeciw 12, sukces. Umieranie z 2 na 1."
+- **Obrażenia po powaleniu.** Każdy cios podnosi licznik o wartość ustaloną przez zestaw zasad, a trafienie krytyczne może podnieść go bardziej.
+- **Osiągnięcie 0.** Gdy licznik spadnie do 0, postać przestaje umierać, a zranienie rośnie o 1, ale postać pozostaje powalona z 0 punktów zdrowia i nie wykonuje kolejnych testów. Sojusznik nadal może ją uleczyć, a cios ponownie rozpoczyna umieranie.
+- **Leczenie.** Leczenie powyżej 0 punktów zdrowia budzi postać, która działa w następnej turze. Jeśli nadal umierała, umieranie się kończy, a zranienie rośnie o 1, chyba że według zestawu zasad ten rodzaj leczenia go nie zwiększa. Postać już ustabilizowana zachowuje zranienie otrzymane, gdy licznik osiągnął 0.
+- **Śmierć.** Gdy licznik osiąga limit zestawu zasad, postać umiera. Zguba obniża ten limit.
+- **Uniknięcie śmierci.** Zestaw zasad może pozwalać na ratowanie postaci punktami, np. bohaterstwa. Marinara wydaje wtedy wszystkie automatycznie, gdy licznik miałby zabić postać, bez wcześniejszego pytania. Postać przestaje umierać i leży ustabilizowana z 0 punktów zdrowia, a zranienie nie rośnie. Dziennik podaje wydatek. Bez punktów postać umiera. Punkty nie pomagają, gdy zguba obniża limit do aktualnego poziomu postaci, ani przeciw efektowi zabijającemu natychmiast.
+- **Pierwsza pomoc.** Zestaw zasad może oferować akcję pierwszej pomocy komuś obok umierającej postaci. Wymagana liczba rośnie wraz z bliskością śmierci. Sukces stabilizuje postać, a krytyczna porażka może przybliżyć ją o krok do śmierci.
+- **Nikt nie stoi.** Walka jest przegrana, gdy nikt w drużynie nie stoi, nawet jeśli ktoś nadal umiera. Trwa dalej tylko wtedy, gdy umierająca postać regeneruje zdrowie i może dzięki temu wstać.
+
+Zdrowie, obrażenia i liczniki zapisują się w arkuszu przy każdej zmianie, jak podczas reszty walki. To, co zestaw zasad pozostawia mistrzowi gry, np. usunięcie zranienia leczeniem lub odpoczynkiem, nadal rozstrzyga mistrz gry.
 
 ## Zestawy z pulą kości
 
@@ -113,6 +131,8 @@ Korzystanie z planszy:
 5. Naciśnij <kbd>Esc</kbd>, żeby porzucić niedokończony wybór i przenieść obsługę klawiatury z powrotem do menu.
 
 Ruch możesz wydawać przed akcją i po niej. Menu wraca z tym, co zostało, a panel pokazuje resztę jako **Movement** w jednostce zestawu.
+
+Niektóre zestawy zasad pobierają akcję za chodzenie. Tura zaczyna się wtedy bez ruchu, a każde pole podaje koszt, np. "1 akcja". Jeden **Ruch** może kupić pełną szybkość kilka razy, a dziennik podaje liczbę zużytych akcji. Kupiona, niewykorzystana odległość przepada, gdy zrobisz coś innego, co kosztuje jedną z tych akcji, więc wykorzystaj ją przed uderzeniem albo rusz się na końcu.
 
 Zestaw zasad może korzystać z większej części pola bitwy: stopniowanej osłony aż do osłony w trzech czwartych, wyższego terenu, który zmienia ataki i upadki, stworzeń, które latają, pływają, wspinają się albo ryją w ziemi, akcji **Hide** (ukrycie) i **Search** (szukanie) w menu oraz pauzy, w której przeciwnik decyduje, czy uderzyć, gdy ktoś się od niego odrywa. To, z których z tych możliwości korzysta walka, zależy od zestawu. Zestaw zasad może też pozwalać stworzeniu przeciskać się przez mniejszą przestrzeń, dosiadać wierzchowca albo ciągnąć postać, którą trzyma. Przelatywanie nad przeszkodami nie jest jeszcze zaimplementowane: latające stworzenie porusza się jak każde inne.
 

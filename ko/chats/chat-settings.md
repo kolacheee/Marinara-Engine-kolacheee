@@ -60,7 +60,7 @@ Chat settings 위쪽의 **Find a setting**(설정 찾기)에 입력하세요. �
 - **Connected chats**(연결된 채팅): 채팅을 다른 채팅과 연결합니다. [Conversation을 Roleplay나 Game에 연결하기](connected-chats.md)를 참고하세요.
 - **Lorebooks**(로어북): 세계 설정을 붙입니다. [로어북 개요](../lorebooks/overview.md)를 참고하세요.
 - **Summaries**(요약): 요약을 검토하고 만듭니다. [Memory Recall과 채팅 요약](../agents/memory.md#summaries-in-roleplay)을 참고하세요. 요약이 적용되는 채팅에 있습니다.
-- **Active context**(활성 컨텍스트): 이 채팅에서 활성화된 로어북과 컨텍스트를 보여 줍니다. [토큰 예산과 재귀](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context)를 참고하세요.
+- **Active context**(활성 컨텍스트): 이 채팅에서 활성화된 로어북, Chat Summary 항목과 기타 컨텍스트를 보여 줍니다. [토큰 예산과 재귀](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context)와 [답변에 쓰인 요약 확인하기](../agents/memory.md#see-which-summaries-a-reply-used)를 참고하세요.
 - **Agents**(에이전트): 도우미를 켭니다. [에이전트: 채팅을 도와주는 AI](../agents/agents-overview.md)를 참고하세요.
 - **Agent activity**(에이전트 활동): 에이전트가 한 일을 보여 줍니다. 트래커를 다시 실행하고, 에이전트를 재시도하거나 중지하고, 트래커를 비울 수 있습니다. [에이전트 활동](../roleplay/getting-started.md#agent-activity)을 참고하세요. 에이전트나 Advanced Memory를 켠 Roleplay 채팅에 있습니다.
 - **Author's Notes**(작가노트): 모델이 매 턴 읽는 노트입니다. [Author's Notes](../roleplay/getting-started.md#authors-notes)를 참고하세요. Roleplay에 있습니다.
@@ -229,6 +229,6 @@ Tracker panel이 표시되지 않으면 컴퓨터의 트래커는 [Trackers 창]
 
 - 프리셋 아래의 **Font**(폰트), **Shape**(모양)와 세 가지 색상 선택기로 모양을 조합합니다. Marinara에 설치한 폰트도 폰트 목록에 나타납니다. 프리셋을 다시 고르면 폰트, 모양, 사용자 지정 색상이 초기화됩니다.
 - **Button size (px)**(버튼 크기, px)는 이동 가능한 채팅 버튼의 크기를 32부터 96까지 정합니다. 필드를 비우면 기본값을 유지합니다.
-- **Apply preset font**(프리셋 폰트 적용), **Apply preset shape**(프리셋 모양 적용), **Apply preset colors**(프리셋 색상 적용)는 이 스타일을 메시지, 입력란, 채팅 컨트롤까지 넓힙니다. 각 스위치는 따로 동작하며 모두 꺼진 상태로 시작합니다. Conversation 메시지는 폰트와 색상을 쓰지만 원래 모양은 유지합니다. **Apply preset colors**를 켜도 따옴표 안의 대사는 각 캐릭터나 페르소나의 Dialogue Highlight Color를 그대로 유지합니다.
+- **Use widget font in chat**(프리셋 폰트 적용), **Use widget shape in chat**(프리셋 모양 적용), **Use widget colors in chat**(프리셋 색상 적용)는 이 스타일을 메시지, 입력란, 채팅 컨트롤까지 넓힙니다. 각 스위치는 따로 동작하며 모두 꺼진 상태로 시작합니다. Conversation 메시지는 폰트와 색상을 쓰지만 원래 모양은 유지합니다. **Use widget colors in chat**를 켜도 따옴표 안의 대사는 각 캐릭터나 페르소나의 Dialogue Highlight Color를 그대로 유지합니다.
 
 이 선택은 창을 옮기지 않습니다. 앱 환경설정과 함께 저장되며 같은 서버에 연결된 브라우저와 동기화됩니다. [사용자 지정 CSS 테마](../appearance/custom-css-themes.md#ready-made-chat-window-styles)를 참고하세요.

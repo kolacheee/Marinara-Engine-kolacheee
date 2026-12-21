@@ -47,14 +47,14 @@ A escolha é salva na hora, e as imagens novas passam a usá-la.
 
 Você pode editar um perfil pronto direto ou usar **Clone** (clonar) para preservar o original e montar o seu próprio perfil.
 
-1. Escolha o perfil mais parecido com o que você quer na lista **Perfis**.
-2. Clique em **Clone**. Marinara faz uma cópia com o nome do original mais "Custom", seleciona a cópia para edição e a define na hora como estilo padrão do aplicativo inteiro.
+1. Escolha o perfil mais parecido com o que você quer na lista **Perfis**. Escolher um perfil só o abre para edição; o padrão continua o mesmo.
+2. Clique em **Clone**. Marinara faz uma cópia com o nome do original mais "Custom" e seleciona a cópia para edição. O estilo padrão continua o mesmo.
 3. Troque o campo **Name** (nome) por algo que você reconheça.
 4. Escolha uma opção em **Prompt grammar** (gramática do prompt), explicada na próxima seção.
 5. Preencha o campo **Style text** (texto de estilo) com uma descrição simples da aparência desejada. Quando uma IA escreve o prompt de imagem, como acontece com o Illustrator, as selfies e o Noodle, ela segue o seu Style text em vez de copiá-lo. Outras imagens, como os avatares, podem receber o Style text acrescentado tal como foi escrito.
 6. Acrescente **Positive tags** (tags a incluir) e **Negative tags** (tags a evitar).
 7. Abra a aba **Tags por tipo de imagem** para acrescentar tags extras a cada tipo de imagem (avatar, retrato, selfie, plano de fundo, ilustração, sprite).
-8. No passo 2, o clone virou o padrão do aplicativo inteiro. Para devolver esse papel a outro perfil, escolha o perfil em **Perfis** e clique em **Definir como padrão**.
+8. Para tornar o clone o padrão do aplicativo inteiro, clique em **Definir como padrão**. Um chat ou modelo de imagem com seu próprio perfil de estilo continua usando esse perfil.
 
 Dois botões ajudam a organizar os perfis:
 

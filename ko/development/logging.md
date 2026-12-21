@@ -36,7 +36,7 @@ ID는 `AsyncLocalStorage` 컨텍스트(`lib/log-context.ts`)에 저장합니다.
 
 `RequestLogController`는 Fastify 기본 `LogController`에서 다음을 바꿉니다.
 
-- ID 이름은 `requestId`입니다. 기본 `reqId`로 저장된 검색이나 필터는 새 이름이 필요합니다.
+- ID 이름은 `requestId`입니다. Fastify의 기본 이름은 `reqId`이므로 `reqId`로 저장된 검색이나 로그 필터는 새 이름이 필요합니다.
 - `incoming request`와 `Route ... not found` 줄은 토큰이나 검색 텍스트가 있을 수 있는 쿼리 문자열을 제외합니다. 수신 줄은 다른 `req` 필드(`method`, `version`, `host`, `remoteAddress`, `remotePort`)를 유지하고 `route`를 더합니다.
 - 클라이언트가 요청을 일찍 닫으면 info로 `Client aborted request` 한 줄을 기록합니다. Fastify는 여기서 기록하지 않았습니다.
 
@@ -65,7 +65,7 @@ const db = await startup.phase("storage.open", () => getDB());
 
 ## 저장소 처리 시간
 
-`db/file-backed-store.ts`는 채팅 파일을 메모리로 읽어 들일 때마다, 그리고 샤드를 저장할 때마다 로그 한 줄을 기록합니다(`logStorageStep`).
+파일 네이티브 저장소는 채팅 파일을 메모리로 읽어 들일 때마다, 그리고 샤드를 저장할 때마다 로그 한 줄을 기록합니다(`db/file-table-store.ts`의 `logStorageStep`).
 
 - `event: "storage.load"`에는 채팅 ID인 `key`, `elapsedMs`, `rows`(다른 채팅의 파일에 잘못 저장되어 읽어 온 행도 포함), `bytes`(저장소가 알고 있는 해당 채팅의 샤드 파일이 디스크에서 차지하는 크기이며, 크기를 읽을 수 없는 파일은 0으로 계산)가 들어 있습니다. 로드는 동기적으로 읽고 파싱하므로 다른 모든 요청이 기다립니다. 500ms 이상이면 warn으로 기록되며 기본값인 `LOG_LEVEL=warn`에서 표시됩니다.
 - `event: "storage.save"`에는 `table/key`, `elapsedMs`, `chars`(직렬화된 JSON의 길이)가 들어 있습니다. `STORAGE_SKIP_UNCHANGED_WRITES`가 켜져 있으면 내용이 바뀌지 않은 샤드는 다시 쓰지 않지만 로그는 계속 표시됩니다. 기본적으로 켜져 있는 `STORAGE_YIELDING_SERIALIZE`가 켜진 동안에는 저장 시 조각 사이마다 실행을 양보하므로 긴 저장 시간은 대부분 실제 경과 시간입니다. 아주 큰 행 하나를 직렬화하고 완성된 텍스트를 합치는 작업은 여전히 다른 요청을 막으며, 메시지가 16,000개인 채팅에서는 약 100ms입니다. 500ms 이상이면 info로 기록됩니다.
@@ -81,7 +81,7 @@ const db = await startup.phase("storage.open", () => getDB());
 - **한 줄을 기록할 위치:**
   - 알 수 없는 500: `middleware/error-handler.ts`
   - 에이전트 실패: `executeAgent`(비치명적 실패이므로 warn)
-  - 채팅 생성 실패: `generate.routes.ts`의 주요 catch
+  - 채팅 생성 실패: `services/generation/run-generation.ts`의 주요 catch
   - 해당 제공자 코드는 기록하지 않고 던집니다. 많아야 Grok CLI, Claude (Subscription)처럼 모델명과 원시 오류를 debug로 더합니다. Claude (Subscription)는 SDK 오류 텍스트가 이미 포함된 친절한 메시지를 던지므로 SDK 오류를 `cause`에 또 붙이지 않습니다. 채팅 SSE 오류와 에이전트 오류 텍스트가 원인 메시지를 덧붙여 같은 텍스트를 두 번 보게 되기 때문입니다.
 - **취소는 info입니다.** 사용자 중지, 탭 닫힘, 신호 취소는 예상된 결과입니다. `lib/log-context.ts`의 `failureLevel(err)` 또는 `failureLevel(err, "warn")`를 사용하세요. `isCancellation(err)`가 true이면 `"info"`를 반환합니다. `TimeoutError`는 실제 실패이며 취소로 보지 않습니다.
 

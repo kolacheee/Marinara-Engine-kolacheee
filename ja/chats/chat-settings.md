@@ -60,7 +60,7 @@
 - **接続済みチャット**: チャットを別のチャットにつなぎます。[接続チャット](connected-chats.md)を参照してください。
 - **Lorebooks**(ロアブック): 世界の設定を結び付けます。[ロアブックの概要](../lorebooks/overview.md)を参照してください。
 - **Summaries**(チャットの要約): 要約を確認、作成します。[Memory Recallとチャットの要約](../agents/memory.md#summaries-in-roleplay)を参照してください。(要約を使える場合)
-- **アクティブなコンテキスト**: このチャットで有効なロアブックとコンテキストを表示します。[トークン予算と再帰](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context)を参照してください。
+- **Active context**(アクティブコンテキスト): このチャットで有効なロアブック、Chat Summaryのエントリー、その他のコンテキストを表示します。[トークン予算と再帰](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context)と[返信に使われた要約の確認](../agents/memory.md#see-which-summaries-a-reply-used)を参照してください。
 - **Agents**(エージェント): 補助機能をオンにします。[エージェント: チャットを支えるAIヘルパー](../agents/agents-overview.md)を参照してください。
 - **Agent activity**(エージェントの動作): エージェントが行ったことを表示します。トラッカーの再実行、エージェントの再試行や停止、トラッカーの消去ができます。[エージェントの動作](../roleplay/getting-started.md#agent-activity)を参照してください。(Roleplayで、エージェントまたはAdvanced Memoryがオンの場合)
 - **Author's Notes**(作者ノート): モデルが毎ターン読むメモです。[Author's Notes](../roleplay/getting-started.md#authors-notes)を参照してください。(Roleplay)
@@ -219,6 +219,6 @@ Conversationのチャットには、自律メッセージ(キャラクターか�
 
 - プリセットの下の**Font**(フォント)、**Shape**(形)、3つのカラーピッカーで外観を組み合わせられます。Marinaraにインストールしたフォントも、フォントの一覧に表示されます。プリセットを選び直すと、フォント、形、独自の色がリセットされます。
 - **Button size (px)**(ボタンのサイズ、px)は、移動できるチャットボタンのサイズを32から96までの範囲で設定します。欄を空にすると、デフォルトのままになります。
-- **Apply preset font**(プリセットのフォントを適用)、**Apply preset shape**(プリセットの形を適用)、**Apply preset colors**(プリセットの色を適用)は、スタイルをメッセージ、入力欄、チャットの操作部品にも広げます。それぞれ独立して動作し、最初はすべてオフです。Conversationのメッセージにはフォントと色が適用されますが、形は元のままです。**Apply preset colors**をオンにしても、引用符で囲まれたセリフはキャラクターやペルソナごとのDialogue Highlight Colorを保ちます。
+- **Use widget font in chat**(プリセットのフォントを適用)、**Use widget shape in chat**(プリセットの形を適用)、**Use widget colors in chat**(プリセットの色を適用)は、スタイルをメッセージ、入力欄、チャットの操作部品にも広げます。それぞれ独立して動作し、最初はすべてオフです。Conversationのメッセージにはフォントと色が適用されますが、形は元のままです。**Use widget colors in chat**をオンにしても、引用符で囲まれたセリフはキャラクターやペルソナごとのDialogue Highlight Colorを保ちます。
 
 これらの選択でウィンドウが動くことはありません。アプリの設定と一緒に保存され、同じサーバーに接続したブラウザー間で同期されます。[カスタムCSSテーマ](../appearance/custom-css-themes.md#ready-made-chat-window-styles)を参照してください。

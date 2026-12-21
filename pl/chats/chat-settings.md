@@ -60,7 +60,7 @@ To, które sekcje widać, zależy od trybu czatu. Sekcję **Impersonate** opisuj
 - **Połączone czaty**: łączy czat z innym czatem. Zobacz [Łączenie czatu Conversation z czatem Roleplay lub Game](connected-chats.md).
 - **Lorebooks** (lorebooki): podpina informacje o świecie. Zobacz [Lorebooki – przegląd](../lorebooks/overview.md).
 - **Podsumowania**: przeglądanie i tworzenie podsumowań. Zobacz [Memory Recall i podsumowania czatu](../agents/memory.md#summaries-in-roleplay). (Tam, gdzie działają podsumowania.)
-- **Aktywny kontekst**: pokazuje lorebooki i kontekst aktywne w tym czacie. Zobacz [Limity tokenów i rekurencja w lorebookach](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context).
+- **Aktywny kontekst**: pokazuje lorebooki, wpisy Podsumowania czatu i inny kontekst aktywny w tym czacie. Zobacz [Budżety tokenów i rekurencja](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context) oraz [Sprawdzanie, których podsumowań użyła odpowiedź](../agents/memory.md#see-which-summaries-a-reply-used).
 - **Agents** (agenci): włącza pomocników. Zobacz [Agenci: pomocnicy AI w czatach](../agents/agents-overview.md).
 - **Agent activity** (aktywność agentów): pokazuje, co zrobili agenci. Pozwala ponownie uruchomić trackery, ponowić lub zatrzymać agentów i wyczyścić trackery. Zobacz [Agent activity](../roleplay/getting-started.md#agent-activity). (Roleplay, z włączonymi agentami lub funkcją Advanced Memory.)
 - **Author's Notes** (notatki autora): notatka, którą model czyta w każdej turze. Zobacz [Author's Notes](../roleplay/getting-started.md#authors-notes). (Roleplay.)
@@ -219,6 +219,6 @@ Otwórz **Ustawienia → Wygląd → Przyciski i okna czatu** i znajdź **Styl w
 
 - **Font** (czcionka), **Shape** (kształt) i trzy narzędzia wyboru kolorów pod presetami pozwalają dopasować wygląd. Czcionki zainstalowane w aplikacji Marinara Engine pojawiają się na liście czcionek. Ponowne wybranie presetu resetuje czcionkę, kształt i własne kolory.
 - **Button size (px)** (rozmiar przycisków w pikselach) ustawia rozmiar przesuwanych przycisków czatu, od 32 do 96. Puste pole zachowuje rozmiar domyślny.
-- **Apply preset font** (zastosowanie czcionki presetu), **Apply preset shape** (zastosowanie kształtu presetu) i **Apply preset colors** (zastosowanie kolorów presetu) rozszerzają styl na wiadomości, pola wpisywania i kontrolki czatu. Każdy przełącznik działa osobno i wszystkie są początkowo wyłączone. Wiadomości Conversation korzystają z czcionki i kolorów, ale zachowują własny kształt. Przy włączonym **Apply preset colors** wypowiedzi w cudzysłowie zachowują kolor Dialogue Highlight Color danej postaci lub persony.
+- **Zastosuj czcionkę presetu**, **Zastosuj kształt presetu** i **Zastosuj kolory presetu** rozszerzają styl na wiadomości, pola wpisywania i kontrolki czatu. Każdy przełącznik działa osobno i wszystkie są początkowo wyłączone. Wiadomości Conversation korzystają z czcionki i kolorów, ale zachowują własny kształt. Przy włączonym **Zastosuj kolory presetu** wypowiedzi w cudzysłowie zachowują kolor Dialogue Highlight Color danej postaci lub persony.
 
 Te wybory nie przesuwają okien. Zapisują się w preferencjach aplikacji i synchronizują z przeglądarkami połączonymi z tym samym serwerem. Zobacz [Własne motywy CSS](../appearance/custom-css-themes.md#ready-made-chat-window-styles).

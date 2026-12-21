@@ -161,13 +161,25 @@ Każdy dzień od poniedziałku do niedzieli ma własny wiersz. Pusty dzień poka
 
 Użyj ikony kosza, aby usunąć aktywność. Aby przepisać jeden dzień, wpisz wskazówkę w polu **Guide Monday** (albo innego dnia) i kliknij **Regenerate Monday**.
 
-Podczas aktywności **Offline** postać nigdy nie pisze pierwsza. Podczas aktywności **Busy** czeka trzy razy dłużej niż zwykle.
+Podczas aktywności **Offline** postać nigdy nie pisze pierwsza i pozostawia twoje wiadomości bez odpowiedzi. Podczas aktywności **Busy** czeka trzy razy dłużej niż zwykle.
 
 Gdy żadna aktywność nie obejmuje bieżącej godziny, postać ma status **Online** z aktywnością `free`, a **Menedżer harmonogramów postaci** pokazuje **Wolne**.
 
 ### Przenieś harmonogram między postaciami
 
 Kliknij **Export schedule**, aby pobrać szkic jako plik JSON (aktywności tygodniowe, podsumowanie, gadatliwość, momenty odezwań i czasy). W edytorze innej postaci kliknij **Import schedule**, aby go wczytać. Aplikacja sprawdza plik i przenosi harmonogram na bieżący tydzień. Nic nie zostaje zapisane, dopóki nie klikniesz **Save schedule**.
+
+## Uzyskanie odpowiedzi od postaci offline
+
+Gdy postać jest **Offline**, twoja wiadomość pozostaje bez odpowiedzi. Karta pod nią podaje, kto jest offline, co robi i kiedy według harmonogramu wróci, na przykład "Mira jest offline", a poniżej "śpi · wróci około 7:00". Karta pozostaje do nadejścia odpowiedzi, także po ponownym wczytaniu czatu.
+
+Kliknij **Odpowiedz teraz**, żeby postać mimo to odpowiedziała. Odpowie tak, jakby zajrzała do telefonu.
+
+Przy włączonych wiadomościach autonomicznych karta dodaje "odpowie po powrocie": postać odpowie wtedy samodzielnie, gdy według harmonogramu wróci. Przy wyłączonych wiadomościach autonomicznych nikt nie odpowie, dopóki nie klikniesz **Odpowiedz teraz** albo nie wyślesz kolejnej wiadomości po powrocie postaci.
+
+Gdy postać jest **Busy** lub **Away**, ta sama karta informuje, że odpowie po powrocie, a **Odpowiedz teraz** kończy oczekiwanie. Wybranie postaci w selektorze **Trigger Response** działa tak samo: odpowiada od razu, nawet gdy jest **Offline**.
+
+Postać uczestnicząca w trwającej scenie nie może odpowiedzieć nawet po kliknięciu **Odpowiedz teraz**.
 
 ## Ustaw status poleceniem /status
 

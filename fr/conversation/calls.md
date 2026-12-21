@@ -90,6 +90,20 @@ Si tu es resté silencieux un moment, tu vois "You are muted! Remember to unmute
 
 Si tu quittes la Conversation pendant un appel, il se réduit en une fenêtre flottante avec le nom du chat, le temps écoulé et **End call**. Clique sur la fenêtre pour revenir. L'appel continue pendant que tu navigues.
 
+La lecture en arrière-plan et les commandes du microphone ci-dessous nécessitent Calls 1.6.0 ou une version ultérieure.
+
+Marinara essaie de lire les réponses vocales pendant que tu es dans un autre onglet. Si ton navigateur suspend la lecture, reviens à l'onglet de l'appel et clique ou touche l'écran pour reprendre.
+
+### Commandes du microphone
+
+Sélectionne le bouton du haut-parleur (**Character volume**). Tu trouveras ces réglages sous **Microphone**.
+
+- Active **Push to talk** et maintiens le bouton du microphone ou la touche de raccourci pendant que tu parles. La touche par défaut est **V**. Tu peux choisir une autre lettre.
+- Active **Pause mic during replies** pour éviter que le microphone capte la voix d'un personnage. **Resume after** définit le délai avant de reprendre l'écoute, de 0 à 2 secondes. La valeur par défaut est de 0,5 seconde.
+- Avec Local Whisper ou l'entrée native du fournisseur, active **Noise suppression** pour réduire le bruit de fond. **End turn after silence** définit le délai pendant lequel attendre que tu continues, de 1 à 10 secondes. La valeur par défaut est de 3 secondes.
+
+La reconnaissance vocale du navigateur gère elle-même ses délais. Pour la dictée système, utilise les commandes du microphone de ton appareil.
+
 ### Soundboard
 
 La soundboard a quatre sons intégrés que tu ne peux pas supprimer : **Soft Chime**, **Tap**, **Sparkle** et **Pop**. Clique sur **Upload** pour ajouter les tiens (mp3, wav, ogg, webm ou m4a, jusqu'à 8 Mo chacun). Tu peux supprimer tes propres fichiers. Les personnages peuvent jouer un son avec la commande soundboard.

@@ -157,9 +157,24 @@ Agenten aktualisieren die Werte deiner eigenen Felder. Ein Feld, das du angelegt
 
 ### Ein neues Porträt erstellen
 
-Die große Charakterkarte kann ein neues Porträt erstellen, sobald Character Tracker eine Bildverbindung hat. Auf kompakten Karten öffnet **Charakterkarte hervorheben** die große Karte; das Trackers-Fenster zeigt immer große Karten. Alle Bildschaltflächen liegen hinter **⋯** oben rechts im Porträt (fahre mit dem Mauszeiger darüber, um es zu sehen; auf Touchscreens ist es immer sichtbar). Wähle **Neues Porträt aus dem Aussehen erstellen** oder **Neues Porträt aus Aussehen und Outfit erstellen** für **Aussehen** und **Outfit**; Letzteres erscheint nur bei vorhandenem Outfit. **Change tracker art** lädt stattdessen ein Bild hoch. Bei Charakterkarten speichert das ein szenenspezifisches Porträt, ohne den Kartenavatar zu ersetzen. **Kartenporträt wiederherstellen** im selben Menü wechselt zurück. Im selben Menü kannst du das Porträt vergrößern, verkleinern und seine Ansicht zurücksetzen; zieh das Bild selbst, um seinen Ausschnitt zu verschieben. Bis das neue Bild fertig ist, bleibt das alte (währenddessen dreht sich ⋯); bei Fehlern behältst du ebenfalls das alte. Bei angezeigten Ausdrucks-Sprites sind diese Optionen verborgen, bis **Expression Sprites für Tracker-Porträts verwenden** aus ist oder kein passender Sprite existiert.
+Die große Charakterkarte kann ein neues Porträt erstellen, sobald Character Tracker eine Bildverbindung hat. Auf kompakten Karten öffnet **Charakterkarte hervorheben** die große Karte; das Trackers-Fenster zeigt immer große Karten. Alle Bildschaltflächen liegen hinter **⋯** oben rechts im Porträt (fahre mit dem Mauszeiger darüber, um es zu sehen; auf Touchscreens ist es immer sichtbar). Wähle **Neues Porträt aus dem Aussehen erstellen** oder **Neues Porträt aus Aussehen und Outfit erstellen** für **Aussehen** und **Outfit**; Letzteres erscheint nur bei vorhandenem Outfit. Mit **Change tracker art** kannst du stattdessen ein Bild auswählen (siehe [Selbst ein Bild auswählen](#choose-a-picture-yourself)). Bei Charakterkarten speichert das ein szenenspezifisches Porträt, ohne den Kartenavatar zu ersetzen. **Kartenporträt wiederherstellen** im selben Menü wechselt zurück. Im selben Menü kannst du das Porträt vergrößern, verkleinern und seine Ansicht zurücksetzen; zieh das Bild selbst, um seinen Ausschnitt zu verschieben. Bis das neue Bild fertig ist, bleibt das alte (währenddessen dreht sich ⋯); bei Fehlern behältst du ebenfalls das alte. Bei angezeigten Ausdrucks-Sprites sind diese Optionen verborgen, bis **Expression Sprites für Tracker-Porträts verwenden** aus ist oder kein passender Sprite existiert.
 
 Aktiviere **Porträt-Prompts mit KI umschreiben** in den Einstellungen des Character-Tracker-Agenten, damit das Illustrator-Modell **Aussehen**, **Stimmung** und das Oberkörper-**Outfit** zu einem Porträt-Prompt verbindet. Im bearbeitbaren Prompt-Feld kannst du die Anweisungen anpassen.
+
+### Selbst ein Bild auswählen
+
+Nutze das, wenn du schon ein Bild des Charakters hast, etwa in seinem Lorebook-Eintrag.
+
+1. Klick auf das runde Charakterbild einer kompakten Karte oder öffne **⋯** im Porträt einer großen Karte und wähle **Change tracker art**.
+2. Wähle, woher das Bild kommt:
+   - **Lorebook** zeigt die Bilder aus Einträgen der Lorebooks, die dieser Chat nutzt. Nach dem Charakter benannte Einträge stehen zuerst.
+   - **Galerie** zeigt die Bilder des Chats sowie die Galerien und Sprites seiner Charaktere und Persona.
+   - **Upload from this device** öffnet deine Dateien.
+3. Klick auf ein Bild. Es ersetzt das Bild des Charakters im Tracker.
+
+Marinara speichert eine Kopie, sodass du das Original später löschen kannst. Bei Charakterkarten ist auch dieses Bild ein szenenspezifisches Porträt. **Kartenporträt wiederherstellen** holt das eigene Porträt der Karte zurück.
+
+Solange ein Charakter mit einem Ausdrucks-Sprite angezeigt wird, bietet die große Karte kein **Change tracker art** und zeigt dein gewähltes Bild nicht. Schalte **Expression Sprites für Tracker-Porträts verwenden** aus, um es dort zu sehen.
 
 ### Einstellungen des Tracker-Panels
 

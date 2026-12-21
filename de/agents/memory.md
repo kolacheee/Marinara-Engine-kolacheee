@@ -148,8 +148,8 @@ Wie die Anzeigeoptionen unten gelten diese für jeden Roleplay-Chat, bis du sie 
 
 ### Anzeigeoptionen
 
-- **Summary headers & present range**: kennzeichnet jeden Eintrag im Antwort-Prompt mit Nachrichten, Zeitraum und Titel, etwa `Messages #40–#55 · Day 3 — The harbor`, und nennt die vollständig gesendeten Nachrichten. Standardmäßig aus. Gilt für jeden Roleplay-Chat, bis du es in einem Chat änderst. **Als Standard speichern** macht dann dessen Auswahl zum Standard, und **Zurücksetzen** stellt diesen wieder her.
-
+- **Summary headers & present range**: kennzeichnet jeden Eintrag im Antwort-Prompt mit Nachrichten, Zeitraum und Titel, etwa `Messages #40–#55 · Day 3 — The harbor`, und nennt die vollständig gesendeten Nachrichten. Diese Zeile steht zusammen mit den Tracker-Daten im Block `<context>` direkt vor der neuesten Nachricht, weil sie sich mit jeder Nachricht ändert. Standardmäßig aus. Gilt für jeden Roleplay-Chat, bis du es in einem Chat änderst. **Als Standard speichern** macht dann dessen Auswahl zum Standard, und **Zurücksetzen** stellt diesen wieder her.
+- **Private notes**: lässt Zusammenfassungen Fakten behalten, die nur bestimmte Charaktere kennen. Standardmäßig aus, mit **Als Standard speichern** und **Zurücksetzen** wie oben. Siehe [Private Notizen](#private-notes).
 - **Hide summarised messages**: blendet die Originalnachrichten aus, sobald eine Zusammenfassung sie abdeckt. Standardmäßig aus.
 - **Recent message tail**: hält so viele der neuesten Nachrichten sichtbar, auch wenn das Ausblenden an ist. Der Standard ist 10. Jede ganze Zahl ab 0 ist möglich. Bei 0 wird der ganze zusammengefasste Block ausgeblendet. Höhere Werte machen Prompts größer und teurer.
 - **Collapse hidden messages**: ändert, wie ausgeblendete Nachrichten im Verlauf aussehen.
@@ -160,6 +160,20 @@ Ist **Drop old messages in steps** an (Chat-Einstellungen → Erweiterte Paramet
 
 Ist **Drop Old Messages in Steps** an (Chat-Einstellungen → Erweiterte Parameter), zählt das Ende der letzten Nachrichten von der neuesten durch eine Zusammenfassung abgedeckten Nachricht zurück statt von der neuesten Nachricht. Zusammengefasste Nachrichten verlassen den Prompt dann nur in dem Zug, in dem eine neue Zusammenfassung gespeichert wird. Der Anfang des Chat-Verlaufs bleibt so zwischen Zusammenfassungen gleich, und das Prompt-Caching verwendet ihn weiter. Siehe [Alte Nachrichten schrittweise entfernen](../prompts/generation-parameters.md#drop-old-messages-in-steps).
 
+### Private Notizen
+
+Manche Fakten kennen nur bestimmte Charaktere: ein Geheimnis, eine Lüge, von der nur der Lügner weiß, oder eine Szene, die ein anderer Charakter verpasst hat. Mit **Private notes** darf das Zusammenfassungsmodell solche Fakten als private Notizen zu einem Eintrag hinzufügen und jeweils die Charaktere nennen, die davon wissen. Eine Notiz nennt Charaktere beim Namen; Namen, die zu keinem Charakter im Chat passen, werden entfernt, und eine Notiz ohne bekannten Namen wird ebenfalls entfernt.
+
+Im Antwort-Prompt sieht jeder Charakter nur die Notizen, die ihn nennen, nach dem gemeinsamen Zusammenfassungstext als einen Block pro Charaktergruppe, etwa `[Known only to Kaito: Kaito took the key from the desk.]`. In einem Gruppenchat mit zusammengeführten Antworten teilen sich die gemeinsam antwortenden Charaktere einen Prompt: Jeder Block erscheint einmal, mit den darin genannten Charakteren gekennzeichnet. Das Modell erfährt, wer davon weiß, statt dass nur diese Charaktere den Block sehen. Notizen richten sich nach Charakternamen; zwei Charaktere mit demselben Namen teilen sie sich also. Agenten, die die Chat-Zusammenfassung erhalten, Advanced Memory und die Embeddings der Zusammenfassung sehen private Notizen nie. Ein Agent, der den Antwort-Prompt bearbeitet, liest ihn so, wie er ist, einschließlich der Notizen.
+
+Solange **Private notes** an ist, bekommt die Karte **Summary Prompt** einen Tab **Private notes**. Sein Prompt erklärt dem Zusammenfassungsmodell, was privat ist und wie es jede Notiz schreiben soll. Der eingebaute Prompt verlangt Fakten in der dritten Person, mit einer kurzen tatsächlich gesprochenen Zeile des Charakters, wenn sie dessen Sprechweise zeigt, damit diese später nachgebildet werden kann. Wähl **Bearbeiten**, um den Prompt direkt zu ändern, etwa damit jeder Charakter eine Erinnerung in der Ich-Form führt; das funktioniert auch in einem Chat mit nur einem Charakter. **Auf Standard zurücksetzen** stellt den eingebauten Prompt wieder her. Die App fügt das Antwortformat nach deinem Prompt hinzu, sodass dessen Bearbeitung das Lesen der Notizen nicht beeinträchtigt. Der Prompt gilt für jeden Chat; der Import-Prompt von Long-term memory erhält ihn nie.
+
+Klapp einen Eintrag auf, um seine Notizen zu lesen. Unter **Bearbeiten** kannst du den Text einer Notiz ändern, festlegen, wer davon weiß, mit **Add private note** eine Notiz hinzufügen oder eine löschen. Ein Eintrag kann Notizen ohne Zusammenfassungstext enthalten.
+
+Beim Zusammenführen von Einträgen wird nur der Zusammenfassungstext gekürzt. Ihre Notizen werden unverändert übernommen, jeweils mit dem Ursprungseintrag gekennzeichnet, etwa `Messages #12–#20 — The harbor`. Einträge mit zusammen mehr als 50 Notizen lassen sich nicht zusammenführen; lösche zuerst einige Notizen.
+
+Das Ausschalten von **Private notes** verhindert neue Notizen. Bereits gespeicherte Notizen bleiben in ihren Einträgen und erreichen ihre Charaktere weiterhin; lösche sie unter **Bearbeiten**, um sie zu entfernen. Ist Advanced Memory an, erhalten Antworten die Zusammenfassungen über Advanced Memory, das nur deren gemeinsamen Text verwendet. Private Notizen erreichen dann niemanden.
+
 ### Semantischer Abruf
 
 Lange Chats sammeln viele Zusammenfassungen. Mit **Semantischer Abruf** behält eine Antwort die neuesten Zusammenfassungen und ruft nur ältere ab, die zum aktuellen Geschehen passen, statt alle zu senden. Dafür braucht sie dieselbe Embedding-Quelle wie Memory Recall (siehe [Embedding-Quelle festlegen](#set-the-embedding-source-optional)). Ist Advanced Memory an, übernimmt es den Abruf von Zusammenfassungen, und diese Einstellung wird nicht verwendet.
@@ -168,10 +182,35 @@ Lange Chats sammeln viele Zusammenfassungen. Mit **Semantischer Abruf** behält 
 - **Older summaries** legt fest, wie viele ältere Zusammenfassungen eine Antwort abrufen darf.
 - **Relevance threshold** verwirft abgerufene Zusammenfassungen, die zu schwach passen.
 
+Eine Antwort bekommt beide Arten im Abschnitt **Chat Summary** des Presets, die abgerufenen zuerst. Um die abgerufenen an eine andere Stelle zu senden, etwa nach dem Chat-Verlauf, füge dem Preset einen Marker **Older Summaries** hinzu. Siehe [Abgerufene Zusammenfassungen mit Older Summaries verschieben](../prompts/presets.md#move-recalled-summaries-with-older-summaries).
+
 Zum Vergleich mit der Unterhaltung wandelt Marinara jede Zusammenfassung in einen Vektor (ein Embedding) um und speichert ihn mit dem Chat. Solange der semantische Abruf an ist, bekommt jede Zusammenfassung kurz nach dem Speichern oder Bearbeiten ihren Vektor – ob selbst geschrieben, automatisch erstellt, nachgetragen oder zusammengeführt. Unter den Reglern zeigt Chat Summary, wie viele Zusammenfassungen einen haben, etwa `12/15 summaries vectorized`, und welches Embedding-Modell sie erstellt:
 
 - **N fehlende vektorisieren** erstellt die fehlenden Vektoren jetzt. Nutze es nach dem Einschalten des semantischen Abrufs in einem Chat mit vorhandenen Zusammenfassungen.
 - **Alle neu vektorisieren** erstellt alle Vektoren neu. Nutze es nach einem Wechsel des Embedding-Modells.
+
+### Welche Zusammenfassungen eine Antwort verwendet hat
+
+Unter **Chat Summary** listet **Aktiver Kontext** in den **Chat-Einstellungen** die Zusammenfassungen auf, die in die letzte Antwort eingeflossen sind, genauso wie Lorebook-Einträge. Die Zählerzeile nennt ihre Anzahl und den ungefähren Token-Verbrauch. **Chat Summary** in der Liste oben öffnet das Chat-Summary-Panel.
+
+- **RECALLED**: eine ältere Zusammenfassung, die der semantische Abruf zurückgeholt hat, mit ihrem Ähnlichkeitswert, etwa `Vector 0.312`.
+- **RECENT**: eine der neuesten Zusammenfassungen, die der semantische Abruf immer behält.
+- **ALWAYS**: gesendet, weil der semantische Abruf aus ist oder zwar an ist, aber keine Auswahl treffen konnte (etwa ohne Embedding-Quelle).
+
+Abgerufene Zusammenfassungen stehen zuerst, danach die neuesten. Jede Zeile zeigt die abgedeckten Nachrichten, etwa `#12–#40`, und eine Zeile `Known only to …` für jede Charaktergruppe, die ihre privaten Notizen nennen. Wähl eine Zeile, um ihren Text und ihre Notizen zu lesen. **Öffnen** führt zu diesem Eintrag im Chat-Summary-Panel.
+
+Eine Antwort aus einer älteren Marinara-Version hat keine solche Aufzeichnung. Bis zur nächsten Antwort zeigt Aktiver Kontext die Zusammenfassungen, die jede Antwort erhält, und kennzeichnet die Liste als Schätzung; abgerufene Zusammenfassungen erscheinen nach dieser Antwort. Ist Advanced Memory an, zeigt Aktiver Kontext nur eine Zeile statt einzelner Einträge, weil Advanced Memory entscheidet, was jede Antwort erhält.
+
+### Wenn sich Nachrichten ändern
+
+Jeder Zusammenfassungseintrag merkt sich den Text der Nachrichten, die er abdeckt. Wenn du eine davon bearbeitest, zu einer anderen Version swipest oder sie löschst, zeigt der Eintrag **Messages changed**. Das Aus- oder Einblenden einer Nachricht zählt nicht. Bei älteren Einträgen beginnt die Erfassung erst, wenn Chat Summary sie erstmals prüft; frühere Änderungen werden deshalb nicht angezeigt.
+
+Ein markierter Eintrag bietet zwei Schaltflächen. Nichts ändert sich, bis du eine wählst:
+
+- **Re-summarize** schreibt den Eintrag aus seinen Nachrichten neu, einschließlich der von ihm ausgeblendeten, mit dem aktuellen **Summary Prompt** und den Kontextquellen. Eine Nachricht, die du selbst vor der KI verborgen hast, bleibt außen vor, und der Eintrag deckt sie nicht mehr ab. Der Eintrag behält seinen Listenplatz, bleibt an oder aus und behält die Nachrichten, die er ausgeblendet hat. Hast du den Eintrag von Hand bearbeitet, fragt Chat Summary zuerst nach, weil deine Änderungen ersetzt werden. Das gilt auch für Einträge aus der Zeit vor Beginn der Erfassung, da nicht erkennbar ist, ob sie bearbeitet wurden. Mit **Private notes** ersetzen die neuen Notizen die alten; ist es aus, behält der Eintrag seine Notizen. Ein Eintrag mit mehr als 500 Nachrichten lässt sich nicht neu zusammenfassen.
+- **Keep as is** lässt den Text unverändert und entfernt die Markierung, bis sich die Nachrichten wieder ändern.
+
+Wird ein markierter Eintrag zusammengeführt, ist auch das Ergebnis markiert. Mit Advanced Memory werden Einträge nie markiert: Advanced Memory hält seine eigenen Zusammenfassungen aktuell.
 
 ### Nachrichten löschen
 
@@ -179,7 +218,7 @@ Wenn du Nachrichten löschst, werden auch die Zusammenfassungseinträge aktualis
 
 - Ein Eintrag, dessen Nachrichten alle gelöscht werden, wird mit ihnen gelöscht.
 - Löschst du die letzten Nachrichten des Chats, wird auch jeder Eintrag gelöscht, der eine davon abdeckt, so wie **Ab hier verzweigen** solche Einträge auslässt. Ein Eintrag, den du unter **Letzte** mit **Schreiben** selbst verfasst hast, deckt keine Nachrichten ab und bleibt deshalb erhalten.
-- Ein Eintrag, der einige seiner Nachrichten verliert, während andere erhalten bleiben, bleibt unverändert.
+- Ein Eintrag, der einige seiner Nachrichten verliert, während andere erhalten bleiben, bleibt unverändert und zeigt **Messages changed**. Siehe [Wenn sich Nachrichten ändern](#when-messages-change).
 
 Verbleibende Nachrichten, die ein gelöschter Eintrag verborgen hat, werden wieder angezeigt – genauso, als hättest du den Eintrag selbst gelöscht. Wenn du Nachrichten aus dem Tab **Papierkorb** wiederherstellst, kommen ihre Einträge nicht zurück.
 

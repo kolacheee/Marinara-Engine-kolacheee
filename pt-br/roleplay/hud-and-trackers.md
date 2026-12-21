@@ -163,9 +163,24 @@ Os agentes atualizam os valores dos seus campos personalizados. Eles nunca exclu
 
 ### Criar um retrato novo
 
-O card grande de um personagem pode criar um retrato quando o Character Tracker tem uma conexão de imagens. No card compacto, clique em **Destacar o card do personagem** para abrir o grande. A janela Trackers sempre mostra cards grandes. Todos os botões de imagem ficam no menu **⋯** no canto superior direito do retrato (passe o cursor sobre o retrato para vê-lo; em telas sensíveis ao toque, ele sempre aparece). Escolha **Criar um novo retrato a partir da aparência**, ou **Criar um novo retrato a partir da aparência e da roupa** para usar **Aparência** e **Roupa**; esta opção só aparece quando o personagem tem uma roupa. **Change tracker art** (alterar arte do tracker) envia uma imagem. Para cards de personagem, isso salva um retrato por cena sem substituir o avatar do próprio card, e **Restaurar retrato da ficha** no mesmo menu volta ao retrato do card. O mesmo menu aumenta ou diminui o zoom do retrato e redefine a visualização; arraste a própria imagem para mover o foco. O retrato antigo fica até o novo estar pronto (o ⋯ gira enquanto isso); se a criação falhar, você mantém o antigo. Personagens exibidos com um sprite de expressão ocultam essas opções até que **Usar sprites de expressão nos retratos dos trackers** seja desativado ou não exista um sprite correspondente.
+O card grande de um personagem pode criar um retrato quando o Character Tracker tem uma conexão de imagens. No card compacto, clique em **Destacar o card do personagem** para abrir o grande. A janela Trackers sempre mostra cards grandes. Todos os botões de imagem ficam no menu **⋯** no canto superior direito do retrato (passe o cursor sobre o retrato para vê-lo; em telas sensíveis ao toque, ele sempre aparece). Escolha **Criar um novo retrato a partir da aparência**, ou **Criar um novo retrato a partir da aparência e da roupa** para usar **Aparência** e **Roupa**; esta opção só aparece quando o personagem tem uma roupa. **Change tracker art** permite escolher uma imagem (veja [Escolher uma imagem por conta própria](#choose-a-picture-yourself)). Para cards de personagem, isso salva um retrato por cena sem substituir o avatar do próprio card, e **Restaurar retrato da ficha** no mesmo menu volta ao retrato do card. O mesmo menu aumenta ou diminui o zoom do retrato e redefine a visualização; arraste a própria imagem para mover o foco. O retrato antigo fica até o novo estar pronto (o ⋯ gira enquanto isso); se a criação falhar, você mantém o antigo. Personagens exibidos com um sprite de expressão ocultam essas opções até que **Usar sprites de expressão nos retratos dos trackers** seja desativado ou não exista um sprite correspondente.
 
 Ative **Reescrever prompts de retratos com IA** no Character Tracker para o modelo do Illustrator combinar **Aparência**, **Humor** e **Roupa** da parte superior do corpo num prompt de retrato, com campo editável para ajustar instruções.
+
+### Escolher uma imagem por conta própria
+
+Use esta opção quando você já tiver uma imagem do personagem, como uma na entrada dele no lorebook.
+
+1. Clique na imagem redonda do personagem em um card compacto, ou abra o **⋯** no retrato de um card grande e escolha **Change tracker art**.
+2. Escolha de onde vem a imagem:
+   - **Lorebook** mostra as imagens das entradas nos lorebooks usados por este chat. Entradas com o nome do personagem aparecem primeiro.
+   - **Galeria** mostra as imagens do próprio chat e as galerias e sprites dos personagens e da persona dele.
+   - **Upload from this device** abre seus arquivos.
+3. Clique em uma imagem. Ela substitui a imagem do personagem no tracker.
+
+Marinara salva uma cópia, então você pode excluir o original depois. Para cards de personagem, a imagem também é um retrato por cena, e **Restaurar retrato da ficha** traz de volta o retrato do próprio card.
+
+Enquanto um personagem é exibido com um sprite de expressão, o card grande não tem **Change tracker art** e não mostra a imagem escolhida. Desative **Usar sprites de expressão nos retratos dos trackers** para vê-la ali.
 
 ### Configurações do Painel de trackers
 

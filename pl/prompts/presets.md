@@ -132,7 +132,7 @@ Preset dostarcza tekst promptu, ale żadnych parametrów generowania, więc jego
 W sekcji **Kolejność promptów** budujesz prompt. Sekcje składają się w całość od góry do dołu.
 
 1. Kliknij **Dodaj sekcję**.
-2. Wybierz **Prompt Block** (blok promptu) albo znacznik.
+2. Wybierz **Blok promptu**, znacznik albo sekcję agenta. Lista jest pogrupowana według treści wstawianej przez sekcje, a pole wyszukiwania znajduje je po nazwie lub opisie. **In preset** pokazuje, co preset już zawiera.
 
 **Prompt Block** to tekst, który piszesz samodzielnie: instrukcje systemowe, zasady tonu, wszystko, co ma być w każdym prompcie. Znacznik nie ma własnego tekstu. Marinara wypełnia go bieżącą zawartością czatu w chwili wysyłania promptu.
 
@@ -143,6 +143,7 @@ W sekcji **Kolejność promptów** budujesz prompt. Sekcje składają się w ca�
 | **Chat History** | Wiadomości czatu. |
 | **Ostatnia historia** | Najnowsze wiadomości z **Historia czatu**. Zobacz [Dzielenie historii przez Recent History](#split-the-history-with-recent-history). |
 | **Chat Summary** | Zebrane podsumowanie czatu. |
+| **Starsze podsumowania** | Starsze podsumowania przywoływane przez **Wyszukiwanie semantyczne** dla odpowiedzi, pobrane z **Podsumowanie czatu**. Zobacz [Przenoszenie przywołanych podsumowań przez Older Summaries](#move-recalled-summaries-with-older-summaries). |
 | **Dialogue Examples** | Przykładowe dialogi postaci. |
 | **Lorebook Marker (All)** | Wszystkie aktywne wpisy z lorebooków. |
 | **Lorebook Marker (Before)** | Wpisy z lorebooków ustawione na wstawianie przed. |
@@ -232,6 +233,8 @@ Pamięć podręczna promptów pozwala usłudze ponownie wykorzystać początek p
 
 Żeby samodzielnie wybrać ich miejsce, dodaj do presetu znacznik **Przywoływanie pamięci**. Przeciągnij go pod **Historia czatu** albo ustaw jego pole **Pozycja** na **Głębokość (od końca czatu)**, żeby umieścić go wewnątrz historii. Wspomnienia czytane przed opowieścią sprawiają, że odpowiedzi trzymają się ich bliżej, więc domyślnie pozostają przed historią.
 
+Podsumowania przywoływane przez **Wyszukiwanie semantyczne** zmieniają się w ten sam sposób. Znacznik **Starsze podsumowania** przenosi je pod historię. Zobacz [Przenoszenie przywołanych podsumowań przez Older Summaries](#move-recalled-summaries-with-older-summaries).
+
 ## Dzielenie historii przez Recent History
 
 **Ostatnia historia** wysyła najnowsze wiadomości w swoim miejscu, **Historia czatu** starsze. Sekcje pomiędzy trafiają między starsze a nowsze. Używaj do zmiennych informacji, np. miejsca i obecnych postaci. Stałe trzymaj nad **Historia czatu**.
@@ -249,6 +252,30 @@ Model czyta zmiany blisko nowych wiadomości i lepiej je pamięta. Starsze pozos
 - Bez **Historia czatu** wysyła całość. **Ostatnia historia** przed nim lub drugi egzemplarz nic nie wysyła. Wiersz ostrzega w każdym przypadku.
 - **XML**: starsze w `<chat_history>`, nowsze w `<recent_history>`, najnowsza w `<last_message>`.
 - Starsze wersje nie znają **Ostatnia historia** i mogą odrzucić import presetu.
+
+## Przenoszenie przywołanych podsumowań przez Older Summaries
+
+W długim czacie Roleplay z włączoną opcją **Wyszukiwanie semantyczne** odpowiedź otrzymuje najnowsze podsumowania oraz starsze, pasujące do bieżących wydarzeń. Bez tego znacznika **Podsumowanie czatu** zawiera obie grupy. Z nim **Podsumowanie czatu** zachowuje ostatnie podsumowania, a **Starsze podsumowania** wysyła przywołane w swoim miejscu. Zobacz [Wyszukiwanie semantyczne](../agents/memory.md#semantic-retrieval).
+
+Ta kolejność daje każdej części własne miejsce:
+
+1. **Podsumowanie czatu**: ostatnie podsumowania, tuż przed wiadomościami, które po nich następują.
+2. **Historia czatu**: starsze wiadomości.
+3. **Starsze podsumowania**: to, do czego opowieść teraz nawiązuje.
+4. Znaczniki lorebooków i inne zmienne sekcje.
+5. **Ostatnia historia**: najnowsze wiadomości.
+
+Przywołane podsumowania mogą zmieniać się z każdą wiadomością. Pod **Historia czatu** nie wykluczają już historii z pamięci podręcznej promptu.
+
+Żeby dodać znacznik, kliknij **Dodaj sekcję**, a potem **Starsze podsumowania**. Trafia tuż przed **Ostatnia historia**. Bez **Ostatnia historia** trafia tuż za **Podsumowanie czatu** i możesz przeciągnąć go niżej.
+
+- Liczba ostatnich i przywołanych podsumowań pochodzi z suwaków pod **Wyszukiwanie semantyczne** w panelu **Podsumowanie czatu** tego czatu.
+- Gdy **Wyszukiwanie semantyczne** jest wyłączone lub nie ma źródła embeddingów, każde podsumowanie zostaje w **Podsumowanie czatu**, a znacznik niczego nie wysyła.
+- Gdy znacznik jest ukryty, przywołane podsumowania wracają do **Podsumowanie czatu**.
+- Przy włączonej funkcji Advanced Memory znacznik niczego nie wysyła, bo Advanced Memory samo rozmieszcza podsumowania.
+- Używany jest tylko pierwszy znacznik **Starsze podsumowania** w presecie.
+- **Podejrzyj prompt** pokazuje, dokąd trafiło każde podsumowanie, pod plakietką **Exact Text Model Request**. Jego **Live Preview** niczego nie przywołuje, więc tam każde podsumowanie jest w **Podsumowanie czatu**.
+- Starsze wersje aplikacji Marinara nie znają **Starsze podsumowania** i mogą odrzucić preset z tym znacznikiem podczas importu.
 
 ## Bloki decyzyjne i pamięć podręczna promptu
 

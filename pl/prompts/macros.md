@@ -144,7 +144,7 @@ Wartość `{{lastGenerationType}}` to prosta etykieta. W aplikacji pojawiają si
 
 Makro `{{gameStoryboardKeyframeCount}}` trafia do promptów mistrza gry (GM) w trybie Game Mode, w tym do wbudowanego promptu **Storyboard Game Prompt**. To cel narracyjny, a nie żądanie dokładnie takiej liczby akapitów. Planer storyboardu nadal zwraca mniej ujęć, kiedy w turze brakuje wyraźnie różnych momentów wizualnych.
 
-Makro `{{agent::TYPE}}` wstawia zapisany wynik agenta, czyli pomocnika działającego w tle – takiego jak tracker sceny. Najprościej dodać je w panelu **Preset Editor**: kliknij przycisk **Dodaj sekcję**, rozwiń grupę **Sekcje agentów** i wybierz agenta. Marinara tworzy sekcję, w której od razu jest właściwy tag `{{agent::TYPE}}`. To makro rozwija się na samym końcu, więc tekst od agenta nie może wstawić do promptu kolejnych makr.
+Makro `{{agent::TYPE}}` wstawia zapisany wynik agenta, czyli pomocnika działającego w tle – takiego jak tracker sceny. Najprościej dodać je w panelu **Preset Editor**: kliknij przycisk **Dodaj sekcję** i wybierz agenta w **Sekcje agentów**. Marinara tworzy sekcję, w której od razu jest właściwy tag `{{agent::TYPE}}`. To makro rozwija się na samym końcu, więc tekst od agenta nie może wstawić do promptu kolejnych makr.
 
 W **Szablon promptu** agenta `{{agent::TYPE}}` wstawia zapisany stan aktywnego w czacie trackera: `world-state`, `character-tracker`, `persona-stats`, `quest`, `custom-tracker`, `inventory-tracker` lub `beholder`. To tekst dodawany przez jego sekcję do presetu, ale w presecie Markdown bez zdania, by narrator nie opisywał stanu ponownie. Przy zwykłej odpowiedzi agent widzi stan sprzed niej. Ponowne uruchomienie agenta przetwarzania końcowego na wiadomości odczytuje stan zapisany w tej wiadomości.
 
@@ -267,6 +267,8 @@ Każdy zapis `{{NAME}}`, który nie jest wbudowanym makrem, jest wyszukiwany po 
 ### Zmienne czatu
 
 Nie musisz używać `{{setvar}}`, aby utworzyć zmienną. Sekcja **Zmienne czatu** w panelu **Ustawienia czatu** pozwala wpisać nazwę i wartość bezpośrednio, a potem używać tej nazwy wszędzie, gdzie działają makra, także we własnych wiadomościach. Dodaj `char1` o wartości `Mary`, wpisz `{{char1}} walks in.`, a AI przeczyta "Mary walks in."
+
+W prompcie agenta `{{getvar::difficulty}}` odczytuje zmienną czatu `difficulty`. Użyj `{{#if var:difficulty == "hard"}}`, żeby sprawdzić jej wartość. Zmiany wprowadzane przez agenta za pomocą `{{setvar}}` pozostają w tym prompcie.
 
 Zasady dotyczące zmiennych czatu:
 

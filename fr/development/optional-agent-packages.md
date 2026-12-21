@@ -469,9 +469,225 @@ Le serveur d'un package ne s'exécute pas depuis `DATA_DIR/capability-packages/v
 - **Copies d'exécution.** Une copie contient chaque fichier vérifié du manifeste, sauf le point d'entrée client. Le serveur ne le charge jamais, et le navigateur le récupère dans `versions/`. Les ressources restent : un serveur peut donc lire des fichiers à côté de son `server.mjs`, comme Quartermaster le fait avec `icons/`. Les fichiers copiés sont en lecture seule.
 - **Nettoyage au démarrage.** Un plantage ou un arrêt forcé saute le nettoyage d'une copie. À chaque démarrage, avant qu'aucun package ne s'active, le moteur supprime toutes les entrées de `capability-runtime-snapshots` sauf les liens `node_modules` partagés, car aucune d'elles ne peut être utilisée par le nouveau processus. Il rend d'abord les fichiers en lecture seule modifiables, ce dont Windows a besoin, et ne suit jamais les liens. Seul le processus qui détient le bail d'écriture du stockage atteint cette étape : un second moteur démarré sur le même dossier de données s'arrête donc à l'ouverture du stockage et ne supprime jamais les copies d'un moteur en cours d'exécution.
 - **Versions conservées.** `versions/<id>` garde la version actuelle et `previousVersion`, que le rollback restaure quand un nouveau runtime serveur ne démarre pas. Les versions plus anciennes, ainsi que la version abandonnée lors du rollback d'une mise à jour échouée, sont supprimées après la réussite d'une activation ou d'une mise à jour, et au démarrage. Un package dont la mise à jour attend un redémarrage (`restart-required`), ou dont le runtime n'a pas encore démarré (`readiness: "pending"`), garde toutes ses versions jusqu'à ce qu'il ait démarré.
-- **Jamais supprimés :** les données des packages (des dossiers comme `DATA_DIR/long-term-memory` et les tables du package dans `storage`), les chats, les réglages, `installed.json`, les décisions de mise à jour, les dossiers `.install-*` et les dossiers `versions/` des identifiants absents du registre. La désinstallation retire toujours le code du package et garde ses données.
+- **Jamais supprimés :** les données des packages (des dossiers comme `DATA_DIR/package-data/<id>` et `DATA_DIR/long-term-memory`, et les tables du package dans `storage`), les chats, les réglages, `installed.json`, les décisions de mise à jour, les dossiers `.install-*` et les dossiers `versions/` des identifiants absents du registre. La désinstallation retire toujours le code du package et garde ses données.
 
 <a id="compatibility-migration"></a>
+
+### Capability API 1.866 : fichiers de package et routes web
+
+La partie serveur d'un package reçoit `activate(context)`. Trois de ses membres donnent au package le serveur et le dossier de données du moteur : `context.app` est l'instance Fastify, `context.dataDir` est le chemin du dossier de données, et `context.api.registerPrivilegedRoutes(plugin, { prefix })` prend un plugin Fastify. Ils fonctionnent toujours, et les anciens packages peuvent continuer à les utiliser. Ils lient un package à Node et Fastify, dont l'application native ne disposera pas (#10605). Le nouveau code utilise donc deux membres qui prennent et renvoient uniquement des valeurs conformes aux standards du web :
+
+- `api.files` : le dossier propre au package, `DATA_DIR/package-data/<package id>`.
+- `api.registerRoutes(routes, { prefix })` : des routes basées sur les objets standard `Request` et `Response`.
+
+Les deux forment une interface souple. Vérifie `typeof api.registerRoutes === "function"` et `api.files`, et ne déclare la version 1.866 que si le package ne peut pas fonctionner sans eux. Le moteur définit toujours `process.env.DATA_DIR` pour les utilitaires du moteur embarqués par un package.
+
+```js
+export async function activate({ api }) {
+  // Before the package reads or writes its files.
+  await api.files.adoptLegacyFolder("my-package-data");
+  await api.registerRoutes(
+    [
+      {
+        method: "GET",
+        path: "/clips/:name",
+        handler: (request, { params }) =>
+          api.files.serve(`clips/${params.name}`, request, { contentType: "video/mp4" }),
+      },
+      {
+        method: "POST",
+        path: "/notes",
+        bodyLimit: 1024 * 1024,
+        handler: async (request) => {
+          const note = await request.json();
+          await api.files.write(`notes/${note.id}.json`, JSON.stringify(note));
+          return Response.json({ ok: true });
+        },
+      },
+    ],
+    { prefix: "/api/my-package" },
+  );
+}
+```
+
+#### Fichiers du package
+
+`api.files` nécessite l'autorisation `storage`. Les chemins sont relatifs au dossier du package et utilisent `/` entre les dossiers.
+
+| Méthode | Ce qu'elle fait |
+| --- | --- |
+| `read(path)` | Les octets du fichier sous forme de `Uint8Array`, ou `null` si le fichier n'existe pas. |
+| `readText(path)` | Le fichier sous forme de texte UTF-8, ou `null`. |
+| `write(path, data)` | Remplace tout le fichier par une chaîne ou un `Uint8Array` en une seule étape, pour qu'un lecteur voie l'ancien ou le nouveau contenu. Crée ses dossiers. |
+| `append(path, data)` | Ajoute à la fin du fichier et le crée si nécessaire. Contrairement à `write`, un lecteur peut voir une partie d'un ajout : utilise donc cette méthode pour les logs. |
+| `move(from, to)` | Renomme un fichier ou dossier à l'intérieur du dossier du package. |
+| `remove(path)` | Supprime un fichier ou un dossier entier. Renvoie `false` s'il n'y avait rien à supprimer. |
+| `list(prefix)` | Tous les fichiers dont le chemin commence par `prefix` (tous les fichiers si omis), triés par chemin, chacun avec `path`, `kind`, `size` et `lastModified` (en millisecondes, comme `File.lastModified`). |
+| `stat(path)` | Les mêmes champs pour un fichier ou dossier, ou `null`. |
+| `serve(path, request, options)` | Une `Response` qui envoie le fichier, avec plages d'octets et réponses `HEAD` et `304`, ou `404` si le fichier n'existe pas. `options.contentType` vaut par défaut `application/octet-stream` et `options.cacheControl` vaut `private, max-age=0`. La réponse interdit les scripts : un fichier stocké ouvert seul ne peut donc pas s'exécuter comme une page du moteur. |
+
+Une méthode lève une exception pour un chemin absolu, contenant une partie vide, `.` ou `..`, contenant `\` ou `:`, ou commençant par `.marinara/` quelle que soit la casse, où le moteur garde ses propres enregistrements. Elle lève aussi une exception pour un chemin qui passe par un lien, et une liste ignore les liens. Les sauvegardes copient `package-data`, et désinstaller un package conserve son dossier.
+
+#### Déplacer les fichiers d'un ancien dossier
+
+`api.files.adoptLegacyFolder(folder, { into })` copie une seule fois dans le dossier propre au package un dossier où celui-ci gardait ses fichiers avant 1.866. `folder` est relatif au dossier de données, par exemple `long-term-memory`. `into` est un dossier à l'intérieur du dossier du package, ou sa racine si omis.
+
+1. Liste le dossier dans `legacyDataFolders` du manifeste (au plus 8 entrées, noms joints par `/`). Un manifeste qui en liste déclare Capability API 1.866.
+2. Appelle `adoptLegacyFolder` dans `activate()` avant que le package lise ou écrive ses fichiers, et passe ses lectures et écritures à `api.files`.
+
+L'appel renvoie `{ status, files, bytes, skipped }` :
+
+- `copied` signifie que le moteur a terminé la copie. Il a conservé la date de chaque fichier copié et vérifié sa taille et son SHA-256 par rapport à l'original. `files` et `bytes` ne comptent que ce qu'il a copié.
+- `nothing-to-copy` signifie que l'ancien dossier n'existe pas.
+- `already-done` signifie qu'un appel précédent a terminé. Le moteur conserve le résultat dans le dossier du package.
+
+Vérifie `skipped` avant de supprimer d'anciens fichiers. Il liste les chemins omis par le moteur, y compris les liens. Le moteur laisse l'ancien dossier intact.
+
+Normalement, `into` doit être vide, à part les enregistrements du moteur. Si tu as importé un profil depuis une installation où le package avait déjà copié son dossier, l'appel suivant ajoute les fichiers locaux manquants. Il ignore les fichiers déjà présents à destination et les copies inchangées laissées par l'autre installation. Les deux apparaissent dans `skipped`, même si l'appel n'a copié aucun fichier. Un appel ultérieur renvoie la même liste.
+
+Si une lecture ou une vérification échoue, l'appel lève une exception. Réessaie après avoir corrigé la cause. Le moteur conserve les fichiers restaurés et réessaie les fichiers manquants. Il refuse les chemins inutilisables par `api.files`, comme un nom contenant `\` ou `:` ou un dossier `.marinara` à la racine. Choisis un sous-dossier pour `into` pour éviter ce dernier conflit.
+
+Un package ne peut adopter un dossier que si toutes ces conditions sont remplies :
+
+- Son manifeste liste le dossier dans `legacyDataFolders`.
+- Le dossier n'est pas un dossier de données du moteur, ni à l'intérieur ou autour d'un tel dossier, sauf si le moteur sait que ce package y gardait ses fichiers : `long-term-memory` pour Long-Term Memory, `conversation-call-character-videos` pour Conversation Calls, `gallery/quartermaster` pour Quartermaster et `gallery/slurp2-media` pour Slurp. Le package peut aussi adopter un dossier à l'intérieur de celui qu'il utilisait.
+- Sous `capability-package-data`, le dossier est le `capability-package-data/<package id>` propre au package.
+- Aucun autre package installé ne liste ce dossier, un dossier à l'intérieur ou un dossier qui le contient.
+
+Ces vérifications ignorent la casse, comme Windows et macOS : `Gallery/quartermaster` compte donc comme `gallery/quartermaster`.
+
+Les serveurs des packages s'exécutent en tant que code de confiance : cette règle détecte donc les erreurs. Ce n'est pas un bac à sable.
+
+#### Routes web
+
+`api.registerRoutes(routes, { prefix })` nécessite l'autorisation `routes` et un préfixe `/api/<package id>` ou un chemin en dessous. L'enregistrement utilise le même code que `registerPrivilegedRoutes` : ses routes reçoivent donc les mêmes vérifications de connexion et de secret administrateur, vérification CSRF, limites de corps, réponses d'erreur, appels `runInternalRoute` et règles de redémarrage. Depuis 1.869, une route de média utilise plutôt les accès des fichiers multimédias du moteur (voir [Capability API 1.869](#capability-api-1869-media-routes)). L'appel renvoie une promesse de fonction de nettoyage, que le moteur appelle aussi quand le package s'arrête. Chaque route est un objet :
+
+| Champ | Signification |
+| --- | --- |
+| `method` | `GET`, `POST`, `PUT`, `PATCH` ou `DELETE`. Une route `GET` répond aussi à `HEAD`. |
+| `path` | Le chemin sous le préfixe, avec des paramètres `:name`. |
+| `bodyLimit` | La taille maximale du corps de la requête en octets. La limite du moteur si omis. |
+| `handler(request, { params })` | Reçoit une `Request` et les paramètres du chemin, et renvoie une `Response` ou sa promesse. Le `signal` de la requête annule l'opération si le client part avant l'envoi de la réponse. |
+
+Le corps de la requête est l'un de ceux acceptés par le moteur sur ses propres routes : JSON (transmis sous forme de texte JSON, pour que `request.json()` et `request.text()` fonctionnent), texte brut ou données de formulaire multipart (`request.formData()`), reçues en streaming et soumises à la limite de corps. Avant 1.868, les autres types de contenu reçoivent la réponse `415` du moteur avant l'exécution du gestionnaire (voir [Capability API 1.868](#capability-api-1868-fastify-routes-on-web-routes)). Une réponse JSON est compressée comme les réponses du moteur. Tout autre corps est envoyé en streaming : un gros fichier peut donc être envoyé depuis un `ReadableStream`. Un gestionnaire qui lève une exception reçoit la réponse d'erreur du moteur.
+
+### Capability API 1.867 : images du moteur et fichiers privés
+
+Certains packages lisent des images conservées par le moteur (avatars, images de galerie et sprites de Professor Mari), enregistrent une image dans le dossier d'avatars d'un chat pour en faire l'avatar d'un persona, ou conservent des sauvegardes que seul le compte de l'utilisateur doit pouvoir lire. Avant 1.867, ils avaient besoin de `node:fs` et d'un chemin de dossier (`context.dataDir` ou le dossier de l'application) pour cela. Deux ajouts les remplacent :
+
+- `api.media` : les images du moteur via l'URL à laquelle il les sert, en lecture seule, et les images qu'un package enregistre dans le dossier d'avatars d'un chat.
+- `api.files.write` et `api.files.append` acceptent `{ private: true }` pour un fichier que seul son propriétaire peut lire.
+
+Les deux forment une interface souple : vérifie `api.media` avant de l'utiliser, et ne déclare 1.867 que si le package ne peut pas fonctionner sans lui. Aucun ne nécessite de nouvelle autorisation.
+
+```js
+export async function activate({ api }) {
+  // Professor Mari's profile picture, which ships with the app.
+  const mari = await api.media.read("/sprites/mari/Mari_profile.png");
+  // A character's avatar, by the URL its card holds, when it is small enough to send.
+  const info = await api.media.stat(character.avatarPath);
+  const avatar = info && info.size <= 8 * 1024 * 1024 ? await api.media.read(character.avatarPath) : null;
+  // An outfit picture, kept in this chat's avatar folder, as the persona's avatar in every chat.
+  const avatarPath = await api.media.saveChatAvatar(chatId, portraitBytes);
+  await api.runtime.resources.updatePersona(personaId, { avatarPath });
+  // A checkpoint only the user's account can read.
+  await api.files.write("checkpoints/latest.json", JSON.stringify(checkpoint), { private: true });
+}
+```
+
+#### Lire les images du moteur
+
+`api.media.read(url)` prend l'URL déjà présente dans une fiche, un chat ou une publication et renvoie `{ bytes, mimeType, size, lastModified }`, ou `null` s'il n'y a pas d'image à cet endroit. `bytes` est un `Uint8Array`, `mimeType` est le type indiqué par les octets, et `lastModified` est en millisecondes, comme `File.lastModified`. `api.media.stat(url)` renvoie la même chose sans `bytes`, pour qu'un package vérifie la taille avant de lire. Une requête comme `?v=2` est ignorée.
+
+| URL | Image | Autorisation |
+| --- | --- | --- |
+| `/api/avatars/file/<name>` | Avatar d'un personnage ou persona | Aucune |
+| `/api/avatars/npc/<chat id>/<name>` | Avatar d'un chat : portrait d'une personne du chat, ou image enregistrée par `saveChatAvatar` | `chat-read` |
+| `/api/gallery/file/<chat id>/<name>` | Image dans la galerie du chat | `chat-read` |
+| `/api/characters/<id>/gallery/file/<name>` | Image dans la galerie d'un personnage | Aucune |
+| `/api/characters/personas/<id>/gallery/file/<name>` | Image dans la galerie d'un persona | Aucune |
+| `/api/global-gallery/file/<name>` | Image dans la galerie globale | Aucune |
+| `/sprites/<path>` | Sprite livré avec l'application, comme `/sprites/mari/Mari_profile.png` | Aucune |
+
+Les appels font les mêmes vérifications que les routes de fichiers du moteur. Après résolution des liens, le fichier doit être dans le dossier de données (celui de l'application pour un sprite fourni), et ses octets doivent correspondre à une image PNG, JPEG, WebP, GIF ou AVIF conforme à son extension. Une image de galerie est lue dans le dossier de son propriétaire ou dans le dossier partagé de la galerie, même si la galerie n'a aucune entrée pour elle. Toute autre URL, comme une adresse `https://` complète, renvoie `null`. Sans `chat-read`, lire une image d'un chat lève une exception, comme lire ses messages. Les images d'une fiche ou de la galerie globale ne nécessitent aucune autorisation, comme `api.runtime.resources` et `api.runtime.sprites`.
+
+#### Enregistrer une image comme avatar d'un chat
+
+`api.media.saveChatAvatar(chatId, bytes)` enregistre une image dans le dossier d'avatars du chat, `DATA_DIR/avatars/npc/<chat id>`, sous un nouveau nom, et renvoie son URL, comme `/api/avatars/npc/<chat id>/<package id>_<32 hex digits>.png`. Passe cette URL comme `avatarPath` à `api.runtime.resources.updatePersona` pour en faire l'avatar du persona. Cela modifie le persona lui-même : le nouvel avatar apparaît donc dans tous les chats, pas seulement celui dont le dossier contient le fichier. L'image doit être un PNG, JPEG, WebP, GIF ou AVIF, et son extension est déterminée par ses octets. L'appel lève une exception pour un identifiant de chat contenant `/`, `\` ou `..`.
+
+Le moteur conserve ces images jusqu'à leur suppression par le package. `api.media.removeChatAvatar(url)` supprime une image enregistrée par le package et renvoie `false` si elle a déjà disparu. Il lève une exception pour toute autre image : un package ne peut donc pas supprimer les portraits du moteur ou les images d'un autre package. Les deux appels nécessitent l'autorisation `storage`, comme `api.runtime.integrations.images.save`.
+
+#### Fichiers privés
+
+`api.files.write(path, data, { private: true })` et `api.files.append(path, data, { private: true })` laissent un fichier que seul le compte exécutant Marinara peut lire et écrire (mode `0600`), pour les sauvegardes et points de contrôle. `append` rend aussi privé un fichier déjà présent. Sur Windows, qui n'a pas ces modes, le fichier reçoit les mêmes accès que le reste du dossier de données.
+
+### Capability API 1.868 : routes Fastify sur les routes web
+
+Les routes ajoutées avec `registerPrivilegedRoutes`, l'ancienne méthode, lisent le corps et la requête analysés par Fastify, renvoient des objets que Fastify envoie en JSON, et peuvent ajouter un analyseur de type de contenu pour un corps comme une sauvegarde `.zip`. Depuis 1.868, `api.registerRoutes` fait aussi tout cela, et le tableau après la liste montre ce qui remplace le reste d'une route Fastify :
+
+- Le second argument du gestionnaire contient aussi `query` et `body`. `query` est la chaîne de requête, avec un tableau pour un nom donné plusieurs fois, comme dans `request.query` de Fastify. `body` est un corps JSON analysé ou le texte d'un corps `text/plain`, comme dans `request.body` de Fastify, et `undefined` pour tout autre corps. La `Request` contient toujours le corps.
+- Un gestionnaire peut renvoyer n'importe quelle valeur à la place d'une `Response`. Le moteur l'envoie en JSON avec le statut 200, et envoie `undefined` comme réponse 200 vide. Pour un autre statut ou des en-têtes, renvoie une `Response`.
+- Un corps d'un type pour lequel le moteur n'a pas d'analyseur, comme `application/zip` ou `application/octet-stream`, arrive au gestionnaire sans être lu au lieu de recevoir une réponse `415`. Lis-le avec `request.arrayBuffer()`, ou en streaming depuis `request.body`. Il est soumis au `bodyLimit` de la route : dépasser cette limite à la lecture échoue avec une erreur `413`, que le moteur envoie si le gestionnaire la laisse se propager. Les routes ajoutées avec l'ancienne méthode gardent la réponse `415` pour ce type de corps.
+
+Ce n'est pas une interface souple. Un moteur antérieur à 1.868 ne transmet ni `query` ni `body`, fait échouer un gestionnaire qui renvoie autre chose qu'une `Response`, et refuse les autres types de corps. Un package qui en dépend déclare donc 1.868 ou vérifie `api.runtime.capabilityApi`.
+
+| Route Fastify | Route pour `api.registerRoutes` |
+| --- | --- |
+| `request.body`, `request.query`, `request.params` | `body`, `query` et `params` dans le second argument |
+| `request.headers["x-name"]` | `request.headers.get("x-name")` |
+| Renvoyer un objet | Le renvoyer de la même façon |
+| `reply.code(404).send(body)` | `return Response.json(body, { status: 404 })` |
+| `reply.header(name, value)` | Les `headers` de la `Response` renvoyée par le gestionnaire |
+| `{ bodyLimit }` dans les options de la route | `bodyLimit` sur la route |
+| `addContentTypeParser` pour le corps de la route | Rien : lire le corps depuis la `Request` |
+
+```js
+await api.registerRoutes(
+  [
+    {
+      method: "POST",
+      path: "/battle",
+      handler: (_request, { body, query }) => startBattle(body.runId, query.timeZone),
+    },
+    {
+      method: "POST",
+      path: "/restore",
+      bodyLimit: 512 * 1024 * 1024,
+      handler: async (request) => {
+        const archive = new Uint8Array(await request.arrayBuffer());
+        if (archive.length === 0) return Response.json({ error: "Upload a backup archive." }, { status: 400 });
+        return Response.json(await startRestore(archive), { status: 202 });
+      },
+    },
+  ],
+  { prefix: "/api/my-package" },
+);
+```
+
+### Capability API 1.869 : routes de médias
+
+Une route de `api.registerRoutes` nécessite un navigateur connecté avec la connexion de Marinara, cet ordinateur ou le secret administrateur. Une page envoie le secret administrateur avec ses appels API, mais `<video>`, `<audio>`, `new Audio()` et `<img>` n'envoient ni le secret ni l'en-tête CSRF requis par l'accès administrateur mémorisé. Sur un appareil où seul le secret administrateur a été saisi, ou sur un réseau de confiance sans connexion, un fichier envoyé par une telle route reçoit une réponse `403`, alors que les avatars, images de galerie et vidéos du moteur s'y chargent.
+
+Définis `media: true` sur une route `GET` qui envoie un tel fichier. La route utilise alors les accès des routes de fichiers multimédias du moteur, comme `/api/avatars/file/<name>` : tout appareil autorisé à ouvrir l'application peut le charger, et un appareil qui ne peut pas l'ouvrir est refusé comme avant. Les requêtes `HEAD` vers cette route reçoivent les mêmes accès.
+
+```js
+await api.registerRoutes(
+  [
+    {
+      method: "GET",
+      path: "/clips/:name",
+      media: true,
+      handler: (request, { params }) => api.files.serve(`clips/${params.name}`, request, { contentType: "video/mp4" }),
+    },
+  ],
+  { prefix: "/api/my-package" },
+);
+```
+
+- Seule une route qui envoie un fichier à charger par une page devrait l'utiliser. La route ne doit rien modifier, car toute page ouverte par l'appareil peut la charger.
+- `media: true` sur une route de toute autre méthode fait lever une exception à `registerRoutes`.
+- Un chemin que le package a d'abord enregistré avec `registerPrivilegedRoutes` pendant la même exécution du moteur garde la vérification administrateur jusqu'au redémarrage du moteur, car Fastify conserve les hooks du premier enregistrement d'une route.
+- C'est une interface souple. Un moteur antérieur à 1.869 ignore `media` et garde la vérification administrateur : le fichier ne se charge donc que là où les autres routes du package fonctionnent.
 
 ## Migration de compatibilité
 

@@ -104,6 +104,9 @@
 - `native`: 기본값은 `true`입니다. `false`는 이 규칙 집합의 게임에서 Game Mode 자체의 타입 없는 아이템을 끕니다(**아이템을 읽는 곳** 참고). Game Master는 여전히 규칙 집합의 어휘로 아이템을 창작할 수 있습니다.
 - `freeform`: 플레이어가 직접 입력한 아이템을 어떻게 처리할지입니다. `"plain"`(기본값)은 지금처럼 규칙 없는 아이템으로 유지합니다. `"refuse"`는 규칙 집합의 아이템만 허용합니다.
 - `lootTables`(Capability API 1.63): 선택 사항이며 최대 24개입니다. 이긴 전투의 생물과 Game Master의 `[loot:]`가 떨어뜨리는 것입니다(아래 전리품 참고).
+- `gathering`(Capability API 1.870): 선택 사항이며 최대 40개입니다. 세계 지도 채집 지점에서 굴릴 전리품 표입니다(아래 채집과 제작법 참고).
+- `recipes`(Capability API 1.870): 선택 사항이며 최대 64개입니다. 파티가 야영지나 작업장에서 만들 수 있는 것입니다(아래 채집과 제작법 참고).
+- `supplies`(Capability API 1.873): 선택 사항이며 최대 12개입니다. 파티가 야외에서 가지고 다니며 사용하는 식량과 물, 조명, 텐트, 탈것 유지용 물자입니다(아래 보급품 참고).
 
 <a id="an-item"></a>
 
@@ -492,6 +495,71 @@ Gravewatch의 부장품처럼 `items` 블록의 `lootTables`(Capability API 1.63
 - 도감 생물은 `loot`로 지닌 표를 지정합니다([생물](ruleset-combat.md#creatures-a-bestiary-a-fight-reads) 참고). 이긴 규칙 집합 전투는 쓰러뜨린 각 생물의 표를 굴리며, 규칙 집합의 규칙으로 해결하지 않는 전투에는 도감 생물이 없으므로 아무것도 떨어뜨리지 않습니다.
 - 떨어진 것은 추가와 마찬가지로 공유 보기로 들어가 플레이어의 가방부터 받으며, 아무도 소지할 수 없는 것은 남겨 둡니다. Game Master가 받는 요약에는 떨어진 것과 이미 가방에 들어갔다는 사실이 나오고, 일지에도 기록되며 알림이 표시됩니다.
 - Game Master는 이야기 중에 `[loot: table="grave_goods" who="Ada"]`로 표를 굴리며(`who=`는 한 캐릭터의 가방), 인벤토리 태그와 마찬가지로 턴이 시작된 시점을 기준으로 하므로 재생성한 답변은 한 번만 떨어뜨립니다. 떨어진 각 아이템은 추가처럼 응답하며, 지시문에 전리품 표를 나열합니다.
+
+## 채집과 제작법
+
+Game Mode의 세계 지도에는 채집 지점(약초, 광석, 목재, 잔해, 낚시터)과 파티가 야외 야영지나 마을 작업장에서 행동마다 모델에 요청하지 않고 물건을 만드는 기능이 추가될 예정입니다. 이는 별도로 계획된 작업입니다. Capability API 1.870은 이 기능이 읽을 선언인 `items` 블록의 `gathering`과 `recipes`를 추가하여 규칙 집합의 게임에서 자체 아이템을 사용할 수 있게 합니다. 세계 지도가 이를 읽기 전까지는 가져올 때 검사만 하며 다른 곳에서는 쓰지 않습니다.
+
+```json
+"gathering": [
+  { "table": "grave_herbs", "habitats": ["swamp", "forest"], "kinds": ["herb"] },
+  { "table": "grave_goods", "habitats": ["ruins", "underground"] }
+],
+"recipes": [
+  {
+    "id": "tonic",
+    "label": "Brew a warming tonic",
+    "station": "camp",
+    "inputs": [{ "item": "kit/bitter-root", "count": 2 }],
+    "output": { "item": "kit/warming-tonic" },
+    "minutes": 30
+  }
+]
+```
+
+- 채집 항목은 `lootTables` 중 하나, 적용할 지형을 나타내는 `habitats`(세계 지도의 지형 이름: `grassland`, `forest`, `desert`, `snow`, `swamp`, `mountain`, `coast`, `ruins`, `underground`, `urban`. 생물의 `habitats`와 같은 이름), 선택 사항인 지점 종류 `kinds`(`herb`, `ore`, `timber`, `salvage`, `fish`)를 지정합니다. 세계 지도가 이를 읽게 되면 지점에 맞는 첫 번째 항목의 표를 굴립니다. 가중치, 개수, 주사위는 전리품과 똑같이 작동하며 맞는 항목이 없는 지점은 Game Mode 자체의 일반 물건을 줍니다.
+- 제작법에는 `id`, 선택 사항인 `label`, `station`(`camp` 또는 `workshop`), 최대 6개의 `inputs`와 하나의 `output`이 있습니다. 입출력은 각각 `<catalog>/<entry>` 형식의 자체 아이템과 `count`(기본값 1)이며, 소요 게임 시간 `minutes`를 선택적으로 지정합니다.
+- 채집하거나 만든 물건의 효과는 해당 아이템 자체의 `use`입니다(전투 밖에서 아이템 사용하기 참고). 먹으면 병이 나는 생뿌리와 그것으로 끓여 몸을 덥히고 치유하는 강장제는 서로 다른 아이템입니다. 뿌리의 `use`는 피해나 상태 이상을 주고 강장제는 치유합니다.
+
+Engine은 선언하지 않은 표를 가리키는 항목, 카탈로그에 없는 제작 아이템, 같은 id의 제작법 두 개를 거부합니다. 다른 규칙 집합에서 빌리거나 별도 파일에 둔 카탈로그의 아이템은 시작 장비처럼 가져올 때 카탈로그만 검사합니다. 따라서 제작을 수행하는 기능은 가방을 바꾸기 전에 아이템을 찾아야 합니다. 어느 키든 제공하는 패키지는 Capability API 1.870을 선언합니다.
+
+## 보급품
+
+어떤 게임에서는 파티가 식량, 횃불, 사료를 세어야 합니다. Capability API 1.873은 `items` 블록에 `supplies`를 추가하여 야외에서 소모할 아이템, 소모 속도, 부족할 때의 효과를 정합니다. 채집과 제작법처럼 별도로 계획된 Game Mode 세계 지도용 기능입니다. 세계 지도가 이를 읽기 전까지는 가져올 때 검사만 하며 다른 곳에서는 쓰지 않습니다.
+
+```json
+"supplies": [
+  {
+    "id": "rations",
+    "label": "Food and water",
+    "items": ["kit/trail-ration", "kit/waterskin"],
+    "use": "day",
+    "harsh": { "habitats": ["desert"] },
+    "out": { "effects": ["no-recovery"], "puts": "exhausted", "after": 2 }
+  },
+  { "id": "tent", "items": ["kit/tent"], "use": "rest", "per": "party", "kept": true, "out": { "effects": ["half-rest"] } },
+  { "id": "light", "items": ["kit/torch"], "use": "dark", "per": "party", "every": 1, "out": { "effects": ["short-sight", "more-ambush"] } },
+  {
+    "id": "fodder",
+    "items": ["kit/fodder"],
+    "use": "distance",
+    "per": "vehicle",
+    "every": 10,
+    "vehicles": ["horse", "wagon"],
+    "out": { "effects": ["no-travel"] }
+  }
+]
+```
+
+- `items`는 자체 아이템을 `<catalog>/<entry>` 형식으로 최대 8개 나열합니다. 그중 어느 것이든 하나 가지고 있으면 보급품 하나로 셉니다.
+- `use`는 소모 시점을 정합니다. `day`(파티가 마을이나 집 밖에서 이동하거나 야영하며 보내는 하루마다), `rest`(야외 휴식마다), `dark`(던전, 동굴, 밤길처럼 어두운 곳에서 보내는 `every`시간마다), `distance`(탈것이 지도에서 `every`칸 이동할 때마다)입니다. `every`는 생략하면 1이며 `day`와 `rest`에서는 의미가 없습니다.
+- `per`는 계산 대상을 정합니다. `member`(기본값, 파티원 각각), `party`, `vehicle`(파티가 타고 이동하는 탈것 각각)입니다. 탈것 보급품은 `distance`로 소모하며, 보급 대상 이동 수단 이름에 온전한 단어로 포함된 이름(`horse`, `car`, `ship`)을 `vehicles`에 지정합니다.
+- `count`는 매번 소모하는 수량이며 기본값은 1입니다.
+- `harsh`는 특정 지형에서 소모를 늘립니다. 세계 지도 지형 이름인 `habitats`에서 `times`배(기본값 2) 소모합니다. 사막의 식량과 물이 예입니다.
+- `kept: true`는 텐트처럼 소모하지 않고 보유하는 보급품용입니다. 야외 `rest`에는 `count`개가 필요하며, 부족한 상태로 쉬면 `out`이 적용됩니다.
+- `out`은 부족할 때의 효과입니다. Engine이 처리할 수 있는 고정 목록의 `effects`(`no-recovery`: 야외 휴식으로 아무것도 회복하지 않음, `half-rest`: 절반만 회복, `short-sight`: 파티의 시야 감소, `more-ambush`: 매복 빈도 증가, `no-travel`: 탈것 사용 불가)를 지정합니다. 선택적으로 부족한 사용이 `after`회(기본값 0) 더 발생하면 시트의 활성 상태 이상 하나를 `puts`로 부여할 수 있습니다. 보급품을 다시 확보하면 효과는 사라지지만 상태 이상은 휴식 등으로 해제할 때까지 남습니다.
+
+제작법으로 보급품을 만들 수 있습니다. 채집한 재료로 식량을 요리하는 야영지 제작법이나 횃불을 만드는 작업장 제작법이 예입니다. Engine은 카탈로그에 없는 보급 아이템, 시트가 선언하지 않은 상태 이상, `vehicles`가 없거나 `distance` 이외로 소모되는 탈것 보급품, 다른 보급품에 지정한 `vehicles`, 휴식용이 아닌 보급품의 `kept`, 아무 효과도 없는 `out`, 같은 id의 보급품 두 개를 거부합니다. `supplies`를 제공하는 패키지는 Capability API 1.873을 선언합니다.
 
 <a id="money"></a>
 

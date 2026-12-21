@@ -161,13 +161,25 @@ Chaque jour, du lundi au dimanche, a sa propre ligne. Un jour vide affiche **Auc
 
 Utilise l'icône de corbeille pour supprimer une activité. Pour réécrire un seul jour, saisis une indication dans **Consigne pour lundi** (ou le jour voulu) et clique sur **Régénérer lundi**.
 
-Pendant une activité **Hors ligne**, le personnage n'écrit jamais en premier. Pendant une activité **Occupé**, il attend trois fois plus longtemps que d'habitude.
+Pendant une activité **Hors ligne**, le personnage n'écrit jamais en premier et laisse tes messages sans réponse. Pendant une activité **Occupé**, il attend trois fois plus longtemps que d'habitude.
 
 Quand aucune activité ne couvre l'heure actuelle, le personnage est **En ligne** avec l'activité `free`, et le **Gestionnaire des emplois du temps des personnages** affiche **Libre**.
 
 ### Déplacer un emploi du temps entre des personnages
 
 Clique sur **Exporter l'emploi du temps** pour télécharger le brouillon comme fichier JSON (activités hebdomadaires, résumé, sociabilité, moments de check-in et délais). Dans l'éditeur d'un autre personnage, clique sur **Importer un emploi du temps** pour le charger. Marinara vérifie le fichier et déplace l'emploi du temps vers la semaine en cours. Rien n'est enregistré avant que tu cliques sur **Enregistrer l'emploi du temps**.
+
+## Obtenir une réponse quand un personnage est hors ligne
+
+Quand un personnage est **Hors ligne**, ton message reste sans réponse. Une carte en dessous indique qui est hors ligne, ce qu'il fait et quand son emploi du temps prévoit son retour, par exemple "Mira est hors ligne" avec "dort · de retour vers 07:00" en dessous. Elle reste jusqu'à l'arrivée d'une réponse, même après avoir rechargé le chat.
+
+Clique sur **Répondre maintenant** pour que le personnage réponde quand même. Il répond comme s'il avait consulté son téléphone.
+
+Avec les messages autonomes activés, la carte ajoute "répondra à son retour" : le personnage répond alors de lui-même quand son emploi du temps prévoit son retour. Avec les messages autonomes désactivés, personne ne répond tant que tu ne cliques pas sur **Répondre maintenant** ou n'envoies pas un autre message après son retour.
+
+Quand un personnage est **Occupé** ou **Absent**, la même carte indique qu'il répondra à son retour, et **Répondre maintenant** met fin à l'attente. Choisir un personnage dans le sélecteur **Déclencher une réponse** fonctionne de la même façon : il répond immédiatement, même s'il est **Hors ligne**.
+
+Un personnage qui participe à une scène en cours ne peut pas répondre, même avec **Répondre maintenant**.
 
 ## Définir un statut avec /status
 

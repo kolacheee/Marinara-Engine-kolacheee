@@ -193,9 +193,25 @@ Szybkie odpowiedzi są wyłączone, dopóki nie włączysz przełącznika **Quic
 
 Możesz zamknąć jej okno, kiedy pracuje. Cienka linia wzdłuż dolnej krawędzi górnego paska faluje, kiedy asystentka pracuje, robi się zielona, kiedy skończy, złota, kiedy czeka zatwierdzenie, i czerwona, jeśli ostatnie zadanie się nie powiodło. Gdy jej okno jest zamknięte, plakietka na górnym pasku pokazuje **Working** (pracuje), **Needs you** (czeka na ciebie), **Done** (gotowe) albo **Failed** (niepowodzenie). Kliknij plakietkę, żeby wrócić do jej czatu.
 
-### Wygląd
+### Wybierz wygląd i sposób mówienia Mari
 
-W **Search and Professor Mari settings → Appearance** (ustawienia wyszukiwarki i asystentki Professor Mari, wygląd) wybierz wygląd, na przykład **Basic** (podstawowy), **Prof. Mari loves Dottore** albo **Safari Prof. Mari**. Pokazuje się on w jej czacie, w wyszukiwarce Search, na ekranie głównym i na górnym pasku. Niektóre wyglądy odblokowują się po odpowiednio długim czasie gry, a zablokowany wygląd pokazuje, ile godzin masz już za sobą.
+Otwórz **Ustawienia wyszukiwania i Professor Mari → Professor Mari** i wybierz kartę. **W użyciu** oznacza twój wybór. Wypróbuj **Office Mari**, jeśli chcesz krótkich, bezpośrednich odpowiedzi. Wygląd zmienia się w jej czacie, wyszukiwarce, na ekranie głównym i na górnym pasku. Sposób mówienia zmienia się od następnego żądania. Wiadomość już dodana do kolejki zachowuje styl wybrany przy jej wysyłaniu.
+
+Każda Mari ma te same narzędzia i uprawnienia. Gdy czyta przewodnik, wybierz odnośnik w sekcji **Z dokumentacji** pod odpowiedzią, żeby otworzyć wykorzystaną sekcję.
+
+**Złota Professor Mari** staje się dostępna po 100 godzinach gry. **Zdziczała szopica Professor Mari** jest dostępna przez cały rok. **Imprezowa Professor Mari** pojawi się po raz pierwszy 29 grudnia 2026, a **Professor Mari na kacu** 1 stycznia 2027 o 4:00 czasu lokalnego. Gdy świąteczna Mari się pojawi, możesz wybierać ją w dowolnej chwili, nawet po wyłączeniu motywów sezonowych.
+
+Przy włączonych motywach sezonowych Marinara co roku automatycznie przełącza Mari według lokalnego czasu urządzenia.
+
+| Mari | Początek | Koniec |
+| --- | --- | --- |
+| **Zdziczała szopica Professor Mari** | 30 października o północy | 1 listopada w południe |
+| **Imprezowa Professor Mari** | 29 grudnia o północy | 1 stycznia o 4:00 |
+| **Professor Mari na kacu** | 1 stycznia o 4:00 | 4 stycznia o północy |
+
+Jeśli podczas wydarzenia wybierzesz inną Mari, pozostanie do jego końca. Na przykład zmiana z **Imprezowa Professor Mari** nadal pozwala **Professor Mari na kacu** przejąć jej miejsce o 4:00. Twoja zwykła Mari wraca po Halloween i ponownie 4 stycznia.
+
+Żeby zachować zwykłą Mari i pominąć dekoracje, włącz **Motywy sezonowe** w **Ustawienia → Wygląd**.
 
 ### Dokumenty Skill
 

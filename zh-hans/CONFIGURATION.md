@@ -215,28 +215,102 @@ Fork 可以让 `MARINARA_NOTICES_URL` 指向自己的文件。
 
 ## 可选多人模式
 
-多人模式默认关闭。它让多人共享一个私人的 Conversation、Roleplay 或 Game 房间，没有固定的人数上限。每位访客使用自己信任的 Marinara。访客不需要 AI 连接。房主提供 AI 连接，并能阅读和保留共享内容。两道开关中只要有一道关闭，Marinara 就不会在后台检查会话、证书或对端。
+与朋友共享一个新的 Conversation、Roleplay 或 Game Mode 会话。每个人都运行自己的 Marinara。只有房主需要用于回复的 AI 连接。可以沿用现有聊天的设置，但其中的消息、笔记和记忆仍保持私密。
 
-1. 在每个参与的 Marinara 的 `.env` 里设置 `MULTIPLAYER_ENABLED=true`，然后重启。只有精确值 `true` 才有效，热重载不会应用它。
-2. 打开 **Settings → Advanced → Multiplayer**(设置 → 高级 → 多人模式)，阅读警告并打开这项设置。这不会启动监听，也不会加入房间。
-3. 要当房主，在模式或设置流程中使用 **Create shared session**(创建共享会话) 或 **Play together**(一起游玩)。检查设置、你的显示名称以及你要分享的用户角色文本。已有聊天只分享其设置选项，绝不分享聊天记录、笔记或记忆。
-4. 在房主端设置 `SSL_CERT` 和 `SSL_KEY`，使用对房间主机名有效且受访客信任的证书。选择独立的 HTTPS 房间地址和端口，例如 `https://room.example.org:7861`。Host 操作会打开这个端口。防火墙或路由器只转发房间端口。不要公开普通的 Marinara API。系统不会替你设置端口转发、中继或证书绕过。
-5. 设置至少 12 个字符的房间密码，且不要和管理员凭据相同。把会过期的邀请和密码分别发给你信任的人。访客检查主机名指纹、房间名和用户角色文本，然后申请加入。房主在 **Players**(玩家) 中批准每个申请，之后才会发送任何历史记录。
+> **警告：** 只和信任的人一起玩。房主能看到你的网络地址、保留共享内容，并将其发送给自己的 AI 服务。绝不要分享登录信息、API 密钥或个人信息，也不要安装房主提供的文件、扩展或客户端。
 
-限制与行为：
+### 开启多人模式
 
-- 发送密码之前，TLS 会检查证书链和主机名，以及邀请中的证书指纹。不会默默接受自签名证书。证书续期后需要新的邀请。
-- 邀请在 30 分钟后过期。已获准的会话最长持续 12 小时。替换或撤销会让未使用的邀请失效。**Kick**(踢出) 会移除一位已获准的访客。
-- 房主控制自动或手动回复、**Pause**(暂停) / **Resume**(继续) 和 **Stop**(停止)。默认每次主持会话允许 100 个协调生成回合。一个群组回合或 Game 设置可能调用模型不止一次。这是回合限制，不是价格估算。
-- 在 Game 中，**Start Game**(开始游戏) 之前请检查队伍。每位必需的玩家都要提交行动或跳过，所有人就绪后由游戏主持人（GM）结算。断线的玩家仍是必需成员，直到其返回，或房主替其跳过或将其移除。暂停或中断的轮次绝不会自行重复付费请求或已提交的世界效果。
-- **Stop**、**Leave**(离开)、关闭这项设置以及重启服务器，都会结束进行中的会话。重启绝不会自行主持或加入。
-- 自定义工具、包工具和不安全命令在房间中仍不可用。访客绝不会运行调度器，也不会根据收到的文本执行本地命令。Conversation 日程使用房主的调度器。
-- 新玩家和用户角色的变更从下一轮生效。
-- 房间只传输有大小上限的文本。不传输文件、媒体、扩展或包。Android 原生封装不能加入。
+1. 在每位玩家的 Marinara `.env` 文件中设置 `MULTIPLAYER_ENABLED=true`。只有精确值 `true` 才有效。
+2. 重启每个 Marinara。
+3. 打开 **Settings → Advanced → Multiplayer**(设置 → 高级 → 多人模式)。阅读警告并选择 **Enable multiplayer**(启用多人模式)。
 
-> **警告：** 只和你信任的人连接，并使用你自己的 Marinara 客户端。绝不要安装房主提供的客户端、扩展或文件。房主能阅读你分享的内容，共享内容也可能被发送给对方的 AI 服务。直接连接会暴露网络地址。不要分享密码、API 密钥或个人信息。发现任何不对劲，立即退出。
+多人模式默认关闭。这些步骤会让控件可用。在主持或加入之前，不会连接任何人。
 
-具体限制与已测试平台见[兼容性与验证记录](development/multiplayer.md)。遇到问题见[故障排查](TROUBLESHOOTING.md#multiplayer-connection-or-turn-problems)。
+### 准备房主的 HTTPS 地址
+
+选择访客的 Engine 能访问的名称，以及独立的房间端口，例如 `7861`。在防火墙中允许玩家访问该端口。普通 Marinara 端口应保持私密。Marinara 不会替你转发端口。
+
+房主需要由访客的 Engine 信任的机构为该名称签发的证书。如果现有的 `SSL_CERT` 和 `SSL_KEY` 已满足这两个条件，可以跳到[主持房间](#host-a-room)。
+
+例如，使用 Tailscale 时，将所有运行 Marinara 的电脑连接到同一个私有 Tailscale 网络。在 [Tailscale 的 DNS 设置](https://tailscale.com/docs/how-to/set-up-https-certificates)中启用 MagicDNS 和 HTTPS。签发证书会将房主的完整设备名称写入公开日志。
+
+1. 在房主电脑的私有文件夹中打开终端。将 `host.example.ts.net` 替换为房主的完整 Tailscale 名称，然后运行[证书命令](https://tailscale.com/docs/reference/tailscale-cli#cert)。
+
+   ```bash
+   tailscale cert --cert-file=room.crt --key-file=room.key host.example.ts.net
+   ```
+
+2. 在房主的 `.env` 文件中设置两个路径。将示例替换为文件的完整路径。私钥应留在房主电脑上。
+
+   ```text
+   MULTIPLAYER_SSL_CERT=/path/to/room.crt
+   MULTIPLAYER_SSL_KEY=/path/to/room.key
+   ```
+
+3. 重启房主的 Marinara。房间地址使用同一个完整名称，例如 `https://host.example.ts.net:7861`。
+
+这两个设置只作用于房间。在证书过期前续期。证书更换后，重启 Marinara 并发送新邀请。
+
+### 主持房间
+
+1. 选择 **Create shared session**(创建共享会话) 或 **Play together**(一起玩)。检查设置、显示名称和要分享的用户角色文本。
+2. 输入 **Your multiplayer HTTPS address**(你的多人模式 HTTPS 地址) 和单独的房间密码。至少使用 12 个字符。开头和结尾的空格不计入。
+3. 选择 **Start hosting**(开始主持)。这会打开房间端口。
+4. 打开 **Players**(玩家)，选择 **Copy invite code**(复制邀请码)。将邀请码发给访客，密码另行发送。
+5. 在 **Players** 中检查每个申请。检查玩家角色，选择 **Approve**(批准) 后才会共享房间历史。
+
+邀请在 30 分钟后过期。**Replace invitation**(替换邀请) 和 **Revoke invitation**(撤销邀请) 会阻止新访客使用旧码。要断开已获准访客的连接，选择 **Remove player**(移除玩家)。访客会话最多持续 12 小时。
+
+### 加入房间
+
+1. 在自己的 Marinara 中打开 **Join session**(加入会话)。将邀请码粘贴到 **Invite code**(邀请码)，然后选择 **Review invitation**(查看邀请)。
+2. 检查房间名称。通过可信渠道与房主核对 **Host fingerprint**(主持人指纹)。Marinara 会在发送密码前检查证书链、主机名和指纹。
+3. 输入房间密码，检查要分享的显示名称和用户角色文本。
+4. 选择 **Request to join**(请求加入)。房主批准后，房间就会打开。
+
+如果邀请失败，检查[房间地址和证书](TROUBLESHOOTING.md#multiplayer-connection-or-turn-problems)。原生 Android 应用无法作为访客加入。
+
+### 组队游玩 Game Mode
+
+1. 房主在 **Players** 中检查队伍，然后选择 **Start game**(开始游戏)。AI 同伴是可选的。
+2. 访客可以打开 **Game status**(游戏状态)，查看自己的角色、背包、队伍任务和已发现的地点。选择物品、能力、目的地或建议行动，将其加入草稿。**Roll dice**(掷骰) 会在空草稿中开始一次可编辑的掷骰。
+3. 提交前，打开 **Character**(角色)，编辑 **Character sheet**(人物卡) 或管理 **Your bag**(你的背包)。见[管理角色](#manage-your-character)。
+4. 选择 **Submit action**(提交行动) 或 **Pass**(跳过)。房主也能从 **Game screen**(游戏界面) 游玩。队伍仍在决定行动时，可以用 **Edit action**(编辑行动) 修改行动。
+
+所有人就绪后，游戏主持人会结算本轮。新玩家和用户角色变更从下一轮生效。有人断线时，房主可以等待、为该玩家选择 **Record pass**(记录跳过)，或选择 **Remove player**。
+
+房主控制自动回复、**Pause session**(暂停会话) 和 **Resume session**(恢复会话)。默认每次主持会话限制为 100 个生成回合。一个群组回合或游戏设置可能多次调用模型。
+
+访客选择 **Leave**(离开) 可断开连接，房主选择 **Stop hosting**(停止主持) 则会为所有人关闭房间。关闭多人模式或重启 Engine 会结束其当前连接。Marinara 绝不会在重启后自动重新连接。
+
+Conversation 日程由房主运行。有些命令和工具只能本地使用。完整列表见[多人模式兼容性](development/multiplayer.md#command-and-feature-compatibility)。
+
+#### 管理角色
+
+访客可以在回合之间、队伍决定行动时修改角色。提交或跳过后，需要等到下一轮。战斗期间使用战斗控件。
+
+- 在 **Character sheet** 中修改描述、职业、能力、优势或弱点。选择 **Save sheet**(保存人物卡)。这会修改本局游戏中的角色。
+- 在 **Character progression**(角色成长) 中选择字段和值，再选择 **Apply change**(应用更改)。可用选项取决于规则集和角色等级。
+- 在 **Your bag** 中选择物品。可以重命名或拆分堆叠。要分享普通物品，设置 **Quantity**(数量)，选择玩家，再选择 **Give**(给予)。赠送装备前，先卸下并解绑。选择玩家，再选择 **Offer**(赠送)。
+- 收到装备赠送时，选择 **Accept gear**(接受装备) 或 **Decline**(拒绝)。物品看起来无害，接收时仍可能造成伤害。你或对方提交行动或跳过后，赠送就会过期。
+- 游戏规则决定哪些物品可以装备、绑定或启用。这些更改不会结束你的回合。
+- **Use and submit turn**(使用并提交回合) 会立即消耗物品或一次充能，并告诉游戏主持人发生了什么。之后无法编辑这次行动。要先描述行动，改为在 **Game status** 中选择物品。
+
+#### 一起移动和战斗
+
+- 在 **Game status** 中打开 **Party map**(队伍地图)，选择已发现的地点。这会在草稿中加入旅行提议。回合结束时，由游戏主持人决定队伍前往何处。
+- 战斗中，等待轮到你的角色。选择行动，按提示选择目标或格子。如果断线，房主可以接管。重新加入后，先检查轮到谁，再行动。
+- 打开 **Party minigames**(队伍小游戏)，游玩 **Match the runes**(匹配符文) 或 **Pick the lock**(开锁)。所有人本轮都会获得相同挑战。对于 **Quick-time event**(快速反应事件)，准备好后再启动计时器。选择 **Submit result as my action**(将结果作为我的行动提交)，把结果发送给游戏主持人。这会消耗你的回合。
+
+### 分享场景
+
+1. 在房间中打开 **Shared scene**(共享场景)。要允许玩家分享预览，房主需选择 **Allow guests to replace the shared scene**(允许访客替换共享场景)。
+2. 选择不超过 24 MB 的图像或音频文件。房主也可以选择视频。分享前先检查预览。音频最长 5 秒，无声视频循环播放前 3 秒。
+3. 选择 **Share with everyone**(与所有人分享)。房间内任何人，包括后来加入的玩家，都能打开预览。选择 **Play**(播放) 可以播放音频或开始循环。
+4. 要移除预览，发送者或房主选择 **Clear for everyone**(为所有人清除)。
+
+原文件留在你的设备上。房主的 Engine 会保留一份预览，直到有人替换、清除或停止主持。Marinara 不会把预览放入聊天历史或 AI 请求。
 
 ## 智能体与扩展
 

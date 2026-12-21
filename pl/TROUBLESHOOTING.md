@@ -137,7 +137,7 @@ Marinara blokuje oczywiste obniżenia wersji. Program uruchamiający pomija auto
 
 Jeśli po aktualizacji wrócono do starszej wersji, przywróć kopię zapasową zrobioną przed tą aktualizacją. Zobacz [Powrót do starszej wersji](UPGRADING.md#downgrading-to-an-older-version). Szczegóły techniczne znajdziesz poniżej.
 
-Twoje dane mają teraz format przechowywania 11. Formaty 8, 9 i 10 dodają ustawienia awatarów 3D (najpierw MMD, potem GLB i FBX) oraz powiązania połączeń z kontami. Format 11 zapisuje persony jako karty postaci. Starsze kompilacje nie potrafią bezpiecznie odczytać tych formatów. Format 11 zachowuje oryginalne pliki person jako kopie `.pre-v11` w katalogu `storage/tables/personas/`. Jeśli twoje dane osiągnęły format 8 lub nowszy, a chcesz użyć starszej kompilacji, przywróć pełną kopię zapasową zrobioną przed tą aktualizacją. Poniższe polecenie przekształca tylko starsze układy plików czatu. Nie zmieniaj ręcznie numeru formatu. Zobacz [Powrót do starszej wersji](UPGRADING.md#downgrading-to-an-older-version).
+Wersja 2.5.4 używa formatu danych 13. Formaty 8, 9 i 10 dodały awatary MMD, powiązania kont połączeń i awatary GLB/FBX. Format 11 zapisywał persony jako karty postaci. Format 12 przeniósł te karty do tabeli postaci. Format 13 przeniósł wpisy Chat Summary poza metadane czatu. Żeby wrócić do wersji 2.5.3, przywróć pełną kopię zapasową sprzed aktualizacji. Format 12 zachowuje stare pliki person, w tym wcześniejsze kopie `.pre-v11`, w `storage/tables/personas.pre-v12/`. Jeśli dane osiągnęły format 8 lub nowszy, przywróć kopię sprzed tej aktualizacji, żeby wrócić do wcześniejszej wersji aplikacji. Poniższe polecenie konwertuje tylko starszy układ plików czatu. Nie zmieniaj numeru formatu ręcznie. Zobacz [Powrót do starszej wersji](UPGRADING.md#downgrading-to-an-older-version).
 
 W przypadku danych w formacie niższym niż 8 przekształć układ plików czatu:
 
@@ -535,13 +535,18 @@ Po wyłączeniu rozszerzenia z pełnym dostępem do strony odśwież aplikację 
 
 | Objaw | Rozwiązanie |
 | --- | --- |
-| Niedostępne kontrolki | Wpisz `MULTIPLAYER_ENABLED=true` do pliku `.env` właściwej instalacji aplikacji Marinara, uruchom ją ponownie, a potem osobno włącz ustawienie. Natywna aplikacja opakowująca na system Android nie może dołączać. |
-| Gospodarz niedostępny | Użyj osobnego, osiągalnego portu HTTPS pokoju, ważnego łańcucha certyfikatów i nazwy hosta oraz zgodnego odcisku zaproszenia. Nie wyłączaj kontroli TLS, nie dodawaj `null` do zaufanych źródeł, nie wystawiaj zwykłego API ani nie otwieraj klienta dostarczonego przez gospodarza. |
-| Oczekiwanie na zatwierdzenie | Gospodarz musi cię zatwierdzić w panelu Players. Przed zatwierdzeniem nie widzisz historii. Jeśli zaproszenie wygasło, poproś o nowe. |
-| Rozłączenie | Nie zamykaj swojej aplikacji Marinara. Łączy się ona ponownie z tym samym gospodarzem, dopóki sesja trwa, a niewysłane szkice zostają. Po restarcie dołącz ponownie. Aby zachować tę samą nazwę persony, poproś najpierw gospodarza o usunięcie twojego dawnego miejsca. |
-| Gra czeka | Otwórz panel Players. Rozłączeni gracze nie są automatycznie pomijani. Gospodarz może użyć **Pass** (pominięcie), **Kick** (wyrzucenie) albo **Pause** (wstrzymanie). |
-| Przerwane generowanie | Nie przesyłaj rundy ponownie. Gospodarz powinien sprawdzić zapisaną narrację i stan, a potem wznowić albo zatrzymać pokój. Gra wieloosobowa nigdy nie powtarza niejasnego żądania ani nie stosuje dwukrotnie jego skutków w świecie gry. |
-| Zablokowana komenda lub brak multimediów | Pokoje przenoszą tylko tekst. Zobacz [tabelę zgodności](development/multiplayer.md#command-and-feature-compatibility). Nie instaluj plików ani rozszerzeń od innych uczestników. |
+| Niedostępne elementy sterowania | Ustaw `MULTIPLAYER_ENABLED=true` w pliku `.env` każdego gracza, uruchom aplikację Marinara ponownie i wybierz **Włącz tryb wieloosobowy**. Natywna aplikacja na Androida nie może dołączyć jako gość. |
+| Nie można rozpocząć hostowania | Sprawdź obie ścieżki certyfikatów w pliku `.env` hosta. Użyj wolnego portu pokoju, np. `7861`. Zobacz [Przygotuj adres HTTPS hosta](CONFIGURATION.md#prepare-the-hosts-https-address). |
+| Zaproszenie nie działa | Sprawdź, czy aplikacja Engine gościa ma dostęp do portu pokoju i ufa certyfikatowi dla dokładnie tej nazwy hosta. W Tailscale połącz obie aplikacje Engine z tą samą siecią i użyj pełnej nazwy `.ts.net`. Nie wyłączaj sprawdzania certyfikatów i zachowaj prywatność zwykłego portu aplikacji Marinara. |
+| Certyfikat się zmienił | Poproś o nowy kod. Przed wpisaniem hasła porównaj **Odcisk hosta** z hostem. |
+| Oczekiwanie na zatwierdzenie | Poproś hosta, żeby otworzył **Gracze** i wybrał **Zatwierdź**. Historia rozmowy jest widoczna dopiero po zatwierdzeniu. |
+| Rozłączono | Pozostaw własną aplikację Marinara uruchomioną podczas ponownego łączenia. Po restarcie dołącz ponownie. Żeby użyć tej samej nazwy persony, poproś hosta o usunięcie twojego starego miejsca. |
+| Gra czeka | Sprawdź **Gracze**. Jeśli ktoś jest offline, host może wybrać **Odnotuj pas**, **Usuń gracza** lub **Wstrzymaj sesję**. |
+| Mistrz gry jest niedostępny | Sprawdź połączenie AI hosta i limit generowania. Jeśli konfiguracja się nie powiodła, ponownie wybierz **Rozpocznij grę**. Jeśli widzisz **Ponów rundę**, użyj tej opcji, żeby zachować akcje wszystkich graczy. |
+| Przerwana runda | Najpierw sprawdź zapisaną narrację i stan gry. Jeśli mistrz gry odpowiedział, ale zmiany postaci się nie zapisały, **Ponów rundę** dokończy ich zapis. **Wznów sesję** zapisuje oczekujące zmiany i przechodzi dalej. |
+| Ograniczona komenda lub brak multimediów | Poproś hosta, żeby pozwolił gościom [udostępniać scenę](CONFIGURATION.md#share-a-scene). Sprawdź komendy w [zgodności trybu wieloosobowego](development/multiplayer.md#command-and-feature-compatibility). Nigdy nie instaluj pliku ani rozszerzenia od innego uczestnika. |
+
+Jeśli arkusz zmienił się podczas edycji, skopiuj zmiany, które chcesz zachować. Wybierz **Odrzuć zmiany**, żeby wczytać najnowszy arkusz, a potem wprowadź swoje zmiany ponownie. Jeśli nie ma opcji **Postać**, sprawdź, czy obaj gracze zaktualizowali aplikację Marinara i czy host rozpoczął grę.
 
 Zgłaszając błąd połączenia, podaj tryb, platformę, widoczny błąd i informację, czy zatwierdzenie zadziałało. Nie publikuj zaproszeń, haseł pokoju, tokenów sesji, prywatnych historii ani kluczy API.
 

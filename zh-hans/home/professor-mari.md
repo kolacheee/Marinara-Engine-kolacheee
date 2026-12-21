@@ -193,9 +193,25 @@ Send now 只适用于纯文字。带文件、`@` 链接或交给她的某个字�
 
 她干活时，你可以关掉她的窗口。顶栏底部有一条细线：她干活时线条会波动，完成后变成绿色，有批准在等待时变成金色，上一次运行失败则变成红色。她的窗口关着时，顶栏上的一个胶囊会显示 **Working**(工作中)、**Needs you**(需要你)、**Done**(完成) 或 **Failed**(失败)。点击胶囊即可回到她的聊天。
 
-### 外观
+### 选择 Mari 的外观和说话方式
 
-在 **Search and Professor Mari settings → Appearance**(Search 与 Professor Mari 设置 → 外观) 下为她挑一个形象，例如 **Basic**、**Prof. Mari loves Dottore** 或 **Safari Prof. Mari**。这个形象会显示在她的聊天、Search、主页和顶栏里。有些形象要玩够一定时长才会解锁，未解锁的形象会显示你目前已经玩了多少小时。
+打开 **Search and Professor Mari settings → Professor Mari**，选择一张卡片。**In use**(使用中) 标出当前选择。想要简短直接的回复，可以试试 **Office Mari**。她的聊天、Search、主页和顶栏里的形象都会改变。说话方式从下一次请求起改变。已经排队的消息仍使用发送时选择的说话方式。
+
+每个 Mari 的工具和权限都一样。她阅读指南后，可以点击回答下方 **Sources**(来源) 中的链接，打开她参考的小节。
+
+**Golden Chad Mari**(金色 Professor Mari) 在游玩满 100 小时后解锁。**Feral Raccoon Mari**(野生浣熊 Professor Mari) 全年可用。**Party Mari**(派对 Professor Mari) 首次在 2026 年 12 月 29 日出现，**After-Party Mari**(宿醉的 Professor Mari) 则在本地时间 2027 年 1 月 1 日凌晨 4 点出现。节日 Mari 一旦出现，之后随时都能选择，即使关闭了季节主题也一样。
+
+开启季节主题时，Marinara 每年会按设备的本地时间自动切换 Mari。
+
+| Mari | 开始 | 结束 |
+| --- | --- | --- |
+| **Feral Raccoon Mari** | 10 月 30 日零点 | 11 月 1 日中午 |
+| **Party Mari** | 12 月 29 日零点 | 1 月 1 日凌晨 4 点 |
+| **After-Party Mari** | 1 月 1 日凌晨 4 点 | 1 月 4 日零点 |
+
+如果在活动期间选择其他 Mari，她会一直保留到该活动结束。例如，切走 **Party Mari** 后，**After-Party Mari** 仍会在凌晨 4 点接替。万圣节结束后和 1 月 4 日，都会恢复平时使用的 Mari。
+
+要保留平时的 Mari 并跳过节日装饰，在 **Settings → Appearance** 下开启 **Disable seasonal Engine themes**(季节主题)。
 
 ### Skill
 

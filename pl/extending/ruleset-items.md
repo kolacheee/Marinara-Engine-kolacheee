@@ -102,6 +102,9 @@ Blok trafia do `items` na najwyższym poziomie pliku. Oto blok Ember Roads, niec
 - `native`: domyślnie `true`. `false` wyłącza własne, nietypowane przedmioty trybu Game Mode w grach z twoim zestawem zasad (zobacz **Co odczytuje przedmioty**). Mistrz Gry nadal może wymyślać przedmioty, opisane słowami twojego zestawu.
 - `freeform`: czym staje się przedmiot wpisany przez gracza. `"plain"` (domyślnie) zachowuje go jako przedmiot bez zasad, jak dotąd. `"refuse"` dopuszcza tylko przedmioty twojego zestawu zasad.
 - `lootTables` (Capability API 1.63): opcjonalne, do 24. Co zostawiają stworzenia z wygranej walki i co daje `[loot:]` Mistrza Gry (zobacz niżej Łupy).
+- `gathering` (Capability API 1.870): opcjonalne, do 40. Tabela łupów losowana przez miejsce zbierania na mapie świata (zobacz Zbieranie i receptury poniżej).
+- `recipes` (Capability API 1.870): opcjonalne, do 64. Co drużyna może wytworzyć w obozie lub warsztacie (zobacz Zbieranie i receptury poniżej).
+- `supplies` (Capability API 1.873): opcjonalne, do 12. Co drużyna nosi i zużywa w terenie: żywność i woda, światło, namioty, utrzymanie pojazdu (zobacz Zapasy poniżej).
 
 ## Przedmiot
 
@@ -465,6 +468,71 @@ Wymienia je `lootTables` w bloku `items` (Capability API 1.63), tak jak dary gro
 - Stworzenie z bestiariusza wskazuje swoją tabelę przez `loot` (zobacz [Stworzenia](ruleset-combat.md#creatures-a-bestiary-a-fight-reads)). Wygrana walka według zestawu zasad losuje z tabeli każdego pokonanego stworzenia, a walka, której Engine nie rozstrzyga według twoich zasad, nie ma stworzeń z bestiariusza, więc nic nie daje.
 - Łupy trafiają do wspólnego widoku tak jak dodanie przedmiotu, najpierw do torby gracza, a to, czego nikt nie uniesie, zostaje na miejscu. Podsumowanie otrzymywane przez Mistrza Gry podaje, co wypadło i że jest już w torbach; dziennik przygody to odnotowuje, a powiadomienie to pokazuje.
 - Mistrz Gry losuje z tabeli w opowieści przez `[loot: table="grave_goods" who="Ada"]` (`who=` dla torby jednej postaci), mierzone od początku tury jak jego znaczniki ekwipunku, więc ponownie wygenerowana odpowiedź daje łupy raz. Każdy wypadający przedmiot otrzymuje odpowiedź jak przy dodaniu, a instrukcje tej komendy wymieniają twoje tabele.
+
+## Zbieranie i receptury
+
+Mapa świata trybu Game Mode ma otrzymać miejsca zbierania (ziół, rudy, drewna, odzyskiwania surowców i łowiska) oraz możliwość wytwarzania rzeczy w obozie w terenie lub miejskim warsztacie bez pytania modelu o każdą akcję. To osobne, planowane prace: Capability API 1.870 dodaje deklaracje, które będą odczytywane, czyli `gathering` i `recipes` w bloku `items`, żeby gry z twoim zestawem zasad mogły używać tam twoich przedmiotów. Dopóki mapa świata ich nie odczytuje, są sprawdzane przy imporcie i nic innego ich nie używa:
+
+```json
+"gathering": [
+  { "table": "grave_herbs", "habitats": ["swamp", "forest"], "kinds": ["herb"] },
+  { "table": "grave_goods", "habitats": ["ruins", "underground"] }
+],
+"recipes": [
+  {
+    "id": "tonic",
+    "label": "Brew a warming tonic",
+    "station": "camp",
+    "inputs": [{ "item": "kit/bitter-root", "count": 2 }],
+    "output": { "item": "kit/warming-tonic" },
+    "minutes": 30
+  }
+]
+```
+
+- Wiersz zbierania wskazuje jedną z twoich `lootTables`, tereny, których dotyczy, przez `habitats` (nazwy terenów mapy świata: `grassland`, `forest`, `desert`, `snow`, `swamp`, `mountain`, `coast`, `ruins`, `underground`, `urban`, te same, których używa `habitats` stworzenia) i opcjonalnie rodzaje miejsc przez `kinds` (`herb`, `ore`, `timber`, `salvage`, `fish`). Gdy mapa świata zacznie je odczytywać, miejsce wybierze pierwszy pasujący wiersz i wylosuje wynik z tej tabeli, więc wagi, liczby i kości zadziałają tak jak dla łupów, a miejsce bez pasującego wiersza da zwykłe przedmioty trybu Game Mode.
+- Receptura ma `id`, opcjonalne `label`, `station` (`camp` lub `workshop`), do sześciu `inputs` i jedno `output`, każde jako twój przedmiot w postaci `<catalog>/<entry>` z `count` (domyślnie 1), oraz opcjonalnie czas w minutach gry `minutes`.
+- Działanie zebranego lub wytworzonego przedmiotu określa jego własne `use` (zobacz Używanie przedmiotów poza walką). Surowy korzeń wywołujący chorobę po zjedzeniu i warzony z niego rozgrzewający, leczniczy tonik to dwa przedmioty: `use` korzenia szkodzi lub nakłada stan, a toniku leczy.
+
+Engine odrzuca wiersz z niezadeklarowaną tabelą, przedmiot receptury nieobecny w katalogach i dwie receptury o tym samym identyfikatorze. Przedmiot w katalogu zapożyczonym z innego zestawu zasad lub przechowywanym w osobnym pliku jest przy imporcie sprawdzany tylko pod kątem katalogu, tak jak sprzęt początkowy, więc mechanizm wykonujący recepturę musi jeszcze znaleźć przedmiot, zanim zmieni torby. Pakiet zawierający dowolny z tych kluczy deklaruje Capability API 1.870.
+
+## Zapasy
+
+Niektóre gry wymagają liczenia racji, pochodni i paszy. Capability API 1.873 dodaje `supplies` do bloku `items`: które przedmioty drużyna zużywa w terenie, jak szybko i co powoduje ich brak. Podobnie jak zbieranie i receptury, są przeznaczone dla mapy świata trybu Game Mode, która jest osobnym, planowanym zadaniem. Dopóki ich nie odczytuje, są sprawdzane przy imporcie i nic innego ich nie używa:
+
+```json
+"supplies": [
+  {
+    "id": "rations",
+    "label": "Food and water",
+    "items": ["kit/trail-ration", "kit/waterskin"],
+    "use": "day",
+    "harsh": { "habitats": ["desert"] },
+    "out": { "effects": ["no-recovery"], "puts": "exhausted", "after": 2 }
+  },
+  { "id": "tent", "items": ["kit/tent"], "use": "rest", "per": "party", "kept": true, "out": { "effects": ["half-rest"] } },
+  { "id": "light", "items": ["kit/torch"], "use": "dark", "per": "party", "every": 1, "out": { "effects": ["short-sight", "more-ambush"] } },
+  {
+    "id": "fodder",
+    "items": ["kit/fodder"],
+    "use": "distance",
+    "per": "vehicle",
+    "every": 10,
+    "vehicles": ["horse", "wagon"],
+    "out": { "effects": ["no-travel"] }
+  }
+]
+```
+
+- `items` wymienia do ośmiu twoich przedmiotów jako `<catalog>/<entry>`; posiadanie dowolnego z nich liczy się jako posiadanie jednej jednostki zapasu.
+- `use` określa moment zużycia: `day` (każdy dzień spędzony poza miastem lub domem, w drodze lub obozie), `rest` (każdy odpoczynek w terenie), `dark` (co `every` godzin w ciemności: lochu, jaskini, na nocnej drodze) albo `distance` (co `every` pól mapy przejechanych pojazdem). Pominięte `every` wynosi 1 i nie ma znaczenia dla `day` ani `rest`.
+- `per` określa, dla kogo liczony jest zapas: `member` (domyślnie; każdy członek drużyny), `party` lub `vehicle` (każdy pojazd, którym podróżuje drużyna). Zapas pojazdu jest zużywany przez `distance` i wskazuje obsługiwane środki transportu przez `vehicles`, całe słowa w ich nazwach (`horse`, `car`, `ship`).
+- `count` to liczba zużywana za każdym razem, domyślnie 1.
+- `harsh` przyspiesza zużycie na niektórych terenach: `times` razy (domyślnie 2) na terenach `habitats`, nazwanych zgodnie z mapą świata. Na przykład żywność i woda na pustyni.
+- `kept: true` dotyczy zapasu posiadanego, lecz nigdy niezużywanego, takiego jak namiot: `rest` w terenie wymaga `count` sztuk, a odpoczynek bez nich uruchamia `out`.
+- `out` określa skutki braku: `effects` ze stałej listy obsługiwanej przez Engine (`no-recovery`: odpoczynek w terenie niczego nie przywraca; `half-rest`: przywraca połowę; `short-sight`: drużyna widzi mniejszy obszar; `more-ambush`: zasadzki są częstsze; `no-travel`: nie można używać pojazdu) oraz opcjonalnie jeden z aktywnych stanów arkusza, nakładany przez `puts` po kolejnych `after` użyciach z niedoborem (domyślnie 0). Odzyskanie zapasu usuwa efekty; stan pozostaje, dopóki coś go nie usunie, na przykład odpoczynek.
+
+Receptury mogą wytwarzać zapasy: obozowa może gotować racje z zebranych składników, a warsztatowa tworzyć pochodnie. Engine odrzuca przedmiot zapasu nieobecny w katalogach, stan niezadeklarowany w arkuszu, zapas pojazdu bez `vehicles` lub zużywany inaczej niż przez `distance`, `vehicles` przy innym zapasie, `kept` przy zapasie niezwiązanym z odpoczynkiem, `out` bez działania i dwa zapasy o tym samym identyfikatorze. Pakiet zawierający `supplies` deklaruje Capability API 1.873.
 
 ## Pieniądze
 

@@ -102,6 +102,9 @@ Der Block steht in `items` auf der obersten Ebene der Datei. Hier der Block aus 
 - `native`: Standardmäßig `true`. `false` schaltet in den Spielen deines Regelsatzes die eigenen untypisierten Gegenstände von Game Mode ab (siehe **Was Gegenstände liest**). Der Game Master kann weiterhin Gegenstände erfinden, geschrieben in den Begriffen deines Regelsatzes.
 - `freeform`: Was aus einem Gegenstand wird, den der Spieler eintippt. `"plain"` (Standard) behält ihn wie bisher als Gegenstand ohne Regeln. `"refuse"` erlaubt nur Gegenstände deines Regelsatzes.
 - `lootTables` (Capability API 1.63): Optional, höchstens 24. Was die Kreaturen eines gewonnenen Kampfes und das `[loot:]` des Game Master fallen lassen (siehe unten „Beute“).
+- `gathering` (Capability API 1.870): optional, bis zu 40. Welche Beutetabelle eine Sammelstelle auf der Weltkarte auswürfelt (siehe Sammeln und Rezepte weiter unten).
+- `recipes` (Capability API 1.870): optional, bis zu 64. Was die Gruppe in einem Lager oder einer Werkstatt herstellen kann (siehe Sammeln und Rezepte weiter unten).
+- `supplies` (Capability API 1.873): optional, bis zu 12. Was die Gruppe unterwegs mitführt und verbraucht: Nahrung und Wasser, Licht, Zelte, den Unterhalt eines Fahrzeugs (siehe Vorräte weiter unten).
 
 ## Ein Gegenstand
 
@@ -466,6 +469,71 @@ Ein gewonnener Kampf lässt in jedem Game-Mode-Spiel einmal Beute fallen, direkt
 - Eine Bestiariumkreatur nennt mit `loot` die Tabelle, die sie trägt (siehe [Kreaturen](ruleset-combat.md#creatures-a-bestiary-a-fight-reads)). Ein gewonnener Regelsatzkampf würfelt die Tabelle jeder besiegten Kreatur. Ein Kampf, den die Engine nicht nach deinen Regeln auflöst, hat keine Bestiariumkreaturen und lässt daher nichts fallen.
 - Was fällt, kommt wie ein Hinzufügen in die gemeinsame Ansicht, wobei zuerst die Tasche des Spielers gefragt wird, und was niemand tragen kann, bleibt zurück. Die Zusammenfassung für den Game Master nennt, was gefallen ist und dass es schon in den Taschen liegt, das Journal sagt das, und eine Benachrichtigung zeigt es an.
 - Der Game Master würfelt eine Tabelle in der Geschichte mit `[loot: table="grave_goods" who="Ada"]` (`who=` für die Tasche eines einzelnen Charakters), gemessen ab dem Beginn des Zuges wie seine Inventar-Tags, sodass eine neu generierte Antwort nur einmal Beute fallen lässt. Jeder fallende Gegenstand wird wie ein Hinzufügen beantwortet, und seine Anweisungen listen deine Tabellen auf.
+
+## Sammeln und Rezepte
+
+Die Weltkarte von Game Mode soll Sammelstellen bekommen (Kräuter, Erz, Holz, Fundstücke und Angelstellen) und der Gruppe ermöglichen, in einem Lager unterwegs oder einer Werkstatt in der Stadt Dinge herzustellen, ohne für jede Aktion das Modell zu fragen. Das ist eine separate, geplante Erweiterung: Capability API 1.870 ergänzt die Deklarationen, die sie lesen wird, `gathering` und `recipes` im Block `items`, damit Spiele mit deinem Regelsatz dort deine eigenen Gegenstände verwenden können. Bis die Weltkarte sie liest, werden sie nur beim Import geprüft:
+
+```json
+"gathering": [
+  { "table": "grave_herbs", "habitats": ["swamp", "forest"], "kinds": ["herb"] },
+  { "table": "grave_goods", "habitats": ["ruins", "underground"] }
+],
+"recipes": [
+  {
+    "id": "tonic",
+    "label": "Brew a warming tonic",
+    "station": "camp",
+    "inputs": [{ "item": "kit/bitter-root", "count": 2 }],
+    "output": { "item": "kit/warming-tonic" },
+    "minutes": 30
+  }
+]
+```
+
+- Eine Sammelzeile nennt eine deiner `lootTables`, die passenden Landschaften mit `habitats` (die Landschaftsnamen der Weltkarte: `grassland`, `forest`, `desert`, `snow`, `swamp`, `mountain`, `coast`, `ruins`, `underground`, `urban`, dieselben Namen wie in den `habitats` einer Kreatur) und optional die Arten von Sammelstellen mit `kinds` (`herb`, `ore`, `timber`, `salvage`, `fish`). Sobald die Weltkarte sie liest, nimmt eine Stelle die erste passende Zeile und würfelt deren Tabelle aus. Gewichtungen, Mengen und Würfel funktionieren dann wie bei Beute. Passt keine Zeile, liefert die Stelle einfache Gegenstände von Game Mode.
+- Ein Rezept hat eine `id`, optional ein `label`, eine `station` (`camp` oder `workshop`), bis zu sechs `inputs` und ein `output`, jeweils einen deiner Gegenstände als `<catalog>/<entry>` mit einem `count` (standardmäßig 1), und optional die benötigten Spielminuten als `minutes`.
+- Was ein gesammelter oder hergestellter Gegenstand bewirkt, bestimmt sein eigenes `use` (siehe Gegenstände außerhalb eines Kampfes benutzen). Eine rohe Wurzel, die beim Essen krank macht, und das daraus gebraute Tonikum, das wärmt und heilt, sind zwei Gegenstände: Das `use` der Wurzel schadet oder fügt einen Zustand hinzu, das des Tonikums heilt.
+
+Die Engine lehnt eine Zeile mit einer nicht deklarierten Tabelle ab, ebenso einen Rezeptgegenstand, den deine Kataloge nicht enthalten, und zwei Rezepte mit derselben ID. Bei einem Gegenstand aus einem Katalog, der aus einem anderen Regelsatz stammt oder in einer eigenen Datei liegt, wird beim Import wie bei Startausrüstung nur der Katalog geprüft. Was das Rezept herstellt, muss den Gegenstand also weiterhin finden, bevor es die Taschen ändert. Ein Paket mit einem dieser Schlüssel deklariert Capability API 1.870.
+
+## Vorräte
+
+In manchen Spielen zählt die Gruppe Rationen, Fackeln und Tierfutter. Capability API 1.873 ergänzt `supplies` im Block `items`: welche deiner Gegenstände die Gruppe unterwegs verbraucht, wie schnell und was passiert, wenn sie ausgehen. Wie Sammeln und Rezepte sind sie für die Weltkarte von Game Mode vorgesehen, eine separate, geplante Erweiterung. Bis diese sie liest, werden sie nur beim Import geprüft:
+
+```json
+"supplies": [
+  {
+    "id": "rations",
+    "label": "Food and water",
+    "items": ["kit/trail-ration", "kit/waterskin"],
+    "use": "day",
+    "harsh": { "habitats": ["desert"] },
+    "out": { "effects": ["no-recovery"], "puts": "exhausted", "after": 2 }
+  },
+  { "id": "tent", "items": ["kit/tent"], "use": "rest", "per": "party", "kept": true, "out": { "effects": ["half-rest"] } },
+  { "id": "light", "items": ["kit/torch"], "use": "dark", "per": "party", "every": 1, "out": { "effects": ["short-sight", "more-ambush"] } },
+  {
+    "id": "fodder",
+    "items": ["kit/fodder"],
+    "use": "distance",
+    "per": "vehicle",
+    "every": 10,
+    "vehicles": ["horse", "wagon"],
+    "out": { "effects": ["no-travel"] }
+  }
+]
+```
+
+- `items` listet bis zu acht deiner Gegenstände als `<catalog>/<entry>` auf; jeder davon zählt einzeln als dieser Vorrat.
+- `use` legt fest, wann er verbraucht wird: `day` (jeden Tag, den die Gruppe außerhalb einer Stadt oder eines Zuhauses verbringt, unterwegs oder im Lager), `rest` (bei jeder Rast unterwegs), `dark` (alle `every` Stunden im Dunkeln: in einem Dungeon, einer Höhle oder auf einer nächtlichen Straße) oder `distance` (alle `every` Kartenfelder, die ein Fahrzeug zurücklegt). Ohne Angabe ist `every` 1; bei `day` und `rest` hat es keine Bedeutung.
+- `per` legt fest, für wen gezählt wird: `member` (Standard; jedes Gruppenmitglied), `party` oder `vehicle` (jedes Fahrzeug, mit dem die Gruppe reist). Fahrzeugvorräte werden über `distance` verbraucht und nennen unter `vehicles` die versorgten Transportmittel als ganze Wörter in deren Namen (`horse`, `car`, `ship`).
+- `count` ist die Menge, die jedes Mal verbraucht wird, standardmäßig 1.
+- `harsh` erhöht den Verbrauch in bestimmten Landschaften: auf das `times`-Fache (standardmäßig 2) in seinen `habitats`, den Landschaftsnamen der Weltkarte. Zum Beispiel Nahrung und Wasser in einer Wüste.
+- `kept: true` ist für Vorräte, die mitgeführt und nie verbraucht werden, etwa ein Zelt: Eine `rest` unterwegs braucht davon `count` Stück; eine Rast ohne sie löst `out` aus.
+- `out` bestimmt die Folgen eines Mangels: `effects` aus einer festen Auswahl, die die Engine umsetzen kann (`no-recovery`: Rasten unterwegs stellen nichts wieder her; `half-rest`: sie stellen die Hälfte wieder her; `short-sight`: die Gruppe sieht weniger weit; `more-ambush`: Hinterhalte treten häufiger auf; `no-travel`: das Fahrzeug kann nicht genutzt werden). Optional fügt `puts` einen aktiven Zustand deines Bogens hinzu, sobald bei `after` weiteren Verwendungen (standardmäßig 0) Mangel herrscht. Sind die Vorräte wieder vorhanden, verschwinden die Effekte; der Zustand bleibt, bis ihn etwas aufhebt, etwa eine Rast.
+
+Deine Rezepte können Vorräte herstellen: ein Lagerrezept, das Rationen aus Gesammeltem kocht, oder ein Werkstattrezept für Fackeln. Die Engine lehnt einen Vorratsgegenstand ab, der in deinen Katalogen fehlt, einen nicht in deinem Bogen deklarierten Zustand, Fahrzeugvorräte ohne `vehicles` oder mit einer anderen Verbrauchsart als `distance`, `vehicles` bei anderen Vorräten, `kept` bei Vorräten außerhalb einer Rast, ein wirkungsloses `out` sowie zwei Vorräte mit derselben ID. Ein Paket mit `supplies` deklariert Capability API 1.873.
 
 ## Geld
 

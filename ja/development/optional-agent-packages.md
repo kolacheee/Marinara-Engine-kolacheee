@@ -462,9 +462,225 @@ Engineは`GET /api/capability-packages/:id/documentation?guide=overview`でイ�
 - **ランタイムのコピー。** コピーには、クライアントのエントリーポイントを除く、検証済みのマニフェストのファイルがすべて含まれます。クライアントのエントリーポイントはサーバーが読み込むことはなく、ブラウザーは`versions/`から取得します。アセットは残るので、Quartermasterが`icons/`を読むように、サーバーは自分の`server.mjs`の隣にあるファイルを読めます。コピーしたファイルは読み取り専用です。
 - **起動時の整理。** クラッシュや強制終了では、コピーの後片付けが行われません。Engineは起動するたびに、どのパッケージも有効化する前に、共有の`node_modules`リンクを除いて`capability-runtime-snapshots`内のエントリーをすべて削除します。新しいプロセスがそれらを使っていることはありえないからです。削除の前に読み取り専用のファイルを書き込み可能にし(Windowsではこれが必要です)、リンクをたどることはありません。この手順に進むのは、ストレージの書き込みリースを持つプロセスだけです。そのため、同じデータフォルダーで2つ目のEngineを起動しても、ストレージを開いた時点で停止し、動作中のEngineのコピーを削除することはありません。
 - **残すバージョン。** `versions/<id>`には、現在のバージョンと`previousVersion`が残ります。後者は、新しいサーバーランタイムが起動に失敗したときにロールバックで戻すバージョンです。それより古いバージョンと、失敗してロールバックされたアップデートのバージョンは、有効化かアップデートが成功した後と起動時に削除されます。アップデートが再起動待ちのパッケージ(`restart-required`)や、ランタイムがまだ起動していないパッケージ(`readiness: "pending"`)は、起動するまですべてのバージョンを残します。
-- **削除されないもの:** パッケージのデータ(`DATA_DIR/long-term-memory`などのフォルダーや、`storage`内のパッケージのテーブル)、チャット、設定、`installed.json`、アップデートの判断、`.install-*`フォルダー、レジストリーにないIDの`versions/`フォルダー。アンインストールでは、これまでどおりパッケージのコードが削除され、データは残ります。
+- **削除されないもの:** パッケージのデータ(`DATA_DIR/package-data/<id>`や`DATA_DIR/long-term-memory`などのフォルダーや、`storage`内のパッケージのテーブル)、チャット、設定、`installed.json`、アップデートの判断、`.install-*`フォルダー、レジストリーにないIDの`versions/`フォルダー。アンインストールでは、これまでどおりパッケージのコードが削除され、データは残ります。
 
 <a id="compatibility-migration"></a>
+
+### Capability API 1.866: パッケージのファイルとWebルート
+
+パッケージのサーバー側は`activate(context)`を受け取ります。その3つのメンバーがEngine自身のサーバーとデータフォルダーを渡します。`context.app`はFastifyインスタンス、`context.dataDir`はデータフォルダーのパスで、`context.api.registerPrivilegedRoutes(plugin, { prefix })`はFastifyプラグインを受け取ります。これらは引き続き動作し、古いパッケージは使い続けられます。ただし、パッケージがNodeとFastifyに依存することになり、ネイティブアプリにはこれらがありません(#10605)。そのため、新しいコードではWeb標準の値だけを受け渡しする2つのメンバーを使います。
+
+- `api.files`: パッケージ自身のフォルダー、`DATA_DIR/package-data/<package id>`です。
+- `api.registerRoutes(routes, { prefix })`: 標準の`Request`と`Response`を使うルートです。
+
+どちらもソフトなインターフェースです。`typeof api.registerRoutes === "function"`と`api.files`を確認し、それらなしでは動作できない場合だけ1.866を宣言してください。Engineは、パッケージに同梱されたEngineのユーティリティー用に、引き続き`process.env.DATA_DIR`を設定します。
+
+```js
+export async function activate({ api }) {
+  // Before the package reads or writes its files.
+  await api.files.adoptLegacyFolder("my-package-data");
+  await api.registerRoutes(
+    [
+      {
+        method: "GET",
+        path: "/clips/:name",
+        handler: (request, { params }) =>
+          api.files.serve(`clips/${params.name}`, request, { contentType: "video/mp4" }),
+      },
+      {
+        method: "POST",
+        path: "/notes",
+        bodyLimit: 1024 * 1024,
+        handler: async (request) => {
+          const note = await request.json();
+          await api.files.write(`notes/${note.id}.json`, JSON.stringify(note));
+          return Response.json({ ok: true });
+        },
+      },
+    ],
+    { prefix: "/api/my-package" },
+  );
+}
+```
+
+#### パッケージのファイル
+
+`api.files`には`storage`権限が必要です。パスはパッケージのフォルダーからの相対パスで、フォルダーの区切りには`/`を使います。
+
+| メソッド | 動作 |
+| --- | --- |
+| `read(path)` | ファイルのバイト列を`Uint8Array`で返します。ファイルがなければ`null`です。 |
+| `readText(path)` | ファイルをUTF-8テキストで返します。なければ`null`です。 |
+| `write(path, data)` | ファイル全体を文字列または`Uint8Array`で一度に置き換えます。読み手には古い内容か新しい内容が見えます。必要なフォルダーも作ります。 |
+| `append(path, data)` | ファイルの末尾に追記し、必要ならファイルを作ります。`write`と異なり、読み手には追記の一部が見えることがあるため、ログに使ってください。 |
+| `move(from, to)` | パッケージのフォルダー内で、ファイルやフォルダーの名前を変更します。 |
+| `remove(path)` | ファイルまたはフォルダー全体を削除します。削除するものがなければ`false`を返します。 |
+| `list(prefix)` | パスが`prefix`で始まるすべてのファイル(省略時は全ファイル)をパス順で返します。各項目は`path`、`kind`、`size`、`lastModified`(`File.lastModified`と同じミリ秒)を持ちます。 |
+| `stat(path)` | 1つのファイルやフォルダーについて同じフィールドを返します。なければ`null`です。 |
+| `serve(path, request, options)` | ファイルを送る`Response`を返します。バイト範囲、`HEAD`、`304`応答に対応し、ファイルがなければ`404`です。`options.contentType`のデフォルトは`application/octet-stream`、`options.cacheControl`は`private, max-age=0`です。応答はスクリプトを禁止するため、保存したファイルを単独で開いてもEngineのページとしては実行できません。 |
+
+絶対パス、空の部分や`.`、`..`を含むパス、`\`や`:`を含むパス、大文字小文字を問わず`.marinara/`で始まるパスでは、メソッドが例外を投げます。そこにはEngine自身の記録が保存されます。リンクを通るパスでも例外を投げ、一覧ではリンクを飛ばします。バックアップは`package-data`をコピーし、パッケージをアンインストールしてもそのフォルダーは残ります。
+
+#### 古いフォルダーからファイルを移す
+
+`api.files.adoptLegacyFolder(folder, { into })`は、パッケージが1.866より前にファイルを保存していたフォルダーを、自身のフォルダーへ1回だけコピーします。`folder`は`long-term-memory`など、データフォルダーからの相対パスです。`into`はパッケージのフォルダー内のフォルダーで、省略時は最上位になります。
+
+1. マニフェストの`legacyDataFolders`にフォルダーを列挙してください(最大8項目、名前は`/`で連結)。1つでも列挙するマニフェストは、Capability API 1.866を宣言します。
+2. パッケージがファイルを読み書きする前に、`activate()`で`adoptLegacyFolder`を呼び出し、読み書きを`api.files`に切り替えてください。
+
+呼び出しは`{ status, files, bytes, skipped }`を返します。
+
+- `copied`はEngineがコピーを完了したことを示します。各ファイルの日付を保ち、サイズとSHA-256を元のファイルと照合します。`files`と`bytes`はコピーしたものだけを数えます。
+- `nothing-to-copy`は古いフォルダーが存在しないことを示します。
+- `already-done`は以前の呼び出しが完了していることを示します。Engineは結果をパッケージのフォルダーに保存します。
+
+古いファイルを削除する前に`skipped`を確認してください。リンクなど、Engineが除外したパスが列挙されます。Engineは古いフォルダーをそのまま残します。
+
+通常、`into`はEngineの記録以外は空でなければなりません。パッケージがすでにフォルダーをコピーしたインストール環境からプロファイルをインポートした場合、次の呼び出しは不足するローカルファイルを追加します。コピー先にすでにあるファイルと、別のインストール環境が残した変更のないコピーは飛ばします。コピーしたファイルが0個でも、どちらも`skipped`に表示されます。後の呼び出しも同じ一覧を返します。
+
+読み取りや検証に失敗すると、呼び出しは例外を投げます。原因を直してから再試行してください。Engineは復元済みのファイルを残し、不足分を再試行します。`\`や`:`を含む名前や最上位の`.marinara`フォルダーなど、`api.files`が使えないパスは拒否します。最後の競合は、`into`にサブフォルダーを選ぶことで避けられます。
+
+パッケージがフォルダーを取り込めるのは、次の条件をすべて満たす場合だけです。
+
+- マニフェストの`legacyDataFolders`にフォルダーを列挙していること。
+- Engineのデータフォルダーでも、その内部でも、それを含むフォルダーでもないこと。ただし、そのパッケージがそこにファイルを保存していたとEngineに記録されている場合は除きます。Long-Term Memoryの`long-term-memory`、Conversation Callsの`conversation-call-character-videos`、Quartermasterの`gallery/quartermaster`、Slurpの`gallery/slurp2-media`が該当します。保存先だったフォルダー内のフォルダーも取り込めます。
+- `capability-package-data`の下では、パッケージ自身の`capability-package-data/<package id>`であること。
+- ほかのインストール済みパッケージが、そのフォルダー、内部のフォルダー、それを含むフォルダーを列挙していないこと。
+
+これらの検証はWindowsやmacOSと同様に大文字小文字を区別しないため、`Gallery/quartermaster`は`gallery/quartermaster`とみなされます。
+
+パッケージのサーバーは信頼されたコードとして動くため、この規則は間違いを検出するものです。サンドボックスではありません。
+
+#### Webルート
+
+`api.registerRoutes(routes, { prefix })`には`routes`権限と、`/api/<package id>`またはその下のパスをプレフィックスとして指定する必要があります。`registerPrivilegedRoutes`と同じコードで登録するため、ログインと管理者シークレットの検証、CSRF検証、本文の上限、エラー応答、`runInternalRoute`呼び出し、再起動の規則は同じです。1.869以降のメディアルートには、代わりにEngine自身のメディアファイルのアクセス条件が適用されます([Capability API 1.869](#capability-api-1869-media-routes)を参照)。クリーンアップ関数のPromiseを返し、パッケージ停止時にはEngineもその関数を呼びます。各ルートはオブジェクトです。
+
+| フィールド | 意味 |
+| --- | --- |
+| `method` | `GET`、`POST`、`PUT`、`PATCH`、`DELETE`のいずれかです。`GET`ルートは`HEAD`にも応答します。 |
+| `path` | プレフィックスの下のパスです。`:name`パラメーターを使えます。 |
+| `bodyLimit` | リクエスト本文の最大バイト数です。省略時はEngine自身の上限です。 |
+| `handler(request, { params })` | `Request`とパスのパラメーターを受け取り、`Response`またはそのPromiseを返します。応答の送信前にクライアントが切断すると、リクエストの`signal`が中断を通知します。 |
+
+リクエスト本文はEngine自身のルートが受け付けるものです。JSON(JSONテキストとして渡すため`request.json()`と`request.text()`が使えます)、プレーンテキスト、マルチパートのフォームデータ(`request.formData()`)に対応し、フォームデータはストリームで受信され、本文の上限が適用されます。1.868より前では、ほかのコンテンツタイプはハンドラー実行前にEngineの`415`応答になります([Capability API 1.868](#capability-api-1868-fastify-routes-on-web-routes)を参照)。JSON応答はEngine自身の応答と同じように圧縮されます。それ以外の本文はストリームになるため、大きなファイルを`ReadableStream`から送れます。ハンドラーが例外を投げると、Engineのエラー応答になります。
+
+### Capability API 1.867: Engineの画像と非公開ファイル
+
+Engineが保持する画像(アバター、ギャラリー画像、Professor Mariのスプライト)を読むパッケージや、チャットのアバターフォルダーに画像を保存してペルソナのアバターにするパッケージ、ユーザーのアカウントだけが読めるバックアップを保存するパッケージがあります。1.867より前では、そのために`node:fs`とフォルダーのパス(`context.dataDir`またはアプリ自身のフォルダー)が必要でした。次の2つの追加機能がそれらに代わります。
+
+- `api.media`: Engineが配信するURLで指定したEngineの画像(読み取り専用)と、パッケージがチャットのアバターフォルダーに保存する画像です。
+- `api.files.write`と`api.files.append`は、所有者だけが読めるファイル用に`{ private: true }`を受け取ります。
+
+どちらもソフトなインターフェースです。使う前に`api.media`を確認し、それなしでは動作できない場合だけ1.867を宣言してください。どちらも新しい権限は不要です。
+
+```js
+export async function activate({ api }) {
+  // Professor Mari's profile picture, which ships with the app.
+  const mari = await api.media.read("/sprites/mari/Mari_profile.png");
+  // A character's avatar, by the URL its card holds, when it is small enough to send.
+  const info = await api.media.stat(character.avatarPath);
+  const avatar = info && info.size <= 8 * 1024 * 1024 ? await api.media.read(character.avatarPath) : null;
+  // An outfit picture, kept in this chat's avatar folder, as the persona's avatar in every chat.
+  const avatarPath = await api.media.saveChatAvatar(chatId, portraitBytes);
+  await api.runtime.resources.updatePersona(personaId, { avatarPath });
+  // A checkpoint only the user's account can read.
+  await api.files.write("checkpoints/latest.json", JSON.stringify(checkpoint), { private: true });
+}
+```
+
+#### Engineの画像を読む
+
+`api.media.read(url)`は、カード、チャット、投稿がすでに持つURLを受け取り、`{ bytes, mimeType, size, lastModified }`を返します。そこに画像がなければ`null`です。`bytes`は`Uint8Array`、`mimeType`はバイト列が示す種類、`lastModified`は`File.lastModified`と同じミリ秒です。`api.media.stat(url)`は`bytes`を除いた同じ値を返すため、読む前にサイズを確認できます。`?v=2`などのクエリーは無視されます。
+
+| URL | 画像 | 権限 |
+| --- | --- | --- |
+| `/api/avatars/file/<name>` | キャラクターやペルソナのアバター | なし |
+| `/api/avatars/npc/<chat id>/<name>` | チャットのアバター。そのチャットの人物の肖像、または`saveChatAvatar`が保存した画像 | `chat-read` |
+| `/api/gallery/file/<chat id>/<name>` | チャットのギャラリー画像 | `chat-read` |
+| `/api/characters/<id>/gallery/file/<name>` | キャラクターのギャラリー画像 | なし |
+| `/api/characters/personas/<id>/gallery/file/<name>` | ペルソナのギャラリー画像 | なし |
+| `/api/global-gallery/file/<name>` | Global Galleryの画像 | なし |
+| `/sprites/<path>` | `/sprites/mari/Mari_profile.png`など、アプリに同梱されたスプライト | なし |
+
+これらの呼び出しは、Engine自身のファイルルートと同じ検証を行います。リンクをたどった先のファイルはデータフォルダー内(同梱スプライトはアプリ自身のフォルダー内)にあり、バイト列は拡張子に一致するPNG、JPEG、WebP、GIF、AVIF画像でなければなりません。ギャラリーにエントリーがなくても、ギャラリー画像は所有者のフォルダーか共有ギャラリーフォルダーから読み取られます。完全な`https://`アドレスなど、それ以外のURLは`null`を返します。`chat-read`なしでチャットの画像を読むと、メッセージを読む場合と同様に例外を投げます。カードやGlobal Galleryの画像には、`api.runtime.resources`や`api.runtime.sprites`と同様、権限は不要です。
+
+#### 画像をチャットのアバターとして保存する
+
+`api.media.saveChatAvatar(chatId, bytes)`は、チャットのアバターフォルダー`DATA_DIR/avatars/npc/<chat id>`に新しい名前で画像を保存し、`/api/avatars/npc/<chat id>/<package id>_<32 hex digits>.png`などのURLを返します。そのURLを`avatarPath`として`api.runtime.resources.updatePersona`に渡すと、ペルソナのアバターになります。これはペルソナ自体を変更するため、ファイルを保存したチャットだけでなく、すべてのチャットで新しいアバターが表示されます。画像はPNG、JPEG、WebP、GIF、AVIFのいずれかで、拡張子はバイト列から決まります。チャットIDに`/`、`\`、`..`が含まれると例外を投げます。
+
+Engineは、パッケージが削除するまでこれらの画像を保持します。`api.media.removeChatAvatar(url)`はパッケージが保存した画像を削除し、すでになければ`false`を返します。それ以外の画像では例外を投げるため、Engineの肖像やほかのパッケージの画像は削除できません。どちらも`api.runtime.integrations.images.save`と同様、`storage`権限が必要です。
+
+#### 非公開ファイル
+
+`api.files.write(path, data, { private: true })`と`api.files.append(path, data, { private: true })`は、バックアップやチェックポイント用に、Marinaraを実行しているアカウントだけが読み書きできるファイル(モード`0600`)を作ります。`append`は既存のファイルも非公開にします。このようなモードがないWindowsでは、データフォルダーのほかのファイルと同じアクセス条件になります。
+
+### Capability API 1.868: Webルート上のFastifyルート
+
+従来の`registerPrivilegedRoutes`で追加したルートは、Fastifyが解析した本文とクエリーを読み、FastifyがJSONで送るオブジェクトを返し、バックアップの`.zip`などの本文用にコンテンツタイプのパーサーを追加できます。1.868以降は`api.registerRoutes`もこれらに対応します。一覧の後の表は、Fastifyルートのほかの部分の置き換え方を示します。
+
+- ハンドラーの第2引数には`query`と`body`も含まれます。`query`はクエリー文字列で、同じ名前が複数あれば、Fastifyの`request.query`と同様に配列になります。`body`はFastifyの`request.body`と同様、解析済みのJSON本文または`text/plain`本文のテキストで、それ以外は`undefined`です。`Request`にも引き続き本文が含まれます。
+- ハンドラーは`Response`の代わりに任意の値を返せます。Engineはステータス200のJSONで送り、`undefined`は空の200応答にします。別のステータスやヘッダーには`Response`を返してください。
+- `application/zip`や`application/octet-stream`など、Engineにパーサーがない種類の本文も、`415`応答にならず未読のままハンドラーに届きます。`request.arrayBuffer()`で読むか、`request.body`からストリームとして読んでください。ルートの`bodyLimit`が適用され、上限を超える読み取りは`413`エラーで失敗します。ハンドラーがその例外を外に伝えると、Engineがエラーを送ります。従来の方法で追加したルートは、そのような本文に引き続き`415`を返します。
+
+これはソフトなインターフェースではありません。1.868より前のEngineは`query`も`body`も渡さず、`Response`以外を返すハンドラーは失敗し、ほかの本文タイプも拒否します。依存するパッケージは1.868を宣言するか、`api.runtime.capabilityApi`を確認してください。
+
+| Fastifyルート | `api.registerRoutes`のルート |
+| --- | --- |
+| `request.body`、`request.query`、`request.params` | 第2引数の`body`、`query`、`params` |
+| `request.headers["x-name"]` | `request.headers.get("x-name")` |
+| オブジェクトを返す | 同じように返します |
+| `reply.code(404).send(body)` | `return Response.json(body, { status: 404 })` |
+| `reply.header(name, value)` | ハンドラーが返す`Response`の`headers` |
+| ルートオプションの`{ bodyLimit }` | ルートの`bodyLimit` |
+| ルート本文用の`addContentTypeParser` | 不要。`Request`から本文を読みます |
+
+```js
+await api.registerRoutes(
+  [
+    {
+      method: "POST",
+      path: "/battle",
+      handler: (_request, { body, query }) => startBattle(body.runId, query.timeZone),
+    },
+    {
+      method: "POST",
+      path: "/restore",
+      bodyLimit: 512 * 1024 * 1024,
+      handler: async (request) => {
+        const archive = new Uint8Array(await request.arrayBuffer());
+        if (archive.length === 0) return Response.json({ error: "Upload a backup archive." }, { status: 400 });
+        return Response.json(await startRestore(archive), { status: 202 });
+      },
+    },
+  ],
+  { prefix: "/api/my-package" },
+);
+```
+
+### Capability API 1.869: メディアルート
+
+`api.registerRoutes`のルートには、Marinaraにログインしたブラウザー、このコンピューター、または管理者シークレットが必要です。ページはAPI呼び出しで管理者シークレットを送りますが、`<video>`、`<audio>`、`new Audio()`、`<img>`は、シークレットも、記憶された管理者アクセスに必要なCSRFヘッダーも送りません。管理者シークレットだけを入力したデバイスや、ログインのない信頼されたネットワークでは、Engine自身のアバター、ギャラリー画像、動画は読み込めても、そのようなルートが送るファイルは`403`応答になります。
+
+そのようなファイルを送る`GET`ルートに`media: true`を設定してください。すると、`/api/avatars/file/<name>`などEngine自身のメディアファイルルートと同じアクセス条件になります。アプリを開けるデバイスは読み込め、開けないデバイスは従来どおり拒否されます。そのルートへの`HEAD`リクエストにも同じアクセス条件が適用されます。
+
+```js
+await api.registerRoutes(
+  [
+    {
+      method: "GET",
+      path: "/clips/:name",
+      media: true,
+      handler: (request, { params }) => api.files.serve(`clips/${params.name}`, request, { contentType: "video/mp4" }),
+    },
+  ],
+  { prefix: "/api/my-package" },
+);
+```
+
+- ページが読み込むファイルを送るルートだけで使ってください。デバイスで開くどのページからも読み込めるため、そのルートは何も変更してはいけません。
+- ほかのメソッドのルートで`media: true`を指定すると、`registerRoutes`が例外を投げます。
+- 同じEngineの実行中に、パッケージが最初に`registerPrivilegedRoutes`で登録したパスは、Engineの再起動まで管理者検証が残ります。Fastifyが最初の登録時のフックを保持するためです。
+- これはソフトなインターフェースです。1.869より前のEngineは`media`を無視し、管理者検証を保つため、ファイルを読み込めるのはパッケージのほかのルートが動く環境だけです。
 
 ## 互換性のための移行
 

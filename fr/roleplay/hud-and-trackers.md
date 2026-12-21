@@ -157,9 +157,24 @@ Les agents mettent à jour les valeurs de tes champs personnalisés. Ils ne supp
 
 ### Créer un nouveau portrait
 
-La grande fiche d'un personnage peut créer un portrait une fois Character Tracker relié à une connexion d'images. Sur une fiche compacte, clique sur **Mettre en avant la fiche du personnage** pour ouvrir la grande. La fenêtre Trackers montre toujours les grandes fiches. Tous les boutons d'image se trouvent dans le menu **⋯** en haut à droite du portrait (survole le portrait pour le voir ; sur écran tactile, il reste visible). Choisis **Créer un nouveau portrait à partir de l'apparence**, ou **Créer un nouveau portrait à partir de l'apparence et de la tenue** pour utiliser **Apparence** et **Tenue** ; cette option ne s'affiche que si le personnage a une tenue. **Changer l'illustration du tracker** téléverse plutôt une image. Pour les fiches de personnage, cela enregistre un portrait par scène sans remplacer l'avatar de la fiche, et **Rétablir le portrait de la carte** dans le même menu revient au portrait de la fiche. Le même menu permet de zoomer, dézoomer et réinitialiser la vue du portrait ; fais glisser l'image elle-même pour déplacer son cadrage. L'ancien portrait reste jusqu'à ce que le nouveau soit prêt (le ⋯ tourne pendant ce temps) ; en cas d'échec, tu gardes l'ancien. Les personnages affichés avec un sprite d'expression masquent ces options jusqu'à désactivation de **Utiliser les sprites d'expression pour les portraits des trackers** ou absence de sprite correspondant.
+La grande fiche d'un personnage peut créer un portrait une fois Character Tracker relié à une connexion d'images. Sur une fiche compacte, clique sur **Mettre en avant la fiche du personnage** pour ouvrir la grande. La fenêtre Trackers montre toujours les grandes fiches. Tous les boutons d'image se trouvent dans le menu **⋯** en haut à droite du portrait (survole le portrait pour le voir ; sur écran tactile, il reste visible). Choisis **Créer un nouveau portrait à partir de l'apparence**, ou **Créer un nouveau portrait à partir de l'apparence et de la tenue** pour utiliser **Apparence** et **Tenue** ; cette option ne s'affiche que si le personnage a une tenue. **Changer l'illustration du tracker** permet plutôt de choisir une image (voir [Choisir toi-même une image](#choose-a-picture-yourself)). Pour les fiches de personnage, cela enregistre un portrait par scène sans remplacer l'avatar de la fiche, et **Rétablir le portrait de la carte** dans le même menu revient au portrait de la fiche. Le même menu permet de zoomer, dézoomer et réinitialiser la vue du portrait ; fais glisser l'image elle-même pour déplacer son cadrage. L'ancien portrait reste jusqu'à ce que le nouveau soit prêt (le ⋯ tourne pendant ce temps) ; en cas d'échec, tu gardes l'ancien. Les personnages affichés avec un sprite d'expression masquent ces options jusqu'à désactivation de **Utiliser les sprites d'expression pour les portraits des trackers** ou absence de sprite correspondant.
 
 Active **Réécrire les prompts de portraits avec l'IA** dans Character Tracker pour que le modèle d’Illustrator combine **Apparence**, **Humeur** et le haut de **Tenue** en un prompt de portrait, avec un champ modifiable pour ajuster les instructions.
+
+### Choisir toi-même une image
+
+Utilise cette option si tu as déjà une image du personnage, par exemple dans son entrée de lorebook.
+
+1. Clique sur l'image ronde du personnage sur une fiche compacte, ou ouvre le menu **⋯** du portrait d'une grande fiche et choisis **Changer l'illustration du tracker**.
+2. Choisis la provenance de l'image :
+   - **Lorebook** montre les images des entrées des lorebooks utilisés par ce chat. Les entrées qui portent le nom du personnage apparaissent en premier.
+   - **Galerie** montre les images du chat, ainsi que les galeries et les sprites de ses personnages et de son persona.
+   - **Upload from this device** ouvre tes fichiers.
+3. Clique sur une image. Elle remplace celle du personnage dans le tracker.
+
+Marinara enregistre une copie : tu peux donc supprimer l'original plus tard. Pour les fiches de personnage, l'image est aussi un portrait par scène, et **Rétablir le portrait de la carte** rétablit celui de la fiche.
+
+Quand un personnage est affiché avec un sprite d'expression, la grande fiche ne propose pas **Changer l'illustration du tracker** et ne montre pas l'image choisie. Désactive **Utiliser les sprites d'expression pour les portraits des trackers** pour l'y voir.
 
 ### Réglages du panneau des trackers
 

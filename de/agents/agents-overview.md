@@ -56,6 +56,8 @@ Jeder Agent läuft an einem bestimmten Punkt rund um die Antwort, seiner **pipel
 | **Parallel** | Gleichzeitig mit der Antwort. Kann die Antwort nicht verändern. | Live-Publikumsreaktionen |
 | **Post-Processing** | Nach der Antwort. Kann die Antwort lesen; umschreibende Agenten können sie bearbeiten. | Die meisten Tracker, Textbereinigung, Bilder |
 
+Wenn du einen Agenten bei einer früheren Antwort erneut ausführst, arbeitet sich die Engine von den gespeicherten [Chat-Variablen](../prompts/macros.md#chat-variables) aus rückwärts durch die Änderungen, die mit jeder Antwort aufgezeichnet wurden. Eine manuelle Änderung in den Chat-Einstellungen kann beim erneuten Versuch trotzdem erscheinen, weil sie keinen Antwortverlauf hat.
+
 ## Erkennen, ob ein Agent gelaufen ist
 
 - Tracker-Agenten schreiben ins HUD und in die Tracker-Panels. Haben sich Zeit, Ort, Stimmung oder Werte geändert, ist ein Tracker gelaufen.

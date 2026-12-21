@@ -434,9 +434,225 @@ Engine 通过 `GET /api/capability-packages/:id/documentation?guide=overview` �
 - **运行时副本。** 副本包含除客户端入口点之外的所有已校验清单文件。服务器从不加载客户端入口点，浏览器则从 `versions/` 获取它。资源文件会保留，所以服务器可以读取 `server.mjs` 旁边的文件，就像 Quartermaster 读取 `icons/` 那样。复制出的文件是只读的。
 - **启动清扫。** 崩溃或强制停止会跳过副本的清理。每次启动时，在任何包激活之前，Engine 都会删除 `capability-runtime-snapshots` 里除共享 `node_modules` 链接之外的全部内容，因为新进程不可能正在使用它们。删除前它会先把只读文件改为可写（Windows 需要这一步），并且从不跟随链接。只有持有存储写入租约的进程才会走到这一步，所以在同一个数据文件夹上启动的第二个 Engine 会在打开存储时停下，绝不会删除正在运行的 Engine 的副本。
 - **保留的版本。** `versions/<id>` 保留当前版本和 `previousVersion`；新的服务器运行时启动失败时，回滚会恢复后者。更旧的版本，以及更新失败后被回滚掉的那个版本，会在激活或更新成功后以及启动时删除。如果某个包的更新正在等待重启（`restart-required`），或者它的运行时还没启动（`readiness: "pending"`），它会保留所有版本，直到启动为止。
-- **永不删除：** 包数据（例如 `DATA_DIR/long-term-memory` 这类文件夹，以及包在 `storage` 中的数据表）、聊天、设置、`installed.json`、更新决定、`.install-*` 文件夹，以及注册表中不存在的 ID 对应的 `versions/` 文件夹。卸载仍会移除包的代码，并保留它的数据。
+- **永不删除：** 包数据（例如 `DATA_DIR/package-data/<id>` 和 `DATA_DIR/long-term-memory` 这类文件夹，以及包在 `storage` 中的数据表）、聊天、设置、`installed.json`、更新决定、`.install-*` 文件夹，以及注册表中不存在的 ID 对应的 `versions/` 文件夹。卸载仍会移除包的代码，并保留它的数据。
 
 <a id="compatibility-migration"></a>
+
+### Capability API 1.866：包文件与 Web 路由
+
+包的服务端接收 `activate(context)`。其中三个成员让包使用 Engine 自身的服务器和数据文件夹：`context.app` 是 Fastify 实例，`context.dataDir` 是数据文件夹路径，`context.api.registerPrivilegedRoutes(plugin, { prefix })` 接受 Fastify 插件。它们仍然有效，旧包可以继续使用。但它们让包依赖 Node 和 Fastify，而原生应用不会提供这些（#10605），因此新代码使用两个仅接收和返回 Web 标准值的成员：
+
+- `api.files`：包自己的文件夹，`DATA_DIR/package-data/<package id>`。
+- `api.registerRoutes(routes, { prefix })`：基于标准 `Request` 和 `Response` 的路由。
+
+两者都是软接口。检查 `typeof api.registerRoutes === "function"` 和 `api.files`，只有包离开它们就无法工作时才声明 1.866。Engine 仍会为包内附带的 Engine 工具设置 `process.env.DATA_DIR`。
+
+```js
+export async function activate({ api }) {
+  // Before the package reads or writes its files.
+  await api.files.adoptLegacyFolder("my-package-data");
+  await api.registerRoutes(
+    [
+      {
+        method: "GET",
+        path: "/clips/:name",
+        handler: (request, { params }) =>
+          api.files.serve(`clips/${params.name}`, request, { contentType: "video/mp4" }),
+      },
+      {
+        method: "POST",
+        path: "/notes",
+        bodyLimit: 1024 * 1024,
+        handler: async (request) => {
+          const note = await request.json();
+          await api.files.write(`notes/${note.id}.json`, JSON.stringify(note));
+          return Response.json({ ok: true });
+        },
+      },
+    ],
+    { prefix: "/api/my-package" },
+  );
+}
+```
+
+#### 包文件
+
+`api.files` 需要 `storage` 权限。路径相对于包的文件夹，文件夹之间用 `/` 分隔。
+
+| 方法 | 作用 |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `read(path)` | 以 `Uint8Array` 返回文件字节，文件不存在时返回 `null`。 |
+| `readText(path)` | 以 UTF-8 文本返回文件，或返回 `null`。 |
+| `write(path, data)` | 一次性用字符串或 `Uint8Array` 替换整个文件，读取者只会看到旧内容或新内容。会创建所需文件夹。 |
+| `append(path, data)` | 在文件末尾追加内容，必要时创建文件。与 `write` 不同，读取者可能看到部分追加内容，因此适合日志。 |
+| `move(from, to)` | 在包的文件夹内重命名文件或文件夹。 |
+| `remove(path)` | 删除文件或整个文件夹。没有可删除内容时返回 `false`。 |
+| `list(prefix)` | 返回路径以 `prefix` 开头的所有文件（省略时返回全部文件），按路径排序，每项包含 `path`、`kind`、`size` 和 `lastModified`（毫秒，与 `File.lastModified` 相同）。 |
+| `stat(path)` | 返回单个文件或文件夹的上述字段，或返回 `null`。 |
+| `serve(path, request, options)` | 返回发送文件的 `Response`，支持字节范围、`HEAD` 和 `304` 响应，文件不存在时返回 `404`。`options.contentType` 默认为 `application/octet-stream`，`options.cacheControl` 默认为 `private, max-age=0`。响应禁止脚本，因此单独打开已存储的文件时，它不能作为 Engine 页面运行。 |
+
+如果路径是绝对路径、包含空段、`.` 或 `..` 段、包含 `\` 或 `:`，或以任意大小写的 `.marinara/` 开头（Engine 在这里保存自身记录），方法会抛出异常。路径经过链接时也会抛出异常，列举文件时会跳过链接。备份会复制 `package-data`，卸载包时保留其文件夹。
+
+#### 从旧文件夹迁移文件
+
+`api.files.adoptLegacyFolder(folder, { into })` 将包在 1.866 之前用来保存文件的文件夹复制到包自己的文件夹中，只执行一次。`folder` 相对于数据文件夹，例如 `long-term-memory`。`into` 是包文件夹内的文件夹，省略时使用顶层。
+
+1. 在清单的 `legacyDataFolders` 中列出文件夹（最多 8 项，名称用 `/` 连接）。列出任何此类文件夹的清单都要声明 Capability API 1.866。
+2. 在 `activate()` 中、包读写文件之前调用 `adoptLegacyFolder`，并将包的读写操作改为使用 `api.files`。
+
+调用返回 `{ status, files, bytes, skipped }`：
+
+- `copied` 表示 Engine 已完成复制。它保留每个已复制文件的日期，并对照原文件检查大小和 SHA-256。`files` 和 `bytes` 只统计实际复制的内容。
+- `nothing-to-copy` 表示旧文件夹不存在。
+- `already-done` 表示之前的调用已完成。Engine 会将结果保存在包文件夹中。
+
+删除任何旧文件前，检查 `skipped`。它列出 Engine 跳过的路径，包括链接。Engine 会完整保留旧文件夹。
+
+通常，`into` 除 Engine 的记录外必须为空。如果导入的档案来自一个已经完成包文件夹复制的安装，下一次调用会补入本地缺失的文件。目标中已存在的文件，以及另一安装留下的未修改副本，都会跳过。即使调用没有复制任何文件，两者也会出现在 `skipped` 中。后续调用返回相同的列表。
+
+读取或检查失败时，调用会抛出异常。修复原因后重试。Engine 会保留已恢复的文件，重新尝试缺失的文件。它拒绝 `api.files` 无法使用的路径，例如含 `\` 或 `:` 的名称，或顶层 `.marinara` 文件夹。为 `into` 选择子文件夹可以避免最后一种冲突。
+
+只有满足以下所有条件，包才能迁入文件夹：
+
+- 清单在 `legacyDataFolders` 中列出了该文件夹。
+- 该文件夹不是 Engine 数据文件夹，不在其中，也不包含它们，除非 Engine 记录了该包曾将文件保存在这里：Long-Term Memory 的 `long-term-memory`、Conversation Calls 的 `conversation-call-character-videos`、Quartermaster 的 `gallery/quartermaster` 和 Slurp 的 `gallery/slurp2-media`。包也可以迁入其原有文件夹内的子文件夹。
+- 在 `capability-package-data` 下，只能是包自己的 `capability-package-data/<package id>`。
+- 其他已安装包都没有列出该文件夹、其子文件夹或其上级文件夹。
+
+这些检查与 Windows 和 macOS 一样忽略大小写，因此 `Gallery/quartermaster` 视为 `gallery/quartermaster`。
+
+包的服务端作为受信任代码运行，因此这项规则用来发现错误，不是沙箱。
+
+#### Web 路由
+
+`api.registerRoutes(routes, { prefix })` 需要 `routes` 权限，前缀必须是 `/api/<package id>` 或其下的路径。它通过与 `registerPrivilegedRoutes` 相同的代码注册，因此路由具有相同的登录和管理员密钥检查、CSRF 检查、请求体限制、错误响应、`runInternalRoute` 调用和重启规则。从 1.869 起，媒体路由改用 Engine 自身媒体文件的访问规则（见 [Capability API 1.869](#capability-api-1869-media-routes)）。它返回一个解析为清理函数的 Promise，包停止时 Engine 也会调用该函数。每条路由是一个对象：
+
+| 字段 | 含义 |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `method` | `GET`、`POST`、`PUT`、`PATCH` 或 `DELETE`。`GET` 路由也响应 `HEAD`。 |
+| `path` | 前缀下的路径，支持 `:name` 参数。 |
+| `bodyLimit` | 请求体的最大字节数。省略时使用 Engine 自身的限制。 |
+| `handler(request, { params })` | 接收 `Request` 和路径参数，返回 `Response` 或解析为它的 Promise。响应发送前客户端断开时，请求的 `signal` 会中止。 |
+
+请求体是 Engine 自身路由接受的类型：JSON（以 JSON 文本传递，因此 `request.json()` 和 `request.text()` 都可用）、纯文本或多部分表单数据（`request.formData()`），后者以流式方式接收并受请求体限制。1.868 之前，其他内容类型会在处理函数运行前收到 Engine 的 `415` 响应（见 [Capability API 1.868](#capability-api-1868-fastify-routes-on-web-routes)）。JSON 响应与 Engine 自身的响应一样会压缩。其他响应体以流式方式发送，因此可以从 `ReadableStream` 发送大文件。处理函数抛出异常时，会返回 Engine 的错误响应。
+
+### Capability API 1.867：Engine 图片与私有文件
+
+有些包会读取 Engine 保存的图片（头像、图库图片和 Professor Mari 的立绘），把图片存入聊天的头像文件夹作为用户角色头像，或保存只有用户账号才能读取的备份。1.867 之前，这些操作需要 `node:fs` 和文件夹路径（`context.dataDir` 或应用自身的文件夹）。两个新增功能取代了它们：
+
+- `api.media`：按 Engine 提供的 URL 只读访问 Engine 图片，以及包保存到聊天头像文件夹的图片。
+- `api.files.write` 和 `api.files.append` 接受 `{ private: true }`，用于只有所有者能读取的文件。
+
+两者都是软接口：使用前检查 `api.media`，只有包离开它就无法工作时才声明 1.867。两者都不需要新权限。
+
+```js
+export async function activate({ api }) {
+  // Professor Mari's profile picture, which ships with the app.
+  const mari = await api.media.read("/sprites/mari/Mari_profile.png");
+  // A character's avatar, by the URL its card holds, when it is small enough to send.
+  const info = await api.media.stat(character.avatarPath);
+  const avatar = info && info.size <= 8 * 1024 * 1024 ? await api.media.read(character.avatarPath) : null;
+  // An outfit picture, kept in this chat's avatar folder, as the persona's avatar in every chat.
+  const avatarPath = await api.media.saveChatAvatar(chatId, portraitBytes);
+  await api.runtime.resources.updatePersona(personaId, { avatarPath });
+  // A checkpoint only the user's account can read.
+  await api.files.write("checkpoints/latest.json", JSON.stringify(checkpoint), { private: true });
+}
+```
+
+#### 读取 Engine 图片
+
+`api.media.read(url)` 接受卡片、聊天或帖子已有的 URL，返回 `{ bytes, mimeType, size, lastModified }`，那里没有图片时返回 `null`。`bytes` 是 `Uint8Array`，`mimeType` 是字节内容所表示的类型，`lastModified` 以毫秒计，与 `File.lastModified` 相同。`api.media.stat(url)` 返回相同内容，但不包含 `bytes`，因此包可以先检查大小再读取。`?v=2` 之类的查询会被忽略。
+
+| URL | 图片 | 权限 |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------- |
+| `/api/avatars/file/<name>` | 角色或用户角色的头像 | 无 |
+| `/api/avatars/npc/<chat id>/<name>` | 聊天头像：聊天中某人的肖像，或 `saveChatAvatar` 保存的图片 | `chat-read` |
+| `/api/gallery/file/<chat id>/<name>` | 聊天图库中的图片 | `chat-read` |
+| `/api/characters/<id>/gallery/file/<name>` | 角色图库中的图片 | 无 |
+| `/api/characters/personas/<id>/gallery/file/<name>` | 用户角色图库中的图片 | 无 |
+| `/api/global-gallery/file/<name>` | 全局图库中的图片 | 无 |
+| `/sprites/<path>` | 应用附带的立绘，例如 `/sprites/mari/Mari_profile.png` | 无 |
+
+调用会执行与 Engine 自身文件路由相同的检查。解析链接后，文件必须位于数据文件夹内（内置立绘则位于应用自身的文件夹内），其字节内容必须是与扩展名相符的 PNG、JPEG、WebP、GIF 或 AVIF 图片。图库图片从其所有者的文件夹或图库共享文件夹读取，即使图库中没有对应条目也一样。其他 URL，例如完整的 `https://` 地址，会返回 `null`。没有 `chat-read` 时，读取聊天图片会像读取聊天消息一样抛出异常。卡片或全局图库中的图片不需要权限，与 `api.runtime.resources` 和 `api.runtime.sprites` 一样。
+
+#### 将图片保存为聊天头像
+
+`api.media.saveChatAvatar(chatId, bytes)` 将图片以新名称保存到聊天头像文件夹 `DATA_DIR/avatars/npc/<chat id>`，并返回 URL，例如 `/api/avatars/npc/<chat id>/<package id>_<32 hex digits>.png`。把该 URL 作为 `avatarPath` 传给 `api.runtime.resources.updatePersona`，即可设为用户角色头像。这会改变用户角色本身，所以新头像会显示在所有聊天中，而不只是在存放该文件的聊天中。图片必须是 PNG、JPEG、WebP、GIF 或 AVIF，扩展名由字节内容决定。聊天 ID 含 `/`、`\` 或 `..` 时，调用会抛出异常。
+
+Engine 会保留这些图片，直到包将它们移除。`api.media.removeChatAvatar(url)` 删除包保存的图片，图片已经不存在时返回 `false`。对其他图片调用会抛出异常，因此包不能删除 Engine 的肖像或其他包的图片。两个调用都需要 `storage` 权限，与 `api.runtime.integrations.images.save` 一样。
+
+#### 私有文件
+
+`api.files.write(path, data, { private: true })` 和 `api.files.append(path, data, { private: true })` 生成只有运行 Marinara 的账号才能读写的文件（模式 `0600`），用于备份和检查点。`append` 也会把已有文件设为私有。Windows 没有这种权限模式，文件会获得与数据文件夹其余内容相同的访问权限。
+
+### Capability API 1.868：Web 路由中的 Fastify 路由功能
+
+通过旧方法 `registerPrivilegedRoutes` 添加的路由会读取 Fastify 解析后的请求体和查询，返回对象让 Fastify 以 JSON 发送，还可能为备份 `.zip` 等请求体添加内容类型解析器。从 1.868 起，`api.registerRoutes` 也支持这些功能，列表后的表格说明 Fastify 路由其他部分的替代写法：
+
+- 处理函数的第二个参数还包含 `query` 和 `body`。`query` 是查询字符串，同名参数多次出现时为数组，与 Fastify 的 `request.query` 一样。`body` 是解析后的 JSON 请求体或 `text/plain` 请求体的文本，与 Fastify 的 `request.body` 一样，其他请求体则为 `undefined`。`Request` 仍携带请求体。
+- 处理函数可以返回任意值，不必是 `Response`。Engine 会以状态码 200 将其作为 JSON 发送，`undefined` 则作为空的 200 响应发送。要使用其他状态码或响应头，返回 `Response`。
+- Engine 没有解析器的请求体类型，例如 `application/zip` 或 `application/octet-stream`，会以未读取状态交给处理函数，不再收到 `415` 响应。用 `request.arrayBuffer()` 读取，或从 `request.body` 流式读取。它受路由的 `bodyLimit` 限制：读取超过限制时会产生 `413` 错误，处理函数让异常继续抛出时，Engine 会发送该错误。通过旧方法添加的路由对这类请求体仍返回 `415`。
+
+这不是软接口。1.868 之前的 Engine 不传递 `query` 或 `body`，处理函数返回非 `Response` 值会失败，其他请求体类型也会被拒绝，因此依赖这些功能的包需声明 1.868 或检查 `api.runtime.capabilityApi`。
+
+| Fastify 路由 | `api.registerRoutes` 路由 |
+| ------------------------------------------------- | --------------------------------------------------- |
+| `request.body`、`request.query`、`request.params` | 第二个参数中的 `body`、`query` 和 `params` |
+| `request.headers["x-name"]`                       | `request.headers.get("x-name")`                     |
+| 返回对象 | 同样直接返回 |
+| `reply.code(404).send(body)`                      | `return Response.json(body, { status: 404 })`       |
+| `reply.header(name, value)` | 处理函数返回的 `Response` 的 `headers` |
+| 路由选项中的 `{ bodyLimit }` | 路由上的 `bodyLimit` |
+| 请求体的 `addContentTypeParser` | 无需替代：从 `Request` 读取请求体 |
+
+```js
+await api.registerRoutes(
+  [
+    {
+      method: "POST",
+      path: "/battle",
+      handler: (_request, { body, query }) => startBattle(body.runId, query.timeZone),
+    },
+    {
+      method: "POST",
+      path: "/restore",
+      bodyLimit: 512 * 1024 * 1024,
+      handler: async (request) => {
+        const archive = new Uint8Array(await request.arrayBuffer());
+        if (archive.length === 0) return Response.json({ error: "Upload a backup archive." }, { status: 400 });
+        return Response.json(await startRestore(archive), { status: 202 });
+      },
+    },
+  ],
+  { prefix: "/api/my-package" },
+);
+```
+
+### Capability API 1.869：媒体路由
+
+`api.registerRoutes` 的路由要求浏览器已通过 Marinara 登录、本机访问，或提供管理员密钥。页面调用 API 时会发送管理员密钥，但 `<video>`、`<audio>`、`new Audio()` 和 `<img>` 既不发送密钥，也不发送已记住的管理员访问所需的 CSRF 请求头。在仅输入过管理员密钥的设备上，或未登录的受信任网络上，这类路由发送的文件会收到 `403` 响应，而 Engine 自身的头像、图库图片和视频却能加载。
+
+为发送这类文件的 `GET` 路由设置 `media: true`。路由便会采用 Engine 自身媒体文件路由（例如 `/api/avatars/file/<name>`）的访问规则：允许打开应用的设备都能加载文件，不允许打开应用的设备仍会被拒绝。发往该路由的 `HEAD` 请求采用相同访问规则。
+
+```js
+await api.registerRoutes(
+  [
+    {
+      method: "GET",
+      path: "/clips/:name",
+      media: true,
+      handler: (request, { params }) => api.files.serve(`clips/${params.name}`, request, { contentType: "video/mp4" }),
+    },
+  ],
+  { prefix: "/api/my-package" },
+);
+```
+
+- 只有供页面加载文件的路由才应使用它。路由不能修改任何内容，因为设备打开的任何页面都可以加载它。
+- 在其他方法的路由上设置 `media: true` 会让 `registerRoutes` 抛出异常。
+- 同一次 Engine 运行中，包首次通过 `registerPrivilegedRoutes` 注册的路径会保留管理员检查，直到 Engine 重启，因为 Fastify 会保留路由首次注册时的钩子。
+- 这是软接口。1.869 之前的 Engine 会忽略 `media` 并保留管理员检查，因此文件只能在包其他路由可用的地方加载。
 
 ## 兼容性迁移
 

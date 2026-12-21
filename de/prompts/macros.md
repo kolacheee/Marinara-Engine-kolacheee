@@ -144,7 +144,7 @@ Der Wert von `{{lastGenerationType}}` ist eine schlichte Bezeichnung. In der App
 
 `{{gameStoryboardKeyframeCount}}` steht den GM-Prompts im Game Mode zur Verfügung, auch dem eingebauten **Storyboard Game Prompt**. Der Wert ist ein erzählerischer Richtwert, keine Vorgabe für exakt so viele Absätze. Enthält ein Zug zu wenige eigenständige visuelle Momente, liefert die Storyboard-Planung weiterhin weniger Aufnahmen.
 
-Das Makro `{{agent::TYPE}}` fügt die gespeicherte Ausgabe eines Agenten ein, also eines Helfers im Hintergrund, der etwa einen Szenen-Tracker füllt. Am einfachsten fügst du es im **Preset Editor** hinzu: Klick auf **Abschnitt hinzufügen**, öffne die Gruppe **Agenten-Abschnitte** und wähl einen Agenten aus. Marinara legt einen Abschnitt an, der bereits das passende `{{agent::TYPE}}`-Tag enthält. Dieses Makro wird zuletzt aufgelöst, deshalb kann Agent-Text keine weiteren Makros in deinen Prompt einschleusen.
+Das Makro `{{agent::TYPE}}` fügt die gespeicherte Ausgabe eines Agenten ein, also eines Helfers im Hintergrund, der etwa einen Szenen-Tracker füllt. Am einfachsten fügst du es im **Preset Editor** hinzu: Klick auf **Abschnitt hinzufügen** und wähl unter **Agenten-Abschnitte** einen Agenten aus. Marinara legt einen Abschnitt an, der bereits das passende `{{agent::TYPE}}`-Tag enthält. Dieses Makro wird zuletzt aufgelöst, deshalb kann Agent-Text keine weiteren Makros in deinen Prompt einschleusen.
 
 In der **Prompt-Vorlage** eines Agenten fügt `{{agent::TYPE}}` den gespeicherten Zustand eines im Chat aktiven Trackers ein: `world-state`, `character-tracker`, `persona-stats`, `quest`, `custom-tracker`, `inventory-tracker` oder `beholder`. Es ist derselbe Text wie im Preset-Abschnitt des Trackers, nur ohne den Hinweis, den Zustand nicht erneut zu beschreiben, wenn das Preset Markdown nutzt. Bei einer normalen Antwort sieht der Agent den Zustand davor. Führst du einen Post-Processing-Agenten erneut für eine Nachricht aus, sieht er deren gespeicherten Zustand.
 
@@ -267,6 +267,8 @@ Jedes `{{NAME}}`, das kein eingebautes Makro ist, wird nach seinem Namen gesucht
 ### Chat-Variablen
 
 Du musst keine Variable mit `{{setvar}}` anlegen. Im Abschnitt **Chat-Variablen** des Panels **Chat-Einstellungen** kannst du direkt einen Namen und einen Wert eingeben und den Namen dann überall verwenden, wo Makros funktionieren, auch in deinen eigenen Nachrichten. Leg `char1` mit dem Wert `Mary` an, schreib `{{char1}} walks in.`, und die KI liest „Mary walks in.“
+
+In einem Agent-Prompt liest `{{getvar::difficulty}}` die Chat-Variable `difficulty`. Mit `{{#if var:difficulty == "hard"}}` prüfst du ihren Wert. Änderungen, die ein Agent mit `{{setvar}}` vornimmt, bleiben in diesem Prompt.
 
 Regeln für Chat-Variablen:
 

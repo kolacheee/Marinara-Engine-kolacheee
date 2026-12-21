@@ -55,7 +55,7 @@ Phasen fügen dem Log-Kontext kein `stage` hinzu. Während einer Phase gestartet
 
 ## Zeitmessung beim Laden und Speichern
 
-`db/file-backed-store.ts` schreibt jedes Mal eine Zeile, wenn es die Dateien eines Chats in den Arbeitsspeicher lädt oder einen Shard speichert (`logStorageStep`):
+Der dateibasierte Store schreibt jedes Mal eine Zeile, wenn er die Dateien eines Chats in den Arbeitsspeicher lädt oder einen Shard speichert (`logStorageStep` in `db/file-table-store.ts`):
 
 - `event: "storage.load"` enthält die Chat-ID als `key`, `elapsedMs`, `rows` (einschließlich falsch abgelegter Zeilen, die aus den Dateien anderer Chats gelesen wurden) und `bytes` (die Größe der bekannten Shard-Dateien dieses Chats auf der Festplatte; eine Datei, deren Größe sich nicht lesen lässt, zählt als 0). Laden und Parsen laufen synchron, deshalb warten alle anderen Anfragen darauf. Ab 500 ms wird auf Stufe warn protokolliert, die die Standardeinstellung `LOG_LEVEL=warn` anzeigt.
 - `event: "storage.save"` enthält `table/key`, `elapsedMs` und `chars` (die Länge des serialisierten JSON). Ist `STORAGE_SKIP_UNCHANGED_WRITES` eingeschaltet, wird ein Shard mit unverändertem Inhalt nicht erneut geschrieben; seine Zeile erscheint trotzdem. Solange `STORAGE_YIELDING_SERIALIZE` eingeschaltet ist – die Standardeinstellung –, gibt das Speichern zwischen Abschnitten die Ausführung frei. Eine lange Speicherdauer besteht daher hauptsächlich aus verstrichener Echtzeit. Das Serialisieren einer einzelnen sehr großen Zeile und das Zusammenfügen des fertigen Texts blockieren andere Anfragen weiterhin, bei einem Chat mit 16.000 Nachrichten etwa 100 ms lang. Ab 500 ms wird auf Stufe info protokolliert.
@@ -71,7 +71,7 @@ Ein Fehler soll genau eine Zeile erzeugen, geschrieben von dem Code, der über d
 - **Ort der einen Zeile:**
   - unbekannte 500er: `middleware/error-handler.ts`
   - Agentenfehler: `executeAgent` (warn, da nicht kritisch)
-  - fehlgeschlagene Chat-Generierung: der Haupt-catch in `generate.routes.ts`
+  - fehlgeschlagene Chat-Generierung: der Haupt-catch in `services/generation/run-generation.ts`
   - Der zugehörige Anbieter-Code wirft und protokolliert nicht. Höchstens ergänzt er eine debug-Zeile mit Modellname und rohem Fehler, wie die Anbieter Grok CLI und Claude (Subscription). Claude (Subscription) wirft eine verständliche Meldung, die den SDK-Fehlertext bereits enthält; der SDK-Fehler wird deshalb nicht zusätzlich als `cause` angehängt. SSE-Fehler des Chats und Agentenfehlertexte hängen die Ursache an und würden denselben Text sonst doppelt zeigen.
 - **Abbrüche sind info.** Nutzer-Stopp, geschlossener Tab oder abgebrochenes Signal sind erwartete Ergebnisse. Nutze `failureLevel(err)` oder `failureLevel(err, "warn")` aus `lib/log-context.ts`. Bei `isCancellation(err)` gleich true liefert es `"info"`. Ein `TimeoutError` ist ein echter Fehler, kein Abbruch.
 

@@ -42,6 +42,7 @@ En la distribución clásica, estas secciones están en la pestaña **Appearance
 | **Color de acento** | Botones, iconos activos, anillos de foco, resaltes y contornos. El predeterminado es **Marinara Gradient** (Degradado de Marinara), una mezcla de rosa, naranja y cian. |
 | **Pulso del acento** | Hace que el acento se aclare y oscurezca suavemente, o recorra los colores de un degradado. Está activado de forma predeterminada en el escritorio y desactivado en los teléfonos. |
 | **Modo RGB** | Hace que el acento recorra un arcoíris. Tu **Color de acento** guardado se mantiene como está. Está desactivado de forma predeterminada. |
+| **Tint menus with the accent color** (Teñir los menús con el color de acento) | Desactivado de forma predeterminada. Aplica una capa translúcida de tu acento sobre cada menú, lista y ventana emergente, también en teléfonos. Sigue **Pulso del acento** y **Modo RGB**; si ninguno está activado y el acento es un degradado, usa el color principal del degradado. |
 
 **Color de acento** acepta un color plano o un degradado, una mezcla suave de dos o más colores. Haz clic en **Reset to default** (Restablecer al predeterminado) para volver al predeterminado. El fondo de la app sigue el modo Dark o Light, y un tema personalizado puede definir el suyo. Solo uno de **Pulso del acento** y **Modo RGB** puede estar activado a la vez.
 

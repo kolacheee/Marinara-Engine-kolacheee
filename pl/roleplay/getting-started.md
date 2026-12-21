@@ -135,9 +135,10 @@ To opcjonalne funkcje. Komendy to działania, które postać może podjąć sama
 - **Illustrations** (ilustracje), **Video clips** (klipy wideo): dodaj do tego czatu agenta Illustrator.
 - **Combat** (walka): dodaj do tego czatu agenta Combat.
 - **Soundtrack** (ścieżka dźwiękowa): dodaj agenta Music DJ i włącz agentów.
-- **Personal Notes** (osobiste notatki), **Reminders** (przypomnienia), **Whisper** (szept): użyj czatu z jedną postacią albo czatu grupowego z generowaniem **Individual** (osobno).
+- **Whisper** (szept): użyj czatu z jedną postacią albo czatu grupowego z generowaniem **Individual** (osobno).
 - **Sygnały dźwiękowe**: odtwarzanie dźwięków z Zasobów gry nie wymaga niczego więcej. Aby generować nowe dźwięki, wybierz połączenie muzyki i efektów dźwiękowych z włączonymi efektami dźwiękowymi.
-- **Documents** (dokumenty), **HTML Artifacts** (artefakty HTML), **Rolls** (rzuty), **Direct Messages** (wiadomości prywatne), **Interruptions** (przerywanie): nic więcej.
+- **Gallery Pictures**: obrazy z opisem w galerii każdej postaci. Dostępnych jest do 20 najnowszych, z pominięciem emoji i naklejek. Zobacz [Opisywanie obrazów](../characters/galleries.md#describe-pictures).
+- **Documents** (dokumenty), **HTML Artifacts** (artefakty HTML), **Personal Notes** (osobiste notatki), **Reminders** (przypomnienia), **Rolls** (rzuty), **Direct Messages** (wiadomości prywatne), **Interruptions** (przerywanie): nic więcej.
 
 **Rolls**, **Combat**, **Documents** i **Whisper** pytają też, kto może z nich korzystać: **All** (wszystkie) postacie albo tylko **Narrator** (narrator). Narrator to postać wybrana w polu **Narrator character** (postać narratora). Może używać komend przeznaczonych tylko dla narratora i czytać notatki, przypomnienia i szepty wszystkich.
 
@@ -190,6 +191,14 @@ Szepty mogą czytać też agenci:
 - Każdy szept jest oznaczony jako prywatny i wskazuje swojego odbiorcę. To, co agent na jego podstawie napisze, na przykład wpis lorebooka albo notatka trackera, może mimo to dotrzeć do innych postaci.
 - W hostowanym pokoju gry wieloosobowej agenci i kolejność odpowiedzi **Smart** nie dostają szeptów.
 - Agenci Relationship Tracker i Memory Nag czytają czat samodzielnie i na razie nie widzą szeptów.
+
+### Notatki w połączonej grupie
+
+Przy generowaniu **Scalone (narrator)** jedna odpowiedź przemawia za wszystkie postacie, więc narrator przechowuje wszystkie notatki i przypomnienia:
+
+- Notatka bez wskazanej postaci należy do narratora i dotyczy wątków fabuły, które chce pamiętać. Jeśli wybierzesz **Postać narratora**, notatka należy do tej postaci.
+- Narrator może też przechowywać notatkę dla jednej postaci, na przykład jej sekrety lub plany. Model widzi oznaczenie, że zna ją tylko ta postać.
+- Przełącz grupę na generowanie **Indywidualnie**, a każda notatka pozostanie przy właścicielu. Postać znów dostaje tylko własne notatki, a postać narratora nadal czyta wszystkie.
 
 ### Twoje prywatne notatki
 

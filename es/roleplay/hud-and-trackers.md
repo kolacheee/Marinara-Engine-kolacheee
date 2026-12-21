@@ -157,9 +157,24 @@ Los agentes actualizan los valores de tus campos personalizados. Nunca borran un
 
 ### Crear un retrato nuevo
 
-La tarjeta grande puede crear un retrato cuando Character Tracker tiene conexión de imágenes. En una compacta, **Destacar tarjeta de personaje** abre la grande; la ventana Trackers siempre las muestra grandes. Todos los botones de imagen están en el menú **⋯** de la esquina superior derecha del retrato (pasa el puntero sobre el retrato para verlo; en pantallas táctiles siempre está visible). Elige **Crear un retrato nuevo a partir del aspecto**, o **Crear un retrato nuevo a partir del aspecto y el atuendo** para **Aspecto** y **Atuendo**; esta opción solo aparece si el personaje tiene un atuendo. **Cambiar el arte del tracker** sube una imagen en su lugar. Para tarjetas de personaje guarda un retrato por escena sin sustituir el avatar, y **Restaurar retrato de la tarjeta**, en el mismo menú, vuelve al original. El mismo menú permite acercar o alejar el retrato y restablecer su vista; arrastra la imagen para mover su enfoque. El retrato anterior queda hasta que el nuevo esté listo (el ⋯ gira mientras tanto) y se conserva si falla. Los sprites de expresión ocultan estas opciones hasta desactivar **Usar sprites de expresión en los retratos de los trackers** o no haber un sprite adecuado.
+La tarjeta grande puede crear un retrato cuando Character Tracker tiene conexión de imágenes. En una compacta, **Destacar tarjeta de personaje** abre la grande; la ventana Trackers siempre las muestra grandes. Todos los botones de imagen están en el menú **⋯** de la esquina superior derecha del retrato (pasa el puntero sobre el retrato para verlo; en pantallas táctiles siempre está visible). Elige **Crear un retrato nuevo a partir del aspecto**, o **Crear un retrato nuevo a partir del aspecto y el atuendo** para **Aspecto** y **Atuendo**; esta opción solo aparece si el personaje tiene un atuendo. **Cambiar el arte del tracker** te permite elegir una imagen en su lugar (consulta [Elegir una imagen tú mismo](#choose-a-picture-yourself)). Para tarjetas de personaje guarda un retrato por escena sin sustituir el avatar, y **Restaurar retrato de la tarjeta**, en el mismo menú, vuelve al original. El mismo menú permite acercar o alejar el retrato y restablecer su vista; arrastra la imagen para mover su enfoque. El retrato anterior queda hasta que el nuevo esté listo (el ⋯ gira mientras tanto) y se conserva si falla. Los sprites de expresión ocultan estas opciones hasta desactivar **Usar sprites de expresión en los retratos de los trackers** o no haber un sprite adecuado.
 
 Activa **Reescribir prompts de retratos con IA** en Character Tracker para que el modelo de Illustrator combine **Aspecto**, **Estado de ánimo** y **Atuendo** de la parte superior del cuerpo en un prompt de retrato. Puedes ajustar sus instrucciones en el campo editable.
+
+### Elegir una imagen tú mismo
+
+Usa esta opción cuando ya tengas una imagen del personaje, como una en su entrada del lorebook.
+
+1. Haz clic en la imagen redonda del personaje en una tarjeta compacta, o abre **⋯** en el retrato de una tarjeta grande y elige **Cambiar el arte del tracker**.
+2. Elige de dónde viene la imagen:
+   - **Lorebook** muestra las imágenes de las entradas de los lorebooks que usa este chat. Las entradas con el nombre del personaje aparecen primero.
+   - **Galería** muestra las imágenes del propio chat, y las galerías y los sprites de sus personajes y persona.
+   - **Upload from this device** (Subir desde este dispositivo) abre tus archivos.
+3. Haz clic en una imagen. Sustituye la imagen del personaje en el tracker.
+
+Marinara guarda una copia, así que puedes eliminar el original después. Para las tarjetas de personaje, la imagen también es un retrato por escena, y **Restaurar retrato de la tarjeta** recupera el de la propia tarjeta.
+
+Mientras un personaje se muestra con un sprite de expresión, la tarjeta grande no tiene **Cambiar el arte del tracker** ni muestra la imagen que elegiste. Desactiva **Usar sprites de expresión en los retratos de los trackers** para verla allí.
 
 ### Ajustes del panel de trackers
 

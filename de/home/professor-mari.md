@@ -193,9 +193,25 @@ Schnelle Antworten sind aus, bis du unter **Search and Professor Mari settings**
 
 Du kannst ihr Fenster schließen, während sie arbeitet. Eine dünne Linie am unteren Rand der oberen Leiste bewegt sich in Wellen, während sie arbeitet, wird grün, wenn sie fertig ist, golden, solange eine Freigabe wartet, und rot, wenn der letzte Durchlauf fehlgeschlagen ist. Solange ihr Fenster geschlossen ist, zeigt ein kleines Statusabzeichen in der oberen Leiste **Working**, **Needs you**, **Done** oder **Failed**. Ein Klick auf das Abzeichen bringt dich zurück zu ihrem Chat.
 
-### Aussehen
+### Wähle, wie Mari aussieht und spricht
 
-Wähl unter **Search and Professor Mari settings → Appearance** (Einstellungen für Suche und Professor Mari → Aussehen) einen Look, etwa **Basic**, **Prof. Mari loves Dottore** oder **Safari Prof. Mari**. Er erscheint in ihrem Chat, in der Suche, auf Home und in der oberen Leiste. Manche Looks werden erst nach genug Spielzeit freigeschaltet, und ein gesperrter Look zeigt deine bisherigen Stunden.
+Öffne **Suche und Professor-Mari-Einstellungen → Professor Mari** und wähle eine Karte. **In Verwendung** markiert deine Auswahl. Probier **Office Mari** für kurze, direkte Antworten. Das Aussehen ändert sich in ihrem Chat, der Suche, auf der Startseite und in der oberen Leiste. Die Stimme ändert sich mit der nächsten Anfrage. Eine bereits eingereihte Nachricht behält die Stimme, die du beim Senden gewählt hattest.
+
+Jede Mari hat dieselben Tools und Berechtigungen. Wenn sie eine Anleitung liest, wähle unter ihrer Antwort einen Link unter **Aus der Dokumentation**, um den verwendeten Abschnitt zu öffnen.
+
+**Goldene Professor Mari** wird nach 100 Stunden Spielzeit verfügbar. **Wilde Waschbär-Professor-Mari** ist ganzjährig verfügbar. **Party-Professor-Mari** erscheint erstmals am 29. Dezember 2026 und **Verkaterte Professor Mari** am 1. Januar 2027 um 4 Uhr Ortszeit. Sobald eine Feiertags-Mari erscheint, kannst du sie jederzeit wählen, auch wenn du saisonale Themes ausschaltest.
+
+Bei eingeschalteten saisonalen Themes wechselt Marinara Mari jedes Jahr automatisch nach der Ortszeit deines Geräts.
+
+| Mari | Beginn | Ende |
+| --- | --- | --- |
+| **Wilde Waschbär-Professor-Mari** | 30. Oktober um 0 Uhr | 1. November um 12 Uhr |
+| **Party-Professor-Mari** | 29. Dezember um 0 Uhr | 1. Januar um 4 Uhr |
+| **Verkaterte Professor Mari** | 1. Januar um 4 Uhr | 4. Januar um 0 Uhr |
+
+Wählst du während eines Ereignisses eine andere Mari, bleibt sie bis zum Ende dieses Ereignisses. Wechselst du etwa von **Party-Professor-Mari** weg, kann **Verkaterte Professor Mari** trotzdem um 4 Uhr übernehmen. Deine übliche Mari kehrt nach Halloween und erneut am 4. Januar zurück.
+
+Um deine übliche Mari zu behalten und die Dekorationen auszulassen, schalte **Saisonale Themes** unter **Einstellungen → Darstellung** ein.
 
 ### Skills
 

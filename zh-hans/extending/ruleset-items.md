@@ -102,6 +102,9 @@
 - `native`：默认为 `true`。设为 `false` 时，在使用该规则集的游戏中关闭 Game Mode 自带的无类型物品（见**什么会读取物品**）。Game Master 仍可自创物品，用规则集的词汇书写。
 - `freeform`：玩家手动输入的物品会成为什么。`"plain"`(默认) 将它保留为没有规则的物品，与现在一样。`"refuse"` 只允许规则集的物品。
 - `lootTables`(Capability API 1.63)：可选，最多 24 个。打赢的战斗中的生物，以及 Game Master 的 `[loot:]` 会掉落什么（见下文“战利品”）。
+- `gathering`(Capability API 1.870)：可选，最多 40 项。世界地图上的采集点使用哪个战利品表（见下文“采集与配方”）。
+- `recipes`(Capability API 1.870)：可选，最多 64 项。队伍可以在营地或工坊制作什么（见下文“采集与配方”）。
+- `supplies`(Capability API 1.873)：可选，最多 12 项。队伍在野外携带和消耗的补给：食物和水、照明、帐篷、载具的维护用品（见下文“补给”）。
 
 ## 一件物品
 
@@ -486,6 +489,71 @@ Engine 自行计算每件物品的效果，因此画面发送的内容永远决�
 - 生物图鉴中的生物用 `loot` 指定它携带的表（见[生物](ruleset-combat.md#creatures-a-bestiary-a-fight-reads)）。打赢的规则集战斗会为每个被击败的生物掷其表；Engine 不按你的规则结算的战斗没有图鉴生物，因此什么也不掉落。
 - 掉落的东西像添加一样进入共享视图，先问玩家的背包，没有人能携带的东西会被留下。Game Master 收到的战后摘要会说明掉落了什么、已经放进背包，冒险日志也会记录，并显示通知。
 - Game Master 在故事中用 `[loot: table="grave_goods" who="Ada"]` 掷表（`who=` 指定某个角色的背包），与其物品栏标签一样以回合开始时为基准，因此重新生成的回复只掉落一次。每件掉落的物品都按添加来答复，它的指令会列出你的表。
+
+## 采集与配方
+
+Game Mode 的世界地图计划加入采集点（草药、矿石、木材、废料和钓鱼点），并让队伍在野外营地或城镇工坊制作物品，无需每次行动都请求模型。这是另行规划的工作：Capability API 1.870 在 `items` 块中添加了未来会读取的 `gathering` 和 `recipes` 声明，让使用规则集的游戏可以在那里使用自定义物品。在世界地图开始读取它们之前，只会在导入时检查，其他地方不会使用：
+
+```json
+"gathering": [
+  { "table": "grave_herbs", "habitats": ["swamp", "forest"], "kinds": ["herb"] },
+  { "table": "grave_goods", "habitats": ["ruins", "underground"] }
+],
+"recipes": [
+  {
+    "id": "tonic",
+    "label": "Brew a warming tonic",
+    "station": "camp",
+    "inputs": [{ "item": "kit/bitter-root", "count": 2 }],
+    "output": { "item": "kit/warming-tonic" },
+    "minutes": 30
+  }
+]
+```
+
+- 每条采集声明指定一个 `lootTables` 表，用 `habitats` 指定适用地形（世界地图的地形名称：`grassland`、`forest`、`desert`、`snow`、`swamp`、`mountain`、`coast`、`ruins`、`underground`、`urban`，与生物的 `habitats` 使用相同名称），还可以用 `kinds` 指定采集点类型（`herb`、`ore`、`timber`、`salvage`、`fish`）。世界地图开始读取后，采集点会采用第一条匹配的声明并掷该表，权重、数量和骰子都按战利品规则运行；没有匹配声明的采集点会提供 Game Mode 自带的普通物品。
+- 配方包含 `id`、可选的 `label`、`station`（`camp` 或 `workshop`）、最多六项 `inputs` 和一项 `output`；每项都用 `<catalog>/<entry>` 指定规则集中的物品，并带有 `count`（默认 1）。还可以用 `minutes` 指定所需的游戏时间。
+- 采集或制作出的物品有什么效果，由物品自身的 `use` 决定（见“战斗外使用物品”）。吃下后让人生病的生根，以及用它煮出的暖身疗伤药剂，是两种物品：根的 `use` 造成伤害或施加状态，药剂的 `use` 则治疗。
+
+引擎会拒绝引用未声明表的采集声明、引用目录中不存在物品的配方，以及使用同一 id 的两个配方。目录借自其他规则集或保存在独立文件中时，导入阶段像检查初始装备一样，只检查物品所属的目录，因此制作配方的功能必须在修改背包前找到该物品。包含任一键的包需声明 Capability API 1.870。
+
+## 补给
+
+有些游戏需要队伍计算口粮、火把和饲料。Capability API 1.873 在 `items` 块中加入 `supplies`：队伍在野外消耗哪些物品、消耗速度，以及耗尽的后果。与采集和配方一样，它们面向另行规划的 Game Mode 世界地图。在世界地图开始读取前，只会在导入时检查，其他地方不会使用：
+
+```json
+"supplies": [
+  {
+    "id": "rations",
+    "label": "Food and water",
+    "items": ["kit/trail-ration", "kit/waterskin"],
+    "use": "day",
+    "harsh": { "habitats": ["desert"] },
+    "out": { "effects": ["no-recovery"], "puts": "exhausted", "after": 2 }
+  },
+  { "id": "tent", "items": ["kit/tent"], "use": "rest", "per": "party", "kept": true, "out": { "effects": ["half-rest"] } },
+  { "id": "light", "items": ["kit/torch"], "use": "dark", "per": "party", "every": 1, "out": { "effects": ["short-sight", "more-ambush"] } },
+  {
+    "id": "fodder",
+    "items": ["kit/fodder"],
+    "use": "distance",
+    "per": "vehicle",
+    "every": 10,
+    "vehicles": ["horse", "wagon"],
+    "out": { "effects": ["no-travel"] }
+  }
+]
+```
+
+- `items` 用 `<catalog>/<entry>` 列出最多八种物品；持有其中任一种都算持有补给，每件算一份。
+- `use` 指定消耗时机：`day`（队伍离开城镇或家园后度过的每一天，无论行走还是扎营）、`rest`（每次野外休息）、`dark`（在黑暗中每度过 `every` 小时，包括地牢、洞穴和夜路）或 `distance`（载具每行进 `every` 个地图格）。省略 `every` 时为 1，对 `day` 和 `rest` 无效。
+- `per` 指定按谁计算：`member`（默认，队伍每位成员）、`party` 或 `vehicle`（队伍乘坐的每辆载具）。载具补给按 `distance` 消耗，用 `vehicles` 指定适用交通工具，匹配名称中的完整单词（`horse`、`car`、`ship`）。
+- `count` 是每次消耗的数量，默认 1。
+- `harsh` 让补给在某些地形消耗更快：在 `habitats` 指定的世界地图地形中，按 `times` 倍消耗（默认 2）。比如沙漠中的食物和水。
+- `kept: true` 用于只需持有、不会消耗的补给，例如帐篷：野外 `rest` 需要持有 `count` 件，缺少时休息会触发 `out`。
+- `out` 指定补给不足的后果：`effects` 从引擎支持的固定效果中选择（`no-recovery`：野外休息不恢复任何数值；`half-rest`：只恢复一半；`short-sight`：队伍周围的可视范围缩小；`more-ambush`：更常遇到伏击；`no-travel`：无法使用载具），还可以在连续短缺 `after` 次使用（默认 0）后，通过 `puts` 施加人物卡声明的一种实时状态。重新获得补给会移除这些效果；状态则会持续到被休息等方式清除。
+
+配方可以制作补给：营地配方可把采集所得做成口粮，工坊配方可制作火把。引擎会拒绝目录中不存在的补给物品、人物卡未声明的状态、没有 `vehicles` 或不按 `distance` 消耗的载具补给、其他补给上的 `vehicles`、非休息补给上的 `kept`、没有任何作用的 `out`，以及使用同一 id 的两种补给。包含 `supplies` 的包需声明 Capability API 1.873。
 
 ## 金钱
 

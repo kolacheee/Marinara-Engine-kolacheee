@@ -464,7 +464,223 @@ Engine은 `GET /api/capability-packages/:id/documentation?guide=overview`로 색
 - **런타임 사본.** 사본에는 클라이언트 진입점을 제외한, 검증된 매니페스트 파일이 모두 들어 있습니다. 서버는 클라이언트 진입점을 불러오지 않으며, 브라우저는 `versions/`에서 받아 갑니다. 자산은 남겨 두므로, Quartermaster가 `icons/`를 읽듯이 서버는 자기 `server.mjs` 옆의 파일을 읽을 수 있습니다. 복사한 파일은 읽기 전용입니다.
 - **시작 시 정리.** 크래시나 강제 종료가 일어나면 사본 정리를 건너뜁니다. Engine은 시작할 때마다, 어떤 패키지도 활성화하기 전에 공유 `node_modules` 링크를 제외한 `capability-runtime-snapshots`의 모든 항목을 삭제합니다. 그중 어느 것도 새 프로세스가 쓰고 있을 수 없기 때문입니다. 먼저 읽기 전용 파일을 쓰기 가능하게 바꾸며(Windows에서 필요합니다), 링크는 절대 따라가지 않습니다. 저장소 쓰기 임대(writer lease)를 가진 프로세스만 이 단계에 도달하므로, 같은 데이터 폴더로 시작한 두 번째 Engine은 저장소를 열 때 멈추고 실행 중인 Engine의 사본을 절대 삭제하지 않습니다.
 - **보관 버전.** `versions/<id>`는 현재 버전과, 새 서버 런타임이 시작에 실패할 때 롤백으로 복원하는 `previousVersion`을 보관합니다. 그보다 오래된 버전과, 업데이트에 실패해 롤백된 새 버전은 활성화나 업데이트가 성공한 뒤와 시작할 때 삭제됩니다. 업데이트가 다시 시작을 기다리는 패키지(`restart-required`)나 런타임이 아직 시작되지 않은 패키지(`readiness: "pending"`)는 시작될 때까지 모든 버전을 보관합니다.
-- **절대 삭제하지 않는 것:** 패키지 데이터(`DATA_DIR/long-term-memory` 같은 폴더와 `storage` 안의 패키지 테이블), 채팅, 설정, `installed.json`, 업데이트 결정, `.install-*` 폴더, 레지스트리에 없는 ID의 `versions/` 폴더. 제거할 때도 여전히 패키지 코드만 지우고 데이터는 유지합니다.
+- **절대 삭제하지 않는 것:** 패키지 데이터(`DATA_DIR/package-data/<id>`와 `DATA_DIR/long-term-memory` 같은 폴더와 `storage` 안의 패키지 테이블), 채팅, 설정, `installed.json`, 업데이트 결정, `.install-*` 폴더, 레지스트리에 없는 ID의 `versions/` 폴더. 제거할 때도 여전히 패키지 코드만 지우고 데이터는 유지합니다.
+
+### Capability API 1.866: 패키지 파일과 웹 라우트
+
+패키지의 서버 부분은 `activate(context)`를 받습니다. 멤버 세 개가 Engine 자체 서버와 데이터 폴더를 패키지에 제공합니다. `context.app`은 Fastify 인스턴스, `context.dataDir`은 데이터 폴더 경로이며, `context.api.registerPrivilegedRoutes(plugin, { prefix })`는 Fastify 플러그인을 받습니다. 이들은 계속 동작하며 기존 패키지도 계속 사용할 수 있습니다. 하지만 패키지를 네이티브 앱에 없는 Node와 Fastify에 종속시키므로(#10605), 새 코드는 웹 표준 값만 받고 반환하는 두 멤버를 사용합니다.
+
+- `api.files`: 패키지 자체 폴더인 `DATA_DIR/package-data/<package id>`입니다.
+- `api.registerRoutes(routes, { prefix })`: 표준 `Request`와 `Response`를 사용하는 라우트입니다.
+
+둘 다 소프트 인터페이스입니다. `typeof api.registerRoutes === "function"`과 `api.files`를 확인하고, 이것 없이는 패키지가 동작할 수 없을 때만 1.866을 선언하세요. Engine은 패키지가 번들로 포함한 Engine 유틸리티를 위해 계속 `process.env.DATA_DIR`을 설정합니다.
+
+```js
+export async function activate({ api }) {
+  // Before the package reads or writes its files.
+  await api.files.adoptLegacyFolder("my-package-data");
+  await api.registerRoutes(
+    [
+      {
+        method: "GET",
+        path: "/clips/:name",
+        handler: (request, { params }) =>
+          api.files.serve(`clips/${params.name}`, request, { contentType: "video/mp4" }),
+      },
+      {
+        method: "POST",
+        path: "/notes",
+        bodyLimit: 1024 * 1024,
+        handler: async (request) => {
+          const note = await request.json();
+          await api.files.write(`notes/${note.id}.json`, JSON.stringify(note));
+          return Response.json({ ok: true });
+        },
+      },
+    ],
+    { prefix: "/api/my-package" },
+  );
+}
+```
+
+#### 패키지 파일
+
+`api.files`에는 `storage` 권한이 필요합니다. 경로는 패키지 폴더를 기준으로 하며 폴더 사이에 `/`를 사용합니다.
+
+| 메서드 | 하는 일 |
+| --- | --- |
+| `read(path)` | 파일의 바이트를 `Uint8Array`로 반환하며, 파일이 없으면 `null`입니다. |
+| `readText(path)` | 파일을 UTF-8 텍스트로 반환하며, 없으면 `null`입니다. |
+| `write(path, data)` | 파일 전체를 문자열이나 `Uint8Array`로 한 번에 교체하므로 읽는 쪽은 이전 내용이나 새 내용 중 하나만 보게 됩니다. 폴더도 만듭니다. |
+| `append(path, data)` | 파일 끝에 추가하며 필요하면 파일을 만듭니다. `write`와 달리 읽는 쪽에서 추가 내용의 일부만 볼 수 있으므로 로그에 사용하세요. |
+| `move(from, to)` | 패키지 폴더 안에서 파일이나 폴더의 이름을 바꿉니다. |
+| `remove(path)` | 파일이나 폴더 전체를 삭제합니다. 삭제할 것이 없으면 `false`를 반환합니다. |
+| `list(prefix)` | 경로가 `prefix`로 시작하는 모든 파일(생략하면 모든 파일)을 경로순으로 정렬해 반환합니다. 각 항목에는 `path`, `kind`, `size`, `lastModified`(`File.lastModified`와 같은 밀리초 단위)가 있습니다. |
+| `stat(path)` | 파일이나 폴더 하나에 대해 같은 필드를 반환하며, 없으면 `null`입니다. |
+| `serve(path, request, options)` | 바이트 범위, `HEAD`, `304` 응답을 지원하며 파일을 보내는 `Response`입니다. 파일이 없으면 `404`입니다. `options.contentType`의 기본값은 `application/octet-stream`이며 `options.cacheControl`은 `private, max-age=0`입니다. 응답은 스크립트를 금지하므로 저장된 파일을 따로 열어도 Engine 페이지로 실행할 수 없습니다. |
+
+절대 경로, 비어 있거나 `.` 또는 `..`인 부분이 있는 경로, `\` 또는 `:`가 포함된 경로, Engine이 자체 기록을 보관하는 `.marinara/`로 시작하는 경로(대소문자 무관)에는 메서드가 예외를 던집니다. 링크를 통과하는 경로에도 예외를 던지며 목록에서는 링크를 건너뜁니다. 백업은 `package-data`를 복사하며, 패키지를 제거해도 폴더는 유지됩니다.
+
+#### 이전 폴더에서 파일 옮기기
+
+`api.files.adoptLegacyFolder(folder, { into })`는 패키지가 1.866 이전에 파일을 보관하던 폴더를 자체 폴더로 한 번 복사합니다. `folder`는 `long-term-memory`처럼 데이터 폴더 기준의 상대 경로입니다. `into`는 패키지 폴더 안의 폴더이며, 생략하면 최상위입니다.
+
+1. 매니페스트의 `legacyDataFolders`에 폴더를 나열하세요(최대 8개 항목, 이름은 `/`로 연결). 하나라도 나열한 매니페스트는 Capability API 1.866을 선언합니다.
+2. 패키지가 파일을 읽거나 쓰기 전에 `activate()`에서 `adoptLegacyFolder`를 호출하고, 패키지의 읽기와 쓰기를 `api.files`로 전환하세요.
+
+호출은 `{ status, files, bytes, skipped }`를 반환합니다.
+
+- `copied`는 Engine이 복사를 마쳤다는 뜻입니다. 복사한 각 파일의 날짜를 유지하고 크기와 SHA-256을 원본과 비교해 확인했습니다. `files`와 `bytes`는 복사한 것만 셉니다.
+- `nothing-to-copy`는 이전 폴더가 없다는 뜻입니다.
+- `already-done`은 이전 호출이 완료되었다는 뜻입니다. Engine은 결과를 패키지 폴더에 보관합니다.
+
+이전 파일을 삭제하기 전에 `skipped`를 확인하세요. 링크를 포함하여 Engine이 제외한 경로가 나열됩니다. Engine은 이전 폴더를 그대로 둡니다.
+
+보통 `into`는 Engine의 기록을 제외하면 비어 있어야 합니다. 패키지가 이미 폴더를 복사한 설치에서 프로필을 가져왔다면 다음 호출은 빠진 로컬 파일을 추가합니다. 대상에 이미 있는 파일과 다른 설치가 남긴 변경되지 않은 사본은 건너뜁니다. 복사한 파일이 0개여도 둘 다 `skipped`에 나타납니다. 이후 호출도 같은 목록을 반환합니다.
+
+읽기나 검사가 실패하면 호출이 예외를 던집니다. 원인을 해결한 뒤 다시 시도하세요. Engine은 복원한 파일을 유지하고 빠진 파일을 다시 시도합니다. `\` 또는 `:`가 들어 있는 이름이나 최상위 `.marinara` 폴더처럼 `api.files`가 사용할 수 없는 경로는 거부합니다. 마지막 충돌을 피하려면 `into`에 하위 폴더를 고르세요.
+
+다음 조건을 모두 충족할 때만 패키지가 폴더를 가져올 수 있습니다.
+
+- 매니페스트의 `legacyDataFolders`에 폴더가 나열되어 있습니다.
+- Engine 데이터 폴더 자체나 그 안 또는 그 상위 폴더가 아닙니다. 단, Engine이 해당 패키지가 파일을 보관하던 곳으로 기록한 경우는 예외입니다. Long-Term Memory의 `long-term-memory`, Conversation Calls의 `conversation-call-character-videos`, Quartermaster의 `gallery/quartermaster`, Slurp의 `gallery/slurp2-media`가 해당합니다. 패키지는 보관하던 폴더 안의 폴더도 가져올 수 있습니다.
+- `capability-package-data` 아래라면 패키지 자신의 `capability-package-data/<package id>` 폴더입니다.
+- 다른 설치된 패키지가 그 폴더나 그 안 또는 그 상위 폴더를 나열하지 않습니다.
+
+이 검사는 Windows와 macOS처럼 대소문자를 구분하지 않으므로 `Gallery/quartermaster`를 `gallery/quartermaster`로 간주합니다.
+
+패키지 서버는 신뢰할 수 있는 코드로 실행되므로 이 규칙은 실수를 잡기 위한 것입니다. 샌드박스는 아닙니다.
+
+#### 웹 라우트
+
+`api.registerRoutes(routes, { prefix })`에는 `routes` 권한과 `/api/<package id>` 또는 그 하위 경로인 접두사가 필요합니다. `registerPrivilegedRoutes`와 같은 코드로 등록하므로 로그인과 관리자 시크릿 검사, CSRF 검사, 본문 제한, 오류 응답, `runInternalRoute` 호출, 재시작 규칙이 같습니다. 1.869부터 미디어 라우트는 대신 Engine 자체 미디어 파일의 접근 권한을 따릅니다([Capability API 1.869](#capability-api-1869-media-routes) 참고). 정리 함수의 프로미스를 반환하며, Engine도 패키지가 멈출 때 이 함수를 호출합니다. 각 라우트는 객체입니다.
+
+| 필드 | 의미 |
+| --- | --- |
+| `method` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` 중 하나입니다. `GET` 라우트는 `HEAD`에도 응답합니다. |
+| `path` | 접두사 아래의 경로이며 `:name` 매개변수를 사용합니다. |
+| `bodyLimit` | 요청 본문의 최대 바이트 수입니다. 생략하면 Engine 자체 제한을 씁니다. |
+| `handler(request, { params })` | `Request`와 경로 매개변수를 받고 `Response` 또는 그 프로미스를 반환합니다. 응답을 보내기 전에 클라이언트가 연결을 끊으면 요청의 `signal`이 중단됩니다. |
+
+요청 본문은 Engine 자체 라우트가 받는 형식입니다. JSON(JSON 텍스트로 전달하므로 `request.json()`과 `request.text()`가 동작합니다), 일반 텍스트, 또는 스트림으로 들어오며 본문 제한을 받는 멀티파트 폼 데이터(`request.formData()`)입니다. 1.868 이전에는 다른 콘텐츠 타입에 대해 핸들러 실행 전에 Engine의 `415` 응답을 보냅니다([Capability API 1.868](#capability-api-1868-fastify-routes-on-web-routes) 참고). JSON 응답은 Engine 자체 응답처럼 압축됩니다. 다른 본문은 스트리밍되므로 `ReadableStream`에서 큰 파일을 보낼 수 있습니다. 핸들러가 예외를 던지면 Engine의 오류 응답을 보냅니다.
+
+### Capability API 1.867: Engine의 그림과 비공개 파일
+
+일부 패키지는 Engine이 보관하는 그림(아바타, 갤러리 사진, Professor Mari의 스프라이트)을 읽거나, 채팅의 아바타 폴더에 그림을 저장해 페르소나 아바타로 쓰거나, 사용자 계정만 읽어야 하는 백업을 보관합니다. 1.867 이전에는 이를 위해 `node:fs`와 폴더 경로(`context.dataDir` 또는 앱 자체 폴더)가 필요했습니다. 두 가지 추가 기능이 이를 대체합니다.
+
+- `api.media`: Engine이 제공하는 URL로 읽는 Engine의 그림(읽기 전용)과 패키지가 채팅 아바타 폴더에 저장하는 그림입니다.
+- `api.files.write`와 `api.files.append`는 소유자만 읽을 수 있는 파일을 위해 `{ private: true }`를 받습니다.
+
+둘 다 소프트 인터페이스입니다. 사용 전에 `api.media`를 확인하고, 이것 없이는 패키지가 동작할 수 없을 때만 1.867을 선언하세요. 어느 쪽도 새 권한이 필요하지 않습니다.
+
+```js
+export async function activate({ api }) {
+  // Professor Mari's profile picture, which ships with the app.
+  const mari = await api.media.read("/sprites/mari/Mari_profile.png");
+  // A character's avatar, by the URL its card holds, when it is small enough to send.
+  const info = await api.media.stat(character.avatarPath);
+  const avatar = info && info.size <= 8 * 1024 * 1024 ? await api.media.read(character.avatarPath) : null;
+  // An outfit picture, kept in this chat's avatar folder, as the persona's avatar in every chat.
+  const avatarPath = await api.media.saveChatAvatar(chatId, portraitBytes);
+  await api.runtime.resources.updatePersona(personaId, { avatarPath });
+  // A checkpoint only the user's account can read.
+  await api.files.write("checkpoints/latest.json", JSON.stringify(checkpoint), { private: true });
+}
+```
+
+#### Engine의 그림 읽기
+
+`api.media.read(url)`은 카드, 채팅, 게시물이 이미 가진 URL을 받고 `{ bytes, mimeType, size, lastModified }`를 반환하며, 그곳에 그림이 없으면 `null`을 반환합니다. `bytes`는 `Uint8Array`, `mimeType`은 바이트가 나타내는 타입이며, `lastModified`는 `File.lastModified`처럼 밀리초 단위입니다. `api.media.stat(url)`은 `bytes` 없이 같은 내용을 반환하므로 읽기 전에 크기를 확인할 수 있습니다. `?v=2` 같은 쿼리는 무시됩니다.
+
+| URL | 그림 | 권한 |
+| --- | --- | --- |
+| `/api/avatars/file/<name>` | 캐릭터나 페르소나의 아바타 | 없음 |
+| `/api/avatars/npc/<chat id>/<name>` | 채팅의 아바타: 그 채팅에 있는 누군가의 초상화 또는 `saveChatAvatar`가 저장한 그림 | `chat-read` |
+| `/api/gallery/file/<chat id>/<name>` | 채팅 갤러리의 그림 | `chat-read` |
+| `/api/characters/<id>/gallery/file/<name>` | 캐릭터 갤러리의 그림 | 없음 |
+| `/api/characters/personas/<id>/gallery/file/<name>` | 페르소나 갤러리의 그림 | 없음 |
+| `/api/global-gallery/file/<name>` | Global Gallery의 그림 | 없음 |
+| `/sprites/<path>` | `/sprites/mari/Mari_profile.png`처럼 앱과 함께 배포되는 스프라이트 | 없음 |
+
+호출은 Engine 자체 파일 라우트와 같은 검사를 합니다. 링크를 따라간 뒤 파일은 데이터 폴더 안(번들 스프라이트는 앱 자체 폴더 안)에 있어야 하며, 바이트는 확장자와 일치하는 PNG, JPEG, WebP, GIF 또는 AVIF 그림이어야 합니다. 갤러리에 해당 항목이 없어도 갤러리 그림은 소유자 폴더 또는 갤러리의 공유 폴더에서 읽습니다. 완전한 `https://` 주소 등 다른 URL에는 `null`을 반환합니다. `chat-read`가 없으면 채팅 메시지 읽기와 마찬가지로 채팅 그림 읽기도 예외를 던집니다. 카드나 Global Gallery의 그림은 `api.runtime.resources`, `api.runtime.sprites`처럼 권한이 필요하지 않습니다.
+
+#### 그림을 채팅 아바타로 저장하기
+
+`api.media.saveChatAvatar(chatId, bytes)`는 채팅 아바타 폴더인 `DATA_DIR/avatars/npc/<chat id>`에 새 이름으로 그림을 저장하고 `/api/avatars/npc/<chat id>/<package id>_<32 hex digits>.png` 같은 URL을 반환합니다. 이 URL을 `api.runtime.resources.updatePersona`의 `avatarPath`로 전달하면 페르소나 아바타가 됩니다. 페르소나 자체를 바꾸므로 파일을 보관하는 채팅뿐 아니라 모든 채팅에 새 아바타가 표시됩니다. 그림은 PNG, JPEG, WebP, GIF 또는 AVIF여야 하며 확장자는 바이트에서 결정됩니다. 채팅 ID에 `/`, `\` 또는 `..`가 있으면 호출이 예외를 던집니다.
+
+Engine은 패키지가 제거할 때까지 이 그림을 보관합니다. `api.media.removeChatAvatar(url)`은 패키지가 저장한 그림을 삭제하며 이미 없으면 `false`를 반환합니다. 다른 그림에는 예외를 던지므로 패키지는 Engine의 초상화나 다른 패키지의 그림을 삭제할 수 없습니다. 두 호출 모두 `api.runtime.integrations.images.save`처럼 `storage` 권한이 필요합니다.
+
+#### 비공개 파일
+
+`api.files.write(path, data, { private: true })`와 `api.files.append(path, data, { private: true })`는 백업과 체크포인트를 위해 Marinara를 실행하는 계정만 읽고 쓸 수 있는 파일(모드 `0600`)을 남깁니다. `append`는 이미 있는 파일도 비공개로 만듭니다. 이런 모드가 없는 Windows에서는 데이터 폴더의 나머지 파일과 같은 접근 권한을 갖습니다.
+
+### Capability API 1.868: 웹 라우트에서 Fastify 라우트 기능 쓰기
+
+기존 방식인 `registerPrivilegedRoutes`로 추가한 라우트는 Fastify가 파싱한 본문과 쿼리를 읽고, Fastify가 JSON으로 보낼 객체를 반환하며, 백업 `.zip` 같은 본문을 위한 콘텐츠 타입 파서를 추가할 수 있습니다. 1.868부터 `api.registerRoutes`도 이 기능을 모두 지원하며, 목록 다음의 표는 Fastify 라우트의 나머지 기능을 대체하는 방법을 보여 줍니다.
+
+- 핸들러의 두 번째 인수에는 `query`와 `body`도 있습니다. `query`는 쿼리 문자열이며, Fastify의 `request.query`처럼 같은 이름이 여러 번 나오면 배열을 씁니다. `body`는 Fastify의 `request.body`처럼 파싱한 JSON 본문이나 `text/plain` 본문의 텍스트이며, 다른 본문에서는 `undefined`입니다. `Request`에도 여전히 본문이 있습니다.
+- 핸들러는 `Response` 대신 어떤 값이든 반환할 수 있습니다. Engine은 이를 상태 200의 JSON으로 보내며, `undefined`는 빈 200 응답으로 보냅니다. 다른 상태나 헤더가 필요하면 `Response`를 반환하세요.
+- `application/zip`이나 `application/octet-stream`처럼 Engine에 파서가 없는 타입의 본문은 `415` 응답 대신 읽지 않은 상태로 핸들러에 전달됩니다. `request.arrayBuffer()`로 읽거나 `request.body`에서 스트리밍하세요. 라우트의 `bodyLimit`이 적용됩니다. 이를 넘겨 읽으면 `413` 오류로 실패하며, 핸들러가 예외를 그대로 던지면 Engine이 이를 보냅니다. 기존 방식으로 추가한 라우트는 이런 본문에 계속 `415` 응답을 보냅니다.
+
+이것은 소프트 인터페이스가 아닙니다. 1.868 이전 Engine은 `query`나 `body`를 전달하지 않고, `Response` 외의 값을 반환하는 핸들러를 실패 처리하며, 다른 본문 타입을 거부합니다. 따라서 이에 의존하는 패키지는 1.868을 선언하거나 `api.runtime.capabilityApi`를 확인합니다.
+
+| Fastify 라우트 | `api.registerRoutes`용 라우트 |
+| --- | --- |
+| `request.body`, `request.query`, `request.params` | 두 번째 인수의 `body`, `query`, `params` |
+| `request.headers["x-name"]` | `request.headers.get("x-name")` |
+| 객체 반환 | 같은 방식으로 반환 |
+| `reply.code(404).send(body)` | `return Response.json(body, { status: 404 })` |
+| `reply.header(name, value)` | 핸들러가 반환하는 `Response`의 `headers` |
+| 라우트 옵션의 `{ bodyLimit }` | 라우트의 `bodyLimit` |
+| 라우트 본문을 위한 `addContentTypeParser` | 필요 없음: `Request`에서 본문 읽기 |
+
+```js
+await api.registerRoutes(
+  [
+    {
+      method: "POST",
+      path: "/battle",
+      handler: (_request, { body, query }) => startBattle(body.runId, query.timeZone),
+    },
+    {
+      method: "POST",
+      path: "/restore",
+      bodyLimit: 512 * 1024 * 1024,
+      handler: async (request) => {
+        const archive = new Uint8Array(await request.arrayBuffer());
+        if (archive.length === 0) return Response.json({ error: "Upload a backup archive." }, { status: 400 });
+        return Response.json(await startRestore(archive), { status: 202 });
+      },
+    },
+  ],
+  { prefix: "/api/my-package" },
+);
+```
+
+### Capability API 1.869: 미디어 라우트
+
+`api.registerRoutes`의 라우트에는 Marinara 로그인으로 로그인한 브라우저, 이 컴퓨터, 또는 관리자 시크릿이 필요합니다. 페이지는 API 호출에 관리자 시크릿을 보내지만 `<video>`, `<audio>`, `new Audio()`, `<img>`는 시크릿도, 기억된 관리자 접근에 필요한 CSRF 헤더도 보내지 않습니다. 관리자 시크릿만 입력한 기기나 로그인 없는 신뢰 네트워크에서는 이 라우트가 보내는 파일에 `403` 응답이 돌아오지만, Engine 자체 아바타, 갤러리 그림, 동영상은 불러올 수 있습니다.
+
+이런 파일을 보내는 `GET` 라우트에 `media: true`를 설정하세요. 그러면 `/api/avatars/file/<name>` 같은 Engine 자체 미디어 파일 라우트와 같은 접근 권한을 사용합니다. 앱을 열 수 있는 기기는 모두 파일을 불러올 수 있고, 앱을 열 수 없는 기기는 이전처럼 거부됩니다. 라우트에 대한 `HEAD` 요청에도 같은 접근 권한이 적용됩니다.
+
+```js
+await api.registerRoutes(
+  [
+    {
+      method: "GET",
+      path: "/clips/:name",
+      media: true,
+      handler: (request, { params }) => api.files.serve(`clips/${params.name}`, request, { contentType: "video/mp4" }),
+    },
+  ],
+  { prefix: "/api/my-package" },
+);
+```
+
+- 페이지가 불러올 파일을 보내는 라우트에만 사용하세요. 기기에서 연 어떤 페이지든 불러올 수 있으므로 라우트는 아무것도 변경하지 않아야 합니다.
+- 다른 메서드의 라우트에 `media: true`를 지정하면 `registerRoutes`가 예외를 던집니다.
+- 같은 Engine 실행 중 패키지가 `registerPrivilegedRoutes`로 처음 등록한 경로는 Engine을 재시작할 때까지 관리자 검사를 유지합니다. Fastify가 라우트의 첫 등록 때 설정된 훅을 유지하기 때문입니다.
+- 소프트 인터페이스입니다. 1.869 이전 Engine은 `media`를 무시하고 관리자 검사를 유지하므로, 패키지의 다른 라우트가 동작하는 곳에서만 파일을 불러올 수 있습니다.
 
 <a id="compatibility-migration"></a>
 

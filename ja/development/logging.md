@@ -55,7 +55,7 @@ const db = await startup.phase("storage.open", () => getDB());
 
 ## ストレージ処理の所要時間
 
-`db/file-backed-store.ts`は、チャットのファイルをメモリーに読み込むたびに、またシャードを保存するたびに1行を記録します(`logStorageStep`)。
+ファイルネイティブストアは、チャットのファイルをメモリーに読み込むたびに、またシャードを保存するたびに1行を記録します(`db/file-table-store.ts`の`logStorageStep`)。
 
 - `event: "storage.load"`には、チャットIDを表す`key`、`elapsedMs`、`rows`(他のチャットのファイルに誤って保存されていた行も含む)、`bytes`(ストアが把握している、そのチャットのシャードファイルのディスク上のサイズ。サイズを読めないファイルは0として数える)が含まれます。読み込みと解析は同期的に行うため、その間は他のすべてのリクエストが待機します。500ミリ秒以上ならwarnで記録され、デフォルトの`LOG_LEVEL=warn`で表示されます。
 - `event: "storage.save"`には、`table/key`、`elapsedMs`、`chars`(シリアライズしたJSONの長さ)が含まれます。`STORAGE_SKIP_UNCHANGED_WRITES`がオンなら、内容が変わっていないシャードは書き直しませんが、ログ行は表示されます。デフォルトでオンの`STORAGE_YIELDING_SERIALIZE`が有効な間は、保存処理が分割単位の間で制御を戻すため、長い保存時間の大半は経過時間です。ただし、非常に大きな1行のシリアライズと完成したテキストの結合は、依然として他のリクエストをブロックします。16,000件のメッセージがあるチャットでは約100ミリ秒です。500ミリ秒以上ならinfoで記録されます。
@@ -71,7 +71,7 @@ const db = await startup.phase("storage.open", () => getDB());
 - **記録場所：**
   - 不明な500：`middleware/error-handler.ts`
   - エージェント失敗：`executeAgent`(非致命的なのでwarn)
-  - チャット生成失敗：`generate.routes.ts`のメインcatch
+  - チャット生成失敗：`services/generation/run-generation.ts`のメインcatch
   - 対応するプロバイダーは記録せずスローします。追加するとしてもGrok CLIやClaude (Subscription)のように、モデル名と生のエラーをdebugで出すだけです。Claude (Subscription)はSDKのエラー文を含む分かりやすいメッセージをスローするため、SDKエラーをさらに`cause`へ付けません。チャットのSSEエラーとエージェントのエラー文は原因のメッセージを追記するので、付けると同じ文が2回表示されます。
 - **キャンセルはinfoです。**ユーザーによる停止、タブの終了、シグナルの中断は想定内です。`lib/log-context.ts`の`failureLevel(err)`または`failureLevel(err, "warn")`を使います。`isCancellation(err)`がtrueなら`"info"`を返します。`TimeoutError`は本当の失敗で、キャンセル扱いしません。
 

@@ -193,9 +193,25 @@ As respostas rápidas ficam desativadas até você ligar **Quick answers in Sear
 
 Você pode fechar a janela dela enquanto ela trabalha. Uma linha fina na borda inferior da barra superior oscila enquanto ela trabalha, fica verde quando ela termina, dourada enquanto uma aprovação espera e vermelha se a última execução falhou. Enquanto a janela dela está fechada, uma pílula na barra superior mostra **Working** (trabalhando), **Needs you** (precisa de você), **Done** (pronto) ou **Failed** (falhou). Clique na pílula para voltar ao chat dela.
 
-### Aparência
+### Escolha a aparência e o jeito de falar da Mari
 
-Em **Search and Professor Mari settings → Appearance** (configurações da busca e da Professor Mari → aparência), escolha um visual, como **Basic**, **Prof. Mari loves Dottore** ou **Safari Prof. Mari**. Ele aparece no chat dela, na busca, na tela inicial e na barra superior. Alguns visuais são desbloqueados depois de tempo suficiente de jogo, e um visual bloqueado mostra quantas horas você já jogou até agora.
+Abra **Search and Professor Mari settings → Professor Mari** (configurações da busca e da Professor Mari → Professor Mari) e escolha um card. **In use** (em uso) marca sua escolha. Experimente **Office Mari** para respostas curtas e diretas. O visual muda no chat dela, na busca, na tela inicial e na barra superior. A voz muda a partir do próximo pedido. Uma mensagem que você já colocou na fila mantém a voz escolhida quando foi enviada.
+
+Todas as Maris têm as mesmas ferramentas e permissões. Quando ela ler um guia, selecione um link em **Sources** (fontes) abaixo da resposta para abrir a seção usada.
+
+**Golden Chad Mari** fica disponível após 100 horas de jogo. **Feral Raccoon Mari** fica disponível o ano todo. **Party Mari** aparece pela primeira vez em 29 de dezembro de 2026, e **After-Party Mari**, em 1º de janeiro de 2027 às 4h no horário local. Depois que uma Mari de data comemorativa aparece, você pode escolhê-la a qualquer momento, mesmo que desative os temas sazonais.
+
+Com os temas sazonais ativados, Marinara troca a Mari automaticamente a cada ano, usando o horário local do dispositivo.
+
+| Mari | Início | Fim |
+| --- | --- | --- |
+| **Feral Raccoon Mari** | 30 de outubro à meia-noite | 1º de novembro ao meio-dia |
+| **Party Mari** | 29 de dezembro à meia-noite | 1º de janeiro às 4h |
+| **After-Party Mari** | 1º de janeiro às 4h | 4 de janeiro à meia-noite |
+
+Se você escolher outra Mari durante um evento, ela fica até o fim desse evento. Por exemplo, trocar a **Party Mari** ainda permite que a **After-Party Mari** assuma às 4h. Sua Mari habitual volta após o Halloween e novamente em 4 de janeiro.
+
+Para manter sua Mari habitual e dispensar a decoração, ative **Disable seasonal Engine themes** (temas sazonais) em **Settings → Appearance** (Configurações → Aparência).
 
 ### Skills
 

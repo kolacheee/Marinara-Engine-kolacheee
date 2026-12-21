@@ -193,9 +193,25 @@ Professor Mariとの長いチャットは、最新のメッセージから開き
 
 Professor Mariの作業中にウィンドウを閉じても構いません。上部バーの下端に沿った細い線は、作業中は揺らぎ、作業が終わると緑、承認を待っているあいだは金色、直前の実行が失敗したときは赤になります。ウィンドウを閉じているあいだは、上部バーのピル型の表示に**Working**、**Needs you**、**Done**、**Failed**のいずれかが表示されます。ピルをクリックすると、Professor Mariのチャットに戻ります。
 
-### Appearance
+### Mariの見た目と話し方を選ぶ
 
-**Search and Professor Mari settings → Appearance**(SearchとProfessor Mariの設定 → 外見)で、**Basic**、**Prof. Mari loves Dottore**、**Safari Prof. Mari**などの見た目を選びます。選んだ見た目は、Professor Mariのチャット、Search、ホーム、上部バーに反映されます。一部の見た目は十分な時間遊ぶと解除され、ロックされた見た目には、これまでに遊んだ時間が表示されます。
+**Search and Professor Mari settings → Professor Mari**(SearchとProfessor Mariの設定 → Professor Mari)を開き、カードを選んでください。選択中のカードには**In use**(使用中)が付きます。短く率直な返信には、**Office Mari**を試してください。見た目はProfessor Mariのチャット、Search、ホーム、上部バーで変わります。話し方は次のリクエストから変わります。すでにキューに入れたメッセージでは、送信時に選んでいた話し方が使われます。
+
+どのMariも同じツールと権限を持っています。ガイドを読んだときは、回答の下にある**Sources**(出典)のリンクを選ぶと、参照したセクションを開けます。
+
+**Golden Chad Mari**は100時間遊ぶと選べるようになります。**Feral Raccoon Mari**は一年中選べます。**Party Mari**は2026年12月29日、**After-Party Mari**は現地時間の2027年1月1日午前4時に初めて登場します。季節のMariは、一度登場すれば、季節のテーマをオフにしてもいつでも選べます。
+
+季節のテーマがオンの場合、Marinaraはデバイスの現地時間に従って、毎年Mariを自動で切り替えます。
+
+| Mari | 開始 | 終了 |
+| --- | --- | --- |
+| **Feral Raccoon Mari** | 10月30日午前0時 | 11月1日正午 |
+| **Party Mari** | 12月29日午前0時 | 1月1日午前4時 |
+| **After-Party Mari** | 1月1日午前4時 | 1月4日午前0時 |
+
+イベント中に別のMariを選ぶと、そのイベントが終わるまで選んだMariのままになります。たとえば、**Party Mari**から切り替えても、午前4時には**After-Party Mari**に交代します。ハロウィンの終了後と1月4日には、いつものMariに戻ります。
+
+いつものMariを使い続け、飾り付けも表示しないようにするには、**Settings → Appearance**(設定 → 外観)の**Disable seasonal Engine themes**(季節のEngineテーマを無効にする)をオンにしてください。
 
 ### Skills
 

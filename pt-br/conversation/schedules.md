@@ -161,13 +161,25 @@ Cada dia, de segunda a domingo, tem a sua própria linha. Um dia vazio mostra **
 
 Use o ícone de lixeira para remover uma atividade. Para refazer um dia, digite uma dica em **Guide Monday** (ou no dia que você quer) e clique em **Regenerate Monday**.
 
-Durante uma atividade **Offline**, o personagem nunca envia mensagem primeiro. Durante uma atividade **Busy**, ele espera três vezes mais que o normal.
+Durante uma atividade **Offline**, o personagem nunca envia mensagem primeiro e deixa suas mensagens sem resposta. Durante uma atividade **Busy**, ele espera três vezes mais que o normal.
 
 Quando nenhuma atividade cobre o horário atual, o personagem fica **Online** com a atividade `free`, e o **Gerenciador de agendas** mostra **Livre**.
 
 ### Mova uma agenda entre personagens
 
 Clique em **Export schedule** para baixar o rascunho como um arquivo JSON (atividades semanais, resumo, loquacidade, momentos de check-in e tempos). No editor de outro personagem, clique em **Import schedule** para carregá-lo. O Marinara confere o arquivo e move a agenda para a semana atual. Nada é salvo até você clicar em **Save schedule**.
+
+## Receber uma resposta quando um personagem está offline
+
+Quando um personagem está **Offline**, sua mensagem fica sem resposta. Um cartão abaixo dela informa quem está offline, o que está fazendo e quando a agenda prevê a volta, por exemplo "Mira está offline" com "dormindo · volta por volta das 7:00" abaixo. Ele fica até chegar uma resposta, mesmo depois de recarregar o chat.
+
+Clique em **Obter resposta agora** para que o personagem responda mesmo assim. Ele responde como se tivesse conferido o celular.
+
+Com as mensagens autônomas ativadas, o cartão acrescenta "vai responder quando voltar": o personagem responde sozinho quando a agenda prevê a volta. Com as mensagens autônomas desativadas, ninguém responde até você clicar em **Obter resposta agora** ou enviar outra mensagem depois da volta.
+
+Quando um personagem está **Busy** ou **Away**, o mesmo cartão diz que ele vai responder quando voltar, e **Obter resposta agora** encerra a espera. Escolher um personagem no seletor **Trigger Response** funciona da mesma forma: ele responde na hora, mesmo **Offline**.
+
+Um personagem dentro de uma cena em andamento não pode responder, nem com **Obter resposta agora**.
 
 ## Defina um status com /status
 

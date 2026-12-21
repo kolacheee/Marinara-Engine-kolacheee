@@ -47,14 +47,14 @@ Deine Auswahl wird sofort gespeichert, und neue Bilder verwenden sie.
 
 Ein mitgeliefertes Profil kannst du direkt bearbeiten, oder du nutzt **Clone** (Klonen), um das Original zu behalten und dir ein eigenes zu bauen.
 
-1. Wähl in der Liste **Profile** das Profil, das deiner Vorstellung am nächsten kommt.
-2. Klick auf **Klonen**. Marinara erstellt eine nach dem Original benannte Kopie mit dem Zusatz „Custom“, wählt sie zum Bearbeiten aus und macht sie sofort zu deinem app-weiten Standardstil.
+1. Wähl in der Liste **Profile** das Profil, das deiner Vorstellung am nächsten kommt. Die Auswahl öffnet das Profil nur zum Bearbeiten; dein Standard bleibt gleich.
+2. Klick auf **Klonen**. Marinara erstellt eine nach dem Original benannte Kopie mit dem Zusatz „Custom“, wählt sie zum Bearbeiten aus. Dein Standardstil bleibt gleich.
 3. Ändere das Feld **Name** in etwas, das du wiedererkennst.
 4. Wähl eine **Prompt grammar** (Prompt-Grammatik, siehe nächster Abschnitt).
 5. Beschreibe unter **Style text** (Stiltext) den gewünschten Look in einfachen Worten. Schreibt eine KI den Bild-Prompt, wie beim Illustrator, bei Selfies und in Noodle, richtet sie sich nach deinem Stiltext, statt ihn zu kopieren. Andere Bilder, etwa Avatare, bekommen den Stiltext unter Umständen unverändert angehängt.
 6. Ergänze **Positive tags** (einzuschließende Wörter) und **Negative tags** (zu vermeidende Wörter).
 7. Öffne den Tab **Tags pro Bild**, um für jede Bildart zusätzliche Tags zu hinterlegen (Avatar, Porträt, Selfie, Hintergrund, Illustration, Sprite).
-8. Dein Klon ist seit Schritt 2 der app-weite Standard. Willst du diese Rolle wieder an ein anderes Profil abgeben, wähl es unter **Profile** und klick auf **Als Standard festlegen**.
+8. Um deinen Klon zum app-weiten Standard zu machen, klick auf **Als Standard festlegen**. Ein Chat oder Bildmodell mit eigenem Stilprofil verwendet dieses weiter.
 
 Zwei Schaltflächen helfen bei der Verwaltung:
 

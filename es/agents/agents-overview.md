@@ -56,6 +56,8 @@ Cada agente se ejecuta en un punto alrededor de tu respuesta, llamado su **pipel
 | **Parallel** | Al mismo tiempo que la respuesta. No puede cambiar la respuesta. | Reacciones del público en vivo |
 | **Post-Processing** | Después de la respuesta. Puede leer la respuesta, y los agentes de reescritura pueden editarla. | La mayoría de los trackers, limpieza de prosa, imágenes |
 
+Cuando reintentas un agente en una respuesta anterior, el motor retrocede desde las [variables del chat](../prompts/macros.md#chat-variables) guardadas usando los cambios registrados con cada respuesta. Una edición manual en Chat Settings puede seguir apareciendo en el reintento porque no tiene historial de respuestas.
+
 ## Saber si un agente se ejecutó
 
 - Los trackers escriben en el HUD y en los paneles de tracker. Si la hora, la ubicación, el estado de ánimo o las estadísticas cambiaron, un tracker se ejecutó.

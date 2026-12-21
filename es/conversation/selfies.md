@@ -77,6 +77,8 @@ Si no funcionó: si la imagen se genera pero no se puede publicar, se queda en l
 
 Un personaje decide por su cuenta cuándo enviar una selfie. Tú no escribes nada. Marinara genera la imagen y la publica, y las respuestas posteriores ven una nota corta de lo que mostraba.
 
+Si el chat tiene [agentes personalizados](../agents/custom-agents.md) que se ejecutan antes de la respuesta y le agregan texto (**Pre-Generation** con **Context Injection**), el modelo que escribe la descripción de la imagen lee lo que escribieron para esa respuesta. Así, un agente que sigue dónde está el personaje y qué lleva puesto o sostiene también influye en la imagen. La descripción del propio selfie tiene prioridad cuando ambas discrepan. Un selfie que pides manualmente no lee estas notas.
+
 En un chat grupal con **Intercambios entre personajes** activado (**Ajustes del chat → Mensajes autónomos**), un personaje también puede tomarse una selfie junto con otros personajes del chat. Sus nombres aparecen en la etiqueta y la imagen los muestra a todos. Con **Intercambios entre personajes** desactivado, o para un nombre que no corresponde a ningún personaje de este chat, la selfie solo muestra al personaje que la envió, igual que cuando un personaje pide una "selfie grupal con todos"; esa expresión sigue refiriéndose a todo el chat cuando la pides a mano.
 
 Si no funcionó: cuando veas el texto literal `[selfie...]` en un mensaje, comprueba que el chat está en Conversation Mode, que **Commands** y **Selfies** están activados, que **Selfies generados** está activado y que **Selfie model** o tu modelo predeterminado de Imágenes está definido. Si la generación empieza pero falla, lee el error sobre la conexión de imágenes.

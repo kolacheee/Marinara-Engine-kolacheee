@@ -42,6 +42,7 @@
 | **Accent color**(强调色) | 用于按钮、激活状态的图标、聚焦边框、高亮和描边。默认是 **Marinara Gradient**(Marinara 渐变)，一种粉、橙、青三色混合的渐变。 |
 | **Accent pulse**(强调色脉动) | 让强调色柔和地明暗交替，或在渐变的几种颜色之间循环。桌面端默认开启，手机上默认关闭。 |
 | **RGB mode**(RGB 模式) | 让强调色在彩虹色里循环。已保存的 **Accent color** 保持不变。默认关闭。 |
+| **Tint menus with the accent color**(用强调色为菜单着色) | 默认关闭。为所有菜单、列表和弹出窗口叠加一层半透明的强调色，手机上也一样。它会跟随 **Accent pulse** 和 **RGB mode**；两者都关闭且强调色是渐变色时，使用渐变的主色。 |
 
 **Accent color** 可以填纯色，也可以填渐变，也就是两种或多种颜色之间的平滑过渡。点击 **Reset to default**(重置为默认值) 就会回到默认值。应用背景跟随 Dark 或 Light 模式，自定义主题也可以设置自己的背景。**Accent pulse** 和 **RGB mode** 同一时间只能开一个。
 

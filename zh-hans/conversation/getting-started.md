@@ -37,7 +37,7 @@ Conversation 聊天不会以角色的开场白（**First message**(首条消息)
 
 命令是角色自己决定执行的动作。你不需要输入它们。设置完成后，打开 **Chat settings → Agents → Commands**。总开关 **Commands** 管控所有命令组：它关闭时，任何命令组都不会生效。
 
-每个命令组都有自己的开关。除 **Videos**(视频) 需要你自己打开外，其他开关默认都是开启的。属于可选智能体的命令组，只有你在 **Library → Agents** 中安装该智能体后才会显示。
+每个命令组都有自己的开关。除 **Videos**(视频) 和 **Gallery Pictures**(图库图片) 需要你自己打开外，其他开关默认都是开启的。属于可选智能体的命令组，只有你在 **Library → Agents** 中安装该智能体后才会显示。
 
 | 命令组 | 角色可以做什么 | 需要的智能体 |
 | --- | --- | --- |
@@ -48,6 +48,7 @@ Conversation 聊天不会以角色的开场白（**First message**(首条消息)
 | **Influence**(影响) | 影响一个已连接的聊天。 | 无 |
 | **Notes**(笔记) | 为已连接的聊天保存长期笔记。 | 无 |
 | **Reactions**(表情回应) | 用 emoji 角标回应消息。 | 无 |
+| **Gallery Pictures** | 从自己的 Gallery 发送图片。 | 不需要 |
 | **Selfies**(自拍) | 请求生成一张自拍。 | Illustrator |
 | **Videos**(视频) | 发送短视频消息。 | Illustrator |
 | **Music**(音乐) | 通过当前的音乐播放器播放歌曲。 | Music DJ |
@@ -62,6 +63,8 @@ Conversation 聊天不会以角色的开场白（**First message**(首条消息)
 | 其他游戏，以游戏名命名 | 开始或接受该游戏。 | 对应游戏，例如 Blackjack 或 Wordle |
 
 **Influence** 和 **Notes** 的说明见[把 Conversation 聊天连接到 Roleplay 或 Game](../chats/connected-chats.md)。表格最后一列写的是需要从 **Library → Agents** 安装的智能体。
+
+**Gallery Pictures** 会通过图片描述向每个角色展示其 Gallery 中最新的最多 20 张图片，角色会在合适时挑选一张。没有描述的图片，以及标记为 emoji 或贴纸的图片，不会提供给角色。添加描述的方法见[描述图片](../characters/galleries.md#describe-pictures)。
 
 ## 你的在线状态
 

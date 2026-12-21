@@ -203,9 +203,25 @@ Professor Mari와의 긴 채팅은 최신 메시지부터 열립니다. 위로 �
 
 Professor Mari가 작업하는 동안 창을 닫아도 됩니다. 상단 바 아래쪽 가장자리의 얇은 선은 작업하는 동안 일렁이고, 작업을 마치면 초록색, 승인을 기다리는 동안 금색, 마지막 실행이 실패하면 빨간색으로 바뀝니다. 창이 닫혀 있는 동안에는 상단 바의 알약 모양 표시에 **Working**(작업 중), **Needs you**(확인 필요), **Done**(완료), **Failed**(실패) 중 하나가 표시됩니다. 이 표시를 클릭하면 Professor Mari의 채팅으로 돌아갑니다.
 
-### 모양
+### Mari의 모습과 말투 고르기
 
-**Search and Professor Mari settings → Appearance**(검색 및 Professor Mari 설정 → 모양)에서 **Basic**, **Prof. Mari loves Dottore**, **Safari Prof. Mari** 같은 모습을 고르세요. 고른 모습은 Professor Mari의 채팅, Search, 홈, 상단 바에 표시됩니다. 일부 모습은 플레이 시간이 충분히 쌓이면 열리며, 잠긴 모습에는 지금까지 플레이한 시간이 표시됩니다.
+**Search and Professor Mari settings → Professor Mari**(검색 및 Professor Mari 설정 → Professor Mari)를 열고 카드를 고르세요. 선택한 카드에는 **In use**(사용 중)가 표시됩니다. 짧고 직접적인 답변을 원하면 **Office Mari**를 써 보세요. 모습은 채팅, Search, 홈, 상단 바에서 바뀝니다. 말투는 다음 요청부터 바뀝니다. 이미 대기열에 넣은 메시지는 보낼 때 선택한 말투를 유지합니다.
+
+모든 Mari의 도구와 권한은 같습니다. 가이드를 읽고 답했다면 답변 아래 **Sources**(문서에서)의 링크를 선택해 참고한 섹션을 열 수 있습니다.
+
+**Golden Chad Mari**(황금 Mari 교수님)는 플레이 시간 100시간 후에 사용할 수 있습니다. **Feral Raccoon Mari**(야생 너구리 Professor Mari)는 일 년 내내 사용할 수 있습니다. **Party Mari**는 2026년 12월 29일에, **After-Party Mari**는 현지 시간 2027년 1월 1일 오전 4시에 처음 등장합니다. 축제 Mari가 한 번 등장하면 계절 테마를 꺼도 언제든 선택할 수 있습니다.
+
+계절 테마가 켜져 있으면 Marinara가 기기의 현지 시간을 기준으로 매년 Mari를 자동으로 바꿉니다.
+
+| Mari | 시작 | 종료 |
+| --- | --- | --- |
+| **Feral Raccoon Mari** | 10월 30일 자정 | 11월 1일 정오 |
+| **Party Mari** | 12월 29일 자정 | 1월 1일 오전 4시 |
+| **After-Party Mari** | 1월 1일 오전 4시 | 1월 4일 자정 |
+
+이벤트 중 다른 Mari를 고르면 그 이벤트가 끝날 때까지 유지됩니다. 예를 들어 **Party Mari** 대신 다른 Mari를 골라도 오전 4시에는 **After-Party Mari**로 바뀝니다. 할로윈이 끝난 뒤와 1월 4일에는 평소 Mari로 돌아옵니다.
+
+평소 Mari를 유지하고 장식을 표시하지 않으려면 **Settings → Appearance**(설정 → 모양)에서 **Disable seasonal Engine themes**(계절 테마)를 켜세요.
 
 ### 스킬
 

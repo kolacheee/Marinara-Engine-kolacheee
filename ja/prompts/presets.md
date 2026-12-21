@@ -132,7 +132,7 @@ Chat Summary、Memory Recall、エージェントのデータなど、SillyTaver
 プロンプトを組み立てる場所が**プロンプトの順序**です。セクションは上から下へ順に組み立てられます。
 
 1. **セクションを追加**をクリックします。
-2. **Prompt Block**かマーカーを選びます。
+2. **Prompt Block**、マーカー、またはエージェントのセクションを選びます。一覧は挿入する内容で分類され、検索欄では名前や説明で探せます。**In preset**(プリセット内)は、すでにプリセットにあるものを示します。
 
 **Prompt Block**は自分で書くテキストです。システム指示、口調のルールなど、毎回のプロンプトに入れたいものなら何でも書けます。マーカーは、それ自体の文章を持ちません。プロンプトを送るときに、Marinaraがチャットの最新の内容で埋めます。
 
@@ -143,6 +143,7 @@ Chat Summary、Memory Recall、エージェントのデータなど、SillyTaver
 | **Chat History** | チャットのメッセージ。 |
 | **最近の履歴** | **チャット履歴**から取り出す最新メッセージ。[Recent Historyで履歴を分割](#split-the-history-with-recent-history)を参照。 |
 | **Chat Summary** | まとめたチャットの要約。 |
+| **Older Summaries**(古い要約) | **Semantic retrieval**(セマンティック検索)が返信のために呼び出す古い要約です。**Chat Summary**から取り出します。[Older Summariesで呼び出した要約を移動する](#move-recalled-summaries-with-older-summaries)を参照してください。 |
 | **Dialogue Examples** | キャラクターの会話例。 |
 | **Lorebook Marker (All)** | 有効なロアブックのエントリーすべて。 |
 | **Lorebook Marker (Before)** | 前に入れる設定のロアブックのエントリー。 |
@@ -232,6 +233,8 @@ Gameチャットには、さらに設定があります。**Story style**(物語
 
 配置を自分で決めるには、プリセットに**Memory Recall**マーカーを追加してください。**Chat History**(チャット履歴)の下にドラッグするか、**Position**(位置)を**Depth (from end of chat)**(深さ(チャットの末尾から))にして履歴の中に入れます。物語の前に記憶を読むほうが返信が記憶に沿いやすいため、デフォルトでは履歴の前のままです。
 
+**Semantic retrieval**(セマンティック検索)が呼び出す要約も同じように変わります。**Older Summaries**(古い要約)マーカーで履歴の下に移せます。[Older Summariesで呼び出した要約を移動する](#move-recalled-summaries-with-older-summaries)を参照してください。
+
 ## Recent Historyで履歴を分割
 
 **最近の履歴**は最新メッセージをその位置へ、**チャット履歴**は古いメッセージを送ります。両マーカー間のセクションは古い履歴と新しい履歴の間に入ります。場所や登場人物など変わる情報に使い、変わらない情報は**チャット履歴**より上に置きます。
@@ -249,6 +252,30 @@ Gameチャットには、さらに設定があります。**Story style**(物語
 - **チャット履歴**がなければ全履歴を送ります。その上の**最近の履歴**や2つ目のマーカーは何も送りません。各場合に警告します。
 - **XML**では古い履歴は`<chat_history>`、新しい履歴は`<recent_history>`、最新発言は`<last_message>`で囲みます。
 - 古いMarinaraは**最近の履歴**を認識せず、インポートを拒否する場合があります。
+
+## Older Summariesで呼び出した要約を移動する
+
+**Semantic retrieval**(セマンティック検索)がオンの長いRoleplayチャットでは、返信に最新の要約と、今の状況に合う古い要約が渡されます。このマーカーがない場合、**Chat Summary**が両方を保持します。マーカーを置くと、**Chat Summary**には最近の要約が残り、**Older Summaries**がその位置から呼び出した要約を送ります。[セマンティック検索](../agents/memory.md#semantic-retrieval)を参照してください。
+
+次の順序にすると、それぞれに専用の場所を設けられます。
+
+1. **Chat Summary**: 最近の要約。その続きとなるメッセージの直前に置きます。
+2. **Chat History**: 古いメッセージ。
+3. **Older Summaries**: 物語が今振り返っている内容。
+4. ロアブックのマーカーや、内容が変わるほかのセクション。
+5. **Recent History**: 最新のメッセージ。
+
+呼び出される要約は、メッセージごとに変わることがあります。**Chat History**の下に置けば、履歴がプロンプトキャッシュに入るのを妨げなくなります。
+
+追加するには、**Add Section**(セクションを追加)、**Older Summaries**の順にクリックしてください。**Recent History**の直前に配置されます。**Recent History**がない場合は**Chat Summary**の直後に入り、下へドラッグできます。
+
+- 最近の要約と呼び出す要約の数は、チャットの**Chat Summary**パネルにある**Semantic retrieval**のスライダーで決まります。
+- **Semantic retrieval**がオフの場合や埋め込みのソースがない場合は、すべての要約が**Chat Summary**に残り、マーカーは何も送りません。
+- マーカーを非表示にすると、呼び出した要約は**Chat Summary**に戻ります。
+- Advanced Memoryがオンの場合、要約はAdvanced Memory自身が配置するため、マーカーは何も送りません。
+- プリセット内で最初の**Older Summaries**だけが使われます。
+- **Peek Prompt**(プロンプトを確認)では、**Exact Text Model Request**(テキストモデルへの実際のリクエスト)のバッジの下に、各要約の配置先が表示されます。**Live Preview**(ライブプレビュー)は何も呼び出さないため、そこではすべての要約が**Chat Summary**にあります。
+- 古いMarinaraは**Older Summaries**に対応しておらず、インポート時にこのマーカーを含むプリセットを拒否することがあります。
 
 ## 判定ブロックとプロンプトキャッシュ
 

@@ -85,6 +85,20 @@ Pakiety kafelków zawierają paletę i każdy kafelek (każdy rodzaj gruntu, osa
 
 Pakiet potrzebuje tylko tych kafelków, które zmienia, a wszystko, czego nie zawiera, jest rysowane w zwykły sposób. Pakiet, który podaje kafelek nierysowany przez aplikację Marinara Engine, zachowuje resztę i informuje, co pominął.
 
+### Wybierz ikony ekwipunku
+
+Pakiety ikon zmieniają obrazy w trybie Game Mode. Przedmioty i zasady pozostają takie same.
+
+1. Otwórz **Agenci → Icon packs** i kliknij **Import an icon pack**.
+2. Wybierz plik JSON pakietu planszy z `"environment": "icons"`. Sprawdź obrazy, wersję i liczbę ikon w podglądzie.
+3. Kliknij **Import pack**. Pakiet pojawi się na liście.
+4. Wybierz pakiet w **Default for all campaigns**. **Automatic** wybiera pierwszy pakiet według nazwy.
+5. Żeby zmienić jedną grę, otwórz w niej **Ustawienia czatu → Icon packs**. Wybierz pakiet, **Use default** lub **No icon pack**.
+
+Kliknij nazwę pakietu w **Agenci → Icon packs**, żeby ponownie zobaczyć podgląd, wyeksportować go przez **Eksportuj** lub usunąć wszystkie jego wersje przez **Usuń**.
+
+Przedmiot bez pasującego obrazu pokazuje pierwszą literę swojej nazwy. Jeśli widzisz **Missing pack**, zaimportuj pakiet ponownie albo wybierz inny. Jeśli wersja już istnieje z innymi obrazami, nadaj nowemu plikowi wyższy numer wersji.
+
 ### Miasto
 
 Gdy drużyna jest w osadzie, wybierz ją na mapie świata i kliknij **Wejdź**, żeby zobaczyć miasto. Jego układ wynika ze świata: ulice i plac, miejsca, które ma w nim świat albo opowieść (podpisane na budynkach), ratusz w większej miejscowości, warsztaty rzemiosł, z których miejscowość słynie, oraz domy. Mieszkańcy są tam, gdzie o tej godzinie powinni być: w pracy za dnia, na placu o zmierzchu, w domu nocą.

@@ -81,25 +81,26 @@ API Fastify, stockage natif sur fichiers et intégrations de fournisseurs. Ce pa
 Structure actuelle de premier niveau :
 
 - `app.ts`, `index.ts` : fabrique de l'application, amorçage, service des fichiers statiques, hydratation du stockage fichier et seeders.
-- `routes` : de nombreux fichiers de routes. La plupart sont de simples API CRUD, mais `generate.routes.ts` et `game.routes.ts` sont de gros fichiers d'orchestration. Un dossier `routes/generate/` regroupe les morceaux extraits jusqu'ici du chemin de génération, dont la chaîne de sortie des tokens (`generation-stream-output.ts`), les tours d'appels d'outils (`tool-rounds.ts`), l'analyse des commandes de réponse et le nettoyage du texte, ainsi que l'enregistrement de la réponse (`save-generated-reply.ts`).
+- `routes` : de nombreux fichiers de routes. La plupart sont de simples API CRUD, mais `game.routes.ts` est un gros fichier d'orchestration. `generate.routes.ts` enregistre les routes de génération, et `services/generation/run-generation.ts` exécute chaque génération. Un dossier `routes/generate/` regroupe les morceaux extraits jusqu'ici du chemin de génération, dont la chaîne de sortie des tokens (`generation-stream-output.ts`), les tours d'appels d'outils (`tool-rounds.ts`), l'analyse des commandes de réponse et le nettoyage du texte, ainsi que l'enregistrement de la réponse (`save-generated-reply.ts`).
 - `services/storage` : couche de façade du stockage pour les chats, les personnages, les prompts, les lorebooks, les réglages, les assets, les thèmes et l'état du jeu.
 - `services/llm` : registre des fournisseurs, contrat de base des fournisseurs, fournisseurs compatibles OpenAI, passerelle vers le sidecar local.
 - `services/prompt` : assemblage partagé du prompt pour la génération hors Game Mode.
 - `services/conversation` : emplois du temps, messages autonomes, awareness, profils de conversation, traitement des commandes de conversation.
 - `services/game` : prompts du GM, dés, combat, machine à états, prompts d'équipe, cartes, météo, temps, sessions, points de contrôle, réputation, assets.
-- `services/sidecar` : exécution locale, gestion des modèles, analyse de scène, post-traitement de scène.
+- `services/sidecar` : gestion des modèles, analyse de scène, post-traitement de scène.
+- `platform/local-models` : environnement d'exécution local, avec les téléchargements de modèles, les installations de l'environnement, les processus des modèles et les threads de travail.
 - `services/agents` : exécution des agents et routage des connaissances.
 - Fondations de fonctionnalités : `services/import`, `services/lorebook`, `services/image`, `services/haptic`, `services/tools`, `services/regex`, `services/professor-mari`, `services/mari-db`, `services/turn-games`, `services/spotify`, `services/video`, `services/generation`, `services/chat-summary`, `services/achievements`, `services/prompt-overrides`, `services/setup`, `services/noodle`, `services/memory-recall`, `services/avatars` (stockage et génération des modèles d'avatars, et classificateur d'émotions des agents d'avatars), `speech-to-text.service.ts` et `discord-webhook.ts`.
 - `bin/mari.ts` : l'outil en ligne de commande `mari` (la seule entrée `bin` du paquet), qui communique avec un serveur local en cours d'exécution.
 - `assets/` : les données fournies avec le serveur, comme les arrière-plans par défaut, les ressources de jeu par défaut, les packs de plateaux, les tuiles de la carte du monde, les compétences de Professor Mari, le plugin Claude Code, les fichiers de verrouillage des dépendances d'exécution et le script d'exécution des extensions personnelles.
 - `db/schema` : définitions des tables fichier pour les données stockées sous `DATA_DIR/storage`.
 - `db/file-schema.ts`, `db/file-query.ts` : métadonnées des tables natives et expressions de requête.
-- `db/file-backed-store.ts` : store de tables en mémoire, frontière transactionnelle, reprise après crash et persistance par instantanés JSON. Voir [Stockage natif sur fichiers (développeurs)](file-storage.md).
+- `db/file-backed-store.ts` : ouvre le stockage natif sur fichiers et déclare `STORAGE_VERSION`. `db/file-table-store.ts` est le store de tables en mémoire et la frontière transactionnelle, et `platform/file-table-disk.ts` assure la reprise après crash et la persistance par instantanés JSON. Voir [Stockage natif sur fichiers (développeurs)](file-storage.md).
 
 Recoupements notables aujourd'hui :
 
 - Les routes importent directement le stockage, le LLM, le prompt, le lorebook, les services de jeu, le sidecar et les services de fonctionnalités.
-- `generate.routes.ts` sert le chemin de génération principal de Conversation et de Roleplay, ainsi que le pipeline des agents.
+- `services/generation/run-generation.ts` exécute le chemin de génération principal de Conversation et de Roleplay, ainsi que le pipeline des agents pour `generate.routes.ts`.
 - `game.routes.ts` orchestre Game Mode et va aussi piocher dans le LLM, le sidecar, le lorebook, l'image, le stockage et le comportement du webhook Discord.
 - L'analyse de scène vit dans les services sidecar, mais Game Mode peut l'exécuter soit via le sidecar, soit via une connexion LLM sélectionnée.
 
@@ -119,7 +120,7 @@ Voici les fondations globales :
     le serveur classe selon la bibliothèque de la fiche. Les packages lisent `player` sur les enregistrements de chat (Capability API 1.844).
 - Connexions et fournisseurs : routes de connexion, stockage, constantes de fournisseurs partagées et `services/llm`.
 - Presets de prompt, lorebooks, regex, outils personnalisés : fondations partagées de création et d'insertion dans le prompt.
-- Transport de la génération : `packages/client/src/hooks/use-generate.ts`, `packages/server/src/routes/generate.routes.ts` et le registre des fournisseurs.
+- Transport de la génération : `packages/client/src/hooks/use-generate.ts`, `packages/server/src/routes/generate.routes.ts`, `packages/server/src/services/generation/run-generation.ts` et le registre des fournisseurs.
 - TTS, traduction, galerie, thèmes, réglages, imports, sauvegardes.
 
 ### Mode Conversation
@@ -168,7 +169,7 @@ Ces fichiers risquent le plus de ralentir les travaux à venir, parce qu'ils mé
 
 | Fichier | Section | Préoccupation |
 | --- | --- | --- |
-| `packages/server/src/routes/generate.routes.ts` | génération partagée et agents | Route, streaming, prompt, agents, stockage et effets de bord cohabitent dans un seul fichier. |
+| `packages/server/src/services/generation/run-generation.ts` | génération partagée et agents | Streaming, prompt, agents, stockage et effets de bord cohabitent dans une seule fonction. |
 | `packages/server/src/routes/game.routes.ts` | `MODE-GAME` | Handlers d'API, flux du GM, analyse de scène, assets, combat et persistance sont couplés. |
 | `packages/client/src/components/game/GameSurface.tsx` | `MODE-GAME` | Rendu, orchestration de l'état, assets, logs, narration, combat et effets sont couplés. |
 | `packages/client/src/features/chat-settings/ChatSettingsDrawer.tsx` | réglages de chat mélangés | L'extraction des sections est en cours dans `features/chat-settings/sections`, mais le panneau latéral reste gros. |
@@ -295,7 +296,7 @@ Ces passes de nettoyage sont de bons points de départ : elles réduisent le cou
 4. Découper `GameNarration.tsx` en analyse et formatage des commandes, plus des composants d'affichage.
 5. Découper `game.routes.ts` par groupe de handlers.
    - Groupes candidats : configuration et session, génération du tour, dés et compétences et événements en temps limité, journal et inventaire, carte et voyage et météo, combat, assets et analyse de scène.
-6. Découper `generate.routes.ts` en transport de la génération, traitement du pipeline des agents, routes de réessai, et helpers de commande et de post-traitement. L'issue #7573 a commencé ce travail : la chaîne de sortie des tokens, les tours d'appels d'outils, les commandes de réponse, le nettoyage du texte de réponse, les informations de génération du message enregistré, l'ancre de commande masquée et l'enregistrement de la réponse vivent désormais dans `routes/generate/`, chacun avec sa propre régression.
+6. Découper `services/generation/run-generation.ts` en traitement du pipeline des agents et helpers de commande et de post-traitement. L'issue #7573 a commencé ce travail : la chaîne de sortie des tokens, les tours d'appels d'outils, les commandes de réponse, le nettoyage du texte de réponse, les informations de génération du message enregistré, l'ancre de commande masquée et l'enregistrement de la réponse vivent désormais dans `routes/generate/`, chacun avec sa propre régression.
 7. Découper `ChatMetadata` en contrats de métadonnées propres à chaque mode.
 8. Sortir les visuels partagés Roleplay et Game Mode de `components/chat` avant que Game Mode n'importe encore plus d'éléments internes du chat.
 

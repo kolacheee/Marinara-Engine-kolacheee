@@ -144,7 +144,7 @@ Conversation 模式会自动往提示词里插入好几个内容块。这些宏�
 
 `{{gameStoryboardKeyframeCount}}` 会提供给 Game Mode 的 GM(游戏主持人) 提示词，内置的 **Storyboard Game Prompt** 也在其中。它表示叙事上的目标数量，不是硬性要求必须写这么多段。一个回合里如果没有那么多值得入镜的画面，分镜规划仍然会返回更少的镜头。
 
-`{{agent::TYPE}}` 宏插入的是智能体保存下来的输出。智能体是在后台干活的帮手，比如负责填写场景追踪器。最省事的添加方式是在 **Preset Editor** 里操作：点击 **Add section**(添加小节)，展开 **Agent sections**(智能体分区) 分组，选一个智能体。Marinara 会创建一个已经带好对应 `{{agent::TYPE}}` 标签的小节。这个宏在最后才解析，所以智能体产出的文字没办法再往提示词里塞新的宏。
+`{{agent::TYPE}}` 宏插入的是智能体保存下来的输出。智能体是在后台干活的帮手，比如负责填写场景追踪器。最省事的添加方式是在 **Preset Editor** 里操作：点击 **Add section**(添加小节)，在 **Agent sections**(智能体分区) 下选一个智能体。Marinara 会创建一个已经带好对应 `{{agent::TYPE}}` 标签的小节。这个宏在最后才解析，所以智能体产出的文字没办法再往提示词里塞新的宏。
 
 在智能体的 **提示词模板** 中，`{{agent::TYPE}}` 插入聊天中已启用追踪器的保存状态：`world-state`、`character-tracker`、`persona-stats`、`quest`、`custom-tracker`、`inventory-tracker` 或 `beholder`。内容与该追踪器区段加入预设的文字相同，但 Markdown 预设会省略要求旁白不要重复描述状态的那一行。正常回复时，智能体看到的是回复前的状态。在某条消息上重新运行后处理智能体时，看到的是该消息保存的状态。
 
@@ -267,6 +267,8 @@ Outlet 宏可以用在预设提示词小节和 Conversation 聊天的提示词�
 ### 聊天变量
 
 创建变量不一定要使用 `{{setvar}}`。在 **聊天设置** 面板的 **聊天变量** 部分，你可以直接输入名字和值，再把这个名字用在任何支持宏的地方，包括你自己的消息。添加 `char1`，把值设为 `Mary`，再输入 `{{char1}} walks in.`，AI 读到的就是“Mary walks in.”
+
+在智能体提示词中，`{{getvar::difficulty}}` 读取聊天变量 `difficulty`。用 `{{#if var:difficulty == "hard"}}` 检查它的值。智能体通过 `{{setvar}}` 做的改动只保留在该提示词内。
 
 聊天变量的规则：
 

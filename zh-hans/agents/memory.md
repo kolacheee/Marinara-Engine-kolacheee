@@ -148,8 +148,8 @@ Memory Recall 只会找回提示词里已放不下的消息。整个聊天都能
 
 ### 显示选项
 
-- **Summary headers & present range**：在回复提示词中为每个条目标上消息范围、时间段和标题，例如 `Messages #40–#55 · Day 3 — The harbor`，并说明提示词完整发送了哪些消息。默认关闭。它适用于所有 Roleplay 聊天，除非在某个聊天中修改。之后，**Save as default** 会将该聊天的选择设为默认值，**Reset** 则恢复默认值。
-
+- **Summary headers & present range**：在回复提示词中为每个条目标上消息范围、时间段和标题，例如 `Messages #40–#55 · Day 3 — The harbor`，并说明提示词完整发送了哪些消息。这一行放在最新消息之前的 `<context>` 块中，与追踪器数据放在一起，因为它随每条消息变化。默认关闭。它适用于所有 Roleplay 聊天，除非在某个聊天中修改。之后，**Save as default** 会将该聊天的选择设为默认值，**Reset** 则恢复默认值。
+- **Private notes**(私人备注)：让摘要保留只有部分角色知道的事实。默认关闭，**Save as default** 和 **Reset** 的用法同上。见[私人备注](#private-notes)。
 - **Hide summarised messages**：一旦有摘要覆盖了原始消息，就把它们隐藏。默认关闭。
 - **Recent message tail**：即使开启了隐藏，也保留这么多条最新消息可见。默认 10。从 0 起的任何整数都可以。设成 0 会隐藏整批被摘要的消息。数值越大，提示词越长，费用也越高。
 - **Collapse hidden messages**：改变被隐藏的消息在聊天记录里的样子。
@@ -160,6 +160,20 @@ Memory Recall 只会找回提示词里已放不下的消息。整个聊天都能
 
 开启 **Drop Old Messages in Steps** 后（Chat Settings → Advanced Parameters），尾部会从摘要覆盖的最新消息往前计数，而不是从最新消息开始。这样，被摘要的消息只在保存新摘要的回合才离开提示词，两次摘要之间聊天历史的开头保持不变，提示词缓存可以继续复用。见[分批移除旧消息](../prompts/generation-parameters.md#drop-old-messages-in-steps)。
 
+### 私人备注
+
+有些事实只有部分角色知道：秘密、只有说谎者知道的谎言，或其他角色错过的场景。开启 **Private notes** 后，摘要模型可以把这些事实作为私人备注加入条目，每条备注都指明知情角色。备注使用角色名字；与聊天中任何角色都不匹配的名字会被丢弃，没有任何已知名字的备注也会一并丢弃。
+
+在回复提示词中，每个角色只能看到点名自己的备注，位于共享摘要文本之后，每组角色各占一块，例如 `[Known only to Kaito: Kaito took the key from the desk.]`。在合并回复的群聊中，一起回答的角色共用一个提示词：每块只出现一次，并标明对应角色，模型会被告知谁知道这些内容，而不是仅向这些角色展示。备注按角色名字分配，因此同名角色会共享备注。接收聊天摘要的智能体、Advanced Memory 和摘要的嵌入都不会看到私人备注。编辑回复提示词的智能体则会读取完整提示词，包括备注。
+
+开启 **Private notes** 时，**Summary Prompt** 卡片会出现 **Private notes** 选项卡。其中的提示词告诉摘要模型哪些内容属于私人信息，以及如何撰写备注。内置提示词要求用第三人称记录事实，并在能体现说话方式时附上一句角色实际说过的短句，以便以后模仿其语气。选择 **Edit** 可直接修改提示词，例如让每个角色保留第一人称回忆；只有一个角色的聊天也能这样用。**Reset to default** 会恢复内置提示词。应用会在提示词后添加回复格式，因此编辑不会破坏备注的读取方式。这个提示词适用于所有聊天，但不会加入 Long-term memory 的导入提示词。
+
+展开条目即可阅读备注。在 **Edit** 中可以修改备注文本、选择知情角色、用 **Add private note**(添加私人备注) 添加备注，或删除备注。条目可以只有备注而没有摘要文本。
+
+合并条目时，只会缩短摘要文本。备注原样保留，每条都标明来源条目，例如 `Messages #12–#20 — The harbor`。备注合计超过 50 条的条目无法合并；需要先删除一些备注。
+
+关闭 **Private notes** 会停止生成新备注。已保存的备注仍留在条目中，也仍会发送给相应角色；要移除它们，在 **Edit** 中删除。开启 Advanced Memory 时，回复通过 Advanced Memory 获取摘要，而它只使用共享文本，因此私人备注不会发送给任何角色。
+
 ### 语义检索
 
 长聊天会积累许多摘要。开启 **Semantic retrieval**(语义检索) 后，回复会保留最新摘要，只召回与当前情况匹配的旧摘要，而不会全部发送。它需要嵌入来源，与 Memory Recall 使用同一个来源（见[设置嵌入来源](#set-the-embedding-source-optional)）。开启 Advanced Memory 时，由 Advanced Memory 负责摘要召回，不使用这个设置。
@@ -168,10 +182,35 @@ Memory Recall 只会找回提示词里已放不下的消息。整个聊天都能
 - **Older summaries** 设置一次回复最多可召回多少份旧摘要。
 - **Relevance threshold** 会排除匹配度太低的召回摘要。
 
+回复会在预设的 **Chat Summary** 区域收到两类摘要，召回的摘要在前。要把召回摘要放到其他位置，例如聊天历史之后，在预设中添加 **Older Summaries** 标记。见[用 Older Summaries 移动召回摘要](../prompts/presets.md#move-recalled-summaries-with-older-summaries)。
+
 为了将摘要与聊天内容比较，Marinara 会把每份摘要转换为向量（嵌入），并随聊天保存。开启 Semantic retrieval 期间，每份摘要保存或编辑后不久都会生成向量，无论是手写、Automatic Summary 生成，还是补处理或合并生成。滑块下方的 Chat Summary 会显示已有向量的摘要数量，例如 `12/15 summaries vectorized`，以及生成向量的嵌入模型：
 
 - **Vectorize N missing** 立即生成缺失的向量。在已有摘要的聊天中开启 Semantic retrieval 后可以使用。
 - **Re-vectorize all**(全部重新向量化) 重新生成所有向量。更换嵌入模型后使用。
+
+### 查看回复使用了哪些摘要
+
+**Chat Settings** 中的 **Active Context** 会在 **Chat Summary** 下列出最新回复使用的摘要，就像列出世界书条目一样。计数行显示摘要数量及其大致 Token 数。顶部列表中的 **Chat Summary** 可以打开 Chat Summary 面板。
+
+- **RECALLED**：Semantic retrieval 召回的旧摘要，附有匹配分数，例如 `Vector 0.312`。
+- **RECENT**：最新摘要之一，Semantic retrieval 始终保留它们。
+- **ALWAYS**：因为 Semantic retrieval 关闭，或虽已开启但无法选择（例如没有嵌入来源）而发送的摘要。
+
+召回摘要在前，近期摘要在后。每行显示覆盖的消息，例如 `#12–#40`，并为私人备注对应的每组角色显示一行 `Known only to …`。选择一行即可阅读文本和备注。**Open** 会在 Chat Summary 面板中打开该条目。
+
+旧版 Marinara 写出的回复没有这种记录。在下一条回复之前，Active Context 会显示每次回复都会收到的摘要，并将列表标为估算；召回摘要会在那次回复后出现。开启 Advanced Memory 时，Active Context 只显示一行说明，而不列出条目，因为每次回复收到什么由 Advanced Memory 决定。
+
+### 消息发生变化时
+
+每个摘要条目都会记录其覆盖消息的文本。编辑这些消息之一、切换到另一个备选回复或删除消息时，条目会显示 **Messages changed**(消息已更改)。隐藏或显示消息不算变化。在加入这项功能之前写出的条目，会在 Chat Summary 首次检查时开始跟踪，因此此前的编辑不会显示。
+
+有标记的条目提供两个按钮，选择之前不会发生任何变化：
+
+- **Re-summarize**(重新生成摘要)：使用当前 **Summary Prompt** 和上下文来源，根据条目覆盖的消息（包括它隐藏的消息）重新撰写条目。你手动对 AI 隐藏的消息仍会排除，条目也不再覆盖它。条目在列表中的位置、开关状态以及它隐藏的消息都会保留。如果手动编辑过条目，Chat Summary 会先询问，因为这些编辑会被替换。对于开始跟踪前写出的条目也会询问，因为无法判断是否编辑过。开启 **Private notes** 时，新备注会替换旧备注；关闭时，条目保留原备注。覆盖超过 500 条消息的条目无法重新生成摘要。
+- **Keep as is**(保持原样)：保留文本并清除标记，直到消息再次变化。
+
+合并有标记的条目后，合并条目也会带有标记。开启 Advanced Memory 时，条目不会被标记：Advanced Memory 会自行更新摘要。
 
 ### 删除消息
 
@@ -179,7 +218,7 @@ Memory Recall 只会找回提示词里已放不下的消息。整个聊天都能
 
 - 一个条目覆盖的消息全部被删除时，该条目也会一起删除。
 - 删除聊天末尾的消息时，凡是覆盖其中任一消息的条目也会删除，就像 **从此处创建分支** 会排除这些条目一样。在 **最近** 下用 **编写** 手写的条目不覆盖任何消息，因此会保留。
-- 一个条目覆盖的消息只有部分被删除、其余仍保留时，条目保持原样。
+- 一个条目覆盖的消息只有部分被删除、其余仍保留时，条目保持原样，并显示 **Messages changed**。见[消息发生变化时](#when-messages-change)。
 
 被删除条目隐藏的剩余消息会重新显示，就像手动删除该条目时一样。从 **回收站** 选项卡恢复消息不会恢复它们的条目。
 

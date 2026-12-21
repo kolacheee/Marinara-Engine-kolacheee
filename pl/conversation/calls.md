@@ -90,6 +90,20 @@ Jeśli mikrofon jest wyciszony przez dłuższy czas, zobaczysz komunikat "You ar
 
 Jeśli opuścisz czat Conversation podczas rozmowy, ekran zmniejsza się do pływającego okienka z nazwą czatu, upływającym czasem i przyciskiem **End call**. Kliknij okienko, aby wrócić. Rozmowa trwa dalej, gdy przeglądasz aplikację.
 
+Odtwarzanie w tle i poniższe ustawienia mikrofonu wymagają Calls 1.6.0 lub nowszej wersji.
+
+Marinara próbuje odtwarzać wypowiadane odpowiedzi, gdy jesteś w innej karcie. Jeśli przeglądarka wstrzyma odtwarzanie, wróć do karty rozmowy i kliknij lub stuknij, żeby je wznowić.
+
+### Ustawienia mikrofonu
+
+Wybierz przycisk głośnika (**Character volume**). Te ustawienia znajdziesz w sekcji **Microphone**.
+
+- Włącz **Push to talk** i trzymaj przycisk mikrofonu lub klawisz skrótu podczas mówienia. Domyślny klawisz to **V**. Możesz wybrać inną literę.
+- Włącz **Pause mic during replies**, żeby mikrofon nie wychwytywał głosu postaci. **Resume after** ustawia czas oczekiwania przed ponownym nasłuchiwaniem, od 0 do 2 sekund. Domyślnie to 0,5 sekundy.
+- Przy lokalnym Whisper lub natywnym wejściu dostawcy włącz **Noise suppression**, żeby ograniczyć dźwięki tła. **End turn after silence** ustawia czas oczekiwania na dalszą wypowiedź, od 1 do 10 sekund. Domyślnie to 3 sekundy.
+
+Rozpoznawanie mowy w przeglądarce samo steruje czasem nasłuchiwania. Przy dyktowaniu systemowym używaj ustawień mikrofonu urządzenia.
+
 ### Soundboard
 
 Soundboard ma cztery wbudowane dźwięki, których nie można usunąć: **Soft Chime**, **Tap**, **Sparkle** i **Pop**. Kliknij **Upload**, aby dodać własne (mp3, wav, ogg, webm lub m4a, do 8 MB każdy). Własne wgrane dźwięki możesz usunąć. Postacie mogą odtwarzać dźwięk komendą soundboardu.

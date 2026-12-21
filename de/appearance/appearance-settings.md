@@ -42,6 +42,7 @@ Im klassischen Layout liegen diese Abschnitte im Tab **Appearance** hinter vier 
 | **Akzentfarbe** | Schaltflächen, aktive Symbole, Fokusrahmen, Hervorhebungen und Umrandungen. Standard ist **Marinara Gradient**, ein Verlauf aus Pink, Orange und Cyan. |
 | **Akzentpuls** | Lässt den Akzent sanft heller und dunkler werden oder durch die Farben eines Verlaufs wandern. Am Desktop standardmäßig an, auf dem Handy aus. |
 | **RGB-Modus** | Schickt den Akzent durch einen Regenbogen. Deine gespeicherte **Akzentfarbe** bleibt unverändert. Standardmäßig aus. |
+| **Tint menus with the accent color** | Standardmäßig aus. Legt einen durchscheinenden Akzentfarbton über alle Menüs, Listen und Pop-ups, auch auf dem Handy. Folgt **Akzentpuls** und **RGB-Modus**; ist beides aus und der Akzent ein Farbverlauf, wird dessen Hauptfarbe verwendet. |
 
 **Akzentfarbe** akzeptiert eine einfarbige Angabe oder einen Farbverlauf, also einen weichen Übergang zwischen zwei oder mehr Farben. Klick auf **Auf Standard zurücksetzen**, um zum Standard zurückzukehren. Der App-Hintergrund richtet sich nach dem dunklen oder hellen Modus; ein eigenes Theme kann ihn selbst festlegen. Es kann immer nur eine der Optionen **Akzentpuls** und **RGB-Modus** an sein.
 

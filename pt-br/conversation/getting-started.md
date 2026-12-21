@@ -37,7 +37,7 @@ Mude essas opções depois em **Configurações do chat → Mensagens autônomas
 
 Commands são ações que o personagem decide fazer sozinho. Você não os digita. Depois da configuração, abra **Configurações do chat → Agentes → Comandos**. A chave geral **Commands** controla todas as famílias: quando ela está desativada, nenhuma família funciona.
 
-Cada família tem a sua própria chave. Todas começam ativadas, exceto **Videos**, que você mesmo precisa ativar. As famílias que pertencem a um agente opcional só aparecem quando você instala esse agente em **Biblioteca → Agentes**.
+Cada família tem a sua própria chave. Todas começam ativadas, exceto **Videos** e **Gallery Pictures** (imagens da galeria), que você mesmo precisa ativar. As famílias que pertencem a um agente opcional só aparecem quando você instala esse agente em **Biblioteca → Agentes**.
 
 | Família | O que um personagem pode fazer | Precisa de um agente |
 | --- | --- | --- |
@@ -48,6 +48,7 @@ Cada família tem a sua própria chave. Todas começam ativadas, exceto **Videos
 | **Influence** | Influenciar um chat conectado. | Não |
 | **Notes** | Salvar notas duradouras para um chat conectado. | Não |
 | **Reactions** | Reagir a mensagens com selos de emoji. | Não |
+| **Gallery Pictures** (imagens da galeria) | Enviar uma imagem da própria Galeria. | Não |
 | **Selfies** | Pedir uma selfie gerada. | Illustrator |
 | **Videos** | Enviar mensagens curtas em vídeo. | Illustrator |
 | **Music** | Tocar músicas pelo Music Player ativo. | Music DJ |
@@ -62,6 +63,8 @@ Cada família tem a sua própria chave. Todas começam ativadas, exceto **Videos
 | Outros jogos, com o nome do jogo | Iniciar ou aceitar esse jogo. | O jogo em questão, como Blackjack ou Wordle |
 
 Para **Influence** e **Notes**, veja [Chats conectados](../chats/connected-chats.md). A última coluna indica o agente a instalar em **Biblioteca → Agentes**.
+
+**Gallery Pictures** mostra a cada personagem até 20 das imagens mais recentes da própria Galeria, pelas descrições, e o personagem escolhe uma quando combina com o momento. Imagens sem descrição e imagens marcadas como emojis ou figurinhas não são oferecidas. Para adicionar descrições, veja [Descrever imagens](../characters/galleries.md#describe-pictures).
 
 ## O seu status de presença
 

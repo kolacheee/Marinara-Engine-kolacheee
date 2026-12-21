@@ -206,7 +206,6 @@ Roleplayモードのシーンと世界の状態を保持します。
 | `useCreateAgent()` | ミューテーション | カスタムエージェントを作成 |
 | `useUpdateAgent()` | ミューテーション | エージェント設定を更新 |
 | `useDeleteAgent()` | ミューテーション | エージェントを削除 |
-| `useUpdateAgentByType()` | Mutation | エージェントの種類を指定して設定を更新 |
 
 ### 生成のフック(`use-generate.ts`)
 

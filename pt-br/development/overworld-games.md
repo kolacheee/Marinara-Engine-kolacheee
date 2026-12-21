@@ -85,6 +85,20 @@ Os pacotes de tiles guardam a paleta e cada tile (cada tipo de terreno, os assen
 
 Um pacote só precisa dos tiles que ele muda, e o que ficar de fora é desenhado de forma simples. Um pacote que cita um tile que Marinara não desenha mantém o resto e diz o que deixou de fora.
 
+### Escolher ícones do inventário
+
+Pacotes de ícones mudam as imagens no Game Mode. Os itens e as regras continuam iguais.
+
+1. Abra **Agentes → Pacotes de ícones** e clique em **Importar um pacote de ícones**.
+2. Escolha um arquivo JSON de pacote de tabuleiro com `"environment": "icons"`. Confira as imagens, a versão e a quantidade de ícones na prévia.
+3. Clique em **Importar pacote**. O pacote aparece na lista.
+4. Escolha um pacote em **Padrão para todas as campanhas**. **Automático** escolhe o primeiro pacote por nome.
+5. Para mudar um jogo, abra **Configurações do chat → Pacotes de ícones** nesse jogo. Escolha um pacote, **Usar padrão** ou **Sem pacote de ícones**.
+
+Clique no nome de um pacote em **Agentes → Pacotes de ícones** para ver a prévia de novo, **Exportar** o pacote ou **Remover** todas as versões dele.
+
+Um item sem imagem correspondente mostra a primeira letra. Se aparecer **Pacote ausente**, importe o pacote de novo ou escolha outro. Se uma versão já existir com imagens diferentes, dê ao novo arquivo um número de versão maior.
+
 ### A cidade
 
 Em um assentamento, escolha-o no overworld e escolha **Entrar** para ver a cidade. Ela é disposta a partir do mundo: ruas e uma praça, os lugares que o mundo ou a história colocaram nela (com o nome nos prédios), um salão em um lugar maior, locais de trabalho dos ofícios pelos quais o lugar é conhecido e casas. As pessoas estão onde a hora as coloca: no trabalho de dia, na praça ao entardecer, em casa à noite.

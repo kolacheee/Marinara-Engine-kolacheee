@@ -213,7 +213,7 @@ Die Schritte oben bleiben dieselben. Ein paar Änderungen betreffen einen Server
 
 ## Downgrade auf eine ältere Version
 
-Ein Rückweg ist nicht immer möglich. Neuere Versionen speichern Daten in einem neueren Speicherformat, und ein Build verweigert Daten in einem Format, das neuer ist als das, das er kennt. Aktuelle Builds verwenden Speicherformat 10. Die Formate 8, 9 und 10 haben MMD-Avatare, die Verknüpfung von Verbindungen mit Konten und GLB/FBX-Avatare hinzugefügt. Ein Build, der nur ein älteres Format kennt, kann Daten in diesen Formaten nicht öffnen.
+Ein älterer Build kann keine Daten öffnen, die in einem neueren Speicherformat gespeichert wurden. Version 2.5.4 verwendet Speicherformat 13. Die Formate 8, 9 und 10 haben MMD-Avatare, die Verknüpfung von Verbindungen mit Konten und GLB/FBX-Avatare hinzugefügt. Format 11 speicherte Personas als Charakterkarten. Format 12 verschob diese Karten in die Charaktertabelle. Format 13 verschob Chat Summary-Einträge aus den Chat-Metadaten. Um zu 2.5.3 zurückzukehren, stelle ein vollständiges Backup von vor dem Upgrade wieder her.
 
 Der Launcher überspringt ein Auto-Update, das auf einer inkompatiblen Version landen würde, und der Updater in der App verweigert das Einspielen. Um zu einem älteren Build zurückzukehren, stoppe Marinara und stelle ein vollständiges Backup von vor dem Update wieder her. Der Befehl zur Konvertierung von Chat-Dateien unten kann MMD-Avatar-Einstellungen nicht umwandeln. Ändere die Formatnummer nicht von Hand.
 

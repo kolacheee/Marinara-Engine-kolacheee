@@ -55,7 +55,7 @@ Fazy nie dodają `stage` do kontekstu logu. Uruchomione w nich usługi zachowuj�
 
 ## Czas operacji przechowywania
 
-`db/file-backed-store.ts` zapisuje jeden wiersz przy każdym wczytaniu plików czatu do pamięci i przy każdym zapisie fragmentu (`logStorageStep`):
+Magazyn oparty bezpośrednio na plikach zapisuje jeden wiersz przy każdym wczytaniu plików czatu do pamięci i przy każdym zapisie fragmentu (`logStorageStep` w `db/file-table-store.ts`):
 
 - `event: "storage.load"` zawiera identyfikator czatu jako `key`, `elapsedMs`, `rows` (w tym wiersze omyłkowo zapisane w plikach innych czatów) i `bytes` (rozmiar na dysku znanych magazynowi plików fragmentów czatu; plik, którego rozmiaru nie da się odczytać, liczy się jako 0). Wczytywanie odczytuje i parsuje synchronicznie, więc wszystkie inne żądania na nie czekają. Od 500 ms zapisuje wpis na poziomie warn, widocznym przy domyślnym `LOG_LEVEL=warn`.
 - `event: "storage.save"` zawiera `table/key`, `elapsedMs` i `chars` (długość zserializowanego JSON). Przy włączonym `STORAGE_SKIP_UNCHANGED_WRITES` fragment, którego treść się nie zmieniła, nie jest zapisywany ponownie, ale jego wiersz nadal się pojawia. Zapis oddaje sterowanie między odcinkami przy włączonym `STORAGE_YIELDING_SERIALIZE`, co jest ustawieniem domyślnym, więc długi zapis to głównie upływ czasu rzeczywistego. Serializacja jednego bardzo dużego wiersza i łączenie gotowego tekstu nadal blokują inne żądania, na około 100 ms przy czacie z 16 000 wiadomości. Od 500 ms wpis ma poziom info.
@@ -71,7 +71,7 @@ Błąd powinien dać dokładnie jeden wpis, zapisany przez kod decydujący, co d
 - **Gdzie powstaje wpis:**
   - nieznane 500: `middleware/error-handler.ts`
   - błędy agentów: `executeAgent` (warn, błąd niekrytyczny)
-  - nieudane generowanie czatu: główny catch w `generate.routes.ts`
+  - nieudane generowanie czatu: główny catch w `services/generation/run-generation.ts`
   - Odpowiedni kod dostawcy rzuca, ale nie loguje. Najwyżej dodaje debug z nazwą modelu i surowym błędem, jak Grok CLI i Claude (Subscription). Claude (Subscription) rzuca przyjazny komunikat zawierający już błąd SDK, więc nie dołącza go drugi raz jako `cause`. Błąd SSE czatu i tekst błędu agenta dopisują komunikat przyczyny, co powieliłoby tekst.
 - **Anulowanie to info.** Zatrzymanie przez użytkownika, zamknięcie karty lub anulowany sygnał są oczekiwane. Użyj `failureLevel(err)` lub `failureLevel(err, "warn")` z `lib/log-context.ts`. Zwraca `"info"`, gdy `isCancellation(err)` jest true. `TimeoutError` to rzeczywisty błąd, nie anulowanie.
 

@@ -135,9 +135,10 @@ Estes recursos são opcionais. Os comandos são ações que um personagem pode r
 - **Illustrations** (ilustrações), **Video clips** (clipes de vídeo): adicione o agente Illustrator a este chat.
 - **Combat** (combate): adicione o agente Combat a este chat.
 - **Soundtrack** (trilha sonora): adicione o agente Music DJ e ative os agentes.
-- **Personal Notes** (notas pessoais), **Reminders** (lembretes), **Whisper**: use um chat solo ou um chat em grupo com geração **Individual**.
+- **Whisper**: use um chat solo ou um chat em grupo com geração **Individual**.
 - **Deixas sonoras**: não é preciso mais nada para tocar sons de Recursos do jogo. Para gerar sons novos, escolha uma conexão de Música e efeitos sonoros com os efeitos sonoros ativados.
-- **Documents** (documentos), **HTML Artifacts**, **Rolls** (rolagens), **Direct Messages**, **Interruptions**: não precisam de mais nada.
+- **Gallery Pictures** (imagens da galeria): imagens com uma descrição na Gallery de cada personagem. São oferecidas até 20 das mais recentes, excluindo emojis e adesivos. Veja [Descrever imagens](../characters/galleries.md#describe-pictures).
+- **Documents** (documentos), **HTML Artifacts**, **Personal Notes** (notas pessoais), **Reminders** (lembretes), **Rolls** (rolagens), **Direct Messages**, **Interruptions**: não precisam de mais nada.
 
 **Rolls**, **Combat**, **Documents** e **Whisper** também perguntam quem pode usá-los: **All** (todos) os personagens ou só o **Narrator** (narrador). O narrador é o personagem que você escolhe em **Narrator character** (personagem narrador). Ele pode usar os comandos exclusivos do narrador e ler as notas, os lembretes e os sussurros de todos.
 
@@ -190,6 +191,14 @@ Os agentes também podem ler sussurros:
 - Cada sussurro é marcado como privado e indica o destinatário. O que um agente escreve a partir dele, como uma entrada de lorebook ou uma nota de tracker, ainda pode chegar a outros personagens.
 - Em uma sala multijogador hospedada, os agentes e a ordem de resposta **Smart** não recebem sussurros.
 - O Relationship Tracker e o Memory Nag leem o chat por conta própria e ainda não veem sussurros.
+
+### Notas em um grupo Merged
+
+Com geração **Merged (Narrator)**, uma resposta dá voz a todos os personagens, então o narrador guarda todas as notas e lembretes:
+
+- Uma nota que não indica um personagem pertence ao próprio narrador, para fios da história que ele quer lembrar. Se você escolheu um **Narrator character**, a nota pertence a esse personagem.
+- O narrador também pode guardar uma nota para um personagem, como seus segredos ou planos. O modelo a vê marcada como conhecida apenas por esse personagem.
+- Mude o grupo para geração **Individual** e cada nota continua com seu dono. Cada personagem volta a receber apenas suas próprias notas, e o personagem narrador ainda lê todas elas.
 
 ### Suas notas privadas
 

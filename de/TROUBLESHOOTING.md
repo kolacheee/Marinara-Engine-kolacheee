@@ -137,7 +137,7 @@ Marinara verhindert offensichtliche Downgrades. Der Launcher überspringt ein Au
 
 Hast du aktualisiert und bist dann zu einer älteren Version zurückgekehrt, stell das Backup wieder her, das du vor dem Update angelegt hast. Siehe [Downgrade auf eine ältere Version](UPGRADING.md#downgrading-to-an-older-version). Die technischen Details folgen.
 
-Deine Daten haben jetzt Speicherformat 11. Die Formate 8, 9 und 10 fügen 3D-Avatar-Einstellungen (MMD, dann GLB und FBX) und die Verknüpfung von Verbindungen mit Konten hinzu; Format 11 speichert Personas als Charakterkarten. Ältere Builds können diese Daten nicht sicher lesen. Format 11 behält die ursprünglichen Persona-Dateien als `.pre-v11`-Kopien in `storage/tables/personas/`. Haben deine Daten Format 8 oder neuer erreicht, stell ein vollständiges Backup von vor diesem Upgrade wieder her, um einen älteren Build zu verwenden. Der folgende Befehl konvertiert nur ältere Chat-Dateilayouts. Ändere die Formatnummer nicht von Hand. Siehe [Downgrade auf eine ältere Version](UPGRADING.md#downgrading-to-an-older-version).
+Version 2.5.4 nutzt Speicherformat 13. Die Formate 8, 9 und 10 fügten MMD-Avatare, die Verknüpfung von Verbindungen mit Konten und GLB/FBX-Avatare hinzu. Format 11 speicherte Personas als Charakterkarten. Format 12 verschob diese Karten in die Charaktertabelle. Format 13 verschob Chat-Summary-Einträge aus den Chat-Metadaten. Um zu 2.5.3 zurückzukehren, stell ein vollständiges Backup von vor dem Upgrade wieder her. Format 12 behält die alten Persona-Dateien einschließlich früherer `.pre-v11`-Kopien in `storage/tables/personas.pre-v12/`. Haben deine Daten Format 8 oder neuer erreicht, stell ein Backup von vor diesem Upgrade wieder her, um zu einem Build davor zurückzukehren. Der folgende Befehl konvertiert nur ältere Chat-Dateilayouts. Ändere die Formatnummer nicht von Hand. Siehe [Downgrade auf eine ältere Version](UPGRADING.md#downgrading-to-an-older-version).
 
 Bei Daten unter Format 8 konvertierst du das Chat-Dateilayout so:
 
@@ -535,13 +535,18 @@ Bleibt nach dem Deaktivieren einer Erweiterung mit Zugriff auf die gesamte Seite
 
 | Symptom | Lösung |
 | --- | --- |
-| Bedienelemente nicht verfügbar | Trag `MULTIPLAYER_ENABLED=true` in die `.env` der richtigen Marinara-Installation ein, starte sie neu und schalte die Einstellung dann separat ein. Der native Android-Wrapper kann nicht beitreten. |
-| Host nicht erreichbar | Nutz einen separaten, erreichbaren HTTPS-Raumport, eine gültige Zertifikatskette mit passendem Hostnamen und den passenden Einladungsfingerabdruck. Schalte die TLS-Prüfung nicht ab, füg vertrauenswürdigen Origins kein `null` hinzu, veröffentliche nicht die normale API und öffne keinen vom Host gelieferten Client. |
-| Wartet auf Freigabe | Der Host muss dich unter Players freigeben. Vor der Freigabe siehst du keinen Verlauf. Ist die Einladung abgelaufen, bitte um eine neue. |
-| Verbindung getrennt | Lass deine eigene Marinara-Installation laufen. Sie verbindet sich wieder mit demselben Host, solange die Sitzung besteht, und ungesendete Entwürfe bleiben erhalten. Nach einem Neustart trittst du erneut bei. Willst du denselben Persona-Namen behalten, bitte den Host, zuerst deinen alten Platz zu entfernen. |
-| Game wartet | Öffne Players. Getrennte Spieler passen nicht automatisch. Der Host kann **Pass**, **Kick** oder **Pause** wählen. |
-| Generierung unterbrochen | Reich die Runde nicht erneut ein. Der Host soll die gespeicherte Erzählung und den Zustand prüfen und den Raum dann fortsetzen oder stoppen. Der Mehrspielermodus wiederholt nie eine unklare Anfrage und wendet ihre Welteffekte nie doppelt an. |
-| Befehl gesperrt oder Medien fehlen | Räume übertragen nur Text. Siehe die [Kompatibilitätstabelle](development/multiplayer.md#command-and-feature-compatibility). Installier keine Datei oder Erweiterung, die ein anderer Teilnehmer bereitstellt. |
+| Bedienelemente nicht verfügbar | Setz `MULTIPLAYER_ENABLED=true` in der `.env` jedes Spielers, starte Marinara neu und wähle **Mehrspielermodus aktivieren**. Die native Android-App kann nicht als Gast beitreten. |
+| Hosten lässt sich nicht starten | Prüfe beide Zertifikatspfade in der `.env` des Hosts. Nutze einen freien Raum-Port, etwa `7861`. Siehe [Die HTTPS-Adresse des Hosts vorbereiten](CONFIGURATION.md#prepare-the-hosts-https-address). |
+| Einladung funktioniert nicht | Prüfe, ob die Engine des Gasts den Raum-Port erreicht und dem Zertifikat für genau diesen Hostnamen vertraut. Verbinde bei Tailscale beide Engines mit demselben Netzwerk und nutze den vollständigen `.ts.net`-Namen. Lass Zertifikatsprüfungen eingeschaltet und den normalen Marinara-Port privat. |
+| Zertifikat geändert | Bitte um einen neuen Code. Vergleiche **Host-Fingerabdruck** mit dem Host, bevor du ein Passwort eingibst. |
+| Warten auf Freigabe | Bitte den Host, **Spieler** zu öffnen und **Freigeben** zu wählen. Du siehst den Verlauf erst nach der Freigabe. |
+| Verbindung getrennt | Lass dein eigenes Marinara laufen, während es die Verbindung wiederherstellt. Tritt nach einem Neustart erneut bei. Bitte den Host zuerst, deinen alten Platz zu entfernen, um deinen Persona-Namen wiederzuverwenden. |
+| Spiel wartet | Prüfe **Spieler**. Ist jemand offline, kann der Host **Passen festhalten**, **Spieler entfernen** oder **Sitzung pausieren** wählen. |
+| Game Master nicht verfügbar | Prüfe die KI-Verbindung und das Generierungslimit des Hosts. Ist die Einrichtung fehlgeschlagen, wähle erneut **Spiel starten**. Wenn **Runde erneut versuchen** erscheint, nutze es, um die Aktionen aller Spieler zu behalten. |
+| Runde unterbrochen | Prüfe zuerst die gespeicherte Erzählung und den Spielzustand. Hat der GM geantwortet, aber die Charakteränderungen wurden nicht gespeichert, schließt **Runde erneut versuchen** das Speichern ab. **Sitzung fortsetzen** speichert ausstehende Änderungen und macht weiter. |
+| Eingeschränkter Befehl oder fehlende Medien | Bitte den Host, Gästen das [Teilen einer Szene](CONFIGURATION.md#share-a-scene) zu erlauben. Prüfe die [Mehrspieler-Kompatibilität](development/multiplayer.md#command-and-feature-compatibility) für Befehle. Installiere nie eine Datei oder Erweiterung von einem Mitspieler. |
+
+Hat sich dein Bogen während deiner Bearbeitung geändert, kopiere die Änderungen, die du behalten möchtest. Wähle **Discard edits**, um den neuesten Bogen zu laden, und übertrage dann deine Änderungen erneut. Fehlt **Charakter**, prüfe, ob beide Spieler Marinara aktualisiert haben und der Host das Spiel gestartet hat.
 
 Nenn bei der Meldung eines Verbindungsfehlers den Modus, die Plattform, die sichtbare Fehlermeldung und ob die Freigabe geklappt hat. Veröffentliche keine Einladungen, Raumpasswörter, Sitzungstokens, privaten Verläufe oder API-Keys.
 

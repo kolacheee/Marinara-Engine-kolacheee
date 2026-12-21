@@ -161,13 +161,25 @@ Cada día, de lunes a domingo, tiene su propia fila. Un día vacío muestra **No
 
 Usa el icono de la papelera para quitar una actividad. Para rehacer un solo día, escribe una indicación en **Guide Monday** (o el día que quieras) y haz clic en **Regenerate Monday**.
 
-Durante una actividad **Offline** el personaje nunca escribe primero. Durante una actividad **Busy** espera tres veces más de lo habitual.
+Durante una actividad **Offline** el personaje nunca escribe primero y deja tus mensajes sin responder. Durante una actividad **Busy** espera tres veces más de lo habitual.
 
 Cuando ninguna actividad cubre la hora actual, el personaje está **En línea** con la actividad `free`, y el **Gestor de horarios de personajes** muestra **Libre**.
 
 ### Mover un horario entre personajes
 
 Haz clic en **Export schedule** para descargar el borrador como un archivo JSON (actividades semanales, resumen, locuacidad, momentos de contacto y tiempos). En el editor de otro personaje, haz clic en **Import schedule** para cargarlo. Marinara revisa el archivo y mueve el horario a la semana actual. No se guarda nada hasta que hagas clic en **Save schedule**.
+
+## Obtener una respuesta cuando un personaje está desconectado
+
+Cuando un personaje está **Desconectado**, tu mensaje queda sin respuesta. Una tarjeta debajo indica quién está desconectado, qué está haciendo y cuándo vuelve según su horario, por ejemplo "Mira está desconectada" con "durmiendo · vuelve alrededor de las 7:00 a. m." debajo. Permanece hasta que llegue una respuesta, incluso después de recargar el chat.
+
+Haz clic en **Responder ahora** para que el personaje conteste de todos modos. Responde como si hubiera revisado su teléfono.
+
+Con los mensajes autónomos activados, la tarjeta agrega "responderá cuando vuelva": el personaje responde por su cuenta cuando su horario indica que ha vuelto. Con los mensajes autónomos desactivados, nadie responde hasta que hagas clic en **Responder ahora** o envíes otro mensaje cuando haya vuelto.
+
+Cuando un personaje está **Ocupado** o **Ausente**, la misma tarjeta dice que responderá cuando vuelva, y **Responder ahora** termina la espera. Elegir un personaje en el selector **Trigger Response** funciona igual: responde de inmediato, incluso si está **Desconectado**.
+
+Un personaje que está dentro de una escena en curso no puede responder, ni siquiera con **Responder ahora**.
 
 ## Definir un estado con /status
 

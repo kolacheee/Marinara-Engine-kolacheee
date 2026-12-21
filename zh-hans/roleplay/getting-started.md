@@ -135,9 +135,10 @@ Roleplay(角色扮演) 是用来讲故事的聊天模式。它会在消息背后
 - **Illustrations**(插图)、**Video clips**(视频短片)：在这个聊天里添加 Illustrator 智能体。
 - **Combat**(战斗)：在这个聊天里添加 Combat 智能体。
 - **Soundtrack**(配乐)：添加 Music DJ 智能体，并开启智能体。
-- **Personal Notes**(个人笔记)、**Reminders**(提醒)、**Whisper**(耳语)：使用单人聊天，或使用 **Individual**(各自独立) 生成的群聊。
+- **Whisper**(耳语)：使用单人聊天，或使用 **Individual**(各自独立) 生成的群聊。
 - **音效提示**：播放游戏资源中的音效无需额外设置。要生成新音效，选择一个开启了音效的 Music & Sound Effects 连接。
-- **Documents**(文档)、**HTML Artifacts**(HTML 物件)、**Rolls**(掷骰)、**Direct Messages**(私信)、**Interruptions**(打断)：无需额外设置。
+- **图库图片**：每个角色图库中带有描述的图片。最多提供最新的 20 张，不包括表情和贴纸。见[描述图片](../characters/galleries.md#describe-pictures)。
+- **Documents**(文档)、**HTML Artifacts**(HTML 物件)、**Personal Notes**(个人笔记)、**Reminders**(提醒)、**Rolls**(掷骰)、**Direct Messages**(私信)、**Interruptions**(打断)：无需额外设置。
 
 **Rolls**、**Combat**、**Documents** 和 **Whisper** 还会询问谁可以使用：**All**(所有) 角色，或者只有 **Narrator**(旁白)。旁白就是你在 **Narrator character**(旁白角色) 下选的那个角色。它可以使用仅限旁白的命令，并能读到所有人的笔记、提醒和耳语。
 
@@ -190,6 +191,14 @@ Roleplay(角色扮演) 是用来讲故事的聊天模式。它会在消息背后
 - 每条耳语都标记为私密，并注明收件人。智能体根据它写出的内容，例如世界书条目或追踪器笔记，仍可能传到其他角色那里。
 - 在房主主持的多人模式房间里，智能体和 **Smart** 回复顺序都收不到耳语。
 - Relationship Tracker 和 Memory Nag 会自行读取聊天，目前还看不到耳语。
+
+### Merged 群聊中的笔记
+
+使用 **Merged (Narrator)**(合并（旁白）) 生成时，一条回复为所有角色发声，所以旁白保管所有笔记和提醒：
+
+- 没有指定角色的笔记属于旁白自己，用来记住故事线索。如果选了 **Narrator character**，笔记就属于那个角色。
+- 旁白也可以为某个角色保留笔记，例如秘密或计划。模型看到的笔记会标明只有该角色知道。
+- 将群聊切换为 **Individual** 生成后，每条笔记仍属于原来的角色。角色重新只能收到自己的笔记，旁白角色仍能读取全部笔记。
 
 ### 你的私人笔记
 

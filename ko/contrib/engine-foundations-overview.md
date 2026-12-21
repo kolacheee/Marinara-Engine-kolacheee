@@ -121,7 +121,7 @@ node scripts/run-regressions.mjs --filter logging-
 
 **기존 동작.** 생성 메시지는 활성 항목 전체를 `extra.lorebookScan`에 저장하며 메시지 행과 각 스와이프에 반복합니다. Active Context가 정확한 생성 내용을 보여주지만 큰 로어북의 긴 채팅에서는 테이블이 매우 커집니다.
 
-**추가 사항.** 켜면 Active Context와 에이전트 재시도가 읽는 최신 어시스턴트/내레이터 메시지는 행과 모든 스와이프에 전체 텍스트를 유지합니다. 이전 스와이프도 원래 내용을 보여줍니다. 사용자 사칭 턴의 스캔은 압축하며 그 자리를 차지하지 않습니다. 이전 메시지는 ID, 이름, 키, 점수만 남깁니다. 생성 저장 경로에서 압축하지 않고, 백그라운드에서 이전 메시지를 메시지 큐 하나씩 처리합니다. 오류는 `logRateLimited`으로 기록하고 다음 저장 때 재시도합니다. 새 메시지를 지우면 Active Context(`lorebooks.routes.ts`)와 재시도(`retry-agents-route.ts`의 `storedContentForTextlessScanEntries`)는 항목의 현재 저장 텍스트로 대체합니다. `scripts/compact-lorebook-scans.mjs`는 이전 채팅에도 적용합니다. 기본 모의 실행, 서버가 쓰기 임대를 가지면 거부, `--apply` 전에 두 테이블 백업입니다.
+**추가 사항.** 켜면 Active Context와 에이전트 재시도가 읽는 최신 어시스턴트/내레이터 메시지는 행과 모든 스와이프에 전체 텍스트를 유지합니다. 이전 스와이프도 원래 내용을 보여줍니다. 사용자 사칭 턴의 스캔은 압축하며 그 자리를 차지하지 않습니다. 이전 메시지는 ID, 이름, 키, 점수만 남깁니다. 생성 저장 경로에서 압축하지 않고, 백그라운드에서 이전 메시지를 메시지 큐 하나씩 처리합니다. 오류는 `logRateLimited`으로 기록하고 다음 저장 때 재시도합니다. 새 메시지를 지우면 Active Context(`lorebook-chat-scan.ts`)와 재시도(`retry-agents-route.ts`의 `storedContentForTextlessScanEntries`)는 항목의 현재 저장 텍스트로 대체합니다. `scripts/compact-lorebook-scans.mjs`는 이전 채팅에도 적용합니다. 기본 모의 실행, 서버가 쓰기 임대를 가지면 거부, `--apply` 전에 두 테이블 백업입니다.
 
 **유지되는 점.** 끄면 새 쓰기 없이 기존 구조입니다. 스캔 형식과 Active Context/재시도 응답은 유지하며 텍스트가 없을 때만 대체합니다. 기본 동작의 작은 수정 2개도 텍스트 없는 옛 스캔만 해당합니다. Active Context는 빈 문자열 대신 저장 텍스트를 보여주고 재시도는 항목을 빼지 않고 포함합니다.
 
@@ -233,7 +233,7 @@ CONTRIBUTING에 따라 `import.routes.ts`의 SillyTavern 채팅 헤더 파싱(�
 
 항상 활성인 버그 수정이며 설정이 아닙니다.
 
-**기존 동작.** `packages/server/src/app.ts`의 `buildApp()`은 핵심 경로를 등록하고 `services/capability-packages/capability-module-runtime.service.ts`의 `activateOne()`으로 패키지를 활성화하는 `capabilityModuleRuntime.start(app)`를 기다린 뒤 `startServerAutonomousScheduler(app)`를 시작합니다. 내부 `app.inject()`은 `capability-route-registration.service.ts`의 `runCapabilityInternalRoute()`를 쓰는 패키지, `server-autonomous-scheduler.service.ts`의 자율 스케줄러, `routes/generate/prompt-preview.ts`에서 호출합니다. 첫 `inject()`이 Fastify 전체를 시작하면 경로/훅/플러그인을 추가할 수 없습니다. `buildApp()` 중 이른 타이머나 워커가 호출하면 후속 패키지가 "Root plugin has already booted"로 실패하고 다음 `addHook`이 서버를 멈췄습니다. `activateOne()`의 `catch`는 기록 후 `capabilityPackageManager.rollbackRuntime()`로 되돌리거나 상태/준비 상태 `"error"`를 저장합니다. 정상 패키지도 다음 시작부터 되돌려진 상태나 `"error"`로 남을 수 있었습니다.
+**기존 동작.** `packages/server/src/app.ts`의 `buildApp()`은 핵심 경로를 등록하고 `services/capability-packages/capability-module-runtime.service.ts`의 `activateOne()`으로 패키지를 활성화하는 `capabilityModuleRuntime.start(app)`를 기다린 뒤 `startServerAutonomousScheduler(app)`를 시작합니다. 내부 `app.inject()`은 `capability-route-registration.service.ts`의 `runCapabilityInternalRoute()`를 쓰는 패키지, `server-autonomous-scheduler.service.ts`의 자율 스케줄러, `routes/generate/prompt-preview.ts`에서 호출합니다. 첫 `inject()`이 Fastify 전체를 시작하면 경로/훅/플러그인을 추가할 수 없습니다. `buildApp()` 중 이른 타이머나 워커가 `inject()`을 호출하면 후속 패키지가 "Root plugin has already booted"로 실패하고 다음 `addHook`이 서버를 멈췄습니다. `activateOne()`의 `catch`는 기록 후 `capabilityPackageManager.rollbackRuntime()`로 되돌리거나 상태/준비 상태 `"error"`를 저장합니다. 정상 패키지도 다음 시작부터 되돌려진 상태나 `"error"`로 남을 수 있었습니다.
 
 **추가 사항.**
 
@@ -243,7 +243,7 @@ CONTRIBUTING에 따라 `import.routes.ts`의 SillyTavern 채팅 헤더 파싱(�
 - `capability-module-runtime.service.ts`의 `isHostLifecycleActivationError()`는 `AVV_ERR_ROOT_PLG_BOOTED`("Root plugin has already booted")와 `FST_ERR_INSTANCE_ALREADY_LISTENING`("Fastify instance is already listening")를 인식합니다. 이 경우 롤백이나 상태/준비 상태 `"error"` 저장 없이 버전과 상태를 유지하여 다음에 정상 활성화합니다. warn 한 번과 진단 기록은 남습니다. 다른 실패는 error, 롤백, `"error"`를 유지합니다.
 - 회귀: `startup-inject-gate`.
 
-**유지되는 점.** `buildApp()` 반환 뒤 `app.inject()`은 래퍼 없는 Fastify 원래 호출입니다. 인수 없는 체인 형태는 보류하지 않습니다. 등록 순서, 경로, `runCapabilityInternalRoute()`, 스케줄러, 시작 후 활성화/업데이트는 같습니다. 실행 중 한 가지 경우는 UI에서 활성화한 패키지가 새 경로를 추가할 때입니다. `FST_ERR_INSTANCE_ALREADY_LISTENING`를 그대로 반환하지만 새 버전을 되돌리지 않고 다음 시작을 위해 설치 상태로 둡니다. 호출자는 여전히 오류를 받습니다.
+**유지되는 점.** `buildApp()` 반환 뒤 `app.inject()`은 래퍼 없는 Fastify 원래 호출입니다. 인수 없는 체인 형태(`app.inject()`)는 보류하지 않습니다. 등록 순서, 경로, `runCapabilityInternalRoute()`, 스케줄러, 시작 후 활성화/업데이트는 같습니다. 실행 중 한 가지 경우는 UI에서 활성화한 패키지가 새 경로를 추가할 때입니다. `FST_ERR_INSTANCE_ALREADY_LISTENING`를 그대로 반환하지만 새 버전을 되돌리지 않고 다음 시작을 위해 설치 상태로 둡니다. 호출자는 여전히 오류를 받습니다.
 
 **확인 방법.**
 

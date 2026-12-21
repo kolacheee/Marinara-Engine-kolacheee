@@ -14,6 +14,8 @@ La pantalla es la propia del conjunto de reglas:
 
 Cada acción se escribe en la ficha de personaje en cuanto se produce. Cerrar la pestaña a mitad del combate no hace perder nada, y después se le indica al GM que las cifras ya están resueltas.
 
+Para consultar una acción sin usarla, pasa el cursor sobre ella o pulsa <kbd>Tab</kbd> para enfocarla. En un teléfono, toca **Inspect action** (Inspeccionar acción) a su lado. Los detalles muestran la descripción y los posibles efectos que proporciona el conjunto de reglas. Pulsa <kbd>Esc</kbd> o toca fuera para cerrar los detalles.
+
 ## Jugar tu turno
 
 1. Lee el registro y el panel para ver la ronda, el orden y tus presupuestos.
@@ -54,6 +56,22 @@ Lo que cabe en un turno lo decide el conjunto de reglas.
 ## Estados
 
 Un estado es un efecto duradero sobre un combatiente. Según el conjunto de reglas, puede dificultar o facilitar tus salvaciones (tiradas para resistir un efecto), reducir a la mitad todo tipo de daño, impedirte atacar a quien te lo aplicó o acercarte a esa persona, o terminar cuando esa persona cae. También puede cambiar un número: sumar a tu defensa, añadir o quitar dados en tus ataques, salvaciones y enfrentamientos, o hacerte más lento. El registro muestra cada uno junto a la tirada que cambió, y las probabilidades del menú lo tienen en cuenta. Algunos duran hasta el inicio de tu siguiente turno, o solo hasta el siguiente ataque o salvación a los que se aplican. Un conjunto de reglas también puede contar algo, como el agotamiento, en un contador de tu ficha, de modo que cada nivel empeora un poco las cosas mientras dura.
+
+## Cuando un personaje cae
+
+Algunos conjuntos de reglas cuentan la agonía como un número que sube y baja, en lugar de tiradas que acumulan éxitos y fallos. La tarjeta de estado muestra el contador como su etiqueta y una fila de puntos, uno por cada paso hasta la muerte, rellenos hasta el valor actual del personaje. En el orden de turnos, la fila del personaje también lo indica, y los puntos aparecen al abrirla. Un lector de pantalla dice "Agonía 2 de 4", y el registro usa las mismas palabras. Los nombres son los del conjunto de reglas, al igual que las etiquetas de un personaje herido antes (herido) y uno sobre el que pesa una condena (condenado). Cada uno solo se muestra mientras supera 0.
+
+- **Caer.** Con 0 puntos de golpe, el personaje empieza a agonizar en el número que fija el conjunto de reglas, por ejemplo 1, o uno mayor como 2 tras un golpe crítico. Herido se suma a ese valor, así que quien ya agonizó cae más bajo la siguiente vez. La mayoría de los conjuntos también dejan al personaje inconsciente y mueven su turno justo antes del turno en que cayó. La fuerza de un golpe nunca mata por sí sola con esta regla: el personaje muere cuando el contador alcanza su límite.
+- **La prueba de recuperación.** Al empezar el turno del personaje agonizante, Marinara hace una prueba sin modificadores contra un número que sube con el contador. Tú no la tiras y no puedes omitirla. Un éxito baja el contador y un éxito crítico lo baja en 2. Un fallo lo sube y un fallo crítico lo sube en 2. Un resultado es crítico cuando se aleja 10 o más del número en cualquier dirección. Sea cual sea el margen, la cara más alta del dado mejora después el resultado un paso y la más baja lo empeora un paso. El registro muestra la tirada, el número que debía alcanzar y el cambio: "Prueba de recuperación de Mira: 15 contra 12, éxito. Agonía de 2 a 1."
+- **Recibir daño estando caído.** Cada golpe sube el contador según el conjunto de reglas, y un golpe crítico puede subirlo más.
+- **Llegar a 0.** Si el contador baja a 0, el personaje deja de agonizar y herido sube en 1, pero sigue caído con 0 puntos de golpe y no hace más pruebas. Un aliado aún puede curarlo y un golpe vuelve a iniciar la agonía.
+- **Recibir curación.** Curar por encima de 0 puntos de golpe despierta al personaje, que actúa en su siguiente turno. Si aún agonizaba, la agonía termina y herido sube en 1, salvo que el conjunto de reglas indique que ese tipo de curación no lo aumenta. Un personaje ya estable conserva el valor de herido que obtuvo al llegar el contador a 0.
+- **Morir.** Cuando el contador alcanza el límite del conjunto de reglas, el personaje muere. Condenado reduce ese límite.
+- **Burlar la muerte.** Un conjunto de reglas puede permitir que puntos como los puntos de héroe salven a un personaje. Marinara los gasta todos automáticamente cuando el contador lo mataría, sin preguntarte antes. El personaje deja de agonizar y queda estable con 0 puntos de golpe, sin aumentar herido. El registro indica qué se gastó. Sin puntos, el personaje muere. Los puntos no ayudan cuando condenado reduce el límite hasta el valor actual del personaje ni contra un efecto que mata directamente.
+- **Primeros auxilios.** Un conjunto de reglas puede ofrecer una acción de primeros auxilios a quien esté junto a un personaje agonizante. El número que debe alcanzar aumenta cuanto más cerca esté de morir. Un éxito lo deja estable y un fallo crítico puede acercarlo un paso a la muerte.
+- **Nadie queda en pie.** El combate se pierde cuando nadie de tu grupo sigue en pie, aunque alguien aún agonice. Solo continúa si un personaje agonizante regenera salud y eso puede levantarlo.
+
+La salud, el daño y los contadores se escriben en la ficha al cambiar, como en el resto del combate. Lo que tu conjunto de reglas deja al Game Master, como terminar herido con tratamiento o descanso, sigue en manos del Game Master.
 
 ## Conjuntos con reservas de dados
 
@@ -113,6 +131,8 @@ Cómo usar el tablero:
 5. Pulsa <kbd>Esc</kbd> para abandonar una elección a medio hacer y devolver el teclado al menú.
 
 Puedes gastar movimiento antes y después de una acción. El menú vuelve con lo que queda, y el panel lo muestra como **Movement** en la unidad del conjunto.
+
+Algunos conjuntos de reglas cobran una acción por caminar. Tu turno empieza entonces sin movimiento y cada casilla indica su coste, como "1 acción". Un **Move** puede comprar tu velocidad completa varias veces, y el registro indica cuántas acciones gastó. La distancia comprada que no uses se pierde cuando haces otra cosa que cuesta una de esas acciones, así que úsala antes de golpear o camina al final.
 
 Un conjunto de reglas puede aprovechar más el campo de batalla: cobertura por grados hasta la de tres cuartos, terreno elevado que cambia los ataques y las caídas, criaturas que vuelan, nadan, trepan o excavan, **Hide** (Ocultarse) y **Search** (Buscar) en el menú, y una pausa que le pregunta a un oponente si quiere golpear cuando alguien se aparta de él. Cuáles de estas cosas usa una pelea depende del conjunto. Un conjunto de reglas también puede permitir que una criatura pase por un espacio más pequeño, monte una montura o arrastre a alguien a quien sujeta. Volar sobre obstáculos todavía no está implementado: una criatura que vuela se mueve como cualquier otra.
 

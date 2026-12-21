@@ -135,9 +135,10 @@ Diese Funktionen sind optional. Befehle sind Aktionen, die ein Charakter von sic
 - **Illustrations** (Illustrationen), **Video clips** (Videoclips): Füg diesem Chat den Agenten Illustrator hinzu.
 - **Combat** (Kampf): Füg diesem Chat den Agenten Combat hinzu.
 - **Soundtrack**: Füg den Agenten Music DJ hinzu und schalte Agenten ein.
-- **Personal Notes** (persönliche Notizen), **Reminders** (Merkzettel), **Whisper** (Flüstern): Nutze einen Einzelchat oder einen Gruppenchat mit der Generierung **Individual** (einzeln).
+- **Flüstern**: Nutze einen Einzelchat oder einen Gruppenchat mit der Generierung **Individual** (einzeln).
 - **Sound-Cues**: Zum Abspielen von Sounds aus den Spielressourcen brauchst du nichts weiter. Um neue Sounds zu generieren, wähle eine Verbindung für Musik & Soundeffekte, bei der Soundeffekte an sind.
-- **Documents** (Dokumente), **HTML Artifacts** (HTML-Artefakte), **Rolls** (Würfe), **Direct Messages** (Direktnachrichten), **Interruptions** (Unterbrechungen): nichts weiter.
+- **Gallery Pictures**: Bilder mit einer Beschreibung in der Galerie jedes Charakters. Bis zu 20 der neuesten werden angeboten, ohne Emojis und Sticker. Siehe [Bilder beschreiben](../characters/galleries.md#describe-pictures).
+- **Dokumente**, **HTML-Artefakte**, **Persönliche Notizen**, **Erinnerungen**, **Würfe**, **Direktnachrichten**, **Unterbrechungen**: nichts weiter.
 
 Bei **Rolls**, **Combat**, **Documents** und **Whisper** legst du außerdem fest, wer sie nutzen darf: **All** (alle) Charaktere oder nur der **Narrator** (Erzähler). Der Erzähler ist der Charakter, den du unter **Narrator character** (Erzählercharakter) wählst. Er kann Befehle nutzen, die nur dem Erzähler vorbehalten sind, und die Notizen, Merkzettel und Flüsternachrichten aller lesen.
 
@@ -190,6 +191,14 @@ Auch Agenten können Flüsternachrichten lesen:
 - Jede Flüsternachricht ist als privat gekennzeichnet und nennt ihren Empfänger. Was ein Agent daraus schreibt, etwa einen Lorebook-Eintrag oder eine Tracker-Notiz, kann trotzdem andere Charaktere erreichen.
 - In einem gehosteten Raum im Mehrspielermodus erhalten Agenten und die Antwortreihenfolge **Smart** keine Flüsternachrichten.
 - Relationship Tracker und Memory Nag lesen den Chat selbst und sehen Flüsternachrichten noch nicht.
+
+### Notizen in einer zusammengeführten Gruppe
+
+Bei der Generierung **Zusammengeführt (Erzähler)** spricht eine Antwort für alle Charaktere, deshalb verwaltet der Erzähler alle Notizen und Erinnerungen:
+
+- Eine Notiz ohne genannten Charakter gehört dem Erzähler selbst, für Handlungsstränge, die er sich merken möchte. Hast du einen **Erzählercharakter** gewählt, gehört die Notiz diesem Charakter.
+- Der Erzähler kann auch eine Notiz für einen einzelnen Charakter verwalten, etwa dessen Geheimnisse oder Pläne. Das Modell sieht sie als Wissen, das nur dieser Charakter hat.
+- Wechselst du zur Generierung **Einzeln**, bleibt jede Notiz bei ihrem Besitzer. Ein Charakter bekommt wieder nur seine eigenen Notizen, und der Erzählercharakter liest weiterhin alle.
 
 ### Deine privaten Notizen
 

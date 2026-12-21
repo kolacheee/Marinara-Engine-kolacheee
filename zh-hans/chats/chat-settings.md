@@ -60,7 +60,7 @@
 - **关联聊天**：把一个聊天和另一个聊天关联起来。见[关联聊天](connected-chats.md)。
 - **Lorebooks**(世界书)：挂上世界设定。见[世界书总览](../lorebooks/overview.md)。
 - **Summaries**(摘要)：查看和生成摘要。见[记忆功能与聊天摘要](../agents/memory.md#summaries-in-roleplay)。（适用摘要的聊天）
-- **当前上下文**：显示这个聊天里启用的世界书和上下文。见 [Token 预算与递归](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context)。
+- **当前上下文**：显示这个聊天里启用的世界书、Chat Summary 条目和其他上下文。见 [Token 预算与递归](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context) 和[查看回复使用了哪些摘要](../agents/memory.md#see-which-summaries-a-reply-used)。
 - **Agents**(智能体)：开启帮手。见[智能体：聊天里的 AI 帮手](../agents/agents-overview.md)。
 - **Agent activity**(智能体活动)：显示智能体做了什么。可以重新运行追踪器、重试或停止智能体，以及清空追踪器。见[智能体活动](../roleplay/getting-started.md#agent-activity)。（Roleplay，开启了智能体或 Advanced Memory 时）
 - **Author's Notes**(作者注释)：模型每轮都会读取的一段笔记。见 [Author's Notes](../roleplay/getting-started.md#authors-notes)。（Roleplay）
@@ -219,6 +219,6 @@ Conversation 聊天还有自主消息（角色会先给你发消息）、Command
 
 - 预设下方的 **Font**(字体)、**Shape**(形状) 和三个颜色选择器可以自由搭配外观。安装到 Marinara 的字体会出现在字体列表中。重新选择预设会重置字体、形状和自定义颜色。
 - **Button size (px)**(按钮大小，px) 设置可移动聊天按钮的大小，范围是 32 到 96。留空则保留默认值。
-- **Apply preset font**(应用预设字体)、**Apply preset shape**(应用预设形状) 和 **Apply preset colors**(应用预设颜色) 把这套样式扩展到消息、输入框和聊天控件。每个开关独立生效，初始都是关闭的。Conversation 消息会使用所选字体和颜色，但保留自己的形状。开启 **Apply preset colors** 时，引号内的对白仍保留每个角色或用户角色自己的 Dialogue Highlight Color。
+- **Use widget font in chat**(在聊天中使用组件字体)、**Use widget shape in chat**(在聊天中使用组件形状) 和 **Use widget colors in chat**(在聊天中使用组件颜色) 把这套样式扩展到消息、输入框和聊天控件。每个开关独立生效，初始都是关闭的。Conversation 消息会使用所选字体和颜色，但保留自己的形状。开启 **Use widget colors in chat** 时，引号内的对白仍保留每个角色或用户角色自己的 Dialogue Highlight Color。
 
 这些选择不会移动你的窗口。它们和应用偏好一起保存，并同步到连接同一服务器的浏览器。见[自定义 CSS 主题](../appearance/custom-css-themes.md#ready-made-chat-window-styles)。

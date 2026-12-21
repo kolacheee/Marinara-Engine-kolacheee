@@ -137,7 +137,7 @@ Marinara bloquea los cambios evidentes a versiones anteriores. El lanzador omite
 
 Si actualizaste y luego volviste a una versión anterior, restaura la copia de seguridad que hiciste antes de la actualización. Consulta [Volver a una versión anterior](UPGRADING.md#downgrading-to-an-older-version). A continuación van los detalles técnicos.
 
-Tus datos están ahora en el formato de almacenamiento 11. Los formatos 8, 9 y 10 añaden ajustes de avatares 3D (MMD, y luego GLB y FBX) y vínculos de cuentas de conexión, y el formato 11 guarda las personas como tarjetas de personaje. Las compilaciones antiguas no pueden leerlos de forma segura. El formato 11 conserva los archivos originales de personas como copias `.pre-v11` en `storage/tables/personas/`. Si tus datos llegaron al formato 8 o posterior, restaura una copia de seguridad completa hecha antes de esa actualización para usar una compilación antigua. El siguiente comando solo convierte estructuras antiguas de archivos de chat. No cambies el número de formato a mano. Consulta [Volver a una versión anterior](UPGRADING.md#downgrading-to-an-older-version).
+La versión 2.5.4 usa el formato de almacenamiento 13. Los formatos 8, 9 y 10 agregaron avatares MMD, vínculos de cuentas de conexión y avatares GLB/FBX. El formato 11 guardó las personas como tarjetas de personaje. El formato 12 trasladó esas tarjetas a la tabla de personajes. El formato 13 sacó las entradas de Chat Summary de los metadatos del chat. Para volver a 2.5.3, restaura una copia de seguridad completa hecha antes de la actualización. El formato 12 conserva los archivos antiguos de personas, incluidas las copias `.pre-v11` anteriores, en `storage/tables/personas.pre-v12/`. Si tus datos llegaron al formato 8 o posterior, restaura una copia de seguridad anterior a esa actualización para volver a una compilación que la preceda. El siguiente comando solo convierte estructuras antiguas de archivos de chat. No cambies el número de formato a mano. Consulta [Volver a una versión anterior](UPGRADING.md#downgrading-to-an-older-version).
 
 Para datos por debajo del formato 8, convierte la estructura de archivos de chat:
 
@@ -535,13 +535,18 @@ Después de desactivar una extensión con acceso a toda la página, recarga Mari
 
 | Síntoma | Solución |
 | --- | --- |
-| Controles no disponibles | Pon `MULTIPLAYER_ENABLED=true` en el `.env` de la instancia de Marinara correcta, reiníciala y luego activa el ajuste por separado. La carcasa nativa de Android no puede unirse. |
-| Anfitrión no disponible | Usa un puerto HTTPS de sala independiente y accesible, una cadena de certificados y un nombre de host válidos, y la huella correspondiente de la invitación. No desactives las comprobaciones TLS, no añadas `null` a los orígenes de confianza, no expongas la API normal ni abras un cliente proporcionado por el anfitrión. |
-| Esperando aprobación | El anfitrión debe aprobarte en Players. No ves ningún historial antes de la aprobación. Pide una nueva invitación si caducó. |
-| Desconectado | Mantén en ejecución tu propio Marinara. Se reconecta al mismo anfitrión mientras la sesión siga activa, y los borradores sin enviar se conservan. Después de un reinicio, vuelve a unirte. Para conservar el mismo nombre de persona, pide antes al anfitrión que elimine tu asiento anterior. |
-| Juego en espera | Abre Players. A los jugadores desconectados no se les pasa el turno automáticamente. El anfitrión puede usar **Pass**, **Kick** o **Pause**. |
-| Generación interrumpida | No reenvíes la ronda. El anfitrión debe revisar la narración y el estado guardados, y luego reanudar o detener la sala. El multijugador nunca repite una solicitud de resultado dudoso ni aplica dos veces sus efectos en el mundo. |
-| Comando restringido o medios ausentes | Las salas solo transmiten texto. Consulta la [tabla de compatibilidad](development/multiplayer.md#command-and-feature-compatibility). No instales un archivo ni una extensión que te pase otro participante. |
+| Controles no disponibles | Establece `MULTIPLAYER_ENABLED=true` en el `.env` de cada jugador, reinicia Marinara y selecciona **Activar el multijugador**. La app nativa de Android no puede unirse como invitada. |
+| No se puede empezar a alojar | Revisa ambas rutas de certificados en el `.env` del anfitrión. Usa un puerto de sala libre, como `7861`. Consulta [Preparar la dirección HTTPS del anfitrión](CONFIGURATION.md#prepare-the-hosts-https-address). |
+| La invitación falla | Comprueba que el Engine del invitado pueda alcanzar el puerto de la sala y confíe en el certificado para ese nombre de host exacto. En Tailscale, conecta ambos Engines a la misma red y usa el nombre completo `.ts.net`. Mantén activadas las comprobaciones de certificados y privado el puerto habitual de Marinara. |
+| El certificado cambió | Pide un código nuevo. Compara la **Huella digital del anfitrión** con el anfitrión antes de introducir una contraseña. |
+| Esperando aprobación | Pide al anfitrión que abra **Jugadores** y seleccione **Aprobar**. Solo ves el historial después de la aprobación. |
+| Desconectado | Mantén tu propio Marinara en ejecución mientras se reconecta. Después de reiniciar, vuelve a unirte. Para reutilizar el nombre de tu persona, pide al anfitrión que quite primero tu asiento anterior. |
+| Juego en espera | Revisa **Jugadores**. Si alguien está desconectado, el anfitrión puede elegir **Registrar pase**, **Quitar jugador** o **Pausar la sesión**. |
+| Game Master no disponible | Revisa la conexión de IA y el límite de generación del anfitrión. Si la configuración falló, selecciona **Empezar la partida** de nuevo. Si ves **Reintentar la ronda**, úsalo para conservar las acciones de todos. |
+| Ronda interrumpida | Revisa primero la narración y el estado de juego guardados. Si el GM respondió pero no se guardaron los cambios de personajes, **Reintentar la ronda** termina de guardarlos. **Reanudar la sesión** guarda los cambios pendientes y continúa. |
+| Comando restringido o medios ausentes | Pide al anfitrión que permita a los invitados [compartir una escena](CONFIGURATION.md#share-a-scene). Revisa la [compatibilidad multijugador](development/multiplayer.md#command-and-feature-compatibility) para los comandos. Nunca instales un archivo ni una extensión de otro participante. |
+
+Si tu ficha cambió mientras la editabas, copia los cambios que quieras conservar. Elige **Descartar ediciones** para cargar la ficha más reciente y vuelve a aplicar tus cambios. Si falta **Personaje**, comprueba que ambos jugadores hayan actualizado Marinara y que el anfitrión haya iniciado la partida.
 
 Al reportar un error de conexión, incluye el modo, la plataforma, el error visible y si la aprobación funcionó. No publiques invitaciones, contraseñas de sala, tokens de sesión, historiales privados ni API keys.
 

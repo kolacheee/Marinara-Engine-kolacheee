@@ -193,9 +193,25 @@ Les réponses rapides sont désactivées tant que tu n'actives pas **Quick answe
 
 Tu peux fermer sa fenêtre pendant qu'elle travaille. Une fine ligne en bas de la barre supérieure ondule pendant qu'elle travaille, devient verte quand elle a terminé, dorée tant qu'une approbation attend, et rouge si la dernière exécution a échoué. Quand sa fenêtre est fermée, une pastille dans la barre supérieure affiche **Working**, **Needs you**, **Done** ou **Failed**. Clique sur la pastille pour revenir à son chat.
 
-### Apparence
+### Choisir l'apparence et la façon de parler de Mari
 
-Sous **Search and Professor Mari settings → Appearance** (réglages de Search et de Professor Mari → apparence), choisis une apparence, par exemple **Basic**, **Prof. Mari loves Dottore** ou **Safari Prof. Mari**. Elle s'affiche dans son chat, dans Search, sur l'accueil et dans la barre supérieure. Certaines apparences se débloquent après assez de temps de jeu, et une apparence verrouillée indique tes heures de jeu jusqu'ici.
+Ouvre **Réglages de Search et de Professor Mari → Professor Mari** et choisis une fiche. **Utilisée** indique ton choix. Essaie **Office Mari** pour des réponses courtes et directes. L'apparence change dans son chat, dans Search, sur l'accueil et dans la barre supérieure. La voix change dès la prochaine demande. Un message déjà en attente garde la voix choisie à son envoi.
+
+Toutes les Mari ont les mêmes outils et autorisations. Quand elle lit un guide, sélectionne un lien sous **D'après la documentation** sous sa réponse pour ouvrir la section utilisée.
+
+**Professor Mari dorée** devient disponible après 100 heures de jeu. **Professor Mari en raton laveur sauvage** est disponible toute l'année. **Professor Mari en fête** apparaît pour la première fois le 29/12/2026, et **Professor Mari au lendemain d'une fête** le 01/01/2027 à 04:00, heure locale. Une fois qu'une Mari de fête apparaît, tu peux la choisir à tout moment, même si tu désactives les thèmes saisonniers.
+
+Quand les thèmes saisonniers sont activés, Marinara change automatiquement Mari chaque année selon l'heure locale de ton appareil.
+
+| Mari | Début | Fin |
+| --- | --- | --- |
+| **Professor Mari en raton laveur sauvage** | 30 octobre à 00:00 | 1er novembre à 12:00 |
+| **Professor Mari en fête** | 29 décembre à 00:00 | 1er janvier à 04:00 |
+| **Professor Mari au lendemain d'une fête** | 1er janvier à 04:00 | 4 janvier à 00:00 |
+
+Si tu choisis une autre Mari pendant un événement, elle reste jusqu'à la fin de celui-ci. Par exemple, quitter **Professor Mari en fête** laisse quand même **Professor Mari au lendemain d'une fête** prendre le relais à 04:00. Ta Mari habituelle revient après Halloween, puis le 4 janvier.
+
+Pour garder ta Mari habituelle et éviter les décorations, active **Thèmes saisonniers** dans **Réglages → Apparence**.
 
 ### Skills
 

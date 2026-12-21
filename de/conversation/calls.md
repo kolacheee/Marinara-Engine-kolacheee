@@ -90,6 +90,20 @@ Bleibst du eine Weile stummgeschaltet, siehst du „You are muted! Remember to u
 
 Verlässt du die Conversation während eines Anrufs, schrumpft sie zu einem schwebenden Popout mit dem Chat-Namen, der verstrichenen Zeit und **End call**. Klicke auf das Popout, um zurückzukehren. Der Anruf läuft weiter, während du stöberst.
 
+Die Wiedergabe im Hintergrund und die folgenden Mikrofoneinstellungen brauchen Calls 1.6.0 oder neuer.
+
+Marinara versucht, gesprochene Antworten auch dann abzuspielen, wenn du in einem anderen Tab bist. Pausiert dein Browser die Wiedergabe, kehre zum Anruf-Tab zurück und klick oder tippe, um sie fortzusetzen.
+
+### Mikrofoneinstellungen
+
+Wähle die Lautsprecher-Schaltfläche (**Character volume**). Unter **Microphone** findest du diese Einstellungen.
+
+- Schalte **Push to talk** ein und halte beim Sprechen die Mikrofon-Schaltfläche oder die Tastenkombination gedrückt. Die Standardtaste ist **V**. Du kannst einen anderen Buchstaben wählen.
+- Schalte **Pause mic during replies** ein, damit das Mikrofon die Stimme eines Charakters nicht aufnimmt. **Resume after** legt fest, wie lange es bis zum erneuten Zuhören wartet: 0 bis 2 Sekunden. Der Standard ist 0,5 Sekunden.
+- Schalte bei Local Whisper oder anbietereigener Eingabe **Noise suppression** ein, um Hintergrundgeräusche zu verringern. **End turn after silence** legt fest, wie lange auf deine Fortsetzung gewartet wird: 1 bis 10 Sekunden. Der Standard ist 3 Sekunden.
+
+Die Spracherkennung des Browsers steuert ihre Wartezeiten selbst. Bei der System-Diktierfunktion nutzt du die Mikrofoneinstellungen deines Geräts.
+
 ### Soundboard
 
 Das Soundboard hat vier eingebaute Töne, die du nicht löschen kannst: **Soft Chime**, **Tap**, **Sparkle** und **Pop**. Klicke auf **Upload**, um eigene hinzuzufügen (mp3, wav, ogg, webm oder m4a, jeweils bis zu 8 MB). Du kannst deine eigenen Uploads löschen. Charaktere können mit dem Soundboard-Befehl einen Ton abspielen.

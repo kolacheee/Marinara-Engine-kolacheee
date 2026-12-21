@@ -160,9 +160,19 @@ Une voix choisie appartient au modèle vocal sur lequel elle a été choisie. Si
 Tu choisis qui mène la partie sur la page de configuration, sous **Équipe**, dans le champ **GM**. Le mode se règle au moment de créer la partie.
 
 - **Standalone GM** (par défaut) : Marinara construit un GM pour toi. La page de configuration le décrit ainsi : "A snarky narrator running the show". Aucune fiche de personnage n'est nécessaire.
-- **Character GM** : l'une de tes propres fiches de personnage sert de GM. Le modèle joue ce personnage tout en menant la partie. Choisis-le pour une voix de narrateur bien précise.
+- **Character GM** : l'une de tes propres fiches de personnage sert de GM. Le modèle joue ce personnage tout en menant la partie. Choisis-le pour la façon dont ce personnage raconte les histoires.
 
 Pour une première partie, prends **Standalone GM**.
+
+### Voix du GM
+
+Avec la [synthèse vocale](../media/tts-setup.md) activée, tu peux choisir un narrateur pour chacun des deux modes de GM. La voix s'applique à la narration automatique et à **Lire la voix off** dans cette campagne, y compris lors des sessions suivantes. Les PNJ gardent leurs propres voix.
+
+1. Sélectionne **GM voice** à l'étape **Équipe** de la configuration. Dans une partie existante, ouvre **Session → Journal → Chronologie** et sélectionne **GM voice**.
+2. Choisis une voix dans la liste des voix du narrateur.
+3. Sélectionne **Aperçu** pour l'écouter.
+
+Sélectionne **Use global narrator** pour suivre à nouveau tes réglages de voix. Si tu passes le narrateur à une autre source de voix, la partie utilise le narrateur global jusqu'à ce que tu reviennes à la source précédente ou choisisses une nouvelle voix.
 
 ## Référence : inventaire avec un ensemble de règles
 

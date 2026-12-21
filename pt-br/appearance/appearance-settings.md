@@ -42,6 +42,7 @@ No layout clássico, essas seções ficam na aba **Aparência**, atrás de quatr
 | **Cor de destaque** | Botões, ícones ativos, contornos de foco, realces e bordas. O padrão é **Gradiente do Marinara**, uma mistura de rosa, laranja e ciano. |
 | **Pulsação do destaque** | Faz a cor de destaque clarear e escurecer suavemente, ou percorrer as cores de um gradiente. Ativada por padrão no computador e desativada no celular. |
 | **Modo RGB** | Faz a cor de destaque percorrer um arco-íris. A **Cor de destaque** salva continua igual. Desativado por padrão. |
+| **Tint menus with the accent color** (tingir os menus com a cor de destaque) | Desativado por padrão. Aplica uma camada transparente da cor de destaque a todos os menus, listas e janelas pop-up, inclusive no celular. Acompanha **Pulsação do destaque** e **Modo RGB**; com ambos desativados e um destaque em gradiente, usa a cor principal do gradiente. |
 
 A **Cor de destaque** aceita uma cor sólida ou um gradiente, uma transição suave entre duas ou mais cores. Clique em **Voltar ao padrão** para voltar ao padrão. O plano de fundo do aplicativo acompanha o modo Escuro ou Claro, e um tema personalizado pode definir o próprio. Só uma das opções **Pulsação do destaque** e **Modo RGB** pode ficar ativada por vez.
 

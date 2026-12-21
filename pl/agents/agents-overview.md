@@ -56,6 +56,8 @@ Każdy agent działa w jednym punkcie wokół odpowiedzi, nazywanym jego **pipel
 | **Parallel** | Równocześnie z odpowiedzią. Nie może jej zmienić. | Reakcje publiczności na żywo |
 | **Post-Processing** | Po odpowiedzi. Może ją odczytać, a agenci przepisujący mogą ją zmienić. | Większość trackerów, czyszczenie tekstu, obrazy |
 
+Gdy ponawiasz uruchomienie agenta dla wcześniejszej odpowiedzi, silnik odtwarza wcześniejszy stan zapisanych [zmiennych czatu](../prompts/macros.md#chat-variables), korzystając ze zmian zapisanych przy każdej odpowiedzi. Ręczna zmiana w Ustawieniach czatu może nadal pojawić się przy ponowieniu, ponieważ nie ma historii odpowiedzi.
+
 ## Jak sprawdzić, czy agent zadziałał
 
 - Agenci trackerów zapisują dane na pasku HUD i w panelach trackerów. Jeśli godzina, miejsce, nastrój albo statystyki się zmieniły, tracker zadziałał.

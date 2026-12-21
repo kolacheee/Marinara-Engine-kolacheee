@@ -55,7 +55,7 @@ Les phases n'ajoutent pas `stage` au contexte de log. Les services lancés penda
 
 ## Durée des opérations de stockage
 
-`db/file-backed-store.ts` écrit une ligne chaque fois qu'il charge les fichiers d'un chat en mémoire et chaque fois qu'il enregistre un fragment (`logStorageStep`) :
+Le stockage natif sur fichiers écrit une ligne chaque fois qu'il charge les fichiers d'un chat en mémoire et chaque fois qu'il enregistre un fragment (`logStorageStep` dans `db/file-table-store.ts`) :
 
 - `event: "storage.load"` contient l'identifiant du chat sous `key`, `elapsedMs`, `rows` (y compris les lignes mal classées lues dans les fichiers d'autres chats) et `bytes` (la taille sur disque des fichiers de fragments du chat connus du stockage ; un fichier dont la taille ne peut pas être lue compte pour 0). Le chargement lit et analyse de façon synchrone : toutes les autres requêtes attendent donc qu'il se termine. À partir de 500 ms, la ligne est écrite au niveau warn, visible avec le réglage par défaut `LOG_LEVEL=warn`.
 - `event: "storage.save"` contient `table/key`, `elapsedMs` et `chars` (la longueur du JSON sérialisé). Avec `STORAGE_SKIP_UNCHANGED_WRITES` activé, un fragment dont le contenu n'a pas changé n'est pas réécrit, et sa ligne apparaît quand même. L'enregistrement rend la main entre les tranches tant que `STORAGE_YIELDING_SERIALIZE` est activé, ce qui est le cas par défaut : un long enregistrement correspond donc surtout à du temps écoulé. La sérialisation d'une très grosse ligne et l'assemblage du texte final bloquent encore les autres requêtes, environ 100 ms pour un chat de 16 000 messages. À partir de 500 ms, la ligne est écrite au niveau info.
@@ -71,7 +71,7 @@ Un échec doit produire exactement une ligne, écrite par le code qui décide de
 - **Emplacement de cette ligne :**
   - erreurs 500 inconnues : `middleware/error-handler.ts`
   - échecs d'agents : `executeAgent` (warn, échec non critique)
-  - génération de chat échouée : catch principal de `generate.routes.ts`
+  - génération de chat échouée : catch principal de `services/generation/run-generation.ts`
   - Le fournisseur correspondant lève sans journaliser. Au plus, il ajoute une ligne debug nommant le modèle avec l'erreur brute, comme Grok CLI et Claude (Subscription). Claude (Subscription) lève un message lisible contenant déjà l'erreur SDK ; il ne joint donc pas aussi cette erreur comme `cause`. L'erreur SSE du chat et le texte d'erreur d'agent ajoutent le message de la cause, ce qui dupliquerait le texte.
 - **Les annulations sont info.** Arrêt utilisateur, onglet fermé ou signal annulé sont attendus. Utilise `failureLevel(err)` ou `failureLevel(err, "warn")` de `lib/log-context.ts`. Il renvoie `"info"` quand `isCancellation(err)` est vrai. Un `TimeoutError` est un véritable échec, pas une annulation.
 

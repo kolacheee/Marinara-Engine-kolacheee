@@ -85,6 +85,20 @@ Tile-Packs enthalten die Farbpalette und jedes Tile als Reihen von Pixeln: jede 
 
 Ein Pack braucht nur die Tiles, die es ändert, und alles, was es weglässt, wird schlicht gezeichnet. Nennt ein Pack ein Tile, das Marinara nicht zeichnet, behält es den Rest und sagt, was es weggelassen hat.
 
+### Inventarsymbole wählen
+
+Symbolpakete ändern die Bilder in Game Mode. Deine Gegenstände und Regeln bleiben gleich.
+
+1. Öffne **Agenten → Icon packs** und klick auf **Import an icon pack**.
+2. Wähle eine Board-Pack-JSON-Datei mit `"environment": "icons"`. Prüfe Bilder, Version und Symbolanzahl in der Vorschau.
+3. Klick auf **Import pack**. Das Paket erscheint in der Liste.
+4. Wähle unter **Default for all campaigns** ein Paket. **Automatic** wählt das alphabetisch erste Paket.
+5. Um ein einzelnes Spiel zu ändern, öffne darin **Chat-Einstellungen → Icon packs**. Wähle ein Paket, **Use default** oder **No icon pack**.
+
+Klick unter **Agenten → Icon packs** auf den Namen eines Pakets, um es erneut anzusehen, mit **Exportieren** zu exportieren oder mit **Entfernen** alle seine Versionen zu entfernen.
+
+Ein Gegenstand ohne passendes Bild zeigt seinen Anfangsbuchstaben. Siehst du **Missing pack**, importiere das Paket erneut oder wähle ein anderes. Gibt es eine Version bereits mit anderen Bildern, gib der neuen Datei eine höhere Versionsnummer.
+
 ### Die Stadt
 
 Ist die Party in einer Siedlung, wähl sie auf der Oberwelt aus und dann **Betreten**, um die Stadt zu sehen. Sie ist aus der Welt heraus angelegt: Straßen und ein Platz, die Orte, die die Welt oder die Geschichte darin hat (an ihren Gebäuden beschriftet), in einem größeren Ort eine Halle, Werkstätten für die Gewerbe, für die der Ort bekannt ist, und Wohnhäuser. Die Leute sind dort, wo die Stunde sie hinführt: tagsüber bei der Arbeit, in der Abenddämmerung auf dem Platz, nachts zu Hause.

@@ -168,9 +168,9 @@ Drei Schalter unter den Farbwählern erweitern den Stil. Jeder ist anfangs aus u
 
 | Schalter | Was er anwendet |
 | --- | --- |
-| **Apply preset font** (Preset-Schrift anwenden) | Die Widget-Schrift, für Nachrichten, Eingabefelder und Chat-Bedienelemente. |
-| **Apply preset shape** (Preset-Form anwenden) | Die Rahmenform, für Roleplay-Nachrichten (klassisch und Visual Novel), das Game-Dialogfeld, Eingabefelder und Bedienelemente. Conversation-Nachrichten behalten ihre eigene Form. |
-| **Apply preset colors** (Preset-Farben anwenden) | Die Rahmen-, Hintergrund- und Textfarben für diese Bereiche, einschließlich Conversation-Nachrichten. Auch deine eigenen Farben und Farbverläufe gelten dort. Wörtliche Rede behält die eigene Dialogue Highlight Color des jeweiligen Charakters oder der jeweiligen Persona. Eine Nachricht aus HTML, etwa die gestaltete Karte eines Agenten, behält die Textfarben, die sie selbst festlegt. |
+| **Preset-Schrift anwenden** | Die Widget-Schrift, für Nachrichten, Eingabefelder und Chat-Bedienelemente. |
+| **Preset-Form anwenden** | Die Rahmenform, für Roleplay-Nachrichten (klassisch und Visual Novel), das Game-Dialogfeld, Eingabefelder und Bedienelemente. Conversation-Nachrichten behalten ihre eigene Form. |
+| **Preset-Farben anwenden** | Die Rahmen-, Hintergrund- und Textfarben für diese Bereiche, einschließlich Conversation-Nachrichten. Auch deine eigenen Farben und Farbverläufe gelten dort. Wörtliche Rede behält die eigene Dialogue Highlight Color des jeweiligen Charakters oder der jeweiligen Persona. Eine Nachricht aus HTML, etwa die gestaltete Karte eines Agenten, behält die Textfarben, die sie selbst festlegt. |
 
 Die Verlaufsschaltflächen **Load More** (Mehr laden) und **Show older** (Ältere anzeigen) folgen den Schaltern wie andere Chat-Bedienelemente. Im Game Mode gelten die Schalter außerdem für Randbemerkungen, HUD-Widgets, das Kartenpanel, Charakterbögen, Protokolle, das Inventar, Kampfpanels und Dialogfenster. Professor Mari kann auch eigene Themes für diese Bereiche erstellen.
 
@@ -209,7 +209,7 @@ Im Theme-Editor gibt es eine ausklappbare **CSS Variable Reference** (CSS-Variab
 | `--sidebar-border` | Rahmen der Seitenleiste |
 | `--marinara-shell-edge-border` | Linker und rechter Rand der Hülle |
 | `--destructive` | Fehler und Löschen |
-| `--popover` | Hintergrund des Dropdown-Menüs |
+| `--popover` | Einige kleine Schaltflächen |
 | `--accent` | Hervorhebung beim Draufzeigen |
 
 Ein Theme kann jede CSS-Variable setzen, die Marinara verwendet, nicht nur diese. Manche Effekte haben eigene Variablen. Zum Beispiel fordert `--marinara-theme-accent-pulse: enabled` die pulsierende Akzent-Animation an.
@@ -223,7 +223,8 @@ Manche Variablen färben mehr Flächen ein, als ihr Name in der Tabelle vermuten
 | Die Seitenleiste und ein daneben geöffnetes oder in einem eigenen Fenster schwebendes Panel (Einstellungen, Chats, Charaktere, Personas, Lorebooks, Presets, Verbindungen, Agenten) | `--sidebar` |
 | Editor-Seiten (Charakter-, Persona-, Preset-, Lorebook-, Verbindungs- und Agenten-Editoren) | `--sidebar` im dunklen Modus mit dem visuellen Theme Default, sonst `--background` |
 | Karten, die Kästen in Editoren sowie die Panels und Schaltflächen der Chat-Bedienelemente | `--card` |
-| Dropdown-Menüs | `--popover` |
+| Menüs: Kontextmenüs, Listen und Auswahlfelder, die Menüs des Nachrichtenfelds und von Professor Mari, Pop-ups, Hinweise und Hilfeblasen | `--mari-menu-bg`. Ist die Variable nicht gesetzt, wird `--mari-window-bg` verwendet, danach `--card` (siehe [Menüs gestalten](#styling-menus)) |
+| Die Antwortschaltflächen eines eingehenden Anrufs und einige andere kleine Schaltflächen, die über etwas anderem liegen | `--popover` |
 | Chat-Einstellungen und die anderen Chat-Fenster | `--mari-window-bg`. Nicht gesetzt fällt es auf die eigene Farbe des Chat-Widget-Stils zurück (die Stile Mari und Dottore legen eine fest), danach auf `--card`. Bei diesen Stilen färbt `--card` allein die Fenster nicht um; setze `--mari-window-bg` (siehe [Chat-Fenster und aufklappbare Abschnitte gestalten](#styling-chat-windows-and-drawers)) |
 | Die Seite hinter allem | `--background` |
 
@@ -334,6 +335,37 @@ Setze eine Variable in `:root`, um alle Fenster zu ändern, oder an einem Selekt
 }
 ```
 
+## Menüs gestalten
+
+Kontextmenüs, die Listen und Auswahlfelder, die sich aus einem Feld öffnen, die Menüs im Nachrichtenfeld und bei Professor Mari, Emoji- und andere Pop-ups sowie Hilfeblasen haben alle die Klasse `.mari-menu`. Sie sehen wie die Chat-Fenster aus, sodass ein Theme mit gesetzten `--mari-window-*`-Variablen passende Menüs erhält. Für ein eigenes Aussehen der Menüs setzt du diese Variablen:
+
+| Variable | Was sie steuert | Wenn nicht gesetzt |
+| --- | --- | --- |
+| `--mari-menu-bg` | Menühintergrund | `--mari-window-bg`, danach `--card` |
+| `--mari-menu-text` | Menütext; der graue Text wird daraus gemischt | `--mari-window-text`, danach `--foreground` |
+| `--mari-menu-border` | Rahmenfarbe des Menüs | `--mari-window-border` |
+| `--mari-menu-radius` | Eckenrundung des Menüs | `--mari-window-radius` |
+| `--mari-menu-shadow` | Menüschatten | `--mari-window-shadow` |
+| `--mari-menu-backdrop-filter` | Unschärfe hinter dem Menü | `--mari-window-backdrop-filter`, danach 12px Unschärfe |
+
+Dieses Beispiel macht jedes Menü durchsichtiger als die Fenster, mit stärkerer Unschärfe:
+
+```css
+:root {
+  --mari-menu-bg: rgb(24 40 64 / 0.55);
+  --mari-menu-backdrop-filter: blur(20px);
+}
+```
+
+Ist **Tint menus with the accent color** unter **Einstellungen → Darstellung** an, liegt eine Tönung in der Akzentfarbe über deinem Menühintergrund. Für eine andere Farbe setzt du `--mari-menu-tint` auf `:root`, zum Beispiel `--mari-menu-tint: #7cc8ff;`. Die Variable nimmt eine einzelne Farbe, keinen Verlauf, und hat bei ausgeschaltetem Schalter keine Wirkung. Deine Farbe wird genau wie angegeben verwendet; prüf deshalb, ob der graue Text darauf noch lesbar ist.
+
+- **Modell für diesen Chat** bleibt undurchsichtig, damit ein unruhiger Chat-Hintergrund nie durch die Modellnamen scheint. Mit eingeschaltetem **Preset-Farben anwenden** folgt es wie die anderen Menüs `--mari-menu-bg` und `--mari-window-bg`.
+- Mit eingeschaltetem **Preset-Farben anwenden** übernehmen die Chat-Menüs die Farben des Chat-Widget-Stils, wenn das Theme keine der beiden Variablen setzt. Die Variablen `--mari-chat-*` färben Nachrichten und Eingabefelder, keine Menüs.
+- Bei reduzierten Effekten gibt es keine Unschärfe; ein durchsichtiger Menühintergrund liegt dann auf der undurchsichtigen Seitenfarbe.
+- Die Zeile unter dem Mauszeiger erhält einen leichten Farbton der Menütextfarbe und passt so zu jedem Menühintergrund. `--accent` ändert ihn nicht.
+- Ein im UI Editor für **Menüs und Pop-ups** gesetzter Hintergrund ersetzt den gesamten Menühintergrund, einschließlich der oben genannten undurchsichtigen Hintergründe und der Akzenttönung. Eine durchsichtige Farbe dort macht auch **Modell für diesen Chat** durchsichtig.
+- Auf einem Handy öffnen sich viele Menüs als Panel vom unteren Bildschirmrand. Sie verwenden dieselben Variablen, haben aber oben ihre eigene Rundung. Auf iPhone und iPad haben die meisten dieser Panels keine Unschärfe; auch dort liegt ein durchsichtiger Menühintergrund auf der undurchsichtigen Seitenfarbe.
+
 ## Schwebende Panels gestalten
 
 Am Computer können Einstellungen, Chats, Charaktere, Personas, Lorebooks, Presets, Verbindungen und Agenten in einem eigenen Fenster schweben (siehe [Ein Panel neben deiner Arbeit schweben lassen](../settings/settings-overview.md#float-a-panel-beside-your-work-computer)). Diese Fenster sind keine Chat-Fenster, deshalb greifen die obigen Klassen hier nicht. Ein Theme kann diese verwenden:
@@ -363,7 +395,7 @@ Gestalte nur das Aussehen dieser Fenster. Nutze sie nie, um ein Bedienelement au
 
 ## Nachrichten, Eingabefelder und Chat-Bedienelemente gestalten
 
-Mit den drei **Apply preset**-Schaltern kann auch ein eigenes Theme das Widget-Design im restlichen Chat nutzen. Ein Theme kann jeden Teil mit den folgenden Variablen überschreiben. Bitte Professor Mari um ein passendes Chat-Theme, wenn du das CSS nicht selbst schreiben möchtest.
+Mit den drei Schaltern **Use widget … in chat** kann auch ein eigenes Theme das Widget-Design im restlichen Chat nutzen. Ein Theme kann jeden Teil mit den folgenden Variablen überschreiben. Bitte Professor Mari um ein passendes Chat-Theme, wenn du das CSS nicht selbst schreiben möchtest.
 
 | Teil | Klasse |
 | --- | --- |
@@ -374,7 +406,7 @@ Mit den drei **Apply preset**-Schaltern kann auch ein eigenes Theme das Widget-D
 | Conversation-Nachrichtentext ohne Rahmen | `.mari-chat-style-text` |
 | Chat-Bedienelemente, einschließlich Calls und Conversation-Gruppensteuerung | `.mari-chat-style-control` |
 | Verlaufsschaltflächen: **Load More**, **Show older**, **Show newer**, **Latest** sowie **Older**, **All** und **Show more older logs** in den Game-Protokollen. Sie haben zusätzlich `.mari-chat-style-control` | `.mari-chat-history-pager` |
-| Eine Nachricht aus HTML, etwa die gestaltete Karte eines Agenten. Darin gesetzte Textfarben bleiben erhalten, wenn **Apply preset colors** an ist | `.mari-html-content` |
+| Eine Nachricht aus HTML, etwa die gestaltete Karte eines Agenten. Darin gesetzte Textfarben bleiben erhalten, wenn **Preset-Farben anwenden** an ist | `.mari-html-content` |
 
 | Variable | Wirkung |
 | --- | --- |
@@ -388,7 +420,7 @@ Mit den drei **Apply preset**-Schaltern kann auch ein eigenes Theme das Widget-D
 | `--mari-chat-control-color`, `--mari-chat-control-radius` | Symbolfarbe und Rundung der Chat-Schaltflächen |
 | `--mari-chat-input-bg` | Hintergrund in Eingabefeldern |
 
-Ein Beispiel mit eingeschaltetem **Apply preset font** und **Apply preset colors**:
+Ein Beispiel mit eingeschaltetem **Preset-Schrift anwenden** und **Preset-Farben anwenden**:
 
 ```css
 :root {
@@ -399,7 +431,7 @@ Ein Beispiel mit eingeschaltetem **Apply preset font** und **Apply preset colors
 }
 ```
 
-Nicht gesetzte Variablen folgen den Widget-Einstellungen und dem Preset. Damit diese Variablen über die eingebaute Gestaltung wirken, muss der zugehörige Schalter an sein. Conversation-Nachrichten behalten ihre eigene Form, auch wenn **Apply preset shape** an ist. Eigene Themes können die Klassen auch direkt ansprechen; Fokusumrisse, Menüs und Nachrichteninhalte dürfen dabei nicht von dekorativen Formen abgeschnitten werden.
+Nicht gesetzte Variablen folgen den Widget-Einstellungen und dem Preset. Damit diese Variablen über die eingebaute Gestaltung wirken, muss der zugehörige Schalter an sein. Conversation-Nachrichten behalten ihre eigene Form, auch wenn **Preset-Form anwenden** an ist. Eigene Themes können die Klassen auch direkt ansprechen; Fokusumrisse, Menüs und Nachrichteninhalte dürfen dabei nicht von dekorativen Formen abgeschnitten werden.
 
 Conversation-Sprechblasen sind standardmäßig höchstens `32rem` breit. Mit `--mari-conversation-bubble-max-width` änderst du das, mit oder ohne die Schalter **Apply preset**, zum Beispiel mit `:root { --mari-conversation-bubble-max-width: 100%; }`. Am Computer hat **Custom bubble width** unter **Einstellungen → Conversation → Conversation-Layout** Vorrang, solange es eingeschaltet ist.
 

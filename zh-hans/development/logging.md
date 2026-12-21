@@ -55,7 +55,7 @@ const db = await startup.phase("storage.open", () => getDB());
 
 ## 存储耗时
 
-`db/file-backed-store.ts` 每次把聊天文件加载进内存，以及每次保存分片时，都会写一行日志（`logStorageStep`）：
+原生文件存储每次把聊天文件加载进内存，以及每次保存分片时，都会写一行日志（`db/file-table-store.ts` 中的 `logStorageStep`）：
 
 - `event: "storage.load"` 包含作为 `key` 的聊天 ID、`elapsedMs`、`rows`（包括从其他聊天文件里读到的错放行）和 `bytes`（存储模块已知的该聊天分片文件在磁盘上的大小；无法读取大小的文件按 0 计算）。加载会同步读取和解析，所以所有其他请求都要等待。耗时达到 500 ms 时以 warn 级别记录，默认的 `LOG_LEVEL=warn` 就能显示。
 - `event: "storage.save"` 包含 `table/key`、`elapsedMs` 和 `chars`（序列化后 JSON 的长度）。开启 `STORAGE_SKIP_UNCHANGED_WRITES` 时，内容未变的分片不会重写，但仍会记录日志。`STORAGE_YIELDING_SERIALIZE` 默认开启，保存会在各片段之间让出控制权，所以保存时间较长主要反映实际经过的时间。序列化单个超大行以及拼接最终文本时，仍会阻塞其他请求；含 16,000 条消息的聊天大约阻塞 100 ms。耗时达到 500 ms 时以 info 级别记录。
@@ -71,7 +71,7 @@ const db = await startup.phase("storage.open", () => getDB());
 - **记录位置：**
   - 未知 500：`middleware/error-handler.ts`
   - 智能体失败：`executeAgent`（非关键失败，用 warn）
-  - 聊天生成失败：`generate.routes.ts` 的主 catch
+  - 聊天生成失败：`services/generation/run-generation.ts` 的主 catch
   - 相应服务商代码只抛出，不记录。最多像 Grok CLI 和 Claude (Subscription) 一样，补一行包含模型名和原始错误的 debug。Claude (Subscription) 抛出的友好消息已经包含 SDK 错误文本，因此不会再把 SDK 错误附为 `cause`；聊天 SSE 错误和智能体错误文本会追加原因消息，否则用户会看到重复内容。
 - **取消用 info。**用户停止、关闭标签页或中止信号都是预期结果。使用 `lib/log-context.ts` 中的 `failureLevel(err)` 或 `failureLevel(err, "warn")`。`isCancellation(err)` 为真时返回 `"info"`。`TimeoutError` 是真实失败，不算取消。
 

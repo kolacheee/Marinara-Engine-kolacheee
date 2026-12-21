@@ -135,9 +135,10 @@ Ce sont des fonctions facultatives. Les commandes sont des actions qu'un personn
 - **Illustrations**, **Video clips** (clips vidéo) : ajoute l'agent Illustrator à ce chat.
 - **Combat** : ajoute l'agent Combat à ce chat.
 - **Soundtrack** (bande-son) : ajoute l'agent Music DJ et active les agents.
-- **Personal Notes** (notes personnelles), **Reminders** (rappels), **Whisper** (murmure) : utilise un chat solo, ou un chat de groupe avec la génération **Individual** (individuel).
+- **Whisper** (murmure) : utilise un chat solo, ou un chat de groupe avec la génération **Individual** (individuel).
 - **Indices sonores** : rien de plus pour lire des sons de Game Assets. Pour générer de nouveaux sons, choisis une connexion Musique et effets sonores avec les effets sonores activés.
-- **Documents**, **HTML Artifacts** (artefacts HTML), **Rolls** (jets), **Direct Messages** (messages privés), **Interruptions** : rien de plus.
+- **Images de la galerie** : des images avec une description dans la galerie de chaque personnage. Jusqu'à 20 des plus récentes sont proposées, sans les emojis ni les stickers. Voir [Décrire des images](../characters/galleries.md#describe-pictures).
+- **Documents**, **HTML Artifacts** (artefacts HTML), **Notes personnelles**, **Rappels**, **Rolls** (jets), **Direct Messages** (messages privés), **Interruptions** : rien de plus.
 
 **Rolls**, **Combat**, **Documents** et **Whisper** demandent aussi qui peut les utiliser : **All** (tous) les personnages, ou seulement le **Narrator** (narrateur). Le narrateur est le personnage que tu choisis sous **Narrator character** (personnage narrateur). Il peut utiliser les commandes réservées au narrateur et lire les notes, rappels et murmures de tout le monde.
 
@@ -190,6 +191,14 @@ Les agents peuvent aussi lire les murmures :
 - Chaque murmure est marqué comme privé et nomme son destinataire. Ce qu'un agent écrit à partir de lui, comme une entrée de lorebook ou une note de tracker, peut quand même atteindre d'autres personnages.
 - Dans un salon multijoueur hébergé, les agents et l'ordre de réponse **Smart** ne reçoivent aucun murmure.
 - Relationship Tracker et Memory Nag lisent eux-mêmes le chat et ne voient pas encore les murmures.
+
+### Notes dans un groupe fusionné
+
+Avec la génération **Fusionné (narrateur)**, une seule réponse fait parler tous les personnages ; le narrateur conserve donc toutes les notes et tous les rappels :
+
+- Une note qui ne nomme aucun personnage appartient au narrateur, pour les fils de l'histoire qu'il veut garder à l'esprit. Si tu as choisi un **Personnage narrateur**, la note appartient à ce personnage.
+- Le narrateur peut aussi garder une note pour un personnage, par exemple ses secrets ou ses projets. Le modèle la voit indiquée comme connue de ce seul personnage.
+- Passe le groupe à la génération **Individuel** et chaque note reste avec son propriétaire. Chaque personnage ne reçoit de nouveau que ses propres notes, et le personnage narrateur continue à toutes les lire.
 
 ### Tes notes privées
 

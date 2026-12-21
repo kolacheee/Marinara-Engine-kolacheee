@@ -60,7 +60,7 @@ As seções que você vê dependem do modo do chat. A seção **Impersonate** é
 - **Chats conectados**: liga um chat a outro. Veja [Chats conectados](connected-chats.md).
 - **Lorebooks**: anexa informações do mundo. Veja [Visão geral dos lorebooks](../lorebooks/overview.md).
 - **Resumos**: revisa e cria resumos. Veja [Memory Recall e resumos do chat](../agents/memory.md#summaries-in-roleplay). (Onde os resumos se aplicam.)
-- **Contexto ativo**: mostra os lorebooks e o contexto ativos neste chat. Veja [Orçamento de tokens e recursão](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context).
+- **Contexto ativo**: mostra os lorebooks, as entradas de Resumo do chat e outros contextos ativos neste chat. Veja [Orçamentos de tokens e recursão](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context) e [Ver quais resumos uma resposta usou](../agents/memory.md#see-which-summaries-a-reply-used).
 - **Agents** (agentes): ativa os ajudantes. Veja [Agentes: ajudantes de IA para os seus chats](../agents/agents-overview.md).
 - **Agent activity** (atividade dos agentes): mostra o que os agentes fizeram. Execute os trackers de novo, repita ou pare agentes e limpe os trackers. Veja [Agent activity](../roleplay/getting-started.md#agent-activity). (Roleplay, com agentes ou Advanced Memory ativados.)
 - **Author's Notes** (notas do autor): uma nota que o modelo lê a cada turno. Veja [Author's Notes](../roleplay/getting-started.md#authors-notes). (Roleplay.)
@@ -219,6 +219,6 @@ Abra **Configurações → Aparência → Botões e janelas do chat** e encontre
 
 - **Font** (fonte), **Shape** (forma) e os três seletores de cor abaixo dos presets combinam o visual. As fontes instaladas no Marinara aparecem na lista de fontes. Escolher um preset de novo redefine a fonte, a forma e as cores personalizadas.
 - **Button size (px)** (tamanho do botão em pixels) define o tamanho dos botões móveis do chat, de 32 a 96. Um campo vazio mantém o padrão.
-- **Apply preset font**, **Apply preset shape** e **Apply preset colors** (aplicar a fonte, a forma e as cores do preset) estendem o estilo às mensagens, às caixas de entrada e aos controles do chat. Cada um funciona de forma independente, e todos começam desativados. As mensagens de Conversation usam a fonte e as cores, mas mantêm a própria forma. Com **Apply preset colors** ativado, as falas entre aspas mantêm a Dialogue Highlight Color própria de cada personagem ou persona.
+- **Aplicar a fonte do preset**, **Aplicar a forma do preset** e **Aplicar as cores do preset** (aplicar a fonte, a forma e as cores do preset) estendem o estilo às mensagens, às caixas de entrada e aos controles do chat. Cada um funciona de forma independente, e todos começam desativados. As mensagens de Conversation usam a fonte e as cores, mas mantêm a própria forma. Com **Aplicar as cores do preset** ativado, as falas entre aspas mantêm a Dialogue Highlight Color própria de cada personagem ou persona.
 
 Essas escolhas não movem as janelas. Elas são salvas com as preferências do aplicativo e sincronizam com os navegadores conectados ao mesmo servidor. Veja [Temas de CSS personalizados](../appearance/custom-css-themes.md#ready-made-chat-window-styles).

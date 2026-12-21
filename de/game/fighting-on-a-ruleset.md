@@ -14,6 +14,8 @@ Der Bildschirm gehört dem Regelsatz:
 
 Jede Aktion wird in den Charakterbogen geschrieben, sobald sie wirkt. Schließt du den Tab mitten im Kampf, geht nichts verloren, und der GM erfährt danach, dass die Zahlen feststehen.
 
+Um eine Aktion ohne Ausführen zu prüfen, bewege den Mauszeiger darüber oder fokussiere sie mit <kbd>Tab</kbd>. Tippe auf dem Handy daneben auf **Inspect action**. Die Details zeigen die Beschreibung und möglichen Wirkungen, die der Regelsatz bereitstellt. Drück <kbd>Esc</kbd> oder tippe außerhalb, um die Details zu schließen.
+
 ## Deinen Zug machen
 
 1. Lies im Protokoll und im Panel die Runde, die Reihenfolge und deine Budgets ab.
@@ -54,6 +56,22 @@ Was ein Zug umfasst, bestimmt der Regelsatz.
 ## Zustände
 
 Ein Zustand ist eine anhaltende Wirkung auf einen Kämpfer. Je nach Regelsatz kann er deine Rettungswürfe (Würfe, um einer Wirkung zu widerstehen) erschweren oder erleichtern, jede Schadensart halbieren, dich davon abhalten, dich gegen seinen Verursacher zu wenden oder näher an ihn heranzugehen, oder enden, wenn dieser ausfällt. Er kann auch einen Wert ändern: deine Verteidigung erhöhen, deinen Angriffen, Rettungswürfen und vergleichenden Proben Würfel hinzufügen oder abziehen oder dich verlangsamen. Das Protokoll zeigt jeden davon neben dem Wurf, den er verändert hat, und die Chancen im Menü berücksichtigen ihn. Manche halten bis zum Beginn deines nächsten Zuges oder nur bis zum nächsten Angriff oder Rettungswurf, für den sie gelten. Ein Regelsatz kann außerdem etwas wie Erschöpfung auf einer Leiste auf deinem Bogen zählen, sodass jede Stufe die Lage ein wenig verschlechtert, solange sie anhält.
+
+## Wenn ein Charakter zu Boden geht
+
+Manche Regelsätze erfassen Sterben als eine steigende und fallende Zahl statt als angesammelte erfolgreiche und gescheiterte Würfe. Die Statuskarte zeigt den Zähler mit seiner Beschriftung und einer Punktreihe: ein Punkt pro Schritt zum Tod, gefüllt bis zum aktuellen Stand. Auch die Zeile des Charakters in der Zugreihenfolge nennt den Stand; beim Öffnen erscheinen die Punkte. Ein Screenreader sagt „Sterben 2 von 4“, und das Protokoll verwendet dieselbe Formulierung. Die Namen stammen aus dem Regelsatz, ebenso die Bezeichnungen für einen zuvor verletzten Charakter (Verwundet) und einen vom Schicksal gezeichneten (Verdammt). Jeder Wert erscheint nur, solange er über 0 liegt.
+
+- **Zu Boden gehen.** Bei 0 Trefferpunkten beginnt das Sterben bei der Zahl des Regelsatzes, etwa 1, oder nach einem kritischen Treffer höher, etwa bei 2. Verwundet wird addiert: Wer schon einmal starb, steht beim nächsten Mal schlechter da. Die meisten Regelsätze machen den Charakter außerdem bewusstlos und verschieben seinen Zug unmittelbar vor den Zug, in dem er zu Boden ging. Die Stärke eines Schlags tötet nach dieser Regel nie von sich aus: Ein Charakter stirbt, wenn der Zähler seine Grenze erreicht.
+- **Die Erholungsprobe.** Zu Beginn des Zuges des sterbenden Charakters würfelt Marinara eine unmodifizierte Probe gegen eine Zahl, die mit dem Zähler steigt. Du würfelst nicht selbst und kannst sie nicht überspringen. Ein Erfolg senkt den Zähler, ein kritischer Erfolg um 2. Ein Fehlschlag erhöht ihn, ein kritischer Fehlschlag um 2. Ein Ergebnis ist kritisch, wenn es mindestens 10 über oder unter der Zahl liegt. Unabhängig vom Abstand verbessert die höchste Würfelseite das Ergebnis anschließend um eine Stufe, die niedrigste verschlechtert es um eine. Das Protokoll zeigt Wurf, erforderliche Zahl und Änderung: „Miras Erholungsprobe: 15 gegen 12, Erfolg. Sterben von 2 auf 1.“
+- **Schaden am Boden.** Jeder Treffer erhöht den Zähler gemäß Regelsatz; ein kritischer Treffer kann ihn stärker erhöhen.
+- **0 erreichen.** Fällt der Zähler auf 0, endet das Sterben und Verwundet steigt um 1. Der Charakter bleibt aber bei 0 Trefferpunkten am Boden und legt keine weiteren Proben ab. Ein Verbündeter kann ihn weiterhin heilen, und ein Treffer beginnt das Sterben erneut.
+- **Geheilt werden.** Heilung über 0 Trefferpunkte weckt den Charakter, und er handelt im nächsten eigenen Zug. Starb er noch, endet das Sterben und Verwundet steigt um 1, außer der Regelsatz nimmt diese Heilungsart davon aus. Ein bereits stabiler Charakter behält den Verwundet-Wert, den er beim Erreichen von 0 erhielt.
+- **Sterben.** Erreicht der Zähler die Grenze des Regelsatzes, ist der Charakter tot. Verdammt senkt diese Grenze.
+- **Dem Tod entkommen.** Ein Regelsatz kann Rettung durch Punkte wie Heldenpunkte erlauben. Marinara verbraucht dann automatisch alle davon in dem Moment, in dem der Zähler tödlich würde, ohne vorher zu fragen. Das Sterben endet, der Charakter liegt stabil bei 0 Trefferpunkten, und Verwundet steigt nicht. Das Protokoll nennt den Verbrauch. Ohne verbleibende Punkte stirbt der Charakter. Punkte helfen weder, wenn Verdammt die Grenze auf den aktuellen Stand senkt, noch gegen eine sofort tödliche Wirkung.
+- **Erste Hilfe.** Ein Regelsatz kann jemandem neben einem sterbenden Charakter erste Hilfe anbieten. Die erforderliche Zahl steigt mit dessen Nähe zum Tod. Ein Erfolg stabilisiert ihn; ein kritischer Fehlschlag kann ihn dem Tod einen Schritt näher bringen.
+- **Niemand steht mehr.** Der Kampf ist verloren, wenn niemand in deiner Party mehr steht, auch wenn jemand noch stirbt. Er läuft nur weiter, wenn ein sterbender Charakter Gesundheit regeneriert und dadurch wieder aufstehen könnte.
+
+Gesundheit, Schaden und Zähler werden bei jeder Änderung auf den Bogen geschrieben, wie im restlichen Kampf. Was dein Regelsatz dem Game Master überlässt, etwa Verwundet durch Behandlung oder Rast zu beenden, bleibt weiterhin dessen Aufgabe.
 
 ## Regelsätze mit Würfelpools
 
@@ -113,6 +131,8 @@ So nutzt du das Spielfeld:
 5. Drück <kbd>Esc</kbd>, um eine angefangene Auswahl abzubrechen und den Tastaturfokus zurück ins Menü zu bringen.
 
 Du kannst Bewegung vor und nach einer Aktion ausgeben. Das Menü kehrt mit dem Rest zurück, und das Panel zeigt ihn als **Movement** (Bewegung) in der Einheit des Regelsatzes.
+
+Manche Regelsätze berechnen eine Aktion fürs Gehen. Dein Zug beginnt dann ohne Bewegung, und jedes Feld nennt seine Kosten, etwa „1 Aktion“. Ein **Bewegen** kann deine volle Geschwindigkeit mehrfach kaufen, und das Protokoll nennt die verbrauchten Aktionen. Gekaufte, ungenutzte Strecke verfällt, sobald du etwas anderes tust, das eine dieser Aktionen kostet. Nutze sie daher vor einem Angriff oder geh zuletzt.
 
 Ein Regelsatz kann mehr vom Schlachtfeld nutzen: Deckung in Abstufungen bis zur Dreivierteldeckung, höheres Gelände, das Angriffe und Stürze verändert, Kreaturen, die fliegen, schwimmen, klettern oder graben, **Hide** (verstecken) und **Search** (suchen) im Menü und eine Pause, die einen Gegner fragt, ob er zuschlagen will, wenn sich jemand von ihm löst. Welche davon ein Kampf nutzt, hängt vom Regelsatz ab. Ein Regelsatz kann einer Kreatur auch erlauben, sich durch einen kleineren Raum zu zwängen, auf einem Reittier zu reiten oder jemanden mitzuschleifen, den sie festhält. Fliegen über Hindernisse ist noch nicht umgesetzt: Eine fliegende Kreatur bewegt sich wie jede andere.
 

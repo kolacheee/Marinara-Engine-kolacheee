@@ -60,7 +60,7 @@ Welche Abschnitte du siehst, hängt vom Chat-Modus ab. Den Abschnitt **Impersona
 - **Verknüpfte Chats**: Verknüpft einen Chat mit einem anderen. Siehe [Verknüpfte Chats](connected-chats.md).
 - **Lorebooks**: Hängt Weltwissen an. Siehe [Lorebooks – Überblick](../lorebooks/overview.md).
 - **Summaries**: Zeigt Zusammenfassungen zur Prüfung an und erstellt neue. Siehe [Memory Recall und Chat-Zusammenfassungen](../agents/memory.md#summaries-in-roleplay). (Wo Zusammenfassungen gelten.)
-- **Aktiver Kontext**: Zeigt die Lorebooks und den Kontext, die in diesem Chat aktiv sind. Siehe [Token-Budgets und Rekursion](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context).
+- **Aktiver Kontext**: Zeigt die Lorebooks, Chat-Summary-Einträge und weiteren Kontext, die in diesem Chat aktiv sind. Siehe [Token-Budgets und Rekursion](../lorebooks/token-budgets.md#seeing-skipped-entries-in-active-context) und [Welche Zusammenfassungen eine Antwort verwendet hat](../agents/memory.md#see-which-summaries-a-reply-used).
 - **Agents** (Agenten): Schaltet Helfer ein. Siehe [Agenten: KI-Helfer für deine Chats](../agents/agents-overview.md).
 - **Agent activity** (Agentenaktivität): Zeigt, was Agenten getan haben. Tracker neu ausführen, Agenten erneut versuchen oder stoppen, Tracker leeren. Siehe [Agent activity](../roleplay/getting-started.md#agent-activity). (Roleplay, mit eingeschalteten Agenten oder Advanced Memory.)
 - **Author's Notes** (Autorennotizen): Eine Notiz, die das Modell in jedem Zug liest. Siehe [Author's Notes](../roleplay/getting-started.md#authors-notes). (Roleplay.)
@@ -219,6 +219,6 @@ Nach einem Update von einer älteren Version ist deine bisherige Anordnung der T
 
 - Mit **Font** (Schrift), **Shape** (Form) und drei Farbwählern unter den Presets mischst du das Aussehen. In Marinara installierte Schriften erscheinen in der Schriftliste. Wählst du ein Preset erneut, setzt es Schrift, Form und eigene Farben zurück.
 - **Button size (px)** legt die Größe verschiebbarer Chat-Schaltflächen fest, von 32 bis 96. Ein leeres Feld behält den Standard bei.
-- **Apply preset font** (Preset-Schrift anwenden), **Apply preset shape** (Preset-Form anwenden) und **Apply preset colors** (Preset-Farben anwenden) übertragen den Stil auf Nachrichten, Eingabefelder und Chat-Bedienelemente. Jeder Schalter wirkt für sich, und alle sind anfangs aus. Conversation-Nachrichten übernehmen Schrift und Farben, behalten aber ihre eigene Form. Ist **Apply preset colors** an, behält wörtliche Rede die eigene Dialogue Highlight Color des jeweiligen Charakters oder der jeweiligen Persona.
+- **Preset-Schrift anwenden**, **Preset-Form anwenden** und **Preset-Farben anwenden** übertragen den Stil auf Nachrichten, Eingabefelder und Chat-Bedienelemente. Jeder Schalter wirkt für sich, und alle sind anfangs aus. Conversation-Nachrichten übernehmen Schrift und Farben, behalten aber ihre eigene Form. Ist **Preset-Farben anwenden** an, behält wörtliche Rede die eigene Dialogue Highlight Color des jeweiligen Charakters oder der jeweiligen Persona.
 
 Diese Auswahl verschiebt deine Fenster nicht. Sie wird mit deinen App-Einstellungen gespeichert und mit Browsern synchronisiert, die mit demselben Server verbunden sind. Siehe [Eigene CSS-Themes](../appearance/custom-css-themes.md#ready-made-chat-window-styles).

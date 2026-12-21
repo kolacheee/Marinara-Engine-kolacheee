@@ -132,7 +132,7 @@ Chat Summary, Memory Recall, 에이전트 데이터처럼 SillyTavern에서 지�
 프롬프트는 **Prompt order**에서 만듭니다. 섹션은 위에서 아래 순서로 조립됩니다.
 
 1. **Add section**(섹션 추가)을 클릭하세요.
-2. **Prompt Block**(프롬프트 블록)이나 마커를 고르세요.
+2. **Prompt Block**(프롬프트 블록), 마커 또는 에이전트 섹션을 고르세요. 목록은 섹션이 삽입하는 내용에 따라 묶여 있으며, 검색창에서 이름이나 설명으로 찾을 수 있습니다. **In preset**(프리셋에 있음)은 프리셋에 이미 있는 항목을 표시합니다.
 
 **Prompt Block**은 직접 쓰는 글입니다. 시스템 지시, 어조 규칙처럼 모든 프롬프트에 넣고 싶은 것을 씁니다. 마커에는 자체 글이 없습니다. Marinara가 프롬프트를 보낼 때 채팅의 실제 내용으로 채웁니다.
 
@@ -143,6 +143,7 @@ Chat Summary, Memory Recall, 에이전트 데이터처럼 SillyTavern에서 지�
 | **Chat History**(채팅 히스토리) | 채팅 메시지. |
 | **최근 기록** | **채팅 히스토리**에서 가져온 최신 메시지. [Recent History로 기록 나누기](#split-the-history-with-recent-history) 참고. |
 | **Chat Summary**(채팅 요약) | 취합된 채팅 요약. |
+| **Older Summaries**(이전 요약) | **Semantic retrieval**(의미 기반 검색)이 답변을 위해 회상한 이전 요약으로, **Chat Summary**에서 가져옵니다. [Older Summaries로 회상한 요약 옮기기](#move-recalled-summaries-with-older-summaries)를 참고하세요. |
 | **Dialogue Examples** | 캐릭터의 예시 대화. |
 | **Lorebook Marker (All)** | 활성 로어북 항목 전체. |
 | **Lorebook Marker (Before)** | 앞에 들어가도록 설정한 로어북 항목. |
@@ -232,6 +233,8 @@ Game 채팅에는 컨트롤이 더 있습니다. **Story style**, **Violence**, 
 
 위치를 직접 정하려면 프리셋에 **Memory Recall** 마커를 추가하세요. **Chat History** 아래로 끌어다 놓거나, **Position**을 **Depth (from end of chat)**로 설정해 기록 안에 배치하세요. 이야기보다 먼저 기억을 읽으면 답변이 그 기억을 더 잘 따르므로, 기본 위치는 기록 앞으로 유지됩니다.
 
+**Semantic retrieval**로 회상한 요약도 같은 방식으로 바뀝니다. **Older Summaries** 마커를 쓰면 기록 아래로 옮길 수 있습니다. [Older Summaries로 회상한 요약 옮기기](#move-recalled-summaries-with-older-summaries)를 참고하세요.
+
 ## Recent History로 기록 나누기
 
 **최근 기록**는 최신 메시지를 자기 위치에, **채팅 히스토리**는 옛 메시지를 보냅니다. 사이의 섹션은 옛 기록과 새 기록 사이에 들어갑니다. 장소나 참석자처럼 바뀌는 정보에 쓰고 고정 정보는 **채팅 히스토리** 위에 두세요.
@@ -249,6 +252,30 @@ Game 채팅에는 컨트롤이 더 있습니다. **Story style**, **Violence**, 
 - **채팅 히스토리**가 없으면 전체를 보냅니다. 그 위의 **최근 기록**나 두 번째 마커는 보내지 않습니다. 각각 경고합니다.
 - **XML**에서는 옛 기록은 `<chat_history>`, 새 기록은 `<recent_history>`, 최신은 `<last_message>`입니다.
 - 이전 Marinara는 **최근 기록**를 몰라 가져오기를 거부할 수 있습니다.
+
+## Older Summaries로 회상한 요약 옮기기
+
+긴 Roleplay 채팅에서 **Semantic retrieval**이 켜져 있으면 답변에 최신 요약과 현재 상황에 맞는 이전 요약이 함께 전달됩니다. 이 마커가 없으면 **Chat Summary**에 둘 다 들어갑니다. 마커가 있으면 **Chat Summary**에는 최근 요약이 남고, **Older Summaries**는 자신의 위치에서 회상한 요약을 보냅니다. [의미 기반 검색](../agents/memory.md#semantic-retrieval)을 참고하세요.
+
+다음 순서로 각 부분을 따로 배치할 수 있습니다.
+
+1. **Chat Summary**: 최근 요약이며, 그 뒤로 이어지는 메시지 바로 앞에 둡니다.
+2. **Chat History**: 이전 메시지입니다.
+3. **Older Summaries**: 지금 이야기에서 다시 언급되는 내용입니다.
+4. 로어북 마커와 내용이 바뀌는 다른 섹션입니다.
+5. **Recent History**: 최신 메시지입니다.
+
+회상한 요약은 메시지마다 바뀔 수 있습니다. **Chat History** 아래에 두면 기록이 프롬프트 캐시에 저장되는 것을 방해하지 않습니다.
+
+추가하려면 **Add Section**을 클릭한 다음 **Older Summaries**를 클릭하세요. **Recent History** 바로 앞에 배치됩니다. **Recent History**가 없으면 **Chat Summary** 바로 뒤에 배치되며, 아래로 끌어 옮길 수 있습니다.
+
+- 최근 요약과 회상한 요약의 수는 채팅의 **Chat Summary** 패널에 있는 **Semantic retrieval** 아래의 슬라이더로 정합니다.
+- **Semantic retrieval**이 꺼져 있거나 임베딩 소스가 없으면 모든 요약이 **Chat Summary**에 남고 마커는 아무것도 보내지 않습니다.
+- 마커를 숨기면 회상한 요약이 **Chat Summary**로 돌아갑니다.
+- Advanced Memory가 켜져 있으면 직접 요약을 배치하므로 마커는 아무것도 보내지 않습니다.
+- 프리셋에서는 첫 번째 **Older Summaries**만 사용됩니다.
+- **Peek Prompt**는 **Exact Text Model Request** 배지 아래에서 각 요약이 어디로 갔는지 보여 줍니다. **Live Preview**는 아무것도 회상하지 않으므로 모든 요약이 **Chat Summary**에 있습니다.
+- 이전 Marinara 버전은 **Older Summaries**를 알지 못하므로 이 마커가 있는 프리셋을 가져올 때 거부할 수 있습니다.
 
 ## 판정 블록과 프롬프트 캐시
 

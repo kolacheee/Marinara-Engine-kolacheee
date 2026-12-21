@@ -213,11 +213,11 @@ Powyższe kroki są takie same. Kilka zmian dotyczy serwera, z którego korzysta
 
 ## Powrót do starszej wersji
 
-Powrót nie zawsze jest możliwy. Nowsze wersje zapisują dane w nowszym formacie przechowywania, a kompilacja odrzuca dane w formacie nowszym niż te, które zna. Obecne kompilacje używają formatu przechowywania 11. Formaty 8, 9 i 10 dodały awatary MMD, powiązania połączeń z kontami oraz awatary GLB/FBX. Format 11 zapisuje persony w tym samym formacie kart co postacie. Kompilacja, która zna tylko starszy format, nie otworzy zapisanych w nich danych.
+Starsza wersja nie może otworzyć danych zapisanych w nowszym formacie przechowywania. Wersja 2.5.4 używa formatu 13. Formaty 8, 9 i 10 dodały awatary MMD, powiązania kont połączeń oraz awatary GLB/FBX. Format 11 zapisywał persony jako karty postaci. Format 12 przeniósł te karty do tabeli postaci. Format 13 przeniósł wpisy Chat Summary poza metadane czatu. Aby wrócić do wersji 2.5.3, przywróć pełną kopię zapasową sprzed aktualizacji.
 
 Program uruchamiający pomija automatyczną aktualizację, która prowadziłaby do niezgodnej wersji, a aktualizator w aplikacji odmawia jej wgrania. Żeby wrócić do starszej kompilacji, zatrzymaj aplikację Marinara i przywróć pełną kopię zapasową wykonaną przed aktualizacją. Opisane niżej polecenie konwertujące pliki czatu nie potrafi przekształcić ustawień awatarów MMD. Nie zmieniaj ręcznie numeru formatu.
 
-Jeśli twoje dane są starsze niż format przechowywania 8, jedno polecenie konwersji może przywrócić plikom czatu poprzedni układ. Zobacz [Po przejściu na starszą wersję czaty nie pokazują wiadomości](TROUBLESHOOTING.md#chats-show-no-messages-after-switching-to-an-older-version).
+Jeśli twoje dane są starsze niż format przechowywania 8, konwersja jednym poleceniem może przywrócić stary układ plików czatu. Zobacz [Czaty nie pokazują wiadomości po przejściu na starszą wersję](TROUBLESHOOTING.md#chats-show-no-messages-after-switching-to-an-older-version).
 
 ### Powrót do wersji 2.5.0
 

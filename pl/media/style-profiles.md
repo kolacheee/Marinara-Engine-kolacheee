@@ -47,14 +47,14 @@ Wybór zapisuje się od razu, a nowe obrazy już z niego korzystają.
 
 Profil wbudowany da się edytować na miejscu albo użyć przycisku **Clone**, żeby zachować oryginał i zbudować własny.
 
-1. Na liście **Profile** wybierz profil najbliższy temu, o co ci chodzi.
-2. Kliknij **Sklonuj**. Marinara tworzy kopię z nazwą oryginału i dopiskiem "Własny", wybiera ją do edycji i od razu ustawia jako domyślny styl całej aplikacji.
+1. Na liście **Profile** wybierz profil najbliższy temu, o co ci chodzi. Wybranie profilu tylko otwiera go do edycji; profil domyślny pozostaje bez zmian.
+2. Kliknij **Sklonuj**. Marinara tworzy kopię z nazwą oryginału i dopiskiem "Własny", wybiera ją do edycji. Styl domyślny pozostaje bez zmian.
 3. W polu **Name** wpisz nazwę, którą łatwo rozpoznasz.
 4. Wybierz opcję w polu **Prompt grammar** (opisujemy je w następnej sekcji).
 5. Wypełnij pole **Style text** zwykłym opisem wyglądu, o który ci chodzi. Gdy AI pisze prompt obrazu, jak w przypadku agenta Illustrator, selfie i Noodle, kieruje się treścią pola Style text, zamiast ją kopiować. Do innych obrazów, na przykład awatarów, treść pola Style text może zostać dodana dosłownie.
 6. Dodaj **Positive tags** (tagi do uwzględnienia) i **Negative tags** (tagi do uniknięcia).
 7. Otwórz zakładkę **Tagi dla poszczególnych obrazów**, żeby dodać osobne tagi dla każdego rodzaju obrazu (awatar, portret, selfie, tło, ilustracja, sprite).
-8. W kroku 2 kopia stała się profilem domyślnym całej aplikacji. Żeby oddać tę rolę innemu profilowi, wybierz go na liście **Profile** i kliknij **Ustaw jako domyślny**.
+8. Żeby ustawić kopię jako domyślny profil całej aplikacji, kliknij **Ustaw jako domyślny**. Czat lub model obrazów z własnym profilem stylu nadal używa swojego.
 
 W zarządzaniu profilami pomagają dwa przyciski:
 

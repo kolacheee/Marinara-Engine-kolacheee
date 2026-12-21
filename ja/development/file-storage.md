@@ -46,7 +46,7 @@ IDで指定するカードのルート(`/api/characters/:id/...`)は、どちら
 
 ## 実行時のモデル
 
-`packages/server/src/db/file-backed-store.ts`は、起動時にテーブルのスナップショットをメモリーへ読み込みます。サーバーはそれらの行を、`db/file-query.ts`が公開するファイルネイティブな操作を通じて読み書きします。`db/file-schema.ts`は、`db/schema/`にある定義に対して、衝突を避けたテーブルとカラムのメタデータを供給します。
+`packages/server/src/db/file-backed-store.ts`の`createFileNativeDB()`は、起動時にテーブルのスナップショットをメモリーへ読み込みます。`db/file-table-store.ts`は行をメモリー上に保持し、Nodeモジュールをインポートせずにクエリーとトランザクションを実行します。`platform/file-table-disk.ts`はファイルの読み書きを行います。サーバーはそれらの行を、`db/file-query.ts`が公開するファイルネイティブな操作を通じて読み書きします。`db/file-schema.ts`は、`db/schema/`にある定義に対して、衝突を避けたテーブルとカラムのメタデータを供給します。
 
 `select`、`insert`、`update`、`delete`を連ねて書けるAPIのおかげで、ストレージ関連のサービスは小さくまとまり、外部のデータベースやORMにも依存しません。対応するフィルターと並び順は明示的な式オブジェクトで表すので、ストアがクエリー文字列を解析することはありません。
 

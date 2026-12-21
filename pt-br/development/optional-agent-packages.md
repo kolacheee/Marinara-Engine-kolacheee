@@ -457,7 +457,223 @@ O servidor de um pacote não roda a partir de `DATA_DIR/capability-packages/vers
 - **Cópias de execução.** Uma cópia contém todos os arquivos verificados do manifesto, exceto o ponto de entrada do cliente. O servidor nunca o carrega, e o navegador o obtém de `versions/`. Os recursos ficam, então um servidor pode ler arquivos ao lado do `server.mjs` dele, como o Quartermaster faz com `icons/`. Os arquivos copiados são somente leitura.
 - **Limpeza na inicialização.** Uma falha ou uma parada forçada pula a limpeza de uma cópia. A cada início, antes de qualquer pacote ser ativado, o Engine exclui todas as entradas de `capability-runtime-snapshots`, exceto os links compartilhados de `node_modules`, porque nenhuma delas pode estar em uso pelo novo processo. Ele primeiro torna graváveis os arquivos somente leitura, o que o Windows exige, e nunca segue links. Só o processo que detém a concessão de gravação do armazenamento chega a esta etapa, então um segundo Engine iniciado na mesma pasta de dados para ao abrir o armazenamento e nunca exclui as cópias de um Engine em execução.
 - **Versões mantidas.** `versions/<id>` mantém a versão atual e a `previousVersion`, que o rollback restaura quando um tempo de execução novo do servidor não consegue iniciar. As versões mais antigas, e uma versão da qual uma atualização com falha foi revertida, são excluídas depois que uma ativação ou uma atualização dá certo e na inicialização. Um pacote cuja atualização espera um reinício (`restart-required`), ou cujo tempo de execução ainda não iniciou (`readiness: "pending"`), mantém todas as versões até ter iniciado.
-- **Nunca excluídos:** os dados dos pacotes (pastas como `DATA_DIR/long-term-memory` e as tabelas do pacote em `storage`), os chats, as configurações, `installed.json`, as decisões de atualização, as pastas `.install-*` e as pastas de `versions/` de ids que não estão no registro. A desinstalação continua removendo o código do pacote e mantendo os dados dele.
+- **Nunca excluídos:** os dados dos pacotes (pastas como `DATA_DIR/package-data/<id>` e `DATA_DIR/long-term-memory` e as tabelas do pacote em `storage`), os chats, as configurações, `installed.json`, as decisões de atualização, as pastas `.install-*` e as pastas de `versions/` de ids que não estão no registro. A desinstalação continua removendo o código do pacote e mantendo os dados dele.
+
+### Capability API 1.866: arquivos de pacotes e rotas web
+
+A parte de servidor de um pacote recebe `activate(context)`. Três de seus membros entregam ao pacote o próprio servidor e a pasta de dados do Engine: `context.app` é a instância do Fastify, `context.dataDir` é o caminho da pasta de dados e `context.api.registerPrivilegedRoutes(plugin, { prefix })` recebe um plugin do Fastify. Eles continuam funcionando, e pacotes antigos podem continuar usando-os. Eles vinculam o pacote ao Node e ao Fastify, que o aplicativo nativo não terá (#10605), então o código novo usa dois membros que recebem e retornam apenas valores padrão da web:
+
+- `api.files`: a pasta do próprio pacote, `DATA_DIR/package-data/<package id>`.
+- `api.registerRoutes(routes, { prefix })`: rotas com `Request` e `Response` padrão.
+
+Ambos são integrações opcionais. Verifique `typeof api.registerRoutes === "function"` e `api.files`, e declare 1.866 apenas quando o pacote não funcionar sem eles. O Engine continua definindo `process.env.DATA_DIR` para os utilitários do Engine que um pacote inclui.
+
+```js
+export async function activate({ api }) {
+  // Before the package reads or writes its files.
+  await api.files.adoptLegacyFolder("my-package-data");
+  await api.registerRoutes(
+    [
+      {
+        method: "GET",
+        path: "/clips/:name",
+        handler: (request, { params }) =>
+          api.files.serve(`clips/${params.name}`, request, { contentType: "video/mp4" }),
+      },
+      {
+        method: "POST",
+        path: "/notes",
+        bodyLimit: 1024 * 1024,
+        handler: async (request) => {
+          const note = await request.json();
+          await api.files.write(`notes/${note.id}.json`, JSON.stringify(note));
+          return Response.json({ ok: true });
+        },
+      },
+    ],
+    { prefix: "/api/my-package" },
+  );
+}
+```
+
+#### Arquivos de pacotes
+
+`api.files` exige a permissão `storage`. Os caminhos são relativos à pasta do pacote e usam `/` entre pastas.
+
+| Método | O que faz |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `read(path)` | Os bytes do arquivo como um `Uint8Array`, ou `null` quando o arquivo não existe. |
+| `readText(path)` | O arquivo como texto UTF-8, ou `null`. |
+| `write(path, data)` | Substitui todo o arquivo por uma string ou um `Uint8Array` em uma etapa, para que um leitor veja o conteúdo antigo ou o novo. Cria suas pastas. |
+| `append(path, data)` | Adiciona ao fim do arquivo e o cria quando necessário. Ao contrário de `write`, um leitor pode ver parte de uma adição, então use para logs. |
+| `move(from, to)` | Renomeia um arquivo ou pasta dentro da pasta do pacote. |
+| `remove(path)` | Exclui um arquivo ou uma pasta inteira. Retorna `false` quando não havia nada para excluir. |
+| `list(prefix)` | Todos os arquivos cujo caminho começa com `prefix` (todos os arquivos quando omitido), ordenados por caminho, cada um com `path`, `kind`, `size` e `lastModified` (milissegundos, como `File.lastModified`). |
+| `stat(path)` | Os mesmos campos para um arquivo ou pasta, ou `null`. |
+| `serve(path, request, options)` | Uma `Response` que envia o arquivo, com intervalos de bytes, respostas `HEAD` e `304`, ou `404` quando o arquivo não existe. `options.contentType` usa `application/octet-stream` por padrão e `options.cacheControl`, `private, max-age=0`. A resposta proíbe scripts, então um arquivo armazenado aberto por conta própria não pode executar como uma página do Engine. |
+
+Um método lança uma exceção para um caminho absoluto, com uma parte vazia, `.` ou `..`, que contenha `\` ou `:`, ou que comece com `.marinara/`, independentemente de maiúsculas e minúsculas, onde o Engine mantém seus registros. Também lança uma exceção para um caminho que passe por um link, e uma listagem ignora links. Os backups copiam `package-data`, e desinstalar um pacote mantém sua pasta.
+
+#### Mover arquivos de uma pasta antiga
+
+`api.files.adoptLegacyFolder(folder, { into })` copia uma pasta onde o pacote mantinha seus arquivos antes da 1.866 para a pasta do próprio pacote, uma única vez. `folder` é relativo à pasta de dados, como `long-term-memory`. `into` é uma pasta dentro da pasta do pacote; quando omitido, usa o nível superior.
+
+1. Liste a pasta em `legacyDataFolders` do manifesto (no máximo 8 entradas, nomes unidos por `/`). Um manifesto que liste alguma declara Capability API 1.866.
+2. Chame `adoptLegacyFolder` em `activate()` antes que o pacote leia ou grave seus arquivos, e mude as leituras e gravações do pacote para `api.files`.
+
+A chamada retorna `{ status, files, bytes, skipped }`:
+
+- `copied` significa que o Engine terminou a cópia. Ele manteve a data de cada arquivo copiado e conferiu seu tamanho e SHA-256 com o original. `files` e `bytes` contam apenas o que foi copiado.
+- `nothing-to-copy` significa que a pasta antiga não existe.
+- `already-done` significa que uma chamada anterior terminou. O Engine mantém o resultado na pasta do pacote.
+
+Confira `skipped` antes de excluir arquivos antigos. Ele lista caminhos que o Engine deixou de fora, incluindo links. O Engine deixa a pasta antiga intacta.
+
+Normalmente, `into` precisa estar vazio, exceto pelos registros do Engine. Se você importou um perfil de uma instalação onde o pacote já havia copiado sua pasta, a próxima chamada adiciona os arquivos locais que faltam. Ela ignora arquivos que já existem no destino e cópias inalteradas deixadas pela outra instalação. Ambos aparecem em `skipped`, mesmo que a chamada tenha copiado zero arquivos. Uma chamada posterior retorna a mesma lista.
+
+Se uma leitura ou verificação falhar, a chamada lança uma exceção. Tente novamente depois de corrigir a causa. O Engine mantém os arquivos restaurados e tenta novamente os que faltam. Ele recusa caminhos que `api.files` não pode usar, como um nome com `\` ou `:` ou uma pasta `.marinara` no nível superior. Escolha uma subpasta para `into` para evitar esse último conflito.
+
+Um pacote só pode adotar uma pasta quando todas estas condições forem atendidas:
+
+- Seu manifesto lista a pasta em `legacyDataFolders`.
+- A pasta não é uma pasta de dados do Engine, não está dentro de uma nem contém uma, a menos que o Engine registre que esse pacote mantinha seus arquivos ali: `long-term-memory` para Long-Term Memory, `conversation-call-character-videos` para Conversation Calls, `gallery/quartermaster` para Quartermaster e `gallery/slurp2-media` para Slurp. O pacote também pode adotar uma pasta dentro daquela que mantinha.
+- Em `capability-package-data`, a pasta é a própria `capability-package-data/<package id>` do pacote.
+- Nenhum outro pacote instalado lista a pasta, uma pasta dentro dela ou uma pasta que a contenha.
+
+Essas verificações ignoram maiúsculas e minúsculas, como Windows e macOS, então `Gallery/quartermaster` conta como `gallery/quartermaster`.
+
+Os servidores de pacotes executam como código confiável, então essa regra detecta erros. Não é uma sandbox.
+
+#### Rotas web
+
+`api.registerRoutes(routes, { prefix })` exige a permissão `routes` e um prefixo de `/api/<package id>` ou um caminho abaixo dele. O registro usa o mesmo código de `registerPrivilegedRoutes`, então as rotas recebem as mesmas verificações de login e segredo de administrador, verificação de CSRF, limites de corpo, respostas de erro, chamadas de `runInternalRoute` e regras de reinício. Desde a 1.869, uma rota de mídia usa o acesso dos próprios arquivos de mídia do Engine (veja [Capability API 1.869](#capability-api-1869-media-routes)). Retorna uma promessa de uma função de limpeza, que o Engine também chama quando o pacote para. Cada rota é um objeto:
+
+| Campo | Significado |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `method` | `GET`, `POST`, `PUT`, `PATCH` ou `DELETE`. Uma rota `GET` também responde a `HEAD`. |
+| `path` | O caminho abaixo do prefixo, com parâmetros `:name`. |
+| `bodyLimit` | O maior corpo de requisição em bytes. Quando omitido, usa o limite do próprio Engine. |
+| `handler(request, { params })` | Recebe uma `Request` e os parâmetros do caminho, e retorna uma `Response` ou uma promessa dela. O `signal` da requisição aborta quando o cliente sai antes que a resposta seja enviada. |
+
+O corpo da requisição é um dos que o Engine aceita nas próprias rotas: JSON (passado como texto JSON, então `request.json()` e `request.text()` funcionam), texto simples ou dados de formulário multipart (`request.formData()`), que chegam em fluxo e respeitam o limite de corpo. Antes da 1.868, outros tipos de conteúdo recebem a resposta `415` do Engine antes que o handler execute (veja [Capability API 1.868](#capability-api-1868-fastify-routes-on-web-routes)). Uma resposta JSON é comprimida como as respostas do próprio Engine. Qualquer outro corpo é transmitido em fluxo, então um arquivo grande pode ser enviado a partir de um `ReadableStream`. Um handler que lança uma exceção recebe a resposta de erro do Engine.
+
+### Capability API 1.867: imagens do Engine e arquivos privados
+
+Alguns pacotes leem imagens que o Engine mantém (avatares, imagens da galeria e sprites da Professor Mari), salvam uma imagem na pasta de avatares de um chat para torná-la o avatar de uma persona ou mantêm backups que só a conta do usuário deve ler. Antes da 1.867, precisavam de `node:fs` e de um caminho de pasta (`context.dataDir` ou a própria pasta do aplicativo) para isso. Duas adições os substituem:
+
+- `api.media`: as imagens do Engine pela URL em que ele as serve, somente leitura, e as imagens que um pacote salva na pasta de avatares de um chat.
+- `api.files.write` e `api.files.append` aceitam `{ private: true }` para um arquivo que só seu dono pode ler.
+
+Ambas são integrações opcionais: verifique `api.media` antes de usar e declare 1.867 apenas quando o pacote não funcionar sem ela. Nenhuma exige uma permissão nova.
+
+```js
+export async function activate({ api }) {
+  // Professor Mari's profile picture, which ships with the app.
+  const mari = await api.media.read("/sprites/mari/Mari_profile.png");
+  // A character's avatar, by the URL its card holds, when it is small enough to send.
+  const info = await api.media.stat(character.avatarPath);
+  const avatar = info && info.size <= 8 * 1024 * 1024 ? await api.media.read(character.avatarPath) : null;
+  // An outfit picture, kept in this chat's avatar folder, as the persona's avatar in every chat.
+  const avatarPath = await api.media.saveChatAvatar(chatId, portraitBytes);
+  await api.runtime.resources.updatePersona(personaId, { avatarPath });
+  // A checkpoint only the user's account can read.
+  await api.files.write("checkpoints/latest.json", JSON.stringify(checkpoint), { private: true });
+}
+```
+
+#### Ler as imagens do Engine
+
+`api.media.read(url)` recebe a URL que um card, chat ou publicação já contém e retorna `{ bytes, mimeType, size, lastModified }`, ou `null` quando não há imagem ali. `bytes` é um `Uint8Array`, `mimeType` é o tipo que os bytes indicam e `lastModified` é em milissegundos, como `File.lastModified`. `api.media.stat(url)` retorna o mesmo sem `bytes`, para que um pacote confira o tamanho antes de ler. Uma consulta como `?v=2` é ignorada.
+
+| URL | Imagem | Permissão |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------- |
+| `/api/avatars/file/<name>` | Avatar de um personagem ou persona | Nenhuma |
+| `/api/avatars/npc/<chat id>/<name>` | Avatar de um chat: um retrato de alguém nesse chat, ou um salvo por `saveChatAvatar` | `chat-read` |
+| `/api/gallery/file/<chat id>/<name>` | Uma imagem na galeria do chat | `chat-read` |
+| `/api/characters/<id>/gallery/file/<name>` | Uma imagem na galeria de um personagem | Nenhuma |
+| `/api/characters/personas/<id>/gallery/file/<name>` | Uma imagem na galeria de uma persona | Nenhuma |
+| `/api/global-gallery/file/<name>` | Uma imagem na Global Gallery | Nenhuma |
+| `/sprites/<path>` | Um sprite incluído no aplicativo, como `/sprites/mari/Mari_profile.png` | Nenhuma |
+
+As chamadas fazem as mesmas verificações das rotas de arquivos do próprio Engine. Depois de seguir os links, o arquivo precisa estar dentro da pasta de dados (a própria pasta do aplicativo para um sprite incluído), e seus bytes precisam ser uma imagem PNG, JPEG, WebP, GIF ou AVIF que corresponda à extensão. Uma imagem da galeria é lida da pasta do dono ou da pasta compartilhada da galeria, mesmo quando a galeria não lista uma entrada para ela. Qualquer outra URL, como um endereço `https://` completo, retorna `null`. Sem `chat-read`, ler a imagem de um chat lança uma exceção, como ler suas mensagens. As imagens de um card ou da Global Gallery não exigem permissão, como `api.runtime.resources` e `api.runtime.sprites`.
+
+#### Salvar uma imagem como avatar de um chat
+
+`api.media.saveChatAvatar(chatId, bytes)` salva uma imagem na pasta de avatares do chat, `DATA_DIR/avatars/npc/<chat id>`, com um nome novo, e retorna sua URL, como `/api/avatars/npc/<chat id>/<package id>_<32 hex digits>.png`. Passe essa URL como `avatarPath` para `api.runtime.resources.updatePersona` para torná-la o avatar da persona. Isso altera a própria persona, então o avatar novo aparece em todos os chats, não só naquele cuja pasta contém o arquivo. A imagem precisa ser PNG, JPEG, WebP, GIF ou AVIF, e sua extensão vem dos bytes. A chamada lança uma exceção para um id de chat com `/`, `\` ou `..`.
+
+O Engine mantém essas imagens até que o pacote as remova. `api.media.removeChatAvatar(url)` exclui uma imagem salva pelo pacote e retorna `false` quando ela já não existe. Lança uma exceção para qualquer outra imagem, então um pacote não pode excluir os retratos do Engine nem imagens de outro pacote. Ambas as chamadas exigem a permissão `storage`, como `api.runtime.integrations.images.save`.
+
+#### Arquivos privados
+
+`api.files.write(path, data, { private: true })` e `api.files.append(path, data, { private: true })` deixam um arquivo que só a conta que executa Marinara pode ler e gravar (modo `0600`), para backups e checkpoints. `append` também torna privado um arquivo já existente. No Windows, que não tem esses modos, o arquivo recebe o mesmo acesso do restante da pasta de dados.
+
+### Capability API 1.868: rotas Fastify em rotas web
+
+Rotas adicionadas com `registerPrivilegedRoutes`, a forma antiga, leem o corpo e a consulta analisados pelo Fastify, retornam objetos para o Fastify enviar como JSON e podem adicionar um analisador de tipo de conteúdo para um corpo como um backup `.zip`. Desde a 1.868, `api.registerRoutes` também faz tudo isso, e a tabela após a lista mostra o que substitui o restante de uma rota Fastify:
+
+- O segundo argumento do handler também contém `query` e `body`. `query` é a string de consulta, com um array para um nome informado mais de uma vez, como em `request.query` do Fastify. `body` é um corpo JSON analisado ou o texto de um corpo `text/plain`, como em `request.body` do Fastify, e `undefined` para qualquer outro corpo. A `Request` ainda carrega o corpo.
+- Um handler pode retornar qualquer valor em vez de uma `Response`. O Engine o envia como JSON com status 200, e envia `undefined` como uma resposta 200 vazia. Para outro status ou cabeçalhos, retorne uma `Response`.
+- Um corpo de um tipo para o qual o Engine não tem analisador, como `application/zip` ou `application/octet-stream`, chega ao handler sem ser lido em vez de receber uma resposta `415`. Leia com `request.arrayBuffer()` ou transmita em fluxo a partir de `request.body`. Ele respeita o `bodyLimit` da rota: ler além dele falha com um erro `413`, que o Engine envia quando o handler deixa a exceção se propagar. Rotas adicionadas pela forma antiga mantêm a resposta `415` para esse corpo.
+
+Não é uma integração opcional. Um Engine anterior à 1.868 não passa `query` nem `body`, falha em um handler que retorne algo diferente de uma `Response` e recusa outros tipos de corpo, então um pacote que dependa disso declara 1.868 ou verifica `api.runtime.capabilityApi`.
+
+| Rota Fastify | Rota para `api.registerRoutes` |
+| ------------------------------------------------- | --------------------------------------------------- |
+| `request.body`, `request.query`, `request.params` | `body`, `query` e `params` no segundo argumento |
+| `request.headers["x-name"]` | `request.headers.get("x-name")` |
+| Retornar um objeto | Retorne da mesma forma |
+| `reply.code(404).send(body)` | `return Response.json(body, { status: 404 })` |
+| `reply.header(name, value)` | Os `headers` da `Response` retornada pelo handler |
+| `{ bodyLimit }` nas opções da rota | `bodyLimit` na rota |
+| `addContentTypeParser` para o corpo da rota | Nada: leia o corpo da `Request` |
+
+```js
+await api.registerRoutes(
+  [
+    {
+      method: "POST",
+      path: "/battle",
+      handler: (_request, { body, query }) => startBattle(body.runId, query.timeZone),
+    },
+    {
+      method: "POST",
+      path: "/restore",
+      bodyLimit: 512 * 1024 * 1024,
+      handler: async (request) => {
+        const archive = new Uint8Array(await request.arrayBuffer());
+        if (archive.length === 0) return Response.json({ error: "Upload a backup archive." }, { status: 400 });
+        return Response.json(await startRestore(archive), { status: 202 });
+      },
+    },
+  ],
+  { prefix: "/api/my-package" },
+);
+```
+
+### Capability API 1.869: rotas de mídia
+
+Uma rota de `api.registerRoutes` exige um navegador conectado com o login do Marinara, este computador ou o segredo de administrador. Uma página envia o segredo de administrador com suas chamadas de API, mas `<video>`, `<audio>`, `new Audio()` e `<img>` não enviam nem o segredo nem o cabeçalho CSRF que o acesso de administrador lembrado exige. Em um dispositivo que informou apenas o segredo de administrador, ou em uma rede confiável sem login, um arquivo enviado por essa rota recebe uma resposta `403`, enquanto os avatares, imagens da galeria e vídeos do próprio Engine carregam ali.
+
+Defina `media: true` em uma rota `GET` que envie esse tipo de arquivo. A rota passa a usar o acesso das próprias rotas de arquivos de mídia do Engine, como `/api/avatars/file/<name>`: qualquer dispositivo que possa abrir o aplicativo pode carregá-lo, e um dispositivo que não possa abrir o aplicativo é recusado como antes. Requisições `HEAD` para a rota recebem o mesmo acesso.
+
+```js
+await api.registerRoutes(
+  [
+    {
+      method: "GET",
+      path: "/clips/:name",
+      media: true,
+      handler: (request, { params }) => api.files.serve(`clips/${params.name}`, request, { contentType: "video/mp4" }),
+    },
+  ],
+  { prefix: "/api/my-package" },
+);
+```
+
+- Só uma rota que envia um arquivo para uma página carregar deve usar isso. A rota não deve alterar nada, porque qualquer página que o dispositivo abra pode carregá-la.
+- `media: true` em uma rota de qualquer outro método faz `registerRoutes` lançar uma exceção.
+- Um caminho que o pacote registrou primeiro com `registerPrivilegedRoutes` na mesma execução do Engine mantém a verificação de administrador até que o Engine reinicie, porque o Fastify mantém os hooks do primeiro registro de uma rota.
+- É uma integração opcional. Um Engine anterior à 1.869 ignora `media` e mantém a verificação de administrador, então o arquivo só carrega onde as outras rotas do pacote funcionam.
 
 <a id="compatibility-migration"></a>
 

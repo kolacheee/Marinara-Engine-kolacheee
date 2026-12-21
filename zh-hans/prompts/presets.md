@@ -132,7 +132,7 @@ SillyTavern 没有对应位置的标记会被省略，比如聊天摘要、记�
 **提示词顺序**就是搭建提示词的地方。小节自上而下依次拼接。
 
 1. 点击 **添加分区**。
-2. 选 **Prompt Block**(提示词块) 或某个标记。
+2. 选 **Prompt Block**(提示词块)、标记或智能体小节。列表按小节插入的内容分组，搜索框可以按名称或描述查找。**In preset**(预设中已有) 显示预设已有的内容。
 
 **Prompt Block** 是你自己写的文字：系统指令、语气规则，或者任何希望每次提示词里都带上的内容。标记本身没有文字。Marinara 发送提示词时会用聊天里的实时内容把它填上。
 
@@ -143,6 +143,7 @@ SillyTavern 没有对应位置的标记会被省略，比如聊天摘要、记�
 | **Chat History** | 聊天消息。 |
 | **近期历史** | 从 **聊天历史** 取出的最新消息。参见[用 Recent History 拆分历史](#split-the-history-with-recent-history)。 |
 | **Chat Summary** | 编好的聊天摘要。 |
+| **Older Summaries**(较早的摘要) | **语义检索** 为回复召回的旧摘要，取自 **Chat Summary**。见[用 Older Summaries 移动召回的摘要](#move-recalled-summaries-with-older-summaries)。 |
 | **Dialogue Examples** | 角色的对话示例。 |
 | **Lorebook Marker (All)** | 全部生效的世界书条目。 |
 | **Lorebook Marker (Before)** | 设为放在前面的世界书条目。 |
@@ -232,6 +233,8 @@ Game 聊天还有更多控件。**Story style**、**Violence**、**Content bound
 
 要自行安排位置，在预设里添加一个 **Memory Recall** 标记。把它拖到 **Chat History** 下方，或把它的 **Position** 设为 **Depth (from end of chat)**，放入聊天历史中。在故事之前读到记忆，回复会更贴合这些记忆，所以默认位置仍在历史之前。
 
+**语义检索** 召回的摘要也会同样变化。**Older Summaries** 标记可以把它们移到历史之后。见[用 Older Summaries 移动召回的摘要](#move-recalled-summaries-with-older-summaries)。
+
 ## 用 Recent History 拆分历史
 
 **近期历史** 在自身位置发送最新消息，**聊天历史** 发送旧消息。两个标记之间的区段会放在新旧消息之间，适合地点或在场人物等变化信息。固定信息保留在 **聊天历史** 上方。
@@ -249,6 +252,30 @@ Game 聊天还有更多控件。**Story style**、**Violence**、**Content bound
 - 没有 **聊天历史** 时发送全部历史。位于它上方或第二个 **近期历史** 不发送内容。每种情况都有行内警告。
 - **XML** 把旧消息放入 `<chat_history>`，新消息放入 `<recent_history>`，最新消息放入 `<last_message>`。
 - 旧版 Marinara 不认识 **近期历史**，导入时可能拒绝此类预设。
+
+## 用 Older Summaries 移动召回的摘要
+
+在开启 **语义检索** 的长篇 Roleplay 聊天中，每次回复会收到最新摘要，以及与当前情节匹配的旧摘要。没有这个标记时，**Chat Summary** 包含两者。有了它，**Chat Summary** 保留近期摘要，**Older Summaries** 在自身位置发送召回的摘要。见[语义检索](../agents/memory.md#semantic-retrieval)。
+
+按以下顺序，可以让每部分各就其位：
+
+1. **Chat Summary**：近期摘要，紧挨着它们所衔接的消息之前。
+2. **Chat History**：较早的消息。
+3. **Older Summaries**：故事当前回顾的内容。
+4. 世界书标记和其他会变化的小节。
+5. **Recent History**：最新消息。
+
+召回的摘要可能随每条消息变化。放在 **Chat History** 之后，它们就不会再阻碍历史使用提示词缓存。
+
+要添加这个标记，点击 **添加分区**，再选 **Older Summaries**。它会紧挨着 **Recent History** 之前放置。没有 **Recent History** 时，则紧接在 **Chat Summary** 之后，可以将它拖到更下方。
+
+- 近期摘要和召回摘要的数量由聊天的 **Chat Summary** 面板中 **语义检索** 下的滑块决定。
+- **语义检索** 关闭或没有嵌入来源时，所有摘要都留在 **Chat Summary**，这个标记不发送任何内容。
+- 隐藏这个标记后，召回的摘要会回到 **Chat Summary**。
+- 开启 Advanced Memory 时，这个标记不发送任何内容，因为 Advanced Memory 会自行放置摘要。
+- 一个预设中只有第一个 **Older Summaries** 生效。
+- **Peek Prompt** 在 **Exact Text Model Request**(实际文本模型请求) 标记下显示每条摘要的位置。它的 **Live Preview**(实时预览) 不召回摘要，因此其中所有摘要都在 **Chat Summary** 里。
+- 旧版 Marinara 不认识 **Older Summaries**，导入时可能拒绝包含它的预设。
 
 ## 判定块与提示词缓存
 

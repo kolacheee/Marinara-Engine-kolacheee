@@ -77,6 +77,8 @@ Jeśli to nie zadziałało: gdy obraz powstanie, ale nie uda się go opublikowa�
 
 Postać sama decyduje, kiedy wysłać selfie. Nie musisz nic wpisywać. Aplikacja generuje obraz i publikuje go, a późniejsze odpowiedzi widzą krótką notatkę o tym, co przedstawiał.
 
+Jeśli czat ma [własnych agentów](../agents/custom-agents.md), którzy działają przed odpowiedzią i dodają do niej tekst (**Pre-Generation** z **Context Injection**), model piszący opis obrazu czyta to, co napisali dla tej odpowiedzi. Agent śledzący miejsce pobytu postaci, jej ubranie lub trzymane przedmioty wpływa więc także na obraz. Gdy opisy się różnią, pierwszeństwo ma opis samego selfie. Selfie zamówione ręcznie nie czyta tych notatek.
+
 W czacie grupowym z włączonym **Wymiany między postaciami** (**Ustawienia czatu → Autonomiczne wiadomości**) postać może też zrobić selfie razem z innymi postaciami czatu. Są wymienione w znaczniku, a obraz pokazuje je wszystkie. Gdy **Wymiany między postaciami** jest wyłączone albo imię nie należy do żadnej postaci tego czatu, selfie pokazuje tylko postać, która je wysłała. Tak samo działa własna prośba postaci o "grupowe selfie ze wszystkimi"; gdy prosisz ręcznie, to sformułowanie nadal oznacza cały czat.
 
 Jeśli to nie zadziałało: gdy w wiadomości widzisz dosłowny tekst `[selfie...]`, sprawdź, czy czat jest w trybie Conversation, czy **Komendy** i **Selfie** są włączone, a **Wygenerowane selfie** jest włączone i ustawiono **Połączenie selfie** albo domyślny model zadania Obrazy. Jeśli generowanie się zaczyna, ale kończy się błędem, przeczytaj błąd o połączeniu obrazów.

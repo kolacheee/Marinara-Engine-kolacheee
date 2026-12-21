@@ -36,7 +36,7 @@ Aby zmienić przezroczystość, użyj **Ustawienia → Roleplay → Wiadomości 
 
 Suwak skaluje przezroczystość zapisaną w kolorze pola wiadomości postaci i persony: kolor z własną wartością alfa, na przykład `rgba(255, 255, 255, 0.25)` lub `#FFFFFF40`, pokazuje się z tą wartością alfa pomnożoną przez wartość suwaka. Zapisane wartości kolorów pozostają bez zmian. Ustawienie nie wpływa na kolor imienia ani dialogu.
 
-Przy włączonym **Apply preset colors** (zastosowanie kolorów presetu) kolor tła wybrany dla widgetu czatu ustawia wypełnienie dymka, a suwak bezpośrednio ustala przezroczystość tego wypełnienia.
+Przy włączonym **Zastosuj kolory presetu** kolor tła wybrany dla widgetu czatu ustawia wypełnienie dymka, a suwak bezpośrednio ustala przezroczystość tego wypełnienia.
 
 Punkty zaczepienia tła w niestandardowym motywie oraz CSS karty nadal mogą nadpisać styl dymków aplikacji.
 

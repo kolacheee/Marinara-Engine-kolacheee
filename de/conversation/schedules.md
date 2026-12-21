@@ -161,13 +161,25 @@ Jeder Tag von Montag bis Sonntag hat eine eigene Zeile. Ein leerer Tag zeigt **F
 
 Mit dem Papierkorbsymbol entfernst du eine Aktivität. Um einen einzelnen Tag neu zu entwerfen, gib unter **Guide Monday** (oder dem gewünschten Tag) einen Hinweis ein und klick auf **Regenerate Monday**.
 
-Während einer **Offline**-Aktivität schreibt der Charakter nie von sich aus. Während einer **Beschäftigt**-Aktivität wartet er dreimal so lange wie üblich.
+Während einer **Offline**-Aktivität schreibt der Charakter nie von sich aus und lässt deine Nachrichten unbeantwortet. Während einer **Beschäftigt**-Aktivität wartet er dreimal so lange wie üblich.
 
 Deckt keine Aktivität die aktuelle Uhrzeit ab, ist der Charakter **Online** mit der Tätigkeit `free`, und der **Zeitplan-Manager für Charaktere** zeigt **Frei**.
 
 ### Einen Zeitplan zwischen Charakteren verschieben
 
 Klick auf **Zeitplan exportieren**, um den Entwurf als JSON-Datei herunterzuladen (wöchentliche Aktivitäten, Zusammenfassung, Gesprächigkeit, Momente für Kontaktaufnahmen und Timing). Klick im Editor eines anderen Charakters auf **Zeitplan importieren**, um ihn zu laden. Marinara prüft die Datei und verschiebt den Zeitplan auf die aktuelle Woche. Gespeichert wird erst, wenn du auf **Zeitplan speichern** klickst.
+
+## Eine Antwort bekommen, wenn ein Charakter offline ist
+
+Ist ein Charakter **Offline**, bleibt deine Nachricht unbeantwortet. Eine Karte darunter zeigt, wer offline ist, was der Charakter gerade tut und wann er laut Zeitplan zurück ist, etwa „Mira ist offline“ mit „schläft · zurück gegen 7:00 Uhr“ darunter. Sie bleibt bis zur Antwort sichtbar, auch wenn du den Chat neu lädst.
+
+Klick auf **Get reply now**, damit der Charakter trotzdem antwortet. Er antwortet so, als hätte er auf sein Handy geschaut.
+
+Sind autonome Nachrichten an, ergänzt die Karte, dass der Charakter antwortet, sobald er zurück ist: Er antwortet dann von selbst, sobald sein Zeitplan ihn wieder verfügbar macht. Sind autonome Nachrichten aus, antwortet niemand, bis du auf **Get reply now** klickst oder nach seiner Rückkehr eine weitere Nachricht schickst.
+
+Bei **Beschäftigt** oder **Abwesend** zeigt dieselbe Karte an, dass der Charakter nach seiner Rückkehr antwortet; **Get reply now** beendet die Wartezeit. Die Auswahl eines Charakters unter **Antwort auslösen** funktioniert genauso: Er antwortet sofort, auch wenn er **Offline** ist.
+
+Ein Charakter in einer laufenden Szene kann nicht antworten, auch nicht mit **Get reply now**.
 
 ## Einen Status mit /status setzen
 

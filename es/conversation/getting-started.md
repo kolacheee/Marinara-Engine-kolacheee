@@ -37,7 +37,7 @@ Cámbialas más tarde en **Ajustes del chat → Mensajería autónoma**. Si los 
 
 Los Commands son acciones que el personaje decide hacer por sí mismo. Tú no los escribes. Tras la configuración, abre **Chat settings → Agents → Commands**. El interruptor general **Commands** controla todas las familias: cuando está desactivado, ninguna familia funciona.
 
-Cada familia tiene su propio interruptor. Todas empiezan activadas excepto **Videos**, que debes activar tú. Las familias que pertenecen a un agente opcional solo se muestran cuando instalas ese agente desde **Library → Agents** (Biblioteca → Agentes).
+Cada familia tiene su propio interruptor. Todas empiezan activadas excepto **Videos** y **Gallery Pictures** (Imágenes de la galería), que debes activar tú. Las familias que pertenecen a un agente opcional solo se muestran cuando instalas ese agente desde **Library → Agents** (Biblioteca → Agentes).
 
 | Familia | Qué puede hacer un personaje | Necesita un agente |
 | --- | --- | --- |
@@ -48,6 +48,7 @@ Cada familia tiene su propio interruptor. Todas empiezan activadas excepto **Vid
 | **Influence** | Influir en un chat conectado. | No |
 | **Notes** | Guardar notas duraderas para un chat conectado. | No |
 | **Reactions** | Reaccionar a los mensajes con insignias de emoji. | No |
+| **Gallery Pictures** | Enviar una imagen de su propia Gallery. | No |
 | **Selfies** | Pedir una selfie generada. | Illustrator |
 | **Videos** | Enviar mensajes de video cortos. | Illustrator |
 | **Music** | Reproducir canciones con el Music Player activo. | Music DJ |
@@ -62,6 +63,8 @@ Cada familia tiene su propio interruptor. Todas empiezan activadas excepto **Vid
 | Otros juegos, con el nombre del juego | Inicia o acepta ese juego. | Ese juego, como Blackjack o Wordle |
 
 Para **Influence** y **Notes**, consulta [Chats conectados](../chats/connected-chats.md). La última columna indica el agente que debes instalar desde **Library → Agents**.
+
+**Gallery Pictures** muestra a cada personaje hasta 20 de las imágenes más recientes de su propia Gallery, mediante sus descripciones, y el personaje elige una cuando encaja. No se ofrecen las imágenes sin descripción ni las etiquetadas como emojis o stickers. Para agregar descripciones, consulta [Describir imágenes](../characters/galleries.md#describe-pictures).
 
 ## Tu estado de presencia
 

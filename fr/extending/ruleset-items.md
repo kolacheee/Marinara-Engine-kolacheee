@@ -102,6 +102,9 @@ Le bloc va dans `items`, au premier niveau du fichier. Voici celui d'Ember Roads
 - `native` : `true` par défaut. `false` désactive les objets non typés propres à Game Mode dans les parties de ton ensemble (voir **Ce qui lit les objets**). Le Game Master peut toujours inventer des objets, écrits dans les mots de ton ensemble.
 - `freeform` : ce que devient un objet saisi par le joueur. `"plain"` (par défaut) le garde comme objet sans règles, comme aujourd'hui. `"refuse"` n'autorise que les objets de ton ensemble.
 - `lootTables` (Capability API 1.63) : facultatif, jusqu'à 24. Ce que lâchent les créatures d'un combat gagné et la commande `[loot:]` du Game Master (voir Butin, ci-dessous).
+- `gathering` (Capability API 1.870) : facultatif, jusqu'à 40. La table de butin utilisée par un point de collecte sur la carte du monde (voir Collecte et recettes, plus bas).
+- `recipes` (Capability API 1.870) : facultatif, jusqu'à 64. Ce que l'équipe peut fabriquer dans un camp ou un atelier (voir Collecte et recettes, plus bas).
+- `supplies` (Capability API 1.873) : facultatif, jusqu'à 12. Ce que l'équipe transporte et consomme en pleine nature : nourriture et eau, éclairage, tentes, entretien d'un véhicule (voir Provisions, plus bas).
 
 ## Un objet
 
@@ -465,6 +468,71 @@ Un combat gagné lâche du butin dans chaque partie Game Mode, une seule fois, d
 - Une créature de bestiaire nomme la table qu'elle porte avec `loot` (voir [Créatures](ruleset-combat.md#creatures-a-bestiary-a-fight-reads)). Un combat régi par l'ensemble et gagné lance la table de chaque créature vaincue, et un combat que le moteur ne résout pas selon tes règles n'a pas de créatures de bestiaire, donc il ne lâche rien.
 - Ce qui tombe va dans la vue partagée comme un ajout, le sac du joueur étant sollicité en premier, et ce que personne ne peut porter est laissé sur place. Le récapitulatif que reçoit le Game Master indique ce qui est tombé et que c'est déjà dans les sacs, le journal de la partie le note, et une notification l'affiche.
 - Le Game Master lance une table dans l'histoire avec `[loot: table="grave_goods" who="Ada"]` (`who=` pour le sac d'un seul personnage), mesuré depuis le début du tour comme ses balises d'inventaire ; une réponse régénérée ne lâche donc le butin qu'une fois. Chaque objet tombé reçoit la même réponse qu'un ajout, et ses instructions listent tes tables.
+
+## Collecte et recettes
+
+La carte du monde de Game Mode doit recevoir des points de collecte (herbes, minerai, bois, récupération et pêche) et permettre à l'équipe de fabriquer des objets dans un camp en pleine nature ou dans l'atelier d'une ville, sans demander au modèle chaque action. C'est un travail distinct, prévu ultérieurement : Capability API 1.870 ajoute les déclarations que la carte lira, `gathering` et `recipes` dans le bloc `items`, pour que les parties de ton ensemble de règles puissent y utiliser tes propres objets. Tant que la carte du monde ne les lit pas, elles sont vérifiées à l'importation et rien d'autre ne les utilise :
+
+```json
+"gathering": [
+  { "table": "grave_herbs", "habitats": ["swamp", "forest"], "kinds": ["herb"] },
+  { "table": "grave_goods", "habitats": ["ruins", "underground"] }
+],
+"recipes": [
+  {
+    "id": "tonic",
+    "label": "Brew a warming tonic",
+    "station": "camp",
+    "inputs": [{ "item": "kit/bitter-root", "count": 2 }],
+    "output": { "item": "kit/warming-tonic" },
+    "minutes": 30
+  }
+]
+```
+
+- Une ligne de collecte désigne l'une de tes `lootTables`, les terrains concernés avec `habitats` (les noms de terrain de la carte du monde : `grassland`, `forest`, `desert`, `snow`, `swamp`, `mountain`, `coast`, `ruins`, `underground`, `urban`, les mêmes noms que les `habitats` des créatures), et éventuellement les types de points avec `kinds` (`herb`, `ore`, `timber`, `salvage`, `fish`). Quand la carte du monde les lira, un point prendra la première ligne qui lui correspond et effectuera un tirage dans cette table. Poids, quantités et dés fonctionneront donc comme pour le butin, et un point sans ligne correspondante donnera les objets simples propres à Game Mode.
+- Une recette a un `id`, un `label` facultatif, une `station` (`camp` ou `workshop`), jusqu'à six `inputs` et un `output`, chacun désignant l'un de tes objets sous la forme `<catalog>/<entry>` avec un `count` (1 par défaut), et éventuellement sa durée en `minutes` de jeu.
+- L'effet d'un objet collecté ou fabriqué est son propre `use` (voir Utiliser des objets hors combat). Une racine crue qui rend malade et le tonique préparé à partir de cette racine qui réchauffe et soigne sont deux objets : le `use` de la racine blesse ou applique un état, celui du tonique soigne.
+
+Le moteur refuse une ligne dont tu ne déclares pas la table, un objet de recette absent de tes catalogues et deux recettes avec le même identifiant. Pour un objet d'un catalogue emprunté à un autre ensemble de règles ou conservé dans son propre fichier, seul le catalogue est vérifié à l'importation, comme pour l'équipement de départ. Le mécanisme qui réalise la recette doit donc encore trouver l'objet avant de modifier les sacs. Un package qui fournit l'une de ces clés déclare Capability API 1.870.
+
+## Provisions
+
+Certaines parties demandent à l'équipe de compter rations, torches et fourrage. Capability API 1.873 ajoute `supplies` au bloc `items` : lesquels de tes objets l'équipe consomme en pleine nature, à quel rythme et avec quelles conséquences en cas de pénurie. Comme la collecte et les recettes, ces déclarations sont destinées à la carte du monde de Game Mode, un travail distinct prévu ultérieurement. Tant qu'elle ne les lit pas, elles sont vérifiées à l'importation et rien d'autre ne les utilise :
+
+```json
+"supplies": [
+  {
+    "id": "rations",
+    "label": "Food and water",
+    "items": ["kit/trail-ration", "kit/waterskin"],
+    "use": "day",
+    "harsh": { "habitats": ["desert"] },
+    "out": { "effects": ["no-recovery"], "puts": "exhausted", "after": 2 }
+  },
+  { "id": "tent", "items": ["kit/tent"], "use": "rest", "per": "party", "kept": true, "out": { "effects": ["half-rest"] } },
+  { "id": "light", "items": ["kit/torch"], "use": "dark", "per": "party", "every": 1, "out": { "effects": ["short-sight", "more-ambush"] } },
+  {
+    "id": "fodder",
+    "items": ["kit/fodder"],
+    "use": "distance",
+    "per": "vehicle",
+    "every": 10,
+    "vehicles": ["horse", "wagon"],
+    "out": { "effects": ["no-travel"] }
+  }
+]
+```
+
+- `items` liste jusqu'à huit de tes objets sous la forme `<catalog>/<entry>` ; posséder l'un d'eux compte comme une unité de provision.
+- `use` indique quand la provision est consommée : `day` (chaque jour passé hors d'une ville ou d'un foyer, en marche ou au camp), `rest` (chaque repos pris en pleine nature), `dark` (toutes les `every` heures passées dans l'obscurité : donjon, grotte, route nocturne) ou `distance` (toutes les `every` cases parcourues par un véhicule). `every` vaut 1 si omis et n'a pas de sens pour `day` et `rest`.
+- `per` indique pour qui la provision est comptée : `member` (par défaut ; chaque membre de l'équipe), `party` ou `vehicle` (chaque véhicule utilisé par l'équipe). Une provision de véhicule utilise `distance` et désigne les moyens de transport qu'elle alimente avec `vehicles`, des mots présents en entier dans leur nom (`horse`, `car`, `ship`).
+- `count` indique combien d'unités sont consommées à chaque fois, 1 par défaut.
+- `harsh` accélère la consommation sur certains terrains : `times` fois plus (2 par défaut) dans ses `habitats`, les noms de terrain de la carte du monde. Par exemple, nourriture et eau dans un désert.
+- `kept: true` désigne une provision conservée, jamais consommée, comme une tente : un `rest` en pleine nature en exige `count` unités, et un repos sans elles applique `out`.
+- `out` indique les conséquences d'une pénurie : des `effects` parmi une liste fixe connue du moteur (`no-recovery` : les repos en pleine nature ne restaurent rien ; `half-rest` : ils restaurent la moitié ; `short-sight` : l'équipe voit moins loin ; `more-ambush` : les embuscades sont plus fréquentes ; `no-travel` : le véhicule est inutilisable), et éventuellement un état actif de ta fiche appliqué par `puts` après `after` utilisations supplémentaires en pénurie (0 par défaut). Retrouver la provision retire les effets ; l'état reste jusqu'à ce que quelque chose l'efface, par exemple un repos.
+
+Tes recettes peuvent fabriquer des provisions : une recette de camp qui cuisine des rations avec la collecte de l'équipe, ou une recette d'atelier qui fabrique des torches. Le moteur refuse un objet de provision absent de tes catalogues, un état non déclaré par ta fiche, une provision de véhicule sans `vehicles` ou utilisée autrement que par `distance`, `vehicles` sur toute autre provision, `kept` sur une provision qui ne sert pas au repos, un `out` sans effet et deux provisions avec le même identifiant. Un package qui fournit `supplies` déclare Capability API 1.873.
 
 ## Argent
 

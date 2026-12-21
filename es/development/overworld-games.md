@@ -85,6 +85,20 @@ Los paquetes de mosaicos guardan la paleta y cada mosaico (cada tipo de terreno,
 
 Un paquete solo necesita los mosaicos que cambia, y todo lo que deja fuera se dibuja sencillo. Un paquete que nombra un mosaico que Marinara no dibuja conserva el resto e indica lo que dejó fuera.
 
+### Elegir iconos del inventario
+
+Los paquetes de iconos cambian las imágenes de Game Mode. Tus objetos y reglas siguen igual.
+
+1. Abre **Agents → Icon packs** (Agentes → Paquetes de iconos) y haz clic en **Import an icon pack** (Importar un paquete de iconos).
+2. Elige un archivo JSON de paquete de tablero con `"environment": "icons"`. Revisa las imágenes, la versión y la cantidad de iconos en la vista previa.
+3. Haz clic en **Import pack** (Importar paquete). El paquete aparece en la lista.
+4. Elige un paquete en **Default for all campaigns** (Predeterminado para todas las campañas). **Automatic** (Automático) elige el primer paquete por nombre.
+5. Para cambiar una partida, abre **Chat Settings → Icon packs** (Ajustes del chat → Paquetes de iconos) en ella. Elige un paquete, **Use default** (Usar el predeterminado) o **No icon pack** (Sin paquete de iconos).
+
+Haz clic en el nombre de un paquete en **Agents → Icon packs** para volver a ver su vista previa, usar **Export** (Exportar) o **Remove** (Eliminar) para quitar todas sus versiones.
+
+Un objeto sin imagen correspondiente muestra su primera letra. Si ves **Missing pack** (Paquete ausente), importa el paquete de nuevo o elige otro. Si ya existe una versión con imágenes distintas, asigna al archivo nuevo un número de versión mayor.
+
 ### El pueblo
 
 En un asentamiento, elígelo en el overworld y elige **Enter** para ver el pueblo. Está trazado a partir del mundo: calles y una plaza, los lugares que el mundo o la historia tienen en él (con su nombre en sus edificios), un gran salón en un lugar más grande, talleres de los oficios por los que es conocido el lugar, y casas. La gente está donde la pone la hora: trabajando de día, en la plaza al atardecer, en casa de noche.

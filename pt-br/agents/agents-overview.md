@@ -56,6 +56,8 @@ Cada agente roda em um ponto em volta da sua resposta, chamado de **pipeline pha
 | **Parallel** | Ao mesmo tempo que a resposta. Não pode alterar a resposta. | Reações da plateia ao vivo |
 | **Post-Processing** | Depois da resposta. Pode ler a resposta, e os agentes de reescrita podem editá-la. | A maioria dos trackers, limpeza da prosa, imagens |
 
+Quando você tenta executar um agente de novo em uma resposta anterior, o Engine retrocede a partir das [variáveis do chat](../prompts/macros.md#chat-variables) salvas, usando as mudanças registradas com cada resposta. Uma edição manual em Configurações do chat ainda pode aparecer na nova tentativa porque não tem histórico de respostas.
+
 ## Como saber se um agente rodou
 
 - Os agentes de tracker escrevem no HUD e nos painéis de tracker. Se a hora, o local, o humor ou os status mudaram, um tracker rodou.

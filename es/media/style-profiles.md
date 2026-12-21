@@ -38,7 +38,7 @@ El **Texto del estilo** de cada perfil integrado describe un aspecto, como "Ilus
 El perfil predeterminado se aplica a cada imagen, a menos que un chat o un modelo de imagen lo anulen.
 
 1. Abre **Biblioteca → Configuraciones de chat → Ajustes de imagen → Estilos**.
-2. Elige un perfil en la lista **Perfiles**. En un teléfono, elígelo en el menú desplegable **Perfiles**.
+2. Elige un perfil en la lista **Perfiles**. Elegir un perfil solo lo abre para editarlo; el predeterminado sigue siendo el mismo. En un teléfono, elígelo en el menú desplegable **Perfiles**.
 3. Haz clic en **Establecer como predeterminado**. El perfil muestra **Predeterminado** en la lista, y el botón dice **El estilo predeterminado**.
 
 Tu elección se guarda de inmediato, y las imágenes nuevas la usan.
@@ -47,14 +47,14 @@ Tu elección se guarda de inmediato, y las imágenes nuevas la usan.
 
 Puedes editar un perfil integrado en el sitio, o usar **Clone** para conservar el original y crear el tuyo.
 
-1. Elige el perfil más parecido a lo que quieres en la lista **Perfiles**.
-2. Haz clic en **Clonar**. Marinara hace una copia con el nombre del original y "Custom" añadido, la selecciona para editar e inmediatamente convierte la copia en tu estilo predeterminado de toda la app.
+1. Elige el perfil más parecido a lo que quieres en la lista **Perfiles**. Elegir un perfil solo lo abre para editarlo; el predeterminado sigue siendo el mismo.
+2. Haz clic en **Clonar**. Marinara hace una copia con el nombre del original y "Custom" añadido, la selecciona para editar. Tu estilo predeterminado sigue siendo el mismo.
 3. Cambia el campo **Name** por algo que reconozcas.
 4. Elige una **Prompt grammar** (se explica en la siguiente sección).
 5. Rellena **Style text** con una descripción simple del aspecto que quieres. Cuando una IA escribe el prompt de imagen, como hacen el Illustrator, los selfies y Noodle, sigue tu Style text en lugar de copiarlo. A otras imágenes, como los avatares, se les puede añadir el Style text tal como está escrito.
 6. Añade **Positive tags** (palabras que incluir) y **Negative tags** (palabras que evitar).
 7. Abre la pestaña **Etiquetas por imagen** para añadir etiquetas extra para cada tipo de imagen (avatar, retrato, selfie, fondo, ilustración, sprite).
-8. Tu clon se convirtió en el predeterminado de toda la app en el paso 2. Para devolver ese papel a otro perfil, elígelo en **Perfiles** y haz clic en **Establecer como predeterminado**.
+8. Para convertir tu clon en el predeterminado de toda la app, haz clic en **Establecer como predeterminado**. Un chat o modelo de imagen con su propio perfil de estilo sigue usando ese.
 
 Dos botones te ayudan a gestionar los perfiles:
 

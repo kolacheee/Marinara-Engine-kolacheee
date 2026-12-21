@@ -81,25 +81,26 @@ Fastify API、文件原生存储和服务商集成，目前有好几百个源文
 当前顶层结构：
 
 - `app.ts`、`index.ts`：应用工厂、启动流程、静态资源服务、文件存储水合、种子数据。
-- `routes`：路由文件很多。大部分是薄薄一层 CRUD API，但 `generate.routes.ts` 和 `game.routes.ts` 是体量很大的编排文件。`routes/generate/` 文件夹里放的是目前为止从生成路径中抽出来的部分，包括 Token 输出链（`generation-stream-output.ts`）、工具调用轮次（`tool-rounds.ts`）、回复命令解析和文本清理，以及回复保存（`save-generated-reply.ts`）。
+- `routes`：路由文件很多。大部分是薄薄一层 CRUD API，但 `game.routes.ts` 是体量很大的编排文件。`generate.routes.ts` 注册生成路由，`services/generation/run-generation.ts` 执行每次生成。`routes/generate/` 文件夹里放的是目前为止从生成路径中抽出来的部分，包括 Token 输出链（`generation-stream-output.ts`）、工具调用轮次（`tool-rounds.ts`）、回复命令解析和文本清理，以及回复保存（`save-generated-reply.ts`）。
 - `services/storage`：聊天、角色、提示词、世界书、设置、素材、主题、game state 的存储门面层。
 - `services/llm`：服务商注册表、基础服务商契约、OpenAI 兼容服务商、本地 sidecar 桥接。
 - `services/prompt`：非 Game Mode 生成路径共用的提示词组装逻辑。
 - `services/conversation`：日程、自主消息、感知、conversation 个人资料、conversation 命令处理。
 - `services/game`：GM 提示词、骰子、战斗、状态机、队伍提示词、地图、天气、时间、会话、检查点、声望、素材。
-- `services/sidecar`：本地运行时、模型管理、场景分析、场景后处理。
+- `services/sidecar`：模型管理、场景分析、场景后处理。
+- `platform/local-models`：本地运行时，包括模型下载、运行时安装、模型进程和工作线程。
 - `services/agents`：智能体执行与知识路由。
 - 功能基础层：`services/import`、`services/lorebook`、`services/image`、`services/haptic`、`services/tools`、`services/regex`、`services/professor-mari`、`services/mari-db`、`services/turn-games`、`services/spotify`、`services/video`、`services/generation`、`services/chat-summary`、`services/achievements`、`services/prompt-overrides`、`services/setup`、`services/noodle`、`services/memory-recall`、`services/avatars`(虚拟形象智能体的虚拟形象模型存储、生成和情绪分类器)、`speech-to-text.service.ts`，以及 `discord-webhook.ts`。
 - `bin/mari.ts`：`mari` 命令行工具（这个包唯一的 `bin` 入口），用于和正在运行的本地服务器通信。
 - `assets/`：服务器随附的数据，例如默认背景、默认游戏素材、棋盘包、大地图地块、Mari 技能、Claude Code 插件、运行时依赖锁定文件，以及个人扩展运行器脚本。
 - `db/schema`：存放在 `DATA_DIR/storage` 下的数据所对应的文件表定义。
 - `db/file-schema.ts`、`db/file-query.ts`：原生表元数据和查询表达式。
-- `db/file-backed-store.ts`：内存表存储、事务边界、崩溃恢复和 JSON 快照持久化。参见[文件原生存储](file-storage.md)。
+- `db/file-backed-store.ts`：打开文件原生存储并声明 `STORAGE_VERSION`。`db/file-table-store.ts` 负责内存表存储和事务边界，`platform/file-table-disk.ts` 负责崩溃恢复和 JSON 快照持久化。参见[文件原生存储](file-storage.md)。
 
 当前需要注意的交叉依赖：
 
 - 路由直接引入存储、LLM、提示词、世界书、game、sidecar 和各功能服务。
-- `generate.routes.ts` 既负责 Conversation 和 Roleplay 的主生成路径，也负责智能体流水线。
+- `services/generation/run-generation.ts` 为 `generate.routes.ts` 执行 Conversation 和 Roleplay 的主生成路径及智能体流水线。
 - `game.routes.ts` 掌管 Game Mode 的编排，同时还伸手去动 LLM、sidecar、世界书、图像、存储和 Discord webhook 的行为。
 - 场景分析的代码放在 sidecar 服务里，但 Game Mode 既可以走 sidecar，也可以走选定的 LLM 连接来跑它。
 
@@ -119,7 +120,7 @@ Fastify API、文件原生存储和服务商集成，目前有好几百个源文
     包读取聊天记录中的 `player`(Capability API 1.844)。
 - 连接与服务商：连接路由、存储、共享的服务商常量，以及 `services/llm`。
 - 提示词预设、世界书、正则脚本、自定义工具：共用的创作和提示词注入基础层。
-- 生成传输：`packages/client/src/hooks/use-generate.ts`、`packages/server/src/routes/generate.routes.ts` 和服务商注册表。
+- 生成传输：`packages/client/src/hooks/use-generate.ts`、`packages/server/src/routes/generate.routes.ts`、`packages/server/src/services/generation/run-generation.ts` 和服务商注册表。
 - TTS、翻译、图库、主题、设置、导入、备份。
 
 ### Conversation 模式
@@ -168,7 +169,7 @@ Fastify API、文件原生存储和服务商集成，目前有好几百个源文
 
 | 文件 | 分区 | 关注点 |
 | --- | --- | --- |
-| `packages/server/src/routes/generate.routes.ts` | 共享生成与智能体 | 路由、流式输出、提示词、智能体、存储和副作用全在一个文件里。 |
+| `packages/server/src/services/generation/run-generation.ts` | 共享生成与智能体 | 流式输出、提示词、智能体、存储和副作用全在一个函数里。 |
 | `packages/server/src/routes/game.routes.ts` | `MODE-GAME` | API 处理器、GM 流程、场景分析、素材、战斗和持久化耦合在一起。 |
 | `packages/client/src/components/game/GameSurface.tsx` | `MODE-GAME` | 渲染、状态编排、素材、日志、旁白、战斗和特效耦合在一起。 |
 | `packages/client/src/features/chat-settings/ChatSettingsDrawer.tsx` | 混杂的聊天设置 | 分区抽取正在 `features/chat-settings/sections` 里推进，但这个抽屉依然很大。 |
@@ -295,7 +296,7 @@ packages/shared/src/
 4. 把 `GameNarration.tsx` 拆成命令解析与格式化，再加上展示组件。
 5. 按处理器分组拆分 `game.routes.ts`。
    - 候选分组：初始化与会话，回合生成，骰子、技能与快速反应事件，日志与物品栏，地图、旅行与天气，战斗，素材与场景分析。
-6. 把 `generate.routes.ts` 拆成生成传输、智能体流水线处理、重试路由，以及命令与后处理辅助逻辑。Issue #7573 已经开始做这件事：Token 输出链、工具轮次、回复命令、回复文本清理、已保存消息的生成信息、隐藏的命令锚点和回复保存，现在都放在 `routes/generate/` 里，各自带有回归测试。
+6. 把 `services/generation/run-generation.ts` 拆成智能体流水线处理，以及命令与后处理辅助逻辑。Issue #7573 已经开始做这件事：Token 输出链、工具轮次、回复命令、回复文本清理、已保存消息的生成信息、隐藏的命令锚点和回复保存，现在都放在 `routes/generate/` 里，各自带有回归测试。
 7. 把 `ChatMetadata` 拆成各模式专属的元数据契约。
 8. 趁 Game Mode 还没引入更多聊天内部实现，先把共享的 Roleplay 和 Game Mode 视觉模块从 `components/chat` 里挪出去。
 

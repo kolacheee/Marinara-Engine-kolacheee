@@ -215,28 +215,102 @@ Para encontrar o servidor de avisos, e o proxy quando um [proxy de saída](#outb
 
 ## Multijogador opcional
 
-O multijogador vem desativado por padrão. Ele permite que pessoas compartilhem uma sala privada de Conversation, Roleplay ou Game sem limite fixo de participantes. Cada convidado usa o próprio Marinara confiável. Os convidados não precisam de conexão de IA. O anfitrião fornece as conexões de IA e pode ler e guardar o conteúdo compartilhado. Enquanto qualquer uma das duas travas estiver desligada, Marinara não faz verificações de sessão, de certificado ou de pares em segundo plano.
+Compartilhe uma nova sessão de Conversation, Roleplay ou Game Mode com amigos. Todos executam seu próprio Marinara. Só o anfitrião precisa de uma conexão de IA para as respostas. Um chat existente pode fornecer a configuração, mas suas mensagens, notas e memórias continuam privadas.
 
-1. Defina `MULTIPLAYER_ENABLED=true` no `.env` de cada Marinara participante e reinicie-o. Só o valor exato `true` funciona, e a recarga na hora não o aplica.
-2. Abra **Settings → Advanced → Multiplayer** (Configurações → Avançado → Multijogador), leia o aviso e ative a configuração. Isso não abre uma porta de escuta nem entra em uma sala.
-3. Para hospedar, use **Create shared session** (criar sessão compartilhada) ou **Play together** (jogar juntos) no fluxo de modo ou de configuração. Revise a configuração, o seu nome de exibição e o texto da persona que você compartilha. Um chat existente compartilha só as escolhas de configuração, nunca o histórico, as notas ou as memórias.
-4. No anfitrião, defina `SSL_CERT` e `SSL_KEY` com um certificado válido para o hostname da sala e confiável para os convidados. Escolha um endereço HTTPS e uma porta separados para a sala, como `https://room.example.org:7861`. A ação de hospedar abre essa porta. Libere no firewall ou no roteador apenas a porta da sala. Não exponha a API normal do Marinara. Marinara não configura encaminhamento de portas, retransmissão nem desvio de certificado por você.
-5. Defina uma senha de sala com pelo menos 12 caracteres, diferente das suas credenciais de administrador. Envie o convite com validade e a senha separadamente para pessoas em quem você confia. O convidado confere a impressão digital do hostname, o nome da sala e o texto da persona e então pede para entrar. O anfitrião aprova cada pedido em **Players** (jogadores) antes de qualquer histórico ser enviado.
+> **Aviso:** jogue só com pessoas em quem você confia. O anfitrião pode ver seu endereço de rede, guardar o que você compartilha e enviar esse conteúdo aos serviços de IA dele. Nunca compartilhe dados de login, chaves de API ou informações pessoais, nem instale arquivos, extensões ou clientes de um anfitrião.
 
-Limites e comportamento:
+### Ativar o multijogador
 
-- O TLS confere a cadeia do certificado e o hostname, além da impressão digital do certificado no convite, antes de enviar uma senha. Certificados autoassinados não são aceitos silenciosamente. Um certificado renovado exige um novo convite.
-- Os convites expiram em 30 minutos. As sessões admitidas duram no máximo 12 horas. Substituir ou revogar invalida os convites não usados. **Kick** (expulsar) remove um convidado admitido.
-- O anfitrião controla as respostas automáticas ou manuais, **Pause**/**Resume** (pausar/retomar) e **Stop** (parar). O limite padrão é de 100 turnos de geração coordenada por sessão hospedada. Um turno de grupo ou a configuração do Game pode fazer mais de uma chamada ao modelo. É um limite de turnos, não uma estimativa de preço.
-- No Game, revise o grupo antes de **Start Game** (iniciar o jogo). Cada jogador necessário envia uma ação ou passa, e o GM resolve quando todos estão prontos. Um jogador desconectado continua necessário até voltar ou até o anfitrião passar a vez dele ou removê-lo. Rodadas pausadas ou interrompidas nunca repetem sozinhas uma requisição paga nem efeitos do mundo já gravados.
-- **Stop**, **Leave** (sair), desativar a configuração e reiniciar o servidor encerram a sessão ativa. Um reinício nunca hospeda nem entra em uma sala sozinho.
-- Ferramentas personalizadas e de pacotes e comandos inseguros continuam indisponíveis nas salas. Os convidados nunca executam um agendador nem comandos locais a partir do texto recebido. As agendas de Conversation usam o agendador do anfitrião.
-- Novos jogadores e mudanças de persona valem a partir da rodada seguinte.
-- As salas transmitem só texto de tamanho limitado. Não há transferência de arquivos, mídia, extensões ou pacotes. O wrapper nativo do Android não pode entrar.
+1. Defina `MULTIPLAYER_ENABLED=true` no arquivo `.env` do Marinara de cada jogador. Só o valor exato `true` funciona.
+2. Reinicie cada Marinara.
+3. Abra **Configurações → Avançado → Multiplayer**. Leia o aviso e selecione **Ativar o multiplayer**.
 
-> **Aviso:** conecte-se apenas a pessoas em quem você confia e use o seu próprio cliente Marinara. Nunca instale um cliente, uma extensão ou um arquivo fornecido pelo anfitrião. O anfitrião pode ler o que você compartilha, e o conteúdo compartilhado pode ir para os serviços de IA dele. Conexões diretas revelam endereços de rede. Não compartilhe senhas, chaves de API ou informações pessoais. Saia na hora se algo parecer errado.
+O multijogador vem desativado por padrão. Esses passos disponibilizam os controles. Ninguém se conecta até você hospedar ou entrar.
 
-Para as restrições exatas e as plataformas testadas, veja o [registro de compatibilidade e verificação](development/multiplayer.md). Para problemas, veja [Solução de problemas](TROUBLESHOOTING.md#multiplayer-connection-or-turn-problems).
+### Preparar o endereço HTTPS do anfitrião
+
+Escolha um nome acessível pelos Engines dos convidados e uma porta separada para a sala, como `7861`. Permita que os jogadores acessem essa porta pelo firewall. Mantenha a porta normal do Marinara privada. Marinara não encaminha portas por você.
+
+O anfitrião precisa de um certificado para esse nome emitido por uma autoridade em que os Engines dos convidados confiem. Se os valores existentes de `SSL_CERT` e `SSL_KEY` já atendem aos dois requisitos, pule para [Hospedar uma sala](#host-a-room).
+
+Por exemplo, se você usa Tailscale, conecte todos os computadores que executam Marinara à mesma rede privada do Tailscale. Ative MagicDNS e HTTPS nas [configurações de DNS do Tailscale](https://tailscale.com/docs/how-to/set-up-https-certificates). Emitir um certificado coloca o nome completo do dispositivo do anfitrião em um registro público.
+
+1. Abra um terminal em uma pasta privada no anfitrião. Substitua `host.example.ts.net` pelo nome completo do anfitrião no Tailscale e execute o [comando de certificado](https://tailscale.com/docs/reference/tailscale-cli#cert).
+
+   ```bash
+   tailscale cert --cert-file=room.crt --key-file=room.key host.example.ts.net
+   ```
+
+2. Defina os dois caminhos no arquivo `.env` do anfitrião. Substitua os exemplos pelos caminhos completos dos seus arquivos. Mantenha a chave privada no anfitrião.
+
+   ```text
+   MULTIPLAYER_SSL_CERT=/path/to/room.crt
+   MULTIPLAYER_SSL_KEY=/path/to/room.key
+   ```
+
+3. Reinicie o Marinara do anfitrião. Use o mesmo nome completo no endereço da sala, por exemplo `https://host.example.ts.net:7861`.
+
+Essas duas configurações valem só para a sala. Renove o certificado antes que expire. Reinicie Marinara e envie um novo convite quando o certificado mudar.
+
+### Hospedar uma sala
+
+1. Selecione **Criar sessão compartilhada** ou **Jogar juntos**. Revise a configuração, seu nome de exibição e o texto da persona que você compartilha.
+2. Insira **O seu endereço HTTPS do multiplayer** e uma senha separada para a sala. Use pelo menos 12 caracteres. Espaços no início e no fim não contam.
+3. Selecione **Começar a hospedar**. Isso abre a porta da sala.
+4. Abra **Jogadores** e selecione **Copiar o código de convite**. Envie o código aos convidados. Envie a senha separadamente.
+5. Confira cada pedido em **Jogadores**. Revise o personagem do jogador e selecione **Aprovar** para compartilhar o histórico da sala.
+
+Os convites expiram em 30 minutos. **Substituir o convite** e **Revogar o convite** impedem novos convidados de usar o código antigo. Para desconectar um convidado admitido, selecione **Remover jogador**. Uma sessão de convidado dura até 12 horas.
+
+### Entrar em uma sala
+
+1. Abra **Entrar na sessão** no seu próprio Marinara. Cole o código em **Código de convite** e selecione **Revisar o convite**.
+2. Confira o nome da sala. Compare a **Impressão digital do anfitrião** com o anfitrião por um canal confiável. Marinara verifica a cadeia do certificado, o hostname e a impressão digital antes de enviar sua senha.
+3. Insira a senha da sala e revise o nome de exibição e o texto da persona que você compartilha.
+4. Selecione **Pedir para entrar**. A sala abre quando o anfitrião aprova você.
+
+Se o convite falhar, confira o [endereço e o certificado da sala](TROUBLESHOOTING.md#multiplayer-connection-or-turn-problems). O aplicativo nativo para Android não pode entrar como convidado.
+
+### Jogar Game Mode em grupo
+
+1. Como anfitrião, revise o grupo em **Jogadores** e selecione **Iniciar o jogo**. Companheiros de IA são opcionais.
+2. Como convidado, abra **Status do jogo** para conferir seu personagem, bolsa, missões do grupo e lugares descobertos. Selecione um item, habilidade, destino ou ação sugerida para acrescentá-lo ao rascunho. **Rolar dados** inicia uma rolagem editável em um rascunho vazio.
+3. Antes de enviar, abra **Personagem** para editar sua **Ficha de personagem** ou gerenciar **Sua bolsa**. Veja [Gerenciar seu personagem](#manage-your-character).
+4. Escolha **Enviar a ação** ou **Passar**. O anfitrião também pode jogar pela **Tela do Game**. Use **Editar a ação** para mudar sua jogada enquanto o grupo ainda está decidindo.
+
+O Game Master resolve a rodada quando todos estão prontos. Novos jogadores e mudanças de persona valem na próxima rodada. Se alguém desconectar, o anfitrião pode esperar, escolher **Registrar passe** para esse jogador ou escolher **Remover jogador**.
+
+O anfitrião controla as respostas automáticas, **Pausar a sessão** e **Retomar a sessão**. O limite padrão é de 100 turnos de geração por sessão hospedada. Um turno de grupo ou a configuração do jogo pode fazer várias chamadas ao modelo.
+
+Escolha **Sair** para desconectar como convidado ou **Parar de hospedar** para encerrar a sala para todos. Desativar o multijogador ou reiniciar seu Engine encerra a conexão ativa. Marinara nunca reconecta automaticamente depois de um reinício.
+
+O anfitrião executa as agendas de Conversation. Alguns comandos e ferramentas continuam locais. Veja a [compatibilidade do multijogador](development/multiplayer.md#command-and-feature-compatibility) para a lista completa.
+
+#### Gerenciar seu personagem
+
+Como convidado, você pode fazer mudanças entre turnos enquanto o grupo decide o que fazer. Depois de enviar ou passar, espere a próxima rodada. Durante uma luta, use os controles de combate.
+
+- Em **Ficha de personagem**, mude sua descrição, classe, habilidades, pontos fortes ou fraquezas. Selecione **Salvar ficha**. Isso muda o personagem neste jogo.
+- Em **Progressão do personagem**, selecione um campo e um valor, depois selecione **Aplicar alteração**. As opções dependem do conjunto de regras e do nível do personagem.
+- Em **Sua bolsa**, escolha um item. Você pode renomeá-lo ou dividir uma pilha. Para compartilhar um item comum, defina **Quantidade**, escolha um jogador e selecione **Dar**. Para dar equipamento, tire-o e desfaça o vínculo primeiro. Escolha um jogador e selecione **Oferecer**.
+- Quando alguém oferece equipamento, selecione **Aceitar equipamento** ou **Recusar**. Um item pode parecer inofensivo e ainda causar dano quando você o recebe. A oferta expira quando qualquer um dos dois envia uma ação ou passa.
+- As regras do jogo decidem quais itens você pode equipar, vincular ou ativar. Essas mudanças deixam seu turno aberto.
+- **Usar e enviar turno** gasta o item ou uma carga imediatamente e informa ao Game Master o que aconteceu. Você não pode editar essa jogada depois. Para descrever uma jogada primeiro, escolha o item em **Status do jogo**.
+
+#### Mover e lutar juntos
+
+- Em **Status do jogo**, abra o **Mapa do grupo** e escolha um lugar descoberto. Isso acrescenta uma proposta de viagem ao rascunho. O Game Master decide para onde o grupo vai quando a rodada termina.
+- Em uma luta, espere o turno do seu personagem. Selecione uma ação e siga as instruções para escolher um alvo ou quadrado. Se perder a conexão, o anfitrião pode assumir. Quando voltar, confira de quem é o turno antes de agir.
+- Abra **Minijogos do grupo** para jogar **Combinar as runas** ou **Abrir a fechadura**. Todos recebem o mesmo desafio naquela rodada. Em um **Evento de tempo rápido**, inicie o cronômetro quando estiver pronto. Selecione **Enviar resultado como minha ação** para enviar o resultado ao Game Master. Isso usa seu turno.
+
+### Compartilhar uma cena
+
+1. Abra **Cena compartilhada** na sala. Para permitir que jogadores compartilhem prévias, o anfitrião seleciona **Permitir que convidados substituam a cena compartilhada**.
+2. Escolha uma imagem ou um arquivo de áudio de até 24 MB. O anfitrião também pode escolher um vídeo. Confira a prévia antes de compartilhar. O áudio dura até 5 segundos e um loop de vídeo sem som cobre os primeiros 3 segundos.
+3. Selecione **Compartilhar com todos**. Qualquer pessoa na sala, incluindo jogadores que entrarem depois, pode abrir a prévia. Selecione **Reproduzir** para ouvir o áudio ou iniciar um loop.
+4. Para remover a prévia, o remetente ou anfitrião seleciona **Limpar para todos**.
+
+O arquivo original fica no seu dispositivo. O Engine do anfitrião mantém uma prévia até alguém substituí-la, limpá-la ou parar de hospedar. Marinara deixa as prévias de fora do histórico do chat e das requisições de IA.
 
 ## Agentes e extensões
 

@@ -14,6 +14,8 @@ A tela é a do próprio conjunto de regras:
 
 Cada ação é gravada na ficha de personagem assim que acontece. Fechar a aba no meio da luta não perde nada, e o GM é avisado depois de que os números estão resolvidos.
 
+Para conferir uma ação sem usá-la, passe o ponteiro sobre ela ou pressione <kbd>Tab</kbd> para dar foco a ela. No celular, toque em **Inspecionar ação** ao lado dela. Os detalhes mostram a descrição e os possíveis efeitos que o conjunto de regras fornece. Pressione <kbd>Esc</kbd> ou toque fora para fechar os detalhes.
+
 ## Jogar o seu turno
 
 1. Leia o registro e o painel para ver a rodada, a ordem e os seus orçamentos.
@@ -54,6 +56,22 @@ O conjunto de regras decide o que cabe em um turno.
 ## Condições
 
 Uma condição é um efeito duradouro sobre um combatente. Dependendo do conjunto de regras, ela pode dificultar ou facilitar as suas salvaguardas (rolagens para resistir a um efeito), reduzir pela metade todo tipo de dano, impedir você de atacar quem a aplicou ou de se aproximar dessa pessoa, ou terminar quando ela cair. Ela também pode mudar um número: somar à sua defesa, acrescentar ou tirar dados dos seus ataques, salvaguardas e disputas, ou deixar você mais lento. O registro mostra cada uma ao lado da rolagem que ela mudou, e as chances do menu a levam em conta. Algumas duram até o início do seu próximo turno, ou só até o próximo ataque ou salvaguarda a que se aplicam. Um conjunto de regras também pode contar algo como exaustão em uma trilha da sua ficha, de modo que cada nível piora um pouco as coisas enquanto durar.
+
+## Quando um personagem cai
+
+Alguns conjuntos de regras contam o estado moribundo como um número que sobe e desce, em vez de rolagens que acumulam sucessos e falhas. O cartão de status mostra o contador como seu rótulo e uma fileira de pontos, um para cada passo até a morte, preenchidos até onde o personagem está. Na ordem dos turnos, a linha do personagem também informa isso, e os pontos aparecem quando você abre a linha. Um leitor de tela diz "Moribundo 2 de 4", e o registro usa o mesmo texto. Os nomes são os do próprio conjunto, assim como os rótulos para um personagem que já foi ferido (ferido) e um que carrega uma condenação (condenado). Cada um só aparece enquanto está acima de 0.
+
+- **Cair.** Com 0 pontos de vida, um personagem começa a ficar moribundo no número definido pelo conjunto, por exemplo 1, ou um número maior como 2 após um acerto crítico. Ferido soma a isso, então um personagem que já ficou moribundo cai em situação pior da próxima vez. A maioria dos conjuntos também deixa o personagem inconsciente e move seu turno para logo antes do turno em que caiu. A força de um golpe nunca mata sozinha sob esta regra: o personagem morre quando o contador chega ao limite.
+- **O teste de recuperação.** No início do turno do personagem moribundo, Marinara rola um teste simples contra um número que cresce com o contador. Você não faz a rolagem e não pode pulá-la. Um sucesso reduz o contador, e um sucesso crítico o reduz em 2. Uma falha o aumenta, e uma falha crítica o aumenta em 2. Um resultado é crítico quando fica 10 ou mais acima ou abaixo do número. Qualquer que seja a margem, a maior face do dado melhora o resultado em um grau e a menor o piora em um grau. O registro mostra a rolagem, o número necessário e a mudança: "Teste de recuperação de Mira: 15 contra 12, sucesso. Moribundo de 2 para 1."
+- **Sofrer dano caído.** Cada golpe aumenta o contador conforme o conjunto, e um acerto crítico pode aumentá-lo mais.
+- **Chegar a 0.** Se o contador cai a 0, o personagem deixa de estar moribundo e ferido sobe em 1, mas ele continua caído com 0 pontos de vida e não faz mais testes. Um aliado ainda pode curá-lo, e um golpe o deixa moribundo de novo.
+- **Receber cura.** Curar acima de 0 pontos de vida desperta o personagem, que age no próximo turno. Se ainda estava moribundo, esse estado termina e ferido sobe em 1, a menos que o conjunto diga que esse tipo de cura não o aumenta. Um personagem que já estava estável mantém o ferido recebido quando o contador chegou a 0.
+- **Morrer.** Quando o contador chega ao limite do conjunto, o personagem está morto. Condenado reduz esse limite.
+- **Escapar da morte.** Um conjunto pode permitir que pontos como pontos heroicos salvem um personagem. Marinara então gasta todos eles automaticamente no momento em que o contador mataria, sem perguntar antes. O personagem deixa de estar moribundo e fica estável com 0 pontos de vida, e ferido não aumenta. O registro informa o que foi gasto. Sem pontos restantes, o personagem morre. Pontos não ajudam quando condenado reduz o limite até onde o personagem já está, nem contra um efeito que mata diretamente.
+- **Primeiros socorros.** Um conjunto pode oferecer uma ação de primeiros socorros a alguém ao lado de um personagem moribundo. O número a superar cresce conforme ele se aproxima da morte. Um sucesso o deixa estável, e uma falha crítica pode aproximá-lo um passo da morte.
+- **Ninguém de pé.** A luta está perdida quando ninguém da equipe está de pé, mesmo se alguém ainda estiver moribundo. Ela só continua se um personagem moribundo regenera vida e isso pode levantá-lo de novo.
+
+Vida, dano e contadores são gravados na ficha conforme mudam, como no restante da luta. O que o conjunto deixa para o Game Master, como encerrar ferido com tratamento ou descanso, continua a cargo dele.
 
 ## Conjuntos que rolam uma parada de dados
 
@@ -117,6 +135,8 @@ Como usar o tabuleiro:
 5. Pressione <kbd>Esc</kbd> para abandonar uma escolha incompleta e devolver o teclado ao menu.
 
 Você pode gastar movimento antes e depois de uma ação. O menu volta com o que resta, e o painel mostra isso como **Movement** (movimento), na unidade do conjunto de regras.
+
+Alguns conjuntos de regras cobram uma ação para andar. Seu turno então começa sem movimento, e cada casa informa o custo, como "1 ação". Um único **Move** pode comprar sua velocidade inteira várias vezes, e o registro informa quantas ações gastou. A distância comprada e não usada se perde quando você faz outra coisa que custa uma dessas ações, então use a distância comprada antes de atacar ou ande por último.
 
 Um conjunto de regras pode usar mais do campo de batalha: cobertura em graus até cobertura de três quartos, terreno mais alto que muda ataques e quedas, criaturas que voam, nadam, escalam ou escavam, **Hide** (esconder-se) e **Search** (procurar) no menu, e uma pausa que pergunta a um oponente se quer atacar quando alguém se afasta dele. Quais desses recursos uma luta usa depende do conjunto de regras. Um conjunto de regras também pode permitir que uma criatura se esprema por um espaço menor, cavalgue uma montaria ou arraste alguém que segura. Voar sobre obstáculos ainda não foi implementado: uma criatura voadora se move como qualquer outra.
 

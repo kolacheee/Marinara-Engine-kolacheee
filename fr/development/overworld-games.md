@@ -85,6 +85,20 @@ Les packs de tuiles contiennent la palette et chaque tuile (chaque type de sol, 
 
 Un pack n'a besoin que des tuiles qu'il change, et tout ce qu'il omet est dessiné simplement. Un pack qui nomme une tuile que Marinara ne dessine pas garde le reste et indique ce qu'il a laissé de côté.
 
+### Choisir les icônes d'inventaire
+
+Les packs d'icônes changent les images en Game Mode. Tes objets et tes règles restent les mêmes.
+
+1. Ouvre **Agents → Icon packs** et clique sur **Import an icon pack**.
+2. Choisis un fichier JSON de pack de plateau avec `"environment": "icons"`. Vérifie les images, la version et le nombre d'icônes dans l'aperçu.
+3. Clique sur **Import pack**. Le pack apparaît dans la liste.
+4. Choisis un pack sous **Default for all campaigns**. **Automatic** choisit le premier pack par nom.
+5. Pour modifier une seule partie, ouvre **Chat Settings → Icon packs** dans cette partie. Choisis un pack, **Use default** ou **No icon pack**.
+
+Clique sur le nom d'un pack sous **Agents → Icon packs** pour revoir son aperçu, l'exporter avec **Exporter** ou supprimer toutes ses versions avec **Retirer**.
+
+Un objet sans image correspondante affiche sa première lettre. Si tu vois **Missing pack**, importe de nouveau le pack ou choisis-en un autre. Si une version existe déjà avec des images différentes, donne au nouveau fichier un numéro de version supérieur.
+
 ### La ville
 
 Dans une localité, choisis-la sur la carte du monde puis **Entrer** pour voir la ville. Elle est disposée à partir du monde : des rues et une place, les lieux que le monde ou l'histoire y placent (nommés sur leurs bâtiments), une grande salle dans un lieu plus important, des ateliers pour les métiers qui font la réputation du lieu, et des habitations. Les habitants sont là où l'heure les place : au travail le jour, sur la place au crépuscule, chez eux la nuit.

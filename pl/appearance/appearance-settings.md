@@ -42,6 +42,7 @@ W klasycznym układzie te sekcje znajdują się w zakładce **Wygląd** pod czte
 | **Kolor akcentu** | Przyciski, aktywne ikony, obwódki fokusu, podświetlenia i kontury. Domyślnie **Gradient Marinara**, mieszanka różu, pomarańczu i cyjanu. |
 | **Pulsowanie akcentu** | Delikatnie rozjaśnia i przygasza akcent albo przechodzi po kolei przez barwy gradientu. Domyślnie włączone na komputerze, wyłączone na telefonie. |
 | **Tryb RGB** | Przeprowadza akcent przez tęczową paletę. Zapisany **Kolor akcentu** pozostaje bez zmian. Domyślnie wyłączony. |
+| **Tint menus with the accent color** (barwienie menu kolorem akcentu) | Domyślnie wyłączone. Nakłada półprzezroczystą warstwę koloru akcentu na każde menu, listę i wyskakujące okno, także na telefonach. Podąża za **Pulsowanie akcentu** i **Tryb RGB**; gdy oba są wyłączone, a akcent jest gradientem, używa jego głównego koloru. |
 
 **Kolor akcentu** przyjmuje jednolity kolor albo gradient, czyli płynne przejście między dwoma lub większą liczbą kolorów. Kliknij **Przywróć domyślne**, żeby wrócić do wartości domyślnej. Tło aplikacji zależy od trybu ciemnego lub jasnego, a własny motyw może ustawić inne. Naraz może być włączone tylko jedno z ustawień **Pulsowanie akcentu** i **Tryb RGB**.
 

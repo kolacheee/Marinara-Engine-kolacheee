@@ -148,8 +148,8 @@ Podobnie jak poniższe opcje wyświetlania, dotyczą wszystkich czatów Roleplay
 
 ### Opcje wyświetlania
 
-- **Summary headers & present range**: oznacza każdy wpis w prompcie odpowiedzi jego wiadomościami, ramami czasowymi i tytułem, na przykład `Messages #40–#55 · Day 3 — The harbor`, oraz podaje, które wiadomości prompt wysyła w całości. Domyślnie wyłączone. Dotyczy wszystkich czatów Roleplay, chyba że zmienisz ustawienie w jednym czacie. Wtedy **Zapisz jako domyślne** ustawia wybór tego czatu jako domyślny, a **Resetuj** do niego wraca.
-
+- **Summary headers & present range**: oznacza każdy wpis w prompcie odpowiedzi jego wiadomościami, ramami czasowymi i tytułem, na przykład `Messages #40–#55 · Day 3 — The harbor`, oraz podaje, które wiadomości prompt wysyła w całości. Ten wiersz trafia do bloku `<context>` tuż przed najnowszą wiadomością, razem z danymi trackera, ponieważ zmienia się przy każdej wiadomości. Domyślnie wyłączone. Dotyczy wszystkich czatów Roleplay, chyba że zmienisz ustawienie w jednym czacie. Wtedy **Zapisz jako domyślne** ustawia wybór tego czatu jako domyślny, a **Resetuj** do niego wraca.
+- **Prywatne notatki**: pozwala podsumowaniom zachowywać fakty znane tylko niektórym postaciom. Domyślnie wyłączone, z opcjami **Zapisz jako domyślne** i **Resetuj** jak wyżej. Zobacz [Prywatne notatki](#private-notes).
 - **Hide summarised messages** (ukrywanie podsumowanych wiadomości): ukrywa surowe wiadomości, gdy obejmie je podsumowanie. Domyślnie wyłączone.
 - **Recent message tail** (końcówka najnowszych wiadomości): określa, ile najnowszych wiadomości pozostaje widocznych nawet przy włączonym ukrywaniu. Domyślnie jest to 10. Działa każda liczba całkowita od 0 w górę. Wartość 0 ukrywa całą podsumowaną porcję. Wyższe wartości zwiększają rozmiar i koszt promptów.
 - **Collapse hidden messages** (zwijanie ukrytych wiadomości): zmienia wygląd ukrytych wiadomości w zapisie czatu.
@@ -160,6 +160,20 @@ Przy włączonym **Usuwaj stare wiadomości etapami** (Ustawienia czatu → Para
 
 Przy włączonym **Usuwaj stare wiadomości etapami** (Ustawienia czatu → Parametry zaawansowane) końcówka odlicza od najnowszej wiadomości objętej podsumowaniem zamiast od najnowszej wiadomości. Podsumowane wiadomości opuszczają wtedy prompt tylko w turze zapisu nowego podsumowania, więc początek historii czatu pozostaje taki sam między podsumowaniami i pamięć podręczna promptu nadal go wykorzystuje. Zobacz [Usuwanie starych wiadomości etapami](../prompts/generation-parameters.md#drop-old-messages-in-steps).
 
+### Prywatne notatki
+
+Niektóre fakty należą tylko do części postaci: sekret, kłamstwo znane tylko kłamcy, scena, której inna postać nie widziała. Przy włączonych **Prywatnych notatkach** model podsumowujący może dodać takie fakty do wpisu jako prywatne notatki, każdorazowo wskazując postacie, które je znają. Notatka wskazuje postacie po imieniu; imię niepasujące do żadnej postaci czatu jest pomijane, a notatka bez znanego imienia również zostaje pominięta.
+
+W prompcie odpowiedzi każda postać widzi tylko notatki, które ją wymieniają, po wspólnym tekście podsumowania, jako jeden blok na grupę postaci, na przykład `[Known only to Kaito: Kaito took the key from the desk.]`. W scalonym czacie grupowym postacie odpowiadające razem współdzielą jeden prompt: każdy blok pojawia się raz, oznaczony imionami wskazanych postaci, a model otrzymuje informację, kto go zna, zamiast pokazywania go tylko tym postaciom. Notatki są przypisane według imienia, więc dwie postacie o tym samym imieniu je współdzielą. Agenci otrzymujący podsumowanie czatu, Advanced Memory i embeddingi podsumowania nigdy nie widzą prywatnych notatek. Agent edytujący prompt odpowiedzi czyta go w obecnej postaci, razem z notatkami.
+
+Przy włączonych **Prywatnych notatkach** karta **Prompt podsumowania** otrzymuje zakładkę **Prywatne notatki**. Jej prompt mówi modelowi podsumowującemu, co jest prywatne i jak zapisać każdą notatkę. Wbudowany prompt prosi o fakty w trzeciej osobie, z krótką wypowiedzią faktycznie wygłoszoną przez postać, jeśli pokazuje jej sposób mówienia, żeby później dało się odtworzyć jej głos. Wybierz **Edytuj**, żeby zmienić prompt na miejscu, na przykład poprosić każdą postać o wspomnienie w pierwszej osobie; działa to również w czacie z jedną postacią. **Przywróć domyślne** przywraca wbudowany prompt. Aplikacja dodaje format odpowiedzi po twoim prompcie, więc edycja nie może zepsuć odczytu notatek. Prompt dotyczy wszystkich czatów, a prompt importu pamięci długoterminowej nigdy go nie otrzymuje.
+
+Rozwiń wpis, żeby przeczytać jego notatki. W trybie **Edytuj** zmień tekst notatki, wybierz, kto ją zna, dodaj notatkę przyciskiem **Dodaj prywatną notatkę** lub usuń jedną. Wpis może zawierać notatki bez tekstu podsumowania.
+
+Przy łączeniu wpisów skracany jest tylko tekst podsumowania. Notatki przechodzą bez zmian, każda oznaczona wpisem źródłowym, na przykład `Messages #12–#20 — The harbor`. Wpisów mających łącznie więcej niż 50 notatek nie można połączyć; najpierw usuń część notatek.
+
+Wyłączenie **Prywatnych notatek** zatrzymuje tworzenie nowych. Zapisane notatki pozostają we wpisach i nadal docierają do swoich postaci; usuń je przez **Edytuj**, żeby je wyeliminować. Przy włączonym Advanced Memory odpowiedzi otrzymują podsumowania przez Advanced Memory, które korzysta tylko ze wspólnego tekstu, więc prywatne notatki nie docierają do nikogo.
+
 ### Wyszukiwanie semantyczne
 
 Długie czaty gromadzą wiele podsumowań. Przy włączonym **Wyszukiwanie semantyczne** odpowiedź zachowuje najnowsze podsumowania i przywołuje tylko starsze pasujące do bieżących wydarzeń, zamiast wysyłać wszystkie. Wymaga źródła embeddingów, tego samego co Memory Recall (zobacz [Ustawianie źródła embeddingów](#set-the-embedding-source-optional)). Przy włączonym Advanced Memory to ono obsługuje przywoływanie podsumowań, a to ustawienie nie jest używane.
@@ -168,10 +182,35 @@ Długie czaty gromadzą wiele podsumowań. Przy włączonym **Wyszukiwanie seman
 - **Starsze podsumowania** określa, ile starszych wpisów może przywołać odpowiedź.
 - **Próg istotności** odrzuca zbyt słabo dopasowane podsumowania.
 
+Odpowiedź otrzymuje oba rodzaje w sekcji **Podsumowanie czatu** presetu, najpierw przywołane. Żeby wysłać przywołane podsumowania gdzie indziej, na przykład po historii czatu, dodaj znacznik **Starsze podsumowania** do presetu. Zobacz [Przenoszenie przywołanych podsumowań znacznikiem Older Summaries](../prompts/presets.md#move-recalled-summaries-with-older-summaries).
+
 Żeby porównać podsumowania z rozmową, Marinara zamienia każde na wektor (embedding) i zapisuje go z czatem. Przy włączonym wyszukiwaniu semantycznym każde podsumowanie dostaje wektor wkrótce po zapisie lub edycji, niezależnie od tego, czy napiszesz je samodzielnie, utworzy je automatyczne podsumowanie, uzupełnianie czy łączenie. Pod suwakami Podsumowanie czatu pokazuje, ile podsumowań ma wektor, na przykład `12/15 summaries vectorized`, oraz model embeddingów, który je tworzy:
 
 - **Zwektoryzuj brakujące (N)** tworzy brakujące wektory od razu. Użyj po włączeniu wyszukiwania semantycznego w czacie, który ma już podsumowania.
 - **Zwektoryzuj wszystko ponownie** tworzy każdy wektor od nowa. Użyj po zmianie modelu embeddingów.
+
+### Sprawdzanie, których podsumowań użyła odpowiedź
+
+Pod **Podsumowaniem czatu** sekcja **Aktywny kontekst** w **Ustawieniach czatu** wymienia podsumowania użyte w ostatniej odpowiedzi, tak jak wpisy lorebooków. Wiersz z liczbą podaje ich liczbę i przybliżoną liczbę tokenów. **Podsumowanie czatu** na liście u góry otwiera panel podsumowania czatu.
+
+- **PRZYWOŁANE**: starsze podsumowanie przywrócone przez wyszukiwanie semantyczne, z wynikiem dopasowania, na przykład `Vector 0.312`.
+- **OSTATNIE**: jedno z najnowszych podsumowań, które wyszukiwanie semantyczne zawsze zachowuje.
+- **ZAWSZE**: wysłane, ponieważ wyszukiwanie semantyczne jest wyłączone albo włączone, lecz nie mogło wybrać podsumowań (na przykład z powodu braku źródła embeddingów).
+
+Najpierw są przywołane podsumowania, potem ostatnie. Każdy wiersz pokazuje objęte wiadomości, na przykład `#12–#40`, oraz wiersz `Known only to …` dla każdej grupy postaci wskazanych w prywatnych notatkach. Wybierz wiersz, żeby przeczytać tekst i notatki. **Otwórz** przechodzi do tego wpisu w panelu podsumowania czatu.
+
+Odpowiedź napisana przez starszą wersję aplikacji Marinara nie ma takiego zapisu. Do następnej odpowiedzi lista pokazuje orientacyjnie najnowsze podsumowania; przywołane podsumowania pojawią się po tej odpowiedzi. Przy włączonym Advanced Memory aktywny kontekst pokazuje jeden wiersz zamiast poszczególnych wpisów, ponieważ to Advanced Memory decyduje, co otrzyma każda odpowiedź.
+
+### Gdy wiadomości się zmieniają
+
+Każdy wpis podsumowania pamięta tekst objętych wiadomości. Gdy edytujesz jedną z nich, przełączysz swipe na inną wersję lub ją usuniesz, wpis pokazuje **Wiadomości zmienione**. Ukrywanie i pokazywanie wiadomości się nie liczy. Wpisy utworzone przed dodaniem tej funkcji są śledzone od pierwszego sprawdzenia przez podsumowanie czatu, więc wcześniejsze edycje nie są widoczne.
+
+Oznaczony wpis oferuje dwa przyciski i nic się nie zmienia, dopóki nie wybierzesz jednego:
+
+- **Podsumuj ponownie** pisze wpis od nowa na podstawie jego wiadomości, także tych, które ukrył, z bieżącym **Promptem podsumowania** i źródłami kontekstu. Wiadomość samodzielnie ukryta przed AI pozostaje pominięta i wpis przestaje ją obejmować. Wpis zachowuje miejsce na liście, stan włączenia i ukryte przez siebie wiadomości. Jeśli wpis był edytowany ręcznie, podsumowanie czatu najpierw pyta, ponieważ zastąpi twoje zmiany. Pyta też przy wpisach sprzed rozpoczęcia śledzenia, bo nie wie, czy były edytowane. Przy włączonych **Prywatnych notatkach** nowe notatki zastępują stare; przy wyłączonych wpis zachowuje notatki. Wpisu obejmującego ponad 500 wiadomości nie można podsumować ponownie.
+- **Zachowaj bez zmian** pozostawia tekst i usuwa oznaczenie do kolejnej zmiany wiadomości.
+
+Połączenie oznaczonego wpisu daje również oznaczony wpis wynikowy. Przy włączonym Advanced Memory wpisy nigdy nie są oznaczane: Advanced Memory samodzielnie aktualizuje swoje podsumowania.
 
 ### Usuwanie wiadomości
 
@@ -179,7 +218,7 @@ Usuwanie wiadomości aktualizuje też wpisy podsumowań, niezależnie od tego, c
 
 - Wpis, którego wszystkie wiadomości zostaną usunięte, jest usuwany razem z nimi.
 - Usunięcie ostatnich wiadomości czatu usuwa też każdy wpis obejmujący którąś z nich, tak jak **Utwórz gałąź od tego miejsca** pomija takie wpisy. Wpis dodany ręcznie przyciskiem **Napisz** w sekcji **Ostatnie** nie obejmuje żadnych wiadomości, więc pozostaje.
-- Wpis, który traci część wiadomości, ale zachowuje pozostałe, pozostaje bez zmian.
+- Wpis, który traci część wiadomości, ale zachowuje pozostałe, pozostaje bez zmian i pokazuje **Wiadomości zmienione**. Zobacz [Gdy wiadomości się zmieniają](#when-messages-change).
 
 Pozostałe wiadomości ukryte przez usunięty wpis są ponownie pokazywane, tak jak przy samodzielnym usunięciu wpisu. Przywrócenie wiadomości z zakładki **Kosz** nie przywraca ich wpisów.
 

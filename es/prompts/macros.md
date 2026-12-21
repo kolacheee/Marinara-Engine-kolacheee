@@ -144,7 +144,7 @@ El valor de `{{lastGenerationType}}` es una etiqueta simple. Los valores de ejem
 
 `{{gameStoryboardKeyframeCount}}` se proporciona a los prompts del GM (director del juego) de Game Mode, incluido el **Storyboard Game Prompt** integrado. Es un objetivo narrativo, no una exigencia de exactamente ese número de párrafos. El planificador del storyboard (secuencia de viñetas) igualmente devuelve menos tomas cuando un turno no contiene suficientes momentos visuales distintos.
 
-La macro `{{agent::TYPE}}` inserta la salida guardada de un agente (un ayudante en segundo plano que rellena cosas como un tracker de escena). La forma más fácil de añadirla es dentro del **Preset Editor**: haz clic en **Agregar sección**, abre el grupo **Secciones de agente** y elige un agente. Marinara crea una sección que ya contiene la etiqueta `{{agent::TYPE}}` correcta. Esta macro se resuelve al final, así que el texto del agente no puede inyectar más macros en tu prompt.
+La macro `{{agent::TYPE}}` inserta la salida guardada de un agente (un ayudante en segundo plano que rellena cosas como un tracker de escena). La forma más fácil de añadirla es dentro del **Preset Editor**: haz clic en **Agregar sección** y elige un agente en **Secciones de agente**. Marinara crea una sección que ya contiene la etiqueta `{{agent::TYPE}}` correcta. Esta macro se resuelve al final, así que el texto del agente no puede inyectar más macros en tu prompt.
 
 En el **Plantilla de prompt** de un agente, `{{agent::TYPE}}` inserta el estado guardado de un tracker activo en el chat: `world-state`, `character-tracker`, `persona-stats`, `quest`, `custom-tracker`, `inventory-tracker` o `beholder`. Es el mismo texto que su sección añade al preset, salvo que en un preset Markdown omite la línea que indica al narrador no volver a describir el estado. En una respuesta normal ve el estado anterior. Al volver a ejecutar un agente de posprocesamiento sobre un mensaje, ve el estado guardado en ese mensaje.
 
@@ -267,6 +267,8 @@ Cualquier `{{NAME}}` que no sea una macro integrada se busca por nombre: primero
 ### Variables del chat
 
 No necesitas usar `{{setvar}}` para crear una variable. La sección **Variables del chat** del panel **Ajustes del chat** te permite escribir directamente un nombre y un valor, y usar ese nombre donde funcionen las macros, incluso en tus propios mensajes. Añade `char1` con el valor `Mary`, escribe `{{char1}} walks in.` y la IA lee "Mary walks in."
+
+En el prompt de un agente, `{{getvar::difficulty}}` lee la variable de chat `difficulty`. Usa `{{#if var:difficulty == "hard"}}` para comprobar su valor. Los cambios que un agente hace con `{{setvar}}` se quedan en ese prompt.
 
 Reglas de las variables del chat:
 

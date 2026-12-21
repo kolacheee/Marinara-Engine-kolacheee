@@ -148,8 +148,8 @@ Como las opciones de visualización siguientes, estas se aplican a todos los cha
 
 ### Opciones de visualización
 
-- **Summary headers & present range** (Encabezados de resumen e intervalo presente): etiqueta cada entrada del prompt de respuesta con sus mensajes, período y título, por ejemplo `Messages #40–#55 · Day 3 — The harbor`, e indica qué mensajes envía completos el prompt. Desactivado de forma predeterminada. Se aplica a todos los chats de Roleplay salvo que lo cambies en uno. Entonces **Save as default** convierte la elección de ese chat en la predeterminada, y **Reset** vuelve a ella.
-
+- **Summary headers & present range** (Encabezados de resumen e intervalo presente): etiqueta cada entrada del prompt de respuesta con sus mensajes, período y título, por ejemplo `Messages #40–#55 · Day 3 — The harbor`, e indica qué mensajes envía completos el prompt. Esa línea va en el bloque `<context>` justo antes del mensaje más reciente, junto con los datos del tracker, porque cambia con cada mensaje. Desactivado de forma predeterminada. Se aplica a todos los chats de Roleplay salvo que lo cambies en uno. Entonces **Save as default** convierte la elección de ese chat en la predeterminada, y **Reset** vuelve a ella.
+- **Private notes** (Notas privadas): permite que los resúmenes conserven datos que solo conocen algunos personajes. Desactivado de forma predeterminada, con **Save as default** y **Reset** como arriba. Consulta [Notas privadas](#private-notes).
 - **Hide summarised messages**: oculta los mensajes originales una vez que un resumen los cubre. Desactivado de forma predeterminada.
 - **Recent message tail**: mantiene visible esta cantidad de los mensajes más nuevos incluso cuando la ocultación está activada. El valor predeterminado es 10. Sirve cualquier número entero desde 0. Poner 0 oculta todo el lote resumido. Los valores más altos hacen los prompts más grandes y más costosos.
 - **Collapse hidden messages**: cambia cómo se ven los mensajes ocultos en la transcripción.
@@ -160,6 +160,20 @@ Con **Drop old messages in steps** activado (Ajustes del chat → Parámetros av
 
 Con **Drop Old Messages in Steps** activado (Ajustes del chat → Parámetros avanzados), la cola cuenta hacia atrás desde el mensaje más reciente que cubre un resumen, en lugar del mensaje más reciente. Los mensajes resumidos salen entonces del prompt solo en el turno en que se guarda un resumen nuevo, de modo que el principio del historial del chat permanece igual entre resúmenes y la caché del prompt sigue reutilizándolo. Consulta [Descartar mensajes antiguos por pasos](../prompts/generation-parameters.md#drop-old-messages-in-steps).
 
+### Notas privadas
+
+Algunos datos pertenecen solo a ciertos personajes: un secreto, una mentira que solo conoce quien la cuenta, una escena que otro personaje se perdió. Con **Private notes** activado, el modelo de resúmenes puede agregar esos datos a una entrada como notas privadas, cada una con los personajes que la conocen. Una nota identifica a los personajes por su nombre; se descarta cualquier nombre que no coincida con un personaje del chat, y también toda nota sin ningún nombre conocido.
+
+En el prompt de respuesta, cada personaje solo ve las notas que lo nombran, después del texto compartido del resumen, como un bloque por grupo de personajes, por ejemplo `[Known only to Kaito: Kaito took the key from the desk.]`. En un chat grupal combinado, los personajes que responden juntos comparten un prompt: cada bloque aparece una vez, marcado con los personajes que nombra, y se le indica al modelo quién lo sabe en lugar de mostrárselo solo a ellos. Las notas se asignan por nombre de personaje, así que dos personajes con el mismo nombre las comparten. Los agentes que reciben el resumen del chat, Advanced Memory y los embeddings del resumen nunca ven las notas privadas. Un agente que edita el prompt de respuesta lo lee tal como está, incluidas las notas.
+
+Mientras **Private notes** está activado, la tarjeta **Summary Prompt** incorpora una pestaña **Private notes**. Su prompt indica al modelo de resúmenes qué se considera privado y cómo escribir cada nota. El prompt integrado pide datos en tercera persona, con una frase breve que el personaje haya dicho cuando ilustre su forma de hablar, para poder reproducir su voz después. Selecciona **Editar** para cambiar el prompt directamente, por ejemplo para que cada personaje conserve un recuerdo en primera persona; también funciona en un chat con un solo personaje. **Reset to default** restaura el prompt integrado. La app agrega el formato de respuesta después de tu prompt, así que editarlo no puede romper la lectura de las notas. El prompt se aplica a todos los chats y nunca se agrega al prompt de importación de memoria a largo plazo.
+
+Expande una entrada para leer sus notas. En **Editar**, cambia el texto de una nota, elige quién la conoce, agrega una con **Add private note** (Agregar nota privada) o elimina una. Una entrada puede contener notas sin texto de resumen.
+
+Al combinar entradas, solo se acorta el texto del resumen. Sus notas se conservan sin cambios, cada una etiquetada con la entrada de origen, como `Messages #12–#20 — The harbor`. No se pueden combinar entradas que sumen más de 50 notas; elimina algunas primero.
+
+Desactivar **Private notes** detiene las notas nuevas. Las ya guardadas permanecen en sus entradas y siguen llegando a sus personajes; elimínalas en **Editar** para quitarlas. Con Advanced Memory activado, las respuestas reciben los resúmenes mediante Advanced Memory, que solo usa su texto compartido, así que las notas privadas no llegan a nadie.
+
 ### Recuperación semántica
 
 Los chats largos acumulan muchos resúmenes. Con **Recuperación semántica** activado, una respuesta conserva los resúmenes más recientes y recupera solo los antiguos que coinciden con lo que sucede ahora, en lugar de enviarlos todos. Necesita una fuente de embeddings, la misma que usa Memory Recall (consulta [Configurar la fuente de embeddings](#set-the-embedding-source-optional)). Con Advanced Memory activado, Advanced Memory gestiona la recuperación de resúmenes y no se usa este ajuste.
@@ -168,10 +182,35 @@ Los chats largos acumulan muchos resúmenes. Con **Recuperación semántica** ac
 - **Older summaries** (Resúmenes antiguos) define cuántos de los antiguos puede recuperar una respuesta.
 - **Relevance threshold** (Umbral de relevancia) descarta los resúmenes recuperados cuya coincidencia es demasiado débil.
 
+Una respuesta recibe ambos tipos en la sección **Chat Summary** del preset, primero los recuperados. Para enviar los recuperados a otra parte, por ejemplo después del historial del chat, agrega un marcador **Older Summaries** al preset. Consulta [Mover los resúmenes recuperados con Older Summaries](../prompts/presets.md#move-recalled-summaries-with-older-summaries).
+
 Para comparar los resúmenes con la conversación, Marinara convierte cada uno en un vector (un embedding) y lo guarda con el chat. Mientras Recuperación semántica está activado, cada resumen recibe su vector poco después de guardarse o editarse, tanto si lo escribiste tú como si se creó automáticamente, al resumir mensajes anteriores o al combinar resúmenes. Debajo de los controles deslizantes, Resumen del chat muestra cuántos resúmenes tienen uno, por ejemplo `12/15 summaries vectorized`, y qué modelo de embeddings los crea:
 
 - **Vectorize N missing** (Vectorizar los N que faltan) crea los vectores que faltan ahora. Úsalo después de activar Recuperación semántica en un chat que ya tiene resúmenes.
 - **Revectorizar todo** crea de nuevo todos los vectores. Úsalo después de cambiar el modelo de embeddings.
+
+### Ver qué resúmenes usó una respuesta
+
+En **Chat Summary**, **Contexto activo** de **Ajustes del chat** enumera los resúmenes que se usaron en la última respuesta, igual que las entradas de lorebook. La línea de recuento indica cuántos hay y aproximadamente cuántos tokens ocupan. **Chat Summary** en la lista superior abre el panel de resumen del chat.
+
+- **RECALLED** (Recuperado): un resumen antiguo que recuperó Recuperación semántica, con su puntuación de coincidencia, por ejemplo `Vector 0.312`.
+- **RECENT** (Reciente): uno de los resúmenes más nuevos, que Recuperación semántica siempre conserva.
+- **ALWAYS** (Siempre): se envía porque Recuperación semántica está desactivado, o está activado pero no pudo elegir (por ejemplo, sin una fuente de embeddings).
+
+Los resúmenes recuperados aparecen primero y después los recientes. Cada fila muestra los mensajes que cubre, como `#12–#40`, y una línea `Known only to …` por cada grupo de personajes nombrado en sus notas privadas. Selecciona una fila para leer su texto y sus notas. **Abrir** lleva a esa entrada en el panel de resumen del chat.
+
+Una respuesta escrita por una versión anterior de Marinara no tiene ese registro. Hasta la siguiente respuesta, Contexto activo muestra los resúmenes que reciben todas las respuestas y marca la lista como estimación; los recuperados aparecen después de esa respuesta. Con Advanced Memory activado, Contexto activo muestra una línea en lugar de filas, porque Advanced Memory decide qué recibe cada respuesta.
+
+### Cuando cambian los mensajes
+
+Cada entrada de resumen recuerda el texto de los mensajes que cubre. Cuando editas uno de esos mensajes, haces swipe a otra versión o lo eliminas, la entrada muestra **Messages changed** (Mensajes modificados). Ocultar o mostrar un mensaje no cuenta. Las entradas escritas antes de que se agregara esta función empiezan a seguirse la primera vez que Resumen del chat las comprueba, así que no se muestran las ediciones anteriores.
+
+Una entrada marcada ofrece dos botones, y nada cambia hasta que eliges uno:
+
+- **Re-summarize** (Volver a resumir) vuelve a escribir la entrada a partir de sus mensajes, incluidos los que ocultó, con el **Summary Prompt** y las fuentes de contexto actuales. Un mensaje que tú ocultaste a la IA queda fuera, y la entrada deja de cubrirlo. La entrada conserva su lugar en la lista, su estado activado o desactivado y los mensajes que ocultó. Si editaste la entrada manualmente, Resumen del chat pregunta primero, porque se reemplazan tus ediciones. También pregunta por las entradas escritas antes del inicio del seguimiento, ya que no puede saber si se editaron. Con **Private notes** activado, las notas nuevas reemplazan a las antiguas; si está desactivado, la entrada conserva sus notas. No se puede volver a resumir una entrada que cubra más de 500 mensajes.
+- **Keep as is** (Conservar tal cual) deja el texto como está y borra la marca hasta que vuelvan a cambiar los mensajes.
+
+Combinar una entrada marcada produce una entrada combinada también marcada. Con Advanced Memory activado, nunca se marcan las entradas: Advanced Memory mantiene sus propios resúmenes al día.
 
 ### Eliminar mensajes
 
@@ -179,7 +218,7 @@ Eliminar mensajes también actualiza las entradas de resumen, tanto si los mensa
 
 - Una entrada cuyos mensajes se eliminan por completo se elimina junto con ellos.
 - Eliminar los últimos mensajes del chat también elimina cada entrada que cubre alguno de ellos, igual que **Ramificar desde aquí** deja fuera esas entradas. Una entrada que escribiste con **Escribir** en **Últimos** no cubre ningún mensaje, así que se conserva.
-- Una entrada que pierde algunos de sus mensajes mientras otros permanecen se conserva tal como está.
+- Una entrada que pierde algunos de sus mensajes mientras otros permanecen se conserva tal como está y muestra **Messages changed**. Consulta [Cuando cambian los mensajes](#when-messages-change).
 
 Los mensajes restantes que ocultaba una entrada eliminada vuelven a mostrarse, igual que cuando eliminas la entrada tú mismo. Restaurar mensajes desde la pestaña **Papelera** no recupera sus entradas.
 

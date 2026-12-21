@@ -63,7 +63,7 @@ Fases não acrescentam `stage` ao contexto de log. Serviços iniciados numa fase
 
 ## Tempos de armazenamento
 
-`db/file-backed-store.ts` escreve uma linha sempre que carrega os arquivos de um chat na memória e sempre que salva um fragmento (`logStorageStep`):
+O armazenamento nativo em arquivos escreve uma linha sempre que carrega os arquivos de um chat na memória e sempre que salva um fragmento (`logStorageStep` em `db/file-table-store.ts`):
 
 - `event: "storage.load"` contém o ID do chat como `key`, `elapsedMs`, `rows` (incluindo linhas arquivadas por engano nos arquivos de outros chats) e `bytes` (o tamanho em disco dos arquivos de fragmentos do chat conhecidos pelo armazenamento; um arquivo cujo tamanho não pode ser lido conta como 0). O carregamento lê e analisa de forma síncrona, então todas as outras requisições esperam por ele. A partir de 500 ms, registra no nível warn, exibido pelo padrão `LOG_LEVEL=warn`.
 - `event: "storage.save"` contém `table/key`, `elapsedMs` e `chars` (o comprimento do JSON serializado). Com `STORAGE_SKIP_UNCHANGED_WRITES` ativada, um fragmento cujo conteúdo não mudou não é reescrito, e sua linha continua aparecendo. As gravações cedem a execução entre fatias enquanto `STORAGE_YIELDING_SERIALIZE` está ativada, que é o padrão, então uma gravação longa representa principalmente o tempo total decorrido. Serializar uma linha muito grande e juntar o texto pronto ainda bloqueia outras requisições, por cerca de 100 ms em um chat com 16.000 mensagens. A partir de 500 ms, registra no nível info.
@@ -81,7 +81,7 @@ Uma falha deve produzir exatamente uma linha, escrita pelo código que decide o 
 - **Onde fica a linha:**
   - erros 500 desconhecidos: `middleware/error-handler.ts`
   - falhas de agente: `executeAgent` (warn, falha não crítica)
-  - geração de chat com falha: catch principal de `generate.routes.ts`
+  - geração de chat com falha: catch principal de `services/generation/run-generation.ts`
   - O provedor correspondente lança sem registrar. No máximo acrescenta uma linha debug com modelo e erro bruto, como Grok CLI e Claude (Subscription). Claude (Subscription) lança mensagem amigável que já contém o erro do SDK, sem anexá-lo também como `cause`: o erro SSE do chat e o texto do agente acrescentam a mensagem da causa e duplicariam o texto.
 - **Cancelamentos são info.** Parada do usuário, aba fechada ou sinal abortado são resultados esperados. Use `failureLevel(err)` ou `failureLevel(err, "warn")` de `lib/log-context.ts`. Retorna `"info"` quando `isCancellation(err)` é true. Um `TimeoutError` é falha real, não cancelamento.
 

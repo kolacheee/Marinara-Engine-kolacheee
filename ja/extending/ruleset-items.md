@@ -102,6 +102,9 @@
 - `native`: デフォルトは`true`です。`false`にすると、ルールセットのゲームでGame Mode自身の型なしアイテムをオフにします(**アイテムを読み取るもの**を参照)。Game Masterは引き続き、ルールセットの語彙でアイテムを作れます。
 - `freeform`: プレイヤーが入力したアイテムの扱いです。`"plain"`(デフォルト)は現在と同じく、規則を持たないアイテムとして残します。`"refuse"`はルールセットのアイテムだけを許可します。
 - `lootTables`(Capability API 1.63): 任意です(上限: 24個)。勝利した戦闘のクリーチャーとGame Masterの`[loot:]`が落とすものです(後述の「戦利品」を参照)。
+- `gathering`(Capability API 1.870): 任意、最大40件。ワールドマップの採集地点で使う戦利品テーブルです(後述の採集とレシピを参照)。
+- `recipes`(Capability API 1.870): 任意、最大64件。キャンプや作業場でパーティーが作れるものです(後述の採集とレシピを参照)。
+- `supplies`(Capability API 1.873): 任意、最大12件。食料と水、明かり、テント、乗り物の維持に必要なものなど、パーティーが野外で持ち運び、消費する物資です(後述の物資を参照)。
 
 ## アイテムの項目
 
@@ -466,6 +469,71 @@ Engineが各アイテムの効果を自ら計算するため、画面が送る�
 - ベスティアリのクリーチャーは、`loot`で持っている表を指定します([クリーチャー](ruleset-combat.md#creatures-a-bestiary-a-fight-reads)を参照)。勝利したルールセットの戦闘は、倒した各クリーチャーの表を振ります。Engineがルールセットの規則で解決しない戦闘にはベスティアリのクリーチャーがいないため、何も落としません。
 - 落としたものは追加と同じく共有ビューに入り、まずプレイヤーの袋を確認し、誰も運べないものは置いていきます。Game Masterが受け取る要約は、何が落ちたか、それがすでに袋に入っていることを伝え、Journalにも記録され、通知も表示されます。
 - Game Masterは物語の中で`[loot: table="grave_goods" who="Ada"]`で表を振ります(`who=`は一人のキャラクターの袋に入れる場合)。インベントリーのタグと同じくターン開始時点から計るため、再生成した返信が落とすのは一回だけです。落とした各アイテムは追加として応答し、Game Masterへの指示に表が列挙されます。
+
+## 採集とレシピ
+
+Game Modeのワールドマップには、採集地点(薬草、鉱石、木材、回収品、釣り場)と、行動ごとにモデルへ問い合わせずに野外のキャンプや町の作業場でものを作る仕組みが予定されています。これは別途予定されている作業です。Capability API 1.870では、それが読み取る宣言として`items`ブロックに`gathering`と`recipes`を追加し、ルールセットのゲームで独自のアイテムを使えるようにします。ワールドマップが対応するまでは、インポート時に検証するだけで、他では使いません。
+
+```json
+"gathering": [
+  { "table": "grave_herbs", "habitats": ["swamp", "forest"], "kinds": ["herb"] },
+  { "table": "grave_goods", "habitats": ["ruins", "underground"] }
+],
+"recipes": [
+  {
+    "id": "tonic",
+    "label": "Brew a warming tonic",
+    "station": "camp",
+    "inputs": [{ "item": "kit/bitter-root", "count": 2 }],
+    "output": { "item": "kit/warming-tonic" },
+    "minutes": 30
+  }
+]
+```
+
+- 採集の行には`lootTables`の1つ、対象の土地を`habitats`(ワールドマップの地形名: `grassland`、`forest`、`desert`、`snow`、`swamp`、`mountain`、`coast`、`ruins`、`underground`、`urban`。クリーチャーの`habitats`と同じ名前)、任意で地点の種類を`kinds`(`herb`、`ore`、`timber`、`salvage`、`fish`)に指定します。ワールドマップが対応すると、地点に最初に一致する行のテーブルをロールします。重み、個数、ダイスは戦利品と同じように働き、どの行にも一致しない地点ではGame Mode標準の通常アイテムが得られます。
+- レシピには`id`、任意の`label`、`station`(`camp`または`workshop`)、最大6つの`inputs`と1つの`output`を指定します。入出力はそれぞれ独自アイテムを`<catalog>/<entry>`で指定し、`count`(デフォルトは1)を持ちます。必要なゲーム内の`minutes`も任意で指定できます。
+- 採集物や製作物の効果は、そのアイテム自身の`use`で決まります(戦闘外でのアイテム使用を参照)。食べると体調を崩す生の根と、それを煎じて体を温め回復させる薬は別のアイテムです。根の`use`は害や状態を与え、薬の`use`は回復させます。
+
+Engineは、未宣言のテーブルを指定する行、カタログにないレシピアイテム、同じidを持つ2つのレシピを拒否します。別のルールセットから借りるか別ファイルで保持するカタログのアイテムは、初期装備と同じくインポート時にはカタログだけを確認します。そのため、レシピを実行する側はバッグを変更する前にアイテムを見つける必要があります。どちらかのキーを提供するパッケージはCapability API 1.870を宣言します。
+
+## 物資
+
+ゲームによっては、パーティーが食料、たいまつ、飼料の残量を管理します。Capability API 1.873は`items`ブロックに`supplies`を追加し、野外で消費するアイテム、消費速度、切らしたときの影響を指定します。採集やレシピと同様、別途予定されているGame Modeのワールドマップ用です。対応するまではインポート時に検証するだけで、他では使いません。
+
+```json
+"supplies": [
+  {
+    "id": "rations",
+    "label": "Food and water",
+    "items": ["kit/trail-ration", "kit/waterskin"],
+    "use": "day",
+    "harsh": { "habitats": ["desert"] },
+    "out": { "effects": ["no-recovery"], "puts": "exhausted", "after": 2 }
+  },
+  { "id": "tent", "items": ["kit/tent"], "use": "rest", "per": "party", "kept": true, "out": { "effects": ["half-rest"] } },
+  { "id": "light", "items": ["kit/torch"], "use": "dark", "per": "party", "every": 1, "out": { "effects": ["short-sight", "more-ambush"] } },
+  {
+    "id": "fodder",
+    "items": ["kit/fodder"],
+    "use": "distance",
+    "per": "vehicle",
+    "every": 10,
+    "vehicles": ["horse", "wagon"],
+    "out": { "effects": ["no-travel"] }
+  }
+]
+```
+
+- `items`には独自アイテムを`<catalog>/<entry>`で最大8つ列挙します。どれかを持っていれば、1個につき物資1つを持つと数えます。
+- `use`は消費のタイミングです。`day`(町や家を離れて歩くかキャンプして過ごす1日ごと)、`rest`(野外での休息ごと)、`dark`(ダンジョン、洞窟、夜道など暗い場所で`every`時間過ごすごと)、`distance`(乗り物がマップを`every`マス進むごと)を指定します。`every`は省略時に1で、`day`と`rest`には影響しません。
+- `per`は誰の分を数えるかを指定します。`member`(デフォルト、パーティーの各メンバー)、`party`、`vehicle`(パーティーが使う各乗り物)です。乗り物の物資は`distance`で消費し、対象の移動手段は`vehicles`に名前中の単語全体(`horse`、`car`、`ship`)で指定します。
+- `count`は1回の消費量で、デフォルトは1です。
+- `harsh`は特定の土地で消費を速めます。ワールドマップの地形名を指定する`habitats`で、`times`倍(デフォルトは2倍)消費します。たとえば砂漠の食料と水です。
+- `kept: true`はテントのように所持するだけで消費しない物資用です。野外の`rest`には`count`個が必要で、足りない休息では`out`が適用されます。
+- `out`は不足の影響です。Engineが処理できる固定の選択肢から`effects`を指定します(`no-recovery`: 野外の休息で回復しない、`half-rest`: 回復量が半分、`short-sight`: 周囲の視界が狭まる、`more-ambush`: 待ち伏せが増える、`no-travel`: 乗り物が使えない)。任意で、シートの有効な状態の1つを`puts`で指定し、不足がさらに`after`回(デフォルトは0)続いたら付与できます。物資を再び持つと効果は解除されますが、状態は休息などで解除されるまで残ります。
+
+レシピで物資を作ることもできます。たとえば採集物から食料を調理するキャンプのレシピや、たいまつを作る作業場のレシピです。Engineは、カタログにない物資アイテム、シートに未宣言の状態、`vehicles`がないか`distance`以外で消費する乗り物の物資、他の物資の`vehicles`、休息以外の物資の`kept`、何も起こさない`out`、同じidの2つの物資を拒否します。`supplies`を提供するパッケージはCapability API 1.873を宣言します。
 
 ## お金
 

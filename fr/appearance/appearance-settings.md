@@ -42,6 +42,7 @@ Dans la disposition classique, ces sections se trouvent dans l'onglet **Appearan
 | **Couleur d'accentuation** | Les boutons, les icônes actives, les contours de focus, les surbrillances et les bordures. Par défaut : **Marinara Gradient**, un dégradé de rose, d'orange et de cyan. |
 | **Pulsation de l'accent** | Éclaircit et assombrit doucement l'accentuation, ou fait défiler les couleurs d'un dégradé. Activé par défaut sur ordinateur et désactivé sur téléphone. |
 | **Mode RGB** | Fait défiler l'accentuation dans une palette arc-en-ciel. La couleur enregistrée dans **Couleur d'accentuation** ne change pas. Désactivé par défaut. |
+| **Tint menus with the accent color** | Désactivé par défaut. Applique un voile transparent de ta couleur d'accentuation sur chaque menu, liste et fenêtre contextuelle, sur téléphone aussi. Il suit **Pulsation de l'accent** et **Mode RGB** ; si aucun des deux n'est activé et que l'accent est un dégradé, il utilise sa couleur principale. |
 
 **Couleur d'accentuation** accepte une couleur unie ou un dégradé, un fondu progressif entre deux couleurs ou plus. Clique sur **Rétablir la valeur par défaut** pour revenir à la valeur par défaut. L'arrière-plan de l'application suit le mode sombre ou clair, et un thème personnalisé peut définir le sien. Un seul des réglages **Pulsation de l'accent** et **Mode RGB** peut être activé à la fois.
 

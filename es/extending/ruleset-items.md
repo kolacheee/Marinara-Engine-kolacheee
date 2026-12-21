@@ -102,6 +102,9 @@ El bloque va en `items`, en el nivel superior del archivo. Este es el de Ember R
 - `native`: `true` de forma predeterminada. `false` desactiva los objetos sin tipo propios de Game Mode en las partidas de tu conjunto (consulta **Dónde se leen los objetos**). El Game Master puede seguir inventando objetos, escritos con las palabras de tu conjunto.
 - `freeform`: en qué se convierte un objeto que escribe el jugador. `"plain"` (predeterminado) lo conserva como objeto sin reglas, como hasta ahora. `"refuse"` solo permite objetos de tu conjunto.
 - `lootTables` (Capability API 1.63): opcional, hasta 24. Lo que sueltan las criaturas de un combate ganado y el `[loot:]` del Game Master (consulta Botín, más abajo).
+- `gathering` (Capability API 1.870): opcional, hasta 40. Qué tabla de botín tira un punto de recolección del mapa del mundo (consulta Recolección y recetas, más abajo).
+- `recipes` (Capability API 1.870): opcional, hasta 64. Lo que el grupo puede fabricar en un campamento o taller (consulta Recolección y recetas, más abajo).
+- `supplies` (Capability API 1.873): opcional, hasta 12. Lo que el grupo lleva y consume en el campo: comida y agua, luz, tiendas de campaña, mantenimiento de un vehículo (consulta Suministros, más abajo).
 
 ## Un objeto
 
@@ -465,6 +468,71 @@ Un combate ganado suelta botín en toda partida de Game Mode, una vez, en las bo
 - Una criatura del bestiario nombra la tabla que lleva con `loot` (consulta [Criaturas](ruleset-combat.md#creatures-a-bestiary-a-fight-reads)). Un combate del conjunto ganado tira la tabla de cada criatura derrotada, y un combate que el motor no resuelve con tus reglas no tiene criaturas del bestiario, así que no suelta nada.
 - Lo que se suelta va a la vista compartida igual que una adición, preguntando primero a la bolsa del jugador, y lo que nadie puede llevar se queda atrás. El resumen que recibe el Game Master indica lo que se soltó y que ya está en las bolsas, el diario lo indica y una notificación lo muestra.
 - El Game Master tira una tabla en la historia con `[loot: table="grave_goods" who="Ada"]` (`who=` para la bolsa de un personaje), medido desde donde empezó el turno, igual que sus etiquetas de inventario, así que una respuesta regenerada suelta una sola vez. Cada objeto que se suelta se responde como una adición, y sus instrucciones enumeran tus tablas.
+
+## Recolección y recetas
+
+El mapa del mundo de Game Mode incorporará puntos de recolección (hierbas, mineral, madera, materiales recuperables y pesca) y una forma de que el grupo fabrique cosas en un campamento en el campo o en el taller de una población, sin consultar al modelo para cada acción. Es un trabajo separado y previsto: Capability API 1.870 agrega las declaraciones que leerá, `gathering` y `recipes` en el bloque `items`, para que las partidas de tu conjunto de reglas puedan usar tus propios objetos allí. Hasta que el mapa del mundo las lea, se comprueban al importar y nada más las usa:
+
+```json
+"gathering": [
+  { "table": "grave_herbs", "habitats": ["swamp", "forest"], "kinds": ["herb"] },
+  { "table": "grave_goods", "habitats": ["ruins", "underground"] }
+],
+"recipes": [
+  {
+    "id": "tonic",
+    "label": "Brew a warming tonic",
+    "station": "camp",
+    "inputs": [{ "item": "kit/bitter-root", "count": 2 }],
+    "output": { "item": "kit/warming-tonic" },
+    "minutes": 30
+  }
+]
+```
+
+- Una línea de recolección indica una de tus `lootTables`, los terrenos donde se aplica con `habitats` (los nombres de terreno del mapa del mundo: `grassland`, `forest`, `desert`, `snow`, `swamp`, `mountain`, `coast`, `ruins`, `underground`, `urban`, los mismos que usa `habitats` de una criatura), y opcionalmente los tipos de punto con `kinds` (`herb`, `ore`, `timber`, `salvage`, `fish`). Cuando el mapa del mundo las lea, un punto tomará la primera línea que le corresponda y tirará esa tabla, así que pesos, cantidades y dados funcionarán como en el botín, y un punto sin línea correspondiente dará los objetos simples propios de Game Mode.
+- Una receta tiene un `id`, un `label` opcional, una `station` (`camp` o `workshop`), hasta seis `inputs` y un `output`, cada uno de tus objetos como `<catalog>/<entry>` con un `count` (1 de forma predeterminada), y opcionalmente los `minutes` de juego que tarda.
+- Lo que hace algo recolectado o fabricado es el `use` de su propio objeto (consulta Usar objetos fuera de un combate). Una raíz cruda que enferma a quien la come y el tónico preparado con ella que calienta y cura son dos objetos: el `use` de la raíz daña o aplica un estado; el del tónico cura.
+
+El Engine rechaza una línea cuya tabla no declares, un objeto de receta que tus catálogos no tengan y dos recetas con un mismo ID. Un objeto de un catálogo tomado de otro conjunto de reglas o guardado en su propio archivo solo se comprueba por su catálogo al importar, como el equipo inicial, así que lo que prepare la receta debe encontrar el objeto antes de cambiar las bolsas. Un paquete que incluya cualquiera de las dos claves declara Capability API 1.870.
+
+## Suministros
+
+Algunas partidas hacen que el grupo cuente raciones, antorchas y forraje. Capability API 1.873 agrega `supplies` al bloque `items`: cuáles de tus objetos consume el grupo en el campo, a qué velocidad y qué ocurre cuando se agotan. Como la recolección y las recetas, están destinados al mapa del mundo de Game Mode, un trabajo separado y previsto. Hasta que los lea, se comprueban al importar y nada más los usa:
+
+```json
+"supplies": [
+  {
+    "id": "rations",
+    "label": "Food and water",
+    "items": ["kit/trail-ration", "kit/waterskin"],
+    "use": "day",
+    "harsh": { "habitats": ["desert"] },
+    "out": { "effects": ["no-recovery"], "puts": "exhausted", "after": 2 }
+  },
+  { "id": "tent", "items": ["kit/tent"], "use": "rest", "per": "party", "kept": true, "out": { "effects": ["half-rest"] } },
+  { "id": "light", "items": ["kit/torch"], "use": "dark", "per": "party", "every": 1, "out": { "effects": ["short-sight", "more-ambush"] } },
+  {
+    "id": "fodder",
+    "items": ["kit/fodder"],
+    "use": "distance",
+    "per": "vehicle",
+    "every": 10,
+    "vehicles": ["horse", "wagon"],
+    "out": { "effects": ["no-travel"] }
+  }
+]
+```
+
+- `items` enumera hasta ocho de tus objetos como `<catalog>/<entry>`; tener cualquiera de ellos cuenta como tener el suministro, uno por cada uno.
+- `use` indica cuándo se consume: `day` (cada día que el grupo pasa fuera de una población o un hogar, caminando o acampado), `rest` (cada descanso en el campo), `dark` (cada `every` horas en la oscuridad: una mazmorra, una cueva, un camino nocturno) o `distance` (cada `every` celdas del mapa que recorre un vehículo). `every` es 1 si se omite y no tiene efecto para `day` y `rest`.
+- `per` indica para quién se cuenta: `member` (predeterminado; cada miembro del grupo), `party` o `vehicle` (cada vehículo en que viaja el grupo). El suministro de un vehículo se consume por `distance` e indica con `vehicles` los medios de transporte que alimenta, palabras completas que contienen sus nombres (`horse`, `car`, `ship`).
+- `count` indica cuántos se consumen cada vez, 1 de forma predeterminada.
+- `harsh` acelera el consumo en ciertos terrenos: `times` veces más (2 de forma predeterminada) en sus `habitats`, los nombres de terreno del mapa del mundo. Por ejemplo, comida y agua en un desierto.
+- `kept: true` es para un suministro que se conserva, nunca se consume, como una tienda de campaña: un `rest` en el campo necesita `count` unidades, y descansar sin ellas aplica `out`.
+- `out` indica qué ocurre cuando falta: `effects` de una lista fija que el Engine sabe aplicar (`no-recovery`: los descansos en el campo no restauran nada; `half-rest`: restauran la mitad; `short-sight`: el grupo ve menos lejos a su alrededor; `more-ambush`: hay más emboscadas; `no-travel`: no se puede usar el vehículo), y opcionalmente uno de los estados activos de tu ficha que aplica con `puts` cuando han faltado suministros durante `after` usos más (0 de forma predeterminada). Volver a tener el suministro quita los efectos; el estado permanece hasta que algo lo elimina, como un descanso.
+
+Tus recetas pueden fabricar suministros: una receta de campamento que cocina raciones con lo recolectado por el grupo, una de taller que fabrica antorchas. El Engine rechaza un objeto de suministro que tus catálogos no tengan, un estado que tu ficha no declare, un suministro de vehículo sin `vehicles` o consumido por algo distinto de `distance`, `vehicles` en cualquier otro suministro, `kept` en un suministro que no sea de descanso, un `out` que no haga nada y dos suministros con un mismo ID. Un paquete que incluya `supplies` declara Capability API 1.873.
 
 ## Dinero
 

@@ -144,7 +144,7 @@ La valeur de `{{lastGenerationType}}` est une simple étiquette. Parmi les valeu
 
 `{{gameStoryboardKeyframeCount}}` est fourni aux prompts du GM en Game Mode, dont le **Storyboard Game Prompt** intégré. C'est un objectif narratif, pas une exigence d'un nombre exact de paragraphes. Le planificateur de storyboard renvoie quand même moins de plans quand un tour ne contient pas assez de moments visuels distincts.
 
-La macro `{{agent::TYPE}}` insère le résultat enregistré d'un agent, c'est-à-dire d'une aide qui travaille en arrière-plan et remplit par exemple un tracker de scène. Le plus simple est de passer par l'éditeur **Preset Editor** : clique sur **Ajouter une section**, ouvre le groupe **Sections d'agents** et choisis un agent. Marinara crée une section qui contient déjà la bonne balise `{{agent::TYPE}}`. Cette macro est résolue en dernier, si bien que le texte d'un agent ne peut pas insérer d'autres macros dans ton prompt.
+La macro `{{agent::TYPE}}` insère le résultat enregistré d'un agent, c'est-à-dire d'une aide qui travaille en arrière-plan et remplit par exemple un tracker de scène. Le plus simple est de passer par l'éditeur **Preset Editor** : clique sur **Ajouter une section** et choisis un agent sous **Sections d'agents**. Marinara crée une section qui contient déjà la bonne balise `{{agent::TYPE}}`. Cette macro est résolue en dernier, si bien que le texte d'un agent ne peut pas insérer d'autres macros dans ton prompt.
 
 Dans le **Modèle de prompt** d’un agent, `{{agent::TYPE}}` insère l’état enregistré d’un tracker actif dans le chat : `world-state`, `character-tracker`, `persona-stats`, `quest`, `custom-tracker`, `inventory-tracker` ou `beholder`. C’est le texte ajouté au preset par sa section, sans la ligne demandant au narrateur de ne pas redécrire l’état si le preset est en Markdown. Pour une réponse normale, l’agent voit l’état d’avant la réponse. Lorsqu’un agent de post-traitement est relancé sur un message, il voit l’état enregistré sur ce message.
 
@@ -267,6 +267,8 @@ Tout `{{NAME}}` qui n'est pas une macro intégrée est recherché par son nom : 
 ### Variables du chat
 
 Tu n'as pas besoin de `{{setvar}}` pour créer une variable. La section **Variables du chat** (variables du chat) du panneau **Réglages du chat** te permet de saisir directement un nom et une valeur, puis d'utiliser ce nom partout où les macros fonctionnent, y compris dans tes propres messages. Ajoute `char1` avec la valeur `Mary`, écris `{{char1}} walks in.` et l'IA lit "Mary walks in."
+
+Dans un prompt d'agent, `{{getvar::difficulty}}` lit la variable de chat `difficulty`. Utilise `{{#if var:difficulty == "hard"}}` pour vérifier sa valeur. Les changements qu'un agent fait avec `{{setvar}}` restent dans ce prompt.
 
 Règles des variables du chat :
 

@@ -90,6 +90,20 @@ Se você fica um tempo silenciado, aparece "You are muted! Remember to unmute yo
 
 Se você sai da Conversation durante uma chamada, ela encolhe em uma janela flutuante com o nome do chat, o tempo decorrido e **End call**. Clique na janela para voltar. A chamada continua enquanto você navega.
 
+A reprodução em segundo plano e os controles do microfone abaixo exigem Calls 1.6.0 ou posterior.
+
+Marinara tenta reproduzir as respostas faladas enquanto você está em outra aba. Se o navegador pausar a reprodução, volte à aba da chamada e clique ou toque para retomar.
+
+### Controles do microfone
+
+Selecione o botão do alto-falante (**Character volume**, volume do personagem). Você encontra estas configurações em **Microphone** (microfone).
+
+- Ative **Push to talk** (pressionar para falar) e mantenha pressionado o botão do microfone ou a tecla de atalho enquanto fala. A tecla padrão é **V**. Você pode escolher outra letra.
+- Ative **Pause mic during replies** (pausar microfone durante as respostas) para evitar que o microfone capte a voz de um personagem. **Resume after** (retomar após) define quanto esperar antes de voltar a ouvir, de 0 a 2 segundos. O padrão é 0,5 segundo.
+- Com Local Whisper ou entrada nativa do provedor, ative **Noise suppression** (supressão de ruído) para reduzir o som de fundo. **End turn after silence** (encerrar turno após silêncio) define quanto esperar para você continuar, de 1 a 10 segundos. O padrão é 3 segundos.
+
+O reconhecimento de fala do navegador controla seus próprios intervalos. Para o ditado do sistema, use os controles do microfone do dispositivo.
+
 ### Soundboard
 
 O soundboard tem quatro sons embutidos que você não pode excluir: **Soft Chime**, **Tap**, **Sparkle** e **Pop**. Clique em **Upload** para adicionar os seus (mp3, wav, ogg, webm ou m4a, de até 8 MB cada). Você pode excluir os seus próprios envios. Os personagens podem tocar um som com o comando do soundboard.
