@@ -284,7 +284,7 @@ export async function mountBoard3d(host, opts = {}) {
     if (wet.length) { const wm = look.lava
         ? new THREE.MeshStandardMaterial({ map: owTex('space/lava'), emissiveMap: owTex('space/lava_e'), emissive: new THREE.Color(0xff7a20), emissiveIntensity: 1.5, roughness: .8 })
         : new THREE.MeshStandardMaterial({ map: tex('m/water'), color: new THREE.Color(look.water).multiplyScalar(1.35), roughness: .08, metalness: .2, transparent: true, opacity: .82,
-            emissive: new THREE.Color(look.water), emissiveIntensity: look.glow ? look.glow * .8 : .55 });   // a pool reads as water, never as a hole
+            emissive: new THREE.Color(look.water), emissiveIntensity: look.glow ? look.glow * .8 : .3 });   // a pool reads as water, never as a hole (at .55 its glow flattened the ripples, and a pool read as a flat panel)
       const m = new THREE.Mesh(mergeGeometries(wet.map((c) => quad(c.x - W / 2, H / 2 - c.y - 1, c.x - W / 2 + 1, H / 2 - c.y, -.15, 2))), wm); m.receiveShadow = true; g.add(m); built.water = m;
       // a dark waterline where the water meets the bank (a cooled crust on lava), so the pool reads as sunk below it
       const rim = [], R = .07;
