@@ -1975,7 +1975,7 @@ export function TacticalCombatUI({
                 {directed.items.map((item) => (
                   <button
                     key={item.name}
-                    className="min-h-11 rounded-lg border border-white/20 px-3 text-left text-sm text-white"
+                    className="min-h-11 rounded-lg border border-white/20 px-3 py-1.5 text-left text-sm text-white"
                     onClick={() =>
                       setUi({
                         kind: "target",
@@ -1986,7 +1986,12 @@ export function TacticalCombatUI({
                       })
                     }
                   >
-                    {item.name} ×{item.quantity}
+                    <span className="block">
+                      {item.name} ×{item.quantity}
+                    </span>
+                    {item.effect.description && item.effect.description !== item.name && (
+                      <span className="block text-xs text-white/60">{item.effect.description}</span>
+                    )}
                   </button>
                 ))}
                 <button
