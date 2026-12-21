@@ -808,6 +808,39 @@ export function tacticalMadeBoardIssues(size: TacticalBattlefieldSize, grid: Tac
  * A hand-made board, as a battle is fought on it: exactly as painted. Every tile but plains is kept, so
  * placement, which only ever turns a tile it may change into plains, leaves the painting as it is.
  */
+/**
+ * generateTacticalBattlefield, but features that cannot all stand together (two of different terrain
+ * laid over the same cells, e.g. a place's own hazard patch under the Game Master's landmark) keep
+ * those that can, the first said first, rather than leaving the fight unstartable. `makeRng` gives a
+ * fresh generator from the same seed for each try.
+ */
+export function generateTacticalBattlefieldKeeping(
+  unitCount: number,
+  makeRng: () => () => number,
+  environment: TacticalEnvironment | undefined,
+  requestedBrief: unknown,
+  narrow = 0,
+): GenerateTacticalBattlefieldResult & { dropped?: TacticalBattlefieldFeature[] } {
+  const first = generateTacticalBattlefield(unitCount, makeRng(), environment, requestedBrief, narrow);
+  if (first.ok) return first;
+  const asked = validateTacticalBattlefieldBrief(requestedBrief);
+  if (!asked.ok || !asked.brief?.features?.length) return first;
+  const { features, ...rest } = asked.brief;
+  const kept: TacticalBattlefieldFeature[] = [];
+  for (const feature of features) {
+    if (generateTacticalBattlefield(unitCount, makeRng(), environment, { ...rest, features: [...kept, feature] }, narrow).ok)
+      kept.push(feature);
+  }
+  const generated = generateTacticalBattlefield(
+    unitCount,
+    makeRng(),
+    environment,
+    kept.length > 0 ? { ...rest, features: kept } : rest,
+    narrow,
+  );
+  return generated.ok ? { ...generated, dropped: features.filter((feature) => !kept.includes(feature)) } : first;
+}
+
 export function madeTacticalBattlefield(made: TacticalMadeBattlefield): GenerateTacticalBattlefieldResult {
   const issues = tacticalMadeBoardIssues(made.size, made.grid);
   if (issues.length) return { ok: false, error: `${made.name}: ${issues[0]}` };

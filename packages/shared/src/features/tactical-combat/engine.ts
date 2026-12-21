@@ -16,7 +16,7 @@ import { assignCombatTactics } from "../combat-ai.js";
 import type { Combatant, CombatSkill, CombatStatusEffect, CombatSummary } from "../../types/game.js";
 import { summarizeTacticalBattlefield } from "./battlefield-summary.js";
 import { CLASS_PROFILES, deriveClass } from "./classes.js";
-import { foothillElevation, generateTacticalBattlefield, madeTacticalBattlefield, placeSpawns } from "./grid-gen.js";
+import { foothillElevation, generateTacticalBattlefieldKeeping, madeTacticalBattlefield, placeSpawns } from "./grid-gen.js";
 import {
   clamp,
   climbCost,
@@ -158,10 +158,18 @@ export function createTacticalCombat(
     ...enemies.map((c) => ({ ...combatantToUnit(c, "enemy", c.id === bossId), tactics: assignCombatTactics(c, seed) })),
   ];
 
-  const setupRng = deterministicRng(seed, 0);
+  // The setup cursor as the board left it: the last try's when features had to be left out.
+  let setupRng = deterministicRng(seed, 0);
+  let tries = 0;
   const generated = opts.made
     ? madeTacticalBattlefield(opts.made)
-    : generateTacticalBattlefield(units.length, setupRng, environment, opts.battlefield, opts.narrow ?? 0);
+    : generateTacticalBattlefieldKeeping(
+        units.length,
+        () => (tries++ === 0 ? setupRng : (setupRng = deterministicRng(seed, 0))),
+        environment,
+        opts.battlefield,
+        opts.narrow ?? 0,
+      );
   if (!generated.ok) throw new Error(generated.error);
   const { grid } = generated;
   if (!placeSpawns(grid, units, formation, setupRng, generated.protectedTiles)) {

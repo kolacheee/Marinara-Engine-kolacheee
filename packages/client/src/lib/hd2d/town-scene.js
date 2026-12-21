@@ -1692,8 +1692,9 @@ function shiftTo(dx, dz) {
   MS.fog = N.scene.fog; MS.background = N.scene.background; linkWalk(N); placeRoots(); rebuildWalk(); lastCell = -1; save(); fill(); scheduleRing(); return true; }
 
 function load(arriveAt) {
-  $('busy').classList.remove('off');
+  $('busy')?.classList.remove('off');
   setTimeout(async () => {
+    if (disposed) return;
     if (G2() && S.cpop) { const t0 = performance.now(); const E = await prepareCity(g2spec()); window.__cityPrep = { ms: performance.now() - t0, from: E.from }; }   // a city: its skeleton made in a worker (or from the saved cities) first
     ringGen++; for (const W of worlds.values()) dispose(W); worlds.clear(); if (world && world.root && world.root.parent) dispose(world);
     const spec = G2() ? specFor(curCell()) : { seed: +S.seed, basis: S.basis, rank: S.gen === 2 ? Math.min(2, +S.rank) : +S.rank, planted: !!S.planted, ground: S.ground || 'hill', gen: S.gen === 2 ? 2 : 1 };
@@ -1704,7 +1705,7 @@ function load(arriveAt) {
     resize(); tick(0, true); cam.position.copy(camGoal());
     // compile every shader now (main, shadow-depth, AO normals), not the first time a house scrolls into view: that compile was the walking hitch
     { const off = []; const hid = []; MS.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; off.push(o); } if (!o.visible && (o.isMesh || o.isSprite)) { o.visible = true; hid.push(o); } }); const sh = world.pool.filter((pl) => pl.castShadow); sh.forEach((pl) => (pl.shadow.needsUpdate = true)); composer.render(); off.forEach((o) => (o.frustumCulled = true)); hid.forEach((o) => (o.visible = false)); sh.forEach((pl) => (pl.shadow.needsUpdate = true)); }
-    const ready = () => { $('busy').classList.add('off'); if (!readyOnce) { readyOnce = true; opts.onReady?.(); } };
+    const ready = () => { if (disposed) return; $('busy')?.classList.add('off'); if (!readyOnce) { readyOnce = true; opts.onReady?.(); } };
     THREE.DefaultLoadingManager.onLoad = ready; setTimeout(ready, 1500);
     fill(); save(); scheduleRing();
   }, 30);

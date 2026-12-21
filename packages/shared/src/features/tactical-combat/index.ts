@@ -47,6 +47,7 @@ export { CLASS_PROFILES, deriveClass, normalizeClass, type ClassProfile } from "
 export {
   TACTICAL_BATTLEFIELD_GENERATOR_VERSION,
   generateTacticalBattlefield,
+  generateTacticalBattlefieldKeeping,
   gridDimensions,
   MARINARA_BOARD_NARROWING,
   madeTacticalBattlefield,
