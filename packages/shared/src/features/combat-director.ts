@@ -648,4 +648,10 @@ export interface DirectedCombatView {
   /** Classic Marinara: only foes who yielded are left, and the fight waits on the party's `mercy`
    *  command (spare or finish). No turns are taken meanwhile. */
   mercy?: { foeIds: string[] };
+  /** What a won fight gave, once it is over (fork: Codex playtests saw a victory screen with no loot or
+   *  XP): the items added to the bags, and for a Classic party each member's XP and levels. */
+  spoils?: {
+    loot: Array<{ name: string; quantity: number }>;
+    growth?: Array<{ name: string; xp: number; level: number; levelUps: number; tamed?: string; fallen?: boolean }>;
+  };
 }
