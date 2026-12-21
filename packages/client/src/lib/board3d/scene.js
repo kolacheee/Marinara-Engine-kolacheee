@@ -587,7 +587,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       } else if (c.terrain === 'mountain' && c.solid && (!look.indoor || D?.cave || b.environment === 'cave')) { crag(c);
       } else if (c.terrain === 'mountain') {
         const o = new THREE.Group(); lump(.34, rockM, o, (r(1) - .5) * .2, .18, (r(2) - .5) * .2, rnd, c.solid ? 1.6 : .9); if (c.solid) { snowOn(o, .34, 1.6); gemsOn(o, c, .34); } if (!c.solid) lump(.16, rockM, o, .25, .05, .2, rnd, .8); stand(o, c);
-      } else if ((D?.cave || b.environment === 'cave') && wallish) { crag(c);
+      } else if ((D?.cave || ['cave', 'mountains', 'desert', 'wasteland', 'snow', 'volcanic'].includes(b.environment)) && !town && !D?.station && wallish && !(D && !D.cave)) { crag(c);   // (a built slab in open country read as a planter or a tar pit)
       } else if (wallish) {
         const h = look.indoor ? .75 : .85, o = new THREE.Mesh(new THREE.BoxGeometry(1, h, 1), D?.station ? bulkSideM : wallM); const uv = o.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * (RM ? 1 : .5), uv.getY(k) * h / (RM ? 1 : 2));
         o.position.y = h / 2;
@@ -704,23 +704,23 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     // cover and whole for heavy (user, 2026-12-20: a pair of dots read as a creature's eyes), drawn
     // over everything so a prop of any kind reads as the cover it is
     { const pipM = new THREE.MeshBasicMaterial({ color: 0xfff6e0, transparent: true, opacity: .95, depthTest: false }), rimM = new THREE.MeshBasicMaterial({ color: 0x14100c, transparent: true, opacity: .7, depthTest: false });
-      const halfM = new THREE.MeshBasicMaterial({ color: 0x5a5448, transparent: true, opacity: .9, depthTest: false }), halves = [];
+      const halfM = new THREE.MeshBasicMaterial({ color: 0x14100c, transparent: true, opacity: .92, depthTest: false }), halves = [];
       // a heater shield: a flat top, straight sides, curving to a point; `side` -1 or 1 keeps only that half
       const shield = (k, side = 0) => { const sh = new THREE.Shape(), L = side > 0 ? 0 : -.62 * k, R = side < 0 ? 0 : .62 * k;
         sh.moveTo(L, .72 * k); sh.lineTo(R, .72 * k);
         if (side >= 0) { sh.lineTo(R, .08 * k); sh.quadraticCurveTo(R, -.45 * k, 0, -.8 * k); } else sh.lineTo(0, -.8 * k);
         if (side <= 0) { sh.quadraticCurveTo(-.62 * k, -.45 * k, -.62 * k, .08 * k); sh.lineTo(L, .72 * k); } else sh.lineTo(0, .72 * k);
         return new THREE.ShapeGeometry(sh, 6); };
-      const markRim = shield(.18), markFull = shield(.14), markLeft = shield(.14, -1), markRight = shield(.14, 1);
+      const markRim = shield(.23), markFull = shield(.185), markHollow = shield(.11);
       const pipG = new THREE.CircleGeometry(.066, 4), plate = (w, h, q) => { const sh = new THREE.Shape(); sh.moveTo(-w + q, -h); sh.lineTo(w - q, -h); sh.quadraticCurveTo(w, -h, w, -h + q); sh.lineTo(w, h - q); sh.quadraticCurveTo(w, h, w - q, h); sh.lineTo(-w + q, h); sh.quadraticCurveTo(-w, h, -w, h - q); sh.lineTo(-w, -h + q); sh.quadraticCurveTo(-w, -h, -w + q, -h); return new THREE.ShapeGeometry(sh, 4); };
       const plates = [null, plate(.1, .1, .05), plate(.18, .1, .05)], pips = [], rims = [], ghosts = [];
       for (const c of b.cells) { if (c.outside || c.solid) continue; const n = c.terrain === 'forest' ? 1 : c.terrain === 'ruin' ? 2 : 0; if (!n) continue;
-        const px = cx(c.x) - .35, y = cy(c.y) + .33, z = top(c) + .03; rims.push(markRim.clone().translate(px, y, z));
-        if (n === 2) pips.push(markFull.clone().translate(px, y, z + .001)); else { pips.push(markLeft.clone().translate(px, y, z + .001)); halves.push(markRight.clone().translate(px, y, z + .001)); }
+        const px = cx(c.x) - .33, y = cy(c.y) + .3, z = top(c) + .03; rims.push(markRim.clone().translate(px, y, z));
+        pips.push(markFull.clone().translate(px, y + .006, z + .001)); if (n === 1) halves.push(markHollow.clone().translate(px, y + .02, z + .002));   // light: an outline only (half-filled was a white blob at board size)
         const f = C(c.x, c.y + 1), fm = f && offMap(f); if (fm && (town ? f.solid : isWall(f)) && top(f) >= top(c)) for (const [dx, dy, w, h] of [[0, .48, .98, .025], [0, -.48, .98, .025], [.48, 0, .025, .98], [-.48, 0, .025, .98]]) ghosts.push(new THREE.PlaneGeometry(w, h).translate(cx(c.x) + dx, cy(c.y) + dy, z)); }
       if (ghosts.length) { const gm = new THREE.Mesh(mergeGeometries(ghosts), new THREE.MeshBasicMaterial({ color: 0xf4ecd8, transparent: true, opacity: .38, depthTest: false })); gm.renderOrder = 4; g.add(gm); }   // a covering square a wall stands in front of: its outline shows through
       if (pips.length) { const rm = new THREE.Mesh(mergeGeometries(rims), rimM), pm = new THREE.Mesh(mergeGeometries(pips), pipM); rm.renderOrder = 5; pm.renderOrder = 6; g.add(rm); g.add(pm);
-        if (halves.length) { const hm = new THREE.Mesh(mergeGeometries(halves), halfM); hm.renderOrder = 6; g.add(hm); } } }
+        if (halves.length) { const hm = new THREE.Mesh(mergeGeometries(halves), halfM); hm.renderOrder = 7; g.add(hm); } } }
     // ---------- a mansion's rug down the middle of the floor, so a hall is a room and not a plank field
     if (RM?.rug) { for (const [w2, h2, z, color] of [[W * .5 + .16, H * .4 + .16, .006, RM.edge], [W * .5, H * .4, .008, new THREE.Color(RM.rug).lerp(new THREE.Color(0x6a625a), .45).getHex()]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w2, h2), new THREE.MeshStandardMaterial({ color, roughness: 1, depthWrite: false })); m.position.z = z; m.renderOrder = z * 100; m.receiveShadow = true; g.add(m); } }
     if (b.environment === 'mansion' && !D && !RM) { const rt = tex('m/cloth_red'), rg = new THREE.PlaneGeometry(W * .5, H * .4), ruv = rg.attributes.uv; for (let k = 0; k < ruv.count; k++) ruv.setXY(k, ruv.getX(k) * Math.max(1, W * .4), ruv.getY(k) * Math.max(1, H * .3));   // repeats by its UVs: a clone of a texture still loading warns
