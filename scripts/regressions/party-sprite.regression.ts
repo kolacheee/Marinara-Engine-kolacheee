@@ -16,7 +16,7 @@ import {
 import { personaCreateInputSchema } from "../../packages/shared/src/schemas/persona.schema.js";
 import { findPartySpriteMember } from "../../packages/client/src/lib/party-sprite-member.js";
 
-const bytes = readFileSync("packages/client/public/party-sprites/commoner.png");
+const bytes = readFileSync(new URL("../../packages/client/public/party-sprites/commoner.png", import.meta.url));
 const sprite = { version: 1 as const, png: `data:image/png;base64,${bytes.toString("base64")}` };
 assert.deepEqual(inspectPartySpritePng(bytes), { width: 144, height: 384 });
 assert.deepEqual(parsePartySprite(sprite), sprite);

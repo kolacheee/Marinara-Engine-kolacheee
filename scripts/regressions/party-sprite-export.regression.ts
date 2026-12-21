@@ -16,7 +16,7 @@ const app = Fastify();
 app.decorate("db", db);
 await app.register(charactersRoutes, { prefix: "/api/characters" });
 const storage = createCharactersStorage(db);
-const png = `data:image/png;base64,${readFileSync("packages/client/public/party-sprites/mage.png").toString("base64")}`;
+const png = `data:image/png;base64,${readFileSync(new URL("../../packages/client/public/party-sprites/mage.png", import.meta.url)).toString("base64")}`;
 const sprite = { version: 1, png };
 try {
   const original = await storage.create(
