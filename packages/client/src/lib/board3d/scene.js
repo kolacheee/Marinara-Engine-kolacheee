@@ -317,7 +317,7 @@ export async function mountBoard3d(host, opts = {}) {
     // (plain, a block of wall read as a hole in the floor: it carries the wall's own stone, dark and laid crosswise, and it
     // is lighter toward the edges, so it reads as a solid top)
     // (a room's partition and a station's bulkhead, lit like the floor, read as a counter or a planter bed: kept darker and grey)
-    const capMap = (D ? D.wallMat?.map : look.indoor ? look.wall?.() : null) || null;   // indoors only: on broken concrete or a field wall outdoors it read as planks
+    const capMap = (D ? D.wallMat?.map : look.indoor || (!town && ['ruins', 'plains', 'forest', 'swamp'].includes(b.environment)) ? look.wall?.() : null) || null;   // (a pale-rimmed plain top on a field wall read as a planter)   // indoors only: on broken concrete or a field wall outdoors it read as planks
     // (a stone top at .4 read as raised floor; at .3 its dark edge keeps it from reading as a pit)
     const topM = new THREE.MeshStandardMaterial({ map: capMap, color: new THREE.Color().setHSL(capHsl.h, Math.min(RM || D?.station || b.environment === 'mansion' ? .12 : .3, capHsl.s), capMap ? (RM && b.environment !== 'mansion' && ['modern', 'cyber', 'space', 'scrap'].includes(kitName) ? .5 : RM || D?.station || b.environment === 'mansion' ? .2 : look.dark || D ? .3 : .34) : look.dark || D ? .17 : .21, THREE.SRGBColorSpace), roughness: .95 });
     // (pale, it ringed the dark top like the lip of a hole: on a stone top it is the top's own edge in shadow, darker)
