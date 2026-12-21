@@ -82,6 +82,11 @@ export function buildWorldMap(data) {
   for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++) {
     const px = i / S, pz = j / S, k = j * NW + i;
     coast[k] = wetF[k] + (fbm(px * .16, pz * .16, seed + 7, 4) - .5) * .42;
+    // Finish only the decorative padding as a coast. Even the widest inlet stays outside the playable cells.
+    const edge = Math.min(px, pz, UW - px, UH - pz);
+    const shore = 8 + (vnoise(px * .18, pz * .18, seed + 83) - .5) * 4;
+    const sea = Math.max(0, Math.min(1, (shore - edge) / 5));
+    if (sea > 0 && sea > coast[k]) { coast[k] = sea; if (sea > .5) look[k] = LID.sea; }
   }
   const isWater = (x, z) => { const i = Math.floor(x * S), j = Math.floor(z * S); return i < 0 || j < 0 || i >= NW || j >= NH ? true : coast[j * NW + i] > .5; };
 
@@ -117,7 +122,8 @@ export function buildWorldMap(data) {
     if (km < 0) { const a = sm[sm.length - 2], b = sm[sm.length - 1], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1;
       if (Math.min(b[0], b[1], UW - b[0], UH - b[1]) < PAD * C + 2) { let [x, z] = b; const wl = wd[wd.length - 1];
         while (x > -2 && z > -2 && x < UW + 2 && z < UH + 2) { x += dx / l * .5; z += dz / l * .5; sm.push([x, z]); wd.push(wl); } } }
-    else if (km > 2) {
+    km = sm.findIndex(([x, z]) => isWater(x, z));
+    if (km > 2) {
       let j = km, acc = 0; while (j > 0 && acc < 3) { acc += Math.hypot(sm[j][0] - sm[j - 1][0], sm[j][1] - sm[j - 1][1]); j--; }
       let dx = sm[km][0] - sm[j][0], dz = sm[km][1] - sm[j][1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
       const w0 = wd[km], L = 6 + w0 * 5, FW = 2.3;
@@ -349,6 +355,7 @@ export function buildWorldMap(data) {
       let clear = true; for (let dz = -3; dz <= 3 && clear; dz++) for (let dx = -3; dx <= 3; dx++) { const ux = Math.floor(cx) + dx, uz = Math.floor(cz) + dz; if (ux >= 0 && uz >= 0 && ux < UW && uz < UH && own[uz * UW + ux] >= 0) { clear = false; break; } }
       if (!clear) continue;
       const R0 = Math.max(ra, rb) * 1.9 + .6;
+      if (Math.min(cx, cz, UW - cx, UH - cz) < R0 + 1) continue;   // keep sandbars clear of the mesh boundary
       for (let j = Math.floor((cz - R0) * S); j <= Math.ceil((cz + R0) * S); j++) for (let i = Math.floor((cx - R0) * S); i <= Math.ceil((cx + R0) * S); i++) {
         if (i < 0 || j < 0 || i >= NW || j >= NH) continue;
         const x = (i + .5) / S - cx, z = (j + .5) / S - cz, u = (x * M.dx + z * M.dz) / ra, v = (x * nx + z * nz) / rb;
