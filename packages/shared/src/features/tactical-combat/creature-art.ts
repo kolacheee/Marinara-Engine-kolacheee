@@ -49,6 +49,18 @@ export interface CreatureArtFor {
 // Exact aliases and catalog refs above this fallback remain authoritative. Keeping
 // this in the built-in pack leaves Experience/library matching and precedence intact.
 const BUILT_IN_SHAPES: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\b(?:carrion crawlers?|carrion things?)$/, "carrion-crawler"],
+  [/\b(?:veiled haunts?|(?:funeral|spectral) veils?)$/, "veiled-haunt"],
+  [/\b(?:(?:bonfire|fire) hearts?|living bonfires?)$/, "bonfire-heart"],
+  [/\b(?:fault ?line cores?|living geodes?)$/, "faultline-core"],
+  [/\b(?:sparring|training|wooden) dumm(?:y|ies)$/, "sparring-dummy"],
+  [/\bbronze (?:idols?|guardians?|arhats?)$/, "bronze-idol"],
+  [/\b(?:cyber|robotic|mechanical) (?:wolves|wolf)$/, "leashless-hunter"],
+  [/\b(?:thorn|bramble|briar) beasts?$/, "thorn-beast"],
+  [/\b(?:cloud beasts?|(?:cloud|mist) rams?)$/, "cloud-ram"],
+  [/\bphoenix(?:es)?$/, "jade-phoenix"],
+  [/\b(?:rubble (?:giants?|golems?)|stone hulks?)$/, "rubble-giant"],
+  [/\byakshas?$/, "mountain-yaksha"],
   [/\b(?:corpses?|gravewalkers?|charnel walkers?)$/, "zombie"],
   [/\bskeletons?$/, "skeleton"],
   [/\bghouls?$/, "ghoul"],
