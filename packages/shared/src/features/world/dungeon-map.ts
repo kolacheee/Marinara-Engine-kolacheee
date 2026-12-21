@@ -1218,7 +1218,7 @@ export function gameDungeonMapPromptText(map: GameDungeonMap, hour?: number): st
           map.down
             ? `; the way down is in ${dungeonAreaAt(map, map.down.x, map.down.y) ? `area ${dungeonAreaAt(map, map.down.x, map.down.y)}` : "a passage"}`
             : "; there is no deeper floor"
-        }${(map.floor ?? 1) > 1 ? ", and the way the party came in leads back up" : ""}.`
+        }${(map.floor ?? 1) > 1 ? ", and the way the party came in leads back up" : ""}. When the story itself takes the party down or up a floor, write [map: floor="down"] or [map: floor="up"] and the map follows.`
       : "";
   // A planned building: its level, the ways to the others, its locked doors and the traps the party found.
   const site = map.site;
@@ -1315,6 +1315,39 @@ export function readGameDungeonTags(text: string): GameDungeonTag[] {
     tags.push({ name, kind: value("kind")?.toLowerCase(), set: value("set") });
   }
   return tags;
+}
+
+/** `[map: floor="down"]` / `[map: floor="up"]`: the story took the party to the next floor down or up (fork,
+ *  Codex play 9: the narration went down to the flooded lower level, the map stayed on floor 1). The last one
+ *  said wins; null when none. */
+export function readGameDungeonFloorTag(text: string): "down" | "up" | null {
+  let out: "down" | "up" | null = null;
+  for (const match of text.matchAll(/\[map:\s*floor\s*=\s*"?(down|up)"?\s*\]/giu))
+    out = match[1]!.toLowerCase() as "down" | "up";
+  return out;
+}
+
+/** The floor the story moved the party to, laid out from the place's seed as the stairs would: down, at its way
+ *  in; up, at the way down of the floor above. Null where the map has no such floor (its first or last, a
+ *  planned building's levels, a map not laid out by floors). */
+export function gameDungeonStoryFloor(kept: GameDungeonMap, way: "down" | "up", id: string): GameDungeonMap | null {
+  if (kept.site || kept.siteSeed === undefined || !kept.floors) return null;
+  const floor = kept.floor ?? 1;
+  const to = way === "down" ? floor + 1 : floor - 1;
+  if (to < 1 || to > kept.floors) return null;
+  const next = gameDungeonMapForFloor({
+    setId: kept.set,
+    name: kept.name,
+    siteSeed: kept.siteSeed,
+    floor: to,
+    floors: kept.floors,
+    id,
+  });
+  return {
+    ...next,
+    ...(kept.place ? { place: kept.place } : {}),
+    ...(way === "up" && next.down ? { at: next.down } : {}),
+  };
 }
 
 /** A seed from a game and a name, so the same place makes the same map when it is gone into again. */

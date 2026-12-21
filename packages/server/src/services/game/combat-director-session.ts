@@ -1049,16 +1049,17 @@ export function createCombatDirectorSessions(
         let dungeonFight: { key: string; area: number } | null = null;
         if (setup.marinaraClasses === true && input.style !== "ruleset" && !meta.gameRuleset) {
           const storyFight = !!(await latestStoryFight(db, input.chatId, meta));
-          const site = storyFight
-            ? null
-            : dungeonSiteHere({
-                meta,
-                setup: setup as Record<string, unknown>,
-                world: await loadGameWorld(db, input.chatId, meta),
-                replies: await dungeonSiteReplies(db, input.chatId, meta),
-              });
-          const held = site ? dungeonFoesHere(site, gameDay(meta)) : null;
-          if (site && held) dungeonFight = { key: site.key, area: held.area.area };
+          const site = dungeonSiteHere({
+            meta,
+            setup: setup as Record<string, unknown>,
+            world: await loadGameWorld(db, input.chatId, meta),
+            replies: await dungeonSiteReplies(db, input.chatId, meta),
+          });
+          const holders = site ? dungeonFoesHere(site, gameDay(meta)) : null;
+          // A story's own fight keeps the foes it wrote; won where the area's holders stand, it clears the area
+          // all the same (Codex play 9: the objective done, the site never counted cleared).
+          const held = storyFight ? null : holders;
+          if (site && holders) dungeonFight = { key: site.key, area: holders.area.area };
           marinara = marinaraFightStart({
             ...(held ? { placeFoes: held.foes } : {}),
             gameId: input.chatId,
@@ -1100,7 +1101,9 @@ export function createCombatDirectorSessions(
                   Record<string, unknown>
                 >;
                 const names = new Set(
-                  held.flatMap((card) => (typeof card.name === "string" ? [normalizeCharacterLookupName(card.name)] : [])),
+                  held.flatMap((card) =>
+                    typeof card.name === "string" ? [normalizeCharacterLookupName(card.name)] : [],
+                  ),
                 );
                 // A card made now for a player the setup wrote none for (marinaraFightStart).
                 const fresh = startCards.filter(

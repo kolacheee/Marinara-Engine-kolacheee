@@ -421,6 +421,8 @@ import {
   gameDungeonWalkFromMetadata,
   gameDungeonWalkSchema,
   readGameDungeonTags,
+  readGameDungeonFloorTag,
+  gameDungeonStoryFloor,
   type GameDungeonTag,
   worldSiteLocks,
   worldSiteLocksText,
@@ -13128,6 +13130,23 @@ export function createGenerationRunner(
               );
             } catch (err) {
               logger.error(err, "[generate] Planned building update failed for chat %s", input.chatId);
+            }
+          }
+          // The story took the party a floor down or up: the map follows (`[map: floor="down"]`).
+          const floorTag = readGameDungeonFloorTag(fullResponse);
+          if (savedMsg?.id && chatMode === "game" && !input.impersonate && floorTag) {
+            try {
+              await chats.patchMetadata(
+                input.chatId,
+                (stored) => {
+                  const map = gameDungeonMapFromMetadata(stored);
+                  const next = map ? gameDungeonStoryFloor(map, floorTag, crypto.randomUUID()) : null;
+                  return next ? { gameDungeonMap: next, gameDungeonWalk: null } : {};
+                },
+                { touchUpdatedAt: false },
+              );
+            } catch (err) {
+              logger.error(err, "[generate] Dungeon floor change failed for chat %s", input.chatId);
             }
           }
           // Permanent changes and their undo record are saved only with a durable reply.
