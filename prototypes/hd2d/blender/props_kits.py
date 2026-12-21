@@ -37,6 +37,8 @@ PALETTE = {
     'iron_dark': (0xffffff, 'iron_dark'), 'steel': (0x9a99a8, None),
     'wood': (0xffffff, 'wood'), 'wood_light': (0xd8c0a8, 'wood'), 'wood_dark': (0x806050, 'wood'),
     'cloth_teal': (0xffffff, 'cloth_teal'), 'linen': (0xffffff, 'cloth_linen'),
+    'kit_timber': (0xb08860, None), 'kit_fabric': (0x4a6a8a, 'cloth_linen'),
+    'kit_seam': (0x3c5874, None), 'kit_worktop': (0x6a6058, None), 'kit_mirror': (0xb8d8e8, None),
     'rope': (0xa08860, None), 'brass': (0xdba133, None),
 }
 MATS = {}
@@ -385,8 +387,276 @@ def wcstall():
     rod('paper roll',(.34,.70,-.03),(.43,.70,-.03),.055,'linen',16)
     box('paper tail',(.085,.11,.008),(.385,.65,.024),'linen',.002)
 
+# Batch 2: common household/civic furnishings. Semantic slots retain kit palettes.
+def cushion(label, size, pos, mat='kit_fabric', radius=.06):
+    o=box(label,size,pos,mat,0)
+    b=o.modifiers.new('rounded upholstery','BEVEL'); b.width=min(radius,min(size)*.44); b.segments=3
+    bpy.context.view_layer.objects.active=o; bpy.ops.object.modifier_apply(modifier=b.name)
+    return o
+
+
+def pull(x,y,z,w=.16,mat='kit_frame'):
+    path('returning handle',[(x-w/2,y,z),(x-w/2,y,z+.025),(x+w/2,y,z+.025),(x+w/2,y,z)],.011,mat)
+
+
+def feet(w,d,h=.12):
+    for x in (-w/2,w/2):
+        for z in (-d/2,d/2): rod('tapered foot',(x,0,z),(x*.96,h,z*.96),.025,'kit_unit',8)
+
+
+def kit_chair():
+    for x in (-.19,.19):
+        for z in (-.18,.18):
+            rod('splayed tubular leg',(x,.01,z),(x*.83,.45,z*.83),.016,'kit_frame')
+            rod('rubber shoe',(x,0,z),(x,.028,z),.019,'kit_unit')
+        rod('seat rail',(x*.83,.425,-.17),(x*.83,.425,.18),.018,'kit_frame')
+        path('back support',[(x*.83,.42,-.17),(x*.9,.60,-.19),(x*.96,.88,-.22)],.015,'kit_frame')
+    cushion('formed seat',(.44,.065,.42),(0,.465,0),'kit_timber',.03)
+    # Bent plywood back: curved horizontal sections, with a shaped upper silhouette.
+    verts=[]; faces=[]
+    for zoff in (0,.025):
+        for top in (False,True):
+            for i in range(9):
+                x=-.22+i*.055; u=x/.22
+                verts.append(point((x,(.88-.025*u*u) if top else (.62+.015*u*u),-.21+.06*u*u+zoff)))
+    for i in range(8):
+        faces.extend([(i,i+1,i+10,i+9),(18+i,27+i,28+i,19+i),(i,18+i,19+i,i+1),(9+i,10+i,28+i,27+i)])
+    faces.extend([(0,9,27,18),(8,26,35,17)])
+    me=bpy.data.meshes.new('bent plywood'); me.from_pydata(verts,[],faces);me.update()
+    o=bpy.data.objects.new('bent plywood',me);bpy.context.collection.objects.link(o);finish(o,'bent plywood','kit_timber')
+    # Recalculate normals for the closed custom shell.
+    bpy.context.view_layer.objects.active=o;o.select_set(True);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.normals_make_consistent(inside=False);bpy.ops.object.mode_set(mode='OBJECT');o.select_set(False)
+    for x in (-.17,.17): rod('back rivet',(x,.68,-.174),(x,.68,-.163),.009,'kit_frame',8)
+
+
+def kit_bed():
+    feet(.88,1.62,.18)
+    for x in (-.48,.48):box('side rail',(.055,.19,1.8),(x,.23,0),'kit_timber',.015)
+    for z in (-.87,.87):box('end rail',(.94,.19,.055),(0,.23,z),'kit_timber',.015)
+    for i in range(12):box('mattress slat',(.92,.025,.075),(0,.30,-.80+i*.145),'kit_timber',.005)
+    cushion('mattress',(1.0,.20,1.78),(0,.42,0),'linen',.08)
+    cushion('duvet',(1.02,.10,1.12),(0,.55,.29),'kit_fabric',.05)
+    # Fold-over band and hanging hem are geometry, not painted shadows.
+    cushion('folded duvet edge',(1.02,.055,.17),(0,.595,-.20),'kit_fabric',.026)
+    cushion('pillow',(.65,.12,.35),(0,.575,-.63),'linen',.055)
+    for x in (-.48,.48):rod('headboard post',(x,.1,-.88),(x,.96,-.88),.03,'kit_timber')
+    cushion('headboard',(1.04,.48,.07),(0,.72,-.88),'kit_timber',.025)
+    for x in (-.3,0,.3):box('headboard seam',(.008,.32,.007),(x,.73,-.841),'kit_unit',0)
+
+
+def kit_kingbed():
+    kit_bed()
+    for o in list(OBJECTS):
+        if o.name.startswith('pillow'):
+            OBJECTS.remove(o); bpy.data.objects.remove(o,do_unlink=True)
+    for x in (-.25,.25): cushion('pillow',(.42,.12,.35),(x,.575,-.63),'linen',.055)
+
+
+def kit_settle():
+    feet(1.54,.50,.16)
+    cushion('sofa base',(1.84,.26,.68),(0,.27,0),'kit_fabric',.09)
+    for x in (-.83,.83):cushion('rolled square arm',(.19,.46,.71),(x,.48,0),'kit_fabric',.075)
+    for x in (-.40,.40):
+        cushion('separate seat cushion',(.77,.16,.55),(x,.46,.045),'kit_fabric',.065)
+        o=cushion('sloped back cushion',(.79,.42,.17),(x,.65,-.26),'kit_fabric',.065);o.rotation_euler.x=.13
+        path('seat piping',[(x-.34,.49,.29),(x+.34,.49,.29)],.006,'kit_seam')
+    o=cushion('scatter cushion',(.27,.28,.11),(-.60,.66,.03),'linen',.045);o.rotation_euler.y=.2;o.rotation_euler.x=.18
+
+
+def kit_cupboard():
+    feet(.54,.46,.09)
+    cushion('rounded refrigerator casing',(.70,1.68,.57),(0,.91,-.025),'kit_body',.045)
+    box('door gasket',(.664,1.61,.018),(0,.925,.269),'kit_unit',.008)
+    for y,h in ((.60,.99),(1.42,.61)):
+        cushion('enamel door',(.66,h,.055),(0,y,.306),'kit_body',.025)
+        path('vertical pull',[(.245,y-.12,.337),(.245,y-.12,.379),(.245,y+.12,.379),(.245,y+.12,.337)],.014)
+    box('toe grille',(.58,.075,.02),(0,.085,.275),'kit_unit')
+    for x in [-.24+i*.048 for i in range(11)]:box('grille fin',(.014,.06,.012),(x,.087,.291),'kit_frame',.002)
+    box('maker plate',(.13,.026,.007),(-.20,1.62,.337),'kit_frame',.003)
+    for z in (-.23,-.08,.07,.22):box('top seam',(.58,.004,.008),(0,1.752,z),'kit_body',0)
+
+
+def toilet():
+    lathe('hollow porcelain bowl',[(0,0),(.13,0),(.14,.05),(.10,.20),(.14,.33),(.19,.38),(.20,.43),(.175,.46),(.145,.42),(.085,.32),(0,.31)],(0,0,.05),'kit_white',1,1.25,20)
+    ring('open seat',(0,.46,.05),.178,.021,'kit_white','xz',(1,1,1.25))
+    # Separate seat hinges and closed cistern, with a visible flush button.
+    for x in (-.10,.10):rod('seat hinge',(x-.02,.46,-.14),(x+.02,.46,-.14),.022,'kit_frame')
+    cushion('cistern',(.40,.36,.16),(0,.59,-.20),'kit_white',.035)
+    cushion('cistern lid',(.40,.035,.17),(0,.785,-.20),'kit_white',.014)
+    rod('flush button',(.11,.805,-.20),(.11,.814,-.20),.025,'kit_frame')
+    for x in (-.095,.095):rod('floor bolt',(x,.024,-.01),(x,.034,-.01),.014,'kit_frame')
+
+
+def kit_closestool(): toilet()
+
+
+def basin(x,y,z,w=.38,d=.29,kitchen=False):
+    if kitchen:
+        # Pressed rectangular steel bowl with rounded corners and a rolled rim.
+        # Its rim fits the four-piece worktop cutout, leaving no dark corner gaps.
+        profile=[(.01,.01,.004,0),(w-.08,d-.08,.045,0),(w,d,.045,.10),
+                 (w,d,.045,.12),(w-.035,d-.035,.035,.12),
+                 (w-.07,d-.07,.035,.03),(.01,.01,.004,.03)]
+        verts=[];faces=[];n=32
+        for ww,dd,r,h in profile:
+            for i in range(n):
+                quadrant=i//8; a=quadrant*math.pi/2+(i%8)/7*math.pi/2
+                cx=(1 if quadrant in (0,3) else -1)*(ww/2-r)
+                cz=(1 if quadrant in (0,1) else -1)*(dd/2-r)
+                verts.append(point((x+cx+r*math.cos(a),y+h,z+cz+r*math.sin(a))))
+        for j in range(len(profile)-1):
+            for i in range(n):
+                a=j*n+i;b=j*n+(i+1)%n;faces.append((a+n,b+n,b,a))
+        me=bpy.data.meshes.new('pressed sink');me.from_pydata(verts,[],faces);me.update()
+        o=bpy.data.objects.new('pressed sink',me);bpy.context.collection.objects.link(o);finish(o,'pressed sink','kit_frame')
+    else:
+        lathe('hollow basin',[(0,0),(.11,0),(.17,.06),(.20,.10),(.20,.12),(.175,.12),(.15,.065),(.07,.03),(0,.03)],(x,y,z),'kit_white',w/.4,d/.4,24)
+    rod('drain',(x,y+.031,z),(x,y+.034,z),.021,'kit_frame',12)
+    path('gooseneck tap',[(x,y+.02,z-d*.52),(x,y+.24,z-d*.52),(x,y+.27,z-d*.42),(x,y+.27,z),(x,y+.23,z)],.012,'kit_frame')
+    rod('tap lever',(x+.025,y+.10,z-d*.52),(x+.075,y+.10,z-d*.52),.009,'kit_frame')
+
+
+def kit_washstand():
+    feet(.46,.32,.10)
+    box('vanity carcass',(.54,.62,.39),(0,.40,-.04),'kit_body',.018)
+    for x in (-.133,.133):
+        box('recessed vanity door',(.252,.53,.025),(x,.41,.168),'kit_body',.01)
+        pull(x,.59,.184,.11)
+    # Narrow counter rails leave a real opening beneath the basin.
+    for x in (-.24,.24):box('counter edge',(.08,.035,.42),(x,.735,-.05),'kit_white')
+    for z in (-.235,.135):box('counter edge',(.40,.035,.05),(0,.735,z),'kit_white')
+    basin(0,.72,-.04,.42,.32)
+    box('mirror frame',(.46,.52,.035),(0,1.34,-.25),'kit_frame',.014)
+    box('mirror',(.418,.478,.008),(0,1.34,-.228),'kit_mirror',.006)
+    box('mirror lower ledge',(.45,.018,.08),(0,1.08,-.21),'kit_frame')
+
+
+def cabinet_run(width=1.92):
+    box('recessed toe kick',(width-.12,.11,.46),(0,.055,0),'kit_unit')
+    box('carcass',(width,.72,.55),(0,.47,0),'kit_body',.02)
+    for i in range(3):
+        x=(i-1)*width/3
+        box('individual cabinet door',(width/3-.025,.65,.026),(x,.47,.289),'kit_body',.012)
+        pull(x,.72,.306,width*.075)
+    # Four top pieces around the open sink, instead of a solid slab through it.
+    x=width*.25; sw=.40
+    left=-width/2; right=width/2; gapl=x-sw/2; gapr=x+sw/2
+    for a,b in [(left,gapl),(gapr,right)]:box('stone counter',(b-a,.05,.64),((a+b)/2,.90,0),'kit_worktop',.012)
+    for z in (-.255,.255):box('sink surround',(sw,.05,.13),(x,.90,z),'kit_worktop',.01)
+    basin(x,.805,0,.42,.40,kitchen=True)
+    box('backsplash',(width,.075,.025),(0,.945,-.30),'kit_worktop')
+
+
+def kit_worktop(): cabinet_run()
+
+
+def kit_dresser():
+    cabinet_run()
+    for i in range(3):
+        x=(i-1)*.64
+        box('wall cupboard carcass',(.62,.60,.30),(x,1.75,-.15),'kit_body',.018)
+        box('wall cupboard door',(.59,.57,.027),(x,1.75,.015),'kit_body',.012)
+        pull(x,1.54,.034,.14)
+    rod('utensil rail',(-.84,1.23,-.22),(.06,1.23,-.22),.012)
+    for x in (-.70,-.48,-.26):
+        path('utensil hook',[(x,1.26,-.22),(x,1.27,-.19),(x,1.14,-.19)],.008)
+        rod('utensil handle',(x,1.14,-.19),(x,.99,-.19),.009)
+        ellipsoid('spoon bowl',(x,.965,-.19),(.022,.035,.008),'kit_frame')
+    lathe('cup',[(0,0),(.07,0),(.07,.10),(.057,.10),(.057,.02),(0,.02)],(-.5,.927,.08),'kit_white')
+    ring('cup handle',(-.57,.982,.08),.027,.008,'kit_white','xy')
+
+
+def kit_counter():
+    box('recessed plinth',(1.76,.10,.47),(0,.05,0),'kit_unit')
+    box('counter carcass',(1.88,.78,.53),(0,.49,0),'kit_timber',.024)
+    for x in (-.61,0,.61):
+        box('recessed front panel',(.54,.59,.016),(x,.49,.274),'kit_timber',.008)
+        for xx in (x-.275,x+.275):box('panel stile',(.025,.68,.025),(xx,.49,.285),'kit_timber',.006)
+    box('countertop',(1.96,.06,.64),(0,.92,0),'kit_worktop',.022)
+    box('till cash drawer',(.36,.075,.27),(.60,.99,0),'kit_unit')
+    pull(.60,1.0,.145,.13)
+    rod('display stand',(.60,1.02,-.07),(.60,1.10,-.07),.025,'kit_frame')
+    o=box('angled till display',(.25,.14,.027),(.60,1.125,-.06),'kit_unit');o.rotation_euler.x=.20
+    o=box('display inset',(.218,.104,.005),(.60,1.128,-.041),'kit_screen',0);o.rotation_euler.x=.20
+    for i in range(3):box('display rows',(.15-i*.025,.006,.006),(.59,1.15-i*.022,-.032),'kit_green',0)
+    for i in range(4):
+        for j in range(3):box('till key',(.025,.013,.022),(.53+i*.042,1.035,.025+j*.034),'kit_frame',.003)
+
+
+def kit_wardrobe():
+    feet(1.03,.45,.10)
+    box('bottom board',(1.20,.07,.59),(0,.115,0),'kit_timber')
+    box('top cornice',(1.20,.065,.59),(0,1.867,0),'kit_timber')
+    box('back panel',(1.14,1.70,.025),(0,.98,-.28),'kit_timber')
+    for x in (-.57,.57):box('side stile',(.055,1.70,.55),(x,.98,0),'kit_timber')
+    for x in (-.285,.285):
+        box('door panel',(.54,1.67,.038),(x,.98,.277),'kit_timber',.012)
+        box('recessed field',(.43,1.42,.012),(x,1.0,.299),'kit_timber',.008)
+        for xx in (x-.235,x+.235):box('door moulding',(.018,1.50,.018),(xx,1.0,.307),'kit_timber',.004)
+        for y in (.25,1.75):box('door moulding',(.48,.018,.018),(x,y,.307),'kit_timber',.004)
+        pull(x*.19,1.03,.318,.07)
+        for y in (.35,1.62):rod('hinge',(x*1.91,y-.035,.305),(x*1.91,y+.035,.305),.013,'kit_frame')
+    for x in (-.285,.285):
+        for i in range(4):box('louvre shadow',(.27,.012,.007),(x,.36+i*.04,.31),'kit_unit',.002)
+
+
+def kit_desk():
+    box('desktop',(1.72,.055,.60),(0,.76,0),'kit_timber',.018)
+    for z in (-.23,.23):
+        rod('splayed desk leg',(-.76,0,z),(-.70,.73,z*.9),.022,'kit_frame')
+    rod('rear brace',(-.70,.55,-.22),(.52,.55,-.22),.016,'kit_frame')
+    for x in (.35,.63):
+        for z in (-.20,.20):rod('cabinet foot',(x,0,z),(x,.09,z),.022,'kit_unit')
+    box('drawer pedestal',(.36,.64,.51),(.50,.40,0),'kit_body',.015)
+    for y in (.23,.45,.64):
+        box('drawer front',(.33,.17,.026),(.50,y,.269),'kit_body',.01);pull(.50,y+.025,.285,.16)
+    box('monitor foot',(.27,.018,.15),(0,.80,-.12),'kit_unit')
+    rod('monitor stem',(0,.80,-.16),(0,.94,-.16),.021,'kit_unit')
+    box('monitor bezel',(.46,.30,.035),(0,1.0,-.16),'kit_unit',.013)
+    box('screen',(.415,.252,.005),(0,1.0,-.139),'kit_screen',.004)
+    for i in range(6):box('screen text',(.13+(i%3)*.07,.007,.003),(-.04,1.08-i*.029,-.135),'kit_led',0)
+    box('keyboard',(.36,.018,.12),(0,.801,.12),'kit_unit',.007)
+    for i in range(10):
+        for j in range(3):box('keycap',(.025,.009,.025),(-.153+i*.034,.815,.082+j*.034),'kit_frame',.002)
+    cushion('mouse',(.06,.027,.09),(.27,.805,.11),'kit_unit',.01)
+    rod('lamp base',(-.60,.79,-.10),(-.60,.81,-.10),.07,'kit_frame',16)
+    path('jointed lamp arm',[(-.60,.81,-.10),(-.63,.98,-.16),(-.57,1.10,-.12)],.012,'kit_frame')
+    lathe('lamp shade',[(.065,0),(.075,.015),(.045,.075),(.025,.08)],(-.57,1.05,-.10),'kit_body',1,1,12)
+
+
+def kit_stove():
+    box('toe plinth',(1.18,.09,.45),(0,.045,0),'kit_unit')
+    box('range casing',(1.30,.74,.55),(0,.47,0),'kit_body',.025)
+    box('hob',(1.37,.05,.60),(0,.89,0),'kit_unit',.014)
+    for x in (-.45,-.12):
+        for z in (-.15,.15):
+            rod('burner',(x,.917,z),(x,.926,z),.073,'kit_frame',16)
+            ring('burner ring',(x,.935,z),.055,.008,'iron_dark','xz')
+            for a in (0,math.pi/2):
+                rod('pan support',(x-.10*math.cos(a),.95,z-.10*math.sin(a)),(x+.10*math.cos(a),.95,z+.10*math.sin(a)),.009,'kit_unit',6)
+    box('oven door seal',(.73,.47,.016),(-.25,.45,.283),'kit_unit')
+    box('oven door frame',(.69,.44,.035),(-.25,.45,.307),'kit_frame',.014)
+    box('oven glazing',(.57,.28,.009),(-.25,.44,.330),'kit_screen',.012)
+    pull(-.25,.66,.335,.48)
+    for x in (-.51,-.32,-.13,.06):rod('control knob',(x,.79,.278),(x,.79,.31),.027,'kit_frame',12)
+    for y in (.29,.59):
+        box('side drawer',(.43,.26,.027),(.42,y,.289),'kit_body',.012);pull(.42,y+.075,.309,.18)
+    lathe('saucepan',[(0,0),(.11,0),(.135,.025),(.14,.11),(.125,.115),(.12,.025),(0,.02)],(.30,.923,0),'kit_frame',1,1,20)
+    rod('pan handle',(.42,1.0,0),(.62,1.0,0),.018,'kit_unit')
+    # Tapered extraction canopy, with open filters underneath.
+    verts=[point((x,y,z)) for y,w,d in [(1.71,.94,.37),(1.95,.42,.26)] for x,z in [(-w/2,-.05-d/2),(w/2,-.05-d/2),(w/2,-.05+d/2),(-w/2,-.05+d/2)]]
+    me=bpy.data.meshes.new('tapered extractor');me.from_pydata(verts,[],[(4,5,1,0),(5,6,2,1),(6,7,3,2),(7,4,0,3),(7,6,5,4),(0,1,2,3)]);me.update()
+    o=bpy.data.objects.new('tapered extractor',me);bpy.context.collection.objects.link(o);finish(o,'tapered extractor','kit_frame')
+    box('hood fascia',(.98,.07,.40),(0,1.68,-.05),'kit_frame')
+    for i in range(8):box('hood filter',(.065,.01,.27),(-.33+i*.095,1.635,-.05),'kit_unit',.002)
+    box('chimney',(.42,.60,.26),(0,2.20,-.10),'kit_frame',.015)
+
+
+BATCH2 = {f.__name__: f for f in (kit_chair,kit_desk,kit_bed,kit_kingbed,kit_washstand,kit_settle,kit_cupboard,kit_closestool,kit_counter,kit_wardrobe,kit_dresser,kit_worktop,kit_stove)}
+
 BUILDERS = {f.__name__: f for f in (meatcase,meatrail,serverrack,ripperchair,medpod,shelving,palletrack,forklift,keyrack,trolley,wcstall)}
 
+BUILDERS.update(BATCH2)
 
 def bake(samples):
     """Deterministic cosine hemisphere AO, evaluated against all opaque prop parts.
@@ -514,19 +784,19 @@ def main():
         if not args.no_render:
             # Match modern kit role colours in proofs (the JSON keeps semantic slots).
             if args.layout:
-                layout=json.loads(args.layout.read_text()); target=layout['loaded'][name]
+                layout=json.loads(args.layout.read_text()); target=layout['loaded'][name.removeprefix('kit_')]
                 pts=[o.matrix_world@v.co for o in OBJECTS for v in o.data.vertices]
                 lo=Vector(tuple(min(v[k] for v in pts) for k in range(3))); hi=Vector(tuple(max(v[k] for v in pts) for k in range(3)))
                 sz=hi-lo; dims=target['size']; target_center=point([(a+b)/2 for a,b in zip(target['min'],target['max'])])
                 transform=Matrix.Translation(target_center) @ Matrix.Diagonal((dims[0]/sz.x,dims[2]/sz.y,dims[1]/sz.z,1)) @ Matrix.Translation(-(lo+hi)/2)
                 for o in OBJECTS: o.matrix_world=transform @ o.matrix_world
             overrides={'serverrack':{'kit_body':0x16181e},'keyrack':{'kit_body':0xb08860},'forklift':{'kit_body':0xe8b820},'meatcase':{'kit_accent':0xb8c0c4}}
-            if args.layout: overrides[name]={slot:int(col,16) for slot,col in layout['variants'][name]['modern'].items() if slot in MATS}
+            if args.layout: overrides[name]={slot:int(col,16) for slot,col in layout['variants'][name.removeprefix('kit_')]['modern'].items() if slot in MATS}
             saved=[]
             for slot,col in overrides.get(name,{}).items():
                 nodes=material(slot).node_tree.nodes; node=nodes.get('texture_tint') or nodes.get('ao_tint'); index=2 if node.name=='texture_tint' else 1
                 saved.append((node,index,tuple(node.inputs[index].default_value))); node.inputs[index].default_value=(*rgb(col),1)
-            render(name,args.proof)
+            render(name.removeprefix('kit_'),args.proof)
             for node,index,col in saved: node.inputs[index].default_value=col
     statsfile=args.proof/'model-stats.json'
     previous=json.loads(statsfile.read_text()) if statsfile.exists() else {}; previous.update(stats); statsfile.write_text(json.dumps(previous,indent=2)+'\n')
@@ -534,7 +804,7 @@ def main():
         credits=args.proof/'CREDITS.md'
         lines=credits.read_text().splitlines() if credits.exists() else ['# Image credits','']
         for name in ([n+'-old' for n in args.only.split(',')] if args.legacy_only else stats):
-            line=f'- `{name}.png`: generated by script `prototypes/hd2d/blender/props_kits.py` using Blender and the existing HD-2D pixel textures.'
+            line=f'- `{name.removeprefix("kit_")}.png`: generated by script `prototypes/hd2d/blender/props_kits.py` using Blender and the existing HD-2D pixel textures.'
             if line not in lines: lines.append(line)
         credits.write_text('\n'.join(lines)+'\n')
 

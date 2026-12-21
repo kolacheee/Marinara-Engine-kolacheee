@@ -533,7 +533,8 @@ B.spikes = (g) => { const ir = plain(0x686778, { metal: .6, rough: .35 }); box(.
 // props modelled in Blender (legacy kit/props3d.py; prototypes/hd2d/blender/props_kits.py): bevelled meshes with baked per-vertex ambient occlusion, same pixel textures
 const GLB = {};
 export const GLB_NAMES = ['barrel', 'chest', 'tree_1', 'tree_2', 'tree_3', 'sarcophagus', 'crate_sacks', 'stool', 'cot', 'weapon_rack', 'candelabra', 'brazier', 'fireplace', 'wardrobe', 'shelf', 'column', 'altar', 'portcullis', 'pew', 'well', 'statue',
-  'meatcase', 'meatrail', 'serverrack', 'ripperchair', 'medpod', 'shelving', 'palletrack', 'forklift', 'keyrack', 'trolley', 'wcstall'];
+  'meatcase', 'meatrail', 'serverrack', 'ripperchair', 'medpod', 'shelving', 'palletrack', 'forklift', 'keyrack', 'trolley', 'wcstall',
+  'kit_chair', 'kit_desk', 'kit_bed', 'kit_kingbed', 'kit_washstand', 'kit_settle', 'kit_cupboard', 'kit_closestool', 'kit_counter', 'kit_wardrobe', 'kit_dresser', 'kit_worktop', 'kit_stove'];
 // The artifact viewer's sandbox refuses fetch() of data: URLs, so the embedded buffer is decoded here and the model is
 // handed to the loader as a binary .glb in memory: nothing but the .json file itself is fetched
 function toGLB(json) { const b64 = json.buffers[0].uri.split(',')[1], bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -553,6 +554,7 @@ function prepGLB(root) {
     const n = (o.material.name || '').split('.')[0], vc = !!o.geometry.attributes.color, key = n + vc;
     const ALIAS = { marble: [null, 0xcfc9bf], wood_dark: ['wood', 0x806050], wood_light: ['wood', 0xd8c0a8], linen: ['cloth_linen', 0xffffff], teal: ['cloth_teal', 0xffffff],
       sack: ['sack', 0xc8b49a], coal: [null, 0x3a1208], candle: [null, 0xeadfc6], steel: [null, 0x9a99a8], brass: [null, 0xdba133], soot: [null, 0x141010], red: ['cloth_red', 0xffffff], rope: [null, 0xa08860],
+      kit_timber: [null, 0xb08860], kit_fabric: ['cloth_linen', 0x4a6a8a], kit_seam: [null, 0x3c5874], kit_worktop: [null, 0x6a6058], kit_mirror: [null, 0xb8d8e8],
       kit_body: [null, 0xe8e8e4], kit_frame: [null, 0xc8ccd0], kit_unit: [null, 0x24262e], kit_pad: [null, 0x2a2c34],
       kit_accent: [null, 0xe8b820], kit_partition: [null, 0x8aa0a8], kit_goods0: [null, 0xc8b090], kit_goods1: [null, 0xe8e4dc], kit_goods2: [null, 0x9ab0c8],
       kit_blue: [null, 0x2a4a8a], kit_orange: [null, 0xe07a20], kit_fob: [null, 0x8a2a2a], kit_glass: [null, 0xcfe6ee],
