@@ -14294,7 +14294,17 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       return reply.status(409).send({ error: `Hand it in at ${town.name}.` });
     const money = await gameHomeMoney(app.db, chatId);
     const earned = money
-      ? Math.max(1, Math.round((await overworldDayFood(chatId, meta, world, money.everyday)) * job.rate))
+      ? Math.max(
+          1,
+          Math.round(
+            (await overworldDayFood(chatId, meta, world, money.everyday)) *
+              // the goods, and each member's keep out and back (food and light, a little over: loop panel r3)
+              (job.rate +
+                job.tripDays *
+                  1.5 *
+                  Math.max(1, Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 1)),
+          ),
+        )
       : 0;
     const said = money && earned ? worldHomeSaid(earned, money.family) : undefined;
     const book = await loadGameInventoryItemBook(app.db, { chatId }, "game-master");

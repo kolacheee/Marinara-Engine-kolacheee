@@ -414,6 +414,9 @@ export interface WorldJob {
   count: number;
   /** The pay, in the price of a day's food in that town (the server turns it into coins). */
   rate: number;
+  /** Days out and back to where the goods are found: the order pays each member's keep for them on top (loop panel
+   *  r3: herbs four cells out cost more in rations and lamp oil than the order paid). */
+  tripDays: number;
 }
 
 /** What an order pays per piece, in everyday prices, by the work of gathering it: a few pieces fill an hour, so
@@ -430,6 +433,7 @@ export function worldTownJobs(game: GameWorld, townId: string, day: number): Wor
   const kindOf = new Map(near.map((node) => [node.item, node.kind]));
   if (!items.length) return [];
   const n = Math.min(3, 1 + (town.rank ?? 0));
+  const perCell = worldRoamGrid(game).perCell;
   const townKey = [...townId].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
   const jobs: WorldJob[] = [];
   for (let i = 0; i < n; i++) {
@@ -437,12 +441,21 @@ export function worldTownJobs(game: GameWorld, townId: string, day: number): Wor
     const item = items[Math.floor(r * items.length)]!;
     if (jobs.some((job) => job.item === item)) continue;
     const count = 3 + Math.floor(worldGatherHash(game.seed, townKey, week, i, 5) * 5);
+    // out to the nearest place it is found and back over rough ground, and a quarter day more for each further node
+    // (a node gives a few pieces)
+    const nearest = Math.min(
+      ...near
+        .filter((node) => node.item === item)
+        .map((node) => Math.hypot(node.at.x - town.at.x, node.at.y - town.at.y)),
+    );
+    const tripDays = Math.round((2 * nearest * perCell * 1.3 + 0.25 * Math.max(0, Math.ceil(count / 2) - 1)) * 10) / 10;
     jobs.push({
       id: `${townId}:${week}:${i}`,
       town: townId,
       item,
       count,
       rate: Math.round(count * 0.6 * (JOB_KIND_PAY[kindOf.get(item)!] ?? 1) * 10) / 10, // in days of food (loop panel r2: orders paid ~15 times a shift)
+      tripDays,
     });
   }
   return jobs;

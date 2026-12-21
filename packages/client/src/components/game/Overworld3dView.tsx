@@ -161,9 +161,12 @@ export function Overworld3dView({
     };
     const up = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() !== "e") return;
+      const start = holdStart.current;
       holdStart.current = null;
       cancelAnimationFrame(raf);
       setHold(0);
+      // a slow frame must not eat a full hold: letting go after the whole time still gathers
+      if (start !== null && performance.now() - start >= GATHER_HOLD_MS && nearRef.current) void take(nearRef.current);
     };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
