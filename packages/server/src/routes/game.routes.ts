@@ -224,6 +224,7 @@ import {
 } from "../services/storage/chats.storage.js";
 import { createGameWorldSnapshotsStorage } from "../services/storage/game-world-snapshots.storage.js";
 import { loadGameWorld, saveGameWorldSnapshot } from "../services/game/game-world.service.js";
+import { createGamePlaces } from "../services/game/game-map.service.js";
 import {
   regionSpawnGame,
   regionWalkEncounterText,
@@ -12829,6 +12830,19 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     });
     if (!updated || !left) return notFound(reply, "Chat not found");
     return { left };
+  });
+
+  // POST /game/:chatId/map/stairs: the party takes the stairs or the link it stands on (Codex playtest 14: the
+  // route was lost in a merge, so "Go down" answered 404).
+  app.post<{ Params: { chatId: string } }>("/:chatId/map/stairs", async (req, reply) => {
+    const body = z.object({ map: z.string().min(1).max(80) }).parse(req.body);
+    return sendGameRouteResult(
+      req,
+      reply,
+      "game/map/stairs",
+      req.params.chatId,
+      createGamePlaces(app.db).takeDungeonStairs(req.params.chatId, body),
+    );
   });
 
   // POST /game/:chatId/map/enter: the party goes down into the place in town it stands at (a cave, a
