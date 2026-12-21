@@ -1025,7 +1025,8 @@ export class OpenAIProvider extends BaseLLMProvider {
   /**
    * POST a Chat Completions body and throw on an HTTP error. A strict chat template's rejection of consecutive
    * same-role messages is retried once with them merged, so endpoints that accept the original request never see a
-   * change; so is a gateway's refusal of the `tool` role, which gets the tool rounds retold as text.
+   * change; so is a gateway's refusal of the `tool` role, which gets the tool rounds retold as text, or its explicit
+   * requirement for a top-level system prompt.
    */
   private async postChatCompletions(
     url: string,
@@ -1051,6 +1052,40 @@ export class OpenAIProvider extends BaseLLMProvider {
     let response = await send();
     if (response.ok) return response;
     let errorText = await response.text();
+    // Some Chat Completions gateways pass messages straight to Anthropic. Only their explicit refusal opts in:
+    // ordinary OpenAI-compatible endpoints must keep system instructions in messages.
+    if (
+      response.status === 400 &&
+      /use the top-level ["']system["'] parameter for the initial system prompt/i.test(errorText) &&
+      Array.isArray(body.messages)
+    ) {
+      let count = 0;
+      let system = body.system;
+      for (const message of body.messages) {
+        if (message.role !== "system" && message.role !== "developer") break;
+        // Leave directive-only rows (content: [] with output_config) in place.
+        if (Array.isArray(message.content) && message.content.length === 0) break;
+        if (typeof message.content !== "string" && !Array.isArray(message.content)) break;
+        system = system == null ? message.content : joinWireContent(system, message.content);
+        count++;
+      }
+      if (count > 0) {
+        body.system = system;
+        body.messages = body.messages.slice(count);
+        logger.warn(
+          "[OpenAI] %s requires top-level system instructions; retrying once with leading instructions lifted",
+          this.chatCompletionsErrorLabel(),
+        );
+        logDebugOverride(
+          options.debugMode === true || isDebugAgentsEnabled(),
+          "[debug/openai] top-level system retry prompt:\n%s",
+          debugJson({ system: body.system, messages: body.messages }),
+        );
+        response = await send();
+        if (response.ok) return response;
+        errorText = await response.text();
+      }
+    }
     if (ROLE_ALTERNATION_ERROR.test(errorText) && Array.isArray(body.messages)) {
       const messages = alternateWireMessageRoles(body.messages);
       if (JSON.stringify(messages) !== JSON.stringify(body.messages)) {
