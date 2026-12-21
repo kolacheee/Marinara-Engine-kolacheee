@@ -7334,8 +7334,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     }
 
     const hydratedUpdates = await buildHydratedGameMeta(chatId, updates);
+    // The Journal may have changed or reset the GM voice during setup. Leave it to the queued chat metadata.
+    delete hydratedUpdates.gameGmVoice;
     args.beforeSave?.();
-    await createChatsStorage(app.db).updateMetadata(chatId, hydratedUpdates);
+    await createChatsStorage(app.db).patchMetadata(chatId, hydratedUpdates);
 
     return {
       setup: setupData,
@@ -7638,6 +7640,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       gameActiveState: "exploration",
       gameGmMode: setupConfig.gmMode,
       gameGmCharacterId: setupConfig.gmCharacterId || null,
+      gameGmVoice: setupConfig.gmVoice ?? null,
       gamePartyCharacterIds: setupConfig.partyCharacterIds,
       gamePartyChatId: null,
       gameMap: null,
