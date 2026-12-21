@@ -209,6 +209,40 @@ function rememberGatewayRefusedEffort(baseUrl: string, model: string) {
   rememberRefusal(refusedGatewayEfforts, refusedGatewayEffortKey(baseUrl, model), REFUSED_GATEWAY_EFFORT_MAX);
 }
 
+/** Explicitly refused top-level fields, scoped to the gateway/model and bounded like the other refusal stores. */
+const refusedGatewayFields = new Map<string, number>();
+const REFUSED_GATEWAY_FIELD_TTL_MS = 60 * 60 * 1000;
+const REFUSED_GATEWAY_FIELD_MAX = 256;
+const REQUIRED_GATEWAY_FIELDS = new Set(["model", "messages", "system"]);
+
+function gatewayFieldKey(baseUrl: string, model: string, field: string): string {
+  return `${baseUrl}\n${model}\n${field}`;
+}
+
+function refusedRequestField(errorText: string, body: Record<string, unknown>): string | undefined {
+  let detail = errorText;
+  try {
+    const parsed = JSON.parse(errorText);
+    const message = parsed?.error?.message ?? parsed?.message;
+    if (typeof message === "string") detail = message;
+  } catch {
+    // Compatible gateways also return plain-text errors.
+  }
+  // Match a whole top-level identifier, never a suffix of messages.0.seed or stream_options.include_usage.
+  const patterns = [
+    /(?:^|[\s"'`])([a-zA-Z_][a-zA-Z0-9_]*)["'`]?\s*:\s*Extra inputs are not permitted\b/i,
+    /\bUnrecognized request argument supplied\s*:\s*["'`]?([a-zA-Z_][a-zA-Z0-9_]*)["'`]?(?=\s|[,.](?:\s|$)|$)/i,
+    /\bunknown field\s*[:=]?\s*["'`]?([a-zA-Z_][a-zA-Z0-9_]*)["'`]?(?=\s|[,.](?:\s|$)|$)/i,
+  ];
+  for (const pattern of patterns) {
+    const field = pattern.exec(detail)?.[1];
+    if (field && !REQUIRED_GATEWAY_FIELDS.has(field) && Object.prototype.hasOwnProperty.call(body, field)) {
+      return field;
+    }
+  }
+  return undefined;
+}
+
 /**
  * The `tool` role is a Chat Completions invention: an endpoint that hands the request to Anthropic's Messages API
  * refuses one, and only a user or assistant turn can carry the results. LinkAPI words it `messages: Unexpected role
@@ -1041,7 +1075,20 @@ export class OpenAIProvider extends BaseLLMProvider {
       "[debug/openai] chat request messages:\n%s",
       debugJson(body.messages),
     );
-    const send = () =>
+    for (const field of Object.keys(body)) {
+      if (
+        !REQUIRED_GATEWAY_FIELDS.has(field) &&
+        recentlyRefused(
+          refusedGatewayFields,
+          gatewayFieldKey(this.baseUrl, options.model, field),
+          REFUSED_GATEWAY_FIELD_TTL_MS,
+        )
+      ) {
+        delete body[field];
+      }
+    }
+    let droppedField: string | undefined;
+    const sendOnce = () =>
       llmFetch(url, {
         method: "POST",
         headers: this.buildHeaders(),
@@ -1049,6 +1096,33 @@ export class OpenAIProvider extends BaseLLMProvider {
         bufferResponse: !stream,
         ...(options.signal ? { signal: options.signal } : {}),
       });
+    // Wrap every existing compatibility retry too: gateways may report field and message-shape errors in either order.
+    // Only one field-removal retry per request; remember it only after the resulting request succeeds.
+    const send = async () => {
+      let response = await sendOnce();
+      if (response.status === 400 && !droppedField) {
+        const field = refusedRequestField(await response.clone().text(), body);
+        if (field) {
+          droppedField = field;
+          delete body[field];
+          logger.warn(
+            "[OpenAI] %s refused request field %s for %s; retrying once without it",
+            this.chatCompletionsErrorLabel(),
+            field,
+            options.model,
+          );
+          response = await sendOnce();
+        }
+      }
+      if (response.ok && droppedField) {
+        rememberRefusal(
+          refusedGatewayFields,
+          gatewayFieldKey(this.baseUrl, options.model, droppedField),
+          REFUSED_GATEWAY_FIELD_MAX,
+        );
+      }
+      return response;
+    };
     let response = await send();
     if (response.ok) return response;
     let errorText = await response.text();
