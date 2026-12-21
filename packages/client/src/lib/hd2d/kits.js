@@ -6,6 +6,7 @@
 // scrap (a post-collapse squat built from salvage), eastern (a wuxia courtyard house).
 import * as THREE from 'three';
 import { worksC, worksE } from './kits-works.js';
+import { cloneGLB } from './models.js';
 
 /** Which kit a world furnishes its houses with, by its art family and its kit's id (null: the medieval interior). */
 export function interiorKitFor(family, kitId) {
@@ -441,6 +442,138 @@ export function makeKit(name, h) {
   const KH = { P, M, box, cyl, pl, tm, TEX, fab, met, wd, dk, white, black, glowM, scr, neon, lampAt, flame, build, fitTo, R, C, E };
   const set = name === 'eastern' ? { ...worksE(KH), ...E } : { ...worksC(name, KH), ...C };
   const build2 = {}; for (const [k, fn] of Object.entries(set)) build2[k] = fn || (() => null);
+  // Blender exports occupy [-.5,.5] in x/z and [0,1] in y. These bounds retain
+  // the old builders' wall offsets, long-axis turns and fixed-size trolley/forklift.
+  const propMaterials = {};
+  const propMaterial = (prop, source) => {
+    const slot = source.name, key = prop + ':' + slot;
+    if (propMaterials[key]) return propMaterials[key];
+    const m = source.clone(), cyb = name === 'cyber', space = name === 'space', scrap = name === 'scrap';
+    const goods = prop === 'trolley' ? [0x5a3a2a, 0x3a5a3a, 0x2a3a5a] : space ? [0xe8ecef, 0x8ab0d8, 0xd8dce2] : cyb ? [0x2a2c34, 0x3a3c48, 0x1e2026] : [0xc8b090, 0xe8e4dc, 0x9ab0c8];
+    const body = prop === 'serverrack' ? (space ? 0xd8dce2 : 0x16181e) : prop === 'keyrack' ? (cyb || space ? M.dark.color : M.wood.color) : space ? white.color : cyb ? M.dark.color : 0xe8e8e4;
+    const colors = {
+      kit_body: body, kit_frame: prop === 'keyrack' ? (cyb || space ? M.dark.color : M.wood.color) : prop === 'shelving' ? (space ? white.color : cyb ? M.dark.color : M.metal.color) : M.metal.color,
+      kit_unit: space && prop === 'serverrack' ? 0xb8bec8 : 0x24262e,
+      kit_white: prop === 'wcstall' && space ? 0xd8dce2 : prop === 'wcstall' && scrap ? 0x8a8478 : white.color,
+      kit_accent: prop === 'forklift' ? (cyb ? 0x3a3c48 : 0xe8b820) : cyb || space ? P.glow : 0xb8c0c4,
+      kit_partition: space ? 0xc8d0da : cyb ? 0x3a3e4a : scrap ? 0x7a6a52 : 0x8aa0a8,
+      kit_goods0: goods[0], kit_goods1: goods[1], kit_goods2: goods[2],
+      kit_blue: scrap ? 0x6a6a5a : 0x2a4a8a, kit_orange: scrap ? 0x8a5a2a : 0xe07a20,
+      kit_trim: cyb || space ? M.metal.color : 0xc8a040, kit_deck: cyb || space ? 0x3a3a48 : 0x8a2a2a,
+      kit_fob: cyb || space ? P.glow : 0x8a2a2a,
+      linen: prop === 'medpod' ? 0x9ab8d8 : 0xffffff, kit_meat: cyb || space ? 0xd85a6a : 0xa83a32, kit_pink: space && prop === 'serverrack' ? 0x40ff90 : 0xff3fb0,
+    };
+    if (householdProps.has(prop)) {
+      colors.kit_timber = prop === 'chair' ? (cyb ? P.fabric[0] : space ? white.color : scrap ? 0x5e5c58 : M.wood.color) : space ? white.color : cyb ? M.dark.color : M.wood.color;
+      colors.kit_body = prop === 'cupboard' ? (scrap ? 0xb8b0a0 : cyb ? 0x687080 : space ? white.color : 0xe8e8e4) : prop === 'desk' ? M.dark.color : cyb ? M.dark.color : scrap ? M.wood.color : white.color;
+      colors.kit_fabric = P.fabric[scrap ? 0 : 2];
+      colors.kit_seam = new THREE.Color(colors.kit_fabric).multiplyScalar(.82);
+      colors.kit_worktop = scrap ? M.wood.color : space ? 0x8a929c : cyb ? 0x56606e : prop === 'counter' ? 0x8a7a68 : 0x6a6058;
+      colors.kit_white = prop === 'closestool' && space ? 0xd8dce2 : prop === 'closestool' && scrap ? 0x8a8478 : white.color;
+      colors.kit_led = P.glow2 || P.glow;
+    }
+    if (batch3Props.has(prop)) {
+      colors.kit_timber = space ? white.color : cyb ? M.dark.color : M.wood.color;
+      colors.kit_fabric = P.fabric[space ? 0 : 2];
+      if (['forge', 'lathe', 'loom'].includes(prop)) colors.kit_body = space ? white.color : cyb ? 0x5e6272 : scrap ? 0x7a5a3a : 0x5e8272;
+      if (prop === 'privy') colors.kit_body = space ? white.color : cyb ? 0x3a3e4a : 0x3a6aa8;
+      if (prop === 'oven') colors.kit_body = space ? white.color : scrap ? 0x5a5048 : 0x9aa0a8;
+      if (prop === 'sideboard') colors.kit_timber = M.dark.color;
+      if (prop === 'shelf' && scrap) colors.kit_timber = M.metal.color;
+      colors.kit_led = cyb ? P.glow2 || P.glow : 0x9ad8ff;
+    }
+    if (colors[slot] !== undefined) m.color.set(colors[slot]);
+    // Preserve vertex AO and the mapped pixel textures; only this kit's clones change.
+    if (slot === 'kit_pink' || slot === 'kit_led') m.emissive.copy(m.color);
+    if ((slot === 'kit_fob' || slot === 'kit_meat') && (cyb || space)) { m.emissive.copy(m.color); m.emissiveIntensity = slot === 'kit_meat' ? .25 : .8; }
+    if (batch3Props.has(prop) && slot === 'kit_orange' && ['forge', 'oven'].includes(prop)) { m.emissive.set(0xff6a20); m.emissiveIntensity = prop === 'forge' ? 2.6 : 1.4; }
+    if (prop === 'sideboard' && slot === 'kit_screen' && P.screen) { m.map = m.emissiveMap = TEX.screen(P.screen); m.color.set(0xffffff); m.emissive.set(0xffffff); m.emissiveIntensity = 1.1; }
+    if (prop === 'stove' && slot === 'iron_dark' && (cyb || space)) { m.emissive.set(0xff4020); m.emissiveIntensity = 1.4; }
+    if (slot === 'kit_frame' || slot === 'kit_trim' || slot === 'steel' || slot === 'brass') { m.metalness = .2; m.roughness = .45; }
+    return (propMaterials[key] = m);
+  };
+  // Prefix avoids replacing the medieval wardrobe/bed vocabulary in models.js.
+  const householdProps = new Set(['chair', 'desk', 'bed', 'washstand', 'settle', 'cupboard', 'closestool', 'counter', 'wardrobe', 'dresser', 'worktop', 'stove']);
+  const batch3Props = new Set(['bathtub', 'shower', 'privy', 'capsule', 'bunk', 'forge', 'lathe', 'oven', 'sideboard', 'shelf', 'pew', 'loom']);
+  const propBounds = (left, right, bottom, top, rear, front) => [right - left, top - bottom, front - rear, (left + right) / 2, bottom, (rear + front) / 2];
+  const layouts = {
+    bathtub: (w, d) => { const L = Math.max(w, d) * .8, W = Math.min(w, d) * .6, extra = name === 'cyber' || name === 'space' ? .025 : 0; return [L + extra, .77, W, extra / 2, 0, 0, d >= w]; },
+    shower: (w, d) => propBounds(-w / 2, w / 2, 0, 2.01, Math.min(-.48 * d, -.5 * d + .048), Math.max(.48 * d, .5 * d - .02)),
+    privy: () => [.98, 2.10, 1, 0, 0, 0],
+    capsule: (w, d) => [.84 * w, 2.11, .94 * d + .11, 0, 0, .055],
+    bunk: (w, d) => [.86 * w, 1.7, .9 * d + .035, 0, 0, .0175],
+    forge: (w, d) => propBounds(-.4 * w, Math.max(.4 * w, .28 * w + .12 * Math.cos(Math.PI / 10)), 0, 2.85, Math.min(-.3 * d - .05, -.625 * d + .14, -.5 * d + .02), Math.max(.3 * d - .05, .02, -.05 + .2 * d + .02)),
+    lathe: (w) => [.9 * w, 1.32, .45, 0, 0, 0],
+    loom: (w, d) => [.86 * w + .12, 1.35, .7 * d + .17, 0, 0, .035],
+    oven: (w, d) => propBounds(-.4 * w, .4 * w, 0, 1.1, -.425 * d, .13 * d + .06),
+    sideboard: (w, d) => propBounds(-.45 * w, .45 * w, 0, .98, Math.min(-.4 * d, -.15 * d - .15), .1 * d),
+    shelf: (w, d) => [.84 * w + .04, 1.8, .4 * d, 0, 0, -.25 * d],
+    pew: (w, d) => propBounds(-.47 * w - .025, .47 * w + .025, 0, .99, Math.min(-.28 * d - .07, -.25 * d - .02), Math.max(.21 * d + .02, .25 * d - .02)),
+    chair: () => [.506, 1.06375, .48875, 0, -.00575, -.002875],
+    desk: (w, d) => propBounds(Math.min(-.43 * w, -.3 * w - .1 * Math.sin(Math.PI * .4)), Math.max(.43 * w, .25 * w + .18), 0, 1.15, -.4 * d, .2 * d),
+    bed: (w, d) => [.86 * w + .04, name === 'space' ? .925 : .83, .9 * d, 0, .07, 0],
+    washstand: () => [.56, 1.6, .42, 0, 0, -.05],
+    settle: (w, d) => { const rear = Math.max(.3 * d, .25 * d + .09); return [.92 * w, .85, rear + .3 * d, 0, 0, (.3 * d - rear) / 2]; },
+    cupboard: (w, d) => [.7 * w + (name === 'cyber' ? .02 : 0), 1.75, .62 * d + .05, 0, 0, -.12 * d + .025],
+    closestool: () => [.4, .8, .6, 0, 0, .02],
+    counter: (w, d) => propBounds(-.49 * w, Math.max(.49 * w, .3 * w + .18), 0, 1.11, -.32 * d, Math.max(.32 * d, .165)),
+    wardrobe: (w, d) => [.86 * w, 1.9, .6 * d + .035, 0, 0, -.15 * d + .0175],
+    dresser: (w, d) => propBounds(-.49 * w, .49 * w, 0, 2.05, Math.min(-.5 * d, -.2 * d - .155), Math.max(.1 * d, .08 * d + .02, -.2 * d + .12)),
+    worktop: (w, d) => propBounds(-.49 * w, Math.max(.49 * w, .25 * w + .18), 0, 1.14, Math.min(-.5 * d, -.18 * d - .15, -.4 * d - .015), Math.max(.14 * d, .12 * d + .015, -.18 * d + .15)),
+    stove: (w, d) => propBounds(Math.min(-.49 * w, -.2 * w - .212), .49 * w, 0, 2.5, Math.min(-.5 * d, -.2 * d - .192, -.33 * d - .1), Math.max(.1 * d, -.2 * d + .192, .08 * d + .01)),
+    meatcase: (w, d) => [.96 * w, Math.max(1.16, 1 + .01 * Math.cos(.5) + .245 * d * Math.sin(.5)), .7 * d, 0, 0, 0],
+    meatrail: (w, d) => [.9 * Math.max(w, d) + .06, 2.105, .18, 0, 0, 0, d > w],
+    serverrack: (w, d) => [w * (1 - .1 / Math.max(1, Math.round(w / .7))), 1.95, .5 * d + .017, 0, 0, -.25 * d + .0085],
+    ripperchair: (w, d) => { const L = Math.max(w, d) * .85; return [Math.max(1.06, .76 + .05 * Math.cos(.5) + .55 * Math.sin(.5)), 1.85 + .03 * Math.sin(Math.PI / 3), Math.max(L * .42 + .15, .35) + Math.max(L * .38 + L * .2 * Math.cos(.5) + .05 * Math.sin(.5), .35), 0, 0,
+      (Math.max(L * .42 + .15, .35) - Math.max(L * .38 + L * .2 * Math.cos(.5) + .05 * Math.sin(.5), .35)) / 2, w > d]; },
+    medpod: (w, d) => { const W = Math.min(w, d) * .7, L = Math.max(w, d) * .88; return [W * 1.02, .975, L + .075, 0, 0, -.0125, w > d]; },
+    shelving: (w, d) => [.88 * w + .04, P.neon || P.strips ? 1.935 : 1.9, .45 * d + (P.neon || P.strips ? .005 * d + .015 : 0), 0, 0, -.25 * d + (P.neon || P.strips ? (.005 * d + .015) / 2 : 0)],
+    palletrack: (w, d) => [.96 * Math.max(w, d) + .07, 2.6, .8 * Math.min(w, d) + .07, 0, 0, 0, d > w],
+    forklift: () => [.98, 1.9, 1.95, 0, 0, -.225],
+    keyrack: (w, d) => [.9 * w, .9, .12, 0, 1.05, -d / 2 + .12],
+    trolley: () => [.7, 1.64 + .02 * Math.sin(Math.PI / 3), .5, 0, 0, 0],
+    wcstall: (w, d) => { const rear = Math.min(-.48 * d, -d / 2 + .02), front = Math.max(.48 * d, d / 2 - .04 + .82 * w * Math.sin(.5) + .02 * Math.cos(.5)); return [Math.max(w, .4), 1.875, front - rear, 0, 0, (front + rear) / 2]; },
+  };
+  layouts.kingbed = layouts.greatbed = layouts.bed;
+  householdProps.add('kingbed'); householdProps.add('greatbed');
+  for (const [prop, layout] of Object.entries(layouts)) {
+    const fallback = build2[prop];
+    if (!fallback || (name === 'eastern' && (householdProps.has(prop) || batch3Props.has(prop)))) continue; // Eastern kit intentionally has its own prop vocabulary.
+    build2[prop] = (w, d, ...args) => {
+      // Salvage has different objects: pallet bed, paper desk, mirrorless basin,
+      // and live drum stove. Keep those deliberate silhouettes and fire metadata.
+      if (name === 'scrap' && ['bed', 'kingbed', 'greatbed', 'desk', 'washstand', 'stove'].includes(prop)) return fallback(w, d, ...args);
+      // Preserve distinct salvage objects and the station fabricator / gear racks.
+      if (batch3Props.has(prop) && ((name === 'scrap' && ['bathtub', 'privy', 'bunk', 'forge', 'sideboard'].includes(prop)) || (prop === 'forge' && name === 'space') || (prop === 'shelf' && (name === 'cyber' || name === 'space')))) return fallback(w, d, ...args);
+      const model = cloneGLB(prop === 'greatbed' ? 'kit_kingbed' : householdProps.has(prop) || batch3Props.has(prop) ? 'kit_' + prop : prop);
+      if (!model) return fallback(w, d, ...args);
+      const [width, height, depth, x, y, z, turn] = layout(w, d);
+      model.scale.set(width, height, depth); model.position.set(x, y, z);
+      model.traverse((o) => { if (o.isMesh) o.material = propMaterial(prop, o.material); });
+      const g = new THREE.Group(); g.name = prop; g.add(model);
+      if (turn) g.rotation.y = prop === 'bathtub' ? -Math.PI / 2 : Math.PI / 2;
+      // Keep setting-only luminous trim outside the shared geometry.
+      if (prop === 'meatcase') neon(g, w * .96 * .9, 0, .2, d * .35 + .01);
+      if (prop === 'shelving') neon(g, w * .86, 0, 1.92, -d * .02);
+      if (prop === 'desk') lampAt(g, -w * .3, 1.0, -d * .2);
+      if (['bed', 'kingbed', 'greatbed'].includes(prop)) neon(g, w * .86 * .9, 0, .12, d * .45 + .01);
+      if (['bed', 'kingbed', 'greatbed'].includes(prop) && name === 'space') box(w * .86 * .8, .03, .03, glowM(P.glow2), 0, .98, -d * .45 + .09, g).castShadow = false;
+      if (prop === 'cupboard') {
+        if (name === 'cyber') for (const sx of [-1, 1]) box(.02, 1.7, .02, glowM(P.glow), sx * w * .35, .875, d * .19, g).castShadow = false;
+        if (P.neon || P.strips) box(.16, .05, .01, glowM(P.glow2 || P.glow, 2), -w * .15, 1.5, d * .19 + .01, g).castShadow = false;
+      }
+      if (prop === 'stove') neon(g, w * .6, 0, 1.64, -d * .2 + .14, P.glow2 || P.glow);
+      if (prop === 'pew' && name === 'cyber') neon(g, w * .94, 0, .1, d * .2);
+      if (prop === 'bathtub') { const L = Math.max(w, d) * .8; if (P.neon || P.strips) box(.025, .03, Math.min(w, d) * .6, glowM(P.glow2 || P.glow, 2.2), L / 2 + .0125, .05, 0, g).castShadow = false; }
+      if (prop === 'forge') { flame(g, -w * .1, .95, -.05 + d * .2, .4); g.userData.fire = [0, 1, 0]; }
+      if (prop === 'counter') neon(g, w * .9, 0, .9, d * .28);
+      if (prop === 'dresser') neon(g, w * .9, 0, 1.43, -d * .2, P.glow2 || P.glow);
+      return g;
+    };
+    // Composite builders (table chairs, civic chair rows, trough, hearth) use C.
+    if (householdProps.has(prop) || batch3Props.has(prop)) C[prop] = build2[prop];
+  }
+
   if (false) { const t = ptex('cyberline', (px) => { px('#000000', 0, 0, 32, 32); px('#ff3ab0', 0, 26, 32, 1); px('#40e8ff', 0, 4, 32, 1); });   // a pink line low on the wall, a cyan one high
     const w0 = M.wall; w0.emissive = new THREE.Color(0xffffff); w0.emissiveMap = t; w0.emissiveIntensity = 1.4; }
   const MK = {};   // the small materials, made once

@@ -1,3 +1,5 @@
+import type { BoardPack } from "@marinara-engine/shared";
+
 export const BOARD3D_LIFT: number;
 export const BOARD3D_TILT: number;
 
@@ -30,6 +32,8 @@ export interface Board3dApi {
     width: number;
     height: number;
     environment?: string;
+    /** The already-resolved board pack; absent keeps the built-in 3D surfaces. */
+    boardPack?: BoardPack | null;
     cells: ReadonlyArray<Board3dCell>;
     /** Where the fight is: the dungeon set the party is in (the board takes its look and props), or a town. */
     place?: {

@@ -6,16 +6,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { DungeonMap } from "@marinara-engine/shared";
+import type { DungeonMap, TilePack } from "@marinara-engine/shared";
 import type { Dungeon3dApi } from "../../lib/dungeon3d/scene";
 
 export function Dungeon3dView({
   map,
+  tilePack,
   at,
   onApi,
   onPick,
 }: {
   map: DungeonMap;
+  tilePack?: TilePack | null;
   /** Where the party stands when the scene is built (moved later through the handle). */
   at: { x: number; y: number };
   onApi?: (api: Dungeon3dApi | null) => void;
@@ -41,6 +43,7 @@ export function Dungeon3dView({
           ((navigator as { deviceMemory?: number }).deviceMemory ?? 4) <= 2;
         api = await mountDungeon3d(host, {
           map,
+          tilePack,
           at: live.current.at,
           low: weak,
           // a little further out than the walk demo, the party above the narration panel
@@ -66,7 +69,7 @@ export function Dungeon3dView({
       live.current.onApi?.(null);
       api?.dispose();
     };
-  }, [map]);
+  }, [map, tilePack]);
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#07060a]" data-dungeon3d={state}>

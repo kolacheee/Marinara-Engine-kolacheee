@@ -14,6 +14,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { tex, M, plain, box, flame, preloadGLB, hd2dAsset } from '../hd2d/models.js';
+import { dungeonSurfaces } from './tilepack.js';
 import { SET_PROPS, owTex, owBase } from './props.js';
 
 const WH = 2.3, STUB = .42, EXIT = 5;
@@ -105,6 +106,8 @@ export async function mountDungeon3d(host, opts) {
   const G = (x, y) => inside(x, y) ? map.ground[I(x, y)] : 'rock', P = (x, y) => inside(x, y) ? map.props[I(x, y)] : -1;
   const open = (x, y) => G(x, y) === 'floor' || G(x, y) === 'liquid', solid = (x, y) => !open(x, y);
   const disposers = [];
+  const surfaces = await dungeonSurfaces(opts.tilePack, map);
+  if (surfaces) disposers.push(() => surfaces.dispose());
 
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(1); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -151,7 +154,7 @@ export async function mountDungeon3d(host, opts) {
       // patchy tone, darker into corners: no tiled sameness across a big cave
       const c = []; for (let k = 0; k < 4; k++) { const px = g.attributes.position.getX(k), pz = g.attributes.position.getZ(k); const v = (.78 + vnoise(px / 3, pz / 3) * .3) * (wet ? .45 : 1); c.push(v, v, v); } cols.push(...c);
       g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); }
-    if (fl.length) { const ft = look.floor(); const m = new THREE.Mesh(mergeGeometries(fl), new THREE.MeshStandardMaterial({ map: ft, color: look.floorTint, vertexColors: true, roughness: look.station ? .55 : .92, metalness: look.station ? .3 : 0 })); m.receiveShadow = true; scene.add(m); }
+    if (fl.length) { const ft = look.floor(); const m = new THREE.Mesh(mergeGeometries(fl), new THREE.MeshStandardMaterial({ map: ft, color: look.floorTint, vertexColors: true, roughness: look.station ? .55 : .92, metalness: look.station ? .3 : 0 })); surfaces?.apply(m.material, 'floor'); m.receiveShadow = true; scene.add(m); }
     // liquid: one sheet over the map whose shape comes from a soft, noisy mask of the liquid cells, so pools and channels
     // have ragged shores instead of square edges; a wider, fainter mask darkens the wet ground round them
     if (lq.length) {
@@ -167,6 +170,7 @@ export async function mountDungeon3d(host, opts) {
         ? new THREE.MeshStandardMaterial({ map: lt, emissiveMap: (() => { const e = owTex('space/lava_e').clone(); e.repeat.set(MW / 2, MH / 2); e.needsUpdate = true; return e; })(), emissive: new THREE.Color(0xff7a20), emissiveIntensity: 1.6, roughness: .8 })
         : new THREE.MeshStandardMaterial({ map: lt, color: look.liquid, roughness: .1, metalness: .2, opacity: .9, ...(look.liquidGlow ? { emissive: new THREE.Color(look.liquid), emissiveIntensity: (look.station ? .4 : .45) * look.liquidGlow } : {}) });
       Object.assign(lm, { transparent: true, alphaMap: mk(12, .3, .5, .5), depthWrite: false });
+      surfaces?.apply(lm, 'liquid', look.lava ? 1.6 : (look.station ? .4 : .45) * (look.liquidGlow || 0));
       look.liquidMesh = sheet(lm, .014);
       if (look.liquidGlow) { const seen = new Set(); for (let y = 0; y < MH; y += 3) for (let x = 0; x < MW; x += 3) { let hit = null; for (let dy = 0; dy < 3 && !hit; dy++) for (let dx = 0; dx < 3 && !hit; dx++) if (G(x + dx, y + dy) === 'liquid') hit = [x + dx, y + dy];
         if (hit && !seen.has(I(...hit))) { seen.add(I(...hit)); addLight(hit[0] + .5, .5, hit[1] + .5, 1.6 * look.liquidGlow, 4, look.liquid, 1); } } }
@@ -213,6 +217,7 @@ export async function mountDungeon3d(host, opts) {
     const colors = new Float32Array(pos.count * 3); geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     const rockMat = triplanar(new THREE.MeshStandardMaterial({ map: look.wall(), color: look.wallTint, vertexColors: true, roughness: .95, flatShading: true,
       ...(look.wallE ? { emissiveMap: look.wallE(), emissive: new THREE.Color(0xff6a20), emissiveIntensity: 1.1 } : {}) }), look.wallScale || .5);
+    surfaces?.apply(rockMat, 'wall');
     const rockMesh = new THREE.Mesh(geo, rockMat);
     rockMesh.castShadow = rockMesh.receiveShadow = true; scene.add(rockMesh);
     const cellRow = (k) => Math.floor(Math.floor(k / GW) / S) - PAD, cellCol = (k) => Math.floor((k % GW) / S) - PAD;
@@ -239,11 +244,13 @@ export async function mountDungeon3d(host, opts) {
     const wm = (h) => { const t = tw.clone(); t.repeat.set(look.station ? 1 : .5, (look.station ? h : h / 2)); t.needsUpdate = true; return new THREE.MeshStandardMaterial({ map: t, color: look.wallTint, roughness: look.station ? .55 : .9, metalness: look.station ? .35 : 0 }); };
     const capT = tex('m/wallcap').clone(); capT.repeat.set(.5, .5); capT.needsUpdate = true;
     const capMat = new THREE.MeshStandardMaterial({ map: capT, color: look.cap, roughness: 1 });
-    const mk = (h) => { const m = wm(h), im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, h, 1), [m, m, capMat, capMat, m, m], Math.max(1, walls.length)); im.castShadow = im.receiveShadow = true; scene.add(im); return im; };
+    surfaces?.apply(capMat, 'wall');
+    const mk = (h) => { const m = wm(h); surfaces?.apply(m, 'wall'); const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, h, 1), [m, m, capMat, capMat, m, m], Math.max(1, walls.length)); im.castShadow = im.receiveShadow = true; scene.add(im); return im; };
     const tall = mk(WH), stub = mk(STUB);
     { const c = new THREE.Color(); walls.forEach(([x, y], i) => { const h = hash(x, y, 1), h2 = hash(x, y, 2), v = .8 + h * .2; c.setRGB(v * (1 - h2 * .05), v, v * (1 + (h2 - .5) * .06)); tall.setColorAt(i, c); stub.setColorAt(i, c); }); }
     // the dark mass of rock round the dungeon: full height behind (north), stub height in front, so the frame never shows void
     { const fm = new THREE.MeshStandardMaterial({ map: capT, color: look.cap, roughness: 1 }), F = 40;
+      surfaces?.apply(fm, 'wall');
       const slab = (x0, z0, x1, z1, h) => { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); const m = new THREE.Mesh(g, fm); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, h, (z0 + z1) / 2); scene.add(m); };
       const hi = [], lo = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (!solid(x, y) || walls.some(([a, b]) => a === x && b === y)) continue; let hides = false; for (let k = 1; k <= 3 && !hides; k++) if (open(x, y - k) || open(x - 1, y - k) || open(x + 1, y - k)) hides = true; (hides ? lo : hi).push([x, y]); }
       for (const [list, h] of [[hi, WH], [lo, STUB]]) { if (!list.length) continue; const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); const im = new THREE.InstancedMesh(g, fm, list.length); list.forEach(([x, y], i) => { dummy.position.set(x + .5, h, y + .5); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); }); scene.add(im); }

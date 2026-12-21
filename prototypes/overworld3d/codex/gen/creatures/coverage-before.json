@@ -1,0 +1,1661 @@
+{
+  "high_fantasy": [
+    {
+      "family": "gnawer",
+      "missing": [
+        "Burrow Rat",
+        "Tunnel Gnawer",
+        "Ossuary Gnawer"
+      ]
+    },
+    {
+      "family": "hound",
+      "missing": [
+        "Ditch Cur",
+        "Moor Hound",
+        "Ashmane Hound",
+        "Hearthless Sire"
+      ]
+    },
+    {
+      "family": "tusker",
+      "missing": [
+        "Bristleback",
+        "Thornhide Boar",
+        "Ironbristle",
+        "Oldtusk the Unfelled"
+      ]
+    },
+    {
+      "family": "great-beast",
+      "missing": [
+        "Barrow Bear",
+        "Cragback",
+        "Stonepelt Elder"
+      ]
+    },
+    {
+      "family": "raptor",
+      "missing": [
+        "Crag Kite",
+        "Stormwing",
+        "Thundercrest"
+      ]
+    },
+    {
+      "family": "stinger",
+      "missing": [
+        "Mire Tick",
+        "Bloodwasp",
+        "Queen-Guard Wasp"
+      ]
+    },
+    {
+      "family": "serpent",
+      "missing": [
+        "Fen Adder",
+        "Mire Python",
+        "Old Coil of the Marsh"
+      ]
+    },
+    {
+      "family": "stalker",
+      "missing": [
+        "Moonsick Woodsman",
+        "Full-Moon Brute",
+        "Pack Sire of the Long Night"
+      ]
+    },
+    {
+      "family": "gel",
+      "missing": [
+        "Mire Gel",
+        "Bile Gel",
+        "Quickglass Gel"
+      ]
+    },
+    {
+      "family": "thornling",
+      "missing": [
+        "Brambleling",
+        "Hedgewarden",
+        "Old Thornwood"
+      ]
+    },
+    {
+      "family": "bones",
+      "missing": [
+        "Barrow Bones",
+        "Grave Legionary",
+        "Ossuary Knight"
+      ]
+    },
+    {
+      "family": "gorger",
+      "missing": [
+        "Ditch Ghoul",
+        "Crypt Gorger",
+        "Mound Glutton"
+      ]
+    },
+    {
+      "family": "shade",
+      "missing": [
+        "Marsh Light",
+        "Weeping Shade",
+        "Bell-Tolled Wraith"
+      ]
+    },
+    {
+      "family": "grave-duelist",
+      "missing": [
+        "Oathbroken Squire",
+        "Grave Sentinel",
+        "Barrow King's Champion"
+      ]
+    },
+    {
+      "family": "cinder-spirit",
+      "missing": [
+        "Ember Mote",
+        "Blaze Spirit",
+        "Pyre Colossus"
+      ]
+    },
+    {
+      "family": "rime-spirit",
+      "missing": [
+        "Rime Mote",
+        "Hoarfrost Spirit",
+        "Glacier Colossus"
+      ]
+    },
+    {
+      "family": "storm-spirit",
+      "missing": [
+        "Spark Mote",
+        "Thunder Spirit",
+        "Tempest Colossus"
+      ]
+    },
+    {
+      "family": "grove-spirit",
+      "missing": [
+        "Sapling Mote",
+        "Briarheart Spirit",
+        "Elderbough Colossus"
+      ]
+    },
+    {
+      "family": "clay-spirit",
+      "missing": [
+        "Pebble Mote",
+        "Bedrock Spirit",
+        "Mountain's Heart"
+      ]
+    },
+    {
+      "family": "tide-spirit",
+      "missing": [
+        "Dew Mote",
+        "Undertow Spirit",
+        "Tidewrack Colossus"
+      ]
+    },
+    {
+      "family": "edge-spirit",
+      "missing": [
+        "Filing Mote",
+        "Swordsong Spirit",
+        "Anvil Colossus"
+      ]
+    },
+    {
+      "family": "gale-spirit",
+      "missing": [
+        "Breeze Mote",
+        "Galeborn Spirit",
+        "Skyrend Colossus"
+      ]
+    },
+    {
+      "family": "fiend",
+      "missing": [
+        "Ash Imp",
+        "Brimstone Fiend",
+        "Sulfur Duke"
+      ]
+    },
+    {
+      "family": "drake",
+      "missing": [
+        "Hatchling Drake",
+        "Crag Drake",
+        "Sky-Tyrant Drake"
+      ]
+    },
+    {
+      "family": "lout",
+      "missing": [
+        "Hill Lout",
+        "Boulder-Thrower",
+        "Peak Colossus"
+      ]
+    },
+    {
+      "family": "night-courtier",
+      "missing": [
+        "Pale Thrall",
+        "Blood Courtier",
+        "Count of the Long Night"
+      ]
+    },
+    {
+      "family": "cutpurse",
+      "missing": [
+        "Footpad",
+        "Roadknife",
+        "Shadow of the Pass"
+      ]
+    },
+    {
+      "family": "sellsword",
+      "missing": [
+        "Hired Blade",
+        "Red-Debt Mercenary",
+        "Warband Chief"
+      ]
+    },
+    {
+      "family": "shieldbearer",
+      "missing": [
+        "Town Watch",
+        "Shieldsworn",
+        "Gate Captain"
+      ]
+    },
+    {
+      "family": "shooter",
+      "missing": [
+        "Poacher",
+        "Longbowman",
+        "Crow's-Eye Archer"
+      ]
+    },
+    {
+      "family": "adept",
+      "missing": [
+        "Hedge Mage",
+        "Storm Adept",
+        "Tower Magister"
+      ]
+    },
+    {
+      "family": "cultist",
+      "missing": [
+        "Hooded Acolyte",
+        "Rot Preacher",
+        "Choir Hierarch"
+      ]
+    },
+    {
+      "family": "field-medic",
+      "missing": [
+        "Camp Healer",
+        "War Priest",
+        "Mercy Abbess"
+      ]
+    },
+    {
+      "family": "captain",
+      "missing": [
+        "Banner Bearer",
+        "War Drummer",
+        "Field Marshal of the March"
+      ]
+    },
+    {
+      "family": "warder",
+      "missing": [
+        "Clay Warder",
+        "Bronze Warder",
+        "Runeforged Colossus"
+      ]
+    },
+    {
+      "family": "glimmerling",
+      "missing": [
+        "Quicksilver Bead",
+        "Quicksilver Puddle",
+        "Quicksilver Pool"
+      ]
+    },
+    {
+      "family": "hoardling",
+      "missing": [
+        "Gilt Gloop",
+        "Gilded Ooze",
+        "Crown-Gold Ooze"
+      ]
+    }
+  ],
+  "wuxia_xianxia": [
+    {
+      "family": "gnawer",
+      "missing": [
+        "Granary Rat",
+        "Tomb Gnawer",
+        "Thousand-Tooth Rat"
+      ]
+    },
+    {
+      "family": "hound",
+      "missing": [
+        "Hill Jackal",
+        "Grave-Mound Wolf",
+        "Moon-Howling Wolf",
+        "Heavenly Dog"
+      ]
+    },
+    {
+      "family": "tusker",
+      "missing": [
+        "Mountain Boar",
+        "Stone-Tusk Boar",
+        "Hundred-Year Boar",
+        "Mountain-Splitting Boar"
+      ]
+    },
+    {
+      "family": "great-beast",
+      "missing": [
+        "Black Ridge Bear",
+        "Iron-Palm Ape",
+        "White Ape of the Peaks"
+      ]
+    },
+    {
+      "family": "raptor",
+      "missing": [
+        "Red Kite",
+        "Bladefeather Crane",
+        "Sunfall Crane"
+      ]
+    },
+    {
+      "family": "stinger",
+      "missing": [
+        "Jade Centipede",
+        "Hundred-Leg",
+        "Golden Centipede"
+      ]
+    },
+    {
+      "family": "serpent",
+      "missing": [
+        "Bamboo Viper",
+        "White Silk Snake",
+        "Thousand-Year Python"
+      ]
+    },
+    {
+      "family": "gel",
+      "missing": [
+        "Paddy Leech",
+        "Blood Leech",
+        "Corpse Leech"
+      ]
+    },
+    {
+      "family": "thornling",
+      "missing": [
+        "Spirit Herb Sprite",
+        "Vine Demon",
+        "Thousand-Year Ginseng"
+      ]
+    },
+    {
+      "family": "bones",
+      "missing": [
+        "Stiff Corpse",
+        "Iron Corpse",
+        "Bronze Armour Corpse"
+      ]
+    },
+    {
+      "family": "gorger",
+      "missing": [
+        "Corpse-Eating Ghoul",
+        "Flesh-Hungry Ghost",
+        "Bone-Gnawing Fiend"
+      ]
+    },
+    {
+      "family": "shade",
+      "missing": [
+        "Hungry Ghost",
+        "Vengeful Bride",
+        "Ghost General"
+      ]
+    },
+    {
+      "family": "grave-duelist",
+      "missing": [
+        "Lingering Blade",
+        "Grave Duelist",
+        "Unburied Master"
+      ]
+    },
+    {
+      "family": "cinder-spirit",
+      "missing": [
+        "Foxfire Wisp",
+        "Fire Crow Spirit",
+        "Samadhi Flame"
+      ]
+    },
+    {
+      "family": "rime-spirit",
+      "missing": [
+        "Snow Maiden Wisp",
+        "Frost Lotus Spirit",
+        "Ninth-Winter Spirit"
+      ]
+    },
+    {
+      "family": "storm-spirit",
+      "missing": [
+        "Thunder Sprite",
+        "Lightning Tribulation Spirit",
+        "Ninefold Tribulation"
+      ]
+    },
+    {
+      "family": "grove-spirit",
+      "missing": [
+        "Bamboo Wisp",
+        "Thousand-Root Spirit",
+        "Spring-Emperor Grove"
+      ]
+    },
+    {
+      "family": "clay-spirit",
+      "missing": [
+        "Clay Sprite",
+        "Yellow Loess Spirit",
+        "Five-Peaks Ancestor"
+      ]
+    },
+    {
+      "family": "tide-spirit",
+      "missing": [
+        "Spring Sprite",
+        "Black River Spirit",
+        "Four-Seas Sovereign"
+      ]
+    },
+    {
+      "family": "edge-spirit",
+      "missing": [
+        "Bronze Bell Sprite",
+        "Thousand-Edge Spirit",
+        "White Gold Sovereign"
+      ]
+    },
+    {
+      "family": "gale-spirit",
+      "missing": [
+        "Willow-Wind Sprite",
+        "Nine-Gale Spirit",
+        "Heaven-Sweeping Wind"
+      ]
+    },
+    {
+      "family": "fiend",
+      "missing": [
+        "Fox Spirit",
+        "Silver Fox Spirit",
+        "Ninefold Fox"
+      ]
+    },
+    {
+      "family": "drake",
+      "missing": [
+        "River Serpent",
+        "Flood Jiao",
+        "Storm Dragon of the Nine Rivers"
+      ]
+    },
+    {
+      "family": "lout",
+      "missing": [
+        "Bronze-Skin Brute",
+        "Mountain Yaksha",
+        "Heaven-Shaking Yaksha"
+      ]
+    },
+    {
+      "family": "cutpurse",
+      "missing": [
+        "Mountain Bandit",
+        "Black Wind Robber",
+        "Masked Night-Thief"
+      ]
+    },
+    {
+      "family": "sellsword",
+      "missing": [
+        "Wandering Swordsman",
+        "Blood Saber",
+        "Saber Tyrant"
+      ]
+    },
+    {
+      "family": "shieldbearer",
+      "missing": [
+        "Escort Agency Guard",
+        "Iron Shirt Monk",
+        "Golden Bell Abbot"
+      ]
+    },
+    {
+      "family": "shooter",
+      "missing": [
+        "Crossbow Bandit",
+        "Flying Dagger Thrower",
+        "Hundred-Step Archer"
+      ]
+    },
+    {
+      "family": "adept",
+      "missing": [
+        "Talisman Adept",
+        "Thunder Seal Master",
+        "Cloud-Riding Elder"
+      ]
+    },
+    {
+      "family": "cultist",
+      "missing": [
+        "Demonic Sect Disciple",
+        "Blood Sect Elder",
+        "Sect Patriarch"
+      ]
+    },
+    {
+      "family": "field-medic",
+      "missing": [
+        "Herbalist Disciple",
+        "Sect Physician",
+        "Divine Physician"
+      ]
+    },
+    {
+      "family": "captain",
+      "missing": [
+        "Sect Herald",
+        "Gong Master",
+        "Alliance Leader"
+      ]
+    },
+    {
+      "family": "brawler",
+      "missing": [
+        "Outer Disciple",
+        "Inner Disciple",
+        "Sect Elder"
+      ]
+    },
+    {
+      "family": "warder",
+      "missing": [
+        "Wooden Sparring Man",
+        "Bronze Arhat",
+        "Jade Guardian Lion"
+      ]
+    },
+    {
+      "family": "glimmerling",
+      "missing": [
+        "Qi-Pearl Hopper",
+        "Qi-Pearl Leaper",
+        "Thousand-Year Qi Pearl"
+      ]
+    },
+    {
+      "family": "hoardling",
+      "missing": [
+        "Copper-Cash Toad",
+        "Silver-Ingot Toad",
+        "Golden Toad of Fortune"
+      ]
+    }
+  ],
+  "modern_day": [
+    {
+      "family": "gnawer",
+      "missing": [
+        "Alley Rat"
+      ]
+    },
+    {
+      "family": "hound",
+      "missing": [
+        "Stray Dog",
+        "Guard Dog",
+        "Fighting Dog",
+        "Police K-9"
+      ]
+    },
+    {
+      "family": "tusker",
+      "missing": [
+        "Wild Boar"
+      ]
+    },
+    {
+      "family": "great-beast",
+      "missing": []
+    },
+    {
+      "family": "raptor",
+      "missing": [
+        "Angry Goose",
+        "Territorial Swan"
+      ]
+    },
+    {
+      "family": "stinger",
+      "missing": [
+        "Hornet Swarm"
+      ]
+    },
+    {
+      "family": "cutpurse",
+      "missing": [
+        "Pickpocket",
+        "Mugger",
+        "Cat Burglar",
+        "Master Thief"
+      ]
+    },
+    {
+      "family": "sellsword",
+      "missing": [
+        "Brawler",
+        "Street Fighter",
+        "Underground Champion",
+        "Cage Legend"
+      ]
+    },
+    {
+      "family": "shieldbearer",
+      "missing": [
+        "Security Guard",
+        "Riot Officer",
+        "Tactical Officer",
+        "Response Team Lead"
+      ]
+    },
+    {
+      "family": "field-medic",
+      "missing": [
+        "First Aider",
+        "Paramedic",
+        "Trauma Surgeon"
+      ]
+    },
+    {
+      "family": "captain",
+      "missing": [
+        "Crew Boss",
+        "Syndicate Lieutenant",
+        "Syndicate Head"
+      ]
+    },
+    {
+      "family": "brawler",
+      "missing": [
+        "Dojo Rival",
+        "Tournament Champion",
+        "Grandmaster",
+        "Living Legend"
+      ]
+    },
+    {
+      "family": "drone",
+      "missing": [
+        "Backyard Buzzer",
+        "Watchlist Drone"
+      ]
+    },
+    {
+      "family": "glimmerling",
+      "missing": [
+        "Sterling Squirrel",
+        "Sterling Hare",
+        "Sterling Stag"
+      ]
+    },
+    {
+      "family": "hoardling",
+      "missing": [
+        "Coin-Hoarding Magpie",
+        "Jackpot Magpie",
+        "Kingpin's Magpie"
+      ]
+    }
+  ],
+  "modern_supernatural": [
+    {
+      "family": "gnawer",
+      "missing": [
+        "Witch's Rat",
+        "Charnel Rat",
+        "Swarmmother's Brood"
+      ]
+    },
+    {
+      "family": "hound",
+      "missing": [
+        "Black-Eyed Stray",
+        "Moonstruck Hound",
+        "Gloaming Hound",
+        "Hound of the Last Gate"
+      ]
+    },
+    {
+      "family": "tusker",
+      "missing": [
+        "Barrow Boar",
+        "Corpse-Fed Boar",
+        "Moonhide Boar"
+      ]
+    },
+    {
+      "family": "raptor",
+      "missing": [
+        "Omen Crow",
+        "Pallbearer Crow",
+        "Storm-Rook"
+      ]
+    },
+    {
+      "family": "stinger",
+      "missing": [
+        "Cellar Weaver",
+        "Shroud Spider",
+        "Mourning Weaver"
+      ]
+    },
+    {
+      "family": "stalker",
+      "missing": [
+        "Moonsick Stray",
+        "Half-Turned",
+        "Night Alpha"
+      ]
+    },
+    {
+      "family": "gel",
+      "missing": [
+        "Ectoplasm Pool",
+        "Hungry Residue",
+        "Weeping Residue"
+      ]
+    },
+    {
+      "family": "thornling",
+      "missing": [
+        "Gallows Vine",
+        "Graveyard Briar",
+        "Hanging Tree"
+      ]
+    },
+    {
+      "family": "bones",
+      "missing": [
+        "Gravewalker",
+        "Charnel Walker",
+        "Mausoleum Knight"
+      ]
+    },
+    {
+      "family": "gorger",
+      "missing": [
+        "Carrion Thing",
+        "Morgue Eater",
+        "Vault Gorger"
+      ]
+    },
+    {
+      "family": "shade",
+      "missing": [
+        "Cold Spot",
+        "Echo Shade",
+        "Drowned Bride"
+      ]
+    },
+    {
+      "family": "grave-duelist",
+      "missing": [
+        "Restless Duelist",
+        "Gallows Knight",
+        "Midnight Cavalier"
+      ]
+    },
+    {
+      "family": "cinder-spirit",
+      "missing": [
+        "Hearth Sprite",
+        "Arson Spirit",
+        "Bonfire Saint"
+      ]
+    },
+    {
+      "family": "rime-spirit",
+      "missing": [
+        "Window Frost",
+        "Grave-Chill Spirit",
+        "Winter's Widow"
+      ]
+    },
+    {
+      "family": "grove-spirit",
+      "missing": [
+        "Ivy Haunt",
+        "Overgrowth Spirit",
+        "Greenwood Matron"
+      ]
+    },
+    {
+      "family": "clay-spirit",
+      "missing": [
+        "Cellar Clod",
+        "Foundation Spirit",
+        "Fault-Line Saint"
+      ]
+    },
+    {
+      "family": "tide-spirit",
+      "missing": [
+        "Storm-Drain Wisp",
+        "Drowned Spirit",
+        "Flood Widow"
+      ]
+    },
+    {
+      "family": "gale-spirit",
+      "missing": [
+        "Draught Haunt",
+        "Rooftop Gale",
+        "Hurricane Widow"
+      ]
+    },
+    {
+      "family": "fiend",
+      "missing": [
+        "Contract Imp",
+        "Bargain Fiend",
+        "Crossroads Duke"
+      ]
+    },
+    {
+      "family": "lout",
+      "missing": [
+        "Under-Bridge Lout",
+        "Tunnel Brute",
+        "Hill Sleeper"
+      ]
+    },
+    {
+      "family": "night-courtier",
+      "missing": [
+        "Thrall",
+        "Night Courtier",
+        "Elder of the Court"
+      ]
+    },
+    {
+      "family": "cutpurse",
+      "missing": [
+        "Purse-Snatcher",
+        "Fence's Knife"
+      ]
+    },
+    {
+      "family": "sellsword",
+      "missing": [
+        "Hired Muscle",
+        "Order Enforcer",
+        "Order Executioner"
+      ]
+    },
+    {
+      "family": "shieldbearer",
+      "missing": [
+        "Night Watchman",
+        "Order Warden",
+        "Order Bastion"
+      ]
+    },
+    {
+      "family": "shooter",
+      "missing": [
+        "Hunter Initiate",
+        "Silver Shooter",
+        "Order Marksman"
+      ]
+    },
+    {
+      "family": "adept",
+      "missing": [
+        "Coven Initiate",
+        "Coven Witch",
+        "Coven Matriarch"
+      ]
+    },
+    {
+      "family": "cultist",
+      "missing": [
+        "Cult Initiate",
+        "Grave Hierophant",
+        "Night Court Hierarch"
+      ]
+    },
+    {
+      "family": "field-medic",
+      "missing": [
+        "Hedge Healer",
+        "Order Chaplain"
+      ]
+    },
+    {
+      "family": "brawler",
+      "missing": [
+        "Hunter Brawler",
+        "Silver-Knuckle Hunter"
+      ]
+    },
+    {
+      "family": "glimmerling",
+      "missing": [
+        "Remembering Light",
+        "Lore Moth",
+        "Moth of Old Secrets"
+      ]
+    },
+    {
+      "family": "hoardling",
+      "missing": [
+        "Wishing-Well Sprite",
+        "Wishing-Well Warden",
+        "Wishing-Well Sovereign"
+      ]
+    }
+  ],
+  "the_1920s": [
+    {
+      "family": "gnawer",
+      "missing": [
+        "Dock Rat",
+        "Cellar Swarm"
+      ]
+    },
+    {
+      "family": "hound",
+      "missing": [
+        "Junkyard Dog",
+        "Rail Yard Hound"
+      ]
+    },
+    {
+      "family": "cutpurse",
+      "missing": [
+        "Pickpocket",
+        "Stick-up Man",
+        "Second-Story Ghost"
+      ]
+    },
+    {
+      "family": "sellsword",
+      "missing": [
+        "Bruiser",
+        "Enforcer",
+        "Made Man"
+      ]
+    },
+    {
+      "family": "shieldbearer",
+      "missing": [
+        "Beat Cop",
+        "Dry Agent",
+        "Bureau Captain"
+      ]
+    },
+    {
+      "family": "shooter",
+      "missing": [
+        "Gunsel",
+        "Drum-Gun Man",
+        "Rooftop Rifleman"
+      ]
+    },
+    {
+      "family": "field-medic",
+      "missing": [
+        "Back-Alley Doc",
+        "Mob Doctor"
+      ]
+    },
+    {
+      "family": "captain",
+      "missing": [
+        "Mob Lieutenant",
+        "Underboss",
+        "Boss of the Ward"
+      ]
+    },
+    {
+      "family": "brawler",
+      "missing": [
+        "Prize Fighter",
+        "Ring Champion"
+      ]
+    },
+    {
+      "family": "glimmerling",
+      "missing": [
+        "Tip-Off Kid",
+        "Wire Man's Runner",
+        "Ledger Runner"
+      ]
+    },
+    {
+      "family": "hoardling",
+      "missing": [
+        "Bagman",
+        "Payroll Courier",
+        "Bank Messenger"
+      ]
+    }
+  ],
+  "cyberpunk": [
+    {
+      "family": "gnawer",
+      "missing": [
+        "Vent Rat",
+        "Wire Gnawer",
+        "Glitch Swarm"
+      ]
+    },
+    {
+      "family": "hound",
+      "missing": [
+        "Gutter Mutt",
+        "Chromejaw",
+        "Leashless Hunter"
+      ]
+    },
+    {
+      "family": "gel",
+      "missing": [
+        "Biowaste Sludge",
+        "Nanite Sludge",
+        "Grey Bloom"
+      ]
+    },
+    {
+      "family": "storm-spirit",
+      "missing": [
+        "Live Wire",
+        "Grid Ghost",
+        "Blackout Storm"
+      ]
+    },
+    {
+      "family": "edge-spirit",
+      "missing": [
+        "Chrome Gremlin",
+        "Razorwire Ghost",
+        "Foundry Saint"
+      ]
+    },
+    {
+      "family": "cutpurse",
+      "missing": [
+        "Ripcord Kid",
+        "Chopshop Cutter",
+        "Ghost Fixer"
+      ]
+    },
+    {
+      "family": "sellsword",
+      "missing": [
+        "Chrome Brawler",
+        "Razor Enforcer",
+        "Corporate Executioner"
+      ]
+    },
+    {
+      "family": "shieldbearer",
+      "missing": [
+        "Corp Security",
+        "Riot Trooper",
+        "Tower Guard Captain"
+      ]
+    },
+    {
+      "family": "shooter",
+      "missing": [
+        "Gang Shooter",
+        "Optic-Wired Gunner",
+        "Rooftop Ghost"
+      ]
+    },
+    {
+      "family": "adept",
+      "missing": [
+        "Script Kid",
+        "Wire Burner",
+        "Daemon Weaver"
+      ]
+    },
+    {
+      "family": "cultist",
+      "missing": [
+        "Chrome Cultist",
+        "Firmware Preacher",
+        "Uplink Prophet"
+      ]
+    },
+    {
+      "family": "field-medic",
+      "missing": [
+        "Street Medic",
+        "Chop Clinic Surgeon",
+        "Black-Clinic Chief"
+      ]
+    },
+    {
+      "family": "captain",
+      "missing": [
+        "Gang Lieutenant",
+        "Crew Boss",
+        "Kingpin"
+      ]
+    },
+    {
+      "family": "brawler",
+      "missing": [
+        "Pit Boxer",
+        "Wired Fighter",
+        "Reflex Champion"
+      ]
+    },
+    {
+      "family": "warder",
+      "missing": [
+        "Lobby Bulkbot",
+        "Riot Mech",
+        "Tower Sentinel"
+      ]
+    },
+    {
+      "family": "drone",
+      "missing": [
+        "Gnatcam",
+        "Hornet-Kite",
+        "Halo Overseer"
+      ]
+    },
+    {
+      "family": "turret",
+      "missing": [
+        "Doorframe Gun",
+        "Tollgate Turret",
+        "Citadel Gunwall"
+      ]
+    },
+    {
+      "family": "glimmerling",
+      "missing": [
+        "Data Mite",
+        "Cache Leech",
+        "Zero-Day Ghost"
+      ]
+    },
+    {
+      "family": "hoardling",
+      "missing": [
+        "Cred-Chip Courier",
+        "Black-Card Courier",
+        "Vault Key Courier"
+      ]
+    }
+  ],
+  "space_opera": [
+    {
+      "family": "gnawer",
+      "missing": [
+        "Hull Mite",
+        "Cargo Gnawer",
+        "Bulkhead Swarm"
+      ]
+    },
+    {
+      "family": "hound",
+      "missing": [
+        "Scrub Lurcher",
+        "Dune Lurcher",
+        "Void Lurcher",
+        "Lurcher Alpha"
+      ]
+    },
+    {
+      "family": "tusker",
+      "missing": [
+        "Dust Grazer",
+        "Ridge Tusker",
+        "Hullbreaker Tusker",
+        "Herd Sovereign"
+      ]
+    },
+    {
+      "family": "great-beast",
+      "missing": [
+        "Bramble Ox",
+        "Ridge Hulk",
+        "Mountain-Back"
+      ]
+    },
+    {
+      "family": "raptor",
+      "missing": [
+        "Skimmer",
+        "Vane Glider",
+        "Stormskimmer"
+      ]
+    },
+    {
+      "family": "stinger",
+      "missing": [
+        "Chitin Picker",
+        "Hive Lancer",
+        "Hive Matron"
+      ]
+    },
+    {
+      "family": "serpent",
+      "missing": [
+        "Sump Eel",
+        "Lash Coil",
+        "Deep Coil"
+      ]
+    },
+    {
+      "family": "stalker",
+      "missing": [
+        "Vent Larva",
+        "Hullshadow",
+        "Brood Apex"
+      ]
+    },
+    {
+      "family": "gel",
+      "missing": [
+        "Hull Slick",
+        "Reactor Gel",
+        "Brood Gel"
+      ]
+    },
+    {
+      "family": "thornling",
+      "missing": [
+        "Snap Pod",
+        "Lure Bloom",
+        "Jungle Maw"
+      ]
+    },
+    {
+      "family": "shade",
+      "missing": [
+        "Static Ghost",
+        "Hull Echo",
+        "Derelict Choir"
+      ]
+    },
+    {
+      "family": "storm-spirit",
+      "missing": [
+        "Plasma Mote",
+        "Ion Spirit",
+        "Corona Colossus"
+      ]
+    },
+    {
+      "family": "gale-spirit",
+      "missing": [
+        "Vent Mote",
+        "Decompression Spirit",
+        "Solar Wind Colossus"
+      ]
+    },
+    {
+      "family": "lout",
+      "missing": [
+        "Heavyworlder",
+        "Gravity Brute",
+        "Titan-Born"
+      ]
+    },
+    {
+      "family": "cutpurse",
+      "missing": [
+        "Dock Thief",
+        "Corsair Cutter",
+        "Void Corsair"
+      ]
+    },
+    {
+      "family": "sellsword",
+      "missing": [
+        "Hired Gun",
+        "Boarding Cutter",
+        "Warlord's Champion"
+      ]
+    },
+    {
+      "family": "shieldbearer",
+      "missing": [
+        "Patrol Trooper",
+        "Line Marine",
+        "Bulwark Sergeant"
+      ]
+    },
+    {
+      "family": "shooter",
+      "missing": [
+        "Blaster Trooper",
+        "Rail Gunner",
+        "Ghost Sniper"
+      ]
+    },
+    {
+      "family": "adept",
+      "missing": [
+        "Psi Cadet",
+        "Void Adept",
+        "Rift Magister"
+      ]
+    },
+    {
+      "family": "cultist",
+      "missing": [
+        "Void Cultist",
+        "Null Preacher",
+        "Starless Hierarch"
+      ]
+    },
+    {
+      "family": "field-medic",
+      "missing": [
+        "Corpsman",
+        "Combat Medic",
+        "Fleet Surgeon"
+      ]
+    },
+    {
+      "family": "captain",
+      "missing": [
+        "Squad Leader",
+        "Deck Officer",
+        "Fleet Captain"
+      ]
+    },
+    {
+      "family": "warder",
+      "missing": [
+        "Service Frame",
+        "War Frame",
+        "Siege Walker"
+      ]
+    },
+    {
+      "family": "drone",
+      "missing": [
+        "Picket Mote",
+        "Cutter Drone",
+        "Lattice Node"
+      ]
+    },
+    {
+      "family": "turret",
+      "missing": [
+        "Hull Popgun",
+        "Rail Picket",
+        "Lance Battery"
+      ]
+    },
+    {
+      "family": "glimmerling",
+      "missing": [
+        "Prism Mite",
+        "Prism Skitter",
+        "Prism Seraph"
+      ]
+    },
+    {
+      "family": "hoardling",
+      "missing": [
+        "Ore Tick",
+        "Platinum Tick",
+        "Iridium Tick"
+      ]
+    }
+  ],
+  "post_apocalyptic": [
+    {
+      "family": "gnawer",
+      "missing": [
+        "Ruin Rat",
+        "Ash Gnawer",
+        "Tunnel Brood"
+      ]
+    },
+    {
+      "family": "hound",
+      "missing": [
+        "Feral Dog",
+        "Ashland Hound",
+        "Scorchfang",
+        "Pack-Mother"
+      ]
+    },
+    {
+      "family": "tusker",
+      "missing": [
+        "Scrap Boar",
+        "Gutter Tusk",
+        "Furnace Hog",
+        "Iron-Hide Patriarch"
+      ]
+    },
+    {
+      "family": "great-beast",
+      "missing": [
+        "Rubble Bear",
+        "Ashback",
+        "Cinder Hulk"
+      ]
+    },
+    {
+      "family": "raptor",
+      "missing": [
+        "Carrion Buzzard",
+        "Ash Vulture",
+        "Firestorm Vulture"
+      ]
+    },
+    {
+      "family": "stinger",
+      "missing": [
+        "Glass Roach",
+        "Ash Scuttler",
+        "Hive Warden"
+      ]
+    },
+    {
+      "family": "serpent",
+      "missing": [
+        "Dust Viper",
+        "Sand Coil",
+        "Dune Swallower"
+      ]
+    },
+    {
+      "family": "stalker",
+      "missing": [
+        "Tunnel Lurker",
+        "Pale Stalker",
+        "Deep Hunter"
+      ]
+    },
+    {
+      "family": "gel",
+      "missing": [
+        "Tar Crawler",
+        "Sump Sludge",
+        "Toxic Bloom"
+      ]
+    },
+    {
+      "family": "thornling",
+      "missing": [
+        "Rot Cap",
+        "Spore Shambler",
+        "Bloom Mother"
+      ]
+    },
+    {
+      "family": "cinder-spirit",
+      "missing": [
+        "Burn Wisp",
+        "Firestorm Spirit",
+        "Ground Zero Flame"
+      ]
+    },
+    {
+      "family": "grove-spirit",
+      "missing": [
+        "Creeper Wisp",
+        "Reclaimer Bloom",
+        "Overgrown City"
+      ]
+    },
+    {
+      "family": "clay-spirit",
+      "missing": [
+        "Dust Wisp",
+        "Rubble Spirit",
+        "Crater Colossus"
+      ]
+    },
+    {
+      "family": "tide-spirit",
+      "missing": [
+        "Runoff Wisp",
+        "Floodwater Spirit",
+        "Drowned Coast"
+      ]
+    },
+    {
+      "family": "edge-spirit",
+      "missing": [
+        "Rust Wisp",
+        "Scrapstorm Spirit",
+        "Junkyard Colossus"
+      ]
+    },
+    {
+      "family": "drake",
+      "missing": [
+        "Scorch Lizard",
+        "Kiln Lizard",
+        "Crater Wyrm"
+      ]
+    },
+    {
+      "family": "lout",
+      "missing": [
+        "Lumbering Mutant",
+        "Ruin Brute",
+        "Ruin Colossus"
+      ]
+    },
+    {
+      "family": "cutpurse",
+      "missing": [
+        "Scavenger",
+        "Highway Raider",
+        "Dust Marauder"
+      ]
+    },
+    {
+      "family": "sellsword",
+      "missing": [
+        "Pit Fighter",
+        "Arena Butcher",
+        "Warlord"
+      ]
+    },
+    {
+      "family": "shieldbearer",
+      "missing": [
+        "Hold Guard",
+        "Wall Keeper",
+        "Gate Captain of the Hold"
+      ]
+    },
+    {
+      "family": "shooter",
+      "missing": [
+        "Junk Shooter",
+        "Watchtower Rifle",
+        "Longshot Hermit"
+      ]
+    },
+    {
+      "family": "adept",
+      "missing": [
+        "Spark Tinker",
+        "Arc Welder",
+        "Lightning Priest"
+      ]
+    },
+    {
+      "family": "cultist",
+      "missing": [
+        "Ash Cultist",
+        "Cinder Preacher",
+        "Last-Fire Prophet"
+      ]
+    },
+    {
+      "family": "field-medic",
+      "missing": [
+        "Patch-Up",
+        "Hold Doctor",
+        "Old Mother of the Hold"
+      ]
+    },
+    {
+      "family": "captain",
+      "missing": [
+        "Raider Herald",
+        "Road Boss",
+        "Warlord's Voice"
+      ]
+    },
+    {
+      "family": "warder",
+      "missing": [
+        "Scrap Golem",
+        "Old-World Sentry",
+        "War Machine Relic"
+      ]
+    },
+    {
+      "family": "drone",
+      "missing": [
+        "Junk Rotor",
+        "Old-War Drone",
+        "Sky-Warden Relic"
+      ]
+    },
+    {
+      "family": "turret",
+      "missing": [
+        "Scrap Turret",
+        "Bunker Gun",
+        "Fortress Battery"
+      ]
+    },
+    {
+      "family": "glimmerling",
+      "missing": [
+        "Glow Grub",
+        "Glow Hopper",
+        "Glow Matriarch"
+      ]
+    },
+    {
+      "family": "hoardling",
+      "missing": [
+        "Scrap-Gold Beetle",
+        "Brass Beetle",
+        "Reactor-Gold Beetle"
+      ]
+    }
+  ]
+}

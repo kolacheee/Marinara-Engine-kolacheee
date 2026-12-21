@@ -8,7 +8,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildWorldMap, C, PAD } from './worldmap.js';
-import { loadGround, buildTerrain } from './terrain.js';
+import { loadGround, loadPackGround, buildTerrain } from './terrain.js';
 import { heightTexture, buildWater } from './water.js';
 import { ASSETS } from './mats.js';
 import * as SP from './space.js';
@@ -55,13 +55,15 @@ export async function mountOverworld3d(host, opts) {
   const SPACE = SP.isSpace(data) ? await SP.build(W, { scene }) : null;   // a star map: its own floor and models (space.js)
   const extras = [];
   let water = { tick() {}, group: null };
+  let packGround = null;
   if (SPACE) { scene.add(SPACE.group); extras.push(SPACE); log('space'); }
   else {
     SET.prepare(W); URB.prepare(W); PROPS.prepare(W); log('plan'); await breathe();
     const G = await loadGround(ASSETS.base);
+    G.pack = packGround = await loadPackGround(opts.tilePack, P.season);
     const terrain = buildTerrain(W, G, { season: P.season, family: W.data.family, night: P.night }); scene.add(terrain.group); log('terrain');
     const hTex = heightTexture(W);
-    water = buildWater(W, hTex, { ice: false, winter: P.season === 3 }); scene.add(water.group); if (opts.water === false) water.group.visible = false;
+    water = buildWater(W, hTex, { ice: false, winter: P.season === 3, pack: G.pack }); scene.add(water.group); if (opts.water === false) water.group.visible = false;
     // models (settlements, streets, trees, props); one that fails leaves the rest standing
     for (const [name, M] of [['settlements', SET], ['urban', URB], ['trees', TREES], ['props', PROPS]]) {
       try { const r = await M.build(W, { season: P.season, night: P.night, G, scene }); if (r?.group) scene.add(r.group); if (r) extras.push(r); log(name); await breathe(); }
@@ -295,6 +297,7 @@ export async function mountOverworld3d(host, opts) {
       el.removeEventListener('keydown', onKeyDown); el.removeEventListener('keyup', onKeyUp); el.removeEventListener('blur', onBlur);
       el.removeEventListener('pointerdown', onDown); el.removeEventListener('pointerup', onUp); el.removeEventListener('pointercancel', onUp); el.removeEventListener('pointermove', onMove);
       el.removeEventListener('wheel', onWheel);
+      packGround?.dispose();
       overlay.dispose?.();
       scene.traverse((o) => { o.geometry?.dispose?.(); const m = o.material; for (const x of Array.isArray(m) ? m : m ? [m] : []) { for (const k in x) if (x[k]?.isTexture) x[k].dispose(); x.dispose(); } });
       composer?.dispose(); renderer.dispose(); renderer.forceContextLoss(); el.remove();

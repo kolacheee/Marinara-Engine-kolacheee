@@ -1500,6 +1500,7 @@ export function TacticalCombatUI({
           width={gridW}
           height={gridH}
           environment={activeEnvironment}
+          boardPack={boardArt.board}
           cells={cells3d}
           weather={liveState.weather}
           onFailed={() => setFailed3d(true)}

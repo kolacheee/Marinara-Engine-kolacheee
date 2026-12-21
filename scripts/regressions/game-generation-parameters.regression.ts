@@ -126,6 +126,9 @@ console.info("Game generation parameter precedence regression passed");
 assert.doesNotThrow(() => assertCompleteGameJson('{"summary":"Finished"}', "stop"));
 assert.throws(() => assertCompleteGameJson('{"summary":"Cut off', "length"), /max output tokens/);
 assert.throws(() => assertCompleteGameJson('{"summary":"Cut off', "stop"), /max output tokens/);
+// A reply that said it was done and closes its JSON, with brackets mismatched earlier, is malformed, not cut off.
+assert.doesNotThrow(() => assertCompleteGameJson('{"a":[{"b":1}}],"c":{"d":2}}}', "stop"));
+assert.throws(() => assertCompleteGameJson('{"a":[{"b":1}}],"c":{"d":2}}}', "length"), /max output tokens/);
 assert.doesNotThrow(
   () => assertCompleteGameJson("not json", "stop"),
   "complete malformed output keeps the JSON repair path",

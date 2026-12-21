@@ -18,6 +18,7 @@ import { owTex, owBase, lump, SET_PROPS, SET_BOARD_PROPS } from '../dungeon3d/pr
 import { dungeonLook } from '../dungeon3d/scene.js';
 import { interiorKitFor, makeKit } from '../hd2d/kits.js';
 import { pavingTex } from './paving.js';
+import { boardPackCell } from '@marinara-engine/shared';
 
 /** How high one level of raised ground stands, in cells (the board's squares are lifted the same). */
 export const BOARD3D_LIFT = .7;   // (the owner 12-21: steps 75% taller, with cliff faces, so height reads from the board's camera)
@@ -143,7 +144,7 @@ const hash = (x, y, k = 0) => { const v = Math.sin(x * 127.1 + y * 311.7 + k * 7
 /**
  * Mount the backdrop on `host` (a box filling the board's room). Returns { layout(l), update(b), dispose() }.
  * layout: { roomW, roomH, perspective, cx, cy, size (px per cell), tilt } (cx, cy = the board's middle in the room).
- * update: { width, height, environment, cells: [{ x, y, terrain, height, solid, outside }] }.
+ * update: { width, height, environment, boardPack? (resolved BoardPack), cells: [{ x, y, terrain, height, solid, outside }] }.
  */
 export async function mountBoard3d(host, opts = {}) {
   globalThis.HD2D_ASSETS = globalThis.HD2D_ASSETS || '/hd2d/assets/';
@@ -161,6 +162,12 @@ export async function mountBoard3d(host, opts = {}) {
   // a cool fill from the far side against the warm key: the HD-2D two-tone light, so no board is lit in one hue
   const fill = new THREE.DirectionalLight(0x7890e0, .8); root.add(fill); root.add(fill.target);
   let built = null, lastB = null, L = null, disposed = false, air = null, rain = null, storm = false;
+  // Decoded sheets belong to this mounted view, keyed by the pack object (ids/versions can be reused).
+  const packImages = new WeakMap();
+  const packImage = (pack, sheet) => { if (!packImages.has(pack)) packImages.set(pack, new Map()); const images = packImages.get(pack);
+    if (!images.has(sheet.id)) images.set(sheet.id, new Promise((ok) => { const im = new Image();
+      im.onload = () => ok(im.width === sheet.width && im.height === sheet.height ? im : null); im.onerror = () => ok(null); im.src = sheet.png; }));
+    return images.get(sheet.id); };
   // the HD-2D finish: bloom on what glows, a tilt-shift blur away from the board's band, a vignette and a colour grade
   // (off on low-end devices, which draw the scene plainly)
   const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
@@ -184,7 +191,7 @@ export async function mountBoard3d(host, opts = {}) {
   const build3d = (b) => {
     // the last board's meshes go with their geometry (materials stay: many are shared with the model caches, and freeing
     // those would recompile their programs on every update)
-    if (built) { root.remove(built); built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); }
+    if (built) { root.remove(built); built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); built.userData.packMats?.forEach((m) => m.dispose()); }
     const D = b.place?.dungeonSet ? dungeonLook(b.place.dungeonSet) : null;
     const town = !D && (b.place?.town || b.environment === 'city');
     const kitName = b.place?.kit ?? interiorKitFor(b.place?.family, b.place?.kitId), townKit = town && TOWN_GROUND[kitName] ? kitName : null;
@@ -214,8 +221,8 @@ export async function mountBoard3d(host, opts = {}) {
     const mat = (t, o = {}) => { const m = new THREE.MeshStandardMaterial({ map: t, roughness: .92, ...o }); return m; };
     // tops: one quad per cell at its height, UVs in board space so the texture runs on across cells; each corner
     // shaded by what stands round it: darker at the foot of a step up (ambient occlusion), a touch brighter on a lip
-    // raised ground outdoors has cliff faces of its own (the owner 12-21: taller steps with cliffs)
-    const cliffs = !look.indoor && !D && !RM && !town, cliffRock = [], cliffEarth = [];
+    // raised ground outdoors and in caves has whole cliff faces, from the setting's lip down to its rocky foot
+    const cliffs = !RM && !town && (D ? D.cave : !look.indoor || b.environment === 'cave'), cliffRock = [];
     const tops = {}, sides = [], UO = RM || paving || townKit === 'space' ? [W / 2, H / 2] : [0, 0];   // (a room's tiles, a street's stones and deck plates start at the board's corner, so each lies on a square)
     const quad = (x0, y0, x1, y1, z, span = 4, shade) => { const q = new THREE.PlaneGeometry(x1 - x0, y1 - y0); q.translate((x0 + x1) / 2, (y0 + y1) / 2, z);
       const uv = q.attributes.uv, p = q.attributes.position; for (let k = 0; k < uv.count; k++) uv.setXY(k, (p.getX(k) + UO[0]) / span, (p.getY(k) + UO[1]) / span);
@@ -225,12 +232,9 @@ export async function mountBoard3d(host, opts = {}) {
     const side = (x0, y0, x1, y1, zTop, zBot, nx, ny) => { if (zTop <= zBot + 1e-3) return; const len = Math.hypot(x1 - x0, y1 - y0), q = new THREE.PlaneGeometry(len, zTop - zBot);
       q.rotateX(Math.PI / 2); q.rotateZ(Math.atan2(ny, nx) + Math.PI / 2); q.translate((x0 + x1) / 2, (y0 + y1) / 2, (zTop + zBot) / 2);
       const uv = q.attributes.uv, p = q.attributes.position, col = new Float32Array(p.count * 3);
-      for (let k = 0; k < uv.count; k++) { uv.setXY(k, uv.getX(k) * len / 4, uv.getY(k) * (zTop - zBot) / 4); const v = p.getZ(k) > (zTop + zBot) / 2 ? 1.15 : .72; col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v; }
-      q.setAttribute('color', new THREE.BufferAttribute(col, 3)); (cliffs ? cliffRock : sides).push(q);
-      // a cliff outdoors: a band of earth (snow, sand) under the lip, then bare rock in strata down to the foot
-      if (cliffs && b.environment !== 'cave') { const band = Math.min(.16, (zTop - zBot) * .4), e = new THREE.PlaneGeometry(len, band); e.rotateX(Math.PI / 2); e.rotateZ(Math.atan2(ny, nx) + Math.PI / 2); e.translate((x0 + x1) / 2 + nx * .003, (y0 + y1) / 2 + ny * .003, zTop - band / 2);
-        const eu = e.attributes.uv; for (let k = 0; k < eu.count; k++) eu.setXY(k, eu.getX(k) * len / 2, eu.getY(k) * band / 2); cliffEarth.push(e);
-        for (let k = 0; k < p.count; k++) { const t = (p.getZ(k) - zBot) / (zTop - zBot), v = .85 + t * .4; col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v; } } };
+      // cliffs: 64 texels per square across, the whole image vertically (V=1 at the lip), even on a multi-level drop
+      for (let k = 0; k < uv.count; k++) { uv.setXY(k, uv.getX(k) * len / (cliffs ? 1 : 4), uv.getY(k) * (cliffs ? 1 : (zTop - zBot) / 4)); const v = p.getZ(k) > (zTop + zBot) / 2 ? (cliffs ? 1 : 1.15) : (cliffs ? .85 : .72); col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v; }
+      q.setAttribute('color', new THREE.BufferAttribute(col, 3)); (cliffs ? cliffRock : sides).push(q); };
     const BASE = -.35, edgeZ = (n) => !n || n.outside ? 0 : top(n);
     // a corner of a cell is in shadow when a neighbour sharing it stands higher, and on a lip when one stands lower
     const cornerShade = (c, z) => (x, y) => { const sx = x > cx(c.x) ? 1 : -1, sy = y > cy(c.y) ? -1 : 1; let up = 0, down = 0;
@@ -253,6 +257,28 @@ export async function mountBoard3d(host, opts = {}) {
     const TOP = { ground: mat(look.ground(), { color: tint, vertexColors: true }), ruin: ownFloor ? mat(look.ground(), { color: new THREE.Color(tint).multiplyScalar(.84), vertexColors: true }) : mat(look.ruin(), { vertexColors: true, ...(D ? { color: new THREE.Color(D.floorTint).multiplyScalar(.85) } : {}) }),
       rocky: mat(look.ground(), { color: 0xb8b0a8, vertexColors: true }), bed: mat(look.ground(), { color: 0x7a6a5a, vertexColors: true }) };
     for (const [k, list] of Object.entries(tops)) { const m = new THREE.Mesh(mergeGeometries(list), TOP[k]); m.receiveShadow = true; g.add(m); }
+    // A pack's bt_<terrain> is a top-down cell, laid on its ground (water on the pool's surface).
+    // Keep the built-in face underneath: missing/failed sheets and clear pixels still draw as before.
+    // Wall faces, cliffs and standing props have no face-texture slots in a board pack.
+    if (b.boardPack) { const pack = b.boardPack, sheets = new Map();
+      b.cells.forEach((c, i) => { if (c.outside) return; const source = b.src.cells[i];
+        const slice = boardPackCell(pack, 'bt_' + c.terrain, source.x, source.y); if (!slice) return;
+        if (!sheets.has(slice.sheet.id)) sheets.set(slice.sheet.id, { sheet: slice.sheet, cells: [] });
+        sheets.get(slice.sheet.id).cells.push({ c, slice }); });
+      for (const { sheet, cells } of sheets.values()) packImage(pack, sheet).then((im) => {
+        if (!im || disposed || built !== g) return;   // a changed board never receives the old pack's late image
+        const t = new THREE.Texture(im); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+        (g.userData.ownTex ||= []).push(t);
+        const list = cells.map(({ c, slice }) => { const z = c.terrain === 'water' ? -.15 : top(c), x0 = c.x - W / 2, y0 = H / 2 - c.y - 1;
+          const q = quad(x0, y0, x0 + 1, y0 + 1, z + .003, 1, cornerShade(c, z)), uv = q.attributes.uv, p = q.attributes.position;
+          for (let k = 0; k < uv.count; k++) { let u = p.getX(k) - x0, v = p.getY(k) - y0;
+            for (let turn = 0; turn < (((b.turn | 0) % 4) + 4) % 4; turn++) [u, v] = [1 - v, u];
+            uv.setXY(k, (slice.x + u * slice.w) / sheet.width, 1 - (slice.y + (1 - v) * slice.h) / sheet.height); }
+          return q; });
+        const m = mat(t, { vertexColors: true, transparent: true, alphaTest: .01 }), mesh = new THREE.Mesh(mergeGeometries(list), m);
+        list.forEach((q) => q.dispose()); (g.userData.packMats ||= []).push(m); mesh.name = 'board-pack:' + sheet.id; mesh.receiveShadow = true; g.add(mesh);
+      });
+    }
     { const seam = [], drop = [], rim = [], Z = .006, seen = new Set();
       for (const c of b.cells) { if (c.outside) continue; const z = top(c), x0 = c.x - W / 2, y1 = H / 2 - c.y;
         for (const [dx, dy, ax, ay, bx, by] of [[1, 0, 1, 0, 1, -1], [0, 1, 0, -1, 1, -1], [-1, 0, 0, 0, 0, -1], [0, -1, 0, 0, 1, 0]]) {
@@ -275,10 +301,8 @@ export async function mountBoard3d(host, opts = {}) {
         if (white) strokes(rim, .045, 0, 0x1e3a66, .4); else if (sandy) strokes(rim, .04, 0, 0x5a3414, .38); else strokes(rim, .03, 0, 0xfff2dc, look.dark || D?.dark ? .24 : .32); } }   // (on snow, ice and white deck a lit lip is lost: there the edge is a dark blue line)
     if (sides.length) { const m = new THREE.Mesh(mergeGeometries(sides), mat(look.side(), { color: new THREE.Color(look.sideTint || 0xece0d4).multiplyScalar(look.indoor || D ? (look.dark || D?.dark ? .7 : .88) : .74), vertexColors: true,   // faces darker than tops, so a step reads as height
  emissive: 0x2a2620 })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
-    if (cliffRock.length) { if (!cliffEarth.length) cliffEarth.push(new THREE.PlaneGeometry(0, 0)); const rt = (look.rock || look.side)(), m = new THREE.Mesh(mergeGeometries(cliffRock), mat(rt, { color: new THREE.Color(look.snow ? 0x9a9ea8 : look.rockTint || 0x9c968c).multiplyScalar(1.1), vertexColors: true, flatShading: true, emissive: 0x1e1a16 }));
-      m.receiveShadow = true; m.castShadow = true; g.add(m);
-      const soil = look.snow ? 0xf0f2f8 : ['desert', 'water'].includes(b.environment) ? 0xc8a878 : b.environment === 'volcanic' ? 0x3a302c : b.environment === 'wasteland' ? 0x6a5a48 : 0x5a4230;
-      const e = new THREE.Mesh(mergeGeometries(cliffEarth), mat(look.ground(), { color: new THREE.Color(soil).multiplyScalar(look.snow ? 1 : .8) })); e.receiveShadow = true; g.add(e); }
+    if (cliffRock.length) { const face = D?.cave || b.environment === 'cave' ? 'cave' : look.snow ? 'snow' : ({ desert: 'sandstone', water: 'sandstone', volcanic: 'basalt', plains: 'earth', forest: 'earth', swamp: 'earth', wasteland: 'wasteland' }[b.environment] || 'strata');
+      const m = new THREE.Mesh(mergeGeometries(cliffRock), mat(owTex('cliff_' + face), { vertexColors: true, flatShading: true })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
     // water: one sheet over the wet cells, a little under the ground; lava glows
     const wet = b.cells.filter((c) => c.terrain === 'water' && !c.outside), isWet = (x, y) => C(x, y)?.terrain === 'water' && !C(x, y)?.outside;
     if (wet.length) { const wm = look.lava
@@ -890,6 +914,6 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       let cx = 0, cy = 0, h = lastB.src.height; for (let k = 0; k < ((((lastB.src.turn | 0) % 4) + 4) % 4); k++) { [cx, cy] = [h - cy, cx]; h = k % 2 ? lastB.src.height : lastB.src.width; }
       const v = new THREE.Vector3(cx - lastB.width / 2, lastB.height / 2 - cy, 0).applyMatrix4(root.matrixWorld).project(cam);
       return { got: { left: l, right: r, cy: y }, want: { left: L.cx - lastB.width * L.size / 2, right: L.cx + lastB.width * L.size / 2, cy: L.cy }, corner: [(v.x + 1) / 2 * L.roomW, (1 - v.y) / 2 * L.roomH] }; },
-    dispose: () => { disposed = true; cancelAnimationFrame(raf); composer?.dispose?.(); if (built) { built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); } renderer.dispose(); el.remove(); },
+    dispose: () => { disposed = true; cancelAnimationFrame(raf); composer?.dispose?.(); if (built) { built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); built.userData.packMats?.forEach((m) => m.dispose()); } renderer.dispose(); el.remove(); },
   };
 }

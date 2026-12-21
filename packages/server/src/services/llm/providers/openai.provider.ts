@@ -53,6 +53,7 @@ import {
 } from "@marinara-engine/shared";
 import { debugJson, logger, logDebugOverride } from "../../../lib/logger.js";
 import {
+  REFUSABLE_PARAMETER_FIELDS,
   detectRefusedParameterFields,
   parameterRefusalService,
   refusedParameterFields,
@@ -235,6 +236,69 @@ function gatewayRefusedEffort(baseUrl: string, model: string): boolean {
 
 function rememberGatewayRefusedEffort(baseUrl: string, model: string) {
   rememberRefusal(refusedGatewayEfforts, refusedGatewayEffortKey(baseUrl, model), REFUSED_GATEWAY_EFFORT_MAX);
+}
+
+/** Explicitly refused top-level fields, scoped to the gateway/model and bounded like the other refusal stores. */
+const refusedGatewayFields = new Map<string, number>();
+const REFUSED_GATEWAY_FIELD_TTL_MS = 60 * 60 * 1000;
+const REFUSED_GATEWAY_FIELD_MAX = 256;
+const REQUIRED_GATEWAY_FIELDS = new Set(["model", "messages", "system"]);
+
+/** Successful top-level-system repairs are shared across both Chat Completions entrypoints. */
+const topLevelSystemGateways = new Map<string, number>();
+const TOP_LEVEL_SYSTEM_TTL_MS = 60 * 60 * 1000;
+const TOP_LEVEL_SYSTEM_MAX = 256;
+
+function liftLeadingSystemInstructions(body: Record<string, unknown>): boolean {
+  if (!Array.isArray(body.messages)) return false;
+  let system = body.system;
+  let count = 0;
+  const retained = [];
+  for (const message of body.messages) {
+    if (message?.role !== "system" && message?.role !== "developer") break;
+    // Directive-only rows are legal anywhere; preserve them without hiding subsequent instructions.
+    if (Array.isArray(message.content) && message.content.length === 0) {
+      retained.push(message);
+    } else {
+      if (typeof message.content !== "string" && !Array.isArray(message.content)) break;
+      system = system == null ? message.content : joinWireContent(system, message.content);
+    }
+    count++;
+  }
+  if (count === retained.length) return false;
+  body.system = system;
+  body.messages = [...retained, ...body.messages.slice(count)];
+  return true;
+}
+
+function gatewayFieldKey(baseUrl: string, model: string, field: string): string {
+  return `${baseUrl}\n${model}\n${field}`;
+}
+
+function refusedRequestField(errorText: string, body: Record<string, unknown>): string | undefined {
+  let detail = errorText;
+  try {
+    const parsed = JSON.parse(errorText);
+    const message = parsed?.error?.message ?? parsed?.message;
+    if (typeof message === "string") detail = message;
+  } catch {
+    // Compatible gateways also return plain-text errors.
+  }
+  // Match a whole top-level identifier, never a suffix of messages.0.seed or stream_options.include_usage.
+  const patterns = [
+    /(?:^|[\s"'`])([a-zA-Z_][a-zA-Z0-9_]*)["'`]?\s*:\s*Extra inputs are not permitted\b/i,
+    /\bUnrecognized request argument supplied\s*:\s*["'`]?([a-zA-Z_][a-zA-Z0-9_]*)["'`]?(?=\s|[,.](?:\s|$)|$)/i,
+    /\bunknown field\s*[:=]?\s*["'`]?([a-zA-Z_][a-zA-Z0-9_]*)["'`]?(?=\s|[,.](?:\s|$)|$)/i,
+    // Anthropic, for its newest models: "`temperature` is deprecated for this model."
+    /["'`]([a-zA-Z_][a-zA-Z0-9_]*)["'`]\s+is (?:deprecated|not supported) for this model\b/i,
+  ];
+  for (const pattern of patterns) {
+    const field = pattern.exec(detail)?.[1];
+    if (field && !REQUIRED_GATEWAY_FIELDS.has(field) && Object.prototype.hasOwnProperty.call(body, field)) {
+      return field;
+    }
+  }
+  return undefined;
 }
 
 /**
@@ -1257,7 +1321,8 @@ export class OpenAIProvider extends BaseLLMProvider {
   /**
    * POST a Chat Completions body and throw on an HTTP error. A strict chat template's rejection of consecutive
    * same-role messages is retried once with them merged, so endpoints that accept the original request never see a
-   * change; so is a gateway's refusal of the `tool` role, which gets the tool rounds retold as text.
+   * change; so is a gateway's refusal of the `tool` role, which gets the tool rounds retold as text, or its explicit
+   * requirement for a top-level system prompt.
    */
   private async postChatCompletions(
     url: string,
@@ -1289,7 +1354,68 @@ export class OpenAIProvider extends BaseLLMProvider {
     for (const field of refusedParameterFields(refusalService, options.model)) {
       if (!isExplicit(field)) delete body[field];
     }
-    const send = () => {
+    // Fork: fields a gateway refused outright (stream_options) and a gateway that demands a top-level system
+    // prompt, remembered per gateway and model once a request goes through.
+    for (const field of Object.keys(body)) {
+      if (
+        !REQUIRED_GATEWAY_FIELDS.has(field) &&
+        recentlyRefused(
+          refusedGatewayFields,
+          gatewayFieldKey(this.baseUrl, options.model, field),
+          REFUSED_GATEWAY_FIELD_TTL_MS,
+        )
+      ) {
+        delete body[field];
+      }
+    }
+    const systemKey = `${this.baseUrl}\n${options.model}`;
+    let liftedSystem = false;
+    if (recentlyRefused(topLevelSystemGateways, systemKey, TOP_LEVEL_SYSTEM_TTL_MS)) {
+      liftLeadingSystemInstructions(body);
+    }
+    let droppedField: string | undefined;
+    const send = async () => {
+      let response = await sendOnce();
+      while (response.status === 400) {
+        const detail = await response.clone().text();
+        if (
+          !liftedSystem &&
+          /use the top-level ["']system["'] parameter for the initial system prompt/i.test(detail) &&
+          liftLeadingSystemInstructions(body)
+        ) {
+          liftedSystem = true;
+          logger.warn(
+            "[OpenAI] %s requires top-level system instructions; retrying once with leading instructions lifted",
+            this.chatCompletionsErrorLabel(),
+          );
+        } else {
+          // Effort and the panel's settings have their own repairs above; a user's Custom Parameters stay theirs.
+          const field = !droppedField && refusedRequestField(detail, body);
+          if (!field || field === "reasoning_effort" || field in REFUSABLE_PARAMETER_FIELDS || isExplicit(field)) break;
+          droppedField = field;
+          delete body[field];
+          logger.warn(
+            "[OpenAI] %s refused request field %s for %s; retrying once without it",
+            this.chatCompletionsErrorLabel(),
+            field,
+            options.model,
+          );
+        }
+        response = await sendOnce();
+      }
+      if (response.ok) {
+        if (liftedSystem) rememberRefusal(topLevelSystemGateways, systemKey, TOP_LEVEL_SYSTEM_MAX);
+        if (droppedField) {
+          rememberRefusal(
+            refusedGatewayFields,
+            gatewayFieldKey(this.baseUrl, options.model, droppedField),
+            REFUSED_GATEWAY_FIELD_MAX,
+          );
+        }
+      }
+      return response;
+    };
+    const sendOnce = () => {
       const json = JSON.stringify(body);
       options.onRequestBody?.(JSON.parse(json) as Record<string, unknown>);
       return llmFetch(url, {

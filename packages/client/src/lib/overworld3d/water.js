@@ -1,7 +1,8 @@
 // Water: the sea and lakes as one plane at level 0, rivers as ribbons at their own falling level. Pixel-snapped colour
 // by depth over the ground's height (shallows, foam at the shore, drifting glints), lit like the ground.
 import * as THREE from 'three';
-import { S } from './worldmap.js';
+import { tileSurfaceGLSL } from './tilepack.js';
+import { C, PAD, LID, S } from './worldmap.js';
 
 export function heightTexture(W) {
   const { NW, NH, height } = W, d = new Uint8Array(NW * NH * 4);
@@ -27,10 +28,11 @@ export function waterMaterial(W, hTex, opts = {}) {
     uDeep: { value: new THREE.Color(opts.deep ?? (WL ? 0x2a3a34 : 0x1f5a78)) }, uMid: { value: new THREE.Color(opts.mid ?? (WL ? 0x4a5a40 : 0x2f7f96)) }, uShallow: { value: new THREE.Color(opts.shallow ?? (WL ? 0x7a7a52 : 0x5faeb0)) } };   // the wastes' water runs murky olive-brown
   const m = new THREE.MeshStandardMaterial({ roughness: .55, metalness: 0, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, uniforms);
+    Object.assign(sh.uniforms, uniforms, opts.pack?.uniforms);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float flow; varying vec3 vWP; varying float vFlow; varying vec2 vDir; varying float vSide;\nattribute vec2 dir; attribute float side;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed,1.)).xyz; vFlow = flow; vDir = dir; vSide = side;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      ${opts.pack ? tileSurfaceGLSL : ''}
       varying vec3 vWP; varying float vFlow; varying vec2 vDir; varying float vSide; uniform vec4 uMouth[16]; uniform vec4 uMouthD[16]; uniform sampler2D tH; uniform vec2 uN; uniform float uTime; uniform float uIce; uniform float uWinter; uniform vec3 uDeep, uMid, uShallow;
       float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
       float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
@@ -110,6 +112,10 @@ export function waterMaterial(W, hTex, opts = {}) {
         if (r1 > .8 && r2 > .64) tc = pow(vec3(.85, .95, .3), vec3(2.2));   // bubbles of scum
         if (depth < fo + .06 && vn(tp * 2.5 + uTime * .3) > .25) tc = pow(vec3(.9, .95, .55), vec3(2.2));   // yellow foam at the shore
         float on = step(.5, tox + (h21(floor(tp * 16.)) - .5) * .3); col = mix(col, tc, on); toxG = tc * on * .22 * (sw > .74 ? .2 : 1.); toxR = on; }
+      ${opts.pack ? `// Stationary pack colours; existing masks, depth clipping and material lighting remain.
+      int waterSlot = tox > .5 ? ${LID.toxic_water} : (vFlow > .5 || bogA > .1) ? ${LID.lake} : ${LID.sea};
+      vec4 art = tileSurface(waterSlot, vWP.xz / ${C}. - ${PAD}.);
+      col = mix(col, art.rgb, art.a); toxG = mix(toxG, art.rgb * toxR * .22, art.a);` : ''}
       diffuseColor.rgb = col;
       // a river ends where it meets open water: the sea plane takes over (no lighter ribbon laid over the sea)
       if (vFlow > .5 && texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).a < .2) discard;

@@ -14948,6 +14948,7 @@ function GameSurfaceComponent({
                           ) : (
                             <WorldOverworld
                               {...view}
+                              tilePack={mapPackQuery.data?.tiles}
                               onSendTurn={(text: string) => void handleSendGameTurn(text)}
                               onEnterTown={() => setWorldView("town")}
                             />
