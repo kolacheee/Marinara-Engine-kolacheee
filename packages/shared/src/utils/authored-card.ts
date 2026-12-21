@@ -73,7 +73,7 @@ export function cardFromPersona(persona: AuthoredPersona, base?: CharacterData):
     alternate_greetings: [],
     character_book: null,
   };
-  const { rpgStats, combatIcon, rulesetSheets, ...bars } = persona.personaStats ?? {};
+  const { rpgStats, combatIcon, partySprite, rulesetSheets, ...bars } = persona.personaStats ?? {};
   return {
     ...roleDefaults,
     ...commonFields(persona),
@@ -93,6 +93,7 @@ export function cardFromPersona(persona: AuthoredPersona, base?: CharacterData):
       personaStats: persona.personaStats && bars,
       rpgStats,
       combatIcon,
+      partySprite,
       rulesetSheets,
     },
   };
@@ -115,7 +116,7 @@ export function defaultPersonaBars() {
 export function personaFromCard(card: CharacterData): AuthoredPersona {
   const ext = card.extensions;
   const bars = normalizePersonaStats(ext.personaStats);
-  const hasGameSettings = ext.rpgStats || ext.combatIcon || ext.rulesetSheets;
+  const hasGameSettings = ext.rpgStats || ext.combatIcon || ext.partySprite || ext.rulesetSheets;
   return {
     ...commonFields(card),
     ...commonExtensions(ext),
@@ -134,6 +135,7 @@ export function personaFromCard(card: CharacterData): AuthoredPersona {
             ...(bars ?? { enabled: ext.rpgStats?.enabled ?? false, bars: defaultPersonaBars() }),
             rpgStats: ext.rpgStats,
             combatIcon: ext.combatIcon,
+            partySprite: ext.partySprite,
             rulesetSheets: ext.rulesetSheets,
           }
         : undefined,

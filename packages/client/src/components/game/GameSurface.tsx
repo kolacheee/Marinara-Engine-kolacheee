@@ -1,3 +1,4 @@
+import { PartySpriteProvider } from "./PartySpriteArt";
 import {
   audioConnectionSupportsGeneration,
   parseCombatIconChoice,
@@ -729,6 +730,7 @@ type GamePartyMemberInfo = {
   avatarCrop?: AvatarCrop | null;
   /** The card's Game Mode Icon choice; missing means the avatar. */
   combatIcon?: CombatIconChoice | null;
+  partySprite?: unknown;
   nameColor?: string;
   dialogueColor?: string;
   canRemove?: boolean;
@@ -2363,6 +2365,7 @@ interface GameSurfaceProps {
     tags?: string[];
     avatarCrop?: AvatarCrop | null;
     combatIcon?: CombatIconChoice | null;
+    partySprite?: unknown;
     nameColor?: string;
     dialogueColor?: string;
   }>;
@@ -9036,6 +9039,7 @@ function GameSurfaceComponent({
             avatarUrl: c.avatarUrl ?? null,
             avatarCrop: c.avatarCrop ?? fromMap?.avatarCrop ?? null,
             combatIcon: c.combatIcon ?? null,
+            partySprite: c.partySprite,
             nameColor: fromMap?.nameColor,
             dialogueColor: fromMap?.dialogueColor,
             canRemove: true,
@@ -9063,6 +9067,7 @@ function GameSurfaceComponent({
           avatarUrl: personaInfo.avatarUrl ?? null,
           avatarCrop: personaInfo.avatarCrop ?? null,
           combatIcon: personaInfo.combatIcon ?? null,
+          partySprite: personaInfo.partySprite,
           nameColor: personaInfo.nameColor,
           dialogueColor: personaInfo.dialogueColor,
           canRemove: false,
@@ -14017,7 +14022,11 @@ function GameSurfaceComponent({
     );
 
   return ovWrap(
-    <ExperienceMapPackProviders creatures={mapPackCreatures} peopleSprites={mapPackPeopleSprites}>
+    <ExperienceMapPackProviders
+      creatures={mapPackCreatures}
+      peopleSprites={mapPackPeopleSprites}
+      partyMembers={partyMembers}
+    >
       <div
         className={cn(
           "relative flex h-full overflow-hidden bg-black mari-card-css",
@@ -15526,16 +15535,18 @@ export const GameSurface = memo(GameSurfaceComponent);
 function ExperienceMapPackProviders({
   creatures,
   peopleSprites,
+  partyMembers,
   children,
 }: {
   creatures: CreaturePack[];
   peopleSprites: ReadonlyMap<string, string>;
+  partyMembers: GamePartyMemberInfo[];
   children: ReactNode;
 }) {
   return (
     <ExperienceCreaturePacksContext.Provider value={creatures}>
       <ExperiencePeopleSpritesContext.Provider value={peopleSprites}>
-        {children}
+        <PartySpriteProvider members={partyMembers}>{children}</PartySpriteProvider>
       </ExperiencePeopleSpritesContext.Provider>
     </ExperienceCreaturePacksContext.Provider>
   );

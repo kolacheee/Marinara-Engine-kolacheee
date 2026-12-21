@@ -1,3 +1,4 @@
+import { PartySpriteSection } from "../characters/PartySpriteSection";
 // ──────────────────────────────────────────────
 // Persona Editor — Full-page detail view
 // Replaces the chat area when editing a persona.
@@ -3637,6 +3638,7 @@ function PersonaStatsTab({
           onRemoveBar={removeBar}
           renderBarIcon={renderBarIcon}
         />
+        <PartySpriteSection value={parsed.partySprite} onChange={(partySprite) => save({ ...parsed, partySprite })} />
         {rulesetSheets}
       </div>
     );
@@ -3871,6 +3873,7 @@ function PersonaStatsTab({
         )}
       </div>
 
+      <PartySpriteSection value={parsed.partySprite} onChange={(partySprite) => save({ ...parsed, partySprite })} />
       {rulesetSheets}
     </div>
   );

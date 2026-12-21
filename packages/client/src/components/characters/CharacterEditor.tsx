@@ -1,3 +1,4 @@
+import { PartySpriteSection } from "./PartySpriteSection";
 // ──────────────────────────────────────────────
 // Character Editor — Full-page detail view
 // Replaces the chat area when editing a character.
@@ -6784,6 +6785,10 @@ function StatsTab({
         )}
       </div>
 
+      <PartySpriteSection
+        value={formData.extensions.partySprite}
+        onChange={(sprite) => updateExtension("partySprite", sprite)}
+      />
       <RulesetSheetsSection
         sheets={formData.extensions.rulesetSheets as Record<string, unknown> | undefined}
         onChange={(sheets) => updateExtension("rulesetSheets", sheets)}

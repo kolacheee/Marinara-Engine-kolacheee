@@ -63,6 +63,8 @@ export interface CharacterExtensions {
   rpgStats?: RPGStatsConfig;
   /** Marinara Engine: the picture on this character's fight token. Missing means the avatar. */
   combatIcon?: CombatIconChoice;
+  /** Embedded portable PNG walk sheet for the party figure. */
+  partySprite?: import("../utils/party-sprite.js").PartySprite | null;
   /** Marinara Engine: starting builds for Game Mode rulesets, keyed by ruleset id. A game copies
    *  the one it needs; a sheet for a ruleset that is not installed is kept dormant. */
   rulesetSheets?: Record<string, unknown>;

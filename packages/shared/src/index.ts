@@ -351,3 +351,5 @@ export * from "./utils/game-widget-update.js";
 
 export * from "./utils/zod-input.js";
 export * from "./schemas/sprite-catalog.js";
+
+export * from "./utils/party-sprite.js";
