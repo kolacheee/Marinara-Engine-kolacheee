@@ -13427,7 +13427,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
             (sum, holder) => sum + gameInventoryCoinWorth(stacks, holder, money.family),
             0,
           );
-          const members = Math.max(1, Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 1);
+          const members = await overworldMembers(req.params.chatId, meta);
           return { fares: { everyday: money.everyday, family: money.family, purse, members } };
         })()),
         // A ruleset's own recipes (1.870), in place of the setting's.
@@ -13559,7 +13559,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     // leg by a line anyone may ride (a way that needs nothing owned and is not the party's own feet) costs a fare
     // per member, more the longer it runs.
     const fareMoney = await gameHomeMoney(app.db, chatId);
-    const members = Math.max(1, Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 1);
+    const members = await overworldMembers(chatId, meta);
     const tripFare = fareMoney
       ? worldTripFare(world.kit, route.legs, fareMoney.everyday, members)
       : { fare: 0, ways: [] };
@@ -14425,6 +14425,17 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
 
   /** Supplies used up on an occasion (fork, the owner 2026-12-18): taken from the bags, a first stock added the
    *  first time, the count kept in `gameSupplies` and the lines added to the acts digest for the Game Master. */
+  /**
+   * Mouths and hands in the party: the companion cards plus the player, who is counted even
+   * without a game card of their own (a player with no persona card eats too: play 13).
+   */
+  async function overworldMembers(chatId: string, meta: Record<string, unknown>): Promise<number> {
+    const cards = Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 0;
+    const chat = await createChatsStorage(app.db).getById(chatId);
+    const player = await gamePlayerCardName(app.db, chatId, meta, chat?.personaId ?? null);
+    return Math.max(1, cards + (player ? 0 : 1));
+  }
+
   async function overworldUseSupplies(
     chatId: string,
     meta: Record<string, unknown>,
@@ -14433,7 +14444,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   ): Promise<{ rest?: "half" | "none"; lines: string[] } | null> {
     const supplies = await overworldSupplyList(chatId, meta, world);
     if (!supplies.length) return null;
-    const members = Math.max(1, Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 1);
+    const members = await overworldMembers(chatId, meta);
     const rules = await loadGameInventoryItemBook(app.db, { chatId }, "player");
     let outcome: WorldSupplyOutcome | null = null;
     let foodBefore = 0;
@@ -14563,10 +14574,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           Math.round(
             (await overworldDayFood(chatId, meta, world, money.everyday)) *
               // the goods, and each member's keep out and back (food and light, a little over: loop panel r3)
-              (job.rate +
-                job.tripDays *
-                  1.5 *
-                  Math.max(1, Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 1)),
+              (job.rate + job.tripDays * 1.5 * (await overworldMembers(chatId, meta))),
           ),
         )
       : 0;
@@ -14630,7 +14638,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const money = await gameHomeMoney(app.db, chatId);
     const shop = money ? await overworldSupplyShop(chatId, meta, world) : null;
     if (!money || !shop) return null;
-    const members = Math.max(1, Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 1);
+    const members = await overworldMembers(chatId, meta);
     const food = shop.goods.find((good) => good.supply === "provisions")?.price ?? money.everyday;
     const price = Math.max(1, Math.round(food * 0.5 * members));
     return { price, said: worldHomeSaid(price, money.family), money };
@@ -14651,7 +14659,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
    *  largest coins that fit. Lines go to the Game Master's digest. False when the game has no money of its own. */
   async function overworldStartingPurse(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
     const money = await gameHomeMoney(app.db, chatId);
-    const members = Math.max(1, Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 1);
+    const members = await overworldMembers(chatId, meta);
     const worth = money
       ? Math.round((await overworldDayFood(chatId, meta, world, money.everyday)) * STARTING_PURSE_DAYS * members)
       : 0;
@@ -14702,7 +14710,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       return reply.status(409).send({ error: "Nobody takes on hands at this hour; come back in the morning." }); // loop panel r2: a shift across midnight let a second one start at once
     const money = await gameHomeMoney(app.db, chatId);
     // the whole party works the shift, so each member earns a wage (loop panel r3: one wage fed a party of two and no more)
-    const hands = Math.max(1, Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 1);
+    const hands = await overworldMembers(chatId, meta);
     const earned = money
       ? Math.max(1, Math.round((await overworldDayFood(chatId, meta, world, money.everyday)) * shift.rate * hands))
       : 0;
@@ -14788,7 +14796,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const supplies = await overworldSupplyList(chatId, meta, world);
     const supply = supplies.find((each) => each.id === good.supply);
     const food = supply && overworldFoodShort(supplies, { short: { [supply.id]: 1 } }) > 0 ? supply : undefined;
-    const members = Math.max(1, Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 1);
+    const members = await overworldMembers(chatId, meta);
     let fed = false;
     const committed = await commitGameInventoryChange(app.db, chatId, (stacks, current) => {
       const paid = gameHomePay(stacks, shop.money, owed);
