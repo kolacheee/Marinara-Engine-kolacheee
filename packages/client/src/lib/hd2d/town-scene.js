@@ -31,7 +31,7 @@ let paused = false, disposed = false;
 const owns = () => document.activeElement === renderer.domElement;
 host.insertAdjacentHTML('beforeend', `<div data-h2="where" class="hd2d-where"></div><canvas data-h2="sky" class="hd2d-sky" width="760" height="78" hidden></canvas><div data-h2="fade" class="hd2d-fade"></div><div data-h2="prompt" class="hd2d-prompt" hidden></div><div data-h2="tap" class="hd2d-tap off"></div><div data-h2="busy" class="hd2d-busy">${opts.busyText || 'Building town…'}</div>`);
 const $ = (id) => host.querySelector('[data-h2="' + id + '"]');
-const XK = extKitFor(opts.kit);   // a setting's town exterior kit (null = the medieval town)
+const XK = extKitFor(opts.townKit || opts.kit);   // a setting's town exterior kit (null = the medieval town); townKit: a period's own streets over a shared interior kit (the 1920s over the modern flat)
 const NM = (s) => (XK?.rename ? XK.rename(s) : s);   // a name as the setting says it
 const LC = XK?.lampC ?? 0xffb060;   // the setting's lamp light (warm in the old world, cyan in the stacks, cold white in the hab)
 
@@ -147,7 +147,7 @@ function Buckets() {
 }
 
 // ---------- materials ----------
-const MATC = {}; function mats(day, season) { const k = day + season + (opts.kit || ''); return MATC[k] || (MATC[k] = mats0(day, season)); }
+const MATC = {}; function mats(day, season) { const k = day + season + (opts.townKit || opts.kit || ''); return MATC[k] || (MATC[k] = mats0(day, season)); }
 function mats0(day, season) {
   const T = (n, o = {}) => { const m = new THREE.MeshStandardMaterial({ map: tex('m/' + n), roughness: o.rough ?? .9, color: o.color ?? 0xffffff, metalness: o.metal ?? 0 });
     if (o.emissive) { m.emissive = new THREE.Color(o.emissive); m.emissiveIntensity = o.ei ?? 1; } return seeThrough(m, false, true, o.extra ?? 0); };
@@ -295,7 +295,7 @@ function buildWorld(spec, day, season, arriveAt) {
   const EB = P.brief ? P.brief.edges : null, gx0 = EB && EB.w.exists ? 0 : -8, gx1 = EB && EB.e.exists ? MW : MW + 8, gy0 = EB && EB.n.exists ? 0 : -6, gy1 = EB && EB.s.exists ? MH : MH + 4;
   const seaCorner = (cx, cz) => [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([dx, dy]) => at(cx + dx, cz + dy) === 'sea');
   for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { const k = at(x, y); let t = GT[k] || 'grass';
-    if (k === 'yard' && ((x * 7 + y * 13) % 5 === 0)) t = 'dirt';
+    if (k === 'yard' && ((x * 7 + y * 13) % 5 === 0) && (!XK || XK.roof !== 'flat')) t = 'dirt';   // a farmyard's worn patches; a modern garden stays lawn
     if (snow && (t === 'grass' || t === 'dirt' || t === 'path' || t === 'field' || t === 'sand')) t = 'snow';
     const stp = HA && STEPK.has(k) ? stepAt(x, y, 4) : null;
     if (stp) (byTex.riser = byTex.riser || []).push(stp[1]);
@@ -339,6 +339,7 @@ function buildWorld(spec, day, season, arriveAt) {
       const [x0, z0, x1, z1] = dx > 0 ? [x + .86, y, x + 1, y + 1] : dx < 0 ? [x, y, x + .14, y + 1] : dy > 0 ? [x, y + .86, x + 1, y + 1] : [x, y, x + 1, y + .14];
       const along = dy !== 0 ? 'x' : 'z', post = (t, k, w, h, y0 = 0) => { const px = along === 'x' ? x + t : (x0 + x1) / 2, pz = along === 'z' ? y + t : (z0 + z1) / 2; cube(k, px - w, y0, pz - w, px + w, y0 + h, pz + w, 16, 16, ''); };
       if (XK?.name === 'modern') { cube('parapet', x0, 0, z0, x1, .45, z1, 32, 32, 'b'); for (const t of [.25, .75]) post(t, 'iron', .02, .35, .45); cube('iron', x0, .78, z0, x1, .82, z1, 16, 16, ''); }   // a concrete upstand with a steel handrail
+      else if (XK?.name === 'twenties') { cube('brick', x0, 0, z0, x1, .5, z1, 32, 32, 'b'); cube('parapet', x0 - .03, .5, z0 - .03, x1 + .03, .58, z1 + .03, 32, 32, ''); }   // a brick parapet under a stone coping
       else if (XK?.name === 'cyber') { cube('iron', x0, 0, z0, x1, .7, z1, 16, 16, 'b'); cube('dark', x0 + .02, .1, z0 + .02, x1 - .02, .6, z1 - .02, 16, 16, ''); cube('neon_cloth_teal', x0 - .005, .64, z0 - .005, x1 + .005, .68, z1 + .005, 16, 16, ''); }   // a steel barrier with a neon lip
       else if (XK?.name === 'space') { for (const t of [.05, .5, .95]) post(t, 'iron', .025, .75); cube('glass', x0 + .03, .12, z0 + .03, x1 - .03, .7, z1 - .03, 16, 16, ''); cube('lamp', x0, .73, z0, x1, .77, z1, 16, 16, ''); }   // glass panes on slim posts, a light strip on top
       else if (XK?.name === 'scrap') { post(.15, 'iron', .04, .7); post(.85, 'iron', .04, .7); cube(((x + y) & 1) ? 'roof_terra' : 'ashlar', x0 + .02, .12, z0 + .02, x1 - .02, .62, z1 - .02, 32, 32, ''); }   // odd sheets wired between posts
@@ -500,7 +501,9 @@ function buildWorld(spec, day, season, arriveAt) {
       if (r() < .6) { const [ax, az] = toW(W - ja, jd); geo('iron', new THREE.CylinderGeometry(.015, .02, 1.1, 4), new THREE.Matrix4().makeRotationZ(.25).setPosition(ax, eave + .5, az)); geo('iron', new THREE.BoxGeometry(.5, .02, .02), new THREE.Matrix4().makeTranslation(ax + .13, eave + .9, az)); } });
     if (XK?.blade && st >= 3 && fate !== 'empty' && r() < .6) group(() => { // a vertical neon blade sign standing off the front corner
       const ba = r() < .5 ? .14 : W - .14, nk = 'neon_' + pick(['cloth_red', 'cloth_teal', 'cloth_ochre', 'cloth_linen', 'cloth_green']), y0 = GH + .15, y1 = Math.min(eave - .2, y0 + 1.2 + r() * 1.4), dO = -jet - .08, dI = dO - .5;
-      lbox('dark', ba - .05, dI, y0, ba + .05, dO, y1, 16, 16, ''); for (const sg of [-1, 1]) lbox(nk, ba + sg * .05 - (sg < 0 ? .012 : 0), dI + .05, y0 + .06, ba + sg * .05 + (sg > 0 ? .012 : 0), dO - .05, y1 - .06, 16, 16, '');
+      lbox('dark', ba - .05, dI, y0, ba + .05, dO, y1, 16, 16, ''); for (const sg of [-1, 1]) { const f0 = ba + sg * .05 - (sg < 0 ? .012 : 0), f1 = ba + sg * .05 + (sg > 0 ? .012 : 0);   // each face: a neon tube round the edge, glyphs lit down the middle (not a lit slab)
+        for (const [a0, a1, b0, b1] of [[dI + .03, dO - .03, y1 - .05, y1 - .03], [dI + .03, dO - .03, y0 + .03, y0 + .05], [dI + .03, dI + .05, y0 + .03, y1 - .03], [dO - .05, dO - .03, y0 + .03, y1 - .03]]) lbox(nk, f0, a0, b0, f1, a1, b1, 16, 16, '');
+        for (let k = 0, gy = y1 - .14; gy > y0 + .14; k++, gy -= .2) lbox(nk, f0, dI + .14 + ((L.id + k) % 2) * .04, gy - .09, f1, dO - .14 - ((L.id + k) % 3) * .03, gy, 16, 16, ''); }
       lbox('iron', ba - .02, dO, y0 + .1, ba + .02, -jet, y0 + .14, 16, 16, ''); lbox('iron', ba - .02, dO, y1 - .14, ba + .02, -jet, y1 - .1, 16, 16, '');
       if (!day) { const [lx, lz] = toW(ba, dI); addLight(lx, (y0 + y1) / 2, lz, 1.8, 4, nk.includes('teal') ? 0x40e8ff : nk.includes('red') ? 0xff2a80 : nk.includes('ochre') ? 0xffa020 : nk.includes('green') ? 0x30ff70 : 0xa040ff, 1); } });
     if (XK?.pipes && r() < .7) { const pa = W >= 2 ? (r() < .5 ? .3 : W - .3) : .2, pk = r() < .5 ? 'lead' : 'iron';   // service pipes down the front and a run along a storey band
@@ -605,7 +608,7 @@ function buildWorld(spec, day, season, arriveAt) {
         for (let a = s0 + .15, k = 0; a < shopEnd - .15; a += .3, k++) lbox(k % 2 ? 'cloth_linen' : 'wood', a - .1, -.33, .7, a + .1, -.1, .82 + (k % 3) * .04, 32, 32, '');
         // awning: a sloped cloth from the lintel out over the street, with a valance
         const ay = 1.78, ao = -.85, av = 1.42;
-        if (XK && !XK.paper && XK.name !== 'scrap') group(() => { const top = XK.hab ? 'glass' : XK.neon ? 'iron' : ck, lip = XK.neon && /^cloth_/.test(ck) ? 'neon_' + ck : XK.hab ? 'lamp' : 'iron';   // a flat canopy off the fascia: steel and glass, not cloth
+        if (XK && !XK.paper && XK.name !== 'scrap' && XK.name !== 'twenties') group(() => { const top = XK.hab ? 'glass' : XK.neon ? 'iron' : ck, lip = XK.neon && /^cloth_/.test(ck) ? 'neon_' + ck : XK.hab ? 'lamp' : 'iron';   // a flat canopy off the fascia: steel and glass, not cloth
           lbox(top, s0 - .1, -.75, ay - .08, shopEnd + .1, 0, ay, 32, 32, ''); lbox(lip, s0 - .1, -.78, ay - .14, shopEnd + .1, -.75, ay, 16, 16, ''); });
         else group(() => { quad(ck, P3(s0 - .1, ao, av), P3(shopEnd + .1, ao, av), P3(shopEnd + .1, -.02, ay), P3(s0 - .1, -.02, ay), 32, 32);
         quad(ck, P3(shopEnd + .1, -.02, ay - .02), P3(shopEnd + .1, ao, av - .02), P3(s0 - .1, ao, av - .02), P3(s0 - .1, -.02, ay - .02), 32, 32);
@@ -618,8 +621,12 @@ function buildWorld(spec, day, season, arriveAt) {
             for (const la of [s0 + .2, shopEnd - .2]) { lbox('iron', la - .01, -.1, 1.9, la + .01, 0, 1.92, 16, 16, ''); lbox('cloth_red', la - .09, -.21, 1.6, la + .09, -.03, 1.88, 16, 16, ''); lbox('gold', la - .06, -.18, 1.56, la + .06, -.06, 1.6, 16, 16, ''); } }
           else if (XK && !XK.neon && !XK.hab && XK.name !== 'scrap') { lbox('iron', sa - .02, -.55, 2.05, sa + .02, 0, 2.09, 16, 16, ''); lbox('lamp', sa - .05, -.5, 1.62, sa + .05, -.1, 2.02, 16, 16, ''); lbox(ck, sa - .055, -.46, 1.66, sa + .055, -.14, 1.98, 32, 32, ''); }   // a lit box sign
           else if (XK?.hab) { lbox('iron', sa - .02, -.1, 1.5, sa + .02, 0, 2.2, 16, 16, ''); lbox('stained', sa - .01, -.62, 1.55, sa + .01, -.1, 2.1, 16, 16, ''); lbox('lamp', sa - .02, -.64, 1.53, sa + .02, -.08, 1.56, 16, 16, ''); }   // a holo pane on a stalk
+          else if (XK?.neon) { const nk = /^cloth_/.test(ck) ? 'neon_' + ck : 'neon_cloth_teal', y0 = 1.3 + (L.id % 3) * .12, y1 = y0 + .9;   // a tall blade sign: a dark panel framed in neon tube, glyphs lit down its face
+            lbox('iron', sa - .02, -.75, y1 - .06, sa + .02, 0, y1 - .02, 16, 16, ''); lbox('iron', sa - .02, -.75, y0 + .02, sa + .02, 0, y0 + .06, 16, 16, ''); lbox('dark', sa - .03, -.7, y0, sa + .03, -.3, y1, 32, 32, '');
+            for (const [a0, a1, b0, b1] of [[-.7, -.3, y1 - .02, y1], [-.7, -.3, y0, y0 + .02], [-.7, -.68, y0, y1], [-.32, -.3, y0, y1]]) lbox(nk, sa - .034, a0, b0, sa + .034, a1, b1, 16, 16, '');
+            for (let k = 0, gy = y1 - .14; gy > y0 + .1; k++, gy -= .17) lbox(nk, sa - .034, -.58 + ((L.id + k) % 2) * .05, gy - .07, sa + .034, -.42 + ((L.id + k) % 3) * .02, gy, 16, 16, ''); }
           else { lbox('iron', sa - .02, -.75, 2.05, sa + .02, 0, 2.09, 16, 16, '');
-            lbox(XK?.neon && /^cloth_/.test(ck) ? 'neon_' + ck : ck, sa - .03, -.68, 1.62, sa + .03, -.28, 2.0, 32, 32, ''); lbox('wood', sa - .035, -.7, 1.6, sa + .035, -.26, 1.64, 32, 32, ''); } });
+            lbox(ck, sa - .03, -.68, 1.62, sa + .03, -.28, 2.0, 32, 32, ''); lbox('wood', sa - .035, -.7, 1.6, sa + .035, -.26, 1.64, 32, 32, ''); } });
         if (!day) { const [lx, lz] = toW(W / 2, -.7); addLight(lx, 1.3, lz, 2.2, 4.5, XK?.lampC ?? LC, 1); }
       } else if (isInn) {
         const dA = W / 2; door(dA);
@@ -985,7 +992,7 @@ function buildWorld(spec, day, season, arriveAt) {
   const props = [];
   const nearDoor = (x, z, r0) => HOUSES.some((h) => h.door && Math.hypot(h.door[0] - x, h.door[1] - z) < r0);   // nothing solid stands in front of a door
   // a setting's own stand-ins for the medieval props: hydroponic columns for trees (space), dead trees (scrap), canisters and drums for barrels, no carts in the hab or the stacks
-  const kitProp = (name, seed) => { const K = XK?.name; if (!K || K === 'eastern' || (K === 'modern' && name !== 'barrel' && name !== 'crate_sacks' && name !== 'vehicle' && name !== 'cart')) return null; if (name === 'cart') name = 'vehicle'; const g = new THREE.Group(), add = (k, geo2, x2 = 0, y2 = 0, z2 = 0, rz = 0, ry = 0) => { const m = new THREE.Mesh(geo2, Mt[k] || Mt.stone); m.position.set(x2, y2, z2); m.rotation.set(0, ry, rz); g.add(m); return m; };
+  const kitProp = (name, seed) => { const K = XK?.name; if (!K || K === 'eastern' || (K === 'twenties' && name !== 'vehicle') || (K === 'modern' && name !== 'barrel' && name !== 'crate_sacks' && name !== 'vehicle' && name !== 'cart')) return null; if (name === 'cart') name = 'vehicle'; const g = new THREE.Group(), add = (k, geo2, x2 = 0, y2 = 0, z2 = 0, rz = 0, ry = 0) => { const m = new THREE.Mesh(geo2, Mt[k] || Mt.stone); m.position.set(x2, y2, z2); m.rotation.set(0, ry, rz); g.add(m); return m; };
     const rr = rngOf((seed | 0) * 31 + 7);
     if (name === 'tree' && K === 'space') { add('plant', new THREE.CylinderGeometry(.42, .48, .5, 12), 0, .25); add('stained', new THREE.CylinderGeometry(.36, .36, 1.6, 12, 1, true), 0, 1.3); add('fl_g', new THREE.SphereGeometry(.3, 8, 6), 0, .85); add('fl_g', new THREE.SphereGeometry(.26, 8, 6), 0, 1.35); add('fl_g', new THREE.SphereGeometry(.2, 8, 6), 0, 1.8);
       add('plant', new THREE.CylinderGeometry(.42, .42, .14, 12), 0, 2.15); add('lamp', new THREE.TorusGeometry(.38, .03, 4, 16).rotateX(Math.PI / 2), 0, 2.1); g.userData.fp = { w: 1, d: 1 }; return g; }
@@ -998,7 +1005,14 @@ function buildWorld(spec, day, season, arriveAt) {
       if (K === 'cyber') { for (const [x2, y2, c] of [[-.2, 0, 'cloth_teal'], [.2, 0, 'cloth_red'], [0, .3, 'cloth_teal']]) { add(c, new THREE.BoxGeometry(.38, .28, .32), x2, y2 + .14); add('dark', new THREE.BoxGeometry(.3, .02, .26), x2, y2 + .285); } g.userData.fp = { w: .8, d: .4 }; return g; }   // stacked plastic crates
       if (K === 'scrap') { add('wood', new THREE.BoxGeometry(.8, .1, .6), 0, .05); for (const [x2, z2] of [[-.22, -.12], [.05, -.12], [-.22, .16], [.05, .16], [.3, 0]]) { add(rr() < .5 ? 'cloth_red' : 'cloth_green', new THREE.BoxGeometry(.2, .36, .14), x2, .28, z2); add('iron', new THREE.BoxGeometry(.04, .06, .1), x2 + .06, .49, z2); } g.userData.fp = { w: .8, d: .6 }; return g; } }   // a pallet of jerrycans
     if (name === 'vehicle') { const paint = ['boat_r', 'boat_b', 'boat_g', 'boat_w'][Math.floor(rr() * 4)], wheel = (x2, z2, r2 = .15, w2 = .1) => add('dark', new THREE.CylinderGeometry(r2, r2, w2, 10).rotateX(Math.PI / 2), x2, r2, z2);
-      if (K === 'modern') { add(paint, new THREE.BoxGeometry(1.5, .32, .7), 0, .3); add(paint, new THREE.BoxGeometry(.8, .26, .64), -.08, .59); add('glass', new THREE.BoxGeometry(.82, .2, .66), -.08, .6); add(paint, new THREE.BoxGeometry(.7, .05, .62), -.08, .73);
+      if (K === 'twenties') { const body = ['dark', 'boat_r', 'dark', 'boat_b'][Math.floor(rr() * 4)], spoke = (x2, z2) => { add('dark', new THREE.CylinderGeometry(.19, .19, .07, 12).rotateX(Math.PI / 2), x2, .19, z2); add('wood', new THREE.CylinderGeometry(.08, .08, .075, 8).rotateX(Math.PI / 2), x2, .19, z2); };
+        add('iron', new THREE.BoxGeometry(1.36, .06, .5), 0, .26); add(body, new THREE.BoxGeometry(.5, .24, .44), .44, .46); add('lead', new THREE.BoxGeometry(.04, .26, .4), .7, .46);   // chassis, a long bonnet, the radiator
+        add(body, new THREE.BoxGeometry(.66, .3, .56), -.16, .44); add('glass', new THREE.BoxGeometry(.02, .26, .5), .17, .72); add(body, new THREE.BoxGeometry(.6, .22, .02), -.2, .72, .27); add(body, new THREE.BoxGeometry(.6, .22, .02), -.2, .72, -.27);   // tub, windscreen, sides
+        add('glass', new THREE.BoxGeometry(.5, .16, .54), -.2, .74); add('dark', new THREE.BoxGeometry(.72, .04, .6), -.16, .86);   // windows under a black hood
+        for (const z2 of [-.31, .31]) { add('iron', new THREE.BoxGeometry(.6, .03, .1), .05, .3, z2); add(body, new THREE.BoxGeometry(.34, .05, .14), .5, .34, z2 * 1.02, .25); add(body, new THREE.BoxGeometry(.3, .05, .14), -.52, .34, z2 * 1.02, -.25); }   // running boards and mudguards
+        for (const x2 of [-.48, .48]) for (const z2 of [-.29, .29]) spoke(x2, z2); for (const z2 of [-.16, .16]) add('lamp', new THREE.CylinderGeometry(.05, .05, .05, 8).rotateZ(Math.PI / 2), .74, .58, z2);
+        add('dark', new THREE.CylinderGeometry(.14, .14, .06, 10).rotateZ(Math.PI / 2), -.56, .5); }   // the spare on the back
+      else if (K === 'modern') { add(paint, new THREE.BoxGeometry(1.5, .32, .7), 0, .3); add(paint, new THREE.BoxGeometry(.8, .26, .64), -.08, .59); add('glass', new THREE.BoxGeometry(.82, .2, .66), -.08, .6); add(paint, new THREE.BoxGeometry(.7, .05, .62), -.08, .73);
         for (const x2 of [-.48, .48]) for (const z2 of [-.33, .33]) wheel(x2, z2); add('lamp', new THREE.BoxGeometry(.02, .07, .14), .76, .36, -.22); add('lamp', new THREE.BoxGeometry(.02, .07, .14), .76, .36, .22); add('cloth_red', new THREE.BoxGeometry(.02, .07, .12), -.76, .38, -.24); add('cloth_red', new THREE.BoxGeometry(.02, .07, .12), -.76, .38, .24); }   // a parked hatchback
       else if (K === 'cyber') { const y0 = .32; add('iron', new THREE.BoxGeometry(1.5, .22, .72), 0, y0 + .11); add(paint === 'boat_w' ? 'dark' : paint, new THREE.BoxGeometry(1.2, .1, .74), .05, y0 + .25); add('glass', new THREE.BoxGeometry(.7, .2, .6), -.05, y0 + .38);
         add('neon_cloth_teal', new THREE.BoxGeometry(1.3, .03, .6), 0, y0 - .02); add('neon_cloth_red', new THREE.BoxGeometry(.02, .05, .6), -.76, y0 + .15); add('lamp', new THREE.BoxGeometry(.02, .04, .6), .76, y0 + .15);
@@ -1061,10 +1075,10 @@ function buildWorld(spec, day, season, arriveAt) {
     if (sk) { const n = 3, okSq = (x, y) => { for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) if (at(x + i, y + j) !== 'square') return false; return !solids.some(([a, b, c, d]) => a < x + n + .5 && c > x - .5 && b < y + n + .5 && d > y - .5) && !nearDoor(x + n / 2, y + n / 2, 2.2); };
       let bd = 1e9; for (let y = 1; y < MH - 4; y++) for (let x = 1; x < MW - 4; x++) if (okSq(x, y)) { const d = Math.abs(Math.hypot(x + 1.5 - (P.mx + 1), y + 1.5 - P.ey) - 4); if (d < bd) { bd = d; sqFeat = [x, y, sk]; } }
       if (sqFeat) solids.push([sqFeat[0] - .5, sqFeat[1] - .5, sqFeat[0] + n + .5, sqFeat[1] + n + .5]); } }
-  const stallMax = XK && XK.name !== 'modern' ? Math.min(stallCap, 4) : stallCap;   // leaves the square room for the setting's own structure
+  const stallMax = XK && XK.name !== 'modern' && XK.name !== 'twenties' ? Math.min(stallCap, 4) : stallCap;   // leaves the square room for the setting's own structure
   for (const [sx, sz] of stallTry) { if (stallSpots.length >= stallMax) break; if (solids.some((b) => sx + 1 > b[0] && sx - 1 < b[2] && sz + .8 > b[1] && sz - .5 < b[3]) || nearDoor(sx, sz, 1.6)) continue;
     if (!sqAll(sx - 1, sz - .5, sx + 1.4, sz + .8) || inGh(sx, sz, 1.6) || Math.abs(sx - (P.mx + 1.5)) < 2.4 || (ch && Math.abs(sx - (ch.x + 1.5)) < 3.6 && sz < ch.y + 16.5) || stallSpots.some(([a, b]) => Math.abs(a - sx) < 2.3 && Math.abs(b - sz) < 1.6)) continue; stallSpots.push([sx, sz]); }
-  const SK = XK?.name;
+  const SK = XK?.name === 'twenties' ? null : XK?.name;   // a 1920s market keeps the old cloth-roofed stalls
   stallSpots.forEach(([sx, sz], i) => { const [ck, gc] = STALL[i % STALL.length];
     if (SK && SK !== 'scrap') { const M4 = (x2, y2, z2) => new THREE.Matrix4().makeTranslation(x2, y2, z2);   // the setting's own stall: a market gazebo, a neon food kiosk, a hab vending pod, a parasol stand
       if (SK === 'modern') { cube('parapet', sx - .7, .62, sz - .1, sx + .7, .68, sz + .4, 32, 32, ''); for (const px of [-.6, .6]) cube('iron', sx + px - .02, 0, sz + .1, sx + px + .02, .62, sz + .14, 16, 16, '');
@@ -1101,10 +1115,10 @@ function buildWorld(spec, day, season, arriveAt) {
     // bare earth inside the ring, a little below the kerb
     { const c = new THREE.CircleGeometry(.56, 8).rotateX(-Math.PI / 2); const cu = c.attributes.uv; for (let k = 0; k < cu.count; k++) cu.setXY(k, cu.getX(k) * .3, cu.getY(k) * .3); geo('soil', c, new THREE.Matrix4().makeTranslation(tx, .24, tz)); } }
   // lamp posts around the square and along the main street
-  const lamp = (x, z) => { if (XK && XK.roof !== 'pitch') { group(() => { cube('iron', x - .05, 0, z - .05, x + .05, 2.9, z + .05, 16, 16, ''); cube('iron', x - .1, 0, z - .1, x + .1, .3, z + .1, 16, 16, '');
+  const lamp = (x, z) => { if (XK && XK.roof !== 'pitch' && !XK.gaslamp) { group(() => { cube('iron', x - .05, 0, z - .05, x + .05, 2.9, z + .05, 16, 16, ''); cube('iron', x - .1, 0, z - .1, x + .1, .3, z + .1, 16, 16, '');
       cube('iron', x - .04, 2.82, z - .5, x + .04, 2.9, z + .04, 16, 16, ''); cube('lamp', x - .1, 2.74, z - .62, x + .1, 2.84, z - .32, 16, 16, ''); if (XK.neon) cube('neon_cloth_teal', x - .055, 1.2, z - .055, x + .055, 2.2, z + .055, 16, 16, ''); });
     addLight(x, 2.6, z - .45, day ? 0 : 4.2, 7.5, XK.lampC ?? 0xfff0d8, 2); solids.push([x - .1, z - .1, x + .1, z + .1]); return; }
-    if (XK) { group(() => { cube('beam', x - .06, 0, z - .06, x + .06, 2.5, z + .06, 16, 16, ''); cube('beam', x - .05, 2.38, z - .45, x + .05, 2.46, z + .06, 16, 16, '');   // a timber post and arm with a red paper lantern
+    if (XK && !XK.gaslamp) { group(() => { cube('beam', x - .06, 0, z - .06, x + .06, 2.5, z + .06, 16, 16, ''); cube('beam', x - .05, 2.38, z - .45, x + .05, 2.46, z + .06, 16, 16, '');   // a timber post and arm with a red paper lantern
         cube('lamp', x - .14, 1.84, z - .58, x + .14, 2.28, z - .3, 16, 16, ''); cube('beam', x - .1, 2.28, z - .54, x + .1, 2.34, z - .34, 16, 16, ''); cube('beam', x - .1, 1.78, z - .54, x + .1, 1.84, z - .34, 16, 16, ''); });
       addLight(x, 2.0, z - .44, day ? 0 : 4.2, 7.5, XK.lampC ?? 0xff6a40, 2); solids.push([x - .08, z - .08, x + .08, z + .08]); return; }
     group(() => { cube('iron', x - .05, 0, z - .05, x + .05, 2.3, z + .05, 16, 16, ''); cube('iron', x - .12, 0, z - .12, x + .12, .18, z + .12, 16, 16, '');
@@ -1161,7 +1175,7 @@ function buildWorld(spec, day, season, arriveAt) {
     const k = at(Math.floor(cx), Math.floor(cz)); if (k === 'street' || k === 'main') { const sw = at(Math.floor(cx) + dx, Math.floor(cz) + dy); if (k === 'main' && sw !== 'main') {} else place(r() < .5 ? 'barrel' : 'crate_sacks', cx, cz, r() * 6, .7); } }
   // parked vehicles: along wide streets (two street cells deep in front of the house), parallel to the kerb, apart from each other and the gates
   if (XK && XK.name !== 'eastern') { const cars = [], ROAD = new Set(['street', 'main']);
-    for (const L of lots) { if (L.street !== 'main' && L.street !== 'street') continue; if (r() > .34) continue;
+    for (const L of lots) { if (L.street !== 'main' && L.street !== 'street') continue; if (r() > (XK.name === 'twenties' ? .16 : .34)) continue;   // motor cars are still few in the 1920s
       const [dx, dy] = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[L.f], along = dy !== 0;
       const cx = along ? L.x + L.w / 2 : L.f === 'E' ? L.x + L.w + .5 : L.x - .5, cz = along ? (L.f === 'S' ? L.y + L.d + .5 : L.y - .5) : L.y + L.d / 2;
       const c0 = [Math.floor(cx), Math.floor(cz)]; if (!ROAD.has(at(c0[0], c0[1])) || !ROAD.has(at(c0[0] + dx, c0[1] + dy))) continue;
@@ -1347,7 +1361,7 @@ function buildWorld(spec, day, season, arriveAt) {
   if (XK) { const OPENK = new Set(['out', 'field', 'yard']), placed = [], rS = rngOf(seed * 7 + 991), want = 2 + (P.rank | 0);
     const free = (x, y, n) => { for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (!inG(x + i, y + j) || !OPENK.has(at(x + i, y + j))) return false; } return !solids.some(([a, b, c, d]) => a < x + n && c > x && b < y + n && d > y); };
     const M = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), C = (rt, rb, h, n = 10) => new THREE.CylinderGeometry(rt, rb, h, n);
-    const KINDS = { modern: ['watertower', 'mast'], cyber: ['holo', 'arcology', 'holo'], space: ['greenhouse', 'pad', 'mast'], scrap: ['tank', 'windpump', 'lookout'], eastern: ['pagoda', 'pavilion'] }[XK.name] || [];
+    const KINDS = { modern: ['watertower', 'mast'], twenties: ['watertower', 'mast'], cyber: ['holo', 'arcology', 'holo'], space: ['greenhouse', 'pad', 'mast'], scrap: ['tank', 'windpump', 'lookout'], eastern: ['pagoda', 'pavilion'] }[XK.name] || [];
     const build1 = (kind, x, y, n) => { const cx = x + n / 2, cz = y + n / 2, g0 = 0; Bk.setLift(hAt(cx, cz));   // the whole structure stands at its centre's ground height
       group(() => {
         if (kind === 'watertower' || kind === 'tank') { const H = kind === 'tank' ? 3.2 : 4.6, R2 = kind === 'tank' ? .8 : 1.05, tk = kind === 'tank' ? 'roof_terra' : 'parapet';

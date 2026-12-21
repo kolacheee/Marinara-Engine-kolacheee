@@ -27,6 +27,8 @@ export interface Hd2dTownOptions {
   hq?: boolean;
   /** The setting's interior kit (kits.js interiorKitFor): houses entered are furnished for that world. */
   kit?: string | null;
+  /** The streets' own kit where a period shares another's interiors (extkits.js: "twenties" over the modern flat). */
+  townKit?: string | null;
   /** The town map to open on (-1: the town's own start) and the cell there. */
   tcell?: number;
   arriveAt?: [number, number] | null;

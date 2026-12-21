@@ -9,7 +9,7 @@ globalThis.OW3D_ASSETS = '/packages/client/public/overworld3d/';
 const q = new URLSearchParams(location.search), num = (k, d) => (q.has(k) ? +q.get(k) : d);
 const { mountHd2dTown } = await import('/packages/client/src/lib/hd2d/town-scene.js');
 const spec = { seed: num('seed', 3), rank: num('rank', 1) }; if (q.get('basis')) spec.basis = q.get('basis'); if (q.get('ground')) spec.ground = q.get('ground'); if (q.get('wish')) spec.wish = q.get('wish').split(',').map((w) => { const [type, role, anchor] = w.split('>'); return { type, role, ...(anchor ? { anchor } : {}) }; });   // &wish=courtinn>worship>parish (an inn by the church)
-const api = await mountHd2dTown(document.getElementById('h'), { spec, hour: num('hour', 11), season: q.get('season') || 'summer', kit: q.get('kit') || null, tcell: num('tcell', -1), arriveAt: q.get('at') ? q.get('at').split(',').map(Number) : null, debug: true, clock: false, focus: false,
+const api = await mountHd2dTown(document.getElementById('h'), { spec, hour: num('hour', 11), season: q.get('season') || 'summer', kit: q.get('kit') || null, townKit: q.get('townKit') || null, tcell: num('tcell', -1), arriveAt: q.get('at') ? q.get('at').split(',').map(Number) : null, debug: true, clock: false, focus: false,
   onReady: () => {} });
 window.__town = api;
 if (q.has('zoom')) api.S.zoom = num('zoom', 1.35);

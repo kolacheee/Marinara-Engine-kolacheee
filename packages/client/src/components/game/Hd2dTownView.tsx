@@ -362,6 +362,7 @@ export function Hd2dTownView({
           weather: live.current.sceneWeather,
           clock: false,
           kit: interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id),
+          townKit: worldKitArtFamily(game.kit) === "jazz_age" ? "twenties" : null,
           tcell: kept ? kept.c : -1,
           arriveAt: kept ? [Math.floor(kept.x), Math.floor(kept.y)] : null,
           busyText: t("game.town3d.building"),

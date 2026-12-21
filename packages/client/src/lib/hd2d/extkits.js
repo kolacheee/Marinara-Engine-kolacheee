@@ -51,6 +51,11 @@ const G = {
   // flat roofs: bitumen felt with gravel, or tech plate
   felt: (a, b, c) => ptex('felt' + a, 32, (px, rnd, n) => { px(a, 0, 0, n, n); speck(px, rnd, n, [b, c], 260); }),
   tile: (a, b, line) => ptex('rtile' + a, 32, (px, rnd, n) => { for (let Y = 0; Y < n; Y += 4) { px(a, 0, Y, n, 4); px(line, 0, Y + 3, n, 1); for (let X = (Y / 4) % 2 ? 0 : 4; X < n; X += 8) px(b, X, Y, 1, 3); } }),
+  // brick in running bond: 8x4-texel bricks, a mortar line under and beside each, a few burnt or pale ones
+  brick: (a, b, c, mortar) => ptex('brick' + a, 64, (px, rnd, n) => { px(mortar, 0, 0, n, n); for (let Y = 0; Y < n; Y += 4) for (let X = (Y / 4) % 2 ? -4 : 0; X < n; X += 8) { const v = rnd(); px(v < .12 ? b : v < .2 ? c : a, X, Y, 7, 3); } speck(px, rnd, n, [b, c], 160); }),   // 64 texels like the medieval brick, so a brick is brick-sized
+  // granite setts: small oblong stones in courses across the street, dark joints
+  setts: (a, b, c, joint) => ptex('setts' + a, 128, (px, rnd, n) => { px(joint, 0, 0, n, n); for (let Y = 0; Y < n; Y += 6) { let X = -Math.floor(rnd() * 8); while (X < n) { const w = 7 + Math.floor(rnd() * 4), v = rnd(), col = v < .3 ? b : v < .45 ? c : a;
+    px(col, X + 1, Y, w - 3, 5); px(col, X, Y + 1, w - 1, 3); X += w; } } speck(px, rnd, n, [b, c], 900); }),   // oblong stones in courses, their corners worn round
   shoji: () => ptex('shoji', 32, (px) => { px('#f2ead8', 0, 0, 32, 32); for (let k = 0; k < 32; k += 8) { px('#4a2e1e', k, 0, 1, 32); px('#4a2e1e', 0, k, 32, 1); } }),
 };
 
@@ -64,7 +69,7 @@ const pmat = (c, o = {}) => std({ color: c, roughness: o.rough ?? .7, metalness:
 const KITS = {
   modern: {
     walls: 'old', stele: true, roof: 'flat', timber: false, jetty: false, shutters: false, dormers: false, chimney: 'plant', ale: false, flowers: true, balc: true, mixed: true, bay: true, fascia: true, cellar: false,
-    gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', lot: 'dirt', road: 'cobble', bridge: 'setts', pier: 'pave' },
+    gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', lot: 'grass', road: 'cobble', bridge: 'setts', pier: 'pave' },
     ground: (day) => ({ setts: tmat(G.asphalt('#4a4a4e', '#424246', '#56565a'), { rough: .9 }), cobble: tmat(G.asphalt('#525256', '#4a4a4e', '#5e5e62'), { rough: .9 }),
       pave: tmat(G.slabs('#b8b4ac', '#aca8a0', '#8a8680')), path: tmat(G.slabs('#a8a49c', '#9c988f', '#807c74', 32)) }),
     mats: (day) => ({
@@ -90,8 +95,8 @@ const KITS = {
       glass: pmat(0x1a2a3a, { rough: .1, metal: .25, emissive: 0x2a6a9a, ei: day ? .15 : .5 }), glass_lit: pmat(0x201028, { emissive: 0xff5ad0, ei: day ? .5 : 1.8, rough: .3 }),
       lamp: pmat(0xa0f0ff, { emissive: 0x40e8ff, ei: day ? .8 : 3 }), iron: pmat(0x2a2c32, { rough: .4, metal: .3 }), lead: pmat(0x4a4e58, { rough: .4, metal: .3 }),
       cloth_red: pmat(0x5a2a3a, { rough: .8 }), cloth_teal: pmat(0x1e4a5a, { rough: .8 }), cloth_green: pmat(0x2e4a3a, { rough: .8 }), cloth_ochre: pmat(0x5a4a2a, { rough: .8 }), cloth_linen: pmat(0x4a4a52, { rough: .8 }),
-      neon_cloth_red: pmat(0xff6aa0, { emissive: 0xff2a80, ei: day ? 2.2 : 3 }), neon_cloth_teal: pmat(0x6af0ff, { emissive: 0x20d8ff, ei: day ? 2.2 : 3 }), neon_cloth_green: pmat(0x8aff9a, { emissive: 0x30ff70, ei: day ? 2.2 : 3 }),
-      neon_cloth_ochre: pmat(0xffd06a, { emissive: 0xffa020, ei: day ? 2.2 : 3 }), neon_cloth_linen: pmat(0xd09aff, { emissive: 0xa040ff, ei: day ? 2.2 : 3 }),
+      neon_cloth_red: pmat(0xff6aa0, { emissive: 0xff2a80, ei: day ? 1.4 : 2.2 }), neon_cloth_teal: pmat(0x6af0ff, { emissive: 0x20d8ff, ei: day ? 1.4 : 2.2 }), neon_cloth_green: pmat(0x8aff9a, { emissive: 0x30ff70, ei: day ? 1.4 : 2.2 }),
+      neon_cloth_ochre: pmat(0xffd06a, { emissive: 0xffa020, ei: day ? 1.4 : 2.2 }), neon_cloth_linen: pmat(0xd09aff, { emissive: 0xa040ff, ei: day ? 1.4 : 2.2 }),
       stained: pmat(0x2a1a3a, { emissive: 0xa040ff, ei: day ? .6 : 1.6, rough: .2 }),
       plant: pmat(0x5a5e68, { rough: .4, metal: .3 }), plantD: pmat(0x30323a, { rough: .45 }), fl_r: pmat(0xff2a80, { emissive: 0xff2a80, ei: 1.5 }), fl_y: pmat(0x40e8ff, { emissive: 0x40e8ff, ei: 1.5 }) }),
   },
@@ -130,6 +135,20 @@ const KITS = {
       lamp: pmat(0xffe0a0, { emissive: 0xffb060, ei: day ? .4 : 2.2 }), iron: pmat(0x4a4038, { rough: .7, metal: .2 }), lead: pmat(0x6a6058, { rough: .7, metal: .2 }),
       cloth_red: pmat(0x7a4a3a, { rough: .95 }), cloth_teal: pmat(0x4a6a6a, { rough: .95 }), cloth_green: pmat(0x5a6a42, { rough: .95 }), cloth_ochre: pmat(0x9a7a4a, { rough: .95 }), cloth_linen: pmat(0x9a9080, { rough: .95 }) }),
   },
+  // the 1920s: brick terraces and shopfronts with stone cornices, slate roofs on the houses, granite setts, gas lamps
+  twenties: {
+    walls: 'old', roof: 'flat', mixed: true, timber: false, jetty: false, shutters: false, dormers: true, ale: false, flowers: true, balc: false, bay: true, fascia: true, cellar: true, gaslamp: true, lampC: 0xffd8a0,
+    gt: { lane: 'cobble', main: 'setts', street: 'setts', alley: 'cobble', quay: 'setts', lot: 'grass', bridge: 'setts', pier: 'floor_wood' },
+    ground: () => ({ setts: tmat(G.setts('#7e7c78', '#74726e', '#8a8680', '#5e5c58'), { rough: .85 }), pave: tmat(G.slabs('#b4aea4', '#a8a298', '#8a847a', 32)) }),
+    mats: (day) => ({
+      plaster_cream: tmat(G.brick('#9a4c3a', '#7e3a2c', '#ae5e48', '#a8968a')), plaster_ochre: tmat(G.brick('#c4a46e', '#ac8c5a', '#d4b884', '#d2c4aa')), plaster_rose: tmat(G.brick('#7a4636', '#64382a', '#8c5442', '#968a7c')), plaster_white: tmat(G.paint('#e6dcc6', '#dcd2bc', '#eee6d2')),
+      brick: tmat(G.brick('#8e4434', '#743426', '#a2584a', '#a0908a')), brick_old: tmat(G.brick('#6e4a3e', '#5a3c32', '#80584a', '#8a8070')),
+      ashlar: tmat(G.concrete('#cbc3b2', '#c0b8a6', '#aca492', true)), ashlar_dark: tmat(G.concrete('#9e978a', '#928b7e', '#827b6e', true)), stone: tmat(G.concrete('#c4bcaa', '#b8b09e', '#a49c8a')),
+      beam: pmat(0x2e4a3c, { rough: .55 }), wood: pmat(0xe8e0cc, { rough: .5 }), door: pmat(0x2a3e34, { rough: .45 }),
+      roof_flat: tmat(G.felt('#4a4a4c', '#545456', '#3e3e40'), { rough: .95 }), parapet: tmat(G.concrete('#cbc3b2', '#c0b8a6', '#aca492')),
+      glass: pmat(0x3a4a58, { rough: .15, metal: .2 }), glass_lit: pmat(0x3a2c18, { emissive: 0xffc878, ei: day ? 0 : 1.5, rough: .3 }),
+      lamp: pmat(0xfff0d0, { emissive: 0xffd8a0, ei: day ? .3 : 2.2 }), iron: pmat(0x2a2c2a, { rough: .5, metal: .3 }), lead: pmat(0x6a6e72, { rough: .45, metal: .3 }) }),
+  },
   eastern: {
     walls: 'ring', roof: 'pitch', timber: true, jetty: false, shutters: true, dormers: false, chimney: 'none', ale: false, flowers: false, cellar: true, paper: true, stele: true, lampC: 0xff6a40,
     gt: {},
@@ -151,6 +170,7 @@ export function extKitFor(kit) { const K = kit && KITS[kit]; if (!K) return null
 
 // pitched roofs that remain in flat-roofed kits (church, hall, gatehouses, planned buildings): the kit's own cover
 const PITCH = {
+  twenties: () => [tmat(G.tile('#4e5258', '#3e4248', '#30343a'), { rough: .8 }), pmat(0x2e3034, { rough: .7 })],
   modern: () => [tmat(G.tile('#5e6168', '#4c4f56', '#3c3f46'), { rough: .8 }), pmat(0x3a3c42, { rough: .7 })],
   cyber: () => [tmat(G.panel('#34363e', '#3e4048', '#24262c'), { rough: .5, metal: .2 }), pmat(0x22242a, { rough: .5 })],
   space: () => [tmat(G.panel('#b0b8c2', '#c0c8d0', '#808a94'), { rough: .5 }), pmat(0x8a929c, { rough: .5 })],
@@ -196,6 +216,8 @@ const WARDS = {
 const WORDS = {
   modern: [['Great church', 'Cathedral'], ['Churchyard', 'Church grounds'], ['goldsmiths', 'jewellers'], ['mercers', 'clothes shops'], ['drapers', 'fabric shops'], ['shambles', 'butchers'], ['Shambles', 'Butchers'],
     ['Tanner Row', 'Mill Road'], ['Smiths’ Street', 'Works Road'], ['Wall lane', 'Ring road'], ['Back yards', 'Back gardens'], ['Outside the walls', 'Outskirts'], ['Town gate', 'Town gateway'], ['Almshouse', 'Care home'], ['almshouse', 'care home'], ['Brewhouse', 'Brewery'], ['Tannery', 'Leather works'], ['Friary', 'Mission']],
+  twenties: [['Great church', 'Cathedral'], ['Churchyard', 'Church grounds'], ['goldsmiths', 'jewellers'], ['mercers', 'outfitters'], ['shambles', 'butchers'], ['Shambles', 'Butchers'],
+    ['Tanner Row', 'Mill Road'], ['Smiths’ Street', 'Works Road'], ['Back yards', 'Back gardens'], ['Outside the walls', 'Outskirts'], ['Brewhouse', 'Brewery'], ['Tannery', 'Leather works'], ['Friary', 'Mission']],
   cyber: [['Cathedral', 'Megachurch'], ['Abbey', 'Old cloister'], ['Great church', 'Megachurch'], ['church', 'chapel'], ['Church', 'Chapel'], ['Churchyard', 'Memorial plaza'], ['High Street', 'Main Drag'], ['Market square', 'Night market'], ['goldsmiths', 'chrome dealers'], ['mercers', 'fashion stalls'], ['drapers', 'synth-fabric shops'],
     ['butchers', 'vat-meat stalls'], ['shambles', 'vat-meat stalls'], ['Shambles', 'Vat-meat stalls'], ['smiths', 'fabbers'], ['Tanner Row', 'Chem Row'], ['Smiths’ Street', 'Fab Street'], ['Bell Street', 'Arc Street'], ['Wall lane', 'Wall alley'], ['Back yards', 'Back lots'], ['Town gate', 'Checkpoint'],
     ['Outside the walls', 'Outside the barrier'], ['Almshouse', 'Clinic hostel'], ['Brewhouse', 'Distillery'], ['Tannery', 'Chem works'], ['Hospital', 'Clinic'], ['Inn', 'Capsule hotel'], ['Town hall', 'Corp office'], ['Guildhall', 'Corp office']],
