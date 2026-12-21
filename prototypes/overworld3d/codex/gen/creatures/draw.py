@@ -2158,6 +2158,23 @@ BATCH5 = {
 }
 
 
+# Per-person five-tone ramps: cool shadows, restrained warm skin highlights.
+CYBER_SKIN_RAMPS = [
+    ['#302633','#59404a','#855b55','#b88168','#dba88a'],  # gang: warm brown
+    ['#282431','#44343d','#654747','#906354','#b88b71'],  # gunner: deep brown
+    ['#3a3040','#71606a','#a58a85','#c7aaa0','#e3c9b6'],  # ghost: cool fair
+    ['#39303e','#706066','#a58b78','#cbb393','#e8d4b3'],  # kid: olive
+    ['#352833','#61434a','#966456','#c18c72','#e0b194'],  # burner: copper
+    ['#3a3042','#75616e','#ad8c92','#d1b1ae','#ecd3c6'],  # weaver: rose fair
+]
+
+
+def cyber_skin_palette(index):
+    palette=BATCH5_PALETTE.copy()
+    palette[HUMAN*3:(HUMAN+5)*3]=[v for c in CYBER_SKIN_RAMPS[index] for v in bytes.fromhex(c[1:])]
+    return palette
+
+
 def cyber_person(facing,phase,family,stage):
     p=batch4_figure(facing,phase)
     p.im.putpalette(BATCH5_PALETTE)
@@ -2165,6 +2182,7 @@ def cyber_person(facing,phase,family,stage):
     if p.side:p.sx=.76
     guard=family=='security'
     hacker=family=='hacker'
+    if not guard:p.im.putpalette(cyber_skin_palette(stage+(3 if hacker else 0)))
     coat=(hacker and stage>0) or (family=='shooter' and stage==2)
     sh=(-49 if hacker else -53)-stage*3
     hip=-25
@@ -2261,7 +2279,7 @@ def cyber_person(facing,phase,family,stage):
     p.line([(hx-3,hy+4),(hx,hy+3)],HUMAN+3)
     p.poly([(hx+2,hy+5),(hx+4,hy+6),(hx+3,hy+11),(hx+1,hy+13),
             (hx,hy+10)],HUMAN+1,None)
-    p.line([(hx-3,hy+9),(hx-1,hy+10)],HUMAN+3)
+    if guard:p.line([(hx-3,hy+9),(hx-1,hy+10)],HUMAN+3)
     if guard:
         p.poly([(hx-6,hy+7),(hx-6,hy+2),(hx-2,hy-1),(hx+4,hy),
                 (hx+7,hy+4),(hx+6,hy+11),(hx+3,hy+12),(hx+3,hy+6)],40)
@@ -2292,26 +2310,50 @@ def cyber_person(facing,phase,family,stage):
                 (hx-3,hy+4),(hx-4,hy+11)],BLUE)
         p.line([(hx-5,hy+2),(hx-1,hy-1),(hx+3,hy)],BLUE+2)
         if not p.back:p.line([(hx-4,hy+10),(hx+2,hy+11)],40,3)
-    else:
-        # Street undercut, then a smooth combat implant; no medieval hood.
+    elif stage==0:
+        # Plum street undercut; the gunner's cropped hair is drawn below.
         p.poly([(hx-4,hy+3),(hx-3,hy-2),(hx,hy-4),(hx+3,hy-1),
-                (hx+5,hy+2),(hx+2,hy+3),(hx,hy+1)],VELVET if stage==0 else 40)
-        p.line([(hx-1,hy-2),(hx+1,hy)],VELVET+3 if stage==0 else 43)
+                (hx+5,hy+2),(hx+2,hy+3),(hx,hy+1)],VELVET)
+        p.line([(hx-1,hy-2),(hx+1,hy)],VELVET+3)
+    # Hair silhouettes: plum undercut, cropped dark curls, ash fringe under hood,
+    # sandy fringe, copper sweep, and pale swept-back hair around the plugs.
+    hair=[VELVET,40,ASH0,BARK0,COAL,SKIN][stage+(3 if hacker else 0)] if not guard else 40
+    if not guard:
+        if hacker and stage==2:
+            p.poly([(hx-5,hy+3),(hx-4,hy),(hx,hy-2),(hx+4,hy),
+                    (hx+5,hy+4),(hx+2,hy+3),(hx,hy+1),(hx-2,hy+4)],hair)
+            p.line([(hx-3,hy+1),(hx,hy),(hx+3,hy+2)],hair+3)
+        elif hacker and stage==1:
+            p.poly([(hx-5,hy+4),(hx-5,hy+1),(hx-2,hy-2),(hx+4,hy-1),
+                    (hx+5,hy+3),(hx+1,hy+2),(hx-2,hy+5)],hair)
+            p.line([(hx-3,hy+1),(hx+1,hy)],hair+2)
+        elif family=='shooter' and stage==1:
+            p.poly([(hx-4,hy+3),(hx-5,hy),(hx-3,hy-2),(hx,hy-1),
+                    (hx+2,hy-2),(hx+4,hy),(hx+4,hy+3)],hair)
+            p.line([(hx-3,hy),(hx-1,hy+1)],hair+2)
+        elif (hacker and stage==0) or stage==2:
+            p.line([(hx-3,hy+3),(hx,hy+3),(hx+1,hy+4)],hair+2,2)
     if not p.back and not guard:
-        p.poly([(hx-4,hy+7),(hx-6,hy+10),(hx-3,hy+10)],HUMAN+2,None)
-        p.line([(hx+3,hy+7),(hx+3,hy+9)],HUMAN+3)
-        p.line([(hx-2,hy+12),(hx,hy+13)],HUMAN+3)
+        # The nose stays INSIDE the face: two cool shade pixels, no protrusion.
+        p.line([(hx-3,hy+8),(hx-3,hy+9)],HUMAN+1)
+        p.line([(hx-2,hy+10),(hx,hy+10)],HUMAN+3)
+        p.line([(hx-2,hy+12),(hx,hy+12)],HUMAN+1)
+        # A dark brow and a bright sclera beside its dark pupil survive at 1x.
+        p.line([(hx-4,hy+6),(hx-1,hy+6)],HUMAN)
+        p.line([(hx-4,hy+7),(hx-1,hy+7)],INK)
+        p.line([(hx-2,hy+7),(hx-2,hy+7)],HUMAN+4)
         if not p.side:
-            p.line([(hx+1,hy+7),(hx+2,hy+7)],INK)
-            p.line([(hx-3,hy+5),(hx-1,hy+5)],HUMAN+1)
-        p.line([(hx-4,hy+7),(hx-2,hy+7)],INK)
-        p.line([(hx-3,hy+11),(hx-1,hy+12)],HUMAN+1)
+            p.line([(hx+1,hy+7),(hx+1,hy+7)],INK)
+        p.line([(hx+3,hy+8),(hx+3,hy+9)],HUMAN+3)
+        # Optics occupy the temple, leaving the human eye and nose unobscured.
         if stage or hacker:
-            p.line([(hx-4,hy+6),(hx-1,hy+6)],40,2)
-            p.line([(hx-4,hy+6),(hx-2,hy+6)],SIGNAL+3)
+            p.line([(hx+3,hy+5),(hx+4,hy+6)],40)
+            p.line([(hx+4,hy+6),(hx+4,hy+6)],SIGNAL+3)
     if p.back:
         p.poly([(hx-4,hy+3),(hx+3,hy+2),(hx+5,hy+8),(hx+2,hy+12),
-                (hx-3,hy+11)],40 if guard else TECH if hacker and stage==0 else ASH0,None)
+                (hx-3,hy+11)],40 if guard else TECH if hacker and stage==0 else BLUE if family=='shooter' and stage==2 else hair,None)
+        if not guard and not (hacker and stage==0) and not (family=='shooter' and stage==2):
+            p.line([(hx-2,hy+3),(hx+2,hy+4),(hx+3,hy+7)],hair+2)
     # Seams, cuffs and pockets are clustered material marks, never noise.
     p.line([(6,sh+13),(8,sh+17)],r+2)
     p.line([(7,-32),(9,-33)],r+1)
