@@ -96,6 +96,11 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     await page.waitForTimeout(800);
     await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-prompt.png`) });
     const before = await meta();
+    // The starting stock and purse are in the bags from the first look at the map, before any walk.
+    console.log("starting bags", JSON.stringify(before.gameInventory).slice(0, 400));
+    expect((before.gameSupplies as { started?: boolean } | undefined)?.started).toBe(true);
+    expect(before.gamePurseStarted).toBe(true);
+    expect((before.gameInventory as unknown[] | undefined)?.length ?? 0).toBeGreaterThan(1);
     page.on("response", async (r) => {
       if (r.url().includes("/overworld/act")) console.log("act", r.status(), (await r.text()).slice(0, 200));
     });

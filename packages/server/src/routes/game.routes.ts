@@ -13385,9 +13385,17 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   app.get<{ Params: { chatId: string } }>("/:chatId/overworld", async (req, reply) => {
     const chat = await createChatsStorage(app.db).getById(req.params.chatId);
     if (!chat) return notFound(reply, "Chat not found");
-    const meta = parseMeta(chat.metadata);
+    let meta = parseMeta(chat.metadata);
     const world = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, meta) : null;
     if (!world) return { overworld: null };
+    // The party's starting stock (a week's food, light) is in its bags from the first look at the map, not
+    // from its first walk (Codex playtest 3: the Inventory was empty while the story had them carrying supplies).
+    if (!worldSupplyState(meta.gameSupplies).started && (await overworldUseSupplies(chat.id, meta, world, {}))) {
+      meta = parseMeta((await createChatsStorage(app.db).getById(chat.id))?.metadata);
+    }
+    if (!meta.gamePurseStarted && (await overworldStartingPurse(chat.id, meta, world))) {
+      meta = parseMeta((await createChatsStorage(app.db).getById(chat.id))?.metadata);
+    }
     const { here, walk, at, present, locks, seasons, lights, weathers } = await overworldPlace(
       req.params.chatId,
       meta,
@@ -14633,6 +14641,50 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
 
   /** A day's paid shift in the settlement the party stands in (gather.ts worldTownWork): eight hours pass, the
    *  wage is paid in the game's coins, the party eats through it, and a line joins the digest. */
+  /** Days of food each member's starting purse buys: spending money for the first week (Codex playtest 3: the story
+   *  had the party carrying silver while the purse held nothing). */
+  const STARTING_PURSE_DAYS = 7;
+
+  /** The party's starting purse, once per game: coins of the game's money worth a week of food a member, in the
+   *  largest coins that fit. Lines go to the Game Master's digest. False when the game has no money of its own. */
+  async function overworldStartingPurse(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    const money = await gameHomeMoney(app.db, chatId);
+    const members = Math.max(1, Array.isArray(meta.gameCharacterCards) ? meta.gameCharacterCards.length : 1);
+    const worth = money
+      ? Math.round((await overworldDayFood(chatId, meta, world, money.everyday)) * STARTING_PURSE_DAYS * members)
+      : 0;
+    const book = await loadGameInventoryItemBook(app.db, { chatId }, "game-master");
+    const committed = await commitGameInventoryChange(app.db, chatId, (stacks, current) => {
+      if (current.gamePurseStarted) return { stacks, journal: [], value: null };
+      const ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = [];
+      if (money && worth > 0) {
+        let rest = worth;
+        for (const coin of [...money.family].sort((a, b) => b.value - a.value)) {
+          const count = Math.floor(rest / coin.value);
+          if (count > 0) ops.push({ op: "add", name: coin.name, item: coin.item, count, log: true });
+          rest -= count * coin.value;
+        }
+      }
+      const outcome = ops.length
+        ? applyGameInventoryOps(stacks, ops, undefined, book, rollDieSecurely)
+        : { stacks, journal: [] as ReturnType<typeof applyGameInventoryOps>["journal"] };
+      const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      const said = money && worth > 0 ? worldHomeSaid(worth, money.family) : undefined;
+      return {
+        stacks: money ? gameHomeGatherCoins(outcome.stacks, money) : outcome.stacks,
+        journal: outcome.journal,
+        value: null,
+        metadata: {
+          gamePurseStarted: true,
+          ...(said
+            ? { gameActsPending: { ...pending, lines: [...pending.lines, `set out with ${said}`].slice(-60) } }
+            : {}),
+        },
+      };
+    });
+    return Boolean(committed);
+  }
+
   async function overworldWork(chatId: string, meta: Record<string, unknown>, world: GameWorld, reply: FastifyReply) {
     const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
     if (walk?.met) return reply.status(409).send({ error: "The party has met trouble; take a turn first." });
