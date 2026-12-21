@@ -20,7 +20,7 @@ import { interiorKitFor, makeKit } from '../hd2d/kits.js';
 import { pavingTex } from './paving.js';
 
 /** How high one level of raised ground stands, in cells (the board's squares are lifted the same). */
-export const BOARD3D_LIFT = .4;
+export const BOARD3D_LIFT = .7;   // (the owner 12-21: steps 75% taller, with cliff faces, so height reads from the board's camera)
 /** How far the board is tipped back from flat (degrees). */
 export const BOARD3D_TILT = 36;
 
@@ -214,8 +214,8 @@ export async function mountBoard3d(host, opts = {}) {
     const mat = (t, o = {}) => { const m = new THREE.MeshStandardMaterial({ map: t, roughness: .92, ...o }); return m; };
     // tops: one quad per cell at its height, UVs in board space so the texture runs on across cells; each corner
     // shaded by what stands round it: darker at the foot of a step up (ambient occlusion), a touch brighter on a lip
-    // (a trial, behind marinara.board3d.cliffs: raised ground outdoors with cliff faces of its own)
-    const cliffs = !look.indoor && !D && !RM && !town && globalThis.localStorage?.getItem('marinara.board3d.cliffs') === '1', cliffRock = [], cliffEarth = [];
+    // raised ground outdoors has cliff faces of its own (the owner 12-21: taller steps with cliffs)
+    const cliffs = !look.indoor && !D && !RM && !town, cliffRock = [], cliffEarth = [];
     const tops = {}, sides = [], UO = RM || paving || townKit === 'space' ? [W / 2, H / 2] : [0, 0];   // (a room's tiles, a street's stones and deck plates start at the board's corner, so each lies on a square)
     const quad = (x0, y0, x1, y1, z, span = 4, shade) => { const q = new THREE.PlaneGeometry(x1 - x0, y1 - y0); q.translate((x0 + x1) / 2, (y0 + y1) / 2, z);
       const uv = q.attributes.uv, p = q.attributes.position; for (let k = 0; k < uv.count; k++) uv.setXY(k, (p.getX(k) + UO[0]) / span, (p.getY(k) + UO[1]) / span);

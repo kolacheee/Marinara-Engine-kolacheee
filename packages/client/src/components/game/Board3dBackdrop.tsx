@@ -10,7 +10,7 @@ import type { Board3dApi, Board3dCell } from "../../lib/board3d/scene";
 type Board3dWeather = Parameters<Board3dApi["update"]>[0]["weather"];
 
 /** Mirrors lib/board3d (kept here so the board's own bundle does not pull in three.js). */
-export const BOARD3D_LIFT = 0.4;
+export const BOARD3D_LIFT = 0.7;
 export const BOARD3D_TILT = 36;
 /** The view turned round the board in quarter turns (0-3, clockwise), shared by every 3D board on the page. The board's
  *  squares turn with a CSS rotateZ, its tokens turn back to face the camera, and the 3D ground is built from the
