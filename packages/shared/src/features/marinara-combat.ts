@@ -2627,6 +2627,35 @@ export interface MarinaraSkillEstimate {
   max: number;
   critMax?: number;
   hits?: number;
+  /** Damage: what one use does to each foe by id, as the hit is rolled (the target forecast reads it; the
+   *  tactical engine's own sums knew nothing of the skill and said 2 for a 12-damage blow). */
+  odds?: Record<string, MarinaraOdds>;
+}
+
+/** One blow's numbers against one target: damage before the roll, chance to land and to crit (percent). */
+export interface MarinaraOdds {
+  damage: number;
+  hitChance: number;
+  critChance: number;
+}
+
+/** Each living foe's odds against one effect of `actor`'s, by foe id. */
+export function marinaraOddsAgainst(
+  actor: MarinaraFighter,
+  effect: MarinaraEffect,
+  all: readonly MarinaraFighter[],
+  tactical = false,
+): Record<string, MarinaraOdds> {
+  const out: Record<string, MarinaraOdds> = {};
+  for (const foe of living(all.filter((unit) => unit.side !== actor.side))) {
+    const numbers = marinaraHitNumbers(actor, foe, effect, all, tactical);
+    out[foe.id] = {
+      damage: Math.max(0, Math.round(numbers.damage)) * (effect.hits ?? 1),
+      hitChance: Math.round(numbers.hitChance),
+      critChance: Math.round(numbers.critChance),
+    };
+  }
+  return out;
 }
 
 export function marinaraSkillEstimate(
@@ -2651,6 +2680,7 @@ export function marinaraSkillEstimate(
       max,
       critMax: Math.round(max * MARINARA_TUNING.critMultiplier),
       ...((effect.hits ?? 1) > 1 ? { hits: effect.hits } : {}),
+      odds: marinaraOddsAgainst(actor, used, all, tactical),
     };
   }
   if (effect.kind === "heal") {

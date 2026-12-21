@@ -689,6 +689,14 @@ export function TacticalCombatUI({
     if (ui.kind !== "target") return null;
     if (ui.action === "item") return null;
     if (ui.action === "skill" && ui.skill && ui.skill.type !== "attack") return null;
+    // A Classic Marinara fight is rolled by the director's own rules: its numbers for this target, as sent,
+    // in place of the board's sums (Codex play 9: "2 at 66%" for a Power Strike that hit for 12).
+    const actor = stagedState.units.find((unit) => unit.id === selectedUnit.id);
+    const odds =
+      ui.action === "skill" && ui.skill
+        ? ui.skill.estimate?.odds?.[forecastTargetId]
+        : actor?.marinaraAttackOdds?.[forecastTargetId];
+    if (odds) return { damage: odds.damage, hitChance: odds.hitChance, critChance: odds.critChance, hits: 1 };
     return forecastAttack(stagedState, selectedUnit.id, forecastTargetId, ui.action === "skill" ? ui.skill : undefined);
   }, [stagedState, selectedUnit, forecastTargetId, ui]);
 

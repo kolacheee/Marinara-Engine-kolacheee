@@ -26,6 +26,8 @@ import {
   marinaraSkillCost,
   marinaraSkillEffect,
   marinaraSkillEstimate,
+  marinaraOddsAgainst,
+  marinaraBasicAttack,
   marinaraStruck,
   marinaraTargetsFor,
   marinaraRuneNeedsChannel,
@@ -256,6 +258,9 @@ export function mirrorMarinaraUnits(state: MarinaraDirectorState, units: readonl
     // At least 1: the legacy turn check reads 0 Speed as immobilized; the timeline floors speed itself.
     unit.speed = Math.max(1, Math.round(fighter.stats.speed));
     unit.skills = marinaraCombatSkills(fighter, state.fighters, tactical);
+    // The party's basic attack as the director rolls it, for the target forecast.
+    if (fighter.side === "party")
+      unit.marinaraAttackOdds = marinaraOddsAgainst(fighter, marinaraBasicAttack(fighter), state.fighters, tactical);
     unit.statusEffects = fighter.statuses.map((s): CombatStatusEffect => ({
       name: s.status,
       modifier: 0,

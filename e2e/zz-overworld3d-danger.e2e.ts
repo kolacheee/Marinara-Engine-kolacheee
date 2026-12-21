@@ -1,16 +1,10 @@
 // 3D Overworld danger view (region spawns, fork): the land's level bands over the map in a Classic game, and the
 // band editor on a settlement's card saves the creator's own band. Shots go to the test's output folder.
 import { expect, test } from "@playwright/test";
-import {
-  WORLD_GENERATOR_VERSION,
-  WORLD_STARTER_KITS,
-  parseWorldKit,
-} from "@marinara-engine/shared";
+import { WORLD_GENERATOR_VERSION, WORLD_STARTER_KITS, parseWorldKit } from "@marinara-engine/shared";
 import { openGame } from "./game-ruleset-fight-fixture.js";
 
-const KITS = (
-  "high_fantasy"
-).split(",");
+const KITS = "high_fantasy".split(",");
 const NAMES = [
   "Ashby",
   "Wending",

@@ -1451,7 +1451,9 @@ function BandEditor({
     "w-12 rounded border border-white/20 bg-black/40 px-1.5 py-0.5 text-center text-xs text-white outline-none focus:border-white/60";
   return (
     <div className="mt-2 rounded-lg border border-white/10 bg-white/5 p-2" data-component="WorldOverworld.Band">
-      <div className="font-semibold text-white">{t("game.overworld.bandTitle", { low: band.low, high: band.high })}</div>
+      <div className="font-semibold text-white">
+        {t("game.overworld.bandTitle", { low: band.low, high: band.high })}
+      </div>
       <div className="text-white/55">{from}</div>
       {band.from === "story" && <div className="mt-1 text-white/55">{t("game.overworld.bandStoryNote")}</div>}
       <div className="mt-2 flex items-center gap-1.5">
