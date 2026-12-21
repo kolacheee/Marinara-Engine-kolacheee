@@ -93,7 +93,8 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
     const entering = Date.now();
     await page.getByRole("button", { name: /: the party is here$/u }).press("Enter");
     await page.getByRole("button", { name: /^Enter /u }).click();
-    await expect(page.getByTestId("hd2d-town")).toBeVisible();
+    // The town view loads lazily with three.js: a first load on a busy machine takes past ten seconds.
+    await expect(page.getByTestId("hd2d-town")).toBeVisible({ timeout: 60_000 });
     await page.waitForFunction(() => (window as unknown as { __hd2d?: { world?: unknown } }).__hd2d?.world, null, {
       timeout: 400_000,
     });
