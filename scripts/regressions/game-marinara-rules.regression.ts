@@ -29,6 +29,8 @@ import {
 import {
   marinaraFightEnd,
   marinaraFightStart,
+  readMarinaraVitals,
+  restMarinaraVitals,
 } from "../../packages/server/src/services/game/marinara-fight-start.service.js";
 import type { Combatant } from "../../packages/shared/src/types/game.js";
 
@@ -323,6 +325,72 @@ for (const tier of ["boss", "standard"] as const) {
     "with the bestiary's own notes",
   );
   assert.ok(["minion", "standard"].includes(start.enemies[0]!.marinara?.tier ?? ""), "fitted down, never up");
+}
+
+// HP carries between Classic fights (owner 12-21): a fight's end writes what each is down on their card, the
+// next fight starts them there (never below 1 HP), and a rest heals all of it or half.
+{
+  const unit = (id: string, name: string, side: "player" | "enemy") =>
+    ({
+      id,
+      name,
+      side,
+      hp: 20,
+      maxHp: 20,
+      mp: 0,
+      maxMp: 0,
+      attack: 5,
+      defense: 5,
+      speed: 5,
+      level: 1,
+      skills: [],
+    }) as Combatant;
+  const progression = createMarinaraProgression({ seed: "v", primary: "guard", temperament: "disciplined" });
+  const cards: Record<string, unknown>[] = [{ name: "Ayla", marinara: progression }];
+  const first = marinaraFightStart({
+    gameId: "game",
+    cards,
+    party: [unit("p1", "Ayla", "player")],
+    enemies: [unit("e0", "Goblin", "enemy")],
+    difficulty: "normal",
+    storyFight: true,
+  });
+  const ayla = first.fighters.find((one) => one.name === "Ayla")!;
+  assert.equal(ayla.hp, ayla.maxHp, "a whole fighter starts at full HP");
+  ayla.hp = ayla.maxHp - 7;
+  const ended = marinaraFightEnd({
+    state: { fighters: first.fighters, draws: 0, credit: {} },
+    outcome: "fled",
+    cards,
+    seed: 1,
+    permadeath: false,
+  });
+  assert.deepEqual(readMarinaraVitals(ended.cards?.[0]), { hpLost: 7, mpLost: 0 }, "the wound is written on the card");
+  const second = marinaraFightStart({
+    gameId: "game",
+    cards: ended.cards!,
+    party: [unit("p1", "Ayla", "player")],
+    enemies: [unit("e0", "Goblin", "enemy")],
+    difficulty: "normal",
+    storyFight: true,
+  });
+  const again = second.fighters.find((one) => one.name === "Ayla")!;
+  assert.equal(again.hp, again.maxHp - 7, "the next fight starts where the last left them");
+  assert.equal(second.party[0]!.hp, again.maxHp - 7, "and the board shows it");
+  const half = restMarinaraVitals(ended.cards!, "half");
+  assert.deepEqual(readMarinaraVitals(half?.[0]), { hpLost: 3, mpLost: 0 }, "a poor night heals half");
+  const full = restMarinaraVitals(ended.cards!, "full");
+  assert.equal(readMarinaraVitals(full?.[0]), null, "a long rest heals it all");
+  assert.equal(restMarinaraVitals(cards, "full"), null, "the whole need no rest");
+  again.hp = 0;
+  const downed = marinaraFightEnd({
+    state: { fighters: second.fighters, draws: 0, credit: {} },
+    outcome: "fled",
+    cards: ended.cards!,
+    seed: 1,
+    permadeath: false,
+  });
+  assert.equal(readMarinaraVitals(downed.cards?.[0])?.hpLost, again.maxHp - 1, "one knocked out gets up with 1 HP");
 }
 
 console.log("game-marinara-rules: ok");

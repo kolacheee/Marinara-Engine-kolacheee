@@ -1,3 +1,4 @@
+import { restMarinaraVitals } from "../services/game/marinara-fight-start.service.js";
 import { readChatMetadataSecret } from "../utils/stored-secrets.js";
 import { createRoomGameRuntime, type RoomGameRuntime } from "../services/multiplayer/game-runtime.js";
 import type { MultiplayerService } from "../services/multiplayer/service.js";
@@ -14002,6 +14003,22 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
             habitatShare: overworldHabitatShare(world, [Math.round(stood.y) * world.world.width + Math.round(stood.x)]),
           })
         : null;
+    // Classic wounds carried between fights (owner 12-21) mend with the night: a long rest heals them, a poor
+    // one half; a night broken by an ambush, a hungry one or one slept rough heals nothing.
+    const mend =
+      body.kind === "camp" && !ambush && !roughNight && supplied?.rest !== "none"
+        ? supplied?.rest === "half"
+          ? "half"
+          : "full"
+        : null;
+    if (mend)
+      await createChatsStorage(app.db).patchMetadata(chatId, (current) => {
+        const cards = restMarinaraVitals(
+          Array.isArray(current.gameCharacterCards) ? current.gameCharacterCards : [],
+          mend,
+        );
+        return cards ? { gameCharacterCards: cards } : {};
+      });
     const restLine =
       supplied?.rest === "none" && !roughNight
         ? "nothing restored: the party went hungry"

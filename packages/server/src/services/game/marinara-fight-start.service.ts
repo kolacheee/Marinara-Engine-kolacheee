@@ -48,6 +48,46 @@ export interface MarinaraFightStart {
   notes: string[];
 }
 
+/** What a Classic fighter carries out of a fight (owner 12-21: HP stays as it is until the member is healed or
+ *  rests): kept on their game card as what they are down from their most, so a level gained between keeps the
+ *  wound and not a stale total. No entry: whole. */
+export interface MarinaraVitals {
+  hpLost: number;
+  mpLost: number;
+}
+
+export function readMarinaraVitals(card: Record<string, unknown> | undefined): MarinaraVitals | null {
+  const raw = card?.marinaraVitals as Partial<MarinaraVitals> | undefined;
+  if (!raw || typeof raw !== "object") return null;
+  const hpLost = Math.max(0, Math.round(Number(raw.hpLost) || 0));
+  const mpLost = Math.max(0, Math.round(Number(raw.mpLost) || 0));
+  return hpLost || mpLost ? { hpLost, mpLost } : null;
+}
+
+/** A card with its vitals set (or taken off when whole). */
+export function withMarinaraVitals<T extends Record<string, unknown>>(card: T, vitals: MarinaraVitals | null): T {
+  const { marinaraVitals: _old, ...rest } = card as T & { marinaraVitals?: unknown };
+  return (vitals && (vitals.hpLost > 0 || vitals.mpLost > 0) ? { ...rest, marinaraVitals: vitals } : rest) as T;
+}
+
+/** A rest's worth of recovery on every card: "full" makes them whole, "half" gives back half of what each is down. */
+export function restMarinaraVitals(
+  cards: readonly Record<string, unknown>[],
+  rest: "full" | "half",
+): Record<string, unknown>[] | null {
+  let touched = false;
+  const next = cards.map((card) => {
+    const vitals = readMarinaraVitals(card);
+    if (!vitals) return card;
+    touched = true;
+    return withMarinaraVitals(
+      card,
+      rest === "full" ? null : { hpLost: Math.floor(vitals.hpLost / 2), mpLost: Math.floor(vitals.mpLost / 2) },
+    );
+  });
+  return touched ? next : null;
+}
+
 /** What the Engine keeps of a fight's own unit on the Classic Marinara one it becomes. */
 function kept(unit: Combatant): Partial<Combatant> {
   const {
@@ -159,6 +199,13 @@ export function marinaraFightStart(input: {
   }
   // Tamed companions (Tracker): their keeper's stat, and with Bond the party's, before anyone is shown.
   marinaraApplyCompanions(keepers);
+  // Wounds carried from the last fight (owner 12-21): a fighter starts where they were left, never below 1 HP.
+  for (const { fighter, member } of keepers) {
+    const vitals = readMarinaraVitals(gameCardFor(named, member.name));
+    if (!vitals) continue;
+    fighter.hp = Math.max(1, fighter.maxHp - vitals.hpLost);
+    fighter.mp = Math.max(0, fighter.maxMp - vitals.mpLost);
+  }
   for (const { fighter, member } of keepers) party.push(marinaraCombatant(fighter, kept(member)));
   const partyAverageHp = fighters.length ? fighters.reduce((sum, one) => sum + one.maxHp, 0) / fighters.length : 20;
   // A place's own foes stand in for the bestiary foes the setup wrote (dungeon spawns): what the GM may not
@@ -270,10 +317,17 @@ export function marinaraFightEnd(input: {
   const average = party.length ? party.reduce((sum, one) => sum + one.level, 0) / party.length : 1;
   const growth: MarinaraFightGrowth[] = [];
   const changed = new Map<string, MarinaraCardProgression>();
+  // What each one leaves the fight down by, kept until they are healed or rest (owner 12-21). One knocked
+  // out gets up with 1 HP when the fight is over.
+  const wounds = new Map<string, MarinaraVitals>();
   for (const fighter of party) {
     const card = gameCardFor(named, fighter.name);
     const progression = readMarinaraCardProgression(card?.marinara);
     if (!card || !progression) continue;
+    wounds.set(normalizeCharacterLookupName(card.name), {
+      hpLost: Math.max(0, fighter.maxHp - Math.max(1, Math.round(fighter.hp))),
+      mpLost: Math.max(0, fighter.maxMp - Math.max(0, Math.round(fighter.mp))),
+    });
     const share = 0.5 / party.length + (total > 0 ? (0.5 * shareOf(fighter.id)) / total : 0.5 / party.length);
     const xp = beaten.reduce(
       (sum, foe) =>
@@ -329,11 +383,21 @@ export function marinaraFightEnd(input: {
       ...(companion && next.pendingCompanion?.id === companion.id ? { stableFull: true } : {}),
     });
   }
-  const cards = changed.size
-    ? input.cards.map((card) => {
-        const next = typeof card.name === "string" ? changed.get(normalizeCharacterLookupName(card.name)) : undefined;
-        return next ? { ...card, marinara: next } : card;
-      })
-    : null;
+  const vitalsMoved = input.cards.some((card) => {
+    const key = typeof card.name === "string" ? normalizeCharacterLookupName(card.name) : "";
+    if (!wounds.has(key)) return false;
+    const was = readMarinaraVitals(card),
+      now = wounds.get(key)!;
+    return (was?.hpLost ?? 0) !== now.hpLost || (was?.mpLost ?? 0) !== now.mpLost;
+  });
+  const cards =
+    changed.size || vitalsMoved
+      ? input.cards.map((card) => {
+          const key = typeof card.name === "string" ? normalizeCharacterLookupName(card.name) : "";
+          const next = changed.get(key);
+          const grown = next ? { ...card, marinara: next } : card;
+          return wounds.has(key) ? withMarinaraVitals(grown, wounds.get(key)!) : grown;
+        })
+      : null;
   return { growth, cards };
 }
