@@ -215,6 +215,33 @@ const REFUSED_GATEWAY_FIELD_TTL_MS = 60 * 60 * 1000;
 const REFUSED_GATEWAY_FIELD_MAX = 256;
 const REQUIRED_GATEWAY_FIELDS = new Set(["model", "messages", "system"]);
 
+/** Successful top-level-system repairs are shared across both Chat Completions entrypoints. */
+const topLevelSystemGateways = new Map<string, number>();
+const TOP_LEVEL_SYSTEM_TTL_MS = 60 * 60 * 1000;
+const TOP_LEVEL_SYSTEM_MAX = 256;
+
+function liftLeadingSystemInstructions(body: Record<string, unknown>): boolean {
+  if (!Array.isArray(body.messages)) return false;
+  let system = body.system;
+  let count = 0;
+  const retained = [];
+  for (const message of body.messages) {
+    if (message?.role !== "system" && message?.role !== "developer") break;
+    // Directive-only rows are legal anywhere; preserve them without hiding subsequent instructions.
+    if (Array.isArray(message.content) && message.content.length === 0) {
+      retained.push(message);
+    } else {
+      if (typeof message.content !== "string" && !Array.isArray(message.content)) break;
+      system = system == null ? message.content : joinWireContent(system, message.content);
+    }
+    count++;
+  }
+  if (count === retained.length) return false;
+  body.system = system;
+  body.messages = [...retained, ...body.messages.slice(count)];
+  return true;
+}
+
 function gatewayFieldKey(baseUrl: string, model: string, field: string): string {
   return `${baseUrl}\n${model}\n${field}`;
 }
@@ -1070,13 +1097,6 @@ export class OpenAIProvider extends BaseLLMProvider {
     stream: boolean,
     options: ChatOptions,
   ): Promise<Response> {
-    // The messages here are the ones about to go out: shaped for Claude, and retold when this endpoint refused the
-    // `tool` role before. Debug mode shows what the model actually reads, not the transcript it came from.
-    logDebugOverride(
-      options.debugMode === true || isDebugAgentsEnabled(),
-      "[debug/openai] chat request messages:\n%s",
-      debugJson(body.messages),
-    );
     for (const field of Object.keys(body)) {
       if (
         !REQUIRED_GATEWAY_FIELDS.has(field) &&
@@ -1089,22 +1109,45 @@ export class OpenAIProvider extends BaseLLMProvider {
         delete body[field];
       }
     }
+    const systemKey = `${this.baseUrl}\n${options.model}`;
+    let liftedSystem = false;
+    if (recentlyRefused(topLevelSystemGateways, systemKey, TOP_LEVEL_SYSTEM_TTL_MS)) {
+      liftLeadingSystemInstructions(body);
+    }
     let droppedField: string | undefined;
-    const sendOnce = () =>
-      llmFetch(url, {
+    const sendOnce = () => {
+      logDebugOverride(
+        options.debugMode === true || isDebugAgentsEnabled(),
+        "[debug/openai] chat wire prompt:\n%s",
+        debugJson({ system: body.system, messages: body.messages }),
+      );
+      return llmFetch(url, {
         method: "POST",
         headers: this.buildHeaders(),
         body: JSON.stringify(body),
         bufferResponse: !stream,
         ...(options.signal ? { signal: options.signal } : {}),
       });
-    // Wrap every existing compatibility retry too: gateways may report field and message-shape errors in either order.
-    // Only one field-removal retry per request; remember it only after the resulting request succeeds.
+    };
+    // Every send, including later message/effort repairs, can expose either refusal in either order.
+    // Each repair has its own one-retry budget; remember only requests the gateway accepted.
     const send = async () => {
       let response = await sendOnce();
-      if (response.status === 400 && !droppedField) {
-        const field = refusedRequestField(await response.clone().text(), body);
-        if (field) {
+      while (response.status === 400) {
+        const detail = await response.clone().text();
+        if (
+          !liftedSystem &&
+          /use the top-level ["']system["'] parameter for the initial system prompt/i.test(detail) &&
+          liftLeadingSystemInstructions(body)
+        ) {
+          liftedSystem = true;
+          logger.warn(
+            "[OpenAI] %s requires top-level system instructions; retrying once with leading instructions lifted",
+            this.chatCompletionsErrorLabel(),
+          );
+        } else {
+          const field = !droppedField && refusedRequestField(detail, body);
+          if (!field) break;
           droppedField = field;
           delete body[field];
           logger.warn(
@@ -1113,55 +1156,24 @@ export class OpenAIProvider extends BaseLLMProvider {
             field,
             options.model,
           );
-          response = await sendOnce();
         }
+        response = await sendOnce();
       }
-      if (response.ok && droppedField) {
-        rememberRefusal(
-          refusedGatewayFields,
-          gatewayFieldKey(this.baseUrl, options.model, droppedField),
-          REFUSED_GATEWAY_FIELD_MAX,
-        );
+      if (response.ok) {
+        if (liftedSystem) rememberRefusal(topLevelSystemGateways, systemKey, TOP_LEVEL_SYSTEM_MAX);
+        if (droppedField) {
+          rememberRefusal(
+            refusedGatewayFields,
+            gatewayFieldKey(this.baseUrl, options.model, droppedField),
+            REFUSED_GATEWAY_FIELD_MAX,
+          );
+        }
       }
       return response;
     };
     let response = await send();
     if (response.ok) return response;
     let errorText = await response.text();
-    // Some Chat Completions gateways pass messages straight to Anthropic. Only their explicit refusal opts in:
-    // ordinary OpenAI-compatible endpoints must keep system instructions in messages.
-    if (
-      response.status === 400 &&
-      /use the top-level ["']system["'] parameter for the initial system prompt/i.test(errorText) &&
-      Array.isArray(body.messages)
-    ) {
-      let count = 0;
-      let system = body.system;
-      for (const message of body.messages) {
-        if (message.role !== "system" && message.role !== "developer") break;
-        // Leave directive-only rows (content: [] with output_config) in place.
-        if (Array.isArray(message.content) && message.content.length === 0) break;
-        if (typeof message.content !== "string" && !Array.isArray(message.content)) break;
-        system = system == null ? message.content : joinWireContent(system, message.content);
-        count++;
-      }
-      if (count > 0) {
-        body.system = system;
-        body.messages = body.messages.slice(count);
-        logger.warn(
-          "[OpenAI] %s requires top-level system instructions; retrying once with leading instructions lifted",
-          this.chatCompletionsErrorLabel(),
-        );
-        logDebugOverride(
-          options.debugMode === true || isDebugAgentsEnabled(),
-          "[debug/openai] top-level system retry prompt:\n%s",
-          debugJson({ system: body.system, messages: body.messages }),
-        );
-        response = await send();
-        if (response.ok) return response;
-        errorText = await response.text();
-      }
-    }
     if (ROLE_ALTERNATION_ERROR.test(errorText) && Array.isArray(body.messages)) {
       const messages = alternateWireMessageRoles(body.messages);
       if (JSON.stringify(messages) !== JSON.stringify(body.messages)) {
