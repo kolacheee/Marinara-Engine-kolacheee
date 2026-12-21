@@ -87,6 +87,8 @@ export interface Overworld3dApi {
   /** Exploration: per map cell 1 when seen (a light fog over the rest); null: no fog. */
   setSeen(width: number, height: number, bits: Uint8Array | null): void;
   nodeList(): Array<{ id: string; at: { x: number; y: number }; taken: boolean }>;
+  /** Danger view: each map cell's band low level (0 none), row by row; null hides it. */
+  setDanger(width: number, height: number, levels: Uint8Array | null): void;
   setWeather(weather: { width: number; height: number; types: WeatherType[] } | null): void;
   pause(on: boolean): void;
   isPaused(): boolean;

@@ -6,7 +6,7 @@
 // seconds, and a walk passes its days. The next turn tells the Game Master where the party walked.
 // ──────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import { DoorOpen, Footprints, Hammer, MapPin, Sparkles, Tent, X } from "lucide-react";
+import { DoorOpen, Footprints, Hammer, MapPin, Skull, Sparkles, Tent, X } from "lucide-react";
 import { useTranslation, useTranslation as useUiTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
@@ -60,6 +60,7 @@ import {
   useOverworldWalk,
   useOverworldWaystone,
   useOverworldHire,
+  useSaveWorldBand,
 } from "../../hooks/use-game";
 import { chatKeys, useChat } from "../../hooks/use-chats";
 import { useQueryClient } from "@tanstack/react-query";
@@ -142,6 +143,11 @@ export function WorldOverworld({
   const craftMutation = useOverworldCraft();
   const { data: chatDetail } = useChat(chatId);
   const [craftOpen, setCraftOpen] = useState(false);
+  // Danger view (region spawns, ported from the 2D map): the land's level bands over the map, and a band
+  // editor on each settlement's card.
+  const [dangerView, setDangerView] = useState(false);
+  const [bandDraft, setBandDraft] = useState<{ place: string; low: string; high: string } | null>(null);
+  const saveBand = useSaveWorldBand();
   const queryClient = useQueryClient();
   const enterMutation = useDungeonEnter();
 
@@ -318,6 +324,18 @@ export function WorldOverworld({
     if (!scene3d) return;
     scene3d.setSeen(world.width, world.height, seen ? worldSeenBits(seen, world.width, world.height) : null);
   }, [scene3d, seen, world.width, world.height]);
+  const bands = overworld?.bands ?? null;
+  const bandCells = bands?.cells ?? null;
+  useEffect(() => {
+    if (!scene3d) return;
+    if (!dangerView || !bandCells || bandCells.length !== world.width * world.height) {
+      scene3d.setDanger(world.width, world.height, null);
+      return;
+    }
+    const levels = new Uint8Array(bandCells.length);
+    for (let i = 0; i < bandCells.length; i++) levels[i] = parseInt(bandCells[i]!, 36) || 0;
+    scene3d.setDanger(world.width, world.height, levels);
+  }, [scene3d, dangerView, bandCells, world.width, world.height]);
   // Gathering (gameplay plan): the world's nodes, those taken shown bare until they grow back. A take is the
   // Engine's to resolve from data; the party's own spot goes with it, since its last steps may still be on the way.
   const takenKey = (overworld?.nodesTaken ?? []).join(",");
@@ -803,6 +821,38 @@ export function WorldOverworld({
                 <X size={12} />
               </button>
             </div>
+            {bands?.settlements[chosen.id] && !dangerView && (
+              <div className="mt-1 text-white/55" data-component="WorldOverworld.BandChip">
+                {t("game.overworld.bandTitle", {
+                  low: bands.settlements[chosen.id]!.low,
+                  high: bands.settlements[chosen.id]!.high,
+                })}
+              </div>
+            )}
+            {dangerView && bands?.settlements[chosen.id] && (
+              <BandEditor
+                band={bands.settlements[chosen.id]!}
+                draft={bandDraft?.place === chosen.id ? bandDraft : null}
+                onDraft={(low, high) => setBandDraft({ place: chosen.id, low, high })}
+                saving={saveBand.isPending}
+                onSave={(band) =>
+                  saveBand.mutate(
+                    { chatId, place: chosen.id, band, edits: game.edits as Record<string, unknown> | undefined },
+                    {
+                      onSuccess: () => {
+                        setBandDraft(null);
+                        void queryClient.invalidateQueries({ queryKey: gameKeys.overworld(chatId) });
+                        toast.success(t("game.overworld.bandSaved", { name: chosen.name }));
+                      },
+                      onError: (error) =>
+                        toast.error(
+                          error instanceof Error && error.message ? error.message : t("game.overworld.bandSaveFailed"),
+                        ),
+                    },
+                  )
+                }
+              />
+            )}
             {chosen.id === here &&
             roamAt &&
             Math.hypot(chosen.at.x - roamAt.x, chosen.at.y - roamAt.y) > WORLD_ROAM_AT_PLACE ? (
@@ -1136,6 +1186,21 @@ export function WorldOverworld({
               {t("game.overworld3d.craft")}
             </button>
           )}
+          {bands && (
+            <button
+              type="button"
+              onClick={() => setDangerView((on) => !on)}
+              className={cn(
+                "flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/65 px-3 py-1.5 text-xs font-semibold text-white/85 shadow-lg backdrop-blur-md transition-colors hover:bg-black/80 hover:text-white",
+                dangerView && "border-rose-400/60 text-rose-100",
+              )}
+              aria-pressed={dangerView}
+              data-component="WorldOverworld.Danger"
+            >
+              <Skull size={13} />
+              {t("game.overworld.danger")}
+            </button>
+          )}
           {stoneAt && (
             <div
               className="w-72 rounded-xl border border-sky-300/30 bg-black/80 p-2 text-xs text-white/85 shadow-xl backdrop-blur-md"
@@ -1347,5 +1412,94 @@ export function WorldOverworld({
         )}
       </div>
     </>
+  );
+}
+
+/** A settlement's level band on the danger view's card: the band as it stands, where it came from, and the
+ *  creator's own to set or take back (saved in the world's edits; the story's `[danger:]` band still wins). */
+function BandEditor({
+  band,
+  draft,
+  onDraft,
+  saving,
+  onSave,
+}: {
+  band: { low: number; high: number; from: "map" | "edit" | "story"; map: { low: number; high: number } };
+  draft: { low: string; high: string } | null;
+  onDraft: (low: string, high: string) => void;
+  saving: boolean;
+  onSave: (band: { low: number; high: number } | null) => void;
+}) {
+  const { t } = useTranslation();
+  const low = draft?.low ?? String(band.low);
+  const high = draft?.high ?? String(band.high);
+  const lowNumber = Math.round(Number(low));
+  const highNumber = Math.round(Number(high));
+  const valid =
+    Number.isFinite(lowNumber) &&
+    Number.isFinite(highNumber) &&
+    lowNumber >= 1 &&
+    highNumber <= 30 &&
+    highNumber >= lowNumber;
+  const from =
+    band.from === "story"
+      ? t("game.overworld.bandFromStory")
+      : band.from === "edit"
+        ? t("game.overworld.bandFromEdit")
+        : t("game.overworld.bandFromMap");
+  const input =
+    "w-12 rounded border border-white/20 bg-black/40 px-1.5 py-0.5 text-center text-xs text-white outline-none focus:border-white/60";
+  return (
+    <div className="mt-2 rounded-lg border border-white/10 bg-white/5 p-2" data-component="WorldOverworld.Band">
+      <div className="font-semibold text-white">{t("game.overworld.bandTitle", { low: band.low, high: band.high })}</div>
+      <div className="text-white/55">{from}</div>
+      {band.from === "story" && <div className="mt-1 text-white/55">{t("game.overworld.bandStoryNote")}</div>}
+      <div className="mt-2 flex items-center gap-1.5">
+        <label className="flex items-center gap-1 text-white/70">
+          {t("game.overworld.bandLow")}
+          <input
+            type="number"
+            min={1}
+            max={30}
+            value={low}
+            onChange={(event) => onDraft(event.target.value, high)}
+            onKeyDown={(event) => event.stopPropagation()}
+            className={input}
+          />
+        </label>
+        <label className="flex items-center gap-1 text-white/70">
+          {t("game.overworld.bandHigh")}
+          <input
+            type="number"
+            min={1}
+            max={30}
+            value={high}
+            onChange={(event) => onDraft(low, event.target.value)}
+            onKeyDown={(event) => event.stopPropagation()}
+            className={input}
+          />
+        </label>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        <button
+          type="button"
+          disabled={!valid || saving}
+          onClick={() => onSave({ low: lowNumber, high: highNumber })}
+          className="rounded-lg bg-[var(--primary)] px-2.5 py-1 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-40"
+        >
+          {t("game.overworld.bandSave")}
+        </button>
+        {band.from === "edit" && (
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => onSave(null)}
+            className="rounded-lg border border-white/20 px-2.5 py-1 text-xs text-white/80 hover:bg-white/10 disabled:opacity-40"
+          >
+            {t("game.overworld.bandReset", { low: band.map.low, high: band.map.high })}
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
