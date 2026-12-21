@@ -316,8 +316,9 @@ export async function mountBoard3d(host, opts = {}) {
     const capHue = new THREE.Color(RM ? RM.cap : D ? D.wallTint : look.wallTint || (b.environment === 'mansion' ? 0x7a5238 : b.environment === 'spaceship' ? 0x708090 : 0x8a8078)), capHsl = capHue.getHSL({});
     // (plain, a block of wall read as a hole in the floor: it carries the wall's own stone, dark and laid crosswise, and it
     // is lighter toward the edges, so it reads as a solid top)
+    // (a room's partition and a station's bulkhead, lit like the floor, read as a counter or a planter bed: kept darker and grey)
     const capMap = (D ? D.wallMat?.map : look.indoor ? look.wall?.() : null) || null;   // indoors only: on broken concrete or a field wall outdoors it read as planks
-    const topM = new THREE.MeshStandardMaterial({ map: capMap, color: new THREE.Color().setHSL(capHsl.h, Math.min(.3, capHsl.s), capMap ? (look.dark || D ? .4 : .44) : look.dark || D ? .17 : .21, THREE.SRGBColorSpace), roughness: .95 });
+    const topM = new THREE.MeshStandardMaterial({ map: capMap, color: new THREE.Color().setHSL(capHsl.h, Math.min(RM || D?.station || b.environment === 'mansion' ? .12 : .3, capHsl.s), capMap ? (RM || D?.station || b.environment === 'mansion' ? .2 : look.dark || D ? .4 : .44) : look.dark || D ? .17 : .21, THREE.SRGBColorSpace), roughness: .95 });
     // (pale, it ringed the dark top like the lip of a hole: on a stone top it is the top's own edge in shadow, darker)
     const copeM = new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(capHsl.h, Math.min(.25, capHsl.s), capMap ? .1 : D?.dark || look.dark ? .5 : .64, THREE.SRGBColorSpace), roughness: .85 });
     const isWall = (n) => { const m = n && offMap(n); return !!m && (m.terrain === 'wall' || (m.solid && m.terrain !== 'mountain' && m.terrain !== 'water' && m.terrain !== 'rock')); };
