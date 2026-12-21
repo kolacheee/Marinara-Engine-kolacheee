@@ -307,7 +307,17 @@ const SPEAKER_TYPE_RE = /^(?:main|side|extra|action|thought|whisper(?::[^[\]]*)?
  * (`[Thistle](/whisper:Brannagh) [main] [scared]:`), whose target is read as one more slot. A line
  * with no type slot, or with no bracket after the speaker, is returned as it is.
  */
+// A speaker written without its brackets ahead of a type slot: `??? [side] [angry]: "…"` (fork: Codex
+// playtests saw these raw in the narration). At most four words, none of them bracketed or quoted.
+const BARE_SPEAKER_RE =
+  /^(\s*)((?:[^\s[\]:"“*.,;!]+)(?: [^\s[\]:"“*.,;!]+){0,3})\s+(\[(?:main|side|extra|action|thought|whisper(?::[^[\]]*)?)\](?:\s*\[[^[\]]+\])?\s*(?::|[-–—]\s))/i;
+
 export function repairGameSpeakerLine(line: string): string {
+  if (line.trimStart()[0] !== "[") {
+    const bare = BARE_SPEAKER_RE.exec(line);
+    if (!bare) return line;
+    line = `${bare[1]}[${bare[2]}] ${line.slice(bare[1]!.length + bare[2]!.length).trimStart()}`;
+  }
   let at = 0;
   while (line[at] === " " || line[at] === "\t") at++;
   const slots: string[] = [];

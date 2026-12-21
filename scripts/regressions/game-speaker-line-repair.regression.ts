@@ -193,4 +193,13 @@ assert.ok(
   `no stray full stop: ${JSON.stringify(namedLine)}`,
 );
 
+// A speaker written without brackets ahead of a type slot (fork, Codex playtests: `??? [side] [angry]:` raw in
+// the narration) is bracketed; a sentence ahead of a slot is not taken for a name.
+assert.equal(repairGameSpeakerLine('??? [side] [angry]: "Get out."'), '[???] [side] [angry]: "Get out."');
+assert.equal(repairGameSpeakerLine('Old Man Tav [main]: "Hi."'), '[Old Man Tav] [main]: "Hi."');
+assert.equal(repairGameSpeakerLine("The wind howls. [side]: no"), "The wind howls. [side]: no");
+assert.equal(repairGameSpeakerLine("plain prose, no slot"), "plain prose, no slot");
+const bare = prose('??? [side] [angry]: "Get out of my shop."');
+assert.deepEqual(bare[0]?.slice(0, 2), ["dialogue", "???"], `bare speaker shown as a line: ${JSON.stringify(bare)}`);
+
 console.log("Drifted GM speaker lines are repaired, and a whisper keeps its target.");
