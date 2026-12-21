@@ -31,7 +31,9 @@ const NAMES = [
 
 for (const kitId of KITS)
   test(`3D Overworld draws a ${kitId} world`, async ({ page, request }, testInfo) => {
-    test.setTimeout(600_000);
+    // ponytail: software WebGL rebuilds the wuxia world in about two minutes after each reload, so its full walk
+    // (map, town, roam, dungeon, back) runs past ten; a GPU runner would need far less.
+    test.setTimeout(900_000);
     const parsed = parseWorldKit(WORLD_STARTER_KITS.find((kit) => kit.id === kitId)!);
     if (!parsed.ok) throw new Error("kit");
     const kit = parsed.kit;
