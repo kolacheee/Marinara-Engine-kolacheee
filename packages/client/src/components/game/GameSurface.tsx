@@ -358,6 +358,7 @@ import { GameNarration } from "./GameNarration";
 import { formatNarration } from "./game-narration-format";
 import { GameInput } from "./GameInput";
 import { GameMapPanel, MobileMapButton } from "./GameMap";
+import { DungeonMiniMap } from "./DungeonMiniMap";
 import { GameProgressClocks } from "./GameProgressClocks";
 import { GamePartyBar } from "./GamePartyBar";
 import type { GameCharacterSheetGameCard, GameCharacterSheetRuleset } from "@/components/game/GameCharacterSheet";
@@ -9672,7 +9673,8 @@ function GameSurfaceComponent({
   const dungeonMapOpen = useMemo(() => gameDungeonMapFromMetadata(chatMeta) !== null, [chatMeta]);
   // Where a fight happens, for the 3D board's look (3D pivot): the dungeon the party is in (its set), else the
   // town when the party is in one.
-  const boardDungeonSet = useMemo(() => gameDungeonMapFromMetadata(chatMeta)?.set ?? null, [chatMeta]);
+  const keptDungeonMap = useMemo(() => gameDungeonMapFromMetadata(chatMeta), [chatMeta]);
+  const boardDungeonSet = keptDungeonMap?.set ?? null;
   const boardInTown = chatMeta.gameWorldView === "town";
   const boardPlace = useMemo(
     () => ({ dungeonSet: boardDungeonSet, town: boardInTown, family: artFamily, kitId: gameKit?.id ?? null }),
@@ -15035,6 +15037,15 @@ function GameSurfaceComponent({
                         chatId={activeChatId}
                         constraintsRef={hudSurfaceRef}
                         inFight={combatUiActive}
+                        dungeonName={dungeonShown ? keptDungeonMap?.name : undefined}
+                        dungeon={
+                          dungeonShown && keptDungeonMap ? (
+                            <DungeonMiniMap
+                              map={keptDungeonMap}
+                              label={t("game.dungeon.miniMap", { name: keptDungeonMap.name })}
+                            />
+                          ) : undefined
+                        }
                       />
                     </div>
 
@@ -16208,7 +16219,15 @@ function GameSurfaceComponent({
           !replayActive &&
           !boardFightOnScreen &&
           (dungeonMapOpen || gameWorld) && (
-            <div className="pointer-events-auto absolute left-3 top-3 z-[30] flex gap-1.5" data-ov-view-switch>
+            <div
+              className={cn(
+                "pointer-events-auto absolute top-3 z-[30] flex gap-1.5",
+                // in a dungeon the docked map holds the top-left corner (its title is what folds it): the switch
+                // stands at the top's middle, above the dungeon's name
+                dungeonShown ? "left-1/2 -translate-x-1/2" : "left-3",
+              )}
+              data-ov-view-switch
+            >
               {dungeonMapOpen && (
                 <button
                   type="button"

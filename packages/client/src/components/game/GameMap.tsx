@@ -1,4 +1,13 @@
-import { useState, useCallback, useEffect, useRef, type FocusEvent, type PointerEvent, type RefObject } from "react";
+import {
+  useState,
+  useCallback,
+  useEffect,
+  useRef,
+  type FocusEvent,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { motion } from "framer-motion";
 import type { GameMap, GameActiveState, SpatialContextResponse } from "@marinara-engine/shared";
 import { GameGridMap } from "./GameGridMap";
@@ -593,6 +602,10 @@ interface GameMapPanelProps extends GameMapProps {
   docked?: boolean;
   /** A fight's board is up: the map keeps a folded-or-open state of its own there, folded at first. */
   inFight?: boolean;
+  /** The party is in a dungeon: its floor is shown in place of the story map, which stays a click away. */
+  dungeon?: ReactNode;
+  /** The dungeon's name, the panel's title while its floor is shown. */
+  dungeonName?: string;
 }
 
 /** Desktop: inline collapsible panel. */
@@ -618,6 +631,8 @@ export function GameMapPanel({
   constraintsRef,
   docked = false,
   inFight,
+  dungeon,
+  dungeonName,
 }: GameMapPanelProps) {
   const { t: localizeUi } = useUiTranslation();
   // Folded or open as the player last left it, kept apart for a fight: there the map starts folded,
@@ -630,6 +645,8 @@ export function GameMapPanel({
   const [stateHovered, setStateHovered] = useState(false);
   const [mapZoom, setMapZoom] = useState(1);
   const [mapViewMode, setMapViewMode] = useState<GameMapViewMode>("world");
+  const [storyMapUnderground, setStoryMapUnderground] = useState(false);
+  const showDungeon = !!dungeon && !storyMapUnderground;
   const pendingSpatialTransition = useChatStore((state) => state.pendingSpatialTransitions.get(chatId) ?? null);
   const draggable = useDraggablePanel(chatId, "map");
   const { toggleLocked, resetPosition, x, y, handleDragEnd } = draggable;
@@ -649,7 +666,7 @@ export function GameMapPanel({
     />
   );
 
-  if (!map && !hasWorldMap) {
+  if (!map && !hasWorldMap && !dungeon) {
     // Nothing to show and nothing worth making mid-fight: the box would only lie over the fight
     // board's top-left squares.
     if (inFight) return null;
@@ -678,7 +695,8 @@ export function GameMapPanel({
     );
   }
 
-  const mapName = effectiveMapView === "world" ? "World map" : map?.name || "Local map";
+  const mapName =
+    showDungeon && dungeonName ? dungeonName : effectiveMapView === "world" ? "World map" : map?.name || "Local map";
   const shouldMarquee = mapName.length > 18;
   const stateCfg = gameState ? STATE_CONFIG[gameState] : null;
   const StateIcon = stateCfg?.icon ?? null;
@@ -769,8 +787,20 @@ export function GameMapPanel({
           {collapsed ? <ChevronDown size={12} /> : <ChevronUp size={12} />}
         </span>
       </div>
-      {!collapsed && hasWorldMap && <GameMapViewTabs value={effectiveMapView} onChange={setMapViewMode} />}
-      {!collapsed && effectiveMapView === "local" && mapOptions.length > 1 && (
+      {!collapsed && dungeon && (
+        <button
+          type="button"
+          onClick={() => setStoryMapUnderground((v) => !v)}
+          className="self-start rounded border border-[var(--marinara-chat-chrome-button-border)] px-1.5 py-0.5 text-[0.625rem] text-[var(--marinara-chat-chrome-panel-muted)] hover:text-[var(--marinara-chat-chrome-button-text-hover)]"
+        >
+          {localizeUi(showDungeon ? "ui.game.gamemappanel.showStoryMap" : "ui.game.gamemappanel.showDungeon")}
+        </button>
+      )}
+      {!collapsed && showDungeon && dungeon}
+      {!collapsed && !showDungeon && hasWorldMap && (
+        <GameMapViewTabs value={effectiveMapView} onChange={setMapViewMode} />
+      )}
+      {!collapsed && !showDungeon && effectiveMapView === "local" && mapOptions.length > 1 && (
         <div className="flex items-center gap-1">
           <Select
             label={localizeUi("ui.game.gamemappanel.viewMap")}
@@ -789,6 +819,7 @@ export function GameMapPanel({
         </div>
       )}
       {!collapsed &&
+        !showDungeon &&
         (effectiveMapView === "world" && spatialContext ? (
           <CapabilityElement
             packageId="hierarchical-maps"

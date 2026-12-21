@@ -127,6 +127,10 @@ test("the Game Master opens a crypt, the party walks it, and leaves by the way o
     await expect(page.locator("[data-dungeon3d]")).toHaveAttribute("data-dungeon3d", "ready", { timeout: 60_000 });
     type Dg = { screenOf(x: number, y: number): { x: number; y: number } };
     const canvas = page.locator("[data-dungeon3d-canvas]");
+    // The docked map shows the crypt's own floor; folded, so the walk below reads the whole canvas.
+    await expect(page.locator('[data-component="DungeonMiniMap"]')).toBeVisible();
+    await page.locator('[data-tour="game-map"] > [role="button"]').first().click();
+    await expect(page.locator('[data-component="DungeonMiniMap"]')).toHaveCount(0);
     let here = kept.at;
     const walkTo = async (target: { x: number; y: number }) => {
       while (here.x !== target.x || here.y !== target.y) {
