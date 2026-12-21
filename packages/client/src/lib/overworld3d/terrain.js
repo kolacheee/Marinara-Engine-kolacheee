@@ -259,11 +259,16 @@ export function buildTerrain(W, G, opts = {}) {
       }` : ''}
       diffuseColor.rgb *= col;
       // night streets: modern asphalt catches the sodium lamps; cyberpunk kerbs glow neon (cyan / magenta by block)
+      // Faint moonlight preserves the route's value even under trees, without washing out the ground textures.
       vec3 gGlow = vec3(0.);
+      if (uNight > .5) {
+        if ((road < rw && river > .05) || street < .22) gGlow = vec3(.006, .009, .014) + col * .06;
+        else if (coast > .4 && vWP.y >= 0. && vWP.y < .3) gGlow = vec3(.008, .012, .02) + col * .06;
+      }
       if (uNight > .5 && uTownKind > 2.5 && (street < .3 || (road < rw && river > .05))) {
         bool kerb = street >= .17 && street < .3;
-        if (uTownKind > 3.5) gGlow = kerb ? (h21(floor(tp * .5)) > .5 ? vec3(.0, .13, .17) : vec3(.15, .01, .13)) : col * vec3(.25, .3, .5);
-        else gGlow = kerb ? vec3(.05, .04, .025) : col * vec3(.3, .22, .1);
+        if (uTownKind > 3.5) gGlow += kerb ? (h21(floor(tp * .5)) > .5 ? vec3(.0, .13, .17) : vec3(.15, .01, .13)) : col * vec3(.25, .3, .5);
+        else gGlow += kerb ? vec3(.05, .04, .025) : col * vec3(.3, .22, .1);
       }
     `).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n      totalEmissiveRadiance += gGlow;');
   };

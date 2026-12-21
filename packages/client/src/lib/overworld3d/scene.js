@@ -64,7 +64,7 @@ export async function mountOverworld3d(host, opts) {
     G.pack = packGround = await loadPackGround(opts.tilePack, P.season);
     const terrain = buildTerrain(W, G, { season: P.season, family: W.data.family, night: P.night }); scene.add(terrain.group); log('terrain');
     const hTex = heightTexture(W);
-    water = buildWater(W, hTex, { ice: false, winter: P.season === 3, pack: G.pack }); scene.add(water.group); if (opts.water === false) water.group.visible = false;
+    water = buildWater(W, hTex, { ice: false, winter: P.season === 3, night: P.night, pack: G.pack }); scene.add(water.group); if (opts.water === false) water.group.visible = false;
     // models (settlements, streets, trees, props); one that fails leaves the rest standing
     for (const [name, M] of [['settlements', SET], ['urban', URB], ['trees', TREES], ['props', PROPS]]) {
       try { const r = await M.build(W, { season: P.season, night: P.night, G, scene }); if (r?.group) scene.add(r.group); if (r) extras.push(r); log(name); await breathe(); }
@@ -78,7 +78,7 @@ export async function mountOverworld3d(host, opts) {
   // ---- light: a warm low sun from the south-east (shadows fall north-west, toward the back of the view), cool sky fill
   const day = !P.night, neonNight = !day && data.kit === 'cyberpunk';
   const sky = day ? 0x9fc3e0 : neonNight ? 0x1a1030 : 0x0c1226;
-  const sun = new THREE.DirectionalLight(day ? 0xffe2b8 : 0x8aa0f0, day ? 3.1 : 1.0);
+  const sun = new THREE.DirectionalLight(day ? 0xffe2b8 : 0xa3b9df, day ? 3.1 : 1.15);
   scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 60, 140);
   let fitD = 0;
   const fogFit = () => { if (fitD === P.d) return; fitD = P.d; const e = Math.max(45, P.d * 1.05); Object.assign(sun.shadow.camera, { left: -e, right: e, top: e, bottom: -e, far: Math.max(160, P.d * 3) }); sun.shadow.camera.updateProjectionMatrix(); if (!scene.fog) return; scene.fog.near = Math.max(60, P.d * 1.6); scene.fog.far = Math.max(140, P.d * 3.2); WX?.refit(); };
@@ -114,9 +114,10 @@ export async function mountOverworld3d(host, opts) {
     composer = new EffectComposer(renderer); composer.setPixelRatio(1); composer.setSize(w, h);
     composer.addPass(new RenderPass(scene, cam));
     composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), ...(SPACE ? SPACE.bloom : [day ? .16 : neonNight ? .7 : .45, .45, day ? .96 : .78])));
-    const tilt = (dir) => new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(w, h) }, dir: { value: dir }, focus: { value: .5 }, band: { value: .26 }, amount: { value: 2.4 * Math.min(1, w / 1600) + .8 } }, vertexShader: vs,
+    const strongTilt = opts.tiltShift === 'strong';
+    const tilt = (dir) => new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(w, h) }, dir: { value: dir }, focus: { value: .5 }, band: { value: strongTilt ? .26 : .38 }, amount: { value: strongTilt ? 2.4 * Math.min(1, w / 1600) + .8 : .35 * Math.min(1, w / 1600) } }, vertexShader: vs,
       fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 res; uniform vec2 dir; uniform float focus, band, amount; varying vec2 vUv;
-      void main(){ float dy = vUv.y - focus; float b = dy < 0. ? band * 1.4 : band; float d = max(0., abs(dy) - b) / (0.5 - b); float r = amount * d * d;
+      void main(){ float dy = vUv.y - focus; float b = dy < 0. ? min(.45, band * 1.4) : band; float d = max(0., abs(dy) - b) / (0.5 - b); float r = amount * d * d;
         vec4 c = vec4(0.); float tw = 0.; for (int i=-6;i<=6;i++){ float w = exp(-float(i*i)/18.); c += texture2D(tDiffuse, vUv + dir * float(i) * r / res) * w; tw += w; } gl_FragColor = c / tw; }` });
     if (P.hq) { composer.addPass(tilt(new THREE.Vector2(1, 0))); composer.addPass(tilt(new THREE.Vector2(0, 1))); }
     composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: vs,
