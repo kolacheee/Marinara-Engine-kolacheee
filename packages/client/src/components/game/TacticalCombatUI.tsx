@@ -1706,7 +1706,7 @@ export function TacticalCombatUI({
                 // An enemy with no picture of its own is drawn with its creature art when the pack has it.
                 const creature =
                   unit.side === "party"
-                    ? partySpriteArt(unit.id, unit.name)
+                    ? partySpriteArt(unit.id, unit.name, resolveSprite(unit.sprite).kind !== "url")
                     : resolveSprite(unit.sprite).kind !== "url"
                       ? findCreatureArtIn(creaturePacks, { name: unit.name })
                       : null;

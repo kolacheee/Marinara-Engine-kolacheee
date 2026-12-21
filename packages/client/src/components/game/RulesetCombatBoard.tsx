@@ -1055,7 +1055,7 @@ export function RulesetCombatBoard({
                 // An opponent with no picture of its own is drawn with its creature art when the pack has it.
                 const creature =
                   combatant.side === "party"
-                    ? partySpriteArt(combatant.id, combatant.name)
+                    ? partySpriteArt(combatant.id, combatant.name, sprite.kind !== "url")
                     : sprite.kind !== "url"
                       ? findCreatureArtIn(creaturePacks, {
                           creature: combatant.creature,

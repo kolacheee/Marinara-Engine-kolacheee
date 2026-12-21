@@ -1,3 +1,5 @@
+import type { CreaturePack, CreaturePackCreature } from "@marinara-engine/shared";
+
 /** Combat IDs can differ from card IDs. A name fallback is safe only when unambiguous. */
 export function findPartySpriteMember<T extends { id: string; name: string }>(
   members: readonly T[],
@@ -18,4 +20,45 @@ export function partySpriteMemberSheets<T extends { id: string; name: string }>(
   sheetFor: (id: string, name: string) => string | null,
 ): readonly (string | null)[] {
   return members.map((member) => sheetFor(member.id, member.name));
+}
+
+/** Shipped, trusted walk sheets use the same crop contract as validated card art. */
+export function defaultPartySpriteArt(
+  kitId: string | null | undefined,
+  slot: number,
+  baseUrl = "/",
+): { pack: CreaturePack; creature: CreaturePackCreature } {
+  const kits = [
+    "high_fantasy",
+    "wuxia_xianxia",
+    "post_apocalyptic",
+    "modern_day",
+    "cyberpunk",
+    "space_opera",
+    "the_1920s",
+  ];
+  const kit = kitId === "modern_supernatural" ? "modern_day" : kits.includes(kitId ?? "") ? kitId! : "high_fantasy";
+  const index = Number.isInteger(slot) && slot >= 0 ? slot % 4 : 0;
+  const id = `party-${kit}-${index}`;
+  const creature: CreaturePackCreature = {
+    id,
+    match: [id],
+    size: "medium",
+    w: 1,
+    h: 2,
+    frames: 3,
+    variants: [{ sheet: id, x: 0, y: 0 }],
+  };
+  return {
+    creature,
+    pack: {
+      creaturePackVersion: 1,
+      id,
+      name: id,
+      version: 1,
+      tileSize: 48,
+      sheets: [{ id, png: `${baseUrl}party-sprites/${kit}/${index}.png`, width: 144, height: 384 }],
+      creatures: [creature],
+    },
+  };
 }

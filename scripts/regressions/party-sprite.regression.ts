@@ -14,7 +14,13 @@ import {
   personaFromCard,
 } from "../../packages/shared/src/utils/authored-card.js";
 import { personaCreateInputSchema } from "../../packages/shared/src/schemas/persona.schema.js";
-import { findPartySpriteMember, partySpriteMemberSheets } from "../../packages/client/src/lib/party-sprite-member.js";
+import {
+  defaultPartySpriteArt,
+  findPartySpriteMember,
+  partySpriteMemberSheets,
+} from "../../packages/client/src/lib/party-sprite-member.js";
+import { creaturePackSchema } from "../../packages/shared/src/features/world/creature-pack.js";
+import { creatureArtFrame } from "../../packages/shared/src/features/tactical-combat/creature-art.js";
 
 const bytes = readFileSync(new URL("../../packages/client/public/party-sprites/commoner.png", import.meta.url));
 const sprite = { version: 1 as const, png: `data:image/png;base64,${bytes.toString("base64")}` };
@@ -119,4 +125,45 @@ assert.deepEqual(
 validated.delete("b");
 assert.deepEqual(partySpriteMemberSheets(members, sheetFor), [null, null, "second-validated-sheet"]);
 assert.deepEqual(partySpriteMemberSheets([members[0]!], sheetFor), [null]);
-process.stdout.write("Party sprite validation, projection, identity and ordered scene-list regressions passed.\n");
+const kits = [
+  "high_fantasy",
+  "wuxia_xianxia",
+  "post_apocalyptic",
+  "modern_day",
+  "cyberpunk",
+  "space_opera",
+  "the_1920s",
+];
+assert.equal(
+  defaultPartySpriteArt("the_1920s", 2, "/engine/").pack.sheets[0]!.png,
+  "/engine/party-sprites/the_1920s/2.png",
+);
+for (const kit of kits) {
+  for (let slot = 0; slot < 6; slot++) {
+    const { pack, creature } = defaultPartySpriteArt(kit, slot);
+    const sheet = pack.sheets[0]!;
+    assert.equal(sheet.png, `/party-sprites/${kit}/${slot % 4}.png`);
+    const png = readFileSync(new URL(`../../packages/client/public${sheet.png}`, import.meta.url));
+    assert.deepEqual(inspectPartySpritePng(png), { width: 144, height: 384 });
+    // Runtime art uses a trusted public URL; validate the portable pack contract with the actual bytes.
+    creaturePackSchema.parse({
+      ...pack,
+      sheets: [{ ...sheet, png: `data:image/png;base64,${png.toString("base64")}` }],
+    });
+    for (const [row, facing] of (["down", "left", "right", "up"] as const).entries()) {
+      for (const frame of [0, 1, 2] as const) {
+        const crop = creatureArtFrame(pack, creature, 0, facing, frame);
+        assert.deepEqual([crop.sx, crop.sy, crop.sw, crop.sh], [frame * 48, row * 96, 48, 96]);
+      }
+    }
+  }
+}
+for (const kit of [null, undefined, "unknown", "../../bad"]) {
+  assert.deepEqual(defaultPartySpriteArt(kit, 0), defaultPartySpriteArt("high_fantasy", 0));
+}
+assert.deepEqual(defaultPartySpriteArt("modern_supernatural", 0), defaultPartySpriteArt("modern_day", 0));
+for (const slot of [-1, NaN, 1.5])
+  assert.deepEqual(defaultPartySpriteArt("the_1920s", slot), defaultPartySpriteArt("the_1920s", 0));
+process.stdout.write(
+  "Party sprite validation, projection, identity, ordered scene-list and kit-default crop regressions passed.\n",
+);

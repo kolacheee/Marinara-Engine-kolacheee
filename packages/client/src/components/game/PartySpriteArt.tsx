@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { sheetPngSize, type CreaturePack, type CreaturePackCreature } from "@marinara-engine/shared";
 import { decodePartySprite } from "../../lib/party-sprite-image";
-import { findPartySpriteMember, partySpriteMemberSheets } from "../../lib/party-sprite-member";
+import { defaultPartySpriteArt, findPartySpriteMember, partySpriteMemberSheets } from "../../lib/party-sprite-member";
 
 interface Member {
   id: string;
@@ -9,14 +9,24 @@ interface Member {
   partySprite?: unknown;
 }
 type Art = { pack: CreaturePack; creature: CreaturePackCreature };
-const PartySpriteContext = createContext<(id: string, name: string) => Art | null>(() => null);
+const PartySpriteContext = createContext<(id: string, name: string, includeDefault?: boolean) => Art | null>(
+  () => null,
+);
 export const usePartySpriteArt = () => useContext(PartySpriteContext);
 const PartySpriteSheetsContext = createContext<readonly (string | null)[] | undefined>(undefined);
-/** Validated sheets in party order; undefined outside a game preserves the scenes' legacy party. */
+/** Validated card sheets or kit defaults in party order; undefined outside a game preserves the legacy party. */
 export const usePartySpriteSheets = () => useContext(PartySpriteSheetsContext);
 
 /** Validate imported pixels once per mounted party, then reuse the normal board art renderer. */
-export function PartySpriteProvider({ members, children }: { members: readonly Member[]; children: ReactNode }) {
+export function PartySpriteProvider({
+  members,
+  kitId,
+  children,
+}: {
+  members: readonly Member[];
+  kitId?: string | null;
+  children: ReactNode;
+}) {
   const [ready, setReady] = useState<{ members: readonly Member[]; art: Map<string, Art> } | null>(null);
   useEffect(() => {
     let active = true;
@@ -56,13 +66,21 @@ export function PartySpriteProvider({ members, children }: { members: readonly M
       active = false;
     };
   }, [members]);
+  const defaults = useMemo(
+    () => members.map((_, slot) => defaultPartySpriteArt(kitId, slot, import.meta.env.BASE_URL)),
+    [members, kitId],
+  );
   const artFor = useMemo(
-    () => (id: string, name: string) => {
-      if (ready?.members !== members) return null;
-      const member = findPartySpriteMember(members, id, name);
-      return member ? (ready.art.get(member.id) ?? null) : null;
-    },
-    [members, ready],
+    () =>
+      (id: string, name: string, includeDefault = true) => {
+        const member = findPartySpriteMember(members, id, name);
+        if (!member) return null;
+        return (
+          (ready?.members === members ? ready.art.get(member.id) : null) ??
+          (includeDefault ? defaults[members.indexOf(member)]! : null)
+        );
+      },
+    [members, ready, defaults],
   );
   const sheets = useMemo(
     () => partySpriteMemberSheets(members, (id, name) => artFor(id, name)?.pack.sheets[0]?.png ?? null),

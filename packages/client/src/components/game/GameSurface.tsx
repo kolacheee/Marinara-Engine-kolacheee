@@ -14026,6 +14026,7 @@ function GameSurfaceComponent({
       creatures={mapPackCreatures}
       peopleSprites={mapPackPeopleSprites}
       partyMembers={partyMembers}
+      kitId={gameKit?.id}
     >
       <div
         className={cn(
@@ -15536,17 +15537,21 @@ function ExperienceMapPackProviders({
   creatures,
   peopleSprites,
   partyMembers,
+  kitId,
   children,
 }: {
   creatures: CreaturePack[];
   peopleSprites: ReadonlyMap<string, string>;
   partyMembers: GamePartyMemberInfo[];
+  kitId?: string | null;
   children: ReactNode;
 }) {
   return (
     <ExperienceCreaturePacksContext.Provider value={creatures}>
       <ExperiencePeopleSpritesContext.Provider value={peopleSprites}>
-        <PartySpriteProvider members={partyMembers}>{children}</PartySpriteProvider>
+        <PartySpriteProvider members={partyMembers} kitId={kitId}>
+          {children}
+        </PartySpriteProvider>
       </ExperiencePeopleSpritesContext.Provider>
     </ExperienceCreaturePacksContext.Provider>
   );
