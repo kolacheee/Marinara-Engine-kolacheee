@@ -214,8 +214,8 @@ export async function mountBoard3d(host, opts = {}) {
     const mat = (t, o = {}) => { const m = new THREE.MeshStandardMaterial({ map: t, roughness: .92, ...o }); return m; };
     // tops: one quad per cell at its height, UVs in board space so the texture runs on across cells; each corner
     // shaded by what stands round it: darker at the foot of a step up (ambient occlusion), a touch brighter on a lip
-    // raised ground outdoors has cliff faces of its own (the owner 12-21: taller steps with cliffs)
-    const cliffs = !look.indoor && !D && !RM && !town, cliffRock = [], cliffEarth = [];
+    // raised ground outdoors and in caves has whole cliff faces, from the setting's lip down to its rocky foot
+    const cliffs = !RM && !town && (D ? D.cave : !look.indoor || b.environment === 'cave'), cliffRock = [];
     const tops = {}, sides = [], UO = RM || paving || townKit === 'space' ? [W / 2, H / 2] : [0, 0];   // (a room's tiles, a street's stones and deck plates start at the board's corner, so each lies on a square)
     const quad = (x0, y0, x1, y1, z, span = 4, shade) => { const q = new THREE.PlaneGeometry(x1 - x0, y1 - y0); q.translate((x0 + x1) / 2, (y0 + y1) / 2, z);
       const uv = q.attributes.uv, p = q.attributes.position; for (let k = 0; k < uv.count; k++) uv.setXY(k, (p.getX(k) + UO[0]) / span, (p.getY(k) + UO[1]) / span);
@@ -225,12 +225,9 @@ export async function mountBoard3d(host, opts = {}) {
     const side = (x0, y0, x1, y1, zTop, zBot, nx, ny) => { if (zTop <= zBot + 1e-3) return; const len = Math.hypot(x1 - x0, y1 - y0), q = new THREE.PlaneGeometry(len, zTop - zBot);
       q.rotateX(Math.PI / 2); q.rotateZ(Math.atan2(ny, nx) + Math.PI / 2); q.translate((x0 + x1) / 2, (y0 + y1) / 2, (zTop + zBot) / 2);
       const uv = q.attributes.uv, p = q.attributes.position, col = new Float32Array(p.count * 3);
-      for (let k = 0; k < uv.count; k++) { uv.setXY(k, uv.getX(k) * len / 4, uv.getY(k) * (zTop - zBot) / 4); const v = p.getZ(k) > (zTop + zBot) / 2 ? 1.15 : .72; col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v; }
-      q.setAttribute('color', new THREE.BufferAttribute(col, 3)); (cliffs ? cliffRock : sides).push(q);
-      // a cliff outdoors: a band of earth (snow, sand) under the lip, then bare rock in strata down to the foot
-      if (cliffs && b.environment !== 'cave') { const band = Math.min(.16, (zTop - zBot) * .4), e = new THREE.PlaneGeometry(len, band); e.rotateX(Math.PI / 2); e.rotateZ(Math.atan2(ny, nx) + Math.PI / 2); e.translate((x0 + x1) / 2 + nx * .003, (y0 + y1) / 2 + ny * .003, zTop - band / 2);
-        const eu = e.attributes.uv; for (let k = 0; k < eu.count; k++) eu.setXY(k, eu.getX(k) * len / 2, eu.getY(k) * band / 2); cliffEarth.push(e);
-        for (let k = 0; k < p.count; k++) { const t = (p.getZ(k) - zBot) / (zTop - zBot), v = .85 + t * .4; col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v; } } };
+      // cliffs: 64 texels per square across, the whole image vertically (V=1 at the lip), even on a multi-level drop
+      for (let k = 0; k < uv.count; k++) { uv.setXY(k, uv.getX(k) * len / (cliffs ? 1 : 4), uv.getY(k) * (cliffs ? 1 : (zTop - zBot) / 4)); const v = p.getZ(k) > (zTop + zBot) / 2 ? (cliffs ? 1 : 1.15) : (cliffs ? .85 : .72); col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v; }
+      q.setAttribute('color', new THREE.BufferAttribute(col, 3)); (cliffs ? cliffRock : sides).push(q); };
     const BASE = -.35, edgeZ = (n) => !n || n.outside ? 0 : top(n);
     // a corner of a cell is in shadow when a neighbour sharing it stands higher, and on a lip when one stands lower
     const cornerShade = (c, z) => (x, y) => { const sx = x > cx(c.x) ? 1 : -1, sy = y > cy(c.y) ? -1 : 1; let up = 0, down = 0;
@@ -275,10 +272,8 @@ export async function mountBoard3d(host, opts = {}) {
         if (white) strokes(rim, .045, 0, 0x1e3a66, .4); else if (sandy) strokes(rim, .04, 0, 0x5a3414, .38); else strokes(rim, .03, 0, 0xfff2dc, look.dark || D?.dark ? .24 : .32); } }   // (on snow, ice and white deck a lit lip is lost: there the edge is a dark blue line)
     if (sides.length) { const m = new THREE.Mesh(mergeGeometries(sides), mat(look.side(), { color: new THREE.Color(look.sideTint || 0xece0d4).multiplyScalar(look.indoor || D ? (look.dark || D?.dark ? .7 : .88) : .74), vertexColors: true,   // faces darker than tops, so a step reads as height
  emissive: 0x2a2620 })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
-    if (cliffRock.length) { if (!cliffEarth.length) cliffEarth.push(new THREE.PlaneGeometry(0, 0)); const rt = (look.rock || look.side)(), m = new THREE.Mesh(mergeGeometries(cliffRock), mat(rt, { color: new THREE.Color(look.snow ? 0x9a9ea8 : look.rockTint || 0x9c968c).multiplyScalar(1.1), vertexColors: true, flatShading: true, emissive: 0x1e1a16 }));
-      m.receiveShadow = true; m.castShadow = true; g.add(m);
-      const soil = look.snow ? 0xf0f2f8 : ['desert', 'water'].includes(b.environment) ? 0xc8a878 : b.environment === 'volcanic' ? 0x3a302c : b.environment === 'wasteland' ? 0x6a5a48 : 0x5a4230;
-      const e = new THREE.Mesh(mergeGeometries(cliffEarth), mat(look.ground(), { color: new THREE.Color(soil).multiplyScalar(look.snow ? 1 : .8) })); e.receiveShadow = true; g.add(e); }
+    if (cliffRock.length) { const face = D?.cave || b.environment === 'cave' ? 'cave' : look.snow ? 'snow' : ({ desert: 'sandstone', water: 'sandstone', volcanic: 'basalt', plains: 'earth', forest: 'earth', swamp: 'earth', wasteland: 'wasteland' }[b.environment] || 'strata');
+      const m = new THREE.Mesh(mergeGeometries(cliffRock), mat(owTex('cliff_' + face), { vertexColors: true, flatShading: true })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
     // water: one sheet over the wet cells, a little under the ground; lava glows
     const wet = b.cells.filter((c) => c.terrain === 'water' && !c.outside), isWet = (x, y) => C(x, y)?.terrain === 'water' && !C(x, y)?.outside;
     if (wet.length) { const wm = look.lava
