@@ -96,3 +96,53 @@ for (const [index, name] of spiritNames.entries()) {
   });
 }
 console.info('PASS: 24 bespoke spirit destinations; unique aliases; 288 crops; normal and colossus board boxes.');
+
+// Batch 12: invented shape nouns, without changing catalog/exact/pack precedence.
+const shapeCases = [
+  ['Crown-Gold Ooze Spawn', 'crown-gold-ooze'], ['Cutter Drone Hatchling #2', 'cutter-drone'],
+  ['Hull Slick', 'mire-gel'], ['Hull Slick Spawn', 'mire-gel'],
+  ['HULL-SLICK SPAWN #2', 'mire-gel'], ['Reactor Gel', 'mire-gel'],
+  ['Maintenance Drone', 'cutter-drone'], ['Maintenance Drones #3', 'cutter-drone'],
+  ['Scout Drone', 'gnatcam'], ['Damaged Service Frame', 'service-frame'],
+  ['Boarding War Frame', 'war-frame'], ['Riot Mech', 'war-frame'],
+  ['Old Siege Walker', 'siege-walker'], ['Checkpoint Robot', 'lobby-bulkbot'],
+  ['Security Turret', 'tollgate-turret'], ['Aft Rail Turret', 'rail-picket'],
+  ['Port Lance Battery', 'lance-battery'], ['Escaped Nanite Swarm', 'glitch-swarm'],
+  ['Living Bulkhead Swarm', 'bulkhead-swarm'], ['Escaped Nanite Swarms #2', 'glitch-swarm'], ['Hungry Nanite Sludge', 'nanite-sludge'],
+  ['Rogue Cyber Hound', 'chromejaw'], ['Hungry Vent Larva', 'vent-larva'],
+  ['Overgrown Snap Pod', 'snap-pod'], ['Lost Static Ghost', 'static-ghost'],
+  ['Wild Ion Spirit', 'thunder-spirit'], ['Haunted Station Ghost', 'weeping-shade'],
+  ['Dock Rat', 'tunnel-gnawer'], ['Feral Hound', 'mastiff'], ['Cave Bear', 'brown-bear'],
+];
+for (const [name, id] of shapeCases) assert.equal(lookup.findCreatureArt(pack, { name })?.id, id, name);
+for (const name of ['Dronekeeper', 'Drone Pilot', 'Frame Mechanic', 'Slick Rick', 'Robot Technician',
+  'Not a Drone', 'No Mech', 'Without a Ghost', 'Sentry Gunner', 'Spiritualist', 'Bearskin Raider',
+  'A Nameless Enemy', 'Hull', 'Drone Bay Guard']) assert.equal(lookup.findCreatureArt(pack, { name }), null, name);
+assert.equal(lookup.findCreatureArt({ ...pack, id: 'local/custom' }, { name: 'Maintenance Drone' }), null);
+assert.equal(lookup.findCreatureArt(null, { name: 'Hull Slick' }), null);
+assert.equal(lookup.findCreatureArt({ ...pack, creatures: [] }, { name: 'Hull Slick' }), null);
+assert.equal(lookup.findCreatureArt(pack, { name: 'Scout Drone', rulesetId: '5e-2014',
+  creature: { catalogId: 'creatures', entryId: 'goblin' } }).id, 'goblin');
+assert.equal(lookup.findCreatureArt(pack, { name: 'Nanite Swarm', rulesetId: 'another',
+  creature: { catalogId: 'ignored', entryId: 'goblin',
+    from: { ruleset: 'community:5e-2014', catalog: 'creatures' } } }).id, 'goblin');
+const exactFirst = { ...pack, creatures: [
+  { ...pack.creatures[0], id: 'custom-drone', match: ['Maintenance Drone'] }, ...pack.creatures,
+] };
+assert.equal(lookup.findCreatureArt(exactFirst, { name: 'Maintenance Drone #2' }).id, 'custom-drone');
+const newIds = ['hull-popgun', 'rail-picket', 'lance-battery', 'tollgate-turret', 'glitch-swarm',
+  'bulkhead-swarm', 'chromejaw', 'vent-larva', 'snap-pod', 'static-ghost', 'nanite-sludge', 'lobby-bulkbot'];
+for (const id of newIds) {
+  const c = pack.creatures.find(c => c.id === id);
+  assert(c, id);
+  for (const name of c.match) {
+    assert.equal(lookup.findCreatureArt(pack, { name: name.toUpperCase() + ' #2' }).id, id);
+    assert.equal(pack.creatures.filter(c => c.match.includes(name)).length, 1, name);
+  }
+  for (const [row, facing] of schema.CREATURE_FACINGS.entries()) for (const step of [0, 1, 2]) {
+    assert.deepEqual(lookup.creatureArtFrame(pack, c, 0, facing, step), {
+      sheet: id+'-walk', sx: step*48, sy: row*96, sw: 48, sh: 96,
+    });
+  }
+}
+console.info('PASS: batch 12: 30 invented names; 14 negative controls; catalog/exact/custom-pack precedence; 144 new crops.');

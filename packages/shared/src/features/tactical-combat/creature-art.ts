@@ -13,13 +13,13 @@ function plainly(text: string): string {
 
 /** A name without a trailing number: "Goblin 2" is a goblin. Trimmed by hand, not by a regular
  *  expression, so a long run of digits costs one pass. */
-function plainName(name: string): string {
+function unnumberedName(name: string): string {
   let end = name.trimEnd().length;
   const digitsEnd = end;
   while (end > 0 && name.charCodeAt(end - 1) >= 48 && name.charCodeAt(end - 1) <= 57) end--;
-  if (end === digitsEnd) return plainly(name);
+  if (end === digitsEnd) return name.trimEnd();
   if (end > 0 && name[end - 1] === "#") end--;
-  return plainly(name.slice(0, end));
+  return name.slice(0, end).trimEnd();
 }
 
 /** Whether a fight's ruleset is the one a three-part ref names: its id, or its id under a community
@@ -41,8 +41,42 @@ export interface CreatureArtFor {
   name: string;
 }
 
-/** The pack's creature a fighter is: the one whose `match` names its bestiary entry, else its name, else
- *  none. The pack's order breaks a tie. */
+// Conservative built-in shapes for names invented by the GM. Match the final noun (or a
+// named spawn), never substrings such as "Dronekeeper" or a person's "Drone Pilot".
+// Exact aliases and catalog refs above this fallback remain authoritative. Keeping
+// this in the built-in pack leaves Experience/library matching and precedence intact.
+const BUILT_IN_SHAPES: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\b(?:nanite|glitch|microbot) swarms?$/, "glitch-swarm"],
+  [/\b(?:bulkhead|alien|hull) swarms?$/, "bulkhead-swarm"],
+  [/\b(?:nanite|grey|gray) (?:sludge|bloom|goo|ooze)$/, "nanite-sludge"],
+  [/\b(?:camera|scout|surveillance) drones?$/, "gnatcam"],
+  [/\b(?:war|combat|battle) frames?$/, "war-frame"],
+  [/\b(?:siege|assault) walkers?$/, "siege-walker"],
+  [/\b(?:rail|railgun) (?:turrets?|pickets?)$/, "rail-picket"],
+  [/\b(?:lance|laser|missile) (?:batter(?:y|ies)|turrets?)$/, "lance-battery"],
+  [/\b(?:cyber|chrome|robot|robotic) (?:hounds?|dogs?)$/, "chromejaw"],
+  [/\b(?:plasma|ion|electric|storm) (?:spirits?|motes?)$/, "thunder-spirit"],
+  [/\b(?:void|static|digital|hull) (?:ghosts?|echoes?|spirits?)$/, "static-ghost"],
+  [/\b(?:slicks?|oozes?|slimes?|gels?|sludge)$/, "mire-gel"],
+  [/\bdrones?$/, "cutter-drone"],
+  [/\bframes?$/, "service-frame"],
+  [/\b(?:mechs?|mecha)$/, "war-frame"],
+  [/\b(?:bulkbot|bulkbots|robots?|bots?|androids?|automaton|automatons|automata)$/, "lobby-bulkbot"],
+  [/\b(?:turrets?|sentr(?:y|ies) gun|doorframe gun|hull popgun)$/, "tollgate-turret"],
+  [/\bswarms?$/, "swarm-of-insects"],
+  [/\b(?:larva|larvae|hullshadow)$/, "vent-larva"],
+  [/\b(?:snap pod|lure bloom|jungle maw)$/, "snap-pod"],
+  [/\b(?:ghosts?|shades?|wraiths?|spirits?)$/, "weeping-shade"],
+  [/\b(?:hounds?|dogs?|mutts?|lurchers?)$/, "mastiff"],
+  [/\b(?:wolves|wolf)$/, "wolf"],
+  [/\b(?:bears?)$/, "brown-bear"],
+  [/\b(?:rats?|gnawers?)$/, "tunnel-gnawer"],
+  [/\b(?:spiders?)$/, "giant-spider"],
+  [/\b(?:snakes?|serpents?|eels?)$/, "giant-poisonous-snake"],
+];
+
+/** The pack's creature a fighter is: catalog ref, exact name, then a built-in shape.
+ *  The pack's order breaks exact-match ties. */
 export function findCreatureArt(
   pack: CreaturePack | null | undefined,
   who: CreatureArtFor,
@@ -61,10 +95,29 @@ export function findCreatureArt(
           return creature;
       }
   }
-  const name = plainName(who.name);
+  const name = plainly(unnumberedName(who.name));
   if (!name) return null;
   for (const creature of pack.creatures)
     for (const ref of creature.match) if (!ref.includes("/") && plainly(ref) === name) return creature;
+  if (pack.id === "srd-monsters") {
+    const words = unnumberedName(who.name)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim()
+      .replace(/\s+(?:spawn|hatchling|offspring)$/, "");
+    // A named spawn keeps its parent's specific art before trying a generic shape.
+    const parent = plainly(words);
+    if (parent !== name) {
+      for (const creature of pack.creatures)
+        for (const ref of creature.match) if (!ref.includes("/") && plainly(ref) === parent) return creature;
+    }
+    // Negations describe something other than the named shape.
+    if (!/\b(?:not|no|without)\b/.test(words)) {
+      for (const [pattern, id] of BUILT_IN_SHAPES) {
+        if (pattern.test(words)) return pack.creatures.find((creature) => creature.id === id) ?? null;
+      }
+    }
+  }
   return null;
 }
 
