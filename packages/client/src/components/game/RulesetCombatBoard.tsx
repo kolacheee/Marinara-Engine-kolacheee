@@ -654,6 +654,7 @@ export function RulesetCombatBoard({
             width={grid.width}
             height={grid.height}
             environment={grid.environment ?? environment}
+            boardPack={boardArt.board}
             cells={cells}
             onFailed={() => setFailed3d(true)}
           />

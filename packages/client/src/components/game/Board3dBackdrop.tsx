@@ -117,6 +117,7 @@ export function Board3dBackdrop({
   width,
   height,
   environment,
+  boardPack,
   cells,
   weather,
   onFailed,
@@ -126,6 +127,7 @@ export function Board3dBackdrop({
   width: number;
   height: number;
   environment?: string;
+  boardPack?: Parameters<Board3dApi["update"]>[0]["boardPack"];
   cells: ReadonlyArray<Board3dCell>;
   /** The fight's weather, drawn on an outdoor board (rain, snow, haze). */
   weather?: Board3dWeather | null;
@@ -140,8 +142,8 @@ export function Board3dBackdrop({
     () => cells.map((c) => `${c.terrain}${c.height}${c.solid ? "s" : ""}${c.outside ? "o" : ""}`).join(","),
     [cells],
   );
-  const live = useRef({ width, height, environment, cells, weather, onFailed, place, turn });
-  live.current = { width, height, environment, cells, weather, onFailed, place, turn };
+  const live = useRef({ width, height, environment, boardPack, cells, weather, onFailed, place, turn });
+  live.current = { width, height, environment, boardPack, cells, weather, onFailed, place, turn };
   const remeasure = useRef<() => void>(() => {});
 
   // The board's perspective and the square's size (for the lifts) follow the board's size; the camera with them.
@@ -213,6 +215,7 @@ export function Board3dBackdrop({
           width: now.width,
           height: now.height,
           environment: now.environment,
+          boardPack: now.boardPack,
           cells: now.cells,
           place: now.place,
           weather: now.weather,
@@ -240,6 +243,7 @@ export function Board3dBackdrop({
       width: now.width,
       height: now.height,
       environment: now.environment,
+      boardPack: now.boardPack,
       cells: now.cells,
       place: now.place,
       weather: now.weather,
@@ -252,6 +256,7 @@ export function Board3dBackdrop({
     width,
     height,
     environment,
+    boardPack,
     place.dungeonSet,
     place.town,
     place.family,

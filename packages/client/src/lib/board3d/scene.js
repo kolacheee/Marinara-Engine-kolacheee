@@ -18,6 +18,7 @@ import { owTex, owBase, lump, SET_PROPS, SET_BOARD_PROPS } from '../dungeon3d/pr
 import { dungeonLook } from '../dungeon3d/scene.js';
 import { interiorKitFor, makeKit } from '../hd2d/kits.js';
 import { pavingTex } from './paving.js';
+import { boardPackCell } from '@marinara-engine/shared';
 
 /** How high one level of raised ground stands, in cells (the board's squares are lifted the same). */
 export const BOARD3D_LIFT = .7;   // (the owner 12-21: steps 75% taller, with cliff faces, so height reads from the board's camera)
@@ -143,7 +144,7 @@ const hash = (x, y, k = 0) => { const v = Math.sin(x * 127.1 + y * 311.7 + k * 7
 /**
  * Mount the backdrop on `host` (a box filling the board's room). Returns { layout(l), update(b), dispose() }.
  * layout: { roomW, roomH, perspective, cx, cy, size (px per cell), tilt } (cx, cy = the board's middle in the room).
- * update: { width, height, environment, cells: [{ x, y, terrain, height, solid, outside }] }.
+ * update: { width, height, environment, boardPack? (resolved BoardPack), cells: [{ x, y, terrain, height, solid, outside }] }.
  */
 export async function mountBoard3d(host, opts = {}) {
   globalThis.HD2D_ASSETS = globalThis.HD2D_ASSETS || '/hd2d/assets/';
@@ -161,6 +162,12 @@ export async function mountBoard3d(host, opts = {}) {
   // a cool fill from the far side against the warm key: the HD-2D two-tone light, so no board is lit in one hue
   const fill = new THREE.DirectionalLight(0x7890e0, .8); root.add(fill); root.add(fill.target);
   let built = null, lastB = null, L = null, disposed = false, air = null, rain = null, storm = false;
+  // Decoded sheets belong to this mounted view, keyed by the pack object (ids/versions can be reused).
+  const packImages = new WeakMap();
+  const packImage = (pack, sheet) => { if (!packImages.has(pack)) packImages.set(pack, new Map()); const images = packImages.get(pack);
+    if (!images.has(sheet.id)) images.set(sheet.id, new Promise((ok) => { const im = new Image();
+      im.onload = () => ok(im.width === sheet.width && im.height === sheet.height ? im : null); im.onerror = () => ok(null); im.src = sheet.png; }));
+    return images.get(sheet.id); };
   // the HD-2D finish: bloom on what glows, a tilt-shift blur away from the board's band, a vignette and a colour grade
   // (off on low-end devices, which draw the scene plainly)
   const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
@@ -184,7 +191,7 @@ export async function mountBoard3d(host, opts = {}) {
   const build3d = (b) => {
     // the last board's meshes go with their geometry (materials stay: many are shared with the model caches, and freeing
     // those would recompile their programs on every update)
-    if (built) { root.remove(built); built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); }
+    if (built) { root.remove(built); built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); built.userData.packMats?.forEach((m) => m.dispose()); }
     const D = b.place?.dungeonSet ? dungeonLook(b.place.dungeonSet) : null;
     const town = !D && (b.place?.town || b.environment === 'city');
     const kitName = b.place?.kit ?? interiorKitFor(b.place?.family, b.place?.kitId), townKit = town && TOWN_GROUND[kitName] ? kitName : null;
@@ -250,6 +257,28 @@ export async function mountBoard3d(host, opts = {}) {
     const TOP = { ground: mat(look.ground(), { color: tint, vertexColors: true }), ruin: ownFloor ? mat(look.ground(), { color: new THREE.Color(tint).multiplyScalar(.84), vertexColors: true }) : mat(look.ruin(), { vertexColors: true, ...(D ? { color: new THREE.Color(D.floorTint).multiplyScalar(.85) } : {}) }),
       rocky: mat(look.ground(), { color: 0xb8b0a8, vertexColors: true }), bed: mat(look.ground(), { color: 0x7a6a5a, vertexColors: true }) };
     for (const [k, list] of Object.entries(tops)) { const m = new THREE.Mesh(mergeGeometries(list), TOP[k]); m.receiveShadow = true; g.add(m); }
+    // A pack's bt_<terrain> is a top-down cell, laid on its ground (water on the pool's surface).
+    // Keep the built-in face underneath: missing/failed sheets and clear pixels still draw as before.
+    // Wall faces, cliffs and standing props have no face-texture slots in a board pack.
+    if (b.boardPack) { const pack = b.boardPack, sheets = new Map();
+      b.cells.forEach((c, i) => { if (c.outside) return; const source = b.src.cells[i];
+        const slice = boardPackCell(pack, 'bt_' + c.terrain, source.x, source.y); if (!slice) return;
+        if (!sheets.has(slice.sheet.id)) sheets.set(slice.sheet.id, { sheet: slice.sheet, cells: [] });
+        sheets.get(slice.sheet.id).cells.push({ c, slice }); });
+      for (const { sheet, cells } of sheets.values()) packImage(pack, sheet).then((im) => {
+        if (!im || disposed || built !== g) return;   // a changed board never receives the old pack's late image
+        const t = new THREE.Texture(im); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+        (g.userData.ownTex ||= []).push(t);
+        const list = cells.map(({ c, slice }) => { const z = c.terrain === 'water' ? -.15 : top(c), x0 = c.x - W / 2, y0 = H / 2 - c.y - 1;
+          const q = quad(x0, y0, x0 + 1, y0 + 1, z + .003, 1, cornerShade(c, z)), uv = q.attributes.uv, p = q.attributes.position;
+          for (let k = 0; k < uv.count; k++) { let u = p.getX(k) - x0, v = p.getY(k) - y0;
+            for (let turn = 0; turn < (((b.turn | 0) % 4) + 4) % 4; turn++) [u, v] = [1 - v, u];
+            uv.setXY(k, (slice.x + u * slice.w) / sheet.width, 1 - (slice.y + (1 - v) * slice.h) / sheet.height); }
+          return q; });
+        const m = mat(t, { vertexColors: true, transparent: true, alphaTest: .01 }), mesh = new THREE.Mesh(mergeGeometries(list), m);
+        list.forEach((q) => q.dispose()); (g.userData.packMats ||= []).push(m); mesh.name = 'board-pack:' + sheet.id; mesh.receiveShadow = true; g.add(mesh);
+      });
+    }
     { const seam = [], drop = [], rim = [], Z = .006, seen = new Set();
       for (const c of b.cells) { if (c.outside) continue; const z = top(c), x0 = c.x - W / 2, y1 = H / 2 - c.y;
         for (const [dx, dy, ax, ay, bx, by] of [[1, 0, 1, 0, 1, -1], [0, 1, 0, -1, 1, -1], [-1, 0, 0, 0, 0, -1], [0, -1, 0, 0, 1, 0]]) {
@@ -885,6 +914,6 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       let cx = 0, cy = 0, h = lastB.src.height; for (let k = 0; k < ((((lastB.src.turn | 0) % 4) + 4) % 4); k++) { [cx, cy] = [h - cy, cx]; h = k % 2 ? lastB.src.height : lastB.src.width; }
       const v = new THREE.Vector3(cx - lastB.width / 2, lastB.height / 2 - cy, 0).applyMatrix4(root.matrixWorld).project(cam);
       return { got: { left: l, right: r, cy: y }, want: { left: L.cx - lastB.width * L.size / 2, right: L.cx + lastB.width * L.size / 2, cy: L.cy }, corner: [(v.x + 1) / 2 * L.roomW, (1 - v.y) / 2 * L.roomH] }; },
-    dispose: () => { disposed = true; cancelAnimationFrame(raf); composer?.dispose?.(); if (built) { built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); } renderer.dispose(); el.remove(); },
+    dispose: () => { disposed = true; cancelAnimationFrame(raf); composer?.dispose?.(); if (built) { built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); built.userData.packMats?.forEach((m) => m.dispose()); } renderer.dispose(); el.remove(); },
   };
 }
