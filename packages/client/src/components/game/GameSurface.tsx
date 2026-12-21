@@ -1,3 +1,4 @@
+import { PartySpriteProvider } from "./PartySpriteArt";
 import {
   audioConnectionSupportsGeneration,
   parseCombatIconChoice,
@@ -794,6 +795,7 @@ type GamePartyMemberInfo = {
   avatarCrop?: AvatarCrop | null;
   /** The card's Game Mode Icon choice; missing means the avatar. */
   combatIcon?: CombatIconChoice | null;
+  partySprite?: unknown;
   nameColor?: string;
   dialogueColor?: string;
   canRemove?: boolean;
@@ -2385,6 +2387,7 @@ interface GameSurfaceProps {
     tags?: string[];
     avatarCrop?: AvatarCrop | null;
     combatIcon?: CombatIconChoice | null;
+    partySprite?: unknown;
     nameColor?: string;
     dialogueColor?: string;
     rpgStats?: import("@marinara-engine/shared").RPGStatsConfig;
@@ -9384,6 +9387,7 @@ function GameSurfaceComponent({
             avatarUrl: c.avatarUrl ?? null,
             avatarCrop: c.avatarCrop ?? fromMap?.avatarCrop ?? null,
             combatIcon: c.combatIcon ?? null,
+            partySprite: c.partySprite,
             nameColor: fromMap?.nameColor,
             dialogueColor: fromMap?.dialogueColor,
             canRemove: true,
@@ -9411,6 +9415,7 @@ function GameSurfaceComponent({
           avatarUrl: personaInfo.avatarUrl ?? null,
           avatarCrop: personaInfo.avatarCrop ?? null,
           combatIcon: personaInfo.combatIcon ?? null,
+          partySprite: personaInfo.partySprite,
           nameColor: personaInfo.nameColor,
           dialogueColor: personaInfo.dialogueColor,
           canRemove: false,
@@ -14765,6 +14770,8 @@ function GameSurfaceComponent({
       creatures={mapPackCreatures}
       peopleSprites={mapPackPeopleSprites}
       iconPack={iconPackChoice(chatMeta.gameIconPack)}
+      partyMembers={partyMembers}
+      kitId={gameKit?.id}
     >
       <div
         className={cn(
@@ -16344,17 +16351,25 @@ function ExperienceMapPackProviders({
   creatures,
   peopleSprites,
   iconPack,
+  partyMembers,
+  kitId,
   children,
 }: {
   creatures: CreaturePack[];
   peopleSprites: ReadonlyMap<string, string>;
   iconPack: string | null;
+  partyMembers: GamePartyMemberInfo[];
+  kitId?: string | null;
   children: ReactNode;
 }) {
   return (
     <ExperienceCreaturePacksContext.Provider value={creatures}>
       <ExperiencePeopleSpritesContext.Provider value={peopleSprites}>
-        <CampaignIconPackContext.Provider value={iconPack}>{children}</CampaignIconPackContext.Provider>
+        <CampaignIconPackContext.Provider value={iconPack}>
+          <PartySpriteProvider members={partyMembers} kitId={kitId}>
+            {children}
+          </PartySpriteProvider>
+        </CampaignIconPackContext.Provider>
       </ExperiencePeopleSpritesContext.Provider>
     </ExperienceCreaturePacksContext.Provider>
   );

@@ -44,7 +44,8 @@ import {
   useExportChat,
   chatKeys,
   loadOlderMessagesTo,
-  type ChatExportFormat } from "../../hooks/use-chats";
+  type ChatExportFormat,
+} from "../../hooks/use-chats";
 import { highlightJumpTarget, scrollingAncestorOf } from "../../lib/jump-highlight";
 import { useSavedMessageRegex } from "../../hooks/use-saved-message-regex";
 
@@ -1666,6 +1667,7 @@ const LocalChatArea = memo(function LocalChatArea({
             avatarUrl: c.avatarPath ?? undefined,
             avatarCrop: display.avatarCrop ?? null,
             combatIcon: parseCombatIconChoice(parsed.extensions?.combatIcon),
+            partySprite: parsed.extensions?.partySprite,
             nameColor: parsed.extensions?.nameColor || undefined,
             dialogueColor: parsed.extensions?.dialogueColor || undefined,
             description: parsed.description ?? "",
@@ -1717,6 +1719,7 @@ const LocalChatArea = memo(function LocalChatArea({
             nameAliases: Array.isArray(extensions.nameAliases)
               ? extensions.nameAliases.filter((alias: unknown): alias is string => typeof alias === "string")
               : undefined,
+            partySprite: extensions.partySprite,
             nameColor: typeof extensions.nameColor === "string" ? extensions.nameColor : undefined,
             dialogueColor: typeof extensions.dialogueColor === "string" ? extensions.dialogueColor : undefined,
             boxColor: typeof extensions.boxColor === "string" ? extensions.boxColor : undefined,
@@ -1752,6 +1755,7 @@ const LocalChatArea = memo(function LocalChatArea({
         avatarUrl: persona.avatarPath || undefined,
         avatarCrop: persona.avatarCrop ?? null,
         combatIcon: parseCombatIconChoice(persona.personaStats?.combatIcon),
+        partySprite: persona.personaStats?.partySprite,
         nameAliases: persona.nameAliases?.length ? persona.nameAliases : undefined,
         nameColor: persona.nameColor || undefined,
         dialogueColor: persona.dialogueColor || undefined,

@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { DungeonMap, TilePack } from "@marinara-engine/shared";
 import type { Dungeon3dApi } from "../../lib/dungeon3d/scene";
+import { usePartySpriteSheets } from "./PartySpriteArt";
 
 export function Dungeon3dView({
   map,
@@ -24,10 +25,15 @@ export function Dungeon3dView({
   onPick?: (x: number, y: number) => void;
 }) {
   const { t } = useTranslation();
+  const partySheets = usePartySpriteSheets();
+  const sceneRef = useRef<Dungeon3dApi | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [state, setState] = useState<"building" | "ready" | "failed">("building");
-  const live = useRef({ at, onApi, onPick });
-  live.current = { at, onApi, onPick };
+  const live = useRef({ at, onApi, onPick, partySheets });
+  live.current = { at, onApi, onPick, partySheets };
+  useEffect(() => {
+    sceneRef.current?.setPartySheets(partySheets);
+  }, [partySheets]);
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
@@ -45,6 +51,7 @@ export function Dungeon3dView({
           map,
           tilePack,
           at: live.current.at,
+          partySheets: live.current.partySheets,
           low: weak,
           // a little further out than the walk demo, the party above the narration panel
           zoom: 1.3,
@@ -57,6 +64,8 @@ export function Dungeon3dView({
           return;
         }
         setState("ready");
+        sceneRef.current = api;
+        api.setPartySheets(live.current.partySheets);
         live.current.onApi?.(api);
         if (import.meta.env.DEV) (window as { __dungeon3d?: unknown }).__dungeon3d = api;
       } catch (error) {
@@ -66,6 +75,7 @@ export function Dungeon3dView({
     })();
     return () => {
       cancelled = true;
+      sceneRef.current = null;
       live.current.onApi?.(null);
       api?.dispose();
     };

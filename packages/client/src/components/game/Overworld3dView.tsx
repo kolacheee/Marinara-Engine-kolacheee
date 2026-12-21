@@ -17,6 +17,7 @@ import {
   type WorldTownHd2dSpec,
 } from "@marinara-engine/shared";
 import type { GatherNodeView, Overworld3dApi, Overworld3dOptions } from "../../lib/overworld3d/scene";
+import { usePartySpriteSheets } from "./PartySpriteArt";
 
 /** Whether this browser can draw the 3D views (WebGL). The Overworld is 3D only and says so when it cannot be
  *  drawn; dungeons and combat boards fall back to their flat drawing. Asked once. */
@@ -81,6 +82,7 @@ export function Overworld3dView({
 }: Overworld3dViewProps) {
   const { t: localizeUi } = useUiTranslation();
   const { t } = useTranslation();
+  const leaderSheet = usePartySpriteSheets()?.[0] ?? null;
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
@@ -113,8 +115,8 @@ export function Overworld3dView({
   }, [game, hiddenKey, ruinedKey, townsKey, placedKey]);
   const season = time ? SEASONS.indexOf(worldDrawnSeason(game, time.day)) : 1;
   const night = time ? time.hour < 6 || time.hour >= 20 : undefined;
-  const live = useRef({ party, onApi, onPick, roam, onRoam, nodes, onGather });
-  live.current = { party, onApi, onPick, roam, onRoam, nodes, onGather };
+  const live = useRef({ party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet });
+  live.current = { party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet };
   // The node the party stands by, and how far the hold to take from it has come (0..1).
   const [nearNode, setNearNode] = useState<GatherNodeView | null>(null);
   const [hold, setHold] = useState(0);
@@ -188,6 +190,9 @@ export function Overworld3dView({
   // shown one, which stays until the new one is drawn.
   const shown = useRef<{ api: Overworld3dApi; el: HTMLDivElement } | null>(null);
   useEffect(() => {
+    shown.current?.api.setPartySheet(leaderSheet);
+  }, [leaderSheet]);
+  useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
     let cancelled = false;
@@ -211,6 +216,7 @@ export function Overworld3dView({
           season: season < 0 ? 1 : season,
           night,
           party,
+          partySheet: live.current.leaderSheet,
           target: party,
           onPick: (id) => live.current.onPick?.(id),
           roam: live.current.roam ?? null,
@@ -232,6 +238,7 @@ export function Overworld3dView({
             setReady(true);
             live.current.onApi?.(shown.current.api);
             shown.current.api.setNodes(live.current.nodes ?? []);
+            shown.current.api.setPartySheet(live.current.leaderSheet);
             // dev builds: the browser checks reach the scene
             if (import.meta.env.DEV) (window as { __ow3dScene?: unknown }).__ow3dScene = shown.current.api;
           },

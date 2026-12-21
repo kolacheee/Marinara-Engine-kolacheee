@@ -26,6 +26,7 @@ import {
   type SpriteLibraryWardrobe,
   SpriteFolderSelect,
 } from "./SpriteLibrary";
+import { PartySpriteSection } from "./PartySpriteSection";
 // ──────────────────────────────────────────────
 // Character Editor — Full-page detail view
 // Replaces the chat area when editing a character.
@@ -7865,6 +7866,11 @@ function StatsTab({
             avatarUrl={avatarUrl}
             value={formData.extensions.combatIcon}
             onChange={(choice) => updateExtension("combatIcon", choice ?? null)}
+          />
+
+          <PartySpriteSection
+            value={formData.extensions.partySprite}
+            onChange={(sprite) => updateExtension("partySprite", sprite)}
           />
 
           <RulesetSheetsSection

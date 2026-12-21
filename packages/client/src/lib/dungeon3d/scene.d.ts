@@ -5,6 +5,8 @@ export interface Dungeon3dApi {
   walk(points: ReadonlyArray<{ x: number; y: number }>, ms: number): Promise<void>;
   /** Put the party on a cell at once. */
   place(at: { x: number; y: number }): void;
+  /** Validated card PNGs in party order; null slots use the static defaults. */
+  setPartySheets(sheets?: readonly (string | null)[]): void;
   resize(): void;
   partyAt(): { x: number; y: number };
   screenOf(x: number, y: number): { x: number; y: number };
@@ -16,6 +18,8 @@ export interface Dungeon3dOptions {
   /** Resolved Experience/library dungeon pack. */
   tilePack?: TilePack | null;
   at: { x: number; y: number };
+  /** Omitted/empty preserves the legacy four figures. */
+  partySheets?: readonly (string | null)[];
   low?: boolean;
   zoom?: number;
   /** How far south of the party the view aims (units), so the party stands higher on screen. */

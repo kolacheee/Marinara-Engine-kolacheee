@@ -1,3 +1,4 @@
+import { usePartySpriteArt } from "./PartySpriteArt";
 // The board a positioned ruleset fight is fought on.
 //
 // Presentational, and only that. Which cells a walk may end on, what each one costs, who a path
@@ -599,6 +600,7 @@ export function RulesetCombatBoard({
   };
   // Creature art (design-game-creature-art.md): the library's creature pack, and which way each fighter faces.
   const creaturePacks = useCreaturePacks();
+  const partySpriteArt = usePartySpriteArt();
   const facings = useCreatureFacings(
     cells.flatMap((cell) =>
       cell.occupant && cell.anchor ? [{ id: cell.occupant.id, x: cell.x, y: cell.y, side: cell.occupant.side }] : [],
@@ -1058,13 +1060,15 @@ export function RulesetCombatBoard({
                 const sprite = resolveSprite(sprites.get(combatant.id));
                 // An opponent with no picture of its own is drawn with its creature art when the pack has it.
                 const creature =
-                  combatant.side !== "party" && sprite.kind !== "url"
-                    ? findCreatureArtIn(creaturePacks, {
-                        creature: combatant.creature,
-                        rulesetId: view.ruleset.id,
-                        name: combatant.name,
-                      })
-                    : null;
+                  combatant.side === "party"
+                    ? partySpriteArt(combatant.id, combatant.name, sprite.kind !== "url")
+                    : sprite.kind !== "url"
+                      ? findCreatureArtIn(creaturePacks, {
+                          creature: combatant.creature,
+                          rulesetId: view.ruleset.id,
+                          name: combatant.name,
+                        })
+                      : null;
                 const percent = rulesetHealthPercent(combatant.health);
                 const bar = rulesetHealthTone(percent);
                 // What they are doing (dodging, hidden), beside what the fight put on them, which the

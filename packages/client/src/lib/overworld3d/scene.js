@@ -73,7 +73,7 @@ export async function mountOverworld3d(host, opts) {
     if (P.night) { const lp = lampPools(W); if (lp) scene.add(lp); }   // warm pools of light on the ground under the street lamps
     if (opts.contact !== false) { CONTACT.apply(renderer, scene, W, terrain, hTex, [terrain.group, water.group]); log('contact'); }   // soft dark rims where models meet the ground
   }
-  const overlay = OV.build(W, { scene, P, host, labels: opts.labels !== false, party: opts.party ?? null, game: !!opts.onPick, space: !!SPACE }); extras.push(overlay); log('overlay');
+  const overlay = OV.build(W, { scene, P, host, labels: opts.labels !== false, party: opts.party ?? null, partySheet: opts.partySheet ?? null, game: !!opts.onPick, space: !!SPACE }); extras.push(overlay); log('overlay');
 
   // ---- light: a warm low sun from the south-east (shadows fall north-west, toward the back of the view), cool sky fill
   const day = !P.night, neonNight = !day && data.kit === 'cyberpunk';
@@ -192,7 +192,7 @@ export async function mountOverworld3d(host, opts) {
     const ok = (x, y) => opts.roam.open(x, y) && (opts.roam.road?.(x, y) || SPACE || !W.isWater((x + PAD + .5) * C, (y + PAD + .5) * C));
     let nx = cx, ny = cy;
     if (ok(cx + dx, cy + dy)) { nx += dx; ny += dy; } else if (ok(cx + dx, cy)) nx += dx; else if (ok(cx, cy + dy)) ny += dy; else return;
-    setParty(nx, ny); overlay.face?.(dx);
+    setParty(nx, ny);
     if (!roam.path.length) roam.path.push([cx, cy]);
     const last = roam.path.at(-1);
     if (Math.hypot(nx - last[0], ny - last[1]) >= .5) roam.path.push([nx, ny]);
@@ -268,6 +268,7 @@ export async function mountOverworld3d(host, opts) {
     glideTo(where) { follow = false; if (typeof where === 'string') { const at = placeSpot(where); if (at) goal = new THREE.Vector3(at[0], 0, at[1]); } else { const [x, z] = cellToWorld(where[0], where[1]); goal = new THREE.Vector3(x, 0, z); } },
     /** The party on a map cell (fractions between cells while it walks). */
     setParty,
+    setPartySheet: (sheet) => overlay.setPartySheet(sheet),
     /** Where a place stands in the scene, as a map cell with fractions (a town's square, a site's mouth). */
     spotOf(id) { const at = placeSpot(id); return at ? [at[0] / C - PAD - .5, at[1] / C - PAD - .5] : null; },
     /** Free roaming: stop the party where it is (a meeting on the way) and drop the steps not yet sent, or let

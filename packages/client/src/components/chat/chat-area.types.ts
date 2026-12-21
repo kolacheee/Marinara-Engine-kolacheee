@@ -56,6 +56,7 @@ export type PersonaInfo = {
   combatIcon?: CombatIconChoice | null;
   /** Other names the persona goes by, for inline name coloring. */
   nameAliases?: string[];
+  partySprite?: unknown;
   nameColor?: string;
   dialogueColor?: string;
   boxColor?: string;

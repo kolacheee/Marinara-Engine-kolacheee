@@ -1,3 +1,4 @@
+import { usePartySpriteArt } from "./PartySpriteArt";
 import { CombatWeatherSummary } from "./CombatWeatherSummary";
 import { useUIStore } from "../../stores/ui.store";
 import { CombatAiControls } from "./CombatAiControls";
@@ -1272,6 +1273,7 @@ export function TacticalCombatUI({
   const standing3d = new Set(renderUnits.map(({ x, y }) => `${x},${y}`));
   // Creature art (design-game-creature-art.md): the library's creature pack, and which way each fighter faces.
   const creaturePacks = useCreaturePacks();
+  const partySpriteArt = usePartySpriteArt();
   const facings = useCreatureFacings(
     renderUnits.map(({ unit, x, y }) => ({ id: unit.id, x, y, side: unit.side })),
     String(liveState?.seed ?? ""),
@@ -1714,9 +1716,11 @@ export function TacticalCombatUI({
               {renderUnits.map(({ unit, x, y, hp, staged }) => {
                 // An enemy with no picture of its own is drawn with its creature art when the pack has it.
                 const creature =
-                  unit.side === "enemy" && resolveSprite(unit.sprite).kind !== "url"
-                    ? findCreatureArtIn(creaturePacks, { name: unit.name })
-                    : null;
+                  unit.side === "party"
+                    ? partySpriteArt(unit.id, unit.name, resolveSprite(unit.sprite).kind !== "url")
+                    : resolveSprite(unit.sprite).kind !== "url"
+                      ? findCreatureArtIn(creaturePacks, { name: unit.name })
+                      : null;
                 const isSel = selectedUnitId === unit.id;
                 const isTarget = ui.kind === "target" && targetIds.has(unit.id);
                 const isForecastTarget = forecastTargetId === unit.id;

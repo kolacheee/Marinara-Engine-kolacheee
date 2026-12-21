@@ -29,6 +29,7 @@ import {
   type SpriteLibraryWardrobe,
   SpriteFolderSelect,
 } from "../characters/SpriteLibrary";
+import { PartySpriteSection } from "../characters/PartySpriteSection";
 // ──────────────────────────────────────────────
 // Persona Editor — Full-page detail view
 // Replaces the chat area when editing a persona.
@@ -3961,6 +3962,9 @@ function PersonaStatsTab({
             />
           </>
         ) : null}
+        {part !== "roleplay" ? (
+          <PartySpriteSection value={parsed.partySprite} onChange={(partySprite) => save({ ...parsed, partySprite })} />
+        ) : null}
         {part !== "roleplay" ? rulesetSheets : null}
       </div>
     );
@@ -4162,6 +4166,8 @@ function PersonaStatsTab({
           save(combatIcon ? { ...rest, combatIcon } : rest);
         }}
       />
+
+      <PartySpriteSection value={parsed.partySprite} onChange={(partySprite) => save({ ...parsed, partySprite })} />
 
       <RulesetSheetsSection
         sheets={parsed.rulesetSheets}

@@ -138,6 +138,8 @@ export interface PersonaStatsConfig {
   rpgStats?: RPGStatsConfig;
   /** The picture on the persona's fight token. Missing means the avatar. */
   combatIcon?: CombatIconChoice;
+  /** Embedded portable PNG walk sheet for the party figure. */
+  partySprite?: import("../utils/party-sprite.js").PartySprite | null;
   /** Starting builds for Game Mode rulesets, keyed by ruleset id. A game copies the one it needs. */
   rulesetSheets?: Record<string, unknown>;
   /** Classic games: the starting tree and the stats they are strong and weak in (MarinaraCardClassic). */

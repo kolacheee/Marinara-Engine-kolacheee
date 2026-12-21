@@ -7,6 +7,7 @@
 // walls of blocks. Walking stays the Engine's: a click names a cell, the Engine finds the path and the scene walks it.
 // ──────────────────────────────────────────────
 import * as THREE from 'three';
+import { creatureFacingToward, CREATURE_FACINGS } from '@marinara-engine/shared';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -358,14 +359,45 @@ export async function mountDungeon3d(host, opts) {
     m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .5 }); scene.add(m);
     const sh = new THREE.Mesh(new THREE.CircleGeometry(.24, 16), new THREE.MeshBasicMaterial({ map: blob, color: 0, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.scale.set(1.5, .9, 1); scene.add(sh);
     return { m, sh, h, w, pos: new THREE.Vector2() }; };
-  const party = ['knight', 'mage', 'rogue', 'cleric'].map(mkChar), lead = party[0];
+  const defaults = ['knight', 'mage', 'rogue', 'cleric'];
+  const party = [], lead = mkChar(defaults[0]); party.push(lead);
+  const initChar = (C) => { C.fallback = C.m.material.map; C.last = C.pos.clone(); C.facing = 'down'; C.step = 0; C.sheet = false; C.png = null; C.texture = null; C.dead = false; return C; };
+  initChar(lead);
+  const applyTexture = (C, texture, sheet) => {
+    C.sheet = sheet; C.m.scale.x = sheet ? .75 : 1; // 48:96 sheet cells, 32:48 static figures; keep their height/feet
+    C.m.material.map = C.m.material.emissiveMap = C.m.customDepthMaterial.map = texture;
+    C.m.material.needsUpdate = C.m.customDepthMaterial.needsUpdate = true;
+  };
+  const setSheet = (C, png) => {
+    if (C.png === png) return;
+    C.png = png; C.texture?.dispose(); C.texture = null; applyTexture(C, C.fallback, false);
+    if (!png) return;
+    const t = new THREE.TextureLoader().load(png, () => {
+      if (C.dead || C.texture !== t) { t.dispose(); return; }
+      applyTexture(C, t, true);
+    }, undefined, () => { if (C.texture === t) { C.texture = null; applyTexture(C, C.fallback, false); } t.dispose(); });
+    t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;
+    t.repeat.set(1 / 3, 1 / 4); t.offset.set(1 / 3, 3 / 4); C.texture = t;
+  };
+  const disposeChar = (C) => { C.dead = true; C.texture?.dispose(); C.texture = null; C.fallback.dispose();
+    C.m.geometry.dispose(); C.m.material.dispose(); C.m.customDepthMaterial.dispose(); C.sh.geometry.dispose(); C.sh.material.dispose(); scene.remove(C.m, C.sh); };
+  const setPartySheets = (sheets) => {
+    if (lead.dead) return;
+    const slots = sheets?.length ? sheets : [null, null, null, null];
+    while (party.length > slots.length) disposeChar(party.pop());
+    while (party.length < slots.length) { const C = initChar(mkChar(defaults[party.length % defaults.length])); C.pos.copy(lead.pos); C.last.copy(C.pos); party.push(C); }
+    party.forEach((C, i) => setSheet(C, slots[i] ?? null));
+  };
+  setPartySheets(opts.partySheets);
+  disposers.push(() => { party.forEach(disposeChar); blob.dispose(); });
   let trail = [];
   const hits = (px, py, r = .2) => { for (let y = Math.floor(py - r); y <= Math.floor(py + r); y++) for (let x = Math.floor(px - r); x <= Math.floor(px + r); x++) if (!open(x, y) || G(x, y) === 'liquid') { const qx = Math.max(x, Math.min(px, x + 1)), qy = Math.max(y, Math.min(py, y + 1)); if ((px - qx) ** 2 + (py - qy) ** 2 < r * r) return true; }
     return solids.some((b) => { const qx = Math.max(b[0], Math.min(px, b[2])), qy = Math.max(b[1], Math.min(py, b[3])); return (px - qx) ** 2 + (py - qy) ** 2 < r * r; }); };
   const place = (at) => { lead.pos.set(at.x + .5, at.y + .5); trail = [];
     // the others gather on free cells round the leader (never inside a wall or a prop)
     const spots = [[-1, 0], [1, 0], [0, 1], [-1, 1], [1, 1], [0, -1], [-1, -1], [1, -1], [0, 2], [-2, 0], [2, 0]].map(([dx, dy]) => [at.x + dx + .5, at.y + dy + .5]).filter(([x, y]) => !hits(x, y, .15));
-    party.slice(1).forEach((C, i) => { const s = spots[i] || [at.x + .5, at.y + .5]; C.pos.set(s[0], s[1]); }); };
+    party.slice(1).forEach((C, i) => { const s = spots[i] || [at.x + .5, at.y + .5]; C.pos.set(s[0], s[1]); });
+    party.forEach((C) => { C.last.copy(C.pos); C.step = 0; }); };
   place(opts.at);
 
   // ---------- camera and post ----------
@@ -416,9 +448,15 @@ export async function mountDungeon3d(host, opts) {
     party.slice(1).forEach((C, i) => { const want = (i + 1) * .8; let acc = 0, prev = [lead.pos.x, lead.pos.y], tgt = null;
       for (const p of trail) { acc += Math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p; if (acc >= want) { tgt = p; break; } }
       const ox = C.pos.x, oy = C.pos.y; if (tgt) { const gx = tgt[0] - ox, gy = tgt[1] - oy, dd = Math.hypot(gx, gy), st = Math.min(dd, 6 * dt); if (dd > .02) { C.pos.x += gx / dd * st; C.pos.y += gy / dd * st; } }
-      C.moving = C.pos.x !== ox || C.pos.y !== oy; });
-    lead.moving = moving;
-    party.forEach((C, i) => { C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + (C.moving ? Math.abs(Math.sin(clock * 14 + i)) * .045 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07); });
+    });
+    party.forEach((C, i) => {
+      const dx = C.pos.x - C.last.x, dy = C.pos.y - C.last.y; C.moving = Math.hypot(dx, dy) > 1e-6;
+      if (C.moving) C.facing = creatureFacingToward(dx, dy, C.facing);
+      C.last.copy(C.pos); C.step = C.moving ? C.step + dt : 0;
+      if (C.sheet) { const frame = C.moving ? [0, 1, 2, 1][Math.floor(C.step / .15) % 4] : 1;
+        C.texture.offset.set(frame / 3, (3 - CREATURE_FACINGS.indexOf(C.facing)) / 4); }
+      C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + (!C.sheet && C.moving ? Math.abs(Math.sin(clock * 14 + i)) * .045 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07);
+    });
     const cx = Math.floor(lead.pos.x), cy = Math.floor(lead.pos.y);
     if (cy !== lastCut) { applyCut(cy); lastCut = cy; }
     if (force || I(cx, cy) !== lastCell) { assign(lead.pos.x, lead.pos.y); lastCell = I(cx, cy); }
@@ -440,6 +478,7 @@ export async function mountDungeon3d(host, opts) {
 
   return {
     walk,
+    setPartySheets,
     place: (at) => { walkJob?.done(); walkJob = null; place(at); tick(0, true); },
     resize,
     /** The party leader's cell (tests). */
