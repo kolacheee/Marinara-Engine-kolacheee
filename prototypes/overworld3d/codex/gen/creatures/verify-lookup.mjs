@@ -97,10 +97,17 @@ for (const [index, name] of spiritNames.entries()) {
 }
 console.info('PASS: 24 bespoke spirit destinations; unique aliases; 288 crops; normal and colossus board boxes.');
 
+// A person named after a beast is not the beast: no figure, or the person's own ("Crow Cultist" is a cultist).
+const notTheBeast = (name) => {
+  const own = /^(?:not|no|without) /i.test(name) ? null : lookup.findCreatureArt(pack, { name: name.split(' ').at(-1) });
+  assert.equal(lookup.findCreatureArt(pack, { name })?.id ?? null, own?.id ?? null, name);
+};
+
 // Batch 12: invented shape nouns, without changing catalog/exact/pack precedence.
 const shapeCases = [
   ['Crown-Gold Ooze Spawn', 'crown-gold-ooze'], ['Cutter Drone Hatchling #2', 'cutter-drone'],
   ['Hull Slick', 'mire-gel'], ['Hull Slick Spawn', 'mire-gel'],
+  ['Gnatcam A', 'gnatcam'], ['Gnatcam B', 'gnatcam'], ['Chrome Cultist A', 'cultist'], ['Gutter Mutt', 'mastiff'], ['Drone Bay Guard', 'guard'],
   ['HULL-SLICK SPAWN #2', 'mire-gel'], ['Reactor Gel', 'mire-gel'],
   ['Maintenance Drone', 'cutter-drone'], ['Maintenance Drones #3', 'cutter-drone'],
   ['Scout Drone', 'gnatcam'], ['Damaged Service Frame', 'service-frame'],
@@ -117,7 +124,7 @@ const shapeCases = [
 for (const [name, id] of shapeCases) assert.equal(lookup.findCreatureArt(pack, { name })?.id, id, name);
 for (const name of ['Dronekeeper', 'Drone Pilot', 'Frame Mechanic', 'Slick Rick', 'Robot Technician',
   'Not a Drone', 'No Mech', 'Without a Ghost', 'Sentry Gunner', 'Spiritualist', 'Bearskin Raider',
-  'A Nameless Enemy', 'Hull', 'Drone Bay Guard']) assert.equal(lookup.findCreatureArt(pack, { name }), null, name);
+  'A Nameless Enemy', 'Hull']) notTheBeast(name);
 assert.equal(lookup.findCreatureArt({ ...pack, id: 'local/custom' }, { name: 'Maintenance Drone' }), null);
 assert.equal(lookup.findCreatureArt(null, { name: 'Hull Slick' }), null);
 assert.equal(lookup.findCreatureArt({ ...pack, creatures: [] }, { name: 'Hull Slick' }), null);
@@ -179,7 +186,11 @@ const humanControls = ['Dog Handler', 'Boar Hunter', 'Crow Cultist', 'Vine Keepe
   'Gangster Muscle', 'Ash Cultist', 'Mushroom Farmer', 'Vulture Gang Enforcer', 'Roachkeeper',
   'Crane Operator', 'Fire Wisp Caller', 'Not a Tentacle', 'No Leech', 'Without a Crane',
   'Moon Beast', 'Rad Beast', 'Hunger Incarnate', 'Black ICE'];
-for (const name of humanControls) assert.equal(lookup.findCreatureArt(pack, { name }), null, name);
+// A person named after a beast is not the beast: no figure, or the person's own ("Crow Cultist" is a cultist).
+for (const name of humanControls) {
+  const own = lookup.findCreatureArt(pack, { name: name.split(' ').at(-1) });
+  assert.equal(lookup.findCreatureArt(pack, { name })?.id ?? null, /^(?:not|no|without) /i.test(name) ? null : own?.id ?? null, name);
+}
 assert.equal(lookup.findCreatureArt({ ...pack, id: 'local/custom' }, { name: 'Temple Golden Toad' }), null);
 assert.equal(lookup.findCreatureArt(pack, { name: 'Temple Golden Toad', rulesetId: '5e-2014',
   creature: { catalogId: 'creatures', entryId: 'goblin' } })?.id, 'goblin');
@@ -202,10 +213,10 @@ for (const id of faunaIds) {
     }
   }
 }
-assert.equal(pack.creatures.length, 536);
-assert.equal(pack.creatures.filter(c => c.fly).length, 123);
+assert.equal(pack.creatures.length, 548);
+assert.equal(pack.creatures.filter(c => c.fly).length, 125);
 assert.equal(faunaCrops, 168);
-console.info(`PASS: batch 13: ${faunaCases.length} shapes and numbered spawns; ${humanControls.length} negative controls; 168 crops; 536 creatures / 123 flyers.`);
+console.info(`PASS: batch 13: ${faunaCases.length} shapes and numbered spawns; ${humanControls.length} negative controls; 168 crops; 548 creatures / 125 flyers.`);
 
 // Batch 14: remaining small fauna, grazers, insects and wuxia summons.
 const batch14Cases = [
@@ -234,7 +245,7 @@ const batch14Negative = ['Mite Researcher', 'Tick Collector', 'Dynamite', 'Moth 
   'Ginseng Merchant', 'Qi Pearl Cultist', 'Jiao Summoner', 'River Dragon Priest', 'Silk Weaver',
   'Coil Technician', 'K-9 Handler', 'Grub Cook', 'Bunker Gunner', 'Rotor Mechanic',
   'No Mite', 'Not a Goose', 'Without a Rabbit', 'Crew Boss', 'Lumbering Mutant'];
-for (const name of batch14Negative) assert.equal(lookup.findCreatureArt(pack, {name}), null, name);
+for (const name of batch14Negative) notTheBeast(name);
 assert.equal(lookup.findCreatureArt({...pack,id:'local/custom'}, {name:'Wild Rabbits'}),null);
 assert.equal(lookup.findCreatureArt(pack,{name:'Wild Rabbits',rulesetId:'5e-2014',
   creature:{catalogId:'creatures',entryId:'goblin'}})?.id,'goblin');
@@ -258,8 +269,8 @@ for (const id of batch14Ids) {
   }
 }
 assert.equal(batch14Crops,180);
-assert.equal(pack.sheets.length,655);
-console.info(`PASS: batch 14: ${batch14Cases.length} shape names and numbered spawns; ${batch14Negative.length} negative controls; precedence; 180 crops; 536 creatures / 123 flyers.`);
+assert.equal(pack.sheets.length,669);
+console.info(`PASS: batch 14: ${batch14Cases.length} shape names and numbered spawns; ${batch14Negative.length} negative controls; precedence; 180 crops; 548 creatures / 125 flyers.`);
 
 // Batch 15: fauna profiles and nonhuman elemental shapes; no human role matching.
 const batch15Cases = [
@@ -293,7 +304,7 @@ const batch15Negative = ['Bear Handler','Red Kite Falconer','Kite Flyer','Swan K
   'Dune Soldier','Swansea','Wireman','Storm Chaser','Rooftop Gunner','Tower Guard',
   'Bureau Captain','Hired Muscle','Ruin Brute','Lumbering Mutant',
   'No Swans','Not a Sandworm','Without a Cyclone','No Live Wires','Not a Wishing Well Sprite'];
-for(const name of batch15Negative) assert.equal(lookup.findCreatureArt(pack,{name}),null,name);
+for (const name of batch15Negative) notTheBeast(name);
 assert.equal(lookup.findCreatureArt({...pack,id:'local/custom'},{name:'Marsh Swans'}),null);
 assert.equal(lookup.findCreatureArt(pack,{name:'Marsh Swans',rulesetId:'5e-2014',
   creature:{catalogId:'creatures',entryId:'goblin'}})?.id,'goblin');
@@ -318,4 +329,70 @@ for(const id of batch15Ids){
   }
 }
 assert.equal(batch15Crops,180);
-console.info(`PASS: batch 15: ${batch15Cases.length} shape names and numbered spawns; ${batch15Negative.length} negative controls; precedence; 180 crops; 536 creatures / 123 flyers / 655 sheets.`);
+console.info(`PASS: batch 15: ${batch15Cases.length} shape names and numbered spawns; ${batch15Negative.length} negative controls; precedence; 180 crops; 548 creatures / 125 flyers / 669 sheets.`);
+
+// Batch 16: descriptive nonhuman nouns, with named people and ambiguous roles excluded.
+const batch16Cases = [
+  ['Spectral Black-Eyed Strays','black-eyed-stray'], ['Haunted Black Eyed Dogs','black-eyed-stray'],
+  ['Feral Moonsick Strays','moonsick-stray'], ['Silver Moon Wolves','moonsick-stray'],
+  ['Blood Moon Wolf','moonsick-stray'], ['Ancient Lycan Beasts','moonsick-stray'],
+  ['Alien Armored Grazers','ridge-hulk'], ['Heavy Armoured Rhinos','ridge-hulk'], ['Old Ridge Hulks','ridge-hulk'],
+  ['Hive Xenomorphs','brood-apex'], ['Nest Chitin Stalkers','brood-apex'], ['Young Alien Predators','brood-apex'],
+  ['Blind Salamanders','tunnel-lurker'], ['Venomous Cave Salamander','tunnel-lurker'],
+  ['Ancient Pale Stalkers','tunnel-lurker'], ['Hungry Tunnel Lurkers','tunnel-lurker'],
+  ['Basalt Wyrms','crater-wyrm'], ['Old Cinder Wyrm','crater-wyrm'],
+  ['Sewer Rat Broods','tunnel-brood'], ['Hungry Rat Colony','tunnel-brood'], ['Plague Rat Colonies','tunnel-brood'],
+  ['Irradiated Rodent Broods','tunnel-brood'], ['Radiant Crystal Seraphs','prism-seraph'],
+  ['Ancient Prism Seraph','prism-seraph'], ["Fen Will-o'-the-Wisps",'remembering-light'],
+  ["Bog Will-o'-Wisp",'remembering-light'], ['Lost Memory Orbs','remembering-light'],
+  ['Old Memory Lights','remembering-light'], ['Fading Remembering Lights','remembering-light'],
+  ['Wailing Ghost Choirs','derelict-choir'], ['Spectral Choir','derelict-choir'],
+  ['Hungry Haunted Choirs','derelict-choir'], ['Forgotten Derelict Choirs','derelict-choir'],
+  ['Basement Cold Spots','cold-spot'], ['Old Frost Haunts','cold-spot'],
+  ['Summoned Bargain Fiends','bargain-fiend'], ['Crimson Winged Devils','bargain-fiend'], ['Infernal Bat Fiends','bargain-fiend'],
+  ['Stiff Corpse','zombie'], ['Iron Corpses','zombie'], ['Bronze Armour Corpse','zombie'],
+  ['Hungry Gravewalkers','zombie'], ['Restless Charnel Walkers','zombie'], ['Burnt Skeletons','skeleton'],
+  ['Corpse-Eating Ghouls','ghoul'], ['Vault Gorgers','crypt-gorger'], ['Hungry Corpse Eaters','crypt-gorger'],
+  ['Basement Morgue Eaters','crypt-gorger'], ['Bone-Gnawing Fiends','crypt-gorger'],
+];
+for (const [name,id] of batch16Cases) for (const suffix of ['', ' Spawn #3', ' OFFSPRING #2']) {
+  assert.equal(lookup.findCreatureArt(pack,{name:name+suffix})?.id,id,name+suffix);
+}
+const batch16Negative = ['Black Eyed Dog Handler','Moon Wolf Rider','Moonsick Stray Keeper',
+  'Armored Grazer Herder','Ridge Hulk Rider','Xenomorph Researcher','Alien Predator Hunter',
+  'Blind Salamander Keeper','Tunnel Lurker Trapper','Pale Stalker Detective','Wyrm Cultist',
+  'Rat Brood Keeper','Rat Colony Exterminator','Crystal Seraph Summoner','Memory Orb Merchant',
+  'Ghost Choir Conductor','Cold Spot Researcher','Winged Devil Priest','Bat Fiend Cultist',
+  'Corpse Collector','Skeleton Warrior Trainer','Ghoul Hunter','Morgue Eater Cultist',
+  'School Choir','Church Choir','Brood Mother','Predator','Stalker','Hunter','Brute','Stray',
+  'Gangster Muscle','Ruin Brute','Lumbering Mutant','Coven Witch','Syndicate Head',
+  'Not a Wyrm','No Ghost Choir','Without a Rat Brood','No Corpse','Wyrmkeeper'];
+for (const name of batch16Negative) notTheBeast(name);
+assert.equal(lookup.findCreatureArt({...pack,id:'local/custom'},{name:'Basalt Wyrm'}),null);
+assert.equal(lookup.findCreatureArt(pack,{name:'Basalt Wyrm',rulesetId:'5e-2014',
+  creature:{catalogId:'creatures',entryId:'goblin'}})?.id,'goblin');
+const batch16Exact={...pack,creatures:[{...pack.creatures[0],id:'custom-wyrm',match:['Basalt Wyrm']},...pack.creatures]};
+assert.equal(lookup.findCreatureArt(batch16Exact,{name:'Basalt Wyrm Spawn #2'})?.id,'custom-wyrm');
+assert.equal(lookup.findCreatureArt({...pack,creatures:pack.creatures.filter(c=>c.id!=='crater-wyrm')},{name:'Basalt Wyrm'}),null);
+const batch16Ids=['black-eyed-stray','moonsick-stray','ridge-hulk','brood-apex','tunnel-lurker','crater-wyrm',
+  'tunnel-brood','prism-seraph','remembering-light','derelict-choir','cold-spot','bargain-fiend'];
+let batch16Crops=0;
+for (const id of batch16Ids) {
+  const c=pack.creatures.find(c=>c.id===id);assert(c,id);
+  for (const name of c.match) {
+    assert.equal(lookup.findCreatureArt(pack,{name:name.toUpperCase()+' #2'})?.id,id,name);
+    assert.equal(pack.creatures.filter(c=>c.match.includes(name)).length,1,name);
+  }
+  for (const [row,facing] of schema.CREATURE_FACINGS.entries()) for (const step of [0,1,2]) {
+    for (const flying of c.fly?[false,true]:[false]) {
+      assert.deepEqual(lookup.creatureArtFrame(pack,c,0,facing,step,flying), {
+        sheet:`${id}-${flying?'fly':'walk'}`,sx:step*48,sy:row*96,sw:48,sh:96,
+      });batch16Crops++;
+    }
+  }
+}
+assert.equal(batch16Crops,168);
+assert.equal(pack.creatures.length,548);
+assert.equal(pack.creatures.filter(c=>c.fly).length,125);
+assert.equal(pack.sheets.length,669);
+console.info(`PASS: batch 16: ${batch16Cases.length} names and numbered spawns/offspring; ${batch16Negative.length} negative controls; precedence; 168 crops; 548 creatures / 125 flyers / 669 sheets.`);

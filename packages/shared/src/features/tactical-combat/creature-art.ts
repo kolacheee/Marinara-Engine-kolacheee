@@ -11,10 +11,13 @@ function plainly(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, "");
 }
 
-/** A name without a trailing number: "Goblin 2" is a goblin. Trimmed by hand, not by a regular
- *  expression, so a long run of digits costs one pass. */
+/** A name without a trailing number or letter: "Goblin 2" and "Goblin A" are goblins. Trimmed by hand,
+ *  not by a regular expression, so a long run of digits costs one pass. */
 function unnumberedName(name: string): string {
   let end = name.trimEnd().length;
+  // "Gnatcam B": one capital letter after a space tells same-named fighters apart
+  if (end > 2 && name[end - 2] === " " && name.charCodeAt(end - 1) >= 65 && name.charCodeAt(end - 1) <= 90)
+    return name.slice(0, end - 2).trimEnd();
   const digitsEnd = end;
   while (end > 0 && name.charCodeAt(end - 1) >= 48 && name.charCodeAt(end - 1) <= 57) end--;
   if (end === digitsEnd) return name.trimEnd();
@@ -46,6 +49,22 @@ export interface CreatureArtFor {
 // Exact aliases and catalog refs above this fallback remain authoritative. Keeping
 // this in the built-in pack leaves Experience/library matching and precedence intact.
 const BUILT_IN_SHAPES: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\b(?:corpses?|gravewalkers?|charnel walkers?)$/, "zombie"],
+  [/\bskeletons?$/, "skeleton"],
+  [/\bghouls?$/, "ghoul"],
+  [/\b(?:gorgers?|corpse eaters?|morgue eaters?|bone gnawing fiends?)$/, "crypt-gorger"],
+  [/\bblack eyed (?:strays?|dogs?)$/, "black-eyed-stray"],
+  [/\b(?:moonsick strays?|moon wolves|moon wolf|lycan beasts?)$/, "moonsick-stray"],
+  [/\b(?:armou?red grazers?|ridge hulks?|armou?red rhinos?)$/, "ridge-hulk"],
+  [/\b(?:xenomorphs?|chitin stalkers?|alien predators?)$/, "brood-apex"],
+  [/\b(?:(?:cave|blind) salamanders?|pale stalkers?|tunnel lurkers?)$/, "tunnel-lurker"],
+  [/\bwyrms?$/, "crater-wyrm"],
+  [/\b(?:rat (?:broods?|colonies|colony)|rodent broods?)$/, "tunnel-brood"],
+  [/\b(?:crystal|prism) seraphs?$/, "prism-seraph"],
+  [/\b(?:will o (?:the )?wisps?|memory (?:lights?|orbs?)|remembering lights?)$/, "remembering-light"],
+  [/\b(?:ghost|spectral|haunted|derelict) choirs?$/, "derelict-choir"],
+  [/\b(?:cold spots?|frost haunts?)$/, "cold-spot"],
+  [/\b(?:bargain fiends?|winged devils?|bat fiends?)$/, "bargain-fiend"],
   [/\b(?:mutant|ash|cinder|scorched) bears?$/, "ashback"],
   [/\bred kites?$/, "red-kite"],
   [/\bswans?$/, "territorial-swan"],
@@ -186,6 +205,12 @@ export function findCreatureArt(
     if (!/\b(?:not|no|without)\b/.test(words)) {
       for (const [pattern, id] of BUILT_IN_SHAPES) {
         if (pattern.test(words)) return pack.creatures.find((creature) => creature.id === id) ?? null;
+      }
+      // "Chrome Cultist": a known creature with a word in front is still that creature
+      const last = words.slice(words.lastIndexOf(" ") + 1);
+      if (last !== words) {
+        for (const creature of pack.creatures)
+          for (const ref of creature.match) if (!ref.includes("/") && plainly(ref) === last) return creature;
       }
     }
   }

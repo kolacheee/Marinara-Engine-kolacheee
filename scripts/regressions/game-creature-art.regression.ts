@@ -96,6 +96,8 @@ assert.equal(
 const art = (who: Parameters<typeof findCreatureArt>[1]) => findCreatureArt(pack, who)?.id ?? null;
 assert.equal(art({ name: "Goblin" }), "goblin", "by name");
 assert.equal(art({ name: "Goblin 2" }), "goblin", "a trailing number is not the name");
+assert.equal(art({ name: "Goblin B" }), "goblin", "a trailing capital that tells two goblins apart is not the name");
+assert.equal(art({ name: "Goblin Bb" }), null, "only a single letter is set aside");
 assert.equal(art({ name: "GOBLIN #3" }), "goblin");
 assert.equal(art({ name: "Hobgoblin" }), null, "a name is matched whole");
 assert.equal(art({ name: "Swarm-of-Rats" }), "rats", "case and punctuation set aside");
