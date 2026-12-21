@@ -13,6 +13,8 @@ export interface Dungeon3dApi {
 
 export interface Dungeon3dOptions {
   map: DungeonMap;
+  /** World setting id; omitted keeps the generic set appearance. */
+  setting?: string | null;
   /** Resolved Experience/library dungeon pack. */
   tilePack?: TilePack | null;
   at: { x: number; y: number };
