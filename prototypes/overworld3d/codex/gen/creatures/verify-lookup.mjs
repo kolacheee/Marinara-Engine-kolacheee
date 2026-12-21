@@ -202,7 +202,61 @@ for (const id of faunaIds) {
     }
   }
 }
-assert.equal(pack.creatures.length, 512);
-assert.equal(pack.creatures.filter(c => c.fly).length, 117);
+assert.equal(pack.creatures.length, 524);
+assert.equal(pack.creatures.filter(c => c.fly).length, 120);
 assert.equal(faunaCrops, 168);
-console.info(`PASS: batch 13: ${faunaCases.length} shapes and numbered spawns; ${humanControls.length} negative controls; 168 crops; 512 creatures / 117 flyers.`);
+console.info(`PASS: batch 13: ${faunaCases.length} shapes and numbered spawns; ${humanControls.length} negative controls; 168 crops; 524 creatures / 120 flyers.`);
+
+// Batch 14: remaining small fauna, grazers, insects and wuxia summons.
+const batch14Cases = [
+  ['Reactor Hull Mites', 'hull-mite'], ['Ancient Prism Mite', 'hull-mite'],
+  ['Hungry Iridium Ticks', 'ore-tick'], ['Archive Spirit Moth', 'lore-moth'],
+  ['Forgotten Moths of Old Secrets', 'lore-moth'], ['Territorial Geese', 'angry-goose'],
+  ['Silver Squirrel', 'sterling-squirrel'], ['Winter Hare', 'sterling-hare'],
+  ['Wild Rabbits', 'sterling-hare'], ['Forest Stag', 'sterling-stag'], ['Silver Deer', 'sterling-stag'],
+  ['Thorny Oxen', 'bramble-ox'], ['Lunar Dust Grazers', 'bramble-ox'],
+  ['Mutant Mantis', 'hive-lancer'], ['Cave Mantises', 'hive-lancer'], ['Alien Hive Lancers', 'hive-lancer'],
+  ['Golden Chitin Pickers', 'hive-lancer'], ['Ancient Ginseng', 'ginseng-sprite'],
+  ['Wild Herb Sprite', 'ginseng-sprite'], ['Radiant Qi Pearl Hopper', 'qi-pearl-hopper'],
+  ['Old Qi Pearls', 'qi-pearl-hopper'], ['Young Flood Jiao', 'flood-jiao'],
+  ['Storm River Dragons', 'flood-jiao'],
+  ['White Ape of the Peaks', 'ape'], ['Cellar Weaver', 'giant-spider'],
+  ['Mourning Weavers', 'giant-spider'], ['Lash Coil', 'giant-poisonous-snake'],
+  ['Sand Coils', 'giant-poisonous-snake'], ['Glow Grub', 'vent-larva'],
+  ['Bunker Gun', 'tollgate-turret'], ['Fortress Battery', 'tollgate-turret'],
+  ['Junk Rotor', 'gnatcam'], ['Backyard Buzzer', 'gnatcam'],
+];
+for (const [name,id] of batch14Cases) for (const suffix of ['', ' Spawn #3']) {
+  assert.equal(lookup.findCreatureArt(pack, { name:name+suffix })?.id,id,name+suffix);
+}
+const batch14Negative = ['Mite Researcher', 'Tick Collector', 'Dynamite', 'Moth Keeper', 'Goose Farmer',
+  'Squirrel Handler', 'Hare Hunter', 'Stag Knight', 'Ox Driver', 'Mantis Disciple', 'Hive Lancer Pilot',
+  'Ginseng Merchant', 'Qi Pearl Cultist', 'Jiao Summoner', 'River Dragon Priest', 'Silk Weaver',
+  'Coil Technician', 'K-9 Handler', 'Grub Cook', 'Bunker Gunner', 'Rotor Mechanic',
+  'No Mite', 'Not a Goose', 'Without a Rabbit', 'Crew Boss', 'Lumbering Mutant'];
+for (const name of batch14Negative) assert.equal(lookup.findCreatureArt(pack, {name}), null, name);
+assert.equal(lookup.findCreatureArt({...pack,id:'local/custom'}, {name:'Wild Rabbits'}),null);
+assert.equal(lookup.findCreatureArt(pack,{name:'Wild Rabbits',rulesetId:'5e-2014',
+  creature:{catalogId:'creatures',entryId:'goblin'}})?.id,'goblin');
+const batch14Exact={...pack,creatures:[{...pack.creatures[0],id:'custom-hare',match:['Winter Hare']},...pack.creatures]};
+assert.equal(lookup.findCreatureArt(batch14Exact,{name:'Winter Hare #2'})?.id,'custom-hare');
+const batch14Ids=['hull-mite','ore-tick','lore-moth','angry-goose','sterling-squirrel','sterling-hare',
+  'sterling-stag','bramble-ox','hive-lancer','ginseng-sprite','qi-pearl-hopper','flood-jiao'];
+let batch14Crops=0;
+for (const id of batch14Ids) {
+  const c=pack.creatures.find(c=>c.id===id);assert(c,id);
+  for(const name of c.match){
+    assert.equal(lookup.findCreatureArt(pack,{name:name.toUpperCase()+' #2'})?.id,id,name);
+    assert.equal(pack.creatures.filter(c=>c.match.includes(name)).length,1,name);
+  }
+  for(const [row,facing] of schema.CREATURE_FACINGS.entries()) for(const step of [0,1,2]) {
+    for(const flying of c.fly?[false,true]:[false]) {
+      assert.deepEqual(lookup.creatureArtFrame(pack,c,0,facing,step,flying),{
+        sheet:`${id}-${flying?'fly':'walk'}`,sx:step*48,sy:row*96,sw:48,sh:96,
+      });batch14Crops++;
+    }
+  }
+}
+assert.equal(batch14Crops,180);
+assert.equal(pack.sheets.length,640);
+console.info(`PASS: batch 14: ${batch14Cases.length} shape names and numbered spawns; ${batch14Negative.length} negative controls; precedence; 180 crops; 524 creatures / 120 flyers.`);
