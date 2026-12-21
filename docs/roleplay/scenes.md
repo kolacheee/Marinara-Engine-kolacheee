@@ -14,7 +14,7 @@ Before you start: open a Conversation chat that already has some messages. See [
 2. Press <kbd>Enter</kbd>. **Scene Prompt Setup** opens.
 3. If you see **Scene persona**, choose who plays you. **Use the Conversation persona** keeps the persona of the Conversation.
 4. If you see **Scene characters**, leave **Let the scene planner choose characters** on to let Marinara pick. Or turn it off and choose at least one character.
-5. Choose a **Prompt preset**. Leave it on **None** to use the preset of your default Roleplay [settings profile](../chats/settings-profiles.md#choosing-the-default-profile). Marinara remembers your choice for the next scene.
+5. Choose a **Prompt preset**. Leave it on **None** to use the preset of your default Roleplay [chat setup](../chats/settings-profiles.md#choosing-the-default-chat-setup). Marinara remembers your choice for the next scene.
 6. Under **POV**, pick **First Person**, **Second Person** or **Third Person**.
 7. Under **Tense**, pick **Past**, **Present** or **Future**.
 8. Optional: type notes in **Extra instructions** to steer the scene.
@@ -28,10 +28,10 @@ A character can also ask to start a scene. A **Set up scene** invitation appears
 
 How the scene opens:
 
-- It starts from your default Roleplay settings profile, like any new Roleplay chat. A [settings profile](../chats/settings-profiles.md) is a saved set of chat settings.
+- It starts from your default Roleplay chat setup, like any new Roleplay chat. A [chat setup](../chats/settings-profiles.md) is a saved set of chat settings.
 - When the scene plan has them, a short note on how to play the scene is posted first as a narrator message, then the scene's description as a second narrator message. A plan without one skips it.
 - With one character, the opening is in that character's voice, with spoken words in double quotes unless your writing instructions set another style.
-- In a group scene, the opening follows the profile's group mode. **Merged (Narrator)** is the default: one reply voices every character. In **Individual** mode, the character who opens the scene writes it. See [Group Chats](../chats/group-chats.md#choose-who-speaks).
+- In a group scene, the opening follows the chat setup's group mode. **Merged (Narrator)** is the default: one reply voices every character. In **Individual** mode, the character who opens the scene writes it. See [Group Chats](../chats/group-chats.md#choose-who-speaks).
 
 ## Use the scene bar
 
@@ -44,7 +44,18 @@ Inside a scene, a bar above the message box decides what happens to it. Which bu
 | **Discard** | Deletes the scene and saves nothing. Click **Yes** at **Discard scene?**. |
 | **Convert** | Turns the scene into its own standalone Roleplay. See below. |
 
-**End Scene** shows **Saving...**, writes a short summary into the conversation as a memory, and returns you there. **Discard** keeps nothing. Both remove the scene from your conversation.
+To end the scene, click **End Scene**, then **Yes** at **End and save summary?**. The button shows **Saving...** while Marinara writes a short summary into the conversation as a memory, then returns you there. **No** keeps the scene open. **Discard** keeps nothing. Ending and discarding both remove the scene from your conversation.
+
+## Change how the scene summary is written
+
+The summary follows the **Scene Summary Prompt**: the instructions sent to the model after the scene's messages. By default it asks for a vivid but concise summary of at most 200 words. These settings apply to every scene and are separate from the Roleplay **Chat Summary** prompts. See [Memory](../agents/memory.md#chat-summary-roleplay).
+
+1. Open **Chat settings** in the scene and go to the **Scene Summary Prompt** section. The gear next to **Yes** and **No** at **End and save summary?** opens it too.
+2. Click **Save as template**, type a name, then click **Save as template** in the box that opens. The built-in default cannot be changed, so you edit your own copy.
+3. Edit the text under **Scene Summary Prompt**. Changes save when you click outside the field.
+4. Type a number in **Maximum words**. `{{maxWords}}` in the instructions becomes this number.
+
+To switch prompts, pick a saved template or **Built-in default** from the list next to **Scene Summary Prompt**. **Delete template** removes the selected template. **Restore defaults** goes back to the built-in default and 200 words, and keeps your templates.
 
 ## Clone a scene from a message
 
@@ -64,6 +75,10 @@ Use **Convert** when a scene has grown into a story you want to keep as a normal
 3. Click **Convert**, or **Cancel** to change nothing.
 
 Clone keeps the original scene open. Convert does not.
+
+## A scene's content rating
+
+When Marinara plans a scene, it rates it **SFW** or **NSFW** from what the scene is about, and the scene's content rules follow that rating. A scene started from a Game Mode chat follows that game instead: its content rating, rating guidelines, violence level, story style and content boundaries. See [Story style, violence and content boundaries](../game/getting-started.md#story-style-violence-and-content-boundaries).
 
 ## Scenes and connected chats
 

@@ -44,10 +44,12 @@ import {
   marinaraOption,
   registerMarinaraEnemySkills,
   type MarinaraEffect,
+  type MarinaraEvent,
   type MarinaraFighter,
 } from "../../packages/shared/src/features/marinara-combat.js";
 import {
   MARINARA_BESTIARY_ABILITIES,
+  marinaraFoeAiHints,
   type MarinaraBestiaryFoeSpec,
 } from "../../packages/shared/src/features/marinara-bestiary.js";
 import {
@@ -80,11 +82,14 @@ export function enemyFighter(spec: MarinaraBestiaryFoeSpec): MarinaraFighter {
     ...(spec.enemySkills?.length ? { enemySkills: spec.enemySkills } : {}),
     ...(spec.statScale ? { statScale: spec.statScale } : {}),
     ...(spec.ranged ? { ranged: true } : {}),
+    ...(spec.carriedSkills?.length ? { carriedSkills: spec.carriedSkills } : {}),
+    ...(spec.openingCooldowns ? { openingCooldowns: spec.openingCooldowns } : {}),
   });
   // The Engine applies damageScale when it builds the foe; the lab does it with a lasting damage mod.
   const scale = (spec as { damageScale?: number }).damageScale;
   if (scale !== undefined && scale !== 1)
     fighter.mods.push({ stat: "damage", pct: scale - 1, turns: 99999, source: "damage-scale" });
+  fighter.familyId = spec.familyId;
   return fighter;
 }
 
@@ -187,7 +192,7 @@ function grown(line: string[], level: number, seed: string): MarinaraProgression
 
 /** Standard gear on the party (marinara-items.ts): armour and weight stats, weapon power. LAB_GEAR=0 leaves it off. */
 export const LAB_GEAR = process.env.LAB_GEAR !== "0";
-/** The ammunition the reference parties own (Alyssa 2026-11-01: bought, loaded by hand): by default
+/** The ammunition the reference parties own (bought, loaded by hand): by default
  *  the six martial and elemental types Ammo Pouch used to give; LAB_AMMO=none for none, or a list. */
 export const LAB_AMMO = (
   process.env.LAB_AMMO === "none"
@@ -270,18 +275,31 @@ mkdirSync(dirname(REASON_LOG), { recursive: true });
 
 /** One fight through the combat director, the Engine's combat AI playing both sides, with the AI's
  *  reasons for every pick (party turns the harness asks for, foe turns the director runs) kept. */
-export function playFight(party: MarinaraFighter[], foes: MarinaraFighter[], seed: number, label = ""): PlayedFight {
+export function playFight(
+  party: MarinaraFighter[],
+  foes: MarinaraFighter[],
+  seed: number,
+  label = "",
+  tap?: MarinaraEvent[],
+): PlayedFight {
   const s = createCombatDirector({
     id: `bl${seed}`,
     anchor: "a",
     party: party.map((f) => marinaraCombatant(f)),
-    enemies: foes.map((f) => marinaraCombatant(f)),
+    // Each bestiary foe fights with its family's mind and one of its temperaments, as in the Engine.
+    enemies: foes.map((f) => {
+      const hints = f.familyId
+        ? marinaraFoeAiHints(f.familyId, marinaraRandom(`${seed}:${f.id}:temperament`))
+        : undefined;
+      return marinaraCombatant(f, hints ? { aiHints: hints } : {});
+    }),
     style: "classic",
     gm: false,
     difficulty: "normal",
     seed,
     marinara: [...party, ...foes],
   });
+  if (tap) s.marinara!.eventTap = tap;
   const reasons: string[] = [];
   let seen = 0;
   const collect = () => {
@@ -304,7 +322,7 @@ export function playFight(party: MarinaraFighter[], foes: MarinaraFighter[], see
         if (text) reasons.push(`R${s.round} ${text}`);
       });
       loadBestAmmo(s.marinara!.fighters, unit.id, action);
-      commandCombatDirector(s, { type: "classic", action });
+      commandCombatDirector(s, { type: "classic", action }, "ai");
     } else if (s.window) commandCombatDirector(s, { type: "fallback" }, "fallback");
     else commandCombatDirector(s, { type: "continue" });
   }

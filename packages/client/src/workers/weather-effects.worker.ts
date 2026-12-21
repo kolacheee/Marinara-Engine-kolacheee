@@ -1,10 +1,16 @@
 import {
   createWeatherParticle,
-  drawWeatherMoon,
+  drawWeatherCelestial,
+  createWeatherBolt,
+  drawWeatherBolt,
+  drawWeatherLightning,
   drawWeatherParticle,
-  drawWeatherSun,
-  weatherCelestialX,
-  weatherCelestialY,
+  drawWeatherTint,
+  populateWeatherParticles,
+  STOCK_WEATHER_LOOK,
+  weatherPopulation,
+  type WeatherBolt,
+  type WeatherLook,
   type WeatherParticle,
   type WeatherRenderConfig,
 } from "../lib/weather-renderer";
@@ -13,6 +19,8 @@ type InitMessage = {
   type: "init";
   canvas: OffscreenCanvas;
   config: WeatherRenderConfig;
+  /** The theme's weather look (lib/theme-weather.ts); stock when left out. */
+  look?: WeatherLook;
   showCelestial: boolean;
   width: number;
   height: number;
@@ -21,16 +29,21 @@ type InitMessage = {
 
 type ResizeMessage = Pick<InitMessage, "width" | "height" | "scale"> & { type: "resize" };
 type VisibilityMessage = { type: "visibility"; hidden: boolean };
-type WeatherWorkerMessage = InitMessage | ResizeMessage | VisibilityMessage;
+/**
+ * New weather, time of day or theme look for the same canvas. The canvas and this worker live as long
+ * as the weather layer: a canvas handed to a worker can't be handed over again, and making a new canvas
+ * and worker for each change of the game clock is what took WebKit down on a phone (p8-01).
+ */
+type UpdateMessage = Pick<InitMessage, "config" | "look" | "showCelestial" | "scale"> & { type: "update" };
+type WeatherWorkerMessage = InitMessage | ResizeMessage | VisibilityMessage | UpdateMessage;
 
 const FRAME_MS = 1000 / 30;
 const BASE_FRAME_MS = 1000 / 60;
-const FIREFLY_COUNT = 10;
-const STAR_COUNT = 18;
 
 let canvas: OffscreenCanvas | null = null;
 let context: OffscreenCanvasRenderingContext2D | null = null;
 let config: WeatherRenderConfig | null = null;
+let look: WeatherLook = STOCK_WEATHER_LOOK;
 let showCelestial = true;
 let width = 1;
 let height = 1;
@@ -41,24 +54,24 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 let previousTime = 0;
 let frameCount = 0;
 let lightningAlpha = 0;
+let bolt: WeatherBolt | null = null;
 let nextLightning = Infinity;
+let populationKey = "";
+/** Draw time of recent frames, to tell the page when this device can't keep up. */
+let slowDrawMs = 0;
+let measuredFrames = 0;
+const SLOW_SAMPLE_FRAMES = 30;
+/** Average draw time that counts as too slow for a 30 fps layer. */
+const SLOW_DRAW_MS = 12;
+
+function populationKeyOf(nextConfig: WeatherRenderConfig, nextLook: WeatherLook) {
+  return JSON.stringify(weatherPopulation(nextConfig, nextLook));
+}
 
 function populateParticles() {
   if (!config) return;
-  particles = [];
-  for (let index = 0; index < config.count; index += 1) {
-    particles.push(createWeatherParticle(config.type, width, height));
-  }
-  if (config.addFireflies) {
-    for (let index = 0; index < FIREFLY_COUNT; index += 1) {
-      particles.push(createWeatherParticle("firefly", width, height));
-    }
-  }
-  if (config.addStars) {
-    for (let index = 0; index < STAR_COUNT; index += 1) {
-      particles.push(createWeatherParticle("star", width, height));
-    }
-  }
+  particles = populateWeatherParticles(config, look, width, height);
+  populationKey = populationKeyOf(config, look);
 }
 
 function resizeSurface(nextWidth: number, nextHeight: number, nextScale: number) {
@@ -69,6 +82,8 @@ function resizeSurface(nextWidth: number, nextHeight: number, nextScale: number)
   canvas.width = Math.max(1, Math.round(width * scale));
   canvas.height = Math.max(1, Math.round(height * scale));
   context.setTransform(scale, 0, 0, scale, 0, 0);
+  // Pixel style: the canvas is smaller than the screen and scaled up crisp by CSS.
+  context.imageSmoothingEnabled = look.pixel <= 1;
 }
 
 function drawFrame(now: number, advanceSimulation = true) {
@@ -85,49 +100,23 @@ function drawFrame(now: number, advanceSimulation = true) {
   frameCount += frameScale;
   context.clearRect(0, 0, width, height);
 
-  if (config.tint) {
-    context.fillStyle = config.tint;
-    context.fillRect(0, 0, width, height);
-  }
-  if (config.overlay) {
-    context.fillStyle = config.overlay;
-    context.fillRect(0, 0, width, height);
-  }
+  drawWeatherTint(context, config, look, width, height);
 
   if (config.lightning) {
     if (frameCount >= nextLightning) {
       lightningAlpha = 0.45 + Math.random() * 0.15;
+      bolt = look.bolt > 0 ? createWeatherBolt(width, height) : null;
       nextLightning = frameCount + 400 + Math.random() * 800;
     }
     if (lightningAlpha > 0) {
-      context.fillStyle = `rgba(220,230,255,${lightningAlpha})`;
-      context.fillRect(0, 0, width, height);
+      drawWeatherLightning(context, look, lightningAlpha, width, height);
+      drawWeatherBolt(context, bolt, look, lightningAlpha);
       lightningAlpha *= Math.pow(0.88, frameScale);
       if (lightningAlpha < 0.01) lightningAlpha = 0;
     }
   }
 
-  if (showCelestial && config.isClearSky && config.celestial !== "none") {
-    const radius = Math.min(width, height) * 0.035;
-    const hour = config.hour >= 0 ? config.hour : 12;
-    if (config.celestial === "sun") {
-      drawWeatherSun(
-        context,
-        weatherCelestialX(hour, width),
-        weatherCelestialY(hour, height, false),
-        radius,
-        width,
-        height,
-        config.sunRays,
-        config.sunsetGlow,
-        frameCount,
-      );
-    } else {
-      const moonPosition = hour >= 12 ? ((hour - 21 + 24) % 24) / 10 : (hour + 3) / 10;
-      const moonX = width * 0.1 + Math.min(1, Math.max(0, moonPosition)) * width * 0.8;
-      drawWeatherMoon(context, moonX, weatherCelestialY(hour, height, true), radius * 1.1, frameCount);
-    }
-  }
+  if (showCelestial) drawWeatherCelestial(context, config, look, width, height, frameCount);
 
   for (let index = particles.length - 1; index >= 0; index -= 1) {
     const particle = particles[index]!;
@@ -145,10 +134,10 @@ function drawFrame(now: number, advanceSimulation = true) {
       particle.x += Math.sin(particle.wobble) * 0.8 * frameScale;
       particle.y += Math.cos(particle.wobble * 0.7) * 0.4 * frameScale;
     }
-    drawWeatherParticle(context, particle);
+    drawWeatherParticle(context, particle, look);
     const outside = particle.y > height + 20 || particle.y < -20 || particle.x > width + 20 || particle.x < -20;
     if (outside || particle.life > particle.maxLife) {
-      particles[index] = createWeatherParticle(particle.type, width, height, true);
+      particles[index] = createWeatherParticle(particle.type, width, height, true, look);
     }
   }
 }
@@ -159,13 +148,21 @@ function scheduleFrame() {
     timer = null;
     if (hidden) return;
     try {
-      drawFrame(performance.now());
+      const started = performance.now();
+      drawFrame(started);
+      slowDrawMs += performance.now() - started;
+      measuredFrames += 1;
+      if (measuredFrames >= SLOW_SAMPLE_FRAMES) {
+        if (slowDrawMs / measuredFrames > SLOW_DRAW_MS) self.postMessage({ type: "slow" });
+        slowDrawMs = 0;
+        measuredFrames = 0;
+      }
       scheduleFrame();
     } catch {
       timer = null;
       self.postMessage({ type: "render-error" });
     }
-  }, FRAME_MS);
+  }, config?.frameMs ?? FRAME_MS);
 }
 
 function setSuspended(suspended: boolean) {
@@ -185,12 +182,31 @@ self.onmessage = (event: MessageEvent<WeatherWorkerMessage>) => {
     canvas = message.canvas;
     context = canvas.getContext("2d");
     config = message.config;
+    look = message.look ?? STOCK_WEATHER_LOOK;
     showCelestial = message.showCelestial;
     nextLightning = config.lightning ? 200 + Math.random() * 400 : Infinity;
     resizeSurface(message.width, message.height, message.scale);
     populateParticles();
     drawFrame(performance.now());
     if (timer === null) scheduleFrame();
+  } else if (message.type === "update") {
+    const nextLook = message.look ?? STOCK_WEATHER_LOOK;
+    const repopulate = look !== nextLook || populationKeyOf(message.config, nextLook) !== populationKey;
+    const hadLightning = config?.lightning === true;
+    config = message.config;
+    look = nextLook;
+    showCelestial = message.showCelestial;
+    if (!config.lightning) {
+      lightningAlpha = 0;
+      nextLightning = Infinity;
+    } else if (!hadLightning) nextLightning = frameCount + 200 + Math.random() * 400;
+    // Same size: setting it again would only clear the bitmap. A new look may change smoothing.
+    if (canvas && message.scale !== scale) resizeSurface(width, height, message.scale);
+    else if (context) context.imageSmoothingEnabled = look.pixel <= 1;
+    if (repopulate) populateParticles();
+    slowDrawMs = 0;
+    measuredFrames = 0;
+    drawFrame(performance.now(), false);
   } else if (message.type === "resize") {
     resizeSurface(message.width, message.height, message.scale);
     // Resizing a canvas clears it. Repaint in the same worker task so the

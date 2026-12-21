@@ -1,6 +1,3 @@
-// ──────────────────────────────────────────────
-// Chat insights: global search, chat stats and activity overview
-// ──────────────────────────────────────────────
 import type { ChatMode } from "./chat.js";
 
 export type ChatSearchRole = "user" | "assistant" | "narrator" | "system";
@@ -8,7 +5,16 @@ export type ChatSearchRole = "user" | "assistant" | "narrator" | "system";
 /** A highlighted range inside a search snippet, as [start, end) character offsets. */
 export type ChatSearchHighlight = [start: number, end: number];
 
-export interface GlobalChatSearchResult {
+/** What the client needs to show an unnamed branch as "<name> · branch N" (QC panel 4 #28). */
+export interface GlobalChatSearchBranchInfo {
+  chatGroupId?: string | null;
+  /** The chat's metadata.branchName, when it has one. */
+  chatBranchName?: string | null;
+  /** The chat's metadata.branchNumber, when it has one. */
+  chatBranchNumber?: number | null;
+}
+
+export interface GlobalChatSearchResult extends GlobalChatSearchBranchInfo {
   chatId: string;
   chatName: string;
   chatMode: ChatMode;
@@ -26,7 +32,7 @@ export interface GlobalChatSearchResult {
 }
 
 /** One chat with matches, for grouping hits under it. Only filled when the search asks `perChat`. */
-export interface GlobalChatSearchChat {
+export interface GlobalChatSearchChat extends GlobalChatSearchBranchInfo {
   chatId: string;
   chatName: string;
   chatMode: ChatMode;

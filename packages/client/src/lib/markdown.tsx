@@ -1,6 +1,3 @@
-// ──────────────────────────────────────────────
-// Shared Markdown rendering utilities
-// ──────────────────────────────────────────────
 import { isValidElement, type ReactNode } from "react";
 import { normalizeCardAssetImageSyntax, resolveCardAssetUrl } from "./card-asset-links";
 import { convertBasicLatexSymbols, convertBasicLatexSymbolsInHtml } from "./latex-symbols";
@@ -8,7 +5,7 @@ import { useUIStore } from "../stores/ui.store";
 import { DISCORD_SUBTEXT_RE, INLINE_MD_RE, MD_LINK_TARGET_SOURCE } from "./inline-markdown-regex";
 import { MessageImage } from "./remote-image-placeholder";
 
-// ─── Inline Markdown ────────────────────────────────────────────────────────
+// Inline Markdown
 
 /**
  * Comprehensive inline markdown regex.
@@ -96,10 +93,10 @@ export function applyInlineMarkdown(text: string, keyPrefix: string, _depth = 0)
     }
 
     if (match[1] != null) {
-      // ── Backslash escape: \X → literal character ──
+      // Backslash escape: \X → literal character
       nodes.push(match[1]);
     } else if (match[3] != null && match[4] != null) {
-      // ── Image: ![alt](url) or Link: [text](url) ──
+      // Image: ![alt](url) or Link: [text](url)
       const resolvedUrl = resolveCardAssetUrl(match[4]);
       if (match[0].startsWith("!")) {
         nodes.push(
@@ -118,14 +115,15 @@ export function applyInlineMarkdown(text: string, keyPrefix: string, _depth = 0)
             href={resolvedUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-400 underline hover:text-blue-300"
+            className="mari-md-link"
           >
-            {decodeChatTextHtmlEntities(match[3])}
+            {/* [`name`](url): code in a link's text shows as code, not backticks. */}
+            {match[3].includes("`") ? recurse(match[3], "a") : decodeChatTextHtmlEntities(match[3])}
           </a>,
         );
       }
     } else if (match[5] != null) {
-      // ── Inline code: `code` (no recursion — content is literal) ──
+      // Inline code: `code` (no recursion — content is literal)
       // dir="ltr": code is LTR syntax; inside an RTL paragraph the bidi
       // algorithm would otherwise reorder it (`--flag value` → `flag value--`).
       nodes.push(
@@ -134,41 +132,41 @@ export function applyInlineMarkdown(text: string, keyPrefix: string, _depth = 0)
         </code>,
       );
     } else if (match[6] != null) {
-      // ── Highlight: ==text== ──
+      // Highlight: ==text==
       nodes.push(
         <mark key={`${keyPrefix}hl${key++}`} className="mari-md-highlight">
           {recurse(match[6], "hl")}
         </mark>,
       );
     } else if (match[7] != null) {
-      // ── Strikethrough: ~~text~~ ──
+      // Strikethrough: ~~text~~
       nodes.push(
         <del key={`${keyPrefix}s${key++}`} className="mari-md-strikethrough">
           {recurse(match[7], "s")}
         </del>,
       );
     } else if (match[8] != null) {
-      // ── Bold-italic: ***text*** ──
+      // Bold-italic: ***text***
       nodes.push(
         <strong key={`${keyPrefix}bi${key++}`}>
           <em>{recurse(match[8], "bi")}</em>
         </strong>,
       );
     } else if (match[9] != null) {
-      // ── Bold: **text** ──
+      // Bold: **text**
       nodes.push(<strong key={`${keyPrefix}b${key++}`}>{recurse(match[9], "b")}</strong>);
     } else if (match[10] != null) {
-      // ── Underline: __text__ ──
+      // Underline: __text__
       nodes.push(
         <u key={`${keyPrefix}u${key++}`} className="mari-md-underline">
           {recurse(match[10], "u")}
         </u>,
       );
     } else if (match[11] != null) {
-      // ── Italic: *text* ──
+      // Italic: *text*
       nodes.push(<em key={`${keyPrefix}i${key++}`}>{recurse(match[11], "i")}</em>);
     } else if (match[12] != null) {
-      // ── Italic: _text_ ──
+      // Italic: _text_
       nodes.push(<em key={`${keyPrefix}ui${key++}`}>{recurse(match[12], "ui")}</em>);
     }
 
@@ -183,7 +181,7 @@ export function applyInlineMarkdown(text: string, keyPrefix: string, _depth = 0)
   return nodes.length > 0 ? nodes : [maybeConvertLatexSymbols(markdownText, convertLatex)];
 }
 
-// ─── Block-level Markdown ───────────────────────────────────────────────────
+// Block-level Markdown
 
 /** Regex to match markdown headings at the start of a line. */
 const HEADING_RE = /^(#{1,6})\s+(.+)$/;
@@ -218,7 +216,7 @@ const CODE_FENCE_CLOSE_RE = /^`{3,}\s*$/;
 /** Regex to detect a line starting with an escaped block marker. */
 const ESCAPED_BLOCK_RE = /^\s*\\[#>*+\-|`]/;
 
-// ── List item with indent tracking ──
+// List item with indent tracking
 
 interface ListItem {
   content: string;
@@ -229,7 +227,7 @@ interface ListItem {
   start?: number;
 }
 
-// ── Table helpers ──
+// Table helpers
 
 /** Parse alignment from separator cells (e.g. :---, :---:, ---:). Logical
  * values so `:---` means "reading start" in RTL content too. */
@@ -243,7 +241,7 @@ function parseTableAlign(sep: string): "start" | "center" | "end" | undefined {
   return undefined;
 }
 
-// ── Render helpers for each block type ──
+// Render helpers for each block type
 
 function renderCodeBlock(lines: string[], lang: string, blockKey: string): ReactNode {
   const code = lines.join("\n");
@@ -261,9 +259,14 @@ function renderBlockquote(
   blockKey: string,
 ): ReactNode {
   const content = lines.join("\n");
+  // A quote that holds a list (a docs callout's "- AI Horde…, - OpenRouter…") keeps it as a list; any other quote
+  // stays one run of inline text, as chat quotes always read.
+  const holdsList = lines.some((line) => UL_ITEM_RE.test(line) || OL_ITEM_RE.test(line));
   return (
     <blockquote key={blockKey} className="mari-md-blockquote">
-      {renderInline(content, `${blockKey}bq`)}
+      {holdsList
+        ? renderMarkdownBlocks(content, renderInline, `${blockKey}bq`)
+        : renderInline(content, `${blockKey}bq`)}
     </blockquote>
   );
 }
@@ -384,7 +387,36 @@ function renderTable(
   );
 }
 
-// ── Main block-level renderer ──
+// Main block-level renderer
+
+const PARAGRAPH_GAP_RE = /(\n(?:[ \t]*\n)+)/;
+
+/**
+ * The blank lines between paragraphs, each run in its own span (data-mari-part="paragraph-gap") so a
+ * theme can size the gap with --mari-paragraph-gap (theme-tokens.css). Unstyled, the span is inline
+ * and holds the same newlines, so the text lays out exactly as before.
+ */
+function markParagraphGaps(nodes: ReactNode[]): ReactNode[] {
+  if (!nodes.some((node) => typeof node === "string" && PARAGRAPH_GAP_RE.test(node))) return nodes;
+  const out: ReactNode[] = [];
+  nodes.forEach((node, index) => {
+    if (typeof node !== "string" || !PARAGRAPH_GAP_RE.test(node)) {
+      out.push(node);
+      return;
+    }
+    node.split(PARAGRAPH_GAP_RE).forEach((part, partIndex) => {
+      if (!part) return;
+      if (partIndex % 2 === 0) out.push(part);
+      else
+        out.push(
+          <span key={`gap${index}_${partIndex}`} data-mari-part="paragraph-gap">
+            {part}
+          </span>,
+        );
+    });
+  });
+  return out;
+}
 
 /** Inline markdown with line breaks as `<br>`, for compact answers that are not laid out with `pre-wrap`. */
 export function renderCompactInline(text: string, keyPrefix: string): ReactNode[] {
@@ -417,7 +449,7 @@ export function renderMarkdownBlocks(
   const segments: ReactNode[] = [];
   let key = 0;
 
-  // ── Accumulation buffers ──
+  // Accumulation buffers
   let textBuffer: string[] = [];
   let inCodeBlock = false;
   let codeBuffer: string[] = [];
@@ -428,7 +460,7 @@ export function renderMarkdownBlocks(
   let listOrdered = false;
   let tableRows: string[][] = [];
 
-  // ── Flush helpers ──
+  // Flush helpers
 
   const flushText = () => {
     if (textBuffer.length === 0) return;
@@ -444,7 +476,9 @@ export function renderMarkdownBlocks(
     }
     const joined = textBuffer.join("\n");
     if (joined.trim()) {
-      segments.push(<span key={`${keyBase}t${key++}`}>{renderInline(joined, `${keyBase}t${key}`)}</span>);
+      segments.push(
+        <span key={`${keyBase}t${key++}`}>{markParagraphGaps(renderInline(joined, `${keyBase}t${key}`))}</span>,
+      );
     } else {
       // Preserve blank-line spacing
       segments.push(<span key={`${keyBase}t${key++}`}>{joined}</span>);
@@ -486,12 +520,12 @@ export function renderMarkdownBlocks(
     flushTable();
   };
 
-  // ── Main loop ──
+  // Main loop
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
 
-    // ── Inside fenced code block ──
+    // Inside fenced code block
     if (inCodeBlock) {
       // The close fence may be indented like its opener (fence inside a list
       // item), so trim both ends before matching.
@@ -511,7 +545,7 @@ export function renderMarkdownBlocks(
       continue;
     }
 
-    // ── Opening of fenced code block ──
+    // Opening of fenced code block
     const codeFenceMatch = CODE_FENCE_OPEN_RE.exec(line.trimStart());
     if (codeFenceMatch && !line.trimStart().slice(3).includes("`")) {
       flushAll();
@@ -521,7 +555,7 @@ export function renderMarkdownBlocks(
       continue;
     }
 
-    // ── Backslash-escaped block marker ──
+    // Backslash-escaped block marker
     // If the line starts with \# \> \- \* \+ \| \` etc., skip block-level
     // detection and let the inline parser handle the escape.
     if (ESCAPED_BLOCK_RE.test(line)) {
@@ -532,7 +566,6 @@ export function renderMarkdownBlocks(
       continue;
     }
 
-    // ── Heading ──
     const hMatch = HEADING_RE.exec(line);
     if (hMatch) {
       flushAll();
@@ -546,14 +579,14 @@ export function renderMarkdownBlocks(
       continue;
     }
 
-    // ── Horizontal rule ──
+    // Horizontal rule
     if (HR_LINE_RE.test(line.trim())) {
       flushAll();
       segments.push(<hr key={`${keyBase}hr${key++}`} className="mari-md-rule" />);
       continue;
     }
 
-    // ── Standalone image line ──
+    // Standalone image line
     const imgMatch = MD_IMAGE_LINE_RE.exec(line.trim());
     if (imgMatch) {
       flushAll();
@@ -568,7 +601,6 @@ export function renderMarkdownBlocks(
       continue;
     }
 
-    // ── Blockquote ──
     const bqMatch = BLOCKQUOTE_RE.exec(line);
     if (bqMatch) {
       if (quoteBuffer.length === 0) {
@@ -585,7 +617,7 @@ export function renderMarkdownBlocks(
       flushQuote();
     }
 
-    // ── Table row ──
+    // Table row
     const trimmed = line.trim();
     if (TABLE_ROW_RE.test(trimmed)) {
       // Check if this could be a table continuation
@@ -606,7 +638,7 @@ export function renderMarkdownBlocks(
       flushTable();
     }
 
-    // ── Discord-style subtext (must be checked before regular UL) ──
+    // Discord-style subtext (must be checked before regular UL)
     const subtextMatch = DISCORD_SUBTEXT_RE.exec(line);
     if (subtextMatch) {
       flushText();
@@ -619,7 +651,7 @@ export function renderMarkdownBlocks(
       continue;
     }
 
-    // ── Task list item (must be checked before regular UL) ──
+    // Task list item (must be checked before regular UL)
     const taskMatch = TASK_ITEM_RE.exec(line);
     if (taskMatch) {
       if (listItems.length === 0) {
@@ -634,7 +666,7 @@ export function renderMarkdownBlocks(
       continue;
     }
 
-    // ── Unordered list item ──
+    // Unordered list item
     const ulMatch = UL_ITEM_RE.exec(line);
     if (ulMatch) {
       if (listItems.length === 0) {
@@ -649,7 +681,7 @@ export function renderMarkdownBlocks(
       continue;
     }
 
-    // ── Ordered list item ──
+    // Ordered list item
     const olMatch = OL_ITEM_RE.exec(line);
     if (olMatch) {
       if (listItems.length === 0) {
@@ -669,24 +701,24 @@ export function renderMarkdownBlocks(
       flushList();
     }
 
-    // ── Regular text ──
+    // Regular text
     textBuffer.push(line);
   }
 
-  // ── Handle unclosed code block ──
+  // Handle unclosed code block
   if (inCodeBlock) {
     // Render the unclosed fence as regular text
     textBuffer.push("```" + codeLang);
     textBuffer.push(...codeBuffer);
   }
 
-  // ── Flush remaining buffers ──
+  // Flush remaining buffers
   flushAll();
 
   return segments.length === 1 ? segments[0] : <>{segments}</>;
 }
 
-// ─── HTML-path inline markdown (string → string) ───────────────────────────
+// HTML-path inline markdown (string → string)
 
 /**
  * Apply inline markdown to an HTML string (for the HTML rendering path).

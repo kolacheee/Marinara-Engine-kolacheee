@@ -2,9 +2,13 @@ import {
   AUDIO_SOURCE_OPTIONS,
   IMAGE_GENERATION_SOURCES,
   PROVIDERS,
+  connectionAccountName,
+  generatedCustomName,
   VIDEO_GENERATION_SOURCES,
+  isChatProvider,
   type APIProvider,
 } from "@marinara-engine/shared";
+import { translate } from "../localization/i18n";
 
 export type ConnectionIdentityRow = {
   provider?: string | null;
@@ -85,11 +89,11 @@ export function getConnectionIdentity(
   const endpoint = hostOf(account.baseUrl);
   const savedName = account.name.trim();
   if (account.provider === "custom") {
-    const generated = endpoint ? `Custom · ${endpoint}` : "Custom";
-    const generatedName = savedName.localeCompare(generated, undefined, { sensitivity: "accent" }) === 0;
-    const tail = savedName.startsWith(`${generated} · …`) ? savedName.slice(generated.length + 3) : null;
-    const generatedTail = tail?.length === 5 ? tail : null;
-    const name = generatedName || generatedTail ? "Custom" : savedName || "Custom";
+    // An automatic name (the address, or the older "Custom · address") reads as the address; a second connection
+    // at the same address keeps its key's end ("…ab12") beside it.
+    const generated = generatedCustomName(savedName, endpoint);
+    const generatedTail = generated && savedName.length > generated.length ? savedName.slice(generated.length + 3) : null;
+    const name = connectionAccountName(account);
     return {
       name,
       accountLabel: generatedTail,
@@ -124,8 +128,20 @@ export function modelIdLabel(model: string | null | undefined, upstream: string 
   return upstream && id.toLowerCase().startsWith(`${upstream.toLowerCase()}/`) ? id.slice(upstream.length + 1) : id;
 }
 
-/** The one line under a Model's name everywhere: its model id, else its media service. */
-export function modelSubtitle(row: ConnectionIdentityRow, upstream: string | null = null): string {
+/**
+ * A chat Model with no model id: the Default model, which sends none, so the server answers with whatever model
+ * it has loaded. Only a Connection whose `loadedModel` is true lists one; elsewhere such a row is an anchor.
+ */
+export function isLoadedModelRow(row: Pick<ConnectionIdentityRow, "provider" | "model">): boolean {
+  return isChatProvider(row.provider ?? "") && !row.model?.trim();
+}
+
+/**
+ * The one line under a Model's name everywhere: its model id, else its media service. `loadedModel` is the
+ * Connection's own flag: only there is an empty chat row the Default model; elsewhere it is an anchor with no line.
+ */
+export function modelSubtitle(row: ConnectionIdentityRow, upstream: string | null = null, loadedModel = false): string {
+  if (loadedModel && isLoadedModelRow(row)) return translate("connections.loadedModel.subtitle");
   return (
     modelIdLabel(row.model, upstream) ||
     row.imageService ||

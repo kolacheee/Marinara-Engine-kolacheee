@@ -31,15 +31,15 @@ Bundled files and folders are protected. You cannot delete or move them in the *
 The **Asset Browser** is a file manager for game assets. Open it from **Settings**:
 
 1. Open **Settings**.
-2. Go to the **Imports** tab.
-3. Find **Game Assets** and click **Asset Browser**.
+2. Go to the **Game** tab.
+3. Find **Game assets** and click **Asset Browser**.
 
 Or open it from a game:
 
 1. Open a Game Mode chat.
 2. Click or tap the **Game Assets** button (the folder icon) near the top right of the chat. You can drag it elsewhere on a computer or phone.
 
-The button appears only in Game Mode chats. It opens **Game Assets** with the **Asset Browser** inside, as a movable window on a computer or a full-width panel on a phone. If you used **Put back in Chat Settings** to move it, open the **Game Assets** section in Chat Settings instead.
+The button appears only in Game Mode chats. It opens **Game Assets** with the **Asset Browser** inside, as a movable window on a computer or a full-width panel on a phone. If you used **Put back in Chat settings** to move it, open the **Game Assets** section in Chat settings instead.
 
 The toolbar shows a breadcrumb starting at **Game Assets**, a **Grid view** and **List view** toggle, **Upload**, **New**, **Rescan**, **Open in system folder** and a **Search in folder** box. A folder tree on the left helps you jump between categories on wider screens.
 
@@ -57,7 +57,7 @@ You must be inside a category folder. If you drop files at the top level, the ap
 
 ### Upload from Settings
 
-1. Open **Settings** and go to the **Imports** tab.
+1. Open **Settings** and go to the **Game** tab.
 2. In **Game Assets**, pick a category from **Type**: **Music**, **Ambient**, **Sound Effects**, **Sprites** or **Backgrounds**.
 3. Set the destination in **Folder**, or keep the default.
 4. Click **Choose Files** and select your files.
@@ -95,6 +95,10 @@ Every music track must sit in a three-level path `state/genre/intensity`, for ex
 
 Ambient, sound effect, sprite and background folders have no such rule. Name their subfolders freely.
 
+### A setting's family
+
+A game's setting belongs to a family: `fantasy`, `scifi`, `modern`, `wuxia`, `jazz_age` or `wasteland`. The family comes from the setting kit the game was made with. A game made without one takes the family its **Genre** or **Setting** names, such as "High fantasy" or "Cyberpunk city". A folder named for a family, and the bundled backgrounds that belong to one (the city skyline is `modern`), is used only by games of that family, so a fantasy game is never shown a modern skyline. Everything else is shared. A genre that names two families, such as "Urban fantasy", or none uses every folder.
+
 ## Organize your assets
 
 Right-click a file or folder on a computer, or use its "..." menu, to see its actions.
@@ -117,7 +121,7 @@ Each folder can hold a short note. Click the description text, or the **Add desc
 
 ### Rescan after outside changes
 
-Marinara keeps an internal list of assets so Game Mode finds them fast. Uploads through the app update it automatically. If you copy files into the game asset folder on your computer outside the app, click **Rescan** to read the folder again. **Rescan** is in the **Asset Browser** toolbar and in **Game Assets** under **Settings**.
+Marinara keeps an internal list of assets so Game Mode finds them fast. Uploads through the app update it automatically. If you copy files into the game asset folder on your computer outside the app, click **Rescan** to read the folder again. **Rescan** is in the **Asset Browser** toolbar and in **Game assets** under **Settings**.
 
 ### Open the folder on your computer
 
@@ -133,50 +137,57 @@ A Game Mode chat can use only some of your asset folders, for example to keep yo
 
 A bar shows "All folders included" or how many are excluded. **Reset to all** includes everything again. The choice is saved for that chat only. It changes which folders Game Mode may pick from, and does not delete or hide any file.
 
-### A setting's own art and music
+## Match assets by meaning
 
-A game started with a setting kit has an art family, shown under **Art and music** when you change the kit's words: `fantasy`, `scifi`, `modern`, `wuxia`, `jazz_age`, `wasteland`, or one of the kit's own. The game uses folders named for its family and every folder not named for a family, and leaves out other families' folders. A cyberpunk game never plays fantasy battle music or shows the enchanted forest. When nothing of its family or the shared folders fits, nothing plays rather than another family's track. A game without a setting kit uses every folder.
+Game Mode and Roleplay **Sound Cues** pick an asset by the words in its folder and file names, so a request for "crackling fire" misses a file named `hearth.ogg`. **Match assets by meaning** also compares meanings. It uses embeddings: numbers a model makes from text, so that texts about the same thing get close numbers. It works for music, ambient sound, sound effects and backgrounds.
 
-- **Music**: put the setting's tracks in `music/<state>/<family>/<intensity>`, such as `combat/wuxia/intense`. They play ahead of shared tracks.
-- **Backgrounds**: `backgrounds/<family>`. Backgrounds generated in a game with a setting kit are saved there too.
-- **Combat sounds**: a sound in `sfx/combat/<family>` with the same name as a bundled one, such as `sword-swing`, replaces it in games of that family. The bundled combat sounds are fantasy, so other families' fights are quiet until you add their own.
+**Before you start:** pick a model in the **Embeddings** job in **Connections**, or keep **Marinara's own search**. See [Embeddings](../connections/providers-reference.md#embeddings).
 
-The bundled starter backgrounds count as shared, except the fantasy ones (`ancient_library`, `castle_cliff`, `enchanted_forest`) and the modern `city_night`. A setting kit saved before art families existed keeps working: one made from a starter kit uses that starter's family, and any other uses every folder until you pick a family under **Art and music**. The selection bar above names the open game's family.
+1. Open **Settings** and go to the **Imports** tab.
+2. In **Game assets**, turn on **Match assets by meaning**.
+
+The setting starts off. When you turn it on, Marinara vectorizes every music, ambient, sound effect and background file: it makes the numbers for each file once. A large library takes a while, and until it is done a scene may use the match by words. After that, only new or changed files are vectorized, for example after an upload or **Rescan**. If you change the **Embeddings** model, Marinara vectorizes the library again.
+
+Marinara compares a request with each asset's category, folder names, file name, folder notes and, for a generated sound, its description. With an embedding model that reads pictures, such as the built-in Nemotron-3.5-Embed-1B, a background is also compared by what its picture shows, so a vague file name matters less. A file must be close enough in meaning to be picked. If none is, the match by words decides, as it does with the setting off.
+
+If it did not work: test your embedding model with **Test embedding** in its connection. **Marinara's own search** does not run on Lite builds or on Android, so there pick an embedding model, or matching uses words only.
 
 ## Generated sound effects and music
 
-Game Mode can generate sound effects and music through a **Music & Sound Effects** account. Choose ElevenLabs, SunoAPI or a custom compatible server. Each new sound or track uses that service account. Bundled audio stays available without generation.
+Game Mode can generate sound effects and music through a **Music & Sound Effects** connection. Choose ElevenLabs, SunoAPI or a custom compatible server. Each new sound or track uses that service account. Bundled audio stays available without generation.
 
-**Before you start:** you need a **Music & Sound Effects** account. The **Add account** window has no tile for it. These accounts come from an upgrade or an import (**Import a backup** in **Connections**). See [provider setup and limits](../connections/providers-reference.md#music--sound-effects).
+**Before you start:** you need a **Music & Sound Effects** connection. In **Library → Connections → New connection**, click **Music**, then your service. See [Adding a Music & Sound Effects connection](../connections/connecting-to-a-provider.md#adding-a-music--sound-effects-connection). With no such connection, the **Game Audio** card in the setup wizard has an **New connection** button that opens the same window.
 
-1. In **Connections**, open the account's model with **Edit model**.
+To change the connection later:
+
+1. In **Connections**, open the connection's model with **Edit model**.
 2. Choose the service, enter its key and select the music and sound-effect models. SunoAPI music also needs a public HTTPS callback URL. A custom server needs its endpoint paths.
 3. Turn on **Sound-effect generation**, **Music generation**, or both.
-4. Save the account. See [provider setup and limits](../connections/providers-reference.md#music--sound-effects).
+4. Save the connection. See [provider setup and limits](../connections/providers-reference.md#music--sound-effects).
 
 Then turn it on when you create a game:
 
-1. On the **Features** step of the setup wizard, find the **Game Audio** card.
-2. Under the account choice, pick your account or keep **Use the default Music & Sound Effects account**.
+1. On the **New Game** setup page, click **More options** and find **Game Audio** under **Features**.
+2. Under the connection choice, pick your connection or keep **Use the default Music & Sound Effects connection**.
 3. Leave **Sound effects** and **Music** on, or switch off the one you do not want.
 
-Each toggle needs the matching capability turned on in the selected account. A speech-only Audio account is not used for generation.
+Each toggle needs the matching capability turned on in the selected connection. A speech-only Audio connection is not used for generation.
 
 During play:
 
 - **Sound effects.** After GM turns, Marinara asks the service for short sounds that fit the scene.
 - **Music.** Marinara composes one instrumental track, about two minutes long, for each place the party visits and each kind of fight, such as a boss fight. Each track is made once and reused. A new place's track starts at a later scene change, so music does not cut in mid-scene. A fight's track fades in as soon as it is ready.
 
-Generated sounds and tracks are saved with your game assets, so the same sound is not made twice. If **Music DJ** plays music for the game, Game Mode does not generate music.
+Generated sounds and tracks are saved with your game assets, so the same sound is not made twice. A generated sound also keeps the description it was made from. Game Mode and Roleplay **Sound Cues** can then pick it for a later request worded differently. If **Music DJ** plays music for the game, Game Mode does not generate music.
 
 ## Custom music folder for Music DJ
 
-**Music DJ** is a helper agent that can play music during a game. In its Custom mode it plays tracks from a folder you choose. When you enable **Music DJ** for a chat, the setup form follows the source saved on the agent. **Game Assets** shows a path inside your game assets, such as `music` or `music/combat`. **Folder on this device** shows the saved server-device path and a **Choose Folder** button.
+**Music DJ** is a helper agent that can play music during a game. In its Custom mode it plays tracks from a folder you choose. When you enable **Music DJ** for a chat, its settings show **Apply to**. It saves the folder for this chat, for the chat's only character or for all chats. **In use:** shows the folder the chat plays. With **All chats (default)**, the **Game Assets** source takes a path inside your game assets, such as `music` or `music/combat`. To give a chat or character its own folder, see [Use a different folder for a chat or character](../media/music.md#use-a-different-folder-for-a-chat-or-character).
 
 The full **Music DJ** editor has a **Custom Music Library** section. **Use Game Assets music folder** picks between two modes:
 
 - On: the **Game Assets music folder** field reads a folder inside your game assets. **Open Folder** opens it on the server computer.
-- Off: **Music folder on this device** plays music from any folder on the computer that runs the server. Click **Select Folder**, or paste the path.
+- Off: **Default music folder on this device** plays music from any folder on the computer that runs the server. Click **Select Folder**, or paste the path.
 
 Picking a folder outside the app needs privileged access. On the same computer as the server it works with no extra setup. From another device or over remote access, set up admin access first. See [Remote Access](../REMOTE_ACCESS.md). For the rest of the music player, see [Music DJ](../media/music.md).
 

@@ -1,10 +1,12 @@
 // ──────────────────────────────────────────────
 // ModalRenderer: Maps store modal types → components
 // ──────────────────────────────────────────────
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
+import { InlineModalContext } from "../ui/modal-context";
 import { useUIStore } from "../../stores/ui.store";
 import type { ServiceId } from "../modals/CreateConnectionModal";
 import type { AddFor, ModelsFor } from "../../lib/add-connection";
+import { JOB, type JobKey } from "../../lib/connection-jobs";
 import {
   normalizeAvatarCrop,
   type LorebookCategory,
@@ -12,6 +14,8 @@ import {
   type ScenePromptPreferences,
 } from "@marinara-engine/shared";
 import type { GameCheckpoint } from "@marinara-engine/shared";
+import type { ImportTagChoice } from "../modals/ImportTagChecks";
+import type { ChatImportReportProps } from "../modals/ChatImportReportModal";
 
 const CreateCharacterModal = lazy(() =>
   import("../modals/CreateCharacterModal").then((module) => ({ default: module.CreateCharacterModal })),
@@ -34,11 +38,23 @@ const ImportPresetModal = lazy(() =>
 const STBulkImportModal = lazy(() =>
   import("../modals/STBulkImportModal").then((module) => ({ default: module.STBulkImportModal })),
 );
+const ChatImportReportModal = lazy(() =>
+  import("../modals/ChatImportReportModal").then((module) => ({ default: module.ChatImportReportModal })),
+);
 const ImportPersonaModal = lazy(() =>
   import("../modals/ImportPersonaModal").then((module) => ({ default: module.ImportPersonaModal })),
 );
+const JobPickerWindow = lazy(() =>
+  import("../connections/ConnectionDefaults").then((module) => ({ default: module.JobPickerWindow })),
+);
 const CreateConnectionModal = lazy(() =>
   import("../modals/CreateConnectionModal").then((module) => ({ default: module.CreateConnectionModal })),
+);
+const JobSettingsWindow = lazy(() =>
+  import("../connections/DeviceDetail").then((module) => ({ default: module.JobSettingsWindow })),
+);
+const DeviceDetailWindow = lazy(() =>
+  import("../connections/DeviceDetail").then((module) => ({ default: module.DeviceDetailWindow })),
 );
 const ConnectionAccountEditor = lazy(() =>
   import("../connections/ConnectionAccountEditor").then((module) => ({ default: module.ConnectionAccountEditor })),
@@ -102,13 +118,51 @@ const ActivityOverviewModal = lazy(() =>
   import("../modals/ActivityOverviewModal").then((module) => ({ default: module.ActivityOverviewModal })),
 );
 
+type OpenModal = { type: string; props?: Record<string, unknown> };
+
+/** Imports a Library page opened with `{ inline: true }`: that page draws them in its import strip, not here. */
+const INLINE_IMPORT_TYPES = new Set([
+  "import-character",
+  "import-persona",
+  "import-lorebook",
+  "import-preset",
+  "import-connection",
+]);
+const isInlineImport = (modal: OpenModal) => modal.props?.inline === true && INLINE_IMPORT_TYPES.has(modal.type);
+
 export function ModalRenderer() {
   const modal = useUIStore((s) => s.modal);
   const closeModal = useUIStore((s) => s.closeModal);
+  if (!modal?.type || isInlineImport(modal)) return null;
+  return <Suspense fallback={null}>{modalContent(modal, closeModal)}</Suspense>;
+}
 
-  const type = modal?.type ?? null;
-  if (!type) return null;
+/**
+ * A Library page's import strip, under the page head: the import this page opened with `{ inline: true }`,
+ * drawn in place (Modal's inline mode) instead of as a floating window. Leaving the page closes it.
+ */
+export function LibraryImportStrip({ types }: { types: string[] }) {
+  const modal = useUIStore((s) => s.modal);
+  const closeModal = useUIStore((s) => s.closeModal);
+  const shown = modal && isInlineImport(modal) && types.includes(modal.type) ? modal : null;
+  const shownRef = useRef<OpenModal | null>(null);
+  shownRef.current = shown;
+  useEffect(
+    () => () => {
+      if (shownRef.current && useUIStore.getState().modal === shownRef.current) closeModal();
+    },
+    [closeModal],
+  );
+  if (!shown) return null;
+  return (
+    <InlineModalContext.Provider value>
+      <Suspense fallback={null}>{modalContent(shown, closeModal)}</Suspense>
+    </InlineModalContext.Provider>
+  );
+}
 
+function modalContent(modal: OpenModal, closeModal: () => void): React.ReactNode {
+  const type = modal.type;
   let content: React.ReactNode;
   switch (type) {
     case "create-character":
@@ -121,7 +175,13 @@ export function ModalRenderer() {
       );
       break;
     case "import-character":
-      content = <ImportCharacterModal open onClose={closeModal} />;
+      content = (
+        <ImportCharacterModal
+          open
+          onClose={closeModal}
+          importTags={(modal?.props?.importTags as ImportTagChoice | undefined) ?? undefined}
+        />
+      );
       break;
     case "create-lorebook":
       content = (
@@ -137,7 +197,13 @@ export function ModalRenderer() {
       );
       break;
     case "import-lorebook":
-      content = <ImportLorebookModal open onClose={closeModal} />;
+      content = (
+        <ImportLorebookModal
+          open
+          onClose={closeModal}
+          importTags={(modal?.props?.importTags as ImportTagChoice | undefined) ?? undefined}
+        />
+      );
       break;
     case "create-preset":
       content = (
@@ -149,10 +215,21 @@ export function ModalRenderer() {
       );
       break;
     case "import-preset":
-      content = <ImportPresetModal open onClose={closeModal} />;
+      content = (
+        <ImportPresetModal
+          open
+          onClose={closeModal}
+          importTags={(modal?.props?.importTags as ImportTagChoice | undefined) ?? undefined}
+        />
+      );
       break;
     case "import-persona":
       content = <ImportPersonaModal open onClose={closeModal} />;
+      break;
+    case "chat-import-report":
+      content = (
+        <ChatImportReportModal open onClose={closeModal} {...(modal?.props as unknown as ChatImportReportProps)} />
+      );
       break;
     case "create-connection":
       content = (
@@ -162,11 +239,23 @@ export function ModalRenderer() {
           initialService={(modal?.props?.service ?? modal?.props?.provider) as ServiceId | undefined}
           modelsFor={modal?.props?.modelsFor as ModelsFor | undefined}
           forJob={modal?.props?.forJob as AddFor | undefined}
+          anchor={modal?.props?.anchor as string | undefined}
+          initialBaseUrl={modal?.props?.baseUrl as string | undefined}
+          initialName={modal?.props?.name as string | undefined}
         />
       );
       break;
     case "import-connection":
       content = <ImportConnectionModal open onClose={closeModal} />;
+      break;
+    case "job-settings":
+      content = <JobSettingsWindow job={modal?.props?.job as "voice" | "stt" | "vision"} onClose={closeModal} />;
+      break;
+    case "device-detail":
+      content = <DeviceDetailWindow onClose={closeModal} />;
+      break;
+    case "job-picker":
+      content = <JobPickerWindow job={JOB[modal?.props?.job as JobKey]} onClose={closeModal} />;
       break;
     case "connection-account":
       content = (
@@ -183,6 +272,7 @@ export function ModalRenderer() {
           open
           onClose={closeModal}
           defaultName={(modal?.props?.defaultName as string | undefined) ?? undefined}
+          forChatId={(modal?.props?.forChatId as string | undefined) ?? null}
         />
       );
       break;
@@ -201,10 +291,18 @@ export function ModalRenderer() {
     case "docs-viewer":
       content = (
         <DocsViewerModal
+          key={
+            modal?.props?.packageId
+              ? `package:${String(modal.props.packageId)}:${typeof modal.props.initialDoc === "string" ? modal.props.initialDoc : "overview"}`
+              : "docs"
+          }
           open
           onClose={closeModal}
           initialDoc={(modal?.props?.initialDoc as string | null) ?? null}
+          initialHeading={(modal?.props?.initialHeading as string | null) ?? null}
           initialSearchTerm={(modal?.props?.initialSearchTerm as string) ?? ""}
+          packageId={modal?.props?.packageId as string | undefined}
+          packageName={modal?.props?.packageName as string | undefined}
         />
       );
       break;
@@ -318,5 +416,5 @@ export function ModalRenderer() {
       content = null;
   }
 
-  return <Suspense fallback={null}>{content}</Suspense>;
+  return content;
 }

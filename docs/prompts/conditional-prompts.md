@@ -140,6 +140,8 @@ A condition can ask your Decision model what is happening in the chat. The Decis
 
 Before you start: choose a Decision model under **Decision model** in the **Connections** panel. See [Decision Models](../connections/decision-models.md) for what it is and how to pick one. To decide whether a whole lorebook entry activates, use the entry's [Decision](../lorebooks/entries.md#decision-activation) field instead.
 
+It can answer yes or no (`decision:`) or pick one of several answers (`decision_choice:`), and a built-in model that reads pictures can also look at the chat's pictures and clips. For the kinds of answers with more examples, see [What a decision model can answer](../connections/decision-models.md#what-a-decision-model-can-answer).
+
 Ideas: describe a new place only when the scene moved, load combat pacing rules only during a fight, hold back escalation in a slow-burn preset, or make only the addressed character answer directly in a group block.
 
 ### Yes or no: `decision:`
@@ -245,6 +247,20 @@ When a prompt plan has more statements than the **Decision statements per turn**
 - A statement written in several places uses the highest priority.
 - The prompt's own statements (preset, cards, persona, author's notes) are planned first. Lorebook statements use the slots that are left, whatever their priority.
 
+### Pictures and clips
+
+A built-in decision model that reads pictures (Liquid d1, Valen, Winnow) can also look at the chat's pictures and clips. It only does when the statement asks: `pictures:N` sends the newest N pictures (up to 3), and `clips:1` sends the newest clip (Valen's full release only). Without them, only the text is sent.
+
+```text
+{{#if decision:"The picture shows the character at the beach" pictures:1}}...{{/if}}
+{{#if decision:"The clip ends somewhere new" clips:1 media_within:2}}...{{/if}}
+```
+
+- Pictures are uploads, gallery selfies and illustrations; clips are generated scene videos. Each is scaled down first.
+- Each picture or clip makes the statement slower. The model's details show how long one takes on your computer once it has run there.
+- `media_within:N` asks the statement only when one of the newest N messages has a picture (or a clip, with `clips:`). On other turns it reads as no and is not asked.
+- Statements that ask for the same pictures share one request. A model that reads only text, or a hosted Decision connection, is never sent any.
+
 You can combine all modifiers in any order: `decision:"..." priority:high sticky:3 cooldown:5 every:2`.
 
 ### No answer means no
@@ -289,9 +305,9 @@ Only statements a stage can use enter its plan: enabled preset sections and grou
 
 #### Requests and time
 
-On a hosted Decision account, one turn can make several billed requests. Statements can be batched, but lorebook activation, newly activated entry content, recursive matches and agent phases can need more batches. A local chat model adds processing time instead of charges, and answers a `decision_choice:` with one yes/no question per option.
+On a hosted Decision connection, one turn can make several billed requests. Statements can be batched, but lorebook activation, newly activated entry content, recursive matches and agent phases can need more batches. A local chat model adds processing time instead of charges, and answers a `decision_choice:` with one yes/no question per option.
 
-Each request has a time limit, 1.5 seconds by default for a hosted Decision account, or 4 seconds for an OpenAI-compatible chat model account or a local model. See [Time limits](../connections/decision-models.md#time-limits). A local reasoning model holds off before the reply unless you turn on **Also gate agents that run before the reply**.
+Each request has a time limit, 1.5 seconds by default for a hosted Decision connection, or 4 seconds for an OpenAI-compatible chat model connection or a local model. See [Time limits](../connections/decision-models.md#time-limits). A local reasoning model holds off before the reply unless you turn on **Also gate agents that run before the reply**.
 
 #### Answer reuse
 
@@ -305,14 +321,14 @@ The provider's prompt cache is separate from Marinara's answer cache. It can reu
 
 Put decision blocks that change often late in the prompt, such as post-history instructions or a shallow author's note. Keep a decision near the top only when its answer rarely changes. Preset variable options work the same way, because their text lands wherever `{{name}}` appears.
 
-On a direct Anthropic account with **Enable prompt caching** on, Marinara marks the end of the system prompt and a chat message **Cache depth** messages back from the newest (5 by default). A change before history can invalidate the system boundary and later history. A change after the marked history boundary can keep the cached part. Minimum cache lengths vary by model. See the provider's current [Anthropic prompt-caching guide](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) or [OpenAI prompt-caching guide](https://developers.openai.com/api/docs/guides/prompt-caching).
+On a direct Anthropic account with **Enable prompt caching** on, Marinara marks the end of the system prompt and a chat message **Cache depth** messages back from the newest (5 by default). A change before history can invalidate the system boundary and later history. A change after the marked history boundary can keep the cached part. When the chat has a summary, a third mark goes just before **Past Events**: the turn a new summary is saved re-sends Past Events and the history, while the system prompt in front of it is still read from the cache. OpenRouter's Claude models get the same mark. Minimum cache lengths vary by model. See the provider's current [Anthropic prompt-caching guide](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) or [OpenAI prompt-caching guide](https://developers.openai.com/api/docs/guides/prompt-caching).
 
 ### When a decision branch never appears
 
 Likely causes, in order:
 
 1. No Decision model is set. Every decision condition is false. The editor shows a warning under any field that uses one.
-2. The Decision model is not answering: a bad key, no credits or a rate limit on a hosted account, a local model that is stopped or too slow, or an installed decision model that did not start.
+2. The Decision model is not answering: a bad key, no credits or a rate limit on a hosted connection, a local model that is stopped or too slow, or an installed decision model that did not start.
 3. It is a reasoning model that holds off before the reply.
 4. Too many statements in the planning stage, past the allowance.
 5. It answers, but below its threshold. This is usually the wording.

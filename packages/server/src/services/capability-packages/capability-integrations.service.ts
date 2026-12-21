@@ -1,4 +1,6 @@
-import { existsSync } from "node:fs";
+import { withBackgroundWorkContext } from "../background-work.js";
+import { reportAddOnCall, reportAddOnStream } from "./capability-background-work.js";
+import { buildChatImageGenerationRecord } from "@marinara-engine/shared";
 import type {
   CapabilityChatGalleryImageInput,
   CapabilityEntityGalleryImageInput,
@@ -11,6 +13,7 @@ import type {
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
+import { pathExists } from "../../platform/files.js";
 import type { BaseLLMProvider } from "../llm/base-provider.js";
 import { getLocalSidecarProvider } from "../llm/local-sidecar.js";
 import { createLLMProvider } from "../llm/provider-registry.js";
@@ -27,13 +30,13 @@ import {
   ConversationSpotifyCommandError,
   playConversationSpotifyCommand,
 } from "../spotify/conversation-spotify-command.service.js";
-import { sidecarSpeechService } from "../sidecar/sidecar-speech.service.js";
+import { localModels } from "../sidecar/local-models.js";
 import { createAgentsStorage } from "../storage/agents.storage.js";
 import { createGalleryStorage } from "../storage/gallery.storage.js";
 import { createCharacterGalleryStorage } from "../storage/character-gallery.storage.js";
 import { createPersonaGalleryStorage } from "../storage/persona-gallery.storage.js";
 import { persistGeneratedImageToEntityGalleries } from "../image/generated-image-entity-gallery.js";
-import { resolveStoredGalleryFile } from "../image/gallery-file-lifecycle.js";
+import { readStoredGalleryImageDimensions, resolveStoredGalleryFile } from "../image/gallery-file-lifecycle.js";
 import {
   generateImage,
   saveImageToDisk,
@@ -56,8 +59,14 @@ import { animateCapabilityGalleryImage } from "./capability-gallery-animation.se
 export function createCapabilityIntegrationHost(
   permissions: readonly string[],
   db?: DB | null,
+  /** The add-on's name: its model calls, pictures and videos are listed under it in the top bar's Working list. */
+  workLabel?: string,
 ): CapabilityIntegrationHost {
   const granted = new Set(permissions);
+  const underAddOn = <Args extends unknown[], Result>(operation: (...args: Args) => Result) =>
+    workLabel
+      ? (...args: Args): Result => withBackgroundWorkContext({ label: workLabel }, () => operation(...args))
+      : operation;
   const guarded =
     <Args extends unknown[], Result>(permission: "network" | "storage", operation: (...args: Args) => Result) =>
     (...args: Args): Result => {
@@ -73,8 +82,10 @@ export function createCapabilityIntegrationHost(
       get maxTokensOverrideValue() {
         return provider.maxTokensOverrideValue;
       },
-      chat: provider.chat.bind(provider),
-      chatComplete: provider.chatComplete.bind(provider),
+      chat: workLabel ? reportAddOnStream(workLabel, provider.chat.bind(provider)) : provider.chat.bind(provider),
+      chatComplete: workLabel
+        ? reportAddOnCall(workLabel, provider.chatComplete.bind(provider))
+        : provider.chatComplete.bind(provider),
       embed: provider.embed.bind(provider),
     });
     providers.set(facade, provider);
@@ -99,16 +110,18 @@ export function createCapabilityIntegrationHost(
     images: Object.freeze({
       generate: guarded(
         "network",
-        (
-          ...[source, baseUrl, apiKey, serviceHint, request]: Parameters<
-            CapabilityIntegrationHost["images"]["generate"]
-          >
-        ) =>
-          generateImage(source, baseUrl, apiKey, serviceHint, {
-            ...request,
-            allowLocalUrls: undefined,
-            privateImageResultOrigin: undefined,
-          }),
+        underAddOn(
+          (
+            ...[source, baseUrl, apiKey, serviceHint, request]: Parameters<
+              CapabilityIntegrationHost["images"]["generate"]
+            >
+          ) =>
+            generateImage(source, baseUrl, apiKey, serviceHint, {
+              ...request,
+              allowLocalUrls: undefined,
+              privateImageResultOrigin: undefined,
+            }),
+        ),
       ),
       save: guarded("storage", saveImageToDisk),
       remove: guarded("storage", removeSavedImageFromDisk),
@@ -118,26 +131,39 @@ export function createCapabilityIntegrationHost(
       addToChatGallery: guarded("storage", async (input: CapabilityChatGalleryImageInput) => {
         // Only a file images.save wrote inside the gallery folder becomes a gallery row.
         const file = resolveStoredGalleryFile(input.filePath);
-        if (!file || !existsSync(file.absolutePath)) throw new Error("Gallery images must be saved with images.save.");
+        if (!file || !pathExists(file.absolutePath)) throw new Error("Gallery images must be saved with images.save.");
+        const dimensions = await readStoredGalleryImageDimensions(file);
         const row = await createGalleryStorage(requireDb()).create({
           chatId: input.chatId,
           filePath: input.filePath,
           prompt: input.prompt,
           provider: input.provider,
           model: input.model,
-          width: input.width,
-          height: input.height,
+          ...dimensions,
+          generation: buildChatImageGenerationRecord({
+            prompt: input.prompt,
+            requestSize: { width: input.width, height: input.height },
+          }),
         });
         if (!row) throw new Error("The chat gallery image was not saved.");
         return { id: row.id };
       }),
       persistToEntityGalleries: guarded("storage", async (input: CapabilityEntityGalleryImageInput) => {
         const database = requireDb();
+        const sourceImage = input.sourceChatImageId
+          ? await createGalleryStorage(database).getById(input.sourceChatImageId)
+          : null;
         // Named fields only: the host function's test-only gallery folder override stays out of package reach.
         return persistGeneratedImageToEntityGalleries({
           enabled: input.enabled,
           sourceFilePath: input.sourceFilePath,
           sourceChatImageId: input.sourceChatImageId,
+          generation:
+            sourceImage?.generation ??
+            buildChatImageGenerationRecord({
+              prompt: input.prompt,
+              requestSize: { width: input.width, height: input.height },
+            }),
           characterIds: input.characterIds,
           personaIds: input.personaIds,
           characterGallery: createCharacterGalleryStorage(database),
@@ -145,8 +171,6 @@ export function createCapabilityIntegrationHost(
           prompt: input.prompt,
           provider: input.provider,
           model: input.model,
-          width: input.width,
-          height: input.height,
           signal: input.signal,
         });
       }),
@@ -154,11 +178,14 @@ export function createCapabilityIntegrationHost(
     videos: Object.freeze({
       animateGalleryImage: guarded(
         "network",
-        guarded("storage", (input: CapabilityGalleryImageAnimationInput) =>
-          animateCapabilityGalleryImage(requireDb(), input),
+        guarded(
+          "storage",
+          underAddOn((input: CapabilityGalleryImageAnimationInput) =>
+            animateCapabilityGalleryImage(requireDb(), input),
+          ),
         ),
       ),
-      generate: guarded("network", generateVideo),
+      generate: guarded("network", underAddOn(generateVideo)),
       save: guarded("storage", saveVideoToDisk),
       remove: guarded("storage", removeSavedVideoFromDisk),
       resolveDuration: resolveVideoRequestDuration,
@@ -169,7 +196,7 @@ export function createCapabilityIntegrationHost(
         db ? transcribeWithSavedSpeechToTextServer(db, audio, options) : null,
       ),
       transcribeLocal: guarded("network", (wav: Uint8Array) =>
-        sidecarSpeechService.transcribeWav(Buffer.from(wav.buffer, wav.byteOffset, wav.byteLength)),
+        localModels.speech.transcribeWav(Buffer.from(wav.buffer, wav.byteOffset, wav.byteLength)),
       ),
     }),
     // Books slots only; every provider it wraps was created under `network`.

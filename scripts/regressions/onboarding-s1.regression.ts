@@ -1,4 +1,4 @@
-// Interactive onboarding ("skeleton persona") — slice 1.
+// Interactive onboarding ("skeleton persona").
 //
 // The card carries an `extensions.onboarding` block describing a persona the
 // player fills in when a chat starts. Nothing reads it yet; this file pins the
@@ -22,7 +22,7 @@ import {
   withUniqueOnboardingIds,
   withoutUnreadableOnboarding,
 } from "../../packages/shared/src/index.js";
-import { buildCompatibleCharacterExport } from "../../packages/server/src/routes/characters.routes.js";
+import { buildCompatibleCharacterExport } from "../../packages/server/src/services/characters/card-export.js";
 import { normalizeNativeCharacterData } from "../../packages/server/src/services/import/marinara.importer.js";
 
 const VARIABLE_DEFAULTS = {
@@ -353,7 +353,7 @@ assert.match(
   "a save (including the leave-page save) explains why instead of sending a card the server rejects",
 );
 const wizardSource = readFileSync(
-  new URL("../../packages/client/src/components/chat/ChatSetupWizard.tsx", import.meta.url),
+  new URL("../../packages/client/src/components/chat/use-wizard-onboarding.tsx", import.meta.url),
   "utf8",
 );
 // The wizard used to parse the card itself and call `withUniqueOnboardingIds` on
@@ -362,7 +362,8 @@ const wizardSource = readFileSync(
 // parse does (`onboarding-followups.regression.ts`). What has to hold HERE is that
 // the wizard still reads through it rather than hand-rolling a parse again — a
 // second parse is exactly how the wizard and the Chat Settings drawer could start
-// disagreeing about which cards offer questions.
+// disagreeing about which cards offer questions. Both wizards (Roleplay and
+// Conversation) read through `useWizardOnboarding`, so the check reads that file.
 assert.match(
   wizardSource,
   /readCardOnboarding\(character\.data\)/,

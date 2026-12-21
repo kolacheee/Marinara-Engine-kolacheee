@@ -9,7 +9,7 @@ A ruleset is one JSON file. It is data, not code, so nothing in it runs and impo
 1. Copy the example file that matches how your system rolls:
    - [`ember-roads.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/ember-roads.json) is a small 2d6 system with three stats. It shows that nothing in the format assumes a d20 or six abilities.
    - [`gravewatch.json`](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/examples/rulesets/gravewatch.json) is a small ten-sided dice pool with three ratings and six trades.
-   - The official [5e (SRD 5.1) package](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014), a full-size example. Its `ruleset.json` and `catalogs/` are what the Agent Organizer installs.
+   - The official [5e (SRD 5.1) package](https://github.com/Pasta-Devs/Marinara-Agents/tree/staging/packages/ruleset-5e-2014), a full-size example. Its `ruleset.json` and `catalogs/` are what the Agents page installs.
 2. Change `id` to your own. An id is lowercase letters, digits, and single hyphens, such as `ember-roads`.
 3. Open your copy in a text editor such as Notepad or VS Code, and save it with the `.json` ending. Change `name` first, then the ability names in `sheet`, then `rests` and the `gm` text. [Parts of the file](#parts-of-the-file) lists each key, and [Reference pages](#reference-pages) links the pages that explain them.
 4. Import it (see [Try your ruleset](#try-your-ruleset)). The import checks the whole file and reports what is wrong, line by line, before it saves anything.
@@ -39,7 +39,7 @@ All five are described in full under [Resolution kinds](ruleset-checks.md#resolu
 
 A mechanic that does not fit these shapes, such as opposed pools, cannot be written in a ruleset file. It needs a new resolution kind inside the Engine, which is a code contribution with tests. If your system needs one, open a feature request on the Engine repository and describe the mechanic with a few worked rolls. Those rolls become the tests.
 
-Game Mode resolves a fight with either Marinara's own combat or your ruleset's rules. An optional `battle` block lends Marinara's combat the numbers on your character sheets: see [Battles](ruleset-combat.md#battles-lending-the-sheet-to-marinaras-combat). An optional `combat` block defines how the ruleset resolves the fight itself: see [Combat](ruleset-combat.md#combat-a-fight-your-own-rules-resolve). The game's Combat Preference selects the Classic presentation or, when the ruleset defines distance, a Tactical battlefield. A ruleset can limit which of these its games use with `combat.styles` (see [Which styles a game may play](ruleset-combat.md#combat-a-fight-your-own-rules-resolve)).
+Game Mode resolves a fight with either Marinara's own combat or your ruleset's rules. An optional `battle` block lends Marinara's combat the numbers on your character sheets: see [Battles](ruleset-combat.md#battles-lending-the-sheet-to-marinaras-combat). An optional `combat` block defines how the ruleset resolves the fight itself: see [Combat](ruleset-combat.md#combat-a-fight-your-own-rules-resolve). The game's Combat Preference selects the Turn-Based presentation or, when the ruleset defines distance, a Tactical battlefield. A ruleset can limit which of these its games use with `combat.styles` (see [Which styles a game may play](ruleset-combat.md#combat-a-fight-your-own-rules-resolve)).
 
 ## Parts of the file
 
@@ -80,13 +80,13 @@ This page covers starting, trying and sharing a ruleset. The other pages cover o
 
 ## Try your ruleset
 
-Before you start, turn on **Allow custom Agent imports** under **Settings → Advanced → Danger Zone**. Imported rulesets use the same safety switch as imported agents, so it is off until you turn it on. Importing also needs localhost access or the admin secret (**Settings → Advanced → Admin Access**).
+Before you start, turn on **Allow custom Agent imports** under **Settings → Advanced → Security**. Imported rulesets use the same safety switch as imported agents, so it is off until you turn it on. Importing also needs localhost access or the admin secret (**Settings → Advanced → Security**).
 
-1. Open the **Agents** panel and choose the **Import agents** button (the download icon in the row of buttons at the top of the panel).
+1. Open **Library → Agents** and click **Import agents** (the download icon next to **Starter kits**). In the classic layout, it is the download icon at the top of the **Agents** panel.
 2. Pick **Game Mode ruleset** and choose your JSON file, or a ruleset package file ending in `.ruleset.json` (see [Sharing your ruleset](#sharing-your-ruleset)).
 3. Read the review. It shows the name, version, license, what the ruleset covers and the Game Master text. Choose **Import**.
 
-Your ruleset appears in the panel's **Rules** section and in the setup wizard's **Rules** choice for new games. A ruleset imported from a file is filed as `local/<your id>`, so it is never confused with an official ruleset or somebody else's.
+Your ruleset appears in the setup wizard's **Rules** choice for new games, and in the classic **Agents** panel's **Rules** section. A ruleset imported from a file is filed as `local/<your id>`, so it is never confused with an official ruleset or somebody else's.
 
 ### Change a ruleset you already imported
 
@@ -153,13 +153,13 @@ your-repository/
     another-system.json
 ```
 
-A user adds your repository once, reviews what it holds, and syncs later to receive new versions. The custom repository list is an advanced feature. The person running the server turns it on with `ENABLE_CUSTOM_AGENT_REPOS=true`, then opens **Agents → Agent Organizer → Custom Sources**. Rulesets from a repository are filed under the repository owner's name, such as `alice/ember-roads`, so two authors can both publish a ruleset called `v20` without clashing.
+A user adds your repository once, reviews what it holds, and syncs later to receive new versions. The custom repository list is an advanced feature. The person running the server turns it on with `ENABLE_CUSTOM_AGENT_REPOS=true`, then opens **Library → Agents → Custom Sources**. Rulesets from a repository are filed under the repository owner's name, such as `alice/ember-roads`, so two authors can both publish a ruleset called `v20` without clashing.
 
 Two limits apply. A repository can hold at most 32 JSON files directly inside `rulesets`, and one with more is refused. An account named `local` cannot publish rulesets, because `local/` is kept for rulesets imported from a file.
 
 ### In the official catalog
 
-A widely played system with clean licensing can be offered to everyone through **Agent Organizer**. To propose one, open a pull request to the [Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents) repository. Look at the `ruleset-5e-2014` package there for the layout.
+A widely played system with clean licensing can be offered to everyone through **Library → Agents**. To propose one, open a pull request to the [Marinara-Agents](https://github.com/Pasta-Devs/Marinara-Agents) repository. Look at the `ruleset-5e-2014` package there for the layout.
 
 ## Licensing
 

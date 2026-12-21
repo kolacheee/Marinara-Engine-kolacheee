@@ -30,12 +30,14 @@ export function buildChoiceOptionResults<T extends OmnibarResult>(parent: T): T[
     description: control.label,
     aliases: option.aliases,
     snippet: undefined,
-    contextLabel: option.value === current ? control.label : undefined,
+    // Shown in place of the description: which option is set now, and what picking another does.
+    contextLabel: option.value === current ? (control.currentDescription ?? control.label) : control.optionDescription,
     control: undefined,
     preview: undefined,
     target: undefined,
     action: undefined,
     chooseValue: () => control.onChange(option.value),
+    undoChooseValue: () => control.onChange(control.value),
   }));
 }
 

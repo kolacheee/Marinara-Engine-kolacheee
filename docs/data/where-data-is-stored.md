@@ -6,11 +6,11 @@ Marinara runs on your own computer and saves your characters, chats and settings
 
 ## Find the data folder
 
-Everything you create lives in one folder on the computer that runs the server. This is the data folder. Its setting is `DATA_DIR`, a value you give the server before it starts (an environment variable). It is not in **Settings**.
+Everything you create lives in one folder on the computer that runs the server. This is the data folder. Its setting is `DATA_DIR`, a value you give the server before it starts (an environment variable). You cannot change it in **Settings**, but you can see it there.
 
 - By default it is a folder named `data` next to the server files.
 - In the official Docker container it is `/app/data`.
-- To see the exact path, look at the window where you started Marinara (the terminal or console). When it starts, it prints a line that begins with `[storage] DATA_DIR=` followed by the path. If you cannot find that window, look for a folder named `data` inside the Marinara folder.
+- To see the exact path, open **Settings → Data → Backup & restore**: the **Data folder:** line under the automatic backup settings shows it. You can also search Settings for `data folder`. Or look at the window where you started Marinara (the terminal or console). When it starts, it prints a line that begins with `[storage] DATA_DIR=` followed by the path. If you cannot find that window, look for a folder named `data` inside the Marinara folder.
 
 To move the folder, set `DATA_DIR` and restart Marinara. See the [Server Configuration Reference](../CONFIGURATION.md).
 
@@ -36,9 +36,20 @@ Your images, audio and other files are in their own folders next to `storage`. T
 | `custom-stickers` | Custom sticker images |
 | `notification-sounds` | Your custom notification sound |
 | `long-term-memory` | Data for the long-term memory agent |
-| `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Images attached to lorebooks, presets, agents and accounts |
+| `lorebooks/images`, `prompts/images`, `agents/images`, `connections/images` | Images attached to lorebooks, presets, agents and connections |
 
-The data folder also holds `backups/` (your [automatic backups](backup-and-restore.md#automatic-backups)) and the encryption key file. **Download Backup** includes every folder in the table, `storage` and the key file. Developers can read [File-Native Storage](../development/file-storage.md).
+The data folder also holds `backups/` (your [automatic backups](backup-and-restore.md#automatic-backups)) and the encryption key file. **Download backup** includes every folder in the table, `storage` and the key file.
+
+### Downloaded models
+
+Models that run on this computer live in two more folders of the data folder:
+
+| Folder | What it holds |
+| --- | --- |
+| `models` | Downloaded models: the Sidecar model, the built-in embedding model, the small model behind **Marinara's own search**, the Whisper dictation model, voice models and the mood model for avatars |
+| `sidecar-runtime` | The programs that run them (llama.cpp, and MLX on Apple Silicon) |
+
+These can take several gigabytes. **Download backup** and automatic backups leave both folders out, so after a restore on another computer Marinara downloads them again when you need them. To free the space, remove a model from its page in **Library → Connections → On this device**, for example **Remove files** on **Embeddings** or the trash button on **Dictation**. Developers can read [File-Native Storage](../development/file-storage.md).
 
 ## Keep the encryption key file
 
@@ -50,7 +61,7 @@ Some setups give the key through the `ENCRYPTION_KEY` environment variable inste
 
 ## Copy your data from Android
 
-On Android, the data folder is in app storage that you cannot reach without root access, so you cannot copy it. Use **Settings → Advanced → Backup & Export → Download Backup**. The `.zip` includes the `.encryption-key` file when one exists. See [Backing Up and Restoring Marinara](backup-and-restore.md).
+On Android, the data folder is in app storage that you cannot reach without root access, so you cannot copy it. Use **Settings → Data → Backup & restore → Download backup**. The `.zip` includes the `.encryption-key` file when one exists. See [Backing Up and Restoring Marinara](backup-and-restore.md).
 
 Automatic backups are saved in the same app storage. Uninstalling or resetting the app can remove them with the live data, so keep a copy somewhere else.
 

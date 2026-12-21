@@ -6,6 +6,7 @@ import { useCreateChat } from "./use-chats";
 import { connectionListQuery, useConnections } from "./use-connections";
 import { useChatStore } from "../stores/chat.store";
 import { isMobileShellViewport, useUIStore } from "../stores/ui.store";
+import { revealChatSurface } from "../lib/state-navigation";
 import { CHAT_MODE_OPTIONS, type ChatLaunchMode } from "../components/chat/ChatModeSelectorModal";
 
 /**
@@ -54,12 +55,15 @@ export function useStartNewChatMode() {
         characterIds: [],
         connectionId: starred?.settings.connectionId ?? undefined,
         promptPresetId: starred?.settings.promptPresetId ?? undefined,
+        setupPending: true,
       });
       // On the phone shell the sidebar is the full-screen Chats sheet, so
-      // opening it here would cover the wizard about to open (O4 item 5); on
+      // opening it here would cover the wizard about to open; on
       // desktop it stays open the way starting a chat from the sidebar "+"
       // already left it.
       useUIStore.getState().setSidebarOpen(!isMobileShellViewport());
+      // New layout: an open editor or Library page would hide the setup page (QC panel 3 AX8).
+      revealChatSurface();
       store.setActiveChatId(chat.id);
       store.setShouldOpenSettings(true);
       store.setShouldOpenWizard(true);

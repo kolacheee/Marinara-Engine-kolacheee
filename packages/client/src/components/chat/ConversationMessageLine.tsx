@@ -1,7 +1,8 @@
 // ──────────────────────────────────────────────
 // Linear message layout (chat-style rows)
 // ──────────────────────────────────────────────
-import { User } from "lucide-react";
+import { avatarInitial } from "../../lib/avatar-initial";
+import { MiniAvatar } from "./MiniAvatar";
 import { cn } from "../../lib/utils";
 import { PendingTypingDots } from "./PendingTypingDots";
 import {
@@ -33,6 +34,7 @@ export function ConversationMessageLine({ ctx }: { ctx: MessageRenderContext }) 
     avatarUrl,
     avatarCropStyle,
     avatarCornerClass,
+    avatarPaint,
     nameColor,
     mentionNames,
     selfCharacterId,
@@ -68,6 +70,17 @@ export function ConversationMessageLine({ ctx }: { ctx: MessageRenderContext }) 
     shouldHideUserAvatar,
   } = ctx;
 
+  const miniAvatar = shouldHideUserAvatar ? null : (
+    <MiniAvatar
+      url={avatarUrl}
+      name={displayName}
+      isUser={isUser}
+      cropStyle={avatarCropStyle}
+      onOpen={ctx.onOpenAboutMe ? (el) => ctx.onOpenAboutMe?.(el.getBoundingClientRect()) : undefined}
+      label={localizeUi("ui.chat.conversationmessagebubble.viewValue1SAboutMe", { value1: displayName })}
+    />
+  );
+
   return (
     <>
       {/* Multi-select checkbox */}
@@ -98,7 +111,18 @@ export function ConversationMessageLine({ ctx }: { ctx: MessageRenderContext }) 
       )}
 
       {/* Avatar column */}
-      <div className={cn("mari-message-avatar w-10 flex-shrink-0", shouldHideUserAvatar && "hidden")}>
+      <div
+        data-mari-part="avatar"
+        onContextMenu={!isGrouped ? ctx.onAvatarContextMenu : undefined}
+        data-layout="line"
+        // Centred against the name + first line: the column stretches with the
+        // body but stops at about two lines, so a one-line message gets the
+        // avatar in the middle and a long one keeps it up by the name.
+        className={cn(
+          "mari-message-avatar flex max-h-[3.25em] w-10 flex-shrink-0 flex-col justify-center self-stretch",
+          shouldHideUserAvatar && "hidden",
+        )}
+      >
         {!isGrouped && (
           <>
             {ctx.onOpenAboutMe ? (
@@ -107,6 +131,9 @@ export function ConversationMessageLine({ ctx }: { ctx: MessageRenderContext }) 
               // the message action-reveal gesture.
               <button
                 type="button"
+                // The name beside it opens the same card; one stop per message is enough (QC Nov 22 AX4).
+                tabIndex={-1}
+                aria-hidden="true"
                 onClick={(e) => ctx.onOpenAboutMe?.(e.currentTarget.getBoundingClientRect())}
                 aria-label={localizeUi("ui.chat.conversationmessagebubble.viewValue1SAboutMe", { value1: displayName })}
                 title={localizeUi("ui.chat.conversationmessagebubble.viewValue1SAboutMe", { value1: displayName })}
@@ -124,8 +151,16 @@ export function ConversationMessageLine({ ctx }: { ctx: MessageRenderContext }) 
                     style={avatarCropStyle}
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-sm font-bold text-[var(--muted-foreground)]">
-                    {isUser ? <User size="1.125rem" /> : displayName[0]?.toUpperCase()}
+                  <div
+                    className={cn(
+                      "flex h-full w-full items-center justify-center text-sm font-bold",
+                      avatarPaint ? "text-white" : "text-[var(--muted-foreground)]",
+                    )}
+                    data-mari-part="avatar-placeholder"
+                    data-role={isUser ? "user" : "assistant"}
+                    style={avatarPaint ? { background: avatarPaint } : undefined}
+                  >
+                    {avatarInitial(displayName)}
                   </div>
                 )}
               </button>
@@ -140,8 +175,16 @@ export function ConversationMessageLine({ ctx }: { ctx: MessageRenderContext }) 
                     style={avatarCropStyle}
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-sm font-bold text-[var(--muted-foreground)]">
-                    {isUser ? <User size="1.125rem" /> : displayName[0]?.toUpperCase()}
+                  <div
+                    className={cn(
+                      "flex h-full w-full items-center justify-center text-sm font-bold",
+                      avatarPaint ? "text-white" : "text-[var(--muted-foreground)]",
+                    )}
+                    data-mari-part="avatar-placeholder"
+                    data-role={isUser ? "user" : "assistant"}
+                    style={avatarPaint ? { background: avatarPaint } : undefined}
+                  >
+                    {avatarInitial(displayName)}
                   </div>
                 )}
               </div>
@@ -156,23 +199,31 @@ export function ConversationMessageLine({ ctx }: { ctx: MessageRenderContext }) 
       </div>
 
       {/* Body column */}
-      <div className="mari-message-body min-w-0 flex-1">
+      <div data-context-menu-message-target className="mari-message-body mari-message-line-body min-w-0 flex-1">
         {/* Header */}
         {!isGrouped && (
-          <div className="mari-message-meta mb-0.5 flex items-baseline gap-2">
+          <div data-mari-part="header" className="mari-message-meta mb-0.5 flex items-baseline gap-2">
             {hiddenFromAIHeader}
+            {/* Phones (Mini profile pictures): before the name, yours too. */}
+            {miniAvatar}
             <ConversationMessageName
               displayName={displayName}
               nameColor={nameColor}
               onOpenAboutMe={ctx.onOpenAboutMe}
             />
             {!hideTimestamp && (
-              <span className="mari-message-timestamp mari-conversation-transcript-chrome-text text-[0.6875rem]">
+              <span
+                className="mari-message-timestamp mari-conversation-transcript-chrome-text text-[0.6875rem]"
+                data-mari-part="time"
+              >
                 {formatTimestamp(message.createdAt)}
               </span>
             )}
+            {ctx.thinkingToggle}
           </div>
         )}
+        {isGrouped ? ctx.thinkingToggle : null}
+        {ctx.thinkingText}
 
         {/* Body */}
         {isHiddenCollapsed ? (

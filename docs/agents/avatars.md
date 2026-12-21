@@ -6,11 +6,11 @@ Live2D models are not supported. Live2D's licence needs a separate agreement eve
 
 ## Install the avatar agents
 
-Both agents are in **Agent Organizer** for every install, under the **Roleplay** and **Game** filters. They need Marinara Engine 2.5.1 or newer. An older Engine refuses to install them. They are separate downloads, so install only the one you want. Both work for characters and personas in Roleplay and Game chats, and send no extra requests to your AI models while you chat.
+Both agents are in **Library → Agents**, on the **All** tab, for every install, under the **Roleplay** and **Game** filters. They need Marinara Engine 2.5.1 or newer. An older Engine refuses to install them. They are separate downloads, so install only the one you want. Both work for characters and personas in Roleplay and Game chats, and send no extra requests to your AI models while you chat.
 
-1. Open **Agents → Agent Organizer** and install **2D Avatars**, **3D Avatars** or both. Neither needs a restart.
+1. Open **Library → Agents** and install **2D Avatars**, **3D Avatars** or both. Neither needs a restart.
 2. Set up each avatar on the agent's page (see [Set up an avatar](#set-up-an-avatar)).
-3. In a Roleplay or Game chat, open **Chat Settings → Agents → Misc Agents** and add the agent.
+3. In a Roleplay or Game chat, open **Chat settings → Agents → Characters come alive** and add the agent.
 
 An avatar shows in a Roleplay, Visual Novel or Game chat when agents are on and the matching agent is added. It works with or without the Expression Engine. The avatar does not hide the full-body sprite, so turn that off yourself if the avatar replaces it. Avatars stand where the full-body sprite would and share its size.
 
@@ -30,7 +30,7 @@ Open **Agents**, open **2D Avatars** or **3D Avatars**, and use the **Avatars** 
 
 ### Size and move avatars in a chat
 
-1. Open **Chat Settings → Agents** and open **Avatars**.
+1. Open **Chat settings → Agents** and open **Avatars**.
 2. Pick an avatar in the list and use its size slider.
 3. Select **Arrange** to move avatars. Drag them with a mouse or finger, or focus one and use the arrow keys (hold <kbd>Shift</kbd> to move further).
 4. Select **Done**. Avatars stay where you put them and clicks go to the chat again. **Reset** puts every avatar back.
@@ -41,7 +41,7 @@ The layout is saved for that chat on this device. It does not sync to other devi
 
 ### Where avatar files live
 
-Imported files are checked before they are stored. The only size limit is the server's normal upload limit. Files live in the data folder under `avatar-models/<character or persona>/<id>/`, next to an `avatar.json` with the settings. Backups and profile exports include this folder. Deleting a character or persona deletes its avatar, and so does clearing all **Characters**, **Personas** or **Media & Assets** in the Danger Zone of Settings. Character card exports never include avatars.
+Imported files are checked before they are stored. The only size limit is the server's normal upload limit. Files live in the data folder under `avatar-models/<character or persona>/<id>/`, next to an `avatar.json` with the settings. Backups and profile exports include this folder. Deleting a character or persona deletes its avatar, and so does clearing all **Characters**, **Personas** or **Media & assets** in **Settings → Data → Delete data**. Character card exports never include avatars.
 
 ### Group chats
 
@@ -148,7 +148,7 @@ On the **3D Avatars** page, pick the character or persona. Under **Get a 3D mode
 4. Export the model as VRM (1.0 or 0.0). Fill in the model's details and terms when asked.
 5. Open **3D Avatars** in **Agents**, pick the character or persona, and select **Import VRM** under **VRM model**. A VRoid Studio model already has every face, mouth shape and blink filled in.
 
-The prompt describes the character for tools that make a picture or 3D model from text: a full-body anime-style character in a T-pose, seen from the front on a plain background. The look comes from the **Appearance** field, from the **Image Appearance Override** tags when those are on, or from the description when there is no appearance. It holds the name and look only, nothing else from the card and nothing from your chats. It is in English. Change it as you like.
+The prompt describes the character for tools that make a picture or 3D model from text: a full-body anime-style character in a T-pose, seen from the front on a plain background. The look comes from the **Appearance** field, from the **Image tags** of **Appearance** when **Use for image prompts** is ticked, or from the description when there is no appearance. It holds the name and look only, nothing else from the card and nothing from your chats. It is in English. Change it as you like.
 
 A VRM from another tool may have fewer or no expressions. **Faces and mouth shapes** shows which it has. Some websites say they make a VRM with face expressions from a picture, but none could be confirmed in October 2026, so this guide does not recommend one. A model made earlier with the removed Tripo generator still loads and moves its body, but its face does not move.
 
@@ -209,12 +209,14 @@ On the **2D Avatars** page, choose a character or persona, then use **Make an av
 
 ### Faces from the avatar
 
-**Make faces from the avatar** makes faces without a background, also for a character or persona with no sprites yet. It needs an avatar and an image generation account. It opens the same sprite generation as the character and persona editors, with the avatar as the reference.
+**Make faces from the avatar** makes faces without a background, also for a character or persona with no sprites yet. It needs an avatar and an image generation connection. It opens the same sprite generation as the character and persona editors, with the avatar as the reference.
 
-1. Choose **All faces** (all 29 feelings), **Main faces** (the six) or pick faces yourself. Each extra feeling sits in its main face's row until it has its own face.
-2. Faces are drawn in batches, main faces first. Older GPT Image models draw one face per picture. A picture that fails is tried once more. If it fails again, the run stops with **Retry picture**. **Cancel** keeps the faces already made.
-3. With **Expose media prompts before sending** on, you review every prompt at once before the first is sent. Every face is drawn with open eyes and a closed mouth, so blink and talk pictures have something to close and open.
+1. Choose **All faces** (all 29 feelings), **Main faces** (the six), **Missing faces** (the ones not saved yet) or pick faces yourself. Each extra feeling sits in its main face's row until it has its own face.
+2. Faces are drawn in batches, main faces first. Older GPT Image models draw one face per picture. A picture that fails is tried once more. If it fails again, the run stops with **Retry picture**. **Review prompt** shows that picture's prompt and why it failed. Edit it and click **Retry picture** to try again with your edit, which changes only that picture. **Cancel** keeps the faces already made.
+3. With **Review prompts before sending** on, you review every prompt at once before the first is sent. Every face is drawn with open eyes and a closed mouth, so blink and talk pictures have something to close and open.
 4. Marinara draws the faces on a plain color, removes it, and saves them as the character's or persona's sprites. A new sprite replaces one with the same name, so rename it in the last step to keep the old one.
+
+Under **Make faces from the avatar**, a line such as `Faces saved: 24 of 29. Missing: Love, Relief, Confusion, Fear, Realization.` counts the faces from your saved sprites, so it is right when you come back later. A face counts when a sprite has its name, in any folder, such as `happy`, `Happy` or `happy_2`. A face under another name, such as `joy` for happy, leaves happy missing. If a run stopped early, select **Make missing faces** to open the face maker with only the missing faces chosen. **Missing faces** never chooses a face you already saved.
 
 When the avatar is already saved, each new face becomes the face of the feeling it was drawn for, even if renamed. Other sprites stay. A face made again starts without blink and talk pictures, because the old ones would not match. Make new ones under [Blink and talk pictures](#blink-and-talk-pictures). A PNGTuber Plus import keeps its own faces.
 
@@ -222,25 +224,27 @@ When the avatar is already saved, each new face becomes the face of the feeling 
 
 Each face the avatar shows for a feeling is one row, with its **Eyes closed** and **Mouth open** pictures next to the **Face**. These are pictures you saved, `_blink` and `_talk` sprites you added, or new ones. With portrait sprites, only those are used, because an avatar never mixes portrait and full-body faces. A face that is not one of your sprites, such as from a PNGTuber Plus import, shows its pictures but cannot get new ones.
 
-1. Check **Image model** (your default image account is picked for you).
-2. Click **Make** for one missing picture, or the **Make N pictures** button for all. Each picture is one image request. With **Expose media prompts before sending** on (in Settings), you see and edit each prompt first.
+The line under the title counts every picture, such as `Pictures saved: 40 of 58. Still to make: 8. Waiting for a missing face: 10.` A face that is not made yet has no row, because its pictures are drawn from it. A face whose sprite was deleted has nothing to draw from either, so its pictures wait too. A feeling shown by its own face under another name, such as `scared` for fear, uses that face's pictures and is not counted as waiting. The last card names the faces to make, with **Make missing faces**. Saving them adds their rows and keeps the pictures already saved.
+
+1. Check **Image model** (your default image connection is picked for you).
+2. Click **Make** for one missing picture, or the **Make N pictures** button for all. Each picture is one image request. With **Review prompts before sending** on (in Settings), you see and edit each prompt first.
 3. New pictures appear one at a time. Select **Keep** on good ones and **Try again** on the others. **Try again** also redraws a picture you already have. The picture being redrawn stays dimmed with a spinner. **Cancel** stops it, on the server too. If **Try again** fails, the old picture stays. To redo a kept picture, select **Kept** to let it go first.
 4. Select **Save kept pictures**. They become the avatar's blink and talk pictures next to a copy of the sprite they were drawn from, so they always line up. If you replace a sprite before saving, make its pictures again.
 
-With an image account that accepts a reference picture, your sprite is the only reference, at the size and shape the model accepts, with a prompt that asks to change only the eyes or mouth. Models move, scale or pad the picture they return, so it is lined up with your sprite first. Only the eyes (for a blink) or the mouth (for talking) are taken from it. Everything else stays your sprite's own pixels, so the avatar does not jump. If the eyes did not close, the mouth did not open, or the picture was too far off to line up, the picture fails with a message. Try again.
+With an image connection that accepts a reference picture, your sprite is the only reference, at the size and shape the model accepts, with a prompt that asks to change only the eyes or mouth. Models move, scale or pad the picture they return, so it is lined up with your sprite first. Only the eyes (for a blink) or the mouth (for talking) are taken from it. Everything else stays your sprite's own pixels, so the avatar does not jump. If the eyes did not close, the mouth did not open, or the picture was too far off to line up, the picture fails with a message. Try again.
 
-Some accounts cannot edit pictures, such as Pollinations, Together AI, Horde, DALL-E, or a ComfyUI workflow with no reference slot. With one of them, **Make** draws a new face with its blink and talk pictures in one picture, so the three match, as [Faces from the avatar](#faces-from-the-avatar) does. The row shows **New face**. **Keep** keeps the face and both pictures together, and saving makes the new face that feeling's face. Your sprite is not changed. This needs an appearance or description on the character or persona.
+Some connections cannot edit pictures, such as Pollinations, Together AI, Horde, DALL-E, or a ComfyUI workflow with no reference slot. With one of them, **Make** draws a new face with its blink and talk pictures in one picture, so the three match, as [Faces from the avatar](#faces-from-the-avatar) does. The row shows **New face**. **Keep** keeps the face and both pictures together, and saving makes the new face that feeling's face. Your sprite is not changed. This needs an appearance or description on the character or persona.
 
 ### Mesh avatar
 
 1. Pick a **Sprite to use**. The full-body neutral sprite is picked for you when there is one. A front-facing full-body or bust sprite works best.
-2. Choose the **Chat provider that can see pictures**. **The agent's provider** uses the one set on the 2D Avatars page, then your default agent account. Its model must accept pictures.
+2. Choose the **Chat provider that can see pictures**. **The agent's provider** uses the one set on the 2D Avatars page, then your default agent connection. Its model must accept pictures.
 3. Select **Make mesh avatar**. The chat model finds the face, and Marinara builds the avatar from your sprite as it is. **Cancel** stops it.
 4. Check the preview: outlines should sit on the eyes, brows and mouth. Select **Save as mesh avatar**, or **Discard** and try another sprite or model.
 
 A generated mesh avatar moves its head, eyes, brows and mouth, and blinks and talks with its own eyelids and mouth. Hair moves with the head. Hands, single hair strands and hanging accessories are not rigged. Small sprites are built from a bigger copy so the mouth fits the face. When the face fills most of a large sprite, a smaller copy is used to stay quick.
 
-Your sprite goes to the image account for blink and talk pictures (and to its fallback image account if one is set and accepts a reference), and to the chat model for a mesh avatar. An account that cannot edit pictures gets only the prompt, which includes the appearance. The prompts come with the 2D Avatars agent. With **Expose media prompts before sending** on you can read and change each prompt. With debug mode on, every prompt is written to the server log.
+Your sprite goes to the image connection for blink and talk pictures (and to its fallback image connection if one is set and accepts a reference), and to the chat model for a mesh avatar. A connection that cannot edit pictures gets only the prompt, which includes the appearance. The prompts come with the 2D Avatars agent. With **Review prompts before sending** on you can read and change each prompt. With debug mode on, every prompt is written to the server log.
 
 ## Make your own model
 
@@ -248,7 +252,7 @@ A character or persona can use its expression sprites as a PNGTuber avatar with 
 
 | What you want | Tool | What you get |
 | --- | --- | --- |
-| PNGTuber sprites | Any drawing app, then the character's **Sprites** tab | The sprites |
+| PNGTuber sprites | Any drawing app, then the character's **Images → Sprites** | The sprites |
 | PNGTuber sprites with layers and costumes | [PNGTuber Plus](https://github.com/kaiakairos/PNGTuber-Plus) | A `.save` file |
 | A mesh avatar | [Mesh Avatar Studio](https://github.com/shinshin86/mesh-avatar-studio) | A `.mavatar` file |
 | A 3D model | [VRoid Studio](https://vroid.com/en/studio), or Blender with the [VRM Add-on for Blender](https://vrm-addon-for-blender.info/en-us/) | A `.vrm` file, optionally a `.vrma` idle animation |
@@ -257,7 +261,7 @@ A character or persona can use its expression sprites as a PNGTuber avatar with 
 
 1. Draw one picture per feeling, all the same size, with the character in the same place. Name each after its feeling: `neutral`, `happy`, `angry`, `sad`, `relaxed`, `surprised`. Names containing a feeling word work too, such as `smile`, `cry`, `calm` or `shock`. For the optional [more feelings](#pngtuber-sprites), name pictures such as `amusement`, `fear` or `gratitude`.
 2. For a moving mouth, draw the same picture with the mouth open and add `_talk`, for example `happy_talk`. For blinking, close the eyes and add `_blink`. With both, add `_blink_talk`.
-3. Add the pictures on the **Sprites** tab, under **Facial Expressions**. Each file name becomes its sprite's name. See [Character Sprites](../characters/sprites.md#upload-your-own-sprites).
+3. Add the pictures under **Images → Sprites**, in **Facial Expressions**. Each file name becomes its sprite's name. See [Character Sprites](../characters/sprites.md#upload-your-own-sprites).
 4. Open **2D Avatars** in **Agents**, choose the character or persona, and turn on **Show this avatar in chats**.
 
 ### PNGTuber Plus

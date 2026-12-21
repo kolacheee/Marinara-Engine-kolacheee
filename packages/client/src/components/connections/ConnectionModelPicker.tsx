@@ -1,9 +1,7 @@
-// ──────────────────────────────────────────────
 // Connection Model Picker — search, type, star and pick a connection's
 // model. Shared by the input-box Connections menu (desktop and phone),
 // Chat Settings → Connection (a pick applies to the chat only), the panel's
 // Add model and the setup flow (a pick saves a Model).
-// ──────────────────────────────────────────────
 import {
   Fragment,
   useCallback,
@@ -15,13 +13,14 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { Check, Loader2, Plus, RefreshCw, Star } from "lucide-react";
+import { Check, Plus, RefreshCw, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
   MODEL_LISTS,
   PROVIDERS,
   catalogModelId,
+  isChatProvider,
   parsePinnedModels,
   type APIProvider,
   type KnownModel,
@@ -31,12 +30,13 @@ import {
   type ModelParameterCapabilities,
 } from "@marinara-engine/shared";
 import {
+  useConnections,
   useConnectionModels,
   useRefreshConnectionModels,
   useSetConnectionModelPinned,
   useUpdateConnection,
 } from "../../hooks/use-connections";
-import { usePickModel } from "../../hooks/use-connection-accounts";
+import { useConnectionAccounts, usePickModel } from "../../hooks/use-connection-accounts";
 import { useModelStar } from "../../hooks/use-model-star";
 import {
   connectionFieldsForModelPick,
@@ -47,13 +47,19 @@ import { isConnectionFlagTrue } from "../../lib/connection-filters";
 import { formatCompactTokenCount } from "../../lib/professor-mari-context-budget";
 import { knownPrefixName, subgroupByUpstream, upstreamOf } from "../../lib/connection-groups";
 import { BrandMark, ProviderIcon } from "./ProviderIcon";
-import { ListFrame, ListHeading, ListSearch, ListStatus } from "./ListFrame";
-import { ModelRow } from "./ModelRow";
+import { ListFrame, ListHeading, ListStatus } from "./ListFrame";
+import { SearchInput } from "../ui/SearchInput";
+import { FamilyChips, familyFilterOf } from "./FamilyChips";
+import { ModelRow, ModelTile } from "./ModelRow";
 import { CostBadge, costBadgeShows } from "./CostBadge";
 import { cn } from "../../lib/utils";
 import { formatRelativeContact } from "../../lib/relative-time";
 import { useUIStore } from "../../stores/ui.store";
 import { ApiError } from "../../lib/api-client";
+import { Spinner } from "../ui/Spinner";
+import { Select } from "../ui/Select";
+import { FINE_POINTER_QUERY, matchesMediaQuery } from "../../hooks/use-match-media";
+import { IconButton } from "../ui/Button";
 
 /** The connection row fields the picker reads. */
 export type ModelPickerConnection = {
@@ -85,6 +91,7 @@ type PickerRow = {
   pricing?: ModelCatalogPricing;
   deprecated?: boolean;
   retiresAt?: string;
+  decision?: true;
 };
 
 type CostFilter = "free" | "included" | "paid";
@@ -141,7 +148,18 @@ export function ConnectionModelPicker({
   preselect,
   only,
   builtInModels,
+  offerDefault = true,
+  onPickDefault,
+  listAddress,
+  fallbackAddress,
 }: {
+  /** An Own address being typed ("/proxy/openai"): list the models there instead of the Connection's list. */
+  listAddress?: string;
+  /**
+   * The account's own address, when this Model has an Own address. If the Own address lists nothing (a proxy
+   * route with no keys lists no models), the account's list is shown instead, with a note.
+   */
+  fallbackAddress?: string;
   connection: ModelPickerConnection;
   /** Name the connection beside its provider, where the connection list is out of sight. */
   showConnectionName?: boolean;
@@ -176,15 +194,23 @@ export function ConnectionModelPicker({
    * id or catalog id is picked; with none or several the search shows them instead.
    */
   preselect?: string;
-  /** Lists only the rows a job can use (the Add window's voice step lists speech models). */
+  /** Lists only the rows a job can use (the Add window's voice step lists speech models, its Decision tab decision models). */
   only?: (row: PickerRow) => boolean;
   /** Replaces the provider's built-in list (an image service such as NovelAI lists only its own models). */
   builtInModels?: readonly KnownModel[];
+  /**
+   * Lists "Default" first when the Connection's server can answer with the model it has loaded (`loadedModel`).
+   * Off for jobs that need a model id of their own, such as a decision or voice row.
+   */
+  offerDefault?: boolean;
+  /** Picking "Default" in place (the Model editor). Without it a pick finds or saves the Connection's Default Model. */
+  onPickDefault?: () => void | Promise<void>;
 }) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [upstream, setUpstream] = useState<string | null>(null);
   const [costFilter, setCostFilter] = useState<CostFilter | null>(null);
+  const [family, setFamily] = useState<string | null>(null);
   const [sort, setSort] = useState<ModelSort>("list");
   const deferredSearch = useDeferredValue(search);
   const [shownRows, setShownRows] = useState(ROW_BATCH);
@@ -203,9 +229,29 @@ export function ConnectionModelPicker({
   const providerName = PROVIDERS[provider]?.name ?? connection.provider ?? "";
   const reviewRequired = isConnectionFlagTrue(connection.profileImportReviewRequired);
   const currentModel = connection.model?.trim() ?? "";
+  // The Default model: a chat Model with no model id, on a Connection whose server answers with its loaded model.
+  // The picker's connection can come without its accountId (an in-place pick), so its saved row is asked too.
+  const { data: accounts } = useConnectionAccounts();
+  const { data: savedRows } = useConnections();
+  const defaultAccountId =
+    connection.accountId ??
+    (savedRows as ModelPickerConnection[] | undefined)?.find((row) => row.id === connection.id)?.accountId ??
+    null;
+  const defaultAccount = accounts?.find((account) => account.id === defaultAccountId) ?? null;
+  const defaultSaved = (savedRows as ModelPickerConnection[] | undefined)?.some(
+    (row) => row.accountId === defaultAccountId && isChatProvider(row.provider) && !row.model?.trim(),
+  );
+  const showDefault =
+    offerDefault && !only && isChatProvider(provider) && !!defaultAccountId && !!defaultAccount?.loadedModel;
   const pinnedIds = useMemo(() => parsePinnedModels(connection.pinnedModels), [connection.pinnedModels]);
 
-  const modelList = useConnectionModels(connection.id, !reviewRequired);
+  const ownList = useConnectionModels(connection.id, !reviewRequired, listAddress);
+  // Nothing listed at the Own address: fall back to the account's list rather than only the starred models.
+  const ownListEmpty =
+    !!fallbackAddress && ownList.isSuccess && !ownList.isFetching && (ownList.data?.models?.length ?? 0) === 0;
+  const fallbackList = useConnectionModels(connection.id, !reviewRequired && ownListEmpty, fallbackAddress);
+  const usingFallback = ownListEmpty && !fallbackList.isError;
+  const modelList = usingFallback ? fallbackList : ownList;
   const refresh = useRefreshConnectionModels();
   const setPinned = useSetConnectionModelPinned();
   const updateConnection = useUpdateConnection();
@@ -224,7 +270,7 @@ export function ConnectionModelPicker({
   }, [connection.id]);
 
   useEffect(() => {
-    if (!autoFocusSearch || !window.matchMedia?.("(pointer: fine)").matches) return;
+    if (!autoFocusSearch || !matchesMediaQuery(FINE_POINTER_QUERY)) return;
     const frame = window.requestAnimationFrame(() => searchRef.current?.focus());
     return () => window.cancelAnimationFrame(frame);
   }, [autoFocusSearch, connection.id]);
@@ -245,17 +291,25 @@ export function ConnectionModelPicker({
       ),
     [builtInModels, modelList.isLoading, provider, remoteModels],
   );
+  // A decision model can't chat, so it is listed only where the caller asks for it (the Decision tab). The
+  // vendor and cost chips come from the rows this list can show, so none of them leads to an empty list.
+  const listable = (row: PickerRow) => (only ? only(row) : !row.decision);
+  const listed = useMemo(
+    () => options.filter(listable),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- listable reads only `only`
+    [options, only],
+  );
   // "Paid" only says something where the catalog also has models in the plan (NanoGPT).
   const showCostBadges = useUIStore((s) => s.showCostBadges);
   const showPaid = useMemo(
-    () => options.some((option) => option.cost === "included" || option.cost?.startsWith("multiplier:")),
-    [options],
+    () => listed.some((option) => option.cost === "included" || option.cost?.startsWith("multiplier:")),
+    [listed],
   );
   // Add mode explains the cost words its catalog uses, so a badge never needs a hover to read.
   const costLegend = showCostBadges
     ? (["included", "multiplier", "free", "paid"] as const)
         .filter((kind) =>
-          options.some((option) =>
+          listed.some((option) =>
             kind === "multiplier"
               ? option.cost?.startsWith("multiplier:")
               : option.cost === kind && (kind !== "paid" || showPaid),
@@ -267,29 +321,48 @@ export function ConnectionModelPicker({
   const optionsById = useMemo(() => new Map(options.map((option) => [option.id, option])), [options]);
   const upstreams = useMemo(
     () =>
-      subgroupByUpstream(options.map((row) => ({ model: row.id }))).flatMap((group) =>
+      subgroupByUpstream(listed.map((row) => ({ model: row.id }))).flatMap((group) =>
         group.upstream ? [group.upstream] : [],
       ),
-    [options],
+    [listed],
   );
   useEffect(() => {
     if (upstream && !upstreams.includes(upstream)) setUpstream(null);
   }, [upstream, upstreams]);
+  // A list saved before the provider listed a job's models (NanoGPT's decision models, #9310) has none of them,
+  // so a job list that finds nothing in a saved list asks the provider again, once.
+  const refetchedFor = useRef<string | null>(null);
+  const savedList = modelList.data;
+  const { mutate: refetchModels, isPending: refetching } = refresh;
+  useEffect(() => {
+    if (reviewRequired || !only || !savedList?.fetchedAt || !savedList.models?.length || listed.length > 0) return;
+    if (refetching || modelList.isFetching || refetchedFor.current === connection.id) return;
+    refetchedFor.current = connection.id;
+    refetchModels(connection.id);
+  }, [connection.id, listed.length, modelList.isFetching, only, refetchModels, refetching, reviewRequired, savedList]);
   // Cost chips only where the list has more than one kind of cost to tell apart.
   const costKinds = useMemo(() => {
-    const kinds = new Set(options.map(costKind));
+    const kinds = new Set(listed.map(costKind));
     return (["free", "included", "paid"] as const).filter(
       (kind) => kinds.has(kind) && (kind !== "paid" || showPaid || kinds.has("free")),
     );
-  }, [options, showPaid]);
+  }, [listed, showPaid]);
   useEffect(() => {
     if (costFilter && !costKinds.includes(costFilter)) setCostFilter(null);
   }, [costFilter, costKinds]);
+  // Family chips (Claude, DeepSeek …) for long lists whose ids carry no vendor path ("[SP]claude-…"); a list with
+  // vendor chips keeps those instead, so there is one chip row.
+  const listedIds = useMemo(() => listed.map((row) => row.id), [listed]);
+  const families = useMemo(
+    () => (upstreams.length > 1 ? familyFilterOf([], null) : familyFilterOf(listedIds, family)),
+    [family, listedIds, upstreams.length],
+  );
   const inFilter = (row: PickerRow) =>
-    (!only || only(row)) &&
+    listable(row) &&
     (!upstream || upstreamOf(row.id) === upstream) &&
-    (!costFilter || costKind(row) === costFilter);
-  const filtering = !!upstream || !!costFilter;
+    (!costFilter || costKind(row) === costFilter) &&
+    families.matches(row.id);
+  const filtering = !!upstream || !!costFilter || !!families.active;
 
   const { pinnedAll, othersAll, recommendedAll } = useMemo(() => {
     const pinnedSet = new Set(pinnedIds);
@@ -321,10 +394,10 @@ export function ConnectionModelPicker({
       otherRows: filteredOthers.slice(0, Math.min(shownRows, MAX_LISTED_MODELS)),
       totalOther: filteredOthers.length,
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- inFilter reads only `only`, upstream and costFilter
-  }, [costFilter, deferredSearch, only, othersAll, pinnedAll, recommendedAll, shownRows, sort, upstream]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- inFilter reads only `only`, upstream, costFilter and families
+  }, [costFilter, deferredSearch, families, only, othersAll, pinnedAll, recommendedAll, shownRows, sort, upstream]);
   // A new search or filter starts again from the first batch.
-  useEffect(() => setShownRows(ROW_BATCH), [costFilter, deferredSearch, sort, upstream, connection.id]);
+  useEffect(() => setShownRows(ROW_BATCH), [costFilter, deferredSearch, family, sort, upstream, connection.id]);
 
   // What Enter does with the search text: an exact ID or name picks that model, a search with a single match
   // picks it, and only text that matches nothing is used as a model ID. Several matches wait for a choice.
@@ -392,14 +465,41 @@ export function ConnectionModelPicker({
         await updateConnection.mutateAsync({
           id: connection.id,
           ...connectionFieldsForModelPick(provider, row),
-          // A new account's empty placeholder is named for its service; the first Model takes its catalog name.
-          ...(addMode && !currentModel ? { name: row.name || row.id } : {}),
+          // A new account's empty placeholder is named for its service; the first Model takes its catalog name. A
+          // "Default" row that gets a real model takes that model's name too, so it is not left called Default.
+          ...((addMode && !currentModel) || connection.name?.trim() === t("connections.loadedModel.name")
+            ? { name: row.name || row.id }
+            : {}),
         });
       }
       if (applyPick) await applyPick(connection.id, row.id);
       starPicked(row);
       setSearch("");
       onPicked?.(row.id);
+    } catch (error) {
+      toast.error(t("connections.modelPicker.saveFailed", { error: errorMessage(error) }));
+    }
+  };
+
+  // "Default": the Connection's Model with no model id, found or saved like any pick (decision 30), then chosen.
+  const pickDefault = async () => {
+    if (saving) return;
+    const name = t("connections.loadedModel.name");
+    try {
+      if (onPickDefault) await onPickDefault();
+      else if ((onChoose || applyPick) && connection.accountId) {
+        const { connectionId } = await pickModel.mutateAsync({ accountId: connection.accountId, model: "", name });
+        if (onChoose) {
+          if ((await onChoose({ connectionId })) === false) return;
+        } else await applyPick!(connectionId, "");
+      } else {
+        // In place (a new Connection's first Model): the placeholder itself becomes the Default model.
+        if (currentModel || addMode)
+          await updateConnection.mutateAsync({ id: connection.id, model: "", ...(addMode ? { name } : {}) });
+        if (applyPick) await applyPick(connection.id, "");
+      }
+      setSearch("");
+      onPicked?.("");
     } catch (error) {
       toast.error(t("connections.modelPicker.saveFailed", { error: errorMessage(error) }));
     }
@@ -509,7 +609,7 @@ export function ConnectionModelPicker({
           !(addMode && !onChoose) && (
             <Check
               size="0.875rem"
-              className="mari-panel-gradient--connections shrink-0 text-[var(--mari-connection-ink)]"
+              className="shrink-0 text-[var(--mari-connection-ink)]"
               aria-label={t("connections.modelPicker.current")}
             />
           )
@@ -529,9 +629,7 @@ export function ConnectionModelPicker({
                 onClick={() => toggleStar(row, !starred)}
                 className={cn(
                   "flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-lg px-2 text-[0.6875rem] font-medium outline-none transition-colors hover:bg-foreground/10 focus-visible:ring-1 focus-visible:ring-foreground/25",
-                  starred
-                    ? "mari-panel-gradient--connections text-[var(--mari-connection-ink)]"
-                    : "text-foreground/45 hover:text-foreground/80",
+                  starred ? "text-[var(--mari-connection-ink)]" : "text-foreground/45 hover:text-foreground/80",
                 )}
               >
                 {starred ? <Check size="0.875rem" aria-hidden /> : <Plus size="0.875rem" aria-hidden />}
@@ -549,9 +647,7 @@ export function ConnectionModelPicker({
                   onClick={() => toggleStar(row, !starred)}
                   className={cn(
                     "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg outline-none transition-colors hover:bg-foreground/10 focus-visible:ring-1 focus-visible:ring-foreground/25",
-                    starred
-                      ? "mari-panel-gradient--connections text-[var(--mari-connection-ink)]"
-                      : "text-foreground/35 hover:text-foreground/70",
+                    starred ? "text-[var(--mari-connection-ink)]" : "text-foreground/35 hover:text-foreground/70",
                   )}
                 >
                   <Star size="0.875rem" fill={starred ? "currentColor" : "none"} />
@@ -601,12 +697,22 @@ export function ConnectionModelPicker({
       ]
     : [];
 
+  // Listed while the search is empty or names it; checked when it is what this Model or chat runs, or was added.
+  const defaultLabel = t("connections.loadedModel.name").toLowerCase();
+  const defaultShown =
+    showDefault &&
+    (!typedId || defaultLabel.includes(typedId.toLowerCase()) || "default".includes(typedId.toLowerCase()));
+  const defaultCurrent = addMode ? !!addedIds?.includes("") : !!connection.id && !currentModel;
+  // Adding: the Connection already has its Default model (a pick there just finds it).
+  const defaultAdded = addMode && !onChoose && (defaultCurrent || !!defaultSaved);
+
   const status = modelList.isLoading ? (
     <ListStatus className="flex items-center justify-center gap-2 py-2">
-      <Loader2 size="0.75rem" className="animate-spin" aria-hidden />
+      <Spinner size="sm" aria-hidden="true" />
       {t("connections.modelPicker.loading")}
     </ListStatus>
   ) : !modelList.isError &&
+    !showDefault &&
     !typedId &&
     recommendedRows.length === 0 &&
     pinnedRows.length === 0 &&
@@ -645,7 +751,7 @@ export function ConnectionModelPicker({
             className="flex-1"
             search={
               <div className="flex min-w-0 items-center gap-1.5 px-3 pb-2.5">
-                <ListSearch
+                <SearchInput
                   className="flex-1"
                   inputRef={searchRef}
                   data-model-search
@@ -657,26 +763,27 @@ export function ConnectionModelPicker({
                   autoCapitalize="off"
                   autoCorrect="off"
                 />
-                <button
-                  type="button"
+                <IconButton
                   data-model-refresh
                   onClick={() =>
-                    refresh.mutate(connection.id, {
-                      onError: (error) =>
-                        toast.error(t("connections.modelPicker.refreshFailed", { error: errorMessage(error) })),
-                    })
+                    // A typed Own address is always listed live, so Refresh just asks it again.
+                    listAddress !== undefined
+                      ? void modelList.refetch()
+                      : refresh.mutate(connection.id, {
+                          onError: (error) =>
+                            toast.error(t("connections.modelPicker.refreshFailed", { error: errorMessage(error) })),
+                        })
                   }
                   disabled={refresh.isPending || modelList.isFetching}
-                  aria-label={t("connections.modelPicker.refresh")}
-                  title={t("connections.modelPicker.refresh")}
-                  className="mari-chrome-control mari-chrome-control--icon"
+                  label={t("connections.modelPicker.refresh")}
+                  className="mari-chrome-control--icon"
                 >
                   <RefreshCw
                     size="0.875rem"
                     className={cn((refresh.isPending || modelList.isFetching) && "animate-spin")}
                     aria-hidden
                   />
-                </button>
+                </IconButton>
               </div>
             }
             header={
@@ -703,7 +810,7 @@ export function ConnectionModelPicker({
                         data-model-upstream-filter={value ?? "all"}
                         aria-pressed={upstream === value}
                         onClick={() => setUpstream(value)}
-                        className="mari-connection-chip mari-panel-gradient--connections gap-1"
+                        className="mari-connection-chip gap-1"
                       >
                         {value && <BrandMark of={value} className="h-3 w-3" />}
                         {value ? (knownPrefixName(value) ?? value) : t("connections.modelPicker.allUpstreams")}
@@ -711,6 +818,14 @@ export function ConnectionModelPicker({
                     ))}
                   </div>
                 )}
+
+                <FamilyChips
+                  className="px-3 pb-2"
+                  families={families.families}
+                  active={families.active}
+                  total={listedIds.length}
+                  onChange={setFamily}
+                />
 
                 {addMode && options.length > 1 && (
                   <div className="flex shrink-0 items-center gap-1 overflow-x-auto px-3 pb-2">
@@ -723,27 +838,41 @@ export function ConnectionModelPicker({
                             data-model-cost-filter={kind}
                             aria-pressed={costFilter === kind}
                             onClick={() => setCostFilter(costFilter === kind ? null : kind)}
-                            className="mari-connection-chip mari-panel-gradient--connections"
+                            className="mari-connection-chip"
                           >
                             {t(`connections.cost.${kind}`)}
                           </button>
                         ))}
                       </div>
                     )}
-                    <select
-                      data-model-sort
-                      aria-label={t("connections.modelPicker.sort")}
+                    <Select
+                      label={t("connections.modelPicker.sort")}
+                      searchable={false}
                       value={sort}
-                      onChange={(event) => setSort(event.target.value as ModelSort)}
+                      onChange={(next) => setSort(next as ModelSort)}
                       className="ml-auto h-7 shrink-0 rounded-md bg-foreground/5 px-1.5 text-[0.6875rem] text-foreground/70 outline-none focus-visible:ring-1 focus-visible:ring-foreground/25"
-                    >
-                      <option value="list">{t("connections.modelPicker.sortList")}</option>
-                      <option value="price">{t("connections.modelPicker.sortPrice")}</option>
-                      <option value="context">{t("connections.modelPicker.sortContext")}</option>
-                    </select>
+                      options={[
+                        { value: "list", label: t("connections.modelPicker.sortList") },
+                        { value: "price", label: t("connections.modelPicker.sortPrice") },
+                        { value: "context", label: t("connections.modelPicker.sortContext") },
+                      ]}
+                    />
                   </div>
                 )}
 
+                {ownListEmpty && (
+                  <p
+                    role="status"
+                    data-own-address-empty
+                    className="px-3 pb-1 text-[0.6875rem] leading-snug text-foreground/60"
+                  >
+                    {t(
+                      usingFallback
+                        ? "connections.modelPicker.ownAddressEmpty"
+                        : "connections.modelPicker.ownAddressEmptyNoFallback",
+                    )}
+                  </p>
+                )}
                 {modelList.isError && !refresh.isPending && (
                   <div role="status" className="px-3 pb-1 text-[0.6875rem] leading-snug text-foreground/60">
                     <p>{t("connections.modelPicker.loadFailed")}</p>
@@ -811,6 +940,64 @@ export function ConnectionModelPicker({
                   </span>
                 </button>
               </div>
+            )}
+
+            {defaultShown && (
+              <section aria-label={t("connections.loadedModel.name")} data-model-section="default" className="mb-2">
+                <ModelRow
+                  rowProps={{
+                    "data-model-row": true,
+                    "data-model-default": true,
+                    className: cn("rounded-lg", addMode && "-mx-2"),
+                  }}
+                  data-model-option
+                  aria-current={defaultCurrent ? "true" : undefined}
+                  disabled={saving}
+                  onClick={() => void pickDefault()}
+                  className={cn("rounded-lg disabled:cursor-wait", addMode && "max-md:ps-2 max-md:gap-3")}
+                  tile={
+                    <ModelTile account={defaultAccount} row={{ id: "", provider: provider || "custom" }} model="" />
+                  }
+                  title={t("connections.loadedModel.name")}
+                  tooltip={t("connections.loadedModel.hint")}
+                  subtitle={t("connections.loadedModel.subtitle")}
+                  current={defaultCurrent}
+                  end={
+                    addMode &&
+                    !onChoose && (
+                      <button
+                        type="button"
+                        data-model-star
+                        aria-pressed={defaultAdded}
+                        aria-label={t("connections.modelPicker.addToggle", {
+                          model: t("connections.loadedModel.name"),
+                        })}
+                        disabled={saving || defaultAdded}
+                        onClick={() => void pickDefault()}
+                        className={cn(
+                          "flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-lg px-2 text-[0.6875rem] font-medium outline-none transition-colors focus-visible:ring-1 focus-visible:ring-foreground/25",
+                          defaultAdded
+                            ? "text-[var(--mari-connection-ink)]"
+                            : "text-foreground/45 hover:bg-foreground/10 hover:text-foreground/80",
+                        )}
+                      >
+                        {defaultAdded ? <Check size="0.875rem" aria-hidden /> : <Plus size="0.875rem" aria-hidden />}
+                        {defaultAdded && <span>{t("connections.modelPicker.added")}</span>}
+                      </button>
+                    )
+                  }
+                  trailing={
+                    defaultCurrent &&
+                    !(addMode && !onChoose) && (
+                      <Check
+                        size="0.875rem"
+                        className="shrink-0 text-[var(--mari-connection-ink)]"
+                        aria-label={t("connections.modelPicker.current")}
+                      />
+                    )
+                  }
+                />
+              </section>
             )}
 
             {recommendedRows.length > 0 && (

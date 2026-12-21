@@ -1,25 +1,20 @@
 // Issue #7188: on a computer with the Tracker Panel docked beside a Roleplay chat, the Chat Settings button's
 // default spot covered the panel's help button, and a narrow window squeezed the panel to a few pixels.
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
-import { seedUIState } from "./ui-state-fixture.js";
+import { prepareApp, type UIStateSeed } from "./ui-state-fixture.js";
+import { createChat as createApiChat } from "./chat-fixture.js";
 
-const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 // The narrowest docked panel that still fits its close, settings and help buttons (AppShell).
 const MIN_PANEL_WIDTH = 96;
-const PANEL_CONTROLS = ["Close tracker panel", "Open tracker settings", "Show help for Tracker Panel"];
+const PANEL_CONTROLS = ["Close tracker panel", "Display options", "Edit trackers"];
 test.use({ reducedMotion: "reduce" });
 
 async function createChat(request: APIRequestContext, metadata: Record<string, unknown> = {}) {
-  const response = await request.post("/api/chats", {
-    data: { name: "Docked Tracker Panel", mode: "roleplay", characterIds: [] },
+  const chat = await createApiChat(request, {
+    name: "Docked Tracker Panel",
+    mode: "roleplay",
+    metadata: { enableAgents: true, activeAgentIds: ["world-state", "persona-stats", "custom-tracker"], ...metadata },
   });
-  expect(response.ok()).toBeTruthy();
-  const chat = (await response.json()) as { id: string };
-  const patched = await request.patch(`/api/chats/${chat.id}/metadata`, {
-    data: { enableAgents: true, activeAgentIds: ["world-state", "persona-stats", "custom-tracker"], ...metadata },
-  });
-  expect(patched.ok()).toBeTruthy();
   const state = await request.patch(`/api/chats/${chat.id}/game-state`, {
     data: {
       manual: true,
@@ -41,35 +36,21 @@ async function createChat(request: APIRequestContext, metadata: Record<string, u
   return chat;
 }
 
-async function openChat(
-  page: Page,
-  chatId: string,
-  size: { width: number; height: number },
-  ui: Record<string, unknown> = {},
-) {
+async function openChat(page: Page, chatId: string, size: { width: number; height: number }, ui: UIStateSeed = {}) {
   await page.setViewportSize(size);
-  await page.route("**/api/app-settings/ui", (route) => route.fulfill({ json: { value: "" } }));
-  await seedUIState(page, {
-    hasCompletedOnboarding: true,
-    sidebarOpen: false,
-    rightPanelOpen: false,
-    chatHelpSeenModes: ["conversation", "roleplay", "game"],
-    chatSettingsMoveTipDismissed: true,
-    appAccentPulseMode: false,
-    trackerPanelEnabled: true,
-    trackerPanelOpen: true,
-    trackerPanelOpenByChatId: { [chatId]: true },
-    trackerPanelSide: "right",
-    trackerPanelSizeProfile: "standard",
-    ...ui,
-  });
-  await page.addInitScript(
-    ({ chatId, version }) => {
-      localStorage.setItem("marinara-active-chat-id", chatId);
-      localStorage.setItem("marinara:whats-new:seen-version", version);
+  await prepareApp(page, {
+    chatId,
+    ui: {
+      chatSettingsMoveTipDismissed: true,
+      appAccentPulseMode: false,
+      trackerPanelEnabled: true,
+      trackerPanelOpen: true,
+      trackerPanelOpenByChatId: { [chatId]: true },
+      trackerPanelSide: "right",
+      trackerPanelSizeProfile: "standard",
+      ...ui,
     },
-    { chatId, version },
-  );
+  });
   await page.goto("/");
   await expect(page.locator('[data-chat-mode="roleplay"]')).toBeVisible({ timeout: 30_000 });
 }
@@ -115,7 +96,7 @@ async function expectUsableDockedPanel(page: Page) {
       expect(controlBox.x + controlBox.width).toBeLessThanOrEqual(box.x + box.width + 1);
       expect(await pressedButton(control)).toBe(name);
     }
-    expect(await pressedButton(settingsButton(page))).toBe("Chat Settings");
+    expect(await pressedButton(settingsButton(page))).toBe("Chat settings");
   }).toPass({ timeout: 10_000 });
 }
 
@@ -130,7 +111,8 @@ for (const width of [1024, 1280, 1440]) {
 
       // The chats sidebar leaves less room beside the chat; the panel still keeps its minimum.
       await page.locator('[data-tour="sidebar-toggle"]').click();
-      await expect(page.locator('[data-component="ChatSidebarSlot"]')).toBeVisible();
+      // Chats opens in the one sidebar (#9492), docked on the right like the panel.
+      await expect(page.locator('[data-component="SidebarSlot"]')).toBeVisible();
       await expectUsableDockedPanel(page);
       await page.screenshot({ path: info.outputPath(`docked-${width}-sidebar.png`), animations: "disabled" });
     } finally {
@@ -139,7 +121,7 @@ for (const width of [1024, 1280, 1440]) {
   });
 }
 
-test("a Chat Settings button the user placed stays there beside the docked Tracker Panel", async ({
+test("a Chat settings button the user placed stays there beside the docked Tracker Panel", async ({
   page,
   request,
 }, info) => {
@@ -188,7 +170,7 @@ test("the docked Tracker Panel stays beside the chat while switching chats", asy
   }
 });
 
-test("narrowing the window to a phone puts Chat Settings back in its corner", async ({ page, request }, info) => {
+test("narrowing the window to a phone puts Chat settings back in its corner", async ({ page, request }, info) => {
   test.skip(!info.project.name.includes("desktop"), "Starts from the docked computer layout.");
   const chat = await createChat(request);
   try {

@@ -1,14 +1,14 @@
-// ──────────────────────────────────────────────
-// Storage: API Connections
-// ──────────────────────────────────────────────
 import { eq, desc, and, ne } from "../../db/file-query.js";
 import type { DB } from "../../db/connection.js";
 import { apiConnections, chats, connectionAccounts } from "../../db/schema/index.js";
 import { newId, now } from "../../utils/id-generator.js";
 import { encryptApiKey, decryptApiKey } from "../../utils/crypto.js";
+import { maskConnectionHeaderSecrets, sealConnectionHeaderSecrets } from "../../utils/stored-secrets.js";
 import {
   MAX_PINNED_MODELS,
+  connectionAccountFolder,
   connectionBilling,
+  isAccountCatalogAnchor,
   CHAT_MODEL_OVERRIDE_KEY,
   CHAT_RECENT_MODELS_KEY,
   GENERATION_PARAMETER_KEYS,
@@ -27,6 +27,7 @@ import { sweepDanglingConnectionReferences } from "./connection-reference-cleanu
 import { withAllChatMetadataQueues } from "./chats.storage.js";
 import {
   ACCOUNT_MIRRORED_INPUT_KEYS,
+  accountAllowsLoadedModel,
   accountBlocksRows,
   credentialOrigin,
   credentialVendor,
@@ -43,9 +44,13 @@ import {
 } from "./connection-accounts.storage.js";
 import { clearConnectionRateLimit, setConnectionRateLimit } from "../llm/connection-rate-limit-registry.js";
 import { logger } from "../../lib/logger.js";
-import { sidecarModelService } from "../sidecar/sidecar-model.service.js";
+import { localModels } from "../sidecar/local-models.js";
 import { createLocalSidecarGenerationConnection } from "../generation/local-sidecar-generation-connection.js";
-import { LOCAL_SIDECAR_CONNECTION_ID } from "@marinara-engine/shared";
+import {
+  DEFAULT_CONNECTION_MAX_CONTEXT,
+  LOCAL_SIDECAR_CONNECTION_ID,
+  resolveModelAddress,
+} from "@marinara-engine/shared";
 
 type ConnectionDefaultCategory =
   "image_generation" | "video_generation" | "audio_generation" | "audio" | "decision" | "language";
@@ -55,11 +60,48 @@ type ConnectionDefaultCategory =
  * registry in sync. Every provider-building read goes through here, so the registry is refreshed
  * exactly when a connection is about to be used.
  */
-function withDecryptedKey<T extends { id: string; apiKeyEncrypted: string; maxRequestsPerMinute?: number | null }>(
-  row: T,
-): T & { apiKey: string } {
+function withDecryptedKey<
+  T extends {
+    id: string;
+    apiKeyEncrypted: string;
+    maxRequestsPerMinute?: number | null;
+    baseUrl?: string | null;
+    modelBaseUrl?: string | null;
+  },
+>(row: T): T & { apiKey: string } {
   setConnectionRateLimit(row.id, row.maxRequestsPerMinute ?? null);
-  return { ...row, apiKey: decryptApiKey(row.apiKeyEncrypted) };
+  // A Model's own address replaces the Connection's for every request it makes (chat, test, embeddings), but
+  // only on the same server: the key it carries belongs to the Connection's origin.
+  const own = ownModelBaseUrl(row);
+  return {
+    ...row,
+    ...(own ? { baseUrl: own, connectionBaseUrl: row.baseUrl } : {}),
+    apiKey: decryptApiKey(row.apiKeyEncrypted),
+  };
+}
+
+export const MODEL_ADDRESS_ORIGIN_ERROR =
+  "A model's own address must be on the same server as its Connection (same https://host), or only a path such as /proxy/zai, because it uses the Connection's key.";
+
+/** The Model's own address when it is set and on the same origin as the row's address; otherwise null. */
+export function ownModelBaseUrl(row: { baseUrl?: string | null; modelBaseUrl?: string | null }): string | null {
+  // A full address on the same server, or a path ("/proxy/zai") read against the Connection's server.
+  return resolveModelAddress(row.modelBaseUrl, row.baseUrl);
+}
+
+/** The address a row has stored: a request copy with the Model's own address keeps it in `connectionBaseUrl`. */
+function storedRow<T extends { baseUrl?: string | null }>(row: T): T {
+  const stored = (row as { connectionBaseUrl?: string | null }).connectionBaseUrl;
+  return stored === undefined ? row : { ...row, baseUrl: stored };
+}
+
+/** Whether two addresses are on one origin (scheme, host and port). */
+export function sameOriginUrl(a: string, b: string): boolean {
+  try {
+    return new URL(a.trim()).origin === new URL(b.trim()).origin;
+  } catch {
+    return false;
+  }
 }
 
 function definedFields<T extends object>(data: T): Partial<T> {
@@ -86,7 +128,48 @@ function takesMainDefaults(provider: string): boolean {
 
 /** One model in a saved provider list: display and limit fields only, never credentials. */
 export type SavedConnectionModel = { id: string; name: string } & Record<string, unknown>;
-export type SavedConnectionModelList = { fetchedAt: string; models: SavedConnectionModel[] };
+/** What changed between the last two lists that differed: `since` is the older list's time, `at` the newer one's. */
+export type ModelListChanges = { since: string; at: string; added: string[]; removed: string[] };
+export type SavedConnectionModelList = {
+  fetchedAt: string;
+  models: SavedConnectionModel[];
+  changes?: ModelListChanges;
+};
+
+const MAX_LISTED_CHANGES = 200;
+
+/**
+ * A new list with what changed since the previous one (a proxy that added three models and dropped one). A refresh
+ * that changes nothing keeps the last change, so "3 new since Monday" survives the next quiet refresh.
+ */
+export function withModelListChanges(
+  previous: SavedConnectionModelList | null,
+  list: SavedConnectionModelList,
+): SavedConnectionModelList {
+  if (!previous) return list;
+  const before = new Set(previous.models.map((model) => model.id));
+  const after = new Set(list.models.map((model) => model.id));
+  const added = list.models.filter((model) => !before.has(model.id)).map((model) => model.id);
+  const removed = previous.models.filter((model) => !after.has(model.id)).map((model) => model.id);
+  if (!added.length && !removed.length) return previous.changes ? { ...list, changes: previous.changes } : list;
+  return {
+    ...list,
+    changes: {
+      since: previous.fetchedAt,
+      at: list.fetchedAt,
+      added: added.slice(0, MAX_LISTED_CHANGES),
+      removed: removed.slice(0, MAX_LISTED_CHANGES),
+    },
+  };
+}
+
+function toChanges(value: unknown): ModelListChanges | undefined {
+  const parsed = value && typeof value === "object" ? (value as Record<string, unknown>) : null;
+  if (!parsed || typeof parsed.since !== "string" || typeof parsed.at !== "string") return undefined;
+  const ids = (raw: unknown) =>
+    Array.isArray(raw) ? raw.filter((id): id is string => typeof id === "string").slice(0, MAX_LISTED_CHANGES) : [];
+  return { since: parsed.since, at: parsed.at, added: ids(parsed.added), removed: ids(parsed.removed) };
+}
 
 /** The only fields kept from a provider's model entry when its list is saved. */
 const SAVED_MODEL_EXTRA_FIELDS = [
@@ -129,9 +212,11 @@ function toSavedModels(models: readonly unknown[]): SavedConnectionModel[] {
 }
 
 function toSavedModelList(value: unknown): SavedConnectionModelList | null {
-  const parsed = value && typeof value === "object" ? (value as { fetchedAt?: unknown; models?: unknown }) : null;
+  const parsed =
+    value && typeof value === "object" ? (value as { fetchedAt?: unknown; models?: unknown; changes?: unknown }) : null;
   if (typeof parsed?.fetchedAt !== "string" || !Array.isArray(parsed.models)) return null;
-  return { fetchedAt: parsed.fetchedAt, models: toSavedModels(parsed.models) };
+  const changes = toChanges(parsed.changes);
+  return { fetchedAt: parsed.fetchedAt, models: toSavedModels(parsed.models), ...(changes ? { changes } : {}) };
 }
 
 function parseJson(raw: unknown): unknown {
@@ -198,6 +283,24 @@ function takenFromAccount(account: ConnectionAccountRow, provider: string): Part
     treatAsLocalEndpoint: account.treatAsLocalEndpoint,
     profileImportReviewRequired: account.profileImportReviewRequired,
   };
+}
+
+/**
+ * Where a Model joining an account goes (#10799): the account card's folder, after the account's other Models. A new
+ * row otherwise lands with no folder and sort order 0, ahead of the arranged ones, and takes the card out of its folder.
+ */
+function placementIn(
+  account: ConnectionAccountRow,
+  linked: readonly ConnectionRow[],
+): { folderId: string | null; sortOrder?: number } {
+  // The card is placed by the Models it lists, as the panel does: an anchor (never arranged) must not decide.
+  const loadedModel = accountAllowsLoadedModel(account);
+  const folderId = connectionAccountFolder(
+    account,
+    linked.filter((row) => !isAccountCatalogAnchor(row, loadedModel)),
+  );
+  if (!linked.length) return { folderId };
+  return { folderId, sortOrder: Math.max(0, ...linked.map((row) => row.sortOrder ?? 0)) + 1 };
 }
 
 /** The account row has no media source, so a media account's vendor comes from its oldest linked row. */
@@ -276,12 +379,18 @@ async function moveAcrossServices(
     .update(apiConnections)
     .set({
       ...takenFromAccount(account, provider),
+      ...placementIn(
+        account,
+        linked.filter((candidate) => candidate.id !== row.id),
+      ),
       provider,
       baseUrl: account.baseUrl,
+      // Another service's server: the old own address means nothing there.
+      modelBaseUrl: null,
       model,
       // An automatic name (the old id) becomes the new model's name; a typed name stays.
       name: row.name.trim() === row.model ? (entry?.name ?? model) : row.name,
-      ...(context ? { maxContext: context } : {}),
+      ...(context ? { maxContext: context, maxContextSource: "catalog" } : {}),
       ...(maxOutput && row.maxTokensOverride && row.maxTokensOverride > maxOutput
         ? { maxTokensOverride: maxOutput }
         : {}),
@@ -295,7 +404,9 @@ async function moveAcrossServices(
       pinnedModels,
       // Service-only settings: OpenRouter routing, Anthropic flags, the old host's embeddings, media fields.
       openrouterProvider: null,
-      ...(provider === "anthropic" ? {} : { claudeFastMode: "false", anthropicExtendedCacheTtl: "false" }),
+      ...(provider === "anthropic" ? {} : { claudeFastMode: "false" }),
+      // Claude on OpenRouter takes the 1-hour cache too.
+      ...(provider === "anthropic" || provider === "openrouter" ? {} : { anthropicExtendedCacheTtl: "false" }),
       embeddingModel: null,
       embeddingBaseUrl: null,
       comfyuiWorkflow: null,
@@ -404,9 +515,17 @@ async function retargetChatPicks(
   return counts;
 }
 
+/**
+ * Whether a new Model of this service starts with prompt caching on. OpenRouter's routes to Claude, Gemini and Qwen
+ * cache only what a request marks, and its other models cache on their own either way.
+ */
+function cachesByDefault(provider: unknown): boolean {
+  return provider === "openrouter";
+}
+
 /** API responses never carry the saved model list; `/connections/:id/models` serves it. */
 /**
- * Whether a saved Model has settings of its own (decision 30): a name, tuning or limits the user set. Such a Model
+ * Whether a saved Model has settings of its own: a name, tuning or limits the user set. Such a Model
  * stays in "Your models" without its star; a Model with only catalog values goes when its star is removed.
  */
 export function hasOwnModelSettings(
@@ -416,14 +535,22 @@ export function hasOwnModelSettings(
   const model = typeof row.model === "string" ? row.model : "";
   const entry = catalog?.models.find((saved) => saved.id === model);
   const name = typeof row.name === "string" ? row.name.trim() : "";
-  if (name && name !== model && name !== entry?.name) return true;
+  // A Default model (a chat Model with no model id) always needs a name of its own, so its name is no setting.
+  const needsName = !model && isChatProvider(row.provider);
+  if (name && !needsName && name !== model && name !== entry?.name) return true;
   const set = (value: unknown) => value !== null && value !== undefined && value !== "";
   const on = (value: unknown) => value === true || value === "true";
   const params = typeof row.defaultParameters === "string" ? row.defaultParameters.trim() : row.defaultParameters;
   if (set(params) && params !== "{}" && params !== "null") return true;
   if ([row.promptPresetId, row.openrouterProvider, row.maxStateTokens, row.maxRequestsPerMinute].some(set)) return true;
   if ([row.imagePath, row.icon, row.embeddingModel, row.embeddingConnectionId].some(set)) return true;
-  if (on(row.enableCaching) || on(row.claudeFastMode)) return true;
+  // Caching is a setting of the Model's own only where it differs from its service's default.
+  if (set(row.enableCaching) && on(row.enableCaching) !== cachesByDefault(row.provider)) return true;
+  // The cache lifetime and depth count where caching applies to the Model, and only away from their defaults.
+  const cachingApplies = on(row.enableCaching) && (row.provider === "anthropic" || row.provider === "openrouter");
+  if ((cachingApplies || row.provider === "claude_subscription") && on(row.anthropicExtendedCacheTtl)) return true;
+  if (cachingApplies && typeof row.cachingAtDepth === "number" && row.cachingAtDepth !== 5) return true;
+  if (on(row.claudeFastMode)) return true;
   if (typeof row.maxParallelJobs === "number" && row.maxParallelJobs !== 1) return true;
   // Limits count only where the catalog tells what the model's own limit is.
   if (typeof entry?.context === "number" && row.maxContext !== entry.context) return true;
@@ -440,7 +567,27 @@ export function withoutSavedModels<T extends Record<string, unknown>>(row: T): O
 
 /** A connection row set as Main replaces the built-in model as Main. */
 function clearSidecarAsMain() {
-  if (sidecarModelService.getConfig().useAsMainDefault) sidecarModelService.updateConfig({ useAsMainDefault: false });
+  if (localModels.chat.getConfig().useAsMainDefault) localModels.chat.updateConfig({ useAsMainDefault: false });
+}
+
+/**
+ * What the Connection's own catalog says about a decision Model's model (#9310): whether it is a decision model
+ * (NanoGPT lists those with the `decisions` output) and its context, which caps the chat sent to it.
+ */
+function decisionCatalogFacts(
+  account: { provider: string; modelCatalogs?: unknown },
+  model: string | null | undefined,
+): { decisionModel?: true; context?: number } {
+  const id = model?.trim();
+  if (!id) return {};
+  const entry = readAccountCatalogs(account)[account.provider]?.models.find((candidate) => candidate.id === id);
+  if (!entry) return {};
+  const outputs = Array.isArray(entry.outputModalities) ? entry.outputModalities : [];
+  const context = typeof entry.context === "number" && Number.isFinite(entry.context) ? entry.context : undefined;
+  return {
+    ...(outputs.some((output) => String(output).toLowerCase() === "decisions") ? { decisionModel: true as const } : {}),
+    ...(context ? { context } : {}),
+  };
 }
 
 export function createConnectionsStorage(db: DB) {
@@ -461,7 +608,15 @@ export function createConnectionsStorage(db: DB) {
     // A decision Model speaks the protocol of its Connection's vendor (resolveDecisionConnection).
     if (row.provider !== "decision" || !row.accountId) return keyed;
     const account = await getConnectionAccount(db, row.accountId);
-    return { ...keyed, account: account ? { provider: account.provider, baseUrl: account.baseUrl } : null };
+    if (!account) return { ...keyed, account: null };
+    return {
+      ...keyed,
+      account: {
+        provider: account.provider,
+        baseUrl: account.baseUrl,
+        ...decisionCatalogFacts(account, (row as { model?: string | null }).model),
+      },
+    };
   };
 
   return {
@@ -480,6 +635,7 @@ export function createConnectionsStorage(db: DB) {
         billing: connectionBilling(r),
         apiKeyEncrypted: r.apiKeyEncrypted ? "••••••••" : "",
         managementTokenEncrypted: r.managementTokenEncrypted ? "••••••••" : "",
+        defaultParameters: maskConnectionHeaderSecrets(r.defaultParameters),
       }));
     },
 
@@ -530,7 +686,7 @@ export function createConnectionsStorage(db: DB) {
 
     async getDefault() {
       // The built-in model is not a row: when it is Main, every Main fallback resolves to it.
-      if (sidecarModelService.getConfig().useAsMainDefault && sidecarModelService.getConfiguredModelRef() !== null) {
+      if (localModels.chat.getConfig().useAsMainDefault && localModels.chat.getConfiguredModelRef() !== null) {
         return createLocalSidecarGenerationConnection() as never;
       }
       const rows = await db
@@ -555,6 +711,11 @@ export function createConnectionsStorage(db: DB) {
 
     /** Get the connection marked as default for agents (with decrypted key). */
     async getDefaultForAgents() {
+      // The built-in model has no row to flag: while it is the agents default and has a model, it answers as one,
+      // exactly as `getDefault()` does for Main and as agent runs resolve it (#5539). A stale row flag loses.
+      if (localModels.chat.getConfig().useAsAgentsDefault && localModels.chat.getConfiguredModelRef() !== null) {
+        return createLocalSidecarGenerationConnection() as never;
+      }
       const rows = await db
         .select()
         .from(apiConnections)
@@ -770,19 +931,22 @@ export function createConnectionsStorage(db: DB) {
         savedModels: null as string | null,
         imagePath: input.imagePath ?? null,
         icon: input.icon ?? null,
-        maxContext: input.maxContext ?? 128000,
+        maxContext: input.maxContext ?? DEFAULT_CONNECTION_MAX_CONTEXT,
+        maxContextSource: input.maxContext === undefined ? "" : (input.maxContextSource ?? ""),
         isDefault: String(takesMainDefaults(input.provider) && (input.isDefault ?? false)),
         fallbackForMain: String(providerCategory === "language" && (input.fallbackForMain ?? false)),
         useForRandom: String(takesMainDefaults(input.provider) && (input.useForRandom ?? false)),
+        randomWeight: input.randomWeight ?? 1,
         defaultForAgents: String(input.defaultForAgents ?? false),
         fallbackForAgents: String(takesChatDefaults(input.provider) && (input.fallbackForAgents ?? false)),
-        enableCaching: String(input.enableCaching ?? false),
+        enableCaching: String(input.enableCaching ?? cachesByDefault(input.provider)),
         anthropicExtendedCacheTtl: String(input.anthropicExtendedCacheTtl ?? false),
         cachingAtDepth: input.cachingAtDepth ?? 5,
         maxParallelJobs: input.maxParallelJobs ?? 1,
         maxRequestsPerMinute: input.maxRequestsPerMinute ?? null,
         embeddingModel: input.embeddingModel ?? "",
         embeddingBaseUrl: input.embeddingBaseUrl ?? "",
+        modelBaseUrl: input.modelBaseUrl ?? "",
         embeddingConnectionId: input.embeddingConnectionId ?? null,
         openrouterProvider: input.openrouterProvider ?? null,
         imageGenerationSource: input.imageGenerationSource ?? null,
@@ -803,6 +967,7 @@ export function createConnectionsStorage(db: DB) {
         maxStateTokens: input.maxStateTokens ?? null,
         decisionTimeoutMs: input.decisionTimeoutMs ?? null,
         imageInput: input.imageInput ?? null,
+        imageTransparency: input.imageTransparency ?? null,
         audioVoice: input.audioVoice ?? null,
         audioTimeoutMs: input.audioTimeoutMs ?? null,
         audioSoundEffects: String(input.audioSoundEffects ?? false),
@@ -815,6 +980,8 @@ export function createConnectionsStorage(db: DB) {
         claudeFastMode: String(input.claudeFastMode ?? false),
         treatAsLocalEndpoint: String(input.treatAsLocalEndpoint ?? false),
         accountId: null as string | null,
+        folderId: null as string | null,
+        sortOrder: 0,
         createdAt: timestamp,
         updatedAt: timestamp,
       };
@@ -834,7 +1001,14 @@ export function createConnectionsStorage(db: DB) {
         values.profileImportReviewRequired = account.profileImportReviewRequired;
         if (sameType) values.baseUrl = account.baseUrl;
         // Models of one provider under an account share the pins; the catalog lives on the account.
-        const peer = (await db.select().from(apiConnections).where(eq(apiConnections.accountId, account.id)))
+        const linked = (await db
+          .select()
+          .from(apiConnections)
+          .where(eq(apiConnections.accountId, account.id))) as ConnectionRow[];
+        const placed = placementIn(account, linked);
+        values.folderId = placed.folderId;
+        values.sortOrder = placed.sortOrder ?? 0;
+        const peer = linked
           .filter((row) => row.provider === input.provider)
           .sort((a, b) => (b.updatedAt ?? "").localeCompare(a.updatedAt ?? ""))[0];
         // The schema defaults the pins to [], so an empty list also takes the shared one.
@@ -907,7 +1081,8 @@ export function createConnectionsStorage(db: DB) {
     },
 
     /** Commit background metadata only while the captured connection is still current. */
-    async updateContextIfUnchanged(expected: typeof apiConnections.$inferSelect, maxContext: number): Promise<boolean> {
+    async updateContextIfUnchanged(captured: typeof apiConnections.$inferSelect, maxContext: number): Promise<boolean> {
+      const expected = storedRow(captured);
       return db.transaction(async (tx) => {
         const [current] = await tx.select().from(apiConnections).where(eq(apiConnections.id, expected.id));
         // Compare stored scalar fields too: two settings saves can share the same millisecond timestamp.
@@ -916,7 +1091,10 @@ export function createConnectionsStorage(db: DB) {
           Object.entries(current).some(([key, value]) => value !== expected[key as keyof typeof expected])
         )
           return false;
-        await tx.update(apiConnections).set({ maxContext, updatedAt: now() }).where(eq(apiConnections.id, expected.id));
+        await tx
+          .update(apiConnections)
+          .set({ maxContext, maxContextSource: "server", updatedAt: now() })
+          .where(eq(apiConnections.id, expected.id));
         return true;
       });
     },
@@ -941,6 +1119,13 @@ export function createConnectionsStorage(db: DB) {
       if (account) {
         for (const key of ACCOUNT_MIRRORED_INPUT_KEYS) delete data[key];
         if (existing.provider === account.provider && !keepsKeyOnMove && !audioServiceChanged) delete data.baseUrl;
+      }
+      // A Model's own address carries the Connection's key, so it is judged against the address the row will
+      // store: one on another server is refused, and one that an address move left behind is cleared.
+      const nextOwnAddress = (data.modelBaseUrl ?? existing.modelBaseUrl ?? "").trim();
+      if (nextOwnAddress && !resolveModelAddress(nextOwnAddress, data.baseUrl ?? existing.baseUrl ?? "")) {
+        if (data.modelBaseUrl?.trim()) throw Object.assign(new Error(MODEL_ADDRESS_ORIGIN_ERROR), { statusCode: 400 });
+        data.modelBaseUrl = "";
       }
 
       const effectiveProvider = data.provider ?? existing.provider;
@@ -1033,6 +1218,10 @@ export function createConnectionsStorage(db: DB) {
         if (data.imagePath === undefined) updateFields.imagePath = null;
       }
       if (data.maxContext !== undefined) updateFields.maxContext = data.maxContext;
+      // A changed context size with no source given is one the user set, which the app-open refresh never replaces.
+      if (data.maxContextSource !== undefined) updateFields.maxContextSource = data.maxContextSource;
+      else if (data.maxContext !== undefined && data.maxContext !== existing.maxContext)
+        updateFields.maxContextSource = "user";
       if (data.isDefault !== undefined) {
         updateFields.isDefault = String(data.isDefault);
       }
@@ -1044,6 +1233,9 @@ export function createConnectionsStorage(db: DB) {
       }
       if (data.useForRandom !== undefined) {
         updateFields.useForRandom = String(data.useForRandom);
+      }
+      if (data.randomWeight !== undefined) {
+        updateFields.randomWeight = data.randomWeight;
       }
       if (data.defaultForAgents !== undefined) {
         updateFields.defaultForAgents = String(data.defaultForAgents);
@@ -1063,6 +1255,7 @@ export function createConnectionsStorage(db: DB) {
       if (data.embeddingModel !== undefined) {
         updateFields.embeddingModel = data.embeddingModel;
       }
+      if (data.modelBaseUrl !== undefined) updateFields.modelBaseUrl = data.modelBaseUrl.trim();
       if (data.embeddingBaseUrl !== undefined) {
         updateFields.embeddingBaseUrl = data.embeddingBaseUrl;
       }
@@ -1103,6 +1296,7 @@ export function createConnectionsStorage(db: DB) {
         updateFields.audioSource = data.audioSource;
       }
       if (data.imageInput !== undefined) updateFields.imageInput = data.imageInput;
+      if (data.imageTransparency !== undefined) updateFields.imageTransparency = data.imageTransparency;
       if (data.audioGenerationSource !== undefined) updateFields.audioGenerationSource = data.audioGenerationSource;
       if (data.audioGenerationCallbackUrl !== undefined)
         updateFields.audioGenerationCallbackUrl = data.audioGenerationCallbackUrl;
@@ -1256,9 +1450,11 @@ export function createConnectionsStorage(db: DB) {
         imagePath: source.imagePath,
         icon: source.icon,
         maxContext: source.maxContext,
+        maxContextSource: source.maxContextSource,
         isDefault: "false",
         fallbackForMain: "false",
         useForRandom: "false",
+        randomWeight: source.randomWeight,
         defaultForAgents: "false",
         fallbackForAgents: "false",
         enableCaching: source.enableCaching,
@@ -1269,6 +1465,7 @@ export function createConnectionsStorage(db: DB) {
         defaultParameters: source.defaultParameters,
         openrouterProvider: source.openrouterProvider,
         embeddingBaseUrl: source.embeddingBaseUrl,
+        modelBaseUrl: source.modelBaseUrl,
         imageGenerationSource: source.imageGenerationSource,
         comfyuiWorkflow: source.comfyuiWorkflow,
         imageService: source.imageService,
@@ -1284,6 +1481,7 @@ export function createConnectionsStorage(db: DB) {
         maxStateTokens: source.maxStateTokens,
         decisionTimeoutMs: source.decisionTimeoutMs,
         imageInput: source.imageInput,
+        imageTransparency: source.imageTransparency,
         audioVoice: source.audioVoice,
         audioTimeoutMs: source.audioTimeoutMs,
         audioSoundEffects: source.audioSoundEffects,
@@ -1304,6 +1502,9 @@ export function createConnectionsStorage(db: DB) {
         showUsageWeekly: source.showUsageWeekly,
         claudeFastMode: source.claudeFastMode,
         treatAsLocalEndpoint: source.treatAsLocalEndpoint,
+        // The copy stays in the source's folder and place, so it never takes its account card out of a folder.
+        folderId: source.folderId,
+        sortOrder: source.sortOrder,
         createdAt: timestamp,
         updatedAt: timestamp,
       });
@@ -1327,7 +1528,7 @@ export function createConnectionsStorage(db: DB) {
       return Promise.all(available.map((r: any) => withKey(r)));
     },
 
-    /** `keepChatPicks`: chats that use this Model keep it as a catalog pick on a sibling Model (unstar, decision 30). */
+    /** `keepChatPicks`: chats that use this Model keep it as a catalog pick on a sibling Model (unstar). */
     async remove(id: string, keepChatPicks = false) {
       // The sweep rewrites chat metadata, so no metadata patch may write a merge read before it.
       const cleanup = await withAllChatMetadataQueues(db, async (tx) => {
@@ -1355,7 +1556,13 @@ export function createConnectionsStorage(db: DB) {
                   : {}),
               }
             : null;
-        return sweepDanglingConnectionReferences(tx, id, carrier?.id ?? null, keptPick);
+        return sweepDanglingConnectionReferences(
+          tx,
+          id,
+          carrier?.id ?? null,
+          keptPick,
+          (row?.name ?? "").trim() || (row?.model ?? "").trim() || null,
+        );
       });
       // Clear the throttle registry only after the delete commits.
       clearConnectionRateLimit(id);
@@ -1376,14 +1583,18 @@ export function createConnectionsStorage(db: DB) {
      * fetched. It is a cache, so `updatedAt` stays as it is.
      */
     async saveModelListIfUnchanged(
-      expected: typeof apiConnections.$inferSelect,
+      captured: typeof apiConnections.$inferSelect,
       models: readonly unknown[],
     ): Promise<SavedConnectionModelList | null> {
+      const expected = storedRow(captured);
+      // A Model with its own address lists that address's models: they are not the Connection's catalog.
+      if (ownModelBaseUrl(expected)) return { fetchedAt: now(), models: toSavedModels(models) };
       return db.transaction(async (tx) => {
         const [current] = await tx.select().from(apiConnections).where(eq(apiConnections.id, expected.id));
         if (!current || MODEL_LIST_SOURCE_FIELDS.some((field) => current[field] !== expected[field])) return null;
-        const list: SavedConnectionModelList = { fetchedAt: now(), models: toSavedModels(models) };
         const account = current.accountId ? await getConnectionAccount(tx, current.accountId) : null;
+        const previous = (account && readAccountCatalogs(account)[current.provider]) || readSavedModelList(current);
+        const list = withModelListChanges(previous, { fetchedAt: now(), models: toSavedModels(models) });
         if (!account) {
           await tx
             .update(apiConnections)
@@ -1419,7 +1630,10 @@ export function createConnectionsStorage(db: DB) {
         ) {
           return null;
         }
-        const list: SavedConnectionModelList = { fetchedAt: now(), models: toSavedModels(models) };
+        const list = withModelListChanges(readAccountCatalogs(current)[current.provider] ?? null, {
+          fetchedAt: now(),
+          models: toSavedModels(models),
+        });
         await tx
           .update(connectionAccounts)
           .set({ modelCatalogs: withAccountCatalog(current, current.provider, list) })
@@ -1473,7 +1687,7 @@ export function createConnectionsStorage(db: DB) {
     },
 
     /**
-     * "Move to connection…" (decision 28): the Model joins another Connection of the same service and endpoint and
+     * "Move to connection…": the Model joins another Connection of the same service and endpoint and
      * takes that Connection's key, usage settings, review state and catalog. Its id stays, so chats, per-chat picks
      * and agents that point at it keep working. A Model under import review, one that borrows another row's key
      * or one that sends its key to a second host cannot move: that would hand a key across the review boundary.
@@ -1537,7 +1751,13 @@ export function createConnectionsStorage(db: DB) {
           .update(apiConnections)
           .set({
             ...takenFromAccount(account, row.provider),
+            ...placementIn(
+              account,
+              linked.filter((candidate) => candidate.id !== row.id),
+            ),
             ...(row.provider === account.provider ? { baseUrl: account.baseUrl } : {}),
+            // The own address was a path on the old Connection's server.
+            modelBaseUrl: null,
             // The new Connection's catalog and favorites apply.
             savedModels: null,
             ...(peer ? { pinnedModels: peer.pinnedModels } : {}),
@@ -1555,7 +1775,11 @@ export function createConnectionsStorage(db: DB) {
     async updateDefaultParameters(id: string, params: Record<string, unknown> | null) {
       await db
         .update(apiConnections)
-        .set({ defaultParameters: params ? JSON.stringify(params) : null, updatedAt: now() })
+        // Custom header values often carry credentials, so they are stored encrypted like the API key.
+        .set({
+          defaultParameters: params ? JSON.stringify(sealConnectionHeaderSecrets(params)) : null,
+          updatedAt: now(),
+        })
         .where(eq(apiConnections.id, id));
     },
   };

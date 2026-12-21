@@ -11,8 +11,8 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { seedUIState } from "./ui-state-fixture.js";
+import { chooseOption } from "./select-field.js";
 
-const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 const record = (value: any): any => (typeof value === "string" ? JSON.parse(value) : (value ?? {}));
 async function fixture(request: APIRequestContext) {
   const resources: string[] = [];
@@ -31,21 +31,7 @@ async function fixture(request: APIRequestContext) {
 }
 async function openChat(page: Page, chatId: string) {
   page.setDefaultTimeout(10_000);
-  await page.route("**/api/app-settings/ui", (route) => route.fulfill({ json: { value: "" } }));
-  await seedUIState(page, {
-    hasCompletedOnboarding: true,
-    sidebarOpen: false,
-    rightPanelOpen: false,
-    theme: "dark",
-    chatHelpSeenModes: ["roleplay", "conversation", "game"],
-  });
-  await page.addInitScript(
-    ({ chatId, version }) => {
-      localStorage.setItem("marinara-active-chat-id", chatId);
-      localStorage.setItem("marinara:whats-new:seen-version", version);
-    },
-    { chatId, version },
-  );
+  await prepareApp(page, { chatId, ui: { theme: "dark" } });
   await page.goto("/");
 }
 async function settings(page: Page) {
@@ -55,7 +41,7 @@ async function settings(page: Page) {
   });
 }
 
-test("effective parameter sources and preset edits survive saved chat overrides", async ({
+test("effective parameter sources and preset edits survive saved chat overrides @desktop-only", async ({
   page,
   request,
 }, testInfo) => {
@@ -106,11 +92,11 @@ test("effective parameter sources and preset edits survive saved chat overrides"
     await advanced.getByText("Advanced Parameters", { exact: true }).click();
     const temperature = advanced.getByRole("textbox", { name: "Temperature", exact: true });
     await expect(temperature).toBeDisabled();
-    await expect(advanced.getByRole("button", { name: "Save as Connection Default", exact: true })).toBeDisabled();
+    await expect(advanced.getByRole("button", { name: "Save as connection default", exact: true })).toBeDisabled();
     const temporaryDefault = await temperature.inputValue();
     expect(temporaryDefault).not.toBe("0.4");
     releasePreview();
-    await expect(advanced.getByText("Effective: 16384 · this chat", { exact: true })).toBeVisible();
+    await expect(advanced.getByText("In use: 16384 · this chat", { exact: true })).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("parameter-sources.png"), fullPage: true });
     await expect(temperature).toBeEnabled();
     await expect(temperature).toHaveValue("0.4");
@@ -124,9 +110,10 @@ test("effective parameter sources and preset edits survive saved chat overrides"
       .toBe(Number(temporaryDefault));
     await advanced.getByRole("textbox", { name: "Max Output Tokens", exact: true }).fill("12288");
     await advanced.getByRole("textbox", { name: "Max Output Tokens", exact: true }).blur();
-    await expect(advanced.getByText("Effective: 12288 · this chat", { exact: true })).toBeVisible();
+    await expect(advanced.getByText("In use: 12288 · this chat", { exact: true })).toBeVisible();
+    // An active scene no longer forces its own 8192 (#10832): it keeps the chat's value like any Roleplay chat.
     await patch({ sceneStatus: "active" });
-    expect((await preview()).maxTokens).toMatchObject({ value: 8192, source: "scene" });
+    expect((await preview()).maxTokens).toMatchObject({ value: 12288, source: "chat" });
     await patch({ sceneStatus: "inactive" });
     await request.patch(`/api/connections/${connection.id}`, { data: { maxTokensOverride: 16 } });
     expect((await preview()).maxTokens).toMatchObject({ value: 16, source: "outputCap" });
@@ -156,15 +143,15 @@ test("effective parameter sources and preset edits survive saved chat overrides"
       useUIStore.getState().openConnectionDetail(id);
       useUIStore.getState().setTheme("light");
     }, connection.id);
-    await expect(page.getByText("Effective: 6144 · from connection", { exact: true })).toBeVisible();
-    await page.getByText("Effective: 6144 · from connection", { exact: true }).scrollIntoViewIfNeeded();
+    await expect(page.getByText("In use: 6144 · from connection", { exact: true })).toBeVisible();
+    await page.getByText("In use: 6144 · from connection", { exact: true }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: testInfo.outputPath("connection-parameters-light.png"), fullPage: true });
   } finally {
     await f.cleanup();
   }
 });
 
-test("single random choices can be overridden and greetings resolve choices without losing names", async ({
+test("single random choices can be overridden and greetings resolve choices without losing names @desktop-only", async ({
   page,
   request,
 }, testInfo) => {
@@ -207,32 +194,32 @@ test("single random choices can be overridden and greetings resolve choices with
     ).toBeTruthy();
     await openChat(page, chat.id);
     await settings(page);
-    await page.locator(".mari-chat-settings-drawer").getByText("Prompt Preset", { exact: true }).click();
-    const editVariables = page.getByRole("button", { name: "Edit preset variables", exact: true });
-    await editVariables.click();
-    // Chat Settings is a dialog too (#7036), so pick the preset-variables one.
-    const modal = page.getByRole("dialog").filter({ hasText: "Choose the genre" });
-    await expect(modal.getByText("Choose the genre", { exact: true })).toBeVisible();
-    const initiallySelected = modal.getByRole("button", { pressed: true });
-    await expect(initiallySelected).toHaveCount(1);
-    const initialChoice = await initiallySelected.innerText();
-    await modal.getByRole("button", { name: /Confirm/ }).click();
-    const firstSaved = record((await (await request.get(`/api/chats/${chat.id}`)).json()).metadata).presetChoices.genre;
-    expect(initialChoice).toContain(firstSaved);
-    await editVariables.click();
-    await expect(modal.getByRole("button", { pressed: true })).toContainText(firstSaved);
-
-    await modal.getByRole("button", { name: /^Adventure\b/ }).click();
-    await modal.getByRole("button", { name: /Confirm/ }).click();
+    // The story choices are answered under the preset, and each pick saves at once.
+    const drawer = page.locator(".mari-chat-settings-drawer");
+    const storyChoices = drawer.locator("[data-prompt-preset-story-choices]");
+    const presetHeading = drawer.getByText("Prompt Preset", { exact: true });
+    await expect(presetHeading).toBeVisible();
+    // A computer shows the section open already (a click would fold it); a phone opens it as its page.
+    if (!(await storyChoices.isVisible())) await presetHeading.click();
+    const disclosure = storyChoices.getByRole("button", { name: "Story choices", exact: true });
+    if ((await disclosure.getAttribute("aria-expanded")) !== "true") await disclosure.click();
+    // On a phone Chat settings is itself a sheet (a dialog) holding the answers; no other window asks.
+    await expect(
+      page
+        .getByRole("dialog")
+        .filter({ hasText: "Choose the genre" })
+        .filter({ hasNot: page.locator("[data-prompt-preset-story-choices]") }),
+    ).toHaveCount(0);
+    // The app's dropdown (a combobox whose name also carries the picked answer).
+    const genre = storyChoices.getByRole("combobox", { name: /^Choose the genre(?::|$)/u });
+    await expect(genre).toBeVisible();
+    await chooseOption(page, genre, "Adventure");
     await expect(page.getByText("Aster invites Mari into an adventure.", { exact: false }).first()).toBeVisible();
     const saved = record((await (await request.get(`/api/chats/${chat.id}`)).json()).metadata).presetChoices;
     expect(saved.genre).toBe("an adventure");
     const messages = await (await request.get(`/api/chats/${chat.id}/messages`)).json();
     expect(messages.at(-1).content).toBe("{{char}} invites {{user}} into {{genre}}.");
-    await editVariables.click();
-    await expect(modal.getByRole("button", { name: /^Adventure\b/ })).toBeVisible();
-    await modal.getByRole("button", { name: /^Mystery\b/ }).click();
-    await modal.getByRole("button", { name: /Confirm/ }).click();
+    await chooseOption(page, genre, "Mystery");
     await expect(page.getByText("Aster invites Mari into a mystery.", { exact: false }).first()).toBeVisible();
     await page.getByRole("button", { name: "Close chat settings", exact: true }).click();
     await page.screenshot({ path: testInfo.outputPath("greeting-variables.png"), fullPage: true });
@@ -276,6 +263,7 @@ test("single random choices can be overridden and greetings resolve choices with
       },
       { chatId: chat.id, presetId: preset.id },
     );
+    const modal = page.getByRole("dialog").filter({ hasText: "Choose the genre" });
     await modal.getByRole("button", { name: /^Adventure\b/ }).click();
     await page.evaluate(
       (id) => window.dispatchEvent(new CustomEvent("sweep-choice-chat", { detail: id })),

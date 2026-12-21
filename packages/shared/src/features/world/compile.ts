@@ -1,12 +1,10 @@
-// ──────────────────────────────────────────────
-// The world compile (worldgen W1): a pure function of the seed, the setting kit and the brief. It lays
+// The world compile: a pure function of the seed, the setting kit and the brief. It lays
 // out the ground, the tree of places down to the settlements, each settlement's size, prosperity and
 // tags, and the links between them with their travel times. The same inputs give the same world, byte
 // for byte, on the server and in the browser. Every part draws from its own stream, keyed by a field
 // path (`seed|places|<layer>`), so changing one part of the generator never reshuffles another; a
 // change to what any stream draws is a new generator version, because a world pins the version it was
 // made with.
-// ──────────────────────────────────────────────
 import { mulberry32 } from "../tactical-combat/rng.js";
 import type { WorldBrief, WorldBriefPlace, WorldEarth } from "../../schemas/world-brief.schema.js";
 import { worldBriefDeepestLayer } from "../../schemas/world-brief.schema.js";
@@ -77,7 +75,7 @@ export interface WorldPlace {
   lore?: string[];
   /** True for a place the brief named; false for one the compile drew. */
   named: boolean;
-  /** The names it went by before a hand edit renamed it, still read as it (worldgen W9c). */
+  /** The names it went by before a hand edit renamed it, still read as it. */
   aliases?: string[];
   /** A place added by hand, in the world's edit layer, rather than compiled. */
   byHand?: true;
@@ -124,7 +122,7 @@ export interface WorldCompileInput {
   generatorVersion?: number;
 }
 
-// ── Field-path streams ──
+// Field-path streams
 
 function fnv1a(text: string): number {
   let hash = 0x811c9dc5;
@@ -143,7 +141,7 @@ export function worldStream(seed: number, ...path: Array<string | number>): () =
 const pick = <T>(items: readonly T[], random: () => number): T => items[Math.floor(random() * items.length)]!;
 const between = (low: number, high: number, random: () => number) => low + Math.floor(random() * (high - low + 1));
 
-// ── Scale ──
+// Scale
 
 /** Each scale's map, in cells across and down. */
 export const WORLD_GROUND_SIZE = {
@@ -173,7 +171,7 @@ export const WORLD_DAYS_PER_CELL = {
   sector: 2,
 } as const;
 
-// ── The ground ──
+// The ground
 
 function valueNoise(seed: number, label: string, width: number, height: number): Float64Array {
   const out = new Float64Array(width * height);
@@ -1531,7 +1529,7 @@ export function compileWorld({
     for (let cell = 0; cell < site.length; cell++) site[cell] = site[cell]! + pull[cell]!;
   }
 
-  // ── Where everything is: nested patches of ground, and settlements on open ground ──
+  // Where everything is: nested patches of ground, and settlements on open ground
   const allCells = Array.from({ length: width * height }, (_, index) => index);
   for (let depth = 0; depth <= (earthGround ? -1 : settlementsDepth); depth++) {
     const random = worldStream(seed, "positions", depth);
@@ -1567,7 +1565,7 @@ export function compileWorld({
     }
   }
 
-  // ── Who lives where: one culture per top place, mostly kept by the layers inside it ──
+  // Who lives where: one culture per top place, mostly kept by the layers inside it
   const cultures = kit.cultures.map((culture) => culture.id);
   for (let depth = 0; depth <= Math.min(settlementsDepth + 1, kit.layers.length - 1); depth++) {
     const random = worldStream(seed, "cultures", depth);
@@ -1580,7 +1578,7 @@ export function compileWorld({
     });
   }
 
-  // ── Settlements: size on the kit's ladder (few big, many small), prosperity, tags ──
+  // Settlements: size on the kit's ladder (few big, many small), prosperity, tags
   const settlements = atDepth(settlementsDepth);
   const ladder = kit.sizes.length;
   if (!siteAware) sizeSettlements();
@@ -1663,7 +1661,7 @@ export function compileWorld({
     }
   }
 
-  // ── Inside the one town: the layer below the settlements, for a world of one site or town ──
+  // Inside the one town: the layer below the settlements, for a world of one site or town
   if (deepest > settlementsDepth) {
     const main = settlements.reduce(
       (best, entry) => ((entry.draft.size ?? 0) > (best.draft.size ?? 0) ? entry : best),
@@ -1699,7 +1697,7 @@ export function compileWorld({
     }
   }
 
-  // ── Names: the brief's own, then each culture's pool, then the layer's word and a number ──
+  // Names: the brief's own, then each culture's pool, then the layer's word and a number
   {
     const used = new Set([
       ...briefPlaces.map((place) => nameKey(place.name)),
@@ -1910,7 +1908,7 @@ export function compileWorld({
   };
 }
 
-// ── Sites (generator 2): caves, ruins and crypts a few steps out of the settlements ──
+// Sites (generator 2): caves, ruins and crypts a few steps out of the settlements
 
 /** The word a site of each kind is named with, by the setting's art family. */
 const SITE_WORDS: Record<string, Record<"cave" | "ruins" | "dungeon", string>> = {
@@ -1998,7 +1996,7 @@ function compileSites(
   return sites;
 }
 
-// ── Links: a connected web over the settlements, each trip by the way that fits the ground ──
+// Links: a connected web over the settlements, each trip by the way that fits the ground
 
 /** The ways between settlements: a connected web over them, each trip by the way that fits the ground.
  *  Exported for the edit layer, which lays them again when places move or the ground is painted. */

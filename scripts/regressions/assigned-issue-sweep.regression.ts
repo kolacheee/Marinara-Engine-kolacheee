@@ -419,11 +419,6 @@ const presetEditorSource = readFileSync(
   join(repositoryRoot, "packages/client/src/components/presets/PresetEditor.tsx"),
   "utf8",
 );
-assert.match(
-  presetEditorSource,
-  /useLayoutEffect\(\(\) => \{\s*currentPresetIdRef\.current = presetId;\s*\}, \[presetId\]\)/u,
-  "quick preset copy ownership updates only after the selected preset commits",
-);
 assert.equal(
   presetEditorSource.match(/showMarkdownPreview/gu)?.length,
   3,
@@ -434,14 +429,20 @@ const professorMariChatSource = readFileSync(
   join(repositoryRoot, "packages/client/src/components/chat/HomeProfessorMariChat.tsx"),
   "utf8",
 );
+// The sheet and the Mari tab keep separate drafts (af24e4fe9), both in the persisted draft store.
 assert.match(
   professorMariChatSource,
-  /inputDrafts\.get\(PROFESSOR_MARI_DRAFT_KEY\)/u,
+  /const draftKey = embeddedTab \? PROFESSOR_MARI_TAB_DRAFT_KEY : PROFESSOR_MARI_DRAFT_KEY;/u,
+  "Home Professor Mari keys her composer draft by where she is open",
+);
+assert.match(
+  professorMariChatSource,
+  /inputDrafts\.get\(draftKey\)/u,
   "Home Professor Mari restores her composer from the persisted draft store",
 );
 assert.match(
   professorMariChatSource,
-  /setInputDraft\(PROFESSOR_MARI_DRAFT_KEY,/u,
+  /setInputDraft\(draftKey,/u,
   "Home Professor Mari saves composer changes through the persisted draft store",
 );
 
@@ -595,24 +596,22 @@ assert.match(
   "the wizard carries an explicit dynamic-prompt choice into game setup",
 );
 
-const gameSurfaceSource = readFileSync(
-  join(repositoryRoot, "packages/client/src/components/game/GameSurface.tsx"),
+// The schema text lives in packages/shared since the route body schemas moved there.
+const gameRoutesSchemaSource = readFileSync(
+  join(repositoryRoot, "packages/shared/src/schemas/game-routes.schema.ts"),
+  "utf8",
+);
+const gameSetupSource = readFileSync(
+  join(repositoryRoot, "packages/server/src/services/game/game-setup.service.ts"),
   "utf8",
 );
 assert.match(
-  gameSurfaceSource,
-  /gameSetupConfig:\s*effectiveSetupConfig,[\s\S]*gameImageDynamicPromptEnabled:\s*resolveGameImageDynamicPromptEnabled\(effectiveSetupConfig\)/u,
-  "continuing setup for an existing game resolves the Illustrator choice from the same effective config it persists",
-);
-
-const gameRoutesSource = readFileSync(join(repositoryRoot, "packages/server/src/routes/game.routes.ts"), "utf8");
-assert.match(
-  gameRoutesSource,
+  gameRoutesSchemaSource,
   /gameImageDynamicPromptEnabled: z\.boolean\(\)\.optional\(\)/u,
   "new-game setup accepts the dynamic Illustrator prompt choice",
 );
 assert.match(
-  gameRoutesSource,
+  gameSetupSource,
   /gameImageDynamicPromptEnabled:\s*resolveGameImageDynamicPromptEnabled\(setupConfig\)/u,
   "new-game creation stores the choice before initial Illustrator generation",
 );

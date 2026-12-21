@@ -14,19 +14,23 @@ import {
 import { ContextInjectionPanel } from "../agents/ContextInjectionPanel";
 import { AgentTaskStatus } from "../agents/AgentTaskStatus";
 import { AgentOutputSpoiler } from "../agents/AgentOutputSpoiler";
-import { useAgentStore } from "../../stores/agent.store";
+import { selectPackageAlert, selectPackageBusy, useAgentStore } from "../../stores/agent.store";
+import { useUIStore } from "../../stores/ui.store";
+import { useInstalledCapabilityPackages } from "../../hooks/use-capability-packages";
+import { CapabilityElement } from "../capabilities/CapabilityElement";
 import { ContinuityIssueChecklist } from "../agents/ContinuityIssueChecklist";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { showConfirmDialog } from "../../lib/app-dialogs";
 import { cn } from "../../lib/utils";
 import { EmptySection } from "../../features/tracker-panel/components/controls/SectionControls";
 import { TRACKER_TEXT_ROW } from "../../features/tracker-panel/lib/tracker-panel.constants";
+import { hudActionClass, hudActionsFooterClass } from "./hud-action-style";
+import { formatClockTime } from "../../lib/format";
 
 const TRACKER_ACTIVITY_OUTPUT_CLASS = cn(
   TRACKER_TEXT_ROW,
   "rounded-sm border-[var(--border)]/28 bg-[var(--tracker-panel-card-background)] p-1",
 );
-const TRACKER_ACTIVITY_ACTION_CLASS = cn(TRACKER_TEXT_ROW, "min-h-7 gap-1 px-1 py-1 font-medium");
 
 interface ThoughtBubble {
   agentId: string;
@@ -59,6 +63,8 @@ interface RoleplayHUDActionsMenuProps {
   onClose: () => void;
   showInjectionsTab?: boolean;
   trackerPanel?: boolean;
+  /** Chat settings: Stop agents, Clear Trackers, Re-run and Retry show as the drawer's standard buttons, not menu rows. */
+  actionButtons?: boolean;
 }
 
 export function RoleplayHUDActionsMenu({
@@ -83,8 +89,10 @@ export function RoleplayHUDActionsMenu({
   onClose,
   showInjectionsTab,
   trackerPanel = false,
+  actionButtons = false,
 }: RoleplayHUDActionsMenuProps) {
   const { t: localizeUi } = useUiTranslation();
+  const actionLook = { trackerPanel, actionButtons };
   const memoryAction = useAdvancedMemoryAction(chatId);
   const taskProgress = useAgentStore((state) => state.taskProgress);
   const reportedAgentTypes = useMemo(
@@ -97,9 +105,28 @@ export function RoleplayHUDActionsMenu({
     [chatId, taskProgress],
   );
   const hasTaskProgress = reportedAgentTypes.size > 0;
+  // Finished runs the live progress no longer lists (or never did): the latest per agent (QC panel 6 p11-06).
+  const recentRuns = useAgentStore((state) => state.recentRuns);
+  const latestRuns = useMemo(() => {
+    const byAgent = new Map<string, (typeof recentRuns)[number]>();
+    for (const run of recentRuns) {
+      if (run.chatId === chatId && !reportedAgentTypes.has(run.agentType)) byAgent.set(run.agentType, run);
+    }
+    return [...byAgent.values()].sort((left, right) => right.at - left.at);
+  }, [chatId, recentRuns, reportedAgentTypes]);
   const [tab, setTab] = useState<AgentsMenuTab>("activity");
   const [stoppingAgents, setStoppingAgents] = useState(false);
-  const uniqueAgentCount = new Set(thoughtBubbles.map((bubble) => bubble.agentId)).size;
+  // Every agent that ran for this chat, with or without output, so the count matches the list below (QC7 p11-11).
+  const uniqueAgentCount = useMemo(
+    () =>
+      new Set([
+        ...thoughtBubbles.map((bubble) => bubble.agentId),
+        ...taskProgress
+          .filter((call) => call.chatId === chatId)
+          .flatMap((call) => call.agents.map((agent) => agent.type)),
+      ]).size,
+    [chatId, taskProgress, thoughtBubbles],
+  );
   const latestActiveCustomRuns = useMemo(
     () => getLatestActiveCustomRuns(customAgentRuns, agentConfigs ?? [], enabledAgentTypes),
     [customAgentRuns, agentConfigs, enabledAgentTypes],
@@ -127,10 +154,27 @@ export function RoleplayHUDActionsMenu({
     () => hasActiveCustomAgentType(agentConfigs ?? [], enabledAgentTypes),
     [agentConfigs, enabledAgentTypes],
   );
+  const { data: installedCapabilities = [] } = useInstalledCapabilityPackages();
+  // Packages the chat runs that draw a card here; the same filter as the Roleplay HUD's tracker slot.
+  const chatActivityPackages = useMemo(
+    () =>
+      installedCapabilities.filter(
+        (item) =>
+          item.status === "active" &&
+          enabledAgentTypes?.has(item.id) &&
+          item.manifest.entrypoints.client &&
+          item.manifest.contributions?.slots?.includes("chat-activity"),
+      ),
+    [installedCapabilities, enabledAgentTypes],
+  );
+  const packageSignalsActivity = useAgentStore((s) => selectPackageBusy(s, chatId) || selectPackageAlert(s, chatId));
   const hasAnyActivity =
+    chatActivityPackages.length > 0 ||
+    packageSignalsActivity ||
     advancedMemoryStatus ||
     isAgentProcessing ||
     hasTaskProgress ||
+    latestRuns.length > 0 ||
     thoughtBubbles.length > 0 ||
     hasCustomRuns ||
     customAgentRunsLoading;
@@ -271,6 +315,44 @@ export function RoleplayHUDActionsMenu({
               </>
             )}
           />
+          {latestRuns.length > 0 && (
+            <section
+              aria-label={localizeUi("ui.chat.roleplayhudactionsmenu.latestRuns")}
+              className={cn(
+                "space-y-1 border-b border-[var(--border)] px-3 py-2 text-[0.625rem]",
+                trackerPanel && cn(TRACKER_TEXT_ROW, "px-1 py-1"),
+              )}
+              data-agent-latest-runs=""
+            >
+              <h4 className="text-xs font-semibold">{localizeUi("ui.chat.roleplayhudactionsmenu.latestRuns")}</h4>
+              {latestRuns.map((run) => (
+                <p key={run.agentType} className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+                  <span className="font-medium text-[var(--foreground)]">{run.agentName}</span>
+                  <span className={run.success ? "text-[var(--muted-foreground)]" : "text-[var(--destructive)]"}>
+                    {localizeUi(
+                      run.success
+                        ? "ui.chat.roleplayhudactionsmenu.runDone"
+                        : "ui.chat.roleplayhudactionsmenu.runFailed",
+                    )}
+                  </span>
+                  <span className="text-[var(--muted-foreground)]">
+                    {[
+                      `${(Math.max(0, run.durationMs) / 1000).toFixed(1)}s`,
+                      run.tokensUsed > 0
+                        ? localizeUi("ui.chat.roleplayhudactionsmenu.runTokens", { count: run.tokensUsed })
+                        : null,
+                      new Date(run.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                  {!run.success && run.error ? (
+                    <span className="w-full break-words text-[var(--muted-foreground)]">{run.error}</span>
+                  ) : null}
+                </p>
+              ))}
+            </section>
+          )}
           {isAgentProcessing && (
             <div className="flex items-center gap-2 border-b border-[var(--border)] px-3 py-2">
               <Sparkles size="0.75rem" className="animate-pulse text-[var(--muted-foreground)]" />
@@ -296,6 +378,22 @@ export function RoleplayHUDActionsMenu({
               )}
             </div>
           )}
+
+          {chatActivityPackages.map((item) => (
+            <CapabilityElement
+              key={item.id}
+              packageId={item.id}
+              view="activity"
+              capabilityProps={{
+                chatId,
+                onOpenAgentSettings: () => {
+                  useUIStore.getState().openAgentDetail(item.id);
+                  onClose();
+                },
+              }}
+              className="contents"
+            />
+          ))}
 
           {(unreportedCustomRuns.length > 0 || customAgentRunsLoading) && (
             <CustomAgentRunsSection
@@ -341,12 +439,7 @@ export function RoleplayHUDActionsMenu({
       )}
 
       {showFooterActions && (
-        <div
-          className={cn(
-            "divide-y divide-[var(--border)] border-t border-[var(--border)]",
-            trackerPanel && "mx-1 divide-[var(--border)]/28 border-[var(--border)]/30",
-          )}
-        >
+        <div className={hudActionsFooterClass(actionLook)} data-hud-actions={actionButtons ? "buttons" : "rows"}>
           {showStopAgentsAction && (
             <button
               onClick={async () => {
@@ -359,9 +452,9 @@ export function RoleplayHUDActionsMenu({
                 }
               }}
               disabled={stoppingAgents}
-              className={cn(
+              className={hudActionClass(
                 "flex w-full items-center gap-2 px-3 py-2 text-[0.625rem] font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)]/45 hover:text-[var(--foreground)] disabled:opacity-50",
-                trackerPanel && TRACKER_ACTIVITY_ACTION_CLASS,
+                actionLook,
               )}
             >
               <Square size="0.6875rem" fill="currentColor" />
@@ -371,7 +464,7 @@ export function RoleplayHUDActionsMenu({
             </button>
           )}
           {showRetryFailedAction && displayedFailures.length > 0 && (
-            <div className="space-y-1.5 px-3 py-2">
+            <div className={cn("space-y-1.5", actionButtons ? "basis-full" : "px-3 py-2")}>
               <div className="flex items-center gap-1.5 text-[0.5625rem] font-semibold uppercase tracking-wide text-amber-300/90">
                 <AlertTriangle size="0.625rem" />
                 {localizeUi("ui.chat.roleplayhudactionsmenu.failedAgents")}
@@ -406,9 +499,9 @@ export function RoleplayHUDActionsMenu({
                 clearGameState();
                 onClose();
               }}
-              className={cn(
+              className={hudActionClass(
                 "flex w-full items-center gap-2 px-3 py-2 text-[0.625rem] text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)]/45 hover:text-[var(--foreground)]",
-                trackerPanel && TRACKER_ACTIVITY_ACTION_CLASS,
+                actionLook,
               )}
             >
               <Trash2 size="0.75rem" className="text-current" />
@@ -422,9 +515,9 @@ export function RoleplayHUDActionsMenu({
                 onClose();
               }}
               disabled={isGenerationBusy}
-              className={cn(
+              className={hudActionClass(
                 "flex w-full items-center gap-2 px-3 py-2 text-[0.625rem] font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)]/45 hover:text-[var(--foreground)] disabled:opacity-50",
-                trackerPanel && TRACKER_ACTIVITY_ACTION_CLASS,
+                actionLook,
               )}
             >
               <RefreshCw size="0.6875rem" className={isGenerationBusy ? "animate-spin" : ""} />
@@ -442,9 +535,9 @@ export function RoleplayHUDActionsMenu({
                 onClose();
               }}
               disabled={isGenerationBusy}
-              className={cn(
+              className={hudActionClass(
                 "flex w-full items-center gap-2 px-3 py-2 text-[0.625rem] font-medium text-[var(--marinara-app-accent-static)] transition-colors hover:bg-[var(--marinara-app-accent-static)]/10 disabled:opacity-50",
-                trackerPanel && TRACKER_ACTIVITY_ACTION_CLASS,
+                actionLook,
               )}
             >
               <AlertTriangle size="0.6875rem" className={isGenerationBusy ? "animate-pulse" : ""} />
@@ -661,12 +754,6 @@ function getRunPreview(data: unknown): string {
   return data == null ? "" : String(data);
 }
 
-function formatRunTime(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-}
-
 function CustomAgentRunItem({ run, trackerPanel }: { run: AgentRunRow; trackerPanel?: boolean }) {
   return (
     <AgentOutputSpoiler hidden={run.hideOutput}>
@@ -682,7 +769,7 @@ function CustomAgentRunContent({ run, trackerPanel }: { run: AgentRunRow; tracke
   const record = data && typeof data === "object" && !Array.isArray(data) ? (data as Record<string, unknown>) : null;
   const contextKey = record && Object.hasOwn(record, "agent-context") ? "agent-context" : "agentContext";
   const hasContext = !!record && Object.hasOwn(record, contextKey);
-  const timestamp = formatRunTime(run.createdAt);
+  const timestamp = formatClockTime(run.createdAt);
   const save = async (resultData: unknown) => {
     await updateRun.mutateAsync({ id: run.id, chatId: run.chatId, resultData });
   };

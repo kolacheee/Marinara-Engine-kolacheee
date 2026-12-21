@@ -1,8 +1,29 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { seedUIState } from "./ui-state-fixture.js";
+import { UI_PERSISTENCE } from "../packages/client/src/lib/ui-persistence.js";
+import { isolateSyncedUISettings, seedUIState } from "./ui-state-fixture.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
+
+/** Chats' state where it shows: the top-bar toggle, or on a phone the More menu's first row. */
+async function expectChatsActive(page: Page, active: boolean) {
+  const toggle = page.locator('[data-component="TopBar"] [data-tour="sidebar-toggle"]');
+  if (await toggle.isVisible()) {
+    await expect(toggle).toHaveAttribute("aria-pressed", String(active));
+    return;
+  }
+  const more = page.getByRole("button", { name: "More", exact: true });
+  await more.click();
+  const menu = page.locator('[data-component="TopbarMoreMenu"]');
+  const chats = menu.getByRole("menuitem").first();
+  await expect(chats).toHaveAttribute("data-topbar-panel", "chats");
+  await expect(chats).toBeFocused();
+  if (active) await expect(chats).toHaveAttribute("aria-current", "true");
+  else await expect(chats).not.toHaveAttribute("aria-current");
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(more).toBeFocused();
+}
 
 test("folder rename owns Escape while nested folder actions close the panel", async ({ page }, testInfo) => {
   await page.route("**/api/app-settings/ui", (route) => route.fulfill({ json: { value: null } }));
@@ -30,6 +51,9 @@ test("folder rename owns Escape while nested folder actions close the panel", as
     await page.locator('[data-tour="panel-characters"]').click();
   }
   const panel = page.locator('[data-component="RightPanel"]');
+  // A panel opened from the top bar moves focus into itself a frame after it mounts. This only checks that it did: once
+  // focus is inside the panel it stays put, so the panel can't pull it off the folder header below.
+  await expect.poll(() => panel.evaluate((element) => document.activeElement === element)).toBe(true);
   const folder = panel.locator('[data-character-folder-id="escape-folder"]');
   const header = folder.getByRole("button", { name: /Keep this folder/u }).first();
   await expect(header).toHaveAttribute("aria-expanded", "false");
@@ -70,9 +94,8 @@ test("shell panel focus returns to its opener and profile import is keyboard rea
   await page.getByRole("tab", { name: "Imports", exact: true }).click();
   const importProfile = page.getByRole("button", { name: "Import Profile (JSON/ZIP)", exact: true });
   await expect(importProfile).toBeVisible();
-  const hiddenInput = page.locator('input[type="file"][accept=".json,.zip,application/json,application/zip"]');
-  await expect(hiddenInput).toHaveAttribute("aria-hidden", "true");
-  await expect(hiddenInput).toHaveAttribute("tabindex", "-1");
+  // Its file input exists only while the picker is open, so there is no hidden input to tab to.
+  await expect(page.locator('input[type="file"][accept=".json,.zip,application/json,application/zip"]')).toHaveCount(0);
   await expect(importProfile).toBeEnabled();
   await importProfile.focus();
   await expect.poll(() => importProfile.evaluate((element) => document.activeElement === element)).toBe(true);
@@ -125,15 +148,71 @@ test("chat sidebar keeps loading while initial requests retry", async ({ page })
     const activity = sidebar.getByRole("textbox", { name: "Custom activity", exact: true });
     await activity.fill("");
     await activity.press("Escape");
-    await expect(page.locator('[data-tour="sidebar-toggle"]')).toHaveAttribute("aria-pressed", "true");
+    await expectChatsActive(page, true);
     const search = sidebar.getByRole("textbox", { name: "Search conversations", exact: true });
     await search.fill("unmatched search");
     await search.press("Escape");
     await expect(search).toHaveValue("");
     await expect(sidebar).toBeVisible();
     await search.press("Escape");
-    await expect(page.locator('[data-tour="sidebar-toggle"]')).toHaveAttribute("aria-pressed", "false");
+    await expectChatsActive(page, false);
   } finally {
     finishRetry();
   }
+});
+
+test("recent statuses can be removed individually and stay removed after a reload", async ({ page }, testInfo) => {
+  await isolateSyncedUISettings(page);
+  await seedUIState(
+    page,
+    {
+      hasCompletedOnboarding: true,
+      sidebarOpen: true,
+      rightPanelOpen: false,
+      userActivity: "Writing",
+      recentUserActivities: ["Coffee", "Reading", "Walking", "Cooking"],
+    },
+    "if-missing",
+  );
+  await page.addInitScript((v) => localStorage.setItem("marinara:whats-new:seen-version", v), version);
+  await page.goto("/");
+
+  const sidebar = page.locator('[data-component="ChatSidebar"]');
+  const activity = sidebar.getByRole("textbox", { name: "Custom activity", exact: true });
+  const coffee = sidebar.getByRole("button", { name: "Coffee", exact: true });
+  const removeCoffee = sidebar.getByRole("button", { name: "Remove recent status: Coffee", exact: true });
+  const reading = sidebar.getByRole("button", { name: "Reading", exact: true });
+  const cooking = sidebar.getByRole("button", { name: "Cooking", exact: true });
+  const action = testInfo.project.name.includes("mobile") ? "tap" : "click";
+  await activity[action]();
+  await expect(coffee).toBeVisible();
+  await expect(cooking).toHaveCount(0);
+
+  if (action === "tap") {
+    await removeCoffee.tap();
+  } else {
+    await page.keyboard.press("Tab");
+    await expect(coffee).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(removeCoffee).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(activity).toBeFocused();
+  }
+  await expect(coffee).toHaveCount(0);
+  await expect(activity).toHaveValue("Writing");
+  await expect(cooking).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (key) => JSON.parse(localStorage.getItem(key) ?? "{}").state?.recentUserActivities,
+        UI_PERSISTENCE.name,
+      ),
+    )
+    .toEqual(["Reading", "Walking", "Cooking"]);
+
+  await page.reload();
+  await activity[action]();
+  await expect(coffee).toHaveCount(0);
+  await reading[action]();
+  await expect(activity).toHaveValue("Reading");
 });

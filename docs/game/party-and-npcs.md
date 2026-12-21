@@ -11,6 +11,8 @@ Details for both follow.
 
 ## Character Profiles
 
+In the new layout, the game pane's **Party** tab shows who travels with you: pick a member to see their card, and **Open sheet ›** opens their full sheet. The rest of this section describes the classic layout.
+
 **Character Profiles** is a portrait button that shows who travels with you. It stays outside the **Chat tools** menu (see [The Game's controls](getting-started.md#the-games-controls)). With several party members, it cycles through their portraits and shows a count badge. Before the story adds anyone, the party is only your persona.
 
 1. Click or tap the **Character Profiles** button.
@@ -18,15 +20,17 @@ Details for both follow.
 
 To remove a companion, hover over their portrait on a computer and click the **X**. This works for any companion the GM recruited, in setup or later. Your own persona (the character you play) has no **X**.
 
-You can drag the button around the chat on a computer or phone. Open it and use **Lock window** to keep it in place. On a computer you can also move and resize the window, and **Close** returns it to its button. Its position is saved with the chat, and it follows your chat widget style from **Settings → Appearance → App**. On phones it stays separate from the three-dot **Chat tools** menu.
+You can drag the button around the chat on a computer or phone. Open it and use **Lock window** to keep it in place. On a computer you can also move and resize the window, and **Close** returns it to its button. Its position is saved with the chat, and it follows your chat widget style from **Settings → Appearance → Chat buttons & windows**. On phones it stays separate from the three-dot **Chat tools** menu.
 
 ## Character sheets
 
-A character sheet is a game summary of one party member, separate from the character card. The GM writes it from your character and the current story. It shows the sections that have content:
+A character sheet is a game summary of one party member, separate from the character card. In a game on **MRPG** classes, which is every new game, it opens with the character's MRPG class sheet: tabs for **Status**, **Classes**, **Skills** and **Gear**, where you change classes, carry skills and equip gear. See [The character sheet](mrpg-classes.md#the-character-sheet). Their MRPG stats take the place of the **Attributes** below.
+
+Under it, the GM writes the story side of the sheet from your character and the current story. It shows the sections that have content:
 
 | Section | What it holds |
 | --- | --- |
-| **Attributes** | Scores such as STR, DEX and CON with a modifier, and resource bars such as HP or MP. |
+| **Attributes** | Legacy games only: scores such as STR, DEX and CON with a modifier, and resource bars such as HP or MP. |
 | **Stats** | Other stat bars. |
 | **Abilities** | Things the character can do. |
 | **Strengths**, **Weaknesses** | Short lists. |
@@ -43,7 +47,7 @@ A new character may show "Character data will populate as the story progresses."
 1. Open the character's sheet and click **Edit card**.
 2. Change what you need:
    - **Class** and a short description under **Sheet Details**.
-   - **RPG Attributes**: turn on **Enable** to track pools and attributes. **Add Pool** adds a bar (name, current value, max value, color). **Add Attribute** adds a score such as STR.
+   - **Roleplay Stats** (Legacy games): turn on **Enable** to track pools and attributes. **Add Pool** adds a bar (name, current value, max value, color). **Add Attribute** adds a score such as STR. A game on MRPG classes does not use them for checks or fights.
    - **Abilities**, **Strengths** and **Weaknesses**: **Add** appends a line.
    - **Details**: **Add Detail** adds a labeled fact.
 3. Click **Save Sheet**. Click **Cancel** to discard your changes.
@@ -106,9 +110,6 @@ The Adventure Journal is a running record of your campaign. It is built from sav
 | **Items** | A log of items you acquired, used, lost or removed. |
 | **Library** | In-world notes and books the GM has shown you, saved for rereading. |
 | **Notes** | Your own notepad. |
-| **World** | In a game with a generated world, the world as your party knows it. |
-
-The **World** tab shows where you are and how well known the party is, its standing with each group, what it has done, news that has reached it (rumours are marked), trouble brewing that it has heard of and the past any local would tell. It shows only what the party could know. Secrets only the GM knows stay hidden. It follows the story through swipes and branches.
 
 ### Player notes
 
@@ -128,20 +129,54 @@ Each NPC in the **NPCs** tab shows a portrait, a name and a reputation label tha
 | **Hostile** | Turned against you |
 | **Enemy** | Actively opposed |
 
-Each NPC row also lets you upload or replace the portrait, generate a portrait with AI (if image generation is on) and remove the NPC from the journal.
+Each NPC row also lets you upload or replace the portrait, generate a portrait with AI (if image generation is on), set the NPC's look for pictures and remove the NPC from the journal.
+
+### Set how an NPC looks in pictures
+
+Portraits and scene illustrations draw an NPC from what the story has said about them, so a recurring NPC can look different from one picture to the next. Write their look yourself to keep it the same.
+
+1. On the **NPCs** tab, click or tap **Edit image appearance** (the palette button) on the NPC's row.
+2. Under **Image appearance**, describe how they look: hair, eyes, face, build, usual clothes.
+3. Click or tap **Save**.
+
+The look shows on the NPC's row. New portraits and scene illustrations with that NPC use it instead of their description, and the story never changes it. A portrait you already have stays until you generate a new one. To go back to the description, clear the text and save.
+
+When an NPC has the same name as one of your character cards, scene illustrations use the card's appearance until you write a look here.
+
+### NPC voices
+
+When text to speech is on, each NPC row shows **Voice:** and the voice that NPC speaks with. **Automatic** is the voice Game Mode gives it: the voice of a character with the same name, a pick from **Random NPC voices** or your default voice. See [Text to Speech (TTS) Setup](../media/tts-setup.md#random-npc-voices-game-mode-only).
+
+1. Select **Voice:** under the NPC.
+2. Pick a voice in the list. It saves at once and reads the NPC's lines in narration and combat, in this game only.
+3. Select **Preview** to hear it.
+
+To go back, select **Use automatic voice**.
+
+A picked voice belongs to the voice model it was picked on. If you pick another model for the **Voice** job, the NPC speaks with the automatic voice and the row says **The picked voice belongs to another voice model, so the automatic voice plays.** Pick a voice again, or go back to the earlier model.
 
 ## Game Master modes
 
-You pick who runs the game in the setup wizard, on the **Party** step, under **Game Master Mode**. The mode is set when you create the game.
+You pick who runs the game on the setup page, under **Party**, in the **Game Master** field. The mode is set when you create the game.
 
-- **Standalone GM** (default): Marinara builds a GM for you. The wizard describes it as "A snarky narrator running the show". You need no character card.
-- **Character GM**: one of your own character cards is the GM. The model acts as that character while still running the game. Pick this for a specific narrator voice.
+- **Standalone GM** (default): Marinara builds a GM for you. The setup page describes it as "A snarky narrator running the show". You need no character card.
+- **Character GM**: one of your own character cards is the GM. The model acts as that character while still running the game. Pick this for that character’s storytelling style.
 
 If this is your first game, use **Standalone GM**.
 
+### GM voice
+
+With [text to speech](../media/tts-setup.md) on, you can choose a narrator for either GM mode. The voice applies to automatic narration and **Play voice-over** in this campaign, including later sessions. NPCs keep their own voices.
+
+1. Select **GM voice** on the **Party** step of setup. In an existing game, open **Session → Journal → Timeline** and select **GM voice**.
+2. Pick a voice from the narrator's voice list.
+3. Select **Preview** to hear it.
+
+Select **Use global narrator** to follow your voice settings again. If you switch the narrator to another voice source, the game uses the global narrator until you switch back or pick a new voice.
+
 ## Reference: ruleset inventory
 
-These parts apply only to games that use a ruleset, or a setting kit with money. See [Playing with a Ruleset](rulesets.md).
+These parts apply only to games that use a ruleset. See [Playing with a Ruleset](rulesets.md).
 
 ### Ruleset items
 
@@ -184,8 +219,6 @@ A ruleset can also have markets, so what you can buy depends on where you are.
 - When you buy, Marinara works out the price from the item's cost and how cheap or dear the deal is, takes it from the buyer's purse and puts the item in their bag. Lodging, passage and other services are only paid for.
 - A purchase the place, seller or purse cannot make is refused and the GM is told why.
 - A ruleset can make each day at a place different: a place may keep only a few of something rare, a seller may turn up something unusual, and you can sell things back at a share of the price until the sellers have spent what they pay out in a day. A new day at the same place, which the GM starts when the party stays on, fills the shelves and purses again.
-
-A game without a ruleset has money and a market too when its setting kit has them. Every starter kit does, for example copper, silver and gold in high fantasy, copper cash and taels of silver in wuxia, dollars and cents in modern day, and credits in cyberpunk and space opera. The kit's shop lists everyday goods with a price and the smallest place that sells each, so a village has a café but only a town has a first-aid kit. You can change the money and the shop under the kit's **Change its words**, or remove the money. See [Choosing a setting kit](getting-started.md#choosing-a-setting-kit).
 
 ## Related guides
 

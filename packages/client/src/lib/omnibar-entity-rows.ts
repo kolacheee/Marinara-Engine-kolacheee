@@ -50,7 +50,7 @@ export type OmnibarChatRowsInput = {
   chats: readonly Chat[];
   characterById: ReadonlyMap<string, unknown>;
   connectionById: ReadonlyMap<string, OmnibarNamedRow>;
-  personaById: ReadonlyMap<string, Persona>;
+  personaById: ReadonlyMap<string, Pick<Persona, "id" | "name">>;
   chatModeLabels: CommandCenterChatModeLabels;
   /** Last messages the Home feed already holds (its six latest chats); other chats show their cast. */
   latestMessageByChatId?: ReadonlyMap<string, HomeRecentMessagePreview>;
@@ -60,7 +60,7 @@ export type OmnibarChatRowsInput = {
 };
 
 /**
- * Q6: a chat row's second line. The last speaker and one line of what they said when the Home
+ * A chat row's second line. The last speaker and one line of what they said when the Home
  * feed has it, so a recent chat says where it left off; otherwise its cast.
  */
 export function chatRowContextLine({
@@ -130,18 +130,22 @@ export function buildOmnibarChatRows({
       .filter(Boolean)
       .join(" ");
     const castLine = castText ? t("commandCenter.messages.withCast", "with {{cast}}", { cast: castText }) : undefined;
+    // Archived chats are marked where search shows them (owner call 18).
+    const archivedLabel = chat.archivedAt ? t("ui.layout.chatsidebar.archived", "Archived") : undefined;
+    const searchLine = [archivedLabel, castLine].filter(Boolean).join(" · ") || undefined;
     return {
       id: chat.id,
       name: chat.name,
       mode: chat.mode,
-      description: castLine,
+      archived: Boolean(chat.archivedAt),
+      description: searchLine,
       recentLine: contextLine,
       lastActive: Date.parse(chat.lastMessageAt ?? chat.updatedAt) || 0,
       preview: () => ({
         kind: "chat" as const,
         title: chat.name,
         categoryLabel: chatModeLabels[chat.mode],
-        subtitle: castLine,
+        subtitle: searchLine,
         metadataLine: updated,
         participants:
           cast.length > 1
@@ -310,7 +314,7 @@ export function buildOmnibarPersonaRows({
 export type OmnibarLorebookRowsInput = {
   lorebooks: readonly Lorebook[];
   characterNameById: ReadonlyMap<string, string>;
-  personaById: ReadonlyMap<string, Persona>;
+  personaById: ReadonlyMap<string, Pick<Persona, "id" | "name">>;
   categoryLabels: CommandCenterCategoryLabels;
   t: OmnibarTranslate;
 };
@@ -381,6 +385,20 @@ export type OmnibarPresetRowsInput = {
   onSetDefaultPreset: (id: string) => void;
 };
 
+/** Section and group orders can arrive as stored JSON text: count the ids, not the characters. */
+function orderCount(order: unknown): number {
+  if (Array.isArray(order)) return order.length;
+  if (typeof order === "string") {
+    try {
+      const parsed: unknown = JSON.parse(order);
+      return Array.isArray(parsed) ? parsed.length : 0;
+    } catch {
+      return 0;
+    }
+  }
+  return 0;
+}
+
 export function buildOmnibarPresetRows({ presets, categoryLabels, t, onSetDefaultPreset }: OmnibarPresetRowsInput) {
   return presets.map((item) => {
     const artwork = resolvePresetArtwork(item);
@@ -401,8 +419,8 @@ export function buildOmnibarPresetRows({ presets, categoryLabels, t, onSetDefaul
         facts: [
           { label: t("commandCenter.preview.author", "Author"), value: item.author },
           { label: t("commandCenter.preview.wrapFormat", "Wrap format"), value: item.wrapFormat },
-          { label: t("commandCenter.preview.sections", "Sections"), value: item.sectionOrder.length },
-          { label: t("commandCenter.preview.groups", "Groups"), value: item.groupOrder.length },
+          { label: t("commandCenter.preview.sections", "Sections"), value: orderCount(item.sectionOrder) },
+          { label: t("commandCenter.preview.groups", "Groups"), value: orderCount(item.groupOrder) },
         ],
       }),
       control: {

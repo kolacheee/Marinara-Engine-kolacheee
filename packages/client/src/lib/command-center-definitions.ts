@@ -17,6 +17,7 @@ export type CommandCenterModal =
   | "import-lorebook"
   | "import-persona"
   | "import-preset"
+  | "job-settings"
   | "keyboard-shortcuts"
   | "global-chat-search"
   | "activity-overview"
@@ -49,8 +50,10 @@ export type CommandCenterTitleKey =
   | "activityOverview"
   | "gameAssets"
   | "cardBrowser"
+  | "lorebookBrowser"
   | "characterLibrary"
   | "personaLibrary"
+  | "lorebookLibrary"
   | "agentLibrary"
   | "spotify"
   | "textToSpeech"
@@ -62,7 +65,18 @@ export type CommandCenterTitleKey =
   | "importSillyTavern"
   | "updates"
   | "diagnostics"
-  | "backups";
+  | "backups"
+  | "schedules"
+  | "promptViewer"
+  | "imageSettings"
+  | "presetsPage"
+  | "profilesPage"
+  | "regexPage"
+  | "agentsPage"
+  | "toolsPage"
+  | "assetsPage"
+  | "rulesetsPage"
+  | "backgroundsPage";
 
 export type CommandCenterLabels = Readonly<Record<CommandCenterTitleKey, string>>;
 export type CommandCenterTranslate = (key: CommandCenterTitleKey, fallback: string) => string;
@@ -86,8 +100,10 @@ export const DEFAULT_COMMAND_CENTER_LABELS: CommandCenterLabels = {
   activityOverview: "Activity overview",
   gameAssets: "Game assets",
   cardBrowser: "Card browser",
+  lorebookBrowser: "Lorebook browser",
   characterLibrary: "Character library",
   personaLibrary: "Persona library",
+  lorebookLibrary: "Lorebook library",
   agentLibrary: "Agent library",
   spotify: "Spotify",
   textToSpeech: "Text to speech",
@@ -100,6 +116,17 @@ export const DEFAULT_COMMAND_CENTER_LABELS: CommandCenterLabels = {
   updates: "Updates",
   diagnostics: "Support diagnostics",
   backups: "Backups and export",
+  schedules: "Schedules",
+  promptViewer: "AIO",
+  imageSettings: "Image settings",
+  presetsPage: "Presets",
+  profilesPage: "Chat setups",
+  regexPage: "Regex scripts",
+  agentsPage: "Agents",
+  toolsPage: "Custom tools",
+  assetsPage: "Assets",
+  rulesetsPage: "Rulesets",
+  backgroundsPage: "Backgrounds",
 };
 
 export function resolveCommandCenterTitles(source: CommandCenterTitleSource): CommandCenterLabels {

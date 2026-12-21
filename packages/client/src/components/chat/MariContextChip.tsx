@@ -21,6 +21,11 @@ interface MariContextChipProps {
   value: string;
   subject?: string;
   className?: string;
+  /**
+   * One button instead of two (a phone's editor header): it opens Mari with the field's suggestion when there is
+   * one, else with an empty box.
+   */
+  single?: boolean;
 }
 
 /**
@@ -36,6 +41,7 @@ export function MariContextChip({
   value,
   subject,
   className,
+  single = false,
 }: MariContextChipProps) {
   const { t } = useTranslation();
   const suggestion = useMemo(
@@ -44,37 +50,69 @@ export function MariContextChip({
   );
 
   const genericLabel = t("mari.contextChip.generic", "Ask Professor Mari");
-  const effectiveLabel = suggestion
-    ? t(suggestion.labelKey, suggestion.label, suggestion.labelValues ?? {})
-    : genericLabel;
+  const suggestionLabel = suggestion ? t(suggestion.labelKey, suggestion.label, suggestion.labelValues ?? {}) : null;
 
-  const handleOpen = () => {
+  // Two buttons: "Ask Professor Mari" always keeps its name and opens her with an empty box; the
+  // suggestion for the field being edited ("Tighten this") sits beside it and fills her box with it.
+  const open = (withSuggestion: boolean) => {
     const context: ProfessorMariAskContext = {
       source: entryPoint,
-      capability: suggestion?.capability ?? "explain",
-      query: suggestion?.draft,
+      capability: withSuggestion ? (suggestion?.capability ?? "explain") : "explain",
+      query: withSuggestion ? suggestion?.draft : undefined,
       resource,
       field,
     };
     requestProfessorMariOpen({
       destination: "omnibar",
-      draft: suggestion?.draft,
+      draft: withSuggestion ? suggestion?.draft : undefined,
       context,
     });
   };
 
+  const chipClass =
+    className ??
+    "inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--muted)]/40 px-2.5 py-1 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]";
+
+  if (single) {
+    const label = suggestionLabel ? `${genericLabel}: ${suggestionLabel}` : genericLabel;
+    return (
+      <button
+        type="button"
+        onClick={() => open(Boolean(suggestionLabel))}
+        className={chipClass}
+        title={label}
+        aria-label={label}
+        data-mari-single=""
+      >
+        <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      </button>
+    );
+  }
+
   return (
-    <button
-      type="button"
-      onClick={handleOpen}
-      className={
-        className ??
-        "inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--muted)]/40 px-2.5 py-1 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
-      }
-      title={effectiveLabel}
-    >
-      <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      <span className="truncate">{effectiveLabel}</span>
-    </button>
+    <>
+      {/* The two read alike, so each says what it does on hover (panel 7 p1-13): an empty box, or her box with the
+          field's request already written. */}
+      <button
+        type="button"
+        onClick={() => open(false)}
+        className={chipClass}
+        title={t("mari.contextChip.genericTitle")}
+      >
+        <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span className="truncate">{genericLabel}</span>
+      </button>
+      {suggestionLabel && (
+        <button
+          type="button"
+          onClick={() => open(true)}
+          className={chipClass}
+          data-mari-suggestion="true"
+          title={t("mari.contextChip.suggestionTitle", { request: suggestion?.draft ?? suggestionLabel })}
+        >
+          <span className="truncate">{suggestionLabel}</span>
+        </button>
+      )}
+    </>
   );
 }

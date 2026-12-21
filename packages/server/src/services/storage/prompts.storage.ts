@@ -1,10 +1,11 @@
 // ──────────────────────────────────────────────
 // Storage: Prompt Presets, Groups, Sections & Choices
 // ──────────────────────────────────────────────
-import { and, eq, desc, asc } from "../../db/file-query.js";
+import { and, eq, desc, asc, isNull, isNotNull, lt } from "../../db/file-query.js";
 import type { DB } from "../../db/connection.js";
 import { promptPresets, promptGroups, promptSections, choiceBlocks } from "../../db/schema/index.js";
 import { newId, now } from "../../utils/id-generator.js";
+import { estimateEnabledStaticPresetTokens } from "@marinara-engine/shared";
 import type {
   CreatePromptPresetInput,
   UpdatePromptPresetInput,
@@ -18,11 +19,15 @@ import type {
 import {
   DEFAULT_GENERATION_PARAMS,
   isStockMarinaraUniversalPreset,
+  parseTagList,
+  parseGamePresetStorySettings,
   resolveScopedRegexMode,
+  serializeGamePresetStorySettings,
   withoutPresetTokenLimits,
 } from "@marinara-engine/shared";
 import { normalizeTimestampOverrides, type TimestampOverrides } from "../import/import-timestamps.js";
 import { createLibraryFoldersStorage } from "./library-folders.storage.js";
+import { parseJsonRecord } from "../../utils/large-json.js";
 
 function resolveTimestamps(overrides?: TimestampOverrides | null) {
   const normalized = normalizeTimestampOverrides(overrides);
@@ -31,19 +36,6 @@ function resolveTimestamps(overrides?: TimestampOverrides | null) {
     createdAt,
     updatedAt: normalized?.updatedAt ?? createdAt,
   };
-}
-
-function parseJsonRecord(raw: unknown): Record<string, unknown> {
-  if (!raw) return {};
-  if (typeof raw === "string") {
-    try {
-      const parsed = JSON.parse(raw) as unknown;
-      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {};
-    } catch {
-      return {};
-    }
-  }
-  return typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
 }
 
 function parseGenerationParameters(raw: unknown): Record<string, unknown> {
@@ -63,23 +55,55 @@ function parseDefaultChoices(raw: unknown): Record<string, string | string[]> {
   return normalized;
 }
 
+/** A preset that is not in Recently deleted (QC panel 7 p2-01). Every list and by-id read takes it. */
+const notTrashed = () => isNull(promptPresets.deletedAt);
+
 export function createPromptsStorage(db: DB) {
   return {
-    // ═══════════════════════════════════════════
-    //  Presets
-    // ═══════════════════════════════════════════
+    // Presets
 
     async list() {
-      return db.select().from(promptPresets).orderBy(desc(promptPresets.updatedAt));
+      return db.select().from(promptPresets).where(notTrashed()).orderBy(desc(promptPresets.updatedAt));
+    },
+
+    /** The preset list with each preset's size: enabled static sections only, read in one query for all presets. */
+    async listWithTokenEstimates() {
+      const [presets, sections] = await Promise.all([
+        db.select().from(promptPresets).where(notTrashed()).orderBy(desc(promptPresets.updatedAt)),
+        db
+          .select({
+            presetId: promptSections.presetId,
+            content: promptSections.content,
+            enabled: promptSections.enabled,
+            isMarker: promptSections.isMarker,
+          })
+          .from(promptSections),
+      ]);
+      const sectionsByPreset = new Map<string, Array<(typeof sections)[number]>>();
+      for (const section of sections) {
+        const list = sectionsByPreset.get(section.presetId) ?? [];
+        list.push(section);
+        sectionsByPreset.set(section.presetId, list);
+      }
+      return presets.map((preset) => ({
+        ...preset,
+        tokenEstimate: estimateEnabledStaticPresetTokens(sectionsByPreset.get(preset.id) ?? []),
+      }));
     },
 
     async getById(id: string) {
-      const rows = await db.select().from(promptPresets).where(eq(promptPresets.id, id));
+      const rows = await db
+        .select()
+        .from(promptPresets)
+        .where(and(eq(promptPresets.id, id), notTrashed()));
       return rows[0] ?? null;
     },
 
     async getDefault() {
-      const rows = await db.select().from(promptPresets).where(eq(promptPresets.isDefault, "true"));
+      const rows = await db
+        .select()
+        .from(promptPresets)
+        .where(and(eq(promptPresets.isDefault, "true"), notTrashed()));
       return rows[0] ?? null;
     },
 
@@ -93,6 +117,7 @@ export function createPromptsStorage(db: DB) {
         imagePath: input.imagePath ?? null,
         conversationPrompt: input.conversationPrompt ?? "",
         gamePrompt: input.gamePrompt ?? "",
+        gameStorySettings: serializeGamePresetStorySettings(input.gameStorySettings),
         sectionOrder: JSON.stringify([]),
         groupOrder: JSON.stringify([]),
         variableGroups: JSON.stringify(input.variableGroups ?? []),
@@ -102,7 +127,9 @@ export function createPromptsStorage(db: DB) {
         scopedRegexMode: input.scopedRegexMode ?? "disabled",
         isDefault: String(input.isDefault ?? false),
         author: input.author ?? "",
+        tags: JSON.stringify(input.tags ?? []),
         systemKey: "",
+        sillyTavernExtras: "",
         createdAt: timestamp.createdAt,
         updatedAt: timestamp.updatedAt,
       });
@@ -116,6 +143,8 @@ export function createPromptsStorage(db: DB) {
       if (data.imagePath !== undefined) updateFields.imagePath = data.imagePath;
       if (data.conversationPrompt !== undefined) updateFields.conversationPrompt = data.conversationPrompt;
       if (data.gamePrompt !== undefined) updateFields.gamePrompt = data.gamePrompt;
+      if (data.gameStorySettings !== undefined)
+        updateFields.gameStorySettings = serializeGamePresetStorySettings(data.gameStorySettings);
       if (data.sectionOrder !== undefined) updateFields.sectionOrder = JSON.stringify(data.sectionOrder);
       if (data.groupOrder !== undefined) updateFields.groupOrder = JSON.stringify(data.groupOrder);
       if (data.variableGroups !== undefined) updateFields.variableGroups = JSON.stringify(data.variableGroups);
@@ -140,10 +169,62 @@ export function createPromptsStorage(db: DB) {
       if (data.wrapFormat !== undefined) updateFields.wrapFormat = data.wrapFormat;
       if (data.scopedRegexMode !== undefined) updateFields.scopedRegexMode = data.scopedRegexMode;
       if (data.author !== undefined) updateFields.author = data.author;
+      if (data.tags !== undefined) updateFields.tags = JSON.stringify(data.tags);
       if ((data as any).defaultChoices !== undefined)
         updateFields.defaultChoices = JSON.stringify((data as any).defaultChoices);
       await db.update(promptPresets).set(updateFields).where(eq(promptPresets.id, id));
       return this.getById(id);
+    },
+
+    // ── Recently deleted (QC panel 7 p2-01) ──
+    // A deleted preset keeps its row, sections, groups, choices and picture, and chats keep pointing at it, so
+    // Restore puts it back as it was. Lists and by-id reads skip it meanwhile; `remove` takes it away for good.
+
+    /** A preset whether or not it is in Recently deleted: for the trash's own restore and delete-for-good. */
+    async getByIdIncludingTrashed(id: string) {
+      const [row] = await db.select().from(promptPresets).where(eq(promptPresets.id, id));
+      return row ?? null;
+    },
+
+    /** Presets in Recently deleted, newest delete first. */
+    async listTrashed() {
+      return db
+        .select()
+        .from(promptPresets)
+        .where(isNotNull(promptPresets.deletedAt))
+        .orderBy(desc(promptPresets.deletedAt));
+    },
+
+    /** Move a preset to Recently deleted. False when it is unknown or already there. */
+    async trash(id: string, deletedAt = now()) {
+      const [row] = await db
+        .select({ id: promptPresets.id })
+        .from(promptPresets)
+        .where(and(eq(promptPresets.id, id), notTrashed()));
+      if (!row) return false;
+      await db.update(promptPresets).set({ deletedAt }).where(eq(promptPresets.id, id));
+      return true;
+    },
+
+    /** Bring a preset back from Recently deleted. False when it is not there. */
+    async restoreTrashed(id: string) {
+      const [row] = await db
+        .select({ id: promptPresets.id })
+        .from(promptPresets)
+        .where(and(eq(promptPresets.id, id), isNotNull(promptPresets.deletedAt)));
+      if (!row) return false;
+      await db.update(promptPresets).set({ deletedAt: null }).where(eq(promptPresets.id, id));
+      return true;
+    },
+
+    /** Ids of presets in Recently deleted longer than `retentionMs` before `nowMs`. */
+    async listExpiredTrash(nowMs: number, retentionMs: number) {
+      const cutoff = new Date(nowMs - retentionMs).toISOString();
+      const rows = await db
+        .select({ id: promptPresets.id })
+        .from(promptPresets)
+        .where(and(isNotNull(promptPresets.deletedAt), lt(promptPresets.deletedAt, cutoff)));
+      return rows.map((row) => row.id);
     },
 
     async remove(id: string) {
@@ -160,6 +241,10 @@ export function createPromptsStorage(db: DB) {
       return this.getById(id);
     },
 
+    async setSillyTavernExtras(id: string, sillyTavernExtras: string) {
+      await db.update(promptPresets).set({ sillyTavernExtras }).where(eq(promptPresets.id, id));
+    },
+
     async setSystemKey(id: string, systemKey: string) {
       await db.update(promptPresets).set({ systemKey, updatedAt: now() }).where(eq(promptPresets.id, id));
       return this.getById(id);
@@ -174,14 +259,17 @@ export function createPromptsStorage(db: DB) {
         imagePath: preset.imagePath,
         conversationPrompt: preset.conversationPrompt,
         gamePrompt: preset.gamePrompt,
+        gameStorySettings: parseGamePresetStorySettings(preset.gameStorySettings),
         variableGroups: JSON.parse(preset.variableGroups as string),
         variableValues: JSON.parse(preset.variableValues as string),
         parameters: JSON.parse(preset.parameters as string),
         wrapFormat: preset.wrapFormat as "xml" | "markdown",
         scopedRegexMode: resolveScopedRegexMode(preset.scopedRegexMode),
         author: preset.author,
+        tags: parseTagList(preset.tags),
       });
       if (!newPreset) return null;
+      if (preset.sillyTavernExtras) await this.setSillyTavernExtras(newPreset.id, preset.sillyTavernExtras);
 
       // Copy groups with ID mapping
       const groupMap = new Map<string, string>();
@@ -257,9 +345,7 @@ export function createPromptsStorage(db: DB) {
       return this.getById(newPreset.id);
     },
 
-    // ═══════════════════════════════════════════
-    //  Groups
-    // ═══════════════════════════════════════════
+    // Groups
 
     async listGroups(presetId: string) {
       return db.select().from(promptGroups).where(eq(promptGroups.presetId, presetId)).orderBy(promptGroups.order);
@@ -339,9 +425,7 @@ export function createPromptsStorage(db: DB) {
       }
     },
 
-    // ═══════════════════════════════════════════
-    //  Sections
-    // ═══════════════════════════════════════════
+    // Sections
 
     async listSections(presetId: string) {
       return db
@@ -425,9 +509,7 @@ export function createPromptsStorage(db: DB) {
       }
     },
 
-    // ═══════════════════════════════════════════
-    //  Choice Blocks (Preset Variables)
-    // ═══════════════════════════════════════════
+    // Choice Blocks (Preset Variables)
 
     async listChoiceBlocksForPreset(presetId: string) {
       return db

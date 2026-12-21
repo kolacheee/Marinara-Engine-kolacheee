@@ -63,9 +63,20 @@ type TouchFolderDragOptions = {
   /** Set when reordering also commits the destination folder. */
   reorderHandlesDrop?: boolean;
   onReorder?: (ids: string[], target: string, edge: InsertEdge, visibleIds: string[]) => void;
+  /**
+   * Nested folders (#10402): a drop on the middle of a row marked `data-folder-nestable` (its header, for a folder
+   * that holds its contents) goes inside that row's folder instead of next to it.
+   */
+  onNest?: (ids: string[], parentId: string) => void;
   onActivate: (id: string) => void;
   onDrop: (id: string, x: number, y: number, ids: string[]) => void;
   onCancel?: (id: string, active: boolean) => void;
+  /**
+   * A finger held still until the drag picked the item up, then lifted without moving: a long-press,
+   * not a drag. The drag is cancelled (nothing moves) and this is called instead, e.g. to open an
+   * action sheet. Without it, the lift drops the item where it was.
+   */
+  onHoldRelease?: (id: string) => void;
 };
 
 type StartTouchDragOptions = {
@@ -90,7 +101,7 @@ const DEFAULT_AUTO_SCROLL_MAX_SPEED_PX = 18;
 const WEBKIT_TOUCH_CALLOUT_PROPERTY = "-webkit-touch-callout";
 const WEBKIT_USER_DRAG_PROPERTY = "-webkit-user-drag";
 const TOUCH_DRAG_ACTIVE_TOUCH_ACTION = "none";
-export const TOUCH_DRAG_PREVIEW_Z_INDEX = "100000";
+export const TOUCH_DRAG_PREVIEW_Z_INDEX = "var(--mari-layer-omnibar)";
 
 function restoreStyleProperty(style: CSSStyleDeclaration, property: string, value: string) {
   if (value) {
@@ -177,7 +188,22 @@ function clearDropFeedback(drag: TouchFolderDragState) {
   drag.insertEdge = null;
 }
 
-function updateDropFeedback(drag: TouchFolderDragState, reorderEnabled: boolean) {
+type DropFeedback = { nest: string } | { target: string; edge: InsertEdge; visibleIds: string[] } | null;
+
+/** A nestable folder row is measured by its header (first child), not by the subfolders and items open below it. */
+function dropRect(row: HTMLElement) {
+  const header =
+    row.hasAttribute("data-folder-nestable") && row.tagName !== "BUTTON" && row.firstElementChild instanceof HTMLElement
+      ? row.firstElementChild
+      : row;
+  return header.getBoundingClientRect();
+}
+
+function updateDropFeedback(
+  drag: TouchFolderDragState,
+  options: Pick<TouchFolderDragOptions, "onReorder" | "onNest">,
+): DropFeedback {
+  const reorderEnabled = !!options.onReorder;
   const kind = drag.sourceElement.dataset.dragKind;
   if (!kind) return null;
   const hit = document.elementFromPoint(drag.lastX, drag.lastY);
@@ -209,9 +235,32 @@ function updateDropFeedback(drag: TouchFolderDragState, reorderEnabled: boolean)
       }
     }
   }
-  if (row && row.dataset.dragKind === kind && drag.ids.includes(row.dataset.dragId ?? "")) {
+  if (
+    row &&
+    row.dataset.dragKind === kind &&
+    (drag.ids.includes(row.dataset.dragId ?? "") || (row !== drag.sourceElement && drag.sourceElement.contains(row)))
+  ) {
+    // Its own row, or a subfolder drawn inside the folder being dragged.
     clearDropFeedback(drag);
     return null;
+  }
+  if (
+    options.onNest &&
+    row?.dataset.dragKind === kind &&
+    row.dataset.dragId &&
+    row.hasAttribute("data-folder-nestable")
+  ) {
+    // The middle half of the header nests; its top and bottom quarters still place the folder before or after.
+    const header = dropRect(row);
+    const band = header.height / 4;
+    if (drag.lastY > header.top + band && drag.lastY < header.bottom - band) {
+      if (drag.feedbackElement !== row || drag.insertEdge) {
+        clearDropFeedback(drag);
+        row.setAttribute("data-drag-target", "inside");
+        drag.feedbackElement = row;
+      }
+      return { nest: row.dataset.dragId };
+    }
   }
   if (reorderEnabled && row?.dataset.dragKind === kind && row.dataset.dragId) {
     // Installed agents keep their categories; only cross-folder moves change a container.
@@ -224,7 +273,8 @@ function updateDropFeedback(drag: TouchFolderDragState, reorderEnabled: boolean)
       clearDropFeedback(drag);
       return null;
     }
-    const rect = row.getBoundingClientRect();
+    // Measured by the header, a release below an open folder's name lands after the folder.
+    const rect = dropRect(row);
     const layout = row.parentElement ? getComputedStyle(row.parentElement) : null;
     const horizontal = layout?.display === "grid" || (layout?.display === "flex" && layout.flexDirection === "row");
     const offset = horizontal ? drag.lastX - (rect.left + rect.width / 2) : drag.lastY - (rect.top + rect.height / 2);
@@ -330,10 +380,12 @@ export function useTouchFolderDrag({
   autoScrollMaxSpeedPx = DEFAULT_AUTO_SCROLL_MAX_SPEED_PX,
   getDragIds,
   onReorder,
+  onNest,
   reorderHandlesDrop,
   onActivate,
   onDrop,
   onCancel,
+  onHoldRelease,
 }: TouchFolderDragOptions) {
   const { t } = useTranslation();
   const resolvedMoveActivateThresholdPx = moveActivateThresholdPx ?? DEFAULT_TOUCH_DRAG_ACTIVATE_THRESHOLD_PX;
@@ -345,10 +397,12 @@ export function useTouchFolderDrag({
     autoScrollMaxSpeedPx,
     getDragIds,
     onReorder,
+    onNest,
     reorderHandlesDrop,
     onActivate,
     onDrop,
     onCancel,
+    onHoldRelease,
   });
   const removeListenersRef = useRef<(() => void) | null>(null);
   const releaseClickCleanupRef = useRef<(() => void) | null>(null);
@@ -360,10 +414,12 @@ export function useTouchFolderDrag({
     autoScrollMaxSpeedPx,
     getDragIds,
     onReorder,
+    onNest,
     reorderHandlesDrop,
     onActivate,
     onDrop,
     onCancel,
+    onHoldRelease,
   };
 
   const clearDragTimer = useCallback((drag: TouchFolderDragState) => {
@@ -415,7 +471,7 @@ export function useTouchFolderDrag({
 
     scroll.target.scrollBy(scroll.deltaY);
     updatePreviewPosition(drag);
-    updateDropFeedback(drag, !!optionsRef.current.onReorder);
+    updateDropFeedback(drag, optionsRef.current);
     drag.autoScrollFrame = window.requestAnimationFrame(runAutoScroll);
   }, [getAutoScrollDelta]);
 
@@ -472,7 +528,9 @@ export function useTouchFolderDrag({
     (drop = false) => {
       const drag = dragRef.current;
       if (!drag) return;
-      const insertion = drop && drag.active ? updateDropFeedback(drag, !!optionsRef.current.onReorder) : null;
+      const found = drop && drag.active ? updateDropFeedback(drag, optionsRef.current) : null;
+      const nestInto = found && "nest" in found ? found.nest : null;
+      const insertion = found && "target" in found ? found : null;
       clearDragTimer(drag);
       stopAutoScroll(drag);
       const insertionElement = insertion ? drag.feedbackElement : null;
@@ -509,7 +567,10 @@ export function useTouchFolderDrag({
         const rect = insertionElement?.getBoundingClientRect();
         const x = rect ? rect.left + rect.width / 2 : drag.lastX;
         const y = rect ? rect.top + rect.height / 2 : drag.lastY;
-        if (insertion && options.reorderHandlesDrop) {
+        if (nestInto) {
+          options.onNest?.(drag.ids, nestInto);
+          options.onCancel?.(drag.id, true);
+        } else if (insertion && options.reorderHandlesDrop) {
           options.onReorder?.(drag.ids, insertion.target, insertion.edge, insertion.visibleIds);
           options.onCancel?.(drag.id, true);
         } else {
@@ -614,7 +675,7 @@ export function useTouchFolderDrag({
           }
         }
         updatePreviewPosition(drag);
-        updateDropFeedback(drag, !!optionsRef.current.onReorder);
+        updateDropFeedback(drag, optionsRef.current);
         scheduleAutoScroll(drag);
       }
     },
@@ -666,6 +727,18 @@ export function useTouchFolderDrag({
       }
       drag.lastX = touch.clientX;
       drag.lastY = touch.clientY;
+      const onHoldRelease = optionsRef.current.onHoldRelease;
+      if (
+        onHoldRelease &&
+        drag.active &&
+        drag.ids.length === 1 &&
+        Math.hypot(touch.clientX - drag.startX, touch.clientY - drag.startY) <=
+          optionsRef.current.moveActivateThresholdPx
+      ) {
+        cancelTouchDrag(false);
+        onHoldRelease(drag.id);
+        return;
+      }
       cancelTouchDrag(true);
     },
     [cancelTouchDrag, scheduleAutoScroll, t],
@@ -712,7 +785,7 @@ export function useTouchFolderDrag({
       }
       if (drag.active) {
         updatePreviewPosition(drag);
-        updateDropFeedback(drag, !!optionsRef.current.onReorder);
+        updateDropFeedback(drag, optionsRef.current);
         scheduleAutoScroll(drag);
       }
     },
@@ -786,6 +859,9 @@ export function useTouchFolderDrag({
     ) => {
       const touch = "touches" in event ? event.touches[0] : null;
       if (!("touches" in event) && event.button !== 0) return;
+      // React bubbles a press in a portal (a row's menu sheet or its backdrop) up to the row. That is no drag: the
+      // portal can close on pointerdown, and the touch's end then never reaches the window, leaving the row stuck.
+      if (event.target instanceof Node && !event.currentTarget.contains(event.target)) return;
       const interactiveTarget =
         event.target instanceof Element
           ? event.target.closest(

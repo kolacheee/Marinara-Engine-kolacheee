@@ -124,7 +124,7 @@ Containers do not update themselves. Make a backup first (see [Backing Up and Re
 docker compose pull && docker compose up -d
 ```
 
-With Podman, use `podman compose` instead. In the app, **Settings → Advanced → Updates → Check for Updates** shows the image tag and this command. The app cannot apply the update itself for a container.
+With Podman, use `podman compose` instead. In the app, **Settings → Advanced → Updates → Check for updates** shows the image tag and this command. The app cannot apply the update itself for a container.
 
 To go back to an older release, set its tag on the `image:` line of `docker-compose.yml`, then run `docker compose up -d`. See [Going back to an older version](../UPGRADING.md#downgrading-to-an-older-version) first. Older builds cannot open data that newer builds saved.
 
@@ -153,13 +153,13 @@ The lite image is a smaller download built on Wolfi, a minimal Linux base for co
 
 | Left out of lite | What you lose |
 | --- | --- |
-| Built-in model | You cannot run an AI model on your own hardware. |
+| Sidecar (the built-in model) | Marinara cannot run its own small AI model for helper jobs. |
 | Local embedding model | No on-device text embeddings. |
 | Memory Recall (semantic search) | It depends on the local embedding model. |
 | Local Whisper voice input | No speech-to-text for Conversation calls. |
 | Avatar mood reader | 2D and 3D Avatars pick faces from a word list, not from the small local emotion model. |
 
-Everything else works: chat, roleplay, Game Mode, agents, lorebooks, characters and remote AI services. For AI features you must add an account for an outside service. See [Connecting to an AI Provider](../connections/connecting-to-a-provider.md).
+Everything else works: chat, roleplay, Game Mode, agents, lorebooks, characters and remote AI services. For AI features you must add a connection for an outside service. See [Connecting to an AI Provider](../connections/connecting-to-a-provider.md).
 
 ```bash
 docker run -d --name marinara-lite \

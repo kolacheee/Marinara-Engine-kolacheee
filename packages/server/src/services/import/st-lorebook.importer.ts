@@ -3,18 +3,22 @@ import {
   saveDecodedLorebookImages,
   discardImportedLorebookImages,
 } from "../lorebook/lorebook-images.js";
-// ──────────────────────────────────────────────
-// Importer: SillyTavern World Info / Lorebook
-// ──────────────────────────────────────────────
 import type { DB } from "../../db/connection.js";
 import { inArray } from "../../db/file-query.js";
 import { lorebookEntries } from "../../db/schema/index.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { createLorebooksStorage } from "../storage/lorebooks.storage.js";
 import type { CreateLorebookEntryInput, LorebookCategory } from "@marinara-engine/shared";
-import { parseLorebookDecisionActivation } from "@marinara-engine/shared";
+import {
+  escapeRegExp,
+  lorebookCategorySchema,
+  parseLorebookDecisionActivation,
+  withImportTags,
+  type ImportTagOptions,
+} from "@marinara-engine/shared";
 import type { TimestampOverrides } from "./import-timestamps.js";
 import { resolveLorebookEntryRole } from "./lorebook-role.js";
+import { nameFromFileName } from "./st-world-links.js";
 
 interface STWorldInfoEntry {
   uid?: number;
@@ -82,10 +86,12 @@ interface STWorldInfo {
   recursiveScanning?: boolean;
   max_recursion_depth?: number;
   maxRecursionDepth?: number;
+  /** Marinara extension: the online browser sends the source's tags. */
+  tags?: unknown;
   extensions?: Record<string, unknown>;
 }
 
-// ── Category auto-detection ──
+// Category auto-detection
 
 const CATEGORY_SIGNALS: Record<LorebookCategory, string[]> = {
   world: [
@@ -243,10 +249,10 @@ export function resolvePosition(value: unknown): number {
   const positionMap: Record<number, number> = {
     0: 0, // ST before_char
     1: 1, // ST after_char
-    2: 0, // ST ANTop
-    3: 1, // ST ANBottom
+    2: 2, // ST ANTop: at depth 4, where SillyTavern puts the Author's Note (see importSTLorebook)
+    3: 2, // ST ANBottom: the same, just after it
     4: 2, // ST @D / at-depth
-    5: 0, // ST EMTop
+    5: 1, // ST EMTop: the examples sit after the character definitions in SillyTavern
     6: 1, // ST EMBottom
     7: 7, // ST Outlet
   };
@@ -296,10 +302,6 @@ function withSillyTavernEntryExtensions(entry: STWorldInfoEntry): STWorldInfoEnt
   return filled as STWorldInfoEntry;
 }
 
-function escapeRegexLiteral(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 function parseSlashDelimitedRegex(value: string): { source: string } | null {
   const match = value.match(/^\/(.+)\/([dgimsuvy]*)$/u);
   const source = match?.[1];
@@ -319,7 +321,7 @@ function normalizeRegexKeys(
     const parsed = parseSlashDelimitedRegex(key);
     if (parsed) return parsed.source;
     if (options.entryUsesRegex) return key;
-    const escaped = escapeRegexLiteral(key);
+    const escaped = escapeRegExp(key);
     return options.matchWholeWords ? `\\b${escaped}\\b` : escaped;
   });
 }
@@ -367,9 +369,8 @@ function detectCategory(entries: STWorldInfoEntry[], name?: string): LorebookCat
  * Auto-detect a tag for an individual entry based on its content/keys.
  */
 function detectEntryTag(entry: STWorldInfoEntry): string {
-  const text = [entry.comment ?? entry.name ?? "", entry.content ?? "", ...asStringArray(entry.key ?? entry.keys)]
-    .join(" ")
-    .toLowerCase();
+  // The name and keys only: the content mentions too much ("lighthouse" is not a house).
+  const text = [entry.comment ?? entry.name ?? "", ...asStringArray(entry.key ?? entry.keys)].join(" ").toLowerCase();
   const tagSignals: Record<string, string[]> = {
     location: [
       "city",
@@ -390,7 +391,7 @@ function detectEntryTag(entry: STWorldInfoEntry): string {
     item: ["sword", "potion", "artifact", "weapon", "armor", "ring", "amulet", "scroll", "tome"],
     faction: ["guild", "order", "alliance", "faction", "clan", "tribe", "house", "court"],
     lore: ["history", "legend", "myth", "prophecy", "ancient", "origin", "creation", "divine"],
-    magic: ["spell", "enchant", "ritual", "arcane", "mana", "rune", "conjur", "summon"],
+    magic: ["spell", "enchant*", "ritual", "arcane", "mana", "rune", "conjur*", "summon*"],
     creature: ["dragon", "beast", "monster", "demon", "undead", "spirit", "elemental", "golem"],
     event: ["battle", "war", "festival", "ceremony", "ritual", "tournament", "coronation"],
   };
@@ -400,7 +401,10 @@ function detectEntryTag(entry: STWorldInfoEntry): string {
   for (const [tag, signals] of Object.entries(tagSignals)) {
     let score = 0;
     for (const signal of signals) {
-      if (text.includes(signal)) score++;
+      // Whole words; a trailing * lets a stem continue ("enchant" in "enchantment").
+      const stem = signal.endsWith("*");
+      const word = escapeRegExp(stem ? signal.slice(0, -1) : signal);
+      if (new RegExp(stem ? `\\b${word}\\w*` : `\\b${word}\\b`).test(text)) score++;
     }
     if (score > bestScore) {
       bestScore = score;
@@ -410,6 +414,14 @@ function detectEntryTag(entry: STWorldInfoEntry): string {
   return bestTag;
 }
 
+/**
+ * An entry setting with no equal here, moved to the closest place (SillyTavern's Author's Note and examples), or
+ * entries given a tag guessed from their names and keys ("location" for a "tavern"), so the guess is not silent.
+ */
+export type LorebookImportNote =
+  | { kind: "positionMoved"; from: "authorsNote" | "exampleMessages"; count: number }
+  | { kind: "tagsGuessed"; count: number };
+
 export interface LorebookImportResult {
   success: true;
   lorebookId: string;
@@ -417,6 +429,70 @@ export interface LorebookImportResult {
   category: LorebookCategory;
   entriesImported: number;
   reimported: boolean;
+  /**
+   * A book that doesn't carry its own recursion setting (SillyTavern keeps it in its global settings, which this
+   * import didn't have): "recursionOn" when it was turned on because the entries use the recursion switches,
+   * "defaults" when the book got this Engine's defaults (scan depth 2, recursion off).
+   */
+  scanSettings?: "recursionOn" | "defaults";
+  notes: LorebookImportNote[];
+}
+
+/** SillyTavern's global World Info settings, as lorebook settings here (see readSTWorldInfoSettings). */
+export interface STWorldInfoSettings {
+  scanDepth?: number;
+  tokenBudget?: number;
+  recursiveScanning?: boolean;
+  maxRecursionDepth?: number;
+}
+
+/**
+ * SillyTavern's World Info settings from its settings.json (`world_info_settings`, or the same keys at the top in
+ * older files): scan depth, recursion and its step limit, and the token budget cap. Its main budget is a share of
+ * the context, which has no equal here, so only a set cap comes over.
+ */
+export function readSTWorldInfoSettings(settings: unknown): STWorldInfoSettings | null {
+  if (!settings || typeof settings !== "object") return null;
+  const root = settings as Record<string, unknown>;
+  const nested = root.world_info_settings;
+  const source = nested && typeof nested === "object" ? (nested as Record<string, unknown>) : root;
+  const whole = (value: unknown) =>
+    typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.floor(value) : undefined;
+  const result: STWorldInfoSettings = {};
+  const depth = whole(source.world_info_depth);
+  if (depth !== undefined) result.scanDepth = depth;
+  const cap = whole(source.world_info_budget_cap);
+  if (cap) result.tokenBudget = cap;
+  if (typeof source.world_info_recursive === "boolean") result.recursiveScanning = source.world_info_recursive;
+  const steps = whole(source.world_info_max_recursion_steps);
+  // 0 is "no limit" there; 10 is the most here.
+  if (steps !== undefined) result.maxRecursionDepth = steps === 0 ? 10 : Math.min(Math.max(steps, 1), 10);
+  return Object.keys(result).length > 0 ? result : null;
+}
+
+/** SillyTavern's lorebook links from settings.json: books on for every chat, and extra books per character. */
+export function readSTWorldInfoLinks(settings: unknown): {
+  globalBooks: string[];
+  characterBooks: Array<{ character: string; books: string[] }>;
+} {
+  const root = settings && typeof settings === "object" ? (settings as Record<string, unknown>) : {};
+  const nested = root.world_info_settings;
+  const source = nested && typeof nested === "object" ? (nested as Record<string, unknown>) : root;
+  const worldInfo =
+    source.world_info && typeof source.world_info === "object" ? (source.world_info as Record<string, unknown>) : {};
+  const names = (value: unknown) =>
+    Array.isArray(value)
+      ? value.filter((name): name is string => typeof name === "string" && name.trim().length > 0)
+      : [];
+  const characterBooks = (Array.isArray(worldInfo.charLore) ? worldInfo.charLore : []).flatMap((item: unknown) => {
+    if (!item || typeof item !== "object") return [];
+    const record = item as Record<string, unknown>;
+    const books = names(record.extraBooks);
+    return typeof record.name === "string" && record.name.trim() && books.length > 0
+      ? [{ character: record.name, books }]
+      : [];
+  });
+  return { globalBooks: names(worldInfo.globalSelect), characterBooks };
 }
 
 /**
@@ -431,9 +507,25 @@ export async function importSTLorebook(
     fallbackName?: string;
     timestampOverrides?: TimestampOverrides | null;
     existingLorebookId?: string | null;
+    /** Hide a newly made lorebook from the Lorebook library (a card's embedded book); a reimport keeps its visibility. */
+    hiddenFromLibrary?: boolean;
     allowLocalImagePaths?: boolean;
+    /** The "Tag imported" / "Tag source" checkboxes. Left out, the book gets no import tags. */
+    importTags?: ImportTagOptions;
+    /** The source tag; SillyTavern by default. */
+    source?: string;
     /** Runs with the imported rows, before commit and chat-reference cleanup. */
     beforeCommit?: (tx: DB, result: LorebookImportResult) => Promise<void>;
+    /**
+     * SillyTavern's global World Info settings (settings.json), for what the book itself doesn't say: SillyTavern
+     * keeps scan depth, budget and recursion there, not in the book.
+     */
+    worldInfoSettings?: STWorldInfoSettings | null;
+    /**
+     * Wraps the import's transaction, inside the chat metadata queues a reimport takes. A caller's own lock goes here,
+     * so the lock order stays chat metadata queues, then the caller's lock, then the transaction.
+     */
+    aroundTransaction?: <R>(run: () => Promise<R>) => Promise<R>;
   },
 ): Promise<LorebookImportResult> {
   const wi = raw as unknown as STWorldInfo;
@@ -454,31 +546,64 @@ export async function importSTLorebook(
       let lorebook: Record<string, unknown> | null = null;
       const existingEntryIds: string[] = [];
       let createdLorebook = false;
-      const detectedCategory = detectCategory(entryList, wi.name);
+      // A Marinara export says its category; a card's own book is a Character lorebook unless it says otherwise.
+      const exportedCategory = lorebookCategorySchema.safeParse(
+        (wi as { extensions?: { marinaraCategory?: unknown } }).extensions?.marinaraCategory,
+      );
+      const detectedCategory: LorebookCategory = exportedCategory.success
+        ? exportedCategory.data
+        : options?.characterId
+          ? "character"
+          : detectCategory(entryList, wi.name);
 
       const lbName = options?.namePrefix
         ? `${options.namePrefix} — ${wi.name ?? "Lorebook"}`
-        : (wi.name ?? options?.fallbackName ?? "Imported Lorebook");
+        : (wi.name ??
+          (options?.fallbackName ? nameFromFileName(options.fallbackName) : undefined) ??
+          "Imported Lorebook");
 
+      const importTags = Array.isArray(wi.tags)
+        ? [...new Set(wi.tags.filter((tag): tag is string => typeof tag === "string").map((tag) => tag.trim()))].filter(
+            Boolean,
+          )
+        : [];
       // Only the settings the book carries; a reimport keeps the linked lorebook's own value for the rest.
       const recursiveScanning = wi.recursive_scanning ?? wi.recursiveScanning;
+      const globalSettings = options?.worldInfoSettings ?? null;
+      // A book without its own recursion setting whose entries use the recursion switches was written for
+      // recursive scanning, which SillyTavern has on by default; without the global settings it is turned on.
+      const recursionFromEntries =
+        recursiveScanning == null &&
+        globalSettings?.recursiveScanning === undefined &&
+        entryList.some((entry) => entry.preventRecursion || entry.excludeRecursion || entry.delayUntilRecursion);
       const bookSettings = {
         description: nonEmptyString(wi.description) ?? undefined,
-        scanDepth: asNullableNumber(wi.scan_depth ?? wi.scanDepth) ?? undefined,
-        tokenBudget: asNullableNumber(wi.token_budget ?? wi.tokenBudget) ?? undefined,
-        recursiveScanning: recursiveScanning == null ? undefined : Boolean(recursiveScanning),
-        maxRecursionDepth: asNullableNumber(wi.max_recursion_depth ?? wi.maxRecursionDepth) ?? undefined,
+        scanDepth: asNullableNumber(wi.scan_depth ?? wi.scanDepth) ?? globalSettings?.scanDepth,
+        tokenBudget: asNullableNumber(wi.token_budget ?? wi.tokenBudget) ?? globalSettings?.tokenBudget,
+        recursiveScanning:
+          recursiveScanning == null
+            ? recursionFromEntries || globalSettings?.recursiveScanning
+            : Boolean(recursiveScanning),
+        maxRecursionDepth:
+          asNullableNumber(wi.max_recursion_depth ?? wi.maxRecursionDepth) ?? globalSettings?.maxRecursionDepth,
       };
       const lorebookInput = {
         name: lbName,
-        description: bookSettings.description ?? "Imported from SillyTavern",
+        // Where it came from is a tag now ("Imported", "ST"), not text in the description.
+        description: bookSettings.description ?? "",
         category: detectedCategory,
         scanDepth: bookSettings.scanDepth ?? 2,
         tokenBudget: bookSettings.tokenBudget ?? 2048,
         recursiveScanning: bookSettings.recursiveScanning ?? false,
         maxRecursionDepth: bookSettings.maxRecursionDepth ?? 3,
         generatedBy: "import" as const,
+        ...(options?.importTags
+          ? { tags: withImportTags(importTags, options.source ?? "st", options.importTags) }
+          : importTags.length > 0
+            ? { tags: importTags }
+            : {}),
         ...(options?.characterId ? { characterIds: [options.characterId] } : {}),
+        ...(options?.hiddenFromLibrary ? { hiddenFromLibrary: true } : {}),
       };
 
       const existingLorebookId = options?.existingLorebookId ?? null;
@@ -503,6 +628,9 @@ export async function importSTLorebook(
       const lorebookId = lorebook.id as string;
       const lorebookName = typeof lorebook.name === "string" ? lorebook.name : lbName;
       let imported = 0;
+      let movedFromAuthorsNote = 0;
+      let movedFromExamples = 0;
+      let tagsGuessed = 0;
 
       for (const entry of entryList) {
         // Resolve fields that differ between ST World Info format and V2 Character Book format
@@ -517,7 +645,19 @@ export async function importSTLorebook(
         // V2 position can be string ("before_char"/"after_char") — map to number
         const resolvedPosition = resolvePosition(entry.position);
         // Role can be a number (ST) or string (V2)
-        const resolvedRole = resolveLorebookEntryRole(entry.role);
+        let resolvedRole = resolveLorebookEntryRole(entry.role);
+        let resolvedDepth = asNumber(entry.depth, 4);
+        let positionOrder = resolvedOrder;
+        // SillyTavern's Before/After Author's Note: at depth 4 as system, where SillyTavern (and Marinara) put
+        // the note itself; After lands just behind Before. Around the examples: after the character definitions.
+        if (entry.position === 2 || entry.position === 3) {
+          resolvedRole = "system";
+          resolvedDepth = 4;
+          if (entry.position === 3) positionOrder += 1;
+          movedFromAuthorsNote++;
+        } else if (entry.position === 5 || entry.position === 6) {
+          movedFromExamples++;
+        }
         const resolvedCaseSensitive = entry.caseSensitive ?? entry.case_sensitive ?? false;
         const resolvedMatchWholeWords = entry.matchWholeWords ?? entry.match_whole_words ?? false;
         const entryUsesRegex = Boolean(entry.useRegex ?? entry.regex ?? false);
@@ -535,6 +675,9 @@ export async function importSTLorebook(
         });
         const sanitizedContent = normalizeString(entry.content);
         const sanitizedDescription = normalizeString(entry.description);
+        // SillyTavern entries have no tag: one is guessed from the name and keys, and the import says how many.
+        const entryTag = detectEntryTag(entry);
+        if (entryTag) tagsGuessed++;
 
         const input: CreateLorebookEntryInput = {
           lorebookId: lorebookId,
@@ -555,8 +698,8 @@ export async function importSTLorebook(
           useRegex: resolvedUseRegex,
           position: resolvedPosition,
           outletName: normalizeString(entry.outletName),
-          depth: asNumber(entry.depth, 4),
-          order: resolvedOrder,
+          depth: resolvedDepth,
+          order: positionOrder,
           role: resolvedRole,
           sticky: asNullableNumber(entry.sticky),
           cooldown: asNullableNumber(entry.cooldown),
@@ -564,12 +707,13 @@ export async function importSTLorebook(
           ephemeral: asNullableNumber(entry.ephemeral),
           group: entry.group ?? "",
           groupWeight: asNullableNumber(entry.groupWeight),
-          tag: detectEntryTag(entry),
+          tag: entryTag,
           relationships: {},
           dynamicState: {},
           activationConditions: [],
           schedule: null,
-          preventRecursion: entry.preventRecursion == null ? true : Boolean(entry.preventRecursion),
+          // Off when the file doesn't say, as in SillyTavern and the V2 card spec.
+          preventRecursion: Boolean(entry.preventRecursion ?? false),
           excludeRecursion: Boolean(entry.excludeRecursion ?? false),
           delayUntilRecursion: Boolean(entry.delayUntilRecursion ?? false),
           excludeFromVectorization: entry.vectorized === false ? true : entry.excludeFromVectorization === true,
@@ -606,6 +750,20 @@ export async function importSTLorebook(
         category: detectedCategory,
         entriesImported: imported,
         reimported: !!existingLorebookId,
+        ...(recursionFromEntries
+          ? { scanSettings: "recursionOn" as const }
+          : recursiveScanning == null && !globalSettings
+            ? { scanSettings: "defaults" as const }
+            : {}),
+        notes: [
+          ...(movedFromAuthorsNote > 0
+            ? [{ kind: "positionMoved" as const, from: "authorsNote" as const, count: movedFromAuthorsNote }]
+            : []),
+          ...(movedFromExamples > 0
+            ? [{ kind: "positionMoved" as const, from: "exampleMessages" as const, count: movedFromExamples }]
+            : []),
+          ...(tagsGuessed > 0 ? [{ kind: "tagsGuessed" as const, count: tagsGuessed }] : []),
+        ],
       };
       await options?.beforeCommit?.(tx, result);
       return { result, removedEntryIds: existingEntryIds };
@@ -613,14 +771,19 @@ export async function importSTLorebook(
     if (options?.existingLorebookId) {
       let result: LorebookImportResult | undefined;
       // Metadata queues precede the transaction; nested queue acquisition would deadlock.
-      await createChatsStorage(db).pruneLorebookChatMetadata(async (tx) => {
-        const imported = await mutate(tx);
-        result = imported.result;
-        return imported.removedEntryIds;
-      });
+      await createChatsStorage(db).pruneLorebookChatMetadata(
+        async (tx) => {
+          const imported = await mutate(tx);
+          result = imported.result;
+          return imported.removedEntryIds;
+        },
+        undefined,
+        { aroundTransaction: options.aroundTransaction },
+      );
       return result!;
     }
-    return (await db.transaction(mutate)).result;
+    const aroundTransaction = options?.aroundTransaction ?? (<R>(run: () => Promise<R>) => run());
+    return (await aroundTransaction(() => db.transaction(mutate))).result;
   } catch (error) {
     // The transaction restored all rows/references. Files are outside the store:
     // remove only newly written images, never reused paths owned by existing entries.

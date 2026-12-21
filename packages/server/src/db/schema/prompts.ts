@@ -1,6 +1,3 @@
-// ──────────────────────────────────────────────
-// Schema: Prompt Presets, Groups, Sections & Choices
-// ──────────────────────────────────────────────
 import { fileTable, text, integer } from "../file-schema.js";
 
 export const promptPresets = fileTable("prompt_presets", {
@@ -12,6 +9,8 @@ export const promptPresets = fileTable("prompt_presets", {
   conversationPrompt: text("conversation_prompt").notNull().default(""),
   /** Game-mode GM prompt template */
   gamePrompt: text("game_prompt").notNull().default(""),
+  /** JSON of the Game Mode story settings this preset carries (GamePresetStorySettings); empty = none */
+  gameStorySettings: text("game_story_settings").notNull().default(""),
   /** JSON array of section IDs in order */
   sectionOrder: text("section_order").notNull().default("[]"),
   /** JSON array of group IDs in order */
@@ -30,12 +29,23 @@ export const promptPresets = fileTable("prompt_presets", {
   defaultChoices: text("default_choices").notNull().default("{}"),
   /** Whether this is the built-in default preset */
   isDefault: text("is_default").notNull().default("false"),
-  /** Author of this preset */
   author: text("author").notNull().default(""),
+  /** JSON array of tags for organisation (e.g. "Imported", "ST" on an imported preset) */
+  tags: text("tags").notNull().default("[]"),
   /** Reserved identifier for Engine-owned presets; never accepted from user input. */
   systemKey: text("system_key").notNull().default(""),
+  /**
+   * JSON of a SillyTavern import's settings with no place here (StPresetExtras), written back by "Export for
+   * SillyTavern" so the file loads the same in SillyTavern. Empty for presets made here.
+   */
+  sillyTavernExtras: text("st_extras").notNull().default(""),
   /** Pre-computed semantic embedding of name/description/author (JSON float[]), null until vectorized (#4768) */
   embedding: text("embedding"),
+  /**
+   * Set when the item was moved to Recently deleted (ISO time; QC panel 7 p2-01). A trashed row keeps everything it
+   * links to, is left out of every list and by-id read, and is removed for good after the chat trash's retention period.
+   */
+  deletedAt: text("deleted_at"),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
@@ -66,7 +76,6 @@ export const promptSections = fileTable("prompt_sections", {
     .default("system"),
   enabled: text("enabled").notNull().default("true"),
   isMarker: text("is_marker").notNull().default("false"),
-  /** Group this section belongs to */
   groupId: text("group_id"),
   /** JSON MarkerConfig for marker sections */
   markerConfig: text("marker_config"),

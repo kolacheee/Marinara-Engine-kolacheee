@@ -1,53 +1,23 @@
 // ──────────────────────────────────────────────
 // Layout: Right Panel (polished with panel transitions)
 // ──────────────────────────────────────────────
-import {
-  Activity,
-  lazy,
-  Suspense,
-  useRef,
-  useState,
-  type ComponentType,
-  type LazyExoticComponent,
-  type ReactNode,
-} from "react";
+import { Activity, Suspense, memo, useRef, useState, type ReactNode } from "react";
 import { X, Users, BookOpen, FileText, Link, Sparkles, Settings, VenetianMask, Bot, Puzzle } from "lucide-react";
 import { useUIStore } from "../../stores/ui.store";
 import { useOverhaulActive } from "../../stores/overhaul.store";
-import { LibraryNav } from "../overhaul/LibraryNav";
+import { OverhaulSidePane } from "../overhaul/SidePane";
 import { cn } from "../../lib/utils";
 import { usePersonalExtensionContributions } from "../../lib/personal-extension-contributions";
 import { PersonalExtensionContributionIcon } from "../extensions/PersonalExtensionContributionIcon";
 import { PersonalExtensionContributionSlot } from "../extensions/PersonalExtensionContributionSlot";
 import { HelpTooltip } from "../ui/HelpTooltip";
+import { RIGHT_PANELS } from "./right-panel-panels";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { useLocalizedUiText } from "../../localization/use-localized-ui-text";
 import { usePanelKeyboardFocus } from "./use-panel-keyboard-focus";
 import type { PersonalExtensionContributionSurface } from "@marinara-engine/shared";
 
-const CharactersPanel = lazy(() =>
-  import("../panels/CharactersPanel").then((module) => ({ default: module.CharactersPanel })),
-);
-const LorebooksPanel = lazy(() =>
-  import("../panels/LorebooksPanel").then((module) => ({ default: module.LorebooksPanel })),
-);
-const PresetsPanel = lazy(() => import("../panels/PresetsPanel").then((module) => ({ default: module.PresetsPanel })));
-const ConnectionsPanel = lazy(() =>
-  import("../panels/ConnectionsPanel").then((module) => ({ default: module.ConnectionsPanel })),
-);
-const AgentsPanel = lazy(() => import("../panels/AgentsPanel").then((module) => ({ default: module.AgentsPanel })));
-const PersonasPanel = lazy(() =>
-  import("../panels/PersonasPanel").then((module) => ({ default: module.PersonasPanel })),
-);
-const SettingsPanel = lazy(() =>
-  import("../panels/SettingsPanel").then((module) => ({ default: module.SettingsPanel })),
-);
-const BotBrowserPanel = lazy(() =>
-  import("../panels/BotBrowserPanel").then((module) => ({ default: module.BotBrowserPanel })),
-);
-const PersonalExtensionPanel = lazy(() =>
-  import("../panels/PersonalExtensionPanel").then((module) => ({ default: module.PersonalExtensionPanel })),
-);
+// Panels load through right-panel-panels so the top bar can preload them on hover.
 
 type PanelConfig = { title: string; icon: ReactNode; gradient?: string; gradientClass?: string; helpKey?: string };
 
@@ -101,18 +71,6 @@ const PANEL_CONFIG: Record<string, PanelConfig> = {
   extensions: { title: "Extensions", icon: <Puzzle size="0.875rem" /> },
 };
 
-const PANELS: Record<string, LazyExoticComponent<ComponentType>> = {
-  "bot-browser": BotBrowserPanel,
-  characters: CharactersPanel,
-  lorebooks: LorebooksPanel,
-  presets: PresetsPanel,
-  connections: ConnectionsPanel,
-  agents: AgentsPanel,
-  personas: PersonasPanel,
-  settings: SettingsPanel,
-  extensions: PersonalExtensionPanel,
-};
-
 const PANEL_CONTRIBUTION_SURFACES: Partial<Record<string, Exclude<PersonalExtensionContributionSurface, "top-bar">>> = {
   "bot-browser": "bots",
   characters: "characters",
@@ -133,11 +91,15 @@ function PanelFallback() {
   );
 }
 
-export function RightPanel() {
-  // UI overhaul preview: the right pane is the Library section list.
+/**
+ * Memo: it takes no props, and AppShell renders again for every chat it shows (once for the id, once for the chat
+ * itself); the sidebar follows its own store reads instead of redrawing with the shell (QC Nov 28, sideways tablet).
+ */
+export const RightPanel = memo(function RightPanel() {
+  // UI overhaul: the right pane is the one sidebar (Chats | Library).
   const overhaulActive = useOverhaulActive();
-  return overhaulActive ? <LibraryNav /> : <StandardRightPanel />;
-}
+  return overhaulActive ? <OverhaulSidePane /> : <StandardRightPanel />;
+});
 
 function StandardRightPanel() {
   const { t: localizeUi } = useUiTranslation();
@@ -202,8 +164,8 @@ function StandardRightPanel() {
               ariaLabel={localizeUi("navigation.sidebarHelp.button", { sidebar: localize(config.title) })}
               side="bottom"
               wide
-              className="shrink-0 [@media(pointer:coarse)]:-ml-3"
-              buttonClassName="justify-center [@media(pointer:coarse)]:h-9 [@media(pointer:coarse)]:w-9"
+              className="shrink-0 touch:-ml-3"
+              buttonClassName="justify-center touch:h-9 touch:w-9"
             />
           )}
         </div>
@@ -214,7 +176,7 @@ function StandardRightPanel() {
           <button
             onClick={close}
             aria-label={localizeUi("ui.layout.rightpanel.closePanel")}
-            className="mari-chrome-control mari-chrome-control--small mari-accent-animated shrink-0 p-1.5 active:scale-90 max-md:h-9 max-md:w-9 [@media(pointer:coarse)]:h-9 [@media(pointer:coarse)]:w-9"
+            className="mari-chrome-control mari-chrome-control--small mari-accent-animated shrink-0 p-1.5 active:scale-90 max-md:h-9 max-md:w-9 touch:h-9 touch:w-9"
           >
             <X size="0.875rem" />
           </button>
@@ -223,7 +185,7 @@ function StandardRightPanel() {
 
       {/* Content — keep visited panels mounted but hidden to avoid re-animation */}
       <div className="relative min-h-0 flex-1 overflow-hidden">
-        {Object.entries(PANELS).map(([key, PanelComp]) => {
+        {Object.entries(RIGHT_PANELS).map(([key, PanelComp]) => {
           if (!mountedPanels.has(key)) return null;
           const active = key === panel && panelOpen;
           const panelContent = (

@@ -1,11 +1,18 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import type { AdvancedMemoryStatus } from "@marinara-engine/shared";
-import { seedUIState } from "./ui-state-fixture.js";
+import { isolateSyncedUISettings, seedUIState } from "./ui-state-fixture.js";
+import { chooseCharacter } from "./character-picker.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version as string;
 
 test("Numeric inputs keep selection when a saved value arrives before editing", async ({ page }) => {
+  // What's New shares the fixture's z-index, so if it opens after the fixture mounts it covers it, and the first-run
+  // welcome opens a few seconds after load and takes focus from the fixture. Onboarding is done and this version's
+  // notes are seen, so neither opens.
+  await isolateSyncedUISettings(page);
+  await seedUIState(page, { hasCompletedOnboarding: true });
+  await page.addInitScript((v) => localStorage.setItem("marinara:whats-new:seen-version", v), version);
   await page.goto("/");
   await page.waitForFunction(() => "React" in globalThis && "ReactDOM" in globalThis);
   await page.evaluate(async () => {
@@ -62,6 +69,83 @@ test("Numeric inputs keep selection when a saved value arrives before editing", 
   await expect(input).toHaveValue("2048");
   await input.press("Enter");
   await expect(fixture.locator("output")).toHaveText("2048");
+});
+
+test("Untouched number fields commit nothing, and a cleared one reports on change", async ({ page }) => {
+  // As above: the first-run welcome would take focus mid-edit, and its blur would commit the cleared field again.
+  await isolateSyncedUISettings(page);
+  await seedUIState(page, { hasCompletedOnboarding: true });
+  await page.addInitScript((v) => localStorage.setItem("marinara:whats-new:seen-version", v), version);
+  await page.goto("/");
+  await page.waitForFunction(() => "React" in globalThis && "ReactDOM" in globalThis);
+  await page.evaluate(async () => {
+    const { DraftNumberInput } = (await import("/src/components/ui/DraftNumberInput.tsx" as string)) as {
+      DraftNumberInput: unknown;
+    };
+    const runtime = globalThis as typeof globalThis & {
+      React: {
+        Fragment: unknown;
+        createElement: (component: unknown, props: Record<string, unknown> | null, ...children: unknown[]) => unknown;
+        useState: <T>(initial: T) => [T, (value: T) => void];
+      };
+      ReactDOM: { createRoot: (mount: HTMLElement) => { render: (element: unknown) => void } };
+    };
+    const mount = document.createElement("div");
+    mount.dataset.numericPassThroughFixture = "true";
+    mount.style.cssText = "position:fixed;top:100px;left:20px;z-index:10000;background:white;color:black";
+    document.body.append(mount);
+    function Fixture() {
+      const [value, setValue] = runtime.React.useState<number | null>(5);
+      const [commits, setCommits] = runtime.React.useState<string[]>([]);
+      return runtime.React.createElement(
+        runtime.React.Fragment,
+        null,
+        runtime.React.createElement(DraftNumberInput, {
+          value,
+          min: 0,
+          allowEmpty: true,
+          commitOnValidChange: true,
+          // Like the lorebook fields: the parent stores a fallback rather than nothing.
+          onCommit: (next: number | null, typed: boolean) => {
+            setValue(next ?? 0);
+            setCommits((previous) => previous.concat(`${next}:${typed}`));
+          },
+          ariaLabel: "Pass-through fixture",
+        }),
+        runtime.React.createElement(
+          "button",
+          {
+            // Keep the field focused so the new value arrives mid-edit, as a refetch or batch edit would.
+            onPointerDown: (event: { preventDefault: () => void }) => event.preventDefault(),
+            onClick: () => setValue(42),
+          },
+          "Deliver outside value",
+        ),
+        runtime.React.createElement("output", null, commits.join(",")),
+      );
+    }
+    runtime.ReactDOM.createRoot(mount).render(runtime.React.createElement(Fixture, null));
+  });
+  const fixture = page.locator("[data-numeric-pass-through-fixture]");
+  const input = fixture.getByLabel("Pass-through fixture");
+  const output = fixture.locator("output");
+  await expect(input).toHaveValue("5");
+
+  // A focus that only passed through writes nothing, and the blur shows the value that arrived while it was focused.
+  await input.focus();
+  await fixture.getByRole("button", { name: "Deliver outside value", exact: true }).click();
+  await expect(input).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(output).toBeEmpty();
+  await expect(input).toHaveValue("42");
+
+  // Clearing reaches the parent before any blur, so a save shortcut that never blurs stores the empty value.
+  await input.fill("");
+  await expect(output).toHaveText("null:true");
+  await expect(input).toBeFocused();
+  // Then the field shows the fallback the parent actually stores instead of staying blank.
+  await page.keyboard.press("Tab");
+  await expect(input).toHaveValue("0");
 });
 
 test("Roleplay wizard reuses automatic memory settings without downloaded agents", async ({ page, request }, info) => {
@@ -163,22 +247,18 @@ test("Roleplay wizard reuses automatic memory settings without downloaded agents
     const next = wizard.getByRole("button", { name: "Next", exact: true });
     await next.click();
     await expect(wizard.getByRole("heading", { name: "Pick a Preset", exact: true })).toBeVisible();
-    await wizard.getByRole("combobox", { name: "Preset", exact: true }).click();
-    await wizard
-      .getByRole("listbox", { name: "Preset", exact: true })
-      .getByRole("option", { name: "None", exact: true })
-      .click();
+    await chooseCharacter(page, wizard.getByRole("button", { name: /^Preset(?::|$)/u }), "Preset", "None");
     await next.click();
     await expect(wizard.getByRole("heading", { name: "Persona & Characters", exact: true })).toBeVisible();
     await next.click();
     await expect(wizard.getByRole("heading", { name: "Attach Lorebooks", exact: true })).toBeVisible();
     await next.click();
-    await expect(wizard.getByRole("heading", { name: "Enable Agents", exact: true })).toBeVisible();
+    await expect(wizard.getByRole("heading", { name: "Enable agents", exact: true })).toBeVisible();
     await expect(wizard.locator('[data-component="ChatSetupWizard.AgentEmptyState"]')).toBeVisible();
-    const agentsToggle = wizard.getByRole("switch", { name: /^Enable Agents/ });
+    const agentsToggle = wizard.getByRole("switch", { name: /^Enable agents/ });
     await expect(agentsToggle).toHaveAttribute("aria-checked", "false");
     const memory = wizard.locator('[data-component="AdvancedMemorySettings"]');
-    const toggle = memory.getByRole("checkbox", { name: /Automatic context and memory handling/ });
+    const toggle = memory.getByRole("switch", { name: /Automatic context and memory handling/ });
     await expect(toggle).not.toBeChecked();
     await expect(memory.getByText(/^Advanced Memory Recall lets you enjoy/)).toBeVisible();
     await expect(memory.getByLabel("Maximum allowed context before compression (tokens)")).toHaveCount(0);

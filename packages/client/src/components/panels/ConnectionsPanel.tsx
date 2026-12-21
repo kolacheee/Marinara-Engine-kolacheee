@@ -27,6 +27,7 @@ import {
   ArrowUpDown,
 } from "lucide-react";
 import { toast } from "sonner";
+import { toastError } from "../../lib/error-text";
 import { useTranslation } from "react-i18next";
 import {
   IMAGE_GENERATION_SOURCES,
@@ -41,15 +42,18 @@ import {
   useConnections,
   useMoveConnection,
   useOutsideReads,
+  useLocalServers,
   type CachedCatalogFacts,
 } from "../../hooks/use-connections";
 import { useConnectionAccounts, useFeatureModels } from "../../hooks/use-connection-accounts";
 import { starAnchorOf, useHiddenModelIds, useModelStar } from "../../hooks/use-model-star";
-import type { DeviceItem } from "../../hooks/use-device-setup";
+import { useDeviceSetup, type DeviceItem } from "../../hooks/use-device-setup";
+import { useBackDismiss } from "../../hooks/use-back-dismiss";
 import { useChatStore } from "../../stores/chat.store";
 import { useUIStore } from "../../stores/ui.store";
 import { showConfirmDialog } from "../../lib/app-dialogs";
 import { cn } from "../../lib/utils";
+import { librarySortOption, type LibrarySortKey } from "../../lib/library-sort-options";
 import { downloadJsonFile, sanitizeExportFilenamePart } from "../../lib/download-json";
 import { downloadZipFile } from "../../lib/download-zip";
 import { createConnectionExportEnvelope, type ConnectionTransferRow } from "../../lib/connection-transfer";
@@ -64,6 +68,7 @@ import {
   upstreamOf,
 } from "../../lib/connection-groups";
 import { sortPanelFolders } from "../../lib/panel-sort";
+import { folderPathLabel, folderTree, folderTreeRows, nestFolders } from "../../lib/folder-tree";
 import { insertLibraryItems, type InsertEdge } from "../../lib/library-order";
 import { useLibraryFolderDrag } from "../../hooks/use-library-folder-drag";
 import { useLibraryOrder } from "../../hooks/use-library-order";
@@ -74,6 +79,7 @@ import {
   useConnectionFolders,
   useReorderConnectionFolders,
   useReorderConnections,
+  useUpdateConnectionFolder,
 } from "../../hooks/use-connection-folders";
 import { ConnectionRow, ROW_BUTTON, type ConnectionRowData } from "../connections/ConnectionRow";
 import { ModelRow, mediaService } from "../connections/ModelRow";
@@ -86,18 +92,19 @@ import {
   moveRowsTo,
   moveTargetsFor,
 } from "../connections/ConnectionGroup";
-import { ListSearch } from "../connections/ListFrame";
+import { SearchInput } from "../ui/SearchInput";
 import { ServiceRow } from "../connections/ServiceRow";
 import { ConnectionHeading, ConnectionHeadingMeta } from "../connections/ConnectionHeading";
-import { BuiltInModelCard } from "../connections/BuiltInModelCard";
-import { ConnectionDefaultsBox, DEFAULTS_FOLD_ID } from "../connections/ConnectionDefaults";
+import { ConnectionDefaultsBox } from "../connections/ConnectionDefaults";
 import { ConnectionFolderGroup, useFolderChooser } from "../connections/ConnectionFolderGroup";
 import { DeviceDetail, SMALL_ACTION, useDeviceEngines, useLocalModelUsedBy } from "../connections/DeviceDetail";
 import { ProviderIcon } from "../connections/ProviderIcon";
 import { ServiceTile, type ServiceId } from "../modals/create-connection/shared";
 import { openAddConnection } from "../../lib/add-connection";
+import { newLocalServers } from "../../lib/local-servers";
 import { useChatModelPick } from "../connections/ConnectionSwitcherBody";
 import { PanelSection } from "../ui/PanelSection";
+import { Select } from "../ui/Select";
 import { ContextMenu } from "../ui/ContextMenu";
 import { PictureMenu } from "../connections/PictureMenu";
 import { MoveConnectionDialog } from "../connections/MoveConnectionDialog";
@@ -187,12 +194,15 @@ export function ConnectionsPanel() {
   const { data: featureModels } = useFeatureModels();
   const { data: connections, isLoading } = connectionsQuery;
   const { data: accounts } = accountsQuery;
+  const { data: localServers } = useLocalServers();
   const loadFailed = connectionsQuery.isError || accountsQuery.isError;
   const activeChat = useChatStore((s) => s.activeChat);
   const chatPick = useChatModelPick(activeChat?.id ?? null);
   const modelStar = useModelStar();
   const hiddenIds = useHiddenModelIds();
   const openModal = useUIStore((s) => s.openModal);
+  // The right panel keeps visited panels mounted while closed, so a page's Back layer needs the panel on screen.
+  const panelShowing = useUIStore((s) => s.rightPanelOpen && s.rightPanel === "connections");
   const collapsedConnections = useUIStore((s) => s.connectionsCollapsed);
   const accountManualOrder = useUIStore((s) => s.libraryManualOrders?.connection);
   const toggleConnectionCollapsed = useUIStore((s) => s.toggleConnectionCollapsed);
@@ -202,6 +212,7 @@ export function ConnectionsPanel() {
   const byFolder = useUIStore((s) => s.connectionsGroupBy) === "folder";
   const setGroupBy = useUIStore((s) => s.setConnectionsGroupBy);
   const { data: folders } = useConnectionFolders();
+  const updateFolder = useUpdateConnectionFolder();
   const chooseFolder = useFolderChooser();
   const sort = useUIStore((s) => s.connectionPanelSort);
   const setSort = useUIStore((s) => s.setConnectionPanelSort);
@@ -240,6 +251,7 @@ export function ConnectionsPanel() {
     [connections, hiddenIds],
   );
   const engines = useDeviceEngines();
+  const deviceSetup = useDeviceSetup();
   const localModelUsedBy = useLocalModelUsedBy();
   const grouped = useMemo(() => {
     const { groups, standalone } = groupModelsByAccount(connectionsList, accounts ?? []);
@@ -267,37 +279,68 @@ export function ConnectionsPanel() {
     };
   }, [engines, grouped, needsAttention, query]);
 
-  // Group by folder: the user's folders in their order, then the Models in none. A search or the attention filter
-  // narrows the rows; an empty folder shows only without them.
+  // Group by folder: the user's folders in their order, then the Models in none. A folder's subfolders (#10402) sit
+  // inside it, above its Models, in the same order, and its count takes in theirs. A search or the attention filter
+  // narrows the rows and keeps a folder while it or a subfolder holds a match; an empty folder shows only without them.
   const sortedFolders = useMemo(() => sortPanelFolders(folders ?? [], sort), [folders, sort]);
+  const connectionFolderTree = useMemo(() => folderTree(sortedFolders), [sortedFolders]);
   const folderGroups = useMemo(() => {
     if (!byFolder) return [];
     const known = new Set(sortedFolders.map((folder) => folder.id));
-    return [...sortedFolders, null].flatMap((folder) => {
-      const rowsWithoutAccount = sortByModelId(
-        connectionsList.filter(
-          (row) => !row.accountId && (folder ? row.folderId === folder.id : !row.folderId || !known.has(row.folderId)),
-        ),
+    const own = new Map(
+      [...sortedFolders, null].map((folder) => {
+        const rowsWithoutAccount = sortByModelId(
+          connectionsList.filter(
+            (row) =>
+              !row.accountId && (folder ? row.folderId === folder.id : !row.folderId || !known.has(row.folderId)),
+          ),
+        );
+        const groups = sortConnectionGroups(
+          grouped.all.filter((group) => {
+            const groupFolder = connectionGroupFolder(group);
+            return folder ? groupFolder === folder.id : !groupFolder || !known.has(groupFolder);
+          }),
+          sort,
+          accountManualOrder?.ids,
+        );
+        const visibleGroups = narrowGroups(groups, query, needsAttention);
+        const visibleStandalone = needsAttention
+          ? []
+          : rowsWithoutAccount.filter((row) => connectionMatchesSearch(row, query));
+        const key = `folder:${folder?.id ?? "none"}`;
+        return [folder?.id ?? null, { folder, key, groups, visibleGroups, rowsWithoutAccount, visibleStandalone }];
+      }),
+    );
+    // Tree order: each folder, then the folders inside it; "Not in a folder" last.
+    return [...folderTreeRows(connectionFolderTree).map(({ folder }) => folder), null].flatMap((folder) => {
+      const ids: Array<string | null> = folder ? [...connectionFolderTree.subtreeOf(folder.id)] : [null];
+      const subtree = ids.flatMap((id) => own.get(id) ?? []);
+      const matches = subtree.reduce(
+        (total, group) => total + group.visibleGroups.length + group.visibleStandalone.length,
+        0,
       );
-      const groups = sortConnectionGroups(
-        grouped.all.filter((group) => {
-          const groupFolder = connectionGroupFolder(group);
-          return folder ? groupFolder === folder.id : !groupFolder || !known.has(groupFolder);
-        }),
-        sort,
-        accountManualOrder?.ids,
-      );
-      const visibleGroups = narrowGroups(groups, query, needsAttention);
-      const visibleStandalone = needsAttention
-        ? []
-        : rowsWithoutAccount.filter((row) => connectionMatchesSearch(row, query));
-      if (visibleGroups.length === 0 && visibleStandalone.length === 0 && (query || needsAttention || !folder))
-        return [];
-      return [
-        { folder, key: `folder:${folder?.id ?? "none"}`, groups, visibleGroups, rowsWithoutAccount, visibleStandalone },
-      ];
+      if (matches === 0 && (query || needsAttention || !folder)) return [];
+      const rows = subtree.flatMap((group) => [
+        ...group.groups.flatMap((item) => item.rows),
+        ...group.rowsWithoutAccount,
+      ]);
+      return [{ ...own.get(folder?.id ?? null)!, rows }];
     });
-  }, [accountManualOrder?.ids, byFolder, connectionsList, grouped.all, needsAttention, query, sort, sortedFolders]);
+  }, [
+    accountManualOrder?.ids,
+    byFolder,
+    connectionFolderTree,
+    connectionsList,
+    grouped.all,
+    needsAttention,
+    query,
+    sort,
+    sortedFolders,
+  ]);
+  const folderGroupOf = useMemo(
+    () => new Map(folderGroups.map((group) => [group.folder?.id ?? null, group])),
+    [folderGroups],
+  );
 
   // Provider families are visual only: separate endpoints and keys keep their account actions and rows.
   const providerGroups = useMemo(() => {
@@ -487,20 +530,56 @@ export function ConnectionsPanel() {
     };
     return { "data-drag-id": row.id, "data-drag-kind": "connection-model", onMouseDown: start, onTouchStart: start };
   };
-  const folderDrag = useLibraryFolderDrag("connection", (ids, target, edge) => {
-    setSort("custom");
-    const orderedIds = insertLibraryItems(
-      sortedFolders.map((folder) => folder.id),
-      ids,
-      target,
-      edge,
-    );
-    reorderFolders.mutate(orderedIds);
-  });
+  /** Opens a folder card and every folder above it, in the list and among a search's results. */
+  const expandFolder = useCallback(
+    (folderId: string) => {
+      const keys: string[] = [];
+      for (let at: string | null = folderId; at; at = connectionFolderTree.parentOf(at)) keys.push(`folder:${at}`);
+      setSearchFolded((ids) => ids.filter((id) => !keys.includes(id)));
+      const collapsed = useUIStore.getState().connectionsCollapsed;
+      for (const key of keys) if (collapsed.includes(key)) toggleConnectionCollapsed(key);
+    },
+    [connectionFolderTree, toggleConnectionCollapsed],
+  );
+  // Nested folders (#10402): a drag saves the new parents and, once they are saved, opens the folder they went into.
+  // False when the move is refused, so the drag keeps the order as it was.
+  const nestConnectionFolders = (ids: string[], parentId: string | null) => {
+    const saves: Array<Promise<unknown>> = [];
+    const ok = nestFolders(sortedFolders, ids, parentId, (id, next) => {
+      saves.push(updateFolder.mutateAsync({ id, parentId: next }));
+    });
+    if (ok) {
+      void Promise.all(saves).then(
+        () => {
+          if (parentId) expandFolder(parentId);
+        },
+        (error: unknown) =>
+          toast.error(t("ui.folders.saveFailed", { error: error instanceof Error ? error.message : String(error) })),
+      );
+    }
+    return ok;
+  };
+  const folderDrag = useLibraryFolderDrag(
+    "connection",
+    (ids, target, edge) => {
+      setSort("custom");
+      const orderedIds = insertLibraryItems(
+        sortedFolders.map((folder) => folder.id),
+        ids,
+        target,
+        edge,
+      );
+      reorderFolders.mutate(orderedIds);
+    },
+    { parentOf: connectionFolderTree.parentOf, onNest: nestConnectionFolders },
+  );
 
   const validKey = (key: string | null) => {
     if (!key) return false;
     if (key === "other") return grouped.standalone.length > 0;
+    // Text to speech stays open while it is on: its page saves the Base URL as it is typed, and a half-typed
+    // address can read as a cloud voice for a moment, which takes its row off On this device (#8921).
+    if (key === "device:tts" && deviceSetup.tts.setUp) return true;
     if (key.startsWith("device:")) return engines.some((engine) => `device:${engine.item}` === key);
     return false;
   };
@@ -525,7 +604,10 @@ export function ConnectionsPanel() {
     }
   }, [current, wide]);
 
-  const exportConnections = async (connectionsToExport: ConnectionRowData[]) => {
+  const exportConnections = async (
+    connectionsToExport: ConnectionRowData[],
+    options?: { includeUnreferencedAccounts?: boolean },
+  ) => {
     if (connectionsToExport.length === 0) return;
 
     const confirmed = await showConfirmDialog({
@@ -536,9 +618,16 @@ export function ConnectionsPanel() {
     });
     if (!confirmed) return;
 
+    const selectedAccountIds = new Set(
+      connectionsToExport.map((row) => row.accountId).filter((id): id is string => Boolean(id)),
+    );
+    const accountsToExport = options?.includeUnreferencedAccounts
+      ? (accounts ?? [])
+      : (accounts ?? []).filter((account) => selectedAccountIds.has(account.id));
+
     const envelope = createConnectionExportEnvelope(
       connectionsToExport as ConnectionTransferRow[],
-      accounts ?? [],
+      accountsToExport,
       featureModels ?? {},
     );
     const saveStatus =
@@ -602,9 +691,7 @@ export function ConnectionsPanel() {
             ? () =>
                 void chatPick
                   .apply({ connectionId: row.id })
-                  .catch((error: unknown) =>
-                    toast.error(error instanceof Error ? error.message : t("connections.row.useInChatFailed")),
-                  )
+                  .catch((error: unknown) => toastError(error, t("connections.row.useInChatFailed")))
             : undefined
         }
         moveTargets={[
@@ -613,9 +700,7 @@ export function ConnectionsPanel() {
         ]}
         onMove={() => setMoving({ row, same: sameTargets, other: otherTargets, splitFrom })}
         moveBlocked={moveTargets.length || !blockedKey ? undefined : t(blockedKey)}
-        folderName={
-          (folders ?? []).find((folder) => folder.id === row.folderId)?.name ?? t("connections.folders.noFolder")
-        }
+        folderName={(row.folderId && folderPathLabel(folders ?? [], row.folderId)) || t("connections.folders.noFolder")}
         onChooseFolder={() => void chooseFolder([row])}
         onPictureClick={(at) =>
           setPictureMenu({
@@ -630,7 +715,7 @@ export function ConnectionsPanel() {
     );
   };
 
-  // ── List rows ──
+  // List rows
   // In a folder a row names where it runs: its Connection, then the gateway route for a proxy Model.
   const folderRow = (row: ConnectionRowData, catalog?: CachedCatalogFacts) => {
     const account = row.accountId ? accountById.get(row.accountId) : undefined;
@@ -641,7 +726,7 @@ export function ConnectionsPanel() {
     ]
       .filter(Boolean)
       .join(" · ");
-    return renderRow(row, modelSubtitle(row, upstream), where || undefined, catalog);
+    return renderRow(row, modelSubtitle(row, upstream, !!account?.loadedModel), where || undefined, catalog);
   };
   const accountRow = ({ account, rows, visibleRows = rows }: ConnectionGroupData, providerName: string) => (
     <ConnectionGroup
@@ -693,20 +778,62 @@ export function ConnectionsPanel() {
     />
   );
 
+  // A folder card: its subfolders' cards, then its Connections and the Models of none (#10402).
+  const renderFolderGroup = ({
+    folder,
+    key,
+    rows,
+    visibleGroups,
+    visibleStandalone,
+  }: (typeof folderGroups)[number]): ReactNode => (
+    <ConnectionFolderGroup
+      key={key}
+      folder={folder}
+      rows={rows}
+      visibleRows={[...visibleGroups.flatMap((group) => group.visibleRows), ...visibleStandalone]}
+      open={query ? !searchFolded.includes(key) : !collapsedConnections.includes(key)}
+      dragBindings={folder ? folderDrag.bind(folder.id) : undefined}
+      onToggle={() =>
+        query
+          ? setSearchFolded((ids) => (ids.includes(key) ? ids.filter((id) => id !== key) : [...ids, key]))
+          : toggleConnectionCollapsed(key)
+      }
+      onExpand={expandFolder}
+      renderRow={folderRow}
+    >
+      <div className="flex min-w-0 flex-col gap-2">
+        {folder &&
+          connectionFolderTree.childrenOf(folder.id).flatMap((child) => {
+            const group = folderGroupOf.get(child.id);
+            return group ? [renderFolderGroup(group)] : [];
+          })}
+        {visibleGroups.map((group) =>
+          accountRow(group, PROVIDERS[group.account.provider as APIProvider]?.name ?? group.account.provider),
+        )}
+        {visibleStandalone.map((row) => renderRow(row))}
+      </div>
+    </ConnectionFolderGroup>
+  );
+
   // An engine without its page yet (its state still loading) opens its set-up screen instead.
-  const openDevice = (item: DeviceItem) =>
-    engines.some((engine) => engine.item === item)
-      ? select(`device:${item}`)
-      : openAddConnection({ category: "device", item });
+  const openDevice = (item: DeviceItem) => select(`device:${item}`);
   const defaultsBox = !isLoading && !loadFailed && (
     <ConnectionDefaultsBox key="defaults" connectionsList={connectionsList} onOpenDevice={openDevice} />
   );
   // On this device: one card like a Connection's, its engines as rows, a Local Model's jobs as role badges.
   const deviceOpen = !collapsedConnections.includes(DEVICE_FOLD_ID);
   const deviceTitle = t("connections.accounts.section.device");
-  const deviceEngines = visible.engines.filter((engine) => engine.item !== "local-model");
+  const deviceEngines = visible.engines;
+  // Found servers need nothing yet; hidden while a search or the needs-attention filter narrows the list, or before both lists load.
+  const servers =
+    query || needsAttention || !accountsQuery.isSuccess || !connectionsQuery.isSuccess
+      ? []
+      : newLocalServers(localServers ?? [], [
+          ...(accounts ?? []),
+          ...((connections as ConnectionRowData[] | undefined) ?? []),
+        ]);
   const [onlyEngine] = deviceEngines;
-  const deviceGroup = deviceEngines.length > 0 && (
+  const deviceGroup = deviceEngines.length + servers.length > 0 && (
     <div
       role="group"
       aria-label={deviceTitle}
@@ -759,11 +886,11 @@ export function ConnectionsPanel() {
                   data-connections-row={key}
                   tile={<ProviderIcon provider={engine.item} size="model" />}
                   title={engine.name}
-                  subtitle={engine.detail}
-                  roles={engine.item === "local-model" ? localModelUsedBy : []}
+                  subtitle={[engine.state, engine.detail].filter(Boolean).join(" · ")}
+                  roles={engine.item === "local-model" && !engine.fix ? localModelUsedBy : []}
                   // Its own name needs the room: one job shows, the rest fold into "+N".
                   roleSlots={1}
-                  status={engine.tone === "ok" ? null : { label: engine.state }}
+                  status={engine.tone === "warn" ? { label: engine.state } : null}
                   current={wide && current === key}
                   aria-label={t("connections.list.rowLabel", { name: engine.name, state: engine.state })}
                   onClick={() => select(key)}
@@ -783,6 +910,31 @@ export function ConnectionsPanel() {
               </div>
             );
           })}
+          {servers.map((server) => (
+            <div key={server.baseUrl} className="mari-connection-model-slot min-w-0">
+              <ModelRow
+                data-connections-row={`server:${server.baseUrl}`}
+                tile={<ProviderIcon provider="custom" baseUrl={server.baseUrl} name={server.name} size="model" />}
+                title={server.name}
+                subtitle={t("connections.device.foundServer", {
+                  count: server.models,
+                  address: hostOf(server.baseUrl),
+                })}
+                end={
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openAddConnection({ provider: "custom", baseUrl: server.baseUrl, name: server.name })
+                    }
+                    aria-label={t("connections.device.addServer", { name: server.name })}
+                    className={cn(SMALL_ACTION, "shrink-0")}
+                  >
+                    {t("connections.list.add")}
+                  </button>
+                }
+              />
+            </div>
+          ))}
         </div>
       )}
     </div>
@@ -837,7 +989,11 @@ export function ConnectionsPanel() {
                   key={service}
                   type="button"
                   data-add-connection-service={service}
-                  onClick={() => openModal("create-connection", { service })}
+                  onClick={() =>
+                    service === "local_model"
+                      ? openModal("device-detail", { item: "local-model" })
+                      : openModal("create-connection", { service })
+                  }
                   className="flex min-h-[3.25rem] min-w-0 items-center gap-2 rounded-xl border border-[var(--border)] px-2 py-1.5 text-left transition-colors hover:bg-[var(--marinara-chat-chrome-highlight-bg)]"
                 >
                   <ServiceTile service={service} />
@@ -877,7 +1033,6 @@ export function ConnectionsPanel() {
       ) : (
         <>
           {defaultsBox}
-          <BuiltInModelCard onOpenDevice={openDevice} />
           {deviceGroup}
           <p
             className={nothingShown ? "px-2 py-6 text-center text-xs text-[var(--muted-foreground)]" : "sr-only"}
@@ -905,29 +1060,9 @@ export function ConnectionsPanel() {
             </p>
           )}
           {byFolder &&
-            folderGroups.map(({ folder, key, groups, visibleGroups, rowsWithoutAccount, visibleStandalone }) => (
-              <ConnectionFolderGroup
-                key={key}
-                folder={folder}
-                rows={[...groups.flatMap((group) => group.rows), ...rowsWithoutAccount]}
-                visibleRows={[...visibleGroups.flatMap((group) => group.visibleRows), ...visibleStandalone]}
-                open={query ? !searchFolded.includes(key) : !collapsedConnections.includes(key)}
-                dragBindings={folder ? folderDrag.bind(folder.id) : undefined}
-                onToggle={() =>
-                  query
-                    ? setSearchFolded((ids) => (ids.includes(key) ? ids.filter((id) => id !== key) : [...ids, key]))
-                    : toggleConnectionCollapsed(key)
-                }
-                renderRow={folderRow}
-              >
-                <div className="flex min-w-0 flex-col gap-2">
-                  {visibleGroups.map((group) =>
-                    accountRow(group, PROVIDERS[group.account.provider as APIProvider]?.name ?? group.account.provider),
-                  )}
-                  {visibleStandalone.map((row) => renderRow(row))}
-                </div>
-              </ConnectionFolderGroup>
-            ))}
+            folderGroups
+              .filter(({ folder }) => !folder || !connectionFolderTree.parentOf(folder.id))
+              .map(renderFolderGroup)}
           {!byFolder && (
             <div className="flex min-w-0 flex-col gap-3">
               {visibleAccountGroups.map((group) =>
@@ -969,18 +1104,7 @@ export function ConnectionsPanel() {
 
   let detail: ReactNode = null;
   if (current?.startsWith("device:")) {
-    detail = (
-      <DeviceDetail
-        key={current}
-        item={current.slice("device:".length) as DeviceItem}
-        onOpenDefaults={() => {
-          // Back to the list, with the Defaults box unfolded.
-          if (collapsedConnections.includes(DEFAULTS_FOLD_ID)) toggleConnectionCollapsed(DEFAULTS_FOLD_ID);
-          returnKeyRef.current = "defaults";
-          setSelected(null);
-        }}
-      />
-    );
+    detail = <DeviceDetail key={current} item={current.slice("device:".length) as DeviceItem} />;
   } else if (current === "other") {
     detail = (
       <div className="flex flex-col gap-0.5">
@@ -995,7 +1119,7 @@ export function ConnectionsPanel() {
   // One row: Search, Add and ⋯ (Import, Export). An empty panel has nothing to search or export yet.
   const header = !isLoading && !noConnections && (
     <div className="flex gap-2">
-      <ListSearch
+      <SearchInput
         className="flex-1"
         value={search}
         onChange={(value) => {
@@ -1006,26 +1130,31 @@ export function ConnectionsPanel() {
         placeholder={t("connections.list.searchModels", { count: connectionsList.length })}
       />
       {wide && (
-        <label className="relative flex min-h-9 items-center">
-          <span className="sr-only">{t("ui.panels.connectionspanel.sortConnections")}</span>
-          <select
+        <div className="relative flex min-h-9 items-center">
+          <Select
             value={sort}
-            onChange={(event) => setSort(event.target.value as ConnectionPanelSort)}
-            aria-label={t("ui.panels.connectionspanel.sortConnections")}
-            className="mari-chrome-field mari-chrome-sort-field h-full appearance-none py-0 ps-2 pe-7 text-xs"
-          >
-            {SORT_OPTIONS.map(([value, key]) => (
-              <option key={value} value={value}>
-                {t(key)}
-              </option>
-            ))}
-          </select>
+            onChange={(next) => setSort(next as ConnectionPanelSort)}
+            label={t("ui.panels.connectionspanel.sortConnections")}
+            className="mari-chrome-field mari-chrome-sort-field h-full py-0 ps-2 pe-7 text-xs [&>svg]:hidden"
+            searchable={false}
+            options={SORT_OPTIONS.map(([value, key]) =>
+              value === "custom"
+                ? { value, label: t(key) }
+                : librarySortOption(
+                    t,
+                    { "name-asc": "az", "name-desc": "za", newest: "newest", oldest: "oldest" }[
+                      value
+                    ] as LibrarySortKey,
+                    value,
+                  ),
+            )}
+          />
           <ArrowUpDown
             aria-hidden
             size="0.625rem"
             className="pointer-events-none absolute right-2 text-muted-foreground"
           />
-        </label>
+        </div>
       )}
       <button
         type="button"
@@ -1066,7 +1195,7 @@ export function ConnectionsPanel() {
               label: t("connections.list.exportAll"),
               icon: <Upload size="0.75rem" />,
               disabled: connectionsList.length === 0,
-              onSelect: () => void exportConnections(connectionsList),
+              onSelect: () => void exportConnections(connectionsList, { includeUnreferencedAccounts: true }),
             },
             ...(!wide
               ? SORT_OPTIONS.map(([value, key]) => ({
@@ -1138,6 +1267,13 @@ export function ConnectionsPanel() {
     </div>
   );
 
+  // One step back for the "‹ Connections" button and the phone's back gesture: focus returns to the row it left.
+  const showList = () => {
+    returnKeyRef.current = current;
+    setSelected(null);
+  };
+  useBackDismiss(panelShowing && !wide && !!current && !!detail, showList);
+
   const body =
     wide && detail ? (
       <>
@@ -1149,22 +1285,22 @@ export function ConnectionsPanel() {
       </>
     ) : !wide && current && detail ? (
       <>
-        <button
-          ref={backRef}
-          type="button"
-          data-connections-back
-          onClick={() => {
-            returnKeyRef.current = current;
-            setSelected(null);
-          }}
-          className={cn(
-            "-ml-1 flex min-h-9 w-fit items-center gap-1 rounded-lg px-1 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] max-md:min-h-11",
-            FOCUS,
-          )}
-        >
-          <ChevronLeft size="0.875rem" />
-          {t("connections.list.back")}
-        </button>
+        {/* Pinned: the page can be long, and the way back stays in reach (the root's padding is pulled out so the row meets the panel edge). */}
+        <div className="sticky top-0 z-10 -mx-3 -mt-3 bg-[var(--background)] px-3 pb-1 pt-3 max-md:-mx-1.5 max-md:-mt-1.5 max-md:px-1.5 max-md:pt-1.5">
+          <button
+            ref={backRef}
+            type="button"
+            data-connections-back
+            onClick={showList}
+            className={cn(
+              "-ml-1 flex min-h-9 w-fit items-center gap-1 rounded-lg px-1 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] max-md:min-h-11",
+              FOCUS,
+            )}
+          >
+            <ChevronLeft size="0.875rem" />
+            {t("connections.list.back")}
+          </button>
+        </div>
         {detail}
       </>
     ) : (

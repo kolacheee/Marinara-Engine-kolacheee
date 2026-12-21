@@ -5,10 +5,8 @@ import {
   ChevronRight,
   HelpCircle,
   MessageCircleQuestion,
-  Search,
   Sparkles,
   TriangleAlert,
-  X,
 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { useDocsIndex } from "../../hooks/use-docs";
@@ -17,6 +15,7 @@ import { Modal } from "../ui/Modal";
 import { useLocalizedUiText } from "../../localization/use-localized-ui-text";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { requestProfessorMariOpen } from "../../lib/professor-mari-open";
+import { SearchInput } from "../ui/SearchInput";
 import { useMariAppearancePack } from "../../hooks/use-mari-appearance-pack";
 import { MARI_ASSET_TIER, mariImgLoading } from "../../lib/mari-work-animations";
 
@@ -63,7 +62,7 @@ export const HOME_FAQ_ITEMS: HomeFaqItem[] = [
     bullets: [
       "Open Connections from the top bar, create a new connection, choose your provider, then fill in the API key, base URL if needed, and model name.",
       "Use Test Connection before saving. If the test fails, check the key, provider route, base URL, and model spelling before changing chat settings.",
-      "After saving, pick that connection from the chains icon on the left side of the chat input, or set it in Chat Settings for that chat.",
+      "After saving, pick that connection from the chains icon on the left side of the chat input, or set it in Chat settings for that chat.",
       "For local models, make sure the local server or the Marinara built-in model is running first. The built-in model is best for helpers and trackers, not main roleplay generation.",
     ],
   },
@@ -85,7 +84,7 @@ export const HOME_FAQ_ITEMS: HomeFaqItem[] = [
     answer:
       "The most common fix is increasing max output tokens so the model can finish the tracker JSON instead of truncating it.",
     bullets: [
-      "Open Chat Settings, then Advanced Parameters, or adjust the connection defaults and raise Max Output Tokens.",
+      "Open Chat settings, then Advanced Parameters, or adjust the connection defaults and raise Max Output Tokens.",
       "Agent max output defaults higher now, but tracker-heavy chats can still need more headroom on weaker or local models.",
       "If an agent keeps breaking formatting, move it to a stronger structured-output model.",
       "If a bad cached turn keeps poisoning results, copy your last user message, delete that turn and anything after it, then resend.",
@@ -147,7 +146,7 @@ export const HOME_FAQ_ITEMS: HomeFaqItem[] = [
     bullets: [
       "If you downloaded a ZIP, it does not contain the .git history the updater needs.",
       "Either reinstall from the supported path or initialize Git properly before trying to update in place.",
-      "You can also use Settings > Advanced > Check for Updates when your install already has Git metadata.",
+      "You can also use Settings › Advanced › Check for Updates when your install already has Git metadata.",
     ],
   },
   {
@@ -210,7 +209,7 @@ export const HOME_FAQ_ITEMS: HomeFaqItem[] = [
     question: "Can I use a long-context self-hosted model?",
     answer: "Yes. Set the context and output overrides to match what your runtime actually supports.",
     bullets: [
-      "Use the connection overrides or Chat Settings Advanced Parameters instead of relying on a hard built-in ceiling.",
+      "Use the connection overrides or Chat settings Advanced Parameters instead of relying on a hard built-in ceiling.",
       "If the backend or model loader only exposes a smaller window, Marinara cannot make that runtime accept more context.",
     ],
   },
@@ -250,7 +249,7 @@ export const HOME_FAQ_ITEMS: HomeFaqItem[] = [
     id: "sampler-settings",
     category: "Core",
     question: "Where do I change temperature, top-p, and other sampler settings?",
-    answer: "Open a chat, then use Chat Settings and the Advanced Parameters section.",
+    answer: "Open a chat, then use Chat settings and the Advanced Parameters section.",
     bullets: [
       "That is where you adjust temperature, top-p, max output tokens, context/message limits, thinking tags, and custom parameters.",
       "Use Set Default if you want those values to become the saved defaults for that connection.",
@@ -259,12 +258,12 @@ export const HOME_FAQ_ITEMS: HomeFaqItem[] = [
   {
     id: "chat-settings-location",
     category: "Core",
-    question: "Where did Chat Settings, Gallery, and Active Context go?",
+    question: "Where did Chat settings, Gallery, and Active Context go?",
     answer:
-      "Open Chat Settings with the sliders button inside your chat. It starts at the top right, below the app’s top bar. Gallery, Active Context and the other chat tools are sections inside it.",
+      "Open Chat settings with the sliders button inside your chat. It starts at the top right, below the app’s top bar. Gallery, Active Context and the other chat tools are sections inside it.",
     bullets: [
       "Drag the sliders button to a convenient spot. Each chat remembers where you put it.",
-      "Use a section’s Pop out button to give it its own window. Closing that window shrinks it to a button; Put back returns it to Chat Settings.",
+      "Use a section’s Pop out button to give it its own window. Closing that window shrinks it to a button; Put back returns it to Chat settings.",
       "On phones, the same buttons open their windows as full-width panels.",
     ],
   },
@@ -272,7 +271,7 @@ export const HOME_FAQ_ITEMS: HomeFaqItem[] = [
     id: "enable-agents",
     category: "Core",
     question: "How do I enable agents?",
-    answer: "Open Chat Settings and use the Agents section for the current chat.",
+    answer: "Open Chat settings and use the Agents section for the current chat.",
     bullets: [
       "Roleplay supports the full agent stack plus custom agents.",
       "Conversation and Game Mode can also attach custom agents, while some built-in helpers stay hidden because they are part of the core pipeline.",
@@ -293,7 +292,7 @@ export const HOME_FAQ_ITEMS: HomeFaqItem[] = [
     id: "same-character-chats",
     category: "Core",
     question: "How do I switch between different chats with the same character?",
-    answer: "Use Recent Chats from the home screen or the Chat Branches section in Chat Settings.",
+    answer: "Use Recent chats on Home or the Chat Branches section in Chat settings.",
     bullets: [
       "Chats with the same character are organized as branches rather than one giant flat thread.",
       "Conversation, Roleplay, and Game Mode all use branch tools now, and some modes can branch directly from user inputs.",
@@ -306,7 +305,7 @@ export const HOME_FAQ_ITEMS: HomeFaqItem[] = [
     answer: "Yes. Open Settings, then Appearance.",
     bullets: [
       "Accent Color controls the shared chat chrome accents, including many button borders and icon states.",
-      "Tracker Panel background and Chat Chrome Text Color control tracker and expandable-window surfaces separately.",
+      "Tracker panel background and Chat Chrome Text Color control tracker and expandable-window surfaces separately.",
       "Light mode should swap chrome text and surfaces to readable light-theme colors automatically.",
     ],
   },
@@ -414,7 +413,7 @@ export const HOME_FAQ_ITEMS: HomeFaqItem[] = [
       "Choose an Illustrator prompt mode from that chat's agent menu, or edit the agent prompt from the Agents tab.",
     bullets: [
       "Background is the default mode. Illustration, Comic Page, Colored Manga, B&W Manga, and Selfie remain selectable per chat.",
-      "Use the default style from Style Profiles in Advanced settings when you want a shared image style.",
+      "Pick a default style under Library › Chat setups › Image settings › Styles when you want a shared image style.",
     ],
   },
   {
@@ -431,7 +430,7 @@ export const HOME_FAQ_ITEMS: HomeFaqItem[] = [
     answer: "Start by upgrading the model before changing anything else.",
     bullets: [
       "A strong GM model is the main fix here.",
-      "Use Game Chat Settings Prompt when you want to replace the GM prompt.",
+      "Use the Game Prompt field in Chat settings when you want to replace the GM prompt.",
       "Use Extra instructions under the GM prompt for style or handling notes that should be appended as SPECIAL INSTRUCTIONS.",
     ],
   },
@@ -520,9 +519,9 @@ export const HOME_FAQ_ITEMS: HomeFaqItem[] = [
     question: "How do I set up Conversation audio calls?",
     answer: "Enable TTS first, then turn on Calls for the chat and pick how your microphone should be transcribed.",
     bullets: [
-      "Open Connections > Text to Speech, enable a TTS provider, save it, and confirm the preview plays.",
-      "After installing Calls, open Connections > Speech to text (under On this device), choose Whisper Tiny (Multilingual) or Whisper Base (Multilingual) under Local speech model, then click Download Whisper. Uninstalling Calls removes the downloaded model.",
-      "In the Conversation chat, open Chat Settings > Commands > Calls, enable Audio/Video Calls, then enable Call Audio Pipeline.",
+      "Open Connections › Text to Speech, enable a TTS provider, save it, and confirm the preview plays.",
+      "After installing Calls, open Connections › Speech to text (under On this device), choose Whisper Tiny (Multilingual) or Whisper Base (Multilingual) under Local speech model, then click Download Whisper. Uninstalling Calls removes the downloaded model.",
+      "In the Conversation chat, open Chat settings › Commands › Calls, enable Audio/Video Calls, then enable Call Audio Pipeline.",
       "Use Mic recording + Local Whisper for Firefox or reliable local speech capture. Browser speech recognition depends on browser support.",
       "The Calls command toggle only controls whether characters can ring you first; you can still call them when Audio/Video Calls is enabled.",
     ],
@@ -574,7 +573,7 @@ function FaqDocsAccess({ compact }: { compact?: boolean }) {
       <div
         className={cn(
           "rounded-lg border border-[var(--border)]/55 bg-[var(--background)]/60 px-2.5 py-1.5",
-          compact ? "text-[0.625rem]" : "text-[0.65625rem]",
+          compact ? "text-[0.625rem] max-sm:text-[13px]" : "text-[0.65625rem] max-sm:text-[13px]",
         )}
       >
         <p className="text-[var(--muted-foreground)]/70">{localize("On disk at:")}</p>
@@ -587,7 +586,9 @@ function FaqDocsAccess({ compact }: { compact?: boolean }) {
         onClick={() => useUIStore.getState().openModal("docs-viewer")}
         className={cn(
           "inline-flex items-center gap-1.5 rounded-lg border border-[var(--primary)]/30 bg-[var(--primary)]/10 font-medium text-[var(--primary)] transition-colors hover:bg-[var(--primary)]/20",
-          compact ? "px-2 py-1 text-[0.625rem]" : "px-2.5 py-1.5 text-[0.6875rem]",
+          compact
+            ? "px-2 py-1 text-[0.625rem] max-sm:text-[13px] max-sm:min-h-11 max-sm:text-[13px]"
+            : "px-2.5 py-1.5 text-[0.6875rem] max-sm:text-[13px] max-sm:min-h-11 max-sm:text-[13px]",
         )}
       >
         <BookOpen size={compact ? "0.6875rem" : "0.75rem"} />
@@ -663,7 +664,9 @@ export function HomeFaq({
       onClick={() => askMari(item)}
       className={cn(
         "mt-2 inline-flex items-center gap-1.5 rounded-md border border-[var(--primary)]/30 bg-[var(--primary)]/10 font-semibold text-[var(--primary)] transition-colors hover:bg-[var(--primary)]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]",
-        compactButton ? "min-h-7 px-2 text-[0.625rem]" : "min-h-8 px-2.5 text-[0.6875rem]",
+        compactButton
+          ? "min-h-7 px-2 text-[0.625rem] max-sm:text-[13px] max-sm:min-h-11 max-sm:text-[13px]"
+          : "min-h-8 px-2.5 text-[0.6875rem] max-sm:text-[13px] max-sm:min-h-11 max-sm:text-[13px]",
       )}
     >
       <MessageCircleQuestion size={compactButton ? "0.6875rem" : "0.75rem"} aria-hidden="true" />
@@ -682,7 +685,7 @@ export function HomeFaq({
             <p className="truncate text-xs font-semibold text-[var(--foreground)]">
               {localizeUi("ui.chat.homefaq.faq")}
             </p>
-            <span className="rounded-full border border-[var(--border)]/60 bg-black/5 px-1.5 py-0.5 text-[0.5rem] uppercase tracking-[0.12em] text-[var(--muted-foreground)]/80 dark:bg-white/6">
+            <span className="rounded-full border border-[var(--border)]/60 bg-black/5 px-1.5 py-0.5 text-[0.5rem] max-sm:text-[13px] uppercase tracking-[0.12em] text-[var(--muted-foreground)]/80 dark:bg-white/6">
               {HOME_FAQ_ITEMS.length}
             </span>
           </div>
@@ -724,27 +727,14 @@ export function HomeFaq({
 
           {expanded && (
             <div className="border-t border-[var(--border)]/60 p-2 md:flex md:min-h-0 md:flex-1 md:flex-col">
-              <div className="mb-2 flex items-center gap-1.5 rounded-lg border border-[var(--border)]/60 bg-[var(--background)]/70 px-2 py-1.5">
-                <Search size="0.75rem" className="shrink-0 text-[var(--muted-foreground)]" />
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder={localize("Search FAQ")}
-                  aria-label={localize("Search FAQ")}
-                  className="min-w-0 flex-1 bg-transparent text-[0.6875rem] text-[var(--foreground)] outline-none placeholder:text-[var(--muted-foreground)]/65"
-                />
-                {searchQuery ? (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    className="flex h-5 w-5 items-center justify-center rounded-md text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
-                    aria-label={localize("Clear FAQ search")}
-                  >
-                    <X size="0.6875rem" />
-                  </button>
-                ) : null}
-              </div>
+              <SearchInput
+                value={searchQuery}
+                onChange={setSearchQuery}
+                resultCount={visibleFaqItems.length}
+                label={localize("Search FAQ")}
+                placeholder={localize("Search FAQ")}
+                className="mb-2"
+              />
               <div
                 ref={listRef}
                 className="max-h-64 space-y-1.5 overflow-y-auto pr-1 md:min-h-0 md:max-h-none md:flex-1"
@@ -772,13 +762,13 @@ export function HomeFaq({
                           <div className="flex items-start gap-1.5">
                             <span
                               className={cn(
-                                "mt-[0.0625rem] shrink-0 rounded-full border px-1.5 py-0.5 text-[0.5rem] font-medium uppercase tracking-[0.12em]",
+                                "mt-[0.0625rem] shrink-0 rounded-full border px-1.5 py-0.5 text-[0.5rem] max-sm:text-[13px] font-medium uppercase tracking-[0.12em]",
                                 CATEGORY_STYLES[item.category] ?? CATEGORY_STYLES.Misc,
                               )}
                             >
                               {localize(item.category)}
                             </span>
-                            <span className="min-w-0 flex-1 break-words text-[0.6875rem] font-medium leading-snug text-[var(--foreground)]">
+                            <span className="min-w-0 flex-1 break-words text-[0.6875rem] max-sm:text-[13px] font-medium leading-snug text-[var(--foreground)]">
                               {localize(item.question)}
                             </span>
                           </div>
@@ -792,11 +782,11 @@ export function HomeFaq({
 
                       {isOpen && (
                         <div className="border-t border-[var(--border)]/55 bg-[var(--muted)]/30 px-2.5 py-2 dark:bg-black/10">
-                          <p className="text-[0.6875rem] leading-relaxed text-[var(--foreground)]/92">
+                          <p className="text-[0.6875rem] max-sm:text-[13px] leading-relaxed text-[var(--foreground)]/92">
                             {localize(item.answer)}
                           </p>
                           {item.bullets?.length ? (
-                            <ul className="mt-2 space-y-1.5 text-[0.65625rem] leading-relaxed text-[var(--muted-foreground)]/85">
+                            <ul className="mt-2 space-y-1.5 text-[0.65625rem] max-sm:text-[13px] leading-relaxed text-[var(--muted-foreground)]/85">
                               {item.bullets.map((bullet) => (
                                 <li key={bullet} className="flex gap-1.5">
                                   <span className="mt-[0.18rem] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--primary)]/70" />
@@ -813,7 +803,7 @@ export function HomeFaq({
                   );
                 })}
                 {visibleFaqItems.length === 0 ? (
-                  <div className="rounded-lg border border-[var(--border)]/55 bg-[var(--muted)]/30 px-3 py-3 text-center text-[0.6875rem] text-[var(--muted-foreground)]">
+                  <div className="rounded-lg border border-[var(--border)]/55 bg-[var(--muted)]/30 px-3 py-3 text-center text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
                     {localize("No FAQ matches.")}
                   </div>
                 ) : null}
@@ -844,7 +834,7 @@ export function HomeFaq({
                 <p className="truncate text-xs font-semibold text-[var(--foreground)]">
                   {localizeUi("ui.chat.homefaq.faq")}
                 </p>
-                <span className="rounded-full border border-[var(--border)]/60 bg-black/5 px-1.5 py-0.5 text-[0.5rem] uppercase tracking-[0.12em] text-[var(--muted-foreground)]/80 dark:bg-white/6">
+                <span className="rounded-full border border-[var(--border)]/60 bg-black/5 px-1.5 py-0.5 text-[0.5rem] max-sm:text-[13px] uppercase tracking-[0.12em] text-[var(--muted-foreground)]/80 dark:bg-white/6">
                   {HOME_FAQ_ITEMS.length}
                 </span>
               </div>
@@ -895,11 +885,11 @@ export function HomeFaq({
                 <p className="text-sm font-semibold tracking-tight text-[var(--foreground)]">
                   {localize("Professor Mari's FAQ")}
                 </p>
-                <span className="rounded-full border border-[var(--border)]/60 bg-black/5 px-2 py-0.5 text-[0.5625rem] uppercase tracking-[0.16em] text-[var(--muted-foreground)]/80 dark:bg-white/6">
+                <span className="rounded-full border border-[var(--border)]/60 bg-black/5 px-2 py-0.5 text-[0.5625rem] max-sm:text-[13px] uppercase tracking-[0.16em] text-[var(--muted-foreground)]/80 dark:bg-white/6">
                   {HOME_FAQ_ITEMS.length} {localize("answers")}
                 </span>
               </div>
-              <p className="mt-0.5 text-[0.6875rem] leading-snug text-[var(--muted-foreground)]/80">
+              <p className="mt-0.5 text-[0.6875rem] max-sm:text-[13px] leading-snug text-[var(--muted-foreground)]/80">
                 {localize("The recurring setup, model, Game Mode, image, and agent questions people keep asking.")}
               </p>
             </div>
@@ -928,14 +918,14 @@ export function HomeFaq({
                       />
                     </div>
                     <div className="min-w-0 text-center sm:text-left">
-                      <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--muted)]/50 px-2.5 py-1 text-[0.5625rem] uppercase tracking-[0.18em] text-[var(--muted-foreground)]/85 dark:border-white/10 dark:bg-black/20">
+                      <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--muted)]/50 px-2.5 py-1 text-[0.5625rem] max-sm:text-[13px] uppercase tracking-[0.18em] text-[var(--muted-foreground)]/85 dark:border-white/10 dark:bg-black/20">
                         <Sparkles size="0.6875rem" />
                         {localizeUi("ui.chat.homefaq.professorMari")}
                       </div>
                       <p className="mt-2 text-sm font-semibold tracking-tight text-[var(--foreground)]">
                         {localize("Start here before you go hunting through Discord logs.")}
                       </p>
-                      <p className="mt-1 text-[0.6875rem] leading-relaxed text-[var(--muted-foreground)]/85">
+                      <p className="mt-1 text-[0.6875rem] max-sm:text-[13px] leading-relaxed text-[var(--muted-foreground)]/85">
                         {localizeUi("ui.chat.homefaq.theBiggestRepeatProblemsAreGameModeModelChoice")}
                       </p>
                     </div>
@@ -943,11 +933,11 @@ export function HomeFaq({
                 </div>
 
                 <div className="mt-3 rounded-[1.1rem] border border-amber-400/20 bg-amber-500/8 p-3">
-                  <div className="flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-amber-700 dark:text-amber-200/90">
+                  <div className="flex items-center gap-2 text-[0.6875rem] max-sm:text-[13px] font-semibold uppercase tracking-[0.16em] text-amber-700 dark:text-amber-200/90">
                     <TriangleAlert size="0.875rem" />
                     {localize("Before You Post A Bug")}
                   </div>
-                  <ul className="mt-2 space-y-1.5 text-[0.6875rem] leading-relaxed text-[var(--muted-foreground)]/88">
+                  <ul className="mt-2 space-y-1.5 text-[0.6875rem] max-sm:text-[13px] leading-relaxed text-[var(--muted-foreground)]/88">
                     {QUICK_FIXES.map((fix) => (
                       <li key={fix} className="flex gap-2">
                         <span className="mt-[0.18rem] h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500/75 dark:bg-amber-300/75" />
@@ -961,34 +951,21 @@ export function HomeFaq({
 
             <div className={cn(!faqOnly && "mt-3")}>
               <div className="mb-2 flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                <p className="text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-[var(--muted-foreground)]/65">
+                <p className="text-[0.6875rem] max-sm:text-[13px] font-medium uppercase tracking-[0.16em] text-[var(--muted-foreground)]/65">
                   {localize("Frequently Asked Questions")}
                 </p>
-                <p className="text-[0.625rem] text-[var(--muted-foreground)]/50">
+                <p className="text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]/50">
                   {localize("Tap a question to reveal the answer.")}
                 </p>
               </div>
-              <div className="mb-3 flex items-center gap-2 rounded-xl border border-[var(--border)]/60 bg-[var(--background)]/70 px-3 py-2">
-                <Search size="0.875rem" className="shrink-0 text-[var(--muted-foreground)]" />
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder={localize("Search FAQ")}
-                  aria-label={localize("Search FAQ")}
-                  className="min-w-0 flex-1 bg-transparent text-xs text-[var(--foreground)] outline-none placeholder:text-[var(--muted-foreground)]/65"
-                />
-                {searchQuery ? (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    className="flex h-6 w-6 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
-                    aria-label={localize("Clear FAQ search")}
-                  >
-                    <X size="0.75rem" />
-                  </button>
-                ) : null}
-              </div>
+              <SearchInput
+                value={searchQuery}
+                onChange={setSearchQuery}
+                resultCount={visibleFaqItems.length}
+                label={localize("Search FAQ")}
+                placeholder={localize("Search FAQ")}
+                className="mb-3"
+              />
 
               <div ref={listRef} className="max-h-[22rem] space-y-2 overflow-y-auto pr-0.5 sm:max-h-[28rem] sm:pr-1">
                 {visibleFaqItems.map((item) => {
@@ -1013,13 +990,13 @@ export function HomeFaq({
                           <div className="flex items-start gap-2">
                             <span
                               className={cn(
-                                "mt-[0.0625rem] shrink-0 rounded-full border px-2 py-0.5 text-[0.5625rem] font-medium uppercase tracking-[0.16em]",
+                                "mt-[0.0625rem] shrink-0 rounded-full border px-2 py-0.5 text-[0.5625rem] max-sm:text-[13px] font-medium uppercase tracking-[0.16em]",
                                 CATEGORY_STYLES[item.category] ?? CATEGORY_STYLES.Misc,
                               )}
                             >
                               {localize(item.category)}
                             </span>
-                            <span className="min-w-0 flex-1 break-words text-[0.75rem] font-medium leading-relaxed text-[var(--foreground)]">
+                            <span className="min-w-0 flex-1 break-words text-[0.75rem] max-sm:text-[13px] font-medium leading-relaxed text-[var(--foreground)]">
                               {localize(item.question)}
                             </span>
                           </div>
@@ -1033,11 +1010,11 @@ export function HomeFaq({
 
                       {isOpen && (
                         <div className="border-t border-[var(--border)]/55 bg-[var(--muted)]/30 px-3 py-3 dark:bg-black/10">
-                          <p className="text-[0.72rem] leading-relaxed text-[var(--foreground)]/92">
+                          <p className="text-[0.72rem] max-sm:text-[13px] leading-relaxed text-[var(--foreground)]/92">
                             {localize(item.answer)}
                           </p>
                           {item.bullets?.length ? (
-                            <ul className="mt-2 space-y-1.5 text-[0.6875rem] leading-relaxed text-[var(--muted-foreground)]/85">
+                            <ul className="mt-2 space-y-1.5 text-[0.6875rem] max-sm:text-[13px] leading-relaxed text-[var(--muted-foreground)]/85">
                               {item.bullets.map((bullet) => (
                                 <li key={bullet} className="flex gap-2">
                                   <span className="mt-[0.18rem] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--primary)]/70" />

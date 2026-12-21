@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import { getAndroidBridgeToken } from "./android-bridge";
+import { dataImageUrlToFile } from "./data-image-file";
 import { isIosWebKitBrowser } from "./generation-stream-policy";
 
 type MarinaraAndroidFileBridge = {
@@ -60,11 +61,18 @@ export function shouldUseIosImageShare(): boolean {
   return isIosDevice() && typeof navigator.share === "function";
 }
 
-/** Fetch and construct the image file before a later user gesture opens the iOS share sheet. */
-export async function prepareImageSave(url: string, filename: string): Promise<PreparedImageSave> {
+/** Read a URL's bytes. A data: image (a picture sent in chat) decodes here, since the CSP's connect-src refuses
+ *  fetch() of data: URLs (#10855). */
+async function readUrlBlob(url: string): Promise<Blob> {
+  if (url.startsWith("data:")) return dataImageUrlToFile(url, "image");
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Download failed (${response.status})`);
-  const blob = await response.blob();
+  return await response.blob();
+}
+
+/** Fetch and construct the image file before a later user gesture opens the iOS share sheet. */
+export async function prepareImageSave(url: string, filename: string): Promise<PreparedImageSave> {
+  const blob = await readUrlBlob(url);
   return {
     blob,
     file: new File([blob], filename, { type: blob.type || "image/png" }),
@@ -102,9 +110,7 @@ export async function saveBlobToDevice(blob: Blob, filename: string): Promise<vo
 
 /** Fetch a same-origin media URL and save it through the active browser or Android shell. */
 export async function downloadUrlToDevice(url: string, filename: string): Promise<void> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Download failed (${response.status})`);
-  await saveBlobToDevice(await response.blob(), filename);
+  await saveBlobToDevice(await readUrlBlob(url), filename);
 }
 
 type SaveFilePickerWindow = Window &
@@ -156,13 +162,74 @@ function canShareFile(file: File): boolean {
   return typeof navigator.share === "function" && navigator.canShare?.({ files: [file] }) === true;
 }
 
+/** What decides the page on screen: the chat, an editor, a Library page, the Docs, Mari's page or another app page. */
+export function fileSavePlaceKey(place: {
+  activeChatId: string | null;
+  ui: Record<string, unknown>;
+  overhaul: Record<string, unknown>;
+}): string {
+  const { ui, overhaul } = place;
+  return JSON.stringify([
+    place.activeChatId,
+    ui.characterDetailId,
+    ui.personaDetailId,
+    ui.lorebookDetailId,
+    ui.presetDetailId,
+    ui.connectionDetailId,
+    ui.agentDetailId,
+    ui.agentCatalogOpen,
+    ui.regexDetailId,
+    ui.toolDetailId,
+    ui.profileDetailId,
+    ui.characterLibraryOpen,
+    overhaul.libraryPage,
+    overhaul.activeDocsTab,
+    overhaul.activeMari,
+    overhaul.activeSchedules,
+    overhaul.activePromptViewer,
+    overhaul.activeApp,
+  ]);
+}
+
+/** Close the toast `id` once the page on screen changes (or after `ms`): it belongs to the page that made it. */
+async function dismissOnPlaceChange(id: string, ms: number): Promise<void> {
+  const [{ useChatStore }, { useUIStore }, { useOverhaulStore }] = await Promise.all([
+    import("../stores/chat.store"),
+    import("../stores/ui.store"),
+    import("../stores/overhaul.store"),
+  ]);
+  const key = () =>
+    fileSavePlaceKey({
+      activeChatId: useChatStore.getState().activeChatId,
+      ui: useUIStore.getState() as unknown as Record<string, unknown>,
+      overhaul: useOverhaulStore.getState() as unknown as Record<string, unknown>,
+    });
+  const start = key();
+  const check = () => {
+    if (key() === start) return;
+    toast.dismiss(id);
+    stop();
+  };
+  const unsubscribers = [useChatStore.subscribe(check), useUIStore.subscribe(check), useOverhaulStore.subscribe(check)];
+  const timer = window.setTimeout(() => stop(), ms + 1000);
+  function stop() {
+    window.clearTimeout(timer);
+    unsubscribers.forEach((unsubscribe) => unsubscribe());
+  }
+}
+
 /** Offer a fresh tap: iOS only opens the share sheet or a download from a recent user gesture. */
 async function offerIosFileSave(file: File): Promise<void> {
   const { translate } = await import("../localization/i18n");
+  const id = `file-save:${file.name}`;
+  // It stays while you are on the page that made the export, and goes on the first page change: it covered the chat
+  // you went to next (QC panel 4 #40). Bound to the page, it can wait longer for the tap.
+  const duration = 60_000;
+  void dismissOnPlaceChange(id, duration);
   toast(translate("ui.app.fileSave.ready"), {
-    id: `file-save:${file.name}`,
+    id,
     description: file.name,
-    duration: Infinity,
+    duration,
     action: {
       label: translate("ui.app.fileSave.save"),
       onClick: () => {
@@ -243,9 +310,7 @@ export async function saveExportFile(
 export async function saveExportUrl(url: string, filename: string): Promise<ExportSaveStatus> {
   let blob: Blob;
   try {
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`Download failed (${response.status})`);
-    blob = await response.blob();
+    blob = await readUrlBlob(url);
   } catch (error) {
     await showExportError(error);
     return "failed";

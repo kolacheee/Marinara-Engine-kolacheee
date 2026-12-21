@@ -5,6 +5,7 @@ import type {
   ImageStyleProfileRules,
   ImageStyleProfileSettings,
 } from "../types/image-style-profile.js";
+import { isJsonRecord } from "../utils/json-record.js";
 
 export const IMAGE_STYLE_PROFILES_STORAGE_KEY = "imageStyleProfiles";
 export const DEFAULT_IMAGE_STYLE_PROFILE_ID = "auto";
@@ -27,7 +28,7 @@ export const DEFAULT_IMAGE_STYLE_PROFILES: ImageStyleProfile[] = [
     id: "off",
     name: "Off",
     baseStyle: "custom",
-    promptMode: "hybrid",
+    promptMode: "off",
     styleText: "",
     positiveTags: "",
     negativeTags: "",
@@ -72,7 +73,7 @@ export const DEFAULT_IMAGE_STYLE_PROFILES: ImageStyleProfile[] = [
     name: "Danbooru / Illustrious",
     baseStyle: "danbooru",
     promptMode: "danbooru",
-    styleText: "Danbooru-tagged anime generation for SDXL, Illustrious, Pony, NovelAI, and similar checkpoints.",
+    styleText: "Polished anime illustration with clean lineart, vibrant colors, detailed eyes, and soft cel shading.",
     positiveTags: "masterpiece, best quality, absurdres, anime screencap, detailed eyes",
     negativeTags:
       "worst quality, low quality, lowres, bad anatomy, bad hands, extra digits, fewer digits, text, watermark, logo, signature",
@@ -92,8 +93,7 @@ export const DEFAULT_IMAGE_STYLE_PROFILES: ImageStyleProfile[] = [
     name: "Realistic SDXL",
     baseStyle: "realistic",
     promptMode: "natural",
-    styleText:
-      "Realistic SDXL-style image with natural lighting, believable materials, lens-aware composition, and sharp detail.",
+    styleText: "Realistic image with natural lighting, believable materials, lens-aware composition, and sharp detail.",
     positiveTags: "high quality, realistic, detailed, natural lighting",
     negativeTags: "anime, cartoon, illustration, low quality, blurry, plastic skin, text, watermark, logo, signature",
     subjectTags: {
@@ -113,7 +113,7 @@ export const DEFAULT_IMAGE_STYLE_PROFILES: ImageStyleProfile[] = [
     baseStyle: "photorealistic",
     promptMode: "natural",
     styleText:
-      "Photorealistic SDXL image with believable skin, optics, materials, camera framing, and natural scene lighting.",
+      "Photorealistic photograph with believable skin, true-to-life optics and materials, natural camera framing, and natural scene lighting.",
     positiveTags: "photorealistic, high quality, sharp focus, natural lighting, detailed textures",
     negativeTags:
       "anime, cartoon, illustration, painting, plastic skin, uncanny face, low quality, blurry, text, watermark, logo, signature",
@@ -192,7 +192,7 @@ export const DEFAULT_IMAGE_STYLE_PROFILES: ImageStyleProfile[] = [
     baseStyle: "z_image_turbo",
     promptMode: "natural",
     styleText:
-      "Z-Image Turbo prompt that keeps compact narrative expression, coherent subjects, clear composition, and natural visual intent.",
+      "Natural, coherent image with clear subjects, readable expressions, clean composition, and believable lighting.",
     positiveTags: "",
     negativeTags: "text, watermark, logo, signature, low quality, blurry, malformed hands, distorted face",
     subjectTags: {
@@ -208,6 +208,28 @@ export const DEFAULT_IMAGE_STYLE_PROFILES: ImageStyleProfile[] = [
   },
 ];
 
+/**
+ * Style text that earlier built-in profiles shipped. It described the profile to people ("for SDXL, Illustrious,
+ * Pony...") and was pasted into image prompts as if it were a look. A saved profile, or a copy of one, still holding
+ * it word for word reads the current built-in text instead; text a user changed is left alone.
+ */
+const LEGACY_BUILT_IN_STYLE_TEXT: Readonly<Record<string, string>> = {
+  "Danbooru-tagged anime generation for SDXL, Illustrious, Pony, NovelAI, and similar checkpoints.": "danbooru",
+  "Realistic SDXL-style image with natural lighting, believable materials, lens-aware composition, and sharp detail.":
+    "realistic",
+  "Photorealistic SDXL image with believable skin, optics, materials, camera framing, and natural scene lighting.":
+    "photorealistic",
+  "Z-Image Turbo prompt that keeps compact narrative expression, coherent subjects, clear composition, and natural visual intent.":
+    "z-image-turbo",
+};
+
+function migrateLegacyStyleText(styleText: string): string {
+  const builtInId = Object.prototype.hasOwnProperty.call(LEGACY_BUILT_IN_STYLE_TEXT, styleText)
+    ? LEGACY_BUILT_IN_STYLE_TEXT[styleText]
+    : undefined;
+  return DEFAULT_IMAGE_STYLE_PROFILES.find((profile) => profile.id === builtInId)?.styleText ?? styleText;
+}
+
 export function createDefaultImageStyleProfileSettings(): ImageStyleProfileSettings {
   return {
     defaultProfileId: DEFAULT_IMAGE_STYLE_PROFILE_ID,
@@ -217,7 +239,7 @@ export function createDefaultImageStyleProfileSettings(): ImageStyleProfileSetti
 
 export function normalizeImageStyleProfileSettings(raw: unknown): ImageStyleProfileSettings {
   const defaults = createDefaultImageStyleProfileSettings();
-  if (!isRecord(raw)) return defaults;
+  if (!isJsonRecord(raw)) return defaults;
 
   const rawProfiles = Array.isArray(raw.profiles) ? raw.profiles : [];
   const customProfiles = rawProfiles
@@ -252,12 +274,12 @@ export function createImageStyleProfileId(sourceId: string, profiles: readonly I
 }
 
 export function normalizeImageStyleProfile(raw: unknown): ImageStyleProfile | null {
-  if (!isRecord(raw)) return null;
+  if (!isJsonRecord(raw)) return null;
   const id = slugId(readString(raw.id, ""));
   if (!id) return null;
 
   const fallback = DEFAULT_IMAGE_STYLE_PROFILES.find((profile) => profile.id === id);
-  const subjectTags = isRecord(raw.subjectTags) ? raw.subjectTags : {};
+  const subjectTags = isJsonRecord(raw.subjectTags) ? raw.subjectTags : {};
 
   return {
     id,
@@ -278,8 +300,12 @@ export function normalizeImageStyleProfile(raw: unknown): ImageStyleProfile | nu
       ],
       fallback?.baseStyle ?? "custom",
     ),
-    promptMode: readEnum(raw.promptMode, ["natural", "tagged", "danbooru", "hybrid"], fallback?.promptMode ?? "hybrid"),
-    styleText: readString(raw.styleText, fallback?.styleText ?? ""),
+    promptMode: readEnum(
+      raw.promptMode,
+      ["off", "natural", "tagged", "danbooru", "hybrid"],
+      fallback?.promptMode ?? "hybrid",
+    ),
+    styleText: migrateLegacyStyleText(readString(raw.styleText, fallback?.styleText ?? "")),
     positiveTags: readString(raw.positiveTags, fallback?.positiveTags ?? ""),
     negativeTags: readString(raw.negativeTags, fallback?.negativeTags ?? ""),
     subjectTags: normalizeSubjectTags(subjectTags, fallback?.subjectTags),
@@ -333,7 +359,7 @@ function normalizeSubjectTags(
 }
 
 function normalizeRules(raw: unknown, fallback: ImageStyleProfileRules): ImageStyleProfileRules {
-  const record = isRecord(raw) ? raw : {};
+  const record = isJsonRecord(raw) ? raw : {};
   return {
     dedupeStrength: readEnum(
       record.dedupeStrength,
@@ -369,10 +395,6 @@ function slugId(value: string): string {
     .replace(/[^a-z0-9_-]+/g, "-")
     .replace(/(^-|-$)/g, "")
     .slice(0, 80);
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
 function readString(value: unknown, fallback: string): string {

@@ -1,25 +1,93 @@
-// ──────────────────────────────────────────────
-// Generic API client for communicating with the backend
-// ──────────────────────────────────────────────
-
-import { CSRF_HEADER, CSRF_HEADER_VALUE } from "@marinara-engine/shared";
+import { CSRF_HEADER, CSRF_HEADER_VALUE, isJsonRecord } from "@marinara-engine/shared";
 import { toast } from "sonner";
 import { i18n } from "../localization/i18n";
 import { saveExportFile, showExportError, type ExportSaveStatus } from "./file-download";
 import { showGenerationFallbackHeader, showGenerationFallbackToast } from "./generation-fallback-notice";
+import { trackRequest } from "./network-activity";
 
 const BASE = "/api";
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
-export const ADMIN_SECRET_STORAGE_KEY = "marinara_admin_secret";
+/**
+ * Fired on the window after a request that changed something on the server succeeds. The event is a
+ * CustomEvent whose detail says what was written ({ path, method }), so the split view's other side refreshes
+ * only that (components/overhaul/split-sync.ts). Bookkeeping writes pass `sync: false` and fire nothing.
+ */
+export const SERVER_SAVED_EVENT = "marinara:server-saved";
+export type ServerSavedDetail = { path: string; method: string };
+/** Request options: `sync: false` marks a bookkeeping write (last opened, achievement counters) that changes
+ * nothing another window shows, so it doesn't refresh the split view's other side. */
+export type ApiRequestInit = RequestInit & { sync?: boolean };
+const LEGACY_ADMIN_SECRET_KEY = "marinara_admin_secret";
+const ADMIN_BROWSER_PATH = "/access/admin-browser";
+let adminAccessMigration: Promise<void> | undefined;
+let migrationFinished = false;
+let migrationAttempts = 0;
+let migrationRetryAt = 0;
 
-function getAdminSecretHeader(): Record<string, string> {
-  if (typeof window === "undefined") return {};
+export async function isAdminBrowserAccessSaved(signal = requestTimeoutSignal(5_000)): Promise<boolean> {
+  const response = await fetch(`${BASE}${ADMIN_BROWSER_PATH}`, {
+    headers: { [CSRF_HEADER]: CSRF_HEADER_VALUE },
+    cache: "no-store",
+    redirect: "error",
+    signal,
+  });
+  const state = response.ok ? await response.json().catch(() => null) : null;
+  if (typeof state?.saved !== "boolean") throw new Error(i18n.t("settings.sections.adminAccess.saveFailed"));
+  return state.saved;
+}
+
+async function migrateAdminBrowserAccess(): Promise<boolean> {
   try {
-    const secret = window.localStorage.getItem(ADMIN_SECRET_STORAGE_KEY)?.trim();
-    return secret ? { "X-Admin-Secret": secret } : {};
+    const saved = window.localStorage.getItem(LEGACY_ADMIN_SECRET_KEY);
+    if (!saved?.trim()) return true;
+    const signal = requestTimeoutSignal(5_000);
+    const response = await fetch(`${BASE}${ADMIN_BROWSER_PATH}`, {
+      method: "PUT",
+      headers: { [CSRF_HEADER]: CSRF_HEADER_VALUE, "X-Admin-Secret": saved.trim() },
+      cache: "no-store",
+      redirect: "error",
+      signal,
+    });
+    const invalid =
+      response.status === 403 &&
+      (await response.json().catch(() => null))?.error === "Invalid or missing X-Admin-Secret header";
+    if (!invalid && (!response.ok || !(await isAdminBrowserAccessSaved(signal)))) return false;
+    if (window.localStorage.getItem(LEGACY_ADMIN_SECRET_KEY) === saved) {
+      window.localStorage.removeItem(LEGACY_ADMIN_SECRET_KEY);
+    }
+    return true;
   } catch {
-    return {};
+    // A blocked store or unavailable server must not stop ordinary API calls.
+    return false;
   }
+}
+
+function removeLegacyAdminSecret() {
+  migrationFinished = true;
+  try {
+    window.localStorage.removeItem(LEGACY_ADMIN_SECRET_KEY);
+  } catch {
+    // A browser that blocks local storage can still use the cookie.
+  }
+}
+
+export async function saveAdminBrowserAccess(secret: string) {
+  const trimmed = secret.trim();
+  if (trimmed) {
+    await request<void>(ADMIN_BROWSER_PATH, {
+      method: "PUT",
+      headers: { "X-Admin-Secret": trimmed },
+      redirect: "error",
+    });
+  } else {
+    // Clearing access also cancels future migration, even if verification fails.
+    removeLegacyAdminSecret();
+    await request<void>(ADMIN_BROWSER_PATH, { method: "DELETE" });
+  }
+  if ((await isAdminBrowserAccessSaved()) !== Boolean(trimmed)) {
+    throw new Error(i18n.t("settings.sections.adminAccess.saveFailed"));
+  }
+  if (trimmed) removeLegacyAdminSecret();
 }
 
 export class ApiError extends Error {
@@ -105,9 +173,6 @@ export function isRequestTimeoutError(error: unknown): boolean {
   return error instanceof DOMException && error.name === "TimeoutError";
 }
 
-export const PRIVILEGED_ACCESS_HINT =
-  "This action needs loopback access or admin access. Open the app through localhost, or make the admin secret in Settings → Advanced → Admin Access on the server's own computer (or set ADMIN_SECRET=<secret> in the server .env), then paste it in Admin Access on this device. Marinara sends it as the X-Admin-Secret header.";
-
 /**
  * Build a user-facing message for a privileged-gated action (theme install,
  * Professor Mari workspace mutation, etc.). The privileged gate replies 403 with a
@@ -116,7 +181,8 @@ export const PRIVILEGED_ACCESS_HINT =
  */
 export function getPrivilegedActionErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof ApiError && error.status === 403) {
-    return error.message ? `${PRIVILEGED_ACCESS_HINT} (${error.message})` : PRIVILEGED_ACCESS_HINT;
+    const hint = i18n.t("settings.access.privilegedActionHint");
+    return error.message ? `${hint} (${error.message})` : hint;
   }
   if (error instanceof Error && error.message) return error.message;
   return fallback;
@@ -132,10 +198,6 @@ export type JsonRepairRequest = {
   applyBody?: Record<string, unknown>;
 };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === "object" && !Array.isArray(value);
-}
-
 function findNestedApiErrorMessage(value: unknown): string {
   if (typeof value === "string" && value.trim()) return value.trim();
   if (Array.isArray(value)) {
@@ -143,7 +205,7 @@ function findNestedApiErrorMessage(value: unknown): string {
       const message = findNestedApiErrorMessage(item);
       if (message) return message;
     }
-  } else if (isRecord(value)) {
+  } else if (isJsonRecord(value)) {
     for (const nested of Object.values(value)) {
       const message = findNestedApiErrorMessage(nested);
       if (message) return message;
@@ -161,7 +223,7 @@ export function getApiErrorMessage(value: unknown, fallback: string): string {
     }
     return fallback;
   }
-  if (isRecord(value)) {
+  if (isJsonRecord(value)) {
     for (const key of ["message", "formErrors", "fieldErrors", "issues"] as const) {
       if (!(key in value)) continue;
       const message = findNestedApiErrorMessage(value[key]);
@@ -177,10 +239,12 @@ export function getApiErrorMessage(value: unknown, fallback: string): string {
  */
 export function formatFirstApiValidationIssue(error: unknown, fallback: string): string {
   const issues =
-    error instanceof ApiError && isRecord(error.payload) ? (error.payload.issues ?? error.payload.details) : undefined;
+    error instanceof ApiError && isJsonRecord(error.payload)
+      ? (error.payload.issues ?? error.payload.details)
+      : undefined;
   if (Array.isArray(issues)) {
     for (const issue of issues) {
-      if (!isRecord(issue) || typeof issue.message !== "string" || !issue.message.trim()) continue;
+      if (!isJsonRecord(issue) || typeof issue.message !== "string" || !issue.message.trim()) continue;
       const path = Array.isArray(issue.path)
         ? issue.path.filter((segment) => typeof segment === "string" || typeof segment === "number").join(".")
         : typeof issue.path === "string"
@@ -210,7 +274,7 @@ function readSseDataPayloads(buffer: string, final = false): { payloads: string[
 function parseSseJsonPayload(data: string): Record<string, unknown> | null {
   try {
     const parsed = JSON.parse(data);
-    return isRecord(parsed) ? parsed : null;
+    return isJsonRecord(parsed) ? parsed : null;
   } catch (error) {
     console.warn("[api] Skipping malformed SSE frame", { error, data: data.slice(0, 200) });
     return null;
@@ -233,9 +297,9 @@ async function releaseSseReader(reader: ReadableStreamDefaultReader<Uint8Array>,
 }
 
 export function getJsonRepairRequest(error: unknown): JsonRepairRequest | null {
-  if (!(error instanceof ApiError) || !isRecord(error.payload)) return null;
+  if (!(error instanceof ApiError) || !isJsonRecord(error.payload)) return null;
   const repair = error.payload.jsonRepair;
-  if (!isRecord(repair)) return null;
+  if (!isJsonRecord(repair)) return null;
 
   const kind = repair.kind;
   const title = repair.title;
@@ -258,7 +322,7 @@ export function getJsonRepairRequest(error: unknown): JsonRepairRequest | null {
     title,
     rawJson,
     applyEndpoint,
-    applyBody: isRecord(repair.applyBody) ? repair.applyBody : undefined,
+    applyBody: isJsonRecord(repair.applyBody) ? repair.applyBody : undefined,
   };
 }
 
@@ -266,8 +330,61 @@ export function isJsonRepairApiError(error: unknown): boolean {
   return getJsonRepairRequest(error) !== null;
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await apiFetch(path, init);
+/** How many times a read waits out "Too many requests" before it gives up. */
+const RATE_LIMIT_RETRIES = 3;
+/** The longest one wait, whatever Retry-After says: the rest of a one-minute window can pass in a few waits. */
+const RATE_LIMIT_MAX_WAIT_MS = 15_000;
+const RATE_LIMIT_NOTICE_ID = "api-rate-limited";
+let rateLimitNoticeShown = false;
+
+/** Milliseconds to wait before asking again, from a 429's Retry-After (seconds), with a little spread. */
+export function rateLimitRetryDelayMs(retryAfter: string | null): number {
+  const seconds = Number(retryAfter);
+  const base = Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 1000;
+  return Math.min(RATE_LIMIT_MAX_WAIT_MS, base) + Math.floor(Math.random() * 250);
+}
+
+function waitUnlessAborted(ms: number, signal?: AbortSignal | null): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (signal?.aborted) return resolve(false);
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve(true);
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      resolve(false);
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+/**
+ * A read the server turned away for too many requests (one cold load of a lived-in install makes ~60 calls, and
+ * several tabs or a reload loop can pass 600 a minute) waits as the server asks and tries again, with one notice,
+ * instead of leaving endless placeholders and "Untitled" tabs with nothing said (QC panel 6, p10-09/p11-10). Writes
+ * are not repeated: the caller decides.
+ */
+async function fetchWaitingOutRateLimit(path: string, init: RequestInit): Promise<Response> {
+  let res = await apiFetch(path, init);
+  const method = (init.method ?? "GET").toUpperCase();
+  if (method !== "GET" && method !== "HEAD") return res;
+  for (let attempt = 0; res.status === 429 && attempt < RATE_LIMIT_RETRIES; attempt++) {
+    rateLimitNoticeShown = true;
+    toast.info(i18n.t("api.rateLimited"), { id: RATE_LIMIT_NOTICE_ID, duration: 8000 });
+    if (!(await waitUnlessAborted(rateLimitRetryDelayMs(res.headers.get("Retry-After")), init.signal))) return res;
+    res = await apiFetch(path, init);
+  }
+  if (res.ok && rateLimitNoticeShown) {
+    rateLimitNoticeShown = false;
+    toast.dismiss(RATE_LIMIT_NOTICE_ID);
+  }
+  return res;
+}
+
+async function request<T>(path: string, apiInit?: ApiRequestInit): Promise<T> {
+  const { sync = true, ...init } = apiInit ?? {};
+  const res = await fetchWaitingOutRateLimit(path, init);
   showGenerationFallbackHeader(res);
 
   if (!res.ok) {
@@ -282,6 +399,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     toast.warning(i18n.t(`agents.longTermMemory.embeddingRefresh.${ltmRefresh}`));
   }
 
+  const method = (init.method ?? "GET").toUpperCase();
+  if (sync && UNSAFE_METHODS.has(method) && !path.startsWith("/csrf") && typeof window !== "undefined")
+    window.dispatchEvent(new CustomEvent<ServerSavedDetail>(SERVER_SAVED_EVENT, { detail: { path, method } }));
+
   // 204 No Content
   if (res.status === 204) return undefined as T;
 
@@ -289,13 +410,21 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
-  const headers = new Headers(init?.headers);
-  for (const [name, value] of Object.entries(getAdminSecretHeader())) {
-    headers.set(name, value);
+  if (typeof window !== "undefined") {
+    if (!migrationFinished && !adminAccessMigration && migrationAttempts < 3 && Date.now() >= migrationRetryAt) {
+      migrationAttempts += 1;
+      adminAccessMigration = migrateAdminBrowserAccess().then((complete) => {
+        if (complete) migrationFinished = true;
+        else migrationRetryAt = Date.now() + 2_000;
+        adminAccessMigration = undefined;
+      });
+    }
+    await adminAccessMigration;
   }
+  const headers = new Headers(init?.headers);
+  headers.set(CSRF_HEADER, CSRF_HEADER_VALUE);
   const method = (init?.method ?? "GET").toUpperCase();
   if (UNSAFE_METHODS.has(method)) {
-    headers.set(CSRF_HEADER, CSRF_HEADER_VALUE);
     if (init?.body instanceof FormData) {
       // Check the same unsafe-request gate before a proxy buffers a large upload.
       await request<void>("/csrf/upload-preflight", {
@@ -310,11 +439,14 @@ async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
     headers.set("Content-Type", "application/json");
   }
 
-  return fetch(`${BASE}${path}`, {
-    ...init,
-    headers,
-    cache: "no-store",
-  });
+  return trackRequest(
+    fetch(`${BASE}${path}`, {
+      ...init,
+      headers,
+      // A caller may opt into revalidation ("no-cache") for a large read the server tags with an ETag.
+      cache: init?.cache ?? "no-store",
+    }),
+  );
 }
 
 async function readDownloadFilename(res: Response, fallbackFilename: string) {
@@ -354,33 +486,40 @@ async function saveDownload(
 }
 
 export const api = {
+  /** Read local media through the same authentication and error boundary as API calls. */
+  blob: async (path: string, init?: RequestInit): Promise<Blob> => {
+    const response = await apiFetch(path, init);
+    if (!response.ok) throw new ApiError(response.status, `HTTP ${response.status}`);
+    return response.blob();
+  },
   /** Return the raw response while still applying shared auth, CSRF, and cache policy. */
   raw: (path: string, init?: RequestInit) => apiFetch(path, init),
 
   get: <T>(path: string, init?: RequestInit) => request<T>(path, init),
 
-  post: <T>(path: string, body?: unknown, init?: RequestInit) =>
+  post: <T>(path: string, body?: unknown, init?: ApiRequestInit) =>
     request<T>(path, {
       ...init,
       method: "POST",
       body: body !== undefined ? JSON.stringify(body) : undefined,
     }),
 
-  put: <T>(path: string, body?: unknown) =>
+  put: <T>(path: string, body?: unknown, init?: RequestInit) =>
     request<T>(path, {
+      ...init,
       method: "PUT",
       body: body !== undefined ? JSON.stringify(body) : undefined,
     }),
 
-  patch: <T>(path: string, body?: unknown, init?: RequestInit) =>
+  patch: <T>(path: string, body?: unknown, init?: ApiRequestInit) =>
     request<T>(path, {
       ...init,
       method: "PATCH",
       body: body !== undefined ? JSON.stringify(body) : undefined,
     }),
 
-  delete: <T>(path: string, body?: unknown) =>
-    request<T>(path, { method: "DELETE", body: body !== undefined ? JSON.stringify(body) : undefined }),
+  delete: <T>(path: string, body?: unknown, init?: ApiRequestInit) =>
+    request<T>(path, { ...init, method: "DELETE", body: body !== undefined ? JSON.stringify(body) : undefined }),
 
   /** Download a JSON endpoint as a file (triggers browser save-as). */
   download: (path: string, fallbackFilename = "export.json", init?: RequestInit) =>
@@ -395,16 +534,20 @@ export const api = {
     }, fallbackFilename),
 
   /**
-   * Stream an SSE endpoint. Returns an async iterable of all typed events.
+   * Stream an SSE endpoint. Returns an async iterable of all typed events. With `readFailureMessage`, a connection
+   * that drops after the stream opened throws an Error with that message instead of the transport's own error; one
+   * `signal` aborted still throws its AbortError.
    */
   streamEvents: async function* (
     path: string,
     body?: unknown,
     signal?: AbortSignal,
-    options?: { disconnectOnResume?: boolean; resumeDisconnectGraceMs?: number },
+    options?: { disconnectOnResume?: boolean; resumeDisconnectGraceMs?: number; readFailureMessage?: string },
   ): AsyncGenerator<{ type: string; data: unknown } & Record<string, unknown>> {
     const res = await apiFetch(path, {
       method: "POST",
+      // A route that also answers with plain JSON (Game's End session) streams only for this.
+      headers: { Accept: "text/event-stream" },
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal,
     });
@@ -481,6 +624,11 @@ export const api = {
         let result: ReadableStreamReadResult<Uint8Array>;
         try {
           result = resumeDisconnect ? await Promise.race([read, resumeDisconnect]) : await read;
+        } catch (error) {
+          if (options?.readFailureMessage && !signal?.aborted && !(error instanceof StreamResumeDisconnectError)) {
+            throw new Error(options.readFailureMessage, { cause: error });
+          }
+          throw error;
         } finally {
           readPending = false;
           clearResumeDisconnectTimer();
@@ -537,3 +685,30 @@ export const api = {
     return res.json() as Promise<T>;
   },
 };
+
+/**
+ * Posts to a long Game route as an event stream the server keeps alive (#10901, #10917, #10939): a reverse proxy that
+ * closes a request with no answer, such as a Cloudflare Tunnel after 100 s, no longer cuts a long model call short. The
+ * result is the last event; an error event throws the ApiError the plain JSON answer would have, its body (a refusal's
+ * `issues`, say) as the payload. A stream that ends or drops without either throws `connectionClosed`; one `signal`
+ * aborts throws the AbortError.
+ */
+export async function postGameStream<T>(
+  path: string,
+  body: unknown,
+  connectionClosed: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  for await (const event of api.streamEvents(path, body, signal, { readFailureMessage: connectionClosed })) {
+    if (event.type === "done") return event.data as T;
+    if (event.type === "error") {
+      const data = isJsonRecord(event.data) ? event.data : {};
+      throw new ApiError(
+        typeof event.status === "number" ? event.status : 500,
+        getApiErrorMessage(data.error, ""),
+        data,
+      );
+    }
+  }
+  throw new Error(connectionClosed);
+}

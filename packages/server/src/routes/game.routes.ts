@@ -1,15 +1,34 @@
+import { readChatMetadataSecret } from "../utils/stored-secrets.js";
 import { createRoomGameRuntime, type RoomGameRuntime } from "../services/multiplayer/game-runtime.js";
+import type { MultiplayerService } from "../services/multiplayer/service.js";
+import { guardSoloGameWrite } from "../services/multiplayer/pending-game-reply.js";
 import {
+  assertRoomGameSettled,
+  assertSoloGameSettled,
+  hostsLiveRoom,
   currentRoomGeneration,
   roomRosterPrompt,
   roomHostIdentity,
   resolveRoomGenerationPolicy,
 } from "../services/multiplayer/generation-policy.js";
-import { rejectGenerationOutput, type GenerationOutput } from "./generate/sse.js";
 import { loadWorldEarthData } from "../services/game/earth-data.js";
-import { resolveStoredChatOptions, resolveStoredMaxTokens } from "../services/generation/generation-parameters.js";
 import {
-  SYMBOL_DICE_NOTATION_MAX_LENGTH,
+  createGenerationEventSink,
+  rejectGenerationOutput,
+  sendSseEvent,
+  startSseKeepalive,
+  startSseReply,
+  type GenerationOutput,
+} from "./generate/sse.js";
+import type { ActiveAgentRun } from "./generate/retry-agents-route.js";
+import { resolveStoredChatOptions, resolveStoredMaxTokens } from "../services/generation/generation-parameters.js";
+import { withAlwaysOnThinkingHeadroom } from "../services/generation/agent-generation-parameters.js";
+import { clampGenerationMaxOutputTokens } from "../services/generation/output-token-limits.js";
+import { isPartyNpcId } from "../services/generation/game-party-utils.js";
+import {
+  resolveGameContentBoundaries,
+  resolveGameStoryStyle,
+  resolveGameViolenceLevel,
   TTS_SETTINGS_KEY,
   normalizeGameDifficulty,
   rollDieSecurely,
@@ -19,7 +38,6 @@ import {
   readEnvironmentHolds,
   worldEnvironmentHolds,
   type WeatherType,
-  combatWeatherSchema,
   readImageAppearanceOverride,
   applyRulesetSheetOp,
   type RulesetLiveStates,
@@ -28,6 +46,75 @@ import {
   gameInventoryCoinWorth,
   type ChatImageGenerationRecord,
   type MacroContext,
+  type MultiplayerStoredRoom,
+  gameRouteConcludeSessionSchema,
+  gameRouteDiceRollSchema,
+  gameRouteGameStartSchema,
+  gameRouteJsonRepairApplySchema,
+  gameRouteMapBindingSchema,
+  gameRouteMapGenerateSchema,
+  gameRouteMapMoveSchema,
+  gameRouteRecruitPartyMemberSchema,
+  gameRouteRegenerateCharacterSheetSchema,
+  gameRouteRegenerateSessionConclusionSchema,
+  gameRouteRegenerateSessionLorebookSchema,
+  gameRouteRemovePartyMemberSchema,
+  gameRouteSetupSchema,
+  gameRouteStartSessionSchema,
+  gameRouteStateTransitionSchema,
+  gameRouteUpdateCampaignProgressionSchema,
+  gameRouteWorldCanonReadSchema,
+  gameRouteWorldKitWriteSchema,
+  gameRouteSetupConfigSchema,
+  gameRouteCreateGameSchema,
+  gameRouteHudWidgetListSchema,
+  gameRouteMarinaraJoinBodySchema,
+  gameRouteMarinaraUpgradeLegacyPreviewQuerySchema,
+  gameRouteMarinaraUpgradeLegacyBodySchema,
+  gameRouteSkillCheckSchema,
+  gameRouteMoraleSchema,
+  gameRouteCombatRoundPartySchema,
+  gameRouteCombatNarrateBodySchema,
+  gameRouteCombatTacticalStartBodySchema,
+  gameRouteCombatTacticalActionBodySchema,
+  gameRouteTimeAdvanceBodySchema,
+  gameRouteEncounterRollBodySchema,
+  gameRouteReputationUpdateBodySchema,
+  gameRouteJournalEntryBodySchema,
+  gameRouteTownInteriorQuerySchema,
+  gameRouteMapWalkBodySchema,
+  gameRouteMapLeaveBodySchema,
+  gameRouteMapEnterBodySchema,
+  gameRouteWorldTownQuerySchema,
+  gameRouteWorldInteriorQuerySchema,
+  gameRouteWorldKitsReadBodySchema,
+  gameRouteWorldPeopleQuerySchema,
+  gameRouteWorldBodySchema,
+  gameRouteOverworldWalkBodySchema,
+  gameRouteEntryIndexSchema,
+  gameRouteJournalEntriesBodySchema,
+  gameRouteNotesBodySchema,
+  gameRouteExperienceStateBodySchema,
+  gameRouteExperienceStateImportSchema,
+  gameRouteExperienceGenerationSchema,
+  gameRouteWidgetsBodySchema,
+  gameRoutePartyTurnSchema,
+  gameRouteSpotifyCandidatesSchema,
+  gameRouteSpotifyPlaySchema,
+  gameRouteSceneWrapSchema,
+  gameRouteGenerateAssetsSchema,
+  gameRouteGenerateSceneVideoSchema,
+  gameRouteListStoryboardsQuerySchema,
+  gameRouteGenerateStoryboardSchema,
+  gameRouteCheckpointCreateSchema,
+  gameRouteCheckpointLoadSchema,
+  MAX_EXPERIENCE_STATE_CHARS,
+  readPersonaFields,
+  type PersonaFields,
+  bytesToBase64,
+  escapeRegExp,
+  recordOrEmpty,
+  pickFallbackGameBackgroundTag,
 } from "@marinara-engine/shared";
 import {
   gameCardTemperament,
@@ -39,8 +126,9 @@ import {
   experienceTrackHere,
   storyEndingOf,
   storyObjectives,
-  storyScriptSchema,
-  gameIntroChoiceSchema,
+  gameIntroFor,
+  readGameIntro,
+  readGameIntroChoice,
   type GameIntro,
   storyPlaceSeasons,
   storyState,
@@ -60,23 +148,28 @@ import {
 } from "@marinara-engine/shared";
 import { resolveCombatWeather } from "../services/game/weather.service.js";
 import { resolveGameConnection, type GameChatModel } from "../services/game/connection.service.js";
-import { combatAiHintsSchema, combatTacticsSchema, combatInterruptFields } from "@marinara-engine/shared";
 import { findRulesetCreature, type RulesetCatalogEntriesById } from "@marinara-engine/shared";
 import { loadRulesetCatalogEntries } from "../services/game/ruleset-catalog.service.js";
 import { gameDataEditRequestSchema, type GameDataEditIssue } from "@marinara-engine/shared";
+import {
+  createMarinaraJoinerProgression,
+  partyTemperamentFallback,
+  readMarinaraStatAmounts,
+  type MarinaraPartyTemperament,
+} from "@marinara-engine/shared";
 import { buildGameDataEditPatch, sameGameDataValue } from "../services/game/game-data-edit.service.js";
-// ──────────────────────────────────────────────
 // Routes: Game Mode
-// ──────────────────────────────────────────────
-import type { FastifyInstance, FastifyReply } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { DB } from "../db/connection.js";
 import { validationDetails } from "../middleware/error-handler.js";
-import { createHash, randomInt, randomUUID } from "crypto";
-import { existsSync, readFileSync } from "fs";
-import { basename, extname, join } from "path";
+import { randomInt, randomUUID } from "node:crypto";
+import { sha256Hex } from "../utils/sha256.js";
+import { existsSync, readFileSync } from "node:fs";
+import { basename, extname, join } from "node:path";
 import { z } from "zod";
-import { partialInput } from "@marinara-engine/shared";
-import { estimateTextTokens, sliceTextToTokenBudget } from "@marinara-engine/shared";
+import { isJsonRecord, partialInput } from "@marinara-engine/shared";
+import { type MarinaraArchetype } from "@marinara-engine/shared";
+import { estimateTextTokens, sliceTextToLength, sliceTextToTokenBudget } from "@marinara-engine/shared";
 import { carryGameInventory, rulesetInventedItemRef } from "@marinara-engine/shared";
 import { eq } from "../db/file-query.js";
 import { IMPORTED_GAME_ENGINE_ANCHOR_PREFIX } from "../db/file-backed-store.js";
@@ -104,7 +197,10 @@ import {
   worldTownForEditor,
   worldInteriorForEditor,
 } from "../services/game/world-editor.service.js";
+import { AppError, appErrorFields, GenerationTimeoutError } from "../lib/app-error.js";
 import { debugJson, logger, logDebugOverride } from "../lib/logger.js";
+import { failureLevel } from "../lib/log-context.js";
+import { narrateCombatBeats, NoCombatNarratorError } from "../services/game/combat-narration.service.js";
 import {
   buildWorldKitWritingPrompt,
   readWrittenWorldKit,
@@ -175,6 +271,19 @@ import { createConnectionsStorage } from "../services/storage/connections.storag
 import { createCharactersStorage } from "../services/storage/characters.storage.js";
 import { buildFallbackGameCharacterCard } from "../services/game/game-party-cards.js";
 import { withCardTemperament } from "../services/game/party-temperament.service.js";
+import {
+  applyMarinaraLegacyUpgrade,
+  marinaraLegacyGearOffers,
+  marinaraLegacyNeedsTemperament,
+  marinaraLegacyTemperamentPrompt,
+  marinaraLegacyUpgradeBlock,
+  readMarinaraLegacyTemperaments,
+} from "../services/game/marinara-legacy-upgrade.service.js";
+import {
+  marinaraCardClassicByName as legacyUpgradeClassicPicks,
+  marinaraJoinPatch,
+  partyLibraryDescriptions,
+} from "../services/game/marinara-card-classic.service.js";
 import { createCharacterGalleryStorage } from "../services/storage/character-gallery.storage.js";
 import { createPersonaGalleryStorage } from "../services/storage/persona-gallery.storage.js";
 import { createGalleryStorage } from "../services/storage/gallery.storage.js";
@@ -228,6 +337,13 @@ import { buildPartySystemPrompt } from "../services/game/party-prompts.js";
 import { normalizeNextSessionCampaignPlan, normalizeNextSessionNpcs } from "../services/game/next-session-plan.js";
 import { normalizeCharacterLookupName } from "../services/game/name-normalization.js";
 import {
+  buildNpcStoryProfileMessages,
+  npcStoryProfilesFromRequest,
+  npcStoryProfilesForReview,
+  parseNpcStoryProfiles,
+  type NpcStoryProfile,
+} from "../services/game/npc-story-profile.js";
+import {
   buildPromptMacroContext,
   normalizeChatMacroVariables,
   resolveCharacterMacroData,
@@ -277,7 +393,7 @@ import { processReputationActions } from "../services/game/reputation.service.js
 import {
   addNameLookupEntry,
   findCharAvatarFuzzy,
-  loadCharacterLibraryAvatarLookup,
+  loadScopedCharacterAvatarLookup,
   nameLookupWithoutLeadingPrefix,
   normalizeAvatarLookupName,
   npcAvatarSlug,
@@ -290,6 +406,7 @@ import {
   createCheckpointService,
   type CapturedEngineState,
   type CheckpointTrigger,
+  type StoredCheckpointRow,
 } from "../services/game/checkpoint.service.js";
 import {
   createRulesetRef,
@@ -298,6 +415,7 @@ import {
 } from "../services/game/ruleset-registry.service.js";
 import { getCustomAgentImportPolicy } from "../services/agents/custom-agent-import-policy.service.js";
 import {
+  gamePlayerCardName,
   resolveChatSkillCheck,
   SkillCheckDifficultyError,
   SkillCheckRollerError,
@@ -325,7 +443,6 @@ import {
 } from "../services/game/journal.service.js";
 import { dedupeSessionSummaryLists } from "../services/game/session-summary-normalization.js";
 import {
-  findKnownModel,
   generationParametersSchema,
   VIDEO_GENERATION_SETTINGS_KEY,
   GAME_STORYBOARD_ANIMATION_DURATION_SECONDS_DEFAULT,
@@ -339,8 +456,7 @@ import {
   normalizeAgentPromptTemplateOptions,
   getDefaultAgentPrompt,
   resolveAgentPromptTemplate,
-  isClaudeAdaptiveOnlyNoSamplingModel,
-  sceneAnalysisRequestSchema,
+  isClaudeNoSamplingModel,
   scoreMusic,
   musicAreaSlug,
   scoreAmbient,
@@ -356,15 +472,12 @@ import {
   normalizeRpgStatPools,
   copyRulesetSheetForGame,
   isCommunityRulesetId,
-  GAME_COMBAT_STYLE_ID_PATTERN,
   rulesetLayerSelectionIssues,
   rulesetAllowsCombatStyle,
   rulesetCombatStyles,
-  rulesetRefSchema,
   worldKitSchema,
   gameWorldKitFromMetadata,
   gameWorldElementSet,
-  worldElementSetSchema,
   WORLD_DEFAULT_BATTLEFIELDS,
   gameWorldBattlefields,
   worldSceneLike,
@@ -489,7 +602,6 @@ import {
   checkWorldBrief,
   WORLD_GENERATOR_VERSION,
   worldGeneratorReads,
-  RULESET_REF_MAX_OPTIONS,
   type RulesetDefinition,
   type RulesetRef,
   normalizeIllustratorImagesPerGeneration,
@@ -502,7 +614,6 @@ import {
   createTacticalCombat,
   runInitiativeTurns,
   applyTacticalTurn,
-  TERRAIN_DATA,
   extractLeadingThinkingBlocks,
   gameInventoryNameKey,
   createLorebookEntrySchema,
@@ -512,14 +623,11 @@ import {
   worldPersonNpc,
   type RPGStatsConfig,
 } from "@marinara-engine/shared";
-import {
-  resolveTacticalStartPreferences,
-  tacticalBattlefieldSeedSchema,
-  tacticalBattlefieldSetupSchema,
-} from "../services/game/tactical-battlefield.service.js";
+import { resolveTacticalStartPreferences } from "../services/game/tactical-battlefield.service.js";
 import {
   mergeCustomParameters,
   parseGameStateRow,
+  parseJsonField,
   resolveBaseUrl,
   resolveVisibleGameStateAnchor,
 } from "./generate/generate-route-utils.js";
@@ -567,8 +675,8 @@ import type {
   StoryboardAnimationSuitability,
 } from "@marinara-engine/shared";
 import { getAssetManifest, GAME_ASSETS_DIR } from "../services/game/asset-manifest.service.js";
+import { GENERATED_GAME_BACKGROUND_EXTS } from "../platform/game-illustration-files.js";
 import {
-  GENERATED_GAME_BACKGROUND_EXTS,
   generateNpcPortrait,
   generateBackground,
   generateSceneIllustration,
@@ -583,7 +691,7 @@ import {
   type GameDynamicImagePromptKind,
   type GameDynamicImagePromptRequest,
 } from "../services/game/game-asset-generation.js";
-import { saveImageToDisk } from "../services/image/image-generation.js";
+import { readNovelAiPngSeed, saveImageToDisk } from "../services/image/image-generation.js";
 import { resolveGalleryImagePath } from "../services/image/gallery-image-path.js";
 import {
   generateVideo,
@@ -601,9 +709,9 @@ import {
   resolveStoryboardAnimationRefinement,
 } from "../services/video/storyboard-animation-refinement.js";
 import {
-  NOVELAI_CHARACTER_PROMPT_RULES,
+  buildStoryboardCharacterPromptInstruction,
+  NOVELAI_V4_MAX_CHARACTER_PROMPTS,
   NOVELAI_V5_MAX_CHARACTER_PROMPTS,
-  defaultCharacterPromptPosition,
   resolveNovelAiCharacterPromptLimit,
   sanitizeCharacterPrompts,
 } from "../services/image/character-prompts.js";
@@ -663,9 +771,8 @@ import {
 import { loadGameVideoPrompt } from "../services/video/game-video-prompt.js";
 import { resolveSceneVideoPrompt, SceneVideoPromptReviewError } from "../services/video/scene-video-prompt-review.js";
 import { now } from "../utils/id-generator.js";
-import { DATA_DIR } from "../utils/data-dir.js";
-import { assertInsideDir } from "../utils/security.js";
-import { sendValidatedMediaFile, validateVideoAssetFile } from "../utils/media-file-security.js";
+import { openGameSceneVideoFile } from "../platform/game-scene-video-files.js";
+import { sendValidatedMediaFile } from "../utils/media-file-security.js";
 import {
   buildGameSpotifySceneQuery,
   getGameSpotifyCandidates,
@@ -673,9 +780,9 @@ import {
   playGameSpotifyTrack,
 } from "../services/spotify/game-spotify-music.service.js";
 import {
+  commitGameInventoryChange,
   loadGameFightItems,
   loadGameFightUseEffects,
-  commitGameInventoryChange,
   loadGameInventoryItemBook,
   passGameInventoryTime,
 } from "../services/game/game-inventory.service.js";
@@ -698,31 +805,10 @@ import {
   readPreferredCharacterReferenceImage,
   readPreferredPersonaReferenceImage,
 } from "./generate/illustrator-references.js";
+import { notFound } from "../utils/not-found.js";
+import { parseJsonRecord, trimmedStringOrNull } from "../utils/large-json.js";
 
-// ──────────────────────────────────────────────
 // Helpers
-// ──────────────────────────────────────────────
-
-function generatedStringValue(value: unknown): string | undefined {
-  if (typeof value === "string") {
-    const trimmed = value.trim();
-    return trimmed || undefined;
-  }
-  if (typeof value === "number" || typeof value === "boolean") return String(value);
-  if (value && typeof value === "object") {
-    const record = value as Record<string, unknown>;
-    return (
-      generatedStringValue(record.name) ??
-      generatedStringValue(record.label) ??
-      generatedStringValue(record.id) ??
-      generatedStringValue(record.type)
-    );
-  }
-  return undefined;
-}
-
-const generatedRequiredStringSchema = z.preprocess((value) => generatedStringValue(value) ?? value, z.string());
-const generatedOptionalStringSchema = z.preprocess((value) => generatedStringValue(value), z.string().optional());
 
 const ILLUSTRATION_COOLDOWN_TURNS = 2;
 
@@ -850,11 +936,13 @@ function createIllustrationAppearanceResolver(args: {
     args.setupConfig,
     parseChatCharacterIds(args.chat.characterIds),
   );
-  const personaId = args.chat.personaId || readTrimmedString(args.setupConfig?.personaId);
-  let personaPromise: ReturnType<typeof characters.getPersona> | undefined;
+  const personaId = args.chat.personaId || trimmedStringOrNull(args.setupConfig?.personaId);
+  let personaPromise: Promise<PersonaFields | null> | undefined;
   return async (appearance, characterId) => {
     if (!appearance.includes("{{")) return appearance;
-    personaPromise ??= personaId ? characters.getPersona(personaId, args.chat.id) : Promise.resolve(null);
+    personaPromise ??= personaId
+      ? characters.getPersona(personaId, args.chat.id).then((row) => (row ? readPersonaFields(row) : null))
+      : Promise.resolve(null);
     const persona = await personaPromise;
     const owner = characterId
       ? (await resolveCharacterMacroData(args.db, [characterId], args.chat.id)).profilesById.get(characterId)
@@ -870,7 +958,7 @@ function createIllustrationAppearanceResolver(args: {
       personaName: persona?.name ?? "User",
       personaDescription: persona?.description ?? "",
       personaFields: {
-        example: persona?.mes_example ?? "",
+        example: persona?.mesExample ?? "",
         personality: persona?.personality ?? "",
         backstory: persona?.backstory ?? "",
         appearance: persona?.appearance ?? "",
@@ -894,6 +982,7 @@ async function addCharacterRowIllustrationAssets(
   character: { id: string; data: string; avatarPath?: string | null },
   characterGallery: ReturnType<typeof createCharacterGalleryStorage>,
   resolveAppearance?: IllustrationAppearanceResolver,
+  options: { includeReferenceImage?: boolean } = {},
 ): Promise<string | null> {
   try {
     const parsed = JSON.parse(character.data) as Record<string, unknown> & { name?: string };
@@ -904,14 +993,19 @@ async function addCharacterRowIllustrationAssets(
       parsed.extensions && typeof parsed.extensions === "object" && !Array.isArray(parsed.extensions)
         ? (parsed.extensions as Record<string, unknown>)
         : {};
-    const preferredReference = await readPreferredCharacterReferenceImage({
-      characterId: character.id,
-      avatarPath: character.avatarPath,
-      characterSheetImageId:
-        typeof extensions.characterSheetImageId === "string" ? extensions.characterSheetImageId : null,
-      useCharacterSheetAsReference: extensions.useCharacterSheetAsReference === true,
-      characterGallery,
-    });
+    // #9673: reading the picture is the expensive part (a whole file as base64), so skip it
+    // when the caller will not send reference images anyway.
+    const preferredReference =
+      options.includeReferenceImage === false
+        ? null
+        : await readPreferredCharacterReferenceImage({
+            characterId: character.id,
+            avatarPath: character.avatarPath,
+            characterSheetImageId:
+              typeof extensions.characterSheetImageId === "string" ? extensions.characterSheetImageId : null,
+            useCharacterSheetAsReference: extensions.useCharacterSheetAsReference === true,
+            characterGallery,
+          });
     if (preferredReference) {
       addNameLookupEntry(maps.charReferenceByName, name, preferredReference.base64);
       addNameLookupEntry(maps.charReferenceSourceByName, name, preferredReference.source);
@@ -942,16 +1036,80 @@ async function addCharacterRowsIllustrationAssets(
   characters: Array<{ id: string; data: string; avatarPath?: string | null }>,
   characterGallery: ReturnType<typeof createCharacterGalleryStorage>,
   resolveAppearance?: IllustrationAppearanceResolver,
+  options: { includeReferenceImage?: boolean } = {},
 ): Promise<void> {
   let nextIndex = 0;
   const runWorker = async () => {
     while (nextIndex < characters.length) {
       const character = characters[nextIndex++];
-      if (character) await addCharacterRowIllustrationAssets(maps, character, characterGallery, resolveAppearance);
+      if (character)
+        await addCharacterRowIllustrationAssets(maps, character, characterGallery, resolveAppearance, options);
     }
   };
   const workerCount = Math.min(GAME_ASSET_REFERENCE_LOOKUP_CONCURRENCY, characters.length);
   await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
+}
+
+type IllustrationLibraryCharacterRow = { id: string; data: string; avatarPath?: string | null };
+
+function readCharacterRowName(character: IllustrationLibraryCharacterRow): string | null {
+  try {
+    const parsed = JSON.parse(character.data) as { name?: unknown };
+    return typeof parsed.name === "string" && parsed.name.trim() ? parsed.name.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Library characters an illustration's character names could resolve to (#9673).
+ *
+ * The illustration lookups used to load every character in the library, reading each one's
+ * reference picture as base64, so a big library pulled tens of GB into memory for one scene.
+ * Only a character whose name the lookup would match for one of the requested names can end
+ * up in the picture, so only those are worth loading. Matching runs through the same
+ * `findCharAvatarFuzzy` the lookup uses, one character at a time, so the result for each name
+ * is the same as with the whole library loaded (characters that match no name never affect it).
+ */
+export function selectIllustrationCandidateCharacters<T extends IllustrationLibraryCharacterRow>(
+  characters: readonly T[],
+  requestedNames: readonly string[],
+): T[] {
+  const names = Array.from(new Set(requestedNames.map((name) => name.trim()).filter(Boolean)));
+  if (!names.length) return [];
+  const matches: T[] = [];
+  for (const character of characters) {
+    const characterName = readCharacterRowName(character);
+    if (!characterName) continue;
+    const probe = new Map<string, string>();
+    addNameLookupEntry(probe, characterName, character.id);
+    if (names.some((name) => findCharAvatarFuzzy(name, probe) === character.id)) matches.push(character);
+  }
+  return matches;
+}
+
+/**
+ * Loads the library characters matching `requestedNames` into `maps`, skipping ones already
+ * loaded (tracked in `loadedIds`) so a second call with the names after narration adds only
+ * the new matches.
+ */
+async function addRequestedCharacterIllustrationAssets(args: {
+  maps: IllustrationCharacterAssetMaps;
+  characters: readonly IllustrationLibraryCharacterRow[];
+  requestedNames: readonly string[];
+  loadedIds: Set<string>;
+  characterGallery: ReturnType<typeof createCharacterGalleryStorage>;
+  resolveAppearance?: IllustrationAppearanceResolver;
+  includeReferenceImage: boolean;
+}): Promise<number> {
+  const candidates = selectIllustrationCandidateCharacters(args.characters, args.requestedNames).filter(
+    (character) => !args.loadedIds.has(character.id),
+  );
+  for (const character of candidates) args.loadedIds.add(character.id);
+  await addCharacterRowsIllustrationAssets(args.maps, candidates, args.characterGallery, args.resolveAppearance, {
+    includeReferenceImage: args.includeReferenceImage,
+  });
+  return candidates.length;
 }
 
 export async function addPersonaIllustrationAssets(
@@ -962,11 +1120,10 @@ export async function addPersonaIllustrationAssets(
         name?: string | null;
         avatarPath?: string | null;
         appearance?: string | null;
-        /** Text-column override (#7053); "true"/"false" like its siblings. */
-        imageAppearanceEnabled?: string | null;
+        imageAppearanceEnabled?: boolean;
         imageAppearance?: string | null;
         characterSheetImageId?: string | null;
-        useCharacterSheetAsReference?: string;
+        useCharacterSheetAsReference?: boolean;
       }
     | null
     | undefined,
@@ -979,7 +1136,7 @@ export async function addPersonaIllustrationAssets(
   const preferredReference = await readPreferredPersonaReferenceImage({
     personaId: persona.id,
     characterSheetImageId: persona.characterSheetImageId,
-    useCharacterSheetAsReference: persona.useCharacterSheetAsReference === "true",
+    useCharacterSheetAsReference: persona.useCharacterSheetAsReference === true,
     personaGallery,
     // Preserve storyboard's existing full-body-sprite priority when no sheet is selected.
     loaders: { avatar: () => undefined, sprite: () => readPreferredFullBodySpriteBase64(persona.id)?.base64 },
@@ -998,12 +1155,11 @@ export async function addPersonaIllustrationAssets(
     addReferenceOwner(maps, persona.avatarPath, { kind: "persona", id: persona.id, source: "avatar" });
   }
 
-  // #7053: the persona row carries the image-prompt override as TOP-LEVEL text
-  // columns (no extensions bag), so feed them through the shared helper. Without
+  // #7053: the image-prompt override goes through the shared helper. Without
   // this the override reached conversation image prompts but not Game mode.
   const selectedAppearance = readImageAppearanceOverride(
     {
-      imageAppearanceEnabled: persona.imageAppearanceEnabled === "true",
+      imageAppearanceEnabled: persona.imageAppearanceEnabled === true,
       imageAppearance: persona.imageAppearance,
     },
     normalizeIllustratorAppearance(persona.appearance),
@@ -1029,10 +1185,12 @@ export async function addChatPersonaIllustrationAssets(args: {
   setupConfig: Record<string, unknown> | null | undefined;
   resolveAppearance?: IllustrationAppearanceResolver;
 }): Promise<string | null> {
-  const personaId = args.chat?.personaId || readTrimmedString(args.setupConfig?.personaId);
+  const personaId = args.chat?.personaId || trimmedStringOrNull(args.setupConfig?.personaId);
   if (!personaId) return null;
   try {
-    const persona = await args.characters.getPersona(personaId, args.chat?.id);
+    const persona = await args.characters
+      .getPersona(personaId, args.chat?.id)
+      .then((row) => (row ? readPersonaFields(row) : null));
     return await addPersonaIllustrationAssets(args.maps, persona, args.personaGallery, args.resolveAppearance);
   } catch {
     // An unresolvable persona must not break illustration generation.
@@ -1052,18 +1210,18 @@ function getStoryboardLibraryCharacterIds(
 }
 
 function storyboardTrackedNpcsFromState(latestState: unknown): Array<Record<string, unknown>> {
-  const latest = asStoryboardRecord(latestState);
+  const latest = recordOrEmpty(latestState);
   const presentCharacters = parseStoredJson<Array<Record<string, unknown>>>(latest.presentCharacters) ?? [];
   const trackedNpcs: Array<Record<string, unknown>> = [];
   for (const character of presentCharacters) {
-    const name = readTrimmedString(character.name);
+    const name = trimmedStringOrNull(character.name);
     if (!name) continue;
     trackedNpcs.push({
       name,
-      description: readTrimmedString(character.appearance) ?? readTrimmedString(character.description) ?? "",
-      avatarUrl: readTrimmedString(character.avatarPath) ?? readTrimmedString(character.avatarUrl),
-      gender: readTrimmedString(character.gender),
-      pronouns: readTrimmedString(character.pronouns),
+      description: trimmedStringOrNull(character.appearance) ?? trimmedStringOrNull(character.description) ?? "",
+      avatarUrl: trimmedStringOrNull(character.avatarPath) ?? trimmedStringOrNull(character.avatarUrl),
+      gender: trimmedStringOrNull(character.gender),
+      pronouns: trimmedStringOrNull(character.pronouns),
     });
   }
   return trackedNpcs;
@@ -1082,7 +1240,7 @@ async function buildStoryboardCharacterContext(args: {
   const maps = emptyIllustrationCharacterAssetMaps();
   const resolveAppearance = createIllustrationAppearanceResolver({
     ...args,
-    worldState: args.latestState == null ? null : asStoryboardRecord(args.latestState),
+    worldState: args.latestState == null ? null : recordOrEmpty(args.latestState),
   });
   const allowedCharacterNames: string[] = [];
   const seenAllowedNames = new Set<string>();
@@ -1101,10 +1259,12 @@ async function buildStoryboardCharacterContext(args: {
     }
   }
 
-  const personaId = args.chat.personaId || readTrimmedString(args.setupConfig?.personaId);
+  const personaId = args.chat.personaId || trimmedStringOrNull(args.setupConfig?.personaId);
   if (personaId) {
     try {
-      const persona = await args.characters.getPersona(personaId, args.chat?.id);
+      const persona = await args.characters
+        .getPersona(personaId, args.chat?.id)
+        .then((row) => (row ? readPersonaFields(row) : null));
       const name = await addPersonaIllustrationAssets(maps, persona, args.personaGallery, resolveAppearance);
       personaName = name;
       addUniqueCharacterName(allowedCharacterNames, seenAllowedNames, name);
@@ -1138,7 +1298,7 @@ async function buildStoryboardCharacterContext(args: {
   return { ...maps, allowedCharacterNames: cappedAllowedCharacterNames, personaName, trackedNpcs };
 }
 
-function collectIllustrationCharacterAssets(opts: {
+export function collectIllustrationCharacterAssets(opts: {
   illustration: SceneIllustrationRequest;
   characterNames: string[];
   trackedNpcs: Array<Record<string, unknown>>;
@@ -1154,16 +1314,29 @@ function collectIllustrationCharacterAssets(opts: {
 }): IllustrationCharacterAssets {
   const npcAvatarByName = new Map<string, string>();
   const npcDescriptionByName = new Map<string, string>();
+  // The player's own look for an NPC (#10908) comes before any other text for their name, as a card's Image
+  // Appearance replaces its appearance. A name that only partly matches theirs reads a card's text first, and one
+  // that is exactly another NPC's name, in the game's NPCs or the tracker's, never takes it.
+  const npcNames = new Set<string>();
+  const npcLookByName = new Map<string, string>();
+  const npcLookByAlias = new Map<string, string>();
   for (const npc of opts.trackedNpcs) {
     const name = typeof npc.name === "string" ? npc.name : null;
     const avatarUrl = typeof npc.avatarUrl === "string" ? npc.avatarUrl : null;
     const description = typeof npc.description === "string" ? npc.description.trim() : "";
     addNameLookupEntry(npcAvatarByName, name, avatarUrl);
     addNameLookupEntry(npcDescriptionByName, name, description);
+    if (name) npcNames.add(normalizeAvatarLookupName(name));
   }
   for (const npc of opts.gameNpcs) {
     addNameLookupEntry(npcAvatarByName, npc.name, npc.avatarUrl);
     addNameLookupEntry(npcDescriptionByName, npc.name, npc.description);
+    if (typeof npc.name !== "string") continue;
+    npcNames.add(normalizeAvatarLookupName(npc.name));
+    const look = normalizeIllustratorAppearance(npc.imageAppearance);
+    if (!look) continue;
+    npcLookByName.set(normalizeAvatarLookupName(npc.name), look);
+    addNameLookupEntry(npcLookByAlias, npc.name, look);
   }
 
   const requestedNames = (opts.illustration.characters?.length ? opts.illustration.characters : opts.characterNames)
@@ -1228,10 +1401,13 @@ function collectIllustrationCharacterAssets(opts: {
     }
 
     let appearanceAttached = false;
-    const appearance = includeCharacterDescriptions
-      ? (findCharAvatarFuzzy(name, opts.charDescriptionByName) ?? findCharAvatarFuzzy(name, npcDescriptionByName))
-      : undefined;
     const normalizedName = normalizeAvatarLookupName(name);
+    const appearance = includeCharacterDescriptions
+      ? (npcLookByName.get(normalizedName) ??
+        findCharAvatarFuzzy(name, opts.charDescriptionByName) ??
+        (npcNames.has(normalizedName) ? undefined : findCharAvatarFuzzy(name, npcLookByAlias)) ??
+        findCharAvatarFuzzy(name, npcDescriptionByName))
+      : undefined;
     if (appearance && !described.has(normalizedName)) {
       described.add(normalizedName);
       characterDescriptions.push(compactIllustratorAppearanceLine(`${name}'s Appearance: ${appearance}`));
@@ -1325,55 +1501,11 @@ function generatedBackgroundSlug(value: string, family?: string): string {
   return slug || "scene";
 }
 
-const BACKGROUND_FALLBACK_IGNORED_WORDS = new Set(["background", "backgrounds", "generated", "user"]);
-const BACKGROUND_FALLBACK_HINT = /default|start|town|village|forest|field|room|interior|corridor|hall|night|day/i;
-
-function backgroundTagScore(requested: string, candidate: string): number {
-  const words = requested
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((word) => word.length > 2 && !BACKGROUND_FALLBACK_IGNORED_WORDS.has(word));
-  const parts = candidate
-    .toLowerCase()
-    .split(/[:_-]+/)
-    .filter((part) => part.length > 1);
-
-  let score = 0;
-  for (const word of words) {
-    for (const part of parts) {
-      if (part.includes(word) || word.includes(part)) {
-        score += word.length;
-        break;
-      }
-    }
-  }
-  return score;
-}
-
 function pickFallbackBackgroundTag(
   requested: string | undefined | null,
   manifest: Record<string, { path: string }>,
 ): string | null {
-  const tags = Object.keys(manifest).filter(
-    (tag) => tag.startsWith("backgrounds:") && !tag.startsWith("backgrounds:illustrations:"),
-  );
-  if (tags.length === 0) return null;
-
-  const cleaned = requested?.trim() ?? "";
-  if (cleaned) {
-    let bestTag: string | null = null;
-    let bestScore = 0;
-    for (const tag of tags) {
-      const score = backgroundTagScore(cleaned, tag);
-      if (score > bestScore) {
-        bestScore = score;
-        bestTag = tag;
-      }
-    }
-    if (bestTag && bestScore > 0) return bestTag;
-  }
-
-  return tags.find((tag) => BACKGROUND_FALLBACK_HINT.test(tag)) ?? tags[0]!;
+  return pickFallbackGameBackgroundTag(requested, Object.keys(manifest ?? {}));
 }
 
 function gameImagePromptReviewId(kind: "background" | "illustration" | "portrait", key: string): string {
@@ -1394,7 +1526,7 @@ function compactGameTurnNarration(value: string): string {
     .replace(/\n{3,}/g, "\n\n")
     .trim();
   if (clean.length <= 12000) return clean;
-  return `${clean.slice(0, 7600).trim()}\n\n[Middle of turn omitted]\n\n${clean.slice(-3600).trim()}`;
+  return `${sliceTextToLength(clean, 7600).trim()}\n\n[Middle of turn omitted]\n\n${sliceTextToLength(clean, 3600, true).trim()}`;
 }
 
 function compactIllustrationContext(value: unknown, maxLength = 300): string {
@@ -1811,7 +1943,7 @@ export async function resolveDynamicGameImagePromptConnection(args: {
   setupConfig: Record<string, unknown> | null;
   chatConnectionId: string | null;
 }) {
-  const explicitConnectionId = readTrimmedString(args.meta.illustratorPromptConnectionId);
+  const explicitConnectionId = trimmedStringOrNull(args.meta.illustratorPromptConnectionId);
   if (explicitConnectionId) {
     const resolved = await resolveConnection(args.connections, explicitConnectionId, null);
     return { ...resolved, requestedConnectionId: explicitConnectionId };
@@ -1821,9 +1953,9 @@ export async function resolveDynamicGameImagePromptConnection(args: {
   const candidateIds = Array.from(
     new Set(
       [
-        readTrimmedString(args.meta.gameSceneConnectionId),
-        readTrimmedString(args.setupConfig?.sceneConnectionId),
-        readTrimmedString(args.chatConnectionId),
+        trimmedStringOrNull(args.meta.gameSceneConnectionId),
+        trimmedStringOrNull(args.setupConfig?.sceneConnectionId),
+        trimmedStringOrNull(args.chatConnectionId),
       ].filter((id): id is string => Boolean(id)),
     ),
   );
@@ -1864,6 +1996,97 @@ export function shouldUseDynamicGameImagePromptGenerator(args: {
   return args.enabled || args.hasCustomizedIllustratorPrompt || args.hasEnabledPromptDirectorOverride;
 }
 
+/**
+ * Asks the game's text model who the named NPCs are, from the story so far, for portraits requested before anything
+ * described them. One call for all of them; a failure only leaves them undescribed, as before.
+ */
+async function readNpcStoryProfiles(args: {
+  names: string[];
+  connections: ReturnType<typeof createConnectionsStorage>;
+  chats: ReturnType<typeof createChatsStorage>;
+  chat: NonNullable<StoredChatRecord>;
+  meta: Record<string, unknown>;
+  setupConfig: Record<string, unknown> | null;
+  debugLog?: (message: string, ...args: any[]) => void;
+  signal?: AbortSignal;
+}): Promise<Map<string, NpcStoryProfile>> {
+  if (args.names.length === 0) return new Map();
+  try {
+    const transcript = formatGameTranscript(
+      applyGameSegmentEditsForPrompt(await args.chats.listMessages(args.chat.id), args.meta)
+        .filter((message) => message.role !== "system")
+        .filter((message) => !isSessionConclusionMessage(message.content)),
+    );
+    if (!transcript.trim()) return new Map();
+    const { conn, baseUrl, defaultGenerationParameters, requestedConnectionId } =
+      await resolveDynamicGameImagePromptConnection({
+        connections: args.connections,
+        meta: args.meta,
+        setupConfig: args.setupConfig,
+        chatConnectionId: args.chat.connectionId,
+      });
+    const parameters = resolveStoredGameGenerationParameters(args.meta, defaultGenerationParameters, {
+      includeChatParameters: inheritsChatGenerationParameters({
+        requestedConnectionId,
+        resolvedConnectionId: conn.id,
+        chatConnectionId: args.chat.connectionId,
+      }),
+    });
+    const provider = await createGameMainProvider(args.connections, conn, baseUrl);
+    const messages = buildNpcStoryProfileMessages({
+      names: args.names,
+      transcript,
+      setting: trimmedStringOrNull(args.setupConfig?.setting),
+    });
+    args.debugLog?.("[debug/game/npc-story-profile] prompt messages:\n%s", debugJson(messages));
+    const result = await runGameChatComplete(
+      provider,
+      messages,
+      gameGenOptions(
+        conn.model ?? "",
+        { stream: false, maxTokens: 1400, signal: args.signal },
+        parameters,
+        conn.provider,
+      ),
+      "Game NPC story profile",
+      getGameDynamicImagePromptTimeoutMs(),
+      "imagePrompt",
+    );
+    const raw = extractLeadingThinkingBlocks(result.content || "", parameters?.customThinkingTags).content.trim();
+    args.debugLog?.("[debug/game/npc-story-profile] raw response:\n%s", raw);
+    return parseNpcStoryProfiles(raw, args.names);
+  } catch (err) {
+    if (args.signal?.aborted) throw err;
+    logger.warn(err, "[game/generate-assets] Could not read NPC profiles from the story; portraits use names only");
+    return new Map();
+  }
+}
+
+/** The requested NPCs whose portrait will be drawn although nothing describes them yet. */
+function undescribedPortraitNpcNames(
+  npcs: Array<{ name: string; description?: string | null }>,
+  known: {
+    forceNpcAvatarNames: ReadonlySet<string>;
+    existingNpcAvatarByName: ReadonlyMap<string, string>;
+    charAvatarByName: Parameters<typeof findCharAvatarFuzzy>[1];
+    currentNpcs: GameNpc[];
+    presentCharacters: Array<Record<string, unknown>>;
+  },
+): string[] {
+  return npcs
+    .filter((npc) => {
+      const key = normalizeJournalMatch(npc.name);
+      const drawn =
+        known.forceNpcAvatarNames.has(key) ||
+        (!known.existingNpcAvatarByName.get(key) && !findCharAvatarFuzzy(npc.name, known.charAvatarByName));
+      if (!drawn) return false;
+      const metadataNpc = findNpcRecordByName(known.currentNpcs, npc.name);
+      const presentCharacter = findRecordByName(known.presentCharacters, npc.name);
+      return !resolveNpcPortraitAppearance(npc, metadataNpc, presentCharacter).trim();
+    })
+    .map((npc) => npc.name);
+}
+
 async function createDynamicGameImagePromptGenerator(args: {
   connections: ReturnType<typeof createConnectionsStorage>;
   agents: ReturnType<typeof createAgentsStorage>;
@@ -1876,10 +2099,10 @@ async function createDynamicGameImagePromptGenerator(args: {
   debugLog?: (message: string, ...args: any[]) => void;
   signal?: AbortSignal;
 }): Promise<GameDynamicImagePromptGenerator | undefined> {
+  const explicitlyEnabled = args.meta.gameImageDynamicPromptEnabled === true;
   try {
     const illustratorPrompt = await resolveGameIllustratorPromptTemplate(args.meta, args.agents);
     const promptDirectorOverride = await args.promptOverridesStorage?.get(GAME_IMAGE_PROMPT_DIRECTOR.key);
-    const explicitlyEnabled = args.meta.gameImageDynamicPromptEnabled === true;
     if (
       !shouldUseDynamicGameImagePromptGenerator({
         enabled: explicitlyEnabled,
@@ -1916,7 +2139,7 @@ async function createDynamicGameImagePromptGenerator(args: {
     });
     const provider = await createGameMainProvider(args.connections, conn, baseUrl);
 
-    return async (request) => {
+    const generator: GameDynamicImagePromptGenerator = async (request) => {
       const messages = await buildDynamicGameImagePromptMessages({
         promptOverridesStorage: args.promptOverridesStorage,
         illustratorPromptTemplate: illustratorPrompt.promptTemplate,
@@ -1946,6 +2169,7 @@ async function createDynamicGameImagePromptGenerator(args: {
         ),
         `Game dynamic ${request.kind} image prompt`,
         getGameDynamicImagePromptTimeoutMs(),
+        "imagePrompt",
       );
       const extraction = extractLeadingThinkingBlocks(result.content || "", parameters?.customThinkingTags);
       const raw = extraction.content.trim();
@@ -1961,9 +2185,15 @@ async function createDynamicGameImagePromptGenerator(args: {
       }
       return prompt;
     };
+    // Only the player's own switch makes the rewrite required. A customized Illustrator prompt or
+    // Prompt Director turns it on as well, but a failure there must not stop the picture being sent.
+    generator.required = explicitlyEnabled;
+    generator.signal = args.signal;
+    return generator;
   } catch (err) {
     logger.warn(err, "[game/dynamic-image-prompt] Failed to initialise dynamic prompt generation");
-    throw err;
+    if (explicitlyEnabled) throw err;
+    return undefined;
   }
 }
 
@@ -2005,7 +2235,13 @@ async function addGeneratedIllustrationToGallery(opts: {
 
   try {
     const ext = extname(assetPath).toLowerCase().replace(/^\./, "") || "png";
-    const filePath = saveImageToDisk(opts.chatId, readFileSync(assetPath).toString("base64"), ext);
+    const assetBuffer = readFileSync(assetPath);
+    const filePath = saveImageToDisk(opts.chatId, bytesToBase64(assetBuffer), ext);
+    const fileSeed = opts.generation?.seed ?? readNovelAiPngSeed(assetBuffer) ?? undefined;
+    const generation =
+      opts.generation && opts.generation.seed === undefined && fileSeed !== undefined
+        ? { ...opts.generation, seed: fileSeed }
+        : (opts.generation ?? null);
     const dimensions = await readImageDimensionsFromFile(assetPath).catch((err) => {
       logger.debug(err, "[game/generate-assets] Could not read illustration dimensions for %s", assetPath);
       return null;
@@ -2020,7 +2256,7 @@ async function addGeneratedIllustrationToGallery(opts: {
       provider: "game_scene_illustration",
       model: opts.model || "unknown",
       ...(dimensions ?? {}),
-      generation: opts.generation ?? null,
+      generation,
     });
   } catch (err) {
     opts.app.log.warn({ err, chatId: opts.chatId, tag: opts.tag }, "Failed to add game illustration to gallery");
@@ -2028,12 +2264,9 @@ async function addGeneratedIllustrationToGallery(opts: {
   }
 }
 
-// ──────────────────────────────────────────────
 // Validation Schemas
-// ──────────────────────────────────────────────
 
 const GENERATED_ILLUSTRATION_TAG_PREFIX = "backgrounds:illustrations:";
-const GAME_SCENE_VIDEOS_ROOT = join(DATA_DIR, "game-scene-videos");
 const GAME_SCENE_VIDEO_FILENAME_RE = /^[A-Za-z0-9_-]+\.mp4$/;
 
 type GameSceneVideoRow = NonNullable<Awaited<ReturnType<ReturnType<typeof createGameSceneVideosStorage>["getById"]>>>;
@@ -2074,7 +2307,7 @@ function resolveGeneratedIllustrationAssetPath(tag: unknown): string | null {
 }
 
 async function readOmniReferenceImage(path: string, url?: string | null): Promise<VideoReferenceImage> {
-  return toVideoReferenceImage(readFileSync(path).toString("base64"), url);
+  return toVideoReferenceImage(bytesToBase64(readFileSync(path)), url);
 }
 
 function titleCaseSlug(value: string): string {
@@ -2112,7 +2345,7 @@ async function galleryImageBelongsToGameScope(
   if (imageChatId === chat.id) return true;
   if (chat.mode !== "game") return false;
   const meta = parseMeta(chat.metadata);
-  const gameId = readTrimmedString(meta.gameId) || chat.groupId || "";
+  const gameId = trimmedStringOrNull(meta.gameId) || chat.groupId || "";
   if (!gameId) return false;
   const sessions = await chats.listByGroup(gameId).catch(() => []);
   return sessions.some((session) => session.mode === "game" && session.id === imageChatId);
@@ -2136,19 +2369,19 @@ function collectOmniCharacterNames(meta: Record<string, unknown>, latestState: u
   const state = latestState && typeof latestState === "object" ? (latestState as Record<string, unknown>) : {};
   const presentCharacters = parseStoredJson<Array<Record<string, unknown>>>(state.presentCharacters) ?? [];
   for (const character of presentCharacters) {
-    const name = optionalTrimmedString(character.name);
+    const name = trimmedStringOrNull(character.name);
     if (name) names.add(name);
   }
   const gameCards = Array.isArray(meta.gameCharacterCards)
     ? (meta.gameCharacterCards as Record<string, unknown>[])
     : [];
   for (const card of gameCards) {
-    const name = optionalTrimmedString(card.name);
+    const name = trimmedStringOrNull(card.name);
     if (name) names.add(name);
   }
   const gameNpcs = Array.isArray(meta.gameNpcs) ? (meta.gameNpcs as GameNpc[]) : [];
   for (const npc of gameNpcs.slice(0, 8)) {
-    const name = optionalTrimmedString(npc.name);
+    const name = trimmedStringOrNull(npc.name);
     if (name) names.add(name);
   }
   return Array.from(names).slice(0, 8);
@@ -2162,11 +2395,11 @@ function buildOmniSettingLine(
 ): string {
   const state = latestState && typeof latestState === "object" ? (latestState as Record<string, unknown>) : {};
   const parts = [
-    optionalTrimmedString(setupConfig?.setting),
-    optionalTrimmedString(state.location),
-    optionalTrimmedString(state.weather),
-    optionalTrimmedString(state.time),
-    optionalTrimmedString(meta.gameSceneBackground),
+    trimmedStringOrNull(setupConfig?.setting),
+    trimmedStringOrNull(state.location),
+    trimmedStringOrNull(state.weather),
+    trimmedStringOrNull(state.time),
+    trimmedStringOrNull(meta.gameSceneBackground),
   ].filter((part): part is string => Boolean(part));
   const compactParts = Array.from(
     new Set(parts.map((part) => compactVideoPromptText(part, maxPartLength)).filter(Boolean)),
@@ -2242,11 +2475,11 @@ async function resolveGameVideoConnectionId(
   meta: Record<string, unknown>,
   connections: ReturnType<typeof createConnectionsStorage>,
 ): Promise<string | null> {
-  const chatConnectionId = readTrimmedString(meta.gameVideoConnectionId);
+  const chatConnectionId = trimmedStringOrNull(meta.gameVideoConnectionId);
   if (chatConnectionId) return chatConnectionId;
 
   const setupConfig = meta.gameSetupConfig as Record<string, unknown> | null;
-  const setupConnectionId = readTrimmedString(setupConfig?.videoConnectionId);
+  const setupConnectionId = trimmedStringOrNull(setupConfig?.videoConnectionId);
   if (setupConnectionId) return setupConnectionId;
 
   const defaultConnection = await connections.getDefaultForVideoGeneration();
@@ -2257,13 +2490,6 @@ function sourceIllustrationPathForMetadata(assetPath: string): string {
   return `game-assets/backgrounds/illustrations/${basename(assetPath)}`;
 }
 
-const MAX_GAME_HUD_WIDGETS = 4;
-/** Cap for the opaque `experienceConfig`, so it can't grow into a payload every later write of the
- *  setup config has to carry. Generous next to what a setup wizard actually collects. */
-const MAX_EXPERIENCE_CONFIG_CHARS = 262_144;
-/** Ceiling for a game-surface Experience's per-anchor world-state blob (#5102), counted in
- *  UTF-16 code units of the serialized JSON. Generous for a serialized tile-world save. */
-const MAX_EXPERIENCE_STATE_CHARS = 262_144;
 /** Newest per-anchor experience saves kept per chat (#5102): swipe-back rewind only targets
  *  recent anchors and checkpoint restore reads the blob captured in the checkpoint row, so
  *  older rows are unreachable — pruning them bounds the chat's game_engine_state shard. */
@@ -2274,265 +2500,11 @@ const EXPERIENCE_STATE_KEEP_ANCHORS = 100;
  *  under the app-wide 256 MiB ceiling, so an oversize import still dies at the socket with 413. */
 const EXPERIENCE_STATE_IMPORT_BODY_LIMIT =
   (MAX_EXPERIENCE_STATE_CHARS * 6 + 1_024) * EXPERIENCE_STATE_KEEP_ANCHORS + 16_384;
-const GAME_REPUTATION_ACTION_MAX_LENGTH = 500;
 /** Shape and length ceiling for a game-surface Experience's package id (#5102). The setup schema
  *  and the experience-state route's resolver must validate a stamp identically — a looser rule here
  *  would mint ids the route then rejects with 409, a tighter one would strand already-stored stamps. */
 const GAME_EXPERIENCE_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const GAME_EXPERIENCE_ID_MAX_CHARS = 80;
-const trimmedWidgetString = (max: number) => z.string().trim().min(1).max(max);
-
-const hudWidgetSchema = z.object({
-  id: trimmedWidgetString(80),
-  type: z.enum([
-    "progress_bar",
-    "gauge",
-    "relationship_meter",
-    "counter",
-    "stat_block",
-    "list",
-    "inventory_grid",
-    "timer",
-  ]),
-  label: trimmedWidgetString(120),
-  icon: z.string().trim().max(16).optional(),
-  position: z.enum(["hud_left", "hud_right"]),
-  accent: z.string().trim().max(32).optional(),
-  config: z.record(z.string(), z.unknown()).prefault({}),
-});
-
-/**
- * A combat style: a built-in one or the id of a style a client registered (issue #8109). The server
- * cannot know a client's registrations, so it checks the shape only; a client plays an id it does not
- * know as classic, and so does the server's own prompting.
- */
-const gameCombatStyleIdSchema = z.string().regex(GAME_COMBAT_STYLE_ID_PATTERN);
-
-const gameSetupConfigSchema = z.object({
-  genre: z.string().min(1).max(200),
-  setting: z.string().min(1),
-  tone: z.string().min(1).max(200),
-  difficulty: z.string().min(1).max(100).transform(normalizeGameDifficulty),
-  gameStyle: z.enum(["classic", "overworld"]).optional(),
-  /** The Game Master's intro message (1.339). */
-  gameIntro: gameIntroChoiceSchema.optional(),
-  combatStyle: gameCombatStyleIdSchema.optional(),
-  combatDirector: z.boolean().optional(),
-  gmBossControl: z.boolean().optional(),
-  gmNamedControl: z.boolean().optional(),
-  cruelOpponents: z.boolean().optional(),
-  marinaraClasses: z.boolean().optional(),
-  permadeath: z.boolean().optional(),
-  playerRunsCompanions: z.boolean().optional(),
-  tacticalBattlefield: tacticalBattlefieldSetupSchema.optional(),
-  tacticalTurnOrder: z.enum(["side", "initiative"]).optional(),
-  spatialMapInstructions: z.string().max(4000).optional(),
-  gameWorldMapMode: z.enum(["standard", "hierarchical"]).optional(),
-  spatialMapDraftSize: z.enum(["small", "medium", "large"]).optional(),
-  spatialMapTargetLocationCount: z.number().int().min(1).max(40).optional(),
-  spatialMapGroundingMode: z.enum(["setup", "lore_strict", "lore_expand"]).optional(),
-  playerGoals: z.string().max(2000).default(""),
-  gmMode: z.enum(["standalone", "character"]),
-  rating: z.enum(["sfw", "nsfw"]).default("sfw"),
-  gmCharacterId: z.string().nullable().optional(),
-  partyCharacterIds: z.array(z.string()),
-  personaId: z.string().nullable().optional(),
-  /** Installed package that provides this game's experience. Same shape the manifest allows for an id,
-   *  since this is matched against one to mount the surface. */
-  gameExperienceId: z.string().regex(GAME_EXPERIENCE_ID_PATTERN).max(GAME_EXPERIENCE_ID_MAX_CHARS).optional(),
-  // Only the id and the layer choices in `options` are trusted; the rest of the pin is rebuilt
-  // from the server's own registry at creation. The record is bounded here rather than on the pin
-  // schema, which also reads games that already exist and must stay readable.
-  ruleset: rulesetRefSchema
-    .refine((ref) => Object.keys(ref.options).length <= RULESET_REF_MAX_OPTIONS, {
-      message: `A ruleset choice carries at most ${RULESET_REF_MAX_OPTIONS} options`,
-    })
-    .optional(),
-  worldKit: worldKitSchema.optional(),
-  world: gameWorldSchema.optional(),
-  /** The world as it was made (W11), for a world another generator made: checked whole when read, kept
-   *  as the game's snapshot, and never stored in the game's metadata. */
-  worldSnapshot: z.unknown().optional(),
-  /** The world's story script (worldgen W10): read here, checked against the world once it is read. */
-  story: storyScriptSchema.optional(),
-  /** Opaque config owned by that experience — persisted verbatim, never read by the host. */
-  experienceConfig: z
-    .record(z.string().max(120), z.unknown())
-    .refine((value) => JSON.stringify(value).length <= MAX_EXPERIENCE_CONFIG_CHARS, {
-      message: `experienceConfig must serialize to at most ${MAX_EXPERIENCE_CONFIG_CHARS} characters`,
-    })
-    .optional(),
-  sceneConnectionId: z.string().optional(),
-  enableAgents: z.boolean().optional(),
-  enableQuickTimeEvents: z.boolean().optional(),
-  enableSpriteGeneration: z.boolean().optional(),
-  gameImageDynamicPromptEnabled: z.boolean().optional(),
-  imageConnectionId: z.string().optional(),
-  videoConnectionId: z.string().optional(),
-  audioConnectionId: z.string().optional(),
-  enableGameSoundEffects: z.boolean().optional(),
-  enableGameMusic: z.boolean().optional(),
-  gameStoryboardAutoIllustrationsEnabled: z.boolean().optional(),
-  gameStoryboardAutoGenerationEnabled: z.boolean().optional(),
-  gameStoryboardsEnabled: z.boolean().optional(),
-  gameStoryboardKeyframeCount: z
-    .number()
-    .int()
-    .min(GAME_STORYBOARD_KEYFRAME_COUNT_MIN)
-    .max(GAME_STORYBOARD_KEYFRAME_COUNT_MAX)
-    .optional(),
-  gameGmPromptTemplateId: z.string().max(200).nullable().optional(),
-  gameStoryboardAnimationPromptTemplateId: z.string().max(200).nullable().optional(),
-  gameStoryboardImagePromptTemplateId: z.string().max(200).nullable().optional(),
-  gameStoryboardVideoPromptTemplateId: z.string().max(200).nullable().optional(),
-  artStylePrompt: z.string().max(500).optional(),
-  generatedArtStylePrompt: z.string().max(500).optional(),
-  useCampaignArtStyle: z.boolean().optional(),
-  imageStyleProfileId: z.string().nullable().optional(),
-  activeLorebookIds: z.array(z.string()).optional(),
-  activeLorebookEntryIds: z.array(z.string().min(1)).max(100).optional(),
-  enableCustomWidgets: z.boolean().optional(),
-  customHudWidgets: z.array(hudWidgetSchema).max(MAX_GAME_HUD_WIDGETS).optional(),
-  enableSpotifyDj: z.boolean().optional(),
-  spotifySourceType: z.enum(["liked", "playlist", "artist", "any"]).optional(),
-  spotifyPlaylistId: z.string().nullable().optional(),
-  spotifyPlaylistName: z.string().nullable().optional(),
-  spotifyArtist: z.string().nullable().optional(),
-  enableLorebookKeeper: z.boolean().optional(),
-  language: z.string().min(1).max(100).optional(),
-  autoTranslate: z.boolean().optional(),
-  translationOutputTargetLang: z.string().trim().min(1).max(100).optional(),
-  generationParameters: partialInput(generationParametersSchema).optional(),
-  promptPresetId: z.string().nullable().optional(),
-  gameSystemPrompt: z.string().max(50_000).nullable().optional(),
-  gameSpecialInstructions: z.string().max(2000).nullable().optional(),
-});
-
-const createGameSchema = z.object({
-  name: z.string().min(1).max(200),
-  setupConfig: gameSetupConfigSchema,
-  preferences: z.string().max(5000).default(""),
-  shareLabels: z
-    .object({
-      experienceName: z.string().max(120).optional(),
-      rulesetName: z.string().max(120).optional(),
-      experienceSeedKey: z.string().max(120).optional(),
-      characterNames: z.record(z.string(), z.string().max(500)).optional(),
-      lorebookNames: z.record(z.string(), z.string().max(500)).optional(),
-      promptPresetNames: z.record(z.string(), z.string().max(500)).optional(),
-      personaName: z.string().max(500).nullable().optional(),
-    })
-    .optional(),
-  connectionId: z.string().optional(),
-  promptPresetId: z.string().optional(),
-  chatId: z.string().optional(),
-});
-
-const setupSchema = z.object({
-  chatId: z.string().min(1),
-  connectionId: z.string().optional(),
-  promptPresetId: z.string().nullable().optional(),
-  preferences: z.string().max(5000).default(""),
-  streaming: z.boolean().optional().default(true),
-  debugMode: z.boolean().optional().default(false),
-});
-
-const gameStartSchema = z.object({
-  chatId: z.string().min(1),
-  connectionId: z.string().optional(),
-});
-
-const startSessionSchema = z.object({
-  gameId: z.string().min(1),
-  sourceChatId: z.string().min(1).optional(),
-  connectionId: z.string().optional(),
-});
-
-const concludeSessionSchema = z.object({
-  chatId: z.string().min(1),
-  connectionId: z.string().optional(),
-  nextSessionRequest: z.string().max(5000).optional().default(""),
-  streaming: z.boolean().optional().default(true),
-});
-
-const regenerateSessionConclusionSchema = concludeSessionSchema.extend({
-  sessionNumber: z.number().int().min(1),
-});
-
-const updateCampaignProgressionSchema = concludeSessionSchema.extend({
-  sessionNumber: z.number().int().min(1),
-});
-
-const regenerateSessionLorebookSchema = z.object({
-  chatId: z.string().min(1),
-  connectionId: z.string().optional(),
-  sessionNumber: z.number().int().min(1).optional(),
-  streaming: z.boolean().optional().default(true),
-});
-
-const jsonRepairApplySchema = z.object({
-  chatId: z.string().min(1),
-  rawJson: z.string().min(1),
-  connectionId: z.string().optional(),
-  sessionNumber: z.number().int().min(1).optional(),
-  nextSessionRequest: z.string().max(5000).optional().default(""),
-});
-
-const recruitPartyMemberSchema = z.object({
-  chatId: z.string().min(1),
-  characterName: z.string().min(1).max(200),
-  /** The player's pick when several characters share the name: a library card id, or null for the game's own. */
-  characterId: z.string().min(1).max(500).nullable().optional(),
-  connectionId: z.string().optional(),
-  /** A copy of this party member joins instead (5e's Simulacrum): their card and sheet, under the new name;
-   *  or, naming none, a copy of a creature of the ruleset's bestiaries, fighting as that creature. */
-  copyOf: z.string().min(1).max(200).optional(),
-  /** A condition of the pinned ruleset the copy holds from the start: Simulacrum's halved health. */
-  condition: z.string().min(1).max(80).optional(),
-});
-
-const regenerateCharacterSheetSchema = z.object({
-  chatId: z.string().min(1),
-  characterId: z.string().min(1).max(500),
-  characterName: z.string().min(1).max(200),
-  connectionId: z.string().optional(),
-  debugMode: z.boolean().optional().default(false),
-});
-
-const removePartyMemberSchema = z.object({
-  chatId: z.string().min(1),
-  characterName: z.string().min(1).max(200),
-});
-
-const diceRollSchema = z.object({
-  /** The game it is rolled for; a sheet editor outside any game (a rolled list column) has none. */
-  chatId: z.string().min(1).optional(),
-  /** NdM or a keep/drop pool; in a game whose ruleset throws symbol dice, also those dice by name. */
-  notation: z.string().trim().min(1).max(SYMBOL_DICE_NOTATION_MAX_LENGTH),
-  context: z.string().max(500).optional(),
-});
-
-const stateTransitionSchema = z.object({
-  chatId: z.string().min(1),
-  newState: z.enum(["exploration", "dialogue", "combat", "travel_rest"]),
-});
-
-const worldKitWriteSchema = z.object({
-  connectionId: z.string().min(1).optional(),
-  genre: z.string().min(1).max(200),
-  // As long as a game's own setting may be (`gameSetupConfigSchema`), so a setting the game accepts
-  // is never refused here.
-  setting: z.string().min(1),
-  tone: z.string().min(1).max(200),
-  /** The kit the player has chosen so far, written over to fit their setting. */
-  start: worldKitSchema.optional(),
-  language: z.string().max(100).optional(),
-  /** The generation settings the game's setup chose (its reasoning effort among them), over the connection's
-   *  own (cheap-GM playtest 2026-10-26: a world written at the connection's maximum effort, not the Medium
-   *  the wizard was set to, stalled the game). */
-  generationParameters: z.unknown().optional(),
-  debugMode: z.boolean().optional(),
-});
 
 const earthChoiceSchema = z.object({
   year: z.number().int().min(-5000).max(3000).optional(),
@@ -2581,21 +2553,6 @@ const worldBriefWriteSchema = z.object({
 
 /** At most this many lore batches are read for one world, about 96,000 characters of lore. */
 const WORLD_CANON_MAX_BATCHES = 8;
-const worldCanonReadSchema = z.object({
-  connectionId: z.string().min(1),
-  kit: worldKitSchema,
-  lorebookIds: z.array(z.string().min(1)).min(1).max(20),
-  entryIds: z.array(z.string().min(1)).max(1000).optional(),
-  generationParameters: z.unknown().optional(),
-  debugMode: z.boolean().optional(),
-});
-
-const mapGenerateSchema = z.object({
-  chatId: z.string().min(1),
-  locationType: z.string().min(1).max(200),
-  context: z.string().max(50000).default(""),
-  connectionId: z.string().optional(),
-});
 
 function normalizeMapGenerationContext(context: string): string {
   const compact = context
@@ -2603,47 +2560,11 @@ function normalizeMapGenerationContext(context: string): string {
     .replace(/[ \t]+/g, " ")
     .trim();
   if (compact.length <= 4000) return compact;
-  return (
-    compact
-      .slice(-4000)
-      .replace(/^[^\n]*\n?/, "")
-      .trim() || compact.slice(-4000).trim()
-  );
+  const tail = sliceTextToLength(compact, 4000, true);
+  return tail.replace(/^[^\n]*\n?/, "").trim() || tail.trim();
 }
 
-const mapMoveSchema = z.object({
-  chatId: z.string().min(1),
-  position: z.union([z.object({ x: z.number().int(), y: z.number().int() }), z.string().min(1).max(200)]),
-  mapId: z.string().min(1).max(200).optional().nullable(),
-});
-
-const mapBindingSchema = z.discriminatedUnion("target", [
-  z.object({
-    target: z.literal("map"),
-    chatId: z.string().min(1),
-    mapId: z.string().min(1).max(200),
-    spatialLocationId: z.string().min(1).nullable(),
-  }),
-  z.object({
-    target: z.literal("cell"),
-    chatId: z.string().min(1),
-    mapId: z.string().min(1).max(200),
-    x: z.number().int(),
-    y: z.number().int(),
-    spatialLocationId: z.string().min(1).nullable(),
-  }),
-  z.object({
-    target: z.literal("node"),
-    chatId: z.string().min(1),
-    mapId: z.string().min(1).max(200),
-    nodeId: z.string().min(1).max(200),
-    spatialLocationId: z.string().min(1).nullable(),
-  }),
-]);
-
-// ──────────────────────────────────────────────
 // Helpers
-// ──────────────────────────────────────────────
 
 /** Parse chat.metadata which may be a JSON string from the DB. */
 function parseMeta(raw: unknown): Record<string, unknown> {
@@ -2658,33 +2579,16 @@ function parseMeta(raw: unknown): Record<string, unknown> {
   return (raw as Record<string, unknown>) ?? {};
 }
 
-function readTrimmedString(value: unknown): string | null {
-  return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
-}
-
-function parseSettingsRecord(value: unknown): Record<string, unknown> {
-  if (!value) return {};
-  if (typeof value === "string") {
-    try {
-      const parsed = JSON.parse(value);
-      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {};
-    } catch {
-      return {};
-    }
-  }
-  return typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
-}
-
 async function resolveGameImageConnectionId(
   meta: Record<string, unknown>,
   agents: ReturnType<typeof createAgentsStorage>,
 ): Promise<string | null> {
-  const chatConnectionId = readTrimmedString(meta.gameImageConnectionId);
+  const chatConnectionId = trimmedStringOrNull(meta.gameImageConnectionId);
   if (chatConnectionId) return chatConnectionId;
 
   try {
     const illustrator = await agents.getByType("illustrator");
-    return readTrimmedString(parseSettingsRecord(illustrator?.settings).imageConnectionId);
+    return trimmedStringOrNull(parseJsonRecord(illustrator?.settings).imageConnectionId);
   } catch (err) {
     logger.warn(err, "[game.routes] Failed to resolve Illustrator image connection fallback");
     return null;
@@ -2704,7 +2608,7 @@ async function resolveGameIllustratorPromptTemplate(
       !Array.isArray(meta.agentPromptTemplateIds)
         ? (meta.agentPromptTemplateIds as Record<string, unknown>)
         : {};
-    const selectedPromptTemplateId = readTrimmedString(selections.illustrator);
+    const selectedPromptTemplateId = trimmedStringOrNull(selections.illustrator);
     const fallbackPromptTemplate = getDefaultAgentPrompt("illustrator").trim();
     const promptTemplate = resolveAgentPromptTemplate({
       promptTemplate: illustrator.promptTemplate,
@@ -2801,10 +2705,6 @@ function buildPartyNpcId(name: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
   return `npc:${legacySlug || encodedSlug || "unknown"}`;
-}
-
-function isPartyNpcId(id: string): boolean {
-  return id.startsWith("npc:");
 }
 
 function getStoredPartyCharacterIds(
@@ -3256,14 +3156,21 @@ export function applyGeneratedGameCharacterCards(
     updatedCount += 1;
     const normalizedCard = normalizeGeneratedGameCharacterCard(generatedCard, existingName);
     // The generated card is rebuilt from an allow-list. What the model never writes and the game
-    // owns rides along: the RPG stats and this game's copy of the ruleset sheet.
+    // owns rides along: the RPG stats, this game's copy of the ruleset sheet, the Classic progression
+    // (class levels, gear, tamed beasts) and the multiplayer seat the card belongs to.
     // Its temperament changes only where the model says the story changed it, and the one it started
     // the game with never does.
     return withCardTemperament(
       {
         ...normalizedCard,
+        // An MRPG character's class is the one they fight as, which only the game changes: the story may not rename it at a session's end.
+        ...(existingCard.marinara && typeof existingCard.class === "string" ? { class: existingCard.class } : {}),
         ...(existingCard.rpgStats ? { rpgStats: existingCard.rpgStats } : {}),
         ...(existingCard.rulesetSheet ? { rulesetSheet: existingCard.rulesetSheet } : {}),
+        ...(existingCard.marinara ? { marinara: existingCard.marinara } : {}),
+        ...(existingCard.multiplayerParticipantId
+          ? { multiplayerParticipantId: existingCard.multiplayerParticipantId }
+          : {}),
       },
       generatedCard.temperament,
       existingCard,
@@ -3271,6 +3178,41 @@ export function applyGeneratedGameCharacterCards(
   });
 
   return { cards, updatedCount };
+}
+
+/**
+ * A session's conclusion is written from the cards read before its (long) model call. What a fight, a
+ * class switch or the Legacy upgrade wrote onto a card meanwhile is the game's own, so each card keeps
+ * the Classic progression the fresh metadata holds for it.
+ */
+export function keepFreshGameOwnedCardFields(
+  next: Array<Record<string, unknown>>,
+  fresh: unknown,
+): Array<Record<string, unknown>> {
+  const freshCards = Array.isArray(fresh) ? (fresh as Array<Record<string, unknown>>) : [];
+  const byName = new Map(
+    freshCards.flatMap((card) =>
+      typeof card.name === "string" && card.name.trim()
+        ? [[normalizeCharacterLookupName(card.name), card] as const]
+        : [],
+    ),
+  );
+  return next.map((card) => {
+    const was = typeof card.name === "string" ? byName.get(normalizeCharacterLookupName(card.name)) : undefined;
+    return was?.marinara ? { ...card, marinara: was.marinara } : card;
+  });
+}
+
+/** The setup a conclusion writes back, keeping the Classic switches the fresh metadata holds (the Legacy
+ *  upgrade may have turned them on while the conclusion was being written). */
+function keepFreshClassicSetup<T extends object>(setup: T, freshMeta: Record<string, unknown>): T {
+  const fresh = (freshMeta.gameSetupConfig ?? null) as { marinaraClasses?: unknown; permadeath?: unknown } | null;
+  if (fresh?.marinaraClasses !== true) return setup;
+  return {
+    ...setup,
+    marinaraClasses: true,
+    ...(fresh.permadeath !== undefined ? { permadeath: fresh.permadeath } : {}),
+  };
 }
 
 /**
@@ -3284,7 +3226,7 @@ function gameCardsForPrompt(cards: Array<Record<string, unknown>>): Array<Record
 }
 
 function getDiscordWebhookUrl(meta: Record<string, unknown>): string {
-  return typeof meta.discordWebhookUrl === "string" ? meta.discordWebhookUrl.trim() : "";
+  return readChatMetadataSecret(meta, "discordWebhookUrl");
 }
 
 function mirrorGameMessageToDiscord(meta: Record<string, unknown>, content: string, username: string): void {
@@ -3315,10 +3257,6 @@ function normalizeSessionTextList(value: unknown): string[] {
     return trimmed ? [trimmed] : [];
   }
   return [];
-}
-
-function normalizeSessionStatsSnapshot(value: unknown): Record<string, unknown> {
-  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 }
 
 function normalizeMoraleValue(value: unknown, fallback = 50): number {
@@ -3391,7 +3329,7 @@ function normalizeHudWidgetValues(
 }
 
 function sanitizeGameHudWidgets(value: unknown, preserveCurrentValues = false): HudWidget[] {
-  const parsed = z.array(hudWidgetSchema).max(MAX_GAME_HUD_WIDGETS).safeParse(value);
+  const parsed = gameRouteHudWidgetListSchema.safeParse(value);
   if (!parsed.success) return [];
 
   const widgets = parsed.data.map((widget) => ({
@@ -3454,7 +3392,7 @@ function normalizeStoredSessionSummaries(raw: unknown): SessionSummary[] {
       keyDiscoveries: dedupedFacts.keyDiscoveries,
       characterMoments: dedupedFacts.characterMoments,
       littleDetails: dedupedFacts.littleDetails,
-      statsSnapshot: normalizeSessionStatsSnapshot(source.statsSnapshot),
+      statsSnapshot: recordOrEmpty(source.statsSnapshot),
       npcUpdates: dedupedFacts.npcUpdates,
       nextSessionRequest: normalizeSessionText(source.nextSessionRequest) || null,
       timestamp: normalizeSessionText(source.timestamp, new Date().toISOString()),
@@ -3484,7 +3422,7 @@ function normalizeSessionSummaryPayload(
     keyDiscoveries: dedupedFacts.keyDiscoveries,
     characterMoments: dedupedFacts.characterMoments,
     littleDetails: dedupedFacts.littleDetails,
-    statsSnapshot: normalizeSessionStatsSnapshot(payload.statsSnapshot),
+    statsSnapshot: recordOrEmpty(payload.statsSnapshot),
     npcUpdates: dedupedFacts.npcUpdates,
     nextSessionRequest: normalizeSessionText(payload.nextSessionRequest) || null,
     timestamp: new Date().toISOString(),
@@ -3640,16 +3578,6 @@ function applySessionConclusionPayload(
     nextSessionCampaignPlan: nextSessionPlan.campaignPlan,
     nextSessionNamedNpcs: nextSessionPlan.namedNpcs,
   };
-}
-
-function parseJsonField<T>(raw: unknown, fallback: T): T {
-  if (raw == null) return fallback;
-  if (typeof raw !== "string") return raw as T;
-  try {
-    return JSON.parse(raw) as T;
-  } catch {
-    return fallback;
-  }
 }
 
 async function updateLatestGameStateWithTrackerLocks(
@@ -3834,30 +3762,6 @@ function resolveGameModelAccessPolicy(args: {
   };
 }
 
-function resolveKnownMaxOutputTokens(provider: APIProvider | string | null | undefined, model: string): number | null {
-  const knownModel = provider ? findKnownModel(provider as APIProvider, model.trim()) : undefined;
-  return knownModel?.maxOutput && knownModel.maxOutput > 0 ? Math.floor(knownModel.maxOutput) : null;
-}
-
-function clampGameMaxOutputTokens(args: {
-  provider: APIProvider | string | null | undefined;
-  model: string;
-  maxTokens: number;
-  maxTokensOverride?: number | null;
-}): number {
-  let capped = Math.max(1, Math.floor(args.maxTokens));
-  const knownMaxOutput = resolveKnownMaxOutputTokens(args.provider, args.model);
-  if (knownMaxOutput !== null) capped = Math.min(capped, knownMaxOutput);
-  if (
-    typeof args.maxTokensOverride === "number" &&
-    Number.isFinite(args.maxTokensOverride) &&
-    args.maxTokensOverride > 0
-  ) {
-    capped = Math.min(capped, Math.floor(args.maxTokensOverride));
-  }
-  return capped;
-}
-
 function isLengthFinishReason(finishReason: unknown): boolean {
   return typeof finishReason === "string" && finishReason.trim().toLowerCase() === "length";
 }
@@ -3881,23 +3785,35 @@ export function gameGenOptions(
   provider?: APIProvider | string | null,
 ): ChatOptions {
   const stored = resolveStoredChatOptions(parameters, provider ?? "", model);
+  const maxTokens = resolveStoredMaxTokens(parameters, defaults.maxTokens ?? 8192);
   const options: ChatOptions = {
     model,
     temperature: 1,
     topP: 1,
     ...defaults,
     ...Object.fromEntries(Object.entries(stored).filter(([, value]) => value !== undefined)),
-    maxTokens: resolveStoredMaxTokens(parameters, defaults.maxTokens ?? 8192),
+    maxTokens,
     maxContext: parameters?.maxContext ?? defaults.maxContext,
     customParameters: mergeCustomParameters(defaults.customParameters, stored.customParameters),
     enabledParameters: mergeEnabledParameters(defaults.enabledParameters, stored.enabledParameters),
   };
-  // Explicitly disabling a setting must also clear a helper default.
-  if (parameters?.reasoningEffort !== undefined || parameters?.enabledParameters?.reasoningEffort === false) {
+  // Explicitly disabling a setting must also clear a helper default. A level named with nothing saved (Gemini 4 Argon
+  // and Carbon) is sent too, so the call thinks with it.
+  if (
+    stored.reasoningEffort !== undefined ||
+    parameters?.reasoningEffort !== undefined ||
+    parameters?.enabledParameters?.reasoningEffort === false
+  ) {
     options.reasoningEffort = stored.reasoningEffort;
     options.enableThinking = !!stored.reasoningEffort && stored.reasoningEffort !== "none";
   }
   if (parameters?.verbosity !== undefined) options.verbosity = stored.verbosity;
+  options.maxTokens = withAlwaysOnThinkingHeadroom({
+    provider: provider ?? "",
+    model,
+    maxTokens,
+    reasoningEffort: options.reasoningEffort,
+  });
 
   if (resolveModelAccessPolicy({ provider, model }).suppressModelParameters) {
     return {
@@ -3915,7 +3831,7 @@ export function gameGenOptions(
       enabledParameters: options.enabledParameters,
     };
   }
-  if (isClaudeAdaptiveOnlyNoSamplingModel(model)) {
+  if (isClaudeNoSamplingModel(model)) {
     delete options.temperature;
     delete options.topP;
     delete options.topK;
@@ -3942,16 +3858,24 @@ const GAME_STORYBOARD_STALE_RENDER_ERROR =
   "Storyboard rendering was interrupted before completion. Generate it again to retry.";
 const gameAssetGenerationLocks = new Map<string, Promise<void>>();
 
-class GameGenerationTimeoutError extends Error {
-  constructor(label: string, timeoutMs: number) {
-    super(`${label} timed out after ${Math.round(timeoutMs / 1000)} seconds`);
+/** Which Request timeouts row limits a Game model call: Text generation, or Game image prompts. */
+type GameGenerationTimeoutSetting = "chat" | "imagePrompt";
+
+class GameGenerationTimeoutError extends GenerationTimeoutError {
+  constructor(label: string, timeoutMs: number, setting: GameGenerationTimeoutSetting) {
+    super(label, timeoutMs, { task: setting === "imagePrompt" ? "imagePrompt" : "text", setting });
     this.name = "GameGenerationTimeoutError";
   }
 }
 
-function createGameGenerationWatchdog(controller: AbortController, label: string, timeoutMs: number) {
+function createGameGenerationWatchdog(
+  controller: AbortController,
+  label: string,
+  timeoutMs: number,
+  setting: GameGenerationTimeoutSetting,
+) {
   let timeout: ReturnType<typeof setTimeout> | undefined;
-  const timeoutError = new GameGenerationTimeoutError(label, timeoutMs);
+  const timeoutError = new GameGenerationTimeoutError(label, timeoutMs, setting);
   let rejectTimeout: (error: GameGenerationTimeoutError) => void = () => {};
   const promise = new Promise<never>((_, reject) => {
     rejectTimeout = reject;
@@ -3981,6 +3905,7 @@ export async function runGameChatComplete(
   options: ChatOptions,
   label: string,
   timeoutMs = getChatGenerationTimeoutMs(),
+  timeoutSetting: GameGenerationTimeoutSetting = "chat",
 ): Promise<ChatCompletionResult> {
   const controller = new AbortController();
   const parentSignal = options.signal;
@@ -3991,7 +3916,7 @@ export async function runGameChatComplete(
     parentSignal?.addEventListener("abort", abortFromParent, { once: true });
   }
 
-  const watchdog = createGameGenerationWatchdog(controller, label, timeoutMs);
+  const watchdog = createGameGenerationWatchdog(controller, label, timeoutMs, timeoutSetting);
   const { onToken, onThinking } = options;
   const watchedOptions: ChatOptions = {
     ...options,
@@ -4013,7 +3938,7 @@ export async function runGameChatComplete(
   try {
     const result = await Promise.race([provider.chatComplete(messages, watchedOptions), watchdog.promise]);
     // A provider whose stream was aborted ends it quietly with what it had, often nothing. That is no
-    // reply to parse (cheap-GM playtest 2026-10-26: a world setup whose stream was cut came back as an
+    // reply to parse (a world setup whose stream was cut came back as an
     // empty world): the call fails at once, with why it was stopped.
     if (controller.signal.aborted) throw abortReasonAsError(controller.signal, `${label} was cancelled`);
     return result;
@@ -4029,6 +3954,7 @@ export async function runGameChatStream(
   options: ChatOptions,
   label: string,
   timeoutMs = getChatGenerationTimeoutMs(),
+  timeoutSetting: GameGenerationTimeoutSetting = "chat",
 ): Promise<string> {
   const controller = new AbortController();
   const parentSignal = options.signal;
@@ -4039,7 +3965,7 @@ export async function runGameChatStream(
     parentSignal?.addEventListener("abort", abortFromParent, { once: true });
   }
 
-  const watchdog = createGameGenerationWatchdog(controller, label, timeoutMs);
+  const watchdog = createGameGenerationWatchdog(controller, label, timeoutMs, timeoutSetting);
   const onThinking = options.onThinking;
   const streamOptions: ChatOptions = {
     ...options,
@@ -4067,7 +3993,14 @@ export async function runGameChatStream(
   }
 }
 
-function createResponseAbortTracker(reply: FastifyReply | null, timeoutMs: number, label: string) {
+/** `setting` names the Request timeouts row `timeoutMs` comes from, so running out answers the 504 the Game wait
+ *  answers (#10923); without it the timer raises a plain Error. */
+function createResponseAbortTracker(
+  reply: FastifyReply | null,
+  timeoutMs: number,
+  label: string,
+  setting?: GameGenerationTimeoutSetting,
+) {
   const controller = new AbortController();
   let finished = false;
   let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -4078,7 +4011,11 @@ function createResponseAbortTracker(reply: FastifyReply | null, timeoutMs: numbe
     if (controller.signal.aborted) return;
     if (timeout) clearTimeout(timeout);
     timeout = setTimeout(() => {
-      abort(new Error(`${label} timed out after ${Math.round(timeoutMs / 1000)} seconds`));
+      abort(
+        setting
+          ? new GameGenerationTimeoutError(label, timeoutMs, setting)
+          : new Error(`${label} timed out after ${Math.round(timeoutMs / 1000)} seconds`),
+      );
     }, timeoutMs);
     timeout.unref?.();
   };
@@ -4181,6 +4118,7 @@ function truncateSessionTranscriptMiddle(content: string, targetTokens: number):
 export function buildSessionConclusionMessages(args: {
   sessionNumber: number;
   language?: string | null;
+  contentBoundaries?: string[];
   journalRecap: string;
   transcriptText: string;
   transcriptMessageCount: number;
@@ -4263,6 +4201,7 @@ export function buildSessionConclusionMessages(args: {
       role: "system",
       content: buildSessionConclusionPrompt({
         language: args.language ?? null,
+        contentBoundaries: args.contentBoundaries,
         includeCharacterCards: args.currentCards.length > 0,
       }),
     },
@@ -4273,6 +4212,7 @@ export function buildSessionConclusionMessages(args: {
 function fitSessionConclusionMessages(args: {
   sessionNumber: number;
   language?: string | null;
+  contentBoundaries?: string[];
   journalRecap: string;
   transcriptText: string;
   transcriptMessageCount: number;
@@ -4293,6 +4233,7 @@ function fitSessionConclusionMessages(args: {
   let conclusionMessages = buildSessionConclusionMessages({
     sessionNumber: args.sessionNumber,
     language: args.language,
+    contentBoundaries: args.contentBoundaries,
     journalRecap: args.journalRecap,
     transcriptText,
     transcriptMessageCount: args.transcriptMessageCount,
@@ -4331,6 +4272,7 @@ function fitSessionConclusionMessages(args: {
     conclusionMessages = buildSessionConclusionMessages({
       sessionNumber: args.sessionNumber,
       language: args.language,
+      contentBoundaries: args.contentBoundaries,
       journalRecap: args.journalRecap,
       transcriptText,
       transcriptMessageCount: args.transcriptMessageCount,
@@ -4379,8 +4321,18 @@ type GameLorebookKeeperBook = {
 
 type GameLorebookKeeperRunResult =
   | { status: "success"; lorebookId: string; entryCount: number }
-  | { status: "failed"; lorebookId: string | null; error: string; rawJson?: string }
+  | { status: "failed"; lorebookId: string | null; error: string; rawJson?: string; cause?: unknown }
   | { status: "skipped"; reason: string };
+
+/** A Game chat's own cards: its cast and its stored party, which may hold cards from either library. */
+function gameChatCardIds(chat: { characterIds?: unknown }, meta: Record<string, unknown>): string[] {
+  const party = Array.isArray(meta.gamePartyCharacterIds)
+    ? (meta.gamePartyCharacterIds as unknown[]).filter(
+        (id): id is string => typeof id === "string" && id.trim().length > 0,
+      )
+    : [];
+  return Array.from(new Set([...parseChatCharacterIds(chat.characterIds), ...party]));
+}
 
 function parseChatCharacterIds(value: unknown): string[] {
   if (Array.isArray(value)) return value.filter((id): id is string => typeof id === "string" && id.trim().length > 0);
@@ -4506,7 +4458,7 @@ function uniqueKeeperEntryName(name: string, usedNames: Set<string>): string {
     }
   }
 
-  const fallback = truncateKeeperName(`${base} (${randomUUID().slice(0, 8)})`);
+  const fallback = truncateKeeperName(`${base} (${crypto.randomUUID().slice(0, 8)})`);
   usedNames.add(fallback.toLowerCase());
   return fallback;
 }
@@ -4561,7 +4513,8 @@ async function resolveGameLorebookKeeperPartyNames(
       );
   if (partyIds.length === 0) return [];
 
-  const characterRows = await createCharactersStorage(app.db).list();
+  // By id: a party member moved to the persona library keeps its name here (#10015).
+  const characterRows = await createCharactersStorage(app.db).getByIds(partyIds.filter((id) => !isPartyNpcId(id)));
   const characterNameById = new Map<string, string>();
   for (const row of characterRows as Array<{ id: string; data?: unknown }>) {
     const data = parseStoredJson<Record<string, unknown>>(row.data);
@@ -4928,7 +4881,7 @@ async function runGameLorebookKeeperAfterConclusion(args: {
       },
     });
     logger.warn(err, "[game/lorebook-keeper] Failed to update game lorebook for chat %s", args.chatId);
-    return { status: "failed", lorebookId, error };
+    return { status: "failed", lorebookId, error, cause: err };
   }
 }
 
@@ -4948,18 +4901,22 @@ type JsonRepairPayload = {
   applyBody: Record<string, unknown>;
 };
 
+function jsonRepairErrorBody(error: string, repair: JsonRepairPayload, validationError?: string) {
+  return {
+    error,
+    ...(validationError ? { validationError } : {}),
+    rawResponse: repair.rawJson,
+    jsonRepair: repair,
+  };
+}
+
 function sendJsonRepairError(
   reply: GenerationOutput,
   error: string,
   repair: JsonRepairPayload,
   validationError?: string,
 ): void {
-  rejectGenerationOutput(reply, 422, {
-    error,
-    ...(validationError ? { validationError } : {}),
-    rawResponse: repair.rawJson,
-    jsonRepair: repair,
-  });
+  rejectGenerationOutput(reply, 422, jsonRepairErrorBody(error, repair, validationError));
 }
 
 function buildJsonRepairPayload(args: {
@@ -4998,6 +4955,97 @@ function isJsonRepairRouteResult(value: unknown): value is JsonRepairRouteResult
 
 function sendJsonRepairRouteResult(reply: FastifyReply, result: JsonRepairRouteResult): void {
   sendJsonRepairError(reply, result.error, result.repair, result.validationError);
+}
+
+/** The status and body the error handler (middleware/error-handler.ts) answers `error` with, for a reply that is
+ *  already an event stream, and the line it logs: a 5xx AppError at warn, an unexpected failure at error with its
+ *  details kept off the wire. */
+function gameRouteErrorEvent(
+  error: unknown,
+  route: string,
+  id: string,
+): { status: number; data: Record<string, unknown> } {
+  if (error instanceof AppError) {
+    if (error.statusCode >= 500) {
+      logger[failureLevel(error, "warn")](error, `[${route}] Failed for %s`, id);
+    }
+    return { status: error.statusCode, data: { error: error.message, ...appErrorFields(error) } };
+  }
+  const statusCode = (error as { statusCode?: unknown } | null)?.statusCode;
+  if (error instanceof Error && typeof statusCode === "number" && statusCode > 0) {
+    return { status: statusCode, data: { error: error.message } };
+  }
+  logger.error(error, `[${route}] Failed for %s`, id);
+  return { status: 500, data: { error: "Internal Server Error" } };
+}
+
+/** A refusal a long Game route answers with its own status and body (#10939), such as the world wizard's `issues`
+ *  list: plain JSON, or the event stream's error event. */
+class GameRouteRefusal {
+  constructor(
+    readonly status: number,
+    readonly body: Record<string, unknown>,
+  ) {}
+}
+
+/** The status and body a long Game route's result refuses with, a JSON repair's 422 included; null for a result. */
+function gameRouteRefusal(result: unknown): { status: number; data: Record<string, unknown> } | null {
+  if (isJsonRepairRouteResult(result)) {
+    return { status: 422, data: jsonRepairErrorBody(result.error, result.repair, result.validationError) };
+  }
+  return result instanceof GameRouteRefusal ? { status: result.status, data: result.body } : null;
+}
+
+/**
+ * Answers a long Game route with its result (#10901, #10917, #10939): End session, Start session, Regenerate summary,
+ * Campaign progression, Lorebook Keeper regeneration, map generation, world setup and the world wizard. A client that
+ * accepts an event stream gets the headers at once and a keepalive every 15 s, so a reverse proxy that closes a request
+ * with no answer (a Cloudflare Tunnel does after 100 s) no longer cuts a long model call short; the result, or its
+ * refusal, is the stream's last event. Other clients get plain JSON. Unless the route hands its reply to the abort
+ * tracker (the world wizard, which saves nothing), the work does not watch this reply: it finishes and saves after the
+ * client goes away. `route` names the route in the log lines and `id` the chat or game it works on.
+ */
+async function sendGameRouteResult(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  route: string,
+  id: string,
+  work: Promise<unknown>,
+): Promise<unknown> {
+  let answered = false;
+  const onClose = () => {
+    if (!answered) logger.info(`[${route}] Client disconnected before the answer for %s`, id);
+  };
+  reply.raw.once("close", onClose);
+  try {
+    if (!String(request.headers.accept ?? "").includes("text/event-stream")) {
+      const result = await work;
+      const refusal = gameRouteRefusal(result);
+      if (refusal) {
+        reply.status(refusal.status).send(refusal.data);
+        return;
+      }
+      return result;
+    }
+
+    startSseReply(reply, { "X-Accel-Buffering": "no" });
+    reply.raw.flushHeaders?.();
+    const stopKeepalive = startSseKeepalive(reply);
+    try {
+      const result = await work;
+      const refusal = gameRouteRefusal(result);
+      sendSseEvent(reply, refusal ? { type: "error", ...refusal } : { type: "done", data: result });
+    } catch (error) {
+      sendSseEvent(reply, { type: "error", ...gameRouteErrorEvent(error, route, id) });
+    } finally {
+      stopKeepalive();
+      // Ended after a disconnect too, so Fastify and the Game queue (sequential-tasks.ts) see a finished reply.
+      reply.raw.end();
+    }
+  } finally {
+    answered = true;
+    reply.raw.off("close", onClose);
+  }
 }
 
 function validateGameSetupPayload(setupData: Record<string, unknown>): string | null {
@@ -5052,7 +5100,7 @@ function normalizeJournalMatch(value: string): string {
   return value.toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
 }
 
-type SceneAssetNpcCandidate = {
+export type SceneAssetNpcCandidate = {
   name: string;
   description: string;
   gender?: string | null;
@@ -5060,8 +5108,12 @@ type SceneAssetNpcCandidate = {
   avatarUrl?: string | null;
 };
 
-type SceneAssetNpcAvatarEntry = SceneAssetNpcCandidate & {
+export type SceneAssetNpcAvatarEntry = SceneAssetNpcCandidate & {
   avatarUrl: string;
+  /** Where the scene is; a new or blank journal entry takes it as the NPC's location. */
+  location?: string | null;
+  /** Where a filled-in description came from; "narration" when not given. */
+  descriptionSource?: GameNpc["descriptionSource"];
 };
 
 const NARRATION_NPC_SPEECH_VERB_PATTERN =
@@ -5108,7 +5160,7 @@ function buildGameNpcId(name: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
-  return slug || randomUUID();
+  return slug || crypto.randomUUID();
 }
 
 function buildNpcAvatarUrl(chatId: string, name: string): string | null {
@@ -5116,8 +5168,17 @@ function buildNpcAvatarUrl(chatId: string, name: string): string | null {
   return slug ? `/api/avatars/npc/${chatId}/${slug}.png` : null;
 }
 
-function optionalTrimmedString(value: unknown): string | null {
-  return typeof value === "string" && value.trim() ? value.trim() : null;
+/** A Character Tracker row's field: top-level, or a custom field of that name (where the packaged tracker keeps it). */
+function trackerRowField(row: Record<string, unknown> | null | undefined, key: string): string | null {
+  if (!row) return null;
+  const direct = trimmedStringOrNull(row[key]);
+  if (direct) return direct.slice(0, 80);
+  const custom = row.customFields;
+  if (!custom || typeof custom !== "object" || Array.isArray(custom)) return null;
+  for (const [name, value] of Object.entries(custom as Record<string, unknown>)) {
+    if (name.trim().toLowerCase() === key) return trimmedStringOrNull(value)?.slice(0, 80) ?? null;
+  }
+  return null;
 }
 
 function normalizePortraitAppearancePart(value: string): string {
@@ -5138,7 +5199,7 @@ export function sanitizeNpcPortraitAppearanceText(value: string): string {
 }
 
 function addPortraitAppearancePart(parts: string[], seenValues: Set<string>, value: unknown, label?: string): void {
-  const raw = optionalTrimmedString(value);
+  const raw = trimmedStringOrNull(value);
   const trimmed = raw ? sanitizeNpcPortraitAppearanceText(raw) : null;
   if (!trimmed) return;
 
@@ -5173,7 +5234,7 @@ function findRecordByName(records: Array<Record<string, unknown>>, name: string)
   if (!normalizedName) return null;
   return (
     records.find(
-      (record) => optionalTrimmedString(record.name) && normalizeJournalMatch(String(record.name)) === normalizedName,
+      (record) => trimmedStringOrNull(record.name) && normalizeJournalMatch(String(record.name)) === normalizedName,
     ) ?? null
   );
 }
@@ -5183,6 +5244,10 @@ export function resolveNpcPortraitAppearance(
   metadataNpc: GameNpc | null,
   presentCharacter: Record<string, unknown> | null,
 ): string {
+  // The player's own look (#10908) is the whole appearance, as a card's Image Appearance replaces its appearance.
+  const playerLook = normalizeIllustratorAppearance(metadataNpc?.imageAppearance);
+  if (playerLook) return playerLook;
+
   const parts: string[] = [];
   const seenValues = new Set<string>();
   const metadataDescriptionIsCanonical =
@@ -5216,10 +5281,6 @@ function addExistingNpcAvatar(avatarByName: Map<string, string>, name: unknown, 
   const normalizedAvatarUrl = avatarUrl.trim();
   if (!normalizedName || !normalizedAvatarUrl || !hasReadableAvatar(normalizedAvatarUrl)) return;
   avatarByName.set(normalizedName, normalizedAvatarUrl);
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function isLikelyNarrationNpcName(rawName: string): boolean {
@@ -5367,7 +5428,58 @@ function buildSceneAssetNpcCandidates(
   return [...candidates.values()];
 }
 
-function upsertGameNpcAvatarEntries(currentNpcs: GameNpc[], avatarEntries: SceneAssetNpcAvatarEntry[]): GameNpc[] {
+/**
+ * What generate-assets saves for each portrait it made. A request often has only a name (a portrait asked for from
+ * the narration), so who the NPC is comes from the saved NPC, else the Character Tracker's row for them. The scene's
+ * location goes to an NPC new to the list or one in the scene now, never to a known NPC redrawn from elsewhere.
+ */
+export function buildGeneratedNpcAvatarEntries(args: {
+  generatedAvatars: Array<{ name: string; avatarUrl: string }>;
+  requested: Array<{ name: string; description?: string | null; gender?: string | null; pronouns?: string | null }>;
+  currentNpcs: GameNpc[];
+  presentCharacters: Array<Record<string, unknown>>;
+  sceneLocation: unknown;
+  /** Who NPCs nothing else described are, read from the story (`readNpcStoryProfiles`). */
+  storyProfiles?: ReadonlyMap<string, NpcStoryProfile>;
+}): SceneAssetNpcAvatarEntry[] {
+  return args.generatedAvatars.map((generatedAvatar) => {
+    const candidate = args.requested.find(
+      (npc) => normalizeJournalMatch(npc.name) === normalizeJournalMatch(generatedAvatar.name),
+    );
+    const metadataNpc = findNpcRecordByName(args.currentNpcs, generatedAvatar.name);
+    const presentCharacter = findRecordByName(args.presentCharacters, generatedAvatar.name);
+    const storyProfile = args.storyProfiles?.get(normalizeCharacterLookupName(generatedAvatar.name));
+    const knownDescription =
+      candidate?.description?.trim() ||
+      metadataNpc?.description ||
+      trimmedStringOrNull(presentCharacter?.appearance) ||
+      "";
+    return {
+      ...generatedAvatar,
+      description: knownDescription || storyProfile?.description || "",
+      // The story profile is the model's reading of the story, like setup's NPCs.
+      ...(!knownDescription && storyProfile?.description ? { descriptionSource: "model" as const } : {}),
+      gender:
+        trimmedStringOrNull(candidate?.gender) ??
+        trimmedStringOrNull(metadataNpc?.gender) ??
+        trackerRowField(presentCharacter, "gender") ??
+        storyProfile?.gender ??
+        null,
+      pronouns:
+        trimmedStringOrNull(candidate?.pronouns) ??
+        trimmedStringOrNull(metadataNpc?.pronouns) ??
+        trackerRowField(presentCharacter, "pronouns") ??
+        storyProfile?.pronouns ??
+        null,
+      location: presentCharacter || !metadataNpc ? trimmedStringOrNull(args.sceneLocation) : null,
+    };
+  });
+}
+
+export function upsertGameNpcAvatarEntries(
+  currentNpcs: GameNpc[],
+  avatarEntries: SceneAssetNpcAvatarEntry[],
+): GameNpc[] {
   if (avatarEntries.length === 0) return currentNpcs;
 
   const sanitizedCurrentNpcs = sanitizeGameNpcAvatarUrls(currentNpcs);
@@ -5387,13 +5499,21 @@ function upsertGameNpcAvatarEntries(currentNpcs: GameNpc[], avatarEntries: Scene
         nextNpc = { ...nextNpc, avatarUrl: entry.avatarUrl };
       }
       if (!nextNpc.description && entry.description) {
-        nextNpc = { ...nextNpc, description: entry.description, descriptionSource: "narration" };
+        nextNpc = {
+          ...nextNpc,
+          description: entry.description,
+          descriptionSource: entry.descriptionSource ?? "narration",
+        };
       }
       if (!nextNpc.gender && entry.gender) {
         nextNpc = { ...nextNpc, gender: entry.gender };
       }
       if (!nextNpc.pronouns && entry.pronouns) {
         nextNpc = { ...nextNpc, pronouns: entry.pronouns };
+      }
+      const entryLocation = entry.location?.trim();
+      if (entryLocation && !nextNpc.location?.trim()) {
+        nextNpc = { ...nextNpc, location: entryLocation };
       }
 
       if (nextNpc !== existing) {
@@ -5403,18 +5523,20 @@ function upsertGameNpcAvatarEntries(currentNpcs: GameNpc[], avatarEntries: Scene
       continue;
     }
 
+    // A full entry, like the ones setup makes: a portrait is often how an NPC met mid-session first
+    // reaches the journal, and nothing else comes back later to fill a bare one in.
     nextNpcs.push({
-      id: buildGameNpcId(entry.name),
+      id: crypto.randomUUID(),
       name: entry.name,
       emoji: "👤",
       description: entry.description,
-      location: "",
+      ...(entry.description ? { descriptionSource: entry.descriptionSource ?? "narration" } : {}),
+      gender: entry.gender ?? null,
+      pronouns: entry.pronouns ?? null,
+      location: entry.location?.trim() || "",
       reputation: 0,
       notes: [],
       avatarUrl: entry.avatarUrl,
-      gender: entry.gender,
-      pronouns: entry.pronouns,
-      descriptionSource: entry.description ? "narration" : undefined,
     });
     changed = true;
   }
@@ -5562,9 +5684,7 @@ function replaceFirstUnresolvedSkillCheckTag(
   });
 }
 
-// ──────────────────────────────────────────────
 // Route Registration
-// ──────────────────────────────────────────────
 
 type GameTurnStoryboardRow = NonNullable<
   Awaited<ReturnType<ReturnType<typeof createGameStoryboardsStorage>["getById"]>>
@@ -5666,7 +5786,7 @@ function storyboardStaleRenderCutoff(): string {
  * Process-start timestamp: any storyboard still "in progress" from BEFORE
  * this moment belongs to a previous (crashed) process and is dead no matter
  * how recently it was updated. Folding it into the per-request sweep replaces
- * the old startup-wide sweep, which the lazy store (#5592 Phase 2) can no
+ * the old startup-wide sweep, which the lazy store (#5592) can no
  * longer run without loading every chat's storyboards — each chat is now
  * recovered on its first storyboard read instead, before anything is listed.
  */
@@ -5749,7 +5869,7 @@ function normalizeStoryboardSections(rawSections: unknown, sourceNarration: stri
   const sections = Array.isArray(rawSections)
     ? rawSections
         .map((raw): StoryboardSourceSection | null => {
-          const section = asStoryboardRecord(raw);
+          const section = recordOrEmpty(raw);
           const parsedIndex =
             typeof section.index === "number" ? section.index : Number.parseInt(String(section.index ?? ""), 10);
           if (!Number.isFinite(parsedIndex)) return null;
@@ -6047,10 +6167,6 @@ function reconcileStoryboardFrameForRendering(args: {
   };
 }
 
-function asStoryboardRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
-}
-
 /** Plan-time sanitizer keeps up to the V5 cap; render time trims to the actual model's limit. */
 function sanitizeStoryboardCharacterPrompts(
   value: unknown,
@@ -6074,11 +6190,11 @@ function resolveStoryboardCharacterPromptsForImage(args: {
   includeCharacterAppearance: boolean;
   limit: number;
 }): SceneIllustrationCharacterPrompt[] {
-  if (args.characters.length < 2 || args.limit <= 0) return [];
+  if (args.characters.length === 0 || args.limit <= 0) return [];
   const promptByName = new Map(args.prompts.map((entry) => [normalizeAvatarLookupName(entry.name), entry] as const));
   const selectedCharacters = args.characters.slice(0, args.limit);
 
-  return selectedCharacters.map((name, index) => {
+  return selectedCharacters.map((name) => {
     const existing = promptByName.get(normalizeAvatarLookupName(name));
     const identity = storyboardCharacterPromptIdentity(name);
     const appearance = args.includeCharacterAppearance
@@ -6089,7 +6205,8 @@ function resolveStoryboardCharacterPromptsForImage(args: {
       name,
       prompt: [basePrompt, appearance ? `appearance: ${appearance}` : ""].filter(Boolean).join(", "),
       negativePrompt: existing?.negativePrompt,
-      position: existing?.position ?? defaultCharacterPromptPosition(index, selectedCharacters.length),
+      // No position from the planner: NovelAI places the characters itself (#10018).
+      ...(existing?.position ? { position: existing.position } : {}),
     };
   });
 }
@@ -6179,13 +6296,13 @@ function sanitizeStoryboardPlan(
     narrationBeatMaxChars?: number;
   },
 ): PlannedStoryboard {
-  const root = asStoryboardRecord(raw);
+  const root = recordOrEmpty(raw);
   const rawKeyframes = Array.isArray(root.keyframes) ? root.keyframes : [];
   const fallback = fallbackStoryboardPlan(args);
   const keyframeCount = normalizeStoryboardKeyframeCount(args.keyframeCount);
   const frames = rawKeyframes
     .map((rawFrame, index): PlannedStoryboardKeyframe | null => {
-      const frame = asStoryboardRecord(rawFrame);
+      const frame = recordOrEmpty(rawFrame);
       const fallbackFrame = fallback.keyframes[index] ?? fallback.keyframes[0] ?? null;
       const narrationBeat = args.narrationBeatMaxChars
         ? compactStoryboardText(frame.narrationBeat, args.narrationBeatMaxChars)
@@ -6262,10 +6379,6 @@ function sanitizeStoryboardPlan(
   };
 }
 
-function storyboardSourceNarrationHash(sourceNarration: string): string {
-  return createHash("sha256").update(sourceNarration).digest("hex");
-}
-
 function storyboardTurnNumberForMessage(
   messages: Array<{ id: string; role: string }>,
   messageId: string,
@@ -6306,21 +6419,21 @@ function buildStoryboardGameContextBlock(args: {
   latestState: unknown;
   allowedCharacterNames?: string[];
 }): string {
-  const latest = asStoryboardRecord(args.latestState);
+  const latest = recordOrEmpty(args.latestState);
   const lines = [
-    `Mode: ${readTrimmedString(args.meta.gameActiveState) ?? "game"}`,
-    readTrimmedString(latest.location) ? `Location: ${readTrimmedString(latest.location)}` : "",
-    readTrimmedString(latest.weather) ? `Weather: ${readTrimmedString(latest.weather)}` : "",
-    readTrimmedString(latest.time) ? `Time: ${readTrimmedString(latest.time)}` : "",
-    readTrimmedString(args.setupConfig?.genre) ? `Genre: ${readTrimmedString(args.setupConfig?.genre)}` : "",
-    readTrimmedString(args.setupConfig?.setting) ? `Setting: ${readTrimmedString(args.setupConfig?.setting)}` : "",
-    readTrimmedString(args.meta.gameWorldOverview)
+    `Mode: ${trimmedStringOrNull(args.meta.gameActiveState) ?? "game"}`,
+    trimmedStringOrNull(latest.location) ? `Location: ${trimmedStringOrNull(latest.location)}` : "",
+    trimmedStringOrNull(latest.weather) ? `Weather: ${trimmedStringOrNull(latest.weather)}` : "",
+    trimmedStringOrNull(latest.time) ? `Time: ${trimmedStringOrNull(latest.time)}` : "",
+    trimmedStringOrNull(args.setupConfig?.genre) ? `Genre: ${trimmedStringOrNull(args.setupConfig?.genre)}` : "",
+    trimmedStringOrNull(args.setupConfig?.setting) ? `Setting: ${trimmedStringOrNull(args.setupConfig?.setting)}` : "",
+    trimmedStringOrNull(args.meta.gameWorldOverview)
       ? `World: ${compactStoryboardText(args.meta.gameWorldOverview, 1200)}`
       : "",
     resolveGameSetupArtStylePrompt(args.setupConfig)
       ? `Art style: ${compactStoryboardText(resolveGameSetupArtStylePrompt(args.setupConfig), 1000)}`
       : "",
-    readTrimmedString(args.meta.gameImagePromptInstructions)
+    trimmedStringOrNull(args.meta.gameImagePromptInstructions)
       ? `User image instructions: ${compactStoryboardText(args.meta.gameImagePromptInstructions, 1200)}`
       : "",
     args.allowedCharacterNames?.length
@@ -6335,7 +6448,7 @@ function buildStoryboardRoleplayContextBlock(args: {
   latestState: unknown;
   spatialBreadcrumb?: string | null;
 }): string {
-  const latest = asStoryboardRecord(args.latestState);
+  const latest = recordOrEmpty(args.latestState);
   const presentCharacters = parseStoredJson<Array<Record<string, unknown>>>(latest.presentCharacters) ?? [];
   const lines = [
     "Mode: Roleplay",
@@ -6365,7 +6478,7 @@ async function loadStoryboardIllustratorSystemPrompt(args: {
       : [],
   );
   const options = templates.filter((template) => kindIds.has(template.id));
-  const selectedId = readTrimmedString(
+  const selectedId = trimmedStringOrNull(
     args.generateVideos
       ? args.meta.gameStoryboardAnimationPromptTemplateId
       : args.meta.gameStoryboardIllustrationPromptTemplateId,
@@ -6404,6 +6517,8 @@ export async function buildStoryboardIllustratorMessages(args: {
   allowedCharacterNames?: string[];
   maxVisibleCharacters?: number;
   structuredCharacterPrompts?: boolean;
+  /** NovelAI caption limit for the image model (V5 22, V4/4.5 6); used with `structuredCharacterPrompts`. */
+  characterPromptLimit?: number;
   characterAppearanceContextBlock?: string | null;
 }): Promise<{ systemPrompt: string; messages: ChatMessage[] }> {
   const gameContextBlock = buildStoryboardGameContextBlock({
@@ -6430,15 +6545,9 @@ export async function buildStoryboardIllustratorMessages(args: {
     generateVideos: args.generateVideos,
     ctx: promptCtx,
   });
+  // The Illustrator's caption rules, solo captions included (#10018).
   const structuredCharacterPromptInstructions = args.structuredCharacterPrompts
-    ? [
-        "NovelAI native multi-character prompting is enabled for this request.",
-        'Extend every keyframe with "characterPrompts": [ { "name": string, "prompt": string, "negativePrompt": string, "position": { "x": number, "y": number } } ].',
-        "For scenes with two or more named visible characters, include exactly one characterPrompts entry for every name in keyframe.characters, using the exact same spelling.",
-        "Keep keyframe.imagePrompt as the base scene prompt: subject-count tags, shared interaction, camera, composition, environment, lighting, mood, and props. Put character-specific identity, appearance, clothing, expression, pose, and role in that character's prompt.",
-        ...NOVELAI_CHARACTER_PROMPT_RULES,
-        "For zero or one named visible character, return an empty characterPrompts array.",
-      ].join("\n")
+    ? buildStoryboardCharacterPromptInstruction(args.characterPromptLimit ?? NOVELAI_V4_MAX_CHARACTER_PROMPTS)
     : "";
   const appearanceContextBlock = args.characterAppearanceContextBlock?.trim() ?? "";
   const systemPrompt = [
@@ -6472,7 +6581,7 @@ export async function buildStoryboardIllustratorMessages(args: {
               : "",
             "Keep each keyframe.characters exactly in sync with named visible characters in imagePrompt.",
             args.structuredCharacterPrompts
-              ? "Also keep each keyframe.characterPrompts exactly in sync with keyframe.characters for multi-character scenes."
+              ? "Also keep each keyframe.characterPrompts exactly in sync with keyframe.characters, solo scenes included."
               : "",
           ].join("\n"),
         ].join("\n\n"),
@@ -6575,11 +6684,13 @@ export function parseRoomGameConfig(value: unknown): GameSetupConfig {
   if (!isOverworldGamesEnabled() && (asked.worldKit || asked.world || asked.gameStyle === "overworld")) {
     throw new Error("Overworld games are not available on this server yet.");
   }
-  const { worldSnapshot, ...config } = gameSetupConfigSchema.parse(value);
+  const { worldSnapshot, ...parsedConfig } = gameRouteSetupConfigSchema.parse(value);
+  // A room's new game plays MRPG too: never Legacy.
+  const config: typeof parsedConfig = { ...parsedConfig, marinaraClasses: true };
   if (config.gameExperienceId) throw new Error("Package Game Experiences are unavailable in shared rooms.");
   const styleIssue = gameStyleWorldIssue({ ...config, worldSnapshot });
   if (styleIssue) throw new Error(styleIssue);
-  // A world another generator made comes with its snapshot (W11), checked whole here as at creation.
+  // A world another generator made comes with its snapshot, checked whole here as at creation.
   if (worldSnapshot == null) return config;
   const read = readWorldSnapshot(worldSnapshot);
   if (!read.ok) throw new Error(`The world's snapshot does not read: ${read.issues[0]}`);
@@ -6603,16 +6714,17 @@ function assertRoomGameOperation(chat: { id: string; metadata: unknown; characte
 
 export interface GameRouteOptions {
   onRoomRuntimeReady?: (runtime: RoomGameRuntime) => void;
+  roomSessions?: Pick<MultiplayerService, "continueGameSession" | "gameChanged">;
 }
 
-export type CreateGameRequest = z.input<typeof createGameSchema>;
-export type SetupGameRequest = z.input<typeof setupSchema>;
+export type CreateGameRequest = z.input<typeof gameRouteCreateGameSchema>;
+export type SetupGameRequest = z.input<typeof gameRouteSetupSchema>;
 /** Why a sent edit layer does not fit a world, or nothing: it reads, and it fits. */
 function editIssues(game: Omit<GameWorld, "world" | "edits">, edits: unknown): string[] {
   const parsed = worldEditsSchema.safeParse(edits);
   if (!parsed.success) return [parsed.error.issues[0]?.message ?? "The edits do not read."];
   const issues = worldEditIssues(game, parsed.data);
-  // And its towns laid out by hand (worldgen W9h), against the towns the world with these edits makes.
+  // And its towns laid out by hand, against the towns the world with these edits makes.
   if (issues.length || (!parsed.data.towns?.length && !parsed.data.interiors?.length)) return issues;
   return worldTownEditIssues({ ...game, world: compileGameWorld(game) }, parsed.data);
 }
@@ -6631,18 +6743,18 @@ function gameStyleWorldIssue(config: {
 }): string | null {
   if (config.gameStyle === "overworld") {
     return config.world == null || (config.worldKit == null && config.worldSnapshot == null)
-      ? "An Overworld RPG game needs a setting kit and a world: choose Classic for a game without one."
+      ? "An Overworld game needs a setting kit and a world: choose VN for a game without one."
       : null;
   }
   if (config.gameStyle !== "classic") return null;
   return config.worldKit != null || config.world != null || config.worldSnapshot != null || config.story != null
-    ? "A Classic game has no setting kit or world: choose the Overworld RPG for one."
+    ? "A VN game has no setting kit or world: choose Overworld for one."
     : null;
 }
 
-/** A new world as sent with a game's setup, or added to an older game (worldgen W12), checked: made in its
- *  kit's words by this Engine's generator, or another generator's world with its snapshot (W11), its hand
- *  edits fitting it, and its story (W10) fitting the world. `worldKit` is the snapshot's when one is kept. */
+/** A new world as sent with a game's setup, or added to an older game, checked: made in its
+ *  kit's words by this Engine's generator, or another generator's world with its snapshot, its hand
+ *  edits fitting it, and its story fitting the world. `worldKit` is the snapshot's when one is kept. */
 function readNewGameWorld(input: {
   worldKit?: WorldKit;
   world?: GameWorldInputRead;
@@ -6660,7 +6772,7 @@ function readNewGameWorld(input: {
   const requestedWorld = input.world;
   let worldKit = input.worldKit;
   let gameWorld: GameWorldInputRead | null = null;
-  // A world another generator made comes with its snapshot (W11) and is played as it was made: its kit,
+  // A world another generator made comes with its snapshot and is played as it was made: its kit,
   // recipe and edits are the snapshot's.
   let snapshot: WorldSnapshot | null = null;
   if (requestedWorld && !worldGeneratorReads(requestedWorld.generatorVersion)) {
@@ -6693,7 +6805,7 @@ function readNewGameWorld(input: {
         code: "world_invalid",
       };
     }
-    // Hand edits (worldgen W9c) sent with a world are held to what a saved edit layer is.
+    // Hand edits sent with a world are held to what a saved edit layer is.
     const unfit = requestedWorld.edits
       ? editIssues(
           {
@@ -6710,7 +6822,7 @@ function readNewGameWorld(input: {
       return { ok: false, error: `The world's hand edits do not fit it: ${unfit[0]}`, code: "world_invalid" };
     gameWorld = { ...requestedWorld, brief: checked.brief };
   }
-  // A story script (worldgen W10) names the world's places and people, so it is checked against it.
+  // A story script names the world's places and people, so it is checked against it.
   let story: StoryScript | null = null;
   if (input.story != null) {
     const inputs = gameWorld && worldKit ? { kit: worldKit, ...gameWorld, edits: gameWorld.edits } : null;
@@ -6746,7 +6858,7 @@ function withWorldLock<T>(key: string, work: () => Promise<T>): Promise<T> {
   return run;
 }
 
-/** Why a world from an earlier generator cannot be edited or shared as a recipe (W11). */
+/** Why a world from an earlier generator cannot be edited or shared as a recipe. */
 const OLD_GENERATOR_REFUSAL =
   "This world was made by an earlier version of the world generator. It plays on as it was made, but it can no longer be edited.";
 
@@ -6769,6 +6881,7 @@ async function worldEarthFor(
 }
 
 export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions = {}) {
+  app.addHook("preHandler", guardSoloGameWrite);
   registerSequentialGameTasks(app, [
     "/setup",
     "/session/conclude",
@@ -6787,7 +6900,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     "/generate-assets",
     "/map/generate",
   ]);
-  // Startup-wide storyboard recovery is gone (#5592 Phase 2): the per-request
+  // Startup-wide storyboard recovery is gone (#5592): the per-request
   // sweeps below use storyboardRecoveryCutoff(), whose boot-time floor marks
   // every pre-boot in-progress row failed the first time its chat is read.
   const characterGallery = createCharacterGalleryStorage(app.db);
@@ -6800,8 +6913,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       chatCharacterIds,
     );
     const characters = createCharactersStorage(app.db);
-    return loadCharacterLibraryAvatarLookup(
-      async () => (await Promise.all(ids.map((id) => characters.getById(id)))).filter((row) => row != null),
+    return loadScopedCharacterAvatarLookup(
+      ids,
+      (scopedIds) => characters.getByIds(scopedIds),
       (error) => logger.warn(error, "[game] Failed to load active character portraits"),
     );
   };
@@ -6859,11 +6973,13 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     let personaRpgStats: SetupRpgContext["personaRpgStats"] = null;
     let personaName: string | null = null;
     if (chat.personaId || setupConfig.personaId) {
-      const persona = await characters.getPersona(chat.personaId || setupConfig.personaId!);
+      const persona = await characters
+        .getPersona(chat.personaId || setupConfig.personaId!, chat.id)
+        .then((row) => (row ? readPersonaFields(row) : null));
       if (persona) {
         personaName = persona.name;
         try {
-          const statsData = persona.personaStats ? JSON.parse(persona.personaStats) : null;
+          const statsData = persona.personaStats ?? null;
           if (statsData?.rpgStats?.enabled) {
             personaRpgStats = statsData.rpgStats;
           }
@@ -6886,7 +7002,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     meta: Record<string, unknown>,
     setupConfig: GameSetupConfig | null,
     /** The chat's own members, which may hold some the setup's party never named: one added from
-     *  the Characters panel before the world was created (laptop playtest 2026-10-24). */
+     *  the Characters panel before the world was created. */
     chatCharacterIds: readonly string[] = [],
   ): Promise<{ definition: RulesetDefinition; stored: Map<string, unknown>; names: Map<string, string> } | null> => {
     if (meta.gameRuleset == null) return null;
@@ -6922,10 +7038,14 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       }
     }
     const personaId = chatPersonaId || setupConfig?.personaId;
-    const persona = currentRoomGeneration() ? null : personaId ? await characters.getPersona(personaId) : null;
+    const persona = currentRoomGeneration()
+      ? null
+      : personaId
+        ? await characters.getPersona(personaId, chatId).then((row) => (row ? readPersonaFields(row) : null))
+        : null;
     if (persona) {
       try {
-        const stats = persona.personaStats ? JSON.parse(persona.personaStats) : null;
+        const stats = persona.personaStats ?? null;
         const sheet = stats?.rulesetSheets?.[rulesetId];
         // The persona is the player, so its sheet wins a name it shares with a party member.
         if (sheet) {
@@ -6946,6 +7066,8 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     meta: Record<string, unknown>;
     setupData: Record<string, unknown>;
     rpgContext: SetupRpgContext;
+    /** Runs right before the world is saved; a throw saves nothing. */
+    beforeSave?: () => void;
   }) => {
     const { chatId, meta, setupData, rpgContext } = args;
     const setupConfig = (meta.gameSetupConfig as GameSetupConfig | null) ?? null;
@@ -7046,7 +7168,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         const name = uniqueNpcName(rawName, `NPC ${i + 1}`);
         const description = typeof n.description === "string" ? n.description : "";
         return {
-          id: randomUUID(),
+          id: crypto.randomUUID(),
           name,
           emoji: typeof n.emoji === "string" && n.emoji ? n.emoji : "🧑",
           description,
@@ -7201,6 +7323,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     }
 
     const hydratedUpdates = await buildHydratedGameMeta(chatId, updates);
+    args.beforeSave?.();
     await createChatsStorage(app.db).updateMetadata(chatId, hydratedUpdates);
 
     return {
@@ -7210,10 +7333,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     };
   };
 
-  // ── POST /game/create ──
+  // POST /game/create
   const executeCreateGame = async (input: CreateGameRequest, reply: GenerationOutput) => {
     logger.info("[game/create] Received request");
-    const parsed = createGameSchema.safeParse(input);
+    const parsed = gameRouteCreateGameSchema.safeParse(input);
     if (!parsed.success) {
       const [issue] = validationDetails(parsed.error.issues);
       return rejectGenerationOutput(reply, 400, {
@@ -7313,15 +7436,15 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       }
       gameRuleset = { ...createRulesetRef(registered), options: requestedOptions };
     }
-    // A world (worldgen W1) is made in its kit's words, by this Engine's generator, or kept as another
-    // generator made it (W11); with its story (W10). The same checks as a world added to an older game.
+    // A world is made in its kit's words, by this Engine's generator, or kept as another
+    // generator made it; with its story. The same checks as a world added to an older game.
     const styleIssue = gameStyleWorldIssue(parsedCreateGameInput.setupConfig);
     if (styleIssue) return rejectGenerationOutput(reply, 400, { error: styleIssue, code: "world_invalid" });
     const newWorld = readNewGameWorld(parsedCreateGameInput.setupConfig);
     if (!newWorld.ok) return rejectGenerationOutput(reply, 400, { error: newWorld.error, code: newWorld.code });
     const { gameWorld, snapshot: sentSnapshot, story: gameStory } = newWorld;
     if (newWorld.worldKit) parsedCreateGameInput.setupConfig.worldKit = newWorld.worldKit;
-    // An Experience's map pack (worldgen W9e) locks the game to its kit, and to one of its worlds when
+    // An Experience's map pack locks the game to its kit, and to one of its worlds when
     // it ships any; a pack that does not read keeps the Experience from starting a game, with the reason.
     let mapPack: MapPack | null = null;
     // The Experience's own intro (1.372), kept with the game as it was when the game began, so its lock
@@ -7350,6 +7473,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const { worldSnapshot: _sentSnapshot, ...setupInput } = parsedCreateGameInput.setupConfig;
     const setupConfig: GameSetupConfig = {
       ...setupInput,
+      // Every new game plays MRPG: Legacy stays only in games made before, whatever a
+      // client or an imported setup sends. A ruleset game plays its ruleset's sheets regardless.
+      marinaraClasses: true,
       ...(gameRuleset ? { ruleset: gameRuleset } : {}),
       // The setup's own copy carries the world as read, never the brief as sent, nor its snapshot.
       world: gameWorld ?? undefined,
@@ -7379,10 +7505,18 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       gameSystemPrompt,
       gameSpecialInstructions,
     };
+    // Only a card from Personas plays a Game (#10015): the picker offers only those, so a card from Characters
+    // here is a stale or hand-made setup. A missing card is no player, as before.
+    if (setupConfig.personaId) {
+      const playerCard = await createCharactersStorage(app.db).getById(setupConfig.personaId);
+      if (playerCard && playerCard.library !== "persona") {
+        return rejectGenerationOutput(reply, 400, { error: "Only a card from Personas can be the Game player." });
+      }
+    }
     const chats = createChatsStorage(app.db);
     const connectionStorage = createConnectionsStorage(app.db);
 
-    const gameId = randomUUID();
+    const gameId = crypto.randomUUID();
 
     // Reuse an existing chat if one was already created (e.g. from sidebar)
     let sessionChat: Awaited<ReturnType<typeof chats.getById>>;
@@ -7447,7 +7581,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       snapshotConnection(setupConfig.videoConnectionId),
       snapshotConnection(setupConfig.audioConnectionId),
     ]);
-    // The world is made once, here, and kept as the chat's snapshot (W11) before any reader can see it.
+    // The world is made once, here, and kept as the chat's snapshot before any reader can see it.
     if (sentSnapshot) await createGameWorldSnapshotsStorage(app.db).put(sessionChat.id, sentSnapshot);
     else if (gameWorld && setupConfig.worldKit) {
       await saveGameWorldSnapshot(app.db, sessionChat.id, { gameWorld, gameWorldKit: setupConfig.worldKit });
@@ -7593,8 +7727,8 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   };
   app.post("/create", (req, reply) => executeCreateGame(req.body as CreateGameRequest, reply));
 
-  // ── POST /game/setup ──
-  // One world created at a time for a game (laptop playtest 2026-10-24): its setup open in two browser
+  // POST /game/setup
+  // One world created at a time for a game: its setup open in two browser
   // tabs could press Create world in both, and the second is refused while the first runs.
   const setupsRunning = new Set<string>();
   const executeSetupGame = async (input: SetupGameRequest, reply: GenerationOutput, signal?: AbortSignal) => {
@@ -7605,16 +7739,62 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         error: "This game's world is already being created, perhaps in another tab. Wait for it to finish.",
         code: "setup_running",
       });
+    // Stop (#10939) is the chat's generation Stop, POST /api/generate/abort: a closed request no longer stops the
+    // model call, so a proxy that closes it cannot either. The setup is the chat's generation until it saves its world.
+    const { activeGenerations } = app as unknown as { activeGenerations?: Map<string, ActiveAgentRun> };
+    // Another generation holds the chat's Stop: a setup started beside it could not be stopped, and Stop would end
+    // the other one.
+    if (activeGenerations?.has(chatId))
+      return rejectGenerationOutput(reply, 409, {
+        error: "This game is already generating something. Wait for it to finish or stop it, then create the world.",
+        code: "chat_busy",
+      });
     setupsRunning.add(chatId);
+    const stop = new AbortController();
+    const run: ActiveAgentRun = {
+      abortController: stop,
+      backendUrl: null,
+      messageId: null,
+      swipeIndex: null,
+      stopId: input.stopId,
+    };
+    activeGenerations?.set(chatId, run);
+    const setupSignal = signal ? AbortSignal.any([signal, stop.signal]) : stop.signal;
+    // Right before the world is saved: a Stop until then stops it, and one after finds nothing to stop, so it is not
+    // reported as stopping a world that is saved anyway.
+    const beforeSave = () => {
+      setupSignal.throwIfAborted();
+      if (activeGenerations?.get(chatId) === run) activeGenerations.delete(chatId);
+    };
     try {
-      return await runSetupGame(input, reply, signal);
+      return await runSetupGame(input, reply, setupSignal, beforeSave);
+    } catch (error) {
+      if (!stop.signal.aborted) throw error;
+      logger.info("[game/setup] Stopped for %s", chatId);
+      return rejectGenerationOutput(reply, 499, { error: "World setup stopped." });
     } finally {
       setupsRunning.delete(chatId);
+      if (activeGenerations?.get(chatId) === run) activeGenerations.delete(chatId);
     }
   };
-  const runSetupGame = async (input: SetupGameRequest, reply: GenerationOutput, signal?: AbortSignal) => {
+  /** World setup's answer as a value for sendGameRouteResult (#10939): what it sends its output, a refusal included. */
+  const setupGameResult = async (input: SetupGameRequest): Promise<unknown> => {
+    const answer: { sent?: { statusCode: number; body?: unknown } } = {};
+    const output = createGenerationEventSink({ onEvent: () => {}, onFinish: (sent) => (answer.sent = sent) });
+    await executeSetupGame(input, output);
+    if (!answer.sent) throw new Error("World setup ended without an answer");
+    const { statusCode, body } = answer.sent;
+    return statusCode < 400 ? body : new GameRouteRefusal(statusCode, isJsonRecord(body) ? body : {});
+  };
+  const runSetupGame = async (
+    input: SetupGameRequest,
+    reply: GenerationOutput,
+    signal?: AbortSignal,
+    beforeSave?: () => void,
+  ) => {
     logger.info("[game/setup] Received request");
-    const { chatId, connectionId, preferences, streaming, debugMode, promptPresetId } = setupSchema.parse(input);
+    const { chatId, connectionId, preferences, streaming, debugMode, promptPresetId } =
+      gameRouteSetupSchema.parse(input);
     const requestDebug = debugMode === true;
     const debugLogsEnabled = requestDebug || logger.isLevelEnabled("debug");
     const debugLog = (message: string, ...args: any[]) => {
@@ -7648,8 +7828,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
 
     const { conn, baseUrl, defaultGenerationParameters } = await resolveConnection(connections, connectionId, chat);
     // The connection the setup was run on becomes the game's own, so the start screen and every turn
-    // after it use the one the player picked, not one the chat held before (laptop playtest
-    // 2026-10-24: the start screen offered the old connection). "random" stays a per-request pick.
+    // after it use the one the player picked, not one the chat held before (the start screen offered the old connection). "random" stays a per-request pick.
     if (connectionId && connectionId !== "random" && conn?.id === connectionId && connectionId !== chat.connectionId) {
       await app.db.update(chatsTable).set({ connectionId, updatedAt: now() }).where(eq(chatsTable.id, chatId));
     }
@@ -7677,21 +7856,18 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const setupPersona = currentRoomGeneration()
       ? roomHostIdentity()
       : setupPersonaId
-        ? await characters.getPersona(setupPersonaId, chatId)
+        ? await characters.getPersona(setupPersonaId, chatId).then((row) => (row ? readPersonaFields(row) : null))
         : null;
 
     // Load persona info so the GM can tailor the experience
     let personaCard: string | null = null;
     const setupPersonaFields = {
-      example: setupPersona
-        ? "mes_example" in setupPersona
-          ? setupPersona.mes_example
-          : (setupPersona.mesExample ?? "")
-        : "",
+      example: setupPersona?.mesExample ?? "",
       description: setupPersona?.description ?? "",
       personality: setupPersona?.personality ?? "",
       backstory: setupPersona?.backstory ?? "",
       appearance: setupPersona?.appearance ?? "",
+      publicFace: setupPersona?.publicFace ?? "",
       scenario: setupPersona?.scenario ?? "",
     };
     const setupLorebookRequested =
@@ -7837,13 +8013,30 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         ? meta.gameSpecialInstructions
         : setupConfig.gameSpecialInstructions;
 
+    // How the game opens (1.339), read as the first narration reads it: the Experience's locked intro,
+    // else what the setup chose, else the Experience's or its story's own. Without it the story arc could
+    // start somewhere the first scene then contradicts (#9084).
+    const setupWorld = await loadGameWorld(app.db, chatId, meta);
+    const setupIntro = gameIntroFor(
+      readGameIntro(meta.gameExperienceIntro) ??
+        (setupWorld ? gameStoryFromMetadata(meta, setupWorld)?.intro : undefined),
+      readGameIntroChoice(meta.gameIntro),
+    );
+
     const messages: ChatMessage[] = [
       {
         role: "system",
         content: buildSetupPrompt({
           rating: setupConfig.rating ?? "sfw",
+          ratingGuidelines: setupConfig.ratingGuidelines ?? null,
+          storyStyle: resolveGameStoryStyle(setupConfig),
+          violence: resolveGameViolenceLevel(setupConfig),
+          contentBoundaries: resolveGameContentBoundaries(setupConfig),
           personaCard: personaCard || null,
           playerName: personaName,
+          guestPlayerNames: currentRoomGeneration()
+            ?.participants.filter((p) => !p.isHost)
+            .map((p) => p.persona.name),
           partyCards: partyCards.length > 0 ? partyCards : undefined,
           partyNames,
           gmCharacterCard: gmCharacterCard || null,
@@ -7852,10 +8045,11 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           lorebookContext: setupLorebookContext,
           rulesetWorldGuidance,
           worldKit: gameWorldKitFromMetadata(meta),
-          world: await loadGameWorld(app.db, chatId, meta),
+          world: setupWorld,
           language: setupConfig.language,
           gameSystemPrompt: setupGameSystemPrompt,
           gameSpecialInstructions: setupGameSpecialInstructions,
+          intro: setupIntro,
         }),
       },
       {
@@ -7887,17 +8081,14 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       debugLog("[game/setup] === END PROMPT ===");
     }
 
-    const setupMaxTokens = clampGameMaxOutputTokens({
+    const setupMaxTokens = clampGenerationMaxOutputTokens({
       provider: conn.provider,
       model: conn.model,
       maxTokens: GAME_SETUP_DEFAULT_OUTPUT_TOKENS,
       maxTokensOverride: conn.maxTokensOverride,
     });
-    const setupAbort = createResponseAbortTracker(
-      "kind" in reply ? null : reply,
-      getChatGenerationTimeoutMs(),
-      "Game setup",
-    );
+    // Only the time limit and Stop (`signal`) stop it: a client that goes away (#10939) still gets its world saved.
+    const setupAbort = createResponseAbortTracker(null, getChatGenerationTimeoutMs(), "Game setup");
     const setupOverrides: Partial<ChatOptions> = {
       maxTokens: setupMaxTokens,
       stream: streaming,
@@ -7941,6 +8132,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
             attempt === 1 ? "Game setup" : "Game setup retry",
           );
         } catch (error) {
+          signal?.throwIfAborted();
           const failure = formatInitialGameGmConnectionError(error);
           logger.warn(error, "[game/setup] GM connection failed");
           rejectGenerationOutput(reply, failure.statusCode, { error: failure.message });
@@ -7953,7 +8145,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         );
         responseText = setupExtraction.content;
         // A reply with no text is not JSON to repair: say so, rather than retrying the same wait or opening a repair
-        // dialog over nothing (playtest 2026-10-26: a world setup at maximum reasoning came back empty after 33 min).
+        // dialog over nothing (a world setup at maximum reasoning came back empty after 33 min).
         if (!responseText.trim()) {
           signal?.throwIfAborted();
           logger.warn("[game/setup] The model returned no text (finish reason: %s)", setupFinishReason ?? "unknown");
@@ -8055,19 +8247,24 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         meta: latestMeta,
         setupData,
         rpgContext: { partyRpgStats, personaRpgStats, personaName },
+        beforeSave,
       });
     } catch (err) {
+      signal?.throwIfAborted();
       logger.error(err, "[game/setup] Failed to apply setup payload");
       sendGameSetupApplyError(reply, responseText, chatId);
       return;
     }
     rejectGenerationOutput(reply, 200, setupResult);
   };
-  app.post("/setup", (req, reply) => executeSetupGame(req.body as SetupGameRequest, reply));
+  app.post("/setup", (req, reply) => {
+    const input = gameRouteSetupSchema.parse(req.body);
+    return sendGameRouteResult(req, reply, "game/setup", input.chatId, setupGameResult(input));
+  });
 
-  // ── POST /game/setup/apply-json ──
+  // POST /game/setup/apply-json
   app.post("/setup/apply-json", async (req, reply) => {
-    const { chatId, rawJson } = jsonRepairApplySchema.parse(req.body);
+    const { chatId, rawJson } = gameRouteJsonRepairApplySchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(chatId);
     if (!chat) throw new Error("Chat not found");
@@ -8131,13 +8328,13 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     reply.send(setupResult);
   });
 
-  // ── POST /game/start ── (transitions game from "ready" to "active")
+  // POST /game/start (transitions game from "ready" to "active")
   // The client then requests an invisible startup generation guide through the
   // regular generate pipeline, which builds the full GM system prompt, streams
   // the response, and triggers scene analysis on the client side.
   const executeStartGame = async (input: { chatId: string }) => {
     logger.info("[game/start] Transitioning to active");
-    const { chatId } = gameStartSchema.parse(input);
+    const { chatId } = gameRouteGameStartSchema.parse(input);
     const chats = createChatsStorage(app.db);
 
     const chat = await chats.getById(chatId);
@@ -8215,7 +8412,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
 
     return { status: "active", alreadyStarted: false };
   };
-  app.post("/start", (req) => executeStartGame(gameStartSchema.parse(req.body)));
+  app.post("/start", (req) => executeStartGame(gameRouteGameStartSchema.parse(req.body)));
   options.onRoomRuntimeReady?.(
     createRoomGameRuntime(app.db, {
       create: executeCreateGame,
@@ -8230,6 +8427,31 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   >();
   const pendingSessionConclusions = new Map<string, Promise<unknown>>();
 
+  // Check again under the write queue: a move may have arrived while the GM was summarizing.
+  const assertRoundFinished = (metadata: Record<string, unknown>, source = metadata, repairRoundId?: string | null) => {
+    const room = hostsLiveRoom(metadata) ? (metadata.multiplayer as MultiplayerStoredRoom) : undefined;
+    if (repairRoundId !== undefined && repairRoundId !== (room?.round?.id ?? null))
+      throw Object.assign(new Error("The shared round changed. Generate a new session summary."), { statusCode: 409 });
+    if (!hostsLiveRoom(source)) return;
+    const previous = source.multiplayer as MultiplayerStoredRoom;
+    if (
+      !room ||
+      metadata.gameActiveState === "combat" ||
+      room.generation !== "idle" ||
+      room.round?.phase !== "collecting" ||
+      room.round.id !== previous.round?.id ||
+      Object.keys(room.round.submissions).length > 0 ||
+      metadata.multiplayerGamePending
+    )
+      throw Object.assign(new Error("Finish the shared round before ending this session."), { statusCode: 409 });
+    if (
+      metadata !== source &&
+      JSON.stringify(metadata.gameCharacterCards) !== JSON.stringify(source.gameCharacterCards)
+    )
+      throw Object.assign(new Error("A character sheet changed. Try ending the session again."), { statusCode: 409 });
+    return room;
+  };
+
   const findSessionSummaryForNumber = (summaries: SessionSummary[], sessionNumber: number): SessionSummary | null =>
     summaries.find((summary) => summary.sessionNumber === sessionNumber) ?? null;
 
@@ -8240,7 +8462,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return findSessionSummaryForNumber(summaries, sessionNumber) ?? summaries.at(-1) ?? null;
   };
 
-  const isGameSessionBranch = (meta: Record<string, unknown>): boolean => readTrimmedString(meta.branchName) !== null;
+  const isGameSessionBranch = (meta: Record<string, unknown>): boolean => trimmedStringOrNull(meta.branchName) !== null;
 
   const gameSessionNumberFromMeta = (meta: Record<string, unknown>): number =>
     typeof meta.gameSessionNumber === "number" && Number.isFinite(meta.gameSessionNumber) ? meta.gameSessionNumber : 0;
@@ -8260,13 +8482,45 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     sourceChatId?: string,
   ): NonNullable<StoredChatRecord> | null => {
     const gameSessions = sessions.filter((c) => (c.mode as string) === "game");
-    const sourceSession = sourceChatId ? gameSessions.find((session) => session.id === sourceChatId) : null;
+    let sourceSession = sourceChatId ? gameSessions.find((session) => session.id === sourceChatId) : null;
     if (sourceChatId && !sourceSession) {
       throw new Error("Requested source session was not found in this game");
     }
+    // Follow this party on a retry, even if a separate solo session has a higher session number.
+    const sourceMeta = sourceSession ? parseMeta(sourceSession.metadata) : {};
+    const sourceRoom = sourceMeta.multiplayer as MultiplayerStoredRoom | undefined;
+    let soloOrigin = sourceMeta.gameSoloOriginChatId;
+    if (sourceSession && sourceRoom?.role === "host") {
+      if (sourceRoom.status !== "ended") return sourceSession;
+      // Stopping the room ends every binding, but a retry still belongs to the newest session in that party.
+      const party = gameSessions.filter((session) => {
+        const meta = parseMeta(session.metadata);
+        const room = meta.multiplayer as MultiplayerStoredRoom | undefined;
+        return (
+          room?.role === "host" &&
+          room.roomId === sourceRoom.roomId &&
+          room.epoch === sourceRoom.epoch &&
+          !isGameSessionBranch(meta)
+        );
+      });
+      sourceSession = party.sort(compareGameSessions).at(-1) ?? sourceSession;
+      const latest = parseMeta(sourceSession.metadata);
+      if (hostsLiveRoom(latest)) return sourceSession;
+      assertSoloGameSettled(latest);
+      soloOrigin = sourceSession.id;
+    } else if (sourceSession && (sourceRoom || sourceMeta.multiplayerSetup)) {
+      return sourceSession;
+    }
 
-    const canonicalSessions = gameSessions.filter((session) => !isGameSessionBranch(parseMeta(session.metadata)));
-    const orderedSessions = (canonicalSessions.length > 0 ? canonicalSessions : gameSessions).sort(compareGameSessions);
+    // A settled host may continue alone. Keep its retries separate from unrelated solo chats in this group.
+    const candidates = sourceSession
+      ? gameSessions.filter((session) => {
+          const meta = parseMeta(session.metadata);
+          return !meta.multiplayer && !meta.multiplayerSetup && meta.gameSoloOriginChatId === soloOrigin;
+        })
+      : gameSessions;
+    const canonicalSessions = candidates.filter((session) => !isGameSessionBranch(parseMeta(session.metadata)));
+    const orderedSessions = (canonicalSessions.length > 0 ? canonicalSessions : candidates).sort(compareGameSessions);
     let selected = orderedSessions.at(-1) ?? sourceSession ?? null;
 
     if (sourceSession) {
@@ -8280,20 +8534,20 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return selected;
   };
 
-  // ── POST /game/session/start ──
+  // POST /game/session/start
   registerSequentialGameTasks(app, ["/session/start"], async (request) => {
-    const { gameId, sourceChatId } = startSessionSchema.parse(request.body);
+    const { gameId, sourceChatId } = gameRouteStartSessionSchema.parse(request.body);
     const sessions = await createChatsStorage(app.db).listByGroup(gameId);
     return selectSessionForNextStart(sessions, sourceChatId)?.id ?? null;
   });
   app.post("/session/start", async (req, reply) => {
-    const { gameId, sourceChatId, connectionId } = startSessionSchema.parse(req.body);
-    const existingStart = pendingSessionStarts.get(gameId);
-    if (existingStart) {
-      return existingStart;
-    }
+    const { gameId, sourceChatId, connectionId } = gameRouteStartSessionSchema.parse(req.body);
+    // A party and a solo chat can share a campaign. Only retries from the same source share a result.
+    const startKey = JSON.stringify([gameId, sourceChatId]);
+    const existingStart = pendingSessionStarts.get(startKey);
+    if (existingStart) return sendGameRouteResult(req, reply, "game/session/start", gameId, existingStart);
 
-    // A world being given to the game's latest session (W12) is given before this session starts from it.
+    // A world being given to the game's latest session is given before this session starts from it.
     const startSessionRequest = withWorldLock(`game:${gameId}`, async () => {
       const chats = createChatsStorage(app.db);
       const connections = createConnectionsStorage(app.db);
@@ -8303,6 +8557,19 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       if (!latestSession) throw new Error("No previous session found for this game");
 
       const prevMeta = parseMeta(latestSession.metadata);
+      assertSoloGameSettled(prevMeta);
+      const shared = hostsLiveRoom(prevMeta);
+      const previousRoom = prevMeta.multiplayer as MultiplayerStoredRoom | undefined;
+      const formerHost = previousRoom?.role === "host" && previousRoom.status === "ended";
+      if (
+        (shared && !options.roomSessions) ||
+        (!shared && !formerHost && (previousRoom || prevMeta.multiplayerSetup))
+      ) {
+        throw Object.assign(new Error("Start the next session from the live Game room."), { statusCode: 409 });
+      }
+      // The previous session's summary entries live in their own table (#10629); some carry over below.
+      const previousSummaryEntries = await chats.getSummaryEntries(latestSession.id, latestSession.metadata);
+      if (previousSummaryEntries.length) prevMeta.summaryEntries = previousSummaryEntries;
       const baseSessionName = latestSession.name.replace(/ — Session \d+$/, "");
       const latestStatus = (prevMeta.gameSessionStatus as string) || "active";
       const prevSetupConfig = (prevMeta.gameSetupConfig as GameSetupConfig | null) ?? null;
@@ -8316,36 +8583,43 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       const currentSessionNumber = latestStatus === "concluded" ? Math.max(summaries.length, 1) : summaries.length + 1;
       const expectedLatestSessionName = `${baseSessionName} — Session ${currentSessionNumber}`;
 
+      // Never replace a live coordinator's roster, receipts or claims with an earlier metadata snapshot.
+      if (!shared && !formerHost) {
+        if (
+          currentSessionNumber !== ((prevMeta.gameSessionNumber as number) || 0) ||
+          summaries.length !== (((prevMeta.gamePreviousSessionSummaries as SessionSummary[]) || []).length ?? 0)
+        ) {
+          await chats.updateMetadata(latestSession.id, {
+            ...prevMeta,
+            gameSessionNumber: currentSessionNumber,
+            gamePreviousSessionSummaries: summaries,
+            ...(carriedSetupConfig ? { gameSetupConfig: carriedSetupConfig } : {}),
+            gamePartyCharacterIds: carriedPartyIds,
+          });
+        } else if (carriedSetupConfig) {
+          await chats.updateMetadata(latestSession.id, {
+            ...prevMeta,
+            gameSetupConfig: carriedSetupConfig,
+            gamePartyCharacterIds: carriedPartyIds,
+          });
+        }
+
+        if (latestSession.name !== expectedLatestSessionName) {
+          await chats.update(latestSession.id, { name: expectedLatestSessionName });
+        }
+
+        if (
+          JSON.stringify(parseChatCharacterIds(latestSession.characterIds)) !== JSON.stringify(carriedChatCharacterIds)
+        ) {
+          await chats.update(latestSession.id, { characterIds: carriedChatCharacterIds });
+        }
+      }
+
       if (
-        currentSessionNumber !== ((prevMeta.gameSessionNumber as number) || 0) ||
-        summaries.length !== (((prevMeta.gamePreviousSessionSummaries as SessionSummary[]) || []).length ?? 0)
+        latestStatus === "ready" ||
+        latestStatus === "active" ||
+        (previousRoom?.role === "host" && sourceChatId && latestSession.id !== sourceChatId)
       ) {
-        await chats.updateMetadata(latestSession.id, {
-          ...prevMeta,
-          gameSessionNumber: currentSessionNumber,
-          gamePreviousSessionSummaries: summaries,
-          ...(carriedSetupConfig ? { gameSetupConfig: carriedSetupConfig } : {}),
-          gamePartyCharacterIds: carriedPartyIds,
-        });
-      } else if (carriedSetupConfig) {
-        await chats.updateMetadata(latestSession.id, {
-          ...prevMeta,
-          gameSetupConfig: carriedSetupConfig,
-          gamePartyCharacterIds: carriedPartyIds,
-        });
-      }
-
-      if (latestSession.name !== expectedLatestSessionName) {
-        await chats.update(latestSession.id, { name: expectedLatestSessionName });
-      }
-
-      if (
-        JSON.stringify(parseChatCharacterIds(latestSession.characterIds)) !== JSON.stringify(carriedChatCharacterIds)
-      ) {
-        await chats.update(latestSession.id, { characterIds: carriedChatCharacterIds });
-      }
-
-      if (latestStatus === "ready" || latestStatus === "active") {
         const existingChat = await chats.getById(latestSession.id);
         if (!existingChat) throw new Error("Existing session not found");
         return { sessionChat: existingChat, sessionNumber: currentSessionNumber, recap: "" };
@@ -8370,36 +8644,8 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         }
       }
 
-      const newChat = await chats.create({
-        name: `${baseSessionName} — Session ${sessionNumber}`,
-        mode: "game",
-        characterIds: carriedChatCharacterIds,
-        groupId: gameId,
-        personaId: latestSession.personaId,
-        promptPresetId: latestSession.promptPresetId,
-        connectionId: connectionId || latestSession.connectionId,
-      });
-      if (!newChat) throw new Error("Failed to create new session chat");
-
-      const stateStore = createGameStateStorage(app.db);
-      const previousState = await stateStore.getLatest(latestSession.id);
-      const previousPresentCharacters = parseJsonField<any[]>(previousState?.presentCharacters, []);
-      const previousWorldCustomFields = normalizeWorldCustomFields(
-        parseJsonField<unknown[]>(previousState?.worldCustomFields, []),
-      );
-      const previousRecentEvents = parseJsonField<string[]>(previousState?.recentEvents, []);
-      const previousPlayerStats = parseJsonField<Record<string, unknown> | null>(previousState?.playerStats, null);
-      const previousPersonaStats = parseJsonField<any[] | null>(previousState?.personaStats, null);
-      const previousHiddenTrackerFields = parseTrackerHiddenFields(previousState?.hiddenTrackerFields);
       // The ruleset's items, so what comes back from the detailed inventory is stacked as its item allows.
       const carryRules = await loadGameInventoryItemBook(app.db, { metadata: prevMeta }, "game-master");
-      // What the party carried comes back whatever the ruleset lets the Game Master add: a plain item
-      // held before `native` was switched off is still held.
-      const carriedInventory = carryGameInventory(
-        prevMeta.gameInventory,
-        previousPlayerStats?.inventory,
-        carryRules && { ...carryRules, plain: "allow" },
-      );
       const {
         gameLastIllustrationTurn: _previousIllustrationTurn,
         gameLastIllustrationSessionNumber: _previousIllustrationSessionNumber,
@@ -8419,17 +8665,24 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         // The tellings of one of the previous session's turns: the stacks carry over, the record
         // of how that turn was told does not.
         gameInventoryTurn: _previousInventoryTurn,
+        multiplayer: _previousRoom,
+        multiplayerSetup: _previousRoomSetup,
+        multiplayerSetupComplete: _previousRoomReady,
+        multiplayerGameSetup: _previousGameSetup,
+        multiplayerCharacterMemories: _previousMemories,
+        multiplayerGameAppliedMessages: _previousApplied,
+        multiplayerGameTurn: _previousTurn,
+        multiplayerGamePending: _previousPending,
         ...previousSessionMeta
       } = prevMeta;
       // Advanced Memory's settings carry over; its progress and its own recaps of the previous
       // session's messages do not, so the new session builds its memory from its own story.
       const carryMeta = withoutSessionAdvancedMemory(previousSessionMeta);
 
-      const newMeta = parseMeta(newChat.metadata);
-      const updatedNewMeta = {
-        ...newMeta,
+      const sessionMeta = {
         ...carryMeta,
         gameId,
+        ...(formerHost ? { gameSoloOriginChatId: latestSession.id } : {}),
         gameSessionNumber: sessionNumber,
         gameSessionStatus: "ready",
         gameCurrentSessionStartedAt: new Date().toISOString(),
@@ -8451,38 +8704,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         ...(carriedSetupConfig ? { gameSetupConfig: carriedSetupConfig } : {}),
         gamePartyCharacterIds: carriedPartyIds,
         enableAgents: carriedSetupConfig?.enableAgents ?? prevMeta.enableAgents === true,
-        ...(carriedInventory.length > 0 ? { gameInventory: carriedInventory } : {}),
-        // The items the Game Master invented come along while anyone still holds them: one nothing
-        // holds is never read again. Without the ruleset to read them they are kept as saved, by the
-        // same rule.
-        ...(carryRules || prevMeta.gameInventedItems !== undefined
-          ? {
-              gameInventedItems: (carryRules
-                ? carryRules.inventedItems()
-                : Array.isArray(prevMeta.gameInventedItems)
-                  ? (prevMeta.gameInventedItems as unknown[])
-                  : []
-              ).filter((made) => {
-                const id = made && typeof made === "object" ? (made as { id?: unknown }).id : undefined;
-                return (
-                  typeof id === "string" && carriedInventory.some((stack) => stack.item === rulesetInventedItemRef(id))
-                );
-              }),
-            }
-          : {}),
       };
-      // The new session plays in the same world: its snapshot comes with it (W11), and the living world as
-      // the sessions so far left it, which the new one folds on from.
-      const worldSnapshots = createGameWorldSnapshotsStorage(app.db);
-      if (await worldSnapshots.copy(latestSession.id, newChat.id)) {
-        const sessionWorld = await loadGameWorld(app.db, latestSession.id, prevMeta);
-        if (sessionWorld) {
-          const sessionLedger = (await gameRepliesBefore(app.db, latestSession.id)).ledger;
-          await worldSnapshots.setFold(newChat.id, worldFold(sessionWorld, sessionLedger));
-        }
-      }
-      await chats.updateMetadata(newChat.id, updatedNewMeta);
-
+      // Do not hold the room, combat or storage queues during the provider call.
+      const fallbackRecap = `Session ${sessionNumber} begins. The adventure continues...`;
       let recapMessageId = "";
       let recapText = "";
       let recapThinking = "";
@@ -8491,7 +8715,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           const { conn, baseUrl, defaultGenerationParameters } = await resolveConnection(
             connections,
             connectionId,
-            newChat,
+            connectionId || latestSession.connectionId,
           );
           const provider = await createGameMainProvider(connections, conn, baseUrl);
 
@@ -8507,9 +8731,11 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
               conn.model,
               {
                 temperature: 0.7,
-                signal: createResponseAbortSignal(reply, getChatGenerationTimeoutMs(), "Game session recap"),
+                // Only the time limit stops it: a client that goes away (#10917) still gets its recap saved.
+                signal: createResponseAbortTracker(null, getChatGenerationTimeoutMs(), "Game session recap", "chat")
+                  .signal,
               },
-              resolveStoredGameGenerationParameters(updatedNewMeta, defaultGenerationParameters),
+              resolveStoredGameGenerationParameters(sessionMeta, defaultGenerationParameters),
               conn.provider,
             ),
             "Game session recap",
@@ -8521,9 +8747,97 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
             logger.debug("[game/session/start] Recap thinking (%d chars):\n%s", recapThinking.length, recapThinking);
           }
         } catch {
-          recapText = `Session ${sessionNumber} begins. The adventure continues...`;
+          recapText = fallbackRecap;
           recapThinking = "";
         }
+      }
+      if (shared && !recapText.trim()) recapText = fallbackRecap;
+
+      const persistSession = async (db: DB, lobby?: MultiplayerStoredRoom) => {
+        const chats = createChatsStorage(db);
+        // Tracker edits made during the recap update the snapshot without touching chat metadata.
+        const stateStore = createGameStateStorage(db);
+        const previousState = await stateStore.getLatest(latestSession.id);
+        const previousPresentCharacters = parseJsonField<any[]>(previousState?.presentCharacters, []);
+        const previousWorldCustomFields = normalizeWorldCustomFields(
+          parseJsonField<unknown[]>(previousState?.worldCustomFields, []),
+        );
+        const previousRecentEvents = parseJsonField<string[]>(previousState?.recentEvents, []);
+        const previousPlayerStats = parseJsonField<Record<string, unknown> | null>(previousState?.playerStats, null);
+        const previousPersonaStats = parseJsonField<any[] | null>(previousState?.personaStats, null);
+        const previousPersonaPools = parseJsonField<any[] | null>(previousState?.personaPools, null);
+        const previousHiddenTrackerFields = parseTrackerHiddenFields(previousState?.hiddenTrackerFields);
+        // What the party carried comes back whatever the ruleset lets the Game Master add: a plain item
+        // held before `native` was switched off is still held.
+        const carriedInventory = carryGameInventory(
+          prevMeta.gameInventory,
+          previousPlayerStats?.inventory,
+          carryRules && { ...carryRules, plain: "allow" },
+        );
+        const newChat = await chats.create({
+          name: `${baseSessionName} — Session ${sessionNumber}`,
+          mode: "game",
+          characterIds: carriedChatCharacterIds,
+          groupId: gameId,
+          personaId: latestSession.personaId,
+          promptPresetId: latestSession.promptPresetId,
+          connectionId: connectionId || latestSession.connectionId,
+        });
+        if (!newChat) throw new Error("Failed to create new session chat");
+
+        const updatedNewMeta = {
+          ...parseMeta(newChat.metadata),
+          ...sessionMeta,
+          ...(carriedInventory.length > 0 ? { gameInventory: carriedInventory } : {}),
+          // The items the Game Master invented come along while anyone still holds them: one nothing
+          // holds is never read again. Without the ruleset to read them they are kept as saved, by the
+          // same rule.
+          ...(carryRules || prevMeta.gameInventedItems !== undefined
+            ? {
+                gameInventedItems: (carryRules
+                  ? carryRules.inventedItems()
+                  : Array.isArray(prevMeta.gameInventedItems)
+                    ? (prevMeta.gameInventedItems as unknown[])
+                    : []
+                ).filter((made) => {
+                  const id = made && typeof made === "object" ? (made as { id?: unknown }).id : undefined;
+                  return (
+                    typeof id === "string" &&
+                    carriedInventory.some((stack) => stack.item === rulesetInventedItemRef(id))
+                  );
+                }),
+              }
+            : {}),
+          ...(lobby
+            ? {
+                multiplayer: lobby,
+                multiplayerSetup: true,
+                multiplayerSetupComplete: true,
+                multiplayerGameSetup: prevMeta.multiplayerGameSetup ?? { preferences: "" },
+                multiplayerCharacterMemories: prevMeta.multiplayerCharacterMemories,
+              }
+            : {}),
+        };
+        // The new session plays in the same world: its snapshot comes with it, and the living world as
+        // the sessions so far left it, which the new one folds on from.
+        const worldSnapshots = createGameWorldSnapshotsStorage(db);
+        if (await worldSnapshots.copy(latestSession.id, newChat.id)) {
+          const sessionWorld = await loadGameWorld(db, latestSession.id, prevMeta);
+          if (sessionWorld) {
+            const sessionLedger = (await gameRepliesBefore(db, latestSession.id)).ledger;
+            await worldSnapshots.setFold(newChat.id, worldFold(sessionWorld, sessionLedger));
+          }
+        }
+        // The Journal can change the GM voice or reset it to null during the recap.
+        // Serialize the handoff with those edits. The room coordinator already holds the source queue.
+        const saveSessionMetadata = async () => {
+          const previousChat = await chats.getById(latestSession.id);
+          if (previousChat)
+            (updatedNewMeta as Record<string, unknown>).gameGmVoice = parseMeta(previousChat.metadata).gameGmVoice;
+          await chats.updateMetadata(newChat.id, updatedNewMeta);
+        };
+        if (lobby) await saveSessionMetadata();
+        else await withChatMetadataPatchQueue(latestSession.id, saveSessionMetadata);
 
         if (recapText) {
           try {
@@ -8534,109 +8848,129 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
               content: recapText,
             });
             recapMessageId = recapMsg?.id ?? "";
+            if (lobby && !recapMessageId) throw new Error("Failed to save the room recap");
             if (recapMsg?.id && recapThinking) {
               await chats.updateMessageExtra(recapMsg.id, { thinking: recapThinking });
             }
-            mirrorGameMessageToDiscord(updatedNewMeta, recapText, "Narrator");
           } catch (err) {
+            if (lobby) throw err;
             logger.warn(err, "[game/session/start] Failed to persist recap message");
           }
         }
-      }
 
-      let carriedStateSnapshotId = "";
-      if (previousState) {
-        try {
-          const previousSpatialState = await resolveEffectiveSpatialState(latestSession.id, {}, prevMeta);
-          if (previousSpatialState.definition?.enabled && previousSpatialState.currentLocationId) {
-            await createSpatialContextStorage().replaceBootstrap({
+        let carriedStateSnapshotId = "";
+        if (previousState) {
+          try {
+            const previousSpatialState = await resolveEffectiveSpatialState(latestSession.id, {}, prevMeta);
+            if (previousSpatialState.definition?.enabled && previousSpatialState.currentLocationId) {
+              await createSpatialContextStorage().replaceBootstrap({
+                chatId: newChat.id,
+                currentLocationId: previousSpatialState.currentLocationId,
+                definitionRevision: previousSpatialState.definition.revision,
+                source: "branch_copy",
+                transitionCommandId: null,
+                transitionPayloadHash: null,
+              });
+            }
+            const ownerSpatialProjection = await resolveOwnerSpatialProjection(newChat.id, {}, updatedNewMeta);
+            carriedStateSnapshotId = await stateStore.create({
               chatId: newChat.id,
-              currentLocationId: previousSpatialState.currentLocationId,
-              definitionRevision: previousSpatialState.definition.revision,
-              source: "branch_copy",
-              transitionCommandId: null,
-              transitionPayloadHash: null,
+              messageId: recapMessageId,
+              swipeIndex: 0,
+              date: previousState.date,
+              time: previousState.time,
+              location:
+                ownerSpatialProjection?.ownerMode === "game"
+                  ? formatOwnerSpatialBreadcrumb(ownerSpatialProjection)
+                  : previousState.location,
+              weather: previousState.weather,
+              temperature: previousState.temperature,
+              worldCustomFields: previousWorldCustomFields,
+              presentCharacters: previousPresentCharacters,
+              recentEvents: previousRecentEvents,
+              playerStats: previousPlayerStats as any,
+              personaStats: previousPersonaStats as any,
+              personaPools: previousPersonaPools as any,
+              hiddenTrackerFields: previousHiddenTrackerFields,
+              // A new session continues with the party as the last one left it: spent slots stay
+              // spent until a rest restores them.
+              rulesetLive: parseStoredRulesetLive(previousState.rulesetLive),
+              rulesetClocks: parseStoredRulesetClocks(previousState.rulesetClocks),
+              committed: true,
+            });
+          } catch (err) {
+            if (lobby) throw err;
+            logger.warn(err, "[game/session/start] Failed to carry forward previous game state");
+          }
+        }
+
+        // Auto-checkpoint at session start
+        try {
+          if (carriedStateSnapshotId) {
+            const cpSvc = createCheckpointService(db);
+            await cpSvc.create({
+              chatId: newChat.id,
+              snapshotId: carriedStateSnapshotId,
+              messageId: recapMessageId,
+              label: `Session ${sessionNumber} Start`,
+              triggerType: "session_start",
+              location: previousState?.location,
+              gameState: "exploration",
+              weather: previousState?.weather,
+              timeOfDay: previousState?.time,
             });
           }
-          const ownerSpatialProjection = await resolveOwnerSpatialProjection(newChat.id, {}, updatedNewMeta);
-          carriedStateSnapshotId = await stateStore.create({
-            chatId: newChat.id,
-            messageId: recapMessageId,
-            swipeIndex: 0,
-            date: previousState.date,
-            time: previousState.time,
-            location:
-              ownerSpatialProjection?.ownerMode === "game"
-                ? formatOwnerSpatialBreadcrumb(ownerSpatialProjection)
-                : previousState.location,
-            weather: previousState.weather,
-            temperature: previousState.temperature,
-            worldCustomFields: previousWorldCustomFields,
-            presentCharacters: previousPresentCharacters,
-            recentEvents: previousRecentEvents,
-            playerStats: previousPlayerStats as any,
-            personaStats: previousPersonaStats as any,
-            hiddenTrackerFields: previousHiddenTrackerFields,
-            // A new session continues with the party as the last one left it: spent slots stay
-            // spent until a rest restores them.
-            rulesetLive: parseStoredRulesetLive(previousState.rulesetLive),
-            rulesetClocks: parseStoredRulesetClocks(previousState.rulesetClocks),
-            committed: true,
-          });
-        } catch (err) {
-          logger.warn(err, "[game/session/start] Failed to carry forward previous game state");
+        } catch {
+          /* non-fatal */
         }
-      }
 
-      // Auto-checkpoint at session start
-      try {
-        if (carriedStateSnapshotId) {
-          const cpSvc = createCheckpointService(app.db);
-          await cpSvc.create({
-            chatId: newChat.id,
-            snapshotId: carriedStateSnapshotId,
-            messageId: recapMessageId,
-            label: `Session ${sessionNumber} Start`,
-            triggerType: "session_start",
-            location: previousState?.location,
-            gameState: "exploration",
-            weather: previousState?.weather,
-            timeOfDay: previousState?.time,
-          });
-        }
-      } catch {
-        /* non-fatal */
-      }
+        const updatedChat = await chats.getById(newChat.id);
+        if (!updatedChat) throw new Error("Failed to reload new session chat");
 
-      const updatedChat = await chats.getById(newChat.id);
-      if (!updatedChat) throw new Error("Failed to reload new session chat");
+        return updatedChat;
+      };
 
-      return { sessionChat: updatedChat, sessionNumber, recap: recapText };
+      const sessionChat = shared
+        ? await options.roomSessions!.continueGameSession(latestSession, persistSession)
+        : await persistSession(app.db);
+      if (recapMessageId) mirrorGameMessageToDiscord(parseMeta(sessionChat.metadata), recapText, "Narrator");
+      return { sessionChat, sessionNumber, recap: recapText };
     });
 
-    pendingSessionStarts.set(gameId, startSessionRequest);
+    pendingSessionStarts.set(startKey, startSessionRequest);
 
     try {
-      return await startSessionRequest;
+      return await sendGameRouteResult(req, reply, "game/session/start", gameId, startSessionRequest);
     } finally {
-      if (pendingSessionStarts.get(gameId) === startSessionRequest) {
-        pendingSessionStarts.delete(gameId);
+      if (pendingSessionStarts.get(startKey) === startSessionRequest) {
+        pendingSessionStarts.delete(startKey);
       }
     }
   });
 
-  // ── POST /game/session/conclude ──
-  app.post("/session/conclude", async (req, reply) => {
-    const { chatId, connectionId, streaming, nextSessionRequest } = concludeSessionSchema.parse(req.body);
-    const existingConclusion = pendingSessionConclusions.get(chatId);
-    if (existingConclusion) {
-      const conclusionResult = await existingConclusion;
-      if (isJsonRepairRouteResult(conclusionResult)) {
-        sendJsonRepairRouteResult(reply, conclusionResult);
-        return;
-      }
-      return conclusionResult;
+  const publishSessionSummary = async (
+    chatId: string,
+    meta: Record<string, unknown>,
+    summary: SessionSummary,
+    thinking?: string,
+  ) => {
+    const chats = createChatsStorage(app.db);
+    const content = `**Session ${summary.sessionNumber} Concluded**\n\n${summary.summary}\n\n*Party Dynamics:* ${summary.partyDynamics}`;
+    try {
+      const message = await chats.createMessage({ chatId, role: "narrator", characterId: null, content });
+      if (message?.id && thinking) await chats.updateMessageExtra(message.id, { thinking });
+    } finally {
+      // The room revision is already committed. Wake guests after the transcript write, even if it failed.
+      options.roomSessions?.gameChanged(chatId);
     }
+    mirrorGameMessageToDiscord(meta, content, "Narrator");
+  };
+
+  // POST /game/session/conclude
+  app.post("/session/conclude", async (req, reply) => {
+    const { chatId, connectionId, streaming, nextSessionRequest } = gameRouteConcludeSessionSchema.parse(req.body);
+    const existingConclusion = pendingSessionConclusions.get(chatId);
+    if (existingConclusion) return sendGameRouteResult(req, reply, "game/session/conclude", chatId, existingConclusion);
 
     const conclusionRequest = (async () => {
       const trimmedNextSessionRequest = nextSessionRequest.trim();
@@ -8653,6 +8987,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         logger.info("[game/session/conclude] Session already concluded for chat %s", chatId);
         return { summary: alreadyConcludedSummary, alreadyConcluded: true };
       }
+      const roundId = assertRoundFinished(meta)?.round?.id;
       const setupConfig = meta.gameSetupConfig as GameSetupConfig | null;
       const chatCharacterIds = parseChatCharacterIds(chat.characterIds);
       const syncedPartyIds = setupConfig
@@ -8691,7 +9026,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       const provider = await createGameMainProvider(connections, conn, baseUrl);
 
       const conclusionTimeoutMs = getChatGenerationTimeoutMs();
-      const conclusionAbort = createResponseAbortTracker(reply, conclusionTimeoutMs, "Game session conclusion");
+      // Only the time limit stops it: a client that goes away (#10901) still gets its summary saved. A model that
+      // never answers runs this timer out before the Game wait, so it raises the same timeout (#10923).
+      const conclusionAbort = createResponseAbortTracker(null, conclusionTimeoutMs, "Game session conclusion", "chat");
       const conclusionOptions = gameGenOptions(
         conn.model,
         {
@@ -8708,6 +9045,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       const { messages: conclusionMessages, transcriptTruncated } = fitSessionConclusionMessages({
         sessionNumber,
         language: setupConfig?.language ?? null,
+        contentBoundaries: resolveGameContentBoundaries(setupConfig),
         journalRecap,
         transcriptText,
         transcriptMessageCount: relevantMessages.length,
@@ -8780,7 +9118,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
             title: `Repair Session ${sessionNumber} Summary JSON`,
             rawJson: conclusionExtraction.content,
             applyEndpoint: "/game/session/conclude/apply-json",
-            applyBody: { chatId, connectionId: conn.id, nextSessionRequest: trimmedNextSessionRequest },
+            applyBody: { chatId, roundId, connectionId: conn.id, nextSessionRequest: trimmedNextSessionRequest },
           }),
         } satisfies JsonRepairRouteResult;
       }
@@ -8795,9 +9133,11 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           return {};
         }
 
+        const room = assertRoundFinished(freshMeta, meta);
         conclusionWasStored = true;
         return {
-          ...(syncedSetupConfig ? { gameSetupConfig: syncedSetupConfig } : {}),
+          ...(room && { multiplayer: { ...room, revision: room.revision + 1 } }),
+          ...(syncedSetupConfig ? { gameSetupConfig: keepFreshClassicSetup(syncedSetupConfig, freshMeta) } : {}),
           gamePartyCharacterIds: syncedPartyIds,
           gameSessionNumber: sessionNumber,
           gameSessionStatus: "concluded",
@@ -8805,7 +9145,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           gamePlotTwists: appliedConclusion.updatedPlotTwists,
           gamePartyArcs: appliedConclusion.updatedPartyArcs,
           gamePreviousSessionSummaries: [...freshSummaries, appliedConclusion.summary],
-          gameCharacterCards: appliedConclusion.updatedCards,
+          gameCharacterCards: keepFreshGameOwnedCardFields(
+            appliedConclusion.updatedCards,
+            freshMeta.gameCharacterCards,
+          ),
           ...buildSessionPlanMetadataUpdates(freshMeta, appliedConclusion),
           ...buildMoraleMetadataUpdates(freshMeta, appliedConclusion.updatedMorale),
         };
@@ -8815,20 +9158,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         return { summary: storedConclusionSummary, alreadyConcluded: true };
       }
 
-      const sessionSummaryMsg = await chats.createMessage({
-        chatId,
-        role: "narrator",
-        characterId: null,
-        content: `**Session ${sessionNumber} Concluded**\n\n${appliedConclusion.summary.summary}\n\n*Party Dynamics:* ${appliedConclusion.summary.partyDynamics}`,
-      });
-      if (sessionSummaryMsg?.id && conclusionExtraction.thinking) {
-        await chats.updateMessageExtra(sessionSummaryMsg.id, { thinking: conclusionExtraction.thinking });
-      }
-      mirrorGameMessageToDiscord(
-        meta,
-        `**Session ${sessionNumber} Concluded**\n\n${appliedConclusion.summary.summary}\n\n*Party Dynamics:* ${appliedConclusion.summary.partyDynamics}`,
-        "Narrator",
-      );
+      await publishSessionSummary(chatId, meta, appliedConclusion.summary, conclusionExtraction.thinking);
 
       // Push an OOC influence to the connected conversation if linked
       if (chat.connectedChatId) {
@@ -8881,12 +9211,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
 
     pendingSessionConclusions.set(chatId, conclusionRequest);
     try {
-      const conclusionResult = await conclusionRequest;
-      if (isJsonRepairRouteResult(conclusionResult)) {
-        sendJsonRepairRouteResult(reply, conclusionResult);
-        return;
-      }
-      return conclusionResult;
+      return await sendGameRouteResult(req, reply, "game/session/conclude", chatId, conclusionRequest);
     } finally {
       if (pendingSessionConclusions.get(chatId) === conclusionRequest) {
         pendingSessionConclusions.delete(chatId);
@@ -8894,9 +9219,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     }
   });
 
-  // ── POST /game/session/conclude/apply-json ──
+  // POST /game/session/conclude/apply-json
+  const conclusionRepairSchema = gameRouteJsonRepairApplySchema.extend({ roundId: z.string().min(1).optional() });
   app.post("/session/conclude/apply-json", async (req, reply) => {
-    const { chatId, rawJson, connectionId, nextSessionRequest } = jsonRepairApplySchema.parse(req.body);
+    const { chatId, roundId, rawJson, connectionId, nextSessionRequest } = conclusionRepairSchema.parse(req.body);
     const existingConclusion = pendingSessionConclusions.get(chatId);
     if (existingConclusion) {
       const conclusionResult = await existingConclusion;
@@ -8919,6 +9245,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         logger.info("[game/session/conclude/apply-json] Session already concluded for chat %s", chatId);
         return { summary: alreadyConcludedSummary, alreadyConcluded: true };
       }
+      assertRoundFinished(meta, meta, roundId ?? null);
       const setupConfig = meta.gameSetupConfig as GameSetupConfig | null;
       const chatCharacterIds = parseChatCharacterIds(chat.characterIds);
       const syncedPartyIds = setupConfig
@@ -8954,7 +9281,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
             title: `Repair Session ${sessionNumber} Summary JSON`,
             rawJson,
             applyEndpoint: "/game/session/conclude/apply-json",
-            applyBody: { chatId, nextSessionRequest: trimmedNextSessionRequest },
+            applyBody: { chatId, roundId, connectionId, nextSessionRequest: trimmedNextSessionRequest },
           }),
         } satisfies JsonRepairRouteResult;
       }
@@ -8969,9 +9296,11 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           return {};
         }
 
+        const room = assertRoundFinished(freshMeta, meta, roundId ?? null);
         conclusionWasStored = true;
         return {
-          ...(syncedSetupConfig ? { gameSetupConfig: syncedSetupConfig } : {}),
+          ...(room && { multiplayer: { ...room, revision: room.revision + 1 } }),
+          ...(syncedSetupConfig ? { gameSetupConfig: keepFreshClassicSetup(syncedSetupConfig, freshMeta) } : {}),
           gamePartyCharacterIds: syncedPartyIds,
           gameSessionNumber: sessionNumber,
           gameSessionStatus: "concluded",
@@ -8979,7 +9308,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           gamePlotTwists: appliedConclusion.updatedPlotTwists,
           gamePartyArcs: appliedConclusion.updatedPartyArcs,
           gamePreviousSessionSummaries: [...freshSummaries, appliedConclusion.summary],
-          gameCharacterCards: appliedConclusion.updatedCards,
+          gameCharacterCards: keepFreshGameOwnedCardFields(
+            appliedConclusion.updatedCards,
+            freshMeta.gameCharacterCards,
+          ),
           ...buildSessionPlanMetadataUpdates(freshMeta, appliedConclusion),
           ...buildMoraleMetadataUpdates(freshMeta, appliedConclusion.updatedMorale),
         };
@@ -8993,14 +9325,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         return { summary: storedConclusionSummary, alreadyConcluded: true };
       }
 
-      const summaryContent = `**Session ${sessionNumber} Concluded**\n\n${appliedConclusion.summary.summary}\n\n*Party Dynamics:* ${appliedConclusion.summary.partyDynamics}`;
-      await chats.createMessage({
-        chatId,
-        role: "narrator",
-        characterId: null,
-        content: summaryContent,
-      });
-      mirrorGameMessageToDiscord(meta, summaryContent, "Narrator");
+      await publishSessionSummary(chatId, meta, appliedConclusion.summary);
 
       if (chat.connectedChatId) {
         await chats.createInfluence(
@@ -9063,14 +9388,13 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     }
   });
 
-  // ── POST /game/session/regenerate-lorebook ──
-  app.post("/session/regenerate-lorebook", async (req, reply) => {
-    const {
-      chatId,
-      connectionId,
-      sessionNumber: requestedSessionNumber,
-      streaming,
-    } = regenerateSessionLorebookSchema.parse(req.body);
+  // POST /game/session/regenerate-lorebook
+  const regenerateSessionLorebook = async ({
+    chatId,
+    connectionId,
+    sessionNumber: requestedSessionNumber,
+    streaming,
+  }: z.infer<typeof gameRouteRegenerateSessionLorebookSchema>): Promise<unknown> => {
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(chatId);
     if (!chat) throw new Error("Chat not found");
@@ -9086,10 +9410,12 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const summary = summaries[sessionNumber - 1];
     if (!summary) throw new Error("Session summary not found");
 
+    // Only the time limit stops it: a client that goes away (#10917) still gets its entries saved.
     const lorebookKeeperAbort = createResponseAbortTracker(
-      reply,
+      null,
       getChatGenerationTimeoutMs(),
       "Game lorebook keeper regeneration",
+      "chat",
     );
     const result = await runGameLorebookKeeperAfterConclusion({
       app,
@@ -9105,19 +9431,20 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
 
     if (result.status === "failed") {
       if (result.rawJson) {
-        sendJsonRepairError(
-          reply,
-          result.error || "Game Lorebook Keeper returned invalid JSON.",
-          buildJsonRepairPayload({
+        return {
+          type: "json_repair",
+          error: result.error || "Game Lorebook Keeper returned invalid JSON.",
+          repair: buildJsonRepairPayload({
             kind: "lorebook_keeper",
             title: `Repair Session ${sessionNumber} Lorebook JSON`,
             rawJson: result.rawJson,
             applyEndpoint: "/game/session/lorebook-keeper/apply-json",
             applyBody: { chatId, connectionId, sessionNumber },
           }),
-        );
-        return;
+        } satisfies JsonRepairRouteResult;
       }
+      // A failure the client can explain, such as the 504 generation_timeout (#10939), is answered as itself.
+      if (result.cause instanceof AppError) throw result.cause;
       throw new Error(result.error || "Game Lorebook Keeper failed");
     }
     if (result.status === "skipped") {
@@ -9129,11 +9456,16 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       lorebookId: result.lorebookId,
       entryCount: result.entryCount,
     };
+  };
+  app.post("/session/regenerate-lorebook", async (req, reply) => {
+    const input = gameRouteRegenerateSessionLorebookSchema.parse(req.body);
+    const route = "game/session/regenerate-lorebook";
+    return sendGameRouteResult(req, reply, route, input.chatId, regenerateSessionLorebook(input));
   });
 
-  // ── POST /game/session/lorebook-keeper/apply-json ──
+  // POST /game/session/lorebook-keeper/apply-json
   app.post("/session/lorebook-keeper/apply-json", async (req, reply) => {
-    const { chatId, rawJson, sessionNumber } = jsonRepairApplySchema.parse(req.body);
+    const { chatId, rawJson, sessionNumber } = gameRouteJsonRepairApplySchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(chatId);
     if (!chat) throw new Error("Chat not found");
@@ -9200,9 +9532,13 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { sessionNumber, lorebookId: lorebook.id, entryCount: createdCount };
   });
 
-  // ── POST /game/session/regenerate-conclusion ──
-  app.post("/session/regenerate-conclusion", async (req, reply) => {
-    const { chatId, connectionId, sessionNumber, streaming } = regenerateSessionConclusionSchema.parse(req.body);
+  // POST /game/session/regenerate-conclusion
+  const regenerateSessionConclusion = async ({
+    chatId,
+    connectionId,
+    sessionNumber,
+    streaming,
+  }: z.infer<typeof gameRouteRegenerateSessionConclusionSchema>): Promise<unknown> => {
     logger.info("[game/session/regenerate-conclusion] Regenerating session %s for chat %s", sessionNumber, chatId);
     const chats = createChatsStorage(app.db);
     const connections = createConnectionsStorage(app.db);
@@ -9248,10 +9584,12 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     });
     const provider = await createGameMainProvider(connections, conn, baseUrl);
     const conclusionTimeoutMs = getChatGenerationTimeoutMs();
+    // Only the time limit stops it: a client that goes away (#10917) still gets its summary saved.
     const conclusionAbort = createResponseAbortTracker(
-      reply,
+      null,
       conclusionTimeoutMs,
       "Game session conclusion regeneration",
+      "chat",
     );
     const conclusionOptions = gameGenOptions(
       conn.model,
@@ -9269,6 +9607,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const { messages: conclusionMessages, transcriptTruncated } = fitSessionConclusionMessages({
       sessionNumber,
       language: setupConfig?.language ?? null,
+      contentBoundaries: resolveGameContentBoundaries(setupConfig),
       journalRecap,
       transcriptText,
       transcriptMessageCount: relevantMessages.length,
@@ -9326,18 +9665,17 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       }
     } catch (err) {
       logger.warn(err, "[session/regenerate-conclusion] Session conclusion parsing failed");
-      sendJsonRepairError(
-        reply,
-        "The regenerated conclusion was not valid JSON.",
-        buildJsonRepairPayload({
+      return {
+        type: "json_repair",
+        error: "The regenerated conclusion was not valid JSON.",
+        repair: buildJsonRepairPayload({
           kind: "session_conclusion",
           title: `Repair Session ${sessionNumber} Summary JSON`,
           rawJson: conclusionExtraction.content,
           applyEndpoint: "/game/session/regenerate-conclusion/apply-json",
           applyBody: { chatId, sessionNumber },
         }),
-      );
-      return;
+      } satisfies JsonRepairRouteResult;
     }
 
     await chats.patchMetadata(chatId, (freshMeta) => {
@@ -9353,7 +9691,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         gamePlotTwists: appliedConclusion.updatedPlotTwists,
         gamePartyArcs: appliedConclusion.updatedPartyArcs,
         gamePreviousSessionSummaries: nextSummaries,
-        gameCharacterCards: appliedConclusion.updatedCards,
+        gameCharacterCards: keepFreshGameOwnedCardFields(appliedConclusion.updatedCards, freshMeta.gameCharacterCards),
         ...buildSessionPlanMetadataUpdates(freshMeta, appliedConclusion),
         ...buildMoraleMetadataUpdates(freshMeta, appliedConclusion.updatedMorale),
       };
@@ -9371,11 +9709,16 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     }
 
     return { summary: appliedConclusion.summary };
+  };
+  app.post("/session/regenerate-conclusion", async (req, reply) => {
+    const input = gameRouteRegenerateSessionConclusionSchema.parse(req.body);
+    const route = "game/session/regenerate-conclusion";
+    return sendGameRouteResult(req, reply, route, input.chatId, regenerateSessionConclusion(input));
   });
 
-  // ── POST /game/session/regenerate-conclusion/apply-json ──
+  // POST /game/session/regenerate-conclusion/apply-json
   app.post("/session/regenerate-conclusion/apply-json", async (req, reply) => {
-    const { chatId, rawJson, sessionNumber } = jsonRepairApplySchema.parse(req.body);
+    const { chatId, rawJson, sessionNumber } = gameRouteJsonRepairApplySchema.parse(req.body);
     if (!sessionNumber) throw new Error("Session number is required");
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(chatId);
@@ -9434,7 +9777,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         gamePlotTwists: appliedConclusion.updatedPlotTwists,
         gamePartyArcs: appliedConclusion.updatedPartyArcs,
         gamePreviousSessionSummaries: nextSummaries,
-        gameCharacterCards: appliedConclusion.updatedCards,
+        gameCharacterCards: keepFreshGameOwnedCardFields(appliedConclusion.updatedCards, freshMeta.gameCharacterCards),
         ...buildSessionPlanMetadataUpdates(freshMeta, appliedConclusion),
         ...buildMoraleMetadataUpdates(freshMeta, appliedConclusion.updatedMorale),
       };
@@ -9453,9 +9796,13 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { summary: appliedConclusion.summary };
   });
 
-  // ── POST /game/session/update-campaign-progression ──
-  app.post("/session/update-campaign-progression", async (req, reply) => {
-    const { chatId, connectionId, sessionNumber, streaming } = updateCampaignProgressionSchema.parse(req.body);
+  // POST /game/session/update-campaign-progression
+  const updateCampaignProgression = async ({
+    chatId,
+    connectionId,
+    sessionNumber,
+    streaming,
+  }: z.infer<typeof gameRouteUpdateCampaignProgressionSchema>): Promise<unknown> => {
     logger.info(
       "[game/session/update-campaign-progression] Updating campaign progression from session %s for chat %s",
       sessionNumber,
@@ -9517,10 +9864,12 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       defaultGenerationParameters,
     );
     const provider = await createGameMainProvider(connections, conn, baseUrl);
+    // Only the time limit stops it: a client that goes away (#10917) still gets its plot arcs saved.
     const progressionAbort = createResponseAbortTracker(
-      reply,
+      null,
       getChatGenerationTimeoutMs(),
       "Game campaign progression update",
+      "chat",
     );
     const progressionOptions = gameGenOptions(
       conn.model,
@@ -9566,7 +9915,13 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     );
 
     const progressionMessages: ChatMessage[] = [
-      { role: "system", content: buildCampaignProgressionPrompt(setupConfig?.language ?? null) },
+      {
+        role: "system",
+        content: buildCampaignProgressionPrompt(
+          setupConfig?.language ?? null,
+          resolveGameContentBoundaries(setupConfig),
+        ),
+      },
       { role: "user", content: userLines.join("\n") },
     ];
     const fit = fitMessagesToModelAccessContext({
@@ -9616,30 +9971,23 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           extraction.content.slice(-200),
         );
       }
-      sendJsonRepairError(
-        reply,
-        "The campaign progression update was not valid JSON.",
-        buildJsonRepairPayload({
+      return {
+        type: "json_repair",
+        error: "The campaign progression update was not valid JSON.",
+        repair: buildJsonRepairPayload({
           kind: "campaign_progression",
           title: `Repair Session ${sessionNumber} Plot JSON`,
           rawJson: extraction.content,
           applyEndpoint: "/game/session/update-campaign-progression/apply-json",
           applyBody: { chatId, sessionNumber },
         }),
-      );
-      return;
+      } satisfies JsonRepairRouteResult;
     }
 
-    await chats.updateMetadata(currentChat.id, {
-      ...currentMeta,
-      gameStoryArc: updatedProgression.storyArc,
-      gamePlotTwists: updatedProgression.plotTwists,
-      gamePartyArcs: updatedProgression.partyArcs,
-    });
-
-    if (targetSession.id !== currentChat.id) {
-      await chats.updateMetadata(targetSession.id, {
-        ...targetMeta,
+    // Only the plot fields, into the metadata as it is now: the model call can take minutes, and what was saved
+    // meanwhile, such as player notes, stays (#10917).
+    for (const sessionId of new Set([currentChat.id, targetSession.id])) {
+      await chats.patchMetadata(sessionId, {
         gameStoryArc: updatedProgression.storyArc,
         gamePlotTwists: updatedProgression.plotTwists,
         gamePartyArcs: updatedProgression.partyArcs,
@@ -9654,11 +10002,16 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       gameId,
       campaignProgression: updatedProgression,
     };
+  };
+  app.post("/session/update-campaign-progression", async (req, reply) => {
+    const input = gameRouteUpdateCampaignProgressionSchema.parse(req.body);
+    const route = "game/session/update-campaign-progression";
+    return sendGameRouteResult(req, reply, route, input.chatId, updateCampaignProgression(input));
   });
 
-  // ── POST /game/session/update-campaign-progression/apply-json ──
+  // POST /game/session/update-campaign-progression/apply-json
   app.post("/session/update-campaign-progression/apply-json", async (req, reply) => {
-    const { chatId, rawJson, sessionNumber } = jsonRepairApplySchema.parse(req.body);
+    const { chatId, rawJson, sessionNumber } = gameRouteJsonRepairApplySchema.parse(req.body);
     if (!sessionNumber) throw new Error("Session number is required");
     const chats = createChatsStorage(app.db);
 
@@ -9736,10 +10089,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     };
   });
 
-  // ── POST /game/character-sheet/regenerate ──
+  // POST /game/character-sheet/regenerate
   // Generates a replacement draft only. The client keeps it local until the user saves the sheet.
   app.post("/character-sheet/regenerate", async (req, reply) => {
-    const input = regenerateCharacterSheetSchema.parse(req.body);
+    const input = gameRouteRegenerateCharacterSheetSchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     const characters = createCharactersStorage(app.db);
     const connections = createConnectionsStorage(app.db);
@@ -9773,7 +10126,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       const persona = currentRoomGeneration()
         ? null
         : personaId
-          ? await characters.getPersona(personaId, input.chatId)
+          ? await characters.getPersona(personaId, input.chatId).then((row) => (row ? readPersonaFields(row) : null))
           : null;
       if (persona) {
         targetName = persona.name?.trim() || requestedName;
@@ -9786,7 +10139,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           appearance: persona.appearance,
         });
         try {
-          const statsData = persona.personaStats ? JSON.parse(persona.personaStats) : null;
+          const statsData = persona.personaStats ?? null;
           if (statsData?.rpgStats?.enabled) {
             sourceRpgStats = statsData.rpgStats;
           }
@@ -10030,10 +10383,149 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { characterName: targetName, gameCard };
   });
 
-  // ── POST /game/party/recruit ──
+  // POST /game/marinara/join
+  // A room player who joins an MRPG game already under way is brought in by the Game Master
+  // ([mrpg_join]): their character starts at the level it gives, with any growths and
+  // stats off the norm. Only a character with no MRPG level yet: a returning player keeps the one they had.
+  app.post("/marinara/join", async (req, reply) => {
+    const input = gameRouteMarinaraJoinBodySchema.parse(req.body);
+    const chats = createChatsStorage(app.db);
+    const chat = await chats.getById(input.chatId);
+    if (!chat) return reply.code(404).send({ error: "Chat not found" });
+    assertRoomGameOperation(chat);
+    const classicPicks = await legacyUpgradeClassicPicks(app.db, chat);
+    let refusal: string | null = null;
+    let joined: { name: string; level: number } | null = null;
+    await chats.patchMetadata(input.chatId, (current) => {
+      const result = marinaraJoinPatch(current, input, classicPicks.get(normalizeCharacterLookupName(input.name)));
+      if (result.refusal !== undefined) {
+        refusal = result.refusal;
+        return {};
+      }
+      joined = result.joined;
+      return result.patch;
+    });
+    if (refusal) return reply.code(409).send({ error: refusal });
+    return { joined };
+  });
+
+  // GET /game/marinara/upgrade-legacy/preview
+  // What the Journal's upgrade card offers before the player confirms: the starting trees the party's
+  // library cards picked (their Game Mode section), which come before a guess from the Legacy class,
+  // and the MRPG piece offered for each Legacy weapon and armour they carry.
+  app.get("/marinara/upgrade-legacy/preview", async (req, reply) => {
+    const { chatId } = gameRouteMarinaraUpgradeLegacyPreviewQuerySchema.parse(req.query);
+    const chat = await createChatsStorage(app.db).getById(chatId);
+    if (!chat) return reply.code(404).send({ error: "Chat not found" });
+    const meta = parseMeta(chat.metadata);
+    const picks = await legacyUpgradeClassicPicks(app.db, chat);
+    const trees: Record<string, MarinaraArchetype> = {};
+    for (const [name, classic] of picks) if (classic.tree) trees[name] = classic.tree;
+    const gear = marinaraLegacyGearOffers(
+      meta,
+      normalizeGameInventoryStacks(meta.gameInventory),
+      await gamePlayerCardName(app.db, chatId, meta, chat.personaId),
+    );
+    return { trees, gear };
+  });
+
+  // POST /game/marinara/upgrade-legacy
+  // A Legacy game's party moves to Classic classes: one class each, the secondary
+  // tree from their temperament (read from their Description where the card has none), starting at the
+  // top of that class. Their Legacy stats stay on their cards. Refused mid-fight.
+  app.post("/marinara/upgrade-legacy", async (req, reply) => {
+    const input = gameRouteMarinaraUpgradeLegacyBodySchema.parse(req.body);
+    const chats = createChatsStorage(app.db);
+    const connections = createConnectionsStorage(app.db);
+    const chat = await chats.getById(input.chatId);
+    if (!chat) return reply.code(404).send({ error: "Chat not found" });
+    if ((chat.mode as string) !== "game") return reply.code(400).send({ error: "Only a game can be upgraded" });
+    const meta = parseMeta(chat.metadata);
+    const block = marinaraLegacyUpgradeBlock(meta);
+    if (block) return reply.code(409).send({ error: block });
+    // Only the session the next one starts from: an older session upgraded would be left behind when the
+    // game carries on from its latest, which stays Legacy.
+    const gameId = chat.groupId ?? trimmedStringOrNull(meta.gameId);
+    if (gameId) {
+      const next = selectSessionForNextStart(await chats.listByGroup(gameId), chat.id);
+      if (next && next.id !== chat.id) {
+        return reply.code(409).send({ error: "Upgrade from the game's latest session: this one is an older session." });
+      }
+    }
+
+    // Temperaments the cards don't have yet are read from the Descriptions, as a new card's would be.
+    const needed = marinaraLegacyNeedsTemperament(meta);
+    let read = new Map<string, import("@marinara-engine/shared").CombatPartyTemperament>();
+    let readFailed = false;
+    if (needed.length) {
+      try {
+        const descriptions = await partyLibraryDescriptions(app.db, chat);
+        const prompt = marinaraLegacyTemperamentPrompt(needed, descriptions);
+        const { conn, baseUrl, defaultGenerationParameters } = await resolveConnection(
+          connections,
+          input.connectionId,
+          chat,
+        );
+        const generationParameters = resolveStoredGameGenerationParameters(meta, defaultGenerationParameters);
+        const requestOptions = gameGenOptions(
+          conn.model,
+          {
+            temperature: 0.2,
+            maxTokens: 600,
+            signal: createResponseAbortSignal(reply, getChatGenerationTimeoutMs(), "Classic upgrade temperaments"),
+          },
+          generationParameters,
+          conn.provider,
+        );
+        const provider = await createGameMainProvider(connections, conn, baseUrl);
+        const result = await runGameChatComplete(
+          provider,
+          [
+            { role: "system", content: prompt.system, contextKind: "prompt" },
+            { role: "user", content: prompt.user, contextKind: "prompt" },
+          ],
+          requestOptions,
+          "Classic upgrade temperaments",
+        );
+        const extraction = extractLeadingThinkingBlocks(result.content ?? "", generationParameters?.customThinkingTags);
+        read = readMarinaraLegacyTemperaments(parseJSON(extraction.content));
+      } catch (error) {
+        // A party member the model couldn't read gets the game's drawn temperament, and the player is told.
+        readFailed = true;
+        logger.warn(error, "[game/marinara/upgrade-legacy] Reading temperaments failed for chat %s", input.chatId);
+      }
+    }
+    const classic = await legacyUpgradeClassicPicks(app.db, chat);
+    const playerCard = await gamePlayerCardName(app.db, input.chatId, meta, chat.personaId);
+    let outcome: ReturnType<typeof applyMarinaraLegacyUpgrade> | null = null;
+    // The cards, the setup and the swapped gear are saved in one write, with the bags' own bookkeeping.
+    await commitGameInventoryChange(app.db, input.chatId, (stacks, current) => {
+      outcome = applyMarinaraLegacyUpgrade(current, {
+        gameId: input.chatId,
+        members: input.members,
+        read,
+        classic,
+        at: new Date().toISOString(),
+        gear: { stacks, playerCard, ...(input.gear ? { accepted: input.gear } : {}) },
+      });
+      if (!("patch" in outcome)) return { stacks, journal: [], value: null };
+      return { stacks: outcome.stacks ?? stacks, journal: [], metadata: outcome.patch, value: null };
+    });
+    const done = outcome as ReturnType<typeof applyMarinaraLegacyUpgrade> | null;
+    if (!done) return reply.code(500).send({ error: "The upgrade did not run" });
+    if ("refusal" in done) return reply.code(409).send({ error: done.refusal });
+    logger.info(
+      "[game/marinara/upgrade-legacy] Upgraded %d party members in chat %s",
+      done.upgraded.length,
+      input.chatId,
+    );
+    return { upgraded: done.upgraded, ...(readFailed ? { temperamentReadFailed: true } : {}) };
+  });
+
+  // POST /game/party/recruit
   // Adds a library character or tracked NPC to the active game party.
   app.post("/party/recruit", async (req, reply) => {
-    const input = recruitPartyMemberSchema.parse(req.body);
+    const input = gameRouteRecruitPartyMemberSchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     const chars = createCharactersStorage(app.db);
     const connections = createConnectionsStorage(app.db);
@@ -10049,7 +10541,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
 
     const requestedName = input.characterName.trim();
     const requestedLookup = normalizeCharacterLookupName(requestedName);
-    const allCharacters = await chars.list();
+    const chatCharacterIds = parseChatCharacterIds(chat.characterIds);
+    // The library plus the chat's own cards: a cast card moved to Personas is still recognised (#10015).
+    const allCharacters = await chars.listIncluding(chatCharacterIds);
     const parsedCharacters = allCharacters.flatMap((row) => {
       try {
         const data = (typeof row.data === "string" ? JSON.parse(row.data) : row.data) as Record<string, any>;
@@ -10061,15 +10555,6 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       }
     });
 
-    let chatCharacterIds: string[] = [];
-    try {
-      chatCharacterIds =
-        typeof chat.characterIds === "string"
-          ? ((JSON.parse(chat.characterIds) as string[]) ?? [])
-          : ((chat.characterIds as string[]) ?? []);
-    } catch {
-      chatCharacterIds = [];
-    }
     // An Experience's companions (1.347): one the party takes in joins with their sheet. While the
     // Experience has companions, only they (and the player's own library characters) may join.
     const companions = await gameCompanions(app.db, chat.id, meta);
@@ -10342,6 +10827,36 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       }
     }
 
+    // A late joiner in a game on MRPG classes comes in at the level the Game Master gave (level 1 when it
+    // named none), with any growths and stats it set off the norm.
+    if (
+      existingCardIndex < 0 &&
+      !nextCard.marinara &&
+      (setupConfig as { marinaraClasses?: unknown } | null)?.marinaraClasses === true &&
+      meta.gameRuleset == null
+    ) {
+      const classicPicks = await legacyUpgradeClassicPicks(app.db, chat);
+      const growths = readMarinaraStatAmounts(input.mrpg?.growths);
+      const stats = readMarinaraStatAmounts(input.mrpg?.stats);
+      nextCard = {
+        ...nextCard,
+        marinara: createMarinaraJoinerProgression({
+          gameId: chat.id,
+          card: nextCard as unknown as Parameters<typeof createMarinaraJoinerProgression>[0]["card"],
+          temperament: (gameCardTemperament(nextCard)?.initial ??
+            partyTemperamentFallback(chat.id, recruitName)) as MarinaraPartyTemperament,
+          ...(classicPicks.get(normalizeCharacterLookupName(recruitName))
+            ? { classic: classicPicks.get(normalizeCharacterLookupName(recruitName))! }
+            : {}),
+          terms: {
+            ...(input.mrpg?.level ? { level: input.mrpg.level } : {}),
+            ...(growths ? { growths } : {}),
+            ...(stats ? { stats } : {}),
+          },
+        }),
+      };
+    }
+
     // Merge this recruit into the freshest committed party/cards/setup-config from inside the
     // patchMetadata updater, not the pre-LLM `meta` snapshot. The recruit-card LLM call above can
     // take several seconds, and a concurrent /party/recruit or /party/remove on the same chat may
@@ -10383,10 +10898,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     };
   });
 
-  // ── POST /game/party/remove ──
+  // POST /game/party/remove
   // Removes a character from this game party only. Library characters are never deleted or mutated here.
   app.post("/party/remove", async (req) => {
-    const input = removePartyMemberSchema.parse(req.body);
+    const input = gameRouteRemovePartyMemberSchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     const chars = createCharactersStorage(app.db);
 
@@ -10413,7 +10928,8 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       throw new Error("There are no party members to remove");
     }
 
-    const allCharacters = await chars.list();
+    // By id: a party member moved to the persona library is still in the party (#10015).
+    const allCharacters = await chars.getByIds(currentPartyIds);
     const charactersById = new Map(
       allCharacters.flatMap((row) => {
         try {
@@ -10488,9 +11004,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     };
   });
 
-  // ── POST /game/dice/roll ──
+  // POST /game/dice/roll
   app.post("/dice/roll", async (req, reply) => {
-    const { chatId, notation } = diceRollSchema.parse(req.body);
+    const { chatId, notation } = gameRouteDiceRollSchema.parse(req.body);
     if (isRollableDiceNotation(notation)) return { result: rollDice(notation) };
     // Anything else may name a symbol-pool game's own dice: "2 ability 1 proficiency vs 2 difficulty".
     const chat = chatId ? await createChatsStorage(app.db).getById(chatId) : null;
@@ -10500,41 +11016,12 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { result };
   });
 
-  // ── POST /game/skill-check ──
-  // Resolve a d20 skill check using player stats.
-  const skillCheckSchema = z
-    .object({
-      chatId: z.string().min(1),
-      skill: z.string().min(1).max(100),
-      /** Optional only beside `difficulty`, which a ruleset game reads off its own ladder instead. */
-      dc: z.number().int().min(1).max(40).optional(),
-      advantage: z.boolean().optional(),
-      disadvantage: z.boolean().optional(),
-      preRolledD20: z.number().int().min(1).max(20).optional(),
-      /** The party member to roll for in a game with a pinned ruleset; ignored without one. */
-      who: z.string().trim().min(1).max(100).optional(),
-      /** `with=`, `threshold=`, `bonus=`, `difficulty=`, `explode=`, `double=` and `reroll=` off the tag, so this
-       *  fallback asks the ruleset the same question generation would have. Each is ignored where the
-       *  ruleset does not take it. */
-      withAbility: z.string().trim().min(1).max(100).optional(),
-      /** `for=` (1.752): what the check is made for, "climb" or "swim". */
-      purpose: z.string().trim().min(1).max(40).optional(),
-      threshold: z.number().int().min(1).max(1000).optional(),
-      bonusDice: z.number().int().min(-20).max(20).optional(),
-      difficulty: z.string().trim().min(1).max(80).optional(),
-      explode: z.number().int().min(2).max(1000).optional(),
-      double: z.number().int().min(2).max(1000).optional(),
-      reroll: z.string().trim().min(1).max(40).optional(),
-      messageId: z.string().min(1).optional(),
-    })
-    .refine((input) => input.dc !== undefined || input.difficulty !== undefined, {
-      message: "A check needs a dc or a difficulty",
-    });
+  // POST /game/skill-check
 
   // ponytail: dc stays capped at 40 here even when a ruleset's ladder reaches further. Generation
   // post-processing already honours the ladder; widen this when a ruleset needs the fallback too.
   app.post("/skill-check", async (req, reply) => {
-    const input = skillCheckSchema.parse(req.body);
+    const input = gameRouteSkillCheckSchema.parse(req.body);
 
     // The modifier lookup this endpoint used to inline lives in the shared
     // service now, so generation post-processing rolls checks the same way.
@@ -10555,6 +11042,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         explode: input.explode,
         double: input.double,
         reroll: input.reroll,
+        ...(input.plot ? { plot: true } : {}),
+        shift: input.shift,
+        hunger: input.hunger,
+        gear: input.gear,
       });
     } catch (err) {
       // A step no ladder in this game has, or a game with no ladder at all: nothing to roll against.
@@ -10591,15 +11082,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { result, updatedContent };
   });
 
-  // ── POST /game/morale ──
-  // Apply a morale event and return updated state.
-  const moraleSchema = z.object({
-    chatId: z.string().min(1),
-    event: z.string().min(1).max(50),
-  });
+  // POST /game/morale
 
   app.post("/morale", async (req) => {
-    const input = moraleSchema.parse(req.body);
+    const input = gameRouteMoraleSchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(input.chatId);
     if (!chat) throw new Error("Chat not found");
@@ -10613,9 +11099,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { morale: result };
   });
 
-  // ── POST /game/state/transition ──
+  // POST /game/state/transition
   app.post("/state/transition", async (req) => {
-    const { chatId, newState } = stateTransitionSchema.parse(req.body);
+    const { chatId, newState } = gameRouteStateTransitionSchema.parse(req.body);
     const chats = createChatsStorage(app.db);
 
     const chat = await chats.getById(chatId);
@@ -10625,7 +11111,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const currentState = (meta.gameActiveState as GameActiveState) || "exploration";
     const validatedState = validateTransition(currentState, newState);
 
-    await chats.patchMetadata(chatId, () => ({ gameActiveState: validatedState }));
+    await chats.patchMetadata(chatId, (current) => {
+      assertSoloGameSettled(current);
+      return { gameActiveState: validatedState };
+    });
 
     // Push OOC influence for combat transitions (exciting events)
     if (validatedState === "combat" && chat.connectedChatId) {
@@ -10666,9 +11155,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   });
 
   /**
-   * One worldgen model call (W0 kits, W1 briefs and canon): the prompt, the reply read as JSON and
+   * One worldgen model call (kits, briefs and canon): the prompt, the reply read as JSON and
    * checked, and, when it does not hold together, the reasons sent back once. A failed connection is
-   * answered the way world setup answers it. The prompt and reply are logged in debug mode.
+   * answered the way world setup answers it. The prompt and reply are logged in debug mode. A closed
+   * request still stops the call: the wizard's drafts are saved nowhere.
    */
   const askWorldModel = async <T>(args: {
     reply: FastifyReply;
@@ -10684,7 +11174,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     repair: (issues: string[]) => string;
     /** Room for the reply; a brief with its name lists needs more than a kit. */
     maxTokens?: number;
-    /** The game's own generation settings, over the connection's (`worldKitWriteSchema`). */
+    /** The game's own generation settings, over the connection's (`gameRouteWorldKitWriteSchema`). */
     generationParameters?: unknown;
   }): Promise<{ ok: true; value: T } | { ok: false; status: number; error?: string; issues: string[] }> => {
     const debugLog = (message: string, ...rest: any[]) => logDebugOverride(args.debugMode === true, message, ...rest);
@@ -10706,7 +11196,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     ];
     const overrides: Partial<ChatOptions> = {
       temperature: 0.7,
-      maxTokens: clampGameMaxOutputTokens({
+      maxTokens: clampGenerationMaxOutputTokens({
         provider: conn.provider,
         model: conn.model,
         maxTokens: args.maxTokens ?? 8192,
@@ -10757,12 +11247,11 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { ok: false, status: 422, issues };
   };
 
-  // ── POST /game/world-kit ──
-  // The model writes a setting kit from the player's own setting (worldgen W0). Nothing is stored:
+  // POST /game/world-kit
+  // The model writes a setting kit from the player's own setting. Nothing is stored:
   // the kit goes back to the wizard, where the player can change any word before the game starts.
   // A kit that does not hold together is sent back once with the reasons, then refused with them.
-  app.post("/world-kit", async (req, reply) => {
-    const input = worldKitWriteSchema.parse(req.body);
+  const writeWorldKit = async (input: z.infer<typeof gameRouteWorldKitWriteSchema>, reply: FastifyReply) => {
     const written = await askWorldModel({
       reply,
       connectionId: input.connectionId,
@@ -10779,18 +11268,21 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       repair: worldKitRepairPrompt,
     });
     if (written.ok) return { kit: written.value };
-    return reply.status(written.status).send({
+    return new GameRouteRefusal(written.status, {
       error: written.error ?? "The model could not write a setting kit that holds together.",
       issues: written.issues,
     });
+  };
+  app.post("/world-kit", async (req, reply) => {
+    const input = gameRouteWorldKitWriteSchema.parse(req.body);
+    return sendGameRouteResult(req, reply, "game/world-kit", "the world wizard", writeWorldKit(input, reply));
   });
 
-  // ── POST /game/world-brief ──
-  // The model writes a world's brief (worldgen W1): what exists, in the kit's words, around the
+  // POST /game/world-brief
+  // The model writes a world's brief: what exists, in the kit's words, around the
   // places read from the player's lore, which it keeps exactly. Nothing is stored here either: the
   // wizard previews the compiled world and the brief is stored with the game.
-  app.post("/world-brief", async (req, reply) => {
-    const input = worldBriefWriteSchema.parse(req.body);
+  const writeWorldBrief = async (input: z.infer<typeof worldBriefWriteSchema>, reply: FastifyReply) => {
     const canon = input.canon ?? [];
     const canonEvents = input.canonEvents ?? [];
     const written = await askWorldModel({
@@ -10816,10 +11308,14 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         : { ...written.value, earthMissing: true };
     }
     if (written.ok) return written.value;
-    return reply.status(written.status).send({
+    return new GameRouteRefusal(written.status, {
       error: written.error ?? "The model could not write a world brief that holds together.",
       issues: written.issues,
     });
+  };
+  app.post("/world-brief", async (req, reply) => {
+    const input = worldBriefWriteSchema.parse(req.body);
+    return sendGameRouteResult(req, reply, "game/world-brief", "the world wizard", writeWorldBrief(input, reply));
   });
 
   // ── POST /game/world-earth ──
@@ -10836,16 +11332,18 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   // ── POST /game/world-canon ──
   // The places the player's lore states (worldgen W1), read in batches and each linked to the entries
   // that state it. The lorebooks are only read, never changed.
-  app.post("/world-canon", async (req, reply) => {
-    const input = worldCanonReadSchema.parse(req.body);
+  const readWorldCanon = async (input: z.infer<typeof gameRouteWorldCanonReadSchema>, reply: FastifyReply) => {
     const wanted = input.entryIds ? new Set(input.entryIds) : null;
     const lorebooks = createLorebooksStorage(app.db);
-    const rows = (await lorebooks.listEntriesByLorebooks(input.lorebookIds)) as unknown as Array<{
+    // Only what play would read: an off lorebook, folder or entry states nothing, and agent lore reads as the active
+    // swipes read it (#9999).
+    const rows = (await lorebooks.withActiveSwipes(
+      await lorebooks.listEntriesByLorebooks(input.lorebookIds),
+    )) as unknown as Array<{
       id: string;
       name?: string | null;
       content?: string | null;
     }>;
-    // Only what play would read: an off lorebook, folder or entry states nothing.
     const eligible = new Set(
       (
         await lorebooks.listEligibleEntriesByIds(
@@ -10858,7 +11356,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       .filter((entry) => eligible.has(entry.id) && (!wanted || wanted.has(entry.id)) && (entry.content ?? "").trim())
       .map((entry) => ({ id: entry.id, name: entry.name ?? "", content: entry.content ?? "" }));
     if (entries.length === 0) {
-      return reply.status(400).send({ error: "These lorebooks have no entries to read.", issues: [] });
+      return new GameRouteRefusal(400, { error: "These lorebooks have no entries to read.", issues: [] });
     }
     const batches = loreBatches(entries).slice(0, WORLD_CANON_MAX_BATCHES);
     const read: unknown[] = [];
@@ -10879,7 +11377,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         repair: worldBriefRepairPrompt,
       });
       if (!answer.ok) {
-        return reply.status(answer.status).send({
+        return new GameRouteRefusal(answer.status, {
           error: answer.error ?? "The model could not read the lore's places.",
           issues: answer.issues,
         });
@@ -10892,11 +11390,19 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       entriesRead: batches.flat().length,
       entriesLeft: entries.length - batches.flat().length,
     };
+  };
+  app.post("/world-canon", async (req, reply) => {
+    const input = gameRouteWorldCanonReadSchema.parse(req.body);
+    return sendGameRouteResult(req, reply, "game/world-canon", "the world wizard", readWorldCanon(input, reply));
   });
 
-  // ── POST /game/map/generate ──
-  app.post("/map/generate", async (req, reply) => {
-    const { chatId, locationType, context, connectionId } = mapGenerateSchema.parse(req.body);
+  // POST /game/map/generate
+  const generateMap = async ({
+    chatId,
+    locationType,
+    context,
+    connectionId,
+  }: z.infer<typeof gameRouteMapGenerateSchema>): Promise<unknown> => {
     const mapContext = normalizeMapGenerationContext(context);
     const chats = createChatsStorage(app.db);
     const connections = createConnectionsStorage(app.db);
@@ -10915,7 +11421,13 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       { role: "user", content: "Generate the map." },
     ];
 
-    const mapAbortSignal = createResponseAbortSignal(reply, getChatGenerationTimeoutMs(), "Game map generation");
+    // Only the time limit stops it: a client that goes away (#10917) still gets its map saved.
+    const mapAbortSignal = createResponseAbortTracker(
+      null,
+      getChatGenerationTimeoutMs(),
+      "Game map generation",
+      "chat",
+    ).signal;
     const result = await runGameChatComplete(
       provider,
       messages,
@@ -10947,86 +11459,117 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       throw new Error("Failed to parse map from AI response");
     }
 
-    const meta = parseMeta(chat.metadata);
-    const existingMaps = getGameMapsFromMeta(meta);
-    const mapWithId = ensureGameMapId(map, existingMaps);
-    const mapMeta = withActiveGameMapMeta({ ...meta, gameMaps: existingMaps }, mapWithId);
-    const hydratedMeta = await buildHydratedGameMeta(chatId, mapMeta);
-    await chats.updateMetadata(chatId, hydratedMeta);
+    // #10341: the model call above can take a while, and the chat may be saved in the meantime (a Chat
+    // Settings change, a move on another map). Add the map to the chat's metadata as it is NOW, inside the
+    // per-chat metadata queue, instead of writing back the copy read before the call.
+    let mapWithId: GameMap = map;
+    const saved = await chats.patchMetadata(chatId, async (current) => {
+      const existingMaps = getGameMapsFromMeta(current);
+      mapWithId = ensureGameMapId(map, existingMaps);
+      const hydrated = await buildHydratedGameMeta(
+        chatId,
+        withActiveGameMapMeta({ ...current, gameMaps: existingMaps }, mapWithId),
+      );
+      // Only the keys adding a map and hydrating can change, so the rest of the chat stays as it is now.
+      return {
+        gameMap: hydrated.gameMap,
+        gameMaps: hydrated.gameMaps,
+        activeGameMapId: hydrated.activeGameMapId,
+        gameJournal: hydrated.gameJournal,
+        gameNpcs: hydrated.gameNpcs,
+      };
+    });
+    if (!saved) throw new Error("Chat not found");
+    const hydratedMeta = parseMeta(saved.metadata);
 
     return {
       map: (hydratedMeta.gameMap as GameMap) ?? mapWithId,
       maps: getGameMapsFromMeta(hydratedMeta),
       activeGameMapId: (hydratedMeta.activeGameMapId as string | null) ?? getGameMapId(hydratedMeta.gameMap as GameMap),
     };
+  };
+  app.post("/map/generate", async (req, reply) => {
+    const input = gameRouteMapGenerateSchema.parse(req.body);
+    return sendGameRouteResult(req, reply, "game/map/generate", input.chatId, generateMap(input));
   });
 
-  // ── POST /game/map/move ──
+  // POST /game/map/move
   app.post("/map/move", async (req) => {
-    const { chatId, position, mapId } = mapMoveSchema.parse(req.body);
+    const { chatId, position, mapId } = gameRouteMapMoveSchema.parse(req.body);
     const chats = createChatsStorage(app.db);
 
-    const chat = await chats.getById(chatId);
-    if (!chat) throw new Error("Chat not found");
+    // #10341: read, change and write the map inside the per-chat metadata queue, so a save that lands in
+    // between (Chat Settings, a map being generated) is not overwritten with an older copy of the chat.
+    let movedMap: GameMap | null = null;
+    const saved = await chats.patchMetadata(chatId, async (current) => {
+      const maps = getGameMapsFromMeta(current);
+      const targetMapId =
+        mapId ?? (current.activeGameMapId as string | null) ?? getGameMapId(current.gameMap as GameMap);
+      const map =
+        maps.find((entry, index) => getGameMapId(entry, index) === targetMapId) ?? (current.gameMap as GameMap | null);
+      if (!map) throw new Error("No map exists for this game");
 
-    const meta = parseMeta(chat.metadata);
-    const maps = getGameMapsFromMeta(meta);
-    const targetMapId = mapId ?? (meta.activeGameMapId as string | null) ?? getGameMapId(meta.gameMap as GameMap);
-    const map =
-      maps.find((entry, index) => getGameMapId(entry, index) === targetMapId) ?? (meta.gameMap as GameMap | null);
-    if (!map) throw new Error("No map exists for this game");
+      const updatedMap = { ...map, partyPosition: position };
 
-    const updatedMap = { ...map, partyPosition: position };
-
-    if (map.type === "grid" && typeof position === "object" && "x" in position) {
-      const cells = [...(map.cells || [])];
-      const cellIdx = cells.findIndex((c) => c.x === position.x && c.y === position.y);
-      if (cellIdx !== -1) {
-        cells[cellIdx] = { ...cells[cellIdx]!, discovered: true };
-        updatedMap.cells = cells;
+      if (map.type === "grid" && typeof position === "object" && "x" in position) {
+        const cells = [...(map.cells || [])];
+        const cellIdx = cells.findIndex((c) => c.x === position.x && c.y === position.y);
+        if (cellIdx !== -1) {
+          cells[cellIdx] = { ...cells[cellIdx]!, discovered: true };
+          updatedMap.cells = cells;
+        }
+      } else if (map.type === "node" && typeof position === "string") {
+        const nodes = [...(map.nodes || [])];
+        const nodeIdx = nodes.findIndex((n) => n.id === position);
+        if (nodeIdx !== -1) {
+          nodes[nodeIdx] = { ...nodes[nodeIdx]!, discovered: true };
+          updatedMap.nodes = nodes;
+        }
       }
-    } else if (map.type === "node" && typeof position === "string") {
-      const nodes = [...(map.nodes || [])];
-      const nodeIdx = nodes.findIndex((n) => n.id === position);
-      if (nodeIdx !== -1) {
-        nodes[nodeIdx] = { ...nodes[nodeIdx]!, discovered: true };
-        updatedMap.nodes = nodes;
-      }
-    }
 
-    // Resolve the destination's label so hydration's location-derived reconciliation
-    // (syncGameMapMetaPartyPosition + reconcileJournal) runs against the explicit move
-    // instead of the stale snapshot location.
-    const explicitLocation =
-      typeof position === "string"
-        ? (updatedMap.nodes?.find((node) => node.id === position)?.label ?? position)
-        : (updatedMap.cells?.find((cell) => cell.x === position.x && cell.y === position.y)?.label ?? null);
+      // Resolve the destination's label so hydration's location-derived reconciliation
+      // (syncGameMapMetaPartyPosition + reconcileJournal) runs against the explicit move
+      // instead of the stale snapshot location.
+      const explicitLocation =
+        typeof position === "string"
+          ? (updatedMap.nodes?.find((node) => node.id === position)?.label ?? position)
+          : (updatedMap.cells?.find((cell) => cell.x === position.x && cell.y === position.y)?.label ?? null);
 
-    const hydratedMeta = await buildHydratedGameMeta(chatId, withActiveGameMapMeta(meta, updatedMap), {
-      explicitLocation,
+      const hydratedMeta = await buildHydratedGameMeta(chatId, withActiveGameMapMeta(current, updatedMap), {
+        explicitLocation,
+      });
+      // syncGameMapMetaPartyPosition matches by label across all maps, so a label collision
+      // could leave hydratedMeta.gameMap pointing at a different map than the one the client
+      // clicked within. Anchor finalMap to the hydrated copy of the target map (falling back
+      // to updatedMap) and re-apply the exact chosen position so the response stays consistent
+      // with the user's click.
+      const hydratedMaps = getGameMapsFromMeta(hydratedMeta);
+      const hydratedTargetMap =
+        hydratedMaps.find((entry, index) => getGameMapId(entry, index) === targetMapId) ?? updatedMap;
+      const finalMap: GameMap = { ...hydratedTargetMap, partyPosition: position };
+      movedMap = finalMap;
+      const moved = withActiveGameMapMeta(hydratedMeta, finalMap);
+      return {
+        gameMap: moved.gameMap,
+        gameMaps: moved.gameMaps,
+        activeGameMapId: moved.activeGameMapId,
+        gameJournal: moved.gameJournal,
+        gameNpcs: moved.gameNpcs,
+      };
     });
-    // syncGameMapMetaPartyPosition matches by label across all maps, so a label collision
-    // could leave hydratedMeta.gameMap pointing at a different map than the one the client
-    // clicked within. Anchor finalMap to the hydrated copy of the target map (falling back
-    // to updatedMap) and re-apply the exact chosen position so the response stays consistent
-    // with the user's click.
-    const hydratedMaps = getGameMapsFromMeta(hydratedMeta);
-    const hydratedTargetMap =
-      hydratedMaps.find((entry, index) => getGameMapId(entry, index) === targetMapId) ?? updatedMap;
-    const finalMap: GameMap = { ...hydratedTargetMap, partyPosition: position };
-    const finalMeta = withActiveGameMapMeta(hydratedMeta, finalMap);
-    await chats.updateMetadata(chatId, finalMeta);
+    if (!saved) throw new Error("Chat not found");
+    const finalMeta = parseMeta(saved.metadata);
 
     return {
-      map: (finalMeta.gameMap as GameMap) ?? finalMap,
+      map: (finalMeta.gameMap as GameMap) ?? movedMap,
       maps: getGameMapsFromMeta(finalMeta),
       activeGameMapId: (finalMeta.activeGameMapId as string | null) ?? getGameMapId(finalMeta.gameMap as GameMap),
     };
   });
 
-  // ── PUT /game/map/binding ──
+  // PUT /game/map/binding
   app.put("/map/binding", async (req, reply) => {
-    const input = mapBindingSchema.parse(req.body);
+    const input = gameRouteMapBindingSchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(input.chatId);
     if (!chat) return reply.status(404).send({ error: "Chat not found.", code: "game_chat_missing" });
@@ -11082,7 +11625,6 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     }
   });
 
-  // ── GET /game/:gameId/sessions ──
   app.get<{ Params: { gameId: string } }>("/:gameId/sessions", async (req) => {
     const chats = createChatsStorage(app.db);
     const sessions = await chats.listByGroup(req.params.gameId);
@@ -11095,139 +11637,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       });
   });
 
-  // ── POST /game/combat/round ──
+  // POST /game/combat/round
   app.post("/combat/round", async (req, reply) => {
-    const schema = z.object({
-      chatId: z.string().min(1),
-      combatants: z.array(
-        z.object({
-          id: generatedRequiredStringSchema,
-          name: generatedRequiredStringSchema,
-          hp: z.number(),
-          maxHp: z.number(),
-          spellSlots: z.record(z.string().regex(/^[1-9]$/), z.number().int().min(0).max(100)).optional(),
-          mp: z.number().optional(),
-          maxMp: z.number().optional(),
-          attack: z.number(),
-          defense: z.number(),
-          speed: z.number(),
-          level: z.number(),
-          side: z.enum(["player", "enemy"]).optional(),
-          tactics: combatTacticsSchema.optional(),
-          controller: z.enum(["manual", "ai"]).optional(),
-          skillCooldowns: z.record(z.string(), z.number().int().min(0).max(10000)).optional(),
-          skills: z
-            .array(
-              z.object({
-                id: generatedRequiredStringSchema,
-                name: generatedRequiredStringSchema,
-                type: z.enum(["attack", "heal", "buff", "debuff"]),
-                ...combatInterruptFields,
-                mpCost: z.number().min(0),
-                power: z.number(),
-                description: generatedOptionalStringSchema,
-                cooldown: z.number().optional(),
-                element: generatedOptionalStringSchema,
-                statusEffect: generatedOptionalStringSchema,
-              }),
-            )
-            .optional(),
-          statusEffects: z
-            .array(
-              z.object({
-                name: generatedRequiredStringSchema,
-                modifier: z.number(),
-                stat: z.enum(["attack", "defense", "speed", "hp"]),
-                turnsLeft: z.number(),
-              }),
-            )
-            .optional(),
-          element: generatedOptionalStringSchema,
-          elementAura: z
-            .object({
-              element: generatedRequiredStringSchema,
-              gauge: z.number(),
-              sourceId: generatedRequiredStringSchema,
-            })
-            .nullable()
-            .optional(),
-        }),
-      ),
-      round: z.number().int().min(1),
-      playerAction: z
-        .object({
-          type: z.enum(["attack", "skill", "defend", "item", "flee"]),
-          targetId: z.string().optional(),
-          skillId: z.string().optional(),
-          itemId: z.string().optional(),
-          itemEffect: z
-            .object({
-              name: generatedRequiredStringSchema,
-              target: z.enum(["self", "ally", "enemy", "any"]).catch("any"),
-              type: z.enum(["heal", "damage", "buff", "debuff", "status", "utility"]).catch("utility"),
-              description: generatedRequiredStringSchema,
-              power: z.number().optional(),
-              element: generatedOptionalStringSchema,
-              status: z
-                .object({
-                  name: generatedRequiredStringSchema,
-                  emoji: generatedRequiredStringSchema,
-                  duration: z.number(),
-                  modifier: z.number().optional(),
-                  stat: z.enum(["attack", "defense", "speed", "hp"]).optional().catch(undefined),
-                })
-                .optional(),
-              consumes: z.boolean().optional(),
-            })
-            .optional(),
-        })
-        .optional(),
-      mechanics: z
-        .array(
-          z.object({
-            name: generatedRequiredStringSchema,
-            description: generatedRequiredStringSchema,
-            ownerName: generatedOptionalStringSchema,
-            // A word the Engine has none of ("charge") goes off as an attack does (laptop playtest 2026-10-25).
-            trigger: z.enum(["round_interval", "hp_threshold", "on_hit", "on_attack", "passive"]).catch("on_attack"),
-            interval: z.number().optional(),
-            hpThreshold: z.number().optional(),
-            counterplay: generatedOptionalStringSchema,
-            effectType: z
-              .enum(["damage_all", "damage_one", "buff_self", "debuff_party", "status_party", "status_enemy"])
-              .optional()
-              .catch(undefined),
-            power: z.number().optional(),
-            element: generatedOptionalStringSchema,
-            status: z
-              .object({
-                name: generatedRequiredStringSchema,
-                emoji: generatedRequiredStringSchema,
-                duration: z.number(),
-                modifier: z.number().optional(),
-                stat: z.enum(["attack", "defense", "speed", "hp"]).optional().catch(undefined),
-              })
-              .optional(),
-          }),
-        )
-        .optional(),
-    });
-    const parsed = schema
-      .extend({
-        partyActions: z
-          .record(
-            z
-              .string()
-              .min(1)
-              .max(256)
-              .refine((id) => !["__proto__", "constructor", "prototype"].includes(id)),
-            schema.shape.playerAction.unwrap(),
-          )
-          .refine((value) => Object.keys(value).length <= 20)
-          .optional(),
-        controlledId: z.string().min(1).optional(),
-      })
-      .safeParse(req.body);
+    const parsed = gameRouteCombatRoundPartySchema.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: parsed.error.issues[0]?.message });
     const { chatId, combatants, round, playerAction, mechanics, partyActions, controlledId } = parsed.data;
     if (controlledId && !combatants.some((c) => c.id === controlledId && c.hp > 0 && c.side === "player"))
@@ -11289,7 +11701,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       }
     }
     const difficulty = normalizeGameDifficulty((meta.gameSetupConfig as Record<string, unknown>)?.difficulty);
-    // The setting's own elements (worldgen W6c), when its kit names them; else the classic preset.
+    // The setting's own elements, when its kit names them; else the classic preset.
     const elementPreset =
       gameWorldElementSet(meta) ??
       ((meta.gameSetupConfig as Record<string, unknown>)?.elementPreset as string) ??
@@ -11308,157 +11720,33 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { result, combatants };
   });
 
-  // ── Tactical (grid) combat ──
+  // POST /game/combat/narrate
+  // A batch of blows told as prose. 503 when no model is set up, and the screen keeps its own lines.
+  app.post("/combat/narrate", async (req, reply) => {
+    const parsed = gameRouteCombatNarrateBodySchema.safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: parsed.error.issues[0]?.message });
+    try {
+      return await narrateCombatBeats(
+        app.db,
+        parsed.data,
+        createResponseAbortSignal(reply, 90_000, "Battle narration"),
+      );
+    } catch (error) {
+      if (error instanceof NoCombatNarratorError) return reply.code(503).send({ error: error.message });
+      logger.warn(error, "[game/combat:narrate] narration failed");
+      return reply.code(502).send({ error: error instanceof Error ? error.message : "Battle narration failed" });
+    }
+  });
+
+  // Tactical (grid) combat
   // Alternative to classic menu combat. The battle engine lives in the shared
   // package (pure, deterministic, seeded); these endpoints are thin adapters.
   // State round-trips through the client exactly like classic combat — no DB
   // table; the client persists the snapshot to chat metadata.
 
-  // A combatant blob from the client. The engine reads a fixed set of numeric
-  // fields; everything else (mp/skills/statusEffects/element/sprite/side) passes
-  // through untouched so hydration stays lossless.
-  const tacticalSkillSchema = z
-    .object({
-      projectile: z.boolean().optional(),
-      requiresSight: z.boolean().optional(),
-      id: z.string(),
-      name: z.string().min(1),
-      type: z.enum(["attack", "heal", "buff", "debuff"]),
-      mpCost: z.number().min(0),
-      power: z.number().min(0),
-      cooldown: z.number().min(0).optional(),
-    })
-    .passthrough();
-  const tacticalCombatantSchema = z
-    .object({
-      projectile: z.boolean().optional(),
-      requiresSight: z.boolean().optional(),
-      id: z.string().min(1),
-      name: z.string().min(1),
-      hp: z.number(),
-      maxHp: z.number(),
-      attack: z.number(),
-      defense: z.number(),
-      speed: z.number(),
-      level: z.number(),
-      skills: z.array(tacticalSkillSchema).max(128).optional(),
-      tactics: combatTacticsSchema.optional(),
-      aiHints: combatAiHintsSchema.optional(),
-      controller: z.enum(["manual", "ai"]).optional(),
-      movementMode: z.enum(["walk", "fly", "teleport"]).optional(),
-    })
-    .passthrough();
-
-  const tacticalStateUnitSchema = z
-    .object({
-      projectile: z.boolean().optional(),
-      requiresSight: z.boolean().optional(),
-      skills: z.array(tacticalSkillSchema).max(128).optional(),
-      tactics: combatTacticsSchema.optional(),
-      aiHints: combatAiHintsSchema.optional(),
-      controller: z.enum(["manual", "ai"]).optional(),
-      movementMode: z.enum(["walk", "fly", "teleport"]).optional(),
-    })
-    .passthrough();
-
-  // Known terrain keys, derived at runtime from the shared engine's own data
-  // so this list can never drift from what `terrainInfoAt` actually handles.
-  const KNOWN_TERRAIN_TYPES = new Set(Object.keys(TERRAIN_DATA));
-
-  // The persisted TacticalCombatState blob. Validated defensively at the
-  // envelope level only — the shared engine owns the full invariants and never
-  // throws on unexpected shapes. Dimensions/array sizes are bounded and the
-  // grid is cross-checked against its declared width/height so a malformed
-  // round-tripped state fails fast with a 400 instead of crashing the engine
-  // (see `terrainInfoAt` in shared/tactical-combat/math.ts, which indexes
-  // TERRAIN_DATA unconditionally).
-  const tacticalStateSchema = z
-    .object({
-      schemaVersion: z.literal(1),
-      weather: combatWeatherSchema.optional(),
-      // The setting's elements (worldgen W6c): a state the client sends back is checked before it is read.
-      elements: worldElementSetSchema.optional(),
-      grid: z
-        .object({
-          width: z.number().int().min(1).max(64),
-          height: z.number().int().min(1).max(64),
-          tiles: z.array(z.array(z.string())),
-        })
-        .passthrough()
-        .superRefine((grid, ctx) => {
-          if (grid.tiles.length !== grid.height) {
-            ctx.addIssue({
-              code: z.ZodIssueCode.custom,
-              path: ["tiles"],
-              message: "grid.tiles does not match declared dimensions",
-            });
-            return;
-          }
-          for (let y = 0; y < grid.tiles.length; y++) {
-            const row = grid.tiles[y];
-            if (!row || row.length !== grid.width) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ["tiles", y],
-                message: "grid.tiles does not match declared dimensions",
-              });
-              continue;
-            }
-            for (let x = 0; x < row.length; x++) {
-              const cell = row[x];
-              if (cell === undefined || !KNOWN_TERRAIN_TYPES.has(cell)) {
-                ctx.addIssue({
-                  code: z.ZodIssueCode.custom,
-                  path: ["tiles", y, x],
-                  message: "unknown terrain type",
-                });
-              }
-            }
-          }
-        }),
-      units: z.array(tacticalStateUnitSchema).max(40),
-      phase: z.enum(["player", "enemy"]),
-      round: z.number().int().min(1).max(10000),
-      seed: tacticalBattlefieldSeedSchema,
-      actionCounter: z.number().int().min(0).max(1_000_000),
-      log: z.array(z.record(z.string(), z.unknown())).max(2000),
-      difficulty: z.string(),
-      outcome: z.enum(["victory", "defeat", "fled"]).optional(),
-      // The order a fight by initiative takes turns in (combat C6c): ids, at most one a unit.
-      initiative: z
-        .object({ order: z.array(z.string().min(1).max(200)).max(40) })
-        .strict()
-        .optional(),
-    })
-    .passthrough();
-
-  // A player action. The `type` gate is enforced here; legality (unit exists,
-  // in range, tile reachable, MP/cooldown) is validated by the engine, which
-  // returns `{ ok: false, error }` for illegal input.
-  const tacticalActionSchema = z
-    .object({
-      type: z.enum(["move", "attack", "skill", "item", "defend", "wait", "endTurn", "flee", "control"]),
-      controller: z.enum(["manual", "ai"]).optional(),
-    })
-    .passthrough();
-
-  // ── POST /game/combat/tactical/start ──
+  // POST /game/combat/tactical/start
   app.post("/combat/tactical/start", async (req, reply) => {
-    const schema = z.object({
-      chatId: z.string().min(1),
-      // Caps mirror /action's units .max(40) so a battle /start accepts can
-      // never produce a state /action rejects.
-      party: z.array(tacticalCombatantSchema).min(1).max(20),
-      enemies: z.array(tacticalCombatantSchema).min(1).max(20),
-      seed: tacticalBattlefieldSeedSchema.optional(),
-      weather: combatWeatherSchema.nullable().optional(),
-      // Scene-derived battlefield theming (Round 2). Unknown strings normalize
-      // in the engine (environment → default, formation → "line").
-      environment: z.string().optional(),
-      formation: z.string().optional(),
-      battlefield: z.unknown().optional(),
-    });
-    const parsed = schema.safeParse(req.body);
+    const parsed = gameRouteCombatTacticalStartBodySchema.safeParse(req.body);
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
       const field = issue?.path.length ? `${issue.path.join(".")}: ` : "";
@@ -11470,7 +11758,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
 
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
 
     const meta = parseMeta(chat.metadata);
     const setupConfig = meta.gameSetupConfig as Record<string, unknown> | undefined;
@@ -11482,10 +11770,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       randomSeed: () => randomInt(0, 0x1_0000_0000),
     });
     if (!preferences.ok) return reply.status(400).send({ error: preferences.error });
-    // A board painted for where the fight starts (worldgen W9g) is fought on as painted, in its own scene;
+    // A board painted for where the fight starts is fought on as painted, in its own scene;
     // the brief's terrain is not used.
     const here = await gameBattlefieldHere(app.db, chatId, meta, preferences.seed);
-    // A scene in the setting's own words is laid out like the battlefield it names (worldgen W6d).
+    // A scene in the setting's own words is laid out like the battlefield it names.
     const environment =
       here?.scene ??
       worldSceneLike(gameWorldBattlefields(meta) ?? WORLD_DEFAULT_BATTLEFIELDS, parsed.data.environment) ??
@@ -11517,7 +11805,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         environment,
         formation,
         ...(here ? { made: here } : { battlefield: preferences.battlefield }),
-        // One unit at a time in a rolled order, when the game says so (combat C6c).
+        // One unit at a time in a rolled order, when the game says so.
         ...((meta.gameTacticalTurnOrder ?? setupConfig?.tacticalTurnOrder) === "initiative"
           ? { turnOrder: "initiative" as const }
           : {}),
@@ -11548,14 +11836,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { state, ...(opening ? { opening } : {}) };
   });
 
-  // ── POST /game/combat/tactical/action ──
+  // POST /game/combat/tactical/action
   app.post("/combat/tactical/action", async (req, reply) => {
-    const schema = z.object({
-      chatId: z.string().min(1),
-      state: tacticalStateSchema,
-      action: tacticalActionSchema,
-    });
-    const parsed = schema.safeParse(req.body);
+    const parsed = gameRouteCombatTacticalActionBodySchema.safeParse(req.body);
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
       const field = issue?.path.length ? `${issue.path.join(".")}: ` : "";
@@ -11567,7 +11850,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
 
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     // This engine heals with any item it is handed and reads no effect, so in a game with ruleset items
     // it takes only an item the battle offers that is not the ruleset's own: one of the ruleset's items
     // does what its `use` says, which this engine cannot do (#6905). The screen offers no items here; the
@@ -11601,21 +11884,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     }
   });
 
-  // ── POST /game/time/advance ──
+  // POST /game/time/advance
   app.post("/time/advance", async (req) => {
-    // An action's span, or (the overworld's real time, worldgen W8) a number of minutes.
-    const schema = z.union([
-      z.object({ chatId: z.string().min(1), action: z.string().min(1).max(50) }),
-      z.object({
-        chatId: z.string().min(1),
-        minutes: z
-          .number()
-          .int()
-          .min(1)
-          .max(24 * 60),
-      }),
-    ]);
-    const body = schema.parse(req.body);
+    const body = gameRouteTimeAdvanceBodySchema.parse(req.body);
     const { chatId } = body;
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(chatId);
@@ -11697,14 +11968,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { changed, weather };
   });
 
-  // ── POST /game/encounter/roll ──
+  // POST /game/encounter/roll
   app.post("/encounter/roll", async (req) => {
-    const schema = z.object({
-      chatId: z.string().min(1),
-      action: z.string().min(1).max(50),
-      location: z.string().max(500).default(""),
-    });
-    const { chatId, action, location } = schema.parse(req.body);
+    const { chatId, action, location } = gameRouteEncounterRollBodySchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(chatId);
     if (!chat) throw new Error("Chat not found");
@@ -11722,19 +11988,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { encounter, enemyCount };
   });
 
-  // ── POST /game/reputation/update ──
+  // POST /game/reputation/update
   app.post("/reputation/update", async (req) => {
-    const schema = z.object({
-      chatId: z.string().min(1),
-      actions: z.array(
-        z.object({
-          npcId: z.string(),
-          action: z.string().min(1).max(GAME_REPUTATION_ACTION_MAX_LENGTH),
-          modifier: z.number().optional(),
-        }),
-      ),
-    });
-    const { chatId, actions } = schema.parse(req.body);
+    const { chatId, actions } = gameRouteReputationUpdateBodySchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(chatId);
     if (!chat) throw new Error("Chat not found");
@@ -11749,14 +12005,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { npcs: (hydratedMeta.gameNpcs as GameNpc[]) ?? updatedNpcs, changes, milestones };
   });
 
-  // ── POST /game/journal/entry ──
+  // POST /game/journal/entry
   app.post("/journal/entry", async (req) => {
-    const schema = z.object({
-      chatId: z.string().min(1),
-      type: z.enum(["location", "npc", "combat", "quest", "item", "event", "note"]),
-      data: z.record(z.string(), z.unknown()),
-    });
-    const { chatId, type, data } = schema.parse(req.body);
+    const { chatId, type, data } = gameRouteJournalEntryBodySchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(chatId);
     if (!chat) throw new Error("Chat not found");
@@ -11802,46 +12053,53 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { journal };
   });
 
-  // ── GET /game/:chatId/journal ──
-  app.get<{ Params: { chatId: string } }>("/:chatId/journal", async (req) => {
-    const chats = createChatsStorage(app.db);
-    const chat = await chats.getById(req.params.chatId);
-    if (!chat) throw new Error("Chat not found");
+  // GET /game/:chatId/journal
+  app.get<{ Params: { chatId: string } }>("/:chatId/journal", async ({ params: { chatId } }) =>
+    // Hydration can discover a new journal entry. Serialize it with pending room replies and tracker edits.
+    withChatMetadataPatchQueue(chatId, async () => {
+      const chats = createChatsStorage(app.db);
+      const chat = await chats.getById(chatId);
+      if (!chat) throw new Error("Chat not found");
 
-    const meta = parseMeta(chat.metadata);
-    const hydratedMeta = await buildHydratedGameMeta(req.params.chatId, meta);
-    const originalJournal = (meta.gameJournal as Journal) ?? createJournal();
-    const journal = (hydratedMeta.gameJournal as Journal) ?? createJournal();
-    if (JSON.stringify(journal) !== JSON.stringify(originalJournal)) {
-      await chats.updateMetadata(req.params.chatId, hydratedMeta);
-    }
-    const sessionNumber = (meta.gameSessionNumber as number) ?? 1;
-    const playerNotes = (meta.gamePlayerNotes as string) ?? "";
-
-    return { journal, recap: buildStructuredRecap(journal, sessionNumber), playerNotes };
-  });
+      const meta = parseMeta(chat.metadata);
+      const hydratedMeta = await buildHydratedGameMeta(chatId, meta);
+      const originalJournal = (meta.gameJournal as Journal) ?? createJournal();
+      const journal = (hydratedMeta.gameJournal as Journal) ?? createJournal();
+      if (JSON.stringify(journal) !== JSON.stringify(originalJournal)) {
+        const { gameMap, gameMaps, activeGameMapId, gameNpcs } = hydratedMeta;
+        await chats.patchMetadata(
+          chatId,
+          () => ({ gameJournal: journal, gameMap, gameMaps, activeGameMapId, gameNpcs }),
+          { metadataQueueHeld: true },
+        );
+      }
+      const sessionNumber = (meta.gameSessionNumber as number) ?? 1;
+      const playerNotes = (meta.gamePlayerNotes as string) ?? "";
+      return { journal, recap: buildStructuredRecap(journal, sessionNumber), playerNotes };
+    }),
+  );
 
   // Whether this server lets players make Overworld games (MARINARA_OVERWORLD_GAMES); the wizard greys the
   // setting kit and world out when it does not.
   app.get("/overworld", async () => ({ enabled: isOverworldGamesEnabled() }));
 
-  // ── GET /game/:chatId/world-journal ──
-  // The world as the party knows it (worldgen W7), folded from the replies exactly as a turn folds it:
+  // GET /game/:chatId/world-journal
+  // The world as the party knows it, folded from the replies exactly as a turn folds it:
   // the ledger from all of them, the party's place from the ones the Game Master last read.
   app.get<{ Params: { chatId: string } }>("/:chatId/world-journal", async (req, reply) => {
     const chat = await createChatsStorage(app.db).getById(req.params.chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     const meta = parseMeta(chat.metadata);
     const world = await loadGameWorld(app.db, chat.id, meta);
     if (!world) return { journal: null };
     const replies = await gameRepliesBefore(app.db, req.params.chatId);
-    // The place in force, as a turn reads it: the map's location when it is a world place (worldgen W7).
+    // The place in force, as a turn reads it: the map's location when it is a world place.
     const place = worldPlaceInForce(
       world,
       lastGamePlace(replies.scoped),
       (await resolveOwnerSpatialProjection(req.params.chatId, {}, meta))?.currentLocationId,
     );
-    // The story's objectives (worldgen W10), as the replies have left its flags.
+    // The story's objectives, as the replies have left its flags.
     const story = gameStoryFromMetadata(meta, world);
     const storyNow = story ? storyState(story, readStoryLedger(replies.all)) : null;
     const clocks = story && storyNow ? storyClocks(story, storyNow) : [];
@@ -11946,7 +12204,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     };
   };
 
-  // ── The town the party is in (worldgen W8b) ──
+  // The town the party is in
   // Laid out from the world, with where in it the party stands: where it last walked to there, else the
   // building of the place in force when that is a place in town, else the square.
   const townOf = async (chatId: string, meta: Record<string, unknown>, world: GameWorld) => {
@@ -11970,10 +12228,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { town, at, visit: visit?.settlementId === town.settlementId ? visit : null, pending: visit, present };
   };
 
-  // ── GET /game/:chatId/town ──
+  // GET /game/:chatId/town
   app.get<{ Params: { chatId: string } }>("/:chatId/town", async (req, reply) => {
     const chat = await createChatsStorage(app.db).getById(req.params.chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     const meta = parseMeta(chat.metadata);
     const world = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, meta) : null;
     const found = world ? await townOf(req.params.chatId, meta, world) : null;
@@ -12015,18 +12273,18 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     };
   });
 
-  // ── GET /game/:chatId/town/interior?building= (worldgen W13) ──
+  // GET /game/:chatId/town/interior?building=
   // The rooms of a building in the town the party is in, as the world keeps them.
   app.get<{ Params: { chatId: string } }>("/:chatId/town/interior", async (req, reply) => {
-    const { building } = z.object({ building: z.string().min(1).max(16) }).parse(req.query);
+    const { building } = gameRouteTownInteriorQuerySchema.parse(req.query);
     const chat = await createChatsStorage(app.db).getById(req.params.chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     const meta = parseMeta(chat.metadata);
     const world = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, meta) : null;
     const found = world ? await townOf(req.params.chatId, meta, world) : null;
     if (!world || !found) return reply.status(400).send({ error: "The party is not in a town." });
     const interior = worldInterior(world, found.town, building);
-    return interior ? { interior } : reply.status(404).send({ error: "No such building in this town." });
+    return interior ? { interior } : notFound(reply, "No such building in this town.");
   });
 
   // ── Homes (fork): a house for sale at its door in the 3D town ──
@@ -12409,7 +12667,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         throw Object.assign(new Error("The party has moved since; try again."), { statusCode: 409 });
       }
       visit = {
-        id: randomUUID(),
+        id: crypto.randomUUID(),
         settlementId: found.town.settlementId,
         to,
         minutes: (found.visit?.minutes ?? 0) + minutes,
@@ -12425,7 +12683,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         gameTime: time,
       };
     });
-    if (!updated || !visit || !time) return reply.status(404).send({ error: "Chat not found" });
+    if (!updated || !visit || !time) return notFound(reply, "Chat not found");
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, {
       time: formatGameTime(time),
     });
@@ -12468,7 +12726,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   // GET /game/:chatId/map: the game's map and the walk not yet told, or null for none.
   app.get<{ Params: { chatId: string } }>("/:chatId/map", async (req, reply) => {
     const chat = await createChatsStorage(app.db).getById(req.params.chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     const meta = parseMeta(chat.metadata);
     return { map: gameDungeonMapFromMetadata(meta), walk: gameDungeonWalkFromMetadata(meta) };
   });
@@ -12477,13 +12735,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   // clock and the walk waits for the next turn, joined to any walk not yet told.
   app.post<{ Params: { chatId: string } }>("/:chatId/map/walk", async (req, reply) => {
     const { chatId } = req.params;
-    const body = z
-      .object({
-        map: z.string().min(1).max(80),
-        x: z.number().int().min(0).max(63),
-        y: z.number().int().min(0).max(47),
-      })
-      .parse(req.body);
+    const body = gameRouteMapWalkBodySchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     let path: Array<{ x: number; y: number }> | null = null;
     let minutes = 0;
@@ -12504,7 +12756,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       minutes = dungeonWalkMinutes(path.length);
       const pending = gameDungeonWalkFromMetadata(fresh);
       walk = {
-        id: randomUUID(),
+        id: crypto.randomUUID(),
         map: kept.id,
         from: pending?.map === kept.id ? pending.from : kept.at,
         to: { x: body.x, y: body.y },
@@ -12523,7 +12775,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), minutes);
       return { gameDungeonMap: map, gameDungeonWalk: walk, gameTime: time };
     });
-    if (!updated || !walk || !time || !map) return reply.status(404).send({ error: "Chat not found" });
+    if (!updated || !walk || !time || !map) return notFound(reply, "Chat not found");
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, {
       time: formatGameTime(time),
     });
@@ -12545,7 +12797,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   // POST /game/:chatId/map/leave: the party leaves by the way out it stands on; the next turn says so.
   app.post<{ Params: { chatId: string } }>("/:chatId/map/leave", async (req, reply) => {
     const { chatId } = req.params;
-    const body = z.object({ map: z.string().min(1).max(80) }).parse(req.body);
+    const body = gameRouteMapLeaveBodySchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     let left: string | undefined;
     const updated = await chats.patchMetadata(chatId, (fresh) => {
@@ -12559,22 +12811,19 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       left = kept.name;
       return { gameDungeonMap: null, gameDungeonWalk: null, gameDungeonLeft: kept.name };
     });
-    if (!updated || !left) return reply.status(404).send({ error: "Chat not found" });
+    if (!updated || !left) return notFound(reply, "Chat not found");
     return { left };
   });
 
   // POST /game/:chatId/map/enter: the party goes down into the place in town it stands at (a cave, a
-  // mine, a crypt, a sewer, by its words; map editor Phase 3): its map, laid out from the game and the
+  // mine, a crypt, a sewer, by its words): its map, laid out from the game and the
   // place's name as the Game Master's `[map:]` would be, or the one the party is already on.
   app.post<{ Params: { chatId: string } }>("/:chatId/map/enter", async (req, reply) => {
     const { chatId } = req.params;
-    const body = z
-      .object({ at: z.string().min(1).max(16).optional(), place: z.string().min(1).max(16).optional() })
-      .refine((value) => Boolean(value.at) !== Boolean(value.place), "A building in town or a site, one of them")
-      .parse(req.body);
+    const body = gameRouteMapEnterBodySchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     const meta = parseMeta(chat.metadata);
     const world = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, meta) : null;
     if (!world) return reply.status(400).send({ error: "This game has no world." });
@@ -12599,7 +12848,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const place = building?.placeId ? world.world.places.find((each) => each.id === building.placeId) : undefined;
     const name = building?.name ?? place?.name;
     const family = worldKitArtFamily(gameWorldKitFromMetadata(meta) ?? undefined);
-    // A map made for the place by hand (map editor Phase 3) is the one gone down into; else one laid out
+    // A map made for the place by hand is the one gone down into; else one laid out
     // from its name, for a place whose words say it is one to go down into.
     const hand = building?.placeId ? worldPlaceMap(world, building.placeId) : null;
     const set =
@@ -12623,7 +12872,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
             hand,
             name,
             set,
-            randomUUID(),
+            crypto.randomUUID(),
             placeKey,
             (person) => worldCast(world, person.replace(/-e?\d+$/u, "")).find((each) => each.id === person)?.name,
           ),
@@ -12632,15 +12881,15 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         map = kept.data;
       } else {
         const made = generateDungeonMap(set.id, gameDungeonSeed(chatId, name), "medium");
-        map = { ...gameDungeonMapFromDungeon(made, name, randomUUID()), place: placeKey };
+        map = { ...gameDungeonMapFromDungeon(made, name, crypto.randomUUID()), place: placeKey };
       }
       return { gameDungeonMap: map, gameDungeonWalk: null, gameDungeonLeft: null, gameDungeonView: "map" };
     });
-    if (!updated || !map) return reply.status(404).send({ error: "Chat not found" });
+    if (!updated || !map) return notFound(reply, "Chat not found");
     return { map };
   });
 
-  // ── The world editor (worldgen W9c): a game's world as compiled, its hand edits, a place's people ──
+  // The world editor: a game's world as compiled, its hand edits, a place's people
   // The editor draws the compiled world with its edit layer on top and saves the whole layer; the
   // Engine checks every layer against the world it edits.
 
@@ -12677,37 +12926,35 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   // the stored edit layer, and the ways as they run with it.
   app.get<{ Params: { chatId: string } }>("/:chatId/world/edit", async (req, reply) => {
     const chat = await createChatsStorage(app.db).getById(req.params.chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     const game = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, parseMeta(chat.metadata)) : null;
-    if (!game) return reply.status(404).send({ error: "This game has no world." });
+    if (!game) return notFound(reply, "This game has no world.");
     if (!worldMadeByThisGenerator(game)) return reply.status(409).send({ error: OLD_GENERATOR_REFUSAL });
     return { world: worldForEditor(game), edits: game.edits ?? null, links: game.world.links };
   });
 
-  // GET /game/:chatId/world/town?settlement=: a settlement's town for a town editor (worldgen W9h).
+  // GET /game/:chatId/world/town?settlement=: a settlement's town for a town editor.
   app.get<{ Params: { chatId: string } }>("/:chatId/world/town", async (req, reply) => {
-    const { settlement } = z.object({ settlement: z.string().min(1).max(16) }).parse(req.query);
+    const { settlement } = gameRouteWorldTownQuerySchema.parse(req.query);
     const chat = await createChatsStorage(app.db).getById(req.params.chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     const game = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, parseMeta(chat.metadata)) : null;
-    if (!game) return reply.status(404).send({ error: "This game has no world." });
+    if (!game) return notFound(reply, "This game has no world.");
     if (!worldMadeByThisGenerator(game)) return reply.status(409).send({ error: OLD_GENERATOR_REFUSAL });
     const found = worldTownForEditor(game, settlement);
-    return found ?? reply.status(404).send({ error: "No such settlement in this world." });
+    return found ?? notFound(reply, "No such settlement in this world.");
   });
 
-  // GET /game/:chatId/world/interior?settlement=&building=: a building's rooms for a room editor (W13b).
+  // GET /game/:chatId/world/interior?settlement=&building=: a building's rooms for a room editor.
   app.get<{ Params: { chatId: string } }>("/:chatId/world/interior", async (req, reply) => {
-    const { settlement, building } = z
-      .object({ settlement: z.string().min(1).max(16), building: z.string().min(1).max(16) })
-      .parse(req.query);
+    const { settlement, building } = gameRouteWorldInteriorQuerySchema.parse(req.query);
     const chat = await createChatsStorage(app.db).getById(req.params.chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     const game = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, parseMeta(chat.metadata)) : null;
-    if (!game) return reply.status(404).send({ error: "This game has no world." });
+    if (!game) return notFound(reply, "This game has no world.");
     if (!worldMadeByThisGenerator(game)) return reply.status(409).send({ error: OLD_GENERATOR_REFUSAL });
     const found = worldInteriorForEditor(game, settlement, building);
-    return found ?? reply.status(404).send({ error: "No building with rooms there." });
+    return found ?? notFound(reply, "No building with rooms there.");
   });
 
   // PUT /game/:chatId/world/edits: the whole edit layer, checked against the world; an empty one clears it.
@@ -12725,16 +12972,16 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     }
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     const game = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, parseMeta(chat.metadata)) : null;
-    if (!game) return reply.status(404).send({ error: "This game has no world." });
+    if (!game) return notFound(reply, "This game has no world.");
     if (!worldMadeByThisGenerator(game)) return reply.status(409).send({ error: OLD_GENERATOR_REFUSAL });
-    // The layer against the world, then its towns laid out by hand against the towns it makes (W9h).
+    // The layer against the world, then its towns laid out by hand against the towns it makes.
     const worldIssues = worldEditIssues(game, parsed.data);
     const issues = worldIssues.length ? worldIssues : worldTownEditIssues(game, parsed.data);
     if (issues.length) return reply.status(400).send({ error: issues.join(" "), issues });
     const edits = worldEditsEmpty(parsed.data) ? undefined : worldEditsVersioned(parsed.data);
-    // The game's story (worldgen W10) names places and people: edits that take one away are refused, as
+    // The game's story names places and people: edits that take one away are refused, as
     // the story stands when the edits are written (one saved meanwhile counts).
     let storyRefusal = null as { error: string; issues: string[] } | null;
     let stale: { edits: unknown } | null = null;
@@ -12774,7 +13021,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       // Nothing was written for a stale or refused layer: no snapshot to save, and nothing to take back.
       // (`previous` is only set on a write, so a failed snapshot here would roll the world back to nothing.)
       if (!saved || stale || storyRefusal) return saved;
-      // The world with its new edits is the snapshot from now on (W11). Edits it could not keep are taken
+      // The world with its new edits is the snapshot from now on. Edits it could not keep are taken
       // back, so the recipe and the snapshot never disagree.
       try {
         await saveGameWorldSnapshot(app.db, chatId, parseMeta(saved.metadata));
@@ -12784,7 +13031,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       }
       return saved;
     });
-    if (!updated) return reply.status(404).send({ error: "Chat not found" });
+    if (!updated) return notFound(reply, "Chat not found");
     // Read through a typed local: assigned only inside the updater, so TS would narrow it to null here.
     const staleEdits = stale as { edits: unknown } | null;
     if (staleEdits)
@@ -12797,8 +13044,8 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { edits: edits ?? null, links: world.links };
   });
 
-  // ── Setting kits for a maker (worldgen W9d): the starter kits, the games' kits, and a kit checked and
-  // written as a file, so a kit editor (Pixelforge's) never writes one this Engine would refuse ──
+  // Setting kits for a maker: the starter kits, the games' kits, and a kit checked and
+  // written as a file, so a kit editor (Pixelforge's) never writes one this Engine would refuse
 
   // GET /game/world-kits: the starter kits, and each game's kit.
   app.get("/world-kits", async () => {
@@ -12818,16 +13065,16 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   app.get<{ Params: { id: string } }>("/world-kits/starter/:id", async (req, reply) => {
     const starter = WORLD_STARTER_KITS.find((kit) => kit.id === req.params.id);
     const read = starter ? parseWorldKit(starter) : null;
-    if (!read?.ok) return reply.status(404).send({ error: "No such starter kit." });
+    if (!read?.ok) return notFound(reply, "No such starter kit.");
     return { kit: read.kit };
   });
 
   // GET /game/:chatId/world-kit: the kit a game keeps.
   app.get<{ Params: { chatId: string } }>("/:chatId/world-kit", async (req, reply) => {
     const chat = await createChatsStorage(app.db).getById(req.params.chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     const kit = chat.mode === "game" ? gameWorldKitFromMetadata(parseMeta(chat.metadata)) : null;
-    if (!kit) return reply.status(404).send({ error: "This game has no setting kit." });
+    if (!kit) return notFound(reply, "This game has no setting kit.");
     return { kit };
   });
 
@@ -12844,7 +13091,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
 
   // POST /game/world-kits/read {text}: a kit file, read; or why it cannot be.
   app.post("/world-kits/read", { bodyLimit: WORLD_SHARE_FILE_MAX_BYTES * 6 + 16_384 }, async (req, reply) => {
-    const { text } = z.object({ text: z.string().min(1) }).parse(req.body);
+    const { text } = gameRouteWorldKitsReadBodySchema.parse(req.body);
     const read = readWorldKitFile(text);
     if (!read.ok) return reply.status(400).send({ error: read.issues[0], issues: read.issues });
     return { kit: read.kit, notes: read.notes };
@@ -12873,7 +13120,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return checkMapPack({ mapPack: body.mapPack, files: body.files as Record<string, unknown>, assets });
   });
 
-  // GET /game/experience-map-pack/:packageId: an installed Experience's map pack (worldgen W9e), checked,
+  // GET /game/experience-map-pack/:packageId: an installed Experience's map pack, checked,
   // for the setup wizard to lock to and a game to draw with; null when it ships none.
   app.get<{ Params: { packageId: string } }>("/experience-map-pack/:packageId", async (req, reply) => {
     const read = await readMapPack(req.params.packageId);
@@ -12883,13 +13130,13 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { mapPack: read.pack };
   });
 
-  // GET /game/:chatId/world/file: the game's world as a share file (worldgen W9d): its kit, and its world
+  // GET /game/:chatId/world/file: the game's world as a share file: its kit, and its world
   // with the hand edits kept with it, to start a new game from.
   app.get<{ Params: { chatId: string } }>("/:chatId/world/file", async (req, reply) => {
     const chat = await createChatsStorage(app.db).getById(req.params.chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     const game = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, parseMeta(chat.metadata)) : null;
-    if (!game) return reply.status(404).send({ error: "This game has no world." });
+    if (!game) return notFound(reply, "This game has no world.");
     return worldFile(
       chat.name,
       game.kit,
@@ -12901,22 +13148,22 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         ...(game.edits ? { edits: game.edits } : {}),
       },
       gameStoryFromMetadata(parseMeta(chat.metadata), game),
-      // The world as it was made (W11), so the file reads the same after the generator changes.
+      // The world as it was made, so the file reads the same after the generator changes.
       worldSnapshot(game),
     );
   });
 
-  // ── A game's story script (worldgen W10), for a maker: read, saved (checked against the game's world,
+  // A game's story script, for a maker: read, saved (checked against the game's world,
   // its hand edits included) and taken away. What the story has done so far is folded from the replies,
-  // so a script changed mid-game never rewrites it. ──
+  // so a script changed mid-game never rewrites it.
 
   // GET /game/:chatId/story
   app.get<{ Params: { chatId: string } }>("/:chatId/story", async (req, reply) => {
     const chat = await createChatsStorage(app.db).getById(req.params.chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     const meta = parseMeta(chat.metadata);
     const game = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, meta) : null;
-    if (!game) return reply.status(404).send({ error: "This game has no world." });
+    if (!game) return notFound(reply, "This game has no world.");
     const story = gameStoryFromMetadata(meta, game);
     const replies = await gameRepliesBefore(app.db, req.params.chatId);
     return {
@@ -12936,9 +13183,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const { chatId } = req.params;
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     const game = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, parseMeta(chat.metadata)) : null;
-    if (!game) return reply.status(404).send({ error: "This game has no world." });
+    if (!game) return notFound(reply, "This game has no world.");
     const body = (req.body ?? {}) as { story?: unknown; expected?: unknown };
     const input = body.story;
     // Checked against the world as it is when the story is written: hand edits saved meanwhile count.
@@ -12965,7 +13212,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       story = checked.story;
       return { gameStory: checked.story };
     });
-    if (!updated) return reply.status(404).send({ error: "Chat not found" });
+    if (!updated) return notFound(reply, "Chat not found");
     const staleStory = stale as { story: unknown } | null;
     if (staleStory)
       return reply
@@ -12980,39 +13227,39 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   app.delete<{ Params: { chatId: string } }>("/:chatId/story", async (req, reply) => {
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(req.params.chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     if (chat.mode !== "game" || !(await loadGameWorld(app.db, chat.id, parseMeta(chat.metadata)))) {
-      return reply.status(404).send({ error: "This game has no world." });
+      return notFound(reply, "This game has no world.");
     }
     const updated = await chats.patchMetadata(req.params.chatId, () => ({ gameStory: null }));
-    if (!updated) return reply.status(404).send({ error: "Chat not found" });
+    if (!updated) return notFound(reply, "Chat not found");
     logger.info("[game/story] %s: story taken away", req.params.chatId);
     return { story: null };
   });
 
   // GET /game/:chatId/world/people?place=: a place's people as the game has them, edits applied.
   app.get<{ Params: { chatId: string } }>("/:chatId/world/people", async (req, reply) => {
-    const { place } = z.object({ place: z.string().min(1).max(16) }).parse(req.query);
+    const { place } = gameRouteWorldPeopleQuerySchema.parse(req.query);
     const chat = await createChatsStorage(app.db).getById(req.params.chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     const game = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, parseMeta(chat.metadata)) : null;
-    if (!game) return reply.status(404).send({ error: "This game has no world." });
+    if (!game) return notFound(reply, "This game has no world.");
     return { people: worldPeopleOf(game, place) };
   });
 
-  // ── GET /game/:chatId/world ── the game's world for its screen (W11): as its snapshot keeps it, so the
+  // GET /game/:chatId/world — the game's world for its screen: as its snapshot keeps it, so the
   // screen never makes it again from the recipe.
   app.get<{ Params: { chatId: string } }>("/:chatId/world", async (req, reply) => {
     const chat = await createChatsStorage(app.db).getById(req.params.chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     const game = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, parseMeta(chat.metadata)) : null;
     if (!game) return { world: null };
     const { frozen: _frozen, compiled: _compiled, ...shown } = game;
     return { world: shown };
   });
 
-  // ── POST /game/:chatId/world {worldKit, world, worldSnapshot?, story?} ── a world for a game made without
-  // one (worldgen W12), only ever when the player asks: checked as a new game's world is, kept as its
+  // POST /game/:chatId/world {worldKit, world, worldSnapshot?, story?} — a world for a game made without
+  // one, only ever when the player asks: checked as a new game's world is, kept as its
   // snapshot, then named in the session's metadata, so later sessions take it as they take any world. It
   // starts now: the game's past turns, map and people are left as they are.
   app.post<{ Params: { chatId: string } }>("/:chatId/world", async (req, reply) => {
@@ -13022,27 +13269,20 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         .status(403)
         .send({ error: "Overworld games are not available on this server yet.", code: "overworld_locked" });
     }
-    const body = z
-      .object({
-        worldKit: worldKitSchema,
-        world: gameWorldSchema,
-        worldSnapshot: z.unknown().optional(),
-        story: z.unknown().optional(),
-      })
-      .safeParse(req.body);
+    const body = gameRouteWorldBodySchema.safeParse(req.body);
     if (!body.success) {
       const issue = body.error.issues[0];
       return reply.status(400).send({ error: `The world does not read: ${issue?.path.join(".")}: ${issue?.message}` });
     }
     const chats = createChatsStorage(app.db);
     const found = await chats.getById(req.params.chatId);
-    if (!found) return reply.status(404).send({ error: "Chat not found" });
+    if (!found) return notFound(reply, "Chat not found");
     // One at a time for a game, and never while a session starts from its latest (which would copy it
     // without the world): everything below is read again inside the lock.
-    const lockKey = found.groupId ?? readTrimmedString(parseMeta(found.metadata).gameId) ?? found.id;
+    const lockKey = found.groupId ?? trimmedStringOrNull(parseMeta(found.metadata).gameId) ?? found.id;
     return withWorldLock(`game:${lockKey}`, async () => {
       const chat = await chats.getById(req.params.chatId);
-      if (!chat) return reply.status(404).send({ error: "Chat not found" });
+      if (!chat) return notFound(reply, "Chat not found");
       if (chat.mode !== "game") return reply.status(400).send({ error: "Only a game has a world." });
       assertRoomGameOperation(chat);
       const meta = parseMeta(chat.metadata);
@@ -13051,7 +13291,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         return reply.status(409).send({ error: "This game's Experience decides its world." });
       }
       if (meta.gameStyle === "classic") {
-        return reply.status(409).send({ error: "A Classic game has no world." });
+        return reply.status(409).send({ error: "A VN game has no world." });
       }
       const read = readNewGameWorld(body.data);
       if (!read.ok) return reply.status(400).send({ error: read.error, code: read.code });
@@ -13064,7 +13304,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       // Only the game's latest session takes a world, and only while no session has one: the next session
       // starts from the latest, so a world given to another would be lost, and a second one could follow.
       // A game's sessions share the chat group its first session made.
-      const groupId = chat.groupId ?? readTrimmedString(meta.gameId);
+      const groupId = chat.groupId ?? trimmedStringOrNull(meta.gameId);
       const sessions = groupId ? await chats.listByGroup(groupId) : [];
       if (sessions.some((session) => session.id === chat.id)) {
         if (sessions.some((session) => parseMeta(session.metadata).gameWorld != null)) {
@@ -13108,7 +13348,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       }
       if (!updated) {
         await snapshots.remove(chat.id);
-        return reply.status(404).send({ error: "Chat not found" });
+        return notFound(reply, "Chat not found");
       }
       return await shownWorld(chat.id, parseMeta(updated.metadata), reply);
     });
@@ -13127,10 +13367,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { world: shown };
   };
 
-  // ── GET /game/:chatId/overworld ──
+  // GET /game/:chatId/overworld
   app.get<{ Params: { chatId: string } }>("/:chatId/overworld", async (req, reply) => {
     const chat = await createChatsStorage(app.db).getById(req.params.chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     const meta = parseMeta(chat.metadata);
     const world = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, meta) : null;
     if (!world) return { overworld: null };
@@ -13264,15 +13504,15 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     };
   });
 
-  // ── POST /game/:chatId/overworld/walk ──
+  // POST /game/:chatId/overworld/walk
   // A walk to a settlement along the world's ways: its route and days read here, never the client's, the
   // days passed on the game's clock, and the walk kept for the next turn to tell the Game Master.
   app.post<{ Params: { chatId: string } }>("/:chatId/overworld/walk", async (req, reply) => {
     const { chatId } = req.params;
-    const { to } = z.object({ to: z.string().min(1).max(16) }).parse(req.body);
+    const { to } = gameRouteOverworldWalkBodySchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     const meta = parseMeta(chat.metadata);
     const world = chat.mode === "game" ? await loadGameWorld(app.db, chat.id, meta) : null;
     if (!world) return reply.status(400).send({ error: "This game has no world." });
@@ -13333,7 +13573,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       if ((worldWalkFromMetadata(fresh)?.id ?? null) !== (walk?.id ?? null)) {
         throw Object.assign(new Error("The party has moved since; try again."), { statusCode: 409 });
       }
-      walked = worldWalkJoined(walk, route, randomUUID());
+      walked = worldWalkJoined(walk, route, crypto.randomUUID());
       time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), Math.round(route.days * 24 * 60));
       // Exploration (explore.ts): the land along the way is seen.
       const { width, height } = world.world;
@@ -13348,7 +13588,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       // fast travel ends at the place: the party no longer stands out in the wild
       return { gameWorldWalk: walked, gameTime: time, gameWorldAt: null, gameSeen };
     });
-    if (!updated || !walked || !time) return reply.status(404).send({ error: "Chat not found" });
+    if (!updated || !walked || !time) return notFound(reply, "Chat not found");
     await updateLatestGameStateWithTrackerLocks(createGameStateStorage(app.db), chatId, {
       time: formatGameTime(time),
     });
@@ -14721,17 +14961,12 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     };
   });
 
-  // ── PUT /game/:chatId/journal/entries/:entryIndex ──
+  // PUT /game/:chatId/journal/entries/:entryIndex
   app.put<{ Params: { chatId: string; entryIndex: string } }>(
     "/:chatId/journal/entries/:entryIndex",
     async (req, reply) => {
-      const entryIndex = z.coerce.number().int().nonnegative().parse(req.params.entryIndex);
-      const { title, content } = z
-        .object({
-          title: z.string().trim().min(1).max(500),
-          content: z.string().max(20_000),
-        })
-        .parse(req.body);
+      const entryIndex = gameRouteEntryIndexSchema.parse(req.params.entryIndex);
+      const { title, content } = gameRouteJournalEntriesBodySchema.parse(req.body);
       const chats = createChatsStorage(app.db);
       let nextJournal: Journal | null = null;
       const updated = await chats.patchMetadata(req.params.chatId, (current) => {
@@ -14745,17 +14980,17 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         nextJournal = { ...journal, entries };
         return { gameJournal: nextJournal };
       });
-      if (!updated || !nextJournal) return reply.status(404).send({ error: "Chat not found" });
+      if (!updated || !nextJournal) return notFound(reply, "Chat not found");
 
       return { journal: nextJournal };
     },
   );
 
-  // ── DELETE /game/:chatId/journal/entries/:entryIndex ──
+  // DELETE /game/:chatId/journal/entries/:entryIndex
   app.delete<{ Params: { chatId: string; entryIndex: string } }>(
     "/:chatId/journal/entries/:entryIndex",
     async (req, reply) => {
-      const entryIndex = z.coerce.number().int().nonnegative().parse(req.params.entryIndex);
+      const entryIndex = gameRouteEntryIndexSchema.parse(req.params.entryIndex);
       const chats = createChatsStorage(app.db);
       let nextJournal: Journal | null = null;
       const updated = await chats.patchMetadata(req.params.chatId, (current) => {
@@ -14769,15 +15004,15 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         };
         return { gameJournal: nextJournal };
       });
-      if (!updated || !nextJournal) return reply.status(404).send({ error: "Chat not found" });
+      if (!updated || !nextJournal) return notFound(reply, "Chat not found");
 
       return { journal: nextJournal };
     },
   );
 
-  // ── PUT /game/:chatId/notes ──
+  // PUT /game/:chatId/notes
   app.put<{ Params: { chatId: string } }>("/:chatId/notes", async (req) => {
-    const { notes } = z.object({ notes: z.string().max(10000) }).parse(req.body);
+    const { notes } = gameRouteNotesBodySchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(req.params.chatId);
     if (!chat) throw new Error("Chat not found");
@@ -14787,7 +15022,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { ok: true };
   });
 
-  // ── Experience state (#5102) ──
+  // Experience state (#5102)
   // Host-owned access to game_engine_state for the chat's stamped game-surface
   // Experience. Packages cannot reach this table any other way (their sanctioned
   // route registrar is privileged-only, unusable off loopback), so their world
@@ -14869,7 +15104,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return Number.isFinite(newestMs) ? Math.max(Date.now(), newestMs + 1) : Date.now();
   };
 
-  // ── GET /game/:chatId/experience-state ──
+  // GET /game/:chatId/experience-state
   app.get<{ Params: { chatId: string } }>("/:chatId/experience-state", async (req, reply) => {
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(req.params.chatId);
@@ -14952,7 +15187,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     };
   });
 
-  // ── PUT /game/:chatId/experience-state ──
+  // PUT /game/:chatId/experience-state
   // Route-level bodyLimit so an oversize save dies at the socket with 413 instead of
   // being buffered and parsed under the app-wide 256 MiB ceiling: the raw JSON body
   // can spend up to 6 bytes per stored UTF-16 unit (\uXXXX escapes), plus envelope.
@@ -14960,16 +15195,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     "/:chatId/experience-state",
     { bodyLimit: MAX_EXPERIENCE_STATE_CHARS * 6 + 16_384 },
     async (req, reply) => {
-      const body = z
-        .object({
-          state: z.unknown().optional(),
-          schemaVersion: z.number().int().min(1).max(1_000_000).default(1),
-          // Experience saves are player-confirmed world state, not mid-turn
-          // provisional snapshots, so they default to committed (regen fallback
-          // eligible) unlike turn-game rows.
-          committed: z.boolean().default(true),
-        })
-        .parse(req.body ?? {});
+      const body = gameRouteExperienceStateBodySchema.parse(req.body ?? {});
       const serialized = JSON.stringify(body.state);
       if (serialized === undefined) {
         return reply.code(422).send({ error: "state must be a JSON-serializable value" });
@@ -15036,7 +15262,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     },
   );
 
-  // ── Experience save management: delete / export / import (#5405) ──
+  // Experience save management: delete / export / import (#5405)
   // Three player-initiated verbs over the same namespace the GET/PUT above own.
   // Nothing automatic calls any of them: a package surfaces them behind explicit
   // player action ("New Game", "Free up space", "Back up this campaign"). All three
@@ -15048,7 +15274,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   // onRequest hook treats DELETE and POST as unsafe methods (UNSAFE_METHODS covers
   // POST/PUT/PATCH/DELETE) for every /api/ path, so both are origin-checked already.
 
-  // ── DELETE /game/:chatId/experience-state ──
+  // DELETE /game/:chatId/experience-state
   // Removes every row of this chat's experience namespace. Turn-game rows and any
   // other writer's rows in the same chat are untouched (the delete is gameType-scoped).
   // Losing these rows does not strand old campaigns: checkpoints capture the world blob
@@ -15075,7 +15301,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     });
   });
 
-  // ── GET /game/:chatId/experience-state/export ──
+  // GET /game/:chatId/experience-state/export
   // Every row of the namespace, oldest write first, so a player can take a campaign
   // off-device. Deliberately unpaginated: the response can reach roughly
   // EXPERIENCE_STATE_KEEP_ANCHORS × MAX_EXPERIENCE_STATE_CHARS (~100 × 256K) of state
@@ -15137,57 +15363,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     });
   });
 
-  // ── POST /game/:chatId/experience-state/import ──
-  // Accepts an export payload back. Each row is rewritten at its ORIGINAL anchor via
-  // storage.create, whose delete-then-insert dedupe means a re-import over a live
-  // campaign replaces same-anchor rows — a player wanting a clean slate calls the
-  // DELETE above first. Import is additive UP TO THE ANCHOR CAP: imported rows are
-  // stamped newer than everything already stored, so when the merged total exceeds
-  // EXPERIENCE_STATE_KEEP_ANCHORS the prune evicts the OLDEST-stamped rows — which is
-  // the pre-existing campaign, not the import. On a chat already at the cap, importing
-  // a full backup replaces the live campaign's per-turn history entirely (its
-  // checkpoints survive; they carry state by value). The response's `pruned` count
-  // reports exactly how many pre-existing rows the merge evicted.
-  //
-  // An anchor whose message does not exist in THIS chat (an export replayed into a
-  // different chat, or one whose anchor message was deleted) is still imported, but under
-  // a synthetic "imported:<originalId>" anchor rather than the caller's id. That rewrite is
-  // load-bearing, not cosmetic: the messages→game_engine_state cascade matches on messageId
-  // ALONE and is never scoped by chatId, so storing a foreign chat's message ids verbatim
-  // would let the SOURCE chat's message deletions silently destroy the imported campaign
-  // here. A prefixed id can never equal a real messages.id, so no cascade can reach it, and
-  // the row still serves through the GET's fallback path (latest committed / latest of any)
-  // — which is exactly what makes an imported campaign playable again. Rows whose anchors DO
-  // resolve here keep them, so a same-chat export→import round trip is unaffected and stays
-  // idempotent. See IMPORTED_GAME_ENGINE_ANCHOR_PREFIX for the validate() exemption that
-  // stops these by-design dangling refs from reading as integrity errors.
-  //
-  // Rate limiting: export/import share a dedicated 20/min class (ROUTE_RULES key
-  // "game-experience-save-transfer") rather than the 600/min default — see rate-limit.ts.
-  const experienceStateImportSchema = z.object({
-    rows: z.array(
-      z.object({
-        /** "" is the live anchor the PUT uses before the first assistant message exists. */
-        messageId: z.string().max(200),
-        swipeIndex: z.number().int().min(0).max(1_000_000),
-        state: z.unknown().optional(),
-        schemaVersion: z.number().int().min(1).max(1_000_000).default(1),
-        committed: z.boolean().default(true),
-        /** Accepted so an export round-trips without stripping fields, but never stored —
-         *  see the stamping note in the handler. */
-        createdAt: z.string().max(64).optional(),
-        /** The export's discriminator for a row whose stored bytes were unreadable (the same
-         *  shape the single-row GET emits). Its `state` is null only because the disk bytes
-         *  would not parse; the restorable copy is `rawState`. */
-        stateUnparseable: z.boolean().optional(),
-        /** The stored value verbatim, as a string, capped at the PUT's own ceiling. */
-        rawState: z.string().max(MAX_EXPERIENCE_STATE_CHARS).optional(),
-        /** True when the capture hit the cap — such a row is missing bytes and cannot be
-         *  restored faithfully, so the import skips it. */
-        rawStateTruncated: z.boolean().optional(),
-      }),
-    ),
-  });
+  // POST /game/:chatId/experience-state/import
 
   /** The anchor an imported row is actually stored at. Only ids that name a message of THIS
    *  chat survive verbatim; see the cascade note above the schema for why the rest must not. */
@@ -15231,7 +15407,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           error: `rows must contain at most ${EXPERIENCE_STATE_KEEP_ANCHORS} entries`,
         });
       }
-      const body = experienceStateImportSchema.parse(req.body ?? {});
+      const body = gameRouteExperienceStateImportSchema.parse(req.body ?? {});
 
       // Serialize and bound every row up front so an invalid batch is refused whole
       // instead of half-applied: nothing is written until all of them pass.
@@ -15396,58 +15572,12 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     },
   );
 
-  // Exact player lore selections are bounded by the model context, not automatic lorebook budgets.
-  const experienceGenerationSchema = z.object({
-    /** The package's guidance: what to produce, the schema description, vocabularies. */
-    instructions: z.string().min(1).max(16_000),
-    /** The request payload (e.g. the player's preferences), appended as the user turn. */
-    userContent: z.string().max(8_000).default(""),
-    /** Optional JSON schema forwarded as provider-native structured output where
-     *  supported (OpenAI-compatible, Google). Advisory elsewhere: Anthropic and
-     *  the local sidecar ignore it, so the tolerant parser is the real contract. */
-    schema: z
-      .record(z.string(), z.unknown())
-      .optional()
-      .refine(
-        (value) => {
-          if (value === undefined) return true;
-          // stringify can throw on pathological nesting depth; that is a
-          // validation failure (→ 400), not a server error.
-          try {
-            return JSON.stringify(value).length <= 8_000;
-          } catch {
-            return false;
-          }
-        },
-        { message: "schema must serialize to at most 8000 characters" },
-      ),
-    schemaName: z
-      .string()
-      .regex(/^[a-zA-Z0-9_-]{1,64}$/)
-      .default("experience_generation"),
-    /** OpenAI strict structured outputs reject most hand-written schemas
-     *  (additionalProperties, required-completeness rules), so strict is
-     *  opt-in for packages that author their schema to that dialect. */
-    strictSchema: z.boolean().default(false),
-    debugMode: z.boolean().default(false),
-    connectionId: z.string().optional(),
-    /** Optional tightening of the stored max-output-token parameter; never a raise. */
-    maxTokens: z.number().int().min(256).max(8_192).optional(),
-    /** Lorebook ENTRIES the player picked for this generation — never whole books.
-     *  Omitted or empty is the default and changes nothing: no lookup runs, the
-     *  outbound messages are the ones this route has always sent, and the reply
-     *  carries no lorebook key. Non-empty ALWAYS comes back with that key, even
-     *  when nothing survived the gates — see the protocol note at the return site.
-     *  The complete selection is checked against model context before generation. */
-    lorebookEntryIds: z.array(z.string()).optional(),
-  });
-
   app.post<{ Params: { chatId: string } }>(
     "/:chatId/experience-generation",
     // Entry IDs can outgrow 64 KiB before their selected content reaches the model context limit.
     { bodyLimit: 1024 * 1024 },
     async (req, reply) => {
-      const input = experienceGenerationSchema.parse(req.body ?? {});
+      const input = gameRouteExperienceGenerationSchema.parse(req.body ?? {});
       const chats = createChatsStorage(app.db);
       const connections = createConnectionsStorage(app.db);
       const chat = await chats.getById(req.params.chatId);
@@ -15474,7 +15604,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       });
       const provider = await createGameMainProvider(connections, conn, baseUrl);
 
-      // ── Player-selected lorebook entries ──────────────────────────────────
+      // Player-selected lorebook entries
       // Default-off. Absent or empty runs nothing at all — no storage read, no
       // macro context, no append — so the messages below stay the ones this
       // route has always sent and every existing package is unaffected.
@@ -15497,13 +15627,18 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         const characters = createCharactersStorage(app.db);
         const experienceSetupConfig = (meta.gameSetupConfig as GameSetupConfig | null) ?? null;
         const lorePersonaId = chat.personaId || experienceSetupConfig?.personaId || null;
-        const lorePersona = lorePersonaId ? await characters.getPersona(lorePersonaId, req.params.chatId) : null;
+        const lorePersona = lorePersonaId
+          ? await characters
+              .getPersona(lorePersonaId, req.params.chatId)
+              .then((row) => (row ? readPersonaFields(row) : null))
+          : null;
         const lorePersonaFields = {
-          example: lorePersona?.mes_example ?? "",
+          example: lorePersona?.mesExample ?? "",
           description: lorePersona?.description ?? "",
           personality: lorePersona?.personality ?? "",
           backstory: lorePersona?.backstory ?? "",
           appearance: lorePersona?.appearance ?? "",
+          publicFace: lorePersona?.publicFace ?? "",
           scenario: lorePersona?.scenario ?? "",
         };
         const loreChatCharacterIds = parseChatCharacterIds(chat.characterIds);
@@ -15604,7 +15739,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           role: "system",
           // The system slot, never userContent: the lore must not compete with the
           // player's own preferences against that field's separate 8,000 cap. The
-          // append happens AFTER experienceGenerationSchema.parse because only the
+          // append happens AFTER gameRouteExperienceGenerationSchema.parse because only the
           // server can resolve macros, so the lore never passes the 16,000-char
           // `instructions` cap — the completed prompt is checked against model context.
           content: lorebookContext
@@ -15639,7 +15774,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           gameGenerationParameters,
           conn.provider,
         );
-        options.maxTokens = clampGameMaxOutputTokens({
+        options.maxTokens = clampGenerationMaxOutputTokens({
           provider: conn.provider,
           model: conn.model ?? "",
           maxTokens: options.maxTokens!,
@@ -15871,13 +16006,11 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     },
   );
 
-  // ── PUT /game/:chatId/widgets ──
+  // PUT /game/:chatId/widgets
   // A caller that read the widgets first may pass them as `expected`: compared inside the write itself,
   // so widgets the game changed meanwhile (a turn's tags move their values) are refused, not replaced (#7743).
   app.put<{ Params: { chatId: string } }>("/:chatId/widgets", async (req, reply) => {
-    const { widgets: rawWidgets, expected } = z
-      .object({ widgets: z.array(hudWidgetSchema).max(MAX_GAME_HUD_WIDGETS), expected: z.unknown().optional() })
-      .parse(req.body);
+    const { widgets: rawWidgets, expected } = gameRouteWidgetsBodySchema.parse(req.body);
     const checksBaseline = "expected" in ((req.body ?? {}) as object);
     const widgets = sanitizeGameHudWidgets(rawWidgets, true);
     const chats = createChatsStorage(app.db);
@@ -15920,7 +16053,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { ok: true };
   });
 
-  // ── PATCH /game/:chatId/data ──
+  // PATCH /game/:chatId/data
   // The State Editor's hand edits of the game's own data (#7743). Only allow-listed keys, each
   // checked; refused whole when any key changed since the editor opened it. Never the generic
   // metadata PATCH, which merges any key unchecked and replaces lists like gameNpcs wholesale.
@@ -15933,7 +16066,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     }
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(req.params.chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
     if (chat.mode !== "game") return reply.status(400).send({ error: "Not a game", issues: [] });
 
     // Party card sheets are read through the game's pinned ruleset, resolved once before the queue.
@@ -15953,7 +16086,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       }
       return result.patch;
     });
-    if (!updated) return reply.status(404).send({ error: "Chat not found" });
+    if (!updated) return notFound(reply, "Chat not found");
     if (issues.length > 0) {
       const stale = issues.some((issue) => issue.reason === "stale");
       return reply.status(stale ? 409 : 400).send({
@@ -15965,23 +16098,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { saved: edits.map((edit) => edit.key) };
   });
 
-  // ── POST /game/party-turn ──
-  // Generates the party's response to the latest GM narration.
-  // Uses the explicit override, else the chat/GM connection (there is no character-connection tier).
-  // Returns parsed PartyDialogueLine[] and the raw response text.
-  const partyTurnSchema = z.object({
-    chatId: z.string().min(1),
-    /** The GM narration the party is reacting to. */
-    narration: z.string().min(1).max(50000),
-    /** Optional player action text that preceded the GM narration. */
-    playerAction: z.string().max(5000).optional(),
-    /** Override connection (falls back to the chat/GM connection). */
-    connectionId: z.string().optional(),
-    debugMode: z.boolean().optional().default(false),
-  });
+  // POST /game/party-turn
 
   app.post("/party-turn", async (req, reply) => {
-    const input = partyTurnSchema.parse(req.body);
+    const input = gameRoutePartyTurnSchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     const connections = createConnectionsStorage(app.db);
     const chars = createCharactersStorage(app.db);
@@ -16120,7 +16240,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     let playerName = "Player";
     if (setupConfig.personaId) {
       try {
-        const persona = await chars.getPersona(setupConfig.personaId);
+        const persona = (await chars.getPersona(setupConfig.personaId, input.chatId))?.data;
         if (persona) {
           playerName = persona.name || "Player";
         }
@@ -16227,24 +16347,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { raw: cleanRaw };
   });
 
-  const spotifySceneTrackSelectionSchema = z.object({
-    uri: z.string().min(1).max(300),
-    name: z.string().max(300).nullable().optional(),
-    artist: z.string().max(300).nullable().optional(),
-    album: z.string().max(300).nullable().optional(),
-    reason: z.string().max(500).nullable().optional(),
-  });
-
-  // ── POST /game/spotify/candidates ──
-  // Builds a mechanical shortlist from the configured Spotify source. Scene analysis
-  // then chooses one track from this bounded list, so the model never sees a giant playlist.
-  const spotifyCandidatesSchema = z.object({
-    chatId: z.string().min(1),
-    narration: z.string().max(50000).optional().default(""),
-    playerAction: z.string().max(5000).optional(),
-    context: z.record(z.string(), z.unknown()).prefault({}),
-    limit: z.number().min(1).max(50).optional().default(50),
-  });
+  // POST /game/spotify/candidates
 
   function normalizeSpotifyTrackHistory(value: unknown): string[] {
     return Array.isArray(value)
@@ -16255,11 +16358,11 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   }
 
   app.post("/spotify/candidates", async (req, reply) => {
-    const input = spotifyCandidatesSchema.parse(req.body);
+    const input = gameRouteSpotifyCandidatesSchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     const agents = createAgentsStorage(app.db);
     const chat = await chats.getById(input.chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
 
     const meta = parseMeta(chat.metadata);
     const query = buildGameSpotifySceneQuery({
@@ -16295,21 +16398,14 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     }
   });
 
-  // ── POST /game/spotify/play ──
-  // Plays the track picked by scene analysis in the global Spotify widget.
-  const spotifyPlaySchema = z.object({
-    chatId: z.string().min(1),
-    track: spotifySceneTrackSelectionSchema,
-    deviceId: z.string().min(1).nullable().optional(),
-    mobileDeviceOnly: z.boolean().optional(),
-  });
+  // POST /game/spotify/play
 
   app.post("/spotify/play", async (req, reply) => {
-    const input = spotifyPlaySchema.parse(req.body);
+    const input = gameRouteSpotifyPlaySchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     const agents = createAgentsStorage(app.db);
     const chat = await chats.getById(input.chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
 
     try {
       return await playGameSpotifyTrack({
@@ -16327,18 +16423,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     }
   });
 
-  // ── POST /game/scene-wrap ──
-  // Scene wrap-up using a regular LLM connection (fallback when sidecar isn't available).
-  // Uses the same prompt as the sidecar scene analyzer but via API.
-  const sceneWrapSchema = sceneAnalysisRequestSchema.extend({
-    chatId: z.string().min(1),
-    streaming: z.boolean().optional().default(true),
-    /** Override connection (falls back to scene connection → GM connection). */
-    connectionId: z.string().optional(),
-  });
+  // POST /game/scene-wrap
 
   app.post("/scene-wrap", async (req, reply) => {
-    const input = sceneWrapSchema.parse(req.body);
+    const input = gameRouteSceneWrapSchema.parse(req.body);
     const requestDebug = input.debugMode === true;
     const debugOverrideEnabled = requestDebug || isDebugAgentsEnabled();
     const debugLogsEnabled = debugOverrideEnabled || logger.isLevelEnabled("debug");
@@ -16508,7 +16596,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       };
       const parsed = postProcessSceneResult(rawParsed as import("@marinara-engine/shared").SceneAnalysis, ppCtx);
 
-      // ── Dynamic music & ambient scoring ──
+      // Dynamic music & ambient scoring
       // Replace LLM outputs with deterministic rule-based picks.
       // Read available tags from server-side manifest instead of client payload.
       const assetManifest = getAssetManifest();
@@ -16561,7 +16649,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         (parsed as unknown as Record<string, unknown>).illustration = null;
       }
 
-      // ── Scene asset preparation ──
+      // Scene asset preparation
       // When sprite generation is enabled, scene-wrap may resolve cheap local
       // assets such as character-library portraits.
       //
@@ -16593,7 +16681,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
               logger.debug("[game/scene-wrap] illustration generation deferred to /game/generate-assets");
             }
 
-            // ── Background generation ──
+            // Background generation
             // Check if the scene analysis picked a bg tag that doesn't exist
             const chosenBg = (sceneResult.background as string) ?? null;
             if (chosenBg && chosenBg !== "black" && chosenBg !== "none") {
@@ -16611,7 +16699,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
               }
             }
 
-            // ── NPC portrait generation ──
+            // NPC portrait generation
             // First, try to resolve avatars from the character library (cheap, in-memory).
             // Actual image generation for NPCs missing portraits is deferred to the client's
             // follow-up POST /game/generate-assets so it doesn't block scene-wrap — which
@@ -16700,135 +16788,17 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     }
   });
 
-  // ── POST /game/generate-assets ──
-  // Fire-and-forget asset generation for the sidecar path.
-  // The client calls this after receiving a scene result with unresolvable tags.
-  const imageSizeSchema = z.object({
-    width: z.number().int().min(64).max(4096),
-    height: z.number().int().min(64).max(4096),
-  });
-  const imageSizesSchema = z
-    .object({
-      background: imageSizeSchema.optional(),
-      portrait: imageSizeSchema.optional(),
-      selfie: imageSizeSchema.optional(),
-    })
-    .optional();
-  const imagePromptOverrideSchema = z
-    .array(
-      z.object({
-        id: z.string().min(1).max(200),
-        prompt: z.string().min(1).max(7000),
-        negativePrompt: z.string().max(7000).optional(),
-      }),
-    )
-    .max(32)
-    .optional();
-  const generateAssetsSchema = z.object({
-    chatId: z.string().min(1),
-    /** Background tag that didn't resolve (the scene model suggested it). */
-    backgroundTag: z.string().max(500).optional(),
-    /** Optional prompt text for the background when the tag is only a cache/asset key. */
-    backgroundDescription: z.string().min(1).max(5000).optional(),
-    /** Force user-requested background generation instead of reusing an existing slug. */
-    forceBackground: z.boolean().optional(),
-    /** NPCs needing portraits: [{ name, description }] */
-    npcsNeedingAvatars: z
-      .array(
-        z.object({
-          name: z.string().min(1).max(200),
-          description: z.string().max(5000),
-          gender: z.string().max(80).nullable().optional(),
-          pronouns: z.string().max(80).nullable().optional(),
-        }),
-      )
-      .max(10)
-      .optional(),
-    forceNpcAvatarNames: z.array(z.string().min(1).max(200)).max(10).optional(),
-    illustration: z
-      .object({
-        segment: z.number().int().min(0).max(500).optional(),
-        prompt: z.string().min(40).max(5000),
-        title: z.string().max(160).optional(),
-        characters: z.array(z.string().min(1).max(200)).max(6).optional(),
-        reason: z.string().max(300).optional(),
-        slug: z.string().max(80).optional(),
-      })
-      .optional(),
-    /** Full completed turn narration/dialogue used to summarize the image prompt before illustration generation. */
-    illustrationNarration: z.string().max(50000).optional(),
-    imageSizes: imageSizesSchema,
-    promptOverrides: imagePromptOverrideSchema,
-    useAvatarReferences: z.boolean().optional(),
-    includeCharacterAppearance: z.boolean().optional(),
-    forceIllustration: z.boolean().optional(),
-    queueImageGenerationRequests: z.boolean().default(true),
-    debugMode: z.boolean().optional().default(false),
-  });
-
-  const generateSceneVideoSchema = z.object({
-    chatId: z.string().min(1),
-    illustrationTag: z.string().max(500).optional(),
-    galleryImageId: z.string().max(200).optional(),
-    durationSeconds: z.number().int().min(1).max(60).optional(),
-    aspectRatio: z.enum(["16:9", "9:16"]).optional(),
-    promptOverride: z.string().trim().min(1).max(20_000).optional(),
-    previewOnly: z.boolean().optional().default(false),
-    queueMediaGenerationRequests: z.boolean().optional().default(true),
-    debugMode: z.boolean().optional().default(false),
-  });
-
-  const listStoryboardsQuerySchema = z.object({
-    messageId: z.string().min(1).optional(),
-    swipeIndex: z.coerce.number().int().min(0).optional(),
-    limit: z.coerce.number().int().min(1).max(500).optional().default(250),
-  });
-
-  const generateStoryboardSchema = z.object({
-    chatId: z.string().min(1),
-    messageId: z.string().min(1),
-    swipeIndex: z.number().int().min(0).optional().default(0),
-    sections: z
-      .array(
-        z.object({
-          index: z.number().int().min(0).max(1000),
-          kind: z.enum(["narration", "dialogue", "readable", "system", "user", "assistant"]),
-          speaker: z.string().max(200).optional().nullable(),
-          content: z.string().min(1).max(6000),
-        }),
-      )
-      .max(GAME_STORYBOARD_KEYFRAME_COUNT_MAX)
-      .optional(),
-    keyframeCount: z
-      .number()
-      .int()
-      .min(GAME_STORYBOARD_KEYFRAME_COUNT_MIN)
-      .max(GAME_STORYBOARD_KEYFRAME_COUNT_MAX)
-      .optional(),
-    durationSeconds: z
-      .number()
-      .int()
-      .min(GAME_STORYBOARD_ANIMATION_DURATION_SECONDS_MIN)
-      .max(GAME_STORYBOARD_ANIMATION_DURATION_SECONDS_MAX)
-      .optional(),
-    aspectRatio: z.enum(["16:9", "9:16"]).optional().default("16:9"),
-    generateVideos: z.boolean().optional(),
-    automatic: z.boolean().optional().default(false),
-    previewOnly: z.boolean().optional().default(false),
-    plannedStoryboard: z.unknown().optional(),
-    promptOverrides: imagePromptOverrideSchema,
-    debugMode: z.boolean().optional().default(false),
-  });
+  // POST /game/generate-assets
 
   app.get<{
     Params: { chatId: string };
     Querystring: { messageId?: string; swipeIndex?: string; limit?: string };
   }>("/storyboards/:chatId", async (req, reply) => {
     const { chatId } = req.params;
-    const query = listStoryboardsQuerySchema.parse(req.query);
+    const query = gameRouteListStoryboardsQuerySchema.parse(req.query);
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
 
     const storyboards = createGameStoryboardsStorage(app.db);
     const gallery = createGalleryStorage(app.db);
@@ -16845,7 +16815,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   });
 
   app.post("/storyboard/generate", async (req, reply) => {
-    const input = generateStoryboardSchema.parse(req.body);
+    const input = gameRouteGenerateStoryboardSchema.parse(req.body);
     const storyboardAbortSignal = createResponseAbortSignal(
       reply,
       GAME_SCENE_VIDEO_GENERATION_TIMEOUT_MS,
@@ -16873,7 +16843,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       await recoverStaleGameStoryboards(storyboards, storyboardRecoveryCutoff(), "storyboard generate", input.chatId);
 
       const chat = await chats.getById(input.chatId);
-      if (!chat) return reply.status(404).send({ error: "Chat not found" });
+      if (!chat) return notFound(reply, "Chat not found");
       const ownerMode = chat.mode === "game" ? "game" : chat.mode === "roleplay" ? "roleplay" : null;
       if (!ownerMode) {
         return reply.status(400).send({ error: "Storyboards are available only in Game and Roleplay chats." });
@@ -16881,9 +16851,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
 
       const message = await chats.getMessage(input.messageId);
       if (!message || message.chatId !== input.chatId) {
-        return reply
-          .status(404)
-          .send({ error: ownerMode === "game" ? "GM message not found" : "Assistant message not found" });
+        return notFound(reply, ownerMode === "game" ? "GM message not found" : "Assistant message not found");
       }
       if (message.role !== "assistant" && message.role !== "narrator") {
         return reply.status(400).send({
@@ -17005,9 +16973,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           : meta.roleplayStoryboardAutoGenerateMode === "animation");
       const enableGen =
         (ownerMode === "game" && !!meta.enableSpriteGeneration) ||
-        readTrimmedString(meta.storyboardAgentImageConnectionId) !== null;
+        trimmedStringOrNull(meta.storyboardAgentImageConnectionId) !== null;
       const imgConnId =
-        readTrimmedString(meta.storyboardAgentImageConnectionId) ??
+        trimmedStringOrNull(meta.storyboardAgentImageConnectionId) ??
         (ownerMode === "game" ? await resolveGameImageConnectionId(meta, agents) : null);
       if (!enableGen || !imgConnId) {
         return reply.status(400).send({
@@ -17018,7 +16986,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         });
       }
       const imgConn = await connections.getWithKey(imgConnId);
-      if (!imgConn) return reply.status(404).send({ error: "Image generation connection not found" });
+      if (!imgConn) return notFound(reply, "Image generation connection not found");
       const storyboardImageRequestContext = {
         imgSource: (imgConn as any).imageGenerationSource || imgConn.model || "",
         imgModel: imgConn.model || "",
@@ -17052,10 +17020,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         : storyboardReferenceImageLimit;
 
       const sceneConnId =
-        readTrimmedString(meta.storyboardAgentPromptConnectionId) ||
+        trimmedStringOrNull(meta.storyboardAgentPromptConnectionId) ||
         (ownerMode === "game"
-          ? readTrimmedString(meta.gameSceneConnectionId) ||
-            readTrimmedString((meta.gameSetupConfig as Record<string, unknown> | null)?.sceneConnectionId)
+          ? trimmedStringOrNull(meta.gameSceneConnectionId) ||
+            trimmedStringOrNull((meta.gameSetupConfig as Record<string, unknown> | null)?.sceneConnectionId)
           : null);
       const { conn, baseUrl, defaultGenerationParameters } = await resolveConnection(connections, sceneConnId, chat);
       const includeChatParameters = inheritsChatGenerationParameters({
@@ -17133,6 +17101,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
               allowedCharacterNames: storyboardCharacterContext.allowedCharacterNames,
               maxVisibleCharacters: storyboardMaxVisibleCharacters,
               structuredCharacterPrompts,
+              characterPromptLimit: storyboardCharacterPromptLimit,
               characterAppearanceContextBlock: storyboardAppearanceContextBlock,
             })
           : buildRoleplayStoryboardMessages({
@@ -17151,6 +17120,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
                     : null,
               }),
               characterAppearanceContextBlock: storyboardAppearanceContextBlock,
+              characterPromptLimit: storyboardCharacterPromptLimit,
             });
       if (debugLogsEnabled) {
         debugLog(
@@ -17297,7 +17267,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         ownerMode === "game"
           ? meta.gameStoryboardUsePromptTemplate !== false
           : meta.roleplayStoryboardUsePromptTemplate !== false;
-      const storyboardImagePromptTemplateId = readTrimmedString(
+      const storyboardImagePromptTemplateId = trimmedStringOrNull(
         ownerMode === "game" ? meta.gameStoryboardImagePromptTemplateId : meta.roleplayStoryboardImagePromptTemplateId,
       );
       const storyboardImagePromptTemplates =
@@ -17452,7 +17422,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         turnNumber: ownerMode === "game" ? storyboardTurnNumberForMessage(allMessages, input.messageId) : null,
         title: plan.title,
         sourceNarration,
-        sourceNarrationHash: roleplaySourceNarrationHash ?? storyboardSourceNarrationHash(sourceNarration),
+        sourceNarrationHash: roleplaySourceNarrationHash ?? sha256Hex(sourceNarration),
         status: "rendering_images",
         provider: conn.provider,
         model: conn.model ?? "",
@@ -17488,7 +17458,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       let videoFallback: Awaited<ReturnType<typeof resolveVideoConnectionFallback>> = undefined;
       if (generateStoryboardVideos && !usedFallbackStoryboardPlanner) {
         const videoConnectionId =
-          readTrimmedString(meta.storyboardAgentVideoConnectionId) ??
+          trimmedStringOrNull(meta.storyboardAgentVideoConnectionId) ??
           (ownerMode === "game" ? await resolveGameVideoConnectionId(meta, connections) : null);
         const videoConn = videoConnectionId ? await connections.getWithKey(videoConnectionId) : null;
         if (videoConn?.provider === "video_generation") {
@@ -17753,6 +17723,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
                       resolution: videoRuntime.resolution,
                       comfyWorkflow: videoRuntime.comfyWorkflow,
                       comfyLoras: videoRuntime.comfyLoras,
+                      customHeaders: videoRuntime.customHeaders,
                       fps: videoRuntime.comfyFps,
                       atlasModelOptions: videoRuntime.atlasModelOptions,
                       referenceImage: exactReferenceImage,
@@ -17870,7 +17841,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
             storyboardRow.chatId,
           );
           if (!updatedStoryboard) throw new Error("Storyboard metadata could not be reloaded");
-          const storyboardAgentConfigId = readTrimmedString(meta.storyboardAgentConfigId);
+          const storyboardAgentConfigId = trimmedStringOrNull(meta.storyboardAgentConfigId);
           if (ownerMode === "roleplay" && generatedImages > 0 && storyboardAgentConfigId) {
             await agents
               .saveRun({
@@ -17932,7 +17903,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const { chatId } = req.params;
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
 
     const videos = await createGameSceneVideosStorage(app.db).listByChatId(chatId);
     return { videos: videos.map((video) => serializeGameSceneVideo(video)) };
@@ -17956,12 +17927,11 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       const storage = createGameSceneVideosStorage(app.db);
       const videos = await storage.listByChatId(chatId);
       const matchingRow = videos.find((video) => video.filePath.replace(/\\/g, "/") === normalizedFilePath);
-      if (!matchingRow) return reply.status(404).send({ error: "Scene video not found" });
+      if (!matchingRow) return notFound(reply, "Scene video not found");
 
-      const filePath = assertInsideDir(GAME_SCENE_VIDEOS_ROOT, join(GAME_SCENE_VIDEOS_ROOT, chatId, filename));
-      if (!existsSync(filePath)) return reply.status(404).send({ error: "Scene video file not found" });
-      const video = await validateVideoAssetFile(filePath, filename);
-      if (!video) return reply.status(404).send({ error: "Scene video file not found" });
+      // A missing file fails the check with the same 404.
+      const video = await openGameSceneVideoFile(chatId, filename);
+      if (!video) return notFound(reply, "Scene video file not found");
 
       return sendValidatedMediaFile(reply, video, {
         method: req.method,
@@ -17972,7 +17942,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   );
 
   app.post("/generate-scene-video", async (req, reply) => {
-    const input = generateSceneVideoSchema.parse(req.body);
+    const input = gameRouteGenerateSceneVideoSchema.parse(req.body);
     const requestDebug = input.debugMode === true;
     const debugOverrideEnabled = requestDebug || isDebugAgentsEnabled();
     const debugLogsEnabled = debugOverrideEnabled || logger.isLevelEnabled("debug");
@@ -17986,7 +17956,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     const promptOverridesStorage = createPromptOverridesStorage(app.db);
 
     const chat = await chats.getById(input.chatId);
-    if (!chat) return reply.status(404).send({ error: "Chat not found" });
+    if (!chat) return notFound(reply, "Chat not found");
 
     const meta = parseMeta(chat.metadata);
     if (meta.gameSceneVideosEnabled === false) {
@@ -17998,7 +17968,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     }
 
     const videoConn = await connections.getWithKey(videoConnectionId);
-    if (!videoConn) return reply.status(404).send({ error: "Video generation connection not found" });
+    if (!videoConn) return notFound(reply, "Video generation connection not found");
     if (videoConn.provider !== "video_generation") {
       return reply.status(400).send({ error: "The selected connection is not a video generation connection." });
     }
@@ -18017,7 +17987,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       // so the owning chat is not necessarily this one (permanent-lease risk accepted, #5611).
       const galleryImage = await gallery.getById(requestedGalleryImageId);
       if (!galleryImage || !(await galleryImageBelongsToGameScope(chats, chat, galleryImage.chatId))) {
-        return reply.status(404).send({ error: "Gallery illustration not found" });
+        return notFound(reply, "Gallery illustration not found");
       }
       const galleryImagePath = resolveGalleryImagePath(galleryImage);
       if (!galleryImagePath) {
@@ -18035,7 +18005,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       sourceTitle = sceneTitleFromGalleryImage(galleryImage);
       sourceDescription = `the selected gallery illustration (${galleryImage.id})`;
     } else {
-      illustrationTag = illustrationTag || readTrimmedString(meta.gameLastIllustrationTag) || "";
+      illustrationTag = illustrationTag || trimmedStringOrNull(meta.gameLastIllustrationTag) || "";
       if (!illustrationTag) {
         return reply.status(400).send({ error: "Generate a scene illustration before generating a scene video." });
       }
@@ -18069,6 +18039,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       comfyWorkflow,
       comfyLoras,
       comfyFps,
+      customHeaders,
       atlasModelOptions,
       activeDefaults: activeVideoDefaults,
       hasStoredDefaults,
@@ -18176,6 +18147,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         resolution,
         comfyWorkflow,
         comfyLoras,
+        customHeaders,
         fps: comfyFps,
         atlasModelOptions,
         referenceImage,
@@ -18221,7 +18193,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   });
 
   app.post("/generate-assets/preview", async (req) => {
-    const input = generateAssetsSchema.parse(req.body);
+    const input = gameRouteGenerateAssetsSchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     const connections = createConnectionsStorage(app.db);
     const agents = createAgentsStorage(app.db);
@@ -18317,6 +18289,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       height: number;
     }> = [];
     let resolvedIllustration: Pick<SceneIllustrationRequest, "prompt" | "characters"> | undefined;
+    let reviewedNpcStoryProfiles: ReturnType<typeof npcStoryProfilesForReview> | undefined;
 
     if (backgroundGenerationEnabled && input.backgroundTag) {
       const slug = generatedBackgroundSlug(input.backgroundTag, gameArtFamily(meta));
@@ -18369,7 +18342,8 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       const sessionNumber = currentGameSessionNumber(meta);
       if (input.forceIllustration === true || isIllustrationAllowed(meta, approxTurnNumber, sessionNumber)) {
         const charStore = createCharactersStorage(app.db);
-        const allChars = await charStore.list();
+        // The library plus the chat's own cards, so a party member moved to Personas keeps its references.
+        const allChars = await charStore.listIncluding(gameChatCardIds(chat, meta));
         const illustrationCharacterAssets = emptyIllustrationCharacterAssetMaps();
         const resolveAppearance = createIllustrationAppearanceResolver({
           db: app.db,
@@ -18378,12 +18352,19 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           setupConfig: setupCfg,
           worldState: latestImageState,
         });
-        await addCharacterRowsIllustrationAssets(
-          illustrationCharacterAssets,
-          allChars,
-          characterGallery,
-          resolveAppearance,
-        );
+        // #9673: load only the library characters the illustration names, not the whole library.
+        const loadedIllustrationCharacterIds = new Set<string>();
+        const loadNamedIllustrationCharacters = (requestedNames: readonly string[]) =>
+          addRequestedCharacterIllustrationAssets({
+            maps: illustrationCharacterAssets,
+            characters: allChars,
+            requestedNames,
+            loadedIds: loadedIllustrationCharacterIds,
+            characterGallery,
+            resolveAppearance,
+            includeReferenceImage: useAvatarReferences,
+          });
+        await loadNamedIllustrationCharacters((input.illustration as SceneIllustrationRequest).characters ?? []);
         // #7053: the preview route previews the same prompt the real route sends,
         // so it must resolve the persona identically or the preview understates
         // the appearance a frame will actually carry.
@@ -18429,6 +18410,8 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           narration: input.illustrationNarration,
           characterAppearanceContextBlock,
         });
+        // Narration can name characters the request did not; load just those as well.
+        await loadNamedIllustrationCharacters(illustration.characters ?? []);
         resolvedIllustration = {
           prompt: illustration.prompt,
           characters: illustration.characters,
@@ -18534,6 +18517,25 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       }
 
       const charAvatarByName = await loadGameAvatarLookup(meta, parseChatCharacterIds(chat.characterIds));
+      // As generate-assets does: an NPC nothing describes yet is read from the story, so the prompt shown for review
+      // is the one that would be drawn.
+      const storyProfiles = await readNpcStoryProfiles({
+        names: undescribedPortraitNpcNames(input.npcsNeedingAvatars, {
+          forceNpcAvatarNames,
+          existingNpcAvatarByName,
+          charAvatarByName,
+          currentNpcs,
+          presentCharacters,
+        }),
+        connections,
+        chats,
+        chat,
+        meta,
+        setupConfig: setupCfg,
+        debugLog: debugLogsEnabled ? debugLog : undefined,
+      });
+      // Sent back with the confirmed prompts, so generate-assets saves the profile these prompts were built from.
+      reviewedNpcStoryProfiles = npcStoryProfilesForReview(input.npcsNeedingAvatars, storyProfiles);
 
       type PreviewAssetItem = (typeof items)[number];
       const portraitPreviewItems: Array<PreviewAssetItem | null> = new Array(input.npcsNeedingAvatars.length).fill(
@@ -18552,15 +18554,25 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           if (!forceNpcAvatar && findCharAvatarFuzzy(npc.name, charAvatarByName)) continue;
           const metadataNpc = findNpcRecordByName(currentNpcs, npc.name);
           const presentCharacter = findRecordByName(presentCharacters, npc.name);
-          const appearance = resolveNpcPortraitAppearance(npc, metadataNpc, presentCharacter);
+          const storyProfile = storyProfiles.get(normalizeCharacterLookupName(npc.name));
+          const appearance =
+            resolveNpcPortraitAppearance(npc, metadataNpc, presentCharacter) || storyProfile?.description || "";
           const promptOverride = promptOverrideById.get(gameImagePromptReviewId("portrait", npc.name));
 
           const compiledReviewPrompt = await buildNpcPortraitProviderPrompt({
             chatId: input.chatId,
             npcName: npc.name,
             appearance,
-            gender: npc.gender ?? metadataNpc?.gender ?? optionalTrimmedString(presentCharacter?.gender),
-            pronouns: npc.pronouns ?? metadataNpc?.pronouns ?? optionalTrimmedString(presentCharacter?.pronouns),
+            gender:
+              trimmedStringOrNull(npc.gender) ??
+              trimmedStringOrNull(metadataNpc?.gender) ??
+              trimmedStringOrNull(presentCharacter?.gender) ??
+              storyProfile?.gender,
+            pronouns:
+              trimmedStringOrNull(npc.pronouns) ??
+              trimmedStringOrNull(metadataNpc?.pronouns) ??
+              trimmedStringOrNull(presentCharacter?.pronouns) ??
+              storyProfile?.pronouns,
             artStyle,
             imgSource,
             imgModel,
@@ -18599,11 +18611,11 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       items.push(...portraitPreviewItems.filter((item): item is PreviewAssetItem => item !== null));
     }
 
-    return { items, resolvedIllustration };
+    return { items, resolvedIllustration, npcStoryProfiles: reviewedNpcStoryProfiles };
   });
 
   app.post("/generate-assets", async (req, reply) => {
-    const input = generateAssetsSchema.parse(req.body);
+    const input = gameRouteGenerateAssetsSchema.parse(req.body);
     const assetAbortSignal = createResponseAbortSignal(
       reply,
       GAME_ASSET_GENERATION_TIMEOUT_MS,
@@ -18740,7 +18752,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       let generatedIllustration: { tag: string; segment?: number } | null = null;
       const generatedNpcAvatars: Array<{ name: string; avatarUrl: string }> = [];
 
-      // ── Generate background ──
+      // Generate background
       if (!assetAbortSignal.aborted && backgroundGenerationEnabled && input.backgroundTag) {
         const slug = generatedBackgroundSlug(input.backgroundTag, gameArtFamily(meta));
         const backgroundDescription =
@@ -18802,7 +18814,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         }
       }
 
-      // ── Generate rare VN illustration ──
+      // Generate rare VN illustration
       if (!assetAbortSignal.aborted && input.illustration) {
         const allMsgs = await chats.listMessages(input.chatId);
         const approxTurnNumber = Math.max(1, allMsgs.filter((message) => message.role === "user").length + 1);
@@ -18811,7 +18823,8 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           logger.info("[game/generate-assets] illustration skipped: cooldown active");
         } else {
           const charStore = createCharactersStorage(app.db);
-          const allChars = await charStore.list();
+          // The library plus the chat's own cards, so a party member moved to Personas keeps its references.
+          const allChars = await charStore.listIncluding(gameChatCardIds(chat, meta));
           const illustrationCharacterAssets = emptyIllustrationCharacterAssetMaps();
           const resolveAppearance = createIllustrationAppearanceResolver({
             db: app.db,
@@ -18820,12 +18833,19 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
             setupConfig: setupCfg,
             worldState: latestImageState,
           });
-          await addCharacterRowsIllustrationAssets(
-            illustrationCharacterAssets,
-            allChars,
-            characterGallery,
-            resolveAppearance,
-          );
+          // #9673: load only the library characters the illustration names, not the whole library.
+          const loadedIllustrationCharacterIds = new Set<string>();
+          const loadNamedIllustrationCharacters = (requestedNames: readonly string[]) =>
+            addRequestedCharacterIllustrationAssets({
+              maps: illustrationCharacterAssets,
+              characters: allChars,
+              requestedNames,
+              loadedIds: loadedIllustrationCharacterIds,
+              characterGallery,
+              resolveAppearance,
+              includeReferenceImage: useAvatarReferences,
+            });
+          await loadNamedIllustrationCharacters((input.illustration as SceneIllustrationRequest).characters ?? []);
           // #7053: the chat persona is a visible participant like any character,
           // but only character rows were loaded here, so the persona never reached
           // `charDescriptionByName` and produced no appearance line at all.
@@ -18873,6 +18893,15 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
             debugLog: debugLogsEnabled ? debugLog : undefined,
             signal: assetAbortSignal,
           });
+          // Narration can name characters the request did not; load just those as well.
+          await loadNamedIllustrationCharacters(illustration.characters ?? []);
+          if (debugLogsEnabled) {
+            debugLog(
+              "[debug/game/illustration-references] library characters loaded=%d of %d",
+              loadedIllustrationCharacterIds.size,
+              allChars.length,
+            );
+          }
           const promptOverride = promptOverrideById.get(gameImagePromptReviewId("illustration", illustrationReviewKey));
           const referenceImageLimit = resolveSceneIllustrationReferenceImageLimit({
             imgSource,
@@ -19006,7 +19035,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
         }
       }
 
-      // ── Generate NPC avatars ──
+      // Generate NPC avatars
       if (!assetAbortSignal.aborted && input.npcsNeedingAvatars?.length) {
         const forceNpcAvatarNames = new Set(
           (input.forceNpcAvatarNames ?? []).map((name) => normalizeJournalMatch(name)).filter(Boolean),
@@ -19035,6 +19064,30 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           parseChatCharacterIds((latestChat ?? chat).characterIds),
         );
 
+        // A portrait about to be drawn for an NPC nothing has described yet (a name-only request with the
+        // Character Tracker off, say): read who they are from the story first, for the picture and the Journal.
+        const undescribedNpcNames = undescribedPortraitNpcNames(input.npcsNeedingAvatars, {
+          forceNpcAvatarNames,
+          existingNpcAvatarByName,
+          charAvatarByName,
+          currentNpcs,
+          presentCharacters,
+        });
+        // The profiles the prompt review showed come back with the confirmed prompts: reuse them, so a second
+        // lookup that fails cannot leave the Journal entry blank under a portrait drawn from them.
+        const reviewedStoryProfiles = npcStoryProfilesFromRequest(input.npcStoryProfiles);
+        const readStoryProfiles = await readNpcStoryProfiles({
+          names: undescribedNpcNames.filter((name) => !reviewedStoryProfiles.has(normalizeCharacterLookupName(name))),
+          connections,
+          chats,
+          chat,
+          meta: latestMeta,
+          setupConfig: setupCfg,
+          debugLog: debugLogsEnabled ? debugLog : undefined,
+          signal: assetAbortSignal,
+        });
+        const storyProfiles = new Map([...readStoryProfiles, ...reviewedStoryProfiles]);
+
         let nextNpcIndex = 0;
         const runPortraitWorker = async () => {
           while (!assetAbortSignal.aborted) {
@@ -19058,13 +19111,23 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
               }
               const metadataNpc = findNpcRecordByName(currentNpcs, npc.name);
               const presentCharacter = findRecordByName(presentCharacters, npc.name);
-              const appearance = resolveNpcPortraitAppearance(npc, metadataNpc, presentCharacter);
+              const storyProfile = storyProfiles.get(normalizeCharacterLookupName(npc.name));
+              const appearance =
+                resolveNpcPortraitAppearance(npc, metadataNpc, presentCharacter) || storyProfile?.description || "";
               const avatarUrl = await generateNpcPortrait({
                 chatId: input.chatId,
                 npcName: npc.name,
                 appearance,
-                gender: npc.gender ?? metadataNpc?.gender ?? optionalTrimmedString(presentCharacter?.gender),
-                pronouns: npc.pronouns ?? metadataNpc?.pronouns ?? optionalTrimmedString(presentCharacter?.pronouns),
+                gender:
+                  trimmedStringOrNull(npc.gender) ??
+                  trimmedStringOrNull(metadataNpc?.gender) ??
+                  trimmedStringOrNull(presentCharacter?.gender) ??
+                  storyProfile?.gender,
+                pronouns:
+                  trimmedStringOrNull(npc.pronouns) ??
+                  trimmedStringOrNull(metadataNpc?.pronouns) ??
+                  trimmedStringOrNull(presentCharacter?.pronouns) ??
+                  storyProfile?.pronouns,
                 artStyle,
                 imgSource,
                 imgModel,
@@ -19108,22 +19171,17 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
 
         // Persist avatar URLs to NPC list in metadata
         if (generatedNpcAvatars.length > 0) {
-          const avatarEntries: SceneAssetNpcAvatarEntry[] = generatedNpcAvatars.map((generatedAvatar) => ({
-            ...generatedAvatar,
-            ...(() => {
-              const candidate = input.npcsNeedingAvatars?.find(
-                (npc) => normalizeJournalMatch(npc.name) === normalizeJournalMatch(generatedAvatar.name),
-              );
-              const metadataNpc = findNpcRecordByName(currentNpcs, generatedAvatar.name);
-              return {
-                description: candidate?.description?.trim() || metadataNpc?.description || "",
-                gender: candidate?.gender ?? metadataNpc?.gender,
-                pronouns: candidate?.pronouns ?? metadataNpc?.pronouns,
-              };
-            })(),
-          }));
           await chats.patchMetadata(input.chatId, (freshMeta) => {
             const freshNpcs = Array.isArray(freshMeta.gameNpcs) ? (freshMeta.gameNpcs as GameNpc[]) : [];
+            // Built on the NPC list as it is now: one saved while the portraits were drawn is not new.
+            const avatarEntries = buildGeneratedNpcAvatarEntries({
+              generatedAvatars: generatedNpcAvatars,
+              requested: input.npcsNeedingAvatars ?? [],
+              currentNpcs: freshNpcs,
+              presentCharacters,
+              sceneLocation: latestState?.location,
+              storyProfiles,
+            });
             const nextNpcs = upsertGameNpcAvatarEntries(freshNpcs, avatarEntries);
             return nextNpcs !== freshNpcs ? { gameNpcs: nextNpcs } : {};
           });
@@ -19154,25 +19212,10 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     }
   });
 
-  // ── POST /game/checkpoint ──
-  // Create a checkpoint (manual or auto-triggered).
-  const checkpointCreateSchema = z.object({
-    chatId: z.string().min(1),
-    label: z.string().min(1).max(200),
-    triggerType: z.enum([
-      "manual",
-      "session_start",
-      "session_end",
-      "combat_start",
-      "combat_end",
-      "location_change",
-      "auto_interval",
-      "state_editor_save",
-    ]),
-  });
+  // POST /game/checkpoint
 
   app.post("/checkpoint", async (req) => {
-    const input = checkpointCreateSchema.parse(req.body);
+    const input = gameRouteCheckpointCreateSchema.parse(req.body);
     const checkpoints = createCheckpointService(app.db);
     const stateStore = createGameStateStorage(app.db);
     const spatialStore = createSpatialContextStorage();
@@ -19213,7 +19256,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { id };
   });
 
-  // ── GET /game/:chatId/checkpoints ──
+  // GET /game/:chatId/checkpoints
   // List all checkpoints for a chat.
   app.get("/:chatId/checkpoints", async (req) => {
     const { chatId } = req.params as { chatId: string };
@@ -19221,7 +19264,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return checkpoints.listForChat(chatId);
   });
 
-  // ── DELETE /game/checkpoint/:id ──
+  // DELETE /game/checkpoint/:id
   // Delete a specific checkpoint.
   app.delete("/checkpoint/:id", async (req) => {
     const { id } = req.params as { id: string };
@@ -19232,27 +19275,41 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { ok: true };
   });
 
-  // ── POST /game/checkpoint/load ──
-  // Restore game state from a checkpoint.
-  // Creates a system message marking the restore point and copies the
-  // checkpoint's snapshot data as the new "latest" game state.
-  const checkpointLoadSchema = z.object({
-    chatId: z.string().min(1),
-    checkpointId: z.string().min(1),
-  });
+  // POST /game/checkpoint/load
 
   app.post("/checkpoint/load", async (req) => {
-    const input = checkpointLoadSchema.parse(req.body);
+    const input = gameRouteCheckpointLoadSchema.parse(req.body);
     const checkpointSvc = createCheckpointService(app.db);
+    const cp = await checkpointSvc.getById(input.checkpointId, input.chatId);
+    if (!cp) throw new Error("Checkpoint not found");
+    if (cp.chatId !== input.chatId) throw new Error("Checkpoint does not belong to this chat");
+
+    // Stop can leave a reply awaiting recovery after the request passes the route hook.
+    // Hold the queue from the fresh check through every restore write, including the anchor.
+    // Both the experience and world writers take their own lock before the metadata queue.
+    const capturedWorldEdits = parseJsonField<unknown>(cp.gameWorldEditsData, null);
+    const restore = () =>
+      withChatMetadataPatchQueue(input.chatId, () => restoreCheckpoint(input, cp, capturedWorldEdits));
+    return withExperienceStateWriteLock(input.chatId, () =>
+      capturedWorldEdits == null ? restore() : withWorldLock(`edits:${input.chatId}`, restore),
+    );
+  });
+
+  async function restoreCheckpoint(
+    input: z.infer<typeof gameRouteCheckpointLoadSchema>,
+    cp: StoredCheckpointRow,
+    capturedWorldEdits: unknown,
+  ) {
     const stateStore = createGameStateStorage(app.db);
     const spatialStore = createSpatialContextStorage();
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(input.chatId);
     if (!chat) throw new Error("Chat not found");
-
-    const cp = await checkpointSvc.getById(input.checkpointId, input.chatId);
-    if (!cp) throw new Error("Checkpoint not found");
-    if (cp.chatId !== input.chatId) throw new Error("Checkpoint does not belong to this chat");
+    const metadata = parseMeta(chat.metadata);
+    assertRoomGameSettled(metadata);
+    const room = hostsLiveRoom(metadata) ? (metadata.multiplayer as MultiplayerStoredRoom) : undefined;
+    if (room && Object.keys(recordOrEmpty(room.round?.submissions)).length)
+      throw Object.assign(new Error("Finish the multiplayer round before loading a checkpoint."), { statusCode: 409 });
 
     // New checkpoints carry immutable copies because the live tracker rows can
     // still be edited after capture. Older checkpoints fall back to their row IDs.
@@ -19383,14 +19440,14 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     // than the restore and still lose the delete-then-insert race, leaving the surviving row
     // carrying the lower number — at which point the next boot comparison prefers the stale
     // chat-metadata copy and resurrects the pre-restore world, the exact clobber #5406 exists
-    // to prevent. Lock order stays experience-lock -> metadata-queue: allocateWriteOrdinal takes
-    // the metadata queue from inside this lock, never the reverse. (This lock also closes the
-    // narrow race the #5405 stamp comment below tracked.)
-    await withExperienceStateWriteLock(input.chatId, async () => {
+    // to prevent. The restore already holds the metadata queue when allocating each ordinal.
+    {
       // Only experience rows are ordered: a turn-game keeps a single store, so it has nothing to
       // compare against and its rows stay null (see game_engine_state.writeOrdinal).
       const restoreOrdinal = async (gameType: string) =>
-        gameType.startsWith(EXPERIENCE_GAME_TYPE_PREFIX) ? await chats.allocateWriteOrdinal(input.chatId) : null;
+        gameType.startsWith(EXPERIENCE_GAME_TYPE_PREFIX)
+          ? await chats.allocateWriteOrdinal(input.chatId, { metadataQueueHeld: true })
+          : null;
       if (capturedEngineStates.length > 0) {
         for (const captured of capturedEngineStates) {
           // Restore clones take the same monotonic stamp as the save/import family (#5405) —
@@ -19441,7 +19498,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
           });
         }
       }
-    });
+    }
 
     // Restore chat metadata fields from checkpoint: the game's own keys it captured (#7742), and the
     // active state. A checkpoint from before gameMetadataData leaves those keys as they are, as before.
@@ -19452,14 +19509,17 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     // load restores and the edits it restores are put back together (a pair captured together
     // fits). It goes through the checks and the snapshot re-save of PUT /world/edits, never a
     // direct write to gameWorld; a capture from before the field leaves the layer as it is.
-    const capturedWorldEdits = parseJsonField<unknown>(cp.gameWorldEditsData, null);
     let worldEditsWrite: { previous: unknown } | null = null;
     let worldEditsRefusal: string | null = null;
     const restorePatch = (current: Record<string, unknown>): Record<string, unknown> => {
       const patch: Record<string, unknown> = {
         ...(restoresGameMetadata ? buildCheckpointGameMetadataRestore(capturedGameMetadata, current) : {}),
         ...(cp.gameState ? { gameActiveState: cp.gameState as GameActiveState } : {}),
+        ...(room && { multiplayer: { ...room, revision: room.revision + 1 } }),
       };
+      // Checkpoints do not rewind session status. Keep a concluded party's history with it, even after Stop.
+      if (current.gameSessionStatus === "concluded" && recordOrEmpty(current.multiplayer).role === "host")
+        delete patch.gamePreviousSessionSummaries;
       if (capturedWorldEdits == null) return patch;
       // Checked against the metadata this load produces, the restored story included.
       const restored = buildCheckpointWorldEditsRestore(capturedWorldEdits, { ...current, ...patch });
@@ -19475,10 +19535,8 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     // over gamePartyCharacterIds. So the load puts back the list it had at the save, in the same
     // queued write, or a member recruited after the save would come back at the next session.
     const capturedCharacterIds = parseJsonField<unknown>(cp.chatCharacterIdsData, null);
-    const applyRestore = async (
-      storage: ReturnType<typeof createChatsStorage>,
-      opts: { metadataQueueHeld?: boolean } = {},
-    ) =>
+    const opts = { metadataQueueHeld: true };
+    const applyRestore = async (storage: ReturnType<typeof createChatsStorage>) =>
       restoresGameMetadata && Array.isArray(capturedCharacterIds)
         ? await storage.patchMetadataWithCharacterIds(
             input.chatId,
@@ -19488,7 +19546,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
             }),
             opts,
           )
-        : cp.gameState || restoresGameMetadata || capturedWorldEdits != null
+        : cp.gameState || restoresGameMetadata || capturedWorldEdits != null || room
           ? await storage.patchMetadata(input.chatId, (current) => ({ ...restorePatch(current) }), opts)
           : null;
     // One save of a chat's edits at a time, the same lock PUT /world/edits holds — and the metadata
@@ -19496,26 +19554,23 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     // leave the restored story beside the snapshot of the world it replaced. The metadata queue is
     // taken before the transaction, the order chats.storage documents, and the patch runs with it
     // held so the write never waits on a queue the transaction is already serialising.
-    const restoreWorld = () =>
-      withChatMetadataPatchQueue(input.chatId, () =>
-        app.db.transaction(async (tx) => {
-          const saved = await applyRestore(createChatsStorage(tx), { metadataQueueHeld: true });
-          // Assigned only inside the queued updater, so read through a typed local.
-          const worldEditsWritten = worldEditsWrite as { previous: unknown } | null;
-          // The world with its restored layer is the snapshot from now on (W11).
-          if (worldEditsWritten && saved) {
-            await saveGameWorldSnapshot(tx, input.chatId, parseMeta(saved.metadata));
-          }
-          return saved;
-        }),
-      );
-    await (capturedWorldEdits == null ? applyRestore(chats) : withWorldLock(`edits:${input.chatId}`, restoreWorld));
+    if (capturedWorldEdits == null) await applyRestore(chats);
+    else
+      await app.db.transaction(async (tx) => {
+        const saved = await applyRestore(createChatsStorage(tx));
+        // Assigned only inside the queued updater, so read through a typed local.
+        const worldEditsWritten = worldEditsWrite as { previous: unknown } | null;
+        if (worldEditsWritten && saved) {
+          await saveGameWorldSnapshot(tx, input.chatId, parseMeta(saved.metadata));
+        }
+      });
     const worldEditsSkip = worldEditsRefusal as string | null;
     if (worldEditsSkip) {
       // The load still restores everything else; only the layer is left as it is.
       logger.warn("[game/checkpoint] %s: World Edits not restored: %s", input.chatId, worldEditsSkip);
     }
 
+    if (room) options.roomSessions?.gameChanged(input.chatId);
     return { ok: true, messageId: restoreMsg.id };
-  });
+  }
 }

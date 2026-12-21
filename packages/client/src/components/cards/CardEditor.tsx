@@ -1,10 +1,12 @@
-import type { ChangeEventHandler, CSSProperties, ReactNode, RefObject } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, Save, User } from "lucide-react";
+import { useState, type ChangeEventHandler, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { ArrowDown, ArrowUp, MoreHorizontal, User } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { EditorTabNavigation, type EditorTabItem } from "../ui/EditorTabNavigation";
 import { useTranslation } from "react-i18next";
+import { EditorHeader, EditorSaveButton } from "../ui/EditorHeader";
+import { ContextMenu, type ContextMenuItem } from "../ui/ContextMenu";
 
-interface CardEditorProps<T extends string> {
+export interface CardEditorProps<T extends string> {
   variant: "character" | "persona";
 
   onBack: () => void;
@@ -37,8 +39,15 @@ interface CardEditorProps<T extends string> {
   onRevealWorkingField: () => void;
   children: ReactNode;
 
+  /** Actions that stay visible beside Save, such as the favourite star. */
   actionsSlot?: ReactNode;
+  /** The rest of the card actions, behind a "…" button so the section pills keep their room. */
+  menuItems?: ContextMenuItem[];
   wrapContent?: (content: ReactNode) => ReactNode;
+  /** UI overhaul: the editor's own rail replaces this header. */
+  hideHeader?: boolean;
+  /** UI overhaul: wraps the body, e.g. to put the editor rail beside it. */
+  wrapBody?: (body: ReactNode) => ReactNode;
 }
 
 export function CardEditor<T extends string>({
@@ -68,9 +77,14 @@ export function CardEditor<T extends string>({
   onRevealWorkingField,
   children,
   actionsSlot,
+  menuItems,
   wrapContent,
+  hideHeader = false,
+  wrapBody,
 }: CardEditorProps<T>) {
   const { t } = useTranslation();
+  const [actionsMenu, setActionsMenu] = useState<{ x: number; y: number; keyboard: boolean } | null>(null);
+  const moreLabel = t("editor.actions.more");
   const character = variant === "character";
   const resolvedVersion = version || "1.0";
   const creatorText = creator
@@ -100,25 +114,16 @@ export function CardEditor<T extends string>({
 
   return (
     <>
-      <div
+      <EditorHeader
+        onBack={onBack}
+        busy={busy}
         className={cn(
-          "mari-editor-header mari-editor-header--with-nav mari-editor-header--card",
+          "mari-editor-header--card",
           variant === "character" && "mari-editor-header--dense",
+          hideHeader && "!hidden",
         )}
-      >
-        <div className="mari-editor-header-main mari-editor-header-main--identity">
-          <button
-            type="button"
-            onClick={onBack}
-            disabled={busy}
-            className="mari-editor-action inline-flex disabled:cursor-not-allowed disabled:opacity-50"
-            title={t("ui.noodle.noodlerframe.back")}
-            aria-label={t("ui.noodle.noodlerframe.back")}
-          >
-            <ArrowLeft size="1.125rem" />
-          </button>
-
-          {/* Avatar */}
+        mainClassName="mari-editor-header-main--identity"
+        tile={
           <div
             className={cn(
               "mari-editor-avatar-tile group relative",
@@ -157,7 +162,8 @@ export function CardEditor<T extends string>({
               onChange={onAvatarFileChange}
             />
           </div>
-
+        }
+        title={
           <div className="min-w-0 flex-1">
             <div className="mari-editor-title-line">
               <input
@@ -190,46 +196,70 @@ export function CardEditor<T extends string>({
               />
             </div>
           </div>
-        </div>
-
-        <EditorTabNavigation tabs={tabs} activeId={activeTab} onChange={onTabChange} />
-
-        <div className="mari-editor-actions flex">
-          <button
-            type="button"
-            onClick={onSave}
-            disabled={saveDisabled}
-            className={saveButtonClassName}
-            aria-label={saveLabel}
-            title={saveLabel}
-          >
-            <Save size="0.9375rem" />
-            <span className="mari-editor-save-label">{saveLabel}</span>
-          </button>
-          {actionsSlot}
-        </div>
-      </div>
+        }
+        nav={<EditorTabNavigation tabs={tabs} activeId={activeTab} onChange={onTabChange} />}
+        actions={
+          <>
+            <EditorSaveButton
+              label={saveLabel}
+              onClick={onSave}
+              disabled={saveDisabled}
+              className={saveButtonClassName}
+            />
+            {actionsSlot}
+            {menuItems && menuItems.length > 0 && (
+              <button
+                type="button"
+                onClick={(event) => {
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  setActionsMenu({ x: rect.right, y: rect.bottom + 4, keyboard: event.detail === 0 });
+                }}
+                className="mari-editor-action inline-flex"
+                title={moreLabel}
+                aria-label={moreLabel}
+                aria-haspopup="menu"
+                aria-expanded={!!actionsMenu}
+                data-card-editor-more
+              >
+                <MoreHorizontal size="1rem" />
+              </button>
+            )}
+            {actionsMenu && menuItems && (
+              <ContextMenu
+                x={actionsMenu.x}
+                y={actionsMenu.y}
+                autoFocus={actionsMenu.keyboard}
+                align="end"
+                items={menuItems}
+                onClose={() => setActionsMenu(null)}
+              />
+            )}
+          </>
+        }
+      />
 
       {/* Body */}
-      <div className="mari-editor-body relative">
-        {workingOffscreen && (
-          <button
-            type="button"
-            className="mari-topbar-status mari-field-chip"
-            data-state="working"
-            data-edge={workingOffscreen}
-            onClick={onRevealWorkingField}
-          >
-            {workingOffscreen === "above" ? (
-              <ArrowUp size="0.75rem" aria-hidden="true" />
-            ) : (
-              <ArrowDown size="0.75rem" aria-hidden="true" />
-            )}
-            {t("ui.characters.charactereditor.mariIsHere")}
-          </button>
-        )}
-        {wrapContent ? wrapContent(content) : content}
-      </div>
+      {(wrapBody ?? ((body: ReactNode) => body))(
+        <div className="mari-editor-body relative">
+          {workingOffscreen && (
+            <button
+              type="button"
+              className="mari-topbar-status mari-field-chip"
+              data-state="working"
+              data-edge={workingOffscreen}
+              onClick={onRevealWorkingField}
+            >
+              {workingOffscreen === "above" ? (
+                <ArrowUp size="0.75rem" aria-hidden="true" />
+              ) : (
+                <ArrowDown size="0.75rem" aria-hidden="true" />
+              )}
+              {t("ui.characters.charactereditor.mariIsHere")}
+            </button>
+          )}
+          {wrapContent ? wrapContent(content) : content}
+        </div>,
+      )}
     </>
   );
 }

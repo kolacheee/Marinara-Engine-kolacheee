@@ -26,8 +26,8 @@ const { getDB, closeDB } = await import("../../packages/server/src/db/connection
 const { characters } = await import("../../packages/server/src/db/schema/index.js");
 const { eq } = await import("../../packages/server/src/db/file-query.js");
 const { errorHandler } = await import("../../packages/server/src/middleware/error-handler.js");
-const { buildCompatibleCharacterExport, charactersRoutes } =
-  await import("../../packages/server/src/routes/characters.routes.js");
+const { charactersRoutes } = await import("../../packages/server/src/routes/characters.routes.js");
+const { buildCompatibleCharacterExport } = await import("../../packages/server/src/services/characters/card-export.js");
 const { backupRoutes } = await import("../../packages/server/src/routes/backup.routes.js");
 const { createCharactersStorage } = await import("../../packages/server/src/services/storage/characters.storage.js");
 const { createCharacterGalleryStorage } =
@@ -272,8 +272,13 @@ try {
     assert.equal((await createCharacterGalleryStorage(db).listByCharacterId(character.id)).length, 1);
 
     const mapping = saved.map(({ url, file }) => ({ url, file: file! }));
+    // The editor's Save button: it keeps the card's version number (only Save version raises it).
     const saveCard = async (data: Record<string, unknown>) => {
-      const response = await app.inject({ method: "PATCH", url: `/api/characters/${character.id}`, payload: { data } });
+      const response = await app.inject({
+        method: "PATCH",
+        url: `/api/characters/${character.id}`,
+        payload: { data },
+      });
       assert.equal(response.statusCode, 200, response.body);
       const row = await createCharactersStorage(db).getById(character.id);
       assert.ok(row);
@@ -319,7 +324,7 @@ try {
     assert.equal(unchanged.character_version, stale.character_version, "cache pruning is not an authored revision");
     assert.equal(await snapshotCount(), previousCount, "cache pruning alone creates no snapshot");
     const authored = await saveCard({ description: "A real authored edit after cleanup" });
-    assert.notEqual(authored.character_version, unchanged.character_version);
+    assert.equal(authored.character_version, unchanged.character_version, "Save keeps the version number");
     assert.equal(await snapshotCount(), previousCount + 1, "real content edits still create a snapshot");
     const commentSave = await app.inject({
       method: "PATCH",

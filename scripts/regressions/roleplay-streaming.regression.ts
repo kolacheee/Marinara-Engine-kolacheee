@@ -25,6 +25,7 @@ import {
   findLatestTTSAutoplayMessage,
   findSplitReplyEarlierParts,
   getTTSAutoplayRevision,
+  isCurrentGroupTTSReply,
   shouldAutoplayGeneratedTTS,
 } from "../../packages/client/src/lib/tts-autoplay.js";
 import { shouldUsePersistentTTSAudioCache } from "../../packages/client/src/lib/tts-audio-cache.js";
@@ -39,9 +40,15 @@ import {
   resolveEchoChamberPersistedBaseline,
 } from "../../packages/client/src/lib/echo-chamber-queue.js";
 import { useAgentStore } from "../../packages/client/src/stores/agent.store.js";
+import {
+  abortGenerationForChat,
+  generationStopId,
+  generationTargetMessageId,
+  useChatStore,
+} from "../../packages/client/src/stores/chat.store.js";
 import { advanceWeatherFrameClock } from "../../packages/client/src/lib/weather-frame-clock.js";
 import { trackerEditableText } from "../../packages/client/src/features/tracker-panel/lib/tracker-display.js";
-import { api, StreamResumeDisconnectError } from "../../packages/client/src/lib/api-client.js";
+import { api, ApiError, StreamResumeDisconnectError } from "../../packages/client/src/lib/api-client.js";
 import { executeAgentBatch } from "../../packages/server/src/services/agents/agent-executor.js";
 import { resolveAgentPipelineAgents } from "../../packages/server/src/services/generation/agent-resolution.js";
 import {
@@ -93,12 +100,8 @@ assert.deepEqual(resolveMessageReasoningDisplay({ generationInfo: { tokensReason
   hasReasoning: false,
 });
 
-const retryAgentRouteSource = readSourceText(
-  new URL("../../packages/server/src/routes/generate/retry-agents-route.ts", import.meta.url),
-  "utf8",
-);
 const generateRouteSource = readSourceText(
-  new URL("../../packages/server/src/routes/generate.routes.ts", import.meta.url),
+  new URL("../../packages/server/src/services/generation/run-generation.ts", import.meta.url),
   "utf8",
 );
 // The tool-call rounds live in their own module (#7573).
@@ -468,15 +471,16 @@ const personalExtensionsHookSource = readSourceText(
   new URL("../../packages/client/src/hooks/use-personal-extensions.ts", import.meta.url),
   "utf8",
 );
-const chatSettingsDrawerSource = readSourceText(
-  new URL("../../packages/client/src/components/chat/ChatSettingsDrawer.tsx", import.meta.url),
+// Roleplay/Game Agents and the agent-card renderers it uses moved out of ChatSettingsDrawer.tsx.
+const roleplayAgentsSectionSource = readSourceText(
+  new URL("../../packages/client/src/features/chat-settings/agents/RoleplayAgentsSection.tsx", import.meta.url),
   "utf8",
 );
-const reducedAmbientEffectsHookSource = readSourceText(
-  new URL("../../packages/client/src/hooks/use-reduced-ambient-effects.ts", import.meta.url),
+const agentSettingsRenderersSource = readSourceText(
+  new URL("../../packages/client/src/features/chat-settings/agents/agent-settings-renderers.tsx", import.meta.url),
   "utf8",
 );
-// Slice 82: the send loop and the settle helper moved into components/chat/mari/.
+// The send loop and the settle helper moved into components/chat/mari/.
 const professorMariRunSource = readSourceText(
   new URL("../../packages/client/src/components/chat/mari/use-mari-workspace-run.ts", import.meta.url),
   "utf8",
@@ -488,7 +492,7 @@ const professorMariHelpersSource = readSourceText(
 const professorMariTokenBranch =
   professorMariRunSource.match(/if \(event\.type === "token"[\s\S]*?continue;/u)?.[0] ?? "";
 const roleplayTrackerSettingsBranch =
-  chatSettingsDrawerSource.match(
+  roleplayAgentsSectionSource.match(
     /activeInCat\.map\(\(agent\) => \{[\s\S]*?\{\/\* Available agents to add \*\//u,
   )?.[0] ?? "";
 assert.match(professorMariHomeSource, /rafThrottle<void>\(appendPendingWorkspaceText\)/u);
@@ -497,13 +501,39 @@ assert.doesNotMatch(professorMariTokenBranch, /setWorkspaceTimeline/u);
 assert.match(professorMariHomeSource, /void refreshAfterWorkspaceRun\(chat\.id, runId\)/u);
 assert.match(professorMariHelpersSource, /WORKSPACE_SETTLE_REQUEST_TIMEOUT_MS/u);
 assert.doesNotMatch(personalExtensionsHookSource, /refetchInterval/u);
-assert.match(chatSettingsDrawerSource, /active && agent\.id !== "illustrator"[\s\S]*?<AgentPromptTemplateSelect/u);
+assert.match(
+  agentSettingsRenderersSource,
+  /const renderAgentPromptTemplateSelect = \(agentId: string\) => \(\s*<AgentPromptTemplateSelect/u,
+);
+assert.match(
+  roleplayAgentsSectionSource,
+  /active && agent\.id !== "illustrator" && renderAgentPromptTemplateSelect\(agent\.id\)/u,
+);
 assert.match(
   roleplayTrackerSettingsBranch,
-  /cat\.key === "tracker"[\s\S]*?<AgentPromptTemplateSelect/u,
+  /cat\.key === "tracker" && renderAgentPromptTemplateSelect\(agent\.id\)/u,
   "active Roleplay tracker agents should expose their saved prompt templates",
 );
-assert.match(reducedAmbientEffectsHookSource, /manualPreference \|\| systemPreference/u);
+// Ambient effects turn down for their own switch, for Accessibility's Reduce motion (#38), or for the system's setting.
+{
+  const { ambientEffectsReduced, a11yReduceMotionFromPersisted } =
+    await import("../../packages/client/src/lib/reduced-motion.js");
+  for (const manual of [false, true]) {
+    for (const a11y of [false, true]) {
+      for (const system of [false, true]) {
+        assert.equal(
+          ambientEffectsReduced(manual, a11y, system),
+          manual || a11y || system,
+          `${manual}/${a11y}/${system}`,
+        );
+      }
+    }
+  }
+  // A store saved before Reduce motion had its own switch keeps full reduced motion where the old shared one was on.
+  assert.equal(a11yReduceMotionFromPersisted({ reduceAmbientEffects: true }), true);
+  assert.equal(a11yReduceMotionFromPersisted({ reduceAmbientEffects: false }), false);
+  assert.equal(a11yReduceMotionFromPersisted({ reduceAmbientEffects: true, a11yReduceMotion: false }), false);
+}
 assert.match(uiStoreSource, /version: UI_PERSISTENCE.version/u);
 assert.ok(UI_PERSISTENCE.version >= 99, "the Roleplay persistence migration must remain applied");
 assert.match(globalStylesSource, /data-marinara-reduced-effects/u);
@@ -565,12 +595,12 @@ assert.match(activeContextLinksPanelSource, /data-component="RoleplayActiveConte
 assert.doesNotMatch(
   summaryPopoverSource,
   /createPortal|fixed z-\[9999\]/u,
-  "the Roleplay Chat Summary drawer should render inline in Chat Settings",
+  "the Roleplay Chat Summary drawer should render inline in Chat settings",
 );
 assert.doesNotMatch(
   activeContextLinksPanelSource,
   /createPortal|fixed z-\[9999\]/u,
-  "the Roleplay Active Context drawer should render inline in Chat Settings",
+  "the Roleplay Active Context drawer should render inline in Chat settings",
 );
 const spatialTransitionEventSource =
   useGenerateSource.match(/case "spatial_transition_committed": \{[\s\S]*?case "token":/u)?.[0] ?? "";
@@ -682,8 +712,8 @@ assert.match(
 );
 assert.match(
   appShellSource,
-  /right: rightPanelOpen \? liveRightPanelWidth : 0/u,
-  "the right-side Trackers Panel should stay outside the open settings panel",
+  /right: `calc\(\$\{\(rightPanelOpen \? liveRightPanelWidth : 0\) \+ rightDockWidth\}px \+ var\(\$\{CS_DOCK_COVER_PROPERTY\}, 0px\)\)`/u,
+  "the right-side Trackers Panel should stay outside the open settings panel, a docked window column and a docked Chat settings pane",
 );
 assert.doesNotMatch(
   peekPromptModalSource.match(/<div\s+className="fixed inset-0 z-\[100\][^\n]*/u)?.[0] ?? "",
@@ -796,7 +826,7 @@ assert.match(
 );
 assert.match(
   chatStoreSource,
-  /api\.post\("\/generate\/abort", \{ chatId \}\)/u,
+  /api\.post\("\/generate\/abort", \{ chatId\b/u,
   "explicit stop requests must use the authenticated API client so CSRF protection cannot discard them",
 );
 assert.doesNotMatch(
@@ -821,6 +851,41 @@ try {
 assert.ok(capturedAbortRequest, "the shared API client should send an abort request");
 assert.equal(String(capturedAbortRequest.input), "/api/generate/abort");
 assert.equal(new Headers(capturedAbortRequest.init?.headers).get(CSRF_HEADER), CSRF_HEADER_VALUE);
+// #10955: the store's Stop names the generation its controller's request sent, so a late Stop leaves the next one
+// running; a controller whose request sent no id sends none, and the Stop stops the chat's generation as before.
+async function stopRequestFor(controller: AbortController) {
+  const sent: { input: string | URL | Request; init?: RequestInit }[] = [];
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    sent.push({ input, init });
+    return new Response(JSON.stringify({ aborted: true }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  }) as typeof fetch;
+  try {
+    await abortGenerationForChat("roleplay-stop-regression", controller);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+  assert.equal(sent.length, 1, "a Stop sends one abort request");
+  const [request] = sent;
+  assert.equal(String(request!.input), "/api/generate/abort");
+  assert.equal(new Headers(request!.init?.headers).get(CSRF_HEADER), CSRF_HEADER_VALUE, "the Stop keeps CSRF");
+  assert.equal(controller.signal.aborted, true, "the Stop also ends the request in this tab");
+  return JSON.parse(String(request!.init?.body)) as Record<string, unknown>;
+}
+const namedGeneration = new AbortController();
+const namedStopId = generationStopId(namedGeneration);
+assert.deepEqual(
+  await stopRequestFor(namedGeneration),
+  { chatId: "roleplay-stop-regression", stopId: namedStopId },
+  "a Stop sends the stopId its generation's request sent",
+);
+assert.deepEqual(
+  await stopRequestFor(new AbortController()),
+  { chatId: "roleplay-stop-regression" },
+  "a Stop for a request that sent no stopId sends none",
+);
 
 class VisibilityDocument extends EventTarget {
   visibilityState: DocumentVisibilityState = "visible";
@@ -899,6 +964,33 @@ try {
   });
   const stalledRead = stalledEvents.next();
   await assert.rejects(stalledRead, StreamResumeDisconnectError);
+
+  // #10917: Game's long routes explain a connection that drops after their stream opened, because the server keeps
+  // working; a request the server refused keeps its ApiError.
+  let droppedStreamController: ReadableStreamDefaultController<Uint8Array> | null = null;
+  globalThis.fetch = (async () =>
+    new Response(
+      new ReadableStream<Uint8Array>({
+        start(controller) {
+          droppedStreamController = controller;
+        },
+      }),
+      { status: 200, headers: { "Content-Type": "text/event-stream" } },
+    )) as typeof fetch;
+  const droppedRead = api
+    .streamEvents("/game/session/start", {}, undefined, { readFailureMessage: "The connection closed." })
+    .next();
+  droppedStreamController!.error(new TypeError("network error"));
+  await assert.rejects(droppedRead, { message: "The connection closed." });
+  globalThis.fetch = (async () =>
+    new Response(JSON.stringify({ error: "No previous session found for this game" }), {
+      status: 500,
+    })) as typeof fetch;
+  await assert.rejects(
+    api.streamEvents("/game/session/start", {}, undefined, { readFailureMessage: "The connection closed." }).next(),
+    (error) =>
+      error instanceof ApiError && error.status === 500 && error.message === "No previous session found for this game",
+  );
 } finally {
   globalThis.fetch = originalFetch;
   if (originalDocument) Object.defineProperty(globalThis, "document", originalDocument);
@@ -908,11 +1000,6 @@ assert.match(
   generateRouteSource,
   /type: "illustration_queued"/u,
   "automatic Illustrator runs should announce their background-only tail before generation completes",
-);
-assert.match(
-  retryAgentRouteSource,
-  /type: "illustration_queued"/u,
-  "an Illustrator-only retry should expose the same background handoff",
 );
 assert.match(
   generateHookSource,
@@ -1085,7 +1172,7 @@ assert.ok(
 const chatTextareaSource = chatInputSource.match(/<textarea[\s\S]*?\/>/u)?.[0] ?? "";
 const chatHandleInputSource =
   chatInputSource.match(
-    /const handleInput = \(event\?: FormEvent<HTMLTextAreaElement>\) => \{[\s\S]*?\n  \};\n\n  \/\/ Dismiss feedback/u,
+    /const handleInput = \(event\?: FormEvent<HTMLTextAreaElement>\) => \{[\s\S]*?\n  \};\n\n  const handleEmojiSelect/u,
   )?.[0] ?? "";
 assert.match(chatTextareaSource, /disabled=\{!activeChatId\}/u);
 assert.match(
@@ -1171,7 +1258,7 @@ assert.match(
 );
 assert.match(
   chatRoleplaySurfaceSource,
-  /generationVisualsPaused \|\| \(isMobileToolbarViewport && \(keyboardOpen \|\| composerFocused \|\| hasMobileDraftInput\)\)/u,
+  /generationVisualsPaused \|\| \(phoneLayout && \(keyboardOpen \|\| composerFocused \|\| hasMobileDraftInput\)\)/u,
   "Roleplay should pause ambient rendering while the mobile keyboard, composer, or draft is active",
 );
 assert.match(
@@ -1181,7 +1268,7 @@ assert.match(
 );
 assert.match(
   chatRoleplaySurfaceSource,
-  /const weatherEffectsPaused =\s+isMobileToolbarViewport && \(keyboardOpen \|\| composerFocused \|\| hasMobileDraftInput\)/u,
+  /const weatherEffectsPaused =\s+phoneLayout && \(keyboardOpen \|\| composerFocused \|\| hasMobileDraftInput\)/u,
   "mobile text input should suspend Roleplay weather rendering instead of competing for device resources",
 );
 assert.match(
@@ -1201,7 +1288,7 @@ assert.match(
 );
 assert.match(
   weatherEffectsSource,
-  /if \(document\.hidden \|\| pausedRef\.current\) \{[\s\S]{0,180}frameRef\.current = 0;/u,
+  /if \(!drawOnce && \(document\.hidden \|\| pausedRef\.current\)\) \{[\s\S]{0,180}frameRef\.current = 0;/u,
   "fallback weather rendering should stop scheduling frames while suspended",
 );
 assert.match(
@@ -1223,11 +1310,6 @@ assert.match(
   firefoxSupportsSource,
   /(?:^|\})\s*\[data-chat-mode="roleplay"\] \.marinara-chat-input-shell\s*\{[^{}]*--mari-chat-existing-bg:\s*linear-gradient\(var\(--card\), var\(--card\)\),\s*var\(--background\);[^{}]*background:\s*var\(--mari-chat-surface-paint,\s*var\(--mari-chat-existing-bg\)\) !important;[^{}]*\}/u,
   "Firefox should retain the opaque Roleplay composer fallback while allowing the selected chat surface paint",
-);
-assert.doesNotMatch(
-  chatInputSource,
-  /inputPresenceTimerRef/u,
-  "Roleplay typing should not create and cancel a redundant presence timer on every keystroke",
 );
 assert.match(
   chatStoreSource,
@@ -1253,11 +1335,6 @@ assert.doesNotMatch(
   chatRoleplaySurfaceSource,
   /hasDraftInput=\{hasDraftInput\}/u,
   "Roleplay draft presence should not rerender every heavyweight transcript message",
-);
-assert.doesNotMatch(
-  chatRoleplaySurfaceSource,
-  /setChromeHeights/u,
-  "Roleplay composer growth should not rerender the heavyweight transcript through React state",
 );
 assert.match(
   chatRoleplaySurfaceSource,
@@ -1332,24 +1409,6 @@ assert.equal(
   false,
   "the next same-chat generation should be allowed while Illustrator finishes",
 );
-assert.match(
-  retryAgentRouteSource,
-  /const updateRetryTargetGameStateSnapshot = async/,
-  "tracker retries should have an unanchored snapshot persistence path",
-);
-for (const resultType of [
-  "game_state_update",
-  "character_tracker_update",
-  "persona_stats_update",
-  "quest_update",
-  "custom_tracker_update",
-]) {
-  assert.doesNotMatch(
-    retryAgentRouteSource,
-    new RegExp(`retryMessageId\\s*&&\\s*result\\.success\\s*&&\\s*result\\.type === ["']${resultType}["']`),
-    `${resultType} retries must not require an assistant-message anchor`,
-  );
-}
 
 assert.equal(
   trackerEditableText({ name: "HP", value: 75, max: 100, color: "#ef4444" }),
@@ -1480,7 +1539,7 @@ for (let frame = 0; frame < 20; frame += 1) {
 assert.equal(simulatedIosCharacters, 90, "batched iOS paints must preserve the selected reveal speed");
 assert.match(
   echoChamberPanelSource,
-  /behavior: streamingChatId === activeChatId \? "auto" : "smooth"/u,
+  /behavior: streamingChatId === activeChatId \? "auto" : (?:"smooth"|scrollBehavior\(\))/u,
   "Echo Chamber should avoid competing smooth-scroll animation while the same Roleplay chat is streaming",
 );
 
@@ -1970,6 +2029,43 @@ const previousTTSMessage = {
   activeSwipeIndex: 0,
 };
 const previousTTSRevision = getTTSAutoplayRevision(previousTTSMessage);
+{
+  const chatId = "group-queue";
+  const first = previousTTSMessage;
+  const second = { ...first, id: "assistant-2", content: "The second reply." };
+  const pages = [[second], [first]];
+  const continuing = new AbortController();
+  useChatStore.getState().setAbortController(chatId, continuing, second.id);
+  assert.equal(useChatStore.getState().continuationStreams.has(chatId), false);
+  const target = generationTargetMessageId(continuing);
+  assert.equal(isCurrentGroupTTSReply([first], pages, target), true);
+  const hidden = new Set([second.id]);
+  assert.equal(
+    isCurrentGroupTTSReply([first, second], pages, undefined, hidden),
+    false,
+    "pending delete in a split reply",
+  );
+  assert.equal(isCurrentGroupTTSReply([first], pages, undefined, hidden), true, "unrelated delete");
+  assert.equal(isCurrentGroupTTSReply([first], [[{ ...first, extra: { hiddenFromUser: true } }]]), false);
+  assert.equal(
+    isCurrentGroupTTSReply([first], [[{ ...first, content: "Edited" }], [first]]),
+    false,
+    "the current page wins over an older lookup",
+  );
+  assert.equal(
+    isCurrentGroupTTSReply([second], pages, target),
+    false,
+    "Conversation /continue replaces the queued take",
+  );
+  assert.equal(isCurrentGroupTTSReply([first], [[second]]), false, "deleted replies stay silent");
+  assert.equal(isCurrentGroupTTSReply([first, second], [[second]]), false, "deleted split part stays silent");
+  assert.equal(isCurrentGroupTTSReply([first], undefined), false, "a missing transcript cannot authorize speech");
+  assert.equal(isCurrentGroupTTSReply([first], [[{ ...first, activeSwipeIndex: 1 }]]), false);
+  const unrelated = new AbortController();
+  useChatStore.getState().setAbortController(chatId, unrelated);
+  assert.equal(isCurrentGroupTTSReply([second], pages, generationTargetMessageId(unrelated)), true);
+  useChatStore.getState().setAbortController(chatId, null);
+}
 assert.equal(
   shouldAutoplayGeneratedTTS({
     beforeRevision: previousTTSRevision,

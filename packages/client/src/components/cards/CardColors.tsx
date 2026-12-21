@@ -1,18 +1,22 @@
 import { useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { Loader2, Palette, User } from "lucide-react";
+import { Palette, User } from "lucide-react";
 import { extractColorsFromImage } from "../../lib/avatar-color-extraction";
+import { avatarInitial } from "../../lib/avatar-initial";
+import { personaPaint } from "../../lib/persona-paint";
 import { withCssPaintAlpha } from "../../lib/css-colors";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { useUIStore } from "../../stores/ui.store";
 import { ColorPicker } from "../ui/ColorPicker";
+import { Spinner } from "../ui/Spinner";
 
 export type CardColorKey = "nameColor" | "dialogueColor" | "boxColor";
 
 export interface CardColorsProps {
   variant: "character" | "persona";
   header: ReactNode;
-  aliases?: ReactNode;
+  /** Personas: the id its colour comes from when it has no name colour (lib/persona-paint.ts). */
+  id?: string | null;
   name: string;
   avatarUrl: string | null;
   avatarStyle?: CSSProperties;
@@ -54,7 +58,7 @@ const VARIANTS = {
     boxFallback: "rgba(255, 255, 255, 0.12)",
     layout: "flex gap-3 flex-row-reverse",
     avatar:
-      "relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-neutral-500 to-neutral-600 ring-2 ring-white/15",
+      "relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[image:var(--mari-user-avatar-placeholder)] ring-2 ring-white/15",
     details: "flex min-w-0 flex-1 flex-col items-end space-y-1",
     box: "rounded-2xl rounded-tr-sm px-4 py-3 text-[0.8125rem] leading-[1.8] backdrop-blur-md ring-1 ring-white/10",
     body: "text-neutral-100",
@@ -93,7 +97,7 @@ function nameStyle(color: string, fallback: string): CSSProperties {
 export function CardColors({
   variant,
   header,
-  aliases,
+  id,
   name,
   avatarUrl,
   avatarStyle,
@@ -132,7 +136,7 @@ export function CardColors({
         onClick={handleExtract}
         className="mari-editor-action mari-editor-action--accent mari-editor-action--primary flex w-full rounded-xl px-4 py-2.5 text-xs"
       >
-        {extracting ? <Loader2 size="0.875rem" className="animate-spin" /> : <Palette size="0.875rem" />}
+        {extracting ? <Spinner size="sm" /> : <Palette size="0.875rem" />}
         {extracting ? localizeUi(v.extracting) : avatarUrl ? localizeUi(v.extract) : localizeUi(v.upload)}
       </button>
 
@@ -141,7 +145,14 @@ export function CardColors({
           {localizeUi("settings.notifications.customSound.actions.preview")}
         </p>
         <div className={v.layout}>
-          <div className={v.avatar}>
+          <div
+            className={v.avatar}
+            // A persona with no picture: the colour its messages, Chat settings row and Library card show, so a
+            // new name colour previews here too.
+            style={
+              variant === "persona" && !avatarUrl ? { background: personaPaint({ id, name, nameColor }) } : undefined
+            }
+          >
             {avatarUrl ? (
               <img
                 src={avatarUrl}
@@ -151,6 +162,8 @@ export function CardColors({
                 className="h-full w-full object-cover"
                 style={avatarStyle}
               />
+            ) : variant === "persona" ? (
+              <span className="text-sm font-bold text-white">{avatarInitial(name)}</span>
             ) : (
               <User size="1rem" className="text-white" />
             )}
@@ -202,8 +215,6 @@ export function CardColors({
         label={localizeUi(v.boxLabel)}
         helpText={localizeUi(v.boxHelp)}
       />
-
-      {aliases}
     </div>
   );
 }

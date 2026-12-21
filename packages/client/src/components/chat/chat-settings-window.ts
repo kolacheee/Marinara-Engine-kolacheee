@@ -1,9 +1,7 @@
-// ──────────────────────────────────────────────
 // Chat Settings window: shared look and default placement
 //
 // Used by the Chat Settings window and by its loading placeholder, so both open
 // in the same place and the placeholder does not jump when the panel arrives.
-// ──────────────────────────────────────────────
 import { useEffect, useState, type CSSProperties } from "react";
 import {
   WINDOW_MARGIN_PX,
@@ -45,13 +43,25 @@ export function readChatWindowArea(bounds: WindowBounds) {
       .map((rect) => rect.bottom),
   );
   const composer = chatRoot?.querySelector("[data-chat-composer]");
-  const composerTop = (composer?.closest("[data-chat-resource-drop-exclude]") ?? composer)?.getBoundingClientRect().top;
+  // The visual novel's text box sits above the composer: windows open clear of the text being read (m2 M9).
+  const composerTop = Math.min(
+    ...[
+      chatRoot?.querySelector("[data-roleplay-vn]"),
+      composer?.closest("[data-chat-resource-drop-exclude]") ?? composer,
+    ]
+      .map((element) => element?.getBoundingClientRect())
+      .filter((rect): rect is DOMRect => !!rect && rect.height > 1)
+      .map((rect) => rect.top),
+  );
   return {
     chatRoot,
     left: Math.max(bounds.left, (rootRect?.left ?? bounds.left - WINDOW_MARGIN_PX) + CHAT_WINDOW_GAP_PX),
     right: Math.min(bounds.right, (rootRect?.right ?? bounds.right + WINDOW_MARGIN_PX) - CHAT_WINDOW_GAP_PX),
     top: Math.max(bounds.top, topControlsBottom ? topControlsBottom + WINDOW_MARGIN_PX : bounds.top + 48),
-    bottom: Math.min(bounds.bottom, composerTop ? composerTop - CHAT_WINDOW_GAP_PX : bounds.bottom - 132),
+    bottom: Math.min(
+      bounds.bottom,
+      Number.isFinite(composerTop) ? composerTop - CHAT_WINDOW_GAP_PX : bounds.bottom - 132,
+    ),
   };
 }
 
@@ -66,7 +76,9 @@ export function getChatSettingsDefaultLayout(bounds: WindowBounds): WindowLayout
     area.chatRoot && useUIStore.getState().trackerPanelSide === "right"
       ? readCssPixels(area.chatRoot, TRACKER_CLEARANCE_VARIABLE)
       : 0;
-  const right = Math.min(bounds.right - trackerClearance, area.right);
+  // Flush with the chat's edge, against the sidebar or the screen: no strip of chat beside it (owner, Dec 6). A
+  // right-side Tracker Panel still keeps it clear.
+  const right = trackerClearance > 0 ? Math.min(bounds.right - trackerClearance, area.right) : bounds.right;
   const width = Math.min(CHAT_SETTINGS_WINDOW_WIDTH_REM * remPx, right - bounds.left);
   const button = document.querySelector<HTMLElement>("[data-chat-settings-button]")?.getBoundingClientRect();
   if (button && button.width > 1 && button.height > 1) {
@@ -131,7 +143,7 @@ export function getChatSettingsWindowProps(anchor: ChatToolbarFloatingPanelAncho
       : undefined;
   return {
     getDefaultLayout: getChatSettingsDefaultLayout,
-    className: cn("marinara-chat-popover animate-message-in", NEUTRAL_SURFACE_VARIABLES),
+    className: cn("marinara-chat-popover animate-message-in mari-cs-enter", NEUTRAL_SURFACE_VARIABLES),
     sheetClassName: cn(
       "fixed bottom-3 z-[70] w-[min(34rem,calc(100vw-var(--mari-chat-ui-inset-left,0px)-var(--mari-chat-ui-inset-right,0px)-1.5rem))] overflow-hidden max-md:inset-x-2 max-md:bottom-[calc(0.75rem+var(--mari-safe-area-inset-bottom,env(safe-area-inset-bottom)))] max-md:top-[calc(3.5rem+env(safe-area-inset-top))] max-md:w-auto",
       anchor ? "" : "right-[calc(var(--mari-chat-ui-inset-right,0px)+0.75rem)] top-14",

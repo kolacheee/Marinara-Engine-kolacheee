@@ -18,12 +18,13 @@ import { omnibarScopePrefix } from "../../../lib/omnibar-scope";
 import { isApplePlatform, type CommandCenterCategoryFilter } from "../../../lib/command-center";
 import type { OmnibarScopeId } from "../../../lib/omnibar-scope";
 import { formatShortcutKey } from "../../../lib/keyboard-shortcuts";
+import { useOverhaulStore } from "../../../stores/overhaul.store";
 
-// UX-16: chips are drawn at 34px; on touch the hit area grows into the strip's padding to 44px.
+// Chips are drawn at 34px; on touch the hit area grows into the strip's padding to 44px.
 const CHIP_TOUCH_HIT =
-  "relative [@media(pointer:coarse)]:after:absolute [@media(pointer:coarse)]:after:inset-x-0 [@media(pointer:coarse)]:after:-inset-y-[0.3125rem] [@media(pointer:coarse)]:after:content-['']";
+  "relative touch:after:absolute touch:after:inset-x-0 touch:after:-inset-y-[0.3125rem] touch:after:content-['']";
 
-/** Slice 79b: Mari's head in the search header is the door to her. */
+/** Mari's head in the search header is the door to her. */
 export function OmnibarMariDoor({
   onClick,
   working,
@@ -38,6 +39,8 @@ export function OmnibarMariDoor({
   held: string;
 }) {
   const { t } = useTranslation();
+  // New layout: ⌘J opens her full chat page, not this window, so her head names no shortcut there.
+  const overhaul = useOverhaulStore((state) => state.enabled);
   // Slice 85: press and hold her head to lift her; a tap still opens Mari.
   return (
     <MariHold heldSrc={held}>
@@ -45,29 +48,35 @@ export function OmnibarMariDoor({
         type="button"
         onClick={onClick}
         // Slice 79b: her head is the door to her (the footer pill is gone), so it says so.
-        aria-label={t("commandCenter.askMariDoor", "Ask Prof. Mari")}
-        aria-keyshortcuts={isApplePlatform() ? "Meta+J" : "Control+J"}
-        title={t("commandCenter.askMariDoorTooltip", "Ask Prof. Mari ({{shortcut}})", {
-          shortcut: isApplePlatform() ? "⌘J" : "Ctrl+J",
-        })}
+        aria-label={t("commandCenter.askMariDoor", "Ask Professor Mari")}
+        aria-keyshortcuts={overhaul ? undefined : isApplePlatform() ? "Meta+J" : "Control+J"}
+        title={
+          overhaul
+            ? t("commandCenter.askMariDoor", "Ask Professor Mari")
+            : t("commandCenter.askMariDoorTooltip", "Ask Professor Mari ({{shortcut}})", {
+                shortcut: isApplePlatform() ? "⌘J" : "Ctrl+J",
+              })
+        }
         data-component="GlobalOmnibar.ProfessorMariButton"
         data-mari-glow={working ? "true" : "false"}
         className="group relative -mb-px flex h-14 w-[4.25rem] shrink-0 self-end items-end justify-end rounded-t-lg pb-2 pl-8 transition-colors [--mari-glow-size:3.4rem] [--mari-glow-top:0.05rem] hover:bg-[color-mix(in_srgb,var(--primary)_8%,transparent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--primary)] active:bg-[color-mix(in_srgb,var(--primary)_14%,transparent)] max-[30rem]:w-11 max-[30rem]:pl-0"
       >
-        {/* P1: only the tall portrait is cropped, so her working glow on the button fades out freely. */}
+        {/* P1: only the tall portrait is cropped, so her working glow on the button fades out freely.
+            Her figure sits left of the sprite's middle (pixels 40-232 of 299, centre 45.5%), so the image
+            is shifted by that much rather than 50%: she stands in the middle of the button's hover fill. */}
         <span aria-hidden="true" className="absolute inset-0 overflow-hidden">
           <img
             src={portrait}
             alt=""
             draggable={false}
-            className="absolute left-1/2 top-0 h-[6.5rem] w-auto max-w-none -translate-x-1/2 object-contain object-top transition-transform duration-200 ease-out group-hover:-translate-y-1 group-focus-visible:-translate-y-1 group-active:translate-y-0 motion-reduce:transition-none max-[30rem]:h-20"
+            className="absolute left-1/2 top-0 h-[6.5rem] w-auto max-w-none -translate-x-[45.5%] object-contain object-top transition-transform duration-200 ease-out group-hover:-translate-y-1 group-focus-visible:-translate-y-1 group-active:translate-y-0 motion-reduce:transition-none max-[30rem]:h-20"
           />
-          {/* Slice 85 hover: the same box, so the swap moves nothing. Mouse only; touch has no hover. */}
+          {/* Hover: the same box, so the swap moves nothing. Mouse only; touch has no hover. */}
           <img
             src={hover}
             alt=""
             draggable={false}
-            className="absolute left-1/2 top-0 h-[6.5rem] w-auto max-w-none -translate-x-1/2 object-contain object-top opacity-0 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:opacity-100 group-hover:-translate-y-1 group-focus-visible:-translate-y-1 group-active:translate-y-0 motion-reduce:transition-none max-[30rem]:h-20"
+            className="absolute left-1/2 top-0 h-[6.5rem] w-auto max-w-none -translate-x-[45.5%] object-contain object-top opacity-0 transition-transform duration-200 ease-out [@media(hover:hover)]:group-hover:opacity-100 group-hover:-translate-y-1 group-focus-visible:-translate-y-1 group-active:translate-y-0 motion-reduce:transition-none max-[30rem]:h-20"
           />
         </span>
       </button>
@@ -126,10 +135,6 @@ const MOBILE_CATEGORY_ICON = {
   presets: Layers,
   settings: Settings,
 } as const;
-const MOBILE_CATEGORY_SHORT: Partial<Record<CommandCenterCategoryFilter, string>> = {
-  characters: "Chars",
-  lorebooks: "Lore",
-};
 
 /**
  * New layout on phones: one row of category tabs just above the search field, Safari style.
@@ -181,6 +186,7 @@ export function OmnibarMobileCategories({
             aria-pressed={active}
             aria-label={filterLabels[chip]}
             data-empty={empty || undefined}
+            aria-disabled={empty || undefined}
             onClick={() => {
               if (!typed) {
                 if (!scope) return;
@@ -195,14 +201,7 @@ export function OmnibarMobileCategories({
             className="ovm-omni-cat"
           >
             <Icon size={18} aria-hidden="true" />
-            {MOBILE_CATEGORY_SHORT[chip] ? (
-              <>
-                <span className="ovm-omni-cat__short">{MOBILE_CATEGORY_SHORT[chip]}</span>
-                <span className="ovm-omni-cat__long">{filterLabels[chip]}</span>
-              </>
-            ) : (
-              <span>{filterLabels[chip]}</span>
-            )}
+            <span>{filterLabels[chip]}</span>
           </button>
         );
       })}
@@ -297,11 +296,16 @@ export function OmnibarFooter({
   openSettings: () => void;
 }) {
   const { t } = useTranslation();
+  // New layout: ⌘J opens her full chat page; ⌘↵ and her head open the small window.
+  const overhaul = useOverhaulStore((state) => state.enabled);
   return (
-    <footer className="flex min-h-10 shrink-0 items-center justify-between gap-3 border-t border-[var(--border)] px-3 text-[0.6875rem] text-[var(--muted-foreground)]">
+    // Each hint stays on one line, never broken inside ("Arrow keys / move": QC panel 4 #51), and the footer keeps one
+    // height: a hint that doesn't fit wraps out of sight instead of adding a second line, so the list above doesn't
+    // jump between queries (QC panel 5 p6-20).
+    <footer className="flex h-10 shrink-0 flex-nowrap items-center justify-between gap-x-3 border-t border-[var(--border)] px-3 text-[0.6875rem] text-[var(--muted-foreground)]">
       {/* The conditional hints group to the left so the two permanent
                 hints keep their positions as rows gain and lose shortcuts. */}
-      <span className="hidden items-center gap-4 sm:flex">
+      <span className="mari-kbd-hint hidden max-h-4 min-w-0 flex-1 flex-wrap items-center gap-x-4 overflow-hidden whitespace-nowrap leading-4 sm:flex">
         <span>{t("commandCenter.keyboard.move", "Arrow keys move")}</span>
         {inlineSuffix ? (
           <span>{t("commandCenter.keyboard.complete", "⇥ Complete")}</span>
@@ -309,8 +313,10 @@ export function OmnibarFooter({
           // Says whether ⌘↵ sends: "Ask" sends what you typed, "Continue" opens her or carries the quick answer.
           <span>
             {mariSends(activeResult) && !(asideSettled && activeResult.id === "ask-professor-mari")
-              ? t("commandCenter.keyboard.askMari", "{{mod}}+Enter Ask Prof. Mari", { mod: formatShortcutKey("Mod") })
-              : t("commandCenter.keyboard.continueMari", "{{mod}}+Enter Continue with Prof. Mari", {
+              ? t("commandCenter.keyboard.askMari", "{{mod}}+Enter Ask Professor Mari", {
+                  mod: formatShortcutKey("Mod"),
+                })
+              : t("commandCenter.keyboard.continueMari", "{{mod}}+Enter Continue with Professor Mari", {
                   mod: formatShortcutKey("Mod"),
                 })}
           </span>
@@ -323,13 +329,21 @@ export function OmnibarFooter({
           </span>
         ) : null}
       </span>
-      <span className="flex min-w-0 items-center gap-3">
-        <span className="hidden sm:inline">
-          {t("commandCenter.keyboard.askMariShortcut", "{{mod}}+J Open Prof. Mari", {
-            mod: formatShortcutKey("Mod"),
-          })}
+      <span className="ml-auto flex shrink-0 items-center justify-end gap-x-3 whitespace-nowrap">
+        <span className="mari-kbd-hint hidden sm:inline">
+          {overhaul
+            ? t("commandCenter.keyboard.openMariChat", "{{mod}}+J Open Professor Mari chat", {
+                mod: formatShortcutKey("Mod"),
+              })
+            : t("commandCenter.keyboard.askMariShortcut", "{{mod}}+J Open Professor Mari", {
+                mod: formatShortcutKey("Mod"),
+              })}
+          {/* No "(not while typing in a box)" here: in this box Ctrl+J works, so the caveat read wrong (QC panel 6,
+              p6-14). The "?" list and Settings > Shortcuts keep it. */}
         </span>
-        {!idle ? <span className="hidden sm:inline">{t("commandCenter.keyboard.escape", "Esc close")}</span> : null}
+        {!idle ? (
+          <span className="mari-kbd-hint hidden sm:inline">{t("commandCenter.keyboard.escape", "Esc close")}</span>
+        ) : null}
         <OmnibarSettingsButton open={settingsOpen} onOpen={() => openSettings()} />
       </span>
     </footer>

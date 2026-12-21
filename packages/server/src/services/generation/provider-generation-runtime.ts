@@ -1,9 +1,14 @@
 import {
   capabilityModelId,
-  isClaudeAdaptiveOnlyNoSamplingModel,
+  definitionsForConnection,
+  isClaudeNoSamplingModel,
+  takesSelfHostedParameters,
   normalizeThinkingTagPairs,
   resolveManagedGenerationParameters,
   resolveProviderReasoningEffort,
+  type ChatOptions,
+  type GenerationParameters,
+  type ProviderReasoningEffort,
   type GenerationParameterSendMap,
   type ManagedGenerationParameterDefinition,
   type ThinkingTagPair,
@@ -13,16 +18,14 @@ import { LOCAL_SIDECAR_CONNECTION_ID } from "@marinara-engine/shared";
 import { createLLMProvider } from "../llm/provider-registry.js";
 import { getLocalSidecarProvider } from "../llm/local-sidecar.js";
 import type { BaseLLMProvider } from "../llm/base-provider.js";
-import {
-  mergeCustomParameters,
-  normalizeServiceTier,
-  parseStoredGenerationParameters,
-  resolveProviderTopK,
-} from "../../routes/generate/generate-route-utils.js";
 import { mergeModelContextLimit, resolveStoredModelContextLimit } from "./model-access-policy.js";
 import {
   keepsCodexDefaultEffort,
+  mergeCustomParameters,
   normalizeChatTopP,
+  normalizeServiceTier,
+  parseStoredGenerationParameters,
+  resolveProviderTopK,
   supportsAssistantReasoningPrefill,
 } from "./generation-parameters.js";
 import { clampGenerationMaxOutputTokens } from "./output-token-limits.js";
@@ -45,6 +48,7 @@ type GenerationConnection = {
   defaultParameters?: unknown;
   claudeFastMode?: unknown;
   treatAsLocalEndpoint?: unknown;
+  baseUrl?: string | null;
 };
 
 type GenerationParameterValues = {
@@ -56,7 +60,7 @@ type GenerationParameterValues = {
   frequencyPenalty: number;
   presencePenalty: number;
   showThoughts: boolean;
-  reasoningEffort: "low" | "medium" | "high" | "xhigh" | "maximum" | null;
+  reasoningEffort: GenerationParameters["reasoningEffort"];
   verbosity: "low" | "medium" | "high" | null;
   serviceTier: "flex" | "priority" | null;
   assistantPrefill: string;
@@ -69,9 +73,9 @@ type GenerationParameterValues = {
 };
 
 export type GenerationParameterArgs = {
-  connection: Pick<GenerationConnection, "provider" | "model" | "maxTokensOverride" | "defaultParameters">;
+  connection: Pick<GenerationConnection, "provider" | "model" | "maxTokensOverride" | "defaultParameters"> &
+    Partial<Pick<GenerationConnection, "baseUrl" | "treatAsLocalEndpoint">>;
   chatMode: string;
-  isSceneChat: boolean;
   chatParameters: unknown;
   managedParameterDefinitions: ManagedGenerationParameterDefinition[];
   modelAccessPolicy: Parameters<typeof mergeModelContextLimit>[0];
@@ -81,6 +85,32 @@ export type GenerationParameterArgs = {
     reasoningEffort: GenerationParameterValues["reasoningEffort"] | undefined;
   };
 };
+
+/** Number settings whose value set in a chat also turns that chat's Send switch on. */
+const CHAT_VALUE_SENDS_KEYS = [
+  "temperature",
+  "maxTokens",
+  "topP",
+  "topK",
+  "minP",
+  "frequencyPenalty",
+  "presencePenalty",
+] as const;
+
+/**
+ * A chat's own sampler value is sent unless that chat switched it off: the Send switches it implies, or null. Without
+ * this a model whose defaults leave the switch off (or a switch to such a model) dropped the value the chat still shows.
+ */
+export function chatValueSendSwitches(
+  params: ReturnType<typeof parseStoredGenerationParameters>,
+): GenerationParameterSendMap | null {
+  if (!params) return null;
+  const implied: GenerationParameterSendMap = {};
+  for (const key of CHAT_VALUE_SENDS_KEYS) {
+    if (typeof params[key] === "number" && typeof params.enabledParameters?.[key] !== "boolean") implied[key] = true;
+  }
+  return Object.keys(implied).length > 0 ? implied : null;
+}
 
 type GenerationProviderRuntimeArgs = GenerationParameterArgs & {
   connectionId: string;
@@ -98,8 +128,8 @@ export type ResolvedGenerationParameters = GenerationParameterArgs["initial"] & 
   parameterSources: Record<string, string>;
   connectionParams: ReturnType<typeof parseStoredGenerationParameters>;
   chatParams: ReturnType<typeof parseStoredGenerationParameters>;
-  resolvedEffort: "low" | "medium" | "high" | "xhigh" | "max" | null;
-  providerReasoningEffort: "none" | "low" | "medium" | "high" | "xhigh" | "max" | undefined;
+  resolvedEffort: ProviderReasoningEffort;
+  providerReasoningEffort: ChatOptions["reasoningEffort"];
   enableThinking: boolean;
   isClaudeNoSampling: boolean;
   providerTopK: number | undefined;
@@ -153,8 +183,16 @@ export function resolveGenerationParameters(args: GenerationParameterArgs): Reso
       runtime.enabledParameters = { ...(runtime.enabledParameters ?? {}), ...params.enabledParameters };
       for (const key of Object.keys(params.enabledParameters)) parameterSources[`send:${key}`] = source;
     }
+    if (source === "chat") {
+      const implied = chatValueSendSwitches(params);
+      if (implied) {
+        runtime.enabledParameters = { ...(runtime.enabledParameters ?? {}), ...implied };
+        for (const key of Object.keys(implied)) parameterSources[`send:${key}`] = source;
+      }
+    }
     if (Array.isArray(params.stopSequences)) {
-      runtime.stopSequences = params.stopSequences.map((value) => value.trim()).filter((value) => value.length > 0);
+      // Kept as written: a leading newline ("\nUser:") is part of a stop string.
+      runtime.stopSequences = params.stopSequences.filter((value) => value.trim().length > 0);
     }
 
     for (const key of Object.keys(runtime) as Array<keyof typeof runtime>) {
@@ -176,15 +214,12 @@ export function resolveGenerationParameters(args: GenerationParameterArgs): Reso
   runtime.customParameters = mergeCustomParameters(
     runtime.customParameters,
     resolveManagedGenerationParameters(
-      args.managedParameterDefinitions,
+      // The self-hosted samplers apply only where the Advanced parameters show them (custom or own-server endpoints).
+      definitionsForConnection(args.managedParameterDefinitions, takesSelfHostedParameters(args.connection)),
       connectionParams?.managedCustomParameters,
       chatParams?.managedCustomParameters,
     ),
   );
-
-  if (args.isSceneChat) {
-    forceParameters("scene", { maxTokens: 8192, reasoningEffort: "maximum", verbosity: "high" });
-  }
 
   if (args.chatMode === "game") {
     const capped = clampGenerationMaxOutputTokens({
@@ -221,7 +256,7 @@ export function resolveGenerationParameters(args: GenerationParameterArgs): Reso
           ? undefined
           : "none"
         : (resolvedEffort ?? undefined);
-  const isClaudeNoSampling = isClaudeAdaptiveOnlyNoSamplingModel(modelLower);
+  const isClaudeNoSampling = isClaudeNoSamplingModel(modelLower);
   if (isClaudeNoSampling) {
     forceParameters("provider", {
       temperature: undefined,
@@ -236,7 +271,9 @@ export function resolveGenerationParameters(args: GenerationParameterArgs): Reso
     !isClaudeNoSampling &&
     (/claude-(opus|sonnet)-4-[56]/.test(modelLower) || /claude-(opus|sonnet)-4\.[56]/.test(modelLower));
   if (isClaudeTemperatureOnly) {
-    forceParameters("provider", { topP: undefined, topK: 0, frequencyPenalty: 0, presencePenalty: 0 });
+    // Opus/Sonnet 4.5 and 4.6 reject temperature and top_p together, so top_p goes. Top-k is still accepted with
+    // thinking off (https://platform.claude.com/docs/en/build-with-claude/extended-thinking); thinking drops it.
+    forceParameters("provider", { topP: undefined, frequencyPenalty: 0, presencePenalty: 0 });
   }
 
   const providerTopK = resolveProviderTopK(runtime.topK);
@@ -259,16 +296,15 @@ export function resolveGenerationParameters(args: GenerationParameterArgs): Reso
  * early from the base level (the preset's, or the default without one).
  */
 export function resolveReasoningMacroValue(args: {
-  connection: Pick<GenerationConnection, "provider" | "model" | "maxTokensOverride" | "defaultParameters">;
+  connection: Pick<GenerationConnection, "provider" | "model" | "maxTokensOverride" | "defaultParameters"> &
+    Partial<Pick<GenerationConnection, "baseUrl" | "treatAsLocalEndpoint">>;
   chatMode: string;
-  isSceneChat: boolean;
   chatParameters: unknown;
   baseReasoningEffort: GenerationParameterValues["reasoningEffort"] | undefined;
 }): string {
   const { resolvedEffort } = resolveGenerationParameters({
     connection: args.connection,
     chatMode: args.chatMode,
-    isSceneChat: args.isSceneChat,
     chatParameters: args.chatParameters,
     managedParameterDefinitions: [],
     modelAccessPolicy: { suppressModelParameters: false },

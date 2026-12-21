@@ -13,11 +13,12 @@ import {
 } from "@marinara-engine/shared";
 import { wizardNextButton, wizardStepTitle } from "./game-wizard-steps.js";
 import { downloadExport } from "./export-save.js";
-import { seedUIState } from "./ui-state-fixture.js";
+import { seedUIState, seedClassicLayout } from "./ui-state-fixture.js";
 import { prepareViteFixtureDependencies } from "./vite-fixture-dependencies.js";
+import { chooseFiles } from "./file-chooser.js";
 
 /**
- * Worlds kept as they were made (worldgen W11), in a new game's setup: a world file another generator made
+ * Worlds kept as they were made, in a new game's setup: a world file another generator made
  * comes in with its snapshot, which its Download keeps; another kit makes a new world with this generator.
  */
 
@@ -64,6 +65,7 @@ async function mountWizard(page: Page, testInfo: TestInfo): Promise<Locator> {
     rightPanelOpen: false,
     theme: testInfo.project.name === "desktop-chromium" ? "light" : "dark",
   });
+  await seedClassicLayout(page);
   await page.addInitScript((value) => localStorage.setItem("marinara:whats-new:seen-version", value), version);
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "What shall we cook tonight?", exact: true })).toBeVisible({
@@ -119,9 +121,10 @@ test("a world file another generator made comes into setup as it was made, until
     await wizardNextButton(wizard).click();
     await expect.poll(() => wizardStepTitle(wizard)).not.toBe(previous);
   }
-  await wizard
-    .getByLabel("Import a world file", { exact: true })
-    .setInputFiles(file(worldFile("Old Riverlands", kit, older, null, snapshot), "old.world.json"));
+  await chooseFiles(
+    wizard.getByRole("button", { name: "Import a world file", exact: true }),
+    file(worldFile("Old Riverlands", kit, older, null, snapshot), "old.world.json"),
+  );
   await expect(wizard.getByText("Imported the world Old Riverlands with its setting kit.")).toBeVisible();
   await expect(wizard.getByText("Your world", { exact: true })).toBeVisible();
   // The imported world is the one the game will have: its kit chosen and its seed in the field.
@@ -136,9 +139,10 @@ test("a world file another generator made comes into setup as it was made, until
   expect(kept.file.snapshot).toEqual(JSON.parse(JSON.stringify(snapshot)));
 
   // Another kit makes a new world with this Engine's generator.
-  await wizard
-    .getByLabel("Import a kit file", { exact: true })
-    .setInputFiles(file(worldKitFile({ ...kit, label: "River kit" }), "river.worldkit.json"));
+  await chooseFiles(
+    wizard.getByRole("button", { name: "Import a kit file", exact: true }),
+    file(worldKitFile({ ...kit, label: "River kit" }), "river.worldkit.json"),
+  );
   await expect(wizard.getByText("Imported the setting kit River kit.")).toBeVisible();
   const remade = await download(page, () =>
     wizard.getByRole("button", { name: "Download this world", exact: true }).click(),

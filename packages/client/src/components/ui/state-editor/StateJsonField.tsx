@@ -1,11 +1,10 @@
-// ──────────────────────────────────────────────
 // State JSON field — a JSON textarea with a line-number gutter, shared by the
 // State Editor and Agent Suite. Lines never wrap, so each number stays beside
 // its line; the gutter scrolls with the textarea.
 // Tokens are coloured by a highlight layer behind a transparent textarea, so
 // typing, the caret, selection and the line numbers behave exactly as before.
-// ──────────────────────────────────────────────
 import { useMemo, useRef, type RefObject } from "react";
+import { AlertTriangle } from "lucide-react";
 import { cn } from "../../../lib/utils";
 import { tokenizeStateJson, type StateJsonTokenKind } from "../../../lib/state-editor/state-editor-json";
 
@@ -36,6 +35,22 @@ const TOKEN_CLASS: Record<StateJsonTokenKind, string> = {
   punctuation: "text-[var(--foreground)]/70",
 };
 
+/** The error above a JSON field whose text can't be used: a localized message, then the parser's own detail. */
+export function StateJsonError({ message, detail }: { message: string; detail?: string }) {
+  return (
+    <div
+      role="alert"
+      className="flex items-center gap-2 rounded-lg bg-[var(--marinara-app-accent-static)]/10 px-3 py-2 text-xs text-[var(--marinara-app-accent-static)] ring-1 ring-[var(--marinara-app-accent-static)]/30"
+    >
+      <AlertTriangle size="0.875rem" className="shrink-0" />
+      <span className="min-w-0 break-words">
+        {message}
+        {detail ? <span className="opacity-80"> {detail}</span> : null}
+      </span>
+    </div>
+  );
+}
+
 export function StateJsonField({
   value,
   onChange,
@@ -58,13 +73,11 @@ export function StateJsonField({
   const tokens = useMemo(() => tokenizeStateJson(value), [value]);
   // Touch devices bump textareas to 1rem (no iOS zoom, see globals.css); the gutter follows so the
   // numbers stay on their lines.
-  const typeClass = cn(
-    "font-mono leading-relaxed [@media(pointer:coarse)]:text-base",
-    compact ? "text-[0.625rem]" : "text-xs",
-  );
+  const typeClass = cn("font-mono leading-relaxed touch:text-base", compact ? "text-[0.625rem]" : "text-xs");
 
   return (
     <div
+      data-state-json-field=""
       className={cn(
         "grid overflow-hidden rounded-lg bg-[var(--background)] ring-1 focus-within:ring-2",
         compact ? "grid-cols-[2.25rem_minmax(0,1fr)]" : "grid-cols-[2.75rem_minmax(0,1fr)]",
@@ -85,7 +98,7 @@ export function StateJsonField({
       >
         {lineNumbers}
       </pre>
-      <div className="relative min-w-0">
+      <div className={cn("relative min-w-0", typeClass)}>
         <pre
           ref={highlightRef}
           aria-hidden="true"

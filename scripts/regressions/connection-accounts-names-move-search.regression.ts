@@ -77,14 +77,15 @@ try {
     baseUrl: "https://b.example/v1",
     apiKey: "fixture-custom-bbbb",
   });
-  assert.equal(hostA.name, "Custom · a.example");
-  assert.equal(hostB.name, "Custom · b.example", "two hosts are already apart");
+  // An OpenAI-compatible address is named after its host, not "Custom" (owner's call, QC panel 7 board).
+  assert.equal(hostA.name, "a.example");
+  assert.equal(hostB.name, "b.example", "two hosts are already apart");
   const hostA2 = await addAccount({
     provider: "custom",
     baseUrl: "https://a.example/v1",
     apiKey: "fixture-custom-cccc",
   });
-  assert.equal(hostA2.name, "Custom · a.example · …cccc");
+  assert.equal(hostA2.name, "a.example · …cccc");
 
   // ── Distinct automatic names at migration (startup linking): only the accounts it creates are named ──
   // Raw rows, as an older build left them: no account yet.
@@ -337,6 +338,9 @@ try {
 
   const anthropic = await addAccount({ provider: "anthropic", apiKey: "fixture-anthropic-key-8888" });
   const router = await addAccount({ provider: "openrouter", apiKey: "fixture-router-key-9999" });
+  // A new Model starts with prompt caching on for OpenRouter and off for other services.
+  assert.equal((await rowOf(router.row)).enableCaching, "true");
+  assert.equal((await rowOf(anthropic.row)).enableCaching, "false");
   assert(
     await connections.saveModelListIfUnchanged(await rowOf(router.row), [
       { id: "openai/gpt-5", name: "GPT-5" },
@@ -446,14 +450,16 @@ try {
   assert.equal(moved2.maxContext, 1000000);
   assert.equal(moved2.maxTokensOverride, 64000, "clamped to the model's output limit");
   assert.deepEqual(
-    [moved2.isDefault, moved2.fallbackForAgents, moved2.promptPresetId, moved2.icon, moved2.folderId],
-    ["true", "true", "preset-1", "letters:CS", "folder-1"],
-    "roles, preset, picture and folder stay",
+    [moved2.isDefault, moved2.fallbackForAgents, moved2.promptPresetId, moved2.icon],
+    ["true", "true", "preset-1", "letters:CS"],
+    "roles, preset and picture stay",
   );
+  // The folder follows the card it now sits in (#10799), so it never pulls that card into its old folder.
+  assert.equal(moved2.folderId, null);
   assert.deepEqual(
     [moved2.claudeFastMode, moved2.anthropicExtendedCacheTtl, moved2.openrouterProvider],
-    ["false", "false", null],
-    "service-only fields are reset",
+    ["false", "true", null],
+    "service-only fields are reset; the 1-hour cache stays, since Claude on OpenRouter takes it too",
   );
   assert.deepEqual(
     JSON.parse(moved2.defaultParameters!),

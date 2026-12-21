@@ -7,7 +7,7 @@ const APP_VERSION = (
   JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }
 ).version;
 const MESSAGE = "The lantern lights a quiet path.";
-const VOICE_CONTROLS = "Voice controls (speak, pause, clear cached audio, volume)";
+const VOICE_CONTROLS = "Voice controls";
 const GRADIENTS = {
   background: "linear-gradient(135deg, #667eea, #764ba2)",
   border: "linear-gradient(90deg, #ff6b6b, #ffd93d)",
@@ -252,7 +252,7 @@ for (const [preset, theme] of [
             exact: true,
           }),
         },
-        { name: "delete", trigger: "Delete", panel: modal("Delete message") },
+        { name: "delete", trigger: "Delete", panel: modal("Delete message?") },
         {
           name: "branch",
           trigger: "Branch from here",
@@ -362,7 +362,8 @@ for (const [preset, theme] of [
             expect([colors.radius, colors.clip]).toEqual([baseline.radius, baseline.clip]);
             expect(colors.background).not.toBe(baseline.background);
           }
-          if (surface.name === "delete" && preset === "dottore") {
+          // The delete sheet's choices left the widget controls in the sheet pass; the marks panel keeps them.
+          if (surface.name === "marks" && preset === "dottore") {
             const action = surface.panel.locator(".mari-chrome-control").first();
             await action.hover();
             const hover = await appearance(action);

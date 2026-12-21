@@ -2,7 +2,7 @@ import type { CommandCenterCategoryFilter } from "../../../lib/command-center";
 import type { OmnibarCategory, OmnibarResult } from "../../../lib/omnibar-search";
 import type { OmnibarScopeId } from "../../../lib/omnibar-scope";
 import type { RichCommandResult } from "../../command-center/command-result-preview.types";
-export { formatDate, readNamedRow, readString } from "../../../lib/omnibar-row-readers";
+export { readNamedRow } from "../../../lib/omnibar-row-readers";
 
 /** The pane union lives with the session state that persists it. */
 export type { CommandCenterPane as OmnibarPane } from "../../../lib/command-center";
@@ -59,7 +59,9 @@ export function isRichResult(result: RankedOmnibarResult, preview = result.previ
  * any more — the row just goes single-line instead.
  */
 export function resultMetadata(result: RankedOmnibarResult, preview = result.preview?.()): string | null {
-  if (result.control?.type === "choice") return result.control.label;
+  // A choice row names its setting under it ("Dark" / Color scheme), unless that only repeats the title ("Theme" /
+  // Theme, QC panel 7 p9-14).
+  if (result.control?.type === "choice" && result.control.label !== result.title) return result.control.label;
   const text = result.contextLabel ?? preview?.subtitle ?? result.description ?? null;
   const trimmed = text?.trim();
   if (!trimmed) return null;

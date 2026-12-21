@@ -1,7 +1,8 @@
 // ──────────────────────────────────────────────
 // Schema: API Connections
 // ──────────────────────────────────────────────
-import { fileTable, text, integer } from "../file-schema.js";
+import { DEFAULT_CONNECTION_MAX_CONTEXT } from "@marinara-engine/shared";
+import { fileTable, text, integer, real } from "../file-schema.js";
 
 export const apiConnections = fileTable("api_connections", {
   id: text("id").primaryKey(),
@@ -32,7 +33,6 @@ export const apiConnections = fileTable("api_connections", {
     ],
   }).notNull(),
   baseUrl: text("base_url").notNull().default(""),
-  /** Encrypted API key */
   apiKeyEncrypted: text("api_key_encrypted").notNull().default(""),
   /**
    * NanoGPT: encrypted management token (usage:read scope) used only for the
@@ -59,12 +59,16 @@ export const apiConnections = fileTable("api_connections", {
   imagePath: text("image_path"),
   /** Picture: null = service logo (or `imagePath` when uploaded), "brand:<key>", "letters:<XY>". */
   icon: text("icon"),
-  maxContext: integer("max_context").notNull().default(128000),
+  maxContext: integer("max_context").notNull().default(DEFAULT_CONNECTION_MAX_CONTEXT),
+  /** Where maxContext came from: "user", "server" (its own server reported it), "catalog", or "" (not recorded). */
+  maxContextSource: text("max_context_source").notNull().default(""),
   isDefault: text("is_default").notNull().default("false"),
   /** Whether this language connection is the fallback for main generations (only one allowed). */
   fallbackForMain: text("fallback_for_main").notNull().default("false"),
   /** Whether this connection is part of the random-selection pool */
   useForRandom: text("use_for_random").notNull().default("false"),
+  /** How often Weighted Shuffle picks this connection, relative to the rest of the pool */
+  randomWeight: real("random_weight").notNull().default(1),
   /** Whether to enable Anthropic prompt caching */
   enableCaching: text("enable_caching").notNull().default("false"),
   /** Anthropic: use 1-hour prompt-cache TTL instead of the default 5-minute TTL. */
@@ -77,6 +81,12 @@ export const apiConnections = fileTable("api_connections", {
   fallbackForAgents: text("fallback_for_agents").notNull().default("false"),
   /** Model to use for embedding generation (e.g. text-embedding-3-small) */
   embeddingModel: text("embedding_model"),
+  /**
+   * Optional: this Model's own address on its Connection's server (e.g. `/proxy/openai` beside a Connection set
+   * to `/proxy/google-ai`). Empty = the Connection's address. Used only while it is on the same origin as the
+   * row's address, so the shared key never goes to another server.
+   */
+  modelBaseUrl: text("model_base_url"),
   /** Optional: separate base URL for the embedding backend (e.g. a second llama.cpp instance) */
   embeddingBaseUrl: text("embedding_base_url"),
   /** Optional: use a different connection for embeddings */
@@ -116,6 +126,8 @@ export const apiConnections = fileTable("api_connections", {
   decisionTimeoutMs: integer("decision_timeout_ms"),
   /** Whether this chat Model reads images: "reads", "text", or null (Automatic: its catalog decides). */
   imageInput: text("image_input"),
+  /** Whether this image Model draws see-through pictures: "supported", "unsupported", or null (Automatic). */
+  imageTransparency: text("image_transparency"),
   /** Default voice id/name for speech synthesis on this audio connection. */
   audioVoice: text("audio_voice"),
   /** How long a speech request on this audio connection may take, in milliseconds; null uses the default. */

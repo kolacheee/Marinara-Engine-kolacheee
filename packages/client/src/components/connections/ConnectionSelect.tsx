@@ -1,7 +1,5 @@
-// ──────────────────────────────────────────────
 // ConnectionSelect — picks a Model, grouped by Connection: a field (or a Settings label/value row) that opens
 // the searchable ConnectionPicker.
-// ──────────────────────────────────────────────
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -9,8 +7,10 @@ import { LOCAL_SIDECAR_CONNECTION_ID, type ConnectionPickerKind } from "@marinar
 import { useConnections } from "../../hooks/use-connections";
 import { useConnectionAccounts } from "../../hooks/use-connection-accounts";
 import { groupModelsByAccount, viaName, type ConnectionModelRow } from "../../lib/connection-groups";
-import { isConnectionFlagTrue } from "../../lib/connection-filters";
+import { builtInNamed, isConnectionFlagTrue } from "../../lib/connection-filters";
+import { useSidecarStore } from "../../stores/sidecar.store";
 import { FLAG_JOBS, matchesKind } from "../../lib/connection-jobs";
+import type { JobKey } from "../../lib/connection-jobs";
 import { cn } from "../../lib/utils";
 import { ModelTile } from "./ModelRow";
 
@@ -24,18 +24,24 @@ export type ConnectionChoiceFilter = (row: ConnectionModelRow) => boolean;
 
 export const choiceLabel = (row: ConnectionModelRow) => row.name?.trim() || row.model?.trim() || row.id;
 
-/** What an empty choice falls back to: Main, the agents' default, or one Connection (`null` = Main). */
-export type InheritsFrom = "main" | "agents" | { connectionId: string | null };
+/** What an empty choice falls back to: Main, the agents' default, one Connection (`null` = Main), or `agentsOr`. */
+// `agentsOr`: the agents' default when one is set, else that Connection, as summaries and Illustrator prompts run.
+export type InheritsFrom = "main" | "agents" | { connectionId: string | null } | { agentsOr: string | null };
 
 export function resolveInherited<R extends { id: string }>(
   inherits: InheritsFrom,
   rows: readonly R[],
   allRows: readonly R[] | undefined,
   main: R | null,
+  /** The on-device Local Model while it is the agents' default; it outranks a flagged row, as on the server. */
+  localAgentsDefault?: R | null,
 ): R | null {
   if (inherits === "main") return main;
-  if (inherits === "agents")
-    return rows.find((row) => isConnectionFlagTrue((row as Record<string, unknown>).defaultForAgents)) ?? main;
+  const agentsRow = () =>
+    localAgentsDefault ?? rows.find((row) => isConnectionFlagTrue((row as Record<string, unknown>).defaultForAgents));
+  if (inherits === "agents") return agentsRow() ?? main;
+  if ("agentsOr" in inherits)
+    return agentsRow() ?? resolveInherited({ connectionId: inherits.agentsOr }, rows, allRows, main);
   const id = inherits.connectionId;
   return id === null ? main : (rows.find((row) => row.id === id) ?? allRows?.find((row) => row.id === id) ?? null);
 }
@@ -51,6 +57,16 @@ export const inheritLabel = (
  * The Models one slot offers, grouped by Connection, with their states and the texts of "Default" and the
  * current value. ConnectionSelect and ConnectionPicker share it.
  */
+/** A value that is not a saved Model (such as "random" or an on-device engine); the picker may show a line 2 and an icon. */
+export type ConnectionExtraOption = {
+  value: string;
+  label: string;
+  subtitle?: string;
+  /** One line where label and subtitle are not shown together (the Now strip, the field). */
+  nowLabel?: string;
+  icon?: ReactNode;
+};
+
 export function useConnectionChoices({
   kind,
   value,
@@ -64,7 +80,7 @@ export function useConnectionChoices({
   value: string | null;
   defaultLabel?: string;
   includeLocalSidecar: boolean;
-  extraOptions: ReadonlyArray<{ value: string; label: string }>;
+  extraOptions: ReadonlyArray<ConnectionExtraOption>;
   /** Hides Models this slot cannot use; the current value stays listed. */
   rowFilter?: ConnectionChoiceFilter;
   /** Connection the empty choice falls back to (`null` = Main); its Model is named after `defaultLabel`. */
@@ -104,10 +120,29 @@ export function useConnectionChoices({
     return { rows, groups, standalone, resolved, resolvedAccount, accountOf, accountIdOf };
   }, [accounts, kind, rawRows, rowFilter, value]);
 
+  // The server picks the Local Model as the agents' default once a model is downloaded (resolveAgentsDefaultConnectionId).
+  const localIsAgentsDefault = useSidecarStore((state) => state.config.useAsAgentsDefault && state.modelDownloaded);
+  const localModelRow: ConnectionChoiceRow = {
+    id: LOCAL_SIDECAR_CONNECTION_ID,
+    name: t("connections.select.localModel"),
+  };
+  const localAgentsDefault = localIsAgentsDefault && kind === "chat" ? localModelRow : null;
+  // An inherited id with no saved row (the Local Model, the utility slot) keeps its identity: the picker shows it, or
+  // nothing, as current, never Main.
+  const inheritedId =
+    inherits !== undefined && typeof inherits === "object" && "connectionId" in inherits ? inherits.connectionId : null;
   const inheritedRow =
     inherits === undefined
       ? undefined
-      : resolveInherited(inherits, view.rows, rawRows as ConnectionChoiceRow[] | undefined, view.resolved);
+      : inheritedId === LOCAL_SIDECAR_CONNECTION_ID
+        ? localModelRow
+        : resolveInherited(
+            inherits,
+            view.rows,
+            rawRows as ConnectionChoiceRow[] | undefined,
+            view.resolved,
+            localAgentsDefault,
+          );
   const defaultText =
     defaultLabel !== undefined && inheritedRow
       ? inheritLabel(defaultLabel, choiceLabel(inheritedRow), t)
@@ -146,14 +181,15 @@ export function useConnectionChoices({
   const extra = extraOptions.find((option) => option.value === value);
   const row = value ? view.rows.find((candidate) => candidate.id === value) : undefined;
   const isLocal = local && value === LOCAL_SIDECAR_CONNECTION_ID;
+  const localName = useSidecarStore((s) => (s.modelDownloaded ? s.modelDisplayName : null));
   const missing = !!value && !isLocal && !extra && !row;
   const rowState = row ? stateOf(row) : undefined;
   const current = !value
     ? { label: defaultText, hint: "" }
     : isLocal
-      ? { label: t("connections.select.localModel"), hint: "" }
+      ? { label: builtInNamed(t, localName, t("connections.select.localModel")), hint: "" }
       : extra
-        ? { label: extra.label, hint: "" }
+        ? { label: extra.nowLabel ?? extra.label, hint: "" }
         : row
           ? {
               row,
@@ -169,6 +205,8 @@ export function useConnectionChoices({
   return {
     ...view,
     defaultText,
+    inheritedRow,
+    inheritedId,
     local,
     missing,
     current,
@@ -192,10 +230,13 @@ export function ConnectionSelect({
   extraOptions = [],
   rowFilter,
   inherits,
+  defaultRowId,
   variant = "picker",
   label: rowLabel,
   title,
   job,
+  jobKey,
+  showJobSettings,
   className,
   scope,
   embedding,
@@ -204,22 +245,30 @@ export function ConnectionSelect({
   onOpenChange,
   fallback,
   required,
+  inlinePicker = false,
+  unsetIsOwn = false,
   ...aria
 }: {
   /** A Model id, or `null` for "Default". */
   value: string | null;
-  onChange: (value: string | null) => void;
+  /** Voice saves asynchronously and resolves false when that failed (it reports the error itself). */
+  onChange: (value: string | null) => void | Promise<boolean | void>;
   kind?: ConnectionSelectKind;
   /** Text of the first option; without it the option names the Model the flags resolve to. */
   defaultLabel?: string;
   /** Add the on-device Local Model after the Connections (chat kind only). */
   includeLocalSidecar?: boolean;
   /** Values that are not Models but valid for this slot, such as "random"; listed after the first option. */
-  extraOptions?: ReadonlyArray<{ value: string; label: string }>;
+  extraOptions?: ReadonlyArray<ConnectionExtraOption>;
   /** Hides Models this slot cannot use; the current value stays listed. */
   rowFilter?: ConnectionChoiceFilter;
   /** Connection the empty choice falls back to (`null` = Main); its Model is named after `defaultLabel`. */
   inherits?: InheritsFrom;
+  /**
+   * The saved Model an empty value uses, for a caller whose `defaultLabel` already names it (#10800): the picker shows
+   * it as current. `inherits` does the same and also builds the label.
+   */
+  defaultRowId?: string;
   /**
    * `picker` (default): a field that opens the searchable picker. `menu`: a Settings-style label/value row that
    * opens the same picker. `controlled`: no field; the caller's own row opens the picker.
@@ -230,6 +279,9 @@ export function ConnectionSelect({
   /** The picker window's title. */
   /** The job this slot is, for the window title: "Model for <job>". */
   job?: string;
+  jobKey?: JobKey;
+  /** The picker's last row opens the job's own settings (Image reading). */
+  showJobSettings?: boolean;
   title?: string;
   className?: string;
   /** Where a picked Model is set, so the field can say so ("Set for this chat"). */
@@ -244,6 +296,13 @@ export function ConnectionSelect({
   fallback?: { value: string | null; onChange: (value: string | null) => void };
   /** The job always has a Model: no "follow the default" row. */
   required?: boolean;
+  /** The picker opens under the field, in the page, instead of a window (the sprite generator's page). */
+  inlinePicker?: boolean;
+  /**
+   * Empty is its own choice ("None": a chat setup that leaves the chat's model alone), not "follows Main": the
+   * picker ticks it, not the Main model, so choosing the Main model sets it.
+   */
+  unsetIsOwn?: boolean;
   id?: string;
   "aria-label"?: string;
 }) {
@@ -275,11 +334,11 @@ export function ConnectionSelect({
 
   const { current } = choices;
   // Empty with no custom first-option text means "follow the job's default": say whose.
-  const jobKey = FLAG_JOBS.find((job) => job.kind === kind)?.key;
+  const defaultJobKey = FLAG_JOBS.find((entry) => entry.kind === kind)?.key;
   const source = value
     ? scope && t(`connections.select.scope.${scope}`)
-    : !defaultLabel && choices.resolved && jobKey
-      ? t("connections.select.fromDefaults", { job: t(`connections.defaults.role.${jobKey}`) })
+    : !defaultLabel && choices.resolved && defaultJobKey
+      ? t("connections.select.fromDefaults", { job: t(`connections.defaults.role.${defaultJobKey}`) })
       : null;
   // A chosen Model reads as it does in the Jobs box: picture, name, account and upstream.
   const via = current.row ? viaName(current.row.provider, current.row.model) : null;
@@ -311,7 +370,7 @@ export function ConnectionSelect({
         <button
           {...trigger}
           className={cn(
-            "flex min-h-11 w-full min-w-0 items-center gap-2 rounded-lg px-1.5 py-1 text-left text-xs transition-colors hover:bg-[var(--sidebar-accent)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--marinara-chat-chrome-focus-ring)] md:min-h-9 [@media(pointer:coarse)]:min-h-11",
+            "flex min-h-11 w-full min-w-0 items-center gap-2 rounded-lg px-1.5 py-1 text-left text-xs transition-colors hover:bg-[var(--sidebar-accent)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--marinara-chat-chrome-focus-ring)] md:min-h-9 touch:min-h-11",
             className,
           )}
         >
@@ -321,7 +380,9 @@ export function ConnectionSelect({
               {current.label}
             </span>
             {current.hint && (
-              <span className="block truncate text-[0.625rem] text-[var(--muted-foreground)]">{current.hint}</span>
+              <span className="block truncate text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
+                {current.hint}
+              </span>
             )}
           </span>
           <ChevronRight size="0.75rem" className="shrink-0 text-[var(--muted-foreground)]" />
@@ -330,7 +391,7 @@ export function ConnectionSelect({
         <button
           {...trigger}
           className={cn(
-            "mari-chrome-field flex h-9 w-full min-w-0 items-center gap-1.5 px-2 py-0 text-left text-[0.6875rem] max-md:min-h-11 [@media(pointer:coarse)]:min-h-11",
+            "mari-chrome-field flex h-9 w-full min-w-0 items-center gap-1.5 px-2 py-0 text-left text-[0.6875rem] max-sm:text-[13px] max-md:min-h-11 touch:min-h-11",
             className,
           )}
         >
@@ -338,7 +399,7 @@ export function ConnectionSelect({
           <span id={valueId} className="min-w-0 flex-1 truncate">
             {current.label}
             {(note || source) && (
-              <span className="text-[0.625rem] text-[var(--muted-foreground)]">
+              <span className="text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
                 {" · "}
                 {[note, source].filter(Boolean).join(" · ")}
               </span>
@@ -351,15 +412,24 @@ export function ConnectionSelect({
         <Suspense fallback={null}>
           <ModelPicker
             open={open}
-            onClose={() => setOpen(false)}
+            inline={inlinePicker}
+            onClose={() => {
+              setOpen(false);
+              // A window gives focus back itself; the inline picker leaves the page, so the field takes it.
+              if (inlinePicker) triggerRef.current?.focus();
+            }}
             title={jobName ? t("connections.picker.modelFor", { job: jobName }) : t("connections.switcher.chooseModel")}
             jobName={jobName || t("connections.picker.model")}
+            jobKey={jobKey}
+            showJobSettings={showJobSettings}
             kind={kind}
             embedding={embedding}
             value={value}
-            onChange={(next) => next !== (valueRef.current || null) && onChangeRef.current(next)}
+            onChange={(next) => (next !== (valueRef.current || null) ? onChangeRef.current(next) : undefined)}
             defaultText={choices.defaultText}
+            defaultRowId={defaultRowId ?? choices.inheritedRow?.id ?? choices.inheritedId ?? undefined}
             includeDefault={!required}
+            unsetIsOwn={unsetIsOwn}
             fallback={fallback}
             includeLocalSidecar={includeLocalSidecar}
             extraOptions={extraOptions}

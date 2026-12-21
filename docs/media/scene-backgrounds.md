@@ -1,108 +1,141 @@
-# Scene Backgrounds and the Gallery
+# Backgrounds Made by Illustrator
 
-AI-generated scene backgrounds are backdrop images Marinara Engine makes from the **Gallery**. This guide shows how to make one, what the Gallery holds, and how to redraw or review an image. For the hand-picked upload library, see [Chat Backgrounds](../appearance/chat-backgrounds.md). For the agent that picks a backdrop each turn, see [Roleplay Backgrounds](../roleplay/backgrounds.md).
+The **Illustrator** agent can paint backgrounds for your story: one when you ask, one each time the story reaches a new place, rain, snow or fog versions of a background when the weather changes, and dawn, day, sunset or night versions when the time of day changes. This guide covers all of them, and how Illustrator reuses pictures you already have instead of painting new ones.
 
-## Where scene backgrounds work
+For the pictures you upload and pick by hand, see [Background Library](../appearance/chat-backgrounds.md). For how a chat chooses which picture to show (the Background agent, pinned places and gallery pictures), see [Backgrounds That Follow the Story](../roleplay/backgrounds.md).
 
-Scene backgrounds work in Roleplay and Game modes. They are not available in Conversation mode. If you try to generate one in Conversation mode, the app shows this message:
+## Before you start
 
-```
-Scene background generation is available in Roleplay and Game modes.
-```
+- Install **Illustrator** from **Library → Agents**. See [Illustrator Agent](illustrator-agent.md).
+- Give it an image model: set the **Images** job on the **Jobs** page (**Jobs ›** on the Connections page), or pick one on Illustrator's **Open setup** screen. See [Image Generation Providers and Setup](image-providers.md).
 
-Before you start: you need an image model. Set one up first if you have not already. See [Image Generation Providers and Setup](image-providers.md).
+Painted backgrounds work in Roleplay and Game chats, not Conversation. In Conversation the app says "Scene background generation is available in Roleplay and Game modes."
 
-## Generating and applying a background from the Gallery
+## Paint a background now
 
-The **Gallery** holds a chat's images and videos. It is a section of **Chat Settings**. On a computer you can pop it out into its own window (see [Chat Settings Overview](../chats/chat-settings.md#popping-a-section-out-into-its-own-window)). Its **Background** button makes background art for the current scene.
+1. Open **Chat settings** with the sliders button in the chat, and expand **Gallery**.
+2. Click **Background**. It shows **Generating...** while it works.
+3. When it finishes, the new picture is added to your Background Library and shown behind the chat. "Background generated." confirms it.
 
-In Roleplay, the **Background** button shows as soon as the **Illustrator** agent is installed. You do not need to add it to the chat or turn on agents. Like **Illustrate**, it runs once and does not start automatic runs.
+Painting the same place again adds another picture. The earlier one, and its weather and time of day versions, stay in your library, so chats that show them keep working.
 
-To generate a background:
+You don't need to add Illustrator to the chat for this. It runs once and starts no automatic runs.
 
-1. Open the **Gallery** section in **Chat Settings**.
-2. Click the **Background** button.
-3. The button label changes to **Generating...** while the image is made.
-4. A status message reads "AI background generation is running. The new background will be applied when it finishes."
-5. When it finishes, the new image is applied to the current scene at once, and "Background generated." confirms it.
+Marinara builds the prompt from the scene: in a game this includes the genre, setting, place, weather and time of day. The picture uses the **Backgrounds** canvas size, 1280 by 720 pixels unless you change it in **Library → Chat setups → Image settings → Canvases**.
 
-The background is built from your current scene. In a game, this includes the genre, setting, location, weather, and time of day. Generated backgrounds use the **Backgrounds** canvas size, which is 1280 by 720 pixels by default. You can change that size under **Settings**, then **Generations**, then **Image Generation**.
+If it did not work: "Choose an image generation connection for the Illustrator agent, or mark one as the default image connection." means no image model was found. Set one as described under **Before you start**. If the **Background** button is greyed out, Illustrator is not installed: click **Get Illustrator** under the buttons.
 
-If it did not work: if Marinara finds no image model to use, the step fails with this message:
+## A new background for each new place
 
-```
-Choose an image generation connection for the Illustrator agent, or mark one as the default image connection.
-```
+With this on, Illustrator paints a background when the story reaches a place that has none, saves it to your library and shows it.
 
-To fix it, set the **Images** job under **Defaults** in the **Connections** panel, or give the **Illustrator** agent its own image model.
+1. Add **Illustrator** to the chat: **Chat settings → Agents**, turn on **Enable agents**, then add **Illustrator** from **Pictures & sound**.
+2. On the **Illustrator** card, turn on **Generate scene backgrounds**.
 
-## The Gallery section
+Illustrator looks at the scene on its **Image Run Interval** (every 5 messages unless you change it). To have it check every reply instead, use [Decision model checks](#check-every-reply-with-a-decision-model). In Game Mode, the **Game Illustrator** switch covers backgrounds too.
 
-The **Gallery** has two tabs, **Images** and **Videos**. Each tab shows a count of how many items it holds. The **Videos** tab holds scene videos in Roleplay and Game chats, and video messages in Conversation chats.
+### Reusing pictures you already have
 
-At the top of the section, action buttons appear only when the matching feature applies to the chat:
+Before Illustrator paints a new place, it looks for a picture you already have, in this order:
 
-- **Illustrate**: runs the Illustrator agent for a one-off scene image. See [Illustrator Agent](illustrator-agent.md).
-- **Selfie**: generates a character selfie in Conversation mode.
-- **Background**: generates and applies a scene background, as described above.
-- **Video**: makes a scene video from the latest illustration. In Conversation mode, it sends a video message from a character instead; see [Video messages](../conversation/selfies.md#video-messages).
-- **Create storyboard**: generates keyframes for the latest Game Mode turn or completed Roleplay episode when Storyboard is active.
-- **Browse Images**: opens a browser of saved images to insert.
-- **View storyboard**: opens the latest Game Mode storyboard.
+1. A background pinned to that place, in the chat or in a character's gallery. See [Pin a background to a place](../roleplay/backgrounds.md#pin-a-background-to-a-place).
+2. A library picture whose name, or a tag of two or more words, appears in the World State location. For example, `generated-guest-bedroom.png`, or a picture tagged `guest bedroom`, serves "Smith House, guest bedroom".
+3. Without a World State location, the place name Illustrator's prompt model writes is matched the same way.
 
-Below the buttons is the **Upload Images** dropzone. Drag images onto it to add your own pictures to this chat's Gallery.
+Case, accents and "'s" don't matter, and the most specific name wins over a plain `bedroom.png`. If one fits, it is shown (in the story's weather, when that version exists) and nothing is painted. Only a place with no match gets a new picture.
 
-### Per-image actions
+If nothing matches by name, and you turned on **Reuse a library background that looks like the place** on the Illustrator card, a [decision model that reads pictures](../connections/decision-models.md#features-that-look-at-pictures) looks at up to 4 library pictures that share a word with the place and shows one that matches. When your **Embeddings** model reads pictures, such as the built-in Nemotron-3.5-Embed-1B, the 2 pictures that look most like the place go first, even when they share no word with it (see [Built-in embedding model](../connections/providers-reference.md#built-in-embedding-model)). Only when none does is a new one painted. It is off by default and greyed out without such a model.
 
-Move your pointer over an image in the **Images** tab, or tap it on mobile, to see its actions:
+To make sure a place keeps its picture, name the file after the place (`kitchen.png` for "Kitchen"), or give it a tag of two or more words, such as `smith house kitchen` (see [Tag a background](../appearance/chat-backgrounds.md#tag-a-background)). One-word tags like `kitchen` or `night` are ignored here, because they usually describe how a picture looks.
 
-- Open the image full size (**Open gallery image**).
-- **Pin to chat**: pins the image to the chat as a floating picture. Drag it to move it and use its corner handle to resize it. It keeps its place and size when you reload the page in this browser. The lock button next to the dismiss button stops it from moving or resizing until you unlock it.
-- **Download image**: saves the image to your device.
-- **Animate illustration**: turns that image into a scene video.
-- **Copy prompt**: copies the saved image prompt. If the image has no saved prompt, this shows **No prompt saved** and is disabled.
-- **Delete gallery image**: removes the image after you confirm.
+## Weather versions of backgrounds
 
-### Regenerating an image
+With this on, the background follows the story's weather. When it starts raining at the inn, Illustrator repaints the inn's background with rain on the windows. Indoors, the moving rain falls only behind the window glass, never across the room.
 
-You can make a generated image again without regenerating the reply it belongs to. This works for images in the chat's Gallery that have a saved prompt, such as illustrations, selfies and storyboard frames.
+1. Open **Chat settings → Agents → Illustrator**.
+2. Turn on **Weather versions of backgrounds**.
 
-1. Open the image full size, from the Gallery or from the message it is in.
-2. Click **Regenerate image** (the circular-arrow button at the top right of the picture).
-3. Change what you want in the boxes under the picture: **Prompt**, **Negative prompt**, a box for each character under **Character prompts** when the image had them, and the image model.
-4. Click **Generate image**, or **Cancel** to leave the image as it is.
+It needs an image model that can start from a picture. Most can, including OpenAI, Gemini, NovelAI and ComfyUI with an image input. With one that can't, the picture stays as it is.
 
-The new image replaces the old one in the message. The old one stays in the Gallery, so you can pin it again. Reference pictures are sent again from the characters' current avatars. Some older images did not save their negative prompt and character prompts; the editor says so when that is the case.
+What happens:
 
-## Reviewing a prompt before it is sent
+- Each picture and weather is painted **once**. When the weather changes back, or the story returns to the inn in the rain, the saved version is shown again at no cost.
+- The version is saved next to the original as `name--wx-rain.png`. The other kinds are `storm`, `snow`, `blizzard`, `hail`, `fog`, `sand`, `ash`, `embers`, `blossom` and `aurora`, plus `clear` for a dry copy of a picture first made in bad weather. Unusual weather gets a version in the story's own words: a meteor shower is `name--wx-meteor-shower.png`.
+- Clear, sunny, cloudy, windy and other light weather keep the plain picture.
+- It reads the weather from the **World State** agent, or from a Decision model check (below).
+- It covers every background in your library, whether you picked it, the Background agent did or Illustrator painted it, plus pinned places and gallery backgrounds that follow a character. The **Background** agent picks among your plain pictures, and the matching weather version is shown when one exists.
 
-You can check and edit the prompt before Marinara sends a background request to your image service.
+### Windows: where the moving weather falls
 
-1. Open **Settings**, then **Generations**, then **Overall Generations**.
-2. Turn on **Expose media prompts before sending**.
+The first time an indoor picture gets a weather version, Illustrator also asks the image model where the picture's windows are. It saves the answer as a small black and white stencil, and every weather version of that room shares it. The moving weather (rain lines, snowflakes, petals) is then drawn only on the glass.
 
-With this setting on, a **Review Image Prompt** window opens before each request is sent. Its help text reads: "Edit the prompt below before Marinara sends the image request to your provider."
+- A room with no windows gets no moving weather, only the weather's colour and lightning flashes.
+- An aurora, a meteor shower and other weather with nothing falling stay still: the picture shows them, and nothing moves over it.
+- Stencils are kept in `backgrounds/weather-masks` in your data folder.
 
-In the window, you can:
+### Remake a weather picture or its windows
 
-- Edit the prompt text and the negative prompt.
-- See the image kind and size, plus a live character count.
-- Click **Cancel** to stop, or **Generate** to send.
+While the chat shows a weather version, **Chat settings → Agents → Illustrator** has a row under **Weather versions of backgrounds** named after the weather, such as **This rain picture**:
 
-If any prompt box is empty, **Generate** is disabled and you see this note: "Every image request needs a prompt." The text you type is sent exactly as written.
+- **Remake picture** paints this weather version again from the plain picture.
+- **Remake windows** asks the image model for the window stencil again. Use it when rain falls on the cushions or misses a window.
+- **No moving weather** turns the stencil off for this room. Its weather versions show only the weather's colour and lightning. **Remake windows** brings it back.
 
-## Managing your saved backgrounds
+If it did not work: check that the chat's World State shows a **Weather** (or that the weather check below is on), and that **Illustrator** is added to the chat with an image model.
 
-Every scene background you generate is saved to your background library. You can also add your own images to that same library. Uploaded backgrounds accept JPG, PNG, GIF, WebP, and AVIF files, up to 20 MB each.
+## Time of day versions of backgrounds
 
-You can tag, rename, and delete backgrounds you added. Tags are lowercase and can hold letters, numbers, spaces, hyphens, and underscores, up to 40 characters each. Built-in game-asset backgrounds appear alongside your own, but you cannot rename, tag, or delete them.
+With this on, the background follows the story's clock. When night falls at the inn, Illustrator repaints the inn's background at night: a dark sky outside, the lamps and candles lit. The place, the layout and the camera stay the same; only the light changes.
 
-You manage this library and set a per-chat or default backdrop from the appearance settings. For the full library, the picker, and **Background Blur**, see [Chat Backgrounds](../appearance/chat-backgrounds.md).
+1. Open **Chat settings → Agents → Illustrator**.
+2. Turn on **Time of day versions of backgrounds**.
+
+Like weather versions, it needs an image model that can start from a picture.
+
+What happens:
+
+- There are four times: **dawn**, **day**, **sunset** and **night**. The World State time decides which: a clock (`7:40 PM`, `21:15`) wins, else words such as "dusk", "midnight" or "early morning". Before 5 AM and from 8 PM is night, 5 to 7 AM dawn, 7 AM to 5 PM day, 5 to 8 PM sunset.
+- A picture is taken to show the time it was painted at. Illustrator remembers that for the pictures it paints. For other pictures, a time word in the file name or a tag counts (`tavern-night.png`, `#sunset`); anything else counts as day. So a daytime picture gets a night version, and a picture painted at night gets a day version, never a second night one.
+- Each picture and time is painted **once** and shown again for free. Versions are saved next to the original as `name--tod-night.png` (also `--tod-dawn`, `--tod-day` and `--tod-sunset`).
+- With weather versions also on, one picture covers both: rain at night is `name--wx-rain--tod-night.png`, painted once from the plain picture. When only the weather changes the time stays, and the other way round.
+- The time is checked after every reply, not only on Illustrator's run interval, so the night picture shows as soon as the World State clock reaches night. Only the time does this: a new place still waits for Illustrator's run (or the new-place check below).
+- The drawn sky tint, sun, moon and stars step back over a time of day version, since the picture already has its own sky.
+- Without a World State time, a Decision model check can tell (below).
+
+While the chat shows a time of day version, the same row as weather pictures appears, such as **This night picture**, with **Remake picture**.
+
+In your Background Library, versions sit under their plain picture: its card shows how many there are, and opening it lists them under **Weather and time of day versions**.
+
+## Check every reply with a Decision model
+
+Illustrator normally looks at the scene only on its run interval, so a new place can wait a few replies for its background. A [Decision model](../connections/decision-models.md), a small yes-or-no model, can check every reply instead.
+
+Before you start: pick a model for the **Decision** job on the **Jobs** page (**Jobs ›** on the Connections page), and turn on **Generate scene backgrounds**, **Weather versions of backgrounds**, **Time of day versions of backgrounds**, or any mix.
+
+1. Open **Chat settings → Agents → Illustrator**.
+2. Under **Decision model checks**, pick one check, such as **The scene moved to a new place**, **The weather changed** or **The time of day changed**, or all of the ones that are on, such as **New place, weather and time of day changes**. Only checks for settings that are on are listed. It is **Off** by default.
+
+After each reply:
+
+- The new-place check asks whether the latest message moves the scene to a new place. A yes gets the place a background, reusing one you have when it can. The prompt model only writes a new background after a yes.
+- The weather check asks whether the weather changes in the latest message. A yes shows or paints the weather version of the current background. Without a World State weather, the Decision model also picks the kind of weather.
+- The time of day check asks whether the time of day changes in the latest message. A yes shows or paints the time of day version of the current background. Without a World State time, the Decision model also picks dawn, day, sunset or night.
+- The checks only add chances to act. Illustrator's own run and World State location changes still count.
+- With no answer (no model, a timeout or an error), the check is skipped.
+
+If it did not work: with no Decision model chosen, the list is greyed out and says where to pick one.
+
+## Review the prompt before it is sent
+
+1. Open **Settings → Media → Generation defaults**.
+2. Turn on **Review prompts before sending**.
+
+A **Review Image Prompt** window then opens before each image request, painted backgrounds included. Edit the prompt and negative prompt, then click **Generate** to send or **Cancel** to stop. The text you type is sent exactly as written.
 
 ## Related guides
 
-- [Chat Backgrounds](../appearance/chat-backgrounds.md): the upload library you pick from by hand.
-- [Roleplay Backgrounds](../roleplay/backgrounds.md): the agent that auto-picks a backdrop each turn.
-- [Illustrator Agent](illustrator-agent.md): scene illustrations for Roleplay and Game modes.
-- [Image Generation Providers and Setup](image-providers.md): set up an image model.
-- [Scene Video Generation](scene-video.md): turn a Gallery image into a video.
+- [Backgrounds That Follow the Story](../roleplay/backgrounds.md): which picture a chat shows, pinned places and gallery backgrounds.
+- [Background Library](../appearance/chat-backgrounds.md): upload, tag and organize pictures, and blur.
+- [Illustrator Agent](illustrator-agent.md): scene illustrations, clips and the run interval.
+- [The Chat Gallery](../chats/chat-gallery.md): the Gallery section and its buttons.
+- [Decision Models](../connections/decision-models.md)

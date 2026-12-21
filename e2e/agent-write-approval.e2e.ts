@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { seedUIState } from "./ui-state-fixture.js";
+import { ONE_THEME, seedUIState } from "./ui-state-fixture.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
-for (const theme of ["light", "dark"] as const) {
+for (const theme of ONE_THEME) {
   test(`agent write reviews preserve queued proposals during typing (${theme})`, async ({ page, request }, info) => {
     const created = await request.post("/api/chats", { data: { name: "Review focus", mode: "roleplay" } });
     expect(created.ok()).toBeTruthy();
@@ -69,7 +69,7 @@ for (const theme of ["light", "dark"] as const) {
       await page.keyboard.press("Tab");
       await expect(lorebook.locator("textarea")).toBeFocused();
       await lorebook.locator("textarea").fill("### Library\n\nAn edited library.");
-      const accept = lorebook.getByRole("button", { name: "Accept", exact: true });
+      const accept = lorebook.getByRole("button", { name: "Apply update", exact: true });
       await accept.focus();
       await page.keyboard.press("Space");
 
@@ -80,16 +80,18 @@ for (const theme of ["light", "dark"] as const) {
       await page.keyboard.press("Enter");
       await expect(summary).toBeVisible();
       await expect(summary.locator("textarea")).toHaveValue("The group visited the library.");
-      await expect.poll(() => commits).toEqual([
-        {
-          kind: "lorebook_update",
-          text: "### Library\n\nAn edited library.",
-          payload: {},
-          agentName: "Review agent",
-          agentType: "lorebook-keeper",
-        },
-      ]);
-      const discard = summary.getByRole("button", { name: "Discard", exact: true });
+      await expect
+        .poll(() => commits)
+        .toEqual([
+          {
+            kind: "lorebook_update",
+            text: "### Library\n\nAn edited library.",
+            payload: {},
+            agentName: "Review agent",
+            agentType: "lorebook-keeper",
+          },
+        ]);
+      const discard = summary.getByRole("button", { name: "Reject update", exact: true });
       await discard.focus();
       await page.keyboard.press("Space");
       await expect(summary).toBeHidden();

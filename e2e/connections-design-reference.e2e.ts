@@ -366,7 +366,58 @@ for (const [size, theme] of [
     // One request per Connection: the meter shares the widget's query.
     expect(usageRequests).toBe(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+    // The Jobs box is the same box every connection card is, and the rows sit on the panel's own paint: no blue tint
+    // and no navy app background. Since #9053 that box has no fill of its own, only a
+    // thin accent edge (the chrome panel border), so the rows still read as one group. Since #10353 the Jobs box is
+    // on its own tab, so each tab is read in turn.
+    const readPaint = (element: Element) => {
+      const paint = (css: string) => {
+        const probe = document.createElement("span");
+        probe.style.backgroundColor = css;
+        element.append(probe);
+        const value = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return value;
+      };
+      const background = (selector: string) =>
+        [...element.querySelectorAll(selector)].map((node) => getComputedStyle(node).backgroundColor);
+      return {
+        groups: background(".mari-connection-group"),
+        edges: [
+          ...new Set(
+            [...element.querySelectorAll(".mari-connection-group")].map((node) => {
+              const style = getComputedStyle(node);
+              return `${style.borderTopWidth} ${style.borderTopStyle} ${style.borderTopColor}`;
+            }),
+          ),
+        ],
+        edge: (() => {
+          const probe = document.createElement("span");
+          probe.style.borderTop = "1px solid var(--marinara-chat-chrome-panel-border)";
+          element.append(probe);
+          const value = getComputedStyle(probe);
+          const edge = `${value.borderTopWidth} ${value.borderTopStyle} ${value.borderTopColor}`;
+          probe.remove();
+          return edge;
+        })(),
+        wells: [...new Set(background(".mari-connection-model-well"))],
+        sidebar: paint("var(--sidebar)"),
+      };
+    };
+    const tab = (name: RegExp) =>
+      panel.locator('[data-component="ConnectionsTabs"]').getByRole("tab", { name }).click();
+    const cards = await panel.evaluate(readPaint);
     await page.screenshot({ path: `${out}/panel-${size.name}-${theme}.png` });
+    await tab(/^Jobs/u);
+    await expect(panel.locator("[data-connections-jobs-page]")).toBeVisible();
+    const jobs = await panel.evaluate(readPaint);
+    await tab(/^Accounts$/u);
+    expect(jobs.groups).toHaveLength(1);
+    expect(cards.groups.length).toBeGreaterThan(0);
+    expect(jobs.groups[0]).toBe(cards.groups[0]);
+    expect(cards.groups[0]).toBe("rgba(0, 0, 0, 0)");
+    expect([...new Set([...cards.edges, ...jobs.edges])]).toEqual([cards.edge]);
+    expect([...new Set([...cards.wells, ...jobs.wells])]).toEqual([cards.sidebar]);
 
     // Escape closes a ⋯ menu or the picture menu, never the panel under it.
     await nano.getByRole("button", { name: "Actions for NanoGPT subscription with a long name" }).click();
@@ -411,13 +462,18 @@ for (const [size, theme] of [
     // The catalog is now cached, so the panel rows and the Defaults box wear the same badges.
     await expect(nano.locator('[data-connection-id="c-nano-a"] [data-model-cost="included"]')).toBeVisible();
     await expect(nano.locator('[data-connection-id="c-nano-b"] [data-model-cost="multiplier"]')).toHaveText("Plan ×2");
+    await tab(/^Jobs/u);
     await expect(panel.locator('[data-defaults-role="main"] [data-model-cost="included"]')).toBeVisible();
+    await tab(/^Accounts$/u);
 
     // One panel setting hides every badge.
     await panel.getByRole("button", { name: "More actions", exact: true }).click();
     const toggle = page.getByRole("menuitemcheckbox", { name: "Show cost badges" });
     await expect(toggle).toHaveAttribute("aria-checked", "true");
     await toggle.click();
+    await expect(panel.locator("[data-model-cost]")).toHaveCount(0);
+    await tab(/^Jobs/u);
+    await expect(panel.locator('[data-defaults-role="main"]')).toBeVisible();
     await expect(panel.locator("[data-model-cost]")).toHaveCount(0);
     await context.close();
   });

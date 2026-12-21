@@ -9,12 +9,12 @@ There are two kinds of sprite:
 - **Facial Expressions** are portrait images for moods such as happy, sad or angry.
 - **Full-body** images are whole-body images for poses such as idle, walk or battle stance.
 
-Sprites appear on screen in Roleplay Mode and Game Mode, not in Conversation chats. You can upload them in any mode, because a character keeps its sprites in every chat. A persona has the same **Sprites** tab.
+Sprites appear on screen in Roleplay Mode and Game Mode, not in Conversation chats. You can upload them in any mode, because a character keeps its sprites in every chat. A persona has the same **Sprites** section.
 
-## Find the Sprites tab
+## Find the sprites
 
 1. Open a character (or a persona) in its editor.
-2. Click the **Sprites** tab.
+2. Click the **Images** tab, then **Sprites** at the top of it.
 3. At the top, pick a category: **Facial Expressions**, **Full-body** or **Clips**.
 
 The sections below cover **Facial Expressions** and **Full-body**. **Clips** is part of the call feature. See [Conversation Audio and Video Calls](../conversation/calls.md).
@@ -25,44 +25,44 @@ You can upload PNG, JPEG, GIF, WebP, AVIF and SVG images. Transparent PNG files 
 
 ### Upload one or more sprites
 
-1. Open the **Sprites** tab and pick **Facial Expressions** or **Full-body**.
+1. Open **Images → Sprites** and pick **Facial Expressions** or **Full-body**.
 2. Click **Add sprites**.
 3. Click **Upload images**, browse into your folder and select its images. You can select several together.
 4. In **Import images**, click **Import**. **Cancel** adds nothing.
 
-Each file name becomes the sprite's name (its label). Open a sprite to rename it later. The new sprites appear in the grid, outside any folder. Subfolders are not scanned. Use **New folder** to organize the imported sprites.
+Each file name becomes the sprite's name (its label). A character's name in front of it is left out, so `wren-happy.png` or `Wren_happy.png` on Wren becomes `happy`, as sprite packs are often named. **Import images** lists each file with the name it gets, so you can cancel before a wrong name goes in. Open a sprite to rename it later. The new sprites appear in the grid, outside any folder. Subfolders are not scanned. Use **New folder** to organize the imported sprites.
 
-In the persona editor, use the **Add Sprite** name field and **Upload** button for a single sprite.
+In the persona editor, use the **Add sprite** name field and **Upload** button for a single sprite.
 
 ### Upload a whole folder
 
 Whole-folder upload is available in the persona editor. For characters, use **Upload images** above and select the images inside your folder.
 
-1. Open the persona's **Sprites** tab.
-2. In the **Add Sprite** box, click **Upload Folder**.
+1. Open the persona's **Images** tab and click **Sprites**.
+2. In the **Add sprite** box, click **Upload folder**.
 3. Choose the folder that holds your images.
 
-Each file name without its suffix becomes the sprite name. A progress line reads "Uploading X/Y sprites". Subfolders become optional sprite folders. A `catalog.json` from an export also restores folders and edited labels. A bad folder entry is reported while usable images still import.
+Each file name without its suffix, and without the persona's name in front, becomes the sprite name. A progress line reads "Uploading X/Y sprites". Subfolders become optional sprite folders. A `catalog.json` from an export also restores folders and edited labels. A bad folder entry is reported while usable images still import.
 
 If it did not work: a failed or partial import reports the failure instead of a success for zero images. Check the file types above.
 
 ### Name variants
 
-| File name | What it means |
-| --- | --- |
-| `happy_01.png`, `happy_blush.png` | Two happy pictures. Start both names with `happy_`. |
-| `happy_pajamas.png` | Happy, in pajamas. Put the mood first, then the outfit. |
-| `angry_formalwear_soaked_01.png` | Angry, formal wear, soaked. A trailing number only marks another version of the same picture. |
+| File name                         | What it means                                                                                 |
+| --------------------------------- | --------------------------------------------------------------------------------------------- |
+| `happy_01.png`, `happy_blush.png` | Two happy pictures. Start both names with `happy_`.                                           |
+| `happy_pajamas.png`               | Happy, in pajamas. Put the mood first, then the outfit.                                       |
+| `angry_formalwear_soaked_01.png`  | Angry, formal wear, soaked. A trailing number only marks another version of the same picture. |
 
 The Expression Engine sees both the expression (`happy`) and the full name (`happy_pajamas`). If no sprite matches every word, the last word is dropped first, so a missing `happy_pajamas_wounded` falls back to `happy_pajamas`, then to any happy sprite.
 
 ## How sprites show up in your chat
 
-You choose when and how sprites appear in the chat's settings, not in the character editor.
+You choose when and how sprites appear in the chat's settings. The character editor's **Sprites** page has a shortcut: once a character has sprites, its **Show in chats** box lists that character's recent Roleplay chats. A chat that already shows the sprites says **Showing**. **Show in this chat** opens that chat with its **Add Expression Engine** setup, where every character in the chat who has sprites is already ticked as a sprite owner. Nothing changes until you press Add there. If Expression Engine is not installed yet, the box offers **Get Expression Engine** instead.
 
 ### Roleplay Mode
 
-The Expression Engine agent drives sprites in Roleplay. An agent is a helper that runs alongside replies. See [Agents: AI Helpers for Your Chats](../agents/agents-overview.md). It reads the mood of each message and picks a matching expression sprite. Add it to the chat, and install it from **Agent Organizer** if you do not have it. See [Downloadable Agents Reference](../agents/built-in-agents.md#expression-engine).
+The Expression Engine agent drives sprites in Roleplay. An agent is a helper that runs alongside replies. See [Agents: AI Helpers for Your Chats](../agents/agents-overview.md). It reads the mood of each message and picks a matching expression sprite. Add it to the chat, and install it from **Library → Agents** if you do not have it. See [Downloadable Agents Reference](../agents/built-in-agents.md#expression-engine).
 
 For sprites to appear, all of these must be true:
 
@@ -70,39 +70,47 @@ For sprites to appear, all of these must be true:
 - At least one character, or the persona, is chosen as a sprite owner.
 - At least one sprite source is on.
 
-Open **Chat Settings → Agents** and find the **Expression Engine** card:
+Searching Chat settings for a sprite setting, such as Expression avatars, in a chat without the Engine says so and offers **Add Expression Engine** (or **Get Expression Engine** when it is not installed).
 
-- **Sprite Source** is **Expressions**, **Full-body** or both. Both are on by default, and at least one must stay on.
-- **Expression Avatars** replaces the small message avatar with the matching expression sprite. It is off by default and works in Roleplay only.
+Open **Chat settings → Agents** and find the **Expression Engine** card:
+
+- **Sprite source** is **Expressions**, **Full-body** or both. Both are on by default, and at least one must stay on.
+- **Expression avatars** replaces the small message avatar with the matching expression sprite. It is off by default and works in Roleplay only.
 - **Only show active sprites** shows only the characters in the latest finished result and keeps the current sprites visible while the next result is made.
 
 ### Game Mode
 
 In Game Mode a full-body sprite shows automatically for whoever is speaking or fighting. You do not need the Expression Engine, only full-body sprites for that character. See [Game Mode: Getting Started](../game/getting-started.md).
 
+### Where sprites stand
+
+In a Roleplay chat (outside Visual Novel), sprites stand in a column of their own on their side of the chat, between the top bar and the box you type in. The messages leave that column free, so a sprite is never drawn over or behind message text. On a desktop the column is wide; on a tablet or phone it is narrower and the sprites are smaller. When characters are set to different sides, each side gets a column. In Visual Novel the sprites stand on the whole scene as before.
+An NPC named exactly like one of your character cards shows that card's sprites too, without joining your party. This works only when one card has that name. An NPC in your party as the game's own character shows none. See [Recruit and remove party members](../game/party-and-npcs.md#recruit-and-remove-party-members).
+
 ### Move and resize sprites
 
-Once a sprite owner is on, the **Expression Engine** card shows **Sprite Layout**.
+Once a sprite owner is on, the **Expression Engine** card shows **Sprite layout**.
 
-1. Click **Arrange**, then drag each sprite where you want it.
+1. Click **Arrange**, then drag each sprite where you want it. Outside Visual Novel a sprite moves within its column.
 2. Click **Done**.
 
-**Reset** clears your positions and goes back to the automatic layout. **Default Side** is **Left** or **Right** and starts on Left. Changing it flips your current layout. **Apply to** lets you set the layout for all characters or for one.
+**Reset** clears your positions and goes back to the automatic layout. **Default side** is **Left** or **Right** and starts on Left. Changing it flips your current layout. **Apply to** lets you set the layout for all characters or for one.
 
-Four sliders set size and see-through level. **Expression Size** and **Full-body Size** run from 5% to 200%. **Expression Opacity** and **Full-body Opacity** run from 0% to 100%. Sizes and opacities start at 100%.
+Four sliders set size and see-through level. **Expression size** and **Full-body size** run from 5% to 200%. **Expression opacity** and **Full-body opacity** run from 0% to 100%. Sizes and opacities start at 100%.
 
 ## Generate sprites with AI
 
 Before you start: add an image-generation connection. For animated sprites you also need a video connection. See [Connecting to an AI Provider](../connections/connecting-to-a-provider.md).
 
-1. Open **Add sprites** and click **Generate Sprite**. In the persona editor, the button is in **Add Sprite**. The **Generate Sprites** window opens.
+1. Open **Add sprites** and click **Generate sprite**. In the persona editor, the button is in **Add sprite**. The **Generate Sprites** window opens.
 2. Choose a source at the top: **Expressions (Portrait)** or **Full-body**.
 3. Pick an **Image Generation Connection**.
-4. Optionally add up to four **Reference Images**, or tick the box to use the current avatar as a reference.
-5. Write an **Appearance Description**. It is required.
-6. Optionally turn on **Transparent sprite background**. Marinara makes the background see-through. If the service cannot do that, Marinara draws a plain green, magenta or cyan background that differs from your **Appearance Description** colors, then removes it.
-7. Set **Expression Count** (or **Pose Count** for full-body) and pick which expressions or poses to make.
-8. Click **Generate**.
+4. Optionally add up to four **Reference images**, or tick a box to use the current avatar or the character sheet as a reference. When the character already has sprites, **Use a saved sprite as a reference image** is on: its resting face (neutral when there is one) goes with the request, so the new sprites look like the ones you have.
+5. Check the **Appearance description**. It starts with the same look the avatar generator uses: the image appearance when it is turned on, otherwise the card's appearance or description. It is required.
+6. Optionally turn on **Transparent sprite background**. Marinara makes the background see-through. A model that draws see-through pictures is asked for one, and its edges are kept exactly as drawn. Any other model draws a plain green, magenta or cyan background that differs from your **Appearance description** colors, and Marinara removes it. The line under the box says which applies. Which models draw see-through pictures is set on the connection: see [Transparent backgrounds](../media/image-providers.md#transparent-backgrounds).
+7. Set **Expression count** (or **Pose count** for full-body) and pick which expressions or poses to make.
+8. Optional, for expressions: tick **Flag faces that don't match their expression**. A [decision model that reads pictures](../connections/decision-models.md#features-that-look-at-pictures) looks at each face after it is drawn and marks any that may not show its expression with **Check**, so you can untick or redraw it. Each face takes a moment. Without such a model the box is greyed out.
+9. Click **Generate**.
 
 When the images arrive, turn each one on or off, rename it and crop it. Then save the selected images into the character's sprites. If exactly one saved sprite in that category has the generated label, saving replaces its image and keeps its folder and handle. A sprite you renamed away from that label is kept. With duplicate labels in different folders, replace the sprite you mean by hand.
 
@@ -116,7 +124,9 @@ On the **Expressions (Portrait)** source, **Generate animated portraits** makes 
 
 ## Clean up sprite backgrounds
 
-A sprite looks best when only the character shows. Generated sprites use native transparency when the service supports it. Otherwise Marinara removes a flat adaptive background color with a soft edge and cleans that color out of hair, fabric and other partly see-through pixels. Older white-background sprites still work.
+A sprite looks best when only the character shows. Generated sprites use native transparency when the model supports it. Otherwise Marinara removes a flat adaptive background color with a soft edge and cleans that color out of hair, fabric and other partly see-through pixels. Older white-background sprites still work.
+
+A picture that already has a see-through background is never cleaned again: background removal would only soften good edges. When a model that draws see-through pictures sends one back with a solid background anyway, Marinara leaves it as drawn and says so in the review step. Click **Apply Cleanup** to remove that background, or keep the pictures as they are.
 
 ### Clean one sprite by hand
 
@@ -125,11 +135,11 @@ Open the character sprite preview and use its wand cleanup action, or click a pe
 ### Clean many sprites at once
 
 1. In the character editor, click **Select** and choose sprites. In the persona editor, the cleanup button applies to the selected sprites, or to the visible category when none are selected.
-2. Click **Clean Backgrounds**.
+2. Click **Clean backgrounds**.
 3. Set the **Cleanup strength** slider, from **Soft** to **Aggressive**, 0 to 100. It starts at 35. A higher value removes more background but can cut into the character.
 4. Confirm.
 
-Marinara keeps a safety copy. A line reads "Last cleanup has a restore point" with **Undo Cleanup**. Click it to put every affected sprite back.
+Marinara keeps a safety copy. A line reads "Last cleanup has a restore point" with **Undo cleanup**. Click it to put every affected sprite back.
 
 Cleanup works on PNG, JPG, JPEG, WEBP and AVIF. It does not work on GIF or SVG.
 
@@ -144,7 +154,7 @@ Open a character sprite to preview it and see its actions. Persona sprites keep 
 - **Replace** uploads a new image over the same name.
 - **Rename** (character preview) changes its label, up to 160 characters, and keeps its file handle and URL, so existing image references keep working.
 - **Folder** (character preview) or **Move sprite** (persona tile) picks a folder, or **No folder**, without dragging.
-- **Delete** removes that sprite after you confirm. In the persona editor, **Delete All** with the category name removes the whole category, even while a search is active.
+- **Delete** removes that sprite after you confirm. In the persona editor, **Delete all** with the category name removes the whole category, even while a search is active.
 
 ### Folders and selection
 
@@ -156,12 +166,12 @@ Click **Select** to show checkboxes and **Select all sprites**, then drag the se
 
 ### Character Sheet
 
-The character editor's **Character Sheet** row opens with **Manage**. Create or upload a sheet there. Turn on **Use as reference image** to prefer it for the character's likeness.
+The **Character Sheet** sits at the top of the **Images** tab, above the sprites, and opens with **Manage**. Create or upload a sheet there. Turn on **Use as reference image** to prefer it for the character's likeness.
 
 ## Export sprites
 
-1. Open the **Sprites** tab.
-2. Click **Export** above the character grid, or in the persona's **Add Sprite** box.
+1. Open **Images → Sprites**.
+2. Click **Export** above the character grid, or in the persona's **Add sprite** box.
 3. Choose **Expressions only** or **Full-body only** to export the current category, or **All sprites** for everything.
 
 You get a zip with the sprite files and a `catalog.json` for labels and folders. Native character and persona exports and profile backups keep that data too.

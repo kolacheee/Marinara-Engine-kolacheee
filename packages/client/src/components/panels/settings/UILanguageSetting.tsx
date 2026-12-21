@@ -1,4 +1,4 @@
-import { Download, Loader2, RefreshCw } from "lucide-react";
+import { Download, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { useDownloadUILanguage, useUILanguages } from "../../../hooks/use-ui-languages";
@@ -7,7 +7,8 @@ import { APP_LANGUAGE_OPTIONS } from "../../../localization/locale-loader";
 import { useUIStore } from "../../../stores/ui.store";
 import { HelpTooltip } from "../../ui/HelpTooltip";
 import { LanguagePicker } from "../../ui/LanguagePicker";
-import { SETTINGS_BUTTON_CLASS } from "./SettingControls";
+import { SettingsButton } from "./SettingControls";
+import { Spinner } from "../../ui/Spinner";
 
 export function UILanguageSetting({ anchorId }: { anchorId: string }) {
   const { t } = useTranslation();
@@ -45,14 +46,9 @@ export function UILanguageSetting({ anchorId }: { anchorId: string }) {
       />
       <p className="text-[0.625rem] text-[var(--muted-foreground)]">{t("settings.application.language.fallback")}</p>
       {(language !== "en" || download.isPending) && (
-        <button
-          type="button"
-          onClick={() => void selectLanguage(language, true)}
-          disabled={download.isPending}
-          className={SETTINGS_BUTTON_CLASS}
-        >
+        <SettingsButton onClick={() => void selectLanguage(language, true)} disabled={download.isPending}>
           {download.isPending ? (
-            <Loader2 size="0.75rem" className="animate-spin" />
+            <Spinner size="sm" />
           ) : status.data?.installed.includes(language) ? (
             <RefreshCw size="0.75rem" />
           ) : (
@@ -61,7 +57,7 @@ export function UILanguageSetting({ anchorId }: { anchorId: string }) {
           {t(
             download.isPending ? "settings.application.language.downloading" : "settings.application.language.refresh",
           )}
-        </button>
+        </SettingsButton>
       )}
     </div>
   );

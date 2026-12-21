@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { mkdir, rm } from "node:fs/promises";
+import { showMessageActions } from "./message-actions.js";
 import { trackPageFetches, waitForPageFetchesToSettle } from "./page-fetch-fixture.js";
 import { seedUIState } from "./ui-state-fixture.js";
 
@@ -205,7 +206,7 @@ for (const presentation of ["classic", "visual-novel"] as const) {
       };
       await openSettings();
       const drawer = page.locator(".mari-chat-settings-drawer");
-      const toggle = drawer.getByRole("checkbox", { name: /^Only show active sprites/ });
+      const toggle = drawer.getByRole("switch", { name: /^Only show active sprites/ });
       await expect(toggle).not.toBeChecked();
       const toggleLabel = drawer.getByText("Only show active sprites", { exact: true });
       await toggleLabel.scrollIntoViewIfNeeded();
@@ -218,7 +219,7 @@ for (const presentation of ["classic", "visual-novel"] as const) {
         )
         .toBe(true);
       await page.screenshot({ path: info.outputPath("expression-toggle.png"), animations: "disabled" });
-      await drawer.getByRole("button", { name: "Close Chat Settings" }).click();
+      await drawer.getByRole("button", { name: "Close Chat settings" }).click();
       await expect(drawer).toHaveCount(0);
       await expect(sprites).toHaveCount(2);
       await expect(sprite(alice.id)).toBeVisible();
@@ -259,6 +260,7 @@ for (const presentation of ["classic", "visual-novel"] as const) {
         releaseExpressions = resolve;
       });
       if (presentation === "visual-novel") await page.getByRole("button", { name: "Show chat history" }).click();
+      await showMessageActions(page.locator(`[data-chat-scroll] [data-message-id="${(await latest()).id}"]`).first());
       await page.getByRole("button", { name: "Regenerate", exact: true }).last().click();
       // Touch confirmation mounts asynchronously; an immediate visibility check can miss it.
       if (await page.evaluate(() => window.matchMedia("(pointer: coarse)").matches)) {
@@ -330,7 +332,7 @@ for (const presentation of ["classic", "visual-novel"] as const) {
       await expect(toggle).toBeChecked();
       await toggleLabel.scrollIntoViewIfNeeded();
       await toggleLabel.click();
-      await drawer.getByRole("button", { name: "Close Chat Settings" }).click();
+      await drawer.getByRole("button", { name: "Close Chat settings" }).click();
       await expect(sprites).toHaveCount(3);
       expect(errors).toEqual([]);
     } finally {

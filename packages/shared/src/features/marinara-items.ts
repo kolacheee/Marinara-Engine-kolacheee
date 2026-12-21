@@ -1,4 +1,3 @@
-// ──────────────────────────────────────────────
 // Game: Marinara's own items and gear (Classic Marinara)
 //
 // The weapons, armour, accessories and consumables a game on Marinara's own rules (no ruleset) is
@@ -19,8 +18,7 @@
 //     coatings and enchantments ride on top (`MARINARA_WEAPON_COATINGS`).
 //
 // Names are original: nothing is lifted from another game's item list (no borrowed material ladders,
-// potion grades or named weapons). Alyssa 2026-10-31: western take on traditional JRPG.
-// ──────────────────────────────────────────────
+// potion grades or named weapons). Western take on traditional JRPG.
 
 import {
   MARINARA_DAMAGE_TYPES,
@@ -40,7 +38,7 @@ import {
   type MarinaraStats,
 } from "./marinara-classes.js";
 
-// ── Tiers ──
+// Tiers
 
 export const MARINARA_TIERS = [1, 2, 3, 4, 5, 6] as const;
 export type MarinaraTier = (typeof MARINARA_TIERS)[number];
@@ -54,7 +52,7 @@ export function marinaraTierForLevel(level: number): MarinaraTier {
 
 const clampTier = (tier: number): MarinaraTier => Math.max(1, Math.min(6, Math.round(tier))) as MarinaraTier;
 
-// ── Settings ──
+// Settings
 
 /** The setting families items are named for: the Engine's art families (world/art-family.ts). */
 export const MARINARA_ITEM_SETTINGS = ["fantasy", "scifi", "modern", "wuxia", "jazz_age", "wasteland"] as const;
@@ -127,7 +125,7 @@ export const MARINARA_GRADES: Readonly<Record<MarinaraItemSetting | "neutral", r
   wasteland: ["Scrap", "Patched", "Rebuilt", "Old-World", "Cache-sealed", "Relic"],
 };
 
-// ── Statuses ──
+// Statuses
 
 /** The statuses the overhaul's fights lay (class lab), which items cure or guard against. */
 export const MARINARA_STATUSES = [
@@ -152,7 +150,7 @@ export const MARINARA_STATUSES = [
 ] as const;
 export type MarinaraStatus = (typeof MARINARA_STATUSES)[number];
 
-// ── Gear effects ──
+// Gear effects
 
 /**
  * What a piece of gear does beyond its plain numbers. Each key matches a modifier the class lab
@@ -229,7 +227,7 @@ const NUMERIC_EFFECTS = [
   "stealChance",
 ] as const satisfies ReadonlyArray<keyof MarinaraGearEffects>;
 
-// ── Weapons ──
+// Weapons
 
 /**
  * A weapon family: one shape of weapon (a broadsword, a bow), which archetypes carry it, and how it
@@ -526,7 +524,7 @@ export function marinaraWeaponFamily(id: string): MarinaraWeaponFamily | undefin
   return MARINARA_WEAPON_FAMILIES.find((family) => family.id === id);
 }
 
-// ── Armour ──
+// Armour
 
 /**
  * Body armour: one piece, worn by the archetypes listed. Between Defense and Resistance it adds
@@ -620,7 +618,7 @@ export function marinaraArmourFamily(id: string): MarinaraArmourFamily | undefin
   return MARINARA_ARMOUR_FAMILIES.find((family) => family.id === id);
 }
 
-// ── Accessories ──
+// Accessories
 
 /**
  * Two accessory slots. Most come in ranks I-III (rank r is first found at tier 2r − 1); wards and
@@ -826,7 +824,7 @@ export function marinaraAccessory(id: string): MarinaraAccessoryDef | undefined 
   return MARINARA_ACCESSORIES.find((def) => def.id === id);
 }
 
-// ── Unique gear ──
+// Unique gear
 
 /**
  * Named gear: two per tree, found only (boss drops, quest rewards), never sold. Each belongs to the
@@ -1046,7 +1044,7 @@ export function marinaraUnique(id: string): MarinaraUniqueDef | undefined {
   return MARINARA_UNIQUES.find((def) => def.id === id);
 }
 
-// ── Consumables ──
+// Consumables
 
 /** What using a consumable does. Percentages are of the target's max (fight) HP, MP or stamina. */
 export type MarinaraConsumableEffect =
@@ -1056,7 +1054,7 @@ export type MarinaraConsumableEffect =
   | { kind: "revive"; pct: number }
   | { kind: "cleanse"; statuses: readonly MarinaraStatus[] | "all" }
   | { kind: "coat"; rider: MarinaraDamageType }
-  /** Marksman ammunition (Alyssa 2026-11-01): owning it lets a Marksman's bow or gun shoot this type,
+  /** Marksman ammunition: owning it lets a Marksman's bow or gun shoot this type,
    *  loaded by hand mid-fight (an AI-run one loads the best). Not spent: owning it is having it. */
   | { kind: "ammo"; type: MarinaraDamageType; wounds?: true }
   /** Magic damage of `type`, cast as if by a caster with `marinaraBombMagic(tier)` Magic and
@@ -1590,7 +1588,7 @@ export const MARINARA_CONSUMABLES: readonly MarinaraConsumableDef[] = [
       summary: `Coats a weapon: hits carry ${coating.rider} on top (${coating.rider === "poison" ? "poisons" : "40% of the hit"}) for 5 turns.`,
     }),
   ),
-  // Ammunition: a Marksman's bow or gun shoots any type the party owns (Alyssa 2026-11-01). Kept, not
+  // Ammunition: a Marksman's bow or gun shoots any type the party owns. Kept, not
   // spent, so it costs more than a use-once item: martial types a little, elements more.
   ...MARINARA_DAMAGE_TYPES.filter((type) => type !== "arcane").map((type) =>
     consumable({
@@ -1603,7 +1601,7 @@ export const MARINARA_CONSUMABLES: readonly MarinaraConsumableDef[] = [
       summary: `Ammunition: a Marksman's bow or gun can shoot ${type} once the party owns it. Loaded by hand mid-fight; never used up.`,
     }),
   ),
-  // Serrated ammunition (Alyssa 2026-11-03: the Marksman's anti-heal comes as an ammo type): pierce
+  // Serrated ammunition (the Marksman's anti-heal comes as an ammo type): pierce
   // shots that also open a Wound (healing halved) for 3 turns.
   consumable({
     id: "ammo-serrated",
@@ -1750,7 +1748,7 @@ export function marinaraBombMagic(tier: MarinaraTier): number {
   return Math.round(expectedMarinaraStats("channeler", (tier - 1) * MARINARA_LEVELS_PER_TIER + 1).magic);
 }
 
-// ── Item ids ──
+// Item ids
 
 export type MarinaraItemKind = "weapon" | "armour" | "accessory" | "consumable";
 export interface MarinaraItemRef {
@@ -1819,9 +1817,9 @@ export function marinaraItemName(id: string, place: MarinaraItemPlace): string {
   return `${MARINARA_GRADES[key][item.tier - 1]} ${family[key]}`;
 }
 
-// ── Equipping ──
+// Equipping
 
-/** What a character wears: item ids (Engine build thread, 2026-10-31: stored on the game card). */
+/** What a character wears: item ids (stored on the game card). */
 export interface MarinaraEquipment {
   weapon?: string;
   armor?: string;
@@ -1979,7 +1977,7 @@ export function marinaraStandardEquipment(archetype: MarinaraArchetype, tier: Ma
 
 /**
  * What a fighter wears: its own pieces, and the class's standard kit for its tier in any empty weapon
- * or armour slot, so a looted ring never costs the kit's sword (items playtest I1, 2026-11-01).
+ * or armour slot, so a looted ring never costs the kit's sword.
  */
 export function marinaraWornEquipment(
   archetype: MarinaraArchetype,
@@ -2027,7 +2025,7 @@ export function marinaraBelowStandard(
   return marinaraGearScore({ [slot]: id }, options) < marinaraGearScore({ [slot]: standard[slot] }, options);
 }
 
-// ── Prices ──
+// Prices
 
 /**
  * Prices are in marks, an abstract coin; a setting turns a mark into its own smallest coin
@@ -2083,7 +2081,7 @@ export function marinaraPriceInCoin(marks: number, place: MarinaraItemPlace): nu
   return Math.round(marks * MARINARA_MARK_VALUE[place.setting ?? "neutral"]);
 }
 
-// ── Loot ──
+// Loot
 
 /** How hard a foe is within its tier (the bestiary's ranks), and what it pays out. */
 export const MARINARA_FOE_RANKS = ["minion", "standard", "elite", "boss"] as const;
@@ -2332,7 +2330,7 @@ export function marinaraRollSteal(input: {
   };
 }
 
-// ── Shops ──
+// Shops
 
 /** How much a place sells: a hamlet's stall, a town's shops, a city's market. */
 export type MarinaraShopSize = "small" | "town" | "city";
@@ -2437,7 +2435,7 @@ export function marinaraShopCatalog(
   return out;
 }
 
-// ── Checks ──
+// Checks
 
 /** Every item id the tables can produce, for tests and for the Engine's item book. */
 export function marinaraAllItemIds(): string[] {
@@ -2448,4 +2446,192 @@ export function marinaraAllItemIds(): string[] {
     ...MARINARA_UNIQUES.map((def) => def.id),
     ...MARINARA_CONSUMABLES.map((def) => def.id),
   ];
+}
+
+// Item facts
+
+/** What an item is and does, for the inventory and the gear slots to show before it is worn. */
+export interface MarinaraItemFacts {
+  kind: MarinaraItemRef["kind"];
+  tier: MarinaraTier;
+  might?: number;
+  spell?: number;
+  hit?: number;
+  crit?: number;
+  range?: "melee" | "ranged";
+  defense?: number;
+  resistance?: number;
+  weight?: number;
+  /** The trees whose classes can use it; absent when anyone can. */
+  archetypes?: readonly MarinaraArchetype[];
+  summary: string;
+}
+
+/** An item's numbers as a fighter wearing it gets them (marinaraGearBonus's math), and its summary. */
+export function marinaraItemFacts(id: string): MarinaraItemFacts | undefined {
+  const item = marinaraItem(id);
+  if (!item) return undefined;
+  if (item.kind === "weapon") {
+    const family = marinaraWeaponFamily(item.family!)!;
+    return {
+      kind: item.kind,
+      tier: item.tier,
+      ...(family.might === null ? {} : { might: Math.max(0, item.tier + family.might + (item.unique?.might ?? 0)) }),
+      ...(family.spell === null ? {} : { spell: Math.max(0, item.tier + family.spell + (item.unique?.spell ?? 0)) }),
+      ...(family.hit ? { hit: family.hit } : {}),
+      ...(family.crit ? { crit: family.crit } : {}),
+      range: family.range,
+      weight: family.weight,
+      archetypes: family.archetypes,
+      summary: item.unique?.summary ?? family.summary,
+    };
+  }
+  if (item.kind === "armour") {
+    const family = marinaraArmourFamily(item.family!)!;
+    const defense = Math.round(item.tier * family.defense);
+    const resistance = Math.round(item.tier * family.resistance);
+    return {
+      kind: item.kind,
+      tier: item.tier,
+      ...(defense ? { defense } : {}),
+      ...(resistance ? { resistance } : {}),
+      weight: family.weight,
+      archetypes: family.archetypes,
+      summary: item.unique?.summary ?? family.summary,
+    };
+  }
+  const def = item.accessory ?? item.unique ?? item.consumable!;
+  const weight = item.accessory?.weight ?? (item.unique?.id === "bellwether" ? 2 : 0);
+  return {
+    kind: item.kind,
+    tier: item.tier,
+    ...(weight ? { weight } : {}),
+    ...(item.accessory?.archetypes?.length ? { archetypes: item.accessory.archetypes } : {}),
+    summary: def.summary,
+  };
+}
+
+/** Which item an inventory stack is, by its name in this place (as marinaraOwnedGear matches them). */
+export function marinaraItemIdByName(name: string, place: MarinaraItemPlace): string | undefined {
+  const wanted = name.trim().toLowerCase();
+  if (!wanted) return undefined;
+  return marinaraAllItemIds().find(
+    (id) => marinaraItemInPlace(id, place) && marinaraItemName(id, place).toLowerCase() === wanted,
+  );
+}
+
+// Legacy gear
+// A Legacy game's weapons and armour are free-text items no MRPG class can wear. The upgrade offers each
+// one the nearest MRPG piece: the family its name points at, at the tier of its carrier's level. The
+// Legacy name stays on the stack as its nickname, so an heirloom keeps its name and gains MRPG stats.
+
+/** Words a Legacy weapon or armour may be called by, and the family each points at. */
+const LEGACY_GEAR_WORDS: ReadonlyArray<readonly [string, string]> = [
+  // Every family's own names, in every setting.
+  ...MARINARA_WEAPON_FAMILIES.flatMap((family) =>
+    Object.values(family.names).map((name) => [name.toLowerCase(), family.id] as const),
+  ),
+  ...MARINARA_ARMOUR_FAMILIES.flatMap((family) =>
+    Object.values(family.names).map((name) => [name.toLowerCase(), family.id] as const),
+  ),
+  // Common words for them.
+  ...([
+    ["sword", "longblade"],
+    ["blade", "longblade"],
+    ["longsword", "longblade"],
+    ["shortsword", "longblade"],
+    ["sabre", "longblade"],
+    ["saber", "longblade"],
+    ["scimitar", "longblade"],
+    ["cutlass", "longblade"],
+    ["falchion", "longblade"],
+    ["katana", "longblade"],
+    ["axe", "longblade"],
+    ["hatchet", "longblade"],
+    ["greataxe", "greatblade"],
+    ["battleaxe", "greatblade"],
+    ["battle axe", "greatblade"],
+    ["zweihander", "greatblade"],
+    ["two-handed sword", "greatblade"],
+    ["estoc", "rapier"],
+    ["foil", "rapier"],
+    ["dagger", "knife"],
+    ["dirk", "knife"],
+    ["kris", "knife"],
+    ["shiv", "stiletto"],
+    ["javelin", "spear"],
+    ["trident", "spear"],
+    ["lance", "pike"],
+    ["glaive", "pike"],
+    ["polearm", "pike"],
+    ["pike", "pike"],
+    ["club", "mace"],
+    ["cudgel", "mace"],
+    ["flail", "mace"],
+    ["morningstar", "mace"],
+    ["morning star", "mace"],
+    ["hammer", "maul"],
+    ["warhammer", "maul"],
+    ["quarterstaff", "staff"],
+    ["rod", "staff"],
+    ["sceptre", "wand"],
+    ["scepter", "wand"],
+    ["grimoire", "wand"],
+    ["spellbook", "wand"],
+    ["holy symbol", "censer"],
+    ["shortbow", "bow"],
+    ["gun", "bow"],
+    ["handgun", "bow"],
+    ["musket", "greatbow"],
+    ["rifle", "greatbow"],
+    ["shotgun", "sling"],
+    ["breastplate", "plate"],
+    ["cuirass", "plate"],
+    ["full plate", "plate"],
+    ["platemail", "plate"],
+    ["plate armor", "plate"],
+    ["plate armour", "plate"],
+    ["chainmail", "mail"],
+    ["chain mail", "mail"],
+    ["chain shirt", "mail"],
+    ["scale mail", "mail"],
+    ["brigandine", "mail"],
+    ["armor", "mail"],
+    ["armour", "mail"],
+    ["leather", "leathers"],
+    ["leather armor", "leathers"],
+    ["leather armour", "leathers"],
+    ["studded leather", "leathers"],
+    ["hide armor", "leathers"],
+    ["hide armour", "leathers"],
+    ["hide", "leathers"],
+    ["gambeson", "leathers"],
+    ["jerkin", "leathers"],
+    ["robe", "robes"],
+    ["vestments", "robes"],
+  ] as const),
+];
+
+/**
+ * The MRPG piece nearest a Legacy weapon or armour, by its name: the family the longest gear word in it
+ * names, at the tier given, if this place has it. Undefined for anything that is no weapon or armour
+ * (a potion, a rope) and for an item that already is an MRPG piece.
+ */
+export function marinaraLegacyGearFor(
+  name: string,
+  tier: MarinaraTier,
+  place: MarinaraItemPlace,
+): { id: string; slot: "weapon" | "armor"; name: string } | undefined {
+  const text = ` ${name.toLowerCase().replace(/[^a-z0-9-]+/g, " ")} `;
+  if (!text.trim() || marinaraItemIdByName(name, place)) return undefined;
+  let best: { word: string; family: string } | undefined;
+  for (const [word, family] of LEGACY_GEAR_WORDS) {
+    const bare = word.replace(/[^a-z0-9-]+/g, " ").trim();
+    if (!bare || (!text.includes(` ${bare} `) && !text.includes(` ${bare}s `))) continue;
+    if (!best || bare.length > best.word.length) best = { word: bare, family };
+  }
+  if (!best) return undefined;
+  const id = `${best.family}-t${tier}`;
+  if (!marinaraItemInPlace(id, place)) return undefined;
+  return { id, slot: marinaraItem(id)!.kind === "weapon" ? "weapon" : "armor", name: marinaraItemName(id, place) };
 }

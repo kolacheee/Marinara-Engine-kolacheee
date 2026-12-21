@@ -7,6 +7,7 @@ import {
   type WeekSchedule,
 } from "@marinara-engine/shared";
 import { cn } from "../../lib/utils";
+import { formatScheduleClock, parseClock } from "../../lib/conversation-presence-status";
 import { useUIStore } from "../../stores/ui.store";
 import { useTranslation as useUiTranslation } from "react-i18next";
 
@@ -29,10 +30,10 @@ type UpcomingScheduleBlock = {
 };
 
 const STATUS_COLORS: Record<ConversationPresenceStatus, string> = {
-  online: "bg-green-500",
-  idle: "bg-yellow-500",
-  dnd: "bg-red-500",
-  offline: "bg-gray-400",
+  online: "bg-[var(--mari-status-online)]",
+  idle: "bg-[var(--mari-status-idle)]",
+  dnd: "bg-[var(--mari-status-dnd)]",
+  offline: "bg-[var(--mari-status-offline)]",
 };
 
 const STATUS_LABEL_KEYS: Record<ConversationPresenceStatus, string> = {
@@ -42,30 +43,10 @@ const STATUS_LABEL_KEYS: Record<ConversationPresenceStatus, string> = {
   offline: "chat.presence.status.offline",
 };
 
-function parseClock(value?: string): number | null {
-  if (!value) return null;
-  const match = /^(\d{1,2}):(\d{2})$/.exec(value.trim());
-  if (!match) return null;
-  const hours = Number(match[1]);
-  const minutes = Number(match[2]);
-  if (!Number.isInteger(hours) || !Number.isInteger(minutes)) return null;
-  if (hours < 0 || hours > 24 || minutes < 0 || minutes > 59) return null;
-  if (hours === 24 && minutes !== 0) return null;
-  return hours * 60 + minutes;
-}
-
 function formatScheduleTimeRange(value: string, locale: string) {
   const [start, end] = value.split("-");
-  const formatter = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" });
-  const formatPart = (part?: string) => {
-    const minutes = parseClock(part);
-    if (minutes == null) return part ?? "";
-    const date = new Date();
-    date.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
-    return formatter.format(date);
-  };
-  const formattedStart = formatPart(start);
-  const formattedEnd = formatPart(end);
+  const formattedStart = formatScheduleClock(start, locale);
+  const formattedEnd = formatScheduleClock(end, locale);
   return formattedStart && formattedEnd ? `${formattedStart} - ${formattedEnd}` : value;
 }
 
@@ -143,11 +124,13 @@ export function ConversationPresenceScheduleSection({
   );
   const nextBlock = upcomingBlocks[0];
   const extraBlocks = upcomingBlocks.slice(1);
+  // Green only once a schedule exists: "on, but nothing made yet" is not ready (QC panel 4 #27).
+  const scheduleActive = schedulesEnabled && !!schedule;
   const badge = localizeUi(
     schedulesEnabled
       ? schedule
         ? "chat.presence.schedule.activeBadge"
-        : "chat.presence.schedule.readyBadge"
+        : "chat.presence.schedule.pendingBadge"
       : "chat.presence.schedule.offBadge",
   );
   const summaryKey = getSummaryKey(schedulesEnabled, hasGeneratedSchedules, schedule);
@@ -167,8 +150,8 @@ export function ConversationPresenceScheduleSection({
             <span
               className={cn(
                 "rounded-full px-1.5 py-0.5 text-[0.5625rem] font-medium ring-1",
-                schedulesEnabled
-                  ? "bg-green-500/10 text-green-500 ring-green-500/25"
+                scheduleActive
+                  ? "bg-[color-mix(in_srgb,var(--mari-status-online)_10%,transparent)] text-[var(--mari-status-online)] ring-[color-mix(in_srgb,var(--mari-status-online)_25%,transparent)]"
                   : "bg-[var(--foreground)]/6 text-[var(--muted-foreground)] ring-[var(--border)]",
               )}
             >
@@ -184,9 +167,12 @@ export function ConversationPresenceScheduleSection({
           <button
             type="button"
             onClick={() => openEditor()}
-            className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--foreground)]/8 px-2 py-1 text-[0.625rem] font-medium text-[var(--foreground)]/78 ring-1 ring-[var(--border)] transition-colors hover:bg-[var(--foreground)]/12 hover:text-[var(--foreground)]"
+            className="ov-hit-y inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--foreground)]/8 px-2 py-1 text-[0.625rem] font-medium text-[var(--foreground)]/78 ring-1 ring-[var(--border)] transition-colors hover:bg-[var(--foreground)]/12 hover:text-[var(--foreground)] touch:min-h-11"
           >
-            <Pencil size="0.6875rem" /> {localizeUi("ui.noodle.noodlepostcard.edit")}
+            <Pencil size="0.6875rem" />{" "}
+            {localizeUi(
+              schedulesEnabled && !schedule ? "chat.presence.schedule.makeSchedule" : "ui.noodle.noodlepostcard.edit",
+            )}
           </button>
         )}
       </div>

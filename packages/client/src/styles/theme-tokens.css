@@ -1,0 +1,1410 @@
+/* ═══════════════════════════════════════════════
+   THEME TOKENS (contract version 1, v1.1 additions)
+   The colours, fonts and effects a custom theme can set without hunting for selectors.
+   Every token defaults to the look the app had before it existed, so the default UI doesn't
+   change. The full list, with the part hooks, is in docs/appearance/theme-author-guide.md. Bump
+   --mari-tokens-version and note it there when a token is renamed or removed.
+   ═══════════════════════════════════════════════ */
+
+:root {
+  --mari-tokens-version: 1;
+
+  /* Fonts. UI is everything; heading is page titles (--ov-serif follows it); chat is message text. */
+  --mari-font-ui: var(--font-y2k);
+  --mari-font-heading: var(--mari-font-ui);
+  --mari-font-chat: var(--mari-font-ui);
+
+  /* Chat modes, on Home chips, recent rows, widget eyebrows and the new-chat launcher. */
+  --mari-mode-conversation: oklch(0.79 0.16 205);
+  --mari-mode-roleplay: oklch(0.76 0.19 52);
+  --mari-mode-game: var(--marinara-mode-game-accent);
+  --mari-home-pink: oklch(0.73 0.21 345);
+  --mari-home-violet: oklch(0.72 0.17 303);
+  /* Home's achievement badges: by rank, else by category. */
+  --mari-achievement-bronze: oklch(0.65 0.15 55);
+  --mari-achievement-silver: oklch(0.66 0.055 245);
+  --mari-achievement-gold: oklch(0.72 0.17 82);
+  --mari-achievement-collection: oklch(0.7 0.16 205);
+  --mari-achievement-community: oklch(0.68 0.2 345);
+  --mari-achievement-creation: oklch(0.7 0.18 52);
+  --mari-achievement-explorer: oklch(0.7 0.14 160);
+  --mari-achievement-milestone: oklch(0.64 0.19 295);
+  /* Home's backdrop stars take turns: the two chat-mode colours, the accent, and this one. */
+  --mari-home-star-4: oklch(0.92 0.04 303);
+
+  /* Presence dots and labels. */
+  --mari-status-online: oklch(0.723 0.219 149.579);
+  --mari-status-idle: oklch(0.795 0.184 86.047);
+  --mari-status-dnd: oklch(0.637 0.237 25.331);
+  --mari-status-offline: oklch(0.707 0.022 261.325);
+
+  /* Game gauges and HP bars (a widget's own colour still wins for the normal state). */
+  --mari-gauge-ok: #22c55e;
+  --mari-gauge-warn: #f59e0b;
+  --mari-gauge-danger: #ef4444;
+  --mari-game-combat: #f59e0b;
+  --mari-game-combat-text: rgb(254 243 199 / 0.9);
+
+  /* Surfaces. */
+  --mari-stage-empty-bg: #000;
+  --mari-scrim: rgb(0 0 0 / 0.55);
+  /* Behind short "are you sure" dialogs: see-through and unblurred, never a bright wash, but dim enough that the
+     question reads as a dialog over a dark chat (at 16% Delete and Branch looked like they had no backdrop, QC p5-04). */
+  --mari-confirm-scrim: rgb(0 0 0 / 0.4);
+  --mari-user-avatar-placeholder: linear-gradient(to bottom right in oklab, oklch(0.556 0 0), oklch(0.439 0 0));
+  /* --mari-art-saturation-1/-2 and --mari-art-lightness-1/-2 tune the placeholder gradients on
+     cards without a picture. They have no value here on purpose (see lib/placeholder-art.ts). */
+
+  /* Accent effects: "none" unless Accent Pulse or RGB Mode is on in the new layout. */
+  --mari-accent-fx-animation: none;
+
+  /* v1.1 tokens with no value here on purpose: unset means "the user's setting".
+     --mari-text-outline       message text outline (e.g. 0, or 1px #3b2a1a); else Text Outline
+     --mari-dialogue-color     dialogue colour when the character has none of its own
+     --mari-chat-font-size     message text size; the Accessibility minimum still applies
+     --mari-composer-placeholder  the message box placeholder, as a CSS string */
+}
+
+/* Light mode: the same roles, dark enough to read on a light background (4.5:1 or better). */
+[data-theme="light"] {
+  --mari-mode-conversation: oklch(0.5 0.11 215);
+  --mari-mode-roleplay: oklch(0.53 0.15 48);
+  --mari-mode-game: color-mix(in oklab, var(--marinara-mode-game-accent) 72%, black);
+  --mari-home-pink: oklch(0.52 0.19 350);
+  --mari-home-violet: oklch(0.5 0.17 300);
+  --mari-status-online: oklch(0.53 0.15 150);
+  --mari-status-idle: oklch(0.6 0.14 75);
+  --mari-status-dnd: oklch(0.55 0.21 27);
+  --mari-status-offline: oklch(0.55 0.02 260);
+  --mari-game-combat: #d97706;
+  --mari-game-combat-text: #92400e;
+  --mari-stage-empty-bg: color-mix(in srgb, var(--foreground) 12%, var(--background));
+}
+
+/* The SillyTavern and Stage styles: the chat-mode and Home tints keep their hues (they say which mode a thing is)
+   at about half the colour, so teal, orange and pink no longer outshine a blue or brass style (QC panel 3, p9-11).
+   :where() keeps these at a plain :root's weight, so a custom theme's own values still win. */
+:root:where([data-visual-theme="sillytavern"], [data-visual-theme="stage"]) {
+  --mari-mode-conversation: oklch(0.79 0.08 205);
+  --mari-mode-roleplay: oklch(0.76 0.095 52);
+  --mari-home-pink: oklch(0.73 0.1 345);
+  --mari-home-violet: oklch(0.72 0.085 303);
+}
+[data-theme="light"]:where([data-visual-theme="sillytavern"], [data-visual-theme="stage"]) {
+  --mari-mode-conversation: oklch(0.5 0.06 215);
+  --mari-mode-roleplay: oklch(0.53 0.08 48);
+  --mari-home-pink: oklch(0.52 0.1 350);
+  --mari-home-violet: oklch(0.5 0.085 300);
+}
+
+.mari-messages-scroll {
+  font-family: var(--mari-font-chat);
+}
+
+/* ─── App backdrop (v1.1) ───
+   A theme that sets --mari-app-backdrop (one image or gradient) gets it painted once, behind the
+   whole app, instead of once per nested surface. CustomThemeInjector sets the attribute.
+     --mari-app-backdrop-size        cover        (e.g. auto, 100% auto, 64px)
+     --mari-app-backdrop-position    center       (e.g. bottom center)
+     --mari-app-backdrop-repeat      no-repeat    (e.g. repeat for tiles)
+     --mari-app-backdrop-attachment  fixed
+     --mari-app-backdrop-rendering   auto         (pixelated keeps pixel art crisp)
+   For several layers (art + a dot grid + a colour), set --mari-app-backdrop-layers to a whole
+   `background` value instead; it wins over the single-image token.
+   The art is drawn on its own fixed layer under the app ([data-mari-part="app-backdrop"], the first
+   child of the app shell), so Home's ambient decorations and the light scheme can't hide it, and it
+   also shows behind chats: the roleplay, conversation and game surfaces go transparent and the
+   stock chat background steps aside. A background the user picked for a chat still shows on top.
+   Appearance > Accessibility > Backdrop strength (and High contrast) fade it; a theme can't undo
+   that, because the value is written into the protected layer. */
+[data-mari-part="app-backdrop"] {
+  display: none;
+}
+:root[data-mari-app-backdrop] .mari-app {
+  isolation: isolate;
+}
+:root[data-mari-app-backdrop] [data-mari-part="app-backdrop"] {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: var(--mari-app-backdrop, none);
+  background-size: var(--mari-app-backdrop-size, cover);
+  background-position: var(--mari-app-backdrop-position, center);
+  background-repeat: var(--mari-app-backdrop-repeat, no-repeat);
+  background-attachment: var(--mari-app-backdrop-attachment, fixed);
+  image-rendering: var(--mari-app-backdrop-rendering, auto);
+}
+:root[data-mari-app-backdrop-layers] [data-mari-part="app-backdrop"] {
+  /* A theme may set the layers only for some weather or tags; everywhere else the single image still shows. */
+  background: var(
+    --mari-app-backdrop-layers,
+    var(--mari-app-backdrop, none) var(--mari-app-backdrop-position, center) / var(--mari-app-backdrop-size, cover)
+      var(--mari-app-backdrop-repeat, no-repeat) var(--mari-app-backdrop-attachment, fixed)
+  );
+  image-rendering: var(--mari-app-backdrop-rendering, auto);
+}
+:root[data-mari-app-backdrop] {
+  --mari-stage-empty-bg: transparent;
+}
+/* The phone and small-tablet Library sheet floats over the page, so it keeps its own paint. */
+:root[data-mari-app-backdrop]
+  .mari-app
+  :is(
+    .mari-app-background-paint:not([data-center-page], .mari-mobile-detail-sheet),
+    [data-mari-part="home"],
+    .rpg-chat-area,
+    .mari-chat-area[data-chat-mode="conversation"],
+    [data-chat-mode="game"].mari-card-css
+  ) {
+  background: transparent !important;
+}
+:root[data-mari-app-backdrop] .mari-app img[data-mari-part="backdrop"][data-default-background] {
+  visibility: hidden;
+}
+
+/* ─── Home widgets (v1.1) ───
+   Every Home widget, Professor Mari included, takes the same tokens; each falls back to the stock
+   look. Border: --mari-home-widget-border, -border-width, -radius. Surface: --mari-home-widget-bg.
+   Type: --mari-home-widget-font, -title-font, -title-size, -title-color, -eyebrow-size, -text-size,
+   -muted. Rows grow when the text needs more room (larger fonts, Display Size, spacing) instead of
+   clipping it; they never shrink below the computed row height. */
+.mari-home-feed-shell > .mari-home-feed-grid {
+  grid-auto-rows: minmax(var(--home-grid-row-height, 13rem), auto);
+}
+.mari-home-professor-widget[data-mari-part="home-widget"] {
+  border-color: var(
+    --mari-home-widget-border,
+    color-mix(in srgb, var(--marinara-chat-chrome-accent) 36%, var(--border))
+  );
+  background: var(--mari-home-widget-bg, color-mix(in srgb, var(--marinara-chat-chrome-accent) 8%, var(--card)));
+}
+
+/* ─── Top bar art (v1.1) ───
+   --mari-top-bar-bg takes a whole `background` value (an image, a gradient, several layers) for
+   the top bar on every device; CustomThemeInjector sets the attribute when a theme sets it.
+   --mari-top-bar-rendering: pixelated keeps pixel art crisp. The tabs and icons always stay on
+   top: the protected layer keeps them visible, and the chrome guard checks they can be read. */
+:root[data-mari-top-bar-art] [data-component="TopBar"] {
+  background: var(--mari-top-bar-bg);
+  image-rendering: var(--mari-top-bar-rendering, auto);
+}
+:root[data-mari-top-bar-art] [data-component="TopBar"] :is(img, svg) {
+  image-rendering: auto;
+}
+/* Over art, tabs and icon buttons sit on a soft plate so their labels stay readable whatever the
+   picture does. A theme can restyle the plate (--mari-top-bar-plate), not remove the controls. */
+:root[data-mari-top-bar-art]
+  [data-component="TopBar"]
+  :is([role="tab"], button, a, .ov-tab):not([aria-selected="true"], [aria-pressed="true"], .is-active) {
+  background-color: var(--mari-top-bar-plate, color-mix(in srgb, var(--background) 78%, transparent));
+  border-radius: var(--mari-top-bar-plate-radius, 0.5rem);
+}
+/* Active controls (the open Library, a pressed toggle) keep their accent, mixed into a plate so their
+   label still reads over the art (theming round 4). --mari-top-bar-plate-active restyles it. */
+:root[data-mari-top-bar-art]
+  [data-component="TopBar"]
+  :is([role="tab"], button, a, .ov-tab):is([aria-selected="true"], [aria-pressed="true"], .is-active):not(.ov-tab > *) {
+  background-color: var(
+    --mari-top-bar-plate-active,
+    color-mix(
+      in srgb,
+      var(--mari-top-bar-plate, color-mix(in srgb, var(--background) 78%, transparent)) 80%,
+      var(--marinara-chat-chrome-accent, var(--primary)) 20%
+    )
+  );
+  border-radius: var(--mari-top-bar-plate-radius, 0.5rem);
+}
+/* An open chat tab is one plate: its title and close buttons sit on it, not on plates of their own. */
+:root[data-mari-top-bar-art]
+  [data-component="TopBar"]
+  .ov-tab
+  > :is(button, a):not([aria-selected="true"], [aria-pressed="true"], .is-active) {
+  background-color: transparent;
+}
+/* The logo's plate is the Home button's own (the rule above, the size of the icon buttons), not a plate spread round
+   the picture, which covered the button's hover light and its ring on Home (owner, Dec 13). The hover light is
+   laid over that plate. */
+:root[data-mari-top-bar-art] [data-component="TopBar"] .ov-mark-btn:is(:hover, :focus-visible) {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--ov-accent) 16%, transparent),
+    color-mix(in srgb, var(--ov-accent) 16%, transparent)
+  );
+}
+
+/* Appearance > Hide line under names: the user's choice beats a theme's line (important in a layer
+   outranks a theme's unlayered rules). */
+:root[data-mari-hide-name-rule] :is(.ov-rpmsg__head, [data-mari-part="message"] [data-mari-part="header"]) {
+  border-bottom: none !important;
+  padding-bottom: 0 !important;
+}
+
+/* Message template slot (lib/theme-template.ts): in a message laid out as a row, the box takes its
+   own line under it. Only present when a theme with HTML is active, so the stock look is unchanged. */
+[data-mari-part="message"]:has(> [data-mari-part="message-extra"]) {
+  flex-wrap: wrap;
+}
+[data-mari-part="message"] > [data-mari-part="message-extra"] {
+  flex-basis: 100%;
+}
+
+/* ─── Page veil ───
+   With a backdrop, Settings, the Library, editors, Docs and other full pages sit straight on the
+   art. --mari-page-veil (a colour, transparent by default) lays a tint over the page so long text
+   stays readable, e.g. `--mari-page-veil: rgb(10 10 20 / 0.7)`. Chats and Home are left clear. */
+:root {
+  --mari-page-veil: transparent;
+}
+[data-component="CenterContent"][data-center-page] {
+  background-image: linear-gradient(var(--mari-page-veil), var(--mari-page-veil));
+}
+/* Over a backdrop the page's own colour steps aside, the veil stays. */
+:root[data-mari-app-backdrop] .mari-app [data-component="CenterContent"][data-center-page] {
+  background: linear-gradient(var(--mari-page-veil), var(--mari-page-veil)) !important;
+}
+/* ─── Page floor ───
+   A veil alone let busy art show through long lists and editors (Velvet Casket's graveyard behind
+   Lorebooks, Nov 15). So whenever art sits behind the app, every full page (Library pages, viewers,
+   editors, Settings, Docs) also stands on a near-solid sheet of the theme's own background colour.
+   A theme that paints [data-mari-part="page"] itself (a glass pane, a sail, a sheet with art at its
+   edges) keeps its own design, since its !important rules sit in an earlier layer. A theme can also
+   set --mari-page-floor to another colour, or to transparent to drop it. Phones and small tablets
+   keep their own sheet paint (.mari-mobile-detail-sheet). */
+:root {
+  --mari-page-floor: color-mix(in srgb, var(--background) 94%, transparent);
+}
+:root:is([data-mari-app-backdrop], [data-mari-chat-art-behind])
+  .mari-app
+  [data-mari-part="page"]:not(.mari-mobile-detail-sheet) {
+  background: linear-gradient(var(--mari-page-floor), var(--mari-page-floor)) !important;
+}
+
+/* ─── Ambient overlay (theming round 3) ───
+   --mari-ambient takes a whole `background` value (falling leaves, rain, scanlines, a vignette) for
+   a layer over the chat and the pages but UNDER the top bar and both sidebars. It never takes
+   clicks, stops moving with Reduce motion, and must stay mostly see-through (the chrome guard
+   switches off a theme whose ambient layer hides the chat). Also: --mari-ambient-opacity,
+   --mari-ambient-blend (a mix-blend-mode), --mari-ambient-animation (an `animation` value), and
+   the layer's own ::before and ::after for a second and third layer. */
+[data-mari-part="ambient"] {
+  display: none;
+}
+:root[data-mari-ambient] [data-mari-part="ambient"] {
+  display: block;
+  background: var(--mari-ambient);
+  opacity: var(--mari-ambient-opacity, 1);
+  mix-blend-mode: var(--mari-ambient-blend, normal);
+  animation: var(--mari-ambient-animation, none);
+}
+
+/* ─── Picture icons and cursor (theming round 3) ───
+   --mari-icon-send, --mari-icon-stop, --mari-icon-attach and --mari-icon-emoji swap the message
+   box's icons for a picture (a whole background-image value, e.g. url("theme:teacup.webp")); the
+   button, its label and its clicks stay. --mari-cursor (a whole cursor value, e.g.
+   url("theme:paw.png") 4 4, auto) replaces the pointer everywhere, --mari-cursor-pointer over
+   links and buttons, and both win over Appearance > Custom Mouse Pointer while the theme is on.
+   Text boxes keep the text cursor. */
+:root[data-mari-icon-send] [data-mari-part="composer"] svg:is(.lucide-send, .lucide-send-horizontal),
+:root[data-mari-icon-stop] [data-mari-part="composer"] svg:is(.lucide-circle-stop, .lucide-stop-circle, .lucide-square),
+:root[data-mari-icon-attach] [data-mari-part="composer"] svg.lucide-paperclip,
+:root[data-mari-icon-emoji] [data-mari-part="composer"] svg.lucide-smile {
+  background: center / contain no-repeat;
+  stroke: transparent;
+}
+:root[data-mari-icon-send] [data-mari-part="composer"] svg:is(.lucide-send, .lucide-send-horizontal) {
+  background-image: var(--mari-icon-send);
+}
+:root[data-mari-icon-stop]
+  [data-mari-part="composer"]
+  svg:is(.lucide-circle-stop, .lucide-stop-circle, .lucide-square) {
+  background-image: var(--mari-icon-stop);
+}
+:root[data-mari-icon-attach] [data-mari-part="composer"] svg.lucide-paperclip {
+  background-image: var(--mari-icon-attach);
+}
+:root[data-mari-icon-emoji] [data-mari-part="composer"] svg.lucide-smile {
+  background-image: var(--mari-icon-emoji);
+}
+:root[data-mari-theme-cursor],
+:root[data-mari-theme-cursor] body,
+:root[data-mari-theme-cursor] body * {
+  cursor: var(--mari-cursor) !important;
+}
+:root[data-mari-theme-cursor]
+  :is(
+    a[href],
+    button,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="option"],
+    summary,
+    label,
+    select,
+    .cursor-pointer
+  ) {
+  cursor: var(--mari-cursor-pointer, var(--mari-cursor)) !important;
+}
+:root[data-mari-theme-cursor]
+  :is(
+    input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"]),
+    textarea,
+    [contenteditable="true"]
+  ) {
+  cursor: text !important;
+}
+
+/* --mari-home-art: none hides the stock pictures on Home's cards (they load lazily, so a hidden
+   one is never downloaded). Themes can also restyle them through [data-mari-part="home-art"]. */
+:root[data-mari-home-art] [data-mari-part="home-art"] {
+  display: none;
+}
+
+/* ─── Home widgets, more tokens (theming round 3) ───
+   --mari-home-widget-eyebrow-color, --mari-home-widget-action-size (Professor Mari's Ask button)
+   and --mari-professor-sprite-scale. --mari-home-wash is the tint Home lays over the backdrop
+   (stock: 65% of the card colour). With Display Size 19 or more, widget titles and the Professor's
+   blurb aren't cut off: the card grows instead. */
+[data-mari-part="home-widget"] [data-mari-part="home-widget-eyebrow"] {
+  color: var(--mari-home-widget-eyebrow-color, var(--home-module-accent-text, var(--home-module-accent)));
+}
+.mari-home-professor-widget [data-mari-part="home-widget-eyebrow"] {
+  color: var(--mari-home-widget-eyebrow-color, var(--marinara-chat-chrome-button-text-active));
+}
+.mari-home-professor-widget [data-home-professor-action] {
+  font-size: var(--mari-home-widget-action-size, 0.75rem);
+}
+.mari-home-professor-widget [data-home-professor-art] {
+  transform: scale(var(--mari-professor-sprite-scale, 1));
+  transform-origin: bottom center;
+}
+:root[data-mari-large-text] .mari-home-professor-widget [data-home-professor-description],
+:root[data-mari-large-text] [data-mari-part="home-widget"] [data-mari-part="home-widget-title"],
+/* Only the text unclamps: icon tiles (Things to try) are spans too, and display: block knocked their
+   symbol to the top of the tile. */
+:root[data-mari-large-text] .mari-home-widget-shortcut :is(.mari-home-widget-shortcut__title, .mari-home-widget-shortcut__description) {
+  display: block;
+  -webkit-line-clamp: none;
+  line-clamp: none;
+  overflow: visible;
+}
+:root[data-mari-large-text] .mari-home-professor-widget [data-home-professor-content] {
+  overflow: visible;
+}
+:root[data-mari-large-text] [data-mari-part="home-widget"] > header {
+  flex-wrap: wrap;
+}
+
+/* ─── Accent effects (Accent Pulse and RGB Mode in the new layout) ───
+   The old layout rewrote root colour tokens on a timer, which restyles every element; on big
+   pages that froze the app. Here a filter animates on a handful of accent spots instead, which
+   the browser can run on the compositor. Themes join in with `animation: var(--mari-accent-fx-animation)`. */
+@keyframes mari-accent-fx-pulse {
+  0%,
+  100% {
+    filter: none;
+  }
+  50% {
+    filter: brightness(1.22) saturate(1.25);
+  }
+}
+@keyframes mari-accent-fx-rgb {
+  from {
+    filter: hue-rotate(0deg);
+  }
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-mari-accent-fx="pulse"] {
+    --mari-accent-fx-animation: mari-accent-fx-pulse 3.2s ease-in-out infinite;
+  }
+  :root[data-mari-accent-fx="rgb"] {
+    --mari-accent-fx-animation: mari-accent-fx-rgb 9s linear infinite;
+  }
+  :root[data-mari-accent-fx]:not([data-marinara-effects-paused])
+    :is(
+      .ov-new-pill,
+      .ov-btn--primary,
+      .mari-chrome-control--primary,
+      .mari-chrome-accent-tile,
+      [data-overhaul-topbar] .mari-topbar-button[aria-pressed="true"]
+    ) {
+    animation: var(--mari-accent-fx-animation);
+  }
+}
+
+/* ─── Chat background behind the side panels (Appearance > Chat background behind panels) ───
+   The open chat's picture fills the window, softened, and the side panels turn translucent over it.
+   --mari-chat-art-blur and --mari-chat-art-dim tune it; --mari-chat-art is the picture. */
+:root[data-mari-chat-art-behind] .mari-app {
+  isolation: isolate;
+}
+:root[data-mari-chat-art-behind] .mari-app::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--mari-chat-art) center / cover no-repeat;
+  filter: blur(var(--mari-chat-art-blur, 14px)) brightness(var(--mari-chat-art-dim, 0.72));
+  transform: scale(1.06);
+}
+:root[data-mari-chat-art-behind] .mari-app .mari-app-background-paint {
+  background: transparent;
+}
+:root[data-mari-chat-art-behind]
+  :is([data-component="ChatSidebarPanel"], [data-component="RightPanelDesktop"], [data-component="TopBar"]) {
+  background-color: color-mix(in srgb, var(--sidebar, var(--background)) 72%, transparent);
+  backdrop-filter: blur(12px) saturate(1.1);
+}
+
+/* ─── Tokens for the last hard-coded bits (theming round 4) ───
+   Each switches on only when a theme sets it (CustomThemeInjector puts a flag on <html>), so the
+   stock look doesn't change by a pixel.
+     --mari-message-time        colour of message times ([data-mari-part="time"]) in every layout
+     --mari-chat-wash           the tint laid over a roleplay chat's background (a whole `background`
+                                value; stock: a dark wash, lavender-white in Light). `none` removes it.
+     --mari-lore-constant / -selective / -normal   the lorebook entry status dots
+     --mari-toast-font-size     toasts (their font already follows --mari-font-ui)
+     --mari-home-shortcut-size / --mari-home-shortcut-desc-size   Home's Learn and Community
+                                shortcut lines; with only --mari-home-widget-text-size set they follow
+                                it (descriptions at 0.85x)
+     --mari-min-ui-text         a floor for the app's smallest text (9-12 px labels, counts, chips);
+                                Tailwind's own --text-xs, --text-sm and --text-base can be set too
+     --mari-user-avatar-image   a picture for the user's avatar when the persona has none
+   Also plain fallbacks (no flag): --mari-chrome-accent (active tab underline, editor shells,
+   selects, connection screens), --mari-chrome-muted (grey secondary text in panels, sidebars and
+   Home; stock: 58% of the chrome text), --mari-resource-accent and --mari-resource-<type>
+   (characters, personas, lorebooks, presets, connections, agents, settings, backgrounds, browser),
+   --mari-ctrlk-conversation / -roleplay / -game (Ctrl+K row colours), --mari-game-combat-bg /
+   -bg-hover / -border (the Combat button). */
+:root[data-mari-message-time] [data-mari-part="time"] {
+  color: var(--mari-message-time) !important;
+}
+:root[data-mari-chat-wash] .mari-app .rpg-overlay,
+:root[data-mari-chat-wash] .mari-app .mari-rp-reduced-paint > .rpg-overlay {
+  background: var(--mari-chat-wash);
+}
+:root[data-mari-lore-constant] .ov-lrow__dot[data-status="constant"] {
+  background-color: var(--mari-lore-constant);
+}
+:root[data-mari-lore-selective] .ov-lrow__dot[data-status="selective"] {
+  background-color: var(--mari-lore-selective);
+}
+:root[data-mari-lore-normal] .ov-lrow__dot[data-status="normal"] {
+  background-color: var(--mari-lore-normal);
+}
+:root[data-mari-toast-size] [data-sonner-toast] {
+  font-size: var(--mari-toast-font-size) !important;
+}
+:root[data-mari-toast-size] [data-sonner-toast] :is([data-title], [data-description]) {
+  font-size: inherit !important;
+}
+:root[data-mari-home-shortcut-size] .mari-home-widget-shortcut__title {
+  font-size: var(--mari-home-shortcut-size, var(--mari-home-widget-text-size)) !important;
+}
+:root[data-mari-home-shortcut-size] .mari-home-widget-shortcut__description {
+  font-size: var(
+    --mari-home-shortcut-desc-size,
+    calc(var(--mari-home-shortcut-size, var(--mari-home-widget-text-size)) * 0.85)
+  ) !important;
+}
+:root[data-mari-min-ui-text] .text-\[0\.5rem\] {
+  font-size: max(0.5rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.5625rem\] {
+  font-size: max(0.5625rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.6rem\] {
+  font-size: max(0.6rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.625rem\] {
+  font-size: max(0.625rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.65rem\] {
+  font-size: max(0.65rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.6875rem\] {
+  font-size: max(0.6875rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.75rem\] {
+  font-size: max(0.75rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[9px\] {
+  font-size: max(9px, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[10px\] {
+  font-size: max(10px, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[11px\] {
+  font-size: max(11px, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-xs {
+  font-size: max(var(--text-xs), var(--mari-min-ui-text));
+}
+/* Round 6: every remaining size under 14px in the overhaul's own sheets (generated from
+   overhaul.css and overhaul-mobile.css), the Home widgets and the app's other small Tailwind
+   sizes take the floor too. */
+:root[data-mari-min-ui-text]
+  .ov-cs.ov-cs
+  :is([data-chat-settings-model-field], [data-chat-settings-preset-field])
+  > button
+  > :first-child:not(.flex-col),
+:root[data-mari-min-ui-text] .ov-dl__mode,
+:root[data-mari-min-ui-text] .ov-add-list__row > :first-child {
+  font-size: max(0.5625rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .ov-vw__badge,
+:root[data-mari-min-ui-text] .ov-classic__choice em,
+:root[data-mari-min-ui-text] .ov-classic__stat small,
+:root[data-mari-min-ui-text] .ov-classic__stat em,
+:root[data-mari-min-ui-text] .mari-connection-scope .mari-builtin-option > span:last-child:not(.flex-col),
+:root[data-mari-min-ui-text] .ovm-swiperow__action,
+:root[data-mari-min-ui-text] .ovm-trk-strip__face--more {
+  font-size: max(0.625rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .ov-week__hrs {
+  font-size: max(0.65rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .ov-week__blk {
+  font-size: max(0.7rem, var(--mari-min-ui-text));
+}
+/* Bigger minimum text: taller hours, so a half-hour block still holds one line. */
+:root[data-mari-min-ui-text] .ov-week {
+  --ov-week-hour: max(2.75rem, calc(var(--mari-min-ui-text) * 3.6));
+}
+:root[data-mari-min-ui-text] .ov-mode-count,
+:root[data-mari-min-ui-text] [data-component="ChatSidebar"] .mari-chrome-segmented__button,
+:root[data-mari-min-ui-text] .ov-rail__more-label,
+:root[data-mari-min-ui-text] .ov-rail__eyebrow,
+:root[data-mari-min-ui-text] .ov-table th,
+:root[data-mari-min-ui-text] .ov-sheet__eyebrow,
+:root[data-mari-min-ui-text] .ov-sheet__table th,
+:root[data-mari-min-ui-text] .ov-preset__eyebrow small,
+:root[data-mari-min-ui-text] [data-ov-row] [data-preset-section-group-badge],
+:root[data-mari-min-ui-text] .ov-docs__eyebrow,
+:root[data-mari-min-ui-text] .ov-docs__group-head,
+:root[data-mari-min-ui-text] .ov-lrow__match,
+:root[data-mari-min-ui-text] .ov-lentry__eyebrow,
+:root[data-mari-min-ui-text] .ov-lhead,
+:root[data-mari-min-ui-text] .ov-eyebrow,
+:root[data-mari-min-ui-text] .ov-eyebrow small,
+:root[data-mari-min-ui-text] .ov-row__label small,
+:root[data-mari-min-ui-text] .ov-cf__control p,
+:root[data-mari-min-ui-text] .ov-rpf__meta,
+:root[data-mari-min-ui-text] .ov-rpf-pop__label,
+:root[data-mari-min-ui-text] .ov-rpf-swipe__w,
+:root[data-mari-min-ui-text] .ov-tab__presence,
+:root[data-mari-min-ui-text] .ov-gpane__table th,
+:root[data-mari-min-ui-text] .ov-gpane__who small,
+:root[data-mari-min-ui-text] .ov-gpane__av,
+:root[data-mari-min-ui-text] .ov-gpane__label,
+:root[data-mari-min-ui-text] .ov-gpane__stats small,
+:root[data-mari-min-ui-text] .ov-gpane__list em,
+:root[data-mari-min-ui-text] .ov-sched__groups h2,
+:root[data-mari-min-ui-text] .ov-cs.ov-cs .mari-drawer__body .mari-chrome-control,
+:root[data-mari-min-ui-text] .ov-cs.ov-cs .mari-drawer__body .mari-editor-action,
+:root[data-mari-min-ui-text] .ov-cs.ov-cs .mari-drawer__body button.border-dashed,
+:root[data-mari-min-ui-text]
+  .ov-cs.ov-cs
+  :is([data-chat-settings-model-field], [data-chat-settings-preset-field])
+  > button
+  > .flex-col
+  > span:last-child,
+:root[data-mari-min-ui-text] .ov-vw__label,
+:root[data-mari-min-ui-text] .ov-vw__label small,
+:root[data-mari-min-ui-text] .ov-vw__ghead small,
+:root[data-mari-min-ui-text] .ov-vw__text small,
+:root[data-mari-min-ui-text] .ov-lv__left .ov-lrow__keys code,
+:root[data-mari-min-ui-text] .ov-lv__left .ov-lrow__spot,
+:root[data-mari-min-ui-text] .ov-lsec,
+:root[data-mari-min-ui-text] .ov-lv__left .ov-lv-stats,
+:root[data-mari-min-ui-text] .ov-dl .ov-menu button small,
+:root[data-mari-min-ui-text] .ov-dl__state,
+:root[data-mari-min-ui-text] .ov-dl__sec h3,
+:root[data-mari-min-ui-text] .ov-dl__history h3,
+:root[data-mari-min-ui-text] .ov-dl__sec h3 small,
+:root[data-mari-min-ui-text] .ov-cb-io__menu button small,
+:root[data-mari-min-ui-text] .ov-idline,
+:root[data-mari-min-ui-text] .ov-mref__cat,
+:root[data-mari-min-ui-text] .ov-trk-preview__label,
+:root[data-mari-min-ui-text] .ov-tab__count,
+:root[data-mari-min-ui-text] .ov-tabs-more__hint,
+:root[data-mari-min-ui-text] .ov-tabrow2__name,
+:root[data-mari-min-ui-text] .ov-thought-btn,
+:root[data-mari-min-ui-text] .ov-peek__group,
+:root[data-mari-min-ui-text] .ov-peek__divider,
+:root[data-mari-min-ui-text] .ov-conn__chip,
+:root[data-mari-min-ui-text] .ov-add-list__section,
+:root[data-mari-min-ui-text] .ov-add-list__group,
+:root[data-mari-min-ui-text] .ov-org-gallery__head,
+:root[data-mari-min-ui-text] .ov-org-detail__list h3,
+:root[data-mari-min-ui-text] .ov-org-detail__item em,
+:root[data-mari-min-ui-text] .ov-classic__label,
+:root[data-mari-min-ui-text] .ov-classic__step-text small,
+:root[data-mari-min-ui-text] .connection-picker-dialog [data-switcher-accounts] .mari-chrome-control,
+:root[data-mari-min-ui-text] .ov-swipe-chip,
+:root[data-mari-min-ui-text] .ovm-omni-cat {
+  font-size: max(0.6875rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .ov-sched__bulk,
+:root[data-mari-min-ui-text] .ov-sched__bulk button,
+:root[data-mari-min-ui-text] .ov-sched__row p + p {
+  font-size: max(0.72rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .ov-text-btn small,
+:root[data-mari-min-ui-text] .ov-libnav__item small,
+:root[data-mari-min-ui-text] .ovm-stack-menu__row small,
+:root[data-mari-min-ui-text] .ov-libnav__tag small,
+:root[data-mari-min-ui-text] .ov-chip-btn,
+:root[data-mari-min-ui-text] .ov-rail__byline,
+:root[data-mari-min-ui-text] .ov-tag,
+:root[data-mari-min-ui-text] .ov-ed .mari-editor-panel > .mb-4 :is(h2, h3),
+:root[data-mari-min-ui-text] .ov-card__tags,
+:root[data-mari-min-ui-text]
+  [data-ov-settings-sections]
+  section[id^="settings-section-"]
+  > div:first-child
+  > div:first-of-type
+  > div:first-child,
+:root[data-mari-min-ui-text]
+  [data-ov-settings-sections]
+  section[id^="settings-section-"]
+  > div:first-child
+  > div:first-of-type
+  > div:nth-child(2),
+:root[data-mari-min-ui-text] .ov-sheet__eyebrow small,
+:root[data-mari-min-ui-text] .ov-attr__name,
+:root[data-mari-min-ui-text] .ov-sheet__color code,
+:root[data-mari-min-ui-text] .ov-bk__field > span:first-child,
+:root[data-mari-min-ui-text] .ov-bk__eyebrow,
+:root[data-mari-min-ui-text] .ov-preset__eyebrow,
+:root[data-mari-min-ui-text] .ov-docs__content th,
+:root[data-mari-min-ui-text] .ov-docs__list small,
+:root[data-mari-min-ui-text] .ov-docs__none,
+:root[data-mari-min-ui-text] .ov-docs__snippet,
+:root[data-mari-min-ui-text] .ov-docs__pager small,
+:root[data-mari-min-ui-text] .ov-recent__mode,
+:root[data-mari-min-ui-text] .ov-recent__time,
+:root[data-mari-min-ui-text] .ov-lrow__keys code,
+:root[data-mari-min-ui-text] .ov-lrow__keys em,
+:root[data-mari-min-ui-text] .ov-lrow__keys small,
+:root[data-mari-min-ui-text] .ov-lrow__pos,
+:root[data-mari-min-ui-text] .ov-lrow__tokens,
+:root[data-mari-min-ui-text] .ov-lf > span,
+:root[data-mari-min-ui-text] .ov-lentry__label,
+:root[data-mari-min-ui-text] .ov-lentry__hint,
+:root[data-mari-min-ui-text] .ov-chipbox__chip,
+:root[data-mari-min-ui-text] .ov-lentry__foot,
+:root[data-mari-min-ui-text] .ov-lentry__foot button,
+:root[data-mari-min-ui-text] .ov-row__note,
+:root[data-mari-min-ui-text] .ov-ed__id,
+:root[data-mari-min-ui-text] .ov-povw__stats,
+:root[data-mari-min-ui-text] .ov-cs-edit__panel small,
+:root[data-mari-min-ui-text] .ov-cs-edit__row small,
+:root[data-mari-min-ui-text] .ov-rpf,
+:root[data-mari-min-ui-text] .ov-rpf-swipe__t,
+:root[data-mari-min-ui-text] .ov-replyquote,
+:root[data-mari-min-ui-text] .ov-gpane__where,
+:root[data-mari-min-ui-text] .ov-gpane__tabs button,
+:root[data-mari-min-ui-text] .ov-gpane__chips span,
+:root[data-mari-min-ui-text] .ov-gpane__bar,
+:root[data-mari-min-ui-text] .ov-gset__meta,
+:root[data-mari-min-ui-text] .ov-week__dh,
+:root[data-mari-min-ui-text]
+  .ov-cs.ov-cs
+  .mari-drawer__body
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select),
+:root[data-mari-min-ui-text] .ov-cs.ov-cs .mari-drawer__body textarea,
+:root[data-mari-min-ui-text] .ov-cs.ov-cs .mari-drawer__body [role="tablist"] > [role="tab"],
+:root[data-mari-min-ui-text]
+  .ov-cs.ov-cs
+  .mari-drawer__body
+  div:has(> label:first-child + :is(input:not([type="checkbox"]), select):last-child)
+  > label,
+:root[data-mari-min-ui-text]
+  .ov-cs.ov-cs
+  .mari-drawer__body
+  .justify-between:has(input[type="checkbox"])
+  > span:first-child,
+:root[data-mari-min-ui-text]
+  .ov-cs.ov-cs
+  :is([data-chat-settings-model-field], [data-chat-settings-preset-field])
+  > button
+  > .flex-col
+  > span:first-child,
+:root[data-mari-min-ui-text] .ov-vw__crumb,
+:root[data-mari-min-ui-text] .ov-vw__num,
+:root[data-mari-min-ui-text] .ov-lv__left .mari-editor-toolbar button,
+:root[data-mari-min-ui-text] .ov-dl__modes .mari-chrome-control.mari-chrome-control,
+:root[data-mari-min-ui-text] .ov-dl__progress,
+:root[data-mari-min-ui-text] .ov-dl__id small,
+:root[data-mari-min-ui-text] .ov-dl__badge,
+:root[data-mari-min-ui-text] .ov-dl__sub,
+:root[data-mari-min-ui-text] .ov-dl__note,
+:root[data-mari-min-ui-text] .marinara-chat-popover.mari-chat-action-panel .mari-chrome-control,
+:root[data-mari-min-ui-text] .ov-cb-io__btn,
+:root[data-mari-min-ui-text] .mari-chrome-control--primary,
+:root[data-mari-min-ui-text] .mari-chrome-control--compact,
+:root[data-mari-min-ui-text] .mari-suggestion-chip,
+:root[data-mari-min-ui-text] .ov-mref__title p,
+:root[data-mari-min-ui-text] .ov-trk-preview__empty,
+:root[data-mari-min-ui-text] .ov-tabs-more__btn,
+:root[data-mari-min-ui-text] .ov-menu button.ov-tabs-more__grouphead,
+:root[data-mari-min-ui-text] .ov-selbar__link,
+:root[data-mari-min-ui-text] .ov-imp__desc,
+:root[data-mari-min-ui-text] .ov-peek__count,
+:root[data-mari-min-ui-text] .ov-peek__item-tok,
+:root[data-mari-min-ui-text] .ov-peek__outline-foot,
+:root[data-mari-min-ui-text] .ov-peek__note,
+:root[data-mari-min-ui-text] .ov-peek__rowhead,
+:root[data-mari-min-ui-text] .ov-peek__row--system .ov-peek__text,
+:root[data-mari-min-ui-text] .ov-cs .ov-persona-reassign,
+:root[data-mari-min-ui-text] .ov-conn__note,
+:root[data-mari-min-ui-text] .ov-conn-defaults__warn,
+:root[data-mari-min-ui-text] .ov-conn__ctx,
+:root[data-mari-min-ui-text] .ov-add-list__tag,
+:root[data-mari-min-ui-text] .ov-org__tabcount,
+:root[data-mari-min-ui-text] .ov-org__bulk,
+:root[data-mari-min-ui-text] .ov-org__group b,
+:root[data-mari-min-ui-text] .ov-org__group span,
+:root[data-mari-min-ui-text] .ov-org__modes,
+:root[data-mari-min-ui-text] .ov-org__act,
+:root[data-mari-min-ui-text] .ov-org__state,
+:root[data-mari-min-ui-text] .ov-org-kits__text span,
+:root[data-mari-min-ui-text] .ov-org-card__text span,
+:root[data-mari-min-ui-text] .ov-org-detail__head span,
+:root[data-mari-min-ui-text] .ov-agentpage__permhead,
+:root[data-mari-min-ui-text] .ov-agentpage__chip,
+:root[data-mari-min-ui-text] .ov-agentpage__note,
+:root[data-mari-min-ui-text] .ov-classic__step-text b,
+:root[data-mari-min-ui-text] .ov-classic__count,
+:root[data-mari-min-ui-text] .ov-classic__choice small,
+:root[data-mari-min-ui-text] .ov-classic__help,
+:root[data-mari-min-ui-text] .ov-devpage .mari-chrome-control,
+:root[data-mari-min-ui-text] .mari-device-runtime > h4,
+:root[data-mari-min-ui-text] .mari-device-runtime [role="radiogroup"] button,
+:root[data-mari-min-ui-text] .mari-device-runtime [role="tablist"] button,
+:root[data-mari-min-ui-text] .ov-stock-bar,
+:root[data-mari-min-ui-text] .ov-params__limits,
+:root[data-mari-min-ui-text] .mari-system-message[data-notice="line"] .mari-system-message-content,
+:root[data-mari-min-ui-text] .ov-gpane__link,
+:root[data-mari-min-ui-text] .ov-gpane__none,
+:root[data-mari-min-ui-text] .ovm-title__text small,
+:root[data-mari-min-ui-text] .ovm-tabs-icon,
+:root[data-mari-min-ui-text] .ovm-tabcard__kind,
+:root[data-mari-min-ui-text] [data-component="ChatSidebar"] .ov-mode-count,
+:root[data-mari-min-ui-text] .ovm-trk-strip__face,
+:root[data-mari-min-ui-text] .ovm-trk-tab small,
+:root[data-mari-min-ui-text] .ovm-cs-row__count,
+:root[data-mari-min-ui-text] .ovm-cs-group,
+:root[data-mari-min-ui-text] .ovm-drill-group,
+:root[data-mari-min-ui-text]
+  :is(.ov-lv, .ovm-preset, .ov-ed, .ovm-settings)
+  :is(.text-\[0\.5rem\], .text-\[0\.5625rem\], .text-\[0\.625rem\]):not(#ovm-x),
+:root[data-mari-min-ui-text] .ovm-chats-menu__label,
+:root[data-mari-min-ui-text] .ov-ed .mari-editor-action.h-7:not(#ovm-x),
+:root[data-mari-min-ui-text] .ov-add-sheet .ov-add-list__section,
+:root[data-mari-min-ui-text] .ov-add-sheet .ov-add-list__group,
+:root[data-mari-min-ui-text] .ov-add-sheet .ov-add-list__row > :first-child,
+:root[data-mari-min-ui-text]
+  .ovm-settings
+  [data-ov-settings-sections]
+  section[id^="settings-section-"]
+  > div:first-child
+  > div:first-of-type
+  > div:first-child,
+:root[data-mari-min-ui-text] .ov-conn__account--other b {
+  font-size: max(0.75rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .ov-typing,
+:root[data-mari-min-ui-text] .ov-replybar,
+:root[data-mari-min-ui-text] .ov-replyquote,
+:root[data-mari-min-ui-text] .ov-gpane__table,
+:root[data-mari-min-ui-text] .ov-gset__row > button,
+:root[data-mari-min-ui-text] .ov-gset--tools > button,
+:root[data-mari-min-ui-text] .ov-schedEd button.rounded-md:is(.px-3, .px-4),
+:root[data-mari-min-ui-text] .ov-schedEd .mari-chrome-control,
+:root[data-mari-min-ui-text] .ov-mref__syntax,
+:root[data-mari-min-ui-text] .ov-mref__code {
+  font-size: max(0.78rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .ov-tabrow2 .ov-tab {
+  font-size: max(0.78125rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .ov-tab,
+:root[data-mari-min-ui-text] .ov-text-btn,
+:root[data-mari-min-ui-text] .ov-libnav__tag,
+:root[data-mari-min-ui-text] .ov-new-pill,
+:root[data-mari-min-ui-text] .ov-rail__portrait-empty,
+:root[data-mari-min-ui-text] .ov-rail__subtitle,
+:root[data-mari-min-ui-text] .ov-btn,
+:root[data-mari-min-ui-text] .ov-rail__children button,
+:root[data-mari-min-ui-text] .ov-rail__add-item,
+:root[data-mari-min-ui-text] .ov-crumbs,
+:root[data-mari-min-ui-text] .ov-addchip,
+:root[data-mari-min-ui-text] .ov-search input,
+:root[data-mari-min-ui-text] .ov-select,
+:root[data-mari-min-ui-text] .ov-gallery__note,
+:root[data-mari-min-ui-text] .ov-pill,
+:root[data-mari-min-ui-text] .ov-seg button,
+:root[data-mari-min-ui-text] .ov-table__num,
+:root[data-mari-min-ui-text] .ov-table__mono,
+:root[data-mari-min-ui-text] .ov-settings__results button,
+:root[data-mari-min-ui-text] .ov-chip,
+:root[data-mari-min-ui-text]
+  [data-ov-settings-sections]
+  section[id^="settings-section-"]
+  .text-xs:not(.mari-chrome-control),
+:root[data-mari-min-ui-text] .ov-sheet__off,
+:root[data-mari-min-ui-text] .ov-sheet__add,
+:root[data-mari-min-ui-text] .ov-sheet__foot span,
+:root[data-mari-min-ui-text] .ov-sheet__table table,
+:root[data-mari-min-ui-text] .ov-menu button,
+:root[data-mari-min-ui-text] .ov-bk__toggle span,
+:root[data-mari-min-ui-text] .ov-bk__num small,
+:root[data-mari-min-ui-text] .ov-bk__switch small,
+:root[data-mari-min-ui-text] .ov-bk__note,
+:root[data-mari-min-ui-text] .ov-bk__chips .ov-tag,
+:root[data-mari-min-ui-text] .ov-preset__state,
+:root[data-mari-min-ui-text] .ov-docs__meta,
+:root[data-mari-min-ui-text] .ov-docs__find,
+:root[data-mari-min-ui-text] .ov-docs__outline button,
+:root[data-mari-min-ui-text] .ov-docs__list button,
+:root[data-mari-min-ui-text] .mari-home-hero > div:nth-child(2) > div:first-child > span,
+:root[data-mari-min-ui-text] .ov-recent__text small,
+:root[data-mari-min-ui-text] .ov-lrow,
+:root[data-mari-min-ui-text] .ov-lnum,
+:root[data-mari-min-ui-text] .ov-lentry,
+:root[data-mari-min-ui-text] .ov-lentry input:not([type="number"]),
+:root[data-mari-min-ui-text] .ov-lentry select,
+:root[data-mari-min-ui-text] .ov-lentry__cond input,
+:root[data-mari-min-ui-text] .ov-ltoggle,
+:root[data-mari-min-ui-text] .ov-lentry .ov-chipbox input,
+:root[data-mari-min-ui-text] .ov-lentry .ov-chipbox select,
+:root[data-mari-min-ui-text] .ov-chipbox input,
+:root[data-mari-min-ui-text] .ov-chipbox select,
+:root[data-mari-min-ui-text] .ov-lentry__sources .ov-chipbox__chip,
+:root[data-mari-min-ui-text] .ov-lentry__add,
+:root[data-mari-min-ui-text] .ov-edhead .ov-crumbs,
+:root[data-mari-min-ui-text] .ov-savebtn,
+:root[data-mari-min-ui-text] .ov-edbtn,
+:root[data-mari-min-ui-text] .ov-savestate,
+:root[data-mari-min-ui-text] .ov-row__label,
+:root[data-mari-min-ui-text]
+  .ov-ed
+  input:not([type="checkbox"]):not([type="range"]):not([type="color"]):not(.ov-edhead__title):not(.ov-chipbox input),
+:root[data-mari-min-ui-text] .ov-ed select,
+:root[data-mari-min-ui-text] .ov-ed textarea:not(.ov-edhead__title),
+:root[data-mari-min-ui-text] .ov-ed__link,
+:root[data-mari-min-ui-text] .ov-ed__banner,
+:root[data-mari-min-ui-text]
+  .ov-coned
+  .ov-cf__control
+  input:not([type="checkbox"]):not([type="range"]):not([type="color"]),
+:root[data-mari-min-ui-text] .ov-coned .ov-cf__control select,
+:root[data-mari-min-ui-text]
+  .ov-agented
+  .ov-cf__control
+  input:not([type="checkbox"]):not([type="range"]):not([type="color"]):not([type="number"]),
+:root[data-mari-min-ui-text] .ov-agented .ov-cf__control select,
+:root[data-mari-min-ui-text] :is(.ov-agented, .ov-coned) .ov-cf__control .grid > button[class*="rounded-xl"],
+:root[data-mari-min-ui-text] .ov-povw input,
+:root[data-mari-min-ui-text] .ov-povw textarea,
+:root[data-mari-min-ui-text] .ov-povw__line,
+:root[data-mari-min-ui-text] .ov-cs__mode,
+:root[data-mari-min-ui-text] .ov-cs__hidden,
+:root[data-mari-min-ui-text] .ov-cs-edit__panel,
+:root[data-mari-min-ui-text] .ov-cs .mari-drawer__body,
+:root[data-mari-min-ui-text]
+  .ov-cs
+  .mari-drawer__body
+  :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select),
+:root[data-mari-min-ui-text] .ov-cs .mari-drawer__body textarea,
+:root[data-mari-min-ui-text]
+  .ov-cs
+  .mari-drawer__body
+  button[class*="rounded"]:is([class*="ring-1"], [class*="bg-[var(--secondary)]"], [class*="border"]):not(
+    [role="switch"]
+  ):not([class*="ov-"]):not(.cursor-help),
+:root[data-mari-min-ui-text] .ov-cs-edit__profile > span,
+:root[data-mari-min-ui-text] .ov-cs .mari-drawer__body .mari-chrome-control:not([role="switch"]),
+:root[data-mari-min-ui-text] .ov-rpf-pop,
+:root[data-mari-min-ui-text] .ov-gsp.space-y-4 > div > :is(label, span).mb-1\.5:first-child,
+:root[data-mari-min-ui-text] .ov-gsp input:not([type="checkbox"], [type="radio"], .sr-only),
+:root[data-mari-min-ui-text] .ov-gsp select,
+:root[data-mari-min-ui-text] .ov-gsp textarea,
+:root[data-mari-min-ui-text] .ov-gpane,
+:root[data-mari-min-ui-text] .ov-gset,
+:root[data-mari-min-ui-text] .ov-sched__search input,
+:root[data-mari-min-ui-text] .ov-sched__row p,
+:root[data-mari-min-ui-text] .ov-schedEd,
+:root[data-mari-min-ui-text]
+  .ov-schedEd
+  :is(select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea),
+:root[data-mari-min-ui-text]
+  .ov-cs.ov-cs.ov-cs
+  .mari-drawer[data-chat-settings-section="connection"]
+  .mari-drawer__body
+  [data-chat-settings-model-field]
+  > button[type="button"][aria-expanded],
+:root[data-mari-min-ui-text]
+  .ov-cs.ov-cs.ov-cs.ov-cs.ov-cs
+  .mari-drawer[data-chat-settings-section="prompt-preset"]
+  .mari-drawer__body
+  [data-chat-settings-preset-field]
+  > button[type="button"][aria-expanded],
+:root[data-mari-min-ui-text] .ov-vw__tools button,
+:root[data-mari-min-ui-text] .ov-vw__search input,
+:root[data-mari-min-ui-text] .ov-vw__empty,
+:root[data-mari-min-ui-text] .ov-vw__pick,
+:root[data-mari-min-ui-text] .ov-vw__ghead,
+:root[data-mari-min-ui-text] .ov-vw__name,
+:root[data-mari-min-ui-text] .ov-lv__left .mari-editor-toolbar input,
+:root[data-mari-min-ui-text] .ov-dl__titleline small,
+:root[data-mari-min-ui-text] .ov-dl__act,
+:root[data-mari-min-ui-text] .ov-dl__link,
+:root[data-mari-min-ui-text] .ov-dl__meta,
+:root[data-mari-min-ui-text] .ov-dl__perms li,
+:root[data-mari-min-ui-text] .ov-dl__history ol > li > p,
+:root[data-mari-min-ui-text] .ov-lv-tools input,
+:root[data-mari-min-ui-text] .ov-lv-tools select,
+:root[data-mari-min-ui-text] :is(.ov-lv-tools__acts, .ov-po-tools) button.mari-editor-action,
+:root[data-mari-min-ui-text] .ov-vw__top small,
+:root[data-mari-min-ui-text]
+  .marinara-chat-popover.mari-chat-action-panel
+  .mari-chat-style-control:not(.mari-chrome-control),
+:root[data-mari-min-ui-text]
+  .marinara-chat-popover.mari-chat-action-panel
+  :is(textarea, select, input:not([type="checkbox"])),
+:root[data-mari-min-ui-text] .ov-mari .mari-link,
+:root[data-mari-min-ui-text]
+  [data-overhaul="on"]
+  [data-component="HomeBrowserHub.WidgetManager"]
+  :is(section, .grid)
+  > :is(div, button).min-h-12,
+:root[data-mari-min-ui-text]
+  [data-overhaul="on"]
+  [data-component="HomeBrowserHub.WidgetManager"]
+  .grid
+  > button.min-h-11,
+:root[data-mari-min-ui-text]
+  [data-overhaul="on"]
+  [data-component="HomeBrowserHub.WidgetManager"]
+  .min-h-12
+  > span.text-sm,
+:root[data-mari-min-ui-text] .ov-mari .mari-omnibar-header-menu__popover button,
+:root[data-mari-min-ui-text] .ov-mari-assist,
+:root[data-mari-min-ui-text] .ov-mref__search,
+:root[data-mari-min-ui-text] .ov-mref__note,
+:root[data-mari-min-ui-text] .ov-mref__row,
+:root[data-mari-min-ui-text] .ov-mref__empty,
+:root[data-mari-min-ui-text] [data-overhaul] .ov-edit-actions > button,
+:root[data-mari-min-ui-text] .ov-tab__rename,
+:root[data-mari-min-ui-text] .ov-thought-text,
+:root[data-mari-min-ui-text] .ov-selbar,
+:root[data-mari-min-ui-text] .ov-marks,
+:root[data-mari-min-ui-text] .ov-marks__field,
+:root[data-mari-min-ui-text] .ov-imp__drop,
+:root[data-mari-min-ui-text] .ov-imp__pick,
+:root[data-mari-min-ui-text] .ov-cs-tip,
+:root[data-mari-min-ui-text] .ov-peek,
+:root[data-mari-min-ui-text] .ov-peek__text,
+:root[data-mari-min-ui-text] .ov-conn-defaults__head,
+:root[data-mari-min-ui-text] .ov-conn-defaults__cell,
+:root[data-mari-min-ui-text] .ov-conn__model > td,
+:root[data-mari-min-ui-text] .ov-add-list__row,
+:root[data-mari-min-ui-text] .ov-add-list__chip,
+:root[data-mari-min-ui-text] .ov-add-list__empty,
+:root[data-mari-min-ui-text] .ov-org-updates,
+:root[data-mari-min-ui-text] .ov-org__table td,
+:root[data-mari-min-ui-text] .ov-org-kits__btn,
+:root[data-mari-min-ui-text] .ov-org-kits__text b,
+:root[data-mari-min-ui-text] .ov-org-card__text b,
+:root[data-mari-min-ui-text] .ov-org-detail__item,
+:root[data-mari-min-ui-text] .ov-agentpage__title p,
+:root[data-mari-min-ui-text] .ov-agentpage__actions .ov-org__act,
+:root[data-mari-min-ui-text] .ov-agentpage__facts,
+:root[data-mari-min-ui-text] .ov-agentpage__warn,
+:root[data-mari-min-ui-text] .ov-agentpage__body,
+:root[data-mari-min-ui-text] .ov-agentpage__body h3,
+:root[data-mari-min-ui-text] .ov-agentpage__body section > h3,
+:root[data-mari-min-ui-text] .ov-classic__edit,
+:root[data-mari-min-ui-text] .ov-classic__btn,
+:root[data-mari-min-ui-text] .ov-classic__ask p,
+:root[data-mari-min-ui-text] .ov-classic__tree-name span,
+:root[data-mari-min-ui-text] .ov-classic__identity p,
+:root[data-mari-min-ui-text] .mari-connection-scope .mari-builtin-option > span.flex-col > span:first-child,
+:root[data-mari-min-ui-text] .mari-connection-scope .mari-tts-field .mari-chrome-field,
+:root[data-mari-min-ui-text] .connection-picker-dialog [data-switcher-accounts] strong,
+:root[data-mari-min-ui-text] .ov-vw__main > .ov-devpage,
+:root[data-mari-min-ui-text] .mari-device-runtime select,
+:root[data-mari-min-ui-text] .mari-device-runtime input:not([type="checkbox"]):not([type="range"]),
+:root[data-mari-min-ui-text] .mari-device-runtime .text-sm,
+:root[data-mari-min-ui-text] .ov-vw__main > .ov-acctpage,
+:root[data-mari-min-ui-text] .ov-acctpage .mari-connection-browse,
+:root[data-mari-min-ui-text] .ov-stock-bar,
+:root[data-mari-min-ui-text] .ov-gallery__grid[data-size="small"] .ov-card__name,
+:root[data-mari-min-ui-text] .ovm-stack-menu__tile,
+:root[data-mari-min-ui-text] .ovm-sheet__quick button,
+:root[data-mari-min-ui-text] .ovm-trk-strip,
+:root[data-mari-min-ui-text] .ovm-trk-sheet [data-tracker-sheet] .mari-tracker-title-row span,
+:root[data-mari-min-ui-text] .ovm-csq__switch,
+:root[data-mari-min-ui-text] .ov-lv[data-ovm-lv] .ov-lv__left .ov-lrow__keys code,
+:root[data-mari-min-ui-text] .ov-lv[data-ovm-lv] .ov-lf > span,
+:root[data-mari-min-ui-text] .ov-lv[data-ovm-lv] .ov-lentry__label,
+:root[data-mari-min-ui-text] .ov-lv[data-ovm-lv] .ov-bk__field > span:first-child,
+:root[data-mari-min-ui-text] .ovm-settings[data-ovm-level="root"] .ovm-drill-row__value,
+:root[data-mari-min-ui-text] .ovm-marks-sheet .mari-chat-style-control span span:last-child,
+:root[data-mari-min-ui-text] .ov-ed .mari-editor-action:not(#ovm-x),
+:root[data-mari-min-ui-text] .mari-avatar-crop__head > span:first-child,
+:root[data-mari-min-ui-text] .ov-peek__meta,
+:root[data-mari-min-ui-text] .ov-peek__count,
+:root[data-mari-min-ui-text] .ov-peek__chip,
+:root[data-mari-min-ui-text] .ov-peek__note,
+:root[data-mari-min-ui-text] .ov-peek__mfoot,
+:root[data-mari-min-ui-text] .ov-peek__item-tok,
+:root[data-mari-min-ui-text] .ov-peek__outline-foot,
+:root[data-mari-min-ui-text] .ov-conn-defaults__head > .ov-conn__dim,
+:root[data-mari-min-ui-text] .ov-conn-defaults__warn,
+:root[data-mari-min-ui-text] .ov-conn__acct .ov-conn__dim,
+:root[data-mari-min-ui-text] .ov-conn__status,
+:root[data-mari-min-ui-text] .ov-conn__ctx,
+:root[data-mari-min-ui-text] .ov-add-sheet .ov-add-list__tag,
+:root[data-mari-min-ui-text] .ov-org__table tr[data-ov-org-row] > td:nth-child(2):not(#ovm-x),
+:root[data-mari-min-ui-text] .ov-org__group b,
+:root[data-mari-min-ui-text] .ov-org__group span,
+:root[data-mari-min-ui-text] .ovm-settings__tab small,
+:root[data-mari-min-ui-text] .ov-edhead--m .ov-edhead__meta:not(#ovm-x) {
+  font-size: max(0.8125rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.4375rem\] {
+  font-size: max(0.4375rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.45rem\] {
+  font-size: max(0.45rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.52rem\] {
+  font-size: max(0.52rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.55rem\] {
+  font-size: max(0.55rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.56rem\] {
+  font-size: max(0.56rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.575rem\] {
+  font-size: max(0.575rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.58rem\] {
+  font-size: max(0.58rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.59375rem\] {
+  font-size: max(0.59375rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.62rem\] {
+  font-size: max(0.62rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.65625rem\] {
+  font-size: max(0.65625rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.66rem\] {
+  font-size: max(0.66rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.68rem\] {
+  font-size: max(0.68rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.7rem\] {
+  font-size: max(0.7rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.72rem\] {
+  font-size: max(0.72rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.78rem\] {
+  font-size: max(0.78rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] .text-\[0\.8125rem\] {
+  font-size: max(0.8125rem, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] [class*="--mari-home-widget-eyebrow-size"] {
+  font-size: max(var(--mari-home-widget-eyebrow-size, 0.625rem), var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] [class*="--mari-home-widget-text-size"] {
+  font-size: max(var(--mari-home-widget-text-size, 0.75rem), var(--mari-min-ui-text));
+}
+/* Round 5: the overhaul's own small type too (tab labels, mode counts, swipe counter, Game party
+   pane, the chat-mode switch). No !important: these sit in the app's layer, so a theme's own size
+   for any of them still wins, larger or smaller. */
+:root[data-mari-min-ui-text] :is(.ov-tab__label, .ov-rpf__count) {
+  font-size: max(1em, var(--mari-min-ui-text));
+}
+:root[data-mari-min-ui-text] :is(.ov-mode-count, .ov-gpane__label),
+:root[data-mari-min-ui-text][data-overhaul="on"] [data-component="ChatSidebar"] .mari-chrome-segmented__button {
+  font-size: max(0.6875rem, var(--mari-min-ui-text));
+}
+:root[data-mari-user-avatar-image] [data-mari-part="avatar-placeholder"][data-role="user"] {
+  background: var(--mari-user-avatar-image) center / cover no-repeat !important;
+}
+:root[data-mari-user-avatar-image] [data-mari-part="avatar-placeholder"][data-role="user"] > svg {
+  display: none;
+}
+/* Placeholders that show an initial instead of an icon (round 5: conversation mode, the persona
+   button, the chat list) hide it under the picture. */
+:root[data-mari-user-avatar-image] [data-mari-part="avatar-placeholder"][data-role="user"] {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ─── Slots v1.2 (theming round 4) ───
+   Focus frame: --mari-focus-frame takes a whole `border-image` value (source slice / width / outset
+   repeat, e.g. url("theme:frame.png") 24 fill / 24px / 6px stretch) and the app paints it on the
+   surface that has the reader's attention: the newest reply, Ctrl+K, an open dialog and the Recent
+   chats widget on Home. Mark any other element with data-mari-focus-surface to give it the frame.
+   Round 5: the frame reaches past the surface only through --mari-focus-frame-outset (a length,
+   at most 2rem), and not at all when the value fills its middle, so it can't paint over the chat;
+   an outset written inside --mari-focus-frame is ignored. */
+:root[data-mari-focus-frame]
+  :is(
+    [data-mari-part="message"][data-latest] .mari-message-bubble,
+    [data-mari-part="message"][data-latest]:not(:has(.mari-message-bubble)),
+    [data-component="GlobalOmnibar.Panel"],
+    [role="dialog"],
+    [data-home-widget-id="recent"] [data-mari-part="home-widget"],
+    [data-mari-focus-surface]
+  ) {
+  border-image: var(--mari-focus-frame);
+  border-image-outset: min(var(--mari-focus-frame-outset, 0px), 2rem);
+}
+:root[data-mari-focus-frame][data-mari-focus-frame-fill]
+  :is(
+    [data-mari-part="message"][data-latest] .mari-message-bubble,
+    [data-mari-part="message"][data-latest]:not(:has(.mari-message-bubble)),
+    [data-component="GlobalOmnibar.Panel"],
+    [role="dialog"],
+    [data-home-widget-id="recent"] [data-mari-part="home-widget"],
+    [data-mari-focus-surface]
+  ) {
+  border-image-outset: 0;
+}
+
+/* Round 6: a surface whose ring would reach into the top bar (a drawer flush under it) keeps it
+   inside its own box; the chrome guard marks it. */
+:root[data-mari-focus-frame] [data-mari-frame-clip] {
+  border-image-outset: 0 !important;
+}
+/* A dialog keeps its ring where the theme drew it and only the part above its top edge is cut off.
+   Pulled in whole, the ring landed on the dialog's own contents: Bramble Cottage's stitch ran
+   through the Chat settings title, its rows and the bottom of its scrolling list (Nov 20). */
+:root[data-mari-focus-frame]:not([data-mari-focus-frame-fill]) [role="dialog"][data-mari-frame-clip] {
+  border-image-outset: min(var(--mari-focus-frame-outset, 0px), 2rem) !important;
+  clip-path: inset(0 -2rem -2rem -2rem);
+  padding-bottom: 0.5rem;
+}
+
+/* Window titles (--mari-window-title, lib/theme-slots.ts): the row is a plain flex line; the theme
+   does the rest. */
+[data-mari-part="window-title"] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+[data-component="HomeBrowserHub.ProfessorWidget"]:has(> [data-mari-part="window-title"]) {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+[data-component="HomeBrowserHub.ProfessorWidget"] > [data-mari-part="window-title"] {
+  grid-column: 1 / -1;
+}
+[data-mari-part="window-title-text"] {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Ambient layer extras: --mari-ambient-mask (a whole `mask` value) shapes where it shows, and
+   --mari-gutter-mask is a ready-made one that keeps the middle of the window clear (rain in the
+   side gutters, not over the text): `--mari-ambient-mask: var(--mari-gutter-mask)`. Its clear
+   half-width is --mari-gutter-clear (stock 26rem), centred on the chat pane (--mari-center-x, which
+   the app publishes while a theme has an ambient layer). --mari-ambient-placement: behind-cards puts the
+   layer under messages, Home widgets and panels (over the backdrop) instead of over the chat. */
+:root {
+  --mari-gutter-mask: linear-gradient(
+    to right,
+    #000 0,
+    #000 calc(var(--mari-center-x, 50%) - var(--mari-gutter-clear, 26rem) - 4rem),
+    transparent calc(var(--mari-center-x, 50%) - var(--mari-gutter-clear, 26rem)),
+    transparent calc(var(--mari-center-x, 50%) + var(--mari-gutter-clear, 26rem)),
+    #000 calc(var(--mari-center-x, 50%) + var(--mari-gutter-clear, 26rem) + 4rem),
+    #000 100%
+  );
+}
+:root[data-mari-ambient] [data-mari-part="ambient"] {
+  -webkit-mask: var(--mari-ambient-mask, none);
+  mask: var(--mari-ambient-mask, none);
+}
+/* Behind cards: the centre's own background layers paint the same colour as the app root, so they
+   step aside (as under --mari-app-backdrop) and the ambient layer shows between the cards. A chat's
+   own background picture still covers it;
+   pair it with --mari-app-backdrop for art behind everything. */
+:root[data-mari-ambient-behind]
+  .mari-app
+  :is(
+    .mari-app-background-paint:not([data-center-page], .mari-mobile-detail-sheet),
+    [data-mari-part="home"],
+    .rpg-chat-area,
+    .mari-chat-area[data-chat-mode="conversation"],
+    [data-chat-mode="game"].mari-card-css
+  ) {
+  background: transparent !important;
+}
+
+/* ─── Long replies (theming round 5, hooks v1.5) ───
+   Every token here is off until a theme sets it (CustomThemeInjector puts a data-mari-* flag on
+   <html>), so the stock look doesn't change.
+   --mari-chat-column        the roleplay column that messages and the message box share (stock 58rem;
+                             Chat settings > Chat width still wins when the reader set one)
+   --mari-convo-column       the Conversation column on ultrawide windows (main area 120rem or wider;
+                             stock: Home's width, 82rem); narrower windows always use the full width
+   --mari-message-measure    the longest line of message text, e.g. 68ch (roleplay and conversation)
+   --mari-chat-line-height   message line height (stock 1.5; Accessibility > Line spacing still wins)
+   --mari-dialogue-weight    weight of quoted speech ([data-mari-part="dialogue"]), e.g. 400 or 600
+   --mari-paragraph-gap      space between paragraphs instead of one blank line, e.g. 0.85em
+   --mari-pinned-speaker     `on`: the name line stays at the top of a tall reply while it scrolls;
+                             --mari-pinned-speaker-bg paints behind it (stock: the bubble colour)
+   --mari-phone-avatar       `hidden`: phones drop the avatar column in roleplay so text gets the width
+   --mari-phone-convo-avatar `full`: Conversation chats keep the full avatar column on phones even when
+                             the user's "Profile pictures on phones" setting is Mini
+   --mari-mini-avatar-size   size of the mini picture by the name on phones ([data-mari-part="mini-avatar"],
+                             data-role user|assistant); --mari-mini-avatar-ring is its box-shadow */
+:root[data-mari-message-measure]
+  :is([data-chat-mode="roleplay"], [data-chat-mode="conversation"])
+  .mari-message-content {
+  max-width: var(--mari-message-measure);
+}
+/* The measure shortens free-standing lines (Conversation). Inside a box that keeps its width whatever
+   the text (a roleplay card, the Visual Novel text box) it only left an empty strip on the right, so
+   the text fills the box there (Nov 27). A theme wanting shorter lines narrows --mari-chat-column. */
+:root[data-mari-message-measure]
+  [data-chat-mode="roleplay"]
+  :is(.mari-rp-bubble, .mari-roleplay-vn-dialogue)
+  .mari-message-content {
+  max-width: none;
+}
+/* Editing a message: the editor fills the message's column in every theme. Themes that size cards and
+   bubbles to their text (width: fit-content) squeezed it to a strip about as wide as an empty box. */
+[data-chat-mode="roleplay"] .mari-roleplay-message-row > .mari-roleplay-message-body--editing {
+  flex: 1 1 0% !important;
+  width: 100% !important;
+}
+[data-chat-mode="roleplay"] .mari-roleplay-message-body--editing > .mari-rp-bubble,
+.mari-message-body:has([data-chat-message-editor]) {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+[data-chat-mode="roleplay"] .mari-roleplay-message-body--editing > .mari-rp-bubble {
+  max-width: 100% !important;
+}
+/* Roleplay text takes --mari-chat-line-height inline (ChatMessage); conversation lines keep their own
+   leading class, so they take it here. */
+:root[data-mari-chat-line-height] [data-chat-mode="conversation"] .mari-message-content {
+  line-height: var(--mari-chat-line-height);
+}
+:root[data-mari-dialogue-weight] [data-mari-part="dialogue"],
+:root[data-mari-dialogue-weight]
+  .mari-html-content
+  :is(strong, span):is(.mari-fallback-dialogue, .mari-character-color)[style^="color:"] {
+  font-weight: var(--mari-dialogue-weight);
+}
+/* The theme's dialogue colour shows even when its --mari-chat-* colours switch on the chat-colour
+   paint (which fills all message text with the chat text colour), and so do the colours a theme
+   gives italics and links. A preset's text gradient keeps its own paint. */
+:root[data-mari-dialogue-color][data-chat-widget-apply-colors="true"]
+  :is(.mari-chat-style-surface, .mari-chat-style-conversation)
+  :is([data-mari-part="dialogue"][style]:not(.mari-character-color), .mari-html-content .mari-fallback-dialogue) {
+  -webkit-text-fill-color: currentColor;
+}
+:root[data-custom-theme][data-chat-widget-apply-colors="true"]:not([data-chat-widget-colors~="text"])
+  .mari-message-content
+  :is(em, i, a) {
+  -webkit-text-fill-color: currentColor;
+}
+:root[data-mari-paragraph-gap] [data-mari-part="paragraph-gap"] {
+  display: block;
+  height: var(--mari-paragraph-gap);
+  white-space: normal;
+}
+/* The bubble clips without becoming a scroll box, so the name line can stick inside it. The sticky
+   offset counts from inside the transcript's top padding (the room ChatRoleplaySurface keeps for the
+   chat's button row), so minus that padding parks the line at the very top of the visible chat. */
+:root[data-mari-pinned-speaker] [data-chat-mode="roleplay"] .mari-messages-scroll {
+  /* The padding token doesn't inherit (globals.css), so pass it down under another name. */
+  --mari-pinned-speaker-auto-top: calc(-1 * var(--mari-roleplay-content-padding-top, 16px));
+}
+:root[data-mari-pinned-speaker] [data-chat-mode="roleplay"] .mari-rp-bubble {
+  overflow: clip;
+}
+:root[data-mari-pinned-speaker] [data-chat-mode="roleplay"] .mari-rp-bubble .ov-rpmsg__head {
+  position: sticky;
+  top: var(--mari-pinned-speaker-top, var(--mari-pinned-speaker-auto-top, 0px));
+  z-index: 3;
+  margin-inline: calc(-1 * var(--mari-pinned-speaker-bleed, 1rem));
+  padding-inline: var(--mari-pinned-speaker-bleed, 1rem);
+  background: var(
+    --mari-pinned-speaker-bg,
+    var(--mari-chat-surface-paint, var(--mari-rp-bubble-bg, var(--background)))
+  );
+}
+/* The open editor sits above its reply's own tools (z-index 20); its name line still pins over it, so the
+   text scrolls under the name instead of over it (m3 M1). */
+:root[data-mari-pinned-speaker]
+  [data-chat-mode="roleplay"]
+  :is(
+    .mari-rp-bubble:has([data-chat-message-editor]) .ov-rpmsg__head,
+    .mari-roleplay-message-body:has([data-chat-message-editor]) > [data-mari-part="header"][data-placement="outside"]
+  ) {
+  z-index: 21;
+}
+/* Round 6: where the name sits above the card (phones, small tablets), that line pins instead, for
+   as long as its reply is on screen. */
+:root[data-mari-pinned-speaker]
+  [data-chat-mode="roleplay"]
+  .mari-roleplay-message-body
+  > [data-mari-part="header"][data-placement="outside"] {
+  position: sticky;
+  top: var(--mari-pinned-speaker-top, var(--mari-pinned-speaker-auto-top, 0px));
+  z-index: 3;
+  padding-block: 0.125rem;
+  border-radius: 0.375rem;
+  background: var(--mari-pinned-speaker-bg, var(--mari-chat-surface-paint, var(--background)));
+}
+@media (max-width: 767px) {
+  :root[data-mari-phone-avatar="hidden"]
+    [data-chat-mode="roleplay"]
+    .mari-roleplay-message-row
+    > :is(.mari-message-avatar, .mari-roleplay-avatar-spacer) {
+    display: none;
+  }
+  :root[data-mari-phone-avatar="hidden"] [data-chat-mode="roleplay"] .mari-roleplay-message-body {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+/* VN text box (theming round 5): a fade at the foot while more of the paragraph is below. Parts:
+   [data-mari-part="vn-text"] (the box, [data-more-below] while it scrolls on), "vn-counter" (the
+   "3 / 9" between the buttons) and "vn-nav" (Previous / Next, data-direction). --mari-vn-fade sets
+   the fade's height (0 turns it off). */
+[data-mari-part="vn-text"][data-more-below] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--mari-vn-fade, 1.75rem)), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--mari-vn-fade, 1.75rem)), transparent);
+}
+
+/* The selected chat's picture behind its row in the chats sidebar (round 5): stock 14 %. */
+[data-mari-part="chat-row-art"] {
+  opacity: var(--mari-chat-row-art-opacity, 0.14);
+}

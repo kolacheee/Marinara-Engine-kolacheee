@@ -1,14 +1,12 @@
-// ──────────────────────────────────────────────
 // Registered prompt-override keys: sprite generation
 //
 // Sprite-sheet generation is a 4-way switch in
-// sprites.routes.ts. Each branch is its own
+// services/sprites/sprite-prompts.ts. Each branch is its own
 // override key so users can customise them
 // independently.
-// ──────────────────────────────────────────────
 import type { PromptOverrideKeyDef } from "../types.js";
 
-// ── Multi-cell expression sheet ──
+// Multi-cell expression sheet
 
 export interface SpritesExpressionSheetCtx extends Record<string, string | number | undefined> {
   cols: number;
@@ -56,14 +54,15 @@ export const SPRITES_EXPRESSION_SHEET: PromptOverrideKeyDef<SpritesExpressionShe
       ctx.cellWidth && ctx.cellHeight
         ? `all vertical grid cuts are evenly spaced every ${ctx.cellWidth} pixels and all horizontal grid cuts every ${ctx.cellHeight} pixels,`
         : undefined,
-      `solid white background, thin straight borders or clean gutters separating every cell,`,
+      `solid white background, every cell set apart from its neighbours only by even empty background space, without any drawn line between cells,`,
       `same character in every cell, same outfit, same camera distance, same lighting, consistent art style,`,
-      `expressions left-to-right top-to-bottom, one cell per expression, no duplicates and none missing: ${ctx.expressionList},`,
+      `expressions in reading order, left-to-right then top-to-bottom, one cell per expression: ${ctx.expressionList},`,
+      `every listed expression exactly once,`,
       `${ctx.appearance},`,
       `each cell shows one head-and-shoulders portrait with the requested facial expression, centered with no cropping,`,
-      `do not make one large portrait, do not make a poster, comic page, collage, diagonal layout, or merged composition,`,
+      `no single large portrait, no poster, no comic page, no collage, no diagonal layout, no merged composition,`,
       `all cells same size, perfectly aligned, no overlapping, no merged cells, no blank cells,`,
-      `the final image must stop after row ${ctx.rows}; do not draw bonus rows, bonus expressions, or extra characters,`,
+      `the final image stops after row ${ctx.rows}, no bonus rows, no bonus expressions, no extra characters,`,
       `no text, no labels, no numbers, no captions, no watermark`,
     ]
       .filter((part): part is string => Boolean(part))
@@ -81,7 +80,7 @@ export const SPRITES_EXPRESSION_SHEET: PromptOverrideKeyDef<SpritesExpressionShe
   },
 };
 
-// ── Single portrait (1×1, head & shoulders) ──
+// Single portrait (1×1, head & shoulders)
 //
 // Used both for explicit 1×1 portrait requests and as the GPT-Image
 // fallback path that generates expressions one at a time. Same prompt
@@ -119,7 +118,7 @@ export const SPRITES_SINGLE_PORTRAIT: PromptOverrideKeyDef<SpritesSinglePortrait
   },
 };
 
-// ── Animated portrait expression clip ──
+// Animated portrait expression clip
 
 export interface SpritesAnimatedPortraitCtx extends Record<string, string | number | undefined> {
   appearance: string;
@@ -150,7 +149,7 @@ export const SPRITES_ANIMATED_PORTRAIT: PromptOverrideKeyDef<SpritesAnimatedPort
   defaultBuilder: (ctx) =>
     [
       `Create a ${ctx.durationSeconds}-second ${ctx.aspectRatio} animated portrait clip for a visual novel Expression Engine sprite.`,
-      `Character appearance and constraints: ${ctx.appearance}.`,
+      `Character appearance and constraints: ${ctx.appearance.replace(/[.\s]+$/, "")}.`,
       `Expression to animate: ${ctx.expression}.`,
       `Start on the neutral reference face, transition into ${ctx.expression}, hold the expression briefly, then return to the exact same neutral reference face by the final frame so the GIF loops cleanly.`,
       `The first frame and final frame must match: same pose, expression, gaze, crop, hair, outfit, lighting, and background, with no visible jump when looped.`,
@@ -169,7 +168,7 @@ export const SPRITES_ANIMATED_PORTRAIT: PromptOverrideKeyDef<SpritesAnimatedPort
   },
 };
 
-// ── Single full-body sprite (1×1) ──
+// Single full-body sprite (1×1)
 
 export interface SpritesSingleFullBodyCtx extends Record<string, string | number | undefined> {
   appearance: string;
@@ -205,7 +204,7 @@ export const SPRITES_SINGLE_FULL_BODY: PromptOverrideKeyDef<SpritesSingleFullBod
   },
 };
 
-// ── Multi-cell full-body pose sheet ──
+// Multi-cell full-body pose sheet
 
 export interface SpritesFullBodySheetCtx extends Record<string, string | number | undefined> {
   cols: number;
@@ -252,16 +251,17 @@ export const SPRITES_FULL_BODY_SHEET: PromptOverrideKeyDef<SpritesFullBodySheetC
       `strict ${ctx.cols} columns by ${ctx.rows} rows grid, no extra rows, no extra columns, no extra panels,`,
       `${ctx.cellCount} equally sized tall rectangular cells arranged in one perfectly uniform grid,`,
       `all vertical grid cuts are evenly spaced every ${ctx.cellWidth} pixels and all horizontal grid cuts every ${ctx.cellHeight} pixels,`,
-      `solid white background, thin straight borders or clean gutters separating every cell,`,
+      `solid white background, every cell set apart from its neighbours only by even empty background space, without any drawn line between cells,`,
       `same character in every cell, same outfit, same proportions, same scale, consistent art style,`,
-      `first ${ctx.poseCount} cells left-to-right top-to-bottom must match these poses, one cell per pose, no duplicates and none missing: ${ctx.poseList},`,
+      `first ${ctx.poseCount} cells in reading order, left-to-right then top-to-bottom, one cell per pose: ${ctx.poseList},`,
+      `every listed pose exactly once,`,
       fillerCount > 0
         ? `fill the remaining ${fillerCount} cells with neutral idle full-body filler sprites; filler cells are ignored after slicing,`
         : undefined,
       `${ctx.appearance},`,
       `each cell shows one complete full-body character from head to toe, centered upright, feet visible, no cropping,`,
       `the character must use no more than 78% of the cell height; leave at least 10% empty padding above the head and 12% empty padding below the feet inside every cell,`,
-      `feet and shoes must be clearly above the bottom border or gutter, especially in the final row, never touching or cut by the cell edge,`,
+      `feet and shoes must be clearly above the bottom edge of the cell, especially in the final row, never touching or cut by the cell edge,`,
       `keep every sprite fully inside its own cell; no hair, feet, clothing, weapons, shadows, or effects may cross into another cell,`,
       `leave enough whitespace around each full-body pose so feet, hair, weapons, and hands are fully visible inside that cell,`,
       `do not make one single large full-body image, do not make a poster, comic page, collage, diagonal layout, or merged composition,`,
@@ -284,4 +284,26 @@ export const SPRITES_FULL_BODY_SHEET: PromptOverrideKeyDef<SpritesFullBodySheetC
     cellWidth: 512,
     cellHeight: 768,
   },
+};
+
+// Full-body framing, added after every full-body sprite prompt
+
+/**
+ * The framing rule added after a full-body sprite prompt is compiled, so the tag compiler can't drop it. It follows the
+ * Single Full Body and Full Body Sheet templates, so it is its own key: blank appends nothing. The framing negative tags
+ * are not part of it and always stay.
+ */
+export const SPRITES_FULL_BODY_FRAMING: PromptOverrideKeyDef<Record<string, never>> = {
+  key: "sprites.fullBodyFraming",
+  label: "Full-Body Sprite Framing",
+  description:
+    "Sprites → Full-body → Generate Sprites: the framing rule added after every full-body sprite prompt, single pictures and sheets. Save it blank to add nothing; the full-body negative tags stay.",
+  allowEmpty: true,
+  variables: [],
+  defaultBuilder: () =>
+    [
+      `MANDATORY FULL-BODY COMPOSITION: use tall, pulled-back long shots. In every requested image or sheet cell, show the complete character continuously from the top of the hair through both shoes and the soles of both feet. Keep every silhouette inside its frame with generous empty matte above the head, beside the body, and below the feet. Each character may occupy at most 76% of its image or cell height. A waist-up, knees-up, bust, portrait, close-up, cropped-leg, or missing-feet result is invalid.`,
+      `Portrait reference images define identity and facial expression only. Never copy their camera distance, crop, canvas proportions, or missing lower body.`,
+    ].join("\n\n"),
+  exampleContext: {},
 };

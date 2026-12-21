@@ -44,6 +44,8 @@ import {
   rulesetFoundStored,
   type GameInventoryBearerStatus,
   type GameInventoryWear,
+  marinaraItemIdByName,
+  type MarinaraItemPlace,
   type RulesetDefinition,
   type RulesetItemBook,
   type RulesetItemBookEntry,
@@ -52,7 +54,7 @@ import {
   type RulesetStartingGearSelection,
 } from "@marinara-engine/shared";
 import { cn } from "../../lib/utils";
-import { isModalOverlayOpen } from "../../lib/modal-overlay-registry";
+import { isModalOverlayOpen } from "../../lib/layer-stack";
 import { GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
 import { defaultInventorySplitSize, parseInventoryAmount, parseInventoryCount } from "../../lib/game-inventory-amount";
 import { useTranslation as useUiTranslation } from "react-i18next";
@@ -61,6 +63,9 @@ import { useRulesetDefinitionText } from "../../hooks/use-ruleset-text";
 import type { RulesetText } from "../../lib/ruleset-text";
 import { StartingGearPicker, type StartingGearTaken } from "./StartingGearPicker";
 import { ArtIcon } from "./ArtIcon";
+import { MarinaraItemFacts } from "./MarinaraItemFacts";
+import { showConfirmDialog } from "../../lib/app-dialogs";
+import { Select } from "../ui/Select";
 
 /** One stack. Two stacks may hold the same item, so a stack is told apart by its id, never its name. */
 export interface InventoryItem {
@@ -110,6 +115,9 @@ interface GameInventoryProps {
   bags?: InventoryBag[];
   open: boolean;
   onClose: () => void;
+  /** Shown inside the game pane's Inventory tab instead of as a window over the scene (the new layout:
+   *  editors live in panes, not pop-ups). No backdrop, no close button, and Escape is left alone. */
+  embedded?: boolean;
   /** Called when the user adds an item by name, into the open tab's bag (the player's from the shared
    *  view): onto that bag's stack of the item when it has one. Resolves to the stack it went onto. */
   onAddItem?: (name: string, holder?: string, among?: readonly string[]) => Promise<string | null> | string | null;
@@ -118,6 +126,8 @@ interface GameInventoryProps {
    *  a ruleset that takes only its own items (`freeform: "refuse"`) offers only the picker. */
   itemBook?: RulesetItemBook;
   rulesetDefinition?: RulesetDefinition;
+  /** A Classic game's item place: a Classic item shows what it does when picked. */
+  marinaraPlace?: MarinaraItemPlace;
   /** Called with the items picked from the ruleset, one of each, into the open tab's bag. Resolves to
    *  the stack the last one went onto. */
   onAddRulesetItems?: (
@@ -178,7 +188,7 @@ const ITEMS_PER_PAGE = 20;
 
 /** Fields that keep Escape for themselves: in the window's own, it resets a name or drops a split or give. */
 const KEEPS_ESCAPE_SELECTOR =
-  "textarea, select, [contenteditable='true'], input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'], [type='submit'], [type='reset'], [type='color'], [type='file'])";
+  "textarea, select, [role='combobox'], [data-chat-floating-panel], [contenteditable='true'], input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'], [type='submit'], [type='reset'], [type='color'], [type='file'])";
 
 /** A drop's change is fire-and-forget: whoever handles it says what went wrong, and a rejection it
  *  did not catch is not left unhandled here. */
@@ -200,9 +210,11 @@ export function GameInventory({
   bags = [],
   open,
   onClose,
+  embedded = false,
   onAddItem,
   itemBook,
   rulesetDefinition,
+  marinaraPlace,
   onAddRulesetItems,
   placeAmong,
   onWearItem,
@@ -325,7 +337,7 @@ export function GameInventory({
     onCloseRef.current = onClose;
   }, [onClose]);
   useEffect(() => {
-    if (!open) return;
+    if (!open || embedded) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.isComposing || event.defaultPrevented || isModalOverlayOpen()) return;
       if (event.target instanceof Element && event.target.closest(KEEPS_ESCAPE_SELECTOR)) return;
@@ -334,7 +346,7 @@ export function GameInventory({
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [open]);
+  }, [open, embedded]);
 
   useEffect(() => {
     if (!selectedItem) return;
@@ -544,12 +556,12 @@ export function GameInventory({
         if (
           next === 0 &&
           item.quantity > 1 &&
-          !window.confirm(
-            localizeUi("ui.game.gameinventory.removeAllValue1Confirm", {
+          !(await showConfirmDialog({
+            message: localizeUi("ui.game.gameinventory.removeAllValue1Confirm", {
               count: item.quantity,
               value1: gameInventoryStackLabel(item),
             }),
-          )
+          }))
         ) {
           setAmountDraft(String(item.quantity));
           return;
@@ -641,20 +653,30 @@ export function GameInventory({
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={localizeUi("ui.game.gamecharactersheet.inventory")}
-      className="fixed inset-y-0 z-[80] flex items-center justify-center bg-black/70 p-3 pb-[max(var(--mari-safe-area-inset-bottom,env(safe-area-inset-bottom)),0.75rem)] pt-[max(env(safe-area-inset-top),0.75rem)] backdrop-blur-sm sm:p-4"
-      style={{
-        left: "var(--mari-chat-ui-inset-left, 0px)",
-        right: "var(--mari-chat-ui-inset-right, 0px)",
-      }}
+      role={embedded ? undefined : "dialog"}
+      aria-modal={embedded ? undefined : "true"}
+      aria-label={embedded ? undefined : localizeUi("ui.game.gamecharactersheet.inventory")}
+      className={
+        embedded
+          ? "flex min-h-0 flex-1 flex-col"
+          : "fixed inset-y-0 z-[80] flex items-center justify-center bg-black/70 p-3 pb-[max(var(--mari-safe-area-inset-bottom,env(safe-area-inset-bottom)),0.75rem)] pt-[max(env(safe-area-inset-top),0.75rem)] backdrop-blur-sm sm:p-4"
+      }
+      style={
+        embedded
+          ? undefined
+          : {
+              left: "var(--mari-chat-ui-inset-left, 0px)",
+              right: "var(--mari-chat-ui-inset-right, 0px)",
+            }
+      }
     >
       <div
         data-game-section="inventory"
         className={cn(
           GAME_SECTION_CLASS,
-          "relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-lg border border-white/10 bg-black shadow-[0_0_40px_rgba(0,0,0,0.8)] supports-[height:100dvh]:max-h-[85dvh]",
+          embedded
+            ? "relative flex min-h-0 flex-1 flex-col overflow-y-auto"
+            : "relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-lg border border-white/10 bg-black shadow-[0_0_40px_rgba(0,0,0,0.8)] supports-[height:100dvh]:max-h-[85dvh]",
         )}
       >
         {/* Header */}
@@ -663,10 +685,15 @@ export function GameInventory({
           className="flex items-center justify-between border-b border-white/8 bg-white/[0.02] px-4 py-3"
         >
           <div className="flex items-center gap-2">
-            <Package size={15} className="text-amber-400/80" />
-            <h2 className="text-sm font-semibold tracking-wide text-white/90">
-              {localizeUi("ui.game.gamecharactersheet.inventory")}
-            </h2>
+            {/* In the pane its tab already says Inventory. */}
+            {embedded ? null : (
+              <>
+                <Package size={15} className="text-amber-400/80" />
+                <h2 className="text-sm font-semibold tracking-wide text-white/90">
+                  {localizeUi("ui.game.gamecharactersheet.inventory")}
+                </h2>
+              </>
+            )}
             <span className="rounded bg-white/8 px-1.5 py-0.5 text-[0.6rem] tabular-nums text-white/80">
               {visibleItems.length}{" "}
               {visibleItems.length === 1
@@ -674,14 +701,16 @@ export function GameInventory({
                 : localizeUi("ui.panels.importsettings.items")}
             </span>
           </div>
-          <button
-            onClick={onClose}
-            aria-label={localizeUi("ui.game.gameinventory.closeInventory")}
-            title={localizeUi("ui.game.gameinventory.closeInventory")}
-            className="rounded p-1 text-white/40 transition-colors hover:bg-white/10 hover:text-white/70"
-          >
-            <X size={14} />
-          </button>
+          {embedded ? null : (
+            <button
+              onClick={onClose}
+              aria-label={localizeUi("ui.game.gameinventory.closeInventory")}
+              title={localizeUi("ui.game.gameinventory.closeInventory")}
+              className="rounded p-1 text-white/40 transition-colors hover:bg-white/10 hover:text-white/70"
+            >
+              <X size={14} />
+            </button>
+          )}
         </div>
 
         <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
@@ -858,6 +887,12 @@ export function GameInventory({
                 )}
               </div>
             )}
+            {!selectedRulesetItem && selectedInventoryItem && marinaraPlace && (
+              <MarinaraItemFacts
+                itemId={marinaraItemIdByName(selectedInventoryItem.name, marinaraPlace)}
+                className="mb-2.5 text-white/70"
+              />
+            )}
             {selectedRulesetItem && (
               <RulesetItemDetails
                 details={selectedRulesetItem}
@@ -954,30 +989,34 @@ export function GameInventory({
                 <label htmlFor="game-inventory-give-to" className="text-[0.65rem] leading-tight text-white/55">
                   {localizeUi("ui.game.gameinventory.giveTo")}
                 </label>
-                <select
-                  id="game-inventory-give-to"
-                  value={giveDraft.to}
-                  onChange={(e) => setGiveDraft((draft) => (draft ? { ...draft, to: e.target.value } : draft))}
+                {/* Escape and Enter come from the closed field only: an open picker keeps them (on a phone its sheet leaves focus on the field). */}
+                <span
+                  className="flex min-w-0 flex-1"
                   onKeyDown={(e) => {
+                    const field = e.target as HTMLElement;
+                    if (field.getAttribute("role") !== "combobox" || field.getAttribute("aria-expanded") === "true")
+                      return;
                     if (e.key === "Escape") setGiveDraft(null);
                     if (e.key === "Enter") {
                       e.preventDefault();
                       void commitGive(selectedInventoryItem);
                     }
                   }}
-                  disabled={givePending}
-                  className="min-w-0 flex-1 rounded border border-white/10 bg-black/40 px-2 py-1.5 text-[0.7rem] text-white/85 outline-none transition-colors focus:border-amber-400/40"
                 >
-                  {bags
-                    .filter(
-                      (bag) => gameInventoryBagKey(bag.holder) !== gameInventoryBagKey(selectedInventoryItem.holder),
-                    )
-                    .map((bag) => (
-                      <option key={gameInventoryBagKey(bag.holder) || "player"} value={gameInventoryBagKey(bag.holder)}>
-                        {bag.name}
-                      </option>
-                    ))}
-                </select>
+                  <Select
+                    id="game-inventory-give-to"
+                    label={localizeUi("ui.game.gameinventory.giveTo")}
+                    value={giveDraft.to}
+                    onChange={(next) => setGiveDraft((draft) => (draft ? { ...draft, to: next } : draft))}
+                    disabled={givePending}
+                    className="min-w-0 flex-1 rounded border border-white/10 bg-black/40 px-2 py-1.5 text-[0.7rem] text-white/85 outline-none transition-colors focus:border-amber-400/40"
+                    options={bags
+                      .filter(
+                        (bag) => gameInventoryBagKey(bag.holder) !== gameInventoryBagKey(selectedInventoryItem.holder),
+                      )
+                      .map((bag) => ({ value: gameInventoryBagKey(bag.holder), label: bag.name }))}
+                  />
+                </span>
                 {selectedInventoryItem.quantity > 1 && (
                   <input
                     type="number"

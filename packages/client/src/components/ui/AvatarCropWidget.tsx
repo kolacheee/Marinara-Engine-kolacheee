@@ -1,6 +1,4 @@
-// ──────────────────────────────────────────────
 // AvatarCropWidget — square crop selector for circle avatars
-// ──────────────────────────────────────────────
 // The user drags a square selection over the source image to pick exactly which
 // region becomes the avatar. The crop is stored as a region of the SOURCE image
 // (normalized to source dimensions), so the original avatar file is never
@@ -11,20 +9,15 @@
 // position:relative` container, sized so the crop rectangle maps onto the
 // container's full area. Square-in-source-pixels crops survive any source aspect
 // ratio without distortion.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Crop, X } from "lucide-react";
+import { Crop, X, ZoomIn, ZoomOut } from "lucide-react";
 import type { AvatarCrop, SourceRectAvatarCrop } from "@marinara-engine/shared";
-import { getAvatarCropStyle, isLegacyAvatarCrop } from "../../lib/utils";
+import { cn, getAvatarCropStyle, isLegacyAvatarCrop } from "../../lib/utils";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { useDialogFocusScope } from "../../hooks/use-dialog-focus-scope";
+import { defaultCropPx, keyboardCropStep, MIN_CROP_SIZE_PX, type CropPx } from "../../lib/avatar-default-crop";
 import { useBackDismiss } from "../../hooks/use-back-dismiss";
-
-interface CropPx {
-  x: number;
-  y: number;
-  size: number;
-}
 
 type DragHandle = "pan" | "tl" | "tr" | "bl" | "br";
 
@@ -40,9 +33,12 @@ export interface AvatarCropWidgetProps {
   onChange: (next: SourceRectAvatarCrop) => void;
   onRemove?: () => void;
   removing?: boolean;
+  /** Wording: "avatar" (characters, personas) or "image" (a lorebook picture). */
+  kind?: "avatar" | "image";
 }
 
-const MIN_CROP_PX = 24;
+const MIN_CROP_PX = MIN_CROP_SIZE_PX;
+
 /** Drawn size of a corner handle. */
 const HANDLE_VISUAL_PX = 16;
 /** Touch target around it — the usual 44px mobile minimum. */
@@ -54,12 +50,21 @@ const STAGE_GUTTER_PX = 12;
 const MAX_DISPLAY_W = 360 - 2 * STAGE_GUTTER_PX;
 const MAX_DISPLAY_H = 360 - 2 * STAGE_GUTTER_PX;
 
-export function AvatarCropWidget({ src, alt, crop, onChange, onRemove, removing = false }: AvatarCropWidgetProps) {
+export function AvatarCropWidget({
+  src,
+  alt,
+  crop,
+  onChange,
+  onRemove,
+  removing = false,
+  kind = "avatar",
+}: AvatarCropWidgetProps) {
   const { t: localizeUi } = useUiTranslation();
   const imgRef = useRef<HTMLImageElement>(null);
   const [imgRect, setImgRect] = useState<{ w: number; h: number } | null>(null);
   const [cropPx, setCropPx] = useState<CropPx | null>(null);
   const [showFullView, setShowFullView] = useState(false);
+  const keysHintId = useId();
 
   const dragRef = useRef<{
     handle: DragHandle;
@@ -106,11 +111,10 @@ export function AvatarCropWidget({ src, alt, crop, onChange, onRemove, removing 
       });
       return;
     }
-    // Legacy crop OR null → default to centered max-square. Legacy data still
-    // renders correctly via getAvatarCropStyle's transform path; the cropper
-    // overlay just shows a fresh selection the user can adjust.
-    const size = Math.min(w, h);
-    setCropPx({ x: (w - size) / 2, y: (h - size) / 2, size });
+    // Legacy crop OR null → the default square (centred, near the top of a tall picture). Legacy data still
+    // renders correctly via getAvatarCropStyle's transform path; the cropper overlay just shows a fresh selection
+    // the user can adjust.
+    setCropPx(defaultCropPx(w, h));
   }, [crop, imgRect]);
 
   const emitFromPx = (px: CropPx, w: number, h: number) => {
@@ -150,8 +154,7 @@ export function AvatarCropWidget({ src, alt, crop, onChange, onRemove, removing 
         size: crop.srcWidth * w,
       };
     } else {
-      const size = Math.min(w, h);
-      initial = { x: (w - size) / 2, y: (h - size) / 2, size };
+      initial = defaultCropPx(w, h);
     }
     setCropPx(initial);
     // Intentionally DO NOT emit on init: opening the editor on an existing
@@ -208,8 +211,19 @@ export function AvatarCropWidget({ src, alt, crop, onChange, onRemove, removing 
 
   const reset = () => {
     if (!imgRect) return;
-    const size = Math.min(imgRect.w, imgRect.h);
-    const next: CropPx = { x: (imgRect.w - size) / 2, y: (imgRect.h - size) / 2, size };
+    const next = defaultCropPx(imgRect.w, imgRect.h);
+    setCropPx(next);
+    emitFromPx(next, imgRect.w, imgRect.h);
+  };
+
+  // The keyboard's way to crop (QC panel 5, p7-11): with the square focused, arrows move it and Shift+arrows
+  // resize it (Right / Down larger, Left / Up smaller, from its top-left corner).
+  const onCropKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!cropPx || !imgRect) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const next = keyboardCropStep(cropPx, imgRect.w, imgRect.h, event.key, event.shiftKey);
+    if (!next) return;
+    event.preventDefault();
     setCropPx(next);
     emitFromPx(next, imgRect.w, imgRect.h);
   };
@@ -228,11 +242,12 @@ export function AvatarCropWidget({ src, alt, crop, onChange, onRemove, removing 
 
   return (
     <div className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="mari-avatar-crop__head flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
-          <Crop size="0.75rem" /> {localizeUi("ui.ui.avatarcropwidget.avatarCrop")}
+          <Crop size="0.75rem" />{" "}
+          {localizeUi(kind === "image" ? "ui.ui.avatarcropwidget.imageCrop" : "ui.ui.avatarcropwidget.avatarCrop")}
         </span>
-        <div className="flex items-center gap-1.5">
+        <div className="mari-avatar-crop__actions flex items-center gap-1.5">
           <button
             type="button"
             onClick={(event) => {
@@ -258,7 +273,9 @@ export function AvatarCropWidget({ src, alt, crop, onChange, onRemove, removing 
               onClick={onRemove}
               disabled={removing}
               className="mari-editor-action mari-editor-action--compact mari-editor-action--accent inline-flex whitespace-nowrap gap-1 rounded-lg px-2 py-1 text-[0.625rem]"
-              title={localizeUi("ui.ui.avatarcropwidget.removeAvatar")}
+              title={localizeUi(
+                kind === "image" ? "ui.ui.avatarcropwidget.removeImage" : "ui.ui.avatarcropwidget.removeAvatar",
+              )}
             >
               {removing
                 ? localizeUi("ui.ui.avatarcropwidget.removing")
@@ -268,7 +285,12 @@ export function AvatarCropWidget({ src, alt, crop, onChange, onRemove, removing 
         </div>
       </div>
       <p className="text-[0.625rem] text-[var(--muted-foreground)]">
-        {localizeUi("ui.ui.avatarcropwidget.dragTheSquareToPanTheCornersToResize")}
+        {localizeUi(
+          kind === "image"
+            ? "ui.ui.avatarcropwidget.dragTheSquareToPanTheCornersToResizeImage"
+            : "ui.ui.avatarcropwidget.dragTheSquareToPanTheCornersToResize",
+        )}{" "}
+        <span id={keysHintId}>{localizeUi("ui.ui.avatarcropwidget.keysHint")}</span>
       </p>
 
       <div className="flex gap-4 max-md:flex-col max-md:items-center">
@@ -319,7 +341,12 @@ export function AvatarCropWidget({ src, alt, crop, onChange, onRemove, removing 
             {cropPx && imgRect && (
               <div
                 data-avatar-crop-frame=""
-                className="absolute touch-none"
+                role="group"
+                tabIndex={0}
+                aria-label={localizeUi("ui.ui.avatarcropwidget.cropArea")}
+                aria-describedby={keysHintId}
+                onKeyDown={onCropKeyDown}
+                className="absolute touch-none focus-visible:outline-offset-2 focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                 style={{
                   left: cropPx.x,
                   top: cropPx.y,
@@ -378,11 +405,84 @@ export function AvatarCropWidget({ src, alt, crop, onChange, onRemove, removing 
   );
 }
 
+const FULL_VIEW_MAX_SCALE = 6;
+// A tap or click moves less than this (px) between down and up; anything longer is a pan.
+const FULL_VIEW_TAP_SLOP = 6;
+
+type FullViewTransform = { scale: number; x: number; y: number };
+
+/**
+ * The picture opened large, fitted to the screen. It zooms toward the pointer with a click or tap (again to fit),
+ * the wheel, a pinch, or the + and - buttons, and pans by dragging while zoomed. The backdrop, the close button,
+ * Escape and the system back gesture close it.
+ */
 export function FullImageView({ src, alt, onClose }: { src: string; alt: string; onClose: () => void }) {
   const { t: localizeUi } = useUiTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
+  const [view, setView] = useState<FullViewTransform>({ scale: 1, x: 0, y: 0 });
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const gestureRef = useRef<{
+    start: FullViewTransform;
+    startX: number;
+    startY: number;
+    startDistance: number;
+    moved: boolean;
+  } | null>(null);
   useDialogFocusScope(true, containerRef);
   useBackDismiss(true, onClose);
+
+  /** Keeps the zoomed picture covering its side of the screen: no panning past an edge, centred when it fits. */
+  const clampView = (next: FullViewTransform): FullViewTransform => {
+    const image = imageRef.current;
+    const scale = clamp(next.scale, 1, FULL_VIEW_MAX_SCALE);
+    if (!image || scale === 1) return { scale, x: 0, y: 0 };
+    const maxX = Math.max(0, (image.offsetWidth * scale - window.innerWidth) / 2);
+    const maxY = Math.max(0, (image.offsetHeight * scale - window.innerHeight) / 2);
+    return { scale, x: clamp(next.x, -maxX, maxX), y: clamp(next.y, -maxY, maxY) };
+  };
+
+  /** Zooms to `scale` keeping the screen point (clientX, clientY) over the same spot of the picture. */
+  const zoomAt = (from: FullViewTransform, scale: number, clientX: number, clientY: number) => {
+    const image = imageRef.current;
+    if (!image) return from;
+    const nextScale = clamp(scale, 1, FULL_VIEW_MAX_SCALE);
+    // The untransformed picture is centred in the screen; transforms run from its centre.
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+    const localX = (clientX - centerX - from.x) / from.scale;
+    const localY = (clientY - centerY - from.y) / from.scale;
+    return clampView({
+      scale: nextScale,
+      x: clientX - centerX - nextScale * localX,
+      y: clientY - centerY - nextScale * localY,
+    });
+  };
+
+  /** One click or tap: in to the picture's own pixels (at least 2x), or back to fit. */
+  const toggleZoom = (clientX: number, clientY: number) => {
+    const current = viewRef.current;
+    if (current.scale > 1) {
+      setView({ scale: 1, x: 0, y: 0 });
+      return;
+    }
+    const image = imageRef.current;
+    const natural = image && image.offsetWidth > 0 ? image.naturalWidth / image.offsetWidth : 2;
+    setView(zoomAt(current, clamp(Math.max(2, natural), 2, 4), clientX, clientY));
+  };
+
+  const zoomBy = (factor: number) => {
+    setView((current) => zoomAt(current, current.scale * factor, window.innerWidth / 2, window.innerHeight / 2));
+  };
+
+  const pointerDistance = () => {
+    const [a, b] = [...pointersRef.current.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  };
+
+  const zoomed = view.scale > 1;
 
   return createPortal(
     <div
@@ -391,23 +491,139 @@ export function FullImageView({ src, alt, onClose }: { src: string; alt: string;
       aria-modal="true"
       aria-label={localizeUi("ui.chat.chatimagelightbox.imagePreview")}
       tabIndex={-1}
-      className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/80"
+      className="fixed inset-0 z-[10000] flex items-center justify-center overflow-hidden bg-black/80"
       onClick={onClose}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           event.stopPropagation();
           onClose();
+        } else if (event.key === "+" || event.key === "=") {
+          zoomBy(1.5);
+        } else if (event.key === "-") {
+          zoomBy(1 / 1.5);
+        } else if (event.key === "0") {
+          setView({ scale: 1, x: 0, y: 0 });
         }
       }}
+      onWheel={(event) => {
+        if (event.deltaY === 0) return;
+        const factor = Math.exp(-event.deltaY * (event.deltaMode === 1 ? 0.05 : 0.002));
+        setView((current) => zoomAt(current, current.scale * factor, event.clientX, event.clientY));
+      }}
     >
-      <img src={src} alt={alt} className="max-h-[85vh] max-w-[90vw] rounded-lg object-contain shadow-2xl" />
-      <button
-        type="button"
-        aria-label={localizeUi("ui.chat.chatimagelightbox.closeImage")}
-        className="absolute right-[max(0.75rem,var(--mari-safe-area-inset-right))] top-3 rounded-lg bg-black/60 p-2 text-white transition-colors hover:bg-black/80"
-      >
-        <X size="1rem" />
-      </button>
+      <img
+        ref={imageRef}
+        src={src}
+        alt={alt}
+        draggable={false}
+        className={cn(
+          "max-h-[85vh] max-w-[90vw] select-none rounded-lg object-contain shadow-2xl",
+          zoomed ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in",
+          !gestureRef.current && "transition-transform duration-150 ease-out motion-reduce:transition-none",
+        )}
+        style={{
+          transform: `translate3d(${view.x}px, ${view.y}px, 0) scale(${view.scale})`,
+          // The picture takes every touch gesture (pinch, pan, tap), so the page never scrolls or zooms behind it.
+          touchAction: "none",
+        }}
+        onClick={(event) => event.stopPropagation()}
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture?.(event.pointerId);
+          pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+          gestureRef.current = {
+            start: viewRef.current,
+            startX: event.clientX,
+            startY: event.clientY,
+            startDistance: pointerDistance(),
+            moved: pointersRef.current.size > 1 || (gestureRef.current?.moved ?? false),
+          };
+        }}
+        onPointerMove={(event) => {
+          const gesture = gestureRef.current;
+          if (!gesture || !pointersRef.current.has(event.pointerId)) return;
+          pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+          if (pointersRef.current.size >= 2) {
+            const distance = pointerDistance();
+            if (gesture.startDistance <= 0) return;
+            const [a, b] = [...pointersRef.current.values()];
+            gesture.moved = true;
+            setView(
+              zoomAt(
+                gesture.start,
+                (gesture.start.scale * distance) / gesture.startDistance,
+                (a!.x + b!.x) / 2,
+                (a!.y + b!.y) / 2,
+              ),
+            );
+            return;
+          }
+          const dx = event.clientX - gesture.startX;
+          const dy = event.clientY - gesture.startY;
+          if (!gesture.moved && Math.hypot(dx, dy) < FULL_VIEW_TAP_SLOP) return;
+          gesture.moved = true;
+          if (gesture.start.scale > 1) {
+            setView(clampView({ ...gesture.start, x: gesture.start.x + dx, y: gesture.start.y + dy }));
+          }
+        }}
+        onPointerUp={(event) => {
+          const gesture = gestureRef.current;
+          pointersRef.current.delete(event.pointerId);
+          if (pointersRef.current.size > 0) {
+            // A pinch lifted one finger: the other carries on as a pan from here.
+            const [rest] = [...pointersRef.current.values()];
+            gestureRef.current = {
+              start: viewRef.current,
+              startX: rest!.x,
+              startY: rest!.y,
+              startDistance: 0,
+              moved: true,
+            };
+            return;
+          }
+          gestureRef.current = null;
+          if (gesture && !gesture.moved) toggleZoom(event.clientX, event.clientY);
+        }}
+        onPointerCancel={(event) => {
+          pointersRef.current.delete(event.pointerId);
+          if (pointersRef.current.size === 0) gestureRef.current = null;
+        }}
+      />
+      <div className="absolute right-[max(0.75rem,var(--mari-safe-area-inset-right))] top-3 flex items-center gap-1.5">
+        <button
+          type="button"
+          aria-label={localizeUi("ui.game.mapzoomcontrols.zoomOut")}
+          title={localizeUi("ui.game.mapzoomcontrols.zoomOut")}
+          disabled={!zoomed}
+          className="rounded-lg bg-black/60 p-2 text-white transition-colors disabled:opacity-40 max-sm:p-3 [@media(hover:hover)]:hover:bg-black/80"
+          onClick={(event) => {
+            event.stopPropagation();
+            zoomBy(1 / 1.5);
+          }}
+        >
+          <ZoomOut size="1rem" />
+        </button>
+        <button
+          type="button"
+          aria-label={localizeUi("ui.game.mapzoomcontrols.zoomIn")}
+          title={localizeUi("ui.game.mapzoomcontrols.zoomIn")}
+          disabled={view.scale >= FULL_VIEW_MAX_SCALE}
+          className="rounded-lg bg-black/60 p-2 text-white transition-colors disabled:opacity-40 max-sm:p-3 [@media(hover:hover)]:hover:bg-black/80"
+          onClick={(event) => {
+            event.stopPropagation();
+            zoomBy(1.5);
+          }}
+        >
+          <ZoomIn size="1rem" />
+        </button>
+        <button
+          type="button"
+          aria-label={localizeUi("ui.chat.chatimagelightbox.closeImage")}
+          title={localizeUi("ui.chat.chatimagelightbox.closeImage")}
+          className="rounded-lg bg-black/60 p-2 text-white transition-colors max-sm:p-3 [@media(hover:hover)]:hover:bg-black/80"
+        >
+          <X size="1rem" />
+        </button>
+      </div>
     </div>,
     document.body,
   );
@@ -526,3 +742,4 @@ function resizeCorner(
   const size = clamp(Math.min(anchor.x - px, py - anchor.y), MIN_CROP_PX, Math.min(anchor.x, H - anchor.y));
   return { x: anchor.x - size, y: anchor.y, size };
 }
+

@@ -1,9 +1,9 @@
-// Slice 74 / 87: what Professor Mari changed, as a card under her answer. Built only from the record on her
+// What Professor Mari changed, as a card under her answer. Built only from the record on her
 // message (`mariWorkspaceActionResults`), so it reads the same live, after Undo and after a reload: face and
 // name, what changed in words, the changed fields (folded: one key field; opened: every field), her reason,
 // and Undo while the undo copy lasts. No Keep: an applied change is already saved, and Undo is the way back.
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { AlertTriangle, Check, ChevronDown, ExternalLink, Undo2 } from "lucide-react";
 import {
@@ -16,9 +16,10 @@ import {
   type MariWorkspacePendingApproval,
 } from "@marinara-engine/shared";
 
-import { diffWordRuns } from "../../lib/word-diff";
+import { diffWordRuns, type DiffSegment } from "../../lib/word-diff";
 import { fieldLabel } from "../../lib/mari-edit-diff";
 import { cn } from "../../lib/utils";
+import { useUIStore } from "../../stores/ui.store";
 
 type Localize = (key: string, options?: Record<string, unknown>) => string;
 
@@ -36,6 +37,38 @@ export interface MariReceiptControls {
   renderRaw?: (approval: MariWorkspacePendingApproval) => ReactNode;
   /** Try again on a change that did not save: sends "try again" in her chat. */
   onRetry?: () => void;
+  /** A failed change a later message saved after all (a retry, maybe with another model): no Try again. */
+  isSuperseded?: (result: MariWorkspaceActionResult) => boolean;
+}
+
+/**
+ * The failed records a later message saved after all: same kind of record and the same id (or, for a new one,
+ * the same name). Their card then says so and drops Try again (panel 7 p10-08). `turns` is in chat order.
+ */
+/** A failed record's identity across re-reads of its message (each read makes new objects). */
+export function mariFailureKey(result: MariWorkspaceActionResult): string {
+  return [result.resource.kind, result.resource.id, result.resource.label ?? "", result.error ?? ""].join("\u0000");
+}
+
+export function supersededMariFailures(
+  turns: ReadonlyArray<readonly MariWorkspaceActionResult[]>,
+): ReadonlySet<string> {
+  const name = (result: MariWorkspaceActionResult) => result.resource.label?.trim().toLocaleLowerCase() ?? "";
+  const same = (failed: MariWorkspaceActionResult, saved: MariWorkspaceActionResult) =>
+    failed.resource.kind === saved.resource.kind &&
+    ((failed.resource.id !== "new" && failed.resource.id === saved.resource.id) ||
+      (name(failed) !== "" && name(failed) === name(saved)));
+  const superseded = new Set<string>();
+  turns.forEach((results, index) => {
+    for (const failed of results) {
+      if (failed.status !== "failed") continue;
+      const later = turns.slice(index + 1).some((turn) =>
+        turn.some((saved) => saved.status !== "failed" && saved.outcome !== "undone" && same(failed, saved)),
+      );
+      if (later) superseded.add(mariFailureKey(failed));
+    }
+  });
+  return superseded;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -63,9 +96,16 @@ function keptShare(before: string, after: string) {
 const OLD_NOISE = /^(?:id|.+Id|.+_id|(?:created|updated)(?:At|_at)|embedding)$/u;
 const oldFields = (result: MariWorkspaceActionResult) => result.changedFields.filter((field) => !OLD_NOISE.test(field));
 
-/** A lorebook's list of entries (its items), not a tag or greeting list. */
+/**
+ * A lorebook's list of entries (its items), not a tag or greeting list. A plain list's items carry only a name
+ * (older records kept them for tags too), so an entry list is one named "entries" or whose items have keys or
+ * text (panel 7 p10-08: "14 fields · 5 entries" counted five tags).
+ */
 const isEntryList = (change: MariChangeExcerpt): change is Extract<MariChangeExcerpt, { kind: "list" }> =>
-  change.kind === "list" && change.items !== undefined;
+  change.kind === "list" &&
+  change.items !== undefined &&
+  (change.field.split(".").at(-1) === "entries" ||
+    change.items.some((item) => (item.keys?.length ?? 0) > 0 || item.text !== undefined));
 
 /** "New character · 13 fields", or "Changed description, personality, scenario and 6 more". */
 export function receiptSummary(result: MariWorkspaceActionResult, t: Localize, lang: string): string {
@@ -82,7 +122,7 @@ export function receiptSummary(result: MariWorkspaceActionResult, t: Localize, l
     // A lorebook's entries count apart from its fields: "New lorebook · 3 fields · 3 entries".
     const entries = result.changes.filter(isEntryList);
     const entryCount = entries.reduce((total, { count: n }) => total + n.added + n.edited + n.removed, 0);
-    const fieldCount = result.changes.length - entries.length + (result.moreChanges ?? 0);
+    const fieldCount = receiptFieldCount(result);
     return [
       t("ui.chat.marichangereceipt.newRecord", { thing }),
       t("ui.chat.marichangereceipt.fieldCount", { count: fieldCount }),
@@ -102,6 +142,16 @@ export function receiptSummary(result: MariWorkspaceActionResult, t: Localize, l
   return count > shown.length
     ? t("ui.chat.marichangereceipt.changedMore", { fields: shown.join(", "), count: count - shown.length })
     : t("ui.chat.marichangereceipt.changed", { fields: list(shown) });
+}
+
+/**
+ * How many fields a receipt names, for its head and its "Show all N fields" alike (QC panel 6 p11-02): a new
+ * record's entry lists count as entries, not fields.
+ */
+export function receiptFieldCount(result: MariWorkspaceActionResult): number {
+  const changes = result.changes ?? [];
+  const entryLists = result.status === "created" ? changes.filter(isEntryList).length : 0;
+  return changes.length - entryLists + (result.moreChanges ?? 0);
 }
 
 /** "Undo until 19:05" when it ends today, "Undo until tomorrow, 19:05" next day, nothing while it is more than a day away. */
@@ -162,7 +212,170 @@ export function TextBody({ change }: { change: Extract<MariChangeExcerpt, { kind
   );
 }
 
-function ListBody({ change }: { change: Extract<MariChangeExcerpt, { kind: "list" }> }) {
+/** An excerpt cut around the change starts or ends with "…". */
+const clipped = (...texts: string[]) => texts.some((text) => text.startsWith("…") || text.endsWith("…"));
+
+// A kept stretch longer than this folds to its first and last few words in the "Changes" view.
+const GAP_FOLD_WORDS = 40;
+const GAP_CONTEXT_WORDS = 12;
+/** Below this many characters (both sides) a text change is short enough to read whole: no view switch. */
+const LONG_TEXT_CHARS = 700;
+
+type Piece = { type: DiffSegment["type"]; value: string } | { type: "gap"; id: number; words: number; value: string };
+
+/**
+ * The word diff as pieces, each long kept stretch split into its first words, a fold, and its last words.
+ * The text's own start and end keep only the words next to the change.
+ */
+function foldPieces(segments: readonly DiffSegment[]): Piece[] {
+  const out: Piece[] = [];
+  segments.forEach((segment, index) => {
+    if (segment.type !== "equal") return void out.push(segment);
+    const tokens = segment.value.match(/\s+|\S+/gu) ?? [];
+    const wordAt: number[] = [];
+    tokens.forEach((token, at) => {
+      if (/\S/u.test(token)) wordAt.push(at);
+    });
+    const first = index === 0;
+    const last = index === segments.length - 1;
+    const keepHead = first ? 0 : GAP_CONTEXT_WORDS;
+    const keepTail = last ? 0 : GAP_CONTEXT_WORDS;
+    if (wordAt.length <= GAP_FOLD_WORDS || wordAt.length - keepHead - keepTail < 8) {
+      return void out.push(segment);
+    }
+    const foldFrom = keepHead ? wordAt[keepHead]! : 0;
+    const foldTo = keepTail ? wordAt[wordAt.length - keepTail]! : tokens.length;
+    const head = tokens.slice(0, foldFrom).join("");
+    const middle = tokens.slice(foldFrom, foldTo).join("");
+    const tail = tokens.slice(foldTo).join("");
+    if (head) out.push({ type: "equal", value: head });
+    out.push({ type: "gap", id: index, words: wordAt.length - keepHead - keepTail, value: middle });
+    if (tail) out.push({ type: "equal", value: tail });
+  });
+  return out;
+}
+
+function DiffRuns({
+  pieces,
+  open,
+  onOpen,
+}: {
+  pieces: readonly Piece[];
+  open?: ReadonlySet<number>;
+  onOpen?: (id: number) => void;
+}) {
+  const { t } = useUiTranslation();
+  return (
+    <>
+      {pieces.map((piece, index) =>
+        piece.type === "removed" ? (
+          <del key={index}>{piece.value}</del>
+        ) : piece.type === "added" ? (
+          <ins key={index}>{piece.value}</ins>
+        ) : piece.type === "gap" ? (
+          open?.has(piece.id) ? (
+            <span key={index}>{piece.value}</span>
+          ) : (
+            <button
+              key={index}
+              type="button"
+              className="mari-receipt__gap"
+              onClick={() => onOpen?.(piece.id)}
+              disabled={!onOpen}
+            >
+              {t("ui.chat.marichangereceipt.unchangedWords", { count: piece.words })}
+            </button>
+          )
+        ) : (
+          <span key={index}>{piece.value}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+/**
+ * A text change you can read in full. "Changes" is the word diff with long unchanged
+ * stretches folded to their edges (a fold opens in place); "Full text" is the whole text, as one marked diff
+ * for an edit or the old text struck over the new text for a rewrite. Folded on the card it is the
+ * same view, clamped to a few lines, so the first lines show the first change, not the field's start.
+ */
+export function TextChange({
+  before,
+  after,
+  folded,
+  partial,
+}: {
+  before: string;
+  after: string;
+  folded?: boolean;
+  /** Only the part around the change was kept (an older message, or a very long field). */
+  partial?: boolean;
+}) {
+  const { t } = useUiTranslation();
+  const edit = keptShare(before, after) >= 0.4;
+  const segments = useMemo(() => diffWordRuns(before, after), [before, after]);
+  const pieces = useMemo(() => foldPieces(segments), [segments]);
+  const folds = pieces.some((piece) => piece.type === "gap");
+  const long = folds || before.length + after.length > LONG_TEXT_CHARS;
+  const [view, setView] = useState<"changes" | "full">(edit ? "changes" : "full");
+  const [openGaps, setOpenGaps] = useState<ReadonlySet<number>>(() => new Set());
+  const shown = folded ? (edit ? "changes" : "full") : long ? view : "full";
+  const body =
+    shown === "changes" ? (
+      <div className="mari-receipt__box" data-view="changes">
+        <DiffRuns
+          pieces={pieces}
+          open={openGaps}
+          onOpen={folded ? undefined : (id) => setOpenGaps((current) => new Set(current).add(id))}
+        />
+      </div>
+    ) : edit ? (
+      <div className="mari-receipt__box" data-view="full">
+        <DiffRuns pieces={segments} />
+      </div>
+    ) : (
+      <>
+        <div className="mari-receipt__box mari-receipt__box--old">
+          <del>{before}</del>
+        </div>
+        <div className="mari-receipt__box mari-receipt__box--new">
+          <ins>{after}</ins>
+        </div>
+      </>
+    );
+  if (folded || !long) {
+    return (
+      <>
+        {body}
+        {partial && !folded ? (
+          <span className="mari-receipt__muted">{t("ui.chat.marichangereceipt.partialText")}</span>
+        ) : null}
+      </>
+    );
+  }
+  return (
+    <>
+      <div className="mari-receipt__views" role="group" aria-label={t("ui.chat.marichangereceipt.viewLabel")}>
+        {(["changes", "full"] as const).map((option) => (
+          <button
+            key={option}
+            type="button"
+            className="mari-receipt__view"
+            aria-pressed={view === option}
+            onClick={() => setView(option)}
+          >
+            {t(option === "changes" ? "ui.chat.marichangereceipt.viewChanges" : "ui.chat.marichangereceipt.viewFull")}
+          </button>
+        ))}
+      </div>
+      {body}
+      {partial ? <span className="mari-receipt__muted">{t("ui.chat.marichangereceipt.partialText")}</span> : null}
+    </>
+  );
+}
+
+function ListBody({ change, folded }: { change: Extract<MariChangeExcerpt, { kind: "list" }>; folded?: boolean }) {
   const { t } = useUiTranslation();
   const hidden =
     change.count.added +
@@ -170,6 +383,8 @@ function ListBody({ change }: { change: Extract<MariChangeExcerpt, { kind: "list
     change.count.removed -
     (change.added.length + change.edited.length + change.removed.length);
   if (change.items?.length) {
+    // The entries drawn are the items: everything else counts as "+N more", so the head's entry count adds up.
+    const hiddenItems = change.count.added + change.count.edited + change.count.removed - change.items.length;
     return (
       <div className="mari-receipt__entries">
         {change.items.map((item) => (
@@ -189,11 +404,26 @@ function ListBody({ change }: { change: Extract<MariChangeExcerpt, { kind: "list
                 ))}
               </span>
             ) : null}
-            {item.text ? <span className="mari-receipt__entry-text">{item.text}</span> : null}
+            {!folded && item.before !== undefined && (item.text || item.before) ? (
+              <div className="mari-receipt__entry-diff">
+                <TextChange
+                  before={item.before}
+                  after={item.text ?? ""}
+                  partial={!item.full && clipped(item.before, item.text ?? "")}
+                />
+              </div>
+            ) : item.text ? (
+              <>
+                <span className="mari-receipt__entry-text">{item.text}</span>
+                {!folded && !item.full && clipped(item.text) ? (
+                  <span className="mari-receipt__muted">{t("ui.chat.marichangereceipt.partialText")}</span>
+                ) : null}
+              </>
+            ) : null}
           </div>
         ))}
-        {hidden > 0 ? (
-          <span className="mari-receipt__muted">{t("ui.chat.marichangereceipt.more", { count: hidden })}</span>
+        {hiddenItems > 0 ? (
+          <span className="mari-receipt__muted">{t("ui.chat.marichangereceipt.more", { count: hiddenItems })}</span>
         ) : null}
       </div>
     );
@@ -267,11 +497,12 @@ function NestedBody({ change }: { change: Extract<MariChangeExcerpt, { kind: "ne
 
 /** One changed field. A created record's switches are grouped by the caller, not shown here. */
 function FieldView({ change, folded }: { change: MariChangeExcerpt; folded?: boolean }) {
+  const { t } = useUiTranslation();
   const name = label(change.field);
   if (change.kind === "list") {
     return (
       <Field label={name} folded={folded}>
-        <ListBody change={change} />
+        <ListBody change={change} folded={folded} />
       </Field>
     );
   }
@@ -299,9 +530,32 @@ function FieldView({ change, folded }: { change: MariChangeExcerpt; folded?: boo
   }
   return (
     <Field label={name} folded={folded}>
-      <TextBody change={change} />
+      {change.before && change.after ? (
+        <TextChange
+          before={change.before}
+          after={change.after}
+          folded={folded}
+          partial={!change.full && clipped(change.before, change.after)}
+        />
+      ) : (
+        <>
+          <TextBody change={change} />
+          {!folded && !change.full && clipped(change.before, change.after) ? (
+            <span className="mari-receipt__muted">{t("ui.chat.marichangereceipt.partialText")}</span>
+          ) : null}
+        </>
+      )}
     </Field>
   );
+}
+
+/** Whether a folded card hides anything of its one field: long or multi-line text, a list's entries. */
+function foldHides(change: MariChangeExcerpt | undefined): boolean {
+  if (!change) return false;
+  if (change.kind === "value") return false;
+  if (change.kind === "text")
+    return change.before.length + change.after.length > 160 || /\n/u.test(change.before + change.after);
+  return true;
 }
 
 /** Opened: every changed field. A created record's switches and numbers go to one Settings field of chips. */
@@ -407,12 +661,15 @@ function FailedReceipt({
   name,
   busy,
   onRetry,
+  superseded = false,
 }: {
   result: MariWorkspaceActionResult;
   faceOf: (result: MariWorkspaceActionResult) => ReactNode;
   name: string;
   busy: boolean;
   onRetry?: () => void;
+  /** A later message saved it: the card folds to one line, with no error and no Try again. */
+  superseded?: boolean;
 }) {
   const { t } = useUiTranslation();
   // A record that was never found has no name: the server summary ("Not saved character.") is no title.
@@ -425,8 +682,11 @@ function FailedReceipt({
   return (
     <section
       className="mari-list mari-receipt"
-      data-state="failed"
-      aria-label={t("ui.chat.marichangereceipt.failedLabel", { name: title })}
+      data-state={superseded ? "superseded" : "failed"}
+      aria-label={t(
+        superseded ? "ui.chat.marichangereceipt.supersededLabel" : "ui.chat.marichangereceipt.failedLabel",
+        { name: title },
+      )}
     >
       <div className="mari-receipt__head">
         <span className="mari-receipt__face">{faceOf(result)}</span>
@@ -436,17 +696,26 @@ function FailedReceipt({
           </span>
         </span>
       </div>
-      <p className="mari-receipt__error">
-        <AlertTriangle aria-hidden="true" />
-        <span>{result.error}</span>
-      </p>
+      {superseded ? null : (
+        <p className="mari-receipt__error">
+          <AlertTriangle aria-hidden="true" />
+          <span>{result.error}</span>
+        </p>
+      )}
       <div className="mari-receipt__foot">
         <span className="mari-receipt__actions">
-          <span className="mari-receipt__state" data-tone="bad">
-            <AlertTriangle aria-hidden="true" />
-            {t("ui.chat.marichangereceipt.notSaved")}
-          </span>
-          {onRetry ? (
+          {superseded ? (
+            <span className="mari-receipt__state" data-tone="muted" title={result.error}>
+              <Check aria-hidden="true" />
+              {t("ui.chat.marichangereceipt.savedLater")}
+            </span>
+          ) : (
+            <span className="mari-receipt__state" data-tone="bad">
+              <AlertTriangle aria-hidden="true" />
+              {t("ui.chat.marichangereceipt.notSaved")}
+            </span>
+          )}
+          {onRetry && !superseded ? (
             <button type="button" className="mari-btn" disabled={busy} onClick={onRetry}>
               {t("ui.chat.marichangereceipt.tryAgain")}
             </button>
@@ -474,6 +743,16 @@ export function MariChangeReceipt({
   controls?: MariReceiptControls;
   onOpen: (result: MariWorkspaceActionResult) => void;
 }) {
+  // The editor showing this item already: no "Open" for it (QC panel 6, p3-13: the phone sheet offered "Open Pip
+  // Harrow" in Pip's own editor).
+  const editing = {
+    character: useUIStore((state) => state.characterDetailId),
+    persona: useUIStore((state) => state.personaDetailId),
+    lorebook: useUIStore((state) => state.lorebookDetailId),
+    preset: useUIStore((state) => state.presetDetailId),
+    agent: useUIStore((state) => state.agentDetailId),
+  };
+  const openHere = (result: MariWorkspaceActionResult) => editing[result.resource.kind] === result.resource.id;
   const { t, i18n } = useUiTranslation();
   const lang = i18n.resolvedLanguage ?? "en";
   const [openRecords, setOpenRecords] = useState<ReadonlySet<number>>(() => new Set());
@@ -511,6 +790,7 @@ export function MariChangeReceipt({
         name={nameOf(results[0]!)}
         busy={controls?.busy ?? false}
         onRetry={controls?.onRetry}
+        superseded={controls?.isSuperseded?.(results[0]!) ?? false}
       />
     );
   }
@@ -635,7 +915,8 @@ export function MariChangeReceipt({
       {results.map((result, index) => {
         const open = openRecords.has(index);
         const changes = result.changes ?? [];
-        const total = changes.length + (result.moreChanges ?? 0);
+        const total = receiptFieldCount(result);
+        const changeCount = changes.length + (result.moreChanges ?? 0);
         const recordPending = mariReceiptReviewIds(result).flatMap((id) => {
           const approval = controls?.pending.get(id);
           return approval ? [approval] : [];
@@ -654,15 +935,17 @@ export function MariChangeReceipt({
                 </span>
                 <span className="mari-receipt__what">{receiptSummary(result, t, lang)}</span>
               </span>
-              <button
-                type="button"
-                className="mari-receipt__open"
-                aria-label={t("ui.chat.marichangereceipt.open", { name: name(result) })}
-                title={t("ui.chat.marichangereceipt.open", { name: name(result) })}
-                onClick={() => onOpen(result)}
-              >
-                <ExternalLink aria-hidden="true" />
-              </button>
+              {openHere(result) ? null : (
+                <button
+                  type="button"
+                  className="mari-receipt__open"
+                  aria-label={t("ui.chat.marichangereceipt.open", { name: name(result) })}
+                  title={t("ui.chat.marichangereceipt.open", { name: name(result) })}
+                  onClick={() => onOpen(result)}
+                >
+                  <ExternalLink aria-hidden="true" />
+                </button>
+              )}
             </div>
             {!open && key ? (
               <div className="mari-receipt__folded">
@@ -678,10 +961,12 @@ export function MariChangeReceipt({
                   </p>
                 ) : null}
                 <div className="mari-receipt__links">
-                  <button type="button" className="mari-link" onClick={() => onOpen(result)}>
-                    {t("ui.chat.marichangereceipt.open", { name: name(result) })}
-                    <ExternalLink aria-hidden="true" />
-                  </button>
+                  {openHere(result) ? null : (
+                    <button type="button" className="mari-link" onClick={() => onOpen(result)}>
+                      {t("ui.chat.marichangereceipt.open", { name: name(result) })}
+                      <ExternalLink aria-hidden="true" />
+                    </button>
+                  )}
                   {multi && recordPending.length > 0 ? (
                     <button type="button" className="mari-link" disabled={busy} onClick={() => undoAll(recordPending)}>
                       <Undo2 aria-hidden="true" />
@@ -699,11 +984,13 @@ export function MariChangeReceipt({
                 </div>
               </div>
             ) : null}
-            {(multi ? total > 0 : total > 1) ? (
+            {(multi ? changeCount > 0 : changeCount > 1 || foldHides(key)) ? (
               <button type="button" className="mari-receipt__more" aria-expanded={open} onClick={() => toggle(index)}>
                 {open
                   ? t("ui.chat.marichangereceipt.showLess")
-                  : t("ui.chat.marichangereceipt.showAll", { count: total })}
+                  : total > 1
+                    ? t("ui.chat.marichangereceipt.showAll", { count: total })
+                    : t("ui.chat.marichangereceipt.showWhole")}
                 <ChevronDown className="mari-receipt__chev" aria-hidden="true" />
               </button>
             ) : null}
@@ -723,7 +1010,7 @@ export function MariChangeReceipt({
               <span className="mari-receipt__muted">{t("ui.chat.marichangereceipt.restored")}</span>
             </>
           ) : state === "old" ? (
-            multi ? null : (
+            multi || openHere(results[0]!) ? null : (
               <button type="button" className="mari-link" onClick={() => onOpen(results[0]!)}>
                 {t("ui.chat.marichangereceipt.open", { name: name(results[0]!) })}
                 <ExternalLink aria-hidden="true" />

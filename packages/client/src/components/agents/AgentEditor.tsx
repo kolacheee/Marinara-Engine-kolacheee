@@ -1,18 +1,37 @@
+import { scrollBehavior } from "../../lib/reduced-motion";
 import { ActivationQuestionFields } from "./ActivationQuestionFields";
-import { useDecisionCalibration, useHasDecisionModel } from "../../hooks/use-decision-model";
-// ──────────────────────────────────────────────
+import { useDecisionCalibration, useDecisionReadsPictures, useHasDecisionModel } from "../../hooks/use-decision-model";
 // Full-Page Agent Editor
 // Click an agent → opens this editor
-// ──────────────────────────────────────────────
-import { lazy, Suspense, useState, useCallback, useEffect, useEffectEvent, useId, useMemo, useRef } from "react";
+import {
+  lazy,
+  Suspense,
+  useState,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useOverhaulLook, useOverhaulMobile } from "../../stores/overhaul.store";
+import { toastError } from "../../lib/error-text";
+import { HelpTooltip } from "../ui/HelpTooltip";
 import { OvmDrill } from "../overhaul/MobileDrill";
-import { OvEditorHead, OvSaveState } from "../overhaul/EditorChrome";
+import { OvEditorHead } from "../overhaul/EditorChrome";
+import { useEditorLeaveSave } from "../../hooks/use-editor-leave-save";
 import { useUIStore } from "../../stores/ui.store";
+import {
+  getPackageMusicSource,
+  listMusicSources,
+  musicSourcesVersion,
+  subscribeMusicSources,
+} from "../../lib/music-sources";
 import { useMariCompanionEditor, useMariEditorFields } from "../../hooks/use-mari-editor-fields";
-import { rebaseUntouchedKeys } from "../../lib/mari-editor-fields";
+import { rebaseAgentSettings } from "../../lib/agent-settings-rebase";
 import { MariFieldReview, MariFieldReviewProvider, useMariFieldReview } from "../characters/MariFieldReview";
 import { showConfirmDialog } from "../../lib/app-dialogs";
 import { api, getPrivilegedActionErrorMessage } from "../../lib/api-client";
@@ -60,11 +79,12 @@ import {
   BookOpen,
   FolderOpen,
   Upload,
-  Loader2,
   ImageIcon,
   Shield,
   ShieldCheck,
   UserRound,
+  Shirt,
+  ListChecks,
 } from "lucide-react";
 import { useDeleteAgent } from "../../hooks/use-agents";
 import { useLorebooks, useEntriesAcrossLorebooks } from "../../hooks/use-lorebooks";
@@ -74,7 +94,9 @@ import {
   useDeleteKnowledgeSource,
 } from "../../hooks/use-knowledge-sources";
 import { cn } from "../../lib/utils";
+import { tabPlaceKey, useTabPlace } from "../../lib/tab-place";
 import { MacroTextarea } from "../ui/MacroTextarea";
+import { Select } from "../ui/Select";
 import { formatEstimatedTokens } from "../../lib/character-token-count";
 import { StoryboardAgentSettingsPanel } from "./StoryboardAgentSettingsPanel";
 import {
@@ -89,10 +111,11 @@ import {
   MIN_ECHO_CHAMBER_MESSAGE_DELAY_SECONDS,
   normalizeEchoChamberMessageDelaySeconds,
 } from "../../lib/echo-chamber-queue";
-import { HelpTooltip } from "../ui/HelpTooltip";
 import { SettingsSwitch } from "../panels/settings/SettingControls";
+import { AgentSourceChoiceRow, EditorSwitchRow, TrackerDataSourceRow } from "./AgentContextSourceRows";
 import {
   BUILT_IN_AGENTS,
+  agentSupportsActivationGate,
   estimateTextTokens,
   BUILT_IN_TOOLS,
   DEFAULT_AGENT_CONTEXT_SIZE,
@@ -108,6 +131,8 @@ import {
   UTILITY_SIDECAR_CONNECTION_ID,
   MAX_CUSTOM_AGENT_ACTIVATION_SCAN_DEPTH,
   MIN_AGENT_MAX_TOKENS,
+  DEFAULT_LOREBOOK_WRITER_ORDER,
+  parseLorebookWriterOrder,
   getDefaultBuiltInAgentSettings,
   getDefaultAgentPrompt,
   isAgentConfigDeleted,
@@ -116,7 +141,15 @@ import {
   mergeBuiltInAgentSettings,
   normalizeAgentPhaseForType,
   normalizeCustomAgentCapabilities,
+  getAgentCardContextMode,
+  getAgentLorebookContextMode,
   getAgentContextSources,
+  setAgentCardContextMode,
+  setAgentLorebookContextMode,
+  AGENT_TRACKER_DATA_SECTIONS_SETTING,
+  BUILT_IN_TRACKER_AGENT_TYPES,
+  getAgentTrackerDataSections,
+  type AgentTrackerDataSection,
   normalizeAgentPromptTemplateOptions,
   normalizeStoryboardAgentSettings,
   normalizeIllustratorRunInterval,
@@ -125,6 +158,9 @@ import {
   homeAgentWidgetsSchema,
   type HomeAgentWidgetDefinition,
   CUSTOM_AGENT_CONTEXT_SOURCE_IDS,
+  type AgentCardContextMode,
+  type AgentLorebookContextMode,
+  type AgentCardContextSource,
   type AgentPhase,
   type AgentPromptTemplateOption,
   type StoryboardAgentSettings,
@@ -135,6 +171,32 @@ import {
   type ToolDefinition,
   isChatProvider,
   NARRATIVE_DIRECTOR_SECRET_PLOT_PROMPT,
+  DEFAULT_TRACKER_PORTRAIT_REWRITE_PROMPT,
+  defaultWardrobeInstructionFor,
+  isCustomTrackerWardrobeInstruction,
+  serializeTrackerWardrobeSettings,
+  CHARACTER_TRACKER_FIELDS,
+  resolveCharacterTrackerFieldSettings,
+  serializeCharacterTrackerFieldSettings,
+  type CharacterTrackerField,
+  DEFAULT_PERSONA_STATS_FIELDS_ON,
+  PERSONA_STATS_FIELDS,
+  resolvePersonaStatsFieldSettings,
+  serializePersonaStatsFieldSettings,
+  type PersonaStatsField,
+  isCustomTrackerPortraitRewritePrompt,
+  serializeTrackerPortraitRewriteSettings,
+  shouldClearTrackerPortraitRewriteDraftAfterSave,
+  shouldShowTrackerPortraitRewriteEditor,
+  DEFAULT_WRITER_REFERENCE_INSTRUCTION,
+  readWriterReferenceSettings,
+  REFERENCE_PICTURE_TARGETS,
+  type ReferencePictureTarget,
+  isPackageMusicProvider,
+  musicProviderForPlayerSource,
+  normalizeMusicPlayerSource,
+  type MusicPlayerSource,
+  trimmedStringOrEmpty,
 } from "@marinara-engine/shared";
 import {
   createAgentFolderPackageFilename,
@@ -145,6 +207,11 @@ import { CUSTOM_AGENT_RESULT_EXAMPLES, type CustomAgentResultType } from "../../
 import { downloadZipFile } from "../../lib/download-zip";
 import { useSidecarStore } from "../../stores/sidecar.store";
 import { Trans, useTranslation as useUiTranslation } from "react-i18next";
+import { LorebookListField, LorebookPickerField } from "../ui/LibraryPickers";
+import { Spinner } from "../ui/Spinner";
+import { toastDeleted } from "../../lib/deleted-toast";
+import { pickFiles } from "../../lib/pick-files";
+import { IS_DEV_BUILD, IS_LITE_BUILD } from "../../lib/build-flags";
 
 // The 2D and 3D Avatars setup loads only on those agents' pages.
 const AvatarAgentSetup = lazy(() =>
@@ -184,7 +251,7 @@ const MAX_LOREBOOK_READ_BEHIND_MESSAGES = 100;
 const DEFAULT_LOREBOOK_BACKFILL_CHUNK_SIZE = 25;
 const MAX_LOREBOOK_BACKFILL_CHUNK_SIZE = 100;
 const DEFAULT_PROSE_GUARDIAN_BANNED_WORDS = "ozone";
-type MusicProvider = "spotify" | "youtube" | "custom";
+type MusicProvider = MusicPlayerSource;
 type CustomMusicSource = "game-assets" | "folder";
 const DEFAULT_PROSE_GUARDIAN_AVOID =
   "no repetition of any phrases or sentence structure from the last messages, if the last output started with dialogue line, this one needs to start with narration, no purple prose";
@@ -201,9 +268,8 @@ function normalizeCustomMusicFolderInput(value: string): string {
 }
 
 function normalizeMusicProvider(settings: Record<string, unknown>): MusicProvider {
-  if (settings.musicProvider === "custom" || settings.musicPlayerSource === "custom") return "custom";
-  if (settings.musicProvider === "youtube" || settings.musicPlayerSource === "youtube") return "youtube";
-  return "spotify";
+  if (isPackageMusicProvider(settings.musicProvider)) return `package:${settings.musicProvider}`;
+  return normalizeMusicPlayerSource(settings.musicPlayerSource ?? settings.musicProvider);
 }
 
 function normalizeCustomMusicSource(settings: Record<string, unknown>): CustomMusicSource {
@@ -223,10 +289,6 @@ function normalizeLorebookBackfillChunkSize(value: unknown): number {
   return Math.max(1, Math.min(MAX_LOREBOOK_BACKFILL_CHUNK_SIZE, Math.trunc(numeric)));
 }
 
-function normalizeExternalMusicFolderInput(value: unknown): string {
-  return typeof value === "string" ? value.trim() : "";
-}
-
 // Mirrors the server's buildSpotifyRedirectUri rule: Spotify only accepts
 // https:// or http://127.0.0.1, so fall back to loopback whenever the page
 // is served over plain HTTP from a non-loopback host.
@@ -238,9 +300,7 @@ function getDisplayedSpotifyRedirectUri(): string {
   return `http://127.0.0.1:${port || "7860"}/api/spotify/callback`;
 }
 
-// ═══════════════════════════════════════════════
-//  Phase metadata
-// ═══════════════════════════════════════════════
+// Phase metadata
 const PHASE_META: Record<AgentPhase, { label: string; color: string; icon: typeof Zap; description: string }> = {
   pre_generation: {
     label: "Pre-Generation",
@@ -356,7 +416,10 @@ const CUSTOM_AGENT_CAPABILITY_META: Array<{
 ];
 
 const CUSTOM_AGENT_CONTEXT_SOURCE_META: Array<{
-  id: CustomAgentContextSource;
+  id: Exclude<
+    CustomAgentContextSource,
+    "charactersPublicFace" | "personaPublicFace" | "activatedLorebookEntriesAfterChat"
+  >;
   label: string;
   description: string;
   requiredCapability?: CustomAgentCapability;
@@ -409,10 +472,16 @@ const CUSTOM_AGENT_CONTEXT_SOURCE_META: Array<{
   },
 ];
 
-if (import.meta.env.DEV) {
+if (IS_DEV_BUILD) {
   const sourceIds = CUSTOM_AGENT_CONTEXT_SOURCE_META.map((source) => source.id);
   const uniqueSourceIds = new Set(sourceIds);
-  const hasEverySource = CUSTOM_AGENT_CONTEXT_SOURCE_IDS.every((source) => uniqueSourceIds.has(source));
+  // The Public Face and After chat keys belong to the Characters, Persona and lorebook rows' three-way choices.
+  const hasEverySource = CUSTOM_AGENT_CONTEXT_SOURCE_IDS.filter(
+    (source) =>
+      source !== "charactersPublicFace" &&
+      source !== "personaPublicFace" &&
+      source !== "activatedLorebookEntriesAfterChat",
+  ).every((source) => uniqueSourceIds.has(source as (typeof sourceIds)[number]));
   if (!hasEverySource || uniqueSourceIds.size !== sourceIds.length) {
     throw new Error("Custom agent context source metadata must contain every source exactly once.");
   }
@@ -627,6 +696,9 @@ function createBlankPromptOption(existingOptions: AgentPromptTemplateOption[]): 
   };
 }
 
+/** A built-in's description comes from its package: a held Mari edit to it waits for her chat's Accept, not here. */
+const BUILT_IN_READ_ONLY_MARI_FIELDS: ReadonlySet<string> = new Set(["description"]);
+
 function normalizeAuthor(value: unknown, fallback: string): string {
   const author = typeof value === "string" ? value.trim() : "";
   return author || fallback;
@@ -681,9 +753,7 @@ function storyboardSettingsForStorage(settings: StoryboardAgentSettings): Record
   };
 }
 
-// ═══════════════════════════════════════════════
-//  Main Editor
-// ═══════════════════════════════════════════════
+// Main Editor
 /** A Secret Plot prompt worth saving: not blank and not an unedited copy of the built-in one. */
 function isCustomSecretPlotPrompt(value: string): boolean {
   const trimmed = value.trim();
@@ -694,8 +764,26 @@ export function AgentEditor() {
   const overhaulActive = useOverhaulLook();
   const overhaulMobile = useOverhaulMobile();
   const { t: localizeUi } = useUiTranslation();
+  const musicProviderLabel = useCallback(
+    (provider: MusicProvider): string => {
+      if (provider === "spotify") return localizeUi("ui.agents.agenteditor.spotify");
+      if (provider === "youtube") return localizeUi("ui.chat.youtubeplayer.youtube");
+      if (provider === "custom") return localizeUi("settings.notifications.customSound.status.custom");
+      return getPackageMusicSource(provider)?.label ?? provider.replace(/^package:/, "");
+    },
+    [localizeUi],
+  );
+  // A package registration re-renders the provider grid; the registry owns what is listed.
+  useSyncExternalStore(subscribeMusicSources, musicSourcesVersion, musicSourcesVersion);
+  const musicProviderChoices: MusicProvider[] = [
+    "spotify",
+    "youtube",
+    "custom",
+    ...listMusicSources().map((entry) => entry.playerSource),
+  ];
   const agentDetailId = useUIStore((s) => s.agentDetailId);
   const closeAgentDetail = useUIStore((s) => s.closeAgentDetail);
+  const openModal = useUIStore((s) => s.openModal);
 
   const { data: agentConfigs, refetch: refetchAgentConfigs } = useAgentConfigs();
   const { data: connections } = useConnections();
@@ -734,7 +822,7 @@ export function AgentEditor() {
   const normalizeTextConnectionOverride = useCallback((connectionId: unknown): string => {
     if (typeof connectionId !== "string" || !connectionId.trim()) return "";
     if (connectionId === LOCAL_SIDECAR_CONNECTION_ID || connectionId === UTILITY_SIDECAR_CONNECTION_ID) {
-      return import.meta.env.VITE_MARINARA_LITE === "true" ? "" : connectionId;
+      return IS_LITE_BUILD ? "" : connectionId;
     }
     const index = connectionIndexRef.current;
     if (!index.loaded) return connectionId;
@@ -748,33 +836,51 @@ export function AgentEditor() {
     return index.imageIds.has(connectionId) ? connectionId : "";
   }, []);
 
-  // Find built-in meta (null for custom agents)
-  const builtIn = useMemo(() => BUILT_IN_AGENTS.find((a) => a.id === agentDetailId) ?? null, [agentDetailId]);
-
   // Find DB config — for built-ins, match by type; for custom agents, match by id
   const dbConfig = useMemo(() => {
     if (!agentDetailId || !agentConfigs) return null;
     return (agentConfigs as AgentConfigRow[]).find((c) => c.type === agentDetailId || c.id === agentDetailId) ?? null;
   }, [agentDetailId, agentConfigs]);
 
+  const { data: capabilityAgents } = useCapabilityAgentRegistry();
+  const capabilityAgentsLoaded = capabilityAgents !== undefined;
+  // Find built-in meta (null for custom agents). Mari opens a saved config by its id, so match its type too.
+  // It changes only when the registry first loads: a later refresh must not rerun the populate effect and
+  // drop unsaved edits (#10500).
+  const dbConfigType = dbConfig?.type;
+  const builtIn = useMemo(
+    () => BUILT_IN_AGENTS.find((a) => a.id === (dbConfigType ?? agentDetailId)) ?? null,
+    // capabilityAgentsLoaded: the registry is mutable module state, filled by that query.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [agentDetailId, dbConfigType, capabilityAgentsLoaded],
+  );
+  // The read-only description and author follow the live registry, so a package update shows at once.
+  const liveBuiltIn = builtIn ? (BUILT_IN_AGENTS.find((a) => a.id === builtIn.id) ?? builtIn) : null;
+
   // Custom agent = DB entry with no matching built-in
   const isCustomAgent = !builtIn && !!dbConfig;
   const isNewCustomAgent = agentDetailId === "__new__";
+  // Built-ins the Engine gates itself (host workflows, Illustrator, Knowledge Router) keep their own activation.
+  const activationGateAvailable =
+    isCustomAgent || isNewCustomAgent || (!!builtIn && agentSupportsActivationGate(builtIn.id));
   // Downloaded agents show their store logo and banner, like their Organizer page.
-  const { data: capabilityAgents } = useCapabilityAgentRegistry();
   const capabilityCatalog = useCapabilityCatalog();
-  const storeEntry = useMemo(() => {
+  const packageId = useMemo(() => {
+    if (isCustomAgent || isNewCustomAgent) return undefined;
     const type = dbConfig?.type ?? builtIn?.id ?? agentDetailId;
-    const packageId = capabilityAgents?.find((agent) => agent.id === type)?.packageId;
-    return packageId ? capabilityCatalog.data?.packages.find((entry) => entry.manifest.id === packageId) : undefined;
-  }, [agentDetailId, builtIn, capabilityAgents, capabilityCatalog.data, dbConfig]);
+    return capabilityAgents?.find((agent) => agent.id === type)?.packageId;
+  }, [agentDetailId, builtIn, capabilityAgents, dbConfig, isCustomAgent, isNewCustomAgent]);
+  const storeEntry = useMemo(
+    () => (packageId ? capabilityCatalog.data?.packages.find((entry) => entry.manifest.id === packageId) : undefined),
+    [capabilityCatalog.data, packageId],
+  );
   const hasBanner = Boolean(storeEntry?.store?.bannerSmallUrl ?? storeEntry?.store?.bannerUrl);
   const customRunIntervalMeta =
     isCustomAgent || isNewCustomAgent
       ? getAgentRunIntervalMeta(isNewCustomAgent ? "__new__" : (dbConfig?.type ?? agentDetailId ?? ""), false)
       : null;
 
-  // ── Local editable state ──
+  // Local editable state
   const [localName, setLocalName] = useState("");
   const [localDescription, setLocalDescription] = useState("");
   const [localPhase, setLocalPhase] = useState<AgentPhase>("post_processing");
@@ -789,6 +895,7 @@ export function AgentEditor() {
   );
   /** Whether any decision model is chosen, which is what enables the question fields. */
   const hasDecisionModel = useHasDecisionModel();
+  const decisionReadsPictures = useDecisionReadsPictures();
   /**
    * The selected model's operating point. A saved question keeps whatever its author
    * chose; this only supplies the starting value, because 0.5 is meaningful for a
@@ -807,6 +914,9 @@ export function AgentEditor() {
   const [localActivationQuestion, setLocalActivationQuestion] = useState("");
   const [localActivationThreshold, setLocalActivationThreshold] = useState(0.5);
   const [localActivationMaxSkip, setLocalActivationMaxSkip] = useState<number | "">("");
+  const [localActivationPictures, setLocalActivationPictures] = useState(0);
+  const [localActivationClips, setLocalActivationClips] = useState(0);
+  const [localActivationMediaWithin, setLocalActivationMediaWithin] = useState<number | "">("");
   const [localActivationKeywordsText, setLocalActivationKeywordsText] = useState("");
   const [localActivationScanDepth, setLocalActivationScanDepth] = useState<number | "">(
     DEFAULT_CUSTOM_AGENT_ACTIVATION_SCAN_DEPTH,
@@ -821,15 +931,25 @@ export function AgentEditor() {
   const [localContextSources, setLocalContextSources] = useState<CustomAgentContextSources>(() => ({
     ...DEFAULT_CUSTOM_AGENT_CONTEXT_SOURCES,
   }));
+  // Picked Tracker Data sections (#9745); null means All sections.
+  const [localTrackerDataSections, setLocalTrackerDataSections] = useState<AgentTrackerDataSection[] | null>(null);
   const [localInjectAsSection, setLocalInjectAsSection] = useState(false);
   const [localIncludePreGenInjections, setLocalIncludePreGenInjections] = useState(false);
   const [localIncludeParallelResults, setLocalIncludeParallelResults] = useState(false);
   const [localEnabledTools, setLocalEnabledTools] = useState<string[]>([]);
-  const [toolsSectionOpen, setToolsSectionOpen] = useState(false);
-  const [avatarSetupOpen, setAvatarSetupOpen] = useState(true);
+  // Folded sections stay as you left them while you are in another tab (lib/tab-place).
+  const [toolsSectionOpen, setToolsSectionOpen] = useTabPlace(tabPlaceKey("agent", agentDetailId), "toolsOpen", false);
+  const [avatarSetupOpen, setAvatarSetupOpen] = useTabPlace(tabPlaceKey("agent", agentDetailId), "avatarOpen", true);
   const [localLorebookWriteEnabled, setLocalLorebookWriteEnabled] = useState(false);
   const [localWritableLorebookId, setLocalWritableLorebookId] = useState("");
   const [localLorebookReadBehindMessages, setLocalLorebookReadBehindMessages] = useState(0);
+  const [localLorebookOrderMode, setLocalLorebookOrderMode] = useState<"fixed" | "growing" | "legacy">("fixed");
+  const [localFixedLorebookOrder, setLocalFixedLorebookOrder] = useState(String(DEFAULT_LOREBOOK_WRITER_ORDER));
+  const newLorebookEntryOrder = parseLorebookWriterOrder(
+    localLorebookOrderMode === "fixed" && localFixedLorebookOrder !== ""
+      ? Number(localFixedLorebookOrder)
+      : localLorebookOrderMode,
+  );
   const [localLorebookBackfillEnabled, setLocalLorebookBackfillEnabled] = useState(false);
   const [localLorebookBackfillChunkSize, setLocalLorebookBackfillChunkSize] = useState(
     DEFAULT_LOREBOOK_BACKFILL_CHUNK_SIZE,
@@ -844,10 +964,33 @@ export function AgentEditor() {
   const [localTriggerLorebooksForAgentCalls, setLocalTriggerLorebooksForAgentCalls] = useState(false);
   const [localBatchWithOtherAgents, setLocalBatchWithOtherAgents] = useState(true);
   const [localSourceFileIds, setLocalSourceFileIds] = useState<string[]>([]);
+  const [localSearchFilesByPage, setLocalSearchFilesByPage] = useState(false);
   const [localAutoGenerateAvatars, setLocalAutoGenerateAvatars] = useState(false);
   const [localIncludeOutfitInAvatars, setLocalIncludeOutfitInAvatars] = useState(true);
+  const [localUseCardReferenceInPortraits, setLocalUseCardReferenceInPortraits] = useState(false);
+  const [localRewritePortraitPrompts, setLocalRewritePortraitPrompts] = useState(false);
+  const [localPortraitRewritePrompt, setLocalPortraitRewritePrompt] = useState("");
+  const [editingPortraitRewritePrompt, setEditingPortraitRewritePrompt] = useState(false);
+  const [localChangeOutfitsFromStory, setLocalChangeOutfitsFromStory] = useState(false);
+  const [localWardrobeInstruction, setLocalWardrobeInstruction] = useState("");
+  const [localCharacterFieldsOff, setLocalCharacterFieldsOff] = useState<CharacterTrackerField[]>([]);
+  const [localDefaultCustomFields, setLocalDefaultCustomFields] = useState("");
+  const [localPersonaFieldsOn, setLocalPersonaFieldsOn] = useState<PersonaStatsField[]>([
+    ...DEFAULT_PERSONA_STATS_FIELDS_ON,
+  ]);
+  const [localPersonaCustomFields, setLocalPersonaCustomFields] = useState("");
+  const activeAgentDetailIdRef = useRef(agentDetailId);
+  activeAgentDetailIdRef.current = agentDetailId;
+  const portraitRewritePromptRevRef = useRef(0);
+  const editRevisionRef = useRef(0);
+  const setPortraitRewritePromptDraft = useCallback((value: string) => {
+    portraitRewritePromptRevRef.current += 1;
+    setLocalPortraitRewritePrompt(value);
+  }, []);
   const [localUseAvatarReferences, setLocalUseAvatarReferences] = useState(false);
   const [localIncludeCharacterAppearance, setLocalIncludeCharacterAppearance] = useState(false);
+  const [localReferencePictureTarget, setLocalReferencePictureTarget] = useState<ReferencePictureTarget>("auto");
+  const [localWriterReferenceInstruction, setLocalWriterReferenceInstruction] = useState("");
   const [localImagePositivePrompt, setLocalImagePositivePrompt] = useState("");
   const [localImageNegativePrompt, setLocalImageNegativePrompt] = useState("");
   const [localStoryboardSettings, setLocalStoryboardSettings] = useState<StoryboardAgentSettings>(() =>
@@ -942,7 +1085,7 @@ export function AgentEditor() {
       const fresh = {
         id: dbConfig.id,
         name: builtIn ? builtIn.name : dbConfig.name,
-        description: dbConfig.description,
+        description: builtIn ? builtIn.description : dbConfig.description,
         promptTemplate: dbConfig.promptTemplate || "",
       };
       setLocalName((current) => (current === loaded.name ? fresh.name : current));
@@ -963,7 +1106,7 @@ export function AgentEditor() {
       ? {
           id: dbConfig.id,
           name: builtIn ? builtIn.name : dbConfig.name,
-          description: dbConfig.description,
+          description: builtIn ? builtIn.description : dbConfig.description,
           promptTemplate: dbConfig.promptTemplate || "",
         }
       : null;
@@ -973,7 +1116,7 @@ export function AgentEditor() {
     const defaultSettings = getDefaultBuiltInAgentSettings(agentType);
     if (dbConfig) {
       setLocalName(builtIn ? builtIn.name : dbConfig.name);
-      setLocalDescription(dbConfig.description);
+      setLocalDescription(builtIn ? builtIn.description : dbConfig.description);
       setLocalPhase(normalizeAgentPhaseForType(agentType, dbConfig.phase));
       setLocalConnectionId(normalizeTextConnectionOverride(dbConfig.connectionId));
       const settings = mergeBuiltInAgentSettings(agentType, dbConfig.settings);
@@ -982,7 +1125,9 @@ export function AgentEditor() {
       setLocalStoryboardSettings(normalizeStoryboardAgentSettings(settings));
       const promptTemplateSource = settings.promptTemplates ?? defaultSettings.promptTemplates;
       setLocalAuthor(
-        normalizeAuthor(settings.author, builtIn?.author ?? (isCustomAgent ? "Unknown" : DEFAULT_AGENT_AUTHOR)),
+        builtIn
+          ? (builtIn.author ?? DEFAULT_AGENT_AUTHOR)
+          : normalizeAuthor(settings.author, isCustomAgent ? "Unknown" : DEFAULT_AGENT_AUTHOR),
       );
       setLocalPromptTemplates(normalizeAgentPromptTemplateOptions(promptTemplateSource));
       setLocalContextSize(normalizeOptionalNumber(settings.contextSize));
@@ -1008,6 +1153,11 @@ export function AgentEditor() {
         Number(settings.activationThreshold ?? decisionCalibrationRef.current.defaultThreshold),
       );
       setLocalActivationMaxSkip(typeof settings.activationMaxSkip === "number" ? settings.activationMaxSkip : "");
+      setLocalActivationPictures(typeof settings.activationPictures === "number" ? settings.activationPictures : 0);
+      setLocalActivationClips(typeof settings.activationClips === "number" ? settings.activationClips : 0);
+      setLocalActivationMediaWithin(
+        typeof settings.activationMediaWithin === "number" ? settings.activationMediaWithin : "",
+      );
       setLocalActivationScanDepth(
         (settings.activationScanDepth as number | undefined) ?? DEFAULT_CUSTOM_AGENT_ACTIVATION_SCAN_DEPTH,
       );
@@ -1031,6 +1181,9 @@ export function AgentEditor() {
       );
       setLocalWritableLorebookId(writableLorebookId);
       setLocalLorebookReadBehindMessages(normalizeLorebookReadBehindMessages(settings.lorebookReadBehindMessages));
+      const writerOrder = parseLorebookWriterOrder(settings.newLorebookEntryOrder);
+      setLocalLorebookOrderMode(writerOrder === "growing" ? "growing" : writerOrder === undefined ? "legacy" : "fixed");
+      setLocalFixedLorebookOrder(String(typeof writerOrder === "number" ? writerOrder : DEFAULT_LOREBOOK_WRITER_ORDER));
       setLocalLorebookBackfillEnabled(settings.lorebookBackfillEnabled === true);
       setLocalLorebookBackfillChunkSize(normalizeLorebookBackfillChunkSize(settings.lorebookBackfillChunkSize));
       setLocalMusicProvider(normalizeMusicProvider(settings));
@@ -1045,7 +1198,7 @@ export function AgentEditor() {
         ),
       );
       setLocalCustomMusicExternalFolder(
-        normalizeExternalMusicFolderInput(settings.customMusicExternalFolder ?? settings.localMusicExternalFolder),
+        trimmedStringOrEmpty(settings.customMusicExternalFolder ?? settings.localMusicExternalFolder),
       );
       setLocalSpotifyClientId(typeof settings.spotifyClientId === "string" ? settings.spotifyClientId : "");
       setLocalSourceLorebookIds(normalizeStringArray(settings.sourceLorebookIds));
@@ -1055,10 +1208,29 @@ export function AgentEditor() {
       setLocalTriggerLorebooksForAgentCalls(settings.triggerLorebooksForAgentCalls === true);
       setLocalBatchWithOtherAgents(settings.batchWithOtherAgents !== false);
       setLocalSourceFileIds(normalizeStringArray(settings.sourceFileIds));
+      setLocalSearchFilesByPage(settings.searchFilesByPage === true);
       setLocalAutoGenerateAvatars(settings.autoGenerateAvatars === true);
       setLocalIncludeOutfitInAvatars(settings.includeOutfitInAvatars !== false);
+      setLocalUseCardReferenceInPortraits(settings.useCardReferenceInPortraits === true);
+      setLocalRewritePortraitPrompts(settings.rewritePortraitPrompts === true);
+      setLocalChangeOutfitsFromStory(settings.changeOutfitsFromStory === true);
+      setLocalWardrobeInstruction(typeof settings.wardrobeInstruction === "string" ? settings.wardrobeInstruction : "");
+      const trackerFields = resolveCharacterTrackerFieldSettings(settings);
+      setLocalCharacterFieldsOff(trackerFields.fieldsOff);
+      setLocalDefaultCustomFields(trackerFields.defaultCustomFields.join("\n"));
+      const personaFields = resolvePersonaStatsFieldSettings(settings);
+      setLocalPersonaFieldsOn(personaFields.fieldsOn);
+      setLocalPersonaCustomFields(personaFields.customFields.join("\n"));
+      const savedPortraitRewritePrompt =
+        typeof settings.portraitRewritePrompt === "string" ? settings.portraitRewritePrompt : "";
+      setPortraitRewritePromptDraft(savedPortraitRewritePrompt);
+      setEditingPortraitRewritePrompt(Boolean(savedPortraitRewritePrompt.trim()));
       setLocalUseAvatarReferences(
         (settings.useAvatarReferences as boolean | undefined) ?? defaultSettings.useAvatarReferences === true,
+      );
+      setLocalReferencePictureTarget(readWriterReferenceSettings(settings).target);
+      setLocalWriterReferenceInstruction(
+        typeof settings.writerReferenceInstruction === "string" ? settings.writerReferenceInstruction : "",
       );
       setLocalIncludeCharacterAppearance(
         (settings.includeCharacterAppearance as boolean | undefined) ??
@@ -1101,6 +1273,7 @@ export function AgentEditor() {
       );
       setLocalCustomCapabilities(normalizeCustomAgentCapabilities(settings));
       setLocalContextSources(getAgentContextSources({ isCustomAgent: !builtIn, settings }));
+      setLocalTrackerDataSections(getAgentTrackerDataSections(settings));
       setLocalResultType(normalizeCustomResultType(settings.resultType));
       setLocalOutputOptions({
         jsonContextOutput: settings.jsonContextOutput === true,
@@ -1137,9 +1310,22 @@ export function AgentEditor() {
       setLocalTriggerLorebooksForAgentCalls(false);
       setLocalBatchWithOtherAgents(defaultSettings.batchWithOtherAgents !== false);
       setLocalSourceFileIds([]);
+      setLocalSearchFilesByPage(false);
       setLocalAutoGenerateAvatars(false);
       setLocalIncludeOutfitInAvatars(true);
+      setLocalUseCardReferenceInPortraits(false);
+      setLocalRewritePortraitPrompts(false);
+      setLocalChangeOutfitsFromStory(false);
+      setLocalWardrobeInstruction("");
+      setLocalCharacterFieldsOff([]);
+      setLocalDefaultCustomFields("");
+      setLocalPersonaFieldsOn([...DEFAULT_PERSONA_STATS_FIELDS_ON]);
+      setLocalPersonaCustomFields("");
+      setPortraitRewritePromptDraft("");
+      setEditingPortraitRewritePrompt(false);
       setLocalUseAvatarReferences(defaultSettings.useAvatarReferences === true);
+      setLocalReferencePictureTarget("auto");
+      setLocalWriterReferenceInstruction("");
       setLocalIncludeCharacterAppearance(defaultSettings.includeCharacterAppearance === true);
       setLocalImagePositivePrompt("");
       setLocalImageNegativePrompt("");
@@ -1156,6 +1342,7 @@ export function AgentEditor() {
       setLocalSecretPlotPrompt("");
       setLocalCustomCapabilities({});
       setLocalContextSources(getAgentContextSources({ settings: defaultSettings }));
+      setLocalTrackerDataSections(getAgentTrackerDataSections(defaultSettings));
       setLocalResultType("context_injection");
       setLocalOutputOptions({ jsonContextOutput: false, hideOutput: false });
       setLocalIncludePreGenInjections(false);
@@ -1163,6 +1350,8 @@ export function AgentEditor() {
       setLocalLorebookWriteEnabled(false);
       setLocalWritableLorebookId("");
       setLocalLorebookReadBehindMessages(0);
+      setLocalLorebookOrderMode("fixed");
+      setLocalFixedLorebookOrder(String(DEFAULT_LOREBOOK_WRITER_ORDER));
       setLocalLorebookBackfillEnabled(false);
       setLocalLorebookBackfillChunkSize(DEFAULT_LOREBOOK_BACKFILL_CHUNK_SIZE);
       setLocalMusicProvider(normalizeMusicProvider(defaultSettings));
@@ -1173,9 +1362,7 @@ export function AgentEditor() {
         ),
       );
       setLocalCustomMusicExternalFolder(
-        normalizeExternalMusicFolderInput(
-          defaultSettings.customMusicExternalFolder ?? defaultSettings.localMusicExternalFolder,
-        ),
+        trimmedStringOrEmpty(defaultSettings.customMusicExternalFolder ?? defaultSettings.localMusicExternalFolder),
       );
       setLocalPrompt("");
     } else {
@@ -1209,10 +1396,23 @@ export function AgentEditor() {
       setLocalTriggerLorebooksForAgentCalls(false);
       setLocalBatchWithOtherAgents(true);
       setLocalSourceFileIds([]);
+      setLocalSearchFilesByPage(false);
       setLocalAutoGenerateAvatars(false);
       setLocalIncludeOutfitInAvatars(true);
+      setLocalUseCardReferenceInPortraits(false);
+      setLocalRewritePortraitPrompts(false);
+      setLocalChangeOutfitsFromStory(false);
+      setLocalWardrobeInstruction("");
+      setLocalCharacterFieldsOff([]);
+      setLocalDefaultCustomFields("");
+      setLocalPersonaFieldsOn([...DEFAULT_PERSONA_STATS_FIELDS_ON]);
+      setLocalPersonaCustomFields("");
+      setPortraitRewritePromptDraft("");
+      setEditingPortraitRewritePrompt(false);
       setLocalUseAvatarReferences(false);
       setLocalIncludeCharacterAppearance(false);
+      setLocalReferencePictureTarget("auto");
+      setLocalWriterReferenceInstruction("");
       setLocalImagePositivePrompt("");
       setLocalImageNegativePrompt("");
       setLocalProseGuardianBanned(DEFAULT_PROSE_GUARDIAN_BANNED_WORDS);
@@ -1224,6 +1424,7 @@ export function AgentEditor() {
       setLocalSecretPlotPrompt("");
       setLocalCustomCapabilities({});
       setLocalContextSources({ ...DEFAULT_CUSTOM_AGENT_CONTEXT_SOURCES });
+      setLocalTrackerDataSections(null);
       setLocalResultType("context_injection");
       setLocalOutputOptions({ jsonContextOutput: false, hideOutput: false });
       setLocalIncludePreGenInjections(false);
@@ -1231,6 +1432,8 @@ export function AgentEditor() {
       setLocalLorebookWriteEnabled(false);
       setLocalWritableLorebookId("");
       setLocalLorebookReadBehindMessages(0);
+      setLocalLorebookOrderMode("fixed");
+      setLocalFixedLorebookOrder(String(DEFAULT_LOREBOOK_WRITER_ORDER));
       setLocalLorebookBackfillEnabled(false);
       setLocalLorebookBackfillChunkSize(DEFAULT_LOREBOOK_BACKFILL_CHUNK_SIZE);
       setLocalMusicProvider("spotify");
@@ -1249,6 +1452,7 @@ export function AgentEditor() {
     isCustomAgent,
     normalizeTextConnectionOverride,
     normalizeImageConnectionOverride,
+    setPortraitRewritePromptDraft,
   ]);
 
   // Fetch music connection status when viewing Music DJ.
@@ -1265,12 +1469,14 @@ export function AgentEditor() {
 
   // Default prompt for this agent type. Music DJ has a separate built-in prompt per
   // provider, so show the service-specific prompt when that provider is selected.
+  // Mari opens a saved config by its id: look the prompt up by the built-in's type, not that id.
+  const defaultPromptType = builtIn?.id ?? agentDetailId;
   const defaultPrompt = useMemo(
     () =>
-      agentDetailId
-        ? getDefaultAgentPrompt(musicDjCustomMode ? "local-music" : musicDjYoutubeMode ? "youtube" : agentDetailId)
+      defaultPromptType
+        ? getDefaultAgentPrompt(musicDjCustomMode ? "local-music" : musicDjYoutubeMode ? "youtube" : defaultPromptType)
         : "",
-    [agentDetailId, musicDjCustomMode, musicDjYoutubeMode],
+    [defaultPromptType, musicDjCustomMode, musicDjYoutubeMode],
   );
 
   // Lorebook Keeper agent — run interval setting
@@ -1287,6 +1493,23 @@ export function AgentEditor() {
   const isIllustratorAgent = agentDetailId === "illustrator" || dbConfig?.type === "illustrator";
   const isCustomImagePromptAgent = (isCustomAgent || isNewCustomAgent) && localResultType === "image_prompt";
   const supportsImagePromptSettings = isIllustratorAgent || isCustomImagePromptAgent;
+  // Persona Stats changes the persona's outfit (#10465), the Character Tracker the chat characters' (#10134).
+  const isWardrobePersonaAgent =
+    agentDetailId === "persona-stats" ||
+    dbConfig?.type === "persona-stats" ||
+    ((isCustomAgent || isNewCustomAgent) &&
+      localResultType === "persona_stats_update" &&
+      localCustomCapabilities.edit_trackers === true);
+  const isWardrobeAgent =
+    isWardrobePersonaAgent ||
+    agentDetailId === "character-tracker" ||
+    dbConfig?.type === "character-tracker" ||
+    ((isCustomAgent || isNewCustomAgent) &&
+      localResultType === "character_tracker_update" &&
+      localCustomCapabilities.edit_trackers === true);
+  const defaultWardrobeInstruction = defaultWardrobeInstructionFor(
+    isWardrobePersonaAgent ? "persona_stats_update" : "character_tracker_update",
+  );
   const isStoryboardAgent = agentDetailId === "storyboard" || dbConfig?.type === "storyboard";
 
   // Knowledge Retrieval agent — lorebook source selector
@@ -1352,7 +1575,6 @@ export function AgentEditor() {
   const { data: allKnowledgeSources } = useKnowledgeSources();
   const uploadSource = useUploadKnowledgeSource();
   const deleteSource = useDeleteKnowledgeSource();
-  const fileInputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!isMusicAgent || !dbConfig?.id) {
       setSpotifyStatus(null);
@@ -1418,7 +1640,7 @@ export function AgentEditor() {
   const [utilitySlotServesThisAgent, setUtilitySlotServesThisAgent] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    if (!utilityAgentType || import.meta.env.VITE_MARINARA_LITE === "true") {
+    if (!utilityAgentType || IS_LITE_BUILD) {
       setUtilitySlotServesThisAgent(false);
       return;
     }
@@ -1476,7 +1698,8 @@ export function AgentEditor() {
     const selectedPhase = resolveCustomAgentPhase(localPhase, localResultType, isEditingCustomAgent);
     const savedPhase = normalizeAgentPhaseForType(agentType, selectedPhase);
     const mayIncludeTurnData = isEditingCustomAgent && savedPhase === "post_processing";
-    const activationKeywords = isEditingCustomAgent ? parseActivationKeywordsText(localActivationKeywordsText) : [];
+    const activationGateAvailable = isEditingCustomAgent || (!!builtIn && agentSupportsActivationGate(builtIn.id));
+    const activationKeywords = activationGateAvailable ? parseActivationKeywordsText(localActivationKeywordsText) : [];
     const activationScanDepth =
       localActivationScanDepth === ""
         ? DEFAULT_CUSTOM_AGENT_ACTIVATION_SCAN_DEPTH
@@ -1500,6 +1723,13 @@ export function AgentEditor() {
     if (lorebookWriterEnabled && !writableLorebookId) {
       return "Select a target lorebook before enabling lorebook writing for this agent.";
     }
+    if (
+      (lorebookWriterEnabled || lorebookReadBehindEnabled) &&
+      localLorebookOrderMode === "fixed" &&
+      newLorebookEntryOrder === undefined
+    ) {
+      return localizeUi("ui.agents.agenteditor.invalidFixedLorebookOrder");
+    }
     const effectiveEnabledTools = Array.from(
       new Set(
         lorebookWriterEnabled
@@ -1507,7 +1737,7 @@ export function AgentEditor() {
           : localEnabledTools.filter((tool) => tool !== LOREBOOK_WRITE_TOOL_NAME),
       ),
     ).filter((tool) => customCapabilities.edit_messages === true || tool !== MESSAGE_EDIT_TOOL_NAME);
-    const savedAuthor = localAuthor.trim() || (builtIn ? DEFAULT_AGENT_AUTHOR : "Unknown");
+    const savedAuthor = liveBuiltIn ? (liveBuiltIn.author ?? DEFAULT_AGENT_AUTHOR) : localAuthor.trim() || "Unknown";
     const savedPromptTemplates = normalizeAgentPromptTemplateOptions(localPromptTemplates);
 
     // Preserve OAuth fields the form doesn't expose. The server replaces
@@ -1523,6 +1753,8 @@ export function AgentEditor() {
       // YouTube key is encrypted server-side and not exposed by the form — preserve it
       // so a normal agent Save doesn't wipe the stored key.
       "youtubeApiKey",
+      // Folders linked to characters are set from Chat Settings, not this form (#8901).
+      "customMusicCharacterFolders",
       "customAgentRepositorySource",
       CUSTOM_AGENT_IMPORT_SOURCE_SETTING,
       CUSTOM_AGENT_PERMISSIONS_EXPLICIT_SETTING,
@@ -1533,9 +1765,10 @@ export function AgentEditor() {
     const savedImageConnectionId =
       agentType === "background" ? "" : normalizeImageConnectionOverride(localImageConnectionId);
 
+    // A built-in's description and author come from its package manifest (#10500); the server enforces both.
     const payload = {
       name: localName,
-      description: localDescription,
+      description: liveBuiltIn ? liveBuiltIn.description : localDescription,
       phase: savedPhase,
       enabled: true,
       connectionId: savedConnectionId || null,
@@ -1547,6 +1780,9 @@ export function AgentEditor() {
         ...(isEditingCustomAgent ? { customCapabilities } : {}),
         ...(isEditingCustomAgent ? { homeWidgets: localHomeWidgets } : {}),
         contextSources: localContextSources,
+        ...(localContextSources.trackerData && localTrackerDataSections
+          ? { [AGENT_TRACKER_DATA_SECTIONS_SETTING]: localTrackerDataSections }
+          : {}),
         batchWithOtherAgents: localBatchWithOtherAgents,
         ...(isEditingCustomAgent ? { resultType: localResultType } : {}),
         ...(isEditingCustomAgent ? localOutputOptions : {}),
@@ -1557,12 +1793,17 @@ export function AgentEditor() {
               activationScanDepth,
             }
           : {}),
-        ...(isEditingCustomAgent && localActivationQuestion.trim()
+        ...(activationGateAvailable && localActivationQuestion.trim()
           ? {
               activationQuestion: localActivationQuestion.trim(),
               activationThreshold: localActivationThreshold,
               activationScanDepth,
               ...(localActivationMaxSkip !== "" ? { activationMaxSkip: localActivationMaxSkip } : {}),
+              ...(localActivationPictures > 0 ? { activationPictures: localActivationPictures } : {}),
+              ...(localActivationClips > 0 ? { activationClips: localActivationClips } : {}),
+              ...((localActivationPictures > 0 || localActivationClips > 0) && localActivationMediaWithin !== ""
+                ? { activationMediaWithin: localActivationMediaWithin }
+                : {}),
             }
           : {}),
         ...(mayIncludeTurnData && localIncludePreGenInjections ? { includePreGenInjections: true } : {}),
@@ -1577,7 +1818,7 @@ export function AgentEditor() {
         ...(localInjectAsSection ? { injectAsSection: true } : {}),
         ...(isMusicAgent
           ? {
-              musicProvider: localMusicProvider,
+              musicProvider: musicProviderForPlayerSource(localMusicProvider),
               customMusicSource: localCustomMusicSource,
               customMusicFolder: normalizeCustomMusicFolderInput(localCustomMusicFolder),
               ...(localCustomMusicExternalFolder.trim()
@@ -1593,6 +1834,7 @@ export function AgentEditor() {
               writableLorebookIds: [writableLorebookId],
             }
           : {}),
+        ...(lorebookWriterEnabled || lorebookReadBehindEnabled ? { newLorebookEntryOrder } : {}),
         ...(lorebookReadBehindEnabled ? { lorebookReadBehindMessages: localLorebookReadBehindMessages } : {}),
         ...(lorebookReadBehindEnabled
           ? {
@@ -1617,13 +1859,38 @@ export function AgentEditor() {
         // Retrieval to Router would leave behind stale file IDs the user can no
         // longer see or remove via the UI.
         ...(isKnowledgeRetrievalAgent && localSourceFileIds.length > 0 ? { sourceFileIds: localSourceFileIds } : {}),
+        ...(isKnowledgeRetrievalAgent && localSearchFilesByPage ? { searchFilesByPage: true } : {}),
         ...(savedImageConnectionId ? { imageConnectionId: savedImageConnectionId } : {}),
         ...(localAutoGenerateAvatars ? { autoGenerateAvatars: true } : {}),
         ...(localIncludeOutfitInAvatars ? {} : { includeOutfitInAvatars: false }),
+        ...(localUseCardReferenceInPortraits ? { useCardReferenceInPortraits: true } : {}),
+        ...serializeTrackerPortraitRewriteSettings({
+          enabled: localRewritePortraitPrompts,
+          prompt: localPortraitRewritePrompt,
+        }),
+        ...serializeTrackerWardrobeSettings({
+          enabled: localChangeOutfitsFromStory,
+          instruction: localWardrobeInstruction,
+          defaultInstruction: defaultWardrobeInstruction,
+        }),
+        ...serializeCharacterTrackerFieldSettings({
+          fieldsOff: localCharacterFieldsOff,
+          defaultCustomFields: localDefaultCustomFields,
+        }),
+        ...serializePersonaStatsFieldSettings({
+          fieldsOn: localPersonaFieldsOn,
+          customFields: localPersonaCustomFields,
+        }),
         ...(supportsImagePromptSettings
           ? {
               useAvatarReferences: localUseAvatarReferences,
               includeCharacterAppearance: localIncludeCharacterAppearance,
+              ...(isIllustratorAgent
+                ? {
+                    referencePictureTarget: localReferencePictureTarget,
+                    writerReferenceInstruction: localWriterReferenceInstruction.trim(),
+                  }
+                : {}),
             }
           : {}),
         ...(isStoryboardAgent ? storyboardSettingsForStorage(localStoryboardSettings) : {}),
@@ -1659,6 +1926,7 @@ export function AgentEditor() {
     localOutputOptions,
     localCustomCapabilities,
     localContextSources,
+    localTrackerDataSections,
     localConnectionId,
     localImageConnectionId,
     localIncludePreGenInjections,
@@ -1677,6 +1945,9 @@ export function AgentEditor() {
     localActivationQuestion,
     localActivationThreshold,
     localActivationMaxSkip,
+    localActivationPictures,
+    localActivationClips,
+    localActivationMediaWithin,
     localActivationKeywordsText,
     localActivationScanDepth,
     localInjectAsSection,
@@ -1684,6 +1955,8 @@ export function AgentEditor() {
     localLorebookWriteEnabled,
     localWritableLorebookId,
     localLorebookReadBehindMessages,
+    localLorebookOrderMode,
+    newLorebookEntryOrder,
     localLorebookBackfillEnabled,
     localLorebookBackfillChunkSize,
     localMusicProvider,
@@ -1696,10 +1969,23 @@ export function AgentEditor() {
     localBatchWithOtherAgents,
     localSourceLorebookIds,
     localSourceFileIds,
+    localSearchFilesByPage,
     localAutoGenerateAvatars,
     localIncludeOutfitInAvatars,
+    localUseCardReferenceInPortraits,
+    localRewritePortraitPrompts,
+    localPortraitRewritePrompt,
+    localChangeOutfitsFromStory,
+    localWardrobeInstruction,
+    defaultWardrobeInstruction,
+    localCharacterFieldsOff,
+    localDefaultCustomFields,
+    localPersonaFieldsOn,
+    localPersonaCustomFields,
     localUseAvatarReferences,
     localIncludeCharacterAppearance,
+    localReferencePictureTarget,
+    localWriterReferenceInstruction,
     localProseGuardianBanned,
     localProseGuardianAvoid,
     localProseGuardianPrefer,
@@ -1741,13 +2027,18 @@ export function AgentEditor() {
   }, [loadTick]);
 
   const handleSave = useCallback(async () => {
-    if (!agentDetailId) return;
+    if (!agentDetailId) return false;
     setSaveError(null);
     const payload = buildSavePayload();
     if (typeof payload === "string") {
       setSaveError(payload);
-      return;
+      return false;
     }
+
+    const saveAgentDetailId = agentDetailId;
+    const savePortraitRewritePrompt = localPortraitRewritePrompt;
+    const savePortraitRewritePromptRev = portraitRewritePromptRevRef.current;
+    const saveEditRevision = editRevisionRef.current;
 
     try {
       if (dbConfig) {
@@ -1772,7 +2063,8 @@ export function AgentEditor() {
             payload.connectionId === storedConnection
           )
             delete patch.connectionId;
-          patch.settings = rebaseUntouchedKeys(
+          // The Tracker Data mode (Off / All / Pick) spans two keys and rebases as one unit.
+          patch.settings = rebaseAgentSettings(
             payload.settings,
             loadedSave.payload.settings,
             parseAgentSettingsRecord(loadedSave.config.settings),
@@ -1800,10 +2092,28 @@ export function AgentEditor() {
           openAgentDetail(created.id);
         }
       }
-      setDirty(false);
-      setSavedFlash(true);
-      setTimeout(() => setSavedFlash(false), 1500);
-      return true;
+      const saveSnapshotCurrent =
+        activeAgentDetailIdRef.current === saveAgentDetailId &&
+        portraitRewritePromptRevRef.current === savePortraitRewritePromptRev &&
+        editRevisionRef.current === saveEditRevision;
+      if (
+        shouldClearTrackerPortraitRewriteDraftAfterSave({
+          savedPrompt: savePortraitRewritePrompt,
+          startedAgentId: saveAgentDetailId,
+          currentAgentId: activeAgentDetailIdRef.current,
+          startedRevision: savePortraitRewritePromptRev,
+          currentRevision: portraitRewritePromptRevRef.current,
+        })
+      ) {
+        setPortraitRewritePromptDraft("");
+        setEditingPortraitRewritePrompt(false);
+      }
+      if (saveSnapshotCurrent) {
+        setDirty(false);
+        setSavedFlash(true);
+        setTimeout(() => setSavedFlash(false), 1500);
+      }
+      return saveSnapshotCurrent;
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : "Failed to save agent config");
       return false;
@@ -1818,7 +2128,202 @@ export function AgentEditor() {
     updateAgent,
     createAgent,
     openAgentDetail,
+    localPortraitRewritePrompt,
+    setPortraitRewritePromptDraft,
   ]);
+  // Unsaved edits survive a reload, as in the Character editor (user panel 3, PV6). Keys are never written
+  // to browser storage, and a new agent has no saved copy to come back to.
+  useEditorLeaveSave(
+    `agentDetailId:${agentDetailId}`,
+    dirty,
+    handleSave,
+    updateAgent.isPending || createAgent.isPending,
+    {
+      ready: Boolean(dbConfig || builtIn) && !isNewCustomAgent,
+      name: localName,
+      get: () => ({
+        localName,
+        localDescription,
+        localPhase,
+        localConnectionId,
+        localImageConnectionId,
+        localContextSize,
+        localMaxTokens,
+        localRunInterval,
+        localVideoRunInterval,
+        localEchoMessageDelaySeconds,
+        localActivationQuestion,
+        localActivationThreshold,
+        localActivationMaxSkip,
+        localActivationPictures,
+        localActivationClips,
+        localActivationMediaWithin,
+        localActivationKeywordsText,
+        localActivationScanDepth,
+        localPrompt,
+        localAuthor,
+        localPromptTemplates,
+        localResultType,
+        localOutputOptions,
+        localCustomCapabilities,
+        localContextSources,
+        localInjectAsSection,
+        localIncludePreGenInjections,
+        localIncludeParallelResults,
+        localEnabledTools,
+        localLorebookWriteEnabled,
+        localWritableLorebookId,
+        localLorebookReadBehindMessages,
+        localLorebookBackfillEnabled,
+        localLorebookBackfillChunkSize,
+        localMusicProvider,
+        localCustomMusicSource,
+        localCustomMusicFolder,
+        localCustomMusicExternalFolder,
+        localSourceLorebookIds,
+        localUseChatActiveLorebooks,
+        localTriggerLorebooksForAgentCalls,
+        localBatchWithOtherAgents,
+        localSourceFileIds,
+        localSearchFilesByPage,
+        localAutoGenerateAvatars,
+        localIncludeOutfitInAvatars,
+        localUseAvatarReferences,
+        localIncludeCharacterAppearance,
+        localImagePositivePrompt,
+        localImageNegativePrompt,
+        localStoryboardSettings,
+        localHomeWidgets,
+        localProseGuardianBanned,
+        localProseGuardianAvoid,
+        localProseGuardianPrefer,
+        localProseGuardianHoldForRewrite,
+        localSecretPlotEnabled,
+        localSecretPlotRunInterval,
+        localSecretPlotPrompt,
+      }),
+      restore: (value) => {
+        if (!value || typeof value !== "object") return;
+        const kept = value as Record<string, unknown>;
+        if ("localName" in kept) setLocalName(kept.localName as typeof localName);
+        if ("localDescription" in kept) setLocalDescription(kept.localDescription as typeof localDescription);
+        if ("localPhase" in kept) setLocalPhase(kept.localPhase as typeof localPhase);
+        if ("localConnectionId" in kept) setLocalConnectionId(kept.localConnectionId as typeof localConnectionId);
+        if ("localImageConnectionId" in kept)
+          setLocalImageConnectionId(kept.localImageConnectionId as typeof localImageConnectionId);
+        if ("localContextSize" in kept) setLocalContextSize(kept.localContextSize as typeof localContextSize);
+        if ("localMaxTokens" in kept) setLocalMaxTokens(kept.localMaxTokens as typeof localMaxTokens);
+        if ("localRunInterval" in kept) setLocalRunInterval(kept.localRunInterval as typeof localRunInterval);
+        if ("localVideoRunInterval" in kept)
+          setLocalVideoRunInterval(kept.localVideoRunInterval as typeof localVideoRunInterval);
+        if ("localEchoMessageDelaySeconds" in kept)
+          setLocalEchoMessageDelaySeconds(kept.localEchoMessageDelaySeconds as typeof localEchoMessageDelaySeconds);
+        if ("localActivationQuestion" in kept)
+          setLocalActivationQuestion(kept.localActivationQuestion as typeof localActivationQuestion);
+        if ("localActivationThreshold" in kept)
+          setLocalActivationThreshold(kept.localActivationThreshold as typeof localActivationThreshold);
+        if ("localActivationMaxSkip" in kept)
+          setLocalActivationMaxSkip(kept.localActivationMaxSkip as typeof localActivationMaxSkip);
+        if ("localActivationPictures" in kept)
+          setLocalActivationPictures(kept.localActivationPictures as typeof localActivationPictures);
+        if ("localActivationClips" in kept)
+          setLocalActivationClips(kept.localActivationClips as typeof localActivationClips);
+        if ("localActivationMediaWithin" in kept)
+          setLocalActivationMediaWithin(kept.localActivationMediaWithin as typeof localActivationMediaWithin);
+        if ("localActivationKeywordsText" in kept)
+          setLocalActivationKeywordsText(kept.localActivationKeywordsText as typeof localActivationKeywordsText);
+        if ("localActivationScanDepth" in kept)
+          setLocalActivationScanDepth(kept.localActivationScanDepth as typeof localActivationScanDepth);
+        if ("localPrompt" in kept) setLocalPrompt(kept.localPrompt as typeof localPrompt);
+        if ("localAuthor" in kept) setLocalAuthor(kept.localAuthor as typeof localAuthor);
+        if ("localPromptTemplates" in kept)
+          setLocalPromptTemplates(kept.localPromptTemplates as typeof localPromptTemplates);
+        if ("localResultType" in kept) setLocalResultType(kept.localResultType as typeof localResultType);
+        if ("localOutputOptions" in kept) setLocalOutputOptions(kept.localOutputOptions as typeof localOutputOptions);
+        if ("localCustomCapabilities" in kept)
+          setLocalCustomCapabilities(kept.localCustomCapabilities as typeof localCustomCapabilities);
+        if ("localContextSources" in kept)
+          setLocalContextSources(kept.localContextSources as typeof localContextSources);
+        if ("localInjectAsSection" in kept)
+          setLocalInjectAsSection(kept.localInjectAsSection as typeof localInjectAsSection);
+        if ("localIncludePreGenInjections" in kept)
+          setLocalIncludePreGenInjections(kept.localIncludePreGenInjections as typeof localIncludePreGenInjections);
+        if ("localIncludeParallelResults" in kept)
+          setLocalIncludeParallelResults(kept.localIncludeParallelResults as typeof localIncludeParallelResults);
+        if ("localEnabledTools" in kept) setLocalEnabledTools(kept.localEnabledTools as typeof localEnabledTools);
+        if ("localLorebookWriteEnabled" in kept)
+          setLocalLorebookWriteEnabled(kept.localLorebookWriteEnabled as typeof localLorebookWriteEnabled);
+        if ("localWritableLorebookId" in kept)
+          setLocalWritableLorebookId(kept.localWritableLorebookId as typeof localWritableLorebookId);
+        if ("localLorebookReadBehindMessages" in kept)
+          setLocalLorebookReadBehindMessages(
+            kept.localLorebookReadBehindMessages as typeof localLorebookReadBehindMessages,
+          );
+        if ("localLorebookBackfillEnabled" in kept)
+          setLocalLorebookBackfillEnabled(kept.localLorebookBackfillEnabled as typeof localLorebookBackfillEnabled);
+        if ("localLorebookBackfillChunkSize" in kept)
+          setLocalLorebookBackfillChunkSize(
+            kept.localLorebookBackfillChunkSize as typeof localLorebookBackfillChunkSize,
+          );
+        if ("localMusicProvider" in kept) setLocalMusicProvider(kept.localMusicProvider as typeof localMusicProvider);
+        if ("localCustomMusicSource" in kept)
+          setLocalCustomMusicSource(kept.localCustomMusicSource as typeof localCustomMusicSource);
+        if ("localCustomMusicFolder" in kept)
+          setLocalCustomMusicFolder(kept.localCustomMusicFolder as typeof localCustomMusicFolder);
+        if ("localCustomMusicExternalFolder" in kept)
+          setLocalCustomMusicExternalFolder(
+            kept.localCustomMusicExternalFolder as typeof localCustomMusicExternalFolder,
+          );
+        if ("localSourceLorebookIds" in kept)
+          setLocalSourceLorebookIds(kept.localSourceLorebookIds as typeof localSourceLorebookIds);
+        if ("localUseChatActiveLorebooks" in kept)
+          setLocalUseChatActiveLorebooks(kept.localUseChatActiveLorebooks as typeof localUseChatActiveLorebooks);
+        if ("localTriggerLorebooksForAgentCalls" in kept)
+          setLocalTriggerLorebooksForAgentCalls(
+            kept.localTriggerLorebooksForAgentCalls as typeof localTriggerLorebooksForAgentCalls,
+          );
+        if ("localBatchWithOtherAgents" in kept)
+          setLocalBatchWithOtherAgents(kept.localBatchWithOtherAgents as typeof localBatchWithOtherAgents);
+        if ("localSourceFileIds" in kept) setLocalSourceFileIds(kept.localSourceFileIds as typeof localSourceFileIds);
+        if ("localSearchFilesByPage" in kept)
+          setLocalSearchFilesByPage(kept.localSearchFilesByPage as typeof localSearchFilesByPage);
+        if ("localAutoGenerateAvatars" in kept)
+          setLocalAutoGenerateAvatars(kept.localAutoGenerateAvatars as typeof localAutoGenerateAvatars);
+        if ("localIncludeOutfitInAvatars" in kept)
+          setLocalIncludeOutfitInAvatars(kept.localIncludeOutfitInAvatars as typeof localIncludeOutfitInAvatars);
+        if ("localUseAvatarReferences" in kept)
+          setLocalUseAvatarReferences(kept.localUseAvatarReferences as typeof localUseAvatarReferences);
+        if ("localIncludeCharacterAppearance" in kept)
+          setLocalIncludeCharacterAppearance(
+            kept.localIncludeCharacterAppearance as typeof localIncludeCharacterAppearance,
+          );
+        if ("localImagePositivePrompt" in kept)
+          setLocalImagePositivePrompt(kept.localImagePositivePrompt as typeof localImagePositivePrompt);
+        if ("localImageNegativePrompt" in kept)
+          setLocalImageNegativePrompt(kept.localImageNegativePrompt as typeof localImageNegativePrompt);
+        if ("localStoryboardSettings" in kept)
+          setLocalStoryboardSettings(kept.localStoryboardSettings as typeof localStoryboardSettings);
+        if ("localHomeWidgets" in kept) setLocalHomeWidgets(kept.localHomeWidgets as typeof localHomeWidgets);
+        if ("localProseGuardianBanned" in kept)
+          setLocalProseGuardianBanned(kept.localProseGuardianBanned as typeof localProseGuardianBanned);
+        if ("localProseGuardianAvoid" in kept)
+          setLocalProseGuardianAvoid(kept.localProseGuardianAvoid as typeof localProseGuardianAvoid);
+        if ("localProseGuardianPrefer" in kept)
+          setLocalProseGuardianPrefer(kept.localProseGuardianPrefer as typeof localProseGuardianPrefer);
+        if ("localProseGuardianHoldForRewrite" in kept)
+          setLocalProseGuardianHoldForRewrite(
+            kept.localProseGuardianHoldForRewrite as typeof localProseGuardianHoldForRewrite,
+          );
+        if ("localSecretPlotEnabled" in kept)
+          setLocalSecretPlotEnabled(kept.localSecretPlotEnabled as typeof localSecretPlotEnabled);
+        if ("localSecretPlotRunInterval" in kept)
+          setLocalSecretPlotRunInterval(kept.localSecretPlotRunInterval as typeof localSecretPlotRunInterval);
+        if ("localSecretPlotPrompt" in kept)
+          setLocalSecretPlotPrompt(kept.localSecretPlotPrompt as typeof localSecretPlotPrompt);
+        setDirty(true);
+      },
+    },
+  );
 
   const handleExportAgent = () => {
     if (!agentDetailId) return;
@@ -1827,7 +2332,8 @@ export function AgentEditor() {
     const selectedPhase = resolveCustomAgentPhase(localPhase, localResultType, isEditingCustomAgent);
     const savedPhase = normalizeAgentPhaseForType(agentType, selectedPhase);
     const mayIncludeTurnData = isEditingCustomAgent && savedPhase === "post_processing";
-    const activationKeywords = isEditingCustomAgent ? parseActivationKeywordsText(localActivationKeywordsText) : [];
+    const activationGateAvailable = isEditingCustomAgent || (!!builtIn && agentSupportsActivationGate(builtIn.id));
+    const activationKeywords = activationGateAvailable ? parseActivationKeywordsText(localActivationKeywordsText) : [];
     const activationScanDepth =
       localActivationScanDepth === ""
         ? DEFAULT_CUSTOM_AGENT_ACTIVATION_SCAN_DEPTH
@@ -1860,26 +2366,42 @@ export function AgentEditor() {
           : localEnabledTools.filter((tool) => tool !== LOREBOOK_WRITE_TOOL_NAME),
       ),
     ).filter((tool) => customCapabilities.edit_messages === true || tool !== MESSAGE_EDIT_TOOL_NAME);
-    const savedAuthor = localAuthor.trim() || (builtIn ? DEFAULT_AGENT_AUTHOR : "Unknown");
+    const savedAuthor = liveBuiltIn ? (liveBuiltIn.author ?? DEFAULT_AGENT_AUTHOR) : localAuthor.trim() || "Unknown";
     const savedPromptTemplates = normalizeAgentPromptTemplateOptions(localPromptTemplates);
     const exportingMusicAgent = agentType === "spotify";
+    if (
+      (lorebookWriterEnabled || lorebookReadBehindEnabled) &&
+      localLorebookOrderMode === "fixed" &&
+      newLorebookEntryOrder === undefined
+    ) {
+      toast.error(localizeUi("ui.agents.agenteditor.invalidFixedLorebookOrder"));
+      return;
+    }
     const settings = sanitizeAgentSettingsForTransfer({
       author: savedAuthor,
       promptTemplates: savedPromptTemplates,
       ...(isEditingCustomAgent ? { customCapabilities } : {}),
       ...(isEditingCustomAgent ? { homeWidgets: localHomeWidgets } : {}),
       contextSources: localContextSources,
+      ...(localContextSources.trackerData && localTrackerDataSections
+        ? { [AGENT_TRACKER_DATA_SECTIONS_SETTING]: localTrackerDataSections }
+        : {}),
       batchWithOtherAgents: localBatchWithOtherAgents,
       ...(isEditingCustomAgent ? { resultType: localResultType } : {}),
       ...(isEditingCustomAgent ? localOutputOptions : {}),
       ...(isEditingCustomAgent ? { triggerLorebooksForAgentCalls: localTriggerLorebooksForAgentCalls } : {}),
       ...(activationKeywords.length > 0 ? { activationKeywords, activationScanDepth } : {}),
-      ...(isEditingCustomAgent && localActivationQuestion.trim()
+      ...(activationGateAvailable && localActivationQuestion.trim()
         ? {
             activationQuestion: localActivationQuestion.trim(),
             activationThreshold: localActivationThreshold,
             activationScanDepth,
             ...(localActivationMaxSkip !== "" ? { activationMaxSkip: localActivationMaxSkip } : {}),
+            ...(localActivationPictures > 0 ? { activationPictures: localActivationPictures } : {}),
+            ...(localActivationClips > 0 ? { activationClips: localActivationClips } : {}),
+            ...((localActivationPictures > 0 || localActivationClips > 0) && localActivationMediaWithin !== ""
+              ? { activationMediaWithin: localActivationMediaWithin }
+              : {}),
           }
         : {}),
       ...(mayIncludeTurnData && localIncludePreGenInjections ? { includePreGenInjections: true } : {}),
@@ -1894,12 +2416,9 @@ export function AgentEditor() {
       ...(localInjectAsSection ? { injectAsSection: true } : {}),
       ...(exportingMusicAgent
         ? {
-            musicProvider: localMusicProvider,
+            musicProvider: musicProviderForPlayerSource(localMusicProvider),
             customMusicSource: localCustomMusicSource,
             customMusicFolder: normalizeCustomMusicFolderInput(localCustomMusicFolder),
-            ...(localCustomMusicExternalFolder.trim()
-              ? { customMusicExternalFolder: localCustomMusicExternalFolder.trim() }
-              : {}),
           }
         : {}),
       enabledTools: exportingMusicAgent && localMusicProvider !== "spotify" ? [] : effectiveEnabledTools,
@@ -1910,6 +2429,7 @@ export function AgentEditor() {
             writableLorebookIds: [writableLorebookId],
           }
         : {}),
+      ...(lorebookWriterEnabled || lorebookReadBehindEnabled ? { newLorebookEntryOrder } : {}),
       ...(lorebookReadBehindEnabled ? { lorebookReadBehindMessages: localLorebookReadBehindMessages } : {}),
       ...(lorebookReadBehindEnabled
         ? {
@@ -1930,13 +2450,38 @@ export function AgentEditor() {
         ? { sourceLorebookIds: localSourceLorebookIds }
         : {}),
       ...(isKnowledgeRetrievalAgent && localSourceFileIds.length > 0 ? { sourceFileIds: localSourceFileIds } : {}),
+      ...(isKnowledgeRetrievalAgent && localSearchFilesByPage ? { searchFilesByPage: true } : {}),
       ...(agentType !== "background" && localImageConnectionId ? { imageConnectionId: localImageConnectionId } : {}),
       ...(localAutoGenerateAvatars ? { autoGenerateAvatars: true } : {}),
       ...(localIncludeOutfitInAvatars ? {} : { includeOutfitInAvatars: false }),
+      ...(localUseCardReferenceInPortraits ? { useCardReferenceInPortraits: true } : {}),
+      ...serializeTrackerPortraitRewriteSettings({
+        enabled: localRewritePortraitPrompts,
+        prompt: localPortraitRewritePrompt,
+      }),
+      ...serializeTrackerWardrobeSettings({
+        enabled: localChangeOutfitsFromStory,
+        instruction: localWardrobeInstruction,
+        defaultInstruction: defaultWardrobeInstruction,
+      }),
+      ...serializeCharacterTrackerFieldSettings({
+        fieldsOff: localCharacterFieldsOff,
+        defaultCustomFields: localDefaultCustomFields,
+      }),
+      ...serializePersonaStatsFieldSettings({
+        fieldsOn: localPersonaFieldsOn,
+        customFields: localPersonaCustomFields,
+      }),
       ...(supportsImagePromptSettings
         ? {
             useAvatarReferences: localUseAvatarReferences,
             includeCharacterAppearance: localIncludeCharacterAppearance,
+            ...(isIllustratorAgent
+              ? {
+                  referencePictureTarget: localReferencePictureTarget,
+                  writerReferenceInstruction: localWriterReferenceInstruction.trim(),
+                }
+              : {}),
           }
         : {}),
       ...(isStoryboardAgent ? storyboardSettingsForStorage(localStoryboardSettings) : {}),
@@ -1966,7 +2511,7 @@ export function AgentEditor() {
         {
           type: agentType,
           name: localName,
-          description: localDescription,
+          description: liveBuiltIn ? liveBuiltIn.description : localDescription,
           phase: savedPhase,
           enabled: true,
           connectionId: null,
@@ -1995,15 +2540,19 @@ export function AgentEditor() {
     setDirty(true);
   }, [defaultPrompt]);
 
-  const markDirty = useCallback(() => setDirty(true), []);
+  const markDirty = useCallback(() => {
+    editRevisionRef.current += 1;
+    setDirty(true);
+  }, []);
 
   // Prof. Mari and the agent's own fields (`agent.update`), as in the Preset editor. A built-in agent
   // without a saved config has no record for her to change.
   const mariContentRef = useRef<HTMLDivElement>(null);
   const descriptionLabelId = useId();
+  const growingOrderDescriptionId = useId();
   const agentRecordId = dbConfig?.id ?? null;
   const scrollToMariField = useCallback(
-    (field: HTMLElement) => field.scrollIntoView({ block: "center", behavior: "smooth" }),
+    (field: HTMLElement) => field.scrollIntoView({ block: "center", behavior: scrollBehavior() }),
     [],
   );
   useMariEditorFields(mariContentRef, agentRecordId, !!dbConfig, scrollToMariField);
@@ -2012,7 +2561,7 @@ export function AgentEditor() {
     ({ name: localName, description: localDescription, promptTemplate: localPrompt })[fieldId] ?? "";
   const editMariField = (fieldId: string, text: string) => {
     const set = { name: setLocalName, description: setLocalDescription, promptTemplate: setLocalPrompt }[fieldId];
-    if (!set) return;
+    if (!set || (builtIn && fieldId === "description")) return;
     set(text);
     markDirty();
   };
@@ -2026,12 +2575,13 @@ export function AgentEditor() {
   }, [agentRecordId]);
   const mariReview = useMariFieldReview({
     entityId: agentRecordId,
+    readOnlyFields: builtIn ? BUILT_IN_READ_ONLY_MARI_FIELDS : undefined,
     current: mariFieldText,
     touched: (fieldId) => {
       if (!dirty || !dbConfig) return false;
       const saved: Record<string, unknown> = {
         name: dbConfig.name,
-        description: dbConfig.description,
+        description: builtIn ? builtIn.description : dbConfig.description,
         promptTemplate: dbConfig.promptTemplate || "",
       };
       return mariFieldText(fieldId) !== saved[fieldId];
@@ -2124,9 +2674,7 @@ export function AgentEditor() {
       setDirty(true);
       toast.success(localizeUi("ui.agents.agenteditor.selectedCustomMusicFolder"));
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : localizeUi("ui.agents.agenteditor.couldNotSelectACustomMusicFolder"),
-      );
+      toastError(error, localizeUi("ui.agents.agenteditor.couldNotSelectACustomMusicFolder"));
     }
   }, [localizeUi]);
 
@@ -2273,8 +2821,29 @@ export function AgentEditor() {
       ? "ui.agents.agenteditor.writePromptForJsonResultExample"
       : "ui.agents.agenteditor.writePromptForTextResultExample",
   )}\n\n${customResultExample.value}`;
+  const hasCustomPortraitRewritePrompt = isCustomTrackerPortraitRewritePrompt(localPortraitRewritePrompt);
+  const isEditingPortraitRewritePrompt = editingPortraitRewritePrompt || hasCustomPortraitRewritePrompt;
+  const showPortraitRewritePromptEditor = shouldShowTrackerPortraitRewriteEditor({
+    enabled: localRewritePortraitPrompts,
+    editing: editingPortraitRewritePrompt,
+    prompt: localPortraitRewritePrompt,
+  });
+
+  // An agent from the store that isn't installed (Image settings' Illustrator row, a Chat settings link) has no
+  // settings page yet: show its install page instead, in place, so Back returns to where the link was.
+  const replaceWithInstallPage = useUIStore((s) => s.replaceAgentDetailWithInstallPage);
+  const agentMissing = !!agentDetailId && agentDetailId !== "__new__" && !builtIn && !dbConfig;
+  const installPackageId = agentMissing
+    ? (capabilityCatalog.data?.packages.find((entry) => entry.manifest.id === agentDetailId)?.manifest.id ?? null)
+    : null;
+  useEffect(() => {
+    if (installPackageId) replaceWithInstallPage(installPackageId);
+  }, [installPackageId, replaceWithInstallPage]);
 
   // ── Loading / not found ──
+  if (agentMissing && (installPackageId || capabilityCatalog.isLoading)) {
+    return <div className="mari-editor-shell flex flex-1" aria-busy="true" />;
+  }
   if (!agentDetailId || (!builtIn && !dbConfig && agentDetailId !== "__new__")) {
     return (
       <div className="mari-editor-shell flex flex-1 items-center justify-center">
@@ -2298,6 +2867,7 @@ export function AgentEditor() {
       return;
     }
     await deleteAgent.mutateAsync(dbConfig.id);
+    toastDeleted(dbConfig.name);
     closeAgentDetail();
   };
 
@@ -2314,7 +2884,7 @@ export function AgentEditor() {
 
   return (
     <div className="mari-editor-shell mari-editor-legacy-bridge flex flex-1 flex-col overflow-hidden">
-      {/* ── Header ── */}
+      {/* Header */}
       {/* Downloaded agents: the store banner is the header, with Back and actions on top and logo and name below. */}
       {!overhaulActive && (
         <AgentDetailHeader
@@ -2444,15 +3014,16 @@ export function AgentEditor() {
         </div>
       )}
 
-      {/* ── Body ── */}
+      {/* Body */}
       <div
-        ref={mariContentRef}
         className={
           overhaulActive
             ? cn("ov-ed ov-agented", overhaulMobile && "ovm-drill-scope")
             : "mari-editor-content min-w-0 max-w-full overflow-x-hidden max-md:p-4"
         }
+        ref={mariContentRef}
         onScroll={(e) => {
+          if (overhaulActive) return;
           // Two thresholds so the header height change cannot toggle it back at once.
           const el = e.currentTarget;
           // Collapse only if the body still overflows past the expand threshold once the header shrinks to 72px.
@@ -2471,29 +3042,43 @@ export function AgentEditor() {
               setLocalName(next);
               markDirty();
             }}
-            meta={builtIn ? "Built-in agent" : "Custom agent"}
-            status={<OvSaveState dirty={dirty} saving={isPending} error={!!saveError} />}
+            meta={localizeUi(
+              !builtIn
+                ? "ui.overhaul.text.customAgent"
+                : capabilityCatalog.data?.provenance?.kind === "custom"
+                  ? "ui.overhaul.text.downloadedAgent"
+                  : "ui.overhaul.text.officialAgent",
+            )}
+            save={{ dirty: dirty || isNewCustomAgent, saving: isPending, error: !!saveError, onSave: handleSave }}
             actions={
               <>
-                <button type="button" className="ov-edbtn" onClick={handleExportAgent}>
-                  <Upload size={13} aria-hidden="true" />
-                  {localizeUi("chat.advancedMemory.export")}
-                </button>
-                <button
-                  type="button"
-                  className="ov-edbtn ov-edbtn--primary"
-                  onClick={handleSave}
-                  disabled={!dirty || isPending}
-                >
-                  <Save size={13} aria-hidden="true" />
-                  {savedFlash && !dirty
-                    ? localizeUi("chat.settings.inlineEditor.saved")
-                    : localizeUi("chat.settingsProfile.builder.save")}
-                </button>
+                {packageId && (
+                  <button
+                    type="button"
+                    className="ov-edbtn"
+                    onClick={() =>
+                      openModal("docs-viewer", {
+                        packageId,
+                        packageName: storeEntry?.manifest.name ?? builtIn?.name ?? (localName.trim() || packageId),
+                      })
+                    }
+                    title={localizeUi("ui.agents.agentcatalogview.readHowThisAgentWorks")}
+                    aria-label={localizeUi("ui.agents.agentcatalogview.readHowThisAgentWorks")}
+                  >
+                    <BookOpen size={13} aria-hidden="true" />
+                    {localizeUi("ui.agents.agenteditor.guide")}
+                  </button>
+                )}
               </>
             }
             menu={[
               { label: "Back to Agents", onSelect: handleClose },
+              // Export lives in ⋯ in every editor (QC panel 8, V-84).
+              {
+                label: localizeUi("chat.advancedMemory.export"),
+                icon: <Upload size={13} aria-hidden="true" />,
+                onSelect: handleExportAgent,
+              },
               ...(isCustomAgent && dbConfig
                 ? [{ label: "Delete agent", danger: true, onSelect: () => void handleDelete() }]
                 : []),
@@ -2524,52 +3109,81 @@ export function AgentEditor() {
               </button>
             </div>
           )}
-          {/* ── Description ── */}
+          {/* Description */}
           <FieldGroup
             inline
             label={localizeUi("chat.settings.inlineEditor.fields.description")}
             icon={<Info size="0.875rem" className="text-[var(--primary)]" />}
             help={localizeUi("ui.agents.agenteditor.aShortSummaryOfWhatThisAgentDoesPlus")}
           >
-            <div className="grid gap-3 sm:grid-cols-[1fr_14rem]">
-              <div className="flex min-w-0 flex-col gap-1.5" data-mari-field="description">
-                <span id={descriptionLabelId} className="text-[0.6875rem] font-medium text-[var(--muted-foreground)]">
-                  {localizeUi("chat.settings.inlineEditor.fields.description")}
-                </span>
-                <MariFieldReviewProvider value={mariReview.value}>
-                  <MariFieldReview field="description">
+            <div className="grid gap-3 @min-[40rem]:grid-cols-[1fr_14rem]">
+              {builtIn ? (
+                <>
+                  <div className="flex min-w-0 flex-col gap-1.5">
+                    <span className="text-[0.6875rem] font-medium text-[var(--muted-foreground)]">
+                      {localizeUi("chat.settings.inlineEditor.fields.description")}
+                    </span>
+                    <p className="rounded-xl bg-[var(--secondary)] px-3 py-2.5 text-sm text-[var(--muted-foreground)] ring-1 ring-[var(--border)] leading-relaxed">
+                      {liveBuiltIn?.description}
+                    </p>
+                  </div>
+                  <div className="flex min-w-0 flex-col gap-1.5">
+                    <span className="text-[0.6875rem] font-medium text-[var(--muted-foreground)]">
+                      {localizeUi("ui.agents.agenteditor.author")}
+                    </span>
+                    <p className="rounded-xl bg-[var(--secondary)] px-3 py-2.5 text-sm text-[var(--muted-foreground)] ring-1 ring-[var(--border)]">
+                      {liveBuiltIn?.author ?? DEFAULT_AGENT_AUTHOR}
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex min-w-0 flex-col gap-1.5" data-mari-field="description">
+                    <span
+                      id={descriptionLabelId}
+                      className="text-[0.6875rem] font-medium text-[var(--muted-foreground)]"
+                    >
+                      {localizeUi("chat.settings.inlineEditor.fields.description")}
+                    </span>
+                    <MariFieldReviewProvider value={mariReview.value}>
+                      <MariFieldReview field="description">
+                        <input
+                          value={localDescription}
+                          aria-labelledby={descriptionLabelId}
+                          onChange={(e) => {
+                            setLocalDescription(e.target.value);
+                            markDirty();
+                          }}
+                          onFocus={reportField(
+                            "description",
+                            localizeUi("chat.settings.inlineEditor.fields.description"),
+                          )}
+                          className="w-full rounded-xl bg-[var(--secondary)] px-3 py-2.5 text-sm ring-1 ring-[var(--border)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+                          placeholder={localizeUi("ui.agents.agenteditor.whatDoesThisAgentDo")}
+                        />
+                      </MariFieldReview>
+                    </MariFieldReviewProvider>
+                  </div>
+                  <label className="flex min-w-0 flex-col gap-1.5">
+                    <span className="text-[0.6875rem] font-medium text-[var(--muted-foreground)]">
+                      {localizeUi("ui.agents.agenteditor.author")}
+                    </span>
                     <input
-                      value={localDescription}
-                      aria-labelledby={descriptionLabelId}
+                      value={localAuthor}
                       onChange={(e) => {
-                        setLocalDescription(e.target.value);
+                        setLocalAuthor(e.target.value);
                         markDirty();
                       }}
-                      onFocus={reportField("description", localizeUi("chat.settings.inlineEditor.fields.description"))}
                       className="w-full rounded-xl bg-[var(--secondary)] px-3 py-2.5 text-sm ring-1 ring-[var(--border)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-                      placeholder={localizeUi("ui.agents.agenteditor.whatDoesThisAgentDo")}
+                      placeholder={localizeUi("ui.agents.agenteditor.yourName")}
                     />
-                  </MariFieldReview>
-                </MariFieldReviewProvider>
-              </div>
-              <label className="flex min-w-0 flex-col gap-1.5">
-                <span className="text-[0.6875rem] font-medium text-[var(--muted-foreground)]">
-                  {localizeUi("ui.agents.agenteditor.author")}
-                </span>
-                <input
-                  value={localAuthor}
-                  onChange={(e) => {
-                    setLocalAuthor(e.target.value);
-                    markDirty();
-                  }}
-                  className="w-full rounded-xl bg-[var(--secondary)] px-3 py-2.5 text-sm ring-1 ring-[var(--border)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-                  placeholder={builtIn ? DEFAULT_AGENT_AUTHOR : localizeUi("ui.agents.agenteditor.yourName")}
-                />
-              </label>
+                  </label>
+                </>
+              )}
             </div>
           </FieldGroup>
 
-          {/* ── 2D and 3D Avatars: the avatar setup ── */}
+          {/* 2D and 3D Avatars: the avatar setup */}
           {isAvatarAgent && (
             <FieldGroup
               label={localizeUi("avatars.setup.title")}
@@ -2579,7 +3193,7 @@ export function AgentEditor() {
               expanded={avatarSetupOpen}
               onExpandedChange={setAvatarSetupOpen}
             >
-              <Suspense fallback={<Loader2 size="1rem" className="animate-spin text-[var(--muted-foreground)]" />}>
+              <Suspense fallback={<Spinner size="md" className="text-[var(--muted-foreground)]" />}>
                 <AvatarAgentSetup agentId={currentAgentType} />
               </Suspense>
             </FieldGroup>
@@ -2592,30 +3206,47 @@ export function AgentEditor() {
               icon={<Zap size="0.875rem" className="text-[var(--primary)]" />}
               help={localizeUi("ui.agents.agenteditor.whenThisAgentRunsDuringGenerationPreGenerationRuns")}
             >
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                {(Object.entries(PHASE_META) as [AgentPhase, typeof phaseMeta][]).map(([phase, meta]) => {
-                  const isActive = normalizedLocalPhase === phase;
-                  const Icon = meta.icon;
-                  return (
-                    <button
-                      key={phase}
-                      onClick={() => {
-                        setLocalPhase(normalizeAgentPhaseForType(currentAgentType, phase));
-                        markDirty();
-                      }}
-                      className={cn(
-                        "flex flex-col items-center gap-1.5 rounded-xl p-3 text-xs ring-1 transition-all",
-                        isActive
-                          ? "bg-[var(--primary)]/10 ring-[var(--primary)] " + meta.color
-                          : "ring-[var(--border)] text-[var(--muted-foreground)] hover:bg-[var(--accent)]",
-                      )}
-                    >
-                      <Icon size="1rem" />
-                      <span className="font-medium">{meta.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              {/* New layout: one dropdown (each phase with its icon), not a card grid. */}
+              {overhaulActive ? (
+                <Select
+                  label={localizeUi("ui.agents.agenteditor.pipelinePhase")}
+                  value={normalizedLocalPhase}
+                  onChange={(phase) => {
+                    setLocalPhase(normalizeAgentPhaseForType(currentAgentType, phase));
+                    markDirty();
+                  }}
+                  options={(Object.entries(PHASE_META) as [AgentPhase, typeof phaseMeta][]).map(([phase, meta]) => {
+                    const Icon = meta.icon;
+                    return { value: phase, label: meta.label, icon: <Icon size="0.875rem" className={meta.color} /> };
+                  })}
+                  className="w-full rounded-lg bg-[var(--secondary)] px-2.5 py-1.5 text-xs ring-1 ring-[var(--border)] focus:outline-none focus:ring-[var(--ring)]"
+                />
+              ) : (
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  {(Object.entries(PHASE_META) as [AgentPhase, typeof phaseMeta][]).map(([phase, meta]) => {
+                    const isActive = normalizedLocalPhase === phase;
+                    const Icon = meta.icon;
+                    return (
+                      <button
+                        key={phase}
+                        onClick={() => {
+                          setLocalPhase(normalizeAgentPhaseForType(currentAgentType, phase));
+                          markDirty();
+                        }}
+                        className={cn(
+                          "flex flex-col items-center gap-1.5 rounded-xl p-3 text-xs ring-1 transition-all",
+                          isActive
+                            ? "bg-[var(--primary)]/10 ring-[var(--primary)] " + meta.color
+                            : "ring-[var(--border)] text-[var(--muted-foreground)] hover:bg-[var(--accent)]",
+                        )}
+                      >
+                        <Icon size="1rem" />
+                        <span className="font-medium">{meta.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
               <p className="mt-1.5 text-[0.625rem] text-[var(--muted-foreground)]">{phaseMeta.description}</p>
             </FieldGroup>
           )}
@@ -2669,26 +3300,27 @@ export function AgentEditor() {
                         markDirty();
                       }}
                     />
-                    <label className="flex items-center gap-2 text-xs">
-                      {localizeUi("ui.agents.agenteditor.homeWidgetSize")}
-                      <select
+                    <div className="flex items-center gap-2 text-xs">
+                      <label htmlFor={`home-widget-size-${widget.id}`}>
+                        {localizeUi("ui.agents.agenteditor.homeWidgetSize")}
+                      </label>
+                      <Select
+                        id={`home-widget-size-${widget.id}`}
+                        label={localizeUi("ui.agents.agenteditor.homeWidgetSize")}
                         value={widget.size}
-                        onChange={(event) => {
+                        onChange={(next) => {
                           setLocalHomeWidgets((widgets) =>
-                            widgets.map((item) =>
-                              item.id === widget.id
-                                ? { ...item, size: event.target.value as "compact" | "large" }
-                                : item,
-                            ),
+                            widgets.map((item) => (item.id === widget.id ? { ...item, size: next } : item)),
                           );
                           markDirty();
                         }}
-                        className="rounded-lg border border-[var(--border)] bg-[var(--background)] px-2 py-1"
-                      >
-                        <option value="compact">{localizeUi("ui.agents.agenteditor.homeWidgetCompact")}</option>
-                        <option value="large">{localizeUi("ui.agents.agenteditor.homeWidgetLarge")}</option>
-                      </select>
-                    </label>
+                        className="min-h-11 rounded-lg border border-[var(--border)] bg-[var(--background)] px-2 py-1"
+                        options={[
+                          { value: "compact", label: localizeUi("ui.agents.agenteditor.homeWidgetCompact") },
+                          { value: "large", label: localizeUi("ui.agents.agenteditor.homeWidgetLarge") },
+                        ]}
+                      />
+                    </div>
                     <span className="sr-only">{index + 1}</span>
                   </div>
                 ))}
@@ -2723,7 +3355,7 @@ export function AgentEditor() {
               icon={<Sparkles size="0.875rem" className="text-[var(--primary)]" />}
               help={localizeUi("ui.agents.agenteditor.optInPowersForCustomAgentsResultFormatsAnd")}
             >
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 @min-[40rem]:grid-cols-2">
                 {CUSTOM_AGENT_CAPABILITY_META.map((capability) => {
                   const enabled = localCustomCapabilities[capability.id] === true;
                   return (
@@ -2760,10 +3392,76 @@ export function AgentEditor() {
               icon={<Layers size="0.875rem" className="text-[var(--primary)]" />}
               help={localizeUi("ui.agents.agenteditor.contextSourcesHelp")}
             >
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 @min-[40rem]:grid-cols-2">
                 {CUSTOM_AGENT_CONTEXT_SOURCE_META.map((source) => {
                   const allowed =
                     !source.requiredCapability || localCustomCapabilities[source.requiredCapability] === true;
+                  // Built-in trackers keep their fixed section; Knowledge Retrieval and Music DJ build their prompts
+                  // without the agent's sources, so a section pick would do nothing there.
+                  if (
+                    source.id === "trackerData" &&
+                    !TRACKER_DATA_PICK_EXCLUDED_AGENT_TYPES.includes(builtIn?.id ?? "")
+                  ) {
+                    return (
+                      <TrackerDataSourceRow
+                        key={source.id}
+                        label={localizeUi(source.label)}
+                        description={localizeUi("ui.agents.agenteditor.contextSource.trackerData.pickDescription")}
+                        enabled={localContextSources.trackerData}
+                        sections={localTrackerDataSections}
+                        onChange={(enabled, sections) => {
+                          setLocalContextSources((current) => ({ ...current, trackerData: enabled }));
+                          setLocalTrackerDataSections(sections);
+                          markDirty();
+                        }}
+                      />
+                    );
+                  }
+                  if (source.id === "characters" || source.id === "persona") {
+                    const cardSource: AgentCardContextSource = source.id;
+                    return (
+                      <AgentSourceChoiceRow<AgentCardContextMode>
+                        key={source.id}
+                        label={localizeUi(source.label)}
+                        description={localizeUi(source.description)}
+                        value={getAgentCardContextMode(localContextSources, cardSource)}
+                        options={[
+                          { value: "off", label: localizeUi("ui.agents.agenteditor.cardSourceMode.off") },
+                          { value: "full", label: localizeUi("ui.agents.agenteditor.cardSourceMode.full") },
+                          { value: "publicFace", label: localizeUi("ui.agents.agenteditor.cardSourceMode.publicFace") },
+                        ]}
+                        onChange={(mode) => {
+                          setLocalContextSources((current) => setAgentCardContextMode(current, cardSource, mode));
+                          markDirty();
+                        }}
+                      />
+                    );
+                  }
+                  if (source.id === "activatedLorebookEntries") {
+                    return (
+                      <AgentSourceChoiceRow<AgentLorebookContextMode>
+                        key={source.id}
+                        label={localizeUi(source.label)}
+                        description={localizeUi(source.description)}
+                        value={getAgentLorebookContextMode(localContextSources)}
+                        options={[
+                          { value: "off", label: localizeUi("ui.agents.agenteditor.lorebookSourceMode.off") },
+                          {
+                            value: "beforeChat",
+                            label: localizeUi("ui.agents.agenteditor.lorebookSourceMode.beforeChat"),
+                          },
+                          {
+                            value: "afterChat",
+                            label: localizeUi("ui.agents.agenteditor.lorebookSourceMode.afterChat"),
+                          },
+                        ]}
+                        onChange={(mode) => {
+                          setLocalContextSources((current) => setAgentLorebookContextMode(current, mode));
+                          markDirty();
+                        }}
+                      />
+                    );
+                  }
                   return (
                     <EditorSwitchRow
                       key={source.id}
@@ -2788,7 +3486,7 @@ export function AgentEditor() {
               icon={<FileText size="0.875rem" className="text-[var(--primary)]" />}
               help={localizeUi("ui.agents.agenteditor.controlsHowMarinaraInterpretsThisCustomAgentSOutput")}
             >
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2 @min-[40rem]:grid-cols-2 @5xl:grid-cols-3">
                 {CUSTOM_AGENT_RESULT_TYPE_OPTIONS.map((option) => {
                   const isActive = localResultType === option.id;
                   const isAllowed = resultTypeAllowedByCapabilities(option.id, localCustomCapabilities);
@@ -2868,7 +3566,7 @@ export function AgentEditor() {
               icon={<Layers size="0.875rem" className="text-[var(--primary)]" />}
               help={localizeUi("ui.agents.agenteditor.optionalCurrentTurnDataForCustomPostProcessingAgents")}
             >
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 @min-[40rem]:grid-cols-2">
                 <EditorSwitchRow
                   label={localizeUi("ui.agents.agenteditor.preGenerationInjections")}
                   checked={localIncludePreGenInjections}
@@ -2919,28 +3617,86 @@ export function AgentEditor() {
                     {localizeUi("ui.agents.agenteditor.targetLorebook")}
                   </p>
                   {allLorebooks && allLorebooks.length > 0 ? (
-                    <select
+                    <LorebookPickerField
                       value={localWritableLorebookId}
+                      lorebooks={allLorebooks}
+                      ariaLabel={localizeUi("ui.agents.agenteditor.targetLorebook")}
+                      noneLabel={localizeUi("ui.agents.agenteditor.selectALorebook")}
                       disabled={!canConfigureLorebookTarget}
-                      onChange={(event) => {
-                        setLocalWritableLorebookId(event.target.value);
+                      onChange={(id) => {
+                        setLocalWritableLorebookId(id);
                         markDirty();
                       }}
-                      className="w-full rounded-xl bg-[var(--secondary)] px-3 py-2.5 text-sm ring-1 ring-[var(--border)] disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-                    >
-                      <option value="">{localizeUi("ui.agents.agenteditor.selectALorebook")}</option>
-                      {allLorebooks.map((lorebook) => (
-                        <option key={lorebook.id} value={lorebook.id}>
-                          {lorebook.name}
-                        </option>
-                      ))}
-                    </select>
+                      triggerClassName="w-full rounded-xl bg-[var(--secondary)] px-3 py-2.5 text-sm ring-1 ring-[var(--border)] disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+                    />
                   ) : (
                     <p className="rounded-lg border border-amber-400/20 bg-amber-400/10 px-3 py-2 text-[0.625rem] text-amber-200">
                       {localizeUi("ui.agents.agenteditor.createALorebookBeforeEnablingWritesForThisAgent")}
                     </p>
                   )}
                 </div>
+
+                {(canConfigureLorebookTarget || canConfigureLorebookReadBehind) && (
+                  <>
+                    <div className="flex min-w-0 flex-col gap-1.5 text-[0.6875rem] text-[var(--muted-foreground)]">
+                      <label
+                        htmlFor={`${growingOrderDescriptionId}-field`}
+                        className="font-medium text-[var(--foreground)]"
+                      >
+                        {localizeUi("ui.agents.agenteditor.newLorebookEntryOrder")}
+                      </label>
+                      <Select
+                        id={`${growingOrderDescriptionId}-field`}
+                        label={localizeUi("ui.agents.agenteditor.newLorebookEntryOrder")}
+                        value={localLorebookOrderMode}
+                        aria-describedby={localLorebookOrderMode === "growing" ? growingOrderDescriptionId : undefined}
+                        onChange={(mode) => {
+                          if (mode !== "fixed" && mode !== "growing" && mode !== "legacy") return;
+                          setLocalLorebookOrderMode(mode);
+                          markDirty();
+                        }}
+                        className="min-h-11 w-full rounded-xl bg-[var(--secondary)] px-3 py-2.5 text-sm text-[var(--foreground)] ring-1 ring-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+                        options={[
+                          { value: "fixed", label: localizeUi("ui.agents.agenteditor.lorebookOrderFixed") },
+                          { value: "growing", label: localizeUi("ui.agents.agenteditor.lorebookOrderGrowing") },
+                          {
+                            value: "legacy",
+                            label:
+                              localResultType === "lorebook_update"
+                                ? localizeUi("ui.agents.agenteditor.lorebookOrderAgentSupplied")
+                                : localizeUi("ui.agents.agenteditor.lorebookOrderDefault"),
+                          },
+                        ]}
+                      />
+                    </div>
+                    {localLorebookOrderMode === "growing" && (
+                      <p
+                        id={growingOrderDescriptionId}
+                        className="text-[0.625rem] leading-relaxed text-[var(--muted-foreground)]"
+                      >
+                        {localizeUi("ui.agents.agenteditor.lorebookOrderGrowingDescription")}
+                      </p>
+                    )}
+                    {localLorebookOrderMode === "fixed" && (
+                      <label className="flex min-w-0 flex-col gap-1.5 text-[0.6875rem] text-[var(--muted-foreground)]">
+                        <span className="font-medium text-[var(--foreground)]">
+                          {localizeUi("ui.agents.agenteditor.fixedLorebookOrder")}
+                        </span>
+                        <input
+                          type="number"
+                          step={1}
+                          value={localFixedLorebookOrder}
+                          onChange={(event) => {
+                            setLocalFixedLorebookOrder(event.target.value);
+                            setLocalLorebookOrderMode("fixed");
+                            markDirty();
+                          }}
+                          className="min-h-11 w-full rounded-xl bg-[var(--secondary)] px-3 py-2.5 text-sm text-[var(--foreground)] ring-1 ring-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+                        />
+                      </label>
+                    )}
+                  </>
+                )}
 
                 <label className="flex min-w-0 flex-col gap-1.5 text-[0.6875rem] text-[var(--muted-foreground)]">
                   <span className="font-medium text-[var(--foreground)]">
@@ -3001,7 +3757,7 @@ export function AgentEditor() {
             </FieldGroup>
           )}
 
-          {/* ── Connection Override (2D Avatars keeps it: the Mesh Avatar Layout reads it) ── */}
+          {/* Connection Override (2D Avatars keeps it: the Mesh Avatar Layout reads it) */}
           {currentAgentType !== AVATAR_3D_AGENT_ID && (
             <FieldGroup
               label={localizeUi("ui.agents.agenteditor.connectionOverride")}
@@ -3068,7 +3824,7 @@ export function AgentEditor() {
             </FieldGroup>
           )}
 
-          {/* ── Image Generation Connection ── */}
+          {/* Image Generation Connection */}
           {supportsImagePromptSettings && (
             <FieldGroup
               label={localizeUi("ui.agents.agenteditor.imageGenerationConnectionOverride")}
@@ -3103,7 +3859,7 @@ export function AgentEditor() {
                     : "ui.agents.agenteditor.customImageAgentsUseTheLlmConnectionAboveToWrite",
                 )}
               </p>
-              <div className="mt-3 grid gap-3 md:grid-cols-2">
+              <div className="mt-3 grid gap-3 @3xl:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <span className="text-[0.6875rem] font-medium text-[var(--muted-foreground)]">
                     {localizeUi("ui.agents.agenteditor.positivePromptTags")}
@@ -3156,6 +3912,69 @@ export function AgentEditor() {
                     "ui.agents.agenteditor.sendsReferencesOnlyForCharactersOrPersonaNamesMatched",
                   )}
                 />
+                {isIllustratorAgent && localUseAvatarReferences && (
+                  <div className="grid gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2.5">
+                    <span className="text-xs font-medium text-[var(--foreground)]">
+                      {localizeUi("ui.agents.agenteditor.referencePictureTarget")}
+                    </span>
+                    <span className="text-[0.625rem] leading-snug text-[var(--muted-foreground)]">
+                      {localizeUi(`ui.agents.agenteditor.referencePictureTargetHelp.${localReferencePictureTarget}`)}
+                    </span>
+                    <Select<ReferencePictureTarget>
+                      label={localizeUi("ui.agents.agenteditor.referencePictureTarget")}
+                      value={localReferencePictureTarget}
+                      onChange={(target) => {
+                        setLocalReferencePictureTarget(target);
+                        markDirty();
+                      }}
+                      options={REFERENCE_PICTURE_TARGETS.map((target) => ({
+                        value: target,
+                        label: localizeUi(`ui.agents.agenteditor.referencePictureTargetOption.${target}`),
+                      }))}
+                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-xs text-[var(--foreground)] outline-none transition-colors focus:border-[var(--primary)]/50"
+                    />
+                    {localReferencePictureTarget !== "image" && (
+                      <div className="mt-1.5 grid gap-1.5 border-t border-[var(--border)] pt-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[0.6875rem] font-medium text-[var(--foreground)]">
+                            {localizeUi("ui.agents.agenteditor.writerReferenceInstruction")}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setLocalWriterReferenceInstruction(
+                                localWriterReferenceInstruction.trim() ? "" : DEFAULT_WRITER_REFERENCE_INSTRUCTION,
+                              );
+                              markDirty();
+                            }}
+                            className="flex items-center gap-1 rounded-lg px-2.5 py-1 text-[0.625rem] font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
+                          >
+                            {localWriterReferenceInstruction.trim() ? (
+                              <>
+                                <RotateCcw size="0.625rem" /> {localizeUi("ui.agents.agenteditor.resetToDefault")}
+                              </>
+                            ) : (
+                              <>
+                                <FileText size="0.625rem" /> {localizeUi("ui.agents.agenteditor.copyDefaultToEdit")}
+                              </>
+                            )}
+                          </button>
+                        </div>
+                        <textarea
+                          aria-label={localizeUi("ui.agents.agenteditor.writerReferenceInstruction")}
+                          value={localWriterReferenceInstruction}
+                          onChange={(event) => {
+                            setLocalWriterReferenceInstruction(event.target.value);
+                            markDirty();
+                          }}
+                          placeholder={DEFAULT_WRITER_REFERENCE_INSTRUCTION}
+                          rows={4}
+                          className="min-h-[5rem] resize-y rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-2 text-xs text-[var(--foreground)] outline-none transition-colors placeholder:text-[var(--muted-foreground)]/45 focus:border-[var(--primary)]/50"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
                 <EditorSwitchRow
                   label={localizeUi(
                     "ui.agents.agenteditor.attachMatchingCharacterAppearanceDescriptionsToImagePrompts",
@@ -3168,6 +3987,187 @@ export function AgentEditor() {
                   description={localizeUi("ui.agents.agenteditor.addsOnlyMatchedVisibleNamesAsLinesLikeName")}
                 />
               </div>
+            </FieldGroup>
+          )}
+
+          {/* Character fields (Character Tracker only, #10266) */}
+          {(agentDetailId === "character-tracker" || dbConfig?.type === "character-tracker") && (
+            <FieldGroup
+              label={localizeUi("ui.agents.agenteditor.characterFields")}
+              icon={<ListChecks size="0.875rem" className="text-[var(--primary)]" />}
+              help={localizeUi("ui.agents.agenteditor.characterFieldsHelp")}
+            >
+              <div className="grid gap-2 @min-[40rem]:grid-cols-2">
+                {CHARACTER_TRACKER_FIELDS.map((field) => (
+                  <EditorSwitchRow
+                    key={field}
+                    label={localizeUi(`ui.agents.agenteditor.characterField.${field}`)}
+                    description={
+                      {
+                        emoji: localizeUi("ui.agents.agenteditor.characterField.emojiDescription"),
+                        mood: localizeUi("ui.agents.agenteditor.characterField.moodDescription"),
+                        appearance: localizeUi("ui.agents.agenteditor.characterField.appearanceDescription"),
+                        outfit: localizeUi("ui.agents.agenteditor.characterField.outfitDescription"),
+                        thoughts: localizeUi("ui.agents.agenteditor.characterField.thoughtsDescription"),
+                        stats: localizeUi("ui.agents.agenteditor.characterField.statsDescription"),
+                      }[field]
+                    }
+                    checked={!localCharacterFieldsOff.includes(field)}
+                    onChange={(checked) => {
+                      setLocalCharacterFieldsOff((fieldsOff) =>
+                        checked ? fieldsOff.filter((entry) => entry !== field) : [...fieldsOff, field],
+                      );
+                      markDirty();
+                    }}
+                  />
+                ))}
+              </div>
+              <label className="grid gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2.5">
+                <span className="text-xs font-medium text-[var(--foreground)]">
+                  {localizeUi("ui.agents.agenteditor.defaultCustomFields")}
+                </span>
+                <span className="text-[0.6875rem] leading-relaxed text-[var(--muted-foreground)]">
+                  {localizeUi("ui.agents.agenteditor.defaultCustomFieldsDescription")}
+                </span>
+                <textarea
+                  value={localDefaultCustomFields}
+                  onChange={(event) => {
+                    setLocalDefaultCustomFields(event.target.value);
+                    markDirty();
+                  }}
+                  placeholder={localizeUi("ui.agents.agenteditor.defaultCustomFieldsPlaceholder")}
+                  rows={3}
+                  className="min-h-[4.5rem] resize-y rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-2 text-xs text-[var(--foreground)] outline-none transition-colors placeholder:text-[var(--muted-foreground)]/45 focus:border-[var(--primary)]/50"
+                />
+              </label>
+            </FieldGroup>
+          )}
+
+          {/* Persona fields (#10479): the Character fields group for the persona. Every agent whose prompt the
+              field cut applies to gets the switches, custom agents with the Persona Stats result included. */}
+          {isWardrobePersonaAgent && (
+            <FieldGroup
+              label={localizeUi("ui.agents.agenteditor.personaFields")}
+              icon={<ListChecks size="0.875rem" className="text-[var(--primary)]" />}
+              help={localizeUi("ui.agents.agenteditor.personaFieldsHelp")}
+            >
+              <div className="grid gap-2 @min-[40rem]:grid-cols-2">
+                {PERSONA_STATS_FIELDS.map((field) => (
+                  <EditorSwitchRow
+                    key={field}
+                    label={localizeUi(`ui.agents.agenteditor.personaField.${field}`)}
+                    description={
+                      {
+                        status: localizeUi("ui.agents.agenteditor.personaField.statusDescription"),
+                        stats: localizeUi("ui.agents.agenteditor.personaField.statsDescription"),
+                        pools: localizeUi("ui.agents.agenteditor.personaField.poolsDescription"),
+                        outfit: localizeUi("ui.agents.agenteditor.personaField.outfitDescription"),
+                        customFields: localizeUi("ui.agents.agenteditor.personaField.customFieldsDescription"),
+                      }[field]
+                    }
+                    checked={localPersonaFieldsOn.includes(field)}
+                    onChange={(checked) => {
+                      setLocalPersonaFieldsOn((fieldsOn) =>
+                        checked ? [...fieldsOn, field] : fieldsOn.filter((entry) => entry !== field),
+                      );
+                      markDirty();
+                    }}
+                  />
+                ))}
+              </div>
+              <label className="grid gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2.5">
+                <span className="text-xs font-medium text-[var(--foreground)]">
+                  {localizeUi("ui.agents.agenteditor.personaCustomFields")}
+                </span>
+                <span className="text-[0.6875rem] leading-relaxed text-[var(--muted-foreground)]">
+                  {localizeUi("ui.agents.agenteditor.personaCustomFieldsDescription")}
+                </span>
+                <textarea
+                  value={localPersonaCustomFields}
+                  onChange={(event) => {
+                    setLocalPersonaCustomFields(event.target.value);
+                    markDirty();
+                  }}
+                  placeholder={localizeUi("ui.agents.agenteditor.personaCustomFieldsPlaceholder")}
+                  rows={3}
+                  className="min-h-[4.5rem] resize-y rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-2 text-xs text-[var(--foreground)] outline-none transition-colors placeholder:text-[var(--muted-foreground)]/45 focus:border-[var(--primary)]/50"
+                />
+              </label>
+            </FieldGroup>
+          )}
+
+          {/* Wardrobe: trackers that change the chat's outfits (#10134), Persona Stats the persona's (#10465) */}
+          {isWardrobeAgent && (
+            <FieldGroup
+              label={localizeUi("ui.agents.agenteditor.wardrobe")}
+              icon={<Shirt size="0.875rem" className="text-[var(--primary)]" />}
+              help={localizeUi(
+                isWardrobePersonaAgent
+                  ? "ui.agents.agenteditor.wardrobeHelpPersona"
+                  : "ui.agents.agenteditor.wardrobeHelp",
+              )}
+            >
+              <EditorSwitchRow
+                label={localizeUi("ui.agents.agenteditor.changeOutfitsFromStory")}
+                description={localizeUi(
+                  isWardrobePersonaAgent
+                    ? "ui.agents.agenteditor.changeOutfitsFromStoryPersonaDescription"
+                    : "ui.agents.agenteditor.changeOutfitsFromStoryDescription",
+                )}
+                checked={localChangeOutfitsFromStory}
+                onChange={(checked) => {
+                  setLocalChangeOutfitsFromStory(checked);
+                  markDirty();
+                }}
+              />
+              {(localChangeOutfitsFromStory || localWardrobeInstruction.trim()) && (
+                <div className="grid gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-medium text-[var(--foreground)]">
+                      {localizeUi("ui.agents.agenteditor.wardrobeInstruction")}
+                    </span>
+                    {isCustomTrackerWardrobeInstruction(localWardrobeInstruction, defaultWardrobeInstruction) ? (
+                      <span className="flex items-center gap-1 rounded-lg bg-[var(--primary)]/10 px-2 py-0.5 text-[0.625rem] font-medium text-[var(--primary)]">
+                        <FileText size="0.625rem" /> {localizeUi("ui.agents.agenteditor.customOverride")}
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-1 rounded-lg bg-[var(--background)] px-2 py-0.5 text-[0.625rem] font-medium text-[var(--muted-foreground)] ring-1 ring-[var(--border)]">
+                        <Check size="0.625rem" /> {localizeUi("ui.agents.agenteditor.usingBuiltInDefault")}
+                      </span>
+                    )}
+                    <div className="flex-1" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLocalWardrobeInstruction(localWardrobeInstruction.trim() ? "" : defaultWardrobeInstruction);
+                        markDirty();
+                      }}
+                      className="flex items-center gap-1 rounded-lg px-2.5 py-1 text-[0.625rem] font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
+                    >
+                      {localWardrobeInstruction.trim() ? (
+                        <>
+                          <RotateCcw size="0.625rem" /> {localizeUi("ui.agents.agenteditor.resetToDefault")}
+                        </>
+                      ) : (
+                        <>
+                          <FileText size="0.625rem" /> {localizeUi("ui.agents.agenteditor.copyDefaultToEdit")}
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <textarea
+                    aria-label={localizeUi("ui.agents.agenteditor.wardrobeInstruction")}
+                    value={localWardrobeInstruction}
+                    onChange={(event) => {
+                      setLocalWardrobeInstruction(event.target.value);
+                      markDirty();
+                    }}
+                    placeholder={defaultWardrobeInstruction}
+                    rows={5}
+                    className="min-h-[6rem] resize-y rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-2 font-mono text-xs text-[var(--foreground)] outline-none transition-colors placeholder:text-[var(--muted-foreground)]/45 focus:border-[var(--primary)]/50"
+                  />
+                </div>
+              )}
             </FieldGroup>
           )}
 
@@ -3198,6 +4198,88 @@ export function AgentEditor() {
                 />
               )}
               {localAutoGenerateAvatars && (
+                <EditorSwitchRow
+                  label={localizeUi("ui.agents.agenteditor.useCardReferenceInPortraits")}
+                  description={localizeUi("ui.agents.agenteditor.useCardReferenceInPortraitsDescription")}
+                  checked={localUseCardReferenceInPortraits}
+                  onChange={(checked) => {
+                    setLocalUseCardReferenceInPortraits(checked);
+                    markDirty();
+                  }}
+                />
+              )}
+              <div className="grid gap-2">
+                <EditorSwitchRow
+                  label={localizeUi("ui.agents.agenteditor.rewritePortraitPrompts")}
+                  description={localizeUi("ui.agents.agenteditor.rewritePortraitPromptsDescription")}
+                  checked={localRewritePortraitPrompts}
+                  onChange={(checked) => {
+                    setLocalRewritePortraitPrompts(checked);
+                    markDirty();
+                  }}
+                />
+                {showPortraitRewritePromptEditor && (
+                  <div className="grid gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-medium text-[var(--foreground)]">
+                        {localizeUi("ui.agents.agenteditor.portraitRewritePrompt")}
+                      </span>
+                      {hasCustomPortraitRewritePrompt ? (
+                        <span className="flex items-center gap-1 rounded-lg bg-[var(--primary)]/10 px-2 py-0.5 text-[0.625rem] font-medium text-[var(--primary)]">
+                          <FileText size="0.625rem" /> {localizeUi("ui.agents.agenteditor.customOverride")}
+                        </span>
+                      ) : (
+                        <span className="flex items-center gap-1 rounded-lg bg-[var(--background)] px-2 py-0.5 text-[0.625rem] font-medium text-[var(--muted-foreground)] ring-1 ring-[var(--border)]">
+                          <Check size="0.625rem" /> {localizeUi("ui.agents.agenteditor.usingBuiltInDefault")}
+                        </span>
+                      )}
+                      <div className="flex-1" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (isEditingPortraitRewritePrompt) {
+                            setPortraitRewritePromptDraft("");
+                            setEditingPortraitRewritePrompt(false);
+                          } else {
+                            setPortraitRewritePromptDraft(DEFAULT_TRACKER_PORTRAIT_REWRITE_PROMPT);
+                            setEditingPortraitRewritePrompt(true);
+                          }
+                          markDirty();
+                        }}
+                        className="flex items-center gap-1 rounded-lg px-2.5 py-1 text-[0.625rem] font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
+                      >
+                        {isEditingPortraitRewritePrompt ? (
+                          <>
+                            <RotateCcw size="0.625rem" /> {localizeUi("ui.agents.agenteditor.resetToDefault")}
+                          </>
+                        ) : (
+                          <>
+                            <FileText size="0.625rem" /> {localizeUi("ui.agents.agenteditor.copyDefaultToEdit")}
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    {isEditingPortraitRewritePrompt ? (
+                      <textarea
+                        aria-label={localizeUi("ui.agents.agenteditor.portraitRewritePrompt")}
+                        value={localPortraitRewritePrompt}
+                        onChange={(event) => {
+                          setPortraitRewritePromptDraft(event.target.value);
+                          markDirty();
+                        }}
+                        placeholder={DEFAULT_TRACKER_PORTRAIT_REWRITE_PROMPT}
+                        rows={7}
+                        className="min-h-[7rem] w-full resize-y rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-2 font-mono text-xs leading-relaxed text-[var(--foreground)] outline-none transition-colors placeholder:text-[var(--muted-foreground)]/45 focus:border-[var(--primary)]/50"
+                      />
+                    ) : (
+                      <pre className="w-full max-h-48 overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-2 font-mono text-xs leading-relaxed text-[var(--muted-foreground)] whitespace-pre-wrap">
+                        {DEFAULT_TRACKER_PORTRAIT_REWRITE_PROMPT}
+                      </pre>
+                    )}
+                  </div>
+                )}
+              </div>
+              {localAutoGenerateAvatars && (
                 <div className="mt-2">
                   <label className="block text-xs text-[var(--muted-foreground)] mb-1">
                     {localizeUi("ui.agents.agenteditor.imageGenerationConnection")}
@@ -3225,7 +4307,7 @@ export function AgentEditor() {
               icon={<Clock size="0.875rem" className="text-[var(--primary)]" />}
               help={localizeUi("ui.agents.agenteditor.controlsHowMuchRecentChatContextTheAgentReads")}
             >
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3 @min-[40rem]:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-[0.6875rem] font-medium text-[var(--muted-foreground)]">
                     {localizeUi("ui.agents.agenteditor.contextSize")}
@@ -3234,11 +4316,12 @@ export function AgentEditor() {
                     <input
                       type="number"
                       min={1}
-                      max={200}
                       value={localContextSize}
                       onChange={(e) => {
                         const v = e.target.value;
-                        setLocalContextSize(v === "" ? "" : Math.max(1, Math.min(200, parseInt(v) || 1)));
+                        setLocalContextSize(
+                          v === "" ? "" : Math.min(Number.MAX_SAFE_INTEGER, Math.max(1, parseInt(v) || 1)),
+                        );
                         markDirty();
                       }}
                       placeholder={String(DEFAULT_AGENT_CONTEXT_SIZE)}
@@ -3292,7 +4375,7 @@ export function AgentEditor() {
               icon={<Shield size="0.875rem" className="text-[var(--primary)]" />}
               help={localizeUi("ui.agents.agenteditor.theseValuesFillTheProseGuardianPromptMacrosChat")}
             >
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid gap-3 @3xl:grid-cols-2">
                 <label className="flex flex-col gap-1.5">
                   <span className="text-[0.6875rem] font-medium text-[var(--muted-foreground)]">
                     {localizeUi("ui.agents.agenteditor.bannedWords")} {localizeUi("ui.agents.agenteditor.banned")}
@@ -3400,7 +4483,7 @@ export function AgentEditor() {
             </FieldGroup>
           )}
 
-          {/* ── Triggers After (Chat Summary agent) ── */}
+          {/* Triggers After (Chat Summary agent) */}
           {(isCustomAgent || isNewCustomAgent) && customRunIntervalMeta && (
             <FieldGroup
               label={customRunIntervalMeta.label}
@@ -3475,13 +4558,13 @@ export function AgentEditor() {
             </FieldGroup>
           )}
 
-          {(isCustomAgent || isNewCustomAgent) && (
+          {activationGateAvailable && (
             <FieldGroup
               label={localizeUi("ui.agents.agenteditor.activationKeywords")}
               icon={<Activity size="0.875rem" className="text-[var(--primary)]" />}
               help={localizeUi("ui.agents.agenteditor.whenKeywordsAreSetThisCustomAgentIsSkipped")}
             >
-              <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+              <div className="grid gap-3 @min-[40rem]:grid-cols-[1fr_auto]">
                 <div>
                   <label className="mb-1 block text-[0.6875rem] font-medium text-[var(--muted-foreground)]">
                     {localizeUi("ui.agents.agenteditor.keywords")}
@@ -3533,6 +4616,10 @@ export function AgentEditor() {
                 threshold={localActivationThreshold}
                 recommendedThreshold={decisionCalibration.defaultThreshold}
                 maxSkip={localActivationMaxSkip}
+                pictures={localActivationPictures}
+                clips={localActivationClips}
+                mediaWithin={localActivationMediaWithin}
+                readsPictures={decisionReadsPictures}
                 // A local model slot is a decision model too, and it owns no
                 // connection row, so this asks the server which entry is selected
                 // rather than scanning the connections list for a flag.
@@ -3541,6 +4628,9 @@ export function AgentEditor() {
                   if (values.question !== undefined) setLocalActivationQuestion(values.question);
                   if (values.threshold !== undefined) setLocalActivationThreshold(values.threshold);
                   if (values.maxSkip !== undefined) setLocalActivationMaxSkip(values.maxSkip);
+                  if (values.pictures !== undefined) setLocalActivationPictures(values.pictures);
+                  if (values.clips !== undefined) setLocalActivationClips(values.clips);
+                  if (values.mediaWithin !== undefined) setLocalActivationMediaWithin(values.mediaWithin);
                   markDirty();
                 }}
               />
@@ -3576,7 +4666,7 @@ export function AgentEditor() {
             </FieldGroup>
           )}
 
-          {/* ── Run Interval (Lorebook Keeper) ── */}
+          {/* Run Interval (Lorebook Keeper) */}
           {isLorebookKeeperAgent && (
             <FieldGroup
               label={localizeUi("ui.agents.agenteditor.runInterval")}
@@ -3607,7 +4697,7 @@ export function AgentEditor() {
             </FieldGroup>
           )}
 
-          {/* ── Run Interval (Card Evolution Auditor) ── */}
+          {/* Run Interval (Card Evolution Auditor) */}
           {isCardEvolutionAuditorAgent && (
             <FieldGroup
               label={localizeUi("ui.agents.agenteditor.runInterval")}
@@ -3730,7 +4820,7 @@ export function AgentEditor() {
             </FieldGroup>
           )}
 
-          {/* ── Run Interval (Illustrator) ── */}
+          {/* Run Interval (Illustrator) */}
           {isIllustratorAgent && (
             <FieldGroup
               label={localizeUi("ui.agents.agenteditor.imageRunInterval")}
@@ -3798,7 +4888,7 @@ export function AgentEditor() {
             </FieldGroup>
           )}
 
-          {/* ── Inject as Prompt Section ── */}
+          {/* Inject as Prompt Section */}
           {!isAvatarAgent && (
             <FieldGroup
               label={localizeUi("ui.agents.agenteditor.addAsPromptSection")}
@@ -3836,9 +4926,9 @@ export function AgentEditor() {
             >
               <div className="flex flex-col gap-2">
                 <div className="grid grid-cols-3 gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-1">
-                  {(["spotify", "youtube", "custom"] as const).map((provider) => {
+                  {musicProviderChoices.map((provider) => {
                     const active = localMusicProvider === provider;
-                    const label = provider === "spotify" ? "Spotify" : provider === "youtube" ? "YouTube" : "Custom";
+                    const label = musicProviderLabel(provider);
                     return (
                       <button
                         key={provider}
@@ -3858,25 +4948,14 @@ export function AgentEditor() {
                   })}
                 </div>
                 <p className="text-[0.625rem] text-white/40">
-                  {localizeUi("ui.agents.agenteditor.visiblePlayer")}{" "}
-                  {musicPlayerSource === "spotify"
-                    ? localizeUi("ui.agents.agenteditor.spotify")
-                    : musicPlayerSource === "youtube"
-                      ? localizeUi("ui.chat.youtubeplayer.youtube")
-                      : localizeUi("settings.notifications.customSound.status.custom")}
-                  {localizeUi("ui.agents.agenteditor.savedProvider")}{" "}
-                  {localMusicProvider === "spotify"
-                    ? localizeUi("ui.agents.agenteditor.spotify")
-                    : localMusicProvider === "youtube"
-                      ? localizeUi("ui.chat.youtubeplayer.youtube")
-                      : localizeUi("settings.notifications.customSound.status.custom")}
-                  .
+                  {localizeUi("ui.agents.agenteditor.visiblePlayer")} {musicProviderLabel(musicPlayerSource)}
+                  {localizeUi("ui.agents.agenteditor.savedProvider")} {musicProviderLabel(localMusicProvider)}.
                 </p>
               </div>
             </FieldGroup>
           )}
 
-          {/* ── Spotify Settings (only shown for Spotify agent) ── */}
+          {/* Spotify Settings (only shown for Spotify agent) */}
           {isMusicAgent && (
             <FieldGroup
               label={localizeUi("ui.agents.agenteditor.spotifyConnection")}
@@ -4193,7 +5272,7 @@ export function AgentEditor() {
             </FieldGroup>
           )}
 
-          {/* ── YouTube Settings (shown for Music DJ and legacy YouTube agent) ── */}
+          {/* YouTube Settings (shown for Music DJ and legacy YouTube agent) */}
           {showsYoutubeSettings && (
             <FieldGroup
               label={localizeUi("ui.agents.agenteditor.youtubeConnection")}
@@ -4355,7 +5434,7 @@ export function AgentEditor() {
                     <label className="mb-1 block text-[0.6875rem] font-medium text-white/60">
                       {localizeUi("ui.agents.agenteditor.gameAssetsMusicFolder")}
                     </label>
-                    <div className="flex flex-col gap-2 sm:flex-row">
+                    <div className="flex flex-col gap-2 @min-[40rem]:flex-row">
                       <input
                         type="text"
                         value={localCustomMusicFolder}
@@ -4389,9 +5468,9 @@ export function AgentEditor() {
                 ) : (
                   <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
                     <label className="mb-1 block text-[0.6875rem] font-medium text-white/60">
-                      {localizeUi("ui.agents.agenteditor.musicFolderOnThisDevice")}
+                      {localizeUi("ui.agents.agenteditor.defaultMusicFolderOnThisDevice")}
                     </label>
-                    <div className="flex flex-col gap-2 sm:flex-row">
+                    <div className="flex flex-col gap-2 @min-[40rem]:flex-row">
                       <input
                         type="text"
                         value={localCustomMusicExternalFolder}
@@ -4399,9 +5478,7 @@ export function AgentEditor() {
                           setLocalCustomMusicExternalFolder(event.target.value);
                           setDirty(true);
                         }}
-                        onBlur={() =>
-                          setLocalCustomMusicExternalFolder((current) => normalizeExternalMusicFolderInput(current))
-                        }
+                        onBlur={() => setLocalCustomMusicExternalFolder((current) => trimmedStringOrEmpty(current))}
                         placeholder={localizeUi("ui.agents.agenteditor.noFolderSelected")}
                         className="min-w-0 flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 font-mono text-xs text-white outline-none placeholder-white/30"
                       />
@@ -4423,7 +5500,7 @@ export function AgentEditor() {
             </FieldGroup>
           )}
 
-          {/* ── Knowledge Source Lorebooks (Knowledge Retrieval + Knowledge Router) ── */}
+          {/* Knowledge Source Lorebooks (Knowledge Retrieval + Knowledge Router) */}
           {(isKnowledgeRetrievalAgent ||
             isKnowledgeRouterAgent ||
             ((isCustomAgent || isNewCustomAgent) && localTriggerLorebooksForAgentCalls)) && (
@@ -4452,7 +5529,7 @@ export function AgentEditor() {
                   }}
                   description={localizeUi("ui.agents.agenteditor.whenNoFixedSourceIsSelectedBelowThisAgent")}
                 />
-                {/* ── Lorebooks ── */}
+                {/* Lorebooks */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <p className="text-[0.6875rem] font-medium text-[var(--muted-foreground)]">
@@ -4501,48 +5578,26 @@ export function AgentEditor() {
                       ))}
                   </div>
                   {allLorebooks && allLorebooks.length > 0 ? (
-                    <div className="max-h-48 overflow-y-auto space-y-1 rounded-lg border border-[var(--border)] bg-[var(--secondary)]/30 p-2">
-                      {allLorebooks.map((lb) => {
-                        const selected = localSourceLorebookIds.includes(lb.id);
-                        return (
-                          <button
-                            key={lb.id}
-                            type="button"
-                            onClick={() => {
-                              setLocalSourceLorebookIds((prev) =>
-                                selected ? prev.filter((id) => id !== lb.id) : [...prev, lb.id],
-                              );
-                              setDirty(true);
-                            }}
-                            className={cn(
-                              "w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-left transition-all text-xs",
-                              selected
-                                ? "bg-amber-500/10 border border-amber-500/20 text-amber-300"
-                                : "bg-[var(--secondary)] border border-transparent text-[var(--foreground)] hover:bg-[var(--accent)]",
-                            )}
-                          >
-                            <div
-                              className={cn(
-                                "flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-all",
-                                selected
-                                  ? "border-amber-500/50 bg-amber-500/20"
-                                  : "border-[var(--border)] bg-[var(--background)]",
-                              )}
-                            >
-                              {selected && <Check size="0.625rem" />}
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <p className="truncate font-medium">{lb.name}</p>
-                              {lb.description && (
-                                <p className="truncate text-[0.625rem] text-[var(--muted-foreground)]">
-                                  {lb.description}
-                                </p>
-                              )}
-                            </div>
-                          </button>
+                    <LorebookListField
+                      lorebooks={allLorebooks}
+                      selectedIds={localSourceLorebookIds}
+                      onToggle={(id) => {
+                        setLocalSourceLorebookIds((prev) =>
+                          prev.includes(id) ? prev.filter((other) => other !== id) : [...prev, id],
                         );
-                      })}
-                    </div>
+                        setDirty(true);
+                      }}
+                      onAdd={(ids) => {
+                        setLocalSourceLorebookIds((prev) => [...prev, ...ids.filter((id) => !prev.includes(id))]);
+                        setDirty(true);
+                      }}
+                      onApplySet={(ids) => {
+                        setLocalSourceLorebookIds(ids);
+                        setDirty(true);
+                      }}
+                      ariaLabel={localizeUi("ui.agents.agenteditor.fixedSourceOverride")}
+                      triggerClassName="w-full rounded-xl bg-[var(--secondary)] px-3 py-2.5 text-sm ring-1 ring-[var(--border)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+                    />
                   ) : (
                     <p className="text-[0.625rem] text-[var(--muted-foreground)]">
                       {localizeUi("ui.agents.agenteditor.noLorebooksAvailable")}
@@ -4566,7 +5621,7 @@ export function AgentEditor() {
                   )}
                 </div>
 
-                {/* ── Uploaded Files (Knowledge Retrieval only) ── */}
+                {/* Uploaded Files (Knowledge Retrieval only) */}
                 {isKnowledgeRetrievalAgent && (
                   <div className="space-y-1.5">
                     <p className="text-[0.6875rem] font-medium text-white/60">
@@ -4633,29 +5688,25 @@ export function AgentEditor() {
                     )}
 
                     {/* Upload button */}
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept=".txt,.md,.csv,.json,.xml,.html,.htm,.log,.yaml,.yml,.tsv,.pdf"
-                      className="hidden"
-                      onChange={async (e) => {
-                        const file = e.target.files?.[0];
-                        if (!file) return;
-                        try {
-                          const uploaded = await uploadSource.mutateAsync(file);
-                          setLocalSourceFileIds((prev) => [...prev, uploaded.id]);
-                          setDirty(true);
-                        } catch {
-                          /* error handled by mutation */
-                        }
-                        // Reset so same file can be re-uploaded if needed
-                        e.target.value = "";
-                      }}
-                    />
                     <button
                       type="button"
                       disabled={uploadSource.isPending}
-                      onClick={() => fileInputRef.current?.click()}
+                      onClick={() =>
+                        pickFiles({
+                          accept: ".txt,.md,.csv,.json,.xml,.html,.htm,.log,.yaml,.yml,.tsv,.pdf",
+                          onSelect: async (files) => {
+                            const file = files[0];
+                            if (!file) return;
+                            try {
+                              const uploaded = await uploadSource.mutateAsync(file);
+                              setLocalSourceFileIds((prev) => [...prev, uploaded.id]);
+                              setDirty(true);
+                            } catch {
+                              /* error handled by mutation */
+                            }
+                          },
+                        })
+                      }
                       className={cn(
                         "flex items-center gap-2 rounded-lg border border-dashed px-3 py-2.5 text-xs font-medium transition-all w-full justify-center",
                         uploadSource.isPending
@@ -4665,7 +5716,7 @@ export function AgentEditor() {
                     >
                       {uploadSource.isPending ? (
                         <>
-                          <Loader2 size="0.875rem" className="animate-spin" />
+                          <Spinner size="sm" />
                           {localizeUi("ui.noodle.noodleprofilesurface.uploading")}
                         </>
                       ) : (
@@ -4675,6 +5726,15 @@ export function AgentEditor() {
                         </>
                       )}
                     </button>
+                    <EditorSwitchRow
+                      label={localizeUi("ui.chat.knowledgeagentsettingscard.searchFilesByPage")}
+                      checked={localSearchFilesByPage}
+                      onChange={() => {
+                        setLocalSearchFilesByPage((value) => !value);
+                        markDirty();
+                      }}
+                      description={localizeUi("ui.chat.knowledgeagentsettingscard.searchFilesByPageHint")}
+                    />
                   </div>
                 )}
 
@@ -4718,7 +5778,7 @@ export function AgentEditor() {
             </FieldGroup>
           )}
 
-          {/* ── Prompt Template ── */}
+          {/* Prompt Template */}
           {!isStoryboardAgent && !isAvatarAgent ? (
             <FieldGroup
               label={localizeUi("ui.agents.agenteditor.promptTemplate")}
@@ -4902,7 +5962,7 @@ export function AgentEditor() {
             </FieldGroup>
           ) : null}
 
-          {/* ── Available Tools (Function Calling) ── */}
+          {/* Available Tools (Function Calling) */}
           {!isAvatarAgent && (
             <FieldGroup
               label={localizeUi("ui.agents.agenteditor.toolsFunctionCalling")}
@@ -5078,44 +6138,11 @@ function FieldGroup({
   );
 }
 
-function EditorSwitchRow({
-  label,
-  description,
-  checked,
-  onChange,
-  disabled = false,
-  className,
-  labelClassName,
-}: {
-  label: React.ReactNode;
-  description?: React.ReactNode;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  disabled?: boolean;
-  className?: string;
-  labelClassName?: string;
-}) {
-  return (
-    <SettingsSwitch
-      label={label}
-      description={description}
-      checked={checked}
-      onChange={onChange}
-      disabled={disabled}
-      labelPosition="start"
-      className={cn(
-        "w-full items-start justify-between rounded-xl p-3 text-left text-xs ring-1",
-        checked
-          ? "bg-[var(--primary)]/10 text-[var(--foreground)] ring-[var(--primary)]/40"
-          : "bg-[var(--secondary)]/55 text-[var(--muted-foreground)] ring-[var(--border)]",
-        !disabled && !checked && "hover:bg-[var(--accent)]",
-        disabled && "opacity-45",
-        className,
-      )}
-      labelClassName={cn("text-xs [&>span:first-child]:font-semibold", labelClassName)}
-    />
-  );
-}
+const TRACKER_DATA_PICK_EXCLUDED_AGENT_TYPES: readonly string[] = [
+  ...BUILT_IN_TRACKER_AGENT_TYPES,
+  "knowledge-retrieval",
+  "spotify",
+];
 
 function ToolCard({
   tool,

@@ -1,11 +1,9 @@
-// ──────────────────────────────────────────────
-// Game: Map Wrapper (switches between grid and node)
-// ──────────────────────────────────────────────
 import { useState, useCallback, useEffect, useRef, type FocusEvent, type PointerEvent, type RefObject } from "react";
 import { motion } from "framer-motion";
 import type { GameMap, GameActiveState, SpatialContextResponse } from "@marinara-engine/shared";
 import { GameGridMap } from "./GameGridMap";
 import { GameNodeMap } from "./GameNodeMap";
+import { MAP_ZOOM_MAX, MAP_ZOOM_MIN, MAP_ZOOM_STEP, nextMapZoom } from "./map-zoom";
 import { CapabilityElement } from "../capabilities/CapabilityElement";
 import { useChatStore, type PendingSpatialTransitionDraft } from "../../stores/chat.store";
 import { useUIStore } from "../../stores/ui.store";
@@ -29,8 +27,10 @@ import { getChatToolbarButtonClass } from "../chat/ChatToolbarControls";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { FloatingWindow, PHONE_SHEET_CLASS } from "../ui/FloatingWindow";
 import { NEUTRAL_SURFACE_VARIABLES } from "../ui/neutral-surface-styles";
-import { useMatchMedia } from "../../hooks/use-match-media";
-import { PHONE_LAYOUT_QUERY, useFloatingWindowStore } from "../../stores/floating-window.store";
+import { PHONE_LAYOUT_QUERY, useMatchMedia } from "../../hooks/use-match-media";
+import { useFloatingWindowStore } from "../../stores/floating-window.store";
+import { getMapId } from "../../stores/game-mode.store";
+import { Select } from "../ui/Select";
 import type { WindowBounds, WindowLayout } from "../../lib/floating-window-layout";
 
 export const MOBILE_MAP_WINDOW_ID = "control:map";
@@ -46,9 +46,6 @@ const STATE_CONFIG: Record<GameActiveState, { icon: typeof Compass; label: strin
   travel_rest: { icon: Moon, label: "Travel & Rest", color: "text-amber-300" },
 };
 
-const MAP_ZOOM_MIN = 0.75;
-const MAP_ZOOM_MAX = 1.8;
-const MAP_ZOOM_STEP = 0.25;
 // The panel shares the narration box's colors, so it reuses that box's chat style owner.
 const GAME_MAP_PANEL_CLASS =
   "mari-chat-style-surface mari-game-narration-surface rounded-lg border border-[var(--border)] bg-[var(--card)]/90 text-[var(--foreground)] shadow-lg backdrop-blur-md dark:border-white/15 dark:bg-black/50";
@@ -323,6 +320,8 @@ function DayTimeIndicator({
     (event: FocusEvent<HTMLDivElement>) => {
       const nextTarget = event.relatedTarget;
       if (nextTarget instanceof Node && event.currentTarget.contains(nextTarget)) return;
+      // The time field's picker is portaled out of the editor; moving into it is not leaving the edit.
+      if (nextTarget instanceof Element && nextTarget.closest("[data-chat-floating-panel], [role='dialog']")) return;
       commit();
     },
     [commit],
@@ -363,30 +362,24 @@ function DayTimeIndicator({
           aria-label={localizeUi("ui.game.daytimeindicator.editGameDay")}
         />
         <span className={dividerClassName} aria-hidden="true" />
-        <select
-          value={editableTimeValue}
-          onChange={(event) => {
-            const next = event.target.value as EditableTimePhase;
-            if (next) onTimeChange?.(next);
-          }}
+        <span
+          className="contents"
           onClick={(event) => event.stopPropagation()}
           onPointerDown={(event) => event.stopPropagation()}
           onKeyDown={(event) => event.stopPropagation()}
-          className={cn(
-            "h-full rounded-r-lg border-0 bg-transparent px-1 text-[0.625rem] font-semibold capitalize text-[var(--marinara-chat-chrome-panel-title)] outline-none",
-            size === "mobile" ? "w-[5.4rem]" : "w-[4.8rem]",
-          )}
-          aria-label={localizeUi("ui.game.daytimeindicator.editGameTimeOfDay")}
         >
-          <option value="" disabled>
-            {localizeUi("ui.game.daytimeindicator.time")}
-          </option>
-          {EDITABLE_TIME_PHASES.map((phase) => (
-            <option key={phase} value={phase}>
-              {getTimePhaseLabel(phase)}
-            </option>
-          ))}
-        </select>
+          <Select
+            label={localizeUi("ui.game.daytimeindicator.editGameTimeOfDay")}
+            value={editableTimeValue || null}
+            placeholder={localizeUi("ui.game.daytimeindicator.time")}
+            onChange={(next) => onTimeChange?.(next as EditableTimePhase)}
+            className={cn(
+              "h-full rounded-r-lg border-0 bg-transparent px-1 text-[0.625rem] font-semibold capitalize text-[var(--marinara-chat-chrome-panel-title)] outline-none",
+              size === "mobile" ? "w-[5.4rem]" : "w-[4.8rem]",
+            )}
+            options={EDITABLE_TIME_PHASES.map((phase) => ({ value: phase, label: getTimePhaseLabel(phase) }))}
+          />
+        </span>
       </div>
     );
   }
@@ -401,6 +394,8 @@ function DayTimeIndicator({
       onPointerDown={(event) => event.stopPropagation()}
       className={cn(
         rootClassName,
+        // 44 px tall on a touch screen (QC panel 6, p8-03: 21 px).
+        "touch:h-11",
         "transition-colors hover:border-[var(--marinara-chat-chrome-button-border-hover)] hover:bg-[var(--marinara-chat-chrome-button-bg-hover)] hover:text-[var(--marinara-chat-chrome-button-text-hover)] focus:outline-none focus:ring-2 focus:ring-[var(--marinara-chat-chrome-focus-ring)]",
       )}
       title={localizeUi("ui.game.daytimeindicator.dayValue1Value2TapToEditDayAndTime", {
@@ -421,21 +416,6 @@ function DayTimeIndicator({
   );
 }
 
-function slugifyMapId(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
-
-function getMapId(map: GameMap | null | undefined, fallbackIndex = 0): string | null {
-  if (!map) return null;
-  const explicit = map.id?.trim();
-  if (explicit) return explicit;
-  return slugifyMapId(map.name || "") || `map-${fallbackIndex + 1}`;
-}
-
 function buildMapOptions(map: GameMap | null, maps?: GameMap[]): GameMap[] {
   const source = maps?.length ? maps : map ? [map] : [];
   const seen = new Set<string>();
@@ -445,11 +425,6 @@ function buildMapOptions(map: GameMap | null, maps?: GameMap[]): GameMap[] {
     seen.add(id);
     return true;
   });
-}
-
-function nextMapZoom(current: number, delta: number): number {
-  const next = Math.round((current + delta) * 100) / 100;
-  return Math.min(MAP_ZOOM_MAX, Math.max(MAP_ZOOM_MIN, next));
 }
 
 interface MapZoomControlsProps {
@@ -469,7 +444,8 @@ function MapZoomControls({ zoom, onZoomOut, onZoomIn }: MapZoomControlsProps) {
 
   return (
     <div
-      className="absolute right-1.5 top-1.5 z-20 flex h-6 overflow-hidden rounded-md border border-[var(--marinara-chat-chrome-button-border)] bg-[var(--marinara-chat-chrome-button-bg)] shadow-lg shadow-black/35 backdrop-blur-md"
+      // In the bottom corner: at the top it covered the names of the places there (QC panel 6, p8-11, p11-08).
+      className="absolute bottom-1.5 right-1.5 z-20 flex h-6 touch:h-11 overflow-hidden rounded-md border border-[var(--marinara-chat-chrome-button-border)] bg-[var(--marinara-chat-chrome-button-bg)] shadow-lg shadow-black/35 backdrop-blur-md"
       onPointerDown={stopPointer}
       title={localizeUi("ui.game.mapzoomcontrols.mapZoomValue1", { value1: Math.round(zoom * 100) })}
     >
@@ -480,7 +456,7 @@ function MapZoomControls({ zoom, onZoomOut, onZoomIn }: MapZoomControlsProps) {
           onZoomOut();
         }}
         disabled={atMin}
-        className={cn("flex h-full w-5 items-center justify-center", GAME_MAP_ACTION_ITEM_CLASS)}
+        className={cn("flex h-full w-5 items-center justify-center touch:w-11", GAME_MAP_ACTION_ITEM_CLASS)}
         title={localizeUi("ui.game.mapzoomcontrols.zoomOut")}
         aria-label={localizeUi("ui.game.mapzoomcontrols.zoomOutMap")}
       >
@@ -494,7 +470,7 @@ function MapZoomControls({ zoom, onZoomOut, onZoomIn }: MapZoomControlsProps) {
           onZoomIn();
         }}
         disabled={atMax}
-        className={cn("flex h-full w-5 items-center justify-center", GAME_MAP_ACTION_ITEM_CLASS)}
+        className={cn("flex h-full w-5 items-center justify-center touch:w-11", GAME_MAP_ACTION_ITEM_CLASS)}
         title={localizeUi("ui.game.mapzoomcontrols.zoomIn")}
         aria-label={localizeUi("ui.game.mapzoomcontrols.zoomInMap")}
       >
@@ -598,7 +574,7 @@ function MapGenerateButton({ onGenerateMap, disabled, onAfterGenerate }: MapGene
         compact: true,
         sizeClassName: "h-6 w-6",
         className:
-          "absolute left-1.5 top-1.5 z-20 shadow-lg shadow-black/35 disabled:cursor-not-allowed disabled:opacity-45",
+          "mari-touch-hit absolute left-1.5 top-1.5 z-20 shadow-lg shadow-black/35 disabled:cursor-not-allowed disabled:opacity-45",
       })}
       title={localizeUi("ui.game.mapgeneratebutton.generateAnotherMap")}
       aria-label={localizeUi("ui.game.mapgeneratebutton.generateAnotherMap")}
@@ -675,7 +651,7 @@ export function GameMapPanel({
 
   if (!map && !hasWorldMap) {
     // Nothing to show and nothing worth making mid-fight: the box would only lie over the fight
-    // board's top-left squares (playtest 2026-10-24).
+    // board's top-left squares.
     if (inFight) return null;
     return (
       <div
@@ -721,7 +697,8 @@ export function GameMapPanel({
       className={cn(
         GAME_MAP_PANEL_CLASS,
         "game-map-container flex flex-col gap-1 overflow-hidden p-2",
-        effectiveMapView === "world" ? "w-80" : "w-52",
+        // A little wider than 13rem, so a short place name beside the day chip is not cut to "Reedm…" (QC panel 6, p8-11).
+        effectiveMapView === "world" ? "w-80" : "w-56",
         effectiveMapView === "world" && "max-h-[min(34rem,60svh)]",
         // Cut corners drop the ring's box-shadow, so the frame carries the unlocked cue.
         !locked &&
@@ -760,7 +737,10 @@ export function GameMapPanel({
             <DayTimeIndicator day={day} timeOfDay={timeOfDay} onDayChange={onDayChange} onTimeChange={onTimeChange} />
           </div>
         )}
-        <span className="block min-w-0 flex-1 overflow-hidden text-center font-semibold text-[var(--marinara-chat-chrome-panel-title)]">
+        <span
+          className="block min-w-0 flex-1 overflow-hidden text-center font-semibold text-[var(--marinara-chat-chrome-panel-title)]"
+          title={mapName}
+        >
           {shouldMarquee ? (
             <span className="game-map-marquee-track inline-flex whitespace-nowrap">
               <span className="pr-8">{mapName}</span>
@@ -792,22 +772,20 @@ export function GameMapPanel({
       {!collapsed && hasWorldMap && <GameMapViewTabs value={effectiveMapView} onChange={setMapViewMode} />}
       {!collapsed && effectiveMapView === "local" && mapOptions.length > 1 && (
         <div className="flex items-center gap-1">
-          <select
-            value={selectedMapId ?? ""}
-            onChange={(event) => onViewedMapChange?.(event.target.value)}
+          <Select
+            label={localizeUi("ui.game.gamemappanel.viewMap")}
+            value={selectedMapId ?? null}
+            onChange={(next) => onViewedMapChange?.(next)}
             className={cn(GAME_MAP_FIELD_CLASS, "min-w-0 flex-1 px-1.5 py-1 text-[0.625rem]")}
             title={localizeUi("ui.game.gamemappanel.viewMap")}
-          >
-            {mapOptions.map((option, index) => {
+            options={mapOptions.map((option, index) => {
               const id = getMapId(option, index) ?? `map-${index + 1}`;
-              return (
-                <option key={id} value={id}>
-                  {option.name || `Map ${index + 1}`}
-                  {id === activeMapId ? localizeUi("ui.game.gamemappanel.current") : ""}
-                </option>
-              );
+              return {
+                value: id,
+                label: `${option.name || `Map ${index + 1}`}${id === activeMapId ? localizeUi("ui.game.gamemappanel.current") : ""}`,
+              };
             })}
-          </select>
+          />
         </div>
       )}
       {!collapsed &&
@@ -875,7 +853,7 @@ export function GameMapPanel({
   );
 }
 
-// ── Mobile Map: separate movable button + shared sheet ──
+// Mobile Map: separate movable button + shared sheet
 
 interface MobileMapButtonProps {
   chatId: string;
@@ -1068,25 +1046,23 @@ export function MobileMapButton({
               </p>
             ) : null}
             {effectiveMapView === "local" && mapOptions.length > 1 && (
-              <select
-                value={selectedMapId ?? ""}
-                onChange={(event) => {
-                  onViewedMapChange?.(event.target.value);
+              <Select
+                label={localizeUi("ui.game.gamemappanel.viewMap")}
+                value={selectedMapId ?? null}
+                onChange={(next) => {
+                  onViewedMapChange?.(next);
                   setSelectedNode(null);
                 }}
                 className={cn(GAME_MAP_FIELD_CLASS, "mt-1 w-full px-1.5 py-1 text-[0.625rem]")}
                 title={localizeUi("ui.game.gamemappanel.viewMap")}
-              >
-                {mapOptions.map((option, index) => {
+                options={mapOptions.map((option, index) => {
                   const id = getMapId(option, index) ?? `map-${index + 1}`;
-                  return (
-                    <option key={id} value={id}>
-                      {option.name || `Map ${index + 1}`}
-                      {id === activeMapId ? localizeUi("ui.game.gamemappanel.current") : ""}
-                    </option>
-                  );
+                  return {
+                    value: id,
+                    label: `${option.name || `Map ${index + 1}`}${id === activeMapId ? localizeUi("ui.game.gamemappanel.current") : ""}`,
+                  };
                 })}
-              </select>
+              />
             )}
           </div>
           {hasWorldMap && (

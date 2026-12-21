@@ -1,4 +1,3 @@
-// ──────────────────────────────────────────────
 // Tracker window: a Roleplay chat's trackers in a movable window
 //
 // Shown on a computer while the Tracker Panel is off (its dice in Chat Settings). Each tracker is
@@ -9,7 +8,8 @@
 // World State's window keeps its date, time and weather in view as a banner.
 // Beholder's launcher gets a control window of its own (a bubble), Tracker Panel or not.
 // ──────────────────────────────────────────────
-import { useCallback, useEffect, type ReactNode } from "react";
+import { TrackerDrawerEditing, TrackerDrawerToolsHost } from "./tracker-drawer-tools";
+import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import {
   BarChart3,
   Backpack,
@@ -39,7 +39,7 @@ import {
   partitionTrackerCapabilityPackages,
   useInstalledCapabilityPackages,
 } from "../../hooks/use-capability-packages";
-import { useMatchMedia } from "../../hooks/use-match-media";
+import { PHONE_LAYOUT_QUERY, useMatchMedia } from "../../hooks/use-match-media";
 import { useAgentStore } from "../../stores/agent.store";
 import { useGameStateStore } from "../../stores/game-state.store";
 import { TRACKER_WINDOW_ID, useFloatingWindowStore } from "../../stores/floating-window.store";
@@ -49,6 +49,8 @@ import { cn } from "../../lib/utils";
 import { readChatWindowArea, readCssPixels } from "./chat-settings-window";
 import { CHAT_CONTROL_WINDOW_IDS, ChatControlWindow } from "./ChatControlWindow";
 import { AgentsRunningDot } from "../agents/AgentsRunningDot";
+import { useWindowDockStore } from "../../stores/window-dock.store";
+import { dockByDefault, opensDocked } from "../ui/window-dock/dock-actions";
 import {
   CombinedWorldPanel,
   CustomTrackerPanel,
@@ -84,7 +86,15 @@ const BUILT_IN_TRACKER_TYPES = [
 ];
 const DRAWER_MEMORY_PREFIX = "tracker-window:";
 
-/** Use the left gutter when it fits; otherwise begin as a button that leaves the transcript readable. */
+/** The Trackers window's width, as a floating window and as the column it docks in by default. */
+function trackerWindowWidth(): number {
+  return TRACKER_WINDOW_WIDTH_REM * (readCssPixels(document.documentElement, "font-size") || 16);
+}
+
+/**
+ * Open and docked beside the messages when the chat keeps at least 560 px beside it (QC panel 8, V-87); otherwise
+ * the left gutter when it fits, else a button that leaves the transcript readable.
+ */
 export function getTrackerWindowDefaultLayout(bounds: WindowBounds): WindowLayout {
   const remPx = readCssPixels(document.documentElement, "font-size") || 16;
   const area = readChatWindowArea(bounds);
@@ -100,7 +110,9 @@ export function getTrackerWindowDefaultLayout(bounds: WindowBounds): WindowLayou
       .filter((rect) => rect.width > 1 && rect.height > 1)
       .map((rect) => rect.left),
   );
-  const fitsBesideMessages = Number.isFinite(contentLeft) && area.left + width + 12 <= contentLeft;
+  const fitsBesideMessages =
+    (Number.isFinite(contentLeft) && area.left + width + 12 <= contentLeft) ||
+    opensDocked(TRACKER_WINDOW_ID, trackerWindowWidth());
   return {
     x: area.left,
     y: area.top,
@@ -138,7 +150,7 @@ export function RoleplayTrackerWindow({
   beholderPhoneSlot,
   ...props
 }: RoleplayTrackerWindowProps & { beholderSlot: number; beholderPhoneSlot: number }) {
-  const phoneLayout = useMatchMedia("(max-width: 767px)");
+  const phoneLayout = useMatchMedia(PHONE_LAYOUT_QUERY);
   // Closing the selected panel keeps its launcher; switching it off restores this window.
   const trackerPanelSelected = useUIStore((s) => s.trackerPanelEnabled && s.trackerPanelOpen);
   const { data: installedCapabilities = [] } = useInstalledCapabilityPackages();
@@ -191,6 +203,13 @@ function useRememberedDrawer(id: string, defaultOpen: boolean) {
   return [open, useCallback((next: boolean) => setExpanded(key, next), [key, setExpanded])] as const;
 }
 
+/** Marks the Trackers window (and, through the drawer host, each tracker popped out of it): its corner resize grip
+ *  shows only while a tracker in it is in Edit mode, as on the Tracker panel (globals.css). Kept stable for the
+ *  drawer host's memo. */
+const TRACKER_WINDOW_ROOT_ATTRIBUTES = { "data-tracker-window": "", "data-resize-grip": "edit-only" } as const;
+/** On a tracker drawer while the tracker in it is in Edit mode; follows the drawer into its popped-out window. */
+const TRACKER_DRAWER_EDITING_ATTRIBUTES = { "data-tracker-editing": "true" } as const;
+
 function TrackerDrawer({
   id,
   title,
@@ -215,23 +234,41 @@ function TrackerDrawer({
   children: (collapse: () => void) => ReactNode;
 }) {
   const [open, setOpen] = useRememberedDrawer(id, defaultOpen);
+  // The tracker's own buttons go into the drawer header, or the popped-out window's title bar (see
+  // tracker-drawer-tools.tsx). Only one of the two is mounted at a time.
+  const [inlineTools, setInlineTools] = useState<HTMLElement | null>(null);
+  const [windowTools, setWindowTools] = useState<HTMLElement | null>(null);
+  const [editing, setEditing] = useState(false);
   return (
     <Drawer
       id={id}
+      rootAttributes={editing ? TRACKER_DRAWER_EDITING_ATTRIBUTES : undefined}
       title={title}
       icon={icon}
       summary={summary}
       banner={banner}
       open={open}
       onOpenChange={setOpen}
+      actions={open ? <span ref={setInlineTools} className="contents" /> : undefined}
       detachedHeaderControls={
-        chatId && stateEditorSection ? (
-          <TrackerStateEditorButton chatId={chatId} sectionId={stateEditorSection} />
-        ) : undefined
+        <>
+          <span ref={setWindowTools} className="contents" />
+          {chatId && stateEditorSection ? (
+            <TrackerStateEditorButton chatId={chatId} sectionId={stateEditorSection} />
+          ) : null}
+        </>
       }
       bodyClassName="px-0 pb-1 pt-0"
     >
-      {children(() => setOpen(false))}
+      {/* The drawer (or its popped-out window) already shows the tracker's name: the panel keeps only its actions,
+          and those move into the header above. */}
+      <TrackerDrawerToolsHost.Provider value={windowTools ?? inlineTools}>
+        <TrackerDrawerEditing.Provider value={setEditing}>
+          <div data-tracker-drawer-body="" className="mari-trk-drawer-body">
+            {children(() => setOpen(false))}
+          </div>
+        </TrackerDrawerEditing.Provider>
+      </TrackerDrawerToolsHost.Provider>
     </Drawer>
   );
 }
@@ -319,6 +356,12 @@ function TrackerWindow({
 
   // FloatingWindow opens restored windows; leaving this host only clears its runtime state.
   useEffect(() => () => useFloatingWindowStore.getState().closeWindow(TRACKER_WINDOW_ID), []);
+  // On a computer it opens docked at the left of the messages while the chat keeps at least 560 px; with less room,
+  // or once the person has floated it, it floats as before. Decided as it opens (the dock lists it while it is open).
+  const offeredToDock = useWindowDockStore((s) => !!s.windows[TRACKER_WINDOW_ID]);
+  useLayoutEffect(() => {
+    if (offeredToDock) dockByDefault(TRACKER_WINDOW_ID, "left", trackerWindowWidth());
+  }, [offeredToDock]);
 
   const packageProps = (item: InstalledCapabilityPackage) => ({ item, chatId, onRerunSingleTracker, busy });
   const runTrackersLabel = busy ? t("ui.chat.roleplayhud.trackersRunning") : t("ui.chat.roleplayhud.runTrackers");
@@ -364,9 +407,13 @@ function TrackerWindow({
       headerClassName="marinara-chat-popover__header"
       titleClassName="marinara-chat-popover__title text-xs font-semibold leading-tight"
       ignoreOutsidePointer={ignoreTrackerWindowOutsidePointer}
+      rootAttributes={TRACKER_WINDOW_ROOT_ATTRIBUTES}
     >
       <TrackerLockProvider {...tracker.lockProviderProps}>
-        <div className={cn(NEUTRAL_PANEL_SCROLL_AREA, "@container min-h-0 flex-1 overflow-y-auto overscroll-contain")}>
+        <div
+          data-trackers-scroll=""
+          className={cn(NEUTRAL_PANEL_SCROLL_AREA, "@container min-h-0 flex-1 overflow-y-auto overscroll-contain")}
+        >
           {enabledAgentTypes.has("world-state") && (
             <TrackerDrawer
               id="tracker-world"
@@ -381,7 +428,7 @@ function TrackerWindow({
               }
               banner={worldDisplay.hasWorldState && <WorldStateBanner world={world} display={worldDisplay} />}
             >
-              {(collapse) => (
+              {() => (
                 <CombinedWorldPanel
                   {...world}
                   onSaveLocation={(v) => patchField("location", v)}
@@ -396,7 +443,6 @@ function TrackerWindow({
                   timeColor={worldDisplay.timeColor}
                   weatherColor={worldDisplay.weatherColor}
                   tempColor={worldDisplay.tempColor}
-                  onClose={collapse}
                   onRerunSingleTracker={onRerunSingleTracker}
                   isTrackerRetryBusy={busy}
                 />
@@ -419,6 +465,7 @@ function TrackerWindow({
             >
               {() => (
                 <PersonaStatsPanel
+                  {...tracker.personaFields}
                   bars={tracker.personaStatBars}
                   onUpdate={(bars) => patchField("personaStats", bars)}
                   status={tracker.personaStatus}
@@ -548,6 +595,10 @@ function TrackerWindow({
           >
             {() => <AgentActivitySection chatId={chatId} messages={messages} />}
           </TrackerDrawer>
+          {/* Shown by CSS only when every tracker has popped out into its own window (else the window was blank). */}
+          <p className="mari-trackers-empty px-3 py-4 text-center text-xs text-[var(--muted-foreground)]">
+            {t("chat.trackerWindow.allPoppedOut")}
+          </p>
         </div>
       </TrackerLockProvider>
     </FloatingWindow>

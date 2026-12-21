@@ -25,6 +25,23 @@
   background-image: linear-gradient(var(--card), var(--card));
 }
 
+/* iPhone and iPad: the search dialog dims the page without blurring it. The full-screen blur under them was
+   drawn again whenever anything in the dialog repainted (about every 600 ms with nothing touched), so on an iPad held
+   sideways opening Search read "smooth >= 8000" (QC panel 5); the Mari pane on touch already went without it
+   (#10105). The card, translucent in some themes, is laid over the opaque page colour so the page doesn't show
+   through its results. */
+html[data-mari-ios-webkit] [data-component="GlobalOmnibar"]:not([data-pane="mari"], [data-mari-companion]) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html[data-mari-ios-webkit]
+  [data-component="GlobalOmnibar"]:not([data-pane="mari"], [data-mari-companion])
+  > [data-component="GlobalOmnibar.Panel"] {
+  background-color: var(--background);
+  background-image: linear-gradient(var(--card), var(--card));
+}
+
 /* Match the app's touch mobile shell even when a sideways phone crosses sm.
    Keep its full available screen, safe areas and keyboard viewport together. */
 @media (max-width: 1440px) and (hover: none) and (any-pointer: coarse) {
@@ -34,6 +51,16 @@
     height: var(--mari-visual-viewport-height, 100dvh);
     padding: 0 var(--mari-shell-inset-right, 0px) 0 var(--mari-shell-inset-left, 0px);
     transition: none;
+  }
+
+  /* Full screen (not the companion or the float, which leave the app in view), a blur under her was redrawn every
+     frame, and in software that froze WebKit (#10105). Her shell lets the app through when the Whole app background
+     has alpha, so the opaque page backing goes under it instead, as under the touch TopBar. It also fills the side
+     insets the way the app's own page does. */
+  [data-component="GlobalOmnibar"][data-pane="mari"]:not([data-mari-companion], [data-mari-float]) {
+    background-color: var(--marinara-page-backing, var(--background));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   [data-component="GlobalOmnibar"][data-pane="mari"] > [data-component="GlobalOmnibar.Panel"] {
@@ -46,6 +73,25 @@
 
   html[data-mari-ios-webkit] [data-component="GlobalOmnibar"][data-pane="mari"] {
     position: absolute;
+  }
+
+  /* Search on an iPhone/iPad: when Safari slides the page up for the keyboard, the results start at the
+     top of what is visible instead of above it. */
+  html[data-mari-ios-webkit][data-mari-software-keyboard-open]
+    [data-component="GlobalOmnibar"]:not([data-pane="mari"]):not([data-mari-companion]) {
+    position: absolute;
+    top: var(--mari-visual-viewport-offset-top, 0px);
+    bottom: auto;
+    height: var(--mari-visual-viewport-height, 100dvh);
+  }
+
+  /* The phone search sheet then fills that visible area; it no longer needs the keyboard padding it
+     uses when it covers the whole page. */
+  html[data-mari-ios-webkit][data-mari-software-keyboard-open]
+    [data-component="GlobalOmnibar"][data-ovm-omni]:not([data-pane="mari"])
+    > [data-component="GlobalOmnibar.Panel"] {
+    height: 100% !important;
+    padding-bottom: 0 !important;
   }
 
   [data-component="GlobalOmnibar"] .omnibar-settings-section:has([data-size-group="mari"]) {
@@ -334,6 +380,10 @@ html.mari-pull-no-select * {
   opacity: 0 !important;
   transition: opacity 220ms ease-out !important;
 }
+/* The app's Reduce motion: no fade either (its kill rule loses to the !important above; QC panel 4 #39). */
+:root[data-marinara-reduced-effects="true"] .mari-pull-fadeout {
+  transition: none !important;
+}
 
 /* While the circle docks in the opened dialog, what it lands on stays hidden. */
 html[data-mari-pull-landing] [data-mari-pull-target],
@@ -440,4 +490,17 @@ html[data-marinara-reduced-effects="true"] .omnibar-row-expansion {
   .omnibar-aside-wait {
     animation: none;
   }
+}
+
+/* Keyboard-only hints (arrow keys, Ctrl+J, Esc) mean nothing on a touch tablet (audit T12). */
+@media (hover: none) and (pointer: coarse) {
+  .mari-kbd-hint {
+    display: none !important;
+  }
+}
+
+/* QC Nov 21 IA16: while the arrow keys move the selection, a row the resting mouse happens to sit over is not a
+   second highlight. The next real mouse move hands the highlight back to the pointer. */
+#global-omnibar-results[data-keyboard-nav] [data-command-center-result-row]:not([data-selected]):hover {
+  background-color: transparent;
 }

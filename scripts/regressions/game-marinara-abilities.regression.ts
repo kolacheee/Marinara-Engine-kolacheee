@@ -1,5 +1,5 @@
 /**
- * Classic Marinara abilities do what their text says (Alyssa 2026-11-01: "abilities that don't work
+ * Classic Marinara abilities do what their text says ("abilities that don't work
  * are bugs"): stun immunity, Slow Time, Elder Oath, Oath of Iron, Thousand Shadows, Undying Light,
  * Siphon, Devour, Backstab, Exploit, Assassinate, Weaken, Crescendo, Tempo, Formation, Raise the
  * Banner, Light Feet and Heavy Draw.
@@ -167,7 +167,7 @@ const status = (target: MarinaraFighter, which: "stun" | "sleep" | "doom" | "poi
   assert.equal(ally.hp, hp, "three hits taken by decoys");
   performMarinaraOption(foe, hit, [ally], all, ctx("d4"));
   assert.ok(ally.hp < hp, "the fourth lands");
-  // A miss doesn't use up a decoy (Alyssa 2026-11-02: only hits that would land).
+  // A miss doesn't use up a decoy (only hits that would land).
   shade.decoys = 1;
   const miss = {
     id: null,
@@ -376,7 +376,7 @@ const status = (target: MarinaraFighter, which: "stun" | "sleep" | "doom" | "poi
   assert.ok(strikeAt("boss") > 0, "a boss isn't");
 }
 
-// Steady (Alyssa 2026-11-01): every hit ignores 20% of the target's Defense or Resistance.
+// Steady: every hit ignores 20% of the target's Defense or Resistance.
 {
   const plain = unit("pl", "party");
   const steady = unit("sd", "party", ["steady"]);
@@ -390,7 +390,7 @@ const status = (target: MarinaraFighter, which: "stun" | "sleep" | "doom" | "poi
   assert.ok(withPen > without, `Steady hits through armour (${without} -> ${withPen})`);
 }
 
-// Return Fire (Alyssa 2026-11-01): answers the first attack on any ally, once between its turns.
+// Return Fire: answers the first attack on any ally, once between its turns.
 {
   const shooter = unit("rf", "party", ["return-fire"]);
   shooter.rangedBasic = true;
@@ -409,7 +409,7 @@ const status = (target: MarinaraFighter, which: "stun" | "sleep" | "doom" | "poi
   assert.equal(shots(second), 0, "only once between the shooter's turns");
 }
 
-// Vanish (Alyssa 2026-11-02): still targetable, so Provoke/Challenge pull foes onto the user, but
+// Vanish: still targetable, so Provoke/Challenge pull foes onto the user, but
 // they gain a large evasion bonus until their next turn.
 {
   const rogue = unit("vn", "party", ["vanish"]);
@@ -428,7 +428,7 @@ const status = (target: MarinaraFighter, which: "stun" | "sleep" | "doom" | "poi
   assert.ok(vanishedChance < plainChance, `Vanish makes the user harder to hit (${plainChance} -> ${vanishedChance})`);
 }
 
-// Vanish's text: the user's next hit that lands is a critical hit, and only that one.
+// Vanish's text: the user's next hit that lands gets +40 crit chance, and only that one (no longer a sure crit).
 {
   const rogue = unit("vc", "party", ["vanish"]);
   const foe = unit("f", "enemy");
@@ -439,17 +439,26 @@ const status = (target: MarinaraFighter, which: "stun" | "sleep" | "doom" | "poi
   use(rogue, "vanish", [rogue], all);
   assert.equal(rogue.mods.find((m) => m.source === "vanish")?.stat, "evasion", "no hidden damage buff");
   let tries = 0;
-  const hit = () => {
-    const c = ctx(`vanish-crit-${tries++}`);
-    performMarinaraOption(rogue, marinaraOption(rogue, null, all)!, [foe], all, c);
-    return c.events.find((e) => e.kind === "hit");
+  const landed = (vanished: boolean) => {
+    for (let n = 0; n < 40; n++) {
+      if (vanished) rogue.critNext = true;
+      const c = ctx(`vanish-crit-${tries++}`);
+      performMarinaraOption(rogue, marinaraOption(rogue, null, all)!, [foe], all, c);
+      const hit = c.events.find((e) => e.kind === "hit");
+      if (hit) return hit;
+    }
+    throw new Error("nothing landed");
   };
-  let first = hit();
-  for (let n = 0; n < 40 && !first; n++) first = hit();
-  assert.equal(first?.crit, true, "the first hit to land after Vanish crits");
-  let second = hit();
-  for (let n = 0; n < 40 && !second; n++) second = hit();
-  assert.equal(second?.crit, false, "the one after doesn't");
+  let crits = 0;
+  for (let n = 0; n < 300; n++) if (landed(true).crit) crits++;
+  assert.ok(crits > 300 * 0.28 && crits < 300 * 0.52, `about 40% of Vanish hits crit (${crits}/300)`);
+  rogue.critNext = undefined;
+  let plain = 0;
+  for (let n = 0; n < 100; n++) if (landed(false).crit) plain++;
+  assert.equal(plain, 0, "without it, no crits on this foe");
+  rogue.critNext = true;
+  landed(true);
+  assert.equal(rogue.critNext, undefined, "used up by the hit that lands");
 }
 
 // Dead Eye: a hit on a weakness deals 25% more than it would.
@@ -501,7 +510,7 @@ const status = (target: MarinaraFighter, which: "stun" | "sleep" | "doom" | "poi
   assert.equal(paragon.bonusTurns, undefined, "and it grants no more");
 }
 
-// Double Time (Alyssa 2026-11-02): a bonus action that grants one extra action, so two actions that turn.
+// Double Time: a bonus action that grants one extra action, so two actions that turn.
 {
   const bard = unit("dt", "party", ["double-time"]);
   const foe = unit("f", "enemy");
@@ -515,7 +524,7 @@ const status = (target: MarinaraFighter, which: "stun" | "sleep" | "doom" | "poi
   assert.equal(marinaraOption(bard, "double-time", all), undefined, "not offered on an extra action");
 }
 
-// Hard crowd control (Alyssa 2026-11-02): attacks on a stunned or sleeping target always land, either side.
+// Hard crowd control: attacks on a stunned or sleeping target always land, either side.
 {
   for (const side of ["enemy", "party"] as const) {
     const attacker = unit("atk", side === "enemy" ? "party" : "enemy");
@@ -545,7 +554,7 @@ const status = (target: MarinaraFighter, which: "stun" | "sleep" | "doom" | "poi
   }
 }
 
-// Strength or Magic follows the weapon (Alyssa 2026-11-02): a focus means Magic, anything else Strength.
+// Strength or Magic follows the weapon: a focus means Magic, anything else Strength.
 {
   const caster = unit("pc", "party", ["pierce"]);
   caster.gear = { power: 0, spellPower: 8, weaponType: "blunt" };
@@ -569,7 +578,7 @@ const status = (target: MarinaraFighter, which: "stun" | "sleep" | "doom" | "poi
   assert.equal(marinaraOption(medic, "mend", [medic])!.effect.scales, "magic", "unarmed, the class decides");
 }
 
-// Channel Element (Alyssa 2026-11-02): a Channeler's basic attacks and element spells strike with the
+// Channel Element: a Channeler's basic attacks and element spells strike with the
 // channeled element; a bonus action once between their turns; carried element spells find weaknesses.
 {
   const mage = buildMarinaraEnemy({ id: "ch", name: "ch", level: 10, tier: "standard", archetype: "channeler" });
@@ -646,7 +655,7 @@ const status = (target: MarinaraFighter, which: "stun" | "sleep" | "doom" | "poi
     dummy,
   ]).critChance;
   assert.equal(after, Math.min(100, before + 10), "Shock adds a flat 10 critical chance against the target");
-  // The wuxing elements (Alyssa 2026-11-02): wood Entangle, earth Crumble, water Soak, metal Rend.
+  // The wuxing elements: wood Entangle, earth Crumble, water Soak, metal Rend.
   for (const [element, status] of [
     ["wood", "entangle"],
     ["earth", "crumble"],

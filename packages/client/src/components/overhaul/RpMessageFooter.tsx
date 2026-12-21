@@ -4,9 +4,11 @@
 // One thin line at the bottom of a reply: swipe arrows and counter on the
 // left, Regenerate / Edit / Copy / Branch and More on the right. It shows on
 // hover (or while one of its menus is open). The counter opens a
-// swipe list you can read before picking; More opens every other action
-// (the upstream action buttons, shown as a labelled menu).
+// swipe list you can read before picking; More opens every action not already
+// on the message (the upstream action buttons, shown as a labelled menu).
 // ──────────────────────────────────────────────
+import { useArmedAfterPaint } from "../../lib/idle-batch";
+import { useFollowBubble } from "../../lib/follow-bubble";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -17,6 +19,7 @@ import {
   ChevronRight,
   Copy,
   GitBranch,
+  ListOrdered,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -25,25 +28,58 @@ import {
 import type { MessageSwipe } from "@marinara-engine/shared";
 import { api } from "../../lib/api-client";
 import { chatKeys } from "../../hooks/use-chats";
+import { useChatStore } from "../../stores/chat.store";
+import { useUIStore } from "../../stores/ui.store";
 import { cn } from "../../lib/utils";
+import { buttonShortcut } from "../../lib/keyboard-shortcuts";
+import { REGENERATE_KEYS } from "../../lib/message-keys";
 import { OvMarksMenuContext } from "./marks-menu-context";
+import { OvMenuChooserContext, type OvMenuChooserKind } from "./menu-chooser-context";
+import { DEFAULT_MESSAGE_BUTTONS, type MessageButtonId } from "./message-buttons";
 import { useTranslation as useUiTranslation } from "react-i18next";
+import { menuOpenerFromClick, openMessageMoreFromMenuKey, useMenuKeyboard } from "../../hooks/use-menu-keyboard";
 
-type Anchor = { left: number; top: number; bottom: number; right: number };
+type Anchor = {
+  left: number;
+  top: number;
+  bottom: number;
+  right: number;
+  alignRight?: boolean;
+  /** The button that opened it: Escape and a run item hand focus back to it. */
+  opener?: HTMLElement | null;
+  /** Opened from the keyboard: focus starts on the first item (A11Y1). */
+  keyboard?: boolean;
+};
 
 /** A popover in a portal, so the bubble's overflow cannot clip it. Opens above the button when there is no room below. */
 export function FooterPopover({
   anchor,
   onClose,
   className,
+  menu = false,
+  dialog = false,
+  label,
   children,
 }: {
   anchor: Anchor;
   onClose: () => void;
   className?: string;
+  /** A list of actions (the ⋯ menu): announced as a menu, its buttons as menu items. */
+  menu?: boolean;
+  /** A form in a menu's place (bookmark / pin / note): Tab stays inside it and reaches every field. */
+  dialog?: boolean;
+  label?: string;
   children: ReactNode;
 }) {
-  const ref = useRef<HTMLDivElement | null>(null);
+  // One keyboard behaviour for every menu (hooks/use-menu-keyboard): arrows move, Escape returns to ⋯.
+  const keys = useMenuKeyboard({
+    open: true,
+    onClose,
+    trigger: anchor.opener ?? null,
+    initialFocus: anchor.keyboard ? "first" : null,
+    dialog,
+  });
+  const ref = keys.menuRef;
   const [style, setStyle] = useState<React.CSSProperties>({
     left: anchor.left,
     top: anchor.bottom + 4,
@@ -55,9 +91,14 @@ export function FooterPopover({
     const rect = el.getBoundingClientRect();
     const below = anchor.bottom + 4;
     const top = below + rect.height > window.innerHeight - 8 ? Math.max(8, anchor.top - rect.height - 4) : below;
-    const left = Math.min(Math.max(8, anchor.left), window.innerWidth - rect.width - 8);
+    // Right-aligned popovers (Swipes) end at their trigger and stay inside the chat column, so they don't
+    // spill over the sidebar (audit H10).
+    const column = document.getElementById("mari-main")?.getBoundingClientRect();
+    const maxRight = Math.min(window.innerWidth, column?.right ?? window.innerWidth) - 8;
+    const wanted = anchor.alignRight ? anchor.right - rect.width : anchor.left;
+    const left = Math.max(8, Math.min(wanted, maxRight - rect.width));
     setStyle({ left, top });
-  }, [anchor]);
+  }, [anchor, ref]);
   useEffect(() => {
     const close = (event: Event) => {
       if (event.target instanceof Node && ref.current?.contains(event.target)) return;
@@ -81,9 +122,15 @@ export function FooterPopover({
       document.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onClose);
     };
-  }, [onClose]);
+  }, [onClose, ref]);
   return createPortal(
-    <div ref={ref} className={cn("ov-rpf-pop", className)} style={style}>
+    <div
+      ref={ref}
+      className={cn("ov-rpf-pop", className)}
+      style={style}
+      role={menu ? "menu" : "dialog"}
+      aria-label={label}
+    >
       {children}
     </div>,
     document.body,
@@ -166,6 +213,14 @@ function SwipeList({
   );
 }
 
+let coarsePointerQuery: MediaQueryList | null = null;
+/** Touch screens show the bars without hover (overhaul.css, pointer: coarse). */
+function touchFootersVisible() {
+  if (typeof window === "undefined") return true;
+  coarsePointerQuery ??= window.matchMedia("(pointer: coarse)");
+  return coarsePointerQuery.matches;
+}
+
 export function OvRpMessageFooter({
   chatId,
   messageId,
@@ -182,9 +237,28 @@ export function OvRpMessageFooter({
   onBranch,
   more,
   marksPanel,
+  chooserPanel,
   placement = "footer",
   part = "all",
+  speak,
+  shown = DEFAULT_MESSAGE_BUTTONS.roleplay,
+  toolsExtra,
+  generateExtra,
+  id,
+  who,
+  contextMenu,
+  onCloseContextMenu,
 }: {
+  /** Right-click on the message text (Settings > Right-click context menus): More opens at the pointer. */
+  contextMenu?: { x: number; y: number } | null;
+  onCloseContextMenu?: () => void;
+  /** The bar's element id (a message points aria-owns at its header tools, so they read after the text). */
+  id?: string;
+  /**
+   * Whose message this is and when ("Wren, 08:39 PM"): screen readers list every button of a chat by name, so Edit,
+   * Copy, Branch and More name their message too (QC panel 3 p7-15).
+   */
+  who?: string;
   chatId: string;
   messageId: string;
   /** Always visible (the newest reply); otherwise only on hover. */
@@ -199,10 +273,12 @@ export function OvRpMessageFooter({
   onEdit: () => void;
   onCopy: () => void;
   onBranch?: () => void;
-  /** Every other action, rendered inside the More menu. */
+  /** Every action not on the bars, rendered inside the More menu; null hides More. */
   more: ReactNode;
   /** The bookmark / pin / note form, shown in place of the More menu when its row is picked. */
   marksPanel?: (controls: { back: () => void; done: () => void }) => ReactNode;
+  /** A group chat's character chooser ("Choose who to hide this from", "Mark as new start"), shown in place of More. */
+  chooserPanel?: (kind: OvMenuChooserKind) => ReactNode;
   /** "below" hangs the bar under the message as an overlay, so showing it moves nothing. */
   placement?: "footer" | "below";
   /**
@@ -210,47 +286,112 @@ export function OvRpMessageFooter({
    * top-right) or "generate" (Regenerate and swipes, everything that costs an API call: bottom-right).
    */
   part?: "all" | "tools" | "generate";
+  /** Speak button, left of Regenerate; only passed while a voice model is set up (and picked to show). */
+  speak?: ReactNode;
+  /** The buttons picked to sit on the message (Settings > Chatting > Message buttons); the rest stay in More. */
+  shown?: readonly MessageButtonId[];
+  /** More picked buttons for the top bar (before More), such as Delete or Hide from AI. */
+  toolsExtra?: ReactNode;
+  /** More picked buttons for the bottom bar (before Regenerate), such as Translate. */
+  generateExtra?: ReactNode;
 }) {
   const { t: localizeUi } = useUiTranslation();
-  const [open, setOpen] = useState<null | { kind: "more" | "swipes" | "marks"; anchor: Anchor }>(null);
-  const openAt = (kind: "more" | "swipes", el: HTMLElement) => {
-    if (open?.kind === kind || (kind === "more" && open?.kind === "marks")) return setOpen(null);
+  const named = (action: string) =>
+    who ? localizeUi("ui.overhaul.ovrpmessagefooter.actionFor", { action, who }) : action;
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const [open, setOpen] = useState<null | {
+    kind: "more" | "swipes" | "marks" | "chooser";
+    anchor: Anchor;
+    chooser?: OvMenuChooserKind;
+  }>(null);
+  // Bookmark on the bar: the same marks form as in More, under the bar's right end.
+  const openMarksFromBar = () => {
+    const r = rootRef.current?.getBoundingClientRect();
+    if (!r) return;
+    setOpen((current) =>
+      current?.kind === "marks"
+        ? null
+        : { kind: "marks", anchor: { left: r.right - 240, top: r.top, bottom: r.bottom, right: r.right } },
+    );
+  };
+  const openAt = (kind: "more" | "swipes", el: HTMLElement, keyboard = false) => {
+    if (open?.kind === kind || (kind === "more" && (open?.kind === "marks" || open?.kind === "chooser")))
+      return setOpen(null);
     const r = el.getBoundingClientRect();
     setOpen({
       kind,
-      anchor: { left: kind === "more" ? r.right - 240 : r.left, top: r.top, bottom: r.bottom, right: r.right },
+      anchor: {
+        opener: el,
+        keyboard,
+        left: kind === "more" ? r.right - 240 : r.left,
+        top: r.top,
+        bottom: r.bottom,
+        right: r.right,
+        alignRight: kind === "swipes",
+      },
     });
   };
+  // Hidden until hover on a mouse: a chat opens without building these buttons for every message, and
+  // they arrive right after the first paint. Always-visible bars (the newest reply, touch screens) build at once.
+  const armed = useArmedAfterPaint(pinned || open !== null || touchFootersVisible());
+  // Under the message: line up with the bubble's edge, not the row's, when bubbles don't fill the row.
+  useFollowBubble(
+    rootRef,
+    (bar) => bar.parentElement?.querySelector<HTMLElement>(':scope > [data-mari-part="bubble"]') ?? null,
+    placement === "below" && armed,
+    `${swipeCount}-${swipeIndex}`,
+    // ...and its last button (›) sits right under the top bar's ⋯, wherever the theme puts that bar.
+    (bar) =>
+      bar.closest("[data-message-id]")?.querySelector<HTMLElement>(".ov-rpf--tools > button:last-of-type") ?? null,
+    // Pictures under the text (an illustration, a storyboard): the bar stays right under the text, above them, so
+    // Regenerate and the swipes do not read as the picture's controls (QC panel 7, p11-08).
+    (bar, bubble) =>
+      bar.parentElement?.querySelector(':scope > [data-mari-part="media-after-text"]')
+        ? bubble.getBoundingClientRect().bottom
+        : null,
+  );
   const count = Math.max(1, swipeCount);
+  const menuShown = open?.kind === "more" || open?.kind === "marks" || open?.kind === "chooser";
   const hasSwipes = swipeCount > 1;
-  if (part === "generate" && !onRegenerate && !hasSwipes && !onCreateSwipe) return null;
+  const show = (id: MessageButtonId) => shown.includes(id);
+  const regenerate = show("regenerate") ? onRegenerate : undefined;
+  const swipesOnBar = show("swipes") && (hasSwipes || !!onCreateSwipe);
+  // Swipes left off the bar: More lists them, so the other versions stay one click away.
+  const swipesInMenu = !show("swipes") && (hasSwipes || !!onCreateSwipe);
+  useEffect(() => {
+    if (!contextMenu) return;
+    onCloseContextMenu?.();
+    if (!more && !swipesInMenu) return;
+    const { x, y } = contextMenu;
+    setOpen({ kind: "more", anchor: { left: x, top: y, bottom: y, right: x } });
+  }, [contextMenu, onCloseContextMenu, more, swipesInMenu]);
+  if (part === "generate" && !speak && !generateExtra && !regenerate && !swipesOnBar) return null;
+  const footerClassName = cn(
+    "ov-rpf",
+    placement === "below" && "ov-rpf--below",
+    part !== "all" && `ov-rpf--${part}`,
+    pinned && "is-pinned",
+    open && "is-open",
+  );
+  if (!armed) return <div id={id} className={footerClassName} data-ov-rp-footer data-mari-part="actions" />;
   return (
     <div
-      className={cn(
-        "ov-rpf",
-        placement === "below" && "ov-rpf--below",
-        part !== "all" && `ov-rpf--${part}`,
-        pinned && "is-pinned",
-        open && "is-open",
-      )}
+      id={id}
+      ref={rootRef}
+      className={footerClassName}
       data-ov-rp-footer
+      data-mari-part="actions"
+      onContextMenu={openMessageMoreFromMenuKey}
     >
-      {part === "generate" && onRegenerate ? (
-        <button
-          type="button"
-          className="ov-rpf__btn is-accent"
-          title={localizeUi("ui.agents.secretplotpanel.regenerate")}
-          aria-label={localizeUi("ui.agents.secretplotpanel.regenerate")}
-          onClick={onRegenerate}
-        >
-          <RefreshCw size={14} />
-        </button>
-      ) : null}
-      {part !== "tools" && (hasSwipes || onCreateSwipe) ? (
+      {part === "generate" ? speak : null}
+      {part === "generate" ? generateExtra : null}
+      {part === "generate" && regenerate ? <RegenerateButton onClick={onRegenerate} latest={pinned} /> : null}
+      {part !== "tools" && swipesOnBar ? (
         <span className="ov-rpf__swipes">
           <button
             type="button"
             aria-label={localizeUi("ui.chat.swipejumpcontrol.previousSwipe")}
+            title={localizeUi("ui.chat.swipejumpcontrol.previousSwipe")}
             disabled={swipeIndex <= 0}
             onClick={() => onSetSwipe(swipeIndex - 1)}
           >
@@ -260,8 +401,9 @@ export function OvRpMessageFooter({
             type="button"
             className="ov-rpf__count"
             aria-label={localizeUi("ui.overhaul.ovrpmessagefooter.showAllSwipes")}
+            title={localizeUi("ui.overhaul.ovrpmessagefooter.showAllSwipes")}
             aria-expanded={open?.kind === "swipes"}
-            onClick={(event) => openAt("swipes", event.currentTarget)}
+            onClick={(event) => openAt("swipes", event.currentTarget, event.detail === 0)}
           >
             {swipeIndex + 1} / {count}
             <ChevronDown size={11} />
@@ -269,6 +411,11 @@ export function OvRpMessageFooter({
           <button
             type="button"
             aria-label={
+              swipeIndex < count - 1
+                ? localizeUi("ui.chat.swipejumpcontrol.nextSwipe")
+                : localizeUi("ui.overhaul.ovrpmessagefooter.generateAnotherSwipe")
+            }
+            title={
               swipeIndex < count - 1
                 ? localizeUi("ui.chat.swipejumpcontrol.nextSwipe")
                 : localizeUi("ui.overhaul.ovrpmessagefooter.generateAnotherSwipe")
@@ -282,7 +429,9 @@ export function OvRpMessageFooter({
       ) : null}
       {meta && part === "all" ? <span className="ov-rpf__meta">{meta}</span> : null}
       {part === "all" ? <span className="ov-rpf__grow" /> : null}
-      {part === "all" && onRegenerate ? (
+      {part === "all" ? speak : null}
+      {part === "all" ? generateExtra : null}
+      {part === "all" && regenerate ? (
         <button
           type="button"
           className="ov-rpf__btn is-accent"
@@ -295,65 +444,131 @@ export function OvRpMessageFooter({
       ) : null}
       {part !== "generate" ? (
         <>
-          <button
-            type="button"
-            className="ov-rpf__btn"
-            title={localizeUi("chat.settingsProfile.builder.edit")}
-            aria-label={localizeUi("chat.settingsProfile.builder.edit")}
-            onClick={onEdit}
-          >
-            <Pencil size={14} />
-          </button>
-          <button
-            type="button"
-            className="ov-rpf__btn"
-            title={localizeUi("lorebook.editor.batch.copy")}
-            aria-label={localizeUi("lorebook.editor.batch.copy")}
-            onClick={onCopy}
-          >
-            {copied ? <Check size={14} /> : <Copy size={14} />}
-          </button>
-          {onBranch ? (
+          {show("edit") ? (
+            <button
+              type="button"
+              className="ov-rpf__btn"
+              title={localizeUi("chat.settingsProfile.builder.edit")}
+              aria-label={named(localizeUi("chat.settingsProfile.builder.edit"))}
+              onClick={onEdit}
+            >
+              <Pencil size={14} />
+            </button>
+          ) : null}
+          {show("copy") ? (
+            <button
+              type="button"
+              className="ov-rpf__btn"
+              title={localizeUi("lorebook.editor.batch.copy")}
+              aria-label={named(localizeUi("lorebook.editor.batch.copy"))}
+              onClick={onCopy}
+            >
+              {copied ? <Check size={14} /> : <Copy size={14} />}
+            </button>
+          ) : null}
+          {onBranch && show("branch") ? (
             <button
               type="button"
               className="ov-rpf__btn"
               title={localizeUi("ui.chat.chatmessage.branchFromHere")}
-              aria-label={localizeUi("ui.chat.chatmessage.branchFromHere")}
+              aria-label={named(localizeUi("ui.chat.chatmessage.branchFromHere"))}
               onClick={onBranch}
             >
               <GitBranch size={14} />
             </button>
           ) : null}
-          <button
-            type="button"
-            className={cn("ov-rpf__btn", (open?.kind === "more" || open?.kind === "marks") && "is-on")}
-            title={localizeUi("connections.accounts.header.more")}
-            aria-label={localizeUi("connections.accounts.header.more")}
-            aria-expanded={open?.kind === "more" || open?.kind === "marks"}
-            onClick={(event) => openAt("more", event.currentTarget)}
-          >
-            <MoreHorizontal size={15} />
-          </button>
+          {toolsExtra ? (
+            <OvMarksMenuContext.Provider value={marksPanel ? openMarksFromBar : null}>
+              {toolsExtra}
+            </OvMarksMenuContext.Provider>
+          ) : null}
+          {more || swipesInMenu ? (
+            <button
+              type="button"
+              className={cn("ov-rpf__btn", menuShown && "is-on")}
+              title={localizeUi("connections.accounts.header.more")}
+              aria-label={named(localizeUi("connections.accounts.header.more"))}
+              aria-expanded={menuShown}
+              aria-haspopup="menu"
+              data-message-more=""
+              onClick={(event) => openAt("more", event.currentTarget, event.detail === 0)}
+            >
+              <MoreHorizontal size={15} />
+            </button>
+          ) : null}
         </>
       ) : null}
       {open?.kind === "more" ? (
-        <FooterPopover anchor={open.anchor} onClose={() => setOpen(null)} className="ov-rpf-menu">
-          <p className="ov-rpf-pop__label">{localizeUi("ui.overhaul.ovrpmessagefooter.messageActions")}</p>
+        <FooterPopover
+          anchor={open.anchor}
+          onClose={() => setOpen(null)}
+          className="ov-rpf-menu"
+          menu
+          label={localizeUi("ui.overhaul.ovrpmessagefooter.messageActions")}
+        >
+          <p className="ov-rpf-pop__label" aria-hidden="true">
+            {localizeUi("ui.overhaul.ovrpmessagefooter.messageActions")}
+          </p>
+          {swipesInMenu ? (
+            <div className="mari-message-actions">
+              <button
+                type="button"
+                title={localizeUi("ui.overhaul.messagebuttons.swipesInMenu", { current: swipeIndex + 1, count })}
+                aria-label={localizeUi("ui.overhaul.messagebuttons.swipesInMenu", { current: swipeIndex + 1, count })}
+                onClick={() => setOpen({ kind: "swipes", anchor: { ...open.anchor, alignRight: true } })}
+              >
+                <ListOrdered size={14} />
+              </button>
+            </div>
+          ) : null}
           <div className="contents" onClickCapture={closeAfterAction(() => setOpen(null))}>
             <OvMarksMenuContext.Provider
-              value={marksPanel ? () => setOpen({ kind: "marks", anchor: { ...open.anchor } }) : null}
+              value={
+                marksPanel
+                  ? () =>
+                      setOpen({
+                        kind: "marks",
+                        anchor: { ...open.anchor, keyboard: menuOpenerFromClick().keyboard },
+                      })
+                  : null
+              }
             >
-              {more}
+              <OvMenuChooserContext.Provider
+                value={
+                  chooserPanel
+                    ? (chooser) =>
+                        // Focus moves into the chooser however it was opened: the menu row it came from is gone.
+                        setOpen({ kind: "chooser", chooser, anchor: { ...open.anchor, keyboard: true } })
+                    : null
+                }
+              >
+                {more}
+              </OvMenuChooserContext.Provider>
             </OvMarksMenuContext.Provider>
           </div>
         </FooterPopover>
       ) : null}
       {open?.kind === "marks" && marksPanel ? (
-        <FooterPopover anchor={open.anchor} onClose={() => setOpen(null)} className="ov-rpf-menu ov-marks-pop">
+        <FooterPopover anchor={open.anchor} onClose={() => setOpen(null)} className="ov-rpf-menu ov-marks-pop" dialog>
           {marksPanel({
-            back: () => setOpen({ kind: "more", anchor: { ...open.anchor } }),
+            back: () => setOpen({ kind: "more", anchor: { ...open.anchor, keyboard: menuOpenerFromClick().keyboard } }),
             done: () => setOpen(null),
           })}
+        </FooterPopover>
+      ) : null}
+      {open?.kind === "chooser" && open.chooser && chooserPanel ? (
+        <FooterPopover
+          anchor={open.anchor}
+          onClose={() => setOpen(null)}
+          className="ov-rpf-menu ov-rpf-chooser"
+          menu
+          label={
+            open.chooser === "hide"
+              ? localizeUi("ui.chat.hidefromaiaction.chooseWhichCharactersCannotSeeThisMessage")
+              : localizeUi("ui.chat.conversationstartaction.chooseWhoStartsHere")
+          }
+        >
+          {chooserPanel(open.chooser)}
         </FooterPopover>
       ) : null}
       {open?.kind === "swipes" ? (
@@ -379,5 +594,33 @@ export function OvRpMessageFooter({
         </FooterPopover>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * Regenerate, which says when the message box's draft will steer it ("Guide swipes/regens with chat input" on and
+ * something typed), as the classic message's button does (QC panel 6, p5-03).
+ */
+function RegenerateButton({ onClick, latest }: { onClick?: () => void; latest?: boolean }) {
+  const { t: localizeUi } = useUiTranslation();
+  const hasDraft = useChatStore((state) => state.hasCurrentInput);
+  const guideGenerations = useUIStore((state) => state.guideGenerations);
+  const guided = hasDraft && guideGenerations;
+  const label = guided
+    ? localizeUi("ui.chat.chatmessage.regenerateGuided")
+    : localizeUi("ui.agents.secretplotpanel.regenerate");
+  // Alt+R regenerates the newest reply, so only that reply's button names it, as in Conversation (QC panel 8, p7-10).
+  const shortcut = latest ? buttonShortcut(REGENERATE_KEYS) : undefined;
+  return (
+    <button
+      type="button"
+      className={cn("ov-rpf__btn is-accent", guided && "is-guided")}
+      title={shortcut ? localizeUi("shortcuts.withKeys", { label, keys: shortcut.label }) : label}
+      aria-label={label}
+      aria-keyshortcuts={shortcut?.aria}
+      onClick={onClick}
+    >
+      <RefreshCw size={14} />
+    </button>
   );
 }

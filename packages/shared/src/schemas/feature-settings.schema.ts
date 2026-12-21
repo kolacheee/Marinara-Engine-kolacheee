@@ -6,8 +6,10 @@ import { z } from "zod";
  * switch and its default live here.
  *
  * Every switch defaults OFF, so an install that never opens the Features section
- * behaves exactly as before. An absent key means "use the default"; the client
- * only stores values that differ from it.
+ * behaves exactly as before, except message trash: it defaults ON so a deleted
+ * message always has an Undo (QC panel 3, p5-03). An absent key means "use the
+ * default"; the client only stores values that differ from it, so installs that
+ * never touched a switch follow its current default.
  */
 export const FEATURE_SETTINGS_KEY = "features";
 
@@ -16,6 +18,8 @@ export const FEATURE_SWITCH_NAMES = [
   "providerRetry",
   "usageAndActivationStats",
   "messageTrash",
+  "newLorebookVectors",
+  "weightedShuffle",
 ] as const;
 export type FeatureSwitchName = (typeof FEATURE_SWITCH_NAMES)[number];
 
@@ -24,7 +28,9 @@ export const FEATURE_SWITCH_DEFAULTS: Readonly<Record<FeatureSwitchName, boolean
   stableLorebookGroupPicks: false,
   providerRetry: false,
   usageAndActivationStats: false,
-  messageTrash: false,
+  messageTrash: true,
+  newLorebookVectors: false,
+  weightedShuffle: false,
 };
 
 export type FeatureSettings = Partial<Record<FeatureSwitchName, boolean>>;
@@ -35,6 +41,8 @@ export const featureSettingsSchema = z
     providerRetry: z.boolean().optional(),
     usageAndActivationStats: z.boolean().optional(),
     messageTrash: z.boolean().optional(),
+    newLorebookVectors: z.boolean().optional(),
+    weightedShuffle: z.boolean().optional(),
   })
   .strict();
 

@@ -1,5 +1,4 @@
-// ──────────────────────────────────────────────
-// A world's history (worldgen W3): the world engine run from the founding to "now", a year at a time,
+// A world's history: the world engine run from the founding to "now", a year at a time,
 // with seeded dice, using only the kinds of change the world allows. It explains the world as the
 // compile laid it out: every settlement is founded and grows to the size it has now, the brief's
 // groups are founded, led, allied and at odds, and, where the world has them, crime, wars and
@@ -7,7 +6,6 @@
 // keeps each place, who leads each group and how they get on at its end is the world the game begins
 // in. Severe change only follows its build-up (tension before a war, a dry spell before a famine), and
 // the brief's dated events are fixed points it passes through. The same inputs give the same history.
-// ──────────────────────────────────────────────
 import type { WorldBriefEvent } from "../../schemas/world-brief.schema.js";
 import type { WorldChangeKind } from "../../schemas/world-kit.schema.js";
 import { worldStream, worldTerrainEntries, type WorldPlace } from "./compile.js";
@@ -80,7 +78,7 @@ export function worldHistory(game: GameWorld): WorldHistory {
   const key = JSON.stringify([game.seed, game.grounding, game.kit, game.brief, game.world.generatorVersion]);
   const hit = cache.get(key);
   if (hit) return hit;
-  // The past is the compiled world's: hand edits (W9c) change the world from now on, never its history,
+  // The past is the compiled world's: hand edits change the world from now on, never its history,
   // so the history is the same however the world was since edited.
   const run = runHistory(game.edits ? { ...game, world: worldPreEdit(game) } : game);
   // An Earth world's past is the real one, which the Game Master knows: no invented events, rulers or lost
@@ -284,7 +282,7 @@ function runHistory({ kit, brief, world, seed }: GameWorld): WorldHistory {
     }
   }
 
-  // ── Groups: founded at their seats, led, and at peace or odds with each other ──
+  // Groups: founded at their seats, led, and at peace or odds with each other
   const groupRandom = worldStream(seed, "history", "groups");
   const groups = brief.groups.map((group) => {
     const seat = group.seat ? byName.get(group.seat.toLowerCase()) : undefined;
@@ -406,7 +404,7 @@ function runHistory({ kit, brief, world, seed }: GameWorld): WorldHistory {
     brief.events.flatMap((event) => event.places.map((name) => byName.get(name.toLowerCase())?.id ?? "")),
   );
 
-  // ── The years: the engine steps from the founding to "now" ──
+  // The years: the engine steps from the founding to "now"
   const brewing = new Map<string, number>();
   const fairs = new Set<string>();
   const spreading = new Map<number, Array<{ place: WorldPlace; from: WorldPlace }>>();
@@ -994,7 +992,7 @@ export function worldHistoryLine(event: WorldHistoryEvent): string {
   return `${event.yearsAgo === 1 ? "A year ago" : `${event.yearsAgo} years ago`}: ${event.text}`;
 }
 
-// ── Asking for more of the past ──
+// Asking for more of the past
 // The Game Master may ask for the history of a place or group the prompt does not show:
 // `[history: place="Ashby"]` or `[history: group="House Vane"]`. The Engine answers the tag in place,
 // and the next turn's reminder carries what was asked for, so any model can recall the past.

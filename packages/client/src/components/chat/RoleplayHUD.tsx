@@ -1,16 +1,25 @@
-// ──────────────────────────────────────────────
 // Chat: Roleplay HUD — immersive world-state widgets
 // Phones keep World and Player trackers in separate movable buttons and themed sheets.
 // Package controls and the manual tracker trigger remain in the compact strip.
-// ──────────────────────────────────────────────
 import { Suspense, lazy, useState, useEffect, useCallback, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { MapPin, Users, Backpack, Scroll, Swords, RefreshCw, BarChart3, SlidersHorizontal } from "lucide-react";
+import {
+  MapPin,
+  Users,
+  Backpack,
+  Scroll,
+  Swords,
+  RefreshCw,
+  BarChart3,
+  SlidersHorizontal,
+  Lock,
+  Unlock,
+} from "lucide-react";
 import { cn } from "../../lib/utils";
 import { api } from "../../lib/api-client";
 import { WorldCalendarIcon } from "../ui/WorldCalendarIcon";
 import { WorldClockIcon, WorldThermometerIcon } from "../ui/WorldStateInstruments";
-import { useGameStateStore } from "../../stores/game-state.store";
+import { isGameStateLoaded, loadGameStateOnce, useGameStateStore } from "../../stores/game-state.store";
 import { useAgentStore } from "../../stores/agent.store";
 import { useGameStatePatcher } from "../../hooks/use-game-state-patcher";
 import { useUIStore } from "../../stores/ui.store";
@@ -30,6 +39,7 @@ import {
 } from "../../lib/world-state-helpers";
 import { TrackerLockProvider, useTrackerLockContext } from "../../features/tracker-panel/components/TrackerLockContext";
 import { TrackerStateEditorButton } from "../../features/tracker-panel/components/TrackerStateEditorButton";
+import { TrackerDrawerToolsHost, TrackerLockInWindowHeader } from "./tracker-drawer-tools";
 import { buildInventoryTrackerEditPatch } from "../../features/tracker-panel/lib/inventory-tracker-edit";
 import { useTrackerFieldLockUpdater } from "../../features/tracker-panel/hooks/use-tracker-field-lock-updater";
 import type { GameStateEditorSectionId } from "../../lib/state-editor/game-state-editor-source";
@@ -37,6 +47,12 @@ import { NEUTRAL_PANEL_SCROLL_AREA, NEUTRAL_SURFACE_VARIABLES } from "../ui/neut
 import { FloatingWindow, PHONE_SHEET_CLASS } from "../ui/FloatingWindow";
 import { useMatchMedia } from "../../hooks/use-match-media";
 import { useFloatingWindowStore } from "../../stores/floating-window.store";
+import { useOverhaulMobile } from "../../stores/overhaul.store";
+import {
+  MOBILE_PLAYER_WINDOW_ID,
+  MOBILE_WORLD_WINDOW_ID,
+  useMobileTrackerLaunchers,
+} from "../../lib/mobile-tracker-launchers";
 import { getChatControlDefaultLayout } from "./ChatControlWindow";
 import {
   CHAT_TOOLBAR_ICON_GAP_CLASS,
@@ -63,10 +79,9 @@ import {
 } from "@marinara-engine/shared";
 import type { TrackerTemperatureUnit } from "../../stores/ui.store";
 import { useTranslation as useUiTranslation } from "react-i18next";
+import { usePersonaStatsFieldSettings } from "../../features/tracker-panel/hooks/use-persona-stats-field-settings";
 
 const EMPTY_AGENT_TYPE_SET = new Set<string>();
-const MOBILE_WORLD_WINDOW_ID = "control:tracker-world";
-const MOBILE_PLAYER_WINDOW_ID = "control:tracker-player";
 
 interface RoleplayHUDProps {
   chatId: string;
@@ -153,6 +168,15 @@ export function useRoleplayTrackerState(chatId: string, enabledAgentTypes: Set<s
     presentCharacters: gameState?.presentCharacters ?? [],
     personaStatBars: gameState?.personaStats ?? [],
     personaStatus: playerStats?.status ?? "",
+    personaFields: {
+      personaPools: Array.isArray(gameState?.personaPools) ? gameState.personaPools : [],
+      onUpdatePersonaPools: (pools: CharacterStat[]) => patchField("personaPools", pools),
+      personaOutfit: playerStats?.personaOutfit ?? "",
+      onUpdatePersonaOutfit: (outfit: string) => patchPlayerStats("personaOutfit", outfit),
+      personaCustomFields: Array.isArray(playerStats?.personaCustomFields) ? playerStats.personaCustomFields : [],
+      onUpdatePersonaCustomFields: (fields: Array<{ name: string; value: string }>) =>
+        patchPlayerStats("personaCustomFields", fields),
+    },
     activeQuests: playerStats?.activeQuests ?? [],
     customTrackerFields: Array.isArray(playerStats?.customTrackerFields)
       ? playerStats.customTrackerFields.filter(isNamedTrackerRow)
@@ -204,6 +228,7 @@ export function RoleplayHUD({
     presentCharacters,
     personaStatBars,
     personaStatus,
+    personaFields,
     activeQuests,
     customTrackerFields,
     inventoryTrackerCurrencies,
@@ -219,23 +244,25 @@ export function RoleplayHUD({
 
   const isTrackerBusy = isAgentProcessing || isStreaming || gameStateRefreshing;
   const phoneLayout = useMatchMedia("(max-width: 767px)");
-  // Phones only: on a computer, trackers live in the Tracker Panel or the Tracker window.
-  const showHudTrackerWidgets = !(trackerPanelEnabled && trackerPanelOpen);
+  // The new layout's phones and upright tablets always use the Tracker sheet (AppShell), so the HUD keeps its
+  // tracker widgets only where the chat chose them on a computer.
+  const overhaulMobile = useOverhaulMobile();
+  const showHudTrackerWidgets = !(trackerPanelEnabled && trackerPanelOpen) && !overhaulMobile;
 
   useEffect(() => {
     if (!chatId) return;
-    // If the store already holds state for this chat, skip the redundant fetch.
+    // If the store already holds state for this chat (or the chat had none a moment ago), skip the redundant fetch.
     // This happens when ChatArea remounts after visiting an editor panel.
-    const existing = useGameStateStore.getState().current;
-    if (existing?.chatId === chatId) return;
+    if (isGameStateLoaded(chatId)) return;
 
     let cancelled = false;
-    api
-      .get<GameState | null>(`/chats/${chatId}/game-state`)
+    loadGameStateOnce(chatId, () => api.get<GameState | null>(`/chats/${chatId}/game-state`))
       .then((gs) => {
-        if (!cancelled) setGameState(gs ?? null);
+        if (!cancelled) setGameState(gs);
       })
-      .catch(() => {});
+      .catch(() => {
+        // No saved state yet, or offline: the HUD stays as it is.
+      });
     return () => {
       cancelled = true;
     };
@@ -250,6 +277,19 @@ export function RoleplayHUD({
   const hasInventoryTracker = enabledAgentTypes.has("inventory-tracker");
   const hasMobilePlayerTrackerSections =
     hasPlayerTrackerSections || hasInventoryTracker || memoryNagTrackerPackages.length > 0;
+  const mobileSheetsShown = !!mobileCompact && phoneLayout && showHudTrackerWidgets;
+  const hasWorldSheet = mobileSheetsShown && enabledAgentTypes.has("world-state");
+  const hasPlayerSheet = mobileSheetsShown && hasMobilePlayerTrackerSections;
+  // New layout: the tracker strip under the top bar opens these sheets (lib/mobile-tracker-launchers).
+  useEffect(() => {
+    if (!overhaulMobile || (!hasWorldSheet && !hasPlayerSheet)) return;
+    const launchers = useMobileTrackerLaunchers.getState();
+    launchers.set({ chatId, world: hasWorldSheet, player: hasPlayerSheet });
+    return () => {
+      if (useMobileTrackerLaunchers.getState().chatId === chatId)
+        launchers.set({ chatId: null, world: false, player: false });
+    };
+  }, [chatId, hasPlayerSheet, hasWorldSheet, overhaulMobile]);
 
   return (
     <TrackerLockProvider {...lockProviderProps}>
@@ -293,6 +333,7 @@ export function RoleplayHUD({
                 personaStats={personaStatBars}
                 onUpdatePersonaStats={(bars) => patchField("personaStats", bars)}
                 personaStatus={personaStatus}
+                personaFields={personaFields}
                 onUpdatePersonaStatus={(status) => patchPlayerStats("status", status)}
                 characters={presentCharacters}
                 onUpdateCharacters={(chars) => patchField("presentCharacters", chars)}
@@ -413,10 +454,8 @@ function DeferredHUDPanelFallback({ label }: { label: string }) {
   return <div className="px-3 py-4 text-center text-[0.625rem] text-[var(--muted-foreground)]/60">{label}</div>;
 }
 
-// ═══════════════════════════════════════════════
 // Combined Player Widget — merges Persona, Chars,
 // Quests, and custom fields into a single expandable panel
-// ═══════════════════════════════════════════════
 
 function CombinedPlayerWidget({
   showPersona,
@@ -429,6 +468,7 @@ function CombinedPlayerWidget({
   personaStats,
   onUpdatePersonaStats,
   personaStatus,
+  personaFields,
   onUpdatePersonaStatus,
   characters,
   onUpdateCharacters,
@@ -455,6 +495,7 @@ function CombinedPlayerWidget({
   personaStats: CharacterStat[];
   onUpdatePersonaStats: (bars: CharacterStat[]) => void;
   personaStatus: string;
+  personaFields: ReturnType<typeof useRoleplayTrackerState>["personaFields"];
   onUpdatePersonaStatus: (status: string) => void;
   characters: PresentCharacter[];
   onUpdateCharacters: (chars: PresentCharacter[]) => void;
@@ -472,7 +513,6 @@ function CombinedPlayerWidget({
   isTrackerRetryBusy?: boolean;
 }) {
   const { t: localizeUi } = useUiTranslation();
-  const close = () => useFloatingWindowStore.getState().closeWindow(MOBILE_PLAYER_WINDOW_ID);
 
   return (
     <MobileTrackerWindow
@@ -487,6 +527,7 @@ function CombinedPlayerWidget({
         fallback={<DeferredHUDPanelFallback label={localizeUi("ui.chat.combinedplayerwidget.loadingTrackers")} />}
       >
         <CombinedPlayerPanel
+          {...personaFields}
           showPersona={showPersona}
           showCharacters={showCharacters}
           showQuests={showQuests}
@@ -510,7 +551,6 @@ function CombinedPlayerWidget({
           onUpdateInventory={onUpdateInventory}
           customTrackerFields={customTrackerFields}
           onUpdateCustomTracker={onUpdateCustomTracker}
-          onClose={close}
           onRerunSingleTracker={onRerunSingleTracker}
           isTrackerRetryBusy={isTrackerRetryBusy}
         />
@@ -529,6 +569,7 @@ function MobileTrackerWindow({
   banner,
   width,
   height,
+  toolsInHeader = false,
   children,
 }: {
   id: string;
@@ -542,9 +583,15 @@ function MobileTrackerWindow({
   banner?: ReactNode;
   width: number;
   height: number;
+  /** A one-tracker sheet: the tracker's own buttons (re-run) go into the title bar, as in a Trackers window drawer,
+   *  instead of a row that holds only them. */
+  toolsInHeader?: boolean;
   children: ReactNode;
 }) {
   const { t } = useUiTranslation();
+  const [toolsHost, setToolsHost] = useState<HTMLElement | null>(null);
+  // New layout: the tracker strip opens the sheet, so no button floats over the messages.
+  const launcherInStrip = useOverhaulMobile();
   useEffect(() => () => useFloatingWindowStore.getState().closeWindow(id), [id]);
   return (
     <FloatingWindow
@@ -552,10 +599,16 @@ function MobileTrackerWindow({
       title={title}
       titleIcon={icon}
       closeLabel={t("window.controls.close")}
-      headerControls={<TrackerStateEditorButton chatId={chatId} sectionId={stateEditorSection} />}
+      headerControls={
+        <>
+          {toolsInHeader ? <span ref={setToolsHost} className="contents" /> : null}
+          <TrackerStateEditorButton chatId={chatId} sectionId={stateEditorSection} />
+          <TrackerLockModeHeaderButton />
+        </>
+      }
       presentation="sheet"
       sheetClassName={PHONE_SHEET_CLASS}
-      minimizable={{ icon, banner, label: title }}
+      minimizable={{ icon, banner, label: title, phoneLauncherElsewhere: launcherInStrip }}
       getDefaultLayout={(bounds, bubbleSize) =>
         getChatControlDefaultLayout(bounds, 0, { width, height }, 0, bubbleSize)
       }
@@ -565,16 +618,48 @@ function MobileTrackerWindow({
       ignoreOutsidePointer={(target) => !!target.closest("[data-chat-floating-panel], [data-macro-modal]")}
     >
       <div className={cn(NEUTRAL_PANEL_SCROLL_AREA, "@container min-h-0 flex-1 overflow-y-auto overscroll-contain")}>
-        {children}
+        <TrackerLockInWindowHeader.Provider value>
+          {toolsInHeader ? (
+            <TrackerDrawerToolsHost.Provider value={toolsHost}>
+              {/* The drawer body's rules hide the tracker's own header row once its buttons moved up. */}
+              <div data-tracker-drawer-body="">{children}</div>
+            </TrackerDrawerToolsHost.Provider>
+          ) : (
+            children
+          )}
+        </TrackerLockInWindowHeader.Provider>
       </div>
     </FloatingWindow>
+  );
+}
+
+/** The sheet's one lock mode button (lock tracker fields so the trackers stop changing them), in its title bar. A
+ *  sheet can't move, so the window's own position lock is not shown there (FloatingWindow). */
+function TrackerLockModeHeaderButton() {
+  const { t } = useUiTranslation();
+  const { lockMode, onSetLockMode } = useTrackerLockContext();
+  if (!onSetLockMode) return null;
+  const label = t(
+    lockMode ? "ui.chat.hudlockmodetoggle.exitHudLockMode" : "ui.chat.hudlockmodetoggle.enterHudLockMode",
+  );
+  return (
+    <button
+      type="button"
+      data-window-control="tracker-lock-mode"
+      aria-pressed={!!lockMode}
+      aria-label={label}
+      title={t(lockMode ? "ui.chat.hudlockmodetoggle.exitLockMode" : "ui.chat.hudlockmodetoggle.enterLockMode")}
+      className="mari-window__control"
+      onClick={() => onSetLockMode(!lockMode)}
+    >
+      {lockMode ? <Lock size="0.875rem" /> : <Unlock size="0.875rem" />}
+    </button>
   );
 }
 
 // ═══════════════════════════════════════════════
 // Miniature displays: each tracker's compact view, shown while its
 // Tracker window drawer is collapsed
-// ═══════════════════════════════════════════════
 
 /** The toolbar tile a miniature sits in. It ignores the pointer, so a press reaches the drawer header. */
 export const TRACKER_MINIATURE_TILE = cn(
@@ -583,7 +668,9 @@ export const TRACKER_MINIATURE_TILE = cn(
 );
 
 export function PersonaStatsMiniature({ bars }: { bars: CharacterStat[] }) {
-  if (bars.length === 0) return <BarChart3 size="0.875rem" className="max-md:h-3.5 max-md:w-3.5" />;
+  const { fieldsOn } = usePersonaStatsFieldSettings();
+  if (!fieldsOn.includes("stats") || bars.length === 0)
+    return <BarChart3 size="0.875rem" className="max-md:h-3.5 max-md:w-3.5" />;
   return (
     <div className="flex w-6 max-md:w-8 flex-col justify-center gap-0.5 max-md:gap-px shrink-0">
       {bars.map((bar) => {
@@ -677,13 +764,9 @@ export function QuestsMiniature({ quests }: { quests: QuestProgress[] }) {
   );
 }
 
-// ═══════════════════════════════════════════════
 // Uniform World-State Widgets
-// ═══════════════════════════════════════════════
 
-// ═══════════════════════════════════════════════
 // Combined World-State Widget (icon strip + popover, phones)
-// ═══════════════════════════════════════════════
 
 interface WorldTrackerValues {
   location: string;
@@ -706,8 +789,11 @@ export function getWorldTrackerDisplay(world: WorldTrackerValues, trackerTempera
     [location, date, time, weather, temperature].some((value) => value.trim().length > 0) ||
     worldCustomFields.some((field) => field.name.trim().length > 0 || field.value.trim().length > 0);
   return {
+    world,
     hasWorldState,
-    weatherEmoji: weatherStyle.emoji,
+    // Weather none of the families fits ("Vacuum of deep space") gets a neutral globe, not a sun behind a cloud
+    // (QC panel 6, p11-19). An empty field keeps the muted placeholder.
+    weatherEmoji: weatherFamily === "atmosphere" && weather.trim() ? "🌐" : weatherStyle.emoji,
     weatherColor: weatherFamily === "atmosphere" && !weather ? "text-[var(--muted-foreground)]/70" : weatherStyle.color,
     pinColor: getLocationPinColor(location),
     dateDisplay,
@@ -763,7 +849,6 @@ function CombinedWorldWidget({
   isTrackerRetryBusy?: boolean;
 }) {
   const { t: localizeUi } = useUiTranslation();
-  const close = () => useFloatingWindowStore.getState().closeWindow(MOBILE_WORLD_WINDOW_ID);
   const world = { location, date, time, weather, temperature, worldCustomFields };
   const display = getWorldTrackerDisplay(world, trackerTemperatureUnit);
 
@@ -777,6 +862,7 @@ function CombinedWorldWidget({
       banner={display.hasWorldState && <WorldStateBanner world={world} display={display} />}
       width={288}
       height={400}
+      toolsInHeader
     >
       <Suspense
         fallback={<DeferredHUDPanelFallback label={localizeUi("ui.chat.combinedworldwidget.loadingWorldState")} />}
@@ -800,7 +886,6 @@ function CombinedWorldWidget({
           timeColor={display.timeColor}
           weatherColor={display.weatherColor}
           tempColor={display.tempColor}
-          onClose={close}
           onRerunSingleTracker={onRerunSingleTracker}
           isTrackerRetryBusy={isTrackerRetryBusy}
         />
@@ -810,63 +895,103 @@ function CombinedWorldWidget({
 }
 
 /** World State's banner on its minimized window's button: the miniature, with its values for screen readers. */
-export function WorldStateBanner({ world, display }: { world: WorldTrackerValues; display: WorldTrackerDisplay }) {
+export function WorldStateBanner({
+  world,
+  display,
+  full = false,
+}: {
+  world: WorldTrackerValues;
+  display: WorldTrackerDisplay;
+  /** The top bar's row: every icon even before World State has values, and a temperature that shrinks to fit. */
+  full?: boolean;
+}) {
   const values = [world.location, world.date, world.time, world.weather, world.temperature];
   return (
     <>
       <span aria-hidden="true" className="inline-flex items-center gap-1">
-        <WorldStateMiniature display={display} />
+        <WorldStateMiniature display={display} full={full} />
       </span>
       <span className="sr-only">{values.filter((value) => value.trim()).join(", ")}</span>
     </>
   );
 }
 
-export function WorldStateMiniature({ display }: { display: WorldTrackerDisplay }) {
-  const { hasWorldState, dateDisplay, timeDisplay, timeColor, weatherColor, weatherEmoji, temperatureDisplay } =
+export function WorldStateMiniature({ display, full = false }: { display: WorldTrackerDisplay; full?: boolean }) {
+  const { t } = useUiTranslation();
+  const { world, hasWorldState, dateDisplay, timeDisplay, timeColor, weatherColor, weatherEmoji, temperatureDisplay } =
     display;
-  return !hasWorldState ? (
+  const location = world.location.trim();
+  const date = world.date.trim();
+  const time = world.time.trim();
+  const weather = world.weather.trim();
+  const temperature = temperatureDisplay.compactLabel;
+  // Each icon's hover text is its value; an empty field keeps the button's own hint.
+  return !hasWorldState && !full ? (
     <MapPin size="0.875rem" className="shrink-0 max-md:h-3.5 max-md:w-3.5" />
   ) : (
     <>
       {/* Location pin */}
-      <MapPin size="0.9375rem" className="shrink-0 drop-shadow-sm" />
+      <span
+        className="inline-flex shrink-0"
+        title={location ? t("ui.chat.worldstateminiature.location", { value: location }) : undefined}
+      >
+        <MapPin size="0.9375rem" className="shrink-0 drop-shadow-sm" />
+      </span>
 
       {/* Mini calendar with day number */}
-      <WorldCalendarIcon
-        day={dateDisplay.day}
-        className={cn("h-4 w-4 shrink-0 drop-shadow-sm", dateDisplay.iconColor)}
-      />
+      <span
+        className="inline-flex shrink-0"
+        title={date ? t("ui.chat.worldstateminiature.date", { value: date }) : undefined}
+      >
+        <WorldCalendarIcon
+          day={dateDisplay.day}
+          className={cn("h-4 w-4 shrink-0 drop-shadow-sm", dateDisplay.iconColor)}
+        />
+      </span>
 
-      <WorldClockIcon
-        display={timeDisplay}
-        variant="monochrome"
-        className={cn("h-4 w-4 shrink-0 drop-shadow-sm", timeColor)}
-      />
+      <span
+        className="inline-flex shrink-0"
+        title={time ? t("ui.chat.worldstateminiature.time", { value: time }) : undefined}
+      >
+        <WorldClockIcon
+          display={timeDisplay}
+          variant="monochrome"
+          className={cn("h-4 w-4 shrink-0 drop-shadow-sm", timeColor)}
+        />
+      </span>
 
       {/* Weather emoji */}
       <span
         className={cn("text-sm leading-none shrink-0 drop-shadow-sm [text-shadow:0_0_8px_currentColor]", weatherColor)}
+        title={weather ? t("ui.chat.worldstateminiature.weather", { value: weather }) : undefined}
       >
         {weatherEmoji}
       </span>
 
-      <WorldThermometerIcon display={temperatureDisplay} variant="solid-bulb" className="h-4 w-[0.625rem] shrink-0" />
-      {temperatureDisplay.isPure && (
-        <span
-          className="shrink-0 text-[0.5rem] font-bold leading-none md:text-[0.5625rem]"
-          style={{ color: display.tempColor }}
-        >
-          {temperatureDisplay.label}
-        </span>
-      )}
+      <span
+        className={cn("inline-flex items-center gap-1", full ? "min-w-0 shrink" : "shrink-0")}
+        title={temperature ? t("ui.chat.worldstateminiature.temperature", { value: temperature }) : undefined}
+      >
+        <WorldThermometerIcon display={temperatureDisplay} variant="solid-bulb" className="h-4 w-[0.625rem] shrink-0" />
+        {/* A number shows in the chosen unit; words are cut short so the bar fits a phone. */}
+        {temperature && (
+          <span
+            className={cn(
+              "truncate text-[0.5rem] font-bold leading-normal md:text-[0.5625rem]",
+              "max-w-16 md:max-w-20",
+              full ? "min-w-0 shrink" : "shrink-0",
+            )}
+            style={{ color: display.tempColor }}
+          >
+            {temperature}
+          </span>
+        )}
+      </span>
     </>
   );
 }
 
-// ═══════════════════════════════════════════════
 // Helpers
-// ═══════════════════════════════════════════════
 
 const HUD_WEATHER_STYLES: Record<WorldWeatherFamily, { emoji: string; color: string }> = {
   thunder: { emoji: "⛈️", color: "text-violet-300" },

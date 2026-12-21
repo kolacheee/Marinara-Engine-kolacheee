@@ -1,108 +1,121 @@
 # Organizing Connections
 
-This guide covers keeping your accounts and models tidy in the **Connections** panel: collapsing, starring, moving, removing, folders, Shuffle, and export. To add an account, see [Connecting to an AI Provider](connecting-to-a-provider.md).
+This guide covers keeping your connections and models tidy on the **Connections** page (**Library → Connections**): starring, sorting, editing, removing, Shuffle, folders and export. To add an account, see [Connecting to an AI Provider](connecting-to-a-provider.md).
 
-## The account list
+## The connection list
 
-Below the **Jobs** box, the panel lists your accounts. Each account shows its picture, name, number of models, and address. A model row shows the model's picture, its name, and badges such as the job it does (**Main**, **Agents**, **Images**), **Custom settings**, its price, or **Plan** for models included in a subscription. The **Built-in model** card sits under the **Jobs** box. See [Built-in Model Setup](local-model.md).
+Below **Main model**, the page shows one card per connection. A card lists the models you starred, with **Browse all … models** and **Key, address, balance ›** at the bottom. **On this device** holds [Sidecar](local-model.md), the built-in model, and the other parts Marinara runs on its own computer. A model row shows its name and badges such as the job it does (**Main**, **Agents**, **Images**), **tuned** for a model with settings of its own, its price, or **Plan** for models included in a subscription. A local or self-hosted connection can also list **Default**, which reads "Whatever model the server has loaded" and has no star. See [Use whatever model the server has loaded](local-self-hosted.md#use-whatever-model-the-server-has-loaded).
 
-Click an account's row to fold its models away, and click again to show them. Marinara remembers which accounts you folded. **More actions** (three dots) at the top of the panel has these items:
+Above the cards, more tools appear as your list grows:
 
-| Item | What it does |
-| --- | --- |
-| **Fold all accounts**, **Open all accounts** | Folds or opens every account. |
-| **Show only Off or Needs key** | Lists only accounts that need attention. |
-| **Show cost badges** | Shows each model's price. |
-| **Group by folder**, **Group by account** | Switches how models are grouped. See [Folders](#folders). |
-| **Import account**, **Export all accounts** | See [Export and import](#export-and-import). |
+- **Search connections and models** filters the list as you type. It shows once you have about eight models or three connections.
+- **All kinds** narrows the list to **Chat**, **Images**, **Video** or **Voice** connections. It shows once you have more than one kind.
+- **By connection** / **By folder** shows once you make a folder (see [Folders](#folders)).
 
-In a wide panel the sort dropdown is beside **Search models and accounts**. In a narrow panel, sorting is in **More actions**. The sort choices are **Custom**, **A–Z**, **Z–A**, **Newest**, and **Oldest**. **Search models and accounts** filters the list as you type.
+Some connections reach models from several makers, such as NanoGPT or a proxy. Their models are grouped under headings such as **via NanoGPT**.
 
-Some accounts reach models from several makers, such as NanoGPT or a proxy. Their models are grouped under headings such as **via NanoGPT**.
+### Connection actions
 
-### Account actions
-
-Click **⋯** on an account's row:
+Click **⋯** on a connection's row:
 
 | Action | What it does |
 | --- | --- |
-| **Edit account** | Opens its settings, including **Name**, **Address**, **API key**, and **Use this account**. |
-| **Replace key** | Pastes a new key. If the old key is on other accounts, Marinara asks whether to update them too. |
-| **Test** | Checks the key and shows the result. |
-| **Add model** | Opens the account's model list. **Add image model** shows for services that also make images. |
-| **Select models** | Lets you move or delete several models at once. |
-| **Duplicate** | Adds a copy of the account with copies of its models. |
-| **Turn off** / **Turn on** | Stops or resumes Marinara using the account. |
-| **Delete account** | See below. |
+| **Edit connection** | Opens its settings: **Name**, **Address**, **API key**, **Use this connection** (turn it off without deleting it), **Usage and balance**, and **More options** with **Requests per minute** and **Parallel requests**. The key and address are checked as you type. Connections that can't be checked that way, such as sign-in and media services, have a **Test connection** button instead. **Delete connection** is in the editor's **⋯** menu. |
+| **Replace key** | Pastes a new key. If the old key is on other connections, Marinara asks whether to update them too. |
+| **Add model** | Opens the connection's model list. |
 
-To delete an account, click **Delete account**. Marinara asks you to confirm and lists what uses its models, under **Used by**: chats, agents, models, and jobs. Click **Delete with its N models** to remove the account and its models. Those chats and jobs then need another model. If a model cannot be removed, the editor lists it under **This account still has models. Remove these first:**. Open each one and remove it.
-
-In **Edit account**, **Test account** checks the key, **Usage and balance** shows plan usage, and **More options** has **Requests per minute** and **Parallel requests**.
+To delete a connection, open **Edit connection**, click **⋯** at the top and choose **Delete connection**. In the classic layout, **Delete connection** is at the bottom of the window. Marinara asks you to confirm and lists what uses its models, under **Used by**: chats, agents, models, and jobs. Click **Delete with its N models** to remove the connection and its models. Those chats and jobs then need another model. If a model cannot be removed, the editor lists it under **This connection still has models. Remove these first:**. Open each one and remove it.
 
 ### Provider icons
 
-Each account shows its service's icon. The icons come with Marinara and are never loaded from the internet. A custom address shows the icon of a known server or gateway when its address or name contains one, such as Ollama, LM Studio, KoboldCpp, Bifrost, or LiteLLM. Otherwise it shows the first letter of its name. To choose your own, click an account's picture, then pick a service logo, upload an image, or use letters.
+Each connection shows its service's icon. The icons come with Marinara and are never loaded from the internet. A custom address shows the icon of a known server or gateway when its address or name contains one, such as Ollama, LM Studio, KoboldCpp, Bifrost, or LiteLLM. Otherwise it shows the first letter of its name. In the classic layout you can choose your own: click an account's picture, then pick a service logo, upload an image, or use letters.
 
 ## Starred models
 
-A star marks the models you want to find fast. Starred models are listed under **Starred** near the top of every model picker: the **Jobs** box's **Model for** windows, **Model for this chat**, and the model fields in **Chat Settings** and the agent editor.
+A star marks the models you want to find fast. Starred models are listed under **Starred** near the top of every model picker: the **Model for** windows of the **Jobs** page, **Model for this chat**, and the model fields in **Chat settings** and the agent editor.
 
-To star a model, click its star in the account's **Add model** list, or choose **Star** in the model's **⋯** menu. Giving a model a job also saves it.
+To star a model, click its star on its row, or in the connection's **Add model** list. Giving a model a job also saves it.
 
-To unstar a model, click its star again. Marinara removes the model and shows **Undo** for a few seconds. The model stays, without its star, when a chat uses it, it has a role in **Jobs**, it has its own settings, or it is the last model of its account. The message names the reason.
+To unstar a model, click its star again. Marinara removes the model and shows **Undo** for a few seconds. The model stays, without its star, when a chat uses it, it has a job on the **Jobs** page, it has its own settings, or it is the last model of its connection. The message names the reason.
 
-## Model actions
+## Editing and removing a model
 
-Click **⋯** on a model row:
-
-| Action | What it does |
-| --- | --- |
-| **Make default for…** | Gives the model a job, the same as picking it in the **Jobs** box. |
-| **Edit model** | Opens its settings. Clicking the model row does the same. |
-| **Move to account…** | Moves the model to another account. It then uses that account's key. |
-| **Folder** | Puts the model in a folder. |
-| **Duplicate** | Makes a full copy with the same settings. |
-| **Add to Shuffle** / **Remove from Shuffle** | See [Shuffle](#shuffle). |
-| **Change picture** | Opens the picture choices. |
-| **Remove** | Deletes the model after you confirm. The confirmation lists what uses it. |
-
-When you move a model, its name, picture, jobs, and chats move with it, and service options reset.
+Click a model row to open **Edit model**, with all of its settings. **Export model** saves it to a file (see [Export and import](#export-and-import)). To give a model a job, click that job on the **Jobs** page (**Jobs ›** under **Main model**) and pick it there.
 
 On a computer, you can drag a model row onto a chat to use that model in the chat.
 
+### Model actions
+
+Click **⋯** at the end of a model row, or right-click the row:
+
+| Action | What it does |
+| --- | --- |
+| **Open** | Opens the model's settings. |
+| **Duplicate** | Makes a full copy with the same settings. You stay on the list; the message that confirms it has **Open**. |
+| **Move to folder** | Puts the model in a folder (see [Folders](#folders)). When it is in one, the folder's name follows in brackets. |
+| **Move to connection…** | Moves the model to another connection. It then uses that connection's key. Its name, picture, jobs, and chats move with it, and service options reset. |
+| **Make default for…** | Gives the model a job, the same as picking it on the **Jobs** page. A check mark shows the jobs it already has. |
+| **Move to account…** | Moves the model to another account. It then uses that account's key. Its name, picture, jobs, and chats move with it, and service options reset. |
+| **Move to folder** | Puts the model in a folder (see [Folders](#folders)). |
+| **Duplicate** | Makes a full copy with the same settings and opens it. |
+| **Add to Shuffle** / **Remove from Shuffle** | See [Shuffle](#shuffle). A model in the pool shows a **Shuffle** tag on its row. |
+| **Export** | Saves the model to a file. |
+| **Remove** | Deletes the model after you confirm. The confirmation lists what uses it. |
+
 ## Folders
 
-Folders group your models, for example **RP** and **Work**. Choose **Group by folder** in **More actions** to show them. A model sits in one folder.
+Folders group your models, for example **RP** and **Work**. A model sits in one folder.
 
-1. Click **⋯** on a model and choose **Folder**.
+1. Click **⋯** on a model and choose **Move to folder**.
 2. Pick a folder, or click **New folder…**, type a name, and click **Create**.
+3. To see your folders, change **By connection** to **By folder** in the menu next to the sort menu.
 
-A folder can have an icon and a color. To rename or delete a folder, open its **⋯** menu. Deleting a folder keeps its models, under **Not in a folder**.
+In **By folder**, each folder lists its models with their connection's name, and models in no folder are under **Not in a folder**. Click **⋯** on a folder, or right-click it, to rename or delete it. The same menu has **New subfolder** and **Move folder**: folders can hold folders, see [Folders inside folders](../characters/library-organization.md#folders-inside-folders). A folder inside another shows inside it. Deleting a folder keeps its models: they and its subfolders move to the folder above it, or under **Not in a folder**. The classic panel shows the same folders, and also lets you give a folder an icon and a color.
 
 ## Shuffle
 
 Shuffle lets a chat pick a different model each time it writes a reply. Use it to spread requests across several services or models.
 
 1. Click **⋯** on each model you want in the pool and choose **Add to Shuffle**.
-2. In a chat, open **Model for this chat** from the chat input, or **Chat Settings → Connection → Model**, and choose **Shuffle**.
+2. In a chat, open **Model for this chat** from the chat input, or **Chat settings → Connection → Model**, and choose **Shuffle**.
 
 Each reply then picks a random model from your Shuffle pool.
 
-If the model a reply picked fails and **Main** has an **If it fails** model, that model writes the reply instead. A notice names the model that failed and a short reason, such as "key rejected", "rate limited", or "not found". The reply keeps a small **Fallback** label. Tap it, or point at it, to see the same line again.
+### Pick some models more often
 
-A pick in **Model for this chat** changes only that chat. To change the model for new chats, set **Main** in the **Jobs** box.
+Every model in the pool has the same chance unless you give the models weights. Use weights when one model should write most replies and the others should add variety.
+
+1. Open **Settings → Advanced → Timeouts & retries** and turn on **Weighted Shuffle**. You can also search Settings for `weighted`.
+2. In a chat, open **Model for this chat** and choose **Shuffle**.
+3. Type a weight in the box next to each model in the pool, then press <kbd>Enter</kbd> or click outside the box.
+
+A model's chance is its weight divided by the total of all the weights. With weights 1, 4 and 2, the three models write on average 1, 4 and 2 of every 7 replies. The percentage next to each box shows that share. A model that is waiting for review, or whose connection is off or needs a key, shows **Skipped** instead of a percentage, because Shuffle does not pick it. Point at **Skipped** to see why.
+
+A new model starts at 1. A weight can be any number from 0.001 to 1000. A number outside that range changes to the nearest one, so 0 becomes 0.001. A share under 0.1% shows as `<0.1%`. To take a model out of the pool, untick it. When you turn **Weighted Shuffle** off, the weights are kept but not used, and every model has the same chance again.
+
+If the model a reply picked fails and **Main** has an **If it fails** model, that model writes the reply instead. A notice names the model that failed and a short reason, such as "key rejected", "rate limited", or "not found", with the error code when the service sent one. The reply keeps a small **Fallback** label. Tap it, or point at it, to see the same line again.
+
+A pick in **Model for this chat** changes only that chat. To change the model for new chats, click **Main model** at the top of the Connections page.
+
+## In the classic layout
+
+The classic Connections panel has a few more tools. Switch to it with **New layout** in **Settings → Appearance → Theme**, and switch back the same way. Both layouts use the same connections.
+
+- **⋯** on a model also has **Change picture**.
+- **⋯** on a connection also has **Test**, **Select models** (move or delete several at once), **Duplicate** and **Turn off** / **Turn on**.
+- **More actions** (three dots) at the top of the panel has **Fold all connections**, **Open all connections**, **Show only Off or Needs key** and **Show cost badges**.
 
 ## Export and import
 
-You can export accounts to a file to back them up or move them to another install, then import them later.
+You can export connections to a file to back them up or move them to another install, then import them later.
 
-> **Warning:** Exports never include API keys. After you import, open each account and enter its key again. Never share a key with anyone.
+> **Warning:** Exports never include API keys. After you import, open each connection and enter its key again. Never share a key with anyone.
 
 - **Export one model:** open it with **Edit model** and click **Export model**.
-- **Export everything:** open **More actions** and choose **Export all accounts**. Marinara reminds you that the file has no keys. Click **Export**.
-- **Import:** open **More actions** and choose **Import account**. Drop one or more files (`.json`, `.jsonl`, or `.zip`) on the window, or click to browse. This includes the `marinara-connections.zip` you exported. Each imported account has an empty key until you fill it in.
+- **Export everything:** click **Export all connections** (the upload icon next to **Import**) at the top of the Connections page. Marinara reminds you that the file has no keys. Click **Export**.
+- **Import:** click **Import** at the top of the Connections page. Drop one or more files (`.json`, `.jsonl`, or `.zip`) on the window, or click to browse. This includes the `marinara-connections.zip` you exported. Each imported connection has an empty key until you fill it in.
 
-One model downloads as a `.connection.json` file. Several download together as `marinara-connections.zip`. Stars are included. The service's model catalog is not, so it loads again the first time you open the account's models.
+One model downloads as a `.connection.json` file. Several download together as `marinara-connections.zip`. Stars are included. The service's model catalog is not, so it loads again the first time you open the connection's models.
 
 ## Related guides
 

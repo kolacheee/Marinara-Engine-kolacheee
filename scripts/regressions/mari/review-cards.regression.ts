@@ -1,8 +1,8 @@
 // #6842: Professor Mari's Keep/Restore cards piled up in every chat and some could not be
 // cleared. Drives the real MariDbService against a file-native store and asserts that:
-//   - (slice 71 F3) a sensitive file or install review belongs to its chat too, and the status filters it,
-//   - (slice 71 F1) a delete waits on the user like an install or a file; an applied edit does not,
-//   - (slice 71 N3) a held change is saved as what it would change, and read back in plain words,
+//   - a sensitive file or install review belongs to its chat too, and the status filters it,
+//   - a delete waits on the user like an install or a file; an applied edit does not,
+//   - a held change is saved as what it would change, and read back in plain words,
 //   - Mari's own built-in card cannot be edited or deleted, by action or raw db command,
 //   - a write that changes nothing is not applied and makes no card,
 //   - a card belongs to the chat that made it, and deleting that chat keeps its reviews,
@@ -28,6 +28,7 @@ import {
   countBlockingReviews,
   describeMariHeldChanges,
   isMariReviewWaiting,
+  mariHeldFieldView,
 } from "../../../packages/client/src/lib/professor-mari-presentation.js";
 
 const previousFileStorageDir = process.env.FILE_STORAGE_DIR;
@@ -237,7 +238,7 @@ try {
     await restarted.keepAppliedReview(ordinaryId);
   }
 
-  // ── Slice 71 F3: a file or install review stays in the chat that made it ──
+  // ── A file or install review stays in the chat that made it ──
   {
     const workspace = mkdtempSync(join(tmpdir(), "marinara-mari-review-file-"));
     try {
@@ -261,7 +262,7 @@ try {
     }
   }
 
-  // ── Slice 71 F1: what waits on the user ──
+  // ── What waits on the user ──
   {
     const row = (action: string, table = "lorebook_entries") => ({ table, id: `${table}-1`, action });
     const deleteReview = { kind: "applied_review", affectedRows: 2, diffPreview: [row("delete"), row("delete")] };
@@ -281,7 +282,7 @@ try {
     );
   }
 
-  // ── Slice 71 N3: a held change in plain words ──
+  // ── A held change in plain words ──
   {
     const held = describeHeldCommands([
       {
@@ -312,6 +313,33 @@ try {
     assert.equal(entryEdit?.id, "e1", "a held entry edit names the entry, not its lorebook");
     assert.equal(describeMariHeldChanges(many, () => undefined).kind, "many");
     assert.equal(describeMariHeldChanges(null, () => undefined).kind, "change", "an old turn still gets a card");
+    // QC panel 6 p11-01: a held lorebook's tags and entries read like the receipt, not as raw JSON.
+    const [bookCreate] = describeHeldCommands([
+      {
+        id: "b",
+        name: "app_data",
+        arguments: {
+          action: "lorebook.create",
+          data: {
+            name: "Harbor",
+            tags: ["sea", "town"],
+            entries: [{ name: "Docks", keys: ["dock", "pier"], content: "x".repeat(900) }],
+          },
+        },
+      },
+    ]);
+    const fieldOf = (key: string) => bookCreate!.fields!.find((field) => field.key === key)!;
+    assert.deepEqual(mariHeldFieldView("tags", fieldOf("tags").value), { kind: "chips", items: ["sea", "town"] });
+    const entries = mariHeldFieldView("entries", fieldOf("entries").value);
+    assert.equal(entries.kind, "entries", "a long entry list still parses: its texts are cut, not the JSON");
+    assert.deepEqual(entries.kind === "entries" && [entries.items[0]!.name, entries.items[0]!.keys], [
+      "Docks",
+      ["dock", "pier"],
+    ]);
+    // QC panel 6 p11-16: a held theme's stylesheet names its colours for swatches.
+    const css = mariHeldFieldView("css", ":root { --primary: #ff3366; --bg: rgb(10, 12, 20); --x: #ff3366 }");
+    assert.deepEqual(css.kind === "text" && css.colors, ["#ff3366", "rgb(10, 12, 20)"]);
+    assert.deepEqual(mariHeldFieldView("name", "Plain"), { kind: "text", text: "Plain", colors: [] });
   }
 
   // ── Wiring: Mari's commands name their chat, status filters, deletion keeps ──
@@ -337,12 +365,10 @@ try {
       /if \(run\.endedWithDeferral && run\.heldChanges\.length > 0\) extraUpdate\.mariHeldChanges = run\.heldChanges;/u,
       "a held change is saved on her turn for the card",
     );
-    const chats = source("routes/chats.routes.ts");
-    const deleteRoute = chats.slice(
-      chats.indexOf('app.delete<{ Params: { id: string } }>("/internal/professor-mari/chats/:id"'),
-    );
+    const homeChats = source("services/professor-mari/home-chats.ts");
+    const deleteChat = homeChats.slice(homeChats.indexOf("export async function deleteProfessorMariChat("));
     assert.match(
-      deleteRoute.slice(0, deleteRoute.indexOf("return reply.status(204)")),
+      deleteChat.slice(0, deleteChat.indexOf("\n}\n")),
       /keepReviewsForChat\(target\.id\)/u,
       "deleting a Mari chat keeps its reviews",
     );

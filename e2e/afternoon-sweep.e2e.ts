@@ -2,25 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import AdmZip from "adm-zip";
 import { downloadExport } from "./export-save.js";
-import { seedUIState } from "./ui-state-fixture.js";
+import { prepareApp } from "./ui-state-fixture.js";
 
-const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 async function prepare(page: Page, chatId?: string) {
-  await page.route("**/api/app-settings/ui", (route) => route.fulfill({ json: { value: "" } }));
-  await seedUIState(page, {
-    hasCompletedOnboarding: true,
-    sidebarOpen: false,
-    rightPanelOpen: false,
-    chatHelpSeenModes: ["conversation", "roleplay", "game"],
-    gameInstantTextReveal: true,
-  });
-  await page.addInitScript(
-    ({ version, chatId }) => {
-      localStorage.setItem("marinara:whats-new:seen-version", version);
-      if (chatId) localStorage.setItem("marinara-active-chat-id", chatId);
-    },
-    { version, chatId },
-  );
+  await prepareApp(page, { chatId, ui: { gameInstantTextReveal: true } });
   await page.goto("/");
 }
 
@@ -66,7 +51,8 @@ test("RPG pool names keep spaces and blank drafts until committed", async ({ pag
     await expect(name).toBeFocused();
     await expect(page.getByRole("button", { name: "Save", exact: true })).toBeEnabled();
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.getByRole("spinbutton", { name: "Health Points value", exact: true })).toHaveValue("20");
+    // The pool value is a text box with a numeric keyboard since #10746.
+    await expect(page.getByRole("textbox", { name: "Health Points value", exact: true })).toHaveValue("20");
     await expect
       .poll(async () => {
         const saved = await (await request.get(`/api/characters/${character.id}`)).json();
@@ -160,15 +146,18 @@ test("agent categories fit and built-in context selections survive save, export 
       const { useUIStore } = await import("/src/stores/ui.store.ts" as string);
       useUIStore.getState().openAgentDetail("world-state");
     });
-    const characters = page.getByRole("checkbox", { name: /^Characters\b/ });
-    await expect(page.getByRole("checkbox", { name: /^Recalled memories\b/ })).toBeDisabled();
-    const previousOutput = page.getByRole("checkbox", { name: /^Previous output\b/ });
+    // Characters and Persona are three-way choices: Off, Full card or Public Face (#9426).
+    const characters = page.getByRole("radiogroup", { name: "Characters", exact: true });
+    const persona = page.getByRole("radiogroup", { name: "Persona", exact: true });
+    await expect(page.getByRole("switch", { name: /^Recalled memories\b/ })).toBeDisabled();
+    const previousOutput = page.getByRole("switch", { name: /^Previous output\b/ });
     await expect(previousOutput).toBeEnabled();
     await previousOutput.press("Space");
-    await expect(characters).toBeChecked();
-    await characters.focus();
-    await characters.press("Space");
-    await page.getByRole("checkbox", { name: /^Persona\b/ }).press("Space");
+    await expect(characters.getByRole("radio", { name: "Full card" })).toBeChecked();
+    await characters.getByRole("radio", { name: "Full card" }).focus();
+    await characters.getByRole("radio", { name: "Full card" }).press("Home");
+    await expect(characters.getByRole("radio", { name: "Off" })).toBeChecked();
+    await persona.getByRole("radio", { name: "Public summary" }).click();
     await page.locator("button.mari-editor-action--primary").click();
     const saved = async () => {
       const value = await (await request.get(`/api/agents/${agent.id}`)).json();
@@ -177,19 +166,27 @@ test("agent categories fit and built-in context selections survive save, export 
     await expect.poll(async () => (await saved()).contextSources?.characters).toBe(false);
     expect((await saved()).contextSources.chatHistory).toBe(true);
     expect((await saved()).contextSources.previousOutput).toBe(true);
+    expect((await saved()).contextSources).toMatchObject({
+      charactersPublicFace: false,
+      persona: false,
+      personaPublicFace: true,
+    });
     const download = await downloadExport(page, () =>
       page.getByRole("button", { name: "Export agent", exact: true }).click(),
     );
     const exported = new AdmZip(readFileSync((await download.path())!));
     const settings = exported.getEntries().find((entry) => entry.entryName.endsWith("/settings.json"))!;
-    expect(JSON.parse(settings.getData().toString("utf8")).contextSources.characters).toBe(false);
+    expect(JSON.parse(settings.getData().toString("utf8")).contextSources).toMatchObject({
+      characters: false,
+      personaPublicFace: true,
+    });
     await page.reload();
     await page.evaluate(async () => {
       const { useUIStore } = await import("/src/stores/ui.store.ts" as string);
       useUIStore.getState().openAgentDetail("world-state");
     });
-    await expect(characters).not.toBeChecked();
-    await expect(page.getByRole("checkbox", { name: /^Persona\b/ })).not.toBeChecked();
+    await expect(characters.getByRole("radio", { name: "Off" })).toBeChecked();
+    await expect(persona.getByRole("radio", { name: "Public summary" })).toBeChecked();
     await expect(previousOutput).toBeChecked();
     await page.screenshot({ path: info.outputPath("built-in-context.png") });
     await page.route("**/api/personas", (route) => route.fulfill({ json: [] }));

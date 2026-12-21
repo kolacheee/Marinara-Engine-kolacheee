@@ -1,5 +1,5 @@
 /**
- * Classic Marinara items and gear (2026-10-31): every weapon family fits the damage types its
+ * Classic Marinara items and gear: every weapon family fits the damage types its
  * archetypes may carry, every class can equip its tree's standard gear, gear stays inside the class
  * lab's power budget, every item has a name in every setting it belongs to, setting limits hold,
  * prices double by tier, and loot, steal and shop rolls are seeded, in place and in tier.
@@ -29,6 +29,8 @@ import {
   marinaraFamilyDrops,
   marinaraGearBonus,
   marinaraItem,
+  marinaraItemFacts,
+  marinaraItemIdByName,
   marinaraItemInPlace,
   marinaraItemName,
   marinaraItemPlace,
@@ -295,6 +297,34 @@ console.log("game-marinara-items regression passed");
   const ran = marinaraVictoryLoot({ ...input, fighters: [ally], left: [standing], fled: ["a"] });
   assert.deepEqual(ran.items, [], "one that fled drops no items");
   assert.ok(ran.gold > 0 && ran.gold < down.gold, `one that fled drops some coin (${ran.gold} vs ${down.gold})`);
+  // A party that ran after a Steal keeps only what it stole: no drops for the foes it left standing or
+  // the ones it had felled (Dottore review, PR 8964). A win still drops for them all.
+  const robbedFoe = {
+    ...foe("r", "standard", "sellsword"),
+    hp: 30,
+    stolenBy: "p",
+    stolen: { item: "steal-only-proof" },
+  };
+  const fledParty = marinaraVictoryLoot({
+    ...input,
+    fighters: [ally, foe("a", "boss", "sellsword"), robbedFoe],
+    left: [{ ...standing, id: "s" }],
+    fled: ["s"],
+    stealOnly: true,
+  });
+  assert.deepEqual(fledParty.items, ["steal-only-proof"], "a party that fled keeps only the stolen thing");
+  assert.equal(fledParty.gold, 0);
+  const wonWithSteal = marinaraVictoryLoot({
+    ...input,
+    fighters: [ally, foe("a", "boss", "sellsword"), { ...robbedFoe, hp: 0 }],
+    left: [{ ...standing, id: "s" }],
+    fled: ["s"],
+  });
+  assert.ok(wonWithSteal.items.includes("steal-only-proof"), "a win keeps the stolen thing");
+  assert.ok(
+    wonWithSteal.items.length > 1 && wonWithSteal.gold > 0,
+    "and drops for the beaten, the fled and the given-up",
+  );
 }
 console.log("game-marinara-items (in a game) passed");
 
@@ -355,7 +385,7 @@ console.log("game-marinara-items (in a game) passed");
 }
 console.log("game-marinara-items (steal) passed");
 
-// ── Empty slots fall back to the standard kit (items playtest I1) ──
+// ── Empty slots fall back to the standard kit ──
 {
   const { marinaraWornEquipment, marinaraBelowStandard, marinaraStandardEquipment } =
     await import("../../packages/shared/src/index.js");
@@ -370,7 +400,7 @@ console.log("game-marinara-items (steal) passed");
   assert.ok(marinaraBelowStandard(standard.weapon!.replace("-t3", "-t2"), "weapon", "blade", 3));
   assert.ok(!marinaraBelowStandard(standard.weapon!, "weapon", "blade", 3));
   assert.ok(!marinaraBelowStandard(standard.armor!.replace("-t3", "-t4"), "armor", "blade", 3));
-  // A martial wearer gets nothing from a mace's spell power (browser check G1: a T2 mace next to a T3
+  // A martial wearer gets nothing from a mace's spell power (a T2 mace next to a T3
   // spear for a Guard), and a caster nothing from a blade's weapon power.
   const guard = marinaraStandardEquipment("guard", 3);
   assert.ok(marinaraBelowStandard("mace-t2", "weapon", "guard", 3, 14), `mace-t2 below ${guard.weapon}`);
@@ -459,6 +489,8 @@ console.log("game-marinara-items (equipping) passed");
   assert.deepEqual(marinaraGameWorldKit(plainMeta)?.shop, kit.shop);
   const meta = { gameWorldKit: kit, gameSetupConfig: { marinaraClasses: true }, gameCharacterCards: [card(12)] };
   const classic = marinaraGameWorldKit(meta)!;
+  // A ruleset game's market stays its kit's own, whatever its MRPG switch says (every new game sets it).
+  assert.deepEqual(marinaraGameWorldKit({ ...meta, gameRuleset: { id: "dnd-5e" } })?.shop, kit.shop);
   assert.ok(classic.shop!.length > (kit.shop?.length ?? 0), "a Classic game's shop sells the tables' wares");
   const names = classic.shop!.map((thing) => thing.name.toLowerCase());
   assert.equal(new Set(names).size, names.length, "every ware has its own name");
@@ -497,3 +529,24 @@ console.log("game-marinara-items (equipping) passed");
   assert.ok(fresh.shop!.length < classic.shop!.length);
 }
 console.log("game-marinara-items (shops) passed");
+
+// What an item does is shown before it is worn: every item has facts, a weapon's
+// numbers are the ones wearing it gives, and an inventory stack's name finds its item again.
+{
+  for (const id of marinaraAllItemIds()) {
+    const facts = marinaraItemFacts(id);
+    assert.ok(facts && facts.summary.trim(), `${id} has a summary to show`);
+  }
+  const sword = marinaraItemFacts("longblade-t3")!;
+  assert.equal(sword.might, marinaraGearBonus({ weapon: "longblade-t3" }).power, "the weapon's might as worn");
+  assert.equal(sword.range, "melee");
+  const plate = marinaraItemFacts("plate-t4")!;
+  assert.equal(plate.defense, marinaraGearBonus({ armor: "plate-t4" }).stats.defense);
+  const fantasy = marinaraItemPlace("fantasy");
+  for (const id of ["longblade-t3", "heal-1", MARINARA_ACCESSORIES[0]!.id]) {
+    const name = marinaraItemName(id, fantasy);
+    assert.equal(marinaraItemIdByName(`  ${name.toUpperCase()} `, fantasy), id, name);
+  }
+  assert.equal(marinaraItemIdByName("A Plain Rock", fantasy), undefined);
+}
+console.log("game-marinara-items (facts) passed");

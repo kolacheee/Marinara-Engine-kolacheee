@@ -1,5 +1,5 @@
 /**
- * Tile packs (worldgen W9a).
+ * Tile packs.
  *
  *   - A pack is a palette and every tile as sixteen rows of sixteen characters; a pixel outside the
  *     palette, a row the wrong length or a palette too big is refused; a tile the Engine does not draw
@@ -94,7 +94,8 @@ try {
     // Each dungeon set the Engine has art for is served by its id; any other id is not.
     assert.deepEqual(
       empty.builtInDungeons,
-      DUNGEON_SETS.map((set) => set.id),
+      // Buildings are drawn by the building painter (no tile art of their own).
+      DUNGEON_SETS.map((set) => set.id).filter((id) => !id.startsWith("building_")),
       "every dungeon set has art of its own",
     );
     assert.ok(

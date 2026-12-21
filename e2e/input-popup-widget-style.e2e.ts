@@ -172,7 +172,10 @@ for (const [preset, theme] of [
       const openReplyControl = async () => {
         await draft.fill("A draft for the quick actions.");
         await replyTrigger.click();
-        const control = page.locator('[data-chat-input-popup="quick-reply"]').getByRole("menuitem").first();
+        // The Quick replies menu is the composer's popup card now (as the plus menu), not a rail of pill buttons.
+        const control = page
+          .locator(".mari-chat-input-popup")
+          .filter({ has: page.locator('[data-chat-input-popup="quick-reply"]') });
         await inViewport(control);
         await page.mouse.move(1, 1);
         return control;
@@ -301,7 +304,8 @@ for (const [preset, theme] of [
             await mediaTrigger.click();
             const media = page.locator('[data-chat-input-popup="media"]:visible');
             await check(media);
-            await media.getByRole("button", { name: "Tools", exact: true }).click();
+            // #9399: the media types are the shared Tabs, so Tools is a tab.
+            await media.getByRole("tab", { name: "Tools", exact: true }).click();
             await expect(media.getByRole("button", { name: /Post only/ })).toBeVisible();
             const path = info.outputPath(`input-popup-${preset}-media-${gradients ? "gradient" : "preset"}.png`);
             await page.screenshot({ path, animations: "disabled" });
@@ -368,8 +372,10 @@ for (const [preset, theme] of [
             await input.fill("A draft for the quick actions.");
             const replies = area.getByRole("button", { name: "Quick replies", exact: true });
             await replies.click();
-            const menu = page.locator('[data-chat-input-popup="quick-reply"]');
-            await check(menu.getByRole("menuitem").first(), true);
+            const menu = page
+              .locator(".mari-chat-input-popup")
+              .filter({ has: page.locator('[data-chat-input-popup="quick-reply"]') });
+            await check(menu);
             await replies.click();
             await input.fill("");
           }

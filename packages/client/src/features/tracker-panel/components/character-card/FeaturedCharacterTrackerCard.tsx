@@ -59,7 +59,7 @@ import { FeaturedFieldList } from "./FeaturedCharacterFields";
 import { FeaturedCharacterNameplate } from "./FeaturedCharacterNameplate";
 import { FeaturedCharacterPortrait } from "./FeaturedCharacterPortrait";
 import { ExternalThoughtBubble, InlineThoughtBubble } from "./CharacterThoughtBubbles";
-import { useTrackerLockContext } from "../TrackerLockContext";
+import { useCharacterTrackerFieldOn, useTrackerLockContext } from "../TrackerLockContext";
 import { useTranslation as useUiTranslation } from "react-i18next";
 
 const FEATURED_CARD_CLASS = cn(
@@ -110,6 +110,7 @@ export function FeaturedCharacterTrackerCard({
   onToggleFeatured,
   onUploadAvatar,
   onGeneratePortrait,
+  onRevertScenePortrait,
 }: {
   character: PresentCharacter;
   spriteCharacterId?: string | null;
@@ -129,8 +130,9 @@ export function FeaturedCharacterTrackerCard({
   deleteMode: boolean;
   addMode: boolean;
   onToggleFeatured?: () => void;
-  onUploadAvatar: () => void;
+  onUploadAvatar?: () => void;
   onGeneratePortrait?: (includeOutfit: boolean) => Promise<void>;
+  onRevertScenePortrait?: () => void;
 }) {
   const { t: localizeUi } = useUiTranslation();
   const trackerWindow = useTrackerWindow();
@@ -144,6 +146,7 @@ export function FeaturedCharacterTrackerCard({
     onUpdateFieldLocks,
     onUpdateHiddenFields,
   } = useTrackerLockContext();
+  const fieldOn = useCharacterTrackerFieldOn();
   const thoughtAnchorRef = useRef<HTMLDivElement | null>(null);
   const thoughtBubbleRef = useRef<HTMLDivElement | null>(null);
   const thoughtControlRef = useRef<HTMLButtonElement | null>(null);
@@ -151,7 +154,7 @@ export function FeaturedCharacterTrackerCard({
   const customFields = Object.entries((character.customFields ?? {}) as Record<string, unknown>).map(
     ([name, value]) => [name, value, trackerEditableText(value)] as const,
   );
-  const characterStats = Array.isArray(character.stats) ? character.stats : [];
+  const characterStats = fieldOn("stats") && Array.isArray(character.stats) ? character.stats : [];
   const featuredStatColumnHeightRem =
     trackerPanelSizeProfile === "expanded"
       ? TRACKER_PROFILE_PORTRAIT_ROOMY_MEDIA_STAGE_REM
@@ -175,10 +178,9 @@ export function FeaturedCharacterTrackerCard({
       else delete next[thoughtsKey];
       return next;
     });
-    if (nextHidden) onUpdate({ ...character, thoughts: null });
   };
-  const hasThoughtsControl = !thoughtsHidden || hideMode;
-  const hasCharacterStatBlock = characterStats.length > 0 || addMode;
+  const hasThoughtsControl = fieldOn("thoughts") && (!thoughtsHidden || hideMode);
+  const hasCharacterStatBlock = fieldOn("stats") && (characterStats.length > 0 || addMode);
   const renderCharacterGauges = shouldRenderStatGauges(statDisplayMode, addMode, deleteMode, lockMode);
   const featuredPortraitSide = getTrackerProfilePortraitSide(trackerPanelSide);
   const featuredDetailsSide = getOppositeTrackerProfileSide(featuredPortraitSide);
@@ -343,6 +345,7 @@ export function FeaturedCharacterTrackerCard({
               outsideSide={featuredPortraitSide}
               onUploadAvatar={onUploadAvatar}
               onGeneratePortrait={onGeneratePortrait}
+              onRevertScenePortrait={onRevertScenePortrait}
               onPortraitFocusChange={(portraitFocusX, portraitFocusY, portraitZoom) =>
                 onUpdate({ ...character, portraitFocusX, portraitFocusY, portraitZoom })
               }
@@ -493,7 +496,7 @@ export function FeaturedCharacterTrackerCard({
                   onClick={() => removeCustomField(name)}
                   title={localizeUi("ui.trackerPanel.charactertrackercard.removeValue1", { value1: name })}
                   aria-label={localizeUi("ui.trackerPanel.charactertrackercard.removeValue1", { value1: name })}
-                  className="flex h-5 w-5 items-center justify-center justify-self-end rounded text-[var(--destructive)] transition-all hover:bg-[var(--destructive)]/10 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border)] active:scale-90 [@media(pointer:coarse)]:h-6 [@media(pointer:coarse)]:w-6"
+                  className="flex h-5 w-5 items-center justify-center justify-self-end rounded text-[var(--destructive)] transition-all hover:bg-[var(--destructive)]/10 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border)] active:scale-90 touch:h-6 touch:w-6"
                 >
                   <X size="0.625rem" />
                 </button>

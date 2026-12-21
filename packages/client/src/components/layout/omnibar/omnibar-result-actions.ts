@@ -15,6 +15,7 @@ import {
   requestChatSearchOpen,
   requestChatReplyCheckup,
   requestChatRegenerate,
+  requestChatPeekPrompt,
 } from "../../../lib/chat-floating-ui-events";
 import { openGlobalSearch } from "../../../lib/chat-insights";
 import { getChatActiveLorebookIds, getChatExcludedLorebookIds } from "../../../lib/chat-lorebooks";
@@ -28,10 +29,15 @@ import {
 import { resolveChatResourceDropAction } from "../../../lib/chat-resource-drop-capabilities";
 import { type OmnibarResult, isDirectActiveChatAction, type OmnibarAction } from "../../../lib/omnibar-search";
 import { activatePersonalExtensionCommand } from "../../../lib/personal-extension-contributions";
+import { requestBackgroundOpen } from "../../../lib/background-open-request";
+import { requestChatHelp } from "../../../lib/chat-help-events";
+import { openDeletedChatsPage, openLibrarySection } from "../../overhaul/library-navigation";
 import type { ProfessorMariNavigationTarget } from "../../../lib/professor-mari-navigation";
 import { useChatStore } from "../../../stores/chat.store";
-import type { useUIStore } from "../../../stores/ui.store";
+import { useUIStore } from "../../../stores/ui.store";
 import { chatResourceBlockedKey } from "../../chat/ChatResourceDropOverlay";
+import { jumpToChatSettings } from "../../../features/chat-settings/ChatSettingsFind";
+import { isOverhaulMobile, useOverhaulStore } from "../../../stores/overhaul.store";
 import { CHAT_RESOURCE_KIND } from "./omnibar-dialog-rules";
 import { getOmnibarResourceId } from "./omnibar-result-view";
 
@@ -50,8 +56,8 @@ type OmnibarResultActionInput = {
   setQuery: (query: string) => void;
   setActiveResultId: (id: string | null) => void;
   setMariOpenChatId: Dispatch<SetStateAction<string | null>>;
-  confirmLeaveEditor: () => boolean;
-  navigate: (target: ProfessorMariNavigationTarget) => boolean;
+  confirmLeaveEditor: () => Promise<boolean>;
+  navigate: (target: ProfessorMariNavigationTarget) => Promise<boolean>;
   recordUse: (id: string) => void;
   openProfessorMari: () => void;
   onClose: () => void;
@@ -173,7 +179,7 @@ export function createOmnibarResultActions({
   };
   /**
    * Attaches a lorebook to the open chat unless it is already active there, in
-   * which case there is nothing to attach (O4 item 1).
+   * which case there is nothing to attach.
    */
   const attachLorebookIfNotActive = (result: OmnibarResult): boolean => {
     if (!activeChat) return false;
@@ -192,7 +198,7 @@ export function createOmnibarResultActions({
   // Typed dispatch for the results that do something other than open an entity.
   // Results without an `action` fall through to the generic entity-open path in
   // `choose` below.
-  const runResultAction = (result: OmnibarResult, action: OmnibarAction) => {
+  const runResultAction = async (result: OmnibarResult, action: OmnibarAction) => {
     switch (action.kind) {
       case "open-mari-chat":
         setMariOpenChatId(action.chatId);
@@ -215,7 +221,7 @@ export function createOmnibarResultActions({
       case "goto-message":
         // The request is keyed by chat id and survives the switch, so a hit in
         // another chat opens that chat and the jump is picked up on arrival.
-        if (action.chatId !== activeChatId && !navigate({ kind: "chat", chatId: action.chatId })) return;
+        if (action.chatId !== activeChatId && !(await navigate({ kind: "chat", chatId: action.chatId }))) return;
         useChatStore.getState().requestGotoMessage(action.chatId, action.messageNumber);
         onClose();
         return;
@@ -229,7 +235,7 @@ export function createOmnibarResultActions({
         // chat mounts, then navigate there — the same handoff the "goto-message"
         // action above uses to land on a chat that is not open yet.
         if (action.chatId && action.chatId !== activeChatId) {
-          if (!navigate({ kind: "chat", chatId: action.chatId })) return;
+          if (!(await navigate({ kind: "chat", chatId: action.chatId }))) return;
           requestChatResourceAssignmentFor(action.chatId, {
             version: 1,
             kind: action.resource,
@@ -244,6 +250,12 @@ export function createOmnibarResultActions({
         return;
       case "detach-from-chat":
         if (detachFromChat(action.resource, action.resourceId, action.label)) recordUse(result.id);
+        return;
+      case "close-split":
+        // The same as the split bar's ×: the main side's page stays (split-view.ts closeSplit).
+        useOverhaulStore.getState().setSplit(null);
+        recordUse(result.id);
+        onClose();
         return;
       case "personal-extension":
         if (activatePersonalExtensionCommand(action.commandId)) {
@@ -282,8 +294,10 @@ export function createOmnibarResultActions({
         onClose();
         return;
       case "start-chat":
-        if (!confirmLeaveEditor()) return;
+        if (!(await confirmLeaveEditor())) return;
         recordUse(result.id);
+        // A feature row ("Start a roleplay from a profile") opens the setup on Use a Profile.
+        if (action.profile) useChatStore.getState().setShouldOpenWizardInShortcutMode(true);
         // Closing unmounts this dialog (and the mutation hook inside
         // `startNewChatMode`), so wait for it to settle first — otherwise the
         // chat gets created but the unmount drops its success callback.
@@ -293,12 +307,42 @@ export function createOmnibarResultActions({
           })
           .finally(() => onClose());
         return;
+      case "open-library-item":
+        recordUse(result.id);
+        onClose();
+        if (action.section === "deleted-chats") openDeletedChatsPage();
+        else if (action.section === "regex" && action.id) {
+          if (!(await confirmLeaveEditor())) return;
+          ui().openRegexDetail(action.id);
+        } else {
+          // The Backgrounds page opens on the picture once it has loaded (lib/background-open-request.ts).
+          if (action.id) requestBackgroundOpen(action.id);
+          openLibrarySection("backgrounds");
+        }
+        return;
       case "open-lorebook-entry":
-        if (!confirmLeaveEditor()) return;
+        if (!(await confirmLeaveEditor())) return;
         ui().openLorebookDetail(action.lorebookId, { initialTab: "entries", entryId: action.entryId });
         recordUse(result.id);
         onClose();
         return;
+      case "open-chat-setting": {
+        recordUse(result.id);
+        onClose();
+        // Chat settings opens on that section (its page on phones and tablets), then lands on the setting.
+        const { chatId, mode, result: found } = action;
+        useUIStore.setState({
+          chatSettingsRequest: {
+            chatId,
+            section: found.sectionId,
+            mobileNav: isOverhaulMobile() ? { view: "page", page: found.sectionId, back: "all" } : undefined,
+          },
+        });
+        requestAnimationFrame(() => {
+          void jumpToChatSettings(found, (key, options) => t(key, options ?? {}), { mode, opening: true });
+        });
+        return;
+      }
       case "open-chat-tool":
         recordUse(result.id);
         onClose();
@@ -320,6 +364,12 @@ export function createOmnibarResultActions({
               return;
             case "regenerate":
               requestChatRegenerate(action.chatId);
+              return;
+            case "peek-prompt":
+              requestChatPeekPrompt(action.chatId);
+              return;
+            case "chat-help":
+              if (action.mode) requestChatHelp(action.mode);
               return;
             case "advanced-parameters":
             case "memory-recall":

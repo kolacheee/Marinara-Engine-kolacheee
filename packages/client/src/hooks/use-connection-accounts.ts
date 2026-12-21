@@ -1,9 +1,7 @@
-// ──────────────────────────────────────────────
 // React Query: Connection (account) hooks, the quick-switch pick and the global feature Models
-// ──────────────────────────────────────────────
 import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toastError } from "../lib/error-text";
 import {
   FEATURE_MODEL_CONNECTIONS_SETTINGS_KEY,
   LOCAL_SIDECAR_CONNECTION_ID,
@@ -11,12 +9,13 @@ import {
   type ConnectionBalanceResponse,
   type CreateConnectionAccountInput,
   type FeatureModelConnections,
+  type GenerativeAudioSource,
   type UpdateConnectionAccountInput,
 } from "@marinara-engine/shared";
 import { api } from "../lib/api-client";
 import { translate } from "../localization/i18n";
 import { clearStagedFeatureModels, readStagedFeatureModels } from "../lib/legacy-feature-models";
-import { connectionKeys, useOutsideReads } from "./use-connections";
+import { CONNECTION_SAVE_MUTATION_KEY, connectionKeys, useOutsideReads } from "./use-connections";
 
 export const connectionAccountKeys = {
   all: ["connection-accounts"] as const,
@@ -103,7 +102,10 @@ export function useCreateConnectionAccount() {
   return useMutation({
     mutationFn: (
       input: Partial<CreateConnectionAccountInput> &
-        Pick<CreateConnectionAccountInput, "provider"> & { model?: string },
+        Pick<CreateConnectionAccountInput, "provider"> & {
+          model?: string;
+          audioGenerationSource?: GenerativeAudioSource;
+        },
     ) => api.post<{ account: ConnectionAccountListItem; connectionId: string }>("/connection-accounts", input),
     // Not awaited: the refetch re-reads every open model catalog, which can take many seconds.
     onSuccess: () => void invalidate(),
@@ -155,6 +157,8 @@ export function useSplitModel() {
 export function usePickModel() {
   const invalidate = useInvalidateConnections();
   return useMutation({
+    // Add models adds every pick after the first through here, so its Close and Done wait for it too.
+    mutationKey: [...CONNECTION_SAVE_MUTATION_KEY, "pick"],
     mutationFn: ({
       accountId,
       ...body
@@ -181,11 +185,13 @@ export function useCatalogSearch(query: string, limit = 30) {
   });
 }
 
-export function useFeatureModels() {
+/** `enabled`: false while nothing on screen reads it (a collapsed Chat settings section). */
+export function useFeatureModels(enabled = true) {
   return useQuery({
     queryKey: connectionAccountKeys.featureModels(),
     queryFn: () => api.get<FeatureModelConnections>(FEATURE_MODELS_PATH),
     staleTime: 5 * 60_000,
+    enabled,
   });
 }
 
@@ -193,11 +199,11 @@ export function useFeatureModels() {
 export function useSetFeatureModels() {
   const qc = useQueryClient();
   return useMutation({
+    mutationKey: [...CONNECTION_SAVE_MUTATION_KEY, "features"],
     mutationFn: (input: Partial<FeatureModelConnections>) =>
       api.put<FeatureModelConnections>(FEATURE_MODELS_PATH, input),
     onSuccess: (saved) => qc.setQueryData(connectionAccountKeys.featureModels(), saved),
-    onError: (error) =>
-      toast.error(error instanceof Error ? error.message : translate("connections.defaults.saveFailed")),
+    onError: (error) => toastError(error, translate("connections.defaults.saveFailed")),
   });
 }
 

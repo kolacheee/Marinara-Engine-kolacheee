@@ -4,74 +4,82 @@ Conversation Mode is the messenger-style chat mode: one or more characters, an i
 
 ## Start a Conversation chat
 
-Before you start: add an account in **Connections** (see [Connecting to an AI Provider](../connections/connecting-to-a-provider.md)) and have at least one character. A persona, the character card that stands for you, is optional (see [User Personas](../characters/personas.md)).
+Before you start: add a connection in **Connections** (see [Connecting to an AI Provider](../connections/connecting-to-a-provider.md)) and have at least one character. A persona, the character card that stands for you, is optional (see [User Personas](../characters/personas.md)).
 
-1. In the chat sidebar, open the **CONVO** tab and click **New Conversation**. A setup wizard with four pages opens.
-2. On the first page, **Name & Connection**, name the chat and pick the account that writes the replies.
-3. On the second page, **Prompt Preset**, pick the preset for the Conversation prompt, or keep the default.
-4. On the third page, **Persona & Characters**, pick your persona and one or more characters.
-5. On the last page, **Automation**, choose how much the characters do on their own (see the table below).
-6. Click **Start Chatting**.
+1. Click **Conversation** on the Home screen. Or open your chats (**Library** at the top right, then **Chats** at the top of the sidebar), pick the **Conversation** tab and click **New**.
+2. The **New Conversation** page opens in its own tab. Click the title at the top to name the chat (optional).
+3. Under **Who**, pick one or more characters in **Messaging**, and your persona in **Your persona**. **Add a random character** adds one picked by a dice roll from the characters not in the chat yet. A card with questions for you can offer **Create your persona** under **Your persona**, and asks its questions when you click **Start**. See [Player Setup](../characters/interactive-onboarding.md).
+4. Under **How they talk**, check the **Model** and the **Preset**. The defaults work for most chats.
+5. Optional: click **More options** for **Messages and commands**, **Custom prompt** and **Parameters** (see the table below).
+6. Click **Start** at the bottom.
 
 One character makes a private chat. Two or more make a group chat; no extra mode is needed. See [Group Chats](../chats/group-chats.md) for turn-taking.
 
-If it did not work: **Start Chatting** needs an account and at least one character. You can close the wizard and set everything later in **Chat Settings**.
+If it did not work: the bottom bar says what is missing, **Pick a model to start** or **Add someone to message to start**. Everything on the page stays editable later in **Chat settings**. **Save as default** keeps the page as the starting point for new conversations.
+
+A Conversation chat does not start with the character's greeting (its **First message**). You write first, and <kbd>Enter</kbd> sends.
 
 ## Choose Automation options
 
-| Option | Default | What it does |
-| --- | --- | --- |
-| **Autonomous Messages** | On | Characters message you first when you have been quiet for a while. |
-| **Generate Schedules** | Off | Builds a weekly routine for each character. Shown only when **Autonomous Messages** is on. |
-| **Commands** | Off | Master switch for actions a character takes on its own. |
+These are under **More options → Messages and commands**.
 
-Turn **Generate Schedules** on, then pick your time zone in the field that appears. In **Chat Settings** the same switch is called **Schedules**. Schedules and check-in limits are in [Character Schedules and Autonomous Messaging](schedules.md).
+| Option                  | Default | What it does                                                                      |
+| ----------------------- | ------- | --------------------------------------------------------------------------------- |
+| **Autonomous messages** | On      | Characters message you first when you have been quiet for a while.                |
+| **Schedules**           | Off     | Builds a weekly routine for each character, for availability and delayed replies. |
+| **Commands**            | Off     | Master switch for actions a character takes on its own.                           |
 
-Change these later in **Chat Settings → Autonomous Messaging**. If characters write too often, turn **Autonomous Messages** off there, or set your presence to **Do Not Disturb**.
+Turn **Schedules** on, then pick your time zone in the field that appears. **Chat settings** has the same switch. Schedules and check-in limits are in [Character Schedules and Autonomous Messaging](schedules.md).
+
+Change these later in **Chat settings → Autonomous messaging**. If characters write too often, turn **Autonomous messages** off there, or set your presence to **Do Not Disturb**.
 
 ## Choose which Commands a character can use
 
-Commands are actions the character decides to do by itself. You do not type them. After setup, open **Chat Settings → Agents → Commands**. The master **Commands** switch gates all families: when it is off, no family works.
+Commands are actions the character decides to do by itself. You do not type them. After setup, open **Chat settings → Agents → Commands**. The master **Commands** switch gates all families: when it is off, no family works.
 
-Each family has its own switch. All start on except **Videos**, which you must turn on yourself. Families that belong to an optional agent show only when you install that agent from **Agents → Agent Organizer**.
+Each family has its own switch. All start on except **Videos** and **Gallery Pictures**, which you must turn on yourself. Families that belong to an optional agent show only when you install that agent from **Library → Agents**.
 
-| Family | What a character can do | Needs an agent |
-| --- | --- | --- |
-| **Schedule Updates** | Change its current status. | No |
-| **Cross-Post** | Send a message into another chat. | No |
-| **Memories** | Create memories for other characters. | No |
-| **Scenes** | Start an immersive scene. | No |
-| **Influence** | Influence a connected chat. | No |
-| **Notes** | Save durable notes for a connected chat. | No |
-| **Reactions** | React to messages with emoji badges. | No |
-| **Selfies** | Request a generated selfie. | Illustrator |
-| **Videos** | Send short video messages. | Illustrator |
-| **Music** | Play songs through the active Music Player. | Music DJ |
-| **Haptics** | Control connected haptic devices. | Haptic Feedback |
-| **Calls** | Ring you for a call. | Calls |
-| **UNO** | Start or accept a game of UNO. | UNO |
-| **Chess** | Accept a chess challenge. | Chess |
-| **Poker** | Sit down for Texas Hold'em. | Poker |
-| **8-Ball Pool** | Rack up a game of pool. | 8-Ball Pool |
-| **Tic-Tac-Toe** | Accept a tic-tac-toe challenge. | Tic-Tac-Toe |
-| **Rock-Paper-Scissors** | Accept a match. | Rock-Paper-Scissors |
+| Family                            | What a character can do                     | Needs an agent                         |
+| --------------------------------- | ------------------------------------------- | -------------------------------------- |
+| **Schedule Updates**              | Change its current status.                  | No                                     |
+| **Cross-Post**                    | Send a message into another chat.           | No                                     |
+| **Memories**                      | Create memories for other characters.       | No                                     |
+| **Scenes**                        | Start an immersive scene.                   | No                                     |
+| **Influence**                     | Influence a connected chat.                 | No                                     |
+| **Notes**                         | Save durable notes for a connected chat.    | No                                     |
+| **Reactions**                     | React to messages with emoji badges.        | No                                     |
+| **Gallery Pictures**              | Send a picture from its own Gallery.        | No                                     |
+| **Selfies**                       | Request a generated selfie.                 | Illustrator                            |
+| **Videos**                        | Send short video messages.                  | Illustrator                            |
+| **Music**                         | Play songs through the active Music Player. | Music DJ                               |
+| **Haptics**                       | Control connected haptic devices.           | Haptic Feedback                        |
+| **Calls**                         | Ring you for a call.                        | Calls                                  |
+| **UNO**                           | Start or accept a game of UNO.              | UNO                                    |
+| **Chess**                         | Accept a chess challenge.                   | Chess                                  |
+| **Poker**                         | Sit down for Texas Hold'em.                 | Poker                                  |
+| **8-Ball Pool**                   | Rack up a game of pool.                     | 8-Ball Pool                            |
+| **Tic-Tac-Toe**                   | Accept a tic-tac-toe challenge.             | Tic-Tac-Toe                            |
+| **Rock-Paper-Scissors**           | Accept a match.                             | Rock-Paper-Scissors                    |
+| Other games, named after the game | Start or accept that game.                  | That game, such as Blackjack or Wordle |
 
-For **Influence** and **Notes**, see [Connected Chats](../chats/connected-chats.md). The last column names the agent to install from **Agent Organizer**.
+For **Influence** and **Notes**, see [Connected Chats](../chats/connected-chats.md). The last column names the agent to install from **Library → Agents**.
+
+**Gallery Pictures** shows each character up to 20 of the newest pictures in its own Gallery, by their descriptions, and the character picks one when it fits. Pictures without a description, and pictures tagged as emojis or stickers, are not offered. To add descriptions, see [Describe pictures](../characters/galleries.md#describe-pictures).
 
 ## Your presence status
 
-Your presence is a colored pill in the sidebar footer. It is the same in every chat. Click it to choose:
+Your presence is a colored pill at the bottom of the chat list. It is the same in every chat. Click it to choose:
 
-| Status | Meaning |
-| --- | --- |
-| **Active** | You are online. |
-| **Idle** | You are away. |
-| **Do Not Disturb** | Stops autonomous messages. |
-| **Invisible** | Hides your status from the models. |
+| Status             | Meaning                            |
+| ------------------ | ---------------------------------- |
+| **Active**         | You are online.                    |
+| **Idle**           | You are away.                      |
+| **Do Not Disturb** | Stops autonomous messages.         |
+| **Invisible**      | Hides your status from the models. |
 
 If you stay **Active** and do nothing for 10 minutes, Marinara sets **Idle** and sets **Active** again when you return. If you pick a status yourself, this automatic change stops until you pick **Active** again. **Idle** does not stop check-ins.
 
-Next to the pill is the status box, which shows "What's up?" when it is empty. Type your current activity there (up to 120 characters) so characters know. Recent entries appear under **Recent status** so you can reuse them.
+Next to the pill is the status box, which shows "Your status" when it is empty. Type your current activity there (up to 120 characters) so characters know. Recent entries appear under **Recent status** so you can reuse them. The **×** beside a recent entry removes it from the list; your current status stays.
 
 ## React and get notified
 
@@ -95,11 +103,11 @@ A Conversation chat does not use the character card's **First Message** or its *
 
 ## Troubleshooting
 
-| Symptom | Fix |
-| --- | --- |
-| Characters message too often | Turn off **Autonomous Messages**, set **Do Not Disturb**, or mark more hours as away in [schedules](schedules.md). |
-| One character answers everything in a group | Set who speaks in [Group Chats](../chats/group-chats.md). |
-| A character forgets earlier chat | Use a model with a larger context window (how much text it reads at once), or add key facts to a lorebook entry. |
-| A selfie does not look like the character | See [Selfies](selfies.md). |
+| Symptom                                     | Fix                                                                                                                |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Characters message too often                | Turn off **Autonomous messages**, set **Do Not Disturb**, or mark more hours as away in [schedules](schedules.md). |
+| One character answers everything in a group | Set who speaks in [Group Chats](../chats/group-chats.md).                                                          |
+| A character forgets earlier chat            | Use a model with a larger context window (how much text it reads at once), or add key facts to a lorebook entry.   |
+| A selfie does not look like the character   | See [Selfies](selfies.md).                                                                                         |
 
 More help: [Troubleshooting Marinara Engine](../TROUBLESHOOTING.md).

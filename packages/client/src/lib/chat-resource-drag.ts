@@ -134,10 +134,6 @@ export function clearActiveChatResourceDrag() {
   }
 }
 
-export function isChatResourceDrag(dataTransfer: DataTransfer) {
-  return dataTransfer.types.includes(CHAT_RESOURCE_DRAG_MIME) || activeChatResourceDrag !== null;
-}
-
 export function isFileDrag(dataTransfer: DataTransfer) {
   return dataTransfer.types.includes("Files") || Array.from(dataTransfer.items).some((item) => item.kind === "file");
 }
@@ -169,6 +165,11 @@ export function requestChatAgentSetup(chatId: string, ids: string[]) {
   const pendingIds = pendingChatAgentSetup?.chatId === chatId ? pendingChatAgentSetup.ids : [];
   pendingChatAgentSetup = { chatId, ids: Array.from(new Set([...pendingIds, ...ids.filter(Boolean)])) };
   window.dispatchEvent(new CustomEvent<{ chatId: string }>(CHAT_RESOURCE_AGENT_SETUP_EVENT, { detail: { chatId } }));
+}
+
+/** A setup asked for from outside the chat (the character editor's "Show in this chat") that is still waiting. */
+export function hasPendingChatAgentSetup(chatId: string) {
+  return pendingChatAgentSetup?.chatId === chatId && pendingChatAgentSetup.ids.length > 0;
 }
 
 export function takePendingChatAgentSetupIds(chatId: string) {

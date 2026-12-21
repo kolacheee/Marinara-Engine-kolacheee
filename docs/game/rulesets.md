@@ -6,15 +6,16 @@ A ruleset tells Game Mode how a tabletop system works: which dice a check rolls,
 
 To install an official ruleset such as 5e (SRD 5.1):
 
-1. Open the **Agents** panel (the Sparkles icon).
-2. Select **Agent Organizer**.
-3. Find the ruleset. Rulesets are marked **Rules**.
-4. Select **Install**.
+1. Open **Library → Agents** and click **All**.
+2. Find the ruleset. Rulesets are marked **Rules**.
+3. Click **Get**.
 
 Then start a new game and pick it (see below). Rulesets come from two places:
 
 - **Official** rulesets are installed as above.
 - **Community** rulesets are imported from a file or an author's GitHub repository. They are filed by origin, such as `local/ember-roads` or `alice/v20`.
+
+Any of these also works in a Roleplay chat. See [Roleplay: Playing by a Ruleset](../roleplay/rulesets.md).
 
 Importing uses the same **Allow custom Agent imports** switch as imported agents. While it is off, imported rulesets are left out of new games, and games that already use one keep working. A game on an imported ruleset always plays on the exact version it was created on. To write your own, see [Writing Game Mode Rulesets](../extending/writing-rulesets.md).
 
@@ -22,9 +23,9 @@ A ruleset's own text, such as skill names, spells and Game Master (GM) text, fol
 
 ## Choose a ruleset for a game
 
-**Rules** appears on the wizard's **World** step only when at least one ruleset is installed, and only for a new game. It is separate from **Combat Preference**: **Rules** sets how checks and sheets work, and **Combat Preference** sets how battles are shown.
+**Rules** appears under **World** on the setup page only when at least one ruleset is installed, and only for a new game. It is separate from **Combat**: **Rules** sets how checks and sheets work, and **Combat** sets how battles are shown.
 
-1. In the setup wizard, open the **World** step.
+1. On the **New Game** setup page, find **World**.
 2. Under **Rules**, keep **Marinara's own rules** (the built-in d20 checks and six-attribute sheet), or pick a ruleset such as **5e (SRD 5.1)**.
 3. Read the summary. It lists what the ruleset covers and one line about battles (see [What happens in battles](#what-happens-in-battles)).
 4. Optional: turn on **layers** (see below).
@@ -40,15 +41,15 @@ The ruleset is set when the game is created. You cannot change it or add one lat
 - change what shops sell and what treasure drops,
 - give the GM extra instructions, including for the world it builds.
 
-Some layers rule each other out, and the wizard disables the one you cannot have. Layers are fixed once the game starts. A sheet that already uses something a layer removes keeps it.
+Some layers rule each other out, and the setup page disables the one you cannot have. Layers are fixed once the game starts. A sheet that already uses something a layer removes keeps it.
 
 A sheet is added under **Stats** in the character or persona editor (see [Ruleset sheets](../characters/colors-and-stats.md#ruleset-sheets)). The game copies each sheet when it generates the world, and nothing you change in the game goes back to the character or persona. A member without a sheet gets a blank one with every value at the ruleset's default. World generation never makes up scores.
 
-A shared setup file remembers its ruleset. If you import one and do not have that ruleset, or have an older version, the wizard says which ruleset it was, and the game uses Marinara's own rules unless you install it and pick it.
+A shared setup file remembers its ruleset. If you import one and do not have that ruleset, or have an older version, the setup page says which ruleset it was, and the game uses Marinara's own rules unless you install it and pick it.
 
 ## What happens in battles
 
-What a ruleset does in a fight depends on how it was written. The wizard's line under the ruleset says which row applies.
+What a ruleset does in a fight depends on how it was written. The line under the ruleset says which row applies.
 
 | The ruleset | Battles |
 | --- | --- |
@@ -177,5 +178,5 @@ A ruleset can also use **Progress clocks**: circles split into segments that the
 - [Game Mode: Fights on a Ruleset](fighting-on-a-ruleset.md)
 - [Game Mode: Dice and Skill Checks](dice-and-skill-checks.md)
 - [Game Mode: Party and NPCs](party-and-npcs.md)
-- [Character Colors and RPG Stats: Ruleset sheets](../characters/colors-and-stats.md#ruleset-sheets)
+- [Character Colors and Roleplay Stats: Ruleset sheets](../characters/colors-and-stats.md#ruleset-sheets)
 - [Writing Game Mode Rulesets](../extending/writing-rulesets.md)

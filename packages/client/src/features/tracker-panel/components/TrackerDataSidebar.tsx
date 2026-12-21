@@ -1,4 +1,15 @@
-import { Component, useCallback, useMemo, useState, type CSSProperties, type ErrorInfo, type ReactNode } from "react";
+import {
+  Component,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ErrorInfo,
+  type ReactNode,
+} from "react";
 import type { PresentCharacter } from "@marinara-engine/shared";
 import {
   normalizeTrackerFieldLocksForState,
@@ -13,9 +24,11 @@ import { createEmptyGameState, useGameStatePatcher } from "../../../hooks/use-ga
 import { getCssBackgroundStyle, getCssColorFallback, isCssGradient } from "../../../lib/css-colors";
 import { useRenderTimer } from "../../../lib/perf-diagnostics";
 import { cn } from "../../../lib/utils";
-import { closeTrackerPanel } from "../../../lib/tracker-panel-surface";
-import { useOverhaulMobile } from "../../../stores/overhaul.store";
+import { closeTrackerPanel, useTrackerPanelWidenStore } from "../../../lib/tracker-panel-surface";
+import { TrackerSlimRail, type TrackerSlimTarget } from "./TrackerSlimRail";
+import { isOverhaulMobile, useOverhaulMobile } from "../../../stores/overhaul.store";
 import { useTrackerGameState } from "../hooks/use-tracker-game-state";
+import { useAddBasicHud } from "../hooks/use-add-basic-hud";
 import { useTrackerFieldLockUpdater } from "../hooks/use-tracker-field-lock-updater";
 import { useTrackerPanelModel } from "../hooks/use-tracker-panel-model";
 import { useStatIcons } from "../hooks/use-stat-icons";
@@ -35,6 +48,10 @@ import {
 } from "../../../hooks/use-capability-packages";
 import { CapabilityElement } from "../../../components/capabilities/CapabilityElement";
 import { RoleplayTrackerCapability, selectRoleplayTrackerPackages } from "../../../components/chat/RoleplayHUD";
+import { roleplaySheetNames } from "../../../components/chat/RoleplayRuleset";
+import { parseChatMetadata } from "../../../lib/chat-display";
+import { useRoleplaySheetStore } from "../../../stores/roleplay-sheet.store";
+import { ScrollText } from "lucide-react";
 
 const TRACKER_PANEL_NEUTRAL_VARS =
   "[--accent:rgb(39_39_42)] [--accent-foreground:rgb(244_244_245)] [--background:rgb(18_18_21)] [--border:rgb(63_63_70)] [--card:rgb(24_24_27)] [--foreground:rgb(244_244_245)] [--input:rgb(63_63_70)] [--muted:rgb(39_39_42)] [--muted-foreground:rgb(161_161_170)] [--popover:rgb(24_24_27)] [--popover-foreground:rgb(244_244_245)] [--primary:rgb(212_212_216)] [--primary-foreground:rgb(18_18_21)] [--ring:rgb(161_161_170)] [--secondary:rgb(39_39_42)] [--tracker-panel-card-background:color-mix(in_srgb,var(--background)_22%,transparent)] [--tracker-panel-section-background:color-mix(in_srgb,var(--card)_6%,transparent)]";
@@ -69,6 +86,23 @@ class TrackerPanelErrorBoundary extends Component<{ children: ReactNode; resetKe
   }
 }
 
+/** Chat settings scrolled to its Agents section, where trackers are turned on (the tracker sheet steps aside on touch). */
+function openTrackerAgentsSetup(chatId: string) {
+  closeTrackerPanel();
+  useUIStore.setState({
+    chatSettingsRequest: {
+      chatId,
+      section: "agents",
+      // Already open (docked on a computer): it still scrolls there.
+      focus: true,
+      mobileNav: isOverhaulMobile() ? { view: "page", page: "roleplay-agents", back: "all" } : undefined,
+    },
+  });
+}
+
+/** Below this width a docked panel shows the slim rail of tiles instead of its cards. */
+const SLIM_RAIL_MAX_WIDTH = 150;
+
 // New layout on phones: the panel is a sheet with one tab per kind of tracker.
 type TrackerSheetTab = "scene" | "people" | "you" | "quests" | "items";
 const TRACKER_SHEET_TABS: { id: TrackerSheetTab; label: string; sections: TrackerPanelSection[] }[] = [
@@ -95,6 +129,14 @@ export function TrackerDataSidebar({
   const { t: localizeUi } = useUiTranslation();
   useRenderTimer("tracker-panel"); // [#3104 diagnostic]
   const activeChatId = useChatStore((s) => s.activeChatId);
+  const basicHud = useAddBasicHud(activeChatId);
+  // A Roleplay chat played by a ruleset gets a button for the first sheet (the persona's) beside the
+  // package launchers, so the sheets are a click away from the trackers rather than only in Chat Settings.
+  const firstSheet = useChatStore((s) => {
+    if (s.activeChat?.id !== activeChatId || s.activeChat?.mode !== "roleplay") return null;
+    const metadata = parseChatMetadata(s.activeChat?.metadata);
+    return metadata.gameRuleset != null ? (roleplaySheetNames(metadata)[0] ?? null) : null;
+  });
   const { patchField, patchPlayerStats, patchPlayerStatsMany, flushPatch } = useGameStatePatcher(
     activeChatId,
     "tracker-data-sidebar",
@@ -128,6 +170,7 @@ export function TrackerDataSidebar({
     expressionSpritesEnabled,
     featuredCharacterCardKeys,
     orderedTrackerSections,
+    resolveCardCharacterStatus,
     resolveSpriteCharacterId,
     spriteExpressions,
   } = useTrackerPanelModel({
@@ -222,6 +265,104 @@ export function TrackerDataSidebar({
     [updateFieldLocks],
   );
   const hasFixedTrackerPanel = orderedTrackerSections.length > 0 || capabilityTrackerPackages.length > 0;
+
+  // Slim rail: a docked panel squeezed under SLIM_RAIL_MAX_WIDTH shows tiles instead of cards. Editing or
+  // opening a tile widens it over the chat (AppShell reads the widen store) until Done, Escape or a click
+  // outside it.
+  const sectionRef = useRef<HTMLElement>(null);
+  const [panelWidth, setPanelWidth] = useState(0);
+  const widened = useTrackerPanelWidenStore((s) => s.widened);
+  const setWidened = useTrackerPanelWidenStore((s) => s.setWidened);
+  const [widenReason, setWidenReason] = useState<"edit" | "peek" | null>(null);
+  const [peekTarget, setPeekTarget] = useState<TrackerSlimTarget | null>(null);
+  const railCapable = !sheetMode && !detached;
+  useLayoutEffect(() => {
+    const node = sectionRef.current;
+    if (!node || !railCapable) return;
+    const win = node.ownerDocument.defaultView ?? window;
+    const observer = new win.ResizeObserver(([entry]) => setPanelWidth(entry?.contentRect.width ?? 0));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [railCapable]);
+  const squeezed = railCapable && panelWidth > 0 && panelWidth < SLIM_RAIL_MAX_WIDTH;
+  const slim = squeezed && !widened;
+  const collapseWidened = useCallback(() => {
+    setWidenReason(null);
+    setPeekTarget(null);
+    setWidened(false);
+  }, [setWidened]);
+  useEffect(
+    () => () => {
+      useTrackerPanelWidenStore.getState().setWidened(false);
+      useTrackerPanelWidenStore.getState().setEditing(false);
+    },
+    [],
+  );
+  useEffect(() => {
+    if (activeChatId) return;
+    collapseWidened();
+  }, [activeChatId, collapseWidened]);
+  const handleEditingChange = useCallback(
+    (editing: boolean) => {
+      if (!detached) useTrackerPanelWidenStore.getState().setEditing(editing);
+      if (editing && (squeezed || widenReason === "peek")) {
+        setWidenReason("edit");
+        setWidened(true);
+      } else if (!editing && widenReason === "edit") {
+        collapseWidened();
+      }
+    },
+    [collapseWidened, detached, setWidened, squeezed, widenReason],
+  );
+  const openSlimTarget = useCallback(
+    (target: TrackerSlimTarget) => {
+      setPeekTarget(target);
+      setWidenReason("peek");
+      setWidened(true);
+    },
+    [setWidened],
+  );
+  // After widening, bring the tracker the tile stood for into view.
+  useEffect(() => {
+    if (!widened || !peekTarget) return;
+    const frame = window.requestAnimationFrame(() => {
+      const root = sectionRef.current;
+      if (!root) return;
+      const selector =
+        peekTarget.kind === "character"
+          ? `[data-tracker-character-index="${peekTarget.index}"]`
+          : peekTarget.kind === "world"
+            ? '[data-tracker-section="world"] > *'
+            : '[data-tracker-section="agent-activity"]';
+      const target = root.querySelector<HTMLElement>(selector);
+      if (!target) return;
+      // Land below the sticky header rather than under it.
+      const headerHeight = root.querySelector<HTMLElement>(".mari-tracker-panel-header")?.offsetHeight ?? 0;
+      target.style.scrollMarginTop = `${headerHeight + 4}px`;
+      target.scrollIntoView({ block: "start" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [peekTarget, widened]);
+  // A tile's widened view closes on a click outside the panel (its Display menu counts as inside) or Escape.
+  useEffect(() => {
+    if (!widened || widenReason !== "peek") return;
+    const doc = sectionRef.current?.ownerDocument ?? document;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (!target || sectionRef.current?.contains(target)) return;
+      if (target.closest?.("#tracker-panel-display-menu, [role='dialog'], [data-radix-popper-content-wrapper]")) return;
+      collapseWidened();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) collapseWidened();
+    };
+    doc.addEventListener("pointerdown", onPointerDown, true);
+    doc.addEventListener("keydown", onKeyDown);
+    return () => {
+      doc.removeEventListener("pointerdown", onPointerDown, true);
+      doc.removeEventListener("keydown", onKeyDown);
+    };
+  }, [collapseWidened, widenReason, widened]);
   const displayedGameState =
     currentGameState ?? (activeChatId && gameStateLoadStatus === "loaded" ? createEmptyGameState(activeChatId) : null);
   const trackerPanelHasCustomBackground =
@@ -252,7 +393,9 @@ export function TrackerDataSidebar({
     <section
       data-component="TrackerDataSidebar"
       data-tracker-size-profile={trackerPanelSizeProfile}
+      ref={sectionRef}
       data-tracker-sheet={sheetMode ? "true" : undefined}
+      data-tracker-slim={slim ? "true" : undefined}
       className={cn(
         "@container relative flex flex-col bg-zinc-950 text-zinc-100 backdrop-blur-sm",
         TRACKER_PANEL_NEUTRAL_VARS,
@@ -288,17 +431,39 @@ export function TrackerDataSidebar({
               ? () => useUIStore.getState().openModal("game-state-editor", { chatId: activeChatId })
               : undefined
           }
+          onEditingChange={handleEditingChange}
           launchers={
-            activeChatId && launcherPackages.length > 0
-              ? launcherPackages.map((item) => (
+            activeChatId && (launcherPackages.length > 0 || firstSheet) ? (
+              <>
+                {firstSheet && (
+                  <Translation>
+                    {(localizeUi) => (
+                      <button
+                        type="button"
+                        aria-label={localizeUi("chat.settings.ruleset.openSheetOf", { name: firstSheet })}
+                        title={localizeUi("chat.settings.ruleset.openSheetOf", { name: firstSheet })}
+                        onClick={() =>
+                          useRoleplaySheetStore
+                            .getState()
+                            .show({ chatId: activeChatId, name: firstSheet, build: false })
+                        }
+                        className={TRACKER_HEADER_PACKAGE_BUTTON_CLASS}
+                      >
+                        <ScrollText size="0.875rem" aria-hidden="true" />
+                      </button>
+                    )}
+                  </Translation>
+                )}
+                {launcherPackages.map((item) => (
                   <RoleplayTrackerCapability
                     key={item.id}
                     packageId={item.id}
                     chatId={activeChatId}
                     buttonClassName={TRACKER_HEADER_PACKAGE_BUTTON_CLASS}
                   />
-                ))
-              : null
+                ))}
+              </>
+            ) : null
           }
         />
 
@@ -328,7 +493,21 @@ export function TrackerDataSidebar({
           </div>
         ) : null}
         <div className={cn("relative z-10", fillHeight && "min-h-0 flex-1 overflow-y-auto")}>
-          {displayedGameState && (orderedTrackerSections.length > 0 || capabilityTrackerPackages.length > 0) ? (
+          {slim && displayedGameState && hasFixedTrackerPanel ? (
+            <TrackerSlimRail
+              gameState={displayedGameState}
+              characters={presentCharacters}
+              characterPictures={characterSpriteLookup.pictureById}
+              resolveSpriteCharacterId={resolveSpriteCharacterId}
+              showWorld={orderedTrackerSections.includes("world")}
+              showPeople={orderedTrackerSections.includes("characters")}
+              showActivity={Boolean(activeChatId)}
+              onOpen={openSlimTarget}
+            />
+          ) : null}
+          {!slim &&
+          displayedGameState &&
+          (orderedTrackerSections.length > 0 || capabilityTrackerPackages.length > 0) ? (
             <TrackerPanelErrorBoundary
               resetKey={`${activeChatId}:${displayedGameState.id || "empty"}:${displayedGameState.createdAt}`}
             >
@@ -348,6 +527,7 @@ export function TrackerDataSidebar({
                 patchField={patchField}
                 patchPlayerStats={patchPlayerStats}
                 patchPlayerStatsMany={patchPlayerStatsMany}
+                resolveCardCharacterStatus={resolveCardCharacterStatus}
                 resolveSpriteCharacterId={resolveSpriteCharacterId}
                 spriteExpressions={spriteExpressions}
                 trackerPanelCollapsedSections={trackerPanelCollapsedSections}
@@ -401,10 +581,35 @@ export function TrackerDataSidebar({
               </span>
             </EmptySection>
           ) : !hasFixedTrackerPanel ? (
-            <EmptySection>{localizeUi("ui.trackerPanel.trackerdatasidebar.noEnabledTrackerPanels")}</EmptySection>
+            // No trackers in this chat: say how to turn them on, and go there (p7-15).
+            <EmptySection className="space-y-1.5 px-3 py-3" data-tracker-empty="no-trackers">
+              <p className="font-medium text-[var(--foreground)]/80">
+                {localizeUi("ui.trackerPanel.trackerdatasidebar.noEnabledTrackerPanels")}
+              </p>
+              <span className="flex flex-wrap items-center justify-center gap-2">
+                {/* One click: the scene and cast trackers, downloaded (after a yes) and on for this chat. */}
+                <button
+                  type="button"
+                  onClick={() => void basicHud.add()}
+                  disabled={basicHud.busy}
+                  data-tracker-basic-hud=""
+                  className="inline-flex min-h-7 items-center rounded-sm bg-[var(--primary)] px-2 pointer-coarse:min-h-11 pointer-coarse:px-3 py-1 font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-60"
+                >
+                  {localizeUi(basicHud.busy ? "ui.trackerPanel.basicHud.adding" : "ui.trackerPanel.basicHud.add")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openTrackerAgentsSetup(activeChatId)}
+                  className="inline-flex min-h-7 items-center rounded-sm bg-[var(--foreground)]/8 px-2 pointer-coarse:min-h-11 pointer-coarse:px-3 py-1 font-medium text-[var(--foreground)]/80 ring-1 ring-[var(--border)]/70 transition-colors hover:bg-[var(--foreground)]/12 hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+                >
+                  {localizeUi("ui.trackerPanel.empty.setUp")}
+                </button>
+              </span>
+              <p className="leading-snug">{localizeUi("ui.trackerPanel.basicHud.help")}</p>
+            </EmptySection>
           ) : null}
 
-          {activeChatId && showSceneExtras ? <TrackerAgentActivitySection chatId={activeChatId} /> : null}
+          {activeChatId && showSceneExtras && !slim ? <TrackerAgentActivitySection chatId={activeChatId} /> : null}
         </div>
       </TrackerLockProvider>
     </section>

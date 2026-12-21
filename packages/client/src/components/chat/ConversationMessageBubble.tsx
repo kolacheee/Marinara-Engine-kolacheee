@@ -1,9 +1,10 @@
 // ──────────────────────────────────────────────
 // Bubble message layout (Messenger-style)
 // ──────────────────────────────────────────────
-import { User } from "lucide-react";
+import { avatarInitial } from "../../lib/avatar-initial";
 import { normalizeTextForMatch, splitGroupedSegmentDisplayLines } from "@marinara-engine/shared";
 import { cn } from "../../lib/utils";
+import { nameColorStyle } from "../../lib/inline-name-colors";
 import { PendingTypingDots } from "./PendingTypingDots";
 import {
   MESSAGE_SELECTION_CHECKBOX_CLASS,
@@ -18,7 +19,6 @@ import {
   ConversationMessageTranslation,
   ConversationMessageName,
   diceRollReplacesMessageContent,
-  nameColorStyle,
   formatTimestamp,
   type MessageRenderContext,
 } from "./ConversationMessageShared";
@@ -35,6 +35,7 @@ export function ConversationMessageBubble({ ctx }: { ctx: MessageRenderContext }
     avatarUrl,
     avatarCropStyle,
     avatarCornerClass,
+    avatarPaint,
     nameColor,
     mentionNames,
     quoteFormat,
@@ -74,6 +75,9 @@ export function ConversationMessageBubble({ ctx }: { ctx: MessageRenderContext }
     bubbleCornerClass,
     shouldHideUserAvatar,
   } = ctx;
+  // A message that is only media (a selfie or video sent without text) shows the media without an empty bubble.
+  const mediaOnly =
+    !isStreaming && !renderedContent.trim() && !extra.diceRollResult && (extra.attachments?.length ?? 0) > 0;
 
   return (
     <>
@@ -114,12 +118,19 @@ export function ConversationMessageBubble({ ctx }: { ctx: MessageRenderContext }
         )}
 
         {/* Avatar column */}
-        <div className={cn("mari-message-avatar w-10 flex-shrink-0", shouldHideUserAvatar && "hidden")}>
+        <div
+          data-mari-part="avatar"
+          onContextMenu={!isGrouped ? ctx.onAvatarContextMenu : undefined}
+          className={cn("mari-message-avatar w-10 flex-shrink-0", shouldHideUserAvatar && "hidden")}
+        >
           {!isGrouped && (
             <>
               {ctx.onOpenAboutMe ? (
                 <button
                   type="button"
+                  // The name beside it opens the same card; one stop per message is enough (QC Nov 22 AX4).
+                  tabIndex={-1}
+                  aria-hidden="true"
                   onClick={(e) => ctx.onOpenAboutMe?.(e.currentTarget.getBoundingClientRect())}
                   aria-label={localizeUi("ui.chat.conversationmessagebubble.viewValue1SAboutMe", {
                     value1: displayName,
@@ -139,8 +150,16 @@ export function ConversationMessageBubble({ ctx }: { ctx: MessageRenderContext }
                       style={avatarCropStyle}
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-sm font-bold text-[var(--muted-foreground)]">
-                      {isUser ? <User size="1.125rem" /> : displayName[0]?.toUpperCase()}
+                    <div
+                      className={cn(
+                        "flex h-full w-full items-center justify-center text-sm font-bold",
+                        avatarPaint ? "text-white" : "text-[var(--muted-foreground)]",
+                      )}
+                      data-mari-part="avatar-placeholder"
+                      data-role={isUser ? "user" : "assistant"}
+                      style={avatarPaint ? { background: avatarPaint } : undefined}
+                    >
+                      {avatarInitial(displayName)}
                     </div>
                   )}
                 </button>
@@ -155,8 +174,16 @@ export function ConversationMessageBubble({ ctx }: { ctx: MessageRenderContext }
                       style={avatarCropStyle}
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-sm font-bold text-[var(--muted-foreground)]">
-                      {isUser ? <User size="1.125rem" /> : displayName[0]?.toUpperCase()}
+                    <div
+                      className={cn(
+                        "flex h-full w-full items-center justify-center text-sm font-bold",
+                        avatarPaint ? "text-white" : "text-[var(--muted-foreground)]",
+                      )}
+                      data-mari-part="avatar-placeholder"
+                      data-role={isUser ? "user" : "assistant"}
+                      style={avatarPaint ? { background: avatarPaint } : undefined}
+                    >
+                      {avatarInitial(displayName)}
                     </div>
                   )}
                 </div>
@@ -170,16 +197,19 @@ export function ConversationMessageBubble({ ctx }: { ctx: MessageRenderContext }
           )}
         </div>
 
-        {/* Body column — header + bubble + attachments (no swipes) */}
+        {/* Body column — header + bubble + attachments (no swipes). Both sides share the grouped reply's cap
+            (ConversationMessageGrouped), set by `.mari-conversation-bubble-cap` in globals.css. */}
         <div
+          data-context-menu-message-target
           className={cn(
-            "mari-message-body min-w-0 flex max-w-[72%] flex-initial flex-col",
+            "mari-message-body mari-conversation-bubble-cap min-w-0 flex flex-initial flex-col",
             isUser ? "items-end" : "items-start",
           )}
         >
           {/* Header — name + timestamp for first in group */}
           {!isGrouped && (!isUser || hiddenFromAIHeader) && (
             <div
+              data-mari-part="header"
               className={cn(
                 "mari-message-meta mb-0.5 flex items-baseline gap-2",
                 isUser ? "justify-end pr-2 text-right" : "pl-2",
@@ -194,12 +224,18 @@ export function ConversationMessageBubble({ ctx }: { ctx: MessageRenderContext }
                 />
               )}
               {!hideTimestamp && !isUser && (
-                <span className="mari-message-timestamp mari-conversation-transcript-chrome-text text-[0.6875rem]">
+                <span
+                  className="mari-message-timestamp mari-conversation-transcript-chrome-text text-[0.6875rem]"
+                  data-mari-part="time"
+                >
                   {formatTimestamp(message.createdAt)}
                 </span>
               )}
+              {ctx.thinkingToggle}
             </div>
           )}
+          {isGrouped ? ctx.thinkingToggle : null}
+          {ctx.thinkingText}
 
           {/* Bubble */}
           {isHiddenCollapsed ? (
@@ -270,8 +306,9 @@ export function ConversationMessageBubble({ ctx }: { ctx: MessageRenderContext }
                 ));
               })}
             </div>
-          ) : (
+          ) : mediaOnly ? null : (
             <div
+              data-mari-part="bubble"
               className={cn(
                 "mari-message-content mari-chat-style-text text-[0.9375rem] leading-relaxed break-words whitespace-pre-wrap",
                 "mari-message-bubble mari-chat-style-conversation texting-bubble relative px-3.5 py-2 shadow-sm",
@@ -295,10 +332,7 @@ export function ConversationMessageBubble({ ctx }: { ctx: MessageRenderContext }
                       galleryIndex={galleryIndex}
                     />
                   )}
-                  <PendingTypingDots
-                    label={localizeUi("ui.chat.conversationmessagebubble.stillTyping")}
-                    dotClassName="bg-[var(--muted-foreground)]/60"
-                  />
+                  <PendingTypingDots dotClassName="bg-[var(--muted-foreground)]/60" />
                 </div>
               ) : diceRollReplacesMessageContent(message.role, extra.diceRollResult) ? (
                 <DiceMessageContent diceRollResult={extra.diceRollResult} createdAt={message.createdAt} />

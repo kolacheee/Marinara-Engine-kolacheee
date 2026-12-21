@@ -1,27 +1,58 @@
 // ──────────────────────────────────────────────
-// Sprite Generation Modal
+// Sprite generator
 // ──────────────────────────────────────────────
 // Generates a character expression sheet via image generation,
 // slices it into individual sprites, and lets the user label/save them.
-import { useState, useRef, useMemo, useCallback, useEffect } from "react";
-import { X, Loader2, Check, ImagePlus, Sparkles, ArrowLeft, Crop, RotateCcw, Film } from "lucide-react";
-import { Modal } from "./Modal";
+// A page of the Sprites tab (and of a 2D avatar's face maker): it replaces the sprite library while open, and its
+// prompt review and model picker open inside it, not in windows over it (owner rule: no modals for editors).
+import { pickFiles } from "../../lib/pick-files";
+import { scrollBehavior } from "../../lib/reduced-motion";
+import { useState, useRef, useMemo, useCallback, useEffect, useId } from "react";
+import { X, Check, ArrowLeft, Crop, RotateCcw, Film, Loader2, AlertTriangle, Pencil } from "lucide-react";
+import { ImageGenerateIcon } from "./image-generate-icon";
+import { SHEET_BUTTON_PRIMARY, SHEET_BUTTON_QUIET, SHEET_BUTTON_SECONDARY } from "./neutral-surface-styles";
 import { NeedsModelChip } from "../connections/NeedsModelChip";
 import { ConnectionSelect } from "../connections/ConnectionSelect";
 import { cn } from "../../lib/utils";
-import { useConnections } from "../../hooks/use-connections";
+import { useConnections, useImageReferencePictureLimit } from "../../hooks/use-connections";
+import { rowUsesMediaSource } from "../../lib/media-source";
+import { characterSheetReferenceStartsOn, spriteImageRequestCount } from "../../lib/sprite-references";
+import { sentImageReferences } from "../../lib/image-references";
+import { useCharacterGalleryImages, usePersonaGalleryImages } from "../../hooks/use-characters";
+import {
+  galleryPictureRole,
+  pictureCaption,
+  GlobalGalleryReferenceGrid,
+  ImageReferenceChooser,
+  ImageReferenceGrid,
+  ImageReferenceRow,
+  imageUrlToDataUrl,
+  readFileAsDataUrl,
+  type ImageReferenceSource,
+  type PickedImageReference,
+} from "./ImageReferencePicker";
 import { useSpriteCapabilities, type SpriteInfo } from "../../hooks/use-characters";
 import { useUIStore } from "../../stores/ui.store";
 import { api } from "../../lib/api-client";
+import { clampPercent, cropSpriteDataUrl, percentToPixels } from "./SpriteFrameEditor";
 import { ImagePromptReviewModal, type ImagePromptOverride, type ImagePromptReviewItem } from "./ImagePromptReviewModal";
 import {
+  imageConnectionMakesTransparentPicture,
   isOpenAIGptImageModel,
   normalizeSpriteExpressionLabel,
+  MAX_IMAGE_REFERENCE_PICTURES,
   supportsOpenAIImageCustomSize,
 } from "@marinara-engine/shared";
 import { useTranslation as useUiTranslation } from "react-i18next";
+import { toast } from "sonner";
+import { Spinner } from "./Spinner";
+import { Checkbox } from "./Checkbox";
+import { VisionDecisionHint } from "./VisionDecisionHint";
+import { useDecisionReadsPictures } from "../../hooks/use-decision-model";
+import { GenerationStylePicker, useGenerationStyle } from "../image-settings/GenerationStylePicker";
+import { Slider } from "./Slider";
 
-// ── Types ──
+// Types
 
 interface SpriteGenerationModalProps {
   open: boolean;
@@ -36,6 +67,10 @@ interface SpriteGenerationModalProps {
   defaultAppearance?: string;
   /** Pre-filled avatar (base64 data URL) for reference */
   defaultAvatarUrl?: string | null;
+  /** The saved character sheet's picture, offered as a reference beside the avatar */
+  characterSheetUrl?: string | null;
+  /** The card's "Use Character Sheet as Reference": the sheet then starts chosen for portrait faces too. */
+  characterSheetIsReference?: boolean;
   /** Callback after sprites are saved, with the label each was saved as and the face it was drawn as */
   onSpritesGenerated?: (saved: Array<{ label: string; drawnAs?: string }>) => void;
   /** Expressions offered instead of the full list, in order; grids larger than the list are hidden. The
@@ -47,7 +82,26 @@ interface SpriteGenerationModalProps {
   /** Faces for a 2D avatar's talking head: every face is drawn with open eyes and a closed mouth, so its
    *  blink and talk pictures can close and open them. */
   talkingHeadFaces?: boolean;
+  /** The offered expressions with no saved sprite yet: Missing faces chooses only these, so saved faces are not
+   *  drawn again. */
+  missingFaces?: readonly string[];
+  /** The line under those buttons with the saved count and the missing faces' names, worded by the caller so the
+   *  names are its translated face labels. */
+  savedFacesStatus?: string;
+  /** The expressions chosen when it opens, instead of the grid's first ones. */
+  initialExpressions?: readonly string[];
+  /** The character's or persona's name, for the reference chooser's own tab. */
+  entityName?: string;
+  /** Whose gallery the reference chooser offers beside the avatar, sheet and saved sprite. */
+  referenceGallery?: { kind: "character" | "persona"; id: string | null };
 }
+
+/** The reference pictures the window offers by itself, by key. */
+const AVATAR_REFERENCE = "avatar";
+const SHEET_REFERENCE = "character-sheet";
+const SAVED_SPRITE_REFERENCE = "saved-sprite";
+/** Larger uploads are refused, as in Create with AI. */
+const MAX_REFERENCE_UPLOAD_BYTES = 20 * 1024 * 1024;
 
 interface SlicedCell {
   expression: string;
@@ -59,6 +113,10 @@ interface SlicedCell {
   sourceSheetDataUrl?: string | null;
   sourceCellIndex?: number;
   sourceGrid?: SpriteGrid;
+  /** The decision model thought the face does not show this expression. */
+  mismatch?: boolean;
+  /** Asked for a see-through picture, the image model drew a solid background; left as drawn until cleaned. */
+  opaque?: boolean;
 }
 
 interface SpriteCleanupResult {
@@ -72,7 +130,7 @@ interface SpriteGrid {
 
 interface GenerateSheetResult {
   sheetBase64: string;
-  cells: Array<{ expression: string; base64: string; mimeType?: string }>;
+  cells: Array<{ expression: string; base64: string; mimeType?: string; mismatch?: boolean; opaque?: boolean }>;
   failedExpressions?: Array<{ expression: string; error: string }>;
 }
 
@@ -100,6 +158,11 @@ type GenerationConnectionOption = {
   model?: string;
   provider?: string;
   defaultForAgents?: boolean | string;
+  baseUrl?: string | null;
+  imageGenerationSource?: string | null;
+  imageService?: string | null;
+  imageTransparency?: "supported" | "unsupported" | null;
+  defaultParameters?: unknown;
 };
 
 interface SliceAdjustments {
@@ -159,7 +222,7 @@ class SpriteGenerationRequestTimeoutError extends Error {
   }
 }
 
-// ── Constants ──
+// Constants
 
 const EXPRESSION_PRESETS = {
   "1 (1×1)": {
@@ -225,6 +288,11 @@ type PresetKey = keyof typeof EXPRESSION_PRESETS;
 function presetExpressions(key: PresetKey, choices?: readonly string[]): string[] {
   const { cols, rows, expressions } = EXPRESSION_PRESETS[key];
   return [...(choices ? choices.slice(0, cols * rows) : expressions)];
+}
+
+/** The expressions chosen when the modal opens: the ones asked for, else the default grid's. */
+function openingExpressions(initial: readonly string[] | undefined, choices?: readonly string[]): string[] {
+  return initial?.length ? [...initial] : presetExpressions(DEFAULT_SPRITE_PRESET, choices);
 }
 
 type SpriteType = "expressions" | "full-body";
@@ -342,13 +410,15 @@ const SLICE_GRID_CONTROLS: Array<{
   min: number;
   max: number;
   step: number;
+  /** Zero is in the middle (min = -max): the track fills from there. */
+  centered?: boolean;
 }> = [
   { key: "marginX", label: "Side margin", min: 0, max: 18, step: 0.1 },
   { key: "marginY", label: "Top/bottom margin", min: 0, max: 18, step: 0.1 },
   { key: "gapX", label: "Column gap", min: 0, max: 24, step: 0.1 },
   { key: "gapY", label: "Row gap", min: 0, max: 24, step: 0.1 },
-  { key: "offsetX", label: "Nudge X", min: -12, max: 12, step: 0.1 },
-  { key: "offsetY", label: "Nudge Y", min: -12, max: 12, step: 0.1 },
+  { key: "offsetX", label: "Nudge X", min: -12, max: 12, step: 0.1, centered: true },
+  { key: "offsetY", label: "Nudge Y", min: -12, max: 12, step: 0.1, centered: true },
 ];
 
 const SLICE_EDGE_CONTROLS: Array<{
@@ -490,60 +560,27 @@ function createGeneratedSpritesFromResult(
       sourceSheetDataUrl,
       sourceCellIndex: sourceSheetDataUrl ? index : undefined,
       sourceGrid: sourceSheetDataUrl ? grid : undefined,
+      ...(cell.mismatch ? { mismatch: true } : {}),
+      ...(cell.opaque ? { opaque: true } : {}),
     })),
   };
-}
-
-function percentToPixels(size: number, value: number): number {
-  return Math.round((size * value) / 100);
-}
-
-function clampPercent(value: number): number {
-  return Math.max(0, Math.min(80, Number.isFinite(value) ? value : 0));
-}
-
-function cropSpriteDataUrl(dataUrl: string, frame: SpriteFrameAdjustments): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => {
-      const width = image.naturalWidth;
-      const height = image.naturalHeight;
-      const cropLeft = percentToPixels(width, frame.left);
-      const cropRight = percentToPixels(width, frame.right);
-      const cropTop = percentToPixels(height, frame.top);
-      const cropBottom = percentToPixels(height, frame.bottom);
-      const outputWidth = width - cropLeft - cropRight;
-      const outputHeight = height - cropTop - cropBottom;
-
-      if (outputWidth <= 0 || outputHeight <= 0) {
-        reject(new Error("Frame settings leave no usable sprite area"));
-        return;
-      }
-
-      const canvas = document.createElement("canvas");
-      canvas.width = outputWidth;
-      canvas.height = outputHeight;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) {
-        reject(new Error("Canvas is unavailable"));
-        return;
-      }
-
-      ctx.drawImage(image, cropLeft, cropTop, outputWidth, outputHeight, 0, 0, outputWidth, outputHeight);
-      resolve(canvas.toDataURL("image/png"));
-    };
-    image.onerror = () => reject(new Error("Sprite image could not be loaded"));
-    image.src = dataUrl;
-  });
 }
 
 function clampBoundaries(boundaries: number[], minSpan: number): number[] {
   const next = [...boundaries];
   for (let i = 1; i < next.length; i++) {
-    next[i] = Math.max(next[i], next[i - 1] + minSpan);
+    const current = next[i];
+    const previous = next[i - 1];
+    if (current !== undefined && previous !== undefined) {
+      next[i] = Math.max(current, previous + minSpan);
+    }
   }
   for (let i = next.length - 2; i >= 0; i--) {
-    next[i] = Math.min(next[i], next[i + 1] - minSpan);
+    const current = next[i];
+    const following = next[i + 1];
+    if (current !== undefined && following !== undefined) {
+      next[i] = Math.min(current, following - minSpan);
+    }
   }
   return next;
 }
@@ -584,7 +621,7 @@ function getMatchedFullBodyGrid(count: number): { cols: number; rows: number } {
   return { cols: 4, rows: 4 };
 }
 
-// ── Component ──
+// Component
 
 export function SpriteGenerationModal({
   open,
@@ -594,11 +631,20 @@ export function SpriteGenerationModal({
   existingExpressionSprites = [],
   defaultAppearance,
   defaultAvatarUrl,
+  characterSheetUrl,
+  characterSheetIsReference = false,
   onSpritesGenerated,
   expressionChoices,
   expressionGroups,
   talkingHeadFaces = false,
+  missingFaces,
+  savedFacesStatus,
+  initialExpressions,
+  entityName = "",
+  referenceGallery,
 }: SpriteGenerationModalProps) {
+  // Unique per generator: several can be open at once, kept by SpriteGeneratorHost.
+  const titleId = useId();
   const { t: localizeUi } = useUiTranslation();
   // Step: 0 = configure, 1 = generating, 2 = preview & label
   const [step, setStep] = useState<0 | 1 | 2>(0);
@@ -609,14 +655,25 @@ export function SpriteGenerationModal({
 
   // Config state
   const [appearance, setAppearance] = useState(defaultAppearance ?? "");
-  const [referenceImages, setReferenceImages] = useState<string[]>([]);
-  const [useCurrentAvatarReference, setUseCurrentAvatarReference] = useState(false);
+  // The References row, as in Create with AI: numbered pictures in send order, each with its job.
+  const [references, setReferences] = useState<PickedImageReference[]>([]);
+  /** Until the row is changed by hand, it follows the starting pictures (sprite type, a sheet that loads later). */
+  const referencesTouchedRef = useRef(false);
+  const uploadCountRef = useRef(0);
+  const [chooserOpen, setChooserOpen] = useState(false);
+  const [chooserTab, setChooserTab] = useState("own");
+  const [chooserSelection, setChooserSelection] = useState<ImageReferenceSource[]>([]);
+  /** The sheet read into a data URL, since the server reads only avatar and sprite links itself. */
+  const [characterSheetData, setCharacterSheetData] = useState<{ url: string; dataUrl: string } | null>(null);
   const [preset, setPreset] = useState<PresetKey>(DEFAULT_SPRITE_PRESET);
   const [selectedExpressions, setSelectedExpressions] = useState<string[]>(() =>
-    presetExpressions(DEFAULT_SPRITE_PRESET, expressionChoices),
+    openingExpressions(initialExpressions, expressionChoices),
   );
   const [matchExistingExpressions, setMatchExistingExpressions] = useState(false);
   const [nativeTransparentPng, setNativeTransparentPng] = useState(true);
+  // Off unless asked: each face costs the decision model a moment.
+  const [checkExpressions, setCheckExpressions] = useState(false);
+  const decisionReadsPictures = useDecisionReadsPictures();
   const [noBackground, setNoBackground] = useState(true);
   const [cleanupStrength, setCleanupStrength] = useState(35);
   const [connectionId, setConnectionId] = useState<string | null>(null);
@@ -641,10 +698,11 @@ export function SpriteGenerationModal({
   const [error, setError] = useState<string | null>(null);
   const [promptReviewItems, setPromptReviewItems] = useState<ImagePromptReviewItem[]>([]);
   const [promptReviewSubmitting, setPromptReviewSubmitting] = useState(false);
+  /** The failed picture's prompt is loading or open for an edit before its retry. */
+  const [failedBatchReview, setFailedBatchReview] = useState<"loading" | "open" | null>(null);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const promptReviewResolveRef = useRef<((overrides: ImagePromptOverride[] | null) => void) | null>(null);
-  /** The prompts reviewed for a run of faces, which a Retry sends again. */
+  /** The prompts reviewed for a run of faces, and a failed picture's edited ones, which a Retry sends again. */
   const facePromptOverridesRef = useRef<ImagePromptOverride[] | undefined>(undefined);
   const generationControllerRef = useRef<AbortController | null>(null);
   const generationRunIdRef = useRef(0);
@@ -653,7 +711,6 @@ export function SpriteGenerationModal({
   const previousEntityIdRef = useRef(entityId);
   const reviewImagePromptsBeforeSend = useUIStore((s) => s.reviewImagePromptsBeforeSend);
 
-  // Connections
   const { data: connectionsList } = useConnections();
   const { data: spriteCapabilities } = useSpriteCapabilities();
   const imageConnections = useMemo(() => {
@@ -748,6 +805,7 @@ export function SpriteGenerationModal({
       selectedExpressions,
     ],
   );
+  const assignmentListId = useId();
   const assignmentOptions = useMemo(() => {
     const fallbackOptions =
       spriteType === "full-body" && !fullBodyExpressionMode
@@ -769,16 +827,50 @@ export function SpriteGenerationModal({
       ? Math.min(4, Math.max(generationGrid.cols, Math.ceil(Math.sqrt(cells.length))))
       : generationGrid.cols;
   const canAdjustSlices = !animatedExpressionMode && cells.some((cell) => !!cell.sourceSheetDataUrl);
+  // Pictures still showing the solid background a see-through Model sent back (not cleaned yet).
+  const opaqueCellCount = cells.filter((cell) => cell.opaque && cell.dataUrl === cell.rawDataUrl).length;
   const activeFrameCell = activeFrameIndex === null ? null : (cells[activeFrameIndex] ?? null);
-  const hasCurrentAvatarReference = !!defaultAvatarUrl;
-  const maxUploadedReferenceImages = useCurrentAvatarReference && hasCurrentAvatarReference ? 3 : 4;
-  const effectiveReferenceImages = useMemo(
+  // The saved face the character rests on (neutral when there is one), drawn from as a reference.
+  const savedSpriteReferenceUrl = useMemo(
     () =>
-      [useCurrentAvatarReference && defaultAvatarUrl ? defaultAvatarUrl : null, ...referenceImages]
-        .filter((img): img is string => !!img)
-        .slice(0, 4),
-    [defaultAvatarUrl, referenceImages, useCurrentAvatarReference],
+      (
+        existingPortraitSprites.find((sprite) => sprite.expression === "neutral") ??
+        existingPortraitSprites.find((sprite) => ["idle", "default", "calm", "normal"].includes(sprite.expression)) ??
+        existingPortraitSprites[0]
+      )?.url ?? null,
+    [existingPortraitSprites],
   );
+  const characterSheetReferenceOn =
+    !!characterSheetUrl && references.some((reference) => reference.key === SHEET_REFERENCE);
+  const characterSheetDataUrl =
+    characterSheetData && characterSheetData.url === characterSheetUrl ? characterSheetData.dataUrl : null;
+  const characterSheetLoading = characterSheetReferenceOn && !characterSheetDataUrl;
+  // Read the character sheet once it is chosen, so the image model receives the picture itself.
+  useEffect(() => {
+    if (!characterSheetReferenceOn || !characterSheetUrl || characterSheetDataUrl) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const response = await fetch(characterSheetUrl, { credentials: "same-origin" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const blob = await response.blob();
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = () => reject(reader.error ?? new Error("read failed"));
+          reader.readAsDataURL(blob);
+        });
+        if (!cancelled) setCharacterSheetData({ url: characterSheetUrl, dataUrl });
+      } catch {
+        if (cancelled) return;
+        setReferences((current) => current.filter((reference) => reference.key !== SHEET_REFERENCE));
+        toast.error(localizeUi("ui.ui.spritegenerationmodal.characterSheetReferenceFailed"));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [characterSheetDataUrl, characterSheetReferenceOn, characterSheetUrl, localizeUi]);
 
   // Auto-select first image connection
   const defaultImageConnectionId = imageConnections.find(isDefaultGenerationConnection)?.id ?? null;
@@ -795,15 +887,220 @@ export function SpriteGenerationModal({
     [animatedExpressionMode, effectiveConnectionId, imageConnections],
   );
   const selectedImageModel = selectedImageConnection?.model?.trim().toLowerCase() ?? "";
-  const selectedModelIsGptImage2 = /^gpt-image-2(?:$|-)/.test(selectedImageModel);
-  // Older GPT Image models draw every face as its own image, so each request asks for one face: it stays within
-  // the request timeout and past the server's eight-face limit.
+  const generationStyle = useGenerationStyle(open, selectedImageConnection?.defaultParameters);
+  // The same limit Create with AI uses: what the chosen connection takes (all of them while it is unknown).
+  const referenceLimit = useImageReferencePictureLimit(open && !animatedExpressionMode ? effectiveConnectionId : null);
+  // Video models take up to 4 (and use the first); pictures past the limit stay in the row, marked "Not sent".
+  const referenceRowLimit = animatedExpressionMode ? 4 : referenceLimit;
+  const referenceModelName = activeGenerationConnections.find(
+    (connection) => connection.id === effectiveConnectionId,
+  )?.name;
+  /** The pictures sent, in order, with their jobs: the sheet goes as the picture read above. */
+  const sentReferences = useMemo(
+    () =>
+      sentImageReferences(references, referenceRowLimit)
+        .map((reference) => ({
+          url: reference.key === SHEET_REFERENCE ? characterSheetDataUrl : reference.url,
+          role: reference.role,
+        }))
+        .filter((reference): reference is { url: string; role: PickedImageReference["role"] } => !!reference.url),
+    [characterSheetDataUrl, referenceRowLimit, references],
+  );
+  const effectiveReferenceImages = useMemo(() => sentReferences.map((reference) => reference.url), [sentReferences]);
+  const effectiveReferenceRoles = useMemo(() => sentReferences.map((reference) => reference.role), [sentReferences]);
+
+  /** The avatar and the character sheet start as the likeness, a saved sprite as the style to match. */
+  const startingReferences = useCallback(
+    (forType: SpriteType): PickedImageReference[] => {
+      const starting: PickedImageReference[] = [];
+      if (defaultAvatarUrl) {
+        starting.push({
+          key: AVATAR_REFERENCE,
+          url: defaultAvatarUrl,
+          label: localizeUi("ui.ui.imagereferencepicker.avatar"),
+          role: "likeness",
+        });
+      }
+      if (
+        characterSheetUrl &&
+        characterSheetReferenceStartsOn(forType, characterSheetUrl, defaultAvatarUrl, characterSheetIsReference)
+      ) {
+        starting.push({
+          key: SHEET_REFERENCE,
+          url: characterSheetUrl,
+          label: localizeUi("ui.ui.imagereferencepicker.fullBody"),
+          role: "likeness",
+        });
+      }
+      // A saved sprite keeps new art looking like the art the character already has.
+      if (savedSpriteReferenceUrl) {
+        starting.push({
+          key: SAVED_SPRITE_REFERENCE,
+          url: savedSpriteReferenceUrl,
+          label: localizeUi("ui.spriteGeneration.savedSpriteReference.short"),
+          role: "style",
+        });
+      }
+      return starting;
+    },
+    [characterSheetIsReference, characterSheetUrl, defaultAvatarUrl, localizeUi, savedSpriteReferenceUrl],
+  );
+  const changeReferences = useCallback((next: PickedImageReference[]) => {
+    referencesTouchedRef.current = true;
+    setReferences(next);
+  }, []);
+  const addReferences = useCallback(
+    (items: PickedImageReference[]) => {
+      if (items.length === 0) return;
+      setReferences((current) => {
+        const fresh = items.filter((item) => !current.some((reference) => reference.key === item.key));
+        const room = Math.max(0, MAX_IMAGE_REFERENCE_PICTURES - current.length);
+        if (fresh.length > room) toast.warning(localizeUi("ui.ui.imagereferencepicker.tooMany", { count: room }));
+        return [...current, ...fresh.slice(0, room)];
+      });
+      referencesTouchedRef.current = true;
+    },
+    [localizeUi],
+  );
+  const addReferenceFiles = useCallback(
+    async (files: File[]) => {
+      const picked: PickedImageReference[] = [];
+      for (const file of files) {
+        if (!file.type.startsWith("image/")) {
+          toast.error(localizeUi("ui.ui.imagereferencepicker.notAnImage", { name: file.name }));
+          continue;
+        }
+        if (file.size > MAX_REFERENCE_UPLOAD_BYTES) {
+          toast.error(localizeUi("ui.ui.imagereferencepicker.tooLarge", { name: file.name }));
+          continue;
+        }
+        try {
+          uploadCountRef.current += 1;
+          picked.push({
+            key: `upload:${uploadCountRef.current}`,
+            url: await readFileAsDataUrl(file),
+            label: file.name,
+            role: "other",
+          });
+        } catch {
+          toast.error(localizeUi("ui.ui.imagereferencepicker.readFailed", { name: file.name }));
+        }
+      }
+      addReferences(picked);
+    },
+    [addReferences, localizeUi],
+  );
+  // The chooser: this character's own pictures and gallery, the Engine's gallery, and the device.
+  const characterGallery = useCharacterGalleryImages(
+    chooserOpen && referenceGallery?.kind === "character" ? referenceGallery.id : null,
+  );
+  const personaGallery = usePersonaGalleryImages(
+    chooserOpen && referenceGallery?.kind === "persona" ? referenceGallery.id : null,
+  );
+  const ownGallery = referenceGallery?.kind === "persona" ? personaGallery : characterGallery;
+  const ownReferenceSources = useMemo<ImageReferenceSource[]>(() => {
+    const sources: ImageReferenceSource[] = startingReferences("full-body");
+    if (characterSheetUrl && !sources.some((source) => source.key === SHEET_REFERENCE)) {
+      sources.splice(defaultAvatarUrl ? 1 : 0, 0, {
+        key: SHEET_REFERENCE,
+        url: characterSheetUrl,
+        label: localizeUi("ui.ui.imagereferencepicker.fullBody"),
+        role: "likeness",
+      });
+    }
+    for (const image of ownGallery.data ?? []) {
+      sources.push({
+        key: `gallery:${image.id}`,
+        url: image.url,
+        label:
+          image.customName ||
+          pictureCaption(image.description || image.prompt) ||
+          localizeUi("ui.ui.imagereferencepicker.galleryPicture"),
+        role: galleryPictureRole(image.customKind),
+      });
+    }
+    return sources;
+  }, [characterSheetUrl, defaultAvatarUrl, localizeUi, ownGallery.data, startingReferences]);
+  const addedReferenceKeys = useMemo(() => new Set(references.map((reference) => reference.key)), [references]);
+  const chooserRoom = Math.max(0, MAX_IMAGE_REFERENCE_PICTURES - references.length);
+  const toggleChooserSource = useCallback(
+    (source: ImageReferenceSource) =>
+      setChooserSelection((current) =>
+        current.some((item) => item.key === source.key)
+          ? current.filter((item) => item.key !== source.key)
+          : current.length >= chooserRoom
+            ? current
+            : [...current, source],
+      ),
+    [chooserRoom],
+  );
+  const openChooser = () => {
+    setChooserSelection([]);
+    setChooserTab("own");
+    setChooserOpen(true);
+  };
+  const closeChooser = () => {
+    setChooserOpen(false);
+    setChooserSelection([]);
+  };
+  const [chooserAdding, setChooserAdding] = useState(false);
+  /** Gallery pictures are read into the request's own pictures (the server reads only avatar and sprite links). */
+  const confirmChooser = async () => {
+    setChooserAdding(true);
+    try {
+      const picked = await Promise.all(
+        chooserSelection.map(async (source) =>
+          source.key.startsWith("gallery:") || source.key.startsWith("global:")
+            ? {
+                ...source,
+                url: await imageUrlToDataUrl(
+                  source.url,
+                  localizeUi("ui.ui.avatargenerationmodal.referenceImageReadFailed"),
+                ).catch(() => null),
+              }
+            : source,
+        ),
+      );
+      const readable = picked.filter((source): source is PickedImageReference => !!source.url);
+      if (readable.length < picked.length)
+        toast.error(localizeUi("ui.ui.avatargenerationmodal.referenceImageReadFailed"));
+      addReferences(readable);
+      closeChooser();
+    } finally {
+      setChooserAdding(false);
+    }
+  };
+
+  // Whether the chosen Model draws see-through pictures (its Transparent backgrounds setting, or a known model).
+  const selectedConnectionDrawsTransparency = selectedImageConnection
+    ? imageConnectionMakesTransparentPicture({
+        source: selectedImageConnection.imageGenerationSource || selectedImageConnection.model || "",
+        baseUrl: selectedImageConnection.baseUrl || "https://image.pollinations.ai",
+        serviceHint:
+          selectedImageConnection.imageService ||
+          selectedImageConnection.imageGenerationSource ||
+          selectedImageConnection.model ||
+          "",
+        model: selectedImageConnection.model || "",
+        imageTransparency: selectedImageConnection.imageTransparency,
+      })
+    : false;
+  // Older GPT Image models and NovelAI (a tag model can't be held to a grid) draw every face as its own image, so
+  // each request asks for one face: it stays within the request timeout and past the server's eight-face limit.
   const oneFacePerRequest =
-    isOpenAIGptImageModel(selectedImageModel) && !supportsOpenAIImageCustomSize(selectedImageModel);
+    (isOpenAIGptImageModel(selectedImageModel) && !supportsOpenAIImageCustomSize(selectedImageModel)) ||
+    (!!selectedImageConnection && rowUsesMediaSource(selectedImageConnection, "novelai"));
   const faceBatches = useMemo(
     () => (faceBatchMode ? chunkItems(cappedSelectedExpressions, oneFacePerRequest ? 1 : generationCapacity) : []),
     [cappedSelectedExpressions, faceBatchMode, generationCapacity, oneFacePerRequest],
   );
+  /** How many requests one run sends to the image service, said before it starts (each can cost credits). */
+  const imageRequestCount = spriteImageRequestCount({
+    portraitStill: spriteType === "expressions" && !animatedExpressionMode,
+    faceBatchCount: faceBatchMode ? faceBatches.length : null,
+    facesDrawnEach: oneFacePerRequest,
+    faceCount: cappedSelectedExpressions.length,
+  });
   const mainFaces = useMemo(() => expressionGroups?.map((group) => group[0] ?? "").filter(Boolean), [expressionGroups]);
 
   const openPromptReview = useCallback((items: ImagePromptReviewItem[]) => {
@@ -827,6 +1124,7 @@ export function SpriteGenerationModal({
     generationControllerRef.current?.abort();
     generationControllerRef.current = null;
     closePromptReview(null);
+    setFailedBatchReview(null);
   }, [closePromptReview]);
 
   useEffect(() => {
@@ -877,15 +1175,17 @@ export function SpriteGenerationModal({
     setSelectedExpressions(
       initialSpriteType === "full-body"
         ? [...FULL_BODY_POSE_PRESETS[DEFAULT_SPRITE_PRESET]]
-        : presetExpressions(DEFAULT_SPRITE_PRESET, expressionChoices),
+        : openingExpressions(initialExpressions, expressionChoices),
     );
     setMatchExistingExpressions(false);
     setAnimatedPortraits(false);
     setNativeTransparentPng(true);
     setNoBackground(true);
     setAppearance(defaultAppearance ?? "");
-    setReferenceImages([]);
-    setUseCurrentAvatarReference(!!defaultAvatarUrl);
+    referencesTouchedRef.current = false;
+    setReferences(startingReferences(initialSpriteType));
+    setChooserOpen(false);
+    setChooserSelection([]);
     setStep(0);
     setGeneratedSheet(null);
     setGeneratedSheets([]);
@@ -905,10 +1205,12 @@ export function SpriteGenerationModal({
     setError(null);
   }, [
     abortActiveGeneration,
+    characterSheetUrl,
     defaultAppearance,
     defaultAvatarUrl,
     entityId,
     expressionChoices,
+    initialExpressions,
     initialSpriteType,
     open,
   ]);
@@ -919,8 +1221,10 @@ export function SpriteGenerationModal({
     previousEntityIdRef.current = entityId;
     abortActiveGeneration();
     setAppearance(defaultAppearance ?? "");
-    setReferenceImages([]);
-    setUseCurrentAvatarReference(!!defaultAvatarUrl);
+    referencesTouchedRef.current = false;
+    setReferences(startingReferences(spriteType));
+    setChooserOpen(false);
+    setChooserSelection([]);
     setStep(0);
     setGeneratedSheet(null);
     setGeneratedSheets([]);
@@ -936,7 +1240,17 @@ export function SpriteGenerationModal({
     setNativeTransparentPng(true);
     setNoBackground(true);
     setError(null);
-  }, [abortActiveGeneration, defaultAppearance, defaultAvatarUrl, entityId]);
+    // Only the target changing resets this; the sprite type it starts from is read, not watched.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [abortActiveGeneration, characterSheetUrl, defaultAppearance, defaultAvatarUrl, entityId]);
+
+  // Until the row is changed by hand it follows the starting pictures: a sheet that loads after the window opened
+  // (or one newly saved) starts chosen for full-body sprites, switching between portrait and full-body sprites picks
+  // that type's pictures, and a saved sprite that loads late joins as the style.
+  useEffect(() => {
+    if (referencesTouchedRef.current) return;
+    setReferences(startingReferences(spriteType));
+  }, [spriteType, startingReferences]);
 
   useEffect(() => {
     if (activeFrameIndex !== null && activeFrameIndex >= cells.length) {
@@ -975,26 +1289,19 @@ export function SpriteGenerationModal({
     };
   }, [activeFrameCell, frameAdjustments]);
 
-  // ── Handlers ──
+  // Handlers
 
   const handleReferenceUpload = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () =>
-        setReferenceImages((prev) =>
-          prev.length < maxUploadedReferenceImages ? [...prev, reader.result as string] : prev,
-        );
-      reader.readAsDataURL(file);
-      e.target.value = "";
+    (picked: FileList) => {
+      const files = Array.from(picked);
+      if (files.length === 0) return;
+      void addReferenceFiles(files);
+      closeChooser();
     },
-    [maxUploadedReferenceImages],
+    // closeChooser only sets state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [addReferenceFiles],
   );
-
-  const removeReferenceImage = useCallback((idx: number) => {
-    setReferenceImages((prev) => prev.filter((_, i) => i !== idx));
-  }, []);
 
   const handlePresetChange = useCallback(
     (key: PresetKey) => {
@@ -1034,6 +1341,7 @@ export function SpriteGenerationModal({
       connectionId: effectiveConnectionId,
       appearance,
       referenceImages: effectiveReferenceImages.length > 0 ? effectiveReferenceImages : undefined,
+      referenceRoles: effectiveReferenceImages.length > 0 ? effectiveReferenceRoles : undefined,
       expressions,
       cols: grid.cols,
       rows: grid.rows,
@@ -1049,17 +1357,23 @@ export function SpriteGenerationModal({
             .map((sprite) => ({ expression: sprite.expression, image: sprite.url }))
         : undefined,
       ...(talkingHeadFaces ? { talkingHeadFaces: true } : {}),
+      ...(checkExpressions && decisionReadsPictures && spriteType === "expressions" ? { checkExpressions: true } : {}),
+      styleProfileId: generationStyle.style.sentId,
     }),
     [
+      generationStyle.style.sentId,
       appearance,
       effectiveConnectionId,
       effectiveReferenceImages,
+      effectiveReferenceRoles,
       nativeTransparentPng,
       noBackground,
       cleanupStrength,
       existingPortraitSprites,
       spriteType,
       talkingHeadFaces,
+      checkExpressions,
+      decisionReadsPictures,
     ],
   );
 
@@ -1637,6 +1951,89 @@ export function SpriteGenerationModal({
     runSpriteBatches,
     spriteGenerationUnavailable,
   ]);
+  // The review's retry runs with the faces as they are when the edit is confirmed, not as they were when it opened:
+  // a cleanup or a label change made meanwhile stays.
+  const retryFailedBatchRef = useRef(handleRetryFailedBatch);
+  useEffect(() => {
+    retryFailedBatchRef.current = handleRetryFailedBatch;
+  });
+
+  /** Shows the failed picture's prompt as its retry sends it (the run's reviewed prompt when it has one) and
+   *  retries with the edit. Only this picture's prompt changes: the faces made so far stay, and the later pictures
+   *  keep their own prompts. */
+  const handleReviewFailedBatch = useCallback(async () => {
+    if (!failedBatch || !faceBatchMode || spriteGenerationUnavailable || !effectiveConnectionId) return;
+    const batch = failedBatch.batches[failedBatch.batchIndex] ?? [];
+    // Held like a run's, so a reset or close cancels the preview and clears the review.
+    const controller = new AbortController();
+    generationControllerRef.current = controller;
+    const runId = generationRunIdRef.current;
+    const saved = facePromptOverridesRef.current ?? [];
+    setFailedBatchReview("loading");
+    try {
+      const preview = await api.post<GenerateSheetPreviewResult>(
+        "/sprites/generate-sheet/preview",
+        sheetRequestBody(batch, generationGrid, false),
+        { signal: controller.signal },
+      );
+      if (generationRunIdRef.current !== runId) return;
+      const faces = batch.map((expression) => expression.replace(/_/g, " ")).join(", ");
+      const title = `${localizeUi("ui.spriteGeneration.batch.pictureLabel", { number: failedBatch.batchIndex + 1 })}: ${faces}`;
+      const items = preview.items.map((item) => {
+        const override = saved.find((entry) => entry.id === item.id);
+        return {
+          ...item,
+          title,
+          details: [
+            item.width && item.height ? `${item.width}x${item.height}` : "",
+            selectedImageConnection?.name,
+            selectedImageConnection?.model,
+          ]
+            .filter(Boolean)
+            .join(" | "),
+          ...(override
+            ? { prompt: override.prompt, negativePrompt: override.negativePrompt ?? item.negativePrompt }
+            : {}),
+        };
+      });
+      setFailedBatchReview("open");
+      const reviewed = await openPromptReview(items);
+      if (!reviewed || generationRunIdRef.current !== runId) return;
+      // A prompt left as shown keeps what the picture had; an edited one replaces only this picture's.
+      const edited = reviewed.filter((entry) => {
+        const item = items.find((candidate) => candidate.id === entry.id);
+        return (
+          entry.prompt !== item?.prompt.trim() || (entry.negativePrompt ?? "") !== (item?.negativePrompt ?? "").trim()
+        );
+      });
+      if (edited.length > 0) {
+        facePromptOverridesRef.current = [
+          ...saved.filter((entry) => !edited.some((change) => change.id === entry.id)),
+          ...edited,
+        ];
+      }
+    } catch (err) {
+      if (generationRunIdRef.current === runId) setError(getGenerationErrorMessage(err));
+      return;
+    } finally {
+      // A stale preview leaves the state to the review or run that replaced it.
+      if (generationRunIdRef.current === runId && generationControllerRef.current === controller) {
+        generationControllerRef.current = null;
+        setFailedBatchReview(null);
+      }
+    }
+    await retryFailedBatchRef.current();
+  }, [
+    effectiveConnectionId,
+    faceBatchMode,
+    failedBatch,
+    generationGrid,
+    localizeUi,
+    openPromptReview,
+    selectedImageConnection,
+    sheetRequestBody,
+    spriteGenerationUnavailable,
+  ]);
 
   const handleCancelGeneration = useCallback(() => {
     abortActiveGeneration();
@@ -1910,7 +2307,7 @@ export function SpriteGenerationModal({
   }, []);
 
   const handleCellRename = useCallback((idx: number, name: string) => {
-    setCells((prev) => prev.map((c, i) => (i === idx ? { ...c, expression: name } : c)));
+    setCells((prev) => prev.map((c, i) => (i === idx ? { ...c, expression: name, mismatch: false } : c)));
   }, []);
 
   const handleCellRenameBlur = useCallback((idx: number) => {
@@ -2018,6 +2415,8 @@ export function SpriteGenerationModal({
   }, [cells, entityId, handleCloseCellFrame, onSpritesGenerated, onClose, spriteType]);
 
   const handleReset = useCallback(() => {
+    // A failed picture's review still loading is dropped with the run it belongs to.
+    abortActiveGeneration();
     setStep(0);
     setGeneratedSheet(null);
     setGeneratedSheets([]);
@@ -2031,32 +2430,213 @@ export function SpriteGenerationModal({
     setSliceAdjustments(DEFAULT_SLICE_ADJUSTMENTS);
     setSliceApplying(false);
     setError(null);
-  }, [handleCloseCellFrame]);
+  }, [abortActiveGeneration, handleCloseCellFrame]);
 
   const handleClose = useCallback(() => {
-    abortActiveGeneration();
     setSaving(false);
     setPromptReviewSubmitting(false);
+    // handleReset aborts the active run.
     handleReset();
     onClose();
-  }, [abortActiveGeneration, handleReset, onClose]);
+  }, [handleReset, onClose]);
 
   const selectedCount = cells.filter((c) => c.selected).length;
+  const reviewingPrompts = promptReviewItems.length > 0;
 
-  // ── Render ──
+  // The page opens where its button was, often far down the Images tab: bring its top into view.
+  const pageRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (open) pageRef.current?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
+  }, [open]);
+
+  // Render
+
+  if (!open) return null;
+
+  const footer =
+    step === 0 && !chooserOpen ? (
+      <>
+        <button
+          onClick={handleGenerate}
+          disabled={
+            generationUnavailable ||
+            !effectiveConnectionId ||
+            cappedSelectedExpressions.length === 0 ||
+            !appearance.trim() ||
+            characterSheetLoading
+          }
+          title={generationUnavailable ? generationUnavailableReason : undefined}
+          className={SHEET_BUTTON_PRIMARY}
+        >
+          <ImageGenerateIcon size={14} />
+          {animatedExpressionMode
+            ? singleImageMode
+              ? localizeUi("ui.ui.spritegenerationmodal.generateAnimatedPortrait")
+              : localizeUi("ui.ui.spritegenerationmodal.generateAnimatedPortraits_9591e33")
+            : fullBodyExpressionMode
+              ? localizeUi("ui.ui.spritegenerationmodal.generateMatchedBatches")
+              : spriteType === "full-body"
+                ? singleImageMode
+                  ? localizeUi("ui.ui.spritegenerationmodal.generatePose")
+                  : localizeUi("ui.ui.spritegenerationmodal.generatePoseSheet")
+                : faceBatches.length > 1
+                  ? localizeUi("ui.ui.spritegenerationmodal.generateSprites")
+                  : singleImageMode
+                    ? localizeUi("ui.characters.spritestab.generateSprite")
+                    : localizeUi("ui.ui.spritegenerationmodal.generateSpriteCount", {
+                        count: cappedSelectedExpressions.length,
+                      })}
+        </button>
+        <button onClick={handleClose} className={SHEET_BUTTON_QUIET}>
+          {localizeUi("chat.delete.dialog.cancel")}
+        </button>
+      </>
+    ) : step === 2 && neutralFullBodyCandidate ? (
+      <>
+        <button type="button" onClick={handleAcceptNeutralFullBody} className={SHEET_BUTTON_PRIMARY}>
+          <Check size={14} />
+          {localizeUi("ui.spriteGeneration.neutral.useAndContinue")}
+        </button>
+        <button type="button" onClick={handleGenerate} className={SHEET_BUTTON_SECONDARY}>
+          <RotateCcw size={13} />
+          {localizeUi("ui.spriteGeneration.neutral.regenerate")}
+        </button>
+      </>
+    ) : step === 2 ? (
+      <>
+        <button onClick={handleSave} disabled={saving || selectedCount === 0} className={SHEET_BUTTON_PRIMARY}>
+          {saving ? (
+            <>
+              <Spinner size="sm" />
+              {localizeUi("chat.settings.inlineEditor.saving")}
+            </>
+          ) : (
+            <>
+              <Check size={14} />
+              {localizeUi("ui.noodle.noodlehome.save")} {selectedCount}{" "}
+              {animatedExpressionMode
+                ? localizeUi("ui.ui.spritegenerationmodal.gifSprite")
+                : localizeUi("ui.ui.spritegenerationmodal.sprite")}
+              {selectedCount === 1 ? "" : localizeUi("ui.noodle.stageprofileview.s")}
+            </>
+          )}
+        </button>
+        <button onClick={handleReset} className={SHEET_BUTTON_SECONDARY}>
+          <RotateCcw size={13} />
+          {localizeUi("ui.agents.secretplotpanel.regenerate")}
+        </button>
+      </>
+    ) : undefined;
 
   return (
-    <>
-      <Modal
-        open={open}
-        onClose={handleClose}
-        title={localizeUi("ui.ui.spritegenerationmodal.generateSprites")}
-        width="max-w-2xl"
-      >
-        <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleReferenceUpload} />
+    <section
+      ref={pageRef}
+      aria-labelledby={titleId}
+      data-sprite-generator
+      className="mari-editor-shell scroll-mt-4 space-y-4 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 [overflow-wrap:anywhere]"
+    >
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={handleClose}
+          disabled={saving}
+          className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:opacity-50 max-md:min-h-11 touch:min-h-11"
+        >
+          <ArrowLeft size={14} aria-hidden />
+          {localizeUi("common.back")}
+        </button>
+        <h3 id={titleId} className="min-w-0 truncate text-sm font-semibold text-[var(--foreground)]">
+          {localizeUi("ui.ui.spritegenerationmodal.generateSprites")}
+        </h3>
+      </div>
 
+      {reviewingPrompts && (
+        <ImagePromptReviewModal
+          inline
+          open
+          items={promptReviewItems}
+          isSubmitting={promptReviewSubmitting}
+          notice={
+            failedBatchReview === "open" && failedBatch ? (
+              <div className="rounded-lg bg-[var(--marinara-app-accent-static)]/10 px-3 py-2 text-xs leading-relaxed">
+                <p className="text-[var(--marinara-app-accent-static)]">
+                  {localizeUi("ui.spriteGeneration.batch.failed", {
+                    current: failedBatch.batchIndex + 1,
+                    total: failedBatch.batches.length,
+                    error: failedBatch.error,
+                  })}
+                </p>
+                <p className="mt-1 text-[var(--muted-foreground)]">
+                  {localizeUi("ui.spriteGeneration.batch.reviewHelp")}
+                </p>
+              </div>
+            ) : undefined
+          }
+          confirmLabel={failedBatchReview === "open" ? localizeUi("ui.spriteGeneration.batch.retry") : undefined}
+          onCancel={() => closePromptReview(null)}
+          onConfirm={(overrides) => closePromptReview(overrides)}
+        />
+      )}
+      <div className="space-y-4" hidden={reviewingPrompts}>
+        {/* Step 0: picking reference pictures is a page of the window, as in Create with AI on touch screens */}
+        {step === 0 && chooserOpen && (
+          <div className="space-y-3" data-sprite-reference-chooser="">
+            <ImageReferenceChooser
+              activeTab={chooserTab}
+              onTabChange={setChooserTab}
+              onBack={closeChooser}
+              onChooseFiles={() => pickFiles({ accept: "image/*", multiple: true, onSelect: handleReferenceUpload })}
+              tabs={[
+                {
+                  id: "own",
+                  // The whole name ("Captain" alone named nobody); the tab truncates a long one, its title shows all.
+                  label: entityName.trim() || localizeUi("ui.ui.imagereferencepicker.galleryPicture"),
+                  title: entityName.trim() || undefined,
+                  content: (
+                    <ImageReferenceGrid
+                      sources={ownReferenceSources}
+                      addedKeys={addedReferenceKeys}
+                      selectedKeys={chooserSelection.map((item) => item.key)}
+                      onToggle={toggleChooserSource}
+                      loading={ownGallery.isLoading}
+                    />
+                  ),
+                },
+                {
+                  id: "gallery",
+                  label: localizeUi("ui.ui.imagereferencepicker.tabGallery"),
+                  content: (
+                    <GlobalGalleryReferenceGrid
+                      addedKeys={addedReferenceKeys}
+                      selectedKeys={chooserSelection.map((item) => item.key)}
+                      onToggle={toggleChooserSource}
+                    />
+                  ),
+                },
+              ]}
+            />
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <span className="mr-auto text-[0.6875rem] tabular-nums text-[var(--muted-foreground)] max-sm:text-[13px]">
+                {localizeUi("ui.ui.imagereferencepicker.roomLeft", {
+                  selected: chooserSelection.length,
+                  count: Math.max(0, chooserRoom - chooserSelection.length),
+                })}
+              </span>
+              <button
+                type="button"
+                onClick={() => void confirmChooser()}
+                disabled={chooserSelection.length === 0 || chooserAdding}
+                className={SHEET_BUTTON_PRIMARY}
+                data-reference-confirm=""
+              >
+                {chooserAdding && <Spinner size="sm" />}
+                {localizeUi("ui.ui.imagereferencepicker.addSelected", { count: chooserSelection.length })}
+              </button>
+            </div>
+          </div>
+        )}
         {/* Step 0: Configuration */}
-        {step === 0 && (
+        {step === 0 && !chooserOpen && (
           <div className="space-y-4">
             {/* Sprite Type Tabs: a talking head's faces are portraits only */}
             {!talkingHeadFaces && (
@@ -2065,7 +2645,7 @@ export function SpriteGenerationModal({
                   type="button"
                   aria-pressed={spriteType === "expressions"}
                   className={cn(
-                    "rounded-md px-3 py-1.5 text-xs font-medium transition-colors ring-1",
+                    "rounded-md px-3 py-1.5 text-xs font-medium transition-colors ring-1 max-sm:min-h-11",
                     spriteType === "expressions"
                       ? "bg-[var(--primary)]/15 text-[var(--primary)] ring-[var(--primary)]/40"
                       : "bg-[var(--secondary)] text-[var(--muted-foreground)] ring-[var(--border)] hover:ring-[var(--primary)]/20",
@@ -2085,7 +2665,7 @@ export function SpriteGenerationModal({
                   type="button"
                   aria-pressed={spriteType === "full-body"}
                   className={cn(
-                    "rounded-md px-3 py-1.5 text-xs font-medium transition-colors ring-1",
+                    "rounded-md px-3 py-1.5 text-xs font-medium transition-colors ring-1 max-sm:min-h-11",
                     spriteType === "full-body"
                       ? "bg-[var(--primary)]/15 text-[var(--primary)] ring-[var(--primary)]/40"
                       : "bg-[var(--secondary)] text-[var(--muted-foreground)] ring-[var(--border)] hover:ring-[var(--primary)]/20",
@@ -2113,8 +2693,7 @@ export function SpriteGenerationModal({
 
             {spriteType === "expressions" && !talkingHeadFaces && (
               <label className="flex items-start gap-3 rounded-lg bg-[var(--secondary)]/60 p-2.5 text-xs text-[var(--foreground)] ring-1 ring-[var(--border)]/60">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={animatedPortraits}
                   onChange={(e) => setAnimatedPortraits(e.target.checked)}
                   className="mt-0.5 accent-[var(--primary)]"
@@ -2124,7 +2703,7 @@ export function SpriteGenerationModal({
                     <Film size={13} className="text-[var(--primary)]" />
                     {localizeUi("ui.ui.spritegenerationmodal.generateAnimatedPortraits")}
                   </span>
-                  <span className="mt-0.5 block text-[0.625rem] leading-relaxed text-[var(--muted-foreground)]">
+                  <span className="mt-0.5 block text-[0.625rem] max-sm:text-[13px] leading-relaxed text-[var(--muted-foreground)]">
                     {localizeUi("ui.ui.spritegenerationmodal.usesAVideoGenerationConnectionToMakeShortExpression")}
                   </span>
                 </span>
@@ -2142,6 +2721,7 @@ export function SpriteGenerationModal({
                 <NeedsModelChip kind={animatedExpressionMode ? "video" : "image"} />
               ) : (
                 <ConnectionSelect
+                  inlinePicker
                   job={localizeUi("connections.picker.job.sprites")}
                   kind={animatedExpressionMode ? "video" : "image"}
                   value={effectiveConnectionId}
@@ -2149,85 +2729,39 @@ export function SpriteGenerationModal({
                   className="rounded-lg px-3 py-2 text-xs"
                 />
               )}
+              {!animatedExpressionMode && (
+                <div className="mt-1.5">
+                  <GenerationStylePicker
+                    style={generationStyle.style}
+                    picked={generationStyle.picked}
+                    onPick={generationStyle.setPicked}
+                    profiles={generationStyle.profiles}
+                    disabled={generationProgress !== null}
+                  />
+                </div>
+              )}
             </div>
 
-            {/* Reference Image */}
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-[var(--foreground)]">
-                {localizeUi("ui.ui.spritegenerationmodal.referenceImages")}{" "}
-                <span className="text-[var(--muted-foreground)]">
-                  {localizeUi("ui.ui.spritegenerationmodal.optionalUpTo4")}
-                </span>
-              </label>
-              {hasCurrentAvatarReference && (
-                <label className="mb-2 flex items-center gap-3 rounded-lg bg-[var(--secondary)]/60 p-2.5 text-xs text-[var(--foreground)] ring-1 ring-[var(--border)]/60">
-                  <input
-                    type="checkbox"
-                    checked={useCurrentAvatarReference}
-                    onChange={(e) => {
-                      const enabled = e.target.checked;
-                      setUseCurrentAvatarReference(enabled);
-                      if (enabled) {
-                        setReferenceImages((prev) => prev.slice(0, 3));
-                      }
-                    }}
-                    className="accent-[var(--primary)]"
-                  />
-                  <img
-                    src={defaultAvatarUrl ?? ""}
-                    alt={localizeUi("ui.ui.avatargenerationmodal.currentAvatarReference")}
-                    className="h-12 w-12 rounded-lg object-cover ring-1 ring-[var(--border)]"
-                  />
-                  <span className="flex-1">
-                    {localizeUi("ui.ui.spritegenerationmodal.useCurrentAvatarAsAReferenceImage")}
-                  </span>
-                </label>
-              )}
-              <div className="flex items-start gap-3">
-                <div className="flex flex-wrap gap-2">
-                  {useCurrentAvatarReference && defaultAvatarUrl && (
-                    <div className="relative">
-                      <img
-                        src={defaultAvatarUrl}
-                        alt={localizeUi("ui.ui.avatargenerationmodal.currentAvatarReference")}
-                        className="h-20 w-20 rounded-lg object-cover ring-2 ring-[var(--primary)]/40"
-                      />
-                      <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 py-0.5 text-[0.5625rem] text-white">
-                        {localizeUi("editor.avatar.label")}
-                      </span>
-                    </div>
-                  )}
-                  {referenceImages.map((img, idx) => (
-                    <div key={idx} className="group relative">
-                      <img
-                        src={img}
-                        alt={localizeUi("ui.ui.spritegenerationmodal.referenceValue1", { value1: idx + 1 })}
-                        className="h-20 w-20 rounded-lg object-cover ring-1 ring-[var(--border)]"
-                      />
-                      <button
-                        onClick={() => removeReferenceImage(idx)}
-                        className="absolute -right-1.5 -top-1.5 rounded-full bg-[var(--destructive)] p-0.5 text-white opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        <X size={10} />
-                      </button>
-                    </div>
-                  ))}
-                  {referenceImages.length < maxUploadedReferenceImages && (
-                    <button
-                      onClick={() => fileInputRef.current?.click()}
-                      className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-[var(--border)] text-[var(--muted-foreground)] transition-colors hover:border-[var(--primary)]/40 hover:text-[var(--primary)]"
-                    >
-                      <ImagePlus size={18} />
-                      <span className="text-[0.5625rem]">{localizeUi("ui.characters.characterclipcard.upload")}</span>
-                    </button>
-                  )}
-                </div>
-                <p className="flex-1 text-[0.625rem] text-[var(--muted-foreground)]">
-                  {animatedExpressionMode
-                    ? localizeUi("ui.ui.spritegenerationmodal.videoProvidersUseTheFirstAvailableReferenceImageKeep")
-                    : localizeUi("ui.ui.spritegenerationmodal.uploadReferenceImagesOfTheCharacterToImproveConsistency")}
+            {/* Reference pictures: the Create with AI row, each picture numbered with its job */}
+            <div className="space-y-1.5">
+              <ImageReferenceRow
+                references={references}
+                onChange={changeReferences}
+                limit={referenceRowLimit}
+                onAdd={openChooser}
+                modelName={referenceModelName}
+              />
+              {characterSheetLoading && (
+                <p className="flex items-center gap-1.5 text-[0.625rem] text-[var(--muted-foreground)] max-sm:text-[13px]">
+                  <Loader2 size={12} className="shrink-0 animate-spin" aria-hidden />
+                  {localizeUi("ui.ui.spritegenerationmodal.characterSheetReference")}
                 </p>
-              </div>
+              )}
+              {animatedExpressionMode && (
+                <p className="text-[0.625rem] text-[var(--muted-foreground)] max-sm:text-[13px]">
+                  {localizeUi("ui.spriteGeneration.references.videoFirstOnly")}
+                </p>
+              )}
             </div>
 
             {/* Appearance Description */}
@@ -2240,13 +2774,12 @@ export function SpriteGenerationModal({
                 onChange={(e) => setAppearance(e.target.value)}
                 placeholder={localizeUi("ui.ui.spritegenerationmodal.blueEyesBlondeHairAnimeStyleWearingAHoodie")}
                 rows={3}
-                className="w-full resize-none rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--foreground)] outline-none ring-1 ring-transparent transition-all placeholder:text-[var(--muted-foreground)] focus:ring-[var(--primary)]/40"
+                className="w-full resize-none rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs max-sm:text-base text-[var(--foreground)] outline-none ring-1 ring-transparent transition-all placeholder:text-[var(--muted-foreground)] focus:ring-[var(--primary)]/40"
               />
             </div>
 
             <label className="flex items-start gap-3 rounded-lg bg-[var(--secondary)]/60 p-2.5 text-xs text-[var(--foreground)] ring-1 ring-[var(--border)]/60">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={nativeTransparentPng}
                 onChange={(e) => {
                   const enabled = e.target.checked;
@@ -2261,20 +2794,47 @@ export function SpriteGenerationModal({
                     ? localizeUi("ui.ui.spritegenerationmodal.preferCleanTransparentStyleBackground")
                     : localizeUi("ui.ui.spritegenerationmodal.transparentSpriteBackground")}
                 </span>
-                <span className="mt-0.5 block text-[0.625rem] leading-relaxed text-[var(--muted-foreground)]">
+                <span className="mt-0.5 block text-[0.625rem] max-sm:text-[13px] leading-relaxed text-[var(--muted-foreground)]">
                   {animatedExpressionMode
                     ? localizeUi("ui.ui.spritegenerationmodal.addsAFlatTransparentFriendlyBackgroundInstructionToThe")
                     : localizeUi(
                         "ui.ui.spritegenerationmodal.usesNativeTransparencyWhenAvailableOtherwiseMarinaraChoosesA",
                       )}
                 </span>
-                {!animatedExpressionMode && selectedModelIsGptImage2 && nativeTransparentPng && (
-                  <span className="mt-1 block text-[0.625rem] leading-relaxed text-[var(--muted-foreground)]">
-                    {localizeUi("ui.ui.spritegenerationmodal.gptImage2DoesNotSupportNativeTransparencyRight")}
+                {!animatedExpressionMode && selectedImageConnection && nativeTransparentPng && (
+                  <span className="mt-1 block text-[0.625rem] max-sm:text-[13px] leading-relaxed text-[var(--muted-foreground)]">
+                    {localizeUi(
+                      selectedConnectionDrawsTransparency
+                        ? "ui.spriteGeneration.transparency.native"
+                        : "ui.spriteGeneration.transparency.flatColor",
+                    )}
                   </span>
                 )}
               </span>
             </label>
+
+            {spriteType === "expressions" && !animatedExpressionMode && (
+              <div className="flex items-start gap-3 rounded-lg bg-[var(--secondary)]/60 p-2.5 text-xs text-[var(--foreground)] ring-1 ring-[var(--border)]/60">
+                <label className={cn("flex min-w-0 flex-1 items-start gap-3", !decisionReadsPictures && "opacity-50")}>
+                  <Checkbox
+                    checked={checkExpressions && decisionReadsPictures}
+                    disabled={!decisionReadsPictures}
+                    onChange={(e) => setCheckExpressions(e.target.checked)}
+                    className="mt-0.5 accent-[var(--primary)]"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium">
+                      {localizeUi("ui.spriteGeneration.checkExpressions.label")}
+                    </span>
+                    <span className="mt-0.5 block text-[0.625rem] max-sm:text-[13px] leading-relaxed text-[var(--muted-foreground)]">
+                      {localizeUi("ui.spriteGeneration.checkExpressions.help")}
+                    </span>
+                  </span>
+                </label>
+                {/* Outside the greyed-out label so it can still be opened. */}
+                {!decisionReadsPictures && <VisionDecisionHint />}
+              </div>
+            )}
 
             {/* Preset and Expression Selection (Expressions mode) */}
             {spriteType === "expressions" && (
@@ -2295,7 +2855,7 @@ export function SpriteGenerationModal({
                           onClick={() => handlePresetChange(key)}
                           aria-pressed={preset === key}
                           className={cn(
-                            "rounded-md px-3 py-1.5 text-xs transition-colors ring-1",
+                            "rounded-md px-3 py-1.5 text-xs transition-colors ring-1 max-sm:min-h-11",
                             preset === key
                               ? "bg-[var(--primary)]/15 text-[var(--primary)] ring-[var(--primary)]/40"
                               : "bg-[var(--secondary)] text-[var(--muted-foreground)] ring-[var(--border)] hover:ring-[var(--primary)]/20",
@@ -2316,18 +2876,22 @@ export function SpriteGenerationModal({
                       {selectedExpressions.length} {localizeUi("ui.ui.spritegenerationmodal.selected")}
                     </label>
                     {faceBatchMode && (
-                      <div className="flex gap-1.5">
+                      <div className="flex flex-wrap gap-1.5">
                         {[
                           { faces: expressionChoices ?? [], label: localizeUi("ui.spriteGeneration.batch.allFaces") },
                           ...(mainFaces
                             ? [{ faces: mainFaces, label: localizeUi("ui.spriteGeneration.batch.mainFaces") }]
                             : []),
+                          ...(missingFaces
+                            ? [{ faces: missingFaces, label: localizeUi("ui.spriteGeneration.batch.missingFaces") }]
+                            : []),
                         ].map(({ faces, label }) => (
                           <button
                             key={label}
                             type="button"
+                            disabled={!faces.length}
                             onClick={() => setSelectedExpressions([...faces])}
-                            className="rounded-md px-2 py-0.5 text-[0.6875rem] text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-colors hover:text-[var(--foreground)] hover:ring-[var(--primary)]/30"
+                            className="rounded-md px-2 py-0.5 text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-colors hover:text-[var(--foreground)] hover:ring-[var(--primary)]/30 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {label}
                           </button>
@@ -2335,6 +2899,11 @@ export function SpriteGenerationModal({
                       </div>
                     )}
                   </div>
+                  {faceBatchMode && savedFacesStatus && (
+                    <p className="mb-1.5 text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
+                      {savedFacesStatus}
+                    </p>
+                  )}
                   <div className="space-y-2.5">
                     {(expressionGroups ?? [expressionChoices ?? ALL_EXPRESSIONS]).map((group) => (
                       <div key={group[0]} className="flex flex-wrap gap-1.5">
@@ -2345,7 +2914,7 @@ export function SpriteGenerationModal({
                             onClick={() => toggleExpression(expr)}
                             aria-pressed={selectedExpressions.includes(expr)}
                             className={cn(
-                              "rounded-md px-2.5 py-1 text-[0.6875rem] capitalize transition-colors",
+                              "rounded-md px-2.5 py-1 text-[0.6875rem] max-sm:min-h-11 max-sm:text-[13px] capitalize transition-colors",
                               expressionGroups && index === 0 && "font-semibold",
                               selectedExpressions.includes(expr)
                                 ? "bg-[var(--primary)]/20 text-[var(--primary)] ring-1 ring-[var(--primary)]/40"
@@ -2358,11 +2927,13 @@ export function SpriteGenerationModal({
                       </div>
                     ))}
                   </div>
-                  <p className="mt-1 text-[0.625rem] text-[var(--muted-foreground)]">
+                  <p className="mt-1 text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
                     {faceBatchMode
                       ? localizeUi("ui.spriteGeneration.batch.summary", {
                           count: cappedSelectedExpressions.length,
-                          pictures: localizeUi("ui.spriteGeneration.batch.pictureCount", { count: faceBatches.length }),
+                          pictures: localizeUi("ui.spriteGeneration.batch.pictureCount", {
+                            count: faceBatches.length,
+                          }),
                         })
                       : singleImageMode
                         ? localizeUi("ui.ui.spritegenerationmodal.generateOnePortraitSpritePickTheExpressionYouWant")
@@ -2371,6 +2942,9 @@ export function SpriteGenerationModal({
                             value2: EXPRESSION_PRESETS[preset].cols,
                             value3: EXPRESSION_PRESETS[preset].rows,
                           })}
+                    {imageRequestCount > 1 && (
+                      <> {localizeUi("ui.spriteGeneration.requests.count", { count: imageRequestCount })}</>
+                    )}
                   </p>
                 </div>
               </>
@@ -2381,8 +2955,7 @@ export function SpriteGenerationModal({
               <>
                 {existingPortraitExpressions.length > 0 && (
                   <label className="flex items-start gap-3 rounded-lg bg-[var(--secondary)]/60 p-2.5 text-xs text-[var(--foreground)] ring-1 ring-[var(--border)]/60">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={matchExistingExpressions}
                       onChange={(e) => setMatchExistingExpressions(e.target.checked)}
                       className="mt-0.5 accent-[var(--primary)]"
@@ -2391,7 +2964,7 @@ export function SpriteGenerationModal({
                       <span className="block font-medium">
                         {localizeUi("ui.ui.spritegenerationmodal.matchExistingExpressionSprites")}
                       </span>
-                      <span className="mt-0.5 block text-[0.625rem] leading-relaxed text-[var(--muted-foreground)]">
+                      <span className="mt-0.5 block text-[0.625rem] max-sm:text-[13px] leading-relaxed text-[var(--muted-foreground)]">
                         {localizeUi("ui.ui.spritegenerationmodal.generatesIdleFullBodySpritesNamedAfterThePortrait")}
                       </span>
                     </span>
@@ -2405,13 +2978,13 @@ export function SpriteGenerationModal({
                         {localizeUi("ui.ui.spritegenerationmodal.matchedExpressions")}
                         {matchedFullBodyExpressions.length})
                       </span>
-                      <span className="text-[0.625rem] text-[var(--muted-foreground)]">
+                      <span className="text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
                         {localizeUi("ui.spriteGeneration.matched.requestCount", {
                           value1: matchedFullBodyBatches.length,
                         })}
                       </span>
                       {existingPortraitExpressions.length > matchedPortraitExpressionCount && (
-                        <span className="text-[0.625rem] text-[var(--muted-foreground)]">
+                        <span className="text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
                           {localizeUi("ui.ui.spritegenerationmodal.first")} {MATCHED_FULL_BODY_EXPRESSION_LIMIT}{" "}
                           {localizeUi("ui.ui.spritegenerationmodal.used")}
                         </span>
@@ -2421,13 +2994,13 @@ export function SpriteGenerationModal({
                       {matchedFullBodyExpressions.map((expr) => (
                         <span
                           key={expr}
-                          className="rounded-full bg-[var(--primary)]/15 px-2.5 py-1 text-[0.6875rem] text-[var(--primary)] ring-1 ring-[var(--primary)]/30"
+                          className="rounded-full bg-[var(--primary)]/15 px-2.5 py-1 text-[0.6875rem] max-sm:min-h-11 max-sm:text-[13px] text-[var(--primary)] ring-1 ring-[var(--primary)]/30"
                         >
                           {expr.replace(/_/g, " ")}
                         </span>
                       ))}
                     </div>
-                    <p className="mt-2 text-[0.625rem] leading-relaxed text-[var(--muted-foreground)]">
+                    <p className="mt-2 text-[0.625rem] max-sm:text-[13px] leading-relaxed text-[var(--muted-foreground)]">
                       {localizeUi("ui.spriteGeneration.matched.referenceFlow")}
                     </p>
                   </div>
@@ -2447,7 +3020,7 @@ export function SpriteGenerationModal({
                             onClick={() => handlePresetChange(key)}
                             aria-pressed={preset === key}
                             className={cn(
-                              "rounded-md px-3 py-1.5 text-xs transition-colors ring-1",
+                              "rounded-md px-3 py-1.5 text-xs transition-colors ring-1 max-sm:min-h-11",
                               preset === key
                                 ? "bg-[var(--primary)]/15 text-[var(--primary)] ring-[var(--primary)]/40"
                                 : "bg-[var(--secondary)] text-[var(--muted-foreground)] ring-[var(--border)] hover:ring-[var(--primary)]/20",
@@ -2472,7 +3045,7 @@ export function SpriteGenerationModal({
                             onClick={() => toggleExpression(pose)}
                             aria-pressed={selectedExpressions.includes(pose)}
                             className={cn(
-                              "rounded-md px-2.5 py-1 text-[0.6875rem] capitalize transition-colors",
+                              "rounded-md px-2.5 py-1 text-[0.6875rem] max-sm:min-h-11 max-sm:text-[13px] capitalize transition-colors",
                               selectedExpressions.includes(pose)
                                 ? "bg-[var(--primary)]/20 text-[var(--primary)] ring-1 ring-[var(--primary)]/40"
                                 : "bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]",
@@ -2482,7 +3055,7 @@ export function SpriteGenerationModal({
                           </button>
                         ))}
                       </div>
-                      <p className="mt-1 text-[0.625rem] text-[var(--muted-foreground)]">
+                      <p className="mt-1 text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
                         {singleImageMode
                           ? localizeUi("ui.ui.spritegenerationmodal.generateOneFullBodyPoseImagePickThePose")
                           : localizeUi("ui.ui.spritegenerationmodal.selectExactlyValue1GeneralPosesForAValue2Value3", {
@@ -2496,51 +3069,13 @@ export function SpriteGenerationModal({
                 )}
               </>
             )}
-
-            {/* Generate Button */}
-            <div className="flex items-center justify-between border-t border-[var(--border)]/30 pt-4">
-              <button
-                onClick={handleClose}
-                className="rounded-lg px-3 py-1.5 text-xs text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)] hover:bg-[var(--secondary)]"
-              >
-                {localizeUi("chat.delete.dialog.cancel")}
-              </button>
-              <button
-                onClick={handleGenerate}
-                disabled={
-                  generationUnavailable ||
-                  !effectiveConnectionId ||
-                  cappedSelectedExpressions.length === 0 ||
-                  !appearance.trim()
-                }
-                title={generationUnavailable ? generationUnavailableReason : undefined}
-                className="flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
-              >
-                <Sparkles size={14} />
-                {animatedExpressionMode
-                  ? singleImageMode
-                    ? localizeUi("ui.ui.spritegenerationmodal.generateAnimatedPortrait")
-                    : localizeUi("ui.ui.spritegenerationmodal.generateAnimatedPortraits_9591e33")
-                  : fullBodyExpressionMode
-                    ? localizeUi("ui.ui.spritegenerationmodal.generateMatchedBatches")
-                    : spriteType === "full-body"
-                      ? singleImageMode
-                        ? localizeUi("ui.ui.spritegenerationmodal.generatePose")
-                        : localizeUi("ui.ui.spritegenerationmodal.generatePoseSheet")
-                      : faceBatches.length > 1
-                        ? localizeUi("ui.ui.spritegenerationmodal.generateSprites")
-                        : singleImageMode
-                          ? localizeUi("ui.characters.spritestab.generateSprite")
-                          : localizeUi("ui.ui.spritegenerationmodal.generateSheet")}
-              </button>
-            </div>
           </div>
         )}
 
         {/* Step 1: Generating */}
         {step === 1 && (
           <div className="flex flex-col items-center gap-4 py-12">
-            <Loader2 size={32} className="animate-spin text-[var(--primary)]" />
+            <Spinner size="lg" className="text-[var(--primary)] h-[2rem] w-[2rem]" />
             <div className="text-center">
               <p className="text-sm font-medium">
                 {animatedExpressionMode
@@ -2575,7 +3110,7 @@ export function SpriteGenerationModal({
               onClick={handleCancelGeneration}
               className="rounded-lg px-3 py-1.5 text-xs text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
             >
-              {localizeUi("chat.delete.dialog.cancel")}
+              {localizeUi("ui.ui.spritegenerationmodal.stopGenerating")}
             </button>
           </div>
         )}
@@ -2601,25 +3136,6 @@ export function SpriteGenerationModal({
                 />
               </div>
             </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)]/30 pt-4">
-              <button
-                type="button"
-                onClick={handleGenerate}
-                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-colors hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
-              >
-                <RotateCcw size={13} />
-                {localizeUi("ui.spriteGeneration.neutral.regenerate")}
-              </button>
-              <button
-                type="button"
-                onClick={handleAcceptNeutralFullBody}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:opacity-90"
-              >
-                <Check size={14} />
-                {localizeUi("ui.spriteGeneration.neutral.useAndContinue")}
-              </button>
-            </div>
           </div>
         )}
 
@@ -2634,7 +3150,8 @@ export function SpriteGenerationModal({
             {failedBatch && (
               <div className="rounded-lg bg-[var(--secondary)]/60 p-3 ring-1 ring-[var(--border)]/70">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
+                  {/* On a phone the text keeps the width and the buttons wrap below it. */}
+                  <div className="min-w-0 flex-1 basis-60">
                     <p className="text-xs font-medium text-[var(--foreground)]">
                       {faceBatchMode
                         ? localizeUi("ui.spriteGeneration.batch.paused", {
@@ -2646,28 +3163,41 @@ export function SpriteGenerationModal({
                             value2: failedBatch.batches.length,
                           })}
                     </p>
-                    <p className="mt-1 text-[0.625rem] leading-relaxed text-[var(--muted-foreground)]">
+                    <p className="mt-1 text-[0.625rem] max-sm:text-[13px] leading-relaxed text-[var(--muted-foreground)]">
                       {(failedBatch.batches[failedBatch.batchIndex] ?? [])
                         .map((expr) => expr.replace(/_/g, " "))
                         .join(", ")}
                     </p>
-                    <p className="mt-1 text-[0.625rem] leading-relaxed text-[var(--muted-foreground)]">
+                    <p className="mt-1 text-[0.625rem] max-sm:text-[13px] leading-relaxed text-[var(--muted-foreground)]">
                       {faceBatchMode
                         ? localizeUi("ui.spriteGeneration.batch.retryHelp")
                         : localizeUi("ui.spriteGeneration.matched.retryHelp")}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={handleRetryFailedBatch}
-                    disabled={spriteGenerationUnavailable || !effectiveConnectionId}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
-                  >
-                    <RotateCcw size={13} />
-                    {faceBatchMode
-                      ? localizeUi("ui.spriteGeneration.batch.retry")
-                      : localizeUi("ui.spriteGeneration.matched.retry")}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {faceBatchMode && (
+                      <button
+                        type="button"
+                        onClick={handleReviewFailedBatch}
+                        disabled={spriteGenerationUnavailable || !effectiveConnectionId || failedBatchReview !== null}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--background)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] ring-1 ring-[var(--border)] transition-colors hover:bg-[var(--accent)] disabled:opacity-50"
+                      >
+                        {failedBatchReview === "loading" ? <Spinner size="sm" /> : <Pencil size={13} />}
+                        {localizeUi("ui.spriteGeneration.batch.reviewPrompt")}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleRetryFailedBatch}
+                      disabled={spriteGenerationUnavailable || !effectiveConnectionId || failedBatchReview !== null}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
+                    >
+                      <RotateCcw size={13} />
+                      {faceBatchMode
+                        ? localizeUi("ui.spriteGeneration.batch.retry")
+                        : localizeUi("ui.spriteGeneration.matched.retry")}
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -2692,7 +3222,7 @@ export function SpriteGenerationModal({
                         alt={sheet.label}
                         className="w-full rounded-lg ring-1 ring-[var(--border)]"
                       />
-                      <figcaption className="text-[0.625rem] text-[var(--muted-foreground)]">
+                      <figcaption className="text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
                         {sheet.label} · {sheet.grid.cols}×{sheet.grid.rows}
                       </figcaption>
                     </figure>
@@ -2712,7 +3242,7 @@ export function SpriteGenerationModal({
                       type="button"
                       onClick={handleResetSliceAdjustments}
                       disabled={sliceApplying}
-                      className="rounded-lg px-2.5 py-1 text-[0.6875rem] text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-colors hover:text-[var(--foreground)] disabled:opacity-50"
+                      className="rounded-lg px-2.5 py-1 text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-colors hover:text-[var(--foreground)] disabled:opacity-50"
                     >
                       {localizeUi("ui.characters.charactercliptrimmodal.reset")}
                     </button>
@@ -2720,7 +3250,7 @@ export function SpriteGenerationModal({
                       type="button"
                       onClick={handleApplySliceAdjustments}
                       disabled={sliceApplying}
-                      className="rounded-lg bg-[var(--primary)] px-2.5 py-1 text-[0.6875rem] font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
+                      className="rounded-lg bg-[var(--primary)] px-2.5 py-1 text-[0.6875rem] max-sm:text-[13px] font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
                     >
                       {sliceApplying
                         ? localizeUi("ui.ui.spritegenerationmodal.applying")
@@ -2729,20 +3259,19 @@ export function SpriteGenerationModal({
                   </div>
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  {SLICE_GRID_CONTROLS.map(({ key, label, min, max, step }) => (
+                  {SLICE_GRID_CONTROLS.map(({ key, label, min, max, step, centered }) => (
                     <label
                       key={key}
-                      className="flex items-center gap-2 text-[0.6875rem] text-[var(--muted-foreground)]"
+                      className="flex items-center gap-2 text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]"
                     >
                       <span className="w-28 shrink-0 text-[var(--foreground)]">{label}</span>
-                      <input
-                        type="range"
+                      <Slider
                         min={min}
                         max={max}
                         step={step}
                         value={sliceAdjustments[key]}
-                        onChange={(e) => handleSliceAdjustmentChange(key, Number(e.target.value))}
-                        className="min-w-0 flex-1 accent-[var(--primary)]"
+                        onChange={(value) => handleSliceAdjustmentChange(key, value)}
+                        className={cn("min-w-0 flex-1", centered && "mari-range-centered")}
                       />
                       <span className="w-12 text-right tabular-nums">{sliceAdjustments[key].toFixed(1)}%</span>
                     </label>
@@ -2752,17 +3281,16 @@ export function SpriteGenerationModal({
                   {SLICE_EDGE_CONTROLS.map(({ key, label, min, max, step }) => (
                     <label
                       key={key}
-                      className="flex items-center gap-2 text-[0.6875rem] text-[var(--muted-foreground)]"
+                      className="flex items-center gap-2 text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]"
                     >
                       <span className="w-28 shrink-0 text-[var(--foreground)]">{label}</span>
-                      <input
-                        type="range"
+                      <Slider
                         min={min}
                         max={max}
                         step={step}
                         value={sliceAdjustments[key]}
-                        onChange={(e) => handleSliceAdjustmentChange(key, Number(e.target.value))}
-                        className="min-w-0 flex-1 accent-[var(--primary)]"
+                        onChange={(value) => handleSliceAdjustmentChange(key, value)}
+                        className="min-w-0 flex-1"
                       />
                       <span className="w-12 text-right tabular-nums">{sliceAdjustments[key].toFixed(1)}%</span>
                     </label>
@@ -2773,19 +3301,18 @@ export function SpriteGenerationModal({
                     {sliceAdjustments.rowCuts.map((value, index) => (
                       <label
                         key={`row-cut-${index}`}
-                        className="flex items-center gap-2 text-[0.6875rem] text-[var(--muted-foreground)]"
+                        className="flex items-center gap-2 text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]"
                       >
                         <span className="w-28 shrink-0 text-[var(--foreground)]">
                           {localizeUi("ui.ui.spritegenerationmodal.rowCut")} {index + 1}
                         </span>
-                        <input
-                          type="range"
+                        <Slider
                           min={-12}
                           max={12}
                           step={0.1}
                           value={value}
-                          onChange={(e) => handleSliceCutChange("rowCuts", index, Number(e.target.value))}
-                          className="min-w-0 flex-1 accent-[var(--primary)]"
+                          onChange={(next) => handleSliceCutChange("rowCuts", index, next)}
+                          className="mari-range-centered min-w-0 flex-1"
                         />
                         <span className="w-12 text-right tabular-nums">{value.toFixed(1)}%</span>
                       </label>
@@ -2793,26 +3320,25 @@ export function SpriteGenerationModal({
                     {sliceAdjustments.colCuts.map((value, index) => (
                       <label
                         key={`col-cut-${index}`}
-                        className="flex items-center gap-2 text-[0.6875rem] text-[var(--muted-foreground)]"
+                        className="flex items-center gap-2 text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]"
                       >
                         <span className="w-28 shrink-0 text-[var(--foreground)]">
                           {localizeUi("ui.ui.spritegenerationmodal.columnCut")} {index + 1}
                         </span>
-                        <input
-                          type="range"
+                        <Slider
                           min={-12}
                           max={12}
                           step={0.1}
                           value={value}
-                          onChange={(e) => handleSliceCutChange("colCuts", index, Number(e.target.value))}
-                          className="min-w-0 flex-1 accent-[var(--primary)]"
+                          onChange={(next) => handleSliceCutChange("colCuts", index, next)}
+                          className="mari-range-centered min-w-0 flex-1"
                         />
                         <span className="w-12 text-right tabular-nums">{value.toFixed(1)}%</span>
                       </label>
                     ))}
                   </div>
                 )}
-                <p className="mt-2 text-[0.625rem] text-[var(--muted-foreground)]">
+                <p className="mt-2 text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
                   {localizeUi("ui.ui.spritegenerationmodal.useThisWhenTheGeneratedSheetHasBordersGutters")}
                   {generatedSheets.length === 1 ? "" : localizeUi("ui.noodle.stageprofileview.s")}{" "}
                   {localizeUi("ui.ui.spritegenerationmodal.withoutRegenerating")}
@@ -2830,8 +3356,7 @@ export function SpriteGenerationModal({
                 <div className="mb-3 rounded-lg bg-[var(--secondary)]/60 p-2.5">
                   <div className="flex flex-wrap items-center gap-3">
                     <label className="flex items-center gap-2 text-xs text-[var(--foreground)]">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={noBackground}
                         onChange={(e) => {
                           const enabled = e.target.checked;
@@ -2847,32 +3372,33 @@ export function SpriteGenerationModal({
                     {noBackground && (
                       <>
                         <div className="flex min-w-52 flex-1 items-center gap-2">
-                          <span className="text-[0.6875rem] text-[var(--muted-foreground)]">
+                          <span className="whitespace-nowrap text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
                             {localizeUi("ui.characters.spritestab.soft")}
                           </span>
-                          <input
-                            type="range"
+                          <Slider
                             min={0}
                             max={100}
                             step={1}
                             value={cleanupStrength}
-                            onChange={(e) => setCleanupStrength(Number(e.target.value))}
-                            className="w-full accent-[var(--primary)]"
+                            onChange={setCleanupStrength}
+                            className="w-full"
                           />
-                          <span className="text-[0.6875rem] text-[var(--muted-foreground)]">
+                          <span className="whitespace-nowrap text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
                             {localizeUi("ui.characters.spritestab.aggressive")}
                           </span>
                         </div>
-                        <span className="text-[0.6875rem] text-[var(--muted-foreground)]">{cleanupStrength}</span>
+                        <span className="text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
+                          {cleanupStrength}
+                        </span>
                         <button
                           onClick={handleApplyCleanup}
                           disabled={cleanupApplying || cells.length === 0}
-                          className="rounded-lg bg-[var(--primary)] px-2.5 py-1 text-[0.6875rem] font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
+                          className="rounded-lg bg-[var(--primary)] px-2.5 py-1 text-[0.6875rem] max-sm:text-[13px] font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
                           title={localizeUi("ui.ui.spritegenerationmodal.rerunAutomaticMatteCleanup")}
                         >
                           {cleanupApplying
                             ? localizeUi("ui.ui.spritegenerationmodal.applying")
-                            : cleanupApplied
+                            : cleanupApplied && opaqueCellCount === 0
                               ? localizeUi("ui.ui.spritegenerationmodal.reapplyCleanup")
                               : localizeUi("ui.ui.spritewandcleanupeditor.applyCleanup")}
                         </button>
@@ -2880,7 +3406,7 @@ export function SpriteGenerationModal({
                           <button
                             onClick={handleUseOriginal}
                             disabled={cleanupApplying}
-                            className="rounded-lg px-2.5 py-1 text-[0.6875rem] text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-colors hover:text-[var(--foreground)]"
+                            className="rounded-lg px-2.5 py-1 text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-colors hover:text-[var(--foreground)]"
                           >
                             {localizeUi("ui.ui.spritegenerationmodal.useOriginal")}
                           </button>
@@ -2888,9 +3414,17 @@ export function SpriteGenerationModal({
                       </>
                     )}
                   </div>
-                  <p className="mt-1 text-[0.625rem] text-[var(--muted-foreground)]">
+                  <p className="mt-1 text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
                     {localizeUi("ui.ui.spritegenerationmodal.cleanupIsAppliedAfterGenerationWhenEnabledItPreserves")}
                   </p>
+                  {noBackground && opaqueCellCount > 0 && (
+                    <p
+                      role="status"
+                      className="mt-2 rounded-md bg-amber-500/10 px-2 py-1.5 text-[0.6875rem] max-sm:text-[13px] leading-relaxed text-[var(--foreground)] ring-1 ring-amber-500/30"
+                    >
+                      {localizeUi("ui.spriteGeneration.transparency.opaqueResult", { count: opaqueCellCount })}
+                    </p>
+                  )}
                 </div>
               )}
               {!animatedExpressionMode && activeFrameCell && (
@@ -2923,16 +3457,15 @@ export function SpriteGenerationModal({
                       </div>
                       <div className="grid gap-2 sm:grid-cols-2">
                         {SPRITE_FRAME_CONTROLS.map(({ key, label }) => (
-                          <label key={key} className="flex items-center gap-2 text-[0.6875rem]">
+                          <label key={key} className="flex items-center gap-2 text-[0.6875rem] max-sm:text-[13px]">
                             <span className="w-12 shrink-0 text-[var(--foreground)]">{label}</span>
-                            <input
-                              type="range"
+                            <Slider
                               min={0}
                               max={80}
                               step={0.5}
                               value={frameAdjustments[key]}
-                              onChange={(e) => handleFrameAdjustmentChange(key, Number(e.target.value))}
-                              className="min-w-0 flex-1 accent-[var(--primary)]"
+                              onChange={(value) => handleFrameAdjustmentChange(key, value)}
+                              className="min-w-0 flex-1"
                             />
                             <span className="w-12 text-right tabular-nums text-[var(--muted-foreground)]">
                               {frameAdjustments[key].toFixed(1)}%
@@ -2944,7 +3477,7 @@ export function SpriteGenerationModal({
                         <button
                           type="button"
                           onClick={() => setFrameAdjustments(DEFAULT_SPRITE_FRAME_ADJUSTMENTS)}
-                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[0.6875rem] text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-colors hover:text-[var(--foreground)]"
+                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-colors hover:text-[var(--foreground)]"
                         >
                           <RotateCcw size={12} />
                           {localizeUi("ui.characters.charactercliptrimmodal.reset")}
@@ -2953,9 +3486,9 @@ export function SpriteGenerationModal({
                           type="button"
                           onClick={handleApplyCellFrame}
                           disabled={frameApplying}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary)] px-2.5 py-1 text-[0.6875rem] font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary)] px-2.5 py-1 text-[0.6875rem] max-sm:text-[13px] font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
                         >
-                          {frameApplying ? <Loader2 size={12} className="animate-spin" /> : <Crop size={12} />}
+                          {frameApplying ? <Spinner size="sm" /> : <Crop size={12} />}
                           {localizeUi("ui.ui.spriteframeeditor.applyFrame")}
                         </button>
                       </div>
@@ -2974,9 +3507,14 @@ export function SpriteGenerationModal({
                       : localizeUi("editor.tabs.sprites")}{" "}
                 ({selectedCount} {localizeUi("ui.ui.spritegenerationmodal.selected")}
               </label>
-              <p className="mb-3 text-[0.625rem] text-[var(--muted-foreground)]">
+              <p className="mb-3 text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
                 {localizeUi("ui.ui.spritegenerationmodal.clickAnItemToToggleSelectionAssignOrEdit")}
               </p>
+              <datalist id={assignmentListId}>
+                {assignmentOptions.map((option) => (
+                  <option key={option} value={option} />
+                ))}
+              </datalist>
               <div
                 className="grid gap-3"
                 style={{
@@ -2984,12 +3522,6 @@ export function SpriteGenerationModal({
                 }}
               >
                 {cells.map((cell, i) => {
-                  const normalizedExpression = normalizeSpriteLabel(cell.expression);
-                  const cellAssignmentOptions =
-                    normalizedExpression && !assignmentOptions.includes(normalizedExpression)
-                      ? [normalizedExpression, ...assignmentOptions]
-                      : assignmentOptions;
-
                   return (
                     <div
                       key={i}
@@ -3005,6 +3537,21 @@ export function SpriteGenerationModal({
                         </div>
                       </button>
 
+                      {cell.mismatch && (
+                        <div
+                          className="absolute left-1.5 top-1.5 flex h-5 items-center gap-1 rounded-full bg-amber-500/90 px-1.5 text-[0.625rem] font-medium text-black"
+                          title={localizeUi("ui.spriteGeneration.checkExpressions.mismatch", {
+                            expression: cell.expression.replace(/_/g, " "),
+                          })}
+                          aria-label={localizeUi("ui.spriteGeneration.checkExpressions.mismatch", {
+                            expression: cell.expression.replace(/_/g, " "),
+                          })}
+                        >
+                          <AlertTriangle size={11} />
+                          {localizeUi("ui.spriteGeneration.checkExpressions.badge")}
+                        </div>
+                      )}
+
                       {/* Selected indicator */}
                       <div
                         className={cn(
@@ -3017,27 +3564,16 @@ export function SpriteGenerationModal({
 
                       {/* Expression label */}
                       <div className="space-y-1.5 p-1.5">
-                        <select
-                          value={normalizedExpression}
-                          onChange={(e) => handleCellRename(i, e.target.value)}
-                          className="w-full rounded bg-[var(--secondary)] px-2 py-1 text-center text-[0.6875rem] capitalize text-[var(--foreground)] outline-none focus:ring-1 focus:ring-[var(--primary)]/40"
-                          aria-label={localizeUi("ui.ui.spritegenerationmodal.assignExpressionForSpriteValue1", {
-                            value1: i + 1,
-                          })}
-                        >
-                          {cellAssignmentOptions.map((option) => (
-                            <option key={option} value={option}>
-                              {option.replace(/_/g, " ")}
-                            </option>
-                          ))}
-                        </select>
+                        {/* One field: type a name, or pick a listed expression (a dropdown beside it showed the
+                            same name twice, "Neutral" and "neutral"). */}
                         <input
                           value={cell.expression}
+                          list={assignmentListId}
                           onChange={(e) => handleCellRename(i, e.target.value)}
                           onBlur={() => handleCellRenameBlur(i)}
-                          className="w-full rounded bg-[var(--secondary)]/70 px-2 py-1 text-center text-[0.625rem] text-[var(--muted-foreground)] outline-none focus:text-[var(--foreground)] focus:ring-1 focus:ring-[var(--primary)]/40"
-                          aria-label={localizeUi("ui.ui.spritegenerationmodal.spriteFilenameForValue1", {
-                            value1: cell.expression,
+                          className="w-full rounded bg-[var(--secondary)] px-2 py-1 text-center text-[0.6875rem] max-sm:text-[13px] text-[var(--foreground)] outline-none focus:ring-1 focus:ring-[var(--primary)]/40"
+                          aria-label={localizeUi("ui.ui.spritegenerationmodal.assignExpressionForSpriteValue1", {
+                            value1: i + 1,
                           })}
                         />
                         {!animatedExpressionMode && (
@@ -3065,48 +3601,14 @@ export function SpriteGenerationModal({
                 })}
               </div>
             </div>
-
-            {/* Actions */}
-            <div className="flex items-center justify-between border-t border-[var(--border)]/30 pt-4">
-              <button
-                onClick={handleReset}
-                className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)] hover:bg-[var(--secondary)]"
-              >
-                <ArrowLeft size={14} />
-                {localizeUi("ui.agents.secretplotpanel.regenerate")}
-              </button>
-              <button
-                onClick={handleSave}
-                disabled={saving || selectedCount === 0}
-                className="flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
-              >
-                {saving ? (
-                  <>
-                    <Loader2 size={14} className="animate-spin" />
-                    {localizeUi("chat.settings.inlineEditor.saving")}
-                  </>
-                ) : (
-                  <>
-                    <Check size={14} />
-                    {localizeUi("ui.noodle.noodlehome.save")} {selectedCount}{" "}
-                    {animatedExpressionMode
-                      ? localizeUi("ui.ui.spritegenerationmodal.gifSprite")
-                      : localizeUi("ui.ui.spritegenerationmodal.sprite")}
-                    {selectedCount === 1 ? "" : localizeUi("ui.noodle.stageprofileview.s")}
-                  </>
-                )}
-              </button>
-            </div>
           </div>
         )}
-      </Modal>
-      <ImagePromptReviewModal
-        open={promptReviewItems.length > 0}
-        items={promptReviewItems}
-        isSubmitting={promptReviewSubmitting}
-        onCancel={() => closePromptReview(null)}
-        onConfirm={(overrides) => closePromptReview(overrides)}
-      />
-    </>
+        {footer && (
+          <div className="flex flex-row-reverse flex-wrap items-center justify-start gap-2 border-t border-[var(--border)] pt-3 max-sm:flex-col max-sm:items-stretch max-sm:[&>button]:min-h-12 max-sm:[&>button]:justify-center">
+            {footer}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

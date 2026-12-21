@@ -7,6 +7,7 @@ import {
 } from "@marinara-engine/shared";
 import type { ProfessorMariNavigationTarget } from "./professor-mari-navigation";
 import { isQuestionShaped } from "./omnibar-scope";
+import { getBrowserStorage } from "./omnibar-frecency";
 
 export type CommandKind = "navigation" | "chat" | "resource" | "settings" | "action";
 
@@ -31,7 +32,12 @@ export type CommandIcon =
   | "updates"
   | "diagnostics"
   | "backups"
-  | "speech";
+  | "speech"
+  | "calendar"
+  | "prompt"
+  | "image"
+  | "regex"
+  | "trash";
 
 export type CommandCenterCategoryFilter =
   | "all"
@@ -72,6 +78,8 @@ export type CommandCenterResultGroupId =
   | "messages"
   | "lorebook-entries"
   | Exclude<CommandCenterCategoryFilter, "all">
+  | "features"
+  | "chat-settings"
   | "professor-suggested"
   | "top-hit"
   | "professor-fallback";
@@ -93,7 +101,7 @@ export interface CommandCenterPresentableResult {
   metadata?: readonly CommandCenterResultMetadata[];
   media?: CommandCenterResultMedia;
   group?: CommandCenterResultGroupId;
-  /** Set on the empty list's one "Now" row (slice 78), which leads every other group. */
+  /** Set on the empty list's one "Now" row, which leads every other group. */
   now?: string;
   /** Match strength; a Top hit needs a prefix match or better (see TOP_HIT_MIN_SCORE). */
   score?: number;
@@ -104,6 +112,8 @@ export interface CommandCenterPresentableResult {
 export interface CommandCenterResultGroup<T extends CommandCenterPresentableResult> {
   id: CommandCenterResultGroupId;
   results: T[];
+  /** Rows in the whole group when `results` is capped behind a "Show more" row. */
+  total?: number;
 }
 
 export interface CommandCenterPresentation<T extends CommandCenterPresentableResult> {
@@ -119,7 +129,7 @@ export interface CommandDefinition {
   kind: CommandKind;
   icon: CommandIcon;
   aliases?: readonly string[];
-  /** Looser synonyms (O3): matched, but scored below a label/alias match. */
+  /** Looser synonyms: matched, but scored below a label/alias match. */
   keywords?: readonly string[];
   target?: ProfessorMariNavigationTarget;
   description?: string;
@@ -158,6 +168,20 @@ interface CommandStorage {
 export const COMMAND_RANKING_STORAGE_KEY = "marinara:command-center:ranking:v1";
 export const COMMAND_CENTER_SESSION_STORAGE_KEY = "marinara:command-center:session:v1";
 export const COMMAND_CENTER_MAX_RESULTS = 75;
+/** Rows a search group shows before its "Show more" row. */
+export const COMMAND_CENTER_GROUP_LIMIT = 8;
+/** Groups whose length is set by code, not by the query. */
+const UNCAPPED_GROUPS: ReadonlySet<string> = new Set(["top-hit", "professor-suggested", "current-work"]);
+/** Id prefix of a group's "Show more" row; the rest is the group id. */
+export const SHOW_MORE_ID_PREFIX = "show-more::";
+/** The id also names the first hidden row, which takes the highlight once the group opens. */
+export const showMoreId = (groupId: string, firstHiddenId: string) =>
+  `${SHOW_MORE_ID_PREFIX}${groupId}::${firstHiddenId}`;
+export function readShowMoreId(id: string): { groupId: string; firstHiddenId: string } {
+  const rest = id.slice(SHOW_MORE_ID_PREFIX.length);
+  const at = rest.indexOf("::");
+  return { groupId: rest.slice(0, at), firstHiddenId: rest.slice(at + 2) };
+}
 export const COMMAND_CENTER_CATEGORY_FILTERS: readonly CommandCenterCategoryFilter[] = [
   "all",
   "chats",
@@ -176,6 +200,11 @@ export const COMMAND_CENTER_SEARCH_GROUP_ORDER: readonly CommandCenterResultGrou
   // dropped those rows back into their category bucket, where a same-named chat
   // outranked them.
   "current-work",
+  // Chat settings' Find a setting, while a chat is open: the open chat's own settings by name.
+  "chat-settings",
+  // The feature finder (lib/feature-finder.ts): the user's own word for a feature ("chat preset")
+  // named what Marinara calls it, so that answer leads.
+  "features",
   "professor-suggested",
   "top-hit",
   "navigation",
@@ -194,23 +223,23 @@ export const COMMAND_CENTER_SEARCH_GROUP_ORDER: readonly CommandCenterResultGrou
   "docs",
   "professor-fallback",
 ];
-// UX-07: for a question, Ask Mari comes before the message and docs groups, which a question matches loosely.
+// For a question, Ask Mari comes before the message and docs groups, which a question matches loosely.
 const COMMAND_CENTER_QUESTION_GROUP_ORDER = COMMAND_CENTER_SEARCH_GROUP_ORDER.flatMap((id) =>
   id === "messages" ? ["professor-fallback", id] : id === "professor-fallback" ? [] : [id],
 ) as readonly CommandCenterResultGroupId[];
-// Slice 78: what needs you, then the first-use examples, then where you left off, then this screen.
+// What needs you, then the first-use examples, then where you left off, then this screen.
 const COMMAND_CENTER_EMPTY_GROUP_ORDER = [
   "now",
   "try",
   "continue",
   "current-work",
-  // O2: the surface's most frecent rows lead the fallback, above plain "last used anywhere" recents.
+  // The surface's most frecent rows lead the fallback, above plain "last used anywhere" recents.
   "frecent",
   "recent",
   "quick-controls",
   "create-navigation",
 ] as const satisfies readonly CommandCenterResultGroupId[];
-// UX-14: a returning user (with a Continue row) resumes first; Try examples sit below the work. A row
+// A returning user (with a Continue row) resumes first; Try examples sit below the work. A row
 // that needs you (`now`) still leads.
 const COMMAND_CENTER_RETURNING_GROUP_ORDER = [
   "now",
@@ -469,18 +498,9 @@ function normalizeTimestamp(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.floor(value) : null;
 }
 
-function getBrowserStorage(): CommandStorage | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
 export function normalizeCommandRankingState(value: unknown): CommandRankingState {
   const source = value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
-  // R9: a stale `pinnedIds` field from a state saved before pinning was removed is simply
+  // A stale `pinnedIds` field from a state saved before pinning was removed is simply
   // dropped here, never read — so a "Pinned" group cannot silently reappear from old data.
   const recentById = new Map<string, CommandRecentEntry>();
   for (const value of Array.isArray(source.recent) ? source.recent : []) {
@@ -589,6 +609,9 @@ const CATEGORY_GROUP: Partial<Record<CommandCenterResultCategory, CommandCenterR
   professor: "navigation",
 };
 
+/** The open chat's own rows: they yield to a Top hit that matched better (see presentCommandCenterResults). */
+const CHAT_OWN_GROUPS: readonly CommandCenterResultGroupId[] = ["current-work", "chat-settings"];
+
 /** Prefix match or better: see the text scores in omnibar-search (exact 300+, prefix 200+). */
 const TOP_HIT_MIN_SCORE = 200;
 /**
@@ -602,11 +625,21 @@ const NEVER_TOP_HIT = new Set<CommandCenterResultGroupId>([
   "current-work",
   "context",
   "continue",
+  "features",
+  "chat-settings",
   "professor-suggested",
   "professor-fallback",
   "messages",
   "lorebook-entries",
   "docs",
+]);
+
+/** Never lifted above a promoted Mari row: her own rows, and rows that arrive after a server round trip. */
+const LATE_OR_MARI_GROUPS = new Set<CommandCenterResultGroupId>([
+  "professor-suggested",
+  "professor-fallback",
+  "messages",
+  "lorebook-entries",
 ]);
 
 /**
@@ -630,16 +663,66 @@ function findTopHit<T extends CommandCenterPresentableResult>(
   const pinned = ranked.find((result) => groupOf(result) === "top-hit");
   if (pinned) return pinned;
   const name = (result: T) => normalizeTextForMatch(result.title);
+  const exact = (result: T) => name(result) === typed;
+  const prefix = (result: T) => name(result).startsWith(typed);
+  // A row whose other name is exactly the text ("new character" for Create character) answers it as well as its title
+  // would: the Feature row that only lists the words ("Find characters online") must not lead it (QC panel 5 p10-12).
+  const exactAlias = (result: T) =>
+    ((result as { aliases?: readonly string[] }).aliases ?? []).some((alias) => normalizeTextForMatch(alias) === typed);
+  const word = (result: T) => name(result).includes(` ${typed}`);
+  // The open chat's own rows (its tools, "This chat's settings", verb rows) may be the Top hit too, when their title
+  // names the typed text; a switch or choice never is, since the Top hit is what Enter opens.
+  // A feature's action on the open chat ("Peek at this chat's prompt") is one of its own rows too, though it is listed
+  // under Feature: "prompt" in a chat is its Peek, not Media's Prompt Overrides (QC panel 4 #21).
+  const opensChatTool = (result: T) => (result as { action?: { kind?: unknown } }).action?.kind === "open-chat-tool";
+  const own = ranked.filter(
+    (result) => (CHAT_OWN_GROUPS.includes(groupOf(result)) || opensChatTool(result)) && result.control === undefined,
+  );
   // A title that starts with the text beats one where only a later word does:
   // "persona" leads with Persona library, not Show Characters in Persona Pickers.
-  const candidate =
-    eligible.find((result) => name(result).startsWith(typed)) ??
-    eligible.find((result) => name(result).includes(` ${typed}`));
+  // An exact title beats a longer title it only starts: "settings" is Settings, not Settings profiles
+  // (QC panel 3 AX17), whatever was used more lately.
+  // In a chat, its own tool is a better answer than one setting deep in another page: "prompt" is the chat's Peek
+  // prompt, not Media's Prompt Overrides (QC fix round 3). A page ("lorebook" for Lorebooks) still comes first.
+  const isPage = (result: T) => result.category !== "settings";
+  let candidate =
+    eligible.find(exact) ??
+    eligible.find(exactAlias) ??
+    own.find(exact) ??
+    own.find(prefix) ??
+    eligible.find((result) => prefix(result) && isPage(result)) ??
+    own.find(word) ??
+    eligible.find(prefix) ??
+    eligible.find(word);
+  // Verb rows ("Remove Eliza from this chat") score above any title match: one of them that names the text and
+  // outscored the pick is the Top hit instead.
+  const strongerOwn = own
+    .filter((result) => result !== candidate && (prefix(result) || word(result)))
+    .reduce<T | undefined>(
+      (best, result) => ((result.score ?? 0) > (best?.score ?? -Infinity) ? result : best),
+      undefined,
+    );
+  if (strongerOwn && candidate && (strongerOwn.score ?? 0) > (candidate.score ?? 0)) candidate = strongerOwn;
   if (!candidate) return null;
-  const firstShown = COMMAND_CENTER_SEARCH_GROUP_ORDER.filter((id) => !NEVER_TOP_HIT.has(id))
-    .map((id) => ranked.find((result) => groupOf(result) === id))
-    .find(Boolean);
-  return firstShown === candidate ? null : candidate;
+  // ST-11: an exact title is lifted above a Feature row too (see presentCommandCenterResults).
+  if ((name(candidate) === typed || exactAlias(candidate)) && ranked.some((result) => groupOf(result) === "features"))
+    return candidate;
+  // Only when nothing renders above it is the candidate already the first row. Every group counts here, the ones it
+  // is never taken from too: a Feature row above "Quick question for Harlan" for "quick" (QC panel 4 #21) left the
+  // chat third with no Top hit, and the open chat's own rows render above every category.
+  const candidateGroup = groupOf(candidate);
+  const above = COMMAND_CENTER_SEARCH_GROUP_ORDER.slice(
+    0,
+    Math.max(0, COMMAND_CENTER_SEARCH_GROUP_ORDER.indexOf(candidateGroup)),
+  );
+  const listed = (id: CommandCenterResultGroupId) => ranked.some((result) => groupOf(result) === id);
+  // A Feature row still leads a title that only has the word later on: "checkpoint" is Branches, not the chat
+  // "Seraphina - checkpoint 1" (ST-11). A title that starts with it does go above (QC panel 4 #21).
+  if (!prefix(candidate) && listed("features") && above.includes("features")) return null;
+  const anythingAbove = above.some(listed);
+  const firstOfItsGroup = ranked.find((result) => groupOf(result) === candidateGroup) === candidate;
+  const ownRow = CHAT_OWN_GROUPS.includes(candidateGroup);
+  return !anythingAbove && firstOfItsGroup && !ownRow ? null : candidate;
 }
 
 export function presentCommandCenterResults<T extends CommandCenterPresentableResult>(
@@ -648,6 +731,10 @@ export function presentCommandCenterResults<T extends CommandCenterPresentableRe
     query: string;
     filter?: CommandCenterCategoryFilter;
     rankingState?: CommandRankingState;
+    /** Groups the user opened with "Show more"; they list every row. */
+    expandedGroups?: ReadonlySet<string>;
+    /** Builds a group's "Show more" row from its hidden rows. Without it, groups are not capped. */
+    makeShowMoreRow?: (groupId: CommandCenterResultGroupId, hidden: T[]) => T;
   },
 ): CommandCenterPresentation<T> {
   const filter = options.filter ?? "all";
@@ -692,7 +779,8 @@ export function presentCommandCenterResults<T extends CommandCenterPresentableRe
     const groupOrder = groups.has("continue") ? COMMAND_CENTER_RETURNING_GROUP_ORDER : COMMAND_CENTER_EMPTY_GROUP_ORDER;
     const presentedGroups = groupOrder.flatMap((id) => {
       const groupResults = groups.get(id);
-      return groupResults ? [{ id, results: groupResults }] : [];
+      if (!groupResults) return [];
+      return [{ id, results: groupResults }];
     });
     return {
       filter,
@@ -710,16 +798,53 @@ export function presentCommandCenterResults<T extends CommandCenterPresentableRe
       : result.group && COMMAND_CENTER_SEARCH_GROUP_ORDER.includes(result.group)
         ? result.group
         : (CATEGORY_GROUP[result.category] ?? "navigation");
-  const topHit = findTopHit(results, groupOf, options.query);
+  // When Professor Mari's row is promoted (a question, a dead end), the best real row still leads as the Top hit: the first
+  // row is the one Enter opens, and Enter asks her only when nothing else is listed (QC panel 5 p5-13, p6-05).
+  const mariPromoted = results.some((result) => groupOf(result) === "professor-suggested");
+  const topHit =
+    findTopHit(results, groupOf, options.query) ??
+    (mariPromoted
+      ? (results.find(
+          (result) =>
+            result.id !== "ask-professor-mari" &&
+            result.control === undefined &&
+            !LATE_OR_MARI_GROUPS.has(groupOf(result)),
+        ) ?? null)
+      : null);
   for (const result of results) {
     addToGroup(result === topHit ? "top-hit" : groupOf(result), result);
   }
-  const groupOrder = isQuestionShaped(options.query)
+  const baseGroupOrder = isQuestionShaped(options.query)
     ? COMMAND_CENTER_QUESTION_GROUP_ORDER
     : COMMAND_CENTER_SEARCH_GROUP_ORDER;
+  // The Top hit is always the first row (QC fix round 3: "prompt" listed the Feature rows above it). The open chat's
+  // own rows follow it (QC panel 3 p6-03, p7-11: "agents" put the chat's agents switch above the Agents page), and
+  // one of them that matched better than any other row is the Top hit itself (see findTopHit). ST-11: so a row
+  // named exactly what was typed (a chat called "Seraphina - checkpoint 1") leads a feature row that matched one
+  // word inside it ("checkpoint").
+  const groupOrder: readonly CommandCenterResultGroupId[] = topHit
+    ? ["top-hit", ...baseGroupOrder.filter((id) => id !== "top-hit")]
+    : baseGroupOrder;
   const presentedGroups = groupOrder.flatMap((id) => {
     const groupResults = groups.get(id);
-    return groupResults ? [{ id, results: groupResults }] : [];
+    if (!groupResults) return [];
+    const { makeShowMoreRow } = options;
+    if (
+      !makeShowMoreRow ||
+      groupResults.length <= COMMAND_CENTER_GROUP_LIMIT ||
+      UNCAPPED_GROUPS.has(id) ||
+      options.expandedGroups?.has(id)
+    ) {
+      return [{ id, results: groupResults }];
+    }
+    const shown = groupResults.slice(0, COMMAND_CENTER_GROUP_LIMIT);
+    return [
+      {
+        id,
+        results: [...shown, makeShowMoreRow(id, groupResults.slice(COMMAND_CENTER_GROUP_LIMIT))],
+        total: groupResults.length,
+      },
+    ];
   });
   return {
     filter,
@@ -756,7 +881,7 @@ export function isOmnibarShortcut(event: OmnibarShortcutEvent, apple = isApplePl
   return isModLetterShortcut(event, "k", apple);
 }
 
-/** M18: Cmd+J / Ctrl+J, "Ask Prof. Mari about this". Same rules as {@link isOmnibarShortcut}. */
+/** Cmd+J / Ctrl+J, "Ask Prof. Mari about this". Same rules as {@link isOmnibarShortcut}. */
 export function isAskMariShortcut(event: OmnibarShortcutEvent, apple = isApplePlatform()): boolean {
   return isModLetterShortcut(event, "j", apple);
 }

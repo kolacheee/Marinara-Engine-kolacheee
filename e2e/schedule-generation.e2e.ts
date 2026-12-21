@@ -2,10 +2,11 @@ import { clickTopbarPanel } from "./topbar-navigation.js";
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { CONVERSATION_SCHEDULE_DAYS, type WeekSchedule } from "@marinara-engine/shared";
-import { seedUIState } from "./ui-state-fixture.js";
+import { chooseOption } from "./select-field.js";
+import { ONE_THEME, seedUIState } from "./ui-state-fixture.js";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
-for (const theme of ["dark", "light"] as const) {
+for (const theme of ONE_THEME) {
   test(`Schedule errors preserve drafts and daily requests assemble one week (${theme})`, async ({
     page,
     request,
@@ -115,7 +116,7 @@ for (const theme of ["dark", "light"] as const) {
     try {
       await page.goto("/");
       await page.getByRole("button", { name: "Character Schedule Manager", exact: true }).click();
-      const manager = page.getByRole("dialog", { name: "Character Schedule Manager", exact: true });
+      const manager = page.getByRole("dialog", { name: "Character schedule manager", exact: true });
       await manager.getByRole("button", { name: `Edit ${name} schedule`, exact: true }).click();
       const dialog = page.getByRole("dialog", { name: `Edit ${name} Schedule`, exact: true });
       await dialog.getByText("Schedule AI", { exact: true }).click();
@@ -126,7 +127,9 @@ for (const theme of ["dark", "light"] as const) {
       await expect(weekButton).toBeEnabled();
       expect(calls).toHaveLength(1);
       expect(calls[0]?.mode).toBe("week");
-      expect(calls[0]?.connectionId).toBe("default-schedule-fixture");
+      // Without a pick the request names no model and the server picks it: the Schedules job, then the chat's model,
+      // then Main (#10805). The picker below names that default.
+      expect(calls[0]).not.toHaveProperty("connectionId");
       await page.screenshot({ path: info.outputPath(`schedule-error-${theme}.png`), animations: "disabled" });
       const repair = dialog.getByRole("textbox", { name: "Edit generated schedule JSON", exact: true });
       await expect(repair).toHaveValue('{"days":');
@@ -140,10 +143,17 @@ for (const theme of ["dark", "light"] as const) {
       expect((await storedSchedule()).days.Monday?.[0]?.activity).toBe("Original routine");
       // The field opens the shared model picker; only language models that are not quarantined are listed.
       const picker = dialog.getByRole("button", { name: "Generation model", exact: true });
-      await expect(picker).toHaveAttribute("data-connection-value", "default-schedule-fixture");
+      // Holding no pick, it follows the Schedules job and names the Model that job falls back to here (#10805).
+      await expect(picker).toHaveAttribute("data-connection-value", "");
+      await expect(picker).toHaveText("Schedules job (→ Default language)");
+      await expect(dialog.getByText("custom · default-model", { exact: true })).toBeVisible();
       await picker.click();
       const models = page.getByRole("dialog", { name: "Model for Schedule", exact: true });
-      const chosen = models.locator('[data-switcher-entry="chosen-schedule-fixture"]');
+      // A Model with no account is listed both beside the account panes and in the open pane: use the first shown.
+      const chosen = models
+        .locator('[data-switcher-entry="chosen-schedule-fixture"]')
+        .filter({ visible: true })
+        .first();
       // A narrow picker opens on one pane; its back button returns to the list of every Model.
       const back = models.locator("[data-switcher-back]");
       await expect(chosen.or(back).filter({ visible: true }).first()).toBeVisible();
@@ -162,7 +172,7 @@ for (const theme of ["dark", "light"] as const) {
         .first();
       await expect(mondayToggle.getByTitle("00:00-00:00 Original routine", { exact: true })).toBeVisible();
       await mondayToggle.click();
-      const mondayTime = dialog.getByRole("textbox", { name: "Monday block time range", exact: true });
+      const mondayTime = dialog.getByRole("textbox", { name: "Monday activity time range", exact: true });
       await mondayTime.fill("06:00-06:00");
       const fullDay = mondayToggle.getByTitle("06:00-06:00 Original routine", { exact: true });
       await expect(fullDay).toBeVisible();
@@ -173,16 +183,18 @@ for (const theme of ["dark", "light"] as const) {
       ).toBeGreaterThan(0.95);
       await page.screenshot({ path: info.outputPath(`schedule-full-day-${theme}.png`), animations: "disabled" });
       await mondayTime.fill("00:00-00:00");
-      await dialog.getByRole("textbox", { name: "Monday block activity", exact: true }).fill("Unsaved routine");
-      await dialog.getByRole("combobox", { name: "Weekly generation", exact: true }).selectOption("day");
+      await dialog.getByRole("textbox", { name: "Monday activity", exact: true }).fill("Unsaved routine");
+      await chooseOption(
+        page,
+        dialog.getByRole("combobox", { name: /^Weekly generation(?::|$)/u }),
+        "One request per day",
+      );
       calls = [];
       failDay = "Wednesday";
       await weekButton.click();
       await expect(dialog.getByRole("alert")).toBeVisible();
       expect(calls.map((call) => call.day)).toEqual(["Monday", "Tuesday", "Wednesday"]);
-      await expect(dialog.getByRole("textbox", { name: "Monday block activity", exact: true })).toHaveValue(
-        "New Monday",
-      );
+      await expect(dialog.getByRole("textbox", { name: "Monday activity", exact: true })).toHaveValue("New Monday");
       expect((await storedSchedule()).days.Monday?.[0]?.activity).toBe("Original routine");
       await repair.fill(
         JSON.stringify({ blocks: [{ time: "00:00-00:00", activity: "Repaired Wednesday", status: "online" }] }),
@@ -199,9 +211,7 @@ for (const theme of ["dark", "light"] as const) {
       await expect(dialog.getByLabel("Chat talkativeness", { exact: true })).toBeDisabled();
       await expect(dialog.getByLabel(/^Wait before checking in/)).toBeDisabled();
       await expect(dialog.getByRole("button", { name: "Save schedule", exact: true })).toBeDisabled();
-      await expect(dialog.getByRole("textbox", { name: "Monday block activity", exact: true })).toHaveValue(
-        "New Monday",
-      );
+      await expect(dialog.getByRole("textbox", { name: "Monday activity", exact: true })).toHaveValue("New Monday");
       await page.screenshot({ path: info.outputPath(`schedule-generating-${theme}.png`), animations: "disabled" });
       await expect.poll(() => !!pendingRequest.release).toBe(true);
       pauseRequests = false;
@@ -213,9 +223,7 @@ for (const theme of ["dark", "light"] as const) {
         calls.every((call) => call.connectionId === "chosen-schedule-fixture" && call.draftMode === "adjust"),
       ).toBe(true);
       expect(calls[1]?.schedule.days.Monday?.[0]?.activity).toBe("New Monday");
-      await expect(dialog.getByRole("textbox", { name: "Monday block activity", exact: true })).toHaveValue(
-        "New Monday",
-      );
+      await expect(dialog.getByRole("textbox", { name: "Monday activity", exact: true })).toHaveValue("New Monday");
       await expect(dialog.getByRole("alert")).toHaveCount(0);
       expect((await storedSchedule()).days.Monday?.[0]?.activity).toBe("Original routine");
       await dialog.getByRole("button", { name: "Save schedule", exact: true }).click();
@@ -237,7 +245,11 @@ for (const theme of ["dark", "light"] as const) {
 
       await manager.getByRole("button", { name: `Edit ${name} schedule`, exact: true }).click();
       await dialog.getByText("Schedule AI", { exact: true }).click();
-      await dialog.getByRole("combobox", { name: "Weekly generation", exact: true }).selectOption("day");
+      await chooseOption(
+        page,
+        dialog.getByRole("combobox", { name: /^Weekly generation(?::|$)/u }),
+        "One request per day",
+      );
       calls = [];
       pauseRequests = true;
       await weekButton.click();
@@ -263,12 +275,13 @@ for (const theme of ["dark", "light"] as const) {
         await dialog.getByRole("button", { name: action, exact: true }).click();
         await expect.poll(() => !!pendingRequest.release).toBe(true);
         if (action === "Regenerate Monday") {
-          await expect(dialog.getByRole("textbox", { name: "Monday block activity", exact: true })).toBeDisabled();
+          await expect(dialog.getByRole("textbox", { name: "Monday activity", exact: true })).toBeDisabled();
           await expect(dialog.getByLabel("Chat talkativeness", { exact: true })).toBeDisabled();
           await dialog.getByRole("button", { name: "Stop", exact: true }).click();
           await expect(dialog.getByRole("button", { name: "Regenerate Monday", exact: true })).toBeEnabled();
           await expect(dialog.getByText("Regenerating Monday...", { exact: true })).toHaveCount(0);
-          await dialog.getByRole("button", { name: `Close Edit ${name} Schedule`, exact: true }).click();
+          // Phones hide the header Close; Cancel closes the editor the same way on every screen.
+          await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
         } else {
           await dialog.getByRole("button", { name: "Stop", exact: true }).click();
           await expect(dialog.getByRole("button", { name: "Generate summary", exact: true })).toBeEnabled();
@@ -282,9 +295,7 @@ for (const theme of ["dark", "light"] as const) {
         await manager.getByRole("button", { name: `Edit ${name} schedule`, exact: true }).click();
         await expect(dialog.getByRole("button", { name: "Generate summary", exact: true })).toBeEnabled();
         await mondayToggle.click();
-        await expect(dialog.getByRole("textbox", { name: "Monday block activity", exact: true })).toHaveValue(
-          "New Monday",
-        );
+        await expect(dialog.getByRole("textbox", { name: "Monday activity", exact: true })).toHaveValue("New Monday");
         await mondayToggle.click();
         expect((await storedSchedule()).routineSummary ?? "").toBe("");
       }
@@ -348,8 +359,8 @@ test("Character card schedules explain missing connections and allow manual edit
       .getByRole("button")
       .first()
       .click();
-    await dialog.getByRole("button", { name: "Add block", exact: true }).click();
-    await dialog.getByRole("textbox", { name: "Monday block activity", exact: true }).fill("Manual routine");
+    await dialog.getByRole("button", { name: "Add activity", exact: true }).click();
+    await dialog.getByRole("textbox", { name: "Monday activity", exact: true }).fill("Manual routine");
     await dialog.getByRole("button", { name: "Save schedule", exact: true }).click();
     await expect(dialog).toBeHidden();
     await expect

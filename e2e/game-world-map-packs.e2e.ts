@@ -11,12 +11,12 @@ import {
   type ExperienceMapPack,
 } from "@marinara-engine/shared";
 import { openGame } from "./game-ruleset-fight-fixture.js";
-import { seedUIState } from "./ui-state-fixture.js";
+import { seedUIState, seedClassicLayout } from "./ui-state-fixture.js";
 import { prepareViteFixtureDependencies } from "./vite-fixture-dependencies.js";
 import { wizardNextButton, wizardStepTitle } from "./game-wizard-steps.js";
 
 /**
- * Experience map packs (worldgen W9e), on screen: with an Experience that ships one turned on, the setup
+ * Experience map packs, on screen: with an Experience that ships one turned on, the setup
  * wizard shows its kit as set and offers only its maps; the game is made with the pick; turned off, the
  * player's own choices come back. A game started with a pack draws its overworld with the pack's tiles.
  */
@@ -39,7 +39,7 @@ const downriver = {
   ...worldOf(10),
   edits: { editsVersion: 1 as const, places: [{ id: renamed.id, name: "Newhaven" }] },
 };
-// Its story (worldgen W10) is part of the map: the game takes it with the world.
+// Its story is part of the map: the game takes it with the world.
 const downriverStory = checkStoryScript(
   { kit, ...downriver, world: compileGameWorld({ kit, ...downriver }) },
   { storyVersion: 1, events: [{ id: "home", when: { on: "arrive", place: renamed.id }, do: [{ tell: "Home." }] }] },
@@ -114,6 +114,7 @@ async function mountWizard(page: Page, testInfo: TestInfo): Promise<Locator> {
     rightPanelOpen: false,
     theme: testInfo.project.name === "desktop-chromium" ? "light" : "dark",
   });
+  await seedClassicLayout(page);
   await page.addInitScript((value) => localStorage.setItem("marinara:whats-new:seen-version", value), version);
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "What shall we cook tonight?", exact: true })).toBeVisible({

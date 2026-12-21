@@ -23,12 +23,353 @@
         background-color: #0f0f13 !important;
       }
     </style>
+    <style id="marinara-cascade-layers">
+      /* Cascade order for every stylesheet in the app (styles/README-theming.md):
+         mari-protected beats everything, so a theme can restyle the top bar, the chats sidebar,
+         the Library sidebar and Ctrl+K but never hide, move or blank them. mari-theme-important holds
+         a custom theme's !important rules, so they beat the app's own !important ones. The app's
+         CSS sits in mari-app, the Appearance pickers in mari-pickers, and the custom theme's normal
+         rules stay unlayered, so they win over both without !important.
+         translate/rotate/scale are written as var(--mari-none, none): the Safari 14 build target
+         otherwise folds them into transform: translate(0,0) rotate(0) scale(1), and a transform on
+         html, body or #root makes them the box for the fixed app shell, which collapses to 0px. */
+      @layer mari-protected, mari-theme-important, theme, base, components, utilities, mari-app, mari-pickers;
+      @layer mari-protected {
+        html,
+        body {
+          visibility: visible !important;
+          opacity: 1 !important;
+          transform: none !important;
+          translate: var(--mari-none, none) !important;
+          rotate: var(--mari-none, none) !important;
+          scale: var(--mari-none, none) !important;
+          filter: none !important;
+          clip-path: none !important;
+          mask: none !important;
+          content-visibility: visible !important;
+          pointer-events: auto !important;
+        }
+        html {
+          display: block !important;
+        }
+        body {
+          display: block !important;
+        }
+        #root {
+          display: block !important;
+          visibility: visible !important;
+          opacity: 1 !important;
+          transform: none !important;
+          translate: var(--mari-none, none) !important;
+          rotate: var(--mari-none, none) !important;
+          scale: var(--mari-none, none) !important;
+          filter: none !important;
+          clip-path: none !important;
+          mask: none !important;
+          content-visibility: visible !important;
+        }
+        /* Split view's second side in the phone layout: the app starts under the split bar, and holds
+           the phone shell's fixed panels so they open under it too. */
+        :root[data-ov-split-phone] [data-component="AppShell"] {
+          inset: var(--ov-topbar-height) 0 0 0 !important;
+          height: auto !important;
+          contain: layout !important;
+        }
+        [data-component="AppShell"] {
+          position: fixed !important;
+          /* The sides stop at a sideways phone's camera edge (globals.css sets the shell insets; 0 elsewhere).
+             Clamped, so a theme setting those variables can't push the app off screen. */
+          inset: 0 clamp(0px, var(--mari-shell-inset-right, 0px), 4rem) 0
+            clamp(0px, var(--mari-shell-inset-left, 0px), 4rem) !important;
+          display: flex !important;
+          visibility: visible !important;
+          opacity: 1 !important;
+          transform: none !important;
+          translate: var(--mari-none, none) !important;
+          rotate: var(--mari-none, none) !important;
+          scale: var(--mari-none, none) !important;
+          filter: none !important;
+          clip-path: none !important;
+          mask: none !important;
+          content-visibility: visible !important;
+        }
+        /* iPhone/iPad keyboard: Safari slides the visible area up, and the shell follows it (AppShell.tsx
+           writes the visible area's top and height; globals.css holds the same rule for the app's own layer).
+           Only while the keyboard is up, and clamped, so a theme still can't move or hide the shell. */
+        @media (max-width: 767px), (max-width: 1440px) and (hover: none) and (any-pointer: coarse) {
+          html[data-mari-ios-webkit][data-mari-software-keyboard-open]:not([data-ov-split-phone]) [data-component="AppShell"] {
+            position: absolute !important;
+            top: clamp(0px, var(--mari-visual-viewport-offset-top, 0px), 75lvh) !important;
+            bottom: auto !important;
+            height: clamp(8rem, var(--mari-visual-viewport-height, 100dvh), 100lvh) !important;
+          }
+        }
+        [data-component="OverhaulShellRow"],
+        [data-component="TopBar"],
+        [data-component="ChatSidebarSlot"]:not([aria-hidden="true"]),
+        [data-component="ChatSidebarPanel"]:not([aria-hidden="true"]),
+        [data-component="ChatSidebarPanel"]:not([aria-hidden="true"]) [data-component="ChatSidebar"],
+        [data-component="RightPanelDesktopSlot"]:not([aria-hidden="true"]),
+        [data-component="RightPanelDesktop"]:not([aria-hidden="true"]),
+        [data-component="RightPanelMobile"],
+        [data-component="GlobalOmnibar"],
+        [data-component="GlobalOmnibar.Panel"] {
+          visibility: visible !important;
+          opacity: 1 !important;
+          clip-path: none !important;
+          mask: none !important;
+          content-visibility: visible !important;
+          translate: var(--mari-none, none) !important;
+          rotate: var(--mari-none, none) !important;
+          scale: var(--mari-none, none) !important;
+        }
+        [data-component="TopBar"]:not(.is-autohide),
+        [data-component="ChatSidebarPanel"]:not([aria-hidden="true"]),
+        [data-component="RightPanelDesktop"]:not([aria-hidden="true"]),
+        [data-component="RightPanelMobile"] {
+          pointer-events: auto !important;
+          zoom: 1 !important;
+        }
+        header[data-overhaul-topbar="true"]:not(.is-autohide) {
+          display: flex !important;
+          position: relative !important;
+          inset: auto !important;
+          transform: none !important;
+          margin: 0 !important;
+          min-height: 2rem !important;
+        }
+        header[data-overhaul-topbar="mobile"] {
+          display: grid !important;
+          position: relative !important;
+          inset: auto !important;
+          transform: none !important;
+          margin: 0 !important;
+          min-height: 2.5rem !important;
+        }
+        /* The one time the app itself folds the phone bar away: typing on a phone held sideways, where the
+           keyboard leaves about 140 px (keyboard QC round 2, IR2-7). It comes back when the keyboard closes;
+           a theme still can't hide it (a theme can't set this attribute). */
+        @media (orientation: landscape) and (max-height: 500px) {
+          html[data-mari-software-keyboard-open] header[data-overhaul-topbar="mobile"] {
+            display: none !important;
+          }
+        }
+        [data-component="ChatSidebarSlot"]:not([aria-hidden="true"]),
+        [data-component="RightPanelDesktopSlot"]:not([aria-hidden="true"]) {
+          display: block !important;
+          position: relative !important;
+          inset: auto !important;
+          transform: none !important;
+          margin: 0 !important;
+          min-width: 10rem !important;
+        }
+        [data-component="ChatSidebarPanel"].mari-shell-panel-enter-left,
+        [data-component="RightPanelDesktop"].mari-shell-panel-enter-right {
+          display: block !important;
+          position: absolute !important;
+          top: 0 !important;
+          bottom: 0 !important;
+          transform: translate3d(0, 0, 0) !important;
+          margin: 0 !important;
+        }
+        [data-component="ChatSidebarPanel"].mari-shell-panel-enter-left {
+          left: 0 !important;
+          right: auto !important;
+        }
+        [data-component="RightPanelDesktop"].mari-shell-panel-enter-right {
+          right: 0 !important;
+          left: auto !important;
+        }
+        /* Chat rows stay visible: a theme can restyle them, not fade the list away. */
+        [data-component="ChatSidebarPanel"] [data-chat-row] {
+          visibility: visible !important;
+          opacity: 1 !important;
+        }
+        /* Fullscreen hides the top bar until the pointer reaches the top edge. A theme may restyle
+           it, but the bar must stay in the page and come back on hover, focus and when pinned. */
+        [data-component="TopBar"].is-autohide {
+          display: flex !important;
+          pointer-events: auto !important;
+          zoom: 1 !important;
+        }
+        .ov-topbar-hotzone {
+          display: block !important;
+          position: fixed !important;
+          top: 0 !important;
+          left: 0 !important;
+          right: 0 !important;
+          height: 6px !important;
+          visibility: visible !important;
+          pointer-events: auto !important;
+        }
+        :root[data-ov-topbar-pinned] [data-component="TopBar"].is-autohide,
+        .ov-topbar-hotzone:hover + [data-component="TopBar"].is-autohide,
+        [data-component="TopBar"].is-autohide:hover,
+        [data-component="TopBar"].is-autohide:has(:focus-visible),
+        html[data-mari-guard-measure] [data-component="TopBar"].is-autohide {
+          transform: none !important;
+          top: 0 !important;
+          margin: 0 !important;
+        }
+        /* After the chrome guard's measure the auto-hidden bar goes back in one step, not sliding away. */
+        html[data-mari-guard-settle] [data-component="TopBar"].is-autohide {
+          transition: none !important;
+        }
+        /* The top bar can carry art (--mari-top-bar-bg, or its own ::before/::after), but the art
+           stays under the tabs and icons and never takes their clicks. */
+        [data-component="TopBar"]::before,
+        [data-component="TopBar"]::after {
+          z-index: -1 !important;
+          pointer-events: none !important;
+        }
+        [data-component="TopBar"] > *,
+        [data-component="TopBar"] [role="tablist"],
+        [data-component="TopBar"] [role="tab"]:not(.is-clipped) {
+          visibility: visible !important;
+          clip-path: none !important;
+          mask: none !important;
+        }
+        /* Guard v3 (pictures): art attached anywhere inside the top bar (a strip on the tab row, a
+           picture on each tab's ::after) is stacked under the labels and icons, picture masks
+           can't erase them, a list-style picture can't blow the bar up, and a border-image outset
+           can't spill over the controls next to it. Chat rows keep their text the same way. */
+        [data-component="TopBar"] :is(button, a, [role="tab"], [role="tablist"]) {
+          isolation: isolate !important;
+        }
+        /* Guard v4: a control's ::before/::after stays on that control (position: relative), so a
+           picture on one tab can't spread over the whole bar, the chats toggle and the logo; and the
+           tab row stays a row (a list-item or block display would push the open chat tab away). A tab moved
+           to the overflow menu is out of the row and unseen (DesktopTabStrip measures it there). */
+        [data-component="TopBar"] :is(button, a, [role="tab"], .ov-tab:not(.is-clipped), .ov-mark) {
+          position: relative !important;
+        }
+        [data-component="TopBar"] :is(.ov-tabs, [role="tablist"]) {
+          display: flex !important;
+          list-style: none !important;
+        }
+        [data-component="TopBar"] *::before,
+        [data-component="TopBar"] *::after {
+          z-index: -1 !important;
+        }
+        [data-component="TopBar"] *,
+        [data-component="ChatSidebarPanel"] [data-chat-row],
+        [data-component="ChatSidebarPanel"] [data-chat-row] * {
+          mask: none !important;
+          -webkit-mask: none !important;
+        }
+        [data-component="TopBar"],
+        [data-component="TopBar"] * {
+          list-style-image: none !important;
+          border-image-outset: 0 !important;
+        }
+        /* The theme's art layers keep their place: the backdrop under everything, the ambient overlay
+           over the chat and pages but under the top bar (z-index 20) and the sidebars (lifted to 2). */
+        [data-mari-part="app-backdrop"],
+        [data-mari-part="ambient"] {
+          pointer-events: none !important;
+          transform: none !important;
+          translate: var(--mari-none, none) !important;
+          rotate: var(--mari-none, none) !important;
+          scale: var(--mari-none, none) !important;
+          margin: 0 !important;
+        }
+        [data-mari-part="app-backdrop"] {
+          position: fixed !important;
+          inset: 0 !important;
+          z-index: -2 !important;
+        }
+        [data-mari-part="ambient"] {
+          position: absolute !important;
+          inset: 0 !important;
+          width: auto !important;
+          height: auto !important;
+          z-index: 1 !important;
+        }
+        [data-mari-part="ambient"]::before,
+        [data-mari-part="ambient"]::after {
+          pointer-events: none !important;
+        }
+        [data-component="ChatSidebarSlot"]:not([aria-hidden="true"]),
+        [data-component="RightPanelDesktopSlot"]:not([aria-hidden="true"]) {
+          z-index: 2 !important;
+        }
+        /* --mari-ambient-placement: behind-cards: under the page and its cards, over the backdrop. */
+        :root[data-mari-ambient-behind] [data-mari-part="ambient"] {
+          z-index: -1 !important;
+        }
+        /* Window titles (round 5): the title row is the box its decorations are placed against, so
+           fixed or absolute window buttons stay inside their row instead of covering the chat. */
+        [data-mari-part="window-title"] {
+          contain: layout !important;
+        }
+        /* Pseudo-element decorations (scanlines, grain, vignettes) never take clicks. */
+        :is(html, body, #root, [data-component="AppShell"], [data-component="OverhaulShellRow"], main)::before,
+        :is(html, body, #root, [data-component="AppShell"], [data-component="OverhaulShellRow"], main)::after {
+          pointer-events: none !important;
+        }
+        /* The "Keep this theme?" and safe-mode bars live in a shadow root; only their host is reachable. */
+        mari-theme-safety {
+          all: initial !important;
+          display: block !important;
+          position: fixed !important;
+          z-index: 2147483647 !important;
+          left: 0 !important;
+          right: 0 !important;
+          bottom: 0 !important;
+          top: auto !important;
+          width: auto !important;
+          height: auto !important;
+          visibility: visible !important;
+          opacity: 1 !important;
+          transform: none !important;
+          filter: none !important;
+          pointer-events: none !important;
+        }
+        /* The chrome guard's "can it be seen" pass: for one task every element and pseudo-element is
+           hit-testable, so whatever is painted over a control answers, pointer-events: none or not. */
+        html[data-mari-guard-pierce]:not(#mari-pierce-x)::before,
+        html[data-mari-guard-pierce]:not(#mari-pierce-x)::after,
+        html[data-mari-guard-pierce] :not(#mari-pierce-x),
+        html[data-mari-guard-pierce] :not(#mari-pierce-x)::before,
+        html[data-mari-guard-pierce] :not(#mari-pierce-x)::after {
+          pointer-events: auto !important;
+        }
+        /* ...except the guard's own exempt layers: the app backdrop and the ambient overlay sit
+           under the protected bars by construction. */
+        html[data-mari-guard-pierce] :is([data-mari-part="app-backdrop"], [data-mari-part="ambient"]):not(#mari-pierce-x) {
+          pointer-events: none !important;
+        }
+        /* The chrome guard measures with and without the theme in one task; nothing may animate.
+           Frosted glass is off too: a theme's backdrop-filter switching on and off with the sheet,
+           on a window inside a frosted window, left Chrome unable to hit-test the page (every
+           point answered <html>), so the guard took Dewglass for covering the top bar and switched
+           it off with Chat settings open (Nov 19). The guard reads styles and hits, not pixels. */
+        html[data-mari-guard-measure] *,
+        html[data-mari-guard-measure] *::before,
+        html[data-mari-guard-measure] *::after {
+          transition: none !important;
+          -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+        }
+      }
+    </style>
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
+    <!-- Notes a Ctrl+K pressed before the app has loaded (QC panel 3 AX9). Plain, not a module: it runs at once. -->
+    <script src="/boot-keys.js"></script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- The app's icon on its dark background until the first render replaces it: a tablet showed a blank screen for
+         3-5 s while the scripts loaded (QC panel 6, p1-13). -->
+    <div id="root">
+      <div
+        aria-hidden="true"
+        style="position: fixed; inset: 0; display: grid; place-items: center; background: #0f0f13; pointer-events: none"
+      >
+        <img src="/icon-192.png" alt="" width="96" height="96" style="border-radius: 22px; opacity: 0.9" />
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

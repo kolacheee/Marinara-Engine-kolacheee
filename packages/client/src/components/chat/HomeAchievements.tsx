@@ -1,7 +1,8 @@
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
   BookOpen,
   Bot,
+  Compass,
   GraduationCap,
   Heart,
   Library,
@@ -22,6 +23,7 @@ import { useUIStore } from "../../stores/ui.store";
 import { cn } from "../../lib/utils";
 import { localizeAchievementDescription, localizeAchievementTitle } from "../../lib/achievement-localization";
 import { Modal } from "../ui/Modal";
+import { markThingTried } from "../../lib/things-to-try-progress";
 import { useTranslation } from "react-i18next";
 
 const ICONS: Record<AchievementDefinition["icon"], LucideIcon> = {
@@ -38,6 +40,7 @@ const ICONS: Record<AchievementDefinition["icon"], LucideIcon> = {
   lorebook: BookOpen,
   persona: Library,
   trophy: Trophy,
+  compass: Compass,
 };
 
 const CATEGORY_LABELS: Record<AchievementDefinition["category"], string> = {
@@ -45,16 +48,19 @@ const CATEGORY_LABELS: Record<AchievementDefinition["category"], string> = {
   community: "Community",
   creation: "Creation",
   milestone: "Milestone",
+  explorer: "Explorer",
 };
 
 function achievementTone(achievement: AchievementDefinition) {
-  if (achievement.rank === "bronze") return "oklch(0.65 0.15 55)";
-  if (achievement.rank === "silver") return "oklch(0.66 0.055 245)";
-  if (achievement.rank === "gold") return "oklch(0.72 0.17 82)";
-  if (achievement.category === "collection") return "oklch(0.7 0.16 205)";
-  if (achievement.category === "community") return "oklch(0.68 0.2 345)";
-  if (achievement.category === "creation") return "oklch(0.7 0.18 52)";
-  return "oklch(0.64 0.19 295)";
+  // Theme tokens (theme-tokens.css), so a theme can recolour the badges like the rest of Home.
+  if (achievement.rank === "bronze") return "var(--mari-achievement-bronze)";
+  if (achievement.rank === "silver") return "var(--mari-achievement-silver)";
+  if (achievement.rank === "gold") return "var(--mari-achievement-gold)";
+  if (achievement.category === "collection") return "var(--mari-achievement-collection)";
+  if (achievement.category === "community") return "var(--mari-achievement-community)";
+  if (achievement.category === "creation") return "var(--mari-achievement-creation)";
+  if (achievement.category === "explorer") return "var(--mari-achievement-explorer)";
+  return "var(--mari-achievement-milestone)";
 }
 
 function AchievementBadge({ achievement, locked }: { achievement: AchievementDefinition; locked: boolean }) {
@@ -148,8 +154,8 @@ function CompactAchievementHighlight({
   const tone = achievement
     ? achievementTone(achievement)
     : kind === "latest"
-      ? "oklch(0.76 0.19 52)"
-      : "oklch(0.79 0.16 205)";
+      ? "var(--mari-mode-roleplay)"
+      : "var(--mari-mode-conversation)";
 
   return (
     <span data-achievement-highlight={kind} className="flex min-w-0 items-center gap-1.5 py-0 sm:gap-2 sm:py-0.5">
@@ -268,6 +274,9 @@ export function HomeAchievements({
     onOpenChange?.(nextOpen);
   };
   const achievements = useAchievements(achievementsEnabled);
+  useEffect(() => {
+    if (open && showModal) markThingTried("X10");
+  }, [open, showModal]);
 
   const progressById = useMemo(
     () => new Map((achievements.data?.progress ?? []).map((item) => [item.id, item])),

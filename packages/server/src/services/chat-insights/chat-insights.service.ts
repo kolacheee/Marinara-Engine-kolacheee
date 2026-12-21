@@ -1,6 +1,4 @@
-// ──────────────────────────────────────────────
 // Chat insights: cross-chat search, per-chat stats and activity overview
-// ──────────────────────────────────────────────
 // Every scan walks one chat at a time through a chatId-scoped query so the
 // file store only has to keep the chat unit it is reading resident; nothing
 // here asks for the whole messages table at once.
@@ -22,6 +20,7 @@ import {
   type ChatSearchRole,
   type ChatStats,
   type ChatStatsMessage,
+  type GlobalChatSearchBranchInfo,
   type GlobalChatSearchResponse,
   type GlobalChatSearchResult,
 } from "@marinara-engine/shared";
@@ -30,6 +29,7 @@ import { chats, characters, messages } from "../../db/schema/index.js";
 import { eq, inArray } from "../../db/file-query.js";
 import { createCharactersStorage } from "../storage/characters.storage.js";
 import { resolveChatUserIdentity } from "../chat-user-identity.js";
+import { parseJsonRecord } from "../../utils/large-json.js";
 
 type ChatRow = typeof chats.$inferSelect;
 type MessageRow = typeof messages.$inferSelect;
@@ -41,17 +41,6 @@ const CHAT_MODES = new Set<ChatMode>(["conversation", "roleplay", "game"]);
 export const GLOBAL_SEARCH_MAX_LIMIT = 100;
 export const GLOBAL_SEARCH_MAX_OFFSET = 1_000;
 export const GLOBAL_SEARCH_TIME_BUDGET_MS = 8_000;
-
-function parseRecord(raw: unknown): Record<string, unknown> {
-  if (raw && typeof raw === "object" && !Array.isArray(raw)) return raw as Record<string, unknown>;
-  if (typeof raw !== "string" || !raw) return {};
-  try {
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {};
-  } catch {
-    return {};
-  }
-}
 
 function parseIdList(raw: unknown): string[] {
   const value =
@@ -68,7 +57,7 @@ function parseIdList(raw: unknown): string[] {
 }
 
 export function isInternalAssistantChat(chat: { metadata?: unknown }): boolean {
-  return parseRecord(chat.metadata).internalAssistant === PROFESSOR_MARI_INTERNAL_CHAT_MARKER;
+  return parseJsonRecord(chat.metadata).internalAssistant === PROFESSOR_MARI_INTERNAL_CHAT_MARKER;
 }
 
 const VISIBILITY_FLAGS = ["hiddenFromUser", "commandOnly", "roleplayPrivateOnly"] as const;
@@ -82,7 +71,7 @@ export function isReaderVisibleMessage(message: { role?: unknown; content?: unkn
   if (typeof message.content !== "string" || message.content.trim().length === 0) return false;
   const extra = message.extra;
   if (typeof extra === "string" && !VISIBILITY_FLAGS.some((flag) => extra.includes(flag))) return true;
-  const record = parseRecord(extra);
+  const record = parseJsonRecord(extra);
   return VISIBILITY_FLAGS.every((flag) => record[flag] !== true);
 }
 
@@ -96,11 +85,28 @@ async function listChatMessages(db: DB, chatId: string): Promise<MessageRow[]> {
 
 async function listUserChats(db: DB): Promise<ChatRow[]> {
   const rows = (await db.select().from(chats)) as ChatRow[];
-  return rows.filter((chat) => !isInternalAssistantChat(chat));
+  // Chats in Recently deleted are left out of search and insights.
+  return rows.filter((chat) => !chat.deletedAt && !isInternalAssistantChat(chat));
 }
 
 function chatActivityTime(chat: ChatRow): number {
   return parseChatTimestamp(chat.lastMessageAt) ?? parseChatTimestamp(chat.updatedAt) ?? 0;
+}
+
+/** The group and branch name/number, so the client can tell a branch from the chat it was made from (#28). */
+function searchBranchInfo(chat: ChatRow): GlobalChatSearchBranchInfo {
+  let metadata: Record<string, unknown> = {};
+  try {
+    const parsed: unknown = typeof chat.metadata === "string" ? JSON.parse(chat.metadata) : chat.metadata;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) metadata = parsed as Record<string, unknown>;
+  } catch {
+    metadata = {};
+  }
+  return {
+    chatGroupId: chat.groupId ?? null,
+    chatBranchName: typeof metadata.branchName === "string" ? metadata.branchName : null,
+    chatBranchNumber: typeof metadata.branchNumber === "number" ? metadata.branchNumber : null,
+  };
 }
 
 /** Lazily resolves character display names, parsing each card at most once per scan. */
@@ -116,7 +122,7 @@ function createCharacterNameCache(db: DB) {
         .where(inArray(characters.id, missing));
       for (const id of missing) names.set(id, null);
       for (const row of rows) {
-        const name = parseRecord(row.data).name;
+        const name = parseJsonRecord(row.data).name;
         names.set(row.id, typeof name === "string" && name.trim() ? name.trim() : null);
       }
     },
@@ -126,7 +132,7 @@ function createCharacterNameCache(db: DB) {
   };
 }
 
-// ── Global search ──
+// Global search
 
 export interface GlobalChatSearchParams {
   query: string;
@@ -219,6 +225,7 @@ export async function searchAllChats(db: DB, params: GlobalChatSearchParams): Pr
     const rows = await listChatMessages(db, chat.id);
     const pending: Array<{ row: MessageRow; index: number }> = [];
     let chatMatches = 0;
+    const branchInfo = searchBranchInfo(chat);
     // Newest matches first inside each chat, so recent context surfaces sooner.
     for (let index = rows.length - 1; index >= 0; index -= 1) {
       const row = rows[index]!;
@@ -239,6 +246,7 @@ export async function searchAllChats(db: DB, params: GlobalChatSearchParams): Pr
       const castIds = parseIdList(chat.characterIds);
       await names.load(castIds);
       response.chats.push({
+        ...branchInfo,
         chatId: chat.id,
         chatName: chat.name,
         chatMode: chat.mode as ChatMode,
@@ -255,6 +263,7 @@ export async function searchAllChats(db: DB, params: GlobalChatSearchParams): Pr
       const snippet = buildChatSearchSnippet(row.content, query);
       const speaker = rowRole === "assistant" && chat.mode !== "game";
       const result: GlobalChatSearchResult = {
+        ...branchInfo,
         chatId: chat.id,
         chatName: chat.name,
         chatMode: chat.mode as ChatMode,
@@ -276,7 +285,7 @@ export async function searchAllChats(db: DB, params: GlobalChatSearchParams): Pr
   return response;
 }
 
-// ── Per-chat stats ──
+// Per-chat stats
 
 export interface ChatStatsParams {
   timezoneOffsetMinutes?: number;
@@ -290,7 +299,7 @@ export function normalizeTimezoneOffset(value: unknown): number {
 
 function readGenerationUsage(extra: unknown): { prompt: number | null; completion: number | null } {
   if (typeof extra === "string" && !extra.includes("generationInfo")) return { prompt: null, completion: null };
-  const info = parseRecord(parseRecord(extra).generationInfo);
+  const info = parseJsonRecord(parseJsonRecord(extra).generationInfo);
   const number = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : null);
   return { prompt: number(info.tokensPrompt), completion: number(info.tokensCompletion) };
 }
@@ -335,7 +344,7 @@ export async function computeStoredChatStats(db: DB, chat: ChatRow, params: Chat
   });
 }
 
-// ── Activity overview ──
+// Activity overview
 
 export const ACTIVITY_CACHE_TTL_MS = 60_000;
 export const ACTIVITY_TOP_CHAT_LIMIT = 8;

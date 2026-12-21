@@ -18,7 +18,7 @@ const FACE_POSITIONS: Record<number, string[]> = {
 };
 
 /**
- * Q6: what a row, card or chip is, at a glance. One component for the omnibar rows, Mari's
+ * What a row, card or chip is, at a glance. One component for the omnibar rows, Mari's
  * reference, outcome and next-step cards, the "Aware of" chips and her Chats panel.
  *
  * - A portrait (`src`) keeps its picture and gets the type as a small corner badge.
@@ -66,10 +66,16 @@ export function ResultTypeIcon({
   const badged = Boolean(TypeIcon && (stacked || src));
   const badgeAccent = badged ? getValidatedCommandCenterAccent(accent) : undefined;
 
+  // Round 6: a character or persona with no picture is an avatar placeholder, so a theme's stock
+  // avatars (--mari-user-avatar-image, data-mari-part="avatar-placeholder") show here too.
+  const placeholderRole =
+    !src && !stacked ? (type === "character" ? "assistant" : type === "persona" ? "user" : null) : null;
   return (
     <span
       aria-hidden="true"
       data-result-type={type}
+      data-mari-part={placeholderRole ? "avatar-placeholder" : undefined}
+      data-role={placeholderRole ?? undefined}
       className={cn("result-type-icon relative inline-flex size-9 shrink-0", className)}
     >
       {stacked ? (

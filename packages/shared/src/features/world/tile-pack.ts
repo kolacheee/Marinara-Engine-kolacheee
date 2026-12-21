@@ -1,5 +1,4 @@
-// ──────────────────────────────────────────────
-// Tile packs (worldgen W9a): the overworld's and the towns' art as data, a palette and every tile as
+// Tile packs: the overworld's and the towns' art as data, a palette and every tile as
 // sixteen rows of sixteen characters, one per pixel: a palette index from `0-9a-zA-Z`, or "." for clear.
 // The Engine's own drawn packs are drawn in code (scripts/art/build-overworld-tiles.mjs), and its art is
 // image packs (scripts/art/pack-builtin-art.mjs); a pack made in Pixelforge, or shared as a file, has the
@@ -10,7 +9,6 @@
 // rect of whole cells: one cell, or a sprite of several (a house over its lot, a tree two cells high).
 // The sheets travel inside the pack as data URLs, so the library, share files and map packs carry an
 // image pack as they carry a drawn one.
-// ──────────────────────────────────────────────
 import { z } from "zod";
 import { WORLD_FURNITURE } from "./furniture.js";
 import { WORLD_EDGE_BLOCK_ROWS, WORLD_EDGE_TERRAINS, WORLD_MAP_EDGE_TERRAINS } from "./edges.js";
@@ -88,6 +86,11 @@ function dungeonTileIds() {
     // out of a room through its back wall).
     "dn_door_wall",
     "dn_liquid",
+    // A wall's face where a floor lies below it, its top elsewhere and a door standing in a doorway (image
+    // packs, 2026-11-16): a pack without them draws every wall cell as dn_wall.
+    "dn_wall_face",
+    "dn_wall_top",
+    "dn_door_wall",
     ...WORLD_MAP_EDGE_TERRAINS.map((terrain) => `edge_${terrain}` as const),
     "dn_prop0",
     "dn_prop1",
@@ -240,7 +243,7 @@ export const WORLD_TILE_IDS = Object.freeze([
   // A site on the overworld the party can walk into (a cave, mine or ruin outside any town): its marker, a
   // pack's own (image packs; each variant a kind of site, picked per place).
   "site",
-  // Towns laid out freely (image packs; map editor Phase 2): a bridge over water, a hedge or fence, and a
+  // Towns laid out freely (image packs): a bridge over water, a hedge or fence, and a
   // pack's eight decorations. Fields draw as the farmland look, paths and water with their edge tiles.
   "bridge",
   "hedge",
@@ -282,7 +285,7 @@ export const WORLD_TILE_IDS = Object.freeze([
   ...dungeonTileIds(),
 ] as const);
 export type WorldTileId = (typeof WORLD_TILE_IDS)[number];
-/** Ground an image pack may draw as a pattern (user, 2026-10-05, ground art in many looks): a variant larger
+/** Ground an image pack may draw as a pattern (ground art in many looks): a variant larger
  *  than one cell is a texture laid over the ground by position (a cell at (x, y) draws the pattern's cell at
  *  (x mod w, y mod h)), so a texture several cells across tiles without a seam or a visible repeat. The first
  *  such variant is the pattern; the others are left aside, since mixing two would show where they meet. */
@@ -300,6 +303,8 @@ export const WORLD_PATTERN_TILE_IDS: readonly WorldTileId[] = Object.freeze([
   "dn_wall",
   "dn_wall_face",
   "dn_liquid",
+  "dn_wall_face",
+  "dn_wall_top",
 ]);
 /** Tiles only an image pack draws (whole buildings as sprites); a drawn pack's roofs and fronts stand in. */
 export const WORLD_IMAGE_ONLY_TILE_IDS: readonly WorldTileId[] = Object.freeze([

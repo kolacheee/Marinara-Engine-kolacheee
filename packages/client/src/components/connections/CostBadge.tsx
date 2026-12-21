@@ -1,8 +1,6 @@
-// ──────────────────────────────────────────────
 // CostBadge — the one cost word on a model row: "Included", "2x", "Free", or "Paid" where a plan catalog
 // mixes paid models in. A pay-per-use model with a known price shows "$in · $out" per 1M tokens; without one it
 // shows nothing. RetiringHint is the quiet amber "Retiring <date>".
-// ──────────────────────────────────────────────
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import type { ConnectionModelCost, ModelCatalogPricing } from "@marinara-engine/shared";
@@ -72,11 +70,14 @@ export function CostBadge({
   cost,
   showPaid = false,
   pricing,
+  plain = false,
 }: {
   cost?: ConnectionModelCost;
   showPaid?: boolean;
   /** A pay-per-use model with a known price shows it instead of "Paid". */
   pricing?: ModelCatalogPricing;
+  /** Plain small text instead of a chip, for a line of text such as a model's account line. */
+  plain?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const shown = useUIStore((s) => s.showCostBadges);
@@ -93,6 +94,20 @@ export function CostBadge({
     (multiplier
       ? t("connections.cost.multiplierHint", { multiplier })
       : t(`connections.cost.${cost as "included" | "free" | "paid"}Hint`));
+  if (plain)
+    return (
+      <span
+        data-model-cost={price ? "price" : multiplier ? "multiplier" : cost}
+        title={hint}
+        className={cn(
+          "shrink-0 whitespace-nowrap tabular-nums",
+          // A boosted rate keeps the accent, as its chip does: it draws more from the allowance.
+          multiplier && "text-[var(--marinara-chat-chrome-accent)]",
+        )}
+      >
+        {label}
+      </span>
+    );
   return (
     <span
       data-model-cost={price ? "price" : multiplier ? "multiplier" : cost}
@@ -100,10 +115,15 @@ export function CostBadge({
       className={cn(
         PILL,
         "tabular-nums",
-        // A multiplier is plan information, not a warning, so it stays neutral like "Paid".
-        cost === "paid" || multiplier
+        // One accent family, so the pills follow the user's accent (UI colours, not green/red).
+        // A status, not an action: covered at the normal rate ("Plan", "Free") is grey text in a faint accent
+        // outline, so a column of them stays quieter than the model names. A boosted rate ("Plan ×2") adds the
+        // accent tint, text and a stronger border, since it draws more from the allowance. "Paid" stays neutral.
+        cost === "paid"
           ? "border-[var(--border)] text-[var(--muted-foreground)]"
-          : "border-transparent bg-[color-mix(in_srgb,var(--color-emerald-500)_13%,transparent)] text-[color-mix(in_srgb,var(--color-emerald-500)_70%,var(--foreground)_30%)]",
+          : multiplier
+            ? "border-[color-mix(in_srgb,var(--marinara-chat-chrome-accent)_55%,transparent)] bg-[color-mix(in_srgb,var(--marinara-chat-chrome-accent)_18%,transparent)] text-[var(--marinara-chat-chrome-accent)]"
+            : "border-[color-mix(in_srgb,var(--marinara-chat-chrome-accent)_30%,transparent)] bg-transparent text-[var(--muted-foreground)]",
       )}
     >
       {label}

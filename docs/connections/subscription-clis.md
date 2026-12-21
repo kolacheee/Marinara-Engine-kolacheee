@@ -8,7 +8,7 @@ The plan you need:
 - **OpenAI (ChatGPT)**: a ChatGPT account. Usage limits depend on the plan.
 - **Grok CLI (Subscription)**: SuperGrok or X Premium+.
 
-## Add a subscription account
+## Add a subscription connection
 
 Before you start, know that the CLI must be installed and signed in on the computer that runs the Marinara server. This is not the phone or browser you view Marinara on. If Marinara runs on another computer or in Docker, do steps 1 and 2 there. The `npm` commands need Node.js, which you have if you installed Marinara from source. See [Installation](../INSTALLATION.md).
 
@@ -27,8 +27,8 @@ For Grok, the app shows this install command. If it does not run on your system,
 curl -fsSL https://x.ai/cli/install.sh | bash
 ```
 
-3. In Marinara, click **Connections** in the top bar, then click **Add**.
-4. Under **Chat**, click your service. These services have the tag **Sign in**.
+3. In Marinara, open **Library → Connections** and click **New connection**.
+4. On the **Text** tab, under **Subscriptions**, click your service. These services have the tag **Sign in**.
 5. The window says **Sign in first** and names the command. There is no key field. Click **Connect**. Marinara tests the login. **Connected** means it works.
 6. Pick a model from the list, then click **Done**. For Grok CLI you can also leave the model empty, which uses the CLI's own default (see [Grok CLI (Subscription)](#grok-cli-subscription)).
 
@@ -64,9 +64,11 @@ Use **Diagnose model routing** when you asked for a large model such as Opus but
 
 ## OpenAI (ChatGPT)
 
-This service uses your ChatGPT account through the Codex CLI. Marinara reads the local Codex login file and refreshes the session when it can.
+This service uses your ChatGPT account through the Codex CLI. Marinara reads the local Codex login file and refreshes the session when it can. Every request in a chat carries the same cache key, so the service can reuse the unchanged start of your prompt, which spends less of your plan.
 
-To set how long Codex thinks before it answers, open **Edit model**, turn on **Use custom defaults for this model**, and pick a **Reasoning Effort**. It starts at **Default**, which keeps Codex's own level for the model. A chat can pick its own level in **Advanced Parameters**. The level in a preset does not change it. A Codex model used as a fallback follows only its own level, and agents on the model use the model's level. The levels you see match the ones available for the model you chose.
+Unlike the Claude and Grok subscriptions, a ChatGPT login supports tool calls, so Professor Mari, custom tools and Game Mode's dice and tools work on it.
+
+To set how long Codex thinks before it answers, open **Edit model**, turn on **Use custom defaults for this model**, turn on the Send switch of **Reasoning Effort** and pick a level. It starts at **Default**, which keeps Codex's own level for the model. A chat can pick its own level in **Advanced parameters**. The level in a preset does not change it. A Codex model used as a fallback follows only its own level, and agents on the model use the model's level. The levels you see match the ones available for the model you chose.
 
 ## Grok CLI (Subscription)
 
@@ -77,15 +79,17 @@ This service runs the Grok CLI on the Marinara computer. Two things differ from 
 
 In the model editor, **Use the Grok CLI default** leaves the model empty so the CLI picks its own. The editor names `grok-composer-2.5-fast` as usually the safest model for roleplay, because Marinara runs the CLI headless, with Grok's own tools, memory, web search, plans, and subagents turned off.
 
+Marinara also keeps out what the CLI would load from your home folder for coding work: Claude Code and Cursor rules, `CLAUDE.md` files, skills, hooks, and MCP servers. Your chat requests to xAI don't carry them, and each request is smaller. Token counts for Grok replies come from the CLI itself, including the tokens xAI read from its cache.
+
 ## Plan usage
 
-Claude (Subscription) and OpenAI (ChatGPT) accounts can show how much of your plan's limits you have used.
+Claude (Subscription) and OpenAI (ChatGPT) connections can show how much of your plan's limits you have used.
 
-1. Click **⋯** on the account's row, choose **Edit account**, and open **Usage and balance**.
+1. Click **⋯** on the connection's row, choose **Edit connection**, and open **Usage and balance**.
 2. If outside reads are off, click **Turn on**.
 3. Turn on **Show the usage meter on the card**, then save.
 
-Each limit window gets a bar with the percent used and when it resets, for example `58% · resets in 2h`. The same bars appear in a chat's connection picker and in the chat's **Connection** settings while this account is active. They do not appear for **Shuffle**.
+Each limit window gets a bar with the percent used and when it resets, for example `58% · resets in 2h`. The same bars appear in a chat's connection picker and in the chat's **Connection** settings while this connection is active. They do not appear for **Shuffle**.
 
 - The bars count everything on your plan, not only Marinara. For Claude that includes Claude Code and claude.ai. For ChatGPT it includes all Codex use, such as the Codex CLI. Chats on chatgpt.com have their own limits and are not included.
 - The services report a percent for each window and no token counts.
@@ -96,7 +100,7 @@ Each limit window gets a bar with the percent used and when it resets, for examp
 ## Limits of these services
 
 - They need a paid plan (or an eligible ChatGPT plan) and the CLI signed in on the Marinara computer.
-- None of them offers embeddings. Lorebook semantic search and memory recall need a separate account for embeddings.
+- None of them offers embeddings. Lorebook semantic search and memory recall need a separate connection for embeddings.
 - **Send test message** needs a model chosen first, except for Grok CLI.
 
 ## Related guides

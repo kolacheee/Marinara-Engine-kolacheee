@@ -6,32 +6,49 @@ The values come from tracker agents. An agent is a helper that runs alongside re
 
 ## Turn on the HUD
 
-1. Open **Chat Settings** with the sliders button in the chat.
-2. Go to **Agents** and turn on **Enable Agents**.
-3. Add the agents from the lists below the switch. For a basic HUD, add **World State** first. Add **Persona Stats**, **Character Tracker** or **Quest Tracker** for more.
-4. Send a message.
+Tracker agents are downloadable, so a new install has none yet.
 
-After the reply, the tracker appears. On a phone you see the **World State** button. On a computer you see the **Tracker Panel** or the **Trackers** window (see below). The widget table lists which agent feeds which widget.
+The quickest way is **Add a basic HUD**. It is in the empty Tracker panel and in **Chat settings → Agents**, under **Enable agents**. It turns on **World State** and **Character Tracker** for the chat: the place, time, weather and who is there. If they are not installed yet, Marinara asks before it downloads them. The HUD fills in after the next reply.
 
-If it did not work: with no tracker agents on, the HUD shows no widgets. Check that **Enable Agents** is on.
+To pick the agents yourself:
+
+1. Get the agents once: open **Library → Agents**, find **World State** (and any of **Persona Stats**, **Character Tracker** or **Quest Tracker** you want) and install it. In Chat settings, the **Browse agents** button under **Agents** opens the same place.
+2. Open **Chat settings** (top right).
+3. Go to **Agents** and turn on **Enable agents**. In the **Quick** view, the **Agents** switch does the same.
+4. Add the agents from the lists below the switch. For a basic HUD, add **World State** first.
+5. Send a message.
+
+After the reply, the tracker appears: in the **Tracker panel** or the **Trackers** window (see below). The widget table lists which agent feeds which widget.
+
+To find the switches later, type "tracker" in **Find a setting** at the top of Chat settings, or press **Ctrl+K** (**⌘K** on a Mac) anywhere.
+
+If it did not work: with no tracker agents on, the Tracker panel says "No trackers in this chat yet." Its **Set up trackers** button opens **Chat settings** at **Agents**. Check that **Enable agents** is on and that at least one tracker agent is added.
 
 ## Where the HUD appears
 
-On a phone, the trackers are the movable **World State** and **Player & Tracker** buttons. Tap one to open its panel, and **X** to close it. Once World State has details, its button shows a small banner with the location, day, time, weather and temperature. Drag the buttons anywhere. Your chat remembers where you put them. They follow your **Chat widget style** in **Settings → Appearance → App**.
+The **Tracker panel** switch decides where the trackers show. It is in three places in **Chat settings**, and all three are the same switch:
 
-On a computer, the same trackers appear in one of two places:
+- the die button in the Chat settings title bar (docked or floating),
+- the **Tracker panel** switch in the **Quick** view, next to **Agents** and **Translate**,
+- the **Tracker panel** row at the top of **Agents → Trackers control**.
 
-- The **Tracker Panel**: a side panel beside your messages. It is on by default. The die button in the **Chat Settings** title bar turns it on and off.
-- The **Trackers** window: a movable window that holds the trackers when the Tracker Panel is off.
+On a phone or an upright tablet, a thin scene strip under the top bar shows where and when the scene is and who is there, whether the Tracker panel is on or off. Tap it to open the Tracker sheet. The sheet covers the chat like a dialog: drag its handle up for the whole screen, and tap outside it, press **Esc** or tap **X** to close it.
 
-You use only one of the two at a time. See [The Tracker Panel](#the-tracker-panel) and [The Trackers window](#the-trackers-window).
+On a computer (and an iPad held sideways):
+
+- With the Tracker panel on, it is a side panel beside your messages. See [The Tracker panel](#the-tracker-panel).
+- With the Tracker panel off, the trackers sit in the movable **Trackers** window. See [The Trackers window](#the-trackers-window).
+
+In the classic layout on a phone, the trackers are the movable **World State** and **Player & Tracker** buttons instead. Tap one to open its panel, and **X** to close it. Once World State has details, its button shows a small banner with the location, day, time, weather and temperature. Drag the buttons anywhere. Your chat remembers where you put them. They follow your **Chat widget style** in **Settings → Appearance → Chat buttons & windows**.
+
+A value no tracker has filled in yet reads **Not set yet**. Click it to type one yourself.
 
 ## The HUD widgets
 
 | Widget | Needs this agent | Shows |
 | --- | --- | --- |
 | **World State** | World State | Location, date, time, weather, temperature and your custom world fields |
-| **Persona Stats** | Persona Stats | Your persona's status bars and a status line |
+| **Persona Stats** | Persona Stats | Your persona's status bars and a status line, plus RPG pools, an outfit and custom fields when switched on |
 | **Present Characters** | Character Tracker | Who is in the scene, with mood, look and custom fields |
 | **Inventory** | Persona Stats | Items you carry, with quantities |
 | **Inventory Tracker** | Inventory Tracker | Separate lists for currencies, equipped gear and carried items |
@@ -40,7 +57,7 @@ You use only one of the two at a time. See [The Tracker Panel](#the-tracker-pane
 
 The **Inventory** widget comes from the **Persona Stats** agent, so turn that on to get both. The **Inventory Tracker** is separate. It keeps entries in three groups, **Currencies**, **Equipped** and **Inventory**, and never lists equipped gear twice.
 
-Each entry is a small pill. A quantity shows as `×4` only when it is more than one. To change a quantity of one, turn on add mode or lock mode: both show the quantity control on every entry. Add mode is the **+** button in the Tracker Panel header. [Lock mode](#lock-mode) is explained below.
+Each entry is a small pill. A quantity shows as `×4` only when it is more than one. To change a quantity of one, turn on add mode or lock mode: both show the quantity control on every entry. Add mode is **Add** under **Edit trackers** in the Tracker panel header, or **Edit trackers** (the pencil) on the Inventory in the Trackers window. [Lock mode](#lock-mode) is explained below.
 
 **Present Characters** shows up to three character emoji plus a "+N" count. **Inventory** and **Custom Tracker** show their entries one at a time.
 
@@ -48,11 +65,11 @@ Each entry is a small pill. A quantity shows as `×4` only when it is more than 
 
 Every field is editable, so you can correct a value the AI got wrong. Your edit saves at once. The next reply starts from your corrected value, also when you regenerate or swipe the reply you corrected.
 
-1. Open the tracker: tap its button on a phone, or open its section in the Tracker Panel or Trackers window on a computer.
+1. Open the tracker: tap its button on a phone, or open its section in the Tracker panel or Trackers window on a computer.
 2. Click the value and type the new one.
 
 - **World State**: **Location**, **Date**, **Time**, **Weather**, **Temperature** and custom world fields.
-- **Persona Stats**: a **Status** line, and named bars with a current and a max value. Add or remove bars.
+- **Persona Stats**: a **Status** line, and named bars with a current and a max value. Add or remove bars. With the matching **Persona fields** switched on in the agent, it also shows an **Outfit** line, your custom fields, and your RPG pools such as HP and MP under the bars. Edit and lock them like the bars; pools and custom field names come from the persona and the agent's settings.
 - **Present Characters**: add or remove characters. Edit each one's emoji, name, **Mood**, **Look**, **Outfit**, **Thinks** (private thoughts) and custom fields. You can upload an avatar for each one. The **Auto** button turns "Auto-generate avatars" on or off.
 - **Inventory**: add or remove items. Edit names and quantities.
 - **Inventory Tracker**: add or remove entries under **Currencies**, **Equipped** and **Inventory**. To move an item to another group, remove it and add it there.
@@ -71,11 +88,15 @@ Tracker agents overwrite HUD values after each turn. Lock mode lets you pin a va
 
 To unlock, click the same button again (**Unlock field**). To leave lock mode, click the top toggle again (**Exit lock mode**). Lock mode is shared across the whole HUD, so turning it on in one tracker shows the lock buttons everywhere.
 
+On a phone or an upright tablet there is no lock toggle on the tracker. Tap the scene strip to open the Tracker sheet, tap **Edit trackers** (the pencil), then tap **Lock** in the tool bar (**Hide**, **Lock**, **Add**, **Delete**). Tap a value's lock to lock it, and tap **Done** when you finish. The Tracker panel on a computer has the same **Edit trackers** → **Lock** path.
+
+When someone the tracker kept as a side character gets their own character card in the chat, the next tracker run moves their entry to the card, with its locks and hidden fields. The card keeps its own portrait. A shorter name links to the card when the card lists it under **Other names**, and the tracker keeps showing the name the story uses.
+
 ## Re-run a tracker
 
 To update a tracker now instead of waiting for the next message, click the circular-arrow button inside it. It re-runs only that tracker for the latest turn. The tooltip names the tracker, for example **Re-run world state tracker only**.
 
-To make a tracker run only when you ask, open **Chat Settings → Agents → Trackers Control** and turn the tracker on under **Individual tracker schedule**. A manual tracker does not run after every reply. A chat that had the old **Manual Trackers** switch on shows every tracker turned on there.
+To make a tracker run only when you ask, open **Chat settings → Agents → Trackers control** and turn the tracker on under **Individual tracker schedule**. A manual tracker does not run after every reply. A chat that had the old **Manual Trackers** switch on shows every tracker turned on there.
 
 While at least one tracker is manual, a refresh button appears: in the HUD row on a phone, and next to the Trackers window title on a computer. Click it to run the manual trackers for the current turn.
 
@@ -85,53 +106,84 @@ While at least one tracker is manual, a refresh button appears: in the HUD row o
 
 ## The Trackers window
 
-On a computer, the trackers use the **Trackers** window when the Tracker Panel is off. If there is room beside your messages, it opens on the left. Otherwise it starts as a small **Trackers** button at the top left of the chat. Click the button to open it. A chat with a saved layout keeps your arrangement.
+On a computer, the trackers use the **Trackers** window when the Tracker panel is off. When your messages still keep at least 560 pixels beside it, it opens docked in a column at the left of your messages, so it covers nothing (an iPad held sideways too). See [Docking windows beside the chat](../chats/chat-settings.md#docking-windows-beside-the-chat). With less room, such as with the sidebar and Chat settings both open on a small screen, it floats: on the left if it fits beside your messages, otherwise as a small **Trackers** button at the top left of the chat. Click the button to open it. Once you make it a window again (**Make it a window again**, or drag its tab away), it opens floating from then on, until you dock it again. A chat with a saved layout keeps your arrangement.
 
-Move the window by its title bar and resize it from its edges. Its top-right buttons are:
+Move the window by its title bar and resize it from its edges. Its title bar holds **⋯** and **Close**. **⋯** opens a menu with:
 
-- **Pin**: keeps it open when you click elsewhere. It starts pinned.
-- **Lock**: stops it from moving or resizing, and fixes its button in place. The button still opens the window.
-- **Close**: shrinks it to the movable **Trackers** button.
+- **Pin window**: keeps it open when you click elsewhere. It starts pinned.
+- **Lock window**: stops it from moving or resizing, and fixes its button in place. The button still opens the window.
+- **Dock on the left** and **Dock on the right**: see [Docking windows beside the chat](../chats/chat-settings.md#docking-windows-beside-the-chat).
 
-**Reset View** in Chat Settings clears the saved arrangement and picks the starting window or button to fit the space.
+**Close** shrinks it to the movable **Trackers** button.
 
-Each tracker has a collapsible section. Click its header to collapse it to a small preview, and again to open it. Marinara remembers which ones you collapsed.
+**Reset view** in Chat settings clears the saved arrangement and picks the starting window or button to fit the space.
 
-To give one tracker its own window, click the pop-out button beside its arrow, or drag its title out of the Trackers window. The new window starts unpinned. Pin it to keep it open. **X** shrinks it to a small button with the tracker's icon. **World State** shrinks to a banner instead, with the same location, date, time and weather as on a phone, so you can drag it anywhere, such as the top middle of the chat. To return it, click **Put back in Trackers** (the curved arrow left of **X**) or drag it onto the Trackers window. Each chat remembers which trackers are out and where.
+Each tracker has a collapsible section. Click its header to collapse it to a small preview, and again to open it. Marinara remembers which ones you collapsed. The section header carries the tracker's name and that tracker's own buttons: re-run, lock and, for **Present Characters** and the **Inventory Tracker**, **Edit trackers** (the pencil). In a tracker's own window on a computer or an iPad held sideways, they are rows in its **⋯** menu, each with its name. **Edit trackers** shows the add and remove buttons, and in the Inventory each entry's **Description** and **Location** fields; click **Done** to hide them again.
 
-## The Tracker Panel
+To give one tracker its own window, click the pop-out button beside its arrow, or drag its title out of the Trackers window. The new window starts unpinned. Pin it to keep it open. Its **⋯** menu holds the tracker's buttons ([lock mode](#lock-mode) included), **Open in State Editor**, **Put back in Trackers**, the dock choices, **Pin window** and **Lock window**. **X** shrinks it to a small button with the tracker's icon. **World State** shrinks to a banner instead, with the same location, date, time, weather and temperature as on a phone, so you can drag it anywhere, such as the top middle of the chat. Hover an icon on the banner to see its value. To return it, click **⋯**, then **Put back in Trackers**, or drag it onto the Trackers window. A tracker's own window is as tall as the tracker and grows or shrinks with it, until you resize the window yourself. The wider a tracker's window or docked column, the larger its text and icons. Each chat remembers which trackers are out and where. When every tracker is out, the Trackers window says so.
 
-The **Tracker Panel** is a larger side panel with the same data. It also shows character portraits and thoughts.
+## The Tracker panel
 
-1. Open **Chat Settings**.
-2. Click the **Tracker Panel** button (the die) in its title bar, next to pin and lock. It stays highlighted while the panel is on.
+The **Tracker panel** is a larger side panel with the same data. It also shows character portraits and thoughts.
+
+1. Open **Chat settings**.
+2. Click the **Tracker panel** button (the die) in its title bar, or turn on the **Tracker panel** switch in the **Quick** view. The die stays highlighted while the panel is on.
 3. Click it again to hide the panel. On a computer, the trackers then show in the Trackers window.
 
-On a computer, the panel fits beside your messages, up to the width set by **Desktop size**. When the window is too narrow for both, such as with the chats sidebar open, your messages and message box narrow a little. On a phone or tablet, turning it on adds a draggable Tracker Panel button. Tap it to open the panel, and tap again to close it. While the panel or another screen covers the chat, the chat's movable buttons are hidden and come back in the same places.
+On a computer, the panel docks on the left or right of the chat and fits beside your messages, up to the width set by **Desktop size**. Its header has **Edit trackers** (the pencil), **Display options** (the sliders) and **Close tracker panel** (**X**). A closed panel folds into a **Tracker panel** tab on the same edge; click the tab to open it again. When the window is too narrow for both, such as with the sidebar open, your messages and message box narrow a little. On a very wide window (about 2400 pixels and up, such as an ultrawide monitor), the panel is a full-height column right beside your messages instead of at the far edge of the screen, and your messages move over to make room for it, so the two sit together in the middle. On an iPad held sideways there is no room beside the messages, so the panel opens over the edge of the chat at its readable width instead. There the scene strip under the top bar opens and closes it in place of the edge tab, as on an upright tablet, and **X** closes it too. In a chat that shows the Trackers window, the first tap on the strip moves that chat to the panel. On a computer, if the panel gets very narrow, it becomes a slim column of tiles: the scene's place, time and weather, a portrait of each character with their mood, and agent activity. Click a tile to widen the panel over the chat at that tracker; click outside it or press **Esc** to make it slim again. **Edit trackers** also widens it until you click **Done**. While you edit, a grip appears on the panel's moving edge: drag it to make the panel wider or narrower, and it snaps to **Compact**, **Standard** or **Expanded** (the same **Desktop size** as in Display options) when you let go. With the grip focused, the left and right arrow keys step between the sizes. Outside Edit mode the edge has no grip, so it can't be resized by accident. On a phone or upright tablet, every Roleplay chat with trackers shows them the same way, whatever the computer uses: a scene strip under the top bar with the place, time, weather and the faces of who is present. Tap it to open the Tracker sheet, and tap again to close it. The Tracker panel setting and the chat's panel or window choice only change the computer's view. While the panel or another screen covers the chat, the chat's movable buttons are hidden and come back in the same places.
+
+### Display options
+
+**Display options** (the sliders in the panel header) has:
+
+- **Dock on**: **Left** or **Right** of the chat.
+- **Size**: **Compact**, **Standard** or **Expanded**.
+- **Stats show as**: **Bars** or **Gauges**.
+- **Open in its own window** moves the panel into a browser window you can place anywhere. In that window the same row reads **Dock back in Marinara**.
+- **Edit raw tracker data** opens the chat's trackers in the State Editor.
+- **Tracker panel settings** opens the panel's settings in **Settings**.
+- **How the Tracker panel works** shows a short explanation.
 
 ### Customize tracker fields
 
-The buttons in the panel header change the tracker's structure:
+Click **Edit trackers** (the pencil) in the panel header. The header turns into an editing bar with four tools and a line that explains the one you picked. Click **Done** when you are finished.
 
-- **+** enters add mode. The World section gains **Add world field**, and each present-character card gains **Add custom field**. Field names stay visible in normal mode.
-- The trash icon enters delete mode, where you remove custom world or character fields. Removing a field also removes its locks.
-- The lock icon enters lock mode. Custom fields follow the same lock behavior as built-in ones.
-- The crossed-out eye icon enters hide mode. Choose **Mood**, **Look**, **Outfit** or **Thoughts** on a character card. A hidden field disappears from the Tracker Panel and the HUD, is cleared, and stays locked so agents do not refill it. Enter hide mode again to show it as an empty field.
+- **Add**: the World section gains **Add world field**, and each present-character card gains **Add custom field**. Field names stay visible in normal mode.
+- **Delete**: remove custom world or character fields. Removing a field also removes its locks.
+- **Lock**: custom fields follow the same lock behavior as built-in ones.
+- **Hide**: choose **Mood**, **Look**, **Outfit** or **Thoughts** on a character card. A hidden field disappears from the Tracker panel and the HUD, is cleared, and stays locked so agents do not refill it. Pick **Hide** again to show it as an empty field. To stop the tracker writing a field for every character in every chat, turn it off under **Character fields** in the [Character Tracker](../agents/built-in-agents.md#character-tracker) settings.
 
 Agents update the values of your custom fields. They never delete a field you made.
 
 ### Make a new portrait
 
-A character's large card can make a new portrait once the Character Tracker has an image connection. On a compact card, click **Feature character card** to open the large one. The Trackers window always shows large cards. Hover the portrait and click the eye button to make one from the **Look**, or the shirt button for the **Look** and **Outfit**. The shirt button shows only when the character has an outfit. The old portrait stays until the new one is ready. If making one fails, you keep the old one. Characters shown with their card avatar or an expression sprite do not have these buttons.
+A character's large card can make a new portrait once the Character Tracker has an image connection. On a compact card, click **Feature character card** to open the large one. The Trackers window always shows large cards. Every picture button sits behind the **⋯** in the portrait's top-right corner (hover the portrait to see it; on touch screens it always shows). Pick **Make a new portrait from the look**, or **Make a new portrait from the look and outfit** for the **Look** and **Outfit**; that one shows only when the character has an outfit. **Change tracker art** lets you pick a picture instead (see [Choose a picture yourself](#choose-a-picture-yourself)). For character cards, this saves a per-scene portrait without replacing the card's own avatar, and **Revert to card portrait** in the same menu switches back to the card portrait. The same menu zooms the portrait in or out and resets its view; drag the picture itself to move its focus. The old portrait stays until the new one is ready (the ⋯ spins meanwhile); if making one fails, you keep the old one. Characters currently shown with an expression sprite hide these options until **Use expression sprites for tracker portraits** is turned off or no matching sprite exists.
 
-### Tracker Panel settings
+Turn on **Rewrite portrait prompts with AI** in the Character Tracker agent settings to have the Illustrator's model combine **Look**, **Mood**, and upper-body **Outfit** into one portrait prompt, with an editable prompt field if you want to adjust its instructions.
 
-Open **Settings → Appearance**, open the **Roleplay** group, and find the **Tracker Panel** section.
+### Choose a picture yourself
+
+Use this when you already have a picture of the character, such as one on their lorebook entry.
+
+1. Click the character's round picture on a compact card, or open the **⋯** on a large card's portrait and pick **Change tracker art**.
+2. Choose where the picture comes from:
+   - **Lorebook** shows the pictures on entries in the lorebooks this chat uses. Entries named after the character come first.
+   - **Gallery** shows the chat's own pictures, and the galleries and sprites of its characters and persona.
+   - **Upload from this device** opens your files.
+3. Click a picture. It replaces the character's picture in the tracker.
+
+Marinara saves a copy, so you can delete the original later. For character cards, the picture is a per-scene portrait too, and **Revert to card portrait** brings the card's own back.
+
+While a character is shown with an expression sprite, the large card has no **Change tracker art** and does not show the picture you chose. Turn off **Use expression sprites for tracker portraits** to see it there.
+
+### Tracker panel settings
+
+Open **Settings → Roleplay** and find the **Tracker panel** section.
 
 | Setting | What it does |
 | --- | --- |
-| **Tracker Panel** | The on/off switch, the same one the die turns. On by default. When on, the label reads "Shown in the Roleplay HUD". |
-| **Dock Tracker Panel to edge** | Places the panel against the screen edge and keeps nearby chat controls clear of it. |
+| **Tracker panel** | The on/off switch, the same one the die turns. On by default. When on, the label reads "Shown in the Roleplay HUD". |
+| **Dock Tracker panel to edge** | Places the panel against the screen edge and keeps nearby chat controls clear of it. |
 | **Use expression sprites for tracker portraits** | Uses a character's current expression sprite instead of the plain avatar, when one exists. See [Character Sprites](../characters/sprites.md). |
 | **Panel background** | A color or gradient for the panel. |
 | **Desktop size** | Panel width: **Compact**, **Standard** or **Expanded**. |
@@ -146,9 +198,9 @@ The **State Editor** shows every tracker of the current turn in one window, so y
 
 Open it from any of these:
 
-- The gear (**Tracker panel settings**) in the Tracker Panel header, then the **{ }** button (**Open in State Editor**).
+- **Display options** (the sliders) in the Tracker panel header, then **Edit raw tracker data**.
 - The **{ }** button in the title bar of the **Trackers** window, or of a tracker you popped out.
-- On a phone, the **{ }** button in the **World State** and **Player & Tracker** panels.
+- On a phone, **Display options** in the Tracker sheet, or in the classic layout the **{ }** button in the **World State** and **Player & Tracker** panels.
 - The **Open in State Editor** link under **Tracker Data** in **Agent Suite**.
 
 It opens on the section of the tracker you came from. World State opens on **Scene**, for example.
@@ -179,6 +231,6 @@ If it did not work: if the story moved on while you edited, the editor does not 
 
 - [Downloadable Agents Reference](../agents/built-in-agents.md)
 - [Agents: AI Helpers for Your Chats](../agents/agents-overview.md)
-- [Character Colors and RPG Stats](../characters/colors-and-stats.md): the **Stats** tab sets the bars and attributes a persona or character starts with.
+- [Character Colors and Roleplay Stats](../characters/colors-and-stats.md): the **Stats** tab sets the bars and attributes a persona or character starts with.
 - [Roleplay Mode: Getting Started](getting-started.md)
 - [Game Mode: HUD Widgets](../game/hud-widgets.md)

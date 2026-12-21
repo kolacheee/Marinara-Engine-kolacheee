@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect, useState, type ComponentProps } from "react";
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
+import { useFeatureEnabled } from "../../hooks/use-feature-settings";
 import { createPortal } from "react-dom";
 import type { SpriteSide } from "@marinara-engine/shared";
 import { useTranslation, useTranslation as useUiTranslation } from "react-i18next";
@@ -10,7 +11,6 @@ import {
   Download,
   Layers,
   ListChecks,
-  Loader2,
   Trash2,
   X,
 } from "lucide-react";
@@ -23,25 +23,113 @@ import { NEUTRAL_PANEL_SHELL } from "../ui/neutral-surface-styles";
 import { type ChatToolbarFloatingPanelAnchor } from "./ChatToolbarControls";
 import { FloatingWindow } from "../ui/FloatingWindow";
 import { useMatchMedia } from "../../hooks/use-match-media";
+import { useChatSettingsReflow } from "../../hooks/use-chat-settings-reflow";
+import { useStoryChoicesShortcut } from "../../hooks/use-story-choices-shortcut";
 import { CHAT_SETTINGS_WINDOW_ID } from "../../stores/floating-window.store";
-import { ChatBranchGraphWindow } from "./ChatBranchGraphWindow";
 import { getChatSettingsWindowProps } from "./chat-settings-window";
+import { ChatBranchGraphWindow } from "./ChatBranchGraphWindow";
+import { parseChatMetadata } from "../../lib/chat-display";
 import { useHostHasDetachedDrawers } from "../ui/drawer-host";
 import { useOverhaulActive, useOverhaulMobile, useOverhaulStore } from "../../stores/overhaul.store";
+import { useRoleplaySheetStore } from "../../stores/roleplay-sheet.store";
+import { Spinner } from "../ui/Spinner";
+import { scheduleBackgroundPreload } from "../../lib/background-preload";
+import { useWindowDockStore } from "../../stores/window-dock.store";
+import { chatSettingsUsesDock } from "../ui/window-dock/dock-actions";
 
 const loadChatSettingsDrawer = async () => {
-  const module = await import("./ChatSettingsDrawer");
+  // The summary and the roleplay panels (Author's notes, active lorebook entries) come with it: opening
+  // Chat settings used to fetch them in a second round 3 s after the tap (QC panel 3, speed H3).
+  const [module] = await Promise.all([
+    import("../../features/chat-settings/ChatSettingsDrawer"),
+    import("./ChatSummaryPanel").catch(() => undefined),
+    import("./ChatRoleplayPanels").catch(() => undefined),
+  ]);
   return { default: module.ChatSettingsDrawer };
 };
 
+type ChatSettingsDrawerComponent = Awaited<ReturnType<typeof loadChatSettingsDrawer>>["default"];
 let chatSettingsDrawerLoadPromise: ReturnType<typeof loadChatSettingsDrawer> | null = null;
+// Once the code is in, the drawer renders straight away instead of suspending for a frame (a lazy
+// component suspends on its first render even when its code already loaded).
+let loadedChatSettingsDrawer: ChatSettingsDrawerComponent | null = null;
 
 export function preloadChatSettingsDrawer() {
-  chatSettingsDrawerLoadPromise ??= loadChatSettingsDrawer();
+  chatSettingsDrawerLoadPromise ??= loadChatSettingsDrawer().then((module) => {
+    loadedChatSettingsDrawer = module.default;
+    return module;
+  });
   return chatSettingsDrawerLoadPromise;
 }
 
-const ChatSettingsDrawer = lazy(preloadChatSettingsDrawer);
+/**
+ * Fetches Chat settings' code in the background once a chat is on screen (never at app start), so opening it never
+ * waits on it. Tier 0: it starts once the tap that opened the chat has settled. In tier 1 it waited for the first tap
+ * after that to settle too, so reloading, opening a chat and then Chat settings downloaded about 1 MB on that tap
+ * (panel 4 #12). Tier 0 still yields to taps.
+ */
+export function preloadChatSettingsDrawerWhenIdle() {
+  if (loadedChatSettingsDrawer || chatSettingsDrawerLoadPromise || typeof window === "undefined") return;
+  scheduleBackgroundPreload(
+    "chat-settings",
+    () => preloadChatSettingsDrawer().catch(() => (chatSettingsDrawerLoadPromise = null)),
+    0,
+  );
+}
+
+const LazyChatSettingsDrawer = lazy(preloadChatSettingsDrawer);
+
+// The loading pane and the drawer that replaces it share one entrance: the drawer picks the entrance
+// up where the loading pane left it instead of starting over from invisible (QC Nov 14 #1).
+let chatSettingsEnterStartedAt = 0;
+// These custom properties live on <html>, so every write restyles the whole page: write only on change.
+function setRootVariable(name: string, value: string | null) {
+  const style = document.documentElement.style;
+  if ((style.getPropertyValue(name) || null) === value) return;
+  if (value === null) style.removeProperty(name);
+  else style.setProperty(name, value);
+}
+function markChatSettingsEnterStart() {
+  chatSettingsEnterStartedAt = performance.now();
+}
+// Phones and tablets: Chat settings opens as a bottom sheet as tall as its quick page. The loading pane
+// takes the height the sheet had last time for this chat mode, so it never shows full screen and then
+// shrinks (QC Nov 14 #1).
+const SHEET_HEIGHTS_KEY = "marinara-chat-settings-sheet-heights";
+function readSheetHeights(): Record<string, number> {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SHEET_HEIGHTS_KEY) ?? "{}") as unknown;
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, number>) : {};
+  } catch {
+    return {};
+  }
+}
+function applySheetHeight(mode: string) {
+  const height = readSheetHeights()[mode];
+  setRootVariable("--ovm-cs-sheet-h", height && Number.isFinite(height) ? `${height}px` : null);
+}
+function rememberSheetHeight(mode: string) {
+  const sheet = document.querySelector<HTMLElement>(
+    '.mari-window.ov-cs:not(.ov-cs--placeholder):has([data-ovm-cs-view="quick"])',
+  );
+  if (!sheet) return;
+  const height = Math.round(sheet.getBoundingClientRect().height);
+  if (height < 120) return;
+  try {
+    localStorage.setItem(SHEET_HEIGHTS_KEY, JSON.stringify({ ...readSheetHeights(), [mode]: height }));
+  } catch {
+    // Not remembered: the next loading pane uses the default height.
+  }
+}
+
+// Set on the drawer's own window, never on <html>: a variable there restyled the whole page twice on
+// every open. Sections popped out later are new windows, so they get their own entrance.
+function continueChatSettingsEnter() {
+  const elapsed = Math.max(0, Math.round(performance.now() - chatSettingsEnterStartedAt));
+  for (const window of document.querySelectorAll<HTMLElement>(".mari-cs-enter.animate-message-in")) {
+    if (!window.style.animationDelay) window.style.animationDelay = `-${elapsed}ms`;
+  }
+}
 
 const ChatSetupWizard = lazy(async () => {
   const module = await import("./ChatSetupWizard");
@@ -53,10 +141,16 @@ const PeekPromptModal = lazy(async () => {
   return { default: module.PeekPromptModal };
 });
 
-type ChatData = ComponentProps<typeof ChatSettingsDrawer>["chat"];
+// Game Mode's character sheet brings Game Mode's screen with it, so it loads only once a sheet opens.
+const RoleplayRulesetSheet = lazy(async () => {
+  const module = await import("./RoleplayRulesetSheet");
+  return { default: module.RoleplayRulesetSheet };
+});
+
+type ChatData = ComponentProps<typeof LazyChatSettingsDrawer>["chat"];
 export type ChatFloatingPanelAnchor = ChatToolbarFloatingPanelAnchor;
-export type ChatSettingsInitialSection = ComponentProps<typeof ChatSettingsDrawer>["initialSection"];
-export type ChatSettingsTools = NonNullable<ComponentProps<typeof ChatSettingsDrawer>["chatTools"]>;
+export type ChatSettingsInitialSection = ComponentProps<typeof LazyChatSettingsDrawer>["initialSection"];
+export type ChatSettingsTools = NonNullable<ComponentProps<typeof LazyChatSettingsDrawer>["chatTools"]>;
 
 type SharedSceneSettingsProps = {
   spriteArrangeMode: boolean;
@@ -100,6 +194,8 @@ function DeleteConfirmationDialog({
 }: DeleteDialogProps) {
   const { t } = useTranslation();
   const sheet = useOverhaulMobile();
+  // With the trash off (the default) a delete is for good, so the dialog says so (QC panel 2, D6).
+  const trashOn = useFeatureEnabled("messageTrash");
 
   // New layout on phones: an action sheet along the bottom, with Cancel on its own.
   if (sheet) {
@@ -122,10 +218,9 @@ function DeleteConfirmationDialog({
             <div className="ovm-action-sheet__head">
               <strong>{t("chat.delete.dialog.title")}</strong>
               <span>{t("chat.delete.dialog.description")}</span>
+              {!trashOn ? <span>{t("chat.delete.dialog.permanent")}</span> : null}
             </div>
-            <button type="button" className="is-danger" onClick={onConfirm}>
-              {t("chat.delete.dialog.message")}
-            </button>
+            {/* The same choices in the same order as the desktop window: the smaller deletes first. */}
             {canDeleteSwipe ? (
               <button type="button" className="is-danger" onClick={onDeleteSwipe}>
                 {t("chat.delete.dialog.swipe", { current: activeSwipeIndex + 1, total: swipeCount })}
@@ -136,6 +231,9 @@ function DeleteConfirmationDialog({
                 {t("chat.delete.dialog.otherSwipes")}
               </button>
             ) : null}
+            <button type="button" className="is-danger" onClick={onConfirm}>
+              {t("chat.delete.dialog.message")}
+            </button>
             <button type="button" onClick={onDeleteMore}>
               {t("chat.delete.dialog.more")}
             </button>
@@ -156,16 +254,25 @@ function DeleteConfirmationDialog({
       open={!!messageId}
       onClose={onClose}
       title={t("chat.delete.dialog.title")}
+      pullToClose={false}
+      closeButtonClassName="max-sm:hidden"
       width="max-w-sm"
       panelClassName="mari-chat-style-surface mari-chat-action-panel"
       chatFloatingPanel
+      confirm
     >
       <p className="mb-4 text-sm leading-relaxed text-[var(--marinara-chat-chrome-panel-muted)]">
         {t("chat.delete.dialog.description")}
+        {!trashOn ? (
+          <>
+            {" "}
+            <span data-delete-permanent>{t("chat.delete.dialog.permanent")}</span>
+          </>
+        ) : null}
       </p>
       <div className="grid gap-2" data-component="MessageDeleteActions">
         {canDeleteSwipe && (
-          <button type="button" onClick={onDeleteSwipe} className={DELETE_DIALOG_ACTION_CLASS}>
+          <button type="button" onClick={onDeleteSwipe} className={DELETE_DIALOG_ACTION_CLASS} data-tone="destructive">
             <Layers size="0.8rem" />
             <span>
               {t("chat.delete.dialog.swipe", {
@@ -176,12 +283,17 @@ function DeleteConfirmationDialog({
           </button>
         )}
         {canDeleteOtherSwipes && (
-          <button type="button" onClick={onDeleteOtherSwipes} className={DELETE_DIALOG_ACTION_CLASS}>
+          <button
+            type="button"
+            onClick={onDeleteOtherSwipes}
+            className={DELETE_DIALOG_ACTION_CLASS}
+            data-tone="destructive"
+          >
             <Layers size="0.8rem" />
             <span>{t("chat.delete.dialog.otherSwipes")}</span>
           </button>
         )}
-        <button type="button" onClick={onConfirm} className={DELETE_DIALOG_ACTION_CLASS}>
+        <button type="button" onClick={onConfirm} className={DELETE_DIALOG_ACTION_CLASS} data-tone="destructive">
           <Trash2 size="0.8rem" />
           <span>{t("chat.delete.dialog.message")}</span>
         </button>
@@ -189,7 +301,14 @@ function DeleteConfirmationDialog({
           <ListChecks size="0.8rem" />
           <span>{t("chat.delete.dialog.more")}</span>
         </button>
-        <button type="button" onClick={onClose} className={DELETE_DIALOG_ACTION_CLASS}>
+        {/* Focus starts on the least destructive choice, not the window's × (panel 3, PR7). */}
+        <button
+          type="button"
+          onClick={onClose}
+          className={DELETE_DIALOG_ACTION_CLASS}
+          data-autofocus
+          data-tone="cancel"
+        >
           <X size="0.8rem" />
           <span>{t("chat.delete.dialog.cancel")}</span>
         </button>
@@ -289,6 +408,16 @@ function MultiSelectBar({
   const { t } = useTranslation();
   const overhaulActive = useOverhaulActive();
   const ovSlot = useComposerSlot(open && overhaulActive);
+  const deleting = open && !!onDelete;
+  // Tints the message selection in the danger colour while picking messages to delete.
+  useEffect(() => {
+    if (!deleting) return;
+    const root = document.documentElement;
+    root.dataset.messageDeleteSelect = "";
+    return () => {
+      delete root.dataset.messageDeleteSelect;
+    };
+  }, [deleting]);
   if (!open) return null;
   if (overhaulActive && ovSlot) {
     return createPortal(
@@ -332,7 +461,7 @@ function MultiSelectBar({
             type="button"
             onClick={onDelete}
             disabled={selectedCount === 0}
-            className="mari-chat-style-control mari-chrome-control min-h-10 w-full px-3 py-2 text-xs"
+            className="mari-chat-style-control mari-chrome-control min-h-10 w-full px-3 py-2 text-xs mari-chrome-control--danger"
           >
             <Trash2 size="0.75rem" />
             <span>{t("chat.delete.selection.delete")}</span>
@@ -384,31 +513,53 @@ function MultiSelectBar({
 function ChatSettingsLoadingFallback({
   anchor,
   onClose,
+  chatMode,
 }: {
   anchor: ChatFloatingPanelAnchor;
   onClose: (options?: { force?: boolean }) => void;
+  chatMode: string;
 }) {
+  const gameMode = chatMode === "game";
   const { t: localizeUi } = useUiTranslation();
   const phoneLayout = useMatchMedia("(max-width: 767px)");
-  // UI overhaul: while the drawer loads, show the same docked pane it opens as, not the old floating window.
-  const overhaulActive = useOverhaulActive() && !phoneLayout;
+  // UI overhaul: while the drawer loads, show the same pane it opens as (the docked pane on computers,
+  // the same-size sheet on phones and tablets), not the old floating window or a full-screen sheet.
+  const overhaulDesktop = useOverhaulActive() && !phoneLayout;
+  const overhaulMobile = useOverhaulMobile();
+  const overhaulActive = overhaulDesktop || overhaulMobile;
   const ovFloating = useOverhaulStore((state) => state.chatSettingsFloating);
-  const ovDocked = overhaulActive && !ovFloating;
+  // With docking on, the dock gives Chat settings its column (components/ui/window-dock), not the fixed side pane.
+  const inWindowDock = useWindowDockStore(chatSettingsUsesDock);
+  const ovDocked = overhaulDesktop && !ovFloating && !inWindowDock;
+  useLayoutEffect(() => {
+    markChatSettingsEnterStart();
+    if (overhaulMobile) applySheetHeight(chatMode);
+  }, [overhaulMobile, chatMode]);
   const windowProps = getChatSettingsWindowProps(anchor);
+  // The docked pane makes room in the chat as soon as it shows, not once its code has loaded and
+  // rendered (with a custom theme that was most of a second later, nitpick audit GV13). The loaded
+  // pane takes the room over without the chat moving in between.
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  useChatSettingsReflow(bodyRef, ovDocked && !gameMode);
 
   return (
     <FloatingWindow
       id={CHAT_SETTINGS_WINDOW_ID}
-      presentation={phoneLayout ? "sheet" : "window"}
+      bodyRef={bodyRef}
+      presentation={phoneLayout || overhaulMobile ? "sheet" : "window"}
+      modalSheet
       title={localizeUi("chat.toolbar.settings")}
-      titleIcon={<Loader2 size="0.8125rem" className="mari-chrome-accent-icon shrink-0 animate-spin" />}
+      titleIcon={<Spinner size="sm" className="mari-chrome-accent-icon shrink-0" />}
       closeLabel={localizeUi("ui.chat.chatsettingsdrawer.closeChatSettings")}
       {...windowProps}
       className={cn(
         windowProps.className,
-        overhaulActive && "mari-chat-settings-popover mari-chat-settings-drawer ov-cs",
+        "mari-chat-settings-popover mari-chat-settings-drawer",
+        overhaulActive && "ov-cs",
         ovDocked && "ov-cs--docked",
+        overhaulMobile && "ov-cs--placeholder",
       )}
+      rootFlag={ovDocked ? "data-ov-cs-docked" : undefined}
       onRequestClose={() => onClose({ force: true })}
     >
       <div className="mari-chrome-text-muted flex min-h-32 items-center justify-center px-4 py-8 text-xs">
@@ -437,7 +588,7 @@ type ChatCommonOverlaysProps = {
   sceneSettings: SharedSceneSettingsProps;
   onCloseSettings: (options?: { force?: boolean }) => void;
   onOpenScheduleEditor?: (characterId: string, options?: { initialDay?: string | null }) => void;
-  onWizardFinish: (discarded?: boolean) => void;
+  onWizardFinish: (discarded?: boolean, chatId?: string) => void;
   onClosePeekPrompt: () => void;
   onDeleteConfirm: () => void;
   onDeleteSwipe: () => void;
@@ -486,17 +637,73 @@ export function ChatCommonOverlays({
   onSelectAllAboveSelection,
   onSelectAllBelowSelection,
 }: ChatCommonOverlaysProps) {
+  useStoryChoicesShortcut(chat ?? null);
   // Popped-out sections render from inside Chat Settings, so it stays mounted (hidden) while any is out.
   // The setup wizard sits below floating windows, so they wait until it closes; their layout is kept.
   const settingsSectionsPoppedOut = useHostHasDetachedDrawers(CHAT_SETTINGS_WINDOW_ID) && !wizardOpen;
+  const settingsMounted = !!chat && (settingsOpen || settingsSectionsPoppedOut);
+  // Chat settings is a big render. Opening it shows the light loading pane for a frame first, so the
+  // pane appears and the chat makes room at once, and the full drawer renders into it right after
+  // (the click used to wait on that whole render; GV13).
+  // The loading pane stays until the drawer's code is in, so it is never swapped for a second loading
+  // pane (that swap blinked; QC Nov 14 #1).
+  const [drawerReady, setDrawerReady] = useState(false);
+  const [drawerCodeReady, setDrawerCodeReady] = useState(() => !!loadedChatSettingsDrawer);
+  useEffect(() => {
+    if (!settingsMounted || drawerCodeReady) return;
+    let cancelled = false;
+    preloadChatSettingsDrawer().then(
+      () => !cancelled && setDrawerCodeReady(true),
+      () => !cancelled && setDrawerCodeReady(true),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [settingsMounted, drawerCodeReady]);
+  useEffect(() => {
+    if (!settingsMounted) {
+      setDrawerReady(false);
+      return;
+    }
+    if (drawerReady || !drawerCodeReady) return;
+    // Set in the frame that paints the loading pane (and the chat making room, use-chat-settings-reflow.ts): the
+    // render it starts runs after that paint. A second frame of waiting held the drawer back for nothing.
+    const frame = requestAnimationFrame(() => setDrawerReady(true));
+    return () => cancelAnimationFrame(frame);
+  }, [settingsMounted, drawerReady, drawerCodeReady]);
+  // The drawer's window mounts in the commit that sets drawerReady; carry the entrance on before it paints.
+  useLayoutEffect(() => {
+    if (drawerReady) continueChatSettingsEnter();
+  }, [drawerReady]);
+  const sheetChatMode = String((chat as unknown as { mode?: unknown } | null | undefined)?.mode ?? "");
+  useEffect(() => {
+    if (!drawerReady || !settingsOpen) return;
+    const timer = window.setTimeout(() => rememberSheetHeight(sheetChatMode), 600);
+    return () => window.clearTimeout(timer);
+  }, [drawerReady, settingsOpen, sheetChatMode]);
+  // Kept-mounted for popped-out sections: the drawer opening again later starts its own entrance.
+  useEffect(() => {
+    if (settingsMounted && !settingsOpen) markChatSettingsEnterStart();
+  }, [settingsMounted, settingsOpen]);
+  const ChatSettingsDrawer = loadedChatSettingsDrawer ?? LazyChatSettingsDrawer;
+  const chatOpen = !!chat;
+  useEffect(() => {
+    if (chatOpen) preloadChatSettingsDrawerWhenIdle();
+  }, [chatOpen]);
+  const settingsLoading =
+    chat && settingsOpen ? (
+      <ChatSettingsLoadingFallback
+        anchor={settingsAnchor}
+        onClose={onCloseSettings}
+        chatMode={String((chat as unknown as { mode?: unknown }).mode ?? "")}
+      />
+    ) : null;
+  const roleplaySheetChatId = useRoleplaySheetStore((state) => state.open?.chatId);
   return (
     <>
-      {chat && (settingsOpen || settingsSectionsPoppedOut) && (
-        <Suspense
-          fallback={
-            settingsOpen ? <ChatSettingsLoadingFallback anchor={settingsAnchor} onClose={onCloseSettings} /> : null
-          }
-        >
+      {settingsMounted && !drawerReady && settingsLoading}
+      {chat && settingsMounted && drawerReady && (
+        <Suspense fallback={settingsLoading}>
           <ChatSettingsDrawer
             chat={chat}
             open={settingsOpen}
@@ -518,8 +725,15 @@ export function ChatCommonOverlays({
         </Suspense>
       )}
       {chat && <ChatBranchGraphWindow chatId={chat.id} groupId={chat.groupId ?? null} />}
+      {chat?.mode === "roleplay" && roleplaySheetChatId === chat.id && (
+        <Suspense fallback={null}>
+          <RoleplayRulesetSheet chatId={chat.id} metadata={parseChatMetadata(chat.metadata)} />
+        </Suspense>
+      )}
       {chat && (
-        <Suspense fallback={null}>{wizardOpen && <ChatSetupWizard chat={chat} onFinish={onWizardFinish} />}</Suspense>
+        <Suspense fallback={null}>
+          {wizardOpen && <ChatSetupWizard chat={chat} onFinish={(discarded) => onWizardFinish(discarded, chat.id)} />}
+        </Suspense>
       )}
       <Suspense fallback={null}>
         {peekPromptData && <PeekPromptModal data={peekPromptData} onClose={onClosePeekPrompt} />}

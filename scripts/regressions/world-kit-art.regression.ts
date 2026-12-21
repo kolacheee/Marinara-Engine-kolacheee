@@ -1,5 +1,5 @@
 /**
- * A setting's art and music (worldgen W6f).
+ * A setting's art and music.
  *
  *   - Every kit names the family its art and music live in; folders named for a family the Engine
  *     knows are used only by games of that family, and the bundled fantasy backgrounds and combat
@@ -9,9 +9,7 @@
  *   - Sounds: a shoot-out is quiet rather than full of swords, unless the family has its own.
  */
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { createServer } from "node:http";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import {
@@ -26,10 +24,10 @@ import {
   worldAssetsForFamily,
   worldFamilySound,
 } from "../../packages/shared/src/index.js";
+import { startFakeProvider } from "./fixtures/fake-provider.js";
+import { makeTempStore } from "./fixtures/temp-store.js";
 
-const dataDir = mkdtempSync(join(tmpdir(), "marinara-world-art-"));
-process.env.DATA_DIR = dataDir;
-process.env.FILE_STORAGE_DIR = join(dataDir, "storage");
+const store = makeTempStore("world-art");
 const { default: Fastify } = await import("../../packages/server/node_modules/fastify/fastify.js");
 const { getDB, closeDB } = await import("../../packages/server/src/db/connection.js");
 const { createChatsStorage } = await import("../../packages/server/src/services/storage/chats.storage.js");
@@ -78,6 +76,21 @@ try {
   assert.ok(!parseWorldKit({ ...noFamily, family: "Steam Punk" }).ok, "a family is an id");
   assert.equal(gameArtFamily({ gameWorldKit: kitById("cyberpunk") }), "scifi");
   assert.equal(gameArtFamily({}), undefined);
+  // QC7 p11-05: a game made without a kit family takes the one its genre or setting names, so a fantasy game is not
+  // offered the modern city skyline; a genre that names two families (urban fantasy) or none uses every folder.
+  assert.equal(gameArtFamily({ gameSetupConfig: { genre: "Fantasy", setting: "A kingdom" } }), "fantasy");
+  assert.equal(gameArtFamily({ gameSetupConfig: { genre: "Adventure", setting: "A cyberpunk megacity" } }), "scifi");
+  assert.equal(gameArtFamily({ gameSetupConfig: { genre: "Urban fantasy", setting: "" } }), undefined);
+  assert.equal(gameArtFamily({ gameSetupConfig: { genre: "Mystery", setting: "" } }), undefined);
+  assert.equal(
+    gameArtFamily({ gameWorldKit: kitById("cyberpunk"), gameSetupConfig: { genre: "Fantasy" } }),
+    "scifi",
+    "a kit's family comes first",
+  );
+  assert.equal(
+    worldAssetUsable("backgrounds:user:city_night", gameArtFamily({ gameSetupConfig: { genre: "High fantasy" } })),
+    false,
+  );
 
   // ── Which assets belong to a family ──
   const families: Array<[string, string | undefined]> = [
@@ -156,16 +169,15 @@ try {
     "base64",
   );
   put("backgrounds/wuxia/teahouse.png", png);
-  mkdirSync(join(dataDir, "backgrounds"), { recursive: true });
+  mkdirSync(join(store.dir, "backgrounds"), { recursive: true });
   for (const name of ["enchanted_forest", "dark_forest"])
-    writeFileSync(join(dataDir, "backgrounds", `${name}.jpg`), png);
+    writeFileSync(join(store.dir, "backgrounds", `${name}.jpg`), png);
   put("music/combat/fantasy/intense/battle-epic.mp3");
   put("music/combat/wuxia/intense/war-drums.mp3");
   buildAssetManifest();
 
   const replies: string[] = [];
-  const standIn = createServer(async (req, res) => {
-    for await (const _chunk of req);
+  const standIn = await startFakeProvider((_req, res) => {
     res.writeHead(200, { "content-type": "application/json" });
     res.end(
       JSON.stringify({
@@ -182,9 +194,6 @@ try {
       }),
     );
   });
-  await new Promise<void>((resolve) => standIn.listen(0, "127.0.0.1", resolve));
-  const address = standIn.address();
-  assert.ok(address && typeof address !== "string");
   const db = await getDB();
   const app = Fastify();
   app.decorate("db", db);
@@ -195,7 +204,7 @@ try {
       createConnectionSchema.parse({
         name: "Stand-in",
         provider: "custom",
-        baseUrl: `http://127.0.0.1:${address.port}/v1`,
+        baseUrl: `${standIn.origin}/v1`,
         model: "stand-in",
         apiKey: "sk-stand-in",
       }),
@@ -242,7 +251,7 @@ try {
       createConnectionSchema.parse({
         name: "Image stand-in",
         provider: "image_generation",
-        baseUrl: `http://127.0.0.1:${address.port}/v1`,
+        baseUrl: `${standIn.origin}/v1`,
         model: "stand-in",
         apiKey: "sk-stand-in",
       }),
@@ -267,11 +276,16 @@ try {
       "backgrounds:wuxia:teahouse",
       "a wuxia game's backgrounds are filed under wuxia, not fantasy",
     );
-    assert.equal((await backgrounds({}, "enchanted glade")).fallbackBackground, "backgrounds:user:enchanted_forest");
     assert.equal(
-      (await backgrounds({ gameWorldKit: kitById("cyberpunk") }, "enchanted glade")).fallbackBackground,
+      (await backgrounds({}, "dark enchanted glade")).fallbackBackground,
+      "backgrounds:user:enchanted_forest",
+    );
+    assert.equal(
+      (await backgrounds({ gameWorldKit: kitById("cyberpunk") }, "dark enchanted glade")).fallbackBackground,
       "backgrounds:user:dark_forest",
     );
+    // A place no background names keeps the neutral backdrop rather than an unrelated scene.
+    assert.equal((await backgrounds({}, "net quay")).fallbackBackground, null);
 
     // A setting's family may stand where a genre does in a music folder; anything else is still refused.
     const upload = (subcategory: string) =>
@@ -286,7 +300,7 @@ try {
   } finally {
     await app.close();
     await closeDB();
-    await new Promise<void>((resolve) => standIn.close(() => resolve()));
+    await standIn.close();
   }
 
   // ── A game with a setting kit and no genre is never "fantasy" to the Game Master ──
@@ -321,5 +335,5 @@ try {
 
   console.log("World kit art: each setting's own art, music and sounds, never another family's.");
 } finally {
-  rmSync(dataDir, { recursive: true, force: true });
+  await store.remove();
 }

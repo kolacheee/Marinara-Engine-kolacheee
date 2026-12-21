@@ -1,6 +1,4 @@
-// ──────────────────────────────────────────────
 // Card CSS — sanitize + scope creator-notes CSS
-// ──────────────────────────────────────────────
 //
 // Locks down untrusted card CSS (no network/script, no scope escape, no
 // theme-token override) and scopes every rule under a per-card selector.
@@ -381,18 +379,24 @@ function canonicalizeKeywordEscapes(css: string): string {
 export function stripDangerousCss(css: string): string {
   let out = stripComments(css);
 
-  // ── Escape normalization ──
+  // Escape normalization
   // Canonicalize escaped keyword characters up front so every literal-text guard below sees the
   // tokens a browser would actually parse (e.g. `\75rl(` → `url(`, `po\73ition` → `position`).
   // Benign escapes in selectors (digits/punctuation) and string contents are preserved (#1989).
   out = canonicalizeKeywordEscapes(out);
+  // CSS Values 5's src("…") is url() with a string; browsers don't run it yet, but when they do it
+  // must meet the same allowlist (security audit, 2026-11-09).
+  out = out.replace(/(?<![-\w])src\s*\(/gi, "url(");
 
   // ── Network exfiltration prevention ──
-  // Strip ALL url() except data: URIs for images and fonts (no external network requests).
+  // Strip ALL url() except data: URIs for images and fonts (no external network requests), and
+  // same-document fragment references like url(#grad) that SVG paints and filters use, and
+  // `theme:<name>` references to a theme's own bundled pictures (lib/theme-images.ts turns those
+  // into blob: URLs after sanitising; on their own they never reach the network).
   // Allowed MIME prefixes are intentionally narrow: image/*, font/*, and the font-specific
   // application/font* and application/x-font* (no generic application/octet-stream).
   out = out.replace(
-    /url\s*\(\s*(['"]?)\s*(?!['"]?\s*data:(?:image\/|font\/|application\/(?:font|x-font)))[^)]*\)/gi,
+    /url\s*\(\s*(['"]?)\s*(?!['"]?\s*(?:data:(?:image\/|font\/|application\/(?:font|x-font))|#[\w-]+\s*['"]?\s*\)|theme:[a-z0-9][a-z0-9._-]*\s*['"]?\s*\)))[^)]*\)/gi,
     "url(about:invalid)",
   );
   // CSS Images also accepts a bare quoted URL inside image-set(). Normalize
@@ -418,7 +422,7 @@ export function stripDangerousCss(css: string): string {
     return allFontData && !hasLocalSource ? block : " ";
   });
 
-  // ── Script/expression injection ──
+  // Script/expression injection
   // Preserve a space whenever syntax is removed so surrounding fragments can
   // never concatenate into a new forbidden token after this pass.
   out = out.replace(/expression\s*\([^)]*\)/gi, " ");
@@ -427,7 +431,7 @@ export function stripDangerousCss(css: string): string {
   out = out.replace(/behavior\s*:[^;]*/gi, " ");
   out = out.replace(/-moz-binding\s*:[^;]*/gi, " ");
 
-  // ── History probing ──
+  // History probing
   // Strip :visited — can detect browsing history via style differences
   out = out.replace(/:visited/gi, ":link");
 
@@ -449,20 +453,20 @@ export function stripDangerousCss(css: string): string {
 function sanitizeChatCss(css: string): string {
   let out = stripDangerousCss(css);
 
-  // ── Scope escape prevention ──
+  // Scope escape prevention
   // Strip :has() — can probe elements outside the scoped container
   out = out.replace(/:has\s*\([^)]*\)/gi, " ");
   // Convert position:fixed to position:absolute (prevent viewport overlays)
   out = out.replace(/position\s*:\s*fixed/gi, "position:absolute");
 
-  // ── Content injection prevention ──
+  // Content injection prevention
   // Allow content property with sanitized text (for decorative labels in card CSS).
   // Strip HTML-like characters and cap length to prevent phishing/UI spoofing.
   out = sanitizeContentDeclarations(out);
   // Strip </style (prevent injection breakout)
   out = out.replace(/<\/style/gi, " ");
 
-  // ── Theme protection ──
+  // Theme protection
   // Strip theme token declarations
   out = out.replace(
     new RegExp(

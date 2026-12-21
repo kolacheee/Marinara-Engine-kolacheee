@@ -16,12 +16,22 @@
   --ovm-raised: color-mix(in srgb, var(--foreground) 5%, var(--ovm-surface));
   --ovm-line: color-mix(in srgb, var(--foreground) 12%, transparent);
   --ov-active-bg: color-mix(in srgb, var(--foreground) 9%, var(--ovm-surface));
+  /* Row dividers: half a pixel is one device pixel on a phone; on a 1x screen it fell between pixels and
+     only some lines showed (QC Nov 28 p3-P3). */
+  --ovm-hairline: 0.5px;
 }
+@media (max-resolution: 1.5dppx) {
+  [data-overhaul="mobile"] {
+    --ovm-hairline: 1px;
+  }
+}
+/* Settings is listed too: its row lines took the accent-tinted --border (pink in Marinara Dark). */
 .ovm-topbar,
 .ovm-stack-menu,
 .ovm-alltabs,
 .ovm-sheet,
-.ovm-jump-top {
+.ovm-jump-top,
+[data-overhaul="mobile"] .ovm-settings {
   --ov-line: var(--ovm-line);
 }
 
@@ -30,7 +40,8 @@
   position: relative;
   z-index: 20;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  /* Sides take what their buttons need and the title gets the rest, so a long title can't run under an icon. */
+  grid-template-columns: auto minmax(0, 1fr) auto;
   flex: none;
   align-items: center;
   gap: 0.125rem;
@@ -51,13 +62,29 @@
   background: none;
   border: 0;
 }
+/* The bar's buttons grow with the text size only up to 48 px: at Extra large text four 72 px buttons left the chat's
+   name no room at all (QC panel 3 p7-04). Their icons are a fixed size, so the target stays well over 44 px. */
+.ovm-topbar .ovm-icon-btn,
+.ovm-topbar .ovm-stack-btn:not(.has-label) {
+  width: min(2.75rem, 48px);
+  min-width: min(2.75rem, 48px);
+  height: min(2.75rem, 48px);
+}
+.ovm-topbar .ovm-stack-btn:not(.has-label) {
+  padding: 0;
+}
 .ovm-icon-btn:active,
 .ovm-icon-btn.is-on {
-  color: var(--ov-accent);
+  color: var(--ov-accent-text);
   background: color-mix(in srgb, var(--ov-accent) 12%, transparent);
 }
 .ovm-icon-btn:disabled {
   opacity: 0.45;
+}
+/* The logo on Home: a ring, not a fill, so the picture stays crisp (QC panel 7, p9-22; see .ov-mark-btn.is-on). */
+.ovm-logo-btn.is-on:not(:active) {
+  background: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ov-accent) 55%, transparent);
 }
 .ovm-topbar__side {
   display: flex;
@@ -68,15 +95,17 @@
 .ovm-topbar__side--end {
   justify-content: flex-end;
 }
+/* The title box fills the middle of the bar (it is the tab-swipe area); its content sits centred inside
+   and slides within it, clipped, during a swipe. */
 .ovm-title {
   display: flex;
-  max-width: calc(100vw - 12rem);
+  justify-self: stretch;
+  max-width: 100%;
   min-width: 0;
   overflow: hidden;
   height: 2.75rem;
   align-items: center;
   justify-content: safe center;
-  gap: 0.5rem;
   padding: 0 0.25rem;
   border: 0;
   border-radius: 0.75rem;
@@ -84,19 +113,43 @@
   color: var(--ov-text);
   text-align: left;
 }
-.ovm-title .ov-tab__dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  flex: none;
+.ovm-title__inner {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.5rem;
 }
 .ovm-title .ov-tab__icon {
   flex: none;
   color: var(--ov-muted);
 }
-.ovm-title__logo {
+/* The Home button is the logo (owner, Dec 6). It lights up under a pointer and while pressed. */
+.ovm-logo-btn__mark {
   width: 1.625rem;
   height: 1.625rem;
+  object-fit: contain;
+  transition:
+    transform 150ms ease,
+    filter 150ms ease;
+}
+.ovm-logo-btn:active > .ovm-logo-btn__mark {
+  transform: scale(1.1);
+  filter: brightness(1.15) drop-shadow(0 0 0.375rem color-mix(in srgb, var(--ov-accent) 70%, transparent));
+}
+@media (hover: hover) {
+  .ovm-logo-btn:hover > .ovm-logo-btn__mark {
+    transform: scale(1.1);
+    filter: brightness(1.15) drop-shadow(0 0 0.375rem color-mix(in srgb, var(--ov-accent) 70%, transparent));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ovm-logo-btn__mark {
+    transition: none;
+  }
+  .ovm-logo-btn:is(:hover, :active) > .ovm-logo-btn__mark {
+    transform: none;
+  }
 }
 .ovm-title__text {
   display: flex;
@@ -126,6 +179,50 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Large text: the chat title gets two lines instead of "Smugg…", and the mode line steps aside. */
+:root[data-mari-large-text] .ovm-title {
+  padding-inline: 0;
+}
+:root[data-mari-large-text] .ovm-title__inner {
+  gap: 0.25rem;
+}
+:root[data-mari-large-text] .ovm-title__text small {
+  display: none;
+}
+:root[data-mari-large-text] .ovm-title__text :is(b, .ov-tab__label) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  font-size: 0.875rem;
+  line-height: 1.15;
+}
+/* Narrow screens (Android's large font makes a 412px phone 317px wide): the same two-line title, so it isn't
+   "Storm a…" (QC panel 2, #12). */
+@media (max-width: 359px) {
+  :root[data-overhaul="mobile"] .ovm-title {
+    padding-inline: 0;
+  }
+  :root[data-overhaul="mobile"] .ovm-title__inner {
+    gap: 0.25rem;
+  }
+  :root[data-overhaul="mobile"] .ovm-title__text small {
+    display: none;
+  }
+  :root[data-overhaul="mobile"] .ovm-title__text :is(b, .ov-tab__label) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: break-word;
+    font-size: 0.875rem;
+    line-height: 1.15;
+  }
+}
 .ovm-stack-btn {
   display: flex;
   flex: none;
@@ -138,7 +235,7 @@
   border: 0;
   border-radius: 0.75rem;
   background: none;
-  color: var(--ov-accent);
+  color: var(--ov-accent-text);
   font-size: 0.9375rem;
   font-weight: 600;
 }
@@ -199,6 +296,13 @@
 .ovm-stack-menu__row svg {
   color: var(--ov-muted);
 }
+/* Item counts, as in the desktop Library pane. */
+.ovm-stack-menu__row small {
+  margin-left: auto;
+  color: var(--ov-dim);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
 .ovm-stack-menu__row:active,
 .ovm-stack-menu__tile:active {
   background: var(--ov-hover);
@@ -237,7 +341,27 @@
   border-radius: 0.4375rem;
   font-size: 0.75rem;
   font-weight: 700;
+  /* Lining figures: a theme font with old-style figures (Velvet Casket's Cormorant) drops a 3, 4, 5, 7 or 9
+     below the others, so the count sat low in its box (Nov 14). */
+  font-variant-numeric: lining-nums tabular-nums;
   line-height: 1;
+}
+/* Centre the digits' own height in the box, not the font's line box: with a theme font whose ascent and descent
+   differ (MARI to the Moon's Moon Sans) the count sat high (owner, Dec 6). On its own element, since text-box does
+   not reach the grid's anonymous text box. Browsers without text-box keep line-height 1. */
+.ovm-tabs-icon__count {
+  display: block;
+  text-box: trim-both cap alphabetic;
+}
+
+/* In the Stack footer the tab-count box is the same 22px as the Settings and Docs icons beside it, so
+   the three labels share one baseline (audit P10). */
+.ovm-stack-menu__tile > .ovm-tabs-icon {
+  box-sizing: border-box;
+  min-width: calc(22px * var(--ov-ui-scale, 1));
+  height: calc(22px * var(--ov-ui-scale, 1));
+  padding: 0 0.1875rem;
+  font-size: 0.6875rem;
 }
 
 /* ─── All Tabs (Safari's tab overview) ─── */
@@ -284,6 +408,30 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+/* A tab group's heading over its tabs (groups are made on a computer, from the tab bar). */
+.ovm-alltabs__group {
+  display: flex;
+  grid-column: 1 / -1;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  padding: 0.75rem 0.25rem 0;
+  border-top: 1px solid var(--ov-line);
+  color: var(--ov-accent-text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.ovm-alltabs__group--end {
+  padding-top: 0;
+}
+.ovm-alltabs__group-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .ovm-tabcard {
   position: relative;
 }
@@ -328,11 +476,6 @@
   width: 1.5rem;
   height: 1.5rem;
 }
-.ovm-tabcard__glyph .ov-tab__dot {
-  width: 0.875rem;
-  height: 0.875rem;
-  border-radius: 50%;
-}
 .ovm-tabcard__glyph .ov-tab__appicon svg {
   width: 1.5rem;
   height: 1.5rem;
@@ -348,8 +491,12 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+/* A row, so the unsaved-changes pencil after a long name stays in view and the name gives way (it was pushed
+   past the card's edge). */
 .ovm-tabcard__label {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
   padding: 0 0.25rem;
   font-size: 0.875rem;
@@ -363,6 +510,10 @@
   align-items: center;
   gap: 0.25rem;
   max-width: 100%;
+}
+.ovm-tabcard__label .ov-tab__label:not(.ov-tab__label--split, :has(> svg)) {
+  display: block;
+  min-width: 0;
 }
 .ovm-tabcard__close {
   position: absolute;
@@ -450,7 +601,7 @@
   font-weight: 500;
 }
 .ovm-chats-home svg {
-  color: var(--ov-accent);
+  color: var(--ov-accent-text);
 }
 :root[data-overhaul="mobile"] [data-component="ChatSidebar"] .mari-chrome-segmented__button {
   min-height: 2.5rem;
@@ -487,13 +638,21 @@
   z-index: 97;
   max-height: 82dvh;
   overflow-y: auto;
-  padding: 0.375rem 0.75rem calc(max(var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)), 0.75rem) + 0.5rem);
+  /* Compact (Nov 15): the menu grew tall, so the bottom keeps only the home-indicator inset. */
+  padding: 0.375rem 0.75rem max(var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)), 0.5rem);
   border-top: 1px solid var(--ov-line);
   border-radius: 1.375rem 1.375rem 0 0;
   background: var(--ovm-raised);
   color: var(--ov-text);
   animation: ovm-sheet-up 180ms cubic-bezier(0.16, 1, 0.3, 1);
   touch-action: pan-y;
+}
+/* The desktop layout (a tablet held sideways) opens the sheet too, from a right-click or the context-menu
+   key, and has no [data-overhaul="mobile"] colours: give it the same ones, so it is never see-through. */
+:root[data-overhaul="on"] .ovm-sheet {
+  --ovm-surface: var(--marinara-shell-surface, var(--marinara-page-backing, var(--background)));
+  --ovm-raised: color-mix(in srgb, var(--foreground) 5%, var(--ovm-surface));
+  --ovm-line: color-mix(in srgb, var(--foreground) 12%, transparent);
 }
 @media (min-width: 600px) {
   .ovm-sheet {
@@ -510,6 +669,11 @@
     opacity: 0.4;
   }
 }
+/* Character schedules on a phone: an activity's form. Its status menu opens below the row, past the sheet's own
+   small height, so the sheet does not clip it. */
+.ovm-sheet.ov-sched-sheet {
+  overflow: visible;
+}
 .ovm-sheet__handle {
   width: 2.375rem;
   height: 0.3125rem;
@@ -517,19 +681,28 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--foreground) 22%, transparent);
 }
+/* Equal tiles in one row; a tile is never narrower than its longest word, so "Regenerate" never breaks mid-word
+   (QC panel 5: "Regenerat/e"). When the words don't fit side by side (large text) the tiles wrap to a second row
+   instead of running past their edges (p7-08). */
 .ovm-sheet__quick {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
 }
 .ovm-sheet__quick button {
   display: flex;
-  height: 4.5rem;
+  flex: 1 1 0;
+  min-width: min-content;
+  min-height: 3.75rem;
+  padding: 0.375rem 0.375rem;
+  overflow-wrap: normal;
+  text-align: center;
+  line-height: 1.15;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.375rem;
+  gap: 0.25rem;
   border: 1px solid var(--ov-line);
   border-radius: 1rem;
   background: var(--ov-hover);
@@ -542,23 +715,29 @@
 }
 .ovm-sheet__group {
   overflow: hidden;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
   border: 1px solid var(--ov-line);
   border-radius: 1rem;
   background: var(--ov-hover);
 }
 .ovm-sheet__swipes {
   display: flex;
-  height: 3.25rem;
+  height: 2.75rem;
   align-items: center;
   gap: 0.25rem;
   padding: 0 0.375rem 0 1rem;
   font-size: 1rem;
 }
 .ovm-sheet__swipes > span {
+  min-width: 0;
   flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .ovm-sheet__swipes small {
+  /* "1 / 3" stays on one line. */
+  white-space: nowrap;
   color: var(--ov-muted);
   font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
@@ -566,8 +745,9 @@
 .ovm-sheet__swipes button {
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  /* Stops growing at 48 px, so "Swipes" keeps its room at large text. */
+  width: min(2.75rem, 48px);
+  height: 2.5rem;
   border: 0;
   border-radius: 0.75rem;
   background: none;
@@ -577,7 +757,10 @@
   opacity: 0.35;
 }
 .ovm-sheet__swipes button.is-on {
-  color: var(--ov-accent);
+  color: var(--ov-accent-text);
+}
+.ovm-sheet__group:last-child {
+  margin-bottom: 0;
 }
 .ovm-sheet .ov-rpf-swipes {
   max-height: 14rem;
@@ -590,11 +773,17 @@
   justify-content: stretch !important;
   gap: 0 !important;
 }
+/* The roleplay row is hover-reveal (opacity-0 + group-hover), so the Nov 7 touch pass gave it pointer-events: none
+   and no row in the Roleplay hold menu took a tap on phones and tablets. In the sheet it is always shown (Nov 15). */
+:root[data-overhaul] .ovm-sheet .ovm-sheet__more.ov-rpf-menu .mari-message-actions {
+  pointer-events: auto;
+}
 .ovm-sheet__more.ov-rpf-menu .mari-message-actions > * + * {
   border-top: 1px solid var(--ov-line);
 }
 .ovm-sheet__more.ov-rpf-menu .mari-message-actions button[title] {
-  min-height: 3.25rem !important;
+  /* 44px rows: still a full touch target, a little shorter than before (Nov 15). */
+  min-height: 2.75rem !important;
   gap: 0.875rem;
   padding: 0 1rem !important;
   border-radius: 0;
@@ -607,6 +796,28 @@
 }
 .ovm-sheet__more.ov-rpf-menu .mari-message-actions button[title]::after {
   font-size: 1rem;
+}
+/* The voice's line volume, a row of its own under Speak: the rows' inset, height and icon (m2 M8). */
+.ovm-sheet__more .mari-message-actions > div:has(> .mari-tts-line-volume-slider) {
+  display: flex;
+  min-height: 2.75rem;
+  gap: 0.875rem;
+  padding: 0 1rem;
+}
+.ovm-sheet__more .mari-message-actions > div:has(> .mari-tts-line-volume-slider) > span:first-child {
+  width: 1.25rem;
+  color: var(--ov-muted);
+}
+.ovm-sheet__more .mari-message-actions > div:has(> .mari-tts-line-volume-slider) > span:first-child svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.ovm-sheet__more .mari-message-actions .mari-tts-line-volume-slider {
+  flex: 1;
+}
+/* Rows inside a wrapper (Bookmark, Mark as new start, Hide from AI) are square too, so dividers stay straight (audit P9). */
+.ovm-sheet__more.ov-rpf-menu .mari-message-actions button:is([title], :first-child) {
+  border-radius: 0;
 }
 
 /* ─── Chat settings: a bottom sheet with touch-sized rows ─── */
@@ -675,21 +886,312 @@
   background: color-mix(in srgb, var(--foreground) 10%, transparent);
 }
 
+/* ─── Game mode on a phone: the Actions sheet (GameActionsSheet.tsx, fix round 3 A6) ───
+   Every game tool as a row: its icon in a tile, its word, one line on what it does and a chevron. Rows are 3.5rem
+   tall, well over the 44px touch minimum. */
+.ovm-actions-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.125rem 0.25rem 0.625rem;
+}
+.ovm-actions-sheet__head h2 {
+  margin: 0;
+  color: var(--ov-text);
+  font-size: 1rem;
+  font-weight: 600;
+}
+/* A plain 44 px X, like Chat settings' and every other sheet's close (QC panel 7, p6-07). */
+.ovm-actions-sheet__close {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  color: var(--ov-muted);
+}
+/* One column no wider than the sheet: an auto column grew to a hint's unwrapped width, so the rows were 382 px on a
+   375 px phone and their chevrons were cut off (QC panel 6, p8-04). */
+.ovm-actions-sheet__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ovm-actions-sheet__row {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 3.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: none;
+  color: var(--ov-text);
+  text-align: left;
+}
+[dir="rtl"] .ovm-actions-sheet__row {
+  text-align: right;
+}
+[dir="rtl"] .ovm-actions-sheet__chev {
+  transform: scaleX(-1);
+}
+.ovm-actions-sheet__row:active:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+.ovm-actions-sheet__row:focus-visible {
+  outline: 2px solid var(--ov-accent, var(--primary));
+  outline-offset: -2px;
+}
+.ovm-actions-sheet__row:disabled {
+  opacity: 0.45;
+}
+.ovm-actions-sheet__icon {
+  position: relative;
+  display: grid;
+  width: 2.375rem;
+  height: 2.375rem;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--ov-line);
+  border-radius: 0.75rem;
+  background: var(--ov-hover);
+}
+.ovm-actions-sheet__row.is-combat .ovm-actions-sheet__icon {
+  border-color: color-mix(in srgb, var(--mari-game-combat) 45%, transparent);
+  background: color-mix(in srgb, var(--mari-game-combat) 15%, transparent);
+  color: var(--mari-game-combat);
+}
+.ovm-actions-sheet__count {
+  position: absolute;
+  top: -0.375rem;
+  right: -0.375rem;
+  display: flex;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 0.625rem;
+  font-weight: 700;
+}
+[dir="rtl"] .ovm-actions-sheet__count {
+  right: auto;
+  left: -0.375rem;
+}
+.ovm-actions-sheet__text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+.ovm-actions-sheet__name {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.ovm-actions-sheet__hint {
+  overflow: hidden;
+  color: var(--ov-muted);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ovm-actions-sheet__chev {
+  flex: none;
+  color: var(--ov-muted);
+  opacity: 0.6;
+}
+
 /* ─── Chat settings: the desktop drawer's look as a phone/tablet sheet ─── */
 :root[data-overhaul="mobile"] .ov-cs [data-window-control="lock"],
 :root[data-overhaul="mobile"] .ov-cs [aria-label="Lock window"],
-:root[data-overhaul="mobile"] .ov-cs [data-chat-settings-control="reset-view"],
+/* Reset View only shows in Edit, the one place to put hidden sections back. It takes the Tracker Panel
+   dice's place there, so the title keeps its room. */
+:root[data-overhaul="mobile"] .ov-cs:not(.is-editing) [data-chat-settings-control="reset-view"],
+:root[data-overhaul="mobile"] .ov-cs.is-editing [data-chat-settings-control="tracker-panel"],
 :root[data-overhaul="mobile"] .ov-cs .ov-cs__mode {
   display: none !important;
 }
 :root[data-overhaul="mobile"] .ov-cs .mari-window__title {
-  overflow: visible;
+  min-width: 0;
+  overflow: hidden;
   font-size: 1.125rem;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
-:root[data-overhaul="mobile"] .ov-cs .mari-window__control {
-  width: 2.25rem;
-  height: 2.25rem;
+/* Header controls are full touch targets (44px). They sit in a row, so they grow rather than getting a hit area. Capped
+   in px, so a large Display size grows the title, not the four controls beside it (QC panel 3: "Ch…" at Huge). */
+:root[data-overhaul="mobile"] .ov-cs > .mari-window__header .mari-window__control {
+  width: clamp(44px, 2.75rem, 47px);
+  min-width: clamp(44px, 2.75rem, 47px);
+  height: clamp(44px, 2.75rem, 47px);
+  flex-shrink: 0;
+}
+:root[data-overhaul="mobile"] .ov-cs > .mari-window__header {
+  padding: 0.25rem 0.25rem 0.25rem 1rem;
+  gap: 0;
+}
+:root[data-overhaul="mobile"] .ov-cs > .mari-window__header > .mari-window__controls {
+  margin-left: 0;
+}
+:root[data-overhaul="mobile"] .ov-cs .mari-window__title-row {
+  gap: 0.25rem;
+}
+:root[data-overhaul="mobile"] .ov-cs .ov-cs__head {
+  gap: 0;
+}
+:root[data-overhaul="mobile"] .ov-cs .ov-cs__edit-icon.is-on,
+:root[data-overhaul="on"] .ov-cs .ov-cs__edit-icon.is-on {
+  border-radius: 999px;
+  background: var(--ov-accent);
+  color: var(--background);
+}
+/* A phone's sheet keeps its "Chat settings" title like the tablet's: the narrow floating window's rule that drops it
+   (overhaul.css, ov-cs-head under 24rem) caught the 375 px sheet too, leaving a header of bare icons (QC panel 6, p1-07). */
+:root[data-overhaul="mobile"] .ov-cs:not(.ov-cs--docked) .mari-window__title-row > .mari-window__title {
+  display: block;
+}
+/* On the All settings list and a section's page the header is that page's: back, its name, its help. */
+:root[data-overhaul="mobile"] .ov-cs > .mari-window__header:has(.ovm-cs-head__back) {
+  padding-left: 0.25rem;
+}
+.ovm-cs-head__back {
+  flex-shrink: 0;
+}
+/* A long page name (Advanced Parameters, Automatic summarization; spaced capitals in some themes) takes a second
+   line instead of ending in "…". */
+:root[data-overhaul="mobile"] .ov-cs > .mari-window__header:has(.ovm-cs-head__back) .mari-window__title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.2;
+  text-overflow: clip;
+  white-space: normal;
+}
+/* The name always gives way to the page's help and pin: a theme that keeps its title ribbon whole
+   (flex-shrink: 0 !important, Sanguine Keep) pushed the help over the pin beside it. mari-protected, because a
+   theme's !important rules otherwise beat the app's. */
+@layer mari-protected {
+  :root[data-overhaul="mobile"] .ov-cs > .mari-window__header:has(.ovm-cs-head__back) .mari-window__title {
+    flex-shrink: 1 !important;
+    min-width: 0 !important;
+  }
+}
+.ovm-cs-head__help {
+  margin-left: 0.125rem;
+}
+/* Narrow screens (Android's large font): the title keeps "Chat Settings" whole, and Connection's model goes under its
+   label instead of "Loca…" (QC panel 2, #12). */
+@media (max-width: 359px) {
+  :root[data-overhaul="mobile"] .ov-cs .mari-window__title {
+    font-size: 0.9375rem;
+  }
+  /* Large font grows rem: the controls stay a 44px target (not 57px) so the title fits beside them. */
+  :root[data-overhaul="mobile"] .ov-cs > .mari-window__header .mari-window__control {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+  }
+  :root[data-overhaul="mobile"] .ov-cs > .mari-window__header {
+    padding-left: 0.5rem;
+    padding-right: 0.125rem;
+  }
+  :root[data-overhaul="mobile"] .ov-cs .mari-window__title-row {
+    gap: 0;
+  }
+  .ov-cs.ov-cs.ov-cs [data-ovm-cs-view] .mari-drawer[data-chat-settings-section="connection"] {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 0.625rem !important;
+    --ovm-cs-model-row: 2;
+    --ovm-cs-model-col: 1;
+  }
+  .ov-cs.ov-cs.ov-cs.ov-cs
+    [data-ovm-cs-view]
+    .mari-drawer[data-chat-settings-section="connection"]
+    .mari-drawer__body
+    [data-chat-settings-model-field]
+    > button[type="button"][aria-expanded] {
+    justify-content: flex-start !important;
+    padding-left: 2rem !important;
+  }
+}
+/* Large Display size on a phone (Large, Huge): the same narrow-screen rules as above, since 22px text on a 375px
+   iPhone leaves the room of a 300px screen (QC panel 3, issue 6). */
+@media (max-width: 479px) {
+  :root[data-mari-large-text][data-overhaul="mobile"] .ov-cs .mari-window__title {
+    font-size: 0.9375rem;
+  }
+  :root[data-mari-large-text][data-overhaul="mobile"] .ov-cs > .mari-window__header .mari-window__control {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+  }
+  :root[data-mari-large-text][data-overhaul="mobile"] .ov-cs > .mari-window__header {
+    padding-left: 0.5rem;
+    padding-right: 0.125rem;
+  }
+  :root[data-mari-large-text][data-overhaul="mobile"] .ov-cs .mari-window__title-row {
+    gap: 0;
+  }
+  :root[data-mari-large-text]
+    .ov-cs.ov-cs.ov-cs
+    [data-ovm-cs-view]
+    .mari-drawer[data-chat-settings-section="connection"] {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 0.625rem !important;
+    --ovm-cs-model-row: 2;
+    --ovm-cs-model-col: 1;
+  }
+  :root[data-mari-large-text]
+    .ov-cs.ov-cs.ov-cs.ov-cs
+    [data-ovm-cs-view]
+    .mari-drawer[data-chat-settings-section="connection"]
+    .mari-drawer__body
+    [data-chat-settings-model-field]
+    > button[type="button"][aria-expanded] {
+    justify-content: flex-start !important;
+    padding-left: 2rem !important;
+  }
+  /* Prompt Preset's picker on its row goes under its name too, so "None" or the preset's name reads whole. */
+  :root[data-mari-large-text] .ov-cs.ov-cs .ovm-cs-row--inline > .ovm-cs-row__btn {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-top: 0.375rem !important;
+    padding-bottom: 0.375rem !important;
+  }
+  :root[data-mari-large-text] .ov-cs .ovm-cs-row--inline .ovm-cs-row__control {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    padding-left: 2rem;
+  }
+  :root[data-mari-large-text]
+    .ov-cs.ov-cs.ov-cs.ov-cs.ov-cs.ov-cs
+    .ovm-cs-row--inline
+    .ovm-cs-row__control
+    :is(button, select).mari-preset-native-select {
+    justify-content: flex-start;
+  }
+}
+/* New-chat setup on phones: picker text matches the labels (it was 12px under 17px labels, worse with large font). */
+:root[data-overhaul="mobile"] .ov-setup .mari-chrome-field {
+  font-size: 0.9375rem;
+}
+.ov-cs-edit__hidden-count {
+  margin: 0 0 0.5rem;
+  color: var(--ov-accent-text);
+  font-size: 0.875rem;
 }
 :root[data-overhaul="mobile"] .ov-cs .mari-drawer > [data-drawer-toggle],
 :root[data-overhaul="mobile"] .ov-cs .mari-drawer > div:first-child {
@@ -706,13 +1208,14 @@
 
 /* ─── Overhaul pages at phone width: one column, wrapping headers ─── */
 @media (max-width: 767px) {
-  :root[data-overhaul="mobile"] :is(.ov-gallery, .ov-settings) {
+  /* Lists (Lorebooks, Presets, Regex, Connections, Agents) use the same page margins as the galleries. */
+  :root[data-overhaul="mobile"] :is(.ov-gallery, .ov-settings, .ov-list) {
     padding: 1rem 1rem 2rem;
   }
   :root[data-overhaul="mobile"] .ov-gallery__head {
     flex-wrap: wrap;
   }
-  :root[data-overhaul="mobile"] :is(.ov-gallery__head h1, .ov-settings__head h1) {
+  :root[data-overhaul="mobile"] :is(.ov-gallery__head h1, .ov-settings__head h1, .ov-vw__top h1) {
     font-size: 1.75rem;
   }
   :root[data-overhaul="mobile"] .ov-gallery__head .ov-btn {
@@ -735,8 +1238,15 @@
     grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
     gap: 1rem 0.75rem;
   }
-  /* Tables keep only the leading toggle/thumb and the name; the rest is on the item's page. */
-  :root[data-overhaul="mobile"] .ov-table :is(th, td):not(.ov-table__lead):not(.ov-table__lead + *):not(:first-child) {
+  /* Tables keep the leading toggle/thumb, the name, the count (a lorebook's entries), the
+     checkbox while selecting and the row's ⋯; the rest is on the item's page. */
+  :root[data-overhaul="mobile"]
+    .ov-table
+    :is(th, td):not(.ov-table__lead):not(.ov-table__lead + *):not(:first-child):not(
+      .ov-table__num,
+      .ov-table__check,
+      .ov-table__more
+    ) {
     display: none;
   }
   :root[data-overhaul="mobile"] .ov-table td {
@@ -765,24 +1275,69 @@
     display: none;
   }
   :root[data-overhaul="mobile"] .ov-docs__nav {
+    display: block;
     border-left: 0;
-    padding: 1rem;
+    padding: 0.5rem 0.5rem 3rem;
+  }
+  /* The guide list and the open guide sit on the same sheet as on a computer, nearly edge to edge. */
+  :root[data-overhaul="mobile"] .ov-docs__nav > .ov-docs__sheet {
+    padding: 0.75rem 0.5rem !important;
+  }
+  :root[data-overhaul="mobile"] .ov-docs :is(.ov-docs__article, .ov-docs__empty).ov-docs__sheet {
+    padding: 1rem 0.875rem 1.5rem !important;
+  }
+  /* A phone keeps its guide-list pane with the search in it; the page header and outline are for wider screens. */
+  :root[data-overhaul="mobile"] :is(.ov-docs__head, .ov-docs__head-results, .ov-docs__toc) {
+    display: none;
   }
   :root[data-overhaul="mobile"] .ov-docs__nav li > button,
   :root[data-overhaul="mobile"] .ov-docs__nav a {
     min-height: 2.75rem;
   }
   :root[data-overhaul="mobile"] .ov-docs__reader {
-    padding: 1rem 1rem 3rem;
+    --ov-docs-reader-pad-bottom: 3rem;
+    padding: 0.5rem 0.5rem var(--ov-docs-reader-pad-bottom);
   }
+  :root[data-overhaul="mobile"] .ov-docs__find {
+    top: -0.5rem;
+    margin: -0.5rem -0.5rem 0.5rem;
+    padding: 0.25rem 0.5rem 0.25rem 1rem;
+  }
+  :root[data-overhaul="mobile"] .ov-docs__find button {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  :root[data-overhaul="mobile"] .ov-docs__content h1 {
+    font-size: 2rem !important;
+  }
+  :root[data-overhaul="mobile"] .ov-docs__group-head {
+    min-height: 2.75rem;
+  }
+  /* One back control on phones (audit P15): the same 2.75rem chevron as Settings pages and editors. */
   :root[data-overhaul="mobile"] .ov-docs__back {
     display: inline-flex;
-    height: 2.5rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
     align-items: center;
-    gap: 0.25rem;
-    margin: 0 0 0.5rem -0.375rem;
-    color: var(--ov-accent);
-    font-size: 0.9375rem;
+    justify-content: center;
+    gap: 0.125rem;
+    /* It shares a line with "Guides · 2 min read" instead of taking a row of its own (Nov 14). */
+    float: left;
+    margin: 0 0.5rem 0 -0.75rem;
+    padding: 0 0.5rem 0 0.25rem;
+    color: var(--ov-accent-text);
+    font-size: 0.875rem;
+  }
+  :root[data-overhaul="mobile"] .ov-docs__back + .ov-docs__meta {
+    min-height: 2.75rem;
+    margin-bottom: 0.25rem;
+  }
+  :root[data-overhaul="mobile"] .ov-docs__back ~ .ov-docs__content {
+    clear: both;
+  }
+  :root[data-overhaul="mobile"] .ov-docs__back > svg {
+    width: 1.25rem;
+    height: 1.25rem;
   }
 }
 
@@ -815,12 +1370,13 @@
     overflow: visible;
     padding: 0.5rem 1rem 3rem;
   }
-  /* Section titles only; the small pink field labels (DESCRIPTION...) keep their size. */
-  :root[data-overhaul="mobile"] .ov-ed .mari-editor-content h2:not(.mari-editor-panel > .mb-4 h2) {
+  /* Section titles only; field headings in their panels (Description…, also beside the field's buttons) stay a step
+     smaller, under the section's (QC panel 6, p9-04). */
+  :root[data-overhaul="mobile"] .ov-ed .mari-editor-content h2:not(.mari-editor-panel h2) {
     font-size: 1.5rem !important;
   }
   /* Persona section titles are h3s styled like the character's: same size. */
-  :root[data-overhaul="mobile"] .ov-ed .mari-editor-content .mb-4 > h3:not(.mari-editor-panel > .mb-4 h3) {
+  :root[data-overhaul="mobile"] .ov-ed .mari-editor-content .mb-4 > h3:not(.mari-editor-panel h3) {
     font-size: 1.5rem !important;
   }
 }
@@ -843,6 +1399,16 @@
 :root[data-overhaul="mobile"] .ov-settings {
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+/* Settings is the scroller here, so its pinned tab strip rises over the page's top padding (1.5rem; 1rem up to
+   767px) to stick at its top edge, and no rows scroll past above it (upright tablet, QC panel 4 #31). */
+:root[data-overhaul="mobile"] .ov-settings__scroll > .ov-settings__tabs {
+  top: -1.5rem;
+}
+@media (max-width: 767px) {
+  :root[data-overhaul="mobile"] .ov-settings__scroll > .ov-settings__tabs {
+    top: -1rem;
+  }
 }
 :root[data-overhaul="mobile"] .ov-settings__scroll {
   flex: none;
@@ -871,7 +1437,7 @@
   border: 1px solid var(--ov-line);
   border-radius: 999px;
   background: var(--ovm-raised);
-  color: var(--ov-accent);
+  color: var(--ov-accent-text);
   box-shadow: 0 10px 28px -10px rgb(0 0 0 / 0.7);
   animation: ovm-jump-in 160ms ease-out;
 }
@@ -900,12 +1466,16 @@
   }
 }
 :root[data-overhaul="mobile"] .ov-sched__back {
+  /* Its own row: the Docs back button it borrows a class from floats as a 44px icon beside the title. */
+  float: none;
   display: inline-flex;
+  width: auto;
   height: 2.5rem;
+  padding: 0;
   align-items: center;
   gap: 0.25rem;
   margin: 0 0 0.25rem -0.375rem;
-  color: var(--ov-accent);
+  color: var(--ov-accent-text);
   font-size: 0.9375rem;
 }
 /* Chat-specific schedule editor (from Chat settings) is a full-screen page, not a floating popup. */
@@ -941,7 +1511,7 @@
 }
 .ovm-trk-strip__pin {
   flex: none;
-  color: var(--ov-accent);
+  color: var(--ov-accent-text);
 }
 .ovm-trk-strip__scene {
   min-width: 0;
@@ -986,6 +1556,41 @@
 }
 .ovm-trk-strip[aria-expanded="true"] .ovm-trk-strip__chev {
   transform: rotate(180deg);
+}
+/* Tracker panel off: the strip holds the HUD's World state (the scene) and Trackers (the swords) sheet openers. */
+.ovm-trk-strip--hud {
+  gap: 0;
+  padding: 0;
+}
+.ovm-trk-strip__open,
+.ovm-trk-strip__tool {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.ovm-trk-strip__open {
+  min-width: 0;
+  flex: 1;
+  gap: 0.625rem;
+  padding: 0 0.875rem;
+  text-align: left;
+}
+.ovm-trk-strip__tool {
+  flex: none;
+  min-width: 2.75rem;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 0.875rem;
+  border-left: 1px solid var(--ovm-line);
+  color: var(--ov-muted);
+}
+.ovm-trk-strip__open:active,
+.ovm-trk-strip__tool:active {
+  background: color-mix(in srgb, var(--foreground) 9%, var(--ovm-surface));
 }
 
 /* The sheet: part height first, pull the handle up for full height, down to close. */
@@ -1051,35 +1656,57 @@
   min-height: 0;
   flex: 1;
 }
-/* The panel's own header becomes the sheet's footer: hint plus Tracker settings. */
+/* The panel's own header becomes the sheet's footer, within thumb reach. */
 .ovm-trk-sheet [data-tracker-sheet] .mari-tracker-panel-header {
   position: relative;
   order: 3;
   box-shadow: none;
   border-top: 1px solid var(--ovm-line);
 }
-.ovm-trk-sheet [data-tracker-sheet] .mari-tracker-panel-header > div:first-child {
+.ovm-trk-sheet [data-tracker-sheet] .mari-tracker-title-row {
   height: 3rem;
   padding: 0 0.75rem;
 }
-.ovm-trk-sheet [data-tracker-sheet] .mari-tracker-panel-header > div:first-child > button.mari-accent-animated {
-  display: none;
-}
-.ovm-trk-sheet [data-tracker-sheet] .mari-tracker-panel-header span {
+.ovm-trk-sheet [data-tracker-sheet] .mari-tracker-title-row span {
   font-size: 0.8125rem;
 }
-.ovm-trk-sheet [data-tracker-sheet] .mari-tracker-panel-header > div:first-child button {
+.ovm-trk-sheet [data-tracker-sheet] .mari-tracker-title-row button {
   width: 2.5rem;
   height: 2.5rem;
 }
-.ovm-trk-sheet [data-tracker-sheet] .mari-tracker-panel-header > div:first-child svg {
+.ovm-trk-sheet [data-tracker-sheet] .mari-tracker-title-row button svg {
   width: 1.125rem;
   height: 1.125rem;
 }
-/* Scale the settings toolbar as a whole so its segmented controls keep their shape. */
-.ovm-trk-sheet [data-tracker-sheet] .mari-tracker-panel-header [role="toolbar"] {
-  flex-wrap: wrap;
-  zoom: 1.3;
+.ovm-trk-sheet [data-tracker-sheet] .mari-tracker-done {
+  height: 2.25rem;
+  padding: 0 1rem;
+}
+/* Finger-sized choices in the edit bar and the Display menu. */
+.ovm-trk-sheet [data-tracker-sheet] .mari-tracker-panel-header [aria-pressed] {
+  height: 2.375rem;
+  font-size: 0.8125rem;
+}
+.ovm-trk-sheet [data-tracker-sheet] .mari-tracker-display-menu button:not([aria-pressed]) {
+  height: 2.75rem;
+}
+/* In the footer, the Display menu opens in place above the header row, and the
+   trackers above it make room. Docking sides mean nothing in a sheet. */
+.ovm-trk-sheet [data-tracker-sheet] .mari-tracker-panel-header {
+  display: flex;
+  flex-direction: column;
+}
+.ovm-trk-sheet [data-tracker-sheet] .mari-tracker-display-menu {
+  position: static;
+  order: -1;
+  width: auto;
+  max-height: min(40vh, 22rem);
+  flex: none;
+  margin: 0.625rem 0.625rem 0;
+  box-shadow: none;
+}
+.ovm-trk-sheet [data-tracker-sheet] .mari-tracker-dock-side {
+  display: none;
 }
 .ovm-trk-tabs {
   position: relative;
@@ -1138,15 +1765,43 @@
   padding-right: 0.75rem;
   padding-left: 0.75rem;
 }
-/* The quick page is a bottom sheet as tall as its content; the list and pages fill the screen. */
-:root[data-overhaul="mobile"] .mari-window.ov-cs:has([data-ovm-cs-view="quick"]) {
-  top: auto !important;
-  bottom: calc(0.5rem + var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom))) !important;
-  height: auto !important;
-  max-height: 80dvh !important;
+/* A section's page reads at one size: text with no size of its own took the sheet's 1rem (Story choices, the
+   Translation note) and the shared "text-xs" body text was a step above the labels beside it (Memory Recall,
+   Translation's fields). Both now match the pages' labels; fields keep 1rem (iOS zooms into smaller ones). */
+.ov-cs [data-ovm-cs-view="page"] {
+  font-size: 0.6875rem;
 }
-:root[data-overhaul="mobile"] .mari-window.ov-cs:has([data-ovm-cs-view="quick"]) [data-ovm-cs-view] {
-  flex: 0 1 auto;
+.ov-cs [data-ovm-cs-view="page"] .text-xs:not(input, textarea, select) {
+  font-size: 0.6875rem !important;
+}
+/* A select never runs past the page's edge (Characters' "Avatar display" pushed the page sideways); a long
+   choice ends in "…" inside it. */
+.ov-cs [data-ovm-cs-view] select {
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+/* Phones: the quick page is a bottom sheet as tall as its content; the list and pages fill the screen. Wider phones and
+   tablets upright keep one full-height side sheet for every page (quick, All settings, a section), like the docked
+   drawer on a tablet held sideways: the quick page was a card at the bottom and each section page a card of its own
+   height, so the sheet changed size and place with every tap (QC panel 3, #16). */
+@media (max-width: 599.98px) {
+  :root[data-overhaul="mobile"] .mari-window.ov-cs:has([data-ovm-cs-view="quick"]) {
+    top: auto !important;
+    bottom: calc(0.5rem + var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom))) !important;
+    height: auto !important;
+    max-height: 80dvh !important;
+  }
+  /* Its loading pane: the same bottom sheet, as tall as the quick page was last time (QC Nov 14 #1). */
+  :root[data-overhaul="mobile"] .mari-window.ov-cs.ov-cs--placeholder {
+    top: auto !important;
+    bottom: calc(0.5rem + var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom))) !important;
+    height: var(--ovm-cs-sheet-h, min(32rem, 62dvh)) !important;
+    max-height: 80dvh !important;
+  }
+  :root[data-overhaul="mobile"] .mari-window.ov-cs:has([data-ovm-cs-view="quick"]) [data-ovm-cs-view] {
+    flex: 0 1 auto;
+  }
 }
 [data-ovm-cs-view="quick"] > [data-ovm-quick]:not(.ovm-csq),
 [data-ovm-cs-view="quick"]
@@ -1166,7 +1821,7 @@
   gap: 0.875rem;
   padding: 0 0.875rem;
   border: 0;
-  border-radius: 0.75rem;
+  border-radius: var(--ov-cs-tile-radius, 0.75rem);
   background: var(--ovm-raised);
   color: var(--ov-text);
   text-align: left;
@@ -1210,7 +1865,7 @@
   padding: 0 0.4375rem;
   border-radius: 999px;
   background: color-mix(in srgb, var(--ov-accent) 16%, transparent);
-  color: var(--ov-accent);
+  color: var(--ov-accent-text);
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -1223,9 +1878,40 @@
   flex: none;
   color: var(--ov-dim);
 }
+/* A section whose page would hold one control shows that control on its row (Prompt Preset with none chosen). */
+.ov-cs.ov-cs .ovm-cs-row--inline > .ovm-cs-row__btn {
+  cursor: pointer;
+  min-height: 3.25rem;
+  padding: 0 0.625rem 0 0.875rem !important;
+}
+.ovm-cs-row--inline .ovm-cs-row__control {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  justify-content: flex-end;
+}
+.ovm-cs-row--inline .ovm-cs-row__control > * {
+  min-width: 0;
+}
+/* Outranks Chat settings' "one dropdown look" padding, which matched the picker's ring class. */
+.ov-cs.ov-cs.ov-cs.ov-cs.ov-cs.ov-cs
+  .ovm-cs-row--inline
+  .ovm-cs-row__control
+  :is(button, select).mari-preset-native-select {
+  min-height: 2.75rem;
+  /* Ends flush like Connection's value above it, in the same size (Dec 5: the two chevrons did not line up). */
+  padding: 0 0 0 0.5rem !important;
+  margin: -0.25rem 0;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ov-muted);
+  font-size: 1rem;
+  justify-content: flex-end;
+}
 [data-ovm-cs-view="all"] > [data-ovm-quick] {
   margin-top: 1px;
-  border-radius: 0.75rem;
+  border-radius: var(--ov-cs-tile-radius, 0.75rem);
   background: var(--ovm-raised);
 }
 .ovm-cs-group {
@@ -1249,6 +1935,12 @@
 }
 
 /* A section opened as its own page. */
+/* The page's header sticks flush under Chat settings' own header: the scroll area's top
+   padding would otherwise leave a strip where scrolled text shows through. Some sections (Advanced
+   Parameters) sit in a wrapper that carries their order, so the page is not always a direct child. */
+.marinara-chat-popover__scroll:has(.ovm-cs-page[data-ovm-cs-current]) {
+  padding-top: 0.5rem !important;
+}
 .ovm-cs-page__head {
   position: sticky;
   top: 0;
@@ -1274,7 +1966,7 @@
   border-radius: 0.75rem;
   border: 0;
   background: none;
-  color: var(--ov-accent);
+  color: var(--ov-accent-text);
   font-size: 1rem;
 }
 .ovm-cs-page__title {
@@ -1296,15 +1988,16 @@
   display: inline-flex;
   flex-shrink: 0;
 }
-.ovm-cs-page__actions {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 0.5rem;
-}
 .ovm-cs-page__body {
   padding-bottom: 1rem;
   /* The sections keep their desktop density; scale the page up for touch as a whole. */
   zoom: 1.2;
+}
+/* A section page uses the sheet's width: the scroll area already keeps its side gutter, and the
+   drawer's own side padding on top of it left a page (an open prompt section most of all) about 60px
+   narrower than the sheet. */
+.ov-cs.ov-cs .ovm-cs-page__body.ovm-cs-page__body:not(#ovm-x) {
+  padding-inline: 0.125rem !important;
 }
 [data-ovm-cs-view] .ovm-cs-row {
   display: block;
@@ -1316,7 +2009,7 @@
   min-height: 3.25rem;
   padding: 0.375rem 0.625rem 0.375rem 0.875rem !important;
   border: 0 !important;
-  border-radius: 0.75rem;
+  border-radius: var(--ov-cs-tile-radius, 0.75rem);
   background: var(--ovm-raised) !important;
 }
 .ov-cs.ov-cs [data-ovm-cs-view] .mari-drawer[data-chat-settings-section="connection"] > .mari-drawer__header {
@@ -1330,6 +2023,81 @@
   align-self: center;
   margin: 0 !important;
   padding: 0 !important;
+}
+/* Phone/tablet sheet: label left, the model on the right like Persona's "Rook" (no help or
+   collapse arrow, no box, no "Follows your Main" note; the chooser opens below on tap). */
+.ov-cs.ov-cs [data-ovm-cs-view] .mari-drawer[data-chat-settings-section="connection"] {
+  display: grid;
+  column-gap: 0.75rem;
+}
+.ov-cs.ov-cs
+  [data-ovm-cs-view]
+  .mari-drawer[data-chat-settings-section="connection"]
+  > .mari-drawer__header
+  > svg:last-child,
+.ov-cs.ov-cs [data-ovm-cs-view] .mari-drawer[data-chat-settings-section="connection"] .mari-drawer__help,
+.ov-cs.ov-cs [data-ovm-cs-view] [data-chat-settings-model-field] > button > .flex-col > span:last-child {
+  display: none;
+}
+.ov-cs.ov-cs.ov-cs
+  [data-ovm-cs-view]
+  .mari-drawer[data-chat-settings-section="connection"]
+  .mari-drawer__body
+  [data-chat-settings-model-field]
+  > button[type="button"][aria-expanded] {
+  min-height: 2.5rem !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--ov-muted);
+  justify-content: flex-end !important;
+}
+.ov-cs.ov-cs [data-ovm-cs-view] [data-chat-settings-model-field] > button > .flex-col {
+  flex: 0 1 auto;
+}
+.ov-cs.ov-cs [data-ovm-cs-view] [data-chat-settings-model-field] > button > .flex-col > span:first-child {
+  font-size: 1rem;
+}
+/* The chooser opens under the whole row, not squeezed into the value column. The label and the
+   model stay on their one line while it is open (a one-column grid dropped the model under the label,
+   Nov 14): the body's wrappers step aside so the model button sits beside the label and everything
+   else spans the row below. */
+.ov-cs.ov-cs
+  [data-ovm-cs-view]
+  .mari-drawer[data-chat-settings-section="connection"]:has(
+    [data-chat-settings-model-field] > button[aria-expanded="true"]
+  ) {
+  > .mari-drawer__header {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  > .mari-drawer__body,
+  > .mari-drawer__body > *,
+  [data-chat-settings-model-field] {
+    display: contents;
+  }
+  /* Where the row is one column (narrow screens, large text) the model sits under the label, so
+     the chooser's "1 / -1" spans that one column instead of an implicit one (Nov 29: 43-86px wide
+     at 110-125% page zoom in a 390px window). */
+  [data-chat-settings-model-field] > button[aria-expanded] {
+    grid-row: var(--ovm-cs-model-row, 1);
+    grid-column: var(--ovm-cs-model-col, 2);
+  }
+  [data-chat-settings-model-field] > :not(button[aria-expanded]),
+  .mari-drawer__body > * > :not([data-chat-settings-model-field]) {
+    grid-column: 1 / -1;
+  }
+}
+/* The open chooser grows to its full length and the sheet's page scrolls it: no box with a scroll of its own
+   inside the scrolling page, with its last row cut at the box edge (Nov 29, m1 M3). Long catalog lists still
+   draw only the rows in view (PanelVirtualList follows the page's scroller). */
+.ov-cs.ov-cs [data-ovm-cs-view] [data-chat-settings-chooser] {
+  height: auto;
+  overflow: visible;
+}
+.ov-cs.ov-cs [data-ovm-cs-view] [data-chat-settings-chooser] [data-connection-switcher],
+.ov-cs.ov-cs [data-ovm-cs-view] [data-chat-settings-chooser] [data-connection-switcher-scroll] {
+  overflow: visible;
 }
 .ov-cs.ov-cs [data-ovm-cs-view] .mari-drawer[data-chat-settings-section="connection"] select {
   height: 2.5rem;
@@ -1356,10 +2124,11 @@
   gap: 0.625rem;
   padding-top: 0.625rem;
 }
+/* A third of the row each, however many a mode has: two Conversation tiles were half-width beside Roleplay's three
+   thirds (QC panel 6, p9-13). */
 .ovm-csq__switches {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-  grid-auto-flow: column;
+  grid-template-columns: repeat(auto-fill, minmax(calc((100% - 1rem) / 3), 1fr));
   gap: 0.5rem;
 }
 .ovm-csq__switch {
@@ -1369,7 +2138,7 @@
   gap: 0.375rem;
   padding: 0.75rem 0.25rem;
   border: 0;
-  border-radius: 0.875rem;
+  border-radius: var(--ov-cs-tile-radius, 0.75rem);
   background: var(--ovm-raised);
   color: var(--ov-text);
   font-size: 0.8125rem;
@@ -1408,7 +2177,7 @@
   justify-content: space-between;
   padding: 0 1rem;
   border: 0;
-  border-radius: 0.875rem;
+  border-radius: var(--ov-cs-tile-radius, 0.75rem);
   background: var(--ovm-raised);
   color: var(--ov-text);
   font-size: 1rem;
@@ -1426,9 +2195,14 @@
    adds specificity. */
 .ov-cs.ov-cs
   .ovm-cs-page__body.ovm-cs-page__body:not(#ovm-x)
-  :is(button, [role="button"], a[href], summary):not(.cursor-help) {
+  :is(button, [role="button"], a[href], summary):not(.cursor-help, [role="switch"]) {
   min-height: 2.25rem !important;
   height: auto !important;
+}
+/* A name that is its own button (a prompt section's name) is a plain block: the taller target above left its
+   text on the top edge, out of line with the row's icons. Centre it in that height. */
+.ov-cs.ov-cs .ovm-cs-page__body.ovm-cs-page__body:not(#ovm-x) span[role="button"] {
+  align-content: center;
 }
 .ov-cs.ov-cs
   .ovm-cs-page__body.ovm-cs-page__body:not(#ovm-x)
@@ -1460,6 +2234,15 @@
   width: 1.125rem !important;
   height: 1.125rem !important;
 }
+/* Switches keep the pill shape everywhere else has; an invisible pad gives the thumb room. */
+.ov-cs.ov-cs .ovm-cs-page__body [role="switch"] {
+  position: relative;
+}
+.ov-cs.ov-cs .ovm-cs-page__body [role="switch"]::after {
+  content: "";
+  position: absolute;
+  inset: -0.625rem -0.375rem;
+}
 /* Help icons stay small to look at but get a thumb-sized hit area. */
 .ovm-cs-page__body .cursor-help,
 .ovm-cs-page__head .cursor-help {
@@ -1470,6 +2253,14 @@
   content: "";
   position: absolute;
   inset: -0.75rem;
+}
+/* The touch screens' 44 px hit area (overhaul.css) outranks the rule above. At the page's 1.2 zoom it reached past
+   the padding of a row that ends in help (Agents' cost line) and scrolled the page sideways by 2 px: here it grows
+   sideways only within that padding. */
+:root[data-overhaul][data-marinara-touch-device="true"]
+  .ovm-cs-page__body
+  .cursor-help:not(#ov-hit):not(#ovm-x)::after {
+  inset: min(0px, calc((100% - 2.75rem) / 2)) -0.5rem;
 }
 /* Rows of icon buttons get room between them so a thumb hits only one. */
 .ov-cs.ov-cs .ovm-cs-page__body :is(.gap-0\.5, .gap-1):has(> button > svg:only-child) {
@@ -1505,12 +2296,18 @@
   gap: 0.25rem;
   padding-inline: 0.375rem;
 }
+/* An open section's fields run nearly edge to edge inside its tile. */
+.ov-cs.ov-cs .ovm-cs-page__body [data-touch-reorder-item="preset-section"] .border-t.px-3 {
+  padding-inline: 0.375rem !important;
+}
+/* The tools wrap instead of squeezing: on one line "Groups (1)" ran under Edit and the token total was cut off. */
 .ov-cs.ov-cs .ovm-cs-page__body .ov-po-tools {
-  flex-wrap: nowrap;
-  gap: 0.125rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.125rem;
   padding-inline: 0;
 }
 .ov-cs.ov-cs .ovm-cs-page__body .ov-po-tools .mari-editor-action {
+  flex-shrink: 0;
   padding-inline: 0.5rem;
   white-space: nowrap;
 }
@@ -1550,7 +2347,7 @@
 .ov-cs.ov-cs [data-ovm-cs-view] .mari-drawer[data-chat-settings-section="connection"],
 .ov-cs.ov-cs [data-ovm-cs-view] [data-ovm-quick] > .mari-drawer {
   border: 0 !important;
-  border-radius: 0.75rem !important;
+  border-radius: var(--ov-cs-tile-radius, 0.75rem) !important;
   box-shadow: none !important;
 }
 .ov-cs.ov-cs [data-ovm-cs-view] .mari-drawer.ovm-cs-row {
@@ -1618,8 +2415,36 @@
 .ovm-drill-row__title + * {
   margin-left: auto;
 }
+[dir="rtl"] .ovm-drill-row__title + * {
+  margin-left: 0;
+  margin-right: auto;
+}
+[dir="rtl"] .ovm-drill-row__value {
+  text-align: left;
+}
+[dir="rtl"] .ovm-drill-row__chev {
+  transform: scaleX(-1);
+}
+/* A short value ("Default", "On") keeps its word; a long title wraps to a second line for it instead
+   ("Chat buttons & windows  Defa…", mobile QC m3 L7). */
+.ovm-drill-row__title:not(#ovm-x) {
+  flex: 0 0 auto;
+  max-width: 60%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  padding-block: 0.375rem;
+}
+/* With no value beside it the title has the row ("Custom request parameters" wrapped at 60%; QC panel 6, p9-11). */
+.ovm-drill-row__title:not(#ovm-x):not(:has(+ .ovm-drill-row__value)) {
+  flex-shrink: 1;
+  max-width: none;
+}
 .ovm-drill-row__value {
-  min-width: 0;
+  min-width: min(4.5em, 40%);
+  text-align: right;
   flex: 0 100 auto;
   overflow: hidden;
   color: var(--ov-muted);
@@ -1663,7 +2488,7 @@
   border: 0;
   border-radius: 0.75rem;
   background: none;
-  color: var(--ov-accent);
+  color: var(--ov-accent-text);
 }
 .ovm-drill-page__title {
   min-width: 0;
@@ -1705,11 +2530,43 @@
 }
 .ov-lv[data-ovm-lv="list"] .ov-lv__right,
 .ov-lv[data-ovm-lv="detail"] .ov-lv__left,
-.ov-lv[data-ovm-lv="detail"] > .ov-bk-head {
+.ov-lv[data-ovm-lv="detail"] > .ov-bk-head,
+.ov-lv[data-ovm-lv="detail"] > .ov-edhead {
   display: none !important;
 }
+/* An open entry or tool has one bar, iOS style: "‹ Book" back, the entry's name, Save when there is something to save
+   (QC Nov 21, MOB13). The book's own header (≈190 px) steps aside while it is open. */
 .ovm-lv-head {
   margin: 0 -0.75rem 0.5rem;
+  grid-template-columns: minmax(2.75rem, max-content) minmax(0, 1fr) minmax(2.75rem, auto);
+}
+.ovm-lv-head .ovm-drill-page__back {
+  display: inline-flex;
+  width: auto;
+  max-width: 8.5rem;
+  min-width: 2.75rem;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  padding-right: 0.25rem;
+}
+.ovm-lv-head .ovm-drill-page__back > svg {
+  flex-shrink: 0;
+}
+.ovm-lv-head__parent {
+  overflow: hidden;
+  min-width: 0;
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ovm-lv-head__save {
+  justify-self: end;
+  margin-right: 0.25rem;
+  height: 2rem;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.875rem;
 }
 /* Tools (Find, Bulk edit, Import...) as tappable rows. */
 :root[data-overhaul="mobile"] .ov-lv[data-ovm-lv] .ov-vw__tools {
@@ -1758,6 +2615,14 @@
 :root[data-overhaul="mobile"] .ov-lv[data-ovm-lv] .ov-lv__left .ov-lrow__keys code {
   font-size: 0.8125rem;
 }
+:root[data-overhaul="mobile"] .ov-lv[data-ovm-lv] .ov-lv__left .ov-lrow__spot {
+  font-size: 0.8125rem;
+}
+:root[data-overhaul="mobile"] .ov-lv[data-ovm-lv] .ov-lsec {
+  margin-top: 0.875rem;
+  padding: 0 0.25rem;
+  font-size: 0.8125rem;
+}
 /* The entry: one column. */
 :root[data-overhaul="mobile"] .ov-lv[data-ovm-lv] .ov-lentry__cols {
   grid-template-columns: minmax(0, 1fr) !important;
@@ -1778,6 +2643,14 @@
 :root[data-overhaul="mobile"] .ov-lv[data-ovm-lv] .ov-lentry__row--name {
   grid-template-columns: minmax(0, 1fr);
   grid-auto-flow: row;
+}
+/* The main column is as wide as the screen, not as wide as Normal / Constant / Selective (8px past a 375px phone). */
+:root[data-overhaul="mobile"] .ov-lv[data-ovm-lv] .ov-lentry__main {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-overhaul="mobile"] .ov-lv[data-ovm-lv] .ov-lentry .ov-seg {
+  min-width: 0;
+  max-width: 100%;
 }
 :root[data-overhaul="mobile"] .ov-lv[data-ovm-lv] .ov-lentry input[type="number"] {
   height: 2.5rem;
@@ -1811,8 +2684,30 @@
 :root[data-overhaul="mobile"] .ov-lv[data-ovm-lv] .ov-bk__field > span:first-child {
   font-size: 0.8125rem;
 }
+:root[data-overhaul="mobile"] .ov-lv[data-ovm-lv] .ov-vec__model {
+  max-width: none;
+}
+:root[data-overhaul="mobile"] .ov-lv[data-ovm-lv] .ov-vec .mari-chrome-control {
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+}
 :root[data-overhaul="mobile"] .ov-lv[data-ovm-lv] .ov-bk__switch small {
   white-space: normal;
+}
+/* The picture crop (360px wide) fits a 390px phone once its card padding and stage gutter are trimmed;
+   the handles keep half their gutter, so they still show at the picture's edge. */
+:root[data-overhaul="mobile"] .ov-bk__crop > div:not(#ovm-x) {
+  padding: 0.25rem;
+}
+:root[data-overhaul="mobile"] .ov-bk__crop .select-none:not(#ovm-x) {
+  padding: 0.5rem !important;
+}
+:root[data-overhaul="mobile"] .ov-bk__crop .mari-avatar-crop__head:not(#ovm-x),
+:root[data-overhaul="mobile"] .ov-bk__crop > div > p {
+  padding-inline: 0.5rem;
+}
+:root[data-overhaul="mobile"] .ov-bk__crop .mari-avatar-crop__head:not(#ovm-x) {
+  padding-top: 0.5rem;
 }
 
 /* ── Preset on phones: a page of rows, each opening a page ───────── */
@@ -1841,7 +2736,7 @@
   place-items: center;
   border-radius: 0.875rem;
   background: var(--ovm-raised);
-  color: var(--ov-accent);
+  color: var(--ov-accent-text);
 }
 .ovm-preset__art img {
   width: 100%;
@@ -1888,6 +2783,9 @@
 }
 .ovm-preset__body {
   display: grid;
+  /* One column that never grows past the screen: an auto column sized to the
+     toolbar's unwrapped width pushed every section row off the right edge. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;
   padding: 0.25rem 0 2rem;
 }
@@ -2002,6 +2900,12 @@
   grid-area: value;
   margin-left: 0;
   font-size: 0.8125rem;
+  white-space: normal;
+  /* A description under its title starts where the title does (QC panel 9, p9-29: it sat right-aligned). */
+  text-align: left;
+}
+[dir="rtl"] .ovm-settings[data-ovm-level="root"] .ovm-drill-row__value {
+  text-align: right;
 }
 .ovm-settings[data-ovm-level="root"] .ovm-drill-row__chev {
   grid-area: chev;
@@ -2102,6 +3006,8 @@
   :is([data-macro-field] > [data-macro-tools], .relative > textarea + .absolute.flex-col):not(#ovm-x):not(#ovm-y) {
   position: static;
   order: -1;
+  translate: none;
+  transform: none;
   flex-direction: row;
   justify-content: flex-end;
   gap: 0.25rem;
@@ -2125,6 +3031,38 @@
   position: relative;
   margin-top: 0.25rem;
 }
+/* A label sharing its line with the buttons stops short of them: a long one ("Assistant Reasoning
+   Prefill" in a theme with larger text) put its help "?" under the Expand button's tap area
+   (Nov 19). The buttons on a label's line get a narrower 1.75rem pad (below) so the label keeps its
+   one line with its "?" (Nov 20); only a label too long even for that wraps, inline so the "?" stays
+   right after the last word. */
+:root[data-overhaul="mobile"]
+  span.inline-flex:has(
+    + :is([data-macro-field], .relative) > :is([data-macro-tools], textarea + .absolute.flex-col)
+  ):not(#ovm-x) {
+  display: inline-block;
+  max-width: calc(100% - 46px);
+}
+:root[data-overhaul="mobile"]
+  span.inline-flex:has(
+    + :is([data-macro-field], .relative) > :is([data-macro-tools], textarea + .absolute.flex-col)
+  ):not(#ovm-x)
+  > span.inline-flex {
+  margin-left: 0.25rem;
+  vertical-align: -0.125em;
+}
+:root[data-overhaul="mobile"]
+  span.inline-flex:has(
+    + :is([data-macro-field], .relative) > :is([data-macro-tools], textarea + .absolute.flex-col) > :nth-child(2)
+  ):not(#ovm-x) {
+  max-width: calc(100% - 90px);
+}
+:root[data-overhaul="mobile"]
+  span.inline-flex:has(
+    + :is([data-macro-field], .relative) > :is([data-macro-tools], textarea + .absolute.flex-col) > :nth-child(3)
+  ):not(#ovm-x) {
+  max-width: calc(100% - 134px);
+}
 /* Character / Persona field labels (DESCRIPTION...) sit right on the box so the buttons share
    their line. */
 :root[data-overhaul="mobile"]
@@ -2138,11 +3076,11 @@
 :root[data-overhaul="mobile"] .relative:has(> textarea + .absolute.flex-col) > textarea:not(#ovm-x):not(#ovm-y) {
   padding-right: 0.75rem !important;
 }
-/* The icons keep their original small size, but each button gets a finger-sized hit area
-   (a 2.25rem-wide, 1.75rem-tall invisible pad) with space between them. */
+/* The icons keep their original small size, but each button gets a finger-sized hit area: an invisible pad 44px wide
+   (QC panel 3: 30px was too narrow for a finger) and 1.75rem tall, growing to 44px up and down (overhaul.css). */
 :root[data-overhaul="mobile"]
   :is([data-macro-field] > [data-macro-tools], .relative > textarea + .absolute.flex-col):not(#ovm-x):not(#ovm-y) {
-  gap: 0.375rem;
+  gap: 0;
 }
 :root[data-overhaul="mobile"]
   :is([data-macro-field] > [data-macro-tools], .relative > textarea + .absolute.flex-col)
@@ -2150,11 +3088,20 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.25rem;
+  width: 44px;
   height: 1.75rem;
   min-width: 0 !important;
   min-height: 0 !important;
   padding: 0;
+}
+/* On a label's line the pads stay 44px wide too; the label keeps the rest of the line (see above) and only a label too
+   long for it wraps. */
+:root[data-overhaul="mobile"]
+  :is(span.inline-flex, .ov-lf > span, .mari-editor-panel > .mb-4)
+  + :is([data-macro-field], .relative)
+  > :is([data-macro-tools], textarea + .absolute.flex-col)
+  > :is(button, a):not(#ovm-x):not(#ovm-y):not(#ovm-z) {
+  width: 44px;
 }
 
 /* Choice pills (Service Tier, Reasoning Effort, Verbosity and other on/off picks in a
@@ -2216,15 +3163,16 @@
   position: absolute;
   inset: -0.625rem;
 }
-/* Help icons and breadcrumbs stay small to look at but get a thumb-sized hit area. */
+/* Help icons and breadcrumbs stay small to look at but get a thumb-sized hit area (on the crumb's button,
+   so the area itself still clicks it). */
 :root[data-overhaul="mobile"]
   :is(.ov-lv, .ovm-preset, .ov-ed, .ovm-settings)
-  :is(.cursor-help, .ov-crumbs__item, .ov-ed__link) {
+  :is(.cursor-help, .ov-crumbs__item > button, .ov-ed__link) {
   position: relative;
 }
 :root[data-overhaul="mobile"]
   :is(.ov-lv, .ovm-preset, .ov-ed, .ovm-settings)
-  :is(.cursor-help, .ov-crumbs__item, .ov-ed__link)::after {
+  :is(.cursor-help, .ov-crumbs__item > button, .ov-ed__link)::after {
   content: "";
   position: absolute;
   inset: -0.625rem -0.375rem;
@@ -2248,6 +3196,11 @@
 :root[data-overhaul="mobile"] .mari-chrome-control--small:not(#ovm-x) {
   min-height: 2.5rem !important;
   font-size: 0.875rem !important;
+}
+/* Chat settings keeps its small buttons at the size of the text beside them ("Access memories for this chat" in
+   Memory Recall was 14.9px among 11.7px labels on a phone); they keep the 2.5rem touch height. */
+:root[data-overhaul="mobile"] .ov-cs .mari-drawer__body .mari-chrome-control--small:not(#ovm-x) {
+  font-size: max(0.6875rem, var(--mari-min-ui-text, 0px)) !important;
 }
 /* Editor headers (Agent, Character, Connection, Lorebook): full-size buttons. */
 :root[data-overhaul="mobile"] :is(.ov-edbtn, .ov-btn):not(#ovm-x) {
@@ -2285,13 +3238,22 @@
 :root[data-overhaul="mobile"] .ovm-preset [data-touch-reorder-item="preset-section"] > div:first-child span.flex-1 {
   font-size: 0.9375rem !important;
 }
+:root[data-overhaul="mobile"] .ovm-preset [data-preset-section-open]:not(#ovm-x) {
+  /* The touch-target rule makes the name 2.5rem tall; centre its one truncated line on the row's
+     icons instead of leaving it at the top of that box. */
+  line-height: 2.5rem !important;
+}
 :root[data-overhaul="mobile"] .ovm-preset .ov-po-tools {
-  flex-wrap: nowrap;
+  /* Buttons share one row; the token total takes its own row below them. */
+  flex-wrap: wrap;
   gap: 0.125rem;
-  padding-inline: 0;
+  padding-left: 0;
+  padding-right: 0;
 }
 :root[data-overhaul="mobile"] .ovm-preset .ov-po-tools .mari-editor-action:not(#ovm-x) {
-  padding-inline: 0.5rem !important;
+  flex-shrink: 0;
+  padding-left: 0.5rem !important;
+  padding-right: 0.5rem !important;
   white-space: nowrap;
 }
 :root[data-overhaul="mobile"] .ovm-preset .ov-po-tools [data-preset-touch-edit] {
@@ -2315,6 +3277,7 @@
 /* Lorebook entries: search and sort are the same height, with the sort icon centred. */
 :root[data-overhaul="mobile"] .ov-lv-tools__sort:not(#ovm-x) {
   height: 2.5rem;
+  --ov-sort-icon-room: 2rem;
   align-self: center;
 }
 :root[data-overhaul="mobile"] .ov-lv-tools__sort select:not(#ovm-x) {
@@ -2507,6 +3470,9 @@
   border-radius: 0;
   padding-top: env(safe-area-inset-top);
   padding-bottom: var(--ovm-kb, 0px);
+  /* The sheet covers the whole screen, so it is solid: a theme's see-through card colour (93% in MARI to the
+     Moon and the dark default) showed the page's titles and buttons through the results (mobile QC m3 M6). */
+  background: linear-gradient(var(--card), var(--card)), linear-gradient(var(--background), var(--background)), Canvas;
 }
 [data-ovm-omni] [data-component="GlobalOmnibar.Panel"] > header {
   order: 10;
@@ -2542,14 +3508,17 @@
   min-height: 2.75rem;
   flex-shrink: 0;
   padding: 0 0.125rem;
-  color: var(--primary);
+  /* The accent as text: darker on light looks, so it reads at 4.5:1 (QC p7-10: 3.49:1 in Light). */
+  color: var(--ov-accent-text, var(--primary));
   font-size: 1rem;
   font-weight: 600;
 }
+/* Each category keeps its whole name, the one the computer's search uses (QC panel 5 p6-22: "Chars", "Perso…"): the
+   columns take their names' widths and share what is left, and on the narrowest phones the names get smaller. */
 .ovm-omni-cats {
   order: 4;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr)) 2.5rem;
+  grid-template-columns: repeat(6, minmax(min-content, 1fr)) 2.5rem;
   gap: 0.125rem;
   padding: 0.5rem 0.5rem 0.25rem;
 }
@@ -2562,22 +3531,25 @@
   gap: 0.1875rem;
   border-radius: 0.625rem;
   color: var(--muted-foreground);
-  font-size: 0.6875rem;
+  font-size: min(0.6875rem, 2.9vw);
   font-weight: 600;
   line-height: 1;
 }
+/* No max-width: the name sizes its column (a percentage would let the column squeeze it to "Charac…"). */
 .ovm-omni-cat > span {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 .ovm-omni-cat[aria-pressed="true"] {
   background: color-mix(in srgb, var(--primary) 16%, transparent);
-  color: var(--primary);
+  color: var(--ov-accent-text, var(--primary));
 }
-.ovm-omni-cat[data-empty] {
+/* A category with no results: the icon dims, the name stays readable (QC p7-10: the whole tab at 35% was 1.65:1
+   in Light). The button says aria-disabled, since a tap on it does nothing. */
+.ovm-omni-cat[data-empty] > svg {
   opacity: 0.35;
+}
+.ovm-omni-cat[data-empty] > span {
+  font-weight: 500;
 }
 .ovm-omni-cat--settings .omnibar-settings-menu__trigger {
   width: 2.5rem;
@@ -2587,17 +3559,6 @@
 .ovm-omni-cat--settings .omnibar-settings-menu__trigger svg {
   width: 1.125rem;
   height: 1.125rem;
-}
-.ovm-omni-cat__long {
-  display: none;
-}
-@media (min-width: 30rem) {
-  .ovm-omni-cat__short {
-    display: none;
-  }
-  .ovm-omni-cat__long {
-    display: block;
-  }
 }
 
 .ov-vw__tools[hidden] {
@@ -2614,6 +3575,13 @@
   height: 2.5rem;
   justify-content: center;
   padding: 0;
+}
+/* "+ New" beside the search field, the height of the field (panel 3, PV7). */
+.ovm-chats-new:not(#ovm-x) {
+  flex: none;
+  height: 2.5rem;
+  padding: 0 0.875rem;
+  font-size: 0.875rem;
 }
 .ovm-chats-menu {
   max-height: 80dvh;
@@ -2709,155 +3677,44 @@
   font-size: 1rem;
 }
 
-/* Action sheets on phones (Delete message): grouped rows along the bottom, Cancel on its own. */
-.ovm-action-sheet-scrim {
-  z-index: 10000;
+/* Quick Switcher on phones: a bottom sheet (rounded top) with big segmented tabs over the shared
+   connection chooser. One fixed height and no grab handle (Nov 24): it doesn't resize or pull down, so
+   nothing suggests it can be dragged. It shrinks with the keyboard (visual viewport). */
+:root[data-overhaul="mobile"] .mari-modal:has(> .ovm-qs-modal) {
+  align-items: flex-end;
+  padding: 0 var(--mari-shell-inset-right, 0px) 0 var(--mari-shell-inset-left, 0px) !important;
 }
-.ovm-action-sheet {
-  position: fixed;
-  z-index: 10001;
-  right: 0.5rem;
-  bottom: calc(0.5rem + var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
-  left: 0.5rem;
-  display: grid;
-  gap: 0.5rem;
-  animation: ovm-sheet-up 180ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-@media (min-width: 600px) {
-  .ovm-action-sheet {
-    left: 50%;
-    width: 26rem;
-    transform: translateX(-50%);
-  }
-}
-.ovm-action-sheet__group {
-  display: grid;
-  overflow: hidden;
-  border-radius: 0.875rem;
-  background: var(--ovm-raised);
-}
-.ovm-action-sheet__head {
-  display: grid;
-  gap: 0.25rem;
-  padding: 0.875rem 1rem;
-  text-align: center;
-  color: var(--ov-muted, var(--muted-foreground));
-  font-size: 0.875rem;
-}
-.ovm-action-sheet__head strong {
-  color: var(--ov-text, var(--foreground));
-  font-size: 1rem;
-  font-weight: 600;
-}
-.ovm-action-sheet__group > button {
-  min-height: 3.375rem;
-  border-top: 1px solid var(--ovm-line);
-  color: var(--ov-text, var(--foreground));
-  font-size: 1.0625rem;
-}
-.ovm-action-sheet__group > button:first-child {
-  border-top: 0;
-}
-.ovm-action-sheet__group > button.is-danger {
-  color: var(--destructive);
-  font-weight: 600;
-}
-.ovm-action-sheet__group > button.is-cancel {
-  font-weight: 600;
-}
-
-/* Quick Switcher on phones: a bottom sheet with big tabs, a connection search and the Random
-   dice right beside it. */
-[data-quick-switcher-mobile-menu].ovm-qs-sheet {
-  top: auto !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  left: 0 !important;
-  width: auto !important;
-  max-height: 80dvh !important;
-  padding: 1.25rem 0.75rem calc(0.75rem + var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+:root[data-overhaul="mobile"] .mari-modal-panel.ovm-qs-modal:not(#ovm-x) {
+  width: 100%;
+  max-width: none;
+  height: min(40rem, 85dvh, calc(var(--mari-visual-viewport-height, 100dvh) - 1.5rem));
+  max-height: 85dvh;
+  padding-top: 0.5rem;
+  padding-bottom: var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom));
   border-width: 1px 0 0;
   border-radius: 1.375rem 1.375rem 0 0;
   background: var(--ovm-raised);
-  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.5);
-  font-size: 1rem;
-  animation: ovm-sheet-up 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-[data-quick-switcher-mobile-menu].ovm-qs-sheet::before {
-  content: "";
-  position: absolute;
-  top: 0.5rem;
-  left: 50%;
-  width: 2.25rem;
-  height: 0.3125rem;
-  border-radius: 999px;
-  background: var(--ovm-line);
-  transform: translateX(-50%);
+:root[data-overhaul="mobile"] .ovm-qs-modal [data-quick-switcher-mobile-menu] {
+  min-height: 0;
 }
-.ovm-qs-sheet > div:first-child {
+:root[data-overhaul="mobile"] .ovm-qs-modal [data-quick-switcher-mobile-menu] > div:first-child {
   gap: 0.25rem;
+  margin: 0 0.75rem 0.5rem;
   padding: 0.1875rem;
   border: 0 !important;
   border-radius: 0.75rem;
   background: var(--ovm-surface);
 }
-.ovm-qs-sheet > div:first-child > button {
+:root[data-overhaul="mobile"] .ovm-qs-modal [data-quick-switcher-mobile-menu] > div:first-child > button {
   min-height: 2.5rem;
   border: 0 !important;
   border-radius: 0.5625rem;
   font-size: 0.9375rem !important;
 }
-.ovm-qs-sheet > div:first-child > button svg {
+:root[data-overhaul="mobile"] .ovm-qs-modal [data-quick-switcher-mobile-menu] > div:first-child > button svg {
   width: 1rem;
   height: 1rem;
-}
-.ovm-qs-sheet :is(button, label, span) {
-  font-size: inherit;
-}
-.ovm-qs-sheet [data-connection-option] {
-  min-height: 3rem;
-  font-size: 1rem;
-}
-.ovm-qs-search {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  padding: 0.5rem 0.25rem 0.375rem;
-}
-.ovm-qs-search__field {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  height: 2.75rem;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0 0.75rem;
-  border-radius: 0.75rem;
-  background: var(--ovm-surface);
-  color: var(--ov-muted, var(--muted-foreground));
-}
-.ovm-qs-search__field input {
-  min-width: 0;
-  flex: 1;
-  background: none;
-  color: var(--ov-text, var(--foreground));
-  font-size: 1rem;
-  outline: none;
-}
-.ovm-qs-dice {
-  display: inline-flex;
-  width: 2.75rem;
-  height: 2.75rem;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.75rem;
-  background: var(--ovm-surface);
-  color: var(--ov-muted, var(--muted-foreground));
-}
-.ovm-qs-dice[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--primary) 18%, transparent);
-  color: var(--primary);
 }
 
 /* Import Character on phones: the drop row becomes a Browse row, and each picker stacks its
@@ -2896,6 +3753,97 @@
   padding-left: 0.125rem;
   font-size: 0.875rem;
 }
+:root[data-overhaul="mobile"] .ov-imp__checks {
+  gap: 0.5rem 1.25rem;
+}
+:root[data-overhaul="mobile"] .ov-imp__checks .ov-imp__checkrow {
+  min-height: 2.25rem;
+}
+:root[data-overhaul="mobile"] .ov-stimp__intro,
+:root[data-overhaul="mobile"] .ov-stimp__found,
+:root[data-overhaul="mobile"] .ov-stimp__catshead,
+:root[data-overhaul="mobile"] .ov-stcat__head,
+:root[data-overhaul="mobile"] .ov-stcat__item {
+  font-size: 0.9375rem;
+}
+:root[data-overhaul="mobile"] .ov-stimp__path {
+  height: 2.75rem;
+  font-size: 1rem;
+}
+:root[data-overhaul="mobile"] .ov-stimp__pathrow .ov-btn,
+:root[data-overhaul="mobile"] .ov-stimp__actions .ov-btn,
+:root[data-overhaul="mobile"] .ov-stscan {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font-size: 1rem;
+}
+:root[data-overhaul="mobile"] .ov-stscan,
+:root[data-overhaul="mobile"] .ov-stimp__tip {
+  margin-left: 0;
+}
+:root[data-overhaul="mobile"] .ov-stimp__tip,
+:root[data-overhaul="mobile"] .ov-stcat__count,
+:root[data-overhaul="mobile"] .ov-stimp__count,
+:root[data-overhaul="mobile"] .ov-stcat__itemdetail {
+  font-size: 0.875rem;
+}
+:root[data-overhaul="mobile"] .ov-stcat__head {
+  min-height: 3rem;
+}
+:root[data-overhaul="mobile"] .ov-stcat__tools button {
+  min-height: 2.5rem;
+  padding: 0 0.625rem;
+  font-size: 0.875rem;
+}
+/* Phones: an item's details go under its name. */
+:root[data-overhaul="mobile"] .ov-stcat__items,
+:root[data-overhaul="mobile"] .ov-pimp__search {
+  padding-left: 0.5rem;
+}
+:root[data-overhaul="mobile"] .ov-stcat__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.625rem;
+  min-height: 2.75rem;
+}
+:root[data-overhaul="mobile"] .ov-stcat__itemdetail {
+  grid-column: 2;
+  margin-left: 0;
+}
+:root[data-overhaul="mobile"] .ov-stimp__actions .ov-btn {
+  flex: 1;
+  justify-content: center;
+}
+/* Import Profile's "Choose what to import": a kind's counts go under its name; the file name drops, and the
+   heading's "selected" count goes under the title when they don't fit on one line. */
+:root[data-overhaul="mobile"] .ov-pimp .ov-stimp__catshead {
+  flex-wrap: wrap;
+}
+/* The Settings page lets its section headings overflow; the list keeps its own clipping and scroller. */
+:root[data-overhaul="mobile"] .ov-pimp.ov-stimp__cats {
+  overflow: hidden;
+}
+:root[data-overhaul="mobile"] .ov-pimp.ov-stimp__cats .ov-stcat__items {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+:root[data-overhaul="mobile"] .ov-pimp.ov-stimp__cats .ov-stcat__itemname {
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+:root[data-overhaul="mobile"] .ov-pimp__kind {
+  font-size: 0.9375rem;
+}
+:root[data-overhaul="mobile"] .ov-pimp__detail {
+  flex-basis: 100%;
+  font-size: 0.875rem;
+}
+:root[data-overhaul="mobile"] .ov-pimp__file {
+  display: none;
+}
+:root[data-overhaul="mobile"] .ov-pimp__note {
+  font-size: 0.875rem;
+}
 
 /* Library landing pages on phones: title and + New (just "New": the title names the item) on top; Import, the filter dropdown and the
    List / Gallery switch on the next line; search and sort share one line; galleries show at
@@ -2916,6 +3864,25 @@
 :root[data-overhaul="mobile"] .ov-gallery__head > .ov-btn:not(.ov-btn--primary) {
   order: 3;
 }
+/* ‹ back to Chat settings before the title of a page opened from there (QC panel 7, p6-06): the editors' chevron. */
+:root[data-overhaul="mobile"] .ov-gallery__head > .ov-gallery__back:not(#ovm-x) {
+  order: 0;
+  width: 2.75rem;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  margin-left: -0.625rem;
+  margin-right: -0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+:root[dir="rtl"][data-overhaul="mobile"] .ov-gallery__head > .ov-gallery__back:not(#ovm-x) {
+  margin-right: -0.625rem;
+  margin-left: -0.25rem;
+}
+[dir="rtl"] .ov-gallery__back svg {
+  transform: scaleX(-1);
+}
 :root[data-overhaul="mobile"] .ov-gallery__head::after {
   content: "";
   order: 2;
@@ -2930,20 +3897,12 @@
 :root[data-overhaul="mobile"] .ov-gallery__head > .ov-btn--primary > svg {
   flex-shrink: 0;
 }
-:root[data-overhaul="mobile"] .ov-gallery__head > .ovm-lp-filter {
-  order: 4;
-  flex: 1 1 0;
-  width: auto;
-  min-width: 4.25rem;
-  max-width: 6.5rem;
-  font-size: 0.875rem;
-}
 :root[data-overhaul="mobile"] .ov-gallery__head > .ovm-lp-view {
   order: 5;
   flex-shrink: 0;
   margin-left: auto;
 }
-:root[data-overhaul="mobile"] .ov-gallery__head > :is(.ovm-lp-filter, .ov-btn) {
+:root[data-overhaul="mobile"] .ov-gallery__head > .ov-btn {
   height: 2.5rem;
 }
 .ovm-lp-view {
@@ -2972,6 +3931,9 @@
   width: auto;
   min-width: 0;
   flex: 1 1 0;
+  /* Same height as the sort dropdown and the card-size switch beside it (tablets kept the
+     desktop 2.125rem search next to 2.75rem dropdowns). */
+  height: 2.75rem;
 }
 :root[data-overhaul="mobile"] .ov-gallery__tools > .ov-gallery__spacer {
   display: none;
@@ -3111,7 +4073,9 @@
 }
 :root[data-overhaul="mobile"] .ov-rail__tags:not(#ovm-x) {
   align-items: center;
-  gap: 0.375rem;
+  /* Wrapped rows (an upright tablet) sit 2.75rem apart, so a ×'s 44px tap area (2.75rem) stops where the next row's
+     starts: at 0.375rem they overlapped by about 6px (QC panel 4 fix round, Low 11). */
+  gap: 0.75rem 0.375rem;
 }
 :root[data-overhaul="mobile"] .ov-rail__tags > .ov-tag:not(#ovm-x) {
   height: 2rem;
@@ -3119,6 +4083,14 @@
   padding-block: 0;
   display: inline-flex;
   align-items: center;
+}
+
+/* Mari's helpers beside the tags take the tag pills' height, so the row is one height. */
+:root[data-overhaul="mobile"] .ov-rail__tags > .ov-mari-assist:not(#ovm-x) {
+  height: 2rem;
+  min-height: 0 !important;
+  padding: 0 0.75rem 0 0.625rem;
+  font-size: 0.8125rem;
 }
 
 /* Small editor buttons inside Character / Persona sections (+ New, Assign Lorebook...) use the
@@ -3142,6 +4114,19 @@
   padding: 0 0.625rem;
   font-size: 0.75rem;
 }
+/* Same-row controls (Character lorebook rows) share the page's 2.5rem button height on phones,
+   badges and the square delete included. */
+:root[data-overhaul="mobile"] .mari-row-control.mari-row-control:not(#ovm-x) {
+  --mari-row-control-h: 2.5rem;
+  height: 2.5rem;
+  min-height: 0;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+}
+:root[data-overhaul="mobile"] .mari-row-control--icon.mari-row-control--icon:not(#ovm-x) {
+  width: 2.5rem;
+  padding: 0;
+}
 /* Version history row icons (rename, restore, delete) stay square. */
 :root[data-overhaul="mobile"] .ov-ed .mari-editor-action.h-7.w-7:not(#ovm-x) {
   width: 2rem;
@@ -3162,4 +4147,2878 @@
 :root[data-overhaul="mobile"] .ov-ed .grid.sm\:grid-cols-2 > *:not(#ovm-x) {
   grid-column: auto;
   grid-row: auto;
+}
+
+/* A Settings page on phones/tablets shows one section: one column, so tablets don't leave the right half empty. */
+:root[data-overhaul="mobile"] .ovm-settings__section .ov-settings__sections {
+  columns: auto;
+}
+
+/* Avatar crop (Character / Persona Metadata): the title gets its own line and the three
+   actions share the next one, so they never run past the card's edge. */
+:root[data-overhaul="mobile"] .mari-avatar-crop__head:not(#ovm-x) {
+  flex-wrap: wrap;
+  row-gap: 0.625rem;
+}
+:root[data-overhaul="mobile"] .mari-avatar-crop__head > span:first-child {
+  flex: 1 0 100%;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+}
+:root[data-overhaul="mobile"] .mari-avatar-crop__actions:not(#ovm-x) {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+:root[data-overhaul="mobile"] .ov-ed .mari-avatar-crop__actions .mari-editor-action:not(#ovm-x) {
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  gap: 0.375rem;
+  align-items: center;
+  white-space: nowrap;
+}
+:root[data-overhaul="mobile"] .mari-avatar-crop__actions .mari-editor-action svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+}
+
+/* ─── Peek Prompt on phones/tablets (board PeekPhone): a bottom sheet. Header = title, copy, close;
+   model and tokens under it; Find + Current context; jump chips; transcript rows with the role
+   label above; token bar at the bottom. "All parts" opens the send-order outline as its own sheet. ─── */
+.ov-peek__chips,
+.ov-peek__params,
+.ov-peek__mfoot,
+.ov-peek__parts-head {
+  display: none;
+}
+:root[data-overhaul="mobile"] .ov-peek-backdrop {
+  align-items: flex-end;
+  padding: 0 var(--mari-shell-inset-right, 0px) 0 var(--mari-shell-inset-left, 0px);
+}
+:root[data-overhaul="mobile"] .ov-peek {
+  position: relative;
+  width: 100%;
+  height: calc(100dvh - env(safe-area-inset-top) - 2.75rem);
+  padding-top: 0.875rem;
+  border-width: 1px 0 0;
+  border-radius: 1.375rem 1.375rem 0 0;
+  /* clip, not hidden: jumping to a find match must scroll the transcript, never the sheet. */
+  overflow: clip;
+  font-size: 0.9375rem;
+}
+:root[data-overhaul="mobile"] .ov-peek::before {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  width: 2.25rem;
+  height: 0.3125rem;
+  border-radius: 999px;
+  background: var(--ov-line);
+  transform: translateX(-50%);
+}
+/* Phones: the title and its icon buttons on the first line, the request line under it in full (it wraps), then
+   Find, with "Show current context" beside it when both fit and on its own line when not. A grid shared its
+   columns between the icon buttons and that button, so the { } button sat on the title and Find shrank to
+   about 90px (QC panel p4-08). */
+:root[data-overhaul="mobile"] .ov-peek__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.25rem;
+  padding: 0.25rem 0.5rem 0.625rem 1rem;
+  border-bottom: 0;
+}
+:root[data-overhaul="mobile"] .ov-peek__title {
+  order: 1;
+  min-width: 0;
+  flex: 1 1 0;
+  /* A long title wraps beside the icon buttons instead of ending in "Assembled Pr…". */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+:root[data-overhaul="mobile"] .ov-peek__head > .ov-peek__iconbtn {
+  order: 2;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.625rem;
+}
+:root[data-overhaul="mobile"] .ov-peek__head > .ov-peek__iconbtn svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+:root[data-overhaul="mobile"] .ov-peek__meta {
+  order: 3;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  margin: -0.125rem 0 0.625rem;
+  font-size: 0.8125rem;
+  white-space: normal;
+}
+:root[data-overhaul="mobile"] .ov-peek__model {
+  overflow-wrap: anywhere;
+}
+:root[data-overhaul="mobile"] .ov-peek__find {
+  order: 4;
+  width: auto;
+  min-width: 0;
+  flex: 1 1 11rem;
+  height: 2.75rem;
+  margin-right: 0.5rem;
+  padding: 0 0.25rem 0 0.75rem;
+  border-radius: 0.75rem;
+  font-size: 1rem;
+}
+:root[data-overhaul="mobile"] .ov-peek__head > .ov-peek__btn {
+  order: 5;
+  flex: 0 1 auto;
+  max-width: calc(100% - 0.5rem);
+}
+:root[data-overhaul="mobile"] .ov-peek__head:has(> .ov-peek__btn) .ov-peek__find {
+  margin-bottom: 0.375rem;
+}
+:root[data-overhaul="mobile"] .ov-peek__find svg {
+  width: 1rem;
+  height: 1rem;
+}
+:root[data-overhaul="mobile"] .ov-peek__count {
+  font-size: 0.8125rem;
+}
+:root[data-overhaul="mobile"] .ov-peek__iconbtn--small {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+:root[data-overhaul="mobile"] .ov-peek__btn {
+  height: 2.75rem;
+  margin-right: 0.5rem;
+  padding: 0 0.75rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+}
+/* The request's settings, one wrapped muted line under the header. */
+:root[data-overhaul="mobile"] .ov-peek__params {
+  display: block;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0 1rem 0.5rem;
+  color: var(--ov-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+/* Jump chips: one scrolling row. */
+:root[data-overhaul="mobile"] .ov-peek__chips {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.375rem;
+  overflow-x: auto;
+  padding: 0 0.75rem 0.625rem;
+  border-bottom: 1px solid var(--ov-line);
+  scrollbar-width: none;
+}
+:root[data-overhaul="mobile"] .ov-peek__chip {
+  display: inline-flex;
+  height: 2.25rem;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--ov-line);
+  border-radius: 999px;
+  background: none;
+  color: var(--ov-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+:root[data-overhaul="mobile"] .ov-peek__chip--all {
+  border-color: transparent;
+  background: var(--ov-hover);
+}
+:root[data-overhaul="mobile"] .ov-peek__chip .ov-peek__mark {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+/* Transcript rows: the role label sits above each row. */
+:root[data-overhaul="mobile"] .ov-peek__row {
+  padding: 0.75rem 1rem;
+}
+:root[data-overhaul="mobile"] .ov-peek__divider {
+  margin: -0.75rem -1rem 0.75rem;
+}
+:root[data-overhaul="mobile"] .ov-peek__rowhead {
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+}
+:root[data-overhaul="mobile"] .ov-peek__note {
+  font-size: 0.8125rem;
+}
+/* The request's notes, folded under one line so the prompt starts near the top. */
+:root[data-overhaul="mobile"] .ov-peek__notes > summary {
+  cursor: pointer;
+  list-style-position: inside;
+}
+/* Token bar and totals pinned at the bottom of the sheet. */
+:root[data-overhaul="mobile"] .ov-peek__mfoot {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.625rem 1rem calc(0.75rem + var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+  border-top: 1px solid var(--ov-line);
+  color: var(--ov-muted);
+  font-size: 0.8125rem;
+}
+/* "All parts": the send-order outline as a second sheet over the first. */
+:root[data-overhaul="mobile"] .ov-peek__main {
+  position: static;
+}
+:root[data-overhaul="mobile"] .ov-peek__outline {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-height: calc(100% - 6.5rem);
+  width: auto;
+  padding-top: 0.875rem;
+  border: 0;
+  border-top: 1px solid var(--ov-line);
+  border-radius: 1.375rem 1.375rem 0 0;
+  background: var(--popover, var(--card));
+  box-shadow: 0 -12px 40px rgb(0 0 0 / 0.45);
+  visibility: hidden;
+  transform: translateY(105%);
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 180ms;
+}
+:root[data-overhaul="mobile"] .ov-peek__outline[data-open="true"] {
+  visibility: visible;
+  transform: none;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+:root[data-overhaul="mobile"] .ov-peek__outline::before {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  width: 2.25rem;
+  height: 0.3125rem;
+  border-radius: 999px;
+  background: var(--ov-line);
+  transform: translateX(-50%);
+}
+:root[data-overhaul="mobile"] .ov-peek__parts-scrim {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(0 0 0 / 0.45);
+}
+:root[data-overhaul="mobile"] .ov-peek__parts-head {
+  display: flex;
+  align-items: center;
+  padding: 0.25rem 0.5rem 0 1rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+:root[data-overhaul="mobile"] .ov-peek__parts-head > span {
+  flex: 1;
+}
+:root[data-overhaul="mobile"] .ov-peek__parts-head .ov-peek__iconbtn {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+:root[data-overhaul="mobile"] .ov-peek__outline .ov-peek__group:first-child {
+  display: none;
+}
+:root[data-overhaul="mobile"] .ov-peek__item {
+  height: 2.875rem;
+  gap: 0.625rem;
+  padding: 0 0.625rem;
+  border-radius: 0.625rem;
+  font-size: 0.9375rem;
+}
+:root[data-overhaul="mobile"] .ov-peek__item .ov-peek__mark {
+  width: 0.5625rem;
+  height: 0.5625rem;
+}
+:root[data-overhaul="mobile"] .ov-peek__item-tok {
+  font-size: 0.8125rem;
+}
+:root[data-overhaul="mobile"] .ov-peek__outline-foot {
+  padding-bottom: calc(0.75rem + var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+  font-size: 0.8125rem;
+}
+:root[data-overhaul="mobile"] .ov-peek__outline-foot .ov-peek__link {
+  min-height: 2.75rem;
+}
+
+/* ─── Connections landing (accounts + Defaults) on phones and tablets ─── */
+:root[data-overhaul="mobile"] .ov-conn > * {
+  flex-shrink: 0;
+}
+:root[data-overhaul="mobile"] .ov-conn__table td {
+  text-align: left;
+}
+:root[data-overhaul="mobile"] .ov-conn .ov-conn__note {
+  display: none;
+}
+/* Defaults: job on the left, its model on the right; one column on phones, two on tablets. */
+:root[data-overhaul="mobile"] .ov-conn-defaults {
+  border-radius: 0.875rem;
+}
+:root[data-overhaul="mobile"] .ov-conn-defaults__head {
+  height: auto;
+  min-height: 3rem;
+  flex-wrap: wrap;
+  row-gap: 0.125rem;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.9375rem;
+}
+:root[data-overhaul="mobile"] .ov-conn-defaults__head > .ov-conn__dim {
+  font-size: 0.8125rem;
+}
+:root[data-overhaul="mobile"] .ov-conn-defaults__warn {
+  font-size: 0.8125rem;
+}
+:root[data-overhaul="mobile"] .ov-conn-defaults__grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-overhaul="mobile"] .ov-conn-defaults__cell:not(#ovm-x) {
+  height: 2.875rem;
+  padding: 0 0.875rem;
+  border-right: 0;
+  font-size: 0.9375rem;
+}
+:root[data-overhaul="mobile"] .ov-conn-defaults__cell:last-child {
+  border-bottom: 0;
+}
+:root[data-overhaul="mobile"] .ov-conn-defaults__job {
+  width: 9.5rem;
+  display: flex;
+  flex-direction: column;
+  white-space: normal;
+}
+/* On touch the job's plain purpose sits under its name, so the row grows to fit two lines. */
+:root[data-overhaul="mobile"] .ov-conn-defaults__cell:not(#ovm-x) {
+  height: auto;
+  min-height: 3.25rem;
+  padding-block: 0.375rem;
+}
+:root[data-overhaul="mobile"] .ov-conn-defaults__purpose {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  color: var(--ov-muted);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  white-space: normal;
+}
+:root[data-overhaul="mobile"] .ov-conn-defaults__value {
+  text-align: right;
+}
+@media (min-width: 40rem) {
+  :root[data-overhaul="mobile"] .ov-conn-defaults__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root[data-overhaul="mobile"] .ov-conn-defaults__cell:nth-child(odd):not(#ovm-x) {
+    border-right: 1px solid var(--ov-line);
+  }
+}
+/* Accounts list: each row a touch-sized line (chevron, account, status, ⋯); its models fold out
+   underneath with the star, name, context and job chips. Models count and Balance live on the
+   account's page. */
+:root[data-overhaul="mobile"] .ov-conn__table,
+:root[data-overhaul="mobile"] .ov-conn__table tbody {
+  display: block;
+  width: 100%;
+}
+:root[data-overhaul="mobile"] .ov-conn__table thead {
+  display: none;
+}
+:root[data-overhaul="mobile"] .ov-conn__table tr {
+  display: flex;
+  min-height: 3.25rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.25rem 0.375rem 0.75rem;
+  border-bottom: 1px solid var(--ov-line);
+}
+:root[data-overhaul="mobile"] .ov-conn__table :is(th, td):not(#ovm-x) {
+  display: block;
+  background: none;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: 0;
+}
+:root[data-overhaul="mobile"] .ov-conn__table .ov-conn__lead:not(#ovm-x) {
+  display: flex;
+  width: 1rem;
+  flex-shrink: 0;
+}
+:root[data-overhaul="mobile"] .ov-conn__table td[colspan]:not(#ovm-x) {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+:root[data-overhaul="mobile"] .ov-conn__account > .ov-conn__num:not(#ovm-x),
+:root[data-overhaul="mobile"] .ov-conn__account > td:nth-child(5):not(#ovm-x) {
+  display: none;
+}
+:root[data-overhaul="mobile"] .ov-conn__table .ov-conn__act:not(#ovm-x) {
+  display: flex;
+  flex-shrink: 0;
+}
+/* A very long account name gives up its room before the status does ("Ready" was squeezed to "R", Nov 18). */
+:root[data-overhaul="mobile"] .ov-conn__account > td:nth-child(4):not(#ovm-x) {
+  flex-shrink: 0;
+}
+:root[data-overhaul="mobile"] .ov-conn__account.is-open {
+  background: color-mix(in srgb, var(--ov-text) 3%, transparent);
+}
+:root[data-overhaul="mobile"] .ov-conn__more {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+:root[data-overhaul="mobile"] .ov-conn__acct {
+  font-size: 0.9375rem;
+}
+:root[data-overhaul="mobile"] .ov-conn__acct .ov-conn__dim {
+  font-size: 0.8125rem;
+}
+:root[data-overhaul="mobile"] .ov-conn__status {
+  white-space: nowrap;
+  font-size: 0.8125rem;
+}
+/* A model: name + context on top, job chips under it. */
+:root[data-overhaul="mobile"] .ov-conn__model:not(#ovm-x) {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+  padding-left: 1.25rem;
+}
+:root[data-overhaul="mobile"] .ov-conn__model > .ov-conn__lead:not(#ovm-x) {
+  display: none;
+}
+:root[data-overhaul="mobile"] .ov-conn__model > td[colspan="3"]:not(#ovm-x) {
+  flex: 1 1 0;
+}
+:root[data-overhaul="mobile"] .ov-conn__model > td[colspan="2"]:not(#ovm-x) {
+  order: 3;
+  flex: 1 1 100%;
+  padding-left: 2.25rem;
+}
+:root[data-overhaul="mobile"] .ov-conn__model > td[colspan="2"]:not(:has(.ov-conn__chip)):not(#ovm-x) {
+  display: none;
+}
+:root[data-overhaul="mobile"] .ov-conn__model-line {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+}
+:root[data-overhaul="mobile"] .ov-conn__model-name {
+  font-size: 0.9375rem;
+}
+:root[data-overhaul="mobile"] .ov-conn__model .ov-conn__ctx {
+  width: auto;
+}
+:root[data-overhaul="mobile"] .ov-conn__ctx {
+  padding-left: 2.25rem;
+  font-size: 0.8125rem;
+}
+:root[data-overhaul="mobile"] .ov-conn__star {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+:root[data-overhaul="mobile"] .ov-conn__chips {
+  flex-wrap: wrap;
+}
+:root[data-overhaul="mobile"] .ov-conn__model--empty > td[colspan]:not(#ovm-x) {
+  padding-left: 0.5rem;
+  font-size: 0.875rem;
+}
+
+/* Add account on phones: the desktop menu's short list (search, kind tabs, one line per service)
+   and its key step, as a bottom sheet with touch-sized rows. */
+:root[data-overhaul="mobile"] .mari-modal:has(> .ov-add-sheet) {
+  align-items: flex-end;
+  padding: 0 var(--mari-shell-inset-right, 0px) 0 var(--mari-shell-inset-left, 0px) !important;
+}
+:root[data-overhaul="mobile"] .mari-modal-panel.ov-add-sheet:not(#ovm-x) {
+  width: 100%;
+  max-width: none;
+  height: auto;
+  max-height: 88dvh;
+  padding-top: 0.875rem;
+  padding-bottom: var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom));
+  border-width: 1px 0 0;
+  border-radius: 1.375rem 1.375rem 0 0;
+  background: var(--ovm-raised);
+}
+:root[data-overhaul="mobile"] .mari-modal-panel.ov-add-sheet--list:not(#ovm-x) {
+  height: 88dvh;
+}
+/* The sheet draws its own grabber (below); the Modal's pull-to-close grabber would make a second one. */
+:root[data-overhaul="mobile"] .ov-add-sheet > [aria-hidden="true"]:first-child {
+  display: none;
+}
+:root[data-overhaul="mobile"] .ov-add-sheet::before {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  width: 2.25rem;
+  height: 0.3125rem;
+  border-radius: 999px;
+  background: var(--ovm-line);
+  transform: translateX(-50%);
+}
+:root[data-overhaul="mobile"]
+  .ov-add-sheet
+  > :is(:first-child:not([aria-hidden="true"]), [aria-hidden="true"]:first-child + *) {
+  min-height: 3rem;
+  padding: 0.25rem 0.375rem 0.25rem 1rem;
+  border-bottom: 0;
+}
+:root[data-overhaul="mobile"]
+  .ov-add-sheet
+  > :is(:first-child:not([aria-hidden="true"]), [aria-hidden="true"]:first-child + *)
+  h2 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+:root[data-overhaul="mobile"]
+  .ov-add-sheet
+  > :is(:first-child:not([aria-hidden="true"]), [aria-hidden="true"]:first-child + *)
+  :is(button, .mari-editor-action) {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+/* The add flow's primary action (Connect, Done, Start chatting; sheet and the "is connected" dialog) wears the filled accent of every other dialog's primary
+   button: through the connection tokens it drew dark grey on grey and read as disabled while it worked (QC Dec 6). */
+:root[data-overhaul="mobile"] .ov-add-sheet .mari-chrome-control--primary:not(:disabled):not(#ovm-x),
+:root[data-overhaul="mobile"]
+  .marinara-chat-popover.mari-connection-scope
+  .mari-chrome-control--primary:not(:disabled):not(#ovm-x) {
+  border-color: transparent;
+  background: var(--ov-accent);
+  color: var(--primary-foreground);
+}
+:root[data-overhaul="mobile"] .ov-add-sheet .ov-add-list__top {
+  gap: 0.625rem;
+  padding: 0 0.75rem 0.625rem;
+}
+:root[data-overhaul="mobile"] .ov-add-sheet .ov-add-list__top .ov-search {
+  height: 2.75rem;
+  font-size: 1rem;
+}
+:root[data-overhaul="mobile"] .ov-add-sheet .ov-add-list__tabs,
+:root[data-overhaul="mobile"] .ov-add-sheet .ov-add-list__sources {
+  padding: 0.1875rem;
+  border-radius: 0.75rem;
+  background: var(--ovm-surface);
+}
+:root[data-overhaul="mobile"] .ov-add-sheet .ov-add-list__sources button:not(#ovm-x) {
+  min-height: 2.75rem;
+  min-width: 0;
+  /* Three labels of different lengths: each takes its text's width plus an even share of the rest, so "On this
+     computer" is not cut on a 375 px phone. */
+  flex: 1 1 auto;
+  padding-left: 0.375rem;
+  padding-right: 0.375rem;
+  border-radius: 0.5625rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+:root[data-overhaul="mobile"] .ov-add-sheet .ov-add-list__tabs button:not(#ovm-x) {
+  min-height: 2.375rem;
+  /* Six kinds share the row once Music joined: each tab takes an even share instead of its text's width, in a
+     smaller size than the phone's segmented controls (:not(#ovm-x) outranks theirs). */
+  min-width: 0;
+  flex: 1 1 0;
+  padding-left: 0.125rem;
+  padding-right: 0.125rem;
+  border-radius: 0.5625rem;
+  font-size: 0.75rem;
+}
+:root[data-overhaul="mobile"] .ov-add-sheet .ov-add-list__section,
+:root[data-overhaul="mobile"] .ov-add-sheet .ov-add-list__group {
+  padding: 0.875rem 1rem 0.375rem;
+  font-size: 0.75rem;
+}
+:root[data-overhaul="mobile"] .ov-add-sheet .ov-add-list__row {
+  height: 3rem;
+  gap: 0.75rem;
+  padding: 0 1rem;
+  font-size: 1rem;
+}
+:root[data-overhaul="mobile"] .ov-add-sheet .ov-add-list__chips {
+  gap: 0.5rem;
+  padding: 0.25rem 1rem 0.375rem;
+}
+/* Touch: each chip is a full 44px target. */
+:root[data-overhaul="mobile"] .ov-add-sheet .ov-add-list__chip {
+  height: 2.75rem;
+  gap: 0.5rem;
+  padding: 0 0.875rem 0 0.5rem;
+  font-size: 0.9375rem;
+}
+:root[dir="rtl"][data-overhaul="mobile"] .ov-add-sheet .ov-add-list__chip {
+  padding: 0 0.5rem 0 0.875rem;
+}
+:root[data-overhaul="mobile"] .ov-add-sheet .ov-add-list__chip > :first-child {
+  width: 1.625rem !important;
+  height: 1.625rem !important;
+  min-width: 1.625rem;
+  font-size: 0.6875rem;
+}
+:root[data-overhaul="mobile"] .ov-add-sheet .ov-add-list__more {
+  min-height: 3rem;
+  padding: 0 1rem;
+  font-size: 1rem;
+}
+:root[data-overhaul="mobile"] .ov-add-sheet .ov-add-list__note {
+  padding: 0.75rem 1rem 0;
+  font-size: 0.875rem;
+}
+:root[data-overhaul="mobile"] .ov-add-sheet .ov-add-list__row > :first-child {
+  width: 1.875rem !important;
+  height: 1.875rem !important;
+  min-width: 1.875rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+}
+:root[data-overhaul="mobile"] .ov-add-sheet .ov-add-list__row > :first-child svg,
+:root[data-overhaul="mobile"] .ov-add-sheet .ov-add-list__row > :first-child img {
+  max-width: 1.25rem;
+  max-height: 1.25rem;
+}
+:root[data-overhaul="mobile"] .ov-add-sheet .ov-add-list__tag {
+  font-size: 0.8125rem;
+}
+
+/* ─── Agent Organizer on phones and tablets ───
+   Landing: title and + New on top; Starter kits and ⋯ under; the Installed / Available /
+   Updates switch spans the width; section, mode and List / Gallery share a line; search and sort
+   share the next. Rows are icon, name, tagline and the Get / Open button. */
+:root[data-overhaul="mobile"] .ov-org-root {
+  background: none;
+}
+:root[data-overhaul="mobile"] .ov-org > .ovm-crumb-back {
+  top: calc(1.5rem - 0.125rem);
+  left: 0.875rem;
+}
+:root[data-overhaul="mobile"] .ov-org > .ovm-crumb-back + .ov-gallery__head > h1 {
+  margin-left: 1.875rem;
+}
+:root[data-overhaul="mobile"] .ov-org .ov-gallery__head > .ov-btn--icon {
+  order: 4;
+  margin-left: auto;
+  width: 2.5rem;
+  padding: 0;
+  justify-content: center;
+}
+:root[data-overhaul="mobile"] .ov-org .ov-gallery__head > :not(h1, .ov-btn--icon, .ov-btn--primary) {
+  order: 3;
+}
+/* List / Gallery ends the buttons' line, as on every Library page; "⋯" then sits with the other buttons. */
+:root[data-overhaul="mobile"] .ov-org .ov-gallery__head > .ovm-lp-view:not(#ovm-x) {
+  order: 5;
+}
+:root[data-overhaul="mobile"] .ov-org .ov-gallery__head:has(> .ovm-lp-view) > .ov-btn--icon:not(#ovm-x) {
+  margin-left: 0;
+}
+:root[data-overhaul="mobile"] .ov-org .ov-gallery__head > :not(h1, .ov-btn--icon) .ov-btn {
+  height: 2.5rem;
+}
+:root[data-overhaul="mobile"] .ov-org__count {
+  display: none;
+}
+:root[data-overhaul="mobile"] .ov-org .ov-gallery__tools:not(#ovm-x) {
+  flex-wrap: wrap;
+  gap: 0.5rem 0.375rem;
+}
+:root[data-overhaul="mobile"] .ov-org .ov-org__tabs {
+  flex: 1 1 100%;
+  height: 2.75rem;
+}
+:root[data-overhaul="mobile"] .ov-org .ov-org__tabs button {
+  flex: 1 1 0;
+  justify-content: center;
+  font-size: 0.9375rem;
+}
+:root[data-overhaul="mobile"] .ov-org .ov-gallery__tools > .ov-select:not(#ovm-x) {
+  min-width: 0;
+  max-width: none;
+  flex: 1 1 0;
+  height: 2.75rem;
+  padding-left: 0.5rem;
+  padding-right: 1.5rem;
+  font-size: 0.875rem;
+}
+:root[data-overhaul="mobile"] .ov-org .ov-gallery__tools .ov-search:not(#ovm-x) {
+  height: 2.75rem;
+}
+:root[data-overhaul="mobile"] .ov-org .ov-gallery__tools > .ov-search ~ .ov-select:not(#ovm-x) {
+  max-width: 8.75rem;
+  flex: 0 0 auto;
+}
+:root[data-overhaul="mobile"] .ov-org .ov-gallery__tools > .ov-search:not(#ovm-x) {
+  min-width: 0;
+  flex: 1 1 0;
+}
+:root[data-overhaul="mobile"] .ov-org-updates {
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+}
+:root[data-overhaul="mobile"] .ov-org-updates__list {
+  flex-basis: 100%;
+  order: 5;
+}
+:root[data-overhaul="mobile"] .ov-org__table,
+:root[data-overhaul="mobile"] .ov-org__table tbody {
+  display: block;
+  width: 100%;
+}
+:root[data-overhaul="mobile"] .ov-org__table thead {
+  display: none;
+}
+:root[data-overhaul="mobile"] .ov-org__table tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.875rem;
+  border-bottom: 1px solid var(--ov-line);
+}
+:root[data-overhaul="mobile"] .ov-org__table tr:last-child {
+  border-bottom: 0;
+}
+:root[data-overhaul="mobile"] .ov-org__table td:not(#ovm-x) {
+  display: block;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.9375rem;
+}
+:root[data-overhaul="mobile"] .ov-org__table tr[data-ov-org-row] > td:nth-child(3),
+:root[data-overhaul="mobile"] .ov-org__table tr[data-ov-org-row] > td:nth-child(4) {
+  display: none !important;
+}
+:root[data-overhaul="mobile"] .ov-org__table tr[data-ov-org-row] > td:nth-child(1) {
+  grid-column: 1;
+  grid-row: 1;
+}
+:root[data-overhaul="mobile"] .ov-org__table tr[data-ov-org-row] > td:nth-child(2):not(#ovm-x) {
+  display: block !important;
+  grid-column: 1;
+  grid-row: 2;
+  padding-left: 2.5rem;
+  font-size: 0.8125rem;
+}
+:root[data-overhaul="mobile"] .ov-org__table tr[data-ov-org-row] > td.ov-org__actcell:not(#ovm-x) {
+  display: flex !important;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  padding: 0;
+}
+:root[data-overhaul="mobile"] .ov-org__table :is(.ov-org__icon, .ov-thumb):not(#ovm-x) {
+  width: 1.875rem !important;
+  height: 1.875rem !important;
+  flex-shrink: 0;
+}
+:root[data-overhaul="mobile"] .ov-org__name {
+  gap: 0.625rem;
+}
+:root[data-overhaul="mobile"] .ov-org__table .ov-org__act {
+  min-width: 4.25rem;
+  height: 2.25rem;
+  font-size: 0.875rem;
+}
+:root[data-overhaul="mobile"] .ov-org__table tr.ov-org__group {
+  display: block;
+  padding: 0.75rem 0.875rem 0.375rem;
+  background: color-mix(in srgb, var(--ov-text) 3%, transparent);
+}
+:root[data-overhaul="mobile"] .ov-org__group td:not(#ovm-x) {
+  display: block !important;
+  /* The section's line may wrap, so the row grows with it instead of cutting the second line in half. */
+  height: auto !important;
+  white-space: normal;
+}
+:root[data-overhaul="mobile"] .ov-org__group b {
+  font-size: 0.8125rem;
+}
+:root[data-overhaul="mobile"] .ov-org__group span {
+  font-size: 0.8125rem;
+}
+@media (max-width: 34rem) {
+  :root[data-overhaul="mobile"] .ov-org-gallery__grid:not(#ovm-x) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Agent page on phones: the page alone (no neighbour list), ‹ above the banner, and the
+   Get / Open buttons under the name. */
+:root[data-overhaul="mobile"] .ov-org-detail__list {
+  display: none;
+}
+:root[data-overhaul="mobile"] .ov-org-detail__crumbs:not(#ovm-x) {
+  min-height: 3rem;
+  padding: 0.125rem 0.25rem;
+}
+:root[data-overhaul="mobile"] .ov-org-detail__crumbs > .ovm-crumb-back {
+  position: static;
+}
+:root[data-overhaul="mobile"] .ov-agentpage {
+  padding: 0 1rem 2rem;
+}
+:root[data-overhaul="mobile"] .ov-agentpage__banner {
+  margin: 0 -1rem;
+}
+:root[data-overhaul="mobile"] .ov-agentpage__head {
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+:root[data-overhaul="mobile"] .ov-agentpage__title h2 {
+  font-size: 1.25rem;
+}
+:root[data-overhaul="mobile"] .ov-agentpage__actions {
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  padding-top: 0.25rem;
+}
+:root[data-overhaul="mobile"] .ov-agentpage__actions .ov-org__act {
+  height: 2.75rem;
+  padding: 0 1.25rem;
+  font-size: 0.9375rem;
+}
+:root[data-overhaul="mobile"] :is(.ov-agentpage__facts, .ov-agentpage__body, .ov-agentpage__warn) {
+  font-size: 0.9375rem;
+}
+/* Starter kits sits at the left on phones, so its menu opens rightward and stays on screen. */
+:root[data-overhaul="mobile"] .ov-org-kits__menu:not(#ovm-x) {
+  right: auto;
+  left: 0;
+  width: min(21rem, calc(100vw - 2rem));
+}
+
+/* Data > Delete Data on phones: every checkbox one touch size, lined up with its label. */
+:root[data-overhaul="mobile"] .ov-expunge__check:not(#ovm-x) {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.0625rem;
+}
+
+/* ─── Settings on phones and tablets (approved mockups, Nov 6): grouped inset lists ───
+   Each section's settings sit in one rounded box with hairlines between rows. One-page tabs
+   keep the pink section headers; a section's own page shows only its description, wrapped. */
+:root[data-overhaul="mobile"] .ovm-settings [data-ov-settings-sections] [id^="settings-section-"]:not(#ovm-x) {
+  margin: 0 0 0.5rem;
+  padding: 0;
+}
+:root[data-overhaul="mobile"]
+  .ovm-settings
+  [data-ov-settings-sections]
+  section[id^="settings-section-"]
+  > div:first-child {
+  padding: 1.25rem 1rem 0.4375rem;
+}
+:root[data-overhaul="mobile"]
+  .ovm-settings
+  [data-ov-settings-sections]
+  section[id^="settings-section-"]
+  > div:first-child
+  > div:first-of-type
+  > div:first-child {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+/* One-page tabs: headers only, no descriptions. */
+:root[data-overhaul="mobile"]
+  .ovm-settings__onepage
+  [data-ov-settings-sections]
+  section[id^="settings-section-"]
+  > div:first-child
+  > div:first-of-type
+  > div:nth-child(2) {
+  display: none;
+}
+:root[data-overhaul="mobile"]
+  .ovm-settings
+  [data-ov-settings-sections]
+  section[id^="settings-section-"]
+  > div:last-child:not(#ovm-x) {
+  /* Room above and below, so a button, slider or note that starts or ends the box stays off its edge. */
+  padding: 0.5rem 1rem !important;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--ovm-raised);
+}
+/* A list of rows already pads itself: its first and last row take the box's room instead. */
+:root[data-overhaul="mobile"]
+  .ovm-settings
+  [data-ov-settings-sections]
+  section[id^="settings-section-"]
+  > div:last-child
+  > .flex-col
+  > :first-child:not(.mari-chrome-control):not(#ovm-x) {
+  padding-top: 0;
+}
+:root[data-overhaul="mobile"]
+  .ovm-settings
+  [data-ov-settings-sections]
+  section[id^="settings-section-"]
+  > div:last-child
+  > .flex-col
+  > :last-child:not(.mari-chrome-control):not(#ovm-x) {
+  padding-bottom: 0;
+}
+:root[data-overhaul="mobile"]
+  .ovm-settings
+  [data-ov-settings-sections]
+  section[id^="settings-section-"]
+  > div:last-child
+  > .flex-col
+  > :not(.mari-chrome-control) {
+  padding-block: 0.5rem;
+  border-bottom: var(--ovm-hairline) solid var(--ov-line);
+}
+:root[data-overhaul="mobile"]
+  .ovm-settings
+  [data-ov-settings-sections]
+  section[id^="settings-section-"]
+  > div:last-child
+  > .flex-col
+  > :last-child:not(#ovm-x) {
+  border-bottom: 0;
+}
+/* A section nested in another (Professor Mari in App Behavior) gets its own box, not a box in a box. */
+:root[data-overhaul="mobile"]
+  .ovm-settings
+  [data-ov-settings-sections]
+  section[id^="settings-section-"]
+  section[id^="settings-section-"]
+  > div:last-child:not(#ovm-x) {
+  margin-inline: -1rem;
+}
+/* A section's own page: the page title names it, so only its description shows, wrapped. */
+:root[data-overhaul="mobile"]
+  .ovm-settings__single
+  [data-ov-settings-sections]
+  > section[id^="settings-section-"]:first-of-type
+  > div:first-child,
+:root[data-overhaul="mobile"]
+  .ovm-settings__single
+  [data-ov-settings-sections]
+  section[id^="settings-section-"]:not(section[id^="settings-section-"] *)
+  > div:first-child {
+  padding: 0.125rem 1rem 0.875rem;
+}
+:root[data-overhaul="mobile"]
+  .ovm-settings__single
+  [data-ov-settings-sections]
+  section[id^="settings-section-"]:not(section[id^="settings-section-"] *)
+  > div:first-child
+  > div:first-of-type
+  > div:first-child {
+  display: none;
+}
+:root[data-overhaul="mobile"]
+  .ovm-settings__single
+  [data-ov-settings-sections]
+  section[id^="settings-section-"]:not(section[id^="settings-section-"] *)
+  > div:first-child
+  > div:first-of-type
+  > div:nth-child(2):not(#ovm-x) {
+  color: var(--ov-muted);
+  font-size: 0.875rem !important;
+  line-height: 1.45;
+  white-space: normal;
+}
+/* Tab rows sit together in one box with hairlines, like the section boxes. */
+.ovm-settings__rows {
+  gap: 0 !important;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--ovm-raised);
+}
+.ovm-settings__rows > .ovm-drill-row {
+  border-radius: 0;
+  background: none;
+}
+.ovm-settings__rows > .ovm-drill-row + .ovm-drill-row {
+  box-shadow: inset 0 var(--ovm-hairline) 0 var(--ov-line);
+}
+.ovm-settings__rows:has(> .ovm-drill-help) {
+  background: none;
+}
+.ovm-settings[data-ovm-level="tab"] .ovm-settings__rows {
+  margin-top: 0.75rem;
+}
+.ovm-settings__inline + .ovm-settings__rows {
+  margin-top: 1.25rem;
+}
+.ovm-settings__edit {
+  justify-self: end;
+  height: 2.75rem;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--ov-accent-text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Risky buttons (resets, deletes) only after tapping Edit; Clear All Data is not on phones. */
+.ovm-settings:not([data-ovm-edit]) .ovm-risky {
+  display: none !important;
+}
+:root[data-overhaul="mobile"] .ovm-hide-phone {
+  display: none !important;
+}
+.ovm-settings .ovm-risky--last {
+  order: 99;
+}
+/* Computer-only settings, and settings waiting on another one: hidden, not greyed out. */
+:root[data-overhaul="mobile"]
+  :is(.ovm-settings, .ovm-settings-tablet)
+  :is(
+    #settings-control-desktop-sidebar-width,
+    #settings-control-custom-cursor,
+    #settings-control-game-middle-mouse-navigation,
+    #settings-control-tracker-desktop-size,
+    [data-fonts-folder]
+  ),
+:root[data-overhaul="mobile"] :is(.ovm-settings, .ovm-settings-tablet):not([data-ovm-android]) #settings-control-android-status-bar,
+:root[data-overhaul="mobile"] :is(.ovm-settings, .ovm-settings-tablet):not([data-ovm-android]) #settings-section-layout,
+:root[data-overhaul="mobile"] .ovm-settings [data-ov-settings-sections] .cursor-not-allowed.opacity-60,
+/* A hidden switch takes its warning with it (third-party extensions, when the server does not allow them). */
+:root[data-overhaul="mobile"]
+  .ovm-settings
+  [data-ov-settings-sections]
+  .cursor-not-allowed.opacity-60
+  + [data-settings-toggle-warning],
+:root[data-overhaul="mobile"]
+  .ovm-settings
+  [data-ov-settings-sections]
+  [id^="settings-control-"]:has(> .cursor-not-allowed.opacity-60:only-child) {
+  display: none !important;
+}
+
+/* ─── Tablets (from about 700px wide): the computer's Settings page. All ten tabs fit across a portrait iPad. ─── */
+:root[data-overhaul="mobile"] .ovm-settings-tablet .ov-settings__tabs [role="tab"] {
+  padding: 0 0.3125rem;
+  font-size: 0.875rem;
+}
+/* An upright iPad: Safari's wider text put "Advanced" past the edge at 744 px (QC panel 7, p9-20); a step smaller
+   keeps all nine in view. */
+@media (max-width: 52rem) {
+  :root[data-overhaul="mobile"] .ovm-settings-tablet .ov-settings__tabs [role="tab"] {
+    padding: 0 0.25rem;
+    font-size: 0.8125rem;
+  }
+}
+/* One column on a tablet, as sideways already gets: two 355px columns upright squeezed every section
+   (mobile QC m2 L5), and balancing the columns made WebKit lay all of General's text out several times,
+   a 0.67 s frame each time Settings opened (m2 H3). */
+:root[data-overhaul="mobile"] .ovm-settings-tablet .ov-settings__sections {
+  columns: auto;
+}
+/* Bordered cards inside a section box (Chat Layout, Avatar Shape, Visual Novel...) sit flat as rows. */
+:root[data-overhaul="mobile"]
+  .ovm-settings
+  [data-ov-settings-sections]
+  section[id^="settings-section-"]
+  > div:last-child
+  div:is(.rounded-lg, .rounded-xl).border:not(:has(div:is(.rounded-lg, .rounded-xl).border)):not(#ovm-x) {
+  padding-inline: 0;
+  border-width: 0 0 var(--ovm-hairline);
+  border-radius: 0;
+  background: none;
+}
+:root[data-overhaul="mobile"] .ovm-settings [data-google-font-add] {
+  flex: none;
+}
+/* The tab list box never shrinks (it clipped its last row and squeezed the rest), and rows are even. */
+.ovm-settings__rows:not(#ovm-x) {
+  flex: none;
+  padding-top: 0;
+}
+:root[data-overhaul="mobile"] .ovm-settings[data-ovm-level="root"] .ov-settings__head {
+  margin-bottom: 0.75rem;
+}
+/* Touch screens have no mouse-over: rows don't light up on hover (the highlight stuck after a tap). */
+:root[data-overhaul="mobile"] [class*="hover:bg-[var(--accent)]"]:hover:not(#ovm-x) {
+  background-color: transparent !important;
+  transition: none !important;
+}
+
+/* Connections on phones: the "On this device" group (Nov 7). A small caps label like other groups,
+   and each device's status on its own line under its name, so nothing is cut off. */
+:root[data-overhaul="mobile"] .ov-conn__account--other:not(#ovm-x) {
+  min-height: 0;
+  padding: 1.25rem 0.75rem 0.375rem;
+  background: none;
+}
+:root[data-overhaul="mobile"] .ov-conn__account--other > .ov-conn__lead:not(#ovm-x) {
+  display: none;
+}
+:root[data-overhaul="mobile"] .ov-conn__account--other b {
+  color: var(--ov-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+:root[data-overhaul="mobile"] .ov-conn__device .ov-conn__act > svg {
+  margin-right: calc((2.75rem - 14px) / 2);
+}
+:root[data-overhaul="mobile"] .ov-conn__device:not(#ovm-x) {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+}
+:root[data-overhaul="mobile"] .ov-conn__device > .ov-conn__lead:not(#ovm-x) {
+  display: none;
+}
+:root[data-overhaul="mobile"] .ov-conn__device > td[colspan="3"]:not(#ovm-x) {
+  flex: 1 1 calc(100% - 3rem);
+}
+:root[data-overhaul="mobile"] .ov-conn__device > td[colspan="2"]:not(#ovm-x) {
+  flex: 1 1 100%;
+  order: 3;
+  padding-left: 2rem;
+}
+:root[data-overhaul="mobile"] .ov-conn__device .ov-conn__devstate {
+  flex-wrap: wrap;
+  white-space: normal;
+}
+/* No mouse-over highlights on touch screens. */
+:root[data-overhaul="mobile"] :is(.ov-conn-defaults__cell, .ov-conn__more):hover:not(#ovm-x) {
+  background: none;
+}
+/* The job picker (Model for Professor Mari, Decision, Embeddings...) is a bottom sheet on phones. */
+:root[data-overhaul="mobile"] .mari-modal:has(> .connection-picker-dialog) {
+  align-items: flex-end;
+  padding: 0 var(--mari-shell-inset-right, 0px) 0 var(--mari-shell-inset-left, 0px) !important;
+}
+:root[data-overhaul="mobile"] .mari-modal-panel.connection-picker-dialog:not(#ovm-x) {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  height: 88dvh;
+  max-height: 88dvh;
+  padding-top: 0.875rem;
+  padding-bottom: var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom));
+  border-width: 1px 0 0;
+  border-radius: 1.375rem 1.375rem 0 0;
+  background: var(--ovm-raised);
+}
+:root[data-overhaul="mobile"] .connection-picker-dialog::before {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  width: 2.25rem;
+  height: 0.3125rem;
+  border-radius: 999px;
+  background: var(--ovm-line);
+  transform: translateX(-50%);
+}
+:root[data-overhaul="mobile"] .connection-picker-dialog h2 {
+  font-size: 1.0625rem !important;
+  font-weight: 700;
+}
+
+/* Connections pages on phones (account, built-in model, decision model, voice engines). */
+:root[data-overhaul="mobile"] .ovm-connpage:not(#ovm-x) {
+  overflow-y: auto;
+  padding: 0 1rem 2rem;
+}
+.ovm-connpage > .ovm-drill-page__head {
+  margin: 0 -1rem 0.75rem;
+}
+:root[data-overhaul="mobile"] .ovm-connpage .ov-acctpage__head:not(#ovm-x) {
+  position: static;
+}
+
+/* All Tabs: a tab shows the picture of what it holds (character, persona, lorebook, preset; a chat shows its
+   character). The kind label sits on a shade at the bottom. Without a picture the icon stays. */
+.ovm-tabcard__thumb {
+  position: relative;
+  overflow: hidden;
+}
+.ovm-tabcard__pic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ovm-tabcard__thumb.has-pic {
+  justify-content: flex-end;
+  padding-bottom: 0.625rem;
+}
+.ovm-tabcard__thumb.has-pic::after {
+  content: "";
+  position: absolute;
+  inset: 55% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
+}
+.ovm-tabcard__thumb.has-pic .ovm-tabcard__kind,
+.ovm-tabcard__thumb.has-pic .ov-tab__presence {
+  position: relative;
+  z-index: 1;
+  color: #fff;
+}
+
+/* ─── Touch pass (user panel, Nov 7): nothing invisible takes a tap, and small controls get a
+   thumb-sized hit area without growing (the app stays dense). ─── */
+/* Hover-reveal controls: invisible on a touch screen, so they must not take taps. */
+@media (hover: none) {
+  :root[data-overhaul] .ov-card__chat,
+  :root[data-overhaul]
+    .opacity-0:is([class*="group-hover:opacity-100"], [class*="hover:opacity-100"]):not(
+      [class*="max-md:opacity-100"],
+      [class*="coarse)]:opacity-100"]
+    ) {
+    pointer-events: none;
+  }
+}
+/* Phones and tablets: the character card's corner Chat button goes (open the card, then Chat). Chat rows lose
+   their trash cans; chats are deleted with Select chats in the list's ⋯ menu, like Edit elsewhere. */
+:root[data-overhaul="mobile"] .ov-card__chat,
+:root[data-overhaul="mobile"] [data-chat-row-delete] {
+  display: none !important;
+}
+/* Tablets in the phone shell: rows that showed their actions only below md show them at every width. */
+:root[data-overhaul="mobile"] .opacity-0[class*="max-md:opacity-100"] {
+  opacity: 1;
+}
+/* Library tables (Lorebooks, Regex): the on/off switch keeps its size with a larger hit area. */
+:root[data-overhaul="mobile"] .ov-switch {
+  position: relative;
+}
+:root[data-overhaul="mobile"] .ov-switch::after {
+  content: "";
+  position: absolute;
+  inset: -0.75rem -0.5rem;
+}
+/* Key and tag chips: the × is a little bigger and has a 2rem hit area. */
+:root[data-overhaul="mobile"]
+  :is(.ov-lv, .ovm-preset, .ov-ed, .ovm-settings, .ov-gallery)
+  span
+  > button:has(> svg:only-child):not(#ovm-x):not(#ovm-y) {
+  display: inline-grid;
+  place-items: center;
+}
+:root[data-overhaul="mobile"]
+  :is(.ov-lv, .ovm-preset, .ov-ed, .ovm-settings, .ov-gallery)
+  span
+  > button
+  > svg:only-child {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+:root[data-overhaul="mobile"] :is(.ov-lv, .ovm-preset, .ov-ed, .ovm-settings, .ov-gallery) span > button::after {
+  inset: -0.625rem;
+}
+/* Text-box tools (Preview, Expand, Macro) stay small above the box, with taller hit areas. */
+:root[data-overhaul="mobile"]
+  :is(button[aria-label="Preview Markdown"], button[aria-label="Expand editor"], button[aria-label="Macro reference"]) {
+  position: relative;
+}
+:root[data-overhaul="mobile"]
+  :is(
+    button[aria-label="Preview Markdown"],
+    button[aria-label="Expand editor"],
+    button[aria-label="Macro reference"]
+  )::after {
+  content: "";
+  position: absolute;
+  inset: -0.4375rem -0.125rem;
+}
+/* Composer icons (attach, emoji, send) keep their look with a 44px hit area. */
+:root[data-overhaul="mobile"] .mari-chat-input-box button:has(> svg) {
+  position: relative;
+}
+:root[data-overhaul="mobile"] .mari-chat-input-box button:has(> svg)::after {
+  content: "";
+  position: absolute;
+  inset: -0.25rem;
+}
+/* Editing a message: Cancel and Save are real buttons, side by side at the right. */
+:root[data-overhaul="mobile"] .mari-edit-actions:not(#ovm-x) {
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+:root[data-overhaul="mobile"] .mari-edit-actions > span {
+  display: none;
+}
+:root[data-overhaul="mobile"] .mari-edit-actions > button:not(#ovm-x) {
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--ov-line);
+  border-radius: 0.75rem;
+  color: var(--ov-text);
+  font-size: 0.875rem;
+  text-decoration: none;
+  text-transform: capitalize;
+}
+:root[data-overhaul="mobile"] .mari-edit-actions > button[data-edit-save]:not(#ovm-x) {
+  border-color: transparent;
+  background: var(--ov-accent);
+  color: var(--ov-on-accent, var(--primary-foreground, #fff));
+  font-weight: 600;
+}
+/* Landscape phones: the shell already stops at the camera edge (AppShell). The top bar's far end still
+   clears the rounded screen corner on the other side. */
+:root[data-overhaul="mobile"][data-mari-camera-side="left"] .ovm-topbar:not(#ovm-x) {
+  padding-right: max(0.375rem, var(--mari-safe-area-inset-right));
+}
+:root[data-overhaul="mobile"][data-mari-camera-side="right"] .ovm-topbar:not(#ovm-x) {
+  padding-left: max(0.375rem, var(--mari-safe-area-inset-left));
+}
+
+/* An account page on phones brings the shared editor header; the drill head stays out. */
+:root[data-overhaul="mobile"] .ovm-drill-page__head[hidden] {
+  display: none !important;
+}
+
+/* ─── The shared editor header on phones and tablets (2026-11-07) ───
+   Every Library editor: ‹ back, the item's name and ⋯ on one line; the editor's own buttons and
+   Save under it, Save at the right end. Same inset, title size and back spot on every editor. */
+:root[data-overhaul="mobile"] .ov-edhead--m:not(#ovm-x) {
+  position: static;
+  display: grid;
+  gap: 0.375rem;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 1rem 0.625rem 0.375rem;
+  border-bottom: 1px solid var(--ov-line);
+}
+:root[data-overhaul="mobile"] :is(.ov-ed, .mari-editor-content-inner, .ov-acctpage) > .ov-edhead--m:not(#ovm-x) {
+  margin-inline: -1rem;
+}
+:root[data-overhaul="mobile"] .ov-ed > .ov-edhead--m:not(#ovm-x) {
+  margin: -1rem -1.75rem 0.75rem;
+}
+:root[data-overhaul="mobile"] .ov-lv > .ov-edhead--m:not(#ovm-x) {
+  margin: 0 -0.75rem;
+}
+:root[data-overhaul="mobile"] :is(.ov-edpage, .ov-vw__slot) > .ov-edhead--m:not(#ovm-x) {
+  margin: 0;
+}
+.ov-edhead__top {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+}
+.ov-edhead__back {
+  display: flex;
+  width: 2.25rem;
+  height: 2.75rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--ov-accent-text);
+}
+:root[data-overhaul="mobile"] .ov-edhead--m .ov-edhead__title:not(#ovm-x) {
+  min-width: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  font: 600 1.375rem/1.25 var(--ov-serif) !important;
+}
+:root[data-overhaul="mobile"] .ov-edhead--m .ov-edhead__meta:not(#ovm-x) {
+  margin: -0.25rem 0 0 2.625rem;
+  font-size: 0.8125rem;
+  white-space: normal;
+}
+/* Beside Save (an editor with no buttons of its own), the meta takes the free width at the name's inset. */
+:root[data-overhaul="mobile"] .ov-edhead--m .ov-edhead__bar > .ov-edhead__meta:not(#ovm-x) {
+  min-width: 0;
+  flex: 1 1 0;
+  margin: 0 0 0 2rem;
+}
+:root[data-overhaul="mobile"][dir="rtl"] .ov-edhead--m .ov-edhead__bar > .ov-edhead__meta:not(#ovm-x) {
+  margin: 0 2rem 0 0;
+}
+:root[data-overhaul="mobile"] .ov-edhead--m .ov-menu-wrap > .ov-edbtn--icon:not(#ovm-x) {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.ov-edhead__bar {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-left: 0.625rem;
+}
+.ov-edhead__gap {
+  flex: 1 0 0;
+}
+/* A phone editor whose buttons share the meta's line (the character editor): ‹, the name and ⋯ have the line above
+   to themselves, and the buttons sit at the right end under it. On the name's line they cut it to "Maris…" (QC
+   panel 6, p3-09). */
+:root[data-overhaul="mobile"] .ov-edhead--one > .ov-edhead__bar:not(#ovm-x) {
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+}
+/* Rows of chips that scroll sideways on phones and tablets (an editor's tags, its section chips and the "+ add a
+   section" row) fade out at the end while more is out of view, so the row reads as one that scrolls. The fade
+   follows the row's own scroll, so it clears at the end and never shows on a row that fits. */
+@keyframes ov-row-scroll-cue {
+  0%,
+  96% {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  }
+  100% {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  :root[data-overhaul="mobile"] .ov-rail :is(.ov-rail__tags, .ov-rail__sections, .ov-rail__addlist) {
+    animation: ov-row-scroll-cue linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+:root[data-overhaul="mobile"]
+  .ov-edhead--m
+  :is(.ov-savebtn, .ov-edhead__bar > .ov-btn, .ov-edhead__bar > .ov-edbtn):not(#ovm-x) {
+  height: 2.75rem;
+}
+:root[data-overhaul="mobile"] .ov-edhead--m .ov-edhead__bar > .ov-btn--icon:not(#ovm-x) {
+  width: 2.75rem;
+}
+:root[data-overhaul="mobile"] .ov-edhead--m .ov-edhead__lead .ov-acctpage__pic > :first-child {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+:root[data-overhaul="mobile"] .ov-edhead--m input.ov-edhead__title:not(#ovm-x) {
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+/* The same 2.75rem chevron as the Settings and Docs back buttons, at the same spot (audit P15). */
+:root[data-overhaul="mobile"] .ov-edhead--m .ov-edhead__back:not(#ovm-x) {
+  width: 2.75rem !important;
+  min-width: 2.75rem !important;
+  margin-left: 0.125rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+:root[data-overhaul="mobile"] .ov-edhead--m .ovm-preset__art:not(#ovm-x) {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+}
+
+/* Split view's narrow second side keeps the crumb trail in place of the ‹ (it has a pointer, and the
+   section is one click away like on the main side). Pages inside an item get the trail above their head. */
+:root[data-overhaul="mobile"] .ov-edhead--m.has-crumbs:not(#ovm-x) {
+  padding-left: 1rem;
+}
+:root[data-overhaul="mobile"] .ov-edhead--m.has-crumbs .ov-edhead__meta:not(#ovm-x) {
+  margin-left: 0;
+}
+/* ...and the editor's buttons and Save sit on the name's line, like the computer layout beside it. When the
+   side is too narrow for both, the buttons wrap under the name, still at the right end. */
+:root[data-overhaul="mobile"] .ov-edhead--m.has-crumbs .ov-edhead__top:not(#ovm-x) {
+  flex-wrap: wrap;
+  row-gap: 0.375rem;
+}
+/* The name keeps its full width (cut short only when it is longer than the whole line); the buttons wrap
+   instead, as one group with ⋯. */
+:root[data-overhaul="mobile"] .ov-edhead--m.has-crumbs .ov-edhead__title:not(#ovm-x) {
+  flex: 1 0 auto;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-overhaul="mobile"] .ov-edhead--m .ov-edhead__bar--inline:not(#ovm-x) {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  margin-left: auto;
+  padding-left: 0;
+}
+/* Phones and tablets: a Library page fills the width under the top bar, so its top corners stay square (a
+   theme's rounded page sheet, made for the computer layout, let the backdrop show through them). */
+:root[data-overhaul="mobile"] [data-component="MobileDetailSheet"][data-mari-part="page"]:not(#ovm-x) {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+}
+
+/* Preset drill pages keep Save in the corner (Saved when nothing waits), like the editor header. */
+:root[data-overhaul="mobile"] .ovm-preset .ovm-drill-page__head {
+  grid-template-columns: minmax(4rem, auto) minmax(0, 1fr) minmax(4rem, auto);
+}
+:root[data-overhaul="mobile"] .ovm-preset__save-slot {
+  display: flex;
+  justify-self: end;
+  align-items: center;
+}
+:root[data-overhaul="mobile"] .ovm-preset__save-slot .ov-savebtn:not(#ovm-x) {
+  display: inline-flex !important;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  white-space: nowrap;
+}
+
+/* Swipe gestures (phones). A swipe target keeps native vertical scrolling and hands sideways drags to us. */
+:root[data-overhaul="mobile"] [data-ovm-swipe],
+:root[data-overhaul="mobile"] [data-chat-scroll] [data-message-id] {
+  touch-action: pan-y;
+}
+
+/* Phones always show two cards per row, so the card-size control has nothing to change; it only squeezed search. */
+@media (max-width: 34rem) {
+  :root[data-overhaul="mobile"] .ov-gallery__tools > .ov-gallery__size:not(#ovm-x) {
+    display: none;
+  }
+  :root[data-overhaul="mobile"] .ov-gallery__tools > .ov-search:not(#ovm-x) {
+    min-width: 8rem;
+  }
+  /* Sort sizes to its label so the search line fits the screen (audit P3). */
+  :root[data-overhaul="mobile"] .ov-gallery__tools > .ov-select:not(#ovm-x) {
+    min-width: 0;
+    flex: 0 0 auto;
+  }
+}
+
+/* One Save button on phones (panel 3, PV9): the editor header, the sticky lorebook entry header and the
+   preset pages had three sizes, with and without the icon. */
+:root[data-overhaul="mobile"] .ov-savebtn:not(#ovm-x):not(#ovm-y) {
+  display: inline-flex !important;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.75rem;
+  min-height: 2.75rem;
+  margin-block: 0;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+:root[data-overhaul="mobile"] .ov-savebtn:not(#ovm-x):not(#ovm-y) > svg {
+  display: block !important;
+  flex: none;
+}
+
+/* Home: keep Conversation, Roleplay and Game on one row on phones. The pills
+   shrink instead of wrapping. When icon + label don't fit (big theme fonts,
+   small phones), HomeBrowserHub sets data-compact and the icons drop. */
+:root[data-overhaul="mobile"] .ov-home-modes {
+  flex-wrap: nowrap !important;
+  gap: 0.375rem !important;
+  width: 100%;
+}
+:root[data-overhaul="mobile"] .ov-home-modes > * {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  justify-content: center;
+}
+:root[data-overhaul="mobile"] .ov-home-modes > * > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-overhaul="mobile"] .ov-home-modes[data-compact] > * {
+  flex: 1 1 auto !important;
+}
+:root[data-overhaul="mobile"] .ov-home-modes[data-compact] > * > :first-child:not(:last-child) {
+  display: none !important;
+}
+/* Even the bare labels are cut (Extra large text): the pills wrap, each keeps its icon and its whole name. */
+:root[data-overhaul="mobile"] .ov-home-modes[data-wrap] {
+  flex-wrap: wrap !important;
+}
+:root[data-overhaul="mobile"] .ov-home-modes[data-wrap] > * {
+  flex: 1 1 auto !important;
+}
+:root[data-overhaul="mobile"] .ov-home-modes[data-wrap] > * > :first-child:not(:last-child) {
+  flex: none;
+}
+:root[data-overhaul="mobile"] .ov-home-modes[data-wrap] > * > span:last-child {
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* Tag selector (TagFilter.tsx) on phones and tablets: same height as the search line, roomier rows for fingers. */
+:root[data-overhaul="mobile"] .ov-gallery__tools > .ov-tagfilter:not(#ovm-x) {
+  height: 2.75rem;
+  flex: 0 0 auto;
+  font-size: 0.875rem;
+}
+:root[data-overhaul="mobile"] .ov-tagpop__row {
+  height: 2.5rem;
+  font-size: 0.9375rem;
+}
+:root[data-overhaul="mobile"] .ov-tagpop__search {
+  height: 2.5rem;
+}
+/* Phones: the search keeps its width, so the selector shows its icon (and how many tags are picked). */
+@media (max-width: 34rem) {
+  :root[data-overhaul="mobile"] .ov-gallery__tools > .ov-tagfilter:not(#ovm-x) {
+    width: 2.75rem;
+    min-width: 2.75rem;
+    justify-content: center;
+    gap: 0.125rem;
+    padding: 0;
+  }
+  :root[data-overhaul="mobile"] .ov-tagfilter :is(.ov-tagfilter__label, .ov-tagfilter__more, .ov-tagfilter__chev) {
+    display: none;
+  }
+  :root[data-overhaul="mobile"] .ov-tagfilter .ov-tagfilter__count {
+    display: inline;
+  }
+}
+/* Tablets: the card-size switch starts with List, so it stands in for the List / Gallery switch, as on a computer
+   (QC panel 3, p6-21: the two groups sat side by side). Phones hide the card sizes and keep List / Gallery. */
+@media (min-width: 34.01rem) {
+  @container mari-main (min-width: 22.01rem) {
+    :root[data-overhaul="mobile"]
+      .ov-libbar:has(> .ov-gallery__size)
+      > .ovm-lp-view--tools:not(#ovm-x):not(#ovm-y):not(#ovm-z) {
+      display: none;
+    }
+  }
+}
+/* Tablets: the card-size switch keeps its own width in the search line (the shared .ov-seg rule fills the
+   line, which squeezed search down to a square). */
+:root[data-overhaul="mobile"] .ov-gallery__tools > .ov-gallery__size:not(#ovm-x):not(#ovm-y) {
+  width: auto;
+  flex: 0 0 auto;
+}
+:root[data-overhaul="mobile"] .ov-gallery__tools > .ov-gallery__size > button:not(#ovm-x):not(#ovm-y) {
+  width: 2.5rem;
+  flex: 0 0 auto;
+}
+
+/* ─── The one sidebar as a page that slides over from the right, or the left (Library button) ─── */
+.ovm-sidepage {
+  --ov-line: var(--ovm-line);
+  position: fixed;
+  top: var(--mari-top-bar-height, calc(3rem + env(safe-area-inset-top)));
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 85;
+  display: flex;
+  flex-direction: column;
+  background: var(--ovm-surface);
+  color: var(--ov-text);
+  animation: ovm-sidepage-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes ovm-sidepage-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+/* Library side = Left (Settings → Appearance → Layout): the page comes in from the left, by its button. */
+.ovm-sidepage--left {
+  animation-name: ovm-sidepage-in-left;
+}
+@keyframes ovm-sidepage-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ovm-sidepage {
+    animation: none;
+  }
+}
+.ovm-sidepage .ov-sideswitch {
+  margin: 0.625rem 0.5rem 0.375rem; /* same inset as the mode tabs and search below (audit T7) */
+}
+.ovm-sidepage .ov-sideswitch__btn {
+  height: 2.5rem;
+  font-size: 0.9375rem;
+}
+.ovm-sidepage__body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+.ovm-sidepage__body > * {
+  min-height: 0;
+  flex: 1;
+}
+/* The switch and the top bar already hold Chats, Home and Library: the list's own header steps aside. */
+:root[data-overhaul="mobile"] .ovm-sidepage [data-component="ChatSidebar"] .mari-sidebar-header {
+  display: none;
+}
+.ovm-sidepage__library {
+  display: flex;
+  flex-direction: column;
+}
+.ovm-sidepage__rows {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.25rem 0.5rem;
+}
+.ovm-sidepage__dock {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin: 0 0.75rem;
+  padding: 0.375rem 0 max(0.5rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+  border-top: 1px solid var(--ov-line);
+}
+
+/* Phones and tablets: every Library page spaces its rows alike. Connections and Agents had their own,
+   tighter gaps above and below the search line, unlike Characters, Lorebooks, Presets and Regex. */
+:root[data-overhaul="mobile"] :is(.ov-conn, .ov-org) > .ov-gallery__head + .ov-gallery__tools:not(#ovm-x):not(#ovm-y) {
+  margin-top: 1rem;
+}
+:root[data-overhaul="mobile"]
+  :is(.ov-conn, .ov-org)
+  > .ov-gallery__tools:not(:has(~ .ov-gallery__tools)):not(#ovm-x):not(#ovm-y) {
+  margin-bottom: 1.25rem;
+}
+:root[data-overhaul="mobile"]
+  :is(.ov-conn, .ov-org)
+  > .ov-gallery__tools
+  + *:not(.ov-gallery__tools):not(#ovm-x):not(#ovm-y) {
+  margin-top: 0;
+}
+
+/* Chat settings quick sheet: one 8px gap between every row (audit P7/T6: Prompt Preset and Persona touched,
+   the toggles sat 1px under Lorebooks). The gap replaces the rows' own top margins. */
+.ov-cs.ov-cs [data-ovm-cs-view="quick"] {
+  row-gap: 0.5rem;
+}
+.ov-cs.ov-cs [data-ovm-cs-view="quick"] > * {
+  margin-top: 0 !important;
+}
+
+/* Chats list toolbar on phones and tablets: search, Tags, + New and ⋯ share one 2.5rem height, and Tags is
+   as square and as round as ⋯ beside it (audit P11/T7). */
+:root[data-overhaul="mobile"] .ov-chats-tools .mari-chrome-field:not(#ovm-x) {
+  height: 2.5rem;
+}
+:root[data-overhaul="mobile"] .ov-chats-tools .ov-tagfilter:not(#ovm-x) {
+  min-width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+}
+
+/* Regex scripts / Custom tools landing on phones: title row reads like the other Library pages
+   (no squeezed count beside the title), and an empty list doesn't stack above the empty state. */
+:root[data-overhaul="mobile"] .ov-vw__top:not(.has-crumbs):not(#ovm-x) {
+  padding-top: 1rem;
+  border-bottom: 0;
+}
+:root[data-overhaul="mobile"] .ov-vw__top:not(.has-crumbs) > small:not(#ovm-x) {
+  display: none;
+}
+:root[data-overhaul="mobile"] .ov-vw__top:not(.has-crumbs) > h1:not(#ovm-x) {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The search box matches the filter beside it (as on a touch device), also in a split side. */
+:root[data-overhaul="mobile"] .ov-vw__search:not(#ovm-x) {
+  min-height: 2.75rem;
+}
+:root[data-overhaul="mobile"] .ov-vw.is-empty > .ov-vw__left:not(#ovm-x) {
+  display: none;
+}
+
+/* ─── Theme nitpick audit, batch 3: Library toolbars on phones, tablets and a narrow split side ─── */
+/* The search line wraps instead of pushing the sort dropdown and card-size switch past the edge
+   (SV3): search keeps at least 7rem and takes what is left, and the sort dropdown is as wide as the
+   label it shows (where the browser can size it to its content). */
+:root[data-overhaul="mobile"] .ov-gallery__tools:not(#ovm-x):not(#ovm-y) {
+  flex-wrap: wrap;
+}
+:root[data-overhaul="mobile"] .ov-gallery__tools > .ov-search:not(#ovm-x):not(#ovm-y) {
+  flex: 1 1 7rem;
+  min-width: 7rem;
+}
+:root[data-overhaul="mobile"] .ov-gallery__tools > .ov-select:not(#ovm-x):not(#ovm-y) {
+  field-sizing: content;
+}
+/* Buttons that show only their icon stay icon-sized instead of stretching into wide empty pills (SV4). */
+@media (max-width: 34rem) {
+  :root[data-overhaul="mobile"]
+    .ov-gallery__head
+    > .ov-btn:not(.ov-btn--primary):not(.ov-btn--icon):has(> svg):not(#ovm-x):not(#ovm-y) {
+    flex: 0 0 auto;
+  }
+}
+:root[data-overhaul="mobile"] .ov-gallery__head > .ov-btn--icon:not(#ovm-x):not(#ovm-y) {
+  flex: 0 0 auto;
+  width: 2.5rem;
+}
+
+/* ─── Theme nitpick audit, batch 4: phone sheets, menus and editors ─── */
+/* An editor's "⋯" menu drops down from the button, as wide as its longest row, instead of
+   spreading a few short rows across a full-width bottom sheet (DM17). */
+:root[data-overhaul="mobile"] .ov-edhead .ov-menu-wrap > .ov-menu:not(#ovm-x) {
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  right: 0;
+  bottom: auto;
+  left: auto;
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  border-radius: 0.875rem;
+}
+/* Long-press sheet: every row in the labelled list is square, so the dividers between them stay
+   straight (DM2; Bookmark, Mark as new start and Hide from AI kept a rounded chip shape). */
+.ovm-sheet__more.ov-rpf-menu .mari-message-actions button:not(#ovm-x):not(#ovm-y) {
+  border-radius: 0 !important;
+}
+/* A bottom sheet (Chat settings) covers the composer; the composer stays hidden behind it so its
+   edge can't show under the sheet's rounded bottom corners (DM13). */
+/* Only a sheet that is showing: a minimized or hidden window stays in the page with [hidden], and
+   counting it left a chat with no message box at all (Nov 15, phone Convo). data-mari-sheet-open: FloatingWindow
+   sets it while a sheet shows (a :has() rule on the page restyled all of it on every change). */
+:root[data-overhaul="mobile"][data-mari-sheet-open] [data-mari-part="composer"] {
+  visibility: hidden;
+}
+/* Chat settings sheet: the Connection row's label has no chip of its own (DM12; framed chat widgets
+   paint every section header, which here is only the icon and label). */
+.ov-cs.ov-cs [data-ovm-cs-view] .mari-drawer[data-chat-settings-section="connection"] > .mari-drawer__header {
+  background: transparent !important;
+}
+/* Editor header: the Save button keeps its size and the title gives way first (DM5). */
+:root[data-overhaul="mobile"] .ov-savebtn:not(#ovm-x):not(#ovm-y) {
+  flex-shrink: 0;
+}
+/* Home on phones, tablets and a narrow split side: Professor and Widgets take the mode buttons' size
+   (the touch-size rule for every button made them larger and bolder; SV6). */
+:root[data-overhaul="mobile"] .ov-home-hero-actions .ov-btn:not(#ovm-x) {
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+@media (min-width: 640px) {
+  :root[data-overhaul="mobile"] .ov-home-hero-actions .ov-btn:not(#ovm-x) {
+    font-size: 0.75rem;
+  }
+}
+/* Phones: the action buttons are one row that scrolls sideways; wrapped, they left "Widgets" alone on a third line
+   (QC panel 6, p9-12). */
+@media (max-width: 767px) {
+  :root[data-overhaul="mobile"] .ov-home-hero-actions {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    /* One row: it never scrolls up and down. */
+    overflow-y: hidden;
+    scrollbar-width: none;
+    /* Room for the buttons' 44 px tap areas, which the scroller would otherwise cut. */
+    padding: 0.25rem 0;
+    margin: -0.25rem 0;
+  }
+  :root[data-overhaul="mobile"] .ov-home-hero-actions::-webkit-scrollbar {
+    display: none;
+  }
+  :root[data-overhaul="mobile"] .ov-home-hero-actions > * {
+    flex: none;
+  }
+}
+
+/* Chat settings sheet: the first row sits one row gap (8px) under the header line, like the gaps between rows
+   (it touched the line; nitpick audit 2 DM3). */
+:root[data-overhaul="mobile"] .ov-cs [data-ovm-cs-view] {
+  padding-top: 0.5rem;
+}
+
+/* ── Mini profile pictures on phones (Settings > Appearance > Profile pictures on phones) ──
+   Mini (default): the big picture column goes and a small picture rides in the name line, before a
+   character's name and after yours, so messages get the full width with no extra height. Full keeps
+   the column; Off drops both. Tablets and computers always keep the full picture.
+   Theme hooks: --mari-mini-avatar-size, --mari-mini-avatar-ring (a box-shadow), and
+   --mari-phone-convo-avatar: full to keep the full column in Conversation chats. */
+@media (max-width: 767px), (max-height: 500px) {
+  :root[data-overhaul="mobile"][data-phone-chat-avatars="mini"] .mari-mini-avatar {
+    --mini-size: var(--mari-mini-avatar-size, 1.6rem);
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    width: var(--mini-size);
+    height: var(--mini-size);
+    /* as tall as the line it sits in: it may overhang, it never pushes the line taller */
+    margin-block: calc((var(--mini-size) - 1lh) / -2);
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    box-shadow: var(--mari-mini-avatar-ring, 0 0 0 1.5px var(--border));
+    color: var(--foreground);
+    font-size: calc(var(--mini-size) * 0.45);
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+  }
+  :root[data-overhaul="mobile"][data-phone-chat-avatars="mini"] .mari-mini-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+  }
+  :root[data-overhaul="mobile"][data-phone-chat-avatars="mini"] [data-mari-part="header"]:has(> .mari-mini-avatar) {
+    align-items: center;
+  }
+  /* the picture never pushes a long name onto a second line: it shortens with … instead */
+  :root[data-overhaul="mobile"][data-phone-chat-avatars="mini"]
+    [data-mari-part="header"]:has(> .mari-mini-avatar)
+    .mari-message-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :root[data-overhaul="mobile"][data-phone-chat-avatars="mini"]
+    [data-mari-part="header"]:has(> .mari-mini-avatar)
+    > [data-mari-part="time"] {
+    flex: none;
+    white-space: nowrap;
+  }
+  /* a theme with window titles (e.g. Petal OS) shows the picture in its title bar instead */
+  :root[data-overhaul="mobile"][data-mari-window-titles] [data-mari-part="header"] > .mari-mini-avatar {
+    display: none;
+  }
+  :root[data-overhaul="mobile"]:not([data-mari-window-titles]) [data-mari-part="window-title"] > .mari-mini-avatar {
+    display: none;
+  }
+  /* in a title bar it sits centred in the bar, a little smaller than the bar is tall */
+  :root[data-overhaul="mobile"][data-phone-chat-avatars="mini"] [data-mari-part="window-title"] > .mari-mini-avatar {
+    /* whole pixels, so it sits exactly centred in a pixel-art bar */
+    --mini-size: var(--mari-mini-avatar-size, 20px);
+    box-sizing: border-box;
+    align-self: center;
+    margin: 0;
+  }
+
+  /* Roleplay: no picture column; the default look's name becomes an opaque tag on the bubble's top
+     edge with the picture overhanging its outer end (Settings preview: option B). */
+  :root[data-overhaul="mobile"]:is([data-phone-chat-avatars="mini"], [data-phone-chat-avatars="off"])
+    [data-chat-mode="roleplay"]
+    .mari-roleplay-message-row
+    > :is(.mari-message-avatar, .mari-roleplay-avatar-spacer) {
+    display: none;
+  }
+  :root[data-overhaul="mobile"]:is([data-phone-chat-avatars="mini"], [data-phone-chat-avatars="off"])
+    [data-chat-mode="roleplay"]
+    .mari-roleplay-message-row {
+    --mari-roleplay-mobile-avatar-space: 0rem;
+    gap: 0;
+  }
+  :root[data-overhaul="mobile"]:is([data-phone-chat-avatars="mini"], [data-phone-chat-avatars="off"])
+    [data-chat-mode="roleplay"]
+    .mari-roleplay-message-body {
+    width: 100%;
+    max-width: 100%;
+  }
+  :root[data-overhaul="mobile"][data-phone-chat-avatars="mini"]:not([data-custom-theme])
+    [data-chat-mode="roleplay"]
+    [data-mari-part="header"][data-placement="outside"] {
+    --mari-mini-avatar-size: 2rem;
+    position: relative;
+    z-index: 2;
+    width: fit-content;
+    max-width: calc(100% - 1.5rem);
+    gap: 0.4rem;
+    margin: 0 0.5rem -0.7rem 1.4rem;
+    padding: 0.1rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--card);
+  }
+  :root[data-overhaul="mobile"][data-phone-chat-avatars="mini"]:not([data-custom-theme])
+    [data-chat-mode="roleplay"]
+    .mari-message-user
+    [data-mari-part="header"][data-placement="outside"] {
+    margin: 0 1.4rem -0.7rem auto;
+  }
+  :root[data-overhaul="mobile"][data-phone-chat-avatars="mini"]:not([data-custom-theme])
+    [data-chat-mode="roleplay"]
+    [data-mari-part="header"][data-placement="outside"]
+    > .mari-mini-avatar {
+    margin-inline-start: -1.1rem;
+    box-shadow:
+      0 0 0 2px var(--card),
+      0 0 0 3px var(--border);
+  }
+  :root[data-overhaul="mobile"][data-phone-chat-avatars="mini"]:not([data-custom-theme])
+    [data-chat-mode="roleplay"]
+    .mari-message-user
+    [data-mari-part="header"][data-placement="outside"]
+    > .mari-mini-avatar {
+    margin-inline: 0 -1.1rem;
+  }
+  :root[data-overhaul="mobile"][data-phone-chat-avatars="mini"]:not([data-custom-theme])
+    [data-chat-mode="roleplay"]
+    .mari-roleplay-message-body:has(> [data-mari-part="header"][data-placement="outside"])
+    .mari-rp-bubble
+    > .px-4.py-3 {
+    padding-top: 1.05rem;
+  }
+
+  /* Conversation (line layout): no picture column, the picture rides in the name line. */
+  :root[data-overhaul="mobile"]:is([data-phone-chat-avatars="mini"], [data-phone-chat-avatars="off"]):not(
+      [data-mari-phone-convo-avatar="full"]
+    )
+    [data-mari-part="avatar"][data-layout="line"] {
+    display: none;
+  }
+  :root[data-overhaul="mobile"]:is([data-phone-chat-avatars="mini"], [data-phone-chat-avatars="off"]):not(
+      [data-mari-phone-convo-avatar="full"]
+    )
+    [data-component="ConversationMessage.Content"]:has(> [data-mari-part="avatar"][data-layout="line"]) {
+    gap: 0;
+  }
+  :root[data-overhaul="mobile"][data-mari-phone-convo-avatar="full"] [data-chat-mode="conversation"] .mari-mini-avatar {
+    display: none;
+  }
+  /* ...so a reaction sits under the text, not 56 px in under nothing (QC panel 5, p8-04). */
+  :root[data-overhaul="mobile"]:is([data-phone-chat-avatars="mini"], [data-phone-chat-avatars="off"]):not(
+      [data-mari-phone-convo-avatar="full"]
+    )
+    .mari-message-reactions-row[data-layout="line"] {
+    padding-left: 0;
+  }
+}
+/* ─── Theme nitpick audit round 2, batch 3 (phones and tablets): siblings share one shape ─── */
+/* DM1: the Chats panel toolbar is all pills, like the Library toolbars ("+ New" was the only pill). */
+:root[data-overhaul="mobile"]
+  .ov-chats-tools
+  > :first-child
+  :is(input.mari-chrome-field, .mari-chrome-control):not(#ovm-x) {
+  border-radius: 999px;
+}
+:root[data-overhaul="mobile"] .ov-chats-tools > :first-child input.mari-chrome-field:not(#ovm-x) {
+  padding-left: 2.25rem;
+}
+:root[data-overhaul="mobile"] .ov-chats-tools > :first-child .relative > .mari-chrome-field-icon:not(#ovm-x) {
+  left: 0.875rem;
+}
+/* DM5: the editor header's Chat button is the Save button's height and text size. */
+:root[data-overhaul="mobile"] .ov-edhead--m .ov-edhead__bar .ov-chatbtn-wrap > .ov-btn:not(#ovm-x) {
+  height: 2.75rem;
+  font-size: 0.875rem;
+}
+/* DM6: lorebook entries on phones: pill search and Order like the Library toolbars, and the ENTRIES label,
+   fields and cards on the same 1rem gutter as the header's buttons; the count lines up with the title. */
+:root[data-overhaul="mobile"] .ov-lv-tools :is(input, select):not(#ovm-x) {
+  border-radius: 999px !important;
+}
+:root[data-overhaul="mobile"] .ov-lv-tools__search input:not(#ovm-x) {
+  padding-left: 2.25rem !important;
+}
+:root[data-overhaul="mobile"] .ov-lv-tools__search > svg:not(#ovm-x) {
+  left: 0.875rem;
+}
+:root[data-overhaul="mobile"] .ov-lv[data-ovm-lv] .ov-lv__left:not(#ovm-x) {
+  padding-inline: 0.25rem;
+}
+:root[data-overhaul="mobile"] .ov-lv[data-ovm-lv] .ov-lv__left > .ov-vw__label:not(#ovm-x) {
+  margin-inline: 0;
+}
+:root[data-overhaul="mobile"] .ov-lv[data-ovm-lv] .ov-edhead--m:not(.has-crumbs) .ov-edhead__meta:not(#ovm-x) {
+  margin-left: 3.25rem;
+}
+/* DM7: the preset editor's Saved button ends on the content column like the other editors. */
+:root[data-overhaul="mobile"] .ovm-preset .ov-edhead--m:not(#ovm-x) {
+  padding-right: 0;
+}
+/* DM2: the status dock's field, Active pill and the two buttons are one height; the buttons are square. */
+:root[data-overhaul="mobile"] .mari-status-footer :is(.mari-chrome-field, .mari-chrome-control):not(#ovm-x) {
+  height: 2.5rem;
+  min-height: 2.5rem;
+}
+:root[data-overhaul="mobile"] .mari-status-footer .mari-chrome-control.w-7:not(#ovm-x) {
+  width: 2.5rem;
+}
+/* MP5: tablet Settings: the tab list has the search field's side margins, so the active tab is no wider
+   than the search and the content column. */
+.ovm-settings__tab:not(#ovm-x) {
+  margin-inline: 0.72rem;
+}
+/* DM11: Settings drill rows: label and value share one baseline (centring them separately left the smaller
+   value about 1px low, so the rows looked slanted). The padding keeps the pair in the middle of the row;
+   the icon and chevron stay centred. */
+.ovm-drill-row:not([data-ovm-level="root"] *):has(> .ovm-drill-row__value) {
+  align-items: baseline;
+  padding-block: calc((3.25rem - 1.5rem) / 2);
+}
+.ovm-drill-row:not([data-ovm-level="root"] *):has(> .ovm-drill-row__value)
+  > :is(.ovm-drill-row__title, .ovm-drill-row__value) {
+  line-height: 1.5rem;
+}
+.ovm-drill-row:not([data-ovm-level="root"] *):has(> .ovm-drill-row__value)
+  > :not(.ovm-drill-row__title, .ovm-drill-row__value) {
+  align-self: center;
+}
+
+/* ─── Theme nitpick audit round 2, batch 4 (phones and tablets) ─── */
+/* GV3: Connections Defaults rows: lines above each row, none along the card's rounded edge. */
+:root[data-overhaul="mobile"] .ov-conn-defaults__grid > .ov-conn-defaults__cell:not(#ovm-x) {
+  border-top: 1px solid var(--ov-line);
+  border-bottom: 0;
+}
+:root[data-overhaul="mobile"] .ov-conn-defaults__grid > .ov-conn-defaults__cell:first-child:not(#ovm-x) {
+  border-top: 0;
+}
+@media (min-width: 40rem) {
+  :root[data-overhaul="mobile"] .ov-conn-defaults__grid > .ov-conn-defaults__cell:nth-child(2):not(#ovm-x) {
+    border-top: 0;
+  }
+}
+/* DM10: the long-press sheet's first visible row draws no divider of its own above it (the sheet hides the
+   actions its big buttons cover, so the first row shown still counted as "after" a row and doubled the
+   group's rounded top border with a square line). */
+.ovm-sheet__more.ov-rpf-menu
+  .mari-message-actions
+  > :nth-child(
+    1
+      of
+      :not(
+        button:has(
+          > svg.lucide-copy,
+          > svg.lucide-check,
+          > svg.lucide-pencil,
+          > svg.lucide-refresh-cw,
+          > svg.lucide-git-branch
+        )
+      )
+  ) {
+  border-top: 0;
+}
+
+/* ─── Theme nitpick audit round 2, batch 5 (narrow split side) ─── */
+/* SV14: a Library page in a narrow split side: the title gets the whole first line and "+ New" leads the
+   buttons on the next one, so a wide display font (Granite's stencil) isn't cut to "CHARACT…". */
+@container mari-main (max-width: 22rem) {
+  :root[data-ov-split-pane][data-overhaul="mobile"] .ov-gallery__head > h1 {
+    flex-basis: 100%;
+  }
+  :root[data-ov-split-pane][data-overhaul="mobile"] .ov-gallery__head > .ov-btn--primary {
+    order: 3;
+  }
+  /* The list/grid switch moves from the header to the end of the toolbar (LibraryToolbar's copy), beside the
+     sort and the filter, so a narrow side keeps three lines like a phone's. */
+  :root[data-ov-split-pane][data-overhaul="mobile"] .ov-gallery__head > .ovm-lp-view:not(#ovm-x) {
+    display: none;
+  }
+  :root[data-ov-split-pane][data-overhaul="mobile"] .ov-libbar > .ovm-lp-view--tools:not(#ovm-x):not(#ovm-y) {
+    display: inline-flex;
+  }
+  :root[data-ov-split-pane][data-overhaul="mobile"] .ov-libbar > .ovm-lp-view--tools > button:not(#ovm-x) {
+    width: 1.625rem;
+  }
+  :root[data-ov-split-pane][data-overhaul="mobile"] .ov-libbar > .ov-gallery__size:not(#ovm-x):not(#ovm-y) {
+    display: none;
+  }
+}
+.ov-gallery__tools > .ovm-lp-view--tools {
+  display: none;
+}
+/* Phones: the list/grid switch sits at the end of the sort line, as in a narrow split side, instead of alone on a
+   line of its own under the buttons; the toolbar takes one line less before the first card (QC p9-30). */
+:root[data-overhaul="mobile"]
+  .ov-gallery__head:has(+ .ov-gallery__tools > .ovm-lp-view--tools)
+  > .ovm-lp-view:not(#ovm-x) {
+  display: none;
+}
+:root[data-overhaul="mobile"] .ov-gallery__head + .ov-libbar > .ovm-lp-view--tools:not(#ovm-x):not(#ovm-y) {
+  display: inline-flex;
+}
+
+/* Library toolbar (LibraryToolbar, every Library page) on phones and tablets: search, tags, the sort, then the
+   kind filter. In a narrow column (a phone, a narrow split side) the search takes the whole first line when
+   anything follows the sort, and the rest share the next line: the sort and the filters start from zero and
+   share what the tag button and the list/grid switch leave. Each keeps room for a short word, so a page with
+   many filters (Assets, Agents) takes a third line rather than cutting them to "A…". */
+:root[data-overhaul="mobile"] .ov-libbar > .ovm-lp-filter--tools:not(#ovm-x):not(#ovm-y) {
+  flex: 0 1 auto;
+  min-width: 4.25rem;
+  /* As wide as its label: the toolbar sort's 8.25rem cap cut "All sources (16)" to "All sources (1" on a tablet
+     (QC fix round 3). The line wraps before the filter grows past it. */
+  max-width: 100%;
+  height: 2.75rem;
+  font-size: 0.875rem;
+}
+:root[data-overhaul="mobile"] .ov-libbar > .ovm-lp-view--tools:not(#ovm-x):not(#ovm-y) {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+/* Tablets too: a toolbar with a kind filter gives the search its own line, as on a phone, rather than squeezing it
+   to "Searc…" and the filter to "All sources (1" on one line (QC panel 3, p9-05). */
+:root[data-overhaul="mobile"] .ov-libbar:has(> .ovm-lp-filter--tools):not(#ovm-x):not(#ovm-y) {
+  flex-wrap: wrap;
+}
+:root[data-overhaul="mobile"] .ov-libbar:has(> .ovm-lp-filter--tools) > .ov-search:not(#ovm-x):not(#ovm-y) {
+  flex: 1 1 100%;
+}
+@container mari-main (max-width: 34rem) {
+  :root[data-overhaul="mobile"] .ov-libbar:has(> .ovm-lp-filter--tools):not(#ovm-x):not(#ovm-y),
+  :root[data-ov-split-pane][data-overhaul="mobile"] .ov-libbar:not(#ovm-x):not(#ovm-y) {
+    flex-wrap: wrap;
+  }
+  /* Every Library page's search gets its own line, as on Lorebooks: Characters and Personas shared it with the
+     tag, folder and sort buttons and left "Search …" 78px wide (mobile QC m3 M8). */
+  :root[data-overhaul="mobile"] .ov-libbar > .ov-search:not(#ovm-x):not(#ovm-y) {
+    flex: 1 1 100%;
+  }
+  /* Sort's labels are short ("A to Z", "Recent"); the kind filters' are longer ("All sources"), so the filters
+     take the larger share: the other way round cut "All sources" to "All sourc" beside a roomy "A to Z"
+     (mobile QC m3 L7). */
+  :root[data-overhaul="mobile"]
+    .ov-libbar:has(> .ovm-lp-filter--tools)
+    > .ov-select:not(.ovm-lp-filter--tools):not(#ovm-x):not(#ovm-y),
+  :root[data-ov-split-pane][data-overhaul="mobile"]
+    .ov-libbar
+    > .ov-select:not(.ovm-lp-filter--tools):not(#ovm-x):not(#ovm-y) {
+    flex: 1 1 auto;
+    min-width: 5.75rem;
+  }
+  /* Each by its own label width: a fixed 2:3 share cut "Recent" to "Recer" beside a roomy "All" (final QC L2). */
+  :root[data-overhaul="mobile"] .ov-libbar > .ovm-lp-filter--tools:not(#ovm-x):not(#ovm-y) {
+    flex: 1 1 auto;
+    min-width: 5rem;
+  }
+}
+
+/* Agents on a phone: its sort ("By section") and two filters share one line by their own label widths, so none is
+   cut to "By secti" under the chevron while another has room to spare (QC panel 3, p9-16). */
+@container mari-main (max-width: 34rem) {
+  :root[data-overhaul="mobile"] .ov-org .ov-libbar > .ov-select:not(#ovm-x):not(#ovm-y):not(#ovm-z) {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+/* Connections on a phone: the Main model button names the model only. With the account beside it both were cut
+   ("My AI (OpenAI-… Custom · 127…"); the account is the group the model sits in just below (QC panel 3, p9-16). */
+@container mari-main (max-width: 34rem) {
+  :root[data-overhaul="mobile"] .ov-conn-main__pick > span.ov-conn__dim {
+    display: none;
+  }
+}
+
+/* Home on a phone: the version label ends on the same 16px gutter the greeting starts on; it sat 8px from the edge
+   (QC panel 3, p9-22). */
+:root[data-overhaul="mobile"] .mari-home-hero > div:nth-child(2) > div:first-child {
+  margin-right: 0.5rem;
+}
+:root[data-overhaul="mobile"][dir="rtl"] .mari-home-hero > div:nth-child(2) > div:first-child {
+  margin-right: 0;
+  margin-left: 0.5rem;
+}
+
+/* Typing on a phone held sideways folds the top bar away: that rule lives in index.html's protected layer. */
+/* The "Online" pill floats over the first visible message; with the keyboard up on a phone there is no room
+   to spare for it (AC17). */
+@media (max-width: 767px), (max-height: 500px) {
+  html[data-mari-software-keyboard-open] [data-chat-help="identity"] {
+    display: none;
+  }
+}
+
+/* Phones and tablets: under an open page (Settings, a Library editor) the chat or Home stays mounted but unseen,
+   so a theme's translucent page colour shows its own backdrop, never Home's headline (Nov 14 finding).
+   Opacity, not visibility: iOS Safari threw away what it had drawn of a hidden Home and redrew it over several
+   frames on the way back, and after a swipe the chat names in Recent chats were never drawn at all. */
+:root[data-overhaul="mobile"] [data-under-page="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Chat Gallery cards on phone Chat settings pages: the page's touch sizing (2.25rem+ buttons) made the label
+   pill cover the picture; it stays a small chip. The picture's one actions button keeps its own size. */
+.ov-cs.ov-cs
+  .ovm-cs-page__body.ovm-cs-page__body:not(#ovm-x)
+  .mari-gallery-card
+  > button.absolute:not([data-gallery-image-menu]) {
+  min-width: 1.75rem !important;
+  min-height: 1.5rem !important;
+  max-height: 1.5rem !important;
+  height: 1.5rem !important;
+  padding: 0 0.375rem !important;
+  font-size: 0.6875rem !important;
+}
+
+/* Phones and tablets: while a page covers the screen, a theme's ambient layer holds still. Its
+   animation (often a moving background) repainted every frame under the page (battery, Nov 14 QC). */
+:root[data-mari-page-covers] [data-mari-part="ambient"],
+:root[data-mari-page-covers] [data-mari-part="ambient"]::before,
+:root[data-mari-page-covers] [data-mari-part="ambient"]::after {
+  animation-play-state: paused !important;
+}
+
+/* Split view's second side keeps its own bar at the top bar height in the touch layout. A theme's rule for the
+   phone top bar also reaches this bar (it takes the TopBar name), and a taller bar covered the top of the page
+   under it, such as a character page's Chat and Saved buttons (Velvet Casket, Nov 14). */
+:root[data-overhaul="mobile"] [data-component="TopBar"][data-split-bar]:not(#ovm-x):not(#ovm-y) {
+  height: var(--ov-topbar-height) !important;
+  min-height: 0 !important;
+  max-height: var(--ov-topbar-height) !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Characters / Personas (2026-11-17): the List / Gallery switch is the same size as on Lorebooks. Its two
+   buttons sit inside a thumb-sized frame, so the page-wide 2.5rem minimum doesn't apply to them (it
+   pushed the switch onto a line of its own). */
+:root[data-overhaul="mobile"] .ov-gallery .ovm-lp-view > button:not(#ovm-x):not(#ovm-y) {
+  min-width: 0;
+  min-height: 0;
+}
+/* Phones: the List / Gallery switch stays compact so it shares the header line with the buttons. */
+@media (max-width: 34rem) {
+  :root[data-overhaul="mobile"] .ov-gallery__head > .ovm-lp-view > button:not(#ovm-x):not(#ovm-y) {
+    width: 1.875rem;
+  }
+}
+
+/* "Already in your library" on phones: the card name above its choice. */
+:root[data-overhaul="mobile"] .ov-cupd__row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.375rem;
+}
+:root[data-overhaul="mobile"] .ov-cupd__card {
+  padding-top: 0;
+}
+:root[data-overhaul="mobile"] .ov-cupd__select,
+:root[data-overhaul="mobile"] .ov-cupd__other {
+  height: 2.5rem;
+  font-size: 1rem;
+}
+:root[data-overhaul="mobile"] .ov-cupd__notes {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+}
+
+/* Library > Extensions on phones and tablets: the list and the open extension are separate pages, like
+   Regex scripts there (the list fills the screen; an extension opens full screen with its ‹ back). The
+   landing tools are icons on their own line under the title, with Ask Professor Mari at its end. */
+:root[data-overhaul="mobile"] .ov-vw--drill:not(#ovm-x) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+:root[data-overhaul="mobile"] .ov-vw--drill:not(.has-item):not(.is-empty) > .ov-vw__main:not(#ovm-x) {
+  display: none;
+}
+:root[data-overhaul="mobile"] .ov-vw--drill:not(.has-item) > .ov-vw__left:not(#ovm-x) {
+  border-bottom: 0;
+}
+:root[data-overhaul="mobile"] .ov-vw--drill.has-item > .ov-vw__left:not(#ovm-x),
+:root[data-overhaul="mobile"] .ov-vw--drill.has-item .ov-vw__top:not(#ovm-x) {
+  display: none;
+}
+
+:root[data-overhaul="mobile"] .ov-vw--drill .ov-vw__top:not(#ovm-x) {
+  flex-wrap: wrap;
+  column-gap: 0.5rem;
+}
+
+/* Memories window on phones and tablets: finger-sized actions and forget button, readable text. */
+:root[data-overhaul="mobile"] .ov-mem :is(.ov-mem__actions, .ov-mem__warn) .mari-chrome-control {
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+}
+:root[data-overhaul="mobile"] .ov-mem__forget {
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.5rem -0.5rem -0.5rem auto;
+}
+:root[data-overhaul="mobile"] .ov-mem {
+  font-size: 0.9375rem;
+}
+
+/* The game pane's five tabs fit a phone's width as names alone. */
+[data-overhaul="mobile"] .ov-gpane__tabs svg {
+  display: none;
+}
+
+/* The top bar's title is the one name on screen, so on a branch the chat's name stays and "· branch 2" gives way
+   (mobile QC m3 L1: "Zi… · branch 2"). Tabs in a strip keep the suffix in view instead (overhaul.css). */
+.ovm-title__text .ov-tab__label--split {
+  min-width: 0;
+  max-width: 100%;
+}
+.ovm-title__text .ov-tab__label-head:not(#ovm-x) {
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.ovm-title__text .ov-tab__label-tail:not(#ovm-x) {
+  flex: 0 100 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Chat settings Find a setting on phones and tablets: a 44px field (16px text, so iOS doesn't zoom) and roomy rows. */
+:root[data-overhaul="mobile"] .ov-cs-find {
+  padding: 0.625rem 0.875rem;
+}
+:root[data-overhaul="mobile"] .ov-cs-find input {
+  font-size: 1rem;
+}
+:root[data-overhaul="mobile"] .ov-cs-find__field {
+  min-height: 2.75rem;
+}
+:root[data-overhaul="mobile"] .ov-cs-find__row {
+  grid-template-columns: 1.375rem minmax(0, 1fr) auto;
+  min-height: 3.25rem;
+  padding: 0.625rem;
+}
+:root[data-overhaul="mobile"] .ov-cs-find__label {
+  font-size: 0.9375rem;
+}
+:root[data-overhaul="mobile"] .ov-cs-find__path {
+  font-size: 0.78125rem;
+}
+:root[data-overhaul="mobile"] .ov-cs-find__value {
+  font-size: 0.8125rem;
+}
+:root[data-overhaul="mobile"] .ov-cs-find__group {
+  padding: 0.875rem 0.625rem 0.375rem;
+  font-size: 0.71875rem;
+}
+:root[data-overhaul="mobile"] .ov-cs-found-note {
+  font-size: 0.875rem;
+}
+/* The section header's own pin stays off on phones; the page header has the 44px one. */
+:root[data-overhaul="mobile"] .mari-drawer__actions .ov-cs-pin {
+  display: none;
+}
+:root[data-overhaul="mobile"] .ov-cs-edit__pin {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+/* A section's page: its pin sits in the sheet's header between the help and close (QC panel 9, p9-35: it had a 40px
+   row of its own above the first setting). A long page name takes two lines beside it. A 44px target. */
+.ovm-cs-head__actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+.ovm-cs-head__actions:empty {
+  display: none;
+}
+.ovm-cs-head__actions > .ov-cs-pin {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.ovm-cs-head__actions > .ov-cs-pin svg {
+  opacity: 1;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.ovm-cs-head__actions > .ov-cs-pin[data-pinned] {
+  color: var(--ov-text);
+}
+
+/* Picker sheets on phones (a Select opened as a bottom sheet): the options sit in from the screen edge like the
+   drill rows behind them, not 13px from it (QC panel 9, p9-36). */
+@media (max-width: 639px) {
+  .mari-modal-panel [data-picker-list] {
+    padding: 0.25rem 0.75rem calc(0.5rem + var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
+  }
+}
+
+/* Home's Professor Mari card on phones: Mari stands a size smaller (as in a narrow split side) so the 12px tip has
+   room, and the tip is not cut off mid-sentence ("Tap the title at the top and…", QC p7-07 / p9-33). */
+:root[data-overhaul="mobile"] [data-home-professor-art],
+:root[data-overhaul="mobile"] [data-home-professor-art] > img {
+  width: 96px !important;
+  height: 144px !important;
+}
+:root[data-overhaul="mobile"] .mari-home-professor-widget [data-home-professor-description] {
+  -webkit-line-clamp: 8;
+  line-clamp: 8;
+}
+
+/* An editor's ⋯ menu opens inside the page, under Professor Mari's sheet docked below the editor (it sits on the
+   omnibar layer above every app overlay), so its lower rows were hidden behind her (QC panel 3, p3-07). While such
+   a menu is open the sheet steps out of sight; it is back, as it was, when the menu closes. */
+:root[data-overhaul="mobile"]:has(:is(.ov-edhead .ov-menu-wrap > .ov-menu, .ov-rail__more))
+  [data-component="GlobalOmnibar"][data-mari-companion="sheet"] {
+  visibility: hidden;
+}
+
+/* Message actions sheet: its Close button shows once the keyboard reaches it (QC panel 3 p7-07). */
+.ovm-sheet__close:focus-visible {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.625rem;
+  border-radius: 0.75rem;
+  text-align: center;
+}
+
+/* ─── Phone character editor: the first field on the first screen (QC panel 4 #23a) ───
+   It sat at about 700 of 812px under the header, a 110px picture with Crop / Replace, two Mari buttons and the
+   section's helper line. Now: Chat, Mari and Save share the name's line, the picture is a 72px square with Crop and
+   Replace under it, beside the comment, the creator and version line and the tags, and a section's helper line
+   hides behind the ? beside its heading. Section titles stay (QC panel 5, p3-02). */
+/* A phone held upright: Chat, Professor Mari and Save are icons on the name's line (their words stay their names
+   for VoiceOver), and Mari's labelled helpers move to that sparkle. */
+@media (max-width: 599px) {
+  :root[data-overhaul="mobile"]
+    .ov-edhead--one
+    :is([data-ov-chat-trigger], .ov-savebtn):not(#ovm-x):not(#ovm-y):not(#ovm-z) {
+    width: 2.75rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+    /* Icons only; the words stay the buttons' names for VoiceOver. */
+    font-size: 0;
+  }
+  :root[data-overhaul="mobile"] .ov-edhead--one :is([data-ov-chat-trigger], .ov-savebtn) > svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  /* Save keeps its word, "Saved" or "Save", so you can see at a glance whether your edits are kept (QC panel 7,
+     p3-19, p7-08); Chat and Professor Mari stay icons. The tokens pill sits at the line's start, and when larger text
+     leaves no room for it the buttons wrap under it instead of covering it. */
+  :root[data-overhaul="mobile"]
+    .ov-edhead--one
+    .ov-savesplit
+    > .ov-savebtn:first-child:not(#ovm-x):not(#ovm-y):not(#ovm-z),
+  :root[data-overhaul="mobile"] .ov-edhead--one .ov-edhead__bar > .ov-savebtn:not(#ovm-x):not(#ovm-y):not(#ovm-z) {
+    width: auto;
+    gap: 0.3125rem;
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+  }
+  :root[data-overhaul="mobile"] .ov-edhead--one > .ov-edhead__bar:not(#ovm-x):not(#ovm-y) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 0.25rem;
+  }
+  :root[data-overhaul="mobile"] .ov-edhead--one .ov-edhead__bar > .ov-edhead__meta:not(#ovm-x):not(#ovm-y) {
+    flex: 1 0 auto;
+    margin: 0;
+  }
+  :root[data-overhaul="mobile"] .ov-edhead--one .ov-mari-assist:not(#ovm-x) {
+    display: inline-flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  /* Professor Mari is the header's sparkle on a phone. */
+  :root[data-overhaul="mobile"] .ov-edpage[data-phone-compact] .ov-ed > .ov-rail .ov-mari-assist:not(#ovm-x) {
+    display: none;
+  }
+}
+/* A wider phone or a small tablet upright has room for the words: Chat and Save keep their labels, and Professor Mari's
+   labelled helpers stay under the name, as on the persona editor (QC panel 5, p3-03). */
+@media (min-width: 600px) and (max-width: 767px) {
+  :root[data-overhaul="mobile"] .ov-edhead--one .ov-mari-assist:not(#ovm-x) {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  :root[data-overhaul="mobile"] .ov-edhead--one .ov-edhead__bar--inline:not(#ovm-x) {
+    gap: 0.25rem;
+  }
+  :root[data-overhaul="mobile"] .ov-edpage[data-phone-compact] .ov-ed > .ov-rail:not(#ov-x):not(#ov-y) {
+    /* Room for two 44px picture buttons side by side under the picture (QC panel 6, p3-09). */
+    grid-template-columns: 5.75rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    padding-top: 0.75rem;
+  }
+  :root[data-overhaul="mobile"]
+    .ov-edpage[data-phone-compact]
+    .ov-ed
+    > .ov-rail
+    > .ov-rail__portrait:not(#ov-x):not(#ov-y) {
+    width: 5.75rem;
+    height: auto;
+    grid-row: 1 / span 2;
+    border: 0;
+    background: none;
+  }
+  /* Crop and Replace stay under the small picture, as on the persona editor (QC panel 5, p3-03). */
+  :root[data-overhaul="mobile"]
+    .ov-edpage[data-phone-compact]
+    .ov-ed
+    > .ov-rail
+    > .ov-rail__portrait:not(#ov-x):not(#ov-y):not(#ov-z) {
+    grid-row: 1 / span 4;
+  }
+  :root[data-overhaul="mobile"]
+    .ov-edpage[data-phone-compact]
+    .ov-ed
+    > .ov-rail
+    .ov-rail__portrait-actions
+    > .ov-chip-btn:not(#ov-x):not(#ov-y) {
+    height: 2.75rem;
+    justify-content: center;
+    gap: 0;
+    padding: 0 0.25rem;
+    font-size: 0.75rem;
+  }
+  :root[data-overhaul="mobile"]
+    .ov-edpage[data-phone-compact]
+    .ov-ed
+    > .ov-rail
+    .ov-rail__portrait-actions
+    > .ov-chip-btn
+    > svg {
+    display: none;
+  }
+  /* A tap on the small picture opens its Crop, Generate and Replace in a list under it (feature panel, m-07). */
+  :root[data-overhaul="mobile"]
+    .ov-edpage[data-phone-compact]
+    .ov-ed
+    > .ov-rail
+    > .ov-rail__portrait[data-actions-open]:not(#ov-x):not(#ov-y) {
+    overflow: visible;
+  }
+  :root[data-overhaul="mobile"]
+    .ov-edpage[data-phone-compact]
+    .ov-ed
+    > .ov-rail
+    .ov-rail__portrait[data-actions-open]
+    .ov-rail__portrait-actions:not(#ov-x):not(#ov-y) {
+    position: absolute;
+    top: calc(100% + 0.375rem);
+    right: auto;
+    bottom: auto;
+    left: 0;
+    z-index: 30;
+    display: flex;
+    width: max-content;
+    min-width: 9rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    padding: 0.375rem;
+    border: 1px solid var(--ov-line);
+    border-radius: 0.75rem;
+    background: var(--popover);
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.28);
+  }
+  [dir="rtl"]
+    .ov-edpage[data-phone-compact]
+    .ov-ed
+    > .ov-rail
+    .ov-rail__portrait[data-actions-open]
+    .ov-rail__portrait-actions:not(#ov-x):not(#ov-y):not(#ov-z) {
+    right: 0;
+    left: auto;
+  }
+  :root[data-overhaul="mobile"]
+    .ov-edpage[data-phone-compact]
+    .ov-ed
+    > .ov-rail
+    .ov-rail__portrait[data-actions-open]
+    .ov-rail__portrait-actions
+    > .ov-chip-btn:not(#ov-x) {
+    height: 2.75rem;
+    justify-content: flex-start;
+  }
+  :root[data-overhaul="mobile"] .ov-edpage[data-phone-compact] .ov-ed > .ov-rail .ov-rail__portrait-empty > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :root[data-overhaul="mobile"] .ov-ed [data-card-section-subtitle][data-has-help] {
+    display: none;
+  }
+  /* The creator and version line stays, as on the persona editor (QC panel 5, p3-03); an empty comment's hint
+     keeps to one line. */
+  :root[data-overhaul="mobile"]
+    .ov-edpage[data-phone-compact]
+    .ov-ed
+    > .ov-rail
+    > .ov-rail__subtitle:placeholder-shown {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Phones: the editor's tags wrap onto two rows with "+N more", as on an upright tablet. One sideways-scrolling line ran
+   off the right edge with nothing to show more were there (QC panel 6, p3-09, p10-15). A long tag ends in "…". */
+@media (max-width: 599px) {
+  :root[data-overhaul="mobile"] .ov-edpage[data-phone-compact] .ov-ed > .ov-rail .ov-rail__tags > .ov-tag[data-ov-tag] {
+    max-width: 14rem;
+  }
+}
+
+/* Phones and tablets: Save and its ⌄ stay one pill (the phone Save rule above rounds every Save button), and the ⌄
+   menu drops down from it like the editor's ⋯ instead of a bottom sheet (QC panel 6, p3-06/p6-13). */
+:root[data-overhaul="mobile"] .ov-savesplit > .ov-savebtn:first-child:not(#ovm-x):not(#ovm-y):not(#ovm-z) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+:root[data-overhaul="mobile"] .ov-savesplit > .ov-savesplit__more:not(#ovm-x):not(#ovm-y):not(#ovm-z) {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0;
+  justify-content: center;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+:root[data-overhaul="mobile"][dir="rtl"] .ov-savesplit > .ov-savebtn:first-child:not(#ovm-x):not(#ovm-y):not(#ovm-z) {
+  border-radius: 0 999px 999px 0;
+}
+:root[data-overhaul="mobile"][dir="rtl"] .ov-savesplit > .ov-savesplit__more:not(#ovm-x):not(#ovm-y):not(#ovm-z) {
+  border-radius: 999px 0 0 999px;
+}
+:root[data-overhaul="mobile"] .ov-savesplit > .ov-menu:not(#ovm-x) {
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  right: 0;
+  bottom: auto;
+  left: auto;
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  border-radius: 0.875rem;
+  box-shadow: 0 12px 30px -16px rgb(0 0 0 / 0.7);
+}
+:root[data-overhaul="mobile"] .ov-savesplit > .ov-menu:not(#ovm-x)::before {
+  content: none;
+}
+/* While the header's ⋯ or Save ⌄ menu is open, the header sits above the sticky rail below it (both had z-index 6,
+   so the rail, later in the page, covered the menu's lower rows on phones). */
+:root[data-overhaul="mobile"] .ov-edhead--m:has(:is(.ov-menu-wrap, .ov-savesplit) > .ov-menu) {
+  position: relative;
+  z-index: 7;
+}
+
+/* A short window (under 600 px: 200% zoom on a laptop, Larger text on a tablet held sideways, a phone on its side): the
+   editor header and the section chips took half the screen (QC panel 7, p7-07). Where it is wide enough the header is
+   one line (‹, the name and ⋯, then tokens, Chat and Save), and the section chips scroll away with the fields. */
+@media (max-height: 37.5rem) and (min-width: 37.5rem) {
+  :root[data-overhaul="mobile"] .ov-edhead--m:has(> .ov-edhead__top + .ov-edhead__bar):not(#ovm-x) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+  }
+  :root[data-overhaul="mobile"] .ov-edhead--m > .ov-edhead__top + .ov-edhead__bar:not(#ovm-x):not(#ovm-y) {
+    flex-wrap: nowrap;
+  }
+  :root[data-overhaul="mobile"] .ov-edhead--m > .ov-edhead__bar > .ov-edhead__meta:not(#ovm-x):not(#ovm-y) {
+    flex: none;
+    margin: 0;
+  }
+  :root[data-overhaul] .ov-ed > .ov-rail[data-sticky-jump-bar]:not(#ov-x):not(#ov-y):not(#ov-z) {
+    position: static;
+  }
+}
+
+/* QC panel 8, V-89: Settings › Data › Recently deleted on a phone. The page title and the description above already
+   say what it is, so the row's own label goes and Open Recently deleted sits full width under the text. */
+@media (max-width: 639.98px) {
+  [data-deleted-chats-setting]:not(#ovm-x) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  [data-deleted-chats-setting-text]:not(#ovm-x) {
+    display: none;
+  }
+  [data-deleted-chats-setting] > button:not(#ovm-x) {
+    width: 100%;
+    min-height: 2.75rem;
+    justify-content: center;
+  }
+}
+
+/* QC panel 8, V-91: the "?" in a phone Settings page's title bar (Appearance: which look picker does what). */
+.ovm-drill-page__help:not(#ovm-x) {
+  justify-self: center;
+}
+.ovm-drill-page__help-button:not(#ovm-x) {
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  color: var(--ov-muted);
+}
+
+/* QC panel 8, V-102: phone Settings list rows are one height. A value on the row's line kept the title's own
+   0.375rem padding on top of DM11's baseline padding, so "Theme  Stage · Light" stood 12 px taller than
+   "Accessibility". */
+.ovm-drill-row:not([data-ovm-level="root"] *):has(> .ovm-drill-row__value) > .ovm-drill-row__title:not(#ovm-x) {
+  padding-block: 0;
+}
+/* The baseline padding left a value row about 1 px over the plain rows' 3.25rem: a hair more room makes them equal. */
+.ovm-settings:not([data-ovm-level="root"]) .ovm-settings__rows > .ovm-drill-row:not(#ovm-x) {
+  min-height: 3.3125rem;
+}
+
+/* QC panel 8, V-102: the phone Home pill row fades at the edge that has more to scroll to, so a cut-off "Widgets"
+   reads as "scroll for more" (hooks/use-scroll-edge-fade sets the attributes). */
+@media (max-width: 767px) {
+  :root[data-overhaul="mobile"] .ov-home-hero-actions[data-more-after] {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+  :root[data-overhaul="mobile"] .ov-home-hero-actions[data-more-before] {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
+  }
+  :root[data-overhaul="mobile"] .ov-home-hero-actions[data-more-before][data-more-after] {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+  }
+  :root[dir="rtl"][data-overhaul="mobile"] .ov-home-hero-actions[data-more-after] {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
+  }
+  :root[dir="rtl"][data-overhaul="mobile"] .ov-home-hero-actions[data-more-before] {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
 }

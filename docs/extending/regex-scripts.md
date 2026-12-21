@@ -20,12 +20,12 @@ She smiles Hello there.
 
 ## Create a regex script
 
-Your global scripts live in the **Presets** panel, in the **Regexes** section. Open it with the **Presets** button in the top bar.
+Your global scripts live on the **Regex scripts** page: open **Library → Regex scripts**. The page lists your scripts on the left, **in run order**, and edits the selected one on the right. (In the classic layout, they are in the **Presets** panel's **Regexes** section.)
 
 ### Creating a regex script
 
-1. Open **Presets** and find **Regexes**.
-2. Click **Create regex**. The full editor opens.
+1. Open **Library → Regex scripts**.
+2. Click **New script**. The editor opens on the new script.
 3. Type a name at the top. A new script is named "New Regex Script".
 4. In **Find Pattern (Regex)**, type `\*([^*]+)\*` (see [Editor fields](#editor-fields)).
 5. In **Replace With**, type `$1`.
@@ -38,9 +38,33 @@ If it did not work: a red error under **Find Pattern (Regex)** blocks saving. Th
 
 ### Manage your scripts
 
-Each row in the **Regexes** list shows the script name, an **AI** or **User** tag, the pattern as `/pattern/flags`, an on/off toggle (takes effect right away), **Edit regex** (pencil) and **Delete regex** (trash). With no scripts, the list reads "No regexes yet". Drag a row by its handle to change the run order.
+On the **Regex scripts** page, each script in the list shows its run number, its name, its pattern and an on/off switch. **Import** at the top loads scripts from a file, and **Export** in the editor's **⋯** menu saves the selected script.
 
-The section header has three icon buttons: **Create regex**, **Import regexes from JSON** and **Export regexes to JSON** (saves all your global scripts to one file). Scripts tied to a single character are kept separately; see [Limit a script to one character](#limit-a-script-to-one-character).
+- Drag a script up or down the list to change its run order.
+- **⋯** on a script (or right-click it) has **Duplicate**, **Export**, **Export for SillyTavern**, **Select** and **Delete**. On a touch screen, press and hold the script. **Export for SillyTavern** saves the script in the format SillyTavern's Regex extension imports. The script editor's **⋯** menu has it too. A script's character and preset limits stay in Marinara.
+- **Select** above the list puts a check box on each script. Pick several, then use the bar under the list to turn them **On or off**, **Export** them to one file, or **Delete** them.
+
+In the classic layout, each row in the **Regexes** list shows the script name, an **AI** or **User** tag, the pattern as `/pattern/flags`, an on/off toggle (takes effect right away), **Edit regex** (pencil) and **Delete regex** (trash). With no scripts, the list reads "No regexes yet". Drag a row by its handle to change the run order.
+
+To find a script, type in **Search regexes**. It matches script names and patterns, and opens any folder that holds a match. You cannot drag scripts to reorder them while a search is active.
+
+### Organize scripts in folders
+
+1. Click **New Folder** and name the folder.
+2. Click the folder icon on a script row to open **Move to folder**.
+3. Pick the folder. To move a script out, pick **No folder (top level)**.
+
+Click a folder name to expand or collapse it. Turn the folder switch off to pause its scripts across chats. The header shows **Paused**. Each script keeps its saved switch position. A script that is enabled but sits in a paused folder shows a gray switch and a **Paused by folder** label. A folder inside a paused folder is paused too. Deleting the folder moves its scripts to the folder above it, or to the top level, where they follow their own switches. Folders can hold folders: see [Folders inside folders](../characters/library-organization.md#folders-inside-folders).
+
+Folders group scripts without changing when they run. Click **Execution order** to see the full list in the order it runs. Drag a script by its handle to change that order. When you have no folders, the list is already in execution order.
+
+### Change several scripts at once
+
+1. Click **Select regex scripts**.
+2. Check the scripts you want to change.
+3. Click **Enable selected**, **Disable selected** or **Move to folder**. You can also export or delete the selection.
+
+**Enable selected** changes the individual switches. Resume a paused folder before its enabled scripts can run again.
 
 ## Editor fields
 
@@ -50,14 +74,14 @@ The search pattern. Write only the pattern, without a slash at the start or end.
 
 ### Replace With
 
-The text that replaces each match. Leave it empty to delete the match. Reuse captured text with `$1`, `$2` and so on. These case changes work before a capture:
+The text that replaces each match. Leave it empty to delete the match. Reuse captured text with `$1`, `$2` and so on. `$0`, `$&` and `{{match}}` put back the whole match, as in SillyTavern. These case changes work before a capture:
 
-| Write | Result |
-| --- | --- |
-| `\u$1` | Capitalizes the first letter of the capture |
-| `\U$1\E` | Makes the whole capture uppercase |
-| `\l$1` | Lowercases the first letter of the capture |
-| `\L$1\E` | Makes the whole capture lowercase |
+| Write    | Result                                      |
+| -------- | ------------------------------------------- |
+| `\u$1`   | Capitalizes the first letter of the capture |
+| `\U$1\E` | Makes the whole capture uppercase           |
+| `\l$1`   | Lowercases the first letter of the capture  |
+| `\L$1\E` | Makes the whole capture lowercase           |
 
 Literal backslash text, such as a Windows path like `C:\Users`, is kept as written.
 
@@ -65,21 +89,28 @@ Literal backslash text, such as a Windows path like `C:\Users`, is kept as writt
 
 Toggle buttons that change how the pattern matches. A new script starts with `g` and `i` on.
 
-| Flag | Meaning |
-| --- | --- |
-| `g` | Global: replace every match, not only the first |
-| `i` | Case-insensitive |
-| `m` | Multiline: `^` and `$` match at line breaks |
-| `s` | dotAll: `.` also matches newline characters |
+| Flag          | Meaning                                              |
+| ------------- | ---------------------------------------------------- |
+| `g`           | Global: replace every match, not only the first      |
+| `i`           | Case-insensitive                                     |
+| `m`           | Multiline: `^` and `$` match at line breaks          |
+| `s`           | dotAll: `.` also matches newline characters          |
 | `u`, `y`, `d` | Unicode, sticky and match indices, for special cases |
 
 ### Trim Strings
 
-An optional list of plain strings removed after the replacement runs. Click **Add trim string** to add a row and the **X** button to remove one. Use it for a fixed piece of text that is easier to type than to match with a pattern.
+An optional list of plain strings to remove. Click **Add trim string** to add a row and the **X** button to remove one. Use it for a fixed piece of text that is easier to type than to match with a pattern.
+
+Once a script has a trim string, **Trim from** decides where they are removed:
+
+- **Whole result**: from the whole message after the replacement, even where the pattern doesn't match. New scripts start here.
+- **Matched text (like SillyTavern)**: only from the matched text that `$0`, `{{match}}` or `$1` put back. Text you typed in **Replace With** and the rest of the message stay as they are, and nothing changes where the pattern doesn't match.
+
+Scripts imported from SillyTavern use **Matched text**. Scripts imported before this option existed used **Whole result**; if one of them now removes too much, import it again or switch it to **Matched text**.
 
 ### Live Test
 
-Paste sample text, and the result appears under **Result:**. Live Test checks only the find, replace and trim logic. Placement, on/off state, character scope and depth are evaluated in a real chat. You can use macros such as `{{user}}` and `{{char}}` in the pattern, replacement and trim strings. In Live Test they use sample values. See [Macros](../prompts/macros.md).
+Paste sample text, and the result appears under **Result:**. **Live Test** checks only the find, replace and trim logic. To check placement, folder pause, script switches, character scope or depth, try the script in a chat. You can use macros such as `{{user}}` and `{{char}}` in the pattern, replacement and trim strings. In **Live Test** they use sample values. See [Macros](../prompts/macros.md).
 
 ## Choose where a script runs
 
@@ -87,8 +118,8 @@ Paste sample text, and the result appears under **Result:**. Live Test checks on
 
 **Apply To** decides which side of the chat a script watches. Keep at least one selected. You can pick both.
 
-- **AI Output**: runs on AI replies before they are displayed.
-- **User Input**: runs on your messages before they are sent.
+- **AI Output**: runs on AI replies.
+- **User Input**: runs on your own messages.
 
 ### Apply Mode
 
@@ -98,13 +129,17 @@ Paste sample text, and the result appears under **Result:**. Live Test checks on
 - **Only Prompt**: changes what the model receives, also shown in the prompt preview. The display and the saved message stay the same. Use it to strip something the model keeps copying.
 - **Both**: changes the display and the prompt text.
 
-For your own messages, a **User Input** script set to **Only Display** or **Both** rewrites the message just before it is sent. The saved and sent message changes, not only how it looks. There is no display-only mode for outgoing messages.
+**Change the saved message** (the **Saved message** switch) makes the script rewrite the message itself and save the new text: an AI reply as it arrives, your own message as you send it, and any message when you edit it. The chat and the model both see the saved text, so the apply mode no longer matters. Use it for a fix you want to keep, such as a typo the model always makes.
+
+**User Input** scripts work the same way as on AI replies, as in SillyTavern. An **Only Display** script changes how your message looks in chat, and the message is saved as you typed it. **Both** also changes what the model receives. Only **Change the saved message** rewrites the text that is saved.
+
+Messages you sent before this worked this way already have their **Only Display** and **Both** scripts written into the saved text. Those older messages show as they were saved, so a script is not applied twice. Messages imported from SillyTavern are saved as typed, so the scripts apply to them.
 
 ### Execution Order and Depth Range
 
 Both are in **Advanced Options**.
 
-- **Execution Order** is a number. Lower numbers run first, which matters when several scripts can match the same text. A new script starts at 0, and the app assigns the next free number when you save. You can also drag rows in the **Regexes** list.
+- **Execution Order** is a number. Lower numbers run first, which matters when several scripts can match the same text. A new script starts at 0, and the app assigns the next free number when you save. To change the order from the panel, see [Organize scripts in folders](#organize-scripts-in-folders).
 - **Depth Range** limits how far back a script runs, with **Min** and **Max**. The newest message is depth 0, the one before it is depth 1, and so on. Leave both empty to run at any depth. Saving is blocked if **Min** is larger than **Max**.
 
 ### Group chats
@@ -125,21 +160,23 @@ A script can belong to specific characters instead of running everywhere. There 
 
 Opening the full editor from this card leaves the Character Editor. If the character has unsaved changes, the app warns you first.
 
-### The per-chat Scoped Regex Scripts setting
+Deleting a character also deletes the scripts scoped only to it. A script scoped to several characters stays, scoped to the others.
 
-Character-scoped scripts do not run in every chat on their own. A per-chat setting controls them. Open **Chat Settings**. The **Scoped Regex Scripts** section appears only when at least one character in that chat has scoped scripts.
+### The per-chat Scoped regex scripts setting
 
-| Mode | What happens |
-| --- | --- |
-| **Disabled** (default) | Scoped scripts are off. Only global scripts run. |
-| **Exclusive** | Each scoped script changes only messages from its own character. |
-| **Chat** | Every scoped script changes every message in the chat. |
+Character-scoped scripts do not run in every chat on their own. A per-chat setting controls them. Open **Chat settings**. The **Scoped regex scripts** section appears only when at least one character in that chat has scoped scripts.
 
-**Use preset default** follows the prompt preset's **Scoped regex default**. Choosing a mode overrides it for this chat. To start new chats with a mode, use one of these:
+| Mode                   | What happens                                                     |
+| ---------------------- | ---------------------------------------------------------------- |
+| **Disabled** (default) | Scoped scripts are off. Only global scripts run.                 |
+| **Exclusive**          | Each scoped script changes only messages from its own character. |
+| **Chat**               | Every scoped script changes every message in the chat.           |
+
+**Use preset default** follows the prompt preset's **Scoped regex default**. Choosing a mode overrides it for this chat. A chat with a character imported from SillyTavern with its scripts kept to it (see below) starts at **Exclusive** when the preset default is **Disabled**. To start new chats with a mode, use one of these:
 
 - Set it as the preset default.
-- Save it in your [default settings profile](../chats/settings-profiles.md#choosing-the-default-profile).
-- Choose it, then click the favorite layout star beside **Reset View** (see [Choosing a layout for new chats](../chats/chat-settings.md#choosing-a-layout-for-new-chats)).
+- Save it in your [default chat setup](../chats/settings-profiles.md#choosing-the-default-chat-setup).
+- Choose it, then click the favorite layout star beside **Reset view** (see [Choosing a layout for new chats](../chats/chat-settings.md#choosing-a-layout-for-new-chats)).
 
 Below the modes, the panel lists each character's scoped scripts with a switch for each. That switch belongs to the script itself, so it changes the script in every chat. The mode controls display-side scripts. Prompt scripts always follow the character that is generating the reply.
 
@@ -147,19 +184,26 @@ Below the modes, the panel lists each character's scoped scripts with a switch f
 
 ### Import from SillyTavern
 
-Marinara reads regex scripts bundled in a SillyTavern character card. When you import a card, an **Imported regex scripts** section offers two choices:
+Marinara reads regex scripts bundled in a SillyTavern character card. When you import a card, the **Regex scripts** option offers two choices:
 
-- **Character only** (default): the scripts stay scoped to that character.
-- **Global**: the scripts are added to **Presets** and run in every chat.
+- **This character** (**Each character** in the folder import, the default): the scripts stay scoped to that character. Chats with that character start with **Scoped regex scripts** set to **Exclusive**, so the scripts change that character's messages, as SillyTavern's character scripts do.
+- **Global**: the scripts go to **Library → Regex scripts** (**Presets → Regexes** in the classic layout) and run in every chat.
 
-The choice appears in the single-character import dialog and in the bulk **Import from SillyTavern Folder** flow. Scripts with an empty pattern or one that fails the safety check are skipped. To import a plain JSON file of scripts, use **Import regexes from JSON** in **Regexes**. See [Importing from SillyTavern](../data/importing-from-sillytavern.md).
+The choice appears in the single-character import window and in the **Import from SillyTavern folder** flow. Scripts with an empty pattern or one that fails the safety check are skipped, and so are scripts that run only on slash commands, World Info or reasoning. The import report counts them. A folder import also brings SillyTavern's global scripts from `settings.json`.
+
+To import a regex `.json` file exported from SillyTavern, open **Library → Regex scripts** and click **Import** at the top. On a character's **Advanced** tab, **Import regexes from JSON** in the **Regex Scripts** card imports scripts for that character. See [Importing from SillyTavern](../data/importing-from-sillytavern.md).
+
+Every install also has a global script, **Clean HTML (Outgoing Prompt)**. It removes HTML from what is sent to the AI and leaves the shown messages alone. Turn it off if a card's HTML must reach the AI.
+
+**Export regexes to JSON** saves all global scripts to one file. Use **Export** while selecting scripts to save only those scripts. A regex JSON export keeps individual script settings. Use **Export profile** with **Marinara Native** to keep folder membership and pause settings too. See [Export a profile](../data/backup-and-restore.md#export-a-profile). Scripts imported from regex JSON appear at the top level. Move them into a folder after importing.
 
 ### Replace a regex pack
 
-1. In **Presets → Regexes**, choose **Select regex scripts**.
-2. Check the old pack's entries, or choose **Select all regex scripts**.
-3. Use **Export** or **Delete** in the action bar. Deletion asks once and cannot be undone.
+1. In **Library → Regex scripts** (**Presets → Regexes** in the classic layout), choose **Select regex scripts**.
+2. Check the old pack's entries. **Select all regex scripts** selects the whole library, including scripts in collapsed folders.
+3. Click **Delete** in the action bar. Marinara asks you to confirm. To keep a copy first, click **Export** before deleting.
 4. Import the updated pack.
+5. If you use a folder for the pack, move the new scripts into it.
 
 Failed deletions stay selected so you can retry. Unselected scripts stay in place. Preset assignments remain available in the regex editor.
 

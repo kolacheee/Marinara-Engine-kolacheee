@@ -1,5 +1,5 @@
 /**
- * The setup wizard's setting and goal ideas (worldgen W6g): from across the starter settings, a new mix
+ * The setup wizard's setting and goal ideas: from across the starter settings, a new mix
  * at each opening, led by the picked setting kit's own; every idea is an English key.
  */
 import assert from "node:assert/strict";
@@ -11,6 +11,8 @@ import {
   SUGGESTION_SETTINGS,
   allSetupSuggestionKeys,
   setupSuggestionKeys,
+  setupSuggestionKitForGenres,
+  generatedWorldName,
 } from "../../packages/client/src/lib/game-setup-suggestions.js";
 
 const english = JSON.parse(
@@ -48,5 +50,16 @@ for (const kind of ["setting", "goal"] as const) {
   // The rotation reaches every idea.
   assert.equal(seen.size, all.length, `every ${kind} idea is offered at some opening`);
 }
+
+// Without a kit, the chosen genre leads the ideas: Fantasy offered cyberpunk and sci-fi settings (QC panel 6, p8-07).
+assert.equal(setupSuggestionKitForGenres(["Fantasy"]), "high_fantasy");
+assert.equal(setupSuggestionKitForGenres(["Horror", "Sci-Fi"]), "space_opera");
+assert.equal(setupSuggestionKitForGenres(["Horror"]), undefined, "a genre without starter ideas keeps the rotation");
+
+// An unnamed game takes its world's name, never the server's "Starting Area" stand-in (QC panel 6, p8-08).
+assert.equal(generatedWorldName({ startingMap: { name: " Reedmere " } }), "Reedmere");
+assert.equal(generatedWorldName({ startingMap: { name: "Starting Area" } }), null);
+assert.equal(generatedWorldName({}), null);
+assert.equal(generatedWorldName(null), null);
 
 console.log("Setup suggestions: ideas from every starter setting, rotated, led by the picked kit.");

@@ -1,13 +1,16 @@
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { chooseCharacter, runName } from "./character-picker.js";
 import { chooseConnection } from "./connection-picker.js";
-import { seedUIState } from "./ui-state-fixture.js";
+import { seedClassicLayout, seedUIState } from "./ui-state-fixture.js";
 import { prepareViteFixtureDependencies } from "./vite-fixture-dependencies.js";
+import { chooseFiles } from "./file-chooser.js";
 
 /**
  * The new-game wizard and the start screen after it: Goals and preferences kept from the last game say so
- * and can be cleared, an empty lorebook list says there are none yet, and the start screen's Start Game
- * starts the game: the starting widgets sheet opens only when asked for, as the one Start Game on screen.
+ * and can be cleared, an empty lorebook list says there are none yet, a card imported from the Party step
+ * joins the party picker without losing the setup, and the start screen's Start Game starts the game: the
+ * starting widgets sheet opens only when asked for, as the one Start Game on screen.
  */
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
@@ -19,7 +22,18 @@ const LAST_PREFERENCES = "slow-burn mystery";
  * A fresh new-game setup wizard, on its own, opened after a game that kept its goals and preferences.
  * Its lorebook list answers once `lorebooksAnswered` settles: empty, or with an error when it rejects.
  */
-async function mountWizard(page: Page, testInfo: TestInfo, lorebooksAnswered: Promise<void>): Promise<Locator> {
+type Layout = "page" | "steps";
+
+async function mountWizard(
+  page: Page,
+  testInfo: TestInfo,
+  lorebooksAnswered: Promise<void>,
+  layout: Layout,
+): Promise<Locator> {
+  // The new layout shows setup as one page; with it off the classic stepper stays.
+  if (layout === "steps") {
+    await seedClassicLayout(page);
+  }
   await page.route("**/api/app-settings/ui", (route) => route.fulfill({ json: { value: "" } }));
   await page.route("**/api/capability-packages/installed", (route) => route.fulfill({ json: [] }));
   await page.route("**/api/capability-packages/agents", (route) => route.fulfill({ json: [] }));
@@ -83,8 +97,17 @@ async function mountWizard(page: Page, testInfo: TestInfo, lorebooksAnswered: Pr
   return wizard;
 }
 
-/** Walks on with Next to the step whose heading is `title`. */
-async function stepTo(wizard: Locator, title: string) {
+/**
+ * Walks on with Next to the step whose heading is `title`. On the page, Lorebooks and Preferences (with the goals'
+ * step) sit under More options.
+ */
+async function stepTo(wizard: Locator, title: string, layout: Layout) {
+  if (layout === "page") {
+    if (title !== "Lorebooks" && title !== "Goals") return;
+    const more = wizard.getByRole("button", { name: /More options/ });
+    if (await more.count()) await more.click();
+    return;
+  }
   const heading = wizard.getByRole("heading", { level: 4 }).first();
   for (let guard = 0; guard < 8 && (await heading.innerText()) !== title; guard++) {
     const previous = await heading.innerText();
@@ -94,46 +117,125 @@ async function stepTo(wizard: Locator, title: string) {
   await expect(heading).toHaveText(title);
 }
 
-test("goals and preferences kept from the last game say so and can be cleared", async ({ page }, testInfo) => {
-  let answerLorebooks = () => {};
-  const wizard = await mountWizard(page, testInfo, new Promise((resolve) => (answerLorebooks = resolve)));
-  await stepTo(wizard, "Goals");
-  const goals = wizard.getByPlaceholder("What do you want to achieve?");
-  const preferences = wizard.locator("textarea").nth(1);
-  await expect(goals).toHaveValue(LAST_GOALS);
-  await expect(preferences).toHaveValue(LAST_PREFERENCES);
-  const notes = wizard.getByText("From your last game.", { exact: true });
-  await expect(notes).toHaveCount(2);
-  if (testInfo.project.name === "desktop-chromium") {
-    await wizard.screenshot({ path: testInfo.outputPath("remembered-goals.png") });
+for (const layout of ["page", "steps"] as const) {
+  test(`goals and preferences kept from the last game say so and can be cleared (${layout})`, async ({
+    page,
+  }, testInfo) => {
+    let answerLorebooks = () => {};
+    const wizard = await mountWizard(page, testInfo, new Promise((resolve) => (answerLorebooks = resolve)), layout);
+    await stepTo(wizard, "Goals", layout);
+    const goals = wizard.getByPlaceholder("What do you want to achieve?");
+    const preferences = wizard.getByPlaceholder("Any extra details for the GM?");
+    await expect(goals).toHaveValue(LAST_GOALS);
+    await expect(preferences).toHaveValue(LAST_PREFERENCES);
+    const notes = wizard.getByText("From your last game.", { exact: true });
+    await expect(notes).toHaveCount(2);
+    if (testInfo.project.name === "desktop-chromium") {
+      await wizard.screenshot({ path: testInfo.outputPath(`remembered-goals-${layout}.png`) });
+    }
+
+    // Clear empties the field, and the note goes with the old text.
+    await wizard.getByRole("button", { name: "Clear", exact: true }).first().click();
+    await expect(goals).toHaveValue("");
+    await expect(notes).toHaveCount(1);
+    // Text the player writes is their own: no note.
+    await preferences.fill(`${LAST_PREFERENCES}, no romance`);
+    await expect(notes).toHaveCount(0);
+
+    // While the list is still loading it claims nothing; with no lorebooks at all it says so, instead of
+    // "All lorebooks already added".
+    await stepTo(wizard, "Lorebooks", layout);
+    await expect(wizard.getByPlaceholder("Search lorebooks…")).toBeVisible();
+    await expect(wizard.getByText("No lorebooks yet", { exact: true })).toHaveCount(0);
+    answerLorebooks();
+    await expect(wizard.getByText("No lorebooks yet", { exact: true })).toBeVisible();
+    await expect(wizard.getByText("All lorebooks already added.", { exact: true })).toHaveCount(0);
+  });
+
+  test(`a lorebook list that failed to load claims nothing (${layout})`, async ({ page }, testInfo) => {
+    const unavailable = Promise.reject(new Error("unavailable"));
+    unavailable.catch(() => {});
+    const wizard = await mountWizard(page, testInfo, unavailable, layout);
+    await stepTo(wizard, "Lorebooks", layout);
+    await expect(wizard.getByPlaceholder("Search lorebooks…")).toBeVisible();
+    await expect(wizard.getByText("No lorebooks yet", { exact: true })).toHaveCount(0);
+    await expect(wizard.getByText("All lorebooks already added.", { exact: true })).toHaveCount(0);
+  });
+}
+
+test("a card imported from the Party step joins the party, and the setup keeps what was typed (#9868)", async ({
+  page,
+  request,
+}, testInfo) => {
+  const chat = (await (
+    await request.post("/api/chats", { data: { name: "Setup import", mode: "game", characterIds: [] } })
+  ).json()) as { id: string };
+  const name = runName("Setup Import Scout");
+  const importedIds: string[] = [];
+  try {
+    await page.route("**/api/app-settings/ui", (route) => route.fulfill({ json: { value: "" } }));
+    await seedUIState(page, {
+      hasCompletedOnboarding: true,
+      sidebarOpen: false,
+      rightPanelOpen: false,
+      chatHelpSeenModes: ["game"],
+      theme: testInfo.project.name === "desktop-chromium" ? "light" : "dark",
+    });
+    await page.addInitScript(
+      ({ id, version }) => {
+        localStorage.setItem("marinara-active-chat-id", id);
+        localStorage.setItem("marinara:whats-new:seen-version", version);
+      },
+      { id: chat.id, version },
+    );
+    await page.goto("/");
+    const wizard = page.locator('[data-component="GameSetupWizard"]');
+    await expect(wizard).toBeVisible({ timeout: 40_000 });
+    const gameName = wizard.getByPlaceholder("Name your adventure...");
+    await gameName.fill("The Ashen Choir");
+    await stepTo(wizard, "Party");
+    if (testInfo.project.name === "desktop-chromium") {
+      await wizard.screenshot({ path: testInfo.outputPath("party-import-button.png") });
+    }
+
+    await wizard.getByRole("button", { name: "Import character", exact: true }).click();
+    const importWindow = page.getByRole("dialog", { name: "Import character", exact: true });
+    await expect(importWindow).toBeVisible();
+    // The modal adds ?library=character (#10439), so match the path alone.
+    const imported = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === "/api/import/st-character/batch",
+    );
+    await chooseFiles(importWindow.getByText("Drop one or more files here or click to browse", { exact: true }), {
+      name: "scout.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(
+        JSON.stringify({
+          spec: "chara_card_v2",
+          spec_version: "2.0",
+          data: { name, description: "A scout who knows the hold.", personality: "Watchful.", tags: [] },
+        }),
+      ),
+    });
+    const { results } = (await (await imported).json()) as { results: Array<{ characterId?: string }> };
+    importedIds.push(...results.flatMap((result) => (result.characterId ? [result.characterId] : [])));
+    await expect(importWindow.getByText(`Imported "${name}"`, { exact: true })).toBeVisible({ timeout: 20_000 });
+    if (testInfo.project.name === "desktop-chromium") {
+      await page.screenshot({ path: testInfo.outputPath("import-over-setup.png") });
+    }
+    await importWindow.getByRole("button", { name: "Close", exact: true }).last().click();
+    await expect(importWindow).toHaveCount(0);
+
+    // The wizard stayed open on Party, the card is in the party picker, and the name typed earlier is kept.
+    await expect(wizard.getByRole("heading", { level: 4 }).first()).toHaveText("Party");
+    await chooseCharacter(page, wizard.getByRole("button", { name: "Choose a character" }), "Characters", name);
+    await expect(wizard.getByText("Party Members (1 selected)", { exact: true })).toBeVisible();
+    await wizard.getByRole("button", { name: "Back", exact: true }).click();
+    await wizard.getByRole("button", { name: "Back", exact: true }).click();
+    await expect(gameName).toHaveValue("The Ashen Choir");
+  } finally {
+    await request.delete(`/api/chats/${chat.id}`);
+    for (const id of importedIds) await request.delete(`/api/characters/${id}`);
   }
-
-  // Clear empties the field, and the note goes with the old text.
-  await wizard.getByRole("button", { name: "Clear", exact: true }).first().click();
-  await expect(goals).toHaveValue("");
-  await expect(notes).toHaveCount(1);
-  // Text the player writes is their own: no note.
-  await preferences.fill(`${LAST_PREFERENCES}, no romance`);
-  await expect(notes).toHaveCount(0);
-
-  // While the list is still loading it claims nothing; with no lorebooks at all it says so, instead of
-  // "All lorebooks already added".
-  await stepTo(wizard, "Lorebooks");
-  await expect(wizard.getByPlaceholder("Search lorebooks…")).toBeVisible();
-  await expect(wizard.getByText("No lorebooks yet", { exact: true })).toHaveCount(0);
-  answerLorebooks();
-  await expect(wizard.getByText("No lorebooks yet", { exact: true })).toBeVisible();
-  await expect(wizard.getByText("All lorebooks already added.", { exact: true })).toHaveCount(0);
-});
-
-test("a lorebook list that failed to load claims nothing", async ({ page }, testInfo) => {
-  const unavailable = Promise.reject(new Error("unavailable"));
-  unavailable.catch(() => {});
-  const wizard = await mountWizard(page, testInfo, unavailable);
-  await stepTo(wizard, "Lorebooks");
-  await expect(wizard.getByPlaceholder("Search lorebooks…")).toBeVisible();
-  await expect(wizard.getByText("No lorebooks yet", { exact: true })).toHaveCount(0);
-  await expect(wizard.getByText("All lorebooks already added.", { exact: true })).toHaveCount(0);
 });
 
 test("Start Game starts the game, and the starting widgets sheet is optional", async ({ page, request }, testInfo) => {

@@ -1,25 +1,35 @@
 import { useTranslation } from "react-i18next";
 import { showConfirmDialog } from "../lib/app-dialogs";
-// ──────────────────────────────────────────────
-// React Query: Connection hooks
-// ──────────────────────────────────────────────
 import {
   DEFAULT_EMBEDDING_CONNECTION_SETTINGS_KEY,
   OUTSIDE_READS_SETTINGS_KEY,
   connectionSavesModelList,
   isChatProvider,
   modelReadsImages,
+  modelIdReadsImages,
   MAX_PINNED_MODELS,
   parsePinnedModels,
   type ConnectionBilling,
+  type GenerationParameterKey,
   type ModelParameterCapabilities,
   type PlanUsage,
 } from "@marinara-engine/shared";
 import type { RemoteConnectionModel } from "../lib/connection-model-selection";
-import { queryOptions, useIsMutating, useQueries, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import {
+  notifyManager,
+  queryOptions,
+  useQueries,
+  useQuery,
+  useMutation,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
+import { LIBRARY_LIST_QUERY_OPTIONS } from "../lib/query-client";
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { ApiError, api, isRequestTimeoutError, requestTimeoutSignal } from "../lib/api-client";
+import { knowledgePageStatusKey } from "./use-knowledge-sources";
 import { useUIStore } from "../stores/ui.store";
+import type { LocalServer } from "../lib/local-servers";
 import { translate } from "../localization/i18n";
 import { useDebouncedValue } from "./use-debounced-value";
 import { chatKeys } from "./use-chats";
@@ -31,6 +41,7 @@ import type {
   GenerativeAudioSource,
   ImageGenerationQuality,
 } from "@marinara-engine/shared";
+import { ttsKeys } from "../lib/query-keys";
 
 export const connectionKeys = {
   all: ["connections"] as const,
@@ -39,9 +50,26 @@ export const connectionKeys = {
   /** Invalidated with every connection save, so a new key or address reloads the list. */
   models: (id: string) => [...connectionKeys.all, "models", id] as const,
   defaultEmbedding: () => [...connectionKeys.all, "default-embedding"] as const,
+  subscriptionUsage: (id: string) => [...connectionKeys.detail(id), "subscription-usage"] as const,
+  moveCandidates: (id: string, accountId: string) => [...connectionKeys.all, "move-candidates", id, accountId] as const,
+  accessCheck: (provider: string | null, baseUrl: string, apiKey: string, accountId: string | null) =>
+    ["connection-access-check", provider, baseUrl, apiKey, accountId] as const,
+  localServers: () => ["local-servers"] as const,
 };
 
 const DEFAULT_EMBEDDING_PATH = `/app-settings/${DEFAULT_EMBEDDING_CONNECTION_SETTINGS_KEY}`;
+
+/**
+ * The Embeddings model may have changed: its default, the file page readiness that depends on it, and each chat's
+ * Chat Summary vector count, which names the model and counts vectors in its space.
+ */
+export function invalidateEmbeddingDefault(qc: QueryClient) {
+  return Promise.all([
+    qc.invalidateQueries({ queryKey: connectionKeys.defaultEmbedding() }),
+    qc.invalidateQueries({ queryKey: knowledgePageStatusKey }),
+    qc.invalidateQueries({ predicate: (query) => query.queryKey.includes("summaryVectors") }),
+  ]);
+}
 
 /** Connection defaults > Embeddings: a connection id, the local sidecar id, or null. */
 export function useDefaultEmbeddingConnection() {
@@ -57,7 +85,7 @@ export function useSetDefaultEmbeddingConnection() {
   return useMutation({
     mutationFn: (connectionId: string | null) =>
       api.put<{ connectionId: string | null }>(DEFAULT_EMBEDDING_PATH, { connectionId }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: connectionKeys.defaultEmbedding() }),
+    onSuccess: () => invalidateEmbeddingDefault(qc),
   });
 }
 
@@ -75,7 +103,7 @@ export function useRefreshLocalContext() {
         void qc.invalidateQueries({ queryKey: connectionKeys.list() });
         for (const id of updated) void qc.invalidateQueries({ queryKey: connectionKeys.detail(id) });
       })
-      .catch((error) => console.warn("Local context refresh failed", error));
+      .catch((error) => console.warn("[connections] Local context refresh failed", error));
   }, [qc]);
 }
 
@@ -85,7 +113,7 @@ export const connectionListQuery = queryOptions({
   // Deadline so a frozen host cannot leave isLoading true forever — this
   // query gates the Support Diagnostics copy button alongside health (#5657).
   queryFn: ({ signal }) => api.get<unknown[]>("/connections", { signal: requestTimeoutSignal(10_000, signal) }),
-  staleTime: 5 * 60_000,
+  ...LIBRARY_LIST_QUERY_OPTIONS,
   retry: (failureCount, error) => !isRequestTimeoutError(error) && failureCount < 1,
 });
 
@@ -110,9 +138,11 @@ export type CreateConnectionPayload = {
   model?: string;
   pinnedModels?: string[];
   maxContext?: number;
+  maxContextSource?: "user" | "server" | "catalog" | "";
   isDefault?: boolean;
   fallbackForMain?: boolean;
   useForRandom?: boolean;
+  randomWeight?: number;
   defaultForAgents?: boolean;
   fallbackForAgents?: boolean;
   enableCaching?: boolean;
@@ -149,6 +179,7 @@ export type CreateConnectionPayload = {
   promptPresetId?: string | null;
   maxTokensOverride?: number | null;
   imageInput?: "reads" | "text" | null;
+  imageTransparency?: "supported" | "unsupported" | null;
   maxParallelJobs?: number;
   maxRequestsPerMinute?: number | null;
   treatAsLocalEndpoint?: boolean;
@@ -170,12 +201,50 @@ export function useCreateConnection() {
   });
 }
 
-/** Model saves and pins share this prefix, so a window can tell that a pick is still being saved. */
-const CONNECTION_SAVE_MUTATION_KEY = [...connectionKeys.all, "save"] as const;
+/** Model saves, pins, Add models picks and job Model picks share this prefix, so a window can tell that a pick is still being saved. */
+export const CONNECTION_SAVE_MUTATION_KEY = [...connectionKeys.all, "save"] as const;
 
-/** True while a Model save or pin, including its refetches, is still running anywhere in the app. */
+/** True while a Model save, pin or job Model pick, including its refetches, is still running anywhere in the app. */
 export function useIsConnectionSaving() {
-  return useIsMutating({ mutationKey: CONNECTION_SAVE_MUTATION_KEY }) > 0;
+  const qc = useQueryClient();
+  // The mutation cache tells its own subscribers at once; useIsMutating hears a zero-delay timer later, which a busy
+  // page runs late. Until then a window's Done and Close stayed on after the tap that started a pick: Done there ran
+  // before the pick was recorded and threw its new Model away, or the buttons switched off under the click (#10105).
+  // It turns off on React Query's notify tick, though, which is when the data a save refetched reaches components.
+  // Turning off at once let the Jobs page re-sort before a moved job's new place arrived, and the job lost focus.
+  const store = useMemo(() => {
+    const isSaving = () => qc.isMutating({ mutationKey: CONNECTION_SAVE_MUTATION_KEY }) > 0;
+    let saving = isSaving();
+    return {
+      get: () => saving,
+      subscribe: (onChange: () => void) => {
+        const show = () => {
+          saving = isSaving();
+          onChange();
+        };
+        // Only the newest event publishes: an older scheduled "done" would otherwise run after a later save started
+        // and ended, before that save's refetched list reached the page (review of #10110).
+        let latest = 0;
+        const update = () => {
+          const turn = ++latest;
+          if (isSaving()) return show();
+          notifyManager.schedule(() => {
+            if (turn === latest) show();
+          });
+        };
+        // A save that started or ended between the render and this subscription.
+        update();
+        const unsubscribe = qc.getMutationCache().subscribe(update);
+        return () => {
+          // A callback still queued when the subscription ends never publishes: it could clear the flag during the
+          // next subscription's save, before that save's list arrives (review of #10110).
+          latest += 1;
+          unsubscribe();
+        };
+      },
+    };
+  }, [qc]);
+  return useSyncExternalStore(store.subscribe, store.get);
 }
 
 export function useUpdateConnection() {
@@ -191,6 +260,10 @@ export function useUpdateConnection() {
         qc.invalidateQueries({ queryKey: connectionKeys.detail(variables.id) }),
         qc.invalidateQueries({ queryKey: connectionKeys.models(variables.id) }),
         qc.invalidateQueries({ queryKey: connectionAccountKeys.all }),
+        // A new embedding model on the Embeddings connection changes which file pages are ready.
+        qc.invalidateQueries({ queryKey: knowledgePageStatusKey }),
+        // Chat Summary vector counts name the embedding model and count vectors in its space.
+        qc.invalidateQueries({ predicate: (query) => query.queryKey.includes("summaryVectors") }),
       ]),
   });
 }
@@ -234,7 +307,7 @@ export function useMoveConnection() {
         qc.invalidateQueries({ queryKey: connectionAccountKeys.all }),
         // A move to another service changes the model id that chats show for this Model.
         qc.invalidateQueries({ queryKey: chatKeys.list() }),
-        qc.invalidateQueries({ queryKey: [...chatKeys.all, "detail"] }),
+        qc.invalidateQueries({ queryKey: chatKeys.details() }),
       ]),
   });
 }
@@ -262,11 +335,13 @@ export function useDeleteConnection() {
       qc.invalidateQueries({ queryKey: connectionKeys.list() });
       qc.invalidateQueries({ queryKey: connectionAccountKeys.all });
       // Deleting the default embedding connection clears that default on the server.
-      qc.invalidateQueries({ queryKey: connectionKeys.defaultEmbedding() });
+      void invalidateEmbeddingDefault(qc);
       // The delete already cleared the chats' Model, or moved a catalog pick onto another Model of the
       // Connection: refetch rather than clear the cached Model, which would drop that pick.
       qc.invalidateQueries({ queryKey: chatKeys.list() });
-      qc.invalidateQueries({ queryKey: [...chatKeys.all, "detail"] });
+      qc.invalidateQueries({ queryKey: chatKeys.details() });
+      // The TTS settings say whether the narrator's own source can still read (#9970), and it can be this Model.
+      qc.invalidateQueries({ queryKey: ttsKeys.config });
     },
   });
 }
@@ -291,6 +366,8 @@ export type AccessCheck =
       reachable: boolean;
       /** The server's own policy refused the address. */
       blocked?: boolean;
+      /** The server env flag that allows this private/local address, when applicable. */
+      blockedFlag?: string;
       /** The provider answered 429 or 5xx: busy, not a wrong address. */
       transient?: boolean;
       keyOk: boolean | null;
@@ -311,7 +388,7 @@ export function useAccessCheck(input: {
   const baseUrl = useDebouncedValue(typedUrl, 600);
   const apiKey = useDebouncedValue(typedKey, 600);
   const query = useQuery({
-    queryKey: ["connection-access-check", input.provider, baseUrl, apiKey, input.accountId ?? null],
+    queryKey: connectionKeys.accessCheck(input.provider, baseUrl, apiKey, input.accountId ?? null),
     queryFn: ({ signal }) =>
       api.post<AccessCheck>(
         "/connections/check",
@@ -384,18 +461,37 @@ export function useTestConnection(accountId?: string) {
   });
 }
 
+/** Send test message. `signal` is the editor's Cancel: it stops the wait here and the request on the server. */
 export function useTestMessage() {
   return useMutation({
-    mutationFn: (id: string) =>
-      api.post<{ success: boolean; response: string; latencyMs: number; error?: string }>(
-        `/connections/${id}/test-message`,
-        { debugMode: useUIStore.getState().debugMode },
-      ),
-    onError: (error, id) => recordConnectionFailure(id, "Send test message", error),
-    onSuccess: (result, id) =>
+    mutationFn: ({ id, signal }: { id: string; signal?: AbortSignal }) =>
+      api.post<{
+        success: boolean;
+        response: string;
+        latencyMs: number;
+        error?: string;
+        /** "TIMEOUT": no answer within `timeoutMs`. */
+        errorCode?: string;
+        timeoutMs?: number;
+        outputTokens?: number | null;
+        finishReason?: string | null;
+      }>(`/connections/${id}/test-message`, { debugMode: useUIStore.getState().debugMode }, { signal }),
+    onError: (error, { id, signal }) => {
+      if (!signal?.aborted) recordConnectionFailure(id, "Send test message", error);
+    },
+    onSuccess: (result, { id }) =>
       result.success
         ? useUIStore.getState().setLastAppError(null)
-        : recordConnectionFailure(id, "Send test message", result.error ?? "Unknown error"),
+        : recordConnectionFailure(
+            id,
+            "Send test message",
+            // The timeout is said in the app's language, as the editor says it.
+            result.errorCode === "TIMEOUT"
+              ? translate("ui.connections.connectioneditor.testMessageTimedOut", {
+                  seconds: Math.round((result.timeoutMs ?? 0) / 1000),
+                })
+              : (result.error ?? "Unknown error"),
+          ),
   });
 }
 
@@ -468,6 +564,8 @@ export type ConnectionModelList = {
   models: RemoteConnectionModel[];
   loras?: RemoteConnectionModel[];
   fetchedAt?: string;
+  /** What changed between the last two saved lists that differed (a proxy adding or dropping models). */
+  changes?: { since: string; at: string; added: string[]; removed: string[] };
   /** "plan" or "free" when one word says how the whole Connection is paid for. */
   billing?: ConnectionBilling;
 };
@@ -475,7 +573,7 @@ export type ConnectionModelList = {
 /** What the cached catalogs say about one model: its cost badge and price, whether it is retiring, what it reads. */
 export type CachedModelFacts = Pick<
   RemoteConnectionModel,
-  "cost" | "pricing" | "deprecated" | "retiresAt" | "inputModalities" | "capabilities"
+  "cost" | "pricing" | "deprecated" | "retiresAt" | "inputModalities" | "outputModalities" | "capabilities"
 >;
 
 export type CachedCatalogFacts = {
@@ -514,6 +612,7 @@ function indexCatalog(list: ConnectionModelList): CatalogIndex {
       model.deprecated ||
       model.retiresAt ||
       model.inputModalities?.length ||
+      model.outputModalities?.length ||
       model.capabilities?.logprobs
     ) {
       index.byId.set(model.id, {
@@ -522,6 +621,7 @@ function indexCatalog(list: ConnectionModelList): CatalogIndex {
         deprecated: model.deprecated,
         retiresAt: model.retiresAt,
         inputModalities: model.inputModalities,
+        outputModalities: model.outputModalities,
         capabilities: model.capabilities,
       });
     }
@@ -616,7 +716,9 @@ export function useMayReadImages() {
   return (row: { id: string; model?: string | null }) => {
     const index = chatRows.findIndex((entry) => entry.id === row.id);
     const chatRow = chatRows[index];
-    return !chatRow || modelReadsImages(chatRow, catalogs[index]?.of(row.model)) !== false;
+    if (!chatRow) return true;
+    // The user's own setting and the provider's list come first; the model id is the last guess.
+    return (modelReadsImages(chatRow, catalogs[index]?.of(row.model)) ?? modelIdReadsImages(row.model ?? "")) !== false;
   };
 }
 
@@ -658,8 +760,32 @@ export function useOutsideReads() {
 /** A model list stays fresh for six hours; Refresh asks sooner. */
 const MODEL_LIST_TTL = 6 * 60 * 60_000;
 
-const connectionModelsPath = (id: string, refresh = false) =>
-  `/connections/${encodeURIComponent(id)}/models${refresh ? "?refresh=true" : ""}`;
+const connectionModelsPath = (id: string, refresh = false, address?: string) => {
+  const query = new URLSearchParams();
+  if (refresh) query.set("refresh", "true");
+  // An Own address still being typed: the server lists that path live, without saving it.
+  if (address !== undefined) query.set("address", address);
+  const search = query.toString();
+  return `/connections/${encodeURIComponent(id)}/models${search ? `?${search}` : ""}`;
+};
+
+/** The server got no answer from the provider (address gone, refused, timed out). */
+const isUnreachable = (error: unknown) =>
+  error instanceof ApiError && !!(error.payload as { unreachable?: unknown } | undefined)?.unreachable;
+
+/** A list load that found the server unreachable, or reached it again, changes what the Connections page shows. */
+function loadModelList(qc: ReturnType<typeof useQueryClient>, id: string, refresh = false, address?: string) {
+  return api.get<ConnectionModelList>(connectionModelsPath(id, refresh, address)).then(
+    (list) => {
+      if (refresh) void qc.invalidateQueries({ queryKey: connectionAccountKeys.list() });
+      return list;
+    },
+    (error: unknown) => {
+      if (isUnreachable(error)) void qc.invalidateQueries({ queryKey: connectionAccountKeys.list() });
+      throw error;
+    },
+  );
+}
 
 /** 409: the connection's provider, address or key changed while its list loaded, so that list is not kept. */
 const isStaleModelList = (error: unknown) => error instanceof ApiError && error.status === 409;
@@ -669,10 +795,13 @@ const isStaleModelList = (error: unknown) => error instanceof ApiError && error.
  * only when nothing is saved yet, so opening a picker again costs no provider call. A failed load is not
  * retried each time a picker opens; Refresh asks again.
  */
-export function useConnectionModels(id: string | null | undefined, enabled = true) {
+export function useConnectionModels(id: string | null | undefined, enabled = true, address?: string) {
+  const qc = useQueryClient();
   return useQuery({
-    queryKey: connectionKeys.models(id ?? ""),
-    queryFn: () => api.get<ConnectionModelList>(connectionModelsPath(id ?? "")),
+    // A typed Own address has a list of its own, beside the saved one.
+    queryKey:
+      address !== undefined ? [...connectionKeys.models(id ?? ""), "at", address] : connectionKeys.models(id ?? ""),
+    queryFn: () => loadModelList(qc, id ?? "", false, address),
     enabled: enabled && !!id && id !== "random",
     staleTime: MODEL_LIST_TTL,
     gcTime: MODEL_LIST_TTL,
@@ -682,25 +811,45 @@ export function useConnectionModels(id: string | null | undefined, enabled = tru
   });
 }
 
+/** The saved model lists of these catalog rows, for counts; the server asks the provider only when none is saved. */
+export function useModelLists(ids: readonly string[]) {
+  const qc = useQueryClient();
+  return useQueries({
+    queries: ids.map((id) => ({
+      queryKey: connectionKeys.models(id),
+      queryFn: () => loadModelList(qc, id),
+      staleTime: MODEL_LIST_TTL,
+      gcTime: MODEL_LIST_TTL,
+      retry: false,
+      retryOnMount: false,
+    })),
+  });
+}
+
 /** How many models a provider offers, read once right after it is added. */
 export function useCountConnectionModels() {
   const qc = useQueryClient();
-  return (id: string) =>
-    qc
-      .fetchQuery({
-        queryKey: connectionKeys.models(id),
-        queryFn: () => api.get<ConnectionModelList>(connectionModelsPath(id)),
-        staleTime: MODEL_LIST_TTL,
-      })
-      .then((list) => list.models.length)
-      .catch(() => null);
+  // One function for the client's life: the model pickers read every catalog in an effect that depends on it, and a
+  // new function each render re-ran that effect (and its fetches) on every render while a picker was open (V-80).
+  return useCallback(
+    (id: string) =>
+      qc
+        .fetchQuery({
+          queryKey: connectionKeys.models(id),
+          queryFn: () => api.get<ConnectionModelList>(connectionModelsPath(id)),
+          staleTime: MODEL_LIST_TTL,
+        })
+        .then((list) => list.models.length)
+        .catch(() => null),
+    [qc],
+  );
 }
 
 /** Fetch the provider's list again and replace the saved one. */
 export function useRefreshConnectionModels() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => api.get<ConnectionModelList>(connectionModelsPath(id, true)),
+    mutationFn: (id: string) => loadModelList(qc, id, true),
     onSuccess: (data, id) => qc.setQueryData(connectionKeys.models(id), data),
     // A refresh made with settings that have since changed is not cached; load the list for the new ones.
     onError: (error, id) => {
@@ -760,13 +909,47 @@ export function useModelParameterCapabilities(
   const provider = connection?.provider ?? "";
   const enabled = !!id && id !== "random" && LIVE_CAPABILITY_PROVIDERS.has(provider);
   const { data } = useConnectionModels(id, enabled);
-  if (!enabled || !connection?.model) return null;
-  return data?.models?.find((model) => model.id === connection.model)?.capabilities ?? null;
+  const refused = useRefusedParameters(connection);
+  const listed =
+    enabled && connection?.model
+      ? (data?.models?.find((model) => model.id === connection.model)?.capabilities ?? null)
+      : null;
+  if (!refused?.length) return listed;
+  return { ...(listed ?? {}), refusedParameters: refused };
 }
 
-/** The editor's Fetch Models button: always asks the provider, and the result replaces the saved list. */
-export function useFetchModels() {
-  return useRefreshConnectionModels();
+/** Providers whose requests can learn refused settings (the OpenAI-compatible request path). */
+const NO_REFUSAL_MEMORY_PROVIDERS = new Set([
+  "anthropic",
+  "claude_subscription",
+  "google",
+  "google_vertex",
+  "grok_subscription",
+  "openai_chatgpt",
+  "local_sidecar",
+]);
+
+/**
+ * Settings this Model's service refused for the model: the Engine resent the request without them and now leaves them
+ * out, so the panel hides them too. Rechecked whenever the panel opens, since a refusal can happen in any chat.
+ */
+function useRefusedParameters(
+  connection: { id?: string | null; provider?: string | null; model?: string | null } | null | undefined,
+): GenerationParameterKey[] | null {
+  const id = connection?.id ?? "";
+  const model = connection?.model ?? "";
+  const enabled = !!id && id !== "random" && !!model && !NO_REFUSAL_MEMORY_PROVIDERS.has(connection?.provider ?? "");
+  const { data } = useQuery({
+    queryKey: [...connectionKeys.all, "refused-parameters", id, model] as const,
+    queryFn: () =>
+      api.get<{ parameters?: GenerationParameterKey[] }>(
+        `/connections/${encodeURIComponent(id)}/refused-parameters?model=${encodeURIComponent(model)}`,
+      ),
+    enabled,
+    staleTime: 30_000,
+    retry: false,
+  });
+  return enabled ? (data?.parameters ?? null) : null;
 }
 
 /** One NanoGPT quota window; counters are null when the lookup was unavailable. */
@@ -809,7 +992,7 @@ export function usageAtLimit(usage: SubscriptionUsage | undefined): boolean {
 /** Read a connection's subscription usage for the usage widget. */
 export function useSubscriptionUsage(connectionId: string | null, enabled: boolean) {
   return useQuery({
-    queryKey: [...connectionKeys.detail(connectionId ?? ""), "subscription-usage"],
+    queryKey: connectionKeys.subscriptionUsage(connectionId ?? ""),
     queryFn: () => api.get<SubscriptionUsage>(`/connections/${connectionId}/subscription-usage`),
     enabled: enabled && !!connectionId,
     // Quotas move slowly, NanoGPT and ChatGPT may rate limit reads, and a Claude
@@ -842,4 +1025,32 @@ export function useUploadConnectionAccountImage() {
       api.post<Record<string, unknown>>(`/connection-accounts/${id}/image`, { image }),
     onSuccess: () => qc.invalidateQueries({ queryKey: connectionAccountKeys.all }),
   });
+}
+
+/** Model servers on the Marinara server's machine: asked once each time the panel opens, never polled. */
+export function useLocalServers(enabled = true) {
+  return useQuery({
+    queryKey: connectionKeys.localServers(),
+    enabled,
+    queryFn: () => api.get<{ servers: LocalServer[] }>("/connections/local-servers"),
+    select: (data) => data.servers,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+}
+
+/**
+ * How many reference pictures an image connection sends to its model (0: it draws from the prompt alone),
+ * or null while unknown. Pictures past it are shown as "Not sent".
+ */
+export function useImageReferencePictureLimit(connectionId: string | null | undefined): number | null {
+  const id = connectionId ?? "";
+  const { data } = useQuery({
+    queryKey: [...connectionKeys.all, "reference-pictures", id] as const,
+    queryFn: () => api.get<{ limit?: number }>(`/connections/${encodeURIComponent(id)}/reference-pictures`),
+    enabled: !!id,
+    staleTime: 30_000,
+    retry: false,
+  });
+  return id && typeof data?.limit === "number" ? data.limit : null;
 }

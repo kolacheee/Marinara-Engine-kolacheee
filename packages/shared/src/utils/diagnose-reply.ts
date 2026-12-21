@@ -4,12 +4,18 @@ import { estimateCharacterCardTokens } from "./character-token-estimator.js";
 import { describeEmptyModelResponse } from "./empty-response-reason.js";
 
 /**
- * Reply checkup (slice 61, R2): why a reply may have gone wrong, read from the facts the server
+ * Reply checkup: why a reply may have gone wrong, read from the facts the server
  * already saved on the message. Deterministic, no model call. The chat's quiet line, the omnibar
  * Fix row, the Peek header and Professor Mari's `chat.diagnose` read all show this one result.
  */
 export type ReplyCheckupCode =
-  "cut_off" | "empty_reply" | "history_trimmed" | "reply_budget_cut" | "lore_budget_skipped" | "card_large";
+  | "cut_off"
+  | "empty_reply"
+  | "history_trimmed"
+  | "prompt_sections_dropped"
+  | "reply_budget_cut"
+  | "lore_budget_skipped"
+  | "card_large";
 
 /** The setting that addresses a finding: a Chat Settings section (its `initialSection`) or an editor. */
 export type ReplyCheckupLink =
@@ -109,6 +115,18 @@ export function diagnoseReply({ message, connectionId, character }: ReplyCheckup
     });
   }
 
+  // Preset blocks go only after every older message, so this sits under the history note in the checkup.
+  const droppedSections = fit?.droppedPromptSections ?? [];
+  if (droppedSections.length > 0) {
+    const names = droppedSections.join(", ");
+    findings.push({
+      code: "prompt_sections_dropped",
+      text: `${droppedSections.length} preset sections were left out to fit the prompt: ${names}.`,
+      values: { count: droppedSections.length, names },
+      link: connectionId ? { kind: "resource", resource: "connection", id: connectionId } : null,
+    });
+  }
+
   if (fit && fit.replyBudgetFrom > 0 && fit.replyBudgetTo < fit.replyBudgetFrom) {
     findings.push({
       code: "reply_budget_cut",
@@ -158,7 +176,7 @@ export function diagnoseReply({ message, connectionId, character }: ReplyCheckup
         values: { tokens, percent, budget },
         link: { kind: "resource", resource: "character", id: character.id },
       };
-      // F4: when the card crowds out the budget enough to trim history or cut the reply limit, the
+      // When the card crowds out the budget enough to trim history or cut the reply limit, the
       // trim is the card's symptom, not an independent cause — lead with the card so "name one cause"
       // (the Fix row, the panel order, chat.diagnose) points at the real fix, not the visible effect.
       const causesTrim = findings.some((f) => f.code === "history_trimmed" || f.code === "reply_budget_cut");

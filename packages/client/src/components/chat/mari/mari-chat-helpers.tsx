@@ -1,9 +1,10 @@
 // Professor Mari's chat: constants, stored connection, attachments, message extras and failure kinds.
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Sparkles, ClipboardList, FastForward, Hand, ShieldOff, type LucideIcon } from "lucide-react";
 import {
   type Chat,
+  type MariReplyReplacement,
   type MariWorkspaceSkillDetail,
   type MariWorkspaceStatus,
   type Message,
@@ -15,6 +16,9 @@ import { type LorebookPreviewModel } from "../../../lib/lorebook-preview";
 import { api, ApiError, getPrivilegedActionErrorMessage } from "../../../lib/api-client";
 import { isPersistentProfessorMariContext } from "../../../lib/professor-mari-presentation";
 import { type MariComposerReference, type MariPermissionsMode } from "@marinara-engine/shared";
+import { NARROW_PHONE_QUERY, useMatchMedia } from "../../../hooks/use-match-media";
+import { connectionErrorCause } from "../../../lib/connection-error-cause";
+import { uiLocale } from "../../../lib/format";
 
 export const PROFESSOR_MARI_DRAFT_KEY = "__home_professor_mari__";
 export const PROFESSOR_MARI_ERROR_TOAST_DURATION_MS = 120_000;
@@ -84,7 +88,7 @@ export const MARI_PERMISSIONS_MODE_ICONS: Record<MariPermissionsMode, LucideIcon
   bypass: ShieldOff,
 };
 
-/** R11: the short fact under each mode in the composer's mode menu (Settings keeps the long text). */
+/** The short fact under each mode in the composer's mode menu (Settings keeps the long text). */
 export const MARI_PERMISSIONS_MODE_FACT_KEYS: Record<MariPermissionsMode, string> = {
   auto: "ui.chat.homeprofessormarichat.modeFact.auto",
   manual: "ui.chat.homeprofessormarichat.modeFact.manual",
@@ -93,8 +97,6 @@ export const MARI_PERMISSIONS_MODE_FACT_KEYS: Record<MariPermissionsMode, string
   bypass: "ui.chat.homeprofessormarichat.modeFact.bypass",
 };
 
-export const MARI_WELCOME =
-  "Howdy, welcome to Marinara Engine!\n\nFeeling a little lost? It is not a skill issue yet, I am here to help! Ask me about the app, your setup, or what to do next.\n\nNeed something made or changed? I can create character cards, personas, lorebooks, chats, and presets, and I can make reversible local workspace changes with a Keep/Restore review. Select a connection via the link icon beside the paperclip first and then ask away!";
 export const NEW_SKILL_CONTENT = `# Custom Professor Mari Skill
 
 Use this skill when the request matches a workflow you want Professor Mari to follow.
@@ -130,14 +132,19 @@ const PROFESSOR_MARI_TEXT_ATTACHMENT_EXTENSIONS = new Set([
 ]);
 const PROFESSOR_MARI_PDF_ATTACHMENT_MIME_TYPE = "application/pdf";
 /**
- * R50: the panel slot. Beside the stream once there is room for both, and over
+ * The panel slot. Beside the stream once there is room for both, and over
  * it below that - the same component either way, so there is no second layout to
  * keep in step.
  */
+/**
+ * A side panel (Chats, Changes, Memories, Skills) docks beside her chat only when the workspace itself is wide enough
+ * for both; narrower it covers the chat. Measured on the workspace, not the window: in split view a docked 24rem panel
+ * left the chat about 100px wide (QC panel 2, p6-06). The workspace row is the `@container`.
+ */
 export const MARI_PANEL_SLOT_CLASS =
-  "mari-workspace-canvas absolute inset-0 z-10 flex h-full min-h-0 min-w-0 flex-col sm:relative sm:inset-auto sm:z-auto sm:h-full sm:w-[24rem] sm:min-w-[24rem] sm:shrink-0 sm:border-l sm:border-[var(--mari-hairline)]";
+  "mari-workspace-canvas absolute inset-0 z-10 flex h-full min-h-0 min-w-0 flex-col @[44rem]:relative @[44rem]:inset-auto @[44rem]:z-auto @[44rem]:h-full @[44rem]:w-[24rem] @[44rem]:min-w-[24rem] @[44rem]:shrink-0 @[44rem]:border-l @[44rem]:border-[var(--mari-hairline)]";
 
-/** M7: the "Aware of" panel's group labels and rows, on the direction A `.mari-edit` group. */
+/** The "Aware of" panel's group labels and rows, on the direction A `.mari-edit` group. */
 export const SEES_KICKER_CLASS =
   "px-1 text-[0.625rem] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]";
 
@@ -154,30 +161,20 @@ export type ProfessorMariConnectionOption = {
   model?: string | null;
   provider?: string;
   isDefault?: boolean;
+  /** `/connections` sends the flags as "true"/"false". */
+  defaultForAgents?: boolean | string | null;
 };
 
 export type ProfessorMariChatSummary = Chat & {
   messageCount?: number;
 };
 
-// R7: "Continue here" picks per context, so the same door does not ask again.
+// "Continue here" picks per context, so the same door does not ask again.
 // ponytail: page-session memory only; a reload asks once more. Persist it on the thread if that annoys.
 export const continuedThereByContext = new Map<string, string>();
 
-function isProfessorMariDesktopViewport() {
-  return typeof window !== "undefined" && window.matchMedia("(min-width: 640px)").matches;
-}
-
 export function ProfessorMariMobilePortal({ children, disabled = false }: { children: ReactNode; disabled?: boolean }) {
-  const [mobile, setMobile] = useState(() => !isProfessorMariDesktopViewport());
-
-  useEffect(() => {
-    const query = window.matchMedia("(max-width: 639px)");
-    const sync = () => setMobile(query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
+  const mobile = useMatchMedia(NARROW_PHONE_QUERY);
 
   if (disabled) return children;
   return mobile ? createPortal(children, document.body) : children;
@@ -217,15 +214,6 @@ export function isSupportedProfessorMariAttachment(file: File): boolean {
   return PROFESSOR_MARI_TEXT_ATTACHMENT_EXTENSIONS.has(getProfessorMariFileExtension(file.name));
 }
 
-export function readProfessorMariFileAsDataUrl(file: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(reader.error ?? new Error("Failed to read file"));
-    reader.readAsDataURL(file);
-  });
-}
-
 export function isProfessorMariImageAttachment(attachment: ProfessorMariAttachment): boolean {
   return attachment.type.startsWith("image/") && attachment.data.startsWith("data:image/");
 }
@@ -248,6 +236,36 @@ export function toMessageExtra(message: Message): Message["extra"] {
     }
   }
   return message.extra;
+}
+
+/**
+ * #5748: her last answer held changes back until you accept them. Read from the saved flag on the loaded thread's
+ * last reply, because the chips slot is ephemeral and a reload or unrelated run clears it.
+ */
+export function mariHasDeferredMutations({
+  chatId,
+  loadedMessagesChatId,
+  isBusy,
+  lastMessage,
+}: {
+  chatId: string | null;
+  loadedMessagesChatId: string | null;
+  isBusy: boolean;
+  lastMessage: Pick<Message, "role" | "extra"> | undefined;
+}): boolean {
+  const extra = lastMessage && typeof lastMessage.extra === "object" ? lastMessage.extra : null;
+  return (
+    chatId !== null &&
+    loadedMessagesChatId === chatId &&
+    !isBusy &&
+    lastMessage?.role === "assistant" &&
+    extra?.mariDeferredMutations === true
+  );
+}
+
+/** Her run is paused for your approval (a change to review, or changes held back), not over (QC Dec 6, m-10). */
+export function mariAwaitingApproval(pendingApprovals: readonly unknown[], deferredMutations: boolean): boolean {
+  return pendingApprovals.length > 0 || deferredMutations;
 }
 
 export function getProfessorMariAttachments(message: Message): ProfessorMariAttachment[] {
@@ -342,13 +360,33 @@ export function getProfessorMariMessageContext(message: Message): ProfessorMariA
   return extra.professorMariContext ?? null;
 }
 
-// One formatter for every row: building it per message per render cost ~1 ms each on a long chat.
-const mariMessageTimeFormat = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+// One formatter for every row, rebuilt when the UI language changes: building it per message per render cost
+// ~1 ms each on a long chat.
+let mariMessageTimeFormat: { locale: string | undefined; format: Intl.DateTimeFormat } | undefined;
 
 export function formatMariMessageTime(value: string): string | null {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return mariMessageTimeFormat.format(date);
+  const locale = uiLocale();
+  if (!mariMessageTimeFormat || mariMessageTimeFormat.locale !== locale) {
+    mariMessageTimeFormat = { locale, format: new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }) };
+  }
+  return mariMessageTimeFormat.format.format(date);
+}
+
+// #9340: one stand-in per context resource, so a memoized row (or the header) that shows a missing record
+// gets the same object on every render instead of re-rendering for a new one.
+const contextSubjectStandIns = new WeakMap<object, CharacterPreviewModel | LorebookPreviewModel>();
+function contextSubjectStandIn<T extends CharacterPreviewModel | LorebookPreviewModel>(
+  resource: object,
+  name: string,
+  build: () => T,
+): T {
+  const cached = contextSubjectStandIns.get(resource);
+  if (cached?.name === name) return cached as T;
+  const standIn = build();
+  contextSubjectStandIns.set(resource, standIn);
+  return standIn;
 }
 
 export function resolveContextCharacter(
@@ -356,14 +394,16 @@ export function resolveContextCharacter(
   characters: ReadonlyMap<string, CharacterPreviewModel>,
   fallbackName: string,
 ): CharacterPreviewModel | null {
-  if (context?.resource?.kind !== "character") return null;
+  const resource = context?.resource;
+  if (resource?.kind !== "character") return null;
   return (
-    characters.get(context.resource.id) ?? {
-      id: context.resource.id,
-      name: context.resource.label ?? fallbackName,
+    characters.get(resource.id) ??
+    contextSubjectStandIn(resource, resource.label ?? fallbackName, () => ({
+      id: resource.id,
+      name: resource.label ?? fallbackName,
       tags: [],
       lorebookCount: 0,
-    }
+    }))
   );
 }
 
@@ -372,17 +412,19 @@ export function resolveContextLorebook(
   lorebooks: ReadonlyMap<string, LorebookPreviewModel>,
   fallbackName: string,
 ): LorebookPreviewModel | null {
-  if (context?.resource?.kind !== "lorebook") return null;
+  const resource = context?.resource;
+  if (resource?.kind !== "lorebook") return null;
   return (
-    lorebooks.get(context.resource.id) ?? {
-      id: context.resource.id,
-      name: context.resource.label ?? fallbackName,
+    lorebooks.get(resource.id) ??
+    contextSubjectStandIn(resource, resource.label ?? fallbackName, () => ({
+      id: resource.id,
+      name: resource.label ?? fallbackName,
       category: "uncategorized",
       isGlobal: false,
       enabled: true,
       linkedNames: [],
       tags: [],
-    }
+    }))
   );
 }
 
@@ -397,6 +439,13 @@ export function retargetEditorContext(
   next: ProfessorMariContextResource | null,
 ): ProfessorMariAskContext | null {
   if (!context || !previous) return context;
+  // The same record under a new label (its name arrived after she opened): the field stays, only the name follows.
+  if (next && next.kind === previous.kind && next.id === previous.id) {
+    const onIt = context.resource?.kind === next.kind && context.resource.id === next.id;
+    return onIt && next.label && context.resource?.label !== next.label
+      ? { ...context, resource: { ...context.resource!, label: next.label } }
+      : context;
+  }
   const onOldEditor = context.resource?.kind === previous.kind && context.resource.id === previous.id;
   const pickedOldEditor = context.commandCenterResultId === `${previous.kind}:${previous.id}`;
   if (!onOldEditor && !pickedOldEditor && context.field === undefined && context.fieldId === undefined) return context;
@@ -455,11 +504,14 @@ export function getMessageThinking(message: Message): string | null {
 
 export type ProfessorMariRecovery = {
   text: string;
+  replacement?: MariReplyReplacement & { userMessageId: string };
+  /** Kept locally even when the server failed before it could save the submitted turn. */
+  mariPresetId?: string;
   attachments: ProfessorMariAttachment[];
   context: ProfessorMariAskContext | null;
   /** What the message linked with `@`; a retry links it again. */
   references?: MariComposerReference[];
-  kind: "provider" | "tool" | "context" | "general";
+  kind: "provider" | "tool" | "toolCalls" | "context" | "general";
   /** What the provider or server said, shown under the error. */
   detail?: string;
   /** The optimistic bubble of the failed message, replaced when you retry. */
@@ -468,10 +520,12 @@ export type ProfessorMariRecovery = {
   inComposer?: boolean;
   /** The server put this queued message back in the queue, so a retry takes it from there. */
   pendingMessageId?: string;
+  /** A checkpoint or a queued request that the server confirmed is already in the transcript. */
+  savedUserMessageId?: string;
 };
 
 export function classifyProfessorMariFailure(error: unknown): ProfessorMariRecovery["kind"] {
-  const kinds = new Set<ProfessorMariRecovery["kind"]>(["provider", "tool", "context", "general"]);
+  const kinds = new Set<ProfessorMariRecovery["kind"]>(["provider", "tool", "toolCalls", "context", "general"]);
   const explicitKind = (value: unknown) => {
     if (!value || typeof value !== "object" || Array.isArray(value)) return null;
     const kind = (value as Record<string, unknown>).kind;
@@ -482,9 +536,20 @@ export function classifyProfessorMariFailure(error: unknown): ProfessorMariRecov
   const structuredKind = explicitKind(error) ?? (error instanceof ApiError ? explicitKind(error.payload) : null);
   if (structuredKind) return structuredKind;
   const message = getPrivilegedActionErrorMessage(error, "").toLowerCase();
+  // The model or its server turns down tool calls (tool_choice): her tools never ran, so "one of her tools could not
+  // run" sent people looking at the wrong thing (QC panel 8 V-69).
+  if (connectionErrorCause(message) === "toolCalls") return "toolCalls";
+  // The provider refused the request (quota, billing, key, rate limit): checked first, since its words ("tokens per
+  // minute", "limit") would otherwise read as a context problem.
+  if (
+    /quota|billing|credit|insufficient|rate.?limit|unauthori[sz]ed|forbidden|api key|\b(401|402|403|429)\b/.test(
+      message,
+    )
+  )
+    return "provider";
   if (/context|token|prompt|too large|limit/.test(message)) return "context";
   if (/tool|sandbox|capability|permission|workspace|shell|file/.test(message)) return "tool";
-  if (/connection|provider|model|api|network|timeout|timed out|remote/.test(message)) return "provider";
+  if (/connection|provider|endpoint|model|api|network|timeout|timed out|remote/.test(message)) return "provider";
   return "general";
 }
 

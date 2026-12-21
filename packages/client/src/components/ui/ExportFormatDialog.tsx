@@ -1,10 +1,29 @@
+import { useEffect, useId, useState } from "react";
 import { FileJson, ImageDown, Layers, X } from "lucide-react";
 import { Modal } from "./Modal";
+import { Checkbox } from "./Checkbox";
 import { cn } from "../../lib/utils";
-import { SETTINGS_BUTTON_CLASS } from "../panels/settings/SettingControls";
+import { SHEET_BUTTON_QUIET, SHEET_BUTTON_SECONDARY } from "./neutral-surface-styles";
 import { useTranslation as useUiTranslation } from "react-i18next";
 
 export type ExportFormatChoice = "native" | "compatible" | "compatible-png";
+
+/** Choices the window adds to a format: whether a Compatible PNG card carries the sprites. */
+export interface ExportFormatOptions {
+  includeSprites: boolean;
+}
+
+/** What the sprites would add to one PNG card. `null` (a batch) offers the choice without a size. */
+export interface ExportPngSprites {
+  count: number;
+  bytes: number;
+}
+
+/** "about 7.5 MB" / "about 320 KB" for the export window. */
+export function formatApproxSize(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
 
 /** Additional formats a caller can offer next to the standard ones. */
 export interface ExportFormatExtraOption {
@@ -24,34 +43,81 @@ interface ExportFormatDialogProps {
   showPngOption?: boolean;
   extraOptions?: ExportFormatExtraOption[];
   onClose: () => void;
-  onSelect: (format: ExportFormatChoice) => void;
+  onSelect: (format: ExportFormatChoice, options: ExportFormatOptions) => void;
+  /**
+   * With the PNG option: the sprites one card would add, or `null` for a batch. A card with no sprites passes
+   * `{ count: 0 }` and gets no choice. Left out, the window offers no sprite choice.
+   */
+  pngSprites?: ExportPngSprites | null;
   onSelectExtra?: (id: string) => void;
+  /** A note under the description about what a format leaves out (e.g. a linked lorebook). */
+  notice?: string | null;
+  /** More notes like `notice`, each with buttons that fix what it says ("Save changes", "Export the lorebook too"). */
+  notices?: ExportFormatNotice[];
+}
+
+export interface ExportFormatNotice {
+  id: string;
+  text: string;
+  actions?: Array<{ id: string; label: string; onClick: () => void; disabled?: boolean }>;
 }
 
 export function ExportFormatDialog({
   open,
   title,
-  description = "Choose how Marinara should package this export.",
-  nativeDescription = "Keeps Marinara-specific fields, folders, metadata, and import fidelity.",
-  compatibleDescription = "Uses folderless, platform-friendly JSON where possible for tools like SillyTavern and Chub.",
-  pngDescription = "Chara Card V2 PNG with the avatar baked in — works in SillyTavern, Chub, and Risu.",
+  description,
+  nativeDescription,
+  compatibleDescription,
+  pngDescription,
   showPngOption = false,
   extraOptions = [],
   onClose,
   onSelect,
   onSelectExtra,
+  notice,
+  notices = [],
+  pngSprites,
 }: ExportFormatDialogProps) {
   const { t: localizeUi } = useUiTranslation();
+  const spritesId = useId();
+  // Off each time the window opens: a Compatible card is for other apps, and sprites can make it many MB (p10-07).
+  const [includeSprites, setIncludeSprites] = useState(false);
+  useEffect(() => {
+    if (open) setIncludeSprites(false);
+  }, [open]);
+  const offerSprites = showPngOption && pngSprites !== undefined && (pngSprites === null || pngSprites.count > 0);
+  const resolvedDescription = description ?? localizeUi("ui.modals.export.defaultDescription");
+  const resolvedNativeDescription = nativeDescription ?? localizeUi("ui.modals.export.nativeDescription");
+  const resolvedCompatibleDescription =
+    compatibleDescription ?? localizeUi("ui.modals.export.compatibleJsonDescription");
+  const resolvedPngDescription = pngDescription ?? localizeUi("ui.modals.export.compatiblePngDescription");
   const options: Array<{
     id: ExportFormatChoice | string;
     label: string;
     icon: typeof Layers;
     description: string;
   }> = [
-    { id: "native", label: "Marinara Native", icon: Layers, description: nativeDescription },
-    { id: "compatible", label: "Compatible JSON", icon: FileJson, description: compatibleDescription },
+    {
+      id: "native",
+      label: localizeUi("ui.modals.export.nativeLabel"),
+      icon: Layers,
+      description: resolvedNativeDescription,
+    },
+    {
+      id: "compatible",
+      label: localizeUi("ui.modals.export.compatibleJsonLabel"),
+      icon: FileJson,
+      description: resolvedCompatibleDescription,
+    },
     ...(showPngOption
-      ? [{ id: "compatible-png" as const, label: "Compatible PNG Card", icon: ImageDown, description: pngDescription }]
+      ? [
+          {
+            id: "compatible-png" as const,
+            label: localizeUi("ui.modals.export.compatiblePngLabel"),
+            icon: ImageDown,
+            description: resolvedPngDescription,
+          },
+        ]
       : []),
     ...extraOptions,
   ];
@@ -59,9 +125,45 @@ export function ExportFormatDialog({
   const gridColumns = options.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2";
 
   return (
-    <Modal open={open} onClose={onClose} title={title} width="max-w-lg">
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={title}
+      width="max-w-lg"
+      closeButtonClassName="max-sm:hidden"
+      footer={
+        <button type="button" onClick={onClose} className={SHEET_BUTTON_QUIET}>
+          <X size="0.75rem" />
+          {localizeUi("chat.delete.dialog.cancel")}
+        </button>
+      }
+    >
       <div className="space-y-4">
-        <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">{description}</p>
+        <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">{resolvedDescription}</p>
+        {[...(notice ? [{ id: "notice", text: notice } as ExportFormatNotice] : []), ...notices].map((entry) => (
+          <div
+            key={entry.id}
+            className="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)]/55 px-3 py-2 text-xs leading-relaxed text-[var(--foreground)]"
+            data-export-notice={entry.id}
+          >
+            <p>{entry.text}</p>
+            {entry.actions?.length ? (
+              <div className="flex flex-wrap gap-2">
+                {entry.actions.map((action) => (
+                  <button
+                    key={action.id}
+                    type="button"
+                    className={cn(SHEET_BUTTON_SECONDARY, "md:min-h-9 max-md:min-h-11")}
+                    disabled={action.disabled}
+                    onClick={action.onClick}
+                  >
+                    {action.label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ))}
         <div className={cn("grid gap-2", gridColumns)}>
           {options.map((option) => {
             const Icon = option.icon;
@@ -70,7 +172,11 @@ export function ExportFormatDialog({
                 key={option.id}
                 type="button"
                 onClick={() =>
-                  extraIds.has(option.id) ? onSelectExtra?.(option.id) : onSelect(option.id as ExportFormatChoice)
+                  extraIds.has(option.id)
+                    ? onSelectExtra?.(option.id)
+                    : onSelect(option.id as ExportFormatChoice, {
+                        includeSprites: offerSprites && includeSprites && option.id === "compatible-png",
+                      })
                 }
                 className={cn(
                   "group flex min-h-[8.5rem] flex-col items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--secondary)]/55 p-4 text-left transition-all",
@@ -90,12 +196,27 @@ export function ExportFormatDialog({
             );
           })}
         </div>
-        <div className="flex justify-end">
-          <button type="button" onClick={onClose} className={SETTINGS_BUTTON_CLASS}>
-            <X size="0.75rem" />
-            {localizeUi("chat.delete.dialog.cancel")}
-          </button>
-        </div>
+        {offerSprites ? (
+          <div className="flex items-start gap-2 text-xs leading-relaxed text-[var(--foreground)]" data-export-sprites="">
+            <Checkbox
+              id={spritesId}
+              className="mt-0.5 shrink-0"
+              checked={includeSprites}
+              onChange={(event) => setIncludeSprites(event.target.checked)}
+            />
+            <label htmlFor={spritesId} className="cursor-pointer">
+              {pngSprites
+                ? localizeUi("ui.modals.export.includeSpritesSized", {
+                    count: pngSprites.count,
+                    size: formatApproxSize(pngSprites.bytes),
+                  })
+                : localizeUi("ui.modals.export.includeSprites")}
+              <span className="block text-[0.6875rem] text-[var(--muted-foreground)]">
+                {localizeUi("ui.modals.export.includeSpritesHint")}
+              </span>
+            </label>
+          </div>
+        ) : null}
       </div>
     </Modal>
   );

@@ -1,3 +1,31 @@
+import { scrollBehavior } from "../../lib/reduced-motion";
+import { VersionDiffText } from "../cards/VersionDiffText";
+import { defaultAvatarCropFor, focusAvatarCrop } from "../../lib/avatar-default-crop";
+import { cardGalleryTileSrc } from "../../lib/card-gallery-tile-src";
+import { Images as VersionImagesIcon } from "lucide-react";
+import { ImageGenerateIcon } from "../ui/image-generate-icon";
+import { CardProseSectionHeader as SectionHeader, CardProseTextarea as TextareaTab } from "../cards/CardProse";
+import { useLocalizedUiText } from "../../localization/use-localized-ui-text";
+import { CARD_IMAGES_SUBSECTIONS, CardImagesTab, SelfieInstructionsField } from "../cards/CardImagesTab";
+import { useCardEditorDraft } from "../../hooks/use-card-editor-draft";
+import { useCardEditorSave } from "../../hooks/use-card-editor-save";
+import { CardEditor } from "../cards/CardEditor";
+import { CardFieldsTab, type CardFieldsTabField } from "../cards/CardFieldsTab";
+import { useWardrobeSpriteJumps, type CardWardrobeJumps } from "../cards/use-wardrobe-sprite-jumps";
+import { CardRpgFields, DEFAULT_RPG_STATS } from "../cards/CardRpgFields";
+import { CardColors } from "../cards/CardColors";
+import { useCardGallerySelection } from "../cards/use-card-gallery-selection";
+import { CardIdentityFields } from "../cards/CardIdentityFields";
+import { SpriteImageImport } from "./SpriteImageImport";
+import { SpritesInChats } from "./SpritesInChats";
+import {
+  useSpriteLibrary,
+  SpriteLibraryShell,
+  SpriteSelection,
+  SpriteFolderGrid,
+  type SpriteLibraryWardrobe,
+  SpriteFolderSelect,
+} from "./SpriteLibrary";
 // ──────────────────────────────────────────────
 // Character Editor — Full-page detail view
 // Replaces the chat area when editing a character.
@@ -10,18 +38,20 @@ import {
   useCallback,
   useId,
   useMemo,
+  useEffectEvent,
+  useLayoutEffect,
   type ChangeEvent,
   type ReactNode,
-  type Ref,
   type SyntheticEvent,
 } from "react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useCharacter,
+  useCharacters,
   useAllCharacterCatalog,
+  useCharacterCatalogTags,
   useUpdateCharacter,
-  useGenerateCharacterSummary,
   useGenerateCharacterConvoProfile,
   useUploadAvatar,
   useRemoveAvatar,
@@ -30,19 +60,14 @@ import {
   useCreatePersona,
   useUploadPersonaAvatar,
   useCharacterSprites,
+  useImportSpriteFolder,
+  spriteLabelForFile,
   useCharacterGalleryImages,
-  useCharacterGalleryClips,
+  useCharacterSheetImageUrl,
   useUploadCharacterGalleryImage,
   useBakeCharacterGalleryImages,
-  useDeleteCharacterGalleryImage,
   useSetCharacterGalleryImageAsAvatar,
-  useDeleteCharacterGalleryClip,
-  useUpdateCharacterGalleryClipTrim,
-  useUploadCharacterGalleryClip,
-  useUploadCharacterGalleryVideo,
   useTagCharacterGalleryImage,
-  useGenerateCharacterCallVideoClips,
-  useGenerateCharacterCustomCallVideoClip,
   useUploadSprite,
   useDeleteSprite,
   useRenameSprite,
@@ -50,48 +75,87 @@ import {
   useCleanupSavedSprites,
   useRestoreSpriteCleanupBackup,
   useSpriteCapabilities,
-  useCharacterVersions,
-  useRestoreCharacterVersion,
-  useDeleteCharacterVersion,
-  useRenameCharacterVersion,
-  useResetCharacterVersions,
+  characterKeys,
   spriteKeys,
   type CharacterCallVideoGenerationInput,
   type CharacterGalleryClip,
   type CharacterGalleryImage,
   type SpriteInfo,
+  useCardGalleryClips,
+  useCardVersions,
+  useDeleteCardGalleryClip,
+  useDeleteCardGalleryImage,
+  useDeleteCardVersion,
+  useGenerateCardCallVideoClips,
+  useGenerateCardCustomCallVideoClip,
+  useRenameCardVersion,
+  useResetCardVersions,
+  useRestoreCardVersion,
+  useUpdateCardGalleryClipTrim,
+  useUploadCardGalleryClip,
+  useUploadCardGalleryVideo,
+  usePersonaCardRows,
 } from "../../hooks/use-characters";
 import { ConvoProfileFields } from "./ConvoProfileFields";
+import { CharacterGreetingWand } from "./CharacterGreetingWand";
 import { ONBOARDING_FIELD_COPY } from "./onboarding-field-copy";
 import { CharacterScheduleEditorModal } from "../chat/CharacterScheduleEditorModal";
+import {
+  getLinkedCharacterNames,
+  getOutOfDateLinkPartners,
+  readScheduleLinkRoster,
+} from "../../lib/character-schedule-links";
 import { useUIStore } from "../../stores/ui.store";
 import { lorebookKeys, useLorebook, useUpdateLorebook } from "../../hooks/use-lorebooks";
 import { useConnections } from "../../hooks/use-connections";
 import { useInstalledCapabilityPackages } from "../../hooks/use-capability-packages";
 import { RulesetSheetsSection } from "../rulesets/RulesetSheetsSection";
-import { showConfirmDialog, showPromptDialog } from "../../lib/app-dialogs";
-import { formatCardVersionTimestamp, getCardVersionTitle } from "../../lib/card-version-history";
+import { CharacterCombatIconSection } from "./GameModeIconSection";
+import { showChoiceDialog, showConfirmDialog, showPromptDialog } from "../../lib/app-dialogs";
+import { confirmSoftDelete } from "../../lib/soft-delete-confirm";
+import {
+  cardVersionRowLines,
+  COMPARE_CHANGES_ONLY_BY_DEFAULT,
+  formatCardVersionTimestamp,
+  getCardVersionTitle,
+  showsComparedField,
+} from "../../lib/card-version-history";
 import { dataImageUrlToFile } from "../../lib/data-image-file";
-import { mergeEmbeddedCharacterCardFields } from "../../lib/character-import";
+import { galleryCreateSeeds, saveGalleryCreation } from "../../lib/gallery-create-save";
+import { omitUnchangedKeys, rebaseForm } from "../../lib/form-rebase";
+import { formFieldValue, withFormFieldValue } from "../../lib/mari-editor-fields";
+import { MariFieldReview, MariFieldReviewProvider, useMariFieldReview } from "./MariFieldReview";
+import { listEmbeddedCardChanges, readCharacterCardData } from "../../lib/character-import";
 import { parsePngCharacterCard } from "../../lib/png-parser";
-import { SpriteGenerationModal } from "../ui/SpriteGenerationModal";
-import { AvatarGenerationModal } from "../ui/AvatarGenerationModal";
-import { AvatarCropWidget } from "../ui/AvatarCropWidget";
+import {
+  openSpriteGenerator,
+  SpriteGeneratorSlot,
+  useSpriteGeneratorOpen,
+  useSpriteLibraryReturn,
+  type SpriteGeneratorProps,
+} from "../ui/SpriteGeneratorHost";
+import {
+  AvatarGenerationModal,
+  type GalleryCreateResult,
+  type GeneratedImageMetadata,
+} from "../ui/AvatarGenerationModal";
+import { AvatarCropWidget, FullImageView } from "../ui/AvatarCropWidget";
 import { AvatarReplaceActions } from "../ui/AvatarReplaceActions";
 import { EditorAvatarTileActions } from "../ui/EditorAvatarTileActions";
 import { CallClipGenerationModal } from "../ui/CallClipGenerationModal";
 import { ImageUploadDropzone } from "../ui/ImageUploadDropzone";
 import { CustomEmojiTagButton } from "../ui/CustomEmojiTagButton";
+import { GalleryCleanUpButton } from "../ui/GalleryCleanUpButton";
+import { GalleryDescribeButton } from "../ui/GalleryDescribeButton";
+import { useSaveGalleryDescription } from "../../hooks/use-gallery-descriptions";
 import { CharacterRegexSection } from "./CharacterRegexSection";
 import { CharacterVoicePicker } from "./CharacterVoicePicker";
 import { NameAliasesSection } from "../ui/NameAliasesSection";
 import {
   ArrowDown,
-  ArrowLeft,
+  ArrowRightLeft,
   ArrowUp,
-  Save,
   User,
-  MoreHorizontal,
   IdCard,
   Settings2,
   Library,
@@ -107,11 +171,10 @@ import {
   Upload,
   Plus,
   Palette,
-  FolderOpen,
   Film,
   Link2,
-  Loader2,
   Swords,
+  Dices,
   Crop,
   ImageDown,
   Download,
@@ -119,6 +182,7 @@ import {
   Wand2,
   UserPlus,
   Code2,
+  Columns2,
   History,
   RotateCcw,
   Scissors,
@@ -128,47 +192,74 @@ import {
   Check,
   Volume2,
   Sparkles,
+  ChevronUp,
 } from "lucide-react";
 import { PresetVariablesEditor } from "../presets/PresetVariablesEditor";
 import { requestProfessorMariOpen } from "../../lib/professor-mari-open";
 import { MariContextChip } from "../chat/MariContextChip";
-import { cn, copyToClipboard, generateClientId, getAvatarCropStyle } from "../../lib/utils";
+import { DescriptionSplitDialog } from "./DescriptionSplitDialog";
+import { requestMariDescriptionSplit } from "../../lib/description-split-mari";
 import {
-  independentCardFields,
-  personaFromCard,
+  GREETING_LIST_MIN,
+  parseGreeting,
+  parseGreetings,
+  setGreetingHeader,
+  splitGreetingHeader,
+} from "../../lib/character-greetings";
+import { GreetingHeaderFields, GreetingListFilter, GreetingRow } from "./CharacterGreetingList";
+import { cn, copyToClipboard, generateClientId, getAvatarCropStyle } from "../../lib/utils";
+import { tabPlaceKey, useTabPlace } from "../../lib/tab-place";
+import {
   applyBakedGreetingImages,
+  applyDescriptionSplit,
+  DESCRIPTION_SPLIT_VERSION,
   findGreetingImageUrls,
   getCardVariableChipNames,
+  readConvoBehaviorInstruction,
+  getGreetingVariableChipNames,
   normalizeAvatarCrop,
   readBakedGreetingImages,
+  hasBakedGreetingImages,
   restoreBakedGreetingImages,
+  splitCharacterDescription,
+  bumpCardVersion,
+  type DescriptionSplitResult,
   type WeekSchedule,
 } from "@marinara-engine/shared";
-import { extractColorsFromImage } from "../../lib/avatar-color-extraction";
 import { buildCardAssetMarkdown } from "../../lib/card-asset-links";
 import { HelpTooltip } from "../ui/HelpTooltip";
 import { api } from "../../lib/api-client";
 import { downloadSpriteFile } from "../../lib/sprite-download";
 import { downloadUrlToDevice, shouldUseIosImageShare } from "../../lib/file-download";
-import { ImageDownloadButton } from "../ui/ImageDownloadButton";
-import { useDialogFocusScope } from "../../hooks/use-dialog-focus-scope";
-import { ColorPicker } from "../ui/ColorPicker";
+import { EntityImageLightbox } from "../ui/EntityImageLightbox";
+import { EntityAvatarLightbox } from "../ui/EntityAvatarLightbox";
+import { usePrepareAvatarEdit, type EntityEditableImage } from "../../hooks/use-entity-image-edit";
+import type { GalleryImageUploadMetadata } from "../../hooks/use-characters";
 import { StatIconPicker } from "../ui/StatIconPicker";
 import { MacroTextarea } from "../ui/MacroTextarea";
 import { Modal } from "../ui/Modal";
+import { useCharacterCardUpdate } from "./useCharacterCardUpdate";
+import {
+  SHEET_BUTTON_DESTRUCTIVE,
+  SHEET_BUTTON_PRIMARY,
+  SHEET_BUTTON_QUIET,
+  SHEET_BUTTON_SECONDARY,
+} from "../ui/neutral-surface-styles";
 import { SpriteFrameEditor } from "../ui/SpriteFrameEditor";
 import { SpriteWandCleanupEditor } from "../ui/SpriteWandCleanupEditor";
-import { ExportFormatDialog, type ExportFormatChoice } from "../ui/ExportFormatDialog";
-import { EditorTabNavigation } from "../ui/EditorTabNavigation";
+import { ContextMenu, type ContextMenuItem } from "../ui/ContextMenu";
+import { CardExportDialog } from "./CardExportDialog";
 import { useEditorSections } from "../../hooks/use-editor-sections";
-import { useEditorLeaveSave } from "../../hooks/use-editor-leave-save";
+import { useMariCompanionEditor, useMariEditorFields } from "../../hooks/use-mari-editor-fields";
+import { useEditorLeaveSave, useEditorSaveVersionShortcut } from "../../hooks/use-editor-leave-save";
+import { useMoveCard } from "../../hooks/use-move-card";
 import { LazyEditorSection } from "../ui/LazyEditorSection";
 import { leaveWithoutSaving } from "../../lib/editor-leave";
 import { EditorSectionAnchor, EditorSectionJumps } from "../ui/EditorSectionJumps";
 import { SETTINGS_BUTTON_CLASS, SettingsSwitch } from "../panels/settings/SettingControls";
 import {
   characterOnboardingSchema,
-  createDefaultRpgStatPools,
+  findPersonaVariableUses,
   getOnboardingVariables,
   getRelevantOnboardingVariables,
   hasOnboardingContent,
@@ -180,10 +271,15 @@ import {
   ONBOARDING_PLAYER_VARIABLE,
   resolveOnboardingPersona,
   resolveOnboardingQuestions,
-  syncRpgHpFromPools,
   withUniqueOnboardingIds,
   validateOnboarding,
   type CharacterCardVersion,
+  normalizeCardFieldAlternatives,
+  normalizeWardrobeItems,
+  type CardFieldKey,
+  type CardFieldDraft,
+  independentCardFields,
+  personaFromCard,
   type CharacterData,
   type CharacterOnboarding,
   type CharacterOnboardingVariable,
@@ -194,8 +290,10 @@ import {
   type CharacterTrackerCustomFieldDefault,
   type ConversationCallCharacterVideoClipKind,
   type ConvoBehaviorConfig,
-  type RPGStatPool,
   type RPGStatsConfig,
+  type RPGStatPool,
+  syncRpgHpFromPools,
+  PROFESSOR_MARI_ID,
 } from "@marinara-engine/shared";
 import { parseTrackerCardColorConfig, serializeTrackerCardColorConfig } from "../../lib/tracker-card-colors";
 import {
@@ -206,52 +304,78 @@ import {
 } from "../../lib/stat-icon-assignments";
 import { useQuoteFormatter } from "../../hooks/use-quote-formatter";
 import { LorebookAssignmentSection } from "../lorebooks/LorebookAssignmentSection";
-import { isOverhaulLook, useOverhaulLook, useOverhaulStore } from "../../stores/overhaul.store";
+import { isOverhaulLook, useOverhaulLook, useOverhaulMobile, useOverhaulStore } from "../../stores/overhaul.store";
+import { useThreePaneSidebarFold } from "../../hooks/use-three-pane-sidebar-fold";
+import { useMatchMedia } from "../../hooks/use-match-media";
 import { GameModeSheet } from "../overhaul/GameModeSheet";
-import { AddFieldChips, EditorCrumbs, EditorRail, RailMoreMenu } from "../overhaul/EditorRail";
+import { ClassicCardSection } from "../overhaul/ClassicCardSection";
+import { AddFieldChips, EditorRail } from "../overhaul/EditorRail";
+import { CardInspector } from "../overhaul/ultrawide/CardInspector";
+import { CardTokenTotal } from "../overhaul/CardTokenTotal";
+import { OvEditorHead, saveVersionLabels } from "../overhaul/EditorChrome";
 import { CopyIdLine } from "../overhaul/CopyIdLine";
 import { openLibrarySection } from "../overhaul/library-navigation";
-import { useStartChatFromCharacter } from "../../hooks/use-start-chat-from-character";
+import { CharacterChatButton } from "../overhaul/CharacterChatButton";
 import { useTranslation, useTranslation as useUiTranslation } from "react-i18next";
+import { Spinner } from "../ui/Spinner";
+import { Select } from "../ui/Select";
+import { characterFavoriteUpdate } from "./character-export-lorebooks";
+import { quotedName, toastMovedToRecentlyDeleted } from "../../lib/library-trash";
 
 // ── Tabs ──
 const TABS = [
   { id: "metadata", label: "Metadata", icon: User },
   { id: "card", label: "Card", icon: IdCard },
-  { id: "onboarding", label: "Onboarding", icon: UserPlus },
+  { id: "onboarding", label: "Player Setup", icon: UserPlus },
   { id: "convo", label: "Convo", icon: MessageCircle },
   { id: "lorebook", label: "Lorebook", icon: Library },
-  { id: "sprites", label: "Sprites", icon: Image },
-  { id: "gallery", label: "Gallery", icon: Camera },
+  { id: "images", label: "Images", icon: Image },
   { id: "colors", label: "Colors", icon: Palette },
   { id: "voice", label: "Voice", icon: Volume2 },
+  { id: "rpstats", label: "Roleplay stats", icon: Dices },
   { id: "stats", label: "Stats", icon: Swords },
   { id: "advanced", label: "Advanced", icon: Settings2 },
 ] as const;
+
+/** The classic look keeps roleplay stats inside its Stats tab; only the new layout splits them out. */
+const CLASSIC_TABS = TABS.filter((tab) => tab.id !== "rpstats");
+/** Sub-sections of Images (Sprites, Gallery...): a jump to one waits for Images to load. */
+const CARD_IMAGES_SUBSECTION_IDS = Object.values(CARD_IMAGES_SUBSECTIONS);
 
 type TabId = (typeof TABS)[number]["id"];
 
 /** UI overhaul: plain names for the sections in the editor's left rail. */
 const OVERHAUL_SECTION_LABELS: Record<TabId, string> = {
   metadata: "Details",
-  card: "The Card",
-  onboarding: "Onboarding",
-  convo: "Convo profile",
-  lorebook: "Lorebook",
-  sprites: "Sprites",
-  gallery: "Gallery",
+  card: "Card",
+  onboarding: "Player setup",
+  convo: "Conversation profile",
+  lorebook: "Character lorebook",
+  images: "Images",
   colors: "Colors",
   voice: "Voice",
+  rpstats: "Roleplay stats",
   stats: "Game Mode",
   advanced: "Advanced",
 };
 
 /** UI overhaul: the card comes first; Details (creator, version…) sits near the end. */
-const OVERHAUL_TAB_ORDER = [
-  ...TABS.filter((tab) => tab.id !== "metadata" && tab.id !== "advanced"),
-  TABS[0],
-  TABS[TABS.length - 1],
-];
+const OVERHAUL_TAB_ORDER = (
+  [
+    "card",
+    "onboarding",
+    "lorebook",
+    "images",
+    "colors",
+    "voice",
+    // The mode sections sit together, in mode order (owner 2026-11-07).
+    "convo",
+    "rpstats",
+    "stats",
+    "metadata",
+    "advanced",
+  ] as const
+).map((id) => TABS.find((tab) => tab.id === id)!);
 
 /** UI overhaul: card fields that only show once they hold text or are added. */
 const OVERHAUL_OPTIONAL_CARD_FIELDS = [
@@ -259,13 +383,16 @@ const OVERHAUL_OPTIONAL_CARD_FIELDS = [
   { id: "personality", label: "Personality" },
   { id: "backstory", label: "Backstory" },
   { id: "appearance", label: "Appearance" },
+  { id: "wardrobe", label: "Wardrobe" },
   { id: "scenario", label: "Scenario" },
+  { id: "publicFace", label: "Public summary" },
 ] as const;
+/** Section anchor of an optional card field ("publicFace" lives at character-card-public-face). */
+function overhaulCardAnchor(id: string) {
+  return id === "publicFace" ? "character-card-public-face" : `character-card-${id}`;
+}
 /** Dialogue fields that, in the overhaul, also start hidden behind "+" chips. */
-const OVERHAUL_OPTIONAL_DIALOGUE_FIELDS = [
-  { id: "alternate_greetings", label: "Alternate Greeting" },
-  { id: "mes_example", label: "Example Dialogue" },
-] as const;
+const OVERHAUL_OPTIONAL_DIALOGUE_FIELDS = [{ id: "mes_example", label: "Example dialogue" }] as const;
 
 function overhaulHasText(value: unknown) {
   return typeof value === "string" && value.trim().length > 0;
@@ -277,26 +404,32 @@ const CHARACTER_CARD_SECTIONS = [
   { id: "character-card-personality", label: "Personality" },
   { id: "character-card-backstory", label: "Backstory" },
   { id: "character-card-appearance", label: "Appearance" },
+  { id: "character-card-wardrobe", label: "Wardrobe", labelKey: "ui.cards.wardrobe.title" },
   { id: "character-card-scenario", label: "Scenario" },
+  {
+    id: "character-card-public-face",
+    label: "Public summary",
+    labelKey: "chat.settings.inlineEditor.fields.publicFace",
+  },
   { id: "character-card-dialogue", label: "Dialogue" },
 ] as const;
 
 const CHARACTER_ONBOARDING_SECTIONS = [
   {
     id: "character-onboarding-card-questions",
-    label: "Character Questions",
+    label: "Character questions",
     labelKey: "ui.characters.onboarding.cardQuestions",
   },
   // Persona questions come second in the tab, not last: the persona FIELDS they
   // fill are rendered after them, so listing this after Scenario made the nav
   // disagree with the page it scrolls.
-  { id: "character-onboarding-questions", label: "Persona Questions", labelKey: "ui.characters.onboarding.questions" },
+  { id: "character-onboarding-questions", label: "Persona questions", labelKey: "ui.characters.onboarding.questions" },
   // One entry for the whole group, the way "Dialogue" covers Dialogue &
   // Greetings. The five fields it holds are a single template, so five chips
   // repeated the same thing five times.
   {
     id: "character-onboarding-template",
-    label: "Persona Template",
+    label: "Persona template",
     labelKey: "ui.characters.onboarding.personaTemplate",
   },
   { id: "character-onboarding-preview", label: "Rendered preview" },
@@ -309,6 +442,15 @@ const CHARACTER_ONBOARDING_SECTIONS = [
  * goes through `updateExtension` instead of `updateField`.
  */
 type CardVariableField = "description" | "personality" | "backstory" | "appearance" | "scenario";
+
+type CharacterSheetUpdate = {
+  characterSheetImageId?: string | null;
+  useCharacterSheetAsReference?: boolean;
+};
+
+function isCardVariableField(field: CardFieldKey): field is CardVariableField {
+  return field !== "summary" && field !== "mes_example" && field !== "publicFace";
+}
 
 const ONBOARDING_ISSUE_KEYS: Record<Exclude<OnboardingIssue["code"], "plainIf" | "unknownName">, string> = {
   emptyName: "ui.characters.onboarding.issueEmptyName",
@@ -350,22 +492,19 @@ const CHARACTER_SCENARIO_HELP =
   "The default setting or situation for new interactions. Use it to establish where the scene starts and what is already happening.";
 
 const CHARACTER_DIALOGUE_HELP =
-  "First Message opens a new chat. Alternate Greetings provide other opening options. Example Dialogue teaches voice and formatting; use <START> to separate examples and {{user}} / {{char}} as placeholders.";
+  "First message opens new Roleplay chats. Alternate greetings are other openings to swipe to. Example dialogue teaches voice and formatting; use <START> to separate examples and {{user}} / {{char}} as placeholders.";
 
 const CHARACTER_ADVANCED_HELP =
-  "Character-specific prompt controls. System Prompt is injected through the preset's character block, Post-History Instructions appear near generation time, and Depth Prompt inserts a reminder at a selected point in chat history.";
+  "Character-specific prompt controls. System prompt is injected through the preset's character block, Post-history instructions appear near generation time, and Depth prompt inserts a reminder at a selected point in chat history.";
 
 const CHARACTER_GALLERY_HELP =
   "These images belong to the character, so deleting a chat does not remove them. Use this for reference sheets, outfit variants, or imported ST-style character image packs. Chat gallery is still best for scene-specific illustrations and generated message attachments.";
-
-const CHARACTER_SPRITES_HELP =
-  "Upload sprites one by one, or use Upload Folder to bulk-import a folder of PNGs. Each filename becomes the expression name, for example admiration.png becomes admiration. To rotate variants, share a prefix before an underscore, for example happy_01.png and happy_blush.png. Enable the Expression Engine agent so roleplay can pick matching sprites from detected emotions. Sprites appear as VN-style overlays in the chat area.";
 
 const CHARACTER_STATS_HELP =
   "HP is injected into the prompt so the AI knows the character's current health. Attributes are custom stats, like STR or DEX, that define the character's capabilities. The Character Tracker agent can adjust values based on combat, healing, and narrative events. Values set here serve as the initial/default state for new conversations.";
 
 const CHARACTER_COLORS_HELP =
-  "Name color is applied to the character's display name in chat. Gradients use CSS linear-gradient. Dialogue color applies to text inside dialogue quotation marks and can optionally be bolded from Settings. Box color sets the background color of the character's message bubble in roleplay mode. An empty dialogue color uses the default from Settings > Appearance; other empty fields use theme colors.";
+  "Name color is applied to the character's display name in chat. Gradients use CSS linear-gradient. Dialogue color applies to text inside dialogue quotation marks and can optionally be bolded from Settings. Box color sets the background color of the character's message bubble in roleplay mode. An empty dialogue color uses the default from Settings › Appearance; other empty fields use theme colors.";
 
 const CHARACTER_LOREBOOK_HELP =
   "Attach lorebook/world-info entries to this character. Entries trigger from keywords during conversation; embedded card lorebooks can be imported into Marinara as linked lorebooks for deeper editing.";
@@ -414,7 +553,17 @@ const CHARACTER_QUOTE_FIELD_KEYS = new Set<string>([
   "creator_notes",
 ]);
 
-const CHARACTER_QUOTE_EXTENSION_KEYS = new Set(["appearance", "backstory"]);
+const CHARACTER_QUOTE_EXTENSION_KEYS = new Set(["appearance", "backstory", "publicFace"]);
+
+function readSavedCardData(row: unknown): CharacterData | undefined {
+  const raw = (row as { data?: unknown } | null)?.data;
+  try {
+    const data = typeof raw === "string" ? JSON.parse(raw) : raw;
+    return data && typeof data === "object" && typeof data.name === "string" ? (data as CharacterData) : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 function formatCharacterFieldValue<K extends keyof CharacterData>(
   key: K,
@@ -439,16 +588,31 @@ function formatCharacterExtensionValue(key: string, value: unknown, formatQuotes
   return value;
 }
 
+/** A link that opens a section (the game's "Edit sheet") shows it even before it's in use. */
+function initialOverhaulSections(): string[] {
+  const tab = useUIStore.getState().characterDetailInitialTab;
+  return tab && tab !== "card" && tab !== "metadata" ? [tab] : [];
+}
+
+/** The example-dialogue separator every frontend reads; passed into the help text, where a literal tag would read as markup. */
+const EXAMPLE_START_TAG = "<START>";
+
 export function CharacterEditor() {
-  const { t: localizeUi } = useUiTranslation();
+  const { t: localizeUi, i18n } = useUiTranslation();
   const characterId = useUIStore((s) => s.characterDetailId);
   const closeDetail = useUIStore((s) => s.closeCharacterDetail);
-  const { data: rawCharacter, isLoading } = useCharacter(characterId);
+  const { data: rawCharacter, isLoading, refetch: refetchCharacter } = useCharacter(characterId);
   const updateCharacter = useUpdateCharacter();
+  const updateSheet = useUpdateCharacter();
+  const queryClient = useQueryClient();
+  // Tags already used in the library, suggested while typing a new one (Nov 30 panel p3-18).
+  const { data: libraryTags } = useCharacterCatalogTags();
   const uploadAvatar = useUploadAvatar();
+  const applyGalleryAvatar = useSetCharacterGalleryImageAsAvatar(characterId ?? "");
   const removeAvatar = useRemoveAvatar();
   const deleteCharacter = useDeleteCharacter();
   const duplicateCharacter = useDuplicateCharacter();
+  const moveCard = useMoveCard();
   const createPersona = useCreatePersona();
   const uploadPersonaAvatar = useUploadPersonaAvatar();
   const uploadCharacterSheet = useUploadCharacterGalleryImage(characterId ?? "");
@@ -457,7 +621,7 @@ export function CharacterEditor() {
   const [activeTab, setActiveTab] = useState<TabId>(
     () => (useUIStore.getState().characterDetailInitialTab as TabId | null) ?? (isOverhaulLook() ? "card" : "metadata"),
   );
-  const [formData, setFormData] = useState<CharacterData | null>(null);
+  const [formData, setFormData, formDataRef] = useCardEditorDraft<CharacterData>();
   // Same rule as the Onboarding tab: only a missing block is empty, so a block
   // the schema can't read blocks saving until the author starts over.
   const storedOnboarding = formData?.extensions?.onboarding;
@@ -465,12 +629,23 @@ export function CharacterEditor() {
     () => storedOnboarding !== undefined && !characterOnboardingSchema.safeParse(storedOnboarding).success,
     [storedOnboarding],
   );
-  const { contentRef, scrollToSection } = useEditorSections(
+  const { contentRef, scrollToSection, scrollToElement } = useEditorSections(
     characterId,
     !!formData,
     (useUIStore.getState().characterDetailInitialTab as TabId | null) ?? (isOverhaulLook() ? "card" : "metadata"),
     setActiveTab,
   );
+  const wardrobeJumps = useWardrobeSpriteJumps(scrollToSection, scrollToElement, characterId);
+  // Report the focused field to the omnibar so "make this warmer" knows the target; show Prof. Mari's fields.
+  // The content (and its scroll root) only renders when this holds; see the loading return below.
+  const editorReady = !isLoading && !!formData;
+  const { workingOffscreen, revealWorkingField } = useMariEditorFields(
+    contentRef,
+    characterId,
+    editorReady,
+    scrollToElement,
+  );
+  useMariCompanionEditor(contentRef, editorReady);
   const [characterComment, setCharacterComment] = useState("");
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -480,18 +655,6 @@ export function CharacterEditor() {
   const dirtyRef = useRef(false);
   const editRevisionRef = useRef(0);
   const setEditorDirty = useUIStore((s) => s.setEditorDirty);
-  // Report the focused field to the omnibar so "make this warmer" knows the target.
-  const setActiveEditorField = useUIStore((s) => s.setActiveEditorField);
-  useEffect(() => {
-    const field =
-      activeTab === "card"
-        ? { id: "description", label: "Description" }
-        : activeTab === "convo"
-          ? { id: "first_mes", label: "Greeting" }
-          : null;
-    setActiveEditorField(field);
-    return () => setActiveEditorField(null);
-  }, [activeTab, setActiveEditorField]);
   const lorebookEmbedInFlightRef = useRef(false);
   const [lorebookEmbedding, setLorebookEmbedding] = useState(false);
   const setDirtyState = useCallback((nextDirty: boolean) => {
@@ -511,24 +674,69 @@ export function CharacterEditor() {
     dirtyRef.current = dirty;
     setEditorDirty(dirty);
   }, [dirty, setEditorDirty]);
-  const [saving, setSaving] = useState(false);
+  // Reloading or closing the window with unsaved edits asks first, rather than dropping them
+  // without a word (2026-10-24, Alyssa: warn on leave). Leaving through the editor saves as before.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+  const { saving, runSave, pendingSave } = useCardEditorSave(characterId);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
   const [avatarGeneratorOpen, setAvatarGeneratorOpen] = useState(false);
+  const [avatarEditImage, setAvatarEditImage] = useState<{ ownerId: string; image: EntityEditableImage } | null>(null);
+  const avatarEditSessionRef = useRef(0);
+  useLayoutEffect(() => {
+    setAvatarEditImage(null);
+    return () => {
+      avatarEditSessionRef.current += 1;
+    };
+  }, [characterId]);
+  const prepareAvatarEdit = usePrepareAvatarEdit({ kind: "character", id: characterId ?? "" });
+  const openAvatarEditor = async () => {
+    if (!characterId || prepareAvatarEdit.isPending || avatarUploading || saving) return;
+    const editingOwnerId = characterId;
+    const editingSession = avatarEditSessionRef.current;
+    try {
+      const image = await prepareAvatarEdit.mutateAsync();
+      if (avatarEditSessionRef.current !== editingSession) return;
+      setAvatarEditImage({ ownerId: editingOwnerId, image });
+    } catch (error) {
+      if (avatarEditSessionRef.current !== editingSession) return;
+      toast.error(error instanceof Error ? error.message : localizeUi("images.entity.openFailed"));
+    }
+  };
+
   const [characterSheetGeneratorOpen, setCharacterSheetGeneratorOpen] = useState(false);
-  const { data: characterSheetSprites } = useCharacterSprites(characterSheetGeneratorOpen ? characterId : null);
+  const [galleryCreateOpen, setGalleryCreateOpen] = useState(false);
+  const tagGalleryCreation = useTagCharacterGalleryImage(characterId ?? "");
+  const { data: characterSheetSprites } = useCharacterSprites(
+    characterSheetGeneratorOpen || galleryCreateOpen ? characterId : null,
+  );
   const [newTag, setNewTag] = useState("");
   const overhaulActive = useOverhaulLook();
-  const { startChatFromCharacter } = useStartChatFromCharacter();
-  const [overhaulAddedSections, setOverhaulAddedSections] = useState<string[]>([]);
-  const [overhaulAddedFields, setOverhaulAddedFields] = useState<string[]>([]);
-  const [overhaulMoreOpen, setOverhaulMoreOpen] = useState(false);
-  const closeOverhaulMore = useCallback(() => setOverhaulMoreOpen(false), []);
+  const overhaulMobile = useOverhaulMobile();
+  // Its section rail, the card and the Library sidebar: a narrow window (a tablet held sideways) folds the sidebar.
+  useThreePaneSidebarFold(overhaulActive && !overhaulMobile);
+  const narrowEditor = useMatchMedia("(max-width: 767px)");
+  // Sections and fields you added to the page stay there while you are in another tab (lib/tab-place).
+  const placeKey = tabPlaceKey("character", characterId);
+  const [overhaulAddedSections, setOverhaulAddedSections] = useTabPlace<string[]>(
+    placeKey,
+    "addedSections",
+    initialOverhaulSections,
+  );
+  const [overhaulAddedFields, setOverhaulAddedFields] = useTabPlace<string[]>(placeKey, "addedFields", []);
   useEffect(() => {
-    setOverhaulAddedSections([]);
-    setOverhaulAddedFields([]);
-    setOverhaulMoreOpen(false);
-  }, [characterId]);
+    // Opened at a section on purpose: it shows even when the tab already had its own list.
+    const opening = initialOverhaulSections();
+    if (opening.length) setOverhaulAddedSections((prev) => [...prev, ...opening.filter((id) => !prev.includes(id))]);
+  }, [characterId, setOverhaulAddedSections]);
   const { data: overhaulSprites } = useCharacterSprites(overhaulActive ? characterId : null);
   const { data: overhaulGallery } = useCharacterGalleryImages(overhaulActive ? characterId : null);
 
@@ -549,29 +757,76 @@ export function CharacterEditor() {
     }
   }, [characterId]);
 
+  // The card as the form last loaded or saved it: the merge base for refetches.
+  const loadedDataRef = useRef<CharacterData | null>(null);
+  // A refetch while the form has unsaved edits (an approved Professor Mari
+  // change, an avatar upload) is merged in, so Save cannot write old values back.
+  const rebaseUnsavedEdits = useEffectEvent((server: CharacterData) => {
+    const base = loadedDataRef.current;
+    loadedDataRef.current = server;
+    if (!base || !formData) return;
+    const { merged, conflicts } = rebaseForm(base, formData, server);
+    setFormData(merged);
+    if (conflicts.length === 0) return;
+    const id = characterId;
+    toast.warning(localizeUi("ui.characters.charactereditor.changedElsewhereKeptYourEdits"), {
+      id: `character-rebase-${id}`,
+      duration: 12_000,
+      action: {
+        label: localizeUi("ui.characters.charactereditor.useTheNewVersion"),
+        onClick: () => {
+          // The toast can outlive a switch to another character.
+          if (useUIStore.getState().characterDetailId !== id) return;
+          updateFormData((prev) => rebaseForm(base, server, prev).merged);
+        },
+      },
+    });
+  });
+
   // Parse the character when it first loads, or when switching characters.
-  // Avoid overwriting unsaved local edits when a refetch follows avatar upload.
   useEffect(() => {
     if (!rawCharacter) return;
     const char = rawCharacter as ParsedCharacter;
     const isSwitchingCharacter = loadedCharacterIdRef.current !== char.id;
-    if (!isSwitchingCharacter && dirtyRef.current) return;
+    if (!isSwitchingCharacter && dirtyRef.current) {
+      try {
+        rebaseUnsavedEdits((typeof char.data === "string" ? JSON.parse(char.data) : char.data) as CharacterData);
+      } catch {
+        // Unreadable refetch: keep the unsaved form as it is.
+      }
+      return;
+    }
 
     loadedCharacterIdRef.current = char.id;
 
     try {
       const parsed = typeof char.data === "string" ? JSON.parse(char.data) : char.data;
+      loadedDataRef.current = parsed as CharacterData;
       setFormData(parsed as CharacterData);
       setCharacterComment(char.comment ?? "");
       setAvatarPreview(char.avatarPath);
       setDirtyState(false);
     } catch {
+      loadedDataRef.current = null;
       setFormData(null);
       setCharacterComment("");
       setAvatarPreview(null);
       setDirtyState(false);
     }
-  }, [rawCharacter, setDirtyState]);
+  }, [setFormData, rawCharacter, setDirtyState]);
+  // Edits put back as saved (typed, then deleted again) leave nothing unsaved (QC panel 6, p6-12). Checked once typing
+  // pauses, since a card with a big embedded lorebook is costly to compare on every key.
+  const savedComment = (rawCharacter as ParsedCharacter | undefined)?.comment ?? "";
+  useEffect(() => {
+    if (!dirty || !formData) return;
+    const timer = window.setTimeout(() => {
+      const saved = loadedDataRef.current;
+      if (saved && characterComment === savedComment && JSON.stringify(formData) === JSON.stringify(saved)) {
+        setDirtyState(false);
+      }
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [dirty, formData, characterComment, savedComment, setDirtyState]);
   const persistedCharacterName = useMemo(
     () => getPersistedCharacterName(rawCharacter as ParsedCharacter | undefined),
     [rawCharacter],
@@ -583,7 +838,7 @@ export function CharacterEditor() {
       setFormData((prev) => (prev ? { ...prev, [key]: nextValue } : prev));
       markDirty();
     },
-    [formatQuotes, markDirty],
+    [setFormData, formatQuotes, markDirty],
   );
 
   // Applies an edit to the latest form state, e.g. once greeting images finish downloading.
@@ -592,7 +847,7 @@ export function CharacterEditor() {
       setFormData((prev) => (prev ? update(prev) : prev));
       markDirty();
     },
-    [markDirty],
+    [setFormData, markDirty],
   );
 
   const updateCharacterComment = useCallback(
@@ -603,32 +858,38 @@ export function CharacterEditor() {
     [markDirty],
   );
 
-  const setExtensionValue = useCallback((key: string, value: unknown) => {
-    setFormData((prev) => {
-      if (!prev) return prev;
-      return { ...prev, extensions: { ...(prev.extensions ?? {}), [key]: value } };
-    });
-  }, []);
+  const setExtensionValue = useCallback(
+    (key: string, value: unknown) => {
+      setFormData((prev) => {
+        if (!prev) return prev;
+        return { ...prev, extensions: { ...(prev.extensions ?? {}), [key]: value } };
+      });
+    },
+    [setFormData],
+  );
 
   // Embedding a lorebook into the card mutates the character server-side
   // (data.character_book + the embeddedLorebook pointer). Mirror that mutation
   // in local formData immediately. Besides preserving dirty edits, this lets
   // the Embed action react before the query refetch.
-  const handleLorebookEmbedded = useCallback((lorebookId: string, characterBook: unknown) => {
-    setFormData((prev) => {
-      if (!prev) return prev;
-      const extensions = { ...(prev.extensions ?? {}) } as Record<string, unknown>;
-      const importMetadata = { ...((extensions.importMetadata as Record<string, unknown>) ?? {}) };
-      const embeddedLorebook = { ...((importMetadata.embeddedLorebook as Record<string, unknown>) ?? {}) };
-      importMetadata.embeddedLorebook = { ...embeddedLorebook, hasEmbeddedLorebook: true, lorebookId };
-      extensions.importMetadata = importMetadata;
-      return {
-        ...prev,
-        character_book: characterBook as CharacterData["character_book"],
-        extensions: extensions as CharacterData["extensions"],
-      };
-    });
-  }, []);
+  const handleLorebookEmbedded = useCallback(
+    (lorebookId: string, characterBook: unknown) => {
+      setFormData((prev) => {
+        if (!prev) return prev;
+        const extensions = { ...(prev.extensions ?? {}) } as Record<string, unknown>;
+        const importMetadata = { ...((extensions.importMetadata as Record<string, unknown>) ?? {}) };
+        const embeddedLorebook = { ...((importMetadata.embeddedLorebook as Record<string, unknown>) ?? {}) };
+        importMetadata.embeddedLorebook = { ...embeddedLorebook, hasEmbeddedLorebook: true, lorebookId };
+        extensions.importMetadata = importMetadata;
+        return {
+          ...prev,
+          character_book: characterBook as CharacterData["character_book"],
+          extensions: extensions as CharacterData["extensions"],
+        };
+      });
+    },
+    [setFormData],
+  );
 
   // "Remove from card" clears the embedded lorebook server-side
   // (data.character_book + the embeddedLorebook pointer) immediately. Mirror
@@ -657,7 +918,7 @@ export function CharacterEditor() {
         extensions: extensions as CharacterData["extensions"],
       };
     });
-  }, [localizeUi]);
+  }, [setFormData, localizeUi]);
 
   const updateExtension = useCallback(
     (key: string, value: unknown) => {
@@ -680,21 +941,172 @@ export function CharacterEditor() {
     [markDirty, setExtensionValue],
   );
 
-  const handleGeneratedCharacterSheet = useCallback(
-    async (dataUrl: string) => {
-      let file: File;
-      try {
-        file = dataImageUrlToFile(dataUrl, `${formData?.name || "character"}-sheet`);
-      } catch {
-        throw new Error(localizeUi("ui.characters.charactersheet.generatedSaveFailed"));
+  // Slice 5: Prof. Mari's in-field review. Keep in a field first saves the user's unsaved text, so
+  // her change lands on a saved card and Undo restores that saved text. Fields the user took over
+  // with Edit get the user's text back after her change lands, unsaved, for the user's own Save.
+  const takenOverRef = useRef<{ characterId: string; values: Record<string, string> } | null>(null);
+  useEffect(() => {
+    takenOverRef.current = null;
+  }, [characterId]);
+  const mariReview = useMariFieldReview({
+    entityId: characterId,
+    current: (fieldId) => formFieldValue(formData, fieldId),
+    touched: (fieldId) => dirty && formFieldValue(formData, fieldId) !== formFieldValue(loadedDataRef.current, fieldId),
+    edit: (fieldId, text) => updateFormData((prev) => withFormFieldValue(prev, fieldId, text)),
+    beforeKeep: async (takenOver) => {
+      if (takenOver)
+        takenOverRef.current = characterId
+          ? {
+              characterId,
+              values: Object.fromEntries(
+                takenOver.map((fieldId) => [fieldId, formFieldValue(formDataRef.current, fieldId)]),
+              ),
+            }
+          : null;
+      if (!dirtyRef.current) return "clean";
+      const pending = pendingSave.current;
+      const previous = pending && (await pending);
+      if (previous !== "failed" && (dirtyRef.current ? await latestSave.current?.() : previous === "saved")) {
+        return "saved";
       }
-      const uploaded = await uploadCharacterSheet.mutateAsync([file]);
-      const image = uploaded[0];
+      if (takenOver) takenOverRef.current = null;
+      return "failed";
+    },
+    keepDropped: () => {
+      takenOverRef.current = null;
+    },
+  });
+  const handledKeptRef = useRef(mariReview.review?.mode === "kept" ? mariReview.review.key : null);
+  const reviewModeRef = useRef(mariReview.review?.mode);
+  const restoreTakenOver = useEffectEvent(async () => {
+    const taken = takenOverRef.current;
+    takenOverRef.current = null;
+    const mine = taken?.characterId === characterId ? taken.values : {};
+    if (!characterId || Object.keys(mine).length === 0) return;
+    const fresh = (await refetchCharacter()).data as ParsedCharacter | undefined;
+    if (!fresh || fresh.id !== characterId) return;
+    let server: CharacterData;
+    try {
+      server = (typeof fresh.data === "string" ? JSON.parse(fresh.data) : fresh.data) as CharacterData;
+    } catch {
+      return;
+    }
+    let merged = rebaseForm(loadedDataRef.current ?? server, formDataRef.current ?? server, server).merged;
+    for (const [fieldId, text] of Object.entries(mine)) merged = withFormFieldValue(merged, fieldId, text);
+    loadedDataRef.current = server;
+    toast.dismiss(`character-rebase-${characterId}`);
+    updateFormData(() => merged);
+  });
+  useEffect(() => {
+    const review = mariReview.review;
+    const wasBusy = reviewModeRef.current === "busy";
+    reviewModeRef.current = review?.mode;
+    // Her apply failed and the change waits again: the text captured for that Keep is stale.
+    const taken = takenOverRef.current;
+    if (wasBusy && review?.mode === "waiting" && review.fields.some((field) => field.entityId === taken?.characterId))
+      takenOverRef.current = null;
+    if (review?.mode !== "kept" || handledKeptRef.current === review.key) return;
+    handledKeptRef.current = review.key;
+    if (review.fields.some((field) => field.entityId === characterId)) void restoreTakenOver();
+  }, [mariReview.review, characterId]);
+
+  // Moves labelled text out of the description into the other card fields. The dialog summarises the
+  // split first; applying it saves the card straight away as a new version, so the unsplit card
+  // stays in the version history.
+  const [descriptionSplit, setDescriptionSplit] = useState<DescriptionSplitResult | null>(null);
+  const [descriptionSplitOpen, setDescriptionSplitOpen] = useState(false);
+  const handleSplitDescription = useCallback(
+    (force = false) => {
+      if (!formData) return;
+      setDescriptionSplit(splitCharacterDescription(formData, { force }));
+      setDescriptionSplitOpen(true);
+    },
+    [formData],
+  );
+  const applyDescriptionSplitResult = async () => {
+    setDescriptionSplitOpen(false);
+    if (descriptionSplit?.status !== "changed" || !formData) return;
+    const next = applyDescriptionSplit(formData, descriptionSplit.after);
+    updateFormData(() => next);
+    const fields = descriptionSplit.changed
+      .filter((field) => field !== "description")
+      .map((field) => localizeUi(`ui.characters.descriptionsplitdialog.field.${field}`))
+      .join(", ");
+    const saved = await saveCard(next, DESCRIPTION_SPLIT_VERSION);
+    toast.success(
+      localizeUi(
+        !saved
+          ? "ui.characters.metadatatab.splitDescriptionMovedTextInto"
+          : next.extensions.versioningEnabled !== false
+            ? "ui.characters.metadatatab.splitDescriptionSavedAsVersion"
+            : "ui.characters.metadatatab.splitDescriptionSaved",
+        { fields },
+      ),
+    );
+  };
+  // Hands the split to Professor Mari, who edits the saved card; nothing is sent until the user does.
+  const askMariToSplitDescription = useCallback(() => {
+    if (!characterId || !formData) return;
+    setDescriptionSplitOpen(false);
+    requestMariDescriptionSplit(
+      { id: characterId, name: formData.name },
+      localizeUi("ui.characters.descriptionsplitdialog.mariDraft", { name: formData.name }),
+    );
+  }, [characterId, formData, localizeUi]);
+
+  const updateCharacterSheet = useCallback(
+    async (extensions: CharacterSheetUpdate) => {
+      if (!characterId) return;
+      await pendingSave.current;
+      await updateSheet.mutateAsync({ id: characterId, data: { extensions } });
+    },
+    [characterId, pendingSave, updateSheet],
+  );
+
+  const handleGeneratedCharacterSheet = useCallback(
+    async (dataUrl: string, metadata?: GeneratedImageMetadata) => {
+      const { sourceImageId, ...uploadMetadata } = metadata ?? {};
+      let image: { id: string } | undefined = sourceImageId ? { id: sourceImageId } : undefined;
+      if (!image) {
+        let file: File;
+        try {
+          file = dataImageUrlToFile(dataUrl, `${formData?.name || "character"}-sheet`);
+        } catch {
+          throw new Error(localizeUi("ui.characters.charactersheet.generatedSaveFailed"));
+        }
+        const uploaded = await uploadCharacterSheet.mutateAsync({ files: [file], ...uploadMetadata });
+        image = uploaded[0];
+      }
       if (!image) throw new Error(localizeUi("ui.characters.charactersheet.generatedSaveFailed"));
-      updateExtension("characterSheetImageId", image.id);
+      // "Created and selected": a new sheet is also the one used as the likeness reference.
+      await updateCharacterSheet({ characterSheetImageId: image.id, useCharacterSheetAsReference: true });
       toast.success(localizeUi("ui.characters.charactersheet.created"));
     },
-    [formData?.name, localizeUi, updateExtension, uploadCharacterSheet],
+    [formData?.name, localizeUi, updateCharacterSheet, uploadCharacterSheet],
+  );
+
+  /** Every finished picture from the generators lands in the gallery at once, so closing never loses it. */
+  const keepGeneratedInGallery = useCallback(
+    async (dataUrl: string, metadata: GalleryImageUploadMetadata) => {
+      const [saved] = await uploadCharacterSheet.mutateAsync({
+        files: [dataImageUrlToFile(dataUrl, `${formData?.name || "character"}-generated`)],
+        ...metadata,
+      });
+      return saved?.id;
+    },
+    [formData?.name, uploadCharacterSheet],
+  );
+
+  const handleGalleryCreation = useCallback(
+    (result: GalleryCreateResult) =>
+      saveGalleryCreation(result, {
+        fileStem: formData?.name || "character",
+        upload: (files) => uploadCharacterSheet.mutateAsync(files),
+        tag: (args) => tagGalleryCreation.mutateAsync(args),
+        saveCharacterSheet: handleGeneratedCharacterSheet,
+        localizeUi,
+      }),
+    [formData?.name, handleGeneratedCharacterSheet, localizeUi, tagGalleryCreation, uploadCharacterSheet],
   );
 
   const beginAvatarUpload = useCallback(() => {
@@ -721,8 +1133,35 @@ export function CharacterEditor() {
     setAvatarUploading(false);
   }, []);
 
-  const handleSave = async () => {
-    if (!characterId || !formData) return false;
+  // Save (Ctrl+S, and the save offered on leaving or before an export) keeps the card's version number; only Save
+  // version (Ctrl+Shift+S, or the ⌄ beside Save) raises it (QC panel 6, p3-06/p6-13).
+  const handleSave = () => saveCard(formDataRef.current);
+  const handleSaveVersion = () => {
+    const data = formDataRef.current;
+    const label = (version: string | undefined) => version?.trim() || "1.0";
+    // A number typed in the Version field and not saved yet is the one Save version raises.
+    if (data && label(data.character_version) !== label(loadedDataRef.current?.character_version)) {
+      return saveCard({ ...data, character_version: bumpCardVersion(label(data.character_version)) });
+    }
+    return saveCard(data, undefined, { bumpVersion: true });
+  };
+  // A Keep or pre-send can outlast a render while it waits for the first PATCH.
+  const latestSave = useRef<(() => Promise<boolean>) | null>(null);
+  useLayoutEffect(() => {
+    // Saving the open edits before a Mari change is kept is not a deliberate Save: the version stays.
+    latestSave.current = () => saveCard(formDataRef.current);
+    return () => {
+      latestSave.current = null;
+    };
+  });
+  // Saves `data` as the card. `version` labels the version snapshot (the default is a manual save).
+  const saveCard = async (
+    data: CharacterData | null,
+    version?: { source: string; reason: string },
+    options?: { bumpVersion?: boolean },
+  ) => {
+    if (!characterId || !data) return false;
+    if (updateSheet.isPending) return false;
     // The server would reject the whole card; say why instead (the Onboarding
     // tab offers Start over). Also covers the leave-page save, which stays put.
     if (unreadableOnboarding) {
@@ -737,46 +1176,156 @@ export function CharacterEditor() {
       toast.error(localizeUi("ui.characters.charactereditor.waitForTheEmbeddedLorebookUpdateToFinishBefore_5148080"));
       return false;
     }
-    setSaving(true);
-    const editRevisionAtSaveStart = editRevisionRef.current;
-    try {
-      await updateCharacter.mutateAsync({
-        id: characterId,
-        data: formData as unknown as Record<string, unknown>,
-        comment: characterComment,
-      });
-      if (editRevisionRef.current === editRevisionAtSaveStart) {
-        setDirtyState(false);
-      }
-      return editRevisionRef.current === editRevisionAtSaveStart;
-    } catch (err: any) {
-      console.error("[CharacterEditor] Save failed:", err);
-      toast.error(
-        err?.message ?? localizeUi("ui.characters.charactereditor.failedToSaveCharacterCheckTheConsoleForDetails"),
-      );
-      return false;
-    } finally {
-      setSaving(false);
-    }
+    const revision = editRevisionRef.current;
+    // The embedded lorebook goes only when this tab changed it: a lorebook save keeps the card's copy in step.
+    const payload = omitUnchangedKeys(data, loadedDataRef.current, ["character_book"]);
+    return runSave(
+      async () => {
+        const saved = await updateCharacter.mutateAsync({
+          id: characterId,
+          data: payload as unknown as Record<string, unknown>,
+          comment: characterComment,
+          ...(version && { versionSource: version.source, versionReason: version.reason }),
+          ...(options?.bumpVersion && { bumpVersion: true }),
+        });
+        // The server answers an update of a deleted card with nothing: that is not a save (TP16).
+        if (!saved) throw new Error(localizeUi("editor.save.itemGone"));
+        return saved;
+      },
+      (reply) => {
+        // Use the persisted values, including server normalization of name and summary.
+        const savedData = readSavedCardData(reply);
+        loadedDataRef.current = savedData ?? data;
+        void queryClient.invalidateQueries({ queryKey: lorebookKeys.embeddedStatus(characterId) });
+        // Unsent, the embedded lorebook kept the server's copy: show that one.
+        if (savedData && !("character_book" in payload)) {
+          const sentBook = JSON.stringify(data.character_book ?? null);
+          setFormData((prev) =>
+            prev && JSON.stringify(prev.character_book ?? null) === sentBook
+              ? { ...prev, character_book: savedData.character_book }
+              : prev,
+          );
+        }
+        const current = editRevisionRef.current === revision;
+        if (current) setDirtyState(false);
+        return current;
+      },
+      (error) => {
+        console.error("[CharacterEditor] Save failed:", error);
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : localizeUi("ui.characters.charactereditor.failedToSaveCharacterCheckTheConsoleForDetails"),
+        );
+      },
+    );
   };
 
+  const versioningOn = formData?.extensions.versioningEnabled !== false;
+  useEditorSaveVersionShortcut(
+    handleSaveVersion,
+    saving || updateSheet.isPending || avatarUploading || lorebookEmbedding,
+    !characterId || !versioningOn,
+  );
   useEditorLeaveSave(
     `characterDetailId:${characterId}`,
     dirty,
     handleSave,
-    saving || avatarUploading || lorebookEmbedding,
+    saving || updateSheet.isPending || avatarUploading || lorebookEmbedding,
+    {
+      ready: formData !== null && loadedCharacterIdRef.current === characterId,
+      name: formData?.name,
+      // The card as it was loaded goes with the edits, so a restore only puts back what you changed and
+      // keeps anything saved since on another device (keyboard QC round 2, TP11).
+      get: () => ({ formData, comment: characterComment, base: loadedDataRef.current }),
+      restore: (value) => {
+        const kept = value as { formData?: CharacterData; comment?: string; base?: CharacterData | null } | null;
+        if (!kept?.formData || typeof kept.formData !== "object") return;
+        const server = loadedDataRef.current;
+        if (kept.base && typeof kept.base === "object" && server) {
+          const { merged, conflicts } = rebaseForm(kept.base, kept.formData, server);
+          setFormData(merged);
+          if (conflicts.length > 0) {
+            toast.warning(localizeUi("ui.characters.charactereditor.changedElsewhereKeptYourEdits"), {
+              id: `character-rebase-${characterId}`,
+              duration: 12_000,
+            });
+          }
+        } else setFormData(kept.formData);
+        if (typeof kept.comment === "string") setCharacterComment(kept.comment);
+        markDirty();
+      },
+    },
   );
+
+  const cardUpdate = useCharacterCardUpdate({
+    characterId,
+    name: formData?.name ?? "",
+    botBrowserSource: formData?.extensions.botBrowserSource,
+    dirty,
+  });
+
+  /**
+   * A PNG avatar can carry a character card. Using it only as a picture is the default; updating the card from it
+   * is an explicit choice that opens the same update as ⋯ → Update from card file… (#10056). Resolves "image",
+   * "card", or null when the question is dismissed (nothing is uploaded then).
+   */
+  const askAboutEmbeddedCard = async (file: File): Promise<"image" | "card" | null> => {
+    if (!formData || !(file.type === "image/png" || file.name.toLowerCase().endsWith(".png"))) return "image";
+    let card: Awaited<ReturnType<typeof parsePngCharacterCard>>;
+    try {
+      card = await parsePngCharacterCard(file);
+    } catch {
+      return "image"; // Ordinary PNG avatars carry no card.
+    }
+    const changes = listEmbeddedCardChanges(formData, card.json);
+    if (changes.length === 0) return "image";
+    const cardData = readCharacterCardData(card.json);
+    // Same precedence as the merge: `name` when the card has it, else a legacy card's `char_name`.
+    const embeddedName = Object.hasOwn(cardData, "name") ? cardData.name : cardData.char_name;
+    const message = localizeUi("editor.avatar.cardChoice.message", {
+      name:
+        typeof embeddedName === "string" && embeddedName.trim()
+          ? embeddedName
+          : localizeUi("editor.avatar.cardChoice.unnamed"),
+      fields: new Intl.ListFormat(i18n.resolvedLanguage ?? i18n.language, { type: "conjunction" }).format(
+        changes.map((field) => localizeUi(`editor.avatar.cardChoice.field.${field}`)),
+      ),
+    });
+    // The card update refuses to run over unsaved edits, so with edits pending it isn't offered at all.
+    const hasEdits = dirtyRef.current;
+    const choice = await showChoiceDialog({
+      title: localizeUi("editor.avatar.cardChoice.title"),
+      message: hasEdits ? `${message} ${localizeUi("editor.avatar.cardChoice.saveFirst")}` : message,
+      choices: [
+        // Tinted chrome like the delete confirm's button, not the bright filled primary.
+        { key: "image", label: localizeUi("editor.avatar.cardChoice.imageOnly"), tone: "accent" as const },
+        ...(hasEdits ? [] : [{ key: "card", label: localizeUi("editor.avatar.cardChoice.updateCard") }]),
+      ],
+    });
+    return choice === "image" || choice === "card" ? choice : null;
+  };
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file || !characterId) return;
     if (saving) {
-      e.target.value = "";
       toast.error(localizeUi("ui.characters.charactereditor.waitForTheCurrentSaveToFinishBeforeUploading"));
       return;
     }
+    if (avatarUploading) {
+      toast.error(localizeUi("ui.characters.charactereditor.waitForTheCurrentAvatarUploadToFinish"));
+      return;
+    }
+    const choice = await askAboutEmbeddedCard(file);
+    // Another character may be open by now; this file was meant for the one it was picked in.
+    if (choice === null || useUIStore.getState().characterDetailId !== characterId) return;
+    if (choice === "card") {
+      cardUpdate.updateFromFile(file, dirtyRef.current);
+      return;
+    }
     if (!beginAvatarUpload()) {
-      e.target.value = "";
       toast.error(localizeUi("ui.characters.charactereditor.waitForTheCurrentAvatarUploadToFinish"));
       return;
     }
@@ -789,52 +1338,36 @@ export function CharacterEditor() {
     const shouldClearAvatarCrop = fallbackAvatarCrop !== undefined;
     const fallbackDirty = dirtyRef.current;
     const editRevisionAtUploadStart = editRevisionRef.current;
-    const formDataAtUploadStart = formData;
 
     const reader = new FileReader();
     reader.onload = async () => {
       if (!isCurrentAvatarUpload(uploadToken, uploadCharacterId)) return;
       const dataUrl = reader.result as string;
+      // A tall picture starts framed near its top (QC panel 5, p3-14); the server keeps that crop with the picture.
+      const startCrop = await defaultAvatarCropFor(dataUrl);
+      if (!isCurrentAvatarUpload(uploadToken, uploadCharacterId)) return;
       setAvatarPreview(dataUrl);
-      // Clear any saved avatarCrop — the new image almost certainly has different
+      // Replace any saved avatarCrop — the new image almost certainly has different
       // framing, so the prior normalized crop coords are meaningless and would
       // produce a stale framing on the new file.
-      if (shouldClearAvatarCrop) {
-        setExtensionValue("avatarCrop", null);
+      if (shouldClearAvatarCrop || startCrop) {
+        setExtensionValue("avatarCrop", startCrop);
       }
       if (fallbackDirty || shouldClearAvatarCrop) {
         setDirtyState(true);
       }
       try {
-        let replacementData: CharacterData | undefined;
-        if ((file.type === "image/png" || file.name.toLowerCase().endsWith(".png")) && formDataAtUploadStart) {
-          try {
-            const card = await parsePngCharacterCard(file);
-            const baseData = shouldClearAvatarCrop
-              ? {
-                  ...formDataAtUploadStart,
-                  extensions: { ...formDataAtUploadStart.extensions, avatarCrop: null },
-                }
-              : formDataAtUploadStart;
-            replacementData = mergeEmbeddedCharacterCardFields(baseData, card.json) ?? undefined;
-          } catch {
-            // Ordinary PNG avatars carry no card metadata and keep the current character fields.
-          }
-        }
-        await uploadAvatar.mutateAsync({ id: uploadCharacterId, avatar: dataUrl, data: replacementData });
-        if (
-          replacementData &&
-          isCurrentAvatarUpload(uploadToken, uploadCharacterId) &&
-          editRevisionRef.current === editRevisionAtUploadStart
-        ) {
-          setFormData(replacementData);
-          setDirtyState(false);
-        }
+        // Image only: an embedded card is applied through the card update instead (askAboutEmbeddedCard).
+        await uploadAvatar.mutateAsync({
+          id: uploadCharacterId,
+          avatar: dataUrl,
+          ...(startCrop ? { data: { extensions: { avatarCrop: startCrop } } } : {}),
+        });
       } catch {
         if (!isCurrentAvatarUpload(uploadToken, uploadCharacterId)) return;
         setAvatarPreview(fallbackAvatarPreview);
-        if (shouldClearAvatarCrop) {
-          setExtensionValue("avatarCrop", fallbackAvatarCrop);
+        if (shouldClearAvatarCrop || startCrop) {
+          setExtensionValue("avatarCrop", fallbackAvatarCrop ?? null);
         }
         if (editRevisionRef.current === editRevisionAtUploadStart) {
           setDirtyState(fallbackDirty);
@@ -848,7 +1381,6 @@ export function CharacterEditor() {
       toast.error(localizeUi("ui.characters.charactereditor.failedToReadAvatarImage"));
       finishAvatarUpload(uploadToken, uploadCharacterId);
     };
-    e.target.value = "";
     try {
       reader.readAsDataURL(file);
     } catch {
@@ -858,7 +1390,7 @@ export function CharacterEditor() {
   };
 
   const handleGeneratedAvatar = useCallback(
-    async (avatarDataUrl: string) => {
+    async (avatarDataUrl: string, metadata?: GalleryImageUploadMetadata & { sourceImageId?: string }) => {
       if (!characterId) return;
       if (saving) {
         throw new Error("Wait for the current save to finish before uploading an avatar.");
@@ -883,7 +1415,18 @@ export function CharacterEditor() {
         setDirtyState(true);
       }
       try {
-        await uploadAvatar.mutateAsync({ id: uploadCharacterId, avatar: avatarDataUrl });
+        let sourceImageId = metadata?.sourceImageId;
+        if (!sourceImageId && metadata?.generation) {
+          const [saved] = await uploadCharacterSheet.mutateAsync({
+            files: [dataImageUrlToFile(avatarDataUrl, `character-avatar`)],
+            ...metadata,
+          });
+          if (!saved) throw new Error(localizeUi("images.entity.openFailed"));
+          sourceImageId = saved.id;
+        }
+        if (!isCurrentAvatarUpload(uploadToken, uploadCharacterId)) return;
+        if (sourceImageId) await applyGalleryAvatar.mutateAsync(sourceImageId);
+        else await uploadAvatar.mutateAsync({ id: uploadCharacterId, avatar: avatarDataUrl });
         if (isCurrentAvatarUpload(uploadToken, uploadCharacterId)) {
           toast.success(localizeUi("ui.characters.charactereditor.characterAvatarGenerated"));
         }
@@ -914,6 +1457,8 @@ export function CharacterEditor() {
       setExtensionValue,
       uploadAvatar,
       localizeUi,
+      applyGalleryAvatar,
+      uploadCharacterSheet,
     ],
   );
 
@@ -953,20 +1498,19 @@ export function CharacterEditor() {
   const handleDelete = async () => {
     if (!characterId) return;
     if (
-      !(await showConfirmDialog({
-        title: localizeUi("ui.characters.charactereditor.deleteCharacter_07d0983"),
-        message: localizeUi("dialog.delete.namedPermanent", {
-          name:
-            getPersistedCharacterName(rawCharacter as ParsedCharacter | undefined) ||
-            localizeUi("ui.characters.charactereditor.thisCharacter"),
-        }),
-        confirmLabel: localizeUi("lorebook.editor.batch.delete"),
-        tone: "destructive",
+      !(await confirmSoftDelete({
+        name: quotedName(getPersistedCharacterName(rawCharacter as ParsedCharacter | undefined)),
       }))
     ) {
       return;
     }
     await deleteCharacter.mutateAsync(characterId);
+    // It waits in Recently deleted, with Undo on the toast (QC panel 7 p2-01).
+    toastMovedToRecentlyDeleted(
+      "character",
+      [characterId],
+      quotedName(getPersistedCharacterName(rawCharacter as ParsedCharacter | undefined)),
+    );
     leaveWithoutSaving(closeDetail);
   };
 
@@ -1002,9 +1546,8 @@ export function CharacterEditor() {
       return;
     }
 
-    // The shared adapter carries every field a persona keeps; a list written out here once left several behind.
-    const authored = independentCardFields(personaFromCard(formData));
     try {
+      const authored = independentCardFields(personaFromCard(formData));
       const created = (await createPersona.mutateAsync({
         ...authored,
         name: personaName,
@@ -1097,8 +1640,8 @@ export function CharacterEditor() {
         ? { field: "first_mes", value: formData.first_mes ?? "" }
         : null;
 
-  const headerActionButtonClass = "mari-editor-action inline-flex";
-  const saveDisabled = !dirty || unreadableOnboarding || saving || avatarUploading || lorebookEmbedding;
+  const saveDisabled =
+    !dirty || unreadableOnboarding || saving || updateSheet.isPending || avatarUploading || lorebookEmbedding;
   const saveLabel = avatarUploading
     ? localizeUi("editor.save.uploading")
     : lorebookEmbedding
@@ -1115,103 +1658,105 @@ export function CharacterEditor() {
     ? localizeUi("ui.characters.charactereditor.removeFromFavorites")
     : localizeUi("ui.characters.charactereditor.addToFavorites");
 
+  // A favourite is a library mark like the Library card's star: saved at once, outside the card's unsaved edits and
+  // its version history (QC panel 3, p3-04). Unsaved edits stay unsaved; the saved copy the editor compares with
+  // takes the new mark too, so a later refetch keeps it.
+  const toggleFavorite = () => {
+    if (!characterId) return;
+    const next = !formData.extensions.fav;
+    const apply = (value: boolean) => {
+      setExtensionValue("fav", value);
+      const saved = loadedDataRef.current;
+      if (saved) loadedDataRef.current = { ...saved, extensions: { ...saved.extensions, fav: value } };
+    };
+    apply(next);
+    updateCharacter.mutate(characterFavoriteUpdate(characterId, next), {
+      onError: () => {
+        if (activeCharacterIdRef.current === characterId) apply(!next);
+        toast.error(localizeUi("ui.characters.charactereditor.favoriteSaveFailed"));
+      },
+    });
+  };
+
   const headerActions = (
-    <>
-      <button
-        type="button"
-        onClick={() => {
-          if (!characterId) return;
-          requestProfessorMariOpen({
-            destination: "omnibar",
-            draft: localizeUi("professorMari.handoff.explainResourceDraft"),
-            context: {
-              source: "character-editor",
-              capability: "explain",
-              resource: { kind: "character", id: characterId, label: formData.name },
-            },
-          });
-        }}
-        className={headerActionButtonClass}
-        title={localizeUi("professorMari.handoff.ask")}
-        aria-label={localizeUi("professorMari.handoff.ask")}
-      >
-        <MessageCircleQuestion size="1rem" />
-      </button>
-
-      <button
-        type="button"
-        onClick={() => updateExtension("fav", !formData.extensions.fav)}
-        data-character-favorite-toggle
-        data-favorite={formData.extensions.fav ? "true" : "false"}
-        className="mari-editor-action mari-editor-action--favorite inline-flex"
-        title={favoriteLabel}
-        aria-label={favoriteLabel}
-      >
-        {formData.extensions.fav ? <Star size="1rem" fill="currentColor" /> : <StarOff size="1rem" />}
-      </button>
-
-      <button
-        type="button"
-        onClick={() => setExportDialogOpen(true)}
-        className={headerActionButtonClass}
-        title={localizeUi("ui.characters.charactereditor.exportCharacter")}
-        aria-label={localizeUi("ui.characters.charactereditor.exportCharacter")}
-      >
-        <svg width="1rem" height="1rem" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M10 13V3m0 0l-4 4m4-4l4 4"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <rect x="3" y="15" width="14" height="2" rx="1" fill="currentColor" />
-        </svg>
-      </button>
-
-      <button
-        type="button"
-        onClick={handleImportAsPersona}
-        disabled={createPersona.isPending || uploadPersonaAvatar.isPending}
-        className="mari-editor-action inline-flex disabled:cursor-not-allowed disabled:opacity-50"
-        title={localizeUi("ui.characters.charactereditor.importCharacterAsPersona")}
-        aria-label={localizeUi("ui.characters.charactereditor.importCharacterAsPersona")}
-      >
-        {createPersona.isPending || uploadPersonaAvatar.isPending ? (
-          <Loader2 size="1rem" className="animate-spin" />
-        ) : (
-          <UserPlus size="1rem" />
-        )}
-      </button>
-
-      <button
-        type="button"
-        onClick={() => {
-          if (!characterId) return;
-          duplicateCharacter.mutate(characterId, {
-            onSuccess: () => {
-              toast.success(localizeUi("ui.characters.charactereditor.characterDuplicated"));
-            },
-          });
-        }}
-        className="mari-editor-action inline-flex"
-        title={localizeUi("ui.characters.charactereditor.duplicateCharacter")}
-        aria-label={localizeUi("ui.characters.charactereditor.duplicateCharacter")}
-      >
-        <Copy size="1rem" />
-      </button>
-
-      <button
-        type="button"
-        onClick={handleDelete}
-        className="mari-editor-action inline-flex"
-        title={localizeUi("ui.characters.charactereditor.deleteCharacter")}
-        aria-label={localizeUi("ui.characters.charactereditor.deleteCharacter")}
-      >
-        <Trash2 size="1rem" />
-      </button>
-    </>
+    <button
+      type="button"
+      onClick={toggleFavorite}
+      data-character-favorite-toggle
+      data-favorite={formData.extensions.fav ? "true" : "false"}
+      className="mari-editor-action mari-editor-action--favorite inline-flex"
+      title={favoriteLabel}
+      aria-label={favoriteLabel}
+    >
+      {formData.extensions.fav ? <Star size="1rem" fill="currentColor" /> : <StarOff size="1rem" />}
+    </button>
   );
+
+  const headerMenuItems: ContextMenuItem[] = [
+    // The shared row-menu order (row-menu-order.ts): Duplicate, Move/Copy to, Export, the card's own actions, Delete.
+    {
+      label: localizeUi("ui.characters.charactereditor.duplicateCharacter"),
+      icon: <Copy size="0.75rem" />,
+      disabled: !characterId || duplicateCharacter.isPending,
+      onSelect: () => {
+        if (!characterId) return;
+        duplicateCharacter.mutate(characterId, {
+          onSuccess: (copy) => {
+            toast.success(localizeUi("ui.characters.charactereditor.characterDuplicated"));
+            // The copy opens, so the next edit lands on it rather than the original (Nov 30 panel p3-09).
+            const copyId = (copy as { id?: unknown } | null)?.id;
+            if (typeof copyId === "string") useUIStore.getState().openCharacterDetail(copyId);
+          },
+        });
+      },
+    },
+    // The same card, filed under Personas (#10015, D4c). Professor Mari stays a character.
+    ...(characterId && characterId !== PROFESSOR_MARI_ID
+      ? [
+          {
+            label: localizeUi("ui.cards.move.toPersonas"),
+            icon: <ArrowRightLeft size="0.75rem" />,
+            disabled: saving,
+            onSelect: () => void moveCard({ id: characterId, name: formData.name, from: "character" }),
+          },
+        ]
+      : []),
+    {
+      label: localizeUi("ui.characters.charactereditor.importCharacterAsPersona"),
+      icon: <UserPlus size="0.75rem" />,
+      disabled: createPersona.isPending || uploadPersonaAvatar.isPending,
+      onSelect: () => void handleImportAsPersona(),
+    },
+    {
+      label: localizeUi("ui.characters.charactereditor.exportCharacter"),
+      icon: <Upload size="0.75rem" />,
+      onSelect: () => setExportDialogOpen(true),
+    },
+    ...cardUpdate.menuItems,
+    {
+      label: localizeUi("professorMari.handoff.ask"),
+      icon: <MessageCircleQuestion size="0.75rem" />,
+      disabled: !characterId,
+      onSelect: () => {
+        if (!characterId) return;
+        requestProfessorMariOpen({
+          destination: "omnibar",
+          draft: localizeUi("professorMari.handoff.explainResourceDraft"),
+          context: {
+            source: "character-editor",
+            capability: "explain",
+            resource: { kind: "character", id: characterId, label: formData.name },
+          },
+        });
+      },
+    },
+    {
+      label: localizeUi("ui.characters.charactereditor.deleteCharacter"),
+      icon: <Trash2 size="0.75rem" />,
+      destructive: true,
+      onSelect: () => void handleDelete(),
+    },
+  ];
 
   // ── UI overhaul: only the sections and card fields this character uses ──
   const overhaulExt = formData.extensions as Record<string, unknown>;
@@ -1225,15 +1770,24 @@ export function CharacterEditor() {
       overhaulHasText(overhaulExt.convoDisplayName) ||
       overhaulHasText(overhaulExt.conversationImageInstructions),
     lorebook: true,
-    sprites: (overhaulSprites?.length ?? 0) > 0,
-    gallery: (overhaulGallery?.length ?? 0) > 0,
+    images:
+      (overhaulSprites?.length ?? 0) > 0 ||
+      (overhaulGallery?.length ?? 0) > 0 ||
+      typeof overhaulExt.characterSheetImageId === "string" ||
+      overhaulHasText(overhaulExt.conversationImageInstructions),
     colors:
       overhaulHasText(overhaulExt.nameColor) ||
       overhaulHasText(overhaulExt.dialogueColor) ||
       overhaulHasText(overhaulExt.boxColor) ||
       (Array.isArray(overhaulExt.nameAliases) && overhaulExt.nameAliases.length > 0),
     voice: overhaulHasText(overhaulExt.phoneticName),
-    stats: Boolean((overhaulExt.rpgStats as { enabled?: boolean } | undefined)?.enabled),
+    rpstats:
+      Boolean((overhaulExt.rpgStats as { enabled?: boolean } | undefined)?.enabled) ||
+      (Array.isArray(overhaulExt.trackerCustomFieldDefaults) && overhaulExt.trackerCustomFieldDefaults.length > 0),
+    stats:
+      overhaulExt.classic != null ||
+      overhaulExt.combatIcon != null ||
+      Object.keys((overhaulExt.rulesetSheets as Record<string, unknown> | undefined) ?? {}).length > 0,
     advanced:
       overhaulHasText(formData.system_prompt) ||
       overhaulHasText(formData.post_history_instructions) ||
@@ -1244,9 +1798,11 @@ export function CharacterEditor() {
     summary: overhaulHasText(formData.summary),
     personality: overhaulHasText(formData.personality),
     backstory: overhaulHasText(overhaulExt.backstory),
-    appearance: overhaulHasText(overhaulExt.appearance),
+    // Image tags live on the Appearance field's second tab, so they keep it shown too.
+    appearance: overhaulHasText(overhaulExt.appearance) || overhaulHasText(overhaulExt.imageAppearance),
+    wardrobe: normalizeWardrobeItems(formData.extensions.wardrobe).length > 0,
     scenario: overhaulHasText(formData.scenario),
-    alternate_greetings: formData.alternate_greetings.length > 0,
+    publicFace: overhaulHasText(overhaulExt.publicFace),
     mes_example: overhaulHasText(formData.mes_example),
   };
   const overhaulVisibleFields = new Set<string>(
@@ -1260,8 +1816,8 @@ export function CharacterEditor() {
       updateField("alternate_greetings", [""]);
     }
     window.setTimeout(() => {
-      const anchor = document.getElementById(`character-card-${id}`);
-      anchor?.scrollIntoView({ behavior: "smooth", block: "center" });
+      const anchor = document.getElementById(overhaulCardAnchor(id));
+      anchor?.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
       const areas = anchor?.querySelectorAll<HTMLTextAreaElement>("textarea");
       areas?.[areas.length - 1]?.focus({ preventScroll: true });
     }, 60);
@@ -1270,20 +1826,77 @@ export function CharacterEditor() {
     setOverhaulAddedSections((prev) => (prev.includes(id) ? prev : [...prev, id]));
     window.setTimeout(() => scrollToSection(id as TabId), 60);
   };
+  // Phones: Professor Mari's two helpers become one button in the header row, so the first field shows without
+  // scrolling (QC panel 4 #23a). Crop and Replace stay under the picture, as on the persona editor (QC panel 5, p3-03).
+  const phoneEditor = overhaulMobile && narrowEditor;
+  const overhaulHead = overhaulActive ? (
+    <OvEditorHead
+      phoneOneRow={phoneEditor}
+      section="characters"
+      sectionLabel="Characters"
+      onBack={() => openLibrarySection("characters")}
+      title={formData.name}
+      onTitleChange={(value) => updateField("name", value)}
+      titlePlaceholder={localizeUi("ui.characters.charactereditor.characterName")}
+      meta={<CardTokenTotal kind="character" data={formData} />}
+      actions={
+        characterId ? (
+          <>
+            <CharacterChatButton
+              characterId={characterId}
+              characterName={formData.name}
+              saveFirst={dirty ? handleSave : undefined}
+            />
+            {phoneEditor ? (
+              <MariContextChip
+                single
+                entryPoint="character-editor"
+                surface="character-editor"
+                resource={{ kind: "character", id: characterId, label: formData.name }}
+                field={mariChipField?.field ?? "description"}
+                value={mariChipField?.value ?? formData.description ?? ""}
+                subject={formData.name}
+                className="ov-edbtn ov-edbtn--icon ov-mari-assist"
+              />
+            ) : null}
+          </>
+        ) : null
+      }
+      save={{
+        dirty,
+        onSave: handleSave,
+        disabled: saveDisabled,
+        version: versioningOn
+          ? saveVersionLabels(
+              formData.character_version,
+              handleSaveVersion,
+              unreadableOnboarding || saving || updateSheet.isPending || avatarUploading || lorebookEmbedding,
+            )
+          : undefined,
+      }}
+      menu={headerMenuItems.flatMap((item) => [
+        // Favorite sits where it does in the row ⋯ menu: after Move and Copy, before Export (QC panel 7, p2-08).
+        ...(item.label === localizeUi("ui.characters.charactereditor.exportCharacter")
+          ? [
+              {
+                label: favoriteLabel,
+                icon: formData.extensions.fav ? <Star size={14} fill="currentColor" /> : <StarOff size={14} />,
+                onSelect: toggleFavorite,
+              },
+            ]
+          : []),
+        {
+          label: item.label,
+          icon: item.icon,
+          disabled: item.disabled,
+          danger: item.destructive,
+          onSelect: item.onSelect,
+        },
+      ])}
+    />
+  ) : null;
   const overhaulRail = overhaulActive ? (
     <EditorRail
-      crumbs={
-        <EditorCrumbs
-          items={[
-            { label: localizeUi("ui.overhaul.library", { defaultValue: "Library" }) },
-            {
-              label: localizeUi("ui.overhaul.characters", { defaultValue: "Characters" }),
-              onClick: () => leaveWithoutSaving(() => openLibrarySection("characters")),
-            },
-            { label: formData.name || localizeUi("ui.characters.charactereditor.characterName") },
-          ]}
-        />
-      }
       avatarUrl={avatarPreview}
       avatarStyle={getAvatarCropStyle(normalizeAvatarCrop(formData.extensions.avatarCrop))}
       placeholderIcon={User}
@@ -1294,26 +1907,34 @@ export function CharacterEditor() {
             <button
               type="button"
               className="ov-chip-btn"
-              onClick={() =>
-                document.getElementById("ov-avatar-crop")?.scrollIntoView({ behavior: "smooth", block: "center" })
-              }
+              title={localizeUi("ui.overhaul.crop", { defaultValue: "Crop" })}
+              onClick={() => focusAvatarCrop()}
             >
+              <Crop size={12} aria-hidden="true" />
               {localizeUi("ui.overhaul.crop", { defaultValue: "Crop" })}
             </button>
           ) : null}
           {imageGenerationAvailable ? (
-            <button type="button" className="ov-chip-btn" onClick={() => setAvatarGeneratorOpen(true)}>
+            <button
+              type="button"
+              className="ov-chip-btn"
+              title={localizeUi("ui.overhaul.generate", { defaultValue: "Generate" })}
+              onClick={() => setAvatarGeneratorOpen(true)}
+            >
+              <ImageGenerateIcon size={12} aria-hidden="true" />
               {localizeUi("ui.overhaul.generate", { defaultValue: "Generate" })}
             </button>
           ) : null}
         </>
       }
-      name={formData.name}
-      onNameChange={(value) => updateField("name", value)}
-      namePlaceholder={localizeUi("ui.characters.charactereditor.characterName")}
       subtitle={characterComment}
       onSubtitleChange={updateCharacterComment}
-      subtitlePlaceholder={localizeUi("ui.characters.charactereditor.titleCommentEGModernAuVersion")}
+      // A phone's narrow field cut the example to "(e.g. 'Modern Al" (QC panel 7, p9-19): there it is just the name.
+      subtitlePlaceholder={localizeUi(
+        phoneEditor
+          ? "ui.characters.metadatatab.titleComment"
+          : "ui.characters.charactereditor.titleCommentEGModernAuVersion",
+      )}
       byline={
         <>
           {formData.creator
@@ -1324,6 +1945,7 @@ export function CharacterEditor() {
         </>
       }
       tags={formData.tags}
+      tagSuggestions={libraryTags}
       onAddTag={(value) => addTag(value)}
       onRemoveTag={removeTag}
       assist={
@@ -1339,51 +1961,6 @@ export function CharacterEditor() {
           />
         ) : null
       }
-      actions={
-        <>
-          <button
-            type="button"
-            className="ov-btn ov-btn--accent"
-            onClick={() => {
-              if (!characterId) return;
-              startChatFromCharacter({
-                characterId,
-                characterName: formData.name,
-                mode: "roleplay",
-                firstMessage: formData.first_mes,
-                alternateGreetings: formData.alternate_greetings,
-              });
-            }}
-          >
-            <MessageCircle size="0.875rem" />
-            {localizeUi("ui.overhaul.chat", { defaultValue: "Chat" })}
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saveDisabled}
-            className={cn("ov-btn", dirty && !saveDisabled && "ov-btn--primary")}
-            title={saveLabel}
-          >
-            <Save size="0.875rem" />
-            {saveLabel}
-          </button>
-          <button
-            type="button"
-            className={cn("ov-btn ov-btn--icon", overhaulMoreOpen && "is-on")}
-            data-ov-more-trigger=""
-            onClick={() => setOverhaulMoreOpen((open) => !open)}
-            aria-expanded={overhaulMoreOpen}
-            title={localizeUi("ui.overhaul.more", { defaultValue: "More" })}
-            aria-label={localizeUi("ui.overhaul.more", { defaultValue: "More" })}
-          >
-            <MoreHorizontal size="0.875rem" />
-          </button>
-          <RailMoreMenu open={overhaulMoreOpen} onClose={closeOverhaulMore}>
-            {headerActions}
-          </RailMoreMenu>
-        </>
-      }
       sectionsTitle={localizeUi("ui.overhaul.onThisCard", { defaultValue: "On this card" })}
       sections={OVERHAUL_TAB_ORDER.filter((tab) => showSection(tab.id)).map((tab) => ({
         id: tab.id,
@@ -1395,8 +1972,8 @@ export function CharacterEditor() {
                 { id: "character-card-description", label: "Description" },
                 ...OVERHAUL_OPTIONAL_CARD_FIELDS.filter(
                   (field) => field.id !== "summary" && overhaulVisibleFields.has(field.id),
-                ).map((field) => ({ id: `character-card-${field.id}`, label: field.label })),
-                { id: "character-card-dialogue", label: "Greetings & dialogue" },
+                ).map((field) => ({ id: overhaulCardAnchor(field.id), label: field.label })),
+                { id: "character-card-dialogue", label: "Dialogue & greetings" },
               ]
             : undefined,
       }))}
@@ -1410,269 +1987,308 @@ export function CharacterEditor() {
     />
   ) : null;
 
+  const metadataSection = (
+    <section data-editor-section="metadata">
+      <MetadataTab
+        characterId={characterId}
+        formData={formData}
+        characterComment={characterComment}
+        updateCharacterComment={updateCharacterComment}
+        updateField={updateField}
+        updateExtension={updateExtension}
+        newTag={newTag}
+        setNewTag={setNewTag}
+        addTag={addTag}
+        removeTag={removeTag}
+        removeAllTags={removeAllTags}
+        avatarPreview={avatarPreview}
+        onSelectAvatar={() => fileInputRef.current?.click()}
+        onEditAvatar={avatarPreview && characterId ? () => void openAvatarEditor() : undefined}
+        avatarEditPreparing={prepareAvatarEdit.isPending}
+        onOpenGallery={characterId ? () => scrollToSection("gallery") : undefined}
+        onGenerateAvatar={() => setAvatarGeneratorOpen(true)}
+        imageGenerationAvailable={imageGenerationAvailable}
+        avatarUploading={avatarUploading}
+        onRemoveAvatar={handleAvatarRemove}
+        removingAvatar={removeAvatar.isPending}
+        hasUnsavedChanges={dirty}
+        onSplitDescription={() => handleSplitDescription()}
+        compact={overhaulActive}
+      />
+    </section>
+  );
   return (
-    <div className="mari-editor-shell mari-editor-legacy-bridge flex flex-1 flex-col overflow-hidden">
-      <ExportFormatDialog
-        open={exportDialogOpen}
-        title={localizeUi("ui.characters.charactereditor.exportCharacter_cdcda78")}
-        description={localizeUi(
-          "ui.characters.charactereditor.nativeKeepsMarinaraMetadataSpritesGalleryImagesAndAttached",
-        )}
-        compatibleDescription="Exports direct Chara Card V2 JSON without the Marinara wrapper."
-        showPngOption
-        onClose={() => setExportDialogOpen(false)}
-        onSelect={(format: ExportFormatChoice) => {
-          if (!characterId) return;
-          setExportDialogOpen(false);
-          if (format === "compatible-png") {
-            void api.download(`/characters/${characterId}/export-png`, "character.png");
-          } else {
-            void api.download(`/characters/${characterId}/export?format=${format}`);
+    <MariFieldReviewProvider value={mariReview.value}>
+      <div className="mari-editor-shell mari-editor-legacy-bridge flex flex-1 flex-col overflow-hidden">
+        {cardUpdate.element}
+        <CardExportDialog
+          kind="character"
+          open={exportDialogOpen}
+          cardId={characterId}
+          extensions={formData?.extensions ?? null}
+          extraNotices={
+            // The file is made from the saved card: unsaved edits (a new avatar crop) are not in it (p3-02).
+            dirty
+              ? [
+                  {
+                    id: "unsaved",
+                    text: localizeUi("ui.characters.charactereditor.exportUnsavedNotice"),
+                    actions: [
+                      {
+                        id: "save",
+                        label: localizeUi("ui.characters.charactereditor.exportSaveFirst"),
+                        disabled: saveDisabled,
+                        onClick: () => void handleSave(),
+                      },
+                    ],
+                  },
+                ]
+              : []
           }
-        }}
-      />
-      <AvatarGenerationModal
-        open={avatarGeneratorOpen}
-        title={localizeUi("ui.characters.charactereditor.generateCharacterAvatar")}
-        entityName={formData.name}
-        defaultAppearance={imageAppearanceGeneratorSeed(
-          formData.extensions,
-          (formData.extensions.appearance as string | undefined) || formData.description || formData.personality,
+          onClose={() => setExportDialogOpen(false)}
+        />
+        <DescriptionSplitDialog
+          open={descriptionSplitOpen}
+          result={descriptionSplit}
+          hasUnsavedChanges={dirty}
+          onAskMari={characterId ? askMariToSplitDescription : undefined}
+          onApply={applyDescriptionSplitResult}
+          onSplitAnyway={() => handleSplitDescription(true)}
+          onClose={() => setDescriptionSplitOpen(false)}
+        />
+        {avatarEditImage && avatarEditImage.ownerId === characterId && (
+          <EntityAvatarLightbox
+            key={`${characterId}-${avatarEditImage.image.id}`}
+            owner={{ kind: "character", id: characterId! }}
+            image={avatarEditImage.image}
+            onUseAvatar={handleGeneratedAvatar}
+            onClose={() => setAvatarEditImage((current) => (current === avatarEditImage ? null : current))}
+          />
         )}
-        defaultAvatarUrl={avatarPreview}
-        onClose={() => setAvatarGeneratorOpen(false)}
-        onUseAvatar={handleGeneratedAvatar}
-      />
-      <AvatarGenerationModal
-        open={characterSheetGeneratorOpen}
-        mode="character-sheet"
-        title={localizeUi("ui.characters.charactersheet.createTitle")}
-        entityName={formData.name || localizeUi("ui.characters.charactersheet.characterFallback")}
-        defaultAppearance={imageAppearanceGeneratorSeed(
-          formData.extensions,
-          (formData.extensions.appearance as string | undefined) || formData.description || formData.personality,
-        )}
-        defaultAvatarUrl={avatarPreview}
-        neutralFullBodyReferenceUrl={characterSheetSprites?.find((sprite) => sprite.expression === "full_neutral")?.url}
-        onClose={() => setCharacterSheetGeneratorOpen(false)}
-        onUseAvatar={handleGeneratedCharacterSheet}
-      />
+        <AvatarGenerationModal
+          open={avatarGeneratorOpen}
+          title={localizeUi("ui.characters.charactereditor.generateCharacterAvatar")}
+          entityName={formData.name}
+          defaultAppearance={imageAppearanceGeneratorSeed(
+            formData.extensions,
+            (formData.extensions.appearance as string | undefined) || formData.description || formData.personality,
+          )}
+          negativeTags={imageNegativeTagsGeneratorSeed(formData.extensions)}
+          defaultAvatarUrl={avatarPreview}
+          referenceGallery={{ kind: "character", id: characterId }}
+          saveToGallery={characterId ? keepGeneratedInGallery : undefined}
+          onClose={() => setAvatarGeneratorOpen(false)}
+          onUseAvatar={handleGeneratedAvatar}
+        />
+        <AvatarGenerationModal
+          open={characterSheetGeneratorOpen}
+          mode="character-sheet"
+          title={localizeUi("ui.characters.charactersheet.createTitle")}
+          entityName={formData.name || localizeUi("ui.characters.charactersheet.characterFallback")}
+          defaultAppearance={imageAppearanceGeneratorSeed(
+            formData.extensions,
+            (formData.extensions.appearance as string | undefined) || formData.description || formData.personality,
+          )}
+          defaultAvatarUrl={avatarPreview}
+          referenceGallery={{ kind: "character", id: characterId }}
+          saveToGallery={characterId ? keepGeneratedInGallery : undefined}
+          neutralFullBodyReferenceUrl={
+            characterSheetSprites?.find((sprite) => sprite.expression === "full_neutral")?.url
+          }
+          onClose={() => setCharacterSheetGeneratorOpen(false)}
+          onUseAvatar={handleGeneratedCharacterSheet}
+        />
+        <AvatarGenerationModal
+          open={galleryCreateOpen}
+          title={localizeUi("ui.characters.charactersheet.createWithAi")}
+          entityName={formData.name || localizeUi("ui.characters.charactersheet.characterFallback")}
+          galleryCreate={{
+            seeds: galleryCreateSeeds(
+              imageAppearanceGeneratorSeed(
+                formData.extensions,
+                (formData.extensions.appearance as string | undefined) || formData.description || formData.personality,
+              ),
+              formData.scenario,
+              formData.name,
+            ),
+            onSave: handleGalleryCreation,
+          }}
+          defaultAvatarUrl={avatarPreview}
+          referenceGallery={{ kind: "character", id: characterId }}
+          saveToGallery={characterId ? keepGeneratedInGallery : undefined}
+          neutralFullBodyReferenceUrl={
+            characterSheetSprites?.find((sprite) => sprite.expression === "full_neutral")?.url
+          }
+          onClose={() => setGalleryCreateOpen(false)}
+          onUseAvatar={handleGeneratedCharacterSheet}
+        />
 
-      {/* ── Header ── */}
-      {/* --dense: eleven sections and seven actions make this the most crowded editor header. */}
-      {/* The overhaul moves all of this into the left rail. */}
-      <div
-        className={cn(
-          "mari-editor-header mari-editor-header--with-nav mari-editor-header--dense",
-          overhaulActive && "!hidden",
-        )}
-      >
-        <div className="mari-editor-header-main mari-editor-header-main--identity">
-          <button
-            type="button"
-            onClick={handleClose}
-            className="mari-editor-action inline-flex"
-            title={localizeUi("ui.noodle.noodlerframe.back")}
-            aria-label={localizeUi("ui.noodle.noodlerframe.back")}
-          >
-            <ArrowLeft size="1.125rem" />
-          </button>
-
-          {/* Avatar */}
-          <div
-            className={cn(
-              "mari-editor-avatar-tile group relative",
-              !avatarPreview && "mari-avatar-placeholder mari-avatar-placeholder--character",
-            )}
-          >
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="absolute inset-0 overflow-hidden rounded-[inherit]"
-              aria-label={localizeUi("editor.avatar.upload")}
-            >
-              {avatarPreview ? (
-                <img
-                  src={avatarPreview}
-                  alt={formData.name}
-                  className="pointer-events-none h-full w-full object-cover"
-                  style={getAvatarCropStyle(normalizeAvatarCrop(formData.extensions.avatarCrop))}
-                />
-              ) : (
-                <span className="flex h-full w-full items-center justify-center">
-                  <User size="1.375rem" className="text-white" />
-                </span>
-              )}
-            </button>
+        <CardEditor
+          variant="character"
+          onBack={handleClose}
+          name={formData.name}
+          onNameChange={(value) => updateField("name", value)}
+          comment={characterComment}
+          onCommentChange={updateCharacterComment}
+          creator={formData.creator}
+          version={formData.character_version}
+          avatarUrl={avatarPreview}
+          avatarCropStyle={getAvatarCropStyle(normalizeAvatarCrop(formData.extensions.avatarCrop))}
+          avatarActions={
             <EditorAvatarTileActions
               generationAvailable={imageGenerationAvailable}
               onGenerate={() => setAvatarGeneratorOpen(true)}
             />
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              className="sr-only"
-              tabIndex={-1}
-              onChange={handleAvatarUpload}
-            />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <div className="mari-editor-title-line">
-              <input
-                value={formData.name}
-                onChange={(e) => updateField("name", e.target.value)}
-                onBlur={() => {
-                  const trimmedName = formData.name.trim();
-                  if (trimmedName !== formData.name) updateField("name", trimmedName);
-                }}
-                className="mari-editor-title-input"
-                title={formData.name || undefined}
-                aria-label={localizeUi("ui.characters.charactereditor.characterName")}
-                placeholder={localizeUi("ui.characters.charactereditor.characterName")}
-                size={Math.max(1, Math.min(formData.name.length || 14, 80))}
-              />
-              <p
-                className="mari-editor-meta mari-editor-byline"
-                title={localizeUi("ui.characters.charactereditor.value1VValue2", {
-                  value1: formData.creator
-                    ? localizeUi("ui.characters.charactereditor.byValue1", { value1: formData.creator })
-                    : localizeUi("ui.characters.charactereditor.noCreator"),
-                  value2: formData.character_version || "1.0",
-                })}
-              >
-                <span className="mari-editor-byline-creator">
-                  {formData.creator
-                    ? localizeUi("ui.characters.charactereditor.byValue1", { value1: formData.creator })
-                    : localizeUi("ui.characters.charactereditor.noCreator")}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="mari-editor-byline-version">
-                  {localizeUi("ui.characters.charactereditor.v")}
-                  {formData.character_version || "1.0"}
-                </span>
-              </p>
-            </div>
-            <div className="mari-editor-secondary-line">
-              <input
-                value={characterComment}
-                onChange={(e) => updateCharacterComment(e.target.value)}
-                className="mari-editor-subtitle-input"
-                placeholder={localizeUi("ui.characters.charactereditor.titleCommentEGModernAuVersion")}
-              />
-            </div>
-          </div>
-        </div>
-
-        <EditorTabNavigation tabs={TABS} activeId={activeTab} onChange={scrollToSection} />
-
-        <div className="mari-editor-actions flex">
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saveDisabled}
-            className={saveButtonClass}
-            aria-label={saveLabel}
-            title={saveLabel}
-          >
-            <Save size="0.9375rem" />
-            <span className="mari-editor-save-label">{saveLabel}</span>
-          </button>
-          {headerActions}
-        </div>
-      </div>
-
-      {/* ── Body ── */}
-      <div className={overhaulActive ? "ov-ed" : "contents"}>
-        {overhaulRail}
-        <div className="mari-editor-body">
-          {/* Tab Content */}
-          <div ref={contentRef} className="mari-editor-content @max-5xl:p-4">
-            <div className="mari-editor-content-inner">
-              {!overhaulActive && characterId && mariChipField && (
-                <div className="mb-3 flex justify-end">
-                  <MariContextChip
-                    entryPoint="character-editor"
-                    surface="character-editor"
-                    resource={{ kind: "character", id: characterId, label: formData.name }}
-                    field={mariChipField.field}
-                    value={mariChipField.value}
-                    subject={formData.name}
+          }
+          fileInputRef={fileInputRef}
+          onAvatarFileChange={handleAvatarUpload}
+          tabs={CLASSIC_TABS}
+          activeTab={activeTab}
+          onTabChange={scrollToSection}
+          saveLabel={saveLabel}
+          saveDisabled={saveDisabled}
+          saveButtonClassName={saveButtonClass}
+          onSave={handleSave}
+          contentRef={contentRef}
+          workingOffscreen={workingOffscreen}
+          onRevealWorkingField={revealWorkingField}
+          actionsSlot={headerActions}
+          menuItems={overhaulActive ? undefined : headerMenuItems}
+          hideHeader={overhaulActive}
+          wrapBody={(body) =>
+            overhaulActive ? (
+              <div className="ov-edpage" data-phone-compact={phoneEditor ? "" : undefined}>
+                {overhaulHead}
+                <div className="ov-ed">
+                  {overhaulRail}
+                  {body}
+                  <CardInspector
+                    kind="character"
+                    ownerId={characterId}
+                    name={formData.name}
+                    avatarUrl={avatarPreview}
+                    avatarStyle={getAvatarCropStyle(normalizeAvatarCrop(formData.extensions.avatarCrop))}
+                    data={formData}
+                    versions={
+                      <CharacterVersionHistoryPanel
+                        characterId={characterId}
+                        currentData={formData}
+                        currentComment={characterComment}
+                        currentAvatarPath={avatarPreview}
+                        hasUnsavedChanges={dirty}
+                      />
+                    }
+                    onJump={addOverhaulSection}
                   />
                 </div>
-              )}
-              <section data-editor-section="metadata">
-                <MetadataTab
-                  characterId={characterId}
-                  formData={formData}
-                  characterComment={characterComment}
-                  updateCharacterComment={updateCharacterComment}
-                  updateField={updateField}
-                  updateExtension={updateExtension}
-                  newTag={newTag}
-                  setNewTag={setNewTag}
-                  addTag={addTag}
-                  removeTag={removeTag}
-                  removeAllTags={removeAllTags}
-                  avatarPreview={avatarPreview}
-                  onSelectAvatar={() => fileInputRef.current?.click()}
-                  onGenerateAvatar={() => setAvatarGeneratorOpen(true)}
-                  imageGenerationAvailable={imageGenerationAvailable}
-                  avatarUploading={avatarUploading}
-                  onRemoveAvatar={handleAvatarRemove}
-                  removingAvatar={removeAvatar.isPending}
-                  hasUnsavedChanges={dirty}
-                  compact={overhaulActive}
-                />
-              </section>
-              <section data-editor-section="card">
-                <CharacterCardTab
-                  formData={formData}
-                  updateField={updateField}
-                  updateExtension={updateExtension}
-                  updateExtensionVerbatim={updateExtensionVerbatim}
-                  updateFormData={updateFormData}
-                  overhaul={overhaulActive ? { visible: overhaulVisibleFields, onAdd: addOverhaulField } : undefined}
-                />
-              </section>
-              {showSection("onboarding") && (
-                <section data-editor-section="onboarding">
-                  <OnboardingTab formData={formData} updateExtension={updateExtension} />
-                </section>
-              )}
-              {showSection("convo") && (
-                <section data-editor-section="convo">
-                  <ConvoTab
-                    formData={formData}
-                    updateExtension={updateExtension}
-                    kind="character"
-                    characterId={characterId ?? undefined}
-                  />
-                </section>
-              )}
-              {showSection("lorebook") && (
-                <LazyEditorSection key={`lorebook:${characterId}`} id="lorebook">
-                  <LorebookTab
-                    characterId={characterId}
-                    formData={formData}
-                    embedding={lorebookEmbedding}
-                    isEmbeddingInFlight={isLorebookEmbeddingInFlight}
-                    onEmbedded={handleLorebookEmbedded}
-                    onEmbeddingChange={setLorebookEmbedInFlight}
-                    onUnembed={handleLorebookUnembedded}
-                  />
-                </LazyEditorSection>
-              )}
-              {showSection("sprites") && (
-                <LazyEditorSection key={`sprites:${characterId}`} id="sprites">
-                  {characterId && (
+              </div>
+            ) : (
+              <div className="contents">{body}</div>
+            )
+          }
+        >
+          {!overhaulActive && characterId && mariChipField && (
+            <div className="mb-3 flex justify-end">
+              <MariContextChip
+                entryPoint="character-editor"
+                surface="character-editor"
+                resource={{ kind: "character", id: characterId, label: formData.name }}
+                field={mariChipField.field}
+                value={mariChipField.value}
+                subject={formData.name}
+              />
+            </div>
+          )}
+          {/* Classic: Details first. New layout: Details after the card's sections, in the DOM too, so Tab and screen
+              readers meet them in the order they show (QC panel 7, p7-03: CSS `order` moved it down, Tab went there first). */}
+          {overhaulActive ? null : metadataSection}
+          <section data-editor-section="card">
+            <CharacterCardTab
+              formData={formData}
+              avatarPreview={avatarPreview}
+              updateField={updateField}
+              updateExtension={updateExtension}
+              updateExtensionVerbatim={updateExtensionVerbatim}
+              updateFormData={updateFormData}
+              overhaul={overhaulActive ? { visible: overhaulVisibleFields, onAdd: addOverhaulField } : undefined}
+              wardrobeJumps={wardrobeJumps.wardrobe}
+            />
+          </section>
+          {showSection("onboarding") && (
+            <section data-editor-section="onboarding">
+              <OnboardingTab characterId={characterId} formData={formData} updateExtension={updateExtension} />
+            </section>
+          )}
+          {showSection("convo") && (
+            <section data-editor-section="convo">
+              <ConvoTab
+                formData={formData}
+                updateExtension={updateExtension}
+                kind="character"
+                characterId={characterId ?? undefined}
+              />
+            </section>
+          )}
+          {showSection("lorebook") && (
+            <LazyEditorSection key={`lorebook:${characterId}`} id="lorebook">
+              <LorebookTab
+                characterId={characterId}
+                formData={formData}
+                embedding={lorebookEmbedding}
+                isEmbeddingInFlight={isLorebookEmbeddingInFlight}
+                onEmbedded={handleLorebookEmbedded}
+                onEmbeddingChange={setLorebookEmbedInFlight}
+                onUnembed={handleLorebookUnembedded}
+              />
+            </LazyEditorSection>
+          )}
+          {/* Sprites, the gallery and the character sheet load once the section nears the view, like the lorebook:
+              mounting them with the editor made a card with sprites and a book open in 2.6-5.6 s (panel 4 #12). */}
+          {showSection("images") && (
+            <LazyEditorSection key={`images:${characterId}`} id="images" holds={CARD_IMAGES_SUBSECTION_IDS}>
+              {characterId && (
+                <CardImagesTab
+                  variant="character"
+                  entityKey={characterId}
+                  onJump={scrollToSection}
+                  onOpenAppearance={() => {
+                    // The overhaul hides an empty Appearance until it is added; adding it also scrolls there.
+                    if (overhaulActive) return addOverhaulField("appearance");
+                    const appearance = document.getElementById("character-card-appearance");
+                    if (appearance) scrollToElement(appearance);
+                  }}
+                  sheet={
+                    <CharacterSheetSection
+                      characterId={characterId}
+                      characterName={formData.name ?? ""}
+                      characterSheetImageId={
+                        typeof formData.extensions.characterSheetImageId === "string"
+                          ? formData.extensions.characterSheetImageId
+                          : null
+                      }
+                      useAsReference={formData.extensions.useCharacterSheetAsReference === true}
+                      onChange={updateCharacterSheet}
+                      saving={saving || updateSheet.isPending}
+                      onCreateCharacterSheet={() => setGalleryCreateOpen(true)}
+                    />
+                  }
+                  instructions={
+                    <SelfieInstructionsField
+                      value={(formData.extensions.conversationImageInstructions as string) ?? ""}
+                      onChange={(value) => updateExtension("conversationImageInstructions", value)}
+                    />
+                  }
+                  sprites={
                     <SpritesTab
                       characterId={characterId}
                       characterName={formData.name}
+                      // The same look the avatar generator starts from: an empty Appearance falls back to the
+                      // description, which `??` didn't do, so the sprite generator often opened with no look.
                       defaultAppearance={imageAppearanceGeneratorSeed(
                         formData.extensions,
-                        (formData.extensions.appearance as string) ?? formData.description,
+                        (formData.extensions.appearance as string | undefined) ||
+                          formData.description ||
+                          formData.personality,
                       )}
                       defaultAvatarUrl={avatarPreview}
                       characterSheetImageId={
@@ -1680,66 +2296,78 @@ export function CharacterEditor() {
                           ? formData.extensions.characterSheetImageId
                           : null
                       }
-                      useCharacterSheetAsReference={formData.extensions.useCharacterSheetAsReference === true}
-                      updateExtension={updateExtension}
-                      onCreateCharacterSheet={() => setCharacterSheetGeneratorOpen(true)}
+                      characterSheetIsReference={formData.extensions.useCharacterSheetAsReference === true}
+                      wardrobe={wardrobeJumps.sprites(normalizeWardrobeItems(formData.extensions.wardrobe))}
                     />
-                  )}
-                </LazyEditorSection>
-              )}
-              {showSection("gallery") && (
-                <LazyEditorSection key={`gallery:${characterId}`} id="gallery">
-                  {characterId && (
+                  }
+                  gallery={
                     <CharacterGalleryTab
                       characterId={characterId}
                       characterName={formData.name}
-                      onCreateCharacterSheet={() => setCharacterSheetGeneratorOpen(true)}
+                      onCreateCharacterSheet={() => setGalleryCreateOpen(true)}
                     />
-                  )}
-                </LazyEditorSection>
+                  }
+                />
               )}
-              {showSection("colors") && (
-                <section data-editor-section="colors">
-                  <ColorsTab formData={formData} updateExtension={updateExtension} avatarUrl={avatarPreview} />
-                </section>
+            </LazyEditorSection>
+          )}
+          {showSection("colors") && (
+            <section data-editor-section="colors">
+              <ColorsTab formData={formData} updateExtension={updateExtension} avatarUrl={avatarPreview} />
+            </section>
+          )}
+          {showSection("voice") && (
+            <LazyEditorSection key={`voice:${characterId}`} id="voice">
+              {characterId && (
+                <VoiceTab
+                  characterId={characterId}
+                  characterName={persistedCharacterName ?? formData.name}
+                  formData={formData}
+                  updateExtension={updateExtension}
+                />
               )}
-              {showSection("voice") && (
-                <LazyEditorSection key={`voice:${characterId}`} id="voice">
-                  {characterId && (
-                    <VoiceTab
-                      characterId={characterId}
-                      characterName={persistedCharacterName ?? formData.name}
-                      formData={formData}
-                      updateExtension={updateExtension}
-                    />
-                  )}
-                </LazyEditorSection>
-              )}
-              {showSection("stats") && (
-                <section data-editor-section="stats">
-                  <StatsTab
-                    formData={formData}
-                    updateExtension={updateExtension}
-                    onDraftChange={markDirty}
-                    overhaul={overhaulActive}
-                  />
-                </section>
-              )}
-              {showSection("advanced") && (
-                <section data-editor-section="advanced">
-                  <AdvancedTab
-                    formData={formData}
-                    updateField={updateField}
-                    updateExtension={updateExtension}
-                    characterId={characterId}
-                  />
-                </section>
-              )}
-            </div>
-          </div>
-        </div>
+            </LazyEditorSection>
+          )}
+          {overhaulActive && showSection("rpstats") && (
+            <section data-editor-section="rpstats">
+              <StatsTab
+                formData={formData}
+                updateExtension={updateExtension}
+                onDraftChange={markDirty}
+                characterId={characterId}
+                avatarUrl={avatarPreview}
+                overhaul
+                part="roleplay"
+              />
+            </section>
+          )}
+          {showSection("stats") && (
+            <section data-editor-section="stats">
+              <StatsTab
+                formData={formData}
+                updateExtension={updateExtension}
+                onDraftChange={markDirty}
+                characterId={characterId}
+                avatarUrl={avatarPreview}
+                overhaul={overhaulActive}
+                part={overhaulActive ? "game" : undefined}
+              />
+            </section>
+          )}
+          {overhaulActive ? metadataSection : null}
+          {showSection("advanced") && (
+            <section data-editor-section="advanced">
+              <AdvancedTab
+                formData={formData}
+                updateField={updateField}
+                updateExtension={updateExtension}
+                characterId={characterId}
+              />
+            </section>
+          )}
+        </CardEditor>
       </div>
-    </div>
+    </MariFieldReviewProvider>
   );
 }
 
@@ -1747,27 +2375,54 @@ export function CharacterEditor() {
 // Sub-tab components
 // ──────────────────────────────────────────────
 
-function SectionHeader({
-  title,
-  subtitle,
-  helpText,
-  helpWide = true,
-  className,
-}: {
-  title: string;
-  subtitle?: string;
-  helpText?: ReactNode;
-  helpWide?: boolean;
-  /** Extra classes on the wrapper, e.g. spacing for a mid-tab group heading. */
-  className?: string;
-}) {
+function VariableChip({ name, onInsert }: { name: string; onInsert: (name: string) => void }) {
+  const { t: localizeUi } = useUiTranslation();
   return (
-    <div className={cn("mb-4", className)}>
-      <h2 className="inline-flex items-center gap-1.5 text-lg font-bold">
-        {title}
-        {helpText && <HelpTooltip text={helpText} side="bottom" wide={helpWide} size="0.875rem" />}
-      </h2>
-      {subtitle && <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">{subtitle}</p>}
+    <button
+      type="button"
+      onClick={() => onInsert(name)}
+      title={name}
+      aria-label={localizeUi("ui.characters.onboarding.insertCardVariable", { value1: `{{${name}}}` })}
+      className={cn(
+        SETTINGS_BUTTON_CLASS,
+        "mari-chrome-control--chip mari-chrome-control--regular-label font-mono text-[0.6rem]",
+      )}
+    >
+      <Code2 size="0.625rem" />
+      {"{{" + name + "}}"}
+    </button>
+  );
+}
+
+/** A greeting resolves both kinds of answer, so its chips list both, split by who answers them. */
+function GreetingVariableChips({
+  names,
+  onInsert,
+}: {
+  names: { character: string[]; persona: string[] };
+  onInsert: (name: string) => void;
+}) {
+  const { t: localizeUi } = useUiTranslation();
+  const groups = [
+    { label: localizeUi("ui.characters.onboarding.cardQuestions"), names: names.character },
+    { label: localizeUi("ui.characters.onboarding.questions"), names: names.persona },
+  ].filter((group) => group.names.length > 0);
+  if (groups.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-[0.625rem] font-medium text-[var(--muted-foreground)]">
+        {localizeUi("ui.panels.promptoverrideseditorbody.availableVariables")}
+      </span>
+      {groups.map((group) => (
+        <div key={group.label} className="flex flex-col gap-1">
+          <span className="text-[0.625rem] text-[var(--muted-foreground)]/70">{group.label}</span>
+          <div className="flex flex-wrap gap-1.5">
+            {group.names.map((name) => (
+              <VariableChip key={name} name={name} onInsert={onInsert} />
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -1779,6 +2434,8 @@ function CharacterCardTab({
   updateExtensionVerbatim,
   updateFormData,
   overhaul,
+  wardrobeJumps,
+  avatarPreview,
 }: {
   formData: CharacterData;
   updateField: <K extends keyof CharacterData>(key: K, value: CharacterData[K]) => void;
@@ -1788,9 +2445,32 @@ function CharacterCardTab({
   updateFormData: (update: (data: CharacterData) => CharacterData) => void;
   /** UI overhaul: optional fields show only when used or added. */
   overhaul?: { visible: ReadonlySet<string>; onAdd: (id: string) => void };
+  wardrobeJumps: CardWardrobeJumps;
+  /** The card's picture, the wardrobe wand's reference for an outfit's picture. */
+  avatarPreview: string | null;
 }) {
   const { t: localizeUi } = useUiTranslation();
-  const showField = (id: string) => !overhaul || overhaul.visible.has(id);
+  const characterId = useUIStore((state) => state.characterDetailId);
+  const seedHint = localizeUi("ui.cardFields.seedPlaceholder");
+  const values: Record<CardFieldKey, string> = {
+    summary: formData.summary ?? "",
+    description: formData.description,
+    personality: formData.personality,
+    backstory: String(formData.extensions.backstory ?? ""),
+    appearance: String(formData.extensions.appearance ?? ""),
+    scenario: formData.scenario,
+    publicFace: String(formData.extensions.publicFace ?? ""),
+    mes_example: formData.mes_example,
+  };
+  const updateCardField = (key: CardFieldKey, value: string) => {
+    if (key === "backstory" || key === "appearance" || key === "publicFace") updateExtension(key, value);
+    else updateField(key, value);
+  };
+  const alternatives = useMemo(
+    () => normalizeCardFieldAlternatives(formData.extensions.cardFieldAlternatives),
+    [formData.extensions.cardFieldAlternatives],
+  );
+  const wardrobe = useMemo(() => normalizeWardrobeItems(formData.extensions.wardrobe), [formData.extensions.wardrobe]);
   // Read from this tab's own draft: the onboarding block is edited on a sibling
   // tab, and `safeParse` (not `parse`) is what keeps a malformed or null block
   // from throwing during render — the Onboarding tab reads it the same way, so
@@ -1808,16 +2488,13 @@ function CharacterCardTab({
   const chipNames = useMemo(() => getCardVariableChipNames(onboarding), [onboarding]);
   // Which field last had the caret, so its chips are the ones on screen — the
   // Onboarding tab's fields behave this way, and the Card tab should not differ.
-  const [activeField, setActiveField] = useState<CardVariableField | null>(null);
-  const fieldRefs = useRef<Partial<Record<CardVariableField, HTMLTextAreaElement | null>>>({});
+  const [activeField, setActiveField] = useState<CardFieldKey | null>(null);
+  const fieldRefs = useRef<Partial<Record<CardFieldKey, HTMLTextAreaElement | null>>>({});
 
   const insertVariable = (field: CardVariableField, name: string) => {
     const token = "{{" + name + "}}";
     const textarea = fieldRefs.current[field];
-    const current =
-      field === "backstory" || field === "appearance"
-        ? ((formData.extensions[field] as string) ?? "")
-        : String(formData[field] ?? "");
+    const current = values[field];
     const start = textarea?.selectionStart ?? current.length;
     const end = textarea?.selectionEnd ?? current.length;
     const next = current.slice(0, start) + token + current.slice(end);
@@ -1833,32 +2510,115 @@ function CharacterCardTab({
     });
   };
 
-  const chipsFor = (field: CardVariableField) =>
-    activeField === field && chipNames.length > 0 ? (
+  const chipsFor = (field: CardFieldKey) => {
+    if (!isCardVariableField(field) || activeField !== field || chipNames.length === 0) return undefined;
+    return (
       <div className="flex flex-col gap-1">
         <span className="text-[0.625rem] font-medium text-[var(--muted-foreground)]">
           {localizeUi("ui.panels.promptoverrideseditorbody.availableVariables")}
         </span>
         <div className="flex flex-wrap gap-1.5">
           {chipNames.map((name) => (
-            <button
-              type="button"
-              key={name}
-              onClick={() => insertVariable(field, name)}
-              title={name}
-              aria-label={localizeUi("ui.characters.onboarding.insertCardVariable", { value1: `{{${name}}}` })}
-              className={cn(
-                SETTINGS_BUTTON_CLASS,
-                "mari-chrome-control--chip mari-chrome-control--regular-label font-mono text-[0.6rem]",
-              )}
-            >
-              <Code2 size="0.625rem" />
-              {"{{" + name + "}}"}
-            </button>
+            <VariableChip key={name} name={name} onInsert={(chip) => insertVariable(field, chip)} />
           ))}
         </div>
       </div>
-    ) : undefined;
+    );
+  };
+
+  const fields: CardFieldsTabField[] = [
+    {
+      key: "summary",
+      sectionId: "character-card-summary",
+      render: ({ actions, footer }) => (
+        <CharacterSummaryField formData={formData} updateField={updateField} actions={actions} footer={footer} />
+      ),
+    },
+    {
+      key: "description",
+      sectionId: "character-card-description",
+      title: localizeUi("chat.settings.inlineEditor.fields.description"),
+      subtitle: localizeUi("ui.characters.characterdescriptiontab.theCharacterSGeneralDescriptionThisIsSentIn"),
+      helpText: CHARACTER_DESCRIPTION_HELP,
+      placeholder:
+        localizeUi("ui.characters.characterdescriptiontab.describeWhoThisCharacterIsTheirRoleAndTheir") +
+        " " +
+        seedHint,
+    },
+    {
+      key: "personality",
+      sectionId: "character-card-personality",
+      mariField: "personality",
+      title: localizeUi("chat.settings.inlineEditor.fields.personality"),
+      subtitle: localizeUi("ui.characters.charactercardtab.aConciseSummaryOfTheCharacterSPersonalityTraits"),
+      helpText: CHARACTER_PERSONALITY_HELP,
+      placeholder:
+        localizeUi("ui.characters.charactercardtab.energeticCuriousAndFiercelyLoyalSpeaksInShortBursts") +
+        " " +
+        seedHint,
+      rows: 8,
+    },
+    {
+      key: "backstory",
+      sectionId: "character-card-backstory",
+      mariField: "extensions.backstory",
+      title: localizeUi("chat.settings.inlineEditor.fields.backstory"),
+      subtitle: localizeUi("ui.characters.charactercardtab.theCharacterSHistoryOriginStoryAndFormativeLife"),
+      helpText: CHARACTER_BACKSTORY_HELP,
+      placeholder: localizeUi("ui.characters.charactercardtab.bornInASmallVillageOnTheOutskirtsOf") + " " + seedHint,
+      rows: 12,
+    },
+    {
+      key: "appearance",
+      sectionId: "character-card-appearance",
+      mariField: "extensions.appearance",
+      title: localizeUi("chat.settings.inlineEditor.fields.appearance"),
+      subtitle: localizeUi(
+        "ui.characters.charactercardtab.detailedPhysicalDescriptionHeightBuildHairEyesClothingDistinguishing",
+      ),
+      helpText: CHARACTER_APPEARANCE_HELP,
+      placeholder:
+        localizeUi("ui.characters.charactercardtab.tallAndWillowyWithSilverStreakedDarkHairWears") + " " + seedHint,
+      rows: 8,
+    },
+    {
+      key: "scenario",
+      sectionId: "character-card-scenario",
+      mariField: "scenario",
+      title: localizeUi("chat.settings.inlineEditor.fields.scenario"),
+      subtitle: localizeUi("ui.characters.charactercardtab.theDefaultSettingOrSituationWhereInteractionsTakePlace"),
+      helpText: CHARACTER_SCENARIO_HELP,
+      placeholder:
+        localizeUi("ui.characters.charactercardtab.aBustlingPortCityDuringATradeFestivalThe") + " " + seedHint,
+      rows: 8,
+    },
+    {
+      key: "publicFace",
+      sectionId: "character-card-public-face",
+      mariField: "extensions.publicFace",
+      title: localizeUi("chat.settings.inlineEditor.fields.publicFace"),
+      subtitle: localizeUi("ui.cardFields.publicFace.subtitle"),
+      helpText: localizeUi("ui.cardFields.publicFace.help"),
+      placeholder: localizeUi("ui.cardFields.publicFace.placeholder"),
+      rows: 8,
+    },
+    {
+      key: "mes_example",
+      sectionId: "character-card-dialogue",
+      // The dialogue section also owns the greetings and onboarding.
+      render: ({ card, actions, footer }) => (
+        <DialogueTab
+          formData={formData}
+          updateField={updateField}
+          updateFormData={updateFormData}
+          card={card}
+          exampleActions={actions}
+          exampleFooter={footer}
+          overhaulVisible={overhaul?.visible}
+        />
+      ),
+    },
+  ];
 
   return (
     <div>
@@ -1867,145 +2627,58 @@ function CharacterCardTab({
         subtitle={localizeUi("ui.characters.charactercardtab.writeTheCharacterSCoreCardFieldsInOne")}
         helpText={CHARACTER_CARD_HELP}
       />
-      {overhaul ? null : <EditorSectionJumps items={CHARACTER_CARD_SECTIONS} />}
-      <div className="space-y-10">
-        {showField("summary") && (
-          <EditorSectionAnchor id="character-card-summary">
-            <CharacterSummaryField formData={formData} updateField={updateField} />
-          </EditorSectionAnchor>
-        )}
-        <EditorSectionAnchor id="character-card-description">
-          <CharacterDescriptionTab
-            formData={formData}
-            updateField={updateField}
-            descriptionFooter={chipsFor("description")}
-            descriptionRef={(element) => {
-              fieldRefs.current.description = element;
-            }}
-            onDescriptionFocus={() => setActiveField("description")}
-          />
-        </EditorSectionAnchor>
-        {showField("personality") && (
-          <EditorSectionAnchor id="character-card-personality">
-            <TextareaTab
-              title={localizeUi("chat.settings.inlineEditor.fields.personality")}
-              subtitle={localizeUi("ui.characters.charactercardtab.aConciseSummaryOfTheCharacterSPersonalityTraits")}
-              helpText={CHARACTER_PERSONALITY_HELP}
-              value={formData.personality}
-              onChange={(v) => updateField("personality", v)}
-              placeholder={localizeUi(
-                "ui.characters.charactercardtab.energeticCuriousAndFiercelyLoyalSpeaksInShortBursts",
+      <CardFieldsTab
+        variant="character"
+        entityId={characterId}
+        name={formData.name}
+        values={values}
+        onFieldChange={updateCardField}
+        fields={
+          overhaul
+            ? fields.filter(
+                (field) =>
+                  field.key === "description" || field.key === "mes_example" || overhaul.visible.has(field.key),
+              )
+            : fields
+        }
+        imageAppearance={{
+          enabled: formData.extensions.imageAppearanceEnabled === true,
+          onToggle: (enabled) => updateExtension("imageAppearanceEnabled", enabled),
+          value: String(formData.extensions.imageAppearance ?? ""),
+          onChange: (value) => updateExtension("imageAppearance", value),
+          negative: String(formData.extensions.imageNegativeTags ?? ""),
+          onNegativeChange: (value) => updateExtension("imageNegativeTags", value),
+        }}
+        alternatives={alternatives}
+        onAlternativesChange={(next) => updateExtension("cardFieldAlternatives", next)}
+        wardrobe={wardrobe}
+        onWardrobeChange={(items) => updateExtension("wardrobe", { items })}
+        wardrobeJumps={wardrobeJumps}
+        avatarUrl={avatarPreview}
+        showWardrobe={overhaul ? overhaul.visible.has("wardrobe") : true}
+        renderJumps={() =>
+          overhaul ? null : (
+            <EditorSectionJumps
+              items={CHARACTER_CARD_SECTIONS.map((section) =>
+                "labelKey" in section ? { ...section, label: localizeUi(section.labelKey) } : section,
               )}
-              rows={8}
-              textareaRef={(element) => {
-                fieldRefs.current.personality = element;
-              }}
-              onFocus={() => setActiveField("personality")}
-              footer={chipsFor("personality")}
             />
-          </EditorSectionAnchor>
-        )}
-        {showField("backstory") && (
-          <EditorSectionAnchor id="character-card-backstory">
-            <TextareaTab
-              title={localizeUi("chat.settings.inlineEditor.fields.backstory")}
-              subtitle={localizeUi("ui.characters.charactercardtab.theCharacterSHistoryOriginStoryAndFormativeLife")}
-              helpText={CHARACTER_BACKSTORY_HELP}
-              value={(formData.extensions.backstory as string) ?? ""}
-              onChange={(v) => updateExtension("backstory", v)}
-              placeholder={localizeUi("ui.characters.charactercardtab.bornInASmallVillageOnTheOutskirtsOf")}
-              rows={12}
-              textareaRef={(element) => {
-                fieldRefs.current.backstory = element;
-              }}
-              onFocus={() => setActiveField("backstory")}
-              footer={chipsFor("backstory")}
-            />
-          </EditorSectionAnchor>
-        )}
-        {showField("appearance") && (
-          <EditorSectionAnchor id="character-card-appearance">
-            <TextareaTab
-              title={localizeUi("chat.settings.inlineEditor.fields.appearance")}
-              subtitle={localizeUi(
-                "ui.characters.charactercardtab.detailedPhysicalDescriptionHeightBuildHairEyesClothingDistinguishing",
-              )}
-              helpText={CHARACTER_APPEARANCE_HELP}
-              value={(formData.extensions.appearance as string) ?? ""}
-              onChange={(v) => updateExtension("appearance", v)}
-              placeholder={localizeUi("ui.characters.charactercardtab.tallAndWillowyWithSilverStreakedDarkHairWears")}
-              rows={8}
-              textareaRef={(element) => {
-                fieldRefs.current.appearance = element;
-              }}
-              onFocus={() => setActiveField("appearance")}
-              footer={chipsFor("appearance")}
-            />
-            <div className="mt-3">
-              <SettingsSwitch
-                label={
-                  <span className="font-medium">
-                    {localizeUi("ui.characters.charactercardtab.imageAppearanceToggle")}
-                  </span>
-                }
-                description={localizeUi("ui.characters.charactercardtab.imageAppearanceToggleHelp")}
-                checked={formData.extensions.imageAppearanceEnabled === true}
-                onChange={(enabled) => updateExtension("imageAppearanceEnabled", enabled)}
-                labelPosition="start"
-                className="justify-between rounded-xl border border-[var(--border)] bg-[var(--card)] p-4"
-              />
-            </div>
-            {formData.extensions.imageAppearanceEnabled === true && (
-              <div className="mt-3">
-                <TextareaTab
-                  title={localizeUi("ui.characters.charactercardtab.imageAppearanceToggle")}
-                  subtitle={localizeUi("ui.characters.charactercardtab.imageAppearanceSubtitle")}
-                  value={(formData.extensions.imageAppearance as string) ?? ""}
-                  onChange={(v) => updateExtension("imageAppearance", v)}
-                  placeholder={localizeUi("ui.characters.charactercardtab.imageAppearancePlaceholder")}
-                  rows={6}
-                />
-              </div>
-            )}
-          </EditorSectionAnchor>
-        )}
-        {showField("scenario") && (
-          <EditorSectionAnchor id="character-card-scenario">
-            <TextareaTab
-              title={localizeUi("chat.settings.inlineEditor.fields.scenario")}
-              subtitle={localizeUi(
-                "ui.characters.charactercardtab.theDefaultSettingOrSituationWhereInteractionsTakePlace",
-              )}
-              helpText={CHARACTER_SCENARIO_HELP}
-              value={formData.scenario}
-              onChange={(v) => updateField("scenario", v)}
-              placeholder={localizeUi("ui.characters.charactercardtab.aBustlingPortCityDuringATradeFestivalThe")}
-              rows={8}
-              textareaRef={(element) => {
-                fieldRefs.current.scenario = element;
-              }}
-              onFocus={() => setActiveField("scenario")}
-              footer={chipsFor("scenario")}
-            />
-          </EditorSectionAnchor>
-        )}
-        <EditorSectionAnchor id="character-card-dialogue">
-          <DialogueTab
-            formData={formData}
-            updateField={updateField}
-            updateFormData={updateFormData}
-            overhaulVisible={overhaul?.visible}
-          />
-        </EditorSectionAnchor>
-        {overhaul ? (
-          <AddFieldChips
-            items={[...OVERHAUL_OPTIONAL_CARD_FIELDS, ...OVERHAUL_OPTIONAL_DIALOGUE_FIELDS].filter(
-              (field) => !overhaul.visible.has(field.id),
-            )}
-            onAdd={overhaul.onAdd}
-          />
-        ) : null}
-      </div>
+          )
+        }
+        renderFooter={chipsFor}
+        onTextareaRef={(key, element) => {
+          fieldRefs.current[key] = element;
+        }}
+        onFieldFocus={setActiveField}
+      />
+      {overhaul ? (
+        <AddFieldChips
+          items={[...OVERHAUL_OPTIONAL_CARD_FIELDS, ...OVERHAUL_OPTIONAL_DIALOGUE_FIELDS].filter(
+            (field) => !overhaul.visible.has(field.id),
+          )}
+          onAdd={overhaul.onAdd}
+        />
+      ) : null}
     </div>
   );
 }
@@ -2042,9 +2715,11 @@ function createOnboardingVariable(
  * everything written here; only `enabled` changes.
  */
 function OnboardingTab({
+  characterId,
   formData,
   updateExtension,
 }: {
+  characterId: string | null;
   formData: CharacterData;
   updateExtension: (key: string, value: unknown) => void;
 }) {
@@ -2099,6 +2774,8 @@ function OnboardingTab({
       backstory: (formData.extensions.backstory as string) ?? "",
       appearance: (formData.extensions.appearance as string) ?? "",
       scenario: formData.scenario,
+      aboutMe: (formData.extensions.aboutMe as string) ?? "",
+      convoBehavior: readConvoBehaviorInstruction(formData.extensions.convoBehavior),
     }),
     [
       formData.description,
@@ -2106,6 +2783,8 @@ function OnboardingTab({
       formData.scenario,
       formData.extensions.backstory,
       formData.extensions.appearance,
+      formData.extensions.aboutMe,
+      formData.extensions.convoBehavior,
     ],
   );
   const issues = useMemo(() => validateOnboarding(onboarding, cardFields), [onboarding, cardFields]);
@@ -2142,6 +2821,16 @@ function OnboardingTab({
   const cardVariableIssues = issuesByQuestion(
     onboarding.cardVariables ?? [],
     "ui.characters.onboarding.issueUnusedCard",
+  );
+  // A greeting that uses a persona question's name is filled in only when the
+  // player creates that persona in the wizard; otherwise the tag shows as written.
+  const greetingPersonaUses = useMemo(
+    () =>
+      findPersonaVariableUses(onboarding, [
+        formData.first_mes,
+        ...((formData.alternate_greetings as string[] | undefined) ?? []),
+      ]),
+    [onboarding, formData.first_mes, formData.alternate_greetings],
   );
 
   // Example answers, like the prompt-override preview: the first option of a
@@ -2194,7 +2883,7 @@ function OnboardingTab({
   };
 
   return (
-    <div>
+    <div data-mari-field="extensions.onboarding">
       <SectionHeader
         title={localizeUi("editor.tabs.onboarding")}
         subtitle={localizeUi("ui.characters.onboarding.subtitle")}
@@ -2359,6 +3048,20 @@ function OnboardingTab({
                   })
                 }
               />
+              {greetingPersonaUses.size > 0 && (
+                <p role="status" className="mt-1.5 flex items-start gap-1 text-[0.625rem] text-[var(--foreground)]">
+                  <AlertTriangle
+                    size="0.625rem"
+                    className="mt-0.5 shrink-0 text-[var(--marinara-app-accent-static)]"
+                    aria-hidden
+                  />
+                  <span>
+                    {localizeUi("ui.characters.onboarding.personaQuestionInGreeting", {
+                      value1: [...greetingPersonaUses].map((name) => `{{${name}}}`).join(", "),
+                    })}
+                  </span>
+                </p>
+              )}
             </EditorSectionAnchor>
             {/* One anchor and one nav chip for the whole group: the five fields
                 below are a single template a card provides, so listing five
@@ -2376,6 +3079,7 @@ function OnboardingTab({
               return (
                 <div key={field}>
                   <TextareaTab
+                    cardId={characterId}
                     title={localizeUi(copy.title)}
                     subtitle={localizeUi(copy.subtitle)}
                     value={onboarding[field]}
@@ -2394,18 +3098,7 @@ function OnboardingTab({
                           </span>
                           <div className="flex flex-wrap gap-1.5">
                             {variableNames.map((name) => (
-                              <button
-                                type="button"
-                                key={name}
-                                onClick={() => insertVariable(field, name)}
-                                className={cn(
-                                  SETTINGS_BUTTON_CLASS,
-                                  "mari-chrome-control--chip mari-chrome-control--regular-label font-mono text-[0.6rem]",
-                                )}
-                              >
-                                <Code2 size="0.625rem" />
-                                {"{{" + name + "}}"}
-                              </button>
+                              <VariableChip key={name} name={name} onInsert={(chip) => insertVariable(field, chip)} />
                             ))}
                           </div>
                         </div>
@@ -2481,161 +3174,41 @@ function OnboardingTab({
 function CharacterSummaryField({
   formData,
   updateField,
+  actions,
+  footer,
 }: {
   formData: CharacterData;
   updateField: <K extends keyof CharacterData>(key: K, value: CharacterData[K]) => void;
+  actions: ReactNode;
+  footer?: ReactNode;
 }) {
   const { t: localizeUi } = useUiTranslation();
-  const characterId = useUIStore((s) => s.characterDetailId);
-  const generateSummary = useGenerateCharacterSummary();
-  const liveSummaryRef = useRef(formData.summary ?? "");
-  liveSummaryRef.current = formData.summary ?? "";
-  const handleGenerate = async () => {
-    if (!characterId) return;
-    const requestedCharacterId = characterId;
-    const summaryAtRequest = liveSummaryRef.current;
-    try {
-      const result = await generateSummary.mutateAsync({
-        id: requestedCharacterId,
-        draft: {
-          name: formData.name,
-          description: formData.description,
-          personality: formData.personality,
-          scenario: formData.scenario,
-          backstory: formData.extensions?.backstory,
-        },
-      });
-      if (useUIStore.getState().characterDetailId !== requestedCharacterId) return;
-      if (liveSummaryRef.current !== summaryAtRequest) return;
-      updateField("summary", result.summary);
-      toast.success(localizeUi("ui.characters.summary.generated"));
-    } catch (error) {
-      if (useUIStore.getState().characterDetailId !== requestedCharacterId) return;
-      toast.error(error instanceof Error ? error.message : localizeUi("ui.characters.summary.failed"));
-    }
-  };
-
+  const characterId = useUIStore((state) => state.characterDetailId);
   return (
-    <div className="mari-editor-panel space-y-3 p-3">
+    <div className="mari-editor-panel space-y-3 p-3" data-mari-field="summary">
       <div className="flex items-start justify-between gap-3">
         <SectionHeader
           title={localizeUi("ui.characters.summary.label")}
           subtitle={localizeUi("ui.characters.summary.help")}
         />
-        <button
-          type="button"
-          onClick={() => void handleGenerate()}
-          disabled={!characterId || generateSummary.isPending}
-          className="mari-editor-action inline-flex min-h-9 shrink-0 items-center gap-1.5 px-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-50"
-          title={localizeUi("ui.characters.summary.generate")}
-        >
-          {generateSummary.isPending ? <Loader2 size="0.8rem" className="animate-spin" /> : <Wand2 size="0.8rem" />}
-          {generateSummary.isPending
-            ? localizeUi("ui.characters.summary.generating")
-            : localizeUi("ui.characters.summary.generate")}
-        </button>
+        {actions}
       </div>
-      <MacroTextarea
-        value={formData.summary ?? ""}
-        onChange={(value) => updateField("summary", value.slice(0, 500))}
-        maxLength={500}
-        rows={4}
-        title={localizeUi("ui.characters.summary.label")}
-        ariaLabel={localizeUi("ui.characters.summary.label")}
-        placeholder={localizeUi("ui.characters.summary.placeholder")}
-        showMarkdownPreview
-        selfCharacterId={characterId}
-        className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-3 text-sm leading-relaxed outline-none placeholder:text-[var(--muted-foreground)]/40 focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
-      />
-      <p className="text-right text-[0.625rem] text-[var(--muted-foreground)]">
-        {String(formData.summary ?? "").length}/500
-      </p>
-    </div>
-  );
-}
-
-function CharacterDescriptionTab({
-  formData,
-  updateField,
-  descriptionFooter,
-  descriptionRef,
-  onDescriptionFocus,
-}: {
-  formData: CharacterData;
-  updateField: <K extends keyof CharacterData>(key: K, value: CharacterData[K]) => void;
-  /** Card-variable chips for this field, empty when the card declares none. */
-  descriptionFooter?: ReactNode;
-  descriptionRef?: Ref<HTMLTextAreaElement>;
-  onDescriptionFocus?: () => void;
-}) {
-  const { t: localizeUi } = useUiTranslation();
-  const selfCharacterId = useUIStore((s) => s.characterDetailId);
-  return (
-    <div className="mari-editor-panel space-y-3 p-3">
-      <SectionHeader
-        title={localizeUi("chat.settings.inlineEditor.fields.description")}
-        subtitle={localizeUi("ui.characters.characterdescriptiontab.theCharacterSGeneralDescriptionThisIsSentIn")}
-        helpText={CHARACTER_DESCRIPTION_HELP}
-      />
-      <MacroTextarea
-        textareaRef={descriptionRef}
-        onFocus={onDescriptionFocus}
-        showTokenCount
-        value={formData.description}
-        onChange={(value) => updateField("description", value)}
-        placeholder={localizeUi("ui.characters.characterdescriptiontab.describeWhoThisCharacterIsTheirRoleAndTheir")}
-        rows={12}
-        title={localizeUi("chat.settings.inlineEditor.fields.description")}
-        showMarkdownPreview
-        selfCharacterId={selfCharacterId}
-        className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-4 text-sm leading-relaxed outline-none transition-colors placeholder:text-[var(--muted-foreground)]/40 focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
-      />
-      {descriptionFooter}
-    </div>
-  );
-}
-
-function TextareaTab({
-  title,
-  subtitle,
-  value,
-  onChange,
-  placeholder,
-  rows = 8,
-  helpText,
-  textareaRef,
-  onFocus,
-  footer,
-}: {
-  title: string;
-  subtitle: string;
-  helpText?: ReactNode;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder: string;
-  rows?: number;
-  textareaRef?: Ref<HTMLTextAreaElement>;
-  onFocus?: () => void;
-  /** Shown under the textarea, inside the panel. */
-  footer?: ReactNode;
-}) {
-  const selfCharacterId = useUIStore((s) => s.characterDetailId);
-  return (
-    <div className="mari-editor-panel space-y-3 p-3">
-      <SectionHeader title={title} subtitle={subtitle} helpText={helpText} />
-      <MacroTextarea
-        textareaRef={textareaRef}
-        onFocus={onFocus}
-        showTokenCount
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        rows={rows}
-        title={title}
-        showMarkdownPreview
-        selfCharacterId={selfCharacterId}
-        className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-4 text-sm leading-relaxed outline-none transition-colors placeholder:text-[var(--muted-foreground)]/40 focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
-      />
+      <MariFieldReview field="summary">
+        <MacroTextarea
+          value={formData.summary ?? ""}
+          onChange={(value) => updateField("summary", value)}
+          rows={4}
+          title={localizeUi("ui.characters.summary.label")}
+          ariaLabel={localizeUi("ui.characters.summary.label")}
+          placeholder={
+            localizeUi("ui.characters.summary.placeholder") + " " + localizeUi("ui.cardFields.seedPlaceholder")
+          }
+          showMarkdownPreview
+          showTokenCount
+          selfCharacterId={characterId}
+          className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-3 text-sm leading-relaxed outline-none placeholder:text-[var(--muted-foreground)]/40 focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
+        />
+      </MariFieldReview>
       {footer}
     </div>
   );
@@ -2655,6 +3228,13 @@ function ConvoTab({
 }) {
   const ext = formData.extensions;
   const { t: localizeUi } = useUiTranslation();
+  // The Conversation prompt resolves About me and Behavior like the Card tab's
+  // fields, so the card's character questions are offered here too (#10001).
+  const chipNames = useMemo(() => {
+    if (kind !== "character") return [];
+    const parsed = characterOnboardingSchema.safeParse(ext.onboarding ?? {});
+    return getCardVariableChipNames(parsed.success ? parsed.data : null);
+  }, [ext.onboarding, kind]);
   const generateCharacterConvoProfile = useGenerateCharacterConvoProfile();
   const currentCharacterIdRef = useRef(characterId);
   currentCharacterIdRef.current = characterId;
@@ -2675,21 +3255,26 @@ function ConvoTab({
   // regenerated every week.
   const updateCharacter = useUpdateCharacter();
   const savedCharacter = useCharacter(characterId ?? null);
-  const savedData = (() => {
-    const rawData = (savedCharacter.data as { data?: unknown } | undefined)?.data;
-    if (!rawData) return undefined;
-    try {
-      return (typeof rawData === "string" ? JSON.parse(rawData) : rawData) as CharacterData;
-    } catch {
-      return undefined;
-    }
-  })();
+  const savedData = readSavedCardData(savedCharacter.data);
   const savedExtensions = savedData?.extensions;
   // Read the saved card, not the form: the schedule saves on its own, so the
   // in-progress form copy goes stale as soon as the editor writes one.
   const schedule =
     (savedExtensions?.conversationSchedule as WeekSchedule | undefined) ??
     (ext.conversationSchedule as WeekSchedule | undefined);
+  // Shared time: the characters this schedule is linked with, named on the schedule card.
+  const { data: characterRows } = useCharacters(kind === "character" && !!characterId);
+  const { data: personaCardRows } = usePersonaCardRows(kind === "character" && !!characterId);
+  // And the linked ones whose schedule changed since this one was planned around it.
+  const { sharedTimeNames, outOfDateNames } = useMemo(() => {
+    if (kind !== "character" || !characterId) return { sharedTimeNames: [], outOfDateNames: [] };
+    const roster = readScheduleLinkRoster(characterRows);
+    for (const [id, entry] of readScheduleLinkRoster(personaCardRows)) if (!roster.has(id)) roster.set(id, entry);
+    return {
+      sharedTimeNames: getLinkedCharacterNames(roster, characterId),
+      outOfDateNames: getOutOfDateLinkPartners(roster, characterId, schedule).map((partner) => partner.name),
+    };
+  }, [characterId, characterRows, personaCardRows, kind, schedule]);
   return (
     // Key by the edited character so transient edit state resets on switch. The
     // editor reuses this component instance while moving between characters.
@@ -2707,6 +3292,22 @@ function ConvoTab({
         onAboutMeChange={(v) => updateExtension("aboutMe", v)}
         behavior={ext.convoBehavior as ConvoBehaviorConfig | undefined}
         onBehaviorChange={(b) => updateExtension("convoBehavior", b)}
+        renderVariableChips={
+          chipNames.length > 0
+            ? (insert) => (
+                <div className="flex flex-col gap-1">
+                  <span className="text-[0.625rem] font-medium text-[var(--muted-foreground)]">
+                    {localizeUi("ui.panels.promptoverrideseditorbody.availableVariables")}
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {chipNames.map((name) => (
+                      <VariableChip key={name} name={name} onInsert={insert} />
+                    ))}
+                  </div>
+                </div>
+              )
+            : undefined
+        }
         generateConvoProfile={
           characterId
             ? (target) =>
@@ -2728,9 +3329,9 @@ function ConvoTab({
                 })()
             : undefined
         }
-        imageInstructions={(ext.conversationImageInstructions as string) ?? ""}
-        onImageInstructionsChange={(value) => updateExtension("conversationImageInstructions", value)}
         schedule={schedule}
+        scheduleSharedWith={sharedTimeNames}
+        scheduleOutOfDateWith={outOfDateNames}
         onEditSchedule={
           kind === "character" && characterId
             ? () =>
@@ -2747,22 +3348,15 @@ function ConvoTab({
         characterName={formData.name}
         schedule={schedule}
         onClose={() => setScheduleOpen(false)}
-        onSave={(savedCharacterId, updated) =>
-          updateCharacter.mutate(
-            {
-              id: savedCharacterId,
-              data: { extensions: { conversationSchedule: updated } },
-              skipVersionSnapshot: true,
+        onSave={(savedCharacterId, updated, links) =>
+          // The editor waits for this and shows a failure itself.
+          updateCharacter.mutateAsync({
+            id: savedCharacterId,
+            data: {
+              extensions: { conversationSchedule: updated, ...(links ? { conversationScheduleLinks: links } : {}) },
             },
-            {
-              onError: (error) =>
-                toast.error(
-                  error instanceof Error
-                    ? error.message
-                    : localizeUi("ui.chat.characterscheduleeditormodal.failedToSaveSchedule"),
-                ),
-            },
-          )
+            skipVersionSnapshot: true,
+          })
         }
       />
     </>
@@ -2784,11 +3378,15 @@ function MetadataTab({
   avatarPreview,
   onSelectAvatar,
   onGenerateAvatar,
+  onEditAvatar,
+  avatarEditPreparing,
+  onOpenGallery,
   imageGenerationAvailable,
   avatarUploading,
   onRemoveAvatar,
   removingAvatar,
   hasUnsavedChanges,
+  onSplitDescription,
   compact = false,
 }: {
   /** UI overhaul: name, title, avatar and tags live in the left rail instead. */
@@ -2807,11 +3405,15 @@ function MetadataTab({
   avatarPreview: string | null;
   onSelectAvatar: () => void;
   onGenerateAvatar: () => void;
+  onEditAvatar?: () => void;
+  avatarEditPreparing: boolean;
+  onOpenGallery?: () => void;
   imageGenerationAvailable: boolean;
   avatarUploading: boolean;
   onRemoveAvatar: () => void;
   removingAvatar: boolean;
   hasUnsavedChanges: boolean;
+  onSplitDescription: () => void;
 }) {
   const { t: localizeUi } = useUiTranslation();
   const { t } = useTranslation();
@@ -2821,6 +3423,11 @@ function MetadataTab({
   const [tagCatalogRequested, setTagCatalogRequested] = useState(false);
   const { data: allCharacters } = useAllCharacterCatalog(tagCatalogRequested);
   const tagListboxId = useId();
+  const talkativenessId = useId();
+  // A card saved without one (an import or an older Mari card) reads as the schema default, not "NaN%".
+  const rawTalkativeness = formData.extensions.talkativeness as number | null | undefined;
+  const talkativeness =
+    typeof rawTalkativeness === "number" && Number.isFinite(rawTalkativeness) ? rawTalkativeness : 0.5;
   const tagSuggestionsContainerRef = useRef<HTMLDivElement>(null);
   const tagSuggestionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const existingTagCounts = useMemo(() => {
@@ -2861,7 +3468,8 @@ function MetadataTab({
   return (
     <div className="space-y-5">
       <SectionHeader
-        title={localizeUi("editor.tabs.metadata")}
+        // The new layout's rail calls this section Details; its title says the same (QC panel 5, p3-09).
+        title={localizeUi(overhaulMeta ? "editor.tabs.details" : "editor.tabs.metadata")}
         subtitle={localizeUi("ui.characters.metadatatab.basicCharacterInfoAvatarNameTitleCreatorVersionTags")}
         helpText={CHARACTER_METADATA_HELP}
       />
@@ -2916,64 +3524,46 @@ function MetadataTab({
               generationAvailable={imageGenerationAvailable}
               onUpload={onSelectAvatar}
               onGenerate={onGenerateAvatar}
+              onEdit={onEditAvatar}
+              editing={avatarEditPreparing}
+              onOpenGallery={onOpenGallery}
+              hint={t("editor.avatar.character.cardHint")}
             />
           )}
         </div>
       )}
 
-      <div className={cn("grid gap-4 sm:grid-cols-2", overhaulMeta && "sm:grid-flow-row-dense")}>
-        <label className={cn("space-y-1.5 sm:col-span-2", compact && "hidden")}>
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
-            {localizeUi("ui.characters.metadatatab.name")}{" "}
-            <HelpTooltip text={localizeUi("ui.characters.metadatatab.theCharacterSDisplayNameThisIsWhatAppears")} />
-          </span>
-          <input
-            value={formData.name}
-            onChange={(e) => updateField("name", e.target.value)}
-            onBlur={() => {
-              const trimmedName = formData.name.trim();
-              if (trimmedName !== formData.name) updateField("name", trimmedName);
-            }}
-            className="w-full rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-sm outline-none focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
-          />
-        </label>
-        <label className={cn("space-y-1.5 sm:col-span-2", compact && "hidden")}>
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
-            {localizeUi("ui.characters.metadatatab.titleComment")}{" "}
-            <HelpTooltip text={localizeUi("ui.characters.metadatatab.aShortNoteShownUnderTheCharacterNameIn")} />
-          </span>
-          <input
-            value={characterComment}
-            onChange={(e) => updateCharacterComment(e.target.value)}
-            className="w-full rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-sm outline-none focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
-            placeholder={localizeUi("ui.characters.metadatatab.modernAuVersion")}
-          />
-        </label>
-        <div className="space-y-1.5">
-          <label className="block space-y-1.5">
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
-              {localizeUi("ui.characters.metadatatab.creator")}{" "}
-              <HelpTooltip
-                text={localizeUi("ui.characters.metadatatab.thePersonWhoMadeThisCharacterUsefulForGiving")}
-              />
-            </span>
-            <input
-              value={formData.creator}
-              onChange={(e) => updateField("creator", e.target.value)}
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-sm outline-none focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
-              placeholder={localizeUi("ui.characters.metadatatab.yourName")}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <CardIdentityFields
+          kind="character"
+          fields={{ name: formData.name, creator: formData.creator, comment: characterComment }}
+          onChange={(key, value) => {
+            if (key === "comment") updateCharacterComment(value);
+            else if (key !== "phoneticName") updateField(key, value);
+          }}
+          hide={compact ? ["name", "comment"] : undefined}
+          otherNames={
+            <NameAliasesSection
+              kind="character"
+              aliases={
+                Array.isArray(formData.extensions.nameAliases)
+                  ? formData.extensions.nameAliases.filter((alias): alias is string => typeof alias === "string")
+                  : []
+              }
+              onChange={(next) => updateExtension("nameAliases", next)}
+              nameColor={(formData.extensions.nameColor as string | undefined) || undefined}
             />
-          </label>
-          {overhaulMeta && characterId ? (
-            <CopyIdLine
-              label={localizeUi("ui.characters.metadatatab.characterId")}
-              id={characterId}
-              copyLabel={localizeUi("ui.characters.metadatatab.copyCharacterId")}
-              onCopy={() => void copyCharacterId()}
-            />
-          ) : null}
-        </div>
-        <div className={cn("space-y-1.5", overhaulMeta && "sm:col-start-1")}>
+          }
+        />
+        {overhaulMeta && characterId ? (
+          <CopyIdLine
+            label={localizeUi("ui.characters.metadatatab.characterId")}
+            id={characterId}
+            copyLabel={localizeUi("ui.characters.metadatatab.copyCharacterId")}
+            onCopy={() => void copyCharacterId()}
+          />
+        ) : null}
+        <div className="space-y-1.5" data-mari-field="character_version">
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
               {localizeUi("ui.characters.metadatatab.version")}{" "}
@@ -2989,18 +3579,54 @@ function MetadataTab({
               }}
               label={localizeUi("ui.cardversionhistory.automaticVersioning")}
               labelPosition="end"
-              title={localizeUi("ui.cardversionhistory.automaticVersioningDescription")}
+              title={localizeUi("ui.cardversionhistory.versionHistoryDescription")}
               className="min-h-11 gap-2 rounded-md px-1 py-0"
               labelClassName="text-xs font-medium text-[var(--muted-foreground)]"
             />
           </div>
+          <MariFieldReview field="character_version">
+            <input
+              value={formData.character_version}
+              onChange={(e) => updateField("character_version", e.target.value)}
+              aria-label={localizeUi("ui.characters.metadatatab.version")}
+              disabled={formData.extensions.versioningEnabled === false}
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-sm outline-none focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20 disabled:cursor-not-allowed disabled:opacity-50"
+              placeholder="1.0"
+            />
+          </MariFieldReview>
+          <button
+            type="button"
+            onClick={onSplitDescription}
+            disabled={!formData.description.trim()}
+            title={localizeUi("ui.characters.metadatatab.splitDescriptionHelp")}
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Scissors size="0.875rem" />
+            {localizeUi("ui.characters.metadatatab.splitDescription")}
+          </button>
+        </div>
+        <div className="space-y-1.5">
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
+            <label htmlFor={talkativenessId}>{localizeUi("ui.characters.metadatatab.talkativeness")}</label>{" "}
+            <HelpTooltip text={localizeUi("ui.characters.metadatatab.howOftenThisCharacterSpeaksInGroupChats0")} />
+          </span>
           <input
-            value={formData.character_version}
-            onChange={(e) => updateField("character_version", e.target.value)}
-            disabled={formData.extensions.versioningEnabled === false}
-            className="w-full rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-sm outline-none focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20 disabled:cursor-not-allowed disabled:opacity-50"
-            placeholder="1.0"
+            id={talkativenessId}
+            type="range"
+            min={0}
+            max={1}
+            step={0.05}
+            aria-valuetext={`${Math.round(talkativeness * 100)}%`}
+            value={talkativeness}
+            onChange={(e) => updateExtension("talkativeness", parseFloat(e.target.value))}
+            className="w-full accent-[var(--primary)]"
           />
+          <span className="text-[0.625rem] text-[var(--muted-foreground)]" aria-hidden="true">
+            {Math.round(talkativeness * 100)}%
+          </span>
+        </div>
+        {/* The whole row, so a revision's details read in full instead of cut beside Talkativeness (panel 4 #49). */}
+        <div className="col-span-full">
           <CharacterVersionHistoryPanel
             characterId={characterId}
             currentData={formData}
@@ -3009,28 +3635,10 @@ function MetadataTab({
             hasUnsavedChanges={hasUnsavedChanges}
           />
         </div>
-        <label className="space-y-1.5">
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
-            {localizeUi("ui.characters.metadatatab.talkativeness")}{" "}
-            <HelpTooltip text={localizeUi("ui.characters.metadatatab.howOftenThisCharacterSpeaksInGroupChats0")} />
-          </span>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.05}
-            value={formData.extensions.talkativeness}
-            onChange={(e) => updateExtension("talkativeness", parseFloat(e.target.value))}
-            className="w-full accent-[var(--primary)]"
-          />
-          <span className="text-[0.625rem] text-[var(--muted-foreground)]">
-            {Math.round(formData.extensions.talkativeness * 100)}%
-          </span>
-        </label>
       </div>
 
       {/* Tags */}
-      <div className={cn("space-y-2", compact && "hidden")}>
+      <div className={cn("space-y-2", compact && "hidden")} data-mari-field="tags">
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
             {localizeUi("ui.characters.metadatatab.tags")}{" "}
@@ -3042,7 +3650,7 @@ function MetadataTab({
             <button
               type="button"
               onClick={removeAllTags}
-              className="mari-chrome-accent-surface mari-accent-animated rounded-lg border px-2.5 py-1 text-[0.6875rem] font-medium transition-colors"
+              className="mari-editor-action mari-editor-action--compact px-2.5 py-1 text-[0.6875rem]"
             >
               {localizeUi("ui.characters.metadatatab.removeAll")}
             </button>
@@ -3056,8 +3664,9 @@ function MetadataTab({
               <button
                 type="button"
                 onClick={() => removeTag(tag)}
-                className="ml-0.5 rounded-full p-0.5 transition-colors hover:bg-[var(--primary)]/15 hover:text-[var(--primary)]"
+                className="mari-hit-24 ml-0.5 rounded-full p-0.5 transition-colors hover:bg-[var(--primary)]/15 hover:text-[var(--primary)]"
                 title={localizeUi("ui.characters.metadatatab.removeTagValue1", { value1: tag })}
+                aria-label={localizeUi("ui.characters.metadatatab.removeTagValue1", { value1: tag })}
               >
                 <X size="0.625rem" />
               </button>
@@ -3173,41 +3782,49 @@ function MetadataTab({
       </div>
 
       {/* Creator Notes */}
-      <div className="block space-y-1.5">
+      <div className="block space-y-1.5" data-mari-field="creator_notes">
         <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
           {localizeUi("ui.characters.metadatatab.creatorNotes")}{" "}
           <HelpTooltip text={localizeUi("ui.characters.metadatatab.privateNotesAboutThisCharacterTipsForUseKnown")} />
         </span>
-        <MacroTextarea
-          value={formData.creator_notes}
-          onChange={(value) => updateField("creator_notes", value)}
-          rows={4}
-          title={localizeUi("ui.characters.metadatatab.creatorNotes")}
-          showMarkdownPreview
-          selfCharacterId={characterId}
-          className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-3 text-sm outline-none placeholder:text-[var(--muted-foreground)]/40 focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
-          placeholder={localizeUi("ui.characters.metadatatab.notesAboutThisCharacterIntendedUseTipsForBest")}
-        />
+        <MariFieldReview field="creator_notes">
+          <MacroTextarea
+            value={formData.creator_notes}
+            onChange={(value) => updateField("creator_notes", value)}
+            rows={4}
+            title={localizeUi("ui.characters.metadatatab.creatorNotes")}
+            showMarkdownPreview
+            selfCharacterId={characterId}
+            className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-3 text-sm outline-none placeholder:text-[var(--muted-foreground)]/40 focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
+            placeholder={localizeUi("ui.characters.metadatatab.notesAboutThisCharacterIntendedUseTipsForBest")}
+          />
+        </MariFieldReview>
       </div>
     </div>
   );
 }
 
-const VERSION_COMPARE_FIELDS: Array<{ key: string; label: string }> = [
+const VERSION_COMPARE_FIELDS: Array<{ key: string; label: string; labelKey?: string }> = [
   { key: "name", label: "Name" },
   { key: "summary", label: "Summary" },
   { key: "description", label: "Description" },
   { key: "personality", label: "Personality" },
   { key: "scenario", label: "Scenario" },
-  { key: "first_mes", label: "First Message" },
-  { key: "mes_example", label: "Example Dialogue" },
+  { key: "first_mes", label: "First message" },
+  { key: "mes_example", label: "Example dialogue" },
   { key: "extensions.backstory", label: "Backstory" },
   { key: "extensions.appearance", label: "Appearance" },
-  { key: "extensions.imageAppearance", label: "Image Appearance Override" },
+  { key: "extensions.publicFace", label: "Public summary", labelKey: "chat.settings.inlineEditor.fields.publicFace" },
+  { key: "extensions.imageAppearance", label: "Image appearance override" },
   { key: "extensions.imageAppearanceEnabled", label: "Use Image Appearance Override" },
-  { key: "creator_notes", label: "Creator Notes" },
-  { key: "system_prompt", label: "System Prompt" },
-  { key: "post_history_instructions", label: "Post-History Instructions" },
+  {
+    key: "extensions.imageNegativeTags",
+    label: "Negative image tags",
+    labelKey: "ui.cards.appearanceImageTags.negativeTags",
+  },
+  { key: "creator_notes", label: "Creator notes" },
+  { key: "system_prompt", label: "System prompt" },
+  { key: "post_history_instructions", label: "Post-history instructions" },
 ];
 
 /**
@@ -3222,6 +3839,12 @@ function imageAppearanceGeneratorSeed(extensions: Record<string, unknown>, fallb
   const override = typeof extensions.imageAppearance === "string" ? extensions.imageAppearance.trim() : "";
   if (enabled && override) return override;
   return fallback ?? "";
+}
+
+/** The draft's negative tags for the avatar generator: only while the image tags checkmark is on. */
+function imageNegativeTagsGeneratorSeed(extensions: Record<string, unknown>): string {
+  if (extensions.imageAppearanceEnabled !== true) return "";
+  return typeof extensions.imageNegativeTags === "string" ? extensions.imageNegativeTags.trim() : "";
 }
 
 function getVersionFieldValue(data: CharacterData, key: string): string {
@@ -3253,12 +3876,14 @@ function CharacterVersionHistoryPanel({
   hasUnsavedChanges: boolean;
 }) {
   const { t: localizeUi } = useUiTranslation();
-  const { data: versions = [], isLoading } = useCharacterVersions(characterId);
-  const restoreVersion = useRestoreCharacterVersion();
-  const deleteVersion = useDeleteCharacterVersion();
-  const renameVersion = useRenameCharacterVersion();
-  const resetVersions = useResetCharacterVersions();
+  const { data: versions = [], isLoading } = useCardVersions<CharacterCardVersion>("character", characterId);
+  const restoreVersion = useRestoreCardVersion("character");
+  const deleteVersion = useDeleteCardVersion("character");
+  const renameVersion = useRenameCardVersion("character");
+  const resetVersions = useResetCardVersions("character");
   const [selectedVersion, setSelectedVersion] = useState<CharacterCardVersion | null>(null);
+  // The compare window lists only the fields that changed unless asked for all (panel 4 #49).
+  const [changesOnly, setChangesOnly] = useState(COMPARE_CHANGES_ONLY_BY_DEFAULT);
   const savedVersionCount = versions.filter((version) => !version.isCurrent).length;
   const getVersionTitle = (version: CharacterCardVersion) => getCardVersionTitle(version, localizeUi);
   const versionMutationPending =
@@ -3364,7 +3989,7 @@ function CharacterVersionHistoryPanel({
 
   return (
     <div className="rounded-xl border border-[var(--border)] bg-[var(--secondary)]/70 p-2.5">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-[0.6875rem] font-medium text-[var(--muted-foreground)]">
           <History size="0.75rem" />
           {localizeUi("ui.characters.characterversionhistorypanel.versionHistory")}
@@ -3381,14 +4006,10 @@ function CharacterVersionHistoryPanel({
                 : "ui.cardversionhistory.resetVersioning",
             )}
           >
-            {resetVersions.isPending ? (
-              <Loader2 size="0.75rem" className="animate-spin" />
-            ) : (
-              <RotateCcw size="0.75rem" />
-            )}
+            {resetVersions.isPending ? <Spinner size="sm" /> : <RotateCcw size="0.75rem" />}
             {localizeUi("ui.cardversionhistory.reset")}
           </button>
-          <span className="mari-editor-chip mari-editor-chip--accent px-2 py-0.5 text-[0.625rem]">
+          <span className="mari-editor-chip mari-editor-chip--accent h-7 px-2.5 text-[0.625rem]">
             {isLoading
               ? localizeUi("ui.characters.characterversionhistorypanel.loading")
               : localizeUi("ui.characters.characterversionhistorypanel.value1Saved", { value1: savedVersionCount })}
@@ -3420,18 +4041,35 @@ function CharacterVersionHistoryPanel({
                     : localizeUi("ui.characters.characterversionhistorypanel.compareWithCurrentCard")
                 }
               >
+                {/* A saved revision is named by its date (two can share "Card v1.1" when the card's version
+                    didn't change); what it is and why it was saved wrap onto a muted line (panel 4 #49). */}
                 <span className="block truncate text-[0.6875rem] font-medium text-[var(--foreground)]">
-                  {getVersionTitle(version)}
+                  {cardVersionRowLines(version, localizeUi).main}
                 </span>
-                <span className="block truncate text-[0.625rem] text-[var(--muted-foreground)]">
-                  {formatCardVersionTimestamp(version.createdAt)}
-                  {!version.isCurrent && version.source
+                <span className="block break-words text-[0.625rem] text-[var(--muted-foreground)] [overflow-wrap:anywhere]">
+                  {cardVersionRowLines(version, localizeUi).detail}
+                  {/* "manual" is every saved edit, automatic versioning or not: it says nothing, so only a restore
+                      is named (QC panel 5, p3-15). */}
+                  {!version.isCurrent && version.source && version.source !== "manual"
                     ? localizeUi("ui.characters.characterversionhistorypanel.value1", { value1: version.source })
+                    : ""}
+                  {!version.isCurrent && version.reason
+                    ? localizeUi("ui.characters.characterversionhistorypanel.value1", { value1: version.reason })
                     : ""}
                 </span>
               </button>
               {!version.isCurrent && (
                 <>
+                  {/* A visible Compare, not only a click on the row (QC panel 6, p3-07). */}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedVersion(version)}
+                    className="mari-editor-action mari-editor-action--compact inline-flex h-7 w-7 rounded-lg p-0"
+                    title={localizeUi("ui.characters.characterversionhistorypanel.compareWithCurrentCard")}
+                    aria-label={localizeUi("ui.characters.characterversionhistorypanel.compareWithCurrentCard")}
+                  >
+                    <Columns2 size="0.75rem" />
+                  </button>
                   <button
                     type="button"
                     onClick={() => handleRenameVersion(version)}
@@ -3440,7 +4078,7 @@ function CharacterVersionHistoryPanel({
                     title={localizeUi("ui.cardversionhistory.renameThisSavedVersion")}
                   >
                     {renameVersion.isPending && renameVersion.variables?.versionId === version.id ? (
-                      <Loader2 size="0.75rem" className="animate-spin" />
+                      <Spinner size="sm" />
                     ) : (
                       <Pencil size="0.75rem" />
                     )}
@@ -3452,21 +4090,17 @@ function CharacterVersionHistoryPanel({
                     className="mari-editor-action mari-editor-action--compact inline-flex h-7 w-7 rounded-lg p-0"
                     title={localizeUi("ui.characters.characterversionhistorypanel.restoreThisVersion")}
                   >
-                    {restoreVersion.isPending ? (
-                      <Loader2 size="0.75rem" className="animate-spin" />
-                    ) : (
-                      <RotateCcw size="0.75rem" />
-                    )}
+                    {restoreVersion.isPending ? <Spinner size="sm" /> : <RotateCcw size="0.75rem" />}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDeleteVersion(version)}
                     disabled={versionMutationPending}
-                    className="mari-editor-action mari-editor-action--compact mari-editor-action--danger inline-flex h-7 w-7 rounded-lg p-0"
+                    className="mari-editor-action mari-editor-action--compact mari-editor-action--accent inline-flex h-7 w-7 rounded-lg p-0"
                     title={localizeUi("ui.characters.characterversionhistorypanel.deleteThisSavedVersion")}
                   >
                     {deleteVersion.isPending && deleteVersion.variables?.versionId === version.id ? (
-                      <Loader2 size="0.75rem" className="animate-spin" />
+                      <Spinner size="sm" />
                     ) : (
                       <Trash2 size="0.75rem" />
                     )}
@@ -3520,16 +4154,26 @@ function CharacterVersionHistoryPanel({
               </div>
             </div>
 
+            <SettingsSwitch
+              checked={changesOnly}
+              onChange={setChangesOnly}
+              label={localizeUi("ui.characters.characterversionhistorypanel.changesOnly")}
+              labelPosition="end"
+              className="self-start"
+              labelClassName="text-xs"
+            />
             <div className="space-y-3">
               {VERSION_COMPARE_FIELDS.map((field) => {
                 const currentValue = getVersionFieldValue(currentData, field.key);
                 const savedValue = getVersionFieldValue(selectedVersion.data, field.key);
                 const changed = currentValue !== savedValue;
-                if (!changed && !currentValue && !savedValue) return null;
+                if (!showsComparedField(currentValue, savedValue, changesOnly)) return null;
                 return (
                   <div key={field.key} className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3">
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[var(--foreground)]">{field.label}</span>
+                      <span className="text-xs font-semibold text-[var(--foreground)]">
+                        {field.labelKey ? localizeUi(field.labelKey) : field.label}
+                      </span>
                       {changed && (
                         <span className="rounded-full bg-[var(--primary)]/10 px-2 py-0.5 text-[0.625rem] font-medium text-[var(--primary)]">
                           {localizeUi("ui.characters.characterversionhistorypanel.changed")}
@@ -3538,14 +4182,18 @@ function CharacterVersionHistoryPanel({
                     </div>
                     <div className="grid gap-2 md:grid-cols-2">
                       <div className="min-h-20 min-w-0 whitespace-pre-wrap break-words [overflow-wrap:anywhere] rounded-lg bg-[var(--secondary)] p-2 text-xs leading-relaxed text-[var(--foreground)]">
-                        {currentValue || (
+                        {currentValue ? (
+                          <VersionDiffText current={currentValue} saved={savedValue} side="current" />
+                        ) : (
                           <span className="text-[var(--muted-foreground)]">
                             {localizeUi("ui.characters.characterversionhistorypanel.empty")}
                           </span>
                         )}
                       </div>
                       <div className="min-h-20 min-w-0 whitespace-pre-wrap break-words [overflow-wrap:anywhere] rounded-lg bg-[var(--secondary)] p-2 text-xs leading-relaxed text-[var(--foreground)]">
-                        {savedValue || (
+                        {savedValue ? (
+                          <VersionDiffText current={currentValue} saved={savedValue} side="saved" />
+                        ) : (
                           <span className="text-[var(--muted-foreground)]">
                             {localizeUi("ui.characters.characterversionhistorypanel.empty")}
                           </span>
@@ -3564,11 +4212,7 @@ function CharacterVersionHistoryPanel({
                 disabled={restoreVersion.isPending}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-xs font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-50"
               >
-                {restoreVersion.isPending ? (
-                  <Loader2 size="0.75rem" className="animate-spin" />
-                ) : (
-                  <RotateCcw size="0.75rem" />
-                )}
+                {restoreVersion.isPending ? <Spinner size="sm" /> : <RotateCcw size="0.75rem" />}
                 {localizeUi("ui.characters.characterversionhistorypanel.restoreThisVersion")}
               </button>
             </div>
@@ -3583,9 +4227,15 @@ function DialogueTab({
   formData,
   updateField,
   updateFormData,
+  card,
+  exampleActions,
+  exampleFooter,
   overhaulVisible,
 }: {
   formData: CharacterData;
+  card: CardFieldDraft;
+  exampleActions?: ReactNode;
+  exampleFooter?: ReactNode;
   updateField: <K extends keyof CharacterData>(key: K, value: CharacterData[K]) => void;
   updateFormData: (update: (data: CharacterData) => CharacterData) => void;
   /** Overhaul: which optional dialogue fields are shown; the rest are "+" chips under the card. */
@@ -3597,7 +4247,7 @@ function DialogueTab({
   const greetingKeysRef = useRef<string[]>([]);
   const bakeImages = useBakeCharacterGalleryImages(selfCharacterId ?? "");
   const greetingImageUrls = findGreetingImageUrls(formData);
-  const hasBakedImages = readBakedGreetingImages(formData.extensions).length > 0;
+  const hasBakedImages = hasBakedGreetingImages(formData);
 
   // Only on this explicit click: download the greetings' web images into the
   // gallery, then point the greetings at the saved copies (#7221).
@@ -3639,8 +4289,12 @@ function DialogueTab({
   }
 
   const addGreeting = () => {
-    greetingKeysRef.current.push(generateClientId());
+    const key = generateClientId();
+    greetingKeysRef.current.push(key);
     updateField("alternate_greetings", [...formData.alternate_greetings, ""]);
+    setOpenGreeting(key);
+    // Lists open a new greeting with its Title field ready; the short layout has no such field.
+    requestAnimationFrame(() => document.getElementById(`greeting-title-${key}`)?.focus());
   };
 
   const updateGreeting = (i: number, value: string) => {
@@ -3674,7 +4328,88 @@ function DialogueTab({
   };
 
   const greetingActionButtonClassName =
-    "mari-editor-action mari-editor-action--compact inline-flex h-8 w-8 rounded-lg p-0 disabled:cursor-not-allowed disabled:opacity-40";
+    "mari-editor-action inline-flex h-10 w-10 items-center justify-center rounded-lg disabled:cursor-not-allowed disabled:opacity-40";
+  const groupOnlyGreetings = Array.isArray(formData.group_only_greetings)
+    ? formData.group_only_greetings.filter((greeting): greeting is string => typeof greeting === "string")
+    : [];
+
+  // Same read as the Card tab: `safeParse` keeps a malformed block from throwing in render.
+  const greetingChipNames = useMemo(() => {
+    const parsed = characterOnboardingSchema.safeParse(formData.extensions.onboarding ?? {});
+    return getGreetingVariableChipNames(parsed.success ? parsed.data : null);
+  }, [formData.extensions.onboarding]);
+  // The greeting that last had the caret, so its chips are the ones on screen:
+  // `first`, or an alternate's stable key (moving a greeting keeps its key).
+  const [activeGreeting, setActiveGreeting] = useState<string | null>(null);
+  const greetingList = formData.alternate_greetings.length + 1 >= GREETING_LIST_MIN;
+  const [openGreeting, setOpenGreeting] = useTabPlace<string | null>(
+    tabPlaceKey("character", selfCharacterId),
+    "greeting",
+    null,
+  );
+  const [rawGreeting, setRawGreeting] = useState(false);
+  const [greetingQuery, setGreetingQuery] = useState("");
+  const [greetingFilter, setGreetingFilter] = useState<string[]>([]);
+  // Brackets are tags once two greetings open with them, as in the picker. A greeting the user tags here also
+  // reads its own brackets as tags; every other lone `[OOC]` opener stays text.
+  const [taggedGreetingKeys, setTaggedGreetingKeys] = useState<ReadonlySet<string>>(() => new Set());
+  const cardTagged = parseGreetings([formData.first_mes, ...formData.alternate_greetings]).some(
+    (entry) => entry.tags.length > 0,
+  );
+  const greetingHeaders = useMemo(
+    () =>
+      formData.alternate_greetings.map((greeting, index) =>
+        splitGreetingHeader(greeting, cardTagged || taggedGreetingKeys.has(greetingKeysRef.current[index] ?? "")),
+      ),
+    [formData.alternate_greetings, cardTagged, taggedGreetingKeys],
+  );
+  const greetingTagOptions = useMemo(
+    () =>
+      [...new Set(greetingHeaders.flatMap((header) => header.tags))].sort((a, b) =>
+        a.localeCompare(b, undefined, { numeric: true }),
+      ),
+    [greetingHeaders],
+  );
+  const greetingNeedle = greetingQuery.trim().toLowerCase();
+  const greetingShown = (i: number) =>
+    (!greetingNeedle || formData.alternate_greetings[i]!.toLowerCase().includes(greetingNeedle)) &&
+    greetingFilter.every((tag) => greetingHeaders[i]!.tags.includes(tag));
+  const greetingFieldRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
+
+  const insertGreetingVariable = (target: string, name: string) => {
+    const token = "{{" + name + "}}";
+    const textarea = greetingFieldRefs.current[target];
+    const alternateIndex = greetingKeysRef.current.indexOf(target);
+    const raw = target === "first" ? formData.first_mes : (formData.alternate_greetings[alternateIndex] ?? "");
+    // Text boxes report positions with plain line breaks: count in that form, then map back so CRLF stays.
+    const current = raw.replace(/\r\n/g, "\n");
+    const toRaw = (position: number) => {
+      let index = 0;
+      for (let seen = 0; seen < position && index < raw.length; seen++) index += raw.startsWith("\r\n", index) ? 2 : 1;
+      return index;
+    };
+    // The list's text box can hold only the text under the title and tags, which is the end of the greeting.
+    const offset = textarea ? current.length - textarea.value.length : 0;
+    const start = offset + (textarea?.selectionStart ?? current.length);
+    const end = offset + (textarea?.selectionEnd ?? current.length);
+    const next = raw.slice(0, toRaw(start)) + token + raw.slice(toRaw(end));
+    // Without quote normalisation, as on the Card tab: inserting one tag must not
+    // rewrite every quote already in the author's text.
+    updateFormData((data) =>
+      target === "first"
+        ? { ...data, first_mes: next }
+        : {
+            ...data,
+            alternate_greetings: data.alternate_greetings.map((greeting, i) =>
+              i === alternateIndex ? next : greeting,
+            ),
+          },
+    );
+    requestAnimationFrame(() => {
+      textarea?.focus();
+      textarea?.setSelectionRange(start - offset + token.length, start - offset + token.length);
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -3694,11 +4429,7 @@ function DialogueTab({
                 disabled={bakeImages.isPending}
                 className="mari-editor-action mari-editor-action--compact inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {bakeImages.isPending ? (
-                  <Loader2 size="0.75rem" className="animate-spin" />
-                ) : (
-                  <ImageDown size="0.75rem" />
-                )}
+                {bakeImages.isPending ? <Spinner size="sm" /> : <ImageDown size="0.75rem" />}
                 {bakeImages.isPending
                   ? localizeUi("ui.characters.dialoguetab.savingGreetingImages")
                   : localizeUi("ui.characters.dialoguetab.saveGreetingImages")}
@@ -3723,136 +4454,307 @@ function DialogueTab({
         </div>
       )}
 
-      {/* First Message */}
-      <div className="block space-y-1.5">
-        <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
-          {localizeUi("ui.characters.dialoguetab.firstMessage")}{" "}
-          <HelpTooltip text={localizeUi("ui.characters.dialoguetab.theCharacterSOpeningMessageWhenANewChat")} />
-        </span>
-        <p className="text-[0.625rem] text-[var(--muted-foreground)]/70">
-          {localizeUi("ui.characters.dialoguetab.greetingsRoleplayOnly")}
-        </p>
-        <MacroTextarea
-          showTokenCount
-          value={formData.first_mes}
-          onChange={(value) => updateField("first_mes", value)}
-          rows={6}
-          title={localizeUi("ui.characters.dialoguetab.firstMessage")}
-          showMarkdownPreview
-          selfCharacterId={selfCharacterId}
-          className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-4 text-sm leading-relaxed outline-none placeholder:text-[var(--muted-foreground)]/40 focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
-          placeholder={localizeUi("ui.characters.dialoguetab.whatIsTheCharacterSFirstMessageWhenA")}
-        />
-      </div>
-
-      {/* Alternate Greetings */}
-      {showDialogueField("alternate_greetings") ? (
-        <div className="space-y-3" id="character-card-alternate_greetings">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
-              {localizeUi("ui.characters.dialoguetab.alternateGreetings")}
-              {formData.alternate_greetings.length})
-              <HelpTooltip
-                text={localizeUi("ui.characters.dialoguetab.alternativeFirstMessagesForVarietyWhenStartingANew")}
+      {/* First Message, with its Alternate Greetings: every new chat offers them as swipes. */}
+      <TextareaTab
+        cardId={selfCharacterId}
+        title={localizeUi("ui.characters.dialoguetab.firstMessage")}
+        subtitle={localizeUi("ui.characters.dialoguetab.greetingsRoleplayOnly")}
+        helpText={localizeUi("ui.characters.dialoguetab.theCharacterSOpeningMessageWhenANewChat")}
+        mariField="first_mes"
+        value={formData.first_mes}
+        onChange={(value) => updateField("first_mes", value)}
+        textareaRef={(element) => {
+          greetingFieldRefs.current.first = element;
+        }}
+        onFocus={() => setActiveGreeting("first")}
+        rows={6}
+        placeholder={
+          localizeUi("ui.characters.dialoguetab.whatIsTheCharacterSFirstMessageWhenA") +
+          " " +
+          localizeUi("ui.cardFields.seedPlaceholder")
+        }
+        actions={
+          <CharacterGreetingWand
+            entityId={selfCharacterId}
+            card={card}
+            value={formData.first_mes}
+            onApply={(text) => updateField("first_mes", text)}
+            label={localizeUi("ui.characters.dialoguetab.firstMessage")}
+          />
+        }
+        footer={
+          <>
+            {activeGreeting === "first" && (
+              <GreetingVariableChips
+                names={greetingChipNames}
+                onInsert={(name) => insertGreetingVariable("first", name)}
               />
-            </span>
-            <button
-              type="button"
-              onClick={addGreeting}
-              className="mari-editor-action mari-editor-action--accent mari-editor-action--compact inline-flex rounded-lg px-3 py-1 text-xs"
-            >
-              {localizeUi("ui.characters.dialoguetab.add")}
-            </button>
-          </div>
-          <p className="text-[0.625rem] text-[var(--muted-foreground)]/70">
-            {localizeUi("ui.characters.dialoguetab.greetingsRoleplayOnly")}
-          </p>
-          {formData.alternate_greetings.map((g, i) => (
-            <div
-              key={greetingKeysRef.current[i] ?? i}
-              className="space-y-2 rounded-xl border border-[var(--border)]/70 bg-[var(--background)]/35 p-2.5"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-[var(--muted-foreground)]">
-                  {localizeUi("ui.characters.dialoguetab.greeting")}
-                  {i + 1}
-                </span>
-                <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => moveGreeting(i, -1)}
-                    disabled={i === 0}
-                    className={greetingActionButtonClassName}
-                    aria-label={localizeUi("ui.characters.dialoguetab.moveAlternateGreetingValue1Up", {
-                      value1: i + 1,
-                    })}
-                    title={localizeUi("ui.characters.dialoguetab.moveUp")}
-                  >
-                    <ArrowUp size="0.75rem" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => moveGreeting(i, 1)}
-                    disabled={i === formData.alternate_greetings.length - 1}
-                    className={greetingActionButtonClassName}
-                    aria-label={localizeUi("ui.characters.dialoguetab.moveAlternateGreetingValue1Down", {
-                      value1: i + 1,
-                    })}
-                    title={localizeUi("ui.characters.dialoguetab.moveDown")}
-                  >
-                    <ArrowDown size="0.75rem" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => removeGreeting(i)}
-                    className={cn(greetingActionButtonClassName, "mari-editor-action--danger")}
-                    aria-label={localizeUi("ui.characters.dialoguetab.removeAlternateGreetingValue1", {
-                      value1: i + 1,
-                    })}
-                    title={localizeUi("ui.characters.dialoguetab.removeGreeting")}
-                  >
-                    <Trash2 size="0.75rem" />
-                  </button>
-                </div>
+            )}
+            <div className="space-y-3" data-mari-field="alternate_greetings">
+              <div className="flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
+                {localizeUi("ui.characters.dialoguetab.alternateGreetings")}
+                {formData.alternate_greetings.length})
+                <HelpTooltip
+                  text={localizeUi("ui.characters.dialoguetab.alternativeFirstMessagesForVarietyWhenStartingANew")}
+                />
               </div>
-              <MacroTextarea
-                showTokenCount
-                value={g}
-                onChange={(value) => updateGreeting(i, value)}
-                rows={3}
-                title={localizeUi("ui.characters.dialoguetab.alternateGreetingValue1", { value1: i + 1 })}
-                showMarkdownPreview
-                selfCharacterId={selfCharacterId}
-                className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-3 text-sm outline-none placeholder:text-[var(--muted-foreground)]/40 focus:border-[var(--primary)]/40"
-                placeholder={localizeUi("ui.characters.dialoguetab.greetingValue1", { value1: i + 1 })}
-              />
+              {greetingList && (
+                <GreetingListFilter
+                  query={greetingQuery}
+                  onQuery={setGreetingQuery}
+                  tags={greetingTagOptions}
+                  picked={greetingFilter}
+                  onPicked={setGreetingFilter}
+                  shown={formData.alternate_greetings.filter((_, index) => greetingShown(index)).length}
+                  total={formData.alternate_greetings.length}
+                />
+              )}
+              {formData.alternate_greetings.map((g, i) => {
+                const greetingKey = greetingKeysRef.current[i] ?? String(i);
+                const tagsOn = cardTagged || taggedGreetingKeys.has(greetingKey);
+                if (greetingList && greetingKey !== openGreeting) {
+                  return greetingShown(i) ? (
+                    <GreetingRow
+                      key={greetingKey}
+                      number={i + 2}
+                      text={g}
+                      allowTags={tagsOn}
+                      onOpen={() => {
+                        setOpenGreeting(greetingKey);
+                        setRawGreeting(false);
+                      }}
+                    />
+                  ) : null;
+                }
+                const header = greetingHeaders[i]!;
+                const fields = greetingList && !rawGreeting;
+                const greetingText = fields ? header.rest : g;
+                return (
+                  <section
+                    key={greetingKeysRef.current[i] ?? i}
+                    aria-label={localizeUi("ui.characters.dialoguetab.greetingNumber", { number: i + 2 })}
+                    className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--secondary)]/40 p-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-xs font-semibold">
+                        {localizeUi("ui.characters.dialoguetab.greeting")}
+                        {/* First Message is greeting #1. */}
+                        {i + 2}
+                      </h3>
+                      <div className="flex shrink-0 items-center gap-1">
+                        {greetingList && (
+                          <button
+                            type="button"
+                            onClick={() => setRawGreeting(!rawGreeting)}
+                            aria-pressed={rawGreeting}
+                            className={greetingActionButtonClassName}
+                            aria-label={localizeUi("ui.characters.dialoguetab.greetingRawText")}
+                            title={localizeUi("ui.characters.dialoguetab.greetingRawText")}
+                          >
+                            <Code2 size="0.875rem" aria-hidden />
+                          </button>
+                        )}
+                        {greetingList && (
+                          <button
+                            type="button"
+                            onClick={() => setOpenGreeting(null)}
+                            className={greetingActionButtonClassName}
+                            aria-label={localizeUi("ui.characters.dialoguetab.closeGreeting")}
+                            title={localizeUi("ui.characters.dialoguetab.closeGreeting")}
+                          >
+                            <ChevronUp size="0.875rem" aria-hidden />
+                          </button>
+                        )}
+                        <CharacterGreetingWand
+                          entityId={selfCharacterId}
+                          card={card}
+                          value={g}
+                          onApply={(text) => updateGreeting(i, text)}
+                          label={localizeUi("ui.characters.dialoguetab.greetingNumber", { number: i + 2 })}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => moveGreeting(i, -1)}
+                          disabled={i === 0}
+                          className={greetingActionButtonClassName}
+                          aria-label={localizeUi("ui.characters.dialoguetab.moveGreetingNumberUp", {
+                            number: i + 2,
+                          })}
+                          title={localizeUi("ui.characters.dialoguetab.moveUp")}
+                        >
+                          <ArrowUp size="0.875rem" aria-hidden />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveGreeting(i, 1)}
+                          disabled={i === formData.alternate_greetings.length - 1}
+                          className={greetingActionButtonClassName}
+                          aria-label={localizeUi("ui.characters.dialoguetab.moveGreetingNumberDown", {
+                            number: i + 2,
+                          })}
+                          title={localizeUi("ui.characters.dialoguetab.moveDown")}
+                        >
+                          <ArrowDown size="0.875rem" aria-hidden />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeGreeting(i)}
+                          className={greetingActionButtonClassName}
+                          aria-label={localizeUi("ui.characters.dialoguetab.removeGreetingNumber", {
+                            number: i + 2,
+                          })}
+                          title={localizeUi("ui.characters.dialoguetab.removeGreeting")}
+                        >
+                          <Trash2 size="0.875rem" aria-hidden />
+                        </button>
+                      </div>
+                    </div>
+                    {fields && (
+                      <GreetingHeaderFields
+                        id={greetingKey}
+                        title={header.title}
+                        titlePlaceholder={parseGreeting(g).title}
+                        tags={header.tags}
+                        tagOptions={greetingTagOptions}
+                        onChange={(tags, title) => {
+                          if (tags.length) setTaggedGreetingKeys((keys) => new Set(keys).add(greetingKey));
+                          updateGreeting(i, setGreetingHeader(g, tags, title, tagsOn));
+                        }}
+                      />
+                    )}
+                    <MacroTextarea
+                      ariaLabel={localizeUi("ui.characters.dialoguetab.greetingNumber", { number: i + 2 })}
+                      showTokenCount
+                      value={greetingText}
+                      onChange={(value) =>
+                        updateGreeting(
+                          i,
+                          fields
+                            ? // A title line needs its line break before any text can follow it.
+                              header.tagText +
+                                header.titleText +
+                                (value && header.titleText && !header.titleText.endsWith("\n") ? "\n" : "") +
+                                value
+                            : value,
+                        )
+                      }
+                      textareaRef={(element) => {
+                        const key = greetingKeysRef.current[i];
+                        if (key) greetingFieldRefs.current[key] = element;
+                      }}
+                      onFocus={() => setActiveGreeting(greetingKeysRef.current[i] ?? null)}
+                      rows={5}
+                      title={localizeUi("ui.characters.dialoguetab.greetingNumber", { number: i + 2 })}
+                      showMarkdownPreview
+                      selfCharacterId={selfCharacterId}
+                      className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-3 text-sm leading-relaxed outline-none placeholder:text-[var(--muted-foreground)]/40 focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
+                      placeholder={
+                        localizeUi("ui.characters.dialoguetab.greetingValue1", { value1: i + 2 }) +
+                        " " +
+                        localizeUi("ui.cardFields.seedPlaceholder")
+                      }
+                    />
+                    {activeGreeting === greetingKeysRef.current[i] && (
+                      <GreetingVariableChips
+                        names={greetingChipNames}
+                        onInsert={(name) => insertGreetingVariable(greetingKeysRef.current[i] ?? "", name)}
+                      />
+                    )}
+                  </section>
+                );
+              })}
+              <button
+                type="button"
+                onClick={addGreeting}
+                className="mari-editor-action inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 py-2 text-xs"
+              >
+                <Plus size="0.875rem" aria-hidden />
+                {localizeUi("ui.characters.dialoguetab.addAlternateGreeting")}
+              </button>
             </div>
-          ))}
-        </div>
-      ) : null}
+            {/* V3 cards can carry greetings meant only for group chats (QC panel 3, p2-09). Marinara keeps them on the
+                card and in exports, so they are shown and editable here whenever a card has them. */}
+            {groupOnlyGreetings.length > 0 && (
+              <div className="space-y-3" data-mari-field="group_only_greetings">
+                <div className="flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
+                  {localizeUi("ui.characters.dialoguetab.groupOnlyGreetings", { count: groupOnlyGreetings.length })}
+                  <HelpTooltip text={localizeUi("ui.characters.dialoguetab.groupOnlyGreetingsHelp")} />
+                </div>
+                {groupOnlyGreetings.map((greeting, i) => (
+                  <section
+                    key={i}
+                    aria-label={localizeUi("ui.characters.dialoguetab.groupOnlyGreetingNumber", { number: i + 1 })}
+                    className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--secondary)]/40 p-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-xs font-semibold">
+                        {localizeUi("ui.characters.dialoguetab.groupOnlyGreetingNumber", { number: i + 1 })}
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateField(
+                            "group_only_greetings",
+                            groupOnlyGreetings.filter((_, idx) => idx !== i),
+                          )
+                        }
+                        className={greetingActionButtonClassName}
+                        aria-label={localizeUi("ui.characters.dialoguetab.removeGroupOnlyGreetingNumber", {
+                          number: i + 1,
+                        })}
+                        title={localizeUi("ui.characters.dialoguetab.removeGreeting")}
+                      >
+                        <Trash2 size="0.875rem" aria-hidden />
+                      </button>
+                    </div>
+                    <MacroTextarea
+                      ariaLabel={localizeUi("ui.characters.dialoguetab.groupOnlyGreetingNumber", { number: i + 1 })}
+                      showTokenCount
+                      value={greeting}
+                      onChange={(value) =>
+                        updateField(
+                          "group_only_greetings",
+                          groupOnlyGreetings.map((entry, idx) => (idx === i ? value : entry)),
+                        )
+                      }
+                      rows={5}
+                      title={localizeUi("ui.characters.dialoguetab.groupOnlyGreetingNumber", { number: i + 1 })}
+                      showMarkdownPreview
+                      selfCharacterId={selfCharacterId}
+                      className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-3 text-sm leading-relaxed outline-none placeholder:text-[var(--muted-foreground)]/40 focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
+                    />
+                  </section>
+                ))}
+              </div>
+            )}
+          </>
+        }
+      />
 
       {/* Example Messages */}
       {showDialogueField("mes_example") ? (
-        <div className="block space-y-1.5" id="character-card-mes_example">
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
-            {localizeUi("chat.settings.inlineEditor.fields.exampleDialogue")}{" "}
-            <HelpTooltip
-              text={localizeUi("ui.characters.dialoguetab.sampleConversationsShowingHowTheCharacterTalksHelpsThe")}
-            />
-          </span>
-          <p className="text-[0.625rem] text-[var(--muted-foreground)]/70">
-            {localizeUi("ui.characters.dialoguetab.useStartToSeparateExchangesUseUserAndChar")}
-          </p>
-          <MacroTextarea
-            showTokenCount
+        <div id="character-card-mes_example">
+          <TextareaTab
+            cardId={selfCharacterId}
+            title={localizeUi("chat.settings.inlineEditor.fields.exampleDialogue")}
+            subtitle={localizeUi("ui.characters.dialoguetab.useStartToSeparateExchangesUseUserAndChar", {
+              startTag: EXAMPLE_START_TAG,
+            })}
+            helpText={localizeUi("ui.characters.dialoguetab.sampleConversationsShowingHowTheCharacterTalksHelpsThe")}
+            mariField="mes_example"
             value={formData.mes_example}
             onChange={(value) => updateField("mes_example", value)}
             rows={10}
-            title={localizeUi("chat.settings.inlineEditor.fields.exampleDialogue")}
-            showMarkdownPreview
-            selfCharacterId={selfCharacterId}
-            className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-4 mari-prompt-font text-xs leading-relaxed outline-none placeholder:text-[var(--muted-foreground)]/40 focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
-            placeholder={localizeUi("ui.characters.dialoguetab.startUserHelloCharWavesExcitedlyHeyThere")}
+            textareaClassName="mari-prompt-font text-xs"
+            placeholder={
+              localizeUi("ui.characters.dialoguetab.startUserHelloCharWavesExcitedlyHeyThere", {
+                startTag: EXAMPLE_START_TAG,
+              }) +
+              " " +
+              localizeUi("ui.cardFields.seedPlaceholder")
+            }
+            actions={exampleActions}
+            footer={exampleFooter}
           />
         </div>
       ) : null}
@@ -3882,48 +4784,55 @@ function AdvancedTab({
         helpText={CHARACTER_ADVANCED_HELP}
       />
 
-      <div className="block space-y-1.5">
+      <div className="block space-y-1.5" data-mari-field="system_prompt">
         <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
           {localizeUi("ui.characters.advancedtab.systemPrompt")}{" "}
           <HelpTooltip
             text={localizeUi("ui.characters.advancedtab.characterSpecificInstructionsInsertedByThePromptPresetS")}
           />
         </span>
-        <MacroTextarea
-          showTokenCount
-          value={formData.system_prompt}
-          onChange={(value) => updateField("system_prompt", value)}
-          rows={6}
-          title={localizeUi("ui.characters.advancedtab.systemPrompt")}
-          showMarkdownPreview
-          selfCharacterId={characterId}
-          className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-4 text-sm outline-none placeholder:text-[var(--muted-foreground)]/40 focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
-          placeholder={localizeUi(
-            "ui.characters.advancedtab.characterSpecificInstructionsInsertedThroughCharsysinfoOrTheCharacter",
-          )}
-        />
+        <MariFieldReview field="system_prompt">
+          <MacroTextarea
+            showTokenCount
+            value={formData.system_prompt}
+            onChange={(value) => updateField("system_prompt", value)}
+            rows={6}
+            title={localizeUi("ui.characters.advancedtab.systemPrompt")}
+            showMarkdownPreview
+            selfCharacterId={characterId}
+            className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-4 text-sm outline-none placeholder:text-[var(--muted-foreground)]/40 focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
+            placeholder={localizeUi(
+              "ui.characters.advancedtab.characterSpecificInstructionsInsertedThroughCharsysinfoOrTheCharacter",
+            )}
+          />
+        </MariFieldReview>
       </div>
 
-      <div className="block space-y-1.5">
+      <div className="block space-y-1.5" data-mari-field="post_history_instructions">
         <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
           {localizeUi("ui.characters.advancedtab.postHistoryInstructions")}{" "}
           <HelpTooltip text={localizeUi("ui.characters.advancedtab.textInsertedAfterTheChatHistoryRightBeforeThe")} />
         </span>
-        <MacroTextarea
-          showTokenCount
-          value={formData.post_history_instructions}
-          onChange={(value) => updateField("post_history_instructions", value)}
-          rows={4}
-          title={localizeUi("ui.characters.advancedtab.postHistoryInstructions")}
-          showMarkdownPreview
-          selfCharacterId={characterId}
-          className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-4 text-sm outline-none placeholder:text-[var(--muted-foreground)]/40 focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
-          placeholder={localizeUi("ui.characters.advancedtab.textInsertedAfterTheChatHistoryButBeforeGeneration")}
-        />
+        <MariFieldReview field="post_history_instructions">
+          <MacroTextarea
+            showTokenCount
+            value={formData.post_history_instructions}
+            onChange={(value) => updateField("post_history_instructions", value)}
+            rows={4}
+            title={localizeUi("ui.characters.advancedtab.postHistoryInstructions")}
+            showMarkdownPreview
+            selfCharacterId={characterId}
+            className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-4 text-sm outline-none placeholder:text-[var(--muted-foreground)]/40 focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
+            placeholder={localizeUi("ui.characters.advancedtab.textInsertedAfterTheChatHistoryButBeforeGeneration")}
+          />
+        </MariFieldReview>
       </div>
 
       {/* Depth Prompt */}
-      <div className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
+      <div
+        className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4"
+        data-mari-field="extensions.depth_prompt"
+      >
         <span className="inline-flex items-center gap-1 text-xs font-semibold">
           {localizeUi("ui.characters.advancedtab.depthPrompt")}{" "}
           <HelpTooltip text={localizeUi("ui.characters.advancedtab.injectsTextAtASpecificPositionInTheChat")} />
@@ -3954,18 +4863,20 @@ function AdvancedTab({
                   className="w-16 rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-2 py-1 text-center text-xs outline-none"
                 />
               </label>
-              <label className="flex items-center gap-2 text-xs">
+              <div className="flex items-center gap-2 text-xs">
                 <span className="text-[var(--muted-foreground)]">{localizeUi("ui.characters.advancedtab.role")}</span>
-                <select
+                <Select
+                  label={localizeUi("ui.characters.advancedtab.role")}
                   value={depthPrompt.role}
-                  onChange={(e) => updateExtension("depth_prompt", { ...depthPrompt, role: e.target.value })}
+                  onChange={(next) => updateExtension("depth_prompt", { ...depthPrompt, role: next })}
                   className="rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-2 py-1 text-xs outline-none"
-                >
-                  <option value="system">{localizeUi("ui.characters.advancedtab.system")}</option>
-                  <option value="user">{localizeUi("ui.characters.advancedtab.user")}</option>
-                  <option value="assistant">{localizeUi("ui.characters.advancedtab.assistant")}</option>
-                </select>
-              </label>
+                  options={[
+                    { value: "system", label: localizeUi("ui.characters.advancedtab.system") },
+                    { value: "user", label: localizeUi("ui.characters.advancedtab.user") },
+                    { value: "assistant", label: localizeUi("ui.characters.advancedtab.assistant") },
+                  ]}
+                />
+              </div>
             </div>
           }
         />
@@ -4012,7 +4923,7 @@ function characterGalleryClipDeleteMessage(clip: CharacterGalleryClip) {
   if (clip.source === "conversation-call") {
     return "Delete this call clip? The standard slot will stay available for regeneration or upload.";
   }
-  return "Delete this clip everywhere it appears in Marinara? This cannot be undone.";
+  return "Delete this clip everywhere it appears in Marinara? This can't be undone.";
 }
 
 function isCharacterCallVideoClip(clip: CharacterGalleryClip) {
@@ -4062,9 +4973,14 @@ function handleCharacterCallClipTimeUpdate(
   clip: CharacterGalleryClip,
   options?: { loop?: boolean },
 ) {
+  const start = readClipTrimStart(clip);
+  // The looping trim preview wraps to 0 at the natural end; a playing preview goes back to the trim start.
+  if (options?.loop && !video.paused && video.currentTime < start - 0.03) {
+    video.currentTime = start;
+    return;
+  }
   const end = readClipTrimEnd(clip);
   if (end === null || video.currentTime < end - 0.03) return;
-  const start = readClipTrimStart(clip);
   video.currentTime = start;
   if (options?.loop) {
     void video.play().catch(() => undefined);
@@ -4090,28 +5006,28 @@ function CharacterSheetSection({
   characterName,
   characterSheetImageId,
   useAsReference,
-  updateExtension,
+  onChange,
+  saving,
   onCreateCharacterSheet,
 }: {
   characterId: string;
   characterName: string;
   characterSheetImageId: string | null;
   useAsReference: boolean;
-  updateExtension: (key: string, value: unknown) => void;
+  onChange: (patch: CharacterSheetUpdate) => Promise<void>;
+  saving: boolean;
   onCreateCharacterSheet: () => void;
 }) {
   const { t: localizeUi } = useUiTranslation();
   const { data: images, isLoading } = useCharacterGalleryImages(characterId);
   const upload = useUploadCharacterGalleryImage(characterId);
+  const [expanded, setExpanded] = useState(false);
+  const [showFullView, setShowFullView] = useState(false);
+  const referenceId = useId();
   const selectedImage = images?.find((image) => image.id === characterSheetImageId) ?? null;
   const selectionMissing = Boolean(characterSheetImageId && !isLoading && !selectedImage);
 
-  const chooseImage = useCallback(
-    (imageId: string) => {
-      updateExtension("characterSheetImageId", imageId);
-    },
-    [updateExtension],
-  );
+  const pending = upload.isPending || saving;
 
   const handleUpload = useCallback(
     async (files: File[]) => {
@@ -4120,101 +5036,154 @@ function CharacterSheetSection({
       try {
         const uploaded = await upload.mutateAsync([file]);
         const image = uploaded[0];
-        if (image) chooseImage(image.id);
+        if (image) await onChange({ characterSheetImageId: image.id });
       } catch (error) {
         toast.error(error instanceof Error ? error.message : localizeUi("ui.characters.charactersheet.uploadFailed"));
       }
     },
-    [chooseImage, localizeUi, upload],
+    [onChange, localizeUi, upload],
   );
 
-  const clearSelection = useCallback(() => {
-    updateExtension("characterSheetImageId", null);
-    updateExtension("useCharacterSheetAsReference", false);
-  }, [updateExtension]);
+  const handleChange = useCallback(
+    async (patch: CharacterSheetUpdate) => {
+      try {
+        await onChange(patch);
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : localizeUi("ui.characters.charactersheet.saveFailed"));
+      }
+    },
+    [localizeUi, onChange],
+  );
 
   return (
-    <section className="space-y-6 border-t border-[var(--border)] pt-5">
-      <SectionHeader
-        title={localizeUi("ui.characters.charactersheet.title")}
-        subtitle={localizeUi("ui.characters.charactersheet.subtitle")}
-      />
-
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]">
-        <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)]">
-          {selectedImage ? (
-            <img
-              src={selectedImage.url}
-              alt={localizeUi("ui.characters.charactersheet.previewAlt", { name: characterName })}
-              className="max-h-[32rem] w-full bg-[var(--secondary)] object-contain"
-            />
-          ) : (
-            <div className="flex min-h-64 flex-col items-center justify-center gap-3 bg-[var(--secondary)] px-6 text-center">
-              <Image size="2rem" className="text-[var(--muted-foreground)]/50" aria-hidden="true" />
-              <div>
-                <p className="text-sm font-semibold">{localizeUi("ui.characters.charactersheet.emptyTitle")}</p>
-                <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-                  {localizeUi("ui.characters.charactersheet.emptyDescription")}
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div className="space-y-4">
+    <section className="space-y-4 border-y border-[var(--border)] py-3">
+      <div className="flex items-center gap-3">
+        {selectedImage ? (
           <button
             type="button"
-            onClick={onCreateCharacterSheet}
-            disabled={upload.isPending}
-            className="mari-editor-action mari-editor-action--primary inline-flex w-full justify-center disabled:cursor-wait disabled:opacity-60"
+            onClick={(event) => {
+              event.currentTarget.focus();
+              setShowFullView(true);
+            }}
+            aria-label={localizeUi("ui.ui.avatarcropwidget.openFullImage")}
+            aria-haspopup="dialog"
+            className="shrink-0 cursor-zoom-in rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
           >
-            <Wand2 size="0.875rem" />
-            {localizeUi("ui.characters.charactersheet.createWithAi")}
+            <img src={selectedImage.url} alt="" className="h-14 w-24 rounded-lg bg-[var(--secondary)] object-contain" />
           </button>
+        ) : (
+          <Image size={20} className="shrink-0 text-[var(--muted-foreground)]" />
+        )}
+        <h3 className="min-w-0 flex-1 text-sm font-semibold">{localizeUi("ui.characters.charactersheet.title")}</h3>
+        <button
+          type="button"
+          className="mari-editor-action min-h-[44px]! shrink-0 px-3 md:min-h-9!"
+          aria-expanded={expanded}
+          aria-controls={referenceId}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? <X size={14} /> : <Pencil size={14} />}
+          {localizeUi(expanded ? "sprites.library.close" : "sprites.library.manage")}
+        </button>
+      </div>
+      {/* Under the row, full width: between the picture and Manage it was a 140px column five lines tall on a
+          phone (mobile QC m3 L5). */}
+      <p className="-mt-2 text-xs text-[var(--muted-foreground)]">
+        {localizeUi("ui.characters.charactersheet.description")}
+      </p>
+      {expanded && (
+        <div
+          id={referenceId}
+          className="grid gap-5 border-t border-[var(--border)] pt-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)]"
+        >
+          <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)]">
+            {selectedImage ? (
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.currentTarget.focus();
+                  setShowFullView(true);
+                }}
+                aria-label={localizeUi("ui.ui.avatarcropwidget.openFullImage")}
+                aria-haspopup="dialog"
+                className="block w-full cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--primary)]"
+              >
+                <img
+                  src={selectedImage.url}
+                  alt={localizeUi("ui.characters.charactersheet.previewAlt", { name: characterName })}
+                  className="max-h-[32rem] w-full bg-[var(--secondary)] object-contain"
+                />
+              </button>
+            ) : (
+              <div className="flex min-h-64 flex-col items-center justify-center gap-3 bg-[var(--secondary)] px-6 text-center">
+                <Image size="2rem" className="text-[var(--muted-foreground)]/50" aria-hidden="true" />
+                <div>
+                  <p className="text-sm font-semibold">{localizeUi("ui.characters.charactersheet.emptyTitle")}</p>
+                  <p className="mt-1 text-xs text-[var(--muted-foreground)]">
+                    {localizeUi("ui.characters.charactersheet.emptyDescription")}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
 
-          <ImageUploadDropzone
-            multiple={false}
-            label={
-              selectedImage
-                ? localizeUi("ui.characters.charactersheet.replace")
-                : localizeUi("ui.characters.charactersheet.upload")
-            }
-            pending={upload.isPending}
-            pendingLabel={localizeUi("ui.characters.charactersheet.uploading")}
-            dragLabel={localizeUi("ui.characters.charactersheet.dropImage")}
-            onFilesSelected={(files) => void handleUpload(files)}
-            icon={<Upload size="1rem" />}
-            className="w-full"
-          />
-
-          <SettingsSwitch
-            label={<span className="font-medium">{localizeUi("ui.characters.charactersheet.useAsReference")}</span>}
-            description={localizeUi("ui.characters.charactersheet.useAsReferenceDescription")}
-            checked={Boolean(selectedImage) && useAsReference}
-            disabled={!selectedImage}
-            onChange={(checked) => updateExtension("useCharacterSheetAsReference", checked)}
-            labelPosition="start"
-            className="justify-between rounded-xl border border-[var(--border)] bg-[var(--card)] p-4"
-          />
-
-          <p className="rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--muted-foreground)]">
-            {selectedImage && useAsReference
-              ? localizeUi("ui.characters.charactersheet.activeStatus")
-              : localizeUi("ui.characters.charactersheet.avatarFallbackStatus")}
-          </p>
-
-          {(selectedImage || selectionMissing) && (
+          <div className="space-y-4">
             <button
               type="button"
-              onClick={clearSelection}
-              className="mari-editor-action inline-flex w-full justify-center text-[var(--marinara-app-accent-static)]"
+              onClick={onCreateCharacterSheet}
+              disabled={pending}
+              className="mari-editor-action mari-editor-action--primary inline-flex w-full justify-center disabled:cursor-wait disabled:opacity-60"
             >
-              <X size="0.875rem" />
-              {localizeUi("ui.characters.charactersheet.remove")}
+              <ImageGenerateIcon size="0.875rem" />
+              {localizeUi("ui.characters.charactersheet.createWithAi")}
             </button>
-          )}
+
+            <ImageUploadDropzone
+              multiple={false}
+              label={
+                selectedImage
+                  ? localizeUi("ui.characters.charactersheet.replace")
+                  : localizeUi("ui.characters.charactersheet.upload")
+              }
+              pending={pending}
+              pendingLabel={localizeUi("ui.ui.imageuploaddropzone.uploadingImages")}
+              dragLabel={localizeUi("ui.characters.charactersheet.dropImage")}
+              onFilesSelected={(files) => void handleUpload(files)}
+              icon={<Upload size="1rem" />}
+              className="w-full"
+            />
+
+            <SettingsSwitch
+              label={<span className="font-medium">{localizeUi("ui.characters.charactersheet.useAsReference")}</span>}
+              description={localizeUi("ui.characters.charactersheet.useAsReferenceDescription")}
+              checked={Boolean(selectedImage) && useAsReference}
+              disabled={!selectedImage || pending}
+              onChange={(checked) => void handleChange({ useCharacterSheetAsReference: checked })}
+              labelPosition="start"
+              className="justify-between rounded-xl border border-[var(--border)] bg-[var(--card)] p-4"
+            />
+
+            {(selectedImage || selectionMissing) && (
+              <button
+                type="button"
+                onClick={() => void handleChange({ characterSheetImageId: null, useCharacterSheetAsReference: false })}
+                disabled={pending}
+                className="mari-editor-action inline-flex w-full justify-center text-[var(--marinara-app-accent-static)] disabled:cursor-wait disabled:opacity-60"
+              >
+                <X size="0.875rem" />
+                {localizeUi("ui.characters.charactersheet.remove")}
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
+      {selectedImage && showFullView && (
+        <FullImageView
+          src={selectedImage.url}
+          alt={localizeUi("ui.characters.charactersheet.previewAlt", { name: characterName })}
+          onClose={() => setShowFullView(false)}
+        />
+      )}
     </section>
   );
 }
@@ -4229,45 +5198,33 @@ function CharacterGalleryTab({
   onCreateCharacterSheet: () => void;
 }) {
   const { t: localizeUi } = useUiTranslation();
-  const [mediaTab, setMediaTab] = useState<CharacterGalleryMediaTab>("images");
+  const [mediaTab, setMediaTab] = useTabPlace<CharacterGalleryMediaTab>(
+    tabPlaceKey("character", characterId),
+    "galleryMedia",
+    "images",
+  );
   const { data: images, isLoading } = useCharacterGalleryImages(characterId);
   const upload = useUploadCharacterGalleryImage(characterId);
-  const remove = useDeleteCharacterGalleryImage(characterId);
+  const remove = useDeleteCardGalleryImage("character", characterId);
   const setAvatar = useSetCharacterGalleryImageAsAvatar(characterId);
   const tag = useTagCharacterGalleryImage(characterId);
-  const [lightbox, setLightbox] = useState<CharacterGalleryImage | null>(null);
-  const lightboxRef = useRef<HTMLDivElement>(null);
-  const lightboxCloseRef = useRef<HTMLButtonElement>(null);
-  // Nested confirmations own focus while retaining the preview's original return target.
-  useDialogFocusScope(!!lightbox, lightboxRef, lightboxCloseRef, undefined, '[data-component="Modal"]');
-  const [selectingImages, setSelectingImages] = useState(false);
-  const [selectedImageIds, setSelectedImageIds] = useState<Set<string>>(() => new Set());
-  const selectedImages = useMemo(
-    () => images?.filter((image) => selectedImageIds.has(image.id)) ?? [],
-    [images, selectedImageIds],
+  const saveDescription = useSaveGalleryDescription(
+    { scope: "character", ownerId: characterId },
+    characterKeys.gallery(characterId),
   );
-
-  useEffect(() => {
-    const availableIds = new Set(images?.map((image) => image.id) ?? []);
-    setSelectedImageIds((current) => {
-      const next = new Set([...current].filter((id) => availableIds.has(id)));
-      return next.size === current.size ? current : next;
-    });
-  }, [images]);
-
-  const leaveImageSelection = useCallback(() => {
-    setSelectingImages(false);
-    setSelectedImageIds(new Set());
-  }, []);
-
-  const toggleImageSelection = useCallback((imageId: string) => {
-    setSelectedImageIds((current) => {
-      const next = new Set(current);
-      if (next.has(imageId)) next.delete(imageId);
-      else next.add(imageId);
-      return next;
-    });
-  }, []);
+  const {
+    lightbox,
+    displayedImages,
+    versionCounts,
+    setLightbox,
+    selectingImages,
+    setSelectingImages,
+    selectedImageIds,
+    setSelectedImageIds,
+    selectedImages,
+    leaveImageSelection,
+    toggleImageSelection,
+  } = useCardGallerySelection(images);
 
   const handleUpload = useCallback(
     (files: File[]) => {
@@ -4291,7 +5248,7 @@ function CharacterGalleryTab({
       }
       try {
         await remove.mutateAsync(image.id);
-        if (lightbox?.id === image.id) setLightbox(null);
+        if (lightbox) setLightbox(null);
       } catch (error) {
         toast.error(
           error instanceof Error
@@ -4300,7 +5257,7 @@ function CharacterGalleryTab({
         );
       }
     },
-    [lightbox?.id, remove, localizeUi],
+    [setLightbox, lightbox, remove, localizeUi],
   );
 
   const handleSetAvatar = useCallback(
@@ -4415,7 +5372,7 @@ function CharacterGalleryTab({
 
       <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-1">
         {[
-          { id: "images" as const, label: "Images", icon: Camera, count: images?.length ?? 0 },
+          { id: "images" as const, label: "Images", icon: Camera, count: displayedImages.length },
           { id: "clips" as const, label: "Videos", icon: Film, count: null },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -4456,22 +5413,36 @@ function CharacterGalleryTab({
                 {selectingImages ? <X size="0.875rem" /> : <Check size="0.875rem" />}
                 {localizeUi(selectingImages ? "ui.gallery.batch.cancel" : "ui.gallery.batch.selectImages")}
               </button>
-              <button
-                type="button"
-                disabled={!images?.length}
-                onClick={() => {
-                  setSelectingImages(true);
-                  setSelectedImageIds(new Set(images?.map((image) => image.id) ?? []));
-                }}
-                className="mari-editor-action inline-flex disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <Check size="0.875rem" />
-                {localizeUi("ui.gallery.batch.selectAll")}
-              </button>
+              {/* One way in: Select images; Select all only once selecting (panel 7 p10-13). */}
+              {selectingImages ? (
+                <button
+                  type="button"
+                  disabled={!images?.length}
+                  onClick={() => setSelectedImageIds(new Set(displayedImages.map((image) => image.id)))}
+                  className="mari-editor-action inline-flex disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Check size="0.875rem" />
+                  {localizeUi("ui.gallery.batch.selectAll")}
+                </button>
+              ) : null}
               {selectingImages ? (
                 <span className="text-xs font-semibold text-[var(--muted-foreground)]">
                   {localizeUi("ui.gallery.batch.selected", { count: selectedImages.length })}
                 </span>
+              ) : null}
+              {selectingImages ? (
+                <>
+                  <GalleryDescribeButton
+                    images={selectedImages}
+                    target={{ scope: "character", ownerId: characterId }}
+                    queryKey={characterKeys.gallery(characterId)}
+                  />
+                  <GalleryCleanUpButton
+                    images={selectedImages}
+                    replacePath={(imageId) => `/characters/${characterId}/gallery/${imageId}/replace`}
+                    queryKey={characterKeys.gallery(characterId)}
+                  />
+                </>
               ) : null}
             </div>
             <button
@@ -4479,14 +5450,10 @@ function CharacterGalleryTab({
               onClick={onCreateCharacterSheet}
               className="mari-editor-action mari-editor-action--primary inline-flex max-sm:w-full max-sm:justify-center"
             >
-              <Wand2 size="0.875rem" />
+              <ImageGenerateIcon size="0.875rem" />
               {localizeUi("ui.characters.charactersheet.createWithAi")}
             </button>
           </div>
-
-          <p className="rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs leading-relaxed text-[var(--muted-foreground)] ring-1 ring-[var(--border)]">
-            {localizeUi("ui.gallery.batch.hint")}
-          </p>
 
           <ImageUploadDropzone
             label={localizeUi("ui.characters.charactergallerytab.uploadCharacterImages")}
@@ -4506,7 +5473,7 @@ function CharacterGalleryTab({
             </div>
           ) : images && images.length > 0 ? (
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4">
-              {images.map((image) => (
+              {displayedImages.map((image) => (
                 <div
                   key={image.id}
                   className={cn(
@@ -4516,8 +5483,22 @@ function CharacterGalleryTab({
                       : "border-[var(--border)] hover:border-[var(--primary)]/30",
                   )}
                 >
+                  {(versionCounts.get(image.id) ?? 0) > 1 && (
+                    <span
+                      className="pointer-events-none absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-md bg-[var(--sidebar)] px-2 py-1 text-xs text-[var(--foreground)] shadow-sm"
+                      aria-label={localizeUi("chat.imageVersions.count", { count: versionCounts.get(image.id) })}
+                    >
+                      <VersionImagesIcon size="0.875rem" />
+                      {versionCounts.get(image.id)}
+                    </span>
+                  )}
                   {!selectingImages ? (
-                    <CustomEmojiTagButton image={image} onApply={(patch) => tag.mutate({ imageId: image.id, patch })} />
+                    <CustomEmojiTagButton
+                      image={image}
+                      allowBackground
+                      onApply={(patch) => tag.mutate({ imageId: image.id, patch })}
+                      onDescribe={(description) => saveDescription.mutate({ imageId: image.id, description })}
+                    />
                   ) : (
                     <button
                       type="button"
@@ -4540,7 +5521,7 @@ function CharacterGalleryTab({
                     onClick={() => (selectingImages ? toggleImageSelection(image.id) : setLightbox(image))}
                   >
                     <img
-                      src={image.url}
+                      src={cardGalleryTileSrc(image.url)}
                       alt={image.prompt || characterName || "Character image"}
                       loading="lazy"
                       decoding="async"
@@ -4573,14 +5554,10 @@ function CharacterGalleryTab({
                             type="button"
                             onClick={() => void handleSetAvatar(image)}
                             disabled={setAvatar.isPending}
-                            className="rounded-lg bg-white/15 p-1.5 text-white transition-colors hover:bg-white/25 disabled:opacity-50"
+                            className="inline-flex items-center justify-center rounded-lg bg-white/15 p-1.5 text-white transition-colors hover:bg-white/25 disabled:opacity-50"
                             title={localizeUi("ui.characters.charactergallerytab.setAsAvatar")}
                           >
-                            {setAvatar.isPending ? (
-                              <Loader2 size="0.75rem" className="animate-spin" />
-                            ) : (
-                              <User size="0.75rem" />
-                            )}
+                            {setAvatar.isPending ? <Spinner size="sm" /> : <User size="0.75rem" />}
                           </button>
                         </>
                       ) : null}
@@ -4641,62 +5618,15 @@ function CharacterGalleryTab({
       )}
 
       {lightbox && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 max-md:pt-[env(safe-area-inset-top)]"
-          ref={lightboxRef}
-          tabIndex={-1}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              event.stopPropagation();
-              setLightbox(null);
-            }
-          }}
-          role="dialog"
-          aria-modal="true"
-          aria-label={localizeUi("ui.chat.chatimagelightbox.imagePreview")}
-          onClick={() => setLightbox(null)}
-        >
-          <div className="relative max-h-[90vh] max-w-[90vw] w-[min(90vw,90vh)]" onClick={(e) => e.stopPropagation()}>
-            <img
-              src={lightbox.url}
-              alt={lightbox.prompt || characterName || "Character image"}
-              className="max-h-[85vh] w-full rounded-lg object-contain shadow-2xl"
-            />
-            <div className="absolute right-2 top-2 flex gap-2">
-              <button
-                type="button"
-                onClick={() => void handleSetAvatar(lightbox)}
-                disabled={setAvatar.isPending}
-                className="rounded-lg bg-black/60 p-2 text-white transition-colors hover:bg-black/80 disabled:opacity-50"
-                title={localizeUi("ui.characters.charactergallerytab.setAsAvatar")}
-              >
-                {setAvatar.isPending ? <Loader2 size="0.875rem" className="animate-spin" /> : <User size="0.875rem" />}
-              </button>
-              <ImageDownloadButton
-                url={lightbox.url}
-                filename={lightbox.filePath.split(/[\\/]/).pop() || `gallery-${lightbox.id}.png`}
-              />
-              <button
-                type="button"
-                onClick={() => void handleDelete(lightbox)}
-                className="rounded-lg bg-black/60 p-2 text-white transition-colors hover:bg-black/80"
-                title={localizeUi("lorebook.editor.batch.delete")}
-                aria-label={localizeUi("lorebook.editor.batch.delete")}
-              >
-                <Trash2 size="0.875rem" />
-              </button>
-              <button
-                type="button"
-                ref={lightboxCloseRef}
-                onClick={() => setLightbox(null)}
-                aria-label={localizeUi("ui.chat.chatimagelightbox.closeImage")}
-                className="rounded-lg bg-black/60 p-2 text-white transition-colors hover:bg-black/80"
-              >
-                <X size="0.875rem" />
-              </button>
-            </div>
-          </div>
-        </div>
+        <EntityImageLightbox
+          owner={{ kind: "character", id: characterId }}
+          image={lightbox}
+          images={images}
+          onClose={() => setLightbox(null)}
+          onUseImage={(image) => void handleSetAvatar(image)}
+          onDelete={(image) => void handleDelete(image)}
+          busy={setAvatar.isPending}
+        />
       )}
     </div>
   );
@@ -4704,9 +5634,9 @@ function CharacterGalleryTab({
 
 function CharacterVideosGallery({ characterId, characterName }: { characterId: string; characterName?: string }) {
   const { t: localizeUi } = useUiTranslation();
-  const { data, isLoading } = useCharacterGalleryClips(characterId);
-  const deleteClip = useDeleteCharacterGalleryClip(characterId);
-  const uploadVideo = useUploadCharacterGalleryVideo(characterId);
+  const { data, isLoading } = useCardGalleryClips("character", characterId);
+  const deleteClip = useDeleteCardGalleryClip("character", characterId);
+  const uploadVideo = useUploadCardGalleryVideo("character", characterId);
   const [deletingClipId, setDeletingClipId] = useState<string | null>(null);
   const clips = (data?.clips ?? []).filter(isCharacterGalleryVideoClip);
 
@@ -4827,12 +5757,12 @@ function CharacterVideosGallery({ characterId, characterName }: { characterId: s
 
 function CharacterCallClipsGallery({ characterId, characterName }: { characterId: string; characterName?: string }) {
   const { t: localizeUi } = useUiTranslation();
-  const { data, isLoading } = useCharacterGalleryClips(characterId);
-  const generateCallClips = useGenerateCharacterCallVideoClips(characterId);
-  const generateCustomCallClip = useGenerateCharacterCustomCallVideoClip(characterId);
-  const deleteClip = useDeleteCharacterGalleryClip(characterId);
-  const updateClipTrim = useUpdateCharacterGalleryClipTrim(characterId);
-  const uploadClip = useUploadCharacterGalleryClip(characterId);
+  const { data, isLoading } = useCardGalleryClips("character", characterId);
+  const generateCallClips = useGenerateCardCallVideoClips("character", characterId);
+  const generateCustomCallClip = useGenerateCardCustomCallVideoClip("character", characterId);
+  const deleteClip = useDeleteCardGalleryClip("character", characterId);
+  const updateClipTrim = useUpdateCardGalleryClipTrim("character", characterId);
+  const uploadClip = useUploadCardGalleryClip("character", characterId);
   const [deletingClipId, setDeletingClipId] = useState<string | null>(null);
   const [generatingClipId, setGeneratingClipId] = useState<string | null>(null);
   const [uploadingClipId, setUploadingClipId] = useState<string | null>(null);
@@ -5052,7 +5982,7 @@ function CharacterCallClipsGallery({ characterId, characterName }: { characterId
             className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--primary)]/50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {uploadClip.isPending && uploadingClipId === "custom-call:upload" ? (
-              <Loader2 size="0.85rem" className="animate-spin" />
+              <Spinner size="sm" />
             ) : (
               <Upload size="0.85rem" />
             )}
@@ -5064,7 +5994,7 @@ function CharacterCallClipsGallery({ characterId, characterName }: { characterId
             disabled={generationLockActive}
             className="inline-flex items-center gap-2 rounded-lg bg-[var(--primary)] px-3 py-2 text-xs font-semibold text-[var(--primary-foreground)] transition-all hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {batchGenerationPending ? <Loader2 size="0.85rem" className="animate-spin" /> : <Wand2 size="0.85rem" />}
+            {batchGenerationPending ? <Spinner size="sm" /> : <Wand2 size="0.85rem" />}
             {batchGenerationPending
               ? localizeUi("ui.characters.charactercallclipsgallery.generating")
               : localizeUi("ui.characters.charactercallclipsgallery.generateClips")}
@@ -5239,6 +6169,22 @@ function CharacterClipTrimModal({
         value1: clip.label || localizeUi("ui.panels.ttsconfigcard.clip"),
       })}
       width="max-w-2xl"
+      closeButtonClassName="max-sm:hidden"
+      footer={
+        <>
+          <button type="button" onClick={handleSave} disabled={saving || !canSave} className={SHEET_BUTTON_PRIMARY}>
+            {saving ? <Spinner size="sm" /> : <Scissors size="0.85rem" />}
+            {localizeUi("ui.characters.charactercliptrimmodal.saveTrim")}
+          </button>
+          <button type="button" onClick={handleReset} className={SHEET_BUTTON_SECONDARY}>
+            <RotateCcw size="0.85rem" />
+            {localizeUi("ui.characters.charactercliptrimmodal.reset")}
+          </button>
+          <button type="button" onClick={onClose} className={SHEET_BUTTON_QUIET}>
+            {localizeUi("chat.delete.dialog.cancel")}
+          </button>
+        </>
+      }
     >
       <div className="space-y-4">
         <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-black">
@@ -5247,6 +6193,7 @@ function CharacterClipTrimModal({
             key={clip.id}
             src={clip.url}
             controls
+            loop
             muted
             playsInline
             preload="metadata"
@@ -5298,35 +6245,6 @@ function CharacterClipTrimModal({
                 className="w-full accent-[var(--primary)]"
               />
             </label>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--primary)]/50"
-          >
-            <RotateCcw size="0.85rem" />
-            {localizeUi("ui.characters.charactercliptrimmodal.reset")}
-          </button>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--primary)]/50"
-            >
-              {localizeUi("chat.delete.dialog.cancel")}
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={saving || !canSave}
-              className="inline-flex items-center gap-2 rounded-lg bg-[var(--primary)] px-3 py-2 text-xs font-semibold text-[var(--primary-foreground)] transition-all hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {saving ? <Loader2 size="0.85rem" className="animate-spin" /> : <Scissors size="0.85rem" />}
-              {localizeUi("ui.characters.charactercliptrimmodal.saveTrim")}
-            </button>
           </div>
         </div>
       </div>
@@ -5385,7 +6303,7 @@ function CharacterClipCard({
           <div className="absolute inset-0">
             <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-xs text-[var(--muted-foreground)]">
               {clip.status === "generating" ? (
-                <Loader2 size="1.25rem" className="animate-spin text-[var(--primary)]" />
+                <Spinner size="lg" className="text-[var(--primary)]" />
               ) : clip.status === "error" ? (
                 <AlertTriangle size="1.25rem" className="text-[var(--destructive)]" />
               ) : (
@@ -5407,7 +6325,7 @@ function CharacterClipCard({
                       value1: clip.label || localizeUi("ui.characters.characterclipcard.callClip"),
                     })}
                   >
-                    {generating ? <Loader2 size="0.75rem" className="animate-spin" /> : <Wand2 size="0.75rem" />}
+                    {generating ? <Spinner size="sm" /> : <Wand2 size="0.75rem" />}
                     <span>{localizeUi("ui.characters.characterclipcard.generate")}</span>
                   </button>
                 ) : null}
@@ -5421,7 +6339,7 @@ function CharacterClipCard({
                       value1: clip.label || localizeUi("ui.characters.characterclipcard.callClip"),
                     })}
                   >
-                    {uploading ? <Loader2 size="0.75rem" className="animate-spin" /> : <Upload size="0.75rem" />}
+                    {uploading ? <Spinner size="sm" /> : <Upload size="0.75rem" />}
                     <span>{localizeUi("ui.characters.characterclipcard.upload")}</span>
                   </button>
                 ) : null}
@@ -5472,13 +6390,13 @@ function CharacterClipCard({
                 type="button"
                 onClick={() => onUpload(clip)}
                 disabled={uploading || uploadDisabled || generationDisabled}
-                className="rounded-lg border border-[var(--border)] bg-[var(--secondary)] p-1.5 text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--secondary)] p-1.5 text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-60"
                 title={localizeUi("ui.characters.characterclipcard.uploadReplacement")}
                 aria-label={localizeUi("ui.characters.characterclipcard.uploadReplacementForValue1", {
                   value1: clip.label || localizeUi("ui.panels.ttsconfigcard.clip"),
                 })}
               >
-                {uploading ? <Loader2 size="0.75rem" className="animate-spin" /> : <Upload size="0.75rem" />}
+                {uploading ? <Spinner size="sm" /> : <Upload size="0.75rem" />}
               </button>
             ) : null}
             {isReady && clip.url ? (
@@ -5496,13 +6414,13 @@ function CharacterClipCard({
                 type="button"
                 onClick={() => void onDelete(clip)}
                 disabled={deleting}
-                className="rounded-lg border border-[var(--border)] bg-[var(--secondary)] p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--secondary)] p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-60"
                 title={localizeUi("lorebook.editor.batch.delete")}
                 aria-label={localizeUi("ui.characters.characterclipcard.deleteValue1", {
                   value1: clip.label || localizeUi("ui.panels.ttsconfigcard.clip"),
                 })}
               >
-                {deleting ? <Loader2 size="0.75rem" className="animate-spin" /> : <Trash2 size="0.75rem" />}
+                {deleting ? <Spinner size="sm" /> : <Trash2 size="0.75rem" />}
               </button>
             ) : null}
           </div>
@@ -5553,21 +6471,21 @@ function SpritesTab({
   defaultAppearance,
   defaultAvatarUrl,
   characterSheetImageId,
-  useCharacterSheetAsReference,
-  updateExtension,
-  onCreateCharacterSheet,
+  characterSheetIsReference,
+  wardrobe,
 }: {
   characterId: string;
   characterName?: string;
   defaultAppearance?: string;
   defaultAvatarUrl?: string | null;
-  characterSheetImageId: string | null;
-  useCharacterSheetAsReference: boolean;
-  updateExtension: (key: string, value: unknown) => void;
-  onCreateCharacterSheet: () => void;
+  characterSheetImageId?: string | null;
+  characterSheetIsReference?: boolean;
+  /** Wardrobe badges on folders and the wardrobe's "Show folder" request (#10095). */
+  wardrobe?: SpriteLibraryWardrobe;
 }) {
   const { t: localizeUi } = useUiTranslation();
   type SpriteCategory = "expressions" | "full-body" | "clips";
+  const characterSheetUrl = useCharacterSheetImageUrl("character", characterId, characterSheetImageId);
 
   const { data: sprites, isLoading } = useCharacterSprites(characterId);
   const { data: spriteCapabilities } = useSpriteCapabilities();
@@ -5576,44 +6494,88 @@ function SpritesTab({
     (item) => item.status === "active" && item.manifest.kind.includes("conversation-calls"),
   );
   const uploadSprite = useUploadSprite();
+  const importFolder = useImportSpriteFolder();
   const deleteSprite = useDeleteSprite();
   const renameSprite = useRenameSprite();
   const exportSprites = useExportSprites();
   const cleanupSavedSprites = useCleanupSavedSprites();
   const restoreSpriteCleanupBackup = useRestoreSpriteCleanupBackup();
   const queryClient = useQueryClient();
-  const [category, setCategory] = useState<SpriteCategory>("expressions");
-  const [newExpression, setNewExpression] = useState("");
+  const [category, setCategory] = useTabPlace<SpriteCategory>(
+    tabPlaceKey("character", characterId),
+    "spriteCategory",
+    "expressions",
+  );
+  const [addOpen, setAddOpen] = useState(false);
+  const [cleanupOpen, setCleanupOpen] = useState(false);
+  const [detailsExpression, setDetailsExpression] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [cleaningSprites, setCleaningSprites] = useState(false);
   const [savedCleanupStrength, setSavedCleanupStrength] = useState(35);
   const [restoringCleanup, setRestoringCleanup] = useState(false);
   const [lastCleanupBackupId, setLastCleanupBackupId] = useState<string | null>(null);
-  const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const [exportAnchor, setExportAnchor] = useState<{ x: number; y: number } | null>(null);
   const [framingSprite, setFramingSprite] = useState<SpriteInfo | null>(null);
   const [savingFrame, setSavingFrame] = useState(false);
   const [wandCleanupSprite, setWandCleanupSprite] = useState<SpriteInfo | null>(null);
   const [savingWandCleanup, setSavingWandCleanup] = useState(false);
   const [deleteSpriteRequest, setDeleteSpriteRequest] = useState<SpriteInfo | null>(null);
-  const [deletingSprites, setDeletingSprites] = useState<"single" | "all" | null>(null);
+  const [deletingSprites, setDeletingSprites] = useState<"single" | "selected" | null>(null);
   const [folderProgress, setFolderProgress] = useState<{ done: number; total: number } | null>(null);
-  const [spriteGenOpen, setSpriteGenOpen] = useState(false);
+  // The generator's run lives at the app root, so leaving this tab mid-run doesn't stop it (SpriteGeneratorHost).
+  const spriteGenKey = `character:${characterId}`;
+  const spriteGenOpen = useSpriteGeneratorOpen(spriteGenKey);
+  const spriteLibraryRef = useSpriteLibraryReturn<HTMLDivElement>(spriteGenOpen);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const folderInputRef = useRef<HTMLInputElement>(null);
   const pendingExpressionRef = useRef("");
+  const pendingReplaceRef = useRef(false);
 
-  const allSprites = (sprites as SpriteInfo[] | undefined) ?? [];
-  const portraitExpressionSprites = allSprites.filter((s) => !s.expression.toLowerCase().startsWith("full_"));
-  const visibleSprites = allSprites.filter((s) =>
+  const allSprites = useMemo(() => sprites ?? [], [sprites]);
+  const categorySprites = allSprites.filter((s) =>
     category === "clips"
       ? false
       : category === "full-body"
         ? s.expression.startsWith("full_")
         : !s.expression.startsWith("full_"),
   );
+  const library = useSpriteLibrary(
+    characterId,
+    categorySprites,
+    category === "full-body" ? "full-body" : "expressions",
+  );
+  // A wardrobe item's "Show folder" (#10095) lands in the folder's own family (faces or bodies).
+  const focusCategory = wardrobe?.focus
+    ? library.query.data?.folders.find((folder) => folder.id === wardrobe.focus?.folderId)?.category
+    : undefined;
+  // Once per request: picking another tab while the folder is still loading is the user's call.
+  const focusNonce = wardrobe?.focus?.nonce;
+  useEffect(() => {
+    if (focusCategory && focusCategory !== category) setCategory(focusCategory);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per request and once its folder is known
+  }, [focusNonce, focusCategory]);
+  const visibleSprites = library.visible;
+  const selectedSprites = visibleSprites.filter((sprite) => library.selected.includes(sprite.expression));
+  const detailSprite = allSprites.find((sprite) => sprite.expression === detailsExpression) ?? null;
+  const detailPanelRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (detailsExpression) detailPanelRef.current?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
+  }, [detailsExpression]);
+  const spriteBusy =
+    uploading || !!folderProgress || cleaningSprites || !!deletingSprites || savingFrame || savingWandCleanup;
+  const spriteActionClass = "mari-editor-action min-h-[44px]! px-3 md:min-h-9!";
+  const addPanelId = useId();
+  const cleanupPanelId = useId();
+  useEffect(() => {
+    if (library.selected.length === 0) setCleanupOpen(false);
+  }, [library.selected.length]);
+  const portraitExpressionSprites = allSprites.filter((sprite) => !sprite.expression.toLowerCase().startsWith("full_"));
   const existingExpressions = new Set(
-    visibleSprites.map((s) => (category === "full-body" ? s.expression.replace(/^full_/, "") : s.expression)),
+    categorySprites.map((sprite) =>
+      category === "full-body"
+        ? (sprite.label ?? sprite.expression).replace(/^full_/, "")
+        : (sprite.label ?? sprite.expression),
+    ),
   );
   const suggestedExpressions = DEFAULT_EXPRESSIONS.filter((e) => !existingExpressions.has(e));
   const spriteGenerationUnavailable = spriteCapabilities?.spriteGenerationAvailable === false;
@@ -5622,19 +6584,26 @@ function SpritesTab({
   const backgroundCleanupReason = spriteCapabilities?.reason ?? "Background cleanup is unavailable on this platform.";
 
   const categoryTabs = (
-    <div className="inline-flex rounded-xl bg-[var(--secondary)] p-1 ring-1 ring-[var(--border)]">
+    <div className="inline-flex rounded-xl bg-[var(--secondary)] p-1 ring-1 ring-[var(--border)] max-md:w-full max-md:[&>button]:min-w-0 max-md:[&>button]:flex-1">
       {[
-        { id: "expressions" as const, label: "Facial Expressions" },
-        { id: "full-body" as const, label: "Full-body" },
-        ...(conversationCallsInstalled ? [{ id: "clips" as const, label: "Clips" }] : []),
+        { id: "expressions" as const, label: localizeUi("sprites.library.expressions") },
+        { id: "full-body" as const, label: localizeUi("sprites.library.fullBody") },
+        ...(conversationCallsInstalled ? [{ id: "clips" as const, label: localizeUi("sprites.library.clips") }] : []),
       ].map((tab) => (
         <button
           key={tab.id}
           type="button"
-          onClick={() => setCategory(tab.id)}
+          disabled={spriteBusy}
+          onClick={() => {
+            setCategory(tab.id);
+            // A tab the user picks wins over a folder jump still waiting for its sprites.
+            wardrobe?.onCancelFocus?.();
+            library.setSelected([]);
+            setCleanupOpen(false);
+          }}
           aria-pressed={category === tab.id}
           className={cn(
-            "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+            "min-h-[44px] rounded-md px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 md:min-h-9",
             category === tab.id
               ? "bg-[var(--primary)]/15 text-[var(--primary)]"
               : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]",
@@ -5652,14 +6621,17 @@ function SpritesTab({
   );
 
   const displayExpression = useCallback(
-    (stored: string) => (category === "full-body" ? stored.replace(/^full_/, "") : stored),
-    [category],
+    (stored: string) => {
+      const label = allSprites.find((sprite) => sprite.expression === stored)?.label ?? stored;
+      return category === "full-body" ? label.replace(/^full_/, "") : label;
+    },
+    [allSprites, category],
   );
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const expression = pendingExpressionRef.current || normalizeExpressionForCategory(newExpression);
+    const expression = pendingExpressionRef.current;
     if (!expression) return;
 
     setUploading(true);
@@ -5670,12 +6642,18 @@ function SpritesTab({
           characterId,
           expression,
           image: reader.result as string,
+          ...(!pendingReplaceRef.current ? { folderId: null } : {}),
         });
-        setNewExpression("");
         pendingExpressionRef.current = "";
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : String(error));
       } finally {
         setUploading(false);
       }
+    };
+    reader.onerror = () => {
+      toast.error(localizeUi("sprites.library.readFailed"));
+      setUploading(false);
     };
     reader.readAsDataURL(file);
     // Reset input so same file can be re-selected
@@ -5683,46 +6661,60 @@ function SpritesTab({
   };
 
   /** Open the sprite picker unless another single-file upload is already running. */
-  const startUpload = (expression: string) => {
+  const startUpload = (expression: string, replace = false) => {
     if (uploading || !expression) return;
     pendingExpressionRef.current = expression;
+    pendingReplaceRef.current = replace;
     fileInputRef.current?.click();
   };
 
-  /** Upload an entire folder of images — each filename becomes the expression name. */
-  const handleFolderUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-
-    // Filter to image files only
-    const imageFiles = Array.from(files).filter((f) => /\.(png|jpg|jpeg|gif|webp|avif)$/i.test(f.name));
-    if (imageFiles.length === 0) return;
-
-    setFolderProgress({ done: 0, total: imageFiles.length });
-
-    for (let i = 0; i < imageFiles.length; i++) {
-      const file = imageFiles[i]!;
-      // Derive expression name from filename (strip extension, lowercase, sanitize)
-      const expression = file.name.replace(/\.[^.]+$/, "").trim();
-      const normalized = normalizeExpressionForCategory(expression);
-      if (!normalized) continue;
-
-      const dataUrl = await new Promise<string>((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.readAsDataURL(file);
+  const handleImageFiles = async (files: File[]) => {
+    if (!files.length || spriteBusy) return;
+    setFolderProgress({ done: 0, total: files.length });
+    try {
+      const result = await importFolder.mutateAsync({
+        characterId,
+        files,
+        folderId: null,
+        preserveFolders: false,
+        fullBody: category === "full-body",
+        onProgress: setFolderProgress,
+        nameHints: characterName ? [characterName] : [],
       });
-
-      try {
-        await uploadSprite.mutateAsync({ characterId, expression: normalized, image: dataUrl });
-      } catch {
-        // Skip failed uploads, continue with the rest
-      }
-      setFolderProgress({ done: i + 1, total: imageFiles.length });
+      const notify =
+        result.imported === 0
+          ? result.failed
+            ? toast.error
+            : toast.warning
+          : result.failed
+            ? toast.warning
+            : toast.success;
+      notify(
+        localizeUi(
+          result.imported
+            ? "sprites.library.importResult"
+            : result.failed
+              ? "sprites.library.importFailed"
+              : "sprites.library.noImages",
+          { count: result.imported || result.failed },
+        ),
+        {
+          description:
+            [
+              result.imported > 0 &&
+                result.failed > 0 &&
+                localizeUi("sprites.library.importFailed", { count: result.failed }),
+              result.firstError,
+            ]
+              .filter(Boolean)
+              .join(" ") || undefined,
+        },
+      );
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      setFolderProgress(null);
     }
-
-    setFolderProgress(null);
-    e.target.value = "";
   };
 
   const handleDeleteSingleSprite = useCallback(async () => {
@@ -5731,31 +6723,31 @@ function SpritesTab({
     try {
       await deleteSprite.mutateAsync({ characterId, expression: deleteSpriteRequest.expression });
       setDeleteSpriteRequest(null);
+      setDetailsExpression(null);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setDeletingSprites(null);
     }
   }, [characterId, deleteSprite, deleteSpriteRequest]);
 
+  // Rename happens in the sprite's detail panel, not a dialog over it (QC Nov 28 p2 M1).
+  const [renameDraft, setRenameDraft] = useState<string | null>(null);
+  useEffect(() => setRenameDraft(null), [detailsExpression]);
   const handleRenameSprite = useCallback(
-    async (sprite: SpriteInfo) => {
-      const nextExpression = await showPromptDialog({
-        title: localizeUi("ui.characters.spritestab.renameSprite"),
-        message: localizeUi("ui.characters.spritestab.renameSpriteFor", {
-          value1: displayExpression(sprite.expression),
-        }),
-        defaultValue: displayExpression(sprite.expression),
-        placeholder: localizeUi("ui.characters.spritestab.expressionNameEGHappySadAngry"),
-        confirmLabel: localizeUi("ui.characters.spritestab.rename"),
-        tone: "accent",
-      });
-      const normalized = nextExpression ? normalizeExpressionForCategory(nextExpression) : "";
-      if (!normalized || normalized === sprite.expression) return;
+    async (sprite: SpriteInfo, nextExpression: string) => {
+      const normalized = normalizeExpressionForCategory(nextExpression);
+      if (!normalized || normalized === (sprite.label ?? sprite.expression)) {
+        setRenameDraft(null);
+        return;
+      }
       try {
         await renameSprite.mutateAsync({
           characterId,
           expression: sprite.expression,
           nextExpression: normalized,
         });
+        setRenameDraft(null);
         toast.success(localizeUi("ui.characters.spritestab.renamedSprite"));
       } catch (error) {
         toast.error(
@@ -5763,21 +6755,33 @@ function SpritesTab({
         );
       }
     },
-    [characterId, displayExpression, localizeUi, normalizeExpressionForCategory, renameSprite],
+    [characterId, localizeUi, normalizeExpressionForCategory, renameSprite],
   );
 
-  const handleDeleteVisibleSprites = useCallback(async () => {
-    if (visibleSprites.length === 0) return;
-    setDeletingSprites("all");
+  const handleDeleteSelectedSprites = async () => {
+    const targets = selectedSprites;
+    if (!targets.length || spriteBusy) return;
+    if (
+      !(await showConfirmDialog({
+        title: localizeUi("sprites.library.deleteSelectedTitle", { count: targets.length }),
+        message: localizeUi("sprites.library.deleteSelectedMessage", { count: targets.length }),
+        confirmLabel: localizeUi("lorebook.editor.batch.delete"),
+        tone: "destructive",
+      }))
+    )
+      return;
+    setDeletingSprites("selected");
     try {
-      for (const sprite of visibleSprites) {
+      for (const sprite of targets) {
         await deleteSprite.mutateAsync({ characterId, expression: sprite.expression });
       }
-      setDeleteSpriteRequest(null);
+      library.setSelected([]);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
     } finally {
       setDeletingSprites(null);
     }
-  }, [characterId, deleteSprite, visibleSprites]);
+  };
 
   const handleExportSprites = useCallback(
     async (spritesToExport: SpriteInfo[], modeLabel: "visible" | "all") => {
@@ -5824,16 +6828,17 @@ function SpritesTab({
   );
 
   const handleCleanVisibleSprites = useCallback(async () => {
-    if (visibleSprites.length === 0) return;
+    const cleanupSprites = visibleSprites.filter((sprite) => library.selected.includes(sprite.expression));
+    if (cleanupSprites.length === 0) return;
 
     const modeLabel = category === "full-body" ? "full-body" : "expression";
     if (
       !(await showConfirmDialog({
         title: localizeUi("ui.characters.spritestab.cleanSpriteBackgrounds"),
         message: localizeUi("ui.characters.spritestab.cleanBackgroundsOnValue1SavedValue2SpriteValue3At", {
-          value1: visibleSprites.length,
+          value1: cleanupSprites.length,
           value2: modeLabel,
-          value3: visibleSprites.length === 1 ? "" : localizeUi("ui.noodle.stageprofileview.s"),
+          value3: cleanupSprites.length === 1 ? "" : localizeUi("ui.noodle.stageprofileview.s"),
           value4: savedCleanupStrength,
         }),
         confirmLabel: localizeUi("ui.characters.spritestab.clean"),
@@ -5846,7 +6851,7 @@ function SpritesTab({
     try {
       const result = await cleanupSavedSprites.mutateAsync({
         characterId,
-        expressions: visibleSprites.map((sprite) => sprite.expression),
+        expressions: cleanupSprites.map((sprite) => sprite.expression),
         cleanupStrength: savedCleanupStrength,
         engine: "auto",
       });
@@ -5879,8 +6884,9 @@ function SpritesTab({
       toast.error(err?.message || localizeUi("ui.characters.spritestab.failedToCleanSavedSprites"));
     } finally {
       setCleaningSprites(false);
+      setCleanupOpen(false);
     }
-  }, [category, characterId, cleanupSavedSprites, savedCleanupStrength, visibleSprites, localizeUi]);
+  }, [library.selected, category, characterId, cleanupSavedSprites, savedCleanupStrength, visibleSprites, localizeUi]);
 
   const handleRestoreLastCleanup = useCallback(async () => {
     if (!lastCleanupBackupId) return;
@@ -5963,27 +6969,14 @@ function SpritesTab({
     [characterId, displayExpression, uploadSprite, wandCleanupSprite, localizeUi],
   );
 
-  const characterSheetSection = (
-    <CharacterSheetSection
-      characterId={characterId}
-      characterName={characterName ?? ""}
-      characterSheetImageId={characterSheetImageId}
-      useAsReference={useCharacterSheetAsReference}
-      updateExtension={updateExtension}
-      onCreateCharacterSheet={onCreateCharacterSheet}
-    />
-  );
-
   if (category === "clips") {
     return (
       <div className="space-y-6">
         <SectionHeader
           title={localizeUi("ui.characters.spritestab.characterSprites")}
           subtitle={localizeUi("ui.characters.spritestab.uploadVnStyleSpritesAndVideoCallClipsFor")}
-          helpText={CHARACTER_SPRITES_HELP}
+          helpText={localizeUi("sprites.library.help")}
         />
-
-        {characterSheetSection}
 
         {categoryTabs}
 
@@ -5992,440 +6985,571 @@ function SpritesTab({
     );
   }
 
+  const spriteGenProps: SpriteGeneratorProps = {
+    entityId: characterId,
+    entityName: characterName,
+    referenceGallery: { kind: "character", id: characterId },
+    initialSpriteType: category === "full-body" ? "full-body" : "expressions",
+    existingExpressionSprites: portraitExpressionSprites,
+    defaultAppearance: defaultAppearance,
+    defaultAvatarUrl: defaultAvatarUrl,
+    characterSheetUrl: characterSheetUrl,
+    characterSheetIsReference,
+    onSpritesGenerated: () => {
+      queryClient.invalidateQueries({ queryKey: spriteKeys.list(characterId) });
+    },
+  };
+
+  if (spriteGenOpen) {
+    // The generator is a page of the Sprites tab: it takes the library's place until it is saved or left.
+    return (
+      <div className="space-y-5">
+        <SectionHeader
+          title={localizeUi("ui.characters.spritestab.characterSprites")}
+          subtitle={localizeUi("sprites.library.intro")}
+          helpText={localizeUi("sprites.library.help")}
+        />
+        <SpriteGeneratorSlot sessionKey={spriteGenKey} {...spriteGenProps} />
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-6">
+    <div ref={spriteLibraryRef} className="space-y-5">
       <SectionHeader
         title={localizeUi("ui.characters.spritestab.characterSprites")}
-        subtitle={localizeUi("ui.characters.spritestab.uploadVnStyleSpritesForDifferentExpressionsTheExpression")}
-        helpText={CHARACTER_SPRITES_HELP}
+        subtitle={localizeUi("sprites.library.intro")}
+        helpText={localizeUi("sprites.library.help")}
       />
-
-      {characterSheetSection}
-
-      {categoryTabs}
-
-      <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
-      <input
-        ref={folderInputRef}
-        type="file"
-        accept="image/*"
-        multiple
-        // @ts-expect-error — webkitdirectory is a non-standard but widely-supported attribute
-        webkitdirectory=""
-        className="hidden"
-        onChange={handleFolderUpload}
-      />
-
-      {/* Upload new expression */}
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <h4 className="text-xs font-semibold flex items-center gap-1.5">
-            <Upload size="0.8125rem" className="text-[var(--primary)]" />
-            {localizeUi("ui.characters.spritestab.addSprite")}
-          </h4>
-          <div className="flex flex-wrap items-center gap-2 md:justify-end">
-            <button
-              type="button"
-              onClick={() => setSpriteGenOpen(true)}
-              disabled={spriteGenerationUnavailable}
-              className="mari-chrome-accent-surface mari-accent-animated flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-center text-[0.6875rem] font-medium leading-tight transition-all disabled:cursor-not-allowed disabled:opacity-40 max-md:flex-1 max-md:basis-[calc(50%-0.25rem)] max-md:px-2.5"
-              title={
-                spriteGenerationUnavailable
-                  ? spriteGenerationReason
-                  : localizeUi("ui.characters.spritestab.generateSpritesUsingAiImageGeneration")
-              }
-            >
-              <Wand2 size="0.8125rem" />
-              {localizeUi("ui.characters.spritestab.generateSprite")}
-            </button>
-            <button
-              type="button"
-              onClick={() => folderInputRef.current?.click()}
-              disabled={!!folderProgress}
-              className="flex min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--secondary)] px-3 py-1.5 text-center text-[0.6875rem] font-medium leading-tight text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-all hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:opacity-40 max-md:flex-1 max-md:basis-[calc(50%-0.25rem)] max-md:px-2.5"
-              title={localizeUi("ui.characters.spritestab.selectAFolderOfPngsEachFilenameBecomesThe")}
-            >
-              <FolderOpen size="0.8125rem" />
-              {localizeUi("ui.characters.spritestab.uploadFolder")}
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleCleanVisibleSprites()}
-              disabled={cleaningSprites || backgroundCleanupUnavailable || visibleSprites.length === 0}
-              className="flex min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--secondary)] px-3 py-1.5 text-center text-[0.6875rem] font-medium leading-tight text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-all hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:opacity-40 max-md:flex-1 max-md:basis-[calc(50%-0.25rem)] max-md:px-2.5"
-              title={
-                backgroundCleanupUnavailable
-                  ? backgroundCleanupReason
-                  : localizeUi("ui.characters.spritestab.cleanBackgroundsOnTheCurrentlyVisibleSavedSprites")
-              }
-            >
-              {cleaningSprites ? <Loader2 size="0.8125rem" className="animate-spin" /> : <Eraser size="0.8125rem" />}
-              {cleaningSprites
-                ? localizeUi("ui.characters.spritestab.cleaning")
-                : localizeUi("ui.characters.spritestab.cleanBackgrounds")}
-            </button>
-            <div className="relative max-md:flex-1 max-md:basis-[calc(50%-0.25rem)]">
+      <SpritesInChats characterId={characterId} characterName={characterName} hasSprites={allSprites.length > 0} />
+      <SpriteLibraryShell
+        library={library}
+        busy={spriteBusy}
+        toolbar={
+          <>
+            {categoryTabs}
+            <div className="flex flex-wrap items-center gap-2 max-md:grid max-md:w-full max-md:grid-cols-2">
               <button
                 type="button"
-                onClick={() => setExportMenuOpen((open) => !open)}
-                disabled={exporting || allSprites.length === 0}
-                className="flex w-full min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--secondary)] px-3 py-1.5 text-center text-[0.6875rem] font-medium leading-tight text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-all hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:opacity-40 max-md:px-2.5"
-                title={localizeUi("ui.characters.spritestab.chooseWhichSavedSpritesToExport")}
+                className={spriteActionClass}
+                disabled={exporting || !allSprites.length || spriteBusy}
+                aria-haspopup="menu"
+                aria-expanded={!!exportAnchor}
+                onClick={(event) => {
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  setExportAnchor({ x: rect.right - 192, y: rect.bottom + 4 });
+                }}
               >
-                <ImageDown size="0.8125rem" />
-                {exporting
-                  ? localizeUi("ui.characters.spritestab.exporting")
-                  : localizeUi("ui.characters.spritestab.export")}
+                <ImageDown size={14} />
+                {localizeUi(exporting ? "ui.characters.spritestab.exporting" : "ui.characters.spritestab.export")}
               </button>
-              {exportMenuOpen && !exporting && (
-                <div className="absolute right-0 top-[calc(100%+0.35rem)] z-30 min-w-44 rounded-lg border border-[var(--border)] bg-[var(--card)] p-1 text-xs shadow-xl">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setExportMenuOpen(false);
-                      void handleExportSprites(visibleSprites, "visible");
-                    }}
-                    disabled={visibleSprites.length === 0}
-                    className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[var(--foreground)] transition-colors hover:bg-[var(--secondary)] disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <ImageDown size="0.75rem" />
-                    {category === "full-body"
-                      ? localizeUi("ui.characters.spritestab.fullBodyOnly")
-                      : localizeUi("ui.characters.spritestab.expressionsOnly")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setExportMenuOpen(false);
-                      void handleExportSprites(allSprites, "all");
-                    }}
-                    disabled={allSprites.length === 0}
-                    className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[var(--foreground)] transition-colors hover:bg-[var(--secondary)] disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <ImageDown size="0.75rem" />
-                    {localizeUi("ui.characters.spritestab.allSprites")}
-                  </button>
-                </div>
-              )}
+              <button
+                type="button"
+                className={cn(spriteActionClass, "mari-editor-action--primary mari-editor-action--accent")}
+                disabled={spriteBusy}
+                aria-expanded={addOpen}
+                aria-controls={addPanelId}
+                onClick={() => setAddOpen(!addOpen)}
+              >
+                {addOpen ? <X size={14} /> : <Plus size={14} />}
+                {localizeUi(addOpen ? "sprites.library.close" : "sprites.library.addSprites")}
+              </button>
             </div>
-          </div>
-        </div>
+          </>
+        }
+        selectionActions={
+          <>
+            <button
+              type="button"
+              className={spriteActionClass}
+              disabled={spriteBusy || backgroundCleanupUnavailable || selectedSprites.length === 0}
+              title={backgroundCleanupUnavailable ? backgroundCleanupReason : undefined}
+              aria-expanded={cleanupOpen}
+              aria-controls={cleanupPanelId}
+              onClick={() => setCleanupOpen(!cleanupOpen)}
+            >
+              <Eraser size={14} />
+              {localizeUi("ui.characters.spritestab.cleanBackgrounds")}
+            </button>
+            <button
+              type="button"
+              className={cn(spriteActionClass, "mari-editor-action--danger")}
+              disabled={spriteBusy || selectedSprites.length === 0}
+              onClick={() => void handleDeleteSelectedSprites()}
+            >
+              <Trash2 size={14} />
+              {localizeUi("sprites.library.deleteSelected")}
+            </button>
+          </>
+        }
+      >
+        <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
 
-        <div className="flex flex-wrap items-center gap-2 rounded-lg bg-[var(--secondary)]/60 px-3 py-2">
-          <span className="text-[0.6875rem] font-medium text-[var(--foreground)]">
-            {localizeUi("ui.characters.spritestab.cleanupStrength")}
-          </span>
-          <span className="text-[0.625rem] text-[var(--muted-foreground)]">
-            {localizeUi("ui.characters.spritestab.soft")}
-          </span>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={1}
-            value={savedCleanupStrength}
-            onChange={(e) => setSavedCleanupStrength(Number(e.target.value))}
-            disabled={cleaningSprites}
-            className="min-w-40 flex-1 accent-[var(--primary)] disabled:opacity-50"
+        {exportAnchor && (
+          <ContextMenu
+            x={exportAnchor.x}
+            y={exportAnchor.y}
+            autoFocus
+            onClose={() => setExportAnchor(null)}
+            items={[
+              {
+                label: localizeUi(
+                  category === "full-body"
+                    ? "ui.characters.spritestab.fullBodyOnly"
+                    : "ui.characters.spritestab.expressionsOnly",
+                ),
+                icon: <ImageDown size={14} />,
+                disabled: !categorySprites.length,
+                onSelect: () => void handleExportSprites(categorySprites, "visible"),
+              },
+              {
+                label: localizeUi("ui.characters.spritestab.allSprites"),
+                icon: <ImageDown size={14} />,
+                onSelect: () => void handleExportSprites(allSprites, "all"),
+              },
+            ]}
           />
-          <span className="text-[0.625rem] text-[var(--muted-foreground)]">
-            {localizeUi("ui.characters.spritestab.aggressive")}
-          </span>
-          <span className="w-8 text-right text-[0.6875rem] tabular-nums text-[var(--muted-foreground)]">
-            {savedCleanupStrength}
-          </span>
-        </div>
+        )}
 
-        {/* Folder upload progress */}
+        {addOpen && (
+          <section
+            id={addPanelId}
+            className="space-y-3 rounded-xl border border-[var(--border)] p-4"
+            aria-label={localizeUi("sprites.library.addSprites")}
+          >
+            <div className="grid grid-cols-2 items-stretch gap-2 md:flex md:flex-wrap md:items-center">
+              <SpriteImageImport
+                disabled={spriteBusy}
+                pending={!!folderProgress || uploading}
+                onImport={handleImageFiles}
+                labelFor={(file) =>
+                  spriteLabelForFile(file.name, characterName ? [characterName] : [], category === "full-body")
+                }
+              />
+              <button
+                type="button"
+                className={cn(spriteActionClass, "col-span-2")}
+                disabled={spriteGenerationUnavailable || spriteBusy}
+                title={spriteGenerationUnavailable ? spriteGenerationReason : undefined}
+                onClick={() => openSpriteGenerator(spriteGenKey, spriteGenProps)}
+              >
+                <ImageGenerateIcon size={14} />
+                {localizeUi("ui.characters.spritestab.generateSprite")}
+              </button>
+            </div>
+            {spriteGenerationUnavailable && (
+              <p className="text-xs text-[var(--muted-foreground)]">{spriteGenerationReason}</p>
+            )}
+            {category === "expressions" && suggestedExpressions.length > 0 && (
+              <div>
+                <p className="mb-2 text-xs text-[var(--muted-foreground)]">
+                  {localizeUi("ui.characters.spritestab.quickAdd")}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {suggestedExpressions.slice(0, 12).map((expression) => (
+                    <button
+                      type="button"
+                      key={expression}
+                      className={spriteActionClass}
+                      disabled={spriteBusy}
+                      onClick={() => startUpload(expression)}
+                    >
+                      {expression}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
         {folderProgress && (
-          <div className="flex items-center gap-2 rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--muted-foreground)]">
-            <Loader2 size="0.75rem" className="animate-spin text-[var(--primary)]" />
+          <p role="status" className="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+            <Spinner size="sm" />
             {localizeUi("ui.noodle.noodleprofilesurface.uploading_de27240")} {folderProgress.done}/
-            {folderProgress.total} {localizeUi("ui.characters.spritestab.sprites")}
-          </div>
+            {folderProgress.total}
+          </p>
+        )}
+        {cleanupOpen && selectedSprites.length > 0 && (
+          <section
+            id={cleanupPanelId}
+            className="space-y-3 rounded-xl border border-[var(--border)] p-4"
+            aria-label={localizeUi("ui.characters.spritestab.cleanBackgrounds")}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-sm font-semibold">{localizeUi("ui.characters.spritestab.cleanBackgrounds")}</h4>
+              <span className="text-xs text-[var(--muted-foreground)]">
+                {localizeUi("sprites.library.selected", { count: selectedSprites.length })}
+              </span>
+            </div>
+            <label htmlFor={cleanupPanelId + "-strength"} className="block text-xs font-medium">
+              {localizeUi("ui.characters.spritestab.cleanupStrength")}
+            </label>
+            <div className="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+              <span>{localizeUi("ui.characters.spritestab.soft")}</span>
+              <input
+                id={cleanupPanelId + "-strength"}
+                type="range"
+                min={0}
+                max={100}
+                step={1}
+                value={savedCleanupStrength}
+                disabled={cleaningSprites}
+                onChange={(event) => setSavedCleanupStrength(Number(event.target.value))}
+                className="min-w-0 flex-1 accent-[var(--primary)]"
+              />
+              <span>{localizeUi("ui.characters.spritestab.aggressive")}</span>
+              <output htmlFor={cleanupPanelId + "-strength"} className="tabular-nums">
+                {savedCleanupStrength}
+              </output>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className={cn(spriteActionClass, "mari-editor-action--primary")}
+                disabled={spriteBusy}
+                onClick={() => void handleCleanVisibleSprites()}
+              >
+                <Eraser size={14} />
+                {localizeUi("sprites.library.cleanSelected", { count: selectedSprites.length })}
+              </button>
+              <button
+                type="button"
+                className={spriteActionClass}
+                disabled={cleaningSprites}
+                onClick={() => setCleanupOpen(false)}
+              >
+                {localizeUi("sprites.library.cancel")}
+              </button>
+            </div>
+          </section>
         )}
         {cleaningSprites && (
-          <div className="flex items-center gap-2 rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--muted-foreground)]">
-            <Loader2 size="0.75rem" className="animate-spin text-[var(--primary)]" />
+          <p role="status" className="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+            <Spinner size="sm" />
             {localizeUi("ui.characters.spritestab.applyingAutomaticMatteCleanupToSavedSprites")}
-          </div>
+          </p>
         )}
         {lastCleanupBackupId && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--muted-foreground)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
             <span>{localizeUi("ui.characters.spritestab.lastCleanupHasARestorePoint")}</span>
             <button
               type="button"
+              className={spriteActionClass}
+              disabled={restoringCleanup || spriteBusy}
               onClick={() => void handleRestoreLastCleanup()}
-              disabled={restoringCleanup}
-              className="flex items-center gap-1.5 rounded-md bg-[var(--card)] px-2.5 py-1 text-[0.6875rem] font-medium text-[var(--foreground)] ring-1 ring-[var(--border)] transition-colors hover:bg-[var(--accent)] disabled:opacity-40"
             >
-              {restoringCleanup ? <Loader2 size="0.75rem" className="animate-spin" /> : <RotateCcw size="0.75rem" />}
+              <RotateCcw size={14} />
               {localizeUi("ui.characters.spritestab.undoCleanup")}
             </button>
           </div>
         )}
-        {spriteGenerationUnavailable && (
-          <div className="rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--muted-foreground)]">
-            {spriteGenerationReason}
-          </div>
-        )}
-        {backgroundCleanupUnavailable && !spriteGenerationUnavailable && (
-          <div className="rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--muted-foreground)]">
-            {backgroundCleanupReason}
-          </div>
-        )}
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <input
-            value={newExpression}
-            onChange={(e) => setNewExpression(e.target.value)}
-            placeholder={
-              category === "full-body"
-                ? localizeUi("ui.characters.spritestab.poseNameEGIdleWalkBattleStance")
-                : localizeUi("ui.characters.spritestab.expressionNameEGHappySadAngry")
-            }
-            className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-sm outline-none focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && newExpression.trim()) {
-                startUpload(normalizeExpressionForCategory(newExpression));
-              }
-            }}
-          />
-          <button
-            type="button"
-            onClick={() => newExpression.trim() && startUpload(normalizeExpressionForCategory(newExpression))}
-            disabled={!newExpression.trim() || uploading}
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-4 py-2 text-xs font-medium text-[var(--primary-foreground)] shadow-sm transition-all hover:shadow-md disabled:opacity-40 sm:w-auto"
+
+        {detailSprite && (
+          // The sprite's details open in the Sprites tab itself, above the library, instead of a window over it
+          // (QC Nov 28 p2 M1, standing rule 1).
+          <section
+            ref={detailPanelRef}
+            aria-labelledby="sprite-detail-title"
+            className="mari-editor-shell space-y-4 rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 [overflow-wrap:anywhere]"
           >
-            <Plus size="0.8125rem" />
-            {localizeUi("ui.characters.characterclipcard.upload")}
-          </button>
-        </div>
-
-        {/* Quick expression buttons */}
-        {category === "expressions" && suggestedExpressions.length > 0 && (
-          <div>
-            <p className="text-[0.625rem] text-[var(--muted-foreground)] mb-1.5">
-              {localizeUi("ui.characters.spritestab.quickAdd")}
-            </p>
-            <div className="flex flex-wrap gap-1">
-              {suggestedExpressions.slice(0, 12).map((expr) => (
-                <button
-                  type="button"
-                  key={expr}
-                  onClick={() => startUpload(expr)}
-                  className="rounded-lg bg-[var(--secondary)] px-2.5 py-1 text-[0.6875rem] font-medium text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-all hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
-                >
-                  {expr}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Sprite grid */}
-      {framingSprite && (
-        <SpriteFrameEditor
-          imageUrl={framingSprite.url}
-          label={displayExpression(framingSprite.expression)}
-          applying={savingFrame}
-          onApply={handleApplySpriteFrame}
-          onClose={() => setFramingSprite(null)}
-        />
-      )}
-
-      {wandCleanupSprite && (
-        <SpriteWandCleanupEditor
-          imageUrl={wandCleanupSprite.url}
-          label={displayExpression(wandCleanupSprite.expression)}
-          applying={savingWandCleanup}
-          onApply={handleApplyWandCleanup}
-          onClose={() => setWandCleanupSprite(null)}
-        />
-      )}
-
-      {isLoading ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="shimmer aspect-[3/4] rounded-xl" />
-          ))}
-        </div>
-      ) : visibleSprites.length ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-          {visibleSprites.map((sprite) => (
-            <div
-              key={sprite.expression}
-              className="group relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)] transition-all hover:border-[var(--primary)]/30 hover:shadow-md"
-            >
+            <div className="flex items-center justify-between gap-2">
+              <h3 id="sprite-detail-title" className="min-w-0 truncate text-sm font-semibold capitalize">
+                {framingSprite
+                  ? localizeUi("ui.characters.spritestab.frame")
+                  : displayExpression(detailSprite.expression)}
+              </h3>
               <button
                 type="button"
-                onClick={() => setWandCleanupSprite(sprite)}
-                className="group/preview relative block aspect-[3/4] w-full bg-[var(--secondary)]"
-                title={localizeUi("ui.characters.spritestab.openWandCleanup")}
+                className={spriteActionClass}
+                disabled={savingFrame || savingWandCleanup || uploading}
+                aria-label={localizeUi("sprites.library.close")}
+                onClick={() => {
+                  setDetailsExpression(null);
+                  setFramingSprite(null);
+                  setWandCleanupSprite(null);
+                }}
               >
-                <img src={sprite.url} alt={sprite.expression} loading="lazy" className="h-full w-full object-contain" />
-                <span className="pointer-events-none absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--card)]/90 text-[var(--primary)] opacity-0 shadow-lg ring-1 ring-[var(--border)] transition-opacity group-hover/preview:opacity-100 max-md:opacity-100">
-                  <Wand2 size="0.875rem" />
-                </span>
+                <X size={14} />
               </button>
-              <div className="flex items-center justify-between p-2">
-                <span
-                  className="max-w-[10rem] truncate text-[0.6875rem] font-medium capitalize"
-                  title={displayExpression(sprite.expression)}
-                >
-                  {displayExpression(sprite.expression)}
-                </span>
-                <div className="flex gap-1 opacity-0 group-hover:opacity-100 max-md:opacity-100 transition-opacity">
-                  <button
-                    type="button"
-                    onClick={() => setFramingSprite(sprite)}
-                    className="rounded-lg p-1 text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
-                    title={localizeUi("ui.characters.spritestab.frame")}
-                  >
-                    <Crop size="0.6875rem" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void downloadSpriteFile(sprite)}
-                    className="rounded-lg p-1 text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
-                    title={localizeUi("ui.characters.charactergallerytab.download")}
-                  >
-                    <ImageDown size="0.6875rem" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleRenameSprite(sprite)}
-                    className="rounded-lg p-1 text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
-                    title={localizeUi("ui.characters.spritestab.renameSprite")}
-                  >
-                    <Pencil size="0.6875rem" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => startUpload(sprite.expression)}
-                    className="rounded-lg p-1 text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
-                    title={localizeUi("settings.notifications.customSound.actions.replace")}
-                  >
-                    <Upload size="0.6875rem" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeleteSpriteRequest(sprite)}
-                    className="rounded-lg p-1 text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
-                    title={localizeUi("lorebook.editor.batch.delete")}
-                  >
-                    <Trash2 size="0.6875rem" />
-                  </button>
-                </div>
-              </div>
             </div>
-          ))}
-        </div>
-      ) : (
-        <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-[var(--border)] py-12 text-center">
-          <Image size="1.75rem" className="text-[var(--muted-foreground)]/40" />
-          <div>
-            <p className="text-sm font-medium text-[var(--muted-foreground)]">
-              {localizeUi("ui.characters.spritestab.noSpritesYet")}
-            </p>
-            <p className="mt-0.5 text-xs text-[var(--muted-foreground)]/60">
-              {category === "full-body"
-                ? localizeUi("ui.characters.spritestab.uploadFullBodySpritesAboveUseTransparentPngsFor")
-                : localizeUi("ui.characters.spritestab.uploadExpressionSpritesAboveUseTransparentPngsForBest")}
-            </p>
-          </div>
-        </div>
-      )}
+            {detailSprite &&
+              (framingSprite ? (
+                <SpriteFrameEditor
+                  imageUrl={framingSprite.url}
+                  label={displayExpression(framingSprite.expression)}
+                  applying={savingFrame}
+                  onApply={handleApplySpriteFrame}
+                  onClose={() => {
+                    if (!savingFrame) setFramingSprite(null);
+                  }}
+                />
+              ) : (
+                <div className="grid gap-5 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+                  <div className="flex min-h-0 items-center justify-center rounded-xl bg-[var(--secondary)]">
+                    <img
+                      src={detailSprite.url}
+                      alt={displayExpression(detailSprite.expression)}
+                      className="max-h-[55vh] w-full object-contain"
+                    />
+                  </div>
+                  <div className="min-w-0 space-y-4">
+                    {renameDraft !== null ? (
+                      <form
+                        className="space-y-2"
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          void handleRenameSprite(detailSprite, renameDraft);
+                        }}
+                      >
+                        <label
+                          className="block text-xs font-medium"
+                          htmlFor={`sprite-rename-${detailSprite.expression}`}
+                        >
+                          {localizeUi("ui.characters.spritestab.renameSprite")}
+                        </label>
+                        <input
+                          id={`sprite-rename-${detailSprite.expression}`}
+                          autoFocus
+                          value={renameDraft}
+                          onChange={(event) => setRenameDraft(event.target.value)}
+                          onKeyDown={(event) => {
+                            if (event.key === "Escape") {
+                              event.stopPropagation();
+                              setRenameDraft(null);
+                            }
+                          }}
+                          placeholder={localizeUi("ui.characters.spritestab.expressionNameEGHappySadAngry")}
+                          className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-sm outline-none focus:border-[var(--primary)]/60"
+                        />
+                        {/* The name is saved as a sprite key (lower case, no punctuation): show it before saving. */}
+                        {normalizeExpressionForCategory(renameDraft) &&
+                          normalizeExpressionForCategory(renameDraft) !== renameDraft.trim() && (
+                            <p className="text-xs text-[var(--muted-foreground)]">
+                              {localizeUi("ui.characters.spritestab.savedAsValue1", {
+                                value1: normalizeExpressionForCategory(renameDraft).replace(/^full_/u, ""),
+                              })}
+                            </p>
+                          )}
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="submit"
+                            className={spriteActionClass}
+                            disabled={renameSprite.isPending || !normalizeExpressionForCategory(renameDraft)}
+                          >
+                            <Check size={14} />
+                            {localizeUi("ui.characters.spritestab.rename")}
+                          </button>
+                          <button
+                            type="button"
+                            className={spriteActionClass}
+                            disabled={renameSprite.isPending}
+                            onClick={() => setRenameDraft(null)}
+                          >
+                            {localizeUi("sprites.library.cancel")}
+                          </button>
+                        </div>
+                      </form>
+                    ) : (
+                      <p className="text-xs text-[var(--muted-foreground)]">
+                        {localizeUi(
+                          category === "full-body" ? "sprites.library.fullBody" : "sprites.library.expressions",
+                        )}
+                      </p>
+                    )}
+                    <SpriteFolderSelect library={library} sprite={detailSprite} busy={spriteBusy} />
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        className={spriteActionClass}
+                        disabled={spriteBusy || library.mutation.isPending || renameDraft !== null}
+                        onClick={() => setRenameDraft(displayExpression(detailSprite.expression))}
+                      >
+                        <Pencil size={14} />
+                        {localizeUi("ui.characters.spritestab.rename")}
+                      </button>
+                      <button
+                        type="button"
+                        className={spriteActionClass}
+                        disabled={spriteBusy || library.mutation.isPending}
+                        onClick={() => startUpload(detailSprite.expression, true)}
+                      >
+                        <Upload size={14} />
+                        {localizeUi("settings.notifications.customSound.actions.replace")}
+                      </button>
+                      <button
+                        type="button"
+                        className={spriteActionClass}
+                        disabled={spriteBusy || library.mutation.isPending}
+                        onClick={() => setFramingSprite(detailSprite)}
+                      >
+                        <Crop size={14} />
+                        {localizeUi("ui.characters.spritestab.frame")}
+                      </button>
+                      <button
+                        type="button"
+                        className={spriteActionClass}
+                        disabled={spriteBusy || library.mutation.isPending}
+                        onClick={() => {
+                          setWandCleanupSprite(detailSprite);
+                          setDetailsExpression(null);
+                        }}
+                      >
+                        <Eraser size={14} />
+                        {localizeUi("ui.characters.spritestab.cleanBackgrounds")}
+                      </button>
+                      <button
+                        type="button"
+                        className={spriteActionClass}
+                        disabled={spriteBusy || library.mutation.isPending}
+                        onClick={() => void downloadSpriteFile(detailSprite)}
+                      >
+                        <ImageDown size={14} />
+                        {localizeUi("ui.characters.charactergallerytab.download")}
+                      </button>
+                    </div>
+                    <div className="border-t border-[var(--border)] pt-3">
+                      <button
+                        type="button"
+                        className={cn(spriteActionClass, "mari-editor-action--danger")}
+                        disabled={spriteBusy || library.mutation.isPending}
+                        onClick={() => {
+                          setDetailsExpression(null);
+                          setDeleteSpriteRequest(detailSprite);
+                        }}
+                      >
+                        <Trash2 size={14} />
+                        {localizeUi("ui.characters.spritestab.deleteSprite")}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+          </section>
+        )}
 
-      {deleteSpriteRequest && (
-        <Modal
-          open
-          onClose={() => {
-            if (!deletingSprites) setDeleteSpriteRequest(null);
-          }}
-          title={localizeUi("ui.characters.spritestab.deleteSprite")}
-          width="max-w-sm"
-        >
-          <div className="space-y-4">
-            <p className="text-sm leading-relaxed text-[var(--foreground)]">
-              {localizeUi("ui.characters.spritestab.deleteSpriteFor")}
-              {displayExpression(deleteSpriteRequest.expression)}"?
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
-              {visibleSprites.length > 1 ? (
+        {isLoading ? (
+          <div className="grid grid-cols-2 gap-3 @md:grid-cols-3 @xl:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="shimmer aspect-[3/4] rounded-xl" />
+            ))}
+          </div>
+        ) : visibleSprites.length || library.folders.length ? (
+          <SpriteFolderGrid
+            key={category}
+            library={library}
+            busy={spriteBusy}
+            wardrobe={wardrobe}
+            renderSprite={(sprite) => (
+              <div
+                key={sprite.expression}
+                data-sprite-card
+                className={cn(
+                  "group relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)] transition-colors hover:border-[var(--primary)]/30",
+                  library.selected.includes(sprite.expression) &&
+                    "border-[var(--primary)] ring-1 ring-[var(--primary)]/20",
+                )}
+              >
+                <SpriteSelection library={library} sprite={sprite} disabled={spriteBusy} />
                 <button
                   type="button"
-                  onClick={() => void handleDeleteVisibleSprites()}
-                  disabled={!!deletingSprites}
-                  className="mr-auto inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-medium text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:opacity-50 sm:px-3 sm:text-sm"
+                  className="block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--primary)]"
+                  disabled={spriteBusy}
+                  aria-label={localizeUi("sprites.library.previewSprite", {
+                    name: displayExpression(sprite.expression),
+                  })}
+                  data-drag-surface
+                  onClick={() => setDetailsExpression(sprite.expression)}
                 >
-                  {deletingSprites === "all" ? (
-                    <Loader2 size="0.875rem" className="animate-spin" />
-                  ) : (
-                    <Trash2 size="0.875rem" />
-                  )}
-                  {localizeUi("ui.characters.spritestab.deleteAll")}{" "}
-                  {category === "full-body"
-                    ? localizeUi("ui.characters.spritestab.fullBody")
-                    : localizeUi("ui.characters.spritestab.expressions")}
+                  <div className="aspect-[3/4] w-full bg-[var(--secondary)]">
+                    <img
+                      src={sprite.url}
+                      alt={sprite.label ?? sprite.expression}
+                      loading="lazy"
+                      draggable={false}
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                  <span className="block break-words p-3 text-xs font-medium capitalize">
+                    {displayExpression(sprite.expression)}
+                  </span>
                 </button>
-              ) : null}
-              <div className="ml-auto flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setDeleteSpriteRequest(null)}
-                  disabled={!!deletingSprites}
-                  className="rounded-lg px-2.5 py-2 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:opacity-50 sm:px-3 sm:text-sm"
-                >
-                  {localizeUi("chat.delete.dialog.cancel")}
-                </button>
+              </div>
+            )}
+          />
+        ) : (
+          <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-[var(--border)] py-12 text-center">
+            <Image size="1.75rem" className="text-[var(--muted-foreground)]/40" />
+            <div>
+              <p className="text-sm font-medium text-[var(--muted-foreground)]">
+                {localizeUi(library.search ? "sprites.library.noMatches" : "sprites.library.emptyType")}
+              </p>
+              <p className="mt-0.5 text-xs text-[var(--muted-foreground)]/60">
+                {localizeUi(library.search ? "sprites.library.tryAnotherSearch" : "sprites.library.emptyHint")}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {wandCleanupSprite && (
+          <SpriteWandCleanupEditor
+            imageUrl={wandCleanupSprite.url}
+            label={displayExpression(wandCleanupSprite.expression)}
+            applying={savingWandCleanup}
+            onApply={handleApplyWandCleanup}
+            onClose={() => {
+              if (!savingWandCleanup) setWandCleanupSprite(null);
+            }}
+          />
+        )}
+
+        {deleteSpriteRequest && (
+          <Modal
+            open
+            onClose={() => {
+              if (!deletingSprites) setDeleteSpriteRequest(null);
+            }}
+            title={localizeUi("ui.characters.spritestab.deleteSprite")}
+            width="max-w-sm"
+            pullToClose={false}
+            closeButtonClassName="max-sm:hidden"
+            closeDisabled={!!deletingSprites}
+            footer={
+              <>
                 <button
                   type="button"
                   onClick={() => void handleDeleteSingleSprite()}
                   disabled={!!deletingSprites}
-                  className="mari-chrome-accent-surface mari-accent-animated inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors disabled:opacity-50 sm:px-3 sm:text-sm"
+                  className={SHEET_BUTTON_DESTRUCTIVE}
                 >
-                  {deletingSprites === "single" && <Loader2 size="0.875rem" className="animate-spin" />}
-                  {localizeUi("lorebook.editor.batch.delete")}
+                  {deletingSprites === "single" && <Spinner size="sm" />}
+                  {localizeUi("ui.personas.personaspritestab.deleteSprite")}
                 </button>
-              </div>
+                <button
+                  type="button"
+                  onClick={() => setDeleteSpriteRequest(null)}
+                  disabled={!!deletingSprites}
+                  className={SHEET_BUTTON_QUIET}
+                >
+                  {localizeUi("chat.delete.dialog.cancel")}
+                </button>
+              </>
+            }
+          >
+            <div className="space-y-4">
+              <p className="text-sm leading-relaxed text-[var(--foreground)]">
+                {localizeUi("ui.characters.spritestab.deleteSpriteFor")}
+                {displayExpression(deleteSpriteRequest.expression)}"?
+              </p>
             </div>
-          </div>
-        </Modal>
-      )}
-
-      {/* Sprite Generation Modal */}
-      <SpriteGenerationModal
-        open={spriteGenOpen}
-        onClose={() => setSpriteGenOpen(false)}
-        entityId={characterId}
-        initialSpriteType={category === "full-body" ? "full-body" : "expressions"}
-        existingExpressionSprites={portraitExpressionSprites}
-        defaultAppearance={defaultAppearance}
-        defaultAvatarUrl={defaultAvatarUrl}
-        onSpritesGenerated={() => {
-          queryClient.invalidateQueries({ queryKey: spriteKeys.list(characterId) });
-        }}
-      />
+          </Modal>
+        )}
+      </SpriteLibraryShell>
     </div>
   );
 }
 
 // ── Stats Tab ──
-
-const DEFAULT_RPG_STATS: RPGStatsConfig = {
-  enabled: false,
-  attributes: [
-    { name: "STR", value: 10 },
-    { name: "DEX", value: 10 },
-    { name: "CON", value: 10 },
-    { name: "INT", value: 10 },
-    { name: "WIS", value: 10 },
-    { name: "CHA", value: 10 },
-  ],
-  hp: { value: 100, max: 100 },
-  pools: createDefaultRpgStatPools(),
-};
 
 function createNewRpgPool(existing: readonly RPGStatPool[]): RPGStatPool {
   const used = new Set(existing.map((pool) => pool.name.trim().toLowerCase()).filter(Boolean));
@@ -6441,13 +7565,21 @@ function StatsTab({
   formData,
   updateExtension,
   onDraftChange,
+  characterId,
+  avatarUrl,
   overhaul = false,
+  part,
 }: {
   /** UI overhaul: the compact Game Mode sheet replaces the RPG stats cards. */
   overhaul?: boolean;
+  /** UI overhaul: the Game Mode section (MRPG picks, token icon, ruleset sheets) or the Roleplay Stats
+   *  section (attributes, pools, tracker fields), each its own section (owner 2026-11-07). Both when unset. */
+  part?: "game" | "roleplay";
   formData: CharacterData;
   updateExtension: (key: string, value: unknown) => void;
   onDraftChange: () => void;
+  characterId: string | null;
+  avatarUrl: string | null;
 }) {
   const { t: localizeUi } = useUiTranslation();
   const stats: RPGStatsConfig = (formData.extensions.rpgStats as RPGStatsConfig) ?? DEFAULT_RPG_STATS;
@@ -6513,53 +7645,81 @@ function StatsTab({
     );
   };
 
+  const showGame = part !== "roleplay";
+  const showRoleplay = part !== "game";
+
   return (
     <div className="space-y-6">
       {overhaul ? (
         <>
-          <SectionHeader title={localizeUi("game.style.label")} />
-          <GameModeSheet
-            rpgEnabled={stats.enabled}
-            onRpgEnabled={(enabled) => update({ enabled })}
-            attributes={stats.attributes}
-            onAttributeChange={(index, patch) => {
-              const [key, value] = Object.entries(patch)[0] ?? [];
-              if (key) updateAttribute(index, key, value as string | number);
-            }}
-            onAddAttribute={addAttribute}
-            onRemoveAttribute={removeAttribute}
-            pools={pools}
-            onPoolChange={updatePool}
-            onAddPool={() => updatePools([...pools, createNewRpgPool(pools)])}
-            onRemovePool={removePool}
-            renderPoolIcon={(i) => {
-              const pool = pools[i];
-              if (!pool) return null;
-              return (
-                <StatIconPicker
-                  value={resolveStatIconAssignment(
-                    trackerCardAppearance.statIcons ?? [],
-                    pool.name,
-                    getStatNameOccurrence(pools, i),
-                  )}
-                  statName={pool.name}
-                  onSelect={(icon) =>
-                    updateStatIcons(
-                      setStatIconAssignment(
+          {showGame ? (
+            <>
+              <SectionHeader title={localizeUi("game.style.label")} />
+              <ClassicCardSection
+                value={formData.extensions.classic}
+                onChange={(classic) => updateExtension("classic", classic)}
+                description={[formData.description, formData.personality].filter(Boolean).join(" ")}
+              />
+            </>
+          ) : null}
+          {showRoleplay ? (
+            <>
+              <SectionHeader
+                title={localizeUi("ui.characters.statstab.roleplayStats")}
+                subtitle={localizeUi("ui.characters.statstab.roleplayStatsNote")}
+              />
+              <GameModeSheet
+                attributesNote={localizeUi("ui.characters.statstab.attributesNote")}
+                poolsNote={localizeUi("ui.characters.statstab.poolsNote")}
+                rpgEnabled={stats.enabled}
+                onRpgEnabled={(enabled) => update({ enabled })}
+                attributes={stats.attributes}
+                onAttributeChange={(index, patch) => {
+                  const [key, value] = Object.entries(patch)[0] ?? [];
+                  if (key) updateAttribute(index, key, value as string | number);
+                }}
+                onAddAttribute={addAttribute}
+                onRemoveAttribute={removeAttribute}
+                pools={pools}
+                onPoolChange={updatePool}
+                onAddPool={() => updatePools([...pools, createNewRpgPool(pools)])}
+                onRemovePool={removePool}
+                renderPoolIcon={(i) => {
+                  const pool = pools[i];
+                  if (!pool) return null;
+                  return (
+                    <StatIconPicker
+                      value={resolveStatIconAssignment(
                         trackerCardAppearance.statIcons ?? [],
                         pool.name,
                         getStatNameOccurrence(pools, i),
-                        icon ?? undefined,
-                      ),
-                    )
-                  }
-                />
-              );
-            }}
-          />
+                      )}
+                      statName={pool.name}
+                      onSelect={(icon) =>
+                        updateStatIcons(
+                          setStatIconAssignment(
+                            trackerCardAppearance.statIcons ?? [],
+                            pool.name,
+                            getStatNameOccurrence(pools, i),
+                            icon ?? undefined,
+                          ),
+                        )
+                      }
+                    />
+                  );
+                }}
+              />
+            </>
+          ) : null}
         </>
       ) : (
         <>
+          {/* MRPG: the card's starting tree and strong and weak stats for MRPG games. */}
+          <ClassicCardSection
+            value={formData.extensions.classic}
+            onChange={(classic) => updateExtension("classic", classic)}
+            description={[formData.description, formData.personality].filter(Boolean).join(" ")}
+          />
           <SectionHeader
             title={localizeUi("ui.characters.statstab.rpgStats")}
             subtitle={localizeUi("ui.characters.statstab.toggleStatTrackingForThisCharacterWhenEnabledThe")}
@@ -6577,217 +7737,142 @@ function StatsTab({
           />
 
           {stats.enabled && (
-            <>
-              {/* Pools */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold">{localizeUi("ui.characters.statstab.pools")}</h3>
-                  <button
-                    type="button"
-                    onClick={() => updatePools([...pools, createNewRpgPool(pools)])}
-                    className="mari-chrome-accent-surface mari-accent-animated flex items-center gap-1 rounded-lg px-2.5 py-1 text-[0.6875rem] font-medium transition-colors"
-                  >
-                    <Plus size="0.75rem" />
-                    {localizeUi("ui.characters.metadatatab.add")}
-                  </button>
-                </div>
-                <div className="space-y-2">
-                  {pools.map((pool, i) => (
-                    <div
-                      key={i}
-                      className="grid gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 sm:grid-cols-[2rem_2rem_minmax(0,1fr)_5rem_5rem_auto] sm:items-center"
-                    >
-                      <input
-                        type="color"
-                        value={pool.color}
-                        onChange={(e) => updatePool(i, { color: e.target.value })}
-                        className="h-8 w-8 rounded border border-[var(--border)] bg-transparent p-0.5"
-                        aria-label={localizeUi("ui.characters.statstab.value1Color", {
-                          value1: pool.name || localizeUi("ui.characters.statstab.pool"),
-                        })}
-                      />
-                      <StatIconPicker
-                        value={resolveStatIconAssignment(
+            <CardRpgFields
+              attributes={stats.attributes}
+              pools={pools}
+              hp={stats.hp}
+              onChange={update}
+              poolNameMode="draft"
+              onDraftChange={onDraftChange}
+              labels={{
+                pools: localizeUi("ui.characters.statstab.pools"),
+                attributes: localizeUi("ui.characters.statstab.attributes"),
+                add: localizeUi("ui.characters.metadatatab.add"),
+                name: localizeUi("ui.characters.metadatatab.name"),
+                poolFallback: localizeUi("ui.characters.statstab.pool"),
+                removePoolFallback: localizeUi("ui.characters.statstab.pool_51a4b13"),
+                removeAttributeFallback: localizeUi("ui.characters.statstab.attributeFallback"),
+                poolAria: {
+                  color: (value1) => localizeUi("ui.characters.statstab.value1Color", { value1 }),
+                  value: (value1) => localizeUi("ui.characters.statstab.value1Value", { value1 }),
+                  max: (value1) => localizeUi("ui.characters.statstab.value1Max", { value1 }),
+                  remove: (value1) => localizeUi("ui.characters.statstab.removeValue1", { value1 }),
+                },
+              }}
+              poolIcons={{
+                render: (pool, index) => (
+                  <StatIconPicker
+                    value={resolveStatIconAssignment(
+                      trackerCardAppearance.statIcons ?? [],
+                      pool.name,
+                      getStatNameOccurrence(pools, index),
+                    )}
+                    statName={pool.name}
+                    onSelect={(icon) =>
+                      updateStatIcons(
+                        setStatIconAssignment(
                           trackerCardAppearance.statIcons ?? [],
                           pool.name,
-                          getStatNameOccurrence(pools, i),
-                        )}
-                        statName={pool.name}
-                        onSelect={(icon) =>
-                          updateStatIcons(
-                            setStatIconAssignment(
-                              trackerCardAppearance.statIcons ?? [],
-                              pool.name,
-                              getStatNameOccurrence(pools, i),
-                              icon ?? undefined,
-                            ),
-                          )
-                        }
-                      />
-                      <input
-                        key={pool.name}
-                        defaultValue={pool.name}
-                        onChange={onDraftChange}
-                        onBlur={(e) => {
-                          const name = e.currentTarget.value.trim() || pool.name;
-                          e.currentTarget.value = name;
-                          if (name !== pool.name) updatePool(i, { name });
-                        }}
-                        className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-xs font-medium"
-                        placeholder={localizeUi("ui.characters.metadatatab.name")}
-                      />
-                      <input
-                        type="number"
-                        value={pool.value}
-                        onChange={(e) => updatePool(i, { value: Math.max(0, parseInt(e.target.value) || 0) })}
-                        className="w-full rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-center text-xs"
-                        min={0}
-                        aria-label={localizeUi("ui.characters.statstab.value1Value", {
-                          value1: pool.name || localizeUi("ui.characters.statstab.pool"),
-                        })}
-                      />
-                      <input
-                        type="number"
-                        value={pool.max}
-                        onChange={(e) => updatePool(i, { max: Math.max(1, parseInt(e.target.value) || 1) })}
-                        className="w-full rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-center text-xs"
-                        min={1}
-                        aria-label={localizeUi("ui.characters.statstab.value1Max", {
-                          value1: pool.name || localizeUi("ui.characters.statstab.pool"),
-                        })}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => removePool(i)}
-                        className="rounded-lg p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--primary)]/15 hover:text-[var(--primary)]"
-                        aria-label={localizeUi("ui.characters.statstab.removeValue1", {
-                          value1: pool.name || localizeUi("ui.characters.statstab.pool_51a4b13"),
-                        })}
-                      >
-                        <X size="0.75rem" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Attributes */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold">{localizeUi("ui.characters.statstab.attributes")}</h3>
-                  <button
-                    type="button"
-                    onClick={addAttribute}
-                    className="mari-chrome-accent-surface mari-accent-animated flex items-center gap-1 rounded-lg px-2.5 py-1 text-[0.6875rem] font-medium transition-colors"
-                  >
-                    <Plus size="0.75rem" />
-                    {localizeUi("ui.characters.metadatatab.add")}
-                  </button>
-                </div>
-
-                <div className="space-y-2">
-                  {stats.attributes.map((attr, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2"
-                    >
-                      <input
-                        value={attr.name}
-                        onChange={(e) => updateAttribute(i, "name", e.target.value)}
-                        className="w-20 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-xs font-medium"
-                        placeholder={localizeUi("ui.characters.metadatatab.name")}
-                      />
-                      <input
-                        type="number"
-                        value={attr.value}
-                        onChange={(e) => updateAttribute(i, "value", parseInt(e.target.value) || 0)}
-                        className="w-16 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-center text-xs"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => removeAttribute(i)}
-                        className="rounded-lg p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--primary)]/15 hover:text-[var(--primary)]"
-                      >
-                        <X size="0.75rem" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </>
+                          getStatNameOccurrence(pools, index),
+                          icon ?? undefined,
+                        ),
+                      )
+                    }
+                  />
+                ),
+                onRemap: (previousPools, nextPools, mapIndex) =>
+                  updateStatIcons(
+                    remapStatIconAssignments(trackerCardAppearance.statIcons ?? [], previousPools, nextPools, mapIndex),
+                  ),
+              }}
+            />
           )}
         </>
       )}
 
-      <div className="space-y-3 border-t border-[var(--border)] pt-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="text-sm font-semibold">{localizeUi("ui.characters.statstab.trackerCustomFields")}</h3>
-            <p className="mt-0.5 text-[0.6875rem] leading-relaxed text-[var(--muted-foreground)]">
-              {localizeUi("ui.characters.statstab.trackerCustomFieldsDescription")}
+      {showRoleplay ? (
+        <div className="space-y-3 border-t border-[var(--border)] pt-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h3 className="text-sm font-semibold">{localizeUi("ui.characters.statstab.trackerCustomFields")}</h3>
+              <p className="mt-0.5 text-[0.6875rem] leading-relaxed text-[var(--muted-foreground)]">
+                {localizeUi("ui.characters.statstab.trackerCustomFieldsDescription")}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                updateExtension("trackerCustomFieldDefaults", [...trackerCustomFieldDefaults, { name: "", value: "" }])
+              }
+              className="mari-chrome-accent-surface mari-accent-animated flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-[0.6875rem] font-medium transition-colors"
+            >
+              <Plus size="0.75rem" />
+              {localizeUi("ui.characters.metadatatab.add")}
+            </button>
+          </div>
+
+          {trackerCustomFieldDefaults.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-[var(--border)] px-3 py-4 text-center text-xs text-[var(--muted-foreground)]">
+              {localizeUi("ui.characters.statstab.noTrackerCustomFields")}
             </p>
-          </div>
-          <button
-            type="button"
-            onClick={() =>
-              updateExtension("trackerCustomFieldDefaults", [...trackerCustomFieldDefaults, { name: "", value: "" }])
-            }
-            className="mari-chrome-accent-surface mari-accent-animated flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-[0.6875rem] font-medium transition-colors"
-          >
-            <Plus size="0.75rem" />
-            {localizeUi("ui.characters.metadatatab.add")}
-          </button>
-        </div>
-
-        {trackerCustomFieldDefaults.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-[var(--border)] px-3 py-4 text-center text-xs text-[var(--muted-foreground)]">
-            {localizeUi("ui.characters.statstab.noTrackerCustomFields")}
-          </p>
-        ) : (
-          <div className="space-y-2">
-            {trackerCustomFieldDefaults.map((field, index) => (
-              <div
-                key={index}
-                className="grid gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto] sm:items-center"
-              >
-                <input
-                  value={field.name}
-                  onChange={(event) => updateTrackerCustomFieldDefault(index, { name: event.target.value })}
-                  className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-xs font-medium"
-                  placeholder={localizeUi("ui.characters.statstab.trackerFieldName")}
-                  aria-label={localizeUi("ui.characters.statstab.trackerFieldName")}
-                />
-                <input
-                  value={field.value}
-                  onChange={(event) => updateTrackerCustomFieldDefault(index, { value: event.target.value })}
-                  className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-xs"
-                  placeholder={localizeUi("ui.characters.statstab.initialValue")}
-                  aria-label={localizeUi("ui.characters.statstab.initialValue")}
-                />
-                <button
-                  type="button"
-                  onClick={() =>
-                    updateExtension(
-                      "trackerCustomFieldDefaults",
-                      trackerCustomFieldDefaults.filter((_, fieldIndex) => fieldIndex !== index),
-                    )
-                  }
-                  className="rounded-lg p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--primary)]/15 hover:text-[var(--primary)]"
-                  title={localizeUi("ui.characters.statstab.removeTrackerField")}
-                  aria-label={localizeUi("ui.characters.statstab.removeTrackerField")}
+          ) : (
+            <div className="space-y-2">
+              {trackerCustomFieldDefaults.map((field, index) => (
+                <div
+                  key={index}
+                  className="grid gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto] sm:items-center"
                 >
-                  <X size="0.75rem" />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+                  <input
+                    value={field.name}
+                    onChange={(event) => updateTrackerCustomFieldDefault(index, { name: event.target.value })}
+                    className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-xs font-medium"
+                    placeholder={localizeUi("ui.characters.statstab.trackerFieldName")}
+                    aria-label={localizeUi("ui.characters.statstab.trackerFieldName")}
+                  />
+                  <input
+                    value={field.value}
+                    onChange={(event) => updateTrackerCustomFieldDefault(index, { value: event.target.value })}
+                    className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-xs"
+                    placeholder={localizeUi("ui.characters.statstab.initialValue")}
+                    aria-label={localizeUi("ui.characters.statstab.initialValue")}
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateExtension(
+                        "trackerCustomFieldDefaults",
+                        trackerCustomFieldDefaults.filter((_, fieldIndex) => fieldIndex !== index),
+                      )
+                    }
+                    className="rounded-lg p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--primary)]/15 hover:text-[var(--primary)]"
+                    title={localizeUi("ui.characters.statstab.removeTrackerField")}
+                    aria-label={localizeUi("ui.characters.statstab.removeTrackerField")}
+                  >
+                    <X size="0.75rem" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : null}
 
-      <RulesetSheetsSection
-        sheets={formData.extensions.rulesetSheets as Record<string, unknown> | undefined}
-        onChange={(sheets) => updateExtension("rulesetSheets", sheets)}
-      />
+      {showGame ? (
+        <>
+          <CharacterCombatIconSection
+            characterId={characterId}
+            name={formData.name}
+            avatarUrl={avatarUrl}
+            value={formData.extensions.combatIcon}
+            onChange={(choice) => updateExtension("combatIcon", choice ?? null)}
+          />
+
+          <RulesetSheetsSection
+            sheets={formData.extensions.rulesetSheets as Record<string, unknown> | undefined}
+            onChange={(sheets) => updateExtension("rulesetSheets", sheets)}
+          />
+        </>
+      ) : null}
     </div>
   );
 }
@@ -6805,137 +7890,25 @@ function ColorsTab({
 }) {
   const { t: localizeUi } = useUiTranslation();
   const nameColor = (formData.extensions.nameColor as string) ?? "";
-  const dialogueColor = (formData.extensions.dialogueColor as string) ?? "";
-  const boxColor = (formData.extensions.boxColor as string) ?? "";
-  const nameAliases = (formData.extensions.nameAliases as string[] | undefined) ?? [];
-  const [extracting, setExtracting] = useState(false);
-
-  const handleExtract = async () => {
-    if (!avatarUrl) return;
-    setExtracting(true);
-    try {
-      const [nc, dc, bc] = await extractColorsFromImage(avatarUrl);
-      updateExtension("nameColor", nc);
-      updateExtension("dialogueColor", dc);
-      updateExtension("boxColor", bc);
-    } catch {
-      // silently ignore — user can just pick colors manually
-    } finally {
-      setExtracting(false);
-    }
-  };
 
   return (
-    <div className="space-y-6">
-      <SectionHeader
-        title={localizeUi("ui.characters.colorstab.characterColors")}
-        subtitle={localizeUi("ui.characters.colorstab.customizeHowThisCharacterAppearsInChatsColorsAre")}
-        helpText={CHARACTER_COLORS_HELP}
-      />
-
-      {/* Extract from avatar button */}
-      <button
-        type="button"
-        disabled={!avatarUrl || extracting}
-        onClick={handleExtract}
-        className="mari-editor-action mari-editor-action--accent mari-editor-action--primary flex w-full rounded-xl px-4 py-2.5 text-xs"
-      >
-        {extracting ? <Loader2 size="0.875rem" className="animate-spin" /> : <Palette size="0.875rem" />}
-        {extracting
-          ? localizeUi("ui.characters.colorstab.extracting")
-          : avatarUrl
-            ? localizeUi("ui.characters.colorstab.extractColorsFromAvatar")
-            : localizeUi("ui.characters.colorstab.uploadAnAvatarFirst")}
-      </button>
-
-      {/* Preview card */}
-      <div className="space-y-3 overflow-hidden rounded-xl border border-[var(--border)] bg-black/30 p-4">
-        <p className="text-[0.625rem] font-medium uppercase tracking-widest text-[var(--muted-foreground)]">
-          {localizeUi("settings.notifications.customSound.actions.preview")}
-        </p>
-        <div className="flex gap-3">
-          <div className="mari-chrome-accent-tile mari-accent-animated relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-[var(--marinara-chat-chrome-button-border-active)]">
-            {avatarUrl ? (
-              <img
-                src={avatarUrl}
-                alt={localizeUi("ui.characters.colorstab.value1AvatarPreview", {
-                  value1: formData.name || localizeUi("ui.characters.cardlibrarydetailcard.character"),
-                })}
-                className="h-full w-full object-cover"
-                style={getAvatarCropStyle(normalizeAvatarCrop(formData.extensions.avatarCrop))}
-              />
-            ) : (
-              <User size="1rem" className="text-white" />
-            )}
-          </div>
-          <div className="min-w-0 flex-1 space-y-1">
-            <span
-              className="text-[0.75rem] font-bold tracking-tight"
-              style={
-                nameColor
-                  ? nameColor.includes("gradient(")
-                    ? {
-                        backgroundImage: nameColor,
-                        backgroundRepeat: "no-repeat",
-                        backgroundSize: "100% 100%",
-                        WebkitBackgroundClip: "text",
-                        WebkitTextFillColor: "transparent",
-                        backgroundClip: "text",
-                        color: "transparent",
-                        display: "inline-block",
-                      }
-                    : { color: nameColor }
-                  : { color: "rgb(192, 132, 252)" }
-              }
-            >
-              {formData.name || "Character"}
-            </span>
-            <div
-              className="rounded-2xl rounded-tl-sm px-4 py-3 text-[0.8125rem] leading-[1.8] backdrop-blur-md ring-1 ring-white/8"
-              style={boxColor ? { backgroundColor: boxColor } : { backgroundColor: "rgba(255,255,255,0.08)" }}
-            >
-              <span className="text-white/90">
-                {localizeUi("ui.characters.colorstab.theyJumpDownLandingBehindYouAndStraightenUp")}{" "}
-              </span>
-              <strong style={dialogueColor ? { color: dialogueColor } : { color: "rgb(255, 255, 255)" }}>
-                {localizeUi("ui.characters.colorstab.ldquoHelloThereRdquo")}
-              </strong>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Name Color */}
-      <ColorPicker
-        value={nameColor}
-        onChange={(v) => updateExtension("nameColor", v)}
-        gradient
-        label={localizeUi("ui.characters.colorstab.nameDisplayColor")}
-        helpText="The color (or gradient) used for the character's name in chat messages and sidebar tabs. Supports gradients!"
-      />
-
-      {/* Dialogue Color */}
-      <ColorPicker
-        value={dialogueColor}
-        onChange={(v) => updateExtension("dialogueColor", v)}
-        label={localizeUi("ui.characters.colorstab.dialogueHighlightColor")}
-        helpText={`Text inside dialogue quotation marks ("", “”, «», 「」, 『』) will be automatically colored with this, and can also be bolded from Settings. ${localizeUi("ui.characters.colorstab.notUsedInConversation")}`}
-      />
-
-      {/* Box Color */}
-      <ColorPicker
-        value={boxColor}
-        onChange={(v) => updateExtension("boxColor", v)}
-        label={localizeUi("ui.characters.colorstab.messageBoxColor")}
-        helpText={`Background color for this character's chat message bubbles. Use a semi-transparent color for best results (e.g. rgba). ${localizeUi("ui.characters.colorstab.roleplayOnly")}`}
-      />
-      {/* Name Aliases */}
-      <NameAliasesSection
-        aliases={nameAliases}
-        onChange={(next) => updateExtension("nameAliases", next)}
-        nameColor={nameColor}
-      />
-    </div>
+    <CardColors
+      variant="character"
+      header={
+        <SectionHeader
+          title={localizeUi("ui.characters.colorstab.characterColors")}
+          subtitle={localizeUi("ui.characters.colorstab.customizeHowThisCharacterAppearsInChatsColorsAre")}
+          helpText={CHARACTER_COLORS_HELP}
+        />
+      }
+      name={formData.name}
+      avatarUrl={avatarUrl}
+      avatarStyle={getAvatarCropStyle(normalizeAvatarCrop(formData.extensions.avatarCrop))}
+      nameColor={nameColor}
+      dialogueColor={(formData.extensions.dialogueColor as string) ?? ""}
+      boxColor={(formData.extensions.boxColor as string) ?? ""}
+      onColorChange={(key, value) => updateExtension(key, value)}
+    />
   );
 }
 
@@ -7006,6 +7979,7 @@ function LorebookTab({
   onUnembed?: () => void;
 }) {
   const { t: localizeUi } = useUiTranslation();
+  const localize = useLocalizedUiText();
   const book = formData.character_book;
   const entries = book?.entries ?? [];
   const qc = useQueryClient();
@@ -7026,7 +8000,7 @@ function LorebookTab({
   // another Marinara instance can carry a stale `lorebookId` in their
   // extensions, and an auto-import that errored silently can leave the
   // pointer set without a real DB row. If we trust the raw pointer the
-  // "Edit Embedded Lorebook" button opens an editor that can never resolve
+  // "Edit embedded lorebook" button opens an editor that can never resolve
   // (its loading state is `isLoading || !lorebook`, and a 404'd query
   // satisfies the second clause forever), so verify before showing it.
   const linkedLorebookQuery = useLorebook(rawLinkedLorebookId);
@@ -7034,6 +8008,13 @@ function LorebookTab({
   const linkedLorebookId =
     rawLinkedLorebookId && (linkedLorebookQuery.isLoading || linkedLorebookQuery.data) ? rawLinkedLorebookId : null;
   const hasEmbeddedLorebook = entries.length > 0 || embeddedLorebookMetadata.hasEmbeddedLorebook === true;
+  // The embedded book has its own row in the list above (linked to this character): its less common actions are in
+  // that row's ⋯ menu. Unlinked, they stay here so they can still be reached.
+  const linkedBook = linkedLorebookQuery.data as { characterIds?: string[]; characterId?: string | null } | undefined;
+  const embeddedRowShown =
+    !!linkedLorebookId &&
+    !!characterId &&
+    (linkedBook?.characterIds?.includes(characterId) === true || linkedBook?.characterId === characterId);
 
   const isRemoveBlockedByEmbedding = () => {
     if (embedding || isEmbeddingInFlight?.()) {
@@ -7059,7 +8040,7 @@ function LorebookTab({
       }>(`/characters/${characterId}/embedded-lorebook/import`);
       qc.invalidateQueries({ queryKey: lorebookKeys.all });
       if (result.lorebookId) {
-        qc.invalidateQueries({ queryKey: ["characters", "detail", characterId] });
+        qc.invalidateQueries({ queryKey: characterKeys.detail(characterId) });
       }
       toast.success(
         result.reimported
@@ -7102,7 +8083,7 @@ function LorebookTab({
       // Reconcile the editor (patches formData when dirty) then refresh caches so
       // the tab, entries list, and Embedded badge update from server state.
       onUnembed?.();
-      qc.invalidateQueries({ queryKey: ["characters", "detail", characterId] });
+      qc.invalidateQueries({ queryKey: characterKeys.detail(characterId) });
       qc.invalidateQueries({ queryKey: lorebookKeys.all });
       toast.success(localizeUi("ui.characters.lorebooktab.removedTheEmbeddedLorebookFromTheCard"));
     } catch (error) {
@@ -7119,7 +8100,13 @@ function LorebookTab({
       <SectionHeader
         title={localizeUi("ui.characters.lorebooktab.characterLorebook")}
         subtitle={localizeUi("ui.characters.lorebooktab.worldBuildingEntriesEmbeddedInThisCharacterTriggeredBy")}
-        helpText={CHARACTER_LOREBOOK_HELP}
+        // Which way each copy goes (QC panel 3, p3-15) is a one-time note: it sits in the ? tip, not under the buttons
+        // on every visit (QC panel 6, p3-12).
+        helpText={
+          embeddedRowShown
+            ? `${localize(CHARACTER_LOREBOOK_HELP)} ${localizeUi("ui.characters.lorebooktab.embeddedCopyHelp")}`
+            : CHARACTER_LOREBOOK_HELP
+        }
       />
 
       <LorebookAssignmentSection
@@ -7130,31 +8117,38 @@ function LorebookTab({
         slotOccupied={hasEmbeddedLorebook}
         onEmbedded={(result) => onEmbedded?.(result.lorebookId, result.characterBook)}
         onEmbeddingChange={onEmbeddingChange}
+        embeddedActions={
+          embeddedRowShown
+            ? {
+                onOverwriteLibrary: () => void handleImportEmbeddedLorebook(),
+                onRemoveFromCard: () => void handleRemoveFromCard(),
+                busy: !characterId || importing || removing || embedding,
+              }
+            : undefined
+        }
       />
 
       {hasEmbeddedLorebook && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2.5">
-          <button
-            type="button"
-            onClick={handleImportEmbeddedLorebook}
-            disabled={!characterId || importing || removing}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all",
-              importing || removing || !characterId
-                ? "cursor-not-allowed bg-[var(--accent)] text-[var(--muted-foreground)]"
-                : "bg-[var(--primary)]/15 text-[var(--primary)] hover:bg-[var(--primary)]/25",
-            )}
-          >
-            {importing ? <Loader2 size="0.75rem" className="animate-spin" /> : <Library size="0.75rem" />}
-            {linkedLorebookId
-              ? localizeUi("ui.characters.lorebooktab.reimportEmbeddedLorebook")
-              : localizeUi("ui.characters.lorebooktab.importEmbeddedLorebook")}
-          </button>
+          {/* A linked book's Overwrite library copy and Remove from card are in its row's ⋯ menu (panel 4 #49). */}
+          {embeddedRowShown ? null : (
+            <button
+              type="button"
+              onClick={handleImportEmbeddedLorebook}
+              disabled={!characterId || importing || removing}
+              className="mari-editor-action mari-editor-action--accent mari-row-control"
+            >
+              {importing ? <Spinner size="sm" /> : <Library size="0.75rem" />}
+              {linkedLorebookId
+                ? localizeUi("ui.characters.lorebooktab.reimportEmbeddedLorebook")
+                : localizeUi("ui.characters.lorebooktab.importEmbeddedLorebook")}
+            </button>
+          )}
           {linkedLorebookId && (
             <button
               type="button"
               onClick={() => openLorebookDetail(linkedLorebookId)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)]/15 px-3 py-1.5 text-xs font-medium text-[var(--primary)] transition-all hover:bg-[var(--primary)]/25"
+              className="mari-editor-action mari-editor-action--accent mari-row-control"
             >
               <Library size="0.75rem" />
               {localizeUi("ui.characters.lorebooktab.editEmbeddedLorebook")}
@@ -7184,56 +8178,35 @@ function LorebookTab({
               labelClassName="text-xs"
             />
           )}
-          <button
-            type="button"
-            onClick={handleRemoveFromCard}
-            disabled={!characterId || removing || importing || embedding}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--secondary)] px-3 py-1.5 text-xs font-medium text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-all hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-50"
-            title={
-              embedding
-                ? localizeUi("ui.characters.lorebooktab.waitForTheEmbeddedLorebookUpdateToFinish")
-                : localizeUi("ui.characters.lorebooktab.removeTheEmbeddedLorebookDataCharacterBookFromThe")
-            }
-          >
-            {removing || embedding ? <Loader2 size="0.75rem" className="animate-spin" /> : <Trash2 size="0.75rem" />}
-            {localizeUi("ui.characters.lorebooktab.removeFromCard")}
-          </button>
+          {embeddedRowShown ? null : (
+            <button
+              type="button"
+              onClick={handleRemoveFromCard}
+              disabled={!characterId || removing || importing || embedding}
+              className="mari-editor-action mari-row-control"
+              title={
+                embedding
+                  ? localizeUi("ui.characters.lorebooktab.waitForTheEmbeddedLorebookUpdateToFinish")
+                  : localizeUi("ui.characters.lorebooktab.removeTheEmbeddedLorebookDataCharacterBookFromThe")
+              }
+            >
+              {removing || embedding ? <Spinner size="sm" /> : <Trash2 size="0.75rem" />}
+              {localizeUi("ui.characters.lorebooktab.removeFromCard")}
+            </button>
+          )}
+          {/* Linked, how edits sync is the ? tip's note; the line keeps the entry count (QC panel 6, p3-12). */}
           <span className="text-[0.6875rem] text-[var(--muted-foreground)]">
-            {linkedLorebookId
-              ? localizeUi("ui.characters.lorebooktab.editOpensTheLorebookEditorChangesSyncBackInto")
-              : localizeUi("ui.characters.lorebooktab.importBakesThisEmbeddedLorebookIntoMarinaraAsAn")}
+            {[
+              entries.length > 0
+                ? localizeUi("chat.settings.inlineLorebook.entryCount", { count: entries.length })
+                : null,
+              linkedLorebookId
+                ? null
+                : localizeUi("ui.characters.lorebooktab.importBakesThisEmbeddedLorebookIntoMarinaraAsAn"),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </span>
-        </div>
-      )}
-
-      {entries.length > 0 && (
-        <div className="space-y-2">
-          {entries.map((entry, i) => (
-            <div key={entry.id ?? i} className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">{entry.name || `Entry #${i + 1}`}</p>
-                  <p className="mt-0.5 text-[0.625rem] text-[var(--muted-foreground)]">
-                    {localizeUi("ui.characters.lorebooktab.keys")} {entry.keys.join(", ")}{" "}
-                    {entry.secondary_keys.length > 0 && `· Secondary: ${entry.secondary_keys.join(", ")}`}
-                  </p>
-                </div>
-                <span
-                  className={cn(
-                    "shrink-0 rounded-full px-2 py-0.5 text-[0.625rem] font-medium",
-                    entry.enabled
-                      ? "bg-emerald-500/15 text-emerald-500"
-                      : "bg-[var(--muted-foreground)]/15 text-[var(--muted-foreground)]",
-                  )}
-                >
-                  {entry.enabled
-                    ? localizeUi("ui.characters.lorebooktab.active")
-                    : localizeUi("ui.characters.lorebooktab.disabled")}
-                </span>
-              </div>
-              <p className="mt-2 text-xs text-[var(--muted-foreground)] line-clamp-3">{entry.content}</p>
-            </div>
-          ))}
         </div>
       )}
     </div>

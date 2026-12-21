@@ -8,24 +8,26 @@ import {
   useState,
   type MouseEvent as ReactMouseEvent,
 } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, ChevronDown, RefreshCw, Settings2, Trash2 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { CalendarClock, ChevronDown, Clock, RefreshCw, Settings2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { toastError } from "../../lib/error-text";
 import {
   getActiveStatusOverride,
+  getConversationSentInfluences,
   type ConversationPresenceStatus,
   type ConversationStatusOverride,
   type WeekSchedule,
 } from "@marinara-engine/shared";
 import type { Message } from "@marinara-engine/shared";
-import { chatKeys, useUpdateChatMetadata } from "../../hooks/use-chats";
+import { chatKeys, useConversationStatuses, useUpdateChatMetadata } from "../../hooks/use-chats";
 import { characterKeys, useUpdateCharacter } from "../../hooks/use-characters";
-import { useGenerate } from "../../hooks/use-generate";
+import { useConversationReplyNow } from "../../hooks/use-conversation-reply-now";
 import { api } from "../../lib/api-client";
 import { cn, getAvatarCropStyle } from "../../lib/utils";
-import { useChatStore } from "../../stores/chat.store";
 import { useUIStore } from "../../stores/ui.store";
 import { isDesktopShellNavigationTarget } from "../../lib/chat-floating-ui-events";
+import { Popover } from "../ui/Popover";
 import type { CharacterMap } from "./chat-area.types";
 import {
   CHAT_TOOLBAR_IDENTITY_PILL_SIZE_CLASS,
@@ -41,20 +43,10 @@ import {
 } from "../ui/neutral-surface-styles";
 import { ConversationPresenceScheduleSection } from "./ConversationPresenceScheduleSection";
 import { formatRelativeContact } from "../../lib/relative-time";
+import { statusDotClass } from "../../lib/conversation-presence-status";
 import { useTranslation as useUiTranslation } from "react-i18next";
-
-type StatusEntry = {
-  status: ConversationPresenceStatus;
-  activity: string;
-  schedule?: WeekSchedule;
-  override?: ConversationStatusOverride;
-  lastContact?: string;
-};
-
-type StatusResponse = {
-  statuses: Record<string, StatusEntry>;
-  needsRefresh?: boolean;
-};
+import { avatarPreviewSrc } from "../../lib/avatar-preview";
+import { describeScheduleGenerationError } from "../../lib/schedule-generation-error";
 
 type OpenSettingsOptions = { initialSection?: "autonomous" | null };
 
@@ -77,16 +69,6 @@ const STATUS_OPTIONS: Array<{ status: ConversationPresenceStatus; label: string 
   { status: "dnd", label: "Busy" },
   { status: "offline", label: "Offline" },
 ];
-
-function statusDotClass(status?: string) {
-  return status === "offline"
-    ? "bg-gray-400"
-    : status === "dnd"
-      ? "bg-red-500"
-      : status === "idle"
-        ? "bg-yellow-500"
-        : "bg-green-500";
-}
 
 function statusLabel(status?: string) {
   return status === "offline" ? "Offline" : status === "dnd" ? "Busy" : status === "idle" ? "Away" : "Online";
@@ -145,18 +127,13 @@ export function ConversationPresenceCard({
   const [editingCharacterId, setEditingCharacterId] = useState<string | null>(null);
   const [statusMenuCharacterId, setStatusMenuCharacterId] = useState<string | null>(null);
   const [pendingStatuses, setPendingStatuses] = useState<Record<string, ConversationPresenceStatus>>({});
-  const [replyNowCharacterId, setReplyNowCharacterId] = useState<string | null>(null);
   const [draftActivity, setDraftActivity] = useState("");
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const statusButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const activityFieldRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
-  const statusMenuRef = useRef<HTMLDivElement | null>(null);
-  const [statusMenuPosition, setStatusMenuPosition] = useState<{ top: number; left: number; width: number }>({
-    top: 0,
-    left: 0,
-    width: 180,
-  });
+  const statusAnchorRef = useRef<HTMLButtonElement | null>(null);
+  const placedAnchorRef = useRef<{ bottom: number; left: number } | null>(null);
   const [position, setPosition] = useState<{ top: number; left: number; width: number }>({
     top: 0,
     left: 0,
@@ -166,13 +143,8 @@ export function ConversationPresenceCard({
   const qc = queryClient;
   const updateMeta = useUpdateChatMetadata();
   const updateCharacter = useUpdateCharacter();
-  const { generate } = useGenerate();
-  const activeAbortController = useChatStore((s) => s.abortControllers.get(chatId) ?? null);
-  const delayedInfo = useChatStore((s) => s.perChatDelayed.get(chatId) ?? null);
+  const { activeAbortController, delayedInfo, activeReply, replyNow } = useConversationReplyNow(chatId);
   const openCharacterDetail = useUIStore((s) => s.openCharacterDetail);
-  const setAbortController = useChatStore((s) => s.setAbortController);
-  const setDelayedCharacterInfo = useChatStore((s) => s.setDelayedCharacterInfo);
-  const setPerChatDelayed = useChatStore((s) => s.setPerChatDelayed);
   const overrides = useMemo(
     () => parseOverrides(chatMeta.conversationStatusOverrides),
     [chatMeta.conversationStatusOverrides],
@@ -181,12 +153,7 @@ export function ConversationPresenceCard({
   const schedulesEnabled =
     chatMeta.conversationSchedulesEnabled === true ||
     (chatMeta.conversationSchedulesEnabled == null && Object.keys(schedules).length > 0);
-  const statusesQuery = useQuery({
-    queryKey: ["conversation-status", chatId],
-    queryFn: async ({ signal }) => api.get<StatusResponse>(`/conversation/status/${chatId}`, { signal }),
-    enabled: !!chatId && chatCharIds.length > 0,
-    refetchInterval: () => (document.hidden ? false : 60_000),
-  });
+  const statusesQuery = useConversationStatuses(chatId, chatCharIds.length > 0);
   const statusInvalidationSignature = useMemo(() => {
     const statuses = statusesQuery.data?.statuses;
     if (!statuses) return null;
@@ -213,6 +180,7 @@ export function ConversationPresenceCard({
   useLayoutEffect(() => {
     if (!open || !buttonRef.current) return;
     const rect = buttonRef.current.getBoundingClientRect();
+    placedAnchorRef.current = { bottom: rect.bottom, left: rect.left };
     const viewportPadding = 12;
     const isMobile = window.innerWidth < 768;
     const width = isMobile ? Math.min(360, window.innerWidth - viewportPadding * 2) : 360;
@@ -224,33 +192,6 @@ export function ConversationPresenceCard({
     });
   }, [open]);
 
-  useLayoutEffect(() => {
-    if (!statusMenuCharacterId) return;
-
-    const updateMenuPosition = () => {
-      const button = statusButtonRefs.current[statusMenuCharacterId];
-      if (!button) return;
-
-      const rect = button.getBoundingClientRect();
-      const viewportPadding = 12;
-      const width = Math.min(180, window.innerWidth - viewportPadding * 2);
-      const left = Math.min(
-        Math.max(rect.left, viewportPadding),
-        Math.max(viewportPadding, window.innerWidth - width - viewportPadding),
-      );
-      const top = rect.bottom + 6;
-      setStatusMenuPosition({ top, left, width });
-    };
-
-    updateMenuPosition();
-    window.addEventListener("resize", updateMenuPosition);
-    window.addEventListener("scroll", updateMenuPosition, true);
-    return () => {
-      window.removeEventListener("resize", updateMenuPosition);
-      window.removeEventListener("scroll", updateMenuPosition, true);
-    };
-  }, [statusMenuCharacterId]);
-
   useEffect(() => {
     if (!open) return;
     const handleMouseDown = (event: MouseEvent) => {
@@ -259,8 +200,7 @@ export function ConversationPresenceCard({
       if (
         buttonRef.current?.contains(target) ||
         popoverRef.current?.contains(target) ||
-        statusMenuRef.current?.contains(target) ||
-        (target instanceof HTMLElement && target.closest('[data-component="Modal"]'))
+        (target as Element | null)?.closest?.('[data-component="Popover"], [data-component="Modal"]')
       ) {
         return;
       }
@@ -268,10 +208,6 @@ export function ConversationPresenceCard({
     };
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      if (statusMenuCharacterId) {
-        setStatusMenuCharacterId(null);
-        return;
-      }
       if (editingCharacterId) {
         setEditingCharacterId(null);
         setDraftActivity("");
@@ -281,38 +217,33 @@ export function ConversationPresenceCard({
     };
     const handleResize = () => {
       // Mobile keyboards resize/pan the viewport when the activity editor gains focus.
-      if (popoverRef.current?.contains(document.activeElement)) return;
+      if (popoverRef.current?.contains(popoverRef.current.ownerDocument.activeElement)) return;
+      // The pill is pinned in the transcript's sticky header, so a transcript scroll (a reply, a late image,
+      // the browser keeping its place after a layout shift) leaves it where it was. Close only when it moved.
+      const rect = buttonRef.current?.getBoundingClientRect();
+      const placed = placedAnchorRef.current;
+      if (rect && placed && Math.abs(rect.bottom - placed.bottom) < 1 && Math.abs(rect.left - placed.left) < 1) return;
       setOpen(false);
     };
     const handleScroll = (event: Event) => {
-      if (event.target instanceof Node && popoverRef.current?.contains(event.target)) return;
+      // No `instanceof Node`: that is the main window's class, and a node from a popped-out window fails it.
+      const target = event.target as Node | null;
+      if (target && popoverRef.current?.contains(target)) return;
       handleResize();
     };
-    document.addEventListener("mousedown", handleMouseDown);
-    document.addEventListener("keydown", handleEscape);
-    window.addEventListener("resize", handleResize);
-    window.addEventListener("scroll", handleScroll, true);
+    const doc = buttonRef.current?.ownerDocument ?? document;
+    const view = doc.defaultView ?? window;
+    doc.addEventListener("mousedown", handleMouseDown);
+    doc.addEventListener("keydown", handleEscape);
+    view.addEventListener("resize", handleResize);
+    view.addEventListener("scroll", handleScroll, true);
     return () => {
-      document.removeEventListener("mousedown", handleMouseDown);
-      document.removeEventListener("keydown", handleEscape);
-      window.removeEventListener("resize", handleResize);
-      window.removeEventListener("scroll", handleScroll, true);
+      doc.removeEventListener("mousedown", handleMouseDown);
+      doc.removeEventListener("keydown", handleEscape);
+      view.removeEventListener("resize", handleResize);
+      view.removeEventListener("scroll", handleScroll, true);
     };
-  }, [draftActivity, editingCharacterId, open, statusMenuCharacterId]);
-
-  useEffect(() => {
-    if (!statusMenuCharacterId) return;
-
-    const handlePointerDown = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (statusButtonRefs.current[statusMenuCharacterId]?.contains(target) || statusMenuRef.current?.contains(target))
-        return;
-      setStatusMenuCharacterId(null);
-    };
-
-    document.addEventListener("pointerdown", handlePointerDown);
-    return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [statusMenuCharacterId]);
+  }, [draftActivity, editingCharacterId, open]);
 
   useLayoutEffect(() => {
     for (const field of Object.values(activityFieldRefs.current)) resizeActivityField(field);
@@ -380,12 +311,13 @@ export function ConversationPresenceCard({
             { signal: controller.signal },
           );
           const failure = Object.values(result.results).find((entry) => entry.status.startsWith("error:"));
-          if (failure) toast.error(failure.status.slice("error:".length).trim());
-          await queryClient.refetchQueries({ queryKey: ["chat", chatId] });
+          if (failure) toast.error(describeScheduleGenerationError(localizeUi, failure.status));
+          await queryClient.refetchQueries({ queryKey: chatKeys.detail(chatId) });
         }
         await refetchStatuses();
       } catch (error) {
-        if (!controller.signal.aborted && error instanceof Error) toast.error(error.message);
+        if (!controller.signal.aborted && error instanceof Error)
+          toast.error(describeScheduleGenerationError(localizeUi, error.message));
       } finally {
         if (scheduleAbortRef.current === controller) {
           scheduleAbortRef.current = null;
@@ -393,8 +325,20 @@ export function ConversationPresenceCard({
         }
       }
     },
-    [chatCharIds, chatId, needsScheduleRefresh, queryClient, refetchStatuses],
+    [chatCharIds, chatId, localizeUi, needsScheduleRefresh, queryClient, refetchStatuses],
   );
+
+  // A message, another swipe or something passed on changes how long the chat stays on its Roleplay's time.
+  const lastMessage = messages?.at(-1);
+  const lastMessageKey = lastMessage
+    ? `${lastMessage.id}:${lastMessage.activeSwipeIndex}:${getConversationSentInfluences({ ...lastMessage.extra }).length}`
+    : null;
+  const readMessageKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!lastMessageKey || readMessageKeyRef.current === lastMessageKey) return;
+    readMessageKeyRef.current = lastMessageKey;
+    void refetchStatuses();
+  }, [lastMessageKey, refetchStatuses]);
 
   // Only characters explicitly opted into automatic renewal report needsRefresh.
   useEffect(() => {
@@ -417,7 +361,16 @@ export function ConversationPresenceCard({
     "relative block h-5 w-5 overflow-hidden rounded-full ring-1 ring-[var(--border)]/80 max-md:h-6 max-md:w-6";
   const avatarFallbackClass =
     "flex h-5 w-5 items-center justify-center rounded-full bg-[var(--foreground)]/10 text-[0.5rem] font-bold text-[var(--foreground)]/70 ring-1 ring-[var(--border)]/80 max-md:h-6 max-md:w-6 max-md:text-[0.5625rem]";
-  const title = characters.map((c) => `${c.name}: ${c.activity || statusLabel(c.status)}`).join(", ");
+  const storyTime = statusesQuery.data?.storyTime ?? null;
+  const storyTimeLabel = storyTime
+    ? storyTime.now
+      ? localizeUi("chat.presence.storyTime.titleWithTime", { time: storyTime.now })
+      : localizeUi("chat.presence.storyTime.title")
+    : null;
+  const title = [
+    characters.map((c) => `${c.name}: ${c.activity || statusLabel(c.status)}`).join(", "),
+    ...(storyTimeLabel ? [storyTimeLabel] : []),
+  ].join("\n");
 
   const saveOverride = async (
     characterId: string,
@@ -456,11 +409,7 @@ export function ConversationPresenceCard({
         delete next[characterId];
         return next;
       });
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : localizeUi("ui.chat.conversationpresencecard.failedToSavePresenceOverride"),
-      );
+      toastError(error, localizeUi("ui.chat.conversationpresencecard.failedToSavePresenceOverride"));
       return false;
     }
   };
@@ -480,38 +429,11 @@ export function ConversationPresenceCard({
       await qc.invalidateQueries({ queryKey: chatKeys.detail(chatId) });
       void statusesQuery.refetch();
     } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : localizeUi("ui.chat.conversationpresencecard.failedToClearPresenceOverride"),
-      );
+      toastError(error, localizeUi("ui.chat.conversationpresencecard.failedToClearPresenceOverride"));
     }
   };
 
-  const replyNow = async (characterId: string) => {
-    if (replyNowCharacterId || !delayedInfo?.characterIds?.includes(characterId)) return;
-    setReplyNowCharacterId(characterId);
-    try {
-      activeAbortController?.abort();
-      setAbortController(chatId, null);
-      setPerChatDelayed(chatId, null);
-      setDelayedCharacterInfo(null);
-      await api.post("/generate/abort", { chatId }).catch(() => undefined);
-      const produced = await generate({
-        chatId,
-        connectionId: null,
-        forCharacterId: characterId,
-        skipPresenceDelay: true,
-      });
-      if (!produced) toast.info(localizeUi("ui.chat.conversationpresencecard.noReplyWasGenerated"));
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : localizeUi("ui.chat.conversationpresencecard.failedToReplyNow"),
-      );
-    } finally {
-      setReplyNowCharacterId(null);
-    }
-  };
+  const canReplyAll = characters.length > 1 && !!activeAbortController && !!delayedInfo?.characterIds?.length;
 
   const beginEditing = (character: (typeof characters)[number]) => {
     setEditingCharacterId(character.id);
@@ -581,7 +503,7 @@ export function ConversationPresenceCard({
               {characters[0].avatarUrl ? (
                 <span className={avatarShellClass}>
                   <img
-                    src={characters[0].avatarUrl}
+                    src={avatarPreviewSrc(characters[0].avatarUrl, "row")}
                     alt={characters[0].name}
                     className="h-full w-full object-cover"
                     style={getAvatarCropStyle(characters[0].avatarCrop)}
@@ -598,7 +520,7 @@ export function ConversationPresenceCard({
               />
             </div>
             <div className="flex min-w-0 flex-1 flex-col items-start text-left leading-tight">
-              <span className="truncate text-[0.75rem] font-semibold text-[var(--foreground)]/90">
+              <span className="block w-full truncate text-[0.75rem] font-semibold text-[var(--foreground)]/90">
                 {characters[0].name}
               </span>
               <span className="block w-full truncate text-[0.5625rem] text-[var(--foreground)]/50">
@@ -617,7 +539,7 @@ export function ConversationPresenceCard({
                   {character.avatarUrl ? (
                     <span className={avatarShellClass}>
                       <img
-                        src={character.avatarUrl}
+                        src={avatarPreviewSrc(character.avatarUrl, "row")}
                         alt={character.name}
                         className="h-full w-full object-cover"
                         style={getAvatarCropStyle(character.avatarCrop)}
@@ -645,6 +567,14 @@ export function ConversationPresenceCard({
             </span>
           </>
         )}
+        {storyTimeLabel && (
+          <Clock
+            size="0.75rem"
+            role="img"
+            aria-label={storyTimeLabel}
+            className="ml-auto shrink-0 text-[var(--muted-foreground)]"
+          />
+        )}
       </button>
 
       {open &&
@@ -652,7 +582,7 @@ export function ConversationPresenceCard({
           <div
             ref={popoverRef}
             data-chat-floating-panel
-            className={cn(NEUTRAL_PANEL_SHELL, "mari-chat-style-surface fixed z-[9999] overflow-hidden")}
+            className={cn(NEUTRAL_PANEL_SHELL, "mari-chat-style-surface fixed z-(--mari-layer-popup) overflow-hidden")}
             style={{
               top: position.top,
               left: `max(calc(var(--mari-chat-ui-inset-left, 0px) + 0.75rem), min(${position.left}px, calc(100vw - var(--mari-chat-ui-inset-right, 0px) - ${position.width}px - 0.75rem)))`,
@@ -704,6 +634,34 @@ export function ConversationPresenceCard({
                 "max-h-[min(28rem,calc(100vh-12rem))] space-y-2 overflow-y-auto p-2",
               )}
             >
+              {storyTime && (
+                <div className="flex items-start gap-2 rounded-xl bg-[var(--secondary)]/70 px-3 py-2.5 ring-1 ring-[var(--border)]">
+                  <Clock size="0.8125rem" aria-hidden className="mt-0.5 shrink-0 text-[var(--muted-foreground)]" />
+                  <div className="min-w-0">
+                    <div className="break-words text-xs font-medium text-[var(--foreground)]">{storyTimeLabel}</div>
+                    <div className="mt-0.5 text-[0.6875rem] text-[var(--muted-foreground)]">
+                      {storyTime.roundsOnceHeard !== null && storyTime.roundsOnceHeard < storyTime.roundsLeft
+                        ? localizeUi("chat.presence.storyTime.roundsOrHeard", {
+                            count: storyTime.roundsLeft,
+                            heard: storyTime.roundsOnceHeard,
+                          })
+                        : localizeUi("chat.presence.storyTime.rounds", { count: storyTime.roundsLeft })}
+                    </div>
+                  </div>
+                </div>
+              )}
+              {canReplyAll && (
+                <button
+                  type="button"
+                  disabled={!!activeReply}
+                  className="inline-flex w-full items-center justify-center rounded-md bg-[var(--foreground)]/8 px-2.5 py-1.5 text-[0.6875rem] font-medium text-[var(--foreground)]/78 ring-1 ring-[var(--border)] transition-colors hover:bg-[var(--foreground)]/12 hover:text-[var(--foreground)] disabled:cursor-wait disabled:opacity-60"
+                  onClick={() => void replyNow(null)}
+                >
+                  {activeReply && activeReply.characterId === null
+                    ? localizeUi("ui.chat.conversationpresencecard.replyingNow")
+                    : localizeUi("ui.chat.conversationpresencecard.replyAll")}
+                </button>
+              )}
               {characters.map((character) => {
                 const activity = character.override?.activity ?? character.activity;
                 const isManual = !!character.override;
@@ -714,7 +672,7 @@ export function ConversationPresenceCard({
                   statusesQuery.data?.statuses[character.id]?.lastContact ?? lastContactByCharacterId[character.id];
                 const lastContactLabel = lastContact ? formatRelativeContact(lastContact) : null;
                 const canReplyNow = !!activeAbortController && !!delayedInfo?.characterIds?.includes(character.id);
-                const isReplyNowPending = replyNowCharacterId === character.id;
+                const isReplyNowPending = activeReply?.characterId === character.id;
 
                 return (
                   <div
@@ -729,7 +687,7 @@ export function ConversationPresenceCard({
                         {character.avatarUrl ? (
                           <span className="relative block h-9 w-9 shrink-0 overflow-hidden rounded-xl ring-1 ring-[var(--border)]/80">
                             <img
-                              src={character.avatarUrl}
+                              src={avatarPreviewSrc(character.avatarUrl, "row")}
                               alt={character.name}
                               className="h-full w-full object-cover"
                               style={getAvatarCropStyle(character.avatarCrop)}
@@ -764,7 +722,9 @@ export function ConversationPresenceCard({
                             <span className="text-[0.625rem] text-[var(--muted-foreground)]">
                               {isManual
                                 ? localizeUi("ui.chat.conversationpresencecard.manualOverride")
-                                : localizeUi("ui.chat.conversationpresencecard.followingSchedule")}
+                                : schedulesEnabled && character.schedule
+                                  ? localizeUi("ui.chat.conversationpresencecard.followingSchedule")
+                                  : localizeUi("ui.chat.conversationpresencecard.automaticNoSchedule")}
                             </span>
                             {lastContactLabel && (
                               <span className="text-[0.625rem] text-[var(--muted-foreground)]/90">
@@ -789,9 +749,10 @@ export function ConversationPresenceCard({
                                 "inline-flex min-h-[2rem] items-center justify-center gap-1 px-2 text-[0.6875rem] font-medium transition-colors hover:bg-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]",
                                 isStatusMenuOpen && "bg-[var(--accent)]",
                               )}
-                              onClick={() =>
-                                setStatusMenuCharacterId((current) => (current === character.id ? null : character.id))
-                              }
+                              onClick={(event) => {
+                                statusAnchorRef.current = event.currentTarget;
+                                setStatusMenuCharacterId((current) => (current === character.id ? null : character.id));
+                              }}
                             >
                               <span className={cn("h-2 w-2 rounded-full", statusDotClass(character.status))} />
                               <ChevronDown size="0.625rem" className="shrink-0 opacity-60" />
@@ -854,7 +815,7 @@ export function ConversationPresenceCard({
                       {canReplyNow && (
                         <button
                           type="button"
-                          disabled={!!replyNowCharacterId}
+                          disabled={!!activeReply}
                           className="mt-2 inline-flex w-full items-center justify-center rounded-md bg-[var(--foreground)]/8 px-2.5 py-1.5 text-[0.6875rem] font-medium text-[var(--foreground)]/78 ring-1 ring-[var(--border)] transition-colors hover:bg-[var(--foreground)]/12 hover:text-[var(--foreground)] disabled:cursor-wait disabled:opacity-60"
                           onClick={() => void replyNow(character.id)}
                         >
@@ -865,52 +826,43 @@ export function ConversationPresenceCard({
                       )}
                     </div>
 
-                    {isStatusMenuOpen &&
-                      createPortal(
-                        <div
-                          ref={statusMenuRef}
-                          role="menu"
-                          aria-label={localizeUi("ui.chat.conversationpresencecard.chooseConversationStatus")}
-                          className="fixed z-[10000] rounded-lg border border-[var(--border)] bg-[var(--popover)] p-1 text-[var(--popover-foreground)] shadow-xl ring-1 ring-[var(--border)]"
-                          style={{
-                            left: statusMenuPosition.left,
-                            top: statusMenuPosition.top,
-                            width: statusMenuPosition.width,
-                          }}
-                          onClick={(event) => event.stopPropagation()}
-                          onPointerDown={(event) => event.stopPropagation()}
-                        >
-                          {STATUS_OPTIONS.map((option) => {
-                            const selected = (pendingStatuses[character.id] ?? character.status) === option.status;
-                            return (
-                              <button
-                                key={option.status}
-                                type="button"
-                                role="menuitemradio"
-                                aria-checked={selected}
-                                disabled={updateMeta.isPending}
-                                onClick={() => void selectStatus(character, option.status)}
-                                className={cn(
-                                  "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[0.6875rem] transition-colors disabled:opacity-60",
-                                  selected
-                                    ? "bg-[var(--accent)] text-[var(--foreground)]"
-                                    : "text-[var(--popover-foreground)] hover:bg-[var(--accent)]",
-                                )}
-                              >
-                                <span className={cn("h-2 w-2 shrink-0 rounded-full", statusDotClass(option.status))} />
-                                <span>{option.label}</span>
-                              </button>
-                            );
-                          })}
-                        </div>,
-                        document.body,
-                      )}
+                    <Popover
+                      open={isStatusMenuOpen}
+                      onClose={() => setStatusMenuCharacterId(null)}
+                      anchorRef={statusAnchorRef}
+                      role="menu"
+                      aria-label={localizeUi("ui.chat.conversationpresencecard.chooseConversationStatus")}
+                      className="w-[180px] p-1"
+                    >
+                      {STATUS_OPTIONS.map((option) => {
+                        const selected = (pendingStatuses[character.id] ?? character.status) === option.status;
+                        return (
+                          <button
+                            key={option.status}
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={selected}
+                            disabled={updateMeta.isPending}
+                            onClick={() => void selectStatus(character, option.status)}
+                            className={cn(
+                              "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[0.6875rem] transition-colors disabled:opacity-60",
+                              selected
+                                ? "bg-[var(--accent)] text-[var(--foreground)]"
+                                : "text-[var(--foreground)] hover:bg-[var(--accent)]",
+                            )}
+                          >
+                            <span className={cn("h-2 w-2 shrink-0 rounded-full", statusDotClass(option.status))} />
+                            <span>{option.label}</span>
+                          </button>
+                        );
+                      })}
+                    </Popover>
                   </div>
                 );
               })}
             </div>
           </div>,
-          document.body,
+          buttonRef.current?.ownerDocument.body ?? document.body,
         )}
     </>
   );

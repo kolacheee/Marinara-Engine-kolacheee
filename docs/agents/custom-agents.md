@@ -1,22 +1,22 @@
 # Creating Custom Agents
 
-A custom agent is a helper you write yourself: your own instructions, when it runs, and what it may change. Build one when no [downloadable agent](built-in-agents.md) does what you want. If an installed agent is close, hover its card in the **Agents** panel and click **Copy agent** to get an editable copy.
+A custom agent is a helper you write yourself: your own instructions, when it runs, and what it may change. Build one when no [downloadable agent](built-in-agents.md) does what you want. If an installed agent is close, hover its card on the **Agents** page and click **Copy agent** to get an editable copy.
 
 Before you start: read [Agents: AI Helpers for Your Chats](agents-overview.md). Building an agent does not run it. You add it to a chat afterward. Custom agents work in every chat mode.
 
 ## Creating a custom agent
 
-1. Open the **Agents** panel.
-2. Click **New** (the plus icon) near the top. The full-page agent editor opens.
+1. Open **Library → Agents**.
+2. Click **New agent** at the top right. The full-page agent editor opens.
 3. Type a name in the title field, for example `Weather Reporter`.
 4. Fill in **Description** and **Author**.
 5. Choose a **Pipeline Phase** (see [Pipeline Phase](#pipeline-phase)).
 6. Turn on the powers it needs under **Custom Agent Abilities**.
 7. Pick a **Result Type** that matches what the agent produces. If you are unsure, pick **Context Injection**. It needs no ability and no strict output format.
 8. Write its instructions under **Prompt Template**.
-9. Click **Save** in the top bar. A green **Saved** badge appears.
+9. Click **Save** at the top of the editor, or press <kbd>Ctrl</kbd>+<kbd>S</kbd>.
 
-The agent now appears in the **Custom Agents** section of the **Agents** panel. To use it, open a chat, go to **Chat Settings**, turn on **Enable Agents** and add the agent from **Custom Agents**.
+The agent now appears under **Your agents** on the **Agents** page. To use it, open a chat, go to **Chat settings**, turn on **Enable agents** and add the agent from **Custom agents**.
 
 ## Pipeline Phase
 
@@ -88,26 +88,28 @@ Other types, each with its own ability:
 
 ### Controls for image agents in a chat
 
-An agent with the **Image generation** ability gets two extra controls in **Chat Settings → Agents → Custom Agents**.
+An agent with the **Image generation** ability gets two extra controls in **Chat settings → Agents → Custom agents**.
 
-- **Image model**: overrides the image connection for this agent in this chat only. Leave it on **Agent default** to keep the agent's own setting. The chat's **Image Style** also applies to custom-agent images.
+- **Image model**: overrides the image connection for this agent in this chat only. Leave it on **Agent default** to keep the agent's own setting. The chat's **Image style** also applies to custom-agent images.
 - **Camera button**: makes an image now, without waiting for activation keywords. If the agent's template declines to write a prompt, you get an error toast instead of an image.
 
 ## Activation Keywords
 
 By default an agent runs on its normal cadence (how often it runs). **Activation Keywords** skip the agent unless the scene is relevant, which saves tokens.
 
-1. In **Activation Keywords**, type one keyword or phrase per line, such as `tavern` or `secret door`.
+1. In **Activation Keywords**, type keywords or phrases separated by commas, such as `tavern, secret door`. One per line works too.
 2. Set **Scan Depth** to the number of recent messages to search. The default is 5 and the maximum is 200.
 
 The agent then runs only when a keyword appears in those messages. Leave the box empty to turn the filter off. Cadence and any activation question still apply.
+
+Downloadable agents have the same section. See [Activation Keywords and questions](built-in-agents.md#activation-keywords-and-questions).
 
 ## Attach tools
 
 An agent can call tools: functions the AI runs to fetch or change something, then reads back. This is also called function calling.
 
 1. In the agent editor, open **Tools / Function Calling** and switch on each tool you want. The list has built-in tools and your own. To build one, see [Custom Tools](../extending/custom-tools.md).
-2. In **Chat Settings**, open **Function Calling** and turn on **Enable Tool Use**. Without it, agent tools stay off.
+2. In **Chat settings**, open **Function calling** and turn on **Let the model use tools**. Without it, agent tools stay off.
 
 Imported agents never get tool access. Review an imported agent, then select its tools yourself.
 
@@ -126,8 +128,9 @@ When someone adds the agent to a chat, a **Prompt Mode** dropdown lists your opt
 ## Other settings
 
 - **Model override**: use a different model for this agent, for example a cheaper one. Leave it empty to use the chat's model. The agent sends the generation parameters saved on that connection. See [Parameters for agents](../prompts/generation-parameters.md#parameters-for-agents).
-- **Agent Budget**: **Context Size** is how many recent messages the agent reads (default 5). **Max Output Tokens** is the output room reserved (default 4096, from 128 to 32768).
+- **Agent Budget**: **Chat history** is how many recent messages the agent reads (default 5). **Max Output Tokens** is the output room reserved (default 4096, from 128 to 32768).
 - **Add as Prompt Section**: exposes the agent's latest output as a section you can place in a prompt preset.
+- **Context Sources**: what the agent reads besides its instructions. **Characters** and **Persona** each have three choices: **Off**, **Full card** or **Public summary**. **Public summary** sends only the name and the card's **Public summary** field. If that field is empty, only the name is sent. To write one, see [Card tab](../characters/creating-and-editing-characters.md#card). When several agents share one request, each source uses the widest choice among them: **Full card**, then **Public summary**, then **Off**.
 
 Macros such as `{{user}}` and `{{char}}` work in the **Prompt Template**. See [Macros](../prompts/macros.md).
 
@@ -148,7 +151,7 @@ This agent rewrites every reply into British English.
    ```
 
 5. Click **Save**.
-6. Open a Roleplay chat, turn on **Enable Agents** in **Chat Settings** and add the agent from **Custom Agents**.
+6. Open a Roleplay chat, turn on **Enable agents** in **Chat settings** and add the agent from **Custom agents**.
 
 After each reply the agent returns JSON like this:
 
@@ -160,26 +163,27 @@ Marinara swaps `editedText` into the reply. The `changes` notes show as a short 
 
 ## Import and export agents
 
-To export one agent, click **Export agent** (the upload icon) in the editor's top bar. The file holds the agent's prompt and settings, never custom-tool definitions. To export several, use **Select agents** in the **Agents** panel, pick them and export.
+To export one agent, choose **Export** in the **⋯** menu at the top of its editor, or choose **Export** in its **⋯** menu under **Your agents** on **Library → Agents**. The file holds the agent's prompt and settings, never custom-tool definitions. To export several at once, click **Select** (the check icon next to the **Agents** title), pick agents under **Your agents**, and click **Export** in the bar at the bottom. The same **⋯** menu also has **Duplicate** and **Delete**.
 
 External imports are locked by default.
 
-1. Open **Settings → Advanced → Danger Zone** and turn on **Allow custom Agent imports**. No `.env` change is needed.
-2. In the **Agents** panel, click **Import agents** and choose agent files or a folder.
+1. Open **Settings → Advanced → Security** and turn on **Allow custom Agent imports**. No `.env` change is needed.
+2. Open **Library → Agents**, click **Import agents** (the download icon next to **Starter kits**), choose **Choose Files** or **Choose folder**, and pick the agent files.
 3. Review the permission list Marinara shows. Approve only what the agent needs. Unchecked capabilities stay blocked.
 
-This lock affects only agents from files, folders or custom repositories. Agents you create and official agents from **Agent Organizer** work normally. Each imported file gets a new custom identity, so it cannot replace an official agent.
+This lock affects only agents from files, folders or custom repositories. Agents you create and official agents from **Library → Agents** work normally. Each imported file gets a new custom identity, so it cannot replace an official agent.
 
-For safety, Marinara ignores bundled functions, clears tool selections, cleans temporary CSS and checks approved capabilities before an imported agent can change messages, trackers, lorebooks, backgrounds, sprites, media, haptics, About Me data, prompts or images. Import trusted functions separately, review them, and attach them to the agent yourself. Turning the **Danger Zone** toggle off stops imported agents from running.
+For safety, Marinara ignores bundled functions, clears tool selections, cleans temporary CSS and checks approved capabilities before an imported agent can change messages, trackers, lorebooks, backgrounds, sprites, media, haptics, About Me data, prompts or images. Import trusted functions separately, review them, and attach them to the agent yourself. Turning **Allow custom Agent imports** off stops imported agents from running.
 
 ## Activation questions
 
-An activation question asks whether the recent scene needs your agent. It catches paraphrases that keywords miss. It needs a **Decision model**, a small model that answers yes-or-no questions. Pick one in the Connections panel. See [Decision Models](../connections/decision-models.md). With **Decision model** set to **None**, the default, the question fields stay disabled, and an agent with a question runs as if it had none.
+An activation question asks whether the recent scene needs your agent. It catches paraphrases that keywords miss. It needs a **Decision model**, a small model that answers yes-or-no questions. Pick one for the **Decision** job on the **Jobs** page (**Jobs ›** on the Connections page). See [Decision Models](../connections/decision-models.md). With **Decision model** set to **None**, the default, the question fields stay disabled, and an agent with a question runs as if it had none.
 
 1. Open the custom agent.
 2. Type a **Question** of up to 500 characters. The macros `{{user}}` and `{{char}}` work in it.
-3. Set **Run when probability is at least** to the threshold for this agent. The agent runs when the chance of "yes" meets it, so higher values skip more runs. The editor shows a recommended value for your model: 0.5 for local chat models and Decision accounts, or 0.1 for the built-in Open-Jev models. Check it against your own chats after you switch models. See [Thresholds](../connections/decision-models.md#thresholds).
-4. Optional: set **Bypass the question after this many messages without a successful run**. After that many messages, the question is skipped, so a model that keeps answering "no" cannot silence the agent for good. Keywords and cadence still apply.
+3. Set **Run when probability is at least** to the threshold for this agent. The agent runs when the chance of "yes" meets it, so higher values skip more runs. The editor shows a recommended value for your model: 0.5 for local chat models and Decision connections, 0.3 or 0.5 for most built-in decision models, or 0.1 for the built-in Open-Jev models. Check it against your own chats after you switch models. See [Thresholds](../connections/decision-models.md#thresholds).
+4. Optional: under **Show the decision model**, pick **Pictures** (the newest 1 to 3) or **Clips** for the question to look at, and **Ask only when a picture or clip is in** the newest few messages. This needs a built-in decision model that reads them (Liquid d1, Valen or Winnow, and Valen's full release for clips); otherwise it is greyed out. With a window set, the agent is skipped on turns without a picture or clip there. Each picture or clip makes the question slower. See [Pictures and clips](../connections/decision-models.md#pictures-and-clips).
+5. Optional: set **Bypass the question after this many messages without a successful run**. After that many messages, the question is skipped, so a model that keeps answering "no" cannot silence the agent for good. Keywords and cadence still apply.
 
 Write the question as a statement about the latest message, such as `The latest message moves the scene to a new place.` A small model answered this more reliably than `Did the scene change?` See [Writing statements](../prompts/conditional-prompts.md#writing-statements).
 
@@ -191,7 +195,7 @@ How it runs:
 - A timeout, an unavailable model or an invalid answer lets the agent run normally. The time limit depends on the model type and on whether the model has to think first. See [Time limits](../connections/decision-models.md#time-limits).
 - Imported agents with an activation question or decision statements show a notice linking to the Decision Models guide. Without a Decision model, the agent runs whenever keywords and **Trigger Cadence** allow, and prompt statements read as no.
 
-Activation questions apply to custom agents only.
+Activation questions work the same way for downloadable agents, except the ones listed in [Activation Keywords and questions](built-in-agents.md#activation-keywords-and-questions). The built-in Illustrator also has its own fixed checks for new places and weather, see [Decision model checks](../media/scene-backgrounds.md#check-every-reply-with-a-decision-model).
 
 ## Decision statements in the agent's prompt
 

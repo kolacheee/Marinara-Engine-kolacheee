@@ -65,7 +65,7 @@ for (const surface of ["library", "chat settings"] as const) {
             useUIStore.getState().openLorebookDetail(id);
           }, book.id);
         } else {
-          await page.getByRole("button", { name: "Chat Settings", exact: true }).filter({ visible: true }).click();
+          await page.getByRole("button", { name: "Chat settings", exact: true }).filter({ visible: true }).click();
           const drawer = page.locator(".mari-chat-settings-drawer");
           await drawer.getByText("Lorebooks", { exact: true }).first().click();
           await drawer.getByRole("button", { name: "Edit lorebook entries", exact: true }).click();
@@ -141,6 +141,7 @@ for (const surface of ["library", "chat settings"] as const) {
       await expect(input).toBeFocused();
       await expect(input).toHaveValue("new-primary");
       await expect(primary.locator(".mari-editor-chip")).toHaveCount(10);
+      // A fixed wait: no save may go out in this time.
       await page.waitForTimeout(1200);
       expect(patches).toBe(0);
       expect((await readEntry()).keys).toEqual(keywords("primary", 11));

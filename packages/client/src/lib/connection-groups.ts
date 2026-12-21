@@ -1,8 +1,12 @@
-// ──────────────────────────────────────────────
 // Connection groups: pure helpers that arrange saved Models (api_connections rows)
 // under their Connection (account) for the switcher, the panel and ConnectionSelect.
-// ──────────────────────────────────────────────
-import { PROVIDERS, isChatProvider, type APIProvider, type ConnectionAccountListItem } from "@marinara-engine/shared";
+import {
+  PROVIDERS,
+  connectionAccountFolder,
+  isAccountCatalogAnchor,
+  type APIProvider,
+  type ConnectionAccountListItem,
+} from "@marinara-engine/shared";
 import { isConnectionFlagTrue } from "./connection-filters";
 import { sortBasicPanelItems, type BasicPanelSort } from "./panel-sort";
 
@@ -31,15 +35,9 @@ export type ConnectionGroup<R extends ConnectionModelRow = ConnectionModelRow> =
   rows: R[];
 };
 
-/** The first saved Model places the whole account card; old split folders stay intact until a card moves. */
+/** The account's own folder places the whole card (#10799); a card from before that follows its first saved Model. */
 export function connectionGroupFolder(group: ConnectionGroup): string | null {
-  return (
-    [...group.rows].sort(
-      (a, b) =>
-        (Number.isFinite(a.sortOrder) ? a.sortOrder! : Number.MAX_SAFE_INTEGER) -
-          (Number.isFinite(b.sortOrder) ? b.sortOrder! : Number.MAX_SAFE_INTEGER) || a.id.localeCompare(b.id),
-    )[0]?.folderId ?? null
-  );
+  return connectionAccountFolder(group.account, group.rows);
 }
 
 /** Existing Model sortOrder also orders account cards. Empty accounts use the saved library order. */
@@ -108,13 +106,22 @@ export function groupModelsByAccount<R extends ConnectionModelRow>(
   for (const row of rows) {
     const lender = row.credentialsFromConnectionId ? byId.get(row.credentialsFromConnectionId) : undefined;
     const group = groups.get((lender ? lender.accountId : row.accountId) ?? "");
-    // A chat row with no model is the account's catalog anchor, not a model of its own.
-    const anchor = isChatProvider(row.provider ?? "") && !row.model?.trim();
     if (group) {
-      if (!anchor) group.rows.push(row);
+      if (!isAccountCatalogAnchor(row, group.account.loadedModel)) group.rows.push(row);
     } else standalone.push(row);
   }
   return { groups: [...groups.values()], standalone };
+}
+
+/**
+ * The Library's Connections count: its accounts, plus models with no account. Saved rows also hold each account's
+ * hidden catalog row, so counting rows read "Connections 4" beside "3 accounts · 3 models" (QC panel 6 p4-09).
+ */
+export function countConnections<R extends ConnectionModelRow>(
+  rows: readonly R[],
+  accounts: readonly ConnectionAccountListItem[],
+): number {
+  return accounts.length + groupModelsByAccount(rows, accounts).standalone.length;
 }
 
 /** By model id: lists keep their places when a star or an edit touches a Model. */
@@ -200,6 +207,18 @@ export function recentModels<R extends ConnectionModelRow>(
   return result;
 }
 
+/**
+ * Whether a pick in the model switcher leaves the host as it is: `runsNow` says the picked model is what the host
+ * runs, by its own choice or by following its default. A host whose default `pins` (Chat Settings) takes a pick of
+ * the Model it follows as its own choice, so a chat keeps the Model it was shown even when Main can't answer (#10933).
+ */
+export function pickKeepsHost(
+  runsNow: boolean,
+  host: { current: unknown; followDefault?: { active: boolean; pins?: boolean } },
+): boolean {
+  return runsNow && !(!host.current && host.followDefault?.active && host.followDefault.pins);
+}
+
 export type RoleBadge = "main" | "agents" | "fallback" | "random";
 
 /** The roles a Model holds, as plain keys; the row badges take their names from the job table (`modelRoleLabels`). */
@@ -222,4 +241,14 @@ export function viaName(provider: string | null | undefined, modelId: string | n
   if (provider !== "custom") return null;
   const prefix = upstreamOf(modelId);
   return (prefix && knownPrefixName(prefix)) || null;
+}
+
+/** A card's heading: its name, and its address beside it when the name does not already end with it. */
+export function splitNameHost(name: string, host: string): { name: string; host: string | null } {
+  if (!host) return { name, host: null };
+  for (const separator of [" · ", " - ", " "]) {
+    const suffix = `${separator}${host}`;
+    if (name.endsWith(suffix) && name.length > suffix.length) return { name: name.slice(0, -suffix.length), host };
+  }
+  return name.includes(host) ? { name, host: null } : { name, host };
 }

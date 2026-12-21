@@ -1,17 +1,15 @@
-// ──────────────────────────────────────────────
-// Inside a building (worldgen W13): the rooms behind a town building's door, furnished for what the
+// Inside a building: the rooms behind a town building's door, furnished for what the
 // building is: a home sleeps the people who live there, a workplace seats the people who work there,
 // a temple has its altar and benches, a tavern its counter and tables. Its size follows what it holds,
 // never a fixed table; its variations (which side the second room is on, where the hearth stands) come
 // from a stream of its own, so nothing else in the world moves. Pure: the same building gives the same
 // rooms. A quarter, a district or a neighbourhood is a part of town, not a building: it has none.
 //
-// Rooms are laid out when asked for, never kept in a world's snapshot (W11): a world holds a thousand or
+// Rooms are laid out when asked for, never kept in a world's snapshot: a world holds a thousand or
 // more buildings, most of them homes nobody named, and the rooms are what the party sees and what the
 // Game Master is told in words, not world state. `WORLD_INTERIOR_VERSION` and the world-interiors lane's
 // pinned rooms keep them from changing under a world unnoticed: a change to the layout bumps the
-// version on purpose. Rooms laid out by hand (W13b) are kept in the world's hand edits.
-// ──────────────────────────────────────────────
+// version on purpose. Rooms laid out by hand are kept in the world's hand edits.
 import { worldStream } from "./compile.js";
 import {
   WORLD_BED_FURNITURE,
@@ -187,7 +185,7 @@ export function worldInterior(game: GameWorld, town: WorldTown, buildingId: stri
     (each) => each.settlement === town.settlementId && each.building === buildingId,
   );
   if (!edit) return laidOut;
-  // Rooms drawn by hand (W13c): in place of the laid-out rooms while the building is still what they were
+  // Rooms drawn by hand: in place of the laid-out rooms while the building is still what they were
   // drawn for; one that no longer passes its checks falls back to the laid-out rooms.
   if (edit.ground !== undefined) {
     if (edit.use && edit.use !== laidOut.use) return laidOut;
@@ -198,7 +196,7 @@ export function worldInterior(game: GameWorld, town: WorldTown, buildingId: stri
       decor: wallDecor(game, town, building, drawn.width, drawn.height, drawn.ground, drawn.furniture),
     };
   }
-  // Furnished by hand (W13b) when the rooms are still the size they were furnished at; a hand layout
+  // Furnished by hand when the rooms are still the size they were furnished at; a hand layout
   // that no longer fits is not applied (the editor says why).
   if (!worldInteriorEditFits(laidOut, edit) || interiorEditIssues(laidOut, edit).length) return laidOut;
   const furnished = furnishByHand(town, building, laidOut, edit);
@@ -208,7 +206,7 @@ export function worldInterior(game: GameWorld, town: WorldTown, buildingId: stri
   };
 }
 
-/** A building's furniture as laid out by hand (worldgen W13b). */
+/** A building's furniture as laid out by hand. */
 export type WorldInteriorEdit = NonNullable<GameWorld["edits"]>["interiors"] extends Array<infer T> | undefined
   ? T
   : never;
@@ -576,7 +574,7 @@ function handRoomIssues(edit: WorldInteriorEdit): string[] {
   return issues;
 }
 
-/** Rooms drawn by hand (W13c) as Game Mode uses them: their rooms (split at doorways; the one with the way
+/** Rooms drawn by hand as Game Mode uses them: their rooms (split at doorways; the one with the way
  *  in is the front room, one with a bed a room to sleep in, the rest back rooms), and where everyone who
  *  belongs there is: each who lives there in a bed in turn; each who works there beside the next work
  *  piece (by WORK_PIECES); anyone left on the open floor nearest the way in. */
@@ -804,7 +802,7 @@ export function layOutInterior(game: GameWorld, town: WorldTown, building: World
     .filter((id) => workOf(id) || (!homeOf(id) && building.kind !== "home"))
     .slice(0, MOST_PEOPLE);
 
-  // ── What it holds, in the order it is placed: the main room's, then the second room's ──
+  // What it holds, in the order it is placed: the main room's, then the second room's
   const main: Item[] = [];
   const second: Item[] = [];
   let secondUse: WorldInteriorRoom | null = null;
@@ -937,7 +935,7 @@ export function layOutInterior(game: GameWorld, town: WorldTown, building: World
     if (plant) main.push({ kind: "plant", where });
   }
 
-  // ── How big: as wide as its wall and floor things need, as deep as its floor things ──
+  // How big: as wide as its wall and floor things need, as deep as its floor things
   const count = (items: Item[], where: Item["where"]) => items.filter((item) => item.where === where).length;
   // Floor things stand two apart (a chair or a seat between), in rows two apart; a table, a bench and the
   // like two cells across, a long table three, a double bed two.
@@ -960,7 +958,7 @@ export function layOutInterior(game: GameWorld, town: WorldTown, building: World
   const height = mainH + 1 + WORLD_INTERIOR_BACK_WALL;
   const width = mainW + 2 + (secondUse ? secondW + 1 : 0);
 
-  // ── The walls, the rooms, the way out ──
+  // The walls, the rooms, the way out
   const cells = Array.from({ length: width * height }, () => "#");
   const secondLeft = secondUse ? random() < 0.5 : false;
   const mainX = secondLeft ? secondW + 2 : 1;
@@ -979,7 +977,6 @@ export function layOutInterior(game: GameWorld, town: WorldTown, building: World
     : null;
   if (between) cells[between.y * width + between.x] = "d";
 
-  // ── The furniture ──
   const furniture: WorldInterior["furniture"] = [];
   const seats: WorldInterior["seats"] = {};
   const taken = new Set<number>();

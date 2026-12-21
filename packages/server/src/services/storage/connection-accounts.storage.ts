@@ -1,10 +1,8 @@
-// ──────────────────────────────────────────────
 // Storage: Connection accounts (shared credentials for several Models)
-// ──────────────────────────────────────────────
 //
 // An account holds the credential identity (vendor, endpoint origin, key) that several `api_connections`
-// rows (Models) share. One account may hold chat AND image/video/audio Models that use the same key
-// (concept decision 20), so grouping keys on the credential identity, never on the row type.
+// rows (Models) share. One account may hold chat AND image/video/audio Models that use the same key,
+// so grouping keys on the credential identity, never on the row type.
 //
 // Write-through. An account edit is copied onto its linked rows in one transaction, so every row stays a
 // complete, self-sufficient row (key resolution and a downgraded build need no account lookup). Only fields
@@ -12,12 +10,13 @@
 // the usage flags, the local-endpoint flag and the review flag. `baseUrl` is mirrored ONLY to rows whose
 // `provider` equals the account's `provider`: an image/video/audio row keeps its own endpoint, because its
 // path and meaning differ from the chat endpoint (e.g. NanoGPT chat `/api/v1` vs video `/api`).
-import { createHash } from "crypto";
+import { createHash } from "node:crypto";
 import { eq, and, ne } from "../../db/file-query.js";
 import type { DB } from "../../db/connection.js";
 import { apiConnections, connectionAccounts } from "../../db/schema/index.js";
 import { newId, now } from "../../utils/id-generator.js";
 import { encryptApiKey, decryptApiKey } from "../../utils/crypto.js";
+import { allowsDefaultChatModel, isOllamaAddress } from "../llm/local-context-limit.js";
 import {
   DECISION_SOURCE_BASE_URLS,
   IMAGE_GENERATION_SOURCES,
@@ -30,6 +29,8 @@ import {
   inferVideoSource,
   isChatProvider,
   isLocalAuthProvider,
+  isLocalServerAddress,
+  LOCAL_SERVER_DEFAULT_PARALLEL,
   localAuthProviderBaseUrl,
   supportsSubscriptionUsageWidget,
   takesBalanceToken,
@@ -37,6 +38,9 @@ import {
   type ConnectionAccountListItem,
   type CreateConnectionAccountInput,
   type UpdateConnectionAccountInput,
+  isModelAddressPath,
+  modelAddressPathOf,
+  resolveModelAddress,
 } from "@marinara-engine/shared";
 import { setConnectionBudgetScope, setAccountRateLimit } from "../llm/connection-rate-limit-registry.js";
 import { setAccountParallelLimit } from "../llm/account-budget.js";
@@ -77,7 +81,7 @@ export const ACCOUNT_MIRRORED_INPUT_KEYS = [
 const takesManagementToken = (row: { provider: string; baseUrl?: string | null }) =>
   row.provider === "nanogpt" || takesBalanceToken(row);
 
-// ── Credential identity ─────────────────────────
+// Credential identity
 
 const VIDEO_SOURCE_VENDOR: Record<string, string> = {
   openrouter: "openrouter",
@@ -245,7 +249,7 @@ export function isForeignEmbeddingUrl(embeddingBaseUrl: string | null | undefine
   }
 }
 
-// ── Gate ────────────────────────────────────────
+// Gate
 
 type GateAccount = Pick<
   ConnectionAccountRow,
@@ -297,6 +301,21 @@ export async function withoutBlockedRows<T extends { accountId?: string | null }
   return rows.filter((row) => !row.accountId || !blocked.has(row.accountId));
 }
 
+/**
+ * How many requests an account takes at once (null = no limit). A Custom account on this computer
+ * or the home network (Ollama, LM Studio...), or one marked self-hosted, takes two at a time unless
+ * it says otherwise, so its requests go in task order (account-budget.ts). A named service on a local
+ * address is a proxy to that service, which takes many requests at once.
+ */
+export function accountParallelLimit(
+  account: Pick<ConnectionAccountRow, "provider" | "baseUrl" | "treatAsLocalEndpoint" | "maxParallelJobs">,
+): number | null {
+  if (account.maxParallelJobs) return account.maxParallelJobs;
+  const selfHosted =
+    account.treatAsLocalEndpoint === "true" || (account.provider === "custom" && isLocalServerAddress(account.baseUrl));
+  return selfHosted ? LOCAL_SERVER_DEFAULT_PARALLEL : null;
+}
+
 /** Keep the outbound budget registry in sync with the row's account, right before the row is used. */
 export async function syncAccountBudget(db: DB, row: { id: string; accountId?: string | null }): Promise<void> {
   const account = row.accountId ? await getConnectionAccount(db, row.accountId) : null;
@@ -304,9 +323,10 @@ export async function syncAccountBudget(db: DB, row: { id: string; accountId?: s
     setConnectionBudgetScope(row.id, null);
     return;
   }
+  const parallel = accountParallelLimit(account);
   setAccountRateLimit(account.id, account.maxRequestsPerMinute);
-  setAccountParallelLimit(account.id, account.maxParallelJobs);
-  setConnectionBudgetScope(row.id, account.maxRequestsPerMinute || account.maxParallelJobs ? account.id : null);
+  setAccountParallelLimit(account.id, parallel);
+  setConnectionBudgetScope(row.id, account.maxRequestsPerMinute || parallel ? account.id : null);
 }
 
 /** Copy a value onto the other rows of the same account and provider (pins, saved model list). */
@@ -328,7 +348,7 @@ export async function mirrorToAccountPeers(
     );
 }
 
-// ── Usage keys ("via X" upstreams) ──────────────
+// Usage keys ("via X" upstreams)
 
 export type UsageKeyEntry = { accountId?: string; tokenEncrypted?: string };
 
@@ -357,7 +377,25 @@ export function withoutUsageKeyTokens(value: unknown): string | null {
   return links.length ? JSON.stringify(Object.fromEntries(links)) : null;
 }
 
-// ── Listing ─────────────────────────────────────
+// Listing
+
+export { isOllamaAddress };
+
+/** Whether this Connection's chat Models may leave the model empty, so the server answers with its loaded model. */
+export function accountAllowsLoadedModel(
+  account: Pick<ConnectionAccountRow, "provider" | "baseUrl" | "treatAsLocalEndpoint">,
+): boolean {
+  return (
+    isChatProvider(account.provider) &&
+    // Ollama's OpenAI endpoint needs a model name, so "Default" (send none) is never offered for it (QC panel 4 #30).
+    !isOllamaAddress(account.baseUrl) &&
+    allowsDefaultChatModel({
+      provider: account.provider,
+      baseUrl: account.baseUrl,
+      treatAsLocalEndpoint: account.treatAsLocalEndpoint,
+    })
+  );
+}
 
 export function toAccountListItem(account: ConnectionAccountRow, modelCount: number): ConnectionAccountListItem {
   const key = decryptApiKey(account.apiKeyEncrypted);
@@ -377,11 +415,14 @@ export function toAccountListItem(account: ConnectionAccountRow, modelCount: num
     showUsageFiveHour: account.showUsageFiveHour !== "false",
     showUsageWeekly: account.showUsageWeekly !== "false",
     treatAsLocalEndpoint: account.treatAsLocalEndpoint === "true",
+    loadedModel: accountAllowsLoadedModel(account),
     enabled,
     maxRequestsPerMinute: account.maxRequestsPerMinute ?? null,
     maxParallelJobs: account.maxParallelJobs ?? null,
     icon: account.icon ?? null,
     imagePath: account.imagePath ?? null,
+    folderId: account.folderId ?? null,
+    folderSetAt: account.folderSetAt ?? null,
     billing: connectionBilling(account),
     balanceSource: connectionBalanceSource({ ...account, apiKey: key }),
     usageKeys: Object.fromEntries(
@@ -398,13 +439,16 @@ export function toAccountListItem(account: ConnectionAccountRow, modelCount: num
   };
 }
 
-// ── Migration and linking ───────────────────────
+// Migration and linking
 
-/** The automatic name of a Connection: the service, with the host for a custom or keyless remote endpoint. */
+/**
+ * The automatic name of a Connection: the service, with the host for a keyless remote endpoint. An OpenAI-compatible
+ * address is named after its host alone ("127.0.0.1:7950"), not "Custom" (owner's call on the QC panel 7 board).
+ */
 export function accountLabel(anchor: IdentityRow, keyless: boolean): string {
   const endpoint = credentialEndpoint(anchor);
   const host = hostOf(endpoint);
-  if (anchor.provider === "custom") return host ? `Custom · ${host}` : "Custom";
+  if (anchor.provider === "custom") return host || PROVIDERS.custom.name;
   let label = PROVIDERS[anchor.provider as keyof typeof PROVIDERS]?.name ?? anchor.provider;
   if (anchor.provider === "image_generation") {
     label = IMAGE_GENERATION_SOURCES.find((source) => source.id === imageSourceOf(anchor))?.name ?? label;
@@ -415,8 +459,8 @@ export function accountLabel(anchor: IdentityRow, keyless: boolean): string {
 }
 
 /**
- * Connections with the same key here get the same automatic name, so a new one adds its key's end (decision 28):
- * the service, and for a custom endpoint its address too ("Custom · host" already tells two hosts apart).
+ * Connections with the same key here get the same automatic name, so a new one adds its key's end:
+ * the service, and for a custom endpoint its address too (the host already tells two hosts apart).
  */
 export function accountSiblingKey(row: IdentityRow, keyless: boolean): string {
   return row.provider === "custom" ? accountLabel(row, keyless) : credentialVendor(row);
@@ -441,7 +485,7 @@ function accountFromGroup(rows: ConnectionRow[], plainKey: string, hasSibling = 
   const label = accountLabel(anchor, !plainKey);
   return {
     id: newId(),
-    // Several keys of one provider get distinct names (decision 28); a Connection the user named stays as it is.
+    // Several keys of one provider get distinct names; a Connection the user named stays as it is.
     name: hasSibling ? withKeyTail(label, plainKey) : label,
     provider: anchor.provider,
     // Stored explicitly (default endpoint included) so the account's origin is known without its rows.
@@ -458,6 +502,8 @@ function accountFromGroup(rows: ConnectionRow[], plainKey: string, hasSibling = 
     maxParallelJobs: null,
     icon: null,
     imagePath: null,
+    folderId: null,
+    folderSetAt: null,
     modelCatalogs: null,
     usageKeys: null,
     profileImportReviewRequired: rows.some((row) => row.profileImportReviewRequired === "true") ? "true" : "false",
@@ -598,7 +644,7 @@ export async function moveCatalogsToAccounts(tx: DB): Promise<number> {
   return moved;
 }
 
-// ── Account storage ─────────────────────────────
+// Account storage
 
 export function createConnectionAccountsStorage(db: DB) {
   return {
@@ -634,6 +680,8 @@ export function createConnectionAccountsStorage(db: DB) {
         maxParallelJobs: input.maxParallelJobs ?? null,
         icon: input.icon ?? null,
         imagePath: null as string | null,
+        folderId: null as string | null,
+        folderSetAt: null as string | null,
         modelCatalogs: null as string | null,
         usageKeys: null as string | null,
         profileImportReviewRequired: "false",
@@ -752,6 +800,13 @@ export function createConnectionAccountsStorage(db: DB) {
             if (input.showUsageWeekly !== undefined) rowSet.showUsageWeekly = updated.showUsageWeekly;
             if (input.treatAsLocalEndpoint !== undefined) rowSet.treatAsLocalEndpoint = updated.treatAsLocalEndpoint;
             if (takesBaseUrl) rowSet.baseUrl = updated.baseUrl;
+            // A Model's own address only counts on its Connection's server. A path ("/proxy/zai") moves with it;
+            // a full address the move left behind keeps its path on the new server (a tunnel's new name), or is
+            // dropped when it has none.
+            const ownAddress = row.modelBaseUrl?.trim();
+            if (takesBaseUrl && ownAddress && !resolveModelAddress(ownAddress, updated.baseUrl)) {
+              rowSet.modelBaseUrl = isModelAddressPath(ownAddress) ? "" : (modelAddressPathOf(ownAddress) ?? "");
+            }
             // A different key or address can serve a different model list.
             if (keyChanged || (takesBaseUrl && baseUrlChanged)) rowSet.savedModels = null;
             // A row with a second endpoint on another origin stays under review.

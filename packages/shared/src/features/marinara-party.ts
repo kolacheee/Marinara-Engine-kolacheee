@@ -1,15 +1,17 @@
-// ──────────────────────────────────────────────
 // Game: a party on Classic Marinara (Marinara's own classes)
 //
 // What a game keeps of each party member: their progression, on the game's own card (never the
 // library card), the primary tree read from the card, and the fighter a fight builds from both.
 // Foes are read from what the fight's setup wrote of them: a tier and an archetype where it gave
 // them, else read off what it said (a boss, a named leader, a mage).
-// ──────────────────────────────────────────────
 
 import {
   MARINARA_ARCHETYPES,
+  MARINARA_LEVEL_CAP,
+  MARINARA_PROMOTION_LEVEL,
   MARINARA_STATS,
+  MARINARA_XP_PER_LEVEL,
+  awardMarinaraXp,
   createMarinaraProgression,
   isMarinaraPartyTemperament,
   marinaraClass,
@@ -60,7 +62,7 @@ export interface MarinaraCardProgression extends MarinaraProgression {
   row?: "front" | "back";
   /** Fell for good in a game with permadeath on. */
   fallen?: boolean;
-  /** The beasts they tamed (Tracker, Alyssa 2026-11-01 23:31): a stable of up to
+  /** The beasts they tamed (Tracker): a stable of up to
    *  MARINARA_COMPANION_STABLE, kept between fights. */
   companions?: MarinaraCompanion[];
   /** The one active companion's id: only it gives its bonus and answers Sic. Switched outside fights. */
@@ -219,17 +221,24 @@ export function guessMarinaraArchetype(card: {
 }): MarinaraArchetype {
   const sources = [card.class ?? "", (card.abilities ?? []).join(" "), card.shortDescription ?? ""];
   for (const source of sources) {
-    const text = ` ${source.toLowerCase()} `;
-    let best: { archetype: MarinaraArchetype; at: number } | null = null;
-    for (const archetype of MARINARA_ARCHETYPES) {
-      for (const word of ARCHETYPE_WORDS[archetype]) {
-        const at = text.search(new RegExp(`[^a-z]${word}`));
-        if (at >= 0 && (!best || at < best.at)) best = { archetype, at };
-      }
-    }
-    if (best) return best.archetype;
+    const found = marinaraArchetypeInText(source);
+    if (found) return found;
   }
   return "blade";
+}
+
+/** The archetype the earliest tree word in a text points at, or null when it names none (the library
+ *  card's Game Mode section shows what an Auto starting tree would read). */
+export function marinaraArchetypeInText(source: string): MarinaraArchetype | null {
+  const text = ` ${source.toLowerCase()} `;
+  let best: { archetype: MarinaraArchetype; at: number } | null = null;
+  for (const archetype of MARINARA_ARCHETYPES) {
+    for (const word of ARCHETYPE_WORDS[archetype]) {
+      const at = text.search(new RegExp(`[^a-z]${word}`));
+      if (at >= 0 && (!best || at < best.at)) best = { archetype, at };
+    }
+  }
+  return best?.archetype ?? null;
 }
 
 /** How a card's RPG attributes lean each stat (−1 to 1), for the hidden aptitudes. */
@@ -278,7 +287,56 @@ export function marinaraLeanFromCard(card: {
   return lean;
 }
 
-/** A new party member's progression for this game, from their card and the temperament kept on it. */
+/**
+ * What the author set for Classic games on the library card (Game Mode section):
+ * the starting tree, unset for the guess from the game card, and up to two stats the character is
+ * strong in and one they are weak in. These lean the hidden aptitudes; the numbers stay the Engine's.
+ */
+export interface MarinaraCardClassic {
+  tree?: MarinaraArchetype;
+  strong?: MarinaraStat[];
+  weak?: MarinaraStat;
+  /** Set once the card's guided MRPG builder was finished, so the card shows its picks and not the
+   *  builder, even when every pick was left on Auto. */
+  built?: true;
+}
+
+export const MARINARA_CLASSIC_STRONG_PICKS = 2;
+
+/** The card's Classic picks, cleaned: unknown trees and stats dropped, a weak stat never also strong. */
+export function readMarinaraCardClassic(value: unknown): MarinaraCardClassic | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const raw = value as { tree?: unknown; strong?: unknown; weak?: unknown; built?: unknown };
+  const isStat = (one: unknown): one is MarinaraStat =>
+    typeof one === "string" && (MARINARA_STATS as readonly string[]).includes(one);
+  const tree =
+    typeof raw.tree === "string" && (MARINARA_ARCHETYPES as readonly string[]).includes(raw.tree)
+      ? (raw.tree as MarinaraArchetype)
+      : undefined;
+  const weak = isStat(raw.weak) ? raw.weak : undefined;
+  const strong = Array.isArray(raw.strong)
+    ? [...new Set(raw.strong.filter(isStat))].filter((stat) => stat !== weak).slice(0, MARINARA_CLASSIC_STRONG_PICKS)
+    : [];
+  const built = raw.built === true;
+  if (!tree && !weak && strong.length === 0 && !built) return undefined;
+  return {
+    ...(tree ? { tree } : {}),
+    ...(strong.length ? { strong } : {}),
+    ...(weak ? { weak } : {}),
+    ...(built ? { built: true as const } : {}),
+  };
+}
+
+/** How the card's strong and weak picks lean each stat, for the hidden aptitudes. */
+export function marinaraLeanFromClassic(classic: MarinaraCardClassic): Partial<Record<MarinaraStat, number>> {
+  const lean: Partial<Record<MarinaraStat, number>> = {};
+  for (const stat of classic.strong ?? []) lean[stat] = 1;
+  if (classic.weak) lean[classic.weak] = -1;
+  return lean;
+}
+
+/** A new party member's progression for this game, from their card and the temperament kept on it.
+ *  The library card's Classic picks, when it has any, win over the guesses from the game card. */
 export function createMarinaraCardProgression(input: {
   gameId: string;
   card: {
@@ -290,13 +348,131 @@ export function createMarinaraCardProgression(input: {
   };
   temperament: MarinaraPartyTemperament;
   primary?: MarinaraArchetype;
+  classic?: MarinaraCardClassic;
 }): MarinaraCardProgression {
+  const picked = input.classic && (input.classic.strong?.length || input.classic.weak);
   return createMarinaraProgression({
     seed: `${input.gameId}:${input.card.name}`,
-    primary: input.primary ?? guessMarinaraArchetype(input.card),
+    primary: input.primary ?? input.classic?.tree ?? guessMarinaraArchetype(input.card),
     temperament: isMarinaraPartyTemperament(input.temperament) ? input.temperament : "disciplined",
-    lean: marinaraLeanFromCard(input.card),
+    lean: picked ? marinaraLeanFromClassic(input.classic!) : marinaraLeanFromCard(input.card),
   });
+}
+
+/** How far the Game Master may move a late joiner's stats and growths. */
+export const MARINARA_JOINER_LIMITS = {
+  stat: { min: -5, max: 10 },
+  growth: { min: -30, max: 50 },
+} as const;
+
+/** What the Game Master decided for a late joiner: their level, and stats and growths off the norm. */
+export interface MarinaraJoinerTerms {
+  level?: number;
+  /** Points added to (or taken off) their growth in each stat, in percent: a quick grower's. */
+  growths?: Partial<Record<MarinaraStat, number>>;
+  /** Points added to (or taken off) each stat from the start. */
+  stats?: Partial<Record<MarinaraStat, number>>;
+}
+
+/** Reads "strength+30, speed 20, luck-5" (the tag's form) into stat amounts; anything else is dropped. */
+export function readMarinaraStatAmounts(text: unknown): Partial<Record<MarinaraStat, number>> | undefined {
+  if (typeof text !== "string" || !text.trim()) return undefined;
+  const aliases: Record<string, MarinaraStat> = {
+    str: "strength",
+    mag: "magic",
+    skl: "skill",
+    spd: "speed",
+    def: "defense",
+    defence: "defense",
+    res: "resistance",
+    lck: "luck",
+    lk: "luck",
+  };
+  const out: Partial<Record<MarinaraStat, number>> = {};
+  for (const part of text.slice(0, 2000).split(/[,;]/)) {
+    // Each run of spaces sits between two fixed marks (the word, a separator, a sign, the digits), so the
+    // pattern has one way to match it and doesn't backtrack on long runs. Spaces inside the word or the
+    // digits leave the term unread.
+    const match = /^([a-z]+)\s*(?:[:=]\s*)?(?:([+-])\s*)?(\d+)\s*%?$/i.exec(part.trim());
+    if (!match) continue;
+    const word = match[1]!.toLowerCase();
+    const stat = (MARINARA_STATS as readonly string[]).includes(word) ? (word as MarinaraStat) : aliases[word];
+    if (!stat) continue;
+    out[stat] = Number(`${match[2] ?? ""}${match[3]}`);
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+/**
+ * A character who joins a game on MRPG classes after it began: at the level the Game
+ * Master gives (FE-style, most come in low and some decent), with any stats and growths it set off the
+ * norm. Growths move their hidden aptitudes; stats ride on top of the class body.
+ */
+export function createMarinaraJoinerProgression(input: {
+  gameId: string;
+  card: Parameters<typeof createMarinaraCardProgression>[0]["card"];
+  temperament: MarinaraPartyTemperament;
+  classic?: MarinaraCardClassic;
+  terms?: MarinaraJoinerTerms;
+}): MarinaraCardProgression {
+  const clamp = (value: number, range: { min: number; max: number }) =>
+    Math.max(range.min, Math.min(range.max, Math.round(value)));
+  let progression = createMarinaraCardProgression({
+    gameId: input.gameId,
+    card: input.card,
+    temperament: input.temperament,
+    ...(input.classic ? { classic: input.classic } : {}),
+  });
+  const growths = input.terms?.growths;
+  if (growths) {
+    progression = {
+      ...progression,
+      aptitudes: Object.fromEntries(
+        MARINARA_STATS.map((stat) => [
+          stat,
+          progression.aptitudes[stat] + clamp(growths[stat] ?? 0, MARINARA_JOINER_LIMITS.growth),
+        ]),
+      ) as MarinaraStats,
+    };
+  }
+  const stats = input.terms?.stats;
+  if (stats) {
+    const statBonus = Object.fromEntries(
+      MARINARA_STATS.flatMap((stat) => (stats[stat] ? [[stat, clamp(stats[stat]!, MARINARA_JOINER_LIMITS.stat)]] : [])),
+    ) as Partial<MarinaraStats>;
+    if (Object.keys(statBonus).length) progression = { ...progression, statBonus };
+  }
+  const level = Math.max(1, Math.min(MARINARA_LEVEL_CAP, Math.round(input.terms?.level ?? 1)));
+  const grown = awardMarinaraXp(progression, (level - 1) * MARINARA_XP_PER_LEVEL).progression;
+  // The body is rolled again from the moved aptitudes and the given stats.
+  return { ...grown, ...marinaraClassBody(grown) };
+}
+
+/** The level a Legacy party member starts Classic at: the top of their starting
+ *  class, where its promotion opens, whatever their Legacy level was, so no upgraded character
+ *  arrives past what a fresh one could have reached in a single class. */
+export const MARINARA_LEGACY_UPGRADE_LEVEL = MARINARA_PROMOTION_LEVEL.advanced;
+
+/**
+ * A Legacy party member upgraded to Classic classes: one class, the base class of the
+ * primary tree picked (or guessed from their card), the secondary tree from their temperament, at the
+ * top of that class (MARINARA_LEGACY_UPGRADE_LEVEL), its XP earned so their stats grow as level-ups would.
+ */
+export function upgradeMarinaraLegacyCard(input: {
+  gameId: string;
+  card: Parameters<typeof createMarinaraCardProgression>[0]["card"];
+  temperament: MarinaraPartyTemperament;
+  primary?: MarinaraArchetype;
+  classic?: MarinaraCardClassic;
+}): MarinaraCardProgression {
+  const fresh = createMarinaraCardProgression({
+    gameId: input.gameId,
+    card: input.card,
+    temperament: input.temperament,
+    ...(input.primary ? { primary: input.primary } : {}),
+    ...(input.classic ? { classic: input.classic } : {}),
+  });
+  return awardMarinaraXp(fresh, (MARINARA_LEGACY_UPGRADE_LEVEL - 1) * MARINARA_XP_PER_LEVEL).progression;
 }
 
 /** Whether a stored value reads as a progression (written by this Engine). */
@@ -358,7 +534,7 @@ function marinaraTameableFor(
   if (tier === "boss") return {};
   const name = marinaraEnemyName(family, setting, level);
   if (!name) return {};
-  // Its best stat is the one its family stands out in (HP counts: Alyssa 23:31, one for every stat).
+  // Its best stat is the one its family stands out in (HP counts: one for every stat).
   const stat =
     (Object.entries(family.statScale ?? {}) as Array<[MarinaraStat, number]>).sort((a, b) => b[1] - a[1])[0]?.[0] ??
     "strength";
@@ -407,7 +583,7 @@ export function marinaraSetActiveCompanion(progression: MarinaraCardProgression,
 export const MARINARA_COMPANION_CLASSES: readonly string[] = ["tracker", "huntsmaster"];
 
 /**
- * Companions at the start of a fight (Alyssa 2026-11-01): each keeper with a Tracker-tree class active
+ * Companions at the start of a fight: each keeper with a Tracker-tree class active
  * gets +10% to the companion's stat (+20% with Bond), and with Bond the rest of the party gets half
  * that. Stats only: HP follows when the stat is HP.
  */
@@ -431,6 +607,9 @@ export function marinaraApplyCompanions(
     const bond = fighter.skills.some((skill) => skill.id === "bond");
     const pct = marinaraCompanionBonus(companion) * (bond ? MARINARA_COMPANION.bond : 1);
     raise(fighter, companion.stat, pct);
+    // Said at the fight's start (most testers never noticed the bonus).
+    fighter.companion.lends = pct;
+    if (bond) fighter.companion.bond = pct * MARINARA_COMPANION.shared;
     if (bond)
       for (const other of party)
         if (other.fighter !== fighter) raise(other.fighter, companion.stat, pct * MARINARA_COMPANION.shared);
@@ -440,9 +619,9 @@ export function marinaraApplyCompanions(
 /** A party member's fighter for a fight. */
 export function marinaraPartyFighter(id: string, name: string, progression: MarinaraCardProgression): MarinaraFighter {
   // Until a party member has gear of their own, they fight with their class's standard kit for their
-  // level's tier, as the class and bestiary labs measured them (decided 2026-11-01).
+  // level's tier, as the class and bestiary labs measured them.
   const archetype = marinaraClass(progression.activeClass)?.archetype ?? progression.primary;
-  // An empty weapon or armour slot falls back to the kit's piece for their tier (items playtest I1).
+  // An empty weapon or armour slot falls back to the kit's piece for their tier.
   const equipment = marinaraWornEquipment(archetype, marinaraTierForLevel(progression.level), progression.equipment);
   const gear = marinaraFighterGear(equipment, progression.stats.strength);
   return buildMarinaraPartyFighter({
@@ -506,7 +685,7 @@ function tierOf(foe: MarinaraFoeBrief, partyHp: number): MarinaraEnemyTier {
  * The one ability a foe the Game Master invents (no bestiary family, no class) fights with, by its
  * archetype. Without it such a foe had only its basic attack, and a lone invented boss was won 100% of
  * the time for 3-23% of the party's HP; the Engine-AI balance runs were measured with one ability per
- * foe (playtest 2026-11-01).
+ * foe.
  */
 export const MARINARA_GENERIC_FOE_SKILL: Record<MarinaraArchetype, string> = {
   blade: "rend",
@@ -538,7 +717,7 @@ function archetypeOf(foe: MarinaraFoeBrief): MarinaraArchetype {
  * A boss the Game Master invents (no bestiary family) past level 20 hits a little softer: the tier's
  * x1.3 on every stat but HP tapers to x1.15 by level 25. On the Engine's AI a party of four beat the
  * full x1.3 boss in only about half of its fights at levels 25-30, against 85-90% at level 20, as
- * promotion skills stop keeping pace with the boss's compounding stats (engine-balance, 2026-11-01).
+ * promotion skills stop keeping pace with the boss's compounding stats (engine-balance).
  * Bestiary bosses keep their own measured threat.
  */
 export function marinaraLateBossScale(level: number, scale?: Partial<MarinaraStats>): Partial<MarinaraStats> {
@@ -614,7 +793,7 @@ export function marinaraFoeFighters(input: {
             ? {}
             : { enemySkills: [MARINARA_GENERIC_FOE_SKILL[archetypeOf(foe)]] }),
         // No bestiary level growth here: it is measured with the bestiary's own threat fitting, and on the
-        // flat tier budget it made level 20+ fights unwinnable on the Engine's AI (engine-balance, 2026-11-01).
+        // flat tier budget it made level 20+ fights unwinnable on the Engine's AI (engine-balance).
         ...(tier === "boss" && foeLevel > 20
           ? { statScale: marinaraLateBossScale(foeLevel, foe.marinara?.statScale) }
           : foe.marinara?.statScale
@@ -628,7 +807,7 @@ export function marinaraFoeFighters(input: {
 
 /**
  * How the game's difficulty setting scales a bestiary encounter's budget: it counts the party as this
- * many times its size (decided 2026-11-01, pending the bestiary's measurements). The fight's own
+ * many times its size (pending the bestiary's measurements). The fight's own
  * difficulty (easy to deadly) is the GM's per-fight pick on top.
  */
 export const MARINARA_GAME_DIFFICULTY_SCALE: Record<string, number> = {
@@ -664,7 +843,7 @@ function marinaraBestiaryFoes(input: {
       party: {
         level,
         size: Math.max(1, input.partyLevels.length * (MARINARA_GAME_DIFFICULTY_SCALE[input.difficulty] ?? 1)),
-        // Brutal breaks the level cap (Alyssa 2026-11-01).
+        // Brutal breaks the level cap.
         ...(input.difficulty === "brutal" ? { brutal: true } : {}),
       },
       foes: asked.map(({ familyId, tier, level }) => ({ familyId, tier, level })),
@@ -705,6 +884,8 @@ function marinaraBestiaryFoes(input: {
           ...(spec.enemySkills?.length ? { enemySkills: spec.enemySkills } : {}),
           ...(spec.statScale ? { statScale: spec.statScale } : {}),
           ...(spec.ranged ? { ranged: true } : {}),
+          ...(spec.carriedSkills?.length ? { carriedSkills: spec.carriedSkills } : {}),
+          ...(spec.openingCooldowns ? { openingCooldowns: spec.openingCooldowns } : {}),
         }),
         familyId: foe.familyId,
         ...(spec.windfall ? { windfall: spec.windfall } : {}),

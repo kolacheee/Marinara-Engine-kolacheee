@@ -10,6 +10,7 @@ export type SettingsTabId = "general" | "appearance" | "generations" | "addons" 
 
 export type SettingsSectionId =
   | "application"
+  | "home"
   | "omnibar"
   | "notifications"
   | "responses"
@@ -22,12 +23,14 @@ export type SettingsSectionId =
   | "game-assets"
   | "app-style"
   | "text-scale"
+  | "accessibility"
   | "chat-display"
   | "roleplay-tracker"
   | "roleplay-messages"
   | "game-presentation"
   | "motion-backgrounds"
   | "conversation-theme"
+  | "conversation-schedules"
   | "chat-backgrounds"
   | "prompt-overrides"
   | "personal-extensions"
@@ -43,9 +46,24 @@ export type SettingsSectionId =
   | "request-timeouts"
   | "parameters"
   | "message-tools"
+  | "message-buttons"
+  | "keyboard-shortcuts"
+  | "touch-gestures"
   | "backup-export"
+  | "recently-deleted"
   | "storage-optimization"
-  | "danger-zone";
+  | "danger-zone"
+  | "confirmations-help"
+  | "extras"
+  | "editing-swipes"
+  | "thinking"
+  | "text-colors"
+  | "layout"
+  | "chat-widgets"
+  | "roleplay-avatars"
+  | "visual-novel"
+  | "chat-exports"
+  | "server";
 
 export type SettingsSectionMeta = {
   id: SettingsSectionId;
@@ -100,8 +118,9 @@ export const SETTINGS_TABS: readonly {
   {
     id: "advanced",
     label: "Advanced",
-    description: "Updates, diagnostics, backups, and tools.",
-    aliases: ["advanced", "admin", "debug", "backup", "diagnostics", "storage"],
+    // Not "backups": they are under Data in the new layout, and the search led there (QC panel 8, p8-07).
+    description: "Updates, server, requests, lorebooks, security, multiplayer and troubleshooting",
+    aliases: ["advanced", "admin", "debug", "diagnostics"],
   },
 ];
 
@@ -109,16 +128,25 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionMeta[] = [
   {
     id: "application",
     tab: "general",
-    label: "App Behavior",
-    description: "Language, safety confirmations, achievements, music, and playful extras.",
+    label: "Language",
+    description: "The app's language and the documentation's language.",
     aliases: ["language", "delete", "confirm", "music", "achievements", "app"],
+  },
+  {
+    // New layout: which widgets show on Home (the classic layout keeps Home's Widgets window).
+    id: "home",
+    tab: "general",
+    label: "Home",
+    description: "Which widgets show on Home.",
+    aliases: ["home", "widgets", "home widgets", "dashboard", "clock", "calendar"],
   },
   {
     // Q2: lives in the omnibar's own settings view, not in this panel. General shows one row
     // that opens it, and every jump to this section or its controls opens the omnibar instead.
+    // The new layout keeps these rows in Settings › General itself; the omnibar's gear goes there.
     id: "omnibar",
     tab: "general",
-    label: "Search and Professor Mari",
+    label: "Professor Mari",
     description: "Search, quick answers, Professor Mari and her appearance. Opens in Search.",
     aliases: ["omnibar", "search", "command palette", "ctrl k", "quick answers", "professor mari", "mari", "mini mari"],
   },
@@ -139,8 +167,8 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionMeta[] = [
   {
     id: "input-editing",
     tab: "general",
-    label: "Input & Editing",
-    description: "Message input behavior and fast edit controls.",
+    label: "Message box",
+    description: "Sending messages, quick replies and the microphone.",
     aliases: [
       "enter",
       "send",
@@ -159,57 +187,57 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionMeta[] = [
   {
     id: "text-rules",
     tab: "general",
-    label: "Text Rules",
+    label: "Text formatting",
     description: "Formatting applied to chat text.",
     aliases: ["quotes", "bold", "dialogue", "latex", "symbols", "typographic"],
   },
   {
     id: "game-playback",
     tab: "general",
-    label: "Game Playback",
-    description: "Game mode reading and navigation.",
+    label: "Game text",
+    description: "How Game Mode text appears, plays and moves on.",
     aliases: ["game", "text speed", "auto play", "middle mouse", "navigation", "vn"],
   },
   {
     id: "overall-generations",
     tab: "generations",
-    label: "Overall Generations",
-    description: "Shared behavior for image and video generation requests.",
+    label: "Generation defaults",
+    description: "Behaviour shared by image and video generation.",
     aliases: ["media", "image", "video", "queue", "prompt review", "generation"],
   },
   {
     id: "image-generation",
     tab: "generations",
-    label: "Image Generation",
+    label: "Image generation",
     description: "Image canvas defaults and style profiles.",
     aliases: ["image", "background", "portrait", "selfie", "style profiles"],
   },
   {
     id: "video-generation",
     tab: "generations",
-    label: "Video Generation",
+    label: "Video generation",
     description: "Video duration, clip behavior, and reusable video settings.",
     aliases: ["video", "clip", "duration", "conversation call", "animated", "scene"],
   },
   {
     id: "game-assets",
     tab: "import",
-    label: "Game Assets",
+    label: "Game assets",
     description: "Asset folders for music, ambience, sprites, and backgrounds.",
     aliases: ["assets", "music", "ambient", "sfx", "sprites", "backgrounds", "folder"],
   },
   {
     id: "app-style",
     tab: "appearance",
-    label: "App Style",
-    description: "Theme family, color scheme, accent, and app chrome controls.",
+    label: "Theme",
+    description: "Visual style, color scheme, and background and accent colors.",
     aliases: ["theme", "accent", "rgb", "cursor", "background", "style", "color scheme"],
   },
   {
     id: "text-scale",
     tab: "appearance",
-    label: "Text & Scale",
-    description: "Fonts, display size, chat text colors, and legibility controls.",
+    label: "Fonts & text size",
+    description: "Font, display size and chat font size.",
     aliases: [
       "font",
       "google fonts",
@@ -223,45 +251,87 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionMeta[] = [
     ],
   },
   {
+    id: "accessibility",
+    tab: "appearance",
+    label: "Accessibility",
+    description: "Line and letter spacing, focus rings, high contrast and a colour-blind-safe palette.",
+    aliases: [
+      "a11y",
+      "accessibility",
+      "dyslexia",
+      "spacing",
+      "line height",
+      "letter spacing",
+      "focus",
+      "keyboard",
+      "high contrast",
+      "contrast",
+      "colour blind",
+      "color blind",
+      "deuteranopia",
+      "protanopia",
+      "low vision",
+    ],
+  },
+  {
     id: "chat-display",
     tab: "appearance",
-    label: "Conversation Display",
-    description: "Conversation layout and shared message text presentation.",
-    aliases: ["chat", "conversation", "messages", "timestamps", "token", "model", "grouping"],
+    label: "Conversation layout",
+    description: "Rows or bubbles, avatar shape, and profile pictures on phones.",
+    aliases: [
+      "chat",
+      "conversation",
+      "messages",
+      "timestamps",
+      "token",
+      "model",
+      "grouping",
+      "avatar",
+      "profile pictures",
+      "pfp",
+      "phone",
+    ],
+  },
+  {
+    id: "conversation-schedules",
+    tab: "appearance",
+    label: "Schedules & time zone",
+    description: "The time zone every character's schedule follows, and the Character schedules page.",
+    aliases: ["schedule", "schedules", "time zone", "timezone", "availability", "autonomous", "calendar", "routine"],
   },
   {
     id: "roleplay-tracker",
     tab: "appearance",
-    label: "Tracker Panel",
+    label: "Tracker panel",
     description: "Roleplay HUD tracker panel, card layout, and tracker portrait behavior.",
     aliases: ["roleplay", "tracker", "hud", "cards", "thoughts", "temperature", "portrait"],
   },
   {
     id: "roleplay-messages",
     tab: "appearance",
-    label: "Roleplay Presentation",
-    description: "Classic and Visual Novel display, avatars, sprites, and message opacity.",
+    label: "Roleplay messages",
+    description: "Chat position and width, message opacity and stretching.",
     aliases: ["roleplay", "avatar", "sprite", "message", "bubble", "opacity", "portrait"],
   },
   {
     id: "game-presentation",
     tab: "appearance",
-    label: "Game Presentation",
-    description: "Game VN art scale and dialogue display.",
+    label: "Game art",
+    description: "Portrait and sprite size in Game Mode.",
     aliases: ["game", "vn", "dialogue", "portrait", "sprite", "full body", "presentation"],
   },
   {
     id: "motion-backgrounds",
     tab: "appearance",
-    label: "Atmosphere",
-    description: "Roleplay weather and atmospheric effects.",
+    label: "Effects",
+    description: "Weather and animation effects.",
     aliases: ["motion", "weather", "effects", "atmosphere", "rain", "snow", "fog", "roleplay"],
   },
   {
     id: "conversation-theme",
     tab: "appearance",
-    label: "Conversation Theme",
-    description: "Conversation-mode background gradient by color scheme.",
+    label: "Conversation background",
+    description: "Background gradient for Conversation chats, per color scheme.",
     aliases: ["conversation", "gradient", "theme", "dark", "light"],
   },
   {
@@ -274,7 +344,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionMeta[] = [
   {
     id: "prompt-overrides",
     tab: "generations",
-    label: "Prompt Overrides",
+    label: "Prompt overrides",
     description: "Reusable image and video prompt templates.",
     aliases: ["prompt", "template", "override", "video prompt", "image prompt"],
   },
@@ -288,21 +358,22 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionMeta[] = [
   {
     id: "theme-library",
     tab: "addons",
-    label: "Theme Library",
+    label: "CSS themes",
     description: "Synced themes and custom theme CSS.",
     aliases: ["themes", "custom css", "css", "library", "export theme"],
   },
   {
     id: "profile-marinara",
     tab: "import",
-    label: "Profile & Marinara",
-    description: "Restore full profiles or import individual Marinara files.",
-    aliases: ["profile", "import", "restore", "marinara", "json", "zip"],
+    // The Import profile button inside Backup & restore: named as it reads there (QC panel 5 p6-24).
+    label: "Import profile",
+    description: "Restore a full backup ZIP or a profile JSON file, in Backup & restore.",
+    aliases: ["profile", "import", "restore", "marinara", "json", "zip", "backup", "backup & restore"],
   },
   {
     id: "sillytavern-import",
     tab: "import",
-    label: "SillyTavern Import",
+    label: "SillyTavern import",
     description: "Bring over characters, chats, presets, and lorebooks.",
     aliases: ["sillytavern", "st", "character", "chat", "preset", "lorebook", "import"],
   },
@@ -316,23 +387,23 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionMeta[] = [
   {
     id: "admin-access",
     tab: "advanced",
-    label: "Admin Access",
-    description: "Admin authorization for privileged actions.",
+    label: "Security",
+    description: "Admin secret, what may be imported, and images from other websites.",
     aliases: ["admin", "secret", "access", "authorization"],
   },
   {
     id: "multiplayer",
     tab: "advanced",
-    label: "Multiplayer WIP",
+    label: "Multiplayer",
     description: "Optional shared roleplay, conversation and game sessions.",
-    aliases: ["multiplayer", "host", "join", "players", "invite", "shared", "online"],
+    aliases: ["party", "host", "join", "players", "invite", "shared", "online"],
   },
   {
     id: "features",
     tab: "advanced",
-    label: "Features",
-    description: "Optional server behaviours, all off by default.",
-    aliases: ["features", "switches", "optional", "provider retry", "lorebook groups"],
+    label: "Lorebooks",
+    description: "Optional lorebook behaviours, off by default.",
+    aliases: ["features", "switches", "optional", "lorebook groups"],
   },
   {
     id: "updates",
@@ -344,51 +415,167 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionMeta[] = [
   {
     id: "support-diagnostics",
     tab: "advanced",
-    label: "Support Diagnostics",
-    description: "Copy technical details for support tickets.",
+    label: "Troubleshooting",
+    description: "Debug mode, the console, and diagnostics for a support request.",
     aliases: ["support", "diagnostics", "system info", "gpu", "model", "ticket", "bug report"],
   },
   {
     id: "request-timeouts",
     tab: "advanced",
-    label: "Request timeouts",
-    description: "Adjust how long text, agents and media wait for a slow backend.",
-    aliases: ["timeout", "slow", "koboldcpp", "images", "video", "seconds", "backend"],
+    label: "Timeouts & retries",
+    description: "How long to wait for slow backends, and whether to retry failed calls.",
+    aliases: ["timeout", "slow", "koboldcpp", "images", "video", "seconds", "backend", "retry", "weighted shuffle"],
   },
   {
     id: "parameters",
     tab: "advanced",
-    label: "Parameters",
+    label: "Custom request parameters",
     description: "Reusable numeric controls for provider-specific request fields.",
     aliases: ["custom parameters", "generation", "provider", "min p", "min_p"],
   },
   {
     id: "message-tools",
     tab: "advanced",
-    label: "Message Tools",
-    description: "Message maintenance and repair utilities.",
+    label: "Message info",
+    description: "What each message shows: time, model, tokens and numbers.",
     aliases: ["messages", "tools", "repair", "cleanup"],
+  },
+  {
+    id: "message-buttons",
+    tab: "advanced",
+    label: "Message buttons",
+    description: "Which buttons sit on each message, and which wait in the ⋯ menu.",
+    aliases: ["buttons", "actions", "regenerate", "swipe", "speak", "menu", "three dots", "hover", "toolbar"],
+  },
+  {
+    // New layout: the shortcut list as a Settings page (the classic layout keeps the "?" window).
+    id: "keyboard-shortcuts",
+    tab: "general",
+    label: "Keyboard shortcuts",
+    description: "Every keyboard shortcut: Search, Back and Forward, tabs, the message box and editors.",
+    aliases: ["shortcuts", "hotkeys", "keybindings", "keys", "keyboard", "back", "forward", "tabs"],
+  },
+  {
+    id: "touch-gestures",
+    tab: "general",
+    label: "Touch gestures",
+    description: "Swipes and pulls on phones and tablets, and the switch for them.",
+    aliases: ["gestures", "swipe", "pull", "touch", "edge swipe", "refresh", "back"],
   },
   {
     id: "backup-export",
     tab: "advanced",
-    label: "Backup & Export",
-    description: "Backups and manual export tools.",
-    aliases: ["backup", "export", "download", "archive", "automatic", "scheduled"],
+    label: "Backup & restore",
+    description: "Automatic and manual backups, profile export and restore.",
+    aliases: ["backup", "export", "download", "automatic", "scheduled"],
+  },
+  {
+    // Its own section in Data since QC panel 8, V-89 (it hid inside Backup & restore).
+    id: "recently-deleted",
+    tab: "advanced",
+    label: "Recently deleted",
+    description: "Chats, characters, personas, lorebooks and presets you delete wait here for 30 days.",
+    aliases: [
+      "recently deleted",
+      "recover",
+      "restore",
+      "undelete",
+      "trash",
+      "bin",
+      "deleted chats",
+      "deleted messages",
+    ],
   },
   {
     id: "storage-optimization",
     tab: "advanced",
-    label: "Storage Optimization",
+    label: "Storage cleanup",
     description: "Find and remove abandoned avatar files.",
     aliases: ["storage", "avatar", "cleanup", "optimize", "orphan", "abandoned"],
   },
   {
     id: "danger-zone",
     tab: "advanced",
-    label: "Danger Zone",
-    description: "Destructive reset and expunge actions.",
+    label: "Delete data",
+    description: "Permanently clear selected kinds of data. Professor Mari is always kept.",
     aliases: ["danger", "reset", "delete", "clear", "expunge", "destructive"],
+  },
+  {
+    id: "confirmations-help",
+    tab: "general",
+    label: "Confirmations & help",
+    description: "Delete confirmations and the chat Help button.",
+    aliases: ["confirm", "delete", "help button"],
+  },
+  {
+    id: "extras",
+    tab: "general",
+    label: "Extras",
+    description: "Achievements, seasonal themes and the music player.",
+    aliases: ["achievements", "seasonal", "music"],
+  },
+  {
+    id: "editing-swipes",
+    tab: "general",
+    label: "Editing & swipes",
+    description: "Editing messages, swiping between replies and the swipe menu.",
+    aliases: ["edit", "swipe", "reroll", "double click", "arrow up", "swipe menu"],
+  },
+  {
+    id: "thinking",
+    tab: "general",
+    label: "Thinking",
+    description: "How the AI's reasoning shows in Roleplay messages.",
+    aliases: ["thinking", "reasoning", "thoughts"],
+  },
+  {
+    id: "text-colors",
+    tab: "appearance",
+    label: "Text colors",
+    description: "Chat text, dialogue and chrome text colors, and text outline.",
+    aliases: ["text color", "dialogue color", "outline", "stroke"],
+  },
+  {
+    id: "layout",
+    tab: "appearance",
+    label: "Layout",
+    description: "Sidebar width and the Android status bar.",
+    aliases: ["sidebar", "width", "android", "status bar"],
+  },
+  {
+    id: "chat-widgets",
+    tab: "appearance",
+    label: "Chat buttons & windows",
+    description: "The look of the chat's movable buttons, windows and sections.",
+    aliases: ["widget", "chat buttons", "windows", "shape"],
+  },
+  {
+    id: "roleplay-avatars",
+    tab: "appearance",
+    label: "Avatars",
+    description: "How portraits sit beside Roleplay messages, and their size.",
+    aliases: ["avatar", "portrait", "narrator", "sprite"],
+  },
+  {
+    id: "visual-novel",
+    tab: "appearance",
+    label: "Visual Novel",
+    description: "Visual Novel display, auto-play and art size for Roleplay.",
+    aliases: ["vn", "visual novel", "auto play"],
+  },
+  {
+    id: "chat-exports",
+    tab: "advanced",
+    label: "Chat exports",
+    description: "What goes into exported chats.",
+    aliases: ["export", "reasoning", "private notes"],
+  },
+  {
+    id: "server",
+    tab: "advanced",
+    label: "Server",
+    description: "Restart Marinara's server.",
+    aliases: ["restart", "server", "reboot"],
   },
 ] as const;
 

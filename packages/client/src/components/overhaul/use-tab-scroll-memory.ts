@@ -12,11 +12,21 @@ import { useLayoutEffect, useRef } from "react";
 const IGNORED =
   '[data-component="ChatSidebar"], .ov-libnav, .ov-topbar, .mari-window, [role="dialog"], [data-component="Modal"]';
 const RESTORE_FOR_MS = 2500;
-/** How long the page may stay hidden while it waits to be put back in place. */
-const HIDE_FOR_MS = 400;
-const RESTORING_ATTR = "data-ov-restoring-scroll";
+/** A place still unreached this long after the tab came back is not on the page any more. */
+const FORGET_AFTER_MS = 400;
 
 const memory = new Map<string, Map<string, number>>();
+/** Stops the restore that is running, if any. */
+let stopRunningRestore: (() => void) | null = null;
+
+/**
+ * A page that scrolls itself to a place it was asked for (a guide card, a #heading link, a new guide) claims its
+ * scroll: the tab's remembered place stops being put back, so it no longer pulls the page away from that place
+ * for the next 2.5 s (QC panel 8, V-02).
+ */
+export function claimTabScroll() {
+  stopRunningRestore?.();
+}
 
 function elementPath(element: Element): string | null {
   const parts: string[] = [];
@@ -61,63 +71,60 @@ export function useTabScrollMemory(tabKey: string | null) {
     return () => document.removeEventListener("scroll", onScroll, true);
   }, []);
 
-  // Restore when a tab becomes current again. The page is put back before it is painted, and
-  // while a lazy section is still rendering the page stays hidden for a moment, so it appears
-  // already in place instead of showing the top first and then jumping.
+  // Restore when a tab becomes current again. Each place is put back before the page is painted;
+  // a list that is still filling in is put back as soon as it is tall enough, for a short while
+  // and until you scroll yourself. The page itself is never hidden for this: hiding it until every
+  // place was back blanked whole pages (Regex scripts on every visit, a frame on others, Nov 14).
   useLayoutEffect(() => {
     keyRef.current = tabKey;
     const saved = tabKey ? memory.get(tabKey) : undefined;
     if (!saved || saved.size === 0) return;
-    const pending = new Map([...saved].filter(([, top]) => top > 0));
+    // A few pixels (an area nudged by focus or layout, not read by the user) is not worth hiding the
+    // page for while it is put back.
+    const pending = new Map([...saved].filter(([, top]) => top > 24));
     if (pending.size === 0) return;
-    const root = document.documentElement;
     let frame = 0;
     let stopped = false;
     const started = performance.now();
-    const reveal = () => root.removeAttribute(RESTORING_ATTR);
+    const reached = new Set<string>();
     const stop = () => {
+      if (stopped) return;
       stopped = true;
-      reveal();
+      if (stopRunningRestore === stop) stopRunningRestore = null;
+      // Places that never came back belong to something no longer on this page (an editor pane
+      // that has since closed); forget them.
+      if (performance.now() - started >= FORGET_AFTER_MS) {
+        for (const path of pending.keys()) if (!reached.has(path)) saved.delete(path);
+      }
       cancelAnimationFrame(frame);
       window.removeEventListener("wheel", stop, true);
       window.removeEventListener("touchstart", stop, true);
       window.removeEventListener("keydown", stop, true);
       window.removeEventListener("pointerdown", stop, true);
     };
-    // Returns true when every area is in place and nothing had to move.
     const restore = () => {
-      let settled = true;
       for (const [path, top] of pending) {
         const element = findByPath(path);
-        if (!element || element.scrollHeight - element.clientHeight < top - 1) {
-          settled = false;
-          continue;
-        }
-        if (Math.abs(element.scrollTop - top) > 1) {
-          element.scrollTop = top;
-          settled = false;
-        }
+        if (!element || element.scrollHeight - element.clientHeight < top - 1) continue;
+        reached.add(path);
+        if (Math.abs(element.scrollTop - top) > 1) element.scrollTop = top;
       }
-      return settled;
     };
-    // A section can re-render after the first restore and drop back to the top, so the page stays
-    // hidden until it has held its place for a few frames.
-    let calmFrames = 0;
+    // A section can re-render after the first restore and drop back to the top, so it is put back
+    // every frame for a while.
     const tick = () => {
       if (stopped) return;
-      calmFrames = restore() ? calmFrames + 1 : 0;
-      const elapsed = performance.now() - started;
-      if (calmFrames >= 3 || elapsed >= HIDE_FOR_MS) reveal();
-      if (elapsed < RESTORE_FOR_MS) frame = requestAnimationFrame(tick);
+      restore();
+      if (performance.now() - started < RESTORE_FOR_MS) frame = requestAnimationFrame(tick);
       else stop();
     };
     restore();
-    root.setAttribute(RESTORING_ATTR, "");
     window.addEventListener("wheel", stop, true);
     window.addEventListener("touchstart", stop, true);
     window.addEventListener("keydown", stop, true);
     window.addEventListener("pointerdown", stop, true);
     frame = requestAnimationFrame(tick);
+    stopRunningRestore = stop;
     return stop;
   }, [tabKey]);
 }

@@ -1,14 +1,32 @@
-// ──────────────────────────────────────────────
-// Storage: Synced Custom Themes
-// ──────────────────────────────────────────────
 import { desc, eq } from "../../db/file-query.js";
 import type { DB } from "../../db/connection.js";
 import { customThemes } from "../../db/schema/index.js";
 import { newId, now } from "../../utils/id-generator.js";
 import { normalizeThemeCss } from "../../utils/theme-css.js";
-import type { CreateThemeInput, Theme, UpdateThemeInput } from "@marinara-engine/shared";
+import {
+  themeMetaSchema,
+  type CreateThemeInput,
+  type Theme,
+  type ThemeMeta,
+  type UpdateThemeInput,
+} from "@marinara-engine/shared";
+import { isStarterThemeId } from "./starter-themes.js";
 
 type ThemeRow = typeof customThemes.$inferSelect;
+
+function parseMeta(raw: string | null | undefined): ThemeMeta | null {
+  if (!raw) return null;
+  try {
+    const parsed = themeMetaSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+function serializeMeta(meta: ThemeMeta | null | undefined) {
+  return meta ? JSON.stringify(meta) : "";
+}
 
 function mapTheme(row: ThemeRow): Theme {
   return {
@@ -19,6 +37,8 @@ function mapTheme(row: ThemeRow): Theme {
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     isActive: row.isActive === "true",
+    meta: parseMeta(row.meta),
+    builtIn: isStarterThemeId(row.id) || undefined,
   };
 }
 
@@ -27,6 +47,32 @@ export function createThemesStorage(db: DB) {
     async list() {
       const rows = await db.select().from(customThemes).orderBy(desc(customThemes.updatedAt));
       return rows.map(mapTheme);
+    },
+
+    /** A starter theme downloaded from the theme gallery: added, or replaced in place by a newer version
+     *  (it keeps being the active theme if it was). */
+    async saveStarter(starter: { id: string; name: string; css: string; meta: ThemeMeta }) {
+      if (!isStarterThemeId(starter.id)) throw new Error("Not a starter theme id");
+      const meta = serializeMeta(starter.meta);
+      const css = normalizeThemeCss(starter.css);
+      const rows = await db.select().from(customThemes).where(eq(customThemes.id, starter.id));
+      if (rows[0]) {
+        await db.update(customThemes).set({ name: starter.name, css, meta }).where(eq(customThemes.id, starter.id));
+      } else {
+        const timestamp = now();
+        await db.insert(customThemes).values({
+          id: starter.id,
+          name: starter.name,
+          css,
+          installedAt: timestamp,
+          createdAt: timestamp,
+          // Oldest first in a list sorted by last change, so the person's own themes lead.
+          updatedAt: "1970-01-01T00:00:00.000Z",
+          isActive: "false",
+          meta,
+        });
+      }
+      return this.getById(starter.id);
     },
 
     async getById(id: string) {
@@ -58,6 +104,7 @@ export function createThemesStorage(db: DB) {
         createdAt: timestamp,
         updatedAt: timestamp,
         isActive: "false",
+        meta: serializeMeta(input.meta),
       });
       return this.getById(id);
     },
@@ -68,6 +115,7 @@ export function createThemesStorage(db: DB) {
       };
       if (data.name !== undefined) updateFields.name = data.name;
       if (data.css !== undefined) updateFields.css = normalizeThemeCss(data.css);
+      if (data.meta !== undefined) updateFields.meta = serializeMeta(data.meta);
       await db.update(customThemes).set(updateFields).where(eq(customThemes.id, id));
       return this.getById(id);
     },

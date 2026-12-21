@@ -1,4 +1,15 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
+import { isTouchDevice } from "../../lib/touch-device";
 import { createPortal } from "react-dom";
 import type { ChatMode } from "@marinara-engine/shared";
 import {
@@ -22,9 +33,10 @@ import {
   Search,
   Shield,
   SmilePlus,
-  Star,
+  Pin,
   Trash2,
   Unlock,
+  Volume2,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -35,11 +47,13 @@ import {
   CHAT_HELP_OPEN_REQUEST_EVENT,
   closeChatHelp,
   readChatHelpEventMode,
-  requestChatHelp,
 } from "../../lib/chat-help-events";
 import { getChatHelpTargets, type ChatHelpTargetDefinition, type ChatHelpTargetId } from "../../lib/chat-help-targets";
 import { orderChatTools, useChatToolsMenuStore } from "../../stores/chat-tools-menu.store";
-import { useFloatingWindowStore } from "../../stores/floating-window.store";
+import { CHAT_SETTINGS_WINDOW_ID, useFloatingWindowStore } from "../../stores/floating-window.store";
+import { useBackDismiss } from "../../hooks/use-back-dismiss";
+import { useOverhaulLook, useOverhaulMobile } from "../../stores/overhaul.store";
+import { releaseFirstRunSlot, useFirstRunQueue } from "../../lib/first-run-queue";
 import { useUIStore } from "../../stores/ui.store";
 import { NEUTRAL_PANEL_SHELL } from "../ui/neutral-surface-styles";
 import { TrackerPanelIcon } from "../ui/TrackerPanelIcon";
@@ -79,13 +93,13 @@ const PADDED_TARGET_IDS = new Set<ChatHelpTargetId>([
 
 const ACTIONS_BY_MODE: Record<ChatMode, HelpActionDefinition[]> = {
   conversation: [
-    { icon: Headphones, labelKey: "ui.chat.chatmessage.voiceControls" },
     { icon: Copy, labelKey: "chat.help.actions.copy" },
     { icon: Bookmark, labelKey: "chat.help.actions.bookmark" },
     { icon: Reply, labelKey: "chat.help.actions.reply" },
     { icon: SmilePlus, labelKey: "chat.help.actions.react" },
     { icon: Languages, labelKey: "chat.help.actions.translate" },
     { icon: Pencil, labelKey: "chat.help.actions.edit" },
+    { icon: Volume2, labelKey: "ui.chat.chatmessage.speak" },
     { icon: RefreshCw, labelKey: "chat.help.actions.regenerate" },
     { icon: ChevronsLeftRight, labelKey: "chat.help.actions.swipes" },
     { icon: EyeOff, labelKey: "chat.help.actions.aiVisibility" },
@@ -101,6 +115,7 @@ const ACTIONS_BY_MODE: Record<ChatMode, HelpActionDefinition[]> = {
     { icon: Languages, labelKey: "chat.help.actions.translate" },
     { icon: Pencil, labelKey: "chat.help.actions.edit" },
     { icon: Shield, labelKey: "chat.help.actions.rewrite" },
+    { icon: Volume2, labelKey: "ui.chat.chatmessage.speak" },
     { icon: RefreshCw, labelKey: "chat.help.actions.regenerateOrRestart" },
     { icon: ChevronsLeftRight, labelKey: "chat.help.actions.swipes" },
     { icon: Flag, labelKey: "chat.help.actions.conversationStart" },
@@ -524,7 +539,14 @@ function MessageActionLegend({ mode }: { mode: ChatMode }) {
       className="border-t border-[var(--marinara-chat-chrome-panel-divider)] px-3 py-2.5"
     >
       <h3 className="mb-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-[var(--marinara-chat-chrome-panel-title)]">
-        {t(mode === "game" ? "chat.help.actions.logTitle" : "chat.help.actions.messageTitle")}
+        {/* Touch screens have no hover toolbar: the same actions open from a long-press. */}
+        {t(
+          mode === "game"
+            ? "chat.help.actions.logTitle"
+            : typeof window !== "undefined" && window.matchMedia("(hover: none)").matches
+              ? "chat.help.actions.messageTitleTouch"
+              : "chat.help.actions.messageTitle",
+        )}
       </h3>
       <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5">
         {ACTIONS_BY_MODE[mode].map(({ icon: Icon, labelKey }) => (
@@ -547,7 +569,7 @@ function SettingsActionLegend({ mode }: { mode: ChatMode }) {
   const { t } = useTranslation();
   const actions = [
     { icon: <RotateCcw size="0.875rem" />, labelKey: "chat.help.settings.resetView" },
-    { icon: <Star size="0.875rem" />, labelKey: "chat.help.settings.favoriteLayout" },
+    { icon: <Pin size="0.875rem" />, labelKey: "chat.help.settings.favoriteLayout" },
     ...(mode === "roleplay"
       ? [{ icon: <TrackerPanelIcon size="0.875rem" />, labelKey: "chat.help.settings.trackerPanel" }]
       : []),
@@ -652,20 +674,14 @@ function measurementsSignature(rootRect: Rect | null, surfaces: Rect[], targets:
   ]);
 }
 
-export function ChatHelpOverlay({
-  mode,
-  activeChatId,
-  isFirstChat,
-  autoOpenBlocked,
-}: {
-  mode: ChatMode;
-  activeChatId: string;
-  isFirstChat: boolean;
-  autoOpenBlocked: boolean;
-}) {
+/**
+ * A mode's help, opened only when asked: the classic layout's ? button, the new layout's "What's on this screen?" (Chat
+ * settings' ⋯ menu on a computer, the end of All settings on phones and tablets) or Ctrl+K's Chat help. It used to
+ * open by itself the first time a mode was used, on top of the tour and the first reply's tips; a newcomer met three
+ * teaching layers in the first minute of a chat (QC panel Dec 1, #6), so it now waits to be asked.
+ */
+function ChatHelpOverlayInner({ mode }: { mode: ChatMode; activeChatId?: string }) {
   const { t } = useTranslation();
-  const seenModes = useUIStore((state) => state.chatHelpSeenModes ?? []);
-  const chatHelpButtonHidden = useUIStore((state) => state.chatHelpButtonHidden ?? false);
   const markChatHelpSeen = useUIStore((state) => state.markChatHelpSeen);
   const setChatHelpButtonHidden = useUIStore((state) => state.setChatHelpButtonHidden);
   const [open, setOpen] = useState(false);
@@ -678,12 +694,12 @@ export function ChatHelpOverlay({
   const overlayRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const measurementSignatureRef = useRef("");
-  const autoOpenedChatRef = useRef<string | null>(null);
   const maskId = `chat-help-mask-${useId().replace(/:/gu, "")}`;
-
   useEffect(() => {
     const handleOpen = (event: Event) => {
-      if (chatHelpButtonHidden || readChatHelpEventMode(event) !== mode) return;
+      // An explicit request always opens it: the Settings switch hides the way in from Chat settings, and a Ctrl+K
+      // search for Chat help still works with it off.
+      if (readChatHelpEventMode(event) !== mode) return;
       setOpen(true);
     };
     const handleClose = (event: Event) => {
@@ -695,26 +711,7 @@ export function ChatHelpOverlay({
       window.removeEventListener(CHAT_HELP_OPEN_REQUEST_EVENT, handleOpen);
       window.removeEventListener(CHAT_HELP_CLOSE_EVENT, handleClose);
     };
-  }, [chatHelpButtonHidden, mode]);
-
-  useEffect(() => {
-    if (
-      chatHelpButtonHidden ||
-      autoOpenBlocked ||
-      !isFirstChat ||
-      seenModes.includes(mode) ||
-      autoOpenedChatRef.current === activeChatId
-    ) {
-      return;
-    }
-    const root = document.querySelector<HTMLElement>(`[data-chat-mode="${mode}"]`);
-    if (!root || root.getBoundingClientRect().width <= 1) return;
-    const timer = window.setTimeout(() => {
-      autoOpenedChatRef.current = activeChatId;
-      requestChatHelp(mode);
-    }, 600);
-    return () => window.clearTimeout(timer);
-  }, [activeChatId, autoOpenBlocked, chatHelpButtonHidden, isFirstChat, mode, seenModes]);
+  }, [mode]);
 
   useEffect(() => {
     if (!open) return;
@@ -760,6 +757,22 @@ export function ChatHelpOverlay({
     if (!open) return;
     previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const handleKeyDown = (event: KeyboardEvent) => {
+      // A key that confirms or cancels an IME candidate is the IME's (Safari: keyCode 229 after composing ends).
+      if (event.isComposing || event.keyCode === 229) return;
+      // A layer opened above the help (Search, a dialog) owns its own keys: typing there must not close the
+      // help and jump to the composer, and Escape closes that layer, not the help under it.
+      const target = event.target;
+      const overlay = overlayRef.current;
+      if (
+        target instanceof Element &&
+        target !== document.body &&
+        target !== document.documentElement &&
+        overlay &&
+        !overlay.contains(target)
+      ) {
+        return;
+      }
+      if (useUIStore.getState().omnibarOpen) return;
       if (event.key === "Escape") {
         // Captured on the document and marked handled, so a window under the overlay keeps this press.
         event.preventDefault();
@@ -818,6 +831,10 @@ export function ChatHelpOverlay({
     if (overlayShown) overlayRef.current?.focus({ preventScroll: true });
   }, [overlayShown]);
 
+  // One help item at a time: the Chat settings tip is no longer a card inside the help on phones and tablets; it
+  // shows on its own after the first reply, as on a computer (NB-11, PH-7).
+  const overhaulMobile = useOverhaulMobile();
+  const overhaulLook = useOverhaulLook();
   const dismiss = useCallback(() => {
     markChatHelpSeen(mode);
     closeChatHelp(mode);
@@ -829,9 +846,26 @@ export function ChatHelpOverlay({
 
   const legendStyle = useMemo(() => (rootRect ? getLegendStyle(rootRect) : undefined), [rootRect]);
   const mobileDetailStyle = useMemo(() => (rootRect ? getMobileDetailStyle(rootRect) : undefined), [rootRect]);
-  const mobile = typeof window !== "undefined" && window.innerWidth < 768;
+  // Touch behaviour (tap a callout, Done, closing when Chat settings opens) for any touch screen and the phone layout:
+  // an iPad Pro upright (834px) and any iPad sideways got the computer's hover help with no Done (QC panel 2, #11).
+  // Pure geometry stays on width.
+  const mobile = typeof window !== "undefined" && (overhaulMobile || isTouchDevice() || window.innerWidth < 768);
   const selectedTarget = targets.find((target) => target.id === selectedTargetId) ?? null;
   const hoveredTarget = targets.find((target) => target.id === hoveredTargetId) ?? null;
+
+  // One first-run surface at a time: the help holds the slot while it shows, so no tip or offer opens over it.
+  useEffect(() => {
+    if (!open) return;
+    useFirstRunQueue.setState({ showing: "chat-help" });
+    return () => releaseFirstRunSlot("chat-help");
+  }, [open]);
+  // Safari's back and the left-edge swipe close it, like Escape (MOB1, MOB12).
+  useBackDismiss(open, dismiss);
+  // Opening Chat settings (its button is one of the highlighted controls) takes over from the help on touch.
+  const chatSettingsOpen = useFloatingWindowStore((state) => state.open[CHAT_SETTINGS_WINDOW_ID] === true);
+  useEffect(() => {
+    if (open && mobile && chatSettingsOpen) dismiss();
+  }, [chatSettingsOpen, dismiss, mobile, open]);
 
   useEffect(() => {
     if (open) return;
@@ -862,15 +896,20 @@ export function ChatHelpOverlay({
   }, [mobile, open, rootRect, targets]);
 
   if (!open || !rootRect || typeof document === "undefined") return null;
+  // Computers: a quiet text button beside the legend's Done. Phones put it inside the instruction callout.
   const hideHelpButtonControl = (
     <button
       type="button"
-      className="mari-chrome-control pointer-events-auto min-h-7 px-2.5 text-[0.625rem] shadow-lg"
+      className={
+        overhaulLook
+          ? "ov-btn is-quiet ov-help-hide pointer-events-auto min-h-7 px-2 text-[0.6875rem]"
+          : "mari-chrome-control pointer-events-auto min-h-7 px-2.5 text-[0.625rem] shadow-lg"
+      }
       onPointerDown={(event) => event.stopPropagation()}
       onClick={hideHelpButton}
     >
       <EyeOff size="0.6875rem" />
-      {t("chat.help.hidePermanently")}
+      {t(overhaulLook ? "chat.help.hideMenuItem" : "chat.help.hidePermanently")}
     </button>
   );
 
@@ -878,12 +917,13 @@ export function ChatHelpOverlay({
     <div
       ref={overlayRef}
       data-chat-help-overlay={mode}
+      data-mari-app-overlay=""
       role="dialog"
       aria-modal="true"
       aria-label={t("chat.help.overlayLabel")}
       tabIndex={-1}
       className={cn(
-        "mari-chrome-token-scope fixed inset-0 z-[10050] outline-none",
+        "mari-chrome-token-scope fixed inset-0 z-(--mari-layer-picker) outline-none",
         mobile ? "cursor-default" : "cursor-pointer",
       )}
       onPointerDown={mobile ? undefined : dismiss}
@@ -994,23 +1034,55 @@ export function ChatHelpOverlay({
       {mobile && (
         <div
           ref={instructionsRef}
-          className="pointer-events-none fixed flex max-w-[calc(100vw-1.5rem)] flex-col items-center gap-1.5"
+          className="pointer-events-none fixed flex w-[min(20rem,calc(100vw-1.5rem))] flex-col items-stretch gap-1.5"
           style={{
             top: instructionsTop ?? rootRect.top + 10,
             left: Math.max(rootRect.left + 12, rootRect.left + rootRect.width / 2),
             transform: "translateX(-50%)",
           }}
         >
-          <button
-            type="button"
-            className="pointer-events-auto flex max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-lg border border-[var(--marinara-chat-chrome-button-border-active)] bg-[var(--card)] px-3 py-2 text-left text-xs font-semibold leading-4 text-[var(--foreground)] shadow-lg"
-            onPointerDown={(event) => event.stopPropagation()}
-            onClick={dismiss}
-          >
-            <CircleHelp size="0.875rem" className="shrink-0 text-[var(--marinara-chat-chrome-button-text-active)]" />
-            <span>{t("chat.help.mobileInstruction")}</span>
-          </button>
-          {hideHelpButtonControl}
+          {/* The callout holds the instruction and, on its own line, the quiet "hide for good" link;
+              Done sits alone beside it, so the link needs no floating surface of its own. */}
+          <div className="flex items-stretch gap-1.5">
+            <div
+              data-chat-help-callout
+              className="pointer-events-auto flex min-w-0 flex-1 flex-col rounded-lg border border-[var(--marinara-chat-chrome-button-border-active)] bg-[var(--card)] shadow-lg"
+              onPointerDown={(event) => event.stopPropagation()}
+            >
+              <button
+                type="button"
+                className="flex items-center gap-2 px-3 pt-2 pb-1 text-left text-xs font-semibold leading-4 text-[var(--foreground)]"
+                onClick={dismiss}
+              >
+                <CircleHelp
+                  size="0.875rem"
+                  className="shrink-0 text-[var(--marinara-chat-chrome-button-text-active)]"
+                />
+                <span>{t("chat.help.mobileInstruction")}</span>
+              </button>
+              <button
+                type="button"
+                data-chat-help-hide
+                className="flex min-h-11 items-center gap-1.5 px-3 text-left text-[0.6875rem] text-[var(--marinara-chat-chrome-panel-muted)] underline decoration-[color-mix(in_srgb,currentColor_45%,transparent)] underline-offset-2"
+                onClick={hideHelpButton}
+              >
+                <EyeOff size="0.6875rem" className="shrink-0" />
+                {t(overhaulLook ? "chat.help.hideMenuItem" : "chat.help.hidePermanently")}
+              </button>
+            </div>
+            <button
+              type="button"
+              data-chat-help-done
+              className={cn(
+                overhaulLook ? "ov-btn ov-btn--primary" : "mari-chrome-control shadow-lg",
+                "pointer-events-auto min-h-11 shrink-0 self-start px-4 text-xs font-semibold",
+              )}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={dismiss}
+            >
+              {t("chat.help.done")}
+            </button>
+          </div>
         </div>
       )}
 
@@ -1069,9 +1141,21 @@ export function ChatHelpOverlay({
           style={mobileDetailStyle}
         >
           <div className="px-3 py-2.5">
-            <h2 className="text-sm font-semibold text-[var(--marinara-chat-chrome-panel-title)]">
-              {t(selectedTarget.titleKey)}
-            </h2>
+            <div className="flex items-start gap-2">
+              <h2 className="min-w-0 flex-1 text-sm font-semibold text-[var(--marinara-chat-chrome-panel-title)]">
+                {t(selectedTarget.titleKey)}
+              </h2>
+              {/* The card covers the regions below it; closing it frees them (m3 M10). */}
+              <button
+                type="button"
+                className="-mr-1.5 -mt-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[var(--marinara-chat-chrome-panel-muted)] hover:text-[var(--marinara-chat-chrome-panel-title)]"
+                aria-label={t("chat.help.closeDetail")}
+                title={t("chat.help.closeDetail")}
+                onClick={() => setSelectedTargetId(null)}
+              >
+                <X size="1rem" />
+              </button>
+            </div>
             <p className="mt-1 text-xs leading-4 text-[var(--marinara-chat-chrome-panel-muted)]">
               {t(selectedTarget.id === "settings" ? "chat.help.settings.introduction" : selectedTarget.bodyKey)}
             </p>
@@ -1085,3 +1169,6 @@ export function ChatHelpOverlay({
     document.body,
   );
 }
+
+// Its props are plain values, so a chat redraw (typing, streaming, opening Chat settings) skips it.
+export const ChatHelpOverlay = memo(ChatHelpOverlayInner);

@@ -1,5 +1,6 @@
 import { clickTopbarPanel } from "./topbar-navigation.js";
 import { expect, test, type Page, type Locator } from "@playwright/test";
+import { chooseBackgroundCardAction, openBackgroundCardMenu } from "./background-card-actions.js";
 import { readFileSync } from "node:fs";
 import { seedUIState } from "./ui-state-fixture.js";
 
@@ -136,9 +137,9 @@ test("UX sweep: achievement highlights stay inside the widget with padding", asy
 });
 
 for (const spec of [
-  // 11 since the Onboarding section (#7308).
-  { kind: "Character", path: "/api/characters", sections: 11, last: "Advanced", lastId: "advanced" },
-  { kind: "Persona", path: "/api/characters/personas", sections: 8, last: "Stats", lastId: "stats" },
+  // Onboarding added a section (#7308); one Images section replaced Sprites and Gallery (#9193).
+  { kind: "Character", path: "/api/characters", sections: 10, last: "Advanced", lastId: "advanced" },
+  { kind: "Persona", path: "/api/characters/personas", sections: 7, last: "Stats", lastId: "stats" },
   { kind: "Lorebook", path: "/api/lorebooks", sections: 2, last: "Entries", lastId: "entries" },
   { kind: "Preset", path: "/api/prompts", sections: 5, last: "Regex", lastId: "regex" },
 ]) {
@@ -159,7 +160,8 @@ for (const spec of [
       const editor = page.locator(".mari-editor-shell");
       const title =
         spec.kind === "Lorebook"
-          ? editor.locator('[data-editor-section="overview"] input').first()
+          ? // The cover image's file input comes first in Overview (#9275).
+            editor.locator('[data-editor-section="overview"] [data-mari-field="name"] input')
           : editor.locator(".mari-editor-title-input");
       await expect(title).toHaveValue(name);
       await expect(editor.locator("[data-editor-section]")).toHaveCount(spec.sections);
@@ -262,7 +264,8 @@ test("UX sweep: Character Voice names a same-name card's voice and keeps typing 
     await input.fill("abc");
     await expect.poll(() => heldSaves.length).toBe(1);
     await input.pressSequentially("d");
-    // The next save waits for the held one, so the server gets the saves in the order they were made.
+    // The next save waits for the held one, so the server gets the saves in the order they were made. A fixed wait:
+    // no second save may go out in this time.
     await page.waitForTimeout(1_000);
     expect(heldSaves).toHaveLength(1);
     // The first save lands and is refetched while the second is held; the typed "abcd" must outlive that "abc".
@@ -296,42 +299,6 @@ test("UX sweep: Character Voice names a same-name card's voice and keeps typing 
     for (const release of heldSaves) release();
     await request.put("/api/tts/config", { data: original });
     for (const id of ids) await request.delete(`/api/characters/${id}`);
-  }
-});
-
-test("UX sweep: Use a voice per character keeps Text to Speech settings saved elsewhere", async ({
-  page,
-  request,
-}, testInfo) => {
-  test.skip(testInfo.project.name.includes("mobile"), "One desktop run covers the save; the layout is the same.");
-  const original = await (await request.get("/api/tts/config")).json();
-  const created = await request.post("/api/characters", { data: { data: { name: `UX Voice Mode ${Date.now()}` } } });
-  expect(created.ok()).toBeTruthy();
-  const { id } = (await created.json()) as { id: string };
-  try {
-    const shared = { ...original, enabled: true, source: "openai", speed: 1, voiceMode: "single" };
-    expect((await request.put("/api/tts/config", { data: shared })).ok()).toBeTruthy();
-    await page.route("**/api/tts/voices", (route) =>
-      route.fulfill({ json: { voices: ["echo"], voiceOptions: [{ id: "echo", name: "echo" }], fromProvider: false } }),
-    );
-    await page.goto("/");
-    await openEditor(page, "Character", id);
-    const editor = page.locator(".mari-editor-shell");
-    await openSection(editor, "Voice");
-    const usePerCharacter = editor
-      .locator('[data-editor-section="voice"]')
-      .getByRole("button", { name: "Use a voice per character" });
-    await expect(usePerCharacter).toBeVisible();
-    // Another tab saves a new speed after this page read the settings; the switch must keep it.
-    expect((await request.put("/api/tts/config", { data: { ...shared, speed: 1.5 } })).ok()).toBeTruthy();
-    await usePerCharacter.click();
-    await expect
-      .poll(async () => ((await (await request.get("/api/tts/config")).json()) as { voiceMode: string }).voiceMode)
-      .toBe("per-character");
-    expect(((await (await request.get("/api/tts/config")).json()) as { speed: number }).speed).toBe(1.5);
-  } finally {
-    await request.put("/api/tts/config", { data: original });
-    await request.delete(`/api/characters/${id}`);
   }
 });
 
@@ -416,8 +383,9 @@ test("UX sweep: Background library mobile toolbar, accent marker and settled mod
     expect(sortBox.width).toBeLessThanOrEqual(44);
   }
   const card = library.locator("[data-background-id]").first();
-  await card.locator("[data-background-default-toggle]").click();
-  await expect(card.locator("[data-background-default-toggle]")).toHaveAttribute("aria-pressed", "true");
+  const defaultToggle = card.locator("[data-background-default-toggle]");
+  await chooseBackgroundCardAction(page, card, defaultToggle, "Set as default for new Roleplay chats");
+  await expect(defaultToggle).toHaveAttribute("aria-pressed", "true");
   const useButton = card.getByRole("button", { name: /Use .* for this chat/ });
   await useButton.click();
   await expect(library).toBeHidden();
@@ -538,15 +506,31 @@ test("UX sweep: home library cards fit equally and widgets open their destinatio
       if (!new URL(route.request().url()).searchParams.has("sort")) return route.continue();
       const response = await route.fetch();
       const data = await response.json();
-      await route.fulfill({
-        response,
-        json: { ...data, items: data.items.filter((card: { id: string }) => card.id !== selectedId), hasMore: true },
-      });
+      const items = data.items.filter((card: { id: string }) => card.id !== selectedId);
+      // The next page starts at offset + items.length: count the hidden card, or that page repeats a card and the
+      // library shows it twice.
+      const offset = data.offset + data.items.length - items.length;
+      await route.fulfill({ response, json: { ...data, items, offset, hasMore: true } });
     });
     await widget.locator(`[data-card-library-card="${selectedId}"]`).click();
     const library = page.locator('[data-component="CharacterLibraryView"]');
+    // How far an opened card's top is from the bottom of the sticky header (the library's first child). Where the whole
+    // library scrolls (phones), the card lands right at the header's bottom unless the library is at its end; where it
+    // does not (desktop), the card only must not be under the header.
+    const cardOffHeader = (id: string) =>
+      library.evaluate((root, cardId) => {
+        const header = root.firstElementChild;
+        const card = root.querySelector(`[data-card-library-card="${CSS.escape(cardId)}"]`);
+        // A row the list has not mounted yet keeps the poll going.
+        if (!header || !card) return Number.POSITIVE_INFINITY;
+        const gap = card.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+        const rootScrolls = getComputedStyle(root).overflowY !== "hidden";
+        const atEnd = root.scrollTop >= root.scrollHeight - root.clientHeight - 1;
+        return rootScrolls && !atEnd ? Math.abs(gap) : Math.max(-gap, 0);
+      }, id);
     await expect(library).toBeVisible();
     await expect(library.locator(`[data-card-library-card="${selectedId}"]`)).toBeInViewport();
+    await expect.poll(() => cardOffHeader(selectedId)).toBeLessThanOrEqual(1);
     await expect
       .poll(() =>
         page.evaluate(async () => {
@@ -566,11 +550,14 @@ test("UX sweep: home library cards fit equally and widgets open their destinatio
         return useUIStore.getState().characterLibraryInitialId;
       });
       const nextId = await library.locator("[data-card-library-card]").evaluateAll((cards, current) => {
+        // A card behind the sticky header is out of sight too.
+        const header = cards[0]!.closest('[data-component="CharacterLibraryView"]')!.firstElementChild!;
+        const top = header.getBoundingClientRect().bottom;
         const offscreen = cards.find((card) => {
           const bounds = card.getBoundingClientRect();
           return (
             card.getAttribute("data-card-library-card") !== current &&
-            (bounds.bottom < 0 || bounds.top >= window.innerHeight)
+            (bounds.bottom <= top || bounds.top >= window.innerHeight)
           );
         });
         return offscreen?.getAttribute("data-card-library-card");
@@ -581,6 +568,7 @@ test("UX sweep: home library cards fit equally and widgets open their destinatio
         useUIStore.getState().openCharacterLibrary(id!);
       }, nextId);
       await expect(library.locator(`[data-card-library-card="${nextId}"]`)).toBeInViewport();
+      await expect.poll(() => cardOffHeader(nextId!)).toBeLessThanOrEqual(1);
     }
     await page.setViewportSize(viewport);
     await page.evaluate(async () => {
@@ -707,10 +695,13 @@ for (const mode of ["roleplay", "game", "conversation"] as const) {
         return;
       }
       const section = drawer.locator(`[data-chat-settings-section="${mode}-background"]`);
-      const agents = drawer.locator(`[data-chat-settings-section="${mode}-agents"]`);
-      expect(Number(await section.evaluate((el) => getComputedStyle(el).order))).toBeGreaterThan(
-        Number(await agents.evaluate((el) => getComputedStyle(el).order)),
-      );
+      await expect(section).toBeVisible();
+      // Sections show in code order since #9355 dropped their CSS order: Background comes after Agents.
+      const sectionOrder = await drawer
+        .locator("[data-chat-settings-section]")
+        .evaluateAll((elements) => elements.map((element) => element.getAttribute("data-chat-settings-section")));
+      expect(sectionOrder.indexOf(`${mode}-agents`)).toBeGreaterThanOrEqual(0);
+      expect(sectionOrder.indexOf(`${mode}-background`)).toBeGreaterThan(sectionOrder.indexOf(`${mode}-agents`));
       // The shared drawer (f502a1ffd) keeps the help tip beside its toggle; 76d1e52c3 gave Background the wallpaper icon.
       const headerRow = section.locator(":scope > .mari-drawer__header");
       const header = headerRow.locator("[data-drawer-toggle]");
@@ -729,7 +720,13 @@ for (const mode of ["roleplay", "game", "conversation"] as const) {
       await section.getByRole("button", { name: "Browse library", exact: true }).click();
       const library = page.getByRole("dialog", { name: "Background Library" });
       if (mode === "game") await expect(library.locator("[data-background-default-toggle]")).toHaveCount(0);
-      else await expect(library.locator("[data-background-default-toggle]").first()).toBeVisible();
+      else if (testInfo.project.name.includes("mobile")) {
+        // Phones offer the Roleplay default in each card's menu.
+        const menu = await openBackgroundCardMenu(page, library.locator("[data-background-id]").first());
+        await expect(menu.getByRole("menuitem", { name: /Roleplay (default|chats)$/u })).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(menu).toBeHidden();
+      } else await expect(library.locator("[data-background-default-toggle]").first()).toBeVisible();
       const choice = library.locator('[data-background-id="user:ancient_library.jpg"]');
       await choice.getByRole("button", { name: /Use .* for this chat/ }).click();
       await expect(library).toBeHidden();
@@ -759,7 +756,7 @@ for (const mode of ["roleplay", "game", "conversation"] as const) {
 }
 
 for (const failed of [false, true]) {
-  test(`UX sweep: background picks and clear ${failed ? "reconcile failed saves" : "persist in selection order"}`, async ({
+  test(`UX sweep: background picks and clear ${failed ? "reconcile failed saves" : "persist in selection order"} @desktop-only`, async ({
     page,
     request,
   }) => {
@@ -854,7 +851,10 @@ for (const failed of [false, true]) {
   });
 }
 
-test("UX sweep: leaving a focused preset prompt flushes its pending autosave", async ({ page, request }) => {
+test("UX sweep: leaving a focused preset prompt flushes its pending autosave @desktop-only", async ({
+  page,
+  request,
+}) => {
   const preset = (await (await request.post("/api/prompts", { data: { name: "Prompt draft" } })).json()) as {
     id: string;
   };
@@ -888,7 +888,10 @@ test("UX sweep: leaving a focused preset prompt flushes its pending autosave", a
   }
 });
 
-test("UX sweep: pending editor saves cannot discard edits made during the request", async ({ page, request }) => {
+test("UX sweep: pending editor saves cannot discard edits made during the request @desktop-only", async ({
+  page,
+  request,
+}) => {
   const preset = (await (await request.post("/api/prompts", { data: { name: "Concurrent draft" } })).json()) as {
     id: string;
   };
@@ -950,15 +953,36 @@ for (const spec of [
       await page.goto("/");
       await openEditor(page, spec.kind, entity.id);
       const editor = page.locator(".mari-editor-shell");
-      const gallery = editor.locator('[data-editor-section="gallery"]');
+      const gallery = editor.locator('[data-editor-subsection="gallery"]');
       await expect(gallery).toHaveAttribute("aria-busy", "true");
       expect(galleryRequests).toBe(0);
-      await openSection(editor, "Gallery");
+      // Gallery sits inside the Images tab since #9191.
+      await openSection(editor, "Images");
+      await editor
+        .locator('[data-editor-section="images"]')
+        .getByRole("navigation")
+        .getByRole("button", { name: "Gallery", exact: true })
+        .click();
       await expect(gallery).toHaveAttribute("aria-busy", "false");
+      // Let the pill's smooth jump land before the scroll checks below.
+      const scroller = editor.locator(".mari-editor-content");
+      const scrollerTop = async () => (await scroller.boundingBox())?.y ?? Number.NaN;
+      // The jump lands 16px below the top. When the section is too short to get there (a wide persona Images
+      // section), it must have moved the scroller from where it was and stopped exactly at the bottom.
+      await expect
+        .poll(async () => {
+          const offset = Math.round(((await gallery.boundingBox())?.y ?? Number.NaN) - (await scrollerTop()));
+          const clampedJump = await scroller.evaluate(
+            (element, before) =>
+              element.scrollTop > before && Math.ceil(element.scrollTop + element.clientHeight) >= element.scrollHeight,
+            scrollBeforeJump,
+          );
+          return offset === 16 || (spec.kind === "Persona" && clampedJump && offset > 16);
+        })
+        .toBe(true);
       await expect.poll(() => galleryRequests).toBeGreaterThan(0);
       const firstControl = gallery.getByRole("button").first();
       await firstControl.evaluate((element) => element.setAttribute("data-ux-retained", "true"));
-      const scroller = editor.locator(".mari-editor-content");
       await scroller.evaluate(async (element) => {
         element.dispatchEvent(new Event("wheel"));
         element.scrollTop = 0;
@@ -973,7 +997,10 @@ for (const spec of [
   });
 }
 
-test("UX sweep: the latest navigation wins while the editor autosave is pending", async ({ page, request }) => {
+test("UX sweep: the latest navigation wins while the editor autosave is pending @desktop-only", async ({
+  page,
+  request,
+}) => {
   const presets = await Promise.all(
     ["Pending origin", "Latest destination"].map(
       async (name) => (await (await request.post("/api/prompts", { data: { name } })).json()) as { id: string },

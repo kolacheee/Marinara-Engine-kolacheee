@@ -1,10 +1,8 @@
-// ──────────────────────────────────────────────
 // Game: HUD Widget Renderers
 //
 // Pre-built React components for each widget type.
 // The model picks a type + config during setup;
 // the renderer handles all visual presentation.
-// ──────────────────────────────────────────────
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
@@ -18,11 +16,13 @@ import { GAME_DIALOG_CLASS } from "../../lib/chat-widget-colors";
 import { useGameModeStore } from "../../stores/game-mode.store";
 import { useRenderTimer } from "../../lib/perf-diagnostics";
 import { Modal } from "../ui/Modal";
+import { SHEET_BUTTON_QUIET, SHEET_BUTTON_PRIMARY } from "../ui/neutral-surface-styles";
 import { PanelLockButton, useDraggablePanel } from "./DraggablePanel";
 import { GameWidgetSetupEditor } from "./GameWidgetSetupEditor";
 import { useTranslation as useUiTranslation } from "react-i18next";
+import { Checkbox } from "../ui/Checkbox";
 
-// ── Public API ──
+// Public API
 
 interface GameWidgetPanelProps {
   widgets: HudWidget[];
@@ -65,6 +65,11 @@ const GAME_WIDGET_ICON_BUTTON_CLASS =
 const GAME_WIDGET_TRACK_CLASS = "bg-[var(--marinara-chat-chrome-panel-divider)]";
 const GAME_WIDGET_TILE_CLASS =
   "border-[var(--marinara-chat-chrome-panel-divider)] bg-[var(--marinara-chat-chrome-highlight-bg)]";
+
+/** A colour at a given opacity; works for hex, named colours and var() alike. */
+function withAlpha(color: string, percent: number) {
+  return `color-mix(in srgb, ${color} ${percent}%, transparent)`;
+}
 
 /** Widget values keep the game's accent when Apply preset colors recolors the widget's text. */
 function accentTextStyle(accent: string): CSSProperties {
@@ -400,7 +405,7 @@ export function MobileWidgetPanel({ widgets, position, chatId }: MobileWidgetPan
   );
 }
 
-// ── Widget Card Wrapper ──
+// Widget Card Wrapper
 
 function WidgetCard({
   widget,
@@ -474,7 +479,7 @@ function WidgetCard({
   );
 }
 
-// ── Widget Body Router ──
+// Widget Body Router
 
 function WidgetBody({ widget }: { widget: HudWidget }) {
   const { t: localizeUi } = useUiTranslation();
@@ -514,7 +519,7 @@ function WidgetEditorModal({
   description = "Adjust this widget manually when the model misses an update.",
   numericValueLabel = "Current value",
   syncStartingValue = false,
-  saveLabel = "Save Changes",
+  saveLabel = "Save changes",
 }: {
   widget: HudWidget | null;
   open: boolean;
@@ -547,8 +552,20 @@ function WidgetEditorModal({
 
   return createPortal(
     <Modal
+      footer={
+        <>
+          <button type="button" onClick={handleSave} disabled={isSaving} className={SHEET_BUTTON_PRIMARY}>
+            {isSaving ? localizeUi("ui.noodle.stageprofileform.saving") : saveLabel}
+          </button>
+          <button type="button" onClick={onClose} disabled={isSaving} className={SHEET_BUTTON_QUIET}>
+            {localizeUi("chat.delete.dialog.cancel")}
+          </button>
+        </>
+      }
+      closeButtonClassName="max-sm:hidden"
       open={open}
-      onClose={isSaving ? () => {} : onClose}
+      onClose={onClose}
+      closeDisabled={isSaving}
       title={localizeUi("ui.game.mobilewidgetpanel.editValue1", { value1: widget.label })}
       width="max-w-lg"
       panelClassName={GAME_DIALOG_CLASS}
@@ -559,16 +576,18 @@ function WidgetEditorModal({
         {isNumericWidgetType(widget.type) && (
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1.5">
-              <span className="text-xs font-medium text-[var(--muted-foreground)]">{numericValueLabel}</span>
+              <span className="text-xs max-sm:text-[13px] font-medium text-[var(--muted-foreground)]">
+                {numericValueLabel}
+              </span>
               <input
                 type="number"
                 value={draft.value}
                 onChange={(event) => setDraft((current) => ({ ...current, value: event.target.value }))}
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] outline-none transition focus:border-[var(--primary)]"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] outline-none transition focus:border-[var(--primary)] max-sm:text-base"
               />
             </label>
             <label className="space-y-1.5">
-              <span className="text-xs font-medium text-[var(--muted-foreground)]">
+              <span className="text-xs max-sm:text-[13px] font-medium text-[var(--muted-foreground)]">
                 {localizeUi("ui.game.widgeteditormodal.maximumValue")}
               </span>
               <input
@@ -576,7 +595,7 @@ function WidgetEditorModal({
                 min={1}
                 value={draft.max}
                 onChange={(event) => setDraft((current) => ({ ...current, max: event.target.value }))}
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] outline-none transition focus:border-[var(--primary)]"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] outline-none transition focus:border-[var(--primary)] max-sm:text-base"
               />
             </label>
           </div>
@@ -584,14 +603,14 @@ function WidgetEditorModal({
 
         {widget.type === "counter" && (
           <label className="space-y-1.5">
-            <span className="text-xs font-medium text-[var(--muted-foreground)]">
+            <span className="text-xs max-sm:text-[13px] font-medium text-[var(--muted-foreground)]">
               {localizeUi("ui.game.widgeteditormodal.count")}
             </span>
             <input
               type="number"
               value={draft.count}
               onChange={(event) => setDraft((current) => ({ ...current, count: event.target.value }))}
-              className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] outline-none transition focus:border-[var(--primary)]"
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] outline-none transition focus:border-[var(--primary)] max-sm:text-base"
             />
           </label>
         )}
@@ -615,7 +634,7 @@ function WidgetEditorModal({
                 >
                   {allowStructureEdit ? (
                     <label className="space-y-1.5">
-                      <span className="text-xs font-medium text-[var(--muted-foreground)]">
+                      <span className="text-xs max-sm:text-[13px] font-medium text-[var(--muted-foreground)]">
                         {localizeUi("ui.game.widgeteditormodal.stat")}
                       </span>
                       <input
@@ -635,7 +654,7 @@ function WidgetEditorModal({
                     </label>
                   ) : (
                     <div className="space-y-1.5">
-                      <span className="text-xs font-medium text-[var(--muted-foreground)]">
+                      <span className="text-xs max-sm:text-[13px] font-medium text-[var(--muted-foreground)]">
                         {localizeUi("ui.game.widgeteditormodal.stat")}
                       </span>
                       <div className="rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)]/75">
@@ -644,7 +663,7 @@ function WidgetEditorModal({
                     </div>
                   )}
                   <label className="space-y-1.5">
-                    <span className="text-xs font-medium text-[var(--muted-foreground)]">
+                    <span className="text-xs max-sm:text-[13px] font-medium text-[var(--muted-foreground)]">
                       {localizeUi("ui.game.widgeteditormodal.value")}
                     </span>
                     <input
@@ -698,16 +717,16 @@ function WidgetEditorModal({
 
         {widget.type === "list" && (
           <label className="space-y-1.5">
-            <span className="text-xs font-medium text-[var(--muted-foreground)]">
+            <span className="text-xs max-sm:text-[13px] font-medium text-[var(--muted-foreground)]">
               {localizeUi("ui.game.widgeteditormodal.items")}
             </span>
             <textarea
               value={draft.items}
               onChange={(event) => setDraft((current) => ({ ...current, items: event.target.value }))}
               rows={6}
-              className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] outline-none transition focus:border-[var(--primary)]"
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] outline-none transition focus:border-[var(--primary)] max-sm:text-base"
             />
-            <span className="block text-xs text-[var(--muted-foreground)]">
+            <span className="block text-xs max-sm:text-[13px] text-[var(--muted-foreground)]">
               {localizeUi("ui.game.widgeteditormodal.enterOneItemPerLine")}
             </span>
           </label>
@@ -716,7 +735,7 @@ function WidgetEditorModal({
         {widget.type === "timer" && (
           <div className="space-y-3">
             <label className="space-y-1.5">
-              <span className="text-xs font-medium text-[var(--muted-foreground)]">
+              <span className="text-xs max-sm:text-[13px] font-medium text-[var(--muted-foreground)]">
                 {localizeUi("ui.game.widgeteditormodal.secondsRemaining")}
               </span>
               <input
@@ -724,12 +743,11 @@ function WidgetEditorModal({
                 min={0}
                 value={draft.seconds}
                 onChange={(event) => setDraft((current) => ({ ...current, seconds: event.target.value }))}
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] outline-none transition focus:border-[var(--primary)]"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--foreground)] outline-none transition focus:border-[var(--primary)] max-sm:text-base"
               />
             </label>
             <label className="flex items-center gap-2 text-sm text-[var(--foreground)]">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={draft.running}
                 onChange={(event) => setDraft((current) => ({ ...current, running: event.target.checked }))}
                 className="h-4 w-4 rounded border-[var(--border)] text-[var(--primary)] focus:ring-[var(--primary)]"
@@ -753,25 +771,6 @@ function WidgetEditorModal({
             </div>
           </div>
         )}
-
-        <div className="flex justify-end gap-2 pt-1">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isSaving}
-            className="rounded-lg border border-[var(--border)] px-3 py-2 text-sm text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:opacity-50"
-          >
-            {localizeUi("chat.delete.dialog.cancel")}
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={isSaving}
-            className="rounded-lg bg-[var(--primary)] px-3 py-2 text-sm font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-50"
-          >
-            {isSaving ? localizeUi("ui.noodle.stageprofileform.saving") : saveLabel}
-          </button>
-        </div>
       </div>
     </Modal>,
     document.body,
@@ -905,8 +904,27 @@ export function GameWidgetSessionPrepModal({
   return (
     <>
       <Modal
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                void handleStart();
+              }}
+              disabled={interactionsLocked}
+              className={SHEET_BUTTON_PRIMARY}
+            >
+              {interactionsLocked ? copy.startingLabel : copy.startLabel}
+            </button>
+            <button type="button" onClick={onClose} disabled={interactionsLocked} className={SHEET_BUTTON_QUIET}>
+              {copy.cancelLabel}
+            </button>
+          </>
+        }
+        closeButtonClassName="max-sm:hidden"
         open={open}
-        onClose={interactionsLocked ? () => {} : onClose}
+        onClose={onClose}
+        closeDisabled={interactionsLocked}
         title={copy.title}
         width="max-w-2xl"
         panelClassName={GAME_DIALOG_CLASS}
@@ -964,27 +982,6 @@ export function GameWidgetSessionPrepModal({
               ))}
             </div>
           )}
-
-          <div className="flex items-center justify-end gap-2 pt-1">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={interactionsLocked}
-              className="rounded-lg border border-[var(--border)] px-3 py-2 text-sm text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:opacity-50"
-            >
-              {copy.cancelLabel}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                void handleStart();
-              }}
-              disabled={interactionsLocked}
-              className="rounded-lg bg-[var(--primary)] px-3 py-2 text-sm font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-50"
-            >
-              {interactionsLocked ? copy.startingLabel : copy.startLabel}
-            </button>
-          </div>
         </div>
       </Modal>
 
@@ -1004,7 +1001,7 @@ export function GameWidgetSessionPrepModal({
   );
 }
 
-// ── Widget Implementations ──
+// Widget Implementations
 
 function ProgressBarWidget({ widget }: { widget: HudWidget }) {
   const { max = 100, dangerBelow } = widget.config;
@@ -1025,8 +1022,8 @@ function ProgressBarWidget({ widget }: { widget: HudWidget }) {
           style={{
             width: `${pct}%`,
             background: isDanger
-              ? "linear-gradient(90deg, #ef4444, #f87171)"
-              : `linear-gradient(90deg, ${accent}cc, ${accent})`,
+              ? "linear-gradient(90deg, var(--mari-gauge-danger), color-mix(in srgb, var(--mari-gauge-danger) 75%, white))"
+              : `linear-gradient(90deg, ${withAlpha(accent, 80)}, ${accent})`,
           }}
         />
       </div>
@@ -1038,7 +1035,7 @@ function GaugeWidget({ widget }: { widget: HudWidget }) {
   const { max = 100, dangerBelow } = widget.config;
   const value = getNumericWidgetValue(widget);
   const pct = Math.max(0, Math.min(100, (value / Math.max(1, max)) * 100));
-  const accent = widget.accent ?? "#22c55e";
+  const accent = widget.accent ?? "var(--mari-gauge-ok)";
   const isDanger = dangerBelow != null && value < dangerBelow;
 
   // Semicircle gauge
@@ -1050,22 +1047,22 @@ function GaugeWidget({ widget }: { widget: HudWidget }) {
         {/* Track */}
         <div
           className="absolute inset-0 rounded-t-full border-4 border-b-0 border-[var(--marinara-chat-chrome-panel-divider)]"
-          style={{ borderTopColor: `${accent}20` }}
+          style={{ borderTopColor: withAlpha(accent, 12) }}
         />
         {/* Fill */}
         <div
           className="absolute bottom-0 left-1/2 h-full w-1 origin-bottom -translate-x-1/2 transition-transform duration-700"
           style={{
             transform: `translateX(-50%) rotate(${angle - 90}deg)`,
-            background: isDanger ? "#ef4444" : accent,
-            boxShadow: `0 0 6px ${isDanger ? "#ef444480" : accent + "60"}`,
+            background: isDanger ? "var(--mari-gauge-danger)" : accent,
+            boxShadow: `0 0 6px ${withAlpha(isDanger ? "var(--mari-gauge-danger)" : accent, isDanger ? 50 : 38)}`,
           }}
         />
       </div>
       <span
         className={cn(
           "mt-0.5 text-sm font-bold",
-          isDanger ? "text-red-400" : "text-[var(--marinara-chat-chrome-panel-title)]",
+          isDanger ? "text-[var(--mari-gauge-danger)]" : "text-[var(--marinara-chat-chrome-panel-title)]",
         )}
       >
         {value}
@@ -1081,7 +1078,6 @@ function RelationshipMeterWidget({ widget }: { widget: HudWidget }) {
   const pct = Math.max(0, Math.min(100, (value / Math.max(1, max)) * 100));
   const accent = widget.accent ?? "var(--marinara-chat-chrome-accent)";
 
-  // Find current milestone
   const currentMilestone = [...milestones].sort((a, b) => b.at - a.at).find((m) => value >= m.at);
 
   return (

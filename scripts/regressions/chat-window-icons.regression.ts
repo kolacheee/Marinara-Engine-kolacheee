@@ -58,17 +58,29 @@ function record(icon: string, owner: string) {
 }
 
 function collect(path: string, tag: string) {
-  for (const opening of openingTags(read(path), tag)) {
+  const source = read(path);
+  for (const opening of openingTags(source, tag)) {
     const icon = attribute(opening, "icon");
     if (!icon) continue;
-    for (const [, name] of icon.matchAll(/<([A-Z][A-Za-z0-9]*)/gu)) record(name!, identity(opening));
+    let owner = identity(opening);
+    // A title kept in a local (`const advancedTitle = localizeUi("…")`) stands for its key.
+    if (/^[A-Za-z_$][\w$]*$/u.test(owner)) {
+      owner = source.match(new RegExp(`const ${owner} = localizeUi\\("([^"]+)"`, "u"))?.[1] ?? owner;
+    }
+    for (const [, name] of icon.matchAll(/<([A-Z][A-Za-z0-9]*)/gu)) record(name!, owner);
   }
 }
 
 const sectionFiles = readdirSync(join(root, "packages/client/src/features/chat-settings/sections"))
   .filter((file) => file.endsWith(".tsx"))
   .map((file) => `packages/client/src/features/chat-settings/sections/${file}`);
-for (const path of ["packages/client/src/components/chat/ChatSettingsDrawer.tsx"]) {
+for (const path of [
+  "packages/client/src/features/chat-settings/ChatSettingsDrawer.tsx",
+  // Imports ChatSettingsSection as Section, so the sections/ loop below would miss its icon.
+  "packages/client/src/features/chat-settings/sections/ConversationNotesSection.tsx",
+  "packages/client/src/features/chat-settings/agents/ConversationAgentsSection.tsx",
+  "packages/client/src/features/chat-settings/agents/RoleplayAgentsSection.tsx",
+]) {
   collect(path, "Section");
   collect(path, "Drawer");
 }
@@ -88,22 +100,34 @@ for (const path of [
 }
 
 // Title-bar buttons: Chat Settings' own, the shared window controls, and a popped-out drawer's Put back.
-const settings = read("packages/client/src/components/chat/ChatSettingsDrawer.tsx");
+const settings = read("packages/client/src/features/chat-settings/ChatSettingsDrawer.tsx");
 const headerControls = settings.slice(
   settings.indexOf("const headerControls = ("),
   settings.indexOf("const moveTip ="),
 );
-assert.match(headerControls, /data-chat-settings-control="reset-view"[\s\S]*<RotateCcw/u);
-record("RotateCcw", "Reset View");
-assert.match(headerControls, /data-chat-settings-control="tracker-panel"[\s\S]*<TrackerPanelIcon/u);
-record("TrackerPanelIcon", "Tracker Panel");
+// Reset View is built once as resetViewButton (the docked pane shows it while editing).
+const resetViewButton = settings.slice(
+  settings.indexOf("const resetViewButton = ("),
+  settings.indexOf("const headerControls = ("),
+);
+assert.match(headerControls, /\{resetViewButton\}/u);
+assert.match(resetViewButton, /data-chat-settings-control="reset-view"[\s\S]*<RotateCcw/u);
+record("RotateCcw", "Reset view");
+// The Tracker panel dice is built once as trackerPanelButton: the floating header and the docked one both show it.
+const trackerPanelButton = settings.slice(
+  settings.indexOf("const trackerPanelButton ="),
+  settings.indexOf("const headerControls = ("),
+);
+assert.match(headerControls, /\{trackerPanelButton\}/u);
+assert.match(trackerPanelButton, /data-chat-settings-control="tracker-panel"[\s\S]*<TrackerPanelIcon/u);
+record("TrackerPanelIcon", "Tracker panel");
 // The Chat Settings button in the chat.
 assert.match(
   read("packages/client/src/components/chat/ChatSettingsBubble.tsx"),
   /<WindowBubble[\s\S]*?icon=\{<Settings2/u,
-  "the Chat Settings button shows the Chat Settings icon",
+  "the Chat settings button shows the Chat settings icon",
 );
-record("Settings2", "Chat Settings");
+record("Settings2", "Chat settings");
 // The phone Tracker Panel bubble is the same Tracker Panel.
 assert.match(
   read("packages/client/src/components/chat/TrackerPanelBubble.tsx"),
@@ -124,7 +148,7 @@ record("Lock", "window lock");
 assert.match(read("packages/client/src/components/ui/Drawer.tsx"), /data-window-control="put-back"[\s\S]*?<Undo2/u);
 record("Undo2", "put back");
 
-// The sections the maintainer named get icons of their own.
+// These sections get icons of their own.
 const owners = (icon: string) => [...(icons.get(icon) ?? [])];
 assert.deepEqual(owners("Gauge"), ["ui.chatSettings.advancedparameterssection.advancedParameters"]);
 assert.deepEqual(owners("ScanText"), ["chat.settings.activeContext"]);

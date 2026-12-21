@@ -1,12 +1,8 @@
-// ──────────────────────────────────────────────
-// Modal: SillyTavern Bulk Import
-// ──────────────────────────────────────────────
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { Modal } from "../ui/Modal";
 import {
   FolderSearch,
   FolderOpen,
-  Loader2,
   CheckCircle,
   XCircle,
   Users,
@@ -21,11 +17,20 @@ import {
   ArrowLeft,
   Folder,
   Check,
+  Regex,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "../../lib/utils";
 import { api } from "../../lib/api-client";
 import { useTranslation as useUiTranslation } from "react-i18next";
+import { ImportTagChecks, useImportTagChoice } from "./ImportTagChecks";
+import { useOverhaulLook } from "../../stores/overhaul.store";
+import { ImportOptionPicker } from "./ImportOptionPicker";
+import { Spinner } from "../ui/Spinner";
+import { describeBulkImportReport, type STBulkImportReport, type STNotBroughtOver } from "../../lib/st-import-report";
+import { Checkbox } from "../ui/Checkbox";
+import { applySillyTavernKeys } from "../../lib/sillytavern-keys";
+import { uiLocale } from "../../lib/format";
 
 interface Props {
   open: boolean;
@@ -37,6 +42,8 @@ interface ScanItemBase {
   path: string;
   name: string;
   modifiedAt: string | null;
+  /** This Engine already has it: shown as such and left unticked. */
+  alreadyImported?: boolean;
 }
 
 interface ScanResult {
@@ -46,10 +53,14 @@ interface ScanResult {
   characters: Array<ScanItemBase & { format: string }>;
   chats: Array<ScanItemBase & { characterName: string; folderName: string }>;
   groupChats: Array<ScanItemBase & { groupName: string; members: string[] }>;
-  presets: Array<ScanItemBase & { isBuiltin?: boolean }>;
+  presets: Array<ScanItemBase & { isBuiltin?: boolean; samplersOnly?: boolean }>;
   lorebooks: ScanItemBase[];
   backgrounds: ScanItemBase[];
   personas: Array<ScanItemBase & { description: string }>;
+  /** Global regex scripts from settings.json. */
+  regexScripts?: Array<ScanItemBase & { index: number }>;
+  /** In the folder with no matching feature here, named so nothing goes quietly. */
+  notBroughtOver?: STNotBroughtOver;
 }
 
 interface ImportResult {
@@ -63,8 +74,25 @@ interface ImportResult {
     lorebooks: number;
     backgrounds: number;
     personas: number;
+    regexScripts?: number;
   };
+  /** Left out because this Engine already had them. */
+  skipped?: {
+    characters: number;
+    chats: number;
+    groupChats: number;
+    personas?: number;
+    presets?: number;
+    lorebooks?: number;
+    regexScripts?: number;
+  };
+  /** What came along beyond the counts (Author's Notes, personas, preset settings), and what didn't. */
+  report?: STBulkImportReport;
   errors: string[];
+}
+
+interface ImportJobStatus {
+  job: { id: string; running: boolean; progress: ImportProgress | null; result: ImportResult | null } | null;
 }
 
 interface ImportProgress {
@@ -76,7 +104,8 @@ interface ImportProgress {
 }
 
 type Phase = "input" | "scanning" | "preview" | "importing" | "done";
-type CategoryKey = "characters" | "chats" | "groupChats" | "presets" | "lorebooks" | "backgrounds" | "personas";
+type CategoryKey =
+  "characters" | "chats" | "groupChats" | "presets" | "lorebooks" | "backgrounds" | "personas" | "regexScripts";
 type SelectionState = Record<CategoryKey, string[]>;
 type TagImportMode = "all" | "none" | "existing";
 
@@ -88,8 +117,64 @@ const TAG_IMPORT_OPTIONS: Array<{ value: TagImportMode; label: string; descripti
 
 const REGEX_SCOPE_OPTIONS: Array<{ value: "character" | "global"; label: string; description: string }> = [
   { value: "character", label: "Character only", description: "Scripts apply only to each bot." },
-  { value: "global", label: "Global", description: "Add to Presets → Regexes for every chat." },
+  { value: "global", label: "Global", description: "Add to Presets › Regexes for every chat." },
 ];
+
+type EmbeddedLorebookChoice = "all" | "hidden" | "none";
+
+const EMBEDDED_LOREBOOK_OPTIONS: Array<{ value: EmbeddedLorebookChoice; label: string; description: string }> = [
+  {
+    value: "all",
+    label: "ui.modals.importcharactermodal.ovLorebooksAll",
+    description: "ui.modals.importcharactermodal.lorebooksAllHint",
+  },
+  {
+    value: "hidden",
+    label: "ui.modals.importcharactermodal.ovLorebooksHidden",
+    description: "ui.modals.importcharactermodal.lorebooksHiddenHint",
+  },
+  {
+    value: "none",
+    label: "ui.modals.importcharactermodal.ovLorebooksNone",
+    description: "ui.modals.importcharactermodal.lorebooksNoneHint",
+  },
+];
+
+/** The new layout's pickers: the same short labels and hints as the Import character window. */
+const OV_TAG_OPTIONS: Array<{ value: TagImportMode; short: string; description: string }> = [
+  {
+    value: "all",
+    short: "ui.modals.importcharactermodal.ovTagsAll",
+    description: "ui.modals.importcharactermodal.tagsAllHint",
+  },
+  {
+    value: "none",
+    short: "ui.modals.importcharactermodal.ovTagsNone",
+    description: "ui.modals.importcharactermodal.tagsNoneHint",
+  },
+  {
+    value: "existing",
+    short: "ui.modals.importcharactermodal.ovTagsExisting",
+    description: "ui.modals.importcharactermodal.tagsExistingHint",
+  },
+];
+const OV_REGEX_OPTIONS: Array<{ value: "character" | "global"; short: string; description: string }> = [
+  {
+    value: "character",
+    short: "ui.modals.stbulkimportmodal.ovScopeEachCharacter",
+    description: "ui.modals.stbulkimportmodal.scopeEachCharacterHint",
+  },
+  {
+    value: "global",
+    short: "ui.modals.importcharactermodal.ovScopeGlobal",
+    description: "ui.modals.importcharactermodal.scopeGlobalHint",
+  },
+];
+const OV_LOREBOOK_OPTIONS = EMBEDDED_LOREBOOK_OPTIONS.map(({ value, label, description }) => ({
+  value,
+  short: label,
+  description,
+}));
 
 type ApiErrorPayload = {
   error?: unknown;
@@ -108,7 +193,8 @@ async function readJsonResponse<T>(res: Response): Promise<{ data: T | null; raw
 }
 
 function describeResponseError(res: Response, data: ApiErrorPayload | null, raw: string, fallback: string): string {
-  const status = [res.status, res.statusText].filter(Boolean).join(" ");
+  // The server answers refusals with 200 and success: false, so the status only says something when it failed.
+  const status = res.ok ? "" : [res.status, res.statusText].filter(Boolean).join(" ");
   const detail =
     typeof data?.error === "string" ? data.error : typeof data?.message === "string" ? data.message : raw.trim();
 
@@ -116,14 +202,17 @@ function describeResponseError(res: Response, data: ApiErrorPayload | null, raw:
 }
 
 function buildInitialSelection(scan: ScanResult): SelectionState {
+  const fresh = <T extends ScanItemBase>(items: T[]) =>
+    items.filter((item) => !item.alreadyImported).map((item) => item.id);
   return {
-    characters: scan.characters.map((item) => item.id),
-    chats: scan.chats.map((item) => item.id),
-    groupChats: scan.groupChats.map((item) => item.id),
-    presets: scan.presets.filter((item) => !item.isBuiltin).map((item) => item.id),
-    lorebooks: scan.lorebooks.map((item) => item.id),
+    characters: fresh(scan.characters),
+    chats: fresh(scan.chats),
+    groupChats: fresh(scan.groupChats),
+    presets: fresh(scan.presets.filter((item) => !item.isBuiltin)),
+    lorebooks: fresh(scan.lorebooks),
     backgrounds: scan.backgrounds.map((item) => item.id),
     personas: scan.personas.map((item) => item.id),
+    regexScripts: (scan.regexScripts ?? []).map((item) => item.id),
   };
 }
 
@@ -131,7 +220,7 @@ function formatModifiedAt(value: string | null) {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleString(undefined, {
+  return date.toLocaleString(uiLocale(), {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -154,13 +243,23 @@ export function STBulkImportModal({ open, onClose }: Props) {
     lorebooks: [],
     backgrounds: [],
     personas: [],
+    regexScripts: [],
   });
   const [importResult, setImportResult] = useState<ImportResult | null>(null);
   const [progress, setProgress] = useState<ImportProgress | null>(null);
   const [error, setError] = useState("");
   const [characterTagImportMode, setCharacterTagImportMode] = useState<TagImportMode>("all");
   const [regexScriptScope, setRegexScriptScope] = useState<"character" | "global">("character");
+  const [embeddedLorebooks, setEmbeddedLorebooks] = useState<EmbeddedLorebookChoice>("all");
+  const [skipAlreadyImported, setSkipAlreadyImported] = useState(true);
+  // Off by default: ticking it turns on Enter sends in Roleplay and arrow-key swipes once the import finishes.
+  const [useStKeys, setUseStKeys] = useState(false);
+  const [stKeysApplied, setStKeysApplied] = useState(false);
+  const stKeysRequestedRef = useRef(false);
+  const followingRef = useRef(false);
+  const importTags = useImportTagChoice();
   const qc = useQueryClient();
+  const overhaulActive = useOverhaulLook();
 
   const reset = useCallback(() => {
     setPhase("input");
@@ -174,13 +273,27 @@ export function STBulkImportModal({ open, onClose }: Props) {
       lorebooks: [],
       backgrounds: [],
       personas: [],
+      regexScripts: [],
     });
     setImportResult(null);
     setProgress(null);
     setError("");
     setCharacterTagImportMode("all");
     setRegexScriptScope("character");
+    setEmbeddedLorebooks("all");
+    setSkipAlreadyImported(true);
+    setUseStKeys(false);
+    setStKeysApplied(false);
+    stKeysRequestedRef.current = false;
   }, []);
+
+  // The keys change only when the confirmed import actually finished.
+  useEffect(() => {
+    if (!importResult?.success || !stKeysRequestedRef.current) return;
+    stKeysRequestedRef.current = false;
+    applySillyTavernKeys();
+    setStKeysApplied(true);
+  }, [importResult]);
 
   const handleClose = useCallback(() => {
     reset();
@@ -218,37 +331,51 @@ export function STBulkImportModal({ open, onClose }: Props) {
   const [browserFolders, setBrowserFolders] = useState<string[]>([]);
   const [browserLoading, setBrowserLoading] = useState(false);
 
-  const loadDirectory = useCallback(async (dirPath?: string) => {
-    setBrowserLoading(true);
-    try {
-      const res = await api.raw("/import/list-directory", {
-        method: "POST",
-        body: JSON.stringify({ path: dirPath || "" }),
-      });
-      const { data, raw } = await readJsonResponse<{
-        success: boolean;
-        path?: string;
-        folderToken?: string;
-        folders?: string[];
-        error?: string;
-      }>(res);
-      if (!res.ok || !data?.success || !data.path) {
+  const loadDirectory = useCallback(
+    async (dirPath?: string): Promise<boolean> => {
+      setBrowserLoading(true);
+      try {
+        const res = await api.raw("/import/list-directory", {
+          method: "POST",
+          body: JSON.stringify({ path: dirPath || "" }),
+        });
+        const { data, raw } = await readJsonResponse<{
+          success: boolean;
+          path?: string;
+          folderToken?: string;
+          folders?: string[];
+          error?: string;
+        }>(res);
+        if (!res.ok || !data?.success || !data.path) {
+          // A typed path outside the home folder can't be browsed: open the home folder instead of a dead end.
+          if (dirPath && res.ok && (await loadDirectory(undefined))) {
+            // The typed path is still the one a scan sends, so it must not carry the home folder's token.
+            setFolderToken(null);
+            setError(localizeUi("ui.modals.stbulkimportmodal.browseOpenedHome"));
+            return false;
+          }
+          setBrowserFolders([]);
+          setFolderToken(null);
+          setError(describeResponseError(res, data, raw, "Unable to list directories"));
+          return false;
+        }
+        setBrowserPath(data.path);
+        setFolderToken(data.folderToken ?? null);
+        setBrowserFolders(data.folders ?? []);
+        // A folder that opens clears the error a folder before it left.
+        setError("");
+        return true;
+      } catch (err) {
         setBrowserFolders([]);
         setFolderToken(null);
-        setError(describeResponseError(res, data, raw, "Unable to list directories"));
-        return;
+        setError(err instanceof Error ? err.message : "Unable to list directories");
+        return false;
+      } finally {
+        setBrowserLoading(false);
       }
-      setBrowserPath(data.path);
-      setFolderToken(data.folderToken ?? null);
-      setBrowserFolders(data.folders ?? []);
-    } catch (err) {
-      setBrowserFolders([]);
-      setFolderToken(null);
-      setError(err instanceof Error ? err.message : "Unable to list directories");
-    } finally {
-      setBrowserLoading(false);
-    }
-  }, []);
+    },
+    [localizeUi],
+  );
 
   const handleBrowse = useCallback(async () => {
     setPicking(true);
@@ -295,8 +422,64 @@ export function STBulkImportModal({ open, onClose }: Props) {
     });
   }, []);
 
+  // Picks up an import the server is still running when this window lost its progress stream
+  // (closed, reloaded, connection dropped). The old window said "failed" here, and running it
+  // again imported every chat a second time.
+  const followImport = useCallback(async () => {
+    if (followingRef.current) return;
+    followingRef.current = true;
+    setPhase("importing");
+    setError("");
+    try {
+      for (let failures = 0; failures < 30;) {
+        let status: ImportJobStatus;
+        try {
+          status = await api.get<ImportJobStatus>("/import/st-bulk/status");
+          failures = 0;
+        } catch {
+          failures++;
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+          continue;
+        }
+        const job = status.job;
+        if (!job) break;
+        if (job.progress) setProgress(job.progress);
+        if (!job.running) {
+          if (job.result) {
+            setImportResult(job.result);
+            setPhase("done");
+            qc.invalidateQueries();
+            return;
+          }
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+      setError(localizeUi("ui.modals.stbulkimportmodal.streamClosedEarly"));
+      setPhase("preview");
+    } finally {
+      followingRef.current = false;
+    }
+  }, [qc, localizeUi]);
+
+  // Opening the window while an import runs shows that import instead of a fresh form.
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    void api
+      .get<ImportJobStatus>("/import/st-bulk/status")
+      .then((status) => {
+        if (!cancelled && status.job?.running) void followImport();
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [open, followImport]);
+
   const handleImport = useCallback(async () => {
     if (!folderPath.trim()) return;
+    stKeysRequestedRef.current = useStKeys;
     setPhase("importing");
     setProgress(null);
     setError("");
@@ -307,10 +490,23 @@ export function STBulkImportModal({ open, onClose }: Props) {
         body: JSON.stringify({
           folderPath: folderPath.trim(),
           folderToken,
-          options: { ...selection, characterTagImportMode, regexScriptScope },
+          options: {
+            ...selection,
+            characterTagImportMode,
+            regexScriptScope,
+            importEmbeddedLorebook: embeddedLorebooks !== "none",
+            hideEmbeddedLorebook: embeddedLorebooks === "hidden",
+            importTags: importTags.choice,
+            skipAlreadyImported,
+          },
         }),
       });
 
+      if (res.status === 409) {
+        // Already running (another tab, or a run this window lost track of): show that one.
+        void followImport();
+        return;
+      }
       if (!res.ok) {
         const { data, raw } = await readJsonResponse<ApiErrorPayload>(res);
         setError(describeResponseError(res, data, raw, "Import failed"));
@@ -327,6 +523,7 @@ export function STBulkImportModal({ open, onClose }: Props) {
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
+      let finished = false;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -351,6 +548,7 @@ export function STBulkImportModal({ open, onClose }: Props) {
               setProgress(parsed as ImportProgress);
             } else if (eventType === "done") {
               setImportResult(parsed as ImportResult);
+              finished = true;
               setPhase("done");
               qc.invalidateQueries();
             }
@@ -359,11 +557,44 @@ export function STBulkImportModal({ open, onClose }: Props) {
           }
         }
       }
+      if (!finished) {
+        // A plain JSON reply (expired folder token, bad mode) has no SSE frames, so it is still in the buffer.
+        let serverError: unknown;
+        try {
+          serverError = (JSON.parse(buffer.trim()) as ApiErrorPayload).error;
+        } catch {
+          // Not JSON: the stream closed early.
+        }
+        if (typeof serverError === "string") {
+          setError(serverError.slice(0, 500));
+          setPhase("preview");
+        } else {
+          // The stream closed early, but the import runs on the server: keep showing it.
+          void followImport();
+        }
+      }
     } catch (err) {
+      if (err instanceof TypeError || (err instanceof DOMException && err.name !== "AbortError")) {
+        // Connection lost mid-stream; the server keeps importing.
+        void followImport();
+        return;
+      }
       setError(err instanceof Error ? `Import failed: ${err.message}` : "Import failed — server error");
       setPhase("preview");
     }
-  }, [characterTagImportMode, regexScriptScope, folderPath, folderToken, qc, selection]);
+  }, [
+    characterTagImportMode,
+    regexScriptScope,
+    embeddedLorebooks,
+    folderPath,
+    folderToken,
+    qc,
+    selection,
+    importTags.choice,
+    skipAlreadyImported,
+    useStKeys,
+    followImport,
+  ]);
 
   const hasAnySelected = Object.values(selection).some((ids) => ids.length > 0);
   const builtinPresetCount = scanResult?.presets.filter((item) => item.isBuiltin).length ?? 0;
@@ -372,21 +603,26 @@ export function STBulkImportModal({ open, onClose }: Props) {
     <Modal
       open={open}
       onClose={handleClose}
+      closeDisabled={phase === "importing"}
       title={localizeUi("ui.modals.stbulkimportmodal.importFromSillytavern")}
       width="max-w-3xl"
     >
       <div className="flex flex-col gap-4">
         {(phase === "input" || phase === "scanning") && (
           <>
-            <p className="text-xs text-[var(--muted-foreground)]">
+            <p className={overhaulActive ? "ov-stimp__intro" : "text-xs text-[var(--muted-foreground)]"}>
               {localizeUi("ui.modals.stbulkimportmodal.selectOrEnterThePathToYourSillytavernInstallation")}
             </p>
 
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium">
-                {localizeUi("ui.modals.stbulkimportmodal.sillytavernFolderPath")}
+            <div className={overhaulActive ? "ov-imp__pick" : "flex flex-col gap-1.5"}>
+              <label className={overhaulActive ? "ov-imp__label" : "text-xs font-medium"}>
+                {localizeUi(
+                  overhaulActive
+                    ? "ui.modals.stbulkimportmodal.ovFolder"
+                    : "ui.modals.stbulkimportmodal.sillytavernFolderPath",
+                )}
               </label>
-              <div className="flex gap-2 max-sm:flex-col">
+              <div className={overhaulActive ? "ov-stimp__pathrow" : "flex gap-2 max-sm:flex-col"}>
                 <input
                   type="text"
                   value={folderPath}
@@ -396,7 +632,11 @@ export function STBulkImportModal({ open, onClose }: Props) {
                   }}
                   placeholder={localizeUi("ui.modals.stbulkimportmodal.pathToSillytavern")}
                   disabled={phase === "scanning"}
-                  className="flex-1 rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs outline-none ring-1 ring-transparent placeholder:text-[var(--muted-foreground)]/50 focus:ring-[var(--primary)]"
+                  className={
+                    overhaulActive
+                      ? "ov-stimp__path"
+                      : "flex-1 rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs max-sm:text-base outline-none ring-1 ring-transparent placeholder:text-[var(--muted-foreground)]/50 focus:ring-[var(--primary)]"
+                  }
                   onKeyDown={(e) => {
                     if (e.key === "Enter") handleScan();
                   }}
@@ -404,10 +644,14 @@ export function STBulkImportModal({ open, onClose }: Props) {
                 <button
                   onClick={handleBrowse}
                   disabled={phase === "scanning" || picking}
-                  className="flex items-center justify-center gap-1 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium transition-all hover:bg-[var(--secondary)] active:scale-95 disabled:opacity-50"
+                  className={
+                    overhaulActive
+                      ? "ov-btn"
+                      : "flex items-center justify-center gap-1 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium max-sm:min-h-11 max-sm:text-sm transition-all hover:bg-[var(--secondary)] active:scale-95 disabled:opacity-50"
+                  }
                   title={localizeUi("ui.modals.stbulkimportmodal.browseForFolder")}
                 >
-                  {picking ? <Loader2 size="0.875rem" className="animate-spin" /> : <FolderOpen size="0.875rem" />}
+                  {picking ? <Spinner size="sm" /> : <FolderOpen size="0.875rem" />}
                   {localizeUi("ui.modals.stbulkimportmodal.browse")}
                 </button>
               </div>
@@ -429,7 +673,7 @@ export function STBulkImportModal({ open, onClose }: Props) {
                   >
                     <ArrowLeft size="0.75rem" />
                   </button>
-                  <span className="flex-1 truncate font-mono text-[0.625rem] text-[var(--muted-foreground)]">
+                  <span className="flex-1 truncate font-mono text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
                     {browserPath || "/"}
                   </span>
                   <button
@@ -437,7 +681,7 @@ export function STBulkImportModal({ open, onClose }: Props) {
                       setFolderPath(browserPath);
                       setShowFolderBrowser(false);
                     }}
-                    className="rounded-lg bg-[var(--primary)] px-2.5 py-1 text-[0.625rem] font-medium text-[var(--primary-foreground)] transition-all hover:opacity-90 active:scale-95"
+                    className="rounded-lg bg-[var(--primary)] px-2.5 py-1 text-[0.625rem] max-sm:text-[13px] font-medium text-[var(--primary-foreground)] transition-all hover:opacity-90 active:scale-95"
                   >
                     {localizeUi("ui.modals.stbulkimportmodal.selectThisFolder")}
                   </button>
@@ -445,10 +689,10 @@ export function STBulkImportModal({ open, onClose }: Props) {
                 <div className="max-h-48 overflow-y-auto p-1">
                   {browserLoading ? (
                     <div className="flex items-center justify-center py-4">
-                      <Loader2 size="0.875rem" className="animate-spin text-[var(--muted-foreground)]" />
+                      <Spinner size="sm" className="text-[var(--muted-foreground)]" />
                     </div>
                   ) : browserFolders.length === 0 ? (
-                    <p className="py-3 text-center text-[0.625rem] text-[var(--muted-foreground)]">
+                    <p className="py-3 text-center text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
                       {localizeUi("ui.modals.stbulkimportmodal.noSubfolders")}
                     </p>
                   ) : (
@@ -474,18 +718,18 @@ export function STBulkImportModal({ open, onClose }: Props) {
             <button
               onClick={handleScan}
               disabled={!folderPath.trim() || phase === "scanning"}
-              className={cn(
-                "ov-stscan flex items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-xs font-medium transition-all",
-                folderPath.trim() && phase !== "scanning"
-                  ? "bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 active:scale-95"
-                  : "cursor-not-allowed bg-[var(--secondary)] text-[var(--muted-foreground)] opacity-50",
-              )}
+              className={
+                overhaulActive
+                  ? "ov-btn ov-btn--primary ov-stscan"
+                  : cn(
+                      "flex items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-xs font-medium transition-all",
+                      folderPath.trim() && phase !== "scanning"
+                        ? "bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 active:scale-95"
+                        : "cursor-not-allowed bg-[var(--secondary)] text-[var(--muted-foreground)] opacity-50",
+                    )
+              }
             >
-              {phase === "scanning" ? (
-                <Loader2 size="0.875rem" className="animate-spin" />
-              ) : (
-                <FolderSearch size="0.875rem" />
-              )}
+              {phase === "scanning" ? <Spinner size="sm" /> : <FolderSearch size="0.875rem" />}
               {phase === "scanning"
                 ? localizeUi("ui.modals.stbulkimportmodal.scanning")
                 : localizeUi("ui.modals.stbulkimportmodal.scanFolder")}
@@ -498,7 +742,13 @@ export function STBulkImportModal({ open, onClose }: Props) {
               </div>
             )}
 
-            <div className="rounded-lg bg-[var(--secondary)]/50 p-2.5 text-[0.625rem] text-[var(--muted-foreground)] ring-1 ring-[var(--border)]">
+            <div
+              className={
+                overhaulActive
+                  ? "ov-stimp__tip"
+                  : "rounded-lg bg-[var(--secondary)]/50 p-2.5 text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)] ring-1 ring-[var(--border)]"
+              }
+            >
               <strong>{localizeUi("ui.panels.themessettings.tip")}</strong>{" "}
               {localizeUi("ui.modals.stbulkimportmodal.thisIsTheMainSillytavernFolderUsuallyTheOne")}{" "}
               <code className="rounded bg-[var(--secondary)] px-1">data/</code> {localizeUi("ui.noodle.noodlehome.or")}{" "}
@@ -509,11 +759,29 @@ export function STBulkImportModal({ open, onClose }: Props) {
 
         {phase === "preview" && scanResult && (
           <>
-            <div className="flex items-start gap-2 rounded-lg bg-emerald-500/10 p-2.5 text-xs text-emerald-400">
+            {error && (
+              <div className="flex items-start gap-2 rounded-lg bg-[var(--destructive)]/10 p-3 text-xs text-[var(--destructive)]">
+                <XCircle size="0.875rem" className="mt-0.5 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+            <div
+              className={
+                overhaulActive
+                  ? "ov-stimp__found"
+                  : "flex items-start gap-2 rounded-lg bg-emerald-500/10 p-2.5 text-xs text-emerald-400"
+              }
+            >
               <CheckCircle size="0.875rem" className="mt-0.5 shrink-0" />
               <span>
                 {localizeUi("ui.modals.stbulkimportmodal.foundSillytavernDataIn")}{" "}
-                <code className="rounded bg-[var(--secondary)] px-1 text-[0.625rem]">{scanResult.dataDir}</code>
+                <code
+                  className={
+                    overhaulActive ? undefined : "rounded bg-[var(--secondary)] px-1 text-[0.625rem] max-sm:text-[13px]"
+                  }
+                >
+                  {scanResult.dataDir}
+                </code>
               </span>
             </div>
 
@@ -528,12 +796,18 @@ export function STBulkImportModal({ open, onClose }: Props) {
               </div>
             )}
 
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium">
+            <div className={overhaulActive ? "ov-stimp__cats" : "space-y-3"}>
+              <div className={overhaulActive ? "ov-stimp__catshead" : "flex items-center justify-between gap-2"}>
+                <span className={overhaulActive ? undefined : "text-xs font-medium"}>
                   {localizeUi("ui.modals.stbulkimportmodal.chooseExactlyWhatToImport")}
                 </span>
-                <span className="text-[0.6875rem] text-[var(--muted-foreground)]">
+                <span
+                  className={
+                    overhaulActive
+                      ? "ov-stimp__count"
+                      : "text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]"
+                  }
+                >
                   {localizeUi("ui.modals.stbulkimportmodal.selectedItems", {
                     count: Object.values(selection).reduce((sum, ids) => sum + ids.length, 0),
                   })}
@@ -564,12 +838,12 @@ export function STBulkImportModal({ open, onClose }: Props) {
                 }}
               />
 
-              {scanResult.characters.length > 0 && (
+              {!overhaulActive && scanResult.characters.length > 0 && (
                 <div className="rounded-lg border border-[var(--border)] bg-[var(--secondary)]/40 p-3">
                   <p className="text-xs font-medium text-[var(--foreground)]">
                     {localizeUi("ui.modals.stbulkimportmodal.importedCharacterTags")}
                   </p>
-                  <p className="mt-0.5 text-[0.6875rem] text-[var(--muted-foreground)]">
+                  <p className="mt-0.5 text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
                     {localizeUi("ui.modals.stbulkimportmodal.chooseHowSourceSiteTagsAreAppliedToImported")}
                   </p>
                   <div className="mt-2 grid gap-2 sm:grid-cols-3">
@@ -591,7 +865,7 @@ export function STBulkImportModal({ open, onClose }: Props) {
                           className="sr-only"
                         />
                         <span className="block text-xs font-medium text-[var(--foreground)]">{option.label}</span>
-                        <span className="mt-1 block text-[0.625rem] leading-snug text-[var(--muted-foreground)]">
+                        <span className="mt-1 block text-[0.625rem] max-sm:text-[13px] leading-snug text-[var(--muted-foreground)]">
                           {option.description}
                         </span>
                       </label>
@@ -600,12 +874,12 @@ export function STBulkImportModal({ open, onClose }: Props) {
                 </div>
               )}
 
-              {scanResult.characters.length > 0 && (
+              {!overhaulActive && scanResult.characters.length > 0 && (
                 <div className="rounded-lg border border-[var(--border)] bg-[var(--secondary)]/40 p-3">
                   <p className="text-xs font-medium text-[var(--foreground)]">
                     {localizeUi("ui.modals.importcharactermodal.importedRegexScripts")}
                   </p>
-                  <p className="mt-0.5 text-[0.6875rem] text-[var(--muted-foreground)]">
+                  <p className="mt-0.5 text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
                     {localizeUi("ui.modals.stbulkimportmodal.keepEachBotSEmbeddedFindReplaceScriptsScoped")}
                   </p>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -627,8 +901,46 @@ export function STBulkImportModal({ open, onClose }: Props) {
                           className="sr-only"
                         />
                         <span className="block text-xs font-medium text-[var(--foreground)]">{option.label}</span>
-                        <span className="mt-1 block text-[0.625rem] leading-snug text-[var(--muted-foreground)]">
+                        <span className="mt-1 block text-[0.625rem] max-sm:text-[13px] leading-snug text-[var(--muted-foreground)]">
                           {option.description}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {!overhaulActive && scanResult.characters.length > 0 && (
+                <div className="rounded-lg border border-[var(--border)] bg-[var(--secondary)]/40 p-3">
+                  <p className="text-xs font-medium text-[var(--foreground)]">
+                    {localizeUi("ui.modals.importcharactermodal.embeddedLorebooks")}
+                  </p>
+                  <p className="mt-0.5 text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
+                    {localizeUi("ui.modals.stbulkimportmodal.embeddedLorebooksHint")}
+                  </p>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                    {EMBEDDED_LOREBOOK_OPTIONS.map((option) => (
+                      <label
+                        key={option.value}
+                        className={`cursor-pointer rounded-lg border px-3 py-2 transition-colors ${
+                          embeddedLorebooks === option.value
+                            ? "border-[var(--primary)] bg-[var(--primary)]/10"
+                            : "border-[var(--border)] bg-[var(--background)]/40 hover:border-[var(--muted-foreground)]"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="bulkEmbeddedLorebooks"
+                          value={option.value}
+                          checked={embeddedLorebooks === option.value}
+                          onChange={() => setEmbeddedLorebooks(option.value)}
+                          className="sr-only"
+                        />
+                        <span className="block text-xs font-medium text-[var(--foreground)]">
+                          {localizeUi(option.label)}
+                        </span>
+                        <span className="mt-1 block text-[0.625rem] max-sm:text-[13px] leading-snug text-[var(--muted-foreground)]">
+                          {localizeUi(option.description)}
                         </span>
                       </label>
                     ))}
@@ -650,13 +962,12 @@ export function STBulkImportModal({ open, onClose }: Props) {
                 }
                 onSelectNone={() => updateCategorySelection("chats", [])}
                 getItemLabel={(item) => item.name || item.characterName}
+                // One readable line like a character's: whose chat it is and when it changed.
                 renderDetails={(item) => {
                   const modified = formatModifiedAt(item.modifiedAt);
                   return (
                     <span>
-                      {localizeUi("ui.modals.stbulkimportmodal.folder")} {item.folderName}{" "}
-                      {localizeUi("ui.modals.stbulkimportmodal.filename")} {item.name}{" "}
-                      {localizeUi("ui.modals.stbulkimportmodal.charactername")} {item.characterName}
+                      {item.characterName || item.folderName}
                       {modifiedDetail(modified)}
                     </span>
                   );
@@ -710,13 +1021,19 @@ export function STBulkImportModal({ open, onClose }: Props) {
                       {item.isBuiltin
                         ? localizeUi("ui.modals.stbulkimportmodal.detectedBuiltInPreset")
                         : localizeUi("ui.modals.stbulkimportmodal.customOrUserPreset")}
+                      {item.samplersOnly ? (
+                        <>
+                          <span aria-hidden="true"> · </span>
+                          {localizeUi("ui.modals.stbulkimportmodal.samplersOnly")}
+                        </>
+                      ) : null}
                       {modifiedDetail(modified)}
                     </span>
                   );
                 }}
                 renderBadge={(item) =>
                   item.isBuiltin ? (
-                    <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[0.5625rem] font-medium text-amber-400">
+                    <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[0.5625rem] max-sm:text-[13px] font-medium text-amber-400">
                       {localizeUi("ui.modals.stbulkimportmodal.builtIn")}
                     </span>
                   ) : null
@@ -793,7 +1110,60 @@ export function STBulkImportModal({ open, onClose }: Props) {
                   );
                 }}
               />
+
+              <SelectableImportCategory
+                icon={<Regex size="0.875rem" />}
+                label={localizeUi("ui.modals.stbulkimportmodal.regexScripts")}
+                items={scanResult.regexScripts ?? []}
+                selectedIds={selection.regexScripts}
+                onToggleItem={(itemId, checked) => toggleCategoryItem("regexScripts", itemId, checked)}
+                onSelectAll={() =>
+                  updateCategorySelection(
+                    "regexScripts",
+                    (scanResult.regexScripts ?? []).map((item) => item.id),
+                  )
+                }
+                onSelectNone={() => updateCategorySelection("regexScripts", [])}
+                renderDetails={() => <span>{localizeUi("ui.modals.stbulkimportmodal.regexScriptsDetail")}</span>}
+              />
+
+              <NotBroughtOver counts={scanResult.notBroughtOver} />
             </div>
+
+            {overhaulActive && scanResult.characters.length > 0 && (
+              <>
+                <ImportOptionPicker
+                  label={localizeUi("ui.modals.importcharactermodal.ovCardTags")}
+                  help={localizeUi("ui.modals.importcharactermodal.helpCardTags")}
+                  helpLabel={localizeUi("ui.modals.importcharactermodal.aboutCardTags")}
+                  options={OV_TAG_OPTIONS}
+                  value={characterTagImportMode}
+                  onChange={setCharacterTagImportMode}
+                />
+                <ImportOptionPicker
+                  label={localizeUi("ui.modals.importcharactermodal.ovRegexScripts")}
+                  help={localizeUi("ui.modals.importcharactermodal.helpRegexScripts")}
+                  helpLabel={localizeUi("ui.modals.importcharactermodal.aboutRegexScripts")}
+                  options={OV_REGEX_OPTIONS}
+                  value={regexScriptScope}
+                  onChange={setRegexScriptScope}
+                />
+                <ImportOptionPicker
+                  label={localizeUi("ui.modals.importcharactermodal.ovLorebooks")}
+                  help={localizeUi("ui.modals.importcharactermodal.helpLorebooks")}
+                  helpLabel={localizeUi("ui.modals.importcharactermodal.aboutLorebooks")}
+                  options={OV_LOREBOOK_OPTIONS}
+                  value={embeddedLorebooks}
+                  onChange={setEmbeddedLorebooks}
+                />
+              </>
+            )}
+
+            <ImportTagChecks value={importTags.choice} onChange={importTags.setChoice} sources={["ST"]} />
+
+            <SkipAlreadyImportedCheck value={skipAlreadyImported} onChange={setSkipAlreadyImported} />
+
+            <SillyTavernKeysCheck value={useStKeys} onChange={setUseStKeys} />
 
             {error && (
               <div className="flex items-start gap-2 rounded-lg bg-[var(--destructive)]/10 p-3 text-xs text-[var(--destructive)]">
@@ -802,22 +1172,30 @@ export function STBulkImportModal({ open, onClose }: Props) {
               </div>
             )}
 
-            <div className="flex items-center gap-2 max-sm:flex-col">
+            <div className={overhaulActive ? "ov-stimp__actions" : "flex items-center gap-2 max-sm:flex-col"}>
               <button
                 onClick={reset}
-                className="flex-1 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium transition-all hover:bg-[var(--secondary)] active:scale-95"
+                className={
+                  overhaulActive
+                    ? "ov-btn"
+                    : "flex-1 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium transition-all hover:bg-[var(--secondary)] active:scale-95"
+                }
               >
                 {localizeUi("ui.noodle.noodlerframe.back")}
               </button>
               <button
                 onClick={handleImport}
                 disabled={!hasAnySelected}
-                className={cn(
-                  "flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-all active:scale-95",
-                  hasAnySelected
-                    ? "bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90"
-                    : "cursor-not-allowed bg-[var(--secondary)] text-[var(--muted-foreground)] opacity-60",
-                )}
+                className={
+                  overhaulActive
+                    ? "ov-btn ov-btn--primary"
+                    : cn(
+                        "flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-all active:scale-95",
+                        hasAnySelected
+                          ? "bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90"
+                          : "cursor-not-allowed bg-[var(--secondary)] text-[var(--muted-foreground)] opacity-60",
+                      )
+                }
               >
                 <Import size="0.875rem" />
                 {localizeUi("ui.modals.stbulkimportmodal.importSelected")}
@@ -828,7 +1206,7 @@ export function STBulkImportModal({ open, onClose }: Props) {
 
         {phase === "importing" && (
           <div className="flex flex-col items-center gap-4 py-6">
-            <Loader2 size="2rem" className="animate-spin text-[var(--primary)]" />
+            <Spinner size="lg" className="text-[var(--primary)] h-[2rem] w-[2rem]" />
             <p className="text-sm font-medium">{localizeUi("ui.modals.stbulkimportmodal.importingYourData")}</p>
             {progress ? (
               <div className="flex w-full flex-col gap-2">
@@ -844,9 +1222,11 @@ export function STBulkImportModal({ open, onClose }: Props) {
                     style={{ width: `${Math.round((progress.current / Math.max(progress.total, 1)) * 100)}%` }}
                   />
                 </div>
-                <p className="truncate text-[0.6875rem] text-[var(--muted-foreground)]">{progress.item}</p>
+                <p className="truncate text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
+                  {progress.item}
+                </p>
 
-                <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[0.625rem] text-[var(--muted-foreground)]">
+                <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
                   {progress.imported.characters > 0 && (
                     <span>
                       {localizeUi("ui.modals.stbulkimportmodal.importedCharacters", {
@@ -925,43 +1305,42 @@ export function STBulkImportModal({ open, onClose }: Props) {
             </div>
 
             {importResult.success && (
-              <div className="grid grid-cols-2 gap-2">
-                <StatCard
-                  icon={<Users size="0.875rem" />}
-                  label={localizeUi("navigation.topbar.characters")}
-                  count={importResult.imported.characters}
-                />
-                <StatCard
-                  icon={<MessageSquare size="0.875rem" />}
-                  label={localizeUi("navigation.common.chats")}
-                  count={importResult.imported.chats}
-                />
-                <StatCard
-                  icon={<Users size="0.875rem" />}
-                  label={localizeUi("ui.modals.stbulkimportmodal.groupChats")}
-                  count={importResult.imported.groupChats}
-                />
-                <StatCard
-                  icon={<FileText size="0.875rem" />}
-                  label={localizeUi("navigation.topbar.presets")}
-                  count={importResult.imported.presets}
-                />
-                <StatCard
-                  icon={<BookOpen size="0.875rem" />}
-                  label={localizeUi("navigation.topbar.lorebooks")}
-                  count={importResult.imported.lorebooks}
-                />
-                <StatCard
-                  icon={<Image size="0.875rem" />}
-                  label={localizeUi("settings.controls.backgroundGeneration.label")}
-                  count={importResult.imported.backgrounds}
-                />
-                <StatCard
-                  icon={<UserCircle size="0.875rem" />}
-                  label={localizeUi("navigation.topbar.personas")}
-                  count={importResult.imported.personas}
-                />
-              </div>
+              <ImportResultList
+                rows={[
+                  ["navigation.topbar.characters", importResult.imported.characters, importResult.skipped?.characters],
+                  ["navigation.common.chats", importResult.imported.chats, importResult.skipped?.chats],
+                  [
+                    "ui.modals.stbulkimportmodal.groupChats",
+                    importResult.imported.groupChats,
+                    importResult.skipped?.groupChats,
+                  ],
+                  ["navigation.topbar.presets", importResult.imported.presets, importResult.skipped?.presets],
+                  ["navigation.topbar.lorebooks", importResult.imported.lorebooks, importResult.skipped?.lorebooks],
+                  ["settings.controls.backgroundGeneration.label", importResult.imported.backgrounds],
+                  ["navigation.topbar.personas", importResult.imported.personas, importResult.skipped?.personas],
+                  [
+                    "ui.modals.stbulkimportmodal.regexScripts",
+                    importResult.imported.regexScripts ?? 0,
+                    importResult.skipped?.regexScripts,
+                  ],
+                ]}
+              />
+            )}
+
+            {importResult.success ? <NotBroughtOver counts={importResult.report?.notBroughtOver} /> : null}
+
+            {importResult.success && stKeysApplied ? (
+              <p className="text-xs text-[var(--muted-foreground)]" data-mari-part="st-import-keys-applied">
+                {localizeUi("ui.modals.stbulkimportmodal.stKeysApplied")}
+              </p>
+            ) : null}
+
+            {importResult.success && describeBulkImportReport(importResult.report, localizeUi).length > 0 && (
+              <ul className="flex list-disc flex-col gap-1 pl-4 text-xs text-[var(--muted-foreground)]">
+                {describeBulkImportReport(importResult.report, localizeUi).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
             )}
 
             {importResult.errors.length > 0 && (
@@ -972,7 +1351,7 @@ export function STBulkImportModal({ open, onClose }: Props) {
                     count: importResult.errors.length,
                   })}
                 </div>
-                <div className="max-h-24 overflow-y-auto text-[0.625rem] text-[var(--muted-foreground)]">
+                <div className="max-h-24 overflow-y-auto text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
                   {importResult.errors.map((warning, index) => (
                     <div key={`${warning}-${index}`} className="py-0.5">
                       {warning}
@@ -982,16 +1361,32 @@ export function STBulkImportModal({ open, onClose }: Props) {
               </div>
             )}
 
-            <button
-              onClick={handleClose}
-              className="rounded-lg bg-[var(--primary)] px-3 py-2 text-xs font-medium text-[var(--primary-foreground)] transition-all hover:opacity-90 active:scale-95"
-            >
-              {localizeUi("lorebook.editor.batch.done")}
-            </button>
+            <div className={overhaulActive ? "ov-stimp__actions" : "contents"}>
+              <button
+                onClick={handleClose}
+                className={
+                  overhaulActive
+                    ? "ov-btn ov-btn--primary"
+                    : "rounded-lg bg-[var(--primary)] px-3 py-2 text-xs font-medium text-[var(--primary-foreground)] transition-all hover:opacity-90 active:scale-95"
+                }
+              >
+                {localizeUi("lorebook.editor.batch.done")}
+              </button>
+            </div>
           </>
         )}
       </div>
     </Modal>
+  );
+}
+
+/** On a scanned item this Engine already has (found by the same check as "Skip what's already here"). */
+function AlreadyHereBadge() {
+  const { t: localizeUi } = useUiTranslation();
+  return (
+    <span className="shrink-0 rounded-full bg-[var(--secondary)] px-2 py-0.5 text-[0.5625rem] max-sm:text-[13px] font-medium text-[var(--muted-foreground)]">
+      {localizeUi("ui.modals.stbulkimportmodal.alreadyImported")}
+    </span>
   );
 }
 
@@ -1019,8 +1414,64 @@ function SelectableImportCategory<T extends ScanItemBase>({
   renderBadge?: (item: T) => React.ReactNode;
 }) {
   const { t: localizeUi } = useUiTranslation();
+  const overhaulActive = useOverhaulLook();
   const [expanded, setExpanded] = useState(items.length <= 8 && items.length > 0);
   const selectedSet = new Set(selectedIds);
+
+  if (overhaulActive) {
+    return (
+      <div className={cn("ov-stcat", items.length === 0 && "is-empty")}>
+        <div className="ov-stcat__head">
+          <span className="ov-stcat__icon">{icon}</span>
+          <span className="ov-stcat__name">{label}</span>
+          <span className="ov-stcat__count">
+            {selectedIds.length}/{items.length}
+          </span>
+          {items.length > 0 && (
+            <span className="ov-stcat__tools">
+              <button type="button" onClick={onSelectAll}>
+                {localizeUi("ui.noodle.stageprofilesourcepicker.all")}
+              </button>
+              <button type="button" onClick={onSelectNone}>
+                {localizeUi("ui.game.gamesurfacecomponent.none")}
+              </button>
+              <button
+                type="button"
+                className="ov-stcat__toggle"
+                aria-expanded={expanded}
+                aria-label={
+                  expanded
+                    ? localizeUi("ui.noodle.stageprofileview.hide")
+                    : localizeUi("ui.modals.selectableimportcategory.show")
+                }
+                onClick={() => setExpanded((prev) => !prev)}
+              >
+                <ChevronRight size="0.875rem" />
+              </button>
+            </span>
+          )}
+        </div>
+        {expanded && items.length > 0 && (
+          <div className="ov-stcat__items">
+            {items.map((item) => (
+              <label key={item.id} className="ov-stcat__item">
+                <input
+                  type="checkbox"
+                  checked={selectedSet.has(item.id)}
+                  onChange={(e) => onToggleItem(item.id, e.target.checked)}
+                  className="h-4 w-4 shrink-0 accent-[var(--primary)]"
+                />
+                <span className="ov-stcat__itemname">{getItemLabel ? getItemLabel(item) : item.name}</span>
+                {item.alreadyImported ? <AlreadyHereBadge /> : null}
+                {renderBadge?.(item)}
+                {renderDetails && <span className="ov-stcat__itemdetail">{renderDetails(item)}</span>}
+              </label>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-lg border border-[var(--border)]">
@@ -1043,21 +1494,21 @@ function SelectableImportCategory<T extends ScanItemBase>({
             <button
               type="button"
               onClick={onSelectAll}
-              className="rounded-md px-2 py-1 text-[0.625rem] font-medium text-[var(--primary)] transition-colors hover:bg-[var(--accent)]"
+              className="rounded-md px-2 py-1 text-[0.625rem] max-sm:text-[13px] font-medium text-[var(--primary)] transition-colors hover:bg-[var(--accent)]"
             >
               {localizeUi("ui.noodle.stageprofilesourcepicker.all")}
             </button>
             <button
               type="button"
               onClick={onSelectNone}
-              className="rounded-md px-2 py-1 text-[0.625rem] font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
+              className="rounded-md px-2 py-1 text-[0.625rem] max-sm:text-[13px] font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
             >
               {localizeUi("ui.game.gamesurfacecomponent.none")}
             </button>
             <button
               type="button"
               onClick={() => setExpanded((prev) => !prev)}
-              className="rounded-md px-2 py-1 text-[0.625rem] font-medium text-[var(--primary)] transition-colors hover:bg-[var(--accent)]"
+              className="rounded-md px-2 py-1 text-[0.625rem] max-sm:text-[13px] font-medium text-[var(--primary)] transition-colors hover:bg-[var(--accent)]"
             >
               {expanded
                 ? localizeUi("ui.noodle.stageprofileview.hide")
@@ -1079,8 +1530,7 @@ function SelectableImportCategory<T extends ScanItemBase>({
                   checked && "bg-[var(--primary)]/6",
                 )}
               >
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={checked}
                   onChange={(e) => onToggleItem(item.id, e.target.checked)}
                   className="mt-0.5 h-3.5 w-3.5 rounded border-[var(--border)] accent-[var(--primary)]"
@@ -1090,9 +1540,10 @@ function SelectableImportCategory<T extends ScanItemBase>({
                     <span className="truncate text-xs font-medium">
                       {getItemLabel ? getItemLabel(item) : item.name}
                     </span>
+                    {item.alreadyImported ? <AlreadyHereBadge /> : null}
                     {renderBadge?.(item)}
                     {checked && (
-                      <span className="shrink-0 rounded-full bg-[var(--primary)]/15 px-1.5 py-0.5 text-[0.5625rem] font-medium text-[var(--primary)]">
+                      <span className="shrink-0 rounded-full bg-[var(--primary)]/15 px-1.5 py-0.5 text-[0.5625rem] max-sm:text-[13px] font-medium text-[var(--primary)]">
                         <span className="inline-flex items-center gap-1">
                           <Check size="0.5625rem" />
                           {localizeUi("ui.modals.selectableimportcategory.selected")}
@@ -1101,7 +1552,9 @@ function SelectableImportCategory<T extends ScanItemBase>({
                     )}
                   </div>
                   {renderDetails && (
-                    <div className="truncate text-[0.625rem] text-[var(--muted-foreground)]">{renderDetails(item)}</div>
+                    <div className="truncate text-[0.625rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
+                      {renderDetails(item)}
+                    </div>
                   )}
                 </div>
               </label>
@@ -1113,14 +1566,145 @@ function SelectableImportCategory<T extends ScanItemBase>({
   );
 }
 
-function StatCard({ icon, label, count }: { icon: React.ReactNode; label: string; count: number }) {
+/** The result step: one dense row per kind, what came in and what was skipped as already here. */
+function ImportResultList({ rows }: { rows: Array<[labelKey: string, imported: number, skipped?: number]> }) {
+  const { t: localizeUi } = useUiTranslation();
   return (
-    <div className="flex items-center gap-2 rounded-lg bg-[var(--secondary)] p-2.5">
-      <span className="text-[var(--primary)]">{icon}</span>
-      <div className="flex flex-col">
-        <span className="text-sm font-bold">{count}</span>
-        <span className="text-[0.625rem] text-[var(--muted-foreground)]">{label}</span>
+    <div
+      className="divide-y divide-[var(--border)]/60 rounded-lg ring-1 ring-[var(--border)]/70"
+      data-mari-part="st-import-result"
+    >
+      {rows.map(([labelKey, imported, skipped]) => (
+        <div key={labelKey} className="flex items-center justify-between gap-3 px-2.5 py-1.5 text-xs">
+          <span className="min-w-0 truncate">{localizeUi(labelKey)}</span>
+          <span className="flex shrink-0 items-center gap-3 tabular-nums">
+            {skipped ? (
+              <span className="text-[var(--muted-foreground)]">
+                {localizeUi("ui.modals.stbulkimportmodal.resultSkipped", { count: skipped })}
+              </span>
+            ) : null}
+            <span className={cn(imported === 0 ? "text-[var(--muted-foreground)]" : "font-semibold")}>
+              {localizeUi("ui.modals.stbulkimportmodal.resultImported", { count: imported })}
+            </span>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** What the folder holds that Marinara has no feature for: counted and named, never dropped quietly. */
+function NotBroughtOver({ counts }: { counts?: STNotBroughtOver }) {
+  const { t: localizeUi } = useUiTranslation();
+  if (!counts) return null;
+  const rows = (
+    [
+      ["ui.modals.stbulkimportmodal.quickReplySets", counts.quickReplies],
+      ["ui.modals.stbulkimportmodal.instructTemplates", counts.instruct],
+      ["ui.modals.stbulkimportmodal.contextTemplates", counts.context],
+      ["ui.modals.stbulkimportmodal.systemPrompts", counts.systemPrompts],
+    ] as const
+  ).filter(([, count]) => count > 0);
+  if (rows.length === 0) return null;
+  return (
+    <div
+      className="rounded-lg p-2.5 text-xs ring-1 ring-[var(--border)]/70"
+      data-mari-part="st-import-not-brought-over"
+    >
+      <div className="font-medium">{localizeUi("ui.modals.stbulkimportmodal.notBroughtOver")}</div>
+      <p className="mt-0.5 text-[var(--muted-foreground)]">
+        {localizeUi("ui.modals.stbulkimportmodal.notBroughtOverHint")}
+      </p>
+      <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[var(--muted-foreground)]">
+        {rows.map(([labelKey, count]) => (
+          <span key={labelKey}>
+            {localizeUi(labelKey)} <span className="tabular-nums text-[var(--foreground)]">{count}</span>
+          </span>
+        ))}
       </div>
+    </div>
+  );
+}
+
+/** "Skip what's already here": matches the Tags row's two looks. */
+function SkipAlreadyImportedCheck({ value, onChange }: { value: boolean; onChange: (next: boolean) => void }) {
+  const { t: localizeUi } = useUiTranslation();
+  const overhaulActive = useOverhaulLook();
+  const box = (
+    <label className="ov-imp__checkrow">
+      <input
+        type="checkbox"
+        checked={value}
+        onChange={(e) => onChange(e.target.checked)}
+        className="h-4 w-4 shrink-0 accent-[var(--primary)]"
+      />
+      {localizeUi("ui.modals.stbulkimportmodal.skipAlreadyImported")}
+    </label>
+  );
+  const hint = localizeUi("ui.modals.stbulkimportmodal.skipAlreadyImportedHint");
+  if (overhaulActive) {
+    return (
+      <div className="ov-imp__pick ov-imp__check" data-mari-part="import-skip-existing">
+        <span className="ov-imp__label">{localizeUi("ui.modals.stbulkimportmodal.alreadyImported")}</span>
+        <span className="ov-imp__choice">
+          <span className="ov-imp__checks">{box}</span>
+          <p className="ov-imp__desc">{hint}</p>
+        </span>
+      </div>
+    );
+  }
+  return (
+    <div className="rounded-xl border border-[var(--border)] bg-[var(--secondary)]/40 p-3 text-xs">
+      <div className="mb-2 font-semibold text-[var(--foreground)]">
+        {localizeUi("ui.modals.stbulkimportmodal.alreadyImported")}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 [&_.ov-imp__checkrow]:inline-flex [&_.ov-imp__checkrow]:cursor-pointer [&_.ov-imp__checkrow]:items-center [&_.ov-imp__checkrow]:gap-2">
+        {box}
+      </div>
+      <p className="mt-2 text-[var(--muted-foreground)]">{hint}</p>
+    </div>
+  );
+}
+
+/** "Use SillyTavern keys": off by default, laid out like "Skip what's already here" above it. */
+function SillyTavernKeysCheck({ value, onChange }: { value: boolean; onChange: (next: boolean) => void }) {
+  const { t: localizeUi } = useUiTranslation();
+  const overhaulActive = useOverhaulLook();
+  const box = (
+    <label className="ov-imp__checkrow">
+      <input
+        type="checkbox"
+        checked={value}
+        onChange={(e) => onChange(e.target.checked)}
+        className="h-4 w-4 shrink-0 accent-[var(--primary)]"
+      />
+      {localizeUi("ui.modals.stbulkimportmodal.stKeysLabel")}
+    </label>
+  );
+  const hint = localizeUi("ui.modals.stbulkimportmodal.stKeysHint");
+  if (overhaulActive) {
+    return (
+      <div className="ov-imp__pick ov-imp__check" data-mari-part="import-st-keys">
+        <span className="ov-imp__label">{localizeUi("ui.modals.stbulkimportmodal.stKeysHeading")}</span>
+        <span className="ov-imp__choice">
+          <span className="ov-imp__checks">{box}</span>
+          <p className="ov-imp__desc">{hint}</p>
+        </span>
+      </div>
+    );
+  }
+  return (
+    <div
+      className="rounded-xl border border-[var(--border)] bg-[var(--secondary)]/40 p-3 text-xs"
+      data-mari-part="import-st-keys"
+    >
+      <div className="mb-2 font-semibold text-[var(--foreground)]">
+        {localizeUi("ui.modals.stbulkimportmodal.stKeysHeading")}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 [&_.ov-imp__checkrow]:inline-flex [&_.ov-imp__checkrow]:cursor-pointer [&_.ov-imp__checkrow]:items-center [&_.ov-imp__checkrow]:gap-2">
+        {box}
+      </div>
+      <p className="mt-2 text-[var(--muted-foreground)]">{hint}</p>
     </div>
   );
 }

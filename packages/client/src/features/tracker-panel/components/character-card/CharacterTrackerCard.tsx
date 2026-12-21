@@ -29,7 +29,7 @@ import {
   TrackerReadabilityVeil,
 } from "../controls/TrackerProfileChrome";
 import { StatList } from "../controls/StatList";
-import { useTrackerFieldLock, useTrackerLockContext } from "../TrackerLockContext";
+import { useCharacterTrackerFieldOn, useTrackerFieldLock, useTrackerLockContext } from "../TrackerLockContext";
 import { CharacterTrackerAvatar } from "./CharacterTrackerAvatar";
 import { COMPACT_CHARACTER_MOOD_EDIT_CLASS, CompactCharacterField } from "./CharacterTrackerField";
 import { useTranslation as useUiTranslation } from "react-i18next";
@@ -176,7 +176,7 @@ export function CharacterTrackerCard({
   deleteMode: boolean;
   addMode: boolean;
   onToggleFeatured: () => void;
-  onUploadAvatar: () => void;
+  onUploadAvatar?: () => void;
 }) {
   const { t: localizeUi } = useUiTranslation();
   const {
@@ -188,12 +188,17 @@ export function CharacterTrackerCard({
     onUpdateFieldLocks,
     onUpdateHiddenFields,
   } = useTrackerLockContext();
+  const fieldOn = useCharacterTrackerFieldOn();
   const customFields = Object.entries((character.customFields ?? {}) as Record<string, unknown>).map(
     ([name, value]) => [name, value, trackerEditableText(value)] as const,
   );
-  const characterStats = Array.isArray(character.stats) ? character.stats : [];
-  const avatarMedia = characterPicture ?? character.avatarPath ?? null;
-  const compactAvatarUpload = characterPicture ? undefined : onUploadAvatar;
+  const characterStats = fieldOn("stats") && Array.isArray(character.stats) ? character.stats : [];
+  const scenePortrait =
+    typeof character.scenePortraitPath === "string" && character.scenePortraitPath.trim()
+      ? character.scenePortraitPath.trim()
+      : null;
+  const avatarMedia = scenePortrait ?? characterPicture ?? character.avatarPath ?? null;
+  const compactAvatarUpload = onUploadAvatar;
   const characterFieldKey = (field: HideableCharacterField) =>
     characterTrackerLockKey(character, characterIndex, field);
   const fieldHidden = (field: HideableCharacterField) =>
@@ -213,16 +218,16 @@ export function CharacterTrackerCard({
       else delete next[key];
       return next;
     });
-    if (nextHidden) onUpdate({ ...character, [field]: field === "mood" ? "" : null });
   };
   const moodHidden = fieldHidden("mood");
   const appearanceHidden = fieldHidden("appearance");
   const outfitHidden = fieldHidden("outfit");
   const thoughtsHidden = fieldHidden("thoughts");
-  const showAppearance = !appearanceHidden || hideMode;
-  const showOutfit = !outfitHidden || hideMode;
-  const showMood = !moodHidden || hideMode;
-  const showThoughts = !thoughtsHidden || hideMode;
+  const showAppearance = fieldOn("appearance") && (!appearanceHidden || hideMode);
+  const showOutfit = fieldOn("outfit") && (!outfitHidden || hideMode);
+  const showMood = fieldOn("mood") && (!moodHidden || hideMode);
+  const showThoughts = fieldOn("thoughts") && (!thoughtsHidden || hideMode);
+  const showStats = fieldOn("stats") && (characterStats.length > 0 || addMode);
   const hasDetailRows = showMood || showAppearance || showOutfit;
   const hasDenseContent = characterStats.length > 0 || customFields.length > 0 || addMode;
   const readableDetailRows = hasDenseContent;
@@ -341,7 +346,7 @@ export function CharacterTrackerCard({
           avatarMedia={avatarMedia}
           avatarSize={avatarSize}
           onUploadAvatar={compactAvatarUpload}
-          onSaveEmoji={(emoji) => onUpdate({ ...character, emoji })}
+          onSaveEmoji={fieldOn("emoji") ? (emoji) => onUpdate({ ...character, emoji }) : undefined}
           emojiLocked={isTrackerFieldLocked(fieldLocks, emojiLockKey)}
           lockMode={lockMode}
           onToggleEmojiLock={onToggleFieldLock ? () => onToggleFieldLock(emojiLockKey) : undefined}
@@ -387,7 +392,8 @@ export function CharacterTrackerCard({
               placeholder={localizeUi("chat.settings.inlineEditor.fields.appearance")}
               onSave={(appearance) => onUpdate({ ...character, appearance: appearance || null })}
               tone="appearance"
-              readable={readableDetailRows}
+              // Look and Outfit wrap onto two lines instead of cutting off after a few words (owner, Dec 6).
+              readable
               lockKey={characterTrackerLockKey(character, characterIndex, "appearance")}
               hidden={appearanceHidden}
               hideMode={hideMode}
@@ -402,7 +408,7 @@ export function CharacterTrackerCard({
               placeholder={localizeUi("ui.trackerPanel.charactertrackercard.outfit")}
               onSave={(outfit) => onUpdate({ ...character, outfit: outfit || null })}
               tone="outfit"
-              readable={readableDetailRows}
+              readable
               lockKey={characterTrackerLockKey(character, characterIndex, "outfit")}
               hidden={outfitHidden}
               hideMode={hideMode}
@@ -412,7 +418,7 @@ export function CharacterTrackerCard({
         </div>
       )}
 
-      {(characterStats.length > 0 || addMode) && (
+      {showStats && (
         <div className={CHARACTER_STAT_BLOCK_CLASS}>
           <StatList
             stats={characterStats}
@@ -499,7 +505,7 @@ export function CharacterTrackerCard({
                   onClick={() => removeCustomField(name)}
                   title={localizeUi("ui.trackerPanel.charactertrackercard.removeValue1", { value1: name })}
                   aria-label={localizeUi("ui.trackerPanel.charactertrackercard.removeValue1", { value1: name })}
-                  className="flex h-5 w-5 items-center justify-center justify-self-end rounded text-[var(--destructive)] transition-all hover:bg-[var(--destructive)]/10 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border)] active:scale-90 [@media(pointer:coarse)]:h-6 [@media(pointer:coarse)]:w-6"
+                  className="flex h-5 w-5 items-center justify-center justify-self-end rounded text-[var(--destructive)] transition-all hover:bg-[var(--destructive)]/10 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border)] active:scale-90 touch:h-6 touch:w-6"
                 >
                   <X size="0.625rem" />
                 </button>

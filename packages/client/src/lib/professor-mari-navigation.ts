@@ -16,12 +16,36 @@ export type ProfessorMariNavigationTarget =
   | { kind: "chat"; chatId: string }
   | {
       kind: "panel";
-      panel: "characters" | "personas" | "lorebooks" | "presets" | "connections" | "agents" | "extensions";
+      /** "profiles", "regex", "tools": Library pages (the classic layout's Presets panel holds them). */
+      panel:
+        | "characters"
+        | "personas"
+        | "lorebooks"
+        | "presets"
+        | "profiles"
+        | "regex"
+        | "tools"
+        | "assets"
+        | "rulesets"
+        | "backgrounds"
+        | "connections"
+        | "agents"
+        | "extensions";
     }
   | { kind: "settings"; tab: ProfessorMariSettingsTab; controlId?: string; sectionId?: SettingsSectionId }
   | {
       kind: "surface";
-      surface: "card-downloads" | "character-library" | "persona-library" | "agent-catalog" | "game-assets";
+      surface:
+        | "card-downloads"
+        | "lorebook-downloads"
+        | "character-library"
+        | "persona-library"
+        | "lorebook-library"
+        | "agent-catalog"
+        | "game-assets"
+        | "schedules"
+        | "prompt-viewer"
+        | "image-settings";
     }
   | {
       kind: "window";

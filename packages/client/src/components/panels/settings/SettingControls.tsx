@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from "react";
-import { Bell, BellRing, Loader2, Play, Trash2, Upload, Volume2 } from "lucide-react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { Bell, BellRing, Play, Trash2, Upload, Volume2 } from "lucide-react";
 import { useTranslation, useTranslation as useUiTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { useUIStore } from "../../../stores/ui.store";
@@ -15,6 +15,7 @@ import {
 } from "../../../lib/local-notifications";
 import { playNotificationPing, setCustomNotificationSoundUrl } from "../../../lib/notification-sound";
 import {
+  describeCustomSoundError,
   useCustomNotificationSoundStatus,
   useRemoveCustomNotificationSound,
   useUploadCustomNotificationSound,
@@ -22,20 +23,61 @@ import {
 import { cn } from "../../../lib/utils";
 import { localizeStringNode, useLocalizedUiText } from "../../../localization/use-localized-ui-text";
 import { HelpTooltip } from "../../ui/HelpTooltip";
+import { useOverhaulLook } from "../../../stores/overhaul.store";
+import { Spinner } from "../../ui/Spinner";
+import { Checkbox } from "../../ui/Checkbox";
+import { Switch } from "../../ui/Switch";
+import { Select } from "../../ui/Select";
+import { OvSeg } from "../../overhaul/LoreEntryParts";
+import { Button, type ButtonProps } from "../../ui/Button";
 
-/** Secondary: buttons in a row, a header, next to a field or on a list item; also toggle and segmented items (aria-pressed). */
+/**
+ * Secondary: buttons in a row, a header, next to a field or on a list item; also toggle and segmented items
+ * (aria-pressed). `variant="primary"` is the main action inside a dense row of them, `variant="danger"` a delete.
+ */
+export function SettingsButton({ className, ...props }: Omit<ButtonProps, "size">) {
+  return <Button size="small" className={cn("text-[0.6875rem]", className)} {...props} />;
+}
+
+/**
+ * Primary: a section's or sub-form's one main action. Prefer `className="w-full"`: its own line, with a leading
+ * 0.8125rem icon.
+ */
+export function SettingsPrimaryButton({ className, ...props }: Omit<ButtonProps, "variant" | "size">) {
+  return <Button variant="primary" className={cn("text-xs", className)} {...props} />;
+}
+
+// A square icon-only button is `IconButton size="icon"` with a 0.75rem icon (`variant="danger"` to delete), and a
+// one-of-N choice card is `Button variant="card"` with `text-xs`.
+// The next four class lists draw the same looks on a link, a label or another component's trigger, which cannot be one
+// of these buttons; scripts/regressions/ui/shared-controls.regression.ts keeps them in step.
+/** SettingsButton's classes. */
 export const SETTINGS_BUTTON_CLASS = "mari-chrome-control mari-chrome-control--small text-[0.6875rem]";
-/** Primary: a section's or sub-form's one main action; prefer SETTINGS_PRIMARY_FULL_BUTTON_CLASS. */
+/** SettingsPrimaryButton's classes. */
 export const SETTINGS_PRIMARY_BUTTON_CLASS = "mari-chrome-control mari-chrome-control--primary text-xs";
-/** Primary on its own full-width line, with a leading 0.8125rem icon. */
+/** SettingsPrimaryButton with `className="w-full"`. */
 export const SETTINGS_PRIMARY_FULL_BUTTON_CLASS = `${SETTINGS_PRIMARY_BUTTON_CLASS} w-full`;
 /** Primary emphasis at secondary size, for the main action inside a dense row of secondary buttons. */
 export const SETTINGS_COMPACT_PRIMARY_BUTTON_CLASS =
   "mari-chrome-control mari-chrome-control--primary mari-chrome-control--small text-[0.6875rem]";
-/** Square icon-only button with an aria-label and a 0.75rem icon; add mari-chrome-control--danger to delete. */
+/** `IconButton size="icon"`'s classes. */
 export const SETTINGS_ICON_BUTTON_CLASS = "mari-chrome-control mari-chrome-control--small mari-chrome-control--icon";
 /** One-of-N choice card (title, description, optional preview); selected look comes from aria-pressed. */
 export const SETTINGS_CHOICE_CARD_CLASS = "mari-chrome-control mari-chrome-control--card text-xs";
+/** A small label with its field under it (Push notifications, Access). */
+export const SETTINGS_FIELD_LABEL_CLASS =
+  "flex flex-col gap-1 text-[0.625rem] font-semibold text-[var(--muted-foreground)]";
+/** The text field inside SETTINGS_FIELD_LABEL_CLASS. */
+export const SETTINGS_FIELD_INPUT_CLASS =
+  "w-full min-w-0 rounded-lg bg-[var(--background)] px-3 py-2 text-xs font-normal text-[var(--foreground)] outline-none ring-1 ring-[var(--border)] focus:ring-[var(--primary)]";
+/** A short note under a setting or a field. */
+export const SETTINGS_HINT_CLASS = "text-[0.625rem] leading-relaxed text-[var(--muted-foreground)]";
+/**
+ * A full-width chrome field at body size (the voice cards: Text to Speech, Speech to Text): `Input` with this class.
+ */
+export const SETTINGS_CHROME_INPUT_CLASS = "w-full px-3 py-2.5 text-sm placeholder:text-[var(--muted-foreground)]";
+/** The same field's classes for a control that is not an `Input`, such as `Select` or `DraftNumberInput`. */
+export const SETTINGS_CHROME_FIELD_CLASS = `mari-chrome-field ${SETTINGS_CHROME_INPUT_CLASS}`;
 
 export function SettingsIntro({ children }: { children: ReactNode }) {
   const localize = useLocalizedUiText();
@@ -45,6 +87,14 @@ export function SettingsIntro({ children }: { children: ReactNode }) {
     </p>
   );
 }
+
+/**
+ * The section anchors (`settings-section-<id>`) a page shows. The new layout's Settings tabs mount a whole classic
+ * group (General, Advanced...) and used to hide the other sections with CSS, which still mounted them and ran their
+ * requests (Settings > Chatting fetched backups, multiplayer and access status on every visit). A section outside
+ * this set now renders nothing. Null (the classic layout) shows every section.
+ */
+export const SettingsVisibleSectionsContext = createContext<ReadonlySet<string> | null>(null);
 
 export function SettingsSection({
   title,
@@ -70,6 +120,8 @@ export function SettingsSection({
   tone?: "default" | "danger";
 }) {
   const localize = useLocalizedUiText();
+  const visibleSections = useContext(SettingsVisibleSectionsContext);
+  if (visibleSections && anchorId?.startsWith("settings-section-") && !visibleSections.has(anchorId)) return null;
   const localizedDescription = localizeStringNode(description, localize);
 
   return (
@@ -95,7 +147,8 @@ export function SettingsSection({
           </span>
         )}
         <div className="min-w-0 flex-1">
-          <div
+          {/* A heading, so a screen reader's heading list (VoiceOver rotor, NVDA "H") can jump between sections. */}
+          <h2
             className={cn(
               "inline-flex items-center gap-1 text-xs font-semibold",
               tone === "danger" ? "text-[var(--destructive)]" : "text-[var(--marinara-chat-chrome-panel-title)]",
@@ -103,7 +156,7 @@ export function SettingsSection({
           >
             {localize(title)}
             {help && <HelpTooltip text={localize(help)} />}
-          </div>
+          </h2>
           {localizedDescription && (
             <div className="mt-1 text-[0.625rem] leading-relaxed text-[var(--marinara-chat-chrome-panel-muted)]">
               {localizedDescription}
@@ -135,6 +188,8 @@ export function ConversationSoundSetting() {
   const generationBrowserNotifications = useUIStore((s) => s.generationBrowserNotifications);
   const setGenerationBrowserNotifications = useUIStore((s) => s.setGenerationBrowserNotifications);
   const generationMobileNotifications = useUIStore((s) => s.generationMobileNotifications);
+  const notificationsWhenFocused = useUIStore((s) => s.notificationsWhenFocused);
+  const setNotificationsWhenFocused = useUIStore((s) => s.setNotificationsWhenFocused);
   const setGenerationMobileNotifications = useUIStore((s) => s.setGenerationMobileNotifications);
   const [browserPermission, setBrowserPermission] = useState<LocalNotificationPermission>("default");
   const [nativeNotificationsAvailable, setNativeNotificationsAvailable] = useState(hasNativeNotificationBridge);
@@ -249,7 +304,7 @@ export function ConversationSoundSetting() {
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-1.5">
         <Volume2 size="0.75rem" className="text-[var(--muted-foreground)]" />
-        <span className="text-xs font-medium">{localize("Notification Sounds")}</span>
+        <span className="text-xs font-medium">{localize("Notification sounds")}</span>
         <HelpTooltip
           text={localize("Play a notification ping when you receive a new message while on a different chat.")}
         />
@@ -290,7 +345,7 @@ export function ConversationSoundSetting() {
       <CustomNotificationSoundSetting />
       <div className="mt-1 flex items-center gap-1.5">
         <Bell size="0.75rem" className="text-[var(--muted-foreground)]" />
-        <span className="text-xs font-medium">{localize("Background Notifications")}</span>
+        <span className="text-xs font-medium">{localize("Background notifications")}</span>
         <HelpTooltip
           text={localize(
             "Show a private operating-system notification when an autonomous Conversation message arrives while Marinara is not focused. Message content is hidden.",
@@ -330,7 +385,7 @@ export function ConversationSoundSetting() {
       />
       <div className="mt-1 flex items-center gap-1.5">
         <BellRing size="0.75rem" className="text-[var(--muted-foreground)]" />
-        <span className="text-xs font-medium">{localize("Generation Completion Notifications")}</span>
+        <span className="text-xs font-medium">{localize("Generation completion notifications")}</span>
         <HelpTooltip
           text={localize(
             "Show a private operating-system notification when a reply you started manually finishes in Conversation, Roleplay, or Game mode while Marinara is not focused. Message content is hidden.",
@@ -368,6 +423,13 @@ export function ConversationSoundSetting() {
             : localizeUi("ui.panels.conversationsoundsetting.availableInTheUpdatedMarinaraAndroidApkBrowserAnd")
         }
       />
+      <ToggleSetting
+        anchorId="settings-control-notifications-when-focused"
+        label={localizeUi("settings.notifications.showWhenFocused")}
+        checked={notificationsWhenFocused}
+        onChange={setNotificationsWhenFocused}
+        help={localizeUi("settings.notifications.showWhenFocused.help")}
+      />
     </div>
   );
 }
@@ -397,8 +459,8 @@ function CustomNotificationSoundSetting() {
       setCustomNotificationSoundUrl(status.url);
       toast.success(t("settings.notifications.customSound.toasts.uploaded"));
       playNotificationPing();
-    } catch {
-      toast.error(t("settings.notifications.customSound.toasts.uploadFailed"));
+    } catch (error) {
+      toast.error(describeCustomSoundError(t("settings.notifications.customSound.toasts.uploadFailed"), error, t));
     }
   };
 
@@ -407,8 +469,8 @@ function CustomNotificationSoundSetting() {
       await removeSound.mutateAsync();
       setCustomNotificationSoundUrl(null);
       toast.success(t("settings.notifications.customSound.toasts.removed"));
-    } catch {
-      toast.error(t("settings.notifications.customSound.toasts.removeFailed"));
+    } catch (error) {
+      toast.error(describeCustomSoundError(t("settings.notifications.customSound.toasts.removeFailed"), error, t));
     }
   };
 
@@ -437,45 +499,69 @@ function CustomNotificationSoundSetting() {
           <p className="mt-1 text-[0.625rem] leading-relaxed text-[var(--muted-foreground)]">
             {t("settings.notifications.customSound.description")}
           </p>
-          <p className="mt-0.5 text-[0.5625rem] text-[var(--muted-foreground)]/80">
+          <p className="mt-0.5 text-[0.5625rem] text-[var(--muted-foreground)]">
             {t("settings.notifications.customSound.formats")}
           </p>
         </div>
         <div className="mt-2 flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={() => playNotificationPing()}
-            disabled={isLoading}
-            className={SETTINGS_BUTTON_CLASS}
-          >
+          <SettingsButton onClick={() => playNotificationPing()} disabled={isLoading}>
             <Play size="0.75rem" />
             {t("settings.notifications.customSound.actions.preview")}
-          </button>
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            disabled={isBusy}
-            className={SETTINGS_BUTTON_CLASS}
-          >
-            {uploadSound.isPending ? <Loader2 size="0.75rem" className="animate-spin" /> : <Upload size="0.75rem" />}
+          </SettingsButton>
+          <SettingsButton onClick={() => inputRef.current?.click()} disabled={isBusy}>
+            {uploadSound.isPending ? <Spinner size="sm" /> : <Upload size="0.75rem" />}
             {status?.configured
               ? t("settings.notifications.customSound.actions.replace")
               : t("settings.notifications.customSound.actions.choose")}
-          </button>
+          </SettingsButton>
           {status?.configured && (
-            <button
-              type="button"
-              onClick={() => void handleRemove()}
-              disabled={isBusy}
-              className={cn(SETTINGS_BUTTON_CLASS, "mari-chrome-control--danger")}
-            >
-              {removeSound.isPending ? <Loader2 size="0.75rem" className="animate-spin" /> : <Trash2 size="0.75rem" />}
+            <SettingsButton onClick={() => void handleRemove()} disabled={isBusy} variant="danger">
+              {removeSound.isPending ? <Spinner size="sm" /> : <Trash2 size="0.75rem" />}
               {t("settings.notifications.customSound.actions.remove")}
-            </button>
+            </SettingsButton>
           )}
         </div>
       </div>
     </div>
+  );
+}
+
+/** Label text with its ? glued to the last word, so a wrapped label never leaves the ? alone on a line. */
+function LabelWithHelp({
+  label,
+  help,
+  wrap,
+}: {
+  label: ReactNode;
+  help: ReactNode;
+  wrap: (text: ReactNode) => ReactNode;
+}) {
+  const text = typeof label === "string" ? label.trimEnd() : null;
+  const cut = text ? text.lastIndexOf(" ") : -1;
+  if (text === null) {
+    return (
+      <>
+        {wrap(label)}
+        {help}
+      </>
+    );
+  }
+  if (cut < 0) {
+    return (
+      <span className="whitespace-nowrap" data-help-label-tail="">
+        {wrap(text)}
+        {help}
+      </span>
+    );
+  }
+  return (
+    <>
+      {wrap(text.slice(0, cut + 1))}
+      <span className="whitespace-nowrap" data-help-label-tail="">
+        {wrap(text.slice(cut + 1))}
+        {help}
+      </span>
+    </>
   );
 }
 
@@ -488,6 +574,7 @@ export function ToggleSetting({
   disabled = false,
   anchorId,
   switchClassName,
+  scope,
 }: {
   label: ReactNode;
   checked: boolean;
@@ -497,9 +584,11 @@ export function ToggleSetting({
   disabled?: boolean;
   anchorId?: string;
   switchClassName?: string;
+  scope?: "device";
 }) {
   return (
     <SettingsSwitch
+      scope={scope}
       anchorId={anchorId}
       label={label}
       checked={checked}
@@ -512,6 +601,118 @@ export function ToggleSetting({
       switchClassName={switchClassName}
       endAction={endAction}
     />
+  );
+}
+
+export type SettingsChoiceOption<T extends string> = {
+  value: T;
+  label: string;
+  /** Second line in the dropdown, and the hint under the row while this option is picked. */
+  description?: string;
+  /** Hover text on a segment (°C -> "Celsius"). */
+  title?: string;
+};
+
+/**
+ * One-of-N setting as a plain row (new layout): label and ? on the left, the control on the right, and the picked
+ * option's description as a hint line under it. `seg` (2-3 short options) is a segmented control, `select` (4 or
+ * more, or options that need a description) the shared dropdown. Text-only button grids become this row; picture
+ * cards (avatar style, Chat widget style) stay cards.
+ */
+/**
+ * A muted "This device only" after a setting's name: the setting stays on this device and does not follow you to
+ * your other devices (QC panel 4 #45). Every other setting is saved on the server and is the same everywhere
+ * (tester, Dec 5: say which is which).
+ */
+export function DeviceScopeTag({ className }: { className?: string }) {
+  const { t } = useTranslation();
+  return (
+    <span
+      data-settings-scope="device"
+      title={t("settings.scope.deviceOnlyHelp")}
+      className={cn("shrink-0 text-[0.625rem] font-normal text-[var(--muted-foreground)]", className)}
+    >
+      · {t("settings.scope.deviceOnly")}
+    </span>
+  );
+}
+
+export function SettingsChoiceRow<T extends string>({
+  label,
+  help,
+  anchorId,
+  value,
+  options,
+  onChange,
+  kind = "seg",
+  hint,
+  disabled = false,
+  className,
+  scope,
+}: {
+  label: string;
+  help?: string;
+  anchorId?: string;
+  /** "device": the setting stays on this device; a "This device" tag follows its name. */
+  scope?: "device";
+  value: T;
+  options: readonly SettingsChoiceOption<T>[];
+  onChange: (next: T) => void;
+  kind?: "seg" | "select";
+  /** Line under the row; defaults to the picked option's description. Null hides it. */
+  hint?: ReactNode | null;
+  disabled?: boolean;
+  className?: string;
+}) {
+  const localize = useLocalizedUiText();
+  const labelId = useId();
+  const hintId = useId();
+  const picked = options.find((option) => option.value === value);
+  const hintText = hint === undefined ? picked?.description : hint;
+  return (
+    <div
+      id={anchorId}
+      data-settings-choice-row=""
+      className={cn("flex scroll-mt-3 flex-col gap-1 p-1.5", disabled && "opacity-60", className)}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+        <span id={labelId} className="inline-flex min-w-0 items-center gap-1.5 text-xs">
+          {localize(label)}
+          {help && <HelpTooltip text={localize(help)} />}
+          {scope === "device" ? <DeviceScopeTag /> : null}
+        </span>
+        {kind === "seg" ? (
+          <OvSeg
+            value={value}
+            options={options.map((option) => ({ value: option.value, label: option.label, title: option.title }))}
+            onChange={onChange}
+            labelledBy={labelId}
+            disabled={disabled}
+          />
+        ) : (
+          <span className="w-full min-w-0 max-w-[14rem] sm:w-[14rem]">
+            <Select
+              value={value}
+              options={options.map((option) => ({
+                value: option.value,
+                label: localize(option.label),
+                description: option.description ? localize(option.description) : undefined,
+              }))}
+              onChange={onChange}
+              label={localize(label)}
+              disabled={disabled}
+              aria-describedby={hintText ? hintId : undefined}
+              className="ov-choice-select w-full rounded-lg bg-[var(--secondary)] px-3 py-1.5 text-xs ring-1 ring-[var(--border)]"
+            />
+          </span>
+        )}
+      </div>
+      {hintText ? (
+        <span id={hintId} className="text-[0.625rem] leading-relaxed text-[var(--marinara-chat-chrome-panel-muted)]">
+          {typeof hintText === "string" ? localize(hintText) : hintText}
+        </span>
+      ) : null}
+    </div>
   );
 }
 
@@ -541,29 +742,37 @@ export function SettingsCheckbox({
   labelClassName?: string;
 }) {
   const localize = useLocalizedUiText();
+  const overhaulLook = useOverhaulLook();
+  const helpAfterLabel = align !== "between" || overhaulLook;
   const localizedLabel = localizeStringNode(label, localize);
   const localizedDescription = localizeStringNode(description, localize);
   const input = (
-    <input
-      type="checkbox"
+    <Checkbox
       checked={checked}
       disabled={disabled}
       onChange={(e) => onChange(e.target.checked)}
       className={cn(
         "h-3.5 w-3.5 shrink-0 rounded border-[var(--border)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
-        tone === "danger" ? "accent-[var(--destructive)]" : "accent-[var(--primary)]",
+        tone === "danger" && "[--mari-checkbox-on:var(--destructive)]",
         align === "start" && "mt-0.5",
       )}
     />
   );
   const text = (
     <span className={cn("min-w-0 text-xs", labelClassName)}>
-      <span className="inline-flex min-w-0 items-center gap-1.5">
-        <span className="min-w-0">{localizedLabel}</span>
-        {align !== "between" && help && (
-          <span onClick={(e) => e.preventDefault()}>
-            <HelpTooltip text={localize(help)} />
-          </span>
+      <span className="min-w-0">
+        {helpAfterLabel && help ? (
+          <LabelWithHelp
+            label={localizedLabel}
+            wrap={(text) => <span className="min-w-0">{text}</span>}
+            help={
+              <span onClick={(e) => e.preventDefault()} className="ml-1.5 inline-flex align-[-0.125em]">
+                <HelpTooltip text={localize(help)} />
+              </span>
+            }
+          />
+        ) : (
+          <span className="min-w-0">{localizedLabel}</span>
         )}
       </span>
       {localizedDescription && (
@@ -575,7 +784,7 @@ export function SettingsCheckbox({
   );
   const inputCluster = (
     <span className="inline-flex shrink-0 items-center gap-1.5">
-      {align === "between" && help && (
+      {!helpAfterLabel && help && (
         <span onClick={(e) => e.preventDefault()}>
           <HelpTooltip text={localize(help)} />
         </span>
@@ -616,17 +825,20 @@ export function SettingsSwitchTrack({ checked, className }: { checked: boolean; 
     <span
       aria-hidden="true"
       data-settings-switch-track
+      data-checked={checked ? "" : undefined}
       className={cn(
         "inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors",
-        checked ? "bg-[var(--primary)]/70 mari-accent-animated" : "bg-[var(--border)]",
+        checked ? "bg-[var(--primary)]/70 mari-accent-animated" : "bg-[var(--ov-switch-off,var(--border))]",
         className,
       )}
     >
       <span
         data-settings-switch-thumb
         className={cn(
-          "pointer-events-none block h-4 w-4 shrink-0 rounded-full bg-[var(--background)] shadow-sm ring-1 ring-[var(--border)] transition-transform",
+          "pointer-events-none block h-4 w-4 shrink-0 rounded-full bg-[var(--background)] shadow-sm ring-1 ring-[var(--ov-switch-off,var(--border))] transition-transform",
           checked && "translate-x-4",
+          // Dark off: a near-black knob on the plum track read as a hole (theme nitpick audit DM14).
+          !checked && "dark:bg-[color-mix(in_srgb,var(--foreground)_70%,var(--background))]",
         )}
       />
     </span>
@@ -648,6 +860,8 @@ type SettingsSwitchProps = SettingsSwitchAccessibleLabel & {
   labelClassName?: string;
   /** Appended last so callers can intentionally override checked-track visuals. */
   switchClassName?: string;
+  /** "device": the setting stays on this device; a "This device" tag follows its name. */
+  scope?: "device";
 };
 
 export function SettingsSwitch({
@@ -658,7 +872,7 @@ export function SettingsSwitch({
   title,
   description,
   help,
-  helpPosition = "control",
+  helpPosition: helpPositionProp,
   endAction,
   disabled = false,
   labelPosition = "end",
@@ -666,32 +880,38 @@ export function SettingsSwitch({
   className,
   labelClassName,
   switchClassName,
+  scope,
 }: SettingsSwitchProps) {
   const inputId = useId();
   const localize = useLocalizedUiText();
+  // New layout: the ? sits right after the text it explains, not beside the switch.
+  const overhaulLook = useOverhaulLook();
+  const helpPosition = helpPositionProp ?? (overhaulLook && label ? "label" : "control");
   const localizedLabel = localizeStringNode(label, localize);
   const localizedDescription = localizeStringNode(description, localize);
   const localizedTitle = title ? localize(title) : undefined;
+  // A rich label (a styled <span>, like RGB Mode's) is not a string, so the switch points at it by id instead.
+  const labelId = `${inputId}-label`;
+  const richLabel = !!localizedLabel && typeof localizedLabel !== "string";
   const switchControl = (
-    <label
-      htmlFor={inputId}
+    <Switch
+      id={inputId}
+      checked={checked}
+      onCheckedChange={onChange}
+      disabled={disabled}
       title={localizedTitle}
-      className={cn("relative inline-flex h-5 w-9 shrink-0", disabled ? "cursor-not-allowed" : "cursor-pointer")}
-    >
-      <input
-        id={inputId}
-        type="checkbox"
-        checked={checked}
-        disabled={disabled}
-        aria-label={!label && ariaLabel ? localize(ariaLabel) : undefined}
-        onChange={(e) => onChange(e.target.checked)}
-        className="peer sr-only"
-      />
-      <SettingsSwitchTrack
-        checked={checked}
-        className={cn("peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--ring)]", switchClassName)}
-      />
-    </label>
+      // The visible label names it through <label for> too, but WebKit left these switches nameless for VoiceOver
+      // (QC panel 3 p4-17, p8-12): a plain-text label is also its aria-label, and a rich one its aria-labelledby.
+      aria-label={
+        typeof localizedLabel === "string" && localizedLabel
+          ? localizedLabel
+          : ariaLabel
+            ? localize(ariaLabel)
+            : undefined
+      }
+      aria-labelledby={richLabel && !ariaLabel ? labelId : undefined}
+      className={switchClassName}
+    />
   );
   const switchCluster = (
     <span className="inline-flex shrink-0 items-center gap-1.5">
@@ -702,11 +922,32 @@ export function SettingsSwitch({
   );
   const text = localizedLabel ? (
     <span className={cn("min-w-0 text-sm", labelClassName)}>
-      <span className="inline-flex min-w-0 items-center gap-1.5">
-        <label htmlFor={inputId} className={cn("min-w-0", disabled ? "cursor-not-allowed" : "cursor-pointer")}>
-          {localizedLabel}
-        </label>
-        {help && helpPosition === "label" && <HelpTooltip text={localize(help)} />}
+      {/* Inline flow so a wrapped label keeps its ? right after the last word. */}
+      <span className="min-w-0">
+        {help && helpPosition === "label" ? (
+          <LabelWithHelp
+            label={localizedLabel}
+            wrap={(text) => (
+              <label
+                id={richLabel ? labelId : undefined}
+                htmlFor={inputId}
+                className={cn("min-w-0", disabled ? "cursor-not-allowed" : "cursor-pointer")}
+              >
+                {text}
+              </label>
+            )}
+            help={<HelpTooltip text={localize(help)} className="ml-1.5 align-[-0.125em]" />}
+          />
+        ) : (
+          <label
+            id={richLabel ? labelId : undefined}
+            htmlFor={inputId}
+            className={cn("min-w-0", disabled ? "cursor-not-allowed" : "cursor-pointer")}
+          >
+            {localizedLabel}
+          </label>
+        )}
+        {scope === "device" ? <DeviceScopeTag className="ml-1.5" /> : null}
       </span>
       {localizedDescription && (
         <label

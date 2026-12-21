@@ -1,13 +1,12 @@
-// ──────────────────────────────────────────────
-// Hook: Game Mode API
-// ──────────────────────────────────────────────
 import { useCallback, useEffect, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { ApiError, api, isJsonRepairApiError } from "../lib/api-client";
+import { ApiError, api, isJsonRepairApiError, postGameStream } from "../lib/api-client";
 import { captureChatMetadataVersion, chatKeys, guardServerChatSnapshot } from "./use-chats";
+import { multiplayerKeys } from "./use-multiplayer";
 import { lorebookKeys } from "./use-lorebooks";
+import { homeFeedKeys } from "./use-home-feed";
 import {
   clearPendingHudWidgetPersist,
   getHudWidgetStateSignature,
@@ -21,8 +20,9 @@ import { trackChatMetadataSave } from "../lib/chat-metadata-save-barrier";
 import { readSetupDismissed } from "../lib/game-setup-dismissed";
 import { useGameAssetStore } from "../stores/game-asset.store";
 import { useGameStateStore } from "../stores/game-state.store";
-import { useChatStore } from "../stores/chat.store";
+import { generationStopId, useChatStore } from "../stores/chat.store";
 import { useUIStore } from "../stores/ui.store";
+import { isOverhaulLook } from "../stores/overhaul.store";
 import type {
   GameActiveState,
   GameMap,
@@ -68,6 +68,24 @@ import type {
 } from "@marinara-engine/shared";
 import { isJsonRecord } from "@marinara-engine/shared";
 
+const GAME_LIST_AUTOHIDE_KEY = "marinara-game-list-autohidden";
+
+/**
+ * Collapses the chat list to give a game room. In the new layout this happens only the
+ * first time a game opens on this device; after that the list keeps whatever the player chose.
+ */
+function collapseChatListForGame() {
+  if (isOverhaulLook()) {
+    try {
+      if (localStorage.getItem(GAME_LIST_AUTOHIDE_KEY)) return;
+      localStorage.setItem(GAME_LIST_AUTOHIDE_KEY, "1");
+    } catch {
+      return;
+    }
+  }
+  useUIStore.getState().setSidebarOpen(false);
+}
+
 // ── Query Keys ──
 
 export const gameKeys = {
@@ -78,9 +96,18 @@ export const gameKeys = {
   town: (chatId: string) => [...gameKeys.all, "town", chatId] as const,
   worldJournal: (chatId: string) => [...gameKeys.all, "world-journal", chatId] as const,
   dungeonMap: (chatId: string) => [...gameKeys.all, "dungeon-map", chatId] as const,
+  journal: (chatId: string) => [...gameKeys.all, "journal", chatId] as const,
+  /** Under the world journal's key, so its refreshes reach it, but never the same entry: this one keeps only the
+   *  story's part, which the World tab's query must not read as its journal. */
+  storyJournal: (chatId: string | null, turnKey: string | null) =>
+    [...gameKeys.all, "world-journal", chatId, turnKey, "story"] as const,
+  sceneVideos: (chatId: string | null) => [...gameKeys.all, "scene-videos", chatId] as const,
+  sessionReplay: (sessionChatId: string) => [...gameKeys.all, "session-replay", sessionChatId] as const,
+  marinaraUpgradePreview: (chatId: string) =>
+    [...gameKeys.all, "marinara", "upgrade-legacy", "preview", chatId] as const,
 };
 
-// ── Types ──
+// Types
 
 interface CreateGameResponse {
   sessionChat: Chat;
@@ -203,7 +230,7 @@ interface UpdateGameWidgetsResponse {
 
 // Mirror a guarded snapshot into the active-chat store when it targets the
 // active chat: several game surfaces read useChatStore.activeChat directly,
-// and ChatArea only re-syncs it from the detail cache in a later effect —
+// and AppShell only re-syncs it from the detail cache in a later effect —
 // without this, that gap serves stale metadata (#5641 review).
 function syncActiveChatIfCurrent(chat: Chat) {
   const chatStore = useChatStore.getState();
@@ -216,7 +243,7 @@ function syncActiveChatIfCurrent(chat: Chat) {
   }
 }
 
-// ── Mutations ──
+// Mutations
 
 /** The layer choices `/game/create` turns a new game down over, in words that say what to do about
  *  it. The server's own message names the layers, but it is written for a log; a player who picked
@@ -245,7 +272,7 @@ export function useCreateGame() {
       store.getState().setActiveGame(res.gameId, res.sessionChat.id, null);
       store.getState().setSetupActive(true);
       // Collapse sidebar when starting a new game to maximize game area
-      useUIStore.getState().setSidebarOpen(false);
+      collapseChatListForGame();
       qc.invalidateQueries({ queryKey: chatKeys.list() });
     },
     onError: (err) => {
@@ -265,20 +292,33 @@ export function useCreateGame() {
   });
 }
 
-/** Whether a request ended because it was cancelled on this side, not because it failed. */
+/**
+ * Whether a request ended because it was cancelled, not because it failed: aborted on this side, or world setup's 499
+ * when the setup stops before the Stop request's own answer arrives.
+ */
 export function isRequestCancelled(error: unknown): boolean {
-  return error instanceof DOMException && error.name === "AbortError";
+  return (
+    (error instanceof DOMException && error.name === "AbortError") ||
+    (error instanceof ApiError && error.status === 499)
+  );
 }
 
 /**
- * World setup. `cancel` stops a setup in flight: the request is dropped, and the server stops the model call when
- * it sees the connection close (playtest 2026-10-26: a setup at maximum reasoning ran 33 minutes with no way out).
+ * World setup. `cancel` stops a setup in flight (a setup at maximum reasoning ran 33 minutes with no way out) through
+ * the chat's generation Stop, as a closed request no longer does (#10939). The request is dropped only once the server
+ * has stopped the setup: a Stop that does not go through says so, and the setup's own answer still arrives.
  */
-export function useGameSetup() {
+/** The lists that leave a game out while it is still in its setup: the Games list and Home's Recent chats. */
+function refreshGameLists(qc: ReturnType<typeof useQueryClient>) {
+  void qc.invalidateQueries({ queryKey: chatKeys.list() });
+  void qc.invalidateQueries({ queryKey: homeFeedKeys.all });
+}
+
+export function useGameSetup({ quietFailure = false }: { quietFailure?: boolean } = {}) {
   const qc = useQueryClient();
   const store = useGameModeStore;
   const { t } = useTranslation();
-  const controllerRef = useRef<AbortController | null>(null);
+  const runningRef = useRef<{ chatId: string; controller: AbortController; stopping?: boolean } | null>(null);
 
   const mutation = useMutation({
     mutationFn: (data: {
@@ -288,24 +328,24 @@ export function useGameSetup() {
       preferences: string;
       keepSetupActive?: boolean;
     }) => {
-      const controller = new AbortController();
-      controllerRef.current = controller;
-      return api
-        .post<SetupResponse>(
-          "/game/setup",
-          {
-            chatId: data.chatId,
-            connectionId: data.connectionId,
-            promptPresetId: data.promptPresetId,
-            preferences: data.preferences,
-            streaming: useUIStore.getState().enableStreaming,
-            debugMode: useUIStore.getState().debugMode,
-          },
-          { signal: controller.signal },
-        )
-        .finally(() => {
-          if (controllerRef.current === controller) controllerRef.current = null;
-        });
+      const running = { chatId: data.chatId, controller: new AbortController() };
+      runningRef.current = running;
+      return postGameStream<SetupResponse>(
+        "/game/setup",
+        {
+          chatId: data.chatId,
+          connectionId: data.connectionId,
+          promptPresetId: data.promptPresetId,
+          preferences: data.preferences,
+          streaming: useUIStore.getState().enableStreaming,
+          debugMode: useUIStore.getState().debugMode,
+          stopId: generationStopId(running.controller),
+        },
+        t("game.request.connectionClosed"),
+        running.controller.signal,
+      ).finally(() => {
+        if (runningRef.current === running) runningRef.current = null;
+      });
     },
     onSuccess: (res, variables) => {
       if (!variables.keepSetupActive) store.getState().setSetupActive(false);
@@ -317,6 +357,9 @@ export function useGameSetup() {
         qc.invalidateQueries({ queryKey: chatKeys.detail(sessionChatId) });
         qc.invalidateQueries({ queryKey: chatKeys.messages(sessionChatId) });
       }
+      // A game left its setup: the Games list and Home's Recent chats show it now, not after a refresh (QC panel 5,
+      // M28).
+      refreshGameLists(qc);
     },
     onError: (err) => {
       if (isRequestCancelled(err)) {
@@ -324,14 +367,28 @@ export function useGameSetup() {
         return;
       }
       console.error("[gameSetup] Error:", err);
-      if (isJsonRepairApiError(err)) {
-        toast.info("The model response needs a quick JSON repair before it can be applied.", { duration: 8000 });
-        return;
-      }
+      // The repair window opens and says what happened (with Try again), so no toast repeats it.
+      if (isJsonRepairApiError(err)) return;
+      if (quietFailure) return;
       toast.error(err.message || "Game setup failed. Try again or use a different model.", { duration: 10000 });
     },
   });
-  const cancel = useCallback(() => controllerRef.current?.abort(), []);
+  const cancel = useCallback(() => {
+    const running = runningRef.current;
+    // One Stop at a time per setup: a second one still on its way could stop the next setup in this chat.
+    if (!running || running.stopping) return;
+    running.stopping = true;
+    const notStopped = () => {
+      running.stopping = false;
+      if (runningRef.current === running) toast.error(t("game.setup.stopFailed"));
+    };
+    void api
+      .post<{ aborted?: boolean }>("/generate/abort", {
+        chatId: running.chatId,
+        stopId: generationStopId(running.controller),
+      })
+      .then((stopped) => (stopped.aborted ? running.controller.abort() : notStopped()), notStopped);
+  }, [t]);
   return { ...mutation, cancel };
 }
 
@@ -354,6 +411,7 @@ export function useStartGame() {
         }
         qc.invalidateQueries({ queryKey: chatKeys.detail(sessionChatId) });
       }
+      refreshGameLists(qc);
     },
     onError: (err) => {
       console.error("[startGame] Error:", err);
@@ -364,32 +422,40 @@ export function useStartGame() {
 export function useStartSession() {
   const qc = useQueryClient();
   const store = useGameModeStore;
+  const { t } = useTranslation();
 
   return useMutation({
     mutationFn: (data: { gameId: string; sourceChatId?: string; connectionId?: string }) =>
-      api.post<StartSessionResponse>("/game/session/start", data),
+      postGameStream<StartSessionResponse>("/game/session/start", data, t("game.request.connectionClosed")),
     onMutate: (variables) => {
       toast.loading("Starting the next session and generating recap...", {
         id: `game-session-start:${variables.gameId}`,
       });
     },
     onSuccess: (res, variables) => {
-      useGameAssetStore.getState().resetPlaybackState();
-      store.getState().setActiveGame(variables.gameId, res.sessionChat.id, null);
-      store.getState().setSessionNumber(res.sessionNumber);
+      // The stream can return the storage row with JSON metadata. The lobby needs the saved setup on first mount.
+      const sessionChat = patchChatMetadata(res.sessionChat, {})!;
+      if (sessionChat.metadata.multiplayer?.role === "host") {
+        void qc.invalidateQueries({ queryKey: multiplayerKeys.host, exact: true });
+      }
       // Deliberately unguarded (#5641): the session chat id is unknown until
       // the response arrives, and a chat being started/switched to has no
       // concurrent local metadata edits to protect.
-      qc.setQueryData(chatKeys.detail(res.sessionChat.id), res.sessionChat);
+      qc.setQueryData(chatKeys.detail(sessionChat.id), sessionChat);
       const chatStore = useChatStore.getState();
-      chatStore.setActiveChatId(res.sessionChat.id);
-      chatStore.setActiveChat(res.sessionChat);
+      if (chatStore.activeChatId === variables.sourceChatId) {
+        useGameAssetStore.getState().resetPlaybackState();
+        store.getState().setActiveGame(variables.gameId, sessionChat.id, null);
+        store.getState().setSessionNumber(res.sessionNumber);
+        chatStore.setActiveChatId(sessionChat.id);
+        chatStore.setActiveChat(sessionChat);
+      }
       toast.success(`Session ${res.sessionNumber} is ready.`, {
         id: `game-session-start:${variables.gameId}`,
       });
       qc.invalidateQueries({ queryKey: chatKeys.list() });
       qc.invalidateQueries({ queryKey: gameKeys.sessions(variables.gameId) });
-      qc.invalidateQueries({ queryKey: chatKeys.messages(res.sessionChat.id) });
+      qc.invalidateQueries({ queryKey: chatKeys.messages(sessionChat.id) });
     },
     onError: (err, variables) => {
       console.error("[startSession] Error:", err);
@@ -402,13 +468,15 @@ export function useStartSession() {
 
 export function useConcludeSession() {
   const qc = useQueryClient();
+  const { t } = useTranslation();
 
   return useMutation({
     mutationFn: (data: { chatId: string; connectionId?: string; nextSessionRequest?: string }) =>
-      api.post<ConcludeSessionResponse>("/game/session/conclude", {
-        ...data,
-        streaming: useUIStore.getState().enableStreaming,
-      }),
+      postGameStream<ConcludeSessionResponse>(
+        "/game/session/conclude",
+        { ...data, streaming: useUIStore.getState().enableStreaming },
+        t("game.session.conclude.connectionClosed"),
+      ),
     onMutate: (variables) => {
       console.info("[game/session/conclude] Starting conclude request", variables);
       toast.loading("Ending session and generating summary...", {
@@ -449,10 +517,15 @@ export function useConcludeSession() {
 
 export function useRegenerateSessionConclusion() {
   const qc = useQueryClient();
+  const { t } = useTranslation();
 
   return useMutation({
     mutationFn: (data: { chatId: string; sessionNumber: number; connectionId?: string }) =>
-      api.post<RegenerateSessionConclusionResponse>("/game/session/regenerate-conclusion", data),
+      postGameStream<RegenerateSessionConclusionResponse>(
+        "/game/session/regenerate-conclusion",
+        data,
+        t("game.request.connectionClosed"),
+      ),
     onMutate: (variables) => {
       toast.loading(`Regenerating session ${variables.sessionNumber} conclusion...`, {
         id: `game-session-regenerate:${variables.chatId}:${variables.sessionNumber}`,
@@ -483,13 +556,15 @@ export function useRegenerateSessionConclusion() {
 
 export function useRegenerateSessionLorebook() {
   const qc = useQueryClient();
+  const { t } = useTranslation();
 
   return useMutation({
     mutationFn: (data: { chatId: string; sessionNumber: number; connectionId?: string }) =>
-      api.post<RegenerateSessionLorebookResponse>("/game/session/regenerate-lorebook", {
-        ...data,
-        streaming: useUIStore.getState().enableStreaming,
-      }),
+      postGameStream<RegenerateSessionLorebookResponse>(
+        "/game/session/regenerate-lorebook",
+        { ...data, streaming: useUIStore.getState().enableStreaming },
+        t("game.request.connectionClosed"),
+      ),
     onMutate: (variables) => {
       toast.loading(`Regenerating session ${variables.sessionNumber} lorebook...`, {
         id: `game-session-lorebook:${variables.chatId}:${variables.sessionNumber}`,
@@ -523,10 +598,15 @@ export function useRegenerateSessionLorebook() {
 
 export function useUpdateCampaignProgression() {
   const qc = useQueryClient();
+  const { t } = useTranslation();
 
   return useMutation({
     mutationFn: (data: { chatId: string; sessionNumber: number; connectionId?: string }) =>
-      api.post<UpdateCampaignProgressionResponse>("/game/session/update-campaign-progression", data),
+      postGameStream<UpdateCampaignProgressionResponse>(
+        "/game/session/update-campaign-progression",
+        data,
+        t("game.request.connectionClosed"),
+      ),
     onMutate: (variables) => {
       toast.loading(`Updating plot arcs from session ${variables.sessionNumber}...`, {
         id: `game-campaign-progression:${variables.chatId}:${variables.sessionNumber}`,
@@ -571,6 +651,8 @@ export function useRecruitPartyMember() {
       connectionId?: string;
       copyOf?: string;
       condition?: string;
+      /** MRPG games: the joiner's level, growths and stats as the Game Master wrote them. */
+      mrpg?: { level?: number; growths?: string; stats?: string };
     }) => api.post<RecruitPartyMemberResponse>("/game/party/recruit", data),
     onMutate: (variables) => ({ metadataVersion: captureChatMetadataVersion(variables.chatId) }),
     onSuccess: (res, variables, context) => {
@@ -671,6 +753,14 @@ export function useSkillCheck() {
       explode?: number;
       double?: number;
       reroll?: string;
+      /** `plot=` (1.822): throw the plot die with the check. */
+      plot?: boolean;
+      /** `shift=` (1.823): bands to move the outcome. */
+      shift?: number;
+      /** `hunger=` (1.824): special dice among the pool. */
+      hunger?: number;
+      /** `gear=` (1.826): gear dice added to a grouped pool. */
+      gear?: number;
       messageId?: string;
     }) =>
       api.post<{ result: import("@marinara-engine/shared").SkillCheckResult; updatedContent?: string }>(
@@ -703,10 +793,11 @@ export function useTransitionGameState() {
 export function useGenerateMap() {
   const qc = useQueryClient();
   const store = useGameModeStore;
+  const { t } = useTranslation();
 
   return useMutation({
     mutationFn: (data: { chatId: string; locationType: string; context: string; connectionId?: string }) =>
-      api.post<MapGenerateResponse>("/game/map/generate", data),
+      postGameStream<MapGenerateResponse>("/game/map/generate", data, t("game.request.connectionClosed")),
     onSuccess: (res, variables) => {
       if (res.maps?.length) {
         store.getState().setMaps(res.maps, res.activeGameMapId);
@@ -732,7 +823,7 @@ export function useMoveOnMap() {
         store.getState().setCurrentMap(res.map);
       }
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
-      qc.invalidateQueries({ queryKey: [...gameKeys.all, "journal", variables.chatId] });
+      qc.invalidateQueries({ queryKey: gameKeys.journal(variables.chatId) });
     },
   });
 }
@@ -772,7 +863,7 @@ export function useUpdateGameWidgets() {
   });
 }
 
-// ── Queries ──
+// Queries
 
 export function useGameSessions(gameId: string | null) {
   return useQuery({
@@ -783,7 +874,7 @@ export function useGameSessions(gameId: string | null) {
   });
 }
 
-// ── Sync hook — reads chat metadata and updates game store ──
+// Sync hook — reads chat metadata and updates game store
 
 function isNumericHudWidgetType(type: HudWidget["type"]) {
   return type === "progress_bar" || type === "gauge" || type === "relationship_meter";
@@ -858,7 +949,7 @@ export function useSyncGameState(activeChatId: string, chatMeta: Record<string, 
         .getState()
         .setActiveGame(chatMeta.gameId as string, activeChatId, chatMeta.gamePartyChatId as string | undefined);
       // Auto-collapse the chat sidebar when entering a game to maximize game area
-      useUIStore.getState().setSidebarOpen(false);
+      collapseChatListForGame();
     }
     if (chatMeta.gameActiveState && chatMeta.gameActiveState !== state.gameState) {
       useGameModeStore.getState().setGameState(chatMeta.gameActiveState as GameActiveState);
@@ -913,7 +1004,7 @@ export function useSyncGameState(activeChatId: string, chatMeta: Record<string, 
   }, [activeChatId, chatMeta]);
 }
 
-// ── New Game Mechanics Hooks ──
+// New Game Mechanics Hooks
 
 export function useCombatRound() {
   return useMutation({
@@ -929,7 +1020,7 @@ export function useCombatRound() {
   });
 }
 
-// ── Tactical (grid) combat ──
+// Tactical (grid) combat
 // Mirrors useCombatRound's shape: thin mutations over the pure shared engine that
 // lives server-side behind these endpoints. State round-trips through the client
 // exactly like classic combat (no new DB table); the client persists the returned
@@ -952,7 +1043,7 @@ export function useTacticalCombatStart() {
     }) =>
       api.post<{
         state: TacticalCombatState;
-        /** By initiative, the turns taken before the first one the player commands (combat C6c). */
+        /** By initiative, the turns taken before the first one the player commands. */
         opening?: { before: TacticalCombatState; events: TacticalEvent[] };
       }>("/game/combat/tactical/start", data),
   });
@@ -969,7 +1060,7 @@ export function useTacticalCombatAction() {
 export function useAdvanceTime() {
   const qc = useQueryClient();
   return useMutation({
-    // An action's span, or a number of minutes (the overworld's real time, worldgen W8).
+    // An action's span, or a number of minutes (the overworld's real time).
     mutationFn: (data: { chatId: string; action: string } | { chatId: string; minutes: number; keepalive?: boolean }) =>
       api.post<{ time: unknown; formatted: string }>(
         "/game/time/advance",
@@ -1023,12 +1114,12 @@ export function useUpdateReputation() {
     onSuccess: (res, variables) => {
       store.getState().setNpcs(res.npcs as any[]);
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
-      qc.invalidateQueries({ queryKey: [...gameKeys.all, "journal", variables.chatId] });
+      qc.invalidateQueries({ queryKey: gameKeys.journal(variables.chatId) });
     },
   });
 }
 
-// ── The overworld (worldgen W8) ──
+// The overworld
 
 /** Where the party is on the overworld, the walk its next turn tells, and the places in ruins. */
 export interface OverworldState {
@@ -1104,7 +1195,7 @@ export function useWorldJournal(chatId: string, turnKey: string | null) {
 }
 
 /** The overworld of a game with a world, read again after each turn (`turnKey`). */
-/** The game's world (worldgen W8, W11) as the server keeps it, never made again here from its recipe.
+/** The game's world as the server keeps it, never made again here from its recipe.
  *  `recipe` names the stored recipe, so a world whose edits were saved is read again. */
 export function useGameWorld(chatId: string, recipe: string | null) {
   return useQuery({
@@ -1414,7 +1505,7 @@ export function useTown(chatId: string, turnKey: string | null, enabled: boolean
   });
 }
 
-/** The rooms of a building in the town the party is in (worldgen W13). */
+/** The rooms of a building in the town the party is in. */
 export function useTownInterior(chatId: string, buildingId: string | null) {
   return useQuery({
     queryKey: [...gameKeys.town(chatId), "interior", buildingId],
@@ -1481,7 +1572,13 @@ export function useTownHd2dSave() {
 export function useDungeonMap(chatId: string, turnKey: string | null, enabled: boolean) {
   return useQuery({
     queryKey: [...gameKeys.dungeonMap(chatId), turnKey],
-    queryFn: () => api.get<{ map: GameDungeonMap | null; walk: GameDungeonWalk | null }>(`/game/${chatId}/map`),
+    queryFn: () =>
+      api.get<{
+        map: GameDungeonMap | null;
+        walk: GameDungeonWalk | null;
+        /** The holders' posts the party can see (dungeon spawns); absent from an older server. */
+        guards?: Array<{ x: number; y: number; area: number; count: number; heart: boolean }>;
+      }>(`/game/${chatId}/map`),
     enabled: enabled && !!chatId,
     staleTime: 30_000,
   });
@@ -1498,6 +1595,13 @@ export function useDungeonWalk() {
         path: Array<{ x: number; y: number }>;
         minutes: number;
         formatted: string;
+        /** This walk's own news on a planned building: locks it opened, a trap it set off. */
+        step?: {
+          unlocked: string[];
+          trap?: { area: number; dc: number };
+          /** Foes caught the party here: the walk stopped on its first step into their room. */
+          met?: { area: number; name: string };
+        };
       }>(`/game/${data.chatId}/map/walk`, { map: data.map, x: data.x, y: data.y }),
     // The party is where it walked at once, so the map never shows it back where it set out.
     onSuccess: (res, variables) => {
@@ -1519,6 +1623,20 @@ export function useDungeonLeave() {
   return useMutation({
     mutationFn: (data: { chatId: string; map: string }) =>
       api.post<{ left: string }>(`/game/${data.chatId}/map/leave`, { map: data.map }),
+    onSettled: (_res, _error, variables) => {
+      qc.invalidateQueries({ queryKey: gameKeys.dungeonMap(variables.chatId) });
+      qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+    },
+  });
+}
+
+/** Taking the stairs the party stands on in a place deeper than one floor: down to the next floor, or up
+ *  to the one above (owner 2026-11-13: separate maps per floor). */
+export function useDungeonStairs() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { chatId: string; map: string }) =>
+      api.post<{ map: GameDungeonMap }>(`/game/${data.chatId}/map/stairs`, { map: data.map }),
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: gameKeys.dungeonMap(variables.chatId) });
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });

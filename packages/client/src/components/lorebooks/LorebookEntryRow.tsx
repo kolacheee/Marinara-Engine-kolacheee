@@ -1,14 +1,14 @@
+import { estimateTextTokens, lorebookPromptPlacement } from "@marinara-engine/shared";
 import { LorebookEntryImages } from "./LorebookEntryImages";
 import { useOverhaulLook, useOverhaulMobile } from "../../stores/overhaul.store";
 import { appendLorebookActivationKeys } from "../../lib/lorebook-keys";
-import { OvChipInput, OvChipPicker, OvNum, OvSeg, OvToggle } from "../overhaul/LoreEntryParts";
+import { OvChipInput, OvNum, OvSeg, OvToggle } from "../overhaul/LoreEntryParts";
 import { OvmDrill, OvmDrillGroup } from "../overhaul/MobileDrill";
 // ──────────────────────────────────────────────
 // Lorebook Entry Row
 // Compact one-line row with inline controls + expandable drawer.
 // Replaces the previous "click to navigate to entry sub-view" pattern.
 // Inspired by SillyTavern's World Info card layout.
-// ──────────────────────────────────────────────
 import {
   createContext,
   useCallback,
@@ -45,8 +45,14 @@ import {
   Square,
   Trash2,
 } from "lucide-react";
-import { cn, copyToClipboard } from "../../lib/utils";
+import { cn, copyToClipboard, getAvatarCropStyle } from "../../lib/utils";
+import { formatCharacterNameWithTitle, parseCharacterDisplayData } from "../../lib/character-display";
+import type { CharacterIdentityChoice } from "../../lib/character-identity-groups";
+import { useCharacterListRows } from "../../hooks/use-characters";
 import { showConfirmDialog } from "../../lib/app-dialogs";
+import { CharacterSelect } from "../characters/CharacterSelect";
+import { HelpTooltip } from "../ui/HelpTooltip";
+import { PickerListField } from "../ui/PickerField";
 import {
   lorebookKeys,
   useUpdateLorebookEntry,
@@ -55,8 +61,10 @@ import {
 } from "../../hooks/use-lorebooks";
 import { isCapabilityPackageAvailable, useInstalledCapabilityPackages } from "../../hooks/use-capability-packages";
 import { useUIStore } from "../../stores/ui.store";
+import { Select } from "../ui/Select";
 import { MacroTextarea } from "../ui/MacroTextarea";
 import { DecisionStatementNote } from "../ui/DecisionStatementNote";
+import { LorebookDecisionPictureFields } from "./LorebookDecisionPictureFields";
 import { SettingsSwitch } from "../panels/settings/SettingControls";
 import type {
   LorebookEntry,
@@ -66,16 +74,11 @@ import type {
   LorebookMatchingSource,
   SelectiveLogic,
 } from "@marinara-engine/shared";
-import {
-  ExpandableTextarea,
-  FieldGroup,
-  KeysEditor,
-  NumberField,
-  ToggleButton,
-  estimateTokens,
-} from "./LorebookFormFields";
+import { ExpandableTextarea, FieldGroup, KeysEditor, NumberField, ToggleButton } from "./LorebookFormFields";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { MariFieldReview } from "../characters/MariFieldReview";
+import { toastDeleted } from "../../lib/deleted-toast";
+import { formatNumber } from "../../lib/format";
 
 /** The open entry drawer's unsaved form, for Professor Mari's in-field review in the lorebook editor. */
 export interface LorebookEntryDraft {
@@ -91,6 +94,18 @@ export interface LorebookEntryDraft {
 }
 export const LorebookEntryDraftContext = createContext<{ current: LorebookEntryDraft | null } | null>(null);
 
+/**
+ * UI overhaul: the lorebook saves like every other editor, with its Save button. Entry edits wait
+ * here (per entry) instead of autosaving, survive switching between entries, and Save sends them.
+ */
+export interface LorebookEntryDrafts {
+  get: (entryId: string) => Partial<LorebookEntry> | undefined;
+  set: (entryId: string, changes: Partial<LorebookEntry>) => void;
+  /** Saves this entry's waiting edits now; false when they could not be saved. */
+  save: (entryId: string) => Promise<boolean>;
+}
+export const LorebookEntryDraftsContext = createContext<LorebookEntryDrafts | null>(null);
+
 interface Props {
   entry: LorebookEntry;
   lorebookId: string;
@@ -98,7 +113,6 @@ interface Props {
   onToggleExpand: () => void;
   /** Drawer-friendly layout: hides wide inline controls and stacks expanded fields. */
   compact?: boolean;
-  characters: Array<{ id: string; name: string; tags: string[] }>;
   characterTags: string[];
   /**
    * All folders in the parent lorebook. Used to populate the folder selector
@@ -128,6 +142,8 @@ interface Props {
    * = the entry activates regardless (no keys required). `undefined` = no
    * preview active. Adds a side accent + chip; does not change behavior.
    */
+  /** Up/Down on the name (QC Nov 22 AX3): move focus to the next row, or with Alt move the entry itself. */
+  onKeyboardNavigate?: (entryId: string, offset: -1 | 1, reorder: boolean) => void;
   previewMatch?: "matched" | "constant";
   mapBacklinks?: Array<{ chatId: string; locationId: string; locationName: string }>;
   /** How often this entry fired in real generations (absent = never). */
@@ -147,6 +163,9 @@ type OvEntryControls = {
   setPosition: (position: LorebookEntry["position"]) => void;
   depth: number;
   setDepth: (depth: number) => void;
+  /** Insertion order: the list row shows it, and the open entry needs it too (the row is a name rail then). */
+  order: number;
+  setOrder: (order: number) => void;
   probability: number;
   setProbability: (probability: number) => void;
   folderId: string | null;
@@ -224,10 +243,11 @@ const ENTRY_STATUS_MENU_ESTIMATED_HEIGHT = 126;
 const ENTRY_STATUS_MENU_MARGIN = 10;
 const ENTRY_STATUS_MENU_GAP = 6;
 
-const FILTER_MODE_LABEL: Record<LorebookFilterMode, string> = {
-  any: "Any",
-  include: "Only",
-  exclude: "Exclude",
+// Stored values stay any / include / exclude; "any" means the filter is off (the scanner ignores the list).
+const FILTER_MODE_LABEL_KEY: Record<LorebookFilterMode, string> = {
+  any: "ui.lorebooks.contextfilters.modeOff",
+  include: "ui.lorebooks.contextfilters.modeOnly",
+  exclude: "ui.lorebooks.contextfilters.modeExcept",
 };
 
 const MATCHING_SOURCE_OPTIONS: Array<{ value: LorebookMatchingSource; label: string }> = [
@@ -240,28 +260,38 @@ const MATCHING_SOURCE_OPTIONS: Array<{ value: LorebookMatchingSource; label: str
   { value: "persona_tags", label: "Persona tags" },
 ];
 
-const GENERATION_TRIGGER_OPTIONS: Array<{ value: string; label: string }> = [
-  { value: "conversation", label: "Conversation" },
-  { value: "roleplay", label: "Roleplay" },
-  { value: "game", label: "Game" },
-  { value: "chat", label: "Chat reply" },
-  { value: "continue", label: "Continue" },
-  { value: "autonomous", label: "Autonomous" },
-  { value: "swipe", label: "Swipe" },
-  { value: "impersonate", label: "Impersonate" },
-  { value: "prompt_preview", label: "Prompt preview" },
-  { value: "test_scan", label: "Test scan" },
-  { value: "game_setup", label: "Game setup" },
-  { value: "lorebook_assistant", label: "Lorebook Assistant" },
+// The triggers the server sends (lorebook-generation-runtime.ts, prepare-dry-run.ts, lorebooks.routes.ts test
+// scan, game.routes.ts setup). `key` names `ui.lorebooks.contextfilters.trigger<Key>` and its `…Help` line.
+// "lorebook_assistant" was listed here but is never sent; a saved one still shows so it can be removed.
+const GENERATION_TRIGGER_OPTIONS: Array<{ value: string; key: string }> = [
+  { value: "conversation", key: "Conversation" },
+  { value: "roleplay", key: "Roleplay" },
+  { value: "game", key: "Game" },
+  { value: "chat", key: "Chat" },
+  { value: "continue", key: "Continue" },
+  { value: "autonomous", key: "Autonomous" },
+  { value: "swipe", key: "Swipe" },
+  { value: "impersonate", key: "Impersonate" },
+  { value: "prompt_preview", key: "PromptPreview" },
+  { value: "test_scan", key: "TestScan" },
+  { value: "game_setup", key: "GameSetup" },
 ];
 
 // Triggers sent by downloadable packages. They only show while a package that sends them is
 // installed and usable; a saved value stays on the entry when its package is removed.
 // Slurp Legacy (`slurp`) sends the "noodle" trigger, like the Noodle it was forked from.
-const PACKAGE_GENERATION_TRIGGER_OPTIONS: Array<{ value: string; label: string; packageIds: string[] }> = [
-  { value: "noodle", label: "Noodle", packageIds: ["noodle", "slurp"] },
-  { value: "slurp", label: "Slurp", packageIds: ["slurp2"] },
+const PACKAGE_GENERATION_TRIGGER_OPTIONS: Array<{ value: string; key: string; packageIds: string[] }> = [
+  { value: "noodle", key: "Noodle", packageIds: ["noodle", "slurp"] },
+  { value: "slurp", key: "Slurp", packageIds: ["slurp2"] },
 ];
+
+// Triggers that were offered but are no longer sent. Only a saved one shows, greyed out, so it can be removed.
+const RETIRED_GENERATION_TRIGGER_OPTIONS: Array<{ value: string; key: string }> = [
+  { value: "lorebook_assistant", key: "LorebookAssistant" },
+];
+
+/** Field look of the filter pickers' triggers, matching the drawer's other fields. */
+const FILTER_PICKER_TRIGGER = "mari-editor-field min-h-9 w-full px-2.5 py-1.5 text-xs max-md:min-h-11";
 
 /** A compact lorebook-entry list row with inline-editable status / position / depth / order /
  *  probability / enable, plus an expandable drawer with the rest of the entry editor.
@@ -275,7 +305,6 @@ export function LorebookEntryRow({
   isExpanded,
   onToggleExpand,
   compact = false,
-  characters,
   characterTags,
   folders,
   draggable,
@@ -296,25 +325,30 @@ export function LorebookEntryRow({
   mapBacklinks = [],
   onUpdateEntry,
   chatEnabled,
+  onKeyboardNavigate,
 }: Props) {
   const { t: localizeUi } = useUiTranslation();
   const overhaul = useOverhaulLook();
   const ovDetailTarget = useContext(OvLoreDetailTarget);
+  const drafts = useContext(LorebookEntryDraftsContext);
   const updateEntry = useUpdateLorebookEntry();
   const deleteEntry = useDeleteLorebookEntry();
   const duplicateEntry = useDuplicateLorebookEntry();
 
-  // ── Inline-control optimistic state ──
+  // Inline-control optimistic state
   // We keep a local mirror of the entry's fields so the inputs feel snappy
   // while the mutation flushes. React Query invalidation will reconcile.
-  const [localEnabled, setLocalEnabled] = useState(entry.enabled && (chatEnabled?.enabled ?? true));
-  const [localStatus, setLocalStatus] = useState<EntryStatus>(deriveStatus(entry));
-  const [localPosition, setLocalPosition] = useState(entry.position);
-  const [localDepth, setLocalDepth] = useState(entry.depth);
-  const [localOrder, setLocalOrder] = useState(entry.order);
-  const [localProbability, setLocalProbability] = useState<number>(entry.probability ?? 100);
-  const [localName, setLocalName] = useState(entry.name);
-  const [localUseRegex, setLocalUseRegex] = useState(entry.useRegex ?? false);
+  // A row that remounts (search, folders) shows the edits still waiting for Save.
+  const waitingEdits = drafts?.get(entry.id);
+  const shownEntry = waitingEdits ? { ...entry, ...waitingEdits } : entry;
+  const [localEnabled, setLocalEnabled] = useState(shownEntry.enabled && (chatEnabled?.enabled ?? true));
+  const [localStatus, setLocalStatus] = useState<EntryStatus>(deriveStatus(shownEntry));
+  const [localPosition, setLocalPosition] = useState(shownEntry.position);
+  const [localDepth, setLocalDepth] = useState(shownEntry.depth);
+  const [localOrder, setLocalOrder] = useState(shownEntry.order);
+  const [localProbability, setLocalProbability] = useState<number>(shownEntry.probability ?? 100);
+  const [localName, setLocalName] = useState(shownEntry.name);
+  const [localUseRegex, setLocalUseRegex] = useState(shownEntry.useRegex ?? false);
   const [showVectorStatus, setShowVectorStatus] = useState(false);
   const [showMobileControls, setShowMobileControls] = useState(false);
   const [showStatusMenu, setShowStatusMenu] = useState(false);
@@ -336,6 +370,9 @@ export function LorebookEntryRow({
   useEffect(() => {
     if (lastSyncedRef.current === entry) return;
     lastSyncedRef.current = entry;
+    // Edits still waiting for Save stay on screen over the refetched entry.
+    const waiting = drafts?.get(entry.id);
+    const shown = waiting ? { ...entry, ...waiting } : entry;
     const previousOutletName = upstreamOutletNameRef.current;
     upstreamOutletNameRef.current = entry.outletName;
     if (pendingOutletNameRef.current === previousOutletName) {
@@ -344,13 +381,14 @@ export function LorebookEntryRow({
     const previousImages = upstreamImagesRef.current;
     upstreamImagesRef.current = entry.images;
     if (pendingImagesRef.current === previousImages) pendingImagesRef.current = entry.images;
-    setLocalStatus(deriveStatus(entry));
-    setLocalPosition(entry.position);
-    setLocalDepth(entry.depth);
-    setLocalOrder(entry.order);
-    setLocalProbability(entry.probability ?? 100);
-    setLocalName(entry.name);
-    setLocalUseRegex(entry.useRegex ?? false);
+    setLocalStatus(deriveStatus(shown));
+    setLocalPosition(shown.position);
+    setLocalDepth(shown.depth);
+    setLocalOrder(shown.order);
+    setLocalProbability(shown.probability ?? 100);
+    setLocalName(shown.name);
+    setLocalUseRegex(shown.useRegex ?? false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- drafts is a stable store
   }, [entry]);
 
   useEffect(() => {
@@ -438,13 +476,17 @@ export function LorebookEntryRow({
 
   const patch = useCallback(
     (changes: Partial<LorebookEntry>, options?: { onError?: () => void }) => {
+      if (drafts) {
+        drafts.set(entry.id, changes);
+        return;
+      }
       if (onUpdateEntry) {
         void onUpdateEntry(entry.id, changes, changes).catch(() => options?.onError?.());
         return;
       }
       updateEntry.mutate({ lorebookId, entryId: entry.id, ...changes }, options);
     },
-    [lorebookId, entry.id, onUpdateEntry, updateEntry],
+    [lorebookId, entry.id, onUpdateEntry, updateEntry, drafts],
   );
 
   const handleStatusChange = useCallback(
@@ -522,7 +564,7 @@ export function LorebookEntryRow({
       ) {
         return;
       }
-      deleteEntry.mutate({ lorebookId, entryId: entry.id });
+      deleteEntry.mutate({ lorebookId, entryId: entry.id }, { onSuccess: () => toastDeleted(entry.name) });
     },
     [deleteEntry, entry.id, entry.name, localizeUi, lorebookId],
   );
@@ -593,7 +635,6 @@ export function LorebookEntryRow({
       entry={entry}
       position={localPosition}
       lorebookId={lorebookId}
-      characters={characters}
       characterTags={characterTags}
       compact={compact}
       onUpdateEntry={onUpdateEntry}
@@ -615,6 +656,11 @@ export function LorebookEntryRow({
               setDepth: (n) => {
                 setLocalDepth(n);
                 patch({ depth: n });
+              },
+              order: localOrder,
+              setOrder: (n) => {
+                setLocalOrder(n);
+                patch({ order: n });
               },
               probability: localProbability,
               setProbability: (n) => {
@@ -673,7 +719,7 @@ export function LorebookEntryRow({
 
       {overhaul ? (
         <div
-          className="group ov-lrow"
+          className={cn("group ov-lrow", !localEnabled && "is-disabled")}
           onClick={handleHeaderClick}
           onMouseDown={(e) => {
             if (selectionMode && e.shiftKey && !isHeaderInlineControlTarget(e.target)) e.preventDefault();
@@ -682,6 +728,9 @@ export function LorebookEntryRow({
           {!compact ? (
             <button
               type="button"
+              // Mouse and touch only: the keyboard moves a row with Alt+Up/Down on its name (QC Nov 22 AX3).
+              tabIndex={-1}
+              aria-hidden="true"
               className={cn("ov-lrow__grip", !draggable && "is-off")}
               title={
                 draggable
@@ -727,7 +776,11 @@ export function LorebookEntryRow({
             role="switch"
             aria-checked={localEnabled}
             disabled={!!chatEnabled && !entry.enabled}
-            aria-label={localizeUi(
+            // Named after the entry; on/off is aria-checked alone, so it is not read twice (QC Nov 22 K10).
+            aria-label={localizeUi("ui.lorebooks.lorebookentryrow.useEntry", {
+              name: entry.name?.trim() || localizeUi("ui.lorebooks.lorebookentryrow.untitledEntry"),
+            })}
+            title={localizeUi(
               localEnabled ? "ui.lorebooks.lorebookentryrow.disableEntry" : "ui.lorebooks.lorebookentryrow.enableEntry",
             )}
             className={cn("ov-switch", localEnabled && "is-on")}
@@ -738,8 +791,40 @@ export function LorebookEntryRow({
           >
             <span />
           </button>
-          <span className="ov-lrow__name">
-            <span className={cn("ov-lrow__dot", STATUS_DOT_COLOR[localStatus])} title={STATUS_LABEL[localStatus]} />
+          {/* QC Nov 22 AX3: the name is the row's keyboard stop (Enter opens the entry, Up/Down move between rows,
+              Alt+Up/Down reorder). A span with role="button" so the row still drags by its name. */}
+          <span
+            className="ov-lrow__name"
+            role="button"
+            tabIndex={0}
+            data-lorebook-entry-open={entry.id}
+            aria-current={!selectionMode && isExpanded ? "true" : undefined}
+            aria-pressed={selectionMode ? !!isSelected : undefined}
+            aria-keyshortcuts={onKeyboardNavigate ? "ArrowUp ArrowDown Alt+ArrowUp Alt+ArrowDown" : undefined}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (selectionMode) onToggleSelected?.(e);
+              else onToggleExpand();
+            }}
+            onKeyDown={(e) => {
+              if ((e.key === "Enter" || e.key === " ") && !e.altKey && !e.ctrlKey && !e.metaKey) {
+                e.preventDefault();
+                if (selectionMode) onToggleSelected?.(e);
+                else onToggleExpand();
+                return;
+              }
+              if ((e.key === "ArrowUp" || e.key === "ArrowDown") && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+                if (!onKeyboardNavigate) return;
+                e.preventDefault();
+                onKeyboardNavigate(entry.id, e.key === "ArrowUp" ? -1 : 1, e.altKey);
+              }
+            }}
+          >
+            <span
+              className={cn("ov-lrow__dot", STATUS_DOT_COLOR[localStatus])}
+              data-status={localStatus}
+              title={STATUS_LABEL[localStatus]}
+            />
             <span className="truncate">{localName || localizeUi("ui.lorebooks.lorebookentryrow.untitledEntry")}</span>
             {entry.locked ? (
               <Lock size="0.6875rem" aria-label={localizeUi("ui.lorebooks.expandeddrawer.locked")} />
@@ -764,6 +849,21 @@ export function LorebookEntryRow({
               </>
             )}
           </span>
+          {/* The side-by-side list's compact marker of where the entry lands in the prompt, with its Order:
+              Order only ranks entries at the same spot, so a Before 400 still sits above an After 100. */}
+          <span className="ov-lrow__spot" data-spot={lorebookPromptPlacement({ position: localPosition })}>
+            {localPosition === 2
+              ? localizeUi("lorebook.editor.promptSpot.depth", { depth: localDepth })
+              : localizeUi(`lorebook.editor.promptSpot.${lorebookPromptPlacement({ position: localPosition })}`)}
+            {/* Named, not a bare number (QC panel 7, p3-08). */}
+            <small
+              title={localizeUi(
+                "ui.lorebooks.lorebookentryrow.insertionOrderWhenMultipleEntriesActivateLowerEarlierIn",
+              )}
+            >
+              {localizeUi("ui.lorebooks.lorebookentryrow.orderValue", { value: localOrder })}
+            </small>
+          </span>
           <span className="ov-lrow__pos">
             {localPosition === 0
               ? localizeUi("ui.lorebooks.lorebookentryrow.beforeCompact")
@@ -774,6 +874,7 @@ export function LorebookEntryRow({
                   : localizeUi("ui.lorebooks.lorebookentryrow.outlet")}
           </span>
           <OvNum
+            live={!!drafts}
             className="ov-lrow__order"
             label={localizeUi("ui.lorebooks.lorebookentryrow.order")}
             value={localOrder}
@@ -783,7 +884,7 @@ export function LorebookEntryRow({
               patch({ order: n });
             }}
           />
-          <span className="ov-lrow__tokens">{estimateTokens(entry.content).toLocaleString()}</span>
+          <span className="ov-lrow__tokens">{estimateTextTokens(entry.content).toLocaleString()}</span>
           <span className="ov-lrow__acts">
             <button
               type="button"
@@ -900,19 +1001,9 @@ export function LorebookEntryRow({
             onMouseDown={(e) => e.stopPropagation()}
           >
             <SettingsSwitch
-              ariaLabel={
-                chatEnabled
-                  ? localizeUi(
-                      localEnabled
-                        ? "chat.settings.inlineLorebook.disableForChat"
-                        : "chat.settings.inlineLorebook.enableForChat",
-                    )
-                  : localizeUi(
-                      localEnabled
-                        ? "ui.lorebooks.lorebookentryrow.disableEntry"
-                        : "ui.lorebooks.lorebookentryrow.enableEntry",
-                    )
-              }
+              ariaLabel={localizeUi("ui.lorebooks.lorebookentryrow.useEntry", {
+                name: entry.name?.trim() || localizeUi("ui.lorebooks.lorebookentryrow.untitledEntry"),
+              })}
               title={
                 chatEnabled && !entry.enabled
                   ? localizeUi("chat.settings.inlineLorebook.globallyDisabled")
@@ -976,7 +1067,7 @@ export function LorebookEntryRow({
                 ref={statusMenuRef}
                 role="menu"
                 aria-label={localizeUi("ui.lorebooks.lorebookentryrow.chooseEntryType")}
-                className="fixed z-[120] rounded-lg border border-[var(--border)] bg-[var(--popover)] p-1 text-[var(--popover-foreground)] shadow-xl ring-1 ring-[var(--border)]"
+                className="mari-menu fixed z-[120] p-1"
                 style={{
                   left: statusMenuPosition.left,
                   top: statusMenuPosition.top,
@@ -1000,8 +1091,8 @@ export function LorebookEntryRow({
                       className={cn(
                         "flex w-full items-start gap-1.5 rounded-md px-1.5 py-1.5 text-left transition-colors focus:outline-none focus:ring-1 focus:ring-[var(--ring)]",
                         selected
-                          ? "bg-[var(--accent)] text-[var(--foreground)]"
-                          : "text-[var(--popover-foreground)] hover:bg-[var(--accent)]",
+                          ? "bg-foreground/10 text-[var(--foreground)]"
+                          : "text-[var(--popover-foreground)] hover:bg-foreground/[0.06]",
                       )}
                     >
                       <span className={cn("mt-1 h-2 w-2 shrink-0 rounded-full", STATUS_DOT_COLOR[status])} />
@@ -1049,6 +1140,7 @@ export function LorebookEntryRow({
                 value={localName}
                 onChange={(e) => setLocalName(e.target.value)}
                 onBlur={handleNameCommit}
+                aria-label={localizeUi("ui.lorebooks.lorebookentryrow.name", { defaultValue: "Name" })}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
@@ -1124,7 +1216,7 @@ export function LorebookEntryRow({
               <CircleDashed size="0.75rem" />
             )}
             {showVectorStatus && (
-              <span className="pointer-events-none absolute left-1/2 top-full z-20 mt-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-[var(--popover)] px-2 py-1 text-[0.625rem] font-medium text-[var(--popover-foreground)] shadow-lg ring-1 ring-[var(--border)]">
+              <span className="mari-menu pointer-events-none absolute left-1/2 top-full z-20 mt-1 -translate-x-1/2 whitespace-nowrap px-2 py-1 text-[0.625rem] font-medium">
                 {vectorStatusLabel}
               </span>
             )}
@@ -1150,7 +1242,7 @@ export function LorebookEntryRow({
             </button>
 
             {showMobileControls && (
-              <div className="absolute right-0 top-full z-30 mt-1 w-64 max-w-[calc(100vw-2rem)] space-y-2 rounded-xl border border-[var(--border)] bg-[var(--popover)] p-3 text-[var(--popover-foreground)] shadow-xl">
+              <div className="mari-menu absolute right-0 top-full z-30 mt-1 w-64 max-w-[calc(100vw-2rem)] space-y-2 p-3">
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
                   <p className="text-[0.6875rem] font-semibold">
                     {localizeUi("ui.lorebooks.lorebookentryrow.entryControls")}
@@ -1158,7 +1250,7 @@ export function LorebookEntryRow({
                   <button
                     type="button"
                     onClick={() => setShowMobileControls(false)}
-                    className="rounded px-1.5 py-0.5 text-[0.625rem] text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
+                    className="rounded px-1.5 py-0.5 text-[0.625rem] text-[var(--muted-foreground)] hover:bg-foreground/[0.06] hover:text-[var(--foreground)]"
                   >
                     {localizeUi("lorebook.editor.batch.done")}
                   </button>
@@ -1242,6 +1334,7 @@ export function LorebookEntryRow({
             onClick={(e) => e.stopPropagation()}
           >
             <CompactSelect
+              label={localizeUi("ui.lorebooks.lorebookentryrow.position")}
               value={String(localPosition)}
               onChange={(v) => {
                 const n = Number(v) as LorebookEntry["position"];
@@ -1293,7 +1386,7 @@ export function LorebookEntryRow({
                 patch({ probability: clamped === 100 ? null : clamped });
               }}
               title={localizeUi("ui.lorebooks.lorebookentryrow.triggerProbability0100100AlwaysFiresWhenKeys")}
-              ariaLabel="Trigger probability"
+              ariaLabel={localizeUi("ui.overhaul.text.triggerProbability")}
               prefix="p"
               suffix="%"
               min={0}
@@ -1301,6 +1394,7 @@ export function LorebookEntryRow({
             />
             {folders.length > 0 && (
               <CompactSelect
+                label={localizeUi("ui.lorebooks.lorebookentryrow.folder")}
                 value={entry.folderId ?? ""}
                 onChange={(v) => patch({ folderId: v === "" ? null : v })}
                 title={localizeUi("ui.lorebooks.lorebookentryrow.moveThisEntryToADifferentFolderNoneRoot")}
@@ -1318,11 +1412,11 @@ export function LorebookEntryRow({
                 !compact && "lg:inline-flex",
               )}
               title={localizeUi("ui.lorebooks.lorebookentryrow.value1TokensEstimated", {
-                value1: estimateTokens(entry.content).toLocaleString(),
+                value1: estimateTextTokens(entry.content).toLocaleString(),
               })}
             >
               <Hash size="0.5625rem" />
-              {estimateTokens(entry.content).toLocaleString()}
+              {estimateTextTokens(entry.content).toLocaleString()}
             </span>
           </div>
 
@@ -1356,17 +1450,17 @@ export function LorebookEntryRow({
   );
 }
 
-// ─────────────────────────────────────────────────────
 // Sub-components
-// ─────────────────────────────────────────────────────
 
 function CompactSelect({
   value,
   onChange,
   options,
+  label,
   title,
   className,
 }: {
+  label: string;
   value: string;
   onChange: (v: string) => void;
   options: Array<{ value: string; label: string }>;
@@ -1374,18 +1468,14 @@ function CompactSelect({
   className?: string;
 }) {
   return (
-    <select
+    <Select
       value={value}
       title={title}
-      onChange={(e) => onChange(e.target.value)}
+      label={label}
+      onChange={(next) => onChange(next)}
+      options={options}
       className={cn("mari-editor-field h-6 min-w-0 truncate px-1 text-[0.625rem]", className)}
-    >
-      {options.map((opt) => (
-        <option key={opt.value} value={opt.value}>
-          {opt.label}
-        </option>
-      ))}
-    </select>
+    />
   );
 }
 
@@ -1467,20 +1557,16 @@ function MobileSelect({
   options: Array<{ value: string; label: string }>;
 }) {
   return (
-    <label className="grid grid-cols-[5.75rem_minmax(0,1fr)] items-center gap-2 text-[0.6875rem]">
+    <div className="grid grid-cols-[5.75rem_minmax(0,1fr)] items-center gap-2 text-[0.6875rem]">
       <span className="text-[var(--muted-foreground)]">{label}</span>
-      <select
+      <Select
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(next) => onChange(next)}
+        label={label}
+        options={options}
         className="mari-editor-field h-9 w-full min-w-0 px-2 text-xs"
-      >
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
-    </label>
+      />
+    </div>
   );
 }
 
@@ -1584,6 +1670,8 @@ function buildEntrySavePayload(form: Partial<LorebookEntry>) {
     excludeFromVectorization: form.excludeFromVectorization,
     decisionStatement: form.decisionStatement,
     decisionMode: form.decisionMode,
+    decisionPictures: form.decisionPictures,
+    decisionMediaWithin: form.decisionMediaWithin,
     scanDepth: form.scanDepth,
     groupWeight: form.groupWeight,
     activationConditions: form.activationConditions,
@@ -1595,22 +1683,77 @@ function buildEntrySavePayload(form: Partial<LorebookEntry>) {
 function FilterModeSelect({
   value,
   onChange,
+  label,
 }: {
   value: LorebookFilterMode;
   onChange: (value: LorebookFilterMode) => void;
+  label: string;
+}) {
+  const { t: localizeUi } = useUiTranslation();
+  return (
+    <Select
+      value={value}
+      onChange={(next) => onChange(next as LorebookFilterMode)}
+      label={label}
+      className="mari-editor-field h-7 px-2 text-[0.6875rem]"
+      options={(["any", "include", "exclude"] as LorebookFilterMode[]).map((mode) => ({
+        value: mode,
+        label: localizeUi(FILTER_MODE_LABEL_KEY[mode]),
+      }))}
+    />
+  );
+}
+
+/** A picked character's picture in the filter's rows, like the character picker's trigger avatars. */
+function FilterCharacterAvatar({ src, crop }: { src?: string | null; crop?: unknown }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-foreground/15"
+    >
+      {src && (
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          className="h-full w-full object-cover"
+          style={getAvatarCropStyle(crop as Parameters<typeof getAvatarCropStyle>[0])}
+        />
+      )}
+    </span>
+  );
+}
+
+/** One context filter: its name, the Off / Only / Except select, a line saying what the mode does, and
+ *  the picker. While the filter is Off the picker stays usable but dimmed (its picks are ignored then), and
+ *  comes back to full strength under the pointer or keyboard focus. */
+function ContextFilter({
+  title,
+  mode,
+  onModeChange,
+  hints,
+  children,
+}: {
+  title: string;
+  mode: LorebookFilterMode;
+  onModeChange: (mode: LorebookFilterMode) => void;
+  /** What each mode means for this filter, one line each. */
+  hints: Record<LorebookFilterMode, string>;
+  children: React.ReactNode;
 }) {
   return (
-    <select
-      value={value}
-      onChange={(e) => onChange(e.target.value as LorebookFilterMode)}
-      className="mari-editor-field h-7 px-2 text-[0.6875rem]"
-    >
-      {(["any", "include", "exclude"] as LorebookFilterMode[]).map((mode) => (
-        <option key={mode} value={mode}>
-          {FILTER_MODE_LABEL[mode]}
-        </option>
-      ))}
-    </select>
+    <div className="mari-editor-panel mari-editor-panel--soft min-w-0 space-y-2 p-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[0.6875rem] font-medium">{title}</span>
+        <FilterModeSelect label={title} value={mode} onChange={onModeChange} />
+      </div>
+      <p className="text-[0.625rem] text-[var(--muted-foreground)]">{hints[mode]}</p>
+      <div
+        className={cn("transition-opacity", mode === "any" && "opacity-50 hover:opacity-100 focus-within:opacity-100")}
+      >
+        {children}
+      </div>
+    </div>
   );
 }
 
@@ -1653,17 +1796,14 @@ function FilterPills({
   );
 }
 
-// ─────────────────────────────────────────────────────
 // Expanded drawer — keys, content, advanced toggles, timing, group/tag.
 // Autosaves heavier fields after edits, with immediate flushes when focus
 // leaves the drawer or fullscreen editor closes.
-// ─────────────────────────────────────────────────────
 
 function ExpandedDrawer({
   entry,
   position,
   lorebookId,
-  characters,
   characterTags,
   compact,
   onUpdateEntry,
@@ -1675,7 +1815,6 @@ function ExpandedDrawer({
   entry: LorebookEntry;
   position: number;
   lorebookId: string;
-  characters: Array<{ id: string; name: string; tags: string[] }>;
   characterTags: string[];
   compact: boolean;
   onUpdateEntry?: LorebookEntryUpdateHandler;
@@ -1685,21 +1824,104 @@ function ExpandedDrawer({
   const { t: localizeUi } = useUiTranslation();
   const { mutate: mutateEntry, mutateAsync: mutateEntryAsync } = useUpdateLorebookEntry();
   const { data: installedCapabilities = [] } = useInstalledCapabilityPackages();
-  const generationTriggerOptions = useMemo(
-    () => [
-      ...GENERATION_TRIGGER_OPTIONS,
-      ...PACKAGE_GENERATION_TRIGGER_OPTIONS.filter((option) =>
-        option.packageIds.some((packageId) => isCapabilityPackageAvailable(installedCapabilities, packageId)),
-      ),
-    ],
-    [installedCapabilities],
+  const availableTriggerItems = useMemo(
+    () =>
+      [
+        ...GENERATION_TRIGGER_OPTIONS,
+        ...PACKAGE_GENERATION_TRIGGER_OPTIONS.filter((option) =>
+          option.packageIds.some((packageId) => isCapabilityPackageAvailable(installedCapabilities, packageId)),
+        ),
+      ].map((option) => {
+        const help = localizeUi(`ui.lorebooks.contextfilters.trigger${option.key}Help`);
+        return {
+          id: option.value,
+          label: localizeUi(`ui.lorebooks.contextfilters.trigger${option.key}`),
+          subtitle: help,
+          searchText: help,
+        };
+      }),
+    [installedCapabilities, localizeUi],
   );
-  const [form, setForm] = useState<Partial<LorebookEntry>>(() => ({ ...entry }));
+  const characterTagItems = useMemo(() => characterTags.map((tag) => ({ id: tag, label: tag })), [characterTags]);
+  // An Only / Except list with nothing picked limits nothing (the scanner skips an empty list), so say so.
+  const filterHints = (
+    filter: "characters" | "tags" | "generation",
+    picked: readonly string[] | undefined,
+  ): Record<LorebookFilterMode, string> => {
+    const nothingPicked = (picked?.length ?? 0) === 0 ? localizeUi("ui.lorebooks.contextfilters.nothingPicked") : null;
+    return {
+      any: localizeUi(`ui.lorebooks.contextfilters.${filter}Off`),
+      include: nothingPicked ?? localizeUi(`ui.lorebooks.contextfilters.${filter}Only`),
+      exclude: nothingPicked ?? localizeUi(`ui.lorebooks.contextfilters.${filter}Except`),
+    };
+  };
+  const drafts = useContext(LorebookEntryDraftsContext);
+  const [form, setForm] = useState<Partial<LorebookEntry>>(() => ({ ...entry, ...drafts?.get(entry.id) }));
+  // The picked characters' rows: avatar and "Name - Title". A deleted card still lists, so it can be removed.
+  // Light rows, the same cached list the character picker reads. A saved id missing there may be a built-in
+  // character (the picker doesn't list those), so only then fetch the list with built-ins to name it.
+  const pickedCharacterKey = (form.characterFilterIds ?? []).join("\u0000");
+  const { data: libraryCharacters } = useCharacterListRows();
+  const needsBuiltInCharacters =
+    !!libraryCharacters &&
+    (form.characterFilterIds ?? []).some((id) => !libraryCharacters.some((candidate) => candidate.id === id));
+  const { data: charactersWithBuiltIn } = useCharacterListRows({
+    includeBuiltIn: true,
+    enabled: needsBuiltInCharacters,
+  });
+  const characterFilterItems = useMemo(() => {
+    // Library rows first, so known names show while the built-in list loads (or if it fails).
+    const library = (libraryCharacters ?? []) as CharacterIdentityChoice[];
+    const withBuiltIn = (charactersWithBuiltIn ?? []) as CharacterIdentityChoice[];
+    // "Deleted character" only once every list that could hold the id has loaded; until then, the raw id.
+    const allLoaded = needsBuiltInCharacters ? !!charactersWithBuiltIn : !!libraryCharacters;
+    return (form.characterFilterIds ?? []).map((id) => {
+      const character =
+        library.find((candidate) => candidate.id === id) ?? withBuiltIn.find((candidate) => candidate.id === id);
+      if (!character) {
+        return { id, label: allLoaded ? localizeUi("ui.lorebooks.contextfilters.missingCharacter") : id };
+      }
+      const display = parseCharacterDisplayData(character);
+      return {
+        id,
+        label: formatCharacterNameWithTitle(display),
+        smallIcon: <FilterCharacterAvatar src={character.avatarPath} crop={display.avatarCrop} />,
+      };
+    });
+    // The picked list's joined text is the real dependency; the array is rebuilt on every edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [charactersWithBuiltIn, libraryCharacters, localizeUi, needsBuiltInCharacters, pickedCharacterKey]);
+  // Saved triggers that can't be picked now (package removed, retired, unknown) keep their name and say why,
+  // greyed out, so they can still be removed.
+  const savedTriggerKey = (form.generationTriggerFilters ?? []).join("\u0000");
+  const generationTriggerItems = useMemo(() => {
+    const unavailable = (form.generationTriggerFilters ?? [])
+      .filter((value) => !availableTriggerItems.some((item) => item.id === value))
+      .map((value) => {
+        const packaged = PACKAGE_GENERATION_TRIGGER_OPTIONS.find((option) => option.value === value);
+        const retired = RETIRED_GENERATION_TRIGGER_OPTIONS.find((option) => option.value === value);
+        const known = packaged ?? retired;
+        return {
+          id: value,
+          label: known ? localizeUi(`ui.lorebooks.contextfilters.trigger${known.key}`) : value,
+          disabledReason: localizeUi(
+            packaged
+              ? "ui.lorebooks.contextfilters.triggerPackageMissing"
+              : retired
+                ? "ui.lorebooks.contextfilters.triggerRetired"
+                : "ui.lorebooks.contextfilters.triggerUnknown",
+          ),
+        };
+      });
+    return [...availableTriggerItems, ...unavailable];
+    // The saved list's joined text is the real dependency; the array is rebuilt on every edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [availableTriggerItems, localizeUi, savedTriggerKey]);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const loadedEntryIdRef = useRef(entry.id);
-  const formRef = useRef<Partial<LorebookEntry>>({ ...entry });
+  const formRef = useRef<Partial<LorebookEntry>>({ ...entry, ...drafts?.get(entry.id) });
   const dirtyRef = useRef(false);
   const changedFieldsRef = useRef<Partial<LorebookEntry>>({});
   const savingRef = useRef(false);
@@ -1728,6 +1950,15 @@ function ExpandedDrawer({
 
   const saveNow = useCallback(async () => {
     clearAutosaveTimer();
+    if (drafts) {
+      // Overhaul: nothing saves on its own; this only runs for an explicit save (Professor Mari).
+      if (dirtyRef.current && (await drafts.save(loadedEntryIdRef.current))) {
+        dirtyRef.current = false;
+        changedFieldsRef.current = {};
+        if (mountedRef.current) setDirty(false);
+      }
+      return;
+    }
     if (!dirtyRef.current || savingRef.current) return;
 
     const versionAtStart = changeVersionRef.current;
@@ -1777,7 +2008,7 @@ function ExpandedDrawer({
       settle();
       if (mountedRef.current) setSaving(false);
     }
-  }, [clearAutosaveTimer, lorebookId, mutateEntryAsync, onUpdateEntry, queueAutosave]);
+  }, [clearAutosaveTimer, drafts, lorebookId, mutateEntryAsync, onUpdateEntry, queueAutosave]);
 
   useEffect(() => {
     saveNowRef.current = saveNow;
@@ -1788,7 +2019,7 @@ function ExpandedDrawer({
     return () => {
       mountedRef.current = false;
       clearAutosaveTimer();
-      if (dirtyRef.current) {
+      if (dirtyRef.current && !drafts) {
         const sourceChanges = buildEntrySavePayload(changedFieldsRef.current);
         if (onUpdateEntry) {
           void onUpdateEntry(loadedEntryIdRef.current, sourceChanges, changedFieldsRef.current).catch(() => undefined);
@@ -1801,12 +2032,25 @@ function ExpandedDrawer({
         }
       }
     };
-  }, [clearAutosaveTimer, lorebookId, mutateEntry, onUpdateEntry]);
+  }, [clearAutosaveTimer, drafts, lorebookId, mutateEntry, onUpdateEntry]);
 
   // If the underlying entry changes (e.g. due to an inline-control patch), refresh
   // the drawer form unless the user is in the middle of editing.
   useEffect(() => {
     const switched = loadedEntryIdRef.current !== entry.id;
+    if (drafts) {
+      // The waiting edits live in the lorebook's drafts; show them over the (re)loaded entry.
+      const waiting = drafts.get(entry.id);
+      const next = { ...entry, ...waiting };
+      formRef.current = next;
+      changedFieldsRef.current = { ...waiting };
+      dirtyRef.current = Boolean(waiting && Object.keys(waiting).length);
+      setForm(next);
+      setDirty(dirtyRef.current);
+      setSaveError(false);
+      loadedEntryIdRef.current = entry.id;
+      return;
+    }
     if (switched && dirtyRef.current) {
       const sourceChanges = buildEntrySavePayload(changedFieldsRef.current);
       if (onUpdateEntry) {
@@ -1832,7 +2076,7 @@ function ExpandedDrawer({
       setSaveError(false);
       loadedEntryIdRef.current = entry.id;
     }
-  }, [entry, lorebookId, mutateEntry, onUpdateEntry]);
+  }, [entry, drafts, lorebookId, mutateEntry, onUpdateEntry]);
 
   const update = useCallback(
     (patch: Partial<LorebookEntry>) => {
@@ -1844,14 +2088,17 @@ function ExpandedDrawer({
       formRef.current = next;
       changedFieldsRef.current = { ...changedFieldsRef.current, ...patch };
       setForm(next);
-      queueAutosave();
+      if (drafts) drafts.set(loadedEntryIdRef.current, patch);
+      else queueAutosave();
     },
-    [queueAutosave],
+    [drafts, queueAutosave],
   );
 
   const flushAutosave = useCallback(() => {
+    if (drafts) return;
     void saveNowRef.current();
-  }, []);
+  }, [drafts]);
+  const overhaulMobile = useOverhaulMobile();
 
   const draftSlot = useContext(LorebookEntryDraftContext);
   useEffect(() => {
@@ -1877,7 +2124,6 @@ function ExpandedDrawer({
       if (draftSlot.current === draft) draftSlot.current = null;
     };
   }, [draftSlot, entry.id, update, saveNow]);
-  const overhaulMobile = useOverhaulMobile();
 
   if (ov) {
     const conditions = form.activationConditions ?? [];
@@ -1889,35 +2135,44 @@ function ExpandedDrawer({
     };
     const filterModes = (["any", "include", "exclude"] as LorebookFilterMode[]).map((mode) => ({
       value: mode,
-      label: FILTER_MODE_LABEL[mode],
+      label: localizeUi(FILTER_MODE_LABEL_KEY[mode]),
     }));
     const sources = form.additionalMatchingSources ?? [];
     const restSources = MATCHING_SOURCE_OPTIONS.filter((option) => !sources.includes(option.value));
+    // Each count says what it counts, and an empty one says it is off (QC panel 7, p3-08).
     const timing = (
       [
-        ["sticky", localizeUi("ui.lorebooks.expandeddrawer.sticky")],
-        ["cooldown", localizeUi("ui.lorebooks.expandeddrawer.cooldown")],
-        ["delay", localizeUi("ui.lorebooks.expandeddrawer.delay")],
-        ["ephemeral", localizeUi("ui.lorebooks.expandeddrawer.ephemeral")],
+        ["sticky", localizeUi("ui.lorebooks.expandeddrawer.sticky"), "messages", "timingStickyHelp"],
+        ["cooldown", localizeUi("ui.lorebooks.expandeddrawer.cooldown"), "messages", "timingCooldownHelp"],
+        ["delay", localizeUi("ui.lorebooks.expandeddrawer.delay"), "messages", "timingDelayHelp"],
+        ["ephemeral", localizeUi("ui.lorebooks.expandeddrawer.ephemeral"), "activations", "timingEphemeralHelp"],
       ] as const
-    ).map(([key, label]) => (
-      <label key={key} className="ov-lf">
-        <span>{label}</span>
-        <OvNum
-          label={label}
-          value={form[key] ?? null}
-          allowEmpty
-          min={0}
-          placeholder="–"
-          onCommit={(next) => update({ [key]: next || null })}
-        />
-      </label>
-    ));
+    ).map(([key, label, unit, help]) => {
+      const named = localizeUi("ui.lorebooks.expandeddrawer.withUnit", {
+        label,
+        unit: localizeUi(`ui.lorebooks.expandeddrawer.unit.${unit}`),
+      });
+      return (
+        <label key={key} className="ov-lf" title={localizeUi(`ui.lorebooks.expandeddrawer.${help}`)}>
+          <span>{named}</span>
+          <OvNum
+            live={!!drafts}
+            label={named}
+            value={form[key] ?? null}
+            allowEmpty
+            min={0}
+            placeholder={localizeUi("ui.lorebooks.expandeddrawer.timingOff")}
+            onCommit={(next) => update({ [key]: next || null })}
+          />
+        </label>
+      );
+    });
 
     const secondaryKeysField = (
       <div className="ov-lf">
         <span>{localizeUi("ui.lorebooks.expandeddrawer.secondaryKeys")}</span>
         <OvChipInput
+          label={localizeUi("ui.lorebooks.expandeddrawer.secondaryKeys")}
           values={form.secondaryKeys ?? []}
           onChange={(keys) => update({ secondaryKeys: keys })}
           parse={appendLorebookActivationKeys}
@@ -1927,21 +2182,30 @@ function ExpandedDrawer({
     );
     const matchSummary =
       [
-        (form.secondaryKeys ?? []).length ? `${(form.secondaryKeys ?? []).length} secondary` : null,
+        // With secondary keys, the logic that joins them ("AND Any") leads, so the drill names the whole trigger.
+        (form.secondaryKeys ?? []).length
+          ? (SELECTIVE_LOGIC_OPTIONS.find(
+              (option) => option.value === (form.selectiveLogic === "or" ? "and" : (form.selectiveLogic ?? "and")),
+            )?.label ?? null)
+          : null,
         ov.useRegex ? "Regex" : null,
         form.matchWholeWords ? "Whole words" : null,
         form.caseSensitive ? "Case" : null,
       ]
         .filter(Boolean)
         .join(" · ") || "Default";
+    // The switches that are on, by the names they wear in the drill: it read "Default" with Prevent recursion
+    // turned off, or No vector on (QC Dec 6, p5-08).
     const behaviourSummary =
       [
-        form.locked ? "Locked" : null,
-        form.excludeRecursion ? "No recursion" : null,
-        form.delayUntilRecursion ? "Delayed" : null,
+        form.locked ? localizeUi("ui.lorebooks.expandeddrawer.locked") : null,
+        (form.preventRecursion ?? true) ? localizeUi("ui.lorebooks.expandeddrawer.preventRecursion") : null,
+        form.excludeRecursion ? localizeUi("ui.lorebooks.expandeddrawer.excludeRecursion") : null,
+        form.delayUntilRecursion ? localizeUi("ui.lorebooks.expandeddrawer.delayUntilRecursion") : null,
+        form.excludeFromVectorization ? localizeUi("ui.lorebooks.expandeddrawer.noVector") : null,
       ]
         .filter(Boolean)
-        .join(" · ") || "Default";
+        .join(" · ") || localizeUi("ui.lorebooks.expandeddrawer.behaviourAllOff");
     const timingSummary =
       (["sticky", "cooldown", "delay", "ephemeral"] as const)
         .filter((key) => form[key])
@@ -1964,22 +2228,26 @@ function ExpandedDrawer({
     const placementBlock = (
       <>
         <div className="ov-lentry__row ov-lentry__row--wide">
-          <label className="ov-lf">
+          <div className="ov-lf">
             <span>{localizeUi("ui.lorebooks.lorebookentryrow.position")}</span>
-            <select
-              value={String(position)}
-              onChange={(event) => ov.setPosition(Number(event.target.value) as LorebookEntry["position"])}
-            >
-              <option value="0">{localizeUi("ui.lorebooks.lorebookentryrow.beforeCharacter")}</option>
-              <option value="1">{localizeUi("ui.lorebooks.lorebookentryrow.afterCharacter")}</option>
-              <option value="2">{localizeUi("ui.lorebooks.lorebookentryrow.atDepth")}</option>
-              <option value="7">{localizeUi("ui.lorebooks.lorebookentryrow.outlet")}</option>
-            </select>
-          </label>
+            <Select
+              className="ov-lsel"
+              label={localizeUi("ui.lorebooks.lorebookentryrow.position")}
+              value={String(position) as "0" | "1" | "2" | "7"}
+              onChange={(next) => ov.setPosition(Number(next) as LorebookEntry["position"])}
+              options={[
+                { value: "0", label: localizeUi("ui.lorebooks.lorebookentryrow.beforeCharacter") },
+                { value: "1", label: localizeUi("ui.lorebooks.lorebookentryrow.afterCharacter") },
+                { value: "2", label: localizeUi("ui.lorebooks.lorebookentryrow.atDepth") },
+                { value: "7", label: localizeUi("ui.lorebooks.lorebookentryrow.outlet") },
+              ]}
+            />
+          </div>
           {position === 2 ? (
             <label className="ov-lf">
               <span>{localizeUi("ui.lorebooks.lorebookentryrow.depth")}</span>
               <OvNum
+                live={!!drafts}
                 label={localizeUi("ui.lorebooks.lorebookentryrow.depth")}
                 value={ov.depth}
                 min={0}
@@ -1988,22 +2256,35 @@ function ExpandedDrawer({
               />
             </label>
           ) : null}
+          <label className="ov-lf" data-ov-entry-order="">
+            <span>{localizeUi("ui.lorebooks.lorebookentryrow.order")}</span>
+            <OvNum
+              live={!!drafts}
+              label={localizeUi("ui.lorebooks.lorebookentryrow.order")}
+              value={ov.order}
+              onCommit={(n) => n !== null && ov.setOrder(n)}
+            />
+          </label>
         </div>
         <div className="ov-lentry__row ov-lentry__row--3">
-          <label className="ov-lf">
+          <div className="ov-lf">
             <span>{localizeUi("ui.lorebooks.expandeddrawer.role")}</span>
-            <select
+            <Select
+              className="ov-lsel"
+              label={localizeUi("ui.lorebooks.expandeddrawer.role")}
               value={form.role ?? "system"}
-              onChange={(e) => update({ role: e.target.value as "system" | "user" | "assistant" })}
-            >
-              <option value="system">{localizeUi("ui.lorebooks.expandeddrawer.system")}</option>
-              <option value="user">{localizeUi("ui.lorebooks.expandeddrawer.user")}</option>
-              <option value="assistant">{localizeUi("ui.lorebooks.expandeddrawer.assistant")}</option>
-            </select>
-          </label>
+              onChange={(role) => update({ role })}
+              options={[
+                { value: "system", label: localizeUi("ui.lorebooks.expandeddrawer.system") },
+                { value: "user", label: localizeUi("ui.lorebooks.expandeddrawer.user") },
+                { value: "assistant", label: localizeUi("ui.lorebooks.expandeddrawer.assistant") },
+              ]}
+            />
+          </div>
           <label className="ov-lf">
             <span>{localizeUi("ui.lorebooks.lorebookentryrow.probability")} %</span>
             <OvNum
+              live={!!drafts}
               label={localizeUi("ui.lorebooks.lorebookentryrow.probability")}
               value={ov.probability}
               min={0}
@@ -2015,9 +2296,18 @@ function ExpandedDrawer({
             className="ov-lf"
             title={localizeUi("ui.lorebooks.expandeddrawer.messagesToScanForThisEntryEmptyUsesThe")}
           >
-            <span>{localizeUi("ui.lorebooks.expandeddrawer.scanDepth")}</span>
+            <span>
+              {localizeUi("ui.lorebooks.expandeddrawer.withUnit", {
+                label: localizeUi("ui.lorebooks.expandeddrawer.scanDepth"),
+                unit: localizeUi("ui.lorebooks.expandeddrawer.unit.messages"),
+              })}
+            </span>
             <OvNum
-              label={localizeUi("ui.lorebooks.expandeddrawer.scanDepth")}
+              live={!!drafts}
+              label={localizeUi("ui.lorebooks.expandeddrawer.withUnit", {
+                label: localizeUi("ui.lorebooks.expandeddrawer.scanDepth"),
+                unit: localizeUi("ui.lorebooks.expandeddrawer.unit.messages"),
+              })}
               value={form.scanDepth ?? null}
               allowEmpty
               min={0}
@@ -2028,17 +2318,19 @@ function ExpandedDrawer({
         </div>
         <div className="ov-lentry__row">
           {ov.folders.length > 0 ? (
-            <label className="ov-lf">
+            <div className="ov-lf">
               <span>{localizeUi("ui.lorebooks.lorebookentryrow.folder")}</span>
-              <select value={ov.folderId ?? ""} onChange={(event) => ov.setFolder(event.target.value || null)}>
-                <option value="">{localizeUi("ui.lorebooks.expandeddrawer.root")}</option>
-                {ov.folders.map((folder) => (
-                  <option key={folder.id} value={folder.id}>
-                    {folder.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <Select
+                className="ov-lsel"
+                label={localizeUi("ui.lorebooks.lorebookentryrow.folder")}
+                value={ov.folderId ?? ""}
+                onChange={(next) => ov.setFolder(next || null)}
+                options={[
+                  { value: "", label: localizeUi("ui.lorebooks.expandeddrawer.root") },
+                  ...ov.folders.map((folder) => ({ value: folder.id, label: folder.name })),
+                ]}
+              />
+            </div>
           ) : null}
           {position === 7 ? (
             <label className="ov-lf">
@@ -2072,6 +2364,7 @@ function ExpandedDrawer({
           <label className="ov-lf">
             <span>{localizeUi("ui.lorebooks.expandeddrawer.weight")}</span>
             <OvNum
+              live={!!drafts}
               label={localizeUi("ui.lorebooks.expandeddrawer.groupWeight")}
               value={form.groupWeight ?? null}
               allowEmpty
@@ -2091,49 +2384,133 @@ function ExpandedDrawer({
         </div>
       </>
     );
+    // Each filter: its name and Off / Only / Except, then a line saying what the mode does and the picker
+    // (#10085). The picker stays usable while Off, dimmed, since its picks are ignored then.
+    const filterPick = (mode: LorebookFilterMode, hint: string, picker: React.ReactNode) => (
+      <div className={cn("ov-lentry__filterpick", mode === "any" && "is-off")}>
+        <p className="ov-lentry__filterhint">{hint}</p>
+        {picker}
+      </div>
+    );
+    const characterMode = form.characterFilterMode ?? "any";
+    const tagMode = form.characterTagFilterMode ?? "any";
+    const generationMode = form.generationTriggerFilterMode ?? "any";
     const filtersBlock = (
       <>
-        <p className="ov-lentry__eyebrow">{localizeUi("ui.lorebooks.expandeddrawer.contextFilters")}</p>
+        <p className="ov-lentry__eyebrow">
+          {localizeUi("ui.lorebooks.expandeddrawer.contextFilters")}
+          <span className="ml-1 inline-flex align-middle">
+            <HelpTooltip text={localizeUi("ui.lorebooks.contextfilters.modesHelp")} />
+          </span>
+        </p>
         <div className="ov-lentry__filters">
           <span>{localizeUi("navigation.topbar.characters")}</span>
           <OvSeg
             label={localizeUi("chat.presence.characters")}
-            value={form.characterFilterMode ?? "any"}
+            value={characterMode}
             onChange={(value) => update({ characterFilterMode: value })}
             options={filterModes}
           />
-          <OvChipPicker
-            options={characters.map((character) => ({ value: character.id, label: character.name }))}
-            selected={form.characterFilterIds ?? []}
-            onChange={(next) => update({ characterFilterIds: next })}
-            placeholder={localizeUi("ui.lorebooks.expandeddrawer.character")}
-          />
+          {filterPick(
+            characterMode,
+            filterHints("characters", form.characterFilterIds)[characterMode],
+            <PickerListField
+              items={characterFilterItems}
+              selectedIds={form.characterFilterIds ?? []}
+              onToggle={(id) =>
+                update({ characterFilterIds: toggleStringValue(formRef.current.characterFilterIds, id) })
+              }
+              onAdd={(ids) => update({ characterFilterIds: [...(formRef.current.characterFilterIds ?? []), ...ids] })}
+              title={localizeUi("navigation.topbar.characters")}
+              triggerLabel={localizeUi("ui.lorebooks.contextfilters.chooseCharacters")}
+              triggerClassName={FILTER_PICKER_TRIGGER}
+              ariaLabel={localizeUi("ui.lorebooks.contextfilters.chooseCharacters")}
+              removeLabel={(name) => localizeUi("ui.lorebooks.contextfilters.remove", { name })}
+              searchLabel={localizeUi("ui.chat.chatsettingsdrawer.searchCharacters")}
+              emptyLabel={localizeUi("ui.lorebooks.contextfilters.noCharacters")}
+              noMatchesLabel={localizeUi("ui.lorebooks.linkedresourcepicker.noMatches")}
+              renderWindow={({ anchorRef, onClose }) => (
+                <CharacterSelect
+                  kind="character"
+                  multiple
+                  variant="controlled"
+                  open
+                  onOpenChange={(open) => {
+                    if (!open) onClose();
+                  }}
+                  anchorRef={anchorRef}
+                  title={localizeUi("navigation.topbar.characters")}
+                  value={formRef.current.characterFilterIds ?? []}
+                  onChange={(ids) => update({ characterFilterIds: ids })}
+                  onPickGroup={(ids) =>
+                    update({
+                      characterFilterIds: [
+                        ...(formRef.current.characterFilterIds ?? []),
+                        ...ids.filter((id) => !(formRef.current.characterFilterIds ?? []).includes(id)),
+                      ],
+                    })
+                  }
+                />
+              )}
+            />,
+          )}
           <span>{localizeUi("ui.lorebooks.expandeddrawer.characterTags")}</span>
           <OvSeg
             label={localizeUi("ui.lorebooks.expandeddrawer.characterTags")}
-            value={form.characterTagFilterMode ?? "any"}
+            value={tagMode}
             onChange={(value) => update({ characterTagFilterMode: value })}
             options={filterModes}
           />
-          <OvChipPicker
-            options={characterTags.map((tag) => ({ value: tag, label: tag }))}
-            selected={form.characterTagFilters ?? []}
-            onChange={(next) => update({ characterTagFilters: next })}
-            placeholder={localizeUi("ui.overhaul.tag")}
-          />
+          {filterPick(
+            tagMode,
+            filterHints("tags", form.characterTagFilters)[tagMode],
+            <PickerListField
+              items={characterTagItems}
+              selectedIds={form.characterTagFilters ?? []}
+              onToggle={(id) =>
+                update({ characterTagFilters: toggleStringValue(formRef.current.characterTagFilters, id) })
+              }
+              onAdd={(ids) => update({ characterTagFilters: [...(formRef.current.characterTagFilters ?? []), ...ids] })}
+              title={localizeUi("ui.lorebooks.expandeddrawer.characterTags")}
+              triggerLabel={localizeUi("ui.lorebooks.contextfilters.chooseTags")}
+              triggerClassName={FILTER_PICKER_TRIGGER}
+              ariaLabel={localizeUi("ui.lorebooks.contextfilters.chooseTags")}
+              removeLabel={(name) => localizeUi("ui.lorebooks.contextfilters.remove", { name })}
+              keepMissing
+              searchLabel={localizeUi("ui.lorebooks.contextfilters.searchTags")}
+              emptyLabel={localizeUi("ui.lorebooks.contextfilters.noTags")}
+              noMatchesLabel={localizeUi("ui.lorebooks.linkedresourcepicker.noMatches")}
+            />,
+          )}
           <span>{localizeUi("ui.lorebooks.expandeddrawer.generation")}</span>
           <OvSeg
             label={localizeUi("ui.lorebooks.expandeddrawer.generation")}
-            value={form.generationTriggerFilterMode ?? "any"}
+            value={generationMode}
             onChange={(value) => update({ generationTriggerFilterMode: value })}
             options={filterModes}
           />
-          <OvChipPicker
-            options={generationTriggerOptions}
-            selected={form.generationTriggerFilters ?? []}
-            onChange={(next) => update({ generationTriggerFilters: next })}
-            placeholder={localizeUi("ui.lorebooks.expandeddrawer.trigger")}
-          />
+          {filterPick(
+            generationMode,
+            filterHints("generation", form.generationTriggerFilters)[generationMode],
+            <PickerListField
+              items={generationTriggerItems}
+              selectedIds={form.generationTriggerFilters ?? []}
+              onToggle={(id) =>
+                update({ generationTriggerFilters: toggleStringValue(formRef.current.generationTriggerFilters, id) })
+              }
+              onAdd={(ids) =>
+                update({ generationTriggerFilters: [...(formRef.current.generationTriggerFilters ?? []), ...ids] })
+              }
+              title={localizeUi("ui.lorebooks.expandeddrawer.generation")}
+              triggerLabel={localizeUi("ui.lorebooks.contextfilters.chooseGenerations")}
+              triggerClassName={FILTER_PICKER_TRIGGER}
+              ariaLabel={localizeUi("ui.lorebooks.contextfilters.chooseGenerations")}
+              removeLabel={(name) => localizeUi("ui.lorebooks.contextfilters.remove", { name })}
+              searchLabel={localizeUi("ui.lorebooks.contextfilters.searchGenerations")}
+              emptyLabel={localizeUi("ui.lorebooks.contextfilters.noGenerations")}
+              noMatchesLabel={localizeUi("ui.lorebooks.linkedresourcepicker.noMatches")}
+            />,
+          )}
         </div>
       </>
     );
@@ -2154,24 +2531,17 @@ function ExpandedDrawer({
             </span>
           ))}
           {restSources.length ? (
-            <select
-              className="ov-addselect"
-              value=""
-              aria-label={localizeUi("ui.lorebooks.expandeddrawer.addMatchingSource")}
-              onChange={(event) =>
-                event.target.value &&
-                update({
-                  additionalMatchingSources: [...sources, event.target.value as LorebookMatchingSource],
-                })
-              }
-            >
-              <option value="">{localizeUi("ui.characters.dialoguetab.add")}</option>
-              {restSources.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+            // An "add one" picker: nothing stays picked, each pick adds a source.
+            <span className="ov-addselect-wrap">
+              <Select
+                className="ov-lsel ov-addselect"
+                label={localizeUi("ui.lorebooks.expandeddrawer.addMatchingSource")}
+                placeholder={localizeUi("ui.characters.dialoguetab.add")}
+                value={null}
+                onChange={(next) => update({ additionalMatchingSources: [...sources, next as LorebookMatchingSource] })}
+                options={restSources.map((option) => ({ value: option.value, label: option.label }))}
+              />
+            </span>
           ) : null}
         </div>
       </>
@@ -2199,26 +2569,24 @@ function ExpandedDrawer({
                     })
                   }
                 />
-                <select
+                <Select
+                  className="ov-lsel"
+                  label={localizeUi("ui.lorebooks.expandeddrawer.operator")}
                   value={condition.operator}
-                  aria-label={localizeUi("ui.lorebooks.expandeddrawer.operator")}
-                  onChange={(event) =>
+                  onChange={(operator) =>
                     update({
-                      activationConditions: conditions.map((item, i) =>
-                        i === index
-                          ? { ...item, operator: event.target.value as (typeof conditions)[number]["operator"] }
-                          : item,
-                      ),
+                      activationConditions: conditions.map((item, i) => (i === index ? { ...item, operator } : item)),
                     })
                   }
-                >
-                  <option value="equals">{localizeUi("ui.lorebooks.expandeddrawer.equals")}</option>
-                  <option value="not_equals">{localizeUi("ui.lorebooks.expandeddrawer.doesNotEqual")}</option>
-                  <option value="contains">{localizeUi("ui.lorebooks.expandeddrawer.contains")}</option>
-                  <option value="not_contains">{localizeUi("ui.lorebooks.expandeddrawer.doesNotContain")}</option>
-                  <option value="gt">{localizeUi("ui.lorebooks.expandeddrawer.greaterThan")}</option>
-                  <option value="lt">{localizeUi("ui.lorebooks.expandeddrawer.lessThan")}</option>
-                </select>
+                  options={[
+                    { value: "equals", label: localizeUi("ui.lorebooks.expandeddrawer.equals") },
+                    { value: "not_equals", label: localizeUi("ui.lorebooks.expandeddrawer.doesNotEqual") },
+                    { value: "contains", label: localizeUi("ui.lorebooks.expandeddrawer.contains") },
+                    { value: "not_contains", label: localizeUi("ui.lorebooks.expandeddrawer.doesNotContain") },
+                    { value: "gt", label: localizeUi("ui.lorebooks.expandeddrawer.greaterThan") },
+                    { value: "lt", label: localizeUi("ui.lorebooks.expandeddrawer.lessThan") },
+                  ]}
+                />
                 <input
                   value={condition.value}
                   placeholder={localizeUi("ui.chatSettings.chatvariablessection.value")}
@@ -2254,6 +2622,7 @@ function ExpandedDrawer({
             <div className="ov-lf">
               <span>{localizeUi("ui.lorebooks.expandeddrawer.activeTimes")}</span>
               <OvChipInput
+                label={localizeUi("ui.lorebooks.expandeddrawer.activeTimes")}
                 values={schedule.activeTimes}
                 onChange={(activeTimes) => setSchedule({ activeTimes })}
                 placeholder={localizeUi("ui.lorebooks.expandeddrawer.time")}
@@ -2262,6 +2631,7 @@ function ExpandedDrawer({
             <div className="ov-lf">
               <span>{localizeUi("ui.lorebooks.expandeddrawer.activeDates")}</span>
               <OvChipInput
+                label={localizeUi("ui.lorebooks.expandeddrawer.activeDates")}
                 values={schedule.activeDates}
                 onChange={(activeDates) => setSchedule({ activeDates })}
                 placeholder={localizeUi("ui.lorebooks.expandeddrawer.date")}
@@ -2270,6 +2640,7 @@ function ExpandedDrawer({
             <div className="ov-lf">
               <span>{localizeUi("ui.lorebooks.expandeddrawer.activeLocations")}</span>
               <OvChipInput
+                label={localizeUi("ui.lorebooks.expandeddrawer.activeLocations")}
                 values={schedule.activeLocations}
                 onChange={(activeLocations) => setSchedule({ activeLocations })}
                 placeholder={localizeUi("ui.lorebooks.expandeddrawer.location_2302a51")}
@@ -2280,7 +2651,10 @@ function ExpandedDrawer({
       </>
     );
     const placementDrill = (
-      <OvmDrill title={localizeUi("ui.lorebooks.expandeddrawer.placement")} summary={positionLabel}>
+      <OvmDrill
+        title={localizeUi("ui.lorebooks.expandeddrawer.placement")}
+        summary={`${positionLabel} · ${localizeUi("ui.lorebooks.lorebookentryrow.order")} ${ov.order}`}
+      >
         {placementBlock}
       </OvmDrill>
     );
@@ -2303,6 +2677,43 @@ function ExpandedDrawer({
         summary={scheduleCount ? `${scheduleCount} set` : "Always"}
       >
         {scheduleBlock}
+      </OvmDrill>
+    );
+
+    const matchOptions = (
+      <OvmDrill title={localizeUi("ui.lorebooks.expandeddrawer.matchOptions")} summary={matchSummary}>
+        <div className="ov-lentry__inline">
+          <div className="ov-lf">
+            <span>{localizeUi("ui.lorebooks.expandeddrawer.secondaryLogic")}</span>
+            <Select
+              className="ov-lsel"
+              label={localizeUi("ui.lorebooks.expandeddrawer.secondaryLogic")}
+              value={(form.selectiveLogic === "or" ? "and" : (form.selectiveLogic ?? "and")) as SelectiveLogic}
+              onChange={(selectiveLogic) => update({ selectiveLogic })}
+              options={SELECTIVE_LOGIC_OPTIONS.map((option) => ({
+                value: option.value as SelectiveLogic,
+                label: option.label,
+              }))}
+            />
+          </div>
+          <div className="ov-lentry__switches">
+            <OvToggle
+              label={localizeUi("ui.lorebooks.expandeddrawer.regexKeys")}
+              on={ov.useRegex}
+              onChange={ov.setUseRegex}
+            />
+            <OvToggle
+              label={localizeUi("ui.lorebooks.expandeddrawer.wholeWords")}
+              on={form.matchWholeWords ?? false}
+              onChange={(v) => update({ matchWholeWords: v })}
+            />
+            <OvToggle
+              label={localizeUi("ui.lorebooks.expandeddrawer.caseSensitive")}
+              on={form.caseSensitive ?? false}
+              onChange={(v) => update({ caseSensitive: v })}
+            />
+          </div>
+        </div>
       </OvmDrill>
     );
 
@@ -2338,19 +2749,29 @@ function ExpandedDrawer({
                 />
               </div>
             </div>
-            <label className="ov-lf">
-              <span>{localizeUi("chat.settings.inlineEditor.fields.description")}</span>
-              <input
-                value={form.description ?? ""}
-                onChange={(event) => update({ description: event.target.value })}
-                placeholder={localizeUi("ui.lorebooks.expandeddrawer.briefSummaryForRouting")}
-              />
-            </label>
-            <div className="ov-lf">
+            <div className="ov-lentry__row">
+              <div className="ov-lf">
+                <span>{localizeUi("ui.lorebooks.expandeddrawer.primaryKeys")}</span>
+                <OvChipInput
+                  label={localizeUi("ui.lorebooks.expandeddrawer.primaryKeys")}
+                  values={form.keys ?? []}
+                  onChange={(keys) => update({ keys })}
+                  parse={appendLorebookActivationKeys}
+                  placeholder={localizeUi("ui.lorebooks.expandeddrawer.key")}
+                />
+              </div>
+              {/* Secondary keys sit beside the primary ones on every device, so an entry's whole trigger reads at a
+                  glance on a phone too (QC panel 5, p3-11). */}
+              {secondaryKeysField}
+            </div>
+            {/* Keys right under Name, before Content (QC panel 8, V-86 option A): keys and content are edited together,
+                and SillyTavern lists keys first. On a computer the match options follow the keys. */}
+            {overhaulMobile ? null : matchOptions}
+            <div className="ov-lf ov-lf--content">
               <span>
                 {localizeUi("ui.lorebooks.expandeddrawer.content")}{" "}
                 <small>
-                  ~{estimateTokens(form.content ?? "").toLocaleString()}{" "}
+                  ~{estimateTextTokens(form.content ?? "").toLocaleString()}{" "}
                   {localizeUi("ui.lorebooks.expandeddrawer.tokens")}
                 </small>
               </span>
@@ -2364,66 +2785,28 @@ function ExpandedDrawer({
                 title={localizeUi("ui.lorebooks.expandeddrawer.editContent")}
                 showMacroReference
               />
-              <LorebookEntryImages
-                key={entry.id}
-                lorebookId={lorebookId}
-                entryId={entry.id}
-                images={entry.images ?? []}
-                onDraftChange={onImagesDraftChange}
-                hasWardrobeKey={(form.keys ?? []).some((key) => key.toLowerCase() === "wardrobe")}
-                onAddWardrobeKey={() =>
-                  update({ keys: appendLorebookActivationKeys(formRef.current.keys ?? [], "wardrobe") })
-                }
+            </div>
+            <label className="ov-lf">
+              <span>{localizeUi("chat.settings.inlineEditor.fields.description")}</span>
+              <input
+                value={form.description ?? ""}
+                onChange={(event) => update({ description: event.target.value })}
+                placeholder={localizeUi("ui.lorebooks.expandeddrawer.briefSummaryForRouting")}
               />
-            </div>
-            <div className="ov-lentry__row">
-              <div className="ov-lf">
-                <span>{localizeUi("ui.lorebooks.expandeddrawer.primaryKeys")}</span>
-                <OvChipInput
-                  values={form.keys ?? []}
-                  onChange={(keys) => update({ keys })}
-                  parse={appendLorebookActivationKeys}
-                  placeholder={localizeUi("ui.lorebooks.expandeddrawer.key")}
-                />
-              </div>
-              {overhaulMobile ? null : secondaryKeysField}
-            </div>
+            </label>
+            <LorebookEntryImages
+              key={entry.id}
+              lorebookId={lorebookId}
+              entryId={entry.id}
+              images={entry.images ?? []}
+              onDraftChange={onImagesDraftChange}
+              hasWardrobeKey={(form.keys ?? []).some((key) => key.toLowerCase() === "wardrobe")}
+              onAddWardrobeKey={() =>
+                update({ keys: appendLorebookActivationKeys(formRef.current.keys ?? [], "wardrobe") })
+              }
+            />
             <OvmDrillGroup label={localizeUi("ui.lorebooks.expandeddrawer.matching")} />
-            <OvmDrill title={localizeUi("ui.lorebooks.expandeddrawer.matchOptions")} summary={matchSummary}>
-              {overhaulMobile ? secondaryKeysField : null}
-              <div className="ov-lentry__inline">
-                <label className="ov-lf">
-                  <span>{localizeUi("ui.lorebooks.expandeddrawer.secondaryLogic")}</span>
-                  <select
-                    value={form.selectiveLogic === "or" ? "and" : (form.selectiveLogic ?? "and")}
-                    onChange={(event) => update({ selectiveLogic: event.target.value as SelectiveLogic })}
-                  >
-                    {SELECTIVE_LOGIC_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <div className="ov-lentry__switches">
-                  <OvToggle
-                    label={localizeUi("ui.lorebooks.expandeddrawer.regexKeys")}
-                    on={ov.useRegex}
-                    onChange={ov.setUseRegex}
-                  />
-                  <OvToggle
-                    label={localizeUi("ui.lorebooks.expandeddrawer.wholeWords")}
-                    on={form.matchWholeWords ?? false}
-                    onChange={(v) => update({ matchWholeWords: v })}
-                  />
-                  <OvToggle
-                    label={localizeUi("ui.lorebooks.expandeddrawer.caseSensitive")}
-                    on={form.caseSensitive ?? false}
-                    onChange={(v) => update({ caseSensitive: v })}
-                  />
-                </div>
-              </div>
-            </OvmDrill>
+            {overhaulMobile ? matchOptions : null}
             <OvmDrill
               title={localizeUi("ui.lorebooks.expandeddrawer.additionalMatchingSources")}
               summary={sources.length ? `${sources.length}` : "None"}
@@ -2440,31 +2823,31 @@ function ExpandedDrawer({
                   label={localizeUi("ui.lorebooks.expandeddrawer.locked")}
                   on={form.locked ?? false}
                   onChange={(v) => update({ locked: v })}
-                  title={localizeUi("ui.lorebooks.expandeddrawer.preventsTheLorebookKeeperAgentFromModifyingThisEntry")}
+                  help={localizeUi("ui.lorebooks.expandeddrawer.preventsTheLorebookKeeperAgentFromModifyingThisEntry")}
                 />
                 <OvToggle
                   label={localizeUi("ui.lorebooks.expandeddrawer.preventRecursion")}
                   on={form.preventRecursion ?? true}
                   onChange={(v) => update({ preventRecursion: v })}
-                  title={localizeUi("ui.lorebooks.expandeddrawer.thisEntrySContentWonTTriggerOtherEntries")}
+                  help={localizeUi("ui.lorebooks.expandeddrawer.thisEntrySContentWonTTriggerOtherEntries")}
                 />
                 <OvToggle
                   label={localizeUi("ui.lorebooks.expandeddrawer.excludeRecursion")}
                   on={form.excludeRecursion ?? false}
                   onChange={(v) => update({ excludeRecursion: v })}
-                  title={localizeUi("ui.lorebooks.expandeddrawer.thisEntryCanTBeActivatedByRecursiveScanning")}
+                  help={localizeUi("ui.lorebooks.expandeddrawer.thisEntryCanTBeActivatedByRecursiveScanning")}
                 />
                 <OvToggle
                   label={localizeUi("ui.lorebooks.expandeddrawer.delayUntilRecursion")}
                   on={form.delayUntilRecursion ?? false}
                   onChange={(v) => update({ delayUntilRecursion: v })}
-                  title={localizeUi("ui.lorebooks.expandeddrawer.thisEntryOnlyActivatesDuringRecursiveScanning")}
+                  help={localizeUi("ui.lorebooks.expandeddrawer.thisEntryOnlyActivatesDuringRecursiveScanning")}
                 />
                 <OvToggle
                   label={localizeUi("ui.lorebooks.expandeddrawer.noVector")}
                   on={form.excludeFromVectorization ?? false}
                   onChange={(v) => update({ excludeFromVectorization: v })}
-                  title={localizeUi("ui.lorebooks.expandeddrawer.bulkVectorizationSkipsThisEntryAndRemovesAnyStored")}
+                  help={localizeUi("ui.lorebooks.expandeddrawer.bulkVectorizationSkipsThisEntryAndRemovesAnyStored")}
                 />
               </div>
             </OvmDrill>
@@ -2512,10 +2895,18 @@ function ExpandedDrawer({
                 )}
               </div>
               {(form.decisionMode ?? "off") !== "off" ? (
-                <DecisionStatementNote
-                  active={(form.decisionStatement ?? "").trim().length > 0}
-                  message={localizeUi("ui.lorebooks.expandeddrawer.decisionModelMissing")}
-                />
+                <>
+                  <DecisionStatementNote
+                    active={(form.decisionStatement ?? "").trim().length > 0}
+                    message={localizeUi("ui.lorebooks.expandeddrawer.decisionModelMissing")}
+                  />
+                  <LorebookDecisionPictureFields
+                    variant="overhaul"
+                    pictures={form.decisionPictures ?? 0}
+                    mediaWithin={form.decisionMediaWithin ?? null}
+                    onChange={update}
+                  />
+                </>
               ) : null}
             </OvmDrill>
             {overhaulMobile ? (
@@ -2546,8 +2937,10 @@ function ExpandedDrawer({
               : saving
                 ? localizeUi("chat.settings.inlineEditor.saving")
                 : dirty
-                  ? localizeUi("ui.lorebooks.expandeddrawer.autosaving")
-                  : localizeUi("ui.lorebooks.expandeddrawer.savedAutomatically")}
+                  ? localizeUi(drafts ? "editor.save.unsaved" : "ui.lorebooks.expandeddrawer.autosaving")
+                  : localizeUi(
+                      drafts ? "chat.settings.inlineEditor.saved" : "ui.lorebooks.expandeddrawer.savedAutomatically",
+                    )}
           </span>
           <button type="button" disabled={ov.duplicateDisabled} onClick={ov.onDuplicate}>
             <Copy size={12} aria-hidden="true" />
@@ -2711,6 +3104,12 @@ function ExpandedDrawer({
                 active={(form.decisionStatement ?? "").trim().length > 0}
                 message={localizeUi("ui.lorebooks.expandeddrawer.decisionModelMissing")}
               />
+              <LorebookDecisionPictureFields
+                variant="classic"
+                pictures={form.decisionPictures ?? 0}
+                mediaWithin={form.decisionMediaWithin ?? null}
+                onChange={update}
+              />
             </>
           )}
         </FieldGroup>
@@ -2719,60 +3118,117 @@ function ExpandedDrawer({
       <details className="mari-editor-panel mari-editor-panel--soft px-3 py-2">
         <summary className="cursor-pointer text-xs font-medium text-[var(--foreground)]">
           {localizeUi("ui.lorebooks.expandeddrawer.contextFiltersMatchingSources")}
+          {/* A click on the help must not fold the section: cancel the summary's toggle, not the tip. */}
+          <span className="ml-1 inline-flex align-middle" onClick={(event) => event.preventDefault()}>
+            <HelpTooltip text={localizeUi("ui.lorebooks.contextfilters.modesHelp")} />
+          </span>
         </summary>
         <div className="mt-3 space-y-3">
+          <p className="text-[0.625rem] text-[var(--muted-foreground)]">
+            {localizeUi("ui.lorebooks.contextfilters.intro")}
+          </p>
           <div className={cn("grid gap-3", !compact && "lg:grid-cols-3")}>
-            <div className="mari-editor-panel mari-editor-panel--soft space-y-2 p-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[0.6875rem] font-medium">{localizeUi("navigation.topbar.characters")}</span>
-                <FilterModeSelect
-                  value={form.characterFilterMode ?? "any"}
-                  onChange={(value) => update({ characterFilterMode: value })}
-                />
-              </div>
-              <FilterPills
-                values={characters.map((character) => ({ value: character.id, label: character.name }))}
-                selected={form.characterFilterIds ?? []}
-                onChange={(next) => update({ characterFilterIds: next })}
-                emptyLabel="No characters available."
+            <ContextFilter
+              title={localizeUi("navigation.topbar.characters")}
+              mode={form.characterFilterMode ?? "any"}
+              onModeChange={(value) => update({ characterFilterMode: value })}
+              hints={filterHints("characters", form.characterFilterIds)}
+            >
+              {/* The tags/generation field, opening the character picker (folders, avatars, titles); the picked
+                  rows say "Name - Title", so two cards with the same name stay apart (#10085). */}
+              <PickerListField
+                items={characterFilterItems}
+                selectedIds={form.characterFilterIds ?? []}
+                onToggle={(id) =>
+                  update({ characterFilterIds: toggleStringValue(formRef.current.characterFilterIds, id) })
+                }
+                onAdd={(ids) => update({ characterFilterIds: [...(formRef.current.characterFilterIds ?? []), ...ids] })}
+                title={localizeUi("navigation.topbar.characters")}
+                triggerLabel={localizeUi("ui.lorebooks.contextfilters.chooseCharacters")}
+                triggerClassName={FILTER_PICKER_TRIGGER}
+                ariaLabel={localizeUi("ui.lorebooks.contextfilters.chooseCharacters")}
+                removeLabel={(name) => localizeUi("ui.lorebooks.contextfilters.remove", { name })}
+                searchLabel={localizeUi("ui.chat.chatsettingsdrawer.searchCharacters")}
+                emptyLabel={localizeUi("ui.lorebooks.contextfilters.noCharacters")}
+                noMatchesLabel={localizeUi("ui.lorebooks.linkedresourcepicker.noMatches")}
+                renderWindow={({ anchorRef, onClose }) => (
+                  <CharacterSelect
+                    kind="character"
+                    multiple
+                    variant="controlled"
+                    open
+                    onOpenChange={(open) => {
+                      if (!open) onClose();
+                    }}
+                    anchorRef={anchorRef}
+                    title={localizeUi("navigation.topbar.characters")}
+                    value={formRef.current.characterFilterIds ?? []}
+                    onChange={(ids) => update({ characterFilterIds: ids })}
+                    onPickGroup={(ids) =>
+                      update({
+                        characterFilterIds: [
+                          ...(formRef.current.characterFilterIds ?? []),
+                          ...ids.filter((id) => !(formRef.current.characterFilterIds ?? []).includes(id)),
+                        ],
+                      })
+                    }
+                  />
+                )}
               />
-            </div>
+            </ContextFilter>
 
-            <div className="mari-editor-panel mari-editor-panel--soft space-y-2 p-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[0.6875rem] font-medium">
-                  {localizeUi("ui.lorebooks.expandeddrawer.characterTags")}
-                </span>
-                <FilterModeSelect
-                  value={form.characterTagFilterMode ?? "any"}
-                  onChange={(value) => update({ characterTagFilterMode: value })}
-                />
-              </div>
-              <FilterPills
-                values={characterTags.map((tag) => ({ value: tag, label: tag }))}
-                selected={form.characterTagFilters ?? []}
-                onChange={(next) => update({ characterTagFilters: next })}
-                emptyLabel="No character tags available."
+            <ContextFilter
+              title={localizeUi("ui.lorebooks.expandeddrawer.characterTags")}
+              mode={form.characterTagFilterMode ?? "any"}
+              onModeChange={(value) => update({ characterTagFilterMode: value })}
+              hints={filterHints("tags", form.characterTagFilters)}
+            >
+              <PickerListField
+                items={characterTagItems}
+                selectedIds={form.characterTagFilters ?? []}
+                onToggle={(id) =>
+                  update({ characterTagFilters: toggleStringValue(formRef.current.characterTagFilters, id) })
+                }
+                onAdd={(ids) =>
+                  update({ characterTagFilters: [...(formRef.current.characterTagFilters ?? []), ...ids] })
+                }
+                title={localizeUi("ui.lorebooks.expandeddrawer.characterTags")}
+                triggerLabel={localizeUi("ui.lorebooks.contextfilters.chooseTags")}
+                triggerClassName={FILTER_PICKER_TRIGGER}
+                ariaLabel={localizeUi("ui.lorebooks.contextfilters.chooseTags")}
+                removeLabel={(name) => localizeUi("ui.lorebooks.contextfilters.remove", { name })}
+                keepMissing
+                searchLabel={localizeUi("ui.lorebooks.contextfilters.searchTags")}
+                emptyLabel={localizeUi("ui.lorebooks.contextfilters.noTags")}
+                noMatchesLabel={localizeUi("ui.lorebooks.linkedresourcepicker.noMatches")}
               />
-            </div>
+            </ContextFilter>
 
-            <div className="mari-editor-panel mari-editor-panel--soft space-y-2 p-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[0.6875rem] font-medium">
-                  {localizeUi("ui.lorebooks.expandeddrawer.generation")}
-                </span>
-                <FilterModeSelect
-                  value={form.generationTriggerFilterMode ?? "any"}
-                  onChange={(value) => update({ generationTriggerFilterMode: value })}
-                />
-              </div>
-              <FilterPills
-                values={generationTriggerOptions}
-                selected={form.generationTriggerFilters ?? []}
-                onChange={(next) => update({ generationTriggerFilters: next })}
-                emptyLabel="No trigger filters available."
+            <ContextFilter
+              title={localizeUi("ui.lorebooks.expandeddrawer.generation")}
+              mode={form.generationTriggerFilterMode ?? "any"}
+              onModeChange={(value) => update({ generationTriggerFilterMode: value })}
+              hints={filterHints("generation", form.generationTriggerFilters)}
+            >
+              <PickerListField
+                items={generationTriggerItems}
+                selectedIds={form.generationTriggerFilters ?? []}
+                onToggle={(id) =>
+                  update({ generationTriggerFilters: toggleStringValue(formRef.current.generationTriggerFilters, id) })
+                }
+                onAdd={(ids) =>
+                  update({ generationTriggerFilters: [...(formRef.current.generationTriggerFilters ?? []), ...ids] })
+                }
+                title={localizeUi("ui.lorebooks.expandeddrawer.generation")}
+                triggerLabel={localizeUi("ui.lorebooks.contextfilters.chooseGenerations")}
+                triggerClassName={FILTER_PICKER_TRIGGER}
+                ariaLabel={localizeUi("ui.lorebooks.contextfilters.chooseGenerations")}
+                removeLabel={(name) => localizeUi("ui.lorebooks.contextfilters.remove", { name })}
+                searchLabel={localizeUi("ui.lorebooks.contextfilters.searchGenerations")}
+                emptyLabel={localizeUi("ui.lorebooks.contextfilters.noGenerations")}
+                noMatchesLabel={localizeUi("ui.lorebooks.linkedresourcepicker.noMatches")}
               />
-            </div>
+            </ContextFilter>
           </div>
 
           <div className="mari-editor-panel mari-editor-panel--soft space-y-2 p-2">
@@ -2847,7 +3303,7 @@ function ExpandedDrawer({
           }
         />
         <p className="mt-1 flex items-center gap-1 text-[0.625rem] text-[var(--muted-foreground)]">
-          <Hash size="0.5625rem" />~{estimateTokens(form.content ?? "").toLocaleString()}{" "}
+          <Hash size="0.5625rem" />~{formatNumber(estimateTextTokens(form.content ?? ""))}{" "}
           {localizeUi("ui.lorebooks.expandeddrawer.tokens")}
         </p>
       </FieldGroup>
@@ -2897,15 +3353,17 @@ function ExpandedDrawer({
           icon={Settings2}
           help={localizeUi("ui.lorebooks.expandeddrawer.whichRoleThisEntrySContentIsAttributedTo")}
         >
-          <select
+          <Select
             value={form.role ?? "system"}
-            onChange={(e) => update({ role: e.target.value as "system" | "user" | "assistant" })}
+            onChange={(next) => update({ role: next as "system" | "user" | "assistant" })}
+            label={localizeUi("ui.lorebooks.expandeddrawer.role")}
             className="mari-editor-field w-full px-2 py-1.5 text-xs"
-          >
-            <option value="system">{localizeUi("ui.lorebooks.expandeddrawer.system")}</option>
-            <option value="user">{localizeUi("ui.lorebooks.expandeddrawer.user")}</option>
-            <option value="assistant">{localizeUi("ui.lorebooks.expandeddrawer.assistant")}</option>
-          </select>
+            options={[
+              { value: "system", label: localizeUi("ui.lorebooks.expandeddrawer.system") },
+              { value: "user", label: localizeUi("ui.lorebooks.expandeddrawer.user") },
+              { value: "assistant", label: localizeUi("ui.lorebooks.expandeddrawer.assistant") },
+            ]}
+          />
         </FieldGroup>
 
         {/* Timing */}
@@ -2986,8 +3444,10 @@ function ExpandedDrawer({
             : saving
               ? localizeUi("chat.settings.inlineEditor.saving")
               : dirty
-                ? localizeUi("ui.lorebooks.expandeddrawer.autosaving")
-                : localizeUi("ui.lorebooks.expandeddrawer.savedAutomatically")}
+                ? localizeUi(drafts ? "editor.save.unsaved" : "ui.lorebooks.expandeddrawer.autosaving")
+                : localizeUi(
+                    drafts ? "chat.settings.inlineEditor.saved" : "ui.lorebooks.expandeddrawer.savedAutomatically",
+                  )}
         </span>
       </div>
     </div>

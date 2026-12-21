@@ -1,4 +1,3 @@
-// ──────────────────────────────────────────────
 // Help Layout targets: what the chat Help overlay labels in each mode
 //
 // Each target names a control by selector; the overlay skips any that are not
@@ -9,7 +8,6 @@
 // Help points at instead and whose detail lists them; the Tracker Panel has its
 // own bubble there.
 // Add new chat controls here.
-// ──────────────────────────────────────────────
 import type { ChatMode } from "@marinara-engine/shared";
 import { CHAT_SETTINGS_WINDOW_ID } from "../stores/floating-window.store";
 
@@ -23,6 +21,7 @@ export type ChatHelpTargetId =
   | "settings"
   | "help"
   | "window-title"
+  | "window-title-docked"
   | "window-pin"
   | "window-lock"
   | "window-close"
@@ -77,7 +76,17 @@ const TARGETS = {
   settings: chatHelpTarget("settings", "settings"),
   // The ? beside the Chat Settings title (a phone closes Chat Settings to show the guide).
   help: chatHelpTarget("help", "help"),
-  "window-title": chatHelpTarget("window-title", "windowTitle", `${CHAT_SETTINGS_WINDOW} .mari-window__title`),
+  // A window you can drag (classic, or the new layout's Float). Docked, it is a pane beside the chat instead.
+  "window-title": chatHelpTarget(
+    "window-title",
+    "windowTitle",
+    `${CHAT_SETTINGS_WINDOW}:not(.ov-cs--docked) .mari-window__title`,
+  ),
+  "window-title-docked": chatHelpTarget(
+    "window-title-docked",
+    "windowTitleDocked",
+    `${CHAT_SETTINGS_WINDOW}.ov-cs--docked .mari-window__title`,
+  ),
   // Controls with their own tooltip reuse its sentence.
   "window-pin": {
     ...chatHelpTarget("window-pin", "windowPin", `${CHAT_SETTINGS_WINDOW} [data-window-control="pin"]`),
@@ -134,6 +143,7 @@ const CHAT_SETTINGS_TARGETS: ChatHelpTargetDefinition[] = [
   TARGETS.settings,
   TARGETS.help,
   TARGETS["window-title"],
+  TARGETS["window-title-docked"],
   TARGETS["window-pin"],
   TARGETS["window-lock"],
   TARGETS["window-close"],

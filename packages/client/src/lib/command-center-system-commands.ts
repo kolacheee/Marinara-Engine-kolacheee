@@ -4,6 +4,7 @@ import {
   type CommandCenterTitleSource,
   type DeclarativeCommandDefinition,
 } from "./command-center-definitions";
+import { LIBRARY_SECTION_COMMANDS } from "./library-section-commands";
 
 const AVAILABLE = { status: "available" } as const;
 
@@ -56,8 +57,9 @@ export function createResourceCommandDefinitions(source: CommandCenterTitleSourc
       title: title.createConnection,
       kind: "action",
       icon: "connection",
-      aliases: ["new connection", "add provider"],
-      keywords: ["add api key", "connect model"],
+      // The Proxy tab takes any OpenAI-compatible address; these find it without the word "proxy" (QC panel 8, D-08).
+      aliases: ["new connection", "add provider", "openai compatible", "custom url"],
+      keywords: ["add api key", "connect model", "proxy", "custom endpoint", "openai-compatible"],
       availability: AVAILABLE,
       action: { kind: "modal", modal: "create-connection" },
     }),
@@ -135,7 +137,8 @@ export function createResourceCommandDefinitions(source: CommandCenterTitleSourc
       id: "keyboard-shortcuts",
       title: title.keyboardShortcuts,
       kind: "navigation",
-      icon: "documentation",
+      // One row for the shortcut list (QC panel 7 p7-21): the Settings section of the same name is left out of search.
+      icon: "command",
       aliases: ["shortcuts", "hotkeys", "keybindings", "keys"],
       keywords: ["key bindings", "hotkey list"],
       availability: AVAILABLE,
@@ -166,8 +169,9 @@ export function createResourceCommandDefinitions(source: CommandCenterTitleSourc
       title: title.gameAssets,
       kind: "resource",
       icon: "game-assets",
-      aliases: ["asset browser", "sprites", "backgrounds", "music library"],
-      keywords: ["game files", "media library"],
+      // "sprites" is a keyword, not a name: as a name it made this page the Top hit above a character's sprites (p5-12).
+      aliases: ["asset browser", "backgrounds", "music library"],
+      keywords: ["game files", "media library", "sprites", "game sprites"],
       availability: AVAILABLE,
       action: { kind: "navigate", target: { kind: "surface", surface: "game-assets" } },
     }),
@@ -177,9 +181,19 @@ export function createResourceCommandDefinitions(source: CommandCenterTitleSourc
       kind: "resource",
       icon: "character",
       aliases: ["download cards", "browse bots", "character browser"],
-      keywords: ["discover characters", "find bots"],
+      keywords: ["discover characters", "find bots", "chub", "jannyai", "janitorai", "janitor"],
       availability: AVAILABLE,
       action: { kind: "navigate", target: { kind: "surface", surface: "card-downloads" } },
+    }),
+    defineCommand({
+      id: "lorebook-browser",
+      title: title.lorebookBrowser,
+      kind: "resource",
+      icon: "lorebook",
+      aliases: ["download lorebooks", "browse lorebooks", "world info browser"],
+      keywords: ["discover lorebooks", "find world info"],
+      availability: AVAILABLE,
+      action: { kind: "navigate", target: { kind: "surface", surface: "lorebook-downloads" } },
     }),
     defineCommand({
       id: "character-library",
@@ -200,6 +214,57 @@ export function createResourceCommandDefinitions(source: CommandCenterTitleSourc
       keywords: ["my personas", "persona list"],
       availability: AVAILABLE,
       action: { kind: "navigate", target: { kind: "surface", surface: "persona-library" } },
+    }),
+    defineCommand({
+      id: "schedules",
+      title: title.schedules,
+      kind: "navigation",
+      icon: "calendar",
+      aliases: ["schedule", "character schedules", "schedule manager", "calendar"],
+      keywords: ["routines", "weekly plans", "conversation schedules"],
+      availability: AVAILABLE,
+      action: { kind: "navigate", target: { kind: "surface", surface: "schedules" } },
+    }),
+    defineCommand({
+      id: "prompt-viewer",
+      title: title.promptViewer,
+      kind: "navigation",
+      icon: "prompt",
+      aliases: [
+        "aio",
+        "kolache's aio",
+        "all-in-one",
+        "all in one",
+        "prompt viewer",
+        "inspect",
+        "prompt inspector",
+        "inspect prompt",
+        "assembled prompt",
+        "prompt editor",
+        "pancake",
+      ],
+      // QC panel 8, V-21: the words people use for "show me what the AI got".
+      keywords: [
+        "see the prompt",
+        "what the model sees",
+        "prompt order",
+        "summaries export",
+        "prompt",
+        "token count",
+        "what was sent",
+      ],
+      availability: AVAILABLE,
+      action: { kind: "navigate", target: { kind: "surface", surface: "prompt-viewer" } },
+    }),
+    defineCommand({
+      id: "lorebook-library",
+      title: title.lorebookLibrary,
+      kind: "resource",
+      icon: "lorebook",
+      aliases: ["lorebook gallery", "world info library", "lorebook collection"],
+      keywords: ["my lorebooks", "lorebook list", "world info"],
+      availability: AVAILABLE,
+      action: { kind: "navigate", target: { kind: "surface", surface: "lorebook-library" } },
     }),
     defineCommand({
       id: "agent-library",
@@ -236,8 +301,19 @@ export function createSettingsCommandDefinitions(source: CommandCenterTitleSourc
       aliases: ["tts", "speech", "voice settings", "elevenlabs", "pockettts"],
       keywords: ["text to speech", "read aloud"],
       availability: { status: "requires-capability", capability: "tts", setupTarget: true },
-      // The voice job's own set-up screen in the Add window, not the bare Connections panel.
-      action: { kind: "modal", modal: "create-connection", props: { service: "tts" } },
+      // The Voice job's own settings, not the bare Connections panel.
+      action: { kind: "modal", modal: "job-settings", props: { job: "voice" } },
+    }),
+    // The Image settings page (Library > Chat setups > Image settings): "image settings" found only guides (p10-12).
+    defineCommand({
+      id: "image-settings",
+      title: title.imageSettings,
+      kind: "settings",
+      icon: "settings",
+      aliases: ["image generation settings", "image canvases", "image styles", "picture settings"],
+      keywords: ["image size", "style profiles", "illustrator settings"],
+      availability: AVAILABLE,
+      action: { kind: "navigate", target: { kind: "surface", surface: "image-settings" } },
     }),
     defineCommand({
       id: "settings",
@@ -330,8 +406,9 @@ export function createSettingsCommandDefinitions(source: CommandCenterTitleSourc
       title: title.backups,
       kind: "settings",
       icon: "backups",
-      aliases: ["backup", "export", "archive", "automatic backups"],
-      keywords: ["save backup", "export data"],
+      aliases: ["backup", "export", "automatic backups"],
+      // "archive" is a looser word: chats can't be archived, and a backup isn't what it usually means (p8-05).
+      keywords: ["save backup", "export data", "archive"],
       availability: AVAILABLE,
       action: {
         kind: "navigate",
@@ -341,6 +418,56 @@ export function createSettingsCommandDefinitions(source: CommandCenterTitleSourc
   ];
 }
 
+/**
+ * Every Library page has a command (lib/library-section-commands.ts): a page that already had one gets the
+ * table's words added to its aliases, any other gets one made here.
+ */
+function withLibraryPageCommands(
+  definitions: DeclarativeCommandDefinition[],
+  source: CommandCenterTitleSource,
+): DeclarativeCommandDefinition[] {
+  const title = resolveCommandCenterTitles(source);
+  const generated = {
+    presets: { title: title.presetsPage, icon: "preset", panel: "presets" },
+    profiles: { title: title.profilesPage, icon: "settings", panel: "profiles" },
+    regex: { title: title.regexPage, icon: "regex", panel: "regex" },
+    agents: { title: title.agentsPage, icon: "agent", panel: "agents" },
+    tools: { title: title.toolsPage, icon: "command", panel: "tools" },
+    assets: { title: title.assetsPage, icon: "command", panel: "assets" },
+    rulesets: { title: title.rulesetsPage, icon: "command", panel: "rulesets" },
+    backgrounds: { title: title.backgroundsPage, icon: "image", panel: "backgrounds" },
+  } as const;
+  const byId = new Map(definitions.map((definition) => [definition.id, definition]));
+  const pages: DeclarativeCommandDefinition[] = [];
+  for (const [section, entry] of Object.entries(LIBRARY_SECTION_COMMANDS)) {
+    const existing = byId.get(entry.commandId);
+    if (existing) {
+      byId.set(entry.commandId, {
+        ...existing,
+        aliases: [...new Set([...(existing.aliases ?? []), ...entry.aliases])],
+      });
+      continue;
+    }
+    const page = generated[section as keyof typeof generated];
+    if (!page) throw new Error(`Library section "${section}" has no page command`);
+    pages.push(
+      defineCommand({
+        id: entry.commandId,
+        title: page.title,
+        kind: "navigation",
+        icon: page.icon,
+        aliases: entry.aliases,
+        availability: AVAILABLE,
+        action: { kind: "navigate", target: { kind: "panel", panel: page.panel } },
+      }),
+    );
+  }
+  return [...definitions.map((definition) => byId.get(definition.id) ?? definition), ...pages];
+}
+
 export function createSystemCommandDefinitions(source: CommandCenterTitleSource): DeclarativeCommandDefinition[] {
-  return [...createResourceCommandDefinitions(source), ...createSettingsCommandDefinitions(source)];
+  return withLibraryPageCommands(
+    [...createResourceCommandDefinitions(source), ...createSettingsCommandDefinitions(source)],
+    source,
+  );
 }

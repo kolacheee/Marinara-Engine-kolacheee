@@ -200,6 +200,17 @@ Marinara uses a hybrid of tonal layering, soft glow, and selective frosted surfa
 - **Style:** Tokenized input stroke, muted violet or card background, 8px radius, readable contrast.
 - **Focus:** Ring color uses the primary token, with visible outline or border shift.
 - **Error / Disabled:** Error state uses `--destructive` plus text or icon. Disabled controls reduce opacity but must remain readable.
+- **Pickers:** Every dropdown, select and item picker opens the one shared picker window (`PickerWindow` + `PickRow`); the connection and model picker (`ConnectionSelect`) is the one exception so far. Restyle pickers there, never per feature, and never use a native `<select>`. The architecture is in `docs/development/frontend.md` § Pickers and dropdowns.
+
+### Windows (modals and popovers)
+
+- **Settings and editors live inline:** in their pane, page or drawer, never in a popover or modal window. A choice that changes a setting, and any editor (tags, names, schedules, sprites), opens in place.
+- **A multi-step tool becomes a page of its tab,** not a window: the sprite generator, with its prompt review and model picker, is a page of the Sprites tab.
+- **One-shot windows are the exception, and only these so far:**
+  - The in-chat background picker (`BackgroundPicker`, opened from Chat settings > Background): you pick a picture and it closes. Managing pictures lives inline on Library > Backgrounds, and switching versions is inline in Chat settings.
+  - The character Import window (`ImportCharacterModal`): an action with a few options, run once. Moving it inline would need an import page per Library section.
+- **Confirmations** (delete, discard changes) and the shared picker window (see Pickers above) are not settings or editors, so they may stay windows.
+- Before adding another window, check it is a one-shot action like these; otherwise build it inline, and add any new exception to this list.
 
 ### Navigation
 
@@ -228,3 +239,4 @@ Conversation mode can use familiar message bubbles, but roleplay and game mode s
 - **Don't** build developer-only control panels that assume technical confidence. Advanced settings still need clear labels, forgiving defaults, and helpful validation.
 - **Don't** use colored side-stripe borders, decorative gradient text, nested cards, or glassmorphism as the default layout answer.
 - **Don't** rely on hover for important mobile actions.
+- **Don't** open settings or editors in a modal or popover. They live inline in their pane or page; the few one-shot windows allowed are listed under Windows (modals and popovers) above.

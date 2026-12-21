@@ -13,8 +13,6 @@ import {
   type CustomToolRow,
 } from "../../hooks/use-custom-tools";
 import {
-  ArrowLeft,
-  Save,
   Wrench,
   Check,
   AlertCircle,
@@ -31,12 +29,17 @@ import {
 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { formatFirstApiValidationIssue } from "../../lib/api-client";
-import { buildCustomToolPatch } from "../../lib/custom-tool-transfer";
+import { buildCustomToolPatch, exportableWebhookUrl } from "../../lib/custom-tool-transfer";
 import { downloadJsonFile, sanitizeExportFilenamePart } from "../../lib/download-json";
-import { HelpTooltip } from "../ui/HelpTooltip";
+import { FieldGroup } from "../ui/FieldGroup";
+import { Select } from "../ui/Select";
 import { SettingsSwitch } from "../panels/settings/SettingControls";
 import { createFolderEntry } from "@marinara-engine/shared";
 import { useTranslation as useUiTranslation } from "react-i18next";
+import { useOverhaulLook } from "../../stores/overhaul.store";
+import { OvEditorHead } from "../overhaul/EditorChrome";
+import { EditorHeader, EditorHeaderAction, EditorSaveButton } from "../ui/EditorHeader";
+import { toastDeleted } from "../../lib/deleted-toast";
 
 const EXEC_TYPES = [
   { value: "static", label: "Static Result", icon: FileText, description: "Returns a fixed string when called." },
@@ -67,7 +70,6 @@ export function ToolEditor() {
 
   const isNew = toolDetailId === "__new__";
 
-  // ── Local state ──
   const [localName, setLocalName] = useState("");
   const [localDesc, setLocalDesc] = useState("");
   const [localExecType, setLocalExecType] = useState<"static" | "webhook" | "script">("static");
@@ -85,6 +87,7 @@ export function ToolEditor() {
   const [showUnsavedWarning, setShowUnsavedWarning] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savedFlash, setSavedFlash] = useState(false);
+  const overhaulActive = useOverhaulLook();
 
   useEffect(() => {
     if (dbTool) {
@@ -245,9 +248,9 @@ export function ToolEditor() {
   ]);
 
   const handleExport = useCallback(async () => {
+    const webhookUrl = exportableWebhookUrl(localExecType, localWebhookUrl);
     if (
-      localExecType === "webhook" &&
-      Boolean(localWebhookUrl) &&
+      webhookUrl &&
       !(await showConfirmDialog({
         title: localizeUi("ui.panels.presetspanel.exportWebhookCredentials"),
         message: localizeUi("ui.panels.presetspanel.exportWebhookCredentialsWarning"),
@@ -263,7 +266,7 @@ export function ToolEditor() {
       description: localDesc,
       parametersSchema: buildParamsSchema(),
       executionType: localExecType,
-      webhookUrl: localExecType === "webhook" ? localWebhookUrl || null : null,
+      webhookUrl,
       staticResult: localExecType === "static" ? localStaticResult || null : null,
       scriptBody: localExecType === "script" ? localScriptBody || null : null,
       includeHiddenContext: localIncludeHiddenContext,
@@ -315,10 +318,11 @@ export function ToolEditor() {
       return;
     }
     await deleteTool.mutateAsync(dbTool.id);
+    toastDeleted(dbTool.name);
     closeToolDetail();
   };
 
-  // ── Not found ──
+  // Not found
   if (!toolDetailId || (!dbTool && !isNew)) {
     return (
       <div className="mari-editor-shell flex flex-1 items-center justify-center">
@@ -333,74 +337,89 @@ export function ToolEditor() {
   return (
     <div className="mari-editor-shell mari-editor-legacy-bridge flex flex-1 flex-col overflow-hidden">
       {/* ── Header ── */}
-      <div className="mari-editor-header">
-        <button
-          type="button"
-          onClick={handleClose}
-          aria-label={localizeUi("ui.agents.tooleditor.backToTools")}
-          className="mari-editor-action inline-flex"
-        >
-          <ArrowLeft size="1.125rem" />
-        </button>
-        <div className="mari-editor-icon-tile">
-          <Wrench size="1.125rem" className="max-md:!h-[0.875rem] max-md:!w-[0.875rem]" />
-        </div>
-        <input
-          value={localName}
-          onChange={(e) => {
-            setLocalName(e.target.value);
+      {overhaulActive ? (
+        <OvEditorHead
+          section="tools"
+          sectionLabel="Custom tools"
+          title={localName}
+          titlePlaceholder={localizeUi("ui.agents.tooleditor.toolName")}
+          onTitleChange={(next) => {
+            setLocalName(next);
             markDirty();
           }}
-          className="mari-editor-title-input min-w-0 flex-1 font-mono placeholder:text-[var(--marinara-editor-muted)]"
-          placeholder={localizeUi("ui.agents.tooleditor.toolName")}
+          meta={EXEC_TYPES.find((e) => e.value === localExecType)?.label}
+          save={{ dirty: dirty || isNew, saving: isPending, error: !!saveError, onSave: () => void handleSave() }}
+          menu={[
+            { label: "Back to Custom tools", onSelect: handleClose },
+            // Export lives in ⋯ in every editor (QC panel 8, V-84).
+            ...(dbTool
+              ? [
+                  {
+                    label: localizeUi("chat.advancedMemory.export"),
+                    icon: <Upload size={13} aria-hidden="true" />,
+                    onSelect: () => void handleExport(),
+                  },
+                ]
+              : []),
+            ...(dbTool ? [{ label: "Delete tool", danger: true, onSelect: () => void handleDelete() }] : []),
+          ]}
         />
-        <div className="mari-editor-actions flex max-md:w-full max-md:justify-end max-md:border-t max-md:border-[var(--marinara-editor-divider)] max-md:pt-2">
-          {saveError && (
-            <span className="mari-editor-status mr-2 text-red-400">
-              <AlertCircle size="0.6875rem" /> {localizeUi("ui.agents.tooleditor.error")}
-            </span>
-          )}
-          {savedFlash && !dirty && (
-            <span className="mari-editor-status mr-2 text-emerald-400">
-              <Check size="0.6875rem" /> {localizeUi("chat.settings.inlineEditor.saved")}
-            </span>
-          )}
-          {dirty && !saveError && (
-            <span className="mari-editor-status mr-2 text-amber-400">
-              {localizeUi("ui.agents.agenteditor.unsaved")}
-            </span>
-          )}
-          <button
-            onClick={handleSave}
-            disabled={isPending}
-            className="mari-editor-action mari-editor-action--primary inline-flex disabled:opacity-50"
-            title={localizeUi("ui.agents.tooleditor.saveTool")}
-            aria-label={localizeUi("ui.agents.tooleditor.saveTool")}
-          >
-            <Save size="0.8125rem" /> <span className="max-md:hidden">{localizeUi("ui.noodle.noodlehome.save")}</span>
-          </button>
-          {dbTool && (
-            <button
-              onClick={handleExport}
-              className="mari-editor-action inline-flex"
-              title={localizeUi("ui.agents.tooleditor.exportFunction")}
-              aria-label={localizeUi("ui.agents.tooleditor.exportFunction")}
-            >
-              <Upload size="0.9375rem" />
-            </button>
-          )}
-          {dbTool && (
-            <button
-              onClick={handleDelete}
-              className="mari-editor-action inline-flex"
-              title={localizeUi("ui.agents.tooleditor.deleteFunction")}
-              aria-label={localizeUi("ui.agents.tooleditor.deleteFunction")}
-            >
-              <Trash2 size="0.9375rem" />
-            </button>
-          )}
-        </div>
-      </div>
+      ) : (
+        <EditorHeader
+          onBack={handleClose}
+          icon={<Wrench size="1.125rem" className="max-md:!h-[0.875rem] max-md:!w-[0.875rem]" />}
+          title={
+            <input
+              value={localName}
+              onChange={(e) => {
+                setLocalName(e.target.value);
+                markDirty();
+              }}
+              className="mari-editor-title-input min-w-0 flex-1 font-mono placeholder:text-[var(--marinara-editor-muted)]"
+              placeholder={localizeUi("ui.agents.tooleditor.toolName")}
+            />
+          }
+          actions={
+            <>
+              {saveError && (
+                <span className="mari-editor-status mr-2 text-red-400">
+                  <AlertCircle size="0.6875rem" /> {localizeUi("ui.agents.tooleditor.error")}
+                </span>
+              )}
+              {savedFlash && !dirty && (
+                <span className="mari-editor-status mr-2 text-emerald-400">
+                  <Check size="0.6875rem" /> {localizeUi("chat.settings.inlineEditor.saved")}
+                </span>
+              )}
+              {dirty && !saveError && (
+                <span className="mari-editor-status mr-2 text-amber-400">
+                  {localizeUi("ui.agents.agenteditor.unsaved")}
+                </span>
+              )}
+              <EditorSaveButton
+                label={localizeUi("ui.noodle.noodlehome.save")}
+                ariaLabel={localizeUi("ui.agents.tooleditor.saveTool")}
+                onClick={handleSave}
+                disabled={isPending}
+              />
+              {dbTool && (
+                <EditorHeaderAction
+                  icon={<Upload size="0.9375rem" />}
+                  label={localizeUi("ui.agents.tooleditor.exportFunction")}
+                  onClick={handleExport}
+                />
+              )}
+              {dbTool && (
+                <EditorHeaderAction
+                  icon={<Trash2 size="0.9375rem" />}
+                  label={localizeUi("ui.agents.tooleditor.deleteFunction")}
+                  onClick={handleDelete}
+                />
+              )}
+            </>
+          }
+        />
+      )}
 
       {/* Unsaved warning */}
       {showUnsavedWarning && (
@@ -448,7 +467,7 @@ export function ToolEditor() {
 
       {/* ── Body ── */}
       <div className="flex-1 overflow-y-auto p-6">
-        <div className="mx-auto max-w-3xl space-y-6">
+        <div className="mari-editor-content-inner--fill mx-auto max-w-3xl space-y-6">
           {/* ── Name hint ── */}
           <p className="text-[0.625rem] text-[var(--muted-foreground)]">
             {localizeUi("ui.agents.tooleditor.toolNameMustBeLowercaseSnakeCaseEG")}{" "}
@@ -456,8 +475,9 @@ export function ToolEditor() {
             {localizeUi("ui.agents.tooleditor.thisIsTheIdentifierTheAiWillUseTo")}
           </p>
 
-          {/* ── Description ── */}
+          {/* Description */}
           <FieldGroup
+            clip={false}
             label={localizeUi("chat.settings.inlineEditor.fields.description")}
             icon={<Info size="0.875rem" className="text-[var(--primary)]" />}
             help={localizeUi("ui.agents.tooleditor.tellTheAiWhatThisToolDoesBeDescriptive")}
@@ -473,8 +493,9 @@ export function ToolEditor() {
             />
           </FieldGroup>
 
-          {/* ── Parameters ── */}
+          {/* Parameters */}
           <FieldGroup
+            clip={false}
             label={localizeUi("ui.agents.tooleditor.parameters")}
             icon={<Code2 size="0.875rem" className="text-[var(--primary)]" />}
             help={localizeUi("ui.agents.tooleditor.theInputArgumentsTheAiCanPassWhenCalling")}
@@ -488,8 +509,8 @@ export function ToolEditor() {
                   key={idx}
                   className="flex items-start gap-2 rounded-xl bg-[var(--card)] p-3 ring-1 ring-[var(--border)]"
                 >
-                  <div className="flex-1 space-y-2">
-                    <div className="flex gap-2">
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <input
                         value={param.name}
                         onChange={(e) => {
@@ -501,22 +522,24 @@ export function ToolEditor() {
                         placeholder={localizeUi("ui.agents.tooleditor.paramName")}
                         className="w-32 rounded-lg bg-[var(--secondary)] px-2 py-1.5 font-mono text-xs ring-1 ring-[var(--border)] focus:outline-none focus:ring-[var(--ring)]"
                       />
-                      <select
+                      <Select
+                        label={localizeUi("ui.agents.tooleditor.paramType")}
                         value={param.type}
-                        onChange={(e) => {
-                          const next = [...localParams];
-                          next[idx] = { ...next[idx], type: e.target.value, raw: undefined };
-                          setLocalParams(next);
+                        onChange={(next) => {
+                          const nextParams = [...localParams];
+                          nextParams[idx] = { ...nextParams[idx], type: next, raw: undefined };
+                          setLocalParams(nextParams);
                           markDirty();
                         }}
                         className="rounded-lg bg-[var(--secondary)] px-2 py-1.5 text-xs ring-1 ring-[var(--border)] focus:outline-none focus:ring-[var(--ring)]"
-                      >
-                        <option value="string">{localizeUi("ui.agents.tooleditor.string")}</option>
-                        <option value="number">{localizeUi("ui.agents.tooleditor.number")}</option>
-                        <option value="boolean">{localizeUi("ui.agents.tooleditor.boolean")}</option>
-                        <option value="array">{localizeUi("ui.agents.tooleditor.array")}</option>
-                        <option value="object">{localizeUi("ui.agents.tooleditor.object")}</option>
-                      </select>
+                        options={[
+                          { value: "string", label: localizeUi("ui.agents.tooleditor.string") },
+                          { value: "number", label: localizeUi("ui.agents.tooleditor.number") },
+                          { value: "boolean", label: localizeUi("ui.agents.tooleditor.boolean") },
+                          { value: "array", label: localizeUi("ui.agents.tooleditor.array") },
+                          { value: "object", label: localizeUi("ui.agents.tooleditor.object") },
+                        ]}
+                      />
                       <SettingsSwitch
                         label={localizeUi("ui.agents.tooleditor.required")}
                         checked={param.required}
@@ -543,6 +566,7 @@ export function ToolEditor() {
                     />
                   </div>
                   <button
+                    aria-label={localizeUi("ui.agents.tooleditor.removeParameter")}
                     onClick={() => {
                       setLocalParams(localParams.filter((_, i) => i !== idx));
                       markDirty();
@@ -565,41 +589,70 @@ export function ToolEditor() {
             </div>
           </FieldGroup>
 
-          {/* ── Execution Type ── */}
+          {/* Execution Type */}
           <FieldGroup
+            clip={false}
             label={localizeUi("ui.agents.tooleditor.executionType")}
             icon={<Wrench size="0.875rem" className="text-[var(--primary)]" />}
           >
-            <div className="grid grid-cols-3 gap-2">
-              {EXEC_TYPES.map((et) => {
-                const isActive = localExecType === et.value;
-                const isDisabledScript = et.value === "script" && !scriptToolsEnabled && !isActive;
-                const Icon = et.icon;
-                return (
-                  <button
-                    key={et.value}
-                    type="button"
-                    disabled={isDisabledScript}
-                    title={isDisabledScript ? scriptToolsDisabledMessage : et.description}
-                    onClick={() => {
-                      if (isDisabledScript) return;
-                      setLocalExecType(et.value);
-                      markDirty();
-                    }}
-                    className={cn(
-                      "flex flex-col items-center gap-1.5 rounded-xl p-3 text-xs ring-1 transition-all",
-                      isActive
-                        ? "bg-[var(--primary)]/10 ring-[var(--primary)] text-[var(--primary)]"
-                        : "ring-[var(--border)] text-[var(--muted-foreground)] hover:bg-[var(--accent)]",
-                      isDisabledScript && "cursor-not-allowed opacity-45 hover:bg-transparent",
-                    )}
-                  >
-                    <Icon size="1rem" />
-                    <span className="font-medium">{et.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {/* New layout: one dropdown (the picked type's description shows below the section), not a card grid. */}
+            {overhaulActive ? (
+              <>
+                <Select
+                  label={localizeUi("ui.agents.tooleditor.executionType")}
+                  value={localExecType}
+                  onChange={(next) => {
+                    if (next === "script" && !scriptToolsEnabled) return;
+                    setLocalExecType(next);
+                    markDirty();
+                  }}
+                  options={EXEC_TYPES.map((et) => {
+                    const Icon = et.icon;
+                    return {
+                      value: et.value,
+                      label: et.label,
+                      icon: <Icon size="0.875rem" />,
+                      disabledReason:
+                        et.value === "script" && !scriptToolsEnabled && localExecType !== "script"
+                          ? localizeUi("ui.agents.tooleditor.scriptToolsAreDisabledOnThisServer")
+                          : undefined,
+                    };
+                  })}
+                  className="w-full rounded-lg bg-[var(--secondary)] px-2.5 py-1.5 text-xs ring-1 ring-[var(--border)] focus:outline-none focus:ring-[var(--ring)]"
+                />
+              </>
+            ) : (
+              <div className="grid grid-cols-3 gap-2">
+                {EXEC_TYPES.map((et) => {
+                  const isActive = localExecType === et.value;
+                  const isDisabledScript = et.value === "script" && !scriptToolsEnabled && !isActive;
+                  const Icon = et.icon;
+                  return (
+                    <button
+                      key={et.value}
+                      type="button"
+                      disabled={isDisabledScript}
+                      title={isDisabledScript ? scriptToolsDisabledMessage : et.description}
+                      onClick={() => {
+                        if (isDisabledScript) return;
+                        setLocalExecType(et.value);
+                        markDirty();
+                      }}
+                      className={cn(
+                        "flex flex-col items-center gap-1.5 rounded-xl p-3 text-xs ring-1 transition-all",
+                        isActive
+                          ? "bg-[var(--primary)]/10 ring-[var(--primary)] text-[var(--primary)]"
+                          : "ring-[var(--border)] text-[var(--muted-foreground)] hover:bg-[var(--accent)]",
+                        isDisabledScript && "cursor-not-allowed opacity-45 hover:bg-transparent",
+                      )}
+                    >
+                      <Icon size="1rem" />
+                      <span className="font-medium">{et.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
             {!scriptToolsEnabled && (
               <div className="mt-3 flex gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 p-3 text-xs text-amber-200">
                 <AlertCircle size="0.875rem" className="mt-0.5 shrink-0" />
@@ -620,6 +673,7 @@ export function ToolEditor() {
           </FieldGroup>
 
           <FieldGroup
+            clip={false}
             label={localizeUi("ui.agents.tooleditor.hiddenMarinaraContext")}
             icon={<KeyRound size="0.875rem" className="text-[var(--primary)]" />}
             help={localizeUi("ui.agents.tooleditor.addsASeparateServerProvidedContextObjectToWebhook")}
@@ -652,9 +706,10 @@ export function ToolEditor() {
             />
           </FieldGroup>
 
-          {/* ── Execution Config ── */}
+          {/* Execution Config */}
           {localExecType === "static" && (
             <FieldGroup
+              clip={false}
               label={localizeUi("ui.agents.tooleditor.staticResult")}
               icon={<FileText size="0.875rem" className="text-[var(--primary)]" />}
             >
@@ -676,6 +731,7 @@ export function ToolEditor() {
 
           {localExecType === "webhook" && (
             <FieldGroup
+              clip={false}
               label={localizeUi("ui.agents.tooleditor.webhookUrl")}
               icon={<Globe size="0.875rem" className="text-[var(--primary)]" />}
             >
@@ -698,6 +754,7 @@ export function ToolEditor() {
 
           {localExecType === "script" && (
             <FieldGroup
+              clip={false}
               label={localizeUi("ui.agents.tooleditor.scriptBody")}
               icon={<Code2 size="0.875rem" className="text-[var(--primary)]" />}
             >
@@ -730,9 +787,7 @@ export function ToolEditor() {
   );
 }
 
-// ═══════════════════════════════════════════════
-//  Shared Components
-// ═══════════════════════════════════════════════
+// Shared Components
 
 interface ParamDef {
   name: string;
@@ -740,27 +795,4 @@ interface ParamDef {
   description: string;
   required: boolean;
   raw?: Record<string, unknown>;
-}
-
-function FieldGroup({
-  label,
-  icon,
-  help,
-  children,
-}: {
-  label: string;
-  icon?: React.ReactNode;
-  help?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="mari-editor-panel space-y-2 p-3">
-      <div className="flex items-center gap-1.5">
-        {icon}
-        <h3 className="text-xs font-semibold text-[var(--foreground)]">{label}</h3>
-        {help && <HelpTooltip text={help} />}
-      </div>
-      {children}
-    </div>
-  );
 }

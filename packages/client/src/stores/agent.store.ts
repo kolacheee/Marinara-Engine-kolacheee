@@ -1,6 +1,3 @@
-// ──────────────────────────────────────────────
-// Zustand Store: Agent Slice
-// ──────────────────────────────────────────────
 import { create } from "zustand";
 import {
   ECHO_CHAMBER_MESSAGE_LIMIT,
@@ -116,11 +113,31 @@ export interface AgentProgressEntry extends AgentTaskProgress {
   stopped?: boolean;
 }
 
+/** What a package reports for one chat on the Agent activity icon: it is working, or it needs attention. */
+export interface PackageActivitySignal {
+  busy: boolean;
+  alert: boolean;
+}
+
+/** One finished agent run, as Chat settings > Agents activity lists it. */
+export interface AgentRunRecord {
+  chatId: string;
+  agentType: string;
+  agentName: string;
+  success: boolean;
+  error: string | null;
+  durationMs: number;
+  tokensUsed: number;
+  at: number;
+}
+
 interface AgentState {
   taskProgress: AgentProgressEntry[];
   updateTaskProgress: (chatId: string, runId: string, progress: AgentTaskProgress) => void;
   activeAgents: string[];
   lastResults: Map<string, AgentResult>;
+  /** The latest finished agent runs, newest last, for Chat settings > Agents activity (QC panel 6 p11-06). */
+  recentRuns: AgentRunRecord[];
   isProcessing: boolean;
   /** Chat IDs with agent work currently in flight. Keeps active-chat UI from flashing for background runs. */
   processingChatIds: string[];
@@ -179,12 +196,14 @@ interface AgentState {
   localMusicVolume: number | null;
   pendingCardUpdates: PendingCardUpdate[];
   pendingAgentWriteApprovals: PendingAgentWriteApproval[];
+  /** Busy/alert signals packages set for a chat, by chat ID then package ID. A package clears its own. */
+  packageActivity: Record<string, Record<string, PackageActivitySignal>>;
 
   // Actions
   setActiveAgents: (agents: string[]) => void;
   setProcessing: (processing: boolean, chatId?: string | null) => void;
   setProcessingRun: (runId: string, processing: boolean, chatId: string) => void;
-  addResult: (agentId: string, result: AgentResult) => void;
+  addResult: (agentId: string, result: AgentResult, run?: { chatId: string; agentName?: string }) => void;
   addDebugEntry: (entry: Omit<AgentDebugEntry, "timestamp"> & { timestamp?: number }) => void;
   setFailedAgentTypes: (types: string[], chatId?: string | null) => void;
   setFailedAgentFailures: (failures: AgentFailure[], chatId?: string | null) => void;
@@ -222,6 +241,8 @@ interface AgentState {
   enqueuePendingAgentWriteApproval: (entry: PendingAgentWriteApproval) => void;
   dismissPendingAgentWriteApproval: (id: string) => void;
   clearPendingAgentWriteApprovals: () => void;
+  /** Merges a package's busy/alert signal for a chat; an entry with both false is removed. */
+  setPackageActivity: (packageId: string, chatId: string, patch: { busy?: boolean; alert?: boolean }) => void;
   /** Clear chat-scoped Agent state, including Professor Mari's suggestions and guided plan, so they cannot leak into another chat. */
   resetForChatChange: () => void;
   reset: () => void;
@@ -232,6 +253,7 @@ type AgentDataState = Pick<
   | "activeAgents"
   | "taskProgress"
   | "lastResults"
+  | "recentRuns"
   | "isProcessing"
   | "processingChatIds"
   | "legacyProcessingChatIds"
@@ -262,12 +284,14 @@ type AgentDataState = Pick<
   | "localMusicVolume"
   | "pendingCardUpdates"
   | "pendingAgentWriteApprovals"
+  | "packageActivity"
 >;
 
 function createInitialAgentDataState(): AgentDataState {
   return {
     activeAgents: [],
     lastResults: new Map(),
+    recentRuns: [],
     taskProgress: [],
     isProcessing: false,
     processingChatIds: [],
@@ -299,6 +323,7 @@ function createInitialAgentDataState(): AgentDataState {
     localMusicVolume: null,
     pendingCardUpdates: [],
     pendingAgentWriteApprovals: [],
+    packageActivity: {},
   };
 }
 
@@ -393,8 +418,23 @@ export const useAgentStore = create<AgentState>((set, get) => ({
       };
     }),
 
-  addResult: (agentId, result) =>
+  addResult: (agentId, result, run) =>
     set((s) => {
+      const recentRuns = run
+        ? [
+            ...s.recentRuns,
+            {
+              chatId: run.chatId,
+              agentType: result.agentType,
+              agentName: run.agentName || result.agentType,
+              success: result.success,
+              error: result.error,
+              durationMs: result.durationMs,
+              tokensUsed: result.tokensUsed,
+              at: Date.now(),
+            },
+          ].slice(-30)
+        : s.recentRuns;
       const results = new Map(s.lastResults);
       results.set(agentId, result);
       // Cap at 50 entries — evict oldest
@@ -402,7 +442,7 @@ export const useAgentStore = create<AgentState>((set, get) => ({
         const first = results.keys().next().value;
         if (first !== undefined) results.delete(first);
       }
-      return { lastResults: results };
+      return { lastResults: results, recentRuns };
     }),
 
   addDebugEntry: (entry) => {
@@ -547,8 +587,22 @@ export const useAgentStore = create<AgentState>((set, get) => ({
       pendingAgentWriteApprovals: s.pendingAgentWriteApprovals.filter((entry) => entry.id !== id),
     })),
   clearPendingAgentWriteApprovals: () => set({ pendingAgentWriteApprovals: [] }),
+  setPackageActivity: (packageId, chatId, patch) =>
+    set((s) => {
+      const previous = s.packageActivity[chatId]?.[packageId];
+      const busy = patch?.busy === undefined ? (previous?.busy ?? false) : patch.busy === true;
+      const alert = patch?.alert === undefined ? (previous?.alert ?? false) : patch.alert === true;
+      if (busy === (previous?.busy ?? false) && alert === (previous?.alert ?? false)) return {};
+      const { [chatId]: chatEntries = {}, ...otherChats } = s.packageActivity;
+      const { [packageId]: _replaced, ...otherPackages } = chatEntries;
+      const nextEntries = busy || alert ? { ...otherPackages, [packageId]: { busy, alert } } : otherPackages;
+      return {
+        packageActivity: Object.keys(nextEntries).length > 0 ? { ...otherChats, [chatId]: nextEntries } : otherChats,
+      };
+    }),
 
-  resetForChatChange: () => set(createInitialAgentDataState()),
+  // Package signals are keyed by chat and owned by their package, so a chat change leaves them.
+  resetForChatChange: () => set({ ...createInitialAgentDataState(), packageActivity: get().packageActivity }),
   reset: () => set(createInitialAgentDataState()),
 }));
 
@@ -557,3 +611,14 @@ export function selectUnseenAgentFailureCount(state: AgentState, chatId: string)
   if (state.failedAgentsSeen || (state.failedAgentChatId && state.failedAgentChatId !== chatId)) return 0;
   return state.failedAgentTypes.length;
 }
+
+const packageSignalFor = (state: AgentState, chatId: string, key: keyof PackageActivitySignal): boolean =>
+  Object.values(state.packageActivity[chatId] ?? {}).some((signal) => signal[key]);
+
+/** A package is working on this chat: Agent activity's icon spins. */
+export const selectPackageBusy = (state: AgentState, chatId: string): boolean =>
+  packageSignalFor(state, chatId, "busy");
+
+/** A package needs attention in this chat: Agent activity's icon shows its dot. */
+export const selectPackageAlert = (state: AgentState, chatId: string): boolean =>
+  packageSignalFor(state, chatId, "alert");

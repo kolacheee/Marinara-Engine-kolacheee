@@ -257,9 +257,12 @@
   outline-offset: 2px;
 }
 
-/* Her profile pose at its own 128 px grid, on a small stage: whole pixels, never blurred. */
+/* The square portrait includes her shoulders. Keep the face in view on narrow cards. */
 .omnibar-settings-pack__stage {
+  container-type: inline-size;
+  overflow: hidden;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   justify-self: stretch;
   height: 8.5rem;
@@ -270,9 +273,16 @@
 
 .omnibar-settings-pack__sprite {
   display: block;
-  width: 8rem;
-  height: 8rem;
+  align-self: start;
+  width: min(12rem, 121cqw);
+  max-width: none;
+  height: auto;
   image-rendering: pixelated;
+}
+
+/* Leave room for the tail and the raised cup on narrow screens. */
+.omnibar-settings-pack:is([data-pack="raccoon"], [data-pack="party"]) .omnibar-settings-pack__sprite {
+  width: min(12rem, 106cqw);
 }
 
 /* R12: a locked pack is quiet, not hidden: a lock where the preview goes and its play-time progress.
@@ -300,10 +310,7 @@
 }
 
 .omnibar-settings-pack__description {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
   color: var(--muted-foreground);
   font-size: 0.65rem;
   line-height: 1.35;
@@ -367,6 +374,18 @@
   gap: 0.5rem;
 }
 
+.omnibar-settings-size__value {
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+[dir="rtl"] .omnibar-settings-size__value {
+  margin-right: auto;
+  margin-left: 0;
+}
+
 .omnibar-settings-size__fit {
   color: var(--primary);
   font-size: 0.65rem;
@@ -409,4 +428,24 @@
   .omnibar-settings-sheet__card
   > section:not(:has([data-size-group="mari"])) {
   display: none;
+}
+
+/* The shared slider track (muted at 72%) almost vanishes on the light sheet; these sliders carry the window size,
+   so their track keeps 3:1 against the sheet in both schemes (QC Nov 22 K18). */
+.omnibar-settings-size input[type="range"] {
+  --range-track-color: color-mix(in srgb, var(--foreground) 52%, transparent);
+}
+
+/* "Fit to results": only the fill and thumb dim, so the track stays readable. */
+.omnibar-settings-size input[type="range"][data-unset] {
+  --range-fill-color: color-mix(in srgb, var(--primary) 40%, transparent);
+  --range-thumb-color: color-mix(in srgb, oklch(0.97 0.006 315) 60%, transparent);
+}
+
+/* Fields in these rows match Settings' own selects (Language): a visible border and the secondary fill, not the darker
+   chat-chrome field that read as borderless next to them (QC panel 6 p9-15). */
+.omnibar-settings-menu__row .mari-chrome-field {
+  border-color: var(--border);
+  background: var(--secondary);
+  color: var(--foreground);
 }

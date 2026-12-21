@@ -1,6 +1,8 @@
 import {
   useCallback,
   useEffect,
+  useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ChangeEvent,
@@ -53,6 +55,21 @@ const EDITOR_MODAL_SURFACE_VARIABLES = [
   "[--secondary:var(--marinara-editor-control-bg)]",
 ].join(" ");
 
+/**
+ * A text box that keeps the browser's undo steps. React writes a textarea's defaultValue (its text content) on every
+ * render, controlled or not, and Chrome ends its undo step on that, so Ctrl+Z took back one character at a time (QC
+ * panel 6, p3-02). The box gets neither prop, so React writes an empty defaultValue it already has, and takes `value`
+ * here, only when it differs from what the box shows (a change made elsewhere). Returns the ref to attach.
+ */
+function useTextareaValue(value: string) {
+  const nodeRef = useRef<HTMLTextAreaElement | null>(null);
+  useLayoutEffect(() => {
+    const node = nodeRef.current;
+    if (node && node.value !== value) node.value = value;
+  });
+  return nodeRef;
+}
+
 interface MacroModalPortalProps {
   children: ReactNode;
 }
@@ -97,7 +114,9 @@ function ExpandedMacroEditor({
   macroCompletion,
 }: ExpandedMacroEditorProps) {
   const { t: localizeUi } = useUiTranslation();
+  const tabHintId = useId();
   const [localValue, setLocalValue] = useState(value);
+  const boxRef = useTextareaValue(localValue);
   const {
     textareaRef,
     completion,
@@ -121,6 +140,18 @@ function ExpandedMacroEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
+  const setBoxRef = useCallback(
+    (node: HTMLTextAreaElement | null) => {
+      boxRef.current = node;
+      textareaRef.current = node;
+    },
+    [boxRef, textareaRef],
+  );
+  // Closing without an edit is no change: the card stays saved (QC panel 6, p3-03).
+  const commit = useCallback(() => {
+    if (!readOnly && localValue !== valueRef.current) onChange(localValue);
+  }, [localValue, onChange, readOnly]);
+
   useEffect(() => {
     if (!open) {
       return;
@@ -129,14 +160,14 @@ function ExpandedMacroEditor({
     const handleKeyDown = (event: KeyboardEvent) => {
       // Escape in a browser extension's card (Grammarly's) closes that card, not this editor.
       if (event.key === "Escape" && !isBrowserExtensionUi(event.target)) {
-        if (!readOnly) onChange(localValue);
+        commit();
         onClose();
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [localValue, onChange, onClose, open, readOnly]);
+  }, [commit, onClose, open]);
 
   const handleChange = useCallback(
     (event: ChangeEvent<HTMLTextAreaElement>) => {
@@ -188,7 +219,7 @@ function ExpandedMacroEditor({
             <button
               type="button"
               onClick={() => {
-                if (!readOnly) onChange(localValue);
+                commit();
                 onClose();
               }}
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--muted-foreground)] transition hover:border-[var(--primary)] hover:bg-[var(--accent)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
@@ -200,14 +231,15 @@ function ExpandedMacroEditor({
           </div>
           <div className="relative flex min-h-0 flex-1 flex-col">
             <textarea
-              ref={textareaRef}
-              value={localValue}
+              ref={setBoxRef}
               onChange={handleChange}
               onKeyDown={handleKeyDown}
               onSelect={refreshCompletion}
               onScroll={refreshCompletion}
               onFocus={refreshCompletion}
               onBlur={clearCompletion}
+              aria-keyshortcuts={readOnly ? undefined : "Escape Tab"}
+              aria-describedby={readOnly ? undefined : tabHintId}
               placeholder={placeholder}
               readOnly={readOnly}
               maxLength={maxLength}
@@ -218,6 +250,11 @@ function ExpandedMacroEditor({
               spellCheck={false}
             />
             <MacroCompletionGhost completion={completion} onAccept={insertCompletion} />
+            {!readOnly && (
+              <span id={tabHintId} hidden>
+                {localizeUi("ui.macroTextarea.tabHint")}
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -287,7 +324,8 @@ function MacrosReferenceModal({ open, onClose }: MacrosReferenceModalProps) {
                 <p>{localizeUi("ui.ui.macrosreferencemodal.macrosAreReplacedWithLiveChatCharacterAndPreset")}</p>
               </div>
               <input
-                autoFocus
+                // Not on touch: the keyboard would cover the list you opened to read.
+                autoFocus={typeof window === "undefined" || !window.matchMedia("(pointer: coarse)").matches}
                 className="ov-mref__search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -498,7 +536,7 @@ export function MacroTextarea({
   onExpandedClose,
   onKeyDown,
   rows = 6,
-  title = "Edit text",
+  title: titleProp,
   ariaLabel,
   ariaInvalid,
   placeholder,
@@ -522,10 +560,14 @@ export function MacroTextarea({
   textareaRef,
 }: MacroTextareaProps) {
   const { t: localizeUi } = useUiTranslation();
+  const tabHintId = useId();
+  const title = titleProp ?? "Edit text";
   const [expanded, setExpanded] = useState(false);
   const [showMacroRef, setShowMacroRef] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const macroCompletionEnabled = showMacroReference && !readOnly;
+  // Before the macro completion, so it reads the box after a change made elsewhere is in.
+  const boxRef = useTextareaValue(value);
   const {
     textareaRef: completionTextareaRef,
     completion,
@@ -536,11 +578,12 @@ export function MacroTextarea({
   } = useMacroCompletion(macroCompletionEnabled && !expanded && !(showMarkdownPreview && showPreview), value);
   const setTextareaRef = useCallback(
     (node: HTMLTextAreaElement | null) => {
+      boxRef.current = node;
       completionTextareaRef.current = node;
       if (typeof textareaRef === "function") textareaRef(node);
       else if (textareaRef) (textareaRef as MutableRefObject<HTMLTextAreaElement | null>).current = node;
     },
-    [completionTextareaRef, textareaRef],
+    [boxRef, completionTextareaRef, textareaRef],
   );
 
   const handleExpandedClose = useCallback(() => {
@@ -581,6 +624,53 @@ export function MacroTextarea({
     onBlur?.();
   }, [clearCompletion, onBlur]);
 
+  // Short boxes (one or two lines) can't fit the buttons stacked: the second one spilled out
+  // under the box onto its resize grip. There they sit in one row, centred on the first line.
+  const toolCount =
+    (showMarkdownPreview ? 1 : 0) + (showExpand ? 1 : 0) + (showMacroReference ? 1 : 0) + (toolbarExtra ? 1 : 0);
+  const compactTools = rows <= 2 && toolCount > 1;
+  const hasTools = toolCount > 0;
+  const fieldRef = useRef<HTMLDivElement | null>(null);
+  const toolsRef = useRef<HTMLDivElement | null>(null);
+  // The text keeps clear of the buttons: --macro-tools-room is the measured room they take from
+  // the box's right edge (overhaul.css keeps it as the box's right padding even when a theme or a
+  // page style pads the box), and --macro-tools-mid centres a one-row toolbar on the first line.
+  useLayoutEffect(() => {
+    const wrapper = fieldRef.current;
+    const tools = toolsRef.current;
+    if (!hasTools || !wrapper || !tools || typeof ResizeObserver === "undefined") return;
+    const box = wrapper.firstElementChild as HTMLElement | null;
+    if (!box || box === tools) return;
+    const place = () => {
+      const style = getComputedStyle(box);
+      if (compactTools) {
+        const lineHeight = Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.5 || 24;
+        const firstLineMiddle =
+          (Number.parseFloat(style.borderTopWidth) || 0) + (Number.parseFloat(style.paddingTop) || 0) + lineHeight / 2;
+        wrapper.style.setProperty("--macro-tools-mid", `${Math.round(firstLineMiddle)}px`);
+      }
+      if (getComputedStyle(tools).position !== "absolute") {
+        wrapper.style.removeProperty("--macro-tools-room");
+        return;
+      }
+      const room = box.getBoundingClientRect().right - tools.getBoundingClientRect().left + 6;
+      if (room > 0 && room < box.clientWidth / 2)
+        wrapper.style.setProperty("--macro-tools-room", `${Math.ceil(room)}px`);
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(box);
+    observer.observe(tools);
+    return () => observer.disconnect();
+  }, [hasTools, compactTools, showPreview]);
+  const defaultControlPadding = compactTools
+    ? toolCount >= 3
+      ? "pr-[4.75rem]"
+      : "pr-14"
+    : toolbarExtra
+      ? "pr-12"
+      : "pr-8";
+
   const affordanceButtonClassName = cn(
     "rounded p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
     buttonClassName,
@@ -588,7 +678,7 @@ export function MacroTextarea({
 
   return (
     <>
-      <div className={cn("relative", wrapperClassName)} data-macro-field>
+      <div ref={fieldRef} className={cn("relative", wrapperClassName)} data-macro-field>
         {showMarkdownPreview && showPreview ? (
           <div
             role="region"
@@ -597,7 +687,7 @@ export function MacroTextarea({
             className={cn(
               "mari-message-content w-full overflow-auto whitespace-pre-wrap rounded-lg bg-[var(--secondary)] p-2.5 text-sm leading-6 text-[var(--foreground)] ring-1 ring-[var(--border)]",
               className,
-              controlPaddingClassName ?? (toolbarExtra ? "pr-12" : "pr-8"),
+              controlPaddingClassName ?? defaultControlPadding,
             )}
           >
             {value.trim() ? (
@@ -609,7 +699,6 @@ export function MacroTextarea({
         ) : (
           <textarea
             ref={setTextareaRef}
-            value={value}
             onChange={handleChange}
             onBlur={handleBlur}
             onFocus={handleFocus}
@@ -617,8 +706,11 @@ export function MacroTextarea({
             onSelect={refreshCompletion}
             onScroll={refreshCompletion}
             rows={rows}
-            aria-label={ariaLabel}
+            // A field named only by its placeholder reads badly; the editor title names it (QC Nov 22 K9).
+            aria-label={ariaLabel ?? titleProp}
             aria-invalid={ariaInvalid || undefined}
+            aria-keyshortcuts={readOnly ? undefined : "Escape Tab"}
+            aria-describedby={readOnly ? undefined : tabHintId}
             placeholder={placeholder}
             spellCheck={spellCheck}
             readOnly={readOnly}
@@ -626,13 +718,28 @@ export function MacroTextarea({
             className={cn(
               "w-full resize-y rounded-lg bg-[var(--secondary)] p-2.5 text-sm leading-6 text-[var(--foreground)] ring-1 ring-[var(--border)] transition placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]",
               className,
-              controlPaddingClassName ?? (toolbarExtra ? "pr-12" : "pr-8"),
+              controlPaddingClassName ?? defaultControlPadding,
             )}
           />
         )}
         <MacroCompletionGhost completion={completion} onAccept={insertCompletion} />
+        {!readOnly && (
+          <span id={tabHintId} hidden>
+            {localizeUi("ui.macroTextarea.tabHint")}
+          </span>
+        )}
         {(showExpand || showMacroReference || showMarkdownPreview || toolbarExtra) && (
-          <div className={cn("absolute right-1.5 top-1.5 flex flex-col gap-0.5", toolbarClassName)} data-macro-tools>
+          <div
+            ref={toolsRef}
+            className={cn(
+              compactTools
+                ? "absolute right-1.5 top-[var(--macro-tools-mid,1.375rem)] flex -translate-y-1/2 flex-row items-center gap-0.5"
+                : "absolute right-1.5 top-1.5 flex flex-col gap-0.5",
+              toolbarClassName,
+            )}
+            data-macro-tools
+            data-macro-tools-row={compactTools || undefined}
+          >
             {showMarkdownPreview ? (
               <button
                 type="button"

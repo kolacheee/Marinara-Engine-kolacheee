@@ -1,5 +1,5 @@
 /**
- * The empty omnibar (slice 78): one "Now" row from state the app already has, three
+ * The empty omnibar: one "Now" row from state the app already has, three
  * "Try" examples until each kind of use has happened once, and a Continue strip.
  * Pure helpers plus the one local store the Try rows need; no hooks.
  */
@@ -108,7 +108,7 @@ export function buildOmnibarTryResults(
   const titles: Record<OmnibarTryKind, string> = {
     search: t("commandCenter.try.search", "Search by name"),
     command: t("commandCenter.try.command", "Change a setting"),
-    mari: t("commandCenter.try.mari", "Ask Prof. Mari a question"),
+    mari: t("commandCenter.try.mari", "Ask Professor Mari a question"),
   };
   return kinds.map((kind) => ({
     id: `try:${kind}`,
@@ -189,6 +189,7 @@ const COMMAND_ACTIONS = new Set<NonNullable<OmnibarResult["action"]>["kind"]>([
   "start-character-chat",
   "create-named",
   "personal-extension",
+  "close-split",
 ]);
 
 /** Whether a typed pick did something (a command) rather than found something (a search). */

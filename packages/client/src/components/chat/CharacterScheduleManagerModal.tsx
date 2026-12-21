@@ -11,29 +11,45 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   getAdjacentScheduleBlocks,
   toConversationScheduleWallClockDate,
   normalizeAvatarCrop,
+  normalizeScheduleLinks,
   PROFESSOR_MARI_ID,
+  type ConversationScheduleLink,
   type AvatarCrop,
   type ConversationPresenceStatus,
   type WeekSchedule,
 } from "@marinara-engine/shared";
-import { useCharacters, useUpdateCharacter } from "../../hooks/use-characters";
+import { useCharacters, usePersonaCardRows, useUpdateCharacter } from "../../hooks/use-characters";
 import { useCharacterGroups } from "../../hooks/use-characters";
 import { useChatStore } from "../../stores/chat.store";
-import { useChats } from "../../hooks/use-chats";
+import { useChat } from "../../hooks/use-chats";
 import { useUIStore } from "../../stores/ui.store";
 import { useOverhaulMobile, useOverhaulStore } from "../../stores/overhaul.store";
-import { api } from "../../lib/api-client";
+import { useScheduleModelDefault, useScheduleRun, type ScheduleRunState } from "../../hooks/use-schedule-run";
+import {
+  getLinkedCharacterNames,
+  getOutOfDateLinkPartners,
+  readScheduleLinkRoster,
+  type ScheduleLinkRosterEntry,
+} from "../../lib/character-schedule-links";
 import { showConfirmDialog } from "../../lib/app-dialogs";
+import { folderTree } from "../../lib/folder-tree";
+import { statusDotClass } from "../../lib/conversation-presence-status";
 import { Modal } from "../ui/Modal";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { toastError } from "../../lib/error-text";
 import { CharacterScheduleEditorModal } from "./CharacterScheduleEditorModal";
 import { cn, getAvatarCropStyle } from "../../lib/utils";
+import { Spinner } from "../ui/Spinner";
+import { ScheduleRunStatus } from "./ScheduleRunStatus";
+import { Checkbox } from "../ui/Checkbox";
+import { ConnectionSelect } from "../connections/ConnectionSelect";
+import { getChatCharacterIds } from "../../lib/chat-macros";
 
 type ManagerCharacter = {
   id: string;
@@ -41,11 +57,10 @@ type ManagerCharacter = {
   avatarPath: string | null;
   avatarCrop: AvatarCrop | null;
   schedule?: WeekSchedule;
+  links: ConversationScheduleLink[];
   conversationStatus: ConversationPresenceStatus;
   autoRenew: boolean;
 };
-
-type GenerationState = "queued" | "generating" | "generated" | "failed" | "skipped";
 
 function readCard(row: Record<string, unknown>): ManagerCharacter | null {
   const id = typeof row.id === "string" ? row.id : "";
@@ -65,6 +80,7 @@ function readCard(row: Record<string, unknown>): ManagerCharacter | null {
   const schedule = extensions.conversationSchedule as WeekSchedule | undefined;
   return {
     id,
+    links: normalizeScheduleLinks(extensions.conversationScheduleLinks, id),
     name: typeof data.name === "string" ? data.name : id,
     avatarPath: typeof row.avatarPath === "string" ? row.avatarPath : null,
     avatarCrop: normalizeAvatarCrop(extensions.avatarCrop),
@@ -96,16 +112,6 @@ function scheduleState(schedule: WeekSchedule | undefined, timeZone?: string, no
   return /^\d{4}-\d{2}-\d{2}$/.test(scheduleMondayKey) && currentMondayKey > scheduleMondayKey ? "due" : "current";
 }
 
-function statusDotClass(status: ConversationPresenceStatus) {
-  return status === "offline"
-    ? "bg-gray-400"
-    : status === "dnd"
-      ? "bg-red-500"
-      : status === "idle"
-        ? "bg-yellow-500"
-        : "bg-green-500";
-}
-
 interface Props {
   open: boolean;
   onClose: () => void;
@@ -120,30 +126,19 @@ export function OverhaulSchedulesPage() {
 
 export function CharacterScheduleManagerModal({ open, onClose, page = false }: Props) {
   const { t: localizeUi } = useUiTranslation();
-  const { data: rows, isLoading, refetch: refetchCharacters } = useCharacters(open);
-  const { data: chats } = useChats();
+  const { data: rows, isLoading } = useCharacters(open);
+  // Link owners filed as personas still count for links and drafting order.
+  const { data: personaCardRows } = usePersonaCardRows(open);
   const { data: groups } = useCharacterGroups();
   const updateCharacter = useUpdateCharacter();
   const activeChatId = useChatStore((state) => state.activeChatId);
+  const { data: activeChat } = useChat(activeChatId);
   const conversationTimeZone = useUIStore((state) => state.conversationTimeZone);
   const [query, setQuery] = useState("");
-  const generationAbortRef = useRef<AbortController | null>(null);
-  useEffect(() => () => generationAbortRef.current?.abort(), [open]);
-  const handleClose = () => {
-    generationAbortRef.current?.abort();
-    onClose();
-  };
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [working, setWorking] = useState<"generate" | "remove" | null>(null);
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set());
   const [editingCharacterId, setEditingCharacterId] = useState<string | null>(null);
-  const [generationStates, setGenerationStates] = useState<Record<string, GenerationState>>({});
-
-  useEffect(() => {
-    if (!open) return;
-    setSelected(new Set());
-    setGenerationStates({});
-  }, [open]);
 
   const characters = useMemo(
     () =>
@@ -152,17 +147,58 @@ export function CharacterScheduleManagerModal({ open, onClose, page = false }: P
         .filter((row): row is ManagerCharacter => !!row),
     [rows],
   );
+  const linkRoster = useMemo(() => {
+    const roster = readScheduleLinkRoster(rows);
+    for (const [id, entry] of readScheduleLinkRoster(personaCardRows)) if (!roster.has(id)) roster.set(id, entry);
+    return roster;
+  }, [rows, personaCardRows]);
+  const outOfDateIds = useMemo(
+    () =>
+      new Set(
+        characters
+          .filter((character) => getOutOfDateLinkPartners(linkRoster, character.id).length > 0)
+          .map((character) => character.id),
+      ),
+    [characters, linkRoster],
+  );
+  const activeConversationChat = activeChat?.mode === "conversation" ? activeChat : undefined;
+  const activeChatCharacterIdsRaw = activeConversationChat?.characterIds;
+  // The open conversation's characters come first when linking.
+  const activeChatCharacterIds = useMemo(
+    () => getChatCharacterIds({ characterIds: activeChatCharacterIdsRaw }),
+    [activeChatCharacterIdsRaw],
+  );
+  // A Model picked for the next run only: it is never saved, and empty it follows the Schedules job.
+  const [overrideConnectionId, setOverrideConnectionId] = useState<string | null>(null);
+  const scheduleDefault = useScheduleModelDefault(activeConversationChat?.connectionId);
+  const scheduleRun = useScheduleRun({
+    roster: linkRoster,
+    chatId: activeConversationChat?.id,
+    timeZone: conversationTimeZone,
+    connectionId: overrideConnectionId,
+  });
+  const { stop: stopRun, reset: resetRun, states: generationStates } = scheduleRun;
+  useEffect(() => stopRun, [open, stopRun]);
+  useEffect(() => {
+    if (!open) return;
+    setSelected(new Set());
+    setOverrideConnectionId(null);
+    resetRun();
+  }, [open, resetRun]);
+  const handleClose = () => {
+    stopRun();
+    onClose();
+  };
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     return characters.filter((character) => !normalized || character.name.toLowerCase().includes(normalized));
   }, [characters, query]);
   const scheduled = filtered.filter((character) => character.schedule);
   const unscheduled = filtered.filter((character) => !character.schedule);
-  const activeConversationChat = chats?.find((chat) => chat.id === activeChatId && chat.mode === "conversation");
   const parsedGroups = useMemo(
     () =>
       (groups ?? []).map((group) => {
-        const row = group as { id: string; name: string; characterIds?: string };
+        const row = group as { id: string; name: string; characterIds?: string; parentId?: string | null };
         let memberIds: string[] = [];
         try {
           const parsed = JSON.parse(row.characterIds ?? "[]");
@@ -172,10 +208,21 @@ export function CharacterScheduleManagerModal({ open, onClose, page = false }: P
         } catch {
           /* Ignore malformed legacy groups. */
         }
-        return { id: row.id, name: row.name, memberIds };
+        return { id: row.id, name: row.name, parentId: row.parentId ?? null, memberIds };
       }),
     [groups],
   );
+  // Folders nest (#10402): each folder lists its subfolders above its own characters, and counts theirs too.
+  const groupTree = useMemo(() => folderTree(parsedGroups), [parsedGroups]);
+  const subtreeMemberIds = useMemo(() => {
+    const byId = new Map(parsedGroups.map((folder) => [folder.id, folder]));
+    return new Map(
+      parsedGroups.map((folder) => [
+        folder.id,
+        new Set([...groupTree.subtreeOf(folder.id)].flatMap((id) => byId.get(id)?.memberIds ?? [])),
+      ]),
+    );
+  }, [parsedGroups, groupTree]);
   const editingCharacter = characters.find((character) => character.id === editingCharacterId);
   const overhaulMobile = useOverhaulMobile();
   // Opened for one character (its "Edit schedule" button): show that one.
@@ -187,10 +234,13 @@ export function CharacterScheduleManagerModal({ open, onClose, page = false }: P
   }, [page, requestedCharacterId]);
   // The desktop page always shows someone: the first character with a schedule, else the first one.
   // Phones show the list first and one character's editor after a tap, with a way back.
+  // Never over a requested character: both effects run in the same commit, and this one used to replace the
+  // character you came from with the first scheduled one (QC panel 2, D12).
   useEffect(() => {
-    if (!page || overhaulMobile || editingCharacterId || !characters.length) return;
-    setEditingCharacterId((characters.find((character) => character.schedule) ?? characters[0])!.id);
-  }, [characters, editingCharacterId, overhaulMobile, page]);
+    if (!page || overhaulMobile || editingCharacterId || requestedCharacterId || !characters.length) return;
+    const fallbackId = (characters.find((character) => character.schedule) ?? characters[0])!.id;
+    setEditingCharacterId((current) => current ?? fallbackId);
+  }, [characters, editingCharacterId, overhaulMobile, page, requestedCharacterId]);
 
   const toggle = (id: string) => {
     setSelected((current) => {
@@ -202,58 +252,13 @@ export function CharacterScheduleManagerModal({ open, onClose, page = false }: P
   };
 
   const generate = async () => {
+    // One request per character, so leaders go first and their followers plan around the new schedule.
     const ids = Array.from(selected);
-    if (!ids.length || generationAbortRef.current) return;
-    const controller = new AbortController();
-    generationAbortRef.current = controller;
+    if (!ids.length || scheduleRun.running) return;
     setWorking("generate");
-    setGenerationStates(Object.fromEntries(ids.map((id) => [id, "queued" as const])));
-    let generatedCount = 0;
-    let failedCount = 0;
     try {
-      for (const id of ids) {
-        if (controller.signal.aborted) return;
-        setGenerationStates((current) => ({ ...current, [id]: "generating" }));
-        try {
-          const response = await api.post<{ results?: Record<string, { status?: string }> }>(
-            "/conversation/schedule/generate",
-            {
-              ...(activeConversationChat ? { chatId: activeConversationChat.id } : {}),
-              characterIds: [id],
-              forceRefresh: !!characters.find((character) => character.id === id)?.schedule,
-              timeZone: conversationTimeZone,
-            },
-            { signal: controller.signal },
-          );
-          if (controller.signal.aborted) return;
-          const resultStatus = response.results?.[id]?.status ?? "error: missing result";
-          if (resultStatus === "generated" || resultStatus === "fresh" || resultStatus === "shared") {
-            setGenerationStates((current) => ({ ...current, [id]: "generated" }));
-            generatedCount += 1;
-          } else if (resultStatus === "renewal_disabled") {
-            setGenerationStates((current) => ({ ...current, [id]: "skipped" }));
-          } else {
-            setGenerationStates((current) => ({ ...current, [id]: "failed" }));
-            failedCount += 1;
-          }
-        } catch {
-          if (controller.signal.aborted) return;
-          setGenerationStates((current) => ({ ...current, [id]: "failed" }));
-          failedCount += 1;
-        }
-      }
-      toast[failedCount > 0 ? "error" : "success"](
-        failedCount > 0
-          ? localizeUi("ui.characters.schedulemanager.generationSummary", {
-              generated: generatedCount,
-              failed: failedCount,
-            })
-          : localizeUi("ui.characters.schedulemanager.schedulesGenerated"),
-      );
+      await scheduleRun.run(ids);
     } finally {
-      if (generatedCount > 0) await refetchCharacters();
-      if (controller.signal.aborted) setGenerationStates({});
-      generationAbortRef.current = null;
       setWorking(null);
     }
   };
@@ -282,7 +287,7 @@ export function CharacterScheduleManagerModal({ open, onClose, page = false }: P
       setSelected(new Set());
       toast.success(localizeUi("ui.characters.schedulemanager.schedulesRemoved"));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : localizeUi("ui.characters.schedulemanager.removalFailed"));
+      toastError(error, localizeUi("ui.characters.schedulemanager.removalFailed"));
     } finally {
       setWorking(null);
     }
@@ -312,10 +317,9 @@ export function CharacterScheduleManagerModal({ open, onClose, page = false }: P
       selected={selected}
       onToggle={toggle}
       onAutoRenew={setAutoRenew}
-      onEditSchedule={(id) => {
-        generationAbortRef.current?.abort();
-        setEditingCharacterId(id);
-      }}
+      onEditSchedule={setEditingCharacterId}
+      locked={working !== null}
+      roster={linkRoster}
       localizeUi={localizeUi}
       generationStates={generationStates}
       conversationTimeZone={conversationTimeZone}
@@ -323,10 +327,41 @@ export function CharacterScheduleManagerModal({ open, onClose, page = false }: P
     />
   );
 
-  const saveSchedule = (characterId: string, schedule: WeekSchedule) =>
-    updateCharacter.mutate({
+  // A folder shows while it or a subfolder holds an unscheduled character; closed, it hides its subfolders too.
+  const renderFolder = (folder: (typeof parsedGroups)[number]): ReactNode => {
+    const inSubtree = subtreeMemberIds.get(folder.id);
+    const subtreeCount = unscheduled.filter((character) => inSubtree?.has(character.id)).length;
+    if (!subtreeCount) return null;
+    const unscheduledMembers = unscheduled.filter((character) => folder.memberIds.includes(character.id));
+    const isExpanded = expandedFolders.has(folder.id);
+    return (
+      <section key={folder.id} className="space-y-2">
+        <button
+          type="button"
+          onClick={() => toggleFolder(folder.id)}
+          className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)] max-sm:min-h-11 max-sm:text-[13px]"
+        >
+          {isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+          {isExpanded ? <FolderOpen className="h-3.5 w-3.5" /> : <Folder className="h-3.5 w-3.5" />}
+          {folder.name} <span className="font-normal">({subtreeCount})</span>
+        </button>
+        {isExpanded && (
+          <div className="space-y-4 pl-2">
+            {groupTree.childrenOf(folder.id).map(renderFolder)}
+            {unscheduledMembers.length > 0 &&
+              renderGroup(localizeUi("ui.characters.schedulemanager.unscheduled"), unscheduledMembers)}
+          </div>
+        )}
+      </section>
+    );
+  };
+
+  const saveSchedule = (characterId: string, schedule: WeekSchedule, links?: ConversationScheduleLink[]) =>
+    updateCharacter.mutateAsync({
       id: characterId,
-      data: { extensions: { conversationSchedule: schedule } },
+      data: {
+        extensions: { conversationSchedule: schedule, ...(links ? { conversationScheduleLinks: links } : {}) },
+      },
       skipVersionSnapshot: true,
     });
 
@@ -346,6 +381,7 @@ export function CharacterScheduleManagerModal({ open, onClose, page = false }: P
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={localizeUi("ui.characters.schedulemanager.search")}
+                aria-label={localizeUi("ui.characters.schedulemanager.search")}
               />
               {query && (
                 <button
@@ -368,7 +404,7 @@ export function CharacterScheduleManagerModal({ open, onClose, page = false }: P
                   {localizeUi("ui.characters.schedulemanager.generate")}
                 </button>
                 {working === "generate" && (
-                  <button type="button" onClick={() => generationAbortRef.current?.abort()}>
+                  <button type="button" onClick={stopRun}>
                     {localizeUi("ui.chat.summarypopover.stop")}
                   </button>
                 )}
@@ -417,6 +453,12 @@ export function CharacterScheduleManagerModal({ open, onClose, page = false }: P
               {localizeUi("ui.chat.characterschedulemanagermodal.characterSchedules")}
             </button>
           ) : null}
+          {/* Whose schedule this is, before the calendar (phone panel p8-08). */}
+          {overhaulMobile && editingCharacter ? (
+            <h2 className="ov-sched__who" title={editingCharacter.name}>
+              {editingCharacter.name}
+            </h2>
+          ) : null}
           {editingCharacter ? (
             <CharacterScheduleEditorModal
               key={editingCharacter.id}
@@ -446,17 +488,19 @@ export function CharacterScheduleManagerModal({ open, onClose, page = false }: P
         title={localizeUi("ui.characters.schedulemanager.title")}
         width="max-w-2xl"
         mobileFullscreen
+        closeDisabled={working !== null}
       >
         <div className="flex min-h-0 flex-col gap-3">
-          <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
+          <p className="text-xs leading-relaxed text-[var(--muted-foreground)] max-sm:text-sm">
             {localizeUi("ui.characters.schedulemanager.description")}
           </p>
-          <div className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2">
+          <div className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 focus-within:border-[var(--primary)]/40 focus-within:ring-1 focus-within:ring-[var(--primary)]/20">
             <Search className="h-4 w-4 text-[var(--muted-foreground)]" />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={localizeUi("ui.characters.schedulemanager.search")}
+              aria-label={localizeUi("ui.characters.schedulemanager.search")}
               className="min-w-0 flex-1 bg-transparent text-sm outline-none"
             />
             {query && (
@@ -472,26 +516,40 @@ export function CharacterScheduleManagerModal({ open, onClose, page = false }: P
           <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] pb-3">
             <button
               type="button"
+              disabled={working !== null}
               onClick={() => setSelected(new Set(filtered.map((character) => character.id)))}
-              className="text-xs font-medium text-[var(--primary)]"
+              className="text-xs font-medium text-[var(--primary)] max-sm:min-h-11 max-sm:text-sm disabled:opacity-50"
             >
               {localizeUi("ui.characters.schedulemanager.selectVisible")}
             </button>
+            {outOfDateIds.size > 0 && (
+              <button
+                type="button"
+                disabled={working !== null}
+                onClick={() =>
+                  setSelected(new Set(filtered.filter((c) => outOfDateIds.has(c.id)).map((character) => character.id)))
+                }
+                className="text-xs font-medium text-[var(--primary)] max-sm:min-h-11 max-sm:text-sm disabled:opacity-50"
+              >
+                {localizeUi("ui.characters.schedulemanager.selectOutOfDate")}
+              </button>
+            )}
             <button
               type="button"
+              disabled={working !== null}
               onClick={() => setSelected(new Set())}
-              className="text-xs text-[var(--muted-foreground)]"
+              className="text-xs text-[var(--muted-foreground)] max-sm:min-h-11 max-sm:text-sm disabled:opacity-50"
             >
               {localizeUi("ui.characters.schedulemanager.clearSelection")}
             </button>
-            <span className="ml-auto text-xs text-[var(--muted-foreground)]">
+            <span className="ml-auto text-xs text-[var(--muted-foreground)] max-sm:text-sm">
               {localizeUi("ui.characters.schedulemanager.selected", { count: selected.size })}
             </span>
             <button
               type="button"
               disabled={!selected.size || working !== null}
               onClick={() => void generate()}
-              className="inline-flex items-center gap-1 rounded-md bg-[var(--primary)] px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-md bg-[var(--primary)] px-2.5 py-1.5 text-xs font-semibold text-white max-sm:min-h-11 max-sm:text-sm disabled:opacity-50"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               {localizeUi("ui.characters.schedulemanager.generate")}
@@ -499,8 +557,8 @@ export function CharacterScheduleManagerModal({ open, onClose, page = false }: P
             {working === "generate" && (
               <button
                 type="button"
-                onClick={() => generationAbortRef.current?.abort()}
-                className="mari-chrome-control px-2.5 py-1.5 text-xs"
+                onClick={stopRun}
+                className="mari-chrome-control px-2.5 py-1.5 text-xs max-sm:!min-h-11 max-sm:text-sm"
               >
                 {localizeUi("ui.chat.summarypopover.stop")}
               </button>
@@ -509,42 +567,39 @@ export function CharacterScheduleManagerModal({ open, onClose, page = false }: P
               type="button"
               disabled={!selected.size || working !== null}
               onClick={() => void remove()}
-              className="inline-flex items-center gap-1 rounded-md border border-[var(--destructive)]/40 px-2.5 py-1.5 text-xs font-semibold text-[var(--destructive)] disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-md border border-[var(--destructive)]/40 px-2.5 py-1.5 text-xs font-semibold text-[var(--destructive)] max-sm:min-h-11 max-sm:text-sm disabled:opacity-50"
             >
               <Trash2 className="h-3.5 w-3.5" />
               {localizeUi("ui.characters.schedulemanager.remove")}
             </button>
           </div>
+          <label className="block text-xs max-sm:text-[13px]">
+            <span className="mb-1.5 block font-medium">
+              {localizeUi("ui.chat.characterscheduleeditormodal.generationConnection")}
+            </span>
+            <ConnectionSelect
+              job={localizeUi("connections.picker.job.schedule")}
+              disabled={working !== null || scheduleRun.running}
+              value={overrideConnectionId}
+              onChange={setOverrideConnectionId}
+              defaultLabel={scheduleDefault.label}
+              defaultRowId={scheduleDefault.id || undefined}
+              extraOptions={
+                scheduleDefault.hasRandomPool
+                  ? [{ value: "random", label: localizeUi("ui.chat.characterscheduleeditormodal.randomConnection") }]
+                  : []
+              }
+              rowFilter={(row) => scheduleDefault.availableConnections.some((connection) => connection.id === row.id)}
+            />
+          </label>
           {isLoading ? (
-            <Loader2 className="mx-auto my-8 h-5 w-5 animate-spin" />
+            <div className="flex justify-center">
+              <Spinner size="lg" className="my-8" />
+            </div>
           ) : (
             <div className="max-h-[min(60vh,36rem)] space-y-4 overflow-y-auto pr-1">
               {renderGroup(localizeUi("ui.characters.schedulemanager.scheduled"), scheduled)}
-              {parsedGroups.map((folder) => {
-                const members = filtered.filter((character) => folder.memberIds.includes(character.id));
-                const unscheduledMembers = members.filter((character) => !character.schedule);
-                if (!unscheduledMembers.length) return null;
-                const isExpanded = expandedFolders.has(folder.id);
-                return (
-                  <section key={folder.id} className="space-y-2">
-                    <button
-                      type="button"
-                      onClick={() => toggleFolder(folder.id)}
-                      className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]"
-                    >
-                      {isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-                      {isExpanded ? <FolderOpen className="h-3.5 w-3.5" /> : <Folder className="h-3.5 w-3.5" />}
-                      {folder.name} <span className="font-normal">({unscheduledMembers.length})</span>
-                    </button>
-                    {isExpanded && (
-                      <div className="space-y-4 pl-2">
-                        {unscheduledMembers.length > 0 &&
-                          renderGroup(localizeUi("ui.characters.schedulemanager.unscheduled"), unscheduledMembers)}
-                      </div>
-                    )}
-                  </section>
-                );
-              })}
+              {groupTree.roots.map(renderFolder)}
               {renderGroup(
                 localizeUi("ui.characters.schedulemanager.unscheduled"),
                 unscheduled.filter(
@@ -569,6 +624,9 @@ export function CharacterScheduleManagerModal({ open, onClose, page = false }: P
           characterAvatarCrop={editingCharacter.avatarCrop}
           schedule={editingCharacter.schedule}
           onClose={() => setEditingCharacterId(null)}
+          onOpenCharacter={setEditingCharacterId}
+          canOpenCharacter={(id) => characters.some((character) => character.id === id)}
+          linkChatCharacterIds={activeChatCharacterIds}
           onSave={saveSchedule}
         />
       )}
@@ -583,6 +641,8 @@ function CharacterScheduleGroup({
   onToggle,
   onAutoRenew,
   onEditSchedule,
+  locked,
+  roster,
   localizeUi,
   generationStates,
   conversationTimeZone,
@@ -594,8 +654,11 @@ function CharacterScheduleGroup({
   onToggle: (id: string) => void;
   onAutoRenew: (character: ManagerCharacter, value: boolean) => void;
   onEditSchedule: (id: string) => void;
+  /** A run is in progress: selecting and editing wait for it. */
+  locked: boolean;
+  roster: ReadonlyMap<string, ScheduleLinkRosterEntry>;
   localizeUi: (key: string, options?: Record<string, unknown>) => string;
-  generationStates: Record<string, GenerationState>;
+  generationStates: Record<string, ScheduleRunState>;
   conversationTimeZone?: string;
   /** The page: the character whose schedule is open. */
   activeId?: string | null;
@@ -603,7 +666,7 @@ function CharacterScheduleGroup({
   if (!characters.length) return null;
   return (
     <section className="space-y-2">
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
+      <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)] max-sm:text-[13px]">
         {title} <span className="font-normal">({characters.length})</span>
       </h2>
       {characters.map((character) => {
@@ -616,6 +679,8 @@ function CharacterScheduleGroup({
           : null;
         const currentStatus = currentBlock?.status ?? character.conversationStatus;
         const generationState = generationStates[character.id];
+        const linkedNames = getLinkedCharacterNames(roster, character.id);
+        const outOfDateNames = getOutOfDateLinkPartners(roster, character.id).map((partner) => partner.name);
         return (
           <div
             key={character.id}
@@ -627,9 +692,10 @@ function CharacterScheduleGroup({
           >
             <button
               type="button"
+              disabled={locked}
               onClick={() => onToggle(character.id)}
               aria-label={localizeUi("ui.characters.schedulemanager.selectCharacter", { name: character.name })}
-              className="shrink-0"
+              className="shrink-0 max-sm:flex max-sm:min-h-11 max-sm:min-w-11 max-sm:items-center max-sm:justify-center"
             >
               {selected.has(character.id) ? (
                 <Check className="h-4 w-4 text-[var(--primary)]" />
@@ -653,27 +719,33 @@ function CharacterScheduleGroup({
             )}
             <button
               type="button"
+              disabled={locked}
               onClick={() => onEditSchedule(character.id)}
               className="min-w-0 flex-1 text-left"
               aria-label={localizeUi("ui.characters.schedulemanager.editCharacter", { name: character.name })}
             >
-              <p className="truncate text-sm font-medium">{character.name}</p>
-              <p className="truncate text-xs text-[var(--muted-foreground)]">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className={`h-2 w-2 rounded-full ${statusDotClass(currentStatus)}`} />
-                  {generationState === "generating" ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Loader2 className="h-3 w-3 animate-spin" />
-                      {localizeUi("ui.characters.schedulemanager.generating")}
-                    </span>
-                  ) : generationState === "queued" ? (
-                    localizeUi("ui.characters.schedulemanager.queued")
-                  ) : generationState === "failed" ? (
-                    <span className="text-[var(--destructive)]">
-                      {localizeUi("ui.characters.schedulemanager.failed")}
-                    </span>
-                  ) : generationState === "skipped" ? (
-                    localizeUi("ui.characters.schedulemanager.skipped")
+              <p className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
+                <span className="truncate">{character.name}</span>
+                {outOfDateNames.length > 0 && (
+                  <span
+                    title={localizeUi("schedule.links.outOfDateTitle", { names: outOfDateNames.join(", ") })}
+                    className="shrink-0 rounded-full bg-[var(--background)] px-2 py-0.5 text-[0.625rem] font-normal text-[var(--muted-foreground)] ring-1 ring-[var(--border)] max-sm:text-[13px]"
+                  >
+                    {localizeUi("schedule.links.outOfDate")}
+                  </span>
+                )}
+              </p>
+              {linkedNames.length > 0 && (
+                <p className="truncate text-xs text-[var(--muted-foreground)] max-sm:text-[13px]">
+                  {localizeUi("schedule.links.cardSummary", { names: linkedNames.join(", ") })}
+                </p>
+              )}
+              {/* The dot stays put and the words end in an ellipsis before Renew weekly (desktop panel p8-13). */}
+              <p className="flex min-w-0 items-center gap-1.5 text-xs text-[var(--muted-foreground)] max-sm:text-[13px]">
+                <span className={`h-2 w-2 shrink-0 rounded-full ${statusDotClass(currentStatus)}`} />
+                <span className="min-w-0 truncate">
+                  {generationState && generationState !== "generated" ? (
+                    <ScheduleRunStatus state={generationState} />
                   ) : character.schedule ? (
                     currentBlock?.activity ||
                     (state === "due"
@@ -686,9 +758,8 @@ function CharacterScheduleGroup({
               </p>
             </button>
             {character.schedule && (
-              <label className="flex shrink-0 items-center gap-1 text-[0.65rem] text-[var(--muted-foreground)]">
-                <input
-                  type="checkbox"
+              <label className="flex shrink-0 items-center gap-1 text-[0.65rem] max-sm:text-[13px] max-sm:min-h-11 max-sm:text-[13px] text-[var(--muted-foreground)]">
+                <Checkbox
                   checked={character.autoRenew}
                   onChange={(event) => onAutoRenew(character, event.target.checked)}
                 />
@@ -698,8 +769,9 @@ function CharacterScheduleGroup({
             {onEditSchedule && (
               <button
                 type="button"
+                disabled={locked}
                 onClick={() => onEditSchedule(character.id)}
-                className="text-xs font-medium text-[var(--primary)]"
+                className="text-xs font-medium text-[var(--primary)] max-sm:min-h-11 max-sm:text-sm disabled:opacity-50"
               >
                 {localizeUi("ui.characters.schedulemanager.edit")}
               </button>

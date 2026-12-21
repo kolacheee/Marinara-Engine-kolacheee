@@ -1,8 +1,14 @@
 import {
+  TrackerHeadTools,
+  TrackerLockInWindowHeader,
+  useInTrackerDrawer,
+  useReportTrackerEditing,
+} from "./tracker-drawer-tools";
+import {
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -16,16 +22,14 @@ import {
   CheckCircle2,
   Circle,
   Clock,
-  CloudSun,
-  ImagePlus,
   Lock,
   MapPin,
   Pencil,
   Plus,
   Scroll,
+  Shirt,
   Sparkles,
   SlidersHorizontal,
-  Swords,
   Target,
   Thermometer,
   Trash2,
@@ -35,14 +39,13 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { cn } from "../../lib/utils";
-import { api } from "../../lib/api-client";
-import { useAgentConfigs, useUpdateAgent, type AgentConfigRow } from "../../hooks/use-agents";
 import { NEUTRAL_PANEL_HEADER, NEUTRAL_PANEL_TITLE } from "../ui/neutral-surface-styles";
 import { coerceStatNumber, getStatPercent } from "../../features/tracker-panel/lib/tracker-stat-layout";
 import type {
   CharacterStat,
   CustomTrackerField,
   InventoryTrackerRow,
+  PlayerStats,
   PresentCharacter,
   QuestProgress,
   WorldCustomField,
@@ -58,6 +61,10 @@ import {
   isTrackerFieldLocked,
   personaStatTrackerLockPrefix,
   personaStatTrackerLockKey,
+  personaPoolTrackerLockKey,
+  personaPoolTrackerLockPrefix,
+  personaOutfitTrackerLockKey,
+  personaCustomFieldTrackerLockKey,
   personaStatusTrackerLockKey,
   questObjectiveTrackerLockKey,
   questObjectiveTrackerLockPrefix,
@@ -69,12 +76,25 @@ import {
   worldCustomFieldTrackerLockKey,
   worldTrackerLockKey,
 } from "@marinara-engine/shared";
-import { useTrackerLockContext } from "../../features/tracker-panel/components/TrackerLockContext";
+import {
+  useCharacterTrackerFieldOn,
+  useTrackerLockContext,
+} from "../../features/tracker-panel/components/TrackerLockContext";
 import { WorldCustomFieldIcon } from "../../features/tracker-panel/lib/world-custom-field-icons";
 import { trackerEditableText } from "../../features/tracker-panel/lib/tracker-display";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { InventoryTrackerPanel as InventoryTrackerGridPanel } from "../../features/tracker-panel/components/sections/InventoryTrackerPanel";
 import { CapabilityElement } from "../capabilities/CapabilityElement";
+import { usePersonaStatsFieldSettings } from "../../features/tracker-panel/hooks/use-persona-stats-field-settings";
+
+interface PersonaOptionalFieldsProps {
+  personaPools: CharacterStat[];
+  onUpdatePersonaPools: (pools: CharacterStat[]) => void;
+  personaOutfit: string;
+  onUpdatePersonaOutfit: (outfit: string) => void;
+  personaCustomFields: NonNullable<PlayerStats["personaCustomFields"]>;
+  onUpdatePersonaCustomFields: (fields: NonNullable<PlayerStats["personaCustomFields"]>) => void;
+}
 
 export function RoleplayInventoryTrackerPanel({
   currencies,
@@ -96,6 +116,12 @@ export function RoleplayInventoryTrackerPanel({
   isTrackerRetryBusy?: boolean;
 }) {
   const { t: localizeUi } = useUiTranslation();
+  const inTrackerDrawer = useInTrackerDrawer();
+  // Items read as compact chips; Edit shows every item's description and location fields, the add buttons and the
+  // remove buttons (always on, they filled the window with empty "Description: Description" rows).
+  const [editing, setEditing] = useState(false);
+  useReportTrackerEditing(editing);
+  const editLabel = localizeUi(editing ? "ui.trackerPanel.header.done" : "ui.trackerPanel.header.edit");
   const action = (
     <span className="flex items-center gap-0.5">
       <TrackerSectionRefresh
@@ -105,6 +131,21 @@ export function RoleplayInventoryTrackerPanel({
         title={localizeUi("ui.chat.inventoryTracker.reRun")}
       />
       <HudLockModeToggle />
+      <button
+        type="button"
+        onClick={() => setEditing((value) => !value)}
+        title={editLabel}
+        aria-label={editLabel}
+        aria-pressed={editing}
+        className={cn(
+          "mari-hit-24 flex h-5 w-5 shrink-0 items-center justify-center rounded p-0.5 transition-all active:scale-90",
+          editing
+            ? "bg-[var(--foreground)]/12 text-[var(--foreground)] ring-1 ring-[var(--foreground)]/24"
+            : "text-[var(--muted-foreground)] ring-1 ring-transparent hover:bg-[var(--accent)] hover:text-[var(--foreground)] hover:ring-[var(--border)]",
+        )}
+      >
+        <Pencil size="0.625rem" />
+      </button>
     </span>
   );
   return (
@@ -116,24 +157,28 @@ export function RoleplayInventoryTrackerPanel({
         onUpdateCurrencies={onUpdateCurrencies}
         onUpdateEquipped={onUpdateEquipped}
         onUpdateInventory={onUpdateInventory}
-        deleteMode
-        addMode
+        deleteMode={editing}
+        addMode={editing}
         plain
         header={
-          <div className="flex items-center justify-between px-1 pb-1">
-            <span className={TRACKER_SECTION_TITLE}>
-              <Backpack size="0.5625rem" className="text-[var(--marinara-chat-chrome-accent)]" />
-              {localizeUi("ui.chat.inventoryTracker.title")}
-            </span>
-            {action}
-          </div>
+          inTrackerDrawer ? (
+            <TrackerHeadTools>{action}</TrackerHeadTools>
+          ) : (
+            <div className="flex items-center justify-between px-1 pb-1">
+              <span className={TRACKER_SECTION_TITLE}>
+                <Backpack size="0.5625rem" className="text-[var(--marinara-chat-chrome-accent)]" />
+                {localizeUi("ui.chat.inventoryTracker.title")}
+              </span>
+              {action}
+            </div>
+          )
         }
       />
     </div>
   );
 }
 
-interface CombinedPlayerPanelProps {
+interface CombinedPlayerPanelProps extends PersonaOptionalFieldsProps {
   showPersona: boolean;
   showCharacters: boolean;
   showQuests: boolean;
@@ -157,7 +202,6 @@ interface CombinedPlayerPanelProps {
   onUpdateInventory: (rows: InventoryTrackerRow[]) => void;
   customTrackerFields: CustomTrackerField[];
   onUpdateCustomTracker: (fields: CustomTrackerField[]) => void;
-  onClose: () => void;
   onRerunSingleTracker?: (agentType: string) => void;
   isTrackerRetryBusy?: boolean;
 }
@@ -184,7 +228,8 @@ function TrackerSectionRefresh({
       }}
       disabled={busy}
       title={title ?? `Re-run ${agentType} only`}
-      className="rounded p-0.5 text-[var(--muted-foreground)]/50 transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:opacity-40"
+      aria-label={title ?? `Re-run ${agentType} only`}
+      className="mari-hit-24 rounded p-0.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:opacity-40"
     >
       <RefreshCw size="0.625rem" className={busy ? "animate-spin" : ""} />
     </button>
@@ -249,7 +294,9 @@ function HudFieldLockButton({
 function HudLockModeToggle() {
   const { t: localizeUi } = useUiTranslation();
   const { lockMode, onSetLockMode } = useTrackerLockContext();
-  if (!onSetLockMode) return null;
+  // A phone tracker sheet has it once, in its title bar.
+  const inWindowHeader = useContext(TrackerLockInWindowHeader);
+  if (!onSetLockMode || inWindowHeader) return null;
 
   return (
     <button
@@ -267,10 +314,10 @@ function HudLockModeToggle() {
       }
       aria-pressed={!!lockMode}
       className={cn(
-        "flex h-5 w-5 shrink-0 items-center justify-center rounded p-0.5 transition-all active:scale-90",
+        "mari-hit-24 flex h-5 w-5 shrink-0 items-center justify-center rounded p-0.5 transition-all active:scale-90",
         lockMode
           ? "bg-[var(--foreground)]/12 text-[var(--foreground)] ring-1 ring-[var(--foreground)]/24"
-          : "text-[var(--muted-foreground)]/50 ring-1 ring-transparent hover:bg-[var(--accent)] hover:text-[var(--foreground)] hover:ring-[var(--border)]",
+          : "text-[var(--muted-foreground)] ring-1 ring-transparent hover:bg-[var(--accent)] hover:text-[var(--foreground)] hover:ring-[var(--border)]",
       )}
     >
       {lockMode ? <Lock size="0.625rem" /> : <Unlock size="0.625rem" />}
@@ -306,6 +353,12 @@ export function CombinedPlayerPanel({
   onUpdatePersonaStats,
   personaStatus = "",
   onUpdatePersonaStatus,
+  personaPools,
+  onUpdatePersonaPools,
+  personaOutfit,
+  onUpdatePersonaOutfit,
+  personaCustomFields,
+  onUpdatePersonaCustomFields,
   characters,
   onUpdateCharacters,
   quests,
@@ -318,7 +371,6 @@ export function CombinedPlayerPanel({
   onUpdateInventory,
   customTrackerFields,
   onUpdateCustomTracker,
-  onClose,
   onRerunSingleTracker,
   isTrackerRetryBusy,
 }: CombinedPlayerPanelProps) {
@@ -436,25 +488,14 @@ export function CombinedPlayerPanel({
   };
   const lockFor = useHudFieldLockResolver();
   const hiddenFor = useHudFieldHiddenResolver();
+  const fieldOn = useCharacterTrackerFieldOn();
   const personaStatusLock = lockFor(personaStatusTrackerLockKey());
+  const { fieldsOn } = usePersonaStatsFieldSettings();
 
   return (
     <>
-      <div className={cn(NEUTRAL_PANEL_HEADER, "flex items-center justify-between")}>
-        <span className={NEUTRAL_PANEL_TITLE}>
-          <Swords size="0.625rem" className="text-[var(--marinara-chat-chrome-accent)]" />{" "}
-          {localizeUi("ui.chat.combinedplayerpanel.trackers")}
-        </span>
-        <span className="flex items-center gap-1">
-          <HudLockModeToggle />
-          <button
-            onClick={onClose}
-            className="text-[var(--muted-foreground)]/50 transition-colors hover:text-[var(--foreground)]"
-          >
-            <X size="0.75rem" />
-          </button>
-        </span>
-      </div>
+      {/* Its sheet's title bar names it, closes it and holds the lock mode button, so it has no header row of its
+          own (a row with only a second lock button, Dec 12). */}
       <div className="overflow-y-auto max-h-[min(calc(75vh-2rem),30rem)] divide-y divide-[var(--border)]">
         {showPersona && (
           <div className="p-2">
@@ -470,37 +511,54 @@ export function CombinedPlayerPanel({
                 title={localizeUi("ui.chat.combinedplayerpanel.reRunPersonaTrackerStatsInventory")}
               />
             </div>
-            <PersonaStatusField
-              value={personaStatus}
-              onSave={onUpdatePersonaStatus}
-              locked={personaStatusLock.locked}
-              onToggleLock={personaStatusLock.onToggle}
+            {fieldsOn.includes("status") && (
+              <PersonaStatusField
+                value={personaStatus}
+                onSave={onUpdatePersonaStatus}
+                locked={personaStatusLock.locked}
+                onToggleLock={personaStatusLock.onToggle}
+              />
+            )}
+            <PersonaOptionalTextFields
+              personaOutfit={personaOutfit}
+              onUpdatePersonaOutfit={onUpdatePersonaOutfit}
+              personaCustomFields={personaCustomFields}
+              onUpdatePersonaCustomFields={onUpdatePersonaCustomFields}
             />
-            <div className="space-y-2">
-              {personaStats.length === 0 && (
-                <div className={EMPTY_STATE}>{localizeUi("ui.chat.combinedplayerpanel.noStatsTracked")}</div>
-              )}
-              {personaStats.map((bar, idx) => {
-                const nameLock = lockFor(personaStatTrackerLockKey(bar, "name", idx));
-                const valueLock = lockFor(personaStatTrackerLockKey(bar, "value", idx));
-                const maxLock = lockFor(personaStatTrackerLockKey(bar, "max", idx));
-                return (
-                  <StatBarEditable
-                    key={bar.name}
-                    stat={bar}
-                    onUpdateName={(name) => updateBar(idx, "name", name)}
-                    onUpdateValue={(value) => updateBar(idx, "value", value)}
-                    onUpdateMax={(value) => updateBar(idx, "max", value)}
-                    nameLocked={nameLock.locked}
-                    valueLocked={valueLock.locked}
-                    maxLocked={maxLock.locked}
-                    onToggleNameLock={nameLock.onToggle}
-                    onToggleValueLock={valueLock.onToggle}
-                    onToggleMaxLock={maxLock.onToggle}
-                  />
-                );
-              })}
-            </div>
+            {fieldsOn.includes("stats") && (
+              <div className="space-y-2">
+                {personaStats.length === 0 && (
+                  <div className={EMPTY_STATE}>{localizeUi("ui.chat.combinedplayerpanel.noStatsTracked")}</div>
+                )}
+                {personaStats.map((bar, idx) => {
+                  const nameLock = lockFor(personaStatTrackerLockKey(bar, "name", idx));
+                  const valueLock = lockFor(personaStatTrackerLockKey(bar, "value", idx));
+                  const maxLock = lockFor(personaStatTrackerLockKey(bar, "max", idx));
+                  return (
+                    <StatBarEditable
+                      key={bar.name}
+                      stat={bar}
+                      onUpdateName={(name) => updateBar(idx, "name", name)}
+                      onUpdateValue={(value) => updateBar(idx, "value", value)}
+                      onUpdateMax={(value) => updateBar(idx, "max", value)}
+                      nameLocked={nameLock.locked}
+                      valueLocked={valueLock.locked}
+                      maxLocked={maxLock.locked}
+                      onToggleNameLock={nameLock.onToggle}
+                      onToggleValueLock={valueLock.onToggle}
+                      onToggleMaxLock={maxLock.onToggle}
+                    />
+                  );
+                })}
+              </div>
+            )}
+            {fieldsOn.includes("pools") && personaPools.length > 0 && (
+              <div
+                className={fieldsOn.includes("stats") ? "space-y-1 pt-1 border-t border-[var(--border)]" : "space-y-2"}
+              >
+                <PersonaPoolRows pools={personaPools} onUpdate={onUpdatePersonaPools} />
+              </div>
+            )}
           </div>
         )}
 
@@ -511,7 +569,7 @@ export function CombinedPlayerPanel({
                 <Users size="0.5625rem" className="text-[var(--marinara-chat-chrome-accent)]" />
                 {localizeUi("navigation.topbar.characters")}
               </span>
-              <span className="flex items-center gap-1">
+              <span className="mari-hud-head-tools flex items-center gap-1">
                 <TrackerSectionRefresh
                   agentType="character-tracker"
                   onRerunSingleTracker={onRerunSingleTracker}
@@ -537,26 +595,31 @@ export function CombinedPlayerPanel({
                 const appearanceLock = lockFor(characterTrackerLockKey(char, idx, "appearance"));
                 const outfitLock = lockFor(characterTrackerLockKey(char, idx, "outfit"));
                 const thoughtsLock = lockFor(characterTrackerLockKey(char, idx, "thoughts"));
-                const showMood = !hiddenFor(characterTrackerLockKey(char, idx, "mood"));
-                const showAppearance = !hiddenFor(characterTrackerLockKey(char, idx, "appearance"));
-                const showOutfit = !hiddenFor(characterTrackerLockKey(char, idx, "outfit"));
-                const showThoughts = !hiddenFor(characterTrackerLockKey(char, idx, "thoughts"));
+                const showMood = fieldOn("mood") && !hiddenFor(characterTrackerLockKey(char, idx, "mood"));
+                const showAppearance =
+                  fieldOn("appearance") && !hiddenFor(characterTrackerLockKey(char, idx, "appearance"));
+                const showOutfit = fieldOn("outfit") && !hiddenFor(characterTrackerLockKey(char, idx, "outfit"));
+                const showThoughts = fieldOn("thoughts") && !hiddenFor(characterTrackerLockKey(char, idx, "thoughts"));
                 const hasVisibleDefaultFields = showMood || showAppearance || showOutfit || showThoughts;
                 return (
                   <div key={char.characterId ?? idx} className="rounded-lg bg-[var(--muted)]/20 p-2 space-y-1">
                     <div className="group/field flex items-center gap-1.5">
-                      <InlineEdit
-                        value={char.emoji || "👤"}
-                        onSave={(value) => updateCharacter(idx, { ...char, emoji: value })}
-                        className="w-8 text-center !text-sm"
-                        locked={emojiLock.locked}
-                      />
-                      <HudFieldLockButton
-                        {...emojiLock}
-                        label={localizeUi("ui.chat.combinedplayerpanel.value1Emoji", {
-                          value1: char.name || localizeUi("ui.noodle.noodlehome.character"),
-                        })}
-                      />
+                      {fieldOn("emoji") && (
+                        <>
+                          <InlineEdit
+                            value={char.emoji || "👤"}
+                            onSave={(value) => updateCharacter(idx, { ...char, emoji: value })}
+                            className="w-8 text-center !text-sm"
+                            locked={emojiLock.locked}
+                          />
+                          <HudFieldLockButton
+                            {...emojiLock}
+                            label={localizeUi("ui.chat.combinedplayerpanel.value1Emoji", {
+                              value1: char.name || localizeUi("ui.noodle.noodlehome.character"),
+                            })}
+                          />
+                        </>
+                      )}
                       <InlineEdit
                         value={char.name}
                         onSave={(value) => updateCharacter(idx, { ...char, name: value })}
@@ -636,7 +699,7 @@ export function CombinedPlayerPanel({
                         })}
                       </div>
                     )}
-                    {Array.isArray(char.stats) && char.stats.length > 0 && (
+                    {fieldOn("stats") && Array.isArray(char.stats) && char.stats.length > 0 && (
                       <div className="space-y-1 pt-1 border-t border-[var(--border)]">
                         {char.stats.map((stat, statIndex) => {
                           const valueLock = lockFor(characterStatTrackerLockKey(char, idx, stat, "value", statIndex));
@@ -678,7 +741,7 @@ export function CombinedPlayerPanel({
                 <Scroll size="0.5625rem" className="text-[var(--marinara-chat-chrome-accent)]" />{" "}
                 {localizeUi("ui.chat.questspanel.quests")}
               </span>
-              <span className="flex items-center gap-1">
+              <span className="mari-hud-head-tools flex items-center gap-1">
                 <TrackerSectionRefresh
                   agentType="quest"
                   onRerunSingleTracker={onRerunSingleTracker}
@@ -745,7 +808,7 @@ export function CombinedPlayerPanel({
                 <SlidersHorizontal size="0.5625rem" className="text-[var(--marinara-chat-chrome-accent)]" />{" "}
                 {localizeUi("ui.trackerPanel.customtrackerpanel.customStats")}
               </span>
-              <span className="flex items-center gap-1">
+              <span className="mari-hud-head-tools flex items-center gap-1">
                 <TrackerSectionRefresh
                   agentType="custom-tracker"
                   onRerunSingleTracker={onRerunSingleTracker}
@@ -820,7 +883,7 @@ export function CombinedPlayerPanel({
   );
 }
 
-interface PersonaStatsPanelProps {
+interface PersonaStatsPanelProps extends PersonaOptionalFieldsProps {
   bars: CharacterStat[];
   onUpdate: (bars: CharacterStat[]) => void;
   status?: string;
@@ -834,6 +897,12 @@ export function PersonaStatsPanel({
   onUpdate,
   status = "",
   onUpdateStatus,
+  personaPools,
+  onUpdatePersonaPools,
+  personaOutfit,
+  onUpdatePersonaOutfit,
+  personaCustomFields,
+  onUpdatePersonaCustomFields,
   onRerunSingleTracker,
   isTrackerRetryBusy,
 }: PersonaStatsPanelProps) {
@@ -860,15 +929,16 @@ export function PersonaStatsPanel({
   };
   const lockFor = useHudFieldLockResolver();
   const statusLock = lockFor(personaStatusTrackerLockKey());
+  const { fieldsOn } = usePersonaStatsFieldSettings();
 
   return (
     <>
-      <div className={cn(NEUTRAL_PANEL_HEADER, "flex items-center justify-between")}>
+      <div className={cn(NEUTRAL_PANEL_HEADER, "flex items-center justify-between gap-2")}>
         <span className={NEUTRAL_PANEL_TITLE}>
-          <BarChart3 size="0.625rem" className="text-[var(--marinara-chat-chrome-accent)]" />
-          {localizeUi("ui.chat.personastatswidget.personaStats")}
+          <BarChart3 size="0.625rem" className="shrink-0 text-[var(--marinara-chat-chrome-accent)]" />
+          <span className="min-w-0 truncate">{localizeUi("ui.chat.personastatswidget.personaStats")}</span>
         </span>
-        <span className="flex items-center gap-1">
+        <TrackerHeadTools className="mari-hud-head-tools shrink-0 flex items-center gap-1">
           <TrackerSectionRefresh
             agentType="persona-stats"
             onRerunSingleTracker={onRerunSingleTracker}
@@ -876,383 +946,64 @@ export function PersonaStatsPanel({
             title={localizeUi("ui.chat.combinedplayerpanel.reRunPersonaTrackerStatsInventory")}
           />
           <HudLockModeToggle />
-        </span>
+        </TrackerHeadTools>
       </div>
-      <div className="border-b border-[var(--border)] p-2">
-        <PersonaStatusField
-          value={status}
-          onSave={onUpdateStatus}
-          locked={statusLock.locked}
-          onToggleLock={statusLock.onToggle}
-        />
-      </div>
-      <div className="p-2 space-y-2">
-        {bars.map((bar, idx) => {
-          const nameLock = lockFor(personaStatTrackerLockKey(bar, "name", idx));
-          const valueLock = lockFor(personaStatTrackerLockKey(bar, "value", idx));
-          const maxLock = lockFor(personaStatTrackerLockKey(bar, "max", idx));
-          return (
-            <StatBarEditable
-              key={bar.name}
-              stat={bar}
-              onUpdateName={(name) => updateBar(idx, "name", name)}
-              onUpdateValue={(value) => updateBar(idx, "value", value)}
-              onUpdateMax={(value) => updateBar(idx, "max", value)}
-              onRemove={() => removeBar(idx)}
-              nameLocked={nameLock.locked}
-              valueLocked={valueLock.locked}
-              maxLocked={maxLock.locked}
-              onToggleNameLock={nameLock.onToggle}
-              onToggleValueLock={valueLock.onToggle}
-              onToggleMaxLock={maxLock.onToggle}
+      {(fieldsOn.includes("status") || fieldsOn.includes("outfit") || fieldsOn.includes("customFields")) && (
+        <div className="border-b border-[var(--border)] p-2">
+          {fieldsOn.includes("status") && (
+            <PersonaStatusField
+              value={status}
+              onSave={onUpdateStatus}
+              locked={statusLock.locked}
+              onToggleLock={statusLock.onToggle}
             />
-          );
-        })}
-      </div>
-    </>
-  );
-}
-
-interface CharactersPanelProps {
-  characters: PresentCharacter[];
-  onUpdate: (chars: PresentCharacter[]) => void;
-  chatId?: string;
-  onRerunSingleTracker?: (agentType: string) => void;
-  isTrackerRetryBusy?: boolean;
-}
-
-export function CharactersPanel({
-  characters,
-  onUpdate,
-  chatId,
-  onRerunSingleTracker,
-  isTrackerRetryBusy,
-}: CharactersPanelProps) {
-  const { t: localizeUi } = useUiTranslation();
-  const { onUpdateFieldLocks, onUpdateHiddenFields } = useTrackerLockContext();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [uploadIdx, setUploadIdx] = useState<number | null>(null);
-
-  // ── Auto-generate toggle ──
-  const { data: agentConfigs } = useAgentConfigs();
-  const updateAgent = useUpdateAgent();
-  const trackerConfig = useMemo(() => {
-    if (!agentConfigs) return null;
-    return (agentConfigs as AgentConfigRow[]).find((a) => a.type === "character-tracker") ?? null;
-  }, [agentConfigs]);
-  const trackerSettings = useMemo(() => {
-    if (!trackerConfig?.settings) return {} as Record<string, unknown>;
-    try {
-      return typeof trackerConfig.settings === "string" ? JSON.parse(trackerConfig.settings) : trackerConfig.settings;
-    } catch {
-      return {} as Record<string, unknown>;
-    }
-  }, [trackerConfig]);
-  const autoGenEnabled = !!(trackerSettings as Record<string, unknown>).autoGenerateAvatars;
-  const toggleAutoGenerate = useCallback(() => {
-    if (!trackerConfig) return;
-    const newVal = !autoGenEnabled;
-    const { autoGenerateAvatars: _, ...rest } = trackerSettings as Record<string, unknown>;
-    const newSettings = newVal ? { ...rest, autoGenerateAvatars: true } : rest;
-    updateAgent.mutate({ id: trackerConfig.id, settings: newSettings });
-  }, [trackerConfig, autoGenEnabled, trackerSettings, updateAgent]);
-
-  const handleAvatarUpload = useCallback(
-    async (idx: number, file: File) => {
-      const char = characters[idx];
-      if (!char || !chatId) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const dataUrl = reader.result as string;
-        try {
-          const res = await api.post<{ avatarPath: string }>(`/avatars/npc/${chatId}`, {
-            name: char.name,
-            avatar: dataUrl,
-          });
-          const next = [...characters];
-          next[idx] = { ...char, avatarPath: res.avatarPath };
-          onUpdate(next);
-        } catch {
-          // silently fail
-        }
-      };
-      reader.readAsDataURL(file);
-    },
-    [characters, chatId, onUpdate],
-  );
-
-  const addCharacter = () => {
-    onUpdate([
-      ...characters,
-      {
-        characterId: `manual-${Date.now()}`,
-        name: "New Character",
-        emoji: "👤",
-        mood: "",
-        appearance: null,
-        outfit: null,
-        customFields: {},
-        stats: [],
-        thoughts: null,
-      },
-    ]);
-  };
-
-  const removeCharacter = (idx: number) => {
-    const removed = characters[idx];
-    if (removed) {
-      onUpdateFieldLocks?.((locks) => removeTrackerCharacterLocks(locks, removed, idx));
-      onUpdateHiddenFields?.((hiddenFields) => removeTrackerCharacterLocks(hiddenFields, removed, idx));
-    }
-    onUpdate(characters.filter((_, i) => i !== idx));
-  };
-
-  const updateCharacter = (idx: number, updated: PresentCharacter) => {
-    const previous = characters[idx];
-    if (previous && previous.name !== updated.name) {
-      onUpdateFieldLocks?.((locks) =>
-        renameTrackerFieldLockPrefix(
-          locks,
-          characterTrackerLockPrefix(previous, idx),
-          characterTrackerLockPrefix(updated, idx),
-        ),
-      );
-      onUpdateHiddenFields?.((hiddenFields) =>
-        renameTrackerFieldLockPrefix(
-          hiddenFields,
-          characterTrackerLockPrefix(previous, idx),
-          characterTrackerLockPrefix(updated, idx),
-        ),
-      );
-    }
-    const next = [...characters];
-    next[idx] = updated;
-    onUpdate(next);
-  };
-  const lockFor = useHudFieldLockResolver();
-  const hiddenFor = useHudFieldHiddenResolver();
-
-  return (
-    <>
-      <div className={cn(NEUTRAL_PANEL_HEADER, "flex items-center justify-between")}>
-        <span className={NEUTRAL_PANEL_TITLE}>
-          <Users size="0.625rem" className="text-sky-400/80" />{" "}
-          {localizeUi("ui.chat.characterswidget.presentCharacters")}
-        </span>
-        <div className="flex items-center gap-2">
-          <TrackerSectionRefresh
-            agentType="character-tracker"
-            onRerunSingleTracker={onRerunSingleTracker}
-            busy={isTrackerRetryBusy}
-            title={localizeUi("ui.chat.combinedplayerpanel.reRunCharacterTrackerOnly")}
-          />
-          <HudLockModeToggle />
-          {trackerConfig && (
-            <button
-              onClick={toggleAutoGenerate}
-              className={cn(
-                "flex items-center gap-1 text-[0.5625rem] transition-colors",
-                autoGenEnabled
-                  ? "text-[var(--foreground)]"
-                  : "text-[var(--muted-foreground)]/50 hover:text-[var(--muted-foreground)]",
-              )}
-              title={
-                autoGenEnabled
-                  ? localizeUi("ui.chat.characterspanel.autoGenerateAvatarsOn")
-                  : localizeUi("ui.chat.characterspanel.autoGenerateAvatarsOff")
-              }
-            >
-              <Sparkles size="0.5625rem" />
-              <span className="hidden sm:inline">{localizeUi("ui.chat.characterspanel.auto")}</span>
-            </button>
           )}
-          <button
-            onClick={addCharacter}
-            className="flex items-center gap-0.5 text-[0.625rem] text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
-          >
-            <Plus size="0.625rem" /> {localizeUi("ui.characters.metadatatab.add")}
-          </button>
+          <PersonaOptionalTextFields
+            personaOutfit={personaOutfit}
+            onUpdatePersonaOutfit={onUpdatePersonaOutfit}
+            personaCustomFields={personaCustomFields}
+            onUpdatePersonaCustomFields={onUpdatePersonaCustomFields}
+          />
         </div>
-      </div>
-      <div className="p-2 space-y-2">
-        {characters.length === 0 && (
-          <div className={cn(EMPTY_STATE, "py-2")}>{localizeUi("ui.chat.combinedplayerpanel.noCharactersInScene")}</div>
-        )}
-        {characters.map((char, idx) => {
-          const emojiLock = lockFor(characterTrackerLockKey(char, idx, "emoji"));
-          const nameLock = lockFor(characterTrackerLockKey(char, idx, "name"));
-          const moodLock = lockFor(characterTrackerLockKey(char, idx, "mood"));
-          const appearanceLock = lockFor(characterTrackerLockKey(char, idx, "appearance"));
-          const outfitLock = lockFor(characterTrackerLockKey(char, idx, "outfit"));
-          const thoughtsLock = lockFor(characterTrackerLockKey(char, idx, "thoughts"));
-          const showMood = !hiddenFor(characterTrackerLockKey(char, idx, "mood"));
-          const showAppearance = !hiddenFor(characterTrackerLockKey(char, idx, "appearance"));
-          const showOutfit = !hiddenFor(characterTrackerLockKey(char, idx, "outfit"));
-          const showThoughts = !hiddenFor(characterTrackerLockKey(char, idx, "thoughts"));
-          const hasVisibleDefaultFields = showMood || showAppearance || showOutfit || showThoughts;
-          return (
-            <div key={char.characterId ?? idx} className="rounded-lg bg-[var(--muted)]/20 p-2 space-y-1">
-              <div className="group/field flex items-center gap-1.5">
-                {/* Avatar circle or emoji fallback */}
-                {char.avatarPath ? (
-                  <button
-                    onClick={() => {
-                      setUploadIdx(idx);
-                      fileInputRef.current?.click();
-                    }}
-                    className="shrink-0 overflow-hidden rounded-full ring-1 ring-[var(--border)] transition-all hover:ring-[var(--foreground)]/30"
-                    title={localizeUi("ui.panels.personaspanel.changeAvatar")}
-                  >
-                    <img src={char.avatarPath} alt={char.name} className="w-8 h-8 object-cover" />
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => {
-                      setUploadIdx(idx);
-                      fileInputRef.current?.click();
-                    }}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--muted)]/30 text-[var(--muted-foreground)]/50 ring-1 ring-[var(--border)] transition-all hover:bg-[var(--muted)]/50 hover:text-[var(--foreground)]"
-                    title={localizeUi("editor.avatar.upload")}
-                  >
-                    <ImagePlus size="0.75rem" />
-                  </button>
-                )}
-                <InlineEdit
-                  value={char.emoji || "👤"}
-                  onSave={(value) => updateCharacter(idx, { ...char, emoji: value || "👤" })}
-                  className="h-8 w-8 shrink-0 justify-center text-center !text-sm"
-                  placeholder="👤"
-                  locked={emojiLock.locked}
-                />
-                <HudFieldLockButton
-                  {...emojiLock}
-                  label={localizeUi("ui.chat.combinedplayerpanel.value1Emoji", {
-                    value1: char.name || localizeUi("ui.noodle.noodlehome.character"),
-                  })}
-                />
-                <InlineEdit
-                  value={char.name}
-                  onSave={(value) => updateCharacter(idx, { ...char, name: value })}
-                  className="flex-1 !font-medium"
-                  placeholder={localizeUi("ui.characters.metadatatab.name")}
-                  locked={nameLock.locked}
-                />
-                <HudFieldLockButton
-                  {...nameLock}
-                  label={localizeUi("ui.chat.combinedplayerpanel.value1Name", {
-                    value1: char.name || localizeUi("ui.noodle.noodlehome.character"),
-                  })}
-                />
-                <button
-                  onClick={() => removeCharacter(idx)}
-                  className="text-[var(--muted-foreground)]/40 hover:text-[var(--marinara-app-accent-static)] transition-colors shrink-0"
-                  title={localizeUi("ui.chat.combinedplayerpanel.removeCharacter")}
-                >
-                  <X size="0.625rem" />
-                </button>
-              </div>
-              {(hasVisibleDefaultFields || Object.keys(char.customFields ?? {}).length > 0) && (
-                <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 pl-1">
-                  {showMood && (
-                    <LabeledEdit
-                      label={localizeUi("ui.chat.combinedplayerpanel.mood")}
-                      value={char.mood}
-                      onSave={(value) => updateCharacter(idx, { ...char, mood: value })}
-                      locked={moodLock.locked}
-                      onToggleLock={moodLock.onToggle}
-                    />
-                  )}
-                  {showAppearance && (
-                    <LabeledEdit
-                      label={localizeUi("ui.chat.combinedplayerpanel.look")}
-                      value={char.appearance ?? ""}
-                      onSave={(value) => updateCharacter(idx, { ...char, appearance: value || null })}
-                      locked={appearanceLock.locked}
-                      onToggleLock={appearanceLock.onToggle}
-                    />
-                  )}
-                  {showOutfit && (
-                    <LabeledEdit
-                      label={localizeUi("ui.chat.combinedplayerpanel.outfit")}
-                      value={char.outfit ?? ""}
-                      onSave={(value) => updateCharacter(idx, { ...char, outfit: value || null })}
-                      locked={outfitLock.locked}
-                      onToggleLock={outfitLock.onToggle}
-                    />
-                  )}
-                  {showThoughts && (
-                    <LabeledEdit
-                      label={localizeUi("ui.chat.combinedplayerpanel.thinks")}
-                      value={char.thoughts ?? ""}
-                      onSave={(value) => updateCharacter(idx, { ...char, thoughts: value || null })}
-                      locked={thoughtsLock.locked}
-                      onToggleLock={thoughtsLock.onToggle}
-                    />
-                  )}
-                  {Object.entries(char.customFields ?? {}).map(([name, value]) => {
-                    const valueLock = lockFor(characterCustomFieldTrackerLockKey(char, idx, name, "value"));
-                    return (
-                      <LabeledEdit
-                        key={name}
-                        label={name}
-                        value={trackerEditableText(value)}
-                        onSave={(nextValue) =>
-                          updateCharacter(idx, {
-                            ...char,
-                            customFields: { ...(char.customFields ?? {}), [name]: nextValue },
-                          })
-                        }
-                        locked={valueLock.locked}
-                        onToggleLock={valueLock.onToggle}
-                      />
-                    );
-                  })}
-                </div>
-              )}
-              {Array.isArray(char.stats) && char.stats.length > 0 && (
-                <div className="space-y-1 pt-1 border-t border-[var(--border)]">
-                  {char.stats.map((stat, statIndex) => {
-                    const valueLock = lockFor(characterStatTrackerLockKey(char, idx, stat, "value", statIndex));
-                    const maxLock = lockFor(characterStatTrackerLockKey(char, idx, stat, "max", statIndex));
-                    return (
-                      <StatBarEditable
-                        key={stat.name}
-                        stat={stat}
-                        onUpdateValue={(value) => {
-                          const next = Array.isArray(char.stats) ? [...char.stats] : [];
-                          next[statIndex] = { ...next[statIndex]!, value };
-                          updateCharacter(idx, { ...char, stats: next });
-                        }}
-                        onUpdateMax={(value) => {
-                          const next = Array.isArray(char.stats) ? [...char.stats] : [];
-                          next[statIndex] = { ...next[statIndex]!, max: value };
-                          updateCharacter(idx, { ...char, stats: next });
-                        }}
-                        valueLocked={valueLock.locked}
-                        maxLocked={maxLock.locked}
-                        onToggleValueLock={valueLock.onToggle}
-                        onToggleMaxLock={maxLock.onToggle}
-                      />
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-      {/* Hidden file input for avatar upload */}
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file && uploadIdx !== null) handleAvatarUpload(uploadIdx, file);
-          e.target.value = "";
-        }}
-      />
+      )}
+      {fieldsOn.includes("stats") && bars.length > 0 && (
+        <div className="p-2 space-y-2">
+          {bars.map((bar, idx) => {
+            const nameLock = lockFor(personaStatTrackerLockKey(bar, "name", idx));
+            const valueLock = lockFor(personaStatTrackerLockKey(bar, "value", idx));
+            const maxLock = lockFor(personaStatTrackerLockKey(bar, "max", idx));
+            return (
+              <StatBarEditable
+                key={bar.name}
+                stat={bar}
+                onUpdateName={(name) => updateBar(idx, "name", name)}
+                onUpdateValue={(value) => updateBar(idx, "value", value)}
+                onUpdateMax={(value) => updateBar(idx, "max", value)}
+                onRemove={() => removeBar(idx)}
+                nameLocked={nameLock.locked}
+                valueLocked={valueLock.locked}
+                maxLocked={maxLock.locked}
+                onToggleNameLock={nameLock.onToggle}
+                onToggleValueLock={valueLock.onToggle}
+                onToggleMaxLock={maxLock.onToggle}
+              />
+            );
+          })}
+        </div>
+      )}
+      {fieldsOn.includes("pools") && personaPools.length > 0 && (
+        <div className="p-2 space-y-2">
+          <div
+            className={
+              fieldsOn.includes("stats") && bars.length > 0
+                ? "space-y-1 pt-1 border-t border-[var(--border)]"
+                : "space-y-2"
+            }
+          >
+            <PersonaPoolRows pools={personaPools} onUpdate={onUpdatePersonaPools} />
+          </div>
+        </div>
+      )}
     </>
   );
 }
@@ -1294,12 +1045,12 @@ export function QuestsPanel({ quests, onUpdate, onRerunSingleTracker, isTrackerR
 
   return (
     <>
-      <div className={cn(NEUTRAL_PANEL_HEADER, "flex items-center justify-between")}>
+      <div className={cn(NEUTRAL_PANEL_HEADER, "flex items-center justify-between gap-2")}>
         <span className={NEUTRAL_PANEL_TITLE}>
-          <Scroll size="0.625rem" className="text-[var(--marinara-chat-chrome-accent)]" />{" "}
-          {localizeUi("ui.chat.questspanel.quests")}
+          <Scroll size="0.625rem" className="shrink-0 text-[var(--marinara-chat-chrome-accent)]" />
+          <span className="min-w-0 truncate">{localizeUi("ui.chat.questspanel.quests")}</span>
         </span>
-        <span className="flex items-center gap-1">
+        <TrackerHeadTools className="mari-hud-head-tools shrink-0 flex items-center gap-1">
           <TrackerSectionRefresh
             agentType="quest"
             onRerunSingleTracker={onRerunSingleTracker}
@@ -1307,10 +1058,17 @@ export function QuestsPanel({ quests, onUpdate, onRerunSingleTracker, isTrackerR
             title={localizeUi("ui.chat.combinedplayerpanel.reRunQuestTrackerOnly")}
           />
           <HudLockModeToggle />
-          <button onClick={addQuest} className={TRACKER_SECTION_ACTION}>
-            <Plus size="0.625rem" /> {localizeUi("ui.characters.metadatatab.add")}
+          <button
+            type="button"
+            onClick={addQuest}
+            className={TRACKER_SECTION_ACTION}
+            title={localizeUi("ui.trackerPanel.questboard.addQuest")}
+            aria-label={localizeUi("ui.trackerPanel.questboard.addQuest")}
+          >
+            <Plus size="0.625rem" />{" "}
+            <span className="mari-tracker-tool-text">{localizeUi("ui.characters.metadatatab.add")}</span>
           </button>
-        </span>
+        </TrackerHeadTools>
       </div>
       <div className="p-2 space-y-2">
         {quests.length === 0 && (
@@ -1375,12 +1133,12 @@ export function CustomTrackerPanel({
 
   return (
     <>
-      <div className={cn(NEUTRAL_PANEL_HEADER, "flex items-center justify-between")}>
+      <div className={cn(NEUTRAL_PANEL_HEADER, "flex items-center justify-between gap-2")}>
         <span className={NEUTRAL_PANEL_TITLE}>
-          <SlidersHorizontal size="0.625rem" className="text-[var(--marinara-chat-chrome-accent)]" />{" "}
-          {localizeUi("ui.chat.customtrackerwidget.customTracker")}
+          <SlidersHorizontal size="0.625rem" className="shrink-0 text-[var(--marinara-chat-chrome-accent)]" />
+          <span className="min-w-0 truncate">{localizeUi("ui.chat.customtrackerwidget.customTracker")}</span>
         </span>
-        <span className="flex items-center gap-1">
+        <TrackerHeadTools className="mari-hud-head-tools shrink-0 flex items-center gap-1">
           <TrackerSectionRefresh
             agentType="custom-tracker"
             onRerunSingleTracker={onRerunSingleTracker}
@@ -1391,7 +1149,7 @@ export function CustomTrackerPanel({
           <button onClick={addField} className={TRACKER_SECTION_ACTION}>
             <Plus size="0.625rem" /> {localizeUi("ui.characters.metadatatab.add")}
           </button>
-        </span>
+        </TrackerHeadTools>
       </div>
       <div className="p-2 space-y-1">
         {fields.length === 0 && (
@@ -1474,7 +1232,6 @@ interface CombinedWorldPanelProps {
   timeColor: string;
   weatherColor: string;
   tempColor: string;
-  onClose: () => void;
   onRerunSingleTracker?: (agentType: string) => void;
   isTrackerRetryBusy?: boolean;
 }
@@ -1498,7 +1255,6 @@ export function CombinedWorldPanel({
   timeColor,
   weatherColor,
   tempColor,
-  onClose,
   onRerunSingleTracker,
   isTrackerRetryBusy,
 }: CombinedWorldPanelProps) {
@@ -1512,12 +1268,9 @@ export function CombinedWorldPanel({
 
   return (
     <>
-      <div className={cn(NEUTRAL_PANEL_HEADER, "flex items-center justify-between")}>
-        <span className={NEUTRAL_PANEL_TITLE}>
-          <CloudSun size="0.625rem" className="text-sky-400/80" />{" "}
-          {localizeUi("ui.panels.appearancesettings.worldState")}
-        </span>
-        <span className="flex items-center gap-1">
+      {/* Its window or drawer header names it and closes it (QC panel 5: the name and close showed twice). */}
+      <div className={cn(NEUTRAL_PANEL_HEADER, "flex items-center justify-end")}>
+        <TrackerHeadTools className="mari-hud-head-tools flex items-center gap-1">
           <TrackerSectionRefresh
             agentType="world-state"
             onRerunSingleTracker={onRerunSingleTracker}
@@ -1525,13 +1278,7 @@ export function CombinedWorldPanel({
             title={localizeUi("ui.chat.combinedworldpanel.reRunWorldStateTrackerOnly")}
           />
           <HudLockModeToggle />
-          <button
-            onClick={onClose}
-            className="text-[var(--muted-foreground)]/50 hover:text-[var(--foreground)] transition-colors"
-          >
-            <X size="0.75rem" />
-          </button>
-        </span>
+        </TrackerHeadTools>
       </div>
       <div className="divide-y divide-[var(--border)]">
         <WorldFieldRow
@@ -1702,7 +1449,7 @@ function InlinePreviewPortal({
     <span
       ref={previewRef}
       data-roleplay-inline-preview
-      className="pointer-events-none fixed z-[10000] animate-message-in whitespace-normal break-words rounded border border-[var(--border)] bg-[var(--popover)] px-1.5 py-1 text-[0.5625rem] text-[var(--foreground)]/80 shadow-xl"
+      className="mari-menu pointer-events-none fixed z-(--mari-layer-dialog) animate-message-in whitespace-normal break-words px-2 py-1 text-[0.5625rem]"
       style={{
         top: position?.top ?? -9999,
         left: position?.left ?? -9999,
@@ -1725,6 +1472,7 @@ function InlineEdit({
   scrollOnHover = false,
   showEditHint = true,
   locked = false,
+  wrap = false,
 }: {
   value: string;
   onSave: (v: string) => void;
@@ -1733,6 +1481,8 @@ function InlineEdit({
   scrollOnHover?: boolean;
   showEditHint?: boolean;
   locked?: boolean;
+  /** Long text wraps onto more lines instead of being cut off (quest names and objectives). */
+  wrap?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
@@ -1852,7 +1602,8 @@ function InlineEdit({
       <span
         ref={scrollFieldRef}
         className={cn(
-          "min-w-0 flex-1 overflow-hidden whitespace-nowrap scrollbar-hide text-[0.625rem] text-[var(--foreground)]/70",
+          "min-w-0 flex-1 overflow-hidden scrollbar-hide text-[0.625rem] text-[var(--foreground)]/70",
+          wrap ? "whitespace-normal break-words py-px" : "whitespace-nowrap",
           shouldScroll && "roleplay-hud-scroll-field",
         )}
       >
@@ -1887,36 +1638,136 @@ function InlineEdit({
   );
 }
 
+function PersonaPoolRows({ pools, onUpdate }: { pools: CharacterStat[]; onUpdate: (pools: CharacterStat[]) => void }) {
+  const lockFor = useHudFieldLockResolver();
+  const { onUpdateFieldLocks } = useTrackerLockContext();
+  const updatePool = (index: number, field: "name" | "value" | "max", value: string | number) => {
+    const previous = pools[index]!;
+    const next = [...pools];
+    next[index] = { ...previous, [field]: value };
+    if (field === "name" && previous.name !== next[index]!.name) {
+      onUpdateFieldLocks?.((locks) =>
+        renameTrackerFieldLockPrefix(
+          locks,
+          personaPoolTrackerLockPrefix(previous, index),
+          personaPoolTrackerLockPrefix(next[index]!, index),
+        ),
+      );
+    }
+    onUpdate(next);
+  };
+  return pools.map((pool, index) => {
+    const nameLock = lockFor(personaPoolTrackerLockKey(pool, "name", index));
+    const valueLock = lockFor(personaPoolTrackerLockKey(pool, "value", index));
+    const maxLock = lockFor(personaPoolTrackerLockKey(pool, "max", index));
+    return (
+      <StatBarEditable
+        key={`${pool.name}-${index}`}
+        stat={pool}
+        onUpdateName={(name) => updatePool(index, "name", name)}
+        onUpdateValue={(value) => updatePool(index, "value", value)}
+        onUpdateMax={(max) => updatePool(index, "max", max)}
+        nameLocked={nameLock.locked}
+        valueLocked={valueLock.locked}
+        maxLocked={maxLock.locked}
+        onToggleNameLock={nameLock.onToggle}
+        onToggleValueLock={valueLock.onToggle}
+        onToggleMaxLock={maxLock.onToggle}
+      />
+    );
+  });
+}
+
+function PersonaOptionalTextFields({
+  personaOutfit,
+  onUpdatePersonaOutfit,
+  personaCustomFields,
+  onUpdatePersonaCustomFields,
+}: Pick<
+  PersonaOptionalFieldsProps,
+  "personaOutfit" | "onUpdatePersonaOutfit" | "personaCustomFields" | "onUpdatePersonaCustomFields"
+>) {
+  const { t: localizeUi } = useUiTranslation();
+  const { fieldsOn } = usePersonaStatsFieldSettings();
+  const lockFor = useHudFieldLockResolver();
+  const outfitLock = lockFor(personaOutfitTrackerLockKey());
+  return (
+    <>
+      {fieldsOn.includes("outfit") && (
+        <PersonaStatusField
+          value={personaOutfit}
+          onSave={onUpdatePersonaOutfit}
+          locked={outfitLock.locked}
+          onToggleLock={outfitLock.onToggle}
+          label={localizeUi("ui.chat.personastatswidget.outfit")}
+          lockLabel={localizeUi("ui.chat.personastatswidget.personaOutfit")}
+          placeholder={localizeUi("ui.chat.personastatswidget.outfitNotTracked")}
+          icon={Shirt}
+        />
+      )}
+      {fieldsOn.includes("customFields") && personaCustomFields.length > 0 && (
+        <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 pl-1">
+          {personaCustomFields.map((field, index) => {
+            const valueLock = lockFor(personaCustomFieldTrackerLockKey(field, "value", index));
+            return (
+              <LabeledEdit
+                key={`${field.name}-${index}`}
+                label={field.name}
+                value={field.value}
+                onSave={(value) =>
+                  onUpdatePersonaCustomFields(
+                    personaCustomFields.map((row, rowIndex) => (rowIndex === index ? { ...row, value } : row)),
+                  )
+                }
+                locked={valueLock.locked}
+                onToggleLock={valueLock.onToggle}
+              />
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+}
+
 function PersonaStatusField({
   value,
   onSave,
   locked,
   onToggleLock,
+  label,
+  lockLabel,
+  placeholder,
+  icon: Icon = Sparkles,
 }: {
   value: string;
   onSave?: (v: string) => void;
   locked?: boolean;
   onToggleLock?: () => void;
+  label?: string;
+  lockLabel?: string;
+  placeholder?: string;
+  icon?: typeof Sparkles;
 }) {
   const { t: localizeUi } = useUiTranslation();
   return (
     <div className="mb-2 rounded-lg border border-[var(--border)]/60 bg-[var(--muted)]/10 px-2 py-1.5">
       <div className="group/field mb-0.5 flex items-center gap-1.5">
-        <Sparkles size="0.5625rem" className="text-[var(--muted-foreground)]/60" />
+        <Icon size="0.5625rem" className="text-[var(--muted-foreground)]/60" />
         <span className="text-[0.5625rem] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]/70">
-          {localizeUi("ui.chat.personastatusfield.currentStatus")}
+          {label ?? localizeUi("ui.chat.personastatusfield.currentStatus")}
         </span>
         <HudFieldLockButton
           locked={locked}
           onToggle={onToggleLock}
-          label={localizeUi("ui.chat.personastatusfield.personaStatus")}
+          label={lockLabel ?? localizeUi("ui.chat.personastatusfield.personaStatus")}
         />
       </div>
       <InlineEdit
         value={value}
         onSave={onSave ?? (() => {})}
         className="w-full !text-[0.6875rem] !text-[var(--foreground)]/85"
-        placeholder={localizeUi("ui.chat.personastatusfield.statusNotTracked")}
+        placeholder={placeholder ?? localizeUi("ui.chat.personastatusfield.statusNotTracked")}
         scrollOnHover
         locked={locked}
       />
@@ -2002,7 +1853,7 @@ function StatBarEditable({
             value={value}
             onChange={(e) => onUpdateValue(Number(e.target.value))}
             className={cn(
-              "w-12 rounded bg-transparent text-right outline-none text-[var(--foreground)]/80 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
+              "w-12 rounded bg-transparent text-right outline-none focus-visible:ring-1 focus-visible:ring-[var(--primary)]/40 text-[var(--foreground)]/80 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
               valueLocked && HUD_LOCKED_FIELD_CLASS,
             )}
           />
@@ -2019,7 +1870,7 @@ function StatBarEditable({
             value={max}
             onChange={(e) => onUpdateMax(Number(e.target.value))}
             className={cn(
-              "w-12 rounded bg-transparent outline-none text-[var(--foreground)]/80 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
+              "w-12 rounded bg-transparent outline-none focus-visible:ring-1 focus-visible:ring-[var(--primary)]/40 text-[var(--foreground)]/80 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
               maxLocked && HUD_LOCKED_FIELD_CLASS,
             )}
           />
@@ -2132,6 +1983,7 @@ function QuestCardEditable({
           className={cn("flex-1 !font-medium", quest.completed && "line-through opacity-50")}
           placeholder={localizeUi("ui.chat.questcardeditable.questName")}
           locked={questNameLock.locked}
+          wrap
         />
         <HudFieldLockButton
           {...questNameLock}
@@ -2140,33 +1992,37 @@ function QuestCardEditable({
           })}
         />
         {total > 0 && (
-          <span className="text-[0.5625rem] text-[var(--muted-foreground)]/60">
+          <span className="text-[0.625rem] tabular-nums text-[var(--muted-foreground)]">
             {completed}/{total}
           </span>
         )}
         <button
           onClick={onRemove}
-          className="text-[var(--muted-foreground)]/40 hover:text-[var(--marinara-app-accent-static)] transition-colors shrink-0"
+          className="text-[var(--muted-foreground)]/70 hover:text-[var(--marinara-app-accent-static)] transition-colors shrink-0"
           title={localizeUi("ui.chat.questcardeditable.removeQuest")}
+          aria-label={localizeUi("ui.chat.questcardeditable.removeQuest")}
         >
-          <X size="0.5625rem" />
+          <X size="0.6875rem" />
         </button>
       </div>
       {!quest.completed && (
-        <div className="mt-1 space-y-0.5 pl-4">
+        <div className="mt-1.5 space-y-1 pl-4">
           {quest.objectives.map((objective, idx) => {
             const completedLock = lockFor(questObjectiveTrackerLockKey(quest, questIndex, objective, "completed", idx));
             const textLock = lockFor(questObjectiveTrackerLockKey(quest, questIndex, objective, "text", idx));
             return (
-              <div key={idx} className="group group/field flex items-center gap-1 text-[0.5625rem]">
+              <div
+                key={idx}
+                className="group group/field flex items-center gap-1.5 text-[0.6875rem] text-[var(--foreground)]/85"
+              >
                 <button
                   onClick={() => toggleObjective(idx)}
                   className={cn("rounded-sm", completedLock.locked && HUD_LOCKED_FIELD_CLASS)}
                 >
                   {objective.completed ? (
-                    <CheckCircle2 size="0.5rem" className="text-emerald-400/60 shrink-0" />
+                    <CheckCircle2 size="0.6875rem" className="text-emerald-400/70 shrink-0" />
                   ) : (
-                    <Circle size="0.5rem" className="text-[var(--muted-foreground)]/40 shrink-0" />
+                    <Circle size="0.6875rem" className="text-[var(--muted-foreground)]/70 shrink-0" />
                   )}
                 </button>
                 <HudFieldLockButton
@@ -2179,6 +2035,7 @@ function QuestCardEditable({
                   className={cn("flex-1", objective.completed && "line-through opacity-50")}
                   placeholder={localizeUi("ui.chat.questcardeditable.objective")}
                   locked={textLock.locked}
+                  wrap
                 />
                 <HudFieldLockButton {...textLock} label={localizeUi("ui.chat.questcardeditable.objectiveText")} />
                 <button
@@ -2187,16 +2044,16 @@ function QuestCardEditable({
                   aria-label={localizeUi("ui.trackerPanel.questobjectiverow.removeObjective")}
                   className="text-[var(--muted-foreground)]/40 hover:text-[var(--marinara-app-accent-static)] transition-all shrink-0 [@media(pointer:fine)]:opacity-0 [@media(pointer:fine)]:group-hover/field:opacity-100 [@media(pointer:fine)]:group-focus-within/field:opacity-100"
                 >
-                  <X size="0.4375rem" />
+                  <X size="0.625rem" />
                 </button>
               </div>
             );
           })}
           <button
             onClick={addObjective}
-            className="flex items-center gap-0.5 text-[0.5rem] text-[var(--muted-foreground)]/40 hover:text-[var(--muted-foreground)] transition-colors mt-0.5"
+            className="flex items-center gap-1 text-[0.625rem] text-[var(--muted-foreground)]/80 hover:text-[var(--foreground)] transition-colors mt-1"
           >
-            <Plus size="0.4375rem" /> {localizeUi("ui.chat.questcardeditable.objective_d2dc873")}
+            <Plus size="0.625rem" /> {localizeUi("ui.chat.questcardeditable.objective_d2dc873")}
           </button>
         </div>
       )}
@@ -2298,7 +2155,7 @@ function WorldFieldRow({
             }}
             onBlur={commit}
             className={cn(
-              "w-full rounded bg-transparent px-1 py-0.5 text-[0.6875rem] font-medium outline-none placeholder:text-[var(--muted-foreground)]/40",
+              "w-full rounded bg-transparent px-1 py-0.5 text-[0.6875rem] font-medium outline-none focus-visible:ring-1 focus-visible:ring-[var(--primary)]/40 placeholder:text-[var(--muted-foreground)]/40",
               locked && HUD_LOCKED_FIELD_CLASS,
               accent,
             )}
@@ -2313,7 +2170,7 @@ function WorldFieldRow({
               locked && HUD_LOCKED_FIELD_INSET_CLASS,
             )}
           >
-            {value || `Set ${label.toLowerCase()}…`}
+            {value || localizeUi("ui.trackerPanel.empty.notSetYet")}
           </button>
         )}
       </div>

@@ -1,14 +1,47 @@
-import { normalizeImagePromptInstructions } from "@marinara-engine/shared";
+import {
+  imageSourceToDefaultsService,
+  isTagPromptImageService,
+  normalizeImagePromptInstructions,
+  NOVELAI_TAG_PROMPT_INSTRUCTION,
+} from "@marinara-engine/shared";
+import { resolveImageGenerationService, type ImageDefaultsConnection } from "../image/image-generation-defaults.js";
 
-function appendPromptingInstructions(prompt: string, instructions: unknown, kind: "image" | "video"): string {
+function formatPromptingInstructions(instructions: unknown, kind: "image" | "video"): string {
   const normalizedInstructions = normalizeImagePromptInstructions(instructions);
   return normalizedInstructions
-    ? `${prompt}\n\n<${kind}_prompting_instructions>\nApply these ${kind}-backend instructions when writing the provider-ready prompt. They are instructions, not text to copy into the prompt:\n${normalizedInstructions}\n</${kind}_prompting_instructions>`
-    : prompt;
+    ? `<${kind}_prompting_instructions>\nApply these ${kind}-backend instructions when writing the provider-ready prompt. They are instructions, not text to copy into the prompt:\n${normalizedInstructions}\n</${kind}_prompting_instructions>`
+    : "";
+}
+
+function appendPromptingInstructions(prompt: string, instructions: unknown, kind: "image" | "video"): string {
+  const block = formatPromptingInstructions(instructions, kind);
+  return block ? `${prompt}\n\n${block}` : prompt;
+}
+
+/** The image connection's instructions as the block every image prompt writer gets, or "" when there are none. */
+export function formatImagePromptInstructions(instructions: unknown): string {
+  return formatPromptingInstructions(instructions, "image");
 }
 
 export function appendImagePromptInstructions(prompt: string, instructions: unknown): string {
   return appendPromptingInstructions(prompt, instructions, "image");
+}
+
+/**
+ * What a model that writes this image connection's prompts follows: NovelAI's tag rule (its models are trained on
+ * Danbooru tags), then the connection's own instructions. For prompt writers only; never paste it into a prompt.
+ */
+export function resolveImagePromptWriterInstructions(
+  connection: (ImageDefaultsConnection & { imagePromptInstructions?: unknown }) | null | undefined,
+): string | null {
+  const own = normalizeImagePromptInstructions(connection?.imagePromptInstructions);
+  if (
+    !connection ||
+    !isTagPromptImageService(imageSourceToDefaultsService(resolveImageGenerationService(connection)))
+  ) {
+    return own;
+  }
+  return [NOVELAI_TAG_PROMPT_INSTRUCTION, own].filter(Boolean).join("\n");
 }
 
 /** A video connection's instructions for the model that writes its video prompt. */

@@ -7,7 +7,6 @@ import {
   Clock,
   Crosshair,
   FileText,
-  Loader2,
   Minus,
   PackagePlus,
   Pencil,
@@ -23,7 +22,11 @@ import type {
 } from "@marinara-engine/shared";
 
 import { describeTable, describeTablePlural, fieldLabel, replyFixChat } from "../../lib/mari-edit-diff";
-import { describeMariHeldChanges, summarizeDeleteReview } from "../../lib/professor-mari-presentation";
+import {
+  describeMariHeldChanges,
+  mariHeldFieldView,
+  summarizeDeleteReview,
+} from "../../lib/professor-mari-presentation";
 import { cn } from "../../lib/utils";
 import { useUIStore } from "../../stores/ui.store";
 import { MariEditEasyViewer, rowTitle } from "./MariEditEasyViewer";
@@ -33,6 +36,7 @@ import { TranscriptRow } from "./MariTranscriptRow";
 import { Field } from "./MariChangeReceipt";
 import { mariEditorKindForAction, mariPatchFieldId } from "../../lib/mari-editor-fields";
 import { openEditorAtField } from "../../hooks/use-mari-editor-fields";
+import { Spinner } from "../ui/Spinner";
 
 /**
  * Professor Mari's approval gates and the summaries they are built from.
@@ -185,7 +189,7 @@ function DatabaseWorkspaceApprovalCard({
     />
   ) : null;
 
-  // R42: a delete is a risky prompt. Mari already removed the rows; Delete keeps them gone.
+  // A delete is a risky prompt. Mari already removed the rows; Delete keeps them gone.
   if (deleteReview) {
     return (
       <TranscriptRow layout="document" marker={null}>
@@ -239,7 +243,7 @@ function DatabaseWorkspaceApprovalCard({
                 {localizeUi("ui.chat.databaseworkspaceapprovalcard.turnOn")}
               </button>
             ) : null}
-            {/* Slice 87: an applied change is already saved, so it has no Keep; Undo is the only answer. A
+            {/* An applied change is already saved, so it has no Keep; Undo is the only answer. A
                 change still waiting for the user is a real question, so Apply is its one solid button. */}
             {approval.kind === "applied_review" ? null : (
               <button
@@ -248,7 +252,7 @@ function DatabaseWorkspaceApprovalCard({
                 disabled={busy || disabled}
                 className="mari-btn mari-btn--solid"
               >
-                {busy ? <Loader2 size="0.8rem" className="animate-spin" aria-hidden="true" /> : null}
+                {busy ? <Spinner size="sm" aria-hidden="true" /> : null}
                 {localizeUi("ui.chat.mariappliededit.apply")}
               </button>
             )}
@@ -261,7 +265,7 @@ function DatabaseWorkspaceApprovalCard({
 }
 
 /**
- * Slice 71 (N3, N7): the deletes of one turn as ONE "Needs you" card - "Delete 2 lorebook entries", their
+ * The deletes of one turn as ONE "Needs you" card - "Delete 2 lorebook entries", their
  * names, what each button does. Mari already hid the rows; Delete keeps them gone, Put back restores
  * them, for every review in the group at once.
  * ponytail: a preset section or group delete also edits the preset (and orphans the group's sections);
@@ -324,7 +328,7 @@ export function DeleteReviewCard({
             {localizeUi("ui.chat.marideleteprompt.restore", { count })}
           </button>
           <button type="button" onClick={onDelete} disabled={busy || disabled} className="mari-btn mari-btn--danger">
-            {busy ? <Loader2 size="0.8rem" className="animate-spin" aria-hidden="true" /> : null}
+            {busy ? <Spinner size="sm" aria-hidden="true" /> : null}
             {busy
               ? localizeUi("ui.chat.marideleteprompt.deleting")
               : names.length === 1
@@ -350,10 +354,78 @@ export function DeleteReviewCard({
 }
 
 /**
- * Slice 71 (N3): a change Mari held behind Accept, as a "Needs you" card. Its words come from the saved
+ * A change Mari held behind Accept, as a "Needs you" card. Its words come from the saved
  * commands (`mariHeldChanges`), never from her prose; an old turn without them still gets the card,
  * named generically. Accept and Don't apply send the same replies the chips did.
  */
+const COLOR_IN_TEXT = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?|oklch)\([^)]*\)/iu;
+
+function Swatch({ color }: { color: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-block h-3 w-3 shrink-0 rounded-sm border border-foreground/20 align-middle"
+      style={{ backgroundColor: color }}
+    />
+  );
+}
+
+/** A held field drawn as the receipt draws it: chips, entries with their keys, or text (with a stylesheet's colours). */
+function HeldFieldValue({ fieldKey, value }: { fieldKey: string; value: string }) {
+  const view = mariHeldFieldView(fieldKey, value);
+  if (view.kind === "chips") {
+    return (
+      <span className="mari-receipt__chips">
+        {view.items.map((item, index) => {
+          const color = item.match(COLOR_IN_TEXT)?.[0];
+          return (
+            <span key={`${index}:${item}`} className="mari-receipt__chip inline-flex items-center gap-1">
+              {color ? <Swatch color={color} /> : null}
+              {item}
+            </span>
+          );
+        })}
+      </span>
+    );
+  }
+  if (view.kind === "entries") {
+    return (
+      <div className="mari-receipt__entries">
+        {view.items.map((item, index) => (
+          <div key={`${index}:${item.name}`} className="mari-receipt__entry">
+            <span className="mari-receipt__entry-name">{item.name}</span>
+            {item.keys.length ? (
+              <span className="mari-receipt__chips">
+                {item.keys.map((key) => (
+                  <span key={key} className="mari-receipt__chip">
+                    {key}
+                  </span>
+                ))}
+              </span>
+            ) : null}
+            {item.text ? <span className="mari-receipt__entry-text">{item.text}</span> : null}
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <>
+      {view.colors.length ? (
+        <span className="mari-receipt__chips">
+          {view.colors.map((color) => (
+            <span key={color} className="mari-receipt__chip inline-flex items-center gap-1">
+              <Swatch color={color} />
+              {color}
+            </span>
+          ))}
+        </span>
+      ) : null}
+      <div className="mari-receipt__box">{view.text}</div>
+    </>
+  );
+}
+
 export function MariHeldChangeCard({
   held,
   nameOf,
@@ -385,11 +457,11 @@ export function MariHeldChangeCard({
   const labels = fields.map(({ key }) => fieldLabel(key));
   const only = held?.length === 1 ? held[0] : null;
   const editorKind = only?.id ? mariEditorKindForAction(only.action) : null;
-  const openAtField = (path: string) => {
+  const openAtField = async (path: string) => {
     if (
       !editorKind ||
       !only?.id ||
-      !openEditorAtField(editorKind, only.id, path, localizeUi("commandCenter.dirtyEditor"))
+      !(await openEditorAtField(editorKind, only.id, path, localizeUi("commandCenter.dirtyEditor")))
     )
       return;
     useUIStore.getState().setOmnibarOpen(false);
@@ -433,7 +505,7 @@ export function MariHeldChangeCard({
               (field, index) =>
                 (open || index === peek) && (
                   <Field key={field.key} label={labels[index]!}>
-                    <div className="mari-receipt__box">{field.value}</div>
+                    <HeldFieldValue fieldKey={field.key} value={field.value} />
                     {editorKind && mariPatchFieldId(editorKind, field.key) ? (
                       <button
                         type="button"
@@ -494,7 +566,7 @@ export function MariHeldChangeCard({
 }
 
 /**
- * R42 (direction A): the prompt names what happens and why; the exact package, hash and file
+ * Direction A: the prompt names what happens and why; the exact package, hash and file
  * contents sit behind one "Technical details" disclosure.
  */
 function TechnicalDetails({
@@ -574,7 +646,7 @@ function DependencyWorkspaceApprovalCard({
             disabled={busy || disabled}
             className="mari-btn mari-btn--solid"
           >
-            {busy ? <Loader2 size="0.8rem" className="animate-spin" aria-hidden="true" /> : null}
+            {busy ? <Spinner size="sm" aria-hidden="true" /> : null}
             {busy
               ? localizeUi("ui.chat.dependencyworkspaceapprovalcard.installing")
               : localizeUi("ui.agents.agentcatalogview.install")}
@@ -653,7 +725,7 @@ function SensitiveFileWorkspaceApprovalCard({
             disabled={busy || disabled}
             className="mari-btn mari-btn--solid"
           >
-            {busy ? <Loader2 size="0.8rem" className="animate-spin" aria-hidden="true" /> : null}
+            {busy ? <Spinner size="sm" aria-hidden="true" /> : null}
             {busy
               ? localizeUi("ui.chat.sensitivefileworkspaceapprovalcard.applying")
               : localizeUi("ui.chat.sensitivefileworkspaceapprovalcard.applyChange")}
@@ -680,7 +752,7 @@ function SensitiveFileWorkspaceApprovalCard({
 }
 
 /**
- * Direction A / R10: once answered, a prompt folds to one row of the outcome group. A data review keeps
+ * Direction A: once answered, a prompt folds to one row of the outcome group. A data review keeps
  * its face, name and fact and ends in "✓ Kept" / "✓ Undone"; an install or file prompt is its line.
  */
 export function ResolvedPromptLine({
@@ -692,7 +764,7 @@ export function ResolvedPromptLine({
 }) {
   const { t: localizeUi } = useUiTranslation();
   if (approval.kind !== "dependency_install" && approval.kind !== "sensitive_file") {
-    // Slice 72: the answered change still opens to what changed, as it did while it waited; only its
+    // The answered change still opens to what changed, as it did while it waited; only its
     // buttons become "✓ Kept" / "✓ Undone".
     return (
       <MariEditEasyViewer
@@ -745,7 +817,7 @@ export function WorkspaceApprovalCard({
   approval: MariWorkspacePendingApproval;
   busy: boolean;
   disabled: boolean;
-  /** R9: a brief highlight when the omnibar jumped straight to this review. */
+  /** A brief highlight when the omnibar jumped straight to this review. */
   highlighted?: boolean;
   onKeep: (id: string) => void;
   onTurnOn?: (memoryId: string) => Promise<boolean>;

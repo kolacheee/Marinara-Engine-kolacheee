@@ -8,19 +8,30 @@ The JSON you paste into Marinara is a snapshot. Marinara keeps no live link to t
 
 Install ComfyUI, add the checkpoints and custom nodes your workflow needs, and start its server. The usual local address is `http://127.0.0.1:8188`.
 
-If ComfyUI runs on a different computer on your home network, its server must listen on an address that Marinara can reach. Image accounts also require `IMAGE_LOCAL_URLS_ENABLED=true` in Marinara's `.env`; see the [Server Configuration Reference](../CONFIGURATION.md). Check the other computer's firewall if the connection still fails.
+If ComfyUI runs on a different computer on your home network, its server must listen on an address that Marinara can reach. Image connections also require `IMAGE_LOCAL_URLS_ENABLED=true` in Marinara's `.env`; see the [Server Configuration Reference](../CONFIGURATION.md). Check the other computer's firewall if the connection still fails.
 
 A local language model and an image model may not fit in GPU memory at the same time, especially on an 8 GB card. Marinara's image queue stops image jobs from running together, but it cannot make two loaded models fit into the same VRAM. If you run out of memory, use a cloud language model, run ComfyUI on another device, or unload one model before using the other.
 
 ## Create the Marinara connection
 
-1. Click **Connections**, then **Add**. In the **Add account** window, choose **ComfyUI** for a local server or **RunPod Serverless (ComfyUI)** for a RunPod endpoint, under **Images & video**.
-2. For local ComfyUI, enter its address (`http://127.0.0.1:8188`). No API key is needed. With an empty **ComfyUI workflow (optional)** field, Marinara uses a built-in basic text-to-image workflow.
+1. Open **Library → Connections** and click **New connection**. On the **Image** tab, choose **ComfyUI** for a local server or **RunPod Serverless (ComfyUI)** for a RunPod endpoint.
+2. For local ComfyUI, enter its address (`http://127.0.0.1:8188`). No API key is needed, unless a proxy in front of ComfyUI asks for one (see [Use an authenticated proxy](#use-an-authenticated-proxy)). With an empty **ComfyUI workflow (optional)** field, Marinara uses a built-in basic text-to-image workflow.
 3. For RunPod, enter your API key and **RunPod endpoint ID**. A custom workflow is required.
 4. Set **Local image defaults** on the image model. These values replace the matching placeholders in your workflow.
 5. Paste the workflow, save, and click **Test image**.
 
 If it did not work, see [Troubleshooting](#troubleshooting).
+
+## Use an authenticated proxy
+
+ComfyUI itself has no login. When a proxy in front of it asks for a token or extra headers, Marinara sends them with every ComfyUI request: queue, history, image download, reference upload and model listing. The token is saved on the connection, and the headers on the image or video model.
+
+1. If the proxy checks a token, open **Connections**, edit the ComfyUI connection and enter the token under **API key**. Marinara sends it as an `Authorization: Bearer` header. A value that already carries a scheme, such as `Basic ...`, is sent as-is.
+2. Save the connection.
+3. If the proxy needs extra non-secret headers, open the image or video model and expand **Local image defaults** or **Video defaults**. Enter a JSON object under **Custom Request Headers**.
+4. Save the model and choose **Test image** or **Test video**. A 401 or 403 means the proxy rejected the credentials.
+
+> **Warning:** Never paste secrets into **Custom Request Headers**. Use **API key** for secrets. Connection exports leave the key out.
 
 ## Build and export a workflow
 
@@ -36,7 +47,7 @@ An API-format workflow is different from the normal visual-editor workflow. Its 
 
 ## ComfyUI video workflows
 
-Add a **ComfyUI** account under **Images & video** and open its video model. Paste an API-format workflow into the required **ComfyUI workflow (optional)** field. WAN 2.2 and other local video graphs are supported as long as the same workflow runs in ComfyUI and saves an MP4 through an output such as the core **SaveVideo** node.
+Add a **ComfyUI** connection under **Images & video** and open its video model. Paste an API-format workflow into the required **ComfyUI workflow (optional)** field. WAN 2.2 and other local video graphs are supported as long as the same workflow runs in ComfyUI and saves an MP4 through an output such as the core **SaveVideo** node.
 
 Video workflows can use these placeholders, kept inside quotes:
 
@@ -165,7 +176,8 @@ This can give more consistent results than one generic workflow, but each model 
 | The job completes but Marinara receives no image | Add a connected **SaveImage** output and test the workflow directly in ComfyUI again.                                                                                                                                         |
 | A reference-image node fails                     | For a normal local **LoadImage** node, use a `%reference_image_name...%` placeholder. Use raw base64 only with a node designed for it, and confirm that the Marinara feature actually supplied a reference.                   |
 | A remote/LAN ComfyUI URL is blocked              | For image connections, enable `IMAGE_LOCAL_URLS_ENABLED`. Make ComfyUI listen on the network interface and check the host firewall. Do not expose an unauthenticated ComfyUI server to the public internet.                   |
-| Error: `Outbound response exceeded N bytes`      | The response exceeded the configured limit, which defaults to 30 MiB. Embedded workflow or reference-image metadata can cause this. Turn off metadata in ComfyUI, or raise `IMAGE_GEN_MAX_RESPONSE_BYTES` in Marinara's `.env` and restart Marinara.          |
+| ComfyUI answers 401 or 403                       | The proxy in front of ComfyUI rejected the request. Enter its credential in **API key** and any extra headers under **Custom Request Headers**, then run **Test image** again. See [Use an authenticated proxy](#use-an-authenticated-proxy). |
+| Error: `Outbound response exceeded N bytes`      | The response exceeded the in-memory limit (30 MiB by default). Embedded workflow or reference-image metadata can cause this. Turn off metadata in ComfyUI, or raise `IMAGE_GEN_MAX_RESPONSE_BYTES` in Marinara's `.env` and restart Marinara.                 |
 | A long image generation times out                | Increase `COMFYUI_GEN_TIMEOUT` in Marinara's `.env`. The value is measured in seconds and defaults to `2400`.                                                                                                                 |
 | A long video generation times out                | Increase `VIDEO_GEN_TIMEOUT_MS` in Marinara's `.env`. The value is measured in milliseconds and defaults to `1800000` (30 minutes).                                                                                           |
 | Generation runs out of GPU memory                | Reduce image dimensions or model size, unload the local language model, use a remote language model, or move ComfyUI to another device.                                                                                       |
@@ -175,7 +187,7 @@ This can give more consistent results than one generic workflow, but each model 
 - [Image Generation Providers and Setup](image-providers.md) covers all supported image services and shared image settings.
 - [Scene Video Generation](scene-video.md) covers video connections and every scene-video surface.
 - [LTX 2.3 Storyboards in Game Mode](../game/ltx-2-3-storyboards.md) covers an LTX Director API workflow, placeholders, and the recommended Game settings.
-- [Image Style Profiles](style-profiles.md) explains Marinara's reusable prompt styles.
+- [Image style Profiles](style-profiles.md) explains Marinara's reusable prompt styles.
 - [Illustrator Agent](illustrator-agent.md) covers automatic scene illustration.
 - [Server Configuration Reference](../CONFIGURATION.md) documents local-network access and ComfyUI timeouts.
 - [ComfyUI workflow concepts](https://docs.comfy.org/development/core-concepts/workflow) explains workflows in the official ComfyUI documentation.

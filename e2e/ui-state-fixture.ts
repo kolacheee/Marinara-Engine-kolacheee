@@ -1,10 +1,31 @@
-import type { BrowserContext, Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import type { BrowserContext, Page, Route } from "@playwright/test";
 import type { pickPersistedUIState } from "../packages/client/src/stores/ui.store.js";
 import { UI_PERSISTENCE } from "../packages/client/src/lib/ui-persistence.js";
 
 type PersistedUIState = ReturnType<typeof pickPersistedUIState>;
+/** Persisted preferences for a test to seed. */
+export type UIStateSeed = Partial<PersistedUIState>;
+
+/** The app's version, which the What's New notice compares with the last one seen. */
+export const APP_VERSION = (
+  JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }
+).version;
+
+/**
+ * The themes for a theme loop whose tests check no colour: dark, the app's default, alone, because a light run would
+ * repeat the same checks. A test that checks a colour, a contrast or a theme token loops over ["dark", "light"].
+ */
+export const ONE_THEME = ["dark"] as const;
 
 const silencedContexts = new WeakSet<BrowserContext>();
+const isolatedContexts = new WeakSet<BrowserContext>();
+const syncedContexts = new WeakSet<BrowserContext>();
+
+const UI_SETTINGS_URL = /\/api\/app-settings\/(?:ui|mari-season-[a-z]+)$/;
+// One handler for every context, so syncUISettingsWithServer can remove it. A test's own page route still answers
+// first: Playwright tries page routes before context routes.
+const serveNoSavedUISettings = (route: Route) => route.fulfill({ json: { value: "" } });
 
 /**
  * Runs before the app in every page of a seeded context, so a local run stays quiet on WebKit too (it has no mute
@@ -60,10 +81,15 @@ function keepAudioSilent() {
   } as typeof AudioNode.prototype.connect;
 }
 
-/** Seed current persisted preferences. Migration tests should keep their explicit legacy payloads. */
+/**
+ * Seed current persisted preferences. Migration tests should keep their explicit legacy payloads.
+ *
+ * The whole browser context is also kept off the UI settings saved on the shared e2e server, as
+ * isolateSyncedUISettings does for one page: a test about settings sync calls syncUISettingsWithServer.
+ */
 export async function seedUIState(
   page: Page | BrowserContext,
-  state: Partial<PersistedUIState>,
+  state: UIStateSeed,
   mode: "replace" | "merge" | "if-missing" = "replace",
 ) {
   // On the context, so pages a test opens later stay quiet too.
@@ -71,6 +97,19 @@ export async function seedUIState(
   if (!silencedContexts.has(context)) {
     silencedContexts.add(context);
     await context.addInitScript(keepAudioSilent);
+    // The one-time AI basics offer stays answered unless a spec clears it.
+    await context.addInitScript(() => {
+      if (!localStorage.getItem("marinara:guide-quests:v1")) {
+        localStorage.setItem("marinara:guide-quests:v1", JSON.stringify({ offer: "skipped" }));
+      }
+    });
+  }
+  // ponytail: covers only contexts a test seeds, and it answers before a context route the test added earlier. A
+  // custom `test` with a context fixture would cover every page; until then an unseeded page calls
+  // isolateSyncedUISettings.
+  if (!isolatedContexts.has(context) && !syncedContexts.has(context)) {
+    isolatedContexts.add(context);
+    await context.route(UI_SETTINGS_URL, serveNoSavedUISettings);
   }
   await page.addInitScript(
     ({ name, version, state, mode }) => {
@@ -105,10 +144,66 @@ export async function seedUIState(
 }
 
 /**
+ * Seed a returning user before the app loads: onboarding done, both side panels shut, every chat mode's first-visit
+ * help seen and this version's What's New read. `ui` adds to or overrides those preferences, and `mode` is
+ * seedUIState's. `chatId` opens that chat; null opens none, even after a reload.
+ */
+export async function prepareApp(
+  target: Page | BrowserContext,
+  {
+    chatId,
+    ui = {},
+    mode,
+  }: { chatId?: string | null; ui?: UIStateSeed; mode?: Parameters<typeof seedUIState>[2] } = {},
+) {
+  await seedUIState(
+    target,
+    {
+      hasCompletedOnboarding: true,
+      sidebarOpen: false,
+      rightPanelOpen: false,
+      chatHelpSeenModes: ["conversation", "roleplay", "game"],
+      ...ui,
+    },
+    mode,
+  );
+  await target.addInitScript(
+    ({ chatId, version }) => {
+      localStorage.setItem("marinara:whats-new:seen-version", version);
+      if (chatId) localStorage.setItem("marinara-active-chat-id", chatId);
+      else if (chatId === null) localStorage.removeItem("marinara-active-chat-id");
+    },
+    { chatId, version: APP_VERSION },
+  );
+}
+
+/**
  * Keep this page off the UI settings saved on the shared e2e server. Every test in a shard talks to one
  * server, so settings an earlier test synced (onboarding, Mari packs, accent) would otherwise override
  * what this test seeded. The app finds nothing saved, and its own write-back goes nowhere.
+ * seedUIState already does this for its whole context; this is for a page that opens the app unseeded.
  */
 export async function isolateSyncedUISettings(page: Page | BrowserContext) {
-  await page.route("**/api/app-settings/ui", (route) => route.fulfill({ json: { value: "" } }));
+  await page.route(UI_SETTINGS_URL, serveNoSavedUISettings);
+}
+
+/**
+ * For a test about settings sync: this page's context reads and saves the shared server's UI settings, or what a
+ * context route the test adds serves, despite seedUIState (called before or after). Call it before the app opens,
+ * and clear what earlier tests saved there first.
+ */
+export async function syncUISettingsWithServer(page: Page | BrowserContext) {
+  const context = "context" in page ? page.context() : page;
+  syncedContexts.add(context);
+  if (isolatedContexts.delete(context)) await context.unroute(UI_SETTINGS_URL, serveNoSavedUISettings);
+}
+
+/**
+ * Turns the new layout off before the app loads. For cases that mount the game setup wizard on its own and
+ * drive its classic stepper: with the new layout on, setup is one page in the game's tab instead.
+ */
+export async function seedClassicLayout(page: Page | BrowserContext) {
+  await page.addInitScript(() =>
+    localStorage.setItem("marinara-overhaul-layout", JSON.stringify({ state: { enabled: false }, version: 3 })),
+  );
 }

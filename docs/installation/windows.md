@@ -34,7 +34,7 @@ The installer makes a Git copy of the latest stable release, so Marinara can upd
 - **Start:** double-click the desktop shortcut or the Start Menu entry. From a source install, run `start.bat` in the Marinara folder.
 - **Stop:** the shortcut opens a console window. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in it.
 
-If Marinara is already running, the shortcut reopens it in your browser.
+If Marinara is already running, the shortcut reopens it in your browser. If the running copy is a different version from the one in the folder (for example after you switched versions), the launcher says *"A different version of Marinara Engine is still running"* and asks you to close the old console window first, so you never land on the wrong version by mistake. A test branch such as `staging` or `ui/...` updates from its own copy on GitHub.
 
 ## Install from source
 
@@ -85,6 +85,9 @@ If it did not work: `[ERROR] Node.js 24 LTS or newer is required` means your Nod
 
 This path needs the `pnpm` command. Run these from inside the `Marinara-Engine` folder.
 
+> [!TIP]
+> In PowerShell, type `npm.cmd` and `pnpm.cmd` instead of `npm` and `pnpm` (for example `pnpm.cmd install --force`). On many PCs PowerShell blocks their shortcuts with "running scripts is disabled on this system". Command Prompt is not affected. You can also skip this section and run `.\start.bat`, which installs and builds everything for you.
+
 1. Install pnpm once.
 
    ```bat
@@ -113,7 +116,7 @@ The installer, its shortcut and `start.bat` let other devices on your network re
 
 ## Update Marinara
 
-Each time you start Marinara from the shortcut or `start.bat`, the launcher checks for updates, installs them, rebuilds and starts. Your chats, characters and settings stay in place. If you changed the code yourself, the launcher sets your changes aside and puts them back after the update. If it cannot, it keeps your current version and prints a note. For the in-app **Apply Update** button, skipping an update and manual commands, see [Upgrading Marinara Engine](../UPGRADING.md#windows).
+Each time you start Marinara from the shortcut or `start.bat`, the launcher checks for updates, installs them, rebuilds and starts. Your chats, characters and settings stay in place. If you changed the code yourself, the launcher sets your changes aside and puts them back after the update. If it cannot, it keeps your current version and prints a note. For the in-app **Apply update** button, skipping an update and manual commands, see [Upgrading Marinara Engine](../UPGRADING.md#windows).
 
 ## Find your data or uninstall
 

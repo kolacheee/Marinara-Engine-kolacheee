@@ -1,8 +1,6 @@
+import "./styles/chat-background-overlays.css";
 import { useRefreshLocalContext } from "./hooks/use-connections";
 import { useMigrateFeatureModels } from "./hooks/use-connection-accounts";
-// ──────────────────────────────────────────────
-// App: Root component with layout
-// ──────────────────────────────────────────────
 import {
   Component,
   lazy,
@@ -19,13 +17,25 @@ import {
 } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Translation } from "react-i18next";
-import { APP_VERSION } from "@marinara-engine/shared";
+import { APP_VERSION, escapeRegExp, escapeXmlAttribute } from "@marinara-engine/shared";
 import { CustomThemeInjector } from "./components/layout/CustomThemeInjector";
+import { TapTimings } from "./components/layout/TapTimings";
+import { SPLIT_PANE } from "./lib/split-view-env";
+import { ThemeSafetyHost } from "./components/layout/ThemeSafetyHost";
+import { useThemeSafetyStore } from "./lib/theme-safety";
+import { applyAccessibilityCss } from "./lib/accessibility-css";
+import { removeRootVar, setRootVar } from "./lib/root-vars";
+import { useThemeChatHooks } from "./hooks/use-chat-theme";
+import { ServerConsoleHost } from "./components/layout/ServerConsoleHost";
+import { UiStyleOverridesInjector } from "./components/layout/UiStyleOverridesInjector";
 import { PersonalExtensionInjector } from "./components/layout/PersonalExtensionInjector";
 import { ModelDownloadModal } from "./components/modals/ModelDownloadModal";
 import { WhatsNewModal } from "./components/modals/WhatsNewModal";
+import { ServerRestartModal } from "./components/modals/ServerRestartModal";
+import { useRestartSheetFromOtherTabs } from "./hooks/use-server-restart";
 import { StorageMigrationNoticeModal } from "./components/modals/StorageMigrationNoticeModal";
 import { SeasonalGreetingModal } from "./components/modals/SeasonalGreetingModal";
+import { AiBasicsOffer } from "./components/onboarding/AiBasicsOffer";
 import { AppDialogRenderer } from "./components/ui/AppDialogRenderer";
 import { ChibiProfessorMariEasterEgg } from "./components/ui/ChibiProfessorMariEasterEgg";
 import { AppBannerHost } from "./components/layout/AppBannerHost";
@@ -33,20 +43,32 @@ import { APP_BANNER_BOTTOM_VARIABLE } from "./components/ui/AppBanner";
 import { AgentUpdatePrompter } from "./components/agents/AgentUpdatePrompter";
 import { Toaster, toast } from "sonner";
 import { i18n } from "./localization/i18n";
+import { isTouchDevice } from "./lib/touch-device";
+import { startThingsToTrySync, THINGS_TO_TRY_SETTINGS_PATH } from "./lib/things-to-try-progress";
 import {
   getDefaultAppAccentColor,
+  getVisualStyleDefaultAccent,
   getDefaultAppBackgroundColor,
   getDefaultChatChromeTextColor,
   isMobileShellViewport,
   MOBILE_SHELL_MEDIA_QUERY,
   useUIStore,
+  selectChatChromeTextColor,
+  schemeForTime,
 } from "./stores/ui.store";
-import { useOverhaulLook } from "./stores/overhaul.store";
+import { useOverhaulLook, useOverhaulStore } from "./stores/overhaul.store";
+import { loadOverhaulStyles } from "./lib/overhaul-styles";
+import { normalizeUiStyleOverride } from "./lib/ui-style-overrides";
 import { useSidecarStore } from "./stores/sidecar.store";
 import { useDialogStore } from "./stores/dialog.store";
+import { useRefreshOnReturn } from "./hooks/use-refresh-on-return";
+import { useChatStore } from "./stores/chat.store";
+import { useFloatingWindowStore } from "./stores/floating-window.store";
+import { useMobileChatSettingsNav } from "./features/chat-settings/mobile-nav";
+import { useChatSettingsSubpage } from "./features/chat-settings/subpage";
 import { api, requestTimeoutSignal } from "./lib/api-client";
 import { forceRefreshSpa, reloadBrowser } from "./lib/browser-runtime";
-import { recordClientError } from "./lib/client-runtime-diagnostics";
+import { isPageUnloading, recordClientError } from "./lib/client-runtime-diagnostics";
 import { showAppUpdatePrompt } from "./lib/app-update-prompt";
 import { UI_PERSISTENCE_HOST_COPY } from "./lib/ui-persistence";
 import { formatRuntimeBuild, getServerRuntimeBuild, isRuntimeBuildCurrent } from "./lib/runtime-build";
@@ -54,39 +76,57 @@ import {
   getCssColorFallback,
   getCssGradientColorStops,
   isCssGradient,
+  paintSrgbColor,
   RAINBOW_GRADIENT_PRESET,
 } from "./lib/css-colors";
-import { normalizeThemeCss } from "./lib/theme-css";
+import { normalizeThemeCss, themeShowsInScheme } from "./lib/theme-css";
+import { syncChatAddress } from "./lib/chat-insights";
 import {
   CHAT_WIDGET_COLOR_PROPERTIES,
   getChatWidgetColorRoles,
   getChatWidgetColorStyle,
 } from "./lib/chat-widget-colors";
+import { holdChatWidgetTextLeaves } from "./lib/chat-widget-text-leaves";
 import { getChatWidgetFontFamily, stripFontFamilyQuotes, toCssFontFamilyValue } from "./lib/font-family";
 import { useLegacyThemeMigration, useThemes } from "./hooks/use-themes";
 import { useSettingsSync } from "./hooks/use-settings-sync";
 import { useStorageMigrationNotice } from "./hooks/use-storage-migration-notice";
 import { useSeasonalTheme } from "./hooks/use-seasonal-theme";
 import { useCustomNotificationSoundStatus } from "./hooks/use-custom-notification-sound";
-import { useReducedAmbientEffects } from "./hooks/use-reduced-ambient-effects";
+import { useReducedAmbientEffects, useReducedMotionSetting } from "./hooks/use-reduced-ambient-effects";
 import { installLongTaskWarner } from "./lib/perf-diagnostics";
-import { getStoreBackLayers } from "./lib/back-layers";
+import { getStoreBackLayers, watchLibraryHubReturn } from "./lib/back-layers";
 import { initBackNavigation, syncBackNavigation } from "./lib/back-navigation";
+import { watchChatSettingsClose } from "./lib/chat-settings-close";
 import { setCustomNotificationSoundUrl } from "./lib/notification-sound";
-import { PHONE_TOAST_TOP_VARIABLE, watchPhoneToastTop } from "./lib/phone-toast-top";
+import {
+  PHONE_TOAST_TOP_VARIABLE,
+  TOAST_BOTTOM_VARIABLE,
+  toastPlacement,
+  watchPhoneToastTop,
+  watchToastBottom,
+} from "./lib/phone-toast-top";
 import { useCombatScreenStore } from "./stores/combat-screen.store";
+import { SpriteGeneratorHost } from "./components/ui/SpriteGeneratorHost";
+import { REDUCED_MOTION_QUERY } from "./hooks/use-match-media";
+import { BUILD_COMMIT, IS_LITE_BUILD } from "./lib/build-flags";
+import { customFontKeys } from "./lib/query-keys";
 
 const VERSION_CHECK_INTERVAL_MS = 5 * 60_000;
 // Against a frozen host the connection opens but is never answered; without a
 // deadline every visibility flip leaks one permanently-pending health fetch
 // until the browser's per-host connection pool is saturated (#5658).
 const VERSION_CHECK_TIMEOUT_MS = 10_000;
-const CLIENT_BUILD = formatRuntimeBuild(APP_VERSION, __MARINARA_BUILD_COMMIT__);
 // Fork, development builds only: the in-game dev chat (F1). The production build drops this branch and its chunk.
 const LazyDevChat = import.meta.env.DEV ? lazy(() => import("./components/devchat/DevChat")) : null;
+const CLIENT_BUILD = formatRuntimeBuild(APP_VERSION, BUILD_COMMIT);
 const LazyModalRenderer = lazy(() =>
   import("./components/layout/ModalRenderer").then((module) => ({ default: module.ModalRenderer })),
 );
+// The new layout's stylesheet downloads alongside the AppShell chunk instead of after it.
+if (typeof window !== "undefined" && useOverhaulStore.getState().enabled) {
+  void loadOverhaulStyles(isMobileShellViewport() ? "mobile" : "desktop").catch(() => undefined);
+}
 const LazyAppShell = lazy(() =>
   import("./components/layout/AppShell").then((module) => ({ default: module.AppShell })),
 );
@@ -121,6 +161,7 @@ const APP_ACCENT_CUSTOM_VARIABLES = [
   "--marinara-chat-chrome-accent-gradient",
 ] as const;
 const ACCENT_RGB_TICK_MS = 500;
+const SHELL_PANEL_ACCENT_QUIET_MS = 600;
 const ACCENT_RGB_SOLID_CYCLE_MS = 7_200;
 const ACCENT_RGB_GRADIENT_STOP_MS = 6_000;
 const CUSTOM_CURSOR_RECOLOR_SCROLL_FREEZE_MS = 360;
@@ -143,7 +184,10 @@ function formatRecoveryError(error: unknown) {
 }
 
 function getRecoveryChromeStyle(): CSSProperties {
-  const { appAccentColor, chatChromeTextColor, theme } = useUIStore.getState();
+  const state = useUIStore.getState();
+  const { appAccentColor: darkAccent, appAccentColorLight, theme } = state;
+  const chatChromeTextColor = selectChatChromeTextColor(state);
+  const appAccentColor = theme === "light" && appAccentColorLight.trim() ? appAccentColorLight : darkAccent;
   const defaultAccent = getDefaultAppAccentColor();
   const accentSource = appAccentColor.trim() || defaultAccent;
   const accent = getCssColorFallback(accentSource, getCssColorFallback(defaultAccent, "currentColor"));
@@ -158,22 +202,52 @@ function getRecoveryChromeStyle(): CSSProperties {
     "--ring": accent,
     "--marinara-app-accent-solid": accent,
     "--marinara-app-accent-gradient": accentGradient,
-    "--marinara-chat-chrome-accent": accent,
-    "--marinara-chat-chrome-accent-gradient": accentGradient,
+    "--marinara-chat-chrome-accent": `var(--mari-chrome-accent, ${accent})`,
+    "--marinara-chat-chrome-accent-gradient": `var(--mari-chrome-accent-gradient, ${accentGradient})`,
     "--marinara-chat-chrome-text": chromeText,
   } as CSSProperties;
 }
 
-export class AppRecoveryBoundary extends Component<{ children: ReactNode }, { error: unknown; hasError: boolean }> {
-  state: { error: unknown; hasError: boolean } = { error: null, hasError: false };
+/** Surfaces that follow a custom background: [variable, share of the text colour mixed in, %]. */
+const DERIVED_SURFACES: readonly [string, number][] = [
+  ["--card", 6],
+  ["--popover", 8],
+  ["--secondary", 11],
+  ["--muted", 11],
+  ["--input", 14],
+  ["--sidebar", 3],
+  ["--border", 16],
+  ["--sidebar-border", 16],
+];
+
+type RecoveryState = { error: unknown; hasError: boolean; componentStack: string };
+
+/**
+ * The innermost components the crash happened in, one per line ("at CardEditor (…/index.js:1:2)"), so a report of the
+ * crash card says where it happened, not only what (QC panel 5, p2-08).
+ */
+function recoveryComponentTrail(componentStack: string | null | undefined, limit = 4): string {
+  return (componentStack ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, limit)
+    .join("\n");
+}
+
+export class AppRecoveryBoundary extends Component<{ children: ReactNode }, RecoveryState> {
+  state: RecoveryState = { error: null, hasError: false, componentStack: "" };
 
   static getDerivedStateFromError(error: unknown) {
     return { error, hasError: true };
   }
 
   componentDidCatch(error: unknown, info: ErrorInfo) {
+    // A reload in Firefox fails the code still loading: not the app's error, and the page is going anyway.
+    if (isPageUnloading()) return;
     recordClientError("render-error", error);
     console.error("[AppRecoveryBoundary] Unhandled render error", error, info.componentStack);
+    this.setState({ componentStack: recoveryComponentTrail(info.componentStack) });
   }
 
   private resetLocalUiState = () => {
@@ -189,15 +263,28 @@ export class AppRecoveryBoundary extends Component<{ children: ReactNode }, { er
     reloadBrowser("reset-ui");
   };
 
+  /** Display Size is kept on this device only, so this reset never comes back from the server. */
+  private resetTextSize = () => {
+    useUIStore.getState().setFontSize(17 as Parameters<ReturnType<typeof useUIStore.getState>["setFontSize"]>[0]);
+    reloadBrowser("render-recovery");
+  };
+
+  private safeModeReload = () => {
+    useThemeSafetyStore.getState().enterSafeMode("url");
+    reloadBrowser("render-recovery");
+  };
+
   render() {
     if (!this.state.hasError) return this.props.children;
-    const errorMessage = formatRecoveryError(this.state.error);
+    const trail = this.state.componentStack;
+    const errorMessage = formatRecoveryError(this.state.error) + (trail ? `\n\n${trail}` : "");
     const recoveryChromeStyle = getRecoveryChromeStyle();
 
     return (
       <Translation>
         {(t) => (
           <div
+            data-app-recovery=""
             className="mari-chrome-token-scope flex min-h-screen items-center justify-center bg-[var(--background)] px-4 text-[var(--marinara-chat-chrome-panel-text)]"
             style={recoveryChromeStyle}
           >
@@ -208,7 +295,10 @@ export class AppRecoveryBoundary extends Component<{ children: ReactNode }, { er
               <p className="mt-2 text-sm text-[var(--marinara-chat-chrome-panel-muted)]">
                 {t("ui.app.recovery.description")}
               </p>
-              <pre className="mari-chrome-accent-text-muted mari-accent-animated mt-3 max-h-32 overflow-auto rounded-lg border border-[var(--marinara-chat-chrome-panel-border)] bg-[var(--marinara-chat-chrome-highlight-bg)] p-2 text-xs">
+              <pre
+                data-app-recovery-message=""
+                className="mari-chrome-accent-text-muted mari-accent-animated mt-3 max-h-32 overflow-auto rounded-lg border border-[var(--marinara-chat-chrome-panel-border)] bg-[var(--marinara-chat-chrome-highlight-bg)] p-2 text-xs"
+              >
                 {errorMessage}
               </pre>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -218,6 +308,14 @@ export class AppRecoveryBoundary extends Component<{ children: ReactNode }, { er
                   className="mari-chrome-control mari-chrome-control--selected px-3 py-2 text-sm"
                 >
                   {t("ui.app.recovery.reload")}
+                </button>
+                {useUIStore.getState().fontSize !== 17 ? (
+                  <button type="button" onClick={this.resetTextSize} className="mari-chrome-control px-3 py-2 text-sm">
+                    {t("theming.recovery.resetTextSize", "Reset text size")}
+                  </button>
+                ) : null}
+                <button type="button" onClick={this.safeModeReload} className="mari-chrome-control px-3 py-2 text-sm">
+                  {t("theming.recovery.safeMode", "Reload without custom theme")}
                 </button>
                 <button
                   type="button"
@@ -246,10 +344,6 @@ function syncRangeSliderProgress(input: HTMLInputElement) {
   const span = max - min;
   const percent = Number.isFinite(span) && span > 0 ? ((value - min) / span) * 100 : 0;
   input.style.setProperty("--range-progress", `${Math.max(0, Math.min(100, percent))}%`);
-}
-
-function escapeSvgAttribute(value: string) {
-  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 let colorProbe: HTMLSpanElement | null = null;
@@ -313,6 +407,9 @@ function normalizeCursorColorForSvg(color: string, fallback: string) {
 
 function resolveCssColor(color: string, fallback: string) {
   if (typeof document === "undefined") return fallback;
+  // A plain hex accent needs no probe. Reading the probe's computed style forced a whole-page style pass
+  // while the app was starting (~100 ms on a slowed phone).
+  if (/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(color.trim())) return color.trim();
   if (!colorProbe) {
     colorProbe = document.createElement("span");
     colorProbe.setAttribute("aria-hidden", "true");
@@ -343,18 +440,18 @@ function getAccentCursorColors(accent: string, theme: "dark" | "light") {
 }
 
 function getAccentCursorValue(fill: string, stroke: string) {
-  const svg = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3L10 20L12 12L20 10L3 3Z" fill="${escapeSvgAttribute(fill)}" stroke="${stroke}" stroke-width="1"/></svg>`;
+  const svg = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3L10 20L12 12L20 10L3 3Z" fill="${escapeXmlAttribute(fill)}" stroke="${stroke}" stroke-width="1"/></svg>`;
 
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 3 3`;
 }
 
-function setAccentCursorVariable(root: HTMLElement, accent: string, theme: "dark" | "light") {
+function setAccentCursorVariable(_root: HTMLElement, accent: string, theme: "dark" | "light") {
   const { fill, stroke } = getAccentCursorColors(accent, theme);
   const nextCursor = getAccentCursorValue(fill, stroke);
 
-  root.style.setProperty("--marinara-custom-cursor-fill", fill);
-  root.style.setProperty("--marinara-custom-cursor-stroke", stroke);
-  root.style.setProperty("--cursor-pink", nextCursor);
+  setRootVar("--marinara-custom-cursor-fill", fill);
+  setRootVar("--marinara-custom-cursor-stroke", stroke);
+  setRootVar("--cursor-pink", nextCursor);
 }
 
 function getSolidAccentGradient(accent: string) {
@@ -373,10 +470,6 @@ function getAccentGlow(accent: string, theme: "dark" | "light") {
 
 function stripCssComments(css: string) {
   return css.replace(/\/\*[\s\S]*?\*\//g, "");
-}
-
-function escapeRegExp(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function readCssCustomProperty(css: string, name: string) {
@@ -424,16 +517,16 @@ function applyAppAccentVariables({
   theme: "dark" | "light";
   updateCursor?: boolean;
 }) {
-  root.style.setProperty("--primary", accent);
-  root.style.setProperty("--ring", accent);
-  root.style.setProperty("--accent", getAccentSurface(surfaceAccent, theme));
-  root.style.setProperty("--sidebar-accent", `color-mix(in srgb, ${surfaceAccent} 12%, transparent)`);
-  root.style.setProperty("--sidebar-accent-foreground", accent);
-  root.style.setProperty("--glow-primary", getAccentGlow(surfaceAccent, theme));
-  root.style.setProperty("--marinara-app-accent-solid", accent);
-  root.style.setProperty("--marinara-app-accent-gradient", gradient);
-  root.style.setProperty("--marinara-chat-chrome-accent", accent);
-  root.style.setProperty("--marinara-chat-chrome-accent-gradient", gradient);
+  setRootVar("--primary", accent);
+  setRootVar("--ring", accent);
+  setRootVar("--accent", getAccentSurface(surfaceAccent, theme));
+  setRootVar("--sidebar-accent", `color-mix(in srgb, ${surfaceAccent} 12%, transparent)`);
+  setRootVar("--sidebar-accent-foreground", accent);
+  setRootVar("--glow-primary", getAccentGlow(surfaceAccent, theme));
+  setRootVar("--marinara-app-accent-solid", accent);
+  setRootVar("--marinara-app-accent-gradient", gradient);
+  setRootVar("--marinara-chat-chrome-accent", `var(--mari-chrome-accent, ${accent})`);
+  setRootVar("--marinara-chat-chrome-accent-gradient", `var(--mari-chrome-accent-gradient, ${gradient})`);
   if (updateCursor) setAccentCursorVariable(root, accent, theme);
 }
 
@@ -459,8 +552,8 @@ function getGradientRgbAccent(stops: string[]) {
   return `color-mix(in srgb, ${stops[fromIndex]} ${fromPercent}%, ${stops[toIndex]} ${toPercent}%)`;
 }
 
-function clearCustomAppAccentVariables(root: HTMLElement) {
-  APP_ACCENT_CUSTOM_VARIABLES.forEach((variable) => root.style.removeProperty(variable));
+function clearCustomAppAccentVariables(_root: HTMLElement) {
+  APP_ACCENT_CUSTOM_VARIABLES.forEach((variable) => removeRootVar(variable));
 }
 
 function canRunAccentAnimation(reducedMotionQuery: MediaQueryList, forcePaused = false) {
@@ -490,10 +583,9 @@ async function recoverFromVersionSkew(serverVersion: string) {
 export function App() {
   useRefreshLocalContext();
   const theme = useUIStore((s) => s.theme);
-  const notificationPosition = useUIStore((s) => s.notificationPosition);
+  const toastPosition = useUIStore((s) => s.toastPosition);
   const omnibarOpen = useUIStore((s) => s.omnibarOpen);
   const [isMobileShell, setIsMobileShell] = useState(isMobileShellViewport);
-  const isLite = import.meta.env.VITE_MARINARA_LITE === "true";
   const fontSize = useUIStore((s) => s.fontSize);
   const language = useUIStore((s) => s.language);
   const visualTheme = useUIStore((s) => s.visualTheme);
@@ -510,17 +602,33 @@ export function App() {
   const chatWidgetApplyShape = useUIStore((s) => s.chatWidgetApplyShape);
   const chatWidgetApplyColors = useUIStore((s) => s.chatWidgetApplyColors);
   const chatFontOpacity = useUIStore((s) => s.chatFontOpacity);
-  const appBackgroundColor = useUIStore((s) => s.appBackgroundColor);
-  const appAccentColor = useUIStore((s) => s.appAccentColor);
+  // Each scheme has its own background and accent (theming panel batch 2): Light mode's background
+  // never falls back to Dark's, and its accent follows Dark's until it gets its own. The UI Editor's
+  // Whole app background (its draft first, as Save keeps it) paints over the scheme background while set.
+  const appBackgroundColor = useUIStore(
+    (s) =>
+      (s.uiStylePreview?.target === "app"
+        ? normalizeUiStyleOverride(s.uiStylePreview.override)?.background
+        : s.uiStyleOverrides.app?.background) ??
+      (s.theme === "light" ? s.appBackgroundColorLight : s.appBackgroundColor),
+  );
+  const appAccentColor = useUIStore((s) =>
+    s.theme === "light" && s.appAccentColorLight.trim() ? s.appAccentColorLight : s.appAccentColor,
+  );
   const appAccentPulseMode = useUIStore((s) => s.appAccentPulseMode);
   const appAccentRgbMode = useUIStore((s) => s.appAccentRgbMode);
+  const tintMenus = useUIStore((s) => s.tintMenus);
   const customCursorEnabled = useUIStore((s) => s.customCursorEnabled);
   const reduceAmbientEffects = useReducedAmbientEffects();
+  // Accessibility › Reduce motion (transitions and animations); Effects › Reduce ambient effects alone leaves them.
+  const reduceMotion = useReducedMotionSetting();
   // In a fight on a board colour is information (whose turn, what may be aimed at), so the accent
   // holds still while one is on screen rather than drifting as if something changed.
   const fightOnScreen = useCombatScreenStore((state) => state.round !== null || state.tacticalShowing);
-  const chatChromeTextColor = useUIStore((s) => s.chatChromeTextColor);
+  const chatChromeTextColor = useUIStore(selectChatChromeTextColor);
   const hasModalOpen = useUIStore((s) => s.modal !== null);
+  useRestartSheetFromOtherTabs();
+  const restartModal = useUIStore((s) => (s.modal?.type === "server-restart" ? s.modal : null));
   const rightPanelOpen = useUIStore((s) => s.rightPanelOpen);
   const rightPanel = useUIStore((s) => s.rightPanel);
   const settingsTab = useUIStore((s) => s.settingsTab);
@@ -528,12 +636,24 @@ export function App() {
   const { data: syncedThemes = [] } = useThemes();
   const { data: customNotificationSound } = useCustomNotificationSoundStatus();
   const activeCustomTheme = useMemo(() => syncedThemes.find((themeItem) => themeItem.isActive) ?? null, [syncedThemes]);
+  // A theme switched off for this colour scheme (Made for the other one) doesn't lend the app its accent either.
+  const activeThemeFitsScheme = !!activeCustomTheme && themeShowsInScheme(activeCustomTheme.meta?.colorScheme, theme);
   const themeAccentPulseConfig = useMemo(
-    () => getThemeAccentPulseConfig(activeCustomTheme?.css),
-    [activeCustomTheme?.css],
+    () => getThemeAccentPulseConfig(activeThemeFitsScheme ? activeCustomTheme?.css : null),
+    [activeThemeFitsScheme, activeCustomTheme?.css],
   );
   useLegacyThemeMigration();
   useSettingsSync();
+  // "Things to try" progress follows you between devices (QC panel 4 #43).
+  useEffect(
+    () =>
+      startThingsToTrySync({
+        get: () => api.get<{ value: string | null }>(THINGS_TO_TRY_SETTINGS_PATH),
+        put: (value) => api.put(THINGS_TO_TRY_SETTINGS_PATH, { value }),
+      }),
+    [],
+  );
+  useRefreshOnReturn();
   useMigrateFeatureModels();
   const showDownloadModal = useSidecarStore((s) => s.showDownloadModal);
   const setShowDownloadModal = useSidecarStore((s) => s.setShowDownloadModal);
@@ -547,6 +667,7 @@ export function App() {
   const [chatWindowIntroOpen, setChatWindowIntroOpen] = useState(false);
   const seasonal = useSeasonalTheme();
   const [seasonalGreetingOpen, setSeasonalGreetingOpen] = useState(false);
+  const [aiBasicsOfferOpen, setAiBasicsOfferOpen] = useState(false);
   const handleWhatsNewResolved = useCallback(() => setWhatsNewResolved(true), []);
   // Shares the modal's query via the cache; gating the prompter on the QUERY
   // (pending or a notice still waiting) instead of the modal's open state
@@ -557,6 +678,117 @@ export function App() {
   useEffect(() => {
     setCustomNotificationSoundUrl(customNotificationSound?.url ?? null);
   }, [customNotificationSound?.url]);
+
+  // Appearance > Color Scheme > Follow system / Follow time of day: flips Dark and Light by itself.
+  // Themes already style both ([data-theme="dark"], [data-theme="light"]), so they follow too.
+  const themeAuto = useUIStore((s) => s.themeAuto);
+  const themeDayStart = useUIStore((s) => s.themeDayStart);
+  const themeNightStart = useUIStore((s) => s.themeNightStart);
+  useEffect(() => {
+    if (themeAuto === "off") return;
+    const query = window.matchMedia?.("(prefers-color-scheme: light)");
+    const apply = () => {
+      const want =
+        themeAuto === "system"
+          ? query?.matches
+            ? "light"
+            : "dark"
+          : schemeForTime(new Date(), themeDayStart, themeNightStart);
+      if (useUIStore.getState().theme !== want) useUIStore.setState({ theme: want });
+    };
+    apply();
+    const timer = themeAuto === "time" ? window.setInterval(apply, 30_000) : undefined;
+    query?.addEventListener("change", apply);
+    document.addEventListener("visibilitychange", apply);
+    // Anything else that writes the scheme while it is automatic (settings arriving from another
+    // device, a restored backup) is corrected at once rather than at the next 30 s tick.
+    const unsubscribe = useUIStore.subscribe((state, previous) => {
+      if (state.theme !== previous.theme && state.themeAuto !== "off") apply();
+    });
+    return () => {
+      unsubscribe();
+      if (timer) window.clearInterval(timer);
+      query?.removeEventListener("change", apply);
+      document.removeEventListener("visibilitychange", apply);
+    };
+  }, [themeAuto, themeDayStart, themeNightStart]);
+
+  // Appearance > Roleplay messages > Hide line under names (theme-tokens.css reads the attribute).
+  const hideMessageNameRule = useUIStore((s) => s.hideMessageNameRule);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (hideMessageNameRule) root.dataset.mariHideNameRule = "";
+    else delete root.dataset.mariHideNameRule;
+  }, [hideMessageNameRule]);
+
+  // Settings > Appearance > Chat backgrounds > Theme overlays: styles/chat-background-overlays.css reads it.
+  const chatBackgroundOverlays = useUIStore((s) => s.chatBackgroundOverlays);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (chatBackgroundOverlays === "full") delete root.dataset.mariChatOverlays;
+    else root.dataset.mariChatOverlays = chatBackgroundOverlays;
+  }, [chatBackgroundOverlays]);
+
+  // Settings > Appearance > Accessibility (theming panel batch 6): styles/accessibility.css reads these.
+  const a11yLineHeight = useUIStore((s) => s.a11yLineHeight);
+  const a11yLetterSpacing = useUIStore((s) => s.a11yLetterSpacing);
+  const a11yStrongFocus = useUIStore((s) => s.a11yStrongFocus);
+  const a11yContrast = useUIStore((s) => s.a11yContrast);
+  const a11yColorBlindSafe = useUIStore((s) => s.a11yColorBlindSafe);
+  const a11yBackdropStrength = useUIStore((s) => s.a11yBackdropStrength);
+  const a11yScheme = useUIStore((s) => s.theme);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (a11yLineHeight > 1) {
+      root.dataset.mariA11yLineHeight = String(a11yLineHeight);
+      root.style.setProperty("--mari-a11y-line-height", String(a11yLineHeight));
+    } else {
+      delete root.dataset.mariA11yLineHeight;
+      root.style.removeProperty("--mari-a11y-line-height");
+    }
+    if (a11yLetterSpacing > 0) {
+      root.dataset.mariA11yLetterSpacing = String(a11yLetterSpacing);
+      root.style.setProperty("--mari-a11y-letter-spacing", `${a11yLetterSpacing}em`);
+    } else {
+      delete root.dataset.mariA11yLetterSpacing;
+      root.style.removeProperty("--mari-a11y-letter-spacing");
+    }
+    if (a11yStrongFocus) root.dataset.mariA11yFocus = "";
+    else delete root.dataset.mariA11yFocus;
+    if (a11yColorBlindSafe) root.dataset.mariCvdSafe = "";
+    else delete root.dataset.mariCvdSafe;
+
+    const query = window.matchMedia?.("(prefers-contrast: more)");
+    const applyContrast = () => {
+      const more = a11yContrast === "on" || (a11yContrast === "system" && !!query?.matches);
+      if (more) root.dataset.mariContrast = "more";
+      else delete root.dataset.mariContrast;
+      // The values themselves go into the protected layer as literals (lib/accessibility-css.ts).
+      applyAccessibilityCss({
+        lineHeight: a11yLineHeight,
+        letterSpacing: a11yLetterSpacing,
+        strongFocus: a11yStrongFocus,
+        highContrast: more,
+        colorBlindSafe: a11yColorBlindSafe,
+        reduceMotion,
+        backdropStrength: a11yBackdropStrength,
+        scheme: a11yScheme === "light" ? "light" : "dark",
+      });
+    };
+    applyContrast();
+    if (a11yContrast !== "system" || !query) return;
+    query.addEventListener("change", applyContrast);
+    return () => query.removeEventListener("change", applyContrast);
+  }, [
+    a11yLineHeight,
+    a11yLetterSpacing,
+    a11yStrongFocus,
+    a11yContrast,
+    a11yColorBlindSafe,
+    a11yBackdropStrength,
+    a11yScheme,
+    reduceMotion,
+  ]);
 
   // [#3104 diagnostic] warn on long main-thread tasks (see lib/perf-diagnostics.ts)
   useEffect(() => {
@@ -579,7 +811,7 @@ export function App() {
   }, []);
 
   // While the omnibar is open the toast moves to bottom-right on desktop and to the top, under the
-  // omnibar header, on the mobile shell (N3, slice 46), so it covers neither the search field nor Mari's
+  // omnibar header, on the mobile shell, so it covers neither the search field nor Mari's
   // composer; same viewport check AppShell uses for layout decisions.
   useEffect(() => {
     const mq = window.matchMedia(MOBILE_SHELL_MEDIA_QUERY);
@@ -592,18 +824,28 @@ export function App() {
     };
   }, []);
 
-  // A phone toast sits below the header rows at the top, never over their controls (lib/phone-toast-top).
+  // A top toast sits below the header rows at the top, never over their controls (lib/phone-toast-top).
   const toasterHostRef = useRef<HTMLDivElement>(null);
-  const phoneToastsAtTop = isMobileShell && (omnibarOpen || notificationPosition !== "bottom");
+  // Notification position picks the edge on every layout, bottom by default (toastPlacement in lib/phone-toast-top).
+  const toastPlace = toastPlacement({ isMobileShell, omnibarOpen, toastPosition });
+  const toastsAtTop = toastPlace.atTop;
+  const cornerToasts = toastPlace.corner;
   // Top toasts, such as the lasting update notice, stack under an app banner instead of over it.
   const belowAppBanner = `calc(var(${APP_BANNER_BOTTOM_VARIABLE}, 0px) + 8px)`;
-  const phoneToastOffsetTop = omnibarOpen
-    ? "calc(env(safe-area-inset-top) + 5rem)"
-    : `max(calc(env(safe-area-inset-top) + 3.5rem), var(${PHONE_TOAST_TOP_VARIABLE}, 0px), ${belowAppBanner})`;
+  const phoneToastOffsetTop = !isMobileShell
+    ? `max(4rem, var(${PHONE_TOAST_TOP_VARIABLE}, 0px), ${belowAppBanner})`
+    : omnibarOpen
+      ? "calc(env(safe-area-inset-top) + 5rem)"
+      : `max(calc(env(safe-area-inset-top) + 3.5rem), var(${PHONE_TOAST_TOP_VARIABLE}, 0px), ${belowAppBanner})`;
   useLayoutEffect(() => {
-    if (!phoneToastsAtTop || !toasterHostRef.current) return;
-    return watchPhoneToastTop(toasterHostRef.current);
-  }, [phoneToastsAtTop]);
+    if (!toastsAtTop || !toasterHostRef.current) return;
+    return watchPhoneToastTop(toasterHostRef.current, { column: !isMobileShell });
+  }, [toastsAtTop, isMobileShell]);
+  // A bottom toast (the corner, or a phone's bottom edge) keeps above the composer and a dialog's buttons.
+  useLayoutEffect(() => {
+    if (toastsAtTop || !toasterHostRef.current) return;
+    return watchToastBottom(toasterHostRef.current);
+  }, [toastsAtTop]);
 
   // Hardware / gesture back dismisses the topmost overlay instead of exiting.
   useEffect(() => {
@@ -612,12 +854,27 @@ export function App() {
     syncBackNavigation();
     const unsubscribeUI = useUIStore.subscribe(syncBackNavigation);
     const unsubscribeDialog = useDialogStore.subscribe(syncBackNavigation);
+    // New layout on phones: pages, the Chats / Library page and the Chat settings sheet are back layers too.
+    const unsubscribeOverhaul = useOverhaulStore.subscribe(syncBackNavigation);
+    const unsubscribeChat = useChatStore.subscribe(syncBackNavigation);
+    const unsubscribeWindows = useFloatingWindowStore.subscribe(syncBackNavigation);
+    const unsubscribeChatSettingsNav = useMobileChatSettingsNav.subscribe(syncBackNavigation);
+    const unsubscribeChatSettingsSubpage = useChatSettingsSubpage.subscribe(syncBackNavigation);
+    const unwatchLibraryHub = watchLibraryHubReturn();
+    const unwatchChatSettingsClose = watchChatSettingsClose();
     // Whether a shell panel counts as an overlay depends on the viewport.
     const shellQuery = window.matchMedia(MOBILE_SHELL_MEDIA_QUERY);
     shellQuery.addEventListener("change", syncBackNavigation);
     return () => {
       unsubscribeUI();
       unsubscribeDialog();
+      unsubscribeOverhaul();
+      unsubscribeChat();
+      unsubscribeWindows();
+      unsubscribeChatSettingsNav();
+      unsubscribeChatSettingsSubpage();
+      unwatchLibraryHub();
+      unwatchChatSettingsClose();
       shellQuery.removeEventListener("change", syncBackNavigation);
     };
   }, []);
@@ -664,8 +921,11 @@ export function App() {
 
   // Fetch sidecar status on mount so the Local AI card is populated when opened later.
   useEffect(() => {
-    if (!isLite) void fetchSidecarStatus();
+    if (!IS_LITE_BUILD) void fetchSidecarStatus();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The address names the open chat as `/?chat=<id>` (#10436), the link a tapped push notification opens (#9752).
+  useEffect(() => syncChatAddress(), []);
 
   // Apply theme + font size to the document root whenever they change
   useEffect(() => {
@@ -698,11 +958,17 @@ export function App() {
     const resolvedBackground = getCssColorFallback(background, defaultBackground);
 
     if (background) {
-      root.style.setProperty("--background", resolvedBackground);
-      root.style.setProperty("--marinara-app-background-paint", background);
+      setRootVar("--background", resolvedBackground);
+      setRootVar("--marinara-app-background-paint", background);
+      // Panels, inputs and cards take their shade from the chosen background, a step towards the text
+      // colour each, instead of keeping the scheme's own surfaces (theming panel batch 2).
+      for (const [variable, share] of DERIVED_SURFACES) {
+        setRootVar(variable, `color-mix(in srgb, ${resolvedBackground} ${100 - share}%, var(--foreground) ${share}%)`);
+      }
     } else {
-      root.style.removeProperty("--background");
-      root.style.removeProperty("--marinara-app-background-paint");
+      removeRootVar("--background");
+      removeRootVar("--marinara-app-background-paint");
+      for (const [variable] of DERIVED_SURFACES) removeRootVar(variable);
     }
 
     const syncLiteralBackground = () => {
@@ -715,33 +981,26 @@ export function App() {
       let literalBackground = getCssColorFallback(computedBackground, resolvedBackground);
       // Flatten translucent shell surfaces over the app background. Browser
       // chrome needs an opaque color, and sidebars retain the Home menu surface.
-      const canvas = document.createElement("canvas");
-      canvas.width = canvas.height = 1;
-      const context = canvas.getContext("2d");
-      // WebKit can refuse canvas reads under memory pressure (InvalidStateError);
-      // keep the unflattened color then instead of crashing the app shell.
-      if (context) {
-        try {
-          context.fillStyle = defaultBackground;
-          context.fillRect(0, 0, 1, 1);
-          context.fillStyle = literalBackground;
-          context.fillRect(0, 0, 1, 1);
-          const backgroundPixels = context.getImageData(0, 0, 1, 1);
-          context.fillStyle = computedStyle.getPropertyValue("--card").trim();
-          context.fillRect(0, 0, 1, 1);
-          const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
-          const shellSurface = `rgb(${red}, ${green}, ${blue})`;
-          root.style.setProperty("--marinara-shell-surface", shellSurface);
-          context.putImageData(backgroundPixels, 0, 0);
-          context.fillStyle = computedStyle.getPropertyValue("--marinara-topbar-surface").trim();
-          context.fillRect(0, 0, 1, 1);
-          const [topbarRed, topbarGreen, topbarBlue] = context.getImageData(0, 0, 1, 1).data;
-          literalBackground = `rgb(${topbarRed}, ${topbarGreen}, ${topbarBlue})`;
-        } catch (error) {
-          console.warn("[theme] Could not read the canvas to flatten the page backing", error);
-        }
-      }
-      root.style.setProperty("--marinara-page-backing", literalBackground);
+      // A hidden probe resolves each color against the theme's color scheme (so light-dark() takes the
+      // theme's branch), and the blending is done here. Canvas pixels can't be trusted: Firefox's
+      // resistFingerprinting and canvas blockers hand back random ones, which painted the sidebar and
+      // editors a random color (#9791), and WebKit can refuse to read them under memory pressure (#7241).
+      const probe = root.appendChild(document.createElement("span"));
+      // Inline !important keeps theme CSS (a forced color, a transition) and forced-colors mode off it.
+      probe.style.cssText =
+        "display: none !important; transition: none !important; forced-color-adjust: none !important";
+      const paint = (below: readonly number[], color: string) => {
+        probe.style.setProperty("color", "transparent", "important");
+        // Wrapped in an sRGB mix, hex, oklch() or an oklab mix reads back as color(srgb …) as well.
+        probe.style.setProperty("color", `color-mix(in srgb, ${color} 100%, transparent)`, "important");
+        return paintSrgbColor(below, getComputedStyle(probe).color);
+      };
+      const toRgb = (channels: readonly number[]) => `rgb(${channels.map(Math.round).join(", ")})`;
+      const backdrop = paint(paint([0, 0, 0], defaultBackground), literalBackground);
+      setRootVar("--marinara-shell-surface", toRgb(paint(backdrop, computedStyle.getPropertyValue("--card").trim())));
+      literalBackground = toRgb(paint(backdrop, computedStyle.getPropertyValue("--marinara-topbar-surface").trim()));
+      probe.remove();
+      setRootVar("--marinara-page-backing", literalBackground);
       root.style.setProperty("background-color", literalBackground, "important");
       document.body.style.setProperty("background-color", literalBackground, "important");
       document.querySelector('meta[name="theme-color"]')?.setAttribute("content", literalBackground);
@@ -784,11 +1043,13 @@ export function App() {
 
   useEffect(() => {
     const root = document.documentElement;
-    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reducedMotionQuery = window.matchMedia(REDUCED_MOTION_QUERY);
     const accent = appAccentColor.trim();
     // The Stage visual theme (UI overhaul preview) brings its own steady brass accent.
     const stageDefaultAccent = visualTheme === "stage" && !accent;
-    const defaultAccent = stageDefaultAccent ? (theme === "light" ? "#a8322f" : "#d9a441") : getDefaultAppAccentColor();
+    const defaultAccent = stageDefaultAccent
+      ? getVisualStyleDefaultAccent("stage", theme).color
+      : getDefaultAppAccentColor();
     const defaultSolidAccent = getCssColorFallback(defaultAccent, "currentColor");
     const accentSource = accent || themeAccentPulseConfig.source || defaultAccent;
     const solidAccent = getCssColorFallback(accentSource, defaultSolidAccent);
@@ -805,9 +1066,20 @@ export function App() {
       !overhaulLook &&
       (appAccentRgbMode || (appAccentPulseMode && !stageDefaultAccent) || themeAccentPulseConfig.enabled);
     const usesTimerDrivenAccentAnimation = accentAnimationEnabled;
+    // The new layout's version: a CSS filter animation on a few accent spots (overhaul.css,
+    // "Accent effects"). Nothing is rewritten per frame, so the rest of the page stays idle.
+    const accentFx = !overhaulLook
+      ? null
+      : appAccentRgbMode
+        ? "rgb"
+        : (appAccentPulseMode && !stageDefaultAccent) || themeAccentPulseConfig.enabled
+          ? "pulse"
+          : null;
+    if (accentFx && !reduceAmbientEffects) root.dataset.mariAccentFx = accentFx;
+    else delete root.dataset.mariAccentFx;
 
-    root.style.setProperty("--marinara-app-accent-static", solidAccent);
-    root.style.setProperty(
+    setRootVar("--marinara-app-accent-static", solidAccent);
+    setRootVar(
       "--marinara-app-accent-static-gradient",
       accentIsGradient ? accentSource : getSolidAccentGradient(solidAccent),
     );
@@ -905,16 +1177,20 @@ export function App() {
         // Pulse only the foreground-facing accent tokens. Recomputing surface,
         // sidebar, and glow tokens on every tick forces Firefox to restyle most
         // of the app and can briefly starve an otherwise independent canvas.
-        root.style.setProperty("--primary", liveAccent);
-        root.style.setProperty("--ring", liveAccent);
-        root.style.setProperty("--marinara-app-accent-solid", liveAccent);
-        root.style.setProperty("--marinara-app-accent-gradient", liveGradient);
-        root.style.setProperty("--marinara-chat-chrome-accent", liveAccent);
-        root.style.setProperty("--marinara-chat-chrome-accent-gradient", liveGradient);
+        setRootVar("--primary", liveAccent);
+        setRootVar("--ring", liveAccent);
+        setRootVar("--marinara-app-accent-solid", liveAccent);
+        setRootVar("--marinara-app-accent-gradient", liveGradient);
+        setRootVar("--marinara-chat-chrome-accent", `var(--mari-chrome-accent, ${liveAccent})`);
+        setRootVar("--marinara-chat-chrome-accent-gradient", `var(--mari-chrome-accent-gradient, ${liveGradient})`);
       }
       setAccentModeDataset();
     };
 
+    // Whether the steady accent is already on the page. Focus moves on every tap, and re-applying
+    // it then re-resolved the cursor color on a probe element, which made Safari (WebKit) restyle
+    // the whole page twice per tab switch.
+    let staticAccentApplied = false;
     const stopAccentAnimation = () => {
       if (accentAnimationTimer !== null) {
         window.clearTimeout(accentAnimationTimer);
@@ -922,15 +1198,34 @@ export function App() {
       }
       delete root.dataset.marinaraAccentAnimation;
       applyStaticAccent();
+      staticAccentApplied = true;
     };
 
+    // Only the ticks stop. The root attribute stays: rules such as `html[data-marinara-accent-animation] *`
+    // key on it, so removing it on every text-field focus restyled the whole document (~340 ms on a
+    // 212-entry lorebook when a picker's search field took focus), and again on blur.
     const pauseAccentAnimation = () => {
       if (accentAnimationTimer !== null) {
         window.clearTimeout(accentAnimationTimer);
         accentAnimationTimer = null;
       }
-      delete root.dataset.marinaraAccentAnimation;
     };
+
+    // Motion's spring slides do not necessarily appear in document.getAnimations().
+    // Cover their opening/closing work and resize drags before a root-token tick can interrupt them.
+    let shellPanelQuietUntil = 0;
+    const unsubscribeShellMotion = useUIStore.subscribe((state, previous) => {
+      if (
+        state.sidebarOpen !== previous.sidebarOpen ||
+        state.rightPanelOpen !== previous.rightPanelOpen ||
+        state.trackerPanelOpen !== previous.trackerPanelOpen ||
+        state.sidebarWidth !== previous.sidebarWidth ||
+        state.rightPanelWidth !== previous.rightPanelWidth ||
+        state.trackerPanelSizeProfile !== previous.trackerPanelSizeProfile
+      ) {
+        shellPanelQuietUntil = performance.now() + SHELL_PANEL_ACCENT_QUIET_MS;
+      }
+    });
 
     const queueAccentAnimationTick = () => {
       if (accentAnimationTimer !== null) return;
@@ -944,13 +1239,24 @@ export function App() {
           stopAccentAnimation();
           return;
         }
-
-        applyLiveAccent();
+        // A tick restyles the whole app; skip it while a sidebar slides so the slide does not stall.
+        const sidebarSliding =
+          document.documentElement.dataset.marinaraResizing === "col" ||
+          performance.now() < shellPanelQuietUntil ||
+          document.getAnimations?.()?.some(
+            (animation) =>
+              // Only the slot's own width slide; a theme animation on the slot must not freeze the accent.
+              animation instanceof CSSTransition &&
+              animation.transitionProperty === "width" &&
+              (animation.effect as KeyframeEffect | null)?.target?.classList.contains("mari-shell-panel-slot"),
+          );
+        if (!sidebarSliding) applyLiveAccent();
         queueAccentAnimationTick();
       }, ACCENT_RGB_TICK_MS);
     };
 
     const startAccentAnimation = () => {
+      staticAccentApplied = false;
       root.dataset.marinaraAccentAnimation =
         animatedAccentIsGradient && animatedGradientStops.length > 1 ? "gradient" : "solid";
       if (usesTimerDrivenAccentAnimation) {
@@ -968,7 +1274,7 @@ export function App() {
         } else {
           startAccentAnimation();
         }
-      } else {
+      } else if (!staticAccentApplied || accentAnimationTimer !== null) {
         stopAccentAnimation();
       }
     };
@@ -978,12 +1284,20 @@ export function App() {
     };
 
     if (accentAnimationEnabled) {
+      // Ticks only touch foreground tokens, so set surface, sidebar and glow once here.
+      if (accent) applyStaticAccent();
+      else {
+        for (const name of ["--accent", "--sidebar-accent", "--sidebar-accent-foreground", "--glow-primary"]) {
+          root.style.removeProperty(name);
+        }
+      }
       // Keep the custom cursor on the selected solid accent. Resolving it after
       // live root-token writes forces a synchronous app-wide style flush.
       applyCursorAccent(solidAccent);
       setAccentModeDataset();
     } else {
       applyStaticAccent();
+      staticAccentApplied = true;
     }
     syncAccentAnimationState();
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -999,6 +1313,7 @@ export function App() {
     reducedMotionQuery.addEventListener("change", syncAccentAnimationState);
 
     return () => {
+      unsubscribeShellMotion();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("focus", syncAccentAnimationState);
       window.removeEventListener("blur", syncAccentAnimationState);
@@ -1034,15 +1349,14 @@ export function App() {
   ]);
 
   useEffect(() => {
-    const root = document.documentElement;
     const textColor = chatChromeTextColor.trim();
     const variables = ["--marinara-chat-chrome-text"];
 
     if (textColor) {
       const resolvedColor = getCssColorFallback(textColor, getDefaultChatChromeTextColor(theme));
-      variables.forEach((variable) => root.style.setProperty(variable, resolvedColor));
+      variables.forEach((variable) => setRootVar(variable, resolvedColor));
     } else {
-      variables.forEach((variable) => root.style.removeProperty(variable));
+      variables.forEach((variable) => removeRootVar(variable));
     }
   }, [chatChromeTextColor, theme]);
 
@@ -1062,7 +1376,48 @@ export function App() {
   }, [seasonal.themeId]);
 
   useEffect(() => {
+    // The control just used (Display size, or the focused field) stays where it was on screen: every rem above it
+    // grows or shrinks with the new size, which threw the page far up or down (QC panel 5, p7-14).
+    const displaySize = document.querySelector<HTMLElement>('[id$="display-size"]');
+    const displaySizeRect = displaySize?.getBoundingClientRect();
+    const anchor =
+      displaySizeRect &&
+      displaySizeRect.height > 0 &&
+      displaySizeRect.bottom > 0 &&
+      displaySizeRect.top < window.innerHeight
+        ? displaySize
+        : document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+          ? document.activeElement
+          : null;
+    const anchorTop = anchor?.isConnected ? anchor.getBoundingClientRect().top : null;
     document.documentElement.style.fontSize = `${fontSize}px`;
+    // Pixel-sized parts of the new layout (icons, the top bar's buttons) scale by this, so they grow
+    // with the text instead of staying put (theming panel H4). 1 at the default size.
+    setRootVar("--ov-ui-scale", String(Math.round((fontSize / 17) * 1000) / 1000));
+    // Large text: layouts that would clip (the phone's chat title) switch to their roomier form.
+    if (fontSize >= 19) document.documentElement.dataset.mariLargeText = "";
+    else delete document.documentElement.dataset.mariLargeText;
+    if (!anchor || anchorTop === null) return;
+    const keepAnchor = () => {
+      if (!anchor.isConnected) return;
+      const shift = anchor.getBoundingClientRect().top - anchorTop;
+      if (Math.abs(shift) <= 1) return;
+      let scroller = anchor.parentElement;
+      while (
+        scroller &&
+        !(scroller.scrollHeight > scroller.clientHeight && /auto|scroll/.test(getComputedStyle(scroller).overflowY))
+      )
+        scroller = scroller.parentElement;
+      (scroller ?? document.scrollingElement)?.scrollBy({ top: shift, behavior: "instant" });
+    };
+    keepAnchor();
+    // Parts that size themselves after the change (measured rows, the sidebar's scale) settle a frame or two later.
+    const frame = requestAnimationFrame(() => requestAnimationFrame(keepAnchor));
+    const late = window.setTimeout(keepAnchor, 400);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(late);
+    };
   }, [fontSize]);
 
   useEffect(() => {
@@ -1136,14 +1491,13 @@ export function App() {
   // Apply custom font family via CSS variable
   useEffect(() => {
     const family = fontFamily ? stripFontFamilyQuotes(fontFamily) : "";
-    const rootStyle = document.documentElement.style;
     if (family) {
-      rootStyle.setProperty("--font-user", toCssFontFamilyValue(family));
+      setRootVar("--font-user", toCssFontFamilyValue(family));
       // Prompt fields (mari-prompt-font) stay monospace until a font is picked, then use the full app stack.
-      rootStyle.setProperty("--font-prompt", "var(--font-y2k)");
+      setRootVar("--font-prompt", "var(--font-y2k)");
     } else {
-      rootStyle.removeProperty("--font-user");
-      rootStyle.removeProperty("--font-prompt");
+      removeRootVar("--font-user");
+      removeRootVar("--font-prompt");
     }
   }, [fontFamily]);
 
@@ -1162,24 +1516,24 @@ export function App() {
     if (shape) root.dataset.chatWidgetShape = shape;
     else delete root.dataset.chatWidgetShape;
     const font = getChatWidgetFontFamily(chatWidgetFont);
-    if (font) root.style.setProperty("--mari-widget-font-override", font);
-    else root.style.removeProperty("--mari-widget-font-override");
+    if (font) setRootVar("--mari-widget-font-override", font);
+    else removeRootVar("--mari-widget-font-override");
   }, [chatWidgetPreset, chatWidgetFont, chatWidgetShape]);
 
   useEffect(() => {
     const root = document.documentElement;
     if (chatWidgetButtonSize === null) {
       delete root.dataset.chatWidgetButtonSize;
-      root.style.removeProperty("--mari-window-bubble-size");
+      removeRootVar("--mari-window-bubble-size");
     } else {
       root.dataset.chatWidgetButtonSize = String(chatWidgetButtonSize);
-      root.style.setProperty("--mari-window-bubble-size", `${chatWidgetButtonSize}px`);
+      setRootVar("--mari-window-bubble-size", `${chatWidgetButtonSize}px`);
     }
   }, [chatWidgetButtonSize]);
 
   useEffect(() => {
     // Root-authored gradient variables resolve their alpha here before inheritance.
-    document.documentElement.style.setProperty("--mari-rp-bubble-opacity", String(chatFontOpacity / 100));
+    setRootVar("--mari-rp-bubble-opacity", String(chatFontOpacity / 100));
     const colors = getChatWidgetColorStyle({
       border: chatWidgetBorderColor,
       background: chatWidgetBackgroundColor,
@@ -1190,26 +1544,30 @@ export function App() {
     else delete document.documentElement.dataset.chatWidgetColors;
     for (const property of CHAT_WIDGET_COLOR_PROPERTIES) {
       const value = colors[property];
-      if (value) document.documentElement.style.setProperty(property, value);
-      else document.documentElement.style.removeProperty(property);
+      if (value) setRootVar(property, value);
+      else removeRootVar(property);
     }
+    return roles.split(" ").includes("text") ? holdChatWidgetTextLeaves() : undefined;
   }, [chatWidgetBorderColor, chatWidgetBackgroundColor, chatWidgetTextColor, chatFontOpacity]);
 
+  // A theme that sets --mari-chat-* hooks turns the matching part on by itself (theming batch 5).
+  const themeChatHooks = useThemeChatHooks();
   useEffect(() => {
     const root = document.documentElement;
     for (const [attribute, enabled] of [
-      ["data-chat-widget-apply-font", chatWidgetApplyFont],
-      ["data-chat-widget-apply-shape", chatWidgetApplyShape],
-      ["data-chat-widget-apply-colors", chatWidgetApplyColors],
+      ["data-chat-widget-apply-font", chatWidgetApplyFont || themeChatHooks.font],
+      ["data-chat-widget-apply-shape", chatWidgetApplyShape || themeChatHooks.shape],
+      ["data-chat-widget-apply-colors", chatWidgetApplyColors || themeChatHooks.colors],
+      ["data-menu-tint", tintMenus],
     ] as const) {
       if (enabled) root.setAttribute(attribute, "true");
       else root.removeAttribute(attribute);
     }
-  }, [chatWidgetApplyFont, chatWidgetApplyShape, chatWidgetApplyColors]);
+  }, [chatWidgetApplyFont, chatWidgetApplyShape, chatWidgetApplyColors, themeChatHooks, tintMenus]);
 
   // Register custom font faces without forcing every shard to load at startup.
   const { data: customFonts } = useQuery<CustomFontFace[]>({
-    queryKey: ["custom-fonts"],
+    queryKey: customFontKeys.all,
     queryFn: () => api.get("/fonts"),
     staleTime: Infinity,
   });
@@ -1256,16 +1614,23 @@ export function App() {
   return (
     <>
       <CustomThemeInjector />
+      <TapTimings />
+      {/* The theme notices belong to the window, not each split side: one in the narrow second side
+          covered its last messages and the composer (audit SV25). */}
+      {SPLIT_PANE ? null : <ThemeSafetyHost />}
+      <ServerConsoleHost />
+      <UiStyleOverridesInjector />
       <PersonalExtensionInjector />
-      <ChibiProfessorMariEasterEgg />
       {LazyDevChat && (
         <Suspense fallback={null}>
           <LazyDevChat />
         </Suspense>
       )}
+      {SPLIT_PANE ? null : <ChibiProfessorMariEasterEgg />}
       <Suspense fallback={null}>
         <LazyAppShell
           chatWindowIntroAllowed={
+            !SPLIT_PANE &&
             whatsNewResolved &&
             !hasModalOpen &&
             !hasAppDialogOpen &&
@@ -1275,73 +1640,108 @@ export function App() {
             agentUpdatesResolved &&
             !agentUpdateOpen &&
             !seasonalGreetingOpen &&
-            (isLite || !showDownloadModal)
+            !aiBasicsOfferOpen &&
+            (IS_LITE_BUILD || !showDownloadModal)
           }
           onChatWindowIntroOpenChange={setChatWindowIntroOpen}
         />
       </Suspense>
-      <WhatsNewModal
-        presentationAllowed={!hasModalOpen && !hasAppDialogOpen && (isLite || !showDownloadModal)}
-        onOpenChange={setWhatsNewOpen}
-        onResolved={handleWhatsNewResolved}
-      />
-      <StorageMigrationNoticeModal
-        presentationAllowed={
-          whatsNewResolved && !hasModalOpen && !hasAppDialogOpen && !whatsNewOpen && (isLite || !showDownloadModal)
-        }
-      />
-      <AgentUpdatePrompter
-        onOpenChange={setAgentUpdateOpen}
-        onResolved={handleAgentUpdatesResolved}
-        presentationAllowed={
-          whatsNewResolved &&
-          !hasModalOpen &&
-          !hasAppDialogOpen &&
-          !whatsNewOpen &&
-          !migrationNoticePending &&
-          !migrationNotice &&
-          !chatWindowIntroOpen &&
-          !seasonalGreetingOpen &&
-          (isLite || !showDownloadModal)
-        }
-      />
-      <SeasonalGreetingModal
-        themeId={seasonal.themeId}
-        pending={seasonal.showGreeting}
-        onShown={seasonal.markGreeted}
-        onTurnOff={seasonal.turnOff}
-        onOpenChange={setSeasonalGreetingOpen}
-        presentationAllowed={
-          whatsNewResolved &&
-          !hasModalOpen &&
-          !hasAppDialogOpen &&
-          !whatsNewOpen &&
-          !migrationNoticePending &&
-          !migrationNotice &&
-          agentUpdatesResolved &&
-          !agentUpdateOpen &&
-          !chatWindowIntroOpen &&
-          (isLite || !showDownloadModal)
-        }
-      />
-      {!isLite && <ModelDownloadModal open={showDownloadModal} onClose={() => setShowDownloadModal(false)} />}
-      {hasModalOpen && (
-        <Suspense fallback={null}>
-          <LazyModalRenderer />
-        </Suspense>
+      {/* Split view: the second side leaves What's new, notices and downloads to the main window. */}
+      {SPLIT_PANE ? null : (
+        <>
+          <WhatsNewModal
+            presentationAllowed={!hasModalOpen && !hasAppDialogOpen && (IS_LITE_BUILD || !showDownloadModal)}
+            onOpenChange={setWhatsNewOpen}
+            onResolved={handleWhatsNewResolved}
+          />
+          <StorageMigrationNoticeModal
+            presentationAllowed={
+              whatsNewResolved &&
+              !hasModalOpen &&
+              !hasAppDialogOpen &&
+              !whatsNewOpen &&
+              (IS_LITE_BUILD || !showDownloadModal)
+            }
+          />
+          <AgentUpdatePrompter
+            onOpenChange={setAgentUpdateOpen}
+            onResolved={handleAgentUpdatesResolved}
+            presentationAllowed={
+              whatsNewResolved &&
+              !hasModalOpen &&
+              !hasAppDialogOpen &&
+              !whatsNewOpen &&
+              !migrationNoticePending &&
+              !migrationNotice &&
+              !chatWindowIntroOpen &&
+              !seasonalGreetingOpen &&
+              (IS_LITE_BUILD || !showDownloadModal)
+            }
+          />
+          <SeasonalGreetingModal
+            themeId={seasonal.themeId}
+            pending={seasonal.showGreeting}
+            onShown={seasonal.markGreeted}
+            onTurnOff={seasonal.turnOff}
+            onOpenChange={setSeasonalGreetingOpen}
+            presentationAllowed={
+              whatsNewResolved &&
+              !hasModalOpen &&
+              !hasAppDialogOpen &&
+              !whatsNewOpen &&
+              !migrationNoticePending &&
+              !migrationNotice &&
+              agentUpdatesResolved &&
+              !agentUpdateOpen &&
+              !chatWindowIntroOpen &&
+              !aiBasicsOfferOpen &&
+              (IS_LITE_BUILD || !showDownloadModal)
+            }
+          />
+          <AiBasicsOffer
+            onOpenChange={setAiBasicsOfferOpen}
+            presentationAllowed={
+              whatsNewResolved &&
+              !hasModalOpen &&
+              !hasAppDialogOpen &&
+              !whatsNewOpen &&
+              !migrationNoticePending &&
+              !migrationNotice &&
+              agentUpdatesResolved &&
+              !agentUpdateOpen &&
+              !chatWindowIntroOpen &&
+              !seasonalGreetingOpen &&
+              (IS_LITE_BUILD || !showDownloadModal)
+            }
+          />
+          {!IS_LITE_BUILD && (
+            <ModelDownloadModal open={showDownloadModal} onClose={() => setShowDownloadModal(false)} />
+          )}
+        </>
+      )}
+      {/* Not in the lazy ModalRenderer: the server goes down right after this sheet opens. */}
+      {restartModal ? (
+        <ServerRestartModal open beforeBootId={restartModal.props?.beforeBootId as string | undefined} />
+      ) : (
+        hasModalOpen && (
+          <Suspense fallback={null}>
+            <LazyModalRenderer />
+          </Suspense>
+        )
       )}
       <AppDialogRenderer />
       <AppBannerHost />
+      <SpriteGeneratorHost />
       <div
         ref={toasterHostRef}
         // Sonner slides top toasts upward and extends their hover area above the visible box.
         // Clip both at the header edge so they cannot intercept its controls, even during motion.
         className={
-          phoneToastsAtTop
-            ? "pointer-events-none fixed inset-0 z-[999999999] [&_[data-sonner-toast]]:pointer-events-auto"
+          toastsAtTop
+            ? "pointer-events-none fixed inset-0 z-(--mari-layer-toaster) [&_[data-sonner-toast]]:pointer-events-auto"
             : undefined
         }
-        style={phoneToastsAtTop ? { clipPath: `inset(max(0px, calc(${phoneToastOffsetTop} - 8px)) 0 0 0)` } : undefined}
+        style={toastsAtTop ? { clipPath: `inset(max(0px, calc(${phoneToastOffsetTop} - 8px)) 0 0 0)` } : undefined}
         // Interacting with a toast (including its close button) must not count
         // as an outside click for chat floating panels — otherwise dismissing
         // a toast closes the settings/gallery drawer (and any modal inside it).
@@ -1354,27 +1754,15 @@ export function App() {
         }}
       >
         <Toaster
-          position={
-            omnibarOpen
-              ? isMobileShell
-                ? "top-center"
-                : "bottom-right"
-              : notificationPosition === "bottom"
-                ? "bottom-center"
-                : "top-center"
-          }
-          swipeDirections={[
-            "left",
-            "right",
-            omnibarOpen ? (isMobileShell ? "top" : "bottom") : notificationPosition === "bottom" ? "bottom" : "top",
-          ]}
+          position={toastPlace.position}
+          swipeDirections={["left", "right", toastPlace.swipe]}
           // Sonner's mobileOffset applies only up to 600px; wider touch shells and phone landscape
           // need the same clearance without changing desktop placement or bottom notifications.
           offset={{
-            top: phoneToastsAtTop ? phoneToastOffsetTop : `max(4rem, ${belowAppBanner})`,
-            bottom: "4rem",
+            top: toastsAtTop ? phoneToastOffsetTop : `max(4rem, ${belowAppBanner})`,
+            bottom: toastsAtTop ? "4rem" : `max(1rem, var(${TOAST_BOTTOM_VARIABLE}, 0px))`,
             left: "4rem",
-            right: "4rem",
+            right: cornerToasts ? "1rem" : "4rem",
           }}
           mobileOffset={{
             // On the mobile omnibar the toast sits under the omnibar's own header
@@ -1383,15 +1771,19 @@ export function App() {
             // it sits below the window, editor, panel or chat header rows, and
             // never higher than under the top bar.
             top: phoneToastOffsetTop,
-            bottom: "1rem",
+            // Above the composer (and above the home indicator), as on a computer.
+            bottom: `max(calc(var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)) + 0.5rem), var(${TOAST_BOTTOM_VARIABLE}, 0px))`,
           }}
           theme={theme}
+          // Screen readers hear "Notifications"; the Alt+T jump is only offered where there is a keyboard to press it.
+          containerAriaLabel={i18n.t("ui.app.notificationsRegion")}
+          hotkey={isTouchDevice() ? [] : undefined}
           closeButton
           duration={TOAST_DURATION_MS}
           visibleToasts={TOAST_VISIBLE_LIMIT}
           toastOptions={{
             style: {
-              fontFamily: "var(--font-y2k)",
+              fontFamily: "var(--mari-font-ui)",
               background: "var(--card)",
               border: "1px solid var(--marinara-chat-chrome-panel-border)",
               color: "var(--foreground)",

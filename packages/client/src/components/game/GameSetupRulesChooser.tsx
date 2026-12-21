@@ -3,6 +3,8 @@
 // where the persona and the party are picked, shows GameSetupRulesetSheetStatus: which members
 // already have a sheet for the chosen ruleset. A member without one starts the game on a blank
 // sheet, never on invented numbers.
+import { withChatPersona, mergeCardsById } from "../../lib/chat-cards";
+import { useCardsByIds } from "../../hooks/use-chat-cards";
 import { useMemo } from "react";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import {
@@ -11,12 +13,15 @@ import {
   type GameCombatStyle,
   type InstalledRuleset,
 } from "@marinara-engine/shared";
-import { useCharacters, usePersonas } from "../../hooks/use-characters";
+import { useCharacters, usePersona, usePersonas } from "../../hooks/use-characters";
 import { useRulesetDefinitionText } from "../../hooks/use-ruleset-text";
 import { rulesetLayerChoices, type RulesetLayerChoice } from "../../lib/ruleset-layers";
 import { rulesetRulesSummary } from "../../lib/ruleset-resolution";
 import { rulesetRepositoryLabel } from "../../lib/ruleset-source";
+import { useOverhaulLook } from "../../stores/overhaul.store";
+import { openLibrarySection } from "../overhaul/library-navigation";
 import { cn } from "../../lib/utils";
+import { Checkbox } from "../ui/Checkbox";
 
 function readRecord(value: unknown): Record<string, unknown> | null {
   if (typeof value === "string") {
@@ -46,8 +51,16 @@ export function GameSetupRulesetSheetStatus({
   personaId: string | null;
 }) {
   const { t } = useUiTranslation();
-  const { data: characters } = useCharacters(true);
-  const { data: personas } = usePersonas();
+  const { data: libraryCharacters } = useCharacters(true);
+  const { data: libraryPersonas } = usePersonas();
+
+  const chatCards = useCardsByIds(partyCharacterIds);
+  const { data: chatPersona } = usePersona(personaId, { inChat: true });
+  const characters = useMemo(
+    () => mergeCardsById(libraryCharacters as Array<{ id: string; data?: unknown }> | undefined, chatCards),
+    [libraryCharacters, chatCards],
+  );
+  const personas = useMemo(() => withChatPersona(libraryPersonas, chatPersona), [libraryPersonas, chatPersona]);
 
   const members = useMemo(() => {
     const rulesetId = ruleset.definition.id;
@@ -117,6 +130,7 @@ export function GameSetupRulesChooser({
   onToggleLayer: (layerId: string) => void;
 }) {
   const { t } = useUiTranslation();
+  const overhaulLook = useOverhaulLook();
   const active = rulesets.find((entry) => entry.definition.id === activeId) ?? null;
   // A ruleset that ships no layers produces no rows and the block is not drawn at all, so the Rules
   // step reads exactly as it did before layers existed.
@@ -130,6 +144,28 @@ export function GameSetupRulesChooser({
         ? "bg-[var(--primary)]/10 ring-[var(--primary)]/40"
         : "bg-[var(--secondary)] ring-[var(--border)] hover:ring-[var(--primary)]/20",
     );
+
+  // No ruleset installed: the row still says what the game plays by, and where rulesets are made.
+  if (rulesets.length === 0) {
+    return (
+      <div>
+        <span className="mb-1.5 block text-xs font-medium text-[var(--foreground)]">
+          {t("game.ruleset.setup.label")}
+        </span>
+        <div className="text-xs">
+          <span className="font-medium text-[var(--foreground)]">{t("game.ruleset.setup.ownRules")}</span>
+          <span className="mt-0.5 block text-[var(--muted-foreground)]">
+            {t("game.ruleset.setup.ownRulesDescription")}
+          </span>
+          {overhaulLook && (
+            <button type="button" className="ov-linkbtn mt-1" onClick={() => openLibrarySection("rulesets")}>
+              {t("game.ruleset.setup.makeOrImport")}
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -156,7 +192,7 @@ export function GameSetupRulesChooser({
             >
               <span className="block font-medium text-[var(--foreground)]">
                 {definition.name}
-                {/* Which release of it (playtest 2026-10-24): a game keeps the version it was made with. */}
+                {/* Which release of it: a game keeps the version it was made with. */}
                 {definition.version && (
                   <span className="ml-1.5 text-[0.625rem] font-normal tabular-nums text-[var(--muted-foreground)]">
                     {t("game.ruleset.setup.version", { version: definition.version })}
@@ -167,7 +203,9 @@ export function GameSetupRulesChooser({
                 <span className="mt-0.5 block text-[0.625rem] uppercase text-[var(--muted-foreground)]/80">
                   {repository
                     ? t("game.ruleset.setup.importedFrom", { source: repository })
-                    : t("game.ruleset.setup.imported")}
+                    : source.builtHere
+                      ? t("game.ruleset.panel.madeByYou")
+                      : t("game.ruleset.setup.imported")}
                 </span>
               )}
               <span className="mt-1 block text-[var(--muted-foreground)]">{definition.coverage.summary}</span>
@@ -244,8 +282,7 @@ function GameSetupRulesetLayers({
         {choices.map((choice) => (
           <li key={choice.layer.id}>
             <label className={cn("flex items-start gap-2", choice.blockedBy && "opacity-60")}>
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={choice.checked}
                 disabled={Boolean(choice.blockedBy)}
                 onChange={() => onToggleLayer(choice.layer.id)}

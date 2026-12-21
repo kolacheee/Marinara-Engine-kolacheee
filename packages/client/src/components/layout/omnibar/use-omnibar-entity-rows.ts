@@ -1,4 +1,12 @@
+import type { Chat } from "@marinara-engine/shared";
+import { useCharacterSummaries } from "../../../hooks/use-characters";
+import { getChatCharacterIds } from "../../../lib/chat-macros";
+import { mergeCardsById } from "../../../lib/chat-cards";
 import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "../../../lib/api-client";
+import { useRegexScripts } from "../../../hooks/use-regex-scripts";
+import { isOverhaulLook } from "../../../stores/overhaul.store";
 import { useTranslation } from "react-i18next";
 import { readNamedRow } from "./omnibar-result-view";
 import type {
@@ -28,6 +36,7 @@ import type { useCharacters, usePersonas } from "../../../hooks/use-characters";
 import type { useAgentConfigs } from "../../../hooks/use-agents";
 
 type OmnibarEntityRowsInput = {
+  activeChat?: Chat | null;
   chats: ReturnType<typeof useChats>["data"];
   characters: ReturnType<typeof useCharacters>["data"];
   personas: ReturnType<typeof usePersonas>["data"];
@@ -42,6 +51,7 @@ type OmnibarEntityRowsInput = {
 
 /** The omnibar's own rows for every command, chat and library record, plus the name lookups they share. */
 export function useOmnibarEntityRows({
+  activeChat,
   chats,
   characters,
   personas,
@@ -55,7 +65,7 @@ export function useOmnibarEntityRows({
 }: OmnibarEntityRowsInput) {
   const { t, i18n } = useTranslation();
   const installedPackages = useInstalledCapabilityPackages();
-  // Slice 85: every Home package tab (Noodle, …) is a row too, as the Home navigator found them.
+  // Every Home package tab (Noodle, …) is a row too, as the Home navigator found them.
   const packageTabCommands = useMemo(
     () =>
       selectHomeBrowserPackages(installedPackages.data).map((item) => {
@@ -71,32 +81,62 @@ export function useOmnibarEntityRows({
       }),
     [installedPackages.data, i18n.language, i18n.resolvedLanguage],
   );
-  // Q6: the Home feed's last message per recent chat (bounded, cached), for the chat rows' second line.
+  // The Home feed's last message per recent chat (bounded, cached), for the chat rows' second line.
   const homeFeed = useHomeFeed();
   const latestMessageByChatId = useMemo(
     () =>
       new Map(
-        (homeFeed.data?.recentChats ?? []).flatMap(({ chat, latestMessage }) =>
-          latestMessage ? [[chat.id, latestMessage] as const] : [],
-        ),
+        (homeFeed.data?.recentChats ?? [])
+          .slice(0, 6)
+          .flatMap(({ chat, latestMessage }) => (latestMessage ? [[chat.id, latestMessage] as const] : [])),
       ),
     [homeFeed.data?.recentChats],
   );
   const extensionCommands = usePersonalExtensionCommands();
+  const shownChats = useMemo(() => [...(chats ?? []), ...(activeChat ? [activeChat] : [])], [chats, activeChat]);
+  const chatPersonaIds = useMemo(
+    () => new Set(shownChats.flatMap((chat) => (chat.personaId ? [chat.personaId] : []))),
+    [shownChats],
+  );
+  const chatCastIds = useMemo(() => new Set(shownChats.flatMap((chat) => getChatCharacterIds(chat))), [shownChats]);
+  // Only the cards the loaded lists lack (a card moved to the other library, #10015), so usually no request at all.
+  const missingCardIds = useMemo(() => {
+    const listedCharacters = new Set((characters ?? []).map((item) => (item as { id: string }).id));
+    const listedPersonas = new Set((personas ?? []).map((item) => item.id));
+    return [
+      ...[...chatCastIds].filter((id) => !listedCharacters.has(id)),
+      ...[...chatPersonaIds].filter((id) => !listedPersonas.has(id)),
+    ];
+  }, [characters, personas, chatCastIds, chatPersonaIds]);
+  const { data: chatCardSummaries } = useCharacterSummaries(missingCardIds, !!characters && !!personas);
+  const chatCharacters = useMemo(
+    () =>
+      mergeCardsById(
+        characters as Array<{ id: string; data?: unknown; comment?: string | null }> | undefined,
+        (chatCardSummaries ?? [])
+          .filter((card) => chatCastIds.has(card.id))
+          .map((card) => ({
+            id: card.id,
+            avatarPath: card.avatarUrl,
+            data: { name: card.name, extensions: { avatarCrop: card.avatarCrop } },
+          })),
+      ),
+    [characters, chatCardSummaries, chatCastIds],
+  );
   const characterById = useMemo(
     () =>
       new Map(
-        (characters ?? []).flatMap((item) => {
+        chatCharacters.flatMap((item) => {
           const row = readNamedRow(item);
           return row ? [[row.id, item] as const] : [];
         }),
       ),
-    [characters],
+    [chatCharacters],
   );
   const characterNameById = useMemo(
     () =>
       new Map(
-        (characters ?? []).flatMap((item) => {
+        chatCharacters.flatMap((item) => {
           const row = readNamedRow(item);
           if (!row) return [];
           const record = item as Record<string, unknown>;
@@ -108,9 +148,18 @@ export function useOmnibarEntityRows({
           ];
         }),
       ),
-    [characters],
+    [chatCharacters],
   );
-  const personaById = useMemo(() => new Map((personas ?? []).map((item) => [item.id, item])), [personas]);
+  const personaById = useMemo(
+    () =>
+      new Map(
+        mergeCardsById<{ id: string; name: string }>(
+          personas,
+          (chatCardSummaries ?? []).filter((card) => chatPersonaIds.has(card.id)),
+        ).map((item) => [item.id, item]),
+      ),
+    [personas, chatCardSummaries, chatPersonaIds],
+  );
   const connectionById = useMemo(
     () =>
       new Map(
@@ -137,6 +186,63 @@ export function useOmnibarEntityRows({
     }
     return { byCharacter, byPersona };
   }, [lorebooks]);
+
+  // Regex scripts and backgrounds by name, and the Recently deleted page (QC panel 7 p2-14, p8-04): Library records
+  // the search used to miss. Backgrounds share the Backgrounds page's cached list.
+  const regexScripts = useRegexScripts();
+  const backgrounds = useQuery({
+    queryKey: ["backgrounds"],
+    queryFn: () =>
+      api.get<{ id: string; filename: string; tags?: string[]; versionOf?: string | null }[]>("/backgrounds"),
+    staleTime: 60_000,
+  });
+  const libraryItemCommands = useMemo(() => {
+    const stem = (name: string) => name.replace(/\.[^.]+$/u, "");
+    return [
+      ...(isOverhaulLook()
+        ? [
+            {
+              id: "recently-deleted",
+              title: t("commandCenter.system.recentlyDeleted", "Recently deleted"),
+              kind: "navigation" as const,
+              icon: "trash" as const,
+              aliases: ["recently deleted", "deleted chats", "trash", "bin", "recycle bin", "restore chat", "undelete"],
+              keywords: [
+                "deleted",
+                "restore deleted chat",
+                "get a chat back",
+                // Library items wait there too (QC panel 7 p2-01).
+                "deleted character",
+                "restore character",
+                "deleted persona",
+                "deleted lorebook",
+                "deleted preset",
+              ],
+              action: { kind: "open-library-item", section: "deleted-chats" } as const,
+            },
+          ]
+        : []),
+      ...(Array.isArray(regexScripts.data) ? regexScripts.data : []).map((script) => ({
+        id: `regex:${script.id}`,
+        title: script.name,
+        kind: "navigation" as const,
+        icon: "regex" as const,
+        keywords: [t("commandCenter.system.regexPage", "Regex scripts")],
+        action: { kind: "open-library-item", section: "regex", id: script.id } as const,
+      })),
+      ...(Array.isArray(backgrounds.data) ? backgrounds.data : [])
+        .filter((background) => !background.versionOf)
+        .map((background) => ({
+          id: `background:${background.id}`,
+          title: stem(background.filename),
+          kind: "navigation" as const,
+          icon: "image" as const,
+          aliases: [background.filename],
+          keywords: [t("commandCenter.system.backgroundsPage", "Backgrounds"), ...(background.tags ?? [])],
+          action: { kind: "open-library-item", section: "backgrounds", id: background.id } as const,
+        })),
+    ];
+  }, [backgrounds.data, regexScripts.data, t]);
 
   const data = useMemo(() => {
     const commands = [
@@ -168,6 +274,7 @@ export function useOmnibarEntityRows({
         }),
       ),
       ...packageTabCommands,
+      ...libraryItemCommands,
       ...extensionCommands.map((command) => ({
         ...command,
         action: { kind: "personal-extension", commandId: command.id } as const,
@@ -231,6 +338,7 @@ export function useOmnibarEntityRows({
     connectionById,
     extensionCommands,
     latestMessageByChatId,
+    libraryItemCommands,
     packageTabCommands,
     lorebooks,
     lorebookLinks,

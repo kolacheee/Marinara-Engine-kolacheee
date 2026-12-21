@@ -1,5 +1,6 @@
+import { scrollBehavior } from "../../../lib/reduced-motion";
 import { ProfessorMariAskContext } from "@marinara-engine/shared";
-import { Brain, BookOpen, Eye, MessageCircle, Plus, EllipsisVertical } from "lucide-react";
+import { Brain, BookOpen, Eye, MessageCircle, Plus, EllipsisVertical, History } from "lucide-react";
 import { type Dispatch, type KeyboardEvent, type RefObject, type SetStateAction, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
@@ -27,7 +28,7 @@ type MariOmnibarHeaderChromeProps = {
   heldChangeCard: boolean;
   questionCardWaiting: boolean;
   isBusy: boolean;
-  /** UX-30: no model connection yet, so she is not ready to help. */
+  /** No model connection yet, so she is not ready to help. */
   noConnection?: boolean;
   mariPresentationState: ProfessorMariPresentationState;
   omnibarHeaderSlot: HTMLElement | null;
@@ -38,6 +39,8 @@ type MariOmnibarHeaderChromeProps = {
   oneShotContext: ProfessorMariAskContext | null;
   reviewsByTurn: { byMessageId: Map<string, MariTurnReviewEntry[]>; unassigned: MariTurnReviewEntry[] };
   runRestart: () => Promise<void>;
+  /** Changes of this chat still open (waiting on you, or saved with Undo open): the Changes page's count. */
+  openChangeCount: number;
   setHeaderMenuOpen: Dispatch<SetStateAction<boolean>>;
   setWorkspaceDestination: Dispatch<SetStateAction<ProfessorMariWorkspaceDestination>>;
   workspaceDestination: ProfessorMariWorkspaceDestination;
@@ -64,14 +67,23 @@ export function MariOmnibarHeaderChrome({
   oneShotContext,
   reviewsByTurn,
   runRestart,
+  openChangeCount,
   setHeaderMenuOpen,
   setWorkspaceDestination,
   workspaceDestination,
 }: MariOmnibarHeaderChromeProps) {
   const { t } = useTranslation();
   const { t: localizeUi } = useTranslation();
-  // Q5: "Chats · +" is last, so the group sits at the right of the row, under settings and Close.
+  // One order and one set of names wherever she shows (her page, this window, the panel beside an editor, tablet and
+  // phone): Chats, Skills, Memories, Changes, Context, then New chat (QC panel 5 p6-09). MariWindowHeader lists the same.
   const headerDestinations = [
+    {
+      id: "chats",
+      Icon: MessageCircle,
+      label: localizeUi("navigation.common.chats"),
+      shortLabel: undefined,
+      count: 0,
+    },
     {
       id: "skills",
       Icon: Brain,
@@ -87,19 +99,19 @@ export function MariOmnibarHeaderChrome({
       count: activeMemoryCount,
     },
     {
+      id: "approvals",
+      Icon: History,
+      label: localizeUi("ui.chat.marichangespanel.title"),
+      shortLabel: undefined,
+      count: openChangeCount,
+    },
+    {
       id: "context",
       Icon: Eye,
       label: localizeUi("ui.chat.homeprofessormarichat.awareOf"),
       shortLabel: localizeUi("ui.chat.homeprofessormarichat.awareOf"),
       // Slice 74 (slice 73 leftover): one per chip the composer shows, plus what is attached for good.
       count: (attachedContext?.length ?? 0) + (composerContextFacets.length || (oneShotContext?.query ? 1 : 0)),
-    },
-    {
-      id: "chats",
-      Icon: MessageCircle,
-      label: localizeUi("navigation.common.chats"),
-      shortLabel: undefined,
-      count: 0,
     },
   ] as const satisfies ReadonlyArray<{
     id: Exclude<ProfessorMariWorkspaceDestination, "chat">;
@@ -116,7 +128,7 @@ export function MariOmnibarHeaderChrome({
   // selected tab would open its panel, and that panel takes focus on mount, so focus must not move with it.
   const tabRefs = useRef<Partial<Record<string, HTMLButtonElement | null>>>({});
   const [focusedTabId, setFocusedTabId] = useState<string | null>(null);
-  const preferredTabStop = focusedTabId ?? (workspaceDestination === "chat" ? "skills" : workspaceDestination);
+  const preferredTabStop = focusedTabId ?? (workspaceDestination === "chat" ? "chats" : workspaceDestination);
   // A disabled tab cannot take focus, so it never holds the one tab stop (Chats while she works).
   const tabStop = preferredTabStop === "chats" && isBusy ? "skills" : preferredTabStop;
   const onTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -188,8 +200,7 @@ export function MariOmnibarHeaderChrome({
                   </button>
                 ))}
               </div>
-              {/* Q1: New chat sits right after Chats, one "Chats · +" group; every destination fits the
-                  bar at every width, so the header has no ⋮ menu. Q5: the group closes the row. */}
+              {/* New chat closes the row, as on her page. A narrow bar shows the destinations as icons (mari.css). */}
               <button
                 type="button"
                 onClick={() => void runRestart()}
@@ -222,7 +233,11 @@ export function MariOmnibarHeaderChrome({
               <EllipsisVertical size="1rem" aria-hidden="true" />
             </button>
             {headerMenuOpen ? (
-              <div ref={headerMenuRef} className="mari-omnibar-header-menu__popover" onKeyDown={onHeaderMenuKeyDown}>
+              <div
+                ref={headerMenuRef}
+                className="mari-menu mari-omnibar-header-menu__popover"
+                onKeyDown={onHeaderMenuKeyDown}
+              >
                 {headerDestinations.map(({ id, Icon, label, count }) => (
                   <button
                     key={id}
@@ -269,11 +284,11 @@ export function MariOmnibarHeaderChrome({
   // Names the open editor only when its held change is the one thing waiting.
   const editorWaiting = useUIStore((s) => (needsYouCount === 1 ? s.mariFieldWaitingCount : 0));
   const scrollToNeedsYou = () => {
-    // Slice 6: as a sheet under the editor, her status jumps to the first field waiting for review.
+    // As a sheet under the editor, her status jumps to the first field waiting for review.
     if (revealWaitingField()) return;
     document.querySelector<HTMLElement>('[data-needs-you="true"]')?.scrollIntoView({
       block: "center",
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      behavior: scrollBehavior(),
     });
   };
   const omnibarStatusChrome =
@@ -289,7 +304,7 @@ export function MariOmnibarHeaderChrome({
             ) : mariPresentationState === "broken" ? (
               localizeUi("ui.chat.homeprofessormarichat.statusFailed")
             ) : needsYouCount > 0 ? (
-              // Slice 71 (N7): names the open choices; a tap brings the first card into view.
+              // Names the open choices; a tap brings the first card into view.
               <button type="button" className="mari-status-needs-you" onClick={scrollToNeedsYou}>
                 {editorWaiting > 0
                   ? localizeUi("mari.needsYou.editorWaiting", { count: editorWaiting })

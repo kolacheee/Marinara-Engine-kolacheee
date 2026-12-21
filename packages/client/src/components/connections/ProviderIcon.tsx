@@ -1,7 +1,5 @@
-// ──────────────────────────────────────────────
 // ProviderIcon — a service's tile: its bundled brand icon (decision 34c), else an icon or its initials
-// ──────────────────────────────────────────────
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties } from "react";
 import {
   AudioLines,
   Music,
@@ -11,7 +9,10 @@ import {
   ImageIcon,
   Mic,
   Scale,
+  ScanSearch,
   Server,
+  Smile,
+  Speech,
   Volume2,
   type LucideIcon,
 } from "lucide-react";
@@ -116,6 +117,7 @@ const HINTS: Array<[RegExp, string]> = [
   [/infermatic/, "infermatic"],
   [/chutes/, "chutes"],
   [/arliai/, "arliai"],
+  [/horde/, "horde"],
   [/comfy/, "comfyui"],
   [/anthropic|claude/, "anthropic"],
   [/^openai$|openai\.com/, "openai"],
@@ -224,6 +226,9 @@ const SERVICE_ICONS: Partial<Record<string, LucideIcon>> = {
   audio: AudioLines,
   audio_generation: Music,
   decision: Scale,
+  "builtin-embedding": ScanSearch,
+  "builtin-tts": Speech,
+  emotions: Smile,
 };
 
 // The small tiles keep a fixed radius: a theme's large --radius turns them into blobs.
@@ -259,6 +264,7 @@ export function ProviderIcon({
   icon: iconChoice,
   imagePath,
   className,
+  unbrandedServer = false,
 }: {
   /** An API provider, or a device engine / service id of the Add window. */
   provider: string;
@@ -278,6 +284,8 @@ export function ProviderIcon({
   /** An uploaded picture; the service logo shows when it fails to load. */
   imagePath?: string | null;
   className?: string;
+  /** A custom endpoint without a known brand shows the server glyph, not its name's first letter. */
+  unbrandedServer?: boolean;
 }) {
   const [failed, setFailed] = useState<string | null>(null);
   const chosen = resolveConnectionPicture({ icon: iconChoice, imagePath });
@@ -321,7 +329,7 @@ export function ProviderIcon({
       ) : Icon ? (
         <Icon size={icon} className="mari-rgb-static-icon" />
       ) : provider === "custom" ? (
-        name ? (
+        name && !unbrandedServer ? (
           initialOf(name)
         ) : (
           <Server size={icon} className="mari-rgb-static-icon" />
@@ -329,15 +337,6 @@ export function ProviderIcon({
       ) : (
         initialOf(PROVIDERS[provider as APIProvider]?.name ?? name)
       )}
-    </span>
-  );
-}
-
-/** A plain glyph (a job, a plus) in the same frame as a service tile, so no icon in a list stands bare. */
-export function IconTile({ children, size = "md" }: { children: ReactNode; size?: keyof typeof SIZES }) {
-  return (
-    <span aria-hidden className={cn("mari-provider-icon flex shrink-0 items-center justify-center", SIZES[size].box)}>
-      {children}
     </span>
   );
 }

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, Check, Loader2 } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowLeft, Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
@@ -11,8 +11,11 @@ import {
   type APIProvider,
   AUDIO_SOURCE_OPTIONS,
   type DecisionSource,
+  type ChatMode,
+  type GenerativeAudioSource,
 } from "@marinara-engine/shared";
 import { Modal } from "../../ui/Modal";
+import { useOverhaulActive, useOverhaulMobile } from "../../../stores/overhaul.store";
 import {
   useCreateConnection,
   useConnectionModels,
@@ -38,44 +41,56 @@ import { useUIStore } from "../../../stores/ui.store";
 import { useSidecarStore } from "../../../stores/sidecar.store";
 import {} from "@marinara-engine/shared";
 import { flashConnectionCard, type AddFor, type ModelsFor } from "../../../lib/add-connection";
-import { jobAddKind } from "../../../lib/connection-jobs";
+import { JOB, jobAddKind, jobLabelKey } from "../../../lib/connection-jobs";
 import type { ModelKind } from "../../../lib/add-model-search";
 import { AccessStep } from "./AccessStep";
 import { ModelsStep } from "./ModelsStep";
+import { UseForStep } from "./UseForStep";
 import { ServiceListStep } from "./ServiceListStep";
 import { starAnchorOf } from "../../../hooks/use-model-star";
 import { isConnectionFlagTrue } from "../../../lib/connection-filters";
+import { musicRowFields } from "../../../lib/connection-add-adaptive";
 import { cn } from "../../../lib/utils";
+import { serverAddressKey } from "../../../lib/local-servers";
+import {
+  CONNECTION_SOURCES,
+  readConnectionSource,
+  sourceOfAccount,
+  storeConnectionSource,
+  type ConnectionSource,
+} from "../../../lib/connection-sources";
 import {
   DECISION_BUILTIN,
   JOB_PROVIDER,
   KEY_TAIL,
-  LINKAPI,
-  LINKAPI_SERVICE,
+  hostedServiceOf,
   NO_RECOMMENDED,
+  OWN_SPEECH_SERVER,
   PRIMARY_CLASS,
   SECONDARY_CLASS,
-  SELF_HOSTED,
   errorText,
   failureReason,
   hostOf,
   isDevice,
+  isSelfHosted,
   jobSourceOf,
   NETWORK_ERROR,
   kindsOf,
+  NATIVE_DECISION_SOURCE,
   mediaBackendOf,
   ServiceTile,
   type AddableKind,
   type ChipKind,
   type ConnectionRowLite,
-  type DeviceService,
+  type LocalPreset,
   type ModelPick,
   type ServiceId,
   type Target,
   type TestResult,
 } from "./shared";
-
-type ChatMode = "conversation" | "roleplay" | "game";
+import { Spinner } from "../../ui/Spinner";
+import { Checkbox } from "../../ui/Checkbox";
+import { FINE_POINTER_QUERY, matchesMediaQuery } from "../../../hooks/use-match-media";
 
 export interface CreateConnectionModalProps {
   open: boolean;
@@ -90,6 +105,44 @@ export interface CreateConnectionModalProps {
   onStartChat?: (connectionId?: string) => Promise<void>;
   /** Add for a job: step 1 starts filtered to it, and Done sets the new Model for it (with Undo). */
   forJob?: AddFor;
+  /** New layout: steps 1-2 drop down under the element with this data-ov-anchor instead of a centred window. */
+  anchor?: string;
+  /** A found local server: its address and name are filled in on the address step. */
+  initialBaseUrl?: string;
+  initialName?: string;
+}
+
+/** The Proxy tab's address example: a remote OpenAI-compatible address, not a server on this computer. */
+const PROXY_EXAMPLE = "https://proxy.example.com/v1";
+
+/**
+ * Online service | Proxy | On this computer, at the top of the new layout's New connection menu (QC panel 6,
+ * p1-02, p4-07): the same segmented control as the chat-mode selector. It only steers the list and the form.
+ */
+function SourceTabs({ source, onChange }: { source: ConnectionSource; onChange: (source: ConnectionSource) => void }) {
+  const { t } = useTranslation();
+  return (
+    <div
+      className="ov-seg ov-add-list__sources"
+      role="radiogroup"
+      aria-label={t("connections.add.source.label")}
+      data-add-connection-sources
+    >
+      {CONNECTION_SOURCES.map((option) => (
+        <button
+          key={option}
+          type="button"
+          role="radio"
+          aria-checked={source === option}
+          className={cn(source === option && "is-on")}
+          data-add-connection-source={option}
+          onClick={() => source !== option && onChange(option)}
+        >
+          {t(`connections.add.source.${option}`)}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 /** A pasted "127.0.0.1:7999" is a valid address to the user; the server needs the scheme. */
@@ -103,8 +156,14 @@ export function CreateConnectionModalContent({
   newChatMode,
   onStartChat,
   forJob,
+  anchor,
+  initialBaseUrl,
+  initialName,
 }: CreateConnectionModalProps) {
   const { t } = useTranslation();
+  const ovDesktop = useOverhaulActive();
+  const ovMobile = useOverhaulMobile();
+  const [anchorBox, setAnchorBox] = useState<{ top: number; left: number } | null>(null);
   const { data: accounts } = useConnectionAccounts();
   const connectionsQuery = useConnections();
   const rows = connectionsQuery.data;
@@ -121,32 +180,60 @@ export function CreateConnectionModalContent({
   const setChatModel = useSetChatModel();
   const activeChatId = useChatStore((s) => s.activeChatId);
   const countModels = useCountConnectionModels();
-  const builtInReady = useSidecarStore((state) => state.modelDownloaded && state.inferenceReady);
   const builtInMain = useSidecarStore((state) => state.config.useAsMainDefault);
   const selectDecision = useSelectDecisionModel();
 
   // Old image/video deep links now land on real backend discovery instead of a generic credential form.
   const startingService =
     initialService === "image_generation" || initialService === "video_generation" ? null : (initialService ?? null);
-  const startDevice = isDevice(startingService) ? (startingService as DeviceService) : null;
   const startMedia = mediaBackendOf(startingService);
-  const [service, setService] = useState<ServiceId | null>(startingService);
+  const rowsAtOpen = connectionsQuery.data;
+  // The selector's tab: the one an opened service or address belongs to, else the one this device chose last. A
+  // device that never chose opens on Proxy, what most people add, unless it has no chat model yet: then on the
+  // online services, where the free ones are (p1-02).
+  const [source, setSource] = useState<ConnectionSource>(() => {
+    if (startMedia) return isSelfHosted(startMedia) ? "local" : "service";
+    if (isDevice(startingService)) return "local";
+    if (startingService || initialBaseUrl)
+      return sourceOfAccount(
+        startingService ?? "custom",
+        initialBaseUrl ?? null,
+        !!hostedServiceOf(startingService) || (!!startingService && startingService !== "custom"),
+      );
+    const stored = readConnectionSource();
+    if (stored) return stored;
+    const noChat = !!rowsAtOpen && !rowsAtOpen.some((row) => isChatProvider((row as ConnectionRowLite).provider ?? ""));
+    return noChat ? "service" : "proxy";
+  });
+  // Proxy is the OpenAI-compatible address form itself: a new-layout menu on the Proxy tab opens on that form, not
+  // on a list (a job other than chat still starts on its list).
+  const newLayout = ovDesktop || ovMobile;
+  const startOnProxy =
+    newLayout &&
+    !modelsFor &&
+    !startingService &&
+    !initialBaseUrl &&
+    source === "proxy" &&
+    [undefined, "chat"].includes(forJob?.job ? jobAddKind(forJob.job) : forJob?.kind);
+  const [viaProxyTab, setViaProxyTab] = useState(startOnProxy);
+  const [service, setService] = useState<ServiceId | null>(startingService ?? (startOnProxy ? "custom" : null));
   const [provider, setProvider] = useState<APIProvider | null>(
-    startingService && !startDevice && !startMedia
-      ? (startingService as APIProvider)
-      : startMedia
-        ? startMedia.image
-          ? "image_generation"
-          : "video_generation"
-        : null,
+    startOnProxy
+      ? "custom"
+      : startingService && !startMedia && !isDevice(startingService) && startingService !== DECISION_BUILTIN
+        ? (startingService as APIProvider)
+        : startMedia
+          ? startMedia.image
+            ? "image_generation"
+            : "video_generation"
+          : null,
   );
-  const [device, setDevice] = useState<DeviceService | null>(startDevice);
-  const [step, setStep] = useState<1 | 2 | 3>(modelsFor ? 3 : startingService ? 2 : 1);
+  const [step, setStep] = useState<1 | 2 | 3>(modelsFor ? 3 : startingService || startOnProxy ? 2 : 1);
   const [target, setTarget] = useState<Target | null>(null);
   const [name, setName] = useState("");
   const [apiKey, setApiKey] = useState("");
   const [showKey, setShowKey] = useState(false);
-  const [baseUrl, setBaseUrl] = useState("");
+  const [baseUrl, setBaseUrl] = useState(initialBaseUrl ?? "");
   const [maxRpm, setMaxRpm] = useState("");
   const [maxJobs, setMaxJobs] = useState("");
   const [tested, setTested] = useState<TestResult | null>(null);
@@ -164,6 +251,8 @@ export function CreateConnectionModalContent({
   const passedJob = useRef<Record<string, { model: string; name: string }>>({});
   const runJobTestAction = useRef<() => Promise<void>>(async () => {});
   const [query, setQuery] = useState("");
+  // The job of the menu tab a service was picked on (Video, Voice, Decision): "use it for" offers that job's row.
+  const [menuJob, setMenuJob] = useState<"video" | "voice" | "decision" | null>(null);
   // Existing users open their services; the browse row opens the complete service list.
   // The job this window adds for (a job picker, "For a job…"); Done sets the new Model for it.
   const jobFor = forJob ?? null;
@@ -179,12 +268,16 @@ export function CreateConnectionModalContent({
   // A model chosen in step 1's search: step 3 starts on its kind and picks it once the list loads.
   const [want, setWant] = useState<{ model: string; kind: ModelKind } | null>(null);
   // A local server picked from its own tile names the form.
-  const [presetName, setPresetName] = useState<string | null>(null);
+  const [presetName, setPresetName] = useState<string | null>(initialName ?? null);
   // A service that is already connected: the user chose to connect a second account of it.
   // Step 3's footer; null = "Make Main" is on when there is no Main model yet.
   const [makeMain, setMakeMain] = useState<boolean | null>(null);
   const [useInChat, setUseInChat] = useState(false);
   const [finishing, setFinishing] = useState(false);
+  // The user chose a second account of a service at an address that already has one.
+  const [addAnother, setAddAnother] = useState(false);
+  /** The numbered name "Add another" gives a twin account; the name field shows it until the user types one. */
+  const [twinName, setTwinName] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const keyRef = useRef<HTMLInputElement>(null);
 
@@ -197,10 +290,16 @@ export function CreateConnectionModalContent({
   const selectedMedia = mediaBackendOf(service);
   const def = provider ? PROVIDERS[provider] : null;
   const keyless = !!provider && (isLocalAuthProvider(provider) || (!!selectedMedia && !selectedMedia.requiresApiKey));
-  // LinkAPI rides the custom provider, but it is a hosted service with a key, not a local server.
-  const isLocal = (provider === "custom" && service !== LINKAPI_SERVICE) || service === "decision:custom";
+  // LinkAPI, AI Horde and BeaverNet ride the custom provider, but they are online services with a key, not a local server.
+  const isLocal =
+    (provider === "custom" && !hostedServiceOf(service)) ||
+    service === "decision:custom" ||
+    service === "music:custom" ||
+    service === OWN_SPEECH_SERVER;
   const isMedia = !!provider && !isChatProvider(provider);
-  const busy = createAccount.isPending || updateAccount.isPending || testConnection.isPending;
+  // Mirrors savingRef so the buttons stay disabled until a failed check has also cleaned up.
+  const [saving, setSaving] = useState(false);
+  const busy = saving || createAccount.isPending || updateAccount.isPending || testConnection.isPending;
   const accessCheck = useAccessCheck({
     provider: step === 2 && !isMedia && !selectedMedia ? provider : null,
     // Check the address Save will store, so "localhost:11434/v1" works here too.
@@ -241,19 +340,27 @@ export function CreateConnectionModalContent({
       firstStep.current = false;
       return;
     }
-    const fine = window.matchMedia?.("(pointer: fine)").matches;
+    const fine = matchesMediaQuery(FINE_POINTER_QUERY);
     if (step === 2 && fine && keyRef.current) keyRef.current.focus();
     else if (step !== 3 || !fine) headingRef.current?.focus();
   }, [step, provider, job]);
 
   const serviceName = (key: ServiceId) => {
     const media = mediaBackendOf(key);
+    const hosted = hostedServiceOf(key);
     return media
-      ? media.name || t("connections.add.decisionServer")
+      ? media.name ||
+          t(
+            media.job === "voice"
+              ? "connections.add.speechServer"
+              : media.job === "music"
+                ? "connections.add.musicServer"
+                : "connections.add.decisionServer",
+          )
       : isDevice(key)
         ? t(`connections.add.device.${key}`)
-        : key === LINKAPI_SERVICE
-          ? LINKAPI.name
+        : hosted
+          ? hosted.name
           : key === DECISION_BUILTIN
             ? t("ui.panels.sidecarcard.decisionSidecar")
             : key === "decision" || key === "custom"
@@ -279,12 +386,44 @@ export function CreateConnectionModalContent({
   const makeMainOn = makeMain ?? !hasMain;
   // Adding for Main sets Main on Done, so the box would say the same thing twice.
   const offerMain = !hasMain && !alreadyMain && !modelsFor?.chat && job !== "main";
+  // The picker that opened Add waits for its job to be set; Undo restores the job's previous model.
+  const assignJob = async (connectionId: string, model: string) => {
+    if (!jobFor?.assign) return;
+    // A failed save (Voice) has shown its error; "now uses" would be wrong. Add still closes: the account is saved (#10474).
+    if ((await jobFor.assign(connectionId)) === false) return;
+    toast.success(
+      t("connections.picker.nowUses", {
+        job: job ? t(jobLabelKey(JOB[job])) : t("connections.picker.model"),
+        model,
+      }),
+      {
+        duration: 8000,
+        action: { label: t("connections.switcher.undo"), onClick: () => jobFor.assign?.(jobFor.previous ?? null) },
+      },
+    );
+  };
   const applyChoices = async (includeMain = true) => {
+    const jobPick =
+      jobFor?.assign &&
+      picks.find(
+        (pick) =>
+          pick.kind ===
+          (kindFilter === "voice"
+            ? "voice"
+            : kindFilter === "decision"
+              ? "decision"
+              : kindFilter === "image"
+                ? "image"
+                : kindFilter === "video"
+                  ? "video"
+                  : "chat"),
+      );
+    if (jobPick) await assignJob(jobPick.connectionId, modelName(jobPick.modelId));
     // Added for the Decision job ("Use this key for decisions", a feature with no Decision model): the model that
     // passed its test becomes the Decision model, with Undo, as a pick in "Model for Decision" does.
     const decisionPick = job === "decision" ? picks.find((pick) => pick.kind === "decision") : undefined;
     const previousDecision = decisionOptions.data?.selected ?? null;
-    if (decisionPick && decisionPick.connectionId !== previousDecision) {
+    if (decisionPick && !jobFor?.assign && decisionPick.connectionId !== previousDecision) {
       try {
         await selectDecision.mutateAsync(decisionPick.connectionId);
       } catch (error) {
@@ -302,7 +441,7 @@ export function CreateConnectionModalContent({
         },
       );
     }
-    if (!firstPick) return true;
+    if (!firstPick || jobPick) return true;
     if (includeMain && offerMain && makeMainOn) {
       try {
         // A first Main also becomes the Agents default when there is none, when the user chooses to make it Main.
@@ -381,10 +520,59 @@ export function CreateConnectionModalContent({
     if (target && (picks.length > 0 || mediaSaved)) flashConnectionCard(target.accountId);
   };
 
+  // "Found in … use it for": closing goes through the step, which fills an empty Main first.
+  const useForSkip = useRef<(() => Promise<void>) | null>(null);
   const requestClose = () => {
     if (closeBlocked) return;
+    if (step === 3 && useForSkip.current) return void useForSkip.current();
     void close();
   };
+
+  // New layout: picking a service and giving its key happen in a menu under "New connection"; models stay a window.
+  const dropdown = ovDesktop && !!anchor && !modelsFor && (step === 1 || step === 2) && anchorBox !== null;
+  // Opened from anywhere else (Home's "Connect a model", a job picker's Add): the same short menu, centred. The
+  // old tile grid of every provider stays for the classic layout only, so there is one picker in the new one.
+  const centred = ovDesktop && !anchor && !modelsFor && (step === 1 || step === 2);
+  // On phones the same short list and key step open as a bottom sheet.
+  const sheet = ovMobile && !modelsFor && (step === 1 || step === 2);
+  const compact = dropdown || centred || sheet;
+  useLayoutEffect(() => {
+    if (!ovDesktop || !anchor || !open) return;
+    const measure = () => {
+      const el = document.querySelector(`[data-ov-anchor="${anchor}"]`);
+      if (!el) return setAnchorBox(null);
+      const rect = el.getBoundingClientRect();
+      // The menu hangs from the button's right edge, like the Library's other menus. When the button sits
+      // near the left (the narrow Accounts list beside an open page), that would push the menu off the
+      // screen, so it then starts at the button's left edge instead. Either way it stays inside the window.
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const width = Math.min(23 * rem, window.innerWidth - rem);
+      const margin = 8;
+      const fromRight = rect.right - width;
+      const left = fromRight >= margin ? fromRight : rect.left;
+      setAnchorBox({
+        top: rect.bottom + 6,
+        left: Math.round(Math.max(margin, Math.min(left, window.innerWidth - width - margin))),
+      });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [ovDesktop, anchor, open]);
+  const dropRef = useRef(requestClose);
+  dropRef.current = requestClose;
+  useEffect(() => {
+    // A menu closes on a click outside it while nothing has been typed yet (the Proxy tab's empty form too).
+    const untouched = step === 1 || (step === 2 && viaProxyTab && !baseUrl.trim() && !apiKey.trim());
+    if (!dropdown || !untouched) return;
+    const onDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (target?.closest(".ov-add-drop") || target?.closest(`[data-ov-anchor="${anchor}"]`)) return;
+      dropRef.current();
+    };
+    document.addEventListener("pointerdown", onDown, true);
+    return () => document.removeEventListener("pointerdown", onDown, true);
+  }, [dropdown, step, anchor, viaProxyTab, baseUrl, apiKey]);
 
   const resetFields = () => {
     setTarget(null);
@@ -401,6 +589,8 @@ export function CreateConnectionModalContent({
     setMediaSaved(false);
     setMediaCreating(false);
     setJobTest(null);
+    setAddAnother(false);
+    setTwinName(null);
   };
 
   // Step 3 opens on the kind of the model chosen in the search, else the kind chosen in the list, else the first.
@@ -417,10 +607,13 @@ export function CreateConnectionModalContent({
     useUIStore.getState().openConnectionDetail(connectionId);
   };
 
-  const chooseService = async (key: ServiceId) => {
+  const chooseService = async (key: ServiceId, menuType?: string) => {
     await discard();
     resetFields();
+    setMenuJob(menuType === "video" || menuType === "voice" || menuType === "decision" ? menuType : null);
+    setViaProxyTab(false);
     const media = mediaBackendOf(key);
+    const hosted = hostedServiceOf(key);
     setService(key);
     setProvider(
       isDevice(key) || key === DECISION_BUILTIN
@@ -431,21 +624,22 @@ export function CreateConnectionModalContent({
             : media.image
               ? "image_generation"
               : "video_generation"
-          : key === LINKAPI_SERVICE
+          : hosted
             ? "custom"
             : (key as APIProvider),
     );
     // A server you run starts with its usual address filled in, like Ollama.
-    if (media && SELF_HOSTED.has(media.source)) setBaseUrl(media.defaultBaseUrl ?? "");
-    if (key === LINKAPI_SERVICE) {
-      setBaseUrl(LINKAPI.baseUrl);
-      setName(LINKAPI.name);
+    if (media && isSelfHosted(media)) setBaseUrl(media.defaultBaseUrl ?? "");
+    if (hosted) {
+      setBaseUrl(hosted.baseUrl);
+      setName(hosted.name);
+      // AI Horde answers without an account: its anonymous key works until the user pastes their own.
+      if (hosted.anonymousKey) setApiKey(hosted.anonymousKey);
     }
-    setDevice(isDevice(key) ? key : null);
     setStep(2);
   };
 
-  const choosePreset = async (preset: { label: string; url: string }) => {
+  const choosePreset = async (preset: LocalPreset) => {
     await chooseService("custom");
     setBaseUrl(preset.url);
     setPresetName(preset.label);
@@ -454,12 +648,34 @@ export function CreateConnectionModalContent({
   const backToList = async () => {
     await discard();
     resetFields();
+    setViaProxyTab(false);
     setWant(null);
+    setMenuJob(null);
     setProvider(null);
     setService(null);
-    setDevice(null);
     setStep(1);
   };
+
+  // The selector: Proxy opens the OpenAI-compatible address form; the other tabs go back to the list. The choice is
+  // remembered on this device.
+  const changeSource = async (next: ConnectionSource) => {
+    if (closeBlocked) return;
+    storeConnectionSource(next);
+    setSource(next);
+    if (next === "proxy") {
+      await chooseService("custom");
+      setViaProxyTab(true);
+    } else if (step !== 1) await backToList();
+  };
+  // A pasted key whose prefix names its service: that service's key step, with the key filled in.
+  const chooseByKey = async (key: ServiceId, apiKeyText: string) => {
+    setSource("service");
+    await chooseService(key);
+    setApiKey(apiKeyText);
+  };
+  const sourceTabs = compact && !modelsFor && (
+    <SourceTabs source={source} onChange={(next) => void changeSource(next)} />
+  );
 
   // A retry with another key keeps an automatic name in step with that key (decision 28); a typed name wins.
   const autoName =
@@ -467,31 +683,65 @@ export function CreateConnectionModalContent({
       ? withKeyTail(target.autoName.replace(KEY_TAIL, ""), apiKey)
       : "";
   const accountFields = () => ({
-    ...(name.trim() || autoName
-      ? { name: name.trim() || autoName }
-      : // The server would name a voice or decision Connection "Audio" / "Decision", and an image or
-        // video one before its source is saved (SD Web UI became "OpenAI (DALL-E)"); name it for its service.
-        selectedMedia && service
-        ? { name: serviceName(service) }
-        : {}),
+    ...(name.trim() || autoName || twinName
+      ? { name: name.trim() || autoName || twinName! }
+      : // A local server's own tile (LM Studio, Ollama...) names the connection, not its address (TB-16).
+        presetName
+        ? { name: presetName }
+        : // The server would name a voice or decision Connection "Audio" / "Decision", and an image or
+          // video one before its source is saved (SD Web UI became "OpenAI (DALL-E)"); name it for its service.
+          selectedMedia && service
+          ? { name: serviceName(service) }
+          : {}),
     apiKey: keyless ? "" : apiKey.trim(),
     baseUrl:
       withHttpScheme(baseUrl.trim()) || selectedMedia?.defaultBaseUrl || (keyless ? "" : (def?.defaultBaseUrl ?? "")),
     maxRequestsPerMinute: maxRpm ? Math.min(600, Math.max(1, Math.trunc(Number(maxRpm)))) : null,
     maxParallelJobs: maxJobs ? Math.min(16, Math.max(1, Math.trunc(Number(maxJobs)))) : null,
   });
-
   /** The window closes on the place the user came from; the toast says what arrived. */
   const finishAdded = async (account: Target) => {
     setFinishing(true);
-    const count = await countModels(account.connectionId);
-    const label = name.trim() || presetName || serviceName(service ?? provider!);
-    toast.success(
-      count === null
-        ? t("connections.add.added", { name: label })
-        : t("connections.add.addedCount", { name: label, count }),
-    );
+    // A Music & Sound Effects account has no model list to count.
+    const count = selectedMedia?.job === "music" ? null : await countModels(account.connectionId);
+    // An account the user picked with "Use it" was already there, so the toast does not say "added".
+    if (account.existingName) {
+      toast.success(
+        count === null
+          ? t("connections.add.alreadyConnected", { name: account.existingName })
+          : t("connections.add.alreadyConnectedCount", { name: account.existingName, count }),
+      );
+    } else {
+      // The name it was saved with: an OpenAI-compatible address is named after its host (QC panel 7 board).
+      const label = name.trim() || twinName || presetName || account.autoName || serviceName(service ?? provider!);
+      // Kept after "Continue anyway" while the server is silent: a warning, not a green "added" (QC panel 7, p3-03).
+      if (unanswered) {
+        toast.warning(t("connections.add.addedNoAnswer", { name: label }));
+        flashConnectionCard(account.accountId);
+        resetFields();
+        onClose();
+        return;
+      }
+      toast.success(
+        count === null
+          ? t("connections.add.added", { name: label })
+          : t("connections.add.addedCount", { name: label, count }),
+      );
+    }
     flashConnectionCard(account.accountId);
+    resetFields();
+    onClose();
+  };
+
+  /** A saved, tested account goes on to "use for"; it is kept now, so closing never throws it away. */
+  const openUseFor = (current: Target) => {
+    setTarget({ ...current, fresh: false, ownedPlaceholderIds: [] });
+    setStep(3);
+  };
+  const finishUseFor = (applied: boolean) => {
+    if (!target) return;
+    if (!applied) return void finishAdded(target);
+    flashConnectionCard(target.accountId);
     resetFields();
     onClose();
   };
@@ -502,15 +752,21 @@ export function CreateConnectionModalContent({
     // A fast double-click lands before the button disables, which saved the account twice.
     if (!provider || savingRef.current) return;
     savingRef.current = true;
+    setSaving(true);
     try {
       await saveAndTestOnce(continueAnyway);
     } finally {
       savingRef.current = false;
+      setSaving(false);
     }
   };
   const saveAndTestOnce = async (continueAnyway: boolean) => {
     if (!provider) return;
     let current = target;
+    // A Music & Sound Effects Model whose service changes leaves its account (the key is the old service's), so a
+    // music account's first Model starts on its service.
+    const firstRowSource =
+      selectedMedia?.job === "music" ? { audioGenerationSource: selectedMedia.source as GenerativeAudioSource } : {};
     const discardFreshAccount = async () => {
       if (!current?.fresh) return;
       let rowDeleted = false;
@@ -557,6 +813,7 @@ export function CreateConnectionModalContent({
             apiKey: "",
             baseUrl: current.accountBaseUrl || withHttpScheme(baseUrl.trim()),
             accountId: current.accountId,
+            ...firstRowSource,
           })) as { id?: string };
           if (!recreated.id) throw new Error("Could not restore the account model");
           current = {
@@ -580,6 +837,7 @@ export function CreateConnectionModalContent({
         const created = await createAccount.mutateAsync({
           provider,
           ...accountFields(),
+          ...firstRowSource,
           // The Claude plan test sends one real request, so it needs a model; the first pick replaces it.
           ...(provider === "claude_subscription" ? { model: MODEL_LISTS.claude_subscription[0]?.id } : {}),
         });
@@ -604,21 +862,28 @@ export function CreateConnectionModalContent({
           baseUrl: current.accountBaseUrl || selectedMedia.defaultBaseUrl,
           ...(job === "decision"
             ? { provider: JOB_PROVIDER.decision, decisionSource: source as DecisionSource }
-            : job === "voice"
-              ? {
-                  provider: JOB_PROVIDER.voice,
-                  audioSource: source,
-                  ...(preset
-                    ? {
-                        model: preset.defaultModel,
-                        ...(preset.defaultVoice ? { audioVoice: preset.defaultVoice } : {}),
-                      }
-                    : {}),
-                }
-              : selectedMedia.image
-                ? { provider: "image_generation", imageGenerationSource: source, imageService: source }
-                : { provider: "video_generation", videoGenerationSource: source, videoService: source }),
+            : job === "music"
+              ? musicRowFields(source as GenerativeAudioSource, allRows)
+              : job === "voice"
+                ? {
+                    provider: JOB_PROVIDER.voice,
+                    audioSource: source,
+                    ...(preset
+                      ? {
+                          model: preset.defaultModel,
+                          ...(preset.defaultVoice ? { audioVoice: preset.defaultVoice } : {}),
+                        }
+                      : {}),
+                  }
+                : selectedMedia.image
+                  ? { provider: "image_generation", imageGenerationSource: source, imageService: source }
+                  : { provider: "video_generation", videoGenerationSource: source, videoService: source }),
         });
+        // ElevenLabs needs only its key. SunoAPI's music callback URL and a server's endpoint paths are set in its editor.
+        if (job === "music")
+          return source === "elevenlabs" ? finishAdded(current) : editInstead(current.accountId, current.connectionId);
+        if (!forJob?.assign && !newChatMode) return openUseFor(current);
+        await assignJob(current.connectionId, selectedMedia.name);
         await finishAdded(current);
         return;
       }
@@ -632,12 +897,13 @@ export function CreateConnectionModalContent({
       const available: AddableKind[] = service
         ? kindsOf(service).filter((kind): kind is AddableKind => kind !== "local")
         : ["chat"];
-      if (newChatMode || (!target && !hasMain && !modelsFor && !job)) {
+      // A job picker waits for a real model, so it picks one in step 3 like a new chat.
+      if (newChatMode || forJob?.assign) {
         setSetupKind(startKind(available));
-        if (!newChatMode && !hasMain && !modelsFor && !job) setMakeMain(true);
         setStep(3);
         return;
       }
+      if (!forJob?.assign && !modelsFor) return openUseFor(current);
       await finishAdded(current);
     } catch (error) {
       await discardFreshAccount();
@@ -682,7 +948,7 @@ export function CreateConnectionModalContent({
       }
       const mediaBaseUrl = chatProvider
         ? chatBaseUrl
-        : media && SELF_HOSTED.has(media.source)
+        : media && isSelfHosted(media)
           ? account.baseUrl || media.defaultBaseUrl
           : media?.defaultBaseUrl;
       const rowProvider: APIProvider = media
@@ -750,9 +1016,12 @@ export function CreateConnectionModalContent({
       ownedPlaceholderIds: placeholderId ? [placeholderId] : [],
       accountBaseUrl: account?.baseUrl,
     });
-    // Dedicated voice and decision rows use their editor for model/source options.
-    // Their service tiles do not supply the chat model picker used by the job steps.
-    if (row.provider === "audio" || row.provider === "decision") return editInstead(accountId, row.id);
+    // Old voice and decision rows have no models to add: their job's picker opens, not the Model window (#16).
+    if (row.provider === "audio" || row.provider === "decision") {
+      onClose();
+      useUIStore.getState().openModal("job-picker", { job: row.provider === "audio" ? "voice" : "decision" });
+      return;
+    }
     const supportedKinds = resolvedService
       ? kindsOf(resolvedService).filter((kind): kind is AddableKind => kind !== "local")
       : [];
@@ -790,22 +1059,70 @@ export function CreateConnectionModalContent({
   };
 
   // ── Step 1: the service list ──
-  // ── Step 2: access for the chosen service ──
+  // Step 2: access for the chosen service
   // Already connected: the user picks one of those connections or makes a new one before any field shows.
   const failure =
     tested && !tested.success && provider ? failureReason(provider, tested.message ?? "", tested.errorCode) : null;
   const requiresAccessKey = !keyless && !isLocal && (!isMedia || !!selectedMedia);
-  const connectDisabled = busy || (isLocal && !baseUrl.trim()) || (requiresAccessKey && !apiKey.trim());
   const canContinueAnyway = !!failure && (!requiresAccessKey || !!apiKey.trim()) && (!isLocal || !!baseUrl.trim());
   const resetTest = () => setTested(null);
+  // The same service at the same address is already a connection: offer it before making a silent twin (two
+  // "127.0.0.1:7950", each with its own Default). "Add another" still makes a second one, as for a
+  // second key.
+  const sameAddress = (url: string | undefined) => serverAddressKey(url);
+  const existingAccount =
+    step === 2 && !target && !addAnother && provider && !isMedia && !selectedMedia
+      ? accounts?.find(
+          (account) =>
+            account.provider === provider &&
+            sameAddress(account.baseUrl) === sameAddress(accountFields().baseUrl) &&
+            allRows.some((row) => row.accountId === account.id),
+        )
+      : undefined;
+  const connectDisabled =
+    busy || (isLocal && !baseUrl.trim()) || (requiresAccessKey && !apiKey.trim()) || !!existingAccount;
+  const chooseExisting = (accountId: string) => {
+    const linked = allRows.filter((row) => row.accountId === accountId);
+    const row = starAnchorOf(linked) ?? linked[0];
+    if (!row) return;
+    const existingName =
+      accounts?.find((account) => account.id === accountId)?.name || serviceName(service ?? provider!);
+    openUseFor({ accountId, connectionId: row.id, fresh: false, existingName });
+  };
+  const addAnotherAccount = (existingName: string) => {
+    setAddAnother(true);
+    // A key gives the twin its own name (the key's end); a server without one is numbered. The number goes on the
+    // service the user picked (LM Studio at llama.cpp's address is "LM Studio (2)", not "llama.cpp (2)"), and it is
+    // the name field's placeholder, not its text, so typing a name replaces it (QC panel 2, p4-02).
+    if (!name.trim() && !apiKey.trim()) {
+      const taken = new Set((accounts ?? []).map((account) => account.name));
+      // A plain OpenAI-compatible address keeps its address as its name and the generic icon, even where another
+      // account (Ollama) uses that address: "Ollama (2)" with Ollama's icon read as a second Ollama (QC panel 5, p4-02).
+      const host = hostOf(accountFields().baseUrl);
+      const base = presetName || (service && service !== "custom" ? serviceName(service) : host || existingName);
+      if (!taken.has(base)) {
+        setTwinName(base);
+        return;
+      }
+      let n = 2;
+      while (taken.has(`${base} (${n})`)) n += 1;
+      setTwinName(`${base} (${n})`);
+    }
+  };
 
-  // ── Step 3: star models ──
+  // Step 3: star models
   const accountRows = (accountId: string) => allRows.filter((row) => row.accountId === accountId);
   const chat = modelsFor?.chat;
   const targetRows = target ? accountRows(target.accountId) : [];
   const availableKinds = (() => {
     const fromService = service
-      ? kindsOf(service).filter((kind): kind is AddableKind => kind === "chat" || kind === "image" || kind === "video")
+      ? kindsOf(service).filter(
+          (kind): kind is AddableKind =>
+            kind === "chat" ||
+            kind === "image" ||
+            kind === "video" ||
+            (kind === "decision" && !!NATIVE_DECISION_SOURCE[service]),
+        )
       : [];
     if (fromService.length > 0) return fromService;
     const inferred: AddableKind[] = [];
@@ -827,34 +1144,44 @@ export function CreateConnectionModalContent({
     (target && accounts?.find((account) => account.id === target.accountId)?.name) ||
     serviceName(service ?? provider ?? "custom");
   const modelName = (modelId: string) =>
+    // "" is the Default model (the server's loaded model).
+    (!modelId ? t("connections.loadedModel.name") : undefined) ||
     modelList.data?.models?.find((model) => model.id === modelId)?.name ||
     (provider && MODEL_LISTS[provider]?.find((model) => model.id === modelId)?.name) ||
     modelId;
   const mediaRow = mediaRowId ? allRows.find((row) => row.id === mediaRowId) : undefined;
   const isJobKind = setupKind === "decision" || setupKind === "voice";
+  // A new account ends on "Found in <account> — use it for:" unless a job picker waits for it.
+  const useForStep = step === 3 && !newChatMode && !forJob?.assign && !modelsFor;
   // A chat service lists its own models for the job; the old Decision and Audio services keep theirs.
   const jobPicker = isJobKind && !!pickerRow && !!mediaRow && isChatProvider(pickerRow.provider ?? "");
-  // The built-in model does the jobs a small local model can do; the rest need a real model.
-  // The built-in model's own setup is the whole job.
-  const continueBuiltIn = () => {
-    toast.success(t("connections.add.added", { name: serviceName("local_model") }));
-    onClose();
-  };
   const finishModels = () => void close(true);
 
+  // "Connected" only after the server answered: after "Continue anyway" the account is saved but nothing replied yet
+  // (QC panel 2, p4-04). The same model list UseForStep reads; a Retry there that works turns the heading back.
+  const useForCatalog = useConnectionModels(useForStep && target ? target.connectionId : null);
+  const unanswered = useForStep && (useForCatalog.isError || (!!tested && !tested.success && !useForCatalog.isSuccess));
   const heading =
     step === 3
-      ? t("connections.add.heading.addModels", { name: targetName })
+      ? t(
+          useForStep
+            ? unanswered
+              ? "connections.add.heading.savedNoAnswer"
+              : "connections.add.heading.connected"
+            : "connections.add.heading.addModels",
+          { name: targetName },
+        )
       : step === 1
         ? t("connections.add.heading.forProvider")
         : (presetName ?? serviceName(service ?? provider!));
-  // The account form names the account in the header; device and built-in screens have no name.
-  const nameInHeader =
-    step === 2 && !!provider && !device && service !== DECISION_BUILTIN && (!isMedia || !!selectedMedia);
+  // The account form names the account in the header; the lists have no name.
+  const nameInHeader = step === 2 && !!provider && (!isMedia || !!selectedMedia);
   const goBack =
     step === 2
-      ? backToList
-      : step === 3 && !modelsFor && picks.length === 0
+      ? viaProxyTab
+        ? null
+        : backToList
+      : step === 3 && !useForStep && !modelsFor && picks.length === 0
         ? target?.fresh
           ? () => setStep(2)
           : backToList
@@ -863,51 +1190,31 @@ export function CreateConnectionModalContent({
   let footerLeft: ReactNode = null;
   let footerRight: ReactNode = null;
   if (step === 2) {
-    footerRight =
-      device || service === DECISION_BUILTIN ? (
-        device === "local_model" && builtInReady ? (
-          <button type="button" onClick={continueBuiltIn} className={PRIMARY_CLASS}>
-            {t("connections.add.continue")}
+    footerRight = (
+      <div className="flex items-center gap-3">
+        {canContinueAnyway && (
+          <button type="button" onClick={() => void saveAndTest(true)} disabled={busy} className={SECONDARY_CLASS}>
+            {t("connections.add.continueAnyway")}
           </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onClose}
-            className={device === "local_model" ? SECONDARY_CLASS : PRIMARY_CLASS}
-          >
-            {device === "local_model" ? t("connections.add.close") : t("connections.add.done")}
-          </button>
-        )
-      ) : (
-        <div className="flex items-center gap-3">
-          {canContinueAnyway && (
-            <button
-              type="button"
-              onClick={() => void saveAndTest(true)}
-              disabled={busy}
-              className="mari-chrome-control mari-chrome-control--small text-xs"
-            >
-              {t("connections.add.continueAnyway")}
-            </button>
+        )}
+        <button
+          type="button"
+          data-add-connection-connect
+          onClick={() => void saveAndTest(checkFailed)}
+          disabled={connectDisabled}
+          className={checkFailed ? SECONDARY_CLASS : PRIMARY_CLASS}
+        >
+          {busy && <Spinner size="sm" aria-hidden="true" />}
+          {t(
+            checkFailed
+              ? "connections.add.continueAnyway"
+              : failure
+                ? "connections.add.tryAgain"
+                : "connections.add.connect",
           )}
-          <button
-            type="button"
-            data-add-connection-connect
-            onClick={() => void saveAndTest(checkFailed)}
-            disabled={connectDisabled}
-            className={checkFailed ? SECONDARY_CLASS : PRIMARY_CLASS}
-          >
-            {busy && <Loader2 size="0.75rem" className="animate-spin" aria-hidden />}
-            {t(
-              checkFailed
-                ? "connections.add.continueAnyway"
-                : failure
-                  ? "connections.add.tryAgain"
-                  : "connections.add.connect",
-            )}
-          </button>
-        </div>
-      );
+        </button>
+      </div>
+    );
   } else if (step === 3 && setupKind) {
     footerLeft = picks.length > 0 && (
       <p role="status" className="flex items-center gap-1 text-xs text-[var(--muted-foreground)]">
@@ -924,7 +1231,7 @@ export function CreateConnectionModalContent({
           disabled={jobTesting || !mediaRow || (jobPicker && !mediaRow.model?.trim())}
           className={PRIMARY_CLASS}
         >
-          {jobTesting && <Loader2 size="0.75rem" className="animate-spin" aria-hidden />}
+          {jobTesting && <Spinner size="sm" aria-hidden="true" />}
           {t(setupKind === "decision" ? "connections.add.testDecision" : "connections.add.testVoice")}
         </button>
       ) : onStartChat && firstPick ? (
@@ -935,7 +1242,7 @@ export function CreateConnectionModalContent({
           className={PRIMARY_CLASS}
           data-add-connection-start
         >
-          {finishing && <Loader2 size="0.75rem" className="animate-spin" aria-hidden />}
+          {finishing && <Spinner size="sm" aria-hidden="true" />}
           {t("connections.add.startChatting")}
         </button>
       ) : (
@@ -948,7 +1255,7 @@ export function CreateConnectionModalContent({
           disabled={finishing || pickSaving || (target?.fresh && picks.length === 0)}
           className={PRIMARY_CLASS}
         >
-          {finishing && <Loader2 size="0.75rem" className="animate-spin" aria-hidden />}
+          {finishing && <Spinner size="sm" aria-hidden="true" />}
           {t("connections.add.done")}
         </button>
       );
@@ -960,11 +1267,20 @@ export function CreateConnectionModalContent({
     "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 text-sm hover:bg-[var(--marinara-chat-chrome-highlight-bg-hover)]";
   // On sm+ the top sits where the tall panel's centred top is, so the short cards screen grows downward
   // and the search field stays under the caret when typing switches to the tall results.
-  const panelClass = cn(
-    "mari-connection-scope sm:mt-[max(0px,calc((100dvh_-_min(90dvh,44rem))_/_2_-_1rem))] sm:self-start",
-    // The key step fits its content; the lists and the built-in model keep the tall frame.
-    step === 2 && device !== "local_model" && service !== DECISION_BUILTIN ? "sm:h-auto" : "sm:h-[min(90dvh,44rem)]",
-  );
+  const panelClass =
+    dropdown || centred
+      ? cn("mari-connection-scope ov-add-drop", step === 1 && "ov-add-drop--list", centred && "ov-add-drop--centre")
+      : sheet
+        ? cn("mari-connection-scope ov-add-sheet", step === 1 && "ov-add-sheet--list")
+        : cn(
+            "mari-connection-scope sm:mt-[max(0px,calc((100dvh_-_min(90dvh,44rem))_/_2_-_1rem))] sm:self-start",
+            // The key step fits its content; the lists keep the tall frame.
+            step === 2 || useForStep ? "sm:h-auto" : "sm:h-[min(90dvh,44rem)]",
+          );
+  const dropStyle: CSSProperties | undefined =
+    dropdown && anchorBox
+      ? ({ "--ov-drop-top": `${anchorBox.top}px`, "--ov-drop-left": `${anchorBox.left}px` } as CSSProperties)
+      : undefined;
 
   return (
     <Modal
@@ -972,9 +1288,11 @@ export function CreateConnectionModalContent({
       onClose={requestClose}
       // Picking models has no back step: its heading is the window title, not a second line under it.
       title={step === 3 && !goBack ? heading : t(modelsFor ? "connections.accounts.addModel" : "connections.add.title")}
-      width={step === 2 ? "max-w-xl" : "max-w-3xl lg:max-w-4xl"}
-      mobileFullscreen
+      width={compact ? "" : step === 2 || useForStep ? "max-w-xl" : "max-w-3xl lg:max-w-4xl"}
+      mobileFullscreen={!sheet}
       opaque
+      modeless={dropdown}
+      panelStyle={dropStyle}
       closeDisabled={closeBlocked}
       panelClassName={panelClass}
       contentClassName="flex flex-col overflow-hidden! p-0!"
@@ -1009,9 +1327,12 @@ export function CreateConnectionModalContent({
               <input
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                placeholder={heading}
+                placeholder={twinName ?? heading}
                 aria-label={t("connections.add.name")}
-                className="h-9 min-w-0 flex-1 rounded-lg border border-dashed border-[var(--border)] bg-transparent px-2 text-sm font-semibold outline-none focus:border-solid focus:border-[var(--primary)]"
+                data-placeholder-strong=""
+                // The suggested name reads as the window's title, not as greyed-out text (QC panel 3, p9-09); the dashed
+                // frame says it can be changed.
+                className="h-9 min-w-0 flex-1 rounded-lg border border-dashed border-[var(--border)] bg-transparent px-2 text-sm font-semibold outline-none placeholder:text-[var(--foreground)] focus:border-solid focus:border-[var(--primary)] focus:placeholder:text-[var(--muted-foreground)]"
               />
             )}
           </div>
@@ -1026,15 +1347,55 @@ export function CreateConnectionModalContent({
               setQuery={setQuery}
               chooseService={chooseService}
               choosePreset={choosePreset}
-              openDecisionServer={() => void chooseService(DECISION_BUILTIN)}
               serviceName={serviceName}
+              compact={compact}
+              kind={kindFilter}
+              firstRun={!!rows && chatRows.length === 0 && !builtInMain}
+              source={compact ? source : undefined}
+              sourceTabs={sourceTabs}
+              onKey={compact ? (key, text) => void chooseByKey(key, text) : undefined}
             />
+          )}
+          {step === 2 && viaProxyTab && sourceTabs && (
+            <div className="ov-add-list__top" data-add-connection-proxy>
+              {sourceTabs}
+              <p className="ov-add-list__note">{t("connections.add.source.proxyNote")}</p>
+            </div>
+          )}
+          {step === 2 && existingAccount && (
+            <div
+              data-add-connection-existing
+              role="status"
+              className="flex shrink-0 flex-col gap-2 border-b border-[var(--marinara-chat-chrome-panel-divider)] px-3 py-2.5 text-sm"
+            >
+              <span className="min-w-0 [overflow-wrap:anywhere]">
+                {t("connections.add.existing", { name: existingAccount.name })}
+              </span>
+              <span className="flex flex-wrap justify-end gap-2">
+                <button
+                  type="button"
+                  className={compact ? "ov-btn" : SECONDARY_CLASS}
+                  data-add-connection-add-another
+                  onClick={() => addAnotherAccount(existingAccount.name)}
+                >
+                  {t("connections.add.addAnother")}
+                </button>
+                <button
+                  type="button"
+                  className={compact ? "ov-btn ov-btn--primary" : PRIMARY_CLASS}
+                  data-add-connection-use-existing
+                  onClick={() => chooseExisting(existingAccount.id)}
+                >
+                  {t("connections.add.useExisting")}
+                </button>
+              </span>
+            </div>
           )}
           {step === 2 && (
             <AccessStep
+              presetName={presetName}
               provider={provider}
               service={service}
-              device={device}
               selectedMedia={selectedMedia}
               def={def}
               closeBlocked={closeBlocked}
@@ -1059,11 +1420,23 @@ export function CreateConnectionModalContent({
               serviceName={serviceName}
               modelCount={modelCount}
               keyRef={keyRef}
-              onBuiltInDone={device === "local_model" && builtInReady ? continueBuiltIn : onClose}
+              addressExample={viaProxyTab ? PROXY_EXAMPLE : undefined}
             />
           )}
 
-          {
+          {useForStep && target && service ? (
+            <UseForStep
+              target={target}
+              service={service}
+              accounts={accounts}
+              accountName={targetName}
+              job={job ?? menuJob}
+              serviceName={serviceName}
+              onFinish={finishUseFor}
+              skipRef={useForSkip}
+              unanswered={unanswered}
+            />
+          ) : (
             <ModelsStep
               step={step}
               service={service}
@@ -1101,7 +1474,7 @@ export function CreateConnectionModalContent({
               onClose={onClose}
               recommended={recommended}
             />
-          }
+          )}
         </div>
 
         {step === 3 && firstPick && !chat && (
@@ -1113,8 +1486,7 @@ export function CreateConnectionModalContent({
           >
             {chatTarget && (
               <label className={optionClass}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={useInChat}
                   onChange={(event) => setUseInChat(event.target.checked)}
                   className={checkClass}
@@ -1129,8 +1501,7 @@ export function CreateConnectionModalContent({
               </p>
             ) : offerMain ? (
               <label className={optionClass}>
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={makeMainOn}
                   onChange={(event) => setMakeMain(event.target.checked)}
                   className={checkClass}
@@ -1152,8 +1523,7 @@ export function CreateConnectionModalContent({
           </div>
         )}
 
-        {/* The built-in model window brings its own footer. */}
-        {!(step === 2 && device === "local_model") && (
+        {!useForStep && !(compact && step === 1) && (
           <div className="flex shrink-0 items-center justify-between gap-2 border-t border-[var(--marinara-chat-chrome-panel-divider)] px-3 py-3">
             <div className="flex min-w-0 items-center gap-2">{footerLeft}</div>
             {footerRight}

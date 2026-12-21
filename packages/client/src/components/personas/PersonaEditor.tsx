@@ -1,64 +1,106 @@
+import { scrollBehavior } from "../../lib/reduced-motion";
+import { VersionDiffText } from "../cards/VersionDiffText";
+import { focusAvatarCrop } from "../../lib/avatar-default-crop";
+import { cardGalleryTileSrc } from "../../lib/card-gallery-tile-src";
+import { Images as VersionImagesIcon } from "lucide-react";
+import { ImageGenerateIcon } from "../ui/image-generate-icon";
+import { CardProseSectionHeader, type CardProseSectionHeaderProps } from "../cards/CardProse";
+import { CardImagesTab } from "../cards/CardImagesTab";
+import { ClassicCardSection } from "../overhaul/ClassicCardSection";
+import { parsePersonaBarsJson } from "../../lib/persona-bars-json";
+import { layoutStateJson, stateValuesEqual } from "../../lib/state-editor/state-editor-json";
+import { StateEditModeSwitch, type StateEditMode } from "../ui/state-editor/StateEditModeSwitch";
+import { StateJsonError, StateJsonField } from "../ui/state-editor/StateJsonField";
+import { useCardEditorDraft } from "../../hooks/use-card-editor-draft";
+import { useCardEditorSave } from "../../hooks/use-card-editor-save";
+import { CardEditor } from "../cards/CardEditor";
+import { CardFieldsTab, type CardFieldsTabField } from "../cards/CardFieldsTab";
+import { useWardrobeSpriteJumps, type CardWardrobeJumps } from "../cards/use-wardrobe-sprite-jumps";
+import { CardRpgFields, DEFAULT_RPG_STATS } from "../cards/CardRpgFields";
+import { CardColors } from "../cards/CardColors";
+import { useCardGallerySelection } from "../cards/use-card-gallery-selection";
+import { CardIdentityFields } from "../cards/CardIdentityFields";
+import { NameAliasesSection } from "../ui/NameAliasesSection";
+import {
+  useSpriteLibrary,
+  SpriteLibraryShell,
+  SpriteSelection,
+  SpriteFolderGrid,
+  type SpriteLibraryWardrobe,
+  SpriteFolderSelect,
+} from "../characters/SpriteLibrary";
 // ──────────────────────────────────────────────
 // Persona Editor — Full-page detail view
 // Replaces the chat area when editing a persona.
 // Sections: Metadata, Card, Convo, Lorebook, Sprites, Gallery, Colors, Stats
 // ──────────────────────────────────────────────
-import { useState, useEffect, useRef, useCallback, useMemo, type ChangeEvent, type ReactNode } from "react";
+import {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useCallback,
+  useEffectEvent,
+  useMemo,
+  type ChangeEvent,
+} from "react";
 import { toast } from "sonner";
 import {
   useCreateCharacter,
   usePersonas,
   useUpdatePersona,
   useUploadAvatar,
-  useRemovePersonaAvatar,
   useUploadPersonaAvatar,
+  useRemovePersonaAvatar,
   useDeletePersona,
   useDuplicatePersona,
-  usePersonaVersions,
-  useRestorePersonaVersion,
-  useDeletePersonaVersion,
-  useRenamePersonaVersion,
-  useResetPersonaVersions,
   usePersonaGalleryImages,
-  usePersonaGalleryClips,
+  useCharacterSheetImageUrl,
   useUploadPersonaGalleryImage,
-  useUploadPersonaGalleryClip,
-  useUploadPersonaGalleryVideo,
-  useDeletePersonaGalleryImage,
   useSetPersonaGalleryImageAsAvatar,
-  useDeletePersonaGalleryClip,
-  useGeneratePersonaCallVideoClips,
-  useGeneratePersonaCustomCallVideoClip,
   useTagPersonaGalleryImage,
+  characterKeys,
   type CharacterCallVideoGenerationInput,
   type CharacterGalleryClip,
   type PersonaGalleryImage,
+  useCardGalleryClips,
+  useCardVersions,
+  useDeleteCardGalleryClip,
+  useDeleteCardGalleryImage,
+  useDeleteCardVersion,
+  useGenerateCardCallVideoClips,
+  useGenerateCardCustomCallVideoClip,
+  useRenameCardVersion,
+  useResetCardVersions,
+  useRestoreCardVersion,
+  useUploadCardGalleryClip,
+  useUploadCardGalleryVideo,
 } from "../../hooks/use-characters";
 import { useConnections } from "../../hooks/use-connections";
 import { useUIStore } from "../../stores/ui.store";
 import {
-  ArrowLeft,
-  Save,
   User,
-  MoreHorizontal,
   IdCard,
   Camera,
   Trash2,
   AlertTriangle,
   Palette,
   Activity,
+  Dices,
   Plus,
   X,
+  Braces,
   Tag,
   Image,
   Upload,
   Download,
   FolderOpen,
   Film,
+  Columns2,
   History,
-  Loader2,
   Copy,
   UserPlus,
+  ArrowRightLeft,
   Wand2,
   ImageDown,
   Eraser,
@@ -71,25 +113,38 @@ import {
   MessageCircleQuestion,
 } from "lucide-react";
 import type { AvatarCrop } from "@marinara-engine/shared";
-import { normalizeAvatarCrop } from "@marinara-engine/shared";
+import {
+  bumpCardVersion,
+  cardFromPersona,
+  defaultPersonaBars,
+  independentCardFields,
+  normalizeAvatarCrop,
+} from "@marinara-engine/shared";
 import { cn, generateClientId, getAvatarCropStyle } from "../../lib/utils";
+import { tabPlaceKey, useTabPlace } from "../../lib/tab-place";
 import { showConfirmDialog, showPromptDialog } from "../../lib/app-dialogs";
+import { confirmSoftDelete } from "../../lib/soft-delete-confirm";
 import { formatCardVersionTimestamp, getCardVersionTitle } from "../../lib/card-version-history";
 import { dataImageUrlToFile } from "../../lib/data-image-file";
-import { extractColorsFromImage } from "../../lib/avatar-color-extraction";
 import { HelpTooltip } from "../ui/HelpTooltip";
+import type { ContextMenuItem } from "../ui/ContextMenu";
 import { RulesetSheetsSection } from "../rulesets/RulesetSheetsSection";
-import { ColorPicker } from "../ui/ColorPicker";
+import { PersonaCombatIconSection } from "../characters/GameModeIconSection";
 import { StatIconPicker } from "../ui/StatIconPicker";
 import { MacroTextarea } from "../ui/MacroTextarea";
 import { ImageUploadDropzone } from "../ui/ImageUploadDropzone";
 import { CustomEmojiTagButton } from "../ui/CustomEmojiTagButton";
+import { GalleryCleanUpButton } from "../ui/GalleryCleanUpButton";
+import { GalleryDescribeButton } from "../ui/GalleryDescribeButton";
+import { useSaveGalleryDescription } from "../../hooks/use-gallery-descriptions";
 import { CallClipGenerationModal } from "../ui/CallClipGenerationModal";
-import { api, formatFirstApiValidationIssue } from "../../lib/api-client";
+import { formatFirstApiValidationIssue } from "../../lib/api-client";
 import { downloadSpriteFile } from "../../lib/sprite-download";
 import { downloadUrlToDevice, shouldUseIosImageShare } from "../../lib/file-download";
-import { ImageDownloadButton } from "../ui/ImageDownloadButton";
-import { useDialogFocusScope } from "../../hooks/use-dialog-focus-scope";
+import { EntityImageLightbox } from "../ui/EntityImageLightbox";
+import { EntityAvatarLightbox } from "../ui/EntityAvatarLightbox";
+import { usePrepareAvatarEdit, type EntityEditableImage } from "../../hooks/use-entity-image-edit";
+import type { GalleryImageUploadMetadata } from "../../hooks/use-characters";
 import { parseTrackerCardColorConfig, serializeTrackerCardColorConfig } from "../../lib/tracker-card-colors";
 import {
   getStatNameOccurrence,
@@ -97,9 +152,9 @@ import {
   resolveStatIconAssignment,
   setStatIconAssignment,
 } from "../../lib/stat-icon-assignments";
-import { estimateTextTokens, formatEstimatedTokens } from "../../lib/character-token-count";
 import {
   useCharacterSprites,
+  useImportSpriteFolder,
   useUploadSprite,
   useDeleteSprite,
   useExportSprites,
@@ -110,34 +165,60 @@ import {
   type SpriteInfo,
 } from "../../hooks/use-characters";
 import { useQueryClient } from "@tanstack/react-query";
-import { SpriteGenerationModal } from "../ui/SpriteGenerationModal";
-import { AvatarGenerationModal } from "../ui/AvatarGenerationModal";
+import {
+  openSpriteGenerator,
+  SpriteGeneratorSlot,
+  useSpriteGeneratorOpen,
+  useSpriteLibraryReturn,
+  type SpriteGeneratorProps,
+} from "../ui/SpriteGeneratorHost";
+import {
+  AvatarGenerationModal,
+  type GalleryCreateResult,
+  type GeneratedImageMetadata,
+} from "../ui/AvatarGenerationModal";
+import { galleryCreateSeeds, saveGalleryCreation } from "../../lib/gallery-create-save";
 import { AvatarCropWidget } from "../ui/AvatarCropWidget";
 import { AvatarReplaceActions } from "../ui/AvatarReplaceActions";
 import { EditorAvatarTileActions } from "../ui/EditorAvatarTileActions";
 import { SpriteFrameEditor } from "../ui/SpriteFrameEditor";
 import { SpriteWandCleanupEditor } from "../ui/SpriteWandCleanupEditor";
-import { ExportFormatDialog, type ExportFormatChoice } from "../ui/ExportFormatDialog";
+import { CardExportDialog } from "../characters/CardExportDialog";
 import { Modal } from "../ui/Modal";
+import {
+  SHEET_BUTTON_DESTRUCTIVE,
+  SHEET_BUTTON_PRIMARY,
+  SHEET_BUTTON_QUIET,
+  SHEET_BUTTON_SECONDARY,
+} from "../ui/neutral-surface-styles";
 import { requestProfessorMariOpen } from "../../lib/professor-mari-open";
-import { EditorTabNavigation } from "../ui/EditorTabNavigation";
+import { formFieldValue } from "../../lib/mari-editor-fields";
+import { useMariCompanionEditor, useMariEditorFields } from "../../hooks/use-mari-editor-fields";
+import { MariFieldReview, MariFieldReviewProvider, useMariFieldReview } from "../characters/MariFieldReview";
 import { useEditorSections } from "../../hooks/use-editor-sections";
-import { useEditorLeaveSave } from "../../hooks/use-editor-leave-save";
+import { useEditorLeaveSave, useEditorSaveVersionShortcut } from "../../hooks/use-editor-leave-save";
+import { useMoveCard } from "../../hooks/use-move-card";
 import { LazyEditorSection } from "../ui/LazyEditorSection";
 import { leaveWithoutSaving } from "../../lib/editor-leave";
 import { isOverhaulLook, useOverhaulLook } from "../../stores/overhaul.store";
-import { AddFieldChips, EditorCrumbs, EditorRail, RailMoreMenu } from "../overhaul/EditorRail";
+import { AddFieldChips, EditorRail } from "../overhaul/EditorRail";
+import { CardInspector } from "../overhaul/ultrawide/CardInspector";
+import { CardTokenTotal } from "../overhaul/CardTokenTotal";
+import { OvEditorHead, saveVersionLabels } from "../overhaul/EditorChrome";
 import { MariContextChip } from "../chat/MariContextChip";
 import { CopyIdLine } from "../overhaul/CopyIdLine";
 import { GameModeSheet } from "../overhaul/GameModeSheet";
 import { openLibrarySection } from "../overhaul/library-navigation";
-import { EditorSectionAnchor, EditorSectionJumps } from "../ui/EditorSectionJumps";
+import { EditorSectionJumps } from "../ui/EditorSectionJumps";
 import { SettingsSwitch } from "../panels/settings/SettingControls";
 import {
-  createDefaultRpgStatPools,
   normalizeSpriteExpressionLabel,
   normalizeRpgStatPools,
   syncRpgHpFromPools,
+  normalizeCardFieldAlternatives,
+  normalizeWardrobeItems,
+  type WardrobeItem,
+  type CardFieldAlternative,
   type CharacterData,
   type ConvoBehaviorConfig,
   type Persona,
@@ -146,8 +227,8 @@ import {
   type PersonaStatBar,
   type PersonaStatsConfig,
   type PersonaUpdateInput,
-  type RPGStatPool,
   type RPGStatsConfig,
+  type RPGStatPool,
   type TrackerCardColorConfig,
 } from "@marinara-engine/shared";
 import { useQuoteFormatter } from "../../hooks/use-quote-formatter";
@@ -160,6 +241,9 @@ import {
   pickPersonaEditorFields,
   reconcileVersionedPersonaEditorSave,
 } from "./persona-editor-transitions";
+import { Spinner } from "../ui/Spinner";
+import { ColorField } from "../ui/ColorPicker";
+import { quotedName, toastMovedToRecentlyDeleted } from "../../lib/library-trash";
 
 // ── Tabs ──
 const TABS = [
@@ -167,27 +251,31 @@ const TABS = [
   { id: "card", label: "Card", icon: IdCard },
   { id: "convo", label: "Convo", icon: MessageCircle },
   { id: "lorebook", label: "Lorebook", icon: Library },
-  { id: "sprites", label: "Sprites", icon: Image },
-  { id: "gallery", label: "Gallery", icon: Camera },
+  { id: "images", label: "Images", icon: Image },
   { id: "colors", label: "Colors", icon: Palette },
+  { id: "rpstats", label: "Roleplay stats", icon: Dices },
   { id: "stats", label: "Stats", icon: Activity },
 ] as const;
+
+/** The classic look keeps roleplay stats inside its Stats tab; only the new layout splits them out. */
+const CLASSIC_TABS = TABS.filter((tab) => tab.id !== "rpstats");
 
 type TabId = (typeof TABS)[number]["id"];
 
 const PERSONA_CARD_SECTIONS = [
-  { id: "persona-card-description", label: "Description" },
-  { id: "persona-card-personality", label: "Personality" },
-  { id: "persona-card-backstory", label: "Backstory" },
-  { id: "persona-card-appearance", label: "Appearance" },
-  { id: "persona-card-scenario", label: "Scenario" },
+  { id: "persona-card-summary", field: "summary" },
+  { id: "persona-card-description", field: "description" },
+  { id: "persona-card-personality", field: "personality" },
+  { id: "persona-card-backstory", field: "backstory" },
+  { id: "persona-card-appearance", field: "appearance" },
+  { id: "persona-card-wardrobe", labelKey: "ui.cards.wardrobe.title" },
+  { id: "persona-card-scenario", field: "scenario" },
+  { id: "persona-card-public-face", field: "publicFace" },
+  { id: "persona-card-dialogue", field: "mes_example" },
 ] as const;
 
 const PERSONA_METADATA_HELP =
   "Use metadata for identity, sharing, and library organization. Name is injected as your persona name, creator/version help track authorship and revisions, tags make the persona searchable, and creator notes stay private.";
-
-const PERSONA_CARD_HELP =
-  "Write the fields that define how the model sees your persona. Description, personality, backstory, appearance, and scenario are kept together so the card feels like one writing document.";
 
 const PERSONA_DESCRIPTION_HELP =
   "Your persona's general identity and role. This is sent in prompts so the AI knows who you are in the scene.";
@@ -210,7 +298,7 @@ const PERSONA_SPRITES_HELP =
   "Upload sprites one by one, or use Upload Folder to bulk-import a folder of PNGs. Each filename becomes the expression name, for example admiration.png becomes admiration. To rotate variants, share a prefix before an underscore, for example happy_01.png and happy_blush.png. Persona sprites can be used in Game Mode and roleplay with the Expression Engine. Use transparent PNGs for best results.";
 
 const PERSONA_COLORS_HELP =
-  "Name color is applied to your persona's display name in chat. Gradients use CSS linear-gradient. Dialogue color applies to text inside dialogue quotation marks and can optionally be bolded from Settings. Box color sets the background color of your persona's message bubble. An empty dialogue color uses the default from Settings > Appearance; other empty fields use theme colors.";
+  "Name color is applied to your persona's display name in chat. Gradients use CSS linear-gradient. Dialogue color applies to text inside dialogue quotation marks and can optionally be bolded from Settings. Box color sets the background color of your persona's message bubble. An empty dialogue color uses the default from Settings › Appearance; other empty fields use theme colors.";
 
 const PERSONA_STATS_HELP =
   "Status bars represent your persona's physical and mental state, such as hunger, energy, or mood. The Persona Stats agent adjusts values realistically based on what happens in the narrative. Bars are displayed in the HUD widget during chat with color-coded gradients. Values set here serve as the initial defaults for new conversations.";
@@ -221,20 +309,27 @@ const PERSONA_RPG_ATTRIBUTES_HELP =
 /** UI overhaul: plain names for the sections in the editor's left rail. */
 const OVERHAUL_SECTION_LABELS: Record<TabId, string> = {
   metadata: "Details",
-  card: "The Card",
-  convo: "Convo profile",
-  lorebook: "Lorebook",
-  sprites: "Sprites",
-  gallery: "Gallery",
+  card: "Card",
+  convo: "Conversation profile",
+  lorebook: "Persona lorebook",
+  images: "Images",
   colors: "Colors",
+  rpstats: "Roleplay stats",
   stats: "Game Mode",
 };
-const OVERHAUL_TAB_ORDER = [...TABS.filter((tab) => tab.id !== "metadata"), TABS[0]];
+// The mode sections sit together, in mode order (owner 2026-11-07).
+const OVERHAUL_TAB_ORDER = (
+  ["card", "lorebook", "images", "colors", "convo", "rpstats", "stats", "metadata"] as const
+).map((id) => TABS.find((tab) => tab.id === id)!);
 const OVERHAUL_OPTIONAL_CARD_FIELDS = [
+  { id: "summary", label: "Summary" },
   { id: "personality", label: "Personality" },
   { id: "backstory", label: "Backstory" },
   { id: "appearance", label: "Appearance" },
+  { id: "wardrobe", label: "Wardrobe" },
   { id: "scenario", label: "Scenario" },
+  { id: "publicFace", label: "Public summary" },
+  { id: "mes_example", label: "Example dialogue" },
 ] as const;
 function overhaulHasText(value: unknown) {
   return typeof value === "string" && value.trim().length > 0;
@@ -248,15 +343,22 @@ interface PersonaFormData {
   personaVersion: string;
   versioningEnabled: boolean;
   creatorNotes: string;
+  cardFieldAlternatives: CardFieldAlternative[];
+  wardrobe: { items: WardrobeItem[] };
+  summary: string;
+  mes_example: string;
   description: string;
   personality: string;
   scenario: string;
   backstory: string;
   appearance: string;
+  publicFace: string;
   /** Mirrors the card's image-prompt override: `imageAppearance` is used instead of
    *  `appearance` in image prompts while `imageAppearanceEnabled` is on. */
   imageAppearanceEnabled: boolean;
   imageAppearance: string;
+  /** Negative image tags (#10009), under the same checkmark. */
+  imageNegativeTags: string;
   characterSheetImageId: string | null;
   useCharacterSheetAsReference: boolean;
   nameColor: string;
@@ -268,6 +370,8 @@ interface PersonaFormData {
   tags: string[];
   /** Saved Conversation mode activity/status options, kept decoded in form state. */
   savedStatusOptions: string[];
+  /** Other names the persona goes by (Metadata → Other names): inline name coloring in chats. */
+  nameAliases: string[];
   /** Conversation-mode-only fields. */
   convoDisplayName: string;
   aboutMe: string;
@@ -292,7 +396,14 @@ function appendNewTags(existingTags: string[], rawInput: string) {
   return additions.length > 0 ? [...existingTags, ...additions] : existingTags;
 }
 
-const PERSONA_QUOTE_FIELD_KEYS = new Set<string>(["description", "personality", "scenario", "backstory", "appearance"]);
+const PERSONA_QUOTE_FIELD_KEYS = new Set<string>([
+  "description",
+  "personality",
+  "scenario",
+  "backstory",
+  "appearance",
+  "publicFace",
+]);
 
 function formatPersonaFieldValue<K extends keyof PersonaFormData>(
   key: K,
@@ -363,13 +474,19 @@ function personaFormFromPersona(persona: Persona): PersonaFormData {
     personaVersion: persona.personaVersion ?? "1.0",
     versioningEnabled: persona.versioningEnabled !== false,
     creatorNotes: persona.creatorNotes ?? "",
+    cardFieldAlternatives: normalizeCardFieldAlternatives(persona.cardFieldAlternatives),
+    wardrobe: { items: normalizeWardrobeItems(persona.wardrobe) },
+    summary: persona.summary ?? "",
+    mes_example: persona.mes_example ?? "",
     description: persona.description,
     personality: persona.personality ?? "",
     scenario: persona.scenario ?? "",
     backstory: persona.backstory ?? "",
     appearance: persona.appearance ?? "",
+    publicFace: persona.publicFace ?? "",
     imageAppearanceEnabled: persona.imageAppearanceEnabled === true,
     imageAppearance: persona.imageAppearance ?? "",
+    imageNegativeTags: persona.imageNegativeTags ?? "",
     characterSheetImageId: persona.characterSheetImageId ?? null,
     useCharacterSheetAsReference: persona.useCharacterSheetAsReference === true,
     nameColor: persona.nameColor ?? "",
@@ -379,6 +496,7 @@ function personaFormFromPersona(persona: Persona): PersonaFormData {
     personaStats: persona.personaStats ?? null,
     tags: persona.tags ?? [],
     savedStatusOptions: persona.savedStatusOptions ?? [],
+    nameAliases: persona.nameAliases ?? [],
     convoDisplayName: persona.convoDisplayName ?? "",
     aboutMe: persona.aboutMe ?? "",
     convoBehavior: persona.convoBehavior ?? null,
@@ -443,44 +561,32 @@ function PersonaGalleryTab({
   onSetAvatar: (image: PersonaGalleryImage) => void;
 }) {
   const { t: localizeUi } = useUiTranslation();
-  const [mediaTab, setMediaTab] = useState<PersonaGalleryMediaTab>("images");
+  const [mediaTab, setMediaTab] = useTabPlace<PersonaGalleryMediaTab>(
+    tabPlaceKey("persona", personaId),
+    "galleryMedia",
+    "images",
+  );
   const { data: images, isLoading } = usePersonaGalleryImages(personaId);
   const upload = useUploadPersonaGalleryImage(personaId);
-  const remove = useDeletePersonaGalleryImage(personaId);
+  const remove = useDeleteCardGalleryImage("persona", personaId);
   const tag = useTagPersonaGalleryImage(personaId);
-  const [lightbox, setLightbox] = useState<PersonaGalleryImage | null>(null);
-  const lightboxRef = useRef<HTMLDivElement>(null);
-  const lightboxCloseRef = useRef<HTMLButtonElement>(null);
-  // Nested confirmations own focus while retaining the preview's original return target.
-  useDialogFocusScope(!!lightbox, lightboxRef, lightboxCloseRef, undefined, '[data-component="Modal"]');
-  const [selectingImages, setSelectingImages] = useState(false);
-  const [selectedImageIds, setSelectedImageIds] = useState<Set<string>>(() => new Set());
-  const selectedImages = useMemo(
-    () => images?.filter((image) => selectedImageIds.has(image.id)) ?? [],
-    [images, selectedImageIds],
+  const saveDescription = useSaveGalleryDescription(
+    { scope: "persona", ownerId: personaId },
+    characterKeys.personaGallery(personaId),
   );
-
-  useEffect(() => {
-    const availableIds = new Set(images?.map((image) => image.id) ?? []);
-    setSelectedImageIds((current) => {
-      const next = new Set([...current].filter((id) => availableIds.has(id)));
-      return next.size === current.size ? current : next;
-    });
-  }, [images]);
-
-  const leaveImageSelection = useCallback(() => {
-    setSelectingImages(false);
-    setSelectedImageIds(new Set());
-  }, []);
-
-  const toggleImageSelection = useCallback((imageId: string) => {
-    setSelectedImageIds((current) => {
-      const next = new Set(current);
-      if (next.has(imageId)) next.delete(imageId);
-      else next.add(imageId);
-      return next;
-    });
-  }, []);
+  const {
+    lightbox,
+    displayedImages,
+    versionCounts,
+    setLightbox,
+    selectingImages,
+    setSelectingImages,
+    selectedImageIds,
+    setSelectedImageIds,
+    selectedImages,
+    leaveImageSelection,
+    toggleImageSelection,
+  } = useCardGallerySelection(images);
 
   const handleUpload = useCallback(
     (files: File[]) => {
@@ -504,14 +610,14 @@ function PersonaGalleryTab({
       }
       try {
         await remove.mutateAsync(image.id);
-        if (lightbox?.id === image.id) setLightbox(null);
+        if (lightbox) setLightbox(null);
       } catch (err) {
         toast.error(
           err instanceof Error ? err.message : localizeUi("ui.personas.personagallerytab.failedToDeletePersonaImage"),
         );
       }
     },
-    [lightbox?.id, remove, localizeUi],
+    [setLightbox, lightbox, remove, localizeUi],
   );
 
   const handleDownloadImage = async (image: PersonaGalleryImage) => {
@@ -594,7 +700,7 @@ function PersonaGalleryTab({
 
       <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-1">
         {[
-          { id: "images" as const, label: "Images", icon: Camera, count: images?.length ?? 0 },
+          { id: "images" as const, label: "Images", icon: Camera, count: displayedImages.length },
           { id: "clips" as const, label: "Videos", icon: Film, count: null },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -635,22 +741,36 @@ function PersonaGalleryTab({
                 {selectingImages ? <X size="0.875rem" /> : <Check size="0.875rem" />}
                 {localizeUi(selectingImages ? "ui.gallery.batch.cancel" : "ui.gallery.batch.selectImages")}
               </button>
-              <button
-                type="button"
-                disabled={!images?.length}
-                onClick={() => {
-                  setSelectingImages(true);
-                  setSelectedImageIds(new Set(images?.map((image) => image.id) ?? []));
-                }}
-                className="mari-editor-action inline-flex disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <Check size="0.875rem" />
-                {localizeUi("ui.gallery.batch.selectAll")}
-              </button>
+              {/* One way in: Select images; Select all only once selecting (panel 7 p10-13). */}
+              {selectingImages ? (
+                <button
+                  type="button"
+                  disabled={!images?.length}
+                  onClick={() => setSelectedImageIds(new Set(displayedImages.map((image) => image.id)))}
+                  className="mari-editor-action inline-flex disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Check size="0.875rem" />
+                  {localizeUi("ui.gallery.batch.selectAll")}
+                </button>
+              ) : null}
               {selectingImages ? (
                 <span className="text-xs font-semibold text-[var(--muted-foreground)]">
                   {localizeUi("ui.gallery.batch.selected", { count: selectedImages.length })}
                 </span>
+              ) : null}
+              {selectingImages ? (
+                <>
+                  <GalleryDescribeButton
+                    images={selectedImages}
+                    target={{ scope: "persona", ownerId: personaId }}
+                    queryKey={characterKeys.personaGallery(personaId)}
+                  />
+                  <GalleryCleanUpButton
+                    images={selectedImages}
+                    replacePath={(imageId) => `/characters/personas/${personaId}/gallery/${imageId}/replace`}
+                    queryKey={characterKeys.personaGallery(personaId)}
+                  />
+                </>
               ) : null}
             </div>
             <button
@@ -658,14 +778,10 @@ function PersonaGalleryTab({
               onClick={onCreateCharacterSheet}
               className="mari-editor-action mari-editor-action--primary inline-flex max-sm:w-full max-sm:justify-center"
             >
-              <Wand2 size="0.875rem" />
+              <ImageGenerateIcon size="0.875rem" />
               {localizeUi("ui.characters.charactersheet.createWithAi")}
             </button>
           </div>
-
-          <p className="rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs leading-relaxed text-[var(--muted-foreground)] ring-1 ring-[var(--border)]">
-            {localizeUi("ui.gallery.batch.hint")}
-          </p>
 
           <ImageUploadDropzone
             label={localizeUi("ui.personas.personagallerytab.uploadPersonaImages")}
@@ -685,7 +801,7 @@ function PersonaGalleryTab({
             </div>
           ) : images && images.length > 0 ? (
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4">
-              {images.map((image) => (
+              {displayedImages.map((image) => (
                 <div
                   key={image.id}
                   className={cn(
@@ -695,8 +811,22 @@ function PersonaGalleryTab({
                       : "border-[var(--border)] hover:border-[var(--primary)]/30",
                   )}
                 >
+                  {(versionCounts.get(image.id) ?? 0) > 1 && (
+                    <span
+                      className="pointer-events-none absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-md bg-[var(--sidebar)] px-2 py-1 text-xs text-[var(--foreground)] shadow-sm"
+                      aria-label={localizeUi("chat.imageVersions.count", { count: versionCounts.get(image.id) })}
+                    >
+                      <VersionImagesIcon size="0.875rem" />
+                      {versionCounts.get(image.id)}
+                    </span>
+                  )}
                   {!selectingImages ? (
-                    <CustomEmojiTagButton image={image} onApply={(patch) => tag.mutate({ imageId: image.id, patch })} />
+                    <CustomEmojiTagButton
+                      image={image}
+                      allowBackground
+                      onApply={(patch) => tag.mutate({ imageId: image.id, patch })}
+                      onDescribe={(description) => saveDescription.mutate({ imageId: image.id, description })}
+                    />
                   ) : (
                     <button
                       type="button"
@@ -719,7 +849,7 @@ function PersonaGalleryTab({
                     onClick={() => (selectingImages ? toggleImageSelection(image.id) : setLightbox(image))}
                   >
                     <img
-                      src={image.url}
+                      src={cardGalleryTileSrc(image.url)}
                       alt={image.prompt || personaName || "Persona image"}
                       loading="lazy"
                       decoding="async"
@@ -746,11 +876,7 @@ function PersonaGalleryTab({
                           className="rounded-lg bg-white/15 p-1.5 text-white transition-colors hover:bg-white/25 disabled:opacity-50"
                           title={localizeUi("ui.personas.personagallerytab.setAsAvatar")}
                         >
-                          {galleryAvatarPending ? (
-                            <Loader2 size="0.75rem" className="animate-spin" />
-                          ) : (
-                            <User size="0.75rem" />
-                          )}
+                          {galleryAvatarPending ? <Spinner size="sm" /> : <User size="0.75rem" />}
                         </button>
                       ) : null}
                       {selectingImages ? (
@@ -809,62 +935,15 @@ function PersonaGalleryTab({
       )}
 
       {lightbox && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 max-md:pt-[env(safe-area-inset-top)]"
-          ref={lightboxRef}
-          tabIndex={-1}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              event.stopPropagation();
-              setLightbox(null);
-            }
-          }}
-          role="dialog"
-          aria-modal="true"
-          aria-label={localizeUi("ui.chat.chatimagelightbox.imagePreview")}
-          onClick={() => setLightbox(null)}
-        >
-          <div className="relative max-h-[90vh] max-w-[90vw] w-[min(90vw,90vh)]" onClick={(e) => e.stopPropagation()}>
-            <img
-              src={lightbox.url}
-              alt={lightbox.prompt || personaName || "Persona image"}
-              className="max-h-[85vh] w-full rounded-lg object-contain shadow-2xl"
-            />
-            <div className="absolute right-2 top-2 flex gap-2">
-              <button
-                type="button"
-                onClick={() => onSetAvatar(lightbox)}
-                disabled={editorBusy}
-                className="rounded-lg bg-black/60 p-2 text-white transition-colors hover:bg-black/80 disabled:opacity-50"
-                title={localizeUi("ui.personas.personagallerytab.setAsAvatar")}
-              >
-                {galleryAvatarPending ? <Loader2 size="0.875rem" className="animate-spin" /> : <User size="0.875rem" />}
-              </button>
-              <ImageDownloadButton
-                url={lightbox.url}
-                filename={lightbox.filePath.split(/[\\/]/).pop() || `gallery-${lightbox.id}.png`}
-              />
-              <button
-                type="button"
-                onClick={() => void handleDelete(lightbox)}
-                className="rounded-lg bg-black/60 p-2 text-white transition-colors hover:bg-black/80"
-                title={localizeUi("lorebook.editor.batch.delete")}
-                aria-label={localizeUi("lorebook.editor.batch.delete")}
-              >
-                <Trash2 size="0.875rem" />
-              </button>
-              <button
-                type="button"
-                ref={lightboxCloseRef}
-                onClick={() => setLightbox(null)}
-                aria-label={localizeUi("ui.chat.chatimagelightbox.closeImage")}
-                className="rounded-lg bg-black/60 p-2 text-white transition-colors hover:bg-black/80"
-              >
-                <X size="0.875rem" />
-              </button>
-            </div>
-          </div>
-        </div>
+        <EntityImageLightbox
+          owner={{ kind: "persona", id: personaId }}
+          image={lightbox}
+          images={images}
+          onClose={() => setLightbox(null)}
+          onUseImage={onSetAvatar}
+          onDelete={(image) => void handleDelete(image)}
+          busy={editorBusy}
+        />
       )}
     </div>
   );
@@ -872,9 +951,9 @@ function PersonaGalleryTab({
 
 function PersonaVideosGallery({ personaId, personaName }: { personaId: string; personaName?: string }) {
   const { t: localizeUi } = useUiTranslation();
-  const { data, isLoading } = usePersonaGalleryClips(personaId);
-  const uploadVideo = useUploadPersonaGalleryVideo(personaId);
-  const deleteClip = useDeletePersonaGalleryClip(personaId);
+  const { data, isLoading } = useCardGalleryClips("persona", personaId);
+  const uploadVideo = useUploadCardGalleryVideo("persona", personaId);
+  const deleteClip = useDeleteCardGalleryClip("persona", personaId);
   const [deletingClipId, setDeletingClipId] = useState<string | null>(null);
   const clips = (data?.clips ?? []).filter((clip) => !isPersonaCallVideoClip(clip));
 
@@ -984,11 +1063,11 @@ function PersonaVideosGallery({ personaId, personaName }: { personaId: string; p
 
 function PersonaCallClipsGallery({ personaId, personaName }: { personaId: string; personaName?: string }) {
   const { t: localizeUi } = useUiTranslation();
-  const { data, isLoading } = usePersonaGalleryClips(personaId);
-  const uploadClip = useUploadPersonaGalleryClip(personaId);
-  const deleteClip = useDeletePersonaGalleryClip(personaId);
-  const generateCallClips = useGeneratePersonaCallVideoClips(personaId);
-  const generateCustomCallClip = useGeneratePersonaCustomCallVideoClip(personaId);
+  const { data, isLoading } = useCardGalleryClips("persona", personaId);
+  const uploadClip = useUploadCardGalleryClip("persona", personaId);
+  const deleteClip = useDeleteCardGalleryClip("persona", personaId);
+  const generateCallClips = useGenerateCardCallVideoClips("persona", personaId);
+  const generateCustomCallClip = useGenerateCardCustomCallVideoClip("persona", personaId);
   const [deletingClipId, setDeletingClipId] = useState<string | null>(null);
   const [generationDialogOpen, setGenerationDialogOpen] = useState(false);
   const clipUploadInputRef = useRef<HTMLInputElement | null>(null);
@@ -1128,7 +1207,7 @@ function PersonaCallClipsGallery({ personaId, personaName }: { personaId: string
             disabled={uploadClip.isPending}
             className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--primary)]/50 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {uploadClip.isPending ? <Loader2 size="0.85rem" className="animate-spin" /> : <Upload size="0.85rem" />}
+            {uploadClip.isPending ? <Spinner size="sm" /> : <Upload size="0.85rem" />}
             {localizeUi("ui.personas.personacallclipsgallery.uploadExtra")}
           </button>
           <button
@@ -1138,7 +1217,7 @@ function PersonaCallClipsGallery({ personaId, personaName }: { personaId: string
             className="inline-flex items-center gap-2 rounded-lg bg-[var(--primary)] px-3 py-2 text-xs font-semibold text-[var(--primary-foreground)] transition-all hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
           >
             {generateCallClips.isPending || generateCustomCallClip.isPending ? (
-              <Loader2 size="0.85rem" className="animate-spin" />
+              <Spinner size="sm" />
             ) : (
               <Wand2 size="0.85rem" />
             )}
@@ -1221,7 +1300,7 @@ function PersonaClipCard({
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center text-xs text-[var(--muted-foreground)]">
             {clip.status === "generating" ? (
-              <Loader2 size="1.25rem" className="animate-spin text-[var(--primary)]" />
+              <Spinner size="lg" className="text-[var(--primary)]" />
             ) : clip.status === "error" ? (
               <AlertTriangle size="1.25rem" className="text-[var(--destructive)]" />
             ) : (
@@ -1270,7 +1349,7 @@ function PersonaClipCard({
                   value1: clip.label || localizeUi("ui.panels.ttsconfigcard.clip"),
                 })}
               >
-                {deleting ? <Loader2 size="0.75rem" className="animate-spin" /> : <Trash2 size="0.75rem" />}
+                {deleting ? <Spinner size="sm" /> : <Trash2 size="0.75rem" />}
               </button>
             ) : null}
           </div>
@@ -1285,44 +1364,15 @@ function PersonaClipCard({
 }
 
 function createCharacterDataFromPersona(formData: PersonaFormData): CharacterData {
-  const rpgStats = formData.personaStats?.rpgStats;
-
-  return {
-    name: formData.name.trim(),
-    description: formData.description ?? "",
-    personality: formData.personality ?? "",
-    scenario: formData.scenario ?? "",
-    first_mes: "",
-    mes_example: "",
-    creator_notes: formData.creatorNotes ?? "",
-    system_prompt: "",
-    post_history_instructions: "",
-    tags: formData.tags ?? [],
-    creator: formData.creator ?? "",
-    character_version: formData.personaVersion ?? "1.0",
-    alternate_greetings: [],
-    character_book: null,
-    extensions: {
-      talkativeness: 0.5,
-      fav: false,
-      world: "",
-      depth_prompt: { prompt: "", depth: 4, role: "system" },
-      backstory: formData.backstory ?? "",
-      appearance: formData.appearance ?? "",
-      imageAppearanceEnabled: formData.imageAppearanceEnabled,
-      imageAppearance: formData.imageAppearance || undefined,
-      versioningEnabled: formData.versioningEnabled,
+  return cardFromPersona(
+    independentCardFields({
+      ...formData,
+      name: formData.name.trim(),
       phoneticName: formData.phoneticName.trim() || undefined,
-      nameColor: formData.nameColor || undefined,
-      dialogueColor: formData.dialogueColor || undefined,
-      boxColor: formData.boxColor || undefined,
-      trackerCardColors: serializeTrackerCardColorConfig(formData.trackerCardColors),
-      convoDisplayName: formData.convoDisplayName || undefined,
-      aboutMe: formData.aboutMe || undefined,
-      ...(formData.convoBehavior?.instruction?.trim() ? { convoBehavior: formData.convoBehavior } : {}),
-      ...(rpgStats ? { rpgStats } : {}),
-    },
-  };
+      personaStats: formData.personaStats ?? undefined,
+      convoBehavior: formData.convoBehavior?.instruction?.trim() ? formData.convoBehavior : undefined,
+    }),
+  );
 }
 
 export function PersonaEditor() {
@@ -1330,7 +1380,7 @@ export function PersonaEditor() {
   const personaId = useUIStore((s) => s.personaDetailId);
   const personaInitialTab = useUIStore((s) => s.personaDetailInitialTab) as TabId | null;
   const closeDetail = useUIStore((s) => s.closePersonaDetail);
-  const { data: allPersonas, isLoading } = usePersonas();
+  const { data: allPersonas, isLoading, refetch: refetchPersonas } = usePersonas();
   const createCharacter = useCreateCharacter();
   const updatePersona = useUpdatePersona();
   const uploadCharacterAvatar = useUploadAvatar();
@@ -1339,6 +1389,7 @@ export function PersonaEditor() {
   const setGalleryImageAsAvatar = useSetPersonaGalleryImageAsAvatar(personaId ?? "");
   const deletePersona = useDeletePersona();
   const duplicatePersona = useDuplicatePersona();
+  const moveCard = useMoveCard();
   const uploadCharacterSheet = useUploadPersonaGalleryImage(personaId ?? "");
   const { data: connectionsList } = useConnections();
 
@@ -1348,35 +1399,50 @@ export function PersonaEditor() {
   useEffect(() => {
     setActiveTab(personaInitialTab ?? (isOverhaulLook() ? "card" : "metadata"));
   }, [personaId, personaInitialTab]);
-  const [overhaulAddedSections, setOverhaulAddedSections] = useState<string[]>([]);
-  const [overhaulAddedFields, setOverhaulAddedFields] = useState<string[]>([]);
-  const [overhaulMoreOpen, setOverhaulMoreOpen] = useState(false);
-  const closeOverhaulMore = useCallback(() => setOverhaulMoreOpen(false), []);
-  useEffect(() => {
-    setOverhaulAddedSections([]);
-    setOverhaulAddedFields([]);
-    setOverhaulMoreOpen(false);
-  }, [personaId]);
+  // Sections and fields you added to the page stay there while you are in another tab (lib/tab-place).
+  const placeKey = tabPlaceKey("persona", personaId);
+  const [overhaulAddedSections, setOverhaulAddedSections] = useTabPlace<string[]>(placeKey, "addedSections", []);
+  const [overhaulAddedFields, setOverhaulAddedFields] = useTabPlace<string[]>(placeKey, "addedFields", []);
   // ── Editor state machine ──
   // The draft and the authoritative baseline are each held in a ref *and* in
   // state, always written together through the commit helpers below. The refs are
   // what asynchronous save/upload continuations read, so reconciliation never
   // depends on a render having happened; the state is what re-renders the UI.
-  const [formData, setFormDataState] = useState<PersonaFormData | null>(null);
-  const { contentRef, scrollToSection } = useEditorSections(
+  const [formData, commitFormData, formDataRef] = useCardEditorDraft<PersonaFormData>();
+  const { contentRef, scrollToSection, scrollToElement } = useEditorSections(
     personaId,
     !!formData,
     personaInitialTab ?? defaultTab,
     setActiveTab,
   );
-  const formDataRef = useRef<PersonaFormData | null>(null);
+  const wardrobeJumps = useWardrobeSpriteJumps(scrollToSection, scrollToElement, personaId);
   const [baselineForm, setBaselineFormState] = useState<PersonaFormData | null>(null);
   const baselineFormRef = useRef<PersonaFormData | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
   const [avatarGeneratorOpen, setAvatarGeneratorOpen] = useState(false);
+  const [avatarEditImage, setAvatarEditImage] = useState<{ ownerId: string; image: EntityEditableImage } | null>(null);
+  const prepareAvatarEdit = usePrepareAvatarEdit({ kind: "persona", id: personaId ?? "" });
+  const openAvatarEditor = async () => {
+    if (!personaId || prepareAvatarEdit.isPending || mutationBusy) return;
+    const editingOwnerId = personaId;
+    const editingSession = editorSessionRef.current;
+    try {
+      const image = await prepareAvatarEdit.mutateAsync();
+      if (!isCurrentEditorSession(editingSession)) return;
+      setAvatarEditImage({ ownerId: editingOwnerId, image });
+    } catch (error) {
+      if (!isCurrentEditorSession(editingSession)) return;
+      toast.error(error instanceof Error ? error.message : localizeUi("images.entity.openFailed"));
+    }
+  };
+
   const [characterSheetGeneratorOpen, setCharacterSheetGeneratorOpen] = useState(false);
-  const { data: characterSheetSprites } = useCharacterSprites(characterSheetGeneratorOpen ? personaId : null);
+  const [galleryCreateOpen, setGalleryCreateOpen] = useState(false);
+  const tagGalleryCreation = useTagPersonaGalleryImage(personaId ?? "");
+  const { data: characterSheetSprites } = useCharacterSprites(
+    characterSheetGeneratorOpen || galleryCreateOpen ? personaId : null,
+  );
   const loadedPersonaIdRef = useRef<string | null>(null);
   /** Authoritative avatar path last reconciled into the editor. */
   const authoritativeAvatarPathRef = useRef<string | null>(null);
@@ -1399,11 +1465,6 @@ export function PersonaEditor() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const commitFormData = useCallback((next: PersonaFormData | null) => {
-    formDataRef.current = next;
-    setFormDataState(next);
-  }, []);
-
   const commitBaseline = useCallback((next: PersonaFormData | null) => {
     baselineFormRef.current = next;
     setBaselineFormState(next);
@@ -1421,8 +1482,8 @@ export function PersonaEditor() {
   }, [dirty, setEditorDirty]);
 
   const mutationBusy = mutationKind !== null;
-  const saving = mutationKind === "save";
-  const avatarBusy = mutationKind === "avatar" || mutationKind === "gallery-avatar";
+  const { saving, runSave } = useCardEditorSave(personaId);
+  const avatarUploading = mutationKind === "avatar" || mutationKind === "gallery-avatar";
 
   const beginMutation = useCallback((kind: PersonaMutationKind) => {
     if (mutationTokenRef.current) return null;
@@ -1449,6 +1510,11 @@ export function PersonaEditor() {
 
   // Find the persona from the decoded list returned by usePersonas.
   const rawPersona = allPersonas?.find((p) => p.id === personaId);
+  // Tags already used on personas, suggested while typing a new one (Nov 30 panel p3-18).
+  const personaLibraryTags = useMemo(
+    () => [...new Set((allPersonas ?? []).flatMap((persona) => persona.tags ?? []))].sort((a, b) => a.localeCompare(b)),
+    [allPersonas],
+  );
 
   /**
    * Reconcile an authoritative Persona into the editor: untouched fields adopt
@@ -1497,7 +1563,7 @@ export function PersonaEditor() {
       commitBaseline(authoritative);
       commitFormData(nextDraft);
     },
-    [commitBaseline, commitFormData],
+    [formDataRef, commitBaseline, commitFormData],
   );
 
   // Hydrate the form from the shared decoded persona. usePersonas returns projected
@@ -1546,12 +1612,14 @@ export function PersonaEditor() {
   // Forced teardown (unmount, or a Persona switch that never re-hydrates) drops the
   // local identity so an in-flight completion can still update shared caches through
   // the hooks but can no longer write this editor's state.
-  useEffect(() => {
+  useLayoutEffect(() => {
+    setAvatarEditImage(null);
     return () => {
       editorSessionRef.current = generateClientId();
       loadedPersonaIdRef.current = null;
       mutationTokenRef.current = null;
       mutationKindRef.current = null;
+      setMutationKind(null);
     };
   }, [personaId]);
 
@@ -1565,79 +1633,129 @@ export function PersonaEditor() {
       fieldVersionsRef.current.set(key, (fieldVersionsRef.current.get(key) ?? 0) + 1);
       commitFormData({ ...previous, [key]: nextValue });
     },
-    [commitFormData, formatQuotes],
+    [formDataRef, commitFormData, formatQuotes],
   );
 
   const handleGeneratedCharacterSheet = useCallback(
-    async (dataUrl: string) => {
-      let file: File;
-      try {
-        file = dataImageUrlToFile(dataUrl, `${formData?.name || "persona"}-sheet`);
-      } catch {
-        throw new Error(localizeUi("ui.characters.charactersheet.generatedSaveFailed"));
+    async (dataUrl: string, metadata?: GeneratedImageMetadata) => {
+      const { sourceImageId, ...uploadMetadata } = metadata ?? {};
+      let image: { id: string } | undefined = sourceImageId ? { id: sourceImageId } : undefined;
+      if (!image) {
+        let file: File;
+        try {
+          file = dataImageUrlToFile(dataUrl, `${formData?.name || "persona"}-sheet`);
+        } catch {
+          throw new Error(localizeUi("ui.characters.charactersheet.generatedSaveFailed"));
+        }
+        const uploaded = await uploadCharacterSheet.mutateAsync({ files: [file], ...uploadMetadata });
+        image = uploaded[0];
       }
-      const uploaded = await uploadCharacterSheet.mutateAsync([file]);
-      const image = uploaded[0];
       if (!image) throw new Error(localizeUi("ui.characters.charactersheet.generatedSaveFailed"));
       updateField("characterSheetImageId", image.id);
+      // "Created and selected": a new sheet is also the one used as the likeness reference.
+      updateField("useCharacterSheetAsReference", true);
       toast.success(localizeUi("ui.characters.charactersheet.created"));
     },
     [formData?.name, localizeUi, updateField, uploadCharacterSheet],
   );
 
-  /** Resolves true when the save landed and no later draft change is still unsaved. */
-  const handleSave = useCallback(async () => {
-    const draft = formDataRef.current;
-    const baseline = baselineFormRef.current;
-    if (!personaId || !draft || !baseline) return false;
-    // Rejected locally: an empty name never reaches the network and the draft is kept.
-    if (!draft.name.trim()) {
-      toast.error(localizeUi("ui.personas.personaeditor.nameIsRequired"));
-      return false;
-    }
-
-    const submittedFields = personaFieldsDifferingFromBaseline(draft, baseline);
-    if (submittedFields.length === 0) return true;
-
-    const saveToken = beginMutation("save");
-    if (!saveToken) return false;
-    const session = editorSessionRef.current;
-    const savedPersonaId = personaId;
-    // Ordering snapshot: which fields went out, and at which edit version. Text
-    // inputs stay editable during the save, so this is what tells a later edit
-    // apart from a field the server may legitimately canonicalize.
-    const submittedVersions = new Map(submittedFields.map((key) => [key, fieldVersionsRef.current.get(key) ?? 0]));
-
-    try {
-      const authoritativePersona = await updatePersona.mutateAsync({
-        id: savedPersonaId,
-        // Sparse by value: exactly the decoded fields that differ from the baseline.
-        ...pickPersonaUpdateFields(draft, submittedFields),
+  /** Every finished picture from the generators lands in the gallery at once, so closing never loses it. */
+  const keepGeneratedInGallery = useCallback(
+    async (dataUrl: string, metadata: GalleryImageUploadMetadata) => {
+      const [saved] = await uploadCharacterSheet.mutateAsync({
+        files: [dataImageUrlToFile(dataUrl, `${formData?.name || "persona"}-generated`)],
+        ...metadata,
       });
-      if (!isCurrentEditorSession(session)) return false;
-      adoptAuthoritativePersona(authoritativePersona, { submittedVersions });
-      const remaining =
-        formDataRef.current && baselineFormRef.current
-          ? personaFieldsDifferingFromBaseline(formDataRef.current, baselineFormRef.current)
-          : [];
-      return remaining.length === 0;
-    } catch (error) {
-      if (!isCurrentEditorSession(session)) return false;
-      console.error("[PersonaEditor] Save failed:", error);
-      toast.error(formatFirstApiValidationIssue(error, localizeUi("ui.personas.personaeditor.failedToSavePersona")));
-      return false;
-    } finally {
-      finishMutation(saveToken);
-    }
-  }, [
-    adoptAuthoritativePersona,
-    beginMutation,
-    finishMutation,
-    isCurrentEditorSession,
-    localizeUi,
-    personaId,
-    updatePersona,
-  ]);
+      return saved?.id;
+    },
+    [formData?.name, uploadCharacterSheet],
+  );
+
+  const handleGalleryCreation = useCallback(
+    (result: GalleryCreateResult) =>
+      saveGalleryCreation(result, {
+        fileStem: formData?.name || "persona",
+        upload: (files) => uploadCharacterSheet.mutateAsync(files),
+        tag: (args) => tagGalleryCreation.mutateAsync(args),
+        saveCharacterSheet: handleGeneratedCharacterSheet,
+        localizeUi,
+      }),
+    [formData?.name, handleGeneratedCharacterSheet, localizeUi, tagGalleryCreation, uploadCharacterSheet],
+  );
+
+  /** Resolves true when the save landed and no later draft change is still unsaved. */
+  // `bumpVersion`: Save version (Ctrl+Shift+S, or the ⌄ beside Save), the one save that raises the version number.
+  // Save, the save offered on leaving and a save before a Mari change keep it (QC panel 6, p3-06/p6-13).
+  const savePersonaDraft = useCallback(
+    async (bumpVersion: boolean) => {
+      let draft = formDataRef.current;
+      const baseline = baselineFormRef.current;
+      if (!personaId || !draft || !baseline) return false;
+      const label = (version: string) => version.trim() || "1.0";
+      // A number typed in the Version field and not saved yet is the one Save version raises.
+      const typedVersion = bumpVersion && label(draft.personaVersion) !== label(baseline.personaVersion);
+      if (typedVersion) draft = { ...draft, personaVersion: bumpCardVersion(label(draft.personaVersion)) };
+      // Rejected locally: an empty name never reaches the network and the draft is kept.
+      if (!draft.name.trim()) {
+        toast.error(localizeUi("ui.personas.personaeditor.nameIsRequired"));
+        return false;
+      }
+
+      const submittedFields = personaFieldsDifferingFromBaseline(draft, baseline);
+      if (submittedFields.length === 0 && !bumpVersion) return true;
+
+      const saveToken = beginMutation("save");
+      if (!saveToken) return false;
+      const session = editorSessionRef.current;
+      const savedPersonaId = personaId;
+      // Ordering snapshot: which fields went out, and at which edit version. Text
+      // inputs stay editable during the save, so this is what tells a later edit
+      // apart from a field the server may legitimately canonicalize.
+      const submittedVersions = new Map(submittedFields.map((key) => [key, fieldVersionsRef.current.get(key) ?? 0]));
+
+      try {
+        return await runSave(
+          () =>
+            updatePersona.mutateAsync({
+              id: savedPersonaId,
+              ...(bumpVersion && !typedVersion && { bumpVersion: true }),
+              ...pickPersonaUpdateFields(draft, submittedFields),
+            }),
+          (authoritativePersona) => {
+            if (!isCurrentEditorSession(session)) return false;
+            adoptAuthoritativePersona(authoritativePersona, { submittedVersions });
+            return (
+              !!formDataRef.current &&
+              !!baselineFormRef.current &&
+              personaFieldsDifferingFromBaseline(formDataRef.current, baselineFormRef.current).length === 0
+            );
+          },
+          (error) => {
+            if (!isCurrentEditorSession(session)) return;
+            console.error("[PersonaEditor] Save failed:", error);
+            toast.error(
+              formatFirstApiValidationIssue(error, localizeUi("ui.personas.personaeditor.failedToSavePersona")),
+            );
+          },
+        );
+      } finally {
+        finishMutation(saveToken);
+      }
+    },
+    [
+      formDataRef,
+      adoptAuthoritativePersona,
+      beginMutation,
+      finishMutation,
+      isCurrentEditorSession,
+      localizeUi,
+      personaId,
+      runSave,
+      updatePersona,
+    ],
+  );
+  const handleSave = useCallback(() => savePersonaDraft(false), [savePersonaDraft]);
+  const handleSaveVersion = useCallback(() => savePersonaDraft(true), [savePersonaDraft]);
 
   /**
    * Replace the Persona avatar from an already-read data URL. The caller owns the
@@ -1690,8 +1808,44 @@ export function PersonaEditor() {
         throw error;
       }
     },
-    [adoptAuthoritativePersona, commitFormData, isCurrentEditorSession, updateField, uploadAvatar],
+    [formDataRef, adoptAuthoritativePersona, commitFormData, isCurrentEditorSession, updateField, uploadAvatar],
   );
+
+  const handleAvatarRemove = useCallback(async () => {
+    if (!personaId || !avatarPreview) return;
+    const token = beginMutation("remove-avatar");
+    if (!token) return;
+    const session = editorSessionRef.current;
+    try {
+      const confirmed = await showConfirmDialog({
+        title: localizeUi("ui.ui.avatarcropwidget.removeAvatar"),
+        message: localizeUi("persona.avatar.removeConfirm", { name: formDataRef.current?.name ?? "" }),
+        confirmLabel: localizeUi("settings.notifications.customSound.actions.remove"),
+        tone: "destructive",
+      });
+      if (!confirmed || !isCurrentEditorSession(session)) return;
+      const updated = await removeAvatar.mutateAsync(personaId);
+      if (!isCurrentEditorSession(session)) return;
+      adoptAuthoritativePersona(updated, { adoptAvatar: true });
+      toast.success(localizeUi("persona.avatar.removed"));
+    } catch (error) {
+      if (isCurrentEditorSession(session)) {
+        toast.error(error instanceof Error ? error.message : localizeUi("persona.avatar.removeFailed"));
+      }
+    } finally {
+      finishMutation(token);
+    }
+  }, [
+    formDataRef,
+    adoptAuthoritativePersona,
+    avatarPreview,
+    beginMutation,
+    finishMutation,
+    isCurrentEditorSession,
+    localizeUi,
+    personaId,
+    removeAvatar,
+  ]);
 
   const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -1736,7 +1890,7 @@ export function PersonaEditor() {
   };
 
   const handleGeneratedAvatar = useCallback(
-    async (avatarDataUrl: string) => {
+    async (avatarDataUrl: string, metadata?: GalleryImageUploadMetadata & { sourceImageId?: string }) => {
       if (!personaId) return;
       const mutationToken = beginMutation("avatar");
       // The generator modal can outlive the click that opened it, so a write that
@@ -1745,6 +1899,24 @@ export function PersonaEditor() {
       const uploadPersonaId = personaId;
       const session = editorSessionRef.current;
       try {
+        let sourceImageId = metadata?.sourceImageId;
+        if (!sourceImageId && metadata?.generation) {
+          const [saved] = await uploadCharacterSheet.mutateAsync({
+            files: [dataImageUrlToFile(avatarDataUrl, `persona-avatar`)],
+            ...metadata,
+          });
+          if (!saved) throw new Error(localizeUi("images.entity.openFailed"));
+          sourceImageId = saved.id;
+        }
+        if (!isCurrentEditorSession(session) || mutationTokenRef.current !== mutationToken) return;
+        if (sourceImageId) {
+          const updated = await setGalleryImageAsAvatar.mutateAsync(sourceImageId);
+          if (isCurrentEditorSession(session) && mutationTokenRef.current === mutationToken) {
+            adoptAuthoritativePersona(updated, { adoptAvatar: true });
+            toast.success(localizeUi("ui.personas.personaeditor.personaAvatarGenerated"));
+          }
+          return;
+        }
         const replaced = await replaceAvatar({
           avatar: avatarDataUrl,
           filename: `persona-${uploadPersonaId}-${Date.now()}.png`,
@@ -1759,7 +1931,19 @@ export function PersonaEditor() {
         finishMutation(mutationToken);
       }
     },
-    [avatarPreview, beginMutation, finishMutation, localizeUi, personaId, replaceAvatar],
+    [
+      formDataRef,
+      avatarPreview,
+      beginMutation,
+      finishMutation,
+      localizeUi,
+      personaId,
+      replaceAvatar,
+      uploadCharacterSheet,
+      setGalleryImageAsAvatar,
+      isCurrentEditorSession,
+      adoptAuthoritativePersona,
+    ],
   );
 
   /** Assigning a gallery image replaces the avatar, so it shares the editor mutex
@@ -1807,57 +1991,13 @@ export function PersonaEditor() {
     ],
   );
 
-  const handleRemoveAvatar = async () => {
-    if (!personaId || !avatarPreview) return;
-    // As with Delete below: the confirmation is for the persona it was asked about.
-    const ownerId = personaId;
-    const session = editorSessionRef.current;
-    if (
-      !(await showConfirmDialog({
-        title: localizeUi("ui.ui.avatarcropwidget.removeAvatar"),
-        message: localizeUi("ui.personas.personaeditor.removeTheAvatarFromValue1", {
-          value1: formDataRef.current?.name || localizeUi("ui.characters.cardlibrarydetailcard.persona"),
-        }),
-        confirmLabel: localizeUi("settings.notifications.customSound.actions.remove"),
-        tone: "destructive",
-      }))
-    ) {
-      return;
-    }
-    if (!isCurrentEditorSession(session) || loadedPersonaIdRef.current !== ownerId) return;
-    const removeToken = beginMutation("remove-avatar");
-    if (!removeToken) return;
-    try {
-      const authoritativePersona = await removeAvatar.mutateAsync(ownerId);
-      if (!isCurrentEditorSession(session) || mutationTokenRef.current !== removeToken) return;
-      adoptAuthoritativePersona(authoritativePersona, { adoptAvatar: true });
-      toast.success(localizeUi("ui.characters.charactereditor.avatarRemoved"));
-    } catch (error) {
-      if (!isCurrentEditorSession(session)) return;
-      toast.error(
-        formatFirstApiValidationIssue(error, localizeUi("ui.characters.charactereditor.failedToRemoveAvatar")),
-      );
-    } finally {
-      finishMutation(removeToken);
-    }
-  };
-
   const handleDelete = async () => {
     if (!personaId) return;
     // Confirmation belongs to the currently loaded Persona epoch, not whichever
     // Persona happens to occupy this reused editor when the dialog later settles.
     const deletedPersonaId = personaId;
     const session = editorSessionRef.current;
-    if (
-      !(await showConfirmDialog({
-        title: localizeUi("ui.personas.personaeditor.deletePersona_0b2415a"),
-        message: localizeUi("dialog.delete.namedPermanent", {
-          name: rawPersona?.name || localizeUi("ui.characters.cardlibrarydetailcard.persona"),
-        }),
-        confirmLabel: localizeUi("lorebook.editor.batch.delete"),
-        tone: "destructive",
-      }))
-    ) {
+    if (!(await confirmSoftDelete({ name: quotedName(rawPersona?.name) }))) {
       return;
     }
 
@@ -1869,6 +2009,7 @@ export function PersonaEditor() {
     if (!deleteToken) return;
     try {
       await deletePersona.mutateAsync(deletedPersonaId);
+      toastMovedToRecentlyDeleted("persona", [deletedPersonaId], quotedName(rawPersona?.name));
       if (isCurrentEditorSession(session) && loadedPersonaIdRef.current === deletedPersonaId)
         leaveWithoutSaving(closeDetail);
     } catch (error) {
@@ -1953,7 +2094,89 @@ export function PersonaEditor() {
     closeDetail();
   }, [closeDetail]);
 
-  useEditorLeaveSave(`personaDetailId:${personaId}`, dirty, handleSave, mutationBusy);
+  // Unsaved edits survive a reload, as in the Character editor (user panel 3, PN2).
+  useEditorSaveVersionShortcut(handleSaveVersion, mutationBusy, !personaId || !formData?.versioningEnabled);
+  useEditorLeaveSave(`personaDetailId:${personaId}`, dirty, handleSave, mutationBusy, {
+    ready: !!formData && !!baselineForm && loadedPersonaIdRef.current === personaId,
+    name: formData?.name,
+    get: () => (formData ? Object.fromEntries(changedFieldKeys.map((key) => [key, formData[key]] as const)) : null),
+    restore: (value) => {
+      if (!value || typeof value !== "object" || !formDataRef.current) return;
+      for (const [key, kept] of Object.entries(value as Record<string, unknown>)) {
+        if (!(key in formDataRef.current)) continue;
+        updateField(key as keyof PersonaFormData, kept as PersonaFormData[keyof PersonaFormData]);
+      }
+    },
+  });
+
+  // Prof. Mari and the persona's fields, as in the Character editor: focused field, reveal and
+  // working glow, the companion panel or sheet, and her change reviewed in the fields.
+  const editorReady = !isLoading && !!formData;
+  const { workingOffscreen, revealWorkingField } = useMariEditorFields(
+    contentRef,
+    personaId,
+    editorReady,
+    scrollToElement,
+  );
+  useMariCompanionEditor(contentRef, editorReady);
+  // Her change lands on a saved persona and Undo restores that saved text. Fields the user took over
+  // with Edit get the user's text back after her change lands, unsaved, for the user's own Save.
+  const takenOverRef = useRef<{ personaId: string; values: Record<string, string> } | null>(null);
+  useEffect(() => {
+    takenOverRef.current = null;
+  }, [personaId]);
+  const mariReview = useMariFieldReview({
+    entityId: personaId,
+    current: (fieldId) => formFieldValue(formData, fieldId),
+    touched: (fieldId) => dirty && formFieldValue(formData, fieldId) !== formFieldValue(baselineForm, fieldId),
+    edit: (fieldId, text) => updateField(fieldId as keyof PersonaFormData, text as never),
+    beforeKeep: async (takenOver) => {
+      if (takenOver)
+        takenOverRef.current = personaId
+          ? {
+              personaId,
+              values: Object.fromEntries(
+                takenOver.map((fieldId) => [fieldId, formFieldValue(formDataRef.current, fieldId)]),
+              ),
+            }
+          : null;
+      const draft = formDataRef.current;
+      const baseline = baselineFormRef.current;
+      if (!draft || !baseline || personaFieldsDifferingFromBaseline(draft, baseline).length === 0) return "clean";
+      // Saving the open edits before a Mari change is kept is not a deliberate Save: the version stays.
+      if (await savePersonaDraft(false)) return "saved";
+      if (takenOver) takenOverRef.current = null;
+      return "failed";
+    },
+    keepDropped: () => {
+      takenOverRef.current = null;
+    },
+  });
+  const handledKeptRef = useRef(mariReview.review?.mode === "kept" ? mariReview.review.key : null);
+  const reviewModeRef = useRef(mariReview.review?.mode);
+  const restoreTakenOver = useEffectEvent(async () => {
+    const taken = takenOverRef.current;
+    takenOverRef.current = null;
+    const mine = taken?.personaId === personaId ? taken.values : {};
+    if (!personaId || Object.keys(mine).length === 0) return;
+    const session = editorSessionRef.current;
+    const fresh = (await refetchPersonas()).data?.find((persona) => persona.id === personaId);
+    if (!fresh || !isCurrentEditorSession(session)) return;
+    adoptAuthoritativePersona(fresh);
+    for (const [fieldId, text] of Object.entries(mine)) updateField(fieldId as keyof PersonaFormData, text as never);
+  });
+  useEffect(() => {
+    const review = mariReview.review;
+    const wasBusy = reviewModeRef.current === "busy";
+    reviewModeRef.current = review?.mode;
+    // Her apply failed and the change waits again: the text captured for that Keep is stale.
+    const taken = takenOverRef.current;
+    if (wasBusy && review?.mode === "waiting" && review.fields.some((field) => field.entityId === taken?.personaId))
+      takenOverRef.current = null;
+    if (review?.mode !== "kept" || handledKeptRef.current === review.key) return;
+    handledKeptRef.current = review.key;
+    if (review.fields.some((field) => field.entityId === personaId)) void restoreTakenOver();
+  }, [mariReview.review, personaId]);
 
   if (isLoading || !formData) {
     return (
@@ -1966,96 +2189,75 @@ export function PersonaEditor() {
     );
   }
 
-  const headerActionButtonClass = "mari-editor-action inline-flex";
   const saveDisabled = !dirty || mutationBusy;
   const saveLabel = localizeUi(saving ? "editor.save.saving" : "editor.save.action");
   const saveButtonClass = cn(
     "mari-editor-action mari-editor-action--primary mari-editor-action--save inline-flex",
     saveDisabled && "cursor-not-allowed opacity-50",
   );
-  const headerActions = (
-    <>
-      <button
-        type="button"
-        onClick={() => {
-          if (!personaId) return;
-          requestProfessorMariOpen({
-            destination: "omnibar",
-            draft: localizeUi("professorMari.handoff.explainResourceDraft"),
-            context: {
-              source: "persona-editor",
-              capability: "explain",
-              resource: { kind: "persona", id: personaId, label: formData.name },
-            },
-          });
-        }}
-        className={headerActionButtonClass}
-        title={localizeUi("professorMari.handoff.ask")}
-        aria-label={localizeUi("professorMari.handoff.ask")}
-      >
-        <MessageCircleQuestion size="1rem" />
-      </button>
-
-      <button
-        type="button"
-        onClick={() => setExportDialogOpen(true)}
-        className={headerActionButtonClass}
-        title={localizeUi("ui.personas.personaeditor.exportPersona")}
-      >
-        <svg width="1rem" height="1rem" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path
-            d="M10 13V3m0 0l-4 4m4-4l4 4"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <rect x="3" y="15" width="14" height="2" rx="1" fill="currentColor" />
-        </svg>
-      </button>
-
-      <button
-        type="button"
-        onClick={handleAddAsCharacter}
-        disabled={createCharacter.isPending || uploadCharacterAvatar.isPending}
-        className="mari-editor-action inline-flex disabled:cursor-not-allowed disabled:opacity-50"
-        title={localizeUi("ui.personas.personaeditor.addPersonaAsCharacter")}
-      >
-        {createCharacter.isPending || uploadCharacterAvatar.isPending ? (
-          <Loader2 size="1rem" className="animate-spin" />
-        ) : (
-          <UserPlus size="1rem" />
-        )}
-      </button>
-
-      <button
-        type="button"
-        onClick={() => {
-          if (!personaId) return;
-          duplicatePersona.mutate(personaId, {
-            onSuccess: () => {
-              toast.success(localizeUi("ui.personas.personaeditor.personaDuplicated"));
-            },
-          });
-        }}
-        disabled={duplicatePersona.isPending}
-        className="mari-editor-action inline-flex disabled:cursor-not-allowed disabled:opacity-50"
-        title={localizeUi("ui.personas.personaeditor.duplicatePersona")}
-      >
-        {duplicatePersona.isPending ? <Loader2 size="1rem" className="animate-spin" /> : <Copy size="1rem" />}
-      </button>
-
-      <button
-        type="button"
-        onClick={handleDelete}
-        disabled={mutationBusy}
-        className="mari-editor-action inline-flex disabled:cursor-not-allowed disabled:opacity-50"
-        title={localizeUi("ui.personas.personaeditor.deletePersona")}
-      >
-        <Trash2 size="1rem" />
-      </button>
-    </>
-  );
+  // Every persona action sits behind "…" so the section pills keep their room.
+  const headerMenuItems: ContextMenuItem[] = [
+    // The same order as the character editor and the row menus (row-menu-order.ts).
+    {
+      label: localizeUi("ui.personas.personaeditor.duplicatePersona"),
+      icon: <Copy size="0.75rem" />,
+      disabled: !personaId || duplicatePersona.isPending,
+      onSelect: () => {
+        if (!personaId) return;
+        duplicatePersona.mutate(personaId, {
+          onSuccess: (copy) => {
+            toast.success(localizeUi("ui.personas.personaeditor.personaDuplicated"));
+            // As in the character editor: the copy opens, so the next edit lands on it.
+            if (copy?.id) useUIStore.getState().openPersonaDetail(copy.id);
+          },
+        });
+      },
+    },
+    // The same card, filed under Characters (#10015, D4c).
+    {
+      label: localizeUi("ui.cards.move.toCharacters"),
+      icon: <ArrowRightLeft size="0.75rem" />,
+      disabled: !personaId || mutationBusy,
+      onSelect: () => {
+        if (personaId) void moveCard({ id: personaId, name: formData.name, from: "persona" });
+      },
+    },
+    {
+      label: localizeUi("ui.personas.personaeditor.addPersonaAsCharacter"),
+      icon: <UserPlus size="0.75rem" />,
+      disabled: createCharacter.isPending || uploadCharacterAvatar.isPending,
+      onSelect: () => void handleAddAsCharacter(),
+    },
+    {
+      label: localizeUi("ui.personas.personaeditor.exportPersona"),
+      icon: <Upload size="0.75rem" />,
+      onSelect: () => setExportDialogOpen(true),
+    },
+    {
+      label: localizeUi("professorMari.handoff.ask"),
+      icon: <MessageCircleQuestion size="0.75rem" />,
+      disabled: !personaId,
+      onSelect: () => {
+        if (!personaId) return;
+        requestProfessorMariOpen({
+          destination: "omnibar",
+          draft: localizeUi("professorMari.handoff.explainResourceDraft"),
+          context: {
+            source: "persona-editor",
+            capability: "explain",
+            resource: { kind: "persona", id: personaId, label: formData.name },
+          },
+        });
+      },
+    },
+    {
+      label: localizeUi("ui.personas.personaeditor.deletePersona"),
+      icon: <Trash2 size="0.75rem" />,
+      destructive: true,
+      disabled: mutationBusy,
+      onSelect: () => void handleDelete(),
+    },
+  ];
 
   // ── UI overhaul: only the sections and card fields this persona uses ──
   const overhaulSectionInUse: Record<TabId, boolean> = {
@@ -2064,20 +2266,25 @@ export function PersonaEditor() {
     convo:
       overhaulHasText(formData.aboutMe) || overhaulHasText(formData.convoDisplayName) || formData.convoBehavior != null,
     lorebook: true,
-    sprites: false,
-    gallery: false,
+    images: !!formData.characterSheetImageId,
     colors:
       overhaulHasText(formData.nameColor) ||
       overhaulHasText(formData.dialogueColor) ||
       overhaulHasText(formData.boxColor),
-    stats: formData.personaStats != null,
+    rpstats: Boolean(formData.personaStats?.enabled || formData.personaStats?.rpgStats?.enabled),
+    stats: formData.personaStats?.classic != null || Object.keys(formData.personaStats?.rulesetSheets ?? {}).length > 0,
   };
   const showSection = (id: TabId) => !overhaulActive || overhaulSectionInUse[id] || overhaulAddedSections.includes(id);
   const overhaulCardFieldInUse: Record<string, boolean> = {
+    summary: overhaulHasText(formData.summary),
+    mes_example: overhaulHasText(formData.mes_example),
     personality: overhaulHasText(formData.personality),
     backstory: overhaulHasText(formData.backstory),
-    appearance: overhaulHasText(formData.appearance),
+    // Image tags live on the Appearance field's second tab, so they keep it shown too.
+    appearance: overhaulHasText(formData.appearance) || overhaulHasText(formData.imageAppearance),
+    wardrobe: formData.wardrobe.items.length > 0,
     scenario: overhaulHasText(formData.scenario),
+    publicFace: overhaulHasText(formData.publicFace),
   };
   const overhaulVisibleFields = new Set<string>(
     OVERHAUL_OPTIONAL_CARD_FIELDS.map((field) => field.id).filter(
@@ -2087,8 +2294,10 @@ export function PersonaEditor() {
   const addOverhaulField = (id: string) => {
     setOverhaulAddedFields((prev) => (prev.includes(id) ? prev : [...prev, id]));
     window.setTimeout(() => {
-      const anchor = document.getElementById(`persona-card-${id}`);
-      anchor?.scrollIntoView({ behavior: "smooth", block: "center" });
+      const anchor = document.getElementById(
+        PERSONA_CARD_SECTIONS.find((section) => "field" in section && section.field === id)?.id ?? `persona-card-${id}`,
+      );
+      anchor?.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
       anchor?.querySelector<HTMLTextAreaElement>("textarea")?.focus({ preventScroll: true });
     }, 60);
   };
@@ -2096,20 +2305,34 @@ export function PersonaEditor() {
     setOverhaulAddedSections((prev) => (prev.includes(id) ? prev : [...prev, id]));
     window.setTimeout(() => scrollToSection(id as TabId), 60);
   };
+  const overhaulHead = overhaulActive ? (
+    <OvEditorHead
+      section="personas"
+      sectionLabel="Personas"
+      onBack={() => openLibrarySection("personas")}
+      title={formData.name}
+      onTitleChange={(value) => updateField("name", value)}
+      titlePlaceholder={localizeUi("ui.personas.personaeditor.personaName")}
+      meta={<CardTokenTotal kind="persona" data={formData as unknown as Record<string, unknown>} />}
+      save={{
+        dirty,
+        onSave: handleSave,
+        disabled: saveDisabled,
+        version: formData.versioningEnabled
+          ? saveVersionLabels(formData.personaVersion, handleSaveVersion, mutationBusy)
+          : undefined,
+      }}
+      menu={headerMenuItems.map((item) => ({
+        label: item.label,
+        icon: item.icon,
+        disabled: item.disabled,
+        danger: item.destructive,
+        onSelect: item.onSelect,
+      }))}
+    />
+  ) : null;
   const overhaulRail = overhaulActive ? (
     <EditorRail
-      crumbs={
-        <EditorCrumbs
-          items={[
-            { label: localizeUi("ui.overhaul.library", { defaultValue: "Library" }) },
-            {
-              label: localizeUi("ui.overhaul.personas", { defaultValue: "Personas" }),
-              onClick: () => leaveWithoutSaving(() => openLibrarySection("personas")),
-            },
-            { label: formData.name || localizeUi("ui.personas.personaeditor.personaName") },
-          ]}
-        />
-      }
       avatarUrl={avatarPreview}
       avatarStyle={getAvatarCropStyle(formData.avatarCrop)}
       placeholderIcon={User}
@@ -2122,10 +2345,10 @@ export function PersonaEditor() {
             <button
               type="button"
               className="ov-chip-btn"
-              onClick={() =>
-                document.getElementById("ov-avatar-crop")?.scrollIntoView({ behavior: "smooth", block: "center" })
-              }
+              title={localizeUi("ui.overhaul.crop", { defaultValue: "Crop" })}
+              onClick={() => focusAvatarCrop()}
             >
+              <Crop size={12} aria-hidden="true" />
               {localizeUi("ui.overhaul.crop", { defaultValue: "Crop" })}
             </button>
           ) : null}
@@ -2133,18 +2356,17 @@ export function PersonaEditor() {
             <button
               type="button"
               className="ov-chip-btn"
+              title={localizeUi("ui.overhaul.generate", { defaultValue: "Generate" })}
               onClick={() => {
                 if (!mutationBusy) setAvatarGeneratorOpen(true);
               }}
             >
+              <ImageGenerateIcon size={12} aria-hidden="true" />
               {localizeUi("ui.overhaul.generate", { defaultValue: "Generate" })}
             </button>
           ) : null}
         </>
       }
-      name={formData.name}
-      onNameChange={(value) => updateField("name", value)}
-      namePlaceholder={localizeUi("ui.personas.personaeditor.personaName")}
       subtitle={formData.comment}
       onSubtitleChange={(value) => updateField("comment", value)}
       subtitlePlaceholder={localizeUi("ui.personas.personaeditor.titleCommentEGModernAuVersion")}
@@ -2158,6 +2380,7 @@ export function PersonaEditor() {
         </>
       }
       tags={formData.tags}
+      tagSuggestions={personaLibraryTags}
       onAddTag={(value) => updateField("tags", appendNewTags(formData.tags, value))}
       onRemoveTag={(tag) =>
         updateField(
@@ -2178,34 +2401,6 @@ export function PersonaEditor() {
           />
         ) : null
       }
-      actions={
-        <>
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saveDisabled}
-            className={cn("ov-btn", dirty && !saveDisabled && "ov-btn--primary")}
-            title={saveLabel}
-          >
-            <Save size="0.875rem" />
-            {saveLabel}
-          </button>
-          <button
-            type="button"
-            className={cn("ov-btn ov-btn--icon", overhaulMoreOpen && "is-on")}
-            data-ov-more-trigger=""
-            onClick={() => setOverhaulMoreOpen((open) => !open)}
-            aria-expanded={overhaulMoreOpen}
-            title={localizeUi("ui.overhaul.more", { defaultValue: "More" })}
-            aria-label={localizeUi("ui.overhaul.more", { defaultValue: "More" })}
-          >
-            <MoreHorizontal size="0.875rem" />
-          </button>
-          <RailMoreMenu open={overhaulMoreOpen} onClose={closeOverhaulMore}>
-            {headerActions}
-          </RailMoreMenu>
-        </>
-      }
       sectionsTitle={localizeUi("ui.overhaul.onThisPersona", { defaultValue: "On this persona" })}
       sections={OVERHAUL_TAB_ORDER.filter((tab) => showSection(tab.id)).map((tab) => ({
         id: tab.id,
@@ -2215,7 +2410,12 @@ export function PersonaEditor() {
             ? [
                 { id: "persona-card-description", label: "Description" },
                 ...OVERHAUL_OPTIONAL_CARD_FIELDS.filter((field) => overhaulVisibleFields.has(field.id)).map(
-                  (field) => ({ id: `persona-card-${field.id}`, label: field.label }),
+                  (field) => ({
+                    id:
+                      PERSONA_CARD_SECTIONS.find((section) => "field" in section && section.field === field.id)?.id ??
+                      `persona-card-${field.id}`,
+                    label: field.label,
+                  }),
                 ),
               ]
             : undefined,
@@ -2230,22 +2430,70 @@ export function PersonaEditor() {
     />
   ) : null;
 
+  const metadataSection = (
+    <section data-editor-section="metadata">
+      <PersonaMetadataTab
+        personaId={personaId}
+        formData={formData}
+        updateField={updateField}
+        avatarPreview={avatarPreview}
+        onSelectAvatar={() => {
+          if (!mutationBusy) fileInputRef.current?.click();
+        }}
+        onRemoveAvatar={() => void handleAvatarRemove()}
+        onEditAvatar={avatarPreview && personaId ? () => void openAvatarEditor() : undefined}
+        avatarEditPreparing={prepareAvatarEdit.isPending}
+        onOpenGallery={personaId ? () => scrollToSection("gallery") : undefined}
+        onGenerateAvatar={() => {
+          if (!mutationBusy) setAvatarGeneratorOpen(true);
+        }}
+        imageGenerationAvailable={imageGenerationAvailable}
+        avatarUploading={avatarUploading}
+        avatarRemoving={
+          mutationKind === "remove-avatar" && removeAvatar.isPending && removeAvatar.variables === personaId
+        }
+        hasUnsavedChanges={dirty}
+        avatarMutationBusy={mutationBusy}
+        compact={overhaulActive}
+      />
+    </section>
+  );
   return (
     <div className="mari-editor-shell mari-editor-legacy-bridge flex flex-1 flex-col overflow-hidden">
-      <ExportFormatDialog
+      <CardExportDialog
+        kind="persona"
         open={exportDialogOpen}
-        title={localizeUi("ui.personas.personaeditor.exportPersona_ae29ab5")}
-        description={localizeUi(
-          "ui.personas.personaeditor.nativeKeepsMarinaraPersonaMetadataSpritesAndAttachedLorebooks",
-        )}
-        compatibleDescription="Exports persona fields directly without the Marinara wrapper."
+        cardId={personaId}
+        extraNotices={
+          // The file is made from the saved persona: unsaved edits (a new avatar crop) are not in it.
+          dirty
+            ? [
+                {
+                  id: "unsaved",
+                  text: localizeUi("ui.personas.personaeditor.exportUnsavedNotice"),
+                  actions: [
+                    {
+                      id: "save",
+                      label: localizeUi("ui.characters.charactereditor.exportSaveFirst"),
+                      disabled: saveDisabled,
+                      onClick: () => void handleSave(),
+                    },
+                  ],
+                },
+              ]
+            : []
+        }
         onClose={() => setExportDialogOpen(false)}
-        onSelect={(format: ExportFormatChoice) => {
-          if (!personaId) return;
-          setExportDialogOpen(false);
-          void api.download(`/characters/personas/${personaId}/export?format=${format}`);
-        }}
       />
+      {avatarEditImage && avatarEditImage.ownerId === personaId && (
+        <EntityAvatarLightbox
+          key={`${personaId}-${avatarEditImage.image.id}`}
+          owner={{ kind: "persona", id: personaId! }}
+          image={avatarEditImage.image}
+          onUseAvatar={handleGeneratedAvatar}
+          onClose={() => setAvatarEditImage((current) => (current === avatarEditImage ? null : current))}
+        />
+      )}
       <AvatarGenerationModal
         open={avatarGeneratorOpen}
         title={localizeUi("ui.personas.personaeditor.generatePersonaAvatar")}
@@ -2254,7 +2502,10 @@ export function PersonaEditor() {
           formData,
           formData.appearance || formData.description || formData.personality,
         )}
+        negativeTags={formData.imageAppearanceEnabled ? formData.imageNegativeTags.trim() : ""}
         defaultAvatarUrl={avatarPreview}
+        referenceGallery={{ kind: "persona", id: personaId }}
+        saveToGallery={personaId ? keepGeneratedInGallery : undefined}
         onClose={() => setAvatarGeneratorOpen(false)}
         onUseAvatar={handleGeneratedAvatar}
       />
@@ -2268,207 +2519,215 @@ export function PersonaEditor() {
           formData.appearance || formData.description || formData.personality,
         )}
         defaultAvatarUrl={avatarPreview}
+        referenceGallery={{ kind: "persona", id: personaId }}
+        saveToGallery={personaId ? keepGeneratedInGallery : undefined}
         neutralFullBodyReferenceUrl={characterSheetSprites?.find((sprite) => sprite.expression === "full_neutral")?.url}
         onClose={() => setCharacterSheetGeneratorOpen(false)}
         onUseAvatar={handleGeneratedCharacterSheet}
       />
+      <AvatarGenerationModal
+        open={galleryCreateOpen}
+        title={localizeUi("ui.characters.charactersheet.createWithAi")}
+        entityName={formData.name || localizeUi("ui.characters.charactersheet.characterFallback")}
+        galleryCreate={{
+          seeds: galleryCreateSeeds(
+            personaImageAppearanceGeneratorSeed(
+              formData,
+              formData.appearance || formData.description || formData.personality,
+            ),
+            formData.scenario,
+            formData.name,
+          ),
+          onSave: handleGalleryCreation,
+        }}
+        defaultAvatarUrl={avatarPreview}
+        referenceGallery={{ kind: "persona", id: personaId }}
+        saveToGallery={personaId ? keepGeneratedInGallery : undefined}
+        neutralFullBodyReferenceUrl={characterSheetSprites?.find((sprite) => sprite.expression === "full_neutral")?.url}
+        onClose={() => setGalleryCreateOpen(false)}
+        onUseAvatar={handleGeneratedCharacterSheet}
+      />
 
-      {/* ── Header ── */}
-      <div className={cn("mari-editor-header mari-editor-header--with-nav", overhaulActive && "!hidden")}>
-        <div className="mari-editor-header-main mari-editor-header-main--identity">
-          <button
-            type="button"
-            onClick={handleClose}
-            disabled={mutationBusy}
-            className="mari-editor-action inline-flex disabled:cursor-not-allowed disabled:opacity-50"
-            title={localizeUi("ui.noodle.noodlerframe.back")}
-          >
-            <ArrowLeft size="1.125rem" />
-          </button>
-
-          {/* Avatar */}
-          <div
-            className={cn(
-              "mari-editor-avatar-tile group relative",
-              !avatarPreview && "mari-avatar-placeholder mari-avatar-placeholder--persona",
-              mutationBusy && "pointer-events-none opacity-60",
-            )}
-            onClick={() => {
-              if (!mutationBusy) fileInputRef.current?.click();
+      <CardEditor
+        variant="persona"
+        onBack={handleClose}
+        busy={mutationBusy}
+        name={formData.name}
+        onNameChange={(value) => updateField("name", value)}
+        comment={formData.comment}
+        onCommentChange={(value) => updateField("comment", value)}
+        creator={formData.creator}
+        version={formData.personaVersion}
+        avatarUrl={avatarPreview}
+        avatarCropStyle={getAvatarCropStyle(formData.avatarCrop)}
+        avatarActions={
+          <EditorAvatarTileActions
+            generationAvailable={imageGenerationAvailable}
+            onGenerate={() => {
+              if (!mutationBusy) setAvatarGeneratorOpen(true);
             }}
-          >
-            {avatarPreview ? (
-              <img
-                src={avatarPreview}
-                alt={formData.name}
-                className="pointer-events-none h-full w-full object-cover"
-                style={getAvatarCropStyle(formData.avatarCrop)}
-              />
-            ) : (
-              <User size="1.375rem" className="text-white" />
-            )}
-            <EditorAvatarTileActions
-              generationAvailable={imageGenerationAvailable}
-              onGenerate={() => {
-                if (!mutationBusy) setAvatarGeneratorOpen(true);
-              }}
+          />
+        }
+        fileInputRef={fileInputRef}
+        onAvatarFileChange={handleAvatarUpload}
+        tabs={CLASSIC_TABS}
+        activeTab={activeTab}
+        onTabChange={scrollToSection}
+        saveLabel={saveLabel}
+        saveDisabled={saveDisabled}
+        saveButtonClassName={saveButtonClass}
+        onSave={handleSave}
+        contentRef={contentRef}
+        workingOffscreen={workingOffscreen}
+        onRevealWorkingField={revealWorkingField}
+        wrapContent={(content) => <MariFieldReviewProvider value={mariReview.value}>{content}</MariFieldReviewProvider>}
+        menuItems={overhaulActive ? undefined : headerMenuItems}
+        hideHeader={overhaulActive}
+        wrapBody={(body) =>
+          overhaulActive ? (
+            <div className="ov-edpage">
+              {overhaulHead}
+              <div className="ov-ed">
+                {overhaulRail}
+                {body}
+                <CardInspector
+                  kind="persona"
+                  ownerId={personaId}
+                  name={formData.name}
+                  avatarUrl={avatarPreview}
+                  avatarStyle={getAvatarCropStyle(formData.avatarCrop)}
+                  data={formData as unknown as Record<string, unknown>}
+                  versions={
+                    <PersonaVersionHistoryPanel
+                      personaId={personaId}
+                      currentData={formData}
+                      currentAvatarPath={avatarPreview}
+                      hasUnsavedChanges={dirty}
+                    />
+                  }
+                  onJump={addOverhaulSection}
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="contents">{body}</div>
+          )
+        }
+      >
+        {/* Classic: Details first. New layout: Details last, in the DOM too, so Tab follows what shows (QC panel 7, p7-03). */}
+        {overhaulActive ? null : metadataSection}
+        <section data-editor-section="card">
+          <PersonaCardTab
+            avatarPreview={avatarPreview}
+            wardrobeJumps={wardrobeJumps.wardrobe}
+            formData={formData}
+            updateField={updateField}
+            overhaul={overhaulActive ? { visible: overhaulVisibleFields, onAdd: addOverhaulField } : undefined}
+          />
+        </section>
+        {showSection("convo") && (
+          <section data-editor-section="convo">
+            <PersonaConvoTab
+              key={personaId ?? "new-persona"}
+              personaId={personaId}
+              formData={formData}
+              updateField={updateField}
             />
-            <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <div className="mari-editor-title-line">
-              <input
-                value={formData.name}
-                onChange={(e) => updateField("name", e.target.value)}
-                className="mari-editor-title-input"
-                placeholder={localizeUi("ui.personas.personaeditor.personaName")}
-                size={Math.max(1, Math.min(formData.name.length || 12, 80))}
-              />
-              <p
-                className="mari-editor-meta mari-editor-byline"
-                title={localizeUi("ui.personas.personaeditor.value1VValue2", {
-                  value1: formData.creator
-                    ? localizeUi("ui.personas.personaeditor.byValue1", { value1: formData.creator })
-                    : localizeUi("ui.personas.personaeditor.noCreator"),
-                  value2: formData.personaVersion || "1.0",
-                })}
-              >
-                <span className="mari-editor-byline-creator">
-                  {formData.creator
-                    ? localizeUi("ui.personas.personaeditor.byValue1", { value1: formData.creator })
-                    : localizeUi("ui.personas.personaeditor.noCreator")}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="mari-editor-byline-version">
-                  {localizeUi("ui.personas.personaeditor.v")}
-                  {formData.personaVersion || "1.0"}
-                </span>
-              </p>
-            </div>
-            <div className="mari-editor-secondary-line">
-              <input
-                value={formData.comment}
-                onChange={(e) => updateField("comment", e.target.value)}
-                className="mari-editor-subtitle-input"
-                placeholder={localizeUi("ui.personas.personaeditor.titleCommentEGModernAuVersion")}
-              />
-            </div>
-          </div>
-        </div>
-
-        <EditorTabNavigation tabs={TABS} activeId={activeTab} onChange={scrollToSection} />
-
-        <div className="mari-editor-actions flex">
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saveDisabled}
-            className={saveButtonClass}
-            aria-label={saveLabel}
-            title={saveLabel}
-          >
-            <Save size="0.9375rem" />
-            <span className="mari-editor-save-label">{saveLabel}</span>
-          </button>
-          {headerActions}
-        </div>
-      </div>
-
-      {/* ── Body ── */}
-      <div className={overhaulActive ? "ov-ed" : "contents"}>
-        {overhaulRail}
-        <div className="mari-editor-body">
-          {/* Tab Content */}
-          <div ref={contentRef} className="mari-editor-content @max-5xl:p-4">
-            <div className="mari-editor-content-inner">
-              <section data-editor-section="metadata">
-                <PersonaMetadataTab
-                  personaId={personaId}
-                  formData={formData}
-                  updateField={updateField}
-                  avatarPreview={avatarPreview}
-                  onSelectAvatar={() => {
-                    if (!mutationBusy) fileInputRef.current?.click();
-                  }}
-                  onGenerateAvatar={() => {
-                    if (!mutationBusy) setAvatarGeneratorOpen(true);
-                  }}
-                  onRemoveAvatar={() => void handleRemoveAvatar()}
-                  removingAvatar={mutationKind === "remove-avatar"}
-                  imageGenerationAvailable={imageGenerationAvailable}
-                  avatarUploading={avatarBusy}
-                  hasUnsavedChanges={dirty}
-                  avatarMutationBusy={mutationBusy}
-                  compact={overhaulActive}
-                />
-              </section>
-              <section data-editor-section="card">
-                <PersonaCardTab
-                  formData={formData}
-                  updateField={updateField}
-                  overhaul={overhaulActive ? { visible: overhaulVisibleFields, onAdd: addOverhaulField } : undefined}
-                />
-              </section>
-              {showSection("convo") && (
-                <section data-editor-section="convo">
-                  <PersonaConvoTab
-                    key={personaId ?? "new-persona"}
+          </section>
+        )}
+        {showSection("lorebook") && (
+          <LazyEditorSection key={`lorebook:${personaId}`} id="lorebook">
+            {personaId && <PersonaLorebookTab personaId={personaId} personaName={formData.name} />}
+          </LazyEditorSection>
+        )}
+        {showSection("images") && (
+          <section data-editor-section="images">
+            {personaId && (
+              <CardImagesTab
+                variant="persona"
+                entityKey={personaId}
+                onJump={scrollToSection}
+                onOpenAppearance={() => {
+                  // The overhaul hides an empty Appearance until it is added; adding it also scrolls there.
+                  if (overhaulActive) return addOverhaulField("appearance");
+                  const appearance = document.getElementById("persona-card-appearance");
+                  if (appearance) scrollToElement(appearance);
+                }}
+                sheet={
+                  <PersonaCharacterSheetSection
                     personaId={personaId}
-                    formData={formData}
+                    personaName={formData.name ?? ""}
+                    characterSheetImageId={formData.characterSheetImageId}
+                    useAsReference={formData.useCharacterSheetAsReference}
                     updateField={updateField}
+                    onCreateCharacterSheet={() => setGalleryCreateOpen(true)}
                   />
-                </section>
-              )}
-              {showSection("lorebook") && (
-                <LazyEditorSection key={`lorebook:${personaId}`} id="lorebook">
-                  {personaId && <PersonaLorebookTab personaId={personaId} personaName={formData.name} />}
-                </LazyEditorSection>
-              )}
-              {showSection("sprites") && (
-                <LazyEditorSection key={`sprites:${personaId}`} id="sprites">
-                  {personaId && (
-                    <PersonaSpritesTab
-                      personaId={personaId}
-                      personaName={formData.name}
-                      defaultAppearance={formData.appearance || formData.description}
-                      defaultAvatarUrl={avatarPreview}
-                      characterSheetImageId={formData.characterSheetImageId}
-                      useCharacterSheetAsReference={formData.useCharacterSheetAsReference}
-                      updateField={updateField}
-                      onCreateCharacterSheet={() => setCharacterSheetGeneratorOpen(true)}
-                    />
-                  )}
-                </LazyEditorSection>
-              )}
-              {showSection("gallery") && (
-                <LazyEditorSection key={`gallery:${personaId}`} id="gallery">
-                  {personaId && (
-                    <PersonaGalleryTab
-                      personaId={personaId}
-                      personaName={formData.name}
-                      onCreateCharacterSheet={() => setCharacterSheetGeneratorOpen(true)}
-                      editorBusy={mutationBusy}
-                      galleryAvatarPending={mutationKind === "gallery-avatar"}
-                      onSetAvatar={handleSetGalleryAvatar}
-                    />
-                  )}
-                </LazyEditorSection>
-              )}
-              {showSection("colors") && (
-                <section data-editor-section="colors">
-                  <PersonaColorsTab formData={formData} updateField={updateField} avatarUrl={avatarPreview} />
-                </section>
-              )}
-              {showSection("stats") && (
-                <section data-editor-section="stats">
-                  <PersonaStatsTab formData={formData} updateField={updateField} overhaul={overhaulActive} />
-                </section>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+                }
+                sprites={
+                  <PersonaSpritesTab
+                    personaId={personaId}
+                    personaName={formData.name}
+                    // The same look the avatar generator starts from (the image appearance when it is on).
+                    defaultAppearance={personaImageAppearanceGeneratorSeed(
+                      formData,
+                      formData.appearance || formData.description || formData.personality,
+                    )}
+                    defaultAvatarUrl={avatarPreview}
+                    characterSheetImageId={formData.characterSheetImageId}
+                    characterSheetIsReference={formData.useCharacterSheetAsReference}
+                    wardrobe={wardrobeJumps.sprites(formData.wardrobe.items)}
+                  />
+                }
+                gallery={
+                  <PersonaGalleryTab
+                    personaId={personaId}
+                    personaName={formData.name}
+                    onCreateCharacterSheet={() => setGalleryCreateOpen(true)}
+                    editorBusy={mutationBusy}
+                    galleryAvatarPending={mutationKind === "gallery-avatar"}
+                    onSetAvatar={handleSetGalleryAvatar}
+                  />
+                }
+              />
+            )}
+          </section>
+        )}
+        {showSection("colors") && (
+          <section data-editor-section="colors">
+            <PersonaColorsTab
+              personaId={personaId}
+              formData={formData}
+              updateField={updateField}
+              avatarUrl={avatarPreview}
+            />
+          </section>
+        )}
+        {overhaulActive && showSection("rpstats") && (
+          <section data-editor-section="rpstats">
+            <PersonaStatsTab
+              formData={formData}
+              updateField={updateField}
+              personaId={personaId}
+              avatarUrl={avatarPreview}
+              overhaul
+              part="roleplay"
+            />
+          </section>
+        )}
+        {showSection("stats") && (
+          <section data-editor-section="stats">
+            <PersonaStatsTab
+              formData={formData}
+              updateField={updateField}
+              personaId={personaId}
+              avatarUrl={avatarPreview}
+              overhaul={overhaulActive}
+              part={overhaulActive ? "game" : undefined}
+            />
+          </section>
+        )}
+        {overhaulActive ? metadataSection : null}
+      </CardEditor>
     </div>
   );
 }
@@ -2506,31 +2765,36 @@ function PersonaSpritesTab({
   defaultAppearance,
   defaultAvatarUrl,
   characterSheetImageId,
-  useCharacterSheetAsReference,
-  updateField,
-  onCreateCharacterSheet,
+  characterSheetIsReference,
+  wardrobe,
 }: {
   personaId: string;
   personaName?: string;
   defaultAppearance?: string;
   defaultAvatarUrl?: string | null;
-  characterSheetImageId: string | null;
-  useCharacterSheetAsReference: boolean;
-  updateField: <K extends keyof PersonaFormData>(key: K, value: PersonaFormData[K]) => void;
-  onCreateCharacterSheet: () => void;
+  characterSheetImageId?: string | null;
+  characterSheetIsReference?: boolean;
+  /** Wardrobe badges on folders and the wardrobe's "Show folder" request (#10095). */
+  wardrobe?: SpriteLibraryWardrobe;
 }) {
   const { t: localizeUi } = useUiTranslation();
   type SpriteCategory = "expressions" | "full-body" | "clips";
+  const characterSheetUrl = useCharacterSheetImageUrl("persona", personaId, characterSheetImageId);
 
   const { data: sprites, isLoading } = useCharacterSprites(personaId);
   const { data: spriteCapabilities } = useSpriteCapabilities();
   const uploadSprite = useUploadSprite();
+  const importFolder = useImportSpriteFolder();
   const deleteSprite = useDeleteSprite();
   const exportSprites = useExportSprites();
   const cleanupSavedSprites = useCleanupSavedSprites();
   const restoreSpriteCleanupBackup = useRestoreSpriteCleanupBackup();
   const queryClient = useQueryClient();
-  const [category, setCategory] = useState<SpriteCategory>("expressions");
+  const [category, setCategory] = useTabPlace<SpriteCategory>(
+    tabPlaceKey("persona", personaId),
+    "spriteCategory",
+    "expressions",
+  );
   const [newExpression, setNewExpression] = useState("");
   const [uploading, setUploading] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -2544,24 +2808,46 @@ function PersonaSpritesTab({
   const [wandCleanupSprite, setWandCleanupSprite] = useState<SpriteInfo | null>(null);
   const [savingWandCleanup, setSavingWandCleanup] = useState(false);
   const [deleteSpriteRequest, setDeleteSpriteRequest] = useState<SpriteInfo | null>(null);
+  const [movingExpression, setMovingExpression] = useState<string | null>(null);
   const [deletingSprites, setDeletingSprites] = useState<"single" | "all" | null>(null);
   const [folderProgress, setFolderProgress] = useState<{ done: number; total: number } | null>(null);
-  const [spriteGenOpen, setSpriteGenOpen] = useState(false);
+  // The generator's run lives at the app root, so leaving this tab mid-run doesn't stop it (SpriteGeneratorHost).
+  const spriteGenKey = `persona:${personaId}`;
+  const spriteGenOpen = useSpriteGeneratorOpen(spriteGenKey);
+  const spriteLibraryRef = useSpriteLibraryReturn<HTMLDivElement>(spriteGenOpen);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
   const pendingExpressionRef = useRef("");
+  const pendingReplaceRef = useRef(false);
 
-  const allSprites = (sprites as SpriteInfo[] | undefined) ?? [];
-  const portraitExpressionSprites = allSprites.filter((s) => !s.expression.toLowerCase().startsWith("full_"));
-  const visibleSprites = allSprites.filter((s) =>
+  const allSprites = useMemo(() => sprites ?? [], [sprites]);
+  const categorySprites = allSprites.filter((s) =>
     category === "clips"
       ? false
       : category === "full-body"
         ? s.expression.startsWith("full_")
         : !s.expression.startsWith("full_"),
   );
+  const library = useSpriteLibrary(personaId, categorySprites, category === "full-body" ? "full-body" : "expressions");
+  // A wardrobe item's "Show folder" (#10095) lands in the folder's own family (faces or bodies).
+  const focusCategory = wardrobe?.focus
+    ? library.query.data?.folders.find((folder) => folder.id === wardrobe.focus?.folderId)?.category
+    : undefined;
+  // Once per request: picking another tab while the folder is still loading is the user's call.
+  const focusNonce = wardrobe?.focus?.nonce;
+  useEffect(() => {
+    if (focusCategory && focusCategory !== category) setCategory(focusCategory);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per request and once its folder is known
+  }, [focusNonce, focusCategory]);
+  const visibleSprites = library.visible;
+  const movingSprite = categorySprites.find((sprite) => sprite.expression === movingExpression);
+  const portraitExpressionSprites = allSprites.filter((sprite) => !sprite.expression.toLowerCase().startsWith("full_"));
   const existingExpressions = new Set(
-    visibleSprites.map((s) => (category === "full-body" ? s.expression.replace(/^full_/, "") : s.expression)),
+    categorySprites.map((sprite) =>
+      category === "full-body"
+        ? (sprite.label ?? sprite.expression).replace(/^full_/, "")
+        : (sprite.label ?? sprite.expression),
+    ),
   );
   const suggestedExpressions = DEFAULT_EXPRESSIONS.filter((e) => !existingExpressions.has(e));
   const spriteGenerationUnavailable = spriteCapabilities?.spriteGenerationAvailable === false;
@@ -2579,7 +2865,11 @@ function PersonaSpritesTab({
         <button
           key={tab.id}
           type="button"
-          onClick={() => setCategory(tab.id)}
+          onClick={() => {
+            setCategory(tab.id);
+            // A tab the user picks wins over a folder jump still waiting for its sprites.
+            wardrobe?.onCancelFocus?.();
+          }}
           aria-pressed={category === tab.id}
           className={cn(
             "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
@@ -2599,8 +2889,11 @@ function PersonaSpritesTab({
   };
 
   const displayExpression = useCallback(
-    (stored: string) => (category === "full-body" ? stored.replace(/^full_/, "") : stored),
-    [category],
+    (stored: string) => {
+      const label = allSprites.find((sprite) => sprite.expression === stored)?.label ?? stored;
+      return category === "full-body" ? label.replace(/^full_/, "") : label;
+    },
+    [allSprites, category],
   );
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -2613,9 +2906,16 @@ function PersonaSpritesTab({
     const reader = new FileReader();
     reader.onload = async () => {
       try {
-        await uploadSprite.mutateAsync({ characterId: personaId, expression, image: reader.result as string });
+        await uploadSprite.mutateAsync({
+          characterId: personaId,
+          expression,
+          image: reader.result as string,
+          ...(!pendingReplaceRef.current ? { folderId: null } : {}),
+        });
         setNewExpression("");
         pendingExpressionRef.current = "";
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : String(error));
       } finally {
         setUploading(false);
       }
@@ -2625,37 +2925,61 @@ function PersonaSpritesTab({
   };
 
   /** Open the sprite picker unless another single-file upload is already running. */
-  const startUpload = (expression: string) => {
+  const startUpload = (expression: string, replace = false) => {
     if (uploading || !expression) return;
     pendingExpressionRef.current = expression;
+    pendingReplaceRef.current = replace;
     fileInputRef.current?.click();
   };
 
   const handleFolderUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
-    const imageFiles = Array.from(files).filter((f) => /\.(png|jpg|jpeg|gif|webp|avif)$/i.test(f.name));
-    if (imageFiles.length === 0) return;
-
-    setFolderProgress({ done: 0, total: imageFiles.length });
-    for (let i = 0; i < imageFiles.length; i++) {
-      const file = imageFiles[i]!;
-      const expression = file.name.replace(/\.[^.]+$/, "").trim();
-      const normalized = normalizeExpressionForCategory(expression);
-      if (!normalized) continue;
-      const dataUrl = await new Promise<string>((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.readAsDataURL(file);
+    try {
+      const result = await importFolder.mutateAsync({
+        characterId: personaId,
+        files: Array.from(files),
+        folderId: null,
+        preserveFolders: true,
+        fullBody: category === "full-body",
+        onProgress: setFolderProgress,
+        nameHints: personaName ? [personaName] : [],
       });
-      try {
-        await uploadSprite.mutateAsync({ characterId: personaId, expression: normalized, image: dataUrl });
-      } catch {
-        /* skip */
-      }
-      setFolderProgress({ done: i + 1, total: imageFiles.length });
+      const notify =
+        result.imported === 0
+          ? result.failed
+            ? toast.error
+            : toast.warning
+          : result.failed || result.catalogIgnored
+            ? toast.warning
+            : toast.success;
+      notify(
+        localizeUi(
+          result.imported
+            ? "sprites.library.importResult"
+            : result.failed
+              ? "sprites.library.importFailed"
+              : "sprites.library.noImages",
+          { count: result.imported || result.failed },
+        ),
+        {
+          description:
+            [
+              result.imported > 0 &&
+                result.failed > 0 &&
+                localizeUi("sprites.library.importFailed", { count: result.failed }),
+              result.firstError,
+              result.catalogIgnored && localizeUi("sprites.library.catalogIgnored"),
+            ]
+              .filter(Boolean)
+              .join(" ") || undefined,
+        },
+      );
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      setFolderProgress(null);
     }
-    setFolderProgress(null);
     e.target.value = "";
   };
 
@@ -2671,17 +2995,17 @@ function PersonaSpritesTab({
   }, [deleteSprite, deleteSpriteRequest, personaId]);
 
   const handleDeleteVisibleSprites = useCallback(async () => {
-    if (visibleSprites.length === 0) return;
+    if (categorySprites.length === 0) return;
     setDeletingSprites("all");
     try {
-      for (const sprite of visibleSprites) {
+      for (const sprite of categorySprites) {
         await deleteSprite.mutateAsync({ characterId: personaId, expression: sprite.expression });
       }
       setDeleteSpriteRequest(null);
     } finally {
       setDeletingSprites(null);
     }
-  }, [deleteSprite, personaId, visibleSprites]);
+  }, [deleteSprite, personaId, categorySprites]);
 
   const handleExportSprites = useCallback(
     async (spritesToExport: SpriteInfo[], modeLabel: "visible" | "all") => {
@@ -2728,16 +3052,19 @@ function PersonaSpritesTab({
   );
 
   const handleCleanVisibleSprites = useCallback(async () => {
-    if (visibleSprites.length === 0) return;
+    const cleanupSprites = library.selected.length
+      ? visibleSprites.filter((sprite) => library.selected.includes(sprite.expression))
+      : visibleSprites;
+    if (cleanupSprites.length === 0) return;
 
     const modeLabel = category === "full-body" ? "full-body" : "expression";
     if (
       !(await showConfirmDialog({
         title: localizeUi("ui.personas.personaspritestab.cleanSpriteBackgrounds"),
         message: localizeUi("ui.personas.personaspritestab.cleanBackgroundsOnValue1SavedValue2SpriteValue3At", {
-          value1: visibleSprites.length,
+          value1: cleanupSprites.length,
           value2: modeLabel,
-          value3: visibleSprites.length === 1 ? "" : localizeUi("ui.noodle.stageprofileview.s"),
+          value3: cleanupSprites.length === 1 ? "" : localizeUi("ui.noodle.stageprofileview.s"),
           value4: savedCleanupStrength,
         }),
         confirmLabel: localizeUi("ui.personas.personaspritestab.clean"),
@@ -2750,7 +3077,7 @@ function PersonaSpritesTab({
     try {
       const result = await cleanupSavedSprites.mutateAsync({
         characterId: personaId,
-        expressions: visibleSprites.map((sprite) => sprite.expression),
+        expressions: cleanupSprites.map((sprite) => sprite.expression),
         cleanupStrength: savedCleanupStrength,
         engine: "auto",
       });
@@ -2784,7 +3111,7 @@ function PersonaSpritesTab({
     } finally {
       setCleaningSprites(false);
     }
-  }, [category, cleanupSavedSprites, personaId, savedCleanupStrength, visibleSprites, localizeUi]);
+  }, [library.selected, category, cleanupSavedSprites, personaId, savedCleanupStrength, visibleSprites, localizeUi]);
 
   const handleRestoreLastCleanup = useCallback(async () => {
     if (!lastCleanupBackupId) return;
@@ -2867,17 +3194,6 @@ function PersonaSpritesTab({
     [displayExpression, personaId, uploadSprite, wandCleanupSprite, localizeUi],
   );
 
-  const characterSheetSection = (
-    <PersonaCharacterSheetSection
-      personaId={personaId}
-      personaName={personaName ?? ""}
-      characterSheetImageId={characterSheetImageId}
-      useAsReference={useCharacterSheetAsReference}
-      updateField={updateField}
-      onCreateCharacterSheet={onCreateCharacterSheet}
-    />
-  );
-
   if (category === "clips") {
     return (
       <div className="space-y-6">
@@ -2887,8 +3203,6 @@ function PersonaSpritesTab({
           helpText={PERSONA_SPRITES_HELP}
         />
 
-        {characterSheetSection}
-
         {categoryTabs}
 
         <PersonaCallClipsGallery personaId={personaId} personaName={personaName} />
@@ -2896,411 +3210,464 @@ function PersonaSpritesTab({
     );
   }
 
+  const spriteGenProps: SpriteGeneratorProps = {
+    entityId: personaId,
+    entityName: personaName,
+    referenceGallery: { kind: "persona", id: personaId },
+    initialSpriteType: category === "full-body" ? "full-body" : "expressions",
+    existingExpressionSprites: portraitExpressionSprites,
+    defaultAppearance: defaultAppearance,
+    defaultAvatarUrl: defaultAvatarUrl,
+    characterSheetUrl: characterSheetUrl,
+    characterSheetIsReference,
+    onSpritesGenerated: () => {
+      queryClient.invalidateQueries({ queryKey: spriteKeys.list(personaId) });
+    },
+  };
+
+  if (spriteGenOpen) {
+    // The generator is a page of the Sprites tab: it takes the library's place until it is saved or left.
+    return (
+      <div className="space-y-6">
+        <SectionHeader
+          title={localizeUi("ui.personas.personaspritestab.personaSprites")}
+          subtitle={localizeUi("ui.personas.personaspritestab.uploadVnStyleSpritesForYourPersonaTheseAre")}
+          helpText={PERSONA_SPRITES_HELP}
+        />
+        <SpriteGeneratorSlot sessionKey={spriteGenKey} {...spriteGenProps} />
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-6">
+    <div ref={spriteLibraryRef} className="space-y-6">
       <SectionHeader
         title={localizeUi("ui.personas.personaspritestab.personaSprites")}
         subtitle={localizeUi("ui.personas.personaspritestab.uploadVnStyleSpritesForYourPersonaTheseAre")}
         helpText={PERSONA_SPRITES_HELP}
       />
 
-      {characterSheetSection}
-
       {categoryTabs}
 
-      <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
-      <input
-        ref={folderInputRef}
-        type="file"
-        accept="image/*"
-        multiple
-        // @ts-expect-error — webkitdirectory is non-standard but widely supported
-        webkitdirectory=""
-        className="hidden"
-        onChange={handleFolderUpload}
-      />
+      <SpriteLibraryShell library={library}>
+        <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
+        <input
+          ref={folderInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          webkitdirectory=""
+          className="hidden"
+          onChange={handleFolderUpload}
+        />
 
-      {/* Upload new expression */}
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <h4 className="text-xs font-semibold flex items-center gap-1.5">
-            <Upload size="0.8125rem" className="text-[var(--primary)]" />
-            {localizeUi("ui.personas.personaspritestab.addSprite")}
-          </h4>
-          <div className="flex flex-wrap items-center gap-2 md:justify-end">
-            <button
-              type="button"
-              onClick={() => setSpriteGenOpen(true)}
-              disabled={spriteGenerationUnavailable}
-              className="mari-chrome-accent-surface mari-accent-animated flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-center text-[0.6875rem] font-medium leading-tight transition-all disabled:cursor-not-allowed disabled:opacity-40 max-md:flex-1 max-md:basis-[calc(50%-0.25rem)] max-md:px-2.5"
-              title={
-                spriteGenerationUnavailable
-                  ? spriteGenerationReason
-                  : localizeUi("ui.personas.personaspritestab.generateSpritesUsingAiImageGeneration")
-              }
-            >
-              <Wand2 size="0.8125rem" />
-              {localizeUi("ui.personas.personaspritestab.generateSprite")}
-            </button>
-            <button
-              type="button"
-              onClick={() => folderInputRef.current?.click()}
-              disabled={!!folderProgress}
-              className="flex min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--secondary)] px-3 py-1.5 text-center text-[0.6875rem] font-medium leading-tight text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-all hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:opacity-40 max-md:flex-1 max-md:basis-[calc(50%-0.25rem)] max-md:px-2.5"
-              title={localizeUi("ui.personas.personaspritestab.selectAFolderOfPngs")}
-            >
-              <FolderOpen size="0.8125rem" />
-              {localizeUi("ui.personas.personaspritestab.uploadFolder")}
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleCleanVisibleSprites()}
-              disabled={cleaningSprites || backgroundCleanupUnavailable || visibleSprites.length === 0}
-              className="flex min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--secondary)] px-3 py-1.5 text-center text-[0.6875rem] font-medium leading-tight text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-all hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:opacity-40 max-md:flex-1 max-md:basis-[calc(50%-0.25rem)] max-md:px-2.5"
-              title={
-                backgroundCleanupUnavailable
-                  ? backgroundCleanupReason
-                  : localizeUi("ui.personas.personaspritestab.cleanBackgroundsOnTheCurrentlyVisibleSavedSprites")
-              }
-            >
-              {cleaningSprites ? <Loader2 size="0.8125rem" className="animate-spin" /> : <Eraser size="0.8125rem" />}
-              {cleaningSprites
-                ? localizeUi("ui.personas.personaspritestab.cleaning")
-                : localizeUi("ui.personas.personaspritestab.cleanBackgrounds")}
-            </button>
-            <div className="relative max-md:flex-1 max-md:basis-[calc(50%-0.25rem)]">
+        {/* Upload new expression */}
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+          <div className="flex flex-col gap-3 @lg:flex-row @lg:items-center @lg:justify-between">
+            <h4 className="text-xs font-semibold flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+              <Upload size="0.8125rem" className="text-[var(--primary)]" />
+              {localizeUi("ui.personas.personaspritestab.addSprite")}
+            </h4>
+            <div className="flex flex-wrap items-center gap-2 @lg:justify-end">
               <button
                 type="button"
-                onClick={() => setExportMenuOpen((open) => !open)}
-                disabled={exporting || allSprites.length === 0}
-                className="flex w-full min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--secondary)] px-3 py-1.5 text-center text-[0.6875rem] font-medium leading-tight text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-all hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:opacity-40 max-md:px-2.5"
-                title={localizeUi("ui.personas.personaspritestab.chooseWhichSavedSpritesToExport")}
+                onClick={() => openSpriteGenerator(spriteGenKey, spriteGenProps)}
+                disabled={spriteGenerationUnavailable}
+                className="mari-chrome-accent-surface mari-accent-animated flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-center text-[0.6875rem] font-medium leading-tight transition-all disabled:cursor-not-allowed disabled:opacity-40 max-md:flex-1 max-md:basis-[calc(50%-0.25rem)] max-md:px-2.5"
+                title={
+                  spriteGenerationUnavailable
+                    ? spriteGenerationReason
+                    : localizeUi("ui.personas.personaspritestab.generateSpritesUsingAiImageGeneration")
+                }
               >
-                <ImageDown size="0.8125rem" />
-                {exporting
-                  ? localizeUi("ui.personas.personaspritestab.exporting")
-                  : localizeUi("ui.personas.personaspritestab.export")}
+                <ImageGenerateIcon size="0.8125rem" />
+                {localizeUi("ui.personas.personaspritestab.generateSprite")}
               </button>
-              {exportMenuOpen && !exporting && (
-                <div className="absolute right-0 top-[calc(100%+0.35rem)] z-30 min-w-44 rounded-lg border border-[var(--border)] bg-[var(--card)] p-1 text-xs shadow-xl">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setExportMenuOpen(false);
-                      void handleExportSprites(visibleSprites, "visible");
-                    }}
-                    disabled={visibleSprites.length === 0}
-                    className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[var(--foreground)] transition-colors hover:bg-[var(--secondary)] disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <ImageDown size="0.75rem" />
-                    {category === "full-body"
-                      ? localizeUi("ui.personas.personaspritestab.fullBodyOnly")
-                      : localizeUi("ui.personas.personaspritestab.expressionsOnly")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setExportMenuOpen(false);
-                      void handleExportSprites(allSprites, "all");
-                    }}
-                    disabled={allSprites.length === 0}
-                    className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[var(--foreground)] transition-colors hover:bg-[var(--secondary)] disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <ImageDown size="0.75rem" />
-                    {localizeUi("ui.personas.personaspritestab.allSprites")}
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 rounded-lg bg-[var(--secondary)]/60 px-3 py-2">
-          <span className="text-[0.6875rem] font-medium text-[var(--foreground)]">
-            {localizeUi("ui.personas.personaspritestab.cleanupStrength")}
-          </span>
-          <span className="text-[0.625rem] text-[var(--muted-foreground)]">
-            {localizeUi("ui.personas.personaspritestab.soft")}
-          </span>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={1}
-            value={savedCleanupStrength}
-            onChange={(e) => setSavedCleanupStrength(Number(e.target.value))}
-            disabled={cleaningSprites}
-            className="min-w-40 flex-1 accent-[var(--primary)] disabled:opacity-50"
-          />
-          <span className="text-[0.625rem] text-[var(--muted-foreground)]">
-            {localizeUi("ui.personas.personaspritestab.aggressive")}
-          </span>
-          <span className="w-8 text-right text-[0.6875rem] tabular-nums text-[var(--muted-foreground)]">
-            {savedCleanupStrength}
-          </span>
-        </div>
-
-        {folderProgress && (
-          <div className="flex items-center gap-2 rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--muted-foreground)]">
-            <Loader2 size="0.75rem" className="animate-spin text-[var(--primary)]" />
-            {localizeUi("ui.noodle.noodleprofilesurface.uploading_de27240")} {folderProgress.done}/
-            {folderProgress.total} {localizeUi("ui.personas.personaspritestab.sprites")}
-          </div>
-        )}
-        {cleaningSprites && (
-          <div className="flex items-center gap-2 rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--muted-foreground)]">
-            <Loader2 size="0.75rem" className="animate-spin text-[var(--primary)]" />
-            {localizeUi("ui.personas.personaspritestab.applyingAutomaticMatteCleanupToSavedSprites")}
-          </div>
-        )}
-        {lastCleanupBackupId && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--muted-foreground)]">
-            <span>{localizeUi("ui.personas.personaspritestab.lastCleanupHasARestorePoint")}</span>
-            <button
-              type="button"
-              onClick={() => void handleRestoreLastCleanup()}
-              disabled={restoringCleanup}
-              className="flex items-center gap-1.5 rounded-md bg-[var(--card)] px-2.5 py-1 text-[0.6875rem] font-medium text-[var(--foreground)] ring-1 ring-[var(--border)] transition-colors hover:bg-[var(--accent)] disabled:opacity-40"
-            >
-              {restoringCleanup ? <Loader2 size="0.75rem" className="animate-spin" /> : <RotateCcw size="0.75rem" />}
-              {localizeUi("ui.personas.personaspritestab.undoCleanup")}
-            </button>
-          </div>
-        )}
-        {spriteGenerationUnavailable && (
-          <div className="rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--muted-foreground)]">
-            {spriteGenerationReason}
-          </div>
-        )}
-        {backgroundCleanupUnavailable && !spriteGenerationUnavailable && (
-          <div className="rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--muted-foreground)]">
-            {backgroundCleanupReason}
-          </div>
-        )}
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <input
-            value={newExpression}
-            onChange={(e) => setNewExpression(e.target.value)}
-            placeholder={
-              category === "full-body"
-                ? localizeUi("ui.personas.personaspritestab.poseNameEGIdleWalkBattleStance")
-                : localizeUi("ui.personas.personaspritestab.expressionNameEGHappySadAngry")
-            }
-            className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-sm outline-none focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && newExpression.trim()) {
-                startUpload(normalizeExpressionForCategory(newExpression));
-              }
-            }}
-          />
-          <button
-            type="button"
-            onClick={() => newExpression.trim() && startUpload(normalizeExpressionForCategory(newExpression))}
-            disabled={!newExpression.trim() || uploading}
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-4 py-2 text-xs font-medium text-[var(--primary-foreground)] shadow-sm transition-all hover:shadow-md disabled:opacity-40 sm:w-auto"
-          >
-            <Plus size="0.8125rem" />
-            {localizeUi("ui.personas.personaspritestab.upload")}
-          </button>
-        </div>
-
-        {category === "expressions" && suggestedExpressions.length > 0 && (
-          <div>
-            <p className="text-[0.625rem] text-[var(--muted-foreground)] mb-1.5">
-              {localizeUi("ui.personas.personaspritestab.quickAdd")}
-            </p>
-            <div className="flex flex-wrap gap-1">
-              {suggestedExpressions.slice(0, 12).map((expr) => (
+              <button
+                type="button"
+                onClick={() => folderInputRef.current?.click()}
+                disabled={!!folderProgress}
+                className="flex min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--secondary)] px-3 py-1.5 text-center text-[0.6875rem] font-medium leading-tight text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-all hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:opacity-40 max-md:flex-1 max-md:basis-[calc(50%-0.25rem)] max-md:px-2.5"
+                title={localizeUi("ui.personas.personaspritestab.selectAFolderOfPngs")}
+              >
+                <FolderOpen size="0.8125rem" />
+                {localizeUi("ui.personas.personaspritestab.uploadFolder")}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleCleanVisibleSprites()}
+                disabled={cleaningSprites || backgroundCleanupUnavailable || visibleSprites.length === 0}
+                className="flex min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--secondary)] px-3 py-1.5 text-center text-[0.6875rem] font-medium leading-tight text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-all hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:opacity-40 max-md:flex-1 max-md:basis-[calc(50%-0.25rem)] max-md:px-2.5"
+                title={
+                  backgroundCleanupUnavailable
+                    ? backgroundCleanupReason
+                    : localizeUi("ui.personas.personaspritestab.cleanBackgroundsOnTheCurrentlyVisibleSavedSprites")
+                }
+              >
+                {cleaningSprites ? <Spinner size="sm" /> : <Eraser size="0.8125rem" />}
+                {cleaningSprites
+                  ? localizeUi("ui.personas.personaspritestab.cleaning")
+                  : localizeUi("ui.personas.personaspritestab.cleanBackgrounds")}
+              </button>
+              <div className="relative max-md:flex-1 max-md:basis-[calc(50%-0.25rem)]">
                 <button
                   type="button"
-                  key={expr}
-                  onClick={() => startUpload(expr)}
-                  className="rounded-lg bg-[var(--secondary)] px-2.5 py-1 text-[0.6875rem] font-medium text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-all hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
+                  onClick={() => setExportMenuOpen((open) => !open)}
+                  disabled={exporting || allSprites.length === 0}
+                  className="flex w-full min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--secondary)] px-3 py-1.5 text-center text-[0.6875rem] font-medium leading-tight text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-all hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:opacity-40 max-md:px-2.5"
+                  title={localizeUi("ui.personas.personaspritestab.chooseWhichSavedSpritesToExport")}
                 >
-                  {expr}
+                  <ImageDown size="0.8125rem" />
+                  {exporting
+                    ? localizeUi("ui.personas.personaspritestab.exporting")
+                    : localizeUi("ui.personas.personaspritestab.export")}
                 </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Sprite grid */}
-      {framingSprite && (
-        <SpriteFrameEditor
-          imageUrl={framingSprite.url}
-          label={displayExpression(framingSprite.expression)}
-          applying={savingFrame}
-          onApply={handleApplySpriteFrame}
-          onClose={() => setFramingSprite(null)}
-        />
-      )}
-
-      {wandCleanupSprite && (
-        <SpriteWandCleanupEditor
-          imageUrl={wandCleanupSprite.url}
-          label={displayExpression(wandCleanupSprite.expression)}
-          applying={savingWandCleanup}
-          onApply={handleApplyWandCleanup}
-          onClose={() => setWandCleanupSprite(null)}
-        />
-      )}
-
-      {isLoading ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="shimmer aspect-[3/4] rounded-xl" />
-          ))}
-        </div>
-      ) : visibleSprites.length ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-          {visibleSprites.map((sprite) => (
-            <div
-              key={sprite.expression}
-              className="group relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)] transition-all hover:border-[var(--primary)]/30 hover:shadow-md"
-            >
-              <button
-                type="button"
-                onClick={() => setWandCleanupSprite(sprite)}
-                className="group/preview relative block aspect-[3/4] w-full bg-[var(--secondary)]"
-                title={localizeUi("ui.personas.personaspritestab.openWandCleanup")}
-              >
-                <img src={sprite.url} alt={sprite.expression} loading="lazy" className="h-full w-full object-contain" />
-                <span className="pointer-events-none absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--card)]/90 text-[var(--primary)] opacity-0 shadow-lg ring-1 ring-[var(--border)] transition-opacity group-hover/preview:opacity-100 max-md:opacity-100">
-                  <Wand2 size="0.875rem" />
-                </span>
-              </button>
-              <div className="flex items-center justify-between p-2">
-                <span
-                  className="max-w-[10rem] truncate text-[0.6875rem] font-medium capitalize"
-                  title={displayExpression(sprite.expression)}
-                >
-                  {displayExpression(sprite.expression)}
-                </span>
-                <div className="flex gap-1 opacity-0 group-hover:opacity-100 max-md:opacity-100 transition-opacity">
-                  <button
-                    type="button"
-                    onClick={() => setFramingSprite(sprite)}
-                    className="rounded-lg p-1 text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
-                    title={localizeUi("ui.personas.personaspritestab.frame")}
-                  >
-                    <Crop size="0.6875rem" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void downloadSpriteFile(sprite)}
-                    className="rounded-lg p-1 text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
-                    title={localizeUi("ui.personas.personagallerytab.download")}
-                  >
-                    <ImageDown size="0.6875rem" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => startUpload(sprite.expression)}
-                    className="rounded-lg p-1 text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
-                    title={localizeUi("settings.notifications.customSound.actions.replace")}
-                  >
-                    <Upload size="0.6875rem" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeleteSpriteRequest(sprite)}
-                    className="rounded-lg p-1 text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
-                    title={localizeUi("lorebook.editor.batch.delete")}
-                  >
-                    <Trash2 size="0.6875rem" />
-                  </button>
-                </div>
+                {exportMenuOpen && !exporting && (
+                  <div className="absolute right-0 top-[calc(100%+0.35rem)] z-30 min-w-44 rounded-lg border border-[var(--border)] bg-[var(--card)] p-1 text-xs shadow-xl">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setExportMenuOpen(false);
+                        void handleExportSprites(
+                          library.selected.length
+                            ? visibleSprites.filter((sprite) => library.selected.includes(sprite.expression))
+                            : visibleSprites,
+                          "visible",
+                        );
+                      }}
+                      disabled={visibleSprites.length === 0}
+                      className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[var(--foreground)] transition-colors hover:bg-[var(--secondary)] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <ImageDown size="0.75rem" />
+                      {localizeUi(
+                        library.selected.length ? "sprites.library.exportSelected" : "sprites.library.exportView",
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setExportMenuOpen(false);
+                        void handleExportSprites(allSprites, "all");
+                      }}
+                      disabled={allSprites.length === 0}
+                      className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[var(--foreground)] transition-colors hover:bg-[var(--secondary)] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <ImageDown size="0.75rem" />
+                      {localizeUi("ui.personas.personaspritestab.allSprites")}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
-          ))}
-        </div>
-      ) : (
-        <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-[var(--border)] py-12 text-center">
-          <Image size="1.75rem" className="text-[var(--muted-foreground)]/40" />
-          <div>
-            <p className="text-sm font-medium text-[var(--muted-foreground)]">
-              {localizeUi("ui.personas.personaspritestab.noSpritesYet")}
-            </p>
-            <p className="mt-0.5 text-xs text-[var(--muted-foreground)]/60">
-              {category === "full-body"
-                ? localizeUi("ui.personas.personaspritestab.uploadFullBodySpritesAboveUseTransparentPngsFor")
-                : localizeUi("ui.personas.personaspritestab.uploadExpressionSpritesAboveUseTransparentPngsForBest")}
-            </p>
           </div>
-        </div>
-      )}
 
-      {deleteSpriteRequest && (
-        <Modal
-          open
-          onClose={() => {
-            if (!deletingSprites) setDeleteSpriteRequest(null);
-          }}
-          title={localizeUi("ui.personas.personaspritestab.deleteSprite")}
-          width="max-w-sm"
-        >
-          <div className="space-y-4">
-            <p className="text-sm leading-relaxed text-[var(--foreground)]">
-              {localizeUi("ui.personas.personaspritestab.deleteSpriteFor")}
-              {displayExpression(deleteSpriteRequest.expression)}"?
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
-              {visibleSprites.length > 1 ? (
+          <div className="flex flex-wrap items-center gap-2 rounded-lg bg-[var(--secondary)]/60 px-3 py-2">
+            <span className="text-[0.6875rem] font-medium text-[var(--foreground)]">
+              {localizeUi("ui.personas.personaspritestab.cleanupStrength")}
+            </span>
+            <span className="text-[0.625rem] text-[var(--muted-foreground)]">
+              {localizeUi("ui.personas.personaspritestab.soft")}
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={savedCleanupStrength}
+              onChange={(e) => setSavedCleanupStrength(Number(e.target.value))}
+              disabled={cleaningSprites}
+              className="min-w-40 flex-1 accent-[var(--primary)] disabled:opacity-50"
+            />
+            <span className="text-[0.625rem] text-[var(--muted-foreground)]">
+              {localizeUi("ui.personas.personaspritestab.aggressive")}
+            </span>
+            <span className="w-8 text-right text-[0.6875rem] tabular-nums text-[var(--muted-foreground)]">
+              {savedCleanupStrength}
+            </span>
+          </div>
+
+          {folderProgress && (
+            <div className="flex items-center gap-2 rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--muted-foreground)]">
+              <Spinner size="sm" className="text-[var(--primary)]" />
+              {localizeUi("ui.noodle.noodleprofilesurface.uploading_de27240")} {folderProgress.done}/
+              {folderProgress.total} {localizeUi("ui.personas.personaspritestab.sprites")}
+            </div>
+          )}
+          {cleaningSprites && (
+            <div className="flex items-center gap-2 rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--muted-foreground)]">
+              <Spinner size="sm" className="text-[var(--primary)]" />
+              {localizeUi("ui.personas.personaspritestab.applyingAutomaticMatteCleanupToSavedSprites")}
+            </div>
+          )}
+          {lastCleanupBackupId && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--muted-foreground)]">
+              <span>{localizeUi("ui.personas.personaspritestab.lastCleanupHasARestorePoint")}</span>
+              <button
+                type="button"
+                onClick={() => void handleRestoreLastCleanup()}
+                disabled={restoringCleanup}
+                className="flex items-center gap-1.5 rounded-md bg-[var(--card)] px-2.5 py-1 text-[0.6875rem] font-medium text-[var(--foreground)] ring-1 ring-[var(--border)] transition-colors hover:bg-[var(--accent)] disabled:opacity-40"
+              >
+                {restoringCleanup ? <Spinner size="sm" /> : <RotateCcw size="0.75rem" />}
+                {localizeUi("ui.personas.personaspritestab.undoCleanup")}
+              </button>
+            </div>
+          )}
+          {spriteGenerationUnavailable && (
+            <div className="rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--muted-foreground)]">
+              {spriteGenerationReason}
+            </div>
+          )}
+          {backgroundCleanupUnavailable && !spriteGenerationUnavailable && (
+            <div className="rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--muted-foreground)]">
+              {backgroundCleanupReason}
+            </div>
+          )}
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              value={newExpression}
+              onChange={(e) => setNewExpression(e.target.value)}
+              placeholder={
+                category === "full-body"
+                  ? localizeUi("ui.personas.personaspritestab.poseNameEGIdleWalkBattleStance")
+                  : localizeUi("ui.personas.personaspritestab.expressionNameEGHappySadAngry")
+              }
+              className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-sm outline-none focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && newExpression.trim()) {
+                  startUpload(normalizeExpressionForCategory(newExpression));
+                }
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => newExpression.trim() && startUpload(normalizeExpressionForCategory(newExpression))}
+              disabled={!newExpression.trim() || uploading}
+              className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-4 py-2 text-xs font-medium text-[var(--primary-foreground)] shadow-sm transition-all hover:shadow-md disabled:opacity-40 sm:w-auto"
+            >
+              <Plus size="0.8125rem" />
+              {localizeUi("ui.personas.personaspritestab.upload")}
+            </button>
+          </div>
+
+          {category === "expressions" && suggestedExpressions.length > 0 && (
+            <div>
+              <p className="text-[0.625rem] text-[var(--muted-foreground)] mb-1.5">
+                {localizeUi("ui.personas.personaspritestab.quickAdd")}
+              </p>
+              <div className="flex flex-wrap gap-1">
+                {suggestedExpressions.slice(0, 12).map((expr) => (
+                  <button
+                    type="button"
+                    key={expr}
+                    onClick={() => startUpload(expr)}
+                    className="rounded-lg bg-[var(--secondary)] px-2.5 py-1 text-[0.6875rem] font-medium text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-all hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
+                  >
+                    {expr}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Sprite grid */}
+        {framingSprite && (
+          <SpriteFrameEditor
+            imageUrl={framingSprite.url}
+            label={displayExpression(framingSprite.expression)}
+            applying={savingFrame}
+            onApply={handleApplySpriteFrame}
+            onClose={() => setFramingSprite(null)}
+          />
+        )}
+
+        {wandCleanupSprite && (
+          <SpriteWandCleanupEditor
+            imageUrl={wandCleanupSprite.url}
+            label={displayExpression(wandCleanupSprite.expression)}
+            applying={savingWandCleanup}
+            onApply={handleApplyWandCleanup}
+            onClose={() => setWandCleanupSprite(null)}
+          />
+        )}
+
+        {isLoading ? (
+          <div className="grid grid-cols-2 gap-3 @md:grid-cols-3 @xl:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="shimmer aspect-[3/4] rounded-xl" />
+            ))}
+          </div>
+        ) : visibleSprites.length || library.folders.length ? (
+          <SpriteFolderGrid
+            key={category}
+            library={library}
+            wardrobe={wardrobe}
+            renderSprite={(sprite) => (
+              <div
+                key={sprite.expression}
+                className="group relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)] transition-all hover:border-[var(--primary)]/30 hover:shadow-md"
+              >
+                <SpriteSelection library={library} sprite={sprite} />
                 <button
                   type="button"
-                  onClick={() => void handleDeleteVisibleSprites()}
-                  disabled={!!deletingSprites}
-                  className="mr-auto inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-medium text-[var(--muted-foreground)] ring-1 ring-[var(--border)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:opacity-50 sm:px-3 sm:text-sm"
+                  onClick={() => setWandCleanupSprite(sprite)}
+                  data-drag-surface
+                  className="group/preview relative block aspect-[3/4] w-full bg-[var(--secondary)]"
+                  title={localizeUi("ui.personas.personaspritestab.openWandCleanup")}
                 >
-                  {deletingSprites === "all" ? (
-                    <Loader2 size="0.875rem" className="animate-spin" />
-                  ) : (
-                    <Trash2 size="0.875rem" />
-                  )}
-                  {localizeUi("ui.personas.personaspritestab.deleteAll")}{" "}
-                  {category === "full-body"
-                    ? localizeUi("ui.personas.personaspritestab.fullBody")
-                    : localizeUi("ui.personas.personaspritestab.expressions")}
+                  <img
+                    src={sprite.url}
+                    alt={sprite.label ?? sprite.expression}
+                    loading="lazy"
+                    draggable={false}
+                    className="h-full w-full object-contain"
+                  />
+                  <span className="pointer-events-none absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--card)]/90 text-[var(--primary)] opacity-0 shadow-lg ring-1 ring-[var(--border)] transition-opacity group-hover/preview:opacity-100 max-md:opacity-100">
+                    <Wand2 size="0.875rem" />
+                  </span>
                 </button>
-              ) : null}
-              <div className="ml-auto flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setDeleteSpriteRequest(null)}
-                  disabled={!!deletingSprites}
-                  className="rounded-lg px-2.5 py-2 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)] disabled:opacity-50 sm:px-3 sm:text-sm"
-                >
-                  {localizeUi("chat.delete.dialog.cancel")}
-                </button>
+                <div className="flex flex-col items-start gap-2 p-2">
+                  <span
+                    className="w-full break-words text-xs font-medium capitalize"
+                    title={displayExpression(sprite.expression)}
+                  >
+                    {displayExpression(sprite.expression)}
+                  </span>
+                  <div className="absolute bottom-2 left-2 right-2 flex flex-wrap gap-1 rounded-lg bg-[var(--card)] p-1 opacity-0 shadow-sm ring-1 ring-[var(--border)] transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 max-md:static max-md:opacity-100 pointer-coarse:static pointer-coarse:opacity-100">
+                    {library.folders.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setMovingExpression(sprite.expression)}
+                        className="rounded-lg p-1 text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
+                        title={localizeUi("sprites.library.moveSprite")}
+                      >
+                        <FolderOpen size="0.6875rem" />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setFramingSprite(sprite)}
+                      className="rounded-lg p-1 text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
+                      title={localizeUi("ui.personas.personaspritestab.frame")}
+                    >
+                      <Crop size="0.6875rem" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void downloadSpriteFile(sprite)}
+                      className="rounded-lg p-1 text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
+                      title={localizeUi("ui.personas.personagallerytab.download")}
+                    >
+                      <ImageDown size="0.6875rem" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => startUpload(sprite.expression, true)}
+                      className="rounded-lg p-1 text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
+                      title={localizeUi("settings.notifications.customSound.actions.replace")}
+                    >
+                      <Upload size="0.6875rem" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteSpriteRequest(sprite)}
+                      className="rounded-lg p-1 text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
+                      title={localizeUi("lorebook.editor.batch.delete")}
+                    >
+                      <Trash2 size="0.6875rem" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          />
+        ) : (
+          <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-[var(--border)] py-12 text-center">
+            <Image size="1.75rem" className="text-[var(--muted-foreground)]/40" />
+            <div>
+              <p className="text-sm font-medium text-[var(--muted-foreground)]">
+                {localizeUi(
+                  categorySprites.length && library.search
+                    ? "sprites.library.noMatches"
+                    : "ui.personas.personaspritestab.noSpritesYet",
+                )}
+              </p>
+              <p className="mt-0.5 text-xs text-[var(--muted-foreground)]/60">
+                {categorySprites.length && library.search
+                  ? localizeUi("sprites.library.tryAnotherSearch")
+                  : category === "full-body"
+                    ? localizeUi("ui.personas.personaspritestab.uploadFullBodySpritesAboveUseTransparentPngsFor")
+                    : localizeUi("ui.personas.personaspritestab.uploadExpressionSpritesAboveUseTransparentPngsForBest")}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {movingSprite && (
+          <Modal
+            open
+            onClose={() => setMovingExpression(null)}
+            title={localizeUi("sprites.library.moveSprite")}
+            width="max-w-sm"
+          >
+            <SpriteFolderSelect library={library} sprite={movingSprite} busy={uploading || !!deletingSprites} />
+          </Modal>
+        )}
+        {deleteSpriteRequest && (
+          <Modal
+            open
+            onClose={() => setDeleteSpriteRequest(null)}
+            closeDisabled={!!deletingSprites}
+            pullToClose={false}
+            closeButtonClassName="max-sm:hidden"
+            footer={
+              <>
                 <button
                   type="button"
                   onClick={() => void handleDeleteSingleSprite()}
                   disabled={!!deletingSprites}
-                  className="mari-chrome-accent-surface mari-accent-animated inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors disabled:opacity-50 sm:px-3 sm:text-sm"
+                  className={SHEET_BUTTON_DESTRUCTIVE}
                 >
-                  {deletingSprites === "single" && <Loader2 size="0.875rem" className="animate-spin" />}
-                  {localizeUi("lorebook.editor.batch.delete")}
+                  {deletingSprites === "single" && <Spinner size="sm" />}
+                  {localizeUi("ui.personas.personaspritestab.deleteSprite")}
                 </button>
-              </div>
+                {categorySprites.length > 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteVisibleSprites()}
+                    disabled={!!deletingSprites}
+                    className={SHEET_BUTTON_SECONDARY + " text-[var(--destructive)]"}
+                  >
+                    {deletingSprites === "all" ? <Spinner size="sm" /> : <Trash2 size="0.875rem" />}
+                    {localizeUi("ui.personas.personaspritestab.deleteAll")}{" "}
+                    {category === "full-body"
+                      ? localizeUi("ui.personas.personaspritestab.fullBody")
+                      : localizeUi("ui.personas.personaspritestab.expressions")}
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => setDeleteSpriteRequest(null)}
+                  disabled={!!deletingSprites}
+                  className={SHEET_BUTTON_QUIET}
+                >
+                  {localizeUi("chat.delete.dialog.cancel")}
+                </button>
+              </>
+            }
+            title={localizeUi("ui.personas.personaspritestab.deleteSprite")}
+            width="max-w-sm"
+          >
+            <div className="space-y-4">
+              <p className="text-sm leading-relaxed text-[var(--foreground)]">
+                {localizeUi("ui.personas.personaspritestab.deleteSpriteFor")}
+                {displayExpression(deleteSpriteRequest.expression)}"?
+              </p>
             </div>
-          </div>
-        </Modal>
-      )}
-
-      {/* Sprite Generation Modal */}
-      <SpriteGenerationModal
-        open={spriteGenOpen}
-        onClose={() => setSpriteGenOpen(false)}
-        entityId={personaId}
-        initialSpriteType={category === "full-body" ? "full-body" : "expressions"}
-        existingExpressionSprites={portraitExpressionSprites}
-        defaultAppearance={defaultAppearance}
-        defaultAvatarUrl={defaultAvatarUrl}
-        onSpritesGenerated={() => {
-          queryClient.invalidateQueries({ queryKey: spriteKeys.list(personaId) });
-        }}
-      />
+          </Modal>
+        )}
+      </SpriteLibraryShell>
     </div>
   );
 }
@@ -3308,170 +3675,45 @@ function PersonaSpritesTab({
 // ── Persona Colors Tab ──
 
 function PersonaColorsTab({
+  personaId,
   formData,
   updateField,
   avatarUrl,
 }: {
+  personaId: string | null;
   formData: PersonaFormData;
   updateField: <K extends keyof PersonaFormData>(key: K, value: PersonaFormData[K]) => void;
   avatarUrl: string | null;
 }) {
   const { t: localizeUi } = useUiTranslation();
-  const [extracting, setExtracting] = useState(false);
-
-  const handleExtract = async () => {
-    if (!avatarUrl) return;
-    setExtracting(true);
-    try {
-      const [nameColor, dialogueColor, boxColor] = await extractColorsFromImage(avatarUrl);
-      updateField("nameColor", nameColor);
-      updateField("dialogueColor", dialogueColor);
-      updateField("boxColor", boxColor);
-    } catch {
-      // silently ignore — user can just pick colors manually
-    } finally {
-      setExtracting(false);
-    }
-  };
 
   return (
-    <div className="space-y-6">
-      <SectionHeader
-        title={localizeUi("ui.personas.personacolorstab.personaColors")}
-        subtitle={localizeUi("ui.personas.personacolorstab.customizeHowYourPersonaAppearsInChatsColorsAre")}
-        helpText={PERSONA_COLORS_HELP}
-      />
-
-      <button
-        type="button"
-        disabled={!avatarUrl || extracting}
-        onClick={handleExtract}
-        className="mari-editor-action mari-editor-action--accent mari-editor-action--primary flex w-full rounded-xl px-4 py-2.5 text-xs"
-      >
-        {extracting ? <Loader2 size="0.875rem" className="animate-spin" /> : <Palette size="0.875rem" />}
-        {extracting
-          ? localizeUi("ui.personas.personacolorstab.extracting")
-          : avatarUrl
-            ? localizeUi("ui.personas.personacolorstab.extractColorsFromAvatar")
-            : localizeUi("ui.personas.personacolorstab.uploadAnAvatarFirst")}
-      </button>
-
-      <div className="space-y-3 overflow-hidden rounded-xl border border-[var(--border)] bg-black/30 p-4">
-        <p className="text-[0.625rem] font-medium uppercase tracking-widest text-[var(--muted-foreground)]">
-          {localizeUi("settings.notifications.customSound.actions.preview")}
-        </p>
-        <div className="flex gap-3 flex-row-reverse">
-          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-neutral-500 to-neutral-600 ring-2 ring-white/15">
-            {avatarUrl ? (
-              <img
-                src={avatarUrl}
-                alt={localizeUi("ui.personas.personacolorstab.value1AvatarPreview", {
-                  value1: formData.name || localizeUi("ui.characters.cardlibrarydetailcard.persona"),
-                })}
-                className="h-full w-full object-cover"
-                style={getAvatarCropStyle(formData.avatarCrop)}
-              />
-            ) : (
-              <User size="1rem" className="text-white" />
-            )}
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col items-end space-y-1">
-            <span
-              className="text-[0.75rem] font-bold tracking-tight"
-              style={
-                formData.nameColor
-                  ? formData.nameColor.includes("gradient(")
-                    ? {
-                        backgroundImage: formData.nameColor,
-                        backgroundRepeat: "no-repeat",
-                        backgroundSize: "100% 100%",
-                        WebkitBackgroundClip: "text",
-                        WebkitTextFillColor: "transparent",
-                        backgroundClip: "text",
-                        color: "transparent",
-                        display: "inline-block",
-                      }
-                    : { color: formData.nameColor }
-                  : { color: "rgb(212, 212, 212)" }
-              }
-            >
-              {formData.name || "You"}
-            </span>
-            <div
-              className="rounded-2xl rounded-tr-sm px-4 py-3 text-[0.8125rem] leading-[1.8] backdrop-blur-md ring-1 ring-white/10"
-              style={
-                formData.boxColor
-                  ? { backgroundColor: formData.boxColor }
-                  : { backgroundColor: "rgba(255, 255, 255, 0.12)" }
-              }
-            >
-              <span className="text-neutral-100">
-                {localizeUi("ui.personas.personacolorstab.iTurnAroundAndRaiseMyHand")}{" "}
-              </span>
-              <strong
-                style={formData.dialogueColor ? { color: formData.dialogueColor } : { color: "rgb(255, 255, 255)" }}
-              >
-                {localizeUi("ui.personas.personacolorstab.ldquoGeneralKenobiRdquo")}
-              </strong>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Name Color */}
-      <ColorPicker
-        value={formData.nameColor}
-        onChange={(v) => updateField("nameColor", v)}
-        gradient
-        label={localizeUi("ui.personas.personacolorstab.nameDisplayColor")}
-        helpText="The color (or gradient) used for your persona's name in chat messages and persona selectors. Supports gradients!"
-      />
-
-      {/* Dialogue Color */}
-      <ColorPicker
-        value={formData.dialogueColor}
-        onChange={(v) => updateField("dialogueColor", v)}
-        label={localizeUi("ui.personas.personacolorstab.dialogueHighlightColor")}
-        helpText={
-          'Text inside dialogue quotation marks ("", “”, «», 「」, 『』) will be automatically colored with this, and can also be bolded from Settings.'
-        }
-      />
-
-      {/* Box Color */}
-      <ColorPicker
-        value={formData.boxColor}
-        onChange={(v) => updateField("boxColor", v)}
-        label={localizeUi("ui.personas.personacolorstab.messageBoxColor")}
-        helpText="Background color for your persona's chat message bubbles. Use a semi-transparent color for best results (e.g. rgba)."
-      />
-    </div>
+    <CardColors
+      variant="persona"
+      header={
+        <SectionHeader
+          title={localizeUi("ui.personas.personacolorstab.personaColors")}
+          subtitle={localizeUi("ui.personas.personacolorstab.customizeHowYourPersonaAppearsInChatsColorsAre")}
+          helpText={PERSONA_COLORS_HELP}
+        />
+      }
+      id={personaId}
+      name={formData.name}
+      avatarUrl={avatarUrl}
+      avatarStyle={getAvatarCropStyle(formData.avatarCrop)}
+      nameColor={formData.nameColor}
+      dialogueColor={formData.dialogueColor}
+      boxColor={formData.boxColor}
+      onColorChange={(key, value) => updateField(key, value)}
+    />
   );
 }
 
 // ── Persona Stats Tab ──
 
-const DEFAULT_RPG_STATS: RPGStatsConfig = {
-  enabled: false,
-  attributes: [
-    { name: "STR", value: 10 },
-    { name: "DEX", value: 10 },
-    { name: "CON", value: 10 },
-    { name: "INT", value: 10 },
-    { name: "WIS", value: 10 },
-    { name: "CHA", value: 10 },
-  ],
-  hp: { value: 100, max: 100 },
-  pools: createDefaultRpgStatPools(),
-};
-
 const DEFAULT_PERSONA_STATS: PersonaStatsConfig = {
   enabled: false,
-  bars: [
-    { name: "Satiety", value: 100, max: 100, color: "#f59e0b" },
-    { name: "Energy", value: 100, max: 100, color: "#22c55e" },
-    { name: "Hygiene", value: 100, max: 100, color: "#3b82f6" },
-    { name: "Mood", value: 100, max: 100, color: "#eab308" },
-  ],
+  bars: defaultPersonaBars(),
   rpgStats: DEFAULT_RPG_STATS,
 };
 
@@ -3488,12 +3730,20 @@ function createNewRpgPool(existing: readonly RPGStatPool[]): RPGStatPool {
 function PersonaStatsTab({
   formData,
   updateField,
+  personaId,
+  avatarUrl,
   overhaul = false,
+  part,
 }: {
-  /** UI overhaul: the compact Game Mode sheet (attribute tiles, pool and bar tables). */
-  overhaul?: boolean;
   formData: PersonaFormData;
   updateField: <K extends keyof PersonaFormData>(key: K, value: PersonaFormData[K]) => void;
+  personaId: string | null;
+  avatarUrl: string | null;
+  /** UI overhaul: the compact Game Mode sheet (attribute tiles, pool and bar tables). */
+  overhaul?: boolean;
+  /** UI overhaul: the Game Mode section (MRPG picks, ruleset sheets) or the Roleplay Stats section
+   *  (attributes, pools, status bars), each its own section (owner 2026-11-07). Both when unset. */
+  part?: "game" | "roleplay";
 }) {
   const { t: localizeUi } = useUiTranslation();
   // Form state keeps personaStats decoded (hydrated from the projected Persona);
@@ -3502,6 +3752,21 @@ function PersonaStatsTab({
 
   const save = (next: PersonaStatsConfig) => {
     updateField("personaStats", next);
+  };
+
+  // Status Bars as JSON (#10514): the typed text and the bars it sits on. It lasts until the bars change some other
+  // way (Fields, another persona, a restored version); text that can't be used saves nothing and waits to be fixed.
+  const [barsMode, setBarsMode] = useState<StateEditMode>("fields");
+  const [barsJson, setBarsJson] = useState<{ personaId: string | null; bars: unknown; text: string } | null>(null);
+  const barsDraft =
+    barsJson && barsJson.personaId === personaId && stateValuesEqual(barsJson.bars, parsed.bars) ? barsJson.text : null;
+  const barsDraftParse = barsDraft === null ? null : parsePersonaBarsJson(barsDraft);
+  const barsError = barsDraftParse && !barsDraftParse.ok ? barsDraftParse : null;
+  const editBarsJson = (text: string) => {
+    const result = parsePersonaBarsJson(text);
+    // Valid bars save the way the Fields view saves them; the icons stay with the bar names.
+    if (result.ok && !stateValuesEqual(result.bars, parsed.bars)) save({ ...parsed, bars: result.bars });
+    setBarsJson({ personaId, bars: result.ok ? result.bars : parsed.bars, text });
   };
 
   const updateStatIcons = (statIcons: NonNullable<TrackerCardColorConfig["statIcons"]>) => {
@@ -3584,6 +3849,40 @@ function PersonaStatsTab({
     />
   );
 
+  const barsErrorLine = barsError ? (
+    <StateJsonError
+      message={
+        barsError.error === "json"
+          ? localizeUi("ui.stateEditor.editor.invalidJson")
+          : barsError.error === "notList"
+            ? localizeUi("ui.personas.personastatstab.barsJsonNotList")
+            : localizeUi("ui.personas.personastatstab.barsJsonBadBar", { row: barsError.row })
+      }
+      detail={barsError.error === "json" ? barsError.detail : undefined}
+    />
+  ) : null;
+  const barsJsonField = (
+    <StateJsonField
+      value={barsDraft ?? layoutStateJson(parsed.bars).text}
+      onChange={editBarsJson}
+      ariaLabel={localizeUi("ui.stateEditor.editor.ariaLabel", {
+        section: localizeUi("ui.personas.personastatstab.statusBars"),
+      })}
+      invalid={barsError !== null}
+      rows={16}
+    />
+  );
+  const barsFixButton = (
+    <button
+      type="button"
+      onClick={() => setBarsMode("json")}
+      className="mari-chrome-accent-surface mari-accent-animated flex items-center gap-1 self-start rounded-lg px-2.5 py-1 text-[0.6875rem] font-medium transition-colors"
+    >
+      <Braces size="0.75rem" />
+      {localizeUi("ui.stateEditor.fields.fixInJson")}
+    </button>
+  );
+
   if (overhaul) {
     const renderBarIcon = (i: number) => {
       const bar = parsed.bars[i];
@@ -3611,39 +3910,73 @@ function PersonaStatsTab({
     };
     return (
       <div className="space-y-6">
-        <SectionHeader title={localizeUi("game.style.label")} />
-        <GameModeSheet
-          rpgEnabled={rpgStats.enabled}
-          onRpgEnabled={(enabled) => updateRpg({ enabled })}
-          attributes={rpgStats.attributes}
-          onAttributeChange={(index, patch) => {
-            const [key, value] = Object.entries(patch)[0] ?? [];
-            if (key) updateRpgAttribute(index, key, value as string | number);
-          }}
-          onAddAttribute={addRpgAttribute}
-          onRemoveAttribute={removeRpgAttribute}
-          pools={rpgPools}
-          onPoolChange={updateRpgPool}
-          onAddPool={() => updateRpgPools([...rpgPools, createNewRpgPool(rpgPools)])}
-          onRemovePool={(index) => updateRpgPools(rpgPools.filter((_, poolIndex) => poolIndex !== index))}
-          barsEnabled={parsed.enabled}
-          onBarsEnabled={(enabled) => save({ ...parsed, enabled })}
-          bars={parsed.bars}
-          onBarChange={(index, patch) => {
-            const [key, value] = Object.entries(patch)[0] ?? [];
-            if (key) updateBar(index, key as keyof PersonaStatBar, value as never);
-          }}
-          onAddBar={addBar}
-          onRemoveBar={removeBar}
-          renderBarIcon={renderBarIcon}
-        />
-        {rulesetSheets}
+        {part !== "roleplay" ? (
+          <>
+            <SectionHeader title={localizeUi("game.style.label")} />
+            <ClassicCardSection
+              value={parsed.classic}
+              onChange={(classic) => {
+                const { classic: _old, ...rest } = parsed;
+                save(classic ? { ...rest, classic } : rest);
+              }}
+              description={formData.description ?? ""}
+            />
+          </>
+        ) : null}
+        {part !== "game" ? (
+          <>
+            <SectionHeader
+              title={localizeUi("ui.characters.statstab.roleplayStats")}
+              subtitle={localizeUi("ui.characters.statstab.roleplayStatsNote")}
+            />
+            <GameModeSheet
+              attributesNote={localizeUi("ui.characters.statstab.attributesNote")}
+              poolsNote={localizeUi("ui.characters.statstab.poolsNote")}
+              rpgEnabled={rpgStats.enabled}
+              onRpgEnabled={(enabled) => updateRpg({ enabled })}
+              attributes={rpgStats.attributes}
+              onAttributeChange={(index, patch) => {
+                const [key, value] = Object.entries(patch)[0] ?? [];
+                if (key) updateRpgAttribute(index, key, value as string | number);
+              }}
+              onAddAttribute={addRpgAttribute}
+              onRemoveAttribute={removeRpgAttribute}
+              pools={rpgPools}
+              onPoolChange={updateRpgPool}
+              onAddPool={() => updateRpgPools([...rpgPools, createNewRpgPool(rpgPools)])}
+              onRemovePool={(index) => updateRpgPools(rpgPools.filter((_, poolIndex) => poolIndex !== index))}
+              barsEnabled={parsed.enabled}
+              onBarsEnabled={(enabled) => save({ ...parsed, enabled })}
+              bars={parsed.bars}
+              onBarChange={(index, patch) => {
+                const [key, value] = Object.entries(patch)[0] ?? [];
+                if (key) updateBar(index, key as keyof PersonaStatBar, value as never);
+              }}
+              onAddBar={addBar}
+              onRemoveBar={removeBar}
+              renderBarIcon={renderBarIcon}
+              barsTools={<StateEditModeSwitch mode={barsMode} onChange={setBarsMode} />}
+              barsNotice={barsErrorLine}
+              barsAlt={barsMode === "json" ? barsJsonField : barsError ? barsFixButton : undefined}
+            />
+          </>
+        ) : null}
+        {part !== "roleplay" ? rulesetSheets : null}
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
+      {/* MRPG: the persona's starting tree and strong and weak stats for MRPG games. */}
+      <ClassicCardSection
+        value={parsed.classic}
+        onChange={(classic) => {
+          const { classic: _old, ...rest } = parsed;
+          save(classic ? { ...rest, classic } : rest);
+        }}
+        description={formData.description ?? ""}
+      />
       <SectionHeader
         title={localizeUi("ui.personas.personastatstab.personaStatusBars")}
         subtitle={localizeUi("ui.personas.personastatstab.trackYourPersonaSPhysicalAndMentalNeedsThese")}
@@ -3664,73 +3997,111 @@ function PersonaStatsTab({
         <>
           {/* Stat bars */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold">{localizeUi("ui.personas.personastatstab.statusBars")}</h3>
-              <button
-                type="button"
-                onClick={addBar}
-                className="mari-chrome-accent-surface mari-accent-animated flex items-center gap-1 rounded-lg px-2.5 py-1 text-[0.6875rem] font-medium transition-colors"
-              >
-                <Plus size="0.75rem" />
-                {localizeUi("ui.personas.personastatstab.add")}
-              </button>
+              <div className="flex items-center gap-2">
+                <StateEditModeSwitch mode={barsMode} onChange={setBarsMode} />
+                {barsMode === "fields" && !barsError && (
+                  <button
+                    type="button"
+                    onClick={addBar}
+                    className="mari-chrome-accent-surface mari-accent-animated flex items-center gap-1 rounded-lg px-2.5 py-1 text-[0.6875rem] font-medium transition-colors"
+                  >
+                    <Plus size="0.75rem" />
+                    {localizeUi("ui.personas.personastatstab.add")}
+                  </button>
+                )}
+              </div>
             </div>
 
-            <div className="space-y-2">
-              {parsed.bars.map((bar, i) => (
-                <div key={i} className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 space-y-2">
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={bar.color}
-                      onChange={(e) => updateBar(i, "color", e.target.value)}
-                      className="h-6 w-6 cursor-pointer rounded border-0 bg-transparent"
-                    />
-                    <StatIconPicker
-                      value={resolveStatIconAssignment(
-                        formData.trackerCardColors.statIcons ?? [],
-                        bar.name,
-                        getStatNameOccurrence(parsed.bars, i),
-                      )}
-                      statName={bar.name}
-                      onSelect={(icon) =>
-                        updateStatIcons(
-                          setStatIconAssignment(
-                            formData.trackerCardColors.statIcons ?? [],
-                            bar.name,
-                            getStatNameOccurrence(parsed.bars, i),
-                            icon ?? undefined,
-                          ),
-                        )
-                      }
-                    />
-                    <input
-                      value={bar.name}
-                      onChange={(e) => updateBar(i, "name", e.target.value)}
-                      className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-xs font-medium"
-                      placeholder={localizeUi("ui.personas.personastatstab.statName")}
-                    />
-                    <span className="text-[0.625rem] text-[var(--muted-foreground)]">
-                      {localizeUi("ui.personas.personastatstab.max")}
-                    </span>
-                    <input
-                      type="number"
-                      value={bar.max}
-                      onChange={(e) => updateBar(i, "max", parseInt(e.target.value) || 1)}
-                      className="w-14 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-center text-xs"
-                      min={1}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeBar(i)}
-                      className="rounded-lg p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--primary)]/15 hover:text-[var(--primary)]"
-                    >
-                      <X size="0.75rem" />
-                    </button>
+            {barsError && (
+              <StateJsonError
+                message={
+                  barsError.error === "json"
+                    ? localizeUi("ui.stateEditor.editor.invalidJson")
+                    : barsError.error === "notList"
+                      ? localizeUi("ui.personas.personastatstab.barsJsonNotList")
+                      : localizeUi("ui.personas.personastatstab.barsJsonBadBar", { row: barsError.row })
+                }
+                detail={barsError.error === "json" ? barsError.detail : undefined}
+              />
+            )}
+
+            {barsMode === "json" ? (
+              <StateJsonField
+                value={barsDraft ?? layoutStateJson(parsed.bars).text}
+                onChange={editBarsJson}
+                ariaLabel={localizeUi("ui.stateEditor.editor.ariaLabel", {
+                  section: localizeUi("ui.personas.personastatstab.statusBars"),
+                })}
+                invalid={barsError !== null}
+                rows={16}
+              />
+            ) : barsError ? (
+              <button
+                type="button"
+                onClick={() => setBarsMode("json")}
+                className="mari-chrome-accent-surface mari-accent-animated flex items-center gap-1 self-start rounded-lg px-2.5 py-1 text-[0.6875rem] font-medium transition-colors"
+              >
+                <Braces size="0.75rem" />
+                {localizeUi("ui.stateEditor.fields.fixInJson")}
+              </button>
+            ) : (
+              <div className="space-y-2">
+                {parsed.bars.map((bar, i) => (
+                  <div key={i} className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <ColorField
+                        value={bar.color}
+                        onChange={(color) => updateBar(i, "color", color)}
+                        label={bar.name}
+                      />
+                      <StatIconPicker
+                        value={resolveStatIconAssignment(
+                          formData.trackerCardColors.statIcons ?? [],
+                          bar.name,
+                          getStatNameOccurrence(parsed.bars, i),
+                        )}
+                        statName={bar.name}
+                        onSelect={(icon) =>
+                          updateStatIcons(
+                            setStatIconAssignment(
+                              formData.trackerCardColors.statIcons ?? [],
+                              bar.name,
+                              getStatNameOccurrence(parsed.bars, i),
+                              icon ?? undefined,
+                            ),
+                          )
+                        }
+                      />
+                      <input
+                        value={bar.name}
+                        onChange={(e) => updateBar(i, "name", e.target.value)}
+                        className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-xs font-medium"
+                        placeholder={localizeUi("ui.personas.personastatstab.statName")}
+                      />
+                      <span className="text-[0.625rem] text-[var(--muted-foreground)]">
+                        {localizeUi("ui.personas.personastatstab.max")}
+                      </span>
+                      <input
+                        type="number"
+                        value={bar.max}
+                        onChange={(e) => updateBar(i, "max", parseInt(e.target.value) || 1)}
+                        className="w-14 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-center text-xs"
+                        min={1}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeBar(i)}
+                        className="rounded-lg p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--primary)]/15 hover:text-[var(--primary)]"
+                      >
+                        <X size="0.75rem" />
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </>
       )}
@@ -3754,124 +4125,51 @@ function PersonaStatsTab({
         />
 
         {rpgStats.enabled && (
-          <>
-            {/* Pools */}
-            <div className="mt-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold">{localizeUi("ui.personas.personastatstab.pools")}</h3>
-                <button
-                  type="button"
-                  onClick={() => updateRpgPools([...rpgPools, createNewRpgPool(rpgPools)])}
-                  className="mari-chrome-accent-surface mari-accent-animated flex items-center gap-1 rounded-lg px-2.5 py-1 text-[0.6875rem] font-medium transition-colors"
-                >
-                  <Plus size="0.75rem" />
-                  {localizeUi("ui.personas.personastatstab.add")}
-                </button>
-              </div>
-              <div className="space-y-2">
-                {rpgPools.map((pool, i) => (
-                  <div
-                    key={i}
-                    className="grid gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 sm:grid-cols-[2rem_minmax(0,1fr)_5rem_5rem_auto] sm:items-center"
-                  >
-                    <input
-                      type="color"
-                      value={pool.color}
-                      onChange={(e) => updateRpgPool(i, { color: e.target.value })}
-                      className="h-8 w-8 rounded border border-[var(--border)] bg-transparent p-0.5"
-                      aria-label={localizeUi("ui.personas.personastatstab.value1Color", {
-                        value1: pool.name || localizeUi("ui.personas.personastatstab.pool"),
-                      })}
-                    />
-                    <input
-                      value={pool.name}
-                      onChange={(e) => updateRpgPool(i, { name: e.target.value })}
-                      className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-xs font-medium"
-                      placeholder={localizeUi("ui.personas.personastatstab.name")}
-                    />
-                    <input
-                      type="number"
-                      value={pool.value}
-                      onChange={(e) => updateRpgPool(i, { value: Math.max(0, parseInt(e.target.value) || 0) })}
-                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-center text-xs"
-                      min={0}
-                      aria-label={localizeUi("ui.personas.personastatstab.value1Value", {
-                        value1: pool.name || localizeUi("ui.personas.personastatstab.pool"),
-                      })}
-                    />
-                    <input
-                      type="number"
-                      value={pool.max}
-                      onChange={(e) => updateRpgPool(i, { max: Math.max(1, parseInt(e.target.value) || 1) })}
-                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-center text-xs"
-                      min={1}
-                      aria-label={localizeUi("ui.personas.personastatstab.value1Max", {
-                        value1: pool.name || localizeUi("ui.personas.personastatstab.pool"),
-                      })}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => updateRpgPools(rpgPools.filter((_, poolIndex) => poolIndex !== i))}
-                      className="rounded-lg p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--primary)]/15 hover:text-[var(--primary)]"
-                      aria-label={localizeUi("ui.personas.personastatstab.removeValue1", {
-                        value1: pool.name || localizeUi("ui.personas.personastatstab.pool_51a4b13"),
-                      })}
-                    >
-                      <X size="0.75rem" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Attributes */}
-            <div className="mt-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold">{localizeUi("ui.personas.personastatstab.attributes")}</h3>
-                <button
-                  type="button"
-                  onClick={addRpgAttribute}
-                  className="mari-chrome-accent-surface mari-accent-animated flex items-center gap-1 rounded-lg px-2.5 py-1 text-[0.6875rem] font-medium transition-colors"
-                >
-                  <Plus size="0.75rem" />
-                  {localizeUi("ui.personas.personastatstab.add")}
-                </button>
-              </div>
-
-              <div className="space-y-2">
-                {rpgStats.attributes.map((attr, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2"
-                  >
-                    <input
-                      value={attr.name}
-                      onChange={(e) => updateRpgAttribute(i, "name", e.target.value)}
-                      className="w-20 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-xs font-medium"
-                      placeholder={localizeUi("ui.personas.personastatstab.name")}
-                    />
-                    <input
-                      type="number"
-                      value={attr.value}
-                      onChange={(e) => updateRpgAttribute(i, "value", parseInt(e.target.value) || 0)}
-                      className="w-16 rounded-lg border border-[var(--border)] bg-[var(--input)] px-2 py-1 text-center text-xs"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeRpgAttribute(i)}
-                      className="rounded-lg p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--primary)]/15 hover:text-[var(--primary)]"
-                    >
-                      <X size="0.75rem" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </>
+          <CardRpgFields
+            attributes={rpgStats.attributes}
+            pools={rpgPools}
+            hp={rpgStats.hp}
+            onChange={updateRpg}
+            poolNameMode="live"
+            poolsClassName="mt-4 space-y-3"
+            attributesClassName="mt-4 space-y-3"
+            labels={{
+              pools: localizeUi("ui.personas.personastatstab.pools"),
+              attributes: localizeUi("ui.personas.personastatstab.attributes"),
+              add: localizeUi("ui.personas.personastatstab.add"),
+              name: localizeUi("ui.personas.personastatstab.name"),
+              poolFallback: localizeUi("ui.personas.personastatstab.pool"),
+              removePoolFallback: localizeUi("ui.personas.personastatstab.pool_51a4b13"),
+              removeAttributeFallback: localizeUi("ui.personas.personastatstab.attributeFallback"),
+              poolAria: {
+                color: (value1) => localizeUi("ui.personas.personastatstab.value1Color", { value1 }),
+                value: (value1) => localizeUi("ui.personas.personastatstab.value1Value", { value1 }),
+                max: (value1) => localizeUi("ui.personas.personastatstab.value1Max", { value1 }),
+                remove: (value1) => localizeUi("ui.personas.personastatstab.removeValue1", { value1 }),
+              },
+            }}
+          />
         )}
       </div>
 
-      {rulesetSheets}
+      <PersonaCombatIconSection
+        personaId={personaId}
+        name={formData.name}
+        avatarUrl={avatarUrl}
+        value={parsed.combatIcon}
+        onChange={(combatIcon) => {
+          const { combatIcon: _previous, ...rest } = parsed;
+          save(combatIcon ? { ...rest, combatIcon } : rest);
+        }}
+      />
+
+      <RulesetSheetsSection
+        sheets={parsed.rulesetSheets}
+        onChange={(rulesetSheets) => {
+          const { rulesetSheets: _previous, ...rest } = parsed;
+          save(rulesetSheets ? { ...rest, rulesetSheets } : rest);
+        }}
+      />
     </div>
   );
 }
@@ -3887,10 +4185,13 @@ function PersonaMetadataTab({
   avatarPreview,
   onSelectAvatar,
   onGenerateAvatar,
+  onEditAvatar,
+  avatarEditPreparing,
+  onOpenGallery,
   onRemoveAvatar,
-  removingAvatar,
   imageGenerationAvailable,
   avatarUploading,
+  avatarRemoving,
   hasUnsavedChanges,
   // The editor's live save/avatar/gallery mutex. Replacing or reframing the avatar
   // while one of those is running would race the image the server is about to
@@ -3906,10 +4207,13 @@ function PersonaMetadataTab({
   avatarPreview: string | null;
   onSelectAvatar: () => void;
   onGenerateAvatar: () => void;
+  onEditAvatar?: () => void;
+  avatarEditPreparing: boolean;
+  onOpenGallery?: () => void;
   onRemoveAvatar: () => void;
-  removingAvatar: boolean;
   imageGenerationAvailable: boolean;
   avatarUploading: boolean;
+  avatarRemoving: boolean;
   hasUnsavedChanges: boolean;
   avatarMutationBusy: boolean;
 }) {
@@ -3940,7 +4244,8 @@ function PersonaMetadataTab({
   return (
     <div className="space-y-5">
       <SectionHeader
-        title={localizeUi("editor.tabs.metadata")}
+        // The new layout's rail calls this section Details; its title says the same (QC panel 5, p3-09).
+        title={localizeUi(overhaulMeta ? "editor.tabs.details" : "editor.tabs.metadata")}
         subtitle={localizeUi("ui.personas.personametadatatab.basicPersonaInfoNameTitleCreatorVersionAvatarTags")}
         helpText={PERSONA_METADATA_HELP}
       />
@@ -3984,12 +4289,12 @@ function PersonaMetadataTab({
                 src={avatarPreview}
                 alt={formData.name}
                 crop={formData.avatarCrop}
+                onRemove={onRemoveAvatar}
+                removing={avatarRemoving}
                 onChange={(next) => {
                   if (avatarMutationBusy) return;
                   updateField("avatarCrop", next);
                 }}
-                onRemove={onRemoveAvatar}
-                removing={removingAvatar}
               />
             </fieldset>
           )}
@@ -4004,81 +4309,40 @@ function PersonaMetadataTab({
               generationAvailable={imageGenerationAvailable}
               onUpload={onSelectAvatar}
               onGenerate={onGenerateAvatar}
+              onEdit={onEditAvatar}
+              editing={avatarEditPreparing}
+              onOpenGallery={onOpenGallery}
             />
           </fieldset>
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className={cn("space-y-1.5 sm:col-span-2", compact && "hidden")}>
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
-            {localizeUi("ui.personas.personastatstab.name")}{" "}
-            <HelpTooltip
-              text={localizeUi("ui.personas.personametadatatab.yourPersonaSDisplayNameThisIsInjectedInto")}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <CardIdentityFields
+          kind="persona"
+          fields={formData}
+          onChange={updateField}
+          hide={compact ? ["name", "comment"] : undefined}
+          otherNames={
+            <NameAliasesSection
+              kind="persona"
+              aliases={formData.nameAliases}
+              onChange={(next) => updateField("nameAliases", next)}
+              nameColor={formData.nameColor || undefined}
             />
-          </span>
-          <input
-            value={formData.name}
-            onChange={(e) => updateField("name", e.target.value)}
-            className="w-full rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-sm outline-none focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
-            placeholder={localizeUi("ui.personas.personaeditor.personaName")}
+          }
+        />
+        {overhaulMeta && personaId ? (
+          <CopyIdLine
+            label={localizeUi("ui.personas.personametadatatab.personaId")}
+            id={personaId}
+            copyLabel={localizeUi("ui.personas.personametadatatab.copyPersonaId")}
+            onCopy={() => {
+              void navigator.clipboard?.writeText(personaId);
+              toast.success(localizeUi("ui.personas.personametadatatab.personaIdCopied"));
+            }}
           />
-        </label>
-        <label className={cn("space-y-1.5 sm:col-span-2", compact && "hidden")}>
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
-            {localizeUi("ui.personas.personametadatatab.titleComment")}{" "}
-            <HelpTooltip text={localizeUi("ui.personas.personametadatatab.aShortNoteShownUnderThePersonaNameIn")} />
-          </span>
-          <input
-            value={formData.comment}
-            onChange={(e) => updateField("comment", e.target.value)}
-            className="w-full rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-sm outline-none focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
-            placeholder={localizeUi("ui.personas.personametadatatab.modernAuVersion")}
-          />
-        </label>
-        <label className="space-y-1.5">
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
-            {localizeUi("ui.personas.personametadatatab.phoneticName")}{" "}
-            <HelpTooltip
-              text={localizeUi(
-                "ui.personas.personametadatatab.optionalPronunciationOverrideUsedOnlyWhenYourPersonaName",
-              )}
-            />
-          </span>
-          <input
-            value={formData.phoneticName}
-            onChange={(e) => updateField("phoneticName", e.target.value)}
-            className="w-full rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-sm outline-none focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
-            placeholder={formData.name}
-          />
-        </label>
-        <div className={cn("space-y-1.5", overhaulMeta && "order-first")}>
-          <label className="block space-y-1.5">
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
-              {localizeUi("ui.personas.personametadatatab.creator")}{" "}
-              <HelpTooltip
-                text={localizeUi("ui.personas.personametadatatab.thePersonWhoMadeThisPersonaUsefulForCredit")}
-              />
-            </span>
-            <input
-              value={formData.creator}
-              onChange={(e) => updateField("creator", e.target.value)}
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-sm outline-none focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
-              placeholder={localizeUi("ui.personas.personametadatatab.yourName")}
-            />
-          </label>
-          {overhaulMeta && personaId ? (
-            <CopyIdLine
-              label={localizeUi("ui.personas.personametadatatab.personaId")}
-              id={personaId}
-              copyLabel={localizeUi("ui.personas.personametadatatab.copyPersonaId")}
-              onCopy={() => {
-                void navigator.clipboard?.writeText(personaId);
-                toast.success(localizeUi("ui.personas.personametadatatab.personaIdCopied"));
-              }}
-            />
-          ) : null}
-        </div>
+        ) : null}
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
@@ -4099,7 +4363,7 @@ function PersonaMetadataTab({
               }}
               label={localizeUi("ui.cardversionhistory.automaticVersioning")}
               labelPosition="end"
-              title={localizeUi("ui.cardversionhistory.automaticVersioningDescription")}
+              title={localizeUi("ui.cardversionhistory.versionHistoryDescription")}
               className="min-h-11 gap-2 rounded-md px-1 py-0"
               labelClassName="text-xs font-medium text-[var(--muted-foreground)]"
             />
@@ -4107,6 +4371,7 @@ function PersonaMetadataTab({
           <input
             value={formData.personaVersion}
             onChange={(e) => updateField("personaVersion", e.target.value)}
+            aria-label={localizeUi("ui.personas.personametadatatab.version")}
             disabled={!formData.versioningEnabled}
             className="w-full rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3 py-2 text-sm outline-none focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20 disabled:cursor-not-allowed disabled:opacity-50"
             placeholder="1.0"
@@ -4120,7 +4385,7 @@ function PersonaMetadataTab({
         </div>
       </div>
 
-      <div className={cn("space-y-2", compact && "hidden")}>
+      <div className={cn("space-y-2", compact && "hidden")} data-mari-field="tags">
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
             {localizeUi("ui.personas.personametadatatab.tags")}{" "}
@@ -4132,7 +4397,7 @@ function PersonaMetadataTab({
             <button
               type="button"
               onClick={removeAllTags}
-              className="mari-chrome-accent-surface mari-accent-animated rounded-lg border px-2.5 py-1 text-[0.6875rem] font-medium transition-colors"
+              className="mari-editor-action mari-editor-action--compact px-2.5 py-1 text-[0.6875rem]"
             >
               {localizeUi("ui.personas.personametadatatab.removeAll")}
             </button>
@@ -4146,7 +4411,7 @@ function PersonaMetadataTab({
               <button
                 type="button"
                 onClick={() => removeTag(tag)}
-                className="ml-0.5 rounded-full p-0.5 transition-colors hover:bg-[var(--primary)]/15 hover:text-[var(--primary)]"
+                className="mari-hit-24 ml-0.5 rounded-full p-0.5 transition-colors hover:bg-[var(--primary)]/15 hover:text-[var(--primary)]"
                 title={localizeUi("ui.personas.personametadatatab.removeTagValue1", { value1: tag })}
               >
                 <X size="0.625rem" />
@@ -4177,22 +4442,24 @@ function PersonaMetadataTab({
         </div>
       </div>
 
-      <div className="block space-y-1.5">
+      <div className="block space-y-1.5" data-mari-field="creatorNotes">
         <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-foreground)]">
           {localizeUi("ui.personas.personametadatatab.creatorNotes")}{" "}
           <HelpTooltip
             text={localizeUi("ui.personas.personametadatatab.privateNotesAboutThisPersonaTipsForUseKnown")}
           />
         </span>
-        <MacroTextarea
-          value={formData.creatorNotes}
-          onChange={(value) => updateField("creatorNotes", value)}
-          rows={4}
-          title={localizeUi("ui.personas.personametadatatab.creatorNotes")}
-          showMarkdownPreview
-          className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-3 text-sm outline-none placeholder:text-[var(--muted-foreground)]/40 focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
-          placeholder={localizeUi("ui.personas.personametadatatab.notesAboutThisPersonaIntendedUseTipsForBest")}
-        />
+        <MariFieldReview field="creatorNotes">
+          <MacroTextarea
+            value={formData.creatorNotes}
+            onChange={(value) => updateField("creatorNotes", value)}
+            rows={4}
+            title={localizeUi("ui.personas.personametadatatab.creatorNotes")}
+            showMarkdownPreview
+            className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-3 text-sm outline-none placeholder:text-[var(--muted-foreground)]/40 focus:border-[var(--primary)]/40 focus:ring-1 focus:ring-[var(--primary)]/20"
+            placeholder={localizeUi("ui.personas.personametadatatab.notesAboutThisPersonaIntendedUseTipsForBest")}
+          />
+        </MariFieldReview>
       </div>
     </div>
   );
@@ -4274,7 +4541,7 @@ function PersonaCharacterSheetSection({
             disabled={upload.isPending}
             className="mari-editor-action mari-editor-action--primary inline-flex w-full justify-center disabled:cursor-wait disabled:opacity-60"
           >
-            <Wand2 size="0.875rem" />
+            <ImageGenerateIcon size="0.875rem" />
             {localizeUi("ui.characters.charactersheet.createWithAi")}
           </button>
 
@@ -4286,7 +4553,7 @@ function PersonaCharacterSheetSection({
                 : localizeUi("ui.characters.charactersheet.upload")
             }
             pending={upload.isPending}
-            pendingLabel={localizeUi("ui.characters.charactersheet.uploading")}
+            pendingLabel={localizeUi("ui.ui.imageuploaddropzone.uploadingImages")}
             dragLabel={localizeUi("ui.characters.charactersheet.dropImage")}
             onFilesSelected={(files) => void handleUpload(files)}
             icon={<Upload size="1rem" />}
@@ -4325,18 +4592,23 @@ function PersonaCharacterSheetSection({
   );
 }
 
-const PERSONA_VERSION_COMPARE_FIELDS: Array<{ key: keyof PersonaCardSnapshot; label: string }> = [
+const PERSONA_VERSION_COMPARE_FIELDS: Array<{ key: keyof PersonaCardSnapshot; label: string; labelKey?: string }> = [
   { key: "name", label: "Name" },
   { key: "creator", label: "Creator" },
-  { key: "creatorNotes", label: "Creator Notes" },
+  { key: "creatorNotes", label: "Creator notes" },
+  { key: "summary", label: "Summary", labelKey: "ui.characters.summary.label" },
+  { key: "mes_example", label: "Example dialogue", labelKey: "chat.settings.inlineEditor.fields.exampleDialogue" },
   { key: "description", label: "Description" },
   { key: "personality", label: "Personality" },
   { key: "scenario", label: "Scenario" },
   { key: "backstory", label: "Backstory" },
   { key: "appearance", label: "Appearance" },
-  { key: "imageAppearance", label: "Image Appearance Override" },
+  { key: "publicFace", label: "Public summary", labelKey: "chat.settings.inlineEditor.fields.publicFace" },
+  { key: "imageAppearance", label: "Image appearance override" },
   { key: "imageAppearanceEnabled", label: "Use Image Appearance Override" },
-  { key: "characterSheetImageId", label: "Character Sheet" },
+  { key: "imageNegativeTags", label: "Negative image tags", labelKey: "ui.cards.appearanceImageTags.negativeTags" },
+  { key: "wardrobe", label: "Wardrobe", labelKey: "ui.cards.wardrobe.title" },
+  { key: "characterSheetImageId", label: "Character sheet" },
   { key: "useCharacterSheetAsReference", label: "Use Character Sheet as Reference" },
   { key: "avatarCrop", label: "Avatar Crop" },
   { key: "nameColor", label: "Name Color" },
@@ -4344,9 +4616,14 @@ const PERSONA_VERSION_COMPARE_FIELDS: Array<{ key: keyof PersonaCardSnapshot; la
   { key: "boxColor", label: "Box Color" },
   { key: "personaStats", label: "Persona Stats" },
   { key: "tags", label: "Tags" },
+  { key: "nameAliases", label: "Other names", labelKey: "ui.cards.otherNames.label" },
   { key: "savedStatusOptions", label: "Saved Status Options" },
-  { key: "convoDisplayName", label: "Convo Display Name" },
-  { key: "aboutMe", label: "About Me" },
+  {
+    key: "convoDisplayName",
+    label: "Conversation display name",
+    labelKey: "ui.characters.convoprofilefields.conversationDisplayName",
+  },
+  { key: "aboutMe", label: "About me" },
 ];
 
 function buildCurrentPersonaSnapshot(formData: PersonaFormData): PersonaCardSnapshot {
@@ -4356,13 +4633,19 @@ function buildCurrentPersonaSnapshot(formData: PersonaFormData): PersonaCardSnap
     personaVersion: formData.personaVersion,
     versioningEnabled: String(formData.versioningEnabled),
     creatorNotes: formData.creatorNotes,
+    cardFieldAlternatives: JSON.stringify(formData.cardFieldAlternatives),
+    wardrobe: JSON.stringify(formData.wardrobe),
+    summary: formData.summary,
+    mes_example: formData.mes_example,
     description: formData.description,
     personality: formData.personality,
     scenario: formData.scenario,
     backstory: formData.backstory,
     appearance: formData.appearance,
+    publicFace: formData.publicFace,
     imageAppearanceEnabled: String(formData.imageAppearanceEnabled),
     imageAppearance: formData.imageAppearance,
+    imageNegativeTags: formData.imageNegativeTags,
     characterSheetImageId: formData.characterSheetImageId ?? "",
     useCharacterSheetAsReference: String(formData.useCharacterSheetAsReference),
     avatarCrop: formData.avatarCrop ? JSON.stringify(formData.avatarCrop) : "",
@@ -4373,6 +4656,7 @@ function buildCurrentPersonaSnapshot(formData: PersonaFormData): PersonaCardSnap
     personaStats: formData.personaStats ? JSON.stringify(formData.personaStats) : "",
     tags: JSON.stringify(formData.tags),
     savedStatusOptions: JSON.stringify(formData.savedStatusOptions),
+    nameAliases: JSON.stringify(formData.nameAliases),
     convoDisplayName: formData.convoDisplayName,
     aboutMe: formData.aboutMe,
     convoBehavior:
@@ -4408,7 +4692,13 @@ function formatPersonaVersionValue(data: PersonaCardSnapshot, key: keyof Persona
   // look unchanged against a new one that explicitly stores "false".
   if (key === "imageAppearanceEnabled") return value === "true" ? "On" : "Off";
   if (!value.trim()) return "";
-  if (key === "avatarCrop" || key === "trackerCardColors" || key === "personaStats" || key === "tags") {
+  if (
+    key === "avatarCrop" ||
+    key === "trackerCardColors" ||
+    key === "personaStats" ||
+    key === "tags" ||
+    key === "nameAliases"
+  ) {
     try {
       return JSON.stringify(JSON.parse(value), null, 2);
     } catch {
@@ -4430,11 +4720,11 @@ function PersonaVersionHistoryPanel({
   hasUnsavedChanges: boolean;
 }) {
   const { t: localizeUi } = useUiTranslation();
-  const { data: versions = [], isLoading } = usePersonaVersions(personaId);
-  const restoreVersion = useRestorePersonaVersion();
-  const deleteVersion = useDeletePersonaVersion();
-  const renameVersion = useRenamePersonaVersion();
-  const resetVersions = useResetPersonaVersions();
+  const { data: versions = [], isLoading } = useCardVersions<PersonaCardVersion>("persona", personaId);
+  const restoreVersion = useRestoreCardVersion("persona");
+  const deleteVersion = useDeleteCardVersion("persona");
+  const renameVersion = useRenameCardVersion("persona");
+  const resetVersions = useResetCardVersions("persona");
   const [selectedVersion, setSelectedVersion] = useState<PersonaCardVersion | null>(null);
   const savedVersionCount = versions.filter((version) => !version.isCurrent).length;
   const getPersonaVersionTitle = (version: PersonaCardVersion) => getCardVersionTitle(version, localizeUi);
@@ -4544,7 +4834,7 @@ function PersonaVersionHistoryPanel({
 
   return (
     <div className="rounded-xl border border-[var(--border)] bg-[var(--secondary)]/70 p-2.5">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-[0.6875rem] font-medium text-[var(--muted-foreground)]">
           <History size="0.75rem" />
           {localizeUi("ui.personas.personaversionhistorypanel.versionHistory")}
@@ -4561,14 +4851,10 @@ function PersonaVersionHistoryPanel({
                 : "ui.cardversionhistory.resetVersioning",
             )}
           >
-            {resetVersions.isPending ? (
-              <Loader2 size="0.75rem" className="animate-spin" />
-            ) : (
-              <RotateCcw size="0.75rem" />
-            )}
+            {resetVersions.isPending ? <Spinner size="sm" /> : <RotateCcw size="0.75rem" />}
             {localizeUi("ui.cardversionhistory.reset")}
           </button>
-          <span className="mari-editor-chip mari-editor-chip--accent px-2 py-0.5 text-[0.625rem]">
+          <span className="mari-editor-chip mari-editor-chip--accent h-7 px-2.5 text-[0.625rem]">
             {isLoading
               ? localizeUi("ui.personas.personaversionhistorypanel.loading")
               : localizeUi("ui.personas.personaversionhistorypanel.value1Saved", { value1: savedVersionCount })}
@@ -4605,13 +4891,23 @@ function PersonaVersionHistoryPanel({
                 </span>
                 <span className="block truncate text-[0.625rem] text-[var(--muted-foreground)]">
                   {formatCardVersionTimestamp(version.createdAt)}
-                  {!version.isCurrent && version.source
+                  {!version.isCurrent && version.source && version.source !== "manual"
                     ? localizeUi("ui.personas.personaversionhistorypanel.value1", { value1: version.source })
                     : ""}
                 </span>
               </button>
               {!version.isCurrent && (
                 <>
+                  {/* A visible Compare, not only a click on the row (QC panel 6, p3-07). */}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedVersion(version)}
+                    className="mari-editor-action mari-editor-action--compact inline-flex h-7 w-7 rounded-lg p-0"
+                    title={localizeUi("ui.personas.personaversionhistorypanel.compareWithCurrentPersona")}
+                    aria-label={localizeUi("ui.personas.personaversionhistorypanel.compareWithCurrentPersona")}
+                  >
+                    <Columns2 size="0.75rem" />
+                  </button>
                   <button
                     type="button"
                     onClick={() => handleRenameVersion(version)}
@@ -4620,7 +4916,7 @@ function PersonaVersionHistoryPanel({
                     title={localizeUi("ui.cardversionhistory.renameThisSavedVersion")}
                   >
                     {renameVersion.isPending && renameVersion.variables?.versionId === version.id ? (
-                      <Loader2 size="0.75rem" className="animate-spin" />
+                      <Spinner size="sm" />
                     ) : (
                       <Pencil size="0.75rem" />
                     )}
@@ -4632,21 +4928,17 @@ function PersonaVersionHistoryPanel({
                     className="mari-editor-action mari-editor-action--compact inline-flex h-7 w-7 rounded-lg p-0"
                     title={localizeUi("ui.personas.personaversionhistorypanel.restoreThisVersion")}
                   >
-                    {restoreVersion.isPending ? (
-                      <Loader2 size="0.75rem" className="animate-spin" />
-                    ) : (
-                      <RotateCcw size="0.75rem" />
-                    )}
+                    {restoreVersion.isPending ? <Spinner size="sm" /> : <RotateCcw size="0.75rem" />}
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDeleteVersion(version)}
                     disabled={versionMutationPending}
-                    className="mari-editor-action mari-editor-action--compact mari-editor-action--danger inline-flex h-7 w-7 rounded-lg p-0"
+                    className="mari-editor-action mari-editor-action--compact mari-editor-action--accent inline-flex h-7 w-7 rounded-lg p-0"
                     title={localizeUi("ui.personas.personaversionhistorypanel.deleteThisSavedVersion")}
                   >
                     {deleteVersion.isPending && deleteVersion.variables?.versionId === version.id ? (
-                      <Loader2 size="0.75rem" className="animate-spin" />
+                      <Spinner size="sm" />
                     ) : (
                       <Trash2 size="0.75rem" />
                     )}
@@ -4669,6 +4961,19 @@ function PersonaVersionHistoryPanel({
             : localizeUi("ui.personas.personaversionhistorypanel.compareVersion")
         }
         width="max-w-5xl"
+        footer={
+          selectedVersion ? (
+            <button
+              type="button"
+              onClick={() => handleRestore(selectedVersion)}
+              disabled={restoreVersion.isPending}
+              className={SHEET_BUTTON_PRIMARY}
+            >
+              {restoreVersion.isPending ? <Spinner size="sm" /> : <RotateCcw size="0.75rem" />}
+              {localizeUi("ui.personas.personaversionhistorypanel.restoreThisVersion")}
+            </button>
+          ) : undefined
+        }
       >
         {selectedVersion && (
           <div className="flex max-h-[75vh] flex-col gap-4 overflow-y-auto">
@@ -4707,7 +5012,9 @@ function PersonaVersionHistoryPanel({
                 return (
                   <div key={field.key} className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3">
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[var(--foreground)]">{field.label}</span>
+                      <span className="text-xs font-semibold text-[var(--foreground)]">
+                        {field.labelKey ? localizeUi(field.labelKey) : field.label}
+                      </span>
                       {changed && (
                         <span className="rounded-full bg-[var(--primary)]/10 px-2 py-0.5 text-[0.625rem] font-medium text-[var(--primary)]">
                           {localizeUi("ui.personas.personaversionhistorypanel.changed")}
@@ -4716,14 +5023,18 @@ function PersonaVersionHistoryPanel({
                     </div>
                     <div className="grid gap-2 md:grid-cols-2">
                       <div className="min-h-20 min-w-0 whitespace-pre-wrap break-words [overflow-wrap:anywhere] rounded-lg bg-[var(--secondary)] p-2 text-xs leading-relaxed text-[var(--foreground)]">
-                        {currentValue || (
+                        {currentValue ? (
+                          <VersionDiffText current={currentValue} saved={savedValue} side="current" />
+                        ) : (
                           <span className="text-[var(--muted-foreground)]">
                             {localizeUi("ui.personas.personaversionhistorypanel.empty")}
                           </span>
                         )}
                       </div>
                       <div className="min-h-20 min-w-0 whitespace-pre-wrap break-words [overflow-wrap:anywhere] rounded-lg bg-[var(--secondary)] p-2 text-xs leading-relaxed text-[var(--foreground)]">
-                        {savedValue || (
+                        {savedValue ? (
+                          <VersionDiffText current={currentValue} saved={savedValue} side="saved" />
+                        ) : (
                           <span className="text-[var(--muted-foreground)]">
                             {localizeUi("ui.personas.personaversionhistorypanel.empty")}
                           </span>
@@ -4733,22 +5044,6 @@ function PersonaVersionHistoryPanel({
                   </div>
                 );
               })}
-            </div>
-
-            <div className="flex justify-end border-t border-[var(--border)] pt-3">
-              <button
-                type="button"
-                onClick={() => handleRestore(selectedVersion)}
-                disabled={restoreVersion.isPending}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-xs font-medium text-[var(--primary-foreground)] transition-opacity hover:opacity-90 disabled:opacity-50"
-              >
-                {restoreVersion.isPending ? (
-                  <Loader2 size="0.75rem" className="animate-spin" />
-                ) : (
-                  <RotateCcw size="0.75rem" />
-                )}
-                {localizeUi("ui.personas.personaversionhistorypanel.restoreThisVersion")}
-              </button>
             </div>
           </div>
         )}
@@ -4785,117 +5080,155 @@ function PersonaCardTab({
   formData,
   updateField,
   overhaul,
+  wardrobeJumps,
+  avatarPreview,
 }: {
   formData: PersonaFormData;
   updateField: <K extends keyof PersonaFormData>(key: K, value: PersonaFormData[K]) => void;
   /** UI overhaul: optional fields show only when used or added. */
   overhaul?: { visible: ReadonlySet<string>; onAdd: (id: string) => void };
+  wardrobeJumps: CardWardrobeJumps;
+  /** The persona's picture, the wardrobe wand's reference for an outfit's picture. */
+  avatarPreview: string | null;
 }) {
   const { t: localizeUi } = useUiTranslation();
-  const showField = (id: string) => !overhaul || overhaul.visible.has(id);
+  const personaId = useUIStore((state) => state.personaDetailId);
+  const seedHint = localizeUi("ui.cardFields.seedPlaceholder");
+  const fields: CardFieldsTabField[] = [
+    {
+      key: "summary",
+      sectionId: "persona-card-summary",
+      mariField: "summary",
+      title: localizeUi("ui.characters.summary.label"),
+      subtitle: localizeUi("ui.cardFields.personaSummaryHelp"),
+      placeholder: localizeUi("ui.characters.summary.placeholder") + " " + seedHint,
+      rows: 4,
+    },
+    {
+      key: "description",
+      sectionId: "persona-card-description",
+      title: localizeUi("chat.settings.inlineEditor.fields.description"),
+      subtitle: localizeUi("ui.personas.descriptiontab.yourGeneralDescriptionThisIsSentInEveryPrompt"),
+      helpText: PERSONA_DESCRIPTION_HELP,
+      placeholder: localizeUi("ui.personas.descriptiontab.describeWhoYouAreYourRoleInTheStory") + " " + seedHint,
+    },
+    {
+      key: "personality",
+      sectionId: "persona-card-personality",
+      mariField: "personality",
+      title: localizeUi("chat.settings.inlineEditor.fields.personality"),
+      subtitle: localizeUi("ui.personas.personacardtab.yourPersonalityTraitsTemperamentAndBehavioralPatterns"),
+      helpText: PERSONA_PERSONALITY_HELP,
+      placeholder: localizeUi("ui.personas.personacardtab.calmAndAnalyticalButQuickToActWhenSomeone") + " " + seedHint,
+      rows: 8,
+    },
+    {
+      key: "backstory",
+      sectionId: "persona-card-backstory",
+      mariField: "backstory",
+      title: localizeUi("chat.settings.inlineEditor.fields.backstory"),
+      subtitle: localizeUi("ui.personas.personacardtab.yourCharacterSHistoryOriginStoryAndFormativeLife"),
+      helpText: PERSONA_BACKSTORY_HELP,
+      placeholder: localizeUi("ui.personas.personacardtab.grewUpInAFrontierTownApprenticedUnderA") + " " + seedHint,
+      rows: 12,
+    },
+    {
+      key: "appearance",
+      sectionId: "persona-card-appearance",
+      mariField: "appearance",
+      title: localizeUi("chat.settings.inlineEditor.fields.appearance"),
+      subtitle: localizeUi(
+        "ui.personas.personacardtab.physicalDescriptionHeightBuildHairEyesClothingDistinguishingFeatures",
+      ),
+      helpText: PERSONA_APPEARANCE_HELP,
+      placeholder:
+        localizeUi("ui.personas.personacardtab.averageHeightDarkHairWornLoosePrefersPracticalClothing") +
+        " " +
+        seedHint,
+      rows: 8,
+    },
+    {
+      key: "scenario",
+      sectionId: "persona-card-scenario",
+      mariField: "scenario",
+      title: localizeUi("chat.settings.inlineEditor.fields.scenario"),
+      subtitle: localizeUi("ui.personas.personacardtab.yourDefaultSituationOrContextWithinRoleplays"),
+      helpText: PERSONA_SCENARIO_HELP,
+      placeholder:
+        localizeUi("ui.personas.personacardtab.aWanderingAdventurerSeekingAnswersAboutAMysteriousArtifact") +
+        " " +
+        seedHint,
+      rows: 8,
+    },
+    {
+      key: "publicFace",
+      sectionId: "persona-card-public-face",
+      mariField: "publicFace",
+      title: localizeUi("chat.settings.inlineEditor.fields.publicFace"),
+      subtitle: localizeUi("ui.cardFields.publicFace.subtitle"),
+      helpText: localizeUi("ui.cardFields.publicFace.help"),
+      placeholder: localizeUi("ui.cardFields.publicFace.placeholder"),
+      rows: 8,
+    },
+    {
+      key: "mes_example",
+      sectionId: "persona-card-dialogue",
+      mariField: "mes_example",
+      title: localizeUi("chat.settings.inlineEditor.fields.exampleDialogue"),
+      subtitle: localizeUi("ui.cardFields.personaDialogueHelp"),
+      placeholder: localizeUi("ui.cardFields.personaDialoguePlaceholder") + " " + seedHint,
+      rows: 10,
+    },
+  ];
   return (
     <div>
       <SectionHeader
         title={localizeUi("editor.tabs.card")}
         subtitle={localizeUi("ui.personas.personacardtab.writeYourCorePersonaCardFieldsInOneFocused")}
-        helpText={PERSONA_CARD_HELP}
+        helpText={localizeUi("ui.cardFields.personaCardHelp")}
       />
-      {overhaul ? null : <EditorSectionJumps items={PERSONA_CARD_SECTIONS} />}
-      <div className="space-y-10">
-        <EditorSectionAnchor id="persona-card-description">
-          <DescriptionTab formData={formData} updateField={updateField} />
-        </EditorSectionAnchor>
-        {showField("personality") && (
-          <EditorSectionAnchor id="persona-card-personality">
-            <TextareaTab
-              title={localizeUi("chat.settings.inlineEditor.fields.personality")}
-              subtitle={localizeUi("ui.personas.personacardtab.yourPersonalityTraitsTemperamentAndBehavioralPatterns")}
-              helpText={PERSONA_PERSONALITY_HELP}
-              value={formData.personality}
-              onChange={(v) => updateField("personality", v)}
-              placeholder={localizeUi("ui.personas.personacardtab.calmAndAnalyticalButQuickToActWhenSomeone")}
-              rows={8}
+      <CardFieldsTab
+        variant="persona"
+        entityId={personaId}
+        name={formData.name}
+        values={formData}
+        onFieldChange={(key, value) => updateField(key, value)}
+        fields={
+          overhaul ? fields.filter((field) => field.key === "description" || overhaul.visible.has(field.key)) : fields
+        }
+        imageAppearance={{
+          enabled: formData.imageAppearanceEnabled,
+          onToggle: (enabled) => updateField("imageAppearanceEnabled", enabled),
+          value: formData.imageAppearance,
+          onChange: (value) => updateField("imageAppearance", value),
+          negative: formData.imageNegativeTags,
+          onNegativeChange: (value) => updateField("imageNegativeTags", value),
+          mariField: "imageAppearance",
+        }}
+        alternatives={formData.cardFieldAlternatives}
+        wardrobe={formData.wardrobe.items}
+        onWardrobeChange={(items) => updateField("wardrobe", { items })}
+        wardrobeJumps={wardrobeJumps}
+        avatarUrl={avatarPreview}
+        showWardrobe={overhaul ? overhaul.visible.has("wardrobe") : true}
+        onAlternativesChange={(next) => updateField("cardFieldAlternatives", next)}
+        renderJumps={(labels) =>
+          overhaul ? null : (
+            <EditorSectionJumps
+              items={PERSONA_CARD_SECTIONS.map((section) => ({
+                id: section.id,
+                label: "field" in section ? labels[section.field] : localizeUi(section.labelKey),
+              }))}
             />
-          </EditorSectionAnchor>
-        )}
-        {showField("backstory") && (
-          <EditorSectionAnchor id="persona-card-backstory">
-            <TextareaTab
-              title={localizeUi("chat.settings.inlineEditor.fields.backstory")}
-              subtitle={localizeUi("ui.personas.personacardtab.yourCharacterSHistoryOriginStoryAndFormativeLife")}
-              helpText={PERSONA_BACKSTORY_HELP}
-              value={formData.backstory}
-              onChange={(v) => updateField("backstory", v)}
-              placeholder={localizeUi("ui.personas.personacardtab.grewUpInAFrontierTownApprenticedUnderA")}
-              rows={12}
-            />
-          </EditorSectionAnchor>
-        )}
-        {showField("appearance") && (
-          <EditorSectionAnchor id="persona-card-appearance">
-            <TextareaTab
-              title={localizeUi("chat.settings.inlineEditor.fields.appearance")}
-              subtitle={localizeUi(
-                "ui.personas.personacardtab.physicalDescriptionHeightBuildHairEyesClothingDistinguishingFeatures",
-              )}
-              helpText={PERSONA_APPEARANCE_HELP}
-              value={formData.appearance}
-              onChange={(v) => updateField("appearance", v)}
-              placeholder={localizeUi(
-                "ui.personas.personacardtab.averageHeightDarkHairWornLoosePrefersPracticalClothing",
-              )}
-              rows={8}
-            />
-            <div className="mt-3">
-              <SettingsSwitch
-                label={
-                  <span className="font-medium">
-                    {localizeUi("ui.characters.charactercardtab.imageAppearanceToggle")}
-                  </span>
-                }
-                description={localizeUi("ui.characters.charactercardtab.imageAppearanceToggleHelp")}
-                checked={formData.imageAppearanceEnabled}
-                onChange={(enabled) => updateField("imageAppearanceEnabled", enabled)}
-                labelPosition="start"
-                className="justify-between rounded-xl border border-[var(--border)] bg-[var(--card)] p-4"
-              />
-            </div>
-            {formData.imageAppearanceEnabled && (
-              <div className="mt-3">
-                <TextareaTab
-                  title={localizeUi("ui.characters.charactercardtab.imageAppearanceToggle")}
-                  subtitle={localizeUi("ui.characters.charactercardtab.imageAppearanceSubtitle")}
-                  value={formData.imageAppearance}
-                  onChange={(v) => updateField("imageAppearance", v)}
-                  placeholder={localizeUi("ui.characters.charactercardtab.imageAppearancePlaceholder")}
-                  rows={6}
-                />
-              </div>
-            )}
-          </EditorSectionAnchor>
-        )}
-        {showField("scenario") && (
-          <EditorSectionAnchor id="persona-card-scenario">
-            <TextareaTab
-              title={localizeUi("chat.settings.inlineEditor.fields.scenario")}
-              subtitle={localizeUi("ui.personas.personacardtab.yourDefaultSituationOrContextWithinRoleplays")}
-              helpText={PERSONA_SCENARIO_HELP}
-              value={formData.scenario}
-              onChange={(v) => updateField("scenario", v)}
-              placeholder={localizeUi(
-                "ui.personas.personacardtab.aWanderingAdventurerSeekingAnswersAboutAMysteriousArtifact",
-              )}
-              rows={8}
-            />
-          </EditorSectionAnchor>
-        )}
-        {overhaul ? (
-          <AddFieldChips
-            items={OVERHAUL_OPTIONAL_CARD_FIELDS.filter((field) => !overhaul.visible.has(field.id))}
-            onAdd={overhaul.onAdd}
-          />
-        ) : null}
-      </div>
+          )
+        }
+      />
+      {overhaul ? (
+        <AddFieldChips
+          items={OVERHAUL_OPTIONAL_CARD_FIELDS.filter((field) => !overhaul.visible.has(field.id))}
+          onAdd={overhaul.onAdd}
+        />
+      ) : null}
     </div>
   );
 }
@@ -4914,94 +5247,6 @@ function PersonaLorebookTab({ personaId, personaName }: { personaId: string; per
   );
 }
 
-// ── Description Tab ──
-
-function DescriptionTab({
-  formData,
-  updateField,
-}: {
-  formData: PersonaFormData;
-  updateField: <K extends keyof PersonaFormData>(key: K, value: PersonaFormData[K]) => void;
-}) {
-  const { t: localizeUi } = useUiTranslation();
-  return (
-    <div className="mari-editor-panel space-y-3 p-3">
-      <SectionHeader
-        title={localizeUi("chat.settings.inlineEditor.fields.description")}
-        subtitle={localizeUi("ui.personas.descriptiontab.yourGeneralDescriptionThisIsSentInEveryPrompt")}
-        helpText={PERSONA_DESCRIPTION_HELP}
-      />
-      <MacroTextarea
-        value={formData.description}
-        onChange={(value) => updateField("description", value)}
-        placeholder={localizeUi("ui.personas.descriptiontab.describeWhoYouAreYourRoleInTheStory")}
-        rows={12}
-        title={localizeUi("chat.settings.inlineEditor.fields.description")}
-        showMarkdownPreview
-        className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-4 text-sm leading-relaxed outline-none transition-colors placeholder:text-[var(--muted-foreground)]/40 focus:border-emerald-400/40 focus:ring-1 focus:ring-emerald-400/20"
-      />
-      <p className="mt-1.5 text-right text-[0.625rem] text-[var(--muted-foreground)]">
-        {formatEstimatedTokens(estimateTextTokens(formData.description), localizeUi)}
-      </p>
-    </div>
-  );
-}
-
-function SectionHeader({
-  title,
-  subtitle,
-  helpText,
-  helpWide = true,
-}: {
-  title: string;
-  subtitle?: string;
-  helpText?: ReactNode;
-  helpWide?: boolean;
-}) {
-  return (
-    <div className="mb-4">
-      <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold">
-        {title}
-        {helpText && <HelpTooltip text={helpText} side="bottom" wide={helpWide} size="0.8125rem" />}
-      </h3>
-      {subtitle && <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">{subtitle}</p>}
-    </div>
-  );
-}
-
-function TextareaTab({
-  title,
-  subtitle,
-  value,
-  onChange,
-  placeholder,
-  rows = 8,
-  helpText,
-}: {
-  title: string;
-  subtitle: string;
-  helpText?: ReactNode;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder: string;
-  rows?: number;
-}) {
-  const { t: localizeUi } = useUiTranslation();
-  return (
-    <div className="mari-editor-panel space-y-3 p-3">
-      <SectionHeader title={title} subtitle={subtitle} helpText={helpText} />
-      <MacroTextarea
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        rows={rows}
-        title={title}
-        showMarkdownPreview
-        className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--secondary)] p-4 text-sm leading-relaxed outline-none transition-colors placeholder:text-[var(--muted-foreground)]/40 focus:border-emerald-400/40 focus:ring-1 focus:ring-emerald-400/20"
-      />
-      <p className="mt-1.5 text-right text-[0.625rem] text-[var(--muted-foreground)]">
-        {formatEstimatedTokens(estimateTextTokens(value), localizeUi)}
-      </p>
-    </div>
-  );
+function SectionHeader(props: Omit<CardProseSectionHeaderProps, "variant">) {
+  return <CardProseSectionHeader {...props} variant="persona" />;
 }

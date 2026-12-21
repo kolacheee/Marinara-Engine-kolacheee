@@ -14,25 +14,29 @@ import { useQueries } from "@tanstack/react-query";
 import { Check, Minus, Pencil, Plus, X } from "lucide-react";
 import type { TFunction } from "i18next";
 import { useTranslation as useUiTranslation } from "react-i18next";
-import { toast } from "sonner";
+import { toastError } from "../../lib/error-text";
 import {
   rulesetConditionIcons,
   rulesetItemEffectFacts,
   applyRulesetSheetOp,
   rulesetRestDiceEntries,
   rulesetPartyDefinition,
+  rulesetRankDisplayText,
+  rulesetTierRank,
+  rulesetTopRank,
   readRulesetPartySheet,
-  readResolvedSheetCommandTags,
   rulesetSheetStamp,
   defaultRulesetSheetBuild,
   evaluateRulesetSheet,
   readRulesetLive,
+  RULESET_PROGRESS_MAX,
   rulesetKeptCalls,
   rulesetKeptForm,
   rulesetCheckEffects,
   rulesetCheckSources,
   rulesetHideLines,
   rulesetSectionGroups,
+  rulesetSkillKeepsPractice,
   isRulesetItemHidden,
   isRulesetTextHidden,
   rulesetCatalogIdsForBuild,
@@ -55,8 +59,10 @@ import {
 import { ArtIcon } from "./ArtIcon";
 import { rulesetEffectPhrase } from "./RulesetItemPicker";
 import { RulesetSheetEditor } from "../rulesets/RulesetSheetEditor";
+import type { HostSheetBase } from "../../features/multiplayer/host-game-turn";
 import { stalePartySheet, useSavePartySheet } from "../../hooks/use-party-sheet";
 import { rulesetCheckValueText } from "../../lib/ruleset-resolution";
+import { rulesetConditionName } from "../../lib/ruleset-condition-name";
 import {
   rulesetListRowsShown,
   rulesetPoolLevels,
@@ -70,74 +76,63 @@ import { useRulesetDefinitionText } from "../../hooks/use-ruleset-text";
 import { useCombatScreenStore } from "../../stores/combat-screen.store";
 import { DraftNumberInput } from "../ui/DraftNumberInput";
 import { DraftTextarea } from "../ui/DraftTextarea";
+import { Checkbox } from "../ui/Checkbox";
+import { SearchInput } from "../ui/SearchInput";
+import { Select } from "../ui/Select";
+import { Tabs } from "../ui/Tabs";
 
 const cardClass = "rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-2 py-1.5";
+
 const labelClass = "text-[0.6875rem] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]";
 const stepButtonClass =
   "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--foreground)] transition-colors hover:bg-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-40";
+
+/** Most dots a row draws; a longer scale shows as a bar, since a row of 40 dots reads as nothing. */
+const SHEET_MAX_DOTS = 20;
+
+/** A pool's or plain track's fill bar or row of dots, where the ruleset draws it as one (1.828). The
+ *  number beside it already says the value, so it is decoration for a glance and stays out of the
+ *  reading order. Dots are one per point up to the maximum, filled up to the value, the way a dot
+ *  rating reads; a scale that goes below 0 or past 20 shows as a bar. */
+function SheetFill({
+  display,
+  value,
+  min,
+  max,
+}: {
+  display?: "counter" | "bar" | "dots";
+  value: number;
+  min: number;
+  max: number;
+}) {
+  if (display !== "bar" && display !== "dots") return null;
+  if (display === "dots" && min >= 0 && max > 0 && max <= SHEET_MAX_DOTS) {
+    const filled = Math.min(max, Math.max(0, value));
+    return (
+      <div aria-hidden="true" className="flex basis-full flex-wrap gap-1">
+        {Array.from({ length: max }, (_, index) => (
+          <span
+            key={index}
+            className={`h-2.5 w-2.5 rounded-full border border-[var(--primary)] ${index < filled ? "bg-[var(--primary)]" : ""}`}
+          />
+        ))}
+      </div>
+    );
+  }
+  const share = max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0;
+  return (
+    <div aria-hidden="true" className="h-1.5 w-full basis-full overflow-hidden rounded-full bg-[var(--border)]">
+      <div
+        className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-300"
+        style={{ width: `${share * 100}%` }}
+      />
+    </div>
+  );
+}
 const numberInputClass =
   "w-10 shrink-0 rounded-lg border border-[var(--border)] bg-[var(--card)] px-1 py-0.5 text-center text-xs tabular-nums text-[var(--foreground)]";
 const chipClass =
   "rounded-full border px-2 py-0.5 text-[0.6875rem] transition-colors disabled:cursor-not-allowed disabled:opacity-50";
-
-/** Plain-language phrases for the reasons the Engine turns a sheet command down. A reason this
- *  Engine does not know (a newer one's, a hand-edited transcript) falls back to a generic line
- *  rather than showing the player a bare code. */
-const SHEET_REFUSAL_KEYS: Readonly<Record<string, string>> = Object.freeze({
-  "unknown-sheet": "game.ruleset.sheet.refusal.unknownSheet",
-  "unknown-pool": "game.ruleset.sheet.refusal.unknownPool",
-  "ambiguous-pool": "game.ruleset.sheet.refusal.ambiguousPool",
-  insufficient: "game.ruleset.sheet.refusal.insufficient",
-  "bad-amount": "game.ruleset.sheet.refusal.badAmount",
-  "no-temp": "game.ruleset.sheet.refusal.noTemp",
-  "unknown-track": "game.ruleset.sheet.refusal.unknownTrack",
-  "wrong-track": "game.ruleset.sheet.refusal.wrongTrack",
-  "unknown-kind": "game.ruleset.sheet.refusal.unknownKind",
-  "no-box": "game.ruleset.sheet.refusal.noBox",
-  "unknown-condition": "game.ruleset.sheet.refusal.unknownCondition",
-  "unknown-state": "game.ruleset.sheet.refusal.unknownState",
-  "unknown-value": "game.ruleset.sheet.refusal.unknownValue",
-  "unknown-field": "game.ruleset.sheet.refusal.unknownField",
-  "unknown-rest": "game.ruleset.sheet.refusal.unknownRest",
-  "unknown-entry": "game.ruleset.sheet.refusal.unknownEntry",
-  "ambiguous-entry": "game.ruleset.sheet.refusal.ambiguousEntry",
-  "bad-pool": "game.ruleset.sheet.refusal.badPool",
-  "cannot-heal": "game.ruleset.sheet.refusal.cannotHeal",
-  "dying-saves-rolled": "game.ruleset.sheet.refusal.dyingSavesRolled",
-  "rested-already": "game.ruleset.sheet.refusal.restedAlready",
-  "not-prepared": "game.ruleset.sheet.refusal.notPrepared",
-  "too-many-prepared": "game.ruleset.sheet.refusal.tooManyPrepared",
-  malformed: "game.ruleset.sheet.refusal.malformed",
-  "unknown-character": "game.ruleset.sheet.refusal.unknownCharacter",
-  "ambiguous-character": "game.ruleset.sheet.refusal.ambiguousCharacter",
-  "too-many": "game.ruleset.sheet.refusal.tooMany",
-});
-
-/** The phrase for a reason, by the code before any detail after its colon ("not-prepared: ..."). */
-function refusalKey(reason: string): string {
-  return (
-    SHEET_REFUSAL_KEYS[reason] ?? SHEET_REFUSAL_KEYS[reason.split(":")[0]!.trim()] ?? "game.ruleset.sheet.refusal.other"
-  );
-}
-
-/** One line naming every sheet change the Engine refused in a turn, or null when it refused none.
- *  The narration may well claim the spend happened, so the player is told it did not. */
-export function describeRefusedSheetCommands(content: string, t: TFunction): string | null {
-  const refused = readResolvedSheetCommandTags(content).filter((entry) => !entry.ok);
-  if (refused.length === 0) return null;
-  const list = refused
-    .map((entry) =>
-      t("game.ruleset.sheet.refusal.entry", {
-        who:
-          entry.sheet === "party"
-            ? t("game.ruleset.party.title")
-            : entry.who || t("game.ruleset.sheet.refusal.someone"),
-        reason: t(refusalKey(entry.reason ?? "")),
-      }),
-    )
-    .join(" ");
-  return t("game.ruleset.sheet.refusal.summary", { list });
-}
 
 /** One summary field as text. Number fields read their evaluated value, so a default applies. */
 function summaryFieldValue(
@@ -175,6 +170,8 @@ function useSheetRulesetText(definition: RulesetDefinition): RulesetText {
 
 /** How many conditions the "Add condition" search offers at once: it narrows as more is typed. */
 const CONDITION_MATCHES_SHOWN = 12;
+/** Tab id for the no-tab overview; ruleset tab names never use this form. */
+const OVERVIEW_TAB = "::overview";
 
 /**
  * The conditions on the character, as chips, and the rest behind a search. A ruleset may name
@@ -187,12 +184,15 @@ function RulesetSheetConditions({
   editable,
   cardName,
   onToggle,
+  onSet,
 }: {
   definition: RulesetDefinition;
   conditions: ResolvedRulesetLive["conditions"];
   editable: boolean;
   cardName: string;
   onToggle: (condition: string, active: boolean) => void;
+  /** Sets the number of one that holds a number (1.860); 0 takes it off. */
+  onSet: (condition: string, value: number) => void;
 }) {
   const { t: localizeUi } = useUiTranslation();
   const text = useRulesetText();
@@ -212,32 +212,59 @@ function RulesetSheetConditions({
     : [];
   if (!active.length && (!editable || !pickable.length)) return null;
   return (
-    <div className="space-y-1.5">
-      <p className={labelClass}>{localizeUi("game.ruleset.sheet.conditions")}</p>
+    <div className="mari-ruleset-sheet__conditions space-y-1.5">
+      <p className={`mari-ruleset-sheet__heading ${labelClass}`}>{localizeUi("game.ruleset.sheet.conditions")}</p>
       {active.length > 0 ? (
         <div className="flex flex-wrap gap-1.5">
-          {active.map((condition) => (
-            <span
-              key={condition.id}
-              className={`${chipClass} inline-flex items-center gap-1 border-[var(--primary)] bg-[var(--accent)] text-[var(--foreground)]`}
-            >
-              <ArtIcon ids={rulesetConditionIcons(definition, condition.id)} className="h-4 w-4" />
-              {text(condition.label)}
-              {editable && (
+          {active.map((condition) => {
+            const name = rulesetConditionName({ label: text(condition.label), points: condition.points }, localizeUi);
+            const { points, max } = condition;
+            const step = (by: 1 | -1) =>
+              editable &&
+              max !== undefined &&
+              points !== undefined && (
                 <button
                   type="button"
-                  onClick={() => onToggle(condition.id, false)}
-                  aria-label={localizeUi("game.ruleset.sheet.removeConditionAria", {
-                    name: text(condition.label),
-                    who: cardName,
-                  })}
-                  className="-mr-1 rounded-full p-0.5 text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
+                  onClick={() => onSet(condition.id, points + by)}
+                  disabled={points + by > max}
+                  aria-label={localizeUi(
+                    by < 0 ? "game.ruleset.sheet.trackDownAria" : "game.ruleset.sheet.trackUpAria",
+                    {
+                      name,
+                      who: cardName,
+                    },
+                  )}
+                  className={stepButtonClass}
                 >
-                  <X size={10} aria-hidden="true" />
+                  {by < 0 ? <Minus size={12} aria-hidden="true" /> : <Plus size={12} aria-hidden="true" />}
                 </button>
-              )}
-            </span>
-          ))}
+              );
+            return (
+              <span
+                key={condition.id}
+                className={`${chipClass} inline-flex items-center gap-1 border-[var(--primary)] bg-[var(--accent)] text-[var(--foreground)]`}
+              >
+                <ArtIcon ids={rulesetConditionIcons(definition, condition.id)} className="h-4 w-4" />
+                {/* A number is read out again as it changes, where its buttons can change it. */}
+                {max !== undefined && editable ? <span aria-live="polite">{name}</span> : name}
+                {step(-1)}
+                {step(1)}
+                {editable && (
+                  <button
+                    type="button"
+                    onClick={() => onToggle(condition.id, false)}
+                    aria-label={localizeUi("game.ruleset.sheet.removeConditionAria", {
+                      name: text(condition.label),
+                      who: cardName,
+                    })}
+                    className="-mr-1 rounded-full p-0.5 text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
+                  >
+                    <X size={10} aria-hidden="true" />
+                  </button>
+                )}
+              </span>
+            );
+          })}
         </div>
       ) : (
         <p className="text-[0.6875rem] text-[var(--muted-foreground)]">
@@ -246,13 +273,12 @@ function RulesetSheetConditions({
       )}
       {editable && pickable.length > 0 && (
         <div className="space-y-1">
-          <input
-            type="search"
+          <SearchInput
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={setQuery}
+            label={localizeUi("game.ruleset.sheet.addConditionAria", { who: cardName })}
             placeholder={localizeUi("game.ruleset.sheet.addCondition")}
-            aria-label={localizeUi("game.ruleset.sheet.addConditionAria", { who: cardName })}
-            className="w-full min-w-0 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs text-[var(--foreground)]"
+            size="compact"
           />
           {matches.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
@@ -324,8 +350,8 @@ function RulesetSheetListView({
   for (const entry of entries) groups.set(entry.place, [...(groups.get(entry.place) ?? []), entry]);
   const ordered = [...groups.entries()].sort(([left], [right]) => (left ?? -1) - (right ?? -1));
   return (
-    <div className="space-y-1.5">
-      <p className={labelClass}>{text(list.label)}</p>
+    <div className="mari-ruleset-sheet__list space-y-1.5" data-list={list.id}>
+      <p className={`mari-ruleset-sheet__heading ${labelClass}`}>{text(list.label)}</p>
       {entries.length === 0 && <p className="text-[0.6875rem] text-[var(--muted-foreground)]">—</p>}
       {ordered.map(([place, group]) => (
         <div key={place ?? "none"} className="space-y-1">
@@ -336,7 +362,11 @@ function RulesetSheetListView({
           )}
           <ul className="m-0 grid list-none gap-1 p-0 sm:grid-cols-2">
             {group.map((entry) => (
-              <li key={entry.key} className={`flex items-center gap-1.5 ${cardClass}`}>
+              <li
+                key={entry.key}
+                className={`mari-ruleset-sheet__list-row flex items-center gap-1.5 ${cardClass}`}
+                data-marked={entry.marked ? "true" : undefined}
+              >
                 {display?.mark && (
                   <span
                     className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center"
@@ -403,7 +433,7 @@ function WoundTrack({
   const full = wound.filled >= wound.levels.length;
 
   return (
-    <div className={`space-y-1.5 ${cardClass}`}>
+    <div className={`mari-ruleset-sheet__track space-y-1.5 ${cardClass}`} data-track={track.id} data-wound="true">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="min-w-0 flex-1 basis-24 truncate text-xs text-[var(--foreground)]" title={name}>
           {name}
@@ -541,8 +571,9 @@ export interface GameRulesetSheetProps {
   cardName: string;
   envelope: RulesetSheetEnvelope | undefined;
   live: RulesetLiveState | undefined;
-  onLiveChange: (next: RulesetLiveState) => void;
-  onEnvelopeSave: (next: RulesetSheetEnvelope) => Promise<void> | void;
+  onLiveChange: (next: RulesetLiveState) => Promise<void> | void;
+  sheetBase?: HostSheetBase;
+  onEnvelopeSave: (next: RulesetSheetEnvelope, base?: HostSheetBase) => Promise<void> | void;
   readOnly?: boolean;
   /** The sheet can be edited, but its live state is played elsewhere (the party's shared sheet). */
   buildOnly?: boolean;
@@ -563,6 +594,8 @@ export interface GameRulesetSheetProps {
   ) => Promise<string | null>;
   /** The features a rest offers to use as it ends (1.789): Arcane Recovery on a Short rest. */
   onRestOffers?: (rest: string) => Promise<RulesetRestRecovery[]>;
+  /** Open with the build editor showing (a sheet nobody has built yet), as Edit would. */
+  startEditing?: boolean;
 }
 
 export function GameRulesetSheet({
@@ -574,6 +607,7 @@ export function GameRulesetSheet({
   live,
   onLiveChange,
   onEnvelopeSave,
+  sheetBase,
   readOnly: locked = false,
   buildOnly = false,
   draftNotice,
@@ -582,8 +616,10 @@ export function GameRulesetSheet({
   carrying,
   onRest,
   onRestOffers,
+  startEditing: openEditing = false,
 }: GameRulesetSheetProps) {
-  const readOnly = locked || buildOnly;
+  const [savingLive, setSavingLive] = useState(false);
+  const readOnly = locked || buildOnly || savingLive;
   // In a fight on screen the sheet is read as it stands: only what play spends (points, slots,
   // wounds) is still moved here, and the rest waits for the fight to end.
   const inFight = useCombatScreenStore((state) => state.round !== null || state.tacticalShowing);
@@ -591,11 +627,9 @@ export function GameRulesetSheet({
   const { t: localizeUi } = useUiTranslation();
   const text = useSheetRulesetText(definition);
   const [tab, setTab] = useState<string | null>(null);
-  const [draft, setDraft] = useState<RulesetSheetEnvelope | null>(null);
+  const [draft, setDraft] = useState<{ envelope: RulesetSheetEnvelope; sheetBase?: HostSheetBase } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [restNotice, setRestNotice] = useState<string | null>(null);
-  // A rest the Engine takes is one at a time: a second click would rest (and roll recharges) again.
-  const [resting, setResting] = useState(false);
   // The dice a rest spends to heal first (a Short rest's hit dice), picked pool by pool before it.
   const [restDice, setRestDice] = useState<Record<string, number>>({});
   // What each rest offers to use as it ends (1.789), by rest, and what the player picked of it: on or
@@ -653,8 +687,7 @@ export function GameRulesetSheet({
     return !declared || !isRulesetTextHidden(declared, build, definition, evaluated.derived);
   });
   // The catalogs this sheet's rows point at, so its attacks are read with what its features do to
-  // them, as a fight reads them: Martial Arts's Dexterity on a quarterstaff (laptop class builds
-  // 2026-10-24). The same queries the editor and the battle prefetch share.
+  // them, as a fight reads them: Martial Arts's Dexterity on a quarterstaff. The same queries the editor and the battle prefetch share.
   const catalogIds = useMemo(() => rulesetCatalogIdsForBuild(definition, build), [definition, build]);
   const combineCatalogs = useCallback(
     (results: readonly { data: RulesetCatalogPayload | undefined }[]): RulesetCatalogEntriesById => {
@@ -682,14 +715,24 @@ export function GameRulesetSheet({
     }),
   );
 
+  // Both kinds of rest can change the pools. Keep the controls locked until the new values
+  // arrive, and only announce recovery the server saved. The caller reports a failed write.
+  const waitForLive = (write: Promise<string | null>) => {
+    setRestNotice(null);
+    setSavingLive(true);
+    void write.then(setRestNotice, () => undefined).finally(() => setSavingLive(false));
+  };
+
   /** Every change a player makes takes the same route a Game Master command does. */
   const apply = (op: RulesetSheetOp) => {
     if (readOnly) return;
     // What they hold counts, as a Game Master's command's does: an Amulet of Health's hit points.
     const result = applyRulesetSheetOp(definition, build, live, op, undefined, items);
     if (!result.ok) return;
-    setRestNotice(op.op === "rest" ? result.now : null);
-    onLiveChange(result.live);
+    const notice = op.op === "rest" ? result.now : null;
+    const pending = onLiveChange(result.live);
+    if (pending) waitForLive(pending.then(() => notice));
+    else setRestNotice(notice);
   };
 
   /** Typing a pool value straight in is the same move as spending or restoring the difference, so
@@ -778,15 +821,31 @@ export function GameRulesetSheet({
 
   const { fields: summaryFields, derived: summaryDerived } = rulesetSheetSummaryShown(definition, build);
   const untrainedTier = definition.resolution.proficiencyTiers[0]?.id;
+  // Practice toward the next rank (1.829), on a trained skill below the top rank.
+  const topTier = definition.resolution.proficiencyTiers.at(-1)?.id;
+  const practiceShown = (entry: { id: string; practice?: boolean; tier?: string }) =>
+    entry.practice === true &&
+    entry.tier !== untrainedTier &&
+    entry.tier !== topTier &&
+    rulesetSkillKeepsPractice(definition, entry.id);
+  // The rank as the ruleset asks it shown (1.837); null where it shows the check value. Only a tier's own
+  // name is the ruleset's word to translate: "2" or "II" is not.
+  const rankText = (tier: string | undefined, kind: "skill" | "save") => {
+    const shown = rulesetRankDisplayText(definition, tier, kind);
+    return shown !== null && definition.sheet.rankDisplay === "label" ? text(shown) : shown;
+  };
   const trained = [
     ...definition.sheet.skills.map((skill) => ({
+      kind: "skill" as const,
       id: skill.id,
       label: skill.label,
       section: skill.section,
       tier: evaluated.skillTiers[skill.id],
       modifier: evaluated.skillMods[skill.id] ?? 0,
+      practice: true,
     })),
     ...definition.sheet.saves.map((save) => ({
+      kind: "save" as const,
       id: save.id,
       label: save.label,
       section: save.section,
@@ -803,21 +862,37 @@ export function GameRulesetSheet({
           0,
         ),
     })),
-  ].filter((entry) => entry.tier !== undefined && entry.tier !== untrainedTier);
+  ]
+    .filter((entry) => entry.tier !== undefined && entry.tier !== untrainedTier)
+    .map((entry) => ({
+      ...entry,
+      rank: rulesetTierRank(definition, entry.tier, entry.kind),
+      top: rulesetTopRank(definition, entry.kind, entry.tier),
+      shown: rankText(entry.tier, entry.kind),
+      value: rulesetCheckValueText(definition, entry.modifier, localizeUi),
+    }));
 
   const startEditing = () => {
     // Labelled with this layout, and never older than the sheet already was. Everything else the
     // envelope carries (the guided builder's choices) goes along, or re-picking would grant twice.
-    setDraft({ ...envelope, v: rulesetSheetStamp(definition, envelope), build });
+    setDraft({ envelope: { ...envelope, v: rulesetSheetStamp(definition, envelope), build }, sheetBase });
     setRestNotice(null);
     onDraftStart?.();
   };
+  // Opened to be built: the editor shows at once, the guided builder first where the ruleset has one.
+  const [openedEditing, setOpenedEditing] = useState(false);
+  useEffect(() => {
+    if (!openEditing || openedEditing || readOnly || inFight) return;
+    setOpenedEditing(true);
+    startEditing();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the sheet first shows
+  }, [openEditing, openedEditing, readOnly, inFight]);
 
   const saveDraft = async () => {
     if (!draft || isSaving) return;
     setIsSaving(true);
     try {
-      await onEnvelopeSave(draft);
+      await onEnvelopeSave(draft.envelope, draft.sheetBase);
       setDraft(null);
     } catch {
       // The host reports the failure; the draft stays open so nothing typed is lost.
@@ -826,9 +901,16 @@ export function GameRulesetSheet({
     }
   };
 
+  // The `mari-ruleset-sheet` classes and data attributes are the hooks a custom CSS theme styles the sheet
+  // by (docs/appearance/custom-css-themes.md); keep them when the markup around them changes.
   const sheet = (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div
+      className="mari-ruleset-sheet space-y-3"
+      data-ruleset={definition.id}
+      data-rank-display={definition.sheet.rankDisplay ?? "value"}
+      data-editing={draft ? "true" : undefined}
+    >
+      <div className="mari-ruleset-sheet__header flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--foreground)]">
             {localizeUi("game.ruleset.sheet.title")}
@@ -878,8 +960,8 @@ export function GameRulesetSheet({
           <RulesetSheetEditor
             definition={definition}
             layerOptions={layerOptions}
-            envelope={draft}
-            onChange={setDraft}
+            envelope={draft.envelope}
+            onChange={(next) => setDraft({ ...draft, envelope: next })}
             live={live}
             items={items}
           />
@@ -905,24 +987,18 @@ export function GameRulesetSheet({
       ) : (
         <>
           {tabs.length > 0 && (
-            <div role="tablist" className="flex flex-wrap gap-1.5">
-              {[null, ...tabs].map((one) => (
-                <button
-                  key={one ?? "overview"}
-                  type="button"
-                  role="tab"
-                  aria-selected={shownTab === one}
-                  onClick={() => setTab(one)}
-                  className={`${chipClass} ${
-                    shownTab === one
-                      ? "border-[var(--primary)] bg-[var(--accent)] text-[var(--foreground)]"
-                      : "border-[var(--border)] text-[var(--muted-foreground)] hover:bg-[var(--accent)]"
-                  }`}
-                >
-                  {one === null ? localizeUi("game.ruleset.sheet.overview") : text(one)}
-                </button>
-              ))}
-            </div>
+            <Tabs
+              variant="pill"
+              className="mari-ruleset-sheet__tabs"
+              label={localizeUi("game.ruleset.sheet.tabs")}
+              columns={Math.min(tabs.length + 1, 3)}
+              value={shownTab ?? OVERVIEW_TAB}
+              onChange={(id) => setTab(id === OVERVIEW_TAB ? null : id)}
+              items={[OVERVIEW_TAB, ...tabs].map((one) => ({
+                id: one,
+                label: one === OVERVIEW_TAB ? localizeUi("game.ruleset.sheet.overview") : text(one),
+              }))}
+            />
           )}
           {shownTab !== null &&
             definition.sheet.lists
@@ -939,9 +1015,13 @@ export function GameRulesetSheet({
           {shownTab === null && (
             <>
               {(summaryFields.length > 0 || summaryDerived.length > 0) && (
-                <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                <div className="mari-ruleset-sheet__fields grid grid-cols-2 gap-1.5 sm:grid-cols-3">
                   {summaryFields.map((field) => (
-                    <div key={field.id} className={`flex min-w-0 flex-col ${cardClass}`}>
+                    <div
+                      key={field.id}
+                      className={`mari-ruleset-sheet__field flex min-w-0 flex-col ${cardClass}`}
+                      data-field={field.id}
+                    >
                       <span className={`${labelClass} truncate`} title={text(field.label)}>
                         {text(field.label)}
                       </span>
@@ -958,7 +1038,11 @@ export function GameRulesetSheet({
                     </div>
                   ))}
                   {summaryDerived.map((entry) => (
-                    <div key={entry.id} className={`flex min-w-0 flex-col ${cardClass}`}>
+                    <div
+                      key={entry.id}
+                      className={`mari-ruleset-sheet__field flex min-w-0 flex-col ${cardClass}`}
+                      data-derived={entry.id}
+                    >
                       <span className={`${labelClass} truncate`} title={text(entry.label)}>
                         {text(entry.label)}
                       </span>
@@ -974,24 +1058,28 @@ export function GameRulesetSheet({
               {rulesetSectionGroups(definition, definition.sheet.abilities).map((group) => (
                 <div
                   key={group.section ? `section:${group.section.id}` : "none"}
-                  className={group.section ? "space-y-1" : undefined}
+                  className={`mari-ruleset-sheet__abilities${group.section ? " space-y-1" : ""}`}
+                  data-section={group.section?.id}
                 >
-                  {group.section && <p className={labelClass}>{text(group.section.label)}</p>}
+                  {group.section && (
+                    <p className={`mari-ruleset-sheet__heading ${labelClass}`}>{text(group.section.label)}</p>
+                  )}
                   <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
                     {group.entries.map((ability) => (
                       <div
                         key={ability.id}
-                        className={`flex min-w-0 flex-col items-center ${cardClass}`}
+                        className={`mari-ruleset-sheet__ability flex min-w-0 flex-col items-center ${cardClass}`}
+                        data-ability={ability.id}
                         title={text(ability.label)}
                       >
                         <span className={`${labelClass} max-w-full truncate`}>
                           {text(ability.short ?? ability.label)}
                         </span>
                         {/* The score a player reads off a printed sheet, and what it adds to a roll. */}
-                        <span className="text-sm font-semibold tabular-nums text-[var(--foreground)]">
+                        <span className="mari-ruleset-sheet__ability-score text-sm font-semibold tabular-nums text-[var(--foreground)]">
                           {evaluated.abilityScores[ability.id] ?? ability.default}
                         </span>
-                        <span className="text-[0.6875rem] tabular-nums text-[var(--muted-foreground)]">
+                        <span className="mari-ruleset-sheet__ability-value text-[0.6875rem] tabular-nums text-[var(--muted-foreground)]">
                           {rulesetCheckValueText(definition, evaluated.abilityMods[ability.id] ?? 0, localizeUi)}
                         </span>
                       </div>
@@ -1001,17 +1089,28 @@ export function GameRulesetSheet({
               ))}
 
               {poolGroups.map((group) => (
-                <div key={group.id || "ungrouped"} className="space-y-1.5">
-                  {group.id && <p className={labelClass}>{text(rulesetPoolGroupLabel(group.id))}</p>}
+                <div
+                  key={group.id || "ungrouped"}
+                  className="mari-ruleset-sheet__pools space-y-1.5"
+                  data-pool-group={group.id || undefined}
+                >
+                  {group.id && (
+                    <p className={`mari-ruleset-sheet__heading ${labelClass}`}>
+                      {text(rulesetPoolGroupLabel(group.id))}
+                    </p>
+                  )}
                   {group.pools.map((pool) => (
-                    <div key={pool.key} className={`flex flex-wrap items-center gap-x-2 gap-y-1 ${cardClass}`}>
+                    <div
+                      key={pool.key}
+                      className={`mari-ruleset-sheet__pool flex flex-wrap items-center gap-x-2 gap-y-1 ${cardClass}`}
+                      data-pool={pool.key}
+                    >
                       <span
                         className="min-w-0 flex-1 basis-24 truncate text-xs text-[var(--foreground)]"
                         title={text(pool.label)}
                       >
                         {text(pool.label)}
-                        {/* What its slots are cast at, where the pool says (laptop builder 2026-10-24:
-                            a warlock's pact slots read no level). */}
+                        {/* What its slots are cast at, where the pool says (a warlock's pact slots read no level). */}
                         {poolLevels[pool.key] !== undefined && (
                           <span className="ml-1 text-[0.6875rem] text-[var(--muted-foreground)]">
                             {localizeUi("game.ruleset.sheet.poolLevel", { level: poolLevels[pool.key]! })}
@@ -1089,13 +1188,21 @@ export function GameRulesetSheet({
                           />
                         </div>
                       )}
+                      {!pool.tally && (
+                        <SheetFill
+                          display={definition.sheet.live.pools.find((entry) => entry.id === pool.key)?.display}
+                          value={pool.value}
+                          min={0}
+                          max={pool.max}
+                        />
+                      )}
                     </div>
                   ))}
                 </div>
               ))}
 
               {shownTracks.length > 0 && (
-                <div className="space-y-1.5">
+                <div className="mari-ruleset-sheet__tracks space-y-1.5">
                   {shownTracks.map((track) =>
                     track.wound ? (
                       <WoundTrack
@@ -1116,7 +1223,11 @@ export function GameRulesetSheet({
                         localizeUi={localizeUi}
                       />
                     ) : (
-                      <div key={track.id} className={`flex flex-wrap items-center gap-x-2 gap-y-1 ${cardClass}`}>
+                      <div
+                        key={track.id}
+                        className={`mari-ruleset-sheet__track flex flex-wrap items-center gap-x-2 gap-y-1 ${cardClass}`}
+                        data-track={track.id}
+                      >
                         <span
                           className="min-w-0 flex-1 basis-24 truncate text-xs text-[var(--foreground)]"
                           title={text(track.label)}
@@ -1155,6 +1266,12 @@ export function GameRulesetSheet({
                             <Plus size={12} aria-hidden="true" />
                           </button>
                         </div>
+                        <SheetFill
+                          display={definition.sheet.live.tracks.find((entry) => entry.id === track.id)?.display}
+                          value={track.value}
+                          min={track.min}
+                          max={track.max}
+                        />
                       </div>
                     ),
                   )}
@@ -1190,6 +1307,7 @@ export function GameRulesetSheet({
                 editable={!settled}
                 cardName={cardName}
                 onToggle={(condition, active) => apply({ op: "condition", condition, active })}
+                onSet={(condition, value) => apply({ op: "condition", condition, active: true, value })}
               />
 
               {keptCalls.length > 0 && (
@@ -1264,7 +1382,7 @@ export function GameRulesetSheet({
               {checkSources.flatMap((source, index) => {
                 const modifiers = source.modifiers?.filter((one) => one.to === "damage");
                 // One with nothing it can say (a critical's extra dice, which only a fight reads) is
-                // left out rather than shown as its name alone (class pass 2026-10-25).
+                // left out rather than shown as its name alone.
                 const said = modifiers?.length
                   ? rulesetItemEffectFacts(definition, { modifiers })
                       .map((fact) => rulesetEffectPhrase(fact, localizeUi))
@@ -1304,25 +1422,23 @@ export function GameRulesetSheet({
               {resolved.states.length > 0 && (
                 <div className="space-y-1.5">
                   {resolved.states.map((state) => (
-                    <label key={state.id} className="flex min-w-0 flex-col gap-0.5">
+                    <div key={state.id} className="flex min-w-0 flex-col gap-0.5">
                       <span className={labelClass}>{text(state.label)}</span>
-                      <select
+                      <Select
                         value={state.value}
-                        onChange={(event) => apply({ op: "state", state: state.id, value: event.target.value })}
+                        onChange={(next) => apply({ op: "state", state: state.id, value: next })}
                         disabled={settled}
-                        aria-label={localizeUi("game.ruleset.sheet.stateAria", {
+                        label={localizeUi("game.ruleset.sheet.stateAria", {
                           name: text(state.label),
                           who: cardName,
                         })}
                         className="w-full min-w-0 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs text-[var(--foreground)]"
-                      >
-                        {state.values.map((value) => (
-                          <option key={value} value={value}>
-                            {text(state.valueLabels?.[value] ?? value)}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                        options={state.values.map((value) => ({
+                          value,
+                          label: text(state.valueLabels?.[value] ?? value),
+                        }))}
+                      />
+                    </div>
                   ))}
                 </div>
               )}
@@ -1334,9 +1450,9 @@ export function GameRulesetSheet({
                       <button
                         key={rest.id}
                         type="button"
-                        disabled={settled || resting}
+                        disabled={settled}
                         onClick={() => {
-                          if (settled || resting) return;
+                          if (settled) return;
                           const owns = new Set(rulesetRestDiceEntries(rest.dice).map((entry) => entry.pool));
                           const picked = Object.fromEntries(
                             Object.entries(restDice).filter(([pool, count]) => owns.has(pool) && count > 0),
@@ -1352,13 +1468,7 @@ export function GameRulesetSheet({
                               .map(([pool, count]) => ({ pool, count }));
                             return chosen?.on && pools.length > 0 ? [{ name: offer.name, recover: pools }] : [];
                           });
-                          setResting(true);
-                          void onRest(rest.id, diceFrom, recover.length > 0 ? recover : undefined)
-                            .then((now) => {
-                              if (now !== null) setRestNotice(now);
-                            })
-                            .catch(() => undefined)
-                            .finally(() => setResting(false));
+                          waitForLive(onRest(rest.id, diceFrom, recover.length > 0 ? recover : undefined));
                         }}
                         aria-label={localizeUi("game.ruleset.sheet.restAria", {
                           name: text(rest.label),
@@ -1376,19 +1486,14 @@ export function GameRulesetSheet({
                       {restDicePools.map((pool) => (
                         <label key={pool.key} className="flex items-center gap-1 text-[0.6875rem]">
                           <span>{text(pool.label)}</span>
-                          <input
-                            type="number"
+                          <DraftNumberInput
                             min={0}
                             max={pool.value}
                             value={restDice[pool.key] ?? 0}
-                            onChange={(event) => {
-                              const count = Math.min(
-                                Math.max(Math.trunc(Number(event.target.value) || 0), 0),
-                                pool.value,
-                              );
-                              setRestDice((current) => ({ ...current, [pool.key]: count }));
-                            }}
-                            aria-label={localizeUi("game.ruleset.sheet.restDiceAria", {
+                            allowEmpty
+                            commitOnValidChange
+                            onCommit={(count) => setRestDice((current) => ({ ...current, [pool.key]: count ?? 0 }))}
+                            ariaLabel={localizeUi("game.ruleset.sheet.restDiceAria", {
                               name: text(pool.label),
                               who: cardName,
                             })}
@@ -1409,11 +1514,7 @@ export function GameRulesetSheet({
                         return (
                           <div key={key} className="space-y-1 text-[0.6875rem]">
                             <label className="flex items-center gap-1.5">
-                              <input
-                                type="checkbox"
-                                checked={chosen.on}
-                                onChange={(event) => set({ on: event.target.checked })}
-                              />
+                              <Checkbox checked={chosen.on} onChange={(event) => set({ on: event.target.checked })} />
                               <span>
                                 {localizeUi("game.ruleset.sheet.restRecover", {
                                   name: text(offer.name),
@@ -1427,19 +1528,16 @@ export function GameRulesetSheet({
                                 {offer.pools.map((pool) => (
                                   <label key={pool.key} className="flex items-center gap-1">
                                     <span>{text(pool.label)}</span>
-                                    <input
-                                      type="number"
+                                    <DraftNumberInput
                                       min={0}
                                       max={pool.spent}
                                       value={chosen.counts[pool.key] ?? 0}
-                                      onChange={(event) => {
-                                        const count = Math.min(
-                                          Math.max(Math.trunc(Number(event.target.value) || 0), 0),
-                                          pool.spent,
-                                        );
-                                        set({ counts: { ...chosen.counts, [pool.key]: count } });
-                                      }}
-                                      aria-label={localizeUi("game.ruleset.sheet.restRecoverAria", {
+                                      allowEmpty
+                                      commitOnValidChange
+                                      onCommit={(count) =>
+                                        set({ counts: { ...chosen.counts, [pool.key]: count ?? 0 } })
+                                      }
+                                      ariaLabel={localizeUi("game.ruleset.sheet.restRecoverAria", {
                                         name: text(pool.label),
                                         feature: text(offer.name),
                                         who: cardName,
@@ -1464,23 +1562,86 @@ export function GameRulesetSheet({
               )}
 
               {trained.length > 0 && (
-                <div className="space-y-1">
-                  <p className={labelClass}>{localizeUi("game.ruleset.sheet.trained")}</p>
+                <div className="mari-ruleset-sheet__trained space-y-1">
+                  <p className={`mari-ruleset-sheet__heading ${labelClass}`}>
+                    {localizeUi("game.ruleset.sheet.trained")}
+                  </p>
                   {rulesetSectionGroups(definition, trained).map((group) => (
                     <div
                       key={group.section ? `section:${group.section.id}` : "none"}
-                      className="flex flex-wrap items-center gap-1.5"
+                      className="mari-ruleset-sheet__rank-group flex flex-wrap items-center gap-1.5"
+                      data-section={group.section?.id}
                     >
-                      {group.section && <span className={labelClass}>{text(group.section.label)}</span>}
+                      {group.section && (
+                        <span className={`mari-ruleset-sheet__heading ${labelClass}`}>{text(group.section.label)}</span>
+                      )}
                       {group.entries.map((entry) => (
                         <span
                           key={`${entry.id}-${entry.label}`}
-                          className="rounded-lg border border-[var(--border)] px-1.5 py-0.5 text-[0.6875rem] text-[var(--foreground)]"
+                          className="mari-ruleset-sheet__rank rounded-lg border border-[var(--border)] px-1.5 py-0.5 text-[0.6875rem] text-[var(--foreground)]"
+                          {...{ [entry.kind === "skill" ? "data-skill" : "data-save"]: entry.id }}
+                          data-tier={entry.tier}
+                          data-rank={entry.rank}
+                          // Shown as its rank, the check value is still a hover away on a computer.
+                          title={entry.shown === null ? undefined : entry.value}
                         >
                           {text(entry.label)}{" "}
-                          <span className="tabular-nums">
-                            {rulesetCheckValueText(definition, entry.modifier, localizeUi)}
-                          </span>
+                          {entry.shown === null ? (
+                            <span className="mari-ruleset-sheet__rank-value tabular-nums">{entry.value}</span>
+                          ) : (
+                            <>
+                              {/* Dots read aloud as "black circle, white circle"; a screen reader gets the
+                                  rank and the check value in words instead. */}
+                              <span className="mari-ruleset-sheet__rank-value tabular-nums" aria-hidden="true">
+                                {entry.shown}
+                              </span>
+                              {/* A phone has no hover, so there the check value shows beside the rank. */}
+                              <span
+                                className="mari-ruleset-sheet__rank-check ml-1 hidden tabular-nums text-[var(--muted-foreground)] [@media(hover:none)]:inline"
+                                aria-hidden="true"
+                              >
+                                {entry.value}
+                              </span>
+                              <span className="sr-only">
+                                {localizeUi("game.ruleset.sheet.rankAria", {
+                                  rank: entry.rank,
+                                  top: entry.top,
+                                  value: entry.value,
+                                })}
+                              </span>
+                            </>
+                          )}
+                          {practiceShown(entry) &&
+                            (settled ? (
+                              <span className="mari-ruleset-sheet__practice ml-1 tabular-nums text-[var(--muted-foreground)]">
+                                {localizeUi("game.ruleset.sheet.practice", {
+                                  value: resolved.progress?.[entry.id] ?? 0,
+                                })}
+                              </span>
+                            ) : (
+                              <span className="mari-ruleset-sheet__practice ml-1 inline-flex items-center gap-0.5 text-[var(--muted-foreground)]">
+                                <DraftNumberInput
+                                  value={resolved.progress?.[entry.id] ?? 0}
+                                  onCommit={(next) =>
+                                    apply({
+                                      op: "practice",
+                                      skill: entry.id,
+                                      to: Math.max(0, Math.min(RULESET_PROGRESS_MAX, Math.round(next))),
+                                    })
+                                  }
+                                  min={0}
+                                  max={RULESET_PROGRESS_MAX}
+                                  integer
+                                  selectOnFocus
+                                  ariaLabel={localizeUi("game.ruleset.sheet.practiceAria", {
+                                    name: text(entry.label),
+                                    who: cardName,
+                                  })}
+                                  className={numberInputClass}
+                                />
+                                %
+                              </span>
+                            ))}
                         </span>
                       ))}
                     </div>
@@ -1535,7 +1696,7 @@ export function GameRulesetPartySheet({
     } catch (error) {
       // Theirs is shown as saved; this draft stays open, and saving it again replaces theirs.
       if (stalePartySheet(error)) setConflict(true);
-      else toast.error(error instanceof Error ? error.message : localizeUi("game.ruleset.party.saveFailed"));
+      else toastError(error, localizeUi("game.ruleset.party.saveFailed"));
       throw error;
     }
   };

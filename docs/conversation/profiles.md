@@ -2,16 +2,16 @@
 
 Every character and persona has a small chat-app profile for Conversation Mode: a display name, an "about me" bio and a behavior instruction. These fields are never used in Roleplay or Game Mode.
 
-This is not a settings profile (a saved set of chat options, see [Settings Profiles](../chats/settings-profiles.md)). New to the mode? Read [Conversation Mode: Getting Started](getting-started.md) first. A persona is the character card that stands for you.
+This is not a chat setup (a saved set of chat options, see [Chat Setups](../chats/settings-profiles.md)). New to the mode? Read [Conversation Mode: Getting Started](getting-started.md) first. A persona is the character card that stands for you.
 
 ## Where these fields live
 
-The fields are on a tab named **Convo**.
+The fields are in the editor's **Convo profile** part.
 
-1. Open the character in the **Character Editor**, or the persona in the **Persona Editor**. To get there, open the **Characters** panel from the sidebar, or the **Personas** panel from the person icon in the right sidebar top bar, then click the card (see [Creating and Editing Characters](../characters/creating-and-editing-characters.md) and [User Personas](../characters/personas.md)).
-2. Click the **Convo** tab.
+1. Open the character in the **Character Editor**, or the persona in the **Persona Editor**. To get there, open **Library** > **Characters** or **Library** > **Personas**, then click the card (see [Creating and Editing Characters](../characters/creating-and-editing-characters.md) and [User Personas](../characters/personas.md)).
+2. Under **On this card** (**On this persona** for a persona), click **Convo profile**.
 
-The tab holds **Convo Display Name**, **About Me** and **Convo Behavior**. On a character it also has **Weekly schedule** (with **Edit schedule** or **Create schedule**, see [schedules](schedules.md)) and **Image generation instructions**, optional directions for that character's selfies (see [Selfies](selfies.md)).
+It holds **Convo Display Name**, **About Me** and **Convo Behavior**. On a character it also has **Weekly schedule** (with **Edit schedule** or **Create schedule**, see [schedules](schedules.md)). Directions for that character's selfies moved to **Images** as **Selfie instructions** (see [Selfies](selfies.md)).
 
 ## Set a display name
 
@@ -28,6 +28,8 @@ To fill it in:
 - Type it yourself. The emoji button in the toolbar inserts an emoji. **Revert** restores the text from before your current edit.
 - On a saved character, click the wand button (**Generate About Me from this card**).
 - Ask **Professor Mari** on the Home screen, for example `Write Luna's About Me as a cryptic one-line bio.` She reads the saved profile, writes the bio in that person's voice and saves it. You can keep or restore her change in the usual review flow.
+
+On a card with [Player Setup](../characters/interactive-onboarding.md#character-questions), **About Me** and **Convo Behavior** can use a character question's `{{name}}`, so each chat reads the player's own answer.
 
 If it did not work: the wand button is missing on a card that is not saved yet. Save the card first.
 
@@ -58,7 +60,7 @@ The card **About Me** is the default everywhere. You can set a different bio for
 
 ## Let a character change its own About Me
 
-This is an advanced option. A tool called `update_about_me` lets a character edit its own bio during a chat. It is off by default. To use it, open **Chat Settings → Function Calling**, turn on **Enable Tool Use**, then add the `update_about_me` tool.
+This is an advanced option. A tool called `update_about_me` lets a character edit its own bio during a chat. It is off by default. To use it, open **Chat settings → Function calling**, turn on **Let the model use tools**, then add the `update_about_me` tool.
 
 The character picks one of two choices:
 

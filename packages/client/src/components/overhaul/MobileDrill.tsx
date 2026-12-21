@@ -11,6 +11,8 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useOverhaulMobile } from "../../stores/overhaul.store";
 import { useTranslation as useUiTranslation } from "react-i18next";
+import { SplitPageCrumbs } from "./EditorRail";
+import { useBackDismiss } from "../../hooks/use-back-dismiss";
 
 export function OvmDrill({
   title,
@@ -40,6 +42,9 @@ export function OvmDrill({
     wasOpen.current = open;
   }, [open]);
 
+  // Back (Safari's swipe, Android's button) closes the page like its ‹ button.
+  useBackDismiss(mobile && open, () => setOpen(false));
+
   if (!mobile) return <>{children}</>;
   if (!open) {
     return (
@@ -53,16 +58,17 @@ export function OvmDrill({
   }
   return (
     <div ref={pageRef} className={className ? `ovm-drill-page ${className}` : "ovm-drill-page"}>
+      <SplitPageCrumbs title={title} onItem={() => setOpen(false)} />
       <div className="ovm-drill-page__head">
         <button
           type="button"
           className="ovm-drill-page__back"
-          aria-label={localizeUi("ui.overhaul.back")}
+          aria-label={localizeUi("characters.bulkTags.back")}
           onClick={() => setOpen(false)}
         >
           <ChevronLeft size={26} aria-hidden="true" />
         </button>
-        <span className="ovm-drill-page__title">{title}</span>
+        <h2 className="ovm-drill-page__title">{title}</h2>
         <span aria-hidden="true" />
       </div>
       <div className="ovm-drill-page__body">{children}</div>

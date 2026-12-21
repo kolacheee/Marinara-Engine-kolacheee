@@ -1,10 +1,8 @@
-// ──────────────────────────────────────────────
 // Agent activity: what the chat's agents did, with Stop, Retry failed,
 // Re-run trackers and Clear trackers
 //
 // One component for every surface (the Tracker window, the Tracker Panel and
 // Chat Settings). It needs only the chat id; the host draws the frame around it.
-// ──────────────────────────────────────────────
 import { useEffect, useMemo, useRef } from "react";
 import type { Message } from "@marinara-engine/shared";
 import { useAgentConfigs, useCustomAgentRuns } from "../../hooks/use-agents";
@@ -29,6 +27,8 @@ export interface AgentActivitySectionProps {
   className?: string;
   /** Match the Tracker Panel's compact rows and surfaces when embedded there. */
   trackerPanel?: boolean;
+  /** Chat settings: show the actions as the drawer's standard buttons. */
+  actionButtons?: boolean;
 }
 
 export function AgentActivitySection({
@@ -37,6 +37,7 @@ export function AgentActivitySection({
   onAction,
   className,
   trackerPanel,
+  actionButtons,
 }: AgentActivitySectionProps) {
   const runs = useChatAgentRuns(chatId);
   const advancedMemoryEnabled = runs.meta.advancedMemory?.enabled === true;
@@ -69,6 +70,7 @@ export function AgentActivitySection({
     <div ref={rootRef} data-component="AgentActivitySection" className={cn("min-w-0", className)}>
       <RoleplayHUDActionsMenu
         trackerPanel={trackerPanel}
+        actionButtons={actionButtons}
         chatId={chatId}
         advancedMemoryStatus={memoryActive ? advancedMemoryStatus : undefined}
         injectionSourceMessages={messages ?? cachedMessages}

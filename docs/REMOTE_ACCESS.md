@@ -1,12 +1,24 @@
 # Remote Access: Login and IP Allowlist
 
-This guide explains how to reach Marinara Engine from another device, such as your phone, a laptop, or a Docker container. It covers the main option, a login. It also covers the IP allowlist, login proxies, HTTPS, Admin Access, and the "save blocked" CSRF message. Almost every setting here lives in the server `.env` file, not in the app.
+This guide explains how to reach Marinara Engine from another device, such as your phone, a laptop, or a Docker container. To open it on a phone on your home Wi-Fi, the five steps right below are all you need. The rest covers the main option, a login, then the IP allowlist, HTTPS and the admin secret. Reverse proxies, login proxies and the "save blocked" CSRF message are in the [Reference](#reference) at the end.
 
 A quick word list used throughout this guide:
 
 - `.env` file: a plain text settings file in the Marinara Engine folder, next to `package.json`.
 - Loopback: the machine that is actually running the server. Its address is `127.0.0.1` or `localhost`.
 - Remote access: opening Marinara from any device that is NOT the machine running the server.
+
+## Open Marinara on your phone (same Wi-Fi)
+
+This is the common case: Marinara runs on a computer at home, and you want it on a phone or tablet on the same Wi-Fi.
+
+1. Start Marinara on the computer with its launcher: `start.bat`, `start.sh`, `start-termux.sh` or the Windows installer. The launchers let other devices connect. If you run `pnpm start` instead, first add `HOST=0.0.0.0` to the `.env` file. For Docker or Podman, first follow [Open Marinara from another device](installation/containers.md#open-marinara-from-another-device).
+2. Set a login. On the computer, open `http://localhost:7860`, go to **Settings → Advanced → Access** and set a username and password under **Remote login**. (Or open Marinara on the phone: the page that blocks it takes the one-time setup code from the server log.)
+3. Find the computer's local IP address. On Windows, run `ipconfig` and read **IPv4 Address**. On macOS or Linux, run `hostname -I`. It looks like `192.168.1.50`.
+4. On the phone, connected to the same Wi-Fi, open `http://192.168.1.50:7860` in a browser. Use your own address, and your `PORT` if you changed it.
+5. Sign in with your username and password. The browser stays signed in.
+
+Away from home, or on another network? Use Tailscale: see [Connect from anywhere with Tailscale](REMOTE_ACCESS.md#connect-from-anywhere-with-tailscale). For an iPhone, see [iOS and iPadOS](installation/ios-pwa.md). If the page does not load, see [Troubleshooting](TROUBLESHOOTING.md).
 
 ## Connect from anywhere with Tailscale
 
@@ -22,7 +34,7 @@ If the page does not load, check that Tailscale is on for both devices and that 
 
 > **Note:** This does not work for Docker installs. Tailscale traffic reaches the container through the Docker gateway, so Marinara cannot see that it came from Tailscale. Set a login first ([Option 1](#option-1-login-recommended)), then publish the port beyond `127.0.0.1`.
 
-Backups, imports, updates, and other risky actions still need the admin secret from a remote device. See [Admin Access and privileged actions](#admin-access-and-privileged-actions).
+Backups, imports, updates, and other risky actions still need the admin secret from a remote device. See [The admin secret and privileged actions](#the-admin-secret-and-privileged-actions).
 
 ## What Marinara blocks by default
 
@@ -105,7 +117,7 @@ To sign in another device without typing the password, use a pairing code. On a 
 
 If you forget the password, run `node scripts/reset-login.mjs` in the Marinara folder on the computer that runs Marinara. In Docker, run `docker exec <container> node scripts/reset-login.mjs`. It removes the login set in the app and signs out every browser. If the server listens beyond loopback, it then prints a new setup code. Only if that command does not work, delete `.remote-login.json` and `.remote-sessions.json` from the data folder instead. With the default `/app/data`, run `docker exec <container> rm -f /app/data/.remote-login.json /app/data/.remote-sessions.json`; if you changed `DATA_DIR`, use that folder. A login in `.env` you change in `.env`.
 
-**Headless server with no browser?** A native install on a headless server listens on loopback only and prints no setup code. On your own computer, run `ssh -L 7860:127.0.0.1:7860 user@server`. Then open `http://localhost:7860` there and use **Settings**.
+**Headless server with no browser?** It depends on how you start Marinara (see **Default bind address by how you start Marinara** above). Started with `start.sh` (or another launcher that sets `HOST=0.0.0.0`), it listens on every interface and prints a setup code in its log: open `http://<server-address>:7860` from another device and type that code. Started with `pnpm start`, it listens on loopback only and prints no setup code. Then, on your own computer, run `ssh -L 7860:127.0.0.1:7860 user@server`, open `http://localhost:7860` there and use **Settings**.
 
 After 10 different wrong passwords or codes within 15 minutes, Marinara refuses sign-ins from that address with **429 Too Many Requests** until the 15 minutes are up. A correct password before then clears the count. Visitors that a reverse proxy or tunnel on the host passes along share one count, and one of them signing in does not clear it. Restarting the server also clears it. A browser that has signed in before still gets in with the correct password, so other people's wrong passwords cannot lock you out of a device you already use. The sign-in page tells you how many minutes to wait. If you forget the password, the sign-in page has a **Forgot the password?** hint.
 
@@ -136,6 +148,7 @@ A broad public range, such as `0.0.0.0/0`, can let internet clients in without a
 How the IP allowlist behaves:
 
 - Any address not in the list is rejected with **403 Forbidden**. Trusted Tailscale and Docker peers and a `TRUSTED_AUTH_PROXY` still pass, like loopback.
+- A listed device skips the password only when it opens Marinara by an IP address, `localhost`, this computer's own name (such as `mypc` or `mypc.local`), or a name in `TRUSTED_HOSTS`. Any device on the network can answer for other `.local`, `.home.arpa` and single-label names, so with one of those the device signs in. In Docker, the container's name is not your computer's name, so add the LAN name you use to `TRUSTED_HOSTS`.
 - Loopback is always allowed, so you cannot lock yourself out of local access. Visitors that a reverse proxy or tunnel on the same machine passes along are not loopback, so the allowlist blocks them. Use Basic Auth behind a proxy.
 - On Docker Desktop, OrbStack, and rootless Docker, every device reaches the container from the same gateway address, so the allowlist cannot tell them apart. Use Basic Auth there.
 - Direct Tailscale traffic also skips the list. Docker bridge/gateway traffic skips it only while no login, allowlist or valid `TRUSTED_AUTH_PROXY` is set (see [Tailscale and Docker bypass](#tailscale-and-docker-bypass)).
@@ -150,19 +163,104 @@ You can turn enforcement off for a while without deleting your list. This is han
 IP_ALLOWLIST_ENABLED=false
 ```
 
-## Private-network bypass (reference)
+## Serving over HTTPS
 
-A few flags drop the lockdown for a trusted private network. They are for special setups. A login is the better choice. See [Access Control](CONFIGURATION.md#access-control) for the flags and their risks.
+HTTPS encrypts the connection using TLS. TLS is the encryption that turns a plain `http` address into a secure `https` one. Always use HTTPS for any install reachable outside a fully trusted private network, especially with Basic Auth.
 
-## Tailscale and Docker bypass
+You have two ways to add it.
 
-By default, Marinara trusts a device that connects straight over your Tailscale network. It also trusts a Docker container's own host. A login, an IP allowlist, or `TRUSTED_AUTH_PROXY` stops the automatic Docker trust, so every device then needs its login or its place on the allowlist. For the flags that change this, see [Access Control](CONFIGURATION.md#access-control).
+1. Built-in TLS. Point the server at a certificate and private key file:
+
+```env
+SSL_CERT=/path/to/cert.pem
+SSL_KEY=/path/to/key.pem
+```
+
+2. Reverse proxy. Put Marinara behind nginx, Caddy, Traefik, or a Cloudflare Tunnel. The proxy handles the HTTPS part and forwards to Marinara over plain HTTP on the same machine. Read [Reverse proxies and tunnels on the same computer](#reverse-proxies-and-tunnels-on-the-same-computer) first.
+
+You need a certificate and key before setting `SSL_CERT` and `SSL_KEY`. You can create one with a tool like `mkcert` for local use, or `certbot` for a public domain. If the files are missing or unreadable, the server stops on startup and names the exact paths it tried.
+
+## The admin secret and privileged actions
+
+Some actions are extra sensitive: clearing data, creating or downloading backups, importing and exporting profiles, installing themes and agents, and installing the Local Model runtime. These need a separate shared secret called the admin secret, on top of whichever access option you chose above.
+
+On the loopback machine, these actions usually work with no admin secret. From a remote device, you need to set the secret up. You can make it in the app or set it in `.env`.
+
+Installed agents, such as the ones on the Home screen, do not need the admin secret. A device that signed in with the login can use them. Installing, updating and removing an agent still need it.
+
+### Make the admin secret in the app
+
+1. On the computer that runs Marinara, open **Settings**, then the **Advanced** tab, then the **Security** section.
+2. Click **Make admin secret**. Marinara shows the new secret once and saves it in this browser.
+3. On each remote device, open **Settings** → **Advanced** → **Security**, type the secret into the box, then click **Save**. Case, spaces and dashes do not matter.
+
+A device that already has the secret can also make it. A device that is only signed in with the login cannot. This stops a stolen sign-in from taking over the risky actions.
+
+With Docker, your browser reaches Marinara through the Docker network, so Marinara does not treat it as the same computer. Set the first secret in `.env` instead (see below).
+
+To change the secret, click **Replace admin secret**. The old secret stops working on every device. To turn it off, click **Remove admin secret**. Marinara keeps only a fingerprint of the secret, in `.admin-secret.json` in the data folder. Deleting that file also removes the secret.
+
+### Set the admin secret in .env
+
+1. In `.env`, set a strong random value and save. It applies within a couple of seconds, no restart.
+
+```env
+ADMIN_SECRET=some-long-random-string
+```
+
+2. On the remote device, open **Settings** → **Advanced** → **Security**.
+3. Paste the same value into the box (its placeholder reads **ADMIN_SECRET**), then click **Save**.
+4. You should see the message **Admin secret saved for this browser**.
+
+`ADMIN_SECRET` in `.env` wins over a secret made in the app. While it is set, **Security** says so and you change the secret in `.env` only.
+
+### Good to know
+
+- Each browser keeps its own copy. It does not sync across devices.
+- Clicking **Save** with the box empty clears it and shows **Admin secret cleared**.
+- If the server operator sets `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true`, even the loopback machine needs the secret. Then you need the current secret to make, replace or remove it in the app, so set the first one in `.env`.
+- After 10 different wrong admin secrets within 15 minutes, Marinara refuses admin access from that address with **429 Too Many Requests** until the 15 minutes are up, even with the right secret. Restarting the server also clears it.
+- This is separate from Basic Auth. You can use both. Basic Auth gates the whole app, and the admin secret gates the dangerous actions.
+
+If a privileged action fails on a remote device, Marinara shows an error message with two fixes. One fix is to open the app through localhost. The other is to set up the admin secret as described above.
+
+## A note on blocked local providers
+
+Say you connect Marinara to a local AI provider, for example one running on your own machine. The request may be refused with a message about a "private, loopback, metadata, or reserved IP range". That is a different safety check called SSRF protection. SSRF stands for server-side request forgery. It stops the server from calling private addresses unless you allow it. Addresses on the computer that runs Marinara (`localhost`, `127.0.0.1`) and `.local` names are always allowed; other addresses on your local network are refused until you set `PROVIDER_LOCAL_URLS_ENABLED=true` (image services: `IMAGE_LOCAL_URLS_ENABLED`). The error, and the address check in the connection editor, name the variable. See [Connecting a Local or Self-Hosted Model](connections/local-self-hosted.md#reach-a-server-on-another-computer) and the [Server Configuration Reference](CONFIGURATION.md) for the full list.
+
+## Locked out after updating
+
+Newer versions ask for a login when a visit comes through a reverse proxy, a tunnel, Tailscale Serve, or Tailscale Funnel. Older versions let these visits in without a password. If you now see a login page, a setup page, or a **403**, this is why.
+
+**Upgrade note:** if you use Tailscale Serve, or another proxy on the same computer, and never set a password, your other devices are locked out after the update. A proxy on the same computer usually talks to a server that listens on loopback only, so the server prints no setup code. Set the login on the computer that runs Marinara instead.
+
+To get back in:
+
+1. Open Marinara on the computer that runs it, at `http://localhost:7860` (or your own `PORT`). Local use needs no password. On a headless server, first run `ssh -L 7860:127.0.0.1:7860 user@server` on your own computer, then open `http://localhost:7860` there. In Docker, this works only while no login and no `IP_ALLOWLIST` are set. Otherwise type the setup code from the server log (`docker logs <container> 2>&1 | grep "setup code"`) on the page that blocks you or in **Settings → Advanced → Access**, or use a browser that is still signed in.
+2. Go to **Settings → Advanced → Access** and set a username and password under **Remote login**. Or open the `.env` file on that computer and set `BASIC_AUTH_USER` and `BASIC_AUTH_PASS`. If `IP_ALLOWLIST` is set, add your other device's address to it or remove it, because a device that is not on the list gets a **403** even with a login.
+3. Sign in from your other device with that username and password.
+
+## Search engines
+
+Marinara asks search engines not to index its pages (`X-Robots-Tag: noindex, nofollow`). This does not protect your installation and does not remove pages that are already indexed. Use the access controls above to keep your installation private.
+
+## Reference
+
+The details below are for setups beyond a home network: trusted networks, a reverse proxy or tunnel, a login proxy, and the save-blocked (CSRF) message.
+
+### Private-network bypass (reference)
+
+A few flags drop the lockdown for a trusted private network. They are for special setups. A login is the better choice. Like the IP allowlist, they need an IP address, `localhost`, this computer's own name or a name in `TRUSTED_HOSTS` in the address bar (see [Option 2](#option-2-ip-allowlist)). See [Access Control](CONFIGURATION.md#access-control) for the flags and their risks.
+
+### Tailscale and Docker bypass
+
+By default, Marinara trusts a device that connects straight over your Tailscale network. It also trusts a Docker container's own host. Like the IP allowlist, this trust needs an IP address, `localhost`, this computer's own name or a name in `TRUSTED_HOSTS` in the address bar (see [Option 2](#option-2-ip-allowlist)). A login, an IP allowlist, or `TRUSTED_AUTH_PROXY` stops the automatic Docker trust, so every device then needs its login or its place on the allowlist. For the flags that change this, see [Access Control](CONFIGURATION.md#access-control).
 
 Docker Desktop, OrbStack and rootless Docker show every device that uses a published port at the Docker gateway address. If you publish the port on all interfaces (`-p 7860:7860`) and set no login, anyone on your network gets in. Keep the port on `127.0.0.1` or set a login first. The server log warns about this at startup.
 
-## Reverse proxies and tunnels on the same computer
+### Reverse proxies and tunnels on the same computer
 
-A reverse proxy or tunnel on the machine running Marinara, such as nginx, Caddy, Traefik, Cloudflare Tunnel, Tailscale Serve or Funnel, or ngrok, connects to Marinara from loopback. Marinara recognizes this from the forwarding headers the proxy adds: `Forwarded`, `X-Forwarded-For`, `X-Real-IP`, `X-Forwarded-Host`, `X-Forwarded-Proto`, `CF-Connecting-IP`, `True-Client-IP`, the Tailscale identity headers, or `Via`. Marinara also recognizes a request that arrives over HTTP/1.0, because browsers never use it but a default nginx `proxy_pass` does. Marinara also recognizes a request whose Host names another computer, such as a domain or a LAN address, even when the proxy adds no headers. It then treats each request as the remote visitor it is:
+A reverse proxy or tunnel on the machine running Marinara, such as nginx, Caddy, Traefik, HAProxy, Cloudflare Tunnel, Tailscale Serve or Funnel, or ngrok, connects to Marinara from loopback. Marinara tells its visitors from you by the forwarding header the proxy adds: `Forwarded`, `X-Forwarded-For`, `X-Real-IP`, `X-Forwarded-Host`, `X-Forwarded-Proto`, `CF-Connecting-IP`, `True-Client-IP`, the Tailscale identity headers, or `Via`. It then treats each request as the remote visitor it is:
 
 - The login applies (see [Option 1](#option-1-login-recommended)). Without one, visitors see the setup page. Set the login in **Settings** on this computer or in `.env`.
 - `IP_ALLOWLIST` blocks the forwarded visitors, because the proxy hides their real addresses.
@@ -170,17 +268,38 @@ A reverse proxy or tunnel on the machine running Marinara, such as nginx, Caddy,
 
 Your own browser on that machine, opened at `http://127.0.0.1:7860` or `http://localhost:7860`, stays passwordless.
 
-Caddy, Traefik, Cloudflare Tunnel, Tailscale, and ngrok add forwarding headers by default. For nginx, this line is still recommended in the `location` block:
+#### Add a forwarding header
+
+The proxy must add a forwarding header. Caddy, Traefik, Cloudflare Tunnel, Tailscale, and ngrok add one by default. nginx and HAProxy do not.
+
+For nginx, add this line to the `location` block:
 
 ```nginx
 proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 ```
 
-Tools that forward raw connections, such as `socat` or `ssh -R`, add no headers, so their traffic looks local. Do not use them to publish Marinara.
+For HAProxy, add this line to the `defaults` or `backend` section:
+
+```text
+option forwardfor
+```
+
+Without a forwarding header, Marinara can tell a visitor from you only by a Host that names another computer (a domain or a LAN address), by a browser page on another address, or by HTTP/1.0, which nginx before 1.29.7 speaks by default. Everything else counts as this computer and skips the login. nginx 1.29.7 and later speak HTTP/1.1 and send `Host: 127.0.0.1:7860`, so a script that calls the proxy looks like your own browser. A proxy that passes the visitor's Host on lets the visitor send `Host: localhost`. When Marinara sees a visitor that a proxy passed on without a forwarding header, the server log warns about it, and **Settings → Advanced → Access** lists the proxy's visitors under **These can open Marinara without a password:**.
+
+Tools that forward raw connections, such as `socat` or `ssh -R`, cannot add headers, so their traffic looks local. Do not use them to publish Marinara.
+
+When other people can reach the proxy, also keep these two settings in `.env`:
+
+```env
+REQUIRE_AUTH_FOR_LOOPBACK_PROXY=true
+MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true
+```
+
+`REQUIRE_AUTH_FOR_LOOPBACK_PROXY=true` is the default: the proxy's visitors need the login. `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true` makes risky actions ask for the admin secret on this computer too, so a request that slips through without a header still cannot use them. Set the admin secret in `.env` first (see [Set the admin secret in .env](#set-the-admin-secret-in-env)).
 
 If your proxy already makes every visitor log in before it forwards anything, see [Login proxies (forward auth)](#login-proxies-forward-auth).
 
-## Login proxies (forward auth)
+### Login proxies (forward auth)
 
 A forward-auth proxy, such as [tinyauth](https://tinyauth.app), [Authelia](https://www.authelia.com), [Authentik](https://goauthentik.io), or oauth2-proxy, asks every visitor to log in before it forwards the request. If such a proxy is the only way to reach Marinara, you can skip the second Marinara login. Do not set this without such a proxy.
 
@@ -230,67 +349,7 @@ marinara.example.com {
 
 For Traefik and nginx, follow the forward-auth guide of your proxy. Marinara needs nothing more than the address of the proxy.
 
-## Serving over HTTPS
-
-HTTPS encrypts the connection using TLS. TLS is the encryption that turns a plain `http` address into a secure `https` one. Always use HTTPS for any install reachable outside a fully trusted private network, especially with Basic Auth.
-
-You have two ways to add it.
-
-1. Built-in TLS. Point the server at a certificate and private key file:
-
-```env
-SSL_CERT=/path/to/cert.pem
-SSL_KEY=/path/to/key.pem
-```
-
-2. Reverse proxy. Put Marinara behind nginx, Caddy, Traefik, or a Cloudflare Tunnel. The proxy handles the HTTPS part and forwards to Marinara over plain HTTP on the same machine. Read [Reverse proxies and tunnels on the same computer](#reverse-proxies-and-tunnels-on-the-same-computer) first.
-
-You need a certificate and key before setting `SSL_CERT` and `SSL_KEY`. You can create one with a tool like `mkcert` for local use, or `certbot` for a public domain. If the files are missing or unreadable, the server stops on startup and names the exact paths it tried.
-
-## Admin Access and privileged actions
-
-Some actions are extra sensitive: clearing data, creating or downloading backups, importing and exporting profiles, installing themes and agents, and installing the Local Model runtime. These need a separate shared secret called the admin secret, on top of whichever access option you chose above.
-
-On the loopback machine, these actions usually work with no admin secret. From a remote device, you need to set the secret up. You can make it in the app or set it in `.env`.
-
-Installed agents, such as the ones on the Home screen, do not need the admin secret. A device that signed in with the login can use them. Installing, updating and removing an agent still need it.
-
-### Make the admin secret in the app
-
-1. On the computer that runs Marinara, open **Settings**, then the **Advanced** tab, then the **Admin Access** section.
-2. Click **Make admin secret**. Marinara shows the new secret once and saves it in this browser.
-3. On each remote device, open **Settings** → **Advanced** → **Admin Access**, type the secret into the box, then click **Save**. Case, spaces and dashes do not matter.
-
-A device that already has the secret can also make it. A device that is only signed in with the login cannot. This stops a stolen sign-in from taking over the risky actions.
-
-With Docker, your browser reaches Marinara through the Docker network, so Marinara does not treat it as the same computer. Set the first secret in `.env` instead (see below).
-
-To change the secret, click **Replace admin secret**. The old secret stops working on every device. To turn it off, click **Remove admin secret**. Marinara keeps only a fingerprint of the secret, in `.admin-secret.json` in the data folder. Deleting that file also removes the secret.
-
-### Set the admin secret in .env
-
-1. In `.env`, set a strong random value and save. It applies within a couple of seconds, no restart.
-
-```env
-ADMIN_SECRET=some-long-random-string
-```
-
-2. On the remote device, open **Settings** → **Advanced** → **Admin Access**.
-3. Paste the same value into the box (its placeholder reads **ADMIN_SECRET**), then click **Save**.
-4. You should see the message **Admin secret saved for this browser**.
-
-`ADMIN_SECRET` in `.env` wins over a secret made in the app. While it is set, **Admin Access** says so and you change the secret in `.env` only.
-
-### Good to know
-
-- Each browser keeps its own copy. It does not sync across devices.
-- Clicking **Save** with the box empty clears it and shows **Admin secret cleared**.
-- If the server operator sets `MARINARA_REQUIRE_ADMIN_SECRET_ON_LOOPBACK=true`, even the loopback machine needs the secret. Then you need the current secret to make, replace or remove it in the app, so set the first one in `.env`.
-- This is separate from Basic Auth. You can use both. Basic Auth gates the whole app, and the admin secret gates the dangerous actions.
-
-If a privileged action fails on a remote device, Marinara shows an error message with two fixes. One fix is to open the app through localhost. The other is to set up the admin secret as described above.
-
-## Why is my save blocked (CSRF)
+### Why is my save blocked (CSRF)
 
 CSRF stands for cross-site request forgery. It is a protection that stops another website you have open from quietly making changes in Marinara without your permission. It runs automatically. There is no setting to turn it on.
 
@@ -311,41 +370,9 @@ When you use a public or reverse-proxy domain, also allow the hostname:
 TRUSTED_HOSTS=chat.example.com
 ```
 
-Direct LAN, Tailscale, IPv4, and IPv6 addresses do not need `TRUSTED_HOSTS`. Local `.local`/`.home.arpa` names and single-label machine names are accepted automatically. An exact hostname already listed in `CSRF_TRUSTED_ORIGINS` is accepted too.
+Direct LAN, Tailscale, IPv4, and IPv6 addresses do not need `TRUSTED_HOSTS`. Local `.local`/`.home.arpa` names and single-label machine names are accepted automatically. An exact hostname already listed in `CSRF_TRUSTED_ORIGINS` is accepted too. A device that skips the password because of its address or a [private-network bypass](#private-network-bypass-reference) flag needs `TRUSTED_HOSTS` for a local name that is not this computer's own (see [Option 2](#option-2-ip-allowlist)).
 
 Loopback, normal LAN addresses, Tailscale (`100.64.0.0/10`), and Docker bridge (`172.16.0.0/12`) origins are trusted automatically. You only need to list public IP addresses and domain names. The change takes effect within a couple of seconds, no restart needed.
-
-## A note on blocked local providers
-
-Say you connect Marinara to a local AI provider, for example one running on your own machine. The request may be refused with a message about a "private, loopback, metadata, or reserved IP range". That is a different safety check called SSRF protection. SSRF stands for server-side request forgery. It stops the server from calling private addresses unless you allow it. The error names the exact `.env` variable to set, such as `PROVIDER_LOCAL_URLS_ENABLED`. See [Server Configuration Reference](CONFIGURATION.md) for the full list.
-
-## Access from a phone or tablet
-
-To open Marinara from a phone or tablet on the same network:
-
-1. Make sure the server listens on all interfaces with `HOST=0.0.0.0` in `.env`.
-2. Set a login (Option 1 above). From the phone, you can do it on the page that blocks you, with the setup code from the server log.
-3. Find the server machine's local IP (for example `192.168.1.50`).
-4. On the phone, open `http://192.168.1.50:7860` in a browser. The default port is `7860`.
-5. Sign in with your username and password.
-
-If the page does not load at all, the server may not be reachable. Check `HOST=0.0.0.0` and the `PORT` value. If you get a 403 instead, your device is reachable but not yet allowed in. Recheck your chosen option above.
-
-## Locked out after updating
-
-Newer versions ask for a login when a visit comes through a reverse proxy, a tunnel, Tailscale Serve, or Tailscale Funnel. Older versions let these visits in without a password. If you now see a login page, a setup page, or a **403**, this is why.
-
-**Upgrade note:** if you use Tailscale Serve, or another proxy on the same computer, and never set a password, your other devices are locked out after the update. A proxy on the same computer usually talks to a server that listens on loopback only, so the server prints no setup code. Set the login on the computer that runs Marinara instead.
-
-To get back in:
-
-1. Open Marinara on the computer that runs it, at `http://localhost:7860` (or your own `PORT`). Local use needs no password. On a headless server, first run `ssh -L 7860:127.0.0.1:7860 user@server` on your own computer, then open `http://localhost:7860` there. In Docker, this works only while no login and no `IP_ALLOWLIST` are set. Otherwise type the setup code from the server log (`docker logs <container> 2>&1 | grep "setup code"`) on the page that blocks you or in **Settings → Advanced → Access**, or use a browser that is still signed in.
-2. Go to **Settings → Advanced → Access** and set a username and password under **Remote login**. Or open the `.env` file on that computer and set `BASIC_AUTH_USER` and `BASIC_AUTH_PASS`. If `IP_ALLOWLIST` is set, add your other device's address to it or remove it, because a device that is not on the list gets a **403** even with a login.
-3. Sign in from your other device with that username and password.
-
-## Search engines
-
-Marinara asks search engines not to index its pages (`X-Robots-Tag: noindex, nofollow`). This does not protect your installation and does not remove pages that are already indexed. Use the access controls above to keep your installation private.
 
 ## Related guides
 

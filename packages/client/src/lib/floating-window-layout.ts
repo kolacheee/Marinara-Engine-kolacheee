@@ -1,11 +1,9 @@
-// ──────────────────────────────────────────────
 // Floating windows: geometry math and the stored layout format
 //
 // Pure helpers shared by the floating-window store and component. Geometry is
 // kept in viewport pixels exactly as the user left it; callers clamp it to the
 // current viewport when they render, so a window returns to its place when the
 // viewport grows again.
-// ──────────────────────────────────────────────
 import { DRAWER_WINDOW_PREFIX } from "@marinara-engine/shared";
 import { BUBBLE_SNAP_GAP_PX, snapBubble, type BubbleRect, type SnapGuide } from "./window-bubble-snap";
 export { getDrawerWindowId } from "@marinara-engine/shared";
@@ -42,6 +40,8 @@ export interface WindowLayout extends WindowGeometry {
   docked?: boolean;
   /** Where a minimizable window's bubble sits (its top-left corner, viewport pixels). */
   bubble?: WindowPoint;
+  /** Resized by hand: a popped-out section then keeps that size instead of following its content's height. */
+  sizedByHand?: true;
 }
 
 export interface WindowPoint {
@@ -395,6 +395,7 @@ function readStoredLayout(value: unknown): WindowLayout | null {
   // Optional (added after version 1 shipped): a bad value is dropped, the rest of the layout kept.
   if (typeof source.minimized === "boolean") layout.minimized = source.minimized;
   if (typeof source.docked === "boolean") layout.docked = source.docked;
+  if (source.sizedByHand === true) layout.sizedByHand = true;
   const bubble = readStoredPoint(source.bubble);
   if (bubble) layout.bubble = bubble;
   return layout;

@@ -1,7 +1,5 @@
-// ──────────────────────────────────────────────
 // Sidecar Store — Client state for the local
 // runtime + model manager across GGUF and MLX
-// ──────────────────────────────────────────────
 
 import { create } from "zustand";
 import type {
@@ -24,6 +22,8 @@ import type {
 import { SIDECAR_DEFAULT_CONFIG } from "@marinara-engine/shared";
 import { api } from "../lib/api-client.js";
 import { consumeSidecarDownloadStream } from "../lib/sidecar-download-stream.js";
+export { RECOMMENDED_SIDECAR_QUANTIZATION, sidecarDownloadPick } from "../lib/sidecar-download-pick.js";
+import { readStoredText, writeStoredText } from "../lib/stored-settings";
 
 export const GEMMA_RESTART_MESSAGE =
   "Gemma downloaded. Completely restart Marinara Engine before using the local model.";
@@ -82,6 +82,7 @@ interface SidecarState {
   speechModelDisplayName: string | null;
   speechModelSize: number | null;
   speechModels: SidecarSpeechModelInfo[];
+  speechDownloadedModelIds: SidecarSpeechModelId[];
   speechRuntime: SidecarSpeechRuntimeDiagnostics | null;
   speechDownloadProgress: SidecarDownloadProgress | null;
   speechError: string | null;
@@ -124,9 +125,15 @@ interface SidecarState {
         | "runtimePreference"
       >
     >,
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   setShowDownloadModal: (open: boolean) => void;
   markPrompted: () => void;
+  /**
+   * The built-in model variant picked to download, shared by the page's variant chips, its Download button, the
+   * Connections row and Runtime settings, so every Download button fetches the same file. Null: the default pick.
+   */
+  pickedQuantization: SidecarQuantization | null;
+  setPickedQuantization: (quantization: SidecarQuantization) => void;
 }
 
 const PROMPTED_KEY = "marinara_sidecar_prompted";
@@ -343,7 +350,7 @@ export const useSidecarStore = create<SidecarState>((set, get) => ({
   customModelsLoading: false,
   customModelsError: null,
   showDownloadModal: false,
-  hasBeenPrompted: localStorage.getItem(PROMPTED_KEY) === "true",
+  hasBeenPrompted: readStoredText(PROMPTED_KEY) === "true",
   testMessagePending: false,
   testMessageResult: null,
   speechStatus: "not_downloaded",
@@ -353,6 +360,7 @@ export const useSidecarStore = create<SidecarState>((set, get) => ({
   speechModelDisplayName: null,
   speechModelSize: null,
   speechModels: [],
+  speechDownloadedModelIds: [],
   speechRuntime: null,
   speechDownloadProgress: null,
   speechError: null,
@@ -401,6 +409,7 @@ export const useSidecarStore = create<SidecarState>((set, get) => ({
         speechModelDisplayName: response.modelDisplayName,
         speechModelSize: response.modelSize,
         speechModels: response.models,
+        speechDownloadedModelIds: response.downloadedModelIds ?? [],
         speechRuntime: response.runtime ?? null,
         speechDownloadProgress: response.downloadProgress,
         speechError: response.error,
@@ -564,7 +573,13 @@ export const useSidecarStore = create<SidecarState>((set, get) => ({
     await get().fetchStatus();
   },
 
-  deleteSpeechModel: async () => {
+  deleteSpeechModel: async (modelId) => {
+    // With a model id, only that model's files go (one kept after Replace); the one in use stays.
+    if (modelId) {
+      await api.delete("/sidecar/speech/model", { modelId });
+      await get().fetchSpeechStatus();
+      return;
+    }
     await api.delete("/sidecar/speech/model");
     set({
       speechStatus: "not_downloaded",
@@ -692,8 +707,11 @@ export const useSidecarStore = create<SidecarState>((set, get) => ({
       const response = await api.patch<{ config: SidecarConfig }>("/sidecar/config", partial);
       set({ config: response.config });
       void get().fetchStatus();
+      return true;
     } catch {
+      // Reverts quietly; false lets a caller say the save failed (#10474).
       set({ config: previous });
+      return false;
     }
   },
 
@@ -719,7 +737,10 @@ export const useSidecarStore = create<SidecarState>((set, get) => ({
   },
 
   markPrompted: () => {
-    localStorage.setItem(PROMPTED_KEY, "true");
+    writeStoredText(PROMPTED_KEY, "true");
     set({ hasBeenPrompted: true });
   },
+
+  pickedQuantization: null,
+  setPickedQuantization: (quantization) => set({ pickedQuantization: quantization }),
 }));

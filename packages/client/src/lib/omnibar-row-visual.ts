@@ -1,5 +1,5 @@
 /**
- * Slice 79: what every omnibar row shows in its media slot and which part of its
+ * What every omnibar row shows in its media slot and which part of its
  * text is bold. One resolver for all row builders, so none of them can forget it.
  *
  * - A row about a record shows that record's own picture (portrait, artwork, a
@@ -58,7 +58,10 @@ const ROW_ICONS: Record<string, LucideIcon> = { "try:search": Search, "try:comma
 type VisualRow = OmnibarResult & { command?: { icon?: CommandIcon; kind: CommandKind } };
 
 /** The plain entity row (`character:<id>`, `chat:<id>`, …) a row is about, if any. */
-export function omnibarRecordRowId(result: Pick<OmnibarResult, "id" | "category" | "action">): string | undefined {
+export function omnibarRecordRowId(
+  result: Pick<OmnibarResult, "id" | "category" | "action" | "pictureRowId">,
+): string | undefined {
+  if (result.pictureRowId !== undefined) return result.pictureRowId ?? undefined;
   const action = result.action;
   switch (action?.kind) {
     case "add-to-chat":

@@ -1,39 +1,37 @@
 import { useTranslation } from "react-i18next";
 import { AlertCircle, Check, ChevronRight, Eye, EyeOff, ExternalLink } from "lucide-react";
 import { useEffect, useRef, type Dispatch, type RefObject, type SetStateAction } from "react";
-import { PROVIDERS, type APIProvider } from "@marinara-engine/shared";
-import { ModelDownloadModal } from "../ModelDownloadModal";
-import { LocalWhisper } from "../../connections/DeviceDetail";
-import { DecisionModelModal } from "../DecisionModelModal";
-import { SpeechToTextCard } from "../../panels/settings/SpeechToTextCard";
-import { TTSConfigCard } from "../../panels/settings/TTSConfigCard";
+import {
+  LOCAL_SERVER_DEFAULT_PARALLEL,
+  isLocalServerAddress,
+  type APIProvider,
+  type ProviderDefinition,
+} from "@marinara-engine/shared";
 import { cn } from "../../../lib/utils";
 import { SECTION_HEADING_CLASS } from "../../connections/ConnectionBalance";
 import { CheckIcon, CheckLine, checkBorderClass, type FieldCheck } from "../../connections/AccessCheck";
 import {
-  type DeviceService,
   type MediaBackend,
   type ServiceId,
   type TestResult,
   LOCAL_PRESETS,
   LOGIN_COMMANDS,
+  localPresetOf,
   MEDIA_KEY_URLS,
-  SELF_HOSTED,
-  LINKAPI,
-  LINKAPI_SERVICE,
-  DECISION_BUILTIN,
   failureReason,
+  hostedServiceOf,
   hostOf,
+  isSelfHosted,
   inputClass,
   labelClass,
 } from "./shared";
-
-type ProviderDefinition = (typeof PROVIDERS)[APIProvider];
+import { CONNECTION_ERROR_CAUSE_KEY, connectionErrorCause } from "../../../lib/connection-error-cause";
 
 export interface AccessStepProps {
+  /** The local server picked from the list (LM Studio, KoboldCpp...): its usual address is the address example. */
+  presetName?: string | null;
   provider: APIProvider | null;
   service: ServiceId | null;
-  device: DeviceService | null;
   selectedMedia: MediaBackend | null;
   def: ProviderDefinition | null;
   closeBlocked: boolean;
@@ -59,8 +57,8 @@ export interface AccessStepProps {
   serviceName: (service: ServiceId) => string;
   modelCount?: number;
   keyRef: RefObject<HTMLInputElement | null>;
-  /** Built-in model: its window has its own footer; this closes it. */
-  onBuiltInDone: () => void;
+  /** The address example when no server was picked (the Proxy tab's is a remote address). */
+  addressExample?: string;
 }
 
 export function AccessStep(props: AccessStepProps) {
@@ -69,11 +67,20 @@ export function AccessStep(props: AccessStepProps) {
     props.tested && !props.tested.success && props.provider
       ? failureReason(props.provider, props.tested.message ?? "", props.tested.errorCode)
       : null;
+  const namedCause = failure ? connectionErrorCause(props.tested?.message) : null;
+  // A failed Connect explains itself in the result box below the fields; the live check's line under a field would
+  // say the same thing again (QC panel 3, p1-11), so it steps aside while that box shows. The field keeps its icon.
+  const lineFor = (check: FieldCheck): FieldCheck =>
+    failure && (check.state === "bad" || check.state === "warn") ? { ...check, state: "idle" } : check;
+  const hosted = hostedServiceOf(props.service);
   const keyUrl = props.selectedMedia
     ? MEDIA_KEY_URLS[props.selectedMedia.source]
-    : props.service === LINKAPI_SERVICE
-      ? LINKAPI.keyUrl
-      : props.def?.keyUrl;
+    : (hosted?.keyUrl ?? props.def?.keyUrl);
+  // The field still holds the anonymous key the service tile filled in.
+  const anonymousKey = !!hosted?.anonymousKey && props.apiKey.trim() === hosted.anonymousKey;
+  // A server that asks for a key out of the box (TabbyAPI): its key field sits under the address, not in the back.
+  const preset = props.isLocal ? localPresetOf(props.presetName) : null;
+  const presetNeedsKey = !!preset?.keyHelp;
 
   useEffect(() => {
     if (failure === "key") document.getElementById("add-connection-key")?.focus();
@@ -81,7 +88,7 @@ export function AccessStep(props: AccessStepProps) {
 
   const keyName = props.service ? props.serviceName(props.service) : props.def?.name;
   // A server you run: its address matters more than its name.
-  const addressFirst = !!props.selectedMedia && SELF_HOSTED.has(props.selectedMedia.source);
+  const addressFirst = !!props.selectedMedia && isSelfHosted(props.selectedMedia);
   const loginCommand = props.provider ? LOGIN_COMMANDS[props.provider] : undefined;
   const endpointField = !props.isLocal && (!props.keyless || props.selectedMedia) && (
     <div className="flex flex-col gap-1">
@@ -103,7 +110,7 @@ export function AccessStep(props: AccessStepProps) {
         />
         <CheckIcon state={props.check.address.state} />
       </span>
-      <CheckLine id="add-connection-endpoint-check" check={props.check.address} onRecheck={props.onRecheck} />
+      <CheckLine id="add-connection-endpoint-check" check={lineFor(props.check.address)} onRecheck={props.onRecheck} />
     </div>
   );
   const moreRef = useRef<HTMLDetailsElement>(null);
@@ -115,7 +122,7 @@ export function AccessStep(props: AccessStepProps) {
   const keyField = (optional: boolean) => (
     <div className="flex flex-col gap-1">
       <label htmlFor="add-connection-key" className={labelClass}>
-        {t(optional ? "connections.add.apiKeyOptional" : "connections.add.apiKey")}
+        {t(optional && !presetNeedsKey ? "connections.add.apiKeyOptional" : "connections.add.apiKey")}
       </label>
       <div className="flex gap-1.5">
         <div className="relative min-w-0 flex-1">
@@ -151,7 +158,17 @@ export function AccessStep(props: AccessStepProps) {
           {props.showKey ? <EyeOff size="0.875rem" aria-hidden /> : <Eye size="0.875rem" aria-hidden />}
         </button>
       </div>
-      <CheckLine id="add-connection-key-check" check={props.check.key} onRecheck={props.onRecheck} />
+      <CheckLine id="add-connection-key-check" check={lineFor(props.check.key)} onRecheck={props.onRecheck} />
+      {anonymousKey && !optional && (
+        <p id="add-connection-key-help" className="text-[0.6875rem] text-[var(--muted-foreground)]">
+          {t("connections.add.anonymousKey")}
+        </p>
+      )}
+      {presetNeedsKey && (
+        <p id="add-connection-key-help" className="text-[0.6875rem] text-[var(--muted-foreground)]">
+          {t(preset!.keyHelp!)}
+        </p>
+      )}
       {keyUrl && !optional && (
         <p className="flex flex-wrap items-center gap-x-1.5 text-[0.6875rem]">
           <a
@@ -170,37 +187,13 @@ export function AccessStep(props: AccessStepProps) {
     </div>
   );
 
-  if (props.device === "local_model")
-    return (
-      <section className="flex h-full min-h-0 flex-col overflow-y-auto overscroll-contain">
-        <ModelDownloadModal embedded open onClose={props.onBuiltInDone} />
-      </section>
-    );
-  if (props.service === DECISION_BUILTIN)
-    return (
-      <section className="h-full min-h-0 overflow-y-auto overscroll-contain">
-        <DecisionModelModal embedded open onClose={props.onBuiltInDone} />
-      </section>
-    );
-  if (props.device) {
-    return (
-      <section className="h-full min-h-0 overflow-y-auto overscroll-contain">
-        <div className="max-w-xl">
-          <div className="flex flex-col gap-4 px-3 py-4">
-            {props.device === "tts" && <TTSConfigCard defaultExpanded />}
-            {props.device === "stt" && <SpeechToTextCard defaultExpanded />}
-            {props.device === "stt" && import.meta.env.VITE_MARINARA_LITE !== "true" && <LocalWhisper />}
-          </div>
-        </div>
-      </section>
-    );
-  }
-
   if (!props.provider) return null;
 
   return (
     <section className="h-full min-h-0 overflow-y-auto overscroll-contain">
-      <div className="max-w-xl">
+      {/* A phone's or tablet's sheet is the form's own width: capped, the fields stopped at 600 px in a 744 px sheet
+          (QC panel 6, p4-17). A computer's window is this width already. */}
+      <div className="max-w-xl touch:max-w-none">
         <div className="flex flex-col gap-4 px-3 py-4">
           {!props.isMedia && <h3 className={SECTION_HEADING_CLASS}>{t("connections.accounts.editor.access")}</h3>}
           {loginCommand && failure !== "plan" && (
@@ -222,7 +215,15 @@ export function AccessStep(props: AccessStepProps) {
                     props.setBaseUrl(event.target.value);
                     props.resetTest();
                   }}
-                  placeholder={props.selectedMedia ? undefined : LOCAL_PRESETS[0]!.url}
+                  // An example in words, for the server that was picked: a bare Ollama address in grey read as a
+                  // filled-in value on every self-hosted form (QC panel 2, p1-11, p4-11).
+                  placeholder={
+                    props.selectedMedia
+                      ? undefined
+                      : t("connections.add.example", {
+                          value: preset?.url ?? props.addressExample ?? LOCAL_PRESETS[0]!.url,
+                        })
+                  }
                   inputMode="url"
                   spellCheck={false}
                   autoCapitalize="off"
@@ -231,11 +232,15 @@ export function AccessStep(props: AccessStepProps) {
                 />
                 <CheckIcon state={props.check.address.state} />
               </div>
-              <CheckLine id="add-connection-url-check" check={props.check.address} onRecheck={props.onRecheck} />
+              <CheckLine
+                id="add-connection-url-check"
+                check={lineFor(props.check.address)}
+                onRecheck={props.onRecheck}
+              />
             </div>
           )}
           {props.requiresAccessKey && keyField(false)}
-          {props.isLocal && failure === "key" && keyField(true)}
+          {props.isLocal && (failure === "key" || presetNeedsKey) && keyField(true)}
           {props.tested && (
             <div
               id="add-connection-result"
@@ -268,20 +273,25 @@ export function AccessStep(props: AccessStepProps) {
                 ) : (
                   <>
                     <p className="text-sm font-medium">
-                      {t(`connections.add.error.${failure ?? "other"}`, {
-                        host:
-                          hostOf(
-                            props.baseUrl.trim() ||
-                              props.selectedMedia?.defaultBaseUrl ||
-                              props.def?.defaultBaseUrl ||
-                              "",
-                          ) || props.serviceName(props.service ?? props.provider!),
-                      })}
+                      {/* A cause the reason names (refused, 404, no tool calls) gets its own plain sentence, the
+                          same one Connections and the chat use (QC panel 8 V-69). */}
+                      {(failure === "other" || failure === "unreachable") && namedCause && namedCause !== "unreachable"
+                        ? t(CONNECTION_ERROR_CAUSE_KEY[namedCause])
+                        : t(`connections.add.error.${failure ?? "other"}`, {
+                            host:
+                              hostOf(
+                                props.baseUrl.trim() ||
+                                  props.selectedMedia?.defaultBaseUrl ||
+                                  props.def?.defaultBaseUrl ||
+                                  "",
+                              ) || props.serviceName(props.service ?? props.provider!),
+                          })}
                     </p>
                     {props.tested.message && (
-                      <p className="mt-1 break-words font-mono text-[0.625rem] text-[var(--muted-foreground)]">
-                        {props.tested.message}
-                      </p>
+                      <details className="mt-1 text-xs text-[var(--muted-foreground)]">
+                        <summary className="cursor-pointer select-none">{t("connections.error.details")}</summary>
+                        <p className="mt-1 break-words font-mono text-[0.625rem]">{props.tested.message}</p>
+                      </details>
                     )}
                     {failure === "plan" && props.provider && LOGIN_COMMANDS[props.provider] && (
                       <p className="mt-1 text-xs text-[var(--muted-foreground)]">
@@ -295,7 +305,7 @@ export function AccessStep(props: AccessStepProps) {
           )}
           {(!props.isMedia || props.selectedMedia) && (
             <div className="flex flex-col gap-2">
-              {props.isLocal && failure !== "key" && keyField(true)}
+              {props.isLocal && failure !== "key" && !presetNeedsKey && keyField(true)}
               {addressFirst && endpointField}
               <details ref={moreRef} className="group">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-xs text-[var(--foreground)] md:min-h-9 [&::-webkit-details-marker]:hidden">
@@ -338,7 +348,12 @@ export function AccessStep(props: AccessStepProps) {
                       min={1}
                       max={16}
                       value={props.maxJobs}
-                      placeholder={t("connections.accounts.editor.noLimit")}
+                      // A server of your own takes two at a time unless this says otherwise (as in the account editor).
+                      placeholder={
+                        props.provider === "custom" && isLocalServerAddress(props.baseUrl)
+                          ? t("connections.add.defaultValue", { value: LOCAL_SERVER_DEFAULT_PARALLEL })
+                          : t("connections.accounts.editor.noLimit")
+                      }
                       onChange={(event) => props.setMaxJobs(event.target.value)}
                       className={inputClass}
                     />

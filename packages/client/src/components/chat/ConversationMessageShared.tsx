@@ -1,4 +1,3 @@
-// ──────────────────────────────────────────────
 // Shared utilities, helpers, and types used across
 // the ConversationMessage* family of components.
 // ──────────────────────────────────────────────
@@ -12,7 +11,8 @@ import {
   type QuoteFormat,
 } from "@marinara-engine/shared";
 import { cn } from "../../lib/utils";
-import { useBackdropDismiss } from "../../hooks/use-backdrop-dismiss";
+import { isApplePlatform } from "../../lib/command-center";
+import { nameColorStyle } from "../../lib/inline-name-colors";
 import type { ReactionSegmentTarget } from "../../lib/reactions";
 import { applyInlineMarkdown, renderMarkdownBlocks } from "../../lib/markdown";
 import { RemoteImageGate } from "../../lib/remote-image-placeholder";
@@ -20,6 +20,7 @@ import { resolveSelfCardAssets, type ChatGalleryIndex } from "../../lib/card-ass
 import { renderInlineWithCustomEmojis } from "../../lib/custom-emoji-render";
 import { renderWithStickerBlocks } from "../../lib/sticker-render";
 import { applyTextareaQuoteFormat } from "../../lib/textarea-quotes";
+import { ImageViewer } from "../ui/ImageViewer";
 import { ImagePromptPanel } from "./ImagePromptPanel";
 import { ChatImagePreview } from "./ChatImagePreview";
 import { ChatVideoAttachment, isAttachmentHiddenByImageText, isVideoAttachment } from "./ChatVideoAttachment";
@@ -33,7 +34,7 @@ import { useTranslation as useUiTranslation } from "react-i18next";
 
 const EMPTY_INLINE_EMOJI_MAP = new Map<string, string>();
 
-// ── Types ────────────────────────────────────────
+// Types
 
 export type CharInfo = NonNullable<ReturnType<CharacterMap["get"]>>;
 
@@ -101,6 +102,8 @@ export interface MessageRenderContext {
   avatarCropStyle: CSSProperties;
   avatarCornerClass: string;
   nameColor?: string;
+  /** Your messages: the persona's colour behind its initial when it has no picture (lib/persona-paint.ts). */
+  avatarPaint?: string;
   mentionNames: string[];
   charByName: Map<string, CharInfo> | null;
   /** Same keys as charByName, mapping normalized speaker name -> character id
@@ -121,7 +124,6 @@ export interface MessageRenderContext {
   groupedSegments: GroupedSegment[] | null;
   visibleSegments: number;
   streamingBubbleDraftContent: string | null;
-  // streaming
   isStreaming?: boolean;
   // edit state (owned by shell)
   editing: boolean;
@@ -130,7 +132,6 @@ export interface MessageRenderContext {
   onEditValueChange: (v: string) => void;
   onSaveEdit: () => void;
   onCancelEdit: () => void;
-  // hidden-from-AI
   isHiddenFromAI: boolean;
   isHiddenCollapsed: boolean;
   hiddenFromAIHeader: ReactNode;
@@ -158,10 +159,8 @@ export interface MessageRenderContext {
   translatedText?: string | null;
   isTranslating: boolean;
   showTranslationOnly: boolean;
-  // swipes
   hasSwipes: boolean;
   swipeCount: number;
-  // multi-select
   multiSelectMode?: boolean;
   isSelected?: boolean;
   onToggleSelect?: () => void;
@@ -174,6 +173,8 @@ export interface MessageRenderContext {
   onImageOpen: (url: string, prompt?: string | null, galleryId?: string | null) => void;
   /** Open the Convo about-me profile popout, anchored to the clicked avatar (undefined when unresolvable). */
   onOpenAboutMe?: (anchor: DOMRect) => void;
+  /** Desktop right-click context menu handler for the message avatar. */
+  onAvatarContextMenu?: (event: React.MouseEvent<HTMLElement>) => void;
   onRemoveAttachment: (index: number) => void;
   onSetActiveSwipe?: (id: string, index: number) => void;
   onRegenerate?: (id: string) => void;
@@ -182,6 +183,9 @@ export interface MessageRenderContext {
   onDelete?: (id: string) => void;
   onShowGenerationReplay: () => void;
   onShowThinking: () => void;
+  /** New layout: the "Thought for Ns ›" toggle (after the time) and the reasoning it opens (before the text). */
+  thinkingToggle?: ReactNode;
+  thinkingText?: ReactNode;
   // reactions — toggle the user's reaction on this message (chip row rendered by the shell)
   onPickReaction?: (emoji: string, imageUrl: string | null) => void;
   // reactions — segment-targeted (grouped multi-speaker messages, issue #3210)
@@ -195,7 +199,6 @@ export interface MessageRenderContext {
   onToggleReactionEntry: (reaction: MessageReaction) => void;
   /** Remove character membership from an existing reaction entry. */
   onRemoveCharacterReaction: (reaction: MessageReaction) => void;
-  // style
   messageTextStyle: CSSProperties;
   // bubble-specific (ignored by Line/Grouped)
   isBubbleStyle: boolean;
@@ -204,37 +207,18 @@ export interface MessageRenderContext {
   shouldHideUserAvatar: boolean;
 }
 
-// ── Pure helpers ─────────────────────────────────
+// Pure helpers
 
-export function nameColorStyle(color?: string): CSSProperties | undefined {
-  if (!color) return undefined;
-  if (color.includes("gradient(")) {
-    return {
-      backgroundImage: color,
-      backgroundRepeat: "no-repeat",
-      backgroundSize: "100% 100%",
-      WebkitBackgroundClip: "text",
-      WebkitTextFillColor: "transparent",
-      backgroundClip: "text",
-      color: "transparent",
-      display: "inline-block",
-    };
-  }
-  return { color };
-}
+// Consistency audit C1/D11: the transcript already has a day divider ("Today", "Yesterday", a date)
+// above each day's messages, so a message shows only its time, formatted the same way as Roleplay.
+let conversationTimeFormat: Intl.DateTimeFormat | null = null;
 
 export function formatTimestamp(dateStr: string): string {
   try {
     const date = new Date(dateStr);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffDays = Math.floor(diffMs / 86_400_000);
-    const time = date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-    if (diffDays === 0 && date.getDate() === now.getDate()) return `Today at ${time}`;
-    const yesterday = new Date(now);
-    yesterday.setDate(yesterday.getDate() - 1);
-    if (diffDays <= 1 && date.getDate() === yesterday.getDate()) return `Yesterday at ${time}`;
-    return `${date.toLocaleDateString()} ${time}`;
+    if (Number.isNaN(date.getTime())) return "";
+    conversationTimeFormat ??= new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
+    return conversationTimeFormat.format(date);
   } catch {
     return "";
   }
@@ -279,7 +263,7 @@ export function highlightMentions(nodes: ReactNode[], names: string[], keyPrefix
 // @marinara-engine/shared (utils/speaker-segments.ts): the server derives
 // reaction-attribution segment indexes with the same code.
 
-// ── Small shared components ───────────────────────
+// Small shared components
 
 /**
  * Message sender name. When `onOpenAboutMe` is provided (Convo, with a resolvable
@@ -477,6 +461,9 @@ export function MsgAction({
   className,
   tabIndex,
   buttonRef,
+  disabled,
+  opensMenu,
+  shortcut,
 }: {
   icon: React.ReactNode;
   onClick: () => void;
@@ -484,10 +471,18 @@ export function MsgAction({
   className?: string;
   tabIndex?: number;
   buttonRef?: RefObject<HTMLButtonElement | null>;
+  disabled?: boolean;
+  /** The message's ⋯: Shift+F10 on the bar opens it (openMessageMoreFromMenuKey). */
+  opensMenu?: boolean;
+  /** Its key, named in the tooltip (buttonShortcut). */
+  shortcut?: { label: string; aria: string };
 }) {
   return (
     <MessageActionButton
+      shortcut={shortcut}
+      opensMenu={opensMenu}
       buttonRef={buttonRef}
+      disabled={disabled}
       icon={icon}
       onClick={onClick}
       title={title}
@@ -530,22 +525,31 @@ export function ConversationMessageEditForm({
           el.style.height = "auto";
           el.style.height = `${Math.min(el.scrollHeight, 300)}px`;
         }}
-        className="w-full resize-none rounded-lg border border-[var(--border)] bg-[var(--secondary)] p-2.5 text-[0.9375rem] leading-relaxed outline-none"
+        className="w-full resize-none rounded-lg border border-[var(--border)] bg-[var(--secondary)] p-2.5 text-[0.9375rem] leading-relaxed outline-none focus-visible:border-[var(--primary)]/40 focus-visible:ring-1 focus-visible:ring-[var(--primary)]/20"
         rows={1}
         style={{ overflow: "auto", ...messageTextStyle }}
+        aria-keyshortcuts="Escape Control+Enter Meta+Enter"
         onKeyDown={(e) => {
           if (e.key === "Escape") {
             e.preventDefault();
             onCancel();
+          } else if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !e.nativeEvent.isComposing) {
+            // Like the Roleplay editor: Enter is a new line, Ctrl/Cmd+Enter saves (new-user panel CA-7).
+            e.preventDefault();
+            onSave();
           }
         }}
       />
-      <div className="flex items-center gap-2 text-[0.6875rem] text-[var(--muted-foreground)]">
+      <div className="mari-edit-actions flex items-center gap-2 text-[0.6875rem] text-[var(--muted-foreground)]">
         <button onClick={onCancel} className="text-foreground/70 hover:underline hover:text-foreground">
+          <span className="max-md:hidden">{localizeUi("ui.chat.edittextarea.escKey")} </span>
           {localizeUi("ui.chat.conversationmessageeditform.cancel")}
         </button>
         <span>·</span>
-        <button onClick={onSave} className="text-foreground/70 hover:underline hover:text-foreground">
+        <button onClick={onSave} data-edit-save className="text-foreground/70 hover:underline hover:text-foreground">
+          <span className="max-md:hidden">
+            {localizeUi("ui.chat.edittextarea.saveKey", { mod: isApplePlatform() ? "⌘" : "Ctrl" })}{" "}
+          </span>
           {localizeUi("ui.chat.conversationmessageeditform.save")}
         </button>
       </div>
@@ -698,7 +702,7 @@ export function ConversationMessageSwipes({ ctx }: { ctx: MessageRenderContext }
   );
 }
 
-/** Image lightbox portal content. */
+/** Image lightbox: the shared viewer, with the prompt under the picture. */
 export function ConversationMessageLightbox({
   url,
   prompt,
@@ -709,34 +713,14 @@ export function ConversationMessageLightbox({
   onClose: () => void;
 }) {
   const { t: localizeUi } = useUiTranslation();
-  const backdropDismiss = useBackdropDismiss(onClose);
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm max-md:pt-[env(safe-area-inset-top)]"
-      {...backdropDismiss}
+    <ImageViewer
+      title={localizeUi("ui.chat.chatimagelightbox.imagePreview")}
+      src={url}
+      alt={localizeUi("ui.chat.conversationmessagelightbox.expandedImage")}
+      onClose={onClose}
     >
-      <div
-        className="flex max-h-[90vh] w-[min(90vw,64rem)] max-w-[90vw] flex-col items-center gap-2"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <img
-          src={url}
-          alt={localizeUi("ui.chat.conversationmessagelightbox.expandedImage")}
-          className={
-            prompt?.trim()
-              ? "max-h-[calc(90vh-9rem)] max-w-full rounded-lg object-contain shadow-2xl"
-              : "max-h-[90vh] max-w-full rounded-lg object-contain shadow-2xl"
-          }
-        />
-        <ImagePromptPanel prompt={prompt} className="w-full max-w-3xl" />
-      </div>
-      <button
-        onClick={onClose}
-        className="absolute right-[max(1rem,var(--mari-safe-area-inset-right))] top-4 rounded-full bg-black/50 p-2 text-white/80 transition-colors hover:bg-black/70 hover:text-white"
-        aria-label={localizeUi("ui.chat.chatimagelightbox.closeImage")}
-      >
-        <X size="1.125rem" />
-      </button>
-    </div>
+      <ImagePromptPanel prompt={prompt?.trim() ?? ""} className="w-full max-w-3xl" />
+    </ImageViewer>
   );
 }

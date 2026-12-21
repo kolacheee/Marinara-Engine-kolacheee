@@ -1,4 +1,3 @@
-// ──────────────────────────────────────────────
 // Game: ruleset registry
 //
 // Reads every installed package's `ruleset.json` plus every community ruleset the user imported,
@@ -11,7 +10,6 @@
 // import can never shadow a package's ruleset and two authors' `v20` are two entries. The import
 // policy is not consulted here: turning imports off hides community rulesets from NEW games (see
 // the `/create` handler), and must never break a game that already pinned one.
-// ──────────────────────────────────────────────
 import {
   activeRulesetLayers,
   applyExperienceRulesetOverlay,
@@ -27,8 +25,10 @@ import {
   type CommunityRulesetSource,
   type RulesetDefinition,
   type RulesetRef,
+  utf8ByteLength,
+  bytesToBase64,
 } from "@marinara-engine/shared";
-import { createHash } from "node:crypto";
+import { sha256Bytes } from "../../utils/sha256.js";
 import { getDB, type DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
 import { createGameRulesetsStorage } from "../storage/game-rulesets.storage.js";
@@ -44,6 +44,7 @@ export type CommunityRulesetRow = {
   version: number;
   sourceKind: CommunityRulesetSource["kind"];
   sourceUrl: string | null;
+  origin?: "builder" | null;
   definition: string;
 };
 export type RegisteredRuleset = {
@@ -128,7 +129,7 @@ const freezesShared =
   (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.MARINARA_MEMO_FREEZE === "1";
 
 function parsedRuleset(text: string) {
-  const key = createHash("sha256").update(text).digest("base64");
+  const key = bytesToBase64(sha256Bytes(text));
   const kept = parsedByBytes.get(key);
   if (kept) {
     parsedByBytes.delete(key);
@@ -187,7 +188,7 @@ export function buildRulesetRegistry(
   });
   for (const source of ordered) {
     const owner = source.packageId ?? "(no package)";
-    const bytes = typeof source.data === "string" ? Buffer.byteLength(source.data) : source.data.byteLength;
+    const bytes = typeof source.data === "string" ? utf8ByteLength(source.data) : source.data.byteLength;
     if (bytes > RULESET_MAX_BYTES) {
       log(`Ruleset from ${owner} is ${bytes} bytes, over the ${RULESET_MAX_BYTES}-byte ceiling; dropped`);
       continue;
@@ -245,7 +246,11 @@ export function buildRulesetRegistry(
     registry.set(rulesetId, {
       definition: newest.definition,
       packageId: null,
-      source: { kind: newest.row.sourceKind, url: newest.row.sourceUrl },
+      source: {
+        kind: newest.row.sourceKind,
+        url: newest.row.sourceUrl,
+        ...(newest.row.origin === "builder" ? { builtHere: true } : {}),
+      },
       versions: new Map([...versions].map(([version, entry]) => [version, entry.definition])),
     });
   }
@@ -423,6 +428,7 @@ export async function readRulesetRegistry(db?: DB): Promise<RulesetRegistry> {
         version: row.version,
         sourceKind: row.sourceKind,
         sourceUrl: row.sourceUrl,
+        origin: row.origin ?? null,
         definition: row.definition,
       })),
     ),

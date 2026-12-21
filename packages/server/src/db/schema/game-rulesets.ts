@@ -1,4 +1,3 @@
-// ──────────────────────────────────────────────
 // Game: community rulesets
 //
 // A ruleset the user imported, from a file or from a GitHub repository, rather than one an
@@ -14,7 +13,6 @@
 // `definition` holds the EXACT bytes that were imported, never a re-serialization, so `sha256`
 // stays a statement about the file the user actually chose and a re-import of the same file is
 // recognisable as the same bytes.
-// ──────────────────────────────────────────────
 
 import { fileTable, text, integer } from "../file-schema.js";
 
@@ -43,6 +41,10 @@ export const gameRulesets = fileTable("game_rulesets", {
    *  null for none. Display only, so NOT part of the version's identity: importing the version again in
    *  another language replaces it. */
   locales: text("locales"),
+  /** "builder" for a version saved from the ruleset builder, so the Library can say the user made it
+   *  rather than imported it; null (or absent, on a row stored before it) for an imported file. Display
+   *  only, so NOT part of the version's identity. */
+  origin: text("origin", { enum: ["builder"] }),
   createdAt: text("created_at").notNull(),
 });
 

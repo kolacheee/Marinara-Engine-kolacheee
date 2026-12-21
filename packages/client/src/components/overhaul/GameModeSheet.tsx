@@ -86,7 +86,12 @@ export function GameModeSheet({
   onRemoveBar,
   renderBarIcon,
   renderPoolIcon,
-  barsNote = "shown on your Tracker Panel card",
+  barsTools,
+  barsNotice,
+  barsAlt,
+  barsNote = "shown on your Tracker panel card",
+  attributesNote,
+  poolsNote,
   footer,
 }: {
   rpgEnabled: boolean;
@@ -107,7 +112,16 @@ export function GameModeSheet({
   onRemoveBar?: (index: number) => void;
   renderBarIcon?: (index: number) => ReactNode;
   renderPoolIcon?: (index: number) => ReactNode;
+  /** Beside the bars, such as the Fields / JSON switch. */
+  barsTools?: ReactNode;
+  /** A line above the bars, such as a JSON error. */
+  barsNotice?: ReactNode;
+  /** Shown instead of the bar table and its Add button, such as the bars as JSON. */
+  barsAlt?: ReactNode;
   barsNote?: string;
+  /** What the attributes and pools are used for, beside their names. */
+  attributesNote?: string;
+  poolsNote?: string;
   footer?: ReactNode;
 }) {
   const { t: localizeUi } = useUiTranslation();
@@ -117,7 +131,12 @@ export function GameModeSheet({
     <div className="ov-sheet" data-component="OverhaulGameModeSheet">
       <div className="ov-sheet__top">
         <div>
-          <Eyebrow title={localizeUi("ui.characters.statstab.attributes")} on={rpgEnabled} onToggle={onRpgEnabled} />
+          <Eyebrow
+            title={localizeUi("ui.characters.statstab.attributes")}
+            note={attributesNote}
+            on={rpgEnabled}
+            onToggle={onRpgEnabled}
+          />
           {rpgEnabled ? (
             <>
               <div className="ov-attrs">
@@ -156,7 +175,7 @@ export function GameModeSheet({
           )}
         </div>
         <div>
-          <Eyebrow title={localizeUi("ui.characters.statstab.pools")} />
+          <Eyebrow title={localizeUi("ui.characters.statstab.pools")} note={poolsNote} />
           {rpgEnabled ? (
             <>
               <div className="ov-sheet__table">
@@ -242,7 +261,11 @@ export function GameModeSheet({
             on={barsEnabled}
             onToggle={onBarsEnabled}
           />
-          {barsEnabled ? (
+          {barsEnabled && barsTools ? <div className="ov-sheet__tools">{barsTools}</div> : null}
+          {barsEnabled ? barsNotice : null}
+          {barsEnabled && barsAlt ? (
+            barsAlt
+          ) : barsEnabled ? (
             <>
               <div className="ov-sheet__table">
                 <table>

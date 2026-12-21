@@ -1,9 +1,8 @@
-// ──────────────────────────────────────────────
 // Conversation Auto-Summaries
-// ──────────────────────────────────────────────
 // Shared daily/weekly summary generation for conversation mode.
 
-import type { DaySummaryEntry, WeekSummaryEntry } from "@marinara-engine/shared";
+import { beginBackgroundWork, type BackgroundWorkHandle } from "../background-work.js";
+import { errorMessage, type DaySummaryEntry, type WeekSummaryEntry } from "@marinara-engine/shared";
 import type { BaseLLMProvider } from "../llm/base-provider.js";
 import { tryParseJsonRecord } from "../../lib/json-repair.js";
 import { stripConversationPromptTimestamps } from "./transcript-sanitize.js";
@@ -14,20 +13,8 @@ export interface ConversationSummaryMessage {
   role: string;
   content: string | null;
   characterId?: string | null;
+  personaSnapshotName?: string | null;
   createdAt?: string | null;
-}
-
-export function countConversationMessagesAfterSummaryAnchor(
-  messages: Array<{ id?: string | null; role: string }>,
-  anchorMessageId: string | null | undefined,
-): number {
-  const isConversationMessage = (message: { role: string }) => message.role === "user" || message.role === "assistant";
-  const countAllConversationMessages = () => messages.filter(isConversationMessage).length;
-  const anchor = typeof anchorMessageId === "string" && anchorMessageId.trim() ? anchorMessageId.trim() : null;
-  if (!anchor) return countAllConversationMessages();
-  const anchorIndex = messages.findIndex((message) => message.id === anchor);
-  if (anchorIndex < 0) return countAllConversationMessages();
-  return messages.slice(anchorIndex + 1).filter(isConversationMessage).length;
 }
 
 export interface ConversationSummaryRunResult {
@@ -67,6 +54,8 @@ interface GenerateMissingConversationSummariesOptions {
   metadata: Record<string, unknown>;
   provider: BaseLLMProvider;
   model: string;
+  /** The chat being summarized, so the Working list can leave it out while it is open. */
+  chatId?: string;
   personaName: string;
   charIdToName: Map<string, string>;
   now?: Date;
@@ -186,7 +175,7 @@ function getMessageAuthor(
   personaName: string,
   charIdToName: Map<string, string>,
 ): string {
-  if (message.role === "user") return personaName;
+  if (message.role === "user") return message.personaSnapshotName ?? personaName;
   if (message.characterId && charIdToName.has(message.characterId)) return charIdToName.get(message.characterId)!;
   if (message.role === "assistant") return "Character";
   if (message.role === "narrator") return "Narrator";
@@ -244,14 +233,21 @@ function cleanJsonishResponse(raw: string): string {
 export function parseSummaryResponse(raw: string): DaySummaryEntry {
   const trimmed = raw.trim();
   const parsed = tryParseJsonRecord(cleanJsonishResponse(trimmed));
-  if (parsed) {
+  if (parsed && typeof parsed.summary === "string") {
     return {
-      summary: (typeof parsed.summary === "string" ? parsed.summary : trimmed).trim(),
+      summary: parsed.summary.trim(),
       keyDetails: Array.isArray(parsed.keyDetails)
         ? parsed.keyDetails.filter((detail): detail is string => typeof detail === "string" && detail.trim().length > 0)
         : [],
     };
   }
+  // JSON without a "summary" was cut off before it ("keyDetails" comes first) or never parsed. Saving the raw reply
+  // would store JSON as the summary and, for a week, replace that week's day summaries. Throwing records a failed
+  // run instead, which a later run retries.
+  if (/^(?:```|\{)/u.test(trimmed) || (parsed && "keyDetails" in parsed)) {
+    throw new Error('Summary reply was cut off or is not JSON with a "summary" field');
+  }
+  // A plain-prose reply is still a usable summary.
   return { summary: trimmed, keyDetails: [] };
 }
 
@@ -402,10 +398,6 @@ function weekSummarySystemPrompt(rangeLabel: string): string {
   ].join("\n");
 }
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 function storedSummaryFailureError(error: string): string {
   const sanitized = error
     .replace(/[\u0000-\u001f\u007f]+/gu, " ")
@@ -452,8 +444,32 @@ function recordSummaryFailure(
   };
 }
 
+/** Listed in the top bar's Working list while days or weeks are summarized (a chat away for a while catches up). */
 export async function generateMissingConversationSummaries(
   options: GenerateMissingConversationSummariesOptions,
+): Promise<ConversationSummaryRunResult> {
+  const listed: { job: BackgroundWorkHandle | null } = { job: null };
+  const report = (done?: number, total?: number) => {
+    if (listed.job) listed.job.update({ done, total });
+    else
+      listed.job = beginBackgroundWork({
+        kind: "conversation-summaries",
+        chatId: options.chatId,
+        using: options.model,
+        done,
+        total,
+      });
+  };
+  try {
+    return await summarizeMissing(options, report);
+  } finally {
+    listed.job?.end();
+  }
+}
+
+async function summarizeMissing(
+  options: GenerateMissingConversationSummariesOptions,
+  report: (done?: number, total?: number) => void,
 ): Promise<ConversationSummaryRunResult> {
   const rolloverHour = Math.max(0, Math.min(11, Math.floor(options.rolloverHour ?? 4)));
   const timeoutMs = options.timeoutMs ?? DEFAULT_SUMMARY_TIMEOUT_MS;
@@ -488,7 +504,8 @@ export async function generateMissingConversationSummaries(
   const failedDays: Array<{ date: string; error: string }> = [];
   const failedWeeks: Array<{ weekKey: string; error: string }> = [];
 
-  for (const bucket of bucketsToProcess) {
+  for (const [index, bucket] of bucketsToProcess.entries()) {
+    report(index, bucketsToProcess.length);
     try {
       const entry = await summarizeDayBucket(options.provider, options.model, bucket, timeoutMs, maxTokens);
       if (entry.summary || entry.keyDetails.length > 0) {
@@ -538,6 +555,7 @@ export async function generateMissingConversationSummaries(
     const messageDays = messageDaysByWeek.get(weekKey);
     if (messageDays && [...messageDays].some((dateKey) => !daySummaries[dateKey])) continue;
 
+    report();
     try {
       days.sort(
         (a, b) => parseConversationDateKey(a.dateKey).getTime() - parseConversationDateKey(b.dateKey).getTime(),

@@ -1,4 +1,6 @@
+import type { ChatSettingsFindResult, ChatSettingsMode } from "../features/chat-settings/chat-settings-find-catalog";
 import type { AddJob } from "./add-connection";
+import { isLibraryPageCommand, libraryPageCommandFor } from "./library-section-commands";
 import {
   normalizeProfessorMariNavigationQuery,
   type ProfessorMariBrowserTab,
@@ -14,6 +16,9 @@ import type {
 } from "./command-center";
 import type { CommandCenterPreviewData } from "../components/command-center/command-result-preview.types";
 import type { ChatResourceDragKind } from "./chat-resource-drag";
+
+/** How far an archived chat drops in search: an exact name drops below a not-archived chat whose name starts so. */
+const ARCHIVED_CHAT_PENALTY = 200;
 
 export type OmnibarCategory =
   | "navigation"
@@ -49,22 +54,46 @@ export type OmnibarAction =
     }
   | { kind: "refine-query"; query: string }
   | { kind: "personal-extension"; commandId: string }
+  /** Split view is open: show only the main side's page (QC panel 4 #20). */
+  | { kind: "close-split" }
   | { kind: "open-docs"; path?: string }
   | { kind: "open-faq"; itemId: string }
   | { kind: "open-global-search"; query: string }
   | { kind: "open-lorebook-entry"; lorebookId: string; entryId: string }
+  /**
+   * A Library record without an entity row of its own (QC panel 7 p2-14, p8-04): a regex script or a background
+   * by name, or the Recently deleted page.
+   */
+  | { kind: "open-library-item"; section: "regex" | "backgrounds" | "deleted-chats"; id?: string }
   | {
       kind: "create-named";
       modal: "create-character" | "create-persona" | "create-lorebook" | "create-preset";
       name: string;
     }
   | { kind: "start-character-chat"; characterId: string; characterName: string }
-  | { kind: "start-chat"; mode: "conversation" | "roleplay" | "game" }
+  /** `profile`: the setup opens on Use a Profile (Roleplay). */
+  | { kind: "start-chat"; mode: "conversation" | "roleplay" | "game"; profile?: boolean }
+  | {
+      kind: "open-chat-setting";
+      chatId: string;
+      mode: ChatSettingsMode;
+      result: ChatSettingsFindResult;
+    }
   | {
       kind: "open-chat-tool";
       chatId: string;
       tool:
-        "summary" | "lorebook" | "reply-checkup" | "search" | "regenerate" | "advanced-parameters" | "memory-recall";
+        | "summary"
+        | "lorebook"
+        | "reply-checkup"
+        | "search"
+        | "regenerate"
+        | "advanced-parameters"
+        | "memory-recall"
+        | "peek-prompt"
+        /** The chat mode's help overlay ("What's on this screen?"); `mode` says which mode's help listens. */
+        | "chat-help";
+      mode?: "conversation" | "roleplay" | "game";
     };
 
 export type OmnibarResult = {
@@ -75,7 +104,7 @@ export type OmnibarResult = {
   score: number;
   action?: OmnibarAction;
   aliases?: readonly string[];
-  /** Looser synonyms (O3): matched, but scored below a label/alias match. */
+  /** Looser synonyms: matched, but scored below a label/alias match. */
   keywords?: readonly string[];
   description?: string;
   preview?: () => CommandCenterPreviewData;
@@ -86,10 +115,17 @@ export type OmnibarResult = {
   path?: string;
   line?: number | null;
   contextLabel?: string;
+  /** A short label beside the title, such as the SillyTavern word a feature row was found by. */
+  badge?: string;
   /** Short fact shown at the row's end: a match count, a time. Never the line-2 text. */
   meta?: string;
   /** The row this one belongs to: a hit line under its chat row. */
   parentId?: string;
+  /**
+   * The record whose picture this row shows, when it is not the one its action names: a message hit shows its
+   * speaker, not the chat's cast. Null shows the row's type icon (your own message: never a character's face).
+   */
+  pictureRowId?: string | null;
   /** A chat's last activity (ms), so equal matches list the newer chat first. */
   recency?: number;
   /** Line 2 of a Continue or Recent chat row, which otherwise shows its cast. */
@@ -107,6 +143,12 @@ export type OmnibarResult = {
     label: string;
     value: string | boolean;
     options?: readonly { value: string; label: string; aliases?: readonly string[] }[];
+    /**
+     * Choice rows found by typing: the line under an option that is not the current value, and under the current one.
+     * Without them both read `label`, so an option looks as if it were already set.
+     */
+    optionDescription?: string;
+    currentDescription?: string;
     onChange: (value: string | boolean) => void;
   };
   /**
@@ -115,11 +157,13 @@ export type OmnibarResult = {
    * parent control is not in the ranked list.
    */
   chooseValue?: () => void;
+  /** Puts back the value a `chooseValue` row replaced (the Undo on its toast). */
+  undoChooseValue?: () => void;
   kind?: CommandKind;
   icon?: CommandIcon;
   /** Promoted to the empty list's single "Now" row, and why. */
   now?: "review" | "fix" | "check" | "working" | "finished" | "setup";
-  /** Shown only while typing: in the empty list it repeats a button the screen already has (slice 78). */
+  /** Shown only while typing: in the empty list it repeats a button the screen already has. */
   idleHidden?: boolean;
   availability?:
     | "available"
@@ -149,6 +193,8 @@ export type OmnibarSearchData = {
     lastActive?: number;
     /** Where the chat left off ("Speaker: last line"), shown in the Continue and Recent rows. */
     recentLine?: string;
+    /** An archived chat: search still finds it, below the chats that are not archived (owner call 18). */
+    archived?: boolean;
     preview?: () => CommandCenterPreviewData;
   })[];
   resources: readonly (ProfessorMariNavigationResource & {
@@ -455,9 +501,35 @@ export function scoreSubsequence(query: string, value: string) {
   return -1;
 }
 
+// Every keystroke scores the same few thousand titles, aliases and keywords; normalizing them
+// (Unicode decomposition + two regexes each) was most of the omnibar's typing cost. The texts barely
+// change between keystrokes, so remember them (bounded: cleared when it grows past the limit).
+const normalizedCandidates = new Map<string, string>();
+const NORMALIZED_CANDIDATES_LIMIT = 20_000;
+function normalizeCandidate(value: string) {
+  let normalized = normalizedCandidates.get(value);
+  if (normalized === undefined) {
+    if (normalizedCandidates.size >= NORMALIZED_CANDIDATES_LIMIT) normalizedCandidates.clear();
+    normalized = normalizeProfessorMariNavigationQuery(value);
+    normalizedCandidates.set(value, normalized);
+  }
+  return normalized;
+}
+
 function scoreText(query: string, values: readonly string[]) {
+  const best = scoreEachText(query, values);
+  if (best >= 100 || values.length < 2) return best;
+  // The typed words spread over the title and its aliases: "guided regenerate" finds "Guide swipes/regens with chat
+  // input" (aliases "guided", "regenerate"). Just under the same match inside one of them (QC panel 6, p5-04).
+  const words = query.split(" ");
+  if (words.length < 2) return best;
+  const all = ` ${values.map(normalizeCandidate).join(" ")}`;
+  return words.every((word) => word.length >= 2 && all.includes(` ${word}`)) ? Math.max(best, 100) : best;
+}
+
+function scoreEachText(query: string, values: readonly string[]) {
   return values.reduce((best, value) => {
-    const normalized = normalizeProfessorMariNavigationQuery(value);
+    const normalized = normalizeCandidate(value);
     if (!normalized) return best;
     if (normalized === query) return Math.max(best, 300 + normalized.length);
     if (normalized.startsWith(query)) return Math.max(best, 200 + query.length);
@@ -548,7 +620,7 @@ export function splitOmnibarAddTarget(
 }
 
 /**
- * A keyword/synonym hit ("bigger text" for Chat Font Size, O3): fixed below
+ * A keyword/synonym hit ("bigger text" for Chat Font Size): fixed below
  * every label/alias tier (the lowest of which, a substring match, starts at
  * 100 + query.length, i.e. always > 100), but still counted literal so
  * `filterOmnibarFuzzyFallback` does not discard it alongside real fuzzy noise.
@@ -565,10 +637,21 @@ function scoreKeywords(query: string, keywords: readonly string[] | undefined) {
 
 function scoreContainedText(query: string, values: readonly string[]) {
   return values.reduce((best, value) => {
-    const normalized = normalizeProfessorMariNavigationQuery(value);
+    const normalized = normalizeCandidate(value);
     if (normalized.length < 2 || normalized.length >= query.length) return best;
-    return query.includes(normalized) ? Math.max(best, 150 + normalized.length) : best;
+    // Whole words only: "wrenquick" does not contain the chat "Wren" (QC panel 4 #21), "talk to wren" does.
+    return ` ${query} `.includes(` ${normalized} `) ? Math.max(best, 150 + normalized.length) : best;
   }, -1);
+}
+
+/** Above everything a word can only appear in (feature rows sit at 900), like Open Mari's 1000. */
+const PAGE_NAME_SCORE = 1000;
+
+/** The whole query is the page's name or one of its words, with an optional "open"/"go to" in front. */
+function pageNameMatches(query: string, command: { title: string; aliases?: readonly string[] }) {
+  const bare = query.replace(/^(?:open|show|go\s+to)\s+/, "").trim();
+  if (!bare) return false;
+  return [command.title, ...(command.aliases ?? [])].some((value) => normalizeCandidate(value) === bare);
 }
 
 function scoreIntent(
@@ -624,7 +707,7 @@ export function filterOmnibarFuzzyFallback<T extends Pick<OmnibarResult, "id" | 
 
 /**
  * What a query is matched against: the entity part of a sentence, then the
- * whole query. Shared by the search and every row's highlight (slice 79).
+ * whole query. Shared by the search and every row's highlight.
  */
 export function omnibarMatchQueries(
   query: string,
@@ -672,7 +755,17 @@ export function searchOmnibar(query: string, data: OmnibarSearchData): OmnibarRe
     const contextualRepair =
       intent?.kind === "repair" &&
       (command.availability?.status === "requires-capability" || data.context?.error?.resultIds.includes(command.id));
-    if (score >= 0 || contextualRepair)
+    // A Library page named outright ("presets", "open presets", "regex") leads the list, above guides and FAQ
+    // answers that only mention the word (IA14). It names itself the Top hit, like typing Mari's name does.
+    const namesPage =
+      isLibraryPageCommand(command.id) &&
+      (pageNameMatches(fullQuery, command) ||
+        pageNameMatches(searchQuery, command) ||
+        (intent?.kind === "navigate" &&
+          !intent.targetQuery &&
+          intent.objectCategory !== undefined &&
+          libraryPageCommandFor(intent.objectCategory) === command.id));
+    if (score >= 0 || contextualRepair || namesPage)
       results.push(
         finishResult(
           {
@@ -681,8 +774,9 @@ export function searchOmnibar(query: string, data: OmnibarSearchData): OmnibarRe
             kind: command.kind,
             icon: command.icon,
             availability: command.availability,
-            score: contextualRepair ? Math.max(score, 80) : score,
-            matchKind: score >= 0 ? (score < 100 ? "fuzzy" : "literal") : undefined,
+            score: namesPage ? PAGE_NAME_SCORE : contextualRepair ? Math.max(score, 80) : score,
+            matchKind: namesPage || score >= 100 ? "literal" : score >= 0 ? "fuzzy" : undefined,
+            ...(namesPage ? { group: "top-hit" as const } : {}),
           },
           intent,
           data,
@@ -690,7 +784,9 @@ export function searchOmnibar(query: string, data: OmnibarSearchData): OmnibarRe
       );
   }
   for (const chat of data.chats) {
-    const score = Math.max(scoreText(searchQuery, [chat.name]), scoreText(fullQuery, [chat.name]));
+    const nameScore = Math.max(scoreText(searchQuery, [chat.name]), scoreText(fullQuery, [chat.name]));
+    // An archived chat still matches, but ranks under the chats that are not archived (owner call 18).
+    const score = chat.archived && nameScore >= 0 ? Math.max(0, nameScore - ARCHIVED_CHAT_PENALTY) : nameScore;
     if (score >= 0)
       results.push(
         finishResult(
@@ -700,7 +796,8 @@ export function searchOmnibar(query: string, data: OmnibarSearchData): OmnibarRe
             category: "chat",
             target: { kind: "chat", chatId: chat.id },
             score,
-            matchKind: score < 100 ? "fuzzy" : "literal",
+            // The kind of match is the name's own, so a lowered archived chat is not dropped as a typo fallback.
+            matchKind: nameScore < 100 ? "fuzzy" : "literal",
             description: chat.description,
             recentLine: chat.recentLine,
             recency: chat.lastActive,
@@ -771,7 +868,15 @@ export function searchOmnibar(query: string, data: OmnibarSearchData): OmnibarRe
         ),
       );
   }
-  return (intent?.objectCategory ? results.filter((item) => item.category === intent.objectCategory) : results)
+  // "new character" / "open presets" narrow to that kind of item, but keep the commands that act on the kind
+  // itself: its Create/Import command and its Library page (QC Nov 21 IA13).
+  const objectCategory = intent?.objectCategory;
+  const keepForKind = (item: OmnibarResult) =>
+    item.category === objectCategory ||
+    item.id === `create-${objectCategory}` ||
+    item.id === `import-${objectCategory}` ||
+    (objectCategory !== undefined && item.id === libraryPageCommandFor(objectCategory));
+  return (objectCategory ? results.filter(keepForKind) : results)
     .map((item) => withMatchRanges(item, [searchQuery, fullQuery]))
     .sort(
       (a, b) =>
@@ -797,15 +902,28 @@ export function getUnambiguousOmnibarResult(results: readonly OmnibarResult[]): 
 
 /**
  * Chats and messages are navigation rows: a first tap should open them, not
- * expand a preview the user did not ask for (F4, slice 41). Characters and
+ * expand a preview the user did not ask for. Characters and
  * agents are the same kind of navigation row, just reached via a `resource`
- * target instead of `chat` (O4 item 7).
+ * target instead of `chat`.
  */
+const DIRECT_TAP_RESOURCE_CATEGORIES = new Set<OmnibarCategory>([
+  "character",
+  "agent",
+  "persona",
+  "lorebook",
+  "preset",
+  "connection",
+]);
+
 export function resultOpensDirectlyOnTap(result: Pick<OmnibarResult, "target" | "action" | "category">): boolean {
+  // Phone/tablet panel (Nov 13): docs, settings and every Library item open on the first tap too; the
+  // preview-first tap looked broken to newcomers and closed the keyboard for nothing.
   return (
     result.target?.kind === "chat" ||
     result.action?.kind === "goto-message" ||
-    (result.target?.kind === "resource" && (result.category === "character" || result.category === "agent"))
+    result.category === "docs" ||
+    result.category === "settings" ||
+    (result.target?.kind === "resource" && DIRECT_TAP_RESOURCE_CATEGORIES.has(result.category))
   );
 }
 

@@ -88,6 +88,8 @@ export async function startRoleplayVideoHarness(name: string) {
       agent: [] as string[],
       comfy: [] as string[],
       images: 0,
+      /** Image request bodies, newest last. */
+      imageBodies: [] as string[],
     };
     // beforeVideo runs once when the next clip reaches the video service (after the reply is saved).
     const hooks: { beforeVideo: (() => Promise<void>) | null } = { beforeVideo: null };
@@ -121,6 +123,7 @@ export async function startRoleplayVideoHarness(name: string) {
       }
       if (url.endsWith("/images/generations")) {
         requests.images++;
+        requests.imageBodies.push(body);
         return json({ data: [{ b64_json: png.toString("base64") }] });
       }
       const messages = JSON.stringify(JSON.parse(body).messages ?? []);
@@ -231,8 +234,9 @@ export async function startRoleplayVideoHarness(name: string) {
       const bramPng = Buffer.concat([png, Buffer.from("bram")]);
       writeFileSync(join(fixtureDir, "avatars", "james.png"), personaPng);
       writeFileSync(join(fixtureDir, "avatars", "bram.png"), bramPng);
-      const james = await characters.createPersona("James", "The player.", "/api/avatars/file/james.png", {
-        appearance: "James stands 6'3 with dark blue eyes",
+      const james = await characters.createPersona({
+        persona: { name: "James", description: "The player.", appearance: "James stands 6'3 with dark blue eyes" },
+        avatarPath: "/api/avatars/file/james.png",
       });
       const bram = await characters.create(
         characterDataSchema.parse({ name: "Bram", extensions: { appearance: "Bram wears a red scarf" } }),

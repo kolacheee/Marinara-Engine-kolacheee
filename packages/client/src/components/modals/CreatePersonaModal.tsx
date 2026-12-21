@@ -1,32 +1,78 @@
 // ──────────────────────────────────────────────
-// Modal: Create Persona (name only)
+// Modal: Create Persona (avatar + name, like Create Character)
 // ──────────────────────────────────────────────
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Modal } from "../ui/Modal";
-import { useCreatePersona } from "../../hooks/use-characters";
+import { SHEET_BUTTON_PRIMARY, SHEET_BUTTON_QUIET } from "../ui/neutral-surface-styles";
+import { useUpdateChat } from "../../hooks/use-chats";
+import { toast } from "sonner";
+import { showConfirmDialog } from "../../lib/app-dialogs";
+import { useCreatePersona, useUploadPersonaAvatar } from "../../hooks/use-characters";
 import { useUIStore } from "../../stores/ui.store";
-import { Loader2, User } from "lucide-react";
+import { UserPlus } from "lucide-react";
+import { CreateCardAvatarPicker } from "./CreateCardAvatarPicker";
 import { useTranslation as useUiTranslation } from "react-i18next";
+import { Spinner } from "../ui/Spinner";
 
 interface Props {
   open: boolean;
   onClose: () => void;
   defaultName?: string;
+  /**
+   * Made from a chat's persona picker: the new persona becomes that chat's persona and you stay in the chat, with
+   * "Edit details" on the toast to fill it in later (QC panel 3 #11). Without it, its editor opens as before.
+   */
+  forChatId?: string | null;
 }
 
-export function CreatePersonaModal({ open, onClose, defaultName = "" }: Props) {
+export function CreatePersonaModal({ open, onClose, defaultName = "", forChatId = null }: Props) {
   const { t: localizeUi } = useUiTranslation();
+  const nameId = useId();
   const createPersona = useCreatePersona();
+  const updateChat = useUpdateChat();
+  const uploadAvatar = useUploadPersonaAvatar();
   const openPersonaDetail = useUIStore((s) => s.openPersonaDetail);
   const [name, setName] = useState(defaultName);
+  const [avatarDataUrl, setAvatarDataUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) setName(defaultName);
+    if (open) {
+      setName(defaultName);
+      setAvatarDataUrl(null);
+    }
   }
 
   const reset = () => {
     setName("");
+    setAvatarDataUrl(null);
+  };
+
+  // Pull, backdrop, Esc and Cancel all ask before throwing away a typed name or a picked picture.
+  const guardedClose = async () => {
+    const dirty = name.trim() !== defaultName.trim() || avatarDataUrl !== null;
+    if (
+      dirty &&
+      !(await showConfirmDialog({
+        title: localizeUi("ui.stateEditor.discard.title"),
+        message: localizeUi("ui.stateEditor.discard.message"),
+        confirmLabel: localizeUi("ui.stateEditor.discard.confirm"),
+        cancelLabel: localizeUi("ui.stateEditor.discard.cancel"),
+        tone: "destructive",
+      }))
+    )
+      return;
+    onClose();
+    reset();
+  };
+
+  const handleAvatarPick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setAvatarDataUrl(reader.result as string);
+    reader.readAsDataURL(file);
   };
 
   const handleCreate = async () => {
@@ -37,9 +83,34 @@ export function CreatePersonaModal({ open, onClose, defaultName = "" }: Props) {
         description: "",
       });
       const personaId = (result as { id: string })?.id;
+      const personaName = name.trim();
+      if (personaId && avatarDataUrl) {
+        try {
+          await uploadAvatar.mutateAsync({ id: personaId, avatar: avatarDataUrl });
+        } catch {
+          // Not fatal: the persona is made, and the picture can be added in its editor.
+        }
+      }
       onClose();
       reset();
-      if (personaId) openPersonaDetail(personaId);
+      if (!personaId) return;
+      if (!forChatId) {
+        openPersonaDetail(personaId);
+        return;
+      }
+      // The modal is closed (unmounted) by now, and per-call mutate() callbacks are dropped on unmount, so wait on
+      // the promise instead.
+      void updateChat
+        .mutateAsync({ id: forChatId, personaId, personaCharacterId: null })
+        .then(() =>
+          toast.success(localizeUi("ui.modals.createpersonamodal.selectedForChat", { name: personaName }), {
+            action: {
+              label: localizeUi("ui.modals.createpersonamodal.editDetails"),
+              onClick: () => openPersonaDetail(personaId),
+            },
+          }),
+        )
+        .catch(() => {});
     } catch {
       // stay in modal on failure
     }
@@ -48,27 +119,40 @@ export function CreatePersonaModal({ open, onClose, defaultName = "" }: Props) {
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={guardedClose}
       title={localizeUi("ui.modals.createpersonamodal.createPersona")}
       width="max-w-sm"
+      closeButtonClassName="max-sm:hidden"
+      footer={
+        <>
+          <button
+            onClick={handleCreate}
+            disabled={!name.trim() || createPersona.isPending || uploadAvatar.isPending}
+            className={SHEET_BUTTON_PRIMARY}
+          >
+            {createPersona.isPending || uploadAvatar.isPending ? <Spinner size="sm" /> : <UserPlus size="0.75rem" />}
+            {localizeUi("ui.modals.createpersonamodal.createPersona")}
+          </button>
+          <button onClick={guardedClose} className={SHEET_BUTTON_QUIET}>
+            {localizeUi("chat.delete.dialog.cancel")}
+          </button>
+        </>
+      }
     >
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 shadow-lg shadow-emerald-400/20">
-            <User size="1.375rem" className="text-white" />
-          </div>
-          <div className="flex-1">
-            <p className="text-xs text-[var(--muted-foreground)]">
-              {localizeUi("ui.modals.createpersonamodal.personasDefineYourIdentityAndDescriptionThatGetInjected")}
-            </p>
-          </div>
-        </div>
+      <div className="flex flex-col items-center gap-4">
+        {/* Avatar picker, the same as in Create character (QC panel 3, p3-18; panel 7 p10-16) */}
+        <CreateCardAvatarPicker avatarDataUrl={avatarDataUrl} onChoose={() => fileInputRef.current?.click()} />
+        <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarPick} />
+        <p className="w-full text-xs text-[var(--muted-foreground)]">
+          {localizeUi("ui.modals.createpersonamodal.personasDefineYourIdentityAndDescriptionThatGetInjected")}
+        </p>
 
-        <label className="flex flex-col gap-1">
-          <span className="text-xs font-medium text-[var(--muted-foreground)]">
+        <div className="w-full">
+          <label htmlFor={nameId} className="mb-1 block text-xs font-medium text-[var(--muted-foreground)]">
             {localizeUi("ui.modals.createcharactermodal.name")}
-          </span>
+          </label>
           <input
+            id={nameId}
             value={name}
             onChange={(e) => setName(e.target.value)}
             autoFocus
@@ -76,28 +160,8 @@ export function CreatePersonaModal({ open, onClose, defaultName = "" }: Props) {
             onKeyDown={(e) => {
               if (e.key === "Enter") handleCreate();
             }}
-            className="w-full rounded-lg bg-[var(--secondary)] px-3 py-2 text-sm outline-none ring-1 ring-transparent transition-shadow focus:ring-[var(--primary)]"
+            className="w-full rounded-lg bg-[var(--secondary)] px-3 py-2 text-sm outline-none ring-1 ring-transparent transition-shadow focus:ring-[var(--primary)] max-sm:text-base"
           />
-        </label>
-
-        <div className="flex justify-end gap-2 border-t border-[var(--border)] pt-3">
-          <button
-            onClick={() => {
-              onClose();
-              reset();
-            }}
-            className="rounded-lg px-4 py-2 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)]"
-          >
-            {localizeUi("chat.delete.dialog.cancel")}
-          </button>
-          <button
-            onClick={handleCreate}
-            disabled={!name.trim() || createPersona.isPending}
-            className="flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-xs font-medium text-[var(--primary-foreground)] transition-all hover:opacity-90 disabled:opacity-50"
-          >
-            {createPersona.isPending ? <Loader2 size="0.75rem" className="animate-spin" /> : <User size="0.75rem" />}
-            {localizeUi("ui.modals.createcharactermodal.create")}
-          </button>
         </div>
       </div>
     </Modal>

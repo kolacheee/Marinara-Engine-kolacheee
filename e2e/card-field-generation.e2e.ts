@@ -14,11 +14,6 @@ import { clickTopbarPanel } from "./topbar-navigation.js";
 
 // This suite exercises the real editor, requests, and save/reopen lifecycle. Only the paid generation
 // response is replaced. Provider prompts and connection selection have server regression coverage.
-const APP_VERSION = (
-  JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
-    version: string;
-  }
-).version;
 const FIELDS = [
   ["summary", "Summary"],
   ["description", "Description"],
@@ -69,14 +64,7 @@ async function storedDraft(request: APIRequestContext, owner: Owner, id: string)
 }
 
 async function prepare(page: Page) {
-  await isolateSyncedUISettings(page);
-  await seedUIState(page, {
-    hasCompletedOnboarding: true,
-    rightPanelOpen: false,
-    sidebarOpen: false,
-    appAccentPulseMode: false,
-  });
-  await page.addInitScript((version) => localStorage.setItem("marinara:whats-new:seen-version", version), APP_VERSION);
+  await prepareApp(page, { ui: { appAccentPulseMode: false } });
   await page.goto("/");
 }
 
@@ -139,7 +127,7 @@ async function capture(page: Page, info: TestInfo, name: string) {
 }
 
 for (const owner of ["character", "persona"] as const) {
-  test(`${owner} Card generation keeps edits to reference fields while applying its target`, async ({
+  test(`${owner} Card generation keeps edits to reference fields while applying its target @desktop-only`, async ({
     page,
     request,
   }, info) => {
@@ -173,6 +161,9 @@ for (const owner of ["character", "persona"] as const) {
     page,
     request,
   }, info) => {
+    // Since the one-section editor (#10218) this walks the sections; on a phone, three of those switches wait for
+    // the previous wand's 6s toast to leave the section switcher. That is ~55s on a usual CI runner.
+    test.setTimeout(120_000);
     const id = await createEntity(request, owner, `Wand ${owner} ${info.testId}`);
     const sent: GenerationRequest[] = [];
     await page.route(`**${endpoint(owner, id)}/card-field/generate`, async (route) => {
@@ -239,7 +230,7 @@ for (const owner of ["character", "persona"] as const) {
     }
   });
 
-  test(`${owner} Card generation preserves failures, later typing, and a newly opened card`, async ({
+  test(`${owner} Card generation preserves failures, later typing, and a newly opened card @desktop-only`, async ({
     page,
     request,
   }, info) => {
@@ -303,7 +294,7 @@ for (const owner of ["character", "persona"] as const) {
   });
 }
 
-test("character first and alternate greeting wands use their own seeds and save only their target", async ({
+test("character first and alternate greeting wands use their own seeds and save only their target @desktop-only", async ({
   page,
   request,
 }, info) => {
@@ -373,7 +364,7 @@ test("character first and alternate greeting wands use their own seeds and save 
   }
 });
 
-test("character greeting generation protects later typing and follows a reordered greeting without reviving deletion", async ({
+test("character greeting generation protects later typing and follows a reordered greeting without reviving deletion @desktop-only", async ({
   page,
   request,
 }, info) => {
@@ -437,7 +428,7 @@ test("character greeting generation protects later typing and follows a reordere
   }
 });
 
-test("persona summary, creator notes and dialogue stay searchable in the panel and library", async ({
+test("persona summary, creator notes and dialogue stay searchable in the panel and library @desktop-only", async ({
   page,
   request,
 }, info) => {

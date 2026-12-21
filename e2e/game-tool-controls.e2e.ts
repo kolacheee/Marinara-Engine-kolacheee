@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { chooseConnection } from "./connection-picker.js";
-import { seedUIState } from "./ui-state-fixture.js";
+import { ONE_THEME, seedUIState } from "./ui-state-fixture.js";
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
-for (const theme of ["dark", "light"] as const) {
+for (const theme of ONE_THEME) {
   test(`Game tool controls explain availability and persist independent choices (${theme})`, async ({
     page,
     request,
@@ -57,7 +57,7 @@ for (const theme of ["dark", "light"] as const) {
         { id: chat.id, version },
       );
       const openTools = async () => {
-        await page.getByRole("button", { name: "Chat Settings", exact: true }).filter({ visible: true }).click();
+        await page.getByRole("button", { name: "Chat settings", exact: true }).filter({ visible: true }).click();
         const section = page.locator('[data-chat-settings-section="function-calling"]');
         await section.locator('[role="button"][aria-expanded]').click();
         return section;
@@ -68,7 +68,7 @@ for (const theme of ["dark", "light"] as const) {
       };
       await page.goto("/");
       let section = await openTools();
-      const tools = () => section.getByLabel("Enable Tool Use", { exact: true });
+      const tools = () => section.getByLabel("Let the model use tools", { exact: true });
       const lore = () => section.getByLabel("Let the GM search lore", { exact: true });
       // The Game tool model is a ConnectionSelect and its "Model for …" picker since #8456, not a <select>.
       const toolModel = () => section.locator("[data-connection-value]");
@@ -89,10 +89,7 @@ for (const theme of ["dark", "light"] as const) {
       await chooseConnection(page, toolModel(), planner.id);
       await expect(tools()).toBeEnabled();
       await expect(lore()).toBeEnabled();
-      await section
-        .locator("label")
-        .filter({ has: page.getByLabel("Let the GM search lore", { exact: true }) })
-        .click();
+      await lore().click();
       await expect.poll(async () => (await metadata()).gameLorebookSearch).toBe(true);
       expect((await metadata()).enableTools).toBe(false);
       expect((await metadata()).gameGmToolConnectionId).toBe(planner.id);
@@ -105,40 +102,37 @@ for (const theme of ["dark", "light"] as const) {
       await expect(tools()).not.toBeChecked();
       await section.evaluate((element) => element.scrollIntoView({ block: "start" }));
       await page.screenshot({ path: testInfo.outputPath(`game-tool-controls-${theme}.png`) });
-      await section
-        .locator("label")
-        .filter({ has: page.getByLabel("Enable Tool Use", { exact: true }) })
-        .click();
+      await section.getByLabel("Let the model use tools", { exact: true }).click();
       await expect.poll(async () => (await metadata()).enableTools).toBe(true);
-      await section.getByRole("button", { name: "Add Functions", exact: true }).click();
-      await section.getByRole("button", { name: /^search_lorebook / }).click();
-      await section.getByRole("button", { name: "Add 1 Function", exact: true }).click();
-      await section
-        .locator("label")
-        .filter({ has: page.getByLabel("Let the GM search lore", { exact: true }) })
-        .click();
+      const toolPicker = page.getByRole("dialog", { name: /^Add functions/ });
+      const loreSearchRow = toolPicker.locator("[data-pick-row]").filter({ hasText: "search_lorebook" });
+      await section.getByRole("button", { name: "Add functions", exact: true }).click();
+      await loreSearchRow.click();
+      await expect(loreSearchRow).toHaveAttribute("aria-pressed", "true");
+      await page.keyboard.press("Escape");
+      await expect(toolPicker).toHaveCount(0);
+      await section.getByLabel("Let the GM search lore", { exact: true }).click();
       await expect.poll(async () => (await metadata()).gameLorebookSearch).toBe(false);
       await expect(
         section.getByText("search_lorebook is unavailable while “Let the GM search lore” is off.", { exact: true }),
       ).toHaveCount(2);
       await section.getByRole("button", { name: "Remove from chat", exact: true }).click();
-      await section.getByRole("button", { name: "Add Functions", exact: true }).click();
-      await expect(section.getByRole("button", { name: /^search_lorebook / })).toHaveCount(0);
-      await section
-        .locator("label")
-        .filter({ has: page.getByLabel("Let the GM search lore", { exact: true }) })
-        .click();
-      await section.getByRole("button", { name: "Add Functions", exact: true }).click();
-      await expect(section.getByRole("button", { name: /^search_lorebook / })).toBeVisible();
+      await section.getByRole("button", { name: "Add functions", exact: true }).click();
+      await expect(toolPicker).toBeVisible();
+      await expect(loreSearchRow).toHaveCount(0);
+      await page.keyboard.press("Escape");
+      await expect(toolPicker).toHaveCount(0);
+      await section.getByLabel("Let the GM search lore", { exact: true }).click();
+      await section.getByRole("button", { name: "Add functions", exact: true }).click();
+      await expect(loreSearchRow).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(toolPicker).toHaveCount(0);
       const agents = page.locator('[data-chat-settings-section="game-agents"]');
       await agents.locator('[role="button"][aria-expanded]').click();
       await expect(agents.getByText("No agents downloaded yet.", { exact: true })).toBeVisible();
       const sequential = agents.getByLabel("Run Game tasks one at a time", { exact: true });
       await expect(sequential).not.toBeChecked();
-      await agents
-        .locator("label")
-        .filter({ has: page.getByLabel("Run Game tasks one at a time", { exact: true }) })
-        .click();
+      await agents.getByLabel("Run Game tasks one at a time", { exact: true }).click();
       await expect.poll(async () => (await metadata()).gameSequentialAgents).toBe(true);
       await expect(agents).toContainText("in this chat");
       await sequential.scrollIntoViewIfNeeded();

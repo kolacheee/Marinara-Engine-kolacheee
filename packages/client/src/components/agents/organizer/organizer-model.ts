@@ -17,6 +17,8 @@ export const ORGANIZER_SECTIONS: readonly OrganizerSectionId[] = [...CAPABILITY_
 export type OrganizerPage =
   | { kind: "home" }
   | { kind: "updates" }
+  /** New layout: Custom sources (GitHub agent repositories) as a page of its own. */
+  | { kind: "sources" }
   | { kind: "installed" }
   | { kind: "notInstalled" }
   | { kind: "section"; id: OrganizerSectionId }
@@ -25,8 +27,13 @@ export type OrganizerPage =
 export function sectionOf(entry: OrganizerEntry): OrganizerSectionId {
   if (entry.store) return entry.store.section;
   if (isAppCapabilityPackage(entry.manifest)) return "apps";
-  if (entry.category === "writer") return "writing";
-  if (entry.category === "tracker") return "trackers";
+  return sectionOfAgentCategory(entry.category);
+}
+
+/** The Agents page section for an agent the catalog doesn't place: its Writer or Tracker group, else More agents. */
+export function sectionOfAgentCategory(category: string | undefined): OrganizerSectionId {
+  if (category === "writer") return "writing";
+  if (category === "tracker") return "trackers";
   return "more";
 }
 
@@ -51,6 +58,27 @@ export function taglineOf(entry: OrganizerEntry, description = entry.manifest.de
   if (entry.store?.tagline) return entry.store.tagline;
   const sentence = description.split(/(?<=\.)\s/)[0] ?? "";
   return sentence.length > 90 ? `${sentence.slice(0, 89)}…` : sentence;
+}
+
+/**
+ * How many agents an Installed search matches that aren't installed, so an empty Installed search can offer the same
+ * search on Available. Zero without a search or off the Installed tab. `needle` is the trimmed, lowercased search.
+ */
+export function availableSearchMatchCount(
+  entries: readonly OrganizerEntry[],
+  installedIds: { has(id: string): boolean },
+  needle: string,
+  tab: string,
+): number {
+  if (!needle || tab !== "installed") return 0;
+  return entries.filter(
+    (entry) =>
+      !installedIds.has(entry.manifest.id) &&
+      [entry.manifest.name, entry.manifest.id, entry.manifest.description, taglineOf(entry)]
+        .join(" ")
+        .toLowerCase()
+        .includes(needle),
+  ).length;
 }
 
 /** The store logo first; an installed app without one shows its Home tab icon, then the cover. */
@@ -113,6 +141,7 @@ const OFFICIAL_PACKAGE_MODES: Readonly<Record<string, readonly CatalogMode[]>> =
   "world-state": ["roleplay"],
   "2d-avatars": ["roleplay", "game"],
   "3d-avatars": ["roleplay", "game"],
+  blackjack: ["conversation"],
   eightball: ["conversation"],
   chess: ["conversation"],
   combat: ["roleplay"],
@@ -132,6 +161,7 @@ const OFFICIAL_PACKAGE_MODES: Readonly<Record<string, readonly CatalogMode[]>> =
   "ruleset-5e-2014": ["game"],
   "tic-tac-toe": ["conversation"],
   uno: ["conversation"],
+  wordle: ["conversation"],
 });
 
 export const MODE_BADGES: Record<CatalogMode, { labelKey: string; className: string }> = {

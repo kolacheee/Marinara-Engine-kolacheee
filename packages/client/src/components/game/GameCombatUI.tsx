@@ -2,7 +2,6 @@ import { artPortraitFor } from "@marinara-engine/shared";
 import { ArtIcon } from "./ArtIcon";
 import { CombatAiControls } from "./CombatAiControls";
 import { RulesetSpendToggle } from "./RulesetSpendToggle";
-// ──────────────────────────────────────────────
 // Game: Turn-Based Combat UI
 //
 // Classic JRPG/FF-style battle screen with:
@@ -13,7 +12,6 @@ import { RulesetSpendToggle } from "./RulesetSpendToggle";
 // - Floating damage numbers
 // - Status effect icons
 // - Victory / defeat overlays
-// ──────────────────────────────────────────────
 import {
   useCallback,
   useEffect,
@@ -28,14 +26,21 @@ import { marinaraSkillEstimateLabel } from "../../lib/marinara-skill-estimate";
 import { cn } from "../../lib/utils";
 import { GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
 import { useRenderTimer } from "../../lib/perf-diagnostics";
+import { useOverhaulLook } from "../../stores/overhaul.store";
 import { audioManager } from "../../lib/game-audio";
 import { getOrCreateCachedTTSAudioBlob } from "../../lib/tts-audio-cache";
-import { normalizeTTSCharacterName, resolveTTSVoiceForSpeaker, splitTTSChunks } from "../../lib/tts-dialogue";
+import {
+  getTTSNpcChosenVoice,
+  normalizeTTSCharacterName,
+  resolveTTSVoiceForSpeaker,
+  splitTTSChunks,
+} from "../../lib/tts-dialogue";
 import { normalizeGameTtsEmotion } from "../../lib/game-tts-emotion";
 import { ttsService } from "../../lib/tts-service";
 import { useGameAssetManifest } from "../../hooks/use-game-assets";
 import { useCombatRound } from "../../hooks/use-game";
 import { useTTSConfig } from "../../hooks/use-tts";
+import { useGameModeStore } from "../../stores/game-mode.store";
 import { AnimatedText } from "./AnimatedText";
 import {
   combatInterruptFields,
@@ -82,11 +87,17 @@ import {
 } from "lucide-react";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { TokenPicture } from "./TokenPicture";
+import { useCombatNarration } from "../../lib/combat-narration";
+import { COMBAT_NARRATION_MAX_BEATS, type CombatNarrationBeat } from "@marinara-engine/shared";
+import type { TFunction } from "i18next";
+import { Spinner } from "../ui/Spinner";
+import { NARROW_PHONE_QUERY, useMatchMedia } from "../../hooks/use-match-media";
+import { useDismiss } from "../../hooks/use-dismiss";
 
 // `combatant.sprite` is populated either from a real avatar URL (player party,
 // from the character sheet's `avatarUrl`) or from the encounter LLM, which is
 // instructed to emit "emoji or brief visual description" (see
-// `packages/server/src/routes/encounter.routes.ts`). Treat the field as a
+// `packages/server/src/services/game/combat-encounter-prompts.ts`). Treat the field as a
 // shape-tagged value so the renderer picks `<img>`, an emoji glyph, or the
 // initials fallback instead of stuffing free text into `<img src>`.
 type SpriteKind = { kind: "url"; value: string } | { kind: "emoji"; value: string } | { kind: "none" };
@@ -209,6 +220,7 @@ function sanitizeCombatSkills(skills: unknown): Combatant["skills"] {
       skill.unavailable === "unchanneled"
     )
       next.unavailable = skill.unavailable;
+    if (skill.takesAction === true) next.takesAction = true;
     if (typeof skill.aims === "string") next.aims = skill.aims as CombatSkill["aims"];
     const estimate = skill.estimate as CombatSkill["estimate"] | undefined;
     if (
@@ -395,26 +407,9 @@ function sanitizeCombatantForRound(combatant: Combatant): Omit<Combatant, "sprit
   };
 }
 
-// Mobile layout breakpoint. Uses Tailwind's `sm` boundary so the existing
-// desktop classes (`sm:`, `md:`, `lg:`, `xl:`) continue to apply unchanged on
-// the desktop branch and the mobile branch only renders below 640px.
-function useIsCombatMobile(): boolean {
-  const [isMobile, setIsMobile] = useState<boolean>(() =>
-    typeof window !== "undefined" ? window.matchMedia("(max-width: 639px)").matches : false,
-  );
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mq = window.matchMedia("(max-width: 639px)");
-    const handler = (event: MediaQueryListEvent) => setIsMobile(event.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
-  return isMobile;
-}
-
 type MobileDrawerKind = null | "mechanics" | "cues" | "log" | "party";
 
-// ── Types ──
+// Types
 
 type CombatPhase =
   | "intro"
@@ -444,6 +439,10 @@ interface CombatLogEntry {
   id: string;
   text: string;
   tone?: "system" | "action" | "status";
+  /** The blow this line tells, for battle narration: its prose replaces `text` once it arrives. */
+  beat?: string;
+  /** The blow's numbers, shown after its prose ("24 damage!"). */
+  tail?: string;
 }
 
 type CombatImpactTone = "hit" | "critical" | "miss" | "heal" | "reaction";
@@ -495,9 +494,11 @@ function CombatantSpriteVisual({
 }
 
 interface GameCombatUIProps {
-  /** The game's elements (worldgen W6c), whose own colours mark an aura. */
+  /** The game's elements, whose own colours mark an aura. */
   elements?: WorldElementSet;
   directed?: {
+    /** The fight's own identity: a restored or branched fight under the same screen is told afresh. */
+    instanceId?: string;
     actorId?: string;
     canAct: boolean;
     /** The fight waits on a choice shown beside it (sparing yielded foes): no "resolving" spinner. */
@@ -506,6 +507,8 @@ interface GameCombatUIProps {
     outcome?: "victory" | "defeat" | "flee";
     onAction: (action: CombatPlayerAction) => void;
     onControl: (id: string, controller: "manual" | "ai") => void;
+    /** The director's log, its lines already in the player's language: what the combat log shows. */
+    log?: Array<{ id: number; kind: string; text: string; params?: Record<string, string | number> }>;
     /** A companion's standing orders, or null to go back to its default. */
     onOrders?: (id: string, orders: CombatOrders | null) => void;
     /** Present only for a fight the game's own ruleset resolves. The stage above is unchanged (the
@@ -524,7 +527,7 @@ interface GameCombatUIProps {
       onYield?: () => void;
       /** Whether the player picks their own symbol spends (1.382). */
       onSpends?: (choose: boolean) => void;
-      /** A carried item taken in hand, and the stack a weapon shoots first (2026-10-26). */
+      /** A carried item taken in hand, and the stack a weapon shoots first. */
       onDraw?: (unitId: string, item: number) => void;
       onAmmo?: (unitId: string, weapon: number, stack: number) => void;
     };
@@ -568,7 +571,7 @@ interface GameCombatUIProps {
   isStreaming?: boolean;
 }
 
-// ── Constants ──
+// Constants
 
 const ACTION_MENU = [
   { id: "attack", label: "Attack", icon: Sword, color: "text-red-400" },
@@ -765,7 +768,7 @@ function combatItemTargetsEnemies(effect?: CombatItemEffect): boolean {
   return effect?.target === "enemy" || effect?.target === "any";
 }
 
-// ── Component ──
+// Component
 
 export function GameCombatUI({
   elements,
@@ -831,6 +834,7 @@ export function GameCombatUI({
 
   const combatRound = useCombatRound();
   const { data: ttsConfig } = useTTSConfig();
+  const gameNpcs = useGameModeStore((s) => s.npcs);
   const { data: manifest } = useGameAssetManifest();
   const assets = manifest?.assets ?? null;
 
@@ -843,10 +847,11 @@ export function GameCombatUI({
   const combatVoicePendingRef = useRef<Map<string, AbortController>>(new Map());
   const combatVoiceSequenceRef = useRef(0);
   const lastAutoPlayedCombatVoiceGroupRef = useRef<string | null>(null);
-  // Mobile is treated as a separate render path below — `useIsCombatMobile()` toggles
+  // Mobile is treated as a separate render path below — `isMobile` toggles
   // between the existing desktop tree and a sticky-bottom-action-sheet layout. Drawers
   // (Mechanics / Cues / Log / Party) replace inline panels that don't fit on small screens.
-  const isMobile = useIsCombatMobile();
+  // Tailwind's `sm` boundary, so the desktop classes (`sm:`, `md:`, `lg:`, `xl:`) still apply on the desktop branch.
+  const isMobile = useMatchMedia(NARROW_PHONE_QUERY);
   // Classic Marinara fights stand east-west on wide screens; phones keep the stacked stage.
   const eastWest = !isMobile && [...enemies, ...party].some((combatant) => combatant.marinara);
   const crowdedStage = enemies.length > 4 || party.length > 4;
@@ -884,13 +889,107 @@ export function GameCombatUI({
   }, [eastWest, eastWestBox, enemies, party]);
   const [openDrawer, setOpenDrawer] = useState<MobileDrawerKind>(null);
 
-  const appendCombatLog = useCallback((text: string, tone: CombatLogEntry["tone"] = "action") => {
-    const trimmed = text.trim();
-    if (!trimmed) return;
-    setCombatLogEntries((prev) =>
-      [...prev, { id: `combat-log-${++combatLogCounter.current}`, text: trimmed, tone }].slice(-80),
-    );
+  const appendCombatLog = useCallback(
+    (text: string, tone: CombatLogEntry["tone"] = "action", told?: { beat: string; tail: string }) => {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      setCombatLogEntries((prev) =>
+        [...prev, { id: `combat-log-${++combatLogCounter.current}`, text: trimmed, tone, ...told }].slice(-80),
+      );
+    },
+    [],
+  );
+  const { prose: narrated, narrate, reset: resetNarration } = useCombatNarration();
+
+  // A directed fight's own log, new lines only, each blow told as prose. What was on the log when the
+  // fight opened (a fight read back) is shown as it was, never sent for narration again.
+  const directedLog = directed?.log;
+  const directedLogSeen = useRef<number | null>(null);
+  // Blows wait here until the player's next choice, the round's end or the fight's end, so one request
+  // tells them all even when the director stops between them (a GM decision, a reaction).
+  const directedPending = useRef<{ round: number; beats: CombatNarrationBeat[] }>({ round: 0, beats: [] });
+  const flushDirected = useCallback(() => {
+    const { beats } = directedPending.current;
+    if (beats.length === 0) return;
+    directedPending.current = { round: directedPending.current.round, beats: [] };
+    narrate(beats);
+  }, [narrate]);
+  const [directedBlow, setDirectedBlow] = useState<CombatLogEntry | null>(null);
+  const directedInstance = useRef(directed?.instanceId);
+  useEffect(() => {
+    if (directedInstance.current !== directed?.instanceId) {
+      // Another fight took this screen: its log starts over, and nothing of the last one is told.
+      directedInstance.current = directed?.instanceId;
+      directedLogSeen.current = null;
+      directedPending.current = { round: 0, beats: [] };
+      resetNarration();
+      setCombatLogEntries([]);
+    }
+    if (!directedLog) return;
+    const first = directedLogSeen.current === null;
+    const fresh = directedLog.filter((entry) => entry.id > (directedLogSeen.current ?? -1));
+    if (fresh.length === 0) {
+      directedLogSeen.current ??= -1;
+      return;
+    }
+    directedLogSeen.current = fresh.at(-1)!.id;
+    const beats: CombatNarrationBeat[] = [];
+    let blow: CombatLogEntry | null = null;
+    for (const entry of first ? fresh.slice(-12) : fresh) {
+      const beat = entry.kind === "action" ? directedLogBeat(entry) : null;
+      if (beat && !first) {
+        beats.push(beat);
+        blow = { id: beat.id, text: entry.text, beat: beat.id, tail: directedLogTail(entry.params!, beat, localizeUi) };
+      }
+      appendCombatLog(
+        entry.text,
+        entry.kind === "action" ? "action" : entry.kind === "status" ? "status" : "system",
+        beat ? { beat: beat.id, tail: directedLogTail(entry.params!, beat, localizeUi) } : undefined,
+      );
+    }
+    if (beats.length) {
+      const round = directed?.round ?? 0;
+      if (round !== directedPending.current.round) flushDirected();
+      directedPending.current = { round, beats: [...directedPending.current.beats, ...beats] };
+      if (directedPending.current.beats.length >= COMBAT_NARRATION_MAX_BEATS) flushDirected();
+    }
+    if (blow) setDirectedBlow(blow);
+  }, [directedLog, directed?.round, directed?.instanceId, appendCombatLog, flushDirected, resetNarration, localizeUi]);
+  const directedWaits = !!(directed?.canAct || directed?.outcome || directed?.paused);
+  useEffect(() => {
+    if (directedWaits) {
+      flushDirected();
+      return;
+    }
+    // A fight the player never steps into (every fighter on AI) still gets told, a little later.
+    if (directedPending.current.beats.length === 0) return;
+    const timer = setTimeout(flushDirected, 15_000);
+    return () => clearTimeout(timer);
+  }, [directedWaits, directedLog, flushDirected]);
+  // The phone stage scrolls when the action panel under it grows (a target or skill list): it stays at its
+  // foot, so the party's HP and MP bars stay in view and the room above the foes goes first (game panel 6, M3).
+  const stageObserver = useRef<ResizeObserver | null>(null);
+  const stageRef = useCallback((el: HTMLDivElement | null) => {
+    stageObserver.current?.disconnect();
+    stageObserver.current = null;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const keepFoot = () => {
+      if (el.scrollHeight > el.clientHeight + 1) el.scrollTop = el.scrollHeight;
+    };
+    keepFoot();
+    stageObserver.current = new ResizeObserver(keepFoot);
+    stageObserver.current.observe(el);
   }, []);
+  // The new layout has no floating buttons over the stage, so the newest blow shows at its top, clear of the
+  // party's bars; the old layout keeps it at the foot, clear of its buttons.
+  const blowAtTop = useOverhaulLook();
+  // The newest blow stays up a while, longer once its prose is in, then makes way for the stage.
+  const directedBlowTold = directedBlow?.beat ? narrated.has(directedBlow.beat) : false;
+  useEffect(() => {
+    if (!directedBlow) return;
+    const timer = setTimeout(() => setDirectedBlow(null), directedBlowTold ? 7000 : 12000);
+    return () => clearTimeout(timer);
+  }, [directedBlow, directedBlowTold]);
 
   useEffect(() => {
     if (combatLogEntries.length === 0 && narration) {
@@ -1029,9 +1128,13 @@ export function GameCombatUI({
     const lines: CombatVoiceLine[] = [];
     for (const line of renderedCombatDialogue) {
       if (!isSpokenCombatDialogue(line)) continue;
-      if (!voicedCombatSpeakerSet.has(normalizeTTSCharacterName(line.character))) continue;
+      const speaker = normalizeTTSCharacterName(line.character);
+      if (!voicedCombatSpeakerSet.has(speaker)) continue;
 
-      const voice = resolveTTSVoiceForSpeaker(ttsConfig, line.character);
+      // An NPC's own voice from the Adventure Journal, as in Game narration.
+      const npc = gameNpcs.find((candidate) => normalizeTTSCharacterName(candidate.name) === speaker);
+      const voice =
+        getTTSNpcChosenVoice(ttsConfig, npc?.ttsVoice) || resolveTTSVoiceForSpeaker(ttsConfig, line.character);
       if (ttsConfig.source === "elevenlabs" && !voice) continue;
 
       const chunks = splitTTSChunks(line.content, ttsConfig);
@@ -1046,7 +1149,7 @@ export function GameCombatUI({
     }
 
     return lines;
-  }, [combatVoiceConfigSignature, renderedCombatDialogue, ttsConfig, voicedCombatSpeakerSet]);
+  }, [combatVoiceConfigSignature, gameNpcs, renderedCombatDialogue, ttsConfig, voicedCombatSpeakerSet]);
 
   const stopCombatVoicePlayback = useCallback(() => {
     combatVoiceSequenceRef.current += 1;
@@ -1380,7 +1483,7 @@ export function GameCombatUI({
     );
   }, [directedRound, directedActorId, directedOutcome, directedCanAct, initialParty, initialEnemies]);
 
-  // ── Intro phase ──
+  // Intro phase
   useEffect(() => {
     if (phase !== "intro" || directed) return;
     introTimer.current = setTimeout(() => {
@@ -1389,7 +1492,7 @@ export function GameCombatUI({
     return () => clearTimeout(introTimer.current);
   }, [phase, directed]);
 
-  // ── All combatants merged for server requests ──
+  // All combatants merged for server requests
   const allCombatants = useMemo(
     () => [
       ...party.map((c) => ({ ...c, side: "player" as const })),
@@ -1398,7 +1501,7 @@ export function GameCombatUI({
     [party, enemies],
   );
 
-  // ── Build a post-combat summary for the GM ──
+  // Build a post-combat summary for the GM
   const buildSummary = useCallback(
     (outcome: "victory" | "defeat" | "flee"): CombatSummary => {
       return {
@@ -1427,7 +1530,6 @@ export function GameCombatUI({
     [party, enemies, round],
   );
 
-  // ── Active player ──
   const activePlayer = party[activePlayerIndex] ?? null;
   const selectedSkill = activePlayer?.skills?.find((skill) => skill.id === selectedSkillId) ?? null;
   const selectedItemEffect = selectedItemName ? getCombatItemEffect(selectedItemName, combatItemEffects) : undefined;
@@ -1510,7 +1612,7 @@ export function GameCombatUI({
     };
   }, [combatSpriteSuggestion, onSpriteSuggestionChange]);
 
-  // ── Play SFX helper ──
+  // Play SFX helper
   const playSfx = useCallback(
     (tag: string) => {
       audioManager.playSfx(tag, assets);
@@ -1523,7 +1625,7 @@ export function GameCombatUI({
     playSfx(COMBAT_SFX.start);
   }, [phase, playSfx, directed]);
 
-  // ── Spawn damage popup ──
+  // Spawn damage popup
   const spawnDamage = useCallback(
     (
       targetId: string,
@@ -1543,13 +1645,13 @@ export function GameCombatUI({
     [],
   );
 
-  // ── Update a combatant's HP during animation ──
+  // Update a combatant's HP during animation
   const updateCombatantHp = useCallback((id: string, newHp: number) => {
     setParty((prev) => prev.map((c) => (c.id === id ? { ...c, hp: Math.max(0, newHp) } : c)));
     setEnemies((prev) => prev.map((c) => (c.id === id ? { ...c, hp: Math.max(0, newHp) } : c)));
   }, []);
 
-  // ── Apply round end — check victory/defeat ──
+  // Apply round end — check victory/defeat
   const applyRoundEnd = useCallback(
     (updatedCombatants: Combatant[]) => {
       const updatedParty = party.map((p) => {
@@ -1627,7 +1729,7 @@ export function GameCombatUI({
     [party, enemies, onCombatantsChange, playSfx],
   );
 
-  // ── Animate round results one action at a time ──
+  // Animate round results one action at a time
   const animateRoundResults = useCallback(
     (result: CombatRoundResult, updatedCombatants: Combatant[]) => {
       setPhase("animating");
@@ -1652,7 +1754,14 @@ export function GameCombatUI({
 
         const action = result.actions[actionIdx]!;
         setAnimatingActionIndex(actionIdx);
-        appendCombatLog(formatCombatActionNarration(action, combatantsForLog), "action");
+        const beat = classicBeatId(result, actionIdx);
+        appendCombatLog(
+          formatCombatActionNarration(action, combatantsForLog),
+          "action",
+          action.note
+            ? undefined
+            : { beat, tail: classicActionTail(action, combatantsForLog, localizeUi as unknown as TFunction) },
+        );
 
         if (action.isMiss) playSfx(COMBAT_SFX.miss);
         else if (action.isCritical) playSfx(COMBAT_SFX.criticalHit);
@@ -1687,10 +1796,10 @@ export function GameCombatUI({
 
       setTimeout(playNextAction, COMBAT_ACTION_START_DELAY_MS);
     },
-    [allCombatants, appendCombatLog, playSfx, spawnDamage, applyRoundEnd, updateCombatantHp],
+    [allCombatants, appendCombatLog, playSfx, spawnDamage, applyRoundEnd, updateCombatantHp, localizeUi],
   );
 
-  // ── Resolve a combat round on the server ──
+  // Resolve a combat round on the server
   const resolveRound = useCallback(
     (playerAction: CombatPlayerAction) => {
       if (directed) {
@@ -1754,6 +1863,11 @@ export function GameCombatUI({
             }
             setRoundResult(result);
             setTurnOrder(result.initiative.map((e) => ({ id: e.id, name: e.name })));
+            narrate(
+              result.actions.flatMap((action, index) =>
+                action.note ? [] : [classicActionBeat(action, allCombatants, classicBeatId(result, index))],
+              ),
+            );
             animateRoundResults(result, updatedCombatants);
           },
           onError: () => setPhase("player-turn"),
@@ -1774,6 +1888,7 @@ export function GameCombatUI({
       party,
       enemies,
       onCombatantsChange,
+      narrate,
     ],
   );
 
@@ -1808,7 +1923,7 @@ export function GameCombatUI({
       : ACTION_MENU.filter((a) => a.id === "attack" || a.id === "skill" || a.id === "defend")
   ).filter((a) => !directed || a.id !== "custom");
 
-  // ── Handle action selection ──
+  // Handle action selection
   const handleActionSelect = useCallback(
     (actionId: string) => {
       if (directed && actionId === "custom") return;
@@ -1906,7 +2021,7 @@ export function GameCombatUI({
     [activePlayer, combatItemEffects, party, playSfx, resolveRound],
   );
 
-  // ── Handle target selection ──
+  // Handle target selection
   const handleTargetSelect = useCallback(
     (targetId: string) => {
       playSfx(
@@ -1962,14 +2077,20 @@ export function GameCombatUI({
     </>
   );
 
-  // ── Keyboard navigation for action menu ──
+  // Keyboard navigation for action menu
   useEffect(() => {
     // The ruleset's own menu is a list of ordinary buttons, reached with Tab, so the Classic
     // menu's arrow keys must not also be sending Classic actions the fight would refuse.
     if (phase !== "player-turn" || rulesetFight) return;
 
     const handleKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLElement && e.target.closest("input, select, textarea, summary")) return;
+      if (
+        e.target instanceof HTMLElement &&
+        e.target.closest(
+          "input, select, [role='combobox'], textarea, summary, [data-chat-floating-panel], [role='dialog']",
+        )
+      )
+        return;
       if (e.key === "ArrowUp" || e.key === "w") {
         e.preventDefault();
         setActionMenuIndex((i) => (i - 1 + actionMenu.length) % actionMenu.length);
@@ -1988,19 +2109,13 @@ export function GameCombatUI({
     return () => window.removeEventListener("keydown", handleKey);
   }, [phase, actionMenuIndex, handleActionSelect, playSfx, actionMenu, rulesetFight]);
 
-  // ── Mobile layout state ──
-  // Keyboard parity for tablets / external keyboards: Escape dismisses the drawer
-  // (matches the existing close button + backdrop tap behavior).
-  useEffect(() => {
-    if (!openDrawer) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenDrawer(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [openDrawer]);
+  // Mobile layout state
+  // Keyboard parity for tablets / external keyboards: Escape dismisses the drawer, like its close button and a tap on
+  // its backdrop. The backdrop is the press outside, and the drawer never closed on Back.
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+  useDismiss(drawerRef, !!openDrawer, () => setOpenDrawer(null), { outsideClick: false, back: false });
 
-  // ── Render ──
+  // Render
 
   if (isMobile) {
     return (
@@ -2043,7 +2158,28 @@ export function GameCombatUI({
                 "pointer-events-none absolute inset-x-2 top-2 z-10 rounded-lg border border-white/10 bg-black/75 px-3 py-2 backdrop-blur-md",
               )}
             >
-              <ActionNarration action={roundResult.actions[animatingActionIndex]!} allCombatants={allCombatants} />
+              <ActionNarration
+                action={roundResult.actions[animatingActionIndex]!}
+                allCombatants={allCombatants}
+                told={narrated.get(classicBeatId(roundResult, animatingActionIndex))}
+              />
+            </div>
+          )}
+          {directedBlow && phase !== "resolving" && (
+            // A phone keeps the log in a drawer, so a directed fight's newest blow is shown at the foot of the
+            // stage, clear of the floating buttons along its top.
+            <div
+              data-game-section="combat-banner"
+              className={cn(
+                GAME_SECTION_CLASS,
+                "pointer-events-none absolute inset-x-2 z-10 rounded-lg border border-white/10 bg-black/75 px-3 py-2 text-sm leading-snug text-white/85 backdrop-blur-md",
+                blowAtTop ? "top-2" : "bottom-2",
+              )}
+            >
+              <CombatLogLine
+                entry={directedBlow}
+                told={directedBlow.beat ? narrated.get(directedBlow.beat) : undefined}
+              />
             </div>
           )}
           {phase === "resolving" && !directed?.paused && (
@@ -2054,7 +2190,7 @@ export function GameCombatUI({
                 "absolute inset-x-2 top-2 z-10 flex items-center gap-2 rounded-lg border border-white/10 bg-black/75 px-3 py-2 text-xs text-white/70 backdrop-blur-md",
               )}
             >
-              <div className="h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+              <Spinner size="sm" className="text-white" />
               {selectedAction === "custom"
                 ? localizeUi("ui.game.gamecombatui.theGameMasterIsAdjudicatingYourManeuver")
                 : localizeUi("ui.game.gamecombatui.resolvingActions")}
@@ -2062,8 +2198,11 @@ export function GameCombatUI({
           )}
 
           <div
+            ref={stageRef}
+            // Both rows are sized to their cards, foes at the top and the party at the foot: WebKit squeezed the
+            // party's auto row to 34 px beside a 1fr row, which cut it off at the avatars (game panel 6, M3).
             className={cn(
-              "relative z-0 grid min-h-0 flex-1 grid-rows-[minmax(min-content,1fr)_auto] overflow-y-auto overflow-x-hidden px-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+              "relative z-0 grid min-h-0 flex-1 grid-rows-[auto_max-content] content-between overflow-y-auto overflow-x-hidden px-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
               // A crowded stage (more than four on a side) spends its height on cards, not spacing.
               crowdedStage ? "gap-y-2 py-1" : "gap-y-[clamp(1.25rem,5svh,2.5rem)] py-[clamp(0.5rem,2svh,1rem)]",
             )}
@@ -2413,7 +2552,7 @@ export function GameCombatUI({
                             disabled={insufficientMp}
                             onClick={() => {
                               // A Classic skill on the user, the whole party or every foe has no one to
-                              // pick (Alyssa 2026-11-02: Fortress asked for a target): it goes at once.
+                              // pick (Fortress asked for a target): it goes at once.
                               if (skill.aims === "self" || skill.aims === "party" || skill.aims === "all-enemies") {
                                 playSfx(COMBAT_SFX.magic);
                                 resolveRound({ type: "skill", skillId: skill.id, targetId: activePlayer.id });
@@ -2449,6 +2588,9 @@ export function GameCombatUI({
                                   : null,
                                 skill.unavailable === "unchanneled"
                                   ? localizeUi("game.combat.marinara.channelFirst")
+                                  : null,
+                                skill.takesAction && !skill.unavailable
+                                  ? localizeUi("game.combat.marinara.bonusSpent")
                                   : null,
                               ]
                                 .filter(Boolean)
@@ -2684,6 +2826,7 @@ export function GameCombatUI({
         {/* Slide-up drawer */}
         {openDrawer && (
           <div
+            ref={drawerRef}
             className="absolute inset-0 z-40 flex flex-col bg-black/55 backdrop-blur-sm animate-in fade-in duration-150"
             onClick={() => setOpenDrawer(null)}
           >
@@ -2763,7 +2906,7 @@ export function GameCombatUI({
                           (!entry.tone || entry.tone === "action") && "border-white/5 bg-black/20 text-white/75",
                         )}
                       >
-                        {entry.text}
+                        <CombatLogLine entry={entry} told={entry.beat ? narrated.get(entry.beat) : undefined} />
                       </div>
                     ))
                   )}
@@ -2779,7 +2922,7 @@ export function GameCombatUI({
 
   return (
     <div className="absolute inset-0 z-30 flex min-h-0 flex-col overflow-hidden">
-      {/* ── Battle scene ── */}
+      {/* Battle scene */}
       <div
         className={cn(
           // The enemy row keeps its cards' height and the scene scrolls, rather than the cards spilling over the party when the menu below grows.
@@ -2821,7 +2964,7 @@ export function GameCombatUI({
         {eastWest ? (
           // Classic Marinara: an east-west stage, foes on the left and the party on the right, each
           // side's front row the column nearer the other side; a row of more than three takes two
-          // columns (Alyssa 2026-11-01).
+          // columns.
           <div
             ref={eastWestStageRef}
             className="relative flex h-full min-h-0 w-full flex-nowrap items-stretch justify-evenly gap-12 overflow-visible px-3 pb-[clamp(0.25rem,1.5svh,0.75rem)] pt-10 sm:px-6"
@@ -2878,7 +3021,7 @@ export function GameCombatUI({
           </div>
         ) : (
           <>
-            {/* ── Enemy area (top section) ── */}
+            {/* Enemy area (top section) */}
             <div className="relative flex flex-nowrap items-start justify-center gap-[clamp(0.25rem,1vw,1rem)] overflow-visible px-3 pt-[clamp(3.25rem,13svh,5.5rem)] sm:px-6">
               {enemies.map((enemy) => (
                 <div key={enemy.id} className="relative flex flex-col items-center">
@@ -2903,7 +3046,7 @@ export function GameCombatUI({
               ))}
             </div>
 
-            {/* ── Party area (bottom section) ── */}
+            {/* Party area (bottom section) */}
             <div className="relative flex shrink-0 flex-nowrap items-end justify-center gap-[clamp(0.25rem,1vw,1rem)] overflow-visible px-3 pb-[clamp(0.25rem,2svh,1rem)] sm:px-6">
               {party.map((member, i) => (
                 <div key={member.id} className="relative flex flex-col items-center">
@@ -3012,7 +3155,7 @@ export function GameCombatUI({
         </div>
       )}
 
-      {/* ── Bottom panel: Action menu / Narration ── */}
+      {/* Bottom panel: Action menu / Narration */}
       <div
         data-game-section="combat-actions"
         className={cn(
@@ -3025,14 +3168,18 @@ export function GameCombatUI({
           <div className="flex flex-col gap-2 px-4 py-3">
             {phase === "resolving" && !directed?.paused && (
               <div className="flex items-center gap-2 text-sm text-white/60">
-                <div className="h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                <Spinner size="sm" className="text-white" />
                 {selectedAction === "custom"
                   ? localizeUi("ui.game.gamecombatui.theGameMasterIsAdjudicatingYourManeuver")
                   : localizeUi("ui.game.gamecombatui.resolvingActions")}
               </div>
             )}
             {phase === "animating" && roundResult && animatingActionIndex >= 0 && (
-              <ActionNarration action={roundResult.actions[animatingActionIndex]!} allCombatants={allCombatants} />
+              <ActionNarration
+                action={roundResult.actions[animatingActionIndex]!}
+                allCombatants={allCombatants}
+                told={narrated.get(classicBeatId(roundResult, animatingActionIndex))}
+              />
             )}
           </div>
         )}
@@ -3152,6 +3299,9 @@ export function GameCombatUI({
                             : ""}
                           {skill.unavailable === "unchanneled"
                             ? [" · ", localizeUi("game.combat.marinara.channelFirst")].join("")
+                            : ""}
+                          {skill.takesAction && !skill.unavailable
+                            ? [" · ", localizeUi("game.combat.marinara.bonusSpent")].join("")
                             : ""}
                         </div>
                       </button>
@@ -3457,7 +3607,7 @@ export function GameCombatUI({
                     (!entry.tone || entry.tone === "action") && "border-white/5 bg-black/20 text-white/70",
                   )}
                 >
-                  {entry.text}
+                  <CombatLogLine entry={entry} told={entry.beat ? narrated.get(entry.beat) : undefined} />
                 </div>
               ))}
               <div ref={combatLogEndRef} />
@@ -3469,7 +3619,7 @@ export function GameCombatUI({
   );
 }
 
-// ── Sub-components ──
+// Sub-components
 
 function CombatDialoguePanel({
   lines,
@@ -3761,7 +3911,7 @@ function CombatantCard({
       {/* Combatant sprite / avatar area */}
       <div
         className={cn(
-          "relative flex aspect-square shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 transition-all duration-200",
+          "relative flex aspect-square shrink-0 items-center justify-center rounded-xl border-2 transition-all duration-200",
           "h-[var(--combat-avatar-size)] w-[var(--combat-avatar-size)]",
           isKo && "grayscale opacity-40",
           isTargetable &&
@@ -3777,15 +3927,18 @@ function CombatantCard({
           impactTone === "miss" && "game-combatant-impact--miss",
         )}
       >
-        <CombatantSpriteVisual
-          combatant={combatant}
-          imageClassName="h-full w-full rounded-lg object-cover"
-          textClassName={cn(
-            compact ? "text-lg font-bold" : "text-xl font-bold sm:text-2xl xl:text-3xl",
-            side === "enemy" ? "text-red-300/60" : "text-blue-300/60",
-          )}
-          emojiClassName={compact ? "text-2xl leading-none" : "text-2xl leading-none sm:text-3xl xl:text-4xl"}
-        />
+        {/* Only the sprite is clipped to the box: the status badges and the turn marker sit past its edge. */}
+        <div className="flex h-full min-h-0 w-full min-w-0 items-center justify-center overflow-hidden rounded-[10px]">
+          <CombatantSpriteVisual
+            combatant={combatant}
+            imageClassName="h-full w-full rounded-lg object-cover"
+            textClassName={cn(
+              compact ? "text-lg font-bold" : "text-xl font-bold sm:text-2xl xl:text-3xl",
+              side === "enemy" ? "text-red-300/60" : "text-blue-300/60",
+            )}
+            emojiClassName={compact ? "text-2xl leading-none" : "text-2xl leading-none sm:text-3xl xl:text-4xl"}
+          />
+        </div>
 
         {combatant.statusEffects && combatant.statusEffects.length > 0 && (
           <div className="pointer-events-none absolute -right-1.5 -top-1.5 z-10 flex max-w-[calc(100%+0.75rem)] flex-wrap justify-end gap-0.5">
@@ -3812,12 +3965,18 @@ function CombatantCard({
           </div>
         )}
 
-        {/* A foe who yielded waits on the party's spare-or-finish choice (Alyssa 2026-11-01). */}
+        {/* A foe who yielded waits on the party's spare-or-finish choice. */}
         {combatant.marinara?.yielded && !isKo && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-amber-500/85 py-0.5 text-center text-[0.55rem] font-semibold uppercase tracking-wide text-black">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 rounded-b-[10px] bg-amber-500/85 py-0.5 text-center text-[0.55rem] font-semibold uppercase tracking-wide text-black">
             {localizeUi("game.combat.marinara.yielded")}
           </div>
         )}
+
+        {/* Level, on the portrait's corner, so the name below has the card's whole width (game panel 6, L9). */}
+        <span className="pointer-events-none absolute -bottom-1 -right-1 z-10 whitespace-nowrap rounded-full bg-black/80 px-1 text-[0.5rem] tabular-nums text-white/60 ring-1 ring-white/10">
+          {localizeUi("ui.game.combatantcard.lv")}
+          {combatant.level}
+        </span>
 
         {/* KO overlay */}
         {isKo && (
@@ -3839,17 +3998,15 @@ function CombatantCard({
         )}
       </div>
 
-      {/* Name + Level */}
-      <div className="mt-1.5 flex max-w-[var(--combat-info-width)] min-w-0 items-center gap-1">
-        <span
-          className={cn("truncate text-[0.68rem] font-semibold sm:text-xs", isKo ? "text-white/30" : "text-white/90")}
-        >
-          {combatant.name}
-        </span>
-        <span className="rounded-full bg-white/10 px-1.5 py-0 text-[0.55rem] tabular-nums text-white/40">
-          {localizeUi("ui.game.combatantcard.lv")}
-          {combatant.level}
-        </span>
+      {/* The name wraps by words onto a second line rather than being cut to "Hu…" (game panel 6, L9). */}
+      <div
+        title={combatant.name}
+        className={cn(
+          "mt-1.5 line-clamp-2 max-w-[var(--combat-info-width)] text-center text-[0.68rem] font-semibold leading-tight sm:text-xs",
+          isKo ? "text-white/30" : "text-white/90",
+        )}
+      >
+        {combatant.name}
       </div>
 
       {/* HP bar */}
@@ -3965,6 +4122,114 @@ function DamageNumber({ popup }: { popup: DamagePopup }) {
   );
 }
 
+/** A Classic round's blow, keyed by its round and place in it. */
+function classicBeatId(result: CombatRoundResult, index: number): string {
+  return `r${result.round}:${index}`;
+}
+
+function classicActionBeat(action: CombatAttackResult, allCombatants: Combatant[], id: string): CombatNarrationBeat {
+  const name = (combatantId: string) => allCombatants.find((c) => c.id === combatantId)?.name ?? "???";
+  return {
+    id,
+    actor: name(action.attackerId),
+    target: name(action.defenderId),
+    ...(action.skillName ? { move: action.skillName } : {}),
+    outcome: action.isHeal ? "heal" : action.isMiss ? "miss" : action.isCritical ? "critical" : "hit",
+    ...(action.isKo ? { ko: true } : {}),
+    ...(action.element ? { element: action.element } : {}),
+    ...(action.reaction ? { reaction: action.reaction.reaction } : {}),
+  };
+}
+
+/** The numbers that follow a blow's prose: "Critical hit! 24 damage! Houndoom is defeated!" */
+function narrationTail(
+  t: TFunction,
+  told: { outcome: CombatNarrationBeat["outcome"]; amount: string | number; target?: string; ko?: boolean },
+  reaction?: { name: string; multiplier: string | number },
+): string {
+  const parts = [
+    told.outcome === "miss"
+      ? t("game.combat.narration.tail.miss")
+      : told.outcome === "heal"
+        ? t("game.combat.narration.tail.heal", { amount: told.amount })
+        : reaction
+          ? t("game.combat.narration.tail.reaction", {
+              reaction: reaction.name,
+              amount: told.amount,
+              multiplier: reaction.multiplier,
+            })
+          : told.outcome === "critical"
+            ? t("game.combat.narration.tail.critical", { amount: told.amount })
+            : t("game.combat.narration.tail.damage", { amount: told.amount }),
+  ];
+  if (told.ko && told.outcome !== "heal" && told.outcome !== "miss")
+    parts.push(t("game.combat.narration.tail.ko", { target: told.target ?? "" }));
+  return parts.join(" ");
+}
+
+function classicActionTail(action: CombatAttackResult, allCombatants: Combatant[], t: TFunction): string {
+  return narrationTail(
+    t,
+    {
+      outcome: action.isHeal ? "heal" : action.isMiss ? "miss" : action.isCritical ? "critical" : "hit",
+      amount: action.finalDamage,
+      target: allCombatants.find((c) => c.id === action.defenderId)?.name,
+      ko: action.isKo,
+    },
+    action.reaction ? { name: action.reaction.reaction, multiplier: action.reaction.damageMultiplier } : undefined,
+  );
+}
+
+const NARRATION_OUTCOMES = ["hit", "critical", "miss", "heal"] as const;
+
+/** A director's "action" line as a blow. Lines saved before the director named outcomes read as a
+ *  hit, or a heal when they gave health. */
+function directedLogBeat(entry: { id: number; params?: Record<string, string | number> }): CombatNarrationBeat | null {
+  const params = entry.params;
+  if (!params || typeof params.actor !== "string" || !params.actor) return null;
+  const outcome =
+    NARRATION_OUTCOMES.find((one) => one === params.outcome) ??
+    (String(params.amount).startsWith("+") ? "heal" : "hit");
+  const effect = params.effect;
+  return {
+    id: `d${entry.id}`,
+    actor: params.actor,
+    ...(typeof params.target === "string" && params.target ? { target: params.target } : {}),
+    ...(typeof params.skill === "string" && params.skill ? { move: params.skill } : {}),
+    outcome,
+    ...(params.ko ? { ko: true } : {}),
+    ...(typeof params.element === "string" && params.element ? { element: params.element } : {}),
+    ...(typeof params.reaction === "string" && params.reaction ? { reaction: params.reaction } : {}),
+    ...(effect === "strong" || effect === "weak" || effect === "immune" ? { effect } : {}),
+  };
+}
+
+function directedLogTail(params: Record<string, string | number>, beat: CombatNarrationBeat, t: TFunction): string {
+  return narrationTail(
+    t,
+    {
+      outcome: beat.outcome,
+      amount: String(params.amount ?? "").replace(/^[+−-]/, ""),
+      target: beat.target,
+      ko: beat.ko,
+    },
+    beat.reaction && params.multiplier !== undefined
+      ? { name: beat.reaction, multiplier: params.multiplier }
+      : undefined,
+  );
+}
+
+/** A log line: the blow's prose and its numbers once told, its plain line until then. */
+function CombatLogLine({ entry, told }: { entry: CombatLogEntry; told?: string }) {
+  if (!told) return <>{entry.text}</>;
+  return (
+    <span data-combat-narration="">
+      {told}
+      {entry.tail && <strong className="ml-1 font-semibold text-white/90">{entry.tail}</strong>}
+    </span>
+  );
+}
+
 function formatCombatActionNarration(action: CombatAttackResult, allCombatants: Combatant[]): string {
   const attacker = allCombatants.find((c) => c.id === action.attackerId);
   const defender = allCombatants.find((c) => c.id === action.defenderId);
@@ -4012,8 +4277,20 @@ function getCombatImpactTone(action: CombatAttackResult): CombatImpactTone {
 }
 
 /** Narration text for an individual combat action. */
-function ActionNarration({ action, allCombatants }: { action: CombatAttackResult; allCombatants: Combatant[] }) {
-  const text = formatCombatActionNarration(action, allCombatants);
+function ActionNarration({
+  action,
+  allCombatants,
+  told,
+}: {
+  action: CombatAttackResult;
+  allCombatants: Combatant[];
+  /** The blow's prose, once battle narration has told it. */
+  told?: string;
+}) {
+  const { t } = useUiTranslation();
+  const text = told
+    ? `${told} ${classicActionTail(action, allCombatants, t as unknown as TFunction)}`
+    : formatCombatActionNarration(action, allCombatants);
   const tone = getCombatImpactTone(action);
 
   return (

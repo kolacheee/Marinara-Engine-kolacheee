@@ -1,12 +1,15 @@
-import type { GameState, InventoryTrackerRowProblem, PlayerStats } from "@marinara-engine/shared";
+import type {
+  GameState,
+  InventoryTrackerRowProblem,
+  PlayerStats,
+  InventoryTrackerGroup,
+} from "@marinara-engine/shared";
 import type { TOptions } from "i18next";
 import {
   excludeInventoryTrackerCarriedDuplicates,
   findInventoryTrackerRowProblem,
   normalizeInventoryTrackerRows,
 } from "@marinara-engine/shared";
-
-type InventoryTrackerGroup = "currencies" | "equipped" | "inventory";
 
 /** Why an edited tracker block doesn't fit its shape. `trackerSliceErrorMessage` words it for the user. */
 export type TrackerSliceError =
@@ -176,7 +179,7 @@ export const AGENT_SUITE_TRACKER_SLICES: Record<string, AgentSuiteTrackerSlice> 
         : { error: { code: "notArray", field: "customTrackerFields" } },
   },
   "inventory-tracker": {
-    label: "Inventory Tracker",
+    label: "Inventory tracker",
     description: "Currencies, equipped items, and carried inventory maintained by the Inventory Tracker agent.",
     getValue: (gameState) => ({
       currencies: gameState.playerStats?.inventoryTrackerCurrencies ?? [],

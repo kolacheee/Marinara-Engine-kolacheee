@@ -1,4 +1,3 @@
-// ──────────────────────────────────────────────
 // Game: GM Tag Parser
 //
 // Extracts [music:], [sfx:], [bg:], [ambient:],
@@ -6,7 +5,6 @@
 // [direction:], [widget:], and other command tags
 // from GM narration output.
 // Returns clean content + extracted commands.
-// ──────────────────────────────────────────────
 
 import { parseSkillCheckTagBody, readGmTagAttributes, type SkillCheckTag } from "./skill-check-tag.js";
 import {
@@ -71,6 +69,20 @@ export interface PartyChangeTag {
   copyOf?: string;
   /** A condition of the game's ruleset the copy holds from the start. */
   condition?: string;
+  /** MRPG games: the level the Game Master has a late joiner come in at. */
+  level?: number;
+  /** MRPG games: their growths and stats off the norm, as written ("strength+30, speed+20"). */
+  growths?: string;
+  stats?: string;
+}
+
+export interface MrpgJoinTag {
+  characterName: string;
+  level?: number;
+  growths?: string;
+  stats?: string;
+  /** The sister tree the GM chose for them: a tree, or a temperament that opens one. */
+  sister?: string;
 }
 
 export interface ReadableTag {
@@ -121,6 +133,8 @@ export interface ParsedGmTags {
   inventoryUpdates: InventoryTag[];
   /** Characters joining or leaving the party */
   partyChanges: PartyChangeTag[];
+  /** MRPG games: a room player's newly joined character brought in at the Game Master's level, as [mrpg_join: character="Name" level="N" sister="tree" growths="…" stats="…"]. */
+  mrpgJoins: MrpgJoinTag[];
   /** Note or book content for reading display */
   readables: ReadableTag[];
 }
@@ -311,6 +325,53 @@ function parseCombatStatusTagBody(body: string): CombatStatusTag | null {
  * content (the part after the colon, trimmed).  Also returns the text with
  * all matched tags removed.  Handles nested `[]` inside the tag body.
  */
+/**
+ * Every `[choices: …]` tag, found the same way for reading and for stripping so the two always agree (QC7 p11-04:
+ * a tag the reader took apart once stayed in the narration as raw text). Brackets inside double quotes (straight or
+ * curly) are text, apostrophes are not quotes, and a tag the model never closed ends at its line's end.
+ */
+export function stripChoicesTags(text: string): string {
+  return extractChoicesTags(text).remaining;
+}
+
+function extractChoicesTags(text: string): { contents: string[]; remaining: string } {
+  const prefix = "[choices:";
+  const lower = text.toLowerCase();
+  const contents: string[] = [];
+  const chunks: string[] = [];
+  let from = 0;
+  let index = lower.indexOf(prefix);
+  while (index !== -1) {
+    let depth = 0;
+    let quoted = false;
+    let end = -1;
+    for (let i = index; i < text.length; i++) {
+      const char = text[i]!;
+      if (char === '"') quoted = !quoted;
+      else if (char === "\u201c") quoted = true;
+      else if (char === "\u201d") quoted = false;
+      else if (quoted) continue;
+      else if (char === "[") depth++;
+      else if (char === "]" && --depth === 0) {
+        end = i;
+        break;
+      }
+    }
+    let close = end;
+    if (end === -1) {
+      // Never closed: the choices run to the end of the line.
+      const lineEnd = text.indexOf("\n", index);
+      close = lineEnd === -1 ? text.length : lineEnd;
+    }
+    contents.push(text.slice(index + prefix.length, end === -1 ? close : end).trim());
+    chunks.push(text.slice(from, index));
+    from = end === -1 ? close : end + 1;
+    index = lower.indexOf(prefix, from);
+  }
+  chunks.push(text.slice(from));
+  return { contents, remaining: chunks.join("") };
+}
+
 function extractBalancedTags(text: string, tagPrefix: string): { contents: string[]; remaining: string } {
   const lower = tagPrefix.toLowerCase();
   const prefixLen = tagPrefix.length;
@@ -349,7 +410,7 @@ function parsePartyCharacterName(body: string): string {
   const unquoted = quoted ? null : /(?:character|name)\s*=\s*([^,\]]+)/i.exec(body);
   const rawName = quoted?.[1] ?? unquoted?.[1] ?? body;
   return rawName
-    .replace(/\s+(?:change|copy_of|condition)\s*=.*$/i, "")
+    .replace(/\s+(?:change|copy_of|condition|level|growths|stats|sister)\s*=.*$/i, "")
     .trim()
     .replace(/^["']|["']$/g, "");
 }
@@ -364,7 +425,20 @@ function parsePartyChangeTagBody(body: string, fallbackChange?: "add" | "remove"
     (new RegExp(`${name}\\s*=\\s*"([^"]+)"`, "i").exec(body)?.[1] ?? "").trim() || undefined;
   const copyOf = change === "add" ? attribute("copy_of") : undefined;
   const condition = copyOf ? attribute("condition") : undefined;
-  return { characterName, change, ...(copyOf ? { copyOf } : {}), ...(condition ? { condition } : {}) };
+  // A joiner's MRPG terms: a quoted or bare level, and quoted growths and stats.
+  const levelText = change === "add" && !copyOf ? /\blevel\s*=\s*"?(\d{1,2})"?/i.exec(body)?.[1] : undefined;
+  const level = levelText ? Number(levelText) : undefined;
+  const growths = change === "add" && !copyOf ? attribute("growths") : undefined;
+  const stats = change === "add" && !copyOf ? attribute("stats") : undefined;
+  return {
+    characterName,
+    change,
+    ...(copyOf ? { copyOf } : {}),
+    ...(condition ? { condition } : {}),
+    ...(level ? { level } : {}),
+    ...(growths ? { growths } : {}),
+    ...(stats ? { stats } : {}),
+  };
 }
 
 /** Match a legacy flat-tag body with one forward scan, including malformed input. */
@@ -418,13 +492,14 @@ export function parseSegmentInventoryUpdates(content: string): SegmentInventoryU
   source = extractFlatTags(source, /\[element_attack:/gi).remaining;
   source = extractFlatTags(source, /\[party_change:/gi).remaining;
   source = extractFlatTags(source, /\[party_add:/gi).remaining;
+  source = extractFlatTags(source, /\[mrpg_join:/gi).remaining;
   source = source.replace(/\[party-turn\]/gi, "");
   source = source.replace(/\[party-chat\]/gi, "");
   source = extractFlatTags(source, /\[dice:/gi).remaining;
 
   source = stripClockCommandTags(stripSheetCommandTags(source));
   source = stripMapUpdateTag(source);
-  source = stripBalancedTag(source, "[choices:");
+  source = extractChoicesTags(source).remaining;
 
   const readableContents: Array<{ type: "note" | "book"; content: string }> = [];
   for (const tag of ["[Note:", "[Book:"] as const) {
@@ -572,6 +647,7 @@ export function parseGmTags(content: string): ParsedGmTags {
     combatStatuses: [],
     inventoryUpdates: [],
     partyChanges: [],
+    mrpgJoins: [],
     readables: [],
   };
 
@@ -611,12 +687,12 @@ export function parseGmTags(content: string): ParsedGmTags {
 
   // [choices: "A" | "B" | "C"] — use balanced bracket extraction for content with ]
   {
-    const { contents, remaining } = extractBalancedTags(text, "[choices:");
+    const { contents, remaining } = extractChoicesTags(text);
     if (contents.length > 0) {
       const raw = contents[0]!;
       const choices = raw
         .split("|")
-        .map((c) => c.trim().replace(/^["']|["']$/g, ""))
+        .map((c) => c.trim().replace(/^["'\u201c\u2018]|["'\u201d\u2019]$/g, ""))
         .filter((c) => c.length > 0);
       if (choices.length > 0) result.choices = choices;
     }
@@ -729,7 +805,7 @@ export function parseGmTags(content: string): ParsedGmTags {
         const v = pair.slice(colonIdx + 1).trim();
         const stripped = v.replace(/^["']|["']$/g, "");
         if (k === "value") {
-          // A number only when that is all it is: "44/44" keeps its maximum (laptop 2026-10-25).
+          // A number only when that is all it is: "44/44" keeps its maximum.
           const parsed = /^[-+]?\d+(?:\.\d+)?%?$/.test(stripped) ? parseFloat(stripped) : NaN;
           changes.value = isNaN(parsed) ? stripped : parsed;
         } else if (k === "stat") changes.statName = stripped;
@@ -814,6 +890,27 @@ export function parseGmTags(content: string): ParsedGmTags {
   }
   text = partyAddTags.remaining;
 
+  // [mrpg_join: character="Name" level="N" growths="…" stats="…"] — a room player's new character
+  const mrpgJoinTags = extractFlatTags(text, /\[mrpg_join:/gi);
+  for (const { body } of mrpgJoinTags.matches) {
+    const characterName = parsePartyCharacterName(body);
+    if (!characterName) continue;
+    const attribute = (name: string) =>
+      (new RegExp(`${name}\\s*=\\s*"([^"]+)"`, "i").exec(body)?.[1] ?? "").trim() || undefined;
+    const levelText = /\blevel\s*=\s*"?(\d{1,2})"?/i.exec(body)?.[1];
+    const growths = attribute("growths");
+    const stats = attribute("stats");
+    const sister = (/\bsister\s*=\s*"?([A-Za-z]+)"?/i.exec(body)?.[1] ?? "").trim() || undefined;
+    result.mrpgJoins.push({
+      characterName,
+      ...(levelText ? { level: Number(levelText) } : {}),
+      ...(growths ? { growths } : {}),
+      ...(stats ? { stats } : {}),
+      ...(sister ? { sister } : {}),
+    });
+  }
+  text = mrpgJoinTags.remaining;
+
   // [Note: content] or [Book: content] — readable documents (balanced brackets)
   {
     const { contents: noteContents, remaining: afterNotes } = extractBalancedTags(text, "[Note:");
@@ -865,6 +962,7 @@ export function stripGmTags(content: string): string {
   text = extractFlatTags(text, /\[inventory:/gi).remaining;
   text = extractFlatTags(text, /\[party_change:/gi).remaining;
   text = extractFlatTags(text, /\[party_add:/gi).remaining;
+  text = extractFlatTags(text, /\[mrpg_join:/gi).remaining;
   text = text.replace(/\[party-turn\]/gi, "");
   text = text.replace(/\[party-chat\]/gi, "");
   text = extractFlatTags(text, /\[dice:/gi).remaining;
@@ -878,17 +976,26 @@ export function stripGmTags(content: string): string {
   // applied, so the bookkeeping is never narration.
   text = stripClockCommandTags(stripSheetCommandTags(text));
   text = stripGameBranchDelimiters(text);
+  // Choices first, as the reader finds them: the catch-all below reads an apostrophe as a quote and would stop.
+  text = extractChoicesTags(text).remaining;
   // Quote-aware catch-all for any remaining [tag: ...] the model may invent
   text = stripUnknownBracketTags(text);
   // Balanced bracket stripping for tags whose content may contain nested []
   text = stripMapUpdateTag(text);
-  text = stripBalancedTag(text, "[choices:");
   text = stripBalancedTag(text, "[Note:");
   text = stripBalancedTag(text, "[Book:");
   // Catch-all: strip any remaining [tag: ...] brackets the model may invent
   text = extractFlatTags(text, /\[\w+:/g, false, true).remaining;
   text = stripDanglingTagClosers(text);
   return text.trim();
+}
+
+/**
+ * A chat's last line as a one-line preview (Home's Recent chats, the chat list's row line): a Game's GM command tags
+ * such as "[bg: backgrounds:…]" are engine bookkeeping, never shown in the chat itself, so they leave the preview too.
+ */
+export function chatPreviewText(mode: string, content: string): string {
+  return mode === "game" ? stripGmTags(content) : content;
 }
 
 const GAME_NARRATION_EFFECT_PREFIX_RE =
@@ -936,7 +1043,7 @@ const REPUTATION_TAG = /\[reputation:([^[\]]*)\]/gi;
 
 /**
  * Every `[reputation: npc="Name" action="helped"]` tag in a text, its attributes in any order. A
- * world's person may also be named by `id="..."` (worldgen W2), which wins over the name when two
+ * world's person may also be named by `id="..."`, which wins over the name when two
  * tracked people share one. A tag without an action, or with neither a name nor an id, is skipped.
  */
 export function readReputationTags(text: string): Array<{ npcName: string; action: string; id?: string }> {

@@ -1,17 +1,25 @@
-// ──────────────────────────────────────────────
-// Hooks: Agent Configs (React Query)
-// ──────────────────────────────────────────────
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import type { AgentSuiteRewriteInput, CustomAgentImportPolicy, ImportAgentConfigInput } from "@marinara-engine/shared";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { LIBRARY_LIST_QUERY_OPTIONS } from "../lib/query-client";
+import type {
+  AgentModelSummary,
+  AgentSuiteRewriteInput,
+  CustomAgentImportPolicy,
+  ImportAgentConfigInput,
+} from "@marinara-engine/shared";
 import { ApiError, api } from "../lib/api-client";
+import { forgetDeletedEditorItem } from "./use-editor-leave-save";
 
 export const agentKeys = {
   all: ["agents"] as const,
   detail: (id: string) => ["agents", id] as const,
   customRuns: (chatId: string) => ["agents", "runs", "custom", chatId] as const,
   // SecretPlotPanel also uses agentKeys.memory() directly, so invalidations stay coherent.
-  memory: (agentType: string, chatId: string) => ["agent-memory", agentType, chatId] as const,
+  memoryRoot: () => ["agent-memory"] as const,
+  memory: (agentType: string, chatId: string) => [...agentKeys.memoryRoot(), agentType, chatId] as const,
+  /** The Agent Suite's copy of a chat's game state. */
+  suiteGameState: (chatId: string) => ["agent-suite", "game-state", chatId] as const,
   importPolicy: () => ["agents", "policy", "import"] as const,
+  modelSummary: (chatId: string | null) => ["agents", "model-summary", chatId ?? ""] as const,
 };
 
 export interface AgentConfigRow {
@@ -58,7 +66,24 @@ export function useAgentConfigs(enabled = true) {
     queryKey: agentKeys.all,
     queryFn: () => api.get<AgentConfigRow[]>("/agents"),
     enabled,
-    staleTime: 5 * 60_000,
+    ...LIBRARY_LIST_QUERY_OPTIONS,
+  });
+}
+
+/**
+ * Each agent's model, "If it fails" model and budgets as agent runs resolve them (#10017). Saving an agent refetches
+ * it (agentKeys.all); pass the connections list's and the open chat's update times so a connection change or a pick in
+ * the chat's settings (Illustrator's model, rewrite budgets) refetches it too.
+ */
+export function useAgentModelSummaries(chatId: string | null, connectionsUpdatedAt: number, chatUpdatedAt?: string) {
+  return useQuery({
+    queryKey: [...agentKeys.modelSummary(chatId), connectionsUpdatedAt, chatUpdatedAt ?? ""],
+    queryFn: () =>
+      api.get<AgentModelSummary[]>(
+        chatId ? `/agents/model-summary?chatId=${encodeURIComponent(chatId)}` : "/agents/model-summary",
+      ),
+    staleTime: 30_000,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -103,21 +128,12 @@ export function useCustomAgentRuns(chatId: string | null, enabled = true) {
 export function useUpdateAgent() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, ...data }: { id: string } & Record<string, unknown>) => api.patch(`/agents/${id}`, data),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: agentKeys.all });
-    },
-  });
-}
-
-/** PATCH an agent by its type, creating the config row for a built-in that has
- *  never been configured. Used by bulk connection assignment (#5539). */
-export function useUpdateAgentByType() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ agentType, ...data }: { agentType: string } & Record<string, unknown>) =>
-      api.patch(`/agents/type/${encodeURIComponent(agentType)}`, data),
-    onSuccess: () => {
+    mutationFn: ({ id, ...data }: { id: string } & Record<string, unknown>) =>
+      api.patch<AgentConfigRow | null>(`/agents/${id}`, data),
+    onSuccess: (agent) => {
+      // The saved row goes into the list at once, so an editor's Revert before the refetch loads it, not the old row.
+      if (agent?.id)
+        qc.setQueryData<AgentConfigRow[] | undefined>(agentKeys.all, (rows) => rows && upsertAgentConfig(rows, agent));
       qc.invalidateQueries({ queryKey: agentKeys.all });
     },
   });
@@ -211,7 +227,8 @@ export function useDeleteAgent() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.delete(`/agents/${id}`),
-    onSuccess: () => {
+    onSuccess: (_data, id) => {
+      forgetDeletedEditorItem("agent", id);
       qc.invalidateQueries({ queryKey: agentKeys.all });
     },
   });

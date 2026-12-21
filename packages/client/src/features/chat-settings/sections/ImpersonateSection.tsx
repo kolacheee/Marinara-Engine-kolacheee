@@ -2,14 +2,16 @@ import { ArrowRight, Drama } from "lucide-react";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { HelpTooltip } from "../../../components/ui/HelpTooltip";
 import { ConnectionSelect } from "../../../components/connections/ConnectionSelect";
-import { SettingsSwitch } from "../../../components/panels/settings/SettingControls";
+import { SettingsChoiceRow, SettingsSwitch } from "../../../components/panels/settings/SettingControls";
 import { useFeatureModels, useSetFeatureModels } from "../../../hooks/use-connection-accounts";
-import { QUICK_REPLIES_SETTINGS_CONTROL_ID, useUIStore } from "../../../stores/ui.store";
+import { QUICK_REPLIES_SETTINGS_CONTROL_ID, useUIStore, type ImpersonateResult } from "../../../stores/ui.store";
+import { Select } from "../../../components/ui/Select";
 import { ChatSettingsSection } from "../ChatSettingsSection";
 import { ImpersonatePromptTemplateField } from "./ImpersonatePromptTemplateField";
+import { describedSelectOptions } from "../../../lib/select-options";
 
 interface ImpersonateSectionProps {
-  presets: Array<{ id: string; name: string }>;
+  presets: Array<{ id: string; name: string; description?: string }>;
 }
 
 export function ImpersonateSection({ presets }: ImpersonateSectionProps) {
@@ -26,6 +28,11 @@ export function ImpersonateSection({ presets }: ImpersonateSectionProps) {
   };
   const blockAgents = useUIStore((state) => state.impersonateBlockAgents);
   const setBlockAgents = useUIStore((state) => state.setImpersonateBlockAgents);
+  const publicFaces = useUIStore((state) => state.impersonatePublicFaces);
+  const setPublicFaces = useUIStore((state) => state.setImpersonatePublicFaces);
+  const quickRepliesOn = useUIStore((state) => state.showQuickRepliesMenu);
+  const impersonateResult = useUIStore((state) => state.impersonateResult);
+  const setImpersonateResult = useUIStore((state) => state.setImpersonateResult);
   const openRightPanel = useUIStore((state) => state.openRightPanel);
   const setSettingsTargetControlId = useUIStore((state) => state.setSettingsTargetControlId);
 
@@ -43,11 +50,34 @@ export function ImpersonateSection({ presets }: ImpersonateSectionProps) {
       contentClassName="pt-1.5"
     >
       <div className="space-y-2.5">
-        <ImpersonatePromptTemplateField />
+        <SettingsChoiceRow<ImpersonateResult>
+          anchorId="impersonate-result"
+          label={localizeUi("ui.chatSettings.impersonatesection.resultGoesTo")}
+          help={localizeUi("ui.chatSettings.impersonatesection.resultGoesToHelp")}
+          value={impersonateResult}
+          options={[
+            {
+              value: "post",
+              label: localizeUi("ui.chatSettings.impersonatesection.resultPost"),
+              description: localizeUi("ui.chatSettings.impersonatesection.resultPostDescription"),
+            },
+            {
+              value: "draft",
+              label: localizeUi("ui.chatSettings.impersonatesection.resultDraft"),
+              description: localizeUi("ui.chatSettings.impersonatesection.resultDraftDescription"),
+            },
+          ]}
+          onChange={setImpersonateResult}
+          className="px-0 pt-0"
+        />
+
+        <div className="border-t border-[var(--border)]/60 pt-2.5">
+          <ImpersonatePromptTemplateField />
+        </div>
 
         <div className="border-t border-[var(--border)]/60 pt-2.5">
           <div className="grid gap-3 pb-2.5 @lg:grid-cols-2">
-            <label className="min-w-0 space-y-1">
+            <div className="min-w-0 space-y-1">
               <div className="flex items-center gap-1.5">
                 <span className="text-[0.6875rem] font-semibold">{localizeUi("chat.toolbar.preset")}</span>
                 <HelpTooltip
@@ -56,19 +86,17 @@ export function ImpersonateSection({ presets }: ImpersonateSectionProps) {
                   )}
                 />
               </div>
-              <select
+              <Select
+                label={localizeUi("chat.toolbar.preset")}
                 value={presetId ?? ""}
-                onChange={(event) => setPresetId(event.target.value || null)}
+                options={[
+                  { value: "", label: localizeUi("ui.chatSettings.impersonatesection.useChatDefault") },
+                  ...describedSelectOptions(presets),
+                ]}
+                onChange={(value) => setPresetId(value || null)}
                 className="w-full rounded-lg bg-[var(--secondary)]/70 px-2.5 py-1.5 text-xs outline-none ring-1 ring-[var(--border)] transition-colors hover:bg-[var(--secondary)] focus:ring-2 focus:ring-[var(--ring)]"
-              >
-                <option value="">{localizeUi("ui.chatSettings.impersonatesection.useChatDefault")}</option>
-                {presets.map((preset) => (
-                  <option key={preset.id} value={preset.id}>
-                    {preset.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+              />
+            </div>
 
             <label className="min-w-0 space-y-1">
               <div className="flex items-center gap-1.5">
@@ -86,7 +114,7 @@ export function ImpersonateSection({ presets }: ImpersonateSectionProps) {
                 value={connectionId || null}
                 onChange={setConnectionId}
                 defaultLabel={localizeUi("ui.chatSettings.impersonatesection.useChatDefault")}
-                extraOptions={[{ value: "random", label: localizeUi("ui.game.gamesurfacecomponent.random") }]}
+                extraOptions={[{ value: "random", label: localizeUi("connections.switcher.shuffle") }]}
               />
             </label>
           </div>
@@ -107,6 +135,18 @@ export function ImpersonateSection({ presets }: ImpersonateSectionProps) {
             />
 
             <SettingsSwitch
+              label={localizeUi("ui.chatSettings.impersonatesection.sendPublicFaces")}
+              help={localizeUi("ui.chatSettings.impersonatesection.sendPublicFacesHelp")}
+              description={localizeUi("ui.chatSettings.impersonatesection.sendPublicFacesDescription")}
+              helpPosition="label"
+              checked={publicFaces}
+              onChange={setPublicFaces}
+              labelPosition="start"
+              className="justify-between rounded-md px-2 py-1.5 text-left"
+              labelClassName="text-xs font-semibold"
+            />
+
+            <SettingsSwitch
               label={localizeUi("ui.chatSettings.impersonatesection.useCyoaAsDirection")}
               help={localizeUi("ui.chatSettings.impersonatesection.whenEnabledClickingACyoaOptionUsesItAs")}
               description={localizeUi("ui.chatSettings.impersonatesection.treatChoicesAsImpersonateGuidance")}
@@ -121,7 +161,12 @@ export function ImpersonateSection({ presets }: ImpersonateSectionProps) {
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)]/60 px-2 pt-2">
             <p className="min-w-0 flex-1 text-[0.65rem] leading-snug text-[var(--muted-foreground)]">
-              {localizeUi("ui.chatSettings.impersonatesection.enableQuickSendInSettingsGeneralInputEditingQuick")}
+              {/* Says what to do only while it is off; on, it says where to change it (panel 7 p10-15). */}
+              {localizeUi(
+                quickRepliesOn
+                  ? "ui.chatSettings.impersonatesection.quickRepliesOnChangeInSettings"
+                  : "ui.chatSettings.impersonatesection.enableQuickSendInSettingsGeneralInputEditingQuick",
+              )}
             </p>
             <button
               type="button"

@@ -1,4 +1,5 @@
 import {
+  CalendarDays,
   BookOpen,
   BookOpenText,
   Boxes,
@@ -24,14 +25,18 @@ import {
   Volume2,
   Activity,
   ArchiveRestore,
+  Image as ImageIcon,
+  Regex,
   type LucideIcon,
 } from "lucide-react";
+import { RecentlyDeletedIcon } from "../components/ui/RecentlyDeletedIcon";
+import { PancakeIcon } from "./pancake-icon";
 import type { ChatMode } from "@marinara-engine/shared";
 import { CHAT_MODE_ICON_COMPONENTS } from "../components/chat/ChatModeIcon";
 import type { CommandIcon, CommandKind } from "./command-center";
 
 /**
- * Q6: one icon per kind of thing, everywhere a row, card or chip names one. Each is the icon the
+ * One icon per kind of thing, everywhere a row, card or chip names one. Each is the icon the
  * app already shows for that kind in its own panel (top bar, panel header, chat mode pill), so a
  * search result looks like the Lorebooks panel's lorebook. A lorebook entry has no panel of its
  * own and the editor's Entries tab shares FileText with presets, so it takes the open book with
@@ -111,6 +116,11 @@ export const COMMAND_ICONS = {
   diagnostics: Activity,
   backups: ArchiveRestore,
   speech: Volume2,
+  calendar: CalendarDays,
+  prompt: PancakeIcon,
+  image: ImageIcon,
+  regex: Regex,
+  trash: RecentlyDeletedIcon,
 } satisfies Record<CommandIcon, LucideIcon>;
 
 export const DEFAULT_COMMAND_ICON_BY_KIND = {

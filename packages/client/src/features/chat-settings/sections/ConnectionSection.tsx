@@ -43,6 +43,8 @@ interface ConnectionSectionProps {
   contextBudget?: ProfessorMariContextBudget | null;
   isGame: boolean;
   onConnectionChange: (connectionId: string | null) => void;
+  /** Leaving for a model's settings page: Back from it reopens Chat settings. */
+  onLeave?: () => void;
 }
 
 export function ConnectionSection({
@@ -52,6 +54,7 @@ export function ConnectionSection({
   contextBudget,
   isGame,
   onConnectionChange,
+  onLeave,
 }: ConnectionSectionProps) {
   const { t: localizeUi } = useUiTranslation();
   const [open, setOpen] = useState(false);
@@ -62,15 +65,22 @@ export function ConnectionSection({
   // The usage meter follows the active connection: only a NanoGPT connection that
   // opted in from its editor shows it, and a random pick has no single quota.
   const usageConnection = resolveUsageConnection(connections, connectionId);
-  // The same chooser and pick as the chat's composer chip (decisions 26/27), aimed at this chat.
+  // The same chooser and pick as the chat's composer chip (decisions 26/27), aimed at this chat. Here a pick of the
+  // Main model the chat follows is saved as the chat's own Model (#10933); Follow Main puts it back on Main.
   const chatPick = useChatModelPick(chatId);
   const effective = useEffectiveChatModel(chatId);
   const mainConnection = connections.find((connection) => isConnectionFlagTrue(connection.isDefault));
   // The game generates with remote models only, as in the composer.
   const offersLocalModel = !isGame && connections.some((connection) => connection.id === LOCAL_SIDECAR_CONNECTION_ID);
-  // On a phone the field can sit near the bottom of the sheet; bring the opened chooser into view.
+  // On a phone the field can sit near the bottom of the sheet; bring the opened chooser into view. Where the chooser
+  // grows with the page (the phone sheet) it is taller than the view, so the Connection row goes to the top instead
+  // of the list's start, keeping the label and the model above the search.
   useEffect(() => {
-    if (open) chooserRef.current?.scrollIntoView({ block: "nearest" });
+    const chooser = chooserRef.current;
+    if (!open || !chooser) return;
+    const tall = chooser.offsetHeight > window.innerHeight * 0.7;
+    const target = tall ? (chooser.closest<HTMLElement>("[data-chat-settings-section]") ?? chooser) : chooser;
+    target.scrollIntoView({ block: tall ? "start" : "nearest" });
   }, [open]);
   const close = () => {
     setOpen(false);
@@ -93,7 +103,11 @@ export function ConnectionSection({
           effective.followsMain
             ? "chat.settings.connectionModel.followsMain"
             : "chat.settings.connectionModel.chosenForChat",
-          { connection: effective.connectionName },
+          {
+            connection: [effective.connectionName, effective.savedName]
+              .filter((part, index, parts) => part && parts.indexOf(part) === index)
+              .join(" · "),
+          },
         )
       : effective?.kind === "random"
         ? localizeUi("chat.settings.connectionModel.shuffleDetail")
@@ -173,17 +187,20 @@ export function ConnectionSection({
           {open && (
             <div
               ref={chooserRef}
+              data-chat-settings-chooser
               className="mt-2 flex h-[min(28rem,65dvh)] flex-col overflow-hidden rounded-lg bg-[var(--card)] ring-1 ring-foreground/10 [--mari-chat-existing-bg:var(--card)]"
             >
               <ConnectionSwitcherBody
                 onAdd={() => openAddConnection()}
                 current={chatPick.current}
                 onApply={chatPick.apply}
+                picksForChatOnly
                 onDone={close}
+                onLeave={onLeave}
                 autoFocusSearch
                 showLocalModel={offersLocalModel}
                 shuffle={{ active: isRandom, onToggle: () => onConnectionChange(isRandom ? null : "random") }}
-                followDefault={{ active: chatPick.followsMain, onSelect: chatPick.useDefault }}
+                followDefault={{ active: chatPick.followsMain, onSelect: chatPick.useDefault, pins: true }}
               />
             </div>
           )}

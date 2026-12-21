@@ -1,6 +1,10 @@
 // ──────────────────────────────────────────────
 // Chat: Conversation View — Discord-style composite
 // ──────────────────────────────────────────────
+import { scrollBehavior } from "../../lib/reduced-motion";
+import { isDefaultChatBackground } from "../../lib/chat-background";
+import { useReportChatArt } from "../../hooks/use-chat-theme";
+import { useStagedTranscriptCap } from "../../hooks/use-staged-transcript";
 import { useOverhaulActive } from "../../stores/overhaul.store";
 import {
   Fragment,
@@ -10,6 +14,7 @@ import {
   useEffect,
   useLayoutEffect,
   useCallback,
+  useId,
   useMemo,
   useState,
   type CSSProperties,
@@ -17,24 +22,31 @@ import {
   type ReactNode,
 } from "react";
 import { useTranslation, useTranslation as useUiTranslation } from "react-i18next";
-import { Loader2, ChevronUp, Puzzle } from "lucide-react";
+import { ChevronUp, Puzzle } from "lucide-react";
 import { ConversationMessage } from "./ConversationMessage";
 import { ConversationInput } from "./ConversationInput";
+import { ChatJumpToLatest } from "./ChatJumpToLatest";
+import { useChatStickToBottom } from "../../hooks/use-chat-stick-to-bottom";
 import { ConversationGamesPicker } from "./ConversationGamesPicker";
 import { SceneBanner, EndSceneBar } from "./SceneBanner";
 import { CHAT_TOOLBAR_OVERFLOW_BUTTON_SIZE_CLASS, getChatToolbarButtonClass } from "./ChatToolbarControls";
 import { CHAT_CONTROL_WINDOW_IDS, ChatControlWindow } from "./ChatControlWindow";
 import { ConversationPresenceCard } from "./ConversationPresenceCard";
+import { ConversationOfflineReplyRow, ConversationReplyNowRow } from "./ConversationReplyNow";
+import { useConversationReplyNow } from "../../hooks/use-conversation-reply-now";
 import { PendingTypingDots } from "./PendingTypingDots";
 import { HISTORY_PAGER_BUTTON_CLASS, TranscriptWindowControls } from "./TranscriptWindowControls";
 import { PinnedImageOverlay } from "./PinnedImageOverlay";
 import { useChatStore } from "../../stores/chat.store";
+import { useConversationRevealStore } from "../../stores/conversation-reveal.store";
 import { hasActiveTextSelection } from "../../lib/text-selection";
 import { useConversationGamesStore } from "../../stores/conversation-games.store";
 import { useUIStore } from "../../stores/ui.store";
 import { playConfiguredNotificationPing } from "../../lib/notification-sound";
+import { getBackgroundBlurStyle } from "../../lib/backgrounds";
 import { rememberBoundedSetValue } from "../../lib/bounded-set";
 import { useRenderTimer } from "../../lib/perf-diagnostics";
+import type { ConversationSelfieRequest } from "../../lib/selfie-command-args";
 import { messageHasPendingPostProcessing } from "../../lib/chat-message-extra";
 import {
   getTranscriptRenderWindow,
@@ -63,11 +75,15 @@ import { CapabilityElement } from "../capabilities/CapabilityElement";
 import { TURN_GAME_BOT_REQUEST_EVENT } from "../../lib/capability-turn-game-events";
 import { useGenerate } from "../../hooks/use-generate";
 import { useChatOpeningScroll } from "../../hooks/use-chat-opening-scroll";
+import { useChatRowsMeasured } from "../../hooks/use-chat-rows-measured";
 import {
   useChatComposerFocused,
   useChatKeyboardOpen,
   useKeepLatestChatMessageVisible,
 } from "../../hooks/use-visual-viewport-chat-bottom";
+import { Spinner } from "../ui/Spinner";
+import { PHONE_LAYOUT_QUERY, matchesMediaQuery } from "../../hooks/use-match-media";
+import { uiLocale } from "../../lib/format";
 
 const ConversationAutonomousEffects = lazy(async () => {
   const module = await import("./ConversationAutonomousEffects");
@@ -101,7 +117,7 @@ interface ConversationViewProps {
   onToggleHiddenFromAI: (messageId: string, current: boolean) => void;
   onPeekPrompt: (messageId?: string) => void;
   onIllustrate?: (prompt?: string, messageRange?: [string, string]) => void | Promise<void>;
-  onGenerateSelfie?: (characterId?: string) => void | Promise<void>;
+  onGenerateSelfie?: (request?: ConversationSelfieRequest) => void | Promise<void>;
   onGenerateVideo?: (characterId?: string) => void | Promise<void>;
   lastAssistantMessageId: string | null;
   onOpenSettings: (event?: ReactMouseEvent<HTMLElement>, options?: { initialSection?: "autonomous" | null }) => void;
@@ -124,7 +140,7 @@ interface ConversationViewProps {
 }
 
 /** Return a display label for a day separator */
-function formatDaySeparator(dateStr: string): string {
+function formatDaySeparator(dateStr: string, locale: string | undefined): string {
   const date = new Date(dateStr);
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -133,7 +149,7 @@ function formatDaySeparator(dateStr: string): string {
 
   if (diffDays === 0) return "Today";
   if (diffDays === 1) return "Yesterday";
-  return date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  return date.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 }
 
 /** Group messages by day for day separators */
@@ -288,14 +304,6 @@ function splitAssistantContentLines(content: string, charName?: string | null): 
 const globalSeenKeys = new Set<string>();
 const MAX_GLOBAL_SEEN_KEYS = 5_000;
 
-function getBackgroundBlurStyle(blurPx: number): Pick<CSSProperties, "filter" | "transform"> {
-  if (blurPx <= 0) return {};
-  return {
-    filter: `blur(${blurPx}px)`,
-    transform: `scale(${Math.min(1.08, 1 + blurPx * 0.0025)})`,
-  };
-}
-
 function ConversationBackground({
   url,
   blurPx,
@@ -308,11 +316,14 @@ function ConversationBackground({
   reduceMotion: boolean;
 }) {
   const backgroundBlurStyle = getBackgroundBlurStyle(blurPx);
+  useReportChatArt(url);
   return url ? (
     <img
       src={url}
       alt=""
       draggable={false}
+      data-mari-part="backdrop"
+      data-default-background={isDefaultChatBackground(url) ? "true" : undefined}
       className="mari-background pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center"
       style={{
         opacity,
@@ -409,6 +420,8 @@ export function ConversationView({
 }: ConversationViewProps) {
   const { t: localizeUi } = useUiTranslation();
   const { t } = useTranslation();
+  // Day separators are stored in renderedItems, so the memo below re-runs when the UI language changes.
+  const locale = uiLocale();
   useRenderTimer("convo-messages"); // [#3104 diagnostic]
   const streamingChatId = useChatStore((s) => s.streamingChatId);
   const isStreaming = useChatStore((s) => s.isStreaming) && streamingChatId === chatId;
@@ -440,6 +453,8 @@ export function ConversationView({
   const streamingCharacterId = useChatStore((s) => s.streamingCharacterId);
   const typingCharacterName = useChatStore((s) => s.typingCharacterName);
   const delayedCharacterInfo = useChatStore((s) => s.delayedCharacterInfo);
+  const delayedReplyNow = useConversationReplyNow(chatId);
+  const lastTranscriptMessage = messages?.[messages.length - 1];
   const conversationMessageStyle = useUIStore((s) => s.conversationMessageStyle);
   const hasDraftInput = useChatStore((s) => s.hasCurrentInput);
   const isGroupConversation = chatCharIds.length > 1;
@@ -453,7 +468,6 @@ export function ConversationView({
   }, [characterMap, characterNames, chatCharIds, isGroupConversation, streamingCharacterId, typingCharacterName]);
   const liveTypingVerb =
     isGroupConversation || liveTypingName.includes(",") || liveTypingName.includes(" & ") ? "are" : "is";
-  const liveTypingLabel = `${liveTypingName} ${liveTypingVerb} typing`;
   const liveTypingText = `${liveTypingName} ${liveTypingVerb} typing...`;
   const delayedDisplayName = useMemo(() => {
     if (!delayedCharacterInfo) return "";
@@ -522,6 +536,8 @@ export function ConversationView({
   const chatBackground = useUIStore((s) => s.chatBackground);
   const chatBackgroundBlur = useUIStore((s) => s.chatBackgroundBlur);
   const conversationBackgroundImageOpacity = useUIStore((s) => s.conversationBackgroundImageOpacity);
+  const conversationBubbleWidthPercent = useUIStore((s) => s.conversationBubbleWidthPercent);
+  const conversationMessageBoxWidthPercent = useUIStore((s) => s.conversationMessageBoxWidthPercent);
   const reduceAmbientEffects = useReducedAmbientEffects();
   const gradientStyle = useMemo(() => {
     const g = convoGradient[theme];
@@ -533,6 +549,8 @@ export function ConversationView({
     }
     return { background: `linear-gradient(135deg, ${g.from}, ${g.to})` };
   }, [convoGradient, theme]);
+  const transcriptHeadingId = useId();
+  const transcriptName = useChatStore((s) => (s.activeChat?.id === chatId ? s.activeChat.name : null));
   const hasAutonomousMessaging = !!chatMeta.autonomousMessages || !!chatMeta.characterExchanges;
   const callsPackage = installedCapabilities.find(
     (item) =>
@@ -550,7 +568,11 @@ export function ConversationView({
   const conversationCapabilityProps = { chatId, metadata: chatMeta, characterMap, chatCharIds, personaInfo };
   // Like the Roleplay strip, the see-through header lets touches through to the transcript except on its controls.
   const renderHeader = () => (
-    <div className="pointer-events-none sticky top-0 z-30 flex items-center justify-between px-4 py-2">
+    <div
+      className="pointer-events-none sticky top-0 z-30 flex items-center justify-between px-4 py-2"
+      data-mari-part="chat-header"
+      data-chat-mode="conversation"
+    >
       <div data-conversation-header-identity className="pointer-events-auto flex min-w-0 items-center gap-1.5">
         <ConversationPresenceCard
           chatId={chatId}
@@ -600,10 +622,10 @@ export function ConversationView({
     if (hasActiveTextSelection()) return;
     const el = scrollRef.current;
     if (el) {
-      el.scrollTo({ top: el.scrollHeight, behavior });
+      el.scrollTo({ top: el.scrollHeight, behavior: scrollBehavior(behavior) });
       return;
     }
-    messagesEndRef.current?.scrollIntoView({ behavior });
+    messagesEndRef.current?.scrollIntoView({ behavior: scrollBehavior(behavior) });
   }, []);
   const scheduleStreamScrollToBottom = useCallback(() => {
     if (streamScrollFrameRef.current) return;
@@ -621,17 +643,21 @@ export function ConversationView({
   );
 
   useKeepLatestChatMessageVisible(scrollRef, scrollToMessagesBottom);
+  useChatRowsMeasured(scrollRef);
   const followOpeningScroll = useChatOpeningScroll(
     gotoRequest?.chatId === chatId ? null : chatId,
     scrollRef,
     scrollToMessagesBottom,
   );
 
+  // On the newest message through rotations and late size changes, with Jump to latest while away from it.
+  const stickToBottom = useChatStickToBottom(scrollRef, { chatId });
+
   useEffect(() => {
     if (shouldKeepMobileComposerOpen) setMobileHistoryComposerCollapsed(false);
   }, [shouldKeepMobileComposerOpen]);
 
-  // ── Scroll tracking ──
+  // Scroll tracking
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -640,7 +666,7 @@ export function ConversationView({
       const nearBottom = distFromBottom < 150;
       const currentTop = el.scrollTop;
       const previousComposerTop = composerScrollTopRef.current;
-      const isMobile = typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+      const isMobile = matchesMediaQuery(PHONE_LAYOUT_QUERY);
       const composerHasFocus = document.activeElement?.matches("[data-chat-composer]") === true;
       if (!isMobile || shouldKeepMobileComposerOpen || composerHasFocus || nearBottom) {
         setMobileHistoryComposerCollapsed(false);
@@ -738,9 +764,21 @@ export function ConversationView({
   useLayoutEffect(() => {
     setTranscriptWindowStart(null);
   }, [maxMountedMessages]);
+  // Opening a chat mounts its newest rows first, then the older loaded ones (use-staged-transcript.ts).
+  const stagedCap = useStagedTranscriptCap(
+    chatId,
+    messages?.length ?? 0,
+    transcriptWindowStart !== null || gotoRequest?.chatId === chatId || Boolean(multiSelectMode),
+  );
+  const staging = stagedCap !== null;
   const transcriptWindow = useMemo(
-    () => getTranscriptRenderWindow(messages, { maxMountedMessages, startIndex: transcriptWindowStart }),
-    [maxMountedMessages, messages, transcriptWindowStart],
+    () =>
+      getTranscriptRenderWindow(messages, {
+        maxMountedMessages:
+          stagedCap === null ? maxMountedMessages : Math.min(stagedCap, maxMountedMessages ?? stagedCap),
+        startIndex: transcriptWindowStart,
+      }),
+    [maxMountedMessages, messages, stagedCap, transcriptWindowStart],
   );
   // ChatArea clears the request after scrolling; only reveal its transcript window once.
   const handledTranscriptGotoRef = useRef<typeof gotoRequest>(null);
@@ -827,7 +865,7 @@ export function ConversationView({
     transcriptWindow.hiddenAfterCount,
   ]);
 
-  // ── Build message list with day separators ──
+  // Build message list with day separators
   // Assistant multi-line reveal is presentation-only: a real message can carry
   // display parts, but actions/edit/delete/regenerate still target one message.
   // Strip leaked timestamps like [16:08] or [18.03.2026] from assistant content.
@@ -861,7 +899,7 @@ export function ConversationView({
       if (isHiddenFromUser(msg)) continue;
       const day = getDayKey(msg.createdAt);
       if (day !== lastDay) {
-        items.push({ type: "separator", key: `sep-${day}`, label: formatDaySeparator(msg.createdAt) });
+        items.push({ type: "separator", key: `sep-${day}`, label: formatDaySeparator(msg.createdAt, locale) });
         lastDay = day;
       }
       const prev = i > 0 ? visibleMessages[i - 1]! : null;
@@ -949,6 +987,7 @@ export function ConversationView({
     totalMessageCount,
     conversationMessageStyle,
     stripTimestamps,
+    locale,
   ]);
 
   const liveStreamCharacterId = streamingCharacterId ?? (chatCharIds.length === 1 ? chatCharIds[0]! : null);
@@ -1038,7 +1077,7 @@ export function ConversationView({
     streamingDraftKey && streamingBubbleDraft.key === streamingDraftKey ? streamingBubbleDraft.text : "";
   const liveStreamContentParts = streamingBubblePreview ? [streamingBubblePreview] : undefined;
 
-  // ── Staggered reveal for assistant display parts ──
+  // Staggered reveal for assistant display parts
   // Reveal chunks inside one real message so Classic gets cadence without fake rows.
   const [visiblePartCounts, setVisiblePartCounts] = useState<Record<string, number>>({});
   const [visibleSegmentCounts, setVisibleSegmentCounts] = useState<Record<string, number>>({});
@@ -1056,6 +1095,12 @@ export function ConversationView({
   // Persist stagger timers in a ref so they survive effect re-runs caused by
   // query refetches arriving shortly after the initial message_saved upsert.
   const staggerTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>[]>>({});
+  // Each staggered message's full count, so Stop can show the rest at once.
+  const staggerTargetsRef = useRef<Record<string, { kind: "part" | "segment"; count: number }>>({});
+  // The message box keeps Stop while lines still wait to show (p11-04).
+  const syncRevealing = useCallback(() => {
+    useConversationRevealStore.getState().setRevealing(chatId, Object.keys(staggerTimersRef.current).length > 0);
+  }, [chatId]);
 
   // Reset stagger state when the active chat changes so no cross-chat leakage
   const prevChatIdRef = useRef(chatId);
@@ -1067,6 +1112,7 @@ export function ConversationView({
     pendingPostProcessingKeysRef.current = new Set();
     Object.values(staggerTimersRef.current).forEach((timers) => timers.forEach(clearTimeout));
     staggerTimersRef.current = {};
+    staggerTargetsRef.current = {};
     setVisiblePartCounts({});
     setVisibleSegmentCounts({});
   }
@@ -1082,8 +1128,10 @@ export function ConversationView({
       if (!currentKeys.has(key)) {
         staggerTimersRef.current[key]?.forEach(clearTimeout);
         delete staggerTimersRef.current[key];
+        delete staggerTargetsRef.current[key];
       }
     }
+    syncRevealing();
     setVisiblePartCounts((prev) => {
       let changed = false;
       const next: Record<string, number> = {};
@@ -1199,6 +1247,8 @@ export function ConversationView({
       return next;
     });
 
+    for (const { key, count } of newPartMessages) staggerTargetsRef.current[key] = { kind: "part", count };
+    for (const { key, count } of newSegmentMessages) staggerTargetsRef.current[key] = { kind: "segment", count };
     newPartMessages.forEach(({ key, count }) => {
       for (let partIndex = 2; partIndex <= count; partIndex++) {
         const delay = (partIndex - 1) * 1500;
@@ -1206,6 +1256,8 @@ export function ConversationView({
           if (!renderedMessageKeysRef.current.has(key)) {
             staggerTimersRef.current[key]?.forEach(clearTimeout);
             delete staggerTimersRef.current[key];
+            delete staggerTargetsRef.current[key];
+            syncRevealing();
             // Reveal fully so an interrupted stagger never leaves the message
             // permanently truncated at a part boundary (#4039).
             setVisiblePartCounts((prev) => ({ ...prev, [key]: count }));
@@ -1220,6 +1272,8 @@ export function ConversationView({
           if (partIndex === count) {
             staggerTimersRef.current[key]?.forEach(clearTimeout);
             delete staggerTimersRef.current[key];
+            delete staggerTargetsRef.current[key];
+            syncRevealing();
           }
         }, delay);
         (staggerTimersRef.current[key] ??= []).push(timer);
@@ -1232,6 +1286,8 @@ export function ConversationView({
           if (!renderedMessageKeysRef.current.has(key)) {
             staggerTimersRef.current[key]?.forEach(clearTimeout);
             delete staggerTimersRef.current[key];
+            delete staggerTargetsRef.current[key];
+            syncRevealing();
             // Reveal fully so an interrupted stagger never leaves the message
             // permanently truncated at a speaker-segment boundary (#4039).
             setVisibleSegmentCounts((prev) => ({ ...prev, [key]: count }));
@@ -1246,21 +1302,50 @@ export function ConversationView({
           if (segmentIndex === count) {
             staggerTimersRef.current[key]?.forEach(clearTimeout);
             delete staggerTimersRef.current[key];
+            delete staggerTargetsRef.current[key];
+            syncRevealing();
           }
         }, delay);
         (staggerTimersRef.current[key] ??= []).push(timer);
       }
     });
+    syncRevealing();
     // No cleanup return here — timers are managed via staggerTimersRef and
     // must survive effect re-runs caused by query refetches. Cleanup on
     // unmount is handled by a separate effect below.
-  }, [renderedItems]);
+  }, [renderedItems, syncRevealing]);
+
+  // Leaving the chat (or closing it) ends its lines' wait: the next visit shows the message whole.
+  useEffect(() => () => useConversationRevealStore.getState().setRevealing(chatId, false), [chatId]);
+
+  // Stop: every line still waiting shows now, and no more appear one by one.
+  const revealFlushRequest = useConversationRevealStore((state) => state.flushRequests[chatId] ?? 0);
+  useEffect(() => {
+    if (!revealFlushRequest) return;
+    const targets = staggerTargetsRef.current;
+    Object.values(staggerTimersRef.current).forEach((timers) => timers.forEach(clearTimeout));
+    staggerTimersRef.current = {};
+    staggerTargetsRef.current = {};
+    const parts = Object.entries(targets).filter(([, target]) => target.kind === "part");
+    const segments = Object.entries(targets).filter(([, target]) => target.kind === "segment");
+    if (parts.length) {
+      setVisiblePartCounts((prev) => ({ ...prev, ...Object.fromEntries(parts.map(([key, t]) => [key, t.count])) }));
+    }
+    if (segments.length) {
+      setVisibleSegmentCounts((prev) => ({
+        ...prev,
+        ...Object.fromEntries(segments.map(([key, t]) => [key, t.count])),
+      }));
+    }
+    syncRevealing();
+  }, [revealFlushRequest, syncRevealing]);
 
   // Clean up stagger timers on unmount only (empty deps = unmount cleanup)
   useEffect(() => {
     return () => {
       Object.values(staggerTimersRef.current).forEach((timers) => timers.forEach(clearTimeout));
       staggerTimersRef.current = {};
+      staggerTargetsRef.current = {};
     };
   }, []);
 
@@ -1275,7 +1360,21 @@ export function ConversationView({
     <div
       className="mari-chat-area mari-card-css relative flex flex-1 flex-col overflow-hidden"
       data-chat-mode="conversation"
-      style={{ ...gradientStyle, isolation: "isolate" }}
+      data-conversation-custom-bubble-width={conversationBubbleWidthPercent !== null || undefined}
+      data-conversation-custom-message-box-width={conversationMessageBoxWidthPercent !== null || undefined}
+      style={
+        {
+          ...gradientStyle,
+          isolation: "isolate",
+          // globals.css applies them on wide screens only. 100cqw is the chat pane (AppShell's mari-main container).
+          ...(conversationBubbleWidthPercent !== null && {
+            "--mari-conversation-custom-bubble-width": `${conversationBubbleWidthPercent}cqw`,
+          }),
+          ...(conversationMessageBoxWidthPercent !== null && {
+            "--mari-conversation-custom-message-box-width": `${conversationMessageBoxWidthPercent}%`,
+          }),
+        } as CSSProperties
+      }
     >
       {chatBackground ? (
         <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
@@ -1292,55 +1391,68 @@ export function ConversationView({
           />
         </div>
       ) : null}
-      {/* ── Messages scroll area ── */}
+      {/* Messages scroll area */}
       {/* The scroll padding clears the see-through header, so messages scrolled or revealed to the top land below it. */}
       {/* ponytail: 4rem fits the one-row header (about 3.5rem on phones); measure it like Roleplay if it ever wraps. */}
       <div
         ref={scrollRef}
         data-chat-scroll
         data-chat-resource-drop-surface
+        role="region"
+        aria-labelledby={transcriptHeadingId}
         className="mari-messages-scroll flex-1 scroll-pt-16 overflow-y-auto overflow-x-hidden"
       >
+        {/* QC Nov 22 AX4: a named region under a heading, not a live log (replies are announced once, by name). */}
+        <h1 id={transcriptHeadingId} className="sr-only">
+          {transcriptName?.trim() || localizeUi("chat.transcript.label")}
+        </h1>
         {/* Floating header — character info + action buttons */}
         {renderHeader()}
 
         {/* Load More */}
-        {hasNextPage && (
+        {hasNextPage && !staging && (
           <div className="mari-chat-load-more flex justify-center py-3">
             <button onClick={handleLoadMore} disabled={isFetchingNextPage} className={HISTORY_PAGER_BUTTON_CLASS}>
-              {isFetchingNextPage ? <Loader2 size="0.75rem" className="animate-spin" /> : <ChevronUp size="0.75rem" />}
+              {isFetchingNextPage ? <Spinner size="sm" /> : <ChevronUp size="0.75rem" />}
               {localizeUi("ui.chat.chatroleplaysurface.loadMore")}
             </button>
           </div>
         )}
 
         <TranscriptWindowControls
-          hiddenBeforeCount={transcriptWindow.hiddenBeforeCount}
+          hiddenBeforeCount={staging ? 0 : transcriptWindow.hiddenBeforeCount}
           hiddenAfterCount={transcriptWindow.hiddenAfterCount}
-          onShowOlder={transcriptWindow.hiddenBeforeCount > 0 ? showOlderTranscriptMessages : undefined}
+          onShowOlder={!staging && transcriptWindow.hiddenBeforeCount > 0 ? showOlderTranscriptMessages : undefined}
         />
 
         {isLoading && (
           <div className="flex flex-col items-center gap-3 py-12">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-[var(--muted-foreground)]/20 border-t-[var(--muted-foreground)]/60" />
+            <Spinner size="lg" className="h-8 w-8 text-[var(--muted-foreground)]/60" />
           </div>
         )}
 
         {/* Welcome message at the start of a conversation */}
         {!isLoading && !hasNextPage && messages && messages.length === 0 && (
           <div className="px-4 pt-2">
-            <p className="text-xs text-[var(--marinara-chat-chrome-panel-muted)]">
-              {localizeUi("ui.chat.conversationview.thisIsTheStartOfYourConversationWith")}{" "}
-              <span className="font-medium text-[var(--marinara-chat-chrome-panel-title)]">
-                {(() => {
-                  const names = chatCharIds.map((id) => characterMap.get(id)?.name).filter(Boolean) as string[];
-                  if (names.length === 0) return "this group";
-                  if (names.length === 1) return names[0];
-                  return names.slice(0, -1).join(", ") + " & " + names[names.length - 1];
-                })()}
-              </span>
-              {localizeUi("ui.chat.conversationview.sayHi")}
-            </p>
+            {(() => {
+              const names = chatCharIds.map((id) => characterMap.get(id)?.name).filter(Boolean) as string[];
+              // Nobody picked yet: say so, instead of "your conversation with this group" (QC panel 7 p11-17).
+              if (names.length === 0)
+                return (
+                  <p className="text-xs text-[var(--marinara-chat-chrome-panel-muted)]">
+                    {localizeUi("ui.chat.conversationview.noCharactersYet")}
+                  </p>
+                );
+              return (
+                <p className="text-xs text-[var(--marinara-chat-chrome-panel-muted)]">
+                  {localizeUi("ui.chat.conversationview.thisIsTheStartOfYourConversationWith")}{" "}
+                  <span className="font-medium text-[var(--marinara-chat-chrome-panel-title)]">
+                    {names.length === 1 ? names[0] : names.slice(0, -1).join(", ") + " & " + names[names.length - 1]}
+                  </span>
+                  {localizeUi("ui.chat.conversationview.sayHi")}
+                </p>
+              );
+            })()}
           </div>
         )}
 
@@ -1421,7 +1533,7 @@ export function ConversationView({
                 replyCheckup={msg.id === replyCheckupMessageId ? replyCheckup : undefined}
                 onSetActiveSwipe={onSetActiveSwipe}
                 onToggleHiddenFromAI={onToggleHiddenFromAI}
-                onPeekPrompt={() => onPeekPrompt(msg.id)}
+                onPeekPrompt={onPeekPrompt}
                 isLastAssistantMessage={msg.id === lastAssistantMessageId}
                 characterMap={characterMap}
                 personaInfo={personaInfo as any}
@@ -1456,7 +1568,7 @@ export function ConversationView({
                   onEdit={onEdit}
                   onSetActiveSwipe={onSetActiveSwipe}
                   onToggleHiddenFromAI={onToggleHiddenFromAI}
-                  onPeekPrompt={() => onPeekPrompt(regenerationDraftMessage.id)}
+                  onPeekPrompt={onPeekPrompt}
                   isLastAssistantMessage={false}
                   characterMap={characterMap}
                   personaInfo={personaInfo as any}
@@ -1488,7 +1600,7 @@ export function ConversationView({
             onEdit={onEdit}
             onSetActiveSwipe={onSetActiveSwipe}
             onToggleHiddenFromAI={onToggleHiddenFromAI}
-            onPeekPrompt={() => onPeekPrompt(liveStreamMessage.id)}
+            onPeekPrompt={onPeekPrompt}
             isLastAssistantMessage={false}
             characterMap={characterMap}
             personaInfo={personaInfo as any}
@@ -1512,11 +1624,12 @@ export function ConversationView({
           onJumpToLatest={transcriptWindow.hiddenAfterCount > 0 ? jumpToLatestTranscriptMessages : undefined}
         />
 
-        {/* Delayed indicator (DND/idle — waiting for character to become available) */}
+        {/* Delayed indicator (DND/idle — waiting for character to become available), with Get reply now (#10980) */}
         {delayedCharacterInfo && hasLiveStream && !streamBuffer && !thinkingBuffer && (
-          <div className="flex items-center gap-2 px-4 py-1.5 text-[0.8125rem] text-[var(--text-secondary)]">
-            <span className="italic">
-              {delayedCharacterInfo.status === "dnd"
+          <ConversationReplyNowRow
+            waiting
+            title={
+              delayedCharacterInfo.status === "dnd"
                 ? localizeUi("ui.chat.conversationview.value1Value2BusyTheyLlRespondWhenTheyRe", {
                     value1: delayedDisplayName,
                     value2: delayedDisplayVerb,
@@ -1524,9 +1637,24 @@ export function ConversationView({
                 : localizeUi("ui.chat.conversationview.value1Value2AwayTheyLlRespondInAMoment", {
                     value1: delayedDisplayName,
                     value2: delayedDisplayVerb,
-                  })}
-            </span>
-          </div>
+                  })
+            }
+            pending={!!delayedReplyNow.activeReply}
+            onReplyNow={() => {
+              const ids = delayedReplyNow.delayedInfo?.characterIds ?? [];
+              void delayedReplyNow.replyNow(ids.length === 1 ? ids[0]! : null);
+            }}
+          />
+        )}
+
+        {/* Your last message, left unanswered by offline characters: Get reply now (#10980) */}
+        {!hasLiveStream && lastTranscriptMessage?.role === "user" && (
+          <ConversationOfflineReplyRow
+            chatId={chatId}
+            chatMeta={chatMeta}
+            characterMap={characterMap}
+            message={lastTranscriptMessage}
+          />
         )}
 
         {/* Typing indicator — classic mode only; bubble regen uses the draft row instead */}
@@ -1536,12 +1664,7 @@ export function ConversationView({
             data-typing-name={liveTypingName}
             data-card-css={typingCardCssId}
           >
-            <PendingTypingDots
-              className="mari-typing-dots gap-0.5"
-              dotClassName="bg-[var(--text-secondary)]"
-              label={liveTypingLabel}
-              small
-            />
+            <PendingTypingDots className="mari-typing-dots gap-0.5" dotClassName="bg-[var(--text-secondary)]" small />
             <span className="mari-typing-text italic">{liveTypingText}</span>
           </div>
         )}
@@ -1560,7 +1683,7 @@ export function ConversationView({
       </div>
       <PinnedImageOverlay activeChatId={chatId} />
 
-      {/* ── Autonomous message toast notification ── */}
+      {/* Autonomous message toast notification */}
       {hasAutonomousMessaging && (
         <Suspense fallback={null}>
           <ConversationAutonomousEffects
@@ -1573,7 +1696,7 @@ export function ConversationView({
         </Suspense>
       )}
 
-      {/* ── End Scene bar (above input) ── */}
+      {/* End Scene bar (above input) */}
       {sceneInfo?.variant === "scene" && sceneInfo.sceneChatId && onConcludeScene && (
         <EndSceneBar
           sceneChatId={sceneInfo.sceneChatId}
@@ -1608,7 +1731,7 @@ export function ConversationView({
       {/* Setup modals mounted once here (stable position) so they never double-render.
           Keyed by chatId so their internal selection state resets on a chat switch
           (matches ConversationInput below) — otherwise stale selected ids would
-          inflate botCount and could deal an empty botCharacterIds list. */}
+          carry over into the next chat's setup. */}
       {/* Keys must be unique across this whole children list — ConversationInput
           below is also keyed by chatId, and duplicate sibling keys make React
           duplicate/orphan the setup modals (stuck un-closable "Start UNO"). */}
@@ -1627,17 +1750,17 @@ export function ConversationView({
         />
       )}
 
+      {/* Jump to latest: just above the composer (and the typing line), centred over the messages. */}
+      <div className="relative h-0">
+        <ChatJumpToLatest shown={stickToBottom.away} onJump={stickToBottom.jumpToLatest} />
+      </div>
+
       {/* UI overhaul: the typing line sits right above the input, like Discord, and keeps its space so nothing jumps. */}
       {overhaulActive && (
-        <div className="ov-typing" aria-live="polite">
+        <div className="ov-typing" aria-live="polite" aria-atomic="true">
           {hasLiveStream && !delayedCharacterInfo && !streamBuffer ? (
             <>
-              <PendingTypingDots
-                className="mari-typing-dots gap-0.5"
-                dotClassName="bg-[var(--text-secondary)]"
-                label={liveTypingLabel}
-                small
-              />
+              <PendingTypingDots className="mari-typing-dots gap-0.5" dotClassName="bg-[var(--text-secondary)]" small />
               <span>
                 <b>{liveTypingName}</b> {liveTypingVerb} {localizeUi("ui.chat.conversationview.typing")}
               </span>
@@ -1669,6 +1792,7 @@ export function ConversationView({
         onIllustrate={onIllustrate}
         onGenerateSelfie={onGenerateSelfie}
         onGenerateVideo={onGenerateVideo}
+        personaName={personaInfo?.name ?? null}
       />
     </div>
   );

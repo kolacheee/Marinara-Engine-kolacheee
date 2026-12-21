@@ -70,7 +70,7 @@ try {
 }
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-const route = read("packages/server/src/routes/generate.routes.ts");
+const route = read("packages/server/src/services/generation/run-generation.ts");
 assert.match(
   route,
   /generationSignal\.aborted && !clientDisconnected && !generationOutputSettled\(reply\)\)[\s\S]{0,400}type: "error"/u,
@@ -100,7 +100,8 @@ assert.equal(
 );
 assert.match(
   surface,
-  /const retryWithoutUnsentTurn = useCallback\(\(\) => \{\s*setUnsentTurnChatId\(null\);\s*setGenerationFailed\(false\);\s*generate\(/u,
+  // A setup that hasn't become a game yet has nothing to retry (the guard came with "Don't lose work, round 2").
+  /const retryWithoutUnsentTurn = useCallback\(\(\) => \{\s*(?:if \(!chatMetaRef\.current\.gameId\) return;\s*)?setUnsentTurnChatId\(null\);\s*setGenerationFailed\(false\);\s*generate\(/u,
 );
 // Any generation that starts clears the unsent turn, so a later failure from another path regenerates.
 assert.match(surface, /if \(!isStreaming\) return;\s*setGenerationFailed\(false\);\s*setUnsentTurnChatId\(null\);/u);

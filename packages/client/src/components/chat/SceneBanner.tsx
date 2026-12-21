@@ -1,7 +1,4 @@
-// ──────────────────────────────────────────────
-// SceneBanner — inline message-style indicators for active scenes
-// ──────────────────────────────────────────────
-import { Film, ArrowRight, ArrowLeft, Trash2, ArrowRightLeft } from "lucide-react";
+import { Film, ArrowRight, ArrowLeft, Trash2, ArrowRightLeft, Settings2 } from "lucide-react";
 import { useState } from "react";
 import { useChatStore } from "../../stores/chat.store";
 import { showConfirmDialog } from "../../lib/app-dialogs";
@@ -9,6 +6,10 @@ import { returnToSceneOrigin } from "../../lib/scene-generation";
 import { useInstalledCapabilityPackages } from "../../hooks/use-capability-packages";
 import { useUpdateChatMetadata } from "../../hooks/use-chats";
 import { SettingsSwitch } from "../panels/settings/SettingControls";
+import { settleSceneSummarySettings } from "../../features/chat-settings/sections/SceneSummarySection";
+import { jumpToChatSettings } from "../../features/chat-settings/ChatSettingsFind";
+import { useUIStore } from "../../stores/ui.store";
+import { isOverhaulMobile } from "../../stores/overhaul.store";
 import type { SceneForkMode, ScenePackageOrigin } from "@marinara-engine/shared";
 import { useTranslation as useUiTranslation } from "react-i18next";
 
@@ -178,10 +179,31 @@ export function EndSceneBar({
     if (isEnding) return;
     setIsEnding(true);
     try {
+      // The Scene Summary settings in Chat settings save as they change; the summary waits for them, and a failed
+      // save keeps the scene open with the edit on screen.
+      if (!(await settleSceneSummarySettings())) return;
       await onConclude(sceneChatId);
+      setConfirmEnd(false);
     } finally {
       setIsEnding(false);
     }
+  };
+
+  const openSummarySettings = () => {
+    const section = "scene-summary";
+    useUIStore.setState({
+      chatSettingsRequest: {
+        chatId: sceneChatId,
+        section,
+        mobileNav: isOverhaulMobile() ? { view: "page", page: section, back: "all" } : undefined,
+      },
+    });
+    requestAnimationFrame(() => {
+      void jumpToChatSettings({ sectionId: section }, (key, options) => localizeUi(key, options ?? {}), {
+        mode: "roleplay",
+        opening: true,
+      });
+    });
   };
 
   const handleConvert = async () => {
@@ -256,6 +278,16 @@ export function EndSceneBar({
             }}
           >
             {localizeUi("ui.game.gamesurfacecomponent.no")}
+          </button>
+          <button
+            type="button"
+            onClick={openSummarySettings}
+            disabled={isEnding}
+            aria-label={localizeUi("chat.sceneSummary.prompt")}
+            title={localizeUi("chat.sceneSummary.prompt")}
+            className="rounded-lg p-1 text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
+          >
+            <Settings2 size={13} />
           </button>
         </div>
       )}

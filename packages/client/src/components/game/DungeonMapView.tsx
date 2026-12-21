@@ -2,14 +2,18 @@
 // the player has it, else in plain colours; a click walks the party there by the shortest way, its minutes
 // on the game's clock and the walk told on the next turn; from the way out, the party leaves.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { DoorOpen, Footprints } from "lucide-react";
+import { ArrowDownToLine, ArrowUpToLine, DoorOpen, Footprints } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
+import { toastError } from "../../lib/error-text";
 import { toast } from "sonner";
 import {
   DUNGEON_EXIT_PROP,
   dungeonWayOutId,
+  gameDungeonLinkAt,
+  gameDungeonOnWayDown,
   gameDungeonOnWayOut,
+  gameDungeonOnWayUp,
   gameDungeonSpotsAt,
   DUNGEON_SETS,
   characterFacing,
@@ -23,16 +27,36 @@ import {
   type CharacterFacing,
   type TilePack,
 } from "@marinara-engine/shared";
-import { useDungeonLeave, useDungeonMap, useDungeonWalk } from "../../hooks/use-game";
+import { useDungeonLeave, useDungeonMap, useDungeonStairs, useDungeonWalk } from "../../hooks/use-game";
 import {
   overworldBaseResolution,
   overworldCamera,
   useOverworldAtlas,
   useTilePackLibrary,
+  tilePackKeys,
 } from "../../hooks/use-overworld-view";
 import { api } from "../../lib/api-client";
 import { useGameStateStore } from "../../stores/game-state.store";
-import { OVERWORLD_TILE, cellNoise, paintParty } from "../../lib/overworld-paint";
+import { OVERWORLD_TILE, cellNoise, paintGuard, paintParty } from "../../lib/overworld-paint";
+import {
+  buildingStyleOf,
+  paintBuildingCourt,
+  paintBuildingFloor,
+  paintBuildingProp,
+  paintBuildingWall,
+  paintBuildingWater,
+  paintFoundTrap,
+  paintSiteLink,
+} from "../../lib/building-paint";
+import {
+  dungeonPaintsSet,
+  paintDungeonFloor,
+  paintDungeonPool,
+  paintPoolRim,
+  paintDungeonProp,
+  paintDungeonWall,
+  paintDungeonWay,
+} from "../../lib/dungeon-paint";
 import type { Dungeon3dApi } from "../../lib/dungeon3d/scene";
 import { Dungeon3dView } from "./Dungeon3dView";
 import { overworld3dOn } from "./Overworld3dView";
@@ -46,19 +70,20 @@ const PLAIN = { floor: "#4a443d", wall: "#837767", liquid: "#245a78", prop: "#c9
 const centreOf = (cell: Point): Point => ({ x: cell.x * T + T / 2, y: cell.y * T + T / 2 });
 
 /** The set's own tile pack: the Experience's dungeon look by that id (1.357), else the player's library's
- *  pack by the set's name, else the Engine's own art for the set. */
+ *  pack by the set's name, else the Engine's own art for the set (the fork's built-ins). */
 function useDungeonPack(set: string | undefined, looks?: readonly TilePack[]): TilePack | null | "loading" {
   const { data: library, isPending } = useTilePackLibrary();
   const look = set ? looks?.find((pack) => pack.id === set) : undefined;
-  const entry = set && !look ? library?.packs.find((pack) => pack.id === set) : undefined;
+  // A pack saved to the library is filed as `local/<its id>`: a pack made for a set carries the set's id.
+  const entry = set && !look ? library?.packs.find((pack) => pack.id === set || pack.id === `local/${set}`) : undefined;
   const builtIn = Boolean(set && !look && !entry && library?.builtInDungeons?.includes(set));
   const { data, isPending: packPending } = useQuery({
-    queryKey: ["game", "tile-packs", "dungeon", set, entry?.version ?? null, builtIn],
+    queryKey: [...tilePackKeys.dungeon(set, entry?.version ?? null), entry?.id ?? null, builtIn],
     queryFn: async () =>
       (
         await api.get<{ pack: TilePack }>(
           entry
-            ? `/game-tile-packs/pack?id=${encodeURIComponent(set!)}`
+            ? `/game-tile-packs/pack?id=${encodeURIComponent(entry.id)}`
             : `/game-tile-packs/builtin/dungeon/${encodeURIComponent(set!)}`,
         )
       ).pack,
@@ -77,6 +102,7 @@ export function DungeonMapView({
   onLeft,
   hour,
   dungeonLooks,
+  onCaught,
 }: {
   chatId: string;
   turnKey: string | null;
@@ -88,10 +114,13 @@ export function DungeonMapView({
   hour?: number;
   /** The Experience's own looks for maps made by hand (1.357), named by a map's pack. */
   dungeonLooks?: readonly TilePack[];
+  /** Foes caught the party on its walk (walking in on them): the fight starts. */
+  onCaught?: () => void;
 }) {
   const { t } = useTranslation();
   const { data } = useDungeonMap(chatId, turnKey, true);
   const kept = data?.map ?? null;
+  const guards = useMemo(() => data?.guards ?? [], [data?.guards]);
   // Each walk writes a new record (its `at` moves); the cells, and the base canvas drawn from them, follow
   // the map's layout only.
   const layoutKey = kept
@@ -105,6 +134,10 @@ export function DungeonMapView({
         kept.rooms,
         kept.entrance,
         kept.hand ?? null,
+        kept.links ?? null,
+        kept.site?.level ?? null,
+        kept.floor ?? null,
+        kept.down ?? null,
       ])
     : null;
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the layout key stands for every field the cells read
@@ -113,12 +146,24 @@ export function DungeonMapView({
   // return as 3D texture sets.
   const view3d = Boolean(cells && !cells.drawnProps) && overworld3dOn();
   const api3d = useRef<Dungeon3dApi | null>(null);
+  // A planned building's ways to its other levels, and a carved place's ways out, up and down.
+  const links = useMemo(
+    () => ({
+      list: kept?.links ?? [],
+      level: kept?.site?.level ?? 0,
+      down: kept?.down,
+      floor: kept?.floor ?? 1,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the layout key stands for the links and the ways
+    [layoutKey],
+  );
   const set = kept ? DUNGEON_SETS.find((each) => each.id === kept.set) : undefined;
   const pack = useDungeonPack(kept?.pack ?? kept?.set, dungeonLooks);
   // A pack of the set's own: "dungeon" names no family the library chooses for, so only `own` draws.
   const drawTile = useOverworldAtlas("dungeon", pack === null ? undefined : pack);
   const walkMutation = useDungeonWalk();
   const leaveMutation = useDungeonLeave();
+  const stairsMutation = useDungeonStairs();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -126,7 +171,7 @@ export function DungeonMapView({
   const [walking, setWalking] = useState(false);
   const scale = Math.max(2, Math.min(4, Math.floor(Math.min(size.width / 360, size.height / 260))));
 
-  // ── The map, drawn once: ground, the liquid's edges, then the props from the back row to the front ──
+  // The map, drawn once: ground, the liquid's edges, then the props from the back row to the front
   const shownAt = scale * (typeof window === "undefined" ? 1 : window.devicePixelRatio || 1);
   const resolution = cells ? overworldBaseResolution(drawTile, cells.width * T * cells.height * T, shownAt) : 1;
   const base = useMemo(() => {
@@ -138,9 +183,108 @@ export function DungeonMapView({
     if (!ctx) return canvas;
     ctx.scale(resolution, resolution);
     ctx.imageSmoothingEnabled = true;
+    // A building gone bad with no pack of its own: drawn as a building, walls, hall, rooms and furniture.
+    const building = buildingStyleOf(cells.set);
+    const coded = !drawTile.image && (building !== null || dungeonPaintsSet(cells.set));
+    // Round a planned building's floors at and above the ground lies the land it stands on; round those
+    // below it, the earth it is cut in: never a black void (panel 2026-11-16).
+    const siteDepth = kept?.site ? (kept.site.levels[kept.site.level]?.depth ?? -1) : null;
+    const outdoors = siteDepth !== null && siteDepth >= 0;
+    const buried = siteDepth !== null && siteDepth < 0;
+    if (coded) {
+      const at = (x: number, y: number) =>
+        x < 0 || y < 0 || x >= cells.width || y >= cells.height ? "rock" : cells.ground[y * cells.width + x];
+      // Open courts: a planned building's rooms open to the sky.
+      const courts = cells.rooms.filter((_, n) => kept?.roomInfo?.[n]?.use === "open");
+      const inRoom = (x: number, y: number) =>
+        cells.rooms.some((room) => x >= room.x && x < room.x + room.w && y >= room.y && y < room.y + room.h);
+      // The hall: floor outside every room, but for a doorway (walls either side), laid as the room's floor.
+      const isHall = (x: number, y: number) =>
+        at(x, y) === "floor" &&
+        !inRoom(x, y) &&
+        // A doorway into a room is laid as the room's floor, never a lone square of the hall's.
+        !inRoom(x - 1, y) &&
+        !inRoom(x + 1, y) &&
+        !inRoom(x, y - 1) &&
+        !inRoom(x, y + 1) &&
+        !(at(x - 1, y) === "wall" && at(x + 1, y) === "wall") &&
+        !(at(x, y - 1) === "wall" && at(x, y + 1) === "wall");
+      for (let y = 0; y < cells.height; y++)
+        for (let x = 0; x < cells.width; x++) {
+          const ground = at(x, y);
+          const noise = cellNoise(x, y);
+          if (ground === "rock") {
+            // Round a planned building's floors at and above the ground lies the land it stands on, not a
+            // black void (panel 2026-11-16).
+            if (outdoors) paintBuildingCourt(ctx, x * T, y * T, false, noise);
+            else if (buried && building) paintBuildingWall(ctx, building, x * T, y * T, false, noise);
+            else if (buried) paintDungeonWall(ctx, cells.set, x * T, y * T, false, noise);
+            continue;
+          }
+          if (ground === "wall") {
+            const below = at(x, y + 1);
+            const face = below === "floor" || below === "liquid";
+            if (building) paintBuildingWall(ctx, building, x * T, y * T, face, noise);
+            else paintDungeonWall(ctx, cells.set, x * T, y * T, face, noise);
+          } else if (ground === "liquid") {
+            if (building) paintBuildingWater(ctx, x * T, y * T, noise);
+            else paintDungeonPool(ctx, cells.set, x * T, y * T, noise);
+            const dry = (dx: number, dy: number) => at(x + dx, y + dy) !== "liquid";
+            paintPoolRim(ctx, x * T, y * T, { n: dry(0, -1), s: dry(0, 1), w: dry(-1, 0), e: dry(1, 0) });
+          } else if (building)
+            if (
+              courts.some((court) => x >= court.x && x < court.x + court.w && y >= court.y && y < court.y + court.h)
+            ) {
+              // A path across the court from each opening in its walls.
+              const court = courts.find(
+                (each) => x >= each.x && x < each.x + each.w && y >= each.y && y < each.y + each.h,
+              )!;
+              const mid = { x: court.x + Math.floor(court.w / 2), y: court.y + Math.floor(court.h / 2) };
+              paintBuildingCourt(ctx, x * T, y * T, x === mid.x || y === mid.y, noise);
+            } else
+              paintBuildingFloor(ctx, building, x * T, y * T, isHall(x, y), noise, {
+                up: isHall(x, y - 1),
+                down: isHall(x, y + 1),
+              });
+          // A planned crypt's hall is set apart from its rooms; a carved place's ground is all one.
+          else paintDungeonFloor(ctx, cells.set, x * T, y * T, noise, Boolean(cells.roomNames) && isHall(x, y));
+        }
+      const wayOut = dungeonWayOutId(DUNGEON_SETS.find((each) => each.id === cells.set));
+      const way = wayOut === "ladder" ? "ladder" : wayOut === "ladder_hatch" ? "hatch" : "stairs";
+      for (let y = 0; y < cells.height; y++)
+        for (let x = 0; x < cells.width; x++) {
+          const prop = cells.props[y * cells.width + x]!;
+          if (prop < 0) continue;
+          if (building) paintBuildingProp(ctx, building, prop, x * T, y * T);
+          else if (prop === DUNGEON_EXIT_PROP) {
+            // The way: out on the first floor, up on the floors below it, and down where the floor goes on.
+            const isDown = links.down?.x === x && links.down?.y === y;
+            paintDungeonWay(ctx, way, isDown ? "down" : links.floor > 1 ? "up" : "out", x * T, y * T);
+          } else paintDungeonProp(ctx, cells.set, prop, x * T, y * T);
+        }
+      for (const link of links.list) paintSiteLink(ctx, link.kind, link.level > links.level, link.x * T, link.y * T);
+      return canvas;
+    }
     const plain = (colour: string, x: number, y: number) => {
       ctx.fillStyle = colour;
       ctx.fillRect(x, y, T, T);
+    };
+    // One chosen cell of a pattern tile, drawn at (x, y): the pattern is read by position, so the canvas is
+    // shifted to put that cell's position under (x, y).
+    const drawPatternCell = (
+      target: CanvasRenderingContext2D,
+      id: string,
+      col: number,
+      row: number,
+      x: number,
+      y: number,
+      pick: number,
+    ) => {
+      target.save();
+      target.translate((x - col) * T, (y - row) * T);
+      const drew = drawTile(target, id, col * T, row * T, pick);
+      target.restore();
+      return drew;
     };
     const liquidEdges = drawTile.hasEdges("dn_liquid");
     // Walls seen three-quarters on, as a room's: a face a row to each cell up from the floor (over the rock
@@ -157,8 +301,35 @@ export function DungeonMapView({
               continue;
           } else if (ground === "wall" && drawTile.piece(ctx, "dn_wall_top", wall.top, x * T, y * T)) continue;
         }
-        if (ground === "rock") continue;
         const pick = cellNoise(x, y)(5);
+        if (ground === "rock") {
+          if (outdoors) paintBuildingCourt(ctx, x * T, y * T, false, cellNoise(x, y));
+          else if (buried && !drawTile(ctx, "dn_wall", x * T, y * T, pick)) plain(PLAIN.wall, x * T, y * T);
+          continue;
+        }
+        // A wall shows its face where a floor lies below it and its top elsewhere, when the pack has them.
+        // The face is a pattern two cells tall: its lower row, so a wall one cell thick still stands on the
+        // floor. The top is a 4x4 autotile keyed by which sides meet a wall (N 1, E 2, S 4, W 8), so its rim
+        // runs round the wall's outline instead of boxing every cell.
+        if (ground === "wall") {
+          const at = (dx: number, dy: number) => {
+            const [nx, ny] = [x + dx, y + dy];
+            return nx >= 0 && ny >= 0 && nx < cells.width && ny < cells.height
+              ? cells.ground[ny * cells.width + nx]
+              : "rock";
+          };
+          const below = at(0, 1);
+          if (below === "floor" || below === "liquid") {
+            if (drawPatternCell(ctx, "dn_wall_face", x % 6, 1, x, y, pick)) continue;
+          } else {
+            const mask =
+              (at(0, -1) === "wall" ? 1 : 0) |
+              (at(1, 0) === "wall" ? 2 : 0) |
+              (below === "wall" ? 4 : 0) |
+              (at(-1, 0) === "wall" ? 8 : 0);
+            if (drawPatternCell(ctx, "dn_wall_top", mask % 4, Math.floor(mask / 4), x, y, pick)) continue;
+          }
+        }
         // With the liquid's edge pieces, a pool is under-painted as floor and drawn by the pieces.
         const id = ground === "wall" ? "dn_wall" : ground === "liquid" && !liquidEdges ? "dn_liquid" : "dn_floor";
         const colour =
@@ -202,6 +373,7 @@ export function DungeonMapView({
           }
         }
       }
+    for (const link of links.list) paintSiteLink(ctx, link.kind, link.level > links.level, link.x * T, link.y * T);
     // A map made by hand has no way-out prop: where the party came in is marked as the way out.
     if (cells.drawnProps) {
       const { x, y } = cells.entrance;
@@ -210,10 +382,10 @@ export function DungeonMapView({
       ctx.strokeRect(x * T + 3, y * T + 3, T - 6, T - 6);
     }
     return canvas;
-  }, [cells, drawTile, resolution]);
+  }, [cells, drawTile, links, resolution, kept?.roomInfo]);
   const mapSize = cells ? { width: cells.width * T, height: cells.height * T } : { width: 0, height: 0 };
 
-  // ── The party, and the view ──
+  // The party, and the view
   const partyRef = useRef<Point | null>(null);
   const facingRef = useRef<CharacterFacing>("down");
   if (!walkingRef.current) partyRef.current = kept ? centreOf(kept.at) : null;
@@ -233,6 +405,13 @@ export function DungeonMapView({
         : [],
     [hour, kept],
   );
+  // A planned building: rooms the party has not been into stay dark, and the traps it has found show.
+  const fogged = useMemo(() => {
+    if (!kept?.site) return [];
+    const seen = new Set(kept.site.seen[String(kept.site.level)] ?? []);
+    return kept.rooms.filter((_, index) => !seen.has(index));
+  }, [kept]);
+  const foundTraps = useMemo(() => (kept?.traps ?? []).filter((trap) => trap.found), [kept]);
   const draw = useCallback(
     (cam: Point, frame = 1) => {
       const canvas = canvasRef.current;
@@ -248,12 +427,24 @@ export function DungeonMapView({
       ctx.imageSmoothingEnabled = drawTile.image && resolution > scale * dpr;
       ctx.drawImage(base, 0, 0, base.width / resolution, base.height / resolution);
       ctx.imageSmoothingEnabled = false;
+      for (const trap of foundTraps) paintFoundTrap(ctx, trap.x * T, trap.y * T);
+      const inFog = (x: number, y: number) =>
+        fogged.some((room) => x >= room.x && x < room.x + room.w && y >= room.y && y < room.y + room.h);
       // On a map made by hand, someone at each spot in use at the hour (map editor Phase 3).
       for (const { at, person } of standing) {
         if (drawTile.character(ctx, { person: person.id }, at.x * T, at.y * T)) continue;
         const pick = ([...person.id].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7) % 100) / 100;
         if (!drawTile(ctx, "folk", at.x * T, at.y * T - 4, pick)) paintParty(ctx, at.x * T + 1, at.y * T - 3, false);
       }
+      // The holders' posts (dungeon spawns): who stands guard where, the heart's chief crowned.
+      // A post of more than one shows a second figure a step behind the first.
+      for (const guard of guards) {
+        if (inFog(guard.x, guard.y)) continue;
+        if (guard.count > 1) paintGuard(ctx, guard.x * T + 7, guard.y * T - 5, false);
+        paintGuard(ctx, guard.x * T + (guard.count > 1 ? -3 : 1), guard.y * T - 3, guard.heart);
+      }
+      ctx.fillStyle = "rgba(5, 6, 10, 0.88)";
+      for (const room of fogged) ctx.fillRect(room.x * T, room.y * T, room.w * T, room.h * T);
       const party = partyRef.current;
       if (party) {
         const drawn = drawTile.character(
@@ -268,7 +459,7 @@ export function DungeonMapView({
         if (!drawn && !drawTile(ctx, "party", x, y)) paintParty(ctx, x + 1, y + 1, frame !== 1);
       }
     },
-    [base, drawTile, resolution, scale, size.height, size.width, standing],
+    [base, drawTile, fogged, foundTraps, guards, resolution, scale, size.height, size.width, standing],
   );
   const drawRef = useRef(draw);
   drawRef.current = draw;
@@ -289,7 +480,7 @@ export function DungeonMapView({
     if (!walkingRef.current) draw(resting);
   }, [draw, resting.x, resting.y]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── Walking ──
+  // Walking
   const frameRef = useRef<number | null>(null);
   const endWalkRef = useRef<(() => void) | null>(null);
   const mountedRef = useRef(true);
@@ -311,13 +502,17 @@ export function DungeonMapView({
         result = await walkMutation.mutateAsync({ chatId, map: kept.id, x: to.x, y: to.y });
       } catch (error) {
         walkingRef.current = false;
-        toast.error(error instanceof Error && error.message ? error.message : t("game.dungeon.walkFailed"));
+        toastError(error, t("game.dungeon.walkFailed"));
         return;
       }
       if (!mountedRef.current) {
         walkingRef.current = false;
         return;
       }
+      // A planned building's news from the walk: a lock opened by its key, a hidden trap set off.
+      if (result.step?.unlocked.length)
+        toast.success(t("game.dungeon.unlocked", { rooms: result.step.unlocked.join(", ") }));
+      if (result.step?.trap) toast.warning(t("game.dungeon.trapSprung"));
       const points = [centreOf(kept.at), ...result.path.map(centreOf)];
       const duration = Math.min(WALK_LONGEST_MS, Math.max(300, result.path.length * WALK_MS_PER_CELL));
       setWalking(true);
@@ -352,6 +547,11 @@ export function DungeonMapView({
         const snapshot = useGameStateStore.getState().current;
         if (snapshot?.chatId === chatId)
           useGameStateStore.getState().setGameState({ ...snapshot, time: result.formatted });
+        // Walked in on foes: they have the party, and the fight starts where it stands.
+        if (result.step?.met && mountedRef.current) {
+          toast.warning(t("game.dungeon.caught", { room: result.step.met.name }));
+          onCaught?.();
+        }
       };
       const fallback = setTimeout(end, duration + 500);
       endWalkRef.current = end;
@@ -377,7 +577,7 @@ export function DungeonMapView({
       };
       frameRef.current = requestAnimationFrame(frame);
     },
-    [canWalk, cells, chatId, kept, t, walkMutation],
+    [canWalk, cells, chatId, kept, onCaught, t, walkMutation],
   );
 
   // The party moved by other means (a new turn, a reload): the 3D scene follows.
@@ -403,13 +603,40 @@ export function DungeonMapView({
     return <div className="absolute inset-0 z-0 bg-black" role="region" aria-label={t("game.dungeon.region")} />;
   }
   const onWayOut = gameDungeonOnWayOut(kept);
+  // A place deeper than one floor (owner 2026-11-13: separate maps per floor): its stairs down and up.
+  const floor = kept.floor ?? 1;
+  // A planned building: the stairs, ladder or hole the party stands on, to which level.
+  const link = gameDungeonLinkAt(kept);
+  const site = kept.site;
+  const linkTo = link && site ? site.levels[link.level] : undefined;
+  const stairs = kept.floors
+    ? gameDungeonOnWayDown(kept)
+      ? floor + 1
+      : gameDungeonOnWayUp(kept)
+        ? floor - 1
+        : null
+    : null;
+  const takeStairs = async () => {
+    try {
+      await stairsMutation.mutateAsync({ chatId, map: kept.id });
+    } catch (error) {
+      toast.error(error instanceof Error && error.message ? error.message : t("game.dungeon.stairsFailed"));
+    }
+  };
   const area = dungeonAreaAt(kept, kept.at.x, kept.at.y);
+  const roomName = area ? kept.roomInfo?.[area - 1]?.name : undefined;
+  // The levels the party has been on, top to bottom, the one it is on marked.
+  const visited = site
+    ? site.levels.flatMap((level, index) =>
+        index === site.level || site.seen[String(index)] !== undefined ? [{ index, name: level.name }] : [],
+      )
+    : [];
   const leave = async () => {
     try {
       await leaveMutation.mutateAsync({ chatId, map: kept.id });
       onLeft();
     } catch (error) {
-      toast.error(error instanceof Error && error.message ? error.message : t("game.dungeon.leaveFailed"));
+      toastError(error, t("game.dungeon.leaveFailed"));
     }
   };
 
@@ -431,8 +658,9 @@ export function DungeonMapView({
         data-tiles={drawTile.loading ? "loading" : drawTile.image ? "image" : "plain"}
         data-walking={walking ? "true" : "false"}
         data-can-walk={canWalk ? "true" : "false"}
-        data-scale={scale}
-        data-camera={`${Math.round(resting.x)},${Math.round(resting.y)}`}
+        // Until the view is measured, its scale and camera are for an empty view: none is shown.
+        data-scale={size.width > 0 ? scale : undefined}
+        data-camera={size.width > 0 ? `${Math.round(resting.x)},${Math.round(resting.y)}` : undefined}
         data-view={view3d ? "3d" : "2d"}
         onKeyDown={view3d ? onKeyDown : undefined}
       >
@@ -460,10 +688,56 @@ export function DungeonMapView({
       <div className="pointer-events-none absolute inset-x-0 top-16 z-[25] flex flex-col items-center gap-2 px-3">
         <p className="rounded-lg bg-black/60 px-3 py-1 text-xs text-white/85" role="status">
           {kept.name}
-          {/* A map made by hand has no areas: its name alone. */}
-          {kept.rooms.length > 0 && <> · {area ? t("game.dungeon.area", { area }) : t("game.dungeon.passage")}</>}
+          {kept.floors && kept.floors > 1 && <> · {t("game.dungeon.floor", { floor, floors: kept.floors })}</>}
+          {site && <> · {site.levels[site.level]?.name}</>}
+          {/* A map made by hand has no areas: its name alone. A planned building names its rooms. */}
+          {kept.rooms.length > 0 && (
+            <>
+              {" · "}
+              {roomName
+                ? roomName
+                : area
+                  ? t("game.dungeon.area", { area })
+                  : t(kept.roomInfo ? "game.dungeon.hall" : "game.dungeon.passage")}
+            </>
+          )}
           {walking && <Footprints size={12} className="ml-2 inline animate-pulse" aria-hidden="true" />}
         </p>
+        {visited.length > 1 && (
+          <ol
+            className="flex flex-wrap justify-center gap-1 text-[10px] text-white/70"
+            aria-label={t("game.dungeon.levels")}
+          >
+            {visited.map((level) => (
+              <li
+                key={level.index}
+                aria-current={level.index === site!.level ? "location" : undefined}
+                className={
+                  level.index === site!.level
+                    ? "rounded bg-white/20 px-1.5 py-0.5 font-semibold text-white"
+                    : "rounded bg-black/50 px-1.5 py-0.5"
+                }
+              >
+                {level.name}
+              </li>
+            ))}
+          </ol>
+        )}
+        {link && linkTo && (
+          <button
+            type="button"
+            onClick={() => void takeStairs()}
+            disabled={!canWalk || walking || stairsMutation.isPending}
+            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-black/70 px-3 py-1.5 text-xs font-semibold text-white hover:bg-black/85 disabled:opacity-50"
+          >
+            {link.level > site!.level ? (
+              <ArrowDownToLine size={13} aria-hidden="true" />
+            ) : (
+              <ArrowUpToLine size={13} aria-hidden="true" />
+            )}
+            {t(link.level > site!.level ? "game.dungeon.goDown" : "game.dungeon.goUp", { level: linkTo.name })}
+          </button>
+        )}
         {onWayOut && (
           <button
             type="button"
@@ -473,6 +747,21 @@ export function DungeonMapView({
           >
             <DoorOpen size={13} aria-hidden="true" />
             {t("game.dungeon.leave", { way: t(`game.dungeon.wayOut.${dungeonWayOutId(set)}`) })}
+          </button>
+        )}
+        {stairs !== null && (
+          <button
+            type="button"
+            onClick={() => void takeStairs()}
+            disabled={!canWalk || walking || stairsMutation.isPending}
+            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-black/70 px-3 py-1.5 text-xs font-semibold text-white hover:bg-black/85 disabled:opacity-50"
+          >
+            {stairs > floor ? (
+              <ArrowDownToLine size={13} aria-hidden="true" />
+            ) : (
+              <ArrowUpToLine size={13} aria-hidden="true" />
+            )}
+            {t(stairs > floor ? "game.dungeon.down" : "game.dungeon.up", { floor: stairs })}
           </button>
         )}
       </div>

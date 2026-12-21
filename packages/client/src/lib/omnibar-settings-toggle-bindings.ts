@@ -18,7 +18,7 @@
  * same setting as two rows. `omnibar-suggestions` is bound
  * here instead, and `toggleRows` must not hand-build rows for them.
  *
- * Also excluded on purpose, per the K5 rule against anything that deletes,
+ * Also excluded on purpose, per the rule against anything that deletes,
  * spends money, or changes security: `confirm-before-delete`, `debug-mode`,
  * `include-private-notes-in-exports`, `include-reasoning-in-exports`, and
  * `image-prompt-review`. These navigate to Settings instead of flipping in
@@ -30,6 +30,7 @@
  */
 import { useUIStore } from "../stores/ui.store";
 import { QUICK_REPLIES_SETTINGS_CONTROL_ID } from "./settings-registry";
+import { setSillyTavernKeys, sillyTavernKeysOn } from "./sillytavern-keys";
 
 type UIState = ReturnType<typeof useUIStore.getState>;
 
@@ -43,17 +44,27 @@ export const OMNIBAR_SETTINGS_TOGGLE_BINDINGS: Readonly<Record<string, OmnibarSe
     get: (state) => state.omnibarSuggestionsEnabled,
     set: (value) => useUIStore.getState().setOmnibarSuggestionsEnabled(value),
   },
+  "feature-tips": {
+    get: (state) => state.featureTipsEnabled,
+    set: (value) => useUIStore.getState().setFeatureTipsEnabled(value),
+  },
+  // Named for what on does ("Show chat help in Chat settings", QC panel 7 p3-23): on is the stored "hidden" off.
   "hide-chat-help-button": {
-    get: (state) => state.chatHelpButtonHidden,
-    set: (value) => useUIStore.getState().setChatHelpButtonHidden(value),
+    get: (state) => !state.chatHelpButtonHidden,
+    set: (value) => useUIStore.getState().setChatHelpButtonHidden(!value),
+  },
+  "a11y-reduce-motion": {
+    get: (state) => state.a11yReduceMotion,
+    set: (value) => useUIStore.getState().setA11yReduceMotion(value),
   },
   achievements: {
     get: (state) => state.achievementsEnabled,
     set: (value) => useUIStore.getState().setAchievementsEnabled(value),
   },
+  // "Seasonal themes": on is the stored "disabled" off.
   "disable-seasonal-themes": {
-    get: (state) => state.seasonalThemesDisabled,
-    set: (value) => useUIStore.getState().setSeasonalThemesDisabled(value),
+    get: (state) => !state.seasonalThemesDisabled,
+    set: (value) => useUIStore.getState().setSeasonalThemesDisabled(!value),
   },
   "mini-mari": {
     get: (state) => state.chibiProfessorMariEnabled,
@@ -66,6 +77,10 @@ export const OMNIBAR_SETTINGS_TOGGLE_BINDINGS: Readonly<Record<string, OmnibarSe
   "notification-roleplay-sound": {
     get: (state) => state.rpNotificationSound,
     set: (value) => useUIStore.getState().setRpNotificationSound(value),
+  },
+  "notifications-when-focused": {
+    get: (state) => state.notificationsWhenFocused,
+    set: (value) => useUIStore.getState().setNotificationsWhenFocused(value),
   },
   "notification-game-sound": {
     get: (state) => state.gameNotificationSound,
@@ -83,9 +98,18 @@ export const OMNIBAR_SETTINGS_TOGGLE_BINDINGS: Readonly<Record<string, OmnibarSe
     get: (state) => state.intuitiveSwipeNavigation,
     set: (value) => useUIStore.getState().setIntuitiveSwipeNavigation(value),
   },
+  // Both halves at once (Send on Enter in Roleplay + arrow swipes); off puts both back to the defaults.
+  "sillytavern-keys": {
+    get: (state) => sillyTavernKeysOn(state),
+    set: (value) => setSillyTavernKeys(value),
+  },
   "reroll-past-newest-swipe": {
     get: (state) => state.intuitiveSwipeRerollLatest,
     set: (value) => useUIStore.getState().setIntuitiveSwipeRerollLatest(value),
+  },
+  "phone-swipe-gestures": {
+    get: (state) => state.swipeGestures,
+    set: (value) => useUIStore.getState().setSwipeGestures(value),
   },
   "up-arrow-edits-last-message": {
     get: (state) => state.editLastMessageOnArrowUp,
@@ -94,6 +118,10 @@ export const OMNIBAR_SETTINGS_TOGGLE_BINDINGS: Readonly<Record<string, OmnibarSe
   "double-click-edits-messages": {
     get: (state) => state.editMessageOnDoubleClick,
     set: (value) => useUIStore.getState().setEditMessageOnDoubleClick(value),
+  },
+  "context-menus": {
+    get: (state) => state.contextMenusEnabled,
+    set: (value) => useUIStore.getState().setContextMenusEnabled(value),
   },
   "bold-dialogue": {
     get: (state) => state.boldDialogue ?? true,
@@ -127,6 +155,10 @@ export const OMNIBAR_SETTINGS_TOGGLE_BINDINGS: Readonly<Record<string, OmnibarSe
     get: (state) => state.customCursorEnabled,
     set: (value) => useUIStore.getState().setCustomCursorEnabled(value),
   },
+  "dice-rolls-as-text": {
+    get: (state) => state.diceRollsAsText,
+    set: (value) => useUIStore.getState().setDiceRollsAsText(value),
+  },
   // Pulse and RGB are mutually exclusive, same as the Appearance settings row.
   "accent-pulse": {
     get: (state) => state.appAccentPulseMode,
@@ -144,6 +176,10 @@ export const OMNIBAR_SETTINGS_TOGGLE_BINDINGS: Readonly<Record<string, OmnibarSe
       store.setAppAccentRgbMode(value);
     },
   },
+  "menu-tint": {
+    get: (state) => state.tintMenus,
+    set: (value) => useUIStore.getState().setTintMenus(value),
+  },
   "conversation-always-display-swipe-menu": {
     get: (state) => state.alwaysDisplayConversationSwipeMenu,
     set: (value) => useUIStore.getState().setAlwaysDisplayConversationSwipeMenu(value),
@@ -151,6 +187,10 @@ export const OMNIBAR_SETTINGS_TOGGLE_BINDINGS: Readonly<Record<string, OmnibarSe
   "roleplay-always-display-swipe-menu": {
     get: (state) => state.alwaysDisplayRoleplaySwipeMenu,
     set: (value) => useUIStore.getState().setAlwaysDisplayRoleplaySwipeMenu(value),
+  },
+  "confirm-touch-regenerate": {
+    get: (state) => state.confirmTouchRegenerate,
+    set: (value) => useUIStore.getState().setConfirmTouchRegenerate(value),
   },
   "show-characters-in-persona-pickers": {
     get: (state) => state.showCharactersInPersonaPickers,
@@ -223,6 +263,10 @@ export const OMNIBAR_SETTINGS_TOGGLE_BINDINGS: Readonly<Record<string, OmnibarSe
   "show-history-trim-notice": {
     get: (state) => state.showHistoryTrimNotice,
     set: (value) => useUIStore.getState().setShowHistoryTrimNotice(value),
+  },
+  "show-model-switch-notice": {
+    get: (state) => state.showChatModelPickNotice,
+    set: (value) => useUIStore.getState().setShowChatModelPickNotice(value),
   },
   "guide-generations": {
     get: (state) => state.guideGenerations,

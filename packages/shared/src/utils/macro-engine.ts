@@ -1,8 +1,6 @@
-// ──────────────────────────────────────────────
-// Macro Engine — {{user}}, {{char}}, {{date}}, etc.
-// ──────────────────────────────────────────────
-
 import { rollParsedDice } from "./dice-notation.js";
+import { escapeRegExp } from "./escape-regexp.js";
+import { MAX_DECISION_CLIPS, MAX_DECISION_MEDIA_WITHIN, MAX_DECISION_PICTURES } from "../constants/agent-activation.js";
 
 export interface MacroContext {
   user: string;
@@ -21,6 +19,8 @@ export interface MacroContext {
     personality?: string;
     backstory?: string;
     appearance?: string;
+    outfit?: string;
+    publicFace?: string;
     scenario?: string;
     example?: string;
     systemPrompt?: string;
@@ -63,8 +63,12 @@ export interface MacroContext {
   agentData?: Record<string, string>;
   /** Referenced character names keyed by exact card ID (for {{CHARACTER_ID}}) */
   characterReferences?: Record<string, string>;
+  /** Referenced character card fields keyed by exact card ID (for {{CHARACTER_ID.field}}) */
+  characterReferenceProfiles?: Record<string, NonNullable<MacroContext["characterProfiles"]>[number]>;
   /** Referenced persona names keyed by exact card ID (for {{persona-PERSONA_ID}}) */
   personaReferences?: Record<string, string>;
+  /** Referenced persona card fields keyed by exact card ID (for {{persona-PERSONA_ID.field}}) */
+  personaReferenceProfiles?: Record<string, NonNullable<MacroContext["characterProfiles"]>[number]>;
   /** Activated lorebook Outlet content keyed by its exact, case-sensitive name */
   outlets?: Record<string, string>;
   /**
@@ -85,6 +89,8 @@ export interface MacroContext {
     personality?: string;
     backstory?: string;
     appearance?: string;
+    outfit?: string;
+    publicFace?: string;
     scenario?: string;
     example?: string;
     systemPrompt?: string;
@@ -98,7 +104,16 @@ export interface MacroContext {
     personality?: string;
     backstory?: string;
     appearance?: string;
+    outfit?: string;
+    publicFace?: string;
     scenario?: string;
+    /** The persona's `<current_wardrobe>` lines (#10097), injected after the chat history; not a macro. */
+    currentWardrobe?: string;
+    /**
+     * The persona's outfits with keyword tags (#10176) as JSON (`WardrobeTriggerCandidate[]`), matched against recent
+     * messages for `<current_wardrobe>`; a string like every persona field. Not a macro.
+     */
+    wardrobeTriggers?: string;
   };
   /** Conversation-mode-only fields for {{convo_display}}/{{char_about}}/{{persona_about}}/{{convo_behavior}}.
    *  Populated ONLY by the conversation prompt branch, so these macros resolve to ""
@@ -179,11 +194,41 @@ export interface SupportedMacroDefinition {
   descriptionKey?: string;
 }
 
-export const CHARACTER_REFERENCE_ID_PATTERN = /\{\{([A-Za-z0-9_-]{21})\}\}/g;
-export const PERSONA_REFERENCE_ID_PATTERN = /\{\{persona-([A-Za-z0-9_-]{21})\}\}/gi;
+// Group 1 is the card ID, group 2 an optional `.selector` (#9907); see parseReferenceSelector.
+export const CHARACTER_REFERENCE_ID_PATTERN = /\{\{([A-Za-z0-9_-]{21})(?:\.([A-Za-z_]+))?\}\}/g;
+export const PERSONA_REFERENCE_ID_PATTERN = /\{\{persona-([A-Za-z0-9_-]{21})(?:\.([A-Za-z_]+))?\}\}/gi;
+
+type ReferenceField =
+  "description" | "personality" | "backstory" | "appearance" | "scenario" | "publicFace" | "example";
+/** The card fields `{{<ID>.field}}` reads, by lowercase selector. `example_dialogue` is how the referenced card labels it. */
+const REFERENCE_FIELD_SELECTORS: ReadonlyMap<string, ReferenceField> = new Map<string, ReferenceField>([
+  ["description", "description"],
+  ["personality", "personality"],
+  ["backstory", "backstory"],
+  ["appearance", "appearance"],
+  ["scenario", "scenario"],
+  ["publicface", "publicFace"],
+  ["example", "example"],
+  ["example_dialogue", "example"],
+]);
+
+/**
+ * What a card ID macro asks for (#9907). `card` is the bare macro: the name, plus the card's profile fields
+ * in a prompt that adds cards. `all` is the name plus every field. `name` is the name only, and a field
+ * selector is that one field's text. Null is a selector Marinara does not know, so the macro stays as typed.
+ */
+export type ReferenceSelector = "card" | "name" | "all" | ReferenceField;
+
+export function parseReferenceSelector(selector: string | undefined): ReferenceSelector | null {
+  if (selector === undefined) return "card";
+  const key = selector.toLowerCase();
+  if (key === "name" || key === "all") return key;
+  return REFERENCE_FIELD_SELECTORS.get(key) ?? null;
+}
 
 const CHARACTER_MACRO_NAMES = new Set([
   "appearance",
+  "outfit",
   "backstory",
   "char",
   "char_about",
@@ -198,6 +243,7 @@ const CHARACTER_MACRO_NAMES = new Set([
   "example",
   "group",
   "personality",
+  "publicface",
   "scenario",
 ]);
 const CHARACTER_CONDITIONAL_OPERAND_NAMES = new Set([
@@ -238,6 +284,8 @@ const DEFERRED_CHARACTER_MACRO_TOKENS = {
   personality: `${DEFERRED_CHARACTER_MACRO_TOKEN_PREFIX}PERSONALITY\x1f`,
   backstory: `${DEFERRED_CHARACTER_MACRO_TOKEN_PREFIX}BACKSTORY\x1f`,
   appearance: `${DEFERRED_CHARACTER_MACRO_TOKEN_PREFIX}APPEARANCE\x1f`,
+  outfit: `${DEFERRED_CHARACTER_MACRO_TOKEN_PREFIX}OUTFIT\x1f`,
+  publicFace: `${DEFERRED_CHARACTER_MACRO_TOKEN_PREFIX}PUBLIC_FACE\x1f`,
   scenario: `${DEFERRED_CHARACTER_MACRO_TOKEN_PREFIX}SCENARIO\x1f`,
   example: `${DEFERRED_CHARACTER_MACRO_TOKEN_PREFIX}EXAMPLE\x1f`,
   systemPrompt: `${DEFERRED_CHARACTER_MACRO_TOKEN_PREFIX}SYSTEM_PROMPT\x1f`,
@@ -427,6 +475,11 @@ export function hasDeferredCharacterMacros(template: string): boolean {
   );
 }
 
+/** True if a character condition is left for the responder, so the text may still resolve empty. */
+export function hasDeferredCharacterConditionals(template: string): boolean {
+  return template.includes(DEFERRED_CHARACTER_CONDITIONAL_TOKEN_PREFIX);
+}
+
 /** True if any deferred relocation conditional token is still unresolved. */
 export function hasDeferredRelocationConditionals(template: string): boolean {
   return template.includes(DEFERRED_RELOCATION_CONDITIONAL_TOKEN_PREFIX);
@@ -476,18 +529,71 @@ export const SUPPORTED_MACROS: readonly SupportedMacroDefinition[] = [
   { category: "Identity", syntax: "{{personaPersonality}}", description: "Active persona personality" },
   { category: "Identity", syntax: "{{personaBackstory}}", description: "Active persona backstory" },
   { category: "Identity", syntax: "{{personaAppearance}}", description: "Active persona appearance" },
+  {
+    category: "Identity",
+    syntax: "{{personaOutfit}}",
+    description: "Active persona's outfit from the chat's wardrobe",
+  },
+  {
+    category: "Identity",
+    syntax: "{{personaPublicFace}}",
+    description: "Active persona Public Face: what others may know about them. Not part of {{persona}}",
+  },
   { category: "Identity", syntax: "{{personaScenario}}", description: "Active persona scenario" },
   { category: "Identity", syntax: "{{char}}", description: "Current character name" },
   { category: "Identity", syntax: "{{charName}}", description: "Alias for {{char}}" },
   {
     category: "Identity",
     syntax: "{{21-character-card-ID}}",
-    description: "Name of another character, pulls the card into the context; referenced by its exact 21-character ID",
+    description:
+      "Name of another character, by its exact 21-character ID. In Roleplay with a prompt preset, also adds the card's description, personality, backstory, appearance, scenario and example dialogue",
+    descriptionKey: "macros.references.character",
+  },
+  {
+    category: "Identity",
+    syntax: "{{21-character-card-ID.name}}",
+    description: "Name of another character, without adding the card",
+    descriptionKey: "macros.references.characterName",
+  },
+  {
+    category: "Identity",
+    syntax: "{{21-character-card-ID.FIELD}}",
+    description:
+      "One field of another character's card: description, personality, backstory, appearance, scenario, publicFace or example",
+    descriptionKey: "macros.references.characterField",
+  },
+  {
+    category: "Identity",
+    syntax: "{{21-character-card-ID.all}}",
+    description:
+      "Name of another character. In Roleplay with a prompt preset, also adds every field of the card, its instructions included",
+    descriptionKey: "macros.references.characterAll",
   },
   {
     category: "Identity",
     syntax: "{{persona-21-character-card-ID}}",
-    description: "Name of another persona, pulls the card into the context; referenced by its exact 21-character ID",
+    description:
+      "Name of another persona, by its exact 21-character ID. In Roleplay with a prompt preset, also adds the card's description, personality, backstory, appearance and scenario",
+    descriptionKey: "macros.references.persona",
+  },
+  {
+    category: "Identity",
+    syntax: "{{persona-21-character-card-ID.name}}",
+    description: "Name of another persona, without adding the card",
+    descriptionKey: "macros.references.personaName",
+  },
+  {
+    category: "Identity",
+    syntax: "{{persona-21-character-card-ID.FIELD}}",
+    description:
+      "One field of another persona's card: description, personality, backstory, appearance, scenario, publicFace or example",
+    descriptionKey: "macros.references.personaField",
+  },
+  {
+    category: "Identity",
+    syntax: "{{persona-21-character-card-ID.all}}",
+    description: "Name of another persona. In Roleplay with a prompt preset, also adds every field of the card",
+    descriptionKey: "macros.references.personaAll",
   },
   {
     category: "Identity",
@@ -504,6 +610,16 @@ export const SUPPORTED_MACROS: readonly SupportedMacroDefinition[] = [
   { category: "Character", syntax: "{{personality}}", description: "Current character personality" },
   { category: "Character", syntax: "{{backstory}}", description: "Current character backstory" },
   { category: "Character", syntax: "{{appearance}}", description: "Current character appearance" },
+  {
+    category: "Character",
+    syntax: "{{outfit}}",
+    description: "Current character's outfit from the chat's wardrobe",
+  },
+  {
+    category: "Character",
+    syntax: "{{publicFace}}",
+    description: "Current character Public Face: what others may know about them",
+  },
   { category: "Character", syntax: "{{scenario}}", description: "Current character scenario" },
   { category: "Character", syntax: "{{example}}", description: "Current character example dialogue" },
   { category: "Character", syntax: "{{charSysInfo}}", description: "Current character system prompt" },
@@ -573,7 +689,9 @@ export const SUPPORTED_MACROS: readonly SupportedMacroDefinition[] = [
   {
     category: "Lorebooks",
     syntax: "{{lorebooksize::ID}}",
-    description: "Total number of entries in the lorebook with the given ID",
+    description:
+      "Deprecated. Counts entries in the lorebook with this ID. For automatic ordering, choose Growing in Lorebook Writer.",
+    descriptionKey: "macros.lorebooks.lorebookSizeDeprecated",
   },
   {
     category: "Lorebooks",
@@ -617,6 +735,16 @@ export const SUPPORTED_MACROS: readonly SupportedMacroDefinition[] = [
   { category: "Random", syntax: "{{random}}", description: "Random number from 0 to 100" },
   { category: "Random", syntax: "{{random:X:Y}}", description: "Random number between X and Y" },
   { category: "Random", syntax: "{{random::A::B::C}}", description: "Randomly choose one of the provided options" },
+  {
+    category: "Random",
+    syntax: "{{random:A,B,C}}",
+    description: "Randomly choose one of the comma-separated options (SillyTavern style)",
+  },
+  {
+    category: "Random",
+    syntax: "{{pick::A::B::C}}",
+    description: "Choose one option and keep the same choice for the whole chat",
+  },
   {
     category: "Random",
     syntax: "{{random::A@2::B@0.5}}",
@@ -693,6 +821,18 @@ export const SUPPORTED_MACROS: readonly SupportedMacroDefinition[] = [
   },
   {
     category: "Formatting",
+    syntax: '{{#if decision:"The picture shows the character at the beach" pictures:1}}...{{/if}}',
+    description:
+      "Also shows the decision model the chat's newest picture (up to 3 with pictures:3; clips:1 for the newest clip), when the model reads them. Without it, only the text is sent",
+  },
+  {
+    category: "Formatting",
+    syntax: '{{#if decision:"The picture shows the character at the beach" pictures:1 media_within:3}}...{{/if}}',
+    description:
+      "Asked only when one of the newest 3 messages has a picture (or a clip, with clips:); reads as no otherwise, without being asked",
+  },
+  {
+    category: "Formatting",
     syntax: '{{#if decision:"In the latest message, a character is badly hurt" priority:high}}...{{/if}}',
     description:
       "When a turn has more statements than its limit, priority:high is asked first and priority:low dropped first; unset is medium",
@@ -711,11 +851,28 @@ function normalizeMacroIdentity(value: string): string {
 }
 
 function resolveGroupCharacters(ctx: Pick<MacroContext, "characters" | "groupCharacters" | "char">): string {
-  const responderName = normalizeMacroIdentity(ctx.char);
-  return (ctx.groupCharacters ?? ctx.characters)
+  const responderName = normalizeMacroIdentity(ctx.char ?? "");
+  return (ctx.groupCharacters ?? ctx.characters ?? [])
     .map((name) => name.trim())
     .filter((name) => name.length > 0 && normalizeMacroIdentity(name) !== responderName)
     .join(", ");
+}
+
+/**
+ * Put a list macro's value in, and when it is empty take one list comma with it, so "the other players, {{group}},
+ * and {{user}}" in a one-on-one chat reads "the other players, and User" rather than "the other players, , and User".
+ */
+function replaceListMacro(text: string, pattern: RegExp, resolveValue: () => string): string {
+  // Resolve only when the macro is there: some callers pass a context without the character lists.
+  if (text.search(pattern) < 0) return text;
+  const value = resolveValue();
+  if (value) return text.replace(pattern, () => value);
+  const source = pattern.source;
+  return text
+    .replace(new RegExp(`,[ \\t]*(?:${source})(?=[ \\t]*,)`, "gi"), "")
+    .replace(new RegExp(`(?:${source})[ \\t]*,[ \\t]*`, "gi"), "")
+    .replace(new RegExp(`,[ \\t]*(?:${source})`, "gi"), "")
+    .replace(new RegExp(source, "gi"), "");
 }
 
 function getCharacterFieldValue(profile: CharacterMacroProfile, field: CharacterFieldMacroName): string {
@@ -764,6 +921,8 @@ function macroContextForCharacterProfile(profile: CharacterMacroProfile, base?: 
       personality: profile.personality ?? "",
       backstory: profile.backstory ?? "",
       appearance: profile.appearance ?? "",
+      outfit: profile.outfit ?? "",
+      publicFace: profile.publicFace ?? "",
       scenario: profile.scenario ?? "",
       example: profile.example ?? "",
       systemPrompt: profile.systemPrompt ?? "",
@@ -793,6 +952,8 @@ export function resolveCharacterScopedMacros(
     )
     .replace(/\{\{\s*backstory\s*\}\}/gi, () => resolveCharacterFieldValue(profile, "backstory", depth, baseContext))
     .replace(/\{\{\s*appearance\s*\}\}/gi, () => resolveCharacterFieldValue(profile, "appearance", depth, baseContext))
+    .replace(/\{\{\s*outfit\s*\}\}/gi, () => resolveCharacterFieldValue(profile, "outfit", depth, baseContext))
+    .replace(/\{\{\s*publicFace\s*\}\}/gi, () => resolveCharacterFieldValue(profile, "publicFace", depth, baseContext))
     .replace(/\{\{\s*scenario\s*\}\}/gi, () => resolveCharacterFieldValue(profile, "scenario", depth, baseContext))
     .replace(/\{\{\s*example\s*\}\}/gi, () => resolveCharacterFieldValue(profile, "example", depth, baseContext))
     .replace(/\{\{\s*charSysInfo\s*\}\}/gi, () =>
@@ -813,12 +974,16 @@ export function resolveDeferredCharacterMacros(
   let result = resolveDeferredCharacterConditionals(template, scopedContext);
   result = result.split(DEFERRED_CHARACTER_MACRO_TOKENS.char).join(profile.name);
   result = result.split(DEFERRED_CHARACTER_MACRO_TOKENS.charPhonetic).join(profile.phoneticName ?? profile.name);
-  result = result.split(DEFERRED_CHARACTER_MACRO_TOKENS.group).join(resolveGroupCharacters(scopedContext));
+  result = replaceListMacro(result, new RegExp(escapeRegExp(DEFERRED_CHARACTER_MACRO_TOKENS.group), "g"), () =>
+    resolveGroupCharacters(scopedContext),
+  );
   for (const field of [
     "description",
     "personality",
     "backstory",
     "appearance",
+    "outfit",
+    "publicFace",
     "scenario",
     "example",
     "systemPrompt",
@@ -1111,6 +1276,18 @@ export interface DecisionStatementModifiers {
   every?: number;
   priority?: DecisionStatementPriority;
   lasts?: DecisionStatementLifetime;
+  /**
+   * `pictures:2 clips:1`: how many of the chat's newest pictures and clips a decision
+   * model that reads them looks at for this statement. None when unset.
+   */
+  pictures?: number;
+  clips?: number;
+  /**
+   * `media_within:5`: asked only when one of the newest 5 messages has a picture or clip
+   * (of the kind `pictures:` or `clips:` asks for, any when neither); reads as no
+   * otherwise, without being asked.
+   */
+  mediaWithin?: number;
 }
 
 /**
@@ -1180,6 +1357,9 @@ function statementAfterPrefix(
       if ((name === "sticky" || name === "cooldown" || name === "every") && turns > 0) timing[name] = turns;
       // Medium is the default, so it is not stored.
       else if (name === "priority" && (value === "high" || value === "low")) timing.priority = value;
+      else if (name === "pictures" && turns > 0) timing.pictures = Math.min(MAX_DECISION_PICTURES, turns);
+      else if (name === "clips" && turns > 0) timing.clips = Math.min(MAX_DECISION_CLIPS, turns);
+      else if (name === "media_within" && turns > 0) timing.mediaWithin = Math.min(MAX_DECISION_MEDIA_WITHIN, turns);
     }
     return { question, timing };
   }
@@ -1452,6 +1632,10 @@ function resolveConditionalOperand(raw: string, ctx: MacroContext, options: Reso
       return ctx.personaFields?.backstory ?? "";
     case "personaappearance":
       return ctx.personaFields?.appearance ?? "";
+    case "personaoutfit":
+      return ctx.personaFields?.outfit ?? "";
+    case "personapublicface":
+      return ctx.personaFields?.publicFace ?? "";
     case "personascenario":
       return ctx.personaFields?.scenario ?? "";
     case "characters":
@@ -1478,6 +1662,10 @@ function resolveConditionalOperand(raw: string, ctx: MacroContext, options: Reso
       return ctx.characterFields?.backstory ?? "";
     case "appearance":
       return ctx.characterFields?.appearance ?? "";
+    case "outfit":
+      return ctx.characterFields?.outfit ?? "";
+    case "publicface":
+      return ctx.characterFields?.publicFace ?? "";
     case "scenario":
       return ctx.characterFields?.scenario ?? "";
     case "example":
@@ -2240,7 +2428,7 @@ export function selectConditionalPayloadBranch(
   return "";
 }
 
-// ── Planning which decision statements a turn can reach ──────────────────────
+// Planning which decision statements a turn can reach
 //
 // A normal pass reads a decision with no answer as false, and stops an `&&` at the
 // first false, so it cannot tell which statements matter before they are answered.
@@ -2271,6 +2459,8 @@ const PLAN_FIXED_OPERAND_NAMES = new Set([
   "personapersonality",
   "personabackstory",
   "personaappearance",
+  "personaoutfit",
+  "personapublicface",
   "personascenario",
   "characters",
   "group",
@@ -2282,6 +2472,8 @@ const PLAN_FIXED_OPERAND_NAMES = new Set([
   "personality",
   "backstory",
   "appearance",
+  "outfit",
+  "publicface",
   "scenario",
   "example",
   "charsysinfo",
@@ -2295,6 +2487,8 @@ const PLAN_PER_CHARACTER_OPERAND_NAMES = new Set([
   "personality",
   "backstory",
   "appearance",
+  "outfit",
+  "publicface",
   "scenario",
   "example",
   "charsysinfo",
@@ -2758,6 +2952,40 @@ export function flattenCharacterConditions(input: string, nameReaders = true, de
 }
 
 /**
+ * `input` without the parts of character-only conditions, at any depth, for text every reader may see, such as
+ * a summary's embedding. A condition on anything else keeps its tags, its branches stripped the same way.
+ */
+export function stripCharacterConditions(input: string, depth = 0): string {
+  // Past the limit, nothing: this text is for everyone, so what can't be checked stays out.
+  if (depth >= MAX_MACRO_RESOLUTION_DEPTH) return "";
+  let result = "";
+  let cursor = 0;
+  while (cursor < input.length) {
+    const start = findConditionalStart(input, cursor);
+    const block = start && findConditionalBranches(input, start.end, start.condition);
+    if (!start || !block) return result + input.slice(cursor);
+    result += input.slice(cursor, start.start);
+    if (!block.branches.every(({ condition }) => characterOnlyCondition(condition))) {
+      // In a chain that also asks about the character, its character branches (an `else` after one included)
+      // lose their text; the other branches keep theirs.
+      const asksCharacter = block.branches.some(
+        ({ condition }) => condition !== null && characterOnlyCondition(condition),
+      );
+      let tag = start.start;
+      for (const branch of block.branches) {
+        result += input.slice(tag, branch.contentStart);
+        if (!asksCharacter || !characterOnlyCondition(branch.condition))
+          result += stripCharacterConditions(input.slice(branch.contentStart, branch.contentEnd), depth + 1);
+        tag = branch.contentEnd;
+      }
+      result += input.slice(tag, block.endEnd);
+    }
+    cursor = block.endEnd;
+  }
+  return result;
+}
+
+/**
  * Keep generated summaries inside their readers' scope without nesting duplicate character guards.
  * With `mark`, each part goes to `mark(text, itsReaders, depth)` instead of a character guard, and parts no
  * reader knows are dropped, e.g. to note who knows what when one prompt serves several characters.
@@ -3043,11 +3271,22 @@ function attachSectionLineBreaks(
 }
 
 function splitTopLevelDoubleColon(input: string): string[] {
+  return splitTopLevel(input, "::");
+}
+
+/** Splits on a separator outside nested `{{...}}`; with "," a backslash-comma stays a literal comma, as SillyTavern reads it. */
+function splitTopLevel(input: string, separator: "::" | ","): string[] {
   const parts: string[] = [];
   let current = "";
   let depth = 0;
 
   for (let index = 0; index < input.length; index++) {
+    if (separator === "," && depth === 0 && input[index] === "\\" && input[index + 1] === ",") {
+      current += ",";
+      index += 1;
+      continue;
+    }
+
     if (input[index] === "{" && input[index + 1] === "{") {
       depth += 1;
       current += "{{";
@@ -3062,10 +3301,10 @@ function splitTopLevelDoubleColon(input: string): string[] {
       continue;
     }
 
-    if (depth === 0 && input[index] === ":" && input[index + 1] === ":") {
+    if (depth === 0 && input.startsWith(separator, index)) {
       parts.push(current);
       current = "";
-      index += 1;
+      index += separator.length - 1;
       continue;
     }
 
@@ -3262,6 +3501,7 @@ export function expandLorebookIncludes(
  *  - {{char}} — current character name
  *  - {{CHARACTER_ID}} — name of another character card referenced by its exact ID
  *  - {{persona-PERSONA_ID}} — name of another persona card referenced by its exact ID
+ *  - {{CHARACTER_ID.name}} / {{CHARACTER_ID.all}} — that name; {{CHARACTER_ID.description}} etc. — one card field
  *  - {{characters}} — comma-separated list of all character names
  *  - {{group}} — comma-separated list of other active chat characters
  *  - {{description}} / {{personality}} / {{backstory}} / {{appearance}} / {{scenario}} / {{example}} — current character card fields
@@ -3275,6 +3515,8 @@ export function expandLorebookIncludes(
  *  - {{random}} — random number 0-100
  *  - {{random:X:Y}} — random number X-Y
  *  - {{random::A::B::C}} — random choice from A, B, C
+ *  - {{random:A,B,C}} — SillyTavern's comma form of the same
+ *  - {{pick::A::B}} / {{pick:A,B}} — a choice that stays the same for the whole chat
  *  - {{random::A@2::B@0.5}} — weighted random choice; weights are relative
  *  - {{roll:XdY}} — dice roll (e.g. {{roll:2d6}}, {{roll:d20}}, {{roll:1d8+3}})
  *  - {{getvar::name}} — read a dynamic variable
@@ -3354,10 +3596,10 @@ export function resolveMacros(template: string, ctx: MacroContext, options: Reso
     value: string | undefined,
   ): string => (deferCharacterMacros === "all" ? DEFERRED_CHARACTER_MACRO_TOKENS[field] : (value ?? ""));
 
-  // ── Comments — strip first so they don't interfere ──
+  // Comments — strip first so they don't interfere
   result = stripMacroComments(result);
 
-  // ── Lorebook includes — before everything else, so included text goes through every pass below. ──
+  // Lorebook includes — before everything else, so included text goes through every pass below.
   if (ctx.lorebookIncludes) result = expandLorebookIncludes(result, ctx.lorebookIncludes, {}, options);
 
   // #3104: resolve the persona fields lazily — only when {{persona}} can appear
@@ -3381,18 +3623,18 @@ export function resolveMacros(template: string, ctx: MacroContext, options: Reso
   };
   if (/\{\{persona\}\}/i.test(result)) personaText = buildPersonaText();
 
-  // ── Multi-character bracket blocks — expand before global substitutions ──
+  // Multi-character bracket blocks — expand before global substitutions
   result = expandBracketedCharacterBlocks(result, ctx);
 
-  // ── Conditional blocks — choose a branch before resolving branch-local macros. ──
+  // Conditional blocks — choose a branch before resolving branch-local macros.
   result = resolveConditionalBlocks(result, ctx, options);
 
-  // ── No-op & banned ──
+  // No-op & banned
   // SillyTavern's original instruction has no counterpart in preset-owned prompts.
   result = result.replace(/\{\{\s*(?:noop|original)\s*\}\}/gi, "");
   result = replaceBalancedMacros(result, (body) => (/^banned(?:\s+[\s\S]*)?$/i.test(body.trim()) ? "" : undefined));
 
-  // ── Static substitutions ──
+  // Static substitutions
   result = result.replace(/\{\{user(?:Name)?\}\}/gi, ctx.user);
   result = result.replace(
     /\{\{user(?:Name)?Phonetic\}\}/gi,
@@ -3417,17 +3659,23 @@ export function resolveMacros(template: string, ctx: MacroContext, options: Reso
   result = result.replace(/\{\{personaAppearance\}\}/gi, () =>
     resolveNestedFieldMacros(ctx.personaFields?.appearance ?? ""),
   );
+  result = result.replace(/\{\{personaOutfit\}\}/gi, () => resolveNestedFieldMacros(ctx.personaFields?.outfit ?? ""));
+  result = result.replace(/\{\{personaPublicFace\}\}/gi, () =>
+    resolveNestedFieldMacros(ctx.personaFields?.publicFace ?? ""),
+  );
   result = result.replace(/\{\{personaScenario\}\}/gi, () =>
     resolveNestedFieldMacros(ctx.personaFields?.scenario ?? ""),
   );
   result = result.replace(/\{\{char(?:Name)?\}\}/gi, () => characterReplacement("char"));
   result = result.replace(/\{\{char(?:Name)?Phonetic\}\}/gi, () => characterReplacement("charPhonetic"));
   result = result.replace(/\{\{characters\}\}/gi, () => ctx.characters.join(", "));
-  result = result.replace(/\{\{group\}\}/gi, () => characterReplacement("group"));
+  result = replaceListMacro(result, /\{\{group\}\}/gi, () => characterReplacement("group"));
   result = result.replace(/\{\{description\}\}/gi, () => characterReplacement("description"));
   result = result.replace(/\{\{personality\}\}/gi, () => characterReplacement("personality"));
   result = result.replace(/\{\{backstory\}\}/gi, () => characterReplacement("backstory"));
   result = result.replace(/\{\{appearance\}\}/gi, () => characterReplacement("appearance"));
+  result = result.replace(/\{\{outfit\}\}/gi, () => characterReplacement("outfit"));
+  result = result.replace(/\{\{publicFace\}\}/gi, () => characterReplacement("publicFace"));
   result = result.replace(/\{\{scenario\}\}/gi, () => characterReplacement("scenario"));
   result = result.replace(/\{\{example\}\}/gi, () => characterReplacement("example"));
   result = result.replace(/\{\{charSysInfo\}\}/gi, () => characterReplacement("systemPrompt"));
@@ -3450,19 +3698,61 @@ export function resolveMacros(template: string, ctx: MacroContext, options: Reso
   result = result.replace(/\{\{chatId\}\}/gi, ctx.chatId ?? "");
   result = result.replace(/\{\{lastGenerationType\}\}/gi, ctx.lastGenerationType ?? "");
   result = result.replace(/\{\{idle_duration\}\}/gi, ctx.idleDuration ?? "");
-  result = result.replace(PERSONA_REFERENCE_ID_PATTERN, (match, personaId: string) => {
-    const reference = ctx.personaReferences?.[personaId];
-    return reference !== undefined ? reference : match;
-  });
+  // A card ID macro is the card's name, or with a field selector that field, its macros read as that card (#9907).
+  const referenceText = (
+    id: string,
+    selector: string | undefined,
+    names: Record<string, string> | undefined,
+    profiles: MacroContext["characterReferenceProfiles"],
+    scope: (profile: CharacterMacroProfile) => MacroContext,
+  ): string | undefined => {
+    const parsed = parseReferenceSelector(selector);
+    if (parsed === null) return undefined;
+    if (parsed === "card" || parsed === "name" || parsed === "all") return names?.[id];
+    const profile = profiles && Object.hasOwn(profiles, id) ? profiles[id] : undefined;
+    if (!profile) return undefined;
+    const value = stripMacroComments(profile[parsed] ?? "");
+    if (!value.includes("{{")) return value;
+    if (fieldResolutionDepth >= MAX_CHARACTER_FIELD_RESOLUTION_DEPTH) return "";
+    return resolveMacros(value, scope(profile), {
+      ...nestedMacroOptions(options),
+      trimResult: false,
+      fieldResolutionDepth: fieldResolutionDepth + 1,
+      deferCharacterMacros: undefined,
+    });
+  };
+  result = result.replace(
+    PERSONA_REFERENCE_ID_PATTERN,
+    (match, personaId: string, selector?: string) =>
+      referenceText(personaId, selector, ctx.personaReferences, ctx.personaReferenceProfiles, (profile) => ({
+        ...ctx,
+        user: profile.name,
+        userPhonetic: profile.phoneticName || profile.name,
+        personaFields: { ...profile },
+      })) ?? match,
+  );
   const unresolvedCharacterReferences = new Set<string>();
-  result = result.replace(CHARACTER_REFERENCE_ID_PATTERN, (match, characterId: string) => {
-    const reference = ctx.characterReferences?.[characterId];
+  result = result.replace(CHARACTER_REFERENCE_ID_PATTERN, (match, characterId: string, selector?: string) => {
+    const reference = referenceText(
+      characterId,
+      selector,
+      ctx.characterReferences,
+      ctx.characterReferenceProfiles,
+      // A bracketed group block in the field repeats for this card alone; `{{group}}` still reads the roster.
+      (profile) => ({
+        ...ctx,
+        char: profile.name,
+        charPhonetic: profile.phoneticName || profile.name,
+        characterFields: { ...profile },
+        characterProfiles: [profile],
+      }),
+    );
     if (reference !== undefined) return reference;
-    unresolvedCharacterReferences.add(characterId);
+    if (selector === undefined) unresolvedCharacterReferences.add(characterId);
     return match;
   });
 
-  // ── Date/time ──
+  // Date/time
   // #3164: formatting the date/time parts constructs Intl.DateTimeFormat — a
   // large share of the pipeline's fixed cost — so build them only when a
   // date/time macro is actually present. `now` is still captured once per
@@ -3478,22 +3768,10 @@ export function resolveMacros(template: string, ctx: MacroContext, options: Reso
   result = result.replace(/\{\{weekday\}\}/gi, () => getMacroDateTime().weekday);
   result = result.replace(/\{\{timezone\}\}/gi, () => getMacroDateTime().timeZone);
 
-  // ── Random values ──
+  // Random values
   result = result.replace(/\{\{random\}\}/gi, (original) => {
     if (!consumeMacroExpansion(options)) return original;
     return String(randomInteger(options, original, 0, 100));
-  });
-  result = replaceBalancedMacros(result, (body, original) => {
-    const match = body.match(/^random::([\s\S]*)$/i);
-    if (!match) return undefined;
-    if (!consumeMacroExpansion(options)) return original;
-
-    const choices = splitTopLevelDoubleColon(match[1] ?? "")
-      .map((choice) => choice.trim())
-      .filter(Boolean);
-    if (choices.length === 0) return "";
-    const choice = pickWeightedRandomChoice(choices, options, original);
-    return resolveMacros(choice, ctx, { ...nestedMacroOptions(options), trimResult: false });
   });
   result = result.replace(/\{\{random:(\d+):(\d+)\}\}/gi, (original, min, max) => {
     if (!consumeMacroExpansion(options)) return original;
@@ -3503,8 +3781,25 @@ export function resolveMacros(template: string, ctx: MacroContext, options: Reso
     const hi = Math.max(first, second);
     return String(randomInteger(options, original, lo, hi));
   });
+  // {{random::A::B}} splits on "::"; SillyTavern's {{random:A,B,C}} splits on commas (`\,` keeps one).
+  // {{pick}} reads the same lists but keeps its choice for the whole chat, as in SillyTavern.
+  result = replaceBalancedMacros(result, (body, original) => {
+    const match = body.match(/^(random|pick)(::?)([\s\S]*)$/i);
+    if (!match) return undefined;
+    if (!consumeMacroExpansion(options)) return original;
 
-  // ── Dice rolls: {{roll:2d6}}, {{roll:d20}}, {{roll:1d8+3}}: the shared NdM grammar, the macro's own (looser) limits ──
+    const list = match[3] ?? "";
+    const choices = splitTopLevel(list, match[2] === "::" ? "::" : ",")
+      .map((choice) => choice.trim())
+      .filter(Boolean);
+    if (choices.length === 0) return "";
+    const isPick = match[1]!.toLowerCase() === "pick";
+    const pickOptions = isPick && ctx.chatId ? { ...options, randomSeed: `pick:${ctx.chatId}` } : options;
+    const choice = pickWeightedRandomChoice(choices, pickOptions, original);
+    return resolveMacros(choice, ctx, { ...nestedMacroOptions(options), trimResult: false });
+  });
+
+  // Dice rolls: {{roll:2d6}}, {{roll:d20}}, {{roll:1d8+3}}: the shared NdM grammar, the macro's own (looser) limits
   result = result.replace(/\{\{roll:(\d*)d(\d+)([+-]\d+)?\}\}/gi, (original, count, sides, modifierText) => {
     if (!consumeMacroExpansion(options)) return original;
     const n = Math.min(parseInt(count || "1", 10), MAX_DICE_COUNT);
@@ -3520,10 +3815,10 @@ export function resolveMacros(template: string, ctx: MacroContext, options: Reso
     return String(rollParsedDice({ notation: original, dice: `${n}d${s}`, count: n, sides: s, modifier }, roll).total);
   });
 
-  // ── Variable operations — resolve left-to-right so lorebook entries can set values for later entries. ──
+  // Variable operations — resolve left-to-right so lorebook entries can set values for later entries.
   result = resolveVariableOperationMacros(result, ctx, options);
 
-  // ── Case transforms ──
+  // Case transforms
   result = result.replace(/\{\{uppercase\}\}([\s\S]*?)\{\{\/uppercase\}\}/gi, (_, inner) =>
     (inner as string).toUpperCase(),
   );
@@ -3531,11 +3826,11 @@ export function resolveMacros(template: string, ctx: MacroContext, options: Reso
     (inner as string).toLowerCase(),
   );
 
-  // ── Newlines ──
+  // Newlines
   result = result.replace(/\{\{newline\}\}/gi, "\n");
   result = result.replace(/\{\{\\n\}\}/g, "\n");
 
-  // ── Trim markers (processed last) ──
+  // Trim markers (processed last)
   result = result.replace(/\{\{trimStart\}\}/gi, "\x00TRIM_START\x00");
   result = result.replace(/\{\{trimEnd\}\}/gi, "\x00TRIM_END\x00");
   result = result.replace(/\{\{trim\}\}/gi, "");
@@ -3548,7 +3843,7 @@ export function resolveMacros(template: string, ctx: MacroContext, options: Reso
     result = result.replace(/\s*\x00TRIM_END\x00/g, "");
   }
 
-  // ── Catch-all: resolve any remaining {{name}} from variables ──
+  // Catch-all: resolve any remaining {{name}} from variables
   // Preset variables like {{POV}} resolve directly, then the chat's own
   // variables, so a name defined in Chat Settings works anywhere macros do —
   // including a message the user typed. Preset values win on a name clash,
@@ -3564,7 +3859,7 @@ export function resolveMacros(template: string, ctx: MacroContext, options: Reso
     return chatValue !== undefined ? chatValue : match; // leave unknown macros as-is
   });
 
-  // ── Agent data ──
+  // Agent data
   // Agent/tracker output is model-generated text. Insert it only after every
   // executable macro pass has finished so `{{agent::TYPE}}` cannot smuggle
   // dice rolls, variable writes, or other macros back into this resolution.
@@ -3582,7 +3877,7 @@ export function resolveMacros(template: string, ctx: MacroContext, options: Reso
     return name && ctx.outlets && Object.prototype.hasOwnProperty.call(ctx.outlets, name) ? ctx.outlets[name]! : "";
   });
 
-  // ── Lorebook entry count ──
+  // Lorebook entry count
   // Resolves {{lorebooksize::ID}} to the total number of entries in the
   // referenced lorebook. Unknown IDs resolve to 0.
   result = result.replace(/\{\{lorebooksize::([\w-]+)\}\}/gi, (_, id) => {

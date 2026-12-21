@@ -1,8 +1,7 @@
-// ──────────────────────────────────────────────
 // Preset variables editor: the variable list, each variable's card (name,
 // question, options, presentation) and the expanded option-value editor.
 // Moved verbatim out of PresetEditor.tsx so other editors can reuse it.
-// ──────────────────────────────────────────────
+import type { ChoiceDisplayMode, ChoiceOptionSort } from "@marinara-engine/shared";
 import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { isOverhaulActive, useOverhaulMobile } from "../../stores/overhaul.store";
 import { createPortal } from "react-dom";
@@ -32,13 +31,13 @@ import { getTouchReorderDropIndex } from "../../lib/touch-reorder";
 import { handleTextareaTab } from "../../lib/textarea-editing";
 import { isBrowserExtensionUi } from "../../lib/chat-floating-ui-events";
 import { SettingsSwitch } from "../panels/settings/SettingControls";
+import { COARSE_POINTER_QUERY, matchesMediaQuery } from "../../hooks/use-match-media";
 
-// ── Input caret helpers ──
+// Input caret helpers
 type TextSelection = { start: number; end: number };
 
 function shouldSelectTextOnFocus() {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return true;
-  return !window.matchMedia("(pointer: coarse)").matches;
+  return !matchesMediaQuery(COARSE_POINTER_QUERY);
 }
 
 function useRestoreTextSelection<T extends HTMLInputElement | HTMLTextAreaElement>(
@@ -131,8 +130,6 @@ function reorderItemsToGap<T>(items: T[], sourceIndex: number, targetGapIndex: n
   return next;
 }
 
-type ChoiceDisplayMode = "auto" | "buttons" | "listbox";
-type ChoiceOptionSort = "manual" | "alphabetical";
 type VariableOptionDraft = { id: string; label: string; value: string; description?: string };
 
 function readChoiceDisplayMode(value: unknown): ChoiceDisplayMode {
@@ -143,7 +140,7 @@ function readChoiceOptionSort(value: unknown): ChoiceOptionSort {
   return value === "alphabetical" ? "alphabetical" : "manual";
 }
 
-// ── Preset Variables Editor (preset-level, supports multiple) ──
+// Preset Variables Editor (preset-level, supports multiple)
 
 /**
  * "preset": preset variables (random pick, single-option on/off switch, at
@@ -286,12 +283,14 @@ export function PresetVariablesEditor({
   const showRowTools = !touchLayout || touchEditing;
 
   return (
-    <div className={cn("mari-editor-panel space-y-3", compact ? "mt-3 p-2" : "mt-6 p-3")}>
+    // Laid out by its own width: the docked Chat settings pane is as narrow as a phone on a wide screen.
+    <div className={cn("mari-editor-panel @container/preset-vars space-y-3", compact ? "mt-3 p-2" : "mt-6 p-3")}>
       <div
         data-preset-variables-header
         className={cn(
           "flex items-center justify-between gap-3",
-          compact && "max-sm:flex-wrap max-sm:gap-x-3 max-sm:gap-y-2",
+          compact &&
+            "@max-[40rem]/preset-vars:flex-wrap @max-[40rem]/preset-vars:gap-x-3 @max-[40rem]/preset-vars:gap-y-2",
         )}
       >
         <div className="flex min-w-0 items-center gap-2">
@@ -334,7 +333,7 @@ export function PresetVariablesEditor({
           disabled={atLimit}
           className={cn(
             "mari-editor-action mari-editor-action--primary mari-editor-action--compact flex items-center gap-1.5 px-2.5 py-1.5 text-[0.6875rem] disabled:cursor-not-allowed disabled:opacity-50",
-            compact && "max-sm:ml-auto",
+            compact && "@max-[40rem]/preset-vars:ml-auto",
           )}
         >
           <Plus size="0.6875rem" />{" "}
@@ -448,7 +447,7 @@ export function PresetVariablesEditor({
   );
 }
 
-// ── Single Variable Card ──
+// Single Variable Card
 
 function VariableCard({
   variable,
@@ -660,7 +659,14 @@ function VariableCard({
             </>
           ) : null}
         </div>
-        <button onClick={onToggle} data-variable-chevron className="shrink-0 rounded p-0.5 hover:bg-[var(--accent)]">
+        <button
+          type="button"
+          aria-label={varName || localizeUi("ui.presets.variablecard.variable")}
+          aria-expanded={isExpanded}
+          onClick={onToggle}
+          data-variable-chevron
+          className="shrink-0 rounded p-0.5 hover:bg-[var(--accent)]"
+        >
           {isExpanded ? (
             <ChevronDown size="0.875rem" className="text-[var(--muted-foreground)]" />
           ) : (
@@ -703,7 +709,7 @@ function VariableCard({
             {isRandomPick ? localizeUi("ui.presets.variablecard.random") : localizeUi("ui.presets.variablecard.multi")}
           </span>
         )}
-        <code className="hidden shrink-0 text-[0.625rem] text-[var(--muted-foreground)] sm:inline">{`{{${varName}}}`}</code>
+        <code className="hidden shrink-0 text-[0.625rem] text-[var(--muted-foreground)] @[40rem]/preset-vars:inline">{`{{${varName}}}`}</code>
         {showTools ? (
           <button
             data-variable-row-tool
@@ -1128,7 +1134,7 @@ function VariableCard({
   );
 }
 
-// ── Variable Name Input (local state, commits on blur/Enter) ──
+// Variable Name Input (local state, commits on blur/Enter)
 function VariableNameInput({ value, onCommit }: { value: string; onCommit: (v: string) => void }) {
   const { t: localizeUi } = useUiTranslation();
   const [local, setLocal] = useState(value);
@@ -1169,7 +1175,7 @@ function VariableNameInput({ value, onCommit }: { value: string; onCommit: (v: s
   );
 }
 
-// ── Option field input (local state, debounced commit + commit on blur) ──
+// Option field input (local state, debounced commit + commit on blur)
 function OptionFieldInput({
   value,
   onCommit,
@@ -1236,7 +1242,7 @@ function OptionFieldInput({
   );
 }
 
-// ── Variable Question Input (local state, commits on blur/Enter) ──
+// Variable Question Input (local state, commits on blur/Enter)
 function VariableQuestionInput({ value, onCommit }: { value: string; onCommit: (v: string) => void }) {
   const { t: localizeUi } = useUiTranslation();
   const [local, setLocal] = useState(value);

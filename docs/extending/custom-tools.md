@@ -4,44 +4,40 @@ A custom tool (also called a function) lets the AI run a small action during a c
 
 Function calling means the AI asks the app to run an action and then uses the result in its reply. Marinara already ships built-in tools such as dice rolls, lorebook search and game state updates. Your custom tools work next to them. A custom tool is not attached to a character card. You turn it on for a chat, or attach it to an agent (a helper that runs alongside your chat).
 
-> **Note:** Tools need a connection that supports them. Claude and Grok subscription connections ignore tool definitions, so **Chat Settings** shows a notice and disables the tool controls for them. Text commands and dice tags still work.
+> **Note:** Tools need a connection that supports them. Claude and Grok subscription connections ignore tool definitions, so **Chat settings** shows a notice and disables the tool controls for them. Text commands and dice tags still work.
 
 ## Create a tool
 
-Before you start, open the **Presets** panel from the top bar. Tools live in its **Functions** section (wrench icon). If you open Marinara from another device, save the admin secret first under **Settings → Advanced → Admin Access**. It must match the server's `ADMIN_SECRET`; see the [Server Configuration Reference](../CONFIGURATION.md).
+Before you start: your tools live on the **Custom tools** page. Open **Library → Custom tools**. It lists your tools on the left and edits the selected one on the right. You can also start a tool from a chat with **Chat settings → Function calling → Add functions → New custom function**. In the classic layout, tools are in the **Presets** panel's **Functions** section (wrench icon). If you open Marinara from another device, save the admin secret first under **Settings → Advanced → Security**. It must match the server's `ADMIN_SECRET`; see the [Server Configuration Reference](../CONFIGURATION.md).
 
 For a first try, pick **Static Result**: it needs nothing else.
 
 ### Creating a tool
 
-1. Open **Presets** and find **Functions**.
-2. Click **Create function** (plus icon). A blank tool editor opens.
-3. Type a name in lowercase snake_case, such as `check_weather`. This is the exact name the AI calls. It starts with a lowercase letter, then uses lowercase letters, numbers and underscores.
-4. Fill in **Description**. Write it as an instruction to the AI, because the AI reads it to decide when to call the tool. Example: `Get the current weather for a city the user names.`
-5. Add any parameters the tool needs (see [Add parameters](#add-parameters)).
-6. Pick an **Execution Type**: **Static Result**, **Webhook** or **Script**.
-7. Fill in the field for that type (see [Choose an execution type](#choose-an-execution-type)).
-8. Click **Save**. A green **Saved** flash appears near the button.
+1. Open **Library → Custom tools** and click **New tool**. A blank tool editor opens.
+2. Type a name in lowercase snake_case, such as `check_weather`. This is the exact name the AI calls. It starts with a lowercase letter, then uses lowercase letters, numbers and underscores.
+3. Fill in **Description**. Write it as an instruction to the AI, because the AI reads it to decide when to call the tool. Example: `Get the current weather for a city the user names.`
+4. Add any parameters the tool needs (see [Add parameters](#add-parameters)).
+5. Pick a type in the **Execution Type** dropdown: **Static Result**, **Webhook** or **Script**. The type's description shows under the dropdown.
+6. Fill in the field for that type (see [Choose an execution type](#choose-an-execution-type)).
+7. Click **Save**. A green **Saved** flash appears near the button.
 
 Rules for names and descriptions:
 
 - The name is 1 to 100 characters. The description is 1 to 500 characters.
-- Two tools cannot share a name, and a tool cannot use a built-in name such as `roll_dice`, `update_game_state`, `set_expression`, `trigger_event`, `search_lorebook`, `web_search` or `update_about_me`. A clash shows a message such as `"your_name" is a reserved built-in tool name.`
+- Two tools cannot share a name, and a tool cannot use a built-in name such as `roll_dice`, `update_game_state`, `set_expression`, `trigger_event`, `search_lorebook`, `web_search`, `web_fetch` or `update_about_me`. A clash shows a message such as `"your_name" is a reserved built-in tool name.`
 - If you leave the editor with unsaved changes, a banner offers **Keep editing**, **Discard** or **Save & close**.
 
-The **Functions** header has three icon buttons:
+## Manage your tools
 
-- **Create function** (plus icon)
-- **Import functions from ZIP or JSON**
-- **Export functions to ZIP** (greyed out when you have no tools)
+On the **Custom tools** page, each tool in the list shows its name, its type and how many parameters it has, with an on/off switch. Click a tool to edit it.
 
-Each tool in the list shows:
+- **Import** above the list loads tools from a `.zip` or `.json` file. Webhook and Script tools come in switched off, so you can check them before you turn them on.
+- **Export all** saves every tool to `marinara-functions.zip`. If a webhook address is included, Marinara warns you first, because the address can hold a key.
+- **⋯** on a tool (or right-click it) has **Export**, **Select** and **Delete**.
+- **Select** above the list lets you pick several tools, then **Export** or **Delete** them from the bar under the list.
 
-- its name, type, parameter count and description
-- an on/off switch
-- **Edit function** and **Delete Function**
-
-Drag a tool by its handle to reorder the list. The order is for display only. With no tools, the list reads **No functions yet**.
+In the classic layout, the **Tools** header has **Create tool**, **Import tools from ZIP or JSON** and **Export tools to ZIP**, and each row has **Edit tool** and **Delete tool**.
 
 ## Add parameters
 
@@ -61,7 +57,7 @@ If the AI never seems to call an imported tool, its parameters may be invalid, a
 
 ### Static Result
 
-A **Static Result** tool returns the same text every time. It needs no outside service. Its card reads **Returns a fixed string when called.**
+A **Static Result** tool returns the same text every time. It needs no outside service. Its description reads **Returns a fixed string when called.**
 
 The one field is **Static Result**, a multi-line box. If you leave it empty, the tool returns `OK`.
 
@@ -75,7 +71,7 @@ When the AI calls `store_hours`, it receives that text with the tool name and an
 
 ### Webhook
 
-A **Webhook** tool sends the call to a web address and returns that service's reply to the AI. A webhook is an address that accepts data and sends data back. Its card reads **Sends a POST request to an external URL.**
+A **Webhook** tool sends the call to a web address and returns that service's reply to the AI. A webhook is an address that accepts data and sends data back. Its description reads **Sends a POST request to an external URL.**
 
 The one field is **Webhook URL**. The app sends a POST request, which is a way to send data to a web service. The body is JSON, a plain-text format for structured data, shaped like this:
 
@@ -84,6 +80,8 @@ The one field is **Webhook URL**. The app sends a POST request, which is a way t
 ```
 
 If you turn on **Include hidden chat context**, the body also has a `context` value. The service replies with JSON or plain text, and that reply goes back to the AI.
+
+A webhook address often holds a secret token, so after you save, **Webhook URL** shows dots instead of the address. Leave the dots to keep the saved address, or replace them with a new one.
 
 Example: a tool named `check_weather` with one required string parameter `city`, and this **Webhook URL**:
 
@@ -104,9 +102,9 @@ If it did not work: check the address starts with `https://` and is reachable. A
 
 ### Script
 
-A **Script** tool runs a short piece of JavaScript on the server and returns the result. JavaScript is a common programming language. Its card reads **Runs a JavaScript expression server-side.**
+A **Script** tool runs a short piece of JavaScript on the server and returns the result. JavaScript is a common programming language. Its description reads **Runs a JavaScript expression server-side.**
 
-Script tools are off by default. If your server has not turned them on, the **Script** card is greyed out and an amber **Script disabled** pill shows. To turn them on, the server admin adds this line to the server's `.env` file and restarts Marinara:
+Script tools are off by default. If your server has not turned them on, **Script** is greyed out in the **Execution Type** dropdown, and an amber banner says **Script tools are disabled on this server.** To turn them on, the server admin adds this line to the server's `.env` file. Marinara picks the change up by itself, so a restart is not needed (see [Feature Switches](../configuration/features.md#server-switches-in-env)); reload the page afterwards.
 
 ```text
 CUSTOM_TOOL_SCRIPT_ENABLED=true
@@ -131,7 +129,7 @@ A script runs real code on your server, inside a sandbox (a walled-off area that
 
 The sandbox is not full operating-system isolation. Someone who can create tools could still write a script that wastes CPU or memory. Turn script tools on only for servers you trust, and be careful with scripts written by other people.
 
-If it did not work: when the **Script** card is greyed out, ask the admin to set `CUSTOM_TOOL_SCRIPT_ENABLED=true` and restart.
+If it did not work: when **Script** is greyed out, ask the admin to set `CUSTOM_TOOL_SCRIPT_ENABLED=true`, then reload the page.
 
 ### Include hidden chat context
 
@@ -148,40 +146,46 @@ This lets a tool personalize its result without the AI passing all that data.
 
 Creating a tool does not make the AI use it. You also turn tool use on for the chat.
 
-1. Open a chat, then open **Chat Settings**.
-2. Open the **Function Calling** section (wrench icon).
-3. Turn on **Enable Tool Use**. Its description reads **Allow AI to call functions (dice rolls, game state, etc.)**. It is off by default for a new chat.
+1. Open a chat, then open **Chat settings**.
+2. Open the **Function calling** section (wrench icon).
+3. Turn on **Let the model use tools**. Its description reads **Allow AI to call functions (dice rolls, game state, etc.)**. It is off by default for a new chat.
 4. Check it works: ask the AI something your tool answers, such as "What are your store hours?" for the `store_hours` example. The reply should use the tool's text.
 
-With **Enable Tool Use** on and nothing added below it, the chat can use every globally enabled tool it supports: the built-in tools plus each custom tool whose switch is on in **Functions**. Game chats also need **Let the GM search lore** for `search_lorebook`.
+With **Let the model use tools** on and nothing added below it, the chat can use every globally enabled tool it supports: the built-in tools plus each custom tool whose switch is on in **Library → Custom tools**. Game chats also need **Let the GM search lore** for `search_lorebook`.
+
+> **Note:** A few built-in tools stay off until you tick them, even with **Let the model use tools** on. `web_fetch` is one, because it lets the AI choose which web address to read. The Spotify tools work the same way.
 
 To limit a chat to a chosen set:
 
-1. Click **Add Functions**. A picker opens with a search box that matches tool names only.
+1. Click **Add functions**. A picker opens with a search box that matches tool names only.
 2. Check the tools you want. The list mixes built-in and custom tools.
-3. Click **Add Selected**.
+3. Click **Add selected**.
 
-Once you add any tools, only those tools work in that chat. **New Custom Function** in the picker jumps to the tool editor.
+Once you add any tools, only those tools work in that chat. **New custom function**, the button under **Add functions**, opens the tool editor for a new tool.
 
 Game chats can use a separate connection for tool planning. See [Optional tool planning and lore searches](../game/getting-started.md#optional-tool-planning-and-lore-searches) for its cost and behavior.
 
-If it did not work: confirm **Enable Tool Use** is on, the tool is in the chat's list if you added specific tools, and the tool's switch in **Functions** is on. A clearer **Description** and clearer parameter descriptions help the AI decide when to call it.
+If it did not work: confirm **Let the model use tools** is on, the tool is in the chat's list if you added specific tools, and the tool's switch in **Library → Custom tools** is on. A clearer **Description** and clearer parameter descriptions help the AI decide when to call it.
 
 ## Attach tools to an agent
 
 You can also give a tool to an agent instead of a chat.
 
-1. Open the **Agents** panel and open an agent.
+1. Open **Library → Agents** and open an agent.
 2. Open its **Tools / Function Calling** group.
 3. Turn on the tools that agent may use.
 
-You still turn on **Enable Tool Use** in the chat's **Function Calling** section. The agent editor's footer reminds you of this. For agents in general, see [Creating Custom Agents](../agents/custom-agents.md).
+You still turn on **Let the model use tools** in the chat's **Function calling** section. The agent editor's footer reminds you of this. For agents in general, see [Creating Custom Agents](../agents/custom-agents.md).
 
 ## Export and import tools
 
-- To export one tool, open it and click **Export function**. This saves a `.json` file.
-- To export every tool, click **Export functions to ZIP**.
-- To import, click **Import functions from ZIP or JSON** and pick a `.json` or `.zip` file. A message reports how many tools imported.
+- To export one tool, open it and choose **Export** in the **⋯** menu at the top of the editor, or pick **Export** in the tool's **⋯** menu in the list. This saves a `.json` file.
+- To export every tool, click **Export all** above the list.
+- To import, click **Import** above the list and pick a `.json` or `.zip` file. A message reports how many tools imported.
+
+In the classic layout these are **Export tool**, **Export tools to ZIP** and **Import tools from ZIP or JSON**.
+
+An export leaves out each saved **Webhook URL**. After you import a webhook tool, enter its address again.
 
 Imported webhook and script tools are always saved turned off, with **Include hidden chat context** off, even if the file asks for either. Marinara then shows the type, the webhook address and the permissions the file asked for. Open each imported tool, inspect it, and turn it on only if you trust it. Static tools keep their imported on/off state.
 

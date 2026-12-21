@@ -6,7 +6,12 @@ import { runInNewContext } from "node:vm";
 import {
   createWeatherParticle,
   resolveWeatherRenderConfig,
+  weatherCanvasScaleCap,
+  STOCK_WEATHER_LOOK,
+  weatherPopulation,
+  type WeatherLook,
   type WeatherParticle,
+  type WeatherRenderConfig,
 } from "../../packages/client/src/lib/weather-renderer.js";
 
 let drawCalls = 0;
@@ -62,12 +67,12 @@ const fallback = readFileSync(
 );
 assert.match(
   fallback,
-  /if \(document.hidden \|\| pausedRef.current\) \{\s*resizePending = true;\s*return;/,
+  /if \(!force && \(document.hidden \|\| pausedRef.current\)\) \{\s*resizePending = true;\s*return;/,
   "fallback preserves its frozen bitmap instead of clearing it",
 );
 // Execute the component's fallback lifecycle with browser boundaries stubbed.
 const fallbackStart = fallback.indexOf('    const ctx = canvas.getContext("2d");');
-const fallbackEnd = fallback.indexOf("  }, [config, shouldDrawCelestial");
+const fallbackEnd = fallback.indexOf("  }, [config, look, shouldDrawCelestial");
 assert.ok(fallbackStart >= 0 && fallbackEnd > fallbackStart, "fallback lifecycle remains extractable");
 const constants = fallback.slice(
   fallback.indexOf("const MAX_CANVAS_DPR"),
@@ -93,14 +98,21 @@ for (const suspendedBy of ["paused", "hidden"]) {
       document: { hidden: suspendedBy === "hidden", addEventListener() {}, removeEventListener() {} },
       window: { devicePixelRatio: 1, addEventListener() {}, removeEventListener() {} },
       pausedRef: { current: suspendedBy === "paused" },
+      stillFrameRef: { current: false },
       particlesRef: { current: [] as WeatherParticle[] },
       frameRef: { current: 0 },
       resumeFallbackRef: { current: null as (() => void) | null },
       config: resolveWeatherRenderConfig("clear", "night"),
+      look: STOCK_WEATHER_LOOK,
+      weatherCanvasScaleCap,
       createWeatherParticle: (...args: Parameters<typeof createWeatherParticle>) => {
         creationSizes.push([args[1], args[2]]);
         return createWeatherParticle(...args);
       },
+      populateWeatherParticles: (config: WeatherRenderConfig, look: WeatherLook, w: number, h: number) =>
+        weatherPopulation(config, look).flatMap(([type, count]) =>
+          Array.from({ length: count }, () => sandbox.createWeatherParticle(type, w, h, false, look)),
+        ),
       requestAnimationFrame: () => ++scheduledFrames,
       cancelAnimationFrame() {},
     };
@@ -151,5 +163,19 @@ for (const suspendedBy of ["paused", "hidden"]) {
       cleanup();
     }
   }
+}
+// From weather-effects-one-canvas (roleplay/): the component side of the one-canvas weather layer.
+{
+  // ── Component: the canvas key no longer carries the weather, the clock or the look ──
+  const component = readFileSync(
+    new URL("../../packages/client/src/components/chat/WeatherEffects.tsx", import.meta.url),
+    "utf8",
+  );
+  const key = component.match(/key=\{([^}]*)\}/)?.[1] ?? "";
+  assert.ok(key, "the canvas has a key");
+  for (const word of ["timeOfDay", "weather", "shelter", "lookVersion"])
+    assert.ok(!key.includes(word), `the canvas key leaves out ${word}`);
+  assert.match(component, /\}, \[shouldRender, useWorker\]\);/, "the worker lives as long as the weather shows");
+  assert.match(component, /type: "update"/, "changes go to the running worker");
 }
 console.log("weather-effects suspended repaint regression passed");

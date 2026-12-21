@@ -2,74 +2,87 @@
 // UI overhaul: the Library pane (right side)
 //
 // Sections only, never item lists: each section opens its landing page in the
-// main area. Characters, Personas and Lorebooks show their tags, which filter
-// the gallery / list.
+// main area. Characters, Personas and Lorebooks filter by tag from the selector
+// beside their search (TagFilter.tsx), so a long tag list never grows here.
 // ──────────────────────────────────────────────
-import { useMemo } from "react";
-import { Hash } from "lucide-react";
+import { useCallback } from "react";
+import { useTranslation as useUiTranslation } from "react-i18next";
 import { useUIStore } from "../../stores/ui.store";
 import { useOverhaulStore } from "../../stores/overhaul.store";
-import { useCharacters, usePersonas } from "../../hooks/use-characters";
+import { useCharacterListRows, usePersonas } from "../../hooks/use-characters";
 import { useLorebooks } from "../../hooks/use-lorebooks";
 import { usePresets } from "../../hooks/use-presets";
 import { useConnections } from "../../hooks/use-connections";
+import { useConnectionAccounts } from "../../hooks/use-connection-accounts";
+import { countConnections } from "../../lib/connection-groups";
 import { useRegexScripts } from "../../hooks/use-regex-scripts";
+import { useCustomTools } from "../../hooks/use-custom-tools";
+import { useChatPresets } from "../../hooks/use-chat-presets";
+
+import { isProfileMode } from "../presets/profile-detail-id";
 import { useLocalizedUiText } from "../../localization/use-localized-ui-text";
 import { cn } from "../../lib/utils";
-import { LIBRARY_SECTIONS, openLibrarySection } from "./library-navigation";
-import { OVERHAUL_SETTINGS_TABS } from "./SettingsPage";
+import { isAssetTab, LIBRARY_SECTIONS, openLibrarySection } from "./library-navigation";
 import { useOvAgentRows } from "./LibraryTables";
+import { useInstalledCapabilityPackages } from "../../hooks/use-capability-packages";
+import { splitDragProps } from "./split-view";
+import { libraryCountLabel } from "./library-count-label";
 
-function cleanTags(value: unknown): string[] {
-  if (typeof value === "string") {
-    try {
-      return cleanTags(JSON.parse(value));
-    } catch {
-      return [];
-    }
-  }
-  return Array.isArray(value)
-    ? value.filter((tag): tag is string => typeof tag === "string" && tag.trim().length > 0)
-    : [];
-}
-
-/** Tags of a character (inside its card data), persona or lorebook (top-level `tags`). */
-function recordTags(record: unknown): string[] {
-  if (!record || typeof record !== "object") return [];
-  const own = (record as { tags?: unknown }).tags;
-  if (own !== undefined) return cleanTags(own);
-  const data = (record as { data?: unknown }).data;
-  try {
-    const parsed = typeof data === "string" ? (JSON.parse(data) as { tags?: unknown }) : (data as { tags?: unknown });
-    return cleanTags(parsed?.tags);
-  } catch {
-    return [];
-  }
-}
-
-function countTags(records: unknown) {
-  const map = new Map<string, number>();
-  let untagged = 0;
-  for (const record of Array.isArray(records) ? records : []) {
-    const tags = recordTags(record);
-    if (!tags.length) untagged += 1;
-    for (const tag of tags) map.set(tag, (map.get(tag) ?? 0) + 1);
-  }
-  return { tags: [...map.entries()].sort((a, b) => a[0].localeCompare(b[0])), untagged };
-}
-
-type TaggedSection = "characters" | "personas" | "lorebooks";
-
-export function LibraryNav() {
-  const localize = useLocalizedUiText();
-  const characters = useCharacters();
+/**
+ * How many items each Library section holds, shown beside its name in the Library list on every device
+ * (the desktop pane and the phone and tablet page alike; QC panel 5, X5).
+ */
+export function useLibraryCounts(): Partial<Record<string, number>> {
+  const characters = useCharacterListRows();
   const personas = usePersonas();
   const lorebooks = useLorebooks();
   const presets = usePresets();
   const connections = useConnections();
+  const connectionAccounts = useConnectionAccounts();
   const regexScripts = useRegexScripts();
   const agents = useOvAgentRows();
+  // A downloaded agent counts as soon as the Agents page lists it under Installed, even while it waits for a
+  // restart to load (panel p6-15: Installed said 1 while this said 0).
+  const installedAgentPackages = useInstalledCapabilityPackages();
+  const customTools = useCustomTools();
+  const profiles = useChatPresets();
+  return {
+    characters: Array.isArray(characters.data) ? characters.data.length : undefined,
+    personas: Array.isArray(personas.data) ? personas.data.length : undefined,
+    lorebooks: Array.isArray(lorebooks.data) ? lorebooks.data.length : undefined,
+    presets: Array.isArray(presets.data) ? presets.data.length : undefined,
+    profiles: Array.isArray(profiles.data)
+      ? // The page also lists the Image settings row, so the count does too (QC panel 2, D15: 2 shown as 3 rows).
+        profiles.data.filter((profile) => isProfileMode(profile.mode)).length + 1
+      : undefined,
+    // Connections, like the Connections page's "3 connections" (models with no connection of their own count one each).
+    connections:
+      Array.isArray(connections.data) && Array.isArray(connectionAccounts.data)
+        ? countConnections(connections.data as never[], connectionAccounts.data)
+        : undefined,
+    regex: Array.isArray(regexScripts.data) ? regexScripts.data.length : undefined,
+    tools: Array.isArray(customTools.data) ? customTools.data.length : undefined,
+    agents:
+      agents.ready && Array.isArray(installedAgentPackages.data)
+        ? installedAgentPackages.data.length + agents.rows.filter((row) => row.own).length
+        : undefined,
+  };
+}
+
+/** What a section's count counts, in words, for its tooltip (QC panel 7, p2-10). */
+export function useLibraryCountLabel() {
+  const { t } = useUiTranslation();
+  return useCallback(
+    (id: string, count: number | undefined) => libraryCountLabel((key, options) => t(key, options), id, count),
+    [t],
+  );
+}
+
+export function LibraryNav() {
+  const localize = useLocalizedUiText();
   const regexDetailId = useUIStore((s) => s.regexDetailId);
+  const toolDetailId = useUIStore((s) => s.toolDetailId);
+  const profileDetailId = useUIStore((s) => s.profileDetailId);
   const characterLibraryOpen = useUIStore((s) => s.characterLibraryOpen);
   const cardLibraryKind = useUIStore((s) => s.cardLibraryKind);
   const characterDetailId = useUIStore((s) => s.characterDetailId);
@@ -79,67 +92,49 @@ export function LibraryNav() {
   const connectionDetailId = useUIStore((s) => s.connectionDetailId);
   const agentDetailId = useUIStore((s) => s.agentDetailId);
   const libraryPage = useOverhaulStore((s) => s.libraryPage);
-  const characterTag = useOverhaulStore((s) => s.characterTag);
-  const setCharacterTag = useOverhaulStore((s) => s.setCharacterTag);
-  const personaTag = useOverhaulStore((s) => s.personaTag);
-  const setPersonaTag = useOverhaulStore((s) => s.setPersonaTag);
-  const lorebookTag = useOverhaulStore((s) => s.lorebookTag);
-  const setLorebookTag = useOverhaulStore((s) => s.setLorebookTag);
-  const settingsTab = useOverhaulStore((s) => s.settingsTab);
-  const setSettingsTab = useOverhaulStore((s) => s.setSettingsTab);
+  const botBrowserOpen = useUIStore((s) => s.botBrowserOpen);
+  const browserKind = useUIStore((s) => s.botBrowserKind);
 
-  const counts: Partial<Record<string, number>> = {
-    characters: Array.isArray(characters.data) ? characters.data.length : undefined,
-    personas: Array.isArray(personas.data) ? personas.data.length : undefined,
-    lorebooks: Array.isArray(lorebooks.data) ? lorebooks.data.length : undefined,
-    presets: Array.isArray(presets.data) ? presets.data.length : undefined,
-    connections: Array.isArray(connections.data) ? connections.data.length : undefined,
-    regex: Array.isArray(regexScripts.data) ? regexScripts.data.length : undefined,
-    agents: agents.ready ? agents.rows.length : undefined,
-  };
-
-  const characterTagCounts = useMemo(() => countTags(characters.data), [characters.data]);
-  const personaTagCounts = useMemo(() => countTags(personas.data), [personas.data]);
-  const lorebookTagCounts = useMemo(() => countTags(lorebooks.data), [lorebooks.data]);
-  const tagState: Record<
-    TaggedSection,
-    { counts: ReturnType<typeof countTags>; value: string | null; set: (tag: string | null) => void }
-  > = {
-    characters: { counts: characterTagCounts, value: characterTag, set: setCharacterTag },
-    personas: { counts: personaTagCounts, value: personaTag, set: setPersonaTag },
-    lorebooks: { counts: lorebookTagCounts, value: lorebookTag, set: setLorebookTag },
-  };
+  const counts = useLibraryCounts();
+  const countLabel = useLibraryCountLabel();
 
   // Which section the main area is showing (an editor counts as its section).
-  const activeSection = characterLibraryOpen
-    ? cardLibraryKind
-    : characterDetailId
-      ? "characters"
-      : personaDetailId
-        ? "personas"
-        : lorebookDetailId
-          ? "lorebooks"
-          : presetDetailId
-            ? "presets"
-            : connectionDetailId
-              ? "connections"
-              : agentDetailId
-                ? "agents"
-                : regexDetailId
-                  ? "regex"
-                  : libraryPage;
-
-  const pickTag = (section: TaggedSection, tag: string | null) => {
-    tagState[section].set(tag);
-    const onLanding =
-      section === "lorebooks"
-        ? libraryPage === "lorebooks" && !lorebookDetailId
-        : characterLibraryOpen && cardLibraryKind === section;
-    if (!onLanding) openLibrarySection(section);
-  };
+  // Browse online belongs to the page it was opened from: Characters, or Lorebooks for the lorebook browser.
+  const activeSection = botBrowserOpen
+    ? browserKind === "lorebooks"
+      ? "lorebooks"
+      : "characters"
+    : characterLibraryOpen
+      ? cardLibraryKind
+      : characterDetailId
+        ? "characters"
+        : personaDetailId
+          ? "personas"
+          : lorebookDetailId
+            ? "lorebooks"
+            : presetDetailId
+              ? "presets"
+              : profileDetailId
+                ? "profiles"
+                : connectionDetailId
+                  ? "connections"
+                  : agentDetailId
+                    ? "agents"
+                    : regexDetailId
+                      ? "regex"
+                      : toolDetailId
+                        ? "tools"
+                        : isAssetTab(libraryPage)
+                          ? "assets"
+                          : libraryPage;
 
   return (
-    <nav data-component="OverhaulLibraryNav" className="ov-libnav" aria-label={localize("Library")}>
+    <nav
+      data-component="OverhaulLibraryNav"
+      data-tour="library-nav"
+      className="ov-libnav"
+      aria-label={localize("Library")}
+    >
       <h2 className="ov-libnav__title">{localize("Library")}</h2>
       {(["library", "app"] as const).map((group) => (
         <div key={group} className="ov-libnav__group">
@@ -154,67 +149,16 @@ export function LibraryNav() {
                   className={cn("ov-libnav__item", on && "is-on")}
                   aria-current={on ? "page" : undefined}
                   data-tour={`panel-${entry.id}`}
-                  onClick={() => {
-                    if (entry.id === "characters" || entry.id === "personas" || entry.id === "lorebooks") {
-                      tagState[entry.id].set(null);
-                    }
-                    openLibrarySection(entry.id);
-                  }}
+                  {...splitDragProps(() => ({ kind: "library", id: entry.id }))}
+                  onClick={() => openLibrarySection(entry.id)}
                 >
                   <Icon size={16} aria-hidden="true" />
                   <span>{localize(entry.label)}</span>
-                  {counts[entry.id] !== undefined ? <small>{counts[entry.id]}</small> : null}
+                  {counts[entry.id] !== undefined ? (
+                    <small title={countLabel(entry.id, counts[entry.id])}>{counts[entry.id]}</small>
+                  ) : null}
                 </button>
-                {entry.id === "settings" && on ? (
-                  <div className="ov-libnav__tags" role="group" aria-label={localize("Settings categories")}>
-                    {OVERHAUL_SETTINGS_TABS.map((tab) => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        className={cn("ov-libnav__tag", settingsTab === tab.id && "is-on")}
-                        aria-pressed={settingsTab === tab.id}
-                        onClick={() => setSettingsTab(tab.id)}
-                      >
-                        <span>{localize(tab.label)}</span>
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
-                {(entry.id === "characters" || entry.id === "personas" || entry.id === "lorebooks") &&
-                on &&
-                tagState[entry.id].counts.tags.length > 0 ? (
-                  <div className="ov-libnav__tags" role="group" aria-label={localize("Tags")}>
-                    {[
-                      { key: "__all", tag: null, label: localize("All"), count: counts[entry.id] },
-                      ...tagState[entry.id].counts.tags.map(([tag, count]) => ({ key: tag, tag, label: tag, count })),
-                      ...(tagState[entry.id].counts.untagged > 0
-                        ? [
-                            {
-                              key: "__untagged",
-                              tag: "",
-                              label: localize("Untagged"),
-                              count: tagState[entry.id].counts.untagged,
-                            },
-                          ]
-                        : []),
-                    ].map((item) => (
-                      <button
-                        key={item.key}
-                        type="button"
-                        className={cn(
-                          "ov-libnav__tag",
-                          tagState[entry.id as TaggedSection].value === item.tag && "is-on",
-                        )}
-                        aria-pressed={tagState[entry.id as TaggedSection].value === item.tag}
-                        onClick={() => pickTag(entry.id as TaggedSection, item.tag)}
-                      >
-                        <Hash size={12} aria-hidden="true" />
-                        <span>{item.label}</span>
-                        <small>{item.count}</small>
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
+                {/* Settings' categories are the tabs on the page itself; the sidebar doesn't list them again (audit D18). */}
               </div>
             );
           })}

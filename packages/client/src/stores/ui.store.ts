@@ -1,32 +1,61 @@
 // ──────────────────────────────────────────────
 // Zustand Store: UI Slice
 // ──────────────────────────────────────────────
+import {
+  markAllModeWalkthroughsSeen,
+  markDeviceWalkthroughSeen,
+  markModeWalkthroughSeen,
+  resetDeviceWalkthrough,
+  type WalkthroughDevice,
+} from "../lib/walkthroughs";
 import { create } from "zustand";
+import { openChatSettingsSubpage } from "../features/chat-settings/subpage";
 import { isOverhaulLook, useOverhaulStore } from "./overhaul.store";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { useModalSizesStore } from "./modal-sizes.store";
 import { generateClientId } from "../lib/utils";
+import { SPLIT_PANE, SPLIT_PANE_PHONE_WIDTH } from "../lib/split-view-env";
 import {
-  activeSeasonalMariPack,
+  DEFAULT_COMPOSER_MENU_PINS,
+  normalizeComposerMenuPins,
+  type ComposerMenuMode,
+  type ComposerMenuModePins,
+  type ComposerMenuPins,
+} from "../lib/composer-menu-pins";
+import {
   getMariAppearancePack,
-  mariSeasonKey,
+  isMariPackReleased,
+  MARI_APPEARANCE_PACKS,
   resolveMariAppearancePack,
 } from "../lib/mari-work-animations";
 import {
   IMAGE_STYLE_PROFILES_STORAGE_KEY,
   normalizeImageStyleProfileSettings,
   normalizeQuoteFormat,
+  SAFE_CSS_PAINT,
   type ImageStyleProfileSettings,
   type GenerateSpatialMapDraftResponse,
   type LorebookCategory,
   type QuoteFormat,
   type ScenePromptPreferences,
   type ScenePackageOrigin,
+  isJsonRecord,
+  normalizeMusicPlayerSource,
+  type MusicPlayerSource as SharedMusicPlayerSource,
+  trimmedStringOrEmpty,
+  trimmedStringOrEmpty as normalizeChatWidgetColor,
+  stringOrEmpty,
 } from "@marinara-engine/shared";
 import type { LegacyNoodleNavigationState as NoodleNavigationState } from "../lib/legacy-noodle-navigation";
 import { isCssGradient, MARINARA_GRADIENT_PRESET, RAINBOW_GRADIENT_PRESET } from "../lib/css-colors";
 import { announceChatFloatingUiDismiss } from "../lib/chat-floating-ui-events";
 import { detectConversationTimeZone, normalizeConversationTimeZone } from "../lib/conversation-time-zone";
-import { normalizeBasicPanelSort, type BasicPanelSort } from "../lib/panel-sort";
+import {
+  normalizeBasicPanelSort,
+  normalizeLibrarySort,
+  type BasicPanelSort,
+  type LibrarySort,
+} from "../lib/panel-sort";
 import { DEFAULT_APP_LANGUAGE, type AppLanguage } from "../localization/locale-types";
 import { deferEditorLeave } from "../lib/editor-leave";
 import { OMNIBAR_ASIDE_DELAY_MS } from "../lib/omnibar-aside-text";
@@ -35,16 +64,30 @@ import { markOmnibarOpenStart } from "../lib/omnibar-open-timing";
 import { readUIPersistence, UI_PERSISTENCE, UI_PERSISTENCE_HOST_COPY } from "../lib/ui-persistence";
 import { addApprovedRemoteImageUrl, normalizeApprovedRemoteImageUrls } from "../lib/remote-images";
 import { normalizeChatWidgetFont } from "../lib/font-family";
+import {
+  normalizeUiStyleOverride,
+  normalizeUiStyleOverrides,
+  normalizeUiStylePresets,
+  type UiStyleOverride,
+  type UiStyleOverrides,
+  type UiStylePreset,
+  type UiStyleTargetId,
+} from "../lib/ui-style-overrides";
 import type { ChatWizardDefaults, ChatWizardMode } from "../lib/chat-wizard-defaults";
 import type { MariFieldReview } from "../lib/mari-editor-fields";
+import { a11yReduceMotionFromPersisted } from "../lib/reduced-motion";
 import {
   readSeasonalPreview,
   seasonalThemeFor,
+  seasonYear,
   withSeasonalYear,
   type SeasonalPreview,
   type SeasonalThemeId,
   type SeasonalYears,
 } from "../lib/seasonal-themes";
+
+/** UI overhaul: "?" and Search's "Keyboard shortcuts" ask AppShell to open Settings › Shortcuts. */
+export const OPEN_SHORTCUTS_PAGE_EVENT = "marinara:open-shortcuts-page";
 
 export type Panel =
   | "chat"
@@ -58,14 +101,48 @@ export type Panel =
   | "bot-browser"
   | "extensions";
 export type ChatModeShortcut = "conversation" | "roleplay" | "game";
+/** Where an impersonate's result goes: posted as your message, or written into the message box as a draft. */
+export type ImpersonateResult = "post" | "draft";
+/** Settings > Appearance > Chat backgrounds > Theme overlays. */
+export type ChatBackgroundOverlays = "full" | "light" | "off";
+export function normalizeChatBackgroundOverlays(value: unknown): ChatBackgroundOverlays {
+  return value === "light" || value === "off" ? value : "full";
+}
 
 /** Not saved: a Home surface the omnibar or a Command Center row asks Home to open. */
 export type HomeRequest = { kind: "faq" | "widgets" | "credits" } | { kind: "tab"; tab: string };
-export const CHARACTER_LIBRARY_SORT_OPTIONS = ["name-asc", "name-desc", "newest", "oldest", "favorites"] as const;
+export const CHARACTER_LIBRARY_SORT_OPTIONS = [
+  "name-asc",
+  "name-desc",
+  "newest",
+  "oldest",
+  "favorites",
+  "tokens-desc",
+  "tokens-asc",
+] as const;
 export type CharacterLibrarySort = (typeof CHARACTER_LIBRARY_SORT_OPTIONS)[number];
-export type CardLibraryKind = "characters" | "personas";
-export const MOBILE_SHELL_MEDIA_QUERY =
-  "(max-width: 767px), (max-width: 1440px) and (hover: none) and (any-pointer: coarse)";
+export type CardLibraryKind = "characters" | "personas" | "lorebooks";
+export type BotBrowserKind = "cards" | "lorebooks";
+/** A Card Browser card to open: `source` is the provider id ("chub"), `id` its card id there, `name` for a search. */
+export type BotBrowserCardLookup = { source: string; id: string; name: string };
+// Split view: the second side takes the touch (tablet/phone) layout only when its side is narrow (not because of touch).
+const SPLIT_PANE_PHONE_QUERY = `(max-width: ${SPLIT_PANE_PHONE_WIDTH - 1}px)`;
+export const MOBILE_SHELL_MEDIA_QUERY = SPLIT_PANE
+  ? SPLIT_PANE_PHONE_QUERY
+  : "(max-width: 767px), (max-width: 1440px) and (hover: none) and (any-pointer: coarse)";
+/** UI overhaul: touch tablets held sideways (1024px+ wide) get the desktop shell; portrait keeps the phone shell. */
+export const OVERHAUL_MOBILE_SHELL_MEDIA_QUERY = SPLIT_PANE
+  ? SPLIT_PANE_PHONE_QUERY
+  : "(max-width: 767px), (max-width: 1023px) and (hover: none) and (any-pointer: coarse), (max-width: 1440px) and (hover: none) and (any-pointer: coarse) and (orientation: portrait)";
+
+/** The phone-shell media query in effect (the overhaul lets touch tablets in landscape use the desktop shell). */
+export function mobileShellMediaQuery(): string {
+  return isOverhaulLook() ? OVERHAUL_MOBILE_SHELL_MEDIA_QUERY : MOBILE_SHELL_MEDIA_QUERY;
+}
+
+export function useMobileShellMediaQuery(): string {
+  return useOverhaulStore((state) => (state.enabled ? OVERHAUL_MOBILE_SHELL_MEDIA_QUERY : MOBILE_SHELL_MEDIA_QUERY));
+}
 export const CHARACTER_PANEL_FAVORITE_FILTER_OPTIONS = ["all", "favorites", "non-favorites"] as const;
 export type CharacterPanelFavoriteFilter = (typeof CHARACTER_PANEL_FAVORITE_FILTER_OPTIONS)[number];
 export const LOREBOOK_PANEL_CATEGORY_OPTIONS = [
@@ -78,7 +155,14 @@ export const LOREBOOK_PANEL_CATEGORY_OPTIONS = [
   "uncategorized",
 ] as const satisfies readonly (LorebookCategory | "all" | "active")[];
 export type LorebookPanelCategory = (typeof LOREBOOK_PANEL_CATEGORY_OPTIONS)[number];
-export const LOREBOOK_PANEL_SORT_OPTIONS = ["name-asc", "name-desc", "newest", "oldest", "tokens"] as const;
+export const LOREBOOK_PANEL_SORT_OPTIONS = [
+  "name-asc",
+  "name-desc",
+  "newest",
+  "oldest",
+  "tokens-desc",
+  "tokens-asc",
+] as const;
 export type LorebookPanelSort = (typeof LOREBOOK_PANEL_SORT_OPTIONS)[number];
 export type ResourcePanelSort = BasicPanelSort;
 export type ConnectionPanelSort = BasicPanelSort | "custom";
@@ -100,17 +184,31 @@ export function normalizeChatWidgetButtonSize(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? Math.max(32, Math.min(96, Math.round(value))) : null;
 }
 
-export function normalizeChatWidgetColor(value: unknown): string {
-  return typeof value === "string" ? value.trim() : "";
-}
+export { normalizeChatWidgetColor };
 export type ConversationMessageStyle = "classic" | "bubble";
 export type ConversationAvatarShape = "circle" | "square";
+/** Chat profile pictures on phones: a small one by the name, the full column, or none. */
+export type PhoneChatAvatars = "mini" | "full" | "off";
 export type TrackerPanelSide = "left" | "right";
+/** Which edge of a desktop window the one sidebar (Chats and the panels) docks to; phones and tablets ignore it. */
+export type SidebarSide = "left" | "right";
+
+/** Stale or unknown synced values keep the sidebar on the right. */
+export function normalizeSidebarSide(value: unknown): SidebarSide {
+  return value === "left" ? "left" : "right";
+}
 export type TrackerThoughtBubbleDisplay = "inline" | "floating";
 export type TrackerStatDisplayMode = "bars" | "gauges";
-export type MusicPlayerSource = "spotify" | "youtube" | "custom";
+/** The Engine's own music players, or `package:<id>` for a source an installed package registered (Capability API
+ *  1.857). */
+export type MusicPlayerSource = SharedMusicPlayerSource;
 export const TRACKER_TEMPERATURE_UNITS = ["celsius", "fahrenheit"] as const;
 export type TrackerTemperatureUnit = (typeof TRACKER_TEMPERATURE_UNITS)[number];
+/** The Image settings page's sections. */
+export type ImageSettingsTab = "defaults" | "styles" | "canvases" | "prompts";
+/** Library > Settings profiles: the row (and `profileDetailId`) that opens Image settings. */
+export const IMAGE_SETTINGS_PROFILE_ID = "image-settings";
+
 export { QUICK_REPLIES_SETTINGS_CONTROL_ID } from "../lib/settings-registry";
 export const TRACKER_PANEL_SIZE_PROFILES = ["compact", "standard", "expanded"] as const;
 export type TrackerPanelSizeProfile = (typeof TRACKER_PANEL_SIZE_PROFILES)[number];
@@ -124,6 +222,21 @@ export interface EchoChamberSize {
 }
 export type UserStatus = "active" | "idle" | "dnd" | "invisible";
 export type RoleplayAvatarStyle = "none" | "circles" | "rectangles" | "panel" | "faded";
+export const ROLEPLAY_AVATAR_STYLES: readonly RoleplayAvatarStyle[] = [
+  "none",
+  "circles",
+  "rectangles",
+  "panel",
+  "faded",
+];
+
+/** The avatar display in effect: the open chat's own choice, else the global one. */
+export function selectRoleplayAvatarStyle(state: {
+  chatAvatarStyleOverride: RoleplayAvatarStyle | null;
+  roleplayAvatarStyle: RoleplayAvatarStyle;
+}) {
+  return state.chatAvatarStyleOverride ?? state.roleplayAvatarStyle;
+}
 export type RoleplayChatPosition = "left" | "center" | "right";
 
 /** Stale or unknown synced values fall back to the centred layout. */
@@ -134,6 +247,8 @@ export function normalizeRoleplayChatPosition(value: unknown): RoleplayChatPosit
 export function normalizeRoleplayChatWidthPercent(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? Math.max(40, Math.min(100, Math.round(value))) : null;
 }
+/** Conversation's bubble and message box widths share Roleplay's 40–100% range; null keeps the default width. */
+export const normalizeConversationWidthPercent = normalizeRoleplayChatWidthPercent;
 export type GameDialogueDisplayMode = "classic" | "stacked";
 /** How much of the chat list shows each chat's background as a row banner. */
 export type ChatListBackgroundMode = "hover" | "always" | "off";
@@ -228,10 +343,71 @@ export interface GameSetupRememberedText {
   preferences: string;
 }
 
+/** The chat list's sort (Chats sidebar): Recent, Newest, Oldest, A to Z, Z to A, Most / Fewest messages. */
+export type ChatListSort = "recent" | "newest" | "oldest" | "name-asc" | "name-desc" | "messages-desc" | "messages-asc";
+const CHAT_LIST_SORTS: readonly ChatListSort[] = [
+  "recent",
+  "newest",
+  "oldest",
+  "name-asc",
+  "name-desc",
+  "messages-desc",
+  "messages-asc",
+];
+export function normalizeChatListSort(value: unknown): ChatListSort {
+  return CHAT_LIST_SORTS.includes(value as ChatListSort) ? (value as ChatListSort) : "recent";
+}
+
 export const SIDEBAR_WIDTH_MIN = 240;
-export const SIDEBAR_WIDTH_MAX = 480;
+/** Room for a wide Library or Chat settings on a big screen; the window share below still keeps the page usable. */
+export const SIDEBAR_WIDTH_MAX = 640;
 export const RIGHT_PANEL_WIDTH_MIN = 280;
-export const RIGHT_PANEL_WIDTH_MAX = 520;
+export const RIGHT_PANEL_WIDTH_MAX = 640;
+/** The one desktop sidebar's width range: both stored widths are kept equal inside it. */
+export const SHARED_SIDEBAR_WIDTH_MIN = Math.max(SIDEBAR_WIDTH_MIN, RIGHT_PANEL_WIDTH_MIN);
+export const SHARED_SIDEBAR_WIDTH_MAX = Math.min(SIDEBAR_WIDTH_MAX, RIGHT_PANEL_WIDTH_MAX);
+/**
+ * Measured with docked Chat settings fully expanded in every chat mode (Nov 29): from 380 px nothing overflows, no
+ * button row takes an extra line that 459 px (the old docked width) didn't, and the whole list is at most 3.5% taller
+ * than at 459. At 320 it was up to 9.6% taller.
+ */
+export const SHARED_SIDEBAR_WIDTH_DEFAULT = 380;
+/** The default before Nov 29: a sidebar still at it was never resized, so it moves to the new default. */
+const PREVIOUS_SHARED_SIDEBAR_WIDTH_DEFAULT = 320;
+
+/** The side panes grow with Display Size: the stored width is the one at the default size, times this on screen. */
+/** The Display size every other size is drawn against (Default). */
+export const DEFAULT_DISPLAY_SIZE_PX = 17;
+
+/**
+ * Message text size as CSS: the Chat font size at the Default display size, scaled with Display size like the rest
+ * of the app (QC panel 7, p7-07: at Extra extra large everything grew except the story text). A theme's
+ * --mari-chat-font-size still wins.
+ */
+export function chatFontSizeCss(chatFontSize: number): string {
+  return `var(--mari-chat-font-size, ${+(chatFontSize / DEFAULT_DISPLAY_SIZE_PX).toFixed(4)}rem)`;
+}
+
+export function sidebarScaleForFontSize(fontSize: number) {
+  return Math.max(0.7, fontSize / 17);
+}
+
+/**
+ * The most of the window the side panel may take: 38%, or 30% below 1200px, so a 1024px window keeps about 700px
+ * for the page and a Library table keeps its main columns (QC panel 3, p9-13).
+ */
+export function sidebarWindowShare(viewportWidth: number) {
+  return viewportWidth < 1200 ? 0.3 : 0.38;
+}
+
+/** Sets the one sidebar's width from a width on screen (docked Chat settings is that sidebar too). */
+export function setSharedSidebarDisplayWidth(displayWidth: number) {
+  const ui = useUIStore.getState();
+  const stored = Math.round(displayWidth / sidebarScaleForFontSize(ui.fontSize));
+  const width = Math.max(SHARED_SIDEBAR_WIDTH_MIN, Math.min(SHARED_SIDEBAR_WIDTH_MAX, stored));
+  ui.setSidebarWidth(width);
+  ui.setRightPanelWidth(width);
+}
 export const TRACKER_PANEL_SIZE_PROFILE_WIDTHS: Record<TrackerPanelSizeProfile, number> = {
   compact: 280,
   standard: 340,
@@ -414,9 +590,53 @@ export function getDefaultAppAccentColor() {
   return MARINARA_GRADIENT_PRESET;
 }
 
+/**
+ * The accent the visual style shows while the Accent picker is empty: Stage and SillyTavern bring their own
+ * (`--primary` in styles/themes/stage.css and sillytavern.css), Marinara its gradient. `nameKey` names it in the
+ * picker ("Default Stage brass"), so the picker matches the buttons on screen.
+ */
+export function getVisualStyleDefaultAccent(visualTheme: VisualTheme, theme: "dark" | "light") {
+  if (visualTheme === "stage")
+    return theme === "light"
+      ? { color: "#a8322f", nameKey: "theming.pickers.defaultAccent.stageCrimson" }
+      : { color: "#d9a441", nameKey: "theming.pickers.defaultAccent.stageBrass" };
+  if (visualTheme === "sillytavern")
+    return {
+      color: theme === "light" ? "#3a609a" : "#4a72b0",
+      nameKey: "theming.pickers.defaultAccent.sillytavernBlue",
+    };
+  return { color: getDefaultAppAccentColor(), nameKey: "ui.ui.colorpicker.marinaraGradient" };
+}
+
+export type ThemeAutoMode = "off" | "system" | "time";
+
+/** "H:MM" or "HH:MM" (24 h) to "HH:MM"; anything else is the fallback. */
+export function normalizeClock(value: unknown, fallback: string): string {
+  const match = typeof value === "string" ? /^(\d{1,2}):(\d{2})$/.exec(value.trim()) : null;
+  if (!match) return fallback;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours > 23 || minutes > 59) return fallback;
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+}
+
+/** The scheme "Follow time of day" wants at `now`: Light between the day and night starts. */
+export function schemeForTime(now: Date, dayStart: string, nightStart: string): "dark" | "light" {
+  const toMinutes = (clock: string) => {
+    const [hours, minutes] = clock.split(":").map(Number);
+    return (hours ?? 0) * 60 + (minutes ?? 0);
+  };
+  const minute = now.getHours() * 60 + now.getMinutes();
+  const day = toMinutes(dayStart);
+  const night = toMinutes(nightStart);
+  if (day === night) return "dark";
+  const isDay = day < night ? minute >= day && minute < night : minute >= day || minute < night;
+  return isDay ? "light" : "dark";
+}
+
 export function getDefaultAppAccentPulseMode() {
-  // Device input, not window width: a narrow desktop window still gets the desktop default.
-  return typeof window !== "undefined" && !window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+  // Off everywhere (theming round 2, batch 6): motion is opt-in. Appearance > Accent Pulse turns it on.
+  return false;
 }
 
 export function getDefaultAppBackgroundColor(theme: "dark" | "light") {
@@ -449,12 +669,10 @@ function normalizeLorebookPanelCategory(value: unknown): LorebookPanelCategory {
     : "all";
 }
 
-function normalizeLorebookPanelSort(value: unknown): LorebookPanelSort {
+export function normalizeLorebookPanelSort(value: unknown): LorebookPanelSort {
+  // The old Token Budget sort ("tokens") lands on the size sort that replaced it.
+  if (value === "tokens") return "tokens-desc";
   return LOREBOOK_PANEL_SORT_OPTIONS.includes(value as LorebookPanelSort) ? (value as LorebookPanelSort) : "name-asc";
-}
-
-function normalizePanelText(value: unknown) {
-  return typeof value === "string" ? value : "";
 }
 
 function normalizePanelStringArray(value: unknown) {
@@ -473,15 +691,26 @@ function normalizeScrollTop(value: unknown) {
   return typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
 }
 
-let mobileShellQuery: MediaQueryList | null = null;
+const mobileShellQueries = new Map<string, MediaQueryList>();
 
 export function isMobileShellViewport(): boolean {
   if (typeof window === "undefined") return false;
-  mobileShellQuery ??= window.matchMedia(MOBILE_SHELL_MEDIA_QUERY);
+  // Split view's second side: the phone layout when its side is narrow, the computer layout otherwise.
+  if (SPLIT_PANE) return window.innerWidth < SPLIT_PANE_PHONE_WIDTH;
+  const query = mobileShellMediaQuery();
+  let mobileShellQuery = mobileShellQueries.get(query);
+  if (!mobileShellQuery) {
+    mobileShellQuery = window.matchMedia(query);
+    mobileShellQueries.set(query, mobileShellQuery);
+  }
   if (mobileShellQuery.matches) return true;
+  // Consistency audit T4: the new layout has one sidebar, and its switch points are the fixed widths in
+  // the media query. A sidebar width setting must never flip the whole app to the phone layout.
+  if (isOverhaulLook()) return false;
   const { sidebarWidth, rightPanelWidth } = useUIStore.getState();
-  // Reserve both docked widths plus room for the topbar controls. Checking
-  // capacity, not open panels, avoids layout flips while switching sidebars.
+  // Reserve twice the sidebar width plus room for the topbar controls, the room the old two docked sidebars
+  // needed, so the switch to the phone layout stays where it was. Checking capacity, not open panels, avoids
+  // layout flips while switching panels.
   return window.innerWidth < 2 * (rightPanelWidth || sidebarWidth) + 384;
 }
 
@@ -489,18 +718,21 @@ function dismissChatFloatingUiForMobilePanel(open: boolean) {
   if (open && isMobileShellViewport()) announceChatFloatingUiDismiss();
 }
 
-function normalizeAppAccentColor(value: unknown) {
+/** Security audit: a colour setting that would load something (url(), image-set()) or break out of
+ *  its value is dropped; these values go straight into style properties. */
+function safePaint(value: unknown) {
   const normalized = typeof value === "string" ? value.trim() : "";
+  return SAFE_CSS_PAINT.test(normalized) ? normalized : "";
+}
+
+function normalizeAppAccentColor(value: unknown) {
+  const normalized = safePaint(value);
   return LEGACY_DEFAULT_APP_ACCENTS.has(normalized.toLowerCase()) ? "" : normalized;
 }
 
-function normalizeAppBackgroundColor(value: unknown) {
-  const normalized = typeof value === "string" ? value.trim() : "";
+export function normalizeAppBackgroundColor(value: unknown) {
+  const normalized = safePaint(value);
   return DEFAULT_APP_BACKGROUNDS.has(normalized.toLowerCase()) ? "" : normalized;
-}
-
-function normalizeChatChromeTextColor(value: unknown) {
-  return typeof value === "string" ? value.trim() : "";
 }
 
 function clampImageDimension(value: number) {
@@ -610,6 +842,10 @@ export function normalizeConversationAvatarShape(value: unknown): ConversationAv
   return value === "square" ? "square" : "circle";
 }
 
+export function normalizePhoneChatAvatars(value: unknown): PhoneChatAvatars {
+  return value === "full" || value === "off" ? value : "mini";
+}
+
 export function normalizeTrackerThoughtBubbleDisplay(value: unknown): TrackerThoughtBubbleDisplay {
   return value === "inline" || value === "floating" ? value : "inline";
 }
@@ -688,7 +924,26 @@ export interface CustomQuickReply {
 export type MariPanelSortMode = "az" | "za" | "newest" | "oldest";
 export type MariEditViewMode = "easy" | "raw";
 
-interface UIState {
+export type ContextMenuSurface = "library" | "chat" | "chatBackground";
+export type ContextMenuSurfaces = Record<ContextMenuSurface, boolean>;
+
+export const DEFAULT_CONTEXT_MENU_SURFACES: ContextMenuSurfaces = {
+  library: true,
+  chat: true,
+  chatBackground: true,
+};
+
+function normalizeContextMenuSurfaces(value: unknown): ContextMenuSurfaces {
+  if (!value || typeof value !== "object") return { ...DEFAULT_CONTEXT_MENU_SURFACES };
+  const record = value as Record<string, unknown>;
+  return {
+    library: record.library !== false,
+    chat: record.chat !== false,
+    chatBackground: record.chatBackground !== false,
+  };
+}
+
+export interface UIState {
   /** Transient: the initial cross-device settings fetch has settled. */
   settingsSyncReady: boolean;
   showHomeBrowserAddressBar: boolean;
@@ -700,6 +955,7 @@ interface UIState {
   rightPanelOpen: boolean;
   rightPanelWidth: number;
   rightPanel: Panel;
+  sidebarSide: SidebarSide;
   trackerPanelEnabled: boolean;
   /** This chat uses the Tracker Panel; its runtime visibility lives in the floating-window store. */
   trackerPanelOpen: boolean;
@@ -720,28 +976,96 @@ interface UIState {
   settingsTargetControlId: string | null;
   /** A settings section to scroll to, when the jump names a section rather than one control. */
   settingsTargetSectionId: string | null;
+  /** Not saved: the Image settings page's open section (Library > Settings profiles); null is its hub on phones. */
+  imageSettingsTab: ImageSettingsTab | null;
   /** Not saved: a Home surface to open once Home mounts (see `requestHome`). */
   homeRequest: HomeRequest | null;
-  /** Not saved: the Home tab a package opened the connection editor from; closing that editor returns there. */
-  connectionDetailReturnTab: string | null;
+  /**
+   * Not saved: the Home tab being shown (`"home"` or an installed package's id). It lives here because the desktop
+   * shell unmounts Home under every full-page surface, so Back must find the tab the user left. Opening a chat
+   * resets it (AppShell); `closeAllDetails` leaves it alone.
+   */
+  homeTab: string;
+  /**
+   * Not saved: a Home browser package is in fullscreen (HomeBrowserHub). The top bar hides while it is, so the
+   * package takes the whole screen.
+   */
+  homeBrowserFullscreen: boolean;
+  /**
+   * Not saved: the chat (and Chat Settings section) whose drawer opened the full-page surface now showing. The drawer
+   * closes first, so nothing else remembers it: popping the last surface turns this into `chatSettingsRequest`.
+   */
+  chatSettingsReturn: ChatSettingsReturn | null;
+  /** Not saved: reopen Chat Settings once the chat shows again (ChatArea consumes it; the desktop shell remounts it). */
+  chatSettingsRequest: ChatSettingsReturn | null;
+  /** One-shot: the Chat Summary entry Active Context's Open asked for (#11136); the Chat Summary panel opens it. */
+  chatSummaryEntryRequest: { chatId: string; entryId: string } | null;
   /** Not saved: the What's New window should open again (see `requestWhatsNew`). */
   whatsNewRequested: boolean;
   modal: { type: string; props?: Record<string, unknown> } | null;
   /** Not saved: an Advanced Memory scene to open, or a Fix to start, once its Chat Settings section shows. */
   advancedMemoryRequest: { chatId: string; sceneId?: string; fix?: boolean } | null;
   theme: "dark" | "light";
+  /** Switch the colour scheme by itself: "system" follows the OS, "time" uses the day hours below. */
+  themeAuto: ThemeAutoMode;
+  /** "HH:MM" when Light mode starts while themeAuto is "time". */
+  themeDayStart: string;
+  /** "HH:MM" when Dark mode starts while themeAuto is "time". */
+  themeNightStart: string;
+  /** Background for Dark mode (and, from before the split, for both schemes). */
   appBackgroundColor: string;
+  /** Accent for Dark mode, and Light mode's too while appAccentColorLight is empty. */
   appAccentColor: string;
+  /** Light mode's own background ("" = the Light scheme default). */
+  appBackgroundColorLight: string;
+  /** Light mode's own accent ("" = use appAccentColor). */
+  appAccentColorLight: string;
+  /** The person's own Appearance values for the settings the picked theme changed, so switching the
+   *  theme off (or to another theme) puts them back. Null while no theme has changed anything. */
+  themeOwnLook: { settings: Record<string, unknown>; keys: string[] } | null;
+  /** A character's default custom theme for its chats (character id → theme id, "" = Default). */
+  characterThemeDefaults: Record<string, string>;
+  /** Show a chat's background behind the side panels too (they turn translucent). */
+  chatArtBehindPanels: boolean;
+  /** Accessibility: line height multiplier for reading text (1 = the app's own). */
+  a11yLineHeight: number;
+  /** Accessibility: extra letter spacing in em (0 = none). */
+  a11yLetterSpacing: number;
+  /** Accessibility: thick, high-contrast focus rings on every control. */
+  a11yStrongFocus: boolean;
+  /** Accessibility: high-contrast colours. "system" follows the OS (prefers-contrast: more). */
+  a11yContrast: "system" | "on" | "off";
+  /** Accessibility: blue/orange instead of green/red for status, gauges and danger. */
+  a11yColorBlindSafe: boolean;
+  /** Appearance > Accessibility > Backdrop strength: how strongly a theme's art shows, 0-100. */
+  a11yBackdropStrength: number;
   appAccentPulseMode: boolean;
   appAccentRgbMode: boolean;
+  /** Lays a see-through wash of the accent color over every floating menu (`data-menu-tint`, globals.css 4a3). */
+  tintMenus: boolean;
   customCursorEnabled: boolean;
+  /** Effects › Reduce ambient effects: particles, rotating previews, text reveal, accent animation. */
   reduceAmbientEffects: boolean;
+  /** Accessibility › Reduce motion: transitions and animations everywhere; it turns ambient effects down too. */
+  a11yReduceMotion: boolean;
+  /** Dice rolls show as a short line of text instead of animated dice (Settings → Appearance → App). */
+  diceRollsAsText: boolean;
+  /** User restyling of curated interface regions (Settings → Appearance); persisted and synced. */
+  uiStyleOverrides: UiStyleOverrides;
+  /** The user's saved style presets (a library that "Reset appearance" keeps); persisted and synced. */
+  uiStylePresets: UiStylePreset[];
+  /** Transient: the full-screen element picker is open. */
+  uiStylePickMode: boolean;
+  /** Transient: the region the style editor is editing. */
+  uiStyleSelectedTarget: UiStyleTargetId | null;
+  /** Transient: the unsaved draft layered over `uiStyleOverrides` while editing. */
+  uiStylePreview: { target: UiStyleTargetId; override: UiStyleOverride | null } | null;
   mariPanelSortMode: MariPanelSortMode;
-  /** The omnibar aside may answer a dead-end query without being asked (R3/R10). */
+  /** The omnibar aside may answer a dead-end query without being asked. */
   omnibarAsideEnabled: boolean;
-  /** False until the aside has answered once and explained itself in place (R19). */
+  /** False until the aside has answered once and explained itself in place. */
   omnibarAsideDisclosed: boolean;
-  /** Idle time after a dead-end query before the aside calls a model (R23). */
+  /** Idle time after a dead-end query before the aside calls a model. */
   omnibarAsideDelayMs: number;
   mariEditViewMode: MariEditViewMode;
   /** Desktop window height, capped to the available viewport. */
@@ -757,14 +1081,12 @@ interface UIState {
   omnibarWindowWidthRem: number;
   /** Search window height in rem; null sizes it to its results, as before. */
   omnibarWindowHeightRem: number | null;
-  /** One complete appearance, shared by every Professor Mari surface. */
+  /** The user's usual look and voice, kept through temporary holiday switches. */
   mariAppearancePackId: string;
-  /** R12: packs whose play-time rule was met once; the one-time "unlocked" toast has been shown for them. */
+  /** A manual choice lasts for this occurrence of the event, including the party's hours past midnight. */
+  mariSeasonChoices: Partial<Record<SeasonalThemeId, { year: number; packId: string }>>;
+  /** Permanent play-time unlocks and official event debuts. */
   mariUnlockedPackIds: string[];
-  /** `mariSeasonKey` of the dated pack window the user picked another pack in; "" follows the dated pack. */
-  mariSeasonOptOut: string;
-  /** The same for a `?seasonalPreview=` page: this page load only, never saved or synced. */
-  mariSeasonPreviewOptOut: string;
   chatBackground: string | null;
   /** Last picked background URLs, newest first; kept on this device only. */
   recentChatBackgrounds: string[];
@@ -772,6 +1094,12 @@ interface UIState {
   defaultRoleplayBackground: string;
   /** Native blur applied to selected chat/game background images, in px. */
   chatBackgroundBlur: number;
+  /**
+   * How strongly a theme's layers over the chat background show (the tint, grid and edge shading
+   * over a Roleplay picture, the colour veil over a Conversation picture): "full" as the theme drew
+   * them, "light" at under half strength, "off" for the picture as it is. Message panels stay.
+   */
+  chatBackgroundOverlays: ChatBackgroundOverlays;
   /** Persisted opacity applied to conversation background images, as a percentage. */
   conversationBackgroundImageOpacity: number;
   /** When set, the main area shows the full-page character editor instead of chat */
@@ -784,6 +1112,11 @@ interface UIState {
   presetDetailId: string | null;
   /** One-shot tab the preset editor should open to. */
   presetDetailInitialTab: string | null;
+  /**
+   * When set, the main area shows the settings profile editor: a profile id, or `new:<mode>` for a profile that
+   * isn't saved yet.
+   */
+  profileDetailId: string | null;
   /** When set, the main area shows the full-page connection editor instead of chat */
   connectionDetailId: string | null;
   /** When set, the main area shows the full-page agent editor. Value is the agent *type* id (e.g. "world-state") */
@@ -809,6 +1142,9 @@ interface UIState {
   mariRevealField: { entityId: string; path: string; scroll?: boolean } | null;
   /** The editor field a running Prof. Mari step is writing, for its working glow. Transient. */
   mariWorkingField: { entityId: string; path: string } | null;
+  /** Chat Settings › Wardrobe asks the card editor that opens next to unfold this item (#10155). Transient. */
+  wardrobeRevealItem: { entityId: string; itemId: string } | null;
+  revealWardrobeItem: (item: { entityId: string; itemId: string } | null) => void;
   /** Her text so far while she writes character fields: character id → editor field id → text. Transient. */
   mariFieldStream: Record<string, Record<string, string>> | null;
   /** Her change to a character as the editor shows it in the fields: waiting for Keep, or kept
@@ -839,6 +1175,11 @@ interface UIState {
   pendingSpatialMapDraftReview: PendingSpatialMapDraftReview | null;
   /** Pre-selected target characters for a NEW regex script opened via openRegexDetail("__new__") */
   regexDetailDefaultCharacterIds: string[] | null;
+  /**
+   * New layout: what a New character / persona / lorebook / preset draft starts with (a name, a lorebook's category
+   * or the character it is linked to), from the create request it replaced. Never persisted.
+   */
+  newDraftProps: Record<string, unknown> | null;
   /** Pre-selected preset targets when adding a script from a preset's Regex tab. */
   regexDetailDefaultPresetIds: string[] | null;
   /** Where to return when the regex editor closes — e.g. back to a character's Advanced tab */
@@ -855,6 +1196,10 @@ interface UIState {
   personaDetailInitialTab: string | null;
   /** When true, the main area shows the browser */
   botBrowserOpen: boolean;
+  /** What the browser shows: character/persona cards, or lorebooks. */
+  botBrowserKind: BotBrowserKind;
+  /** A card for the browser to show when it opens ("Check for update" in a character's editor); it clears it. */
+  botBrowserCardLookup: BotBrowserCardLookup | null;
   /** When true, the main area shows the game assets browser */
   gameAssetsBrowserOpen: boolean;
   /** When true, the main area shows the Noodle social timeline */
@@ -869,7 +1214,10 @@ interface UIState {
   cardLibraryKind: CardLibraryKind;
   /** When true, the main area shows the full-page downloadable agent catalog */
   agentCatalogOpen: boolean;
-  /** Optional package selected when opening the downloadable agent catalog */
+  /**
+   * The agent page the catalog shows, or null for its front page. Set when the catalog opens and kept current by
+   * the catalog while it is mounted, so Back from an agent's Settings returns to the page that was being viewed.
+   */
   agentCatalogInitialPackageId: string | null;
   /** Last selected character card inside the full-page character library */
   characterLibrarySelectedId: string | null;
@@ -877,16 +1225,22 @@ interface UIState {
   characterLibraryInitialId: string | null;
   /** Last selected persona card inside the full-page card library */
   personaLibrarySelectedId: string | null;
+  /** Last selected lorebook inside the full-page card library */
+  lorebookLibrarySelectedId: string | null;
   /** Last selected sort order for character lists and the full-page character library */
   characterLibrarySort: CharacterLibrarySort;
   /** Last selected sort order for the full-page persona library */
-  personaLibrarySort: ResourcePanelSort;
+  personaLibrarySort: LibrarySort;
+  /** Last selected sort order for the full-page lorebook library */
+  lorebookLibrarySort: LibrarySort;
   /** Search text for the compact Characters panel */
   characterPanelSearch: string;
   /** Included tag filters for the compact Characters panel */
   characterPanelIncludedTags: string[];
   /** Excluded tag filters for the compact Characters panel */
   characterPanelExcludedTags: string[];
+  /** Tag match mode ("all" = AND, "any" = OR) for the compact Characters panel */
+  characterPanelTagMode: "all" | "any";
   /** Whether the compact Characters panel tag filter shelf is expanded */
   characterPanelTagsExpanded: boolean;
   /** Favorite filter for the compact Characters panel */
@@ -897,30 +1251,44 @@ interface UIState {
   characterLibraryScrollTop: number;
   /** Last scroll offset for the full-page Persona Library list */
   personaLibraryScrollTop: number;
+  /** Last scroll offset for the full-page Lorebook Library list */
+  lorebookLibraryScrollTop: number;
   /** Selected category for the compact Lorebooks panel */
   lorebookPanelCategory: LorebookPanelCategory;
   /** Search text for the compact Lorebooks panel */
   lorebookPanelSearch: string;
   /** Sort order for the compact Lorebooks panel */
   lorebookPanelSort: LorebookPanelSort;
-  /** Selected tag filter for the compact Lorebooks panel */
+  /** Selected tag filter for the compact Lorebooks panel (legacy single tag) */
   lorebookPanelActiveTag: string | null;
+  /** Included tag filters for the compact Lorebooks panel */
+  lorebookPanelIncludedTags: string[];
+  /** Excluded tag filters for the compact Lorebooks panel */
+  lorebookPanelExcludedTags: string[];
+  /** Tag match mode ("all" = AND, "any" = OR) for the compact Lorebooks panel */
+  lorebookPanelTagMode: "all" | "any";
   /** Whether the compact Lorebooks panel tag/category shelf is expanded */
   lorebookPanelTagsExpanded: boolean;
   /** Sort order for imported characters in the Browser panel */
   botBrowserPanelSort: ResourcePanelSort;
   /** Sort order for the compact Presets panel */
-  presetPanelSort: ResourcePanelSort;
+  presetPanelSort: LibrarySort;
+  /** Sort order of the Chats list (every mode) */
+  chatListSort: ChatListSort;
   /** Sort order for the compact Connections panel */
   /** Sort order for the compact Agents panel */
   agentPanelSort: ResourcePanelSort;
   libraryManualOrders: Record<string, { active: boolean; ids: string[] }>;
   /** True when any open detail editor has unsaved changes */
   editorDirty: boolean;
+  /** True while a Connections editor saves; job settings windows stay open until it ends */
+  connectionSaving: boolean;
   /** Mobile-only return target for detail editors opened from a right panel */
   detailReturnRightPanel: Panel | null;
+  /** Surfaces Back returns to, oldest first. In memory only: never persisted or synced. */
+  mainSurfaceHistory: MainSurfaceSnapshot[];
 
-  // ── Settings (persisted) ──
+  // Settings (persisted)
   fontSize: FontSize;
   language: AppLanguage;
   /** Font size for chat messages (px) */
@@ -941,6 +1309,8 @@ interface UIState {
   debugMode: boolean;
   /** When true, warn when an agent uses the configured default connection. */
   showPaidAgentConnectionWarning: boolean;
+  /** When true, a chat's own model pick says so in a toast with Undo and Make it my Main model (#10474). */
+  showChatModelPickNotice: boolean;
   /** Typewriter speed: 1 (very slow) to 100 (instant). Controls how fast streaming tokens appear. */
   streamingSpeed: number;
   /** When true, Game mode narration segments are revealed in full as soon as they become active. */
@@ -966,6 +1336,10 @@ interface UIState {
    * row — more images decoded at once, though the sidebar requests downscaled copies.
    */
   chatListBackgrounds: ChatListBackgroundMode;
+  /** Chats list: the time a chat was last used, at the row's end (shown by default). */
+  chatListShowTime: boolean;
+  /** Chats list: each chat's message count at the row's end (shown by default). */
+  chatListShowMessages: boolean;
   /** Game narration text speed: 1 (very slow) to 100 (instant). Controls the typewriter in game mode. */
   gameTextSpeed: number;
   /** Delay in ms between auto-advancing narration segments when auto-play is enabled. */
@@ -974,6 +1348,8 @@ interface UIState {
   queueImageGenerationRequests: boolean;
   /** When true, generated image prompts are shown for review before supported provider calls are sent. */
   reviewImagePromptsBeforeSend: boolean;
+  /** When true, the composer's Generate a picture form has the chat's Prompt Model write the image prompt. */
+  composerPictureWritesPrompt: boolean;
   saveGeneratedImagesAsWebp: boolean;
   generatedImageWebpQuality: number;
   autoSaveGeneratedImagesToGalleries: boolean;
@@ -994,7 +1370,14 @@ interface UIState {
   conversationMessageStyle: ConversationMessageStyle;
   alwaysDisplayConversationSwipeMenu: boolean;
   alwaysDisplayRoleplaySwipeMenu: boolean;
+  /** Touch screens ask before Regenerate makes a new reply (a stray tap costs a model call). */
+  confirmTouchRegenerate: boolean;
   conversationAvatarShape: ConversationAvatarShape;
+  phoneChatAvatars: PhoneChatAvatars;
+  /** Widest a Conversation bubble may get on wide screens, as a % of the chat area. Null keeps the 32rem cap. */
+  conversationBubbleWidthPercent: number | null;
+  /** Width of Conversation's message box on wide screens, as a % of the chat area. Null keeps the full width. */
+  conversationMessageBoxWidthPercent: number | null;
   showTimestamps: boolean;
   showModelName: boolean;
   showTokenUsage: boolean;
@@ -1015,7 +1398,19 @@ interface UIState {
   customQuickReplies: CustomQuickReply[];
   /** Remembered expand/collapse state of Chat Settings sections, keyed by section id. */
   chatSettingsExpandedSections: Record<string, boolean>;
+  /**
+   * Ultrawide side panels the person hid with "Hide panel", keyed by page type ("library-characters", ...). Synced, so
+   * a hidden panel stays hidden on every device and browser (components/overhaul/ultrawide/UwPanel.tsx).
+   */
+  ultrawideHiddenPanels: Record<string, boolean>;
+  /**
+   * Ask before a delete that can be undone (it goes to Recently deleted, with Undo). Off by default (owner call, QC
+   * panel 8 O-02): Undo and the 30-day Recently deleted already protect it. Deleting for good always asks. Read it
+   * through `softDeleteConfirmEnabled`, which ignores the old default (on) that every install stored.
+   */
   confirmBeforeDelete: boolean;
+  /** Set once the person flips "Confirm before deleting" themselves; until then the stored value is the old default. */
+  confirmBeforeDeleteChosen: boolean;
   /** When true, chat exports include saved thinking/reasoning metadata. */
   includeReasoningInExports: boolean;
   /** When true, chat exports include private message notes. */
@@ -1051,6 +1446,8 @@ interface UIState {
   chibiProfessorMariEnabled: boolean;
   /** When true, Professor Mari shows generated suggestion chips and guided-plan options. */
   professorMariSuggestionsEnabled: boolean;
+  /** When true, Professor Mari's suggestions box above her composer is folded to one line. */
+  professorMariSuggestionsCollapsed: boolean;
   /** When true, the omnibar adds proactive context and edit suggestions. */
   omnibarSuggestionsEnabled: boolean;
   /** When true, achievements appear on Home and announce unlocks. Backend tracking stays silent either way. */
@@ -1071,6 +1468,8 @@ interface UIState {
   youtubePlayerVolume: number;
   /** User-set local Custom music player volume (0–100). The DJ can also steer this. */
   localMusicPlayerVolume: number;
+  /** User-set volume (0–100) for a package's registered music source. */
+  packageMusicPlayerVolume: number;
   /** User-set Conversation Call character voice volume (0–100). */
   conversationCallVoiceVolume: number;
   /** When true, mute character voices in Conversation Calls. */
@@ -1083,10 +1482,16 @@ interface UIState {
   intuitiveSwipeNavigation: boolean;
   /** When true, moving past the newest swipe on the latest assistant message creates a new reroll. */
   intuitiveSwipeRerollLatest: boolean;
+  /** New layout on phones: swipe the latest reply, the top-bar title and chat rows. Kept per device. */
+  swipeGestures: boolean;
   /** When true, pressing Up Arrow with an empty chat input opens the last user message for editing (Conversation/Roleplay). */
   editLastMessageOnArrowUp: boolean;
   /** When true, double-clicking or double-tapping a Roleplay message opens it for editing. */
   editMessageOnDoubleClick: boolean;
+  /** Master switch for desktop right-click context menus. */
+  contextMenusEnabled: boolean;
+  /** Per-surface toggles for desktop right-click context menus. */
+  contextMenuSurfaces: ContextMenuSurfaces;
   /** Persisted controls shown in the Chat Summary popover settings window. */
   summaryPopoverSettings: SummaryPopoverSettings;
   /** Last-used preferences for generating character/user-initiated roleplay scenes. */
@@ -1094,13 +1499,23 @@ interface UIState {
   /** A package thread the Home browser should open once: where a scene came from. Not persisted. */
   sceneOriginFocus: ScenePackageOrigin | null;
 
-  // ── Text Appearance ──
+  // Text Appearance
   /** Color for chat message text (empty = theme default) */
   chatFontColor: string;
   /** Default dialogue highlight color for cards without one (empty = theme default) */
   defaultDialogueColor: string;
   /** Color for non-action chrome copy in tracker widgets, folder labels, settings descriptors, and popovers (empty = scheme default) */
   chatChromeTextColor: string;
+  /** Light mode's own chat text colour ("" = use chatFontColor). */
+  chatFontColorLight: string;
+  /** Light mode's own dialogue colour ("" = use defaultDialogueColor). */
+  defaultDialogueColorLight: string;
+  /** Light mode's own chrome text colour ("" = use chatChromeTextColor). */
+  chatChromeTextColorLight: string;
+  /** Hide the line under character and persona names in messages. */
+  hideMessageNameRule: boolean;
+  /** Themes may carry HTML (message templates). Off by default: the user accepts the risk. */
+  allowThemeHtml: boolean;
   /** Opacity for roleplay message backgrounds (0–100) */
   chatFontOpacity: number;
   /** When true, flatten expensive Roleplay paint effects for smoother navigation. */
@@ -1113,6 +1528,8 @@ interface UIState {
   gameTextEffectsEnabled: boolean;
   /** Layout style for roleplay message avatars */
   roleplayAvatarStyle: RoleplayAvatarStyle;
+  /** The open chat's own avatar display (Chat settings > Characters); null follows `roleplayAvatarStyle`. Not saved here. */
+  chatAvatarStyleOverride: RoleplayAvatarStyle | null;
   /** Scale multiplier for Roleplay message avatars. */
   roleplayAvatarScale: number;
   /** When true, Roleplay message avatars stay visible while scrolling through long messages. */
@@ -1142,33 +1559,41 @@ interface UIState {
   textStrokeWidth: number;
   /** Text outline/stroke color */
   textStrokeColor: string;
+  /** Light mode's own text outline color; "" uses textStrokeColor. */
+  textStrokeColorLight: string;
 
-  // ── Visual Theme ──
   visualTheme: VisualTheme;
 
-  // ── Conversation Gradient (per color-scheme) ──
+  // Conversation Gradient (per color-scheme)
   convoGradient: {
     dark: { from: string; to: string };
     light: { from: string; to: string };
   };
 
-  // ── Sound ──
+  // Sound
   convoNotificationSound: boolean;
   rpNotificationSound: boolean;
   gameNotificationSound: boolean;
   notificationSoundsOnlyWhenUnfocused: boolean;
-  notificationPosition: "top" | "bottom";
+  /**
+   * Where toasts show: "bottom" (the default since Dec 2026) is the bottom-right corner on a computer or tablet and the
+   * bottom edge above the composer on a phone; "top" is top-centre under the header rows. Saved under a new name, so
+   * the old "notificationPosition" (top by default) does not carry over and everyone starts at the bottom.
+   */
+  toastPosition: "top" | "bottom";
+  showIllustratorReasonToasts: boolean;
   chatWizardDefaults: Partial<Record<ChatWizardMode, ChatWizardDefaults>>;
   conversationBrowserNotifications: boolean;
   conversationMobileNotifications: boolean;
   generationBrowserNotifications: boolean;
   generationMobileNotifications: boolean;
+  notificationsWhenFocused: boolean;
 
-  // ── Custom Conversation Prompt ──
+  // Custom Conversation Prompt
   /** User's custom default system prompt for new conversations (null = built-in default). */
   customConversationPrompt: string | null;
 
-  // ── Schedule Generation Preferences ──
+  // Schedule Generation Preferences
   /** Free-form user guidance injected into the conversation-mode schedule generation prompt (empty = unset). */
   scheduleGenerationPreferences: string;
   /** IANA timezone used by every Conversation schedule. Defaults to the browser-detected timezone. */
@@ -1178,20 +1603,20 @@ interface UIState {
   /**
    * Last submitted free-text Game setup fields, so a new game can start from this browser's previous setup. Kept in
    * this browser only: the synced settings are one copy for the whole server, and a New Game wizard opened with goals
-   * typed in another browser (playtest 2026-10-26).
+   * typed in another browser.
    */
   rememberedGameSetupText: GameSetupRememberedText;
 
-  // ── Input ──
+  // Input
   enterToSendRP: boolean;
   enterToSendConvo: boolean;
   enterToSendGame: boolean;
   enterToSendProfessorMari: boolean;
 
-  // ── Roleplay Effects ──
+  // Roleplay Effects
   weatherEffects: boolean;
 
-  // ── Legacy Custom Themes ──
+  // Legacy Custom Themes
   /** Legacy active custom theme id (null = built-in default). Migration only. */
   activeCustomTheme: string | null;
   /** Legacy browser-local custom themes. Migration only. */
@@ -1199,19 +1624,28 @@ interface UIState {
   /** True once legacy browser-local themes have been migrated to the server. */
   hasMigratedCustomThemesToServer: boolean;
 
-  // ── Onboarding ──
+  // Onboarding
   hasCompletedOnboarding: boolean;
   /** Chat modes whose first-chat help overlay has already been dismissed. */
   chatHelpSeenModes: ChatModeShortcut[];
+  /** Kinds of device (computer, tablet, phone) whose walkthrough was finished in any browser, so a new
+   *  browser on the same kind of device does not show it again. */
+  walkthroughDevicesSeen: WalkthroughDevice[];
+  /** "New to AI chat?" was answered (or the welcome tour skipped) in some browser: no other browser asks again. */
+  aiBasicsOfferAnswered: boolean;
   /** Removes the chat Help button and suppresses automatic help overlays. */
   chatHelpButtonHidden: boolean;
+  /** One-line tips that name a feature where it lives, once each (lib/feature-tips.ts). */
+  featureTipsEnabled: boolean;
 
-  // ── Dismissals ──
+  // Dismissals
   linkApiBannerDismissed: boolean;
   /** The one-time Connections upgrade note (accounts, per-chat picks, stars) was dismissed. */
   connectionsUpgradeNoteDismissed: boolean;
   /** Ids of Connections folded shut in the Connections panel list; every other Connection shows its Models. */
   connectionsCollapsed: string[];
+  /** The plus menu's rows kept on its top level per chat mode, in order; the rest sit under More. Synced. */
+  composerMenuPins: ComposerMenuPins;
   /** Model rows show what a model costs ("Included", "2x", "Free"). */
   showCostBadges: boolean;
   /** The Connections list and quick picker group Models by Connection or by the user's folders. */
@@ -1223,13 +1657,13 @@ interface UIState {
   /** The once-only chat window introduction was dismissed across chats and devices. */
   chatWindowIntroDismissed: boolean;
 
-  // ── EchoChamber ──
+  // EchoChamber
   echoChamberOpen: boolean;
   echoChamberSide: EchoChamberSide;
   echoChamberSideByChatId: Record<string, EchoChamberSide>;
   echoChamberSizeByChatId: Record<string, EchoChamberSize>;
 
-  // ── User Status ──
+  // User Status
   /** The user's manually chosen status. Persisted. */
   userStatusManual: UserStatus;
   /** Effective status: matches manual, but auto-flips to "idle" on inactivity */
@@ -1239,7 +1673,7 @@ interface UIState {
   /** Recent user activity strings shown under the chat sidebar status editor. */
   recentUserActivities: string[];
 
-  // ── Impersonate Settings ──
+  // Impersonate Settings
   /** Custom prompt template for /impersonate (empty = use server default). Persisted. */
   impersonatePromptTemplate: string;
   /** Saved template loaded into the working impersonate prompt, or null for the built-in default. Persisted. */
@@ -1252,6 +1686,10 @@ interface UIState {
   impersonatePresetId: string | null;
   /** When true, suppress agent pipeline during impersonate. Persisted. */
   impersonateBlockAgents: boolean;
+  /** When true, Roleplay impersonates send each character's Public Face in place of its card (#9427). Persisted. */
+  impersonatePublicFaces: boolean;
+  /** Where an impersonate's result goes: posted as your message, or into the message box as a draft. Synced. */
+  impersonateResult: ImpersonateResult;
 
   /** Transient: true when center content area is too narrow (overflow detected) */
   centerCompact: boolean;
@@ -1259,12 +1697,14 @@ interface UIState {
   chatModeShortcutRequest: { mode: ChatModeShortcut; token: number } | null;
   omnibarOpen: boolean;
   /**
-   * Transient (Q2): the omnibar's settings view is open; `controlId` names the setting to scroll
+   * Transient: the omnibar's settings view is open; `controlId` names the setting to scroll
    * to and focus. Main Settings, search rows and Mari's links open it through `openOmnibarSettings`.
    */
   omnibarSettings: { controlId: string | null } | null;
   /** Transient: Mari's pane in the omnibar is open and showing her, so her result counts as seen (P3). */
   mariPaneVisible: boolean;
+  /** Transient: her full chat (the Mari page or tab) is the page on screen; her result counts as seen there too. */
+  mariPageVisible: boolean;
 
   // Actions
   setShowHomeBrowserAddressBar: (visible: boolean) => void;
@@ -1273,6 +1713,7 @@ interface UIState {
   hideSidebarForFight: (hidden: boolean) => void;
   setSidebarWidth: (width: number) => void;
   setRightPanelWidth: (width: number) => void;
+  setSidebarSide: (side: SidebarSide) => void;
   toggleTrackerPanel: (chatId?: string | null) => void;
   setTrackerPanelEnabled: (enabled: boolean) => void;
   setTrackerPanelOpen: (open: boolean, chatId?: string | null) => void;
@@ -1306,6 +1747,12 @@ interface UIState {
   setSettingsTargetControlId: (controlId: string | null) => void;
   requestHome: (request: HomeRequest) => void;
   consumeHomeRequest: () => void;
+  setChatSettingsReturn: (back: ChatSettingsReturn | null) => void;
+  consumeChatSettingsRequest: () => void;
+  requestChatSummaryEntry: (chatId: string, entryId: string) => void;
+  consumeChatSummaryEntryRequest: () => void;
+  setHomeTab: (tab: string) => void;
+  setHomeBrowserFullscreen: (active: boolean) => void;
   requestWhatsNew: () => void;
   consumeWhatsNewRequest: () => void;
   setSettingsTargetSectionId: (sectionId: string | null) => void;
@@ -1313,12 +1760,36 @@ interface UIState {
   closeModal: () => void;
   setAdvancedMemoryRequest: (request: UIState["advancedMemoryRequest"]) => void;
   setTheme: (theme: "dark" | "light") => void;
+  setThemeAuto: (mode: ThemeAutoMode) => void;
+  setThemeDayHours: (dayStart: string, nightStart: string) => void;
   setAppBackgroundColor: (color: string) => void;
+  saveUiStyleOverride: (target: UiStyleTargetId, override: UiStyleOverride | null) => void;
+  resetUiStyleOverrides: () => void;
+  saveUiStylePreset: (name: string) => void;
+  applyUiStylePreset: (id: string) => void;
+  deleteUiStylePreset: (id: string) => void;
+  setUiStylePickMode: (enabled: boolean) => void;
+  setUiStyleSelectedTarget: (target: UiStyleTargetId | null) => void;
+  setUiStylePreview: (preview: UIState["uiStylePreview"]) => void;
   setAppAccentColor: (color: string) => void;
+  setAppBackgroundColorLight: (color: string) => void;
+  setAppAccentColorLight: (color: string) => void;
+  setThemeOwnLook: (look: { settings: Record<string, unknown>; keys: string[] } | null) => void;
+  setCharacterThemeDefault: (characterId: string, themeId: string | null) => void;
+  setChatArtBehindPanels: (enabled: boolean) => void;
+  setA11yLineHeight: (value: number) => void;
+  setA11yLetterSpacing: (value: number) => void;
+  setA11yStrongFocus: (enabled: boolean) => void;
+  setA11yContrast: (value: "system" | "on" | "off") => void;
+  setA11yColorBlindSafe: (enabled: boolean) => void;
+  setA11yBackdropStrength: (strength: number) => void;
   setAppAccentPulseMode: (enabled: boolean) => void;
   setAppAccentRgbMode: (enabled: boolean) => void;
+  setTintMenus: (enabled: boolean) => void;
   setCustomCursorEnabled: (enabled: boolean) => void;
   setReduceAmbientEffects: (enabled: boolean) => void;
+  setA11yReduceMotion: (enabled: boolean) => void;
+  setDiceRollsAsText: (enabled: boolean) => void;
   setMariPanelSortMode: (mode: MariPanelSortMode) => void;
   setOmnibarAsideEnabled: (enabled: boolean) => void;
   setOmnibarAsideDisclosed: (disclosed: boolean) => void;
@@ -1336,26 +1807,35 @@ interface UIState {
   setChatBackground: (url: string | null) => void;
   setDefaultRoleplayBackground: (url: string) => void;
   setChatBackgroundBlur: (v: number) => void;
+  setChatBackgroundOverlays: (v: ChatBackgroundOverlays) => void;
   setConversationBackgroundImageOpacity: (v: number) => void;
   setCharacterLibrarySelectedId: (id: string | null) => void;
   setPersonaLibrarySelectedId: (id: string | null) => void;
+  setLorebookLibrarySelectedId: (id: string | null) => void;
   setCharacterLibrarySort: (sort: CharacterLibrarySort) => void;
-  setPersonaLibrarySort: (sort: ResourcePanelSort) => void;
+  setPersonaLibrarySort: (sort: LibrarySort) => void;
+  setLorebookLibrarySort: (sort: LibrarySort) => void;
   setCharacterPanelSearch: (search: string) => void;
   setCharacterPanelIncludedTags: (tags: string[]) => void;
   setCharacterPanelExcludedTags: (tags: string[]) => void;
+  setCharacterPanelTagMode: (mode: "all" | "any") => void;
   setCharacterPanelTagsExpanded: (expanded: boolean) => void;
   setCharacterPanelFavoriteFilter: (filter: CharacterPanelFavoriteFilter) => void;
   setCharacterPanelScrollTop: (scrollTop: number) => void;
   setCharacterLibraryScrollTop: (scrollTop: number) => void;
   setPersonaLibraryScrollTop: (scrollTop: number) => void;
+  setLorebookLibraryScrollTop: (scrollTop: number) => void;
   setLorebookPanelCategory: (category: LorebookPanelCategory) => void;
   setLorebookPanelSearch: (search: string) => void;
   setLorebookPanelSort: (sort: LorebookPanelSort) => void;
   setLorebookPanelActiveTag: (tag: string | null) => void;
+  setLorebookPanelIncludedTags: (tags: string[]) => void;
+  setLorebookPanelExcludedTags: (tags: string[]) => void;
+  setLorebookPanelTagMode: (mode: "all" | "any") => void;
   setLorebookPanelTagsExpanded: (expanded: boolean) => void;
   setBotBrowserPanelSort: (sort: ResourcePanelSort) => void;
-  setPresetPanelSort: (sort: ResourcePanelSort) => void;
+  setPresetPanelSort: (sort: LibrarySort) => void;
+  setChatListSort: (sort: ChatListSort) => void;
   setAgentPanelSort: (sort: ResourcePanelSort) => void;
   setLibraryManualOrder: (kind: string, order: { active: boolean; ids: string[] }) => void;
   openCharacterDetail: (
@@ -1365,10 +1845,17 @@ interface UIState {
   closeCharacterDetail: () => void;
   openLorebookDetail: (id: string, options?: { initialTab?: string; entryId?: string; field?: string }) => void;
   closeLorebookDetail: () => void;
+  /** The lorebook editor opened the entry it was asked for (QC Nov 22 AX3). */
+  consumeLorebookInitialEntry: () => void;
   setLorebookLinkClipboard: (links: NonNullable<UIState["lorebookLinkClipboard"]>) => void;
   openPresetDetail: (id: string, options?: { initialTab?: string }) => void;
   closePresetDetail: () => void;
-  openConnectionDetail: (id: string, options?: { returnToHomeTab?: string }) => void;
+  openProfileDetail: (id: string) => void;
+  closeProfileDetail: () => void;
+  /** Library > Settings profiles > Image settings, on a section (or its first one; the hub on phones). */
+  openImageSettings: (tab?: ImageSettingsTab) => void;
+  setImageSettingsTab: (tab: ImageSettingsTab | null) => void;
+  openConnectionDetail: (id: string) => void;
   closeConnectionDetail: () => void;
   openAgentDetail: (agentType: string) => void;
   closeAgentDetail: () => void;
@@ -1376,6 +1863,11 @@ interface UIState {
   closeToolDetail: () => void;
   openPersonaDetail: (id: string, options?: { preservePersonaLibrary?: boolean; initialTab?: string }) => void;
   closePersonaDetail: () => void;
+  /**
+   * The open card editor follows the card's library (#10015): a card filed in the other library swaps to that
+   * library's editor in place, with no history entry, so Back doesn't return to an editor that can't hold it.
+   */
+  routeCardEditorToLibrary: (id: string, library: "character" | "persona") => void;
   openRegexDetail: (
     id: string,
     options?: {
@@ -1391,10 +1883,21 @@ interface UIState {
   closeSpatialMapDetail: () => void;
   openCharacterLibrary: (characterId?: string) => void;
   openPersonaLibrary: () => void;
+  openLorebookLibrary: () => void;
   closeCharacterLibrary: () => void;
   openAgentCatalog: (packageId?: string) => void;
+  /** An open agent page whose package is not installed becomes that package's install page, in place (Back skips it). */
+  replaceAgentDetailWithInstallPage: (packageId: string) => void;
   closeAgentCatalog: () => void;
+  setAgentCatalogPage: (packageId: string | null) => void;
   openBotBrowser: () => void;
+  /** The card browser on one card's page (its source and id, as `extensions.botBrowserSource` stores them). */
+  openBotBrowserCard: (lookup: BotBrowserCardLookup) => void;
+  /** The card browser on one source, such as PlotLight Personas from the Personas page. */
+  openBotBrowserSource: (source: string) => void;
+  clearBotBrowserCardLookup: () => void;
+  /** The browser in lorebook mode (Chub lorebooks); a separate action because callers pass openBotBrowser to onClick. */
+  openLorebookBrowser: () => void;
   closeBotBrowser: () => void;
   openGameAssetsBrowser: () => void;
   closeGameAssetsBrowser: () => void;
@@ -1407,8 +1910,15 @@ interface UIState {
   hasAnyDetailOpen: () => boolean;
   /** Close all detail editors at once */
   closeAllDetails: () => void;
+  /**
+   * Shows the chat on opening one: closes the main surface as closeAllDetails does.
+   */
+  revealChat: () => void;
+  /** Close the surface in front, returning to the one opened before it (what Back does) */
+  closeTopMainSurface: () => void;
   /** Update the editor dirty flag (called by detail editors when their dirty state changes) */
   setEditorDirty: (dirty: boolean) => void;
+  setConnectionSaving: (saving: boolean) => void;
 
   // Settings actions
   setFontSize: (size: FontSize) => void;
@@ -1428,16 +1938,20 @@ interface UIState {
   setEnableStreaming: (v: boolean) => void;
   setDebugMode: (v: boolean) => void;
   setShowPaidAgentConnectionWarning: (v: boolean) => void;
+  setShowChatModelPickNotice: (v: boolean) => void;
   setStreamingSpeed: (v: number) => void;
   setGameInstantTextReveal: (v: boolean) => void;
   setGameMiddleMouseNav: (v: boolean) => void;
   setGameDialogueDisplayMode: (v: GameDialogueDisplayMode) => void;
   setGameNarrationCollapsed: (v: boolean) => void;
   setChatListBackgrounds: (v: ChatListBackgroundMode) => void;
+  setChatListShowTime: (v: boolean) => void;
+  setChatListShowMessages: (v: boolean) => void;
   setGameTextSpeed: (v: number) => void;
   setGameAutoPlayDelay: (v: number) => void;
   setQueueImageGenerationRequests: (v: boolean) => void;
   setReviewImagePromptsBeforeSend: (v: boolean) => void;
+  setComposerPictureWritesPrompt: (v: boolean) => void;
   setSaveGeneratedImagesAsWebp: (v: boolean) => void;
   setGeneratedImageWebpQuality: (v: number) => void;
   setAutoSaveGeneratedImagesToGalleries: (v: boolean) => void;
@@ -1452,7 +1966,11 @@ interface UIState {
   setConversationMessageStyle: (v: ConversationMessageStyle) => void;
   setAlwaysDisplayConversationSwipeMenu: (v: boolean) => void;
   setAlwaysDisplayRoleplaySwipeMenu: (v: boolean) => void;
+  setConfirmTouchRegenerate: (v: boolean) => void;
   setConversationAvatarShape: (v: ConversationAvatarShape) => void;
+  setPhoneChatAvatars: (v: PhoneChatAvatars) => void;
+  setConversationBubbleWidthPercent: (v: number | null) => void;
+  setConversationMessageBoxWidthPercent: (v: number | null) => void;
   setShowTimestamps: (v: boolean) => void;
   setShowModelName: (v: boolean) => void;
   setShowTokenUsage: (v: boolean) => void;
@@ -1470,6 +1988,7 @@ interface UIState {
   updateCustomQuickReply: (id: string, patch: Partial<Omit<CustomQuickReply, "id">>) => void;
   removeCustomQuickReply: (id: string) => void;
   setChatSettingsSectionExpanded: (id: string, open: boolean) => void;
+  setUltrawidePanelHidden: (pageKey: string, hidden: boolean) => void;
   setConfirmBeforeDelete: (v: boolean) => void;
   setIncludeReasoningInExports: (v: boolean) => void;
   setIncludePrivateNotesInExports: (v: boolean) => void;
@@ -1486,6 +2005,7 @@ interface UIState {
   setTTSLineVolume: (v: number) => void;
   setChibiProfessorMariEnabled: (v: boolean) => void;
   setProfessorMariSuggestionsEnabled: (v: boolean) => void;
+  setProfessorMariSuggestionsCollapsed: (v: boolean) => void;
   setOmnibarSuggestionsEnabled: (v: boolean) => void;
   setAchievementsEnabled: (v: boolean) => void;
   setSeasonalThemesDisabled: (v: boolean) => void;
@@ -1495,26 +2015,37 @@ interface UIState {
   setMusicPlayerSource: (v: MusicPlayerSource) => void;
   setYoutubePlayerVolume: (v: number) => void;
   setLocalMusicPlayerVolume: (v: number) => void;
+  setPackageMusicPlayerVolume: (v: number) => void;
   setConversationCallVoiceVolume: (v: number) => void;
   setConversationCallVoiceMuted: (v: boolean) => void;
   setSpotifyMobileWidgetCollapsed: (v: boolean) => void;
   setSpotifyMobileWidgetPosition: (position: FloatingWidgetPosition) => void;
   setIntuitiveSwipeNavigation: (v: boolean) => void;
   setIntuitiveSwipeRerollLatest: (v: boolean) => void;
+  setSwipeGestures: (v: boolean) => void;
+  setFeatureTipsEnabled: (v: boolean) => void;
   setEditLastMessageOnArrowUp: (v: boolean) => void;
   setEditMessageOnDoubleClick: (v: boolean) => void;
+  setContextMenusEnabled: (v: boolean) => void;
+  setContextMenuSurfaceEnabled: (surface: ContextMenuSurface, enabled: boolean) => void;
   setSummaryPopoverSettings: (settings: Partial<SummaryPopoverSettings>) => void;
   setScenePromptPreferences: (preferences: ScenePromptPreferences) => void;
   setSceneOriginFocus: (origin: ScenePackageOrigin | null) => void;
   setChatFontColor: (v: string) => void;
   setDefaultDialogueColor: (v: string) => void;
   setChatChromeTextColor: (v: string) => void;
+  setChatFontColorLight: (v: string) => void;
+  setDefaultDialogueColorLight: (v: string) => void;
+  setChatChromeTextColorLight: (v: string) => void;
+  setHideMessageNameRule: (v: boolean) => void;
+  setAllowThemeHtml: (v: boolean) => void;
   setChatFontOpacity: (v: number) => void;
   setRoleplayReducedPaintEffects: (v: boolean) => void;
   setShowRoleplayThinkingInMessages: (v: boolean) => void;
   setKeepRoleplayThinkingExpanded: (v: boolean) => void;
   setGameTextEffectsEnabled: (v: boolean) => void;
   setRoleplayAvatarStyle: (v: RoleplayAvatarStyle) => void;
+  setChatAvatarStyleOverride: (v: RoleplayAvatarStyle | null) => void;
   setRoleplayAvatarScale: (v: number) => void;
   setRoleplayAvatarsScrollable: (v: boolean) => void;
   setRoleplayStretchMessages: (v: boolean) => void;
@@ -1532,12 +2063,16 @@ interface UIState {
   setGameFullBodySpriteScale: (v: number) => void;
   setTextStrokeWidth: (v: number) => void;
   setTextStrokeColor: (v: string) => void;
+  setTextStrokeColorLight: (v: string) => void;
   setCenterCompact: (v: boolean) => void;
   requestChatModeShortcut: (mode: ChatModeShortcut) => void;
   setOmnibarOpen: (open: boolean) => void;
+  /** Close the omnibar for a top-bar place (Library, Home, All tabs), keeping what was typed to Mari. */
+  closeOmnibarKeepingDraft: () => void;
   openOmnibarSettings: (controlId?: string | null) => void;
   closeOmnibarSettings: () => void;
   setMariPaneVisible: (visible: boolean) => void;
+  setMariPageVisible: (visible: boolean) => void;
   setVisualTheme: (v: VisualTheme) => void;
   setConvoGradientField: (scheme: "dark" | "light", field: "from" | "to", value: string) => void;
   resetAppearanceSettings: () => void;
@@ -1545,12 +2080,14 @@ interface UIState {
   setRpNotificationSound: (v: boolean) => void;
   setGameNotificationSound: (v: boolean) => void;
   setNotificationSoundsOnlyWhenUnfocused: (v: boolean) => void;
-  setNotificationPosition: (v: "top" | "bottom") => void;
+  setToastPosition: (v: "top" | "bottom") => void;
+  setShowIllustratorReasonToasts: (enabled: boolean) => void;
   setChatWizardDefaults: (mode: ChatWizardMode, defaults: ChatWizardDefaults | null) => void;
   setConversationBrowserNotifications: (v: boolean) => void;
   setConversationMobileNotifications: (v: boolean) => void;
   setGenerationBrowserNotifications: (v: boolean) => void;
   setGenerationMobileNotifications: (v: boolean) => void;
+  setNotificationsWhenFocused: (v: boolean) => void;
   setCustomConversationPrompt: (v: string | null) => void;
   setScheduleGenerationPreferences: (v: string) => void;
   setConversationTimeZone: (v: string) => void;
@@ -1572,16 +2109,23 @@ interface UIState {
   setAddCyoaChoicesToMessage: (v: boolean) => void;
   setImpersonatePresetId: (id: string | null) => void;
   setImpersonateBlockAgents: (v: boolean) => void;
+  setImpersonateResult: (v: ImpersonateResult) => void;
+  setImpersonatePublicFaces: (v: boolean) => void;
 
   /** Legacy migration helpers for browser-local custom themes. */
   setHasMigratedCustomThemesToServer: (v: boolean) => void;
   clearLegacyCustomThemes: () => void;
   setHasCompletedOnboarding: (v: boolean) => void;
   markChatHelpSeen: (mode: ChatModeShortcut) => void;
+  /** This kind of device finished its walkthrough: in this browser and in the synced settings. */
+  markWalkthroughDeviceSeen: (device: WalkthroughDevice) => void;
+  /** Settings > Replay: show this kind of device's walkthrough again (in every browser). */
+  resetWalkthroughDevice: (device: WalkthroughDevice) => void;
   setChatHelpButtonHidden: (v: boolean) => void;
   dismissLinkApiBanner: () => void;
   dismissConnectionsUpgradeNote: () => void;
   toggleConnectionCollapsed: (id: string) => void;
+  setComposerMenuPins: (mode: ComposerMenuMode, pins: ComposerMenuModePins) => void;
   setShowCostBadges: (v: boolean) => void;
   setConnectionsGroupBy: (v: "connection" | "folder") => void;
   dismissChatSettingsMoveTip: () => void;
@@ -1594,6 +2138,7 @@ interface UIState {
   setUserStatusManual: (status: UserStatus) => void;
   setUserActivity: (activity: string) => void;
   rememberUserActivity: (activity: string) => void;
+  forgetUserActivity: (activity: string) => void;
 }
 
 function getMobileDetailReturnState(state: UIState) {
@@ -1611,24 +2156,167 @@ function restoreMobileDetailReturnPanel(panel: Panel | null) {
   };
 }
 
+/**
+ * The full-page surfaces that replace the chat, in `AppShell`'s `detailView` precedence order (the map, Bot Browser,
+ * game assets and Noodle render outside that chain, after it).
+ */
+const MAIN_SURFACE_KEYS = [
+  "regexDetailId",
+  "personaDetailId",
+  "toolDetailId",
+  "agentDetailId",
+  "connectionDetailId",
+  "presetDetailId",
+  "profileDetailId",
+  "characterDetailId",
+  "characterLibraryOpen",
+  "agentCatalogOpen",
+  "lorebookDetailId",
+  "spatialMapDetailChatId",
+  "botBrowserOpen",
+  "gameAssetsBrowserOpen",
+  "noodleOpen",
+] as const;
+export type MainSurfaceKey = (typeof MAIN_SURFACE_KEYS)[number];
+
+/** The Chat Settings drawer a surface was opened from; `section` is the drawer's `initialSection`. */
+export type ChatSettingsReturn = {
+  chatId: string;
+  section: string | null;
+  /** Phones and tablets upright: the sheet's page to reopen on (see MobileChatSettingsPlace). */
+  mobileNav?: { view: "off" | "quick" | "all" | "page"; page: string | null; back: "quick" | "all" };
+  /** A link to a section ("Set up trackers"): an open drawer goes there too, instead of staying as it is. */
+  focus?: boolean;
+};
+
+/** The create requests that open a draft editor in the new layout, and the editor each one opens. */
+const NEW_DRAFT_OPENERS: Record<string, ((s: UIState, id: string) => void) | undefined> = {
+  "create-character": (s, id) => s.openCharacterDetail(id),
+  "create-persona": (s, id) => s.openPersonaDetail(id),
+  "create-lorebook": (s, id) => s.openLorebookDetail(id),
+  "create-preset": (s, id) => s.openPresetDetail(id),
+};
+
+const CLOSED_MAIN_SURFACE = {
+  regexDetailId: null,
+  personaDetailId: null,
+  toolDetailId: null,
+  agentDetailId: null,
+  connectionDetailId: null,
+  presetDetailId: null,
+  profileDetailId: null,
+  characterDetailId: null,
+  characterLibraryOpen: false,
+  agentCatalogOpen: false,
+  lorebookDetailId: null,
+  spatialMapDetailChatId: null,
+  botBrowserOpen: false,
+  gameAssetsBrowserOpen: false,
+  noodleOpen: false,
+  // A draft review belongs to the map; no other surface may inherit it.
+  pendingSpatialMapDraftReview: null,
+} satisfies Partial<UIState>;
+
+/**
+ * What returning to a surface needs; one-shot fields (`*InitialTab`, reveal targets) are consumed on mount. The map's
+ * pending draft review is not: it stays set until applied or skipped, so it returns with the map.
+ */
+type MainSurfaceSnapshot = Pick<
+  UIState,
+  MainSurfaceKey | "cardLibraryKind" | "detailReturnRightPanel" | "pendingSpatialMapDraftReview"
+>;
+
+const MAIN_SURFACE_HISTORY_LIMIT = 10;
+
+type MainSurfaceFields = Pick<UIState, MainSurfaceKey | "cardLibraryKind">;
+
+function mainSurfaceKind(state: MainSurfaceFields): MainSurfaceKey | null {
+  return MAIN_SURFACE_KEYS.find((key) => !!state[key]) ?? null;
+}
+
+/** Identifies the open surface; the two card libraries are distinct surfaces. */
+function mainSurfaceKey(state: MainSurfaceFields): string | null {
+  const kind = mainSurfaceKind(state);
+  if (!kind) return null;
+  return kind === "characterLibraryOpen" ? `${kind}:${state.cardLibraryKind}` : `${kind}:${String(state[kind])}`;
+}
+
+function snapshotMainSurface(state: UIState): MainSurfaceSnapshot {
+  const snapshot = {
+    cardLibraryKind: state.cardLibraryKind,
+    detailReturnRightPanel: state.detailReturnRightPanel,
+    pendingSpatialMapDraftReview: state.pendingSpatialMapDraftReview,
+  } as MainSurfaceSnapshot;
+  for (const key of MAIN_SURFACE_KEYS) (snapshot as Record<string, unknown>)[key] = state[key];
+  return snapshot;
+}
+
+/**
+ * Opens `target` as the main surface and records the surface it replaces, so Back can return to it. A surface of the
+ * same kind replaces the top instead of stacking (browsing ten lorebooks stays one Back from the chat), and
+ * revisiting a surface already in the stack drops everything above it. Reopening the surface already showing records
+ * nothing.
+ *
+ * ponytail: the stack cannot know an entity was deleted while hidden; popping to it shows that editor's existing
+ * not-found state. The oldest snapshot also carries the mobile panel the first surface was opened from, so the
+ * 10-entry cap drops that panel memory first. Upgrade path: validate entities on pop.
+ */
+function enterMainSurface(s: UIState, target: Partial<UIState>): Partial<UIState> {
+  const next = { ...CLOSED_MAIN_SURFACE, ...target };
+  const nextFields = { ...next, cardLibraryKind: next.cardLibraryKind ?? s.cardLibraryKind } as MainSurfaceFields;
+  const currentKey = mainSurfaceKey(s);
+  const targetKey = mainSurfaceKey(nextFields);
+  if (!currentKey) return { ...next, mainSurfaceHistory: [] };
+  if (currentKey === targetKey) return next;
+  const revisited = s.mainSurfaceHistory.findIndex((entry) => mainSurfaceKey(entry) === targetKey);
+  if (revisited >= 0) return { ...next, mainSurfaceHistory: s.mainSurfaceHistory.slice(0, revisited) };
+  if (mainSurfaceKind(s) === mainSurfaceKind(nextFields)) return next;
+  return {
+    ...next,
+    mainSurfaceHistory: [...s.mainSurfaceHistory, snapshotMainSurface(s)].slice(-MAIN_SURFACE_HISTORY_LIMIT),
+  };
+}
+
+/** Closes the surface `own` describes: back to the one opened before it, else to the chat (or the mobile panel). */
+function leaveMainSurface(s: UIState, own: Partial<UIState>): Partial<UIState> {
+  const top = s.mainSurfaceHistory[s.mainSurfaceHistory.length - 1];
+  if (top) return { ...own, ...top, mainSurfaceHistory: s.mainSurfaceHistory.slice(0, -1), editorDirty: false };
+  // A mobile panel the surface came from wins; otherwise a surface opened from Chat Settings reopens the drawer.
+  const reopenSettings = !s.detailReturnRightPanel && s.chatSettingsReturn;
+  return {
+    ...own,
+    editorDirty: false,
+    ...restoreMobileDetailReturnPanel(s.detailReturnRightPanel),
+    chatSettingsReturn: null,
+    ...(reopenSettings && { chatSettingsRequest: reopenSettings }),
+  };
+}
+
+/** Where the Back button of the open surface lands; `null` means the chat (or Home), which the caller resolves. */
+export type BackDestination =
+  { surface: MainSurfaceKey; cardLibraryKind: CardLibraryKind } | { panel: Panel } | { chatSettings: true } | null;
+
+/**
+ * Names the destination `closeTopMainSurface` reaches from `state`, mirroring `leaveMainSurface` and the close that
+ * overrides it: the regex editor's return target.
+ */
+export function selectBackDestination(state: UIState): BackDestination {
+  if (state.regexDetailId && state.regexDetailReturn) {
+    const ret = state.regexDetailReturn;
+    return { surface: "presetId" in ret ? "presetDetailId" : "characterDetailId", cardLibraryKind: "characters" };
+  }
+  const top = state.mainSurfaceHistory[state.mainSurfaceHistory.length - 1];
+  if (top) {
+    const surface = mainSurfaceKind(top);
+    if (surface) return { surface, cardLibraryKind: top.cardLibraryKind };
+  }
+  if (state.detailReturnRightPanel) return { panel: state.detailReturnRightPanel };
+  return state.chatSettingsReturn ? { chatSettings: true } : null;
+}
+
 function normalizePersistedMainSurface(persisted: Record<string, unknown>) {
-  const surfaceKeys = [
-    "regexDetailId",
-    "personaDetailId",
-    "toolDetailId",
-    "agentDetailId",
-    "connectionDetailId",
-    "presetDetailId",
-    "characterDetailId",
-    "lorebookDetailId",
-    "characterLibraryOpen",
-    "agentCatalogOpen",
-    "botBrowserOpen",
-    "gameAssetsBrowserOpen",
-    "noodleOpen",
-  ] as const;
   let found = false;
-  for (const key of surfaceKeys) {
+  for (const key of MAIN_SURFACE_KEYS) {
     const value = persisted[key];
     const isOpen = typeof value === "string" ? value.trim().length > 0 : value === true;
     if (!isOpen) {
@@ -1646,34 +2334,68 @@ function normalizePersistedMainSurface(persisted: Record<string, unknown>) {
   persisted.detailReturnRightPanel = null;
 }
 
-/**
- * The pack Professor Mari wears for this state (`resolveMariAppearancePack`). Its dated pack follows the seasonal
- * theme worn for the user (`seasonalThemeFor`), and a preview page reads its own unsaved opt-out.
- */
-export function shownMariAppearancePack(state: UIState, playHours: number | null = null, now: Date = new Date()) {
-  return resolveMariAppearancePack(
-    state.mariAppearancePackId,
-    state.mariUnlockedPackIds,
-    playHours,
-    state.seasonalPreview ? state.mariSeasonPreviewOptOut : state.mariSeasonOptOut,
-    seasonalThemeFor(state, now).themeId,
-    now,
-  );
+function activeMariSeason(state: UIState, now: Date) {
+  // The decoration preview never changes which Mari the user is talking to.
+  if (state.seasonalPreview) return null;
+  const { themeId } = seasonalThemeFor(state, now);
+  if (!themeId) return null;
+  const pack = MARI_APPEARANCE_PACKS.find((candidate) => candidate.season === themeId);
+  if (!pack || !isMariPackReleased(pack, state.mariUnlockedPackIds, now.getTime())) return null;
+  return { themeId, year: seasonYear(themeId, now), pack };
+}
+
+export function shownMariAppearancePack(state: UIState, playHours: number | null = null, now = new Date()) {
+  const season = activeMariSeason(state, now);
+  let id = state.mariAppearancePackId;
+  if (season) {
+    const choice = state.mariSeasonChoices?.[season.themeId];
+    id = choice?.year === season.year ? choice.packId : season.pack.id;
+  }
+  return resolveMariAppearancePack(id, state.mariUnlockedPackIds, playHours, now.getTime());
+}
+
+/** A synced value from an older or broken copy can be anything; only a plain object of flags is a map. */
+export function isUltrawideHiddenMap(value: unknown): value is Record<string, boolean> {
+  return isJsonRecord(value);
+}
+
+function clampA11y(value: unknown, min: number, max: number, fallback: number) {
+  return typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
 }
 
 /**
  * Returns the subset of UI state that is synced to the server so it persists
- * across devices and browsers. Excludes device-local sizing preferences,
+ * across devices and browsers. Excludes device-local sizing and Send on Enter preferences,
  * legacy migration flags, auto-computed fields (userStatus), and items tracked
  * via their own server resources (custom themes).
  */
+/**
+ * Whether a delete that can be undone asks first. Every install stored the old default (on), so the stored value
+ * counts only once the person has chosen it themselves; until then it is off, the new default (QC panel 8, O-02).
+ */
+export function softDeleteConfirmEnabled(
+  state: Pick<UIState, "confirmBeforeDelete" | "confirmBeforeDeleteChosen">,
+): boolean {
+  return state.confirmBeforeDeleteChosen === true && state.confirmBeforeDelete === true;
+}
+
 export function pickSyncedSettings(state: UIState) {
   return {
     libraryManualOrders: state.libraryManualOrders,
+    // How lists are sorted is a preference like any other: the same on every device (tester, Dec 5).
+    chatListSort: state.chatListSort,
+    characterLibrarySort: state.characterLibrarySort,
+    personaLibrarySort: state.personaLibrarySort,
+    lorebookLibrarySort: state.lorebookLibrarySort,
+    lorebookPanelSort: state.lorebookPanelSort,
+    presetPanelSort: state.presetPanelSort,
+    agentPanelSort: state.agentPanelSort,
+    botBrowserPanelSort: state.botBrowserPanelSort,
+    customCursorEnabled: state.customCursorEnabled,
+    sidebarSide: state.sidebarSide,
+    recentChatBackgrounds: state.recentChatBackgrounds,
     showHomeBrowserAddressBar: state.showHomeBrowserAddressBar,
-    sidebarOpen: state.sidebarOpen,
-    sidebarWidth: state.sidebarWidth,
-    rightPanelWidth: state.rightPanelWidth,
+    // sidebarOpen and the pane widths stay on each device (see LOCAL_ONLY_SETTING_KEYS in use-settings-sync).
     trackerPanelEnabled: state.trackerPanelEnabled,
     trackerPanelSide: state.trackerPanelSide,
     trackerPanelHideHudWidgets: state.trackerPanelHideHudWidgets,
@@ -1687,12 +2409,31 @@ export function pickSyncedSettings(state: UIState) {
     trackerPanelCollapsedSections: state.trackerPanelCollapsedSections,
     trackerPanelSectionOrder: state.trackerPanelSectionOrder,
     theme: state.theme,
+    themeAuto: state.themeAuto,
+    themeDayStart: state.themeDayStart,
+    themeNightStart: state.themeNightStart,
     appBackgroundColor: state.appBackgroundColor,
     appAccentColor: state.appAccentColor,
+    appBackgroundColorLight: state.appBackgroundColorLight,
+    appAccentColorLight: state.appAccentColorLight,
+    themeOwnLook: state.themeOwnLook,
+    characterThemeDefaults: state.characterThemeDefaults,
+    chatArtBehindPanels: state.chatArtBehindPanels,
+    a11yLineHeight: state.a11yLineHeight,
+    a11yLetterSpacing: state.a11yLetterSpacing,
+    a11yStrongFocus: state.a11yStrongFocus,
+    a11yContrast: state.a11yContrast,
+    a11yColorBlindSafe: state.a11yColorBlindSafe,
+    a11yBackdropStrength: state.a11yBackdropStrength,
     reduceAmbientEffects: state.reduceAmbientEffects,
-    chatBackground: state.chatBackground,
+    a11yReduceMotion: state.a11yReduceMotion,
+    diceRollsAsText: state.diceRollsAsText,
+    uiStyleOverrides: state.uiStyleOverrides,
+    uiStylePresets: state.uiStylePresets,
+    // chatBackground is not here: it is the open chat's, and stays on each device (use-settings-sync).
     defaultRoleplayBackground: state.defaultRoleplayBackground,
     chatBackgroundBlur: state.chatBackgroundBlur,
+    chatBackgroundOverlays: state.chatBackgroundOverlays,
     conversationBackgroundImageOpacity: state.conversationBackgroundImageOpacity,
     language: state.language,
     fontFamily: state.fontFamily,
@@ -1709,15 +2450,19 @@ export function pickSyncedSettings(state: UIState) {
     enableStreaming: state.enableStreaming,
     streamingSpeed: state.streamingSpeed,
     showPaidAgentConnectionWarning: state.showPaidAgentConnectionWarning,
+    showChatModelPickNotice: state.showChatModelPickNotice,
     gameInstantTextReveal: state.gameInstantTextReveal,
     gameMiddleMouseNav: state.gameMiddleMouseNav,
     gameDialogueDisplayMode: state.gameDialogueDisplayMode,
     gameNarrationCollapsed: state.gameNarrationCollapsed,
     chatListBackgrounds: state.chatListBackgrounds,
+    chatListShowTime: state.chatListShowTime,
+    chatListShowMessages: state.chatListShowMessages,
     gameTextSpeed: state.gameTextSpeed,
     gameAutoPlayDelay: state.gameAutoPlayDelay,
     queueImageGenerationRequests: state.queueImageGenerationRequests,
     reviewImagePromptsBeforeSend: state.reviewImagePromptsBeforeSend,
+    composerPictureWritesPrompt: state.composerPictureWritesPrompt,
     saveGeneratedImagesAsWebp: state.saveGeneratedImagesAsWebp,
     generatedImageWebpQuality: state.generatedImageWebpQuality,
     autoSaveGeneratedImagesToGalleries: state.autoSaveGeneratedImagesToGalleries,
@@ -1738,7 +2483,11 @@ export function pickSyncedSettings(state: UIState) {
     conversationMessageStyle: state.conversationMessageStyle,
     alwaysDisplayConversationSwipeMenu: state.alwaysDisplayConversationSwipeMenu,
     alwaysDisplayRoleplaySwipeMenu: state.alwaysDisplayRoleplaySwipeMenu,
+    confirmTouchRegenerate: state.confirmTouchRegenerate,
     conversationAvatarShape: state.conversationAvatarShape,
+    phoneChatAvatars: state.phoneChatAvatars,
+    conversationBubbleWidthPercent: normalizeConversationWidthPercent(state.conversationBubbleWidthPercent),
+    conversationMessageBoxWidthPercent: normalizeConversationWidthPercent(state.conversationMessageBoxWidthPercent),
     showTimestamps: state.showTimestamps,
     showModelName: state.showModelName,
     showTokenUsage: state.showTokenUsage,
@@ -1754,7 +2503,9 @@ export function pickSyncedSettings(state: UIState) {
     showQuickReplyImpersonate: state.showQuickReplyImpersonate,
     customQuickReplies: state.customQuickReplies,
     chatSettingsExpandedSections: state.chatSettingsExpandedSections,
+    ultrawideHiddenPanels: state.ultrawideHiddenPanels,
     confirmBeforeDelete: state.confirmBeforeDelete,
+    confirmBeforeDeleteChosen: state.confirmBeforeDeleteChosen,
     includeReasoningInExports: state.includeReasoningInExports,
     includePrivateNotesInExports: state.includePrivateNotesInExports,
     messagesPerPage: state.messagesPerPage,
@@ -1771,6 +2522,7 @@ export function pickSyncedSettings(state: UIState) {
     ttsLineVolume: state.ttsLineVolume,
     chibiProfessorMariEnabled: state.chibiProfessorMariEnabled,
     professorMariSuggestionsEnabled: state.professorMariSuggestionsEnabled,
+    professorMariSuggestionsCollapsed: state.professorMariSuggestionsCollapsed,
     omnibarSuggestionsEnabled: state.omnibarSuggestionsEnabled,
     mariPanelSortMode: state.mariPanelSortMode,
     omnibarAsideEnabled: state.omnibarAsideEnabled,
@@ -1785,7 +2537,6 @@ export function pickSyncedSettings(state: UIState) {
     omnibarWindowHeightRem: normalizeOmnibarWindowHeightRem(state.omnibarWindowHeightRem),
     mariAppearancePackId: getMariAppearancePack(state.mariAppearancePackId).id,
     mariUnlockedPackIds: state.mariUnlockedPackIds,
-    mariSeasonOptOut: state.mariSeasonOptOut,
     achievementsEnabled: state.achievementsEnabled,
     seasonalThemesDisabled: state.seasonalThemesDisabled,
     seasonalGreetingYears: state.seasonalGreetingYears,
@@ -1794,25 +2545,33 @@ export function pickSyncedSettings(state: UIState) {
     musicPlayerSource: state.musicPlayerSource,
     youtubePlayerVolume: state.youtubePlayerVolume,
     localMusicPlayerVolume: state.localMusicPlayerVolume,
+    packageMusicPlayerVolume: state.packageMusicPlayerVolume,
     conversationCallVoiceVolume: state.conversationCallVoiceVolume,
     conversationCallVoiceMuted: state.conversationCallVoiceMuted,
     spotifyMobileWidgetCollapsed: state.spotifyMobileWidgetCollapsed,
     spotifyMobileWidgetPosition: state.spotifyMobileWidgetPosition,
     intuitiveSwipeNavigation: state.intuitiveSwipeNavigation,
     intuitiveSwipeRerollLatest: state.intuitiveSwipeRerollLatest,
+    swipeGestures: state.swipeGestures,
     editLastMessageOnArrowUp: state.editLastMessageOnArrowUp,
     editMessageOnDoubleClick: state.editMessageOnDoubleClick,
+    contextMenusEnabled: state.contextMenusEnabled,
+    contextMenuSurfaces: state.contextMenuSurfaces,
     summaryPopoverSettings: state.summaryPopoverSettings,
     scenePromptPreferences: state.scenePromptPreferences,
     chatFontColor: state.chatFontColor,
     defaultDialogueColor: state.defaultDialogueColor,
     chatChromeTextColor: state.chatChromeTextColor,
+    chatFontColorLight: state.chatFontColorLight,
+    defaultDialogueColorLight: state.defaultDialogueColorLight,
+    chatChromeTextColorLight: state.chatChromeTextColorLight,
+    hideMessageNameRule: state.hideMessageNameRule,
+    allowThemeHtml: state.allowThemeHtml,
     chatFontOpacity: state.chatFontOpacity,
     showRoleplayThinkingInMessages: state.showRoleplayThinkingInMessages,
     keepRoleplayThinkingExpanded: state.keepRoleplayThinkingExpanded,
     gameTextEffectsEnabled: state.gameTextEffectsEnabled,
-    roleplayAvatarStyle: state.roleplayAvatarStyle,
-    roleplayAvatarScale: state.roleplayAvatarScale,
+    // roleplayAvatarStyle and roleplayAvatarScale are device-only (screen width): omitted here, kept in partialize.
     roleplayAvatarsScrollable: state.roleplayAvatarsScrollable,
     roleplayStretchMessages: state.roleplayStretchMessages,
     roleplayNarratorAvatarCycling: state.roleplayNarratorAvatarCycling,
@@ -1829,19 +2588,20 @@ export function pickSyncedSettings(state: UIState) {
     gameFullBodySpriteScale: state.gameFullBodySpriteScale,
     textStrokeWidth: state.textStrokeWidth,
     textStrokeColor: state.textStrokeColor,
+    textStrokeColorLight: state.textStrokeColorLight,
     visualTheme: state.visualTheme,
     convoGradient: state.convoGradient,
-    enterToSendRP: state.enterToSendRP,
-    enterToSendConvo: state.enterToSendConvo,
-    enterToSendGame: state.enterToSendGame,
-    enterToSendProfessorMari: state.enterToSendProfessorMari,
     weatherEffects: state.weatherEffects,
     hasCompletedOnboarding: state.hasCompletedOnboarding,
     chatHelpSeenModes: state.chatHelpSeenModes,
+    walkthroughDevicesSeen: state.walkthroughDevicesSeen,
+    aiBasicsOfferAnswered: state.aiBasicsOfferAnswered,
     chatHelpButtonHidden: state.chatHelpButtonHidden,
+    featureTipsEnabled: state.featureTipsEnabled,
     linkApiBannerDismissed: state.linkApiBannerDismissed,
     connectionsUpgradeNoteDismissed: state.connectionsUpgradeNoteDismissed,
     connectionsCollapsed: state.connectionsCollapsed,
+    composerMenuPins: state.composerMenuPins,
     showCostBadges: state.showCostBadges,
     connectionsGroupBy: state.connectionsGroupBy,
     connectionPanelSort: state.connectionPanelSort,
@@ -1856,12 +2616,14 @@ export function pickSyncedSettings(state: UIState) {
     rpNotificationSound: state.rpNotificationSound,
     gameNotificationSound: state.gameNotificationSound,
     notificationSoundsOnlyWhenUnfocused: state.notificationSoundsOnlyWhenUnfocused,
-    notificationPosition: state.notificationPosition,
+    toastPosition: state.toastPosition,
+    showIllustratorReasonToasts: state.showIllustratorReasonToasts,
     chatWizardDefaults: state.chatWizardDefaults,
     conversationBrowserNotifications: state.conversationBrowserNotifications,
     conversationMobileNotifications: state.conversationMobileNotifications,
     generationBrowserNotifications: state.generationBrowserNotifications,
     generationMobileNotifications: state.generationMobileNotifications,
+    notificationsWhenFocused: state.notificationsWhenFocused,
     customConversationPrompt: state.customConversationPrompt,
     scheduleGenerationPreferences: state.scheduleGenerationPreferences,
     conversationTimeZone: state.conversationTimeZone,
@@ -1869,13 +2631,31 @@ export function pickSyncedSettings(state: UIState) {
     addCyoaChoicesToMessage: state.addCyoaChoicesToMessage,
     impersonatePresetId: state.impersonatePresetId,
     impersonateBlockAgents: state.impersonateBlockAgents,
+    impersonatePublicFaces: state.impersonatePublicFaces,
+    impersonateResult: state.impersonateResult,
     learnedGameSetupOptions: state.learnedGameSetupOptions,
   };
 }
 
-/** Whether the chat list is drawn: the player's choice, unless a fight on a board has it hidden. */
+/**
+ * Whether the chat list is drawn: the player's choice, unless a fight on a board has it hidden. This build keeps the
+ * classic layout's two sidebars (the new layout has its own one sidebar), so an open panel doesn't hide it.
+ */
 export function selectSidebarShown(state: Pick<UIState, "sidebarOpen" | "sidebarHiddenForFight">) {
   return state.sidebarOpen && !state.sidebarHiddenForFight;
+}
+
+/** Whether the one sidebar is open, on Chats or on a panel. */
+export function selectOneSidebarOpen(state: Pick<UIState, "sidebarOpen" | "sidebarHiddenForFight" | "rightPanelOpen">) {
+  return state.rightPanelOpen || selectSidebarShown(state);
+}
+
+/** The one sidebar's width: both stored widths are kept equal, the panel's first as it always was. */
+export function selectSharedSidebarWidth(state: Pick<UIState, "sidebarWidth" | "rightPanelWidth">) {
+  return Math.max(
+    SHARED_SIDEBAR_WIDTH_MIN,
+    Math.min(SHARED_SIDEBAR_WIDTH_MAX, state.rightPanelWidth || state.sidebarWidth),
+  );
 }
 
 export function pickPersistedUIState(state: UIState) {
@@ -1887,17 +2667,23 @@ export function pickPersistedUIState(state: UIState) {
     rightPanelOpen: state.rightPanelOpen,
     rightPanelWidth: state.rightPanelWidth,
     rightPanel: state.rightPanel,
+    sidebarSide: state.sidebarSide,
     settingsTab: state.settingsTab,
-    characterDetailId: state.characterDetailId,
-    lorebookDetailId: state.lorebookDetailId,
-    presetDetailId: state.presetDetailId,
+    // A New draft ("__new__") is not restored after a reload, like the other new-item drafts below.
+    characterDetailId: state.characterDetailId === "__new__" ? null : state.characterDetailId,
+    lorebookDetailId: state.lorebookDetailId === "__new__" ? null : state.lorebookDetailId,
+    presetDetailId: state.presetDetailId === "__new__" ? null : state.presetDetailId,
+    // An unsaved `new:<mode>` profile has no draft behind it after a reload; only saved ids restore.
+    profileDetailId: state.profileDetailId?.startsWith("new:") ? null : state.profileDetailId,
     connectionDetailId: state.connectionDetailId,
-    agentDetailId: state.agentDetailId,
-    toolDetailId: state.toolDetailId,
-    personaDetailId: state.personaDetailId,
-    regexDetailId: state.regexDetailId,
+    // An unsaved "__new__" draft is not restored after a reload; it would reopen as an empty form.
+    agentDetailId: state.agentDetailId === "__new__" ? null : state.agentDetailId,
+    toolDetailId: state.toolDetailId === "__new__" ? null : state.toolDetailId,
+    personaDetailId: state.personaDetailId === "__new__" ? null : state.personaDetailId,
+    regexDetailId: state.regexDetailId === "__new__" ? null : state.regexDetailId,
     spatialMapDetailChatId: state.spatialMapDetailChatId,
     botBrowserOpen: state.botBrowserOpen,
+    botBrowserKind: state.botBrowserKind,
     gameAssetsBrowserOpen: state.gameAssetsBrowserOpen,
     noodleOpen: state.noodleOpen,
     noodleSelectedPersonaId: state.noodleSelectedPersonaId,
@@ -1907,17 +2693,24 @@ export function pickPersistedUIState(state: UIState) {
     agentCatalogOpen: state.agentCatalogOpen,
     characterLibrarySelectedId: state.characterLibrarySelectedId,
     personaLibrarySelectedId: state.personaLibrarySelectedId,
+    lorebookLibrarySelectedId: state.lorebookLibrarySelectedId,
     characterLibrarySort: state.characterLibrarySort,
     personaLibrarySort: state.personaLibrarySort,
+    lorebookLibrarySort: state.lorebookLibrarySort,
     characterLibraryScrollTop: state.characterLibraryScrollTop,
     personaLibraryScrollTop: state.personaLibraryScrollTop,
+    lorebookLibraryScrollTop: state.lorebookLibraryScrollTop,
     lorebookPanelCategory: state.lorebookPanelCategory,
     lorebookPanelSearch: state.lorebookPanelSearch,
     lorebookPanelSort: state.lorebookPanelSort,
     lorebookPanelActiveTag: state.lorebookPanelActiveTag,
+    lorebookPanelIncludedTags: state.lorebookPanelIncludedTags,
+    lorebookPanelExcludedTags: state.lorebookPanelExcludedTags,
+    lorebookPanelTagMode: state.lorebookPanelTagMode,
     lorebookPanelTagsExpanded: state.lorebookPanelTagsExpanded,
     botBrowserPanelSort: state.botBrowserPanelSort,
     presetPanelSort: state.presetPanelSort,
+    chatListSort: state.chatListSort,
     agentPanelSort: state.agentPanelSort,
     libraryManualOrders: state.libraryManualOrders,
     trackerPanelEnabled: state.trackerPanelEnabled,
@@ -1935,12 +2728,31 @@ export function pickPersistedUIState(state: UIState) {
     trackerPanelCollapsedSections: state.trackerPanelCollapsedSections,
     trackerPanelSectionOrder: state.trackerPanelSectionOrder,
     theme: state.theme,
+    themeAuto: state.themeAuto,
+    themeDayStart: state.themeDayStart,
+    themeNightStart: state.themeNightStart,
     appBackgroundColor: state.appBackgroundColor,
     appAccentColor: state.appAccentColor,
+    appBackgroundColorLight: state.appBackgroundColorLight,
+    appAccentColorLight: state.appAccentColorLight,
+    themeOwnLook: state.themeOwnLook,
+    characterThemeDefaults: state.characterThemeDefaults,
+    chatArtBehindPanels: state.chatArtBehindPanels,
+    a11yLineHeight: state.a11yLineHeight,
+    a11yLetterSpacing: state.a11yLetterSpacing,
+    a11yStrongFocus: state.a11yStrongFocus,
+    a11yContrast: state.a11yContrast,
+    a11yColorBlindSafe: state.a11yColorBlindSafe,
+    a11yBackdropStrength: state.a11yBackdropStrength,
     appAccentPulseMode: state.appAccentPulseMode,
     appAccentRgbMode: state.appAccentRgbMode,
+    tintMenus: state.tintMenus,
     customCursorEnabled: state.customCursorEnabled,
     reduceAmbientEffects: state.reduceAmbientEffects,
+    a11yReduceMotion: state.a11yReduceMotion,
+    diceRollsAsText: state.diceRollsAsText,
+    uiStyleOverrides: state.uiStyleOverrides,
+    uiStylePresets: state.uiStylePresets,
     mariPanelSortMode: state.mariPanelSortMode,
     omnibarAsideEnabled: state.omnibarAsideEnabled,
     omnibarAsideDisclosed: state.omnibarAsideDisclosed,
@@ -1953,12 +2765,13 @@ export function pickPersistedUIState(state: UIState) {
     omnibarWindowWidthRem: normalizeOmnibarWindowWidthRem(state.omnibarWindowWidthRem),
     omnibarWindowHeightRem: normalizeOmnibarWindowHeightRem(state.omnibarWindowHeightRem),
     mariAppearancePackId: getMariAppearancePack(state.mariAppearancePackId).id,
+    mariSeasonChoices: state.mariSeasonChoices,
     mariUnlockedPackIds: state.mariUnlockedPackIds,
-    mariSeasonOptOut: state.mariSeasonOptOut,
     chatBackground: state.chatBackground,
     recentChatBackgrounds: state.recentChatBackgrounds,
     defaultRoleplayBackground: state.defaultRoleplayBackground,
     chatBackgroundBlur: state.chatBackgroundBlur,
+    chatBackgroundOverlays: state.chatBackgroundOverlays,
     conversationBackgroundImageOpacity: state.conversationBackgroundImageOpacity,
     fontSize: state.fontSize,
     language: state.language,
@@ -1977,16 +2790,20 @@ export function pickPersistedUIState(state: UIState) {
     enableStreaming: state.enableStreaming,
     debugMode: state.debugMode,
     showPaidAgentConnectionWarning: state.showPaidAgentConnectionWarning,
+    showChatModelPickNotice: state.showChatModelPickNotice,
     streamingSpeed: state.streamingSpeed,
     gameInstantTextReveal: state.gameInstantTextReveal,
     gameMiddleMouseNav: state.gameMiddleMouseNav,
     gameDialogueDisplayMode: state.gameDialogueDisplayMode,
     gameNarrationCollapsed: state.gameNarrationCollapsed,
     chatListBackgrounds: state.chatListBackgrounds,
+    chatListShowTime: state.chatListShowTime,
+    chatListShowMessages: state.chatListShowMessages,
     gameTextSpeed: state.gameTextSpeed,
     gameAutoPlayDelay: state.gameAutoPlayDelay,
     queueImageGenerationRequests: state.queueImageGenerationRequests,
     reviewImagePromptsBeforeSend: state.reviewImagePromptsBeforeSend,
+    composerPictureWritesPrompt: state.composerPictureWritesPrompt,
     saveGeneratedImagesAsWebp: state.saveGeneratedImagesAsWebp,
     generatedImageWebpQuality: state.generatedImageWebpQuality,
     autoSaveGeneratedImagesToGalleries: state.autoSaveGeneratedImagesToGalleries,
@@ -2007,7 +2824,11 @@ export function pickPersistedUIState(state: UIState) {
     conversationMessageStyle: state.conversationMessageStyle,
     alwaysDisplayConversationSwipeMenu: state.alwaysDisplayConversationSwipeMenu,
     alwaysDisplayRoleplaySwipeMenu: state.alwaysDisplayRoleplaySwipeMenu,
+    confirmTouchRegenerate: state.confirmTouchRegenerate,
     conversationAvatarShape: state.conversationAvatarShape,
+    phoneChatAvatars: state.phoneChatAvatars,
+    conversationBubbleWidthPercent: normalizeConversationWidthPercent(state.conversationBubbleWidthPercent),
+    conversationMessageBoxWidthPercent: normalizeConversationWidthPercent(state.conversationMessageBoxWidthPercent),
     showTimestamps: state.showTimestamps,
     showModelName: state.showModelName,
     showTokenUsage: state.showTokenUsage,
@@ -2023,7 +2844,9 @@ export function pickPersistedUIState(state: UIState) {
     showQuickReplyImpersonate: state.showQuickReplyImpersonate,
     customQuickReplies: state.customQuickReplies,
     chatSettingsExpandedSections: state.chatSettingsExpandedSections,
+    ultrawideHiddenPanels: state.ultrawideHiddenPanels,
     confirmBeforeDelete: state.confirmBeforeDelete,
+    confirmBeforeDeleteChosen: state.confirmBeforeDeleteChosen,
     includeReasoningInExports: state.includeReasoningInExports,
     includePrivateNotesInExports: state.includePrivateNotesInExports,
     messagesPerPage: state.messagesPerPage,
@@ -2040,6 +2863,7 @@ export function pickPersistedUIState(state: UIState) {
     ttsLineVolume: state.ttsLineVolume,
     chibiProfessorMariEnabled: state.chibiProfessorMariEnabled,
     professorMariSuggestionsEnabled: state.professorMariSuggestionsEnabled,
+    professorMariSuggestionsCollapsed: state.professorMariSuggestionsCollapsed,
     omnibarSuggestionsEnabled: state.omnibarSuggestionsEnabled,
     achievementsEnabled: state.achievementsEnabled,
     seasonalThemesDisabled: state.seasonalThemesDisabled,
@@ -2049,24 +2873,34 @@ export function pickPersistedUIState(state: UIState) {
     musicPlayerSource: state.musicPlayerSource,
     youtubePlayerVolume: state.youtubePlayerVolume,
     localMusicPlayerVolume: state.localMusicPlayerVolume,
+    packageMusicPlayerVolume: state.packageMusicPlayerVolume,
     conversationCallVoiceVolume: state.conversationCallVoiceVolume,
     conversationCallVoiceMuted: state.conversationCallVoiceMuted,
     spotifyMobileWidgetCollapsed: state.spotifyMobileWidgetCollapsed,
     spotifyMobileWidgetPosition: state.spotifyMobileWidgetPosition,
     intuitiveSwipeNavigation: state.intuitiveSwipeNavigation,
     intuitiveSwipeRerollLatest: state.intuitiveSwipeRerollLatest,
+    swipeGestures: state.swipeGestures,
     editLastMessageOnArrowUp: state.editLastMessageOnArrowUp,
     editMessageOnDoubleClick: state.editMessageOnDoubleClick,
+    contextMenusEnabled: state.contextMenusEnabled,
+    contextMenuSurfaces: state.contextMenuSurfaces,
     summaryPopoverSettings: state.summaryPopoverSettings,
     scenePromptPreferences: state.scenePromptPreferences,
     chatFontColor: state.chatFontColor,
     defaultDialogueColor: state.defaultDialogueColor,
     chatChromeTextColor: state.chatChromeTextColor,
+    chatFontColorLight: state.chatFontColorLight,
+    defaultDialogueColorLight: state.defaultDialogueColorLight,
+    chatChromeTextColorLight: state.chatChromeTextColorLight,
+    hideMessageNameRule: state.hideMessageNameRule,
+    allowThemeHtml: state.allowThemeHtml,
     chatFontOpacity: state.chatFontOpacity,
     roleplayReducedPaintEffects: state.roleplayReducedPaintEffects,
     showRoleplayThinkingInMessages: state.showRoleplayThinkingInMessages,
     keepRoleplayThinkingExpanded: state.keepRoleplayThinkingExpanded,
     gameTextEffectsEnabled: state.gameTextEffectsEnabled,
+    // This device only: pickSyncedSettings leaves them out.
     roleplayAvatarStyle: state.roleplayAvatarStyle,
     roleplayAvatarScale: state.roleplayAvatarScale,
     roleplayAvatarsScrollable: state.roleplayAvatarsScrollable,
@@ -2085,6 +2919,7 @@ export function pickPersistedUIState(state: UIState) {
     gameFullBodySpriteScale: state.gameFullBodySpriteScale,
     textStrokeWidth: state.textStrokeWidth,
     textStrokeColor: state.textStrokeColor,
+    textStrokeColorLight: state.textStrokeColorLight,
     visualTheme: state.visualTheme,
     convoGradient: state.convoGradient,
     enterToSendRP: state.enterToSendRP,
@@ -2097,10 +2932,14 @@ export function pickPersistedUIState(state: UIState) {
     customThemes: state.customThemes,
     hasCompletedOnboarding: state.hasCompletedOnboarding,
     chatHelpSeenModes: state.chatHelpSeenModes,
+    walkthroughDevicesSeen: state.walkthroughDevicesSeen,
+    aiBasicsOfferAnswered: state.aiBasicsOfferAnswered,
     chatHelpButtonHidden: state.chatHelpButtonHidden,
+    featureTipsEnabled: state.featureTipsEnabled,
     linkApiBannerDismissed: state.linkApiBannerDismissed,
     connectionsUpgradeNoteDismissed: state.connectionsUpgradeNoteDismissed,
     connectionsCollapsed: state.connectionsCollapsed,
+    composerMenuPins: state.composerMenuPins,
     showCostBadges: state.showCostBadges,
     connectionsGroupBy: state.connectionsGroupBy,
     connectionPanelSort: state.connectionPanelSort,
@@ -2118,12 +2957,14 @@ export function pickPersistedUIState(state: UIState) {
     rpNotificationSound: state.rpNotificationSound,
     gameNotificationSound: state.gameNotificationSound,
     notificationSoundsOnlyWhenUnfocused: state.notificationSoundsOnlyWhenUnfocused,
-    notificationPosition: state.notificationPosition,
+    toastPosition: state.toastPosition,
+    showIllustratorReasonToasts: state.showIllustratorReasonToasts,
     chatWizardDefaults: state.chatWizardDefaults,
     conversationBrowserNotifications: state.conversationBrowserNotifications,
     conversationMobileNotifications: state.conversationMobileNotifications,
     generationBrowserNotifications: state.generationBrowserNotifications,
     generationMobileNotifications: state.generationMobileNotifications,
+    notificationsWhenFocused: state.notificationsWhenFocused,
     customConversationPrompt: state.customConversationPrompt,
     scheduleGenerationPreferences: state.scheduleGenerationPreferences,
     conversationTimeZone: state.conversationTimeZone,
@@ -2133,6 +2974,8 @@ export function pickPersistedUIState(state: UIState) {
     addCyoaChoicesToMessage: state.addCyoaChoicesToMessage,
     impersonatePresetId: state.impersonatePresetId,
     impersonateBlockAgents: state.impersonateBlockAgents,
+    impersonatePublicFaces: state.impersonatePublicFaces,
+    impersonateResult: state.impersonateResult,
     learnedGameSetupOptions: state.learnedGameSetupOptions,
     rememberedGameSetupText: state.rememberedGameSetupText,
   };
@@ -2155,10 +2998,11 @@ export const useUIStore = create<UIState>()(
         showHomeBrowserAddressBar: true,
         sidebarOpen: true,
         sidebarHiddenForFight: false,
-        sidebarWidth: 320,
+        sidebarWidth: SHARED_SIDEBAR_WIDTH_DEFAULT,
         rightPanelOpen: false,
-        rightPanelWidth: 320,
+        rightPanelWidth: SHARED_SIDEBAR_WIDTH_DEFAULT,
         rightPanel: "chat" as Panel,
+        sidebarSide: "right" as SidebarSide,
         trackerPanelEnabled: true,
         trackerPanelOpen: false,
         trackerPanelOpenByChatId: {},
@@ -2196,6 +3040,8 @@ export const useUIStore = create<UIState>()(
         mariFieldDraft: null,
         mariRevealField: null,
         mariWorkingField: null,
+        wardrobeRevealItem: null,
+        revealWardrobeItem: (item) => set({ wardrobeRevealItem: item }),
         mariFieldStream: null,
         mariFieldReview: null,
         mariEditorSave: null,
@@ -2204,18 +3050,45 @@ export const useUIStore = create<UIState>()(
         lastAppError: null,
         settingsTargetControlId: null,
         homeRequest: null,
-        connectionDetailReturnTab: null,
+        chatSettingsReturn: null,
+        chatSettingsRequest: null,
+        chatSummaryEntryRequest: null,
+        homeTab: "home",
+        homeBrowserFullscreen: false,
         whatsNewRequested: false,
         settingsTargetSectionId: null,
+        imageSettingsTab: null,
         modal: null,
         advancedMemoryRequest: null,
         theme: "dark" as const,
+        themeAuto: "off" as ThemeAutoMode,
+        themeDayStart: "07:00",
+        themeNightStart: "19:00",
         appBackgroundColor: "",
         appAccentColor: "",
+        appBackgroundColorLight: "",
+        appAccentColorLight: "",
+        themeOwnLook: null,
+        characterThemeDefaults: {},
+        chatArtBehindPanels: false,
+        a11yLineHeight: 1,
+        a11yLetterSpacing: 0,
+        a11yStrongFocus: false,
+        a11yContrast: "system" as const,
+        a11yColorBlindSafe: false,
+        a11yBackdropStrength: 100,
         appAccentPulseMode: getDefaultAppAccentPulseMode(),
         appAccentRgbMode: false,
+        tintMenus: false,
         customCursorEnabled: true,
         reduceAmbientEffects: false,
+        a11yReduceMotion: false,
+        diceRollsAsText: false,
+        uiStyleOverrides: {},
+        uiStylePresets: [],
+        uiStylePickMode: false,
+        uiStyleSelectedTarget: null,
+        uiStylePreview: null,
         mariPanelSortMode: "az",
         // Quick answers send a model request from Search, so they are opt-in.
         omnibarAsideEnabled: false,
@@ -2230,19 +3103,20 @@ export const useUIStore = create<UIState>()(
         omnibarWindowWidthRem: OMNIBAR_WINDOW_WIDTH_DEFAULT_REM,
         omnibarWindowHeightRem: null,
         mariAppearancePackId: "basic",
+        mariSeasonChoices: {},
         mariUnlockedPackIds: [],
-        mariSeasonOptOut: "",
-        mariSeasonPreviewOptOut: "",
         chatBackground: null,
         recentChatBackgrounds: [],
         defaultRoleplayBackground: DEFAULT_ROLEPLAY_BACKGROUND_URL,
         chatBackgroundBlur: 0,
+        chatBackgroundOverlays: "full" as ChatBackgroundOverlays,
         conversationBackgroundImageOpacity: DEFAULT_CONVERSATION_BACKGROUND_IMAGE_OPACITY,
         characterDetailId: null,
         lorebookDetailId: null,
         lorebookLinkClipboard: null,
         presetDetailId: null,
         presetDetailInitialTab: null,
+        profileDetailId: null,
         connectionDetailId: null,
         agentDetailId: null,
         toolDetailId: null,
@@ -2251,6 +3125,7 @@ export const useUIStore = create<UIState>()(
         spatialMapDetailChatId: null,
         pendingSpatialMapDraftReview: null,
         regexDetailDefaultCharacterIds: null,
+        newDraftProps: null,
         regexDetailDefaultPresetIds: null,
         regexDetailReturn: null,
         characterDetailInitialTab: null,
@@ -2259,6 +3134,8 @@ export const useUIStore = create<UIState>()(
         lorebookDetailInitialField: null,
         personaDetailInitialTab: null,
         botBrowserOpen: false,
+        botBrowserKind: "cards" as BotBrowserKind,
+        botBrowserCardLookup: null as BotBrowserCardLookup | null,
         gameAssetsBrowserOpen: false,
         noodleOpen: false,
         noodleSelectedPersonaId: null,
@@ -2270,27 +3147,37 @@ export const useUIStore = create<UIState>()(
         characterLibrarySelectedId: null,
         characterLibraryInitialId: null,
         personaLibrarySelectedId: null,
+        lorebookLibrarySelectedId: null,
         characterLibrarySort: "name-asc" as CharacterLibrarySort,
-        personaLibrarySort: "name-asc" as ResourcePanelSort,
+        personaLibrarySort: "name-asc" as LibrarySort,
+        lorebookLibrarySort: "name-asc" as LibrarySort,
         characterPanelSearch: "",
         characterPanelIncludedTags: [],
         characterPanelExcludedTags: [],
+        characterPanelTagMode: "all" as "all" | "any",
         characterPanelTagsExpanded: false,
         characterPanelFavoriteFilter: "all" as CharacterPanelFavoriteFilter,
         characterPanelScrollTop: 0,
         characterLibraryScrollTop: 0,
         personaLibraryScrollTop: 0,
+        lorebookLibraryScrollTop: 0,
         lorebookPanelCategory: "all" as LorebookPanelCategory,
         lorebookPanelSearch: "",
         lorebookPanelSort: "name-asc" as LorebookPanelSort,
         lorebookPanelActiveTag: null,
+        lorebookPanelIncludedTags: [],
+        lorebookPanelExcludedTags: [],
+        lorebookPanelTagMode: "all" as "all" | "any",
         lorebookPanelTagsExpanded: false,
         botBrowserPanelSort: "name-asc" as ResourcePanelSort,
-        presetPanelSort: "name-asc" as ResourcePanelSort,
+        presetPanelSort: "name-asc" as LibrarySort,
+        chatListSort: "recent" as ChatListSort,
         agentPanelSort: "name-asc" as ResourcePanelSort,
         libraryManualOrders: {},
         editorDirty: false,
+        connectionSaving: false,
         detailReturnRightPanel: null,
+        mainSurfaceHistory: [],
 
         // Settings defaults
         fontSize: 17 as FontSize,
@@ -2310,16 +3197,20 @@ export const useUIStore = create<UIState>()(
         enableStreaming: true,
         debugMode: false,
         showPaidAgentConnectionWarning: true,
+        showChatModelPickNotice: true,
         streamingSpeed: 50,
         gameInstantTextReveal: false,
         gameMiddleMouseNav: false,
         gameDialogueDisplayMode: "classic" as GameDialogueDisplayMode,
         gameNarrationCollapsed: false,
         chatListBackgrounds: "hover" as ChatListBackgroundMode,
+        chatListShowTime: true,
+        chatListShowMessages: true,
         gameTextSpeed: 50,
         gameAutoPlayDelay: 3000,
         queueImageGenerationRequests: true,
         reviewImagePromptsBeforeSend: false,
+        composerPictureWritesPrompt: false,
         saveGeneratedImagesAsWebp: false,
         generatedImageWebpQuality: 95,
         autoSaveGeneratedImagesToGalleries: true,
@@ -2340,7 +3231,11 @@ export const useUIStore = create<UIState>()(
         conversationMessageStyle: "classic" as ConversationMessageStyle,
         alwaysDisplayConversationSwipeMenu: true,
         alwaysDisplayRoleplaySwipeMenu: true,
+        confirmTouchRegenerate: true,
         conversationAvatarShape: "circle" as ConversationAvatarShape,
+        phoneChatAvatars: "mini" as PhoneChatAvatars,
+        conversationBubbleWidthPercent: null,
+        conversationMessageBoxWidthPercent: null,
         showTimestamps: false,
         showModelName: false,
         showTokenUsage: false,
@@ -2350,13 +3245,15 @@ export const useUIStore = create<UIState>()(
         showCharactersInPersonaPickers: false,
         guideGenerations: false,
         keepGuidanceAfterRegenerate: true,
-        showQuickRepliesMenu: false,
+        showQuickRepliesMenu: true,
         showQuickReplyPostOnly: true,
         showQuickReplyGuide: true,
         showQuickReplyImpersonate: true,
         customQuickReplies: [],
         chatSettingsExpandedSections: {},
-        confirmBeforeDelete: true,
+        ultrawideHiddenPanels: {},
+        confirmBeforeDelete: false,
+        confirmBeforeDeleteChosen: false,
         includeReasoningInExports: false,
         includePrivateNotesInExports: false,
         messagesPerPage: 20,
@@ -2373,6 +3270,7 @@ export const useUIStore = create<UIState>()(
         ttsLineVolume: 50,
         chibiProfessorMariEnabled: true,
         professorMariSuggestionsEnabled: true,
+        professorMariSuggestionsCollapsed: false,
         omnibarSuggestionsEnabled: true,
         achievementsEnabled: true,
         seasonalThemesDisabled: false,
@@ -2383,26 +3281,36 @@ export const useUIStore = create<UIState>()(
         musicPlayerSource: "youtube" as MusicPlayerSource,
         youtubePlayerVolume: 70,
         localMusicPlayerVolume: 70,
+        packageMusicPlayerVolume: 70,
         conversationCallVoiceVolume: 100,
         conversationCallVoiceMuted: false,
         spotifyMobileWidgetCollapsed: true,
         spotifyMobileWidgetPosition: { ...DEFAULT_MOBILE_MUSIC_WIDGET_POSITION },
         intuitiveSwipeNavigation: false,
         intuitiveSwipeRerollLatest: false,
+        swipeGestures: true,
         editLastMessageOnArrowUp: true,
         editMessageOnDoubleClick: true,
+        contextMenusEnabled: true,
+        contextMenuSurfaces: { ...DEFAULT_CONTEXT_MENU_SURFACES },
         summaryPopoverSettings: DEFAULT_SUMMARY_POPOVER_SETTINGS,
         scenePromptPreferences: DEFAULT_SCENE_PROMPT_PREFERENCES,
         sceneOriginFocus: null,
         chatFontColor: "",
         defaultDialogueColor: "",
         chatChromeTextColor: "",
+        chatFontColorLight: "",
+        defaultDialogueColorLight: "",
+        chatChromeTextColorLight: "",
+        hideMessageNameRule: false,
+        allowThemeHtml: false,
         chatFontOpacity: 90,
         roleplayReducedPaintEffects: false,
         showRoleplayThinkingInMessages: false,
         keepRoleplayThinkingExpanded: false,
         gameTextEffectsEnabled: true,
         roleplayAvatarStyle: "circles" as RoleplayAvatarStyle,
+        chatAvatarStyleOverride: null,
         roleplayAvatarScale: 1,
         roleplayAvatarsScrollable: false,
         roleplayStretchMessages: false,
@@ -2420,6 +3328,7 @@ export const useUIStore = create<UIState>()(
         gameFullBodySpriteScale: 1.35,
         textStrokeWidth: 0.5,
         textStrokeColor: "#000000",
+        textStrokeColorLight: "",
         visualTheme: "default" as VisualTheme,
         convoGradient: {
           dark: { from: "#0a0a0e", to: "#1c2133" },
@@ -2429,12 +3338,14 @@ export const useUIStore = create<UIState>()(
         rpNotificationSound: true,
         gameNotificationSound: true,
         notificationSoundsOnlyWhenUnfocused: false,
-        notificationPosition: "top",
+        toastPosition: "bottom",
+        showIllustratorReasonToasts: false,
         chatWizardDefaults: {},
         conversationBrowserNotifications: false,
         conversationMobileNotifications: false,
         generationBrowserNotifications: false,
         generationMobileNotifications: false,
+        notificationsWhenFocused: false,
         customConversationPrompt: null,
         scheduleGenerationPreferences: "",
         conversationTimeZone: detectConversationTimeZone(),
@@ -2450,10 +3361,14 @@ export const useUIStore = create<UIState>()(
         hasMigratedCustomThemesToServer: false,
         hasCompletedOnboarding: false,
         chatHelpSeenModes: [],
+        walkthroughDevicesSeen: [],
+        aiBasicsOfferAnswered: false,
         chatHelpButtonHidden: false,
+        featureTipsEnabled: true,
         linkApiBannerDismissed: false,
         connectionsUpgradeNoteDismissed: false,
         connectionsCollapsed: [],
+        composerMenuPins: normalizeComposerMenuPins(DEFAULT_COMPOSER_MENU_PINS),
         showCostBadges: true,
         connectionsGroupBy: "connection",
         connectionPanelSort: "name-asc",
@@ -2472,6 +3387,7 @@ export const useUIStore = create<UIState>()(
         omnibarOpen: false,
         omnibarSettings: null,
         mariPaneVisible: false,
+        mariPageVisible: false,
 
         // Impersonate settings defaults
         impersonatePromptTemplate: "",
@@ -2480,6 +3396,8 @@ export const useUIStore = create<UIState>()(
         addCyoaChoicesToMessage: false,
         impersonatePresetId: null,
         impersonateBlockAgents: false,
+        impersonatePublicFaces: false,
+        impersonateResult: "post",
 
         toggleSidebar: () =>
           set((s) => {
@@ -2501,6 +3419,7 @@ export const useUIStore = create<UIState>()(
           set({ sidebarWidth: Math.max(SIDEBAR_WIDTH_MIN, Math.min(SIDEBAR_WIDTH_MAX, width)) }),
         setRightPanelWidth: (width) =>
           set({ rightPanelWidth: Math.max(RIGHT_PANEL_WIDTH_MIN, Math.min(RIGHT_PANEL_WIDTH_MAX, width)) }),
+        setSidebarSide: (side) => set({ sidebarSide: normalizeSidebarSide(side) }),
         toggleTrackerPanel: (chatId) =>
           set((s) => {
             const trackerPanelOpen = s.trackerPanelEnabled ? !s.trackerPanelOpen : false;
@@ -2569,8 +3488,8 @@ export const useUIStore = create<UIState>()(
 
         openRightPanel: (panel) =>
           set(() => {
-            const mobile = isMobileShellViewport();
             dismissChatFloatingUiForMobilePanel(true);
+            const mobile = isMobileShellViewport();
             return {
               rightPanelOpen: true,
               rightPanel: panel,
@@ -2581,8 +3500,8 @@ export const useUIStore = create<UIState>()(
         toggleRightPanel: (panel) =>
           set((s) => {
             if (s.rightPanelOpen && s.rightPanel === panel) return { rightPanelOpen: false };
-            const mobile = isMobileShellViewport();
             dismissChatFloatingUiForMobilePanel(true);
+            const mobile = isMobileShellViewport();
             return {
               rightPanelOpen: true,
               rightPanel: panel,
@@ -2605,28 +3524,155 @@ export const useUIStore = create<UIState>()(
         setSettingsTargetControlId: (controlId) => set({ settingsTargetControlId: controlId }),
         requestHome: (homeRequest) => set({ homeRequest }),
         consumeHomeRequest: () => set({ homeRequest: null }),
+        setChatSettingsReturn: (chatSettingsReturn) => set({ chatSettingsReturn }),
+        consumeChatSettingsRequest: () => set({ chatSettingsRequest: null }),
+        requestChatSummaryEntry: (chatId, entryId) => set({ chatSummaryEntryRequest: { chatId, entryId } }),
+        consumeChatSummaryEntryRequest: () => set({ chatSummaryEntryRequest: null }),
+        setHomeTab: (homeTab) => set({ homeTab }),
+        setHomeBrowserFullscreen: (homeBrowserFullscreen) => set({ homeBrowserFullscreen }),
         requestWhatsNew: () => set({ whatsNewRequested: true }),
         consumeWhatsNewRequest: () => set({ whatsNewRequested: false }),
         setSettingsTargetSectionId: (sectionId) => set({ settingsTargetSectionId: sectionId }),
+        openImageSettings: (tab) => {
+          set({ imageSettingsTab: tab ?? null });
+          get().openProfileDetail(IMAGE_SETTINGS_PROFILE_ID);
+        },
+        setImageSettingsTab: (imageSettingsTab) => set({ imageSettingsTab }),
         openModal: (type, props) => {
+          // UI overhaul: New character, persona, lorebook and preset open a draft editor (NewItemDraft.tsx), not a
+          // create window; nothing is saved until Save (owner's call, QC panel 7 p2-04). A persona made from a chat's
+          // persona picker keeps its quick window, since it becomes that chat's persona without leaving the chat.
+          const draftOpen = NEW_DRAFT_OPENERS[type];
+          if (draftOpen && isOverhaulLook() && !props?.forChatId) {
+            const s = get();
+            const keep = {
+              characterLibrarySelectedId: s.characterLibrarySelectedId,
+              personaLibrarySelectedId: s.personaLibrarySelectedId,
+            };
+            draftOpen(s, "__new__");
+            set({ ...keep, modal: null, newDraftProps: { ...props, openedAt: Date.now() } });
+            return;
+          }
           // UI overhaul: Docs open as a tab (the Docs page on phones) instead of a modal.
           if (type === "docs-viewer" && isOverhaulLook()) {
-            const initialDoc = typeof props?.initialDoc === "string" ? props.initialDoc : null;
+            // A downloadable agent's help reads its package's guides on the Docs page ("pkg:<id>/<guide>").
+            const initialDoc =
+              typeof props?.packageId === "string"
+                ? `pkg:${props.packageId}/overview`
+                : typeof props?.initialDoc === "string"
+                  ? props.initialDoc
+                  : null;
             get().closeAllDetails();
             useOverhaulStore.getState().openDocs(initialDoc, { newTab: Boolean(props?.newTab) });
             return;
+          }
+          // UI overhaul: the shortcut list is Settings › Shortcuts (AppShell opens it), not a window.
+          if (type === "keyboard-shortcuts" && isOverhaulLook()) {
+            window.dispatchEvent(new Event(OPEN_SHORTCUTS_PAGE_EVENT));
+            return;
+          }
+          // UI overhaul: Chat Variables' State editor is a page inside that chat's Chat settings.
+          if (type === "chat-variables-editor" && typeof props?.chatId === "string" && isOverhaulLook()) {
+            openChatSettingsSubpage(props.chatId, "variables");
+            return;
+          }
+          // UI overhaul: a job's settings and the built-in model are Connections pages, not windows.
+          if (type === "job-settings" && typeof props?.job === "string" && isOverhaulLook()) {
+            get().openConnectionDetail(`job-settings:${props.job}`);
+            return;
+          }
+          if (type === "device-detail" && isOverhaulLook()) {
+            get().openConnectionDetail(
+              import.meta.env.VITE_MARINARA_LITE === "true" ? "device:decision" : "device:local-model",
+            );
+            return;
+          }
+          // UI overhaul: an account is a page (desktop: in the Connections viewer, beside its models).
+          if (type === "connection-account" && typeof props?.accountId === "string") {
+            const overhaul = useOverhaulStore.getState();
+            if (overhaul.enabled) {
+              get().openConnectionDetail(
+                `${props.replaceKey === true ? "account-key:" : "account:"}${props.accountId}`,
+              );
+              return;
+            }
           }
           set({ modal: { type, props } });
         },
         closeModal: () => set({ modal: null }),
         setAdvancedMemoryRequest: (advancedMemoryRequest) => set({ advancedMemoryRequest }),
-        setTheme: (theme) => set({ theme }),
+        // Picking Dark or Light by hand stops the automatic switch.
+        setTheme: (theme) => set({ theme, themeAuto: "off" }),
+        setThemeAuto: (mode) => set({ themeAuto: mode }),
+        setThemeDayHours: (dayStart, nightStart) =>
+          set({
+            themeDayStart: normalizeClock(dayStart, "07:00"),
+            themeNightStart: normalizeClock(nightStart, "19:00"),
+          }),
         setAppBackgroundColor: (color) => set({ appBackgroundColor: normalizeAppBackgroundColor(color) }),
+        saveUiStyleOverride: (target, override) =>
+          set((state) => {
+            const next = { ...state.uiStyleOverrides };
+            const clean = normalizeUiStyleOverride(override);
+            if (clean) next[target] = clean;
+            else delete next[target];
+            // The overhaul keeps Background color (per scheme) as its own setting; the UI Editor's Whole app
+            // background paints over it while set and never clears it.
+            return { uiStyleOverrides: next };
+          }),
+        resetUiStyleOverrides: () => set({ uiStyleOverrides: {}, uiStylePreview: null }),
+        saveUiStylePreset: (name) =>
+          set((state) => {
+            const [fresh] = normalizeUiStylePresets([{ id: "new", name, overrides: state.uiStyleOverrides }]);
+            if (!fresh) return {};
+            const same = state.uiStylePresets.find((preset) => preset.name.toLowerCase() === fresh.name.toLowerCase());
+            if (same) {
+              return {
+                uiStylePresets: state.uiStylePresets.map((preset) =>
+                  preset === same ? { ...preset, overrides: fresh.overrides } : preset,
+                ),
+              };
+            }
+            const id =
+              globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+            return { uiStylePresets: normalizeUiStylePresets([...state.uiStylePresets, { ...fresh, id }]) };
+          }),
+        applyUiStylePreset: (id) =>
+          set((state) => {
+            const preset = state.uiStylePresets.find((candidate) => candidate.id === id);
+            return preset ? { uiStyleOverrides: { ...preset.overrides }, uiStylePreview: null } : {};
+          }),
+        deleteUiStylePreset: (id) =>
+          set((state) => ({ uiStylePresets: state.uiStylePresets.filter((preset) => preset.id !== id) })),
+        setUiStylePickMode: (uiStylePickMode) => set({ uiStylePickMode }),
+        setUiStyleSelectedTarget: (uiStyleSelectedTarget) => set({ uiStyleSelectedTarget }),
+        setUiStylePreview: (uiStylePreview) => set({ uiStylePreview }),
         setAppAccentColor: (color) => set({ appAccentColor: normalizeAppAccentColor(color) }),
+        setAppBackgroundColorLight: (color) => set({ appBackgroundColorLight: normalizeAppBackgroundColor(color) }),
+        setAppAccentColorLight: (color) => set({ appAccentColorLight: normalizeAppAccentColor(color) }),
+        setThemeOwnLook: (look) => set({ themeOwnLook: look }),
+        setCharacterThemeDefault: (characterId, themeId) =>
+          set((state) => {
+            const next = { ...state.characterThemeDefaults };
+            if (themeId === null) delete next[characterId];
+            else next[characterId] = themeId;
+            return { characterThemeDefaults: next };
+          }),
+        setChatArtBehindPanels: (enabled) => set({ chatArtBehindPanels: enabled }),
+        setA11yLineHeight: (value) => set({ a11yLineHeight: clampA11y(value, 1, 2, 1) }),
+        setA11yLetterSpacing: (value) => set({ a11yLetterSpacing: clampA11y(value, 0, 0.2, 0) }),
+        setA11yStrongFocus: (enabled) => set({ a11yStrongFocus: enabled }),
+        setA11yContrast: (value) => set({ a11yContrast: value }),
+        setA11yColorBlindSafe: (enabled) => set({ a11yColorBlindSafe: enabled }),
+        setA11yBackdropStrength: (strength) =>
+          set({ a11yBackdropStrength: Math.max(0, Math.min(100, Math.round(Number(strength) || 0))) }),
         setAppAccentPulseMode: (enabled) => set({ appAccentPulseMode: enabled }),
         setAppAccentRgbMode: (enabled) => set({ appAccentRgbMode: enabled }),
+        setTintMenus: (enabled) => set({ tintMenus: enabled }),
         setCustomCursorEnabled: (enabled) => set({ customCursorEnabled: enabled }),
         setReduceAmbientEffects: (enabled) => set({ reduceAmbientEffects: enabled }),
+        setA11yReduceMotion: (enabled) => set({ a11yReduceMotion: enabled }),
+        setDiceRollsAsText: (enabled) => set({ diceRollsAsText: enabled }),
         setMariPanelSortMode: (mode) => set({ mariPanelSortMode: mode }),
         setOmnibarAsideEnabled: (enabled) => set({ omnibarAsideEnabled: enabled }),
         setOmnibarAsideDisclosed: (disclosed) => set({ omnibarAsideDisclosed: disclosed }),
@@ -2639,17 +3685,18 @@ export const useUIStore = create<UIState>()(
         setMariCompanionRoot: (root) => set({ mariCompanionRoot: root }),
         setOmnibarWindowWidthRem: (width) => set({ omnibarWindowWidthRem: normalizeOmnibarWindowWidthRem(width) }),
         setOmnibarWindowHeightRem: (height) => set({ omnibarWindowHeightRem: normalizeOmnibarWindowHeightRem(height) }),
-        // A dated pack is never stored: picking it clears the opt-out, so the user's own pick returns after its window.
-        // A preview page keeps its opt-out unsaved, so trying the preview never opts out of the real holiday.
-        setMariAppearancePack: (packId) => {
-          const pack = getMariAppearancePack(packId);
-          const state = get();
-          const seasonal = activeSeasonalMariPack(seasonalThemeFor(state).themeId);
-          const optOut = (key: string) =>
-            state.seasonalPreview ? { mariSeasonPreviewOptOut: key } : { mariSeasonOptOut: key };
-          if (pack.season) set(optOut(""));
-          else set({ mariAppearancePackId: pack.id, ...(seasonal && optOut(mariSeasonKey(seasonal))) });
-        },
+        setMariAppearancePack: (packId) =>
+          set((state) => {
+            const season = activeMariSeason(state, new Date());
+            const id = getMariAppearancePack(packId).id;
+            if (!season) return { mariAppearancePackId: id };
+            return {
+              mariSeasonChoices: {
+                ...state.mariSeasonChoices,
+                [season.themeId]: { year: season.year, packId: id },
+              },
+            };
+          }),
         markMariPackUnlocked: (packId) =>
           set((state) =>
             state.mariUnlockedPackIds.includes(packId)
@@ -2667,29 +3714,39 @@ export const useUIStore = create<UIState>()(
         setDefaultRoleplayBackground: (url) =>
           set({ defaultRoleplayBackground: normalizeDefaultRoleplayBackground(url) }),
         setChatBackgroundBlur: (v) => set({ chatBackgroundBlur: Math.max(0, Math.min(24, Math.round(v))) }),
+        setChatBackgroundOverlays: (v) => set({ chatBackgroundOverlays: normalizeChatBackgroundOverlays(v) }),
         setConversationBackgroundImageOpacity: (v) =>
           set({ conversationBackgroundImageOpacity: normalizeConversationBackgroundImageOpacity(v) }),
         setCharacterLibrarySelectedId: (id) => set({ characterLibrarySelectedId: id }),
         setPersonaLibrarySelectedId: (id) => set({ personaLibrarySelectedId: id }),
+        setLorebookLibrarySelectedId: (id) => set({ lorebookLibrarySelectedId: id }),
         setCharacterLibrarySort: (sort) => set({ characterLibrarySort: normalizeCharacterLibrarySort(sort) }),
-        setPersonaLibrarySort: (sort) => set({ personaLibrarySort: normalizeBasicPanelSort(sort) }),
-        setCharacterPanelSearch: (search) => set({ characterPanelSearch: normalizePanelText(search) }),
+        setPersonaLibrarySort: (sort) => set({ personaLibrarySort: normalizeLibrarySort(sort) }),
+        setLorebookLibrarySort: (sort) => set({ lorebookLibrarySort: normalizeLibrarySort(sort) }),
+        setCharacterPanelSearch: (search) => set({ characterPanelSearch: stringOrEmpty(search) }),
         setCharacterPanelIncludedTags: (tags) => set({ characterPanelIncludedTags: normalizePanelStringArray(tags) }),
         setCharacterPanelExcludedTags: (tags) => set({ characterPanelExcludedTags: normalizePanelStringArray(tags) }),
+        setCharacterPanelTagMode: (mode) => set({ characterPanelTagMode: mode === "any" ? "any" : "all" }),
         setCharacterPanelTagsExpanded: (expanded) => set({ characterPanelTagsExpanded: expanded }),
         setCharacterPanelFavoriteFilter: (filter) =>
           set({ characterPanelFavoriteFilter: normalizeCharacterPanelFavoriteFilter(filter) }),
         setCharacterPanelScrollTop: (scrollTop) => set({ characterPanelScrollTop: normalizeScrollTop(scrollTop) }),
         setCharacterLibraryScrollTop: (scrollTop) => set({ characterLibraryScrollTop: normalizeScrollTop(scrollTop) }),
         setPersonaLibraryScrollTop: (scrollTop) => set({ personaLibraryScrollTop: normalizeScrollTop(scrollTop) }),
+        setLorebookLibraryScrollTop: (scrollTop) => set({ lorebookLibraryScrollTop: normalizeScrollTop(scrollTop) }),
         setLorebookPanelCategory: (category) =>
           set({ lorebookPanelCategory: normalizeLorebookPanelCategory(category) }),
-        setLorebookPanelSearch: (search) => set({ lorebookPanelSearch: normalizePanelText(search) }),
+        setLorebookPanelSearch: (search) => set({ lorebookPanelSearch: stringOrEmpty(search) }),
         setLorebookPanelSort: (sort) => set({ lorebookPanelSort: normalizeLorebookPanelSort(sort) }),
         setLorebookPanelActiveTag: (tag) => set({ lorebookPanelActiveTag: tag ? tag.trim() || null : null }),
+        setLorebookPanelIncludedTags: (tags) =>
+          set({ lorebookPanelIncludedTags: normalizePanelStringArray(tags), lorebookPanelActiveTag: null }),
+        setLorebookPanelExcludedTags: (tags) => set({ lorebookPanelExcludedTags: normalizePanelStringArray(tags) }),
+        setLorebookPanelTagMode: (mode) => set({ lorebookPanelTagMode: mode === "any" ? "any" : "all" }),
         setLorebookPanelTagsExpanded: (expanded) => set({ lorebookPanelTagsExpanded: expanded }),
         setBotBrowserPanelSort: (sort) => set({ botBrowserPanelSort: normalizeBasicPanelSort(sort) }),
-        setPresetPanelSort: (sort) => set({ presetPanelSort: normalizeBasicPanelSort(sort) }),
+        setPresetPanelSort: (sort) => set({ presetPanelSort: normalizeLibrarySort(sort) }),
+        setChatListSort: (sort) => set({ chatListSort: normalizeChatListSort(sort) }),
         setAgentPanelSort: (sort) => set({ agentPanelSort: normalizeBasicPanelSort(sort) }),
         setLibraryManualOrder: (kind, order) =>
           set((state) => ({ libraryManualOrders: { ...state.libraryManualOrders, [kind]: order } })),
@@ -2698,501 +3755,304 @@ export const useUIStore = create<UIState>()(
             const preserveCharacterLibrary =
               options?.preserveCharacterLibrary ?? (s.characterLibraryOpen && s.cardLibraryKind === "characters");
             return {
-              characterDetailId: id,
+              ...enterMainSurface(s, {
+                characterDetailId: id,
+                characterLibraryOpen: preserveCharacterLibrary ? s.characterLibraryOpen : false,
+              }),
               characterDetailInitialTab: options?.initialTab ?? null,
               // In the same patch as the navigation, so a refused editor leave drops it too.
               mariRevealField: options?.revealField ? { entityId: id, path: options.revealField } : null,
-              lorebookDetailId: null,
-              presetDetailId: null,
-              connectionDetailId: null,
-              agentDetailId: null,
-              toolDetailId: null,
-              personaDetailId: null,
-              regexDetailId: null,
-              spatialMapDetailChatId: null,
-              characterLibraryOpen: preserveCharacterLibrary ? s.characterLibraryOpen : false,
-              agentCatalogOpen: false,
               characterLibrarySelectedId: preserveCharacterLibrary ? id : s.characterLibrarySelectedId,
-              botBrowserOpen: false,
-              gameAssetsBrowserOpen: false,
-              noodleOpen: false,
               ...getMobileDetailReturnState(s),
             };
           }),
-        closeCharacterDetail: () =>
-          set((s) => ({
-            characterDetailId: null,
-            editorDirty: false,
-            ...restoreMobileDetailReturnPanel(s.detailReturnRightPanel),
-          })),
+        closeCharacterDetail: () => set((s) => leaveMainSurface(s, { characterDetailId: null })),
         setLorebookLinkClipboard: (links) => set({ lorebookLinkClipboard: links }),
         openLorebookDetail: (id, options) =>
           set((s) => ({
-            lorebookDetailId: id,
+            ...enterMainSurface(s, { lorebookDetailId: id }),
             lorebookDetailInitialTab: options?.initialTab ?? null,
             lorebookDetailInitialEntryId: options?.entryId ?? null,
             lorebookDetailInitialField: options?.field ?? null,
-            characterLibraryOpen: false,
-            agentCatalogOpen: false,
-            botBrowserOpen: false,
-            gameAssetsBrowserOpen: false,
-            noodleOpen: false,
-            characterDetailId: null,
-            presetDetailId: null,
-            connectionDetailId: null,
-            agentDetailId: null,
-            toolDetailId: null,
-            personaDetailId: null,
-            regexDetailId: null,
-            spatialMapDetailChatId: null,
             ...getMobileDetailReturnState(s),
           })),
-        closeLorebookDetail: () =>
-          set((s) => ({
-            lorebookDetailId: null,
-            editorDirty: false,
-            ...restoreMobileDetailReturnPanel(s.detailReturnRightPanel),
-          })),
+        closeLorebookDetail: () => set((s) => leaveMainSurface(s, { lorebookDetailId: null })),
+        consumeLorebookInitialEntry: () => set({ lorebookDetailInitialEntryId: null }),
         openPresetDetail: (id, options) =>
           set((s) => ({
-            presetDetailId: id,
+            ...enterMainSurface(s, { presetDetailId: id }),
             presetDetailInitialTab: options?.initialTab ?? null,
-            characterLibraryOpen: false,
-            agentCatalogOpen: false,
-            botBrowserOpen: false,
-            gameAssetsBrowserOpen: false,
-            noodleOpen: false,
-            characterDetailId: null,
-            lorebookDetailId: null,
-            connectionDetailId: null,
-            agentDetailId: null,
-            toolDetailId: null,
-            personaDetailId: null,
-            regexDetailId: null,
-            spatialMapDetailChatId: null,
             ...getMobileDetailReturnState(s),
           })),
         closePresetDetail: () =>
+          set((s) => leaveMainSurface(s, { presetDetailId: null, presetDetailInitialTab: null })),
+        openProfileDetail: (id) =>
           set((s) => ({
-            presetDetailId: null,
-            presetDetailInitialTab: null,
-            editorDirty: false,
-            ...restoreMobileDetailReturnPanel(s.detailReturnRightPanel),
-          })),
-        openConnectionDetail: (id, options) =>
-          set((s) => ({
-            connectionDetailId: id,
-            // Switching the open editor to another connection keeps the package tab it returns to; an editor
-            // opened afresh starts without one.
-            connectionDetailReturnTab:
-              options?.returnToHomeTab || (s.connectionDetailId ? s.connectionDetailReturnTab : null),
-            characterLibraryOpen: false,
-            agentCatalogOpen: false,
-            botBrowserOpen: false,
-            gameAssetsBrowserOpen: false,
-            noodleOpen: false,
-            characterDetailId: null,
-            lorebookDetailId: null,
-            presetDetailId: null,
-            agentDetailId: null,
-            toolDetailId: null,
-            personaDetailId: null,
-            regexDetailId: null,
-            spatialMapDetailChatId: null,
+            ...enterMainSurface(s, { profileDetailId: id }),
             ...getMobileDetailReturnState(s),
           })),
-        closeConnectionDetail: () =>
+        closeProfileDetail: () => set((s) => leaveMainSurface(s, { profileDetailId: null })),
+        openConnectionDetail: (id) =>
           set((s) => ({
-            connectionDetailId: null,
-            connectionDetailReturnTab: null,
-            editorDirty: false,
-            ...restoreMobileDetailReturnPanel(s.detailReturnRightPanel),
-            // Only closing the editor itself returns Home to the package tab that opened it. Leaving it any other
-            // way (a chat, another editor, closeAllDetails) queues nothing, so Home never jumps to that tab later.
-            ...(s.connectionDetailId && s.connectionDetailReturnTab
-              ? { homeRequest: { kind: "tab" as const, tab: s.connectionDetailReturnTab } }
-              : {}),
+            ...enterMainSurface(s, { connectionDetailId: id }),
+            ...getMobileDetailReturnState(s),
           })),
+        closeConnectionDetail: () => set((s) => leaveMainSurface(s, { connectionDetailId: null })),
         openAgentDetail: (agentType) =>
           set((s) => ({
-            agentDetailId: agentType,
-            characterLibraryOpen: false,
-            agentCatalogOpen: false,
-            botBrowserOpen: false,
-            gameAssetsBrowserOpen: false,
-            noodleOpen: false,
-            characterDetailId: null,
-            lorebookDetailId: null,
-            presetDetailId: null,
-            connectionDetailId: null,
-            toolDetailId: null,
-            personaDetailId: null,
-            regexDetailId: null,
-            spatialMapDetailChatId: null,
+            ...enterMainSurface(s, { agentDetailId: agentType }),
             ...getMobileDetailReturnState(s),
           })),
-        closeAgentDetail: () =>
-          set((s) => ({
-            agentDetailId: null,
-            editorDirty: false,
-            ...restoreMobileDetailReturnPanel(s.detailReturnRightPanel),
-          })),
+        closeAgentDetail: () => set((s) => leaveMainSurface(s, { agentDetailId: null })),
         openToolDetail: (id) =>
           set((s) => ({
-            toolDetailId: id,
-            agentDetailId: null,
-            characterLibraryOpen: false,
-            agentCatalogOpen: false,
-            botBrowserOpen: false,
-            gameAssetsBrowserOpen: false,
-            noodleOpen: false,
-            characterDetailId: null,
-            lorebookDetailId: null,
-            presetDetailId: null,
-            connectionDetailId: null,
-            personaDetailId: null,
-            regexDetailId: null,
-            spatialMapDetailChatId: null,
+            ...enterMainSurface(s, { toolDetailId: id }),
             ...getMobileDetailReturnState(s),
           })),
-        closeToolDetail: () =>
-          set((s) => ({
-            toolDetailId: null,
-            editorDirty: false,
-            ...restoreMobileDetailReturnPanel(s.detailReturnRightPanel),
-          })),
+        closeToolDetail: () => set((s) => leaveMainSurface(s, { toolDetailId: null })),
         openPersonaDetail: (id, options) =>
           set((s) => {
             const preservePersonaLibrary =
               options?.preservePersonaLibrary ?? (s.characterLibraryOpen && s.cardLibraryKind === "personas");
             return {
-              personaDetailId: id,
+              ...enterMainSurface(s, {
+                personaDetailId: id,
+                characterLibraryOpen: preservePersonaLibrary ? s.characterLibraryOpen : false,
+              }),
               personaDetailInitialTab: options?.initialTab ?? null,
-              characterLibraryOpen: preservePersonaLibrary ? s.characterLibraryOpen : false,
               personaLibrarySelectedId: preservePersonaLibrary ? id : s.personaLibrarySelectedId,
-              agentCatalogOpen: false,
-              botBrowserOpen: false,
-              gameAssetsBrowserOpen: false,
-              noodleOpen: false,
-              characterDetailId: null,
-              lorebookDetailId: null,
-              presetDetailId: null,
-              connectionDetailId: null,
-              agentDetailId: null,
-              toolDetailId: null,
-              regexDetailId: null,
-              spatialMapDetailChatId: null,
               ...getMobileDetailReturnState(s),
             };
           }),
-        closePersonaDetail: () =>
-          set((s) => ({
-            personaDetailId: null,
-            editorDirty: false,
-            ...restoreMobileDetailReturnPanel(s.detailReturnRightPanel),
-          })),
+        closePersonaDetail: () => set((s) => leaveMainSurface(s, { personaDetailId: null })),
+        routeCardEditorToLibrary: (id, library) =>
+          set((s) => {
+            const open = library === "persona" ? s.characterDetailId : s.personaDetailId;
+            if (open !== id) return {};
+            const libraryFollows = s.characterLibraryOpen;
+            return library === "persona"
+              ? {
+                  characterDetailId: null,
+                  characterDetailInitialTab: null,
+                  personaDetailId: id,
+                  personaDetailInitialTab: null,
+                  ...(libraryFollows ? { cardLibraryKind: "personas" as const, personaLibrarySelectedId: id } : {}),
+                }
+              : {
+                  personaDetailId: null,
+                  personaDetailInitialTab: null,
+                  characterDetailId: id,
+                  characterDetailInitialTab: null,
+                  ...(libraryFollows ? { cardLibraryKind: "characters" as const, characterLibrarySelectedId: id } : {}),
+                };
+          }),
         openRegexDetail: (id, options) =>
           set((s) => ({
-            regexDetailId: id,
+            ...enterMainSurface(s, { regexDetailId: id }),
             regexDetailDefaultCharacterIds: options?.defaultCharacterIds ?? null,
             regexDetailDefaultPresetIds: options?.defaultPresetIds ?? null,
             regexDetailReturn: options?.returnTo ?? null,
-            personaDetailId: null,
-            characterLibraryOpen: false,
-            agentCatalogOpen: false,
-            botBrowserOpen: false,
-            gameAssetsBrowserOpen: false,
-            noodleOpen: false,
-            characterDetailId: null,
-            lorebookDetailId: null,
-            presetDetailId: null,
-            connectionDetailId: null,
-            agentDetailId: null,
-            toolDetailId: null,
-            spatialMapDetailChatId: null,
             ...getMobileDetailReturnState(s),
           })),
         closeRegexDetail: () =>
           set((s) => {
-            const ret = s.regexDetailReturn;
-            if (ret) {
-              // Return to the character/preset manager that opened the existing editor.
-              return {
-                regexDetailId: null,
-                regexDetailReturn: null,
-                regexDetailDefaultCharacterIds: null,
-                regexDetailDefaultPresetIds: null,
-                ...("presetId" in ret
-                  ? { presetDetailId: ret.presetId, presetDetailInitialTab: "regex" }
-                  : { characterDetailId: ret.characterId, characterDetailInitialTab: ret.tab ?? null }),
-                editorDirty: false,
-              };
-            }
-            return {
+            const own = {
               regexDetailId: null,
               regexDetailReturn: null,
               regexDetailDefaultCharacterIds: null,
               regexDetailDefaultPresetIds: null,
-              editorDirty: false,
-              ...restoreMobileDetailReturnPanel(s.detailReturnRightPanel),
             };
+            const ret = s.regexDetailReturn;
+            if (!ret) return leaveMainSurface(s, own);
+            // Return to the character/preset manager that opened the existing editor.
+            const returnPatch = {
+              ...own,
+              ...("presetId" in ret
+                ? { presetDetailId: ret.presetId, presetDetailInitialTab: "regex" }
+                : { characterDetailId: ret.characterId, characterDetailInitialTab: ret.tab ?? null }),
+              editorDirty: false,
+            };
+            // The return carries the tab a snapshot never has, so it wins over the pop.
+            return s.mainSurfaceHistory.length > 0 ? { ...leaveMainSurface(s, own), ...returnPatch } : returnPatch;
           }),
         openSpatialMapDetail: (chatId) =>
           set((s) => ({
-            spatialMapDetailChatId: chatId,
-            characterDetailId: null,
-            lorebookDetailId: null,
-            presetDetailId: null,
-            connectionDetailId: null,
-            agentDetailId: null,
-            toolDetailId: null,
-            personaDetailId: null,
-            regexDetailId: null,
-            characterLibraryOpen: false,
-            agentCatalogOpen: false,
-            botBrowserOpen: false,
-            gameAssetsBrowserOpen: false,
-            noodleOpen: false,
+            ...enterMainSurface(s, { spatialMapDetailChatId: chatId }),
             ...getMobileDetailReturnState(s),
           })),
         openSpatialMapDraftReview: (review) =>
           set((s) => ({
-            pendingSpatialMapDraftReview: review,
-            spatialMapDetailChatId: review.chatId,
-            characterDetailId: null,
-            lorebookDetailId: null,
-            presetDetailId: null,
-            connectionDetailId: null,
-            agentDetailId: null,
-            toolDetailId: null,
-            personaDetailId: null,
-            regexDetailId: null,
-            characterLibraryOpen: false,
-            agentCatalogOpen: false,
-            botBrowserOpen: false,
-            gameAssetsBrowserOpen: false,
-            noodleOpen: false,
+            ...enterMainSurface(s, { pendingSpatialMapDraftReview: review, spatialMapDetailChatId: review.chatId }),
             ...getMobileDetailReturnState(s),
           })),
         clearPendingSpatialMapDraftReview: () => set({ pendingSpatialMapDraftReview: null }),
         closeSpatialMapDetail: () =>
-          set((s) => ({
-            spatialMapDetailChatId: null,
-            pendingSpatialMapDraftReview: null,
-            editorDirty: false,
-            ...restoreMobileDetailReturnPanel(s.detailReturnRightPanel),
-          })),
+          set((s) => leaveMainSurface(s, { spatialMapDetailChatId: null, pendingSpatialMapDraftReview: null })),
         openCharacterLibrary: (characterId) =>
           set((state) => ({
-            characterLibraryOpen: true,
+            ...enterMainSurface(state, { characterLibraryOpen: true, cardLibraryKind: "characters" }),
             characterLibraryInitialId: characterId ?? null,
             characterLibrarySelectedId: characterId ?? state.characterLibrarySelectedId,
-            cardLibraryKind: "characters",
-            agentCatalogOpen: false,
-            characterDetailId: null,
-            lorebookDetailId: null,
-            presetDetailId: null,
-            connectionDetailId: null,
-            agentDetailId: null,
-            toolDetailId: null,
-            personaDetailId: null,
-            regexDetailId: null,
-            spatialMapDetailChatId: null,
-            pendingSpatialMapDraftReview: null,
-            botBrowserOpen: false,
-            gameAssetsBrowserOpen: false,
-            noodleOpen: false,
             editorDirty: false,
-            detailReturnRightPanel: null,
-            rightPanelOpen: isMobileShellViewport() ? false : state.rightPanelOpen,
+            ...getMobileDetailReturnState(state),
           })),
         openPersonaLibrary: () =>
           set((state) => ({
-            characterLibraryOpen: true,
-            cardLibraryKind: "personas",
-            agentCatalogOpen: false,
-            characterDetailId: null,
-            lorebookDetailId: null,
-            presetDetailId: null,
-            connectionDetailId: null,
-            agentDetailId: null,
-            toolDetailId: null,
-            personaDetailId: null,
-            regexDetailId: null,
-            spatialMapDetailChatId: null,
-            pendingSpatialMapDraftReview: null,
-            botBrowserOpen: false,
-            gameAssetsBrowserOpen: false,
-            noodleOpen: false,
+            ...enterMainSurface(state, { characterLibraryOpen: true, cardLibraryKind: "personas" }),
             editorDirty: false,
-            detailReturnRightPanel: null,
-            rightPanelOpen: isMobileShellViewport() ? false : state.rightPanelOpen,
+            ...getMobileDetailReturnState(state),
           })),
-        closeCharacterLibrary: () => set({ characterLibraryOpen: false, characterLibraryInitialId: null }),
+        openLorebookLibrary: () =>
+          set((state) => ({
+            ...enterMainSurface(state, { characterLibraryOpen: true, cardLibraryKind: "lorebooks" }),
+            editorDirty: false,
+            ...getMobileDetailReturnState(state),
+          })),
+        closeCharacterLibrary: () =>
+          set((s) => leaveMainSurface(s, { characterLibraryOpen: false, characterLibraryInitialId: null })),
         openAgentCatalog: (packageId) =>
           set((state) => ({
-            agentCatalogOpen: true,
+            ...enterMainSurface(state, { agentCatalogOpen: true }),
             agentCatalogInitialPackageId: packageId ?? null,
-            characterLibraryOpen: false,
-            characterDetailId: null,
-            lorebookDetailId: null,
-            presetDetailId: null,
-            connectionDetailId: null,
-            agentDetailId: null,
-            toolDetailId: null,
-            personaDetailId: null,
-            regexDetailId: null,
-            spatialMapDetailChatId: null,
-            pendingSpatialMapDraftReview: null,
-            botBrowserOpen: false,
-            gameAssetsBrowserOpen: false,
-            noodleOpen: false,
             editorDirty: false,
-            detailReturnRightPanel: null,
-            rightPanelOpen: isMobileShellViewport() ? false : state.rightPanelOpen,
+            ...getMobileDetailReturnState(state),
           })),
-        closeAgentCatalog: () => set({ agentCatalogOpen: false, agentCatalogInitialPackageId: null }),
+        replaceAgentDetailWithInstallPage: (packageId) =>
+          set((s) =>
+            s.agentDetailId
+              ? {
+                  ...CLOSED_MAIN_SURFACE,
+                  agentCatalogOpen: true,
+                  agentCatalogInitialPackageId: packageId,
+                  editorDirty: false,
+                }
+              : {},
+          ),
+        closeAgentCatalog: () =>
+          set((s) => leaveMainSurface(s, { agentCatalogOpen: false, agentCatalogInitialPackageId: null })),
+        setAgentCatalogPage: (agentCatalogInitialPackageId) => set({ agentCatalogInitialPackageId }),
+        // ponytail: the kind is not part of the surface history, so the two browsers replace each other like two
+        // editors of one kind do, and Back to a browser shows the kind opened last. Upgrade path: key it like cardLibraryKind.
         openBotBrowser: () =>
-          set({
-            botBrowserOpen: true,
-            gameAssetsBrowserOpen: false,
-            noodleOpen: false,
-            characterLibraryOpen: false,
-            agentCatalogOpen: false,
-            detailReturnRightPanel: null,
-            regexDetailId: null,
-            spatialMapDetailChatId: null,
-            personaDetailId: null,
-            characterDetailId: null,
-            lorebookDetailId: null,
-            presetDetailId: null,
-            connectionDetailId: null,
-            agentDetailId: null,
-            toolDetailId: null,
-            ...(isMobileShellViewport() && { rightPanelOpen: false }),
-          }),
-        closeBotBrowser: () => set({ botBrowserOpen: false }),
+          set((s) => ({
+            ...enterMainSurface(s, { botBrowserOpen: true }),
+            botBrowserKind: "cards",
+            ...getMobileDetailReturnState(s),
+          })),
+        openBotBrowserCard: (botBrowserCardLookup) =>
+          set((s) => ({
+            ...enterMainSurface(s, { botBrowserOpen: true }),
+            botBrowserKind: "cards",
+            botBrowserCardLookup,
+            ...getMobileDetailReturnState(s),
+          })),
+        // A lookup without a card id only switches the source (the browser opens a card only by its id).
+        openBotBrowserSource: (source) =>
+          set((s) => ({
+            ...enterMainSurface(s, { botBrowserOpen: true }),
+            botBrowserKind: "cards",
+            botBrowserCardLookup: { source, id: "", name: "" },
+            ...getMobileDetailReturnState(s),
+          })),
+        clearBotBrowserCardLookup: () => set({ botBrowserCardLookup: null }),
+        openLorebookBrowser: () =>
+          set((s) => ({
+            ...enterMainSurface(s, { botBrowserOpen: true }),
+            botBrowserKind: "lorebooks",
+            ...getMobileDetailReturnState(s),
+          })),
+        closeBotBrowser: () => set((s) => leaveMainSurface(s, { botBrowserOpen: false })),
         openGameAssetsBrowser: () =>
-          set({
-            gameAssetsBrowserOpen: true,
-            botBrowserOpen: false,
-            noodleOpen: false,
-            characterLibraryOpen: false,
-            agentCatalogOpen: false,
-            detailReturnRightPanel: null,
-            regexDetailId: null,
-            spatialMapDetailChatId: null,
-            personaDetailId: null,
-            characterDetailId: null,
-            lorebookDetailId: null,
-            presetDetailId: null,
-            connectionDetailId: null,
-            agentDetailId: null,
-            toolDetailId: null,
-            ...(isMobileShellViewport() && { rightPanelOpen: false }),
-          }),
-        closeGameAssetsBrowser: () => set({ gameAssetsBrowserOpen: false }),
+          set((s) => ({ ...enterMainSurface(s, { gameAssetsBrowserOpen: true }), ...getMobileDetailReturnState(s) })),
+        closeGameAssetsBrowser: () => set((s) => leaveMainSurface(s, { gameAssetsBrowserOpen: false })),
         openNoodle: () =>
-          set({
-            noodleOpen: true,
-            botBrowserOpen: false,
-            gameAssetsBrowserOpen: false,
-            characterLibraryOpen: false,
-            agentCatalogOpen: false,
-            detailReturnRightPanel: null,
-            regexDetailId: null,
-            spatialMapDetailChatId: null,
-            personaDetailId: null,
-            characterDetailId: null,
-            lorebookDetailId: null,
-            presetDetailId: null,
-            connectionDetailId: null,
-            agentDetailId: null,
-            toolDetailId: null,
+          set((s) => ({
+            ...enterMainSurface(s, { noodleOpen: true }),
             editorDirty: false,
-            ...(isMobileShellViewport() && { rightPanelOpen: false }),
-          }),
-        closeNoodle: () => set({ noodleOpen: false }),
+            ...getMobileDetailReturnState(s),
+          })),
+        closeNoodle: () => set((s) => leaveMainSurface(s, { noodleOpen: false })),
         setNoodleSelectedPersonaId: (id) => set({ noodleSelectedPersonaId: id }),
         setNoodleNavigation: (navigation) => set({ noodleNavigation: navigation }),
 
-        hasAnyDetailOpen: () => {
-          const s = get();
-          return !!(
-            s.characterDetailId ||
-            s.lorebookDetailId ||
-            s.presetDetailId ||
-            s.connectionDetailId ||
-            s.agentDetailId ||
-            s.toolDetailId ||
-            s.personaDetailId ||
-            s.regexDetailId ||
-            s.spatialMapDetailChatId ||
-            s.characterLibraryOpen ||
-            s.agentCatalogOpen ||
-            s.botBrowserOpen ||
-            s.gameAssetsBrowserOpen ||
-            s.noodleOpen
-          );
-        },
+        hasAnyDetailOpen: () => mainSurfaceKey(get()) !== null,
         closeAllDetails: () =>
           set({
-            connectionDetailReturnTab: null,
-            characterDetailId: null,
-            lorebookDetailId: null,
-            presetDetailId: null,
-            connectionDetailId: null,
-            agentDetailId: null,
-            toolDetailId: null,
-            personaDetailId: null,
-            regexDetailId: null,
-            spatialMapDetailChatId: null,
-            characterLibraryOpen: false,
-            agentCatalogOpen: false,
-            botBrowserOpen: false,
-            gameAssetsBrowserOpen: false,
-            noodleOpen: false,
+            ...CLOSED_MAIN_SURFACE,
+            mainSurfaceHistory: [],
             editorDirty: false,
             detailReturnRightPanel: null,
+            chatSettingsReturn: null,
           }),
+        revealChat: () => get().closeAllDetails(),
+        closeTopMainSurface: () => {
+          const actions = get();
+          const closeTop: Record<MainSurfaceKey, () => void> = {
+            regexDetailId: actions.closeRegexDetail,
+            personaDetailId: actions.closePersonaDetail,
+            toolDetailId: actions.closeToolDetail,
+            agentDetailId: actions.closeAgentDetail,
+            connectionDetailId: actions.closeConnectionDetail,
+            presetDetailId: actions.closePresetDetail,
+            profileDetailId: actions.closeProfileDetail,
+            characterDetailId: actions.closeCharacterDetail,
+            characterLibraryOpen: actions.closeCharacterLibrary,
+            agentCatalogOpen: actions.closeAgentCatalog,
+            lorebookDetailId: actions.closeLorebookDetail,
+            spatialMapDetailChatId: actions.closeSpatialMapDetail,
+            botBrowserOpen: actions.closeBotBrowser,
+            gameAssetsBrowserOpen: actions.closeGameAssetsBrowser,
+            noodleOpen: actions.closeNoodle,
+          };
+          const kind = mainSurfaceKind(actions);
+          if (kind) closeTop[kind]();
+          else actions.closeAllDetails();
+        },
         setEditorDirty: (dirty) => set({ editorDirty: dirty }),
+        setConnectionSaving: (connectionSaving) => set({ connectionSaving }),
         requestChatModeShortcut: (mode) =>
           set((state) => ({
+            ...CLOSED_MAIN_SURFACE,
+            mainSurfaceHistory: [],
             sidebarOpen: true,
             rightPanelOpen: isMobileShellViewport() ? false : state.rightPanelOpen,
-            characterDetailId: null,
-            lorebookDetailId: null,
-            presetDetailId: null,
-            connectionDetailId: null,
-            agentDetailId: null,
-            toolDetailId: null,
-            personaDetailId: null,
-            regexDetailId: null,
-            spatialMapDetailChatId: null,
-            characterLibraryOpen: false,
-            agentCatalogOpen: false,
-            botBrowserOpen: false,
-            gameAssetsBrowserOpen: false,
-            noodleOpen: false,
             editorDirty: false,
             detailReturnRightPanel: null,
+            chatSettingsReturn: null,
             chatModeShortcutRequest: {
               mode,
               token: (state.chatModeShortcutRequest?.token ?? 0) + 1,
             },
           })),
         setOmnibarOpen: (open) => {
-          // K6: mark the start of every real open (any trigger routes through
+          // Mark the start of every real open (any trigger routes through
           // here) so the first-result-paint effect can measure against it.
           if (open && !get().omnibarOpen && get().debugMode) markOmnibarOpenStart();
           set(open ? { omnibarOpen: true } : { omnibarOpen: false, omnibarSettings: null, mariFieldDraft: null });
         },
+        closeOmnibarKeepingDraft: () => {
+          if (get().omnibarOpen) set({ omnibarOpen: false, omnibarSettings: null });
+        },
         openOmnibarSettings: (controlId = null) => {
+          // New layout: Search and Professor Mari settings are rows in Settings › General, so every way in
+          // (the omnibar's gear, a search result, Mari's link) closes the omnibar and goes there instead.
+          if (isOverhaulLook()) {
+            set({ omnibarOpen: false, omnibarSettings: null, mariFieldDraft: null });
+            void import("../lib/state-navigation").then(({ executeStateNavigation }) =>
+              executeStateNavigation(
+                controlId
+                  ? { kind: "settings", tab: "general", controlId }
+                  : { kind: "settings", tab: "general", sectionId: "omnibar" },
+              ),
+            );
+            return;
+          }
           if (!get().omnibarOpen && get().debugMode) markOmnibarOpenStart();
           set({ omnibarOpen: true, omnibarSettings: { controlId } });
         },
         closeOmnibarSettings: () => set({ omnibarSettings: null }),
         setMariPaneVisible: (visible) => set({ mariPaneVisible: visible }),
+        setMariPageVisible: (visible) => set({ mariPageVisible: visible }),
 
         // Settings actions
         setFontSize: (size) => set({ fontSize: size }),
@@ -3220,16 +4080,20 @@ export const useUIStore = create<UIState>()(
         setEnableStreaming: (v) => set({ enableStreaming: v }),
         setDebugMode: (v) => set({ debugMode: v }),
         setShowPaidAgentConnectionWarning: (v) => set({ showPaidAgentConnectionWarning: v }),
+        setShowChatModelPickNotice: (v) => set({ showChatModelPickNotice: v }),
         setStreamingSpeed: (v) => set({ streamingSpeed: Math.max(1, Math.min(100, v)) }),
         setGameInstantTextReveal: (v) => set({ gameInstantTextReveal: v }),
         setGameMiddleMouseNav: (v) => set({ gameMiddleMouseNav: v }),
         setGameDialogueDisplayMode: (v) => set({ gameDialogueDisplayMode: v }),
         setGameNarrationCollapsed: (v) => set({ gameNarrationCollapsed: v }),
         setChatListBackgrounds: (v) => set({ chatListBackgrounds: v }),
+        setChatListShowTime: (v) => set({ chatListShowTime: v }),
+        setChatListShowMessages: (v) => set({ chatListShowMessages: v }),
         setGameTextSpeed: (v) => set({ gameTextSpeed: Math.max(1, Math.min(100, v)) }),
         setGameAutoPlayDelay: (v) => set({ gameAutoPlayDelay: Math.max(200, Math.min(10000, Math.round(v))) }),
         setQueueImageGenerationRequests: (v) => set({ queueImageGenerationRequests: v }),
         setReviewImagePromptsBeforeSend: (v) => set({ reviewImagePromptsBeforeSend: v }),
+        setComposerPictureWritesPrompt: (v) => set({ composerPictureWritesPrompt: v }),
         setSaveGeneratedImagesAsWebp: (v) => set({ saveGeneratedImagesAsWebp: v }),
         setGeneratedImageWebpQuality: (v) =>
           set({ generatedImageWebpQuality: Number.isFinite(v) ? Math.max(1, Math.min(100, Math.round(v))) : 95 }),
@@ -3269,7 +4133,13 @@ export const useUIStore = create<UIState>()(
         setConversationMessageStyle: (v) => set({ conversationMessageStyle: normalizeConversationMessageStyle(v) }),
         setAlwaysDisplayConversationSwipeMenu: (v) => set({ alwaysDisplayConversationSwipeMenu: v }),
         setAlwaysDisplayRoleplaySwipeMenu: (v) => set({ alwaysDisplayRoleplaySwipeMenu: v }),
+        setConfirmTouchRegenerate: (v) => set({ confirmTouchRegenerate: v }),
         setConversationAvatarShape: (v) => set({ conversationAvatarShape: normalizeConversationAvatarShape(v) }),
+        setPhoneChatAvatars: (v) => set({ phoneChatAvatars: normalizePhoneChatAvatars(v) }),
+        setConversationBubbleWidthPercent: (v) =>
+          set({ conversationBubbleWidthPercent: normalizeConversationWidthPercent(v) }),
+        setConversationMessageBoxWidthPercent: (v) =>
+          set({ conversationMessageBoxWidthPercent: normalizeConversationWidthPercent(v) }),
         setShowTimestamps: (v) => set({ showTimestamps: v }),
         setShowModelName: (v) => set({ showModelName: v }),
         setShowTokenUsage: (v) => set({ showTokenUsage: v }),
@@ -3309,7 +4179,16 @@ export const useUIStore = create<UIState>()(
           set((state) => ({
             chatSettingsExpandedSections: { ...state.chatSettingsExpandedSections, [id]: open },
           })),
-        setConfirmBeforeDelete: (v) => set({ confirmBeforeDelete: v }),
+        setUltrawidePanelHidden: (pageKey, hidden) =>
+          set((state) => {
+            const current = isUltrawideHiddenMap(state.ultrawideHiddenPanels) ? state.ultrawideHiddenPanels : {};
+            if (!!current[pageKey] === hidden) return {};
+            const next = { ...current };
+            if (hidden) next[pageKey] = true;
+            else delete next[pageKey];
+            return { ultrawideHiddenPanels: next };
+          }),
+        setConfirmBeforeDelete: (v) => set({ confirmBeforeDelete: v, confirmBeforeDeleteChosen: true }),
         setIncludeReasoningInExports: (v) => set({ includeReasoningInExports: v }),
         setIncludePrivateNotesInExports: (v) => set({ includePrivateNotesInExports: v }),
         setMessagesPerPage: (n) => set({ messagesPerPage: n }),
@@ -3327,6 +4206,7 @@ export const useUIStore = create<UIState>()(
         setTTSLineVolume: (v) => set({ ttsLineVolume: Math.max(0, Math.min(100, Math.round(v))) }),
         setChibiProfessorMariEnabled: (v) => set({ chibiProfessorMariEnabled: v }),
         setProfessorMariSuggestionsEnabled: (v) => set({ professorMariSuggestionsEnabled: v }),
+        setProfessorMariSuggestionsCollapsed: (v) => set({ professorMariSuggestionsCollapsed: v }),
         setOmnibarSuggestionsEnabled: (v) => set({ omnibarSuggestionsEnabled: v }),
         setAchievementsEnabled: (v) => set({ achievementsEnabled: v }),
         // Switching seasonal themes back on also undoes a "Turn it off" from this year's greeting.
@@ -3353,6 +4233,8 @@ export const useUIStore = create<UIState>()(
           }),
         setYoutubePlayerVolume: (v) => set({ youtubePlayerVolume: Math.max(0, Math.min(100, Math.round(v))) }),
         setLocalMusicPlayerVolume: (v) => set({ localMusicPlayerVolume: Math.max(0, Math.min(100, Math.round(v))) }),
+        setPackageMusicPlayerVolume: (v) =>
+          set({ packageMusicPlayerVolume: Math.max(0, Math.min(100, Math.round(v))) }),
         setConversationCallVoiceVolume: (v) =>
           set({ conversationCallVoiceVolume: Math.max(0, Math.min(100, Math.round(v))) }),
         setConversationCallVoiceMuted: (v) => set({ conversationCallVoiceMuted: v }),
@@ -3370,8 +4252,15 @@ export const useUIStore = create<UIState>()(
           }),
         setIntuitiveSwipeNavigation: (v) => set({ intuitiveSwipeNavigation: v }),
         setIntuitiveSwipeRerollLatest: (v) => set({ intuitiveSwipeRerollLatest: v }),
+        setSwipeGestures: (v) => set({ swipeGestures: v }),
+        setFeatureTipsEnabled: (v) => set({ featureTipsEnabled: v }),
         setEditLastMessageOnArrowUp: (v) => set({ editLastMessageOnArrowUp: v }),
         setEditMessageOnDoubleClick: (v) => set({ editMessageOnDoubleClick: v }),
+        setContextMenusEnabled: (v) => set({ contextMenusEnabled: v }),
+        setContextMenuSurfaceEnabled: (surface, enabled) =>
+          set((state) => ({
+            contextMenuSurfaces: { ...state.contextMenuSurfaces, [surface]: enabled },
+          })),
         setSummaryPopoverSettings: (settings) =>
           set((state) => ({
             summaryPopoverSettings: normalizeSummaryPopoverSettings({
@@ -3384,7 +4273,12 @@ export const useUIStore = create<UIState>()(
         setSceneOriginFocus: (origin) => set({ sceneOriginFocus: origin }),
         setChatFontColor: (v) => set({ chatFontColor: v }),
         setDefaultDialogueColor: (v) => set({ defaultDialogueColor: v }),
-        setChatChromeTextColor: (v) => set({ chatChromeTextColor: normalizeChatChromeTextColor(v) }),
+        setChatChromeTextColor: (v) => set({ chatChromeTextColor: trimmedStringOrEmpty(v) }),
+        setChatFontColorLight: (v) => set({ chatFontColorLight: v }),
+        setDefaultDialogueColorLight: (v) => set({ defaultDialogueColorLight: v }),
+        setChatChromeTextColorLight: (v) => set({ chatChromeTextColorLight: trimmedStringOrEmpty(v) }),
+        setHideMessageNameRule: (v) => set({ hideMessageNameRule: v }),
+        setAllowThemeHtml: (v) => set({ allowThemeHtml: v }),
         setChatFontOpacity: (v) => set({ chatFontOpacity: Math.max(0, Math.min(100, v)) }),
         setRoleplayReducedPaintEffects: (v) => set({ roleplayReducedPaintEffects: v }),
         setShowRoleplayThinkingInMessages: (v) =>
@@ -3396,6 +4290,7 @@ export const useUIStore = create<UIState>()(
           set((state) => ({ keepRoleplayThinkingExpanded: state.showRoleplayThinkingInMessages && v })),
         setGameTextEffectsEnabled: (v) => set({ gameTextEffectsEnabled: v }),
         setRoleplayAvatarStyle: (v) => set({ roleplayAvatarStyle: v }),
+        setChatAvatarStyleOverride: (v) => set({ chatAvatarStyleOverride: v }),
         setRoleplayAvatarScale: (v) =>
           set({ roleplayAvatarScale: Math.max(ROLEPLAY_AVATAR_SCALE_MIN, Math.min(ROLEPLAY_AVATAR_SCALE_MAX, v)) }),
         setRoleplayAvatarsScrollable: (v) => set({ roleplayAvatarsScrollable: v }),
@@ -3418,6 +4313,7 @@ export const useUIStore = create<UIState>()(
         setGameFullBodySpriteScale: (v) => set({ gameFullBodySpriteScale: Math.max(0.75, Math.min(2.75, v)) }),
         setTextStrokeWidth: (v) => set({ textStrokeWidth: Math.max(0, Math.min(5, v)) }),
         setTextStrokeColor: (v) => set({ textStrokeColor: v }),
+        setTextStrokeColorLight: (v) => set({ textStrokeColorLight: v }),
         setCenterCompact: (v) => set({ centerCompact: v }),
         setVisualTheme: (v) => set({ visualTheme: v }),
         setConvoGradientField: (scheme, field, value) =>
@@ -3428,8 +4324,11 @@ export const useUIStore = create<UIState>()(
             },
           })),
         // Swipe-menu choices intentionally survive appearance resets; only their toggles change them.
-        resetAppearanceSettings: () =>
+        resetAppearanceSettings: () => {
+          // Dialog sizes live in their own store (#10904).
+          useModalSizesStore.getState().clearModalSizes();
           set({
+            sidebarSide: "right" as SidebarSide,
             trackerPanelEnabled: true,
             trackerPanelOpen: false,
             trackerPanelOpenByChatId: {},
@@ -3445,12 +4344,32 @@ export const useUIStore = create<UIState>()(
             trackerPanelCollapsedSections: {},
             trackerPanelSectionOrder: [...TRACKER_DATA_PANEL_SECTIONS],
             theme: "dark" as const,
+            themeAuto: "off" as ThemeAutoMode,
+            themeDayStart: "07:00",
+            themeNightStart: "19:00",
             appBackgroundColor: "",
             appAccentColor: "",
+            appBackgroundColorLight: "",
+            appAccentColorLight: "",
+            themeOwnLook: null,
+            chatArtBehindPanels: false,
+            a11yLineHeight: 1,
+            a11yLetterSpacing: 0,
+            a11yStrongFocus: false,
+            a11yContrast: "system" as const,
+            a11yColorBlindSafe: false,
+            a11yBackdropStrength: 100,
             appAccentPulseMode: getDefaultAppAccentPulseMode(),
             appAccentRgbMode: false,
+            tintMenus: false,
             customCursorEnabled: true,
             reduceAmbientEffects: false,
+            a11yReduceMotion: false,
+            diceRollsAsText: false,
+            uiStyleOverrides: {},
+            uiStylePreview: null,
+            uiStyleSelectedTarget: null,
+            uiStylePickMode: false,
             mariPanelSortMode: "az",
             mariEditViewMode: "easy",
             mariWindowHeightRem: MARI_WINDOW_HEIGHT_DEFAULT_REM,
@@ -3458,10 +4377,11 @@ export const useUIStore = create<UIState>()(
             omnibarWindowWidthRem: OMNIBAR_WINDOW_WIDTH_DEFAULT_REM,
             omnibarWindowHeightRem: null,
             mariAppearancePackId: "basic",
-            mariSeasonOptOut: "",
+            mariSeasonChoices: {},
             chatBackground: null,
             defaultRoleplayBackground: DEFAULT_ROLEPLAY_BACKGROUND_URL,
             chatBackgroundBlur: 0,
+            chatBackgroundOverlays: "full" as ChatBackgroundOverlays,
             conversationBackgroundImageOpacity: DEFAULT_CONVERSATION_BACKGROUND_IMAGE_OPACITY,
             fontSize: 17 as FontSize,
             chatFontSize: 16,
@@ -3478,9 +4398,17 @@ export const useUIStore = create<UIState>()(
             chatWidgetApplyColors: false,
             conversationMessageStyle: "classic" as ConversationMessageStyle,
             conversationAvatarShape: "circle" as ConversationAvatarShape,
+            phoneChatAvatars: "mini" as PhoneChatAvatars,
+            conversationBubbleWidthPercent: null,
+            conversationMessageBoxWidthPercent: null,
             chatFontColor: "",
             defaultDialogueColor: "",
             chatChromeTextColor: "",
+            chatFontColorLight: "",
+            defaultDialogueColorLight: "",
+            chatChromeTextColorLight: "",
+            hideMessageNameRule: false,
+            allowThemeHtml: false,
             chatFontOpacity: 90,
             roleplayReducedPaintEffects: false,
             showRoleplayThinkingInMessages: false,
@@ -3503,22 +4431,27 @@ export const useUIStore = create<UIState>()(
             gameDialogueDisplayMode: "classic" as GameDialogueDisplayMode,
             gameNarrationCollapsed: false,
             chatListBackgrounds: "hover" as ChatListBackgroundMode,
+            chatListShowTime: true,
+            chatListShowMessages: true,
             gameAvatarScale: 1,
             gameFullBodySpriteScale: 1.35,
             textStrokeWidth: 0.5,
             textStrokeColor: "#000000",
+            textStrokeColorLight: "",
             visualTheme: "default" as VisualTheme,
             convoGradient: {
               dark: { from: "#0a0a0e", to: "#1c2133" },
               light: { from: "#f2eff7", to: "#eae6f0" },
             },
             weatherEffects: true,
-          }),
+          });
+        },
         setConvoNotificationSound: (v) => set({ convoNotificationSound: v }),
         setRpNotificationSound: (v) => set({ rpNotificationSound: v }),
         setGameNotificationSound: (v) => set({ gameNotificationSound: v }),
         setNotificationSoundsOnlyWhenUnfocused: (v) => set({ notificationSoundsOnlyWhenUnfocused: v }),
-        setNotificationPosition: (v) => set({ notificationPosition: v === "bottom" ? "bottom" : "top" }),
+        setToastPosition: (v) => set({ toastPosition: v === "top" ? "top" : "bottom" }),
+        setShowIllustratorReasonToasts: (enabled) => set({ showIllustratorReasonToasts: enabled }),
         setChatWizardDefaults: (mode, defaults) =>
           set((state) => {
             const next = { ...state.chatWizardDefaults };
@@ -3530,6 +4463,7 @@ export const useUIStore = create<UIState>()(
         setConversationMobileNotifications: (v) => set({ conversationMobileNotifications: v }),
         setGenerationBrowserNotifications: (v) => set({ generationBrowserNotifications: v }),
         setGenerationMobileNotifications: (v) => set({ generationMobileNotifications: v }),
+        setNotificationsWhenFocused: (v) => set({ notificationsWhenFocused: v }),
         setCustomConversationPrompt: (v) => set({ customConversationPrompt: v }),
         setScheduleGenerationPreferences: (v) => set({ scheduleGenerationPreferences: v }),
         setConversationTimeZone: (v) => set({ conversationTimeZone: normalizeConversationTimeZone(v) }),
@@ -3586,19 +4520,39 @@ export const useUIStore = create<UIState>()(
         setAddCyoaChoicesToMessage: (v) => set({ addCyoaChoicesToMessage: v }),
         setImpersonatePresetId: (id) => set({ impersonatePresetId: id }),
         setImpersonateBlockAgents: (v) => set({ impersonateBlockAgents: v }),
+        setImpersonatePublicFaces: (v) => set({ impersonatePublicFaces: v }),
+        setImpersonateResult: (v) => set({ impersonateResult: v === "draft" ? "draft" : "post" }),
         setHasMigratedCustomThemesToServer: (v) => set({ hasMigratedCustomThemesToServer: v }),
         clearLegacyCustomThemes: () => set({ customThemes: [], activeCustomTheme: null }),
         setHasCompletedOnboarding: (v) => set({ hasCompletedOnboarding: v }),
+        markWalkthroughDeviceSeen: (device) => {
+          markDeviceWalkthroughSeen(device);
+          set((state) => {
+            const seen = state.walkthroughDevicesSeen ?? [];
+            return seen.includes(device) ? state : { walkthroughDevicesSeen: [...seen, device] };
+          });
+        },
+        resetWalkthroughDevice: (device) => {
+          resetDeviceWalkthrough(device);
+          set((state) => ({
+            walkthroughDevicesSeen: (state.walkthroughDevicesSeen ?? []).filter((d) => d !== device),
+          }));
+        },
         markChatHelpSeen: (mode) =>
           set((state) => {
+            // Also per device kind, so the same mode's help still opens once on a phone or tablet.
+            markModeWalkthroughSeen(mode);
             const seenModes = state.chatHelpSeenModes ?? [];
             return seenModes.includes(mode) ? state : { chatHelpSeenModes: [...seenModes, mode] };
           }),
         setChatHelpButtonHidden: (v) =>
-          set((state) => ({
-            chatHelpButtonHidden: v,
-            chatHelpSeenModes: v ? ["conversation", "roleplay", "game"] : state.chatHelpSeenModes,
-          })),
+          set((state) => {
+            if (v) markAllModeWalkthroughsSeen();
+            return {
+              chatHelpButtonHidden: v,
+              chatHelpSeenModes: v ? ["conversation", "roleplay", "game"] : state.chatHelpSeenModes,
+            };
+          }),
         dismissLinkApiBanner: () => set({ linkApiBannerDismissed: true }),
         dismissConnectionsUpgradeNote: () => set({ connectionsUpgradeNoteDismissed: true }),
         toggleConnectionCollapsed: (id) =>
@@ -3606,6 +4560,10 @@ export const useUIStore = create<UIState>()(
             connectionsCollapsed: state.connectionsCollapsed.includes(id)
               ? state.connectionsCollapsed.filter((other) => other !== id)
               : [...state.connectionsCollapsed, id],
+          })),
+        setComposerMenuPins: (mode, pins) =>
+          set((state) => ({
+            composerMenuPins: normalizeComposerMenuPins({ ...state.composerMenuPins, [mode]: pins }),
           })),
         setShowCostBadges: (v) => set({ showCostBadges: v }),
         setConnectionsGroupBy: (v) => set({ connectionsGroupBy: v }),
@@ -3651,6 +4609,12 @@ export const useUIStore = create<UIState>()(
               ].slice(0, RECENT_USER_ACTIVITY_LIMIT),
             };
           }),
+        forgetUserActivity: (activity) =>
+          set((state) => ({
+            recentUserActivities: state.recentUserActivities.filter(
+              (item) => item.toLowerCase() !== activity.toLowerCase(),
+            ),
+          })),
       };
     },
     {
@@ -3722,6 +4686,14 @@ export const useUIStore = create<UIState>()(
         };
       }),
       migrate: (persisted: any, version: number) => {
+        if (
+          version <= 105 &&
+          persisted.sidebarWidth === PREVIOUS_SHARED_SIDEBAR_WIDTH_DEFAULT &&
+          (persisted.rightPanelWidth ?? PREVIOUS_SHARED_SIDEBAR_WIDTH_DEFAULT) === PREVIOUS_SHARED_SIDEBAR_WIDTH_DEFAULT
+        ) {
+          persisted.sidebarWidth = SHARED_SIDEBAR_WIDTH_DEFAULT;
+          persisted.rightPanelWidth = SHARED_SIDEBAR_WIDTH_DEFAULT;
+        }
         if (version <= 99) {
           persisted.imageCharacterSheetWidth ??= persisted.imageBackgroundWidth ?? 1280;
           persisted.imageCharacterSheetHeight ??= persisted.imageBackgroundHeight ?? 720;
@@ -3802,11 +4774,12 @@ export const useUIStore = create<UIState>()(
         }
         // v7 → v8: persist right panel width
         if (version <= 7) {
+          // The old defaults then; the v106 step above has already run, so they go straight to today's default.
           if (persisted.rightPanelWidth === undefined) {
-            persisted.rightPanelWidth = 320;
+            persisted.rightPanelWidth = SHARED_SIDEBAR_WIDTH_DEFAULT;
           }
           if (persisted.sidebarWidth === 280) {
-            persisted.sidebarWidth = 320;
+            persisted.sidebarWidth = SHARED_SIDEBAR_WIDTH_DEFAULT;
           }
         }
         // v8 → v9: add roleplay avatar layout setting
@@ -3871,6 +4844,7 @@ export const useUIStore = create<UIState>()(
           if (persisted.impersonatePromptTemplate === undefined) persisted.impersonatePromptTemplate = "";
           if (persisted.impersonatePresetId === undefined) persisted.impersonatePresetId = null;
           if (persisted.impersonateBlockAgents === undefined) persisted.impersonateBlockAgents = false;
+          if (persisted.impersonatePublicFaces === undefined) persisted.impersonatePublicFaces = false;
           if (persisted.trimIncompleteModelOutput === undefined) {
             persisted.trimIncompleteModelOutput = false;
           }
@@ -4072,11 +5046,7 @@ export const useUIStore = create<UIState>()(
         if (version <= 44) {
           const spotifyEnabled = persisted.spotifyPlayerEnabled === true;
           const youtubeEnabled = persisted.youtubePlayerEnabled !== false;
-          if (
-            persisted.musicPlayerSource !== "spotify" &&
-            persisted.musicPlayerSource !== "youtube" &&
-            persisted.musicPlayerSource !== "custom"
-          ) {
+          if (normalizeMusicPlayerSource(persisted.musicPlayerSource) !== persisted.musicPlayerSource) {
             persisted.musicPlayerSource = spotifyEnabled ? "spotify" : "youtube";
           }
           if (persisted.musicPlayerEnabled === undefined) {
@@ -4125,11 +5095,17 @@ export const useUIStore = create<UIState>()(
         }
         delete persisted.appAccentColorBeforeRgbMode;
         persisted.characterLibrarySort = normalizeCharacterLibrarySort(persisted.characterLibrarySort);
-        persisted.cardLibraryKind = persisted.cardLibraryKind === "personas" ? "personas" : "characters";
-        persisted.personaLibrarySort = normalizeBasicPanelSort(persisted.personaLibrarySort);
-        persisted.characterPanelSearch = normalizePanelText(persisted.characterPanelSearch);
+        persisted.cardLibraryKind =
+          persisted.cardLibraryKind === "personas" || persisted.cardLibraryKind === "lorebooks"
+            ? persisted.cardLibraryKind
+            : "characters";
+        persisted.botBrowserKind = persisted.botBrowserKind === "lorebooks" ? "lorebooks" : "cards";
+        persisted.personaLibrarySort = normalizeLibrarySort(persisted.personaLibrarySort);
+        persisted.lorebookLibrarySort = normalizeLibrarySort(persisted.lorebookLibrarySort);
+        persisted.characterPanelSearch = stringOrEmpty(persisted.characterPanelSearch);
         persisted.characterPanelIncludedTags = normalizePanelStringArray(persisted.characterPanelIncludedTags);
         persisted.characterPanelExcludedTags = normalizePanelStringArray(persisted.characterPanelExcludedTags);
+        persisted.characterPanelTagMode = persisted.characterPanelTagMode === "any" ? "any" : "all";
         persisted.characterPanelTagsExpanded = persisted.characterPanelTagsExpanded === true;
         persisted.characterPanelFavoriteFilter = normalizeCharacterPanelFavoriteFilter(
           persisted.characterPanelFavoriteFilter,
@@ -4137,16 +5113,27 @@ export const useUIStore = create<UIState>()(
         persisted.characterPanelScrollTop = normalizeScrollTop(persisted.characterPanelScrollTop);
         persisted.characterLibraryScrollTop = normalizeScrollTop(persisted.characterLibraryScrollTop);
         persisted.personaLibraryScrollTop = normalizeScrollTop(persisted.personaLibraryScrollTop);
+        persisted.lorebookLibraryScrollTop = normalizeScrollTop(persisted.lorebookLibraryScrollTop);
         persisted.lorebookPanelCategory = normalizeLorebookPanelCategory(persisted.lorebookPanelCategory);
-        persisted.lorebookPanelSearch = normalizePanelText(persisted.lorebookPanelSearch);
+        persisted.lorebookPanelSearch = stringOrEmpty(persisted.lorebookPanelSearch);
         persisted.lorebookPanelSort = normalizeLorebookPanelSort(persisted.lorebookPanelSort);
         persisted.lorebookPanelActiveTag =
           typeof persisted.lorebookPanelActiveTag === "string" && persisted.lorebookPanelActiveTag.trim()
             ? persisted.lorebookPanelActiveTag.trim()
             : null;
+        const normalizedLorebookIncluded = normalizePanelStringArray(persisted.lorebookPanelIncludedTags);
+        persisted.lorebookPanelIncludedTags =
+          normalizedLorebookIncluded.length > 0
+            ? normalizedLorebookIncluded
+            : persisted.lorebookPanelActiveTag
+              ? [persisted.lorebookPanelActiveTag]
+              : [];
+        persisted.lorebookPanelExcludedTags = normalizePanelStringArray(persisted.lorebookPanelExcludedTags);
+        persisted.lorebookPanelTagMode = persisted.lorebookPanelTagMode === "any" ? "any" : "all";
         persisted.lorebookPanelTagsExpanded = persisted.lorebookPanelTagsExpanded === true;
         persisted.botBrowserPanelSort = normalizeBasicPanelSort(persisted.botBrowserPanelSort);
-        persisted.presetPanelSort = normalizeBasicPanelSort(persisted.presetPanelSort);
+        persisted.presetPanelSort = normalizeLibrarySort(persisted.presetPanelSort);
+        persisted.chatListSort = normalizeChatListSort(persisted.chatListSort);
         persisted.agentPanelSort = normalizeBasicPanelSort(persisted.agentPanelSort);
         persisted.connectionPanelSort =
           persisted.connectionPanelSort === "custom"
@@ -4164,6 +5151,10 @@ export const useUIStore = create<UIState>()(
         }
         persisted.appAccentColor = normalizeAppAccentColor(persisted.appAccentColor);
         persisted.appBackgroundColor = normalizeAppBackgroundColor(persisted.appBackgroundColor);
+        // Staging folds Background color into the UI Editor's Whole app part here (its v105); the overhaul keeps
+        // Background color as its own per-scheme setting, so nothing is folded.
+        // The plus menu's pins. A blob without them starts with every row pinned (the default is empty).
+        persisted.composerMenuPins = normalizeComposerMenuPins(persisted.composerMenuPins);
         if (typeof persisted.appAccentPulseMode !== "boolean") {
           persisted.appAccentPulseMode = persisted.appAccentRgbMode !== true && getDefaultAppAccentPulseMode();
         }
@@ -4290,6 +5281,7 @@ export const useUIStore = create<UIState>()(
         delete persisted.professorMariNavigationEnabled;
         delete persisted.commandCenterMariEnabled;
         persisted.appAccentRgbMode = persisted.appAccentRgbMode === true;
+        persisted.tintMenus = persisted.tintMenus === true;
         persisted.customCursorEnabled = persisted.customCursorEnabled !== false;
         persisted.reduceAmbientEffects = persisted.reduceAmbientEffects === true;
         persisted.professorMariSuggestionsEnabled = persisted.professorMariSuggestionsEnabled !== false;
@@ -4302,24 +5294,79 @@ export const useUIStore = create<UIState>()(
           persisted.showRoleplayThinkingInMessages && persisted.keepRoleplayThinkingExpanded === true;
         persisted.roleplayNarratorAvatarCycling = persisted.roleplayNarratorAvatarCycling !== false;
         persisted.roleplayNarratorAvatarBorders = persisted.roleplayNarratorAvatarBorders === true;
+        persisted.composerPictureWritesPrompt = persisted.composerPictureWritesPrompt === true;
         persisted.gameTextEffectsEnabled = persisted.gameTextEffectsEnabled !== false;
         persisted.defaultDialogueColor =
           typeof persisted.defaultDialogueColor === "string" ? persisted.defaultDialogueColor : "";
-        persisted.chatChromeTextColor = normalizeChatChromeTextColor(persisted.chatChromeTextColor);
+        persisted.chatChromeTextColor = trimmedStringOrEmpty(persisted.chatChromeTextColor);
+        persisted.chatFontColorLight =
+          typeof persisted.chatFontColorLight === "string" ? persisted.chatFontColorLight : "";
+        persisted.defaultDialogueColorLight =
+          typeof persisted.defaultDialogueColorLight === "string" ? persisted.defaultDialogueColorLight : "";
+        persisted.chatChromeTextColorLight = trimmedStringOrEmpty(persisted.chatChromeTextColorLight);
+        persisted.textStrokeColorLight =
+          typeof persisted.textStrokeColorLight === "string" ? persisted.textStrokeColorLight : "";
+        persisted.hideMessageNameRule = persisted.hideMessageNameRule === true;
+        persisted.allowThemeHtml = persisted.allowThemeHtml === true;
+        persisted.themeAuto =
+          persisted.themeAuto === "system" || persisted.themeAuto === "time" ? persisted.themeAuto : "off";
+        persisted.themeDayStart = normalizeClock(persisted.themeDayStart, "07:00");
+        persisted.themeNightStart = normalizeClock(persisted.themeNightStart, "19:00");
         persisted.defaultRoleplayBackground = normalizeDefaultRoleplayBackground(persisted.defaultRoleplayBackground);
         delete persisted.trackerPanelWidth;
+        // v106 -> v107: the Quick replies menu (Impersonate, Guide reply, Post only) is on by default; it was off, so
+        // turn it on once for everyone (QC panel 5: Impersonate had no visible button). It can be turned off again.
+        if (version <= 106) persisted.showQuickRepliesMenu = true;
         // v103 -> v104: the three feature Model picks moved to the server; stage them for useMigrateFeatureModels.
         if (version <= 103) stageLegacyFeatureModels(persisted, version);
+        if (version <= 104) {
+          // Background and accent got a value per scheme (theming panel batch 2). Someone who set a
+          // background while in Light mode set it for Light mode.
+          persisted.appBackgroundColorLight =
+            persisted.theme === "light" && typeof persisted.appBackgroundColor === "string"
+              ? persisted.appBackgroundColor
+              : "";
+          persisted.appAccentColorLight = "";
+        }
+        persisted.appBackgroundColorLight = normalizeAppBackgroundColor(persisted.appBackgroundColorLight);
+        persisted.appAccentColorLight = normalizeAppAccentColor(persisted.appAccentColorLight);
+        persisted.characterThemeDefaults =
+          persisted.characterThemeDefaults && typeof persisted.characterThemeDefaults === "object"
+            ? Object.fromEntries(
+                Object.entries(persisted.characterThemeDefaults as Record<string, unknown>).filter(
+                  (entry): entry is [string, string] => typeof entry[1] === "string",
+                ),
+              )
+            : {};
+        persisted.a11yLineHeight = clampA11y(persisted.a11yLineHeight, 1, 2, 1);
+        persisted.a11yLetterSpacing = clampA11y(persisted.a11yLetterSpacing, 0, 0.2, 0);
+        if (!["system", "on", "off"].includes(persisted.a11yContrast as string)) persisted.a11yContrast = "system";
         return persisted;
       },
       merge: (persistedState: unknown, currentState) => {
         const persisted =
           persistedState && typeof persistedState === "object" ? (persistedState as Record<string, unknown>) : {};
+        const legacyLorebookTag =
+          typeof persisted.lorebookPanelActiveTag === "string" && persisted.lorebookPanelActiveTag.trim()
+            ? persisted.lorebookPanelActiveTag.trim()
+            : null;
+        const hydratedLorebookIncluded = normalizePanelStringArray(persisted.lorebookPanelIncludedTags);
         return {
           ...currentState,
           ...persisted,
+          a11yReduceMotion: a11yReduceMotionFromPersisted(persisted),
           mariWindowHeightRem: normalizeMariWindowHeightRem(persisted.mariWindowHeightRem),
           mariWindowWidthRem: normalizeMariWindowWidthRem(persisted.mariWindowWidthRem),
+          characterPanelTagMode: persisted.characterPanelTagMode === "any" ? "any" : "all",
+          lorebookPanelActiveTag: legacyLorebookTag,
+          lorebookPanelIncludedTags:
+            hydratedLorebookIncluded.length > 0
+              ? hydratedLorebookIncluded
+              : legacyLorebookTag
+                ? [legacyLorebookTag]
+                : [],
+          lorebookPanelExcludedTags: normalizePanelStringArray(persisted.lorebookPanelExcludedTags),
+          lorebookPanelTagMode: persisted.lorebookPanelTagMode === "any" ? "any" : "all",
           mariCompanionDocked: persisted.mariCompanionDocked !== false,
           mariCompanionWidthRem: normalizeMariCompanionWidthRem(persisted.mariCompanionWidthRem),
           omnibarWindowWidthRem: normalizeOmnibarWindowWidthRem(persisted.omnibarWindowWidthRem),
@@ -4331,6 +5378,7 @@ export const useUIStore = create<UIState>()(
           recentChatBackgrounds: Array.isArray(persisted.recentChatBackgrounds)
             ? persisted.recentChatBackgrounds.filter((url): url is string => typeof url === "string").slice(0, 4)
             : [],
+          composerMenuPins: normalizeComposerMenuPins(persisted.composerMenuPins),
           connectionTestFailures:
             persisted.connectionTestFailures && typeof persisted.connectionTestFailures === "object"
               ? Object.fromEntries(
@@ -4339,15 +5387,21 @@ export const useUIStore = create<UIState>()(
                   ),
                 )
               : {},
-          mariSeasonOptOut: typeof persisted.mariSeasonOptOut === "string" ? persisted.mariSeasonOptOut : "",
           loadRemoteMessageImages: persisted.loadRemoteMessageImages === true,
           approvedRemoteImageUrls: normalizeApprovedRemoteImageUrls(persisted.approvedRemoteImageUrls),
+          uiStyleOverrides: normalizeUiStyleOverrides(persisted.uiStyleOverrides),
+          uiStylePresets: normalizeUiStylePresets(persisted.uiStylePresets),
           conversationBackgroundImageOpacity: normalizeConversationBackgroundImageOpacity(
             persisted.conversationBackgroundImageOpacity,
           ),
           chatWidgetPreset: normalizeChatWidgetPreset(persisted.chatWidgetPreset),
           roleplayChatPosition: normalizeRoleplayChatPosition(persisted.roleplayChatPosition),
+          sidebarSide: normalizeSidebarSide(persisted.sidebarSide),
           roleplayChatWidthPercent: normalizeRoleplayChatWidthPercent(persisted.roleplayChatWidthPercent),
+          conversationBubbleWidthPercent: normalizeConversationWidthPercent(persisted.conversationBubbleWidthPercent),
+          conversationMessageBoxWidthPercent: normalizeConversationWidthPercent(
+            persisted.conversationMessageBoxWidthPercent,
+          ),
           chatWidgetFont: normalizeChatWidgetFont(persisted.chatWidgetFont),
           chatWidgetShape: normalizeChatWidgetShape(persisted.chatWidgetShape),
           chatWidgetButtonSize: normalizeChatWidgetButtonSize(persisted.chatWidgetButtonSize),
@@ -4357,9 +5411,33 @@ export const useUIStore = create<UIState>()(
           chatWidgetApplyFont: persisted.chatWidgetApplyFont === true,
           chatWidgetApplyShape: persisted.chatWidgetApplyShape === true,
           chatWidgetApplyColors: persisted.chatWidgetApplyColors === true,
+          contextMenusEnabled: persisted.contextMenusEnabled !== false,
+          contextMenuSurfaces: normalizeContextMenuSurfaces(persisted.contextMenuSurfaces),
         };
       },
       partialize: pickPersistedUIState,
     },
   ),
 );
+
+/** A text colour for the scheme on screen: Light mode's own value when it has one, else the shared one. */
+export function schemeTextColor(theme: "dark" | "light", shared: string, light: string): string {
+  return theme === "light" && light ? light : shared;
+}
+export const selectChatFontColor = (state: UIState) =>
+  schemeTextColor(state.theme, state.chatFontColor, state.chatFontColorLight);
+export const selectDefaultDialogueColor = (state: UIState) =>
+  schemeTextColor(state.theme, state.defaultDialogueColor, state.defaultDialogueColorLight);
+export const selectChatChromeTextColor = (state: UIState) =>
+  schemeTextColor(state.theme, state.chatChromeTextColor, state.chatChromeTextColorLight);
+export const selectTextStrokeColor = (state: UIState) =>
+  schemeTextColor(state.theme, state.textStrokeColor, state.textStrokeColorLight);
+/** The outline width messages draw with. In Light the default black outline is not drawn (it made dark text over a
+ *  light page look faux-bold, QC panel 9 p9-23); a Light outline colour of its own, or a non-black shared one, turns
+ *  it back on. Dark keeps the setting as it is. */
+export const selectTextStrokeWidth = (state: UIState) =>
+  state.theme === "light" &&
+  !state.textStrokeColorLight &&
+  (!state.textStrokeColor || state.textStrokeColor.toLowerCase() === "#000000")
+    ? 0
+    : state.textStrokeWidth;

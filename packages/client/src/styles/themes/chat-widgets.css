@@ -166,6 +166,19 @@
   --mari-widget-drawer-radius: 0px;
 }
 
+/* Chat settings rows, fields and pills follow the frame: cut-corner (Dottore) gets small corners, square gets none
+   (nitpick audit 2 DM12). Read by overhaul.css / overhaul-mobile.css. */
+[data-chat-widget-shape="cut-corner"] {
+  --ov-cs-tile-radius: 0.25rem;
+  --ov-cs-field-radius: 0.25rem;
+  --ov-cs-pill-radius: 0.25rem;
+}
+[data-chat-widget-shape="square"] {
+  --ov-cs-tile-radius: 0px;
+  --ov-cs-field-radius: 0px;
+  --ov-cs-pill-radius: 0px;
+}
+
 [data-chat-widget-shape="arched"],
 [data-chat-widget-preset="mari"][data-chat-widget-shape="preset"] {
   --mari-widget-radius: 1.75rem 1.75rem 0.875rem 0.875rem;
@@ -540,28 +553,7 @@
     );
   }
 
-  :root[data-chat-widget-colors~="text"]
-    .mari-window__body
-    :is(p, span, label, small, strong, em, h1, h2, h3, h4):not(
-      :has(*),
-      [class*="bg-"],
-      .mari-drawer__count,
-      .mari-drawer__title,
-      [data-chat-widget-preview] *
-    ),
-  [data-chat-widget-preview][data-chat-widget-colors~="text"]
-    .mari-window__body
-    :is(p, span, label, small, strong, em, h1, h2, h3, h4):not(
-      :has(*),
-      [class*="bg-"],
-      .mari-drawer__count,
-      .mari-drawer__title
-    ) {
-    color: var(--mari-window-text, var(--mari-widget-custom-text-solid));
-    background-image: var(--mari-widget-custom-text-image);
-    background-clip: text;
-    -webkit-text-fill-color: var(--mari-window-text, var(--mari-widget-custom-text-fill));
-  }
+  /* Gradient text on text-only leaves: chat-widget-text-leaves.css, added only while a text color is set. */
 
   :root[data-chat-widget-colors~="text"] .mari-window :is(input, textarea, select):not([data-chat-widget-preview] *),
   [data-chat-widget-preview][data-chat-widget-colors~="text"] .mari-window :is(input, textarea, select) {
@@ -640,4 +632,101 @@
     --mari-window-control-color,
     var(--mari-widget-custom-border-solid, var(--mari-widget-accent, var(--marinara-chat-chrome-accent)))
   );
+}
+
+/* A phone tracker sheet's title bar holds the tracker's own buttons (World state's re-run): the window's button size,
+   not the tracker row's small one. */
+.mari-window[data-mobile-tracker-window] .mari-window__controls .mari-tracker-drawer-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border-radius: var(--mari-window-control-radius, var(--radius));
+}
+.mari-window[data-mobile-tracker-window] .mari-window__controls .mari-tracker-drawer-tools svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* Trackers window: a drawer (or its popped-out window) already names its tracker, so the panel inside keeps only its
+   actions row (re-run, lock, add) and does not repeat the name. */
+[data-tracker-drawer-body] > .marinara-chat-popover__header {
+  justify-content: flex-end;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+[data-tracker-drawer-body] > .marinara-chat-popover__header > .marinara-chat-popover__title {
+  display: none;
+}
+
+/* Its buttons moved up into the drawer header or the window's title bar (tracker-drawer-tools.tsx): the row that
+   held them, with its name hidden, has nothing left to show. */
+[data-tracker-drawer-body] > .marinara-chat-popover__header:not(:has(.mari-hud-head-tools)) {
+  display: none;
+}
+
+/* The trackers were drawn for the narrow Tracker Panel (10-11 px text). In a window, or docked, they are scaled up
+   with the window's width so they read like the chat beside them instead of leaving tiny text in big boxes
+   (owner, Dec 8). The whole tracker scales, so its icons, bars and spacing keep their proportions. */
+.mari-trk-drawer-body {
+  container: trk-body / inline-size;
+}
+@container trk-body (min-width: 19rem) {
+  .mari-window:not([data-presentation="sheet"]) .mari-trk-drawer-body > :not(.marinara-chat-popover__header) {
+    zoom: 1.15;
+  }
+}
+@container trk-body (min-width: 22rem) {
+  .mari-window:not([data-presentation="sheet"]) .mari-trk-drawer-body > :not(.marinara-chat-popover__header) {
+    zoom: 1.22;
+  }
+}
+@container trk-body (min-width: 28rem) {
+  .mari-window:not([data-presentation="sheet"]) .mari-trk-drawer-body > :not(.marinara-chat-popover__header) {
+    zoom: 1.3;
+  }
+}
+
+/* A popped-out section fills its window: the window's frame is the only box, not a second card inside it. */
+:root .mari-window .mari-drawer[data-detached="true"] {
+  border-color: transparent;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.mari-trackers-empty {
+  display: none;
+}
+[data-trackers-scroll]:not(:has(> .mari-drawer)) > .mari-trackers-empty {
+  display: block;
+}
+
+/* A window's name takes the room its buttons leave; with many buttons (phones, popped-out browser windows) they wrap
+   onto a second row at the right instead of hiding the name. */
+.mari-window > .mari-window__header > .mari-window__title-row {
+  flex: 1 1 0%;
+  min-width: min(5rem, 35%);
+}
+.mari-window > .mari-window__header > .mari-window__controls {
+  flex-shrink: 1;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+/* A section header has no room for button words: the icon and its tooltip carry it. */
+.mari-drawer__actions .mari-tracker-tool-text {
+  display: none;
+}
+/* Dottore's frame draws its inner line about 7px below the window's top edge, so the visible title band starts
+   there: the name and buttons move down by half of that to sit centred in the band, not under the line. */
+:root[data-chat-widget-preset="dottore"]
+  .mari-window:not([data-presentation="sheet"], [data-presentation="menu"])
+  > .mari-window__header:not(.mari-window__header--dock) {
+  padding-top: calc(var(--mari-widget-header-padding-y, 0.75rem) + 0.25rem);
+  padding-bottom: calc(var(--mari-widget-header-padding-y, 0.75rem) - 0.125rem);
 }

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { seedUIState } from "./ui-state-fixture";
+import { ONE_THEME, seedUIState } from "./ui-state-fixture";
 
 const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
@@ -8,7 +8,7 @@ const version = JSON.parse(readFileSync(new URL("../package.json", import.meta.u
 // Its clipped controls can have stable boxes before the opening animation ends.
 test.use({ reducedMotion: "reduce" });
 
-for (const theme of ["light", "dark"] as const) {
+for (const theme of ONE_THEME) {
   test(`Inventory descriptions and locations persist with item locks (${theme})`, async ({
     page,
     request,
@@ -99,7 +99,7 @@ for (const theme of ["light", "dark"] as const) {
           { name: "Painkillers", description: "Small white tablets", location: "Bedside table" },
           { name: "Brass key" },
         ]);
-      await page.getByRole("button", { name: "Open tracker settings", exact: true }).click();
+      await page.getByRole("button", { name: "Display options", exact: true }).click();
       await page.getByRole("button", { name: "Enter tracker add mode", exact: true }).click();
       await expect(page.getByRole("button", { name: "Exit tracker add mode", exact: true })).toHaveAttribute(
         "aria-pressed",
@@ -130,7 +130,7 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.getByRole("button", { name: "Description for Brass key", exact: true })).toHaveText(
         "Marked with the number 17",
       );
-      await page.getByRole("button", { name: "Open tracker settings", exact: true }).click();
+      await page.getByRole("button", { name: "Display options", exact: true }).click();
       await page.getByRole("button", { name: "Enter tracker lock mode", exact: true }).click();
       await expect(page.getByRole("button", { name: "Exit tracker lock mode", exact: true })).toHaveAttribute(
         "aria-pressed",

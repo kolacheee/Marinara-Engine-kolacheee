@@ -22,6 +22,7 @@ let fail = false;
 let main = false;
 let offerMain = true;
 const context = {
+  jobFor: undefined,
   firstPick: { connectionId: "added" },
   get offerMain() {
     return offerMain;
@@ -54,7 +55,12 @@ const context = {
   selectDecision: { mutateAsync: async () => assert.fail("no Decision pick without the Decision job") },
 };
 const applyChoices = handler("const applyChoices =", "  const setAsMain =", "applyChoices", context);
-const close = handler("const close =", "  const requestClose", "close", { ...context, applyChoices });
+// The slice runs up to requestClose, so it also takes the "use it for" step's ref declared just above it.
+const close = handler("const close =", "  const requestClose", "close", {
+  ...context,
+  applyChoices,
+  useRef: (current: unknown) => ({ current }),
+});
 assert.match(source, /const finishModels = \(\) => void close\(true\);/u, "Done must save the footer choices");
 fail = true;
 await close(true);

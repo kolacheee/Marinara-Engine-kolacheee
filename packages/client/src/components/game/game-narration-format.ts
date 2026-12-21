@@ -4,6 +4,7 @@ import {
   stripGameRewardPromptLine,
   stripSheetCommandTags,
   stripClockCommandTags,
+  stripChoicesTags,
 } from "@marinara-engine/shared";
 import { escapeStandaloneGameNarrationAngleLines } from "../../lib/game-tag-parser";
 import { HTML_SAFE_DIALOGUE_QUOTE_PATTERN_SOURCE } from "../../lib/dialogue-quotes";
@@ -38,22 +39,36 @@ function formatSignedNumber(value: string): string {
 }
 
 export function formatNarration(content: string, boldDialogue = true): string {
+  // `title` is allowed so the one-request dice marker can carry its roll breakdown as a
+  // hover. It is an inert text attribute: no script, no URL, no style.
+  return DOMPurify.sanitize(narrationHtml(content, boldDialogue), {
+    ALLOWED_TAGS: ["strong", "em", "u", "small", "br", "span"],
+    ALLOWED_ATTR: ["class", "title"],
+  });
+}
+
+/** The narration's HTML before sanitizing: badges, emphasis and dialogue, with bookkeeping tags taken out. */
+export function narrationHtml(content: string, boldDialogue = true): string {
   // Sheet commands get no badge: the Engine has already applied them and the sheet shows the
   // result, so leaving them in would narrate the bookkeeping twice. Stripped here as well as in
   // the tag parser because this formatter is also handed content that never passed through it
   // (a translated turn, a storyboard line).
-  let html = escapeStandaloneGameNarrationAngleLines(stripClockCommandTags(stripSheetCommandTags(content)))
+  // Choices show as their own cards, never as raw `"A" | "B"` text in the narration, the log or a translation, even
+  // when the tag was left in (QC7 p11-04).
+  let html = escapeStandaloneGameNarrationAngleLines(
+    stripChoicesTags(stripClockCommandTags(stripSheetCommandTags(content))),
+  )
     .replace(/\[combat_result]\s*([\s\S]*?)\s*\[\/combat_result]/gi, (_match, recap: string) => {
       // What the recap asks of the Game Master is not the player's to read.
       const cleaned = stripGameRewardPromptLine(recap).trim();
-      return `${commandBadge("bg-red-500/15 text-red-200 ring-1 ring-red-400/20", "⚔ Combat Result")}${
+      return `${commandBadge("bg-red-500/15 text-red-700 dark:text-red-200 ring-1 ring-red-400/20", "⚔ Combat Result")}${
         cleaned ? `\n${cleaned}` : ""
       }`;
     })
     // What the Engine did when the player used an item, which the Game Master narrates.
     .replace(/\[item_used]\s*([\s\S]*?)\s*\[\/item_used]/gi, (_match, report: string) => {
       const cleaned = report.trim();
-      return `${commandBadge("bg-amber-500/15 text-amber-200 ring-1 ring-amber-400/20", translate("game.narration.itemUsed"))}${
+      return `${commandBadge("bg-amber-500/15 text-amber-700 dark:text-amber-200 ring-1 ring-amber-400/20", translate("game.narration.itemUsed"))}${
         cleaned ? `\n${cleaned}` : ""
       }`;
     })
@@ -61,19 +76,27 @@ export function formatNarration(content: string, boldDialogue = true): string {
       // Who rolled, when the record names them.
       const who = parseCommandAttributes(rawAttrs ?? "").who;
       return commandBadge(
-        "bg-white/10 text-white/60 font-mono",
+        "bg-[var(--foreground)]/10 text-[var(--foreground)] font-mono dark:bg-white/10 dark:text-white/60",
         "🎲",
         `${who ? `${who}: ` : ""}${notation} → ${total}`,
       );
     })
     .replace(/\[qte_bonus:\s*(-?\d+)\]/gi, (_match, bonus: string) =>
-      commandBadge("bg-amber-500/15 text-amber-200 ring-1 ring-amber-400/20", "⏱ QTE Bonus", formatSignedNumber(bonus)),
+      commandBadge(
+        "bg-amber-500/15 text-amber-700 dark:text-amber-200 ring-1 ring-amber-400/20",
+        "⏱ QTE Bonus",
+        formatSignedNumber(bonus),
+      ),
     )
     .replace(/\[qte_result:\s*([^\]]+)\]/gi, (_match, rawAttrs: string) => {
       const attrs = parseCommandAttributes(rawAttrs);
       const status = attrs.status === "fail" ? "Fail" : attrs.status === "success" ? "Success" : "Result";
       const modifier = attrs.modifier ? formatSignedNumber(attrs.modifier) : "";
-      return commandBadge("bg-amber-500/15 text-amber-200 ring-1 ring-amber-400/20", `⏱ QTE ${status}`, modifier);
+      return commandBadge(
+        "bg-amber-500/15 text-amber-700 dark:text-amber-200 ring-1 ring-amber-400/20",
+        `⏱ QTE ${status}`,
+        modifier,
+      );
     })
     .replace(/\[skill_check:\s*([^\]]+)\]/gi, (_match, rawAttrs: string) => {
       const attrs = parseCommandAttributes(rawAttrs);
@@ -83,7 +106,7 @@ export function formatNarration(content: string, boldDialogue = true): string {
       const total = attrs.total ? `total ${attrs.total}` : "";
       const result = attrs.result ? attrs.result.replace(/_/g, " ") : "";
       return commandBadge(
-        "bg-emerald-500/15 text-emerald-200 ring-1 ring-emerald-400/20",
+        "bg-emerald-500/15 text-emerald-700 dark:text-emerald-200 ring-1 ring-emerald-400/20",
         "🎯 Skill Check",
         [skill, dc, total, result].filter(Boolean).join(" · "),
       );
@@ -91,7 +114,7 @@ export function formatNarration(content: string, boldDialogue = true): string {
     .replace(/\[combat:\s*([^\]]+)\]/gi, (_match, rawAttrs: string) => {
       const attrs = parseCommandAttributes(rawAttrs);
       return commandBadge(
-        "bg-red-500/15 text-red-200 ring-1 ring-red-400/20",
+        "bg-red-500/15 text-red-700 dark:text-red-200 ring-1 ring-red-400/20",
         "⚔ Combat",
         attrs.enemies || rawAttrs.trim(),
       );
@@ -111,21 +134,18 @@ export function formatNarration(content: string, boldDialogue = true): string {
     .replace(/\[element_attack:\s*([^\]]+)\]/gi, (_match, rawAttrs: string) => {
       const attrs = parseCommandAttributes(rawAttrs);
       return commandBadge(
-        "bg-orange-500/15 text-orange-200 ring-1 ring-orange-400/20",
+        "bg-orange-500/15 text-orange-700 dark:text-orange-200 ring-1 ring-orange-400/20",
         "✦ Element",
         [attrs.element, attrs.target ? `on ${attrs.target}` : ""].filter(Boolean).join(" · ") || rawAttrs.trim(),
       );
     })
     .replace(/\[qte:\s*([^\]]+)\]/gi, (_match, body: string) =>
-      commandBadge("bg-amber-500/15 text-amber-200 ring-1 ring-amber-400/20", "⏱ QTE", body.trim()),
-    )
-    .replace(/\[choices:\s*([^\]]+)\]/gi, (_match, body: string) =>
-      commandBadge("bg-indigo-500/15 text-indigo-200 ring-1 ring-indigo-400/20", "☑ Choices", body.trim()),
+      commandBadge("bg-amber-500/15 text-amber-700 dark:text-amber-200 ring-1 ring-amber-400/20", "⏱ QTE", body.trim()),
     )
     .replace(/\[inventory:\s*([^\]]+)\]/gi, (_match, rawAttrs: string) => {
       const attrs = parseCommandAttributes(rawAttrs);
       return commandBadge(
-        "bg-lime-500/15 text-lime-200 ring-1 ring-lime-400/20",
+        "bg-lime-500/15 text-lime-700 dark:text-lime-200 ring-1 ring-lime-400/20",
         "🎒 Inventory",
         [attrs.action, attrs.item].filter(Boolean).join(": "),
       );
@@ -133,7 +153,7 @@ export function formatNarration(content: string, boldDialogue = true): string {
     .replace(/\[loot:\s*([^\]]+)\]/gi, (_match, rawAttrs: string) => {
       const attrs = parseCommandAttributes(rawAttrs);
       return commandBadge(
-        "bg-lime-500/15 text-lime-200 ring-1 ring-lime-400/20",
+        "bg-lime-500/15 text-lime-700 dark:text-lime-200 ring-1 ring-lime-400/20",
         translate("game.narration.loot"),
         attrs.table || rawAttrs.trim(),
       );
@@ -144,7 +164,7 @@ export function formatNarration(content: string, boldDialogue = true): string {
       const reset = /\breset\b/iu.test(rawAttrs.replace(/"[^"]*"/gu, ""));
       const levels = attrs.low ? ` ${attrs.low}${attrs.high ? `–${attrs.high}` : ""}` : "";
       return commandBadge(
-        "bg-rose-500/15 text-rose-200 ring-1 ring-rose-400/20",
+        "bg-rose-500/15 text-rose-700 dark:text-rose-200 ring-1 ring-rose-400/20",
         translate("game.narration.dangerSet"),
         `${attrs.place || attrs.name || rawAttrs.trim()}${reset ? "" : levels}`,
       );
@@ -162,7 +182,7 @@ export function formatNarration(content: string, boldDialogue = true): string {
     .replace(/\[map_update:\s*([^\]]+)\]/gi, (_match, rawAttrs: string) => {
       const attrs = parseCommandAttributes(rawAttrs);
       return commandBadge(
-        "bg-sky-500/15 text-sky-200 ring-1 ring-sky-400/20",
+        "bg-sky-500/15 text-sky-700 dark:text-sky-200 ring-1 ring-sky-400/20",
         "🗺 Map",
         attrs.new_location || rawAttrs.trim(),
       );
@@ -178,42 +198,58 @@ export function formatNarration(content: string, boldDialogue = true): string {
     .replace(/\[party_change:\s*([^\]]+)\]/gi, (_match, rawAttrs: string) => {
       const attrs = parseCommandAttributes(rawAttrs);
       return commandBadge(
-        "bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-400/20",
+        "bg-cyan-500/15 text-cyan-700 dark:text-cyan-200 ring-1 ring-cyan-400/20",
         "👥 Party",
         [attrs.change, attrs.character].filter(Boolean).join(": "),
+      );
+    })
+    .replace(/\[mrpg_join:\s*([^\]]+)\]/gi, (_match, rawAttrs: string) => {
+      const attrs = parseCommandAttributes(rawAttrs);
+      return commandBadge(
+        "bg-cyan-500/15 text-cyan-700 dark:text-cyan-200 ring-1 ring-cyan-400/20",
+        "👥 Joins",
+        [attrs.character, attrs.level ? `Lv ${attrs.level}` : ""].filter(Boolean).join(": "),
       );
     })
     .replace(/\[party_add:\s*([^\]]+)\]/gi, (_match, rawAttrs: string) => {
       const attrs = parseCommandAttributes(rawAttrs);
       return commandBadge(
-        "bg-cyan-500/15 text-cyan-200 ring-1 ring-cyan-400/20",
+        "bg-cyan-500/15 text-cyan-700 dark:text-cyan-200 ring-1 ring-cyan-400/20",
         "👥 Party",
         attrs.character || rawAttrs.trim(),
       );
     })
     .replace(/\[session_end:\s*([^\]]+)\]/gi, (_match, rawAttrs: string) => {
       const attrs = parseCommandAttributes(rawAttrs);
-      return commandBadge("bg-violet-500/15 text-violet-200 ring-1 ring-violet-400/20", "🏁 Session End", attrs.reason);
+      return commandBadge(
+        "bg-violet-500/15 text-violet-700 dark:text-violet-200 ring-1 ring-violet-400/20",
+        "🏁 Session End",
+        attrs.reason,
+      );
     })
     .replace(/\[(music|sfx|bg|ambient):\s*([^\]]+)\]/gi, (_match, kind: string, body: string) =>
-      commandBadge("bg-slate-500/15 text-slate-200 ring-1 ring-slate-400/20", kind.toUpperCase(), body.trim()),
+      commandBadge(
+        "bg-slate-500/15 text-slate-700 dark:text-slate-200 ring-1 ring-slate-400/20",
+        kind.toUpperCase(),
+        body.trim(),
+      ),
     )
     .replace(/\[direction:\s*([^\]]+)\]/gi, (_match, body: string) =>
-      commandBadge("bg-zinc-500/15 text-zinc-200 ring-1 ring-zinc-400/20", "Direction", body.trim()),
+      commandBadge("bg-zinc-500/15 text-zinc-700 dark:text-zinc-200 ring-1 ring-zinc-400/20", "Direction", body.trim()),
     )
     .replace(/\[widget:\s*([^\]]+)\]/gi, (_match, body: string) =>
-      commandBadge("bg-teal-500/15 text-teal-200 ring-1 ring-teal-400/20", "Widget", body.trim()),
+      commandBadge("bg-teal-500/15 text-teal-700 dark:text-teal-200 ring-1 ring-teal-400/20", "Widget", body.trim()),
     )
     .replace(/\[dialogue:\s*([^\]]+)\]/gi, (_match, rawAttrs: string) => {
       const attrs = parseCommandAttributes(rawAttrs);
       return commandBadge(
-        "bg-blue-500/15 text-blue-200 ring-1 ring-blue-400/20",
+        "bg-blue-500/15 text-blue-700 dark:text-blue-200 ring-1 ring-blue-400/20",
         "Dialogue",
         attrs.npc || rawAttrs.trim(),
       );
     })
     .replace(/\[state:\s*(\w+)\]/gi, (_match, state: string) =>
-      commandBadge("bg-sky-500/20 text-sky-300", "⚡ State", state),
+      commandBadge("bg-sky-500/20 text-sky-700 dark:text-sky-300", "⚡ State", state),
     )
     .replace(/(^|\n)[ \t]*-#(?:[ \t]+([^\n]*))?(?=\n|$)/g, '$1<small class="mari-md-subtext">$2</small>')
     .replace(/\*\*(.+?)\*\*/gs, "<strong>$1</strong>")
@@ -226,10 +262,5 @@ export function formatNarration(content: string, boldDialogue = true): string {
     html = html.replace(narrationQuoteRe, (match) => `<strong>${match}</strong>`);
   }
 
-  // `title` is allowed so the one-request dice marker can carry its roll breakdown as a
-  // hover. It is an inert text attribute: no script, no URL, no style.
-  return DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: ["strong", "em", "u", "small", "br", "span"],
-    ALLOWED_ATTR: ["class", "title"],
-  });
+  return html;
 }

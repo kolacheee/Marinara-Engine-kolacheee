@@ -1,6 +1,8 @@
 // ──────────────────────────────────────────────
 // Game: Narration Area (VN-style segmented box)
 // ──────────────────────────────────────────────
+import { createPortal } from "react-dom";
+import { slugForCss } from "../../lib/message-hooks";
 import { artPortraitFor } from "@marinara-engine/shared";
 import { ArtIcon } from "./ArtIcon";
 import {
@@ -10,6 +12,7 @@ import {
   useState,
   useCallback,
   useRef,
+  useSyncExternalStore,
   lazy,
   Suspense,
   type ReactNode,
@@ -24,7 +27,7 @@ import {
   RefreshCw,
   ScrollText,
   X,
-  Package,
+  Backpack,
   Sword,
   Copy,
   Pencil,
@@ -35,22 +38,29 @@ import {
   Trash2,
   Volume2,
   VolumeX,
-  Loader2,
   Wand2,
   RotateCcw,
   GitBranch,
   Languages,
   ChevronDown,
   ChevronUp,
+  BookOpen,
+  Map as MapIcon,
+  Users,
 } from "lucide-react";
+import { combatSetupFailureKey } from "../../lib/combat-setup-failures";
+import { isModalOverlayOpen } from "../../lib/layer-stack";
 import { cn, copyToClipboard } from "../../lib/utils";
 import { useRenderTimer } from "../../lib/perf-diagnostics";
+import { createTypewriterPosition, type TypewriterPosition } from "../../lib/typewriter-position";
+import { beginIntentionalAnimation } from "../../lib/intentional-animation";
 import { findNamedMapValue } from "../../lib/game-character-name-match";
 import type { GameSegmentEdit } from "../../lib/game-segment-edits";
 import { hasVisibleGameNarrationText, parseGmTags, stripGmTagsKeepReadables } from "../../lib/game-tag-parser";
 import { truncateMessageContentAtSegment } from "../../lib/narration-truncation";
 import { audioManager } from "../../lib/game-audio";
 import { normalizeSpriteExpressionKey, resolveSpriteExpression } from "../../lib/sprite-expression-match";
+import { findSpeakerSprites } from "../../lib/game-full-body-pose";
 import { normalizeGameTtsEmotion } from "../../lib/game-tts-emotion";
 import type { SpriteInfo } from "../../hooks/use-characters";
 import { useTranslate } from "../../hooks/use-translate";
@@ -66,7 +76,12 @@ import {
 } from "../../hooks/use-visual-viewport-chat-bottom";
 import { useGameAssetManifest } from "../../hooks/use-game-assets";
 import { useGameModeStore } from "../../stores/game-mode.store";
-import { getDefaultChatTextColor, useUIStore } from "../../stores/ui.store";
+import {
+  getDefaultChatTextColor,
+  useUIStore,
+  selectChatFontColor,
+  selectDefaultDialogueColor,
+} from "../../stores/ui.store";
 import { useChatStore } from "../../stores/chat.store";
 import { parseChatMetadata } from "../../lib/chat-display";
 import { CHARACTER_COLOR_CLASS, GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
@@ -74,7 +89,7 @@ import { parseMessageExtraRecord } from "../../lib/chat-message-extra";
 import { isVisibleGameMessage } from "../../lib/chat-message-visibility";
 import { readDiceRollResults } from "../../lib/dice-roll-result";
 import { estimateGameSessionHistoryTokens } from "../../lib/game-session-history";
-import { createMessageMacroResolver, findCharacterByName } from "../../lib/chat-macros";
+import { createMessageMacroResolver, findCharacterByName, MACRO_USER_FALLBACK_NAME } from "../../lib/chat-macros";
 import { animateTextHtml } from "./AnimatedText";
 import { ttsService } from "../../lib/tts-service";
 import { TTS_AUTOPLAY_VOICE_EVENT, type TTSAutoplayVoiceDetail } from "../../lib/tts-autoplay";
@@ -82,7 +97,11 @@ import { getOrCreateCachedTTSAudioBlob } from "../../lib/tts-audio-cache";
 import {
   findTTSCharacterIdBySpeakerName,
   isTTSSpeakerAmbiguous,
+  getTTSNarratorSource,
+  withGameGmVoice,
+  getTTSNarratorSourceCacheKeyParts,
   getTTSPersonaVoice,
+  isTTSNarratorSpeaker,
   resolveTTSNarratorVoice,
   resolveTTSVoiceForSpeaker,
   splitTTSChunks,
@@ -114,13 +133,24 @@ import { createNarrationHtmlCache } from "./narration-html-cache";
 import { MessageMemo } from "./message-memo";
 import { publishAvatarGameLine } from "../../features/avatars/director/game-line-feed";
 import { prepareAvatarAudioBlob, setGameVoicePlayback } from "../../features/avatars/audio/avatar-audio";
+import { CroppedAvatar, ExpressionReaction, PartyOverlayBox, type SpeakerAvatarInfo } from "./GameNarrationVisuals";
+import { nameColorStyle } from "../../lib/inline-name-colors";
+import { isPhoneWindowLayout } from "../../stores/floating-window.store";
+import { useOverhaulMobile } from "../../stores/overhaul.store";
+import { OvMobileMessageSheet, useLongPress } from "../overhaul/MobileMessageSheet";
+import { WindowTitle } from "../../lib/theme-slots";
+import { Spinner } from "../ui/Spinner";
+import { useMatchMedia } from "../../hooks/use-match-media";
+import { GameActionsButton, type GameActionHandlers } from "./GameActionsSheet";
 import {
-  CroppedAvatar,
-  ExpressionReaction,
-  PartyOverlayBox,
-  nameColorStyle,
-  type SpeakerAvatarInfo,
-} from "./GameNarrationVisuals";
+  GAME_ACTIONS_PHONE_QUERY,
+  GAME_OPEN_DICE_EVENT,
+  GAME_OPEN_LOGS_EVENT,
+  GAME_PANE_ACTIONS,
+  gameActionRows,
+  type GamePaneActionId,
+} from "./game-actions";
+import { formatNumber } from "../../lib/format";
 
 const GamePeekPromptButton = lazy(() => import("./GamePeekPromptButton"));
 
@@ -141,8 +171,24 @@ const PARTY_TYPE_ICONS: Record<string, string> = {
 const GAME_DIALOGUE_AVATAR_CLASS =
   "h-[calc(4rem*var(--game-avatar-scale))] w-[calc(4rem*var(--game-avatar-scale))] max-h-[min(8.5rem,32vw)] max-w-[min(8.5rem,32vw)] rounded-xl border-2 border-white/15 shadow-xl sm:h-[calc(5rem*var(--game-avatar-scale))] sm:w-[calc(5rem*var(--game-avatar-scale))] sm:max-h-[min(9.5rem,26vw)] sm:max-w-[min(9.5rem,26vw)]";
 
-function isMobileGameViewport(): boolean {
-  return typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+/**
+ * The active segment's text, re-rendered on each typewriter tick on its own (the narration around it renders only
+ * when typing starts or ends). `renderHtml` turns a reveal position into the shown HTML.
+ */
+function TypewriterHtml({
+  position,
+  renderHtml,
+  className,
+  style,
+}: {
+  position: TypewriterPosition;
+  renderHtml: (position: number) => string;
+  className?: string;
+  style?: CSSProperties;
+}) {
+  const shown = useSyncExternalStore(position.subscribe, position.get, position.get);
+  const html = useMemo(() => renderHtml(shown), [renderHtml, shown]);
+  return <div className={className} style={style} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 type NarrationMessage = Pick<
@@ -158,7 +204,7 @@ function formatTokenEstimate(tokens: number): string {
   if (tokens >= 1_000_000) return `${(tokens / 1_000_000).toFixed(tokens >= 10_000_000 ? 0 : 1).replace(/\.0$/, "")}m`;
   if (tokens >= 10_000) return `${Math.round(tokens / 1_000)}k`;
   if (tokens >= 1_000) return `${(tokens / 1_000).toFixed(1).replace(/\.0$/, "")}k`;
-  return tokens.toLocaleString();
+  return formatNumber(tokens);
 }
 
 export interface NarrationSegment {
@@ -190,6 +236,8 @@ function narrationSegmentAnchorKey(segment: NarrationSegment): string {
 }
 
 type GameSegmentVoiceEntry =
+  // Text to speech is on but Game autoplay is off: the line can be voiced, and is generated only when asked for.
+  | { status: "idle"; speaker?: string; tone?: string; voice?: string; chunks: string[] }
   | { status: "loading"; speaker?: string; tone?: string; voice?: string; chunks: string[] }
   | {
       status: "ready";
@@ -203,6 +251,8 @@ type GameSegmentVoiceEntry =
   | { status: "error"; speaker?: string; tone?: string; voice?: string; chunks: string[] };
 
 const GAME_VOICE_CACHE_MAX_ENTRIES = 80;
+/** A line that can be voiced on demand (autoplay off) but has no audio yet; kept out of the bounded audio cache. */
+const GAME_VOICE_IDLE_ENTRY: GameSegmentVoiceEntry = { status: "idle", chunks: [] };
 
 function revokeGameVoiceEntry(entry: GameSegmentVoiceEntry | undefined): void {
   if (entry?.status !== "ready") return;
@@ -213,6 +263,8 @@ interface GameSegmentVoiceRequest {
   speaker?: string;
   tone?: string;
   voice?: string;
+  /** Read by the narrator voice on the narrator's own source (getTTSNarratorSource). */
+  narrator?: boolean;
   chunks: string[];
 }
 
@@ -266,6 +318,8 @@ function hasExactCachedPrompt(message: Pick<Message, "extra"> | null): boolean {
   return Array.isArray(cachedPrompt) && cachedPrompt.length > 0;
 }
 
+type GameVoiceConfig = TTSConfig & { campaignNarratorSource?: string };
+
 interface GameVoiceAudioJob {
   cacheKey: string;
   textCacheKey: string;
@@ -273,6 +327,8 @@ interface GameVoiceAudioJob {
   speaker?: string;
   tone?: string;
   voice?: string;
+  narrator?: boolean;
+  campaignNarratorSource?: string;
 }
 
 interface GameVoiceEntryPlan {
@@ -295,8 +351,7 @@ const GAME_TTS_CHUNK_ATTEMPTS = 2;
 function GameGenerationStatus() {
   const { t: localizeUi } = useUiTranslation();
   const narrationSaved = useChatStore((s) => (s.activeChatId ? s.narrationSavedChatIds.has(s.activeChatId) : false));
-  // How long the turn has been waiting, so a slow or stalled provider is not five silent minutes
-  // (playtest 2026-10-26). Shown once the wait is long enough to wonder about.
+  // How long the turn has been waiting, so a slow or stalled provider is not five silent minutes. Shown once the wait is long enough to wonder about.
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   useEffect(() => {
     const startedAt = Date.now();
@@ -321,7 +376,7 @@ function GameGenerationStatus() {
 }
 
 interface GameNarrationProps {
-  /** Clicks on its empty space reach what is drawn beneath it (the overworld, worldgen W8). */
+  /** Clicks on its empty space reach what is drawn beneath it (the overworld). */
   passThrough?: boolean;
   messages: NarrationMessage[];
   isStreaming: boolean;
@@ -330,6 +385,8 @@ interface GameNarrationProps {
   personaInfo?: PersonaInfo;
   /** Map of lowercase character name → sprite images for expression resolution */
   spriteMap?: Map<string, SpriteInfo[]>;
+  /** Sprites of the cards tracked NPCs are linked to, for their exact name only (see findSpeakerSprites). */
+  linkedSpriteMap?: Map<string, SpriteInfo[]>;
   /** Additional lowercase speaker name → avatar entries, e.g. matched library cards outside the party. */
   speakerAvatarMap?: Map<string, SpeakerAvatarInfo>;
   onActiveSpeakerChange?: (speaker: { name: string; avatarUrl: string; expression?: string } | null) => void;
@@ -387,6 +444,8 @@ interface GameNarrationProps {
   onOpenInventory?: () => void;
   /** Number of items in inventory (for badge) */
   inventoryCount?: number;
+  /** Show the game pane on its Map or Party tab (the new layout); a phone's Actions sheet lists both. */
+  onOpenGamePaneTab?: (tab: GamePaneActionId) => void;
   /** Ask the parent to manually start/generate combat for the current turn. */
   onRequestCombatStart?: () => void;
   /** Whether combat state is being prepared and the player has reached the combat beat. */
@@ -661,7 +720,7 @@ function hashVoiceKey(value: string): string {
   return Math.abs(hash).toString(36);
 }
 
-function buildVoiceConfigSignature(config?: TTSConfig | null): string {
+function buildVoiceConfigSignature(config?: GameVoiceConfig | null): string {
   if (!config) return "tts:none";
   return [
     config.connectionId,
@@ -688,6 +747,9 @@ function buildVoiceConfigSignature(config?: TTSConfig | null): string {
     // fields ("all"/"") so existing voice-line cache keys stay valid.
     "all",
     "",
+    // A campaign pick can route differently even if it has the same voice name as the global narrator.
+    ...(config.campaignNarratorSource !== undefined ? ["gm", config.campaignNarratorSource] : []),
+    ...getTTSNarratorSourceCacheKeyParts(config),
   ].join("|");
 }
 
@@ -707,6 +769,8 @@ function buildVoiceLineTextCacheKey(
     job.speaker ?? "",
     job.tone ?? "",
     job.chunk,
+    ...(job.campaignNarratorSource !== undefined ? ["gm", job.campaignNarratorSource] : []),
+    ...(job.narrator ? getTTSNarratorSourceCacheKeyParts(config) : []),
   ].join("\n");
   return `game-voice-line-v2:${rawKey.length}:${hashVoiceKey(rawKey)}`;
 }
@@ -718,7 +782,7 @@ function buildVoiceLineSegmentCacheKey(segmentVoiceKey: string, jobIndex: number
 function buildGameVoiceAudioJobs(
   key: string,
   requests: GameSegmentVoiceRequest[],
-  config: TTSConfig,
+  config: GameVoiceConfig,
 ): GameVoiceAudioJob[] {
   let voiceJobIndex = 0;
   return requests.flatMap((request) =>
@@ -730,6 +794,8 @@ function buildGameVoiceAudioJobs(
         speaker: request.speaker,
         tone: request.tone,
         voice: request.voice,
+        narrator: request.narrator,
+        campaignNarratorSource: request.narrator ? config.campaignNarratorSource : undefined,
       };
       const textCacheKey = buildVoiceLineTextCacheKey(config, job);
       return {
@@ -793,6 +859,8 @@ async function generateGameVoiceJobBlob(job: GameVoiceAudioJob, controller: Abor
             speaker: job.speaker,
             tone: job.tone,
             voice: job.voice,
+            narrator: job.narrator,
+            campaignNarratorSource: job.campaignNarratorSource,
           }),
         [job.textCacheKey],
       );
@@ -815,7 +883,14 @@ function findNpcVoiceHint(speaker: string | null | undefined, gameNpcs: GameNpc[
   const normalizedSpeaker = normalizeTextForMatch(speakerName);
   const npc = gameNpcs.find((candidate) => normalizeTextForMatch(candidate.name) === normalizedSpeaker);
   if (!npc) return { name: speakerName };
-  return { name: npc.name, description: npc.description, gender: npc.gender, pronouns: npc.pronouns, notes: npc.notes };
+  return {
+    name: npc.name,
+    description: npc.description,
+    gender: npc.gender,
+    pronouns: npc.pronouns,
+    notes: npc.notes,
+    ttsVoice: npc.ttsVoice,
+  };
 }
 
 type GameSegmentVoiceOptions = {
@@ -869,7 +944,7 @@ function shouldSkipGameVoiceSegment(
 
 function getGameSegmentVoiceRequest(
   segment: NarrationSegment,
-  config: TTSConfig,
+  config: GameVoiceConfig,
   gameNpcs: GameNpc[] = [],
   options: GameSegmentVoiceOptions = {},
 ): GameSegmentVoiceRequest | null {
@@ -879,6 +954,7 @@ function getGameSegmentVoiceRequest(
   const playerSpeaker =
     isGameVoicePlayerSpeaker(segment.speaker, options.playerSpeakerNames) ||
     (segment.type === "narration" && isGameVoicePlayerTaggedNarration(segment.content, options.playerSpeakerNames));
+  const narratorSource = config.campaignNarratorSource !== undefined || Boolean(getTTSNarratorSource(config));
   if (segment.type === "dialogue" || playerSpeaker) {
     const chunks = splitTTSChunks(segment.content, config);
     if (chunks.length === 0) return null;
@@ -892,12 +968,14 @@ function getGameSegmentVoiceRequest(
           findNpcVoiceHint(segment.speaker, gameNpcs),
           Boolean(options.isAmbiguousSpeaker?.(segment.speaker)),
         );
-    if (config.source === "elevenlabs" && !voice) return null;
+    const narrator = !playerSpeaker && narratorSource && isTTSNarratorSpeaker(segment.speaker);
+    if (config.source === "elevenlabs" && !voice && !narrator) return null;
     return {
       chunks,
       speaker: playerSpeaker ? options.persona?.name || segment.speaker : segment.speaker,
       tone,
       voice,
+      ...(narrator ? { narrator } : {}),
     };
   }
 
@@ -905,8 +983,10 @@ function getGameSegmentVoiceRequest(
   const chunks = splitTTSChunks(segment.content, config);
   if (chunks.length === 0) return null;
   const voice = resolveTTSNarratorVoice(config);
-  if (config.source === "elevenlabs" && !voice) return null;
-  return { chunks, voice };
+  // Narration with no named speaker is the narrator's, so it goes to the narrator's own source when one is set.
+  const narrator = narratorSource;
+  if (config.source === "elevenlabs" && !voice && !narrator) return null;
+  return { chunks, voice, ...(narrator ? { narrator } : {}) };
 }
 
 function getGameSegmentVoiceKeyForRequests(
@@ -915,7 +995,9 @@ function getGameSegmentVoiceKeyForRequests(
   requests: GameSegmentVoiceRequest[],
 ): string | null {
   if (!segment.sourceMessageId || segment.sourceSegmentIndex == null || requests.length === 0) return null;
-  return `${segment.sourceMessageId}:${segment.sourceSegmentIndex}:${hashVoiceKey(configSignature)}`;
+  // The voices the line resolved are part of its key, so a voice picked for an NPC (#10907) reads it again.
+  const voiceSignature = [configSignature, ...requests.map((request) => request.voice ?? "")].join("\n");
+  return `${segment.sourceMessageId}:${segment.sourceSegmentIndex}:${hashVoiceKey(voiceSignature)}`;
 }
 
 function getGameSideLineVoiceKeyForRequests(
@@ -931,7 +1013,8 @@ function getGameSideLineVoiceKeyForRequests(
   if (!sourceMessageId || sourceSegmentIndex == null) return null;
 
   const suffix = line.voiceSourceSegmentIndex == null ? `:side:${sideIndex}` : "";
-  return `${sourceMessageId}:${sourceSegmentIndex}${suffix}:${hashVoiceKey(configSignature)}`;
+  const voiceSignature = [configSignature, ...requests.map((request) => request.voice ?? "")].join("\n");
+  return `${sourceMessageId}:${sourceSegmentIndex}${suffix}:${hashVoiceKey(voiceSignature)}`;
 }
 
 function withSegmentSource(
@@ -1088,7 +1171,9 @@ function formatSkillCheckLogContent(
         content: localizeUi(
           skillCheck.reason === "untrained"
             ? "game.narration.skillCheckUntrained"
-            : "game.narration.skillCheckUnknownRoller",
+            : skillCheck.reason === "not-pushable"
+              ? "game.narration.skillCheckNotPushable"
+              : "game.narration.skillCheckUnknownRoller",
           { skill: skillCheck.skill },
         ),
       };
@@ -1126,6 +1211,7 @@ export function GameNarration({
   activeCharacterIds,
   personaInfo,
   spriteMap,
+  linkedSpriteMap,
   speakerAvatarMap,
   onActiveSpeakerChange,
   onSegmentEnter,
@@ -1153,6 +1239,7 @@ export function GameNarration({
   skillCheckSlot,
   onOpenInventory,
   inventoryCount,
+  onOpenGamePaneTab,
   onRequestCombatStart,
   combatStarting,
   combatGenerationFailed,
@@ -1203,7 +1290,11 @@ export function GameNarration({
   const scopedRegexMode = parsedActiveChatMetadata.scopedRegexMode;
   const translationDisplayOnly = parsedActiveChatMetadata.translationDisplayOnly === true;
   const [activeIndex, setActiveIndex] = useState(0);
-  const [visibleChars, setVisibleChars] = useState(0);
+  // The committed reveal position: set when a segment starts, is skipped or restored, and when typing finishes. The
+  // typewriter's ticks in between move `typewriterPosition` only, which the shown text subscribes to (see
+  // lib/typewriter-position), so a tick doesn't re-render the whole narration.
+  const [visibleChars, setVisibleCharsState] = useState(0);
+  const [typewriterPosition] = useState(() => createTypewriterPosition());
   const [logsOpen, setLogsOpen] = useState(false);
   const messagesPerPage = useUIStore((s) => s.messagesPerPage);
   const gameDialogueDisplayMode = useUIStore((s) => s.gameDialogueDisplayMode);
@@ -1211,7 +1302,7 @@ export function GameNarration({
   const setGameNarrationCollapsed = useUIStore((s) => s.setGameNarrationCollapsed);
   const gameTextEffectsEnabled = useUIStore((s) => s.gameTextEffectsEnabled);
   const quoteFormat = useUIStore((s) => s.quoteFormat);
-  const defaultDialogueColor = useUIStore((s) => s.defaultDialogueColor);
+  const defaultDialogueColor = useUIStore(selectDefaultDialogueColor);
   const theme = useUIStore((s) => s.theme);
   const fallbackDialogueColor = defaultDialogueColor || getDefaultChatTextColor(theme);
   const personaDialogueColor =
@@ -1264,6 +1355,20 @@ export function GameNarration({
     logScrolledRef.current = false;
   }, []);
   const logsBackdropDismiss = useBackdropDismiss(closeLogs);
+  // Escape closes Session Logs, as its × does (game panel 6, L5). A field being edited (a log segment)
+  // keeps Escape for itself, and a picker over the logs closes first.
+  useEffect(() => {
+    if (!logsOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.isComposing || event.defaultPrevented || isModalOverlayOpen()) return;
+      if (event.target instanceof Element && event.target.closest("textarea, input, select, [contenteditable='true']"))
+        return;
+      event.preventDefault();
+      closeLogs();
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [logsOpen, closeLogs]);
   const stackedLogShellRef = useRef<HTMLDivElement | null>(null);
   const stackedLogRef = useRef<HTMLDivElement | null>(null);
   const activeSegmentScrollRef = useRef<HTMLDivElement | null>(null);
@@ -1276,11 +1381,19 @@ export function GameNarration({
   const mobileSegmentPointerStartRef = useRef<{ segmentId: string; x: number; y: number } | null>(null);
   const lastMobileSegmentTapRef = useRef<{ segmentId: string; time: number } | null>(null);
   const segmentSourceMessageIdsRef = useRef<Array<string | null>>([]);
-  const { data: ttsConfig } = useTTSConfig();
+  const { data: globalTtsConfig } = useTTSConfig();
+  const ttsConfig = useMemo(
+    () => withGameGmVoice(globalTtsConfig, parsedActiveChatMetadata.gameGmVoice),
+    [globalTtsConfig, parsedActiveChatMetadata.gameGmVoice],
+  );
   const [gameVoiceVersion, setGameVoiceVersion] = useState(0);
   const [gameVoicePlayingKey, setGameVoicePlayingKey] = useState<string | null>(null);
   const [gameVoicePausedKey, setGameVoicePausedKey] = useState<string | null>(null);
   const gameVoiceCacheRef = useRef<Map<string, GameSegmentVoiceEntry>>(new Map());
+  /** Lines that can be voiced on demand. Separate from the audio cache so its eviction never drops a play button. */
+  const gameVoiceIdleKeysRef = useRef(new Set<string>());
+  const getGameVoiceEntry = (key: string) =>
+    gameVoiceCacheRef.current.get(key) ?? (gameVoiceIdleKeysRef.current.has(key) ? GAME_VOICE_IDLE_ENTRY : undefined);
   const gameVoicePendingRef = useRef<Map<string, AbortController>>(new Map());
   const gameVoiceAudioRef = useRef<HTMLAudioElement | null>(null);
   // Every voice <audio> currently created/playing. gameVoiceAudioRef only tracks
@@ -1326,6 +1439,14 @@ export function GameNarration({
   /** Internal ref tracking the typewriter position so the RAF loop can run without
    *  visibleChars in the effect deps (avoids effect restart per character). */
   const twRef = useRef({ pos: 0 });
+  const setVisibleChars = useCallback(
+    (position: number) => {
+      twRef.current.pos = position;
+      typewriterPosition.set(position);
+      setVisibleCharsState(position);
+    },
+    [typewriterPosition],
+  );
 
   // Track previous active segment so we can detect in-place edits
   const prevActiveRef = useRef<{ index: number; content?: string }>({ index: 0 });
@@ -1488,7 +1609,7 @@ export function GameNarration({
       event.stopPropagation();
       if (!speaker) return;
 
-      if (isMobileGameViewport() && canGenerateNpcPortrait(speaker)) {
+      if (isPhoneWindowLayout() && canGenerateNpcPortrait(speaker)) {
         const normalizedSpeaker = normalizeTextForMatch(speaker);
         setMobilePortraitActionsSpeaker((current) => (current === normalizedSpeaker ? null : normalizedSpeaker));
         return;
@@ -1784,7 +1905,7 @@ export function GameNarration({
       characterId: string | null | undefined,
     ) => {
       const macroContext = {
-        userName: personaInfo?.name || "You",
+        userName: personaInfo?.name || MACRO_USER_FALLBACK_NAME,
         persona: personaInfo,
         primaryCharacter: resolveMacroCharacter(speaker),
         characters: macroCharacters,
@@ -2132,7 +2253,7 @@ export function GameNarration({
       setActiveIndex(clamped);
       setVisibleChars(effectDisplayLength(segments[clamped]!.content));
     }
-  }, [segments, activeIndex]);
+  }, [segments, activeIndex, setVisibleChars]);
 
   // Map segment index → side/extra lines that should appear with it as overlay boxes.
   // Sources: inline GM party lines (from parseNarrationSegments) + party-chat side lines.
@@ -2243,7 +2364,7 @@ export function GameNarration({
     sourceMessagesById,
   ]);
 
-  // ── One-request dice: the inline marker (#6215) ──
+  // One-request dice: the inline marker (#6215)
   // The substituted number is saved bare, so the breakdown is reattached here at render
   // time and nowhere else. A record that cannot be matched to exactly one number in this
   // text is skipped: the plain number is still true, the session log still carries the
@@ -2314,18 +2435,40 @@ export function GameNarration({
     !activeIsTranslating &&
     doneTyping &&
     gameTranslationMatchesMessage(activeSourceMessage, activeTranslationSource);
-  const activeVisibleContent = markGameDiceNumbers(
-    active && showActiveTranslationOnly
-      ? activeTranslatedSegmentText!
-      : active
-        ? slicePreservingEffects(active.content, visibleChars)
-        : "",
-    activeSourceMessage,
-    showActiveTranslationOnly || !doneTyping,
+  const activeContent = active?.content ?? "";
+  // The shown text at a reveal position; the text element calls it on each typewriter tick.
+  const renderActiveHtml = useCallback(
+    (position: number) =>
+      animateTextHtml(
+        formatNarration(
+          markGameDiceNumbers(
+            showActiveTranslationOnly ? activeTranslatedSegmentText! : slicePreservingEffects(activeContent, position),
+            activeSourceMessage,
+            showActiveTranslationOnly || !doneTyping,
+          ),
+          false,
+        ),
+        gameTextEffectsEnabled,
+      ),
+    [
+      activeContent,
+      activeSourceMessage,
+      activeTranslatedSegmentText,
+      doneTyping,
+      gameTextEffectsEnabled,
+      markGameDiceNumbers,
+      showActiveTranslationOnly,
+    ],
   );
   const activeCopyKey = active ? `active:${active.id}` : null;
   const activeCopyText = active ? (active.readableContent ?? stripGmTagsKeepReadables(active.content)) : "";
   const gameVoiceEnabled = Boolean(ttsConfig?.enabled && ttsConfig.autoplayGame);
+  /** Lines can be voiced on demand (a play button) whenever text to speech is on, with or without autoplay. */
+  const gameVoiceAvailable = Boolean(ttsConfig?.enabled);
+  /** Voice keys the user asked to hear while autoplay is off; only these are generated. */
+  const requestedGameVoiceKeysRef = useRef(new Set<string>());
+  const playWhenReadyGameVoiceKeyRef = useRef<string | null>(null);
+  const [gameVoiceRequestTick, setGameVoiceRequestTick] = useState(0);
   const gameVoiceConfigSignature = useMemo(() => buildVoiceConfigSignature(ttsConfig), [ttsConfig]);
   const normalizedGameVoiceVolume = Math.max(0, Math.min(1, gameVoiceVolume));
   const [pendingPersonaReadings, setPendingPersonaReadings] = useState<Set<string>>(() => new Set());
@@ -2591,36 +2734,57 @@ export function GameNarration({
 
   const restartGameVoiceKey = useCallback((key: string) => playGameVoiceKey(key), [playGameVoiceKey]);
 
+  // A new voice or a later playback command supersedes the queued click.
+  // Let any in-flight clip finish caching so the user can still replay it.
+  const cancelPendingManualPlayback = useCallback(() => {
+    requestedGameVoiceKeysRef.current.clear();
+    playWhenReadyGameVoiceKeyRef.current = null;
+  }, []);
+
+  useLayoutEffect(() => {
+    cancelPendingManualPlayback();
+  }, [cancelPendingManualPlayback, gameVoiceConfigSignature]);
+
   const handleGameVoiceButtonClick = useCallback(
     (event: ReactMouseEvent<HTMLButtonElement>, key: string) => {
       event.preventDefault();
       event.stopPropagation();
+      cancelPendingManualPlayback();
       queueLogScrollTopRestore();
       audioManager.unlock();
+      if (!gameVoiceCacheRef.current.has(key) && gameVoiceIdleKeysRef.current.has(key)) {
+        // Generate this line now and play it once it is ready.
+        requestedGameVoiceKeysRef.current.add(key);
+        playWhenReadyGameVoiceKeyRef.current = key;
+        setGameVoiceRequestTick((tick) => tick + 1);
+        return;
+      }
       toggleGameVoiceKey(key);
     },
-    [queueLogScrollTopRestore, toggleGameVoiceKey],
+    [cancelPendingManualPlayback, queueLogScrollTopRestore, toggleGameVoiceKey],
   );
 
   const handleRestartGameVoiceButtonClick = useCallback(
     (event: ReactMouseEvent<HTMLButtonElement>, key: string) => {
       event.preventDefault();
       event.stopPropagation();
+      cancelPendingManualPlayback();
       queueLogScrollTopRestore();
       audioManager.unlock();
       restartGameVoiceKey(key);
     },
-    [queueLogScrollTopRestore, restartGameVoiceKey],
+    [cancelPendingManualPlayback, queueLogScrollTopRestore, restartGameVoiceKey],
   );
 
   const handleStopGameVoiceButtonClick = useCallback(
     (event: ReactMouseEvent<HTMLButtonElement>) => {
       event.preventDefault();
       event.stopPropagation();
+      cancelPendingManualPlayback();
       queueLogScrollTopRestore();
       stopGameVoicePlayback();
     },
-    [queueLogScrollTopRestore, stopGameVoicePlayback],
+    [cancelPendingManualPlayback, queueLogScrollTopRestore, stopGameVoicePlayback],
   );
 
   const isAmbiguousGameSpeaker = useCallback(
@@ -2698,18 +2862,28 @@ export function GameNarration({
       twRef.current.pos = dispLen;
     }
     prevActiveRef.current = { index: activeIndex, content: active.content };
-  }, [active, activeIndex]);
+  }, [active, activeIndex, setVisibleChars]);
 
   useLayoutEffect(() => {
-    if (!active || editingContent !== null || messageOffset > 0 || !isMobileGameViewport()) return;
+    if (!active || editingContent !== null || messageOffset > 0 || !isPhoneWindowLayout()) return;
     const scrollEl = activeSegmentScrollRef.current;
     if (!scrollEl) return;
 
-    const frame = window.requestAnimationFrame(() => {
-      scrollEl.scrollTop = scrollEl.scrollHeight;
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [active, activeIndex, editingContent, messageOffset, visibleChars]);
+    let frame = 0;
+    const follow = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        scrollEl.scrollTop = scrollEl.scrollHeight;
+      });
+    };
+    follow();
+    // The text grows on typewriter ticks without a render here: keep its end in view.
+    const unsubscribe = typewriterPosition.subscribe(follow);
+    return () => {
+      unsubscribe();
+      window.cancelAnimationFrame(frame);
+    };
+  }, [active, activeIndex, editingContent, messageOffset, visibleChars, typewriterPosition]);
 
   const activeCanEditSegment = !!(
     doneTyping &&
@@ -2717,14 +2891,15 @@ export function GameNarration({
     editingContent === null &&
     segmentEditInfoRef.current[activeIndex] != null
   );
+  // New layout on phones: holding the text box opens the message sheet, with Edit, Copy, Branch and Translate, as a
+  // held chat message does. The row under the box keeps Edit to wider screens (QC panel 8, V-58).
+  const overhaulMobile = useOverhaulMobile();
+  const [holdSheetOpen, setHoldSheetOpen] = useState(false);
+  const openHoldSheet = useCallback(() => setHoldSheetOpen(true), []);
+  const holdProps = useLongPress(openHoldSheet, overhaulMobile && editingContent === null && !!active);
   const handleMobileSegmentPointerDown = useCallback(
     (event: ReactPointerEvent<HTMLElement>, segment: NarrationSegment) => {
-      if (
-        !activeCanEditSegment ||
-        editingContent !== null ||
-        !isMobileGameViewport() ||
-        event.pointerType === "mouse"
-      ) {
+      if (!activeCanEditSegment || editingContent !== null || !isPhoneWindowLayout() || event.pointerType === "mouse") {
         mobileSegmentPointerStartRef.current = null;
         return;
       }
@@ -2735,7 +2910,7 @@ export function GameNarration({
 
   const handleMobileSegmentTapToEdit = useCallback(
     (event: ReactPointerEvent<HTMLElement>, segment: NarrationSegment) => {
-      if (!activeCanEditSegment || editingContent !== null || !isMobileGameViewport()) return;
+      if (!activeCanEditSegment || editingContent !== null || !isPhoneWindowLayout()) return;
       if (event.pointerType === "mouse") return;
 
       const pointerStart = mobileSegmentPointerStartRef.current;
@@ -2814,7 +2989,7 @@ export function GameNarration({
       };
       return true;
     },
-    [segments],
+    [segments, setVisibleChars],
   );
 
   const prepareLogDeleteNavigation = useCallback(
@@ -3315,11 +3490,16 @@ export function GameNarration({
         : (() => {
             const avatar = findNamedMapValue(speakerAvatarInfos, active.speaker);
             if (avatar) return { name: active.speaker, avatarUrl: avatar.url, expression: active.sprite };
-            const sprites = spriteMap ? findNamedMapValue(spriteMap, active.speaker) : null;
+            const sprites = findSpeakerSprites(spriteMap, linkedSpriteMap, active.speaker);
             const expressionSprites = sprites?.filter((sprite) => !sprite.expression.toLowerCase().startsWith("full_"));
-            if (!expressionSprites?.length) return null;
-            const sprite = resolveSpriteExpression(expressionSprites, active.sprite ?? "neutral");
-            return sprite ? { name: active.speaker, avatarUrl: sprite.url, expression: active.sprite } : null;
+            const sprite = expressionSprites?.length
+              ? resolveSpriteExpression(expressionSprites, active.sprite ?? "neutral")
+              : null;
+            if (sprite) return { name: active.speaker, avatarUrl: sprite.url, expression: active.sprite };
+            // A speaker with full-body sprites only, such as an NPC without a portrait, still gets their sprite.
+            return sprites?.some((each) => each.expression.toLowerCase().startsWith("full_"))
+              ? { name: active.speaker, avatarUrl: "", expression: active.sprite }
+              : null;
           })();
 
     // Composite key catches legitimate expression/avatar changes, not just name
@@ -3327,7 +3507,7 @@ export function GameNarration({
     if (nextKey === lastReportedSpeakerRef.current) return;
     lastReportedSpeakerRef.current = nextKey;
     onActiveSpeakerChange(next);
-  }, [active, speakerAvatarInfos, spriteMap, onActiveSpeakerChange]);
+  }, [active, speakerAvatarInfos, spriteMap, linkedSpriteMap, onActiveSpeakerChange]);
 
   // Avatars show the line on screen with the Game Master's expression for it (not while reviewing past turns).
   useEffect(() => {
@@ -3356,6 +3536,11 @@ export function GameNarration({
 
   const restoredRef = useRef(false);
   const restoredChatIdRef = useRef<string | null>(null);
+  // Reopening a game lands on the end of the latest turn with the input ready, not on its first
+  // segment; replaying the turn is offered instead. While set, segments that arrive late (party
+  // dialogue restored asynchronously) keep the box on the newest one.
+  const resumeAtEndRef = useRef(false);
+  const [replayOffered, setReplayOffered] = useState(false);
   const lastNarrationKeyRef = useRef<string | undefined>(undefined);
   const segmentChangeReady = useRef(false);
   const segmentEnterReady = useRef(false);
@@ -3365,7 +3550,7 @@ export function GameNarration({
   const revealTextInstantly = gameInstantTextReveal || reduceAmbientEffects;
   const gameTextSpeed = useUIStore((s) => s.gameTextSpeed);
   const gameAutoPlayDelay = useUIStore((s) => s.gameAutoPlayDelay);
-  const chatFontColor = useUIStore((s) => s.chatFontColor);
+  const chatFontColor = useUIStore(selectChatFontColor);
   const chatFontSize = useUIStore((s) => s.chatFontSize);
   const gameAvatarScale = useUIStore((s) => s.gameAvatarScale);
   const narrationFontStyle = useMemo<CSSProperties>(() => ({ fontSize: `${chatFontSize}px` }), [chatFontSize]);
@@ -3411,10 +3596,9 @@ export function GameNarration({
       // rather than silently completing a shorter swipe.
       restoredRef.current = true;
       restoredChatIdRef.current = currentChatId;
-      const targetIdx =
-        restoredSegmentIndex != null && restoredSegmentIndex >= 0 && restoredSegmentIndex < segments.length
-          ? restoredSegmentIndex
-          : 0;
+      resumeAtEndRef.current = true;
+      const targetIdx = segments.length - 1;
+      setReplayOffered(targetIdx > playerSegmentOffset);
       setActiveIndex(targetIdx);
       setVisibleChars(effectDisplayLength(segments[targetIdx]!.content));
       // Allow persistence and segment-enter AFTER the restore state settles
@@ -3425,6 +3609,8 @@ export function GameNarration({
       return;
     }
     restoredChatIdRef.current = currentChatId;
+    resumeAtEndRef.current = false;
+    setReplayOffered(false);
     setActiveIndex(playerSegmentOffset);
     setVisibleChars(getSegmentStartVisibleChars(playerSegmentOffset));
     // Clear the restore flag once we've advanced to a new message so the
@@ -3435,6 +3621,7 @@ export function GameNarration({
     segmentChangeReady.current = true;
     segmentEnterReady.current = true;
   }, [
+    setVisibleChars,
     narrationKey,
     latestAssistant?.id,
     latestAssistant?.chatId,
@@ -3450,6 +3637,13 @@ export function GameNarration({
   // jump to the exact saved segment index if it's now in bounds.
   useEffect(() => {
     if (!restoredRef.current || !latestAssistant?.id) return;
+    if (resumeAtEndRef.current) {
+      const lastIdx = segments.length - 1;
+      if (lastIdx < 0 || activeIndex === lastIdx) return;
+      setActiveIndex(lastIdx);
+      setVisibleChars(effectDisplayLength(segments[lastIdx]!.content));
+      return;
+    }
     if (restoredSegmentIndex == null || restoredSegmentIndex < 0) return;
     if (restoredSegmentIndex >= segments.length) return; // still not enough segments
     if (activeIndex === restoredSegmentIndex) return; // already there
@@ -3501,13 +3695,47 @@ export function GameNarration({
   }, [active, narrationMessageChanged, scenePreparing, visibleChars, onReadable]);
 
   useEffect(() => {
-    if (!ttsConfig || !gameVoiceEnabled || isStreaming || generationFailed || disableVoiceGeneration) return;
+    if (!ttsConfig || !gameVoiceAvailable || isStreaming || generationFailed || disableVoiceGeneration) {
+      // A line asked for now can't be generated; drop the request so it never starts playing later on its own.
+      // A line already generating keeps its request and still plays once ready.
+      for (const key of requestedGameVoiceKeysRef.current) {
+        if (!gameVoicePendingRef.current.has(key)) requestedGameVoiceKeysRef.current.delete(key);
+      }
+      // Voice switched off drops it even then.
+      const voiceOff = !ttsConfig || !gameVoiceAvailable;
+      const playWhenReadyKey = playWhenReadyGameVoiceKeyRef.current;
+      if (playWhenReadyKey && (voiceOff || !gameVoicePendingRef.current.has(playWhenReadyKey))) {
+        playWhenReadyGameVoiceKeyRef.current = null;
+      }
+      if (voiceOff) {
+        // Stop the clips still generating too, and forget their unfinished entries so the lines show play again.
+        for (const [key, controller] of gameVoicePendingRef.current) {
+          controller.abort();
+          if (gameVoiceCacheRef.current.get(key)?.status === "loading") gameVoiceCacheRef.current.delete(key);
+        }
+        gameVoicePendingRef.current.clear();
+        requestedGameVoiceKeysRef.current.clear();
+      }
+      return;
+    }
 
     const plans: GameVoiceEntryPlan[] = [];
+    let idleAdded = false;
     const queuePlan = (key: string | null, requests: GameSegmentVoiceRequest[]) => {
-      if (!key || gameVoiceCacheRef.current.has(key) || gameVoicePendingRef.current.has(key)) return;
+      if (!key || gameVoicePendingRef.current.has(key)) return;
+      const wanted = gameVoiceEnabled || requestedGameVoiceKeysRef.current.has(key);
+      if (gameVoiceCacheRef.current.has(key)) return;
       const audioJobs = buildGameVoiceAudioJobs(key, requests, ttsConfig);
       if (audioJobs.length === 0) return;
+      if (!wanted) {
+        // Autoplay is off: show a play button for the line without spending a request on it yet.
+        if (!gameVoiceIdleKeysRef.current.has(key)) {
+          gameVoiceIdleKeysRef.current.add(key);
+          idleAdded = true;
+        }
+        return;
+      }
+      requestedGameVoiceKeysRef.current.delete(key);
 
       const controller = new AbortController();
       gameVoicePendingRef.current.set(key, controller);
@@ -3535,7 +3763,10 @@ export function GameNarration({
       }
     }
 
-    if (plans.length === 0) return;
+    if (plans.length === 0) {
+      if (idleAdded) setGameVoiceVersion((version) => version + 1);
+      return;
+    }
     setGameVoiceVersion((version) => version + 1);
 
     const runPlans = async () => {
@@ -3597,8 +3828,10 @@ export function GameNarration({
     cacheGameVoiceEntry,
     disableVoiceGeneration,
     gameNpcs,
+    gameVoiceAvailable,
     gameVoiceConfigSignature,
     gameVoiceEnabled,
+    gameVoiceRequestTick,
     generationFailed,
     getVoiceRequestForSideLine,
     getVoiceRequestsForSegment,
@@ -3607,6 +3840,16 @@ export function GameNarration({
     segments,
     ttsConfig,
   ]);
+
+  // A line asked for while autoplay is off plays as soon as its voice is ready.
+  useEffect(() => {
+    const key = playWhenReadyGameVoiceKeyRef.current;
+    if (!key) return;
+    const entry = gameVoiceCacheRef.current.get(key);
+    if (!entry || entry.status === "loading" || entry.status === "idle") return;
+    playWhenReadyGameVoiceKeyRef.current = null;
+    if (entry.status === "ready" && gameVoiceAvailable) playGameVoiceKey(key);
+  }, [gameVoiceAvailable, gameVoiceVersion, playGameVoiceKey]);
 
   const activeVoiceKey = active ? getVoiceKeyForSegment(active) : null;
   const activeSideLines = useMemo(
@@ -3655,7 +3898,7 @@ export function GameNarration({
   }, [activeIndex, activeVoiceKey, clearSideVoiceAutoPlayRetry, stopGameVoicePlayback]);
 
   useEffect(() => {
-    if (gameVoiceEnabled && !isStreaming && !scenePreparing && !directionsActive && !gameVoicePlaybackBlocked) return;
+    if (gameVoiceAvailable && !isStreaming && !scenePreparing && !directionsActive && !gameVoicePlaybackBlocked) return;
     if (isStreaming || scenePreparing || directionsActive || gameVoicePlaybackBlocked) {
       if (isStreaming || scenePreparing || directionsActive || gameVoiceExternallyBlocked) {
         lastAutoPlayedVoiceKeyRef.current = null;
@@ -3674,7 +3917,7 @@ export function GameNarration({
   }, [
     clearSideVoiceAutoPlayRetry,
     directionsActive,
-    gameVoiceEnabled,
+    gameVoiceAvailable,
     gameVoiceExternallyBlocked,
     gameVoicePlaybackBlocked,
     gameVoicePlayingKey,
@@ -3803,9 +4046,9 @@ export function GameNarration({
     if (directionsActive || scenePreparing || logsOpen) return;
     const dispLen = effectDisplayLength(active.content);
 
-    // Sync internal position with React state (handles restore / skip / segment change)
+    // Pick up where the shown text is (a restore, skip or segment change sets it; a pause keeps it).
     const tw = twRef.current;
-    tw.pos = visibleChars;
+    tw.pos = typewriterPosition.get();
 
     if (tw.pos >= dispLen) return;
     if (revealTextInstantly || gameTextSpeed >= 100) {
@@ -3818,23 +4061,30 @@ export function GameNarration({
     const msPerChar = Math.max(3, 60 - gameTextSpeed * 0.58);
     const cps = 1000 / msPerChar;
 
-    // Fixed 30fps tick — one React render per tick, avoids overloading the
-    // render pipeline and gives a consistently smooth typewriter cadence.
+    // Fixed 30fps tick for a smooth cadence. A tick moves only the shown text (typewriterPosition); the
+    // narration itself renders again once, when the segment is fully typed.
     const TICK_MS = 33; // ~30 fps
     const charsPerTick = Math.max(1, Math.round((cps * TICK_MS) / 1000));
 
     // Read off the clock as well as counted per tick: a browser slows the timers of a tab it hides
-    // to one a second, and counted alone a turn then took minutes to type out (the 2026-10-23
-    // playtest's fight that waited 6.5 minutes on the narration).
+    // to one a second, and counted alone a turn then took minutes to type out (a playtest's fight that waited 6.5 minutes on the narration).
     const startedAt = performance.now();
     const from = tw.pos;
+    // The typing is the effect itself: Show tap timings doesn't count its frames as the tap's work.
+    const endAnimation = beginIntentionalAnimation();
     const interval = setInterval(() => {
       const byClock = from + Math.floor((performance.now() - startedAt) / msPerChar);
       tw.pos = Math.min(dispLen, Math.max(tw.pos + charsPerTick, byClock));
-      setVisibleChars(tw.pos);
-      if (tw.pos >= dispLen) clearInterval(interval);
+      if (tw.pos >= dispLen) {
+        clearInterval(interval);
+        endAnimation();
+        setVisibleChars(dispLen);
+      } else typewriterPosition.set(tw.pos);
     }, TICK_MS);
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      endAnimation();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, revealTextInstantly, gameTextSpeed, directionsActive, scenePreparing, logsOpen]); // visibleChars intentionally excluded — managed internally
 
@@ -3933,6 +4183,7 @@ export function GameNarration({
       playClickSfx();
     }
   }, [
+    setVisibleChars,
     active,
     activeDisplayLen,
     activeIndex,
@@ -3970,7 +4221,7 @@ export function GameNarration({
     if (prev === next) return;
 
     if (prev === 0 && next > 0) {
-      savedPresentSegmentRef.current = { index: activeIndex, visibleChars };
+      savedPresentSegmentRef.current = { index: activeIndex, visibleChars: typewriterPosition.get() };
       setAutoPlay(false);
     }
 
@@ -4015,6 +4266,7 @@ export function GameNarration({
     }, gameAutoPlayDelay);
     return () => window.clearTimeout(id);
   }, [
+    setVisibleChars,
     autoPlay,
     activeIndex,
     doneTyping,
@@ -4034,9 +4286,9 @@ export function GameNarration({
 
   const resolveExpressionAvatar = useCallback(
     (speaker?: string, expression?: string): SpeakerAvatarInfo | null => {
-      if (!speaker || !expression || !spriteMap) return null;
+      if (!speaker || !expression) return null;
 
-      const sprites = findNamedMapValue(spriteMap, speaker);
+      const sprites = findSpeakerSprites(spriteMap, linkedSpriteMap, speaker);
       if (!sprites?.length) return null;
 
       const exprKey = normalizeSpriteExpressionKey(expression);
@@ -4046,7 +4298,7 @@ export function GameNarration({
       const match = resolveSpriteExpression(expressionSprites, exprKey);
       return match ? { url: match.url } : null;
     },
-    [spriteMap],
+    [spriteMap, linkedSpriteMap],
   );
 
   const activeAvatar = useMemo<SpeakerAvatarInfo | null>(() => {
@@ -4058,7 +4310,7 @@ export function GameNarration({
     return findNamedMapValue(speakerAvatarInfos, active.speaker) ?? null;
   }, [active, resolveExpressionAvatar, speakerAvatarInfos]);
 
-  // ── Collapsible narration box (#5209) ──────────────────────────────────────
+  // Collapsible narration box (#5209)
   // Three inputs decide whether the box is folded down to its handle:
   //   1. `gameNarrationCollapsed` — the player's stored preference (ui.store).
   //   2. `requestsCollapsedNarration` — a running Experience asking for it RIGHT NOW
@@ -4092,13 +4344,24 @@ export function GameNarration({
   const NARRATION_ACTION_BTN =
     "mari-chat-style-control mari-game-action flex items-center gap-1.5 rounded-lg bg-[var(--muted)]/30 px-3 py-1.5 text-xs text-[var(--foreground)]/70 transition-colors hover:bg-[var(--muted)]/50 hover:text-[var(--foreground)] dark:bg-white/10 dark:text-white/70 dark:hover:bg-white/20 dark:hover:text-white";
   const NARRATION_META_BTN =
-    "mari-chat-style-control mari-game-meta flex min-h-7 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--muted)]/20 px-2.5 py-1 text-xs text-[var(--foreground)]/75 transition-colors hover:bg-[var(--muted)]/40 dark:border-white/10 dark:bg-white/5 dark:text-white/75 dark:hover:bg-white/10";
+    "mari-chat-style-control mari-game-meta ov-hit-y flex h-8 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--muted)]/20 px-2.5 py-1 text-xs text-[var(--foreground)]/75 transition-colors hover:bg-[var(--muted)]/40 dark:border-white/10 dark:bg-white/5 dark:text-white/75 dark:hover:bg-white/10";
   const NARRATION_COUNT_BADGE =
     "absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--foreground)] px-0.5 text-[0.55rem] font-bold text-[var(--background)] ring-1 ring-[var(--background)]/20 [-webkit-text-fill-color:currentColor] dark:bg-white/90 dark:text-black dark:ring-black/20";
   const ACTIVE_SEGMENT_ACTION_BTN =
-    "mari-chat-style-control mari-game-active-action inline-flex items-center justify-center rounded p-1 text-[var(--muted-foreground)]/40 transition-colors hover:bg-[var(--muted)]/30 hover:text-[var(--muted-foreground)] dark:text-white/20 dark:hover:bg-white/10 dark:hover:text-white/60";
+    "mari-chat-style-control mari-game-active-action relative inline-flex items-center justify-center rounded p-1 touch:p-2 touch:min-h-11 touch:min-w-11 touch:after:absolute touch:after:inset-x-0 touch:after:-inset-y-1.5 touch:after:content-[''] text-[var(--muted-foreground)]/40 transition-colors hover:bg-[var(--muted)]/30 hover:text-[var(--muted-foreground)] dark:text-white/20 dark:hover:bg-white/10 dark:hover:text-white/60 touch:text-[var(--muted-foreground)] dark:touch:text-white/60";
+  /**
+   * The active segment's Branch / Copy / Translate row. A mouse gets the small corner row, with the text kept clear of
+   * it. On touch or a phone the row sits under the box instead: 44 px buttons would not fit the 64 px kept clear, and
+   * keeping it clear down the whole box made phone narration wrap at about 240 of 320 px (panel 4, #14).
+   */
+  const ACTIVE_SEGMENT_ACTIONS_ROW =
+    "absolute right-1.5 top-1.5 z-10 flex items-center gap-0.5 max-sm:static max-sm:mt-1 max-sm:justify-end max-sm:gap-2 touch:static touch:mt-1 touch:justify-end touch:gap-2";
+  // The text keeps clear of the corner row by as many buttons as it has: a fixed 4rem let a four-button row (Branch,
+  // Copy, Translate, Edit) sit on the first line's last words (QC panel 6, p8-12).
+  const ACTIVE_SEGMENT_ACTIONS_CLEARANCE = "pr-[var(--mari-segment-actions-clear,4rem)] max-sm:pr-3 touch:pr-3";
+  // A touch screen: 36 px buttons with 44 px hit areas, a little apart (QC panel 6, p8-03: 20 px).
   const LOG_SEGMENT_ACTION_BTN =
-    "mari-chat-style-control mari-game-log-action rounded p-1 text-[var(--foreground)]/45 opacity-100 transition-all hover:bg-[var(--muted)]/35 hover:text-[var(--foreground)]/70 md:opacity-0 md:group-hover/logseg:opacity-100 dark:text-white/45 dark:hover:bg-white/10 dark:hover:text-white/70";
+    "mari-chat-style-control mari-game-log-action mari-touch-hit relative touch:flex touch:h-9 touch:w-9 touch:items-center touch:justify-center rounded p-1 text-[var(--foreground)]/45 opacity-100 transition-all hover:bg-[var(--muted)]/35 hover:text-[var(--foreground)]/70 md:opacity-0 md:group-hover/logseg:opacity-100 dark:text-white/45 dark:hover:bg-white/10 dark:hover:text-white/70";
   const LOG_DELETE_ACTION_BTN =
     "text-[var(--marinara-chat-message-action-text)] hover:bg-[var(--marinara-chat-message-action-bg-hover)] hover:text-[var(--marinara-chat-message-action-text-hover)] dark:text-[var(--marinara-chat-message-action-text)] dark:hover:bg-[var(--marinara-chat-message-action-bg-hover)] dark:hover:text-[var(--marinara-chat-message-action-text-hover)]";
   const combatMetaButton = onRequestCombatStart ? (
@@ -4109,25 +4372,19 @@ export function GameNarration({
       className={cn(
         NARRATION_META_BTN,
         "relative",
-        combatGenerationFailed
-          ? "border-[var(--destructive)]/30 bg-[var(--destructive)]/15 text-[var(--destructive)] hover:bg-[var(--destructive)]/25"
-          : "border-amber-300/20 bg-amber-500/10 text-amber-100/90 hover:bg-amber-500/20",
+        // A failed setup has its one Retry in the notice under the row; this stays the Combat button.
+        "border-[color:var(--mari-game-combat-border,color-mix(in_srgb,var(--mari-game-combat)_25%,transparent))] [background:var(--mari-game-combat-bg,color-mix(in_srgb,var(--mari-game-combat)_12%,transparent))] text-[var(--mari-game-combat-text)] hover:[background:var(--mari-game-combat-bg-hover,color-mix(in_srgb,var(--mari-game-combat)_22%,transparent))] dark:border-[color:var(--mari-game-combat-border,color-mix(in_srgb,var(--mari-game-combat)_25%,transparent))] dark:[background:var(--mari-game-combat-bg,color-mix(in_srgb,var(--mari-game-combat)_12%,transparent))] dark:text-[var(--mari-game-combat-text)]",
         combatStarting && "cursor-wait opacity-80",
       )}
-      title={
-        combatGenerationFailed
-          ? localizeUi("ui.game.gamenarration.retryCombatGeneration")
-          : localizeUi("ui.game.gamenarration.startCombat")
-      }
+      title={localizeUi("ui.game.gamenarration.startCombat")}
+      // The word shows only from small tablets up; a title alone is not a name for VoiceOver (QC panel 3 p8-06).
+      aria-label={localizeUi("ui.game.gamenarration.startCombat")}
     >
-      {combatStarting ? <Loader2 size={12} className="animate-spin" /> : <Sword size={12} />}
-      <span className="hidden sm:inline">
-        {combatGenerationFailed
-          ? localizeUi("ui.game.gamenarration.retryCombat")
-          : localizeUi("ui.game.gamenarration.combat")}
-      </span>
+      {combatStarting ? <Spinner size="sm" /> : <Sword size={12} aria-hidden="true" />}
+      <span className="hidden sm:inline">{localizeUi("ui.game.gamenarration.combat")}</span>
     </button>
   ) : null;
+  const plainCombatFailureKey = combatGenerationFailed ? combatSetupFailureKey(combatGenerationReason) : null;
   const combatStatusNotice =
     combatStarting || combatGenerationFailed ? (
       <div
@@ -4135,28 +4392,41 @@ export function GameNarration({
           "mt-2 flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs",
           combatGenerationFailed
             ? "border-[var(--destructive)]/25 bg-[var(--destructive)]/10 text-[var(--destructive)]"
-            : "border-amber-300/20 bg-amber-500/10 text-amber-100",
+            : "border-amber-500/25 bg-amber-500/10 text-amber-800 dark:border-amber-300/20 dark:text-amber-100",
         )}
       >
         <span className="flex min-w-0 items-center gap-2">
-          {combatStarting ? <Loader2 size={13} className="shrink-0 animate-spin" /> : <AlertTriangle size={13} />}
-          <span>
-            {combatStarting
-              ? localizeUi("ui.game.gamenarration.combatStartingPleaseWait")
-              : combatGenerationCutOff
-                ? localizeUi("ui.game.gamenarration.combatGenerationCutOff")
-                : combatGenerationReason?.trim()
-                  ? localizeUi("ui.game.gamenarration.combatGenerationFailedWithReason", {
-                      value1: combatGenerationReason.trim(),
-                    })
-                  : localizeUi("ui.game.gamenarration.combatGenerationFailed")}
+          {combatStarting ? <Spinner size="sm" className="shrink-0" /> : <AlertTriangle size={13} />}
+          <span className="min-w-0">
+            {combatStarting ? (
+              localizeUi("ui.game.gamenarration.combatStartingPleaseWait")
+            ) : combatGenerationCutOff ? (
+              localizeUi("ui.game.gamenarration.combatGenerationCutOff")
+            ) : plainCombatFailureKey ? (
+              <>
+                {/* The provider's own words (a status, a request id) stay one tap away (game panel 6, M7). */}
+                {localizeUi(plainCombatFailureKey)}{" "}
+                <details className="inline">
+                  <summary className="mari-touch-hit relative inline cursor-pointer underline">
+                    {localizeUi("game.combat.setupFailed.details")}
+                  </summary>
+                  <span className="mt-1 block break-words opacity-80">{combatGenerationReason?.trim()}</span>
+                </details>
+              </>
+            ) : combatGenerationReason?.trim() ? (
+              localizeUi("ui.game.gamenarration.combatGenerationFailedWithReason", {
+                value1: combatGenerationReason.trim(),
+              })
+            ) : (
+              localizeUi("ui.game.gamenarration.combatGenerationFailed")
+            )}
           </span>
         </span>
         {combatGenerationFailed && onRetryCombatGeneration && (
           <button
             type="button"
             onClick={onRetryCombatGeneration}
-            className="shrink-0 rounded-md bg-white/10 px-2 py-1 font-semibold text-white/85 transition-colors hover:bg-white/15 hover:text-white"
+            className="shrink-0 rounded-md border border-[var(--destructive)]/30 bg-[var(--destructive)]/10 px-2 py-1 font-semibold text-[var(--destructive)] transition-colors hover:bg-[var(--destructive)]/20 touch:min-h-11 touch:px-3"
           >
             {localizeUi("ui.game.gamesurfacecomponent.retry")}
           </button>
@@ -4232,6 +4502,15 @@ export function GameNarration({
     onInterruptCancel?.();
   }, [onInterruptCancel]);
 
+  // Plays the latest turn again from its first narration segment, after a reopen landed on its end.
+  const replayLatestTurn = useCallback(() => {
+    resumeAtEndRef.current = false;
+    setReplayOffered(false);
+    setActiveIndex(playerSegmentOffset);
+    setVisibleChars(getSegmentStartVisibleChars(playerSegmentOffset));
+    playClickSfx();
+  }, [getSegmentStartVisibleChars, playClickSfx, playerSegmentOffset, setVisibleChars]);
+
   // Auto-play snapshot/restore: when `interruptPending` flips on we save the
   // current auto-play state and pause; when it flips off (Resume, send, modal
   // dismissed, new GM turn arrived, chat switched) we restore exactly what it
@@ -4257,7 +4536,7 @@ export function GameNarration({
       }
       autoPlayBeforeInterruptRef.current = false;
     }
-  }, [active, autoPlay, interruptPending]);
+  }, [active, autoPlay, interruptPending, setVisibleChars]);
 
   // Shared Next + auto-play control group used by dialogue, narration, and readable boxes.
   // The Interrupt button swaps to a yellow Resume button only AFTER the player
@@ -4297,19 +4576,18 @@ export function GameNarration({
   // narration still to read. It is load-bearing rather than decorative — collapsing is
   // allowed over the advance controls, so this is the only thing telling the player the
   // turn is not finished.
-  const narrationNeedsAttention =
+  const narrationFailed =
     (outcomeNarrationFailed && !isStreaming && !scenePreparing) ||
     (!!sceneAnalysisFailed && !active) ||
     (!!generationFailed && !isStreaming && !scenePreparing && !sceneAnalysisFailed && !!onRetryGeneration) ||
-    !!combatGenerationFailed ||
-    showNav;
+    !!combatGenerationFailed;
   // The box NEVER collapses over the player's input — that is the one thing that
   // would leave them with no way to take their turn, and it is why the input has
   // two render sites checked above rather than one.
   //
   // It MAY collapse over the segment-advance controls, because the handle is always
-  // on screen and raises its indicator while there is more to read (`showNav` feeds
-  // `narrationNeedsAttention`), so nothing is ever lost — one click brings it back.
+  // on screen and raises its indicator while there is more to read (`showNav` shows
+  // a dot), so nothing is ever lost — one click brings it back.
   // An earlier revision force-expanded on `showNav` too, which was strictly safer but
   // made the feature inert: the advance controls are live for most of a turn, so both
   // the toggle and an experience's request silently did nothing.
@@ -4351,13 +4629,131 @@ export function GameNarration({
       {collapsePreferred ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
     </button>
   );
+  // Phones: one labelled Actions button opens a bottom sheet with every game tool, each with a word and a line (fix
+  // round 3, A5/A6), instead of four icons with no words. Collapse narration moved into the sheet too. Tablets held
+  // upright use it as well (QC panel 6, p8-05: their row hid the words of Map, Party and Journal); tablets held
+  // sideways and computers keep the labelled row.
+  const phoneGameActions = useMatchMedia(GAME_ACTIONS_PHONE_QUERY);
+  // The game pane's Logs button opens this box's log, where the narration lives.
+  useEffect(() => {
+    const open = () => setLogsOpen(true);
+    window.addEventListener(GAME_OPEN_LOGS_EVENT, open);
+    return () => window.removeEventListener(GAME_OPEN_LOGS_EVENT, open);
+  }, []);
+  const gameActionHandlers: GameActionHandlers = {
+    logs: () => setLogsOpen(true),
+    inventory: onOpenInventory,
+    combat: onRequestCombatStart
+      ? combatGenerationFailed && onRetryCombatGeneration
+        ? onRetryCombatGeneration
+        : onRequestCombatStart
+      : undefined,
+    map: onOpenGamePaneTab ? () => onOpenGamePaneTab("map") : undefined,
+    party: onOpenGamePaneTab ? () => onOpenGamePaneTab("party") : undefined,
+    journal: onOpenGamePaneTab ? () => onOpenGamePaneTab("journal") : undefined,
+    dice: () => window.dispatchEvent(new Event(GAME_OPEN_DICE_EVENT)),
+    collapse: handleToggleNarrationCollapsed,
+  };
+  /** The tool row under the narration. On a note or book (`readable`) it has Logs and Collapse only, as before. */
+  const renderGameTools = (readable: boolean) => (
+    <div className="flex items-center gap-1.5" data-mari-part="game-tools">
+      {phoneGameActions ? (
+        <GameActionsButton
+          // The collapse toggle's focus target: after Expand, focus comes back here (the sheet holds the toggle).
+          ref={collapseToggleRef}
+          className={cn(NARRATION_META_BTN, "relative h-10 px-3 text-[0.8125rem] font-medium")}
+          collapsed={collapsePreferred}
+          handlers={gameActionHandlers}
+          rows={gameActionRows({
+            logs: showLogsButton,
+            logsEmpty: logEntries.length === 0,
+            inventory: !readable && Boolean(onOpenInventory),
+            inventoryCount: inventoryCount ?? 0,
+            combat: !readable && Boolean(onRequestCombatStart),
+            combatStarting: Boolean(combatStarting),
+            pane: Boolean(onOpenGamePaneTab),
+            diceReady: Boolean(playerInputAvailable && inputSlot),
+            collapse: true,
+          })}
+        />
+      ) : (
+        <>
+          {showLogsButton && (
+            <button
+              onClick={() => setLogsOpen(true)}
+              aria-label={localizeUi("ui.game.gamesurfacecomponent.logs")}
+              disabled={logEntries.length === 0}
+              className={cn(NARRATION_META_BTN, "disabled:opacity-40")}
+            >
+              <ScrollText size={12} />
+              <span className="hidden sm:inline">{localizeUi("ui.game.gamesurfacecomponent.logs")}</span>
+            </button>
+          )}
+          {!readable && onOpenInventory && (
+            <button
+              onClick={onOpenInventory}
+              aria-label={localizeUi("ui.game.gamecharactersheet.inventory")}
+              title={localizeUi("ui.game.gamecharactersheet.inventory")}
+              className={cn("relative", NARRATION_META_BTN)}
+            >
+              <Backpack size={12} />
+              <span className="hidden sm:inline">{localizeUi("ui.game.gamecharactersheet.inventory")}</span>
+              {(inventoryCount ?? 0) > 0 && <span className={NARRATION_COUNT_BADGE}>{inventoryCount}</span>}
+            </button>
+          )}
+          {!readable && combatMetaButton}
+          {/* The game pane's Map, Party and Journal, as the phone's Actions sheet lists them, so every device
+              reaches the same places from here (phone panel p8-08). Words from a wide box, icons below it. */}
+          {onOpenGamePaneTab &&
+            GAME_PANE_ACTIONS.map((id) => {
+              const Icon = id === "map" ? MapIcon : id === "party" ? Users : BookOpen;
+              const name =
+                id === "map"
+                  ? localizeUi("ui.game.gameactions.map")
+                  : id === "party"
+                    ? localizeUi("ui.game.gameactions.party")
+                    : localizeUi("ui.game.gameactions.journal");
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => onOpenGamePaneTab(id)}
+                  aria-label={name}
+                  title={name}
+                  data-game-action={id}
+                  className={NARRATION_META_BTN}
+                >
+                  <Icon size={12} aria-hidden="true" />
+                  <span className="hidden lg:inline">{name}</span>
+                </button>
+              );
+            })}
+          {collapseMetaButton}
+        </>
+      )}
+    </div>
+  );
+  const showReplay = replayOffered && narrationComplete && !reviewingPast && !interruptPending;
   const navControls =
-    !showInterruptControls && !showNav ? null : (
-      <div className="flex h-8 items-stretch gap-1">
+    !showInterruptControls && !showNav && !showReplay ? null : (
+      // 44 px on a touch screen (QC panel 6, p8-03: 34 px).
+      <div className="flex h-8 items-stretch gap-1 touch:h-11">
+        {showReplay && (
+          <button
+            type="button"
+            onClick={replayLatestTurn}
+            className="mari-chat-style-control mari-game-nav flex items-center justify-center gap-1 self-stretch rounded-lg border border-[var(--border)] bg-[var(--muted)]/20 px-2 text-xs text-[var(--foreground)]/75 transition-colors hover:bg-[var(--muted)]/40 dark:border-white/10 dark:bg-white/5 dark:text-white/75 dark:hover:bg-white/10"
+            title={localizeUi("game.narration.replayTurn")}
+            aria-label={localizeUi("game.narration.replayTurn")}
+          >
+            <RotateCcw size={11} />
+            <span className="hidden sm:inline">{localizeUi("game.narration.replayTurn")}</span>
+          </button>
+        )}
         {showInterruptControls && !interruptCommitted && (
           <button
             onClick={handleInterrupt}
-            className="mari-chat-style-control mari-game-nav flex h-full w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--muted)]/20 text-[var(--foreground)]/75 transition-colors hover:bg-[var(--muted)]/40 hover:text-[var(--foreground)] dark:border-white/10 dark:bg-white/5 dark:text-white/75 dark:hover:bg-white/10 dark:hover:text-white"
+            className="mari-chat-style-control mari-game-nav flex h-full w-8 items-center justify-center rounded-lg touch:w-11 border border-[var(--border)] bg-[var(--muted)]/20 text-[var(--foreground)]/75 transition-colors hover:bg-[var(--muted)]/40 hover:text-[var(--foreground)] dark:border-white/10 dark:bg-white/5 dark:text-white/75 dark:hover:bg-white/10 dark:hover:text-white"
             title={localizeUi("ui.game.gamenarration.pauseTheGmSoYouCanWriteBackNothing")}
             aria-label={localizeUi("ui.game.gamenarration.interrupt")}
           >
@@ -4382,7 +4778,7 @@ export function GameNarration({
                 onClick={() => setAutoPlay((v) => !v)}
                 aria-pressed={autoPlay}
                 className={cn(
-                  "mari-chat-style-control mari-game-nav mari-game-autoplay-control flex items-center justify-center self-stretch rounded-lg border px-2 text-xs transition-colors",
+                  "mari-chat-style-control mari-game-nav mari-game-autoplay-control flex w-8 items-center touch:w-11 justify-center self-stretch rounded-lg border text-xs transition-colors",
                   autoPlay
                     ? "border-[var(--primary)]/40 bg-[var(--primary)]/20 text-[var(--primary)]"
                     : "border-[var(--border)] bg-[var(--muted)]/20 text-[var(--foreground)]/70 hover:bg-[var(--muted)]/40 dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10",
@@ -4432,14 +4828,15 @@ export function GameNarration({
       className="mari-chat-style-control mari-game-collapsed-handle flex w-full shrink-0 items-center justify-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--card)]/70 px-3 py-1.5 text-[0.625rem] font-semibold uppercase tracking-wide text-[var(--foreground)]/70 shadow-[0_10px_24px_rgba(0,0,0,0.35)] backdrop-blur-md transition-colors hover:bg-[var(--card)]/90 hover:text-[var(--foreground)] dark:border-white/15 dark:bg-black/40 dark:text-white/70 dark:hover:bg-black/60 dark:hover:text-white"
       title={localizeUi("ui.game.gamenarration.expandNarration")}
       aria-label={
-        narrationNeedsAttention
+        narrationFailed
           ? localizeUi("ui.game.gamenarration.expandNarrationNeedsYourAttention")
           : localizeUi("ui.game.gamenarration.expandNarration")
       }
     >
       <ChevronUp size={12} />
       <span>{localizeUi("ui.game.gamenarration.narration")}</span>
-      {narrationNeedsAttention && (
+      {/* Red with a warning only for a failure; narration still to read is a quiet accent dot (game panel 6, L6). */}
+      {narrationFailed ? (
         <span
           className="flex items-center gap-1 rounded-full bg-[var(--destructive)]/15 px-1.5 py-0.5 text-[var(--destructive)]"
           title={localizeUi("ui.game.gamenarration.narrationNeedsYourAttention")}
@@ -4447,7 +4844,11 @@ export function GameNarration({
           <AlertTriangle size={12} />
           <span className="sr-only">{localizeUi("ui.game.gamenarration.narrationNeedsYourAttention")}</span>
         </span>
-      )}
+      ) : showNav ? (
+        <span className="h-2 w-2 rounded-full bg-[var(--primary)]" title={localizeUi("game.narration.moreToRead")}>
+          <span className="sr-only">{localizeUi("game.narration.moreToRead")}</span>
+        </span>
+      ) : null}
     </button>
   );
 
@@ -4521,7 +4922,7 @@ export function GameNarration({
             : "ui.chat.chatmessage.translate",
         )}
       >
-        {activeIsTranslating ? <Loader2 size={11} className="animate-spin" /> : <Languages size={11} />}
+        {activeIsTranslating ? <Spinner size="sm" /> : <Languages size={11} />}
       </button>
     ) : null;
   const activeEditButton =
@@ -4546,12 +4947,18 @@ export function GameNarration({
         <Check size={11} />
       </button>
     ) : null;
+  const activeSegmentActionCount = activeSaveButton
+    ? 1
+    : [activeBranchButton, activeCopyButton, activeTranslateButton, activeEditButton].filter(Boolean).length;
+  const segmentActionsClear = (count: number) =>
+    ({ "--mari-segment-actions-clear": `${0.5 + count * 1.3125}rem` }) as CSSProperties;
   const activeSegmentActionButtons =
     activeSaveButton || activeBranchButton || activeCopyButton || activeTranslateButton || activeEditButton ? (
       <div
         onPointerDown={(event) => event.stopPropagation()}
         onPointerUp={(event) => event.stopPropagation()}
-        className="absolute right-1.5 top-1.5 z-10 flex items-center gap-0.5"
+        // Touch: 44 px buttons in a row under the box, far enough apart that no two hit areas meet (p8-06).
+        className={ACTIVE_SEGMENT_ACTIONS_ROW}
       >
         {activeSaveButton ?? (
           <>
@@ -4562,6 +4969,26 @@ export function GameNarration({
           </>
         )}
       </div>
+    ) : null;
+
+  const holdSheet =
+    holdSheetOpen && active ? (
+      <OvMobileMessageSheet
+        chatId={activeSourceMessage?.chatId ?? ""}
+        messageId={activeSourceMessageId ?? active.id}
+        swipeIndex={0}
+        swipeCount={1}
+        copied={!!activeCopyKey && copiedMessageKey === activeCopyKey}
+        onCopy={() => {
+          if (activeCopyKey) void handleCopyMessage(activeCopyKey, activeCopyText);
+        }}
+        onEdit={activeCanEditSegment ? () => setEditingContent(active.content ?? "") : undefined}
+        onBranch={
+          activeCanBranchAtInput && activeSourceMessageId ? () => onBranchMessage?.(activeSourceMessageId) : undefined
+        }
+        more={activeTranslateButton ? <div className="mari-message-actions grid">{activeTranslateButton}</div> : null}
+        onClose={() => setHoldSheetOpen(false)}
+      />
     ) : null;
 
   const renderPeekPromptButton = (messageId: string, className: string) => (
@@ -4699,7 +5126,7 @@ export function GameNarration({
               : localizeUi("ui.chat.chatmessage.translate")
           }
         >
-          {isTranslating ? <Loader2 size={11} className="animate-spin" /> : <Languages size={11} />}
+          {isTranslating ? <Spinner size="sm" /> : <Languages size={11} />}
         </button>
       ) : null;
     const deleteButton = showDeleteButton ? (
@@ -4786,7 +5213,7 @@ export function GameNarration({
         <div
           onPointerDown={stopLogActionPointerDown}
           onClick={(event) => event.stopPropagation()}
-          className="absolute right-1.5 top-1.5 z-10 flex items-center gap-0.5"
+          className="absolute right-1.5 top-1.5 z-10 flex items-center gap-0.5 touch:gap-1"
         >
           {branchButton}
           {peekPromptButton}
@@ -4859,7 +5286,7 @@ export function GameNarration({
       ) : null;
 
     const voiceKey = getVoiceKeyForSegment(seg);
-    const voiceEntry = voiceKey ? gameVoiceCacheRef.current.get(voiceKey) : undefined;
+    const voiceEntry = voiceKey ? getGameVoiceEntry(voiceKey) : undefined;
     const voicePaused = gameVoicePausedKey === voiceKey;
     const voiceActive = gameVoicePlayingKey === voiceKey;
     const voiceButton =
@@ -4889,7 +5316,7 @@ export function GameNarration({
             }
           >
             {voiceEntry.status === "loading" ? (
-              <Loader2 size={11} className="animate-spin" />
+              <Spinner size="sm" />
             ) : voiceActive ? (
               voicePaused ? (
                 <Play size={11} />
@@ -4983,7 +5410,7 @@ export function GameNarration({
                   )}
                   title={localizeUi("ui.game.npcsview.generateNpcPortrait")}
                 >
-                  {logPortraitGenerating ? <Loader2 size="0.6rem" className="animate-spin" /> : <Wand2 size="0.6rem" />}
+                  {logPortraitGenerating ? <Spinner size="sm" /> : <Wand2 size="0.6rem" />}
                 </button>
               )}
             </div>
@@ -5130,7 +5557,7 @@ export function GameNarration({
   return (
     <div
       className={cn(
-        "relative flex min-h-0 flex-1 items-end px-3 pb-[max(0.75rem,var(--mari-safe-area-inset-bottom,env(safe-area-inset-bottom)))] pt-20 md:pt-24 sm:px-6 md:pb-4",
+        "relative flex min-h-0 flex-1 items-end px-3 pb-[max(0.75rem,var(--mari-safe-area-inset-bottom,env(safe-area-inset-bottom)))] pt-[max(5rem,var(--game-top-float-reserve,0px))] md:pt-[max(6rem,var(--game-top-float-reserve,0px))] sm:px-6 md:pb-4",
         passThrough && "pointer-events-none",
       )}
     >
@@ -5204,7 +5631,7 @@ export function GameNarration({
                 const charColor = findNamedMapValue(speakerColors, line.character);
                 const charNameColor = findNamedMapValue(speakerNameColors, line.character);
                 const sideVoiceKey = active ? getVoiceKeyForSideLine(active, line, i) : null;
-                const voiceEntry = sideVoiceKey ? gameVoiceCacheRef.current.get(sideVoiceKey) : undefined;
+                const voiceEntry = sideVoiceKey ? getGameVoiceEntry(sideVoiceKey) : undefined;
                 const voicePaused = gameVoicePausedKey === sideVoiceKey;
                 const voiceActive = gameVoicePlayingKey === sideVoiceKey;
                 const sourceMessageId = line.voiceSourceMessageId ?? active?.sourceMessageId ?? null;
@@ -5270,7 +5697,7 @@ export function GameNarration({
                         }
                       >
                         {voiceEntry.status === "loading" ? (
-                          <Loader2 size={11} className="animate-spin" />
+                          <Spinner size="sm" />
                         ) : voiceActive ? (
                           voicePaused ? (
                             <Play size={11} />
@@ -5342,12 +5769,29 @@ export function GameNarration({
             ref={activePanelRef}
             data-game-skip-bg-nav="true"
             data-component="GameNarration.ActivePanel"
+            // Theme hooks, like a chat message's (lib/message-hooks.ts): the narration box is a message
+            // from the narrator, or from whoever speaks in the current line of dialogue.
+            data-mari-part="message"
+            data-game-narration="true"
+            data-message-role={active?.type === "dialogue" && active.speaker ? "assistant" : "narrator"}
+            data-character-name={active?.type === "dialogue" && active.speaker ? active.speaker : undefined}
+            data-character={active?.type === "dialogue" && active.speaker ? slugForCss(active.speaker) : undefined}
+            data-segment-type={active?.type ?? undefined}
+            data-expression={active?.type === "dialogue" && active.sprite ? active.sprite : undefined}
             className="pointer-events-auto mari-chat-style-surface mari-game-narration-surface shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--card)]/90 p-3 shadow-[0_16px_38px_rgba(0,0,0,0.45)] backdrop-blur-md dark:border-white/15 dark:bg-black/50"
           >
+            <WindowTitle
+              title={
+                active?.type === "dialogue" && active.speaker
+                  ? active.speaker
+                  : localizeUi("ui.chat.chatmessage.narrator")
+              }
+              where="narration"
+            />
             {/* Scene preparation gate: wait for effects before showing narration */}
             {scenePreparing && (
               <div className="flex items-center gap-2 py-3">
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--muted)]/40 border-t-[var(--foreground)]/70 dark:border-white/30 dark:border-t-white" />
+                <Spinner size="md" className="text-[var(--foreground)]/70 dark:text-white/70" />
                 <span className="text-sm text-[var(--muted-foreground)] dark:text-white/70">
                   {assetsGenerating
                     ? localizeUi("ui.game.gamenarration.generatingSprites")
@@ -5479,11 +5923,7 @@ export function GameNarration({
                                 )}
                                 title={localizeUi("ui.game.npcsview.generateNpcPortrait")}
                               >
-                                {activePortraitGenerating ? (
-                                  <Loader2 size="0.75rem" className="animate-spin" />
-                                ) : (
-                                  <Wand2 size="0.75rem" />
-                                )}
+                                {activePortraitGenerating ? <Spinner size="sm" /> : <Wand2 size="0.75rem" />}
                               </button>
                             )}
                           </div>
@@ -5562,8 +6002,18 @@ export function GameNarration({
                         >
                           <div
                             ref={activeSegmentScrollRef}
-                            onPointerDown={(event) => handleMobileSegmentPointerDown(event, active)}
-                            onPointerUp={(event) => handleMobileSegmentTapToEdit(event, active)}
+                            {...holdProps}
+                            aria-label={holdProps.role ? localizeUi("ui.game.gamenarration.narration") : undefined}
+                            // The finger's release after a hold is not a tap that steps the narration on.
+                            data-game-skip-bg-nav={holdSheetOpen ? "true" : undefined}
+                            onPointerDown={(event) => {
+                              holdProps.onPointerDown?.(event);
+                              handleMobileSegmentPointerDown(event, active);
+                            }}
+                            onPointerUp={(event) => {
+                              holdProps.onPointerUp?.();
+                              handleMobileSegmentTapToEdit(event, active);
+                            }}
                             className={cn(
                               "game-narration-prose max-h-[45svh] overflow-y-auto rounded-xl border px-3 py-2.5 md:max-h-48",
                               active.partyType === "thought"
@@ -5571,21 +6021,22 @@ export function GameNarration({
                                 : active.partyType === "whisper"
                                   ? "border-[var(--marinara-chat-chrome-panel-border)] bg-[var(--marinara-chat-chrome-highlight-bg)]"
                                   : "experience-dialogue-bubble border-[var(--border)] bg-[var(--muted)]/20 dark:border-white/10 dark:bg-black/35",
-                              activeSegmentActionButtons && "pr-16",
+                              activeSegmentActionButtons && ACTIVE_SEGMENT_ACTIONS_CLEARANCE,
                             )}
+                            style={segmentActionsClear(activeSegmentActionCount)}
                           >
                             {editingContent !== null ? (
                               <textarea
                                 ref={editTextareaRef}
                                 value={editingContent}
                                 onChange={(e) => setEditingContent(e.target.value)}
-                                className="w-full resize-none bg-transparent text-sm leading-relaxed text-[var(--foreground)] outline-none"
+                                className="w-full resize-none rounded bg-transparent text-sm leading-relaxed text-[var(--foreground)] outline-none focus-visible:ring-1 focus-visible:ring-[var(--primary)]/40"
                                 style={narrationFontStyle}
                                 rows={3}
                                 autoFocus
                               />
                             ) : (
-                              <div
+                              <TypewriterHtml
                                 className={cn(
                                   "text-sm leading-relaxed",
                                   active.partyType === "thought" ? "italic opacity-80" : "font-semibold",
@@ -5603,16 +6054,13 @@ export function GameNarration({
                                       } as CSSProperties)
                                     : narrationStyle
                                 }
-                                dangerouslySetInnerHTML={{
-                                  __html: animateTextHtml(
-                                    formatNarration(activeVisibleContent, false),
-                                    gameTextEffectsEnabled,
-                                  ),
-                                }}
+                                position={typewriterPosition}
+                                renderHtml={renderActiveHtml}
                               />
                             )}
                           </div>
                           {activeSegmentActionButtons}
+                          {holdSheet}
                         </div>
                       </div>
                     </div>
@@ -5633,29 +6081,8 @@ export function GameNarration({
                   !showActiveTranslationOnly &&
                   renderTranslationPanel(activeSourceMessage, activeTranslatedSegmentText, activeIsTranslating, "mt-2")}
 
-                <div className="mt-2 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    {showLogsButton && (
-                      <button
-                        onClick={() => setLogsOpen(true)}
-                        aria-label={localizeUi("ui.game.gamesurfacecomponent.logs")}
-                        disabled={logEntries.length === 0}
-                        className={cn(NARRATION_META_BTN, "disabled:opacity-40")}
-                      >
-                        <ScrollText size={12} />
-                        <span className="hidden sm:inline">{localizeUi("ui.game.gamesurfacecomponent.logs")}</span>
-                      </button>
-                    )}
-                    {onOpenInventory && (
-                      <button onClick={onOpenInventory} className={cn("relative", NARRATION_META_BTN)}>
-                        <Package size={12} />
-                        <span className="hidden sm:inline">{localizeUi("ui.game.gamecharactersheet.inventory")}</span>
-                        {(inventoryCount ?? 0) > 0 && <span className={NARRATION_COUNT_BADGE}>{inventoryCount}</span>}
-                      </button>
-                    )}
-                    {combatMetaButton}
-                    {collapseMetaButton}
-                  </div>
+                <div className="mt-2 flex items-center justify-between" data-mari-part="game-tools-row">
+                  {renderGameTools(false)}
                   {navControls}
                 </div>
               </>
@@ -5670,69 +6097,60 @@ export function GameNarration({
                   </span>
                 </div>
 
-                <div
-                  ref={activeSegmentScrollRef}
-                  onPointerDown={(event) => handleMobileSegmentPointerDown(event, active)}
-                  onPointerUp={(event) => handleMobileSegmentTapToEdit(event, active)}
-                  className={cn(
-                    "relative game-narration-prose max-h-[45svh] overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--muted)]/20 px-3 py-2.5 md:max-h-48 dark:border-white/10 dark:bg-black/35",
-                    activeSegmentActionButtons && "pr-16",
-                  )}
-                >
-                  {editingContent !== null ? (
-                    <textarea
-                      ref={editTextareaRef}
-                      value={editingContent}
-                      onChange={(e) => setEditingContent(e.target.value)}
-                      className="w-full resize-none bg-transparent text-sm leading-relaxed text-[var(--foreground)] outline-none"
-                      style={narrationFontStyle}
-                      rows={3}
-                      autoFocus
-                    />
-                  ) : (
-                    <div
-                      className={cn(
-                        "text-sm leading-relaxed",
-                        doneTyping
-                          ? ""
-                          : "after:ml-0.5 after:inline-block after:h-4 after:w-[1px] after:animate-pulse after:bg-[var(--foreground)]/60 after:align-middle dark:after:bg-white/60",
-                      )}
-                      style={narrationStyle}
-                      dangerouslySetInnerHTML={{
-                        __html: animateTextHtml(formatNarration(activeVisibleContent, false), gameTextEffectsEnabled),
-                      }}
-                    />
-                  )}
+                <div className="relative">
+                  <div
+                    ref={activeSegmentScrollRef}
+                    {...holdProps}
+                    aria-label={holdProps.role ? localizeUi("ui.game.gamenarration.narration") : undefined}
+                    data-game-skip-bg-nav={holdSheetOpen ? "true" : undefined}
+                    onPointerDown={(event) => {
+                      holdProps.onPointerDown?.(event);
+                      handleMobileSegmentPointerDown(event, active);
+                    }}
+                    onPointerUp={(event) => {
+                      holdProps.onPointerUp?.();
+                      handleMobileSegmentTapToEdit(event, active);
+                    }}
+                    className={cn(
+                      "relative game-narration-prose max-h-[45svh] overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--muted)]/20 px-3 py-2.5 md:max-h-48 dark:border-white/10 dark:bg-black/35",
+                      activeSegmentActionButtons && ACTIVE_SEGMENT_ACTIONS_CLEARANCE,
+                    )}
+                    style={segmentActionsClear(activeSegmentActionCount)}
+                  >
+                    {editingContent !== null ? (
+                      <textarea
+                        ref={editTextareaRef}
+                        value={editingContent}
+                        onChange={(e) => setEditingContent(e.target.value)}
+                        className="w-full resize-none bg-transparent text-sm leading-relaxed text-[var(--foreground)] outline-none"
+                        style={narrationFontStyle}
+                        rows={3}
+                        autoFocus
+                      />
+                    ) : (
+                      <TypewriterHtml
+                        className={cn(
+                          "text-sm leading-relaxed",
+                          doneTyping
+                            ? ""
+                            : "after:ml-0.5 after:inline-block after:h-4 after:w-[1px] after:animate-pulse after:bg-[var(--foreground)]/60 after:align-middle dark:after:bg-white/60",
+                        )}
+                        style={narrationStyle}
+                        position={typewriterPosition}
+                        renderHtml={renderActiveHtml}
+                      />
+                    )}
+                  </div>
                   {activeSegmentActionButtons}
+                  {holdSheet}
                 </div>
 
                 {doneTyping &&
                   !showActiveTranslationOnly &&
                   renderTranslationPanel(activeSourceMessage, activeTranslatedSegmentText, activeIsTranslating, "mt-2")}
 
-                <div className="mt-2 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    {showLogsButton && (
-                      <button
-                        onClick={() => setLogsOpen(true)}
-                        aria-label={localizeUi("ui.game.gamesurfacecomponent.logs")}
-                        disabled={logEntries.length === 0}
-                        className={cn(NARRATION_META_BTN, "disabled:opacity-40")}
-                      >
-                        <ScrollText size={12} />
-                        <span className="hidden sm:inline">{localizeUi("ui.game.gamesurfacecomponent.logs")}</span>
-                      </button>
-                    )}
-                    {onOpenInventory && (
-                      <button onClick={onOpenInventory} className={cn("relative", NARRATION_META_BTN)}>
-                        <Package size={12} />
-                        <span className="hidden sm:inline">{localizeUi("ui.game.gamecharactersheet.inventory")}</span>
-                        {(inventoryCount ?? 0) > 0 && <span className={NARRATION_COUNT_BADGE}>{inventoryCount}</span>}
-                      </button>
-                    )}
-                    {combatMetaButton}
-                    {collapseMetaButton}
-                  </div>
+                <div className="mt-2 flex items-center justify-between" data-mari-part="game-tools-row">
+                  {renderGameTools(false)}
                   {navControls}
                 </div>
               </>
@@ -5749,31 +6167,33 @@ export function GameNarration({
                   </span>
                 </div>
 
-                <div
-                  ref={activeSegmentScrollRef}
-                  className={cn(
-                    "relative game-narration-prose max-h-[45svh] overflow-y-auto rounded-xl border border-amber-400/20 bg-amber-950/20 px-3 py-2.5 md:max-h-48",
-                    (activeCopyButton || activeTranslateButton) && "pr-16",
-                  )}
-                >
+                <div className="relative">
                   <div
+                    ref={activeSegmentScrollRef}
                     className={cn(
-                      "text-sm italic leading-relaxed text-amber-200/80",
-                      doneTyping
-                        ? ""
-                        : "after:ml-0.5 after:inline-block after:h-4 after:w-[1px] after:animate-pulse after:bg-amber-200/60 after:align-middle",
+                      "relative game-narration-prose max-h-[45svh] overflow-y-auto rounded-xl border border-amber-400/20 bg-amber-950/20 px-3 py-2.5 md:max-h-48",
+                      (activeCopyButton || activeTranslateButton) && ACTIVE_SEGMENT_ACTIONS_CLEARANCE,
                     )}
-                    style={narrationFontStyle}
-                    dangerouslySetInnerHTML={{
-                      __html: animateTextHtml(formatNarration(activeVisibleContent, false), gameTextEffectsEnabled),
-                    }}
-                  />
+                    style={segmentActionsClear([activeCopyButton, activeTranslateButton].filter(Boolean).length)}
+                  >
+                    <TypewriterHtml
+                      className={cn(
+                        "text-sm italic leading-relaxed text-amber-200/80",
+                        doneTyping
+                          ? ""
+                          : "after:ml-0.5 after:inline-block after:h-4 after:w-[1px] after:animate-pulse after:bg-amber-200/60 after:align-middle",
+                      )}
+                      style={narrationFontStyle}
+                      position={typewriterPosition}
+                      renderHtml={renderActiveHtml}
+                    />
+                  </div>
                   {(activeCopyButton || activeTranslateButton) && (
                     <div
                       onPointerDown={(event) => event.stopPropagation()}
                       onPointerUp={(event) => event.stopPropagation()}
                       onClick={(event) => event.stopPropagation()}
-                      className="absolute right-1.5 top-1.5 flex items-center gap-1"
+                      className={ACTIVE_SEGMENT_ACTIONS_ROW}
                     >
                       {activeCopyButton}
                       {activeTranslateButton}
@@ -5785,21 +6205,8 @@ export function GameNarration({
                   !showActiveTranslationOnly &&
                   renderTranslationPanel(activeSourceMessage, activeTranslatedSegmentText, activeIsTranslating, "mt-2")}
 
-                <div className="mt-2 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    {showLogsButton && (
-                      <button
-                        onClick={() => setLogsOpen(true)}
-                        aria-label={localizeUi("ui.game.gamesurfacecomponent.logs")}
-                        disabled={logEntries.length === 0}
-                        className={cn(NARRATION_META_BTN, "disabled:opacity-40")}
-                      >
-                        <ScrollText size={12} />
-                        <span className="hidden sm:inline">{localizeUi("ui.game.gamesurfacecomponent.logs")}</span>
-                      </button>
-                    )}
-                    {collapseMetaButton}
-                  </div>
+                <div className="mt-2 flex items-center justify-between" data-mari-part="game-tools-row">
+                  {renderGameTools(true)}
                   {navControls}
                 </div>
               </>
@@ -5839,454 +6246,534 @@ export function GameNarration({
         )}
       </div>
 
-      {/* Logs modal */}
-      {logsOpen && showLogsButton && (
-        <div
-          className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black/80"
-          data-game-skip-bg-nav="true"
-          role="dialog"
-          aria-modal="true"
-          {...logsBackdropDismiss}
-        >
+      {/* Logs: drawn on the page's own layer, so it centres in the window above the sidebar. Inside the game
+          surface it was placed against the main area, which holds its size, and came out clipped (panel 4, #14). */}
+      {logsOpen &&
+        showLogsButton &&
+        createPortal(
           <div
-            data-game-section="logs"
-            className={cn(
-              GAME_SECTION_CLASS,
-              "relative mx-4 flex max-h-[80vh] w-full max-w-2xl flex-col rounded-2xl border border-white/15 bg-[var(--card)] shadow-2xl",
-            )}
-            onClick={(e) => e.stopPropagation()}
+            className="pointer-events-auto fixed inset-0 z-[10000] flex items-center justify-center bg-black/80"
+            data-game-skip-bg-nav="true"
+            role="dialog"
+            aria-modal="true"
+            {...logsBackdropDismiss}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
-              <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-[var(--foreground)]">
-                  {localizeUi("ui.game.gamenarration.sessionLogs")}
-                </h3>
-                {logEntries.length > 0 && (
-                  <p className="text-[0.65rem] text-[var(--muted-foreground)]">
-                    {localizeUi("ui.game.gamenarration.showing")} {visibleLogEntries.length}{" "}
-                    {localizeUi("ui.noodle.noodlehome.of")} {logEntries.length}
-                    {sessionHistoryTokens > 0 && (
-                      <span title={localizeUi("ui.game.gamenarration.approximateTokensInTheCurrentSessionSLoadedChat")}>
-                        {" | ~"}
-                        {formatTokenEstimate(sessionHistoryTokens)} {localizeUi("ui.agents.agenteditor.tokens")}
-                      </span>
-                    )}
-                  </p>
-                )}
-              </div>
-              <div className="flex shrink-0 items-center gap-1.5">
-                {hiddenLogCount > 0 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={loadOlderLogs}
-                      className={HISTORY_PAGER_BUTTON_CLASS}
-                      title={localizeUi("ui.game.gamenarration.loadOlderLogs")}
-                    >
-                      {localizeUi("ui.game.gamenarration.older")}
-                      {hiddenLogCount})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={showAllLogs}
-                      className={HISTORY_PAGER_BUTTON_CLASS}
-                      title={localizeUi("ui.game.gamenarration.loadTheEntireSessionLog")}
-                    >
-                      {localizeUi("ui.noodle.stageprofilesourcepicker.all")}
-                    </button>
-                  </>
-                )}
-                <button
-                  onClick={() => {
-                    setLogsOpen(false);
-                    setEditingLogSeg(null);
-                    logScrolledRef.current = false;
-                  }}
-                  aria-label={localizeUi("ui.game.gamesurfacecomponent.closeLogs")}
-                  className="rounded-lg p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            </div>
             <div
-              className="flex-1 overflow-y-auto px-4 py-3 space-y-4 [overflow-wrap:anywhere]"
-              onScroll={(e) => {
-                if (hiddenLogCount <= 0) return;
-                if (e.currentTarget.scrollTop <= 8) loadOlderLogs();
-              }}
-              ref={(el) => {
-                logScrollContainerRef.current = el;
-                // Auto-scroll to bottom once so the user sees the most recent logs
-                if (el && !logScrolledRef.current) {
-                  logScrolledRef.current = true;
-                  requestAnimationFrame(() => {
-                    el.scrollTop = el.scrollHeight;
-                  });
-                }
-              }}
-            >
-              {logEntries.length === 0 && (
-                <p className="text-sm text-[var(--muted-foreground)]">
-                  {localizeUi("ui.game.gamenarration.noPreviousLogsYet")}
-                </p>
+              data-game-section="logs"
+              className={cn(
+                GAME_SECTION_CLASS,
+                "relative mx-4 flex max-h-[80vh] w-full max-w-2xl flex-col rounded-2xl border border-white/15 bg-[var(--card)] shadow-2xl",
               )}
-              {hiddenLogCount > 0 && (
-                <div className="flex justify-center pb-2">
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
+                <div className="min-w-0">
+                  <h3 className="text-sm font-semibold text-[var(--foreground)]">
+                    {localizeUi("ui.game.gamenarration.sessionLogs")}
+                  </h3>
+                  {logEntries.length > 0 && (
+                    <p className="text-[0.65rem] text-[var(--muted-foreground)]">
+                      {localizeUi("ui.game.gamenarration.showing")} {visibleLogEntries.length}{" "}
+                      {localizeUi("ui.noodle.noodlehome.of")} {logEntries.length}
+                      {sessionHistoryTokens > 0 && (
+                        <span
+                          title={localizeUi("ui.game.gamenarration.approximateTokensInTheCurrentSessionSLoadedChat")}
+                        >
+                          {" | ~"}
+                          {formatTokenEstimate(sessionHistoryTokens)} {localizeUi("ui.agents.agenteditor.tokens")}
+                        </span>
+                      )}
+                    </p>
+                  )}
+                </div>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {hiddenLogCount > 0 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={loadOlderLogs}
+                        className={HISTORY_PAGER_BUTTON_CLASS}
+                        title={localizeUi("ui.game.gamenarration.loadOlderLogs")}
+                      >
+                        {localizeUi("ui.game.gamenarration.older")}
+                        {hiddenLogCount})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={showAllLogs}
+                        className={HISTORY_PAGER_BUTTON_CLASS}
+                        title={localizeUi("ui.game.gamenarration.loadTheEntireSessionLog")}
+                      >
+                        {localizeUi("ui.noodle.stageprofilesourcepicker.all")}
+                      </button>
+                    </>
+                  )}
                   <button
-                    type="button"
                     onClick={() => {
-                      logScrolledRef.current = true;
-                      loadOlderLogs();
+                      setLogsOpen(false);
+                      setEditingLogSeg(null);
+                      logScrolledRef.current = false;
                     }}
-                    className={HISTORY_PAGER_BUTTON_CLASS}
+                    aria-label={localizeUi("ui.game.gamesurfacecomponent.closeLogs")}
+                    className="flex items-center justify-center rounded-lg p-1 touch:h-11 touch:w-11 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
                   >
-                    {localizeUi("ui.game.gamesurfacecomponent.showMoreOlderLogs")}
-                    {hiddenLogCount})
+                    <X size={16} />
                   </button>
                 </div>
-              )}
-              {visibleLogEntries.map((entry) => {
-                const messageActionSegmentIndex = getLogActionSegmentIndex(entry.segments);
-                return (
-                  <div key={entry.messageId} className="space-y-1.5">
-                    {entry.segments.map((seg, entrySegmentIndex) => {
-                      const sourceMessageId = seg.sourceMessageId ?? entry.messageId;
-                      const hasSourceSegmentIndex = seg.sourceSegmentIndex != null;
-                      const sourceSegmentIndex = seg.sourceSegmentIndex ?? 0;
-                      const sourceMessageRole = sourceMessageId
-                        ? (sourceMessagesById.get(sourceMessageId)?.role ?? null)
-                        : null;
-                      const segmentSourceMessage = sourceMessageId
-                        ? (sourceMessagesById.get(sourceMessageId) ?? null)
-                        : null;
-                      const translatedText = sourceMessageId ? translations[sourceMessageId] : undefined;
-                      const translationSource = sourceMessageId ? translationSources[sourceMessageId] : undefined;
-                      const isTranslating = sourceMessageId ? !!translating[sourceMessageId] : false;
-                      const translatedSegmentText =
-                        segmentSourceMessage && hasSourceSegmentIndex
-                          ? getGameTranslatedSegmentText(
-                              segmentSourceMessage,
-                              translatedText,
-                              speakerColors,
-                              sourceSegmentIndex,
-                              hasGameSegmentOverrides(segmentSourceMessage.id, segmentEdits, segmentDeletes),
-                            )
-                          : undefined;
-                      const showTranslationOnly =
-                        translationDisplayOnly &&
-                        !!segmentSourceMessage &&
-                        !!translatedSegmentText &&
-                        !isTranslating &&
-                        gameTranslationMatchesMessage(segmentSourceMessage, translationSource);
-                      const segmentDisplayContent = markGameDiceNumbers(
-                        showTranslationOnly
-                          ? translatedSegmentText!
-                          : seg.type === "readable"
-                            ? (seg.readableContent ?? seg.content)
-                            : seg.content,
-                        segmentSourceMessage,
-                        showTranslationOnly,
-                      );
-                      const sourceRole = seg.sourceRole ?? sourceMessageRole;
-                      const isUserAuthoredSource = sourceRole === "user" || sourceMessageRole === "user";
-                      const isActiveSeg = active?.id === seg.id;
-                      const liveSegmentIndex = segmentIndexById.get(seg.id) ?? -1;
-                      const canJumpToSeg =
-                        !!latestAssistant &&
-                        sourceMessageId === latestAssistant.id &&
-                        liveSegmentIndex >= 0 &&
-                        liveSegmentIndex !== activeIndex;
-                      const performJump = () => {
-                        setActiveIndex(liveSegmentIndex);
-                        setVisibleChars(getSegmentStartVisibleChars(liveSegmentIndex));
-                        setLogsOpen(false);
-                        setEditingLogSeg(null);
-                        logScrolledRef.current = false;
-                        playClickSfx();
-                      };
-                      const isInteractiveTarget = (target: EventTarget | null) =>
-                        target instanceof Element && !!target.closest("button, input, textarea, a");
-                      const jumpRowProps = canJumpToSeg
-                        ? {
-                            role: "button" as const,
-                            tabIndex: 0,
-                            title: "Jump back to this segment",
-                            onClick: (e: ReactMouseEvent<HTMLDivElement>) => {
-                              if (isInteractiveTarget(e.target)) return;
-                              performJump();
-                            },
-                            onKeyDown: (e: ReactKeyboardEvent<HTMLDivElement>) => {
-                              if (e.key !== "Enter" && e.key !== " ") return;
-                              if (isInteractiveTarget(e.target)) return;
-                              e.preventDefault();
-                              performJump();
-                            },
-                          }
-                        : null;
-                      const jumpRowClasses = canJumpToSeg
-                        ? "cursor-pointer hover:ring-1 hover:ring-white/15 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
-                        : "";
-                      const canEditMessage = !!onEditMessage && !!sourceMessageId && isUserAuthoredSource;
-                      const canEditSegment =
-                        !!onEditSegment &&
-                        !!sourceMessageId &&
-                        hasSourceSegmentIndex &&
-                        sourceRole !== "user" &&
-                        sourceRole !== "system" &&
-                        sourceMessageId !== "party-chat";
-                      const canEdit = canEditMessage || canEditSegment;
-                      const canDeleteMessage =
-                        !!onDeleteMessage && !!sourceMessageId && (isUserAuthoredSource || sourceRole === "system");
-                      const canBranchMessage = !!onBranchMessage && !!sourceMessageId && isUserAuthoredSource;
-                      const promptSourceMessage = sourceMessageId
-                        ? (sourceMessagesById.get(sourceMessageId) ?? null)
-                        : null;
-                      const canPeekPrompt =
-                        entrySegmentIndex === messageActionSegmentIndex &&
-                        !!onPeekPrompt &&
-                        !!sourceMessageId &&
-                        (sourceMessageRole === "assistant" || sourceMessageRole === "narrator") &&
-                        hasExactCachedPrompt(promptSourceMessage);
-                      const canDeleteThisSegment =
-                        !!onDeleteSegment &&
-                        !!sourceMessageId &&
-                        hasSourceSegmentIndex &&
-                        sourceRole !== "user" &&
-                        sourceRole !== "system" &&
-                        sourceMessageId !== "party-chat";
-                      const isEditingThis =
-                        editingLogSeg?.messageId === sourceMessageId && editingLogSeg?.segIndex === sourceSegmentIndex;
-                      const isSelectedForDeletion =
-                        multiSelectMode && !!sourceMessageId && selectedMessageIds?.has(sourceMessageId) === true;
-                      const showDeleteButton = canDeleteMessage || canDeleteThisSegment;
-                      const copyKey =
-                        sourceMessageId && hasSourceSegmentIndex
-                          ? `log:${sourceMessageId}:${sourceSegmentIndex}`
-                          : sourceMessageId
-                            ? `log:${sourceMessageId}`
-                            : null;
-                      const logAnchorKey =
-                        sourceMessageId && hasSourceSegmentIndex
-                          ? `${sourceMessageId}:${sourceSegmentIndex}`
-                          : `${entry.messageId}:${seg.id}`;
-                      const copyText = seg.readableContent ?? stripGmTagsKeepReadables(seg.content);
-                      const copyButton = copyKey ? (
-                        <button
-                          type="button"
-                          onPointerDown={stopLogActionPointerDown}
-                          onClick={(event) => handleLogCopyButtonClick(event, copyKey, copyText)}
-                          className={LOG_SEGMENT_ACTION_BTN}
-                          title={localizeUi("lorebook.editor.batch.copy")}
-                        >
-                          {copiedMessageKey === copyKey ? <Check size={11} /> : <Copy size={11} />}
-                        </button>
-                      ) : null;
-                      const branchButton = canBranchMessage ? (
-                        <button
-                          type="button"
-                          onPointerDown={stopLogActionPointerDown}
-                          onClick={(event) => {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            onBranchMessage?.(sourceMessageId);
-                            setLogsOpen(false);
-                          }}
-                          className={LOG_SEGMENT_ACTION_BTN}
-                          title={localizeUi("ui.game.gamenarration.branchFromHere")}
-                          aria-label={localizeUi("ui.game.gamenarration.branchFromHere")}
-                        >
-                          <GitBranch size={11} />
-                        </button>
-                      ) : null;
-                      const peekPromptButton = canPeekPrompt
-                        ? renderPeekPromptButton(sourceMessageId, LOG_SEGMENT_ACTION_BTN)
-                        : null;
-                      const translateButton =
-                        entrySegmentIndex === messageActionSegmentIndex &&
-                        hasSourceSegmentIndex &&
-                        segmentSourceMessage &&
-                        sourceMessageRole !== "system" ? (
+              </div>
+              <div
+                className="flex-1 overflow-y-auto px-4 py-3 space-y-4 [overflow-wrap:anywhere]"
+                onScroll={(e) => {
+                  if (hiddenLogCount <= 0) return;
+                  if (e.currentTarget.scrollTop <= 8) loadOlderLogs();
+                }}
+                ref={(el) => {
+                  logScrollContainerRef.current = el;
+                  // Auto-scroll to bottom once so the user sees the most recent logs
+                  if (el && !logScrolledRef.current) {
+                    logScrolledRef.current = true;
+                    requestAnimationFrame(() => {
+                      el.scrollTop = el.scrollHeight;
+                    });
+                  }
+                }}
+              >
+                {logEntries.length === 0 && (
+                  <p className="text-sm text-[var(--muted-foreground)]">
+                    {localizeUi("ui.game.gamenarration.noPreviousLogsYet")}
+                  </p>
+                )}
+                {hiddenLogCount > 0 && (
+                  <div className="flex justify-center pb-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        logScrolledRef.current = true;
+                        loadOlderLogs();
+                      }}
+                      className={HISTORY_PAGER_BUTTON_CLASS}
+                    >
+                      {localizeUi("ui.game.gamesurfacecomponent.showMoreOlderLogs")}
+                      {hiddenLogCount})
+                    </button>
+                  </div>
+                )}
+                {visibleLogEntries.map((entry) => {
+                  const messageActionSegmentIndex = getLogActionSegmentIndex(entry.segments);
+                  return (
+                    <div key={entry.messageId} className="space-y-1.5">
+                      {entry.segments.map((seg, entrySegmentIndex) => {
+                        const sourceMessageId = seg.sourceMessageId ?? entry.messageId;
+                        const hasSourceSegmentIndex = seg.sourceSegmentIndex != null;
+                        const sourceSegmentIndex = seg.sourceSegmentIndex ?? 0;
+                        const sourceMessageRole = sourceMessageId
+                          ? (sourceMessagesById.get(sourceMessageId)?.role ?? null)
+                          : null;
+                        const segmentSourceMessage = sourceMessageId
+                          ? (sourceMessagesById.get(sourceMessageId) ?? null)
+                          : null;
+                        const translatedText = sourceMessageId ? translations[sourceMessageId] : undefined;
+                        const translationSource = sourceMessageId ? translationSources[sourceMessageId] : undefined;
+                        const isTranslating = sourceMessageId ? !!translating[sourceMessageId] : false;
+                        const translatedSegmentText =
+                          segmentSourceMessage && hasSourceSegmentIndex
+                            ? getGameTranslatedSegmentText(
+                                segmentSourceMessage,
+                                translatedText,
+                                speakerColors,
+                                sourceSegmentIndex,
+                                hasGameSegmentOverrides(segmentSourceMessage.id, segmentEdits, segmentDeletes),
+                              )
+                            : undefined;
+                        const showTranslationOnly =
+                          translationDisplayOnly &&
+                          !!segmentSourceMessage &&
+                          !!translatedSegmentText &&
+                          !isTranslating &&
+                          gameTranslationMatchesMessage(segmentSourceMessage, translationSource);
+                        const segmentDisplayContent = markGameDiceNumbers(
+                          showTranslationOnly
+                            ? translatedSegmentText!
+                            : seg.type === "readable"
+                              ? (seg.readableContent ?? seg.content)
+                              : seg.content,
+                          segmentSourceMessage,
+                          showTranslationOnly,
+                        );
+                        const sourceRole = seg.sourceRole ?? sourceMessageRole;
+                        const isUserAuthoredSource = sourceRole === "user" || sourceMessageRole === "user";
+                        const isActiveSeg = active?.id === seg.id;
+                        const liveSegmentIndex = segmentIndexById.get(seg.id) ?? -1;
+                        const canJumpToSeg =
+                          !!latestAssistant &&
+                          sourceMessageId === latestAssistant.id &&
+                          liveSegmentIndex >= 0 &&
+                          liveSegmentIndex !== activeIndex;
+                        const performJump = () => {
+                          setActiveIndex(liveSegmentIndex);
+                          setVisibleChars(getSegmentStartVisibleChars(liveSegmentIndex));
+                          setLogsOpen(false);
+                          setEditingLogSeg(null);
+                          logScrolledRef.current = false;
+                          playClickSfx();
+                        };
+                        const isInteractiveTarget = (target: EventTarget | null) =>
+                          target instanceof Element && !!target.closest("button, input, textarea, a");
+                        const jumpRowProps = canJumpToSeg
+                          ? {
+                              role: "button" as const,
+                              tabIndex: 0,
+                              title: "Jump back to this segment",
+                              onClick: (e: ReactMouseEvent<HTMLDivElement>) => {
+                                if (isInteractiveTarget(e.target)) return;
+                                performJump();
+                              },
+                              onKeyDown: (e: ReactKeyboardEvent<HTMLDivElement>) => {
+                                if (e.key !== "Enter" && e.key !== " ") return;
+                                if (isInteractiveTarget(e.target)) return;
+                                e.preventDefault();
+                                performJump();
+                              },
+                            }
+                          : null;
+                        const jumpRowClasses = canJumpToSeg
+                          ? "cursor-pointer hover:ring-1 hover:ring-white/15 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30"
+                          : "";
+                        const canEditMessage = !!onEditMessage && !!sourceMessageId && isUserAuthoredSource;
+                        const canEditSegment =
+                          !!onEditSegment &&
+                          !!sourceMessageId &&
+                          hasSourceSegmentIndex &&
+                          sourceRole !== "user" &&
+                          sourceRole !== "system" &&
+                          sourceMessageId !== "party-chat";
+                        const canEdit = canEditMessage || canEditSegment;
+                        const canDeleteMessage =
+                          !!onDeleteMessage && !!sourceMessageId && (isUserAuthoredSource || sourceRole === "system");
+                        const canBranchMessage = !!onBranchMessage && !!sourceMessageId && isUserAuthoredSource;
+                        const promptSourceMessage = sourceMessageId
+                          ? (sourceMessagesById.get(sourceMessageId) ?? null)
+                          : null;
+                        const canPeekPrompt =
+                          entrySegmentIndex === messageActionSegmentIndex &&
+                          !!onPeekPrompt &&
+                          !!sourceMessageId &&
+                          (sourceMessageRole === "assistant" || sourceMessageRole === "narrator") &&
+                          hasExactCachedPrompt(promptSourceMessage);
+                        const canDeleteThisSegment =
+                          !!onDeleteSegment &&
+                          !!sourceMessageId &&
+                          hasSourceSegmentIndex &&
+                          sourceRole !== "user" &&
+                          sourceRole !== "system" &&
+                          sourceMessageId !== "party-chat";
+                        const isEditingThis =
+                          editingLogSeg?.messageId === sourceMessageId &&
+                          editingLogSeg?.segIndex === sourceSegmentIndex;
+                        const isSelectedForDeletion =
+                          multiSelectMode && !!sourceMessageId && selectedMessageIds?.has(sourceMessageId) === true;
+                        const showDeleteButton = canDeleteMessage || canDeleteThisSegment;
+                        const copyKey =
+                          sourceMessageId && hasSourceSegmentIndex
+                            ? `log:${sourceMessageId}:${sourceSegmentIndex}`
+                            : sourceMessageId
+                              ? `log:${sourceMessageId}`
+                              : null;
+                        const logAnchorKey =
+                          sourceMessageId && hasSourceSegmentIndex
+                            ? `${sourceMessageId}:${sourceSegmentIndex}`
+                            : `${entry.messageId}:${seg.id}`;
+                        const copyText = seg.readableContent ?? stripGmTagsKeepReadables(seg.content);
+                        const copyButton = copyKey ? (
+                          <button
+                            type="button"
+                            onPointerDown={stopLogActionPointerDown}
+                            onClick={(event) => handleLogCopyButtonClick(event, copyKey, copyText)}
+                            className={LOG_SEGMENT_ACTION_BTN}
+                            title={localizeUi("lorebook.editor.batch.copy")}
+                          >
+                            {copiedMessageKey === copyKey ? <Check size={11} /> : <Copy size={11} />}
+                          </button>
+                        ) : null;
+                        const branchButton = canBranchMessage ? (
                           <button
                             type="button"
                             onPointerDown={stopLogActionPointerDown}
                             onClick={(event) => {
                               event.preventDefault();
                               event.stopPropagation();
-                              void translate(
-                                sourceMessageId,
-                                gameTranslationSources.get(segmentSourceMessage.id) ?? "",
-                                segmentSourceMessage.chatId,
-                                getGameTranslationSourceAliases(segmentSourceMessage, segmentEdits, segmentDeletes),
-                              );
+                              onBranchMessage?.(sourceMessageId);
+                              setLogsOpen(false);
                             }}
-                            disabled={isTranslating}
                             className={LOG_SEGMENT_ACTION_BTN}
-                            title={
-                              translatedText
-                                ? localizeUi("ui.chat.chatmessage.hideTranslation")
-                                : localizeUi("ui.chat.chatmessage.translate")
-                            }
-                            aria-label={
-                              translatedText
-                                ? localizeUi("ui.chat.chatmessage.hideTranslation")
-                                : localizeUi("ui.chat.chatmessage.translate")
-                            }
+                            title={localizeUi("ui.game.gamenarration.branchFromHere")}
+                            aria-label={localizeUi("ui.game.gamenarration.branchFromHere")}
                           >
-                            {isTranslating ? <Loader2 size={11} className="animate-spin" /> : <Languages size={11} />}
+                            <GitBranch size={11} />
                           </button>
                         ) : null;
-                      const deleteButton = showDeleteButton ? (
-                        <button
-                          type="button"
-                          onPointerDown={stopLogActionPointerDown}
-                          onClick={(event) => {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            captureLogScrollAnchor();
-                            prepareLogDeleteNavigation(`${sourceMessageId}:${sourceSegmentIndex}`, liveSegmentIndex);
-                            if (canDeleteMessage && sourceMessageId) {
-                              onDeleteMessage?.(sourceMessageId);
-                            } else if (canDeleteThisSegment && sourceMessageId) {
-                              onDeleteSegment?.(sourceMessageId, sourceSegmentIndex);
-                            }
-                          }}
-                          className={cn(LOG_SEGMENT_ACTION_BTN, LOG_DELETE_ACTION_BTN)}
-                          title={
-                            canDeleteThisSegment
-                              ? localizeUi("ui.game.gamenarration.deleteSegment")
-                              : localizeUi("chat.delete.dialog.title")
-                          }
-                        >
-                          <Trash2 size={11} />
-                        </button>
-                      ) : null;
-                      // Party-type badge for side/extra/thought/whisper
-                      const partyBadge =
-                        seg.partyType && seg.partyType !== "main" ? (
-                          <span
-                            className={cn(
-                              "ml-1.5 rounded-full px-1.5 py-0.5 text-[0.45rem] font-semibold uppercase tracking-wide",
-                              seg.partyType === "side" && "bg-sky-500/15 text-sky-200/70",
-                              seg.partyType === "extra" && "bg-sky-500/15 text-sky-200/70",
-                              seg.partyType === "thought" && "bg-purple-500/15 text-purple-200/70",
-                              seg.partyType === "whisper" &&
-                                "bg-[var(--marinara-chat-chrome-highlight-bg)] text-[var(--marinara-chat-chrome-panel-text)]",
-                            )}
-                          >
-                            {PARTY_TYPE_ICONS[seg.partyType] ?? ""} {seg.partyType}
-                            {seg.partyType === "whisper" && seg.whisperTarget && ` → ${seg.whisperTarget}`}
-                          </span>
-                        ) : null;
-
-                      const voiceKey = getVoiceKeyForSegment(seg);
-                      const voiceEntry = voiceKey ? gameVoiceCacheRef.current.get(voiceKey) : undefined;
-                      const voicePaused = gameVoicePausedKey === voiceKey;
-                      const voiceActive = gameVoicePlayingKey === voiceKey;
-                      const voiceButton =
-                        voiceKey && voiceEntry && voiceEntry.status !== "error" ? (
-                          <span
-                            className="ml-1 inline-flex items-center gap-0.5"
-                            onPointerDown={(event) => event.stopPropagation()}
-                            onPointerUp={(event) => event.stopPropagation()}
-                            onPointerCancel={(event) => event.stopPropagation()}
-                          >
+                        const peekPromptButton = canPeekPrompt
+                          ? renderPeekPromptButton(sourceMessageId, LOG_SEGMENT_ACTION_BTN)
+                          : null;
+                        const translateButton =
+                          entrySegmentIndex === messageActionSegmentIndex &&
+                          hasSourceSegmentIndex &&
+                          segmentSourceMessage &&
+                          sourceMessageRole !== "system" ? (
                             <button
                               type="button"
-                              onClick={(event) => handleGameVoiceButtonClick(event, voiceKey)}
-                              disabled={voiceEntry.status === "loading"}
-                              className={cn(
-                                "inline-flex h-5 w-5 items-center justify-center rounded-full text-white/45 transition-colors hover:bg-white/10 hover:text-sky-200 disabled:cursor-wait disabled:opacity-60",
-                                voiceActive && "bg-sky-400/15 text-sky-200",
-                              )}
+                              onPointerDown={stopLogActionPointerDown}
+                              onClick={(event) => {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                void translate(
+                                  sourceMessageId,
+                                  gameTranslationSources.get(segmentSourceMessage.id) ?? "",
+                                  segmentSourceMessage.chatId,
+                                  getGameTranslationSourceAliases(segmentSourceMessage, segmentEdits, segmentDeletes),
+                                );
+                              }}
+                              disabled={isTranslating}
+                              className={LOG_SEGMENT_ACTION_BTN}
                               title={
-                                voiceEntry.status === "loading"
-                                  ? localizeUi("ui.game.gamenarration.generatingVoiceOver")
-                                  : voiceActive
-                                    ? voicePaused
-                                      ? localizeUi("ui.game.gamenarration.resumeVoiceOver")
-                                      : localizeUi("ui.game.gamenarration.pauseVoiceOver")
-                                    : localizeUi("ui.game.gamenarration.playVoiceOver")
+                                translatedText
+                                  ? localizeUi("ui.chat.chatmessage.hideTranslation")
+                                  : localizeUi("ui.chat.chatmessage.translate")
+                              }
+                              aria-label={
+                                translatedText
+                                  ? localizeUi("ui.chat.chatmessage.hideTranslation")
+                                  : localizeUi("ui.chat.chatmessage.translate")
                               }
                             >
-                              {voiceEntry.status === "loading" ? (
-                                <Loader2 size={11} className="animate-spin" />
-                              ) : voiceActive ? (
-                                voicePaused ? (
-                                  <Play size={11} />
-                                ) : (
-                                  <Pause size={11} />
-                                )
-                              ) : (
-                                <Volume2 size={11} />
-                              )}
+                              {isTranslating ? <Spinner size="sm" /> : <Languages size={11} />}
                             </button>
-                            {voiceActive && voiceEntry.status === "ready" && (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={(event) => handleRestartGameVoiceButtonClick(event, voiceKey)}
-                                  className="inline-flex h-5 w-5 items-center justify-center rounded-full text-sky-200 transition-colors hover:bg-white/10"
-                                  title={localizeUi("ui.game.gamenarration.restartVoiceOver")}
-                                >
-                                  <RotateCcw size={11} />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={handleStopGameVoiceButtonClick}
-                                  className="inline-flex h-5 w-5 items-center justify-center rounded-full text-sky-200 transition-colors hover:bg-white/10"
-                                  title={localizeUi("ui.game.gamenarration.stopVoiceOver")}
-                                >
-                                  <VolumeX size={11} />
-                                </button>
-                              </>
-                            )}
-                          </span>
+                          ) : null;
+                        const deleteButton = showDeleteButton ? (
+                          <button
+                            type="button"
+                            onPointerDown={stopLogActionPointerDown}
+                            onClick={(event) => {
+                              event.preventDefault();
+                              event.stopPropagation();
+                              captureLogScrollAnchor();
+                              prepareLogDeleteNavigation(`${sourceMessageId}:${sourceSegmentIndex}`, liveSegmentIndex);
+                              if (canDeleteMessage && sourceMessageId) {
+                                onDeleteMessage?.(sourceMessageId);
+                              } else if (canDeleteThisSegment && sourceMessageId) {
+                                onDeleteSegment?.(sourceMessageId, sourceSegmentIndex);
+                              }
+                            }}
+                            className={cn(LOG_SEGMENT_ACTION_BTN, LOG_DELETE_ACTION_BTN)}
+                            title={
+                              canDeleteThisSegment
+                                ? localizeUi("ui.game.gamenarration.deleteSegment")
+                                : localizeUi("chat.delete.dialog.title")
+                            }
+                          >
+                            <Trash2 size={11} />
+                          </button>
                         ) : null;
-
-                      const editButtons = canEdit && (
-                        <>
-                          {!isEditingThis && (
-                            <button
-                              type="button"
-                              onPointerDown={stopLogActionPointerDown}
-                              onClick={(event) => {
-                                event.preventDefault();
-                                event.stopPropagation();
-                                if (!sourceMessageId) return;
-                                const scrollTop = logScrollContainerRef.current?.scrollTop ?? null;
-                                const initialContent =
-                                  seg.type === "readable" ? (seg.readableContent ?? seg.content) : seg.content;
-                                const initialSpeaker =
-                                  canEditSegment && seg.type === "dialogue" ? (seg.speaker ?? "") : undefined;
-                                logEditDraftRef.current = {
-                                  content: initialContent,
-                                  speaker: initialSpeaker,
-                                };
-                                setEditingLogSeg({
-                                  messageId: sourceMessageId,
-                                  segIndex: sourceSegmentIndex,
-                                  content: initialContent,
-                                  speaker: initialSpeaker,
-                                  segmentType: seg.type,
-                                  readableType: seg.readableType,
-                                });
-                                restoreLogScrollTop(scrollTop);
-                              }}
-                              className={LOG_SEGMENT_ACTION_BTN}
-                              title={localizeUi("ui.noodle.noodlepostcard.edit")}
+                        // Party-type badge for side/extra/thought/whisper
+                        const partyBadge =
+                          seg.partyType && seg.partyType !== "main" ? (
+                            <span
+                              className={cn(
+                                "ml-1.5 rounded-full px-1.5 py-0.5 text-[0.45rem] font-semibold uppercase tracking-wide",
+                                seg.partyType === "side" && "bg-sky-500/15 text-sky-200/70",
+                                seg.partyType === "extra" && "bg-sky-500/15 text-sky-200/70",
+                                seg.partyType === "thought" && "bg-purple-500/15 text-purple-200/70",
+                                seg.partyType === "whisper" &&
+                                  "bg-[var(--marinara-chat-chrome-highlight-bg)] text-[var(--marinara-chat-chrome-panel-text)]",
+                              )}
                             >
-                              <Pencil size={11} />
-                            </button>
-                          )}
-                          {isEditingThis && (
-                            <button
-                              type="button"
+                              {PARTY_TYPE_ICONS[seg.partyType] ?? ""} {seg.partyType}
+                              {seg.partyType === "whisper" && seg.whisperTarget && ` → ${seg.whisperTarget}`}
+                            </span>
+                          ) : null;
+
+                        const voiceKey = getVoiceKeyForSegment(seg);
+                        const voiceEntry = voiceKey ? getGameVoiceEntry(voiceKey) : undefined;
+                        const voicePaused = gameVoicePausedKey === voiceKey;
+                        const voiceActive = gameVoicePlayingKey === voiceKey;
+                        const voiceButton =
+                          voiceKey && voiceEntry && voiceEntry.status !== "error" ? (
+                            <span
+                              className="ml-1 inline-flex items-center gap-0.5"
+                              onPointerDown={(event) => event.stopPropagation()}
+                              onPointerUp={(event) => event.stopPropagation()}
+                              onPointerCancel={(event) => event.stopPropagation()}
+                            >
+                              <button
+                                type="button"
+                                onClick={(event) => handleGameVoiceButtonClick(event, voiceKey)}
+                                disabled={voiceEntry.status === "loading"}
+                                className={cn(
+                                  "inline-flex h-5 w-5 items-center justify-center rounded-full text-white/45 transition-colors hover:bg-white/10 hover:text-sky-200 disabled:cursor-wait disabled:opacity-60",
+                                  voiceActive && "bg-sky-400/15 text-sky-200",
+                                )}
+                                title={
+                                  voiceEntry.status === "loading"
+                                    ? localizeUi("ui.game.gamenarration.generatingVoiceOver")
+                                    : voiceActive
+                                      ? voicePaused
+                                        ? localizeUi("ui.game.gamenarration.resumeVoiceOver")
+                                        : localizeUi("ui.game.gamenarration.pauseVoiceOver")
+                                      : localizeUi("ui.game.gamenarration.playVoiceOver")
+                                }
+                              >
+                                {voiceEntry.status === "loading" ? (
+                                  <Spinner size="sm" />
+                                ) : voiceActive ? (
+                                  voicePaused ? (
+                                    <Play size={11} />
+                                  ) : (
+                                    <Pause size={11} />
+                                  )
+                                ) : (
+                                  <Volume2 size={11} />
+                                )}
+                              </button>
+                              {voiceActive && voiceEntry.status === "ready" && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={(event) => handleRestartGameVoiceButtonClick(event, voiceKey)}
+                                    className="inline-flex h-5 w-5 items-center justify-center rounded-full text-sky-200 transition-colors hover:bg-white/10"
+                                    title={localizeUi("ui.game.gamenarration.restartVoiceOver")}
+                                  >
+                                    <RotateCcw size={11} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={handleStopGameVoiceButtonClick}
+                                    className="inline-flex h-5 w-5 items-center justify-center rounded-full text-sky-200 transition-colors hover:bg-white/10"
+                                    title={localizeUi("ui.game.gamenarration.stopVoiceOver")}
+                                  >
+                                    <VolumeX size={11} />
+                                  </button>
+                                </>
+                              )}
+                            </span>
+                          ) : null;
+
+                        const editButtons = canEdit && (
+                          <>
+                            {!isEditingThis && (
+                              <button
+                                type="button"
+                                onPointerDown={stopLogActionPointerDown}
+                                onClick={(event) => {
+                                  event.preventDefault();
+                                  event.stopPropagation();
+                                  if (!sourceMessageId) return;
+                                  const scrollTop = logScrollContainerRef.current?.scrollTop ?? null;
+                                  const initialContent =
+                                    seg.type === "readable" ? (seg.readableContent ?? seg.content) : seg.content;
+                                  const initialSpeaker =
+                                    canEditSegment && seg.type === "dialogue" ? (seg.speaker ?? "") : undefined;
+                                  logEditDraftRef.current = {
+                                    content: initialContent,
+                                    speaker: initialSpeaker,
+                                  };
+                                  setEditingLogSeg({
+                                    messageId: sourceMessageId,
+                                    segIndex: sourceSegmentIndex,
+                                    content: initialContent,
+                                    speaker: initialSpeaker,
+                                    segmentType: seg.type,
+                                    readableType: seg.readableType,
+                                  });
+                                  restoreLogScrollTop(scrollTop);
+                                }}
+                                className={LOG_SEGMENT_ACTION_BTN}
+                                title={localizeUi("ui.noodle.noodlepostcard.edit")}
+                              >
+                                <Pencil size={11} />
+                              </button>
+                            )}
+                            {isEditingThis && (
+                              <button
+                                type="button"
+                                onPointerDown={stopLogActionPointerDown}
+                                onClick={(event) => {
+                                  event.preventDefault();
+                                  event.stopPropagation();
+                                  const scrollTop = logScrollContainerRef.current?.scrollTop ?? null;
+                                  commitLogEdit({
+                                    sourceMessageId,
+                                    sourceSegmentIndex,
+                                    canEditMessage,
+                                    canEditSegment,
+                                    fallbackSpeaker: seg.speaker,
+                                  });
+                                  restoreLogScrollTop(scrollTop);
+                                }}
+                                className="rounded bg-emerald-500/20 p-1 text-emerald-300 transition-colors hover:bg-emerald-500/30"
+                                title={localizeUi("ui.noodle.noodlehome.save")}
+                              >
+                                <Check size={11} />
+                              </button>
+                            )}
+                          </>
+                        );
+
+                        const actionButtons =
+                          deleteButton ||
+                          branchButton ||
+                          peekPromptButton ||
+                          translateButton ||
+                          copyButton ||
+                          editButtons ? (
+                            <div
                               onPointerDown={stopLogActionPointerDown}
-                              onClick={(event) => {
-                                event.preventDefault();
-                                event.stopPropagation();
-                                const scrollTop = logScrollContainerRef.current?.scrollTop ?? null;
+                              onClick={(event) => event.stopPropagation()}
+                              className="absolute right-1.5 top-1.5 z-10 flex items-center gap-0.5 touch:gap-1"
+                            >
+                              {branchButton}
+                              {peekPromptButton}
+                              {translateButton}
+                              {deleteButton}
+                              {copyButton}
+                              {editButtons}
+                            </div>
+                          ) : null;
+
+                        const editSpeakerInput =
+                          isEditingThis && seg.type === "dialogue" && canEditSegment ? (
+                            <input
+                              key={`${sourceMessageId}:${sourceSegmentIndex}:speaker`}
+                              className="mb-1 w-full rounded border border-white/10 bg-black/40 px-2 py-1 text-[0.7rem] font-semibold text-white/90 outline-none focus:border-white/30"
+                              defaultValue={editingLogSeg?.speaker ?? ""}
+                              placeholder={localizeUi("ui.game.gamenarration.speakerName")}
+                              onChange={(e) => {
+                                logEditDraftRef.current = {
+                                  ...logEditDraftRef.current,
+                                  speaker: e.target.value,
+                                };
+                              }}
+                            />
+                          ) : null;
+
+                        const editTextarea = isEditingThis && (
+                          <textarea
+                            key={`${sourceMessageId}:${sourceSegmentIndex}:content`}
+                            ref={logEditTextareaRef}
+                            className="mt-1 w-full rounded border border-white/10 bg-black/40 px-2 py-1 text-xs text-white/90 outline-none focus:border-white/30"
+                            style={narrationFontStyle}
+                            defaultValue={editingLogSeg.content}
+                            rows={3}
+                            autoFocus
+                            onChange={(e) => {
+                              logEditDraftRef.current = {
+                                ...logEditDraftRef.current,
+                                content: e.target.value,
+                              };
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Escape") setEditingLogSeg(null);
+                              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+                                e.preventDefault();
                                 commitLogEdit({
                                   sourceMessageId,
                                   sourceSegmentIndex,
@@ -6294,204 +6781,198 @@ export function GameNarration({
                                   canEditSegment,
                                   fallbackSpeaker: seg.speaker,
                                 });
-                                restoreLogScrollTop(scrollTop);
-                              }}
-                              className="rounded bg-emerald-500/20 p-1 text-emerald-300 transition-colors hover:bg-emerald-500/30"
-                              title={localizeUi("ui.noodle.noodlehome.save")}
-                            >
-                              <Check size={11} />
-                            </button>
-                          )}
-                        </>
-                      );
-
-                      const actionButtons =
-                        deleteButton ||
-                        branchButton ||
-                        peekPromptButton ||
-                        translateButton ||
-                        copyButton ||
-                        editButtons ? (
-                          <div
-                            onPointerDown={stopLogActionPointerDown}
-                            onClick={(event) => event.stopPropagation()}
-                            className="absolute right-1.5 top-1.5 z-10 flex items-center gap-0.5"
-                          >
-                            {branchButton}
-                            {peekPromptButton}
-                            {translateButton}
-                            {deleteButton}
-                            {copyButton}
-                            {editButtons}
-                          </div>
-                        ) : null;
-
-                      const editSpeakerInput =
-                        isEditingThis && seg.type === "dialogue" && canEditSegment ? (
-                          <input
-                            key={`${sourceMessageId}:${sourceSegmentIndex}:speaker`}
-                            className="mb-1 w-full rounded border border-white/10 bg-black/40 px-2 py-1 text-[0.7rem] font-semibold text-white/90 outline-none focus:border-white/30"
-                            defaultValue={editingLogSeg?.speaker ?? ""}
-                            placeholder={localizeUi("ui.game.gamenarration.speakerName")}
-                            onChange={(e) => {
-                              logEditDraftRef.current = {
-                                ...logEditDraftRef.current,
-                                speaker: e.target.value,
-                              };
+                              }
                             }}
                           />
-                        ) : null;
+                        );
 
-                      const editTextarea = isEditingThis && (
-                        <textarea
-                          key={`${sourceMessageId}:${sourceSegmentIndex}:content`}
-                          ref={logEditTextareaRef}
-                          className="mt-1 w-full rounded border border-white/10 bg-black/40 px-2 py-1 text-xs text-white/90 outline-none focus:border-white/30"
-                          style={narrationFontStyle}
-                          defaultValue={editingLogSeg.content}
-                          rows={3}
-                          autoFocus
-                          onChange={(e) => {
-                            logEditDraftRef.current = {
-                              ...logEditDraftRef.current,
-                              content: e.target.value,
-                            };
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.key === "Escape") setEditingLogSeg(null);
-                            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-                              e.preventDefault();
-                              commitLogEdit({
-                                sourceMessageId,
-                                sourceSegmentIndex,
-                                canEditMessage,
-                                canEditSegment,
-                                fallbackSpeaker: seg.speaker,
-                              });
-                            }
-                          }}
-                        />
-                      );
-
-                      if (seg.type === "dialogue") {
-                        const logAvatar = seg.speaker ? findNamedMapValue(speakerAvatarInfos, seg.speaker) : null;
-                        const canUploadLogPortrait = canUploadNpcPortrait(seg.speaker);
-                        const canGenerateLogPortrait = canGenerateNpcPortrait(seg.speaker);
-                        const logPortraitGenerating = isNpcPortraitGenerating(seg.speaker);
-                        return (
-                          <div
-                            key={seg.id}
-                            {...(jumpRowProps ?? {})}
-                            data-log-anchor-key={logAnchorKey}
-                            className={cn(
-                              "group/logseg relative flex gap-2 rounded-lg border px-3 py-2",
-                              seg.partyType === "thought"
-                                ? "border-purple-400/10 bg-purple-950/15"
-                                : seg.partyType === "whisper"
-                                  ? "border-[var(--marinara-chat-chrome-panel-border)] bg-[var(--marinara-chat-chrome-highlight-bg)]"
-                                  : seg.partyType === "side" || seg.partyType === "extra"
-                                    ? "border-sky-400/10 bg-sky-950/15"
-                                    : "border-[var(--border)] bg-[var(--muted)]/20 dark:border-white/5 dark:bg-black/20",
-                              isActiveSeg && "ring-1 ring-[var(--primary)]/40",
-                              isSelectedForDeletion && MESSAGE_SELECTION_SURFACE_CLASS,
-                              jumpRowClasses,
-                            )}
-                          >
-                            {actionButtons}
-                            {canUploadLogPortrait ? (
-                              <div className="group/log-avatar relative shrink-0">
-                                <button
-                                  type="button"
-                                  onClick={(event) => handleNpcPortraitAvatarClick(event, seg.speaker)}
-                                  className="rounded-lg transition-transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-white/20"
-                                  title={localizeUi("ui.game.npcsview.uploadOrReplaceNpcPortrait")}
-                                >
-                                  {logAvatar ? (
-                                    <CroppedAvatar
-                                      src={logAvatar.url}
-                                      alt={seg.speaker || ""}
-                                      crop={logAvatar.crop}
-                                      className="h-8 w-8 rounded-lg border border-white/10 transition-colors hover:border-white/25"
-                                      onLoadError={
-                                        canGenerateLogPortrait && seg.speaker
-                                          ? () => onNpcPortraitLoadError?.(seg.speaker as string)
-                                          : undefined
-                                      }
-                                    />
-                                  ) : (
-                                    <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[var(--accent)] text-[0.5rem] font-bold transition-colors hover:border-white/25">
-                                      {(seg.speaker || "?")[0]}
-                                    </div>
-                                  )}
-                                </button>
-                                {canGenerateLogPortrait && (
+                        if (seg.type === "dialogue") {
+                          const logAvatar = seg.speaker ? findNamedMapValue(speakerAvatarInfos, seg.speaker) : null;
+                          const canUploadLogPortrait = canUploadNpcPortrait(seg.speaker);
+                          const canGenerateLogPortrait = canGenerateNpcPortrait(seg.speaker);
+                          const logPortraitGenerating = isNpcPortraitGenerating(seg.speaker);
+                          return (
+                            <div
+                              key={seg.id}
+                              {...(jumpRowProps ?? {})}
+                              data-log-anchor-key={logAnchorKey}
+                              className={cn(
+                                "group/logseg relative flex gap-2 rounded-lg border px-3 py-2",
+                                seg.partyType === "thought"
+                                  ? "border-purple-400/10 bg-purple-950/15"
+                                  : seg.partyType === "whisper"
+                                    ? "border-[var(--marinara-chat-chrome-panel-border)] bg-[var(--marinara-chat-chrome-highlight-bg)]"
+                                    : seg.partyType === "side" || seg.partyType === "extra"
+                                      ? "border-sky-400/10 bg-sky-950/15"
+                                      : "border-[var(--border)] bg-[var(--muted)]/20 dark:border-white/5 dark:bg-black/20",
+                                isActiveSeg && "ring-1 ring-[var(--primary)]/40",
+                                isSelectedForDeletion && MESSAGE_SELECTION_SURFACE_CLASS,
+                                jumpRowClasses,
+                              )}
+                            >
+                              {actionButtons}
+                              {canUploadLogPortrait ? (
+                                <div className="group/log-avatar relative shrink-0">
                                   <button
                                     type="button"
-                                    onClick={(event) => {
-                                      event.stopPropagation();
-                                      triggerNpcPortraitGenerate(seg.speaker);
-                                    }}
-                                    disabled={logPortraitGenerating}
-                                    className={cn(
-                                      "absolute -right-1 -top-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-black/75 text-[var(--primary)] opacity-0 ring-1 ring-white/15 transition-opacity disabled:cursor-wait md:group-hover/log-avatar:opacity-100",
-                                      (logPortraitGenerating || isMobilePortraitActionsVisible(seg.speaker)) &&
-                                        "max-md:opacity-100",
-                                    )}
-                                    title={localizeUi("ui.game.npcsview.generateNpcPortrait")}
+                                    onClick={(event) => handleNpcPortraitAvatarClick(event, seg.speaker)}
+                                    className="rounded-lg transition-transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-white/20"
+                                    title={localizeUi("ui.game.npcsview.uploadOrReplaceNpcPortrait")}
                                   >
-                                    {logPortraitGenerating ? (
-                                      <Loader2 size="0.6rem" className="animate-spin" />
+                                    {logAvatar ? (
+                                      <CroppedAvatar
+                                        src={logAvatar.url}
+                                        alt={seg.speaker || ""}
+                                        crop={logAvatar.crop}
+                                        className="h-8 w-8 rounded-lg border border-white/10 transition-colors hover:border-white/25"
+                                        onLoadError={
+                                          canGenerateLogPortrait && seg.speaker
+                                            ? () => onNpcPortraitLoadError?.(seg.speaker as string)
+                                            : undefined
+                                        }
+                                      />
                                     ) : (
-                                      <Wand2 size="0.6rem" />
+                                      <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[var(--accent)] text-[0.5rem] font-bold transition-colors hover:border-white/25">
+                                        {(seg.speaker || "?")[0]}
+                                      </div>
                                     )}
                                   </button>
-                                )}
-                              </div>
-                            ) : logAvatar ? (
-                              <CroppedAvatar
-                                src={logAvatar.url}
-                                alt={seg.speaker || ""}
-                                crop={logAvatar.crop}
-                                className="h-8 w-8 shrink-0 rounded-lg border border-white/10"
-                                onLoadError={
-                                  canGenerateLogPortrait && seg.speaker
-                                    ? () => onNpcPortraitLoadError?.(seg.speaker as string)
-                                    : undefined
-                                }
-                              />
-                            ) : (
-                              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[var(--accent)] text-[0.5rem] font-bold">
-                                {(seg.speaker || "?")[0]}
-                              </div>
-                            )}
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center">
-                                <span
-                                  className={cn("text-[0.6875rem] font-bold", nameColorClass(seg.speaker))}
-                                  style={
-                                    nameColorStyle(
-                                      findNamedMapValue(speakerNameColors, seg.speaker ?? "") ?? seg.color,
-                                    ) ?? { color: "rgb(186 230 253)" }
+                                  {canGenerateLogPortrait && (
+                                    <button
+                                      type="button"
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        triggerNpcPortraitGenerate(seg.speaker);
+                                      }}
+                                      disabled={logPortraitGenerating}
+                                      className={cn(
+                                        "absolute -right-1 -top-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-black/75 text-[var(--primary)] opacity-0 ring-1 ring-white/15 transition-opacity disabled:cursor-wait md:group-hover/log-avatar:opacity-100",
+                                        (logPortraitGenerating || isMobilePortraitActionsVisible(seg.speaker)) &&
+                                          "max-md:opacity-100",
+                                      )}
+                                      title={localizeUi("ui.game.npcsview.generateNpcPortrait")}
+                                    >
+                                      {logPortraitGenerating ? <Spinner size="sm" /> : <Wand2 size="0.6rem" />}
+                                    </button>
+                                  )}
+                                </div>
+                              ) : logAvatar ? (
+                                <CroppedAvatar
+                                  src={logAvatar.url}
+                                  alt={seg.speaker || ""}
+                                  crop={logAvatar.crop}
+                                  className="h-8 w-8 shrink-0 rounded-lg border border-white/10"
+                                  onLoadError={
+                                    canGenerateLogPortrait && seg.speaker
+                                      ? () => onNpcPortraitLoadError?.(seg.speaker as string)
+                                      : undefined
                                   }
-                                >
-                                  {seg.speaker || "Dialogue"}
+                                />
+                              ) : (
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[var(--accent)] text-[0.5rem] font-bold">
+                                  {(seg.speaker || "?")[0]}
+                                </div>
+                              )}
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center">
+                                  <span
+                                    className={cn("text-[0.6875rem] font-bold", nameColorClass(seg.speaker))}
+                                    style={
+                                      nameColorStyle(
+                                        findNamedMapValue(speakerNameColors, seg.speaker ?? "") ?? seg.color,
+                                      ) ?? { color: "rgb(186 230 253)" }
+                                    }
+                                  >
+                                    {seg.speaker || "Dialogue"}
+                                  </span>
+                                  {partyBadge}
+                                  {voiceButton}
+                                </div>
+                                {isEditingThis ? (
+                                  <>
+                                    {editSpeakerInput}
+                                    {editTextarea}
+                                  </>
+                                ) : (
+                                  <div
+                                    className={cn(
+                                      "mt-0.5 text-xs leading-relaxed text-[var(--foreground)]/80 dark:text-white/80",
+                                      seg.partyType === "thought" ? "italic opacity-80" : "font-semibold",
+                                      dialogueColorClass(seg.color),
+                                    )}
+                                    style={seg.color ? { ...narrationFontStyle, color: seg.color } : narrationFontStyle}
+                                    dangerouslySetInnerHTML={{
+                                      __html: formattedNarrationHtml(segmentDisplayContent, gameTextEffectsEnabled),
+                                    }}
+                                  />
+                                )}
+                                {!showTranslationOnly &&
+                                  renderTranslationPanel(
+                                    segmentSourceMessage,
+                                    translatedSegmentText,
+                                    entrySegmentIndex === messageActionSegmentIndex && isTranslating,
+                                    "mt-1",
+                                  )}
+                              </div>
+                            </div>
+                          );
+                        }
+                        if (seg.type === "system") {
+                          return (
+                            <div
+                              key={seg.id}
+                              {...(jumpRowProps ?? {})}
+                              data-log-anchor-key={logAnchorKey}
+                              className={cn(
+                                "group/logseg relative rounded-lg border border-cyan-400/15 bg-cyan-950/15 px-3 py-2",
+                                isActiveSeg && "ring-1 ring-[var(--primary)]/40",
+                                isSelectedForDeletion && MESSAGE_SELECTION_SURFACE_CLASS,
+                                jumpRowClasses,
+                              )}
+                            >
+                              {actionButtons}
+                              <div className="mb-1 flex items-center">
+                                <span className="text-[0.6rem] font-semibold uppercase tracking-wide text-cyan-800 dark:text-cyan-200/80">
+                                  {localizeUi("ui.characters.advancedtab.system")}
                                 </span>
-                                {partyBadge}
-                                {voiceButton}
+                              </div>
+                              <div
+                                className="whitespace-pre-wrap break-words pr-6 text-xs leading-relaxed text-[var(--foreground)]/80 dark:text-cyan-50/80"
+                                style={narrationFontStyle}
+                                dangerouslySetInnerHTML={{
+                                  __html: formattedNarrationHtml(segmentDisplayContent, gameTextEffectsEnabled),
+                                }}
+                              />
+                            </div>
+                          );
+                        }
+                        if (seg.type === "readable") {
+                          return (
+                            <div
+                              key={seg.id}
+                              {...(jumpRowProps ?? {})}
+                              data-log-anchor-key={logAnchorKey}
+                              className={cn(
+                                "group/logseg relative rounded-lg border border-amber-400/15 bg-amber-950/15 px-3 py-2",
+                                isActiveSeg && "ring-1 ring-[var(--primary)]/40",
+                                isSelectedForDeletion && MESSAGE_SELECTION_SURFACE_CLASS,
+                                jumpRowClasses,
+                              )}
+                            >
+                              {actionButtons}
+                              <div className="mb-1 flex items-center">
+                                <span className="text-[0.6rem] font-semibold uppercase tracking-wide text-amber-300/80">
+                                  {seg.readableType === "book"
+                                    ? localizeUi("ui.game.libraryview.book")
+                                    : localizeUi("ui.game.libraryview.note")}
+                                </span>
                               </div>
                               {isEditingThis ? (
-                                <>
-                                  {editSpeakerInput}
-                                  {editTextarea}
-                                </>
+                                editTextarea
                               ) : (
                                 <div
-                                  className={cn(
-                                    "mt-0.5 text-xs leading-relaxed text-[var(--foreground)]/80 dark:text-white/80",
-                                    seg.partyType === "thought" ? "italic opacity-80" : "font-semibold",
-                                    dialogueColorClass(seg.color),
-                                  )}
-                                  style={seg.color ? { ...narrationFontStyle, color: seg.color } : narrationFontStyle}
+                                  className="text-xs italic leading-relaxed text-amber-200/70"
+                                  style={narrationFontStyle}
                                   dangerouslySetInnerHTML={{
                                     __html: formattedNarrationHtml(segmentDisplayContent, gameTextEffectsEnabled),
                                   }}
@@ -6505,17 +6986,15 @@ export function GameNarration({
                                   "mt-1",
                                 )}
                             </div>
-                          </div>
-                        );
-                      }
-                      if (seg.type === "system") {
+                          );
+                        }
                         return (
                           <div
                             key={seg.id}
                             {...(jumpRowProps ?? {})}
                             data-log-anchor-key={logAnchorKey}
                             className={cn(
-                              "group/logseg relative rounded-lg border border-cyan-400/15 bg-cyan-950/15 px-3 py-2",
+                              "group/logseg relative rounded-lg border border-[var(--border)] bg-[var(--muted)]/20 dark:border-white/5 dark:bg-black/20 px-3 py-2",
                               isActiveSeg && "ring-1 ring-[var(--primary)]/40",
                               isSelectedForDeletion && MESSAGE_SELECTION_SURFACE_CLASS,
                               jumpRowClasses,
@@ -6523,47 +7002,17 @@ export function GameNarration({
                           >
                             {actionButtons}
                             <div className="mb-1 flex items-center">
-                              <span className="text-[0.6rem] font-semibold uppercase tracking-wide text-cyan-800 dark:text-cyan-200/80">
-                                {localizeUi("ui.characters.advancedtab.system")}
+                              <span className="text-[0.6rem] font-semibold uppercase tracking-wide text-[var(--foreground)]/80 dark:text-white/80">
+                                {localizeUi("ui.game.gamenarration.narration")}
                               </span>
-                            </div>
-                            <div
-                              className="whitespace-pre-wrap break-words pr-6 text-xs leading-relaxed text-[var(--foreground)]/80 dark:text-cyan-50/80"
-                              style={narrationFontStyle}
-                              dangerouslySetInnerHTML={{
-                                __html: formattedNarrationHtml(segmentDisplayContent, gameTextEffectsEnabled),
-                              }}
-                            />
-                          </div>
-                        );
-                      }
-                      if (seg.type === "readable") {
-                        return (
-                          <div
-                            key={seg.id}
-                            {...(jumpRowProps ?? {})}
-                            data-log-anchor-key={logAnchorKey}
-                            className={cn(
-                              "group/logseg relative rounded-lg border border-amber-400/15 bg-amber-950/15 px-3 py-2",
-                              isActiveSeg && "ring-1 ring-[var(--primary)]/40",
-                              isSelectedForDeletion && MESSAGE_SELECTION_SURFACE_CLASS,
-                              jumpRowClasses,
-                            )}
-                          >
-                            {actionButtons}
-                            <div className="mb-1 flex items-center">
-                              <span className="text-[0.6rem] font-semibold uppercase tracking-wide text-amber-300/80">
-                                {seg.readableType === "book"
-                                  ? localizeUi("ui.game.libraryview.book")
-                                  : localizeUi("ui.game.libraryview.note")}
-                              </span>
+                              {voiceButton}
                             </div>
                             {isEditingThis ? (
                               editTextarea
                             ) : (
                               <div
-                                className="text-xs italic leading-relaxed text-amber-200/70"
-                                style={narrationFontStyle}
+                                className="text-xs leading-relaxed text-[var(--foreground)]/80 dark:text-white/80"
+                                style={narrationStyle}
                                 dangerouslySetInnerHTML={{
                                   __html: formattedNarrationHtml(segmentDisplayContent, gameTextEffectsEnabled),
                                 }}
@@ -6578,55 +7027,16 @@ export function GameNarration({
                               )}
                           </div>
                         );
-                      }
-                      return (
-                        <div
-                          key={seg.id}
-                          {...(jumpRowProps ?? {})}
-                          data-log-anchor-key={logAnchorKey}
-                          className={cn(
-                            "group/logseg relative rounded-lg border border-[var(--border)] bg-[var(--muted)]/20 dark:border-white/5 dark:bg-black/20 px-3 py-2",
-                            isActiveSeg && "ring-1 ring-[var(--primary)]/40",
-                            isSelectedForDeletion && MESSAGE_SELECTION_SURFACE_CLASS,
-                            jumpRowClasses,
-                          )}
-                        >
-                          {actionButtons}
-                          <div className="mb-1 flex items-center">
-                            <span className="text-[0.6rem] font-semibold uppercase tracking-wide text-[var(--foreground)]/80 dark:text-white/80">
-                              {localizeUi("ui.game.gamenarration.narration")}
-                            </span>
-                            {voiceButton}
-                          </div>
-                          {isEditingThis ? (
-                            editTextarea
-                          ) : (
-                            <div
-                              className="text-xs leading-relaxed text-[var(--foreground)]/80 dark:text-white/80"
-                              style={narrationStyle}
-                              dangerouslySetInnerHTML={{
-                                __html: formattedNarrationHtml(segmentDisplayContent, gameTextEffectsEnabled),
-                              }}
-                            />
-                          )}
-                          {!showTranslationOnly &&
-                            renderTranslationPanel(
-                              segmentSourceMessage,
-                              translatedSegmentText,
-                              entrySegmentIndex === messageActionSegmentIndex && isTranslating,
-                              "mt-1",
-                            )}
-                        </div>
-                      );
-                    })}
-                    <div className="border-b border-white/5" />
-                  </div>
-                );
-              })}
+                      })}
+                      <div className="border-b border-white/5" />
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

@@ -1,4 +1,3 @@
-// ──────────────────────────────────────────────
 // Shared collapsible drawer (the Chat Settings section look)
 //
 // Custom themes style the stable `mari-drawer…` classes, `data-drawer` /
@@ -6,7 +5,6 @@
 // Inside a drawer host (drawer-host.ts) a drawer with an id can pop out into its
 // own window, with its button or by dragging its header out of the host. On a phone
 // it pops out into a bubble the user places anywhere, which opens it as a sheet.
-// ──────────────────────────────────────────────
 import {
   useEffect,
   useId,
@@ -18,7 +16,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Undo2 } from "lucide-react";
+import { ChevronDown, ChevronRight, ExternalLink, Undo2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/utils";
 import {
@@ -30,8 +28,8 @@ import {
   type WindowGeometry,
   type WindowLayout,
 } from "../../lib/floating-window-layout";
-import { isPhoneWindowLayout, PHONE_LAYOUT_QUERY, useFloatingWindowStore } from "../../stores/floating-window.store";
-import { useMatchMedia } from "../../hooks/use-match-media";
+import { isPhoneWindowLayout, useFloatingWindowStore } from "../../stores/floating-window.store";
+import { PHONE_LAYOUT_QUERY, useMatchMedia } from "../../hooks/use-match-media";
 import {
   FloatingWindow,
   focusWindowOpener,
@@ -42,8 +40,9 @@ import {
 import { HelpTooltip } from "./HelpTooltip";
 import { useDrawerHost, type DrawerHost } from "./drawer-host";
 import { CHAT_SETTINGS_WINDOW_ID } from "../../stores/floating-window.store";
-import { useOverhaulMobile } from "../../stores/overhaul.store";
+import { useOverhaulMobile, useOverhaulStore } from "../../stores/overhaul.store";
 import { useMobileChatSettingsNav } from "../../features/chat-settings/mobile-nav";
+import { tapInlineRowControl } from "./drawer-row-tap";
 
 export interface DrawerProps {
   /** Stable id, exposed as `data-drawer` for themes and tests. Inside a drawer host it also enables pop-out. */
@@ -56,6 +55,11 @@ export interface DrawerProps {
   summary?: ReactNode;
   /** New layout on phones: the current value shown on this section's row in Chat settings' list. */
   rowValue?: string;
+  /**
+   * New layout on phones: in Chat settings' list, show the section's one control on its row instead of a row that
+   * opens a page holding only that control (Prompt Preset with no preset chosen).
+   */
+  mobileInline?: boolean;
   /** Shown on the bubble of its popped-out window, instead of its icon, while that window is minimized. */
   banner?: ReactNode;
   /** Extra controls between the help tip and the arrow, before the pop-out button. */
@@ -92,10 +96,83 @@ function toGeometry(rect: DOMRect): WindowGeometry {
 function readDetachedSize(drawer: DOMRect, open: boolean, bounds: WindowBounds) {
   const remPx = Number.parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16;
   const maxHeight = Math.min(32 * remPx, bounds.bottom - bounds.top);
+  const overhaul = useOverhaulStore.getState();
+  if (overhaul.enabled && overhaul.desktop) {
+    // New layout: one compact 360px window that hugs an open section's content.
+    return {
+      width: 22.5 * remPx,
+      height: open ? Math.min(Math.max(drawer.height, 7 * remPx), maxHeight) : 18 * remPx,
+    };
+  }
   return {
     width: Math.min(Math.max(drawer.width, 18 * remPx), 28 * remPx),
     height: open ? Math.min(Math.max(drawer.height + WINDOW_HEADER_PX, 14 * remPx), maxHeight) : 22 * remPx,
   };
+}
+
+/** New layout: once the popped-out window has rendered, its height grows or shrinks to fit the section. */
+function fitDetachedHeight(windowId: FloatingWindowId, layout: WindowLayout) {
+  requestAnimationFrame(() => requestAnimationFrame(() => fitDetachedHeightNow(windowId, layout)));
+}
+
+function readDetachedScroller(windowId: FloatingWindowId) {
+  const root = document.querySelector<HTMLElement>(`.mari-window[data-window="${CSS.escape(windowId)}"]`);
+  const scroller = root?.querySelector<HTMLElement>(".mari-window__body > .overflow-y-auto");
+  return root && scroller ? { root, scroller } : null;
+}
+
+/**
+ * New layout on a computer: a popped-out section keeps hugging its content as it changes (a quest finished, edit
+ * buttons shown or hidden), so its window never keeps an empty strip below (owner, Dec 8). Resizing the window by
+ * hand stops this for that window; docked windows take their column's size instead.
+ */
+function useFitDetachedHeight(windowId: FloatingWindowId | null, poppedOut: boolean) {
+  const follow = useFloatingWindowStore((state) => {
+    const layout = windowId ? state.layouts[windowId] : undefined;
+    return !!layout && !layout.sizedByHand && !layout.minimized;
+  });
+  const desktop = useOverhaulStore((state) => state.enabled && state.desktop);
+  useEffect(() => {
+    if (!windowId || !poppedOut || !follow || !desktop || typeof ResizeObserver === "undefined") return;
+    let frame = 0;
+    let observer: ResizeObserver | null = null;
+    const refit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const layout = useFloatingWindowStore.getState().layouts[windowId];
+        if (layout && !layout.sizedByHand) fitDetachedHeightNow(windowId, layout);
+      });
+    };
+    const attach = () => {
+      const content = readDetachedScroller(windowId)?.scroller.firstElementChild;
+      if (!content) {
+        frame = requestAnimationFrame(attach);
+        return;
+      }
+      observer = new ResizeObserver(refit);
+      observer.observe(content);
+    };
+    attach();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+    };
+  }, [windowId, poppedOut, follow, desktop]);
+}
+
+function fitDetachedHeightNow(windowId: FloatingWindowId, layout: WindowLayout) {
+  const found = readDetachedScroller(windowId);
+  if (!found || found.root.hasAttribute("data-docked")) return;
+  const { root, scroller } = found;
+  const remPx = Number.parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16;
+  const bounds = readFloatingWindowBounds();
+  const extra = scroller.scrollHeight - scroller.clientHeight;
+  const content = scroller.firstElementChild?.getBoundingClientRect().height ?? scroller.clientHeight;
+  const delta = extra > 0 ? extra : content - scroller.clientHeight;
+  if (Math.abs(delta) < 4) return;
+  const maxHeight = Math.min(36 * remPx, bounds.bottom - layout.y - 8);
+  const height = Math.round(Math.min(Math.max(root.offsetHeight + delta, 6 * remPx), maxHeight));
+  useFloatingWindowStore.getState().saveLayout(windowId, { ...layout, height });
 }
 
 function popOutLayout(geometry: WindowGeometry): WindowLayout {
@@ -107,8 +184,25 @@ function popOutLayout(geometry: WindowGeometry): WindowLayout {
 export function useDrawerContentVisible(id: string, open: boolean): boolean {
   const host = useDrawerHost();
   const windowId = host ? getDrawerWindowId(host.id, id) : null;
+  const detached = useDrawerPoppedOut(host?.id ?? null, windowId);
+  // New layout on phones and tablets: Chat settings shows a section as its own page, whatever its open state.
+  const overhaulMobile = useOverhaulMobile();
+  const isCurrentPage = useMobileChatSettingsNav(
+    (state) => state.view === "page" && state.page === id && overhaulMobile && host?.id === CHAT_SETTINGS_WINDOW_ID,
+  );
+  return open || detached || isCurrentPage;
+}
+
+/**
+ * True while a host's drawer shows in its own window. The new layout on phones and tablets has no
+ * windows for Chat settings sections (a sheet, no bubbles or tools menu), so a section popped out on a
+ * computer, or before that rule, stays in its place there instead of vanishing. The saved layout is kept,
+ * so the computer still shows its window.
+ */
+export function useDrawerPoppedOut(hostId: FloatingWindowId | null, windowId: FloatingWindowId | null) {
+  const overhaulMobile = useOverhaulMobile();
   const detached = useFloatingWindowStore((state) => (windowId ? state.detached[windowId] === true : false));
-  return open || detached;
+  return detached && !(overhaulMobile && hostId === CHAT_SETTINGS_WINDOW_ID);
 }
 
 export function Drawer({
@@ -119,6 +213,7 @@ export function Drawer({
   help,
   summary,
   rowValue,
+  mobileInline = false,
   banner,
   actions,
   detachedHeaderControls,
@@ -137,9 +232,8 @@ export function Drawer({
   const bodyId = `mari-drawer-body-${useId().replace(/:/gu, "")}`;
   const host = useDrawerHost();
   const windowId = onPopOut ? (id ?? null) : host && id ? getDrawerWindowId(host.id, id) : null;
-  const poppedOut = useFloatingWindowStore((state) =>
-    windowId && !onPopOut ? state.detached[windowId] === true : false,
-  );
+  const poppedOut = useDrawerPoppedOut(host?.id ?? null, windowId && !onPopOut ? windowId : null);
+  useFitDetachedHeight(windowId && !onPopOut ? windowId : null, poppedOut);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; offsetX: number; active: boolean }>(null);
   const suppressClickRef = useRef(false);
@@ -148,10 +242,19 @@ export function Drawer({
   const overhaulMobile = useOverhaulMobile();
   const navView = useMobileChatSettingsNav((state) => state.view);
   const navPage = useMobileChatSettingsNav((state) => state.page);
-  const navBack = useMobileChatSettingsNav((state) => state.back);
+  const navActionsSlot = useMobileChatSettingsNav((state) => state.actionsSlot);
   // Connection stays its one-line selector everywhere.
   const pagedNav =
     overhaulMobile && !!id && id !== "connection" && host?.id === CHAT_SETTINGS_WINDOW_ID && navView !== "off";
+  // There, sections never pop out (see useDrawerPoppedOut), so they offer no pop-out button or drag-out.
+  const canPopOut = !!windowId && !(overhaulMobile && host?.id === CHAT_SETTINGS_WINDOW_ID && !onPopOut);
+
+  // The open page's title and help go up into the sheet's own header, so a page shows one header, not two.
+  const isCurrentPage = pagedNav && navView === "page" && navPage === id;
+  useLayoutEffect(() => {
+    if (!isCurrentPage) return;
+    useMobileChatSettingsNav.getState().setPageMeta(title, help ?? null);
+  }, [isCurrentPage, title, help]);
 
   if (poppedOut && host && windowId && id) {
     return (
@@ -187,31 +290,30 @@ export function Drawer({
           className={cn("mari-drawer ovm-cs-page", className)}
           style={style}
         >
-          <div className="ovm-cs-page__head">
-            <button
-              type="button"
-              className="ovm-cs-page__back"
-              onClick={nav.goBack}
-              aria-label={
-                navBack === "quick"
-                  ? t("chat.settings.backToQuickSettings", { defaultValue: "Back to Quick settings" })
-                  : t("chat.settings.backToAllSettings", { defaultValue: "Back to All settings" })
-              }
-            >
-              <ChevronLeft size={26} aria-hidden="true" />
-            </button>
-            <span className="ovm-cs-page__name">
-              <span className="ovm-cs-page__title">{title}</span>
-              {help ? (
-                <span className="mari-drawer__help ovm-cs-page__help">
-                  <HelpTooltip text={help} side="bottom" />
-                </span>
-              ) : null}
-            </span>
-          </div>
-          {actions ? <div className="ovm-cs-page__actions">{actions}</div> : null}
+          {/* Its pin goes up into the sheet's header, beside the help (not a row of its own above the first setting). */}
+          {actions && navActionsSlot ? createPortal(actions, navActionsSlot) : null}
           <div id={bodyId} className={cn("mari-drawer__body ovm-cs-page__body", bodyClassName ?? "pt-3")}>
             {children}
+          </div>
+        </div>
+      );
+    }
+    if (mobileInline) {
+      return (
+        <div
+          ref={rootRef}
+          data-drawer={id}
+          data-detached="false"
+          {...rootAttributes}
+          className={cn("mari-drawer ovm-cs-row ovm-cs-row--inline", className)}
+          style={style}
+        >
+          {/* The whole row answers a tap, as the rows that open a page do: a tap on its icon or name works its control
+              (QC panel 3 p7-14). The control itself stays the one keyboard and screen-reader stop. */}
+          <div className="ovm-cs-row__btn" onClick={tapInlineRowControl}>
+            {icon && <span className="ovm-cs-row__icon">{icon}</span>}
+            <span className="ovm-cs-row__title">{title}</span>
+            <div className="ovm-cs-row__control">{children}</div>
           </div>
         </div>
       );
@@ -259,7 +361,10 @@ export function Drawer({
     }
     const windows = useFloatingWindowStore.getState();
     const phone = isPhoneWindowLayout();
-    windows.detachDrawer(windowId, popOutLayout(geometry), { focus: !phone });
+    const layout = popOutLayout(geometry);
+    windows.detachDrawer(windowId, layout, { focus: !phone });
+    const overhaul = useOverhaulStore.getState();
+    if (!phone && overhaul.enabled && overhaul.desktop) fitDetachedHeight(windowId, layout);
     if (phone) {
       // On a phone it becomes a bubble, and the sheet covering the chat closes so the bubble shows.
       windows.closeWindow(windowId);
@@ -284,7 +389,7 @@ export function Drawer({
 
   // Drag-out: past the host window's edge, the drop point becomes the new window's title bar.
   const handleHeaderPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!windowId || event.button !== 0 || event.pointerType === "touch") return;
+    if (!canPopOut || event.button !== 0 || event.pointerType === "touch") return;
     if (
       event.target instanceof Element &&
       event.target.closest(NO_DRAG_SELECTOR) &&
@@ -321,6 +426,15 @@ export function Drawer({
       // Beside the host window, so the preview takes the chat's theme as the window will.
       container: readHostWindow()?.parentElement ?? document.body,
     });
+  };
+
+  // A drag's first move can already be past the header, before or after the threshold. Capture the pointer there,
+  // so the drag's later moves and its release still reach the header.
+  const handleHeaderPointerLeave = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (dragRef.current?.pointerId === event.pointerId && event.buttons & 1) {
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    }
+    handleHeaderPointerMove(event);
   };
 
   const handleHeaderPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -372,6 +486,7 @@ export function Drawer({
         onClick={handleHeaderClick}
         onPointerDown={handleHeaderPointerDown}
         onPointerMove={handleHeaderPointerMove}
+        onPointerLeave={handleHeaderPointerLeave}
         onPointerUp={handleHeaderPointerUp}
         onPointerCancel={handleHeaderPointerCancel}
         className={cn(
@@ -379,30 +494,37 @@ export function Drawer({
           windowId && "select-none",
         )}
       >
-        <button
-          type="button"
-          role="button"
-          data-drawer-toggle
-          aria-expanded={open}
-          aria-controls={open ? bodyId : undefined}
-          className="flex min-w-0 flex-1 items-center gap-2 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--marinara-chat-chrome-focus-ring)]"
-        >
-          {icon && <span className="mari-drawer__icon">{icon}</span>}
-          <span className="mari-drawer__title flex-1 text-xs font-semibold">{title}</span>
-        </button>
+        {/* A real heading (QC panel 3 AX14), so a screen reader's heading keys move section to section. */}
+        <h3 className="mari-drawer__heading m-0 flex min-w-0 flex-1">
+          <button
+            type="button"
+            role="button"
+            data-drawer-toggle
+            aria-expanded={open}
+            aria-controls={open ? bodyId : undefined}
+            className="flex min-w-0 flex-1 items-center gap-2 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--marinara-chat-chrome-focus-ring)]"
+          >
+            {icon && <span className="mari-drawer__icon">{icon}</span>}
+            <span className="mari-drawer__title min-w-0 flex-1 truncate text-xs font-semibold">{title}</span>
+          </button>
+        </h3>
         {summary && !open && <span className="mari-drawer__summary flex shrink-0 items-center">{summary}</span>}
         {count != null && count > 0 && (
           <span className="mari-drawer__count rounded-full px-1.5 py-0.5 text-[0.625rem] font-medium">{count}</span>
         )}
         {help && (
           <span className="mari-drawer__help" onClick={(event) => event.stopPropagation()}>
-            <HelpTooltip text={help} side="left" />
+            <HelpTooltip text={help} side="left" topic={typeof title === "string" ? title : undefined} />
           </span>
         )}
-        {(actions || windowId) && (
-          <span className="mari-drawer__actions flex items-center" onClick={(event) => event.stopPropagation()}>
+        {(actions || canPopOut) && (
+          <span
+            className="mari-drawer__actions flex shrink-0 items-center"
+            data-popout-only={actions ? undefined : ""}
+            onClick={(event) => event.stopPropagation()}
+          >
             {actions}
-            {windowId && (
+            {canPopOut && (
               <button
                 type="button"
                 data-drawer-control="pop-out"
@@ -429,7 +551,7 @@ export function Drawer({
           <div
             aria-hidden="true"
             data-outside={ghost.outside ? "true" : "false"}
-            className="mari-drawer-ghost pointer-events-none fixed z-[9500] flex max-w-72 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold"
+            className="mari-drawer-ghost pointer-events-none fixed z-(--mari-layer-drag-ghost) flex max-w-72 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold"
             style={{ left: ghost.x, top: ghost.y - WINDOW_HEADER_PX / 2 }}
           >
             {icon && <span className="mari-drawer__icon">{icon}</span>}
@@ -509,7 +631,7 @@ function DetachedDrawerWindow({
     requestAnimationFrame(() => focusWindowOpener(windowId));
   };
 
-  const handleDragMove = (point: { x: number; y: number }, phase: "move" | "end") => {
+  const handleDragMove = (point: { x: number; y: number }, phase: "move" | "end" | "cancel") => {
     const target = readDockTarget(host.id);
     const rect = target?.getBoundingClientRect();
     const over =
@@ -520,21 +642,32 @@ function DetachedDrawerWindow({
       return;
     }
     target?.removeAttribute("data-drop-target");
-    if (!over) return;
+    // A drag that stopped without a release (window closed, pointer lost) only clears the highlight.
+    if (phase === "cancel" || !over) return;
     dock();
     return true;
   };
 
   return (
     <>
-      <span ref={anchorRef} hidden data-drawer-anchor={drawerId} />
+      <span
+        ref={anchorRef}
+        hidden
+        data-drawer-anchor={drawerId}
+        // Chat settings' Edit list names the section from here while its window has it.
+        data-drawer-title={typeof title === "string" ? title : undefined}
+      />
       {container &&
         createPortal(
           <FloatingWindow
             id={windowId}
             title={title}
             titleIcon={icon ? <span className="mari-drawer__icon flex shrink-0">{icon}</span> : undefined}
-            titleAccessory={help ? <HelpTooltip text={help} side="bottom" /> : undefined}
+            titleAccessory={
+              help ? (
+                <HelpTooltip text={help} side="bottom" topic={typeof title === "string" ? title : undefined} />
+              ) : undefined
+            }
             headerControls={headerControls}
             closeLabel={t("window.controls.close")}
             closeAccessory={

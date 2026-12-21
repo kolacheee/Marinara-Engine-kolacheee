@@ -1,14 +1,23 @@
-// ──────────────────────────────────────────────
-// React Query: Lorebook hooks
-// ──────────────────────────────────────────────
-import { useInfiniteQuery, useQuery, useQueries, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  type QueryClient,
+  keepPreviousData,
+  useInfiniteQuery,
+  useQuery,
+  useQueries,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { LIBRARY_LIST_QUERY_OPTIONS } from "../lib/query-client";
 import { api, ApiError } from "../lib/api-client";
+import { forgetDeletedEditorItem } from "./use-editor-leave-save";
 import type {
   BulkUpdateLorebookEntriesInput,
+  ChatSummaryActiveContext,
   Lorebook,
   LorebookBulkEditInput,
   LorebookBulkEditResult,
   LorebookEntry,
+  LorebookEntryImage,
   LorebookFolder,
   SetLorebooksEnabledResult,
 } from "@marinara-engine/shared";
@@ -22,11 +31,13 @@ import {
   LIBRARY_PAGE_SIZE,
   type PaginatedList,
 } from "../lib/list-pagination";
+import { invalidateChatRecords } from "../lib/chat-keys";
 
 export const lorebookKeys = {
   all: ["lorebooks"] as const,
   list: () => [...lorebookKeys.all, "list"] as const,
-  byCategory: (cat: string) => [...lorebookKeys.all, "category", cat] as const,
+  categories: () => [...lorebookKeys.all, "category"] as const,
+  byCategory: (cat: string) => [...lorebookKeys.categories(), cat] as const,
   page: (category: string, search: string, sort: string, activeKey: string) =>
     [...lorebookKeys.list(), "page", category, search, sort, activeKey] as const,
   detail: (id: string) => [...lorebookKeys.all, "detail", id] as const,
@@ -35,8 +46,18 @@ export const lorebookKeys = {
   imageChange: (lorebookId: string, entryId: string) =>
     [...lorebookKeys.all, "image-change", lorebookId, entryId] as const,
   folders: (lorebookId: string) => [...lorebookKeys.all, "folders", lorebookId] as const,
+  embeddedStatus: (characterId?: string) =>
+    characterId
+      ? ([...lorebookKeys.all, "embedded-status", characterId] as const)
+      : ([...lorebookKeys.all, "embedded-status"] as const),
+  byCharacter: (characterId: string) => [...lorebookKeys.all, "by-character", characterId] as const,
+  vectorStatusRoot: (lorebookId: string) => [...lorebookKeys.all, lorebookId, "vector-status"] as const,
+  vectorStatus: (lorebookId: string, defaultConnectionId: string | null, storedVectorCount: number) =>
+    [...lorebookKeys.vectorStatusRoot(lorebookId), defaultConnectionId, storedVectorCount] as const,
   active: (chatId?: string | null) =>
     chatId ? ([...lorebookKeys.all, "active", chatId] as const) : ([...lorebookKeys.all, "active"] as const),
+  /** The Chat Summary part of Active Context (#11136): under `active`, so its refreshes reach it too. */
+  activeSummaries: (chatId?: string | null) => [...lorebookKeys.active(chatId), "summaries"] as const,
 };
 
 export type LorebookListItem = Lorebook & {
@@ -44,20 +65,22 @@ export type LorebookListItem = Lorebook & {
   personaNames?: string[];
 };
 
-// ── Lorebooks ──
+// Lorebooks
 
-export function useLorebooks(category?: string, options: { includeHidden?: boolean } = {}) {
+export function useLorebooks(category?: string, options: { includeHidden?: boolean; enabled?: boolean } = {}) {
   return useQuery({
+    enabled: options.enabled ?? true,
     queryKey: category ? lorebookKeys.byCategory(category) : lorebookKeys.list(),
     queryFn: () => api.get<Lorebook[]>(category ? `/lorebooks?category=${category}` : "/lorebooks"),
     select: options.includeHidden
       ? undefined
       : (lorebooks) => lorebooks.filter((lorebook) => !lorebook.hiddenFromLibrary),
-    staleTime: 5 * 60_000,
+    ...LIBRARY_LIST_QUERY_OPTIONS,
   });
 }
 
 export function useLorebookPages(options: {
+  enabled?: boolean;
   category?: string;
   search?: string;
   sort?: string;
@@ -99,12 +122,16 @@ export function useLorebookPages(options: {
         if (options.active.personaId) params.set("personaId", options.active.personaId);
         if (options.active.chatId) params.set("chatId", options.active.chatId);
       }
-      return api.get<PaginatedList<LorebookListItem>>(`/lorebooks?${params.toString()}`);
+      return api.get<LorebookPage>(`/lorebooks?${params.toString()}`);
     },
     getNextPageParam: getNextPageOffset,
     staleTime: 5 * 60_000,
+    enabled: options.enabled ?? true,
   });
 }
+
+/** A lorebook list page; under a size sort it also carries each folder's total over matching books. */
+export type LorebookPage = PaginatedList<LorebookListItem> & { folderTokenTotals?: Record<string, number> };
 
 export function flattenLorebookPages(data: { pages?: Array<PaginatedList<LorebookListItem>> } | undefined) {
   return flattenPaginatedItems(data?.pages);
@@ -169,6 +196,39 @@ export function useCreateLorebook() {
   });
 }
 
+/**
+ * A save in a lorebook that a card embeds rewrites the card's copy on the server. Refresh that card, so an editor tab
+ * opened earlier shows (and saves around) the new copy, and its "in step" line (QC panel 6, p3-01).
+ */
+export function refreshCardsEmbedding(qc: QueryClient, lorebookId: string) {
+  const book = qc.getQueryData<{ characterId?: string | null; characterIds?: string[] }>(
+    lorebookKeys.detail(lorebookId),
+  );
+  const ids = new Set([...(book?.characterIds ?? []), ...(book?.characterId ? [book.characterId] : [])]);
+  for (const id of ids) void qc.invalidateQueries({ queryKey: characterKeys.detail(id) });
+  void qc.invalidateQueries({ queryKey: lorebookKeys.embeddedStatus() });
+}
+
+/**
+ * An entry added or removed changes the book's entry count, which the Lorebooks list and the book's own header read:
+ * the phone list kept "3" after a fourth entry was saved (QC panel 8 V-57).
+ */
+export function refreshEntryCounts(qc: QueryClient, lorebookId: string) {
+  void qc.invalidateQueries({ queryKey: lorebookKeys.list() });
+  void qc.invalidateQueries({ queryKey: lorebookKeys.categories() });
+  void qc.invalidateQueries({ queryKey: lorebookKeys.detail(lorebookId) });
+}
+
+/** Whether a card's embedded book matches its Lorebooks copy (the editor's "in step" line, panel 4 #49). */
+export function useEmbeddedLorebookStatus(characterId: string | null | undefined, enabled = true) {
+  return useQuery({
+    queryKey: lorebookKeys.embeddedStatus(characterId ?? ""),
+    queryFn: () =>
+      api.get<{ lorebookId: string | null; inStep: boolean }>(`/characters/${characterId}/embedded-lorebook/status`),
+    enabled: enabled && !!characterId,
+  });
+}
+
 export function useEmbedLorebook() {
   const qc = useQueryClient();
   return useMutation({
@@ -199,8 +259,9 @@ export function useUpdateLorebook() {
       // pre-save snapshot for one frame and remounts conditional sections.
       qc.setQueryData(lorebookKeys.detail(variables.id), data);
       qc.invalidateQueries({ queryKey: lorebookKeys.list() });
-      qc.invalidateQueries({ queryKey: [...lorebookKeys.all, "category"] });
+      qc.invalidateQueries({ queryKey: lorebookKeys.categories() });
       qc.invalidateQueries({ queryKey: lorebookKeys.active() });
+      refreshCardsEmbedding(qc, variables.id);
     },
   });
 }
@@ -212,11 +273,12 @@ export function useSetLorebooksEnabled() {
     mutationFn: (input: { ids: string[]; enabled: boolean }) =>
       api.post<SetLorebooksEnabledResult>("/lorebooks/bulk-enabled", input),
     onSuccess: (result) => {
+      // Refetch the lists even when nothing changed: a caller showing a stale state learns the real one.
+      qc.invalidateQueries({ queryKey: lorebookKeys.list() });
+      qc.invalidateQueries({ queryKey: lorebookKeys.active() });
+      qc.invalidateQueries({ queryKey: lorebookKeys.categories() });
       if (result.changedIds.length === 0) return;
       for (const id of result.changedIds) qc.invalidateQueries({ queryKey: lorebookKeys.detail(id) });
-      qc.invalidateQueries({ queryKey: lorebookKeys.list() });
-      qc.invalidateQueries({ queryKey: [...lorebookKeys.all, "category"] });
-      qc.invalidateQueries({ queryKey: lorebookKeys.active() });
     },
   });
 }
@@ -240,32 +302,35 @@ export function useDeleteLorebook() {
   return useMutation({
     mutationFn: (id: string) => api.delete(`/lorebooks/${id}`),
     onSuccess: (_data, id) => {
+      forgetDeletedEditorItem("lorebook", id);
       // Evict the deleted lorebook's detail + entries instead of just
       // marking them stale. `useLorebook`/`useLorebookEntries` set
       // staleTime to 5 minutes, and TanStack returns cached `data` even
       // after a refetch errors — so without explicit removal the next
-      // "Edit Embedded Lorebook" click would render a ghost editor with
+      // "Edit embedded lorebook" click would render a ghost editor with
       // the deleted lorebook's name and metadata while the entries
       // query reports 0 entries from the server.
       qc.removeQueries({ queryKey: lorebookKeys.detail(id) });
       qc.removeQueries({ queryKey: lorebookKeys.entries(id) });
       qc.invalidateQueries({ queryKey: lorebookKeys.all });
-      qc.invalidateQueries({ queryKey: ["chats"] });
+      // The server takes the book out of every chat that used it.
+      invalidateChatRecords(qc);
       // The server clears `character_book` and the
       // `extensions.importMetadata.embeddedLorebook` pointer for any
       // character this lorebook was linked to. We do not know that
       // characterId client-side (the detail cache may already be gone
       // by this point), so blanket-invalidate character queries —
       // missing this lets the character editor keep rendering stale
-      // entries and a broken "Edit Embedded Lorebook" button.
+      // entries and a broken "Edit embedded lorebook" button.
       qc.invalidateQueries({ queryKey: characterKeys.all });
-      // The server also drops the deleted book from library folders.
+      // The server also drops the deleted book from library folders and saved lorebook sets.
       qc.invalidateQueries({ queryKey: libraryFolderKeys.list("lorebooks") });
+      qc.invalidateQueries({ queryKey: libraryFolderKeys.list("lorebook-sets") });
     },
   });
 }
 
-// ── Entries ──
+// Entries
 
 export function useLorebookEntries(lorebookId: string | null) {
   return useQuery({
@@ -282,6 +347,27 @@ export function useLorebookEntrySearch(query: string, enabled: boolean, limit = 
     queryFn: ({ signal }) =>
       api.get<LorebookEntry[]>(`/lorebooks/search/entries?q=${encodeURIComponent(query)}&limit=${limit}`, { signal }),
     enabled: enabled && query.length > 0,
+    staleTime: 30_000,
+  });
+}
+
+/** A picked entry as the eligible-entries lookup returns it: just enough to list and check it. */
+export type EligibleLorebookEntry = Pick<
+  LorebookEntry,
+  "id" | "lorebookId" | "name" | "enabled" | "constant" | "order"
+>;
+
+/**
+ * Entries picked by id, each only if play would read it (on, in an on folder and book), read without
+ * loading every book they might be in (#9645). Keeps the last answer while a changed pick is checked.
+ */
+export function useEligibleLorebookEntries(entryIds: string[]) {
+  const ids = Array.from(new Set(entryIds)).sort();
+  return useQuery({
+    queryKey: [...lorebookKeys.all, "eligible-entries", ids] as const,
+    queryFn: () => api.post<EligibleLorebookEntry[]>("/lorebooks/entries/eligible", { ids }),
+    enabled: ids.length > 0,
+    placeholderData: keepPreviousData,
     staleTime: 30_000,
   });
 }
@@ -344,6 +430,8 @@ export function useCreateLorebookEntry() {
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: lorebookKeys.entries(variables.lorebookId) });
       qc.invalidateQueries({ queryKey: lorebookKeys.active() });
+      refreshCardsEmbedding(qc, variables.lorebookId);
+      refreshEntryCounts(qc, variables.lorebookId);
     },
   });
 }
@@ -360,6 +448,7 @@ export function useUpdateLorebookEntry(imageChange?: { lorebookId: string; entry
         qc.invalidateQueries({ queryKey: lorebookKeys.entry(variables.entryId) }),
         qc.invalidateQueries({ queryKey: lorebookKeys.active() }),
       ];
+      refreshCardsEmbedding(qc, variables.lorebookId);
       return imageChange ? Promise.all(invalidations) : undefined;
     },
   });
@@ -380,6 +469,7 @@ export function useBulkUpdateLorebookEntries() {
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: lorebookKeys.entries(variables.lorebookId) });
       qc.invalidateQueries({ queryKey: lorebookKeys.active() });
+      refreshCardsEmbedding(qc, variables.lorebookId);
     },
   });
 }
@@ -393,6 +483,7 @@ export function useBulkEditLorebookEntries() {
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: lorebookKeys.entries(variables.lorebookId) });
       qc.invalidateQueries({ queryKey: lorebookKeys.active() });
+      refreshCardsEmbedding(qc, variables.lorebookId);
     },
   });
 }
@@ -406,6 +497,8 @@ export function useBulkDeleteLorebookEntries() {
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: lorebookKeys.entries(variables.lorebookId) });
       qc.invalidateQueries({ queryKey: lorebookKeys.active() });
+      refreshCardsEmbedding(qc, variables.lorebookId);
+      refreshEntryCounts(qc, variables.lorebookId);
     },
   });
 }
@@ -418,6 +511,8 @@ export function useDeleteLorebookEntry() {
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: lorebookKeys.entries(variables.lorebookId) });
       qc.invalidateQueries({ queryKey: lorebookKeys.active() });
+      refreshCardsEmbedding(qc, variables.lorebookId);
+      refreshEntryCounts(qc, variables.lorebookId);
     },
   });
 }
@@ -438,6 +533,8 @@ export function useDuplicateLorebookEntry() {
     onSuccess: (_data, variables) => {
       qc.invalidateQueries({ queryKey: lorebookKeys.entries(variables.lorebookId) });
       qc.invalidateQueries({ queryKey: lorebookKeys.active() });
+      refreshCardsEmbedding(qc, variables.lorebookId);
+      refreshEntryCounts(qc, variables.lorebookId);
     },
   });
 }
@@ -472,6 +569,10 @@ export function useTransferLorebookEntries() {
       qc.invalidateQueries({ queryKey: lorebookKeys.entries(variables.sourceLorebookId) });
       qc.invalidateQueries({ queryKey: lorebookKeys.entries(variables.targetLorebookId) });
       qc.invalidateQueries({ queryKey: lorebookKeys.active() });
+      refreshCardsEmbedding(qc, variables.sourceLorebookId);
+      refreshCardsEmbedding(qc, variables.targetLorebookId);
+      refreshEntryCounts(qc, variables.sourceLorebookId);
+      refreshEntryCounts(qc, variables.targetLorebookId);
     },
   });
 }
@@ -501,11 +602,12 @@ export function useReorderLorebookEntries() {
       qc.setQueryData(lorebookKeys.entries(variables.lorebookId), entries);
       qc.invalidateQueries({ queryKey: lorebookKeys.entries(variables.lorebookId) });
       qc.invalidateQueries({ queryKey: lorebookKeys.active() });
+      refreshCardsEmbedding(qc, variables.lorebookId);
     },
   });
 }
 
-// ── Folders ──
+// Folders
 
 export function useLorebookFolders(lorebookId: string | null) {
   return useQuery({
@@ -555,6 +657,8 @@ export function useDeleteLorebookFolder() {
       // Removing a folder reparents its entries to root, so the entry list shape changes.
       qc.invalidateQueries({ queryKey: lorebookKeys.entries(variables.lorebookId) });
       qc.invalidateQueries({ queryKey: lorebookKeys.active() });
+      // A cascade delete also removes the folder's entries.
+      if (variables.cascade) refreshEntryCounts(qc, variables.lorebookId);
     },
   });
 }
@@ -581,6 +685,7 @@ export function useCloneLorebookFolder() {
       qc.invalidateQueries({ queryKey: lorebookKeys.folders(variables.lorebookId) });
       qc.invalidateQueries({ queryKey: lorebookKeys.entries(variables.lorebookId) });
       qc.invalidateQueries({ queryKey: lorebookKeys.active() });
+      refreshEntryCounts(qc, variables.lorebookId);
     },
   });
 }
@@ -622,9 +727,21 @@ export interface BudgetSkippedLorebookEntry {
   blockedBy: "lorebook" | "chat" | "both" | "location";
 }
 
+/** An entry that matched on the last reply but lost its chance roll (its Probability). */
+export interface ChanceSkippedLorebookEntry {
+  id: string;
+  name: string;
+  lorebookId: string;
+  lorebookName: string;
+  probability: number;
+  matchedKeys: string[];
+}
+
 export interface ActiveLorebookScan {
   entries: ActiveLorebookEntry[];
   budgetSkippedEntries: BudgetSkippedLorebookEntry[];
+  /** From the last reply's own scan; absent on a live preview scan, which doesn't roll. */
+  chanceSkippedEntries?: ChanceSkippedLorebookEntry[];
   totalTokens: number;
   totalEntries: number;
 }
@@ -638,7 +755,39 @@ export function useActiveLorebookEntries(chatId: string | null, enabled = false)
   });
 }
 
+/**
+ * The Chat Summary entries the latest Roleplay reply used (#11136). Its key sits under the Active Context key, so
+ * whatever refreshes the lorebook scan (a reply, a swipe, a summary edit) refreshes this too; summary writes that
+ * don't touch lorebooks (Generate, Combine, Backfill, an automatic summary) refresh only this key.
+ */
+export function useActiveChatSummaries(chatId: string | null, enabled = false) {
+  return useQuery({
+    queryKey: lorebookKeys.activeSummaries(chatId),
+    queryFn: () => api.get<ChatSummaryActiveContext>(`/chats/${chatId}/summaries/active`),
+    enabled: !!chatId && enabled,
+    staleTime: 30_000,
+  });
+}
+
+/** Whether Active Context has a Chat Summary part to show for this answer. */
+export function hasActiveChatSummaryContent(data: ChatSummaryActiveContext | undefined) {
+  if (!data || data.status === "none") return false;
+  return data.entries.length > 0 || data.enabledCount > 0;
+}
+
+/** The count a Chat Summary source row shows: what the last reply used, or what Advanced Memory manages. */
+export function activeChatSummaryCount(data: ChatSummaryActiveContext) {
+  return data.status === "advanced-memory" ? data.enabledCount : data.entries.length;
+}
+
 /** Uploads only the image field; entry text and keyword drafts keep their own autosave. */
+/** Stores a reference picture that belongs to no entry yet (#10096): a wardrobe item keeps the returned path. */
+export function uploadReferenceImage(file: File) {
+  const form = new FormData();
+  form.append("file", file);
+  return api.upload<LorebookEntryImage>("/lorebooks/entry-images", form);
+}
+
 export function useUploadLorebookEntryImage(lorebookId: string, entryId: string) {
   const qc = useQueryClient();
   return useMutation({
@@ -657,7 +806,7 @@ export function useUploadLorebookEntryImage(lorebookId: string, entryId: string)
   });
 }
 
-// ── Lorebook tools: test scan and activation statistics ──
+// Lorebook tools: test scan and activation statistics
 
 export interface LorebookTestScanResult {
   activated: Array<{

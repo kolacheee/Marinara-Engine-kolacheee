@@ -1,14 +1,19 @@
 import type { EffectiveGenerationParameters } from "../../hooks/use-effective-generation-parameters";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
+  DEFAULT_GENERATION_PARAMS,
   GENERATION_PARAMETER_SEND_KEYS,
+  SELF_HOSTED_PARAMETER_ID_PREFIX,
+  definitionsForConnection,
   isClaudeOpus55Model,
+  takesSelfHostedParameters,
   customRequestHeadersSchema,
   normalizeThinkingTagPairs,
   reasoningEffortChoices,
+  reasoningEffortSchema,
   relevantGenerationParameters,
+  modelIgnoredGenerationParameters,
   verbosityChoices,
-  type GenerationParameterChoice,
   type GenerationParameterKey,
   type GenerationParameterSendKey,
   type GenerationParameterSendMap,
@@ -17,15 +22,18 @@ import {
   type ManagedGenerationParameterDefinition,
   type ThinkingTagPair,
 } from "@marinara-engine/shared";
-import { cn } from "../../lib/utils";
 import { SettingsSwitch } from "../panels/settings/SettingControls";
 import { MacroTextarea, type MacroTextareaProps } from "./MacroTextarea";
 import { HelpTooltip } from "./HelpTooltip";
+import { Select } from "./Select";
+import { cn } from "../../lib/utils";
+import { OvSeg } from "../overhaul/LoreEntryParts";
 import { parseGenerationParameterDraft } from "../../lib/generation-parameter-draft";
 import { parseCustomParametersDraft } from "../../lib/generation-custom-parameters";
-import { generationLevelLabel } from "../../lib/generation-level-label";
+import { generationLevelLabel, generationLevelOptions } from "../../lib/generation-level-label";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { useCustomGenerationParameters } from "../../hooks/use-custom-generation-parameters";
+import { formatNumber } from "../../lib/format";
 
 export type EditableGenerationParameters = Pick<
   GenerationParameters,
@@ -33,6 +41,7 @@ export type EditableGenerationParameters = Pick<
   | "maxTokens"
   | "topP"
   | "topK"
+  | "minP"
   | "frequencyPenalty"
   | "presencePenalty"
   | "reasoningEffort"
@@ -47,15 +56,17 @@ export type EditableGenerationParameters = Pick<
   | "customHeaders"
   | "managedCustomParameters"
   | "enabledParameters"
->;
+> & {
+  /** Left out until set, so a preset's or connection's own stop strings keep applying. */
+  stopSequences?: string[];
+};
 
 type EditableGenerationParameterOverrides = Partial<EditableGenerationParameters>;
 
 const SERVICE_TIERS = [null, "flex", "priority"] as const;
 const THINKING_TAG_CONTENT_PLACEHOLDER = "{{thinking}}";
-const PARAM_CHOICE_ACTIVE_CLASS = "bg-[var(--primary)]/15 text-[var(--primary)] ring-1 ring-[var(--primary)]/30";
-const PARAM_CHOICE_IDLE_CLASS =
-  "bg-[var(--secondary)] text-[var(--muted-foreground)] ring-1 ring-[var(--border)] hover:bg-[var(--accent)]";
+/** Stands for "not set" (null) in a dropdown or segmented control, whose values are strings. */
+const UNSET_CHOICE = "__unset__";
 const PARAM_TEXTAREA_CLASS =
   "mari-chrome-field mt-1 w-full !rounded-md px-3 py-2 pr-8 text-xs leading-relaxed [text-indent:0] placeholder:[text-indent:0]";
 
@@ -68,6 +79,8 @@ export const STRICT_CONNECTION_PARAMETER_SEND_DEFAULTS: GenerationParameterSendM
   maxTokens: true,
   topP: false,
   topK: false,
+  // Min P sends nothing at 0, and before it had a switch a value above 0 was always sent: on keeps that.
+  minP: true,
   frequencyPenalty: false,
   presencePenalty: false,
   reasoningEffort: true,
@@ -79,6 +92,7 @@ export const CHAT_PARAMETER_DEFAULTS: EditableGenerationParameters = {
   maxTokens: 4096,
   topP: 1,
   topK: 0,
+  minP: 0,
   frequencyPenalty: 0,
   presencePenalty: 0,
   reasoningEffort: "maximum",
@@ -96,9 +110,11 @@ export const CHAT_PARAMETER_DEFAULTS: EditableGenerationParameters = {
 
 export const ROLEPLAY_PARAMETER_DEFAULTS: EditableGenerationParameters = {
   temperature: 1,
-  maxTokens: 8192,
+  // What is sent when nothing is customized: showing more here would promise output the request never asks for.
+  maxTokens: DEFAULT_GENERATION_PARAMS.maxTokens,
   topP: 1,
   topK: 0,
+  minP: 0,
   frequencyPenalty: 0,
   presencePenalty: 0,
   reasoningEffort: "maximum",
@@ -156,18 +172,11 @@ export function parseEditableGenerationParameters(raw: unknown): EditableGenerat
   if (typeof source.maxTokens === "number") next.maxTokens = source.maxTokens;
   if (typeof source.topP === "number") next.topP = source.topP;
   if (typeof source.topK === "number") next.topK = source.topK;
+  if (typeof source.minP === "number") next.minP = source.minP;
   if (typeof source.frequencyPenalty === "number") next.frequencyPenalty = source.frequencyPenalty;
   if (typeof source.presencePenalty === "number") next.presencePenalty = source.presencePenalty;
-  if (
-    source.reasoningEffort === null ||
-    source.reasoningEffort === "low" ||
-    source.reasoningEffort === "medium" ||
-    source.reasoningEffort === "high" ||
-    source.reasoningEffort === "xhigh" ||
-    source.reasoningEffort === "maximum"
-  ) {
-    next.reasoningEffort = source.reasoningEffort;
-  }
+  const effort = reasoningEffortSchema.safeParse(source.reasoningEffort);
+  if (effort.success) next.reasoningEffort = effort.data;
   if (
     source.verbosity === null ||
     source.verbosity === "low" ||
@@ -221,8 +230,24 @@ export function parseEditableGenerationParameters(raw: unknown): EditableGenerat
   }
   const enabledParameters = normalizeEnabledParameters(source.enabledParameters);
   if (enabledParameters) next.enabledParameters = enabledParameters;
+  if (Array.isArray(source.stopSequences) && source.stopSequences.every((item) => typeof item === "string")) {
+    next.stopSequences = source.stopSequences;
+  }
 
   return Object.keys(next).length > 0 ? next : null;
+}
+
+/**
+ * Only the settings these fields edit, picked from a full parameter set. A preset's stored parameters hold more
+ * (Squash system messages, stop sequences, an imported Min P…), and the fields must never write defaults over them.
+ */
+export function pickEditableGenerationParameters(source: GenerationParameters): EditableGenerationParameters {
+  const picked: Record<string, unknown> = {};
+  for (const key of [...Object.keys(CHAT_PARAMETER_DEFAULTS), "customHeaders", "stopSequences"]) {
+    const value = (source as unknown as Record<string, unknown>)[key];
+    if (value !== undefined) picked[key] = value;
+  }
+  return picked as EditableGenerationParameters;
 }
 
 export function getEditableGenerationParameters(
@@ -236,8 +261,61 @@ export function getEditableGenerationParameters(
     // Codex keeps its own thinking level until one is picked, so its parameters start at Default.
     ...(provider === "openai_chatgpt" ? { reasoningEffort: null } : {}),
     ...parsed,
+    // The request merges custom parameter values per parameter, so a chat's own map adds to the connection's.
+    managedCustomParameters: { ...defaults.managedCustomParameters, ...parsed.managedCustomParameters },
     enabledParameters: mergeEnabledParameters(defaults.enabledParameters, parsed.enabledParameters),
   };
+}
+
+/** Sources a value is forced by: the "In use" line names them even while the field shows something else. */
+const FORCED_SOURCES = new Set(["game", "scene", "provider", "outputCap"]);
+/** Settings whose "In use" line follows the field while it has unsaved changes (one value each, compared as is). */
+const FORM_FOLLOWED_KEYS = new Set([
+  "temperature",
+  "topP",
+  "topK",
+  "minP",
+  "frequencyPenalty",
+  "presencePenalty",
+  "maxTokens",
+  "verbosity",
+]);
+
+/** Samplers a request leaves out at 0 (top_k and min_p only above 0, the penalties only when not 0). */
+const offAtZero = (key: string, raw: unknown) =>
+  key === "topK" || key === "minP"
+    ? typeof raw === "number" && raw <= 0
+    : (key === "frequencyPenalty" || key === "presencePenalty") && raw === 0;
+
+/** Settings the "not sent to this model" line can name, with their field labels, in the order the fields appear. */
+const UNUSED_PARAMETER_LABELS: Array<[GenerationParameterKey, string]> = [
+  ["temperature", "ui.ui.generationparametersfields.temperature"],
+  ["maxTokens", "ui.agents.agenteditor.maxOutputTokens"],
+  ["topP", "ui.ui.generationparametersfields.topP"],
+  ["topK", "ui.ui.generationparametersfields.topK"],
+  ["minP", "ui.ui.generationparametersfields.minP"],
+  ["frequencyPenalty", "ui.ui.generationparametersfields.frequency"],
+  ["presencePenalty", "ui.ui.generationparametersfields.presence"],
+  ["assistantPrefill", "ui.ui.generationparametersfields.assistantPrefill"],
+  ["assistantReasoningPrefill", "ui.ui.generationparametersfields.assistantReasoningPrefill"],
+  ["reasoningEffort", "ui.ui.generationparametersfields.reasoningEffort"],
+  ["verbosity", "ui.ui.generationparametersfields.verbosity"],
+];
+
+/**
+ * The custom parameter values a chat keeps as its own: those it already had and those that now differ from what it
+ * inherits. The rest are left out, so they keep following the connection.
+ */
+export function managedParameterOverrides(
+  own: EditableGenerationParameters["managedCustomParameters"] | undefined,
+  inherited: EditableGenerationParameters["managedCustomParameters"],
+  next: EditableGenerationParameters["managedCustomParameters"],
+): EditableGenerationParameters["managedCustomParameters"] {
+  return Object.fromEntries(
+    Object.entries(next).filter(
+      ([id, entry]) => own?.[id] !== undefined || JSON.stringify(entry) !== JSON.stringify(inherited[id]),
+    ),
+  );
 }
 
 export function GenerationParametersFields({
@@ -251,8 +329,12 @@ export function GenerationParametersFields({
   provider,
   model,
   baseUrl,
+  treatAsLocalEndpoint,
   modelCapabilities,
   enabledParametersFallback = LEGACY_PARAMETER_SEND_DEFAULTS,
+  modelNote,
+  ownKeys,
+  onResetKey,
 }: {
   value: EditableGenerationParameters;
   onChange: (next: EditableGenerationParameters) => void;
@@ -265,24 +347,87 @@ export function GenerationParametersFields({
   provider?: string | null;
   model?: string | null;
   baseUrl?: string | null;
+  /** The connection's "Treat as local/custom endpoint" switch: a server of your own gets its samplers wherever it is. */
+  treatAsLocalEndpoint?: unknown;
   modelCapabilities?: ModelParameterCapabilities | null;
   enabledParametersFallback?: GenerationParameterSendMap;
+  /** One short line on which model these settings are for (Chat settings: "Uses your Main model, …"). */
+  modelNote?: string;
+  /** Chat settings: the settings this chat sets itself (a value or a send switch), each with a Reset. */
+  ownKeys?: ReadonlySet<string>;
+  onResetKey?: (key: GenerationParameterSendKey) => void;
 }) {
   const { t: localizeUi } = useUiTranslation();
+  // An "In use" value in words: an empty text, list or map reads "none", a list or map its items, never raw JSON.
+  const describeValue = (raw: unknown): string => {
+    if (raw === null || raw === undefined) return localizeUi("generationParameters.effective.providerDefault");
+    if (typeof raw === "string") return raw.trim() ? raw : localizeUi("generationParameters.effective.empty");
+    if (Array.isArray(raw))
+      return raw.length
+        ? raw.map((item) => (typeof item === "string" ? JSON.stringify(item) : String(item))).join(", ")
+        : localizeUi("generationParameters.effective.empty");
+    if (typeof raw === "object") {
+      const entries = Object.entries(raw as Record<string, unknown>).filter(([, item]) => item != null);
+      return entries.length
+        ? entries
+            .map(([name, item]) => `${name}: ${typeof item === "object" ? JSON.stringify(item) : String(item)}`)
+            .join(", ")
+        : localizeUi("generationParameters.effective.empty");
+    }
+    return String(raw);
+  };
   const effectiveHint = (key: string, displayValue?: string) => {
     const entry = effectiveParameters?.[key];
     if (!entry) return undefined;
-    const value =
+    // A setting changed here and not saved yet: the line follows the field and its Send switch, so it never says
+    // "provider default" or "not sent" beside a switch that is on (QC panel 5, p4-04). A value Game mode, a scene,
+    // the provider or the output cap forces still names what forced it.
+    // Only a value from this form's own layer (or the built-in default under it) follows the field: a value a preset
+    // or another layer sends is shown as sent, not as the field's own default.
+    const ownLayer = entry.source === (ownKeys ? "chat" : "connection") || entry.source === "defaults";
+    if (!FORCED_SOURCES.has(entry.source) && ownLayer && FORM_FOLLOWED_KEYS.has(key)) {
+      const form = (value as unknown as Record<string, unknown>)[key];
+      const sendOn = isSendEnabled(key as GenerationParameterSendKey);
+      const saved = entry.enabled === sendOn && (entry.value ?? null) === (form ?? null);
+      if (!saved) {
+        const source = localizeUi(`generationParameters.source.${ownKeys ? "chat" : "connection"}`);
+        // A sampler at 0 is left out of the request: it reads as off, not as "not sent" under an on switch
+        // (QC panel 8, V-71).
+        if (sendOn && offAtZero(key, form)) return localizeUi("generationParameters.effective.zeroOffLine", { source });
+        const shown = !sendOn
+          ? localizeUi("generationParameters.effective.notSent")
+          : typeof form === "string" && (key === "verbosity" || key === "reasoningEffort")
+            ? levelLabel(form)
+            : describeValue(form);
+        return localizeUi("generationParameters.effective.value", { value: shown, source });
+      }
+    }
+    if (displayValue === undefined && entry.enabled && offAtZero(key, entry.value))
+      return localizeUi("generationParameters.effective.zeroOffLine", {
+        source: localizeUi(`generationParameters.source.${entry.source}`),
+      });
+    // Max output tokens below the field's value because the connection sets a lower one: say it
+    // is capped, so "4096" in the field and "400" in use don't read as a contradiction (QC panel 8, V-71).
+    const formValue = (value as unknown as Record<string, unknown>)[key];
+    if (
+      key === "maxTokens" &&
+      displayValue === undefined &&
+      entry.enabled &&
+      entry.source === "connection" &&
+      typeof entry.value === "number" &&
+      typeof formValue === "number" &&
+      entry.value < formValue
+    )
+      return localizeUi("generationParameters.effective.cappedByConnection", { value: entry.value });
+    const shown =
       displayValue ??
       (!entry.enabled
         ? localizeUi("generationParameters.effective.notSent")
         : entry.value === null
           ? localizeUi("generationParameters.effective.providerDefault")
-          : typeof entry.value === "object"
-            ? JSON.stringify(entry.value)
-            : String(entry.value));
+          : describeValue(entry.value));
     return localizeUi("generationParameters.effective.value", {
-      value,
+      value: shown,
       source: localizeUi(`generationParameters.source.${entry.source}`),
     });
   };
@@ -292,17 +437,18 @@ export function GenerationParametersFields({
     const entry = effectiveParameters?.[key];
     return effectiveHint(key, entry?.enabled && typeof entry.value === "string" ? levelLabel(entry.value) : undefined);
   };
-  const choiceTitle = (choice: GenerationParameterChoice<unknown>) =>
-    choice.providerDefault
-      ? localizeUi("generationParameters.providerDefaultLevel", { level: levelLabel(choice.providerDefault) })
-      : choice.description;
   const effectiveLine = (key: string, displayValue?: string) =>
     effectiveParameters?.[key] ? (
       <p className="mt-1 break-words text-[0.625rem] text-[var(--muted-foreground)]" data-effective-parameter={key}>
         {effectiveHint(key, displayValue)}
       </p>
     ) : null;
-  const { data: managedDefinitions = [] } = useCustomGenerationParameters();
+  const { data: ownDefinitions = [] } = useCustomGenerationParameters();
+  // A server of your own (not a known online service) also gets the self-hosted samplers, each off until turned on.
+  const managedDefinitions = definitionsForConnection(
+    ownDefinitions,
+    !!provider && takesSelfHostedParameters({ provider, baseUrl, treatAsLocalEndpoint }),
+  );
   const context = {
     provider,
     model,
@@ -310,10 +456,41 @@ export function GenerationParametersFields({
     capabilities: modelCapabilities ?? null,
     reasoningEffort: value.reasoningEffort,
   };
-  const relevant = provider === undefined ? null : relevantGenerationParameters(context);
+  const sent = provider === undefined ? null : relevantGenerationParameters(context);
+  // A custom endpoint sends some settings the model behind it ignores (Gemini 3 sampling): those count as unsupported.
+  const ignored = sent ? modelIgnoredGenerationParameters(context) : null;
+  const relevant = sent && ignored ? new Set([...sent].filter((key) => !ignored.has(key))) : sent;
+  // Settings this model never receives stay hidden, but the line below names them and can show them anyway.
+  const [showUnused, setShowUnused] = useState(false);
+  const unused = relevant
+    ? UNUSED_PARAMETER_LABELS.filter(([key]) => !relevant.has(key) && (showTokenLimits || key !== "maxTokens"))
+    : [];
+  const isUnused = (key: GenerationParameterKey) => unused.some(([unusedKey]) => unusedKey === key);
   const show = (key: GenerationParameterKey) =>
     (showTokenLimits || key !== "maxTokens") &&
-    (relevant ? relevant.has(key) : key !== "serviceTier" || showOpenRouterServiceTier);
+    (relevant
+      ? relevant.has(key) || (showUnused && isUnused(key))
+      : key !== "serviceTier" || showOpenRouterServiceTier);
+  // A shown-anyway setting says it is not sent, in place of its effective value.
+  const unusedNote = (key: GenerationParameterKey) =>
+    showUnused && isUnused(key)
+      ? localizeUi(
+          ignored?.has(key) ? "generationParameters.unused.ignoredNote" : "generationParameters.unused.fieldNote",
+        )
+      : undefined;
+  // One Min P control (#9816). With no Model picked the request can go to any connection, and every one that takes
+  // custom parameters sends a custom min_p, so it stands in for the built-in field, which only two kinds of connection
+  // send. Elsewhere the built-in field, where it shows, takes the custom one's place. Only the exact key overrides it.
+  const customMinP = managedDefinitions.find((definition) => definition.requestKey === "min_p");
+  const showMinP = show("minP") && !(customMinP && relevant && !provider);
+  const managedControls = (
+    showMinP ? managedDefinitions.filter((definition) => definition !== customMinP) : managedDefinitions
+  ).filter((definition) => !isSelfHostedDefinition(definition));
+  const selfHostedControls = managedDefinitions.filter(isSelfHostedDefinition);
+  // Custom parameters are merged over the built-in field, so while a Model's custom min_p is on, the field edits it
+  // and it stays on. A preset's custom values are never sent, so its field always edits its own Min P.
+  const sentCustomMinP =
+    showMinP && customMinP && provider && value.managedCustomParameters[customMinP.id]?.enabled ? customMinP : null;
   const effortChoices = reasoningEffortChoices({ ...context, selected: value.reasoningEffort }).filter(
     (choice) => choice.value !== null || !isClaudeOpus55Model(model ?? ""),
   );
@@ -329,7 +506,17 @@ export function GenerationParametersFields({
   };
   const isSendEnabled = (key: GenerationParameterSendKey) =>
     (value.enabledParameters ?? enabledParametersFallback)[key] !== false;
-  const showSamplingGrid = show("temperature") || show("maxTokens") || show("topP") || show("topK");
+  // The line beside a field: why it is not sent, what is in use, or (switch off) nothing, so the field says "Not sent".
+  const fieldHint = (key: GenerationParameterSendKey, sendOn = isSendEnabled(key)) =>
+    unusedNote(key) ?? (sendOn ? effectiveHint(key) : undefined);
+  const resetFor = (key: GenerationParameterSendKey) =>
+    onResetKey && ownKeys?.has(key) ? () => onResetKey(key) : undefined;
+  // A server you run yourself falls back to its own, often short, limit when no max_tokens is sent.
+  const maxTokensOffNote =
+    provider && takesSelfHostedParameters({ provider, baseUrl, treatAsLocalEndpoint })
+      ? localizeUi("generationParameters.maxTokens.notSentLocal")
+      : undefined;
+  const showSamplingGrid = show("temperature") || show("maxTokens") || show("topP") || show("topK") || showMinP;
   const showPenaltyGrid = show("frequencyPenalty") || show("presencePenalty");
   const setManagedParameter = (
     definition: ManagedGenerationParameterDefinition,
@@ -337,7 +524,7 @@ export function GenerationParametersFields({
   ) => {
     const current = value.managedCustomParameters[definition.id] ?? {
       enabled: false,
-      value: definition.min,
+      value: definition.initial ?? definition.min,
     };
     set("managedCustomParameters", {
       ...value.managedCustomParameters,
@@ -345,10 +532,61 @@ export function GenerationParametersFields({
     });
   };
 
+  const managedControl = (definition: ManagedGenerationParameterDefinition) => {
+    const stored = value.managedCustomParameters[definition.id];
+    const builtIn = isSelfHostedDefinition(definition);
+    return (
+      <ParamInput
+        key={definition.id}
+        label={builtIn ? localizeUi(`generationParameters.selfHosted.${definition.requestKey}`) : definition.name}
+        help={
+          builtIn
+            ? localizeUi("generationParameters.selfHosted.fieldHelp", { key: definition.requestKey })
+            : definition.tooltip
+        }
+        value={stored?.value ?? definition.initial ?? definition.min}
+        onChange={(nextValue) => setManagedParameter(definition, { value: nextValue })}
+        sendEnabled={stored?.enabled === true}
+        onSendChange={(enabled) => setManagedParameter(definition, { enabled })}
+        // On, a sampler says what it sends like the fields above (DRY and XTC had no line, QC panel 5, p4-04).
+        effective={
+          effectiveParameters && stored?.enabled
+            ? localizeUi("generationParameters.effective.value", {
+                value: String(stored.value),
+                source: localizeUi(`generationParameters.source.${ownKeys ? "chat" : "connection"}`),
+              })
+            : undefined
+        }
+        min={definition.min}
+        max={definition.max}
+        step={definition.step ?? Math.max(0.001, Math.min(1, (definition.max - definition.min) / 100))}
+      />
+    );
+  };
+
   return (
-    <div className="space-y-3">
+    // A container: the sampler grids go to one column when the panel is narrow (a phone), so labels such as
+    // "Max Output Tokens" and their "In use" lines read in full (QC panel p4-08). A wide editor (a full-bleed model
+    // editor on ultrawide) gets more, shorter cells so a switch stays near its label (panel 4 #3).
+    <div className="@container space-y-3">
+      {(unused.length > 0 || modelNote) && (
+        // Which model these are for, and a way to show the settings it ignores.
+        <div className="text-[0.625rem] leading-relaxed text-[var(--muted-foreground)]" data-unused-parameters="">
+          {modelNote && <p>{modelNote}</p>}
+          {unused.length > 0 && (
+            <button
+              type="button"
+              className="font-medium text-[var(--primary)] underline-offset-2 hover:underline"
+              aria-expanded={showUnused}
+              onClick={() => setShowUnused((current) => !current)}
+            >
+              {localizeUi(showUnused ? "generationParameters.unused.hide" : "generationParameters.unused.show")}
+            </button>
+          )}
+        </div>
+      )}
       {showSamplingGrid && (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 @[20rem]:grid-cols-2 @[64rem]:grid-cols-[repeat(auto-fill,minmax(20rem,1fr))]">
           {show("temperature") && (
             <ParamInput
               label={localizeUi("ui.ui.generationparametersfields.temperature")}
@@ -357,7 +595,8 @@ export function GenerationParametersFields({
               )}
               value={value.temperature}
               onChange={(nextValue) => set("temperature", nextValue)}
-              effective={effectiveHint("temperature")}
+              effective={fieldHint("temperature")}
+              onReset={resetFor("temperature")}
               sendEnabled={isSendEnabled("temperature")}
               onSendChange={(enabled) => setSend("temperature", enabled)}
               min={0}
@@ -371,7 +610,9 @@ export function GenerationParametersFields({
               help={localizeUi("ui.ui.generationparametersfields.theMaximumNumberOfTokensTheModelCanGenerate")}
               value={value.maxTokens}
               onChange={(nextValue) => set("maxTokens", nextValue)}
-              effective={effectiveHint("maxTokens")}
+              effective={fieldHint("maxTokens")}
+              onReset={resetFor("maxTokens")}
+              offNote={maxTokensOffNote}
               sendEnabled={isSendEnabled("maxTokens")}
               onSendChange={(enabled) => setSend("maxTokens", enabled)}
               min={1}
@@ -386,7 +627,8 @@ export function GenerationParametersFields({
               )}
               value={value.topP}
               onChange={(nextValue) => set("topP", nextValue)}
-              effective={effectiveHint("topP")}
+              effective={fieldHint("topP")}
+              onReset={resetFor("topP")}
               sendEnabled={isSendEnabled("topP")}
               onSendChange={(enabled) => setSend("topP", enabled)}
               min={0}
@@ -400,7 +642,8 @@ export function GenerationParametersFields({
               help={localizeUi("ui.ui.generationparametersfields.limitsTheModelToOnlyConsiderTheTopK")}
               value={value.topK}
               onChange={(nextValue) => set("topK", nextValue)}
-              effective={effectiveHint("topK")}
+              effective={fieldHint("topK")}
+              onReset={resetFor("topK")}
               sendEnabled={isSendEnabled("topK")}
               onSendChange={(enabled) => setSend("topK", enabled)}
               min={0}
@@ -408,17 +651,43 @@ export function GenerationParametersFields({
               step={1}
             />
           )}
+          {/* 0 sends nothing, even with its switch on. */}
+          {showMinP && (
+            <ParamInput
+              label={localizeUi("ui.ui.generationparametersfields.minP")}
+              help={localizeUi("ui.ui.generationparametersfields.minPHelp")}
+              value={
+                sentCustomMinP
+                  ? (value.managedCustomParameters[sentCustomMinP.id]?.value ?? sentCustomMinP.min)
+                  : (value.minP ?? 0)
+              }
+              onChange={(nextValue) =>
+                sentCustomMinP ? setManagedParameter(sentCustomMinP, { value: nextValue }) : set("minP", nextValue)
+              }
+              effective={fieldHint("minP", sentCustomMinP ? true : isSendEnabled("minP"))}
+              onReset={sentCustomMinP ? undefined : resetFor("minP")}
+              // The custom parameter's own switch; turned off, the field edits the built-in Min P, with its own switch.
+              sendEnabled={sentCustomMinP ? true : isSendEnabled("minP")}
+              onSendChange={(enabled) =>
+                sentCustomMinP ? setManagedParameter(sentCustomMinP, { enabled }) : setSend("minP", enabled)
+              }
+              min={sentCustomMinP?.min ?? 0}
+              max={sentCustomMinP?.max ?? 1}
+              step={0.01}
+            />
+          )}
         </div>
       )}
       {showPenaltyGrid && (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 @[20rem]:grid-cols-2 @[64rem]:grid-cols-[repeat(auto-fill,minmax(20rem,1fr))]">
           {show("frequencyPenalty") && (
             <ParamInput
               label={localizeUi("ui.ui.generationparametersfields.frequency")}
               help={localizeUi("ui.ui.generationparametersfields.penalizesTokensBasedOnHowOftenTheyVeAlready")}
               value={value.frequencyPenalty}
               onChange={(nextValue) => set("frequencyPenalty", nextValue)}
-              effective={effectiveHint("frequencyPenalty")}
+              effective={fieldHint("frequencyPenalty")}
+              onReset={resetFor("frequencyPenalty")}
               sendEnabled={isSendEnabled("frequencyPenalty")}
               onSendChange={(enabled) => setSend("frequencyPenalty", enabled)}
               min={-2}
@@ -432,7 +701,8 @@ export function GenerationParametersFields({
               help={localizeUi("ui.ui.generationparametersfields.penalizesTokensThatHaveAppearedAtAllRegardlessOf")}
               value={value.presencePenalty}
               onChange={(nextValue) => set("presencePenalty", nextValue)}
-              effective={effectiveHint("presencePenalty")}
+              effective={fieldHint("presencePenalty")}
+              onReset={resetFor("presencePenalty")}
               sendEnabled={isSendEnabled("presencePenalty")}
               onSendChange={(enabled) => setSend("presencePenalty", enabled)}
               min={-2}
@@ -442,25 +712,29 @@ export function GenerationParametersFields({
           )}
         </div>
       )}
-      {show("customParameters") && managedDefinitions.length > 0 && (
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {managedDefinitions.map((definition) => {
-            const stored = value.managedCustomParameters[definition.id];
-            return (
-              <ParamInput
-                key={definition.id}
-                label={definition.name}
-                help={definition.tooltip}
-                value={stored?.value ?? definition.min}
-                onChange={(nextValue) => setManagedParameter(definition, { value: nextValue })}
-                sendEnabled={stored?.enabled === true}
-                onSendChange={(enabled) => setManagedParameter(definition, { enabled })}
-                min={definition.min}
-                max={definition.max}
-                step={Math.max(0.001, Math.min(1, (definition.max - definition.min) / 100))}
-              />
-            );
-          })}
+      {show("customParameters") && managedControls.length > 0 && (
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 @[64rem]:grid-cols-[repeat(auto-fill,minmax(20rem,1fr))]">
+          {managedControls.map(managedControl)}
+        </div>
+      )}
+      {show("customParameters") && selfHostedControls.length > 0 && (
+        <div data-self-hosted-parameters="">
+          <span className="inline-flex items-center gap-1 text-[0.625rem] font-medium text-[var(--muted-foreground)]">
+            {localizeUi("generationParameters.selfHosted.label")}
+            <HelpTooltip text={localizeUi("generationParameters.selfHosted.help")} size="0.625rem" />
+          </span>
+          {/* Which backend uses them was only in the docs (QC panel 2, p4-07). */}
+          {isOllamaAddress(baseUrl) && (
+            <p data-self-hosted-backend-note="" className="mt-1 text-[0.625rem] text-[var(--muted-foreground)]">
+              {localizeUi("generationParameters.selfHosted.ollamaNote")}
+            </p>
+          )}
+          {/* Room for the switches' taller touch target, which otherwise reaches over the help button above. One
+              column in a narrow panel (a phone, or Chat settings beside the chat), where two cut the names to
+              "Repetition p…" twice (QC panel 2, p4-08). */}
+          <div className="mt-3 grid grid-cols-1 gap-2 @[26rem]:grid-cols-2 @[64rem]:grid-cols-[repeat(auto-fill,minmax(20rem,1fr))]">
+            {selfHostedControls.map(managedControl)}
+          </div>
         </div>
       )}
       <div className="space-y-2">
@@ -469,22 +743,23 @@ export function GenerationParametersFields({
             {localizeUi("settings.generation.postProcessing.label")}
             <HelpTooltip text={localizeUi("settings.generation.postProcessing.help")} size="0.625rem" />
           </span>
-          <select
-            aria-label={localizeUi("settings.generation.postProcessing.label")}
+          <Select
+            label={localizeUi("settings.generation.postProcessing.label")}
             className="mari-chrome-field mt-1 w-full rounded-md px-3 py-2 text-xs"
             value={value.singleUserMessage ? "single" : value.strictRoleFormatting ? "apply" : "none"}
-            onChange={(event) =>
+            onChange={(next) =>
               onChange({
                 ...value,
-                strictRoleFormatting: event.target.value === "apply",
-                singleUserMessage: event.target.value === "single",
+                strictRoleFormatting: next === "apply",
+                singleUserMessage: next === "single",
               })
             }
-          >
-            <option value="apply">{localizeUi("settings.generation.postProcessing.apply")}</option>
-            <option value="none">{localizeUi("settings.generation.postProcessing.none")}</option>
-            <option value="single">{localizeUi("settings.generation.postProcessing.single")}</option>
-          </select>
+            options={[
+              { value: "apply", label: localizeUi("settings.generation.postProcessing.apply") },
+              { value: "none", label: localizeUi("settings.generation.postProcessing.none") },
+              { value: "single", label: localizeUi("settings.generation.postProcessing.single") },
+            ]}
+          />
           {effectiveLine(
             effectiveParameters?.singleUserMessage?.value ? "singleUserMessage" : "strictRoleFormatting",
             localizeUi(
@@ -547,6 +822,12 @@ export function GenerationParametersFields({
         )}
         {show("customThinkingTags") && effectiveLine("customThinkingTags")}
         {show("customParameters") && (
+          <StopSequencesInput
+            value={value.stopSequences ?? []}
+            onChange={(nextValue) => set("stopSequences", nextValue)}
+          />
+        )}
+        {show("customParameters") && (
           <CustomParametersInput
             value={value.customParameters}
             onChange={(nextValue) => set("customParameters", nextValue)}
@@ -566,21 +847,20 @@ export function GenerationParametersFields({
               {localizeUi("settings.generation.serviceTier.label")}
               <HelpTooltip text={localizeUi("settings.generation.serviceTier.help")} size="0.625rem" />
             </span>
-            <div className="mt-1 flex flex-wrap gap-1.5">
-              {SERVICE_TIERS.map((tier) => (
-                <button
-                  key={tier ?? "default"}
-                  type="button"
-                  onClick={() => set("serviceTier", tier)}
-                  aria-pressed={value.serviceTier === tier}
-                  className={cn(
-                    "rounded-md px-2 py-1 text-[0.625rem] font-medium transition-all",
-                    value.serviceTier === tier ? PARAM_CHOICE_ACTIVE_CLASS : PARAM_CHOICE_IDLE_CLASS,
-                  )}
-                >
-                  {tier ? tier.charAt(0).toUpperCase() + tier.slice(1) : localizeUi("ui.noodle.noodlehome.default")}
-                </button>
-              ))}
+            <div className="mt-1">
+              <OvSeg
+                label={localizeUi("settings.generation.serviceTier.label")}
+                value={value.serviceTier ?? UNSET_CHOICE}
+                onChange={(next) =>
+                  set("serviceTier", next === UNSET_CHOICE ? null : (next as GenerationParameters["serviceTier"]))
+                }
+                options={SERVICE_TIERS.map((tier) => ({
+                  value: tier ?? UNSET_CHOICE,
+                  label: tier
+                    ? tier.charAt(0).toUpperCase() + tier.slice(1)
+                    : localizeUi("ui.noodle.noodlehome.default"),
+                }))}
+              />
             </div>
             {effectiveLine("serviceTier")}
           </div>
@@ -594,31 +874,38 @@ export function GenerationParametersFields({
                   ? "generationParameters.reasoningEffort.codexHelp"
                   : "ui.ui.generationparametersfields.howMuchReasoningWorkTheProviderShouldSpendBefore",
               )}
-              effective={effectiveLevelHint("reasoningEffort")}
+              effective={
+                isSendEnabled("reasoningEffort")
+                  ? effectiveLevelHint("reasoningEffort")
+                  : localizeUi("generationParameters.effective.notSentField")
+              }
+              onReset={resetFor("reasoningEffort")}
               sendEnabled={isSendEnabled("reasoningEffort")}
               onSendChange={(enabled) => setSend("reasoningEffort", enabled)}
             />
-            <div className="mt-1 flex flex-wrap gap-1.5">
-              {effortChoices.map((choice) => (
-                <button
-                  key={choice.value ?? "none"}
-                  type="button"
-                  title={choiceTitle(choice)}
-                  onClick={() => set("reasoningEffort", choice.value)}
-                  aria-pressed={value.reasoningEffort === choice.value}
-                  className={cn(
-                    "rounded-md px-2 py-1 text-[0.625rem] font-medium transition-all",
-                    value.reasoningEffort === choice.value ? PARAM_CHOICE_ACTIVE_CLASS : PARAM_CHOICE_IDLE_CLASS,
-                  )}
-                >
-                  {choice.label !== null
-                    ? levelLabel(choice.label)
-                    : choice.kind === "default"
-                      ? localizeUi("ui.noodle.noodlehome.default")
-                      : localizeUi("ui.ui.generationparametersfields.reasoningOff")}
-                </button>
-              ))}
-            </div>
+            <Select
+              label={localizeUi("ui.ui.generationparametersfields.reasoningEffort")}
+              // Not sent while its switch is off, so it reads as off (it can still be set first).
+              className={cn(
+                "mari-chrome-field mt-1 w-full rounded-md px-3 py-2 text-xs",
+                !isSendEnabled("reasoningEffort") && "opacity-50",
+              )}
+              value={value.reasoningEffort ?? UNSET_CHOICE}
+              onChange={(next) =>
+                set("reasoningEffort", next === UNSET_CHOICE ? null : (next as GenerationParameters["reasoningEffort"]))
+              }
+              options={generationLevelOptions(
+                effortChoices,
+                localizeUi,
+                (choice) =>
+                  localizeUi(
+                    choice.kind === "default"
+                      ? "ui.noodle.noodlehome.default"
+                      : "ui.ui.generationparametersfields.reasoningOff",
+                  ),
+                UNSET_CHOICE,
+              )}
+            />
           </div>
         )}
         {show("verbosity") && (
@@ -626,27 +913,33 @@ export function GenerationParametersFields({
             <ParameterHeader
               label={localizeUi("ui.ui.generationparametersfields.verbosity")}
               help={localizeUi("ui.ui.generationparametersfields.controlsHowLongAndDetailedResponsesShouldBeLow")}
-              effective={effectiveLevelHint("verbosity")}
+              effective={
+                isSendEnabled("verbosity")
+                  ? effectiveLevelHint("verbosity")
+                  : localizeUi("generationParameters.effective.notSentField")
+              }
+              onReset={resetFor("verbosity")}
               sendEnabled={isSendEnabled("verbosity")}
               onSendChange={(enabled) => setSend("verbosity", enabled)}
             />
-            <div className="mt-1 flex flex-wrap gap-1.5">
-              {verbosityOptions.map((choice) => (
-                <button
-                  key={choice.value ?? "none"}
-                  type="button"
-                  title={choiceTitle(choice)}
-                  onClick={() => set("verbosity", choice.value)}
-                  aria-pressed={value.verbosity === choice.value}
-                  className={cn(
-                    "rounded-md px-2 py-1 text-[0.625rem] font-medium transition-all",
-                    value.verbosity === choice.value ? PARAM_CHOICE_ACTIVE_CLASS : PARAM_CHOICE_IDLE_CLASS,
-                  )}
-                >
-                  {choice.label !== null ? levelLabel(choice.label) : localizeUi("ui.game.gamesurfacecomponent.none")}
-                </button>
-              ))}
-            </div>
+            <Select
+              label={localizeUi("ui.ui.generationparametersfields.verbosity")}
+              // Not sent while its switch is off, so it reads as off (it can still be set first).
+              className={cn(
+                "mari-chrome-field mt-1 w-full rounded-md px-3 py-2 text-xs",
+                !isSendEnabled("verbosity") && "opacity-50",
+              )}
+              value={value.verbosity ?? UNSET_CHOICE}
+              onChange={(next) =>
+                set("verbosity", next === UNSET_CHOICE ? null : (next as GenerationParameters["verbosity"]))
+              }
+              options={generationLevelOptions(
+                verbosityOptions,
+                localizeUi,
+                () => localizeUi("ui.game.gamesurfacecomponent.none"),
+                UNSET_CHOICE,
+              )}
+            />
           </div>
         )}
       </div>
@@ -782,7 +1075,7 @@ function ThinkingTagsInput({
       {error ? (
         <p className="mt-1 text-[0.5625rem] text-amber-500">{error}</p>
       ) : (
-        <p className="mt-1 text-[0.5625rem] text-[var(--muted-foreground)]/70">
+        <p className="mt-1 text-[0.5625rem] text-[var(--muted-foreground)]">
           {localizeUi("ui.ui.thinkingtagsinput.oneWrapperPerLine")} {THINKING_TAG_CONTENT_PLACEHOLDER}{" "}
           {localizeUi("ui.ui.thinkingtagsinput.willBeReplacedByAnyContentBetweenTheSpecified")}
         </p>
@@ -902,7 +1195,7 @@ export function CustomParametersInput({
             event.currentTarget.blur();
           }
         }}
-        rows={3}
+        rows={5}
         spellCheck={false}
         ariaInvalid={Boolean(error)}
         title={label}
@@ -922,7 +1215,7 @@ export function CustomParametersInput({
       {error ? (
         <p className="mt-1 text-[0.5625rem] text-amber-500">{error}</p>
       ) : (
-        <p className="mt-1 text-[0.5625rem] text-[var(--muted-foreground)]/70">
+        <p className="mt-1 text-[0.5625rem] text-[var(--muted-foreground)]">
           {help ??
             localizeUi(
               headers
@@ -931,6 +1224,61 @@ export function CustomParametersInput({
             )}
         </p>
       )}
+    </div>
+  );
+}
+
+const isSelfHostedDefinition = (definition: ManagedGenerationParameterDefinition) =>
+  definition.id.startsWith(SELF_HOSTED_PARAMETER_ID_PREFIX);
+
+/** One stop string per line; "\n" stands for a line break, so "\nUser:" stops before a new "User:" line. */
+export function parseStopSequencesDraft(draft: string): string[] {
+  return draft
+    .split("\n")
+    .map((line) => line.replace(/\\n/g, "\n"))
+    .filter((line) => line.trim().length > 0);
+}
+
+export function stringifyStopSequences(value: readonly string[]): string {
+  return value.map((item) => item.replace(/\n/g, "\\n")).join("\n");
+}
+
+function StopSequencesInput({ value, onChange }: { value: string[]; onChange: (next: string[]) => void }) {
+  const { t: localizeUi } = useUiTranslation();
+  const serialized = stringifyStopSequences(value);
+  const [draft, setDraft] = useState(serialized);
+  const [focused, setFocused] = useState(false);
+  const label = localizeUi("generationParameters.stopSequences.label");
+  useEffect(() => {
+    if (!focused) setDraft(serialized);
+  }, [focused, serialized]);
+  const commit = () => {
+    const next = parseStopSequencesDraft(draft);
+    if (JSON.stringify(next) !== JSON.stringify(value)) onChange(next);
+    setDraft(stringifyStopSequences(next));
+  };
+  return (
+    <div data-stop-sequences="">
+      <span className="inline-flex items-center gap-1 text-[0.625rem] font-medium text-[var(--muted-foreground)]">
+        {label}
+        <HelpTooltip text={localizeUi("generationParameters.stopSequences.help")} size="0.625rem" />
+      </span>
+      <MacroTextarea
+        value={draft}
+        onFocus={() => setFocused(true)}
+        onChange={setDraft}
+        onBlur={() => {
+          setFocused(false);
+          commit();
+        }}
+        onExpandedClose={commit}
+        rows={2}
+        spellCheck={false}
+        title={label}
+        ariaLabel={label}
+        className={PARAM_TEXTAREA_CLASS}
+        placeholder={focused ? "" : localizeUi("generationParameters.stopSequences.placeholder")}
+      />
     </div>
   );
 }
@@ -951,18 +1299,30 @@ function ParamInput({
   step,
   help,
   effective,
+  offNote,
+  onReset,
 }: {
   label: string;
   value: number;
   onChange: (next: number) => void;
-  sendEnabled: boolean;
-  onSendChange: (enabled: boolean) => void;
+  /** Left out for a setting with no send switch. */
+  sendEnabled?: boolean;
+  onSendChange?: (enabled: boolean) => void;
   min: number;
   max?: number;
   step: number;
   help?: string;
   effective?: string;
+  /** One more muted line while the send switch is off (what happens instead). */
+  offNote?: string;
+  /** Chat settings: clears this chat's own value and switch for the setting. */
+  onReset?: () => void;
 }) {
+  const { t: localizeUi } = useUiTranslation();
+  const noteId = useId();
+  // Its switch off, the value is not sent: the field dims and its line says so in place of a number (QC panel 4, #4).
+  const off = !!onSendChange && sendEnabled === false;
+  const shownEffective = off ? (effective ?? localizeUi("generationParameters.effective.notSentField")) : effective;
   const [draft, setDraft] = useState(String(value));
   const [error, setError] = useState<string | null>(null);
 
@@ -981,25 +1341,31 @@ function ParamInput({
     }
     setError(
       max === undefined
-        ? `Enter a value of ${min.toLocaleString()} or higher.`
-        : `Enter a value from ${min.toLocaleString()} to ${max.toLocaleString()}.`,
+        ? `Enter a value of ${formatNumber(min)} or higher.`
+        : `Enter a value from ${formatNumber(min)} to ${formatNumber(max)}.`,
     );
     setDraft(String(value));
   };
 
   return (
-    <div>
-      <ParameterHeader
-        label={label}
-        help={help}
-        effective={effective}
-        sendEnabled={sendEnabled}
-        onSendChange={onSendChange}
-      />
+    // The header takes the spare height, so a caption that wraps keeps this input in line with its neighbour's.
+    <div className="flex flex-col">
+      <div className="flex-1">
+        <ParameterHeader
+          label={label}
+          help={help}
+          effective={shownEffective}
+          effectiveId={off ? noteId : undefined}
+          sendEnabled={sendEnabled}
+          onSendChange={onSendChange}
+          onReset={onReset}
+        />
+      </div>
       <input
         type="text"
         inputMode="decimal"
         aria-label={label}
+        aria-describedby={off && shownEffective ? noteId : undefined}
         value={draft}
         onChange={(event) => {
           setDraft(event.target.value);
@@ -1014,8 +1380,16 @@ function ParamInput({
         min={min}
         {...(max === undefined ? {} : { max })}
         step={step}
-        className="mari-chrome-field mari-chrome-field--compact mt-0.5 w-full !rounded-md px-2.5 py-1.5 text-xs"
+        className={cn(
+          "mari-chrome-field mari-chrome-field--compact mt-0.5 w-full !rounded-md px-2.5 py-1.5 text-xs",
+          off && "opacity-50",
+        )}
       />
+      {off && offNote && (
+        <p className="mt-1 text-[0.625rem] text-[var(--muted-foreground)]" data-parameter-off-note="">
+          {offNote}
+        </p>
+      )}
       {error && <p className="mt-1 text-[0.5625rem] text-amber-500">{error}</p>}
     </div>
   );
@@ -1025,46 +1399,76 @@ function ParameterHeader({
   label,
   help,
   effective,
+  effectiveId,
   sendEnabled,
   onSendChange,
+  onReset,
 }: {
   label: string;
   help?: string;
   effective?: string;
-  sendEnabled: boolean;
-  onSendChange: (enabled: boolean) => void;
+  effectiveId?: string;
+  sendEnabled?: boolean;
+  onSendChange?: (enabled: boolean) => void;
+  onReset?: () => void;
 }) {
   const { t: localizeUi } = useUiTranslation();
   return (
     <>
-      <div className="flex min-w-0 items-center justify-between gap-2">
+      {/* min-h-5: the send switch's height, so a field without one (Min P) lines up with its neighbours. */}
+      <div className="flex min-h-5 min-w-0 items-center justify-between gap-2">
         <span className="inline-flex min-w-0 items-center gap-1 text-[0.625rem] font-medium text-[var(--muted-foreground)]">
-          <span className="truncate">{label}</span>
+          {/* Wraps rather than cutting the name ("Temperatu…") when a wide editor makes its column narrow
+              (QC panel 8, V-82). */}
+          <span className="min-w-0 break-words">{label}</span>
           {help && <HelpTooltip text={help} size="0.625rem" />}
         </span>
-        <SettingsSwitch
-          ariaLabel={`Send ${label} parameter`}
-          checked={sendEnabled}
-          onChange={onSendChange}
-          labelPosition="start"
-          className="!gap-0 !rounded-md !p-0 hover:!bg-transparent"
-          title={
-            sendEnabled
-              ? localizeUi("ui.ui.parameterheader.thisParameterIsSentToTheModel")
-              : localizeUi("ui.ui.parameterheader.thisParameterIsNotSentToTheModel")
-          }
-        />
+        {onSendChange ? (
+          <SettingsSwitch
+            ariaLabel={`Send ${label} parameter`}
+            checked={sendEnabled !== false}
+            onChange={onSendChange}
+            labelPosition="start"
+            className="!gap-0 !rounded-md !p-0 hover:!bg-transparent"
+            title={
+              sendEnabled
+                ? localizeUi("ui.ui.parameterheader.thisParameterIsSentToTheModel")
+                : localizeUi("ui.ui.parameterheader.thisParameterIsNotSentToTheModel")
+            }
+          />
+        ) : null}
       </div>
-      {effective && (
-        // One line like the label: wrapping would push this column's input below its neighbour's.
-        <p
-          className="mt-1 truncate text-[0.625rem] text-[var(--muted-foreground)]"
-          title={effective}
-          data-effective-parameter={label}
-        >
-          {effective}
-        </p>
+      {(effective || onReset) && (
+        // Wraps rather than cuts the source off ("from conne…"); ParamInput keeps the inputs in line (QC panel 6 p4-05).
+        <div className="mt-1 flex min-w-0 items-start gap-2 text-[0.625rem] text-[var(--muted-foreground)]">
+          {effective && (
+            <p id={effectiveId} className="min-w-0 break-words" data-effective-parameter={label}>
+              {effective}
+            </p>
+          )}
+          {onReset && (
+            <button
+              type="button"
+              className="shrink-0 font-medium text-[var(--primary)] underline-offset-2 hover:underline"
+              aria-label={localizeUi("generationParameters.reset.label", { setting: label })}
+              data-parameter-reset=""
+              onClick={onReset}
+            >
+              {localizeUi("generationParameters.reset.button")}
+            </button>
+          )}
+        </div>
       )}
     </>
   );
+}
+
+/** Ollama's own address (port 11434, or a host named for it): its OpenAI endpoint ignores the extra samplers. */
+function isOllamaAddress(baseUrl: string | null | undefined): boolean {
+  try {
+    const url = new URL(baseUrl ?? "");
+    return url.port === "11434" || /(^|\.)ollama(\.|$)/i.test(url.hostname);
+  } catch {
+    return false;
+  }
 }

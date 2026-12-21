@@ -1,4 +1,5 @@
 import {
+  isJsonRecord,
   BUILT_IN_AGENTS,
   DEFAULT_AGENT_TOOLS,
   getDefaultAgentPrompt,
@@ -42,6 +43,9 @@ const TRANSFER_UNSAFE_AGENT_SETTING_KEYS = new Set([
   "spotifyExpiresAt",
   "spotifyScope",
   "youtubeApiKey",
+  // Music DJ folders are paths on this server device (#8901).
+  "customMusicExternalFolder",
+  "customMusicCharacterFolders",
   "sourceLorebookIds",
   "sourceFileIds",
   "writableLorebookId",
@@ -95,6 +99,16 @@ export function createDuplicateAgentInput(agent: AgentConfigRow) {
   const settings = sanitizeAgentSettingsForTransfer(effectiveSettings);
   if (typeof settings.author !== "string" || !settings.author.trim()) settings.author = "Unknown";
   const provider = settings.musicProvider ?? settings.musicPlayerSource;
+  const packageTemplate =
+    agent.type === "spotify" && Array.isArray(settings.promptTemplates)
+      ? settings.promptTemplates.find(
+          (option) =>
+            !!option &&
+            typeof option === "object" &&
+            (provider === option.id || settings.musicPlayerSource === `package:${option.id}`) &&
+            typeof option.promptTemplate === "string",
+        )
+      : null;
   const promptType =
     agent.type === "spotify" && (provider === "youtube" || provider === "custom")
       ? provider === "youtube"
@@ -110,7 +124,9 @@ export function createDuplicateAgentInput(agent: AgentConfigRow) {
     enabled: true,
     connectionId: agent.connectionId,
     imagePath: agent.imagePath,
-    promptTemplate: agent.promptTemplate.trim() ? agent.promptTemplate : getDefaultAgentPrompt(promptType),
+    promptTemplate: agent.promptTemplate.trim()
+      ? agent.promptTemplate
+      : (packageTemplate?.promptTemplate ?? getDefaultAgentPrompt(promptType)),
     settings,
     ...(resultType ? { resultType } : {}),
   };
@@ -121,10 +137,6 @@ export function sanitizeAgentSettingsForImport(settings: Record<string, unknown>
   const sanitized = sanitizeAgentSettingsForTransfer(settings);
   delete sanitized.enabledTools;
   return sanitized;
-}
-
-function isJsonRecord(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
 function parseAgentSettings(value: unknown): Record<string, unknown> {
@@ -241,4 +253,40 @@ export function createAgentFolderPackageFiles(agents: AgentTransferConfig[]): Zi
 
 export function createAgentFolderPackageFilename(name: string, fallback = "marinara-agent") {
   return `${sanitizeFolderSegment(name, fallback)}.agent.zip`;
+}
+
+function parseTransferSettings(value: unknown): Record<string, unknown> {
+  const isRecord = (input: unknown): input is Record<string, unknown> =>
+    !!input && typeof input === "object" && !Array.isArray(input);
+  if (isRecord(value)) return value;
+  if (typeof value === "string" && value.trim()) {
+    try {
+      const parsed = JSON.parse(value);
+      return isRecord(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
+
+/** An agent as an export file holds it (no connection, picture or enabled state of yours). */
+export function serializeAgentConfig(agent: AgentConfigRow): AgentTransferConfig {
+  const settings = sanitizeAgentSettingsForTransfer(parseTransferSettings(agent.settings));
+  if (typeof settings.author !== "string" || !settings.author.trim()) {
+    settings.author = "Unknown";
+  }
+  const resultType = typeof settings.resultType === "string" ? settings.resultType : undefined;
+  return {
+    type: agent.type,
+    name: agent.name,
+    description: agent.description,
+    phase: normalizeAgentPhaseForType(agent.type, agent.phase),
+    enabled: true,
+    connectionId: null,
+    imagePath: null,
+    promptTemplate: agent.promptTemplate,
+    settings,
+    ...(resultType ? { resultType } : {}),
+  };
 }

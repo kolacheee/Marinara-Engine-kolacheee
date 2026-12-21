@@ -1,6 +1,3 @@
-// ──────────────────────────────────────────────
-// Layout: Top Bar (polished, with hover glow)
-// ──────────────────────────────────────────────
 import {
   MessageSquareText,
   Home,
@@ -29,15 +26,20 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { LG_UP_QUERY } from "../../hooks/use-match-media";
 import { createPortal } from "react-dom";
+import { preloadRightPanel } from "./right-panel-panels";
 import { useTranslation } from "react-i18next";
 import { selectSidebarShown, useUIStore } from "../../stores/ui.store";
 import { useChatStore } from "../../stores/chat.store";
 import { cn } from "../../lib/utils";
+import { requestCloseAllSurfaces } from "../../lib/back-layers";
 import { YouTubePlayer } from "../chat/YouTubePlayer";
 import { LocalMusicPlayer } from "../chat/LocalMusicPlayer";
+import { PackageMusicPlayer } from "../music/PackageMusicPlayer";
 import { useInstalledCapabilityPackages } from "../../hooks/use-capability-packages";
 import { usePullToOpenOmnibar } from "../../hooks/use-pull-to-open-omnibar";
+import { useDismiss } from "../../hooks/use-dismiss";
 import { useMariEdgeGlow } from "../../hooks/use-mari-presence";
 import type { MariEdgeGlow } from "../../lib/mari-presence-seen";
 import type { PullTarget } from "../../lib/pull-to-open";
@@ -55,6 +57,7 @@ import {
   PersonalExtensionContributionsMenu,
   PersonalExtensionTopbarButtons,
 } from "./PersonalExtensionContributionsMenu";
+import { matchesMediaQuery } from "../../hooks/use-match-media";
 
 const SpotifyMiniPlayer = lazy(() =>
   import("../spotify/SpotifyMiniPlayer").then((module) => ({ default: module.SpotifyMiniPlayer })),
@@ -117,7 +120,7 @@ const SPOTIFY_TOPBAR_LAYOUT_BUFFER = 32;
 const PHONE_TOPBAR_QUERY = "(max-width: 639px)";
 const PHONE_OVERFLOW_HIDDEN_CLASS = "max-sm:hidden";
 // UX-16: a touch screen gets 44 px top-bar buttons, the minimum touch target.
-const TOPBAR_COARSE_TARGET_CLASS = "[@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11";
+const TOPBAR_COARSE_TARGET_CLASS = "touch:h-11 touch:w-11";
 const TOPBAR_BUTTON_CLASS = `mari-topbar-action relative flex h-8 w-8 items-center justify-center rounded-lg p-0 transition-all hover:bg-[var(--accent)] active:scale-95 ${TOPBAR_COARSE_TARGET_CLASS}`;
 const TOPBAR_PANEL_BUTTON_CLASS = `mari-topbar-action relative flex h-8 w-8 items-center justify-center rounded-lg p-0 transition-all duration-200 ${TOPBAR_COARSE_TARGET_CLASS}`;
 const TOPBAR_ACTIVE_BUTTON_CLASS = "bg-[var(--accent)] shadow-sm";
@@ -131,6 +134,7 @@ export function TopBar({ mobileTopbarNavigation }: { mobileTopbarNavigation: boo
   const mariEdgeGlow = useMariEdgeGlow();
   const { contributions } = usePersonalExtensionContributions();
   const sidebarOpen = useUIStore(selectSidebarShown);
+  const homeBrowserFullscreen = useUIStore((s) => s.homeBrowserFullscreen);
   const toggleSidebar = useUIStore((s) => s.toggleSidebar);
   const setOmnibarOpen = useUIStore((s) => s.setOmnibarOpen);
   const setSidebarOpen = useUIStore((s) => s.setSidebarOpen);
@@ -144,6 +148,7 @@ export function TopBar({ mobileTopbarNavigation }: { mobileTopbarNavigation: boo
   const characterDetailId = useUIStore((s) => s.characterDetailId);
   const lorebookDetailId = useUIStore((s) => s.lorebookDetailId);
   const presetDetailId = useUIStore((s) => s.presetDetailId);
+  const profileDetailId = useUIStore((s) => s.profileDetailId);
   const connectionDetailId = useUIStore((s) => s.connectionDetailId);
   const agentDetailId = useUIStore((s) => s.agentDetailId);
   const toolDetailId = useUIStore((s) => s.toolDetailId);
@@ -171,10 +176,14 @@ export function TopBar({ mobileTopbarNavigation }: { mobileTopbarNavigation: boo
     Boolean(characterDetailId) ||
     (characterLibraryOpen && cardLibraryKind === "characters");
   const panelContextActive: Record<RightPanelButtonPanel, boolean> = {
-    lorebooks: (rightPanelOpen && rightPanel === "lorebooks") || Boolean(lorebookDetailId),
+    lorebooks:
+      (rightPanelOpen && rightPanel === "lorebooks") ||
+      Boolean(lorebookDetailId) ||
+      (characterLibraryOpen && cardLibraryKind === "lorebooks"),
     presets:
       (rightPanelOpen && rightPanel === "presets") ||
       Boolean(presetDetailId) ||
+      Boolean(profileDetailId) ||
       Boolean(regexDetailId) ||
       Boolean(toolDetailId),
     connections: (rightPanelOpen && rightPanel === "connections") || Boolean(connectionDetailId),
@@ -191,6 +200,7 @@ export function TopBar({ mobileTopbarNavigation }: { mobileTopbarNavigation: boo
     !characterDetailId &&
     !lorebookDetailId &&
     !presetDetailId &&
+    !profileDetailId &&
     !connectionDetailId &&
     !agentDetailId &&
     !toolDetailId &&
@@ -239,7 +249,7 @@ export function TopBar({ mobileTopbarNavigation }: { mobileTopbarNavigation: boo
     (target: PullTarget) => {
       if (target === "search") return handleOmnibarClick();
       // The same door as Home's "Ask Professor Mari": the omnibar, straight in Mari's pane. The open editor
-      // stays open, because she arrives with what is on screen (M9).
+      // stays open, because she arrives with what is on screen.
       requestProfessorMariOpen();
     },
     [handleOmnibarClick],
@@ -255,12 +265,17 @@ export function TopBar({ mobileTopbarNavigation }: { mobileTopbarNavigation: boo
     [prepareMobileTopbarNavigation, toggleRightPanel],
   );
 
-  const handleHomeClick = useCallback(() => {
+  const handleHomeClick = useCallback(async () => {
     if (suppressHomeClickRef.current) {
       suppressHomeClickRef.current = false;
       return;
     }
 
+    // An editor's unsaved changes are asked about first, so Home never drops them; kept editing, Home stops.
+    const chatBefore = useChatStore.getState().activeChatId;
+    if (!(await requestCloseAllSurfaces())) return;
+    // A chat opened while an editor saved its way out is the newer choice: Home doesn't undo it.
+    if (useChatStore.getState().activeChatId !== chatBefore) return;
     window.dispatchEvent(new Event("marinara:home-professor-mari-close"));
     setActiveChatId(null);
     closeAllDetails();
@@ -270,19 +285,30 @@ export function TopBar({ mobileTopbarNavigation }: { mobileTopbarNavigation: boo
   }, [closeAllDetails, closeRightPanel, mobileTopbarNavigation, setActiveChatId, setSidebarOpen]);
 
   const handleTopbarPointerOver = (event: ReactPointerEvent<HTMLElement>) => {
-    if (event.pointerType !== "mouse") return;
     if (!(event.target instanceof Element)) return;
     const button = event.target.closest("[data-topbar-hover-key]");
     if (!(button instanceof HTMLElement) || !event.currentTarget.contains(button)) return;
 
     const nextKey = button.dataset.topbarHoverKey;
     if (!nextKey) return;
+    // Hover, or the pointerover a tap sends first, starts the panel code before the click.
+    preloadRightPanel(nextKey);
+    if (event.pointerType !== "mouse") return;
     setHoveredTopbarKey((current) => (current === nextKey ? current : nextKey));
   };
 
   const clearTopbarHover = useCallback(() => setHoveredTopbarKey(null), []);
 
+  const chatsActive = sidebarOpen && (!mobileTopbarNavigation || !rightPanelOpen);
   const overflowItems: TopbarOverflowItem[] = [
+    {
+      key: "chats",
+      icon: <MessageSquareText size={16} />,
+      iconClassName: "mari-panel-gradient--chats text-[var(--mari-panel-gradient-start)]",
+      label: localize("Chats"),
+      active: chatsActive,
+      onSelect: handleSidebarClick,
+    },
     {
       key: "characters",
       icon: <Users size={16} />,
@@ -337,7 +363,7 @@ export function TopBar({ mobileTopbarNavigation }: { mobileTopbarNavigation: boo
       const headerWidth = header.getBoundingClientRect().width;
       const leftControlsWidth = leftControls.getBoundingClientRect().width;
       const rightNavWidth = rightNav.getBoundingClientRect().width;
-      const minPlayerWidth = window.matchMedia("(min-width: 1024px)").matches
+      const minPlayerWidth = matchesMediaQuery(LG_UP_QUERY)
         ? SPOTIFY_TOPBAR_MIN_WIDTH_WITH_VOLUME
         : SPOTIFY_TOPBAR_MIN_WIDTH;
 
@@ -383,7 +409,6 @@ export function TopBar({ mobileTopbarNavigation }: { mobileTopbarNavigation: boo
     };
   }, [clearTopbarHover]);
 
-  const chatsActive = sidebarOpen && (!mobileTopbarNavigation || !rightPanelOpen);
   const chatsButton = (
     <button
       key="chats"
@@ -393,6 +418,8 @@ export function TopBar({ mobileTopbarNavigation }: { mobileTopbarNavigation: boo
       data-topbar-hover-key="chats"
       className={cn(
         TOPBAR_BUTTON_CLASS,
+        // On a phone, Chats is the first row of the menu instead (overflowItems), beside the other panels.
+        PHONE_OVERFLOW_HIDDEN_CLASS,
         chatsActive
           ? cn(TOPBAR_ACTIVE_BUTTON_CLASS, !mobileTopbarNavigation && "mari-topbar-chat-gradient-icon")
           : cn(
@@ -461,11 +488,13 @@ export function TopBar({ mobileTopbarNavigation }: { mobileTopbarNavigation: boo
       className={cn(
         "mari-topbar relative z-10 flex h-12 flex-shrink-0 items-center justify-between bg-[var(--marinara-topbar-surface)] px-3 backdrop-blur-sm",
         mobileTopbarNavigation ? "touch-none" : "select-none",
+        // A Home package in fullscreen takes the whole screen (HomeBrowserHub).
+        homeBrowserFullscreen && "hidden",
       )}
     >
       {/* Subtle bottom border only */}
       <div className="absolute inset-x-0 bottom-0 h-px bg-[var(--marinara-topbar-border)]" />
-      {/* Mari is busy or has a result you have not seen: a thin line in her state colour (P2). */}
+      {/* Mari is busy or has a result you have not seen: a thin line in her state colour. */}
       {mariEdgeGlow ? (
         <span
           aria-hidden="true"
@@ -494,6 +523,7 @@ export function TopBar({ mobileTopbarNavigation }: { mobileTopbarNavigation: boo
             <LocalMusicPlayer />
           </>
         ) : null}
+        <PackageMusicPlayer />
         <MariTopbarStatus state={mariEdgeGlow} />
         <CombatTopbarControls />
       </div>
@@ -612,7 +642,7 @@ export function TopBar({ mobileTopbarNavigation }: { mobileTopbarNavigation: boo
       <span aria-live="polite" className="sr-only">
         {mariEdgeGlow ? localize(MARI_EDGE_GLOW_LABEL[mariEdgeGlow]) : ""}
       </span>
-      {/* Phones pull with a finger, desktop drags with the mouse from empty bar space (M18). */}
+      {/* Phones pull with a finger, desktop drags with the mouse from empty bar space. */}
       <OmnibarPullDrop visuals={pull.visuals} edgeGlow={mariEdgeGlow} />
     </>
   );
@@ -663,11 +693,6 @@ function TopbarMoreMenu({
   const menuId = useId();
   const label = t("navigation.topbar.more");
 
-  const close = useCallback((restoreFocus: boolean) => {
-    setOpen(false);
-    if (restoreFocus) requestAnimationFrame(() => triggerRef.current?.focus());
-  }, []);
-
   const openMenu = (focus: "first" | "last" | null) => {
     setMenuTop(Math.round(headerRef.current?.getBoundingClientRect().bottom ?? 48));
     initialFocusRef.current = focus;
@@ -686,20 +711,23 @@ function TopbarMoreMenu({
     const activeRow = rows.find((row) => row.dataset.active === "true");
     (target === "last" ? rows.at(-1) : target === "first" ? rows[0] : (activeRow ?? rows[0]))?.focus();
 
-    const closeOnOutsidePress = (event: PointerEvent) => {
-      const node = event.target;
-      if (!(node instanceof Node)) return;
-      if (triggerRef.current?.contains(node) || menuRef.current?.contains(node)) return;
-      setOpen(false);
-    };
     const closeOnViewportChange = () => setOpen(false);
-    document.addEventListener("pointerdown", closeOnOutsidePress);
     window.addEventListener("orientationchange", closeOnViewportChange);
-    return () => {
-      document.removeEventListener("pointerdown", closeOnOutsidePress);
-      window.removeEventListener("orientationchange", closeOnViewportChange);
-    };
+    return () => window.removeEventListener("orientationchange", closeOnViewportChange);
   }, [open]);
+  // Escape and a press outside close it; focus that was in the menu goes back to More. More toggles the menu itself.
+  useDismiss(
+    menuRef,
+    open,
+    () => {
+      const active = menuRef.current?.ownerDocument.activeElement;
+      setOpen(false);
+      if (!active || active === active.ownerDocument.body || menuRef.current?.contains(active)) {
+        triggerRef.current?.focus();
+      }
+    },
+    { openerRef: triggerRef, openerInside: true, back: false },
+  );
 
   const handleTriggerKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
@@ -728,23 +756,17 @@ function TopbarMoreMenu({
         event.preventDefault();
         focusAt(rows.length - 1);
         break;
-      case "Escape":
-        if (event.nativeEvent.isComposing) return;
-        event.preventDefault();
-        event.stopPropagation();
-        close(true);
-        break;
       case "Tab":
         // Let native traversal continue from the trigger after the portal closes.
         triggerRef.current?.focus();
-        close(false);
+        setOpen(false);
         break;
     }
   };
 
   const select = (item: TopbarOverflowItem) => {
     if (!item.key.startsWith("extension:")) triggerRef.current?.focus({ preventScroll: true });
-    close(false);
+    setOpen(false);
     item.onSelect();
     requestAnimationFrame(() => {
       if (document.activeElement === document.body) triggerRef.current?.focus({ preventScroll: true });
@@ -762,8 +784,6 @@ function TopbarMoreMenu({
       style={{
         top: menuTop + 4,
         maxHeight: `calc(100dvh - ${menuTop + 12}px)`,
-        backgroundColor: "var(--background)",
-        backgroundImage: "linear-gradient(var(--card), var(--card))",
       }}
       className="mari-chrome-token-scope fixed right-[max(0.5rem,var(--mari-safe-area-inset-right))] z-[9000] w-[min(16.5rem,calc(100vw-1rem))] overflow-y-auto overscroll-contain rounded-xl border border-[var(--marinara-chat-chrome-panel-border)] p-1.5 text-[var(--foreground)] shadow-2xl"
     >
@@ -808,7 +828,7 @@ function TopbarMoreMenu({
         ref={triggerRef}
         type="button"
         data-topbar-more=""
-        onClick={() => (open ? close(false) : openMenu(null))}
+        onClick={() => (open ? setOpen(false) : openMenu(null))}
         onKeyDown={handleTriggerKeyDown}
         aria-haspopup="menu"
         aria-expanded={open}

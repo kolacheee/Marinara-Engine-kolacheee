@@ -1,12 +1,21 @@
 // ──────────────────────────────────────────────
 // Modal: Create Character (avatar + name only)
 // ──────────────────────────────────────────────
-import { useState, useRef } from "react";
+import { pickFiles } from "../../lib/pick-files";
+import { useId, useState, useRef } from "react";
 import { Modal } from "../ui/Modal";
+import { SHEET_BUTTON_PRIMARY, SHEET_BUTTON_QUIET } from "../ui/neutral-surface-styles";
+import { showConfirmDialog } from "../../lib/app-dialogs";
+import { readBlobAsDataUrl } from "../../lib/read-file";
 import { useCreateCharacter, useUploadAvatar } from "../../hooks/use-characters";
 import { useUIStore } from "../../stores/ui.store";
-import { Loader2, Sparkles, User, Camera } from "lucide-react";
+import { UserPlus } from "lucide-react";
+import { CreateCardAvatarPicker } from "./CreateCardAvatarPicker";
 import { useTranslation as useUiTranslation } from "react-i18next";
+import { Spinner } from "../ui/Spinner";
+import type { SourceRectAvatarCrop } from "@marinara-engine/shared";
+import { defaultAvatarCropFor } from "../../lib/avatar-default-crop";
+import { getAvatarCropStyle } from "../../lib/utils";
 
 interface Props {
   open: boolean;
@@ -16,25 +25,57 @@ interface Props {
 
 export function CreateCharacterModal({ open, onClose, defaultName = "" }: Props) {
   const { t: localizeUi } = useUiTranslation();
+  const nameId = useId();
   const createCharacter = useCreateCharacter();
   const uploadAvatar = useUploadAvatar();
   const openCharacterDetail = useUIStore((s) => s.openCharacterDetail);
 
   const [name, setName] = useState(defaultName);
   const [avatarDataUrl, setAvatarDataUrl] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  // A tall picture starts framed near its top, so the head is not cut at the middle (QC panel 5, p3-14).
+  const [avatarCrop, setAvatarCrop] = useState<SourceRectAvatarCrop | null>(null);
+  const pickedRef = useRef<string | null>(null);
 
   const reset = () => {
     setName("");
     setAvatarDataUrl(null);
+    setAvatarCrop(null);
+    pickedRef.current = null;
   };
 
-  const handleAvatarPick = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  // Pull, backdrop, Esc and Cancel all ask before throwing away typed input.
+  const guardedClose = async () => {
+    const dirty = name.trim() !== defaultName.trim() || avatarDataUrl !== null;
+    if (
+      dirty &&
+      !(await showConfirmDialog({
+        title: localizeUi("ui.stateEditor.discard.title"),
+        message: localizeUi("ui.stateEditor.discard.message"),
+        confirmLabel: localizeUi("ui.stateEditor.discard.confirm"),
+        cancelLabel: localizeUi("ui.stateEditor.discard.cancel"),
+        tone: "destructive",
+      }))
+    )
+      return;
+    onClose();
+    reset();
+  };
+
+  const handleAvatarPick = (files: FileList) => {
+    const file = files[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => setAvatarDataUrl(reader.result as string);
-    reader.readAsDataURL(file);
+    // A file that can't be read leaves the avatar as it was.
+    void readBlobAsDataUrl(file).then(
+      (dataUrl) => {
+        setAvatarDataUrl(dataUrl);
+        setAvatarCrop(null);
+        pickedRef.current = dataUrl;
+        void defaultAvatarCropFor(dataUrl).then((crop) => {
+          if (pickedRef.current === dataUrl) setAvatarCrop(crop);
+        });
+      },
+      () => undefined,
+    );
   };
 
   const handleCreate = async () => {
@@ -68,7 +109,11 @@ export function CreateCharacterModal({ open, onClose, defaultName = "" }: Props)
       // Upload avatar if one was selected
       if (charId && avatarDataUrl) {
         try {
-          await uploadAvatar.mutateAsync({ id: charId, avatar: avatarDataUrl });
+          await uploadAvatar.mutateAsync({
+            id: charId,
+            avatar: avatarDataUrl,
+            ...(avatarCrop ? { data: { extensions: { avatarCrop } } } : {}),
+          });
         } catch {
           // non-fatal — character still created
         }
@@ -89,34 +134,44 @@ export function CreateCharacterModal({ open, onClose, defaultName = "" }: Props)
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={guardedClose}
       title={localizeUi("ui.modals.createcharactermodal.createCharacter")}
       width="max-w-sm"
+      closeButtonClassName="max-sm:hidden"
+      footer={
+        <>
+          <button
+            onClick={handleCreate}
+            disabled={!name.trim() || createCharacter.isPending}
+            className={SHEET_BUTTON_PRIMARY}
+          >
+            {createCharacter.isPending ? <Spinner size="sm" /> : <UserPlus size="0.75rem" />}
+            {localizeUi("ui.modals.createcharactermodal.createCharacter")}
+          </button>
+          <button onClick={guardedClose} className={SHEET_BUTTON_QUIET}>
+            {localizeUi("chat.delete.dialog.cancel")}
+          </button>
+        </>
+      }
     >
       <div className="flex flex-col items-center gap-4">
-        {/* Avatar picker */}
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          className="mari-chrome-accent-tile mari-accent-animated group relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full transition-transform hover:scale-105"
-        >
-          {avatarDataUrl ? (
-            <img src={avatarDataUrl} alt={localizeUi("editor.avatar.label")} className="h-full w-full object-cover" />
-          ) : (
-            <User size="2.25rem" className="text-current" />
-          )}
-          <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-            <Camera size="1.25rem" className="text-white" />
-          </div>
-        </button>
-        <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarPick} />
+        {/* Avatar picker, the same as in Create persona (panel 7 p10-16) */}
+        <CreateCardAvatarPicker
+          avatarDataUrl={avatarDataUrl}
+          imageStyle={getAvatarCropStyle(avatarCrop)}
+          onChoose={() => pickFiles({ accept: "image/*", onSelect: handleAvatarPick })}
+        />
+        <p className="w-full text-xs text-[var(--muted-foreground)]">
+          {localizeUi("ui.modals.createcharactermodal.explain")}
+        </p>
 
         {/* Name */}
         <div className="w-full">
-          <label className="mb-1 block text-xs font-medium text-[var(--muted-foreground)]">
+          <label htmlFor={nameId} className="mb-1 block text-xs font-medium text-[var(--muted-foreground)]">
             {localizeUi("ui.modals.createcharactermodal.name")}
           </label>
           <input
+            id={nameId}
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={localizeUi("ui.modals.createcharactermodal.characterName")}
@@ -124,33 +179,8 @@ export function CreateCharacterModal({ open, onClose, defaultName = "" }: Props)
             onKeyDown={(e) => {
               if (e.key === "Enter") handleCreate();
             }}
-            className="w-full rounded-lg bg-[var(--secondary)] px-3 py-2 text-sm outline-none ring-1 ring-transparent transition-shadow focus:ring-[var(--primary)]"
+            className="w-full rounded-lg bg-[var(--secondary)] px-3 py-2 text-sm outline-none ring-1 ring-transparent transition-shadow focus:ring-[var(--primary)] max-sm:text-base"
           />
-        </div>
-
-        {/* Footer */}
-        <div className="flex w-full justify-end gap-2 border-t border-[var(--border)] pt-3">
-          <button
-            onClick={() => {
-              onClose();
-              reset();
-            }}
-            className="rounded-lg px-4 py-2 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)]"
-          >
-            {localizeUi("chat.delete.dialog.cancel")}
-          </button>
-          <button
-            onClick={handleCreate}
-            disabled={!name.trim() || createCharacter.isPending}
-            className="flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-xs font-medium text-[var(--primary-foreground)] transition-all hover:opacity-90 disabled:opacity-50"
-          >
-            {createCharacter.isPending ? (
-              <Loader2 size="0.75rem" className="animate-spin" />
-            ) : (
-              <Sparkles size="0.75rem" />
-            )}
-            {localizeUi("ui.modals.createcharactermodal.create")}
-          </button>
         </div>
       </div>
     </Modal>

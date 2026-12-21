@@ -1,10 +1,8 @@
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { isolateSyncedUISettings, seedUIState } from "./ui-state-fixture.js";
+import { chooseFiles } from "./file-chooser.js";
 
-const APP_VERSION = (
-  JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }
-).version;
 const ACCENT = "#36cdde";
 type Kind = "character" | "persona" | "lorebook" | "preset" | "connection" | "agent";
 const paths: Record<Kind, string> = {
@@ -17,7 +15,6 @@ const paths: Record<Kind, string> = {
 };
 
 async function prepare(page: Page) {
-  await isolateSyncedUISettings(page);
   await page.route("**/api/access/status", (route) =>
     route.fulfill({
       json: {
@@ -32,15 +29,7 @@ async function prepare(page: Page) {
       },
     }),
   );
-  await seedUIState(page, {
-    hasCompletedOnboarding: true,
-    sidebarOpen: false,
-    rightPanelOpen: false,
-    appAccentPulseMode: false,
-    appAccentColor: ACCENT,
-    theme: "dark",
-  });
-  await page.addInitScript((version) => localStorage.setItem("marinara:whats-new:seen-version", version), APP_VERSION);
+  await prepareApp(page, { ui: { appAccentPulseMode: false, appAccentColor: ACCENT, theme: "dark" } });
   await page.goto("/");
   await expect(page.locator('[data-component="AppShell"]')).toBeVisible();
 }
@@ -139,6 +128,29 @@ test("all six editors share the dark sidebar surface and preserve theme override
           }),
         )
         .toBe(true);
+      // Sections and fields are mixed from the editor's grey shell, never from the navy app background: none of them
+      // leans bluer than the shell itself (blue minus the larger of red and green, in sRGB 0-1).
+      const leans = await editor.evaluate((element) => {
+        const lean = (color: string) => {
+          const [r, g, b] = color.match(/-?[\d.]+/g)!.map(Number);
+          return (b! - Math.max(r!, g!)) * (color.startsWith("color(") ? 1 : 1 / 255);
+        };
+        const shell = lean(getComputedStyle(element).backgroundColor);
+        // Accent-coloured controls (Save, the selected tab) follow the animated app accent, so they are left out.
+        const neutral =
+          ".mari-editor-panel, input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), textarea, " +
+          ".mari-editor-action:not(.mari-editor-action--primary, .mari-editor-action--accent, [aria-selected='true'], [aria-pressed='true'])";
+        const ranked = [...element.querySelectorAll(neutral)]
+          .map((node) => ({
+            lean: lean(getComputedStyle(node).backgroundColor),
+            name: `${node.tagName}.${node.className}`,
+          }))
+          .sort((a, b) => b.lean - a.lean);
+        return { shell, worst: ranked[0]?.lean ?? shell, name: ranked[0]?.name ?? "" };
+      });
+      expect(leans.worst, `${kind}: ${leans.name.slice(0, 120)} leans bluer than the shell`).toBeLessThanOrEqual(
+        leans.shell + 0.004,
+      );
       await editor.screenshot({ path: info.outputPath(`${kind}-dark.png`), animations: "disabled" });
     }
     const editor = await open(page, "character", entries[0]![1]);
@@ -283,7 +295,10 @@ for (const kind of ["character", "persona"] as const) {
   });
 }
 
-test("persona avatar removal preserves unsaved fields and survives reload", async ({ page, request }, info) => {
+test("persona avatar removal preserves unsaved fields and survives reload @desktop-only", async ({
+  page,
+  request,
+}, info) => {
   const id = await create(request, "persona", { name: "Removable persona", description: "Saved description" });
   try {
     const uploaded = await request.post(`${paths.persona}/${id}/avatar`, {
@@ -301,7 +316,8 @@ test("persona avatar removal preserves unsaved fields and survives reload", asyn
     const pendingSave = new Promise<void>((resolve) => {
       releaseSave = resolve;
     });
-    const saveUrl = `**${paths.persona}/${id}`;
+    // Persona saves go through the card door (#10015 D4d-2a), like character saves.
+    const saveUrl = `**${paths.character}/${id}`;
     await page.route(saveUrl, async (route) => {
       if (route.request().method() === "PATCH") await pendingSave;
       await route.continue();
@@ -375,7 +391,11 @@ test("persona avatar removal progress belongs to the active editor session", asy
     const owner = ids[0]!;
     const next = ids[1]!;
     await prepare(page);
+    // Load the next persona's card once, so the forced switch below renders its editor in the first frame instead
+    // of the loading view (personas read their card per id since #10015 D4d-2a).
+    await open(page, "persona", next);
     const editor = await open(page, "persona", owner);
+    await expect(editor.locator(".mari-editor-title-input")).toHaveValue("Removal owner");
     await page.route(`**${paths.persona}/${owner}/avatar`, async (route) => {
       if (route.request().method() === "DELETE") await pendingRemoval;
       await route.continue();
@@ -389,8 +409,11 @@ test("persona avatar removal progress belongs to the active editor session", asy
       .click();
     await expect(remove).toHaveText(/Removing/u);
     await expect(remove).toBeDisabled();
-    const replace = editor.locator('[data-editor-section="metadata"] fieldset').nth(1).locator("button").first();
-    await expect(replace).toHaveText("Upload avatar");
+    // The fieldset starts with the "Go to Gallery" link since #9621.
+    const replace = editor
+      .locator('[data-editor-section="metadata"] fieldset')
+      .nth(1)
+      .getByRole("button", { name: "Upload avatar", exact: true });
     await expect(replace).toBeDisabled();
     await expect(replace).toHaveAttribute("aria-busy", "false");
     // Normal navigation waits for the mutation. Force the parent selection to
@@ -436,22 +459,18 @@ test("persona avatar removal progress belongs to the active editor session", asy
       if (route.request().method() === "POST") await pendingUpload;
       await route.continue();
     });
-    await nextEditor
-      .locator('input[type="file"][accept="image/*"]')
-      .first()
-      .setInputFiles({
-        name: "replacement.png",
-        mimeType: "image/png",
-        buffer: Buffer.from(
-          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a2ioAAAAASUVORK5CYII=",
-          "base64",
-        ),
-      });
     const nextReplace = nextEditor
       .locator('[data-editor-section="metadata"] fieldset')
       .nth(1)
-      .locator("button")
-      .first();
+      .getByRole("button", { name: /^Upload(ing)? avatar/u });
+    await chooseFiles(nextReplace, {
+      name: "replacement.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a2ioAAAAASUVORK5CYII=",
+        "base64",
+      ),
+    });
     await expect(nextReplace).toHaveText("Uploading avatar…");
     await expect(nextReplace).toBeDisabled();
     await expect(nextReplace).toHaveAttribute("aria-busy", "true");
@@ -468,7 +487,48 @@ test("persona avatar removal progress belongs to the active editor session", asy
   }
 });
 
-test("greeting image conversion reuses its saved mapping after reverting and saving", async ({ page, request }) => {
+test("character picture band is locked while its avatar uploads, as for personas", async ({ page, request }) => {
+  let releaseUpload = () => {};
+  const pendingUpload = new Promise<void>((resolve) => {
+    releaseUpload = resolve;
+  });
+  const id = await create(request, "character", { data: { name: "Upload lock" } });
+  try {
+    await prepare(page);
+    const editor = await open(page, "character", id);
+    await expect(editor.locator(".mari-editor-title-input")).toHaveValue("Upload lock");
+    await page.route(`**${paths.character}/${id}/avatar`, async (route) => {
+      if (route.request().method() === "POST") await pendingUpload;
+      await route.continue();
+    });
+    const band = editor.locator('[data-editor-section="metadata"] fieldset');
+    await expect(band).toHaveCount(1);
+    // A fieldset is not a form control to Playwright, so its own disabled state is read from the DOM.
+    const bandDisabled = () => band.evaluate((element) => (element as HTMLFieldSetElement).disabled);
+    expect(await bandDisabled()).toBe(false);
+    await chooseFiles(band.getByRole("button", { name: "Upload avatar", exact: true }), {
+      name: "avatar.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a2ioAAAAASUVORK5CYII=",
+        "base64",
+      ),
+    });
+    await expect(band.getByRole("button", { name: /^Upload(ing)? avatar/u })).toHaveText("Uploading avatar…");
+    await expect.poll(bandDisabled).toBe(true);
+    releaseUpload();
+    await expect(band.getByRole("button", { name: /^Upload(ing)? avatar/u })).toHaveText("Upload avatar");
+    await expect.poll(bandDisabled).toBe(false);
+  } finally {
+    releaseUpload();
+    await request.delete(`${paths.character}/${id}`).catch(() => undefined);
+  }
+});
+
+test("greeting image conversion reuses its saved mapping after reverting and saving @desktop-only", async ({
+  page,
+  request,
+}) => {
   const url = "https://images.example/greeting.png";
   const file = "saved-greeting.png";
   const id = await create(request, "character", { data: { name: "Greeting toggle", first_mes: `![image](${url})` } });
@@ -507,28 +567,35 @@ test("greeting image conversion reuses its saved mapping after reverting and sav
   }
 });
 
-test("stock preset copy action stays centered", async ({ page, request }, info) => {
-  const response = await request.get("/api/prompts");
-  const presets = (await response.json()) as { id: string; name: string }[];
-  const stock = presets.find((preset) => /Marinara.*Universal/u.test(preset.name));
+test("the built-in preset opens in the editor and restores its defaults", async ({ page, request }, info) => {
+  const presets = (await (await request.get("/api/prompts")).json()) as { id: string; systemKey?: string }[];
+  const stock = presets.find((preset) => preset.systemKey === "marinara-universal-preset");
   expect(stock).toBeTruthy();
-  await prepare(page);
-  const editor = await open(page, "preset", stock!.id);
-  const button = editor.getByRole("button", { name: "Create editable copy", exact: true });
-  await expect(button).toBeVisible();
-  const align = await button.evaluate((element) => {
-    const button = element.getBoundingClientRect();
-    const row = element.parentElement!.getBoundingClientRect();
-    const controls = Array.from(element.parentElement!.children).map((child) => child.getBoundingClientRect());
-    return {
-      buttonCenter: button.x + button.width / 2,
-      rowCenter: row.x + row.width / 2,
-      wrapped: Math.abs(controls[0]!.y - button.y) > 2,
-    };
-  });
-  if (align.wrapped) expect(Math.abs(align.buttonCenter - align.rowCenter)).toBeLessThanOrEqual(1);
-  await expect(button).toHaveCSS("margin-right", "0px");
-  await page.screenshot({ path: info.outputPath("stock-preset-copy.png"), animations: "disabled" });
+  const url = `/api/prompts/${stock!.id}`;
+  try {
+    const reset = await request.post(`${url}/restore-defaults`);
+    expect(reset.ok(), await reset.text()).toBeTruthy();
+    const bundled = (await reset.json()) as { description: string };
+    const edit = await request.patch(url, { data: { description: "Edited built-in preset" } });
+    expect(edit.ok(), await edit.text()).toBeTruthy();
+    await prepare(page);
+    const editor = await open(page, "preset", stock!.id);
+    await expect(
+      editor.getByText("The built-in preset leaves generation settings to each model and chat."),
+    ).toBeVisible();
+    await expect(editor.getByRole("button", { name: "Delete preset", exact: true })).toHaveCount(0);
+    const restore = editor.getByRole("button", { name: "Restore defaults", exact: true });
+    await expect(restore).toBeVisible();
+    await page.screenshot({ path: info.outputPath("built-in-preset-editor.png"), animations: "disabled" });
+    await restore.click();
+    const dialog = page.getByRole("dialog", { name: "Restore defaults", exact: true });
+    await dialog.getByRole("button", { name: "Restore defaults", exact: true }).click();
+    await expect(restore).toHaveCount(0);
+    const restored = (await (await request.get(url)).json()) as { description: string };
+    expect(restored.description).toBe(bundled.description);
+  } finally {
+    await request.post(`${url}/restore-defaults`);
+  }
 });
 
 for (const peer of ["privateNetwork", "internet"] as const) {
@@ -550,7 +617,7 @@ for (const peer of ["privateNetwork", "internet"] as const) {
     );
     await page.reload();
     const banner = page
-      .locator("div.fixed.z-\\[9999\\]")
+      .locator("div.fixed.z-\\(--mari-layer-popup\\)")
       .filter({ has: page.getByText("Others can open Marinara without a password", { exact: true }) });
     await expect(banner).toBeVisible();
     const icon = banner.locator("svg").first();

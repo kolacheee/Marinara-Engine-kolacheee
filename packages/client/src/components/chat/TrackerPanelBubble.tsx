@@ -1,9 +1,7 @@
-// ──────────────────────────────────────────────
 // Trackers button for chats using the Tracker Panel
 //
 // This replaces the standard tracker window's button while the panel is selected.
 // It opens the panel or closes it, and its place saves with the chat like every other bubble.
-// ──────────────────────────────────────────────
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TrackerPanelIcon } from "../ui/TrackerPanelIcon";
@@ -16,7 +14,8 @@ import {
   getPhoneBubbleSlot,
 } from "../../lib/floating-window-layout";
 import { BUBBLE_SNAP_GAP_PX } from "../../lib/window-bubble-snap";
-import { useMatchMedia } from "../../hooks/use-match-media";
+import { PHONE_LAYOUT_QUERY, useMatchMedia } from "../../hooks/use-match-media";
+import { useOverhaulLook } from "../../stores/overhaul.store";
 import { closeTrackerPanel } from "../../lib/tracker-panel-surface";
 import { useUIStore } from "../../stores/ui.store";
 import {
@@ -28,7 +27,7 @@ import {
 
 export function TrackerPanelBubble({ chatId, phoneSlot = 0 }: { chatId: string; phoneSlot?: number }) {
   const { t } = useTranslation();
-  const phoneLayout = useMatchMedia("(max-width: 767px)");
+  const phoneLayout = useMatchMedia(PHONE_LAYOUT_QUERY);
   const phoneBounds = usePhoneBubbleBounds(phoneLayout);
   const windowBounds = useWindowBubbleBounds(!phoneLayout);
   const bounds = phoneLayout ? phoneBounds : windowBounds;
@@ -38,6 +37,7 @@ export function TrackerPanelBubble({ chatId, phoneSlot = 0 }: { chatId: string; 
   const open = useFloatingWindowStore((state) => state.open[TRACKER_PANEL_BUBBLE_ID] === true);
   const panelOnLeft = useUIStore((state) => state.trackerPanelSide === "left");
   const bubbleRef = useRef<HTMLButtonElement | null>(null);
+  const overhaulLook = useOverhaulLook();
   const [size, setSize] = useState(PHONE_BUBBLE_SIZE_PX);
   const wasOpenRef = useRef(open);
 
@@ -62,6 +62,33 @@ export function TrackerPanelBubble({ chatId, phoneSlot = 0 }: { chatId: string; 
     ? getBubbleRowSlot(bounds, 0, { size: WINDOW_BUBBLE_SIZE_PX, gap: BUBBLE_SNAP_GAP_PX })
     : { x: bounds.left, y: bounds.top };
 
+  // The new layout on a computer: no movable button. A closed panel folds into a tab on its own edge, and the
+  // panel's header closes it (owner, Dec 6: the extra button on the backdrop, opposite the panel, was in the way).
+  if (overhaulLook && !phoneLayout) {
+    if (open) return null;
+    return (
+      <button
+        ref={bubbleRef}
+        type="button"
+        className="ov-trk-tab"
+        data-side={panelOnLeft ? "left" : "right"}
+        data-tracker-panel-toggle="tab"
+        style={
+          panelOnLeft
+            ? { top: bounds.top, left: bounds.left }
+            : { top: bounds.top, right: Math.max(0, window.innerWidth - bounds.right) }
+        }
+        title={t("ui.trackerPanel.header.open")}
+        aria-label={t("ui.trackerPanel.header.open")}
+        aria-expanded={false}
+        onClick={() => useFloatingWindowStore.getState().openWindow(TRACKER_PANEL_BUBBLE_ID, null, { focus: false })}
+      >
+        <TrackerPanelIcon size="1rem" className="shrink-0" aria-hidden="true" />
+        <span className="ov-trk-tab__label">{t("ui.panels.trackerpanelappearancedrawer.trackerPanel")}</span>
+      </button>
+    );
+  }
+
   return (
     <WindowBubble
       buttonRef={bubbleRef}
@@ -76,9 +103,9 @@ export function TrackerPanelBubble({ chatId, phoneSlot = 0 }: { chatId: string; 
       size={phoneLayout ? PHONE_BUBBLE_SIZE_PX : WINDOW_BUBBLE_SIZE_PX}
       onSizeChange={setSize}
       icon={<TrackerPanelIcon size="1.05rem" className="shrink-0" />}
-      label={t("chat.trackerWindow.title")}
-      ariaLabel={t("chat.trackerWindow.title")}
-      tooltip={t("chat.trackerWindow.title")}
+      label={t("ui.panels.trackerpanelappearancedrawer.trackerPanel")}
+      ariaLabel={t("ui.panels.trackerpanelappearancedrawer.trackerPanel")}
+      tooltip={t("ui.panels.trackerpanelappearancedrawer.trackerPanel")}
       expanded={open}
       zIndex={phoneLayout ? PHONE_BUBBLE_Z_INDEX : FLOATING_WINDOW_Z_BASE}
       attributes={{

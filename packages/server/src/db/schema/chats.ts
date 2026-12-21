@@ -1,6 +1,3 @@
-// ──────────────────────────────────────────────
-// Schema: Chats, Messages & Folders
-// ──────────────────────────────────────────────
 import { fileTable, text, integer, vectorText } from "../file-schema.js";
 
 export const chatFolders = fileTable("chat_folders", {
@@ -10,6 +7,8 @@ export const chatFolders = fileTable("chat_folders", {
   color: text("color").notNull().default(""),
   sortOrder: integer("sort_order").notNull().default(0),
   collapsed: text("collapsed").notNull().default("false"),
+  /** The folder this one sits inside (#10402); null at the top level. Older rows have none. */
+  parentId: text("parent_id"),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
@@ -36,6 +35,16 @@ export const chats = fileTable("chats", {
   sortOrder: integer("sort_order").notNull().default(0),
   /** Timestamp of the newest saved message; null until the chat has messages. */
   lastMessageAt: text("last_message_at"),
+  /**
+   * How many messages the chat holds (the chat lists' Messages column and sort). Kept in step by every message write;
+   * null until counted (chats from before Dec 2026 are counted once, in the background: chat-message-counts.ts).
+   */
+  messageCount: integer("message_count"),
+  /**
+   * A branch: how many of its messages are the history it copied from its parent at the fork, so a group's total
+   * counts each message once. Null when the chat is not a branch, or not counted yet.
+   */
+  branchCopiedCount: integer("branch_copied_count"),
   /** Pre-computed semantic embedding of the chat's name/tags/summary (JSON float[]), null until vectorized (#4768) */
   embedding: text("embedding"),
   /**
@@ -51,6 +60,16 @@ export const chats = fileTable("chats", {
    * chats.storage.ts for the monotonicity argument.
    */
   writeOrdinalCounter: integer("write_ordinal_counter"),
+  /**
+   * Set when the chat was moved to Recently deleted (ISO time). A trashed chat keeps all its rows so it can be
+   * restored, is left out of every list, and is removed for good after the message trash's retention period.
+   */
+  deletedAt: text("deleted_at"),
+  /**
+   * Set when the chat was archived (ISO time). An archived chat leaves the normal chat lists and Home's Recent chats,
+   * and shows under the chat list's "Archived" filter; search still finds it. Null for every other chat.
+   */
+  archivedAt: text("archived_at"),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
@@ -117,7 +136,7 @@ export const conversationNotes = fileTable("conversation_notes", {
   createdAt: text("created_at").notNull(),
 });
 
-// ── Memory Chunks: embedded conversation fragments for semantic recall ──
+// Memory Chunks: embedded conversation fragments for semantic recall
 export const memoryChunks = fileTable("memory_chunks", {
   id: text("id").primaryKey(),
   chatId: text("chat_id")
@@ -140,7 +159,34 @@ export const memoryChunks = fileTable("memory_chunks", {
   createdAt: text("created_at").notNull(),
 });
 
-// ── Message trash: user-deleted messages kept for restore (purged after 30 days) ──
+// Chat summary entries (#10629): one row per entry, moved out of `chats.metadata.summaryEntries`
+export const chatSummaryEntries = fileTable("chat_summary_entries", {
+  id: text("id").primaryKey(),
+  chatId: text("chat_id")
+    .notNull()
+    .references(() => chats.id, { onDelete: "cascade" }),
+  /** Position in the chat's entry list, kept as stored so a reorder survives. */
+  position: integer("position").notNull(),
+  /** The whole entry as JSON, unknown fields included, exactly as it was in the metadata array. */
+  entry: text("entry").notNull(),
+});
+
+// Saved Chat Summary vectors (#10957): one row per embedded summary text and embedding space. Keyed by the text,
+// not by entry row, because a summary save rewrites every entry row with new ids. Derived data: an older build
+// never reads this table, and a lost row is embedded again on the next reply.
+export const chatSummaryEmbeddings = fileTable("chat_summary_embeddings", {
+  id: text("id").primaryKey(),
+  chatId: text("chat_id")
+    .notNull()
+    .references(() => chats.id, { onDelete: "cascade" }),
+  /** sha256 of the exact text that was embedded. */
+  textHash: text("text_hash").notNull(),
+  /** The embedding space (provider, model, URL), as `MemoryRecallEmbeddingSource.spaceId`. */
+  spaceId: text("space_id").notNull(),
+  embedding: vectorText("embedding").notNull(),
+});
+
+// Message trash: user-deleted messages kept for restore (purged after 30 days)
 export const messageTrash = fileTable("message_trash", {
   id: text("id").primaryKey(),
   chatId: text("chat_id")

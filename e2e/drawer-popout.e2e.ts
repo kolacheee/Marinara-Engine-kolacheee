@@ -2,9 +2,10 @@ import { openChatTool } from "./chat-settings-tools.js";
 // #7034 step 4: Chat Settings sections and Trackers window drawers pop out into their own windows (with their
 // button or by dragging them out), and each chat saves its window layout, which settings profiles carry too.
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
-import { seedUIState } from "./ui-state-fixture.js";
+import { chooseOption } from "./select-field.js";
+import { prepareApp } from "./ui-state-fixture.js";
 import { resetChatView } from "./chat-settings-tools.js";
+import { createChat as createApiChat } from "./chat-fixture.js";
 
 type Box = { x: number; y: number; width: number; height: number };
 type SavedLayout =
@@ -12,41 +13,11 @@ type SavedLayout =
   | null
   | undefined;
 
-const APP_VERSION = (
-  JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }
-).version;
 const CHAT_NAME_WINDOW = "drawer:chat-settings:chat-name";
 const WORLD_WINDOW = "drawer:trackers:tracker-world";
 
-async function createChat(request: APIRequestContext, metadata: Record<string, unknown> = {}) {
-  const response = await request.post("/api/chats", {
-    data: { name: "Pop-out chat", mode: "roleplay", characterIds: [] },
-  });
-  expect(response.ok()).toBeTruthy();
-  const chat = (await response.json()) as { id: string };
-  if (Object.keys(metadata).length > 0) {
-    expect((await request.patch(`/api/chats/${chat.id}/metadata`, { data: metadata })).ok()).toBeTruthy();
-  }
-  return chat;
-}
-
-async function prepare(page: Page, chatId: string, ui: Record<string, unknown> = {}) {
-  await page.route("**/api/app-settings/ui", (route) => route.fulfill({ json: { value: "" } }));
-  await seedUIState(page, {
-    hasCompletedOnboarding: true,
-    sidebarOpen: false,
-    rightPanelOpen: false,
-    chatHelpSeenModes: ["conversation", "roleplay", "game"],
-    ...ui,
-  });
-  await page.addInitScript(
-    ({ chatId, version }) => {
-      localStorage.setItem("marinara:whats-new:seen-version", version);
-      localStorage.setItem("marinara-active-chat-id", chatId);
-    },
-    { chatId, version: APP_VERSION },
-  );
-}
+const createChat = (request: APIRequestContext, metadata: Record<string, unknown> = {}) =>
+  createApiChat(request, { name: "Pop-out chat", mode: "roleplay", metadata });
 
 async function setActiveChat(page: Page, chatId: string) {
   await page.evaluate(async (nextChatId) => {
@@ -125,7 +96,7 @@ test.describe("Pop-out drawers on desktop", () => {
       windowLayout: { version: 1, windows: {}, detached: [CHAT_NAME_WINDOW, branchesWindow] },
     });
     try {
-      await prepare(page, chat.id);
+      await prepareApp(page, { chatId: chat.id });
       await page.goto("/");
       const launchers = [CHAT_NAME_WINDOW, branchesWindow].map((id) =>
         page.locator(`.mari-window-bubble[data-window="${id}"]`),
@@ -170,7 +141,7 @@ test.describe("Pop-out drawers on desktop", () => {
   }) => {
     const chat = await createChat(request);
     try {
-      await prepare(page, chat.id);
+      await prepareApp(page, { chatId: chat.id });
       await page.goto("/");
       await expect(page.locator('[data-chat-mode="roleplay"]')).toBeVisible({ timeout: 30_000 });
       const settings = await openSettingsWindow(page);
@@ -178,7 +149,7 @@ test.describe("Pop-out drawers on desktop", () => {
 
       // The button sits between the help tip and the arrow, with a label and a tooltip.
       const drawer = settings.locator('[data-drawer="chat-name"]');
-      const button = drawer.getByRole("button", { name: "Open Chat Name in its own window", exact: true });
+      const button = drawer.getByRole("button", { name: "Open Chat name in its own window", exact: true });
       await expect(button).toHaveAttribute("title", "Open this section in its own window, or drag it out.");
       await expect(drawer.locator(".mari-drawer__actions [data-drawer-control='pop-out']")).toHaveCount(1);
       expect(
@@ -194,7 +165,7 @@ test.describe("Pop-out drawers on desktop", () => {
 
       const popped = page.locator(`.mari-window[data-window="${CHAT_NAME_WINDOW}"]`);
       await settle(popped);
-      await expect(page.getByRole("dialog", { name: "Chat Name", exact: true })).toBeVisible();
+      await expect(page.getByRole("dialog", { name: "Chat name", exact: true })).toBeVisible();
       await expect(popped).toHaveAttribute("data-detached", "true");
       await expect(popped).toHaveAttribute("data-pinned", "false");
       await expect(popped).toHaveAttribute("data-locked", "false");
@@ -247,23 +218,23 @@ test.describe("Pop-out drawers on desktop", () => {
       await popped.locator('[data-window-control="lock"]').click();
 
       // Put back (beside X) returns it to Chat Settings and focus to its pop-out button.
-      await popped.getByRole("button", { name: "Put back in Chat Settings", exact: true }).click();
+      await popped.getByRole("button", { name: "Put back in Chat settings", exact: true }).click();
       await expect(popped).toHaveCount(0);
       const docked = settings.locator('[data-drawer="chat-name"]');
       await expect(docked).toBeVisible();
-      await expect(docked.getByRole("button", { name: "Open Chat Name in its own window", exact: true })).toBeFocused();
+      await expect(docked.getByRole("button", { name: "Open Chat name in its own window", exact: true })).toBeFocused();
 
       // Putting back the last pop-out while its host is closed still returns focus into the chat.
-      await docked.getByRole("button", { name: "Open Chat Name in its own window", exact: true }).click();
+      await docked.getByRole("button", { name: "Open Chat name in its own window", exact: true }).click();
       await settings.getByRole("button", { name: "Close chat settings", exact: true }).click();
       await expect(settings).toBeHidden();
-      await popped.getByRole("button", { name: "Put back in Chat Settings", exact: true }).click();
+      await popped.getByRole("button", { name: "Put back in Chat settings", exact: true }).click();
       await expect(popped).toHaveCount(0);
       await expect(page.locator("[data-chat-settings-button]")).toBeFocused();
       await openSettingsWindow(page);
 
       // Reset View puts popped-out sections back too, and the chat forgets its layout.
-      await docked.getByRole("button", { name: "Open Chat Name in its own window", exact: true }).click();
+      await docked.getByRole("button", { name: "Open Chat name in its own window", exact: true }).click();
       await expect(popped).toBeVisible();
       await expect.poll(async () => (await readSavedLayout(request, chat.id))?.detached).toEqual([CHAT_NAME_WINDOW]);
       await resetChatView(page);
@@ -281,13 +252,13 @@ test.describe("Pop-out drawers on desktop", () => {
   }) => {
     const chat = await createChat(request);
     try {
-      await prepare(page, chat.id);
+      await prepareApp(page, { chatId: chat.id });
       await page.goto("/");
       await expect(page.locator('[data-chat-mode="roleplay"]')).toBeVisible({ timeout: 30_000 });
       const settings = await openSettingsWindow(page);
       await settings
         .locator('[data-drawer="chat-name"]')
-        .getByRole("button", { name: "Open Chat Name in its own window", exact: true })
+        .getByRole("button", { name: "Open Chat name in its own window", exact: true })
         .click();
       const popped = page.locator(`.mari-window[data-window="${CHAT_NAME_WINDOW}"]`);
       const bubble = page.locator(`.mari-window-bubble[data-window="${CHAT_NAME_WINDOW}"]`);
@@ -299,7 +270,7 @@ test.describe("Pop-out drawers on desktop", () => {
       expect(controls).toEqual(["pin", "lock", "put-back", "close"]);
       await expect(popped.locator('[data-window-control="put-back"]')).toHaveAttribute(
         "title",
-        "Put back in Chat Settings",
+        "Put back in Chat settings",
       );
       const titleBar = popped.locator(".mari-window__title");
       await drag(page, centre(await box(titleBar)), { x: centre(await box(titleBar)).x - 140, y: 420 });
@@ -309,7 +280,7 @@ test.describe("Pop-out drawers on desktop", () => {
       await popped.locator('[data-window-control="close"]').click();
       await expect(popped).toHaveCount(0);
       await expect(bubble).toBeVisible();
-      await expect(bubble).toHaveAccessibleName("Open Chat Name");
+      await expect(bubble).toHaveAccessibleName("Open Chat name");
       await expect(bubble.locator("svg")).toHaveCount(1);
       await expect(bubble).toBeFocused();
       await expect(settings.locator('[data-drawer="chat-name"]')).toHaveCount(0);
@@ -369,7 +340,7 @@ test.describe("Pop-out drawers on desktop", () => {
       // Put back returns it to Chat Settings.
       await bubble.click();
       await settle(popped);
-      await popped.getByRole("button", { name: "Put back in Chat Settings", exact: true }).click();
+      await popped.getByRole("button", { name: "Put back in Chat settings", exact: true }).click();
       await expect(popped).toHaveCount(0);
       await expect(bubble).toHaveCount(0);
       await expect.poll(async () => (await readSavedLayout(request, chat.id))?.detached ?? []).toEqual([]);
@@ -384,7 +355,7 @@ test.describe("Pop-out drawers on desktop", () => {
   }) => {
     const chat = await createChat(request);
     try {
-      await prepare(page, chat.id);
+      await prepareApp(page, { chatId: chat.id });
       await page.goto("/");
       await expect(page.locator('[data-chat-mode="roleplay"]')).toBeVisible({ timeout: 30_000 });
       const settings = await openSettingsWindow(page);
@@ -421,6 +392,16 @@ test.describe("Pop-out drawers on desktop", () => {
       await expect(popped).toHaveCount(0);
       await expect(settings.locator('[data-drawer="chat-name"]')).toBeVisible();
       await expect(settings).not.toHaveAttribute("data-drop-target", "true");
+
+      // A slow drag that leaves the title before it counts as a drag, and never comes back over it, still pops it out.
+      const docked = await box(header);
+      const edge = { x: docked.x + 2, y: centre(docked).y };
+      await page.mouse.move(edge.x, edge.y);
+      await page.mouse.down();
+      await page.mouse.move(edge.x - 4, edge.y);
+      await page.mouse.move(drop.x, edge.y, { steps: 12 });
+      await page.mouse.up();
+      await expect(popped).toBeVisible();
     } finally {
       await request.delete(`/api/chats/${chat.id}?force=true`);
     }
@@ -436,7 +417,7 @@ test.describe("Pop-out drawers on desktop", () => {
         data: { manual: true, location: "Harbor market", time: "Evening" },
       });
       expect(state.ok()).toBeTruthy();
-      await prepare(page, chat.id, { trackerPanelEnabled: false, trackerPanelOpen: false });
+      await prepareApp(page, { chatId: chat.id, ui: { trackerPanelEnabled: false, trackerPanelOpen: false } });
       await page.goto("/");
       const trackerWindow = page.locator('.mari-window[data-window="trackers"]');
       const trackerBubble = page.locator('.mari-window-bubble[data-window="trackers"]');
@@ -496,7 +477,7 @@ test.describe("Pop-out drawers on desktop", () => {
         data: { manual: true, location: "Harbor market", date: "Day 12", time: "21:30", weather: "Light rain" },
       });
       expect(state.ok()).toBeTruthy();
-      await prepare(page, chat.id, { trackerPanelEnabled: false, trackerPanelOpen: false });
+      await prepareApp(page, { chatId: chat.id, ui: { trackerPanelEnabled: false, trackerPanelOpen: false } });
       await page.goto("/");
       const trackerWindow = page.locator('.mari-window[data-window="trackers"]');
       const trackerBubble = page.locator('.mari-window-bubble[data-window="trackers"]');
@@ -559,13 +540,13 @@ test.describe("Pop-out drawers on desktop", () => {
     const first = await createChat(request);
     const second = await createChat(request);
     try {
-      await prepare(page, first.id);
+      await prepareApp(page, { chatId: first.id });
       await page.goto("/");
       await expect(page.locator('[data-chat-mode="roleplay"]')).toBeVisible({ timeout: 30_000 });
       const settings = await openSettingsWindow(page);
       await settings
         .locator('[data-drawer="chat-name"]')
-        .getByRole("button", { name: "Open Chat Name in its own window", exact: true })
+        .getByRole("button", { name: "Open Chat name in its own window", exact: true })
         .click();
       const popped = page.locator(`.mari-window[data-window="${CHAT_NAME_WINDOW}"]`);
       await settle(popped);
@@ -626,7 +607,7 @@ test.describe("Pop-out drawers on desktop", () => {
     }
   });
 
-  test("pinned Chat Settings stays open across an uncached chat switch", async ({ page, request }) => {
+  test("pinned Chat settings stays open across an uncached chat switch", async ({ page, request }) => {
     const first = await createChat(request);
     const second = await createChat(request, {
       windowLayout: {
@@ -639,7 +620,15 @@ test.describe("Pop-out drawers on desktop", () => {
       releaseChat = resolve;
     });
     try {
-      await prepare(page, first.id);
+      // Since #8910 a listed chat shows from its list row while its details load, so leave this one out of the
+      // list to keep a real loading gap.
+      await page.route(/\/api\/chats(\?[^/]*)?$/, async (route) => {
+        if (route.request().method() !== "GET") return route.fallback();
+        const response = await route.fetch();
+        const chats = (await response.json()) as Array<{ id: string }>;
+        await route.fulfill({ response, json: chats.filter((chat) => chat.id !== second.id) });
+      });
+      await prepareApp(page, { chatId: first.id });
       await page.goto("/");
       await expect(page.locator('[data-chat-mode="roleplay"]')).toBeVisible({ timeout: 30_000 });
       const settings = await openSettingsWindow(page);
@@ -668,10 +657,10 @@ test.describe("Pop-out drawers on desktop", () => {
     }
   });
 
-  test("pinned Chat Settings reopens after refresh until explicitly closed", async ({ page, request }) => {
+  test("pinned Chat settings reopens after refresh until explicitly closed", async ({ page, request }) => {
     const chat = await createChat(request);
     try {
-      await prepare(page, chat.id);
+      await prepareApp(page, { chatId: chat.id });
       await page.goto("/");
       await expect(page.locator('[data-chat-mode="roleplay"]')).toBeVisible({ timeout: 30_000 });
       const settings = await openSettingsWindow(page);
@@ -757,7 +746,7 @@ test.describe("Pop-out drawers on desktop", () => {
       await page.route(`**/api/connections/${connection.id}/models`, (route) =>
         route.fulfill({ json: { models: [{ id: "gpt-4o", name: "Synthetic GPT-4o" }] } }),
       );
-      await prepare(page, chat.id);
+      await prepareApp(page, { chatId: chat.id });
       await page.goto("/");
       await expect(page.locator('[data-chat-mode="roleplay"]')).toBeVisible({ timeout: 30_000 });
       const settings = await openSettingsWindow(page);
@@ -775,7 +764,7 @@ test.describe("Pop-out drawers on desktop", () => {
         await expect(popped.getByRole("textbox", { name: "Temperature", exact: true })).toHaveValue("1.37");
         await expect(popped.getByRole("textbox", { name: "Max Output Tokens", exact: true })).toHaveValue("4096");
         for (const label of ["Temperature", "Top P", "Frequency", "Presence"]) {
-          await expect(popped.getByRole("checkbox", { name: `Send ${label} parameter`, exact: true })).toBeChecked();
+          await expect(popped.getByRole("switch", { name: `Send ${label} parameter`, exact: true })).toBeChecked();
         }
         const input = popped.getByRole("textbox", { name: "Top P", exact: true });
         await expect(input).toBeEnabled();
@@ -810,14 +799,14 @@ test.describe("Pop-out drawers on desktop", () => {
     const chat = await createChat(request);
     const profileName = `Pop-out layout ${Date.now()}`;
     try {
-      await prepare(page, chat.id);
+      await prepareApp(page, { chatId: chat.id });
       await page.goto("/");
       await expect(page.locator('[data-chat-mode="roleplay"]')).toBeVisible({ timeout: 30_000 });
       const settings = await openSettingsWindow(page);
       await settings.getByRole("button", { name: "Pin window", exact: true }).click();
       await settings
         .locator('[data-drawer="chat-name"]')
-        .getByRole("button", { name: "Open Chat Name in its own window", exact: true })
+        .getByRole("button", { name: "Open Chat name in its own window", exact: true })
         .click();
       const popped = page.locator(`.mari-window[data-window="${CHAT_NAME_WINDOW}"]`);
       await settle(popped);
@@ -847,12 +836,13 @@ test.describe("Pop-out drawers on desktop", () => {
           async () => (await profiles()).find((entry) => entry.name === profileName)?.settings.metadata?.windowLayout,
         )
         .toMatchObject({ detached: [CHAT_NAME_WINDOW], windows: { "chat-settings": { pinned: true } } });
-      const select = settings.getByRole("combobox", { name: "Profile", exact: true });
-      await expect(select.locator("option:checked")).toHaveText(profileName);
+      // The Profile field opens the shared picker window (#9246); its trigger shows the applied profile.
+      const profile = settings.locator("[data-profile-picker-trigger]");
+      await expect(profile).toHaveText(profileName);
 
       // The Default profile has no layout, so applying it leaves the layout as it is.
-      await select.selectOption({ label: "Default" });
-      await expect(select.locator("option:checked")).toHaveText("Default");
+      await chooseOption(page, profile, "Default");
+      await expect(profile).toHaveText("Default");
       await expect(settings.locator("[data-chat-settings-top-row]")).toBeVisible();
       await expect(popped).toBeVisible();
       expectSameBox(await box(popped), placed, "after the Default profile");
@@ -863,7 +853,7 @@ test.describe("Pop-out drawers on desktop", () => {
       await expect(popped).toHaveCount(0);
       await expect(settings).toHaveAttribute("data-pinned", "false");
       await expect.poll(() => readSavedLayout(request, chat.id)).toBeNull();
-      await select.selectOption({ label: profileName });
+      await chooseOption(page, profile, profileName);
       await expect(settings.locator("[data-chat-settings-top-row]")).toHaveCount(0);
       await settle(popped);
       expectSameBox(await box(popped), placed, "from the saved profile");
@@ -894,7 +884,7 @@ test("a section popped out on a computer is in Chat tools on a phone, and its sh
     },
   });
   try {
-    await prepare(page, chat.id);
+    await prepareApp(page, { chatId: chat.id });
     await page.goto("/");
     await expect(page.locator('[data-chat-mode="roleplay"]')).toBeVisible({ timeout: 30_000 });
     // The computer layout is retained; a phone lists the section in Chat tools, initially closed.
@@ -905,7 +895,7 @@ test("a section popped out on a computer is in Chat tools on a phone, and its sh
     await openChatTool(page, CHAT_NAME_WINDOW);
     const drawerSheet = page.locator(`.mari-window[data-window="${CHAT_NAME_WINDOW}"]`);
     await expect(drawerSheet).toHaveAttribute("data-presentation", "sheet");
-    await drawerSheet.getByRole("button", { name: "Put back in Chat Settings" }).click();
+    await drawerSheet.getByRole("button", { name: "Put back in Chat settings" }).click();
     await expect(bubble).toHaveCount(0);
     await page.locator("[data-chat-settings-button]").click();
     const sheet = settingsWindow(page);

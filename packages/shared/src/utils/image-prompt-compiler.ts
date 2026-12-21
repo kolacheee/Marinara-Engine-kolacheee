@@ -1,6 +1,11 @@
 import { DEFAULT_IMAGE_STYLE_PROFILES, findImageStyleProfile } from "../constants/image-style-profiles.js";
 import type { ImageGenerationDefaultsProfile } from "../types/image-generation-defaults.js";
-import type { ImagePromptKind, ImageStyleProfile, ImageStyleProfileSettings } from "../types/image-style-profile.js";
+import type {
+  ImagePromptKind,
+  ImagePromptMode,
+  ImageStyleProfile,
+  ImageStyleProfileSettings,
+} from "../types/image-style-profile.js";
 
 export interface CompiledImagePrompt {
   prompt: string;
@@ -29,6 +34,11 @@ export interface CompileImagePromptInput {
   /** Apply the selected grammar to generated prose that is normally preserved for review/readability. */
   applyPromptModeToSourcePrompt?: boolean;
   /**
+   * Keep `prompt` as the user wrote it: split and de-duplicated like the rest, but never distilled down to the visual
+   * phrases the compiler recognises. For a lead the user saved as a Prompt Override (#10752).
+   */
+  preserveSourcePrompt?: boolean;
+  /**
    * Suppress appending the profile's raw styleText to the prompt. Used when the
    * style is already conveyed another way (e.g. fed to the prompt-building LLM
    * as guidance), so it is not duplicated verbatim into the final image prompt.
@@ -40,6 +50,31 @@ export interface CompileImagePromptInput {
    */
   omitProfileSubjectTags?: boolean;
 }
+
+/**
+ * NovelAI's image models are trained on Danbooru tags, so every NovelAI prompt is written in a tag grammar. A
+ * profile written for prose (Natural or Hybrid, the default Auto among them) is used as Danbooru on a NovelAI
+ * connection; Off still sends the text exactly as written, and tag profiles are kept as they are.
+ */
+export function resolveImagePromptModeForService(promptMode: ImagePromptMode, service: unknown): ImagePromptMode {
+  if (!isTagPromptImageService(service)) return promptMode;
+  return promptMode === "natural" || promptMode === "hybrid" ? "danbooru" : promptMode;
+}
+
+/** The profile as a connection on `service` uses it: see resolveImagePromptModeForService. */
+export function resolveImageStyleProfileForService(profile: ImageStyleProfile, service: unknown): ImageStyleProfile {
+  const promptMode = resolveImagePromptModeForService(profile.promptMode, service);
+  return promptMode === profile.promptMode ? profile : { ...profile, promptMode };
+}
+
+/** True for an image service whose models are prompted with Danbooru tags (NovelAI). */
+export function isTagPromptImageService(service: unknown): boolean {
+  return typeof service === "string" && service.trim().toLowerCase() === "novelai";
+}
+
+/** What an image prompt writer is told when its picture is drawn by NovelAI. */
+export const NOVELAI_TAG_PROMPT_INSTRUCTION =
+  "The image model is NovelAI, which is trained on Danbooru tags. Write every image prompt and negative prompt as lowercase, comma-separated Danbooru-style tags, never as sentences: the subject count (1girl, 2boys, no humans), then appearance, clothing, expression, pose and action, setting, lighting, and camera or composition tags.";
 
 /**
  * The active profile's Style text for a prompt writer to follow. Empty when the profile has
@@ -68,8 +103,9 @@ export function resolveImageStyleGuidanceText(
 export function removeCopiedPromptGuidance(
   text: string,
   guidance: ReadonlyArray<string | null | undefined>,
-  { allowEmpty = false }: { allowEmpty?: boolean } = {},
+  { allowEmpty = false, promptMode }: { allowEmpty?: boolean; promptMode?: ImageStyleProfile["promptMode"] } = {},
 ): string {
+  if (promptMode === "off") return text;
   const tokens = Array.from(text.matchAll(/[\p{L}\p{N}]+/gu), (match) => ({
     word: match[0].toLowerCase(),
     start: match.index,
@@ -140,7 +176,49 @@ function isBuiltInAutoStyleInstruction(profile: ImageStyleProfile): boolean {
 }
 
 export function compileImagePrompt(input: CompileImagePromptInput): CompiledImagePrompt {
-  const initial = compileImagePromptPass(input, false, false);
+  const profile = resolveImageStyleProfileForService(
+    findImageStyleProfile(
+      input.styleProfiles,
+      input.styleProfileId || input.imageDefaults?.styleProfileId || input.styleProfiles.defaultProfileId,
+    ),
+    input.imageDefaults?.service,
+  );
+  if (profile.promptMode === "off") {
+    // Assemble whole sources before any fragment parsing, cleanup, or duplicate comparison.
+    const profileStyleText =
+      input.omitProfileStyleText || input.generatedStyle || isBuiltInAutoStyleInstruction(profile)
+        ? ""
+        : profile.styleText;
+    return {
+      prompt: [
+        imagePromptPrefixFromDefaults(input.imageDefaults),
+        profile.positiveTags,
+        input.omitProfileSubjectTags ? "" : profile.subjectTags[input.kind],
+        profileStyleText,
+        input.generatedStyle,
+        input.prompt,
+        input.userPositive,
+      ]
+        .filter(Boolean)
+        .join(", "),
+      negativePrompt: [
+        imageNegativePromptPrefixFromDefaults(input.imageDefaults),
+        profile.negativeTags,
+        input.negativePrompt,
+        input.userNegative,
+        input.hardNegative,
+      ]
+        .filter(Boolean)
+        .join(", "),
+      profile,
+      diagnostics: {
+        removedPositiveDuplicates: [],
+        removedNegativeDuplicates: [],
+        movedNegativeFragments: [],
+      },
+    };
+  }
+  const initial = compileImagePromptPass(input, profile, false, false);
   const generatedStyle = input.generatedStyle?.trim() ?? "";
   const userPositive = input.userPositive?.trim() ?? "";
   if (!generatedStyle && !userPositive) return initial;
@@ -156,18 +234,15 @@ export function compileImagePrompt(input: CompileImagePromptInput): CompiledImag
     Boolean(userPositive) && !promptContainsPositiveNormalizedValue(providerVisiblePrompt, userPositive, fragmentMode);
   if (!protectGeneratedStyle && !protectUserPositive) return initial;
 
-  return compileImagePromptPass(input, protectGeneratedStyle, protectUserPositive);
+  return compileImagePromptPass(input, profile, protectGeneratedStyle, protectUserPositive);
 }
 
 function compileImagePromptPass(
   input: CompileImagePromptInput,
+  profile: ImageStyleProfile,
   protectGeneratedStyle: boolean,
   protectUserPositive: boolean,
 ): CompiledImagePrompt {
-  const profile = findImageStyleProfile(
-    input.styleProfiles,
-    input.styleProfileId || input.imageDefaults?.styleProfileId || input.styleProfiles.defaultProfileId,
-  );
   const promptMode = profile.promptMode;
   const positiveDiagnostics: string[] = [];
   const negativeDiagnostics: string[] = [];
@@ -237,8 +312,25 @@ function compileImagePromptPass(
   const negativeFragments: string[] = [];
 
   for (const part of positiveParts) {
-    const shouldDistill = part.sourcePrompt && !preserveGeneratedPrompt;
-    for (const fragment of splitPromptFragments(part.value, fragmentMode, shouldDistill)) {
+    const reshapeSource = part.sourcePrompt && !preserveGeneratedPrompt;
+    if (part.sourcePrompt && input.preserveSourcePrompt === true) {
+      (part.hardPrefix ? hardPrefixFragments : positiveFragments).push(
+        ...keepSavedPrompt(
+          part.value,
+          fragmentMode,
+          [...hardPrefixFragments, ...positiveFragments],
+          profile.rules.dedupeStrength,
+          positiveDiagnostics,
+        ),
+      );
+      continue;
+    }
+    // A scene is not a character profile: distilling keeps only short trait phrases and drops the scene itself,
+    // so a background or illustration source is cut into its sentences and clauses instead.
+    const sceneSource = input.kind === "background" || input.kind === "illustration";
+    const shouldDistill = reshapeSource && !sceneSource;
+    const value = reshapeSource && sceneSource ? splitPromptSentences(part.value) : part.value;
+    for (const fragment of splitPromptFragments(value, fragmentMode, shouldDistill)) {
       const negative = extractNegativeFragment(fragment);
       if (negative) {
         negativeFragments.push(...splitNegativePromptItems(negative));
@@ -287,13 +379,44 @@ function compileImagePromptPass(
   };
 }
 
+// A template the user saved goes out whole, with its wording and separators ("No Face on …", "one; two"): it stays
+// positive and is not distilled. Only a phrase the prompt already has, such as a style profile tag, is taken out, and
+// then the rest is joined like any prompt.
+function keepSavedPrompt(
+  value: string,
+  promptMode: ImageStyleProfile["promptMode"],
+  earlier: string[],
+  strength: ImageStyleProfile["rules"]["dedupeStrength"],
+  diagnostics: string[],
+): string[] {
+  const asWritten = (text: string) => {
+    // A loop, not /[.]+$/: that regex retries from every dot of a long run that doesn't end the text (CodeQL).
+    const collapsed = text.replace(/\s+/g, " ").trim();
+    let end = collapsed.length;
+    while (end > 0 && collapsed[end - 1] === ".") end--;
+    return collapsed.slice(0, end).trim();
+  };
+  const seen = new Set(earlier.map((fragment) => fragmentKey(fragment, strength)).filter(Boolean));
+  const fragments = splitPromptFragments(value, promptMode, false, true).map(asWritten).filter(Boolean);
+  const kept = fragments.filter((fragment) => {
+    const key = fragmentKey(fragment, strength);
+    if (!key || !seen.has(key)) return true;
+    diagnostics.push(fragment);
+    return false;
+  });
+  if (kept.length < fragments.length) return kept;
+  const whole = asWritten(value ?? "");
+  return whole ? [whole] : [];
+}
+
 function resolveImagePromptCompilationMode(input: CompileImagePromptInput, profile: ImageStyleProfile) {
   const promptMode = profile.promptMode;
   const taggedPromptMode = promptMode === "tagged" || promptMode === "danbooru";
   const applyPromptModeToSourcePrompt = input.applyPromptModeToSourcePrompt === true;
   const preserveGeneratedPrompt =
-    !applyPromptModeToSourcePrompt &&
-    ["portrait", "sprite", "illustration", "background", "selfie"].includes(input.kind);
+    input.preserveSourcePrompt === true ||
+    (!applyPromptModeToSourcePrompt &&
+      ["portrait", "sprite", "illustration", "background", "selfie"].includes(input.kind));
   const compactTags =
     !applyPromptModeToSourcePrompt && !preserveGeneratedPrompt && taggedPromptMode && input.kind !== "avatar";
   const compactVisualPrompt =
@@ -602,23 +725,28 @@ function splitPromptFragments(
   value: string | null | undefined,
   promptMode: ImageStyleProfile["promptMode"],
   sourcePrompt = false,
+  // A lead the user saved keeps words such as "tags:" or "avoid:"; only generated prompts carry those as labels.
+  keepLabels = false,
 ): string[] {
   const text = (value ?? "").trim();
   if (!text) return [];
 
-  const normalized = text
+  const sentences = text
     .replace(/\r\n?/g, "\n")
-    .replace(/[.!?]\s+(?=(?:avoid|no|without|exclude|do not include|don't include)\b)/gi, "\n")
-    .replace(/\b(?:avoid|negative prompt|undesired content)\s*:/gi, "\navoid ")
-    .replace(/\b(?:SD|Stable Diffusion)\/Illustrious\s+tags?\s*:/gi, "\n")
-    .replace(/\b(?:positive prompt|tags?)\s*:/gi, "\n");
+    .replace(/[.!?]\s+(?=(?:avoid|no|without|exclude|do not include|don't include)\b)/gi, "\n");
+  const normalized = keepLabels
+    ? sentences
+    : sentences
+        .replace(/\b(?:avoid|negative prompt|undesired content)\s*:/gi, "\navoid ")
+        .replace(/\b(?:SD|Stable Diffusion)\/Illustrious\s+tags?\s*:/gi, "\n")
+        .replace(/\b(?:positive prompt|tags?)\s*:/gi, "\n");
 
   if (promptMode === "natural") {
     const fragments: string[] = [];
     for (const part of splitNaturalPromptClauses(normalized)) {
       const clean = part.value.trim();
       if (!clean) continue;
-      if (hasAvoidInstructionPrefix(clean)) {
+      if (!keepLabels && hasAvoidInstructionPrefix(clean)) {
         // Generated prompts use sentence-level avoid lists; inline clauses must retain the
         // one-item negation behavior that keeps following positive descriptors intact.
         const listItems =
@@ -635,7 +763,18 @@ function splitPromptFragments(
 
   const prepared = sourcePrompt ? distillTaggedPromptSource(normalized) : normalized;
 
-  return splitPromptListItems(prepared).flatMap(splitNegativePromptSentence);
+  // "Avoid text, letters, UI." excludes every item: each becomes its own "avoid" fragment, so none is left positive.
+  return prepared
+    .split("\n")
+    .flatMap((line) =>
+      isStandaloneNegativeListInstruction(line) ? splitStandaloneNegativeInstruction(line) : splitPromptListItems(line),
+    )
+    .flatMap(splitNegativePromptSentence);
+}
+
+/** One sentence per line, so a tag grammar splits prose at sentence ends as well as at commas. */
+function splitPromptSentences(value: string): string {
+  return value.replace(/(?<=[.!?])\s+/gu, "\n");
 }
 
 function splitNegativePromptSentence(value: string): string[] {
@@ -654,11 +793,18 @@ function splitNegativePromptItems(value: string): string[] {
   return splitPromptListItems(value);
 }
 
+const LABELED_PROMPT_LINE = /^([A-Za-z][A-Za-z ]{1,32}):\s*(.+)$/;
+
 function distillTaggedPromptSource(value: string): string {
   const fragments: string[] = [];
   for (const raw of value.split(/\n+|(?<=[.!?])\s+/g)) {
     let sentence = raw.trim();
     if (!sentence) continue;
+    // "Avoid text, letters, UI." excludes every item, not just the first: the rest must not become positive tags.
+    if (isStandaloneNegativeListInstruction(sentence)) {
+      fragments.push(...splitStandaloneNegativeInstruction(sentence));
+      continue;
+    }
     const negative = extractNegativeFragment(sentence);
     if (negative) {
       for (const item of splitNegativePromptItems(negative)) {
@@ -670,7 +816,7 @@ function distillTaggedPromptSource(value: string): string {
     }
     if (hasAvoidInstructionPrefix(sentence)) continue;
 
-    const labeled = sentence.match(/^([A-Za-z][A-Za-z ]{1,32}):\s*(.+)$/);
+    const labeled = sentence.match(LABELED_PROMPT_LINE);
     if (labeled?.[1] && labeled[2]) {
       fragments.push(...distillLabeledPromptValue(labeled[1], labeled[2]));
       continue;
@@ -698,6 +844,10 @@ function distillTaggedPromptSource(value: string): string {
         continue;
       }
       if (looksLikeNameOnly(cleanItem)) continue;
+      if (POSITIVE_NO_TAGS.test(cleanItem)) {
+        fragments.push(cleanItem);
+        continue;
+      }
       const distilledItem = distillVisualPhrases(cleanItem);
       if (distilledItem.length > 0) {
         fragments.push(...distilledItem);
@@ -706,8 +856,11 @@ function distillTaggedPromptSource(value: string): string {
       }
     }
   }
-  if (fragments.length === 0) {
-    fragments.push(...fallbackTaggedSourceFragments(value));
+  // A "no X" clause leaves an "avoid X" fragment behind, which must not stand in for the subject: fall back to the
+  // source's own wording whenever no positive fragment survived. Label lines were already weighed above, so a
+  // fallback that only rescues the subject next to a "no" clause leaves them out (`Name: Kael` stays dropped).
+  if (!fragments.some((fragment) => !hasAvoidInstructionPrefix(fragment))) {
+    fragments.push(...fallbackTaggedSourceFragments(value, { skipLabeledLines: fragments.length > 0 }));
   }
   return fragments.join(", ");
 }
@@ -777,9 +930,10 @@ function countPattern(value: string, pattern: RegExp): number {
   return value.match(pattern)?.length ?? 0;
 }
 
-function fallbackTaggedSourceFragments(value: string): string[] {
+function fallbackTaggedSourceFragments(value: string, options: { skipLabeledLines?: boolean } = {}): string[] {
   return value
     .split(/\n+|(?<=[.!?])\s+/g)
+    .filter((fragment) => !options.skipLabeledLines || !LABELED_PROMPT_LINE.test(fragment.trim()))
     .map((fragment) => cleanPromptFragment(fragment, "tagged"))
     .filter((fragment) => {
       if (!fragment || looksLikeNameOnly(fragment)) return false;
@@ -938,8 +1092,12 @@ function hasVisualCue(value: string): boolean {
   );
 }
 
+/** Danbooru tags that start like an exclusion but describe the picture ("no humans" is a scenery). */
+const POSITIVE_NO_TAGS = /^no\s+humans?$/i;
+
 function extractNegativeFragment(fragment: string): string | null {
   const clean = fragment.trim();
+  if (POSITIVE_NO_TAGS.test(splitPromptListItems(clean)[0] ?? "")) return null;
   const match = clean.match(/^(?:avoid|no|without|exclude|do not include|don't include)\s+(.+)/i);
   if (!match?.[1]) return null;
   const boundary = findTopLevelSentenceBoundary(match[1]);
@@ -960,6 +1118,7 @@ function stripLeadingNegativeClause(fragment: string): string {
 }
 
 function hasAvoidInstructionPrefix(fragment: string): boolean {
+  if (POSITIVE_NO_TAGS.test(splitPromptListItems(fragment.trim())[0] ?? "")) return false;
   return /^(?:avoid|no|without|exclude|do not include|don't include)\b/i.test(fragment.trim());
 }
 

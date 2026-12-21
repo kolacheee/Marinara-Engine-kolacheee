@@ -1,9 +1,10 @@
 import { createContext, useContext, type MouseEvent, type ReactNode } from "react";
-import { ArrowUpRight, Check, Loader2, MoreHorizontal } from "lucide-react";
+import { ArrowUpRight, Check, MoreHorizontal } from "lucide-react";
 import type { InstalledCapabilityPackage } from "@marinara-engine/shared";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { cn } from "../../../lib/utils";
 import { resolveCapabilityCatalogEntryDisplay } from "../../../lib/capability-package-localization";
+import { entryNeedsAppUpdate } from "../../../hooks/use-capability-packages";
 import { AgentArtwork } from "../AgentArtwork";
 import {
   hasUpdate,
@@ -14,6 +15,7 @@ import {
   type OrganizerEntry,
   type OrganizerPage,
 } from "./organizer-model";
+import { Spinner } from "../../ui/Spinner";
 
 /** Everything a page needs from the Organizer shell, so pages stay plain renderers. */
 export interface OrganizerActions {
@@ -80,13 +82,24 @@ export function AgentAction({
   const { installedById, busyId, pending, install, open } = useOrganizer();
   const { t: localizeUi } = useUiTranslation();
   const installed = installedById.get(entry.manifest.id);
-  const sizing = size === "lg" ? "h-10 px-5 text-sm" : "h-8 px-3 text-xs [@media(pointer:coarse)]:h-11";
+  const sizing = size === "lg" ? "h-10 px-5 text-sm" : "h-8 px-3 text-xs touch:h-11";
   const stop = (event: MouseEvent) => event.stopPropagation();
   if (busyId === entry.manifest.id) {
     return (
       <span className={cn(light ? LIGHT_ACTION : SECONDARY_ACTION, sizing, "pointer-events-none")} role="status">
-        <Loader2 size="0.85rem" className="animate-spin" aria-hidden="true" />
+        <Spinner size="sm" aria-hidden="true" />
         <span className="sr-only">{localizeUi("ui.agents.organizer.working")}</span>
+      </span>
+    );
+  }
+  if ((!installed || hasUpdate(entry, installed)) && entryNeedsAppUpdate(entry)) {
+    // Built for a newer Marinara: no Get that would only fail (QC7 p6-04).
+    return (
+      <span
+        className={cn(light ? LIGHT_ACTION : SECONDARY_ACTION, sizing, "cursor-default opacity-70")}
+        title={localizeUi("ui.agents.organizer.needsAppUpdateHint")}
+      >
+        {localizeUi("ui.agents.organizer.needsAppUpdate")}
       </span>
     );
   }
@@ -146,7 +159,7 @@ export function MenuButton({ entry, className }: { entry: OrganizerEntry; classN
       type="button"
       className={cn(
         SECONDARY_ACTION,
-        "h-8 w-8 shrink-0 p-0 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11",
+        "h-8 w-8 shrink-0 p-0 touch:h-11 touch:w-11",
         className,
       )}
       aria-label={localizeUi("ui.agents.organizer.moreFor", { name: entry.manifest.name })}

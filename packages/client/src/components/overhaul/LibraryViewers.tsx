@@ -6,29 +6,96 @@
 // grouped the way you think about the items; the clicked item opens on the
 // right in its usual editor. One Library tab per section, not one per item.
 // ──────────────────────────────────────────────
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, Download, Map as MapIcon, Plus, Search } from "lucide-react";
-import { TilePacksDialog } from "./TilePacksDialog";
+import { LibraryImportStrip } from "../layout/ModalRenderer";
+import { InlineModalContext } from "../ui/modal-context";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  CheckSquare,
+  ChevronDown,
+  ChevronLeft,
+  Download,
+  Folder,
+  FolderPlus,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import { toast } from "sonner";
+import { getFolderImportEntries } from "@marinara-engine/shared";
+import { useTranslation } from "react-i18next";
+import { useParkedDraftsStore } from "../../hooks/use-editor-leave-save";
 import { PROVIDERS, type APIConnection, type APIProvider } from "@marinara-engine/shared";
 import { useUIStore } from "../../stores/ui.store";
-import { useChatStore } from "../../stores/chat.store";
-import { selectHomeBrowserPackages, useInstalledCapabilityPackages } from "../../hooks/use-capability-packages";
 import { useOverhaulStore } from "../../stores/overhaul.store";
 import { useConnections } from "../../hooks/use-connections";
-import { useRegexScripts, useUpdateRegexScript, type RegexScriptRow } from "../../hooks/use-regex-scripts";
+import { useConnectionAccounts } from "../../hooks/use-connection-accounts";
+import { groupModelsByAccount } from "../../lib/connection-groups";
+import {
+  useRegexScripts,
+  useReorderRegexScripts,
+  useUpdateRegexScript,
+  type RegexScriptRow,
+} from "../../hooks/use-regex-scripts";
 import { useLocalizedUiText } from "../../localization/use-localized-ui-text";
 import { cn } from "../../lib/utils";
+import { Toggle, flag, parseList, useRegexFolders, useRegexImport, useRegexKitActions } from "./LibraryTables";
+import { ImportRegexModal } from "../modals/ImportRegexModal";
+import { ViewerListResizeHandle, useViewerListWidth } from "./viewer-list-width";
+import { useThreePaneSidebarFold } from "../../hooks/use-three-pane-sidebar-fold";
+import { insertLibraryItems } from "../../lib/library-order";
+import { builtInFirst, DeviceDetail, useDeviceEngines } from "../connections/DeviceDetail";
+import { JOB_SETTINGS_PREFIX, JobSettingsPage } from "../connections/ConnectionDefaults";
+import { JOBS_PAGE_ID, JobsPage } from "../connections/JobsPage";
+import type { JobKey } from "../../lib/connection-jobs";
+import { ConnectionAccountEditor } from "../connections/ConnectionAccountEditor";
+import { ProviderIcon } from "../connections/ProviderIcon";
+import type { DeviceItem } from "../../hooks/use-device-setup";
+import { DecisionModelModal } from "../modals/DecisionModelModal";
+import { DECISION_DEVICE_ID, EMBEDDING_DEVICE_ID, useDecisionEngine } from "./decision-engine";
+import { BuiltinEmbeddingDetail, useBuiltinEmbeddingState } from "../connections/BuiltinEmbeddingDetail";
+import { EditorCrumbs, useSplitTouchCrumbs } from "./EditorRail";
+import { openLibraryPane, openLibrarySection } from "./library-navigation";
+import { OvEditorHeadSlot } from "./EditorChrome";
+import { AssetsTitle } from "./AssetsTabs";
+import { LibraryHeadActions, selectHeadAction, type HeadAction } from "./HeadActions";
 import {
-  KIND_LABEL,
-  Thumb,
-  Toggle,
-  connectionKind,
-  flag,
-  parseList,
-  useOvAgentRows,
-  useRegexImport,
-  type ConnectionKind,
-} from "./LibraryTables";
+  useCreateCustomTool,
+  useCustomTools,
+  useDeleteCustomTool,
+  useUpdateCustomTool,
+  type CustomToolRow,
+} from "../../hooks/use-custom-tools";
+import {
+  createCustomToolFolderPackageFiles,
+  importCustomToolEntries,
+  serializeCustomToolForTransfer,
+} from "../../lib/custom-tool-transfer";
+import { collectFolderPackageEntries, type FolderPackageImportEntry } from "../../lib/folder-package-transfer";
+import { isZipFile, readTextFilesFromZip } from "../../lib/read-zip-text";
+import { downloadZipFile } from "../../lib/download-zip";
+import { showConfirmDialog } from "../../lib/app-dialogs";
+import { translate } from "../../localization/i18n";
+import {
+  KitBulkBar,
+  KitCheck,
+  KitEmpty,
+  KitMoreButton,
+  useKitMenu,
+  useKitSelection,
+  useKitRowDrag,
+  useSuppressClick,
+  kitDelete,
+  type KitAction,
+  type KitSelection,
+} from "./LibraryKit";
+
+/** Built-in model and local voice engines share the Model viewer: their id is `device:<item>`. */
+export const DEVICE_PREFIX = "device:";
+/** Viewer id of an account's own page (`account-key:` opens it on Replace key). */
+export const ACCOUNT_PREFIX = "account:";
+export const ACCOUNT_KEY_PREFIX = "account-key:";
 
 export type OvViewerRow = {
   id: string;
@@ -40,13 +107,53 @@ export type OvViewerRow = {
   monoSub?: boolean;
 };
 
-export type OvViewerGroup = { id: string; label: string; rows: OvViewerRow[] };
+/**
+ * A folder heading (Regex scripts): folder icon, name, a note such as "3/12 on", an optional switch
+ * for the whole folder and a ⋯ menu. `dropId` makes it a drop target for dragged rows (the user's own
+ * folders); `closed` / `onToggle` keep its open state outside the viewer.
+ */
+export type OvViewerFolder = {
+  dropId?: string;
+  dragKind?: string;
+  /** Replaces the folder icon (a preset's folder shows the preset icon). */
+  icon?: ReactNode;
+  note?: string;
+  title?: string;
+  trail?: ReactNode;
+  menu?: KitAction[];
+  closed?: boolean;
+  onToggle?: () => void;
+};
 
-export type OvViewerTool = { label: string; icon: typeof Plus; onClick: () => void };
+/** `openId`: the group itself has a page (a Connections account); its name opens it, the chevron folds it. */
+export type OvViewerGroup = {
+  id: string;
+  label: string;
+  rows: OvViewerRow[];
+  openId?: string;
+  folder?: OvViewerFolder;
+  /** The heading's count when its lines are not items (an account with no models: one line to its page). */
+  count?: number;
+};
 
-function OvViewer({
+/**
+ * `lead`: an icon button before Select and Import, like New folder on the gallery pages. The others keep their label
+ * and stay in the header longest (HeadActions.tsx).
+ */
+export type OvViewerTool = { label: string; icon: typeof Plus; onClick: () => void; lead?: boolean; keep?: number };
+
+/** Select, ⋯ menus and dragging for a viewer's list (Regex). Rows without a menu are left alone. */
+export type OvViewerKit = {
+  selection: KitSelection;
+  menu: ReturnType<typeof useKitMenu>;
+  rowMenu: (id: string) => { title: string; actions: KitAction[] } | null;
+  bulkActions: KitAction[];
+  rowDrag?: (id: string, folderId: string | null) => Record<string, unknown>;
+  blocked?: () => boolean;
+};
+
+export function OvViewer({
   title,
-  meta,
   tools,
   listLabel,
   listNote,
@@ -55,15 +162,32 @@ function OvViewer({
   searchPlaceholder,
   newLabel,
   onNew,
+  newAnchor,
+  newIcon: NewIcon = Plus,
+  newShortLabel,
+  emptyText,
+  emptyNew = false,
+  className,
   groups,
   selectedId,
   onSelect,
   emptyList,
+  detailOpen = false,
   emptyDetail,
   children,
+  kit,
+  findExtra,
+  headExtra,
+  parkedField,
 }: {
+  /** The detail field of this page's items: a row whose unsaved edits wait in the section tab shows the pencil. */
+  parkedField?: string;
+  kit?: OvViewerKit;
+  /** Under the page head, full width: the import strip (LibraryImportStrip). */
+  headExtra?: ReactNode;
+  /** Beside the list's search box (Settings profiles' mode filter). */
+  findExtra?: ReactNode;
   title: string;
-  meta: string;
   tools: OvViewerTool[];
   listLabel: string;
   listNote?: string;
@@ -72,58 +196,165 @@ function OvViewer({
   searchPlaceholder: string;
   newLabel: string;
   onNew: () => void;
+  /** Marks the New button so a menu can drop down under it (data-ov-anchor). */
+  newAnchor?: string;
+  /** The New button's icon (Extensions' "Ask Professor Mari" isn't a plain +). */
+  newIcon?: typeof Plus;
+  /** A shorter New label for the list's own tool row, where space is tight (an item is open). */
+  newShortLabel?: string;
+  /** A line under the empty state's title. */
+  emptyText?: string;
+  /** The empty state also offers New (panel 4 #19), as Agents' does. */
+  emptyNew?: boolean;
+  /** Extra class on the viewer (Extensions: ov-vw--drill, list then item as separate pages on phones). */
+  className?: string;
   groups: OvViewerGroup[];
   selectedId: string | null;
   onSelect: (id: string) => void;
   emptyList: string;
+  /** An editor with no list row yet (a new item being made) is open: no landing or empty state. */
+  detailOpen?: boolean;
   emptyDetail: string;
   children: ReactNode;
 }) {
+  const localize = useLocalizedUiText();
+  const { t } = useTranslation();
+  const parkedKeys = useParkedDraftsStore((s) => s.keys);
   const [closed, setClosed] = useState<Record<string, boolean>>({});
+  const [headSlot, setHeadSlot] = useState<HTMLDivElement | null>(null);
+  const listWidth = useViewerListWidth();
   const visible = groups.filter((group) => group.rows.length || !search);
   const total = groups.reduce((sum, group) => sum + group.rows.length, 0);
+  // With nothing open this is the section's landing page. The header (title, Select, the tools and + New) stays the
+  // same with an item open: the item's own header (OvEditorHead, crumbs, name, Save) sits over the item on the right,
+  // so the page's actions never move between the two (panel 5, X4).
+  const landing = !selectedId && !detailOpen;
+  // The list, the open item and the Library sidebar: a narrow window folds the sidebar.
+  useThreePaneSidebarFold(!landing);
+  const headActions = (
+    <LibraryHeadActions
+      menuTitle={title}
+      actions={[
+        ...tools
+          .filter((tool) => tool.lead)
+          .map(({ label, icon: Icon, onClick }): HeadAction => ({
+            key: label,
+            label,
+            icon: <Icon size={15} aria-hidden="true" />,
+            iconOnly: true,
+            onSelect: onClick,
+          })),
+        kit && total > 0 ? selectHeadAction(localize("Select"), kit.selection) : null,
+        ...tools
+          .filter((tool) => !tool.lead)
+          .map(({ label, icon: Icon, onClick, keep = 3 }): HeadAction => ({
+            key: label,
+            label,
+            icon: <Icon size={14} aria-hidden="true" />,
+            keep,
+            onSelect: onClick,
+          })),
+      ]}
+      primary={{
+        label: newLabel,
+        shortLabel: newShortLabel,
+        icon: <NewIcon size={14} aria-hidden="true" />,
+        onSelect: onNew,
+        anchor: newAnchor,
+      }}
+    />
+  );
   return (
-    <div className="ov-vw">
-      <header className="ov-vw__top">
-        <h1>{title}</h1>
-        <small>{meta}</small>
-        <div className="ov-vw__actions">
-          {tools.map(({ label, icon: Icon, onClick }) => (
-            <button key={label} type="button" className="ov-btn" onClick={onClick}>
-              {Icon ? <Icon size={14} aria-hidden="true" /> : null}
-              {label}
-            </button>
-          ))}
-          <button type="button" className="ov-btn ov-btn--primary" onClick={onNew}>
-            <Plus size={14} aria-hidden="true" />
-            {newLabel}
-          </button>
-        </div>
-      </header>
+    <div
+      className={cn("ov-vw", className, !landing && "has-item", landing && total === 0 && !search && "is-empty")}
+      style={listWidth ? ({ "--ov-vw-list-width": `${listWidth}px` } as CSSProperties) : undefined}
+    >
+      {/* The open item's editor puts its own header here (OvEditorHead), so Regex, Connections and
+          Agents read like every other editor: Library › Section › Item, the item's name, Save. */}
+      <div className="ov-vw__head">
+        <header className="ov-vw__top">
+          {/* Library > Assets' tabs take the title's place (AssetsTabs.tsx). */}
+          <AssetsTitle>
+            <h1 data-mari-part="page-title">{title}</h1>
+          </AssetsTitle>
+          {/* No count line: the Library list already shows each section's count (QC panel 8, V-85). */}
+          {headActions}
+        </header>
+        {headExtra}
+      </div>
       <aside className="ov-vw__left" aria-label={title}>
+        <ViewerListResizeHandle width={listWidth} />
         <div className="ov-vw__find">
           <label className="ov-vw__search">
             <Search size={13} aria-hidden="true" />
             <input value={search} onChange={(event) => onSearch(event.target.value)} placeholder={searchPlaceholder} />
           </label>
+          {findExtra}
         </div>
         <p className="ov-vw__label">
           {listLabel}
           {listNote ? <small>{listNote}</small> : null}
         </p>
-        <div className="ov-vw__list" role="listbox" aria-label={listLabel}>
-          {total === 0 ? <p className="ov-vw__empty">{emptyList}</p> : null}
+        <nav className="ov-vw__list" aria-label={listLabel}>
+          {total === 0 && !landing ? <p className="ov-vw__empty">{emptyList}</p> : null}
+          {total === 0 && landing && search ? <p className="ov-vw__empty">{localize("No matches.")}</p> : null}
           {visible.map((group) => {
-            const isClosed = closed[group.id] && !search;
+            const folder = group.folder;
+            const isClosed = (folder?.closed ?? closed[group.id]) && !search;
+            const toggleGroup = () =>
+              folder?.onToggle
+                ? folder.onToggle()
+                : setClosed((current) => ({ ...current, [group.id]: !current[group.id] }));
             return (
-              <section key={group.id} className="ov-vw__group">
-                {group.label ? (
-                  <button
-                    type="button"
-                    className="ov-vw__ghead"
-                    aria-expanded={!isClosed}
-                    onClick={() => setClosed((current) => ({ ...current, [group.id]: !current[group.id] }))}
+              <section key={group.id} className={cn("ov-vw__group", folder && "is-folder")}>
+                {folder ? (
+                  <div
+                    className="ov-vw__ghead is-folder"
+                    title={folder.title}
+                    {...(folder.dropId
+                      ? {
+                          "data-ov-folder-id": folder.dropId,
+                          ...(folder.dragKind ? { [`data-${folder.dragKind}-folder-id`]: folder.dropId } : {}),
+                        }
+                      : {})}
+                    onContextMenu={
+                      folder.menu && kit
+                        ? (event) => kit.menu.openFromEvent(event, group.label, folder.menu!)
+                        : undefined
+                    }
                   >
+                    <button type="button" className="ov-vw__gopen" aria-expanded={!isClosed} onClick={toggleGroup}>
+                      <ChevronDown size={13} className={cn(isClosed && "-rotate-90")} aria-hidden="true" />
+                      {folder.icon ?? <Folder size={14} className="ov-vw__gicon" aria-hidden="true" />}
+                      <span>{group.label}</span>
+                      <small>{folder.note ?? group.rows.length}</small>
+                    </button>
+                    {folder.trail ? <span className="ov-vw__trail">{folder.trail}</span> : null}
+                    {folder.menu && kit ? (
+                      <KitMoreButton
+                        label={localize("Folder actions")}
+                        onOpen={(event) => kit.menu.openFromEvent(event, group.label, folder.menu!, "button")}
+                      />
+                    ) : null}
+                  </div>
+                ) : group.label && group.openId ? (
+                  <div className={cn("ov-vw__ghead is-split", group.openId === selectedId && "is-on")}>
+                    <button
+                      type="button"
+                      className="ov-vw__gfold"
+                      aria-expanded={!isClosed}
+                      aria-label={group.label}
+                      onClick={() => setClosed((current) => ({ ...current, [group.id]: !current[group.id] }))}
+                    >
+                      <ChevronDown size={13} className={cn(isClosed && "-rotate-90")} aria-hidden="true" />
+                    </button>
+                    <button type="button" className="ov-vw__gopen" onClick={() => onSelect(group.openId!)}>
+                      <span>{group.label}</span>
+                      <small>{group.count ?? group.rows.length}</small>
+                    </button>
+                  </div>
+                ) : group.label ? (
+                  <button type="button" className="ov-vw__ghead" aria-expanded={!isClosed} onClick={toggleGroup}>
                     <ChevronDown size={13} className={cn(isClosed && "-rotate-90")} aria-hidden="true" />
                     <span>{group.label}</span>
                     <small>{group.rows.length}</small>
@@ -131,35 +362,107 @@ function OvViewer({
                 ) : null}
                 {isClosed
                   ? null
-                  : group.rows.map((row) => (
-                      <div
-                        key={row.id}
-                        role="option"
-                        tabIndex={0}
-                        aria-selected={row.id === selectedId}
-                        className={cn("ov-vw__row", row.id === selectedId && "is-on", row.dim && "is-dim")}
-                        onClick={() => onSelect(row.id)}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter" || event.key === " ") {
-                            event.preventDefault();
-                            onSelect(row.id);
+                  : group.rows.map((row) => {
+                      const rowMenu = kit?.rowMenu(row.id) ?? null;
+                      const selecting = !!kit?.selection.on && !!rowMenu;
+                      const checked = selecting && kit!.selection.has(row.id);
+                      const pick = () => {
+                        if (kit?.blocked?.()) return;
+                        if (selecting) kit!.selection.toggle(row.id);
+                        else onSelect(row.id);
+                      };
+                      return (
+                        <div
+                          key={row.id}
+                          className={cn(
+                            "ov-vw__row",
+                            !selecting && row.id === selectedId && "is-on",
+                            checked && "is-selected",
+                            row.dim && "is-dim",
+                          )}
+                          {...(rowMenu && kit?.rowDrag ? kit.rowDrag(row.id, folder?.dropId ?? null) : {})}
+                          onContextMenu={
+                            rowMenu && kit
+                              ? (event) => kit.menu.openFromEvent(event, rowMenu.title, rowMenu.actions)
+                              : undefined
                           }
-                        }}
-                      >
-                        {row.lead ? <span className="ov-vw__lead">{row.lead}</span> : null}
-                        <span className="ov-vw__text">
-                          <span className="ov-vw__name">{row.name}</span>
-                          {row.sub ? <small className={cn(row.monoSub && "is-mono")}>{row.sub}</small> : null}
-                        </span>
-                        {row.trail ? <span className="ov-vw__trail">{row.trail}</span> : null}
-                      </div>
-                    ))}
+                        >
+                          {/* One real button picks the row; the switch, star and ⋯ sit beside it, never inside it. */}
+                          <button
+                            type="button"
+                            className="ov-vw__rowpick"
+                            aria-current={!selecting && row.id === selectedId ? "true" : undefined}
+                            aria-pressed={selecting ? checked : undefined}
+                            onClick={pick}
+                          >
+                            {selecting ? (
+                              <span className="ov-vw__lead">
+                                <KitCheck checked={checked} label={row.name} decorative />
+                              </span>
+                            ) : row.lead ? (
+                              <span className="ov-vw__lead">{row.lead}</span>
+                            ) : null}
+                            <span className="ov-vw__text">
+                              <span className="ov-vw__name">{row.name}</span>
+                              {row.sub ? <small className={cn(row.monoSub && "is-mono")}>{row.sub}</small> : null}
+                            </span>
+                            {parkedField && parkedKeys.includes(`${parkedField}:${row.id}`) ? (
+                              <span
+                                className="ov-tab__draft"
+                                role="img"
+                                aria-label={t("editor.draft.tabUnsaved")}
+                                title={t("editor.draft.tabUnsaved")}
+                              >
+                                <Pencil size={11} aria-hidden="true" />
+                              </span>
+                            ) : null}
+                          </button>
+                          {row.trail ? <span className="ov-vw__trail">{row.trail}</span> : null}
+                          {rowMenu && kit ? (
+                            <KitMoreButton
+                              label={localize("More actions for {{value1}}").replace("{{value1}}", rowMenu.title)}
+                              title={localize("More actions")}
+                              onOpen={(event) =>
+                                kit.menu.openFromEvent(event, rowMenu.title, rowMenu.actions, "button")
+                              }
+                            />
+                          ) : null}
+                        </div>
+                      );
+                    })}
               </section>
             );
           })}
-        </div>
+        </nav>
+        {kit ? <KitBulkBar selection={kit.selection} actions={kit.bulkActions} /> : null}
+        {kit?.menu.node}
       </aside>
-      <div className="ov-vw__main">{children ?? <p className="ov-vw__pick">{emptyDetail}</p>}</div>
+      <div className="ov-vw__main">
+        <div className="ov-vw__slot" ref={setHeadSlot} />
+        <OvEditorHeadSlot.Provider value={headSlot}>
+          {children}
+          {landing ? (
+            total === 0 && !search ? (
+              <div className="ov-vw__pick">
+                <KitEmpty
+                  title={emptyList}
+                  text={emptyText}
+                  action={
+                    emptyNew ? (
+                      <button type="button" className="ov-btn" onClick={onNew}>
+                        <NewIcon size={14} aria-hidden="true" />
+                        {newLabel}
+                      </button>
+                    ) : undefined
+                  }
+                />
+              </div>
+            ) : (
+              <p className="ov-vw__pick">{emptyDetail}</p>
+            )
+          ) : null}
+        </OvEditorHeadSlot.Provider>
+      </div>
     </div>
   );
 }
@@ -170,7 +473,7 @@ function OvViewer({
  * instead of reopening it on the way out.
  */
 function useAutoSelect(
-  section: "regex" | "connections" | "agents",
+  section: "connections" | "agents",
   selectedId: string | null,
   firstId: string | undefined,
   open: (id: string) => void,
@@ -191,56 +494,136 @@ export function OvRegexViewer({ children }: { children: ReactNode }) {
   const handleImport = useRegexImport();
   const selectedId = useUIStore((s) => s.regexDetailId);
   const openRegexDetail = useUIStore((s) => s.openRegexDetail);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [importOpen, setImportOpen] = useState(false);
   const [search, setSearch] = useState("");
 
   const scripts = useMemo(
     () => [...((data ?? []) as RegexScriptRow[])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
     [data],
   );
-  const groups = useMemo<OvViewerGroup[]>(() => {
-    const needle = search.trim().toLowerCase();
-    const buckets: Record<string, OvViewerRow[]> = { global: [], presets: [], characters: [] };
-    for (const script of scripts) {
-      if (needle && !script.name.toLowerCase().includes(needle) && !script.findRegex.toLowerCase().includes(needle))
-        continue;
-      const enabled = script.enabled === "true";
-      const bucket = parseList(script.targetCharacterIds).length
-        ? "characters"
-        : parseList(script.targetPromptPresetIds).length
-          ? "presets"
-          : "global";
-      buckets[bucket]!.push({
-        id: script.id,
-        name: script.name || localize("Untitled script"),
-        sub: script.findRegex,
-        monoSub: true,
-        lead: <span className="ov-vw__num">{script.order ?? 0}</span>,
-        dim: !enabled,
-        trail: (
-          <Toggle
-            on={enabled}
-            label={localize(enabled ? "Disable regex" : "Enable regex")}
-            onChange={(next) => updateRegex.mutate({ id: script.id, enabled: next })}
-          />
-        ),
-      });
-    }
-    return [
-      { id: "global", label: localize("Global"), rows: buckets.global! },
-      { id: "presets", label: localize("Scoped to presets"), rows: buckets.presets! },
-      { id: "characters", label: localize("Scoped to characters"), rows: buckets.characters! },
-    ].filter((group) => group.rows.length || group.id === "global");
-  }, [localize, scripts, search, updateRegex]);
+  const regexFolders = useRegexFolders(scripts);
+  const { display } = regexFolders;
 
-  useAutoSelect("regex", selectedId, scripts[0]?.id, openRegexDetail);
-  const enabledCount = scripts.filter((script) => script.enabled === "true").length;
+  const needle = search.trim().toLowerCase();
+  const matches = (script: RegexScriptRow) =>
+    !needle || script.name.toLowerCase().includes(needle) || script.findRegex.toLowerCase().includes(needle);
+  const toRow = (script: RegexScriptRow): OvViewerRow => {
+    const enabled = script.enabled === "true";
+    return {
+      id: script.id,
+      name: script.name || localize("Untitled script"),
+      sub: script.findRegex,
+      monoSub: true,
+      lead: <span className="ov-vw__num">{script.order ?? 0}</span>,
+      dim: !enabled || !!script.pausedByFolder,
+      trail: (
+        <Toggle
+          on={enabled}
+          held={enabled && !!script.pausedByFolder}
+          title={enabled && script.pausedByFolder ? translate("regex.library.pausedByFolder") : undefined}
+          label={localize(enabled ? "Disable regex {{value1}}" : "Enable regex {{value1}}").replace(
+            "{{value1}}",
+            script.name || localize("Untitled script"),
+          )}
+          onChange={(next) => updateRegex.mutate({ id: script.id, enabled: next })}
+        />
+      ),
+    };
+  };
+  // Your folders, then one per preset, then the scripts in no folder: Global and Scoped to characters.
+  const filed = new Set<string>();
+  const groups: OvViewerGroup[] = [];
+  for (const folder of display.folders) {
+    const members = regexFolders.members(folder).filter((script) => !filed.has(script.id));
+    members.forEach((script) => filed.add(script.id));
+    const rows = members.filter(matches).map(toRow);
+    if (needle && !rows.length) continue;
+    groups.push({
+      id: `folder:${folder.id}`,
+      label: folder.name,
+      rows,
+      folder: {
+        dropId: folder.virtual ? undefined : folder.id,
+        dragKind: "regex",
+        title: regexFolders.title(folder),
+        ...regexFolders.extra(folder),
+        closed: display.isCollapsed(folder),
+        onToggle: () => display.toggleCollapsed(folder),
+        menu: regexFolders.menu(folder),
+      },
+    });
+  }
+  const loose = scripts.filter((script) => !filed.has(script.id));
+  const scoped = loose.filter((script) => parseList(script.targetCharacterIds).length);
+  groups.push({
+    id: "global",
+    label: localize("Global"),
+    rows: loose.filter((script) => !parseList(script.targetCharacterIds).length && matches(script)).map(toRow),
+  });
+  if (scoped.length)
+    groups.push({
+      id: "characters",
+      label: localize("Scoped to characters"),
+      rows: scoped.filter(matches).map(toRow),
+    });
+
+  // Regex scripts opens on its landing page like every other Library section (audit D7).
+  const reorderRegex = useReorderRegexScripts();
+  const visibleIds = groups.flatMap((group) => group.rows.map((row) => row.id));
+  const selection = useKitSelection(visibleIds);
+  const menu = useKitMenu();
+  const suppress = useSuppressClick();
+  const regexActions = useRegexKitActions(scripts, selection, regexFolders.manual);
+  const byId = useMemo(() => new Map(scripts.map((script) => [script.id, script])), [scripts]);
+  // Dragging a script changes its run order, like the classic panel; dropping it on one of your folders
+  // files it there. Not while searching.
+  const dragProps = useKitRowDrag({
+    kind: "regex",
+    reorder: (ids, target, edge) =>
+      reorderRegex.mutate(
+        insertLibraryItems(
+          scripts.map((script) => script.id),
+          ids,
+          target,
+          edge,
+        ),
+      ),
+    folders: regexFolders.manual,
+    selection,
+    suppress,
+    onHold: (id) => {
+      const script = byId.get(id);
+      if (script) menu.open(script.name, regexActions.rowActions(script), { x: 0, y: 0 });
+    },
+  });
+  const kit: OvViewerKit = {
+    selection,
+    menu,
+    blocked: suppress.blocked,
+    bulkActions: regexActions.bulkActions,
+    rowDrag: needle ? undefined : (id, folderId) => dragProps(id, folderId),
+    rowMenu: (id) => {
+      const script = byId.get(id);
+      return script
+        ? { title: script.name || localize("Untitled script"), actions: regexActions.rowActions(script) }
+        : null;
+    },
+  };
 
   return (
     <OvViewer
       title={localize("Regex scripts")}
-      meta={`${scripts.length} ${localize(scripts.length === 1 ? "script" : "scripts")} · ${enabledCount} ${localize("enabled")}`}
-      tools={[{ label: localize("Import"), icon: Download, onClick: () => fileRef.current?.click() }]}
+      parkedField="regexDetailId"
+      tools={[
+        // New folder first, then Import, as on every other Library page.
+        {
+          label: localize("New folder"),
+          icon: FolderPlus,
+          onClick: regexFolders.manual.create,
+          lead: true,
+        },
+        { label: localize("Import"), icon: Download, onClick: () => setImportOpen(true) },
+      ]}
       listLabel={localize("Scripts")}
       listNote={localize("in run order")}
       search={search}
@@ -251,18 +634,233 @@ export function OvRegexViewer({ children }: { children: ReactNode }) {
       groups={groups}
       selectedId={selectedId}
       onSelect={(id) => openRegexDetail(id)}
+      kit={kit}
       emptyList={localize("No regex scripts yet.")}
+      emptyText={localize(
+        "Find-and-replace rules for the AI's replies or your messages, such as tidying formatting or hiding tags.",
+      )}
+      emptyNew
       emptyDetail={localize("Pick a script on the left, or make a new one.")}
+      headExtra={
+        <InlineModalContext.Provider value>
+          <ImportRegexModal open={importOpen} onClose={() => setImportOpen(false)} onImport={handleImport} />
+        </InlineModalContext.Provider>
+      }
+    >
+      {regexFolders.fileInput}
+      {children}
+    </OvViewer>
+  );
+}
+
+// ── Custom tools ──
+
+const TOOL_TYPE_LABEL: Record<string, string> = { static: "Static result", webhook: "Webhook", script: "Script" };
+
+function toolParamCount(tool: CustomToolRow) {
+  try {
+    const schema = JSON.parse(tool.parametersSchema || "{}") as { properties?: Record<string, unknown> };
+    return Object.keys(schema.properties ?? {}).length;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * Custom tools (functions the AI can call): the list on the left, the open tool's editor on the right.
+ * Import and Export use the same files as the classic Presets panel's Functions section.
+ */
+export function OvToolsViewer({ children }: { children: ReactNode }) {
+  const localize = useLocalizedUiText();
+  const { t: localizeUi } = useTranslation();
+  const { data } = useCustomTools();
+  const createTool = useCreateCustomTool();
+  const updateTool = useUpdateCustomTool();
+  const deleteTool = useDeleteCustomTool();
+  const selectedId = useUIStore((s) => s.toolDetailId);
+  const openToolDetail = useUIStore((s) => s.openToolDetail);
+  const closeToolDetail = useUIStore((s) => s.closeToolDetail);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [search, setSearch] = useState("");
+
+  const tools = useMemo(
+    () =>
+      [...((data ?? []) as CustomToolRow[])].sort(
+        (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || a.name.localeCompare(b.name),
+      ),
+    [data],
+  );
+  const groups = useMemo<OvViewerGroup[]>(() => {
+    const needle = search.trim().toLowerCase();
+    const rows = tools
+      .filter((tool) => !needle || `${tool.name} ${tool.description}`.toLowerCase().includes(needle))
+      .map((tool) => {
+        const enabled = tool.enabled === "true" || tool.enabled === "1";
+        const params = toolParamCount(tool);
+        return {
+          id: tool.id,
+          name: tool.name,
+          monoSub: false,
+          sub: [
+            localize(TOOL_TYPE_LABEL[tool.executionType] ?? tool.executionType),
+            `${params} ${localize(params === 1 ? "parameter" : "parameters")}`,
+          ].join(" · "),
+          dim: !enabled,
+          trail: (
+            <Toggle
+              on={enabled}
+              label={localize(enabled ? "Turn off {{value1}}" : "Turn on {{value1}}").replace("{{value1}}", tool.name)}
+              onChange={(next) => updateTool.mutate({ id: tool.id, enabled: next })}
+            />
+          ),
+        };
+      });
+    return [{ id: "tools", label: "", rows }];
+  }, [localize, search, tools, updateTool]);
+
+  // Like Regex scripts, Custom tools opens on its landing page; pick a tool on the left.
+
+  const visibleIds = useMemo(() => groups.flatMap((group) => group.rows.map((row) => row.id)), [groups]);
+  const selection = useKitSelection(visibleIds);
+  const menu = useKitMenu();
+  const byId = useMemo(() => new Map(tools.map((tool) => [tool.id, tool])), [tools]);
+
+  const exportTools = async (picked: CustomToolRow[]) => {
+    if (!picked.length) return;
+    // A webhook address can hold a key: ask before it leaves the app.
+    if (
+      picked.some((tool) => tool.executionType === "webhook" && Boolean(tool.webhookUrl)) &&
+      !(await showConfirmDialog({
+        title: localizeUi("ui.panels.presetspanel.exportWebhookCredentials"),
+        message: localizeUi("ui.panels.presetspanel.exportWebhookCredentialsWarning"),
+        confirmLabel: localizeUi("ui.panels.presetspanel.exportWithCredentials"),
+        tone: "destructive",
+      }))
+    )
+      return;
+    const status = await downloadZipFile(
+      createCustomToolFolderPackageFiles(picked.map(serializeCustomToolForTransfer)),
+      picked.length === 1 ? `${picked[0]!.name}.zip` : "marinara-functions.zip",
+    );
+    if (status === "saved") toast.success(localizeUi("ui.overhaul.text.exportedNumber", { number: picked.length }));
+  };
+  const removeMany = async (ids: string[], names?: string) => {
+    const failed = await kitDelete(ids, (id) => deleteTool.mutateAsync(id), {
+      noun: localize("tools"),
+      localize,
+      names,
+    });
+    if (failed && selectedId && ids.includes(selectedId) && !failed.includes(selectedId)) closeToolDetail();
+    if (failed) selection.set(new Set(failed));
+    if (failed && !failed.length) selection.stop();
+  };
+  const importFile = async (file: File) => {
+    try {
+      const entries: FolderPackageImportEntry[] = isZipFile(file)
+        ? collectFolderPackageEntries(await readTextFilesFromZip(file), {
+            rootFilenames: ["marinara-functions.json"],
+            collectionKeys: ["functions", "customTools", "tools"],
+          })
+        : getFolderImportEntries(JSON.parse(await file.text()), ["functions", "customTools", "tools"]).map(
+            (raw): FolderPackageImportEntry => ({ raw, path: file.name, basePath: "", resolveTextFile: () => null }),
+          );
+      if (!entries.length) throw new Error(localizeUi("ui.panels.functionssection.noFunctionsFoundInFile"));
+      const { imported, failed, reviews } = await importCustomToolEntries(entries, createTool);
+      if (imported === 0 && failed.length === 0)
+        throw new Error(localizeUi("ui.panels.functionssection.noValidFunctionsFoundInFile"));
+      if (imported > 0) toast.success(localizeUi("ui.panels.functionssection.importedFunctions", { count: imported }));
+      if (failed.length > 0)
+        toast.error(
+          localizeUi("ui.panels.functionssection.failedFunctions", { count: failed.length, error: failed[0] }),
+        );
+      // Webhook and script tools come in switched off, for you to check first.
+      if (reviews.length > 0)
+        toast.warning(
+          localizeUi("ui.chat.quickreplymenu.value1Value2", {
+            value1: reviews.map((review) => review.name).join(", "),
+            value2: localizeUi("ui.panels.functionssection.executableImportReviewDescription"),
+          }),
+          { duration: 12000 },
+        );
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : localizeUi("ui.panels.functionssection.failedToImportFunctions"),
+      );
+    }
+  };
+
+  const rowActions = (tool: CustomToolRow): KitAction[] => [
+    { key: "export", label: "Export", icon: <Upload size={14} />, onSelect: () => void exportTools([tool]) },
+    { key: "select", label: "Select", icon: <CheckSquare size={14} />, onSelect: () => selection.start(tool.id) },
+    {
+      key: "delete",
+      label: "Delete",
+      icon: <Trash2 size={14} />,
+      danger: true,
+      onSelect: () => void removeMany([tool.id], `"${tool.name}"`),
+    },
+  ];
+  const kit: OvViewerKit = {
+    selection,
+    menu,
+    bulkActions: [
+      {
+        key: "export",
+        label: "Export",
+        icon: <Upload size={14} />,
+        onSelect: () => void exportTools(tools.filter((tool) => selection.has(tool.id))),
+      },
+      {
+        key: "delete",
+        label: "Delete",
+        icon: <Trash2 size={14} />,
+        danger: true,
+        onSelect: () => void removeMany(selection.list),
+      },
+    ],
+    rowMenu: (id) => {
+      const tool = byId.get(id);
+      return tool ? { title: tool.name, actions: rowActions(tool) } : null;
+    },
+  };
+
+  return (
+    <OvViewer
+      title={localize("Custom tools")}
+      tools={[
+        { label: localize("Import"), icon: Download, onClick: () => fileRef.current?.click() },
+        ...(tools.length
+          ? [{ label: localize("Export all"), icon: Upload, onClick: () => void exportTools(tools) }]
+          : []),
+      ]}
+      listLabel={localize("Tools")}
+      search={search}
+      onSearch={setSearch}
+      searchPlaceholder={localize("Search tools")}
+      newLabel={localize("New tool")}
+      newShortLabel={localize("New")}
+      onNew={() => openToolDetail("__new__")}
+      // Phones and tablets: the list, then the open tool as its own page, with the title line's Import and
+      // Export all as icons, like Settings profiles (the header ran + New tool off a phone's edge).
+      className="ov-vw--drill ov-vw--tools"
+      groups={groups}
+      selectedId={selectedId}
+      onSelect={(id) => openToolDetail(id)}
+      emptyList={localize("No custom tools yet.")}
+      emptyText={localize("Functions the AI can call during a chat: a fixed answer, a webhook or a script.")}
+      emptyNew
+      emptyDetail={localize("Pick a tool on the left, or make a new one.")}
+      kit={kit}
     >
       <input
         ref={fileRef}
         type="file"
-        accept=".json,application/json"
+        accept=".json,.zip,application/json,application/zip"
         className="hidden"
         onChange={(event) => {
           const file = event.target.files?.[0];
           event.target.value = "";
-          if (file) void handleImport(file);
+          if (file) void importFile(file);
         }}
       />
       {children}
@@ -272,157 +870,289 @@ export function OvRegexViewer({ children }: { children: ReactNode }) {
 
 // ── Connections ──
 
-const KIND_ORDER: ConnectionKind[] = ["text", "image", "video", "audio", "decision"];
-
 export function OvConnectionsViewer({ children }: { children: ReactNode }) {
   const localize = useLocalizedUiText();
+  const { t } = useTranslation();
   const { data } = useConnections();
+  const { data: accounts } = useConnectionAccounts();
   const openModal = useUIStore((s) => s.openModal);
   const selectedId = useUIStore((s) => s.connectionDetailId);
   const openConnectionDetail = useUIStore((s) => s.openConnectionDetail);
+  const closeConnectionDetail = useUIStore((s) => s.closeConnectionDetail);
+  const engines = useDeviceEngines();
+  const decisionEngine = useDecisionEngine();
+  const embeddingEngine = useBuiltinEmbeddingState();
   const [search, setSearch] = useState("");
 
-  const connections = useMemo(
-    () =>
-      ((data ?? []) as Partial<APIConnection>[])
-        .filter((row): row is Partial<APIConnection> & { id: string } => typeof row?.id === "string")
-        .map((row) => ({ ...row, name: row.name ?? "", kind: connectionKind(String(row.provider ?? "")) }))
-        .sort((a, b) => a.name.localeCompare(b.name)),
-    [data],
-  );
+  // Same shape as the landing table: each account with its models, then models with no account.
+  const grouped = useMemo(() => {
+    const rows = ((data ?? []) as Array<Partial<APIConnection> & { id: string; accountId?: string | null }>).filter(
+      (row) => typeof row?.id === "string",
+    );
+    return groupModelsByAccount(rows as never[], accounts ?? []) as unknown as {
+      groups: Array<{
+        account: { id: string; name: string; unreachable?: unknown };
+        rows: Array<Partial<APIConnection> & { id: string }>;
+      }>;
+      standalone: Array<Partial<APIConnection> & { id: string }>;
+    };
+  }, [accounts, data]);
+
   const groups = useMemo<OvViewerGroup[]>(() => {
     const needle = search.trim().toLowerCase();
-    return KIND_ORDER.map((kind) => ({
-      id: kind,
-      label: localize(KIND_LABEL[kind]),
-      rows: connections
-        .filter((row) => row.kind === kind)
-        .filter(
-          (row) =>
-            !needle ||
-            row.name.toLowerCase().includes(needle) ||
-            String(row.model ?? "")
-              .toLowerCase()
-              .includes(needle),
-        )
-        .map((row) => ({
-          id: row.id,
-          name: row.name || localize("Untitled connection"),
-          sub: [PROVIDERS[row.provider as APIProvider]?.name ?? row.provider, row.model].filter(Boolean).join(" · "),
-          trail: flag(row.isDefault) ? <span className="ov-vw__badge">{localize("Default")}</span> : undefined,
-        })),
-    })).filter((group) => group.rows.length || group.id === "text");
-  }, [connections, localize, search]);
+    const toRow = (row: Partial<APIConnection> & { id: string }, accountName?: string) => ({
+      id: row.id,
+      name: row.name || row.model || localize("Untitled connection"),
+      sub: [accountName, row.model].filter((part) => part && part !== row.name).join(" · "),
+      trail: flag(row.isDefault) ? <span className="ov-vw__badge">{localize("Main")}</span> : undefined,
+    });
+    const hit = (row: Partial<APIConnection>, accountName = "") =>
+      !needle || `${row.name ?? ""} ${row.model ?? ""} ${accountName}`.toLowerCase().includes(needle);
+    // An account with no models yet is listed too, with one line to its page: an unreachable server is the one
+    // most in need of its address fixed (QC panel 6 p4-03).
+    const emptyAccountRow = (account: { id: string; unreachable?: unknown }) => ({
+      id: `${ACCOUNT_PREFIX}${account.id}`,
+      name: t("connections.switcher.noModels"),
+      sub: account.unreachable ? t("connections.unreachable.label") : undefined,
+      trail: account.unreachable ? (
+        <span className="ov-conn__status is-needs_key" data-conn-unreachable>
+          <span className="ov-conn__dot" aria-hidden="true" />
+        </span>
+      ) : undefined,
+    });
+    const list: OvViewerGroup[] = grouped.groups
+      .map((group) => ({
+        id: group.account.id,
+        label: group.account.name,
+        openId: `${ACCOUNT_PREFIX}${group.account.id}`,
+        ...(group.rows.length === 0 ? { count: 0 } : {}),
+        rows:
+          group.rows.length === 0
+            ? hit({}, group.account.name)
+              ? [emptyAccountRow(group.account)]
+              : []
+            : group.rows
+                .filter((row) => hit(row, group.account.name))
+                .sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""))
+                .map((row) => toRow(row)),
+      }))
+      .filter((group) => group.rows.length > 0);
+    const other = grouped.standalone
+      .filter((row) => hit(row))
+      .map((row) => toRow(row, PROVIDERS[row.provider as APIProvider]?.name ?? row.provider ?? undefined));
+    if (other.length) list.push({ id: "__other", label: localize("Other models"), rows: other });
+    const devices = engines
+      .filter((engine) => !needle || engine.name.toLowerCase().includes(needle))
+      .map((engine) => ({
+        id: `${DEVICE_PREFIX}${engine.item}`,
+        name: engine.name,
+        sub: [engine.state, engine.detail].filter(Boolean).join(" · "),
+        lead: <ProviderIcon provider={engine.item} size="sm" dim={engine.tone !== "ok"} />,
+      }));
+    if (decisionEngine && (!needle || decisionEngine.name.toLowerCase().includes(needle)))
+      devices.push({
+        id: DECISION_DEVICE_ID,
+        name: decisionEngine.name,
+        sub: [decisionEngine.state, decisionEngine.detail].filter(Boolean).join(" · "),
+        lead: <ProviderIcon provider="decision" size="sm" dim={decisionEngine.tone !== "ok"} />,
+      });
+    if (embeddingEngine && (!needle || embeddingEngine.name.toLowerCase().includes(needle)))
+      devices.push({
+        id: EMBEDDING_DEVICE_ID,
+        name: embeddingEngine.name,
+        sub: [embeddingEngine.state, embeddingEngine.detail].filter(Boolean).join(" · "),
+        lead: <ProviderIcon provider="builtin-embedding" size="sm" dim={embeddingEngine.tone !== "ok"} />,
+      });
+    if (devices.length)
+      list.push({
+        id: "__device",
+        label: localize("On this device"),
+        rows: builtInFirst(devices, (row) => row.id.slice(DEVICE_PREFIX.length)),
+      });
+    // Jobs (which model does what) leads the list, like the Main line on the Connections page.
+    const jobsLabel = t("connections.home.jobs");
+    if (!needle || jobsLabel.toLowerCase().includes(needle))
+      list.unshift({
+        id: "__jobs",
+        label: jobsLabel,
+        rows: [{ id: JOBS_PAGE_ID, name: t("connections.home.jobsSub") }],
+      });
+    return list;
+  }, [decisionEngine, embeddingEngine, engines, grouped, localize, search, t]);
+  const accountPage = selectedId?.startsWith(ACCOUNT_PREFIX)
+    ? { id: selectedId.slice(ACCOUNT_PREFIX.length), replaceKey: false }
+    : selectedId?.startsWith(ACCOUNT_KEY_PREFIX)
+      ? { id: selectedId.slice(ACCOUNT_KEY_PREFIX.length), replaceKey: true }
+      : null;
+  const device = selectedId?.startsWith(DEVICE_PREFIX) ? (selectedId.slice(DEVICE_PREFIX.length) as DeviceItem) : null;
+  const jobSettings = selectedId?.startsWith(JOB_SETTINGS_PREFIX)
+    ? (selectedId.slice(JOB_SETTINGS_PREFIX.length) as JobKey)
+    : null;
 
-  const firstId = groups.find((group) => group.rows.length)?.rows[0]?.id;
+  const firstId = groups.find((group) => group.id !== "__jobs" && group.rows.length)?.rows[0]?.id;
   useAutoSelect("connections", selectedId, firstId, openConnectionDetail);
+  // A model on this device opens under Library › Connections › its name, like Jobs and the model editor; the page's
+  // own heading stays its one title (QC panel 4, p4-12).
+  const deviceName = groups.find((group) => group.id === "__device")?.rows.find((row) => row.id === selectedId)?.name;
+  const devicePage = (body: ReactNode) => (
+    <div className="ov-devpage">
+      <EditorCrumbs
+        className="ov-devpage__crumbs"
+        items={[
+          { label: t("ui.overhaul.oveditorhead.library"), onClick: openLibraryPane },
+          { label: t("connections.home.backToConnections"), onClick: () => openLibrarySection("connections") },
+          { label: deviceName ?? "" },
+        ]}
+      />
+      {body}
+    </div>
+  );
 
   return (
     <OvViewer
       title={localize("Connections")}
-      meta={`${connections.length} ${localize(connections.length === 1 ? "connection" : "connections")}`}
-      tools={[{ label: localize("Import"), icon: Download, onClick: () => openModal("import-connection") }]}
+      parkedField="connectionDetailId"
+      tools={[
+        { label: localize("Import"), icon: Download, onClick: () => openModal("import-connection", { inline: true }) },
+      ]}
+      headExtra={<LibraryImportStrip types={["import-connection"]} />}
       listLabel={localize("Connections")}
       search={search}
       onSearch={setSearch}
-      searchPlaceholder={localize("Search connections…")}
+      searchPlaceholder={localize("Search connections and models")}
       newLabel={localize("New connection")}
-      onNew={() => openModal("create-connection")}
+      newAnchor="ov-add-account-viewer"
+      onNew={() => openModal("create-connection", { anchor: "ov-add-account-viewer" })}
       groups={groups}
       selectedId={selectedId}
       onSelect={(id) => openConnectionDetail(id)}
       emptyList={localize("No connections yet.")}
-      emptyDetail={localize("Pick a connection on the left, or make a new one.")}
+      emptyDetail={localize("Pick a model on the left, or add a connection.")}
     >
-      {children}
+      {selectedId === JOBS_PAGE_ID ? (
+        <JobsPage onClose={closeConnectionDetail} />
+      ) : jobSettings ? (
+        <JobSettingsPage key={jobSettings} jobKey={jobSettings} onClose={closeConnectionDetail} />
+      ) : accountPage ? (
+        <ConnectionAccountEditor
+          key={selectedId}
+          embedded
+          accountId={accountPage.id}
+          replaceKey={accountPage.replaceKey}
+          onClose={closeConnectionDetail}
+        />
+      ) : selectedId === EMBEDDING_DEVICE_ID ? (
+        // Every model on this device fills the same page frame, so they line up when you switch between them.
+        devicePage(<BuiltinEmbeddingDetail />)
+      ) : selectedId === DECISION_DEVICE_ID ? (
+        devicePage(<DecisionModelModal />)
+      ) : device ? (
+        devicePage(<DeviceDetail key={device} item={device} />)
+      ) : (
+        children
+      )}
     </OvViewer>
   );
 }
 
 // ── Agents ──
 
-const AGENT_GROUPS: Array<{ id: string; label: string; match: (row: { phase: string; app?: boolean }) => boolean }> = [
-  { id: "apps", label: "Apps", match: (row) => Boolean(row.app) },
-  { id: "pre", label: "Before the reply", match: (row) => !row.app && row.phase === "pre_generation" },
-  { id: "with", label: "Alongside the reply", match: (row) => !row.app && row.phase === "parallel" },
-  { id: "post", label: "After the reply", match: (row) => !row.app && row.phase === "post_processing" },
-];
-
-export function OvAgentsViewer({ children }: { children: ReactNode }) {
+/**
+ * Phones and tablets: an account, the built-in model, the decision model and the voice engines open
+ * as their own page (a ‹ back and a title, like other editors) instead of a pop-up. Model ids fall
+ * through to `children` (the Connection editor).
+ */
+export function OvConnectionPageMobile({ children }: { children: ReactNode }) {
   const localize = useLocalizedUiText();
-  const { rows } = useOvAgentRows();
-  const selectedId = useUIStore((s) => s.agentDetailId);
-  const openAgentDetail = useUIStore((s) => s.openAgentDetail);
-  const openAgentCatalog = useUIStore((s) => s.openAgentCatalog);
-  const installed = useInstalledCapabilityPackages();
-  const homeAppIds = useMemo(
-    () => new Set(selectHomeBrowserPackages(installed.data).map((item) => item.id)),
-    [installed.data],
-  );
-  const [search, setSearch] = useState("");
-  const [tilePacksOpen, setTilePacksOpen] = useState(false);
-
-  const groups = useMemo<OvViewerGroup[]>(() => {
-    const needle = search.trim().toLowerCase();
-    const list = [...rows]
-      .filter(
-        (row) => !needle || row.name.toLowerCase().includes(needle) || row.description?.toLowerCase().includes(needle),
-      )
-      .sort((a, b) => a.name.localeCompare(b.name));
-    const known = new Set<string>();
-    const result = AGENT_GROUPS.map((group) => {
-      const matched = list.filter((row) => group.match(row));
-      matched.forEach((row) => known.add(row.id));
-      return { id: group.id, label: localize(group.label), rows: matched };
-    });
-    const other = list.filter((row) => !known.has(row.id));
-    if (other.length) result.push({ id: "other", label: localize("Other"), rows: other });
-    return result
-      .filter((group) => group.rows.length)
-      .map((group) => ({
-        ...group,
-        rows: group.rows.map((row) => ({
-          id: row.id,
-          name: row.name,
-          sub: row.app ? localize("App, opens in its own tab") : row.description,
-          lead: <Thumb id={row.id} src={row.imagePath} />,
-        })),
-      }));
-  }, [localize, rows, search]);
-
-  const firstId = groups.find((group) => group.id !== "apps")?.rows[0]?.id ?? groups[0]?.rows[0]?.id;
-  useAutoSelect("agents", selectedId, firstId, openAgentDetail);
-
+  const { t } = useTranslation();
+  const selectedId = useUIStore((s) => s.connectionDetailId);
+  const closeConnectionDetail = useUIStore((s) => s.closeConnectionDetail);
+  const decisionEngine = useDecisionEngine();
+  const embeddingEngine = useBuiltinEmbeddingState();
+  const deviceEngines = useDeviceEngines();
+  const splitCrumbs = useSplitTouchCrumbs();
+  const accountPage = selectedId?.startsWith(ACCOUNT_PREFIX)
+    ? { id: selectedId.slice(ACCOUNT_PREFIX.length), replaceKey: false }
+    : selectedId?.startsWith(ACCOUNT_KEY_PREFIX)
+      ? { id: selectedId.slice(ACCOUNT_KEY_PREFIX.length), replaceKey: true }
+      : null;
+  const device =
+    selectedId?.startsWith(DEVICE_PREFIX) && selectedId !== DECISION_DEVICE_ID && selectedId !== EMBEDDING_DEVICE_ID
+      ? (selectedId.slice(DEVICE_PREFIX.length) as DeviceItem)
+      : null;
+  const embeddingPage = selectedId === EMBEDDING_DEVICE_ID;
+  const jobSettings = selectedId?.startsWith(JOB_SETTINGS_PREFIX)
+    ? (selectedId.slice(JOB_SETTINGS_PREFIX.length) as JobKey)
+    : null;
+  // The Jobs page brings the shared editor header too.
+  if (selectedId === JOBS_PAGE_ID)
+    return (
+      <section className="ov-ed ovm-connpage" data-component="OverhaulConnectionPage">
+        <JobsPage onClose={closeConnectionDetail} />
+      </section>
+    );
+  // A job's settings bring the shared editor header (‹ back and the title), like an account page.
+  if (jobSettings)
+    return (
+      <section className="ov-ed ovm-connpage" data-component="OverhaulConnectionPage">
+        <JobSettingsPage key={jobSettings} jobKey={jobSettings} onClose={closeConnectionDetail} />
+      </section>
+    );
+  if (!accountPage && !device && !embeddingPage && selectedId !== DECISION_DEVICE_ID) return <>{children}</>;
+  const title = accountPage
+    ? localize("Connection")
+    : device
+      ? (deviceEngines.find((entry) => entry.item === device)?.name ??
+        t(`connections.add.device.${device === "local-model" ? "local_model" : device}`))
+      : embeddingPage
+        ? (embeddingEngine?.name ?? t("connections.builtinEmbedding.name"))
+        : (decisionEngine?.name ?? localize("Built-in model (decisions)"));
   return (
-    <OvViewer
-      title={localize("Agents")}
-      meta={`${rows.length} ${localize("installed")}`}
-      tools={[
-        { label: localize("Download agents"), icon: Download, onClick: () => openAgentCatalog() },
-        { label: localize("Tile packs"), icon: MapIcon, onClick: () => setTilePacksOpen(true) },
-      ]}
-      listLabel={localize("Installed")}
-      listNote={localize("grouped by when they run")}
-      search={search}
-      onSearch={setSearch}
-      searchPlaceholder={localize("Search agents…")}
-      newLabel={localize("New agent")}
-      onNew={() => openAgentDetail("__new__")}
-      groups={groups}
-      selectedId={selectedId}
-      onSelect={(id) => {
-        // Home apps (Noodle, Slurp...) open in their own tab, not on a settings page.
-        if (homeAppIds.has(id)) {
-          useUIStore.getState().closeAllDetails();
-          useChatStore.getState().setActiveChatId(null);
-          useOverhaulStore.getState().openApp(id);
-        } else openAgentDetail(id);
-      }}
-      emptyList={localize("No agents installed yet. Use Download agents to add some.")}
-      emptyDetail={localize("Pick an agent on the left, or download some.")}
-    >
-      {children}
-      <TilePacksDialog open={tilePacksOpen} onClose={() => setTilePacksOpen(false)} title={localize("Tile packs")} />
-    </OvViewer>
+    <section className="ov-ed ovm-connpage" data-component="OverhaulConnectionPage">
+      {/* Split view's narrow side: Library › Connections › page at the top, like every other Library page. */}
+      {splitCrumbs && !accountPage ? (
+        <EditorCrumbs
+          items={[
+            { label: "Library", onClick: openLibraryPane },
+            { label: "Connections", onClick: () => openLibrarySection("connections") },
+            { label: title },
+          ]}
+        />
+      ) : null}
+      {/* An account page brings the shared editor header (‹ back, name, Save). */}
+      <div className="ovm-drill-page__head" hidden={!!accountPage}>
+        <button
+          type="button"
+          className="ovm-drill-page__back"
+          aria-label={localize("Back")}
+          onClick={closeConnectionDetail}
+        >
+          <ChevronLeft size={26} aria-hidden="true" />
+        </button>
+        <span className="ovm-drill-page__title">{title}</span>
+        <span aria-hidden="true" />
+      </div>
+      {accountPage ? (
+        <ConnectionAccountEditor
+          key={selectedId}
+          embedded
+          accountId={accountPage.id}
+          replaceKey={accountPage.replaceKey}
+          onClose={closeConnectionDetail}
+        />
+      ) : device ? (
+        <div className="ov-devpage">
+          <DeviceDetail key={device} item={device} />
+        </div>
+      ) : embeddingPage ? (
+        <div className="ov-devpage">
+          <BuiltinEmbeddingDetail />
+        </div>
+      ) : (
+        <div className="ov-devpage">
+          <DecisionModelModal />
+        </div>
+      )}
+    </section>
   );
 }

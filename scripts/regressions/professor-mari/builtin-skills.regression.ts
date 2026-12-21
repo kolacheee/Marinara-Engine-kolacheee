@@ -48,9 +48,9 @@ try {
   }
   const onboarding = shipped.skills.find((skill) => skill.id === "builtin-onboarding");
   assert.ok(onboarding, "the onboarding skill ships with the app");
-  assert.equal(onboarding!.name, "Interactive onboarding");
+  assert.equal(onboarding!.name, "Player Setup (interactive onboarding)");
   assert.match(onboarding!.description, /onboarding/i, "the description tells her when to read it");
-  assert.ok(onboarding!.content.startsWith("# Interactive onboarding"), "the body is frontmatter-free");
+  assert.ok(onboarding!.content.startsWith("# Player Setup"), "the body is frontmatter-free");
   assert.ok(onboarding!.filePath.replaceAll("\\", "/").includes("/assets/mari-skills/onboarding.md"));
   const lorebook = shipped.skills.find((skill) => skill.id === "builtin-lorebook");
   assert.ok(lorebook, "the lorebook handbook ships with the app");
@@ -108,10 +108,13 @@ try {
       "builtin-decisions",
       "builtin-extensions",
       "builtin-home-widgets",
+      "builtin-images",
       "builtin-lorebook",
+      "builtin-mrpg",
       "builtin-onboarding",
       "builtin-presets",
       "builtin-repair",
+      "builtin-theme-design",
       "builtin-themes",
       "ask-before-building",
     ],
@@ -146,10 +149,13 @@ try {
       "builtin:builtin-decisions",
       "builtin:builtin-extensions",
       "builtin:builtin-home-widgets",
+      "builtin:builtin-images",
       "builtin:builtin-lorebook",
+      "builtin:builtin-mrpg",
       "builtin:builtin-onboarding",
       "builtin:builtin-presets",
       "builtin:builtin-repair",
+      "builtin:builtin-theme-design",
       "builtin:builtin-themes",
       "user:ask-before-building",
       "user:user-builtin-wannabe",
@@ -202,9 +208,11 @@ try {
     "builtin-extensions",
     "builtin-home-widgets",
     "builtin-lorebook",
+    "builtin-mrpg",
     "builtin-onboarding",
     "builtin-presets",
     "builtin-repair",
+    "builtin-theme-design",
     "builtin-themes",
   ]) {
     assert.ok(knowledge.includes(id), `the permanent prompt names ${id}`);
@@ -246,6 +254,11 @@ try {
   );
   assert.match(piRuntimePrompt(4096), /output limit is small/u, "4096 is still small");
   assert.ok(!piRuntimePrompt(8192).includes("output limit is small"), "a large limit gets no split hint");
+  // Big jobs go in pieces on every connection, large limit or none.
+  for (const prompt of [piRuntimePrompt(128_000), piRuntimePrompt(), workspaceCommandProtocolPrompt()]) {
+    assert.match(prompt, /Big jobs go in pieces, whatever this connection's output limit/u);
+    assert.match(prompt, /at most 5 entries or records per reply/u);
+  }
   // The classic prompt carries the same knowledge clauses, so it must state the limit they depend on too.
   assert.match(workspaceCommandProtocolPrompt(2048), /output limit is small \(2048 tokens per reply\)/u);
   assert.ok(!workspaceCommandProtocolPrompt().includes("output limit is small"), "classic: no limit, no hint");
@@ -291,10 +304,13 @@ try {
   // open-issues test caught that moving card guidance into the characters handbook had dropped the
   // permanent "updates are patches / read it back before claiming" rule (14,424 → 14,594). Raised
   // (+1,100) for staging's Game Mode ruleset-sheet bullet (#8063), which has no handbook yet
-  // (14,594 → 15,714); moving it into one is the next diet candidate.
+  // (14,594 → 15,714); moving it into one is the next diet candidate. Raised (+250) for the permissions
+  // modes' plain names (owner's call, Nov 29): one line listing the five names the mode menu shows, so
+  // Mari names them as the user sees them even in the default mode, which has no mode block (→ 16,061). Raised (+298) for #10220's pointer
+  // at `chat.effective` and `agent.list`/`agent.get` (→ ~16,359).
   assert.ok(
-    knowledge.length < 15_850,
-    `the permanent prompt grew (${knowledge.length} >= 15850); move guidance into a skill, or lower this cap when one moves out`,
+    knowledge.length < 16_400,
+    `the permanent prompt grew (${knowledge.length} >= 16400); move guidance into a skill, or lower this cap when one moves out`,
   );
 
   // A handbook is not carried into the next turn: it would be cut mid-sentence and crowd out the

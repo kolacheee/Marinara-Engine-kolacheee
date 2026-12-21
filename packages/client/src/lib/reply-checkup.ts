@@ -1,4 +1,4 @@
-// R2: the reply checkup's client side — run diagnoseReply on a loaded message and word its findings.
+// The reply checkup's client side — run diagnoseReply on a loaded message and word its findings.
 // The quiet line under a reply, the omnibar Fix row and the Peek header all read these.
 import {
   diagnoseReply,
@@ -10,6 +10,7 @@ import {
 } from "@marinara-engine/shared";
 import { parseMessageExtraRecord } from "./chat-message-extra";
 import type { OmnibarTranslate } from "./omnibar-entity-rows";
+import { formatNumber } from "./format";
 
 export function checkReply(
   message: { content: string; extra?: unknown },
@@ -57,7 +58,7 @@ export function replyLineLead(
   return replyLineFindings(findings, options)[0] ?? (options.open ? replyLineFindings(findings)[0] : undefined);
 }
 
-const num = (value: string | number | undefined) => (typeof value === "number" ? value.toLocaleString() : value);
+const num = (value: string | number | undefined) => (typeof value === "number" ? formatNumber(value) : value);
 
 /** Short label: the quiet line ("Cut off · Check") and the Fix row's detail. */
 export function replyCheckupLabel(finding: ReplyCheckupFinding, t: OmnibarTranslate): string {
@@ -69,6 +70,10 @@ export function replyCheckupLabel(finding: ReplyCheckupFinding, t: OmnibarTransl
       return t("chat.replyCheckup.label.emptyReply", "Empty reply");
     case "history_trimmed":
       return t("chat.replyCheckup.label.historyTrimmed", "{{count}} older messages not sent", { count: values.count });
+    case "prompt_sections_dropped":
+      return t("chat.replyCheckup.label.promptSectionsDropped", "{{count}} preset sections left out", {
+        count: values.count,
+      });
     case "reply_budget_cut":
       return t("chat.replyCheckup.label.replyBudgetCut", "Reply limit cut to {{to}} tokens", { to: num(values.to) });
     case "lore_budget_skipped":
@@ -98,6 +103,12 @@ export function replyCheckupFact(finding: ReplyCheckupFinding, t: OmnibarTransla
         "{{count}} older messages were not sent. The prompt needed {{before}} tokens; the budget was {{budget}}.",
         { count: values.count, before: num(values.before), budget: num(values.budget) },
       );
+    case "prompt_sections_dropped":
+      return t(
+        "chat.replyCheckup.fact.promptSectionsDropped",
+        "{{count}} preset sections were left out to make the prompt fit: {{names}}.",
+        { count: values.count, names: values.names },
+      );
     case "reply_budget_cut":
       return t(
         "chat.replyCheckup.fact.replyBudgetCut",
@@ -123,7 +134,7 @@ export function replyCheckupFact(finding: ReplyCheckupFinding, t: OmnibarTransla
 export function replyCheckupLinkLabel(link: ReplyCheckupLink, t: OmnibarTranslate): string {
   if (link.kind === "chat-settings") {
     return link.section === "lorebooks"
-      ? t("chat.replyCheckup.link.lorebookBudget", "Lorebook token budget")
+      ? t("chat.replyCheckup.link.lorebookBudget", "Max lorebook tokens per reply")
       : t("chat.replyCheckup.link.maxTokens", "Max output tokens");
   }
   if (link.resource === "connection") return t("chat.replyCheckup.link.maxContext", "Max context window");
@@ -132,7 +143,7 @@ export function replyCheckupLinkLabel(link: ReplyCheckupLink, t: OmnibarTranslat
 }
 
 /**
- * R10: a finding as a row of the opened checkup: the finding with its number as the title ("Cut off at
+ * A finding as a row of the opened checkup: the finding with its number as the title ("Cut off at
  * 512 tokens"), and a short why as the fact (the caller adds the setting's name after it).
  */
 export function replyCheckupRow(finding: ReplyCheckupFinding, t: OmnibarTranslate): { title: string; why: string } {
@@ -158,6 +169,8 @@ export function replyCheckupRow(finding: ReplyCheckupFinding, t: OmnibarTranslat
           budget: num(values.budget),
         }),
       };
+    case "prompt_sections_dropped":
+      return { title: replyCheckupLabel(finding, t), why: String(values.names ?? "") };
     case "reply_budget_cut":
       return {
         title: replyCheckupLabel(finding, t),

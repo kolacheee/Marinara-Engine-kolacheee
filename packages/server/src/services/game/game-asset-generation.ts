@@ -1,18 +1,28 @@
 import { supportsNovelAiCharacterPrompts } from "../image/character-prompts.js";
-// ──────────────────────────────────────────────
 // Game: On-the-fly Asset Generation
 //
 // Generates NPC portraits and location backgrounds
 // mid-game using the user's image generation connection.
 // Called from the scene-wrap pipeline when
 // `enableSpriteGeneration` is active.
-// ──────────────────────────────────────────────
 
-import { existsSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from "fs";
-import { createHash } from "crypto";
+import {
+  generateCheckedPicture,
+  pictureDataUrl,
+  type PictureCheckLine,
+  type PictureCheckMode,
+} from "../decision/picture-decisions.js";
+import type { DecisionBackend } from "../decision/decision-default.js";
+import {
+  existsSync,
+  readdirSync,
+  renameSync,
+  unlinkSync } from "node:fs";
+import { sha256Hex } from "../../utils/sha256.js";
 import { logger } from "../../lib/logger.js";
-import { basename, extname, join } from "path";
+import { basename, extname, join } from "../../platform/host-path.js";
 import { DATA_DIR } from "../../utils/data-dir.js";
+import { dataPath } from "../../platform/data-layout.js";
 import { generateImage, type ImageGenRequest, type ImageGenResult } from "../image/image-generation.js";
 import { formatGeneratedImageForStorage } from "../image/generated-image-format.js";
 import { buildAssetManifest, GAME_ASSETS_DIR } from "./asset-manifest.service.js";
@@ -21,8 +31,16 @@ import {
   readBackgroundLibraryOrganization,
   writeBackgroundLibraryOrganization,
 } from "../background-library-organization.js";
+import {
+  readBackgroundMeta,
+  readBackgroundMetaForUpdate,
+  updateBackgroundMeta,
+  writeBackgroundMeta,
+  type BackgroundMeta,
+} from "../background-library-meta.js";
 import type { PromptOverridesStorage } from "../storage/prompt-overrides.storage.js";
 import {
+  hasActivePromptOverride,
   loadPrompt,
   GAME_NPC_PORTRAIT,
   GAME_BACKGROUND,
@@ -30,23 +48,52 @@ import {
   GAME_SCENE_ILLUSTRATION,
 } from "../prompt-overrides/index.js";
 import {
+  BACKGROUND_WEATHER_VERSIONS,
+  backgroundTimeOfDay,
+  backgroundTimeOfDayFromWords,
+  backgroundVersionInstruction,
+  backgroundVersionTags,
+  isTagPromptImageService,
+  resolveImageEditCapabilities,
+  backgroundVersionNameFits,
+  backgroundVersionStem,
+  backgroundWeatherVersion,
   inferImageSource,
+  parseBackgroundWeatherVersionName,
+  type BackgroundTimeOfDay,
+  type BackgroundWeatherVersionKey,
+  type SceneShelter,
   type ImageGenerationDefaultsProfile,
   type ImageGenerationQuality,
   type ImageStyleProfileSettings,
   type SceneIllustrationCharacterPrompt,
+  utf8ByteLength,
+  bytesToBase64,
 } from "@marinara-engine/shared";
 import type { ImageGenerationSize } from "../image/image-generation-settings.js";
 import { compileImagePrompt } from "../image/image-prompt-compiler.js";
 import { loadGameStoryboardImagePrompt } from "../image/game-storyboard-image-prompt.js";
 import { SPATIAL_LOCATION_REFERENCE_PROMPT_LINE } from "../image/spatial-location-reference.js";
+import { writeFileAtomicSync } from "../../platform/atomic-write.js";
+import {
+  fileInfoSync,
+  listFolderSync,
+  makeFolderSync,
+  pathExists,
+  readFileBytesSync,
+  readFileHeadSync,
+  readTextFileSync,
+  removeFileSync,
+} from "../../platform/files.js";
+import { GENERATED_GAME_BACKGROUND_EXTS } from "../../platform/game-illustration-files.js";
+import { getSharp, type SharpFn } from "../../utils/sharp.js";
 
-const NPC_AVATAR_DIR = join(DATA_DIR, "avatars", "npc");
-const CHAT_BACKGROUND_DIR = join(DATA_DIR, "backgrounds");
-const CHAT_BACKGROUND_META_PATH = join(CHAT_BACKGROUND_DIR, "meta.json");
+const NPC_AVATAR_DIR = dataPath(DATA_DIR, "npcAvatars");
+const CHAT_BACKGROUND_DIR = dataPath(DATA_DIR, "backgrounds");
+/** Scene prompt and painted weather of each generated chat background, for its weather versions. */
+const CHAT_BACKGROUND_SCENES_PATH = join(CHAT_BACKGROUND_DIR, "scenes.json");
 export const DEFAULT_GAME_BACKGROUND_SIZE: ImageGenerationSize = { width: 1280, height: 720 };
 export const DEFAULT_GAME_PORTRAIT_SIZE: ImageGenerationSize = { width: 1024, height: 1024 };
-export const GENERATED_GAME_BACKGROUND_EXTS = ["png", "jpg", "jpeg", "webp", "avif", "gif"] as const;
 const GAME_BACKGROUND_EXT_SET = new Set<string>(GENERATED_GAME_BACKGROUND_EXTS);
 const GENERATED_BACKGROUND_MAX_INPUT_PIXELS = 32_000_000;
 const GAME_PORTRAIT_NEGATIVE_PROMPT =
@@ -76,54 +123,10 @@ const SCENE_ILLUSTRATION_IMAGE_BACKENDS = new Set([
   "gemini_image",
 ]);
 
-// sharp is optional in the server package. Generated game backgrounds should be
-// stored at the VN canvas ratio when possible, but generation must still work on
-// platforms where sharp is unavailable.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type SharpFn = any;
-let _sharp: SharpFn | null = null;
-let _sharpLoadFailed = false;
-
-async function getSharp(): Promise<SharpFn | null> {
-  if (_sharp) return _sharp;
-  if (_sharpLoadFailed) return null;
-  try {
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore - optional native dependency
-    const mod = await import("sharp");
-    _sharp = (mod.default ?? mod) as SharpFn;
-    return _sharp;
-  } catch {
-    _sharpLoadFailed = true;
-    return null;
-  }
-}
-
 type GameBackgroundImage = {
   buffer: Buffer;
   ext: string;
 };
-
-type ChatBackgroundMeta = Record<string, { tags: string[] }>;
-
-function atomicWriteBuffer(filePath: string, buffer: Buffer): void {
-  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp`;
-  try {
-    writeFileSync(tmpPath, buffer);
-    renameSync(tmpPath, filePath);
-  } catch (err) {
-    try {
-      if (existsSync(tmpPath)) unlinkSync(tmpPath);
-    } catch {
-      /* best-effort cleanup */
-    }
-    throw err;
-  }
-}
-
-function atomicWriteText(filePath: string, value: string): void {
-  atomicWriteBuffer(filePath, Buffer.from(value, "utf-8"));
-}
 
 function normalizeSceneIllustrationImageSource(value: string | null | undefined): string {
   const normalized = (value ?? "").trim().toLowerCase();
@@ -251,7 +254,6 @@ async function gameBackgroundImage(result: ImageGenResult, size: ImageGeneration
   return { buffer, ext: normalizeGeneratedImageExt(stored, buffer) };
 }
 
-/** Build the generated game background file path for a slug and extension. */
 function generatedBackgroundPath(targetDir: string, slug: string, ext: string): string {
   return join(targetDir, `${slug}.${ext}`);
 }
@@ -265,6 +267,35 @@ function existingGeneratedBackgroundPath(targetDir: string, slug: string): strin
   return null;
 }
 
+// A remade chat background is saved as `<slug>--2`, `<slug>--3`…, beside the earlier pictures of the place.
+// Generated slugs never hold "--", so no other place's picture can match these names.
+const GENERATED_BACKGROUND_REMAKE = /^--(\d{1,6})\.([a-z0-9]+)$/u;
+
+/** The newest usable picture of a generated place: its latest remake, or the first picture. */
+export function latestGeneratedBackgroundPath(targetDir: string, slug: string): string | null {
+  let latest: { take: number; path: string } | null = null;
+  for (const file of listFolderSync(targetDir)) {
+    if (!file.startsWith(`${slug}--`)) continue;
+    const match = GENERATED_BACKGROUND_REMAKE.exec(file.slice(slug.length));
+    if (!match || !(GENERATED_GAME_BACKGROUND_EXTS as readonly string[]).includes(match[2]!)) continue;
+    const take = Number(match[1]);
+    const path = join(targetDir, file);
+    if ((!latest || take > latest.take) && isUsableGeneratedImagePath(path)) latest = { take, path };
+  }
+  return latest?.path ?? existingGeneratedBackgroundPath(targetDir, slug);
+}
+
+/** The name for a new picture of a place that already has one: the next free `<slug>--N`. */
+export function nextGeneratedBackgroundSlug(targetDir: string, slug: string): string {
+  let highest = 1;
+  for (const file of listFolderSync(targetDir)) {
+    if (!file.startsWith(`${slug}--`)) continue;
+    const match = GENERATED_BACKGROUND_REMAKE.exec(file.slice(slug.length));
+    if (match) highest = Math.max(highest, Number(match[1]));
+  }
+  return `${slug}--${highest + 1}`;
+}
+
 /** After a new background is written, delete other-format copies of the slug so every lookup finds the new file.
  *  Returns the removed filenames. */
 function removeOtherGeneratedBackgroundFormats(targetDir: string, slug: string, keptExt: string): string[] {
@@ -272,9 +303,9 @@ function removeOtherGeneratedBackgroundFormats(targetDir: string, slug: string, 
   for (const ext of GENERATED_GAME_BACKGROUND_EXTS) {
     if (ext === keptExt) continue;
     const candidate = generatedBackgroundPath(targetDir, slug, ext);
-    if (!existsSync(candidate)) continue;
+    if (!pathExists(candidate)) continue;
     try {
-      unlinkSync(candidate);
+      removeFileSync(candidate);
       removed.push(basename(candidate));
     } catch (err) {
       logger.warn(err, "[game-asset-gen] Could not remove the previous background %s", candidate);
@@ -299,38 +330,50 @@ function existingGeneratedPortraitPath(targetDir: string, slug: string): string 
   return null;
 }
 
-function isUsableGeneratedImagePath(filePath: string): boolean {
+/** A picture file that exists, is not empty, and starts with a known image signature. */
+export function isUsableGeneratedImagePath(filePath: string): boolean {
   try {
-    if (!existsSync(filePath)) return false;
-    const stat = statSync(filePath);
-    if (!stat.isFile() || stat.size <= 0) return false;
-    return detectImageExt(readFileSync(filePath)) !== null;
+    if (!pathExists(filePath)) return false;
+    const stat = fileInfoSync(filePath);
+    if (!stat.isFile || stat.size <= 0) return false;
+    // The file signature is in the first bytes; large pictures aren't read whole just to check.
+    return detectImageExt(readFileHeadSync(filePath, 16)) !== null;
   } catch {
     return false;
   }
 }
 
-function readChatBackgroundMeta(): ChatBackgroundMeta {
-  if (!existsSync(CHAT_BACKGROUND_META_PATH)) return {};
-  try {
-    const parsed = JSON.parse(readFileSync(CHAT_BACKGROUND_META_PATH, "utf-8"));
-    return parsed && typeof parsed === "object" ? (parsed as ChatBackgroundMeta) : {};
-  } catch {
-    return {};
-  }
+function readChatBackgroundMeta(): BackgroundMeta {
+  return readBackgroundMeta(CHAT_BACKGROUND_DIR);
 }
 
-function writeChatBackgroundMeta(meta: ChatBackgroundMeta): void {
-  if (!existsSync(CHAT_BACKGROUND_DIR)) mkdirSync(CHAT_BACKGROUND_DIR, { recursive: true });
-  atomicWriteText(CHAT_BACKGROUND_META_PATH, JSON.stringify(meta, null, 2));
+/** Throws when meta.json exists but cannot be read, so a write never replaces it with a partial copy. */
+function readChatBackgroundMetaForUpdate(): BackgroundMeta {
+  return readBackgroundMetaForUpdate(CHAT_BACKGROUND_DIR);
 }
 
+function writeChatBackgroundMeta(meta: BackgroundMeta): void {
+  writeBackgroundMeta(CHAT_BACKGROUND_DIR, meta);
+}
+
+const CHAT_BACKGROUND_TAG_MAX = 80;
+
+/** A tag kept to the length limit at a word boundary, so a long reason never ends mid-word ("a rainy stre"). */
+function chatBackgroundTagText(value: string): string {
+  const clean = value.trim().replace(/\s+/g, " ");
+  if (clean.length <= CHAT_BACKGROUND_TAG_MAX) return clean;
+  const candidate = clean.slice(0, CHAT_BACKGROUND_TAG_MAX + 1);
+  const boundary = candidate.lastIndexOf(" ");
+  return (boundary > 0 ? candidate.slice(0, boundary) : clean.slice(0, CHAT_BACKGROUND_TAG_MAX))
+    .replace(/[\s,;:.-]+$/u, "")
+    .trim();
+}
 export function chatBackgroundTags(req: ChatBackgroundGenRequest, slug: string): string[] {
   const tags = new Set<string>(["generated", req.sourceMode ?? "roleplay", slug.replace(/-/g, " ")]);
   for (const value of [req.locationSlug, req.reason, ...(req.tags ?? [])]) {
     if (!value) continue;
-    const clean = value.trim().replace(/\s+/g, " ");
-    if (clean) tags.add(clean.slice(0, 80));
+    const clean = chatBackgroundTagText(value);
+    if (clean) tags.add(clean);
   }
   return Array.from(tags).filter(Boolean);
 }
@@ -344,19 +387,19 @@ export function readAvatarBase64(avatarPath: string | null | undefined): string 
   let diskPath: string | null = null;
   if (cleanAvatarPath.startsWith("/api/avatars/file/")) {
     const filename = parts.at(-1);
-    if (filename) diskPath = join(DATA_DIR, "avatars", filename);
+    if (filename) diskPath = dataPath(DATA_DIR, "avatars", filename);
   } else if (cleanAvatarPath.startsWith("/api/avatars/npc/")) {
     const chatId = parts.at(-2);
     const filename = parts.at(-1);
-    if (chatId && filename) diskPath = join(DATA_DIR, "avatars", "npc", chatId, filename);
+    if (chatId && filename) diskPath = dataPath(DATA_DIR, "npcAvatars", chatId, filename);
   } else if (cleanAvatarPath.startsWith("avatars/")) {
     diskPath = join(DATA_DIR, ...parts);
   }
 
   if (!diskPath) return undefined;
   try {
-    if (!existsSync(diskPath)) return undefined;
-    return readFileSync(diskPath).toString("base64");
+    if (!pathExists(diskPath)) return undefined;
+    return bytesToBase64(readFileBytesSync(diskPath));
   } catch {
     return undefined;
   }
@@ -372,12 +415,12 @@ function safeName(name: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
   if (slug || !trimmed) return slug;
-  return `asset-${createHash("sha256").update(trimmed).digest("hex").slice(0, 8)}`;
+  return `asset-${sha256Hex(trimmed).slice(0, 8)}`;
 }
 
 function truncateSlugByBytes(slug: string, maxBytes: number): string {
   let truncated = slug;
-  while (Buffer.byteLength(truncated, "utf8") > maxBytes) {
+  while (utf8ByteLength(truncated) > maxBytes) {
     truncated = truncated.slice(0, -1);
   }
   return truncated.replace(/-+$/g, "");
@@ -388,24 +431,51 @@ export function safeGeneratedAssetSlug(name: string, opts: { maxBytes?: number; 
   const slug = safeName(name) || "asset";
   const suffix = opts.suffix ? safeName(opts.suffix) : "";
   const candidate = suffix ? `${slug}-${suffix}` : slug;
-  if (Buffer.byteLength(candidate, "utf8") <= maxBytes) return candidate;
+  if (utf8ByteLength(candidate) <= maxBytes) return candidate;
 
-  const hash = createHash("sha256").update(slug).digest("hex").slice(0, 8);
+  const hash = sha256Hex(slug).slice(0, 8);
   const tail = [hash, suffix].filter(Boolean).join("-");
-  const prefixBudget = Math.max(1, maxBytes - Buffer.byteLength(tail, "utf8") - 1);
+  const prefixBudget = Math.max(1, maxBytes - utf8ByteLength(tail) - 1);
   const prefix = truncateSlugByBytes(slug, prefixBudget) || "asset";
   return `${prefix}-${tail}`;
 }
 
 function npcPortraitSlug(req: NpcPortraitRequest): string {
-  const identityHash = createHash("sha256")
-    .update([req.npcName, req.appearance, req.gender ?? "", req.pronouns ?? ""].join("\n"))
-    .digest("hex")
-    .slice(0, 8);
+  const identityHash = sha256Hex([req.npcName, req.appearance, req.gender ?? "", req.pronouns ?? ""].join("\n")).slice(
+    0,
+    8,
+  );
   return safeGeneratedAssetSlug(req.npcName, {
     maxBytes: 160,
     suffix: identityHash,
   });
+}
+
+/**
+ * The subject of an NPC description: its first clause, before what the NPC does, holds or saw. "A ferry girl who
+ * saw a knight's horse" is about a girl, not a horse.
+ */
+function npcDescriptionSubject(description: string): string {
+  return (
+    description
+      .trim()
+      .split(
+        /[.;:,!?\n(]|\s(?:who|that|which|whose|with|holding|riding|carrying|wearing|near|beside|by|from|of|and|but|saw|has|had|owns|keeps|rides|loves)\s/iu,
+      )[0] ?? ""
+  ).trim();
+}
+
+/**
+ * The NPC's species cue, from its name and the subject of its description only: an animal the description goes on to
+ * mention is not the NPC. A subject named as a person ("a ferry girl") is human whatever the name says.
+ */
+function deriveNpcNonHumanCue(npcName: string, description: string): string | null {
+  const subject = npcDescriptionSubject(description);
+  const personSubject =
+    /\b(?:girl|boy|man|woman|lady|gentleman|person|human|child|kid|teen(?:ager)?|knight|soldier|guard|merchant|farmer|priest(?:ess)?|king|queen|prince(?:ss)?)\b/i.test(
+      subject,
+    );
+  return deriveExplicitNonHumanCue(personSubject ? subject : `${npcName} ${subject}`);
 }
 
 function deriveExplicitNonHumanCue(value: string): string | null {
@@ -427,15 +497,35 @@ function normalizeNpcGenderCue(gender: string | null | undefined, pronouns: stri
 
   const lower = text.toLowerCase();
   if (/\b(?:non[-\s]?binary|enby|androgynous|genderless|agender)\b/.test(lower)) return "androgynous";
-  if (/\b(?:she|her|hers|woman|female|girl|lady)\b/.test(lower)) return "female";
-  if (/\b(?:he|him|his|man|male|boy|gentleman)\b/.test(lower)) return "male";
-  return null;
+  // The words that say it most often win: "an old man who misses her" is a man, not a woman.
+  const female = lower.match(/\b(?:she|her|hers|herself|woman|female|girl|lady)\b/g)?.length ?? 0;
+  const male = lower.match(/\b(?:he|him|his|himself|man|male|boy|gentleman)\b/g)?.length ?? 0;
+  if (female === male) return null;
+  return female > male ? "female" : "male";
+}
+
+/** The NPC's age as a tag: "adult" unless the description says otherwise, nothing when it gives an age in years. */
+function npcAgeTag(context: string): string {
+  return deriveNpcAgeCue(context) ?? (/\byears?[-\s]old\b/iu.test(context) ? "" : "adult");
 }
 
 function deriveNpcAgeCue(text: string): string | null {
   const lower = text.toLowerCase();
-  const decade = lower.match(/\b(?:early|mid|late)\s+(?:twenties|thirties|forties|fifties|sixties)\b/);
+  const decade = lower.match(
+    /\b(?:early|mid|late)\s+(?:twenties|thirties|forties|fifties|sixties|seventies|eighties)\b/,
+  );
   if (decade?.[0]) return decade[0];
+  // "an old man", "a wizened crone", "in his seventies": an old person, not the default adult (QC Dec 8 p10-10).
+  if (
+    /\b(?:old|aged|ancient)\s+(?:[a-z-]+\s+)?(?:man|woman|men|women|lady|gentleman|crone|hermit|sailor|fisherman|soldier|veteran|priest|priestess|wizard|witch|mage|knight|farmer|merchant|beggar|scholar|healer)\b/.test(
+      lower,
+    ) ||
+    /\b(?:wizened|wrinkled|grizzled|crone|grandfather|grandmother|grandpa|grandma|greybeard|graybeard|white[-\s]bearded|grey[-\s]bearded|gray[-\s]bearded|in (?:his|her|their) (?:sixties|seventies|eighties|nineties))\b/.test(
+      lower,
+    )
+  ) {
+    return "elderly";
+  }
   const ageLabel = lower.match(/\b(?:young adult|middle[-\s]aged|elderly|senior|adult|teen(?:ager)?|child|kid)\b/);
   if (ageLabel?.[0]) return ageLabel[0].replace(/\s+/, " ");
 
@@ -499,7 +589,8 @@ function buildNpcAppearanceLine(req: NpcPortraitRequest, nonHumanCue: string | n
   if (nonHumanCue) {
     identityTags.push(nonHumanCue);
   } else {
-    identityTags.push(deriveNpcAgeCue(context) ?? "adult");
+    const ageCue = npcAgeTag(context);
+    if (ageCue) identityTags.push(ageCue);
     identityTags.push(normalizeNpcGenderCue(req.gender, req.pronouns, context) ?? "androgynous");
     identityTags.push("human or humanoid person");
   }
@@ -512,7 +603,7 @@ function buildNpcAppearanceLine(req: NpcPortraitRequest, nonHumanCue: string | n
 
 function npcPortraitVariables(req: NpcPortraitRequest) {
   const context = req.appearance.trim();
-  const nonHumanCue = deriveExplicitNonHumanCue(`${req.npcName} ${context}`);
+  const nonHumanCue = deriveNpcNonHumanCue(req.npcName, context);
   return {
     npcName: req.npcName,
     appearanceLine: buildNpcAppearanceLine(req, nonHumanCue),
@@ -533,7 +624,7 @@ function resolvedSize(size: ImageGenerationSize | undefined, fallback: ImageGene
   };
 }
 
-// ── NPC Portrait Generation ──
+// NPC Portrait Generation
 
 export interface NpcPortraitRequest {
   chatId: string;
@@ -557,6 +648,8 @@ export interface NpcPortraitRequest {
   styleProfiles?: ImageStyleProfileSettings;
   styleProfileId?: string | null;
   debugLog?: (message: string, ...args: any[]) => void;
+  /** Debug mode is on for this request: the image provider logs the payload it sends, as other routes do. */
+  debugMode?: boolean;
   /** Storage for user-supplied prompt overrides. Optional — falls back to default builder when omitted. */
   promptOverridesStorage?: PromptOverridesStorage;
   /** Optional LLM prompt director used to rewrite the deterministic prompt before provider submission. */
@@ -586,11 +679,63 @@ export type GameDynamicImagePromptRequest = {
   maxCharacters: number;
 };
 
-export type GameDynamicImagePromptGenerator = (
+export type GameDynamicImagePromptGenerator = ((
   request: GameDynamicImagePromptRequest,
-) => Promise<string | null | undefined>;
+) => Promise<string | null | undefined>) & {
+  /**
+   * False when the player never turned on AI-written image prompts and the rewrite only runs because
+   * the Illustrator prompt or Prompt Director was customized. A failed optional rewrite falls back to
+   * the regular prompt, so the picture is still sent; a required one fails the request.
+   */
+  required?: boolean;
+  /** The request's own signal: a rewrite stopped because the request was cancelled is not a rewrite failure. */
+  signal?: AbortSignal;
+  /** Set once an optional rewrite fails, so the request's other pictures skip it instead of failing again. */
+  failed?: boolean;
+};
+
+/** True when this request draws with a tag model (NovelAI) and the built-in template, not the user's, applies. */
+async function usesTagTemplate(
+  req: { imgDefaults?: ImageGenerationDefaultsProfile | null; promptOverridesStorage?: PromptOverridesStorage },
+  def: { key: string; legacyKeys?: readonly string[] },
+): Promise<boolean> {
+  return (
+    isTagPromptImageService(req.imgDefaults?.service) &&
+    !(await hasActivePromptOverride(req.promptOverridesStorage, def))
+  );
+}
+
+/** Join prompt parts as tags, dropping empty parts, sentence ends before a comma, and "Label:" prefixes. */
+function joinPromptTags(parts: Array<string | null | undefined>): string {
+  return parts
+    .map((part) =>
+      (part ?? "")
+        .trim()
+        .replace(/^(?:appearance|art style|style):\s*/iu, "")
+        .replace(/[.!?]+(?=\s*,)/gu, "")
+        .replace(/[.\s]+$/u, ""),
+    )
+    .filter(Boolean)
+    .join(", ");
+}
+
+/** The NPC portrait as Danbooru tags, for NovelAI: the built-in template's rules are sentences. */
+function buildNpcPortraitTagPrompt(req: NpcPortraitRequest): string {
+  const context = req.appearance.trim();
+  const nonHumanCue = deriveNpcNonHumanCue(req.npcName, context);
+  const gender = nonHumanCue ? null : normalizeNpcGenderCue(req.gender, req.pronouns, context);
+  return joinPromptTags([
+    nonHumanCue ? `${nonHumanCue}, no humans` : gender === "female" ? "1girl" : gender === "male" ? "1boy" : "1other",
+    "solo, portrait, upper body, looking at viewer, centered composition",
+    nonHumanCue ? "" : npcAgeTag(context),
+    ...collectNpcVisualAttributeTags(context),
+    context,
+    req.artStyle,
+  ]);
+}
 
 async function buildNpcPortraitRawPrompt(req: NpcPortraitRequest): Promise<string> {
+  if (await usesTagTemplate(req, GAME_NPC_PORTRAIT)) return buildNpcPortraitTagPrompt(req);
   const vars = npcPortraitVariables(req);
   return req.promptOverridesStorage
     ? await loadPrompt(req.promptOverridesStorage, GAME_NPC_PORTRAIT, vars)
@@ -605,7 +750,7 @@ export async function buildNpcPortraitProviderPrompt(req: NpcPortraitRequest): P
     };
   }
   const sourcePrompt = await buildNpcPortraitRawPrompt(req);
-  const prompt = await maybeGenerateDynamicGameImagePrompt(req.dynamicPromptGenerator, {
+  const rewritten = await maybeGenerateDynamicGameImagePrompt(req.dynamicPromptGenerator, {
     kind: "portrait",
     title: req.npcName,
     sourcePrompt,
@@ -619,15 +764,11 @@ export async function buildNpcPortraitProviderPrompt(req: NpcPortraitRequest): P
     ],
   });
   return compileGameImagePrompt(
-    req.dynamicPromptGenerator ? { ...req, appearance: null, preserveFullSourcePrompt: true } : req,
+    rewritten ? { ...req, appearance: null, preserveFullSourcePrompt: true } : req,
     "portrait",
-    prompt,
+    rewritten ?? sourcePrompt,
     GAME_PORTRAIT_NEGATIVE_PROMPT,
   );
-}
-
-export async function buildNpcPortraitImagePrompt(req: NpcPortraitRequest): Promise<string> {
-  return (await buildNpcPortraitProviderPrompt(req)).prompt;
 }
 
 function compileGameImagePrompt(
@@ -727,18 +868,33 @@ function normalizedPromptText(value: string): string {
     .trim();
 }
 
+/**
+ * The rewritten prompt, or null when there is no rewriter or an optional rewrite failed, in which
+ * case the picture is still sent with the regular prompt, as if no rewriter ran.
+ */
 async function maybeGenerateDynamicGameImagePrompt(
   generator: GameDynamicImagePromptGenerator | undefined,
   request: GameDynamicImagePromptRequest,
-): Promise<string> {
-  if (!generator) return request.sourcePrompt;
+): Promise<string | null> {
+  if (!generator || generator.failed) return null;
   try {
     const generated = cleanDynamicGameImagePrompt(await generator(request));
     if (!generated) throw new Error("Dynamic image prompt generation returned no usable prompt");
     return generated;
   } catch (err) {
-    logger.warn(err, "[game-asset-gen] Dynamic image prompt generation failed");
-    throw err;
+    // A cancelled request is not a rewrite failure: it stops the request, and its caller reports it.
+    if (generator.signal?.aborted) throw err;
+    if (generator.required !== false) {
+      logger.warn(err, "[game-asset-gen] Dynamic image prompt generation failed");
+      throw err;
+    }
+    generator.failed = true;
+    logger.warn(
+      err,
+      "[game-asset-gen] Optional image prompt rewrite failed; using the regular %s prompt",
+      request.kind,
+    );
+    return null;
   }
 }
 
@@ -800,14 +956,15 @@ export async function generateNpcPortrait(req: NpcPortraitRequest): Promise<stri
         quality: req.imgQuality,
         fallback: req.imgFallback,
         signal: req.signal,
+        debugMode: req.debugMode,
       },
     );
 
-    if (!existsSync(avatarDir)) mkdirSync(avatarDir, { recursive: true });
+    if (!pathExists(avatarDir)) makeFolderSync(avatarDir);
     const avatarBuffer = Buffer.from(result.base64, "base64");
     const ext = normalizeGeneratedImageExt(result, avatarBuffer);
     const avatarPath = join(avatarDir, `${slug}.${ext}`);
-    atomicWriteBuffer(avatarPath, avatarBuffer);
+    writeFileAtomicSync(avatarPath, avatarBuffer);
 
     const url = `/api/avatars/npc/${req.chatId}/${slug}.${ext}`;
     req.debugLog?.(
@@ -824,7 +981,7 @@ export async function generateNpcPortrait(req: NpcPortraitRequest): Promise<stri
   }
 }
 
-// ── Background Generation ──
+// Background Generation
 
 /** Map a game genre string to one of the canonical background folders. */
 function genreToFolder(genre?: string): string {
@@ -844,7 +1001,7 @@ export interface BackgroundGenRequest {
   /** The game's genre/setting/tone for style guidance. */
   genre?: string;
   setting?: string;
-  /** The game's art family (worldgen W6f): a game with a setting kit files its backgrounds there. */
+  /** The game's art family: a game with a setting kit files its backgrounds there. */
   family?: string;
   /** Current tracked world-state location, used to keep generic scene prompts grounded. */
   currentLocation?: string | null;
@@ -871,6 +1028,8 @@ export interface BackgroundGenRequest {
   styleProfiles?: ImageStyleProfileSettings;
   styleProfileId?: string | null;
   debugLog?: (message: string, ...args: any[]) => void;
+  /** Debug mode is on for this request: the image provider logs the payload it sends, as other routes do. */
+  debugMode?: boolean;
   /** Storage for user-supplied prompt overrides. Optional — falls back to default builder when omitted. */
   promptOverridesStorage?: PromptOverridesStorage;
   /** Optional LLM prompt director used to rewrite the deterministic prompt before provider submission. */
@@ -950,6 +1109,8 @@ export interface SceneIllustrationGenRequest {
   styleProfiles?: ImageStyleProfileSettings;
   styleProfileId?: string | null;
   debugLog?: (message: string, ...args: any[]) => void;
+  /** Debug mode is on for this request: the image provider logs the payload it sends, as other routes do. */
+  debugMode?: boolean;
   /** Storage for user-supplied prompt overrides. Optional — falls back to default builder when omitted. */
   promptOverridesStorage?: PromptOverridesStorage;
   /** Optional LLM prompt director used to rewrite the deterministic prompt before provider submission. */
@@ -969,6 +1130,9 @@ export interface SceneIllustrationGenRequest {
   signal?: AbortSignal;
 }
 
+/** What every NovelAI background starts with, in place of the built-in templates' sentences. */
+const BACKGROUND_TAGS = "no humans, scenery, landscape, wide shot, detailed background";
+
 async function buildBackgroundRawPrompt(req: BackgroundGenRequest): Promise<string> {
   if (req.mapsArtworkContext) {
     const context = req.mapsArtworkContext;
@@ -987,6 +1151,15 @@ async function buildBackgroundRawPrompt(req: BackgroundGenRequest): Promise<stri
         ? `User image instructions: ${context.imageInstructions.trim()}`
         : "",
     };
+    if (await usesTagTemplate(req, MAPS_LOCATION_ARTWORK)) {
+      return joinPromptTags([
+        BACKGROUND_TAGS,
+        req.sceneDescription,
+        context.genre,
+        context.campaignArtStyle,
+        context.imageInstructions,
+      ]);
+    }
     return req.promptOverridesStorage
       ? await loadPrompt(req.promptOverridesStorage, MAPS_LOCATION_ARTWORK, variables)
       : MAPS_LOCATION_ARTWORK.defaultBuilder(variables);
@@ -994,6 +1167,15 @@ async function buildBackgroundRawPrompt(req: BackgroundGenRequest): Promise<stri
   if (req.providerReadyPrompt) return req.sceneDescription.trim();
   const styleHint = [req.artStyle, req.genre, req.setting].filter(Boolean).join(", ");
   const worldContext = buildBackgroundWorldContext(req);
+  if (await usesTagTemplate(req, GAME_BACKGROUND)) {
+    return joinPromptTags([
+      BACKGROUND_TAGS,
+      req.sceneDescription,
+      worldContext,
+      styleHint,
+      req.imagePromptInstructions,
+    ]);
+  }
   const groundedSceneDescription = [worldContext, req.sceneDescription].filter(Boolean).join(". ");
   const backgroundVars = {
     sceneDescription: groundedSceneDescription,
@@ -1056,7 +1238,7 @@ export async function buildBackgroundProviderPrompt(req: BackgroundGenRequest): 
     };
   }
   const sourcePrompt = await buildBackgroundRawPrompt(req);
-  const prompt = await maybeGenerateDynamicGameImagePrompt(req.dynamicPromptGenerator, {
+  const rewritten = await maybeGenerateDynamicGameImagePrompt(req.dynamicPromptGenerator, {
     kind: "background",
     title: req.locationSlug,
     sourcePrompt,
@@ -1075,19 +1257,35 @@ export async function buildBackgroundProviderPrompt(req: BackgroundGenRequest): 
     ],
   });
   return compileGameImagePrompt(
-    req.dynamicPromptGenerator
+    rewritten
       ? { ...req, artStyle: req.mapsArtworkContext ? undefined : req.artStyle, preserveFullSourcePrompt: true }
       : req.mapsArtworkContext
         ? { ...req, artStyle: undefined }
         : req,
     "background",
-    prompt,
+    rewritten ?? sourcePrompt,
     GAME_BACKGROUND_NEGATIVE_PROMPT,
   );
 }
 
-export async function buildBackgroundImagePrompt(req: BackgroundGenRequest): Promise<string> {
-  return (await buildBackgroundProviderPrompt(req)).prompt;
+/**
+ * A scene prompt cut into comma-separated clauses for a tag model. Lines that only ask for a picture ("Create a
+ * cinematic game scene illustration for the current moment.") are dropped, and "Narration:"-style labels are removed
+ * so their text stays.
+ */
+function sceneIllustrationTagSource(prompt: string): string {
+  return prompt
+    .split(/\n+|(?<=[.!?])\s+/u)
+    .map((line) => line.trim().replace(/^[A-Z][A-Za-z ]{1,30}:\s*/u, ""))
+    .filter(
+      (line) =>
+        line &&
+        !/^(?:create|generate|make|draw|render|illustrate)\b[^,]*\b(?:illustration|image|picture|scene|portrait)\b/iu.test(
+          line,
+        ),
+    )
+    .map((line) => line.replace(/[.!?]+$/u, ""))
+    .join(", ");
 }
 
 function buildSceneIllustrationAppearanceNotes(characterDescriptions: string[] | undefined): string {
@@ -1141,6 +1339,22 @@ async function buildSceneIllustrationRawPrompt(req: SceneIllustrationGenRequest)
     .join("\n");
   const hasStoryboardImagePromptSelection =
     req.storyboardImagePromptTemplateId != null || req.storyboardImagePromptTemplates != null;
+  if (
+    useGamePromptTemplate &&
+    !hasStoryboardImagePromptSelection &&
+    (await usesTagTemplate(req, GAME_SCENE_ILLUSTRATION))
+  ) {
+    // NovelAI: the scene, the visible characters' looks and the style as tags. Titles, purposes and reference
+    // handling are request labels and instructions, which a tag model draws as text.
+    return joinPromptTags([
+      sceneIllustrationTagSource(directScenePrompt),
+      ...(req.characterDescriptions ?? []).map((description) =>
+        description.replace(/^[^:\n]{1,80}?'s Appearance:\s*/iu, ""),
+      ),
+      styleHint,
+      req.imagePromptInstructions,
+    ]);
+  }
   const rawIllustrationPrompt = !useGamePromptTemplate
     ? directPromptWithAppearance
     : hasStoryboardImagePromptSelection
@@ -1167,7 +1381,7 @@ async function buildSceneIllustrationRawPrompt(req: SceneIllustrationGenRequest)
 
 function sceneIllustrationContextTitle(req: SceneIllustrationGenRequest): string {
   const explicitTitle = cleanSceneIllustrationContext(req.title);
-  if (explicitTitle) return explicitTitle;
+  if (explicitTitle && !isGenericSceneMomentLabel(explicitTitle)) return explicitTitle;
 
   const visualReason = cleanSceneIllustrationContext(req.reason);
   if (visualReason && hasSceneSubjectCue(visualReason)) return visualReason;
@@ -1195,8 +1409,13 @@ function hasSceneSubjectCue(value: string): boolean {
 }
 
 function isGenericSceneMomentLabel(value: string): boolean {
-  return /^(?:major character moment|key emotional moment|major reveal|dramatic action scene|important scene|scene moment)$/i.test(
-    value,
+  return (
+    /^(?:major character moment|key emotional moment|major reveal|dramatic action scene|important scene|scene moment)$/i.test(
+      value,
+    ) ||
+    // Request labels such as "Manual scene illustration" or "Manual Gallery Illustrate request" name the request,
+    // not the picture; an image model draws them as text.
+    /^manual\b[\w\s]{0,40}\b(?:illustration|illustrate|request)\b[\w\s]{0,20}$/i.test(value)
   );
 }
 
@@ -1212,7 +1431,7 @@ export async function buildSceneIllustrationProviderPrompt(
   const sourcePrompt = await buildSceneIllustrationRawPrompt(req);
   const referenceImages = sceneIllustrationReferenceImagesForProvider(req);
   const useGamePromptTemplate = req.useGamePromptTemplate !== false;
-  const prompt = await maybeGenerateDynamicGameImagePrompt(req.dynamicPromptGenerator, {
+  const rewritten = await maybeGenerateDynamicGameImagePrompt(req.dynamicPromptGenerator, {
     kind: "illustration",
     title: req.title || req.reason || req.slug || "Scene illustration",
     sourcePrompt,
@@ -1236,15 +1455,11 @@ export async function buildSceneIllustrationProviderPrompt(
       : [],
   });
   return compileGameImagePrompt(
-    req.dynamicPromptGenerator ? { ...req, preserveFullSourcePrompt: true } : req,
+    rewritten ? { ...req, preserveFullSourcePrompt: true } : req,
     "illustration",
-    prompt,
+    rewritten ?? sourcePrompt,
     GAME_ILLUSTRATION_NEGATIVE_PROMPT,
   );
-}
-
-export async function buildSceneIllustrationImagePrompt(req: SceneIllustrationGenRequest): Promise<string> {
-  return (await buildSceneIllustrationProviderPrompt(req)).prompt;
 }
 
 /**
@@ -1258,7 +1473,6 @@ export async function generateBackground(req: BackgroundGenRequest): Promise<str
   const subcategory = req.family ?? genreToFolder(req.genre);
   const targetDir = join(GAME_ASSETS_DIR, "backgrounds", subcategory);
 
-  // Build asset tag: backgrounds:<category>:<slug>
   const tag = `backgrounds:${subcategory}:${slug}`;
 
   // Skip if already generated
@@ -1297,14 +1511,16 @@ export async function generateBackground(req: BackgroundGenRequest): Promise<str
         quality: req.imgQuality,
         fallback: req.imgFallback,
         signal: req.signal,
+        debugMode: req.debugMode,
         preserveProviderOutput: true,
+        sceneBackground: true,
       },
     );
 
-    if (!existsSync(targetDir)) mkdirSync(targetDir, { recursive: true });
+    if (!pathExists(targetDir)) makeFolderSync(targetDir);
     const image = await gameBackgroundImage(result, size);
     const targetPath = generatedBackgroundPath(targetDir, slug, image.ext);
-    atomicWriteBuffer(targetPath, image.buffer);
+    writeFileAtomicSync(targetPath, image.buffer);
     removeOtherGeneratedBackgroundFormats(targetDir, slug, image.ext);
 
     // Rebuild manifest so the new tag is available immediately
@@ -1333,11 +1549,14 @@ export async function generateChatBackground(req: ChatBackgroundGenRequest): Pro
   const baseSlug = safeGeneratedAssetSlug(req.locationSlug || req.sceneDescription.slice(0, 80), { maxBytes: 160 });
   if (!baseSlug) return null;
 
-  const slug = `generated-${baseSlug}`;
-  if (!existsSync(CHAT_BACKGROUND_DIR)) mkdirSync(CHAT_BACKGROUND_DIR, { recursive: true });
+  const placeSlug = `generated-${baseSlug}`;
+  if (!pathExists(CHAT_BACKGROUND_DIR)) makeFolderSync(CHAT_BACKGROUND_DIR);
 
-  const existingPath = !req.force ? existingGeneratedBackgroundPath(CHAT_BACKGROUND_DIR, slug) : null;
-  if (existingPath) return basename(existingPath);
+  const previousPath = latestGeneratedBackgroundPath(CHAT_BACKGROUND_DIR, placeSlug);
+  if (previousPath && !req.force) return basename(previousPath);
+  // A remade picture gets a name of its own ("generated-cabin--2"): the old picture, its weather and time of day
+  // versions, its window stencil and every chat or saved layout that shows them stay as they are.
+  const slug = previousPath ? nextGeneratedBackgroundSlug(CHAT_BACKGROUND_DIR, placeSlug) : placeSlug;
 
   const compiled = await buildBackgroundProviderPrompt(req);
   const prompt = compiled.prompt;
@@ -1370,21 +1589,33 @@ export async function generateChatBackground(req: ChatBackgroundGenRequest): Pro
         quality: req.imgQuality,
         fallback: req.imgFallback,
         signal: req.signal,
+        debugMode: req.debugMode,
         preserveProviderOutput: true,
+        sceneBackground: true,
       },
     );
 
     const image = await gameBackgroundImage(result, size);
     const filename = `${slug}.${image.ext}`;
-    atomicWriteBuffer(join(CHAT_BACKGROUND_DIR, filename), image.buffer);
+    writeFileAtomicSync(join(CHAT_BACKGROUND_DIR, filename), image.buffer);
 
     const replaced = removeOtherGeneratedBackgroundFormats(CHAT_BACKGROUND_DIR, slug, image.ext);
-    const meta = readChatBackgroundMeta();
-    for (const removed of replaced) delete meta[removed];
-    meta[filename] = {
-      tags: chatBackgroundTags(req, baseSlug),
-    };
-    writeChatBackgroundMeta(meta);
+    updateBackgroundMeta(CHAT_BACKGROUND_DIR, (meta) => {
+      for (const removed of replaced) delete meta[removed];
+      meta[filename] = {
+        tags: chatBackgroundTags(req, baseSlug),
+      };
+    });
+    // A prompt override (or a prompt sent as written) replaces the tracker context, so the picture
+    // shows what that prompt says, not what the tracker said.
+    const promptSetsConditions = !!req.promptOverride?.trim() || !!req.providerReadyPrompt;
+    rememberChatBackgroundScene(
+      filename,
+      req.sceneDescription,
+      promptSetsConditions ? weatherNamedInPrompt(prompt) : backgroundWeatherVersion(req.currentWeather),
+      replaced,
+      promptSetsConditions ? backgroundTimeOfDay(prompt) : backgroundTimeOfDay(req.currentTimeOfDay),
+    );
     if (replaced.length > 0) {
       // The new file takes over the replaced file's folder and star, as a rename does.
       let organization = readBackgroundLibraryOrganization(CHAT_BACKGROUND_DIR);
@@ -1405,6 +1636,1031 @@ export async function generateChatBackground(req: ChatBackgroundGenRequest): Pro
     return filename;
   } catch (err) {
     logger.warn(err, '[background-agent] Failed to generate roleplay background "%s"', slug);
+    return null;
+  }
+}
+
+// Weather and time of day versions of chat backgrounds
+//
+// "the-inn.png" in the rain is "the-inn--wx-rain.png", at night "the-inn--tod-night.png", and in the
+// rain at night "the-inn--wx-rain--tod-night.png": the same picture repainted by the image model
+// from the original as its canvas. Made once per picture, weather and time, then reused for free.
+
+type ChatBackgroundScenes = Record<
+  string,
+  { prompt: string; weather: BackgroundWeatherVersionKey | ""; time?: BackgroundTimeOfDay | "" }
+>;
+
+function readChatBackgroundScenes(): ChatBackgroundScenes {
+  if (!pathExists(CHAT_BACKGROUND_SCENES_PATH)) return {};
+  try {
+    const parsed = JSON.parse(readTextFileSync(CHAT_BACKGROUND_SCENES_PATH));
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as ChatBackgroundScenes) : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Weather words in a written prompt. Only words that name weather: a fireplace, a dusty shelf or an
+ * ashtray in the scene is not weather.
+ */
+const PROMPT_WEATHER_WORDS =
+  /\b(thunderstorms?|thunder|lightning|blizzards?|snowstorms?|snow(?:ing|y|fall)?|sleet|hail(?:storms?|ing)?|fog(?:gy)?|mist(?:y)?|sandstorms?|dust storms?|ash ?fall|falling ash|volcanic ash|falling embers|drifting embers|ember storms?|cherry blossoms?|falling petals|petals falling|auroras?|northern lights|rain(?:ing|y|fall|storms?)?|drizzl(?:e|ing)|downpour|storm(?:s|y)?)\b/giu;
+
+/**
+ * The weather a written prompt names, as a version key (blizzard stays apart from snow), or "".
+ * Only the main kinds: a long prompt never becomes a weather slug.
+ */
+export function weatherNamedInPrompt(prompt: string): BackgroundWeatherVersionKey | "" {
+  for (const match of prompt.matchAll(PROMPT_WEATHER_WORDS)) {
+    const version = backgroundWeatherVersion(match[0]);
+    if ((BACKGROUND_WEATHER_VERSIONS as readonly string[]).includes(version)) return version;
+  }
+  return "";
+}
+
+function rememberChatBackgroundScene(
+  filename: string,
+  prompt: string,
+  weather: BackgroundWeatherVersionKey | "",
+  removed: string[] = [],
+  time: BackgroundTimeOfDay | "" = "",
+): void {
+  try {
+    const scenes = readChatBackgroundScenes();
+    for (const name of removed) delete scenes[name];
+    scenes[filename] = { prompt: prompt.trim().slice(0, 4_000), weather, ...(time ? { time } : {}) };
+    writeFileAtomicSync(CHAT_BACKGROUND_SCENES_PATH, JSON.stringify(scenes, null, 2));
+  } catch (err) {
+    logger.warn(err, '[background-weather] Could not remember the scene of "%s"', filename);
+  }
+}
+
+/**
+ * A character's or persona's gallery picture shown as the chat background (a pinned place from a
+ * gallery). Its weather versions and window stencil live in the library under a stem made from its
+ * address, and gallery-links.json maps that stem back to the address.
+ */
+const GALLERY_BACKGROUND_URL = /^\/api\/characters\/(personas\/)?([A-Za-z0-9_-]{1,128})\/gallery\/file\/([^/?#]+)$/u;
+const CHAT_BACKGROUND_GALLERY_LINKS_PATH = join(CHAT_BACKGROUND_DIR, "gallery-links.json");
+
+type GalleryBackground = { url: string; path: string; stem: string; ext: string };
+
+function galleryBackground(value: string | null | undefined): GalleryBackground | null {
+  const url = (value ?? "").trim();
+  const match = GALLERY_BACKGROUND_URL.exec(url);
+  if (!match) return null;
+  let file: string;
+  try {
+    file = decodeURIComponent(match[3]!);
+  } catch {
+    return null;
+  }
+  if (!file || file !== basename(file) || file.startsWith(".") || file.includes("\\")) return null;
+  const ext = extname(file).slice(1).toLowerCase();
+  if (!GAME_BACKGROUND_EXT_SET.has(ext)) return null;
+  const folder = match[1] ? "personas" : "characters";
+  // A card moved between libraries (#10015) keeps the pictures saved before the move in the other library's folder.
+  const named = dataPath(DATA_DIR, "gallery", folder, match[2]!, file);
+  const moved = dataPath(DATA_DIR, "gallery", folder === "personas" ? "characters" : "personas", match[2]!, file);
+  const path = pathExists(named) || !pathExists(moved) ? named : moved;
+  if (!isUsableGeneratedImagePath(path)) return null;
+  // Named after the decoded file, so two spellings of one address (room.png, %72oom.png) share versions.
+  const identity = `${folder}/${match[2]}/${file}`;
+  const stem = `gallery-${sha256Hex(identity).slice(0, 12)}`;
+  return { url, path, stem, ext };
+}
+
+function readGalleryBackgroundLinks(): Record<string, string> {
+  if (!pathExists(CHAT_BACKGROUND_GALLERY_LINKS_PATH)) return {};
+  try {
+    const parsed = JSON.parse(readTextFileSync(CHAT_BACKGROUND_GALLERY_LINKS_PATH));
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function rememberGalleryBackgroundLink(source: GalleryBackground): void {
+  try {
+    const links = readGalleryBackgroundLinks();
+    if (links[source.stem] === source.url) return;
+    links[source.stem] = source.url;
+    if (!pathExists(CHAT_BACKGROUND_DIR)) makeFolderSync(CHAT_BACKGROUND_DIR);
+    writeFileAtomicSync(CHAT_BACKGROUND_GALLERY_LINKS_PATH, JSON.stringify(links, null, 2));
+  } catch (err) {
+    logger.warn(err, '[background-weather] Could not remember the gallery picture "%s"', source.url);
+  }
+}
+
+/** The gallery picture whose weather versions use this library stem, when it still exists. */
+function galleryBackgroundForStem(stem: string): GalleryBackground | null {
+  const url = readGalleryBackgroundLinks()[stem];
+  const source = url ? galleryBackground(url) : null;
+  return source && source.stem === stem ? source : null;
+}
+
+/** A plain picture (library file name or gallery address) -> the file to read, and the stem its versions use. */
+function plainPictureSource(name: string): { path: string; stem: string; gallery: GalleryBackground | null } | null {
+  const gallery = galleryBackground(name);
+  if (gallery) return { path: gallery.path, stem: gallery.stem, gallery };
+  const file = chatBackgroundFile(name);
+  return file ? { path: join(CHAT_BACKGROUND_DIR, file), stem: basename(file, extname(file)), gallery: null } : null;
+}
+
+/** A plain file name in the chat background library that exists, or null. */
+function chatBackgroundFile(filename: string | null | undefined): string | null {
+  const name = (filename ?? "").trim();
+  if (!name || name !== basename(name) || name.startsWith(".")) return null;
+  const ext = extname(name).slice(1).toLowerCase();
+  if (!GAME_BACKGROUND_EXT_SET.has(ext)) return null;
+  return isUsableGeneratedImagePath(join(CHAT_BACKGROUND_DIR, name)) ? name : null;
+}
+
+function chatBackgroundFileForStem(stem: string, preferredExt: string): string | null {
+  const exts = [preferredExt, ...GENERATED_GAME_BACKGROUND_EXTS.filter((ext) => ext !== preferredExt)];
+  for (const ext of exts) {
+    if (!ext) continue;
+    const found = chatBackgroundFile(`${stem}.${ext}`);
+    if (found) return found;
+  }
+  return null;
+}
+
+export type ChatBackgroundWeatherPlan =
+  | { kind: "keep" }
+  | { kind: "switch"; filename: string }
+  | {
+      kind: "generate";
+      baseFilename: string;
+      /** The weather part ("" when only the time of day changes). */
+      version: BackgroundWeatherVersionKey | "";
+      /** The time of day part ("" when only the weather changes). */
+      time: BackgroundTimeOfDay | "";
+      scenePrompt: string;
+    };
+
+/**
+ * The time of day a plain picture shows: what Illustrator painted it at, else a time word in its
+ * name or tags ("tavern-night.png", #sunset), else day (most pictures are painted in daylight).
+ */
+function chatBackgroundPaintedTime(baseFilename: string, scenes: ChatBackgroundScenes): BackgroundTimeOfDay {
+  const recorded = scenes[baseFilename]?.time;
+  if (recorded) return recorded;
+  const gallery = galleryBackground(baseFilename);
+  const name = gallery ? basename(gallery.path) : baseFilename;
+  const words = [basename(name, extname(name)), ...(readBackgroundMeta(CHAT_BACKGROUND_DIR)[baseFilename]?.tags ?? [])];
+  return backgroundTimeOfDayFromWords(words) || "day";
+}
+
+/**
+ * What the chat background should be for the story's weather now: keep it, switch to a picture
+ * that already exists (the plain one or a weather version), or make the missing version.
+ * Only pictures in the user's background library take part; anything else is kept as is.
+ */
+export function planChatBackgroundWeather(
+  currentBackground: string | null | undefined,
+  weather: string | null | undefined,
+): ChatBackgroundWeatherPlan {
+  return planChatBackgroundVersion(currentBackground, { weather });
+}
+
+/**
+ * The saved version of a plain picture (library file or gallery address) in this weather and/or
+ * at this time of day, or null when it hasn't been made yet. Both left blank is the plain picture.
+ */
+export function existingChatBackgroundVersion(
+  plainPicture: string,
+  weather: BackgroundWeatherVersionKey | "",
+  time: BackgroundTimeOfDay | "",
+): string | null {
+  if (!weather && !time) return plainPicture;
+  const gallery = galleryBackground(plainPicture);
+  const stem = gallery?.stem ?? basename(plainPicture, extname(plainPicture));
+  return chatBackgroundFileForStem(
+    backgroundVersionStem(stem, weather, time),
+    gallery?.ext ?? extname(plainPicture).slice(1),
+  );
+}
+
+/**
+ * The weather and time of day parts a hand-made version of a plain picture needs: a part the plain
+ * picture already shows is left out, the same way the story's versions are named, so "Rain, Day" on
+ * a daytime picture is the rain version and a dry picture needs no clear version.
+ */
+/** What a plain picture was painted as: its weather ("clear" when none was recorded) and its time of day. */
+export function chatBackgroundPainted(plainPicture: string): {
+  weather: BackgroundWeatherVersionKey | "clear";
+  time: BackgroundTimeOfDay;
+} {
+  const scenes = readChatBackgroundScenes();
+  return {
+    weather: scenes[plainPicture]?.weather || "clear",
+    time: chatBackgroundPaintedTime(plainPicture, scenes),
+  };
+}
+
+export function chatBackgroundVersionParts(
+  plainPicture: string,
+  weather: BackgroundWeatherVersionKey | "",
+  time: BackgroundTimeOfDay | "",
+): { weather: BackgroundWeatherVersionKey | ""; time: BackgroundTimeOfDay | "" } {
+  const scenes = readChatBackgroundScenes();
+  const paintedWeather = scenes[plainPicture]?.weather || "clear";
+  return {
+    weather: weather && weather !== paintedWeather ? weather : "",
+    time: time && time !== chatBackgroundPaintedTime(plainPicture, scenes) ? time : "",
+  };
+}
+
+/**
+ * What the chat background should be for the story's weather and time of day now. A part that is
+ * left out (or blank) keeps what the current picture shows, so a weather change at night stays a
+ * night picture and the other way round. Each part is compared with what the plain picture already
+ * shows: a picture painted at night needs no night version, a dry one no clear version.
+ */
+export function planChatBackgroundVersion(
+  currentBackground: string | null | undefined,
+  wanted: { weather?: string | null; time?: string | null },
+): ChatBackgroundWeatherPlan {
+  // A gallery picture (pinned place) is its own plain picture; its versions sit in the library.
+  const gallery = galleryBackground(currentBackground);
+  const current = gallery?.url ?? chatBackgroundFile(currentBackground);
+  if (!current) return { kind: "keep" };
+  const parsed = gallery ? null : parseBackgroundWeatherVersionName(current);
+  const isVersion = !!parsed && (parsed.version !== "" || parsed.time !== "");
+  const baseFilename = isVersion
+    ? (chatBackgroundFileForStem(parsed!.baseStem, parsed!.ext) ??
+      galleryBackgroundForStem(parsed!.baseStem)?.url ??
+      null)
+    : current;
+  // The plain picture was renamed or deleted: leave the version alone.
+  if (!baseFilename) return { kind: "keep" };
+  const scenes = readChatBackgroundScenes();
+
+  let weatherPart: BackgroundWeatherVersionKey | "" = parsed?.version ?? "";
+  if (wanted.weather?.trim()) {
+    const baseWeather = scenes[baseFilename]?.weather ?? "";
+    const wantedWeather = backgroundWeatherVersion(wanted.weather);
+    // The plain picture already shows this weather (or both are dry).
+    weatherPart = wantedWeather === baseWeather ? "" : wantedWeather || "clear";
+  }
+  let timePart: BackgroundTimeOfDay | "" = parsed?.time ?? "";
+  const wantedTime = backgroundTimeOfDay(wanted.time);
+  if (wantedTime) timePart = wantedTime === chatBackgroundPaintedTime(baseFilename, scenes) ? "" : wantedTime;
+
+  if (!weatherPart && !timePart) {
+    return current === baseFilename ? { kind: "keep" } : { kind: "switch", filename: baseFilename };
+  }
+  const baseGallery = galleryBackground(baseFilename);
+  const baseStem = baseGallery?.stem ?? basename(baseFilename, extname(baseFilename));
+  // A name this long leaves no room for the version suffix: keep the picture rather than pay for a
+  // version that can't be saved.
+  if (!backgroundVersionNameFits(baseStem)) return { kind: "keep" };
+  const existing = chatBackgroundFileForStem(
+    backgroundVersionStem(baseStem, weatherPart, timePart),
+    baseGallery?.ext ?? extname(baseFilename).slice(1),
+  );
+  if (existing) return existing === current ? { kind: "keep" } : { kind: "switch", filename: existing };
+  return {
+    kind: "generate",
+    baseFilename,
+    version: weatherPart,
+    time: timePart,
+    scenePrompt: scenes[baseFilename]?.prompt ?? "",
+  };
+}
+
+/** The plain picture a weather or time of day version was made from, when it is still in the library. */
+/**
+ * A chat background as stored, reduced to the library file name the background routes work with (QC panel 4 #8):
+ * older data and imports can hold the picture's address ("/api/backgrounds/file/cabin.png?w=320") instead.
+ * Null when nothing is stored.
+ */
+export function normalizeChatBackgroundName(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  let name = value.trim();
+  const prefix = "/api/backgrounds/file/";
+  if (name.startsWith(prefix)) {
+    name = name.slice(prefix.length).split("?")[0] ?? "";
+    try {
+      name = decodeURIComponent(name);
+    } catch {
+      // Kept as stored.
+    }
+    name = name.trim();
+  }
+  return name || null;
+}
+
+export function chatBackgroundPlainPicture(filename: string): string | null {
+  const gallery = galleryBackground(filename);
+  if (gallery) return gallery.url;
+  const parsed = parseBackgroundWeatherVersionName(filename);
+  return parsed.version || parsed.time
+    ? (chatBackgroundFileForStem(parsed.baseStem, parsed.ext) ?? galleryBackgroundForStem(parsed.baseStem)?.url ?? null)
+    : chatBackgroundFile(filename);
+}
+
+/** Weather and time of day versions never take part in picking a background; they follow their plain picture. */
+export function isChatBackgroundWeatherVersion(filename: string): boolean {
+  const parsed = parseBackgroundWeatherVersionName(filename);
+  return parsed.version !== "" || parsed.time !== "";
+}
+
+/**
+ * A file that only serves as a version of a plain picture, never a place by itself: Illustrator
+ * tagged it as a version, or its plain picture is still in the library. An upload merely named
+ * like a version ("cabin--tod-night.png" with no cabin picture) still serves its place.
+ */
+export function isChatBackgroundVersionOnly(filename: string): boolean {
+  if (!isChatBackgroundWeatherVersion(filename)) return false;
+  const tags: unknown = readChatBackgroundMeta()[filename]?.tags;
+  if (Array.isArray(tags) && (tags.includes("weather version") || tags.includes("time version"))) return true;
+  return chatBackgroundPlainPicture(filename) !== null;
+}
+
+/**
+ * Repaint a library background in other weather, with the original as the image model's canvas.
+ * Returns the new file name, or null when it failed.
+ */
+/**
+ * A weather version keeps its picture's shape: the background size setting's width, with the
+ * original's aspect ratio (so the repaint isn't cropped to 16:9).
+ */
+async function weatherVersionSize(
+  basePath: string,
+  requested: ImageGenerationSize | undefined,
+): Promise<ImageGenerationSize> {
+  const target = resolvedSize(requested, DEFAULT_GAME_BACKGROUND_SIZE);
+  const sharp = await getSharp();
+  if (!sharp) return target;
+  try {
+    const meta = (await sharp(basePath, { limitInputPixels: GENERATED_BACKGROUND_MAX_INPUT_PIXELS }).metadata()) as {
+      width?: number;
+      height?: number;
+    };
+    if (!meta.width || !meta.height) return target;
+    const ratio = meta.height / meta.width;
+    if (!(ratio > 0.2 && ratio < 5)) return target;
+    return { width: target.width, height: Math.max(64, Math.round(target.width * ratio)) };
+  } catch {
+    return target;
+  }
+}
+
+type ChatBackgroundVersionRequest = ChatBackgroundGenRequest & {
+  baseFilename: string;
+  /** The weather to paint ("" for a time of day version only). */
+  version: BackgroundWeatherVersionKey | "";
+  /** The time of day to paint ("" or left out for a weather version only). */
+  time?: BackgroundTimeOfDay | "";
+  shelter: SceneShelter;
+  scenePrompt: string;
+  /** Optional: a decision model that reads pictures checks the version shows the weather. */
+  pictureCheck?: { mode: PictureCheckMode; backend: DecisionBackend | null; lines: PictureCheckLine[] };
+  /** Filled in when the version wasn't kept because it came back almost the same as the original. */
+  outcome?: { unchanged?: boolean };
+};
+
+/**
+ * How far img2img may repaint a weather or time-of-day version: enough for new light and weather, keeping the place.
+ * At 0.62 NovelAI kept the place but drew no snow and no sunset (QC, Nov 28).
+ */
+const WEATHER_VERSION_IMG2IMG_STRENGTH = 0.72;
+
+/**
+ * A version this close to its original (root mean square difference of a small copy, 0 to 1) shows no new weather or
+ * light: Codex once returned a "storm" and a "rain at sunset" at 0.05 and 0.03. Real versions measured 0.14 and more.
+ */
+const WEATHER_VERSION_MIN_DIFFERENCE = 0.06;
+
+/** How different two pictures look, 0 (the same) to 1, from small copies of both; null without sharp. */
+export async function pictureDifference(a: Buffer | string, b: Buffer | string): Promise<number | null> {
+  const sharp = await getSharp();
+  if (!sharp) return null;
+  try {
+    const [left, right] = await Promise.all([rawRgb(sharp, a, 64, 64), rawRgb(sharp, b, 64, 64)]);
+    let sum = 0;
+    for (let i = 0; i < left.data.length; i++) {
+      const d = (left.data[i]! - right.data[i]!) / 255;
+      sum += d * d;
+    }
+    return Math.sqrt(sum / left.data.length);
+  } catch {
+    return null;
+  }
+}
+
+/** Weather and time-of-day words in a scene prompt, which would fight the version asked for. */
+const SCENE_TIME_WORDS =
+  /\b(night(?:time)?|midnight|moonlit|moonlight|dawn|daybreak|sunrise|sunset|sundown|dusk|twilight|evening|golden hour|morning|noon|midday|afternoon|daytime|daylight|sunny|sunlit)\b/iu;
+
+/**
+ * A stored scene prompt without the clauses that name weather or a time of day: "rain-soaked neon alley at night"
+ * would hold a snow-at-dawn version to rain and night. Clauses are what a comma or full stop separates.
+ */
+export function sceneWithoutWeatherOrTime(scene: string): string {
+  return scene
+    .split(/[,.;\n]+/u)
+    .map((clause) => clause.trim())
+    .filter(
+      (clause) =>
+        clause && !new RegExp(PROMPT_WEATHER_WORDS.source, "iu").test(clause) && !SCENE_TIME_WORDS.test(clause),
+    )
+    .join(", ");
+}
+
+/**
+ * What a plain picture shows, in words, when no scene prompt was saved for it (an upload): its tags and the words of
+ * its name ("mountain_lake.jpg" is "mountain lake"). Version, weather and time words are left out. A gallery
+ * picture's file name is an id, so only its tags count.
+ */
+export function chatBackgroundPlaceWords(plainPicture: string): string {
+  const gallery = galleryBackground(plainPicture);
+  const words: string[] = [];
+  if (!gallery) {
+    const stem = basename(plainPicture, extname(plainPicture))
+      .replace(/[-_]+/gu, " ")
+      .replace(/\b(\d+|img|dsc|pxl|image|photo|screenshot|generated|background|bg)\b/giu, " ")
+      .replace(/\s+/gu, " ")
+      .trim();
+    if (/[a-z]{3}/iu.test(stem)) words.push(stem);
+  }
+  for (const tag of readChatBackgroundMeta()[plainPicture]?.tags ?? []) {
+    if (!words.some((word) => word.toLowerCase() === tag.toLowerCase())) words.push(tag);
+  }
+  return sceneWithoutWeatherOrTime(
+    words.filter((word) => !/^(weather|time) version$/iu.test(word) && !backgroundTimeOfDay(word)).join(", "),
+  );
+}
+
+/**
+ * How a weather or time-of-day version is given its original picture. A connection that edits a canvas (native
+ * NovelAI) repaints the picture itself with img2img: as a reference picture it is only a likeness there, and NovelAI
+ * painted a different place. Every other connection takes it as the canvas to keep.
+ */
+export function weatherVersionPictureInput(
+  req: Pick<ChatBackgroundVersionRequest, "imgSource" | "imgService" | "imgBaseUrl" | "imgModel">,
+  reference: string,
+): Pick<ImageGenRequest, "editMode" | "sourceImage" | "strength" | "referenceImage" | "referenceIsCanvas"> {
+  const canEditCanvas = resolveImageEditCapabilities({
+    source: req.imgSource || req.imgService || "",
+    baseUrl: req.imgBaseUrl,
+    serviceHint: req.imgService || req.imgSource || "",
+    model: req.imgModel,
+  }).img2img;
+  return canEditCanvas
+    ? { editMode: "img2img", sourceImage: reference, strength: WEATHER_VERSION_IMG2IMG_STRENGTH }
+    : { referenceImage: reference, referenceIsCanvas: true };
+}
+
+export function generateChatBackgroundWeatherVersion(req: ChatBackgroundVersionRequest): Promise<string | null> {
+  // Two chats needing the same version of the same picture share one request.
+  return onceInFlight(`version:${req.baseFilename}:${req.version}:${req.time ?? ""}`, () =>
+    makeChatBackgroundWeatherVersion(req),
+  );
+}
+
+async function makeChatBackgroundWeatherVersion(req: ChatBackgroundVersionRequest): Promise<string | null> {
+  const source = plainPictureSource(req.baseFilename);
+  if (!source) return null;
+  const baseFilename = source.gallery?.url ?? basename(source.path);
+  if (source.gallery) rememberGalleryBackgroundLink(source.gallery);
+  const time = req.time ?? "";
+  if (!req.version && !time) return null;
+  if (!backgroundVersionNameFits(source.stem)) {
+    logger.info('[background-weather] "%s" has too long a name for versions', baseFilename);
+    return null;
+  }
+  const stem = backgroundVersionStem(source.stem, req.version, time);
+  const versionLabel = [req.version, time].filter(Boolean).join(", ");
+  // The place as Illustrator painted it, else what the picture's name and tags say (an upload has no scene).
+  const savedScene = req.scenePrompt.trim() || req.sceneDescription.trim();
+  const scene = /^the same place$/iu.test(savedScene) ? "" : savedScene;
+  // The scene's own weather and time ("rain-soaked alley at night") would fight the version asked for.
+  const place = sceneWithoutWeatherOrTime(scene) || chatBackgroundPlaceWords(baseFilename);
+  // A tag model (NovelAI) gets the version as tags; every other model is told in sentences what to repaint.
+  const tagModel = isTagPromptImageService(req.imgDefaults?.service);
+  const sceneDescription = tagModel
+    ? [backgroundVersionTags(req.version, time, req.shelter), place].filter(Boolean).join(", ")
+    : [backgroundVersionInstruction(req.version, time, req.shelter), place ? `The place: ${place}.` : ""]
+        .filter(Boolean)
+        .join("\n\n");
+  // Sentences stay sentences: an edit instruction cut into comma clauses reads as a caption, and Codex then
+  // returned the picture almost unchanged.
+  const compiled = await buildBackgroundProviderPrompt({
+    ...req,
+    sceneDescription,
+    providerReadyPrompt: true,
+    preserveFullBackgroundPrompt: !tagModel,
+  });
+  const size = await weatherVersionSize(source.path, req.size);
+  req.debugLog?.(
+    "[debug/background-weather/image-generation] base=%s version=%s shelter=%s prompt:\n%s",
+    baseFilename,
+    versionLabel,
+    req.shelter || "unknown",
+    compiled.prompt,
+  );
+  try {
+    const reference = bytesToBase64(readFileBytesSync(source.path));
+    const drawVersion = () =>
+      generateImage(req.imgModel, req.imgBaseUrl, req.imgApiKey, req.imgSource || req.imgService || "", {
+        prompt: compiled.prompt,
+        negativePrompt: compiled.negativePrompt || undefined,
+        model: req.imgModel,
+        width: size.width,
+        height: size.height,
+        imageEndpointId: req.imgEndpointId || undefined,
+        comfyWorkflow: req.imgComfyWorkflow || undefined,
+        imageDefaults: req.imgDefaults ?? undefined,
+        quality: req.imgQuality,
+        fallback: req.imgFallback,
+        signal: req.signal,
+        debugMode: req.debugMode,
+        ...weatherVersionPictureInput(req, reference),
+        preserveProviderOutput: true,
+      });
+    const { result } = await generateCheckedPicture({
+      mode: req.pictureCheck?.mode ?? "off",
+      backend: req.pictureCheck?.backend ?? null,
+      lines: req.pictureCheck?.lines ?? [],
+      label: `${req.version ? "Weather" : "Time of day"} version (${versionLabel})`,
+      toDataUrl: (made) => pictureDataUrl(made.base64, made.ext),
+      generate: drawVersion,
+    });
+    const image = await gameBackgroundImage(result, size);
+    // A version that looks like its original would name a clear day "storm" for good: not kept.
+    const difference = await pictureDifference(image.buffer, source.path);
+    if (difference !== null && difference < WEATHER_VERSION_MIN_DIFFERENCE) {
+      logger.warn(
+        '[background-weather] The %s version of "%s" came back almost unchanged (difference %s); not kept',
+        versionLabel,
+        baseFilename,
+        difference.toFixed(3),
+      );
+      if (req.outcome) req.outcome.unchanged = true;
+      return null;
+    }
+    const filename = `${stem}.${image.ext}`;
+    writeFileAtomicSync(join(CHAT_BACKGROUND_DIR, filename), image.buffer);
+    const replaced = removeOtherGeneratedBackgroundFormats(CHAT_BACKGROUND_DIR, stem, image.ext);
+    updateBackgroundMeta(CHAT_BACKGROUND_DIR, (meta) => {
+      for (const removed of replaced) delete meta[removed];
+      const baseTags = meta[baseFilename]?.tags ?? [];
+      meta[filename] = {
+        tags: Array.from(
+          new Set([
+            ...baseTags,
+            ...(req.version ? ["weather version", req.version] : []),
+            ...(time ? ["time version", time] : []),
+          ]),
+        ).slice(0, 24),
+      };
+    });
+    rememberChatBackgroundScene(filename, scene, req.version, replaced, time);
+    buildAssetManifest();
+    logger.info('[background-weather] Made "%s" (%s version of "%s")', filename, versionLabel, baseFilename);
+    return filename;
+  } catch (err) {
+    logger.warn(err, '[background-weather] Failed to make the %s version of "%s"', versionLabel, baseFilename);
+    return null;
+  }
+}
+
+/**
+ * Keep the user's own picture as a weather and/or time of day version of a plain picture, under the
+ * same name a painted version gets, so the story switches to it exactly as it would to a painted one.
+ * A version made or uploaded before (in any format) is replaced. Returns the file name, or null when
+ * the plain picture can't have versions.
+ */
+export function saveUploadedChatBackgroundVersion(
+  plainPicture: string,
+  version: BackgroundWeatherVersionKey | "",
+  time: BackgroundTimeOfDay | "",
+  buffer: Buffer,
+  ext: string,
+): string | null {
+  const source = plainPictureSource(plainPicture);
+  if (!source || (!version && !time) || !backgroundVersionNameFits(source.stem)) return null;
+  const baseFilename = source.gallery?.url ?? basename(source.path);
+  if (source.gallery) rememberGalleryBackgroundLink(source.gallery);
+  const cleanExt = ext.replace(/^\./u, "").toLowerCase();
+  const stem = backgroundVersionStem(source.stem, version, time);
+  const filename = `${stem}.${cleanExt}`;
+  writeFileAtomicSync(join(CHAT_BACKGROUND_DIR, filename), buffer);
+  const replaced = removeOtherGeneratedBackgroundFormats(CHAT_BACKGROUND_DIR, stem, cleanExt);
+  const meta = readChatBackgroundMetaForUpdate();
+  for (const removed of replaced) delete meta[removed];
+  const baseTags = meta[baseFilename]?.tags ?? [];
+  meta[filename] = {
+    tags: Array.from(
+      new Set([...baseTags, ...(version ? ["weather version", version] : []), ...(time ? ["time version", time] : [])]),
+    ).slice(0, 24),
+  };
+  writeChatBackgroundMeta(meta);
+  // The plain picture's scene carries over, so a later painted version of this one knows the place.
+  const scenes = readChatBackgroundScenes();
+  rememberChatBackgroundScene(filename, scenes[baseFilename]?.prompt ?? "", version, replaced, time);
+  buildAssetManifest();
+  logger.info('[background-weather] Saved an uploaded "%s" (version of "%s")', filename, baseFilename);
+  return filename;
+}
+
+/** Background work running now, by what it makes; a second caller for the same thing waits for it. */
+const inFlightBackgroundWork = new Map<string, Promise<unknown>>();
+
+function onceInFlight<T>(key: string, run: () => Promise<T>): Promise<T> {
+  const running = inFlightBackgroundWork.get(key) as Promise<T> | undefined;
+  if (running) return running;
+  const started = run().finally(() => inFlightBackgroundWork.delete(key));
+  inFlightBackgroundWork.set(key, started);
+  return started;
+}
+
+// Window stencils
+//
+// An indoor weather version shows the weather through its windows; the drawn weather (rain lines,
+// snowflakes) then falls only where the glass is. The stencil is made once per plain picture by
+// the image model and shared by every weather version of it.
+
+const CHAT_BACKGROUND_MASK_DIR = join(CHAT_BACKGROUND_DIR, "weather-masks");
+const CHAT_BACKGROUND_MASKS_PATH = join(CHAT_BACKGROUND_MASK_DIR, "masks.json");
+/** Less glass than this is a speck; more is a wrong answer (the whole room lit up). */
+const WINDOW_MASK_MIN_COVERAGE = 0.005;
+const WINDOW_MASK_MAX_COVERAGE = 0.6;
+const WINDOW_MASK_WIDTH = 640;
+
+/** Plain picture file name -> its stencil file name, or "none" when it has no windows to use. */
+type ChatBackgroundMasks = Record<string, string>;
+
+function readChatBackgroundMasks(): ChatBackgroundMasks {
+  if (!pathExists(CHAT_BACKGROUND_MASKS_PATH)) return {};
+  try {
+    const parsed = JSON.parse(readTextFileSync(CHAT_BACKGROUND_MASKS_PATH));
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as ChatBackgroundMasks) : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Delete the weather and time of day versions and the window stencil of a plain picture that was
+ * just replaced, so none made from the old picture is shown for the new one.
+ */
+export function removeChatBackgroundVersionsOf(stem: string, deletedPlain?: string): string[] {
+  try {
+    const files = readdirSync(CHAT_BACKGROUND_DIR);
+    // Another plain picture with this name (cabin.jpg beside a deleted cabin.png) still owns the versions and mask.
+    const otherPlain =
+      !!deletedPlain &&
+      files.some((file) => {
+        if (file === deletedPlain) return false;
+        const parsed = parseBackgroundWeatherVersionName(file);
+        return !parsed.version && !parsed.time && parsed.baseStem === stem && GAME_BACKGROUND_EXT_SET.has(parsed.ext);
+      });
+    if (otherPlain && deletedPlain) {
+      const scenes = readChatBackgroundScenes();
+      if (scenes[deletedPlain]) {
+        delete scenes[deletedPlain];
+        writeFileAtomicSync(CHAT_BACKGROUND_SCENES_PATH, JSON.stringify(scenes, null, 2));
+      }
+      return [];
+    }
+    const meta = readChatBackgroundMetaForUpdate();
+    const versions = files.filter((file) => {
+      const parsed = parseBackgroundWeatherVersionName(file);
+      if (!(parsed.version || parsed.time) || parsed.baseStem !== stem || !GAME_BACKGROUND_EXT_SET.has(parsed.ext)) {
+        return false;
+      }
+      // A picture uploaded under a version-like name is its own picture; only made versions are tagged as such.
+      const tags: unknown = meta[file]?.tags;
+      return !Array.isArray(tags) || tags.includes("weather version") || tags.includes("time version");
+    });
+    for (const file of versions) unlinkSync(join(CHAT_BACKGROUND_DIR, file));
+    const scenes = readChatBackgroundScenes();
+    for (const file of versions) {
+      delete meta[file];
+      delete scenes[file];
+    }
+    // A deleted plain picture's scene note goes too, so a new picture given its name doesn't inherit it.
+    if (deletedPlain && scenes[deletedPlain]) {
+      delete scenes[deletedPlain];
+      writeFileAtomicSync(CHAT_BACKGROUND_SCENES_PATH, JSON.stringify(scenes, null, 2));
+    }
+    if (versions.length > 0) {
+      writeChatBackgroundMeta(meta);
+      writeFileAtomicSync(CHAT_BACKGROUND_SCENES_PATH, JSON.stringify(scenes, null, 2));
+    }
+    const masks = readChatBackgroundMasks();
+    let masksChanged = false;
+    for (const [plain, mask] of Object.entries(masks)) {
+      if (basename(plain, extname(plain)) !== stem) continue;
+      if (mask !== "none" && mask === basename(mask) && existsSync(join(CHAT_BACKGROUND_MASK_DIR, mask))) {
+        unlinkSync(join(CHAT_BACKGROUND_MASK_DIR, mask));
+      }
+      delete masks[plain];
+      masksChanged = true;
+    }
+    if (masksChanged) writeFileAtomicSync(CHAT_BACKGROUND_MASKS_PATH, JSON.stringify(masks, null, 2));
+    if (versions.length > 0) logger.info('[background-weather] Removed %d versions of "%s"', versions.length, stem);
+    return versions;
+  } catch (err) {
+    logger.warn(err, '[background-weather] Could not remove the versions of "%s"', stem);
+    return [];
+  }
+}
+
+/**
+ * A library picture was renamed: its weather and time of day versions, its scene note and its window stencil follow
+ * it, so the versions stay grouped under it and keep being reused. Returns the versions' old and new file names.
+ * A version whose new name is taken or too long is left where it is.
+ */
+export function renameChatBackgroundVersionsOf(oldPlain: string, newPlain: string): Array<[string, string]> {
+  const oldStem = basename(oldPlain, extname(oldPlain));
+  const newStem = basename(newPlain, extname(newPlain));
+  const moved: Array<[string, string]> = [];
+  try {
+    if (backgroundVersionNameFits(newStem)) {
+      for (const file of readdirSync(CHAT_BACKGROUND_DIR)) {
+        const parsed = parseBackgroundWeatherVersionName(file);
+        if (!(parsed.version || parsed.time) || parsed.baseStem !== oldStem || !GAME_BACKGROUND_EXT_SET.has(parsed.ext))
+          continue;
+        const renamed = `${backgroundVersionStem(newStem, parsed.version, parsed.time)}.${parsed.ext}`;
+        if (existsSync(join(CHAT_BACKGROUND_DIR, renamed))) continue;
+        renameSync(join(CHAT_BACKGROUND_DIR, file), join(CHAT_BACKGROUND_DIR, renamed));
+        moved.push([file, renamed]);
+      }
+    }
+    const meta = readChatBackgroundMetaForUpdate();
+    const scenes = readChatBackgroundScenes();
+    for (const [from, to] of [[oldPlain, newPlain], ...moved] as Array<[string, string]>) {
+      if (meta[from] && from !== oldPlain) {
+        meta[to] = meta[from]!;
+        delete meta[from];
+      }
+      if (scenes[from]) {
+        scenes[to] = scenes[from]!;
+        delete scenes[from];
+      }
+    }
+    if (moved.length > 0) writeChatBackgroundMeta(meta);
+    writeFileAtomicSync(CHAT_BACKGROUND_SCENES_PATH, JSON.stringify(scenes, null, 2));
+    const masks = readChatBackgroundMasks();
+    if (Object.prototype.hasOwnProperty.call(masks, oldPlain)) {
+      masks[newPlain] = masks[oldPlain]!;
+      delete masks[oldPlain];
+      writeFileAtomicSync(CHAT_BACKGROUND_MASKS_PATH, JSON.stringify(masks, null, 2));
+    }
+  } catch (err) {
+    logger.warn(err, '[background-weather] Could not move the versions of "%s" to "%s"', oldPlain, newPlain);
+  }
+  return moved;
+}
+
+/** Records a picture's stencil in masks.json. False when the index couldn't be written. */
+function rememberChatBackgroundMask(baseFilename: string, value: string): boolean {
+  try {
+    if (!pathExists(CHAT_BACKGROUND_MASK_DIR)) makeFolderSync(CHAT_BACKGROUND_MASK_DIR);
+    const masks = readChatBackgroundMasks();
+    masks[baseFilename] = value;
+    writeFileAtomicSync(CHAT_BACKGROUND_MASKS_PATH, JSON.stringify(masks, null, 2));
+    return true;
+  } catch (err) {
+    logger.warn(err, '[background-weather] Could not remember the window stencil of "%s"', baseFilename);
+    return false;
+  }
+}
+
+/**
+ * Turn a picture's window stencil off ("none"): its weather versions then draw no moving weather.
+ * False when it couldn't be saved.
+ */
+export function turnOffChatBackgroundWindowMask(baseFilename: string): boolean {
+  const plain = chatBackgroundPlainPicture(baseFilename);
+  return plain ? rememberChatBackgroundMask(plain, "none") : false;
+}
+
+/** The scene prompt Illustrator saved for a picture (or for the plain picture of a version), or "". */
+export function chatBackgroundScenePrompt(filename: string): string {
+  const scenes = readChatBackgroundScenes();
+  const plain = chatBackgroundPlainPicture(filename);
+  return scenes[filename]?.prompt ?? (plain ? scenes[plain]?.prompt : "") ?? "";
+}
+
+/** Whether a stencil was already made (or tried and found no windows) for this plain picture. */
+export function chatBackgroundWindowMaskKnown(baseFilename: string): boolean {
+  return Object.prototype.hasOwnProperty.call(readChatBackgroundMasks(), baseFilename);
+}
+
+/**
+ * The stencil file for a background (plain picture or any of its weather versions), as an absolute
+ * path, or null. Only names from masks.json are used, never the requested name itself.
+ */
+export function chatBackgroundWindowMaskPath(filename: string): string | null {
+  const plain = chatBackgroundPlainPicture(filename);
+  if (!plain) return null;
+  const mask = readChatBackgroundMasks()[plain];
+  if (!mask || mask === "none" || mask !== basename(mask) || !mask.endsWith(".png")) return null;
+  const path = join(CHAT_BACKGROUND_MASK_DIR, mask);
+  return pathExists(path) ? path : null;
+}
+
+/**
+ * The stencil's size: the picture's aspect ratio, fitted inside WINDOW_MASK_WIDTH on both sides, so
+ * a tall narrow picture doesn't grow a huge stencil.
+ */
+function windowMaskSize(pictureWidth: number, pictureHeight: number) {
+  const scale = WINDOW_MASK_WIDTH / Math.max(pictureWidth, pictureHeight);
+  return {
+    width: Math.max(32, Math.round(pictureWidth * scale)),
+    height: Math.max(32, Math.round(pictureHeight * scale)),
+  };
+}
+
+async function rawRgb(sharp: SharpFn, image: Uint8Array | string, width: number, height: number) {
+  const raw = (await sharp(image, { limitInputPixels: GENERATED_BACKGROUND_MAX_INPUT_PIXELS })
+    .flatten({ background: "#000000" })
+    .resize(width, height, { fit: "fill" })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true })) as { data: Buffer; info: { channels: number } };
+  return raw;
+}
+
+/** One 0/255 cell per pixel -> the stored stencil: specks dropped, a slight feather, white with alpha. */
+async function stencilFromCells(
+  sharp: SharpFn,
+  cells: Buffer,
+  width: number,
+  height: number,
+): Promise<{ png: Buffer; coverage: number } | null> {
+  const cleaned = (await sharp(cells, { raw: { width, height, channels: 1 } })
+    .median(3)
+    .extractChannel(0)
+    .raw()
+    .toBuffer()) as Buffer;
+  let lit = 0;
+  for (let i = 0; i < width * height; i++) if (cleaned[i]! > 127) lit++;
+  const coverage = lit / (width * height);
+  if (coverage < WINDOW_MASK_MIN_COVERAGE || coverage > WINDOW_MASK_MAX_COVERAGE) return null;
+  const alpha = (await sharp(cleaned, { raw: { width, height, channels: 1 } })
+    .blur(1.2)
+    .extractChannel(0)
+    .raw()
+    .toBuffer()) as Buffer;
+  const rgba = Buffer.alloc(width * height * 4, 255);
+  for (let i = 0; i < width * height; i++) rgba[i * 4 + 3] = alpha[i]!;
+  const png = (await sharp(rgba, { raw: { width, height, channels: 4 } })
+    .png({ compressionLevel: 9 })
+    .toBuffer()) as Buffer;
+  return { png, coverage };
+}
+
+/** How magenta (#FF00FF) a pixel is: red and blue both high, green far below them. */
+function isWindowMagenta(r: number, g: number, b: number): boolean {
+  return r > 150 && b > 150 && r - g > 110 && b - g > 110 && Math.abs(r - b) < 90;
+}
+
+/**
+ * The stencil from the image model's repaint: the same picture with only the outside view painted
+ * flat magenta. Glass is every pixel that came back magenta and wasn't magenta in the picture (pink
+ * flowers, a purple rug). Anything in front of the glass keeps its colours, so it stays out.
+ * Null when it shows too little or too much glass to be windows.
+ */
+export async function windowMaskFromRepaint(
+  answer: Buffer,
+  picture: Uint8Array | string,
+  pictureWidth: number,
+  pictureHeight: number,
+): Promise<{ png: Buffer; coverage: number } | null> {
+  const sharp = await getSharp();
+  if (!sharp || !(pictureWidth > 0) || !(pictureHeight > 0)) return null;
+  const { width, height } = windowMaskSize(pictureWidth, pictureHeight);
+  const painted = await rawRgb(sharp, answer, width, height);
+  const original = await rawRgb(sharp, picture, width, height);
+  const cells = Buffer.alloc(width * height);
+  const pc = painted.info.channels;
+  const oc = original.info.channels;
+  for (let i = 0; i < width * height; i++) {
+    const r = painted.data[i * pc]!;
+    const g = painted.data[i * pc + 1]!;
+    const b = painted.data[i * pc + 2]!;
+    const wasMagenta = isWindowMagenta(original.data[i * oc]!, original.data[i * oc + 1]!, original.data[i * oc + 2]!);
+    cells[i] = isWindowMagenta(r, g, b) && !wasMagenta ? 255 : 0;
+  }
+  return stencilFromCells(sharp, cells, width, height);
+}
+
+export const WINDOW_MASK_INSTRUCTION = [
+  "Edit the reference image. Repaint only what is seen through its windows and other openings to the outdoors (the sky, the landscape, buildings and trees outside) as one flat, solid, pure magenta colour (#FF00FF), with no texture or shading.",
+  "Keep everything else exactly as it is, at exactly the same framing: walls, window frames and bars, curtains, furniture, and anything standing in front of the glass, such as cushions, pillows, plants, vases, lamps or people, keep their own colours and stay in front of the magenta.",
+  "Do not add or remove anything. If no outside can be seen at all, return the picture unchanged.",
+].join(" ");
+
+/**
+ * Ask the image model for the window stencil of a plain library picture, clean it into an alpha
+ * mask, and save it. Records "none" when the answer has no usable windows, so it isn't asked again.
+ * Returns the stencil file name, "none" (no windows, recorded), or null when it couldn't be made.
+ */
+export function generateChatBackgroundWindowMask(
+  req: ChatBackgroundGenRequest & { baseFilename: string },
+): Promise<string | "none" | null> {
+  // Two chats showing the same picture share one request instead of paying twice.
+  return onceInFlight(`stencil:${req.baseFilename}`, () => makeChatBackgroundWindowMask(req));
+}
+
+async function makeChatBackgroundWindowMask(
+  req: ChatBackgroundGenRequest & { baseFilename: string },
+): Promise<string | "none" | null> {
+  const source = plainPictureSource(req.baseFilename);
+  if (!source || (!source.gallery && isChatBackgroundWeatherVersion(basename(source.path)))) return null;
+  const baseFilename = source.gallery?.url ?? basename(source.path);
+  if (source.gallery) rememberGalleryBackgroundLink(source.gallery);
+  const sharp = await getSharp();
+  if (!sharp) return null;
+  const basePath = source.path;
+  // What masks.json said when this started: a stencil turned off (or remade) meanwhile wins.
+  const maskBefore = readChatBackgroundMasks()[baseFilename];
+  try {
+    // One snapshot of the picture for the request and the comparison, so a picture replaced under the
+    // same name meanwhile can't get a stencil of another window layout.
+    const sourceBytes = readFileBytesSync(basePath);
+    const sourceHash = sha256Hex(sourceBytes);
+    const meta = (await sharp(sourceBytes, { limitInputPixels: GENERATED_BACKGROUND_MAX_INPUT_PIXELS }).metadata()) as {
+      width?: number;
+      height?: number;
+    };
+    if (!meta.width || !meta.height) return null;
+    const size = await weatherVersionSize(basePath, req.size);
+    req.debugLog?.(
+      "[debug/illustrator] Window stencil prompt for %s (%dx%d):\n%s",
+      baseFilename,
+      size.width,
+      size.height,
+      WINDOW_MASK_INSTRUCTION,
+    );
+    const result = await generateImage(
+      req.imgModel,
+      req.imgBaseUrl,
+      req.imgApiKey,
+      req.imgSource || req.imgService || "",
+      {
+        prompt: WINDOW_MASK_INSTRUCTION,
+        model: req.imgModel,
+        width: size.width,
+        height: size.height,
+        imageEndpointId: req.imgEndpointId || undefined,
+        comfyWorkflow: req.imgComfyWorkflow || undefined,
+        imageDefaults: req.imgDefaults ?? undefined,
+        quality: req.imgQuality,
+        fallback: req.imgFallback,
+        signal: req.signal,
+        debugMode: req.debugMode,
+        referenceImage: bytesToBase64(sourceBytes),
+        referenceIsCanvas: true,
+        preserveProviderOutput: true,
+      },
+    );
+    const cleaned = await windowMaskFromRepaint(
+      Buffer.from(result.base64, "base64"),
+      sourceBytes,
+      meta.width,
+      meta.height,
+    );
+    const maskNow = readChatBackgroundMasks()[baseFilename];
+    if (maskNow !== maskBefore) {
+      logger.info('[background-weather] The stencil of "%s" changed meanwhile; keeping that one', baseFilename);
+      return maskNow ?? null;
+    }
+    const sourceNow = pathExists(basePath) ? sha256Hex(readFileBytesSync(basePath)) : "";
+    if (sourceNow !== sourceHash) {
+      logger.info('[background-weather] "%s" was replaced while its stencil was made; dropping it', baseFilename);
+      return null;
+    }
+    if (!cleaned) {
+      logger.info('[background-weather] No usable windows in "%s"', baseFilename);
+      return rememberChatBackgroundMask(baseFilename, "none") ? "none" : null;
+    }
+    const { png, coverage } = cleaned;
+    if (!pathExists(CHAT_BACKGROUND_MASK_DIR)) makeFolderSync(CHAT_BACKGROUND_MASK_DIR);
+    // Named by a hash of the whole file name, so inn.png and inn.jpg keep stencils of their own and a
+    // long name stays within file name limits.
+    const maskName = source.gallery
+      ? `${source.stem}.png`
+      : `${source.stem.slice(0, 80)}-${sha256Hex(basename(source.path)).slice(0, 10)}.png`;
+    writeFileAtomicSync(join(CHAT_BACKGROUND_MASK_DIR, maskName), png);
+    if (!rememberChatBackgroundMask(baseFilename, maskName)) return null;
+    logger.info(
+      '[background-weather] Made the window stencil of "%s" (%s%% glass)',
+      baseFilename,
+      (coverage * 100).toFixed(1),
+    );
+    return maskName;
+  } catch (err) {
+    logger.warn(err, '[background-weather] Failed to make the window stencil of "%s"', baseFilename);
     return null;
   }
 }
@@ -1450,16 +2706,17 @@ export async function generateSceneIllustration(req: SceneIllustrationGenRequest
         quality: req.imgQuality,
         fallback: req.imgFallback,
         signal: req.signal,
+        debugMode: req.debugMode,
         referenceImages: referenceImages.length ? referenceImages : undefined,
         characterPrompts: req.characterPrompts,
         preserveProviderOutput: true,
       },
     );
 
-    if (!existsSync(targetDir)) mkdirSync(targetDir, { recursive: true });
+    if (!pathExists(targetDir)) makeFolderSync(targetDir);
     const image = await gameBackgroundImage(result, size);
     const targetPath = generatedBackgroundPath(targetDir, slug, image.ext);
-    atomicWriteBuffer(targetPath, image.buffer);
+    writeFileAtomicSync(targetPath, image.buffer);
     buildAssetManifest();
 
     logger.info('[game-asset-gen] Generated scene illustration "%s" -> tag: %s', slug, tag);

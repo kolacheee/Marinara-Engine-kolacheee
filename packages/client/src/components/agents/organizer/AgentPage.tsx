@@ -1,10 +1,9 @@
-import { ArrowUpRight, Check, ExternalLink, House, MoreHorizontal, Plus } from "lucide-react";
+import { ArrowUpRight, BookOpen, Check, House, MoreHorizontal, Plus } from "lucide-react";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { cn } from "../../../lib/utils";
 import { useUIStore } from "../../../stores/ui.store";
 import { AgentReleaseNoteList } from "../AgentReleaseNoteList";
 import { AgentVersionHistory } from "../AgentVersionHistory";
-import { useCapabilityPackageReleaseNotes } from "../../../hooks/use-capability-packages";
 import {
   formatBytes,
   checkReasonOf,
@@ -27,6 +26,12 @@ import {
   useOrganizer,
   useShownEntry,
 } from "./OrganizerParts";
+import { OvAgentAction } from "../../overhaul/OvAgentOrganizer";
+import { useCapabilityAgentRegistry, useCapabilityPackageReleaseNotes } from "../../../hooks/use-capability-packages";
+import { useAgentConfigs } from "../../../hooks/use-agents";
+import { useConnections } from "../../../hooks/use-connections";
+import { agentCostLine, agentRunsOn, howToSteps } from "./agent-cost";
+import { useSidecarStore } from "../../../stores/sidecar.store";
 
 const HOW_TO_STEPS = [1, 2, 3] as const;
 
@@ -64,13 +69,17 @@ export function AgentPage({
   entry,
   entries,
   customSource,
+  compact = false,
 }: {
   entry: OrganizerEntry;
   entries: readonly OrganizerEntry[];
   customSource: boolean;
+  /** New layout: short banner, one-line facts, a plain how-to list; neighbours live in the side list. */
+  compact?: boolean;
 }) {
   const { installedById, chatCountById, settingsAgentById, open } = useOrganizer();
   const openAgentDetail = useUIStore((state) => state.openAgentDetail);
+  const openModal = useUIStore((state) => state.openModal);
   const { t: localizeUi } = useUiTranslation();
   const { manifest } = entry;
   const shown = useShownEntry(entry);
@@ -84,6 +93,34 @@ export function AgentPage({
   const previews = entry.store?.previewUrls ?? [];
   const more = entries.filter((item) => item.manifest.id !== manifest.id && sectionOf(item) === section).slice(0, 4);
 
+  // An installed package skips "Tap Get"; an agent says what it costs to run (panel 4, #26).
+  const steps = howToSteps(HOW_TO_STEPS, !!installed);
+  const isAgent = type === "agent";
+  const registryAgents = useCapabilityAgentRegistry(isAgent && !!installed).data;
+  const agentConfigs = useAgentConfigs(isAgent && !!installed).data;
+  const connections = useConnections().data as
+    Array<{ id: string; name?: string; model?: string; defaultForAgents?: unknown }> | undefined;
+  const sidecarAsAgentsDefault = useSidecarStore((state) => state.config.useAsAgentsDefault);
+  const sidecarModelName = useSidecarStore((state) => state.modelDisplayName);
+  const packagedAgent = registryAgents?.find((agent) => agent.packageId === manifest.id);
+  const agentConnectionId = packagedAgent
+    ? agentConfigs?.find((config) => config.type === packagedAgent.id)?.connectionId
+    : null;
+  // With no model of its own, an agent runs on the Agents job's model, as the server picks it (QC panel 6 p4-01).
+  const runsOn = agentRunsOn({
+    ownConnectionId: agentConnectionId,
+    connections,
+    sidecarAsAgentsDefault,
+    sidecarModelName,
+  });
+  const agentModelName = runsOn
+    ? runsOn.agentsJob
+      ? localizeUi("ui.agents.organizer.cost.agentsJobModel", { model: runsOn.name })
+      : runsOn.name
+    : null;
+  const cost = isAgent ? agentCostLine(installed ? packagedAgent : undefined, agentModelName) : null;
+  const costLine = cost ? localizeUi(cost.key, cost.params) : null;
+
   const installedPermissions = installed?.manifest.permissions;
   const permissionGroups = [
     ...(installed
@@ -95,6 +132,161 @@ export function AgentPage({
       ? [{ kind: "available" as const, version: manifest.version, permissions: manifest.permissions }]
       : []),
   ];
+
+  if (compact) {
+    const chats = chatCountById.get(manifest.id) ?? 0;
+    return (
+      <article className="ov-agentpage">
+        <StoreBanner entry={entry} priority sizes="70vw" className="ov-agentpage__banner" />
+        <header className="ov-agentpage__head">
+          <AgentIcon entry={entry} className="ov-agentpage__icon" />
+          <div className="ov-agentpage__title">
+            <h2>{shown.name}</h2>
+            <p>{taglineOf(entry, shown.description)}</p>
+          </div>
+          <div className="ov-agentpage__actions">
+            {(!installed || update) && <OvAgentAction entry={entry} />}
+            {installed && type === "app" && (
+              <button type="button" className="ov-btn" onClick={() => open(entry)}>
+                <ArrowUpRight size={14} aria-hidden="true" />
+                {localizeUi("ui.agents.organizer.open")}
+              </button>
+            )}
+            {settingsAgentId && (
+              <button type="button" className="ov-btn" onClick={() => openAgentDetail(settingsAgentId)}>
+                {localizeUi("ui.agents.organizer.settings")}
+              </button>
+            )}
+          </div>
+        </header>
+        <dl className="ov-agentpage__facts">
+          <div>
+            <dd>
+              {localizeUi(sectionLabelKey(section))} · {localizeUi(typeLabelKey(type))}
+            </dd>
+          </div>
+          <div>
+            <dt>{localizeUi("ui.agents.organizer.facts.worksIn")}</dt>
+            <dd>
+              {modes.length > 0
+                ? modes.map((mode, index) => (
+                    <span key={mode} className={`ov-org__mode is-${mode}`}>
+                      {index > 0 ? <i aria-hidden="true">·</i> : null}
+                      {localizeUi(MODE_BADGES[mode].labelKey)}
+                    </span>
+                  ))
+                : localizeUi(type === "app" ? "ui.agents.organizer.facts.home" : "ui.agents.organizer.facts.anyMode")}
+            </dd>
+          </div>
+          <div>
+            <dt>{localizeUi("ui.agents.organizer.facts.version")}</dt>
+            <dd>
+              {installed && update
+                ? localizeUi("ui.agents.organizer.versionChange", { from: installed.version, to: manifest.version })
+                : (installed?.version ?? manifest.version)}
+            </dd>
+          </div>
+          <div>
+            <dt>{localizeUi("ui.agents.organizer.facts.engine")}</dt>
+            <dd>{localizeUi("ui.agents.organizer.facts.engineValue", { version: manifest.engine.min })}</dd>
+          </div>
+          {installed && (
+            <div>
+              <dt>{localizeUi("ui.agents.organizer.facts.usedIn")}</dt>
+              <dd>{localizeUi("ui.agents.organizer.facts.chatCount", { count: chats })}</dd>
+            </div>
+          )}
+          <div>
+            <dt>{localizeUi("ui.agents.organizer.facts.size")}</dt>
+            <dd>{formatBytes(entry.artifact.bytes)}</dd>
+          </div>
+          <div>
+            <dt>{localizeUi("ui.agents.organizer.facts.source")}</dt>
+            <dd>
+              {localizeUi(customSource ? "ui.agents.organizer.facts.custom" : "ui.agents.organizer.facts.official")}
+            </dd>
+          </div>
+        </dl>
+        {checkReason !== null && (
+          <p className="ov-agentpage__warn">
+            <b>{localizeUi("ui.agents.organizer.needsCheck")}</b> ·{" "}
+            {checkReason || localizeUi("ui.agents.organizer.needsCheckHint")}
+          </p>
+        )}
+        <div className="ov-agentpage__body">
+          <p className="ov-agentpage__about">{shown.description}</p>
+          {costLine ? <p className="ov-agentpage__cost">{costLine}</p> : null}
+          {/* The package's overview and topic guides open in the documentation window (#9762). */}
+          <button
+            type="button"
+            onClick={() => openModal("docs-viewer", { packageId: manifest.id, packageName: manifest.name })}
+            className="ov-agentpage__link"
+          >
+            <BookOpen size={13} aria-hidden="true" />
+            {localizeUi("ui.agents.agentcatalogview.readHowThisAgentWorks")}
+          </button>
+          {(type === "app" || type === "game" || type === "agent") && (
+            <>
+              <h3>{localizeUi("ui.agents.organizer.howTo")}</h3>
+              <ol className="ov-agentpage__steps">
+                {steps.map((step) => (
+                  <li key={step}>
+                    {localizeUi(`ui.agents.organizer.steps.${type}.step${step}`, { name: manifest.name })}
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+          {previews.length > 0 && (
+            <>
+              <h3>{localizeUi("ui.agents.organizer.preview")}</h3>
+              <div className="ov-agentpage__previews">
+                {previews.map((url, index) => (
+                  <img
+                    key={url}
+                    src={url}
+                    alt={localizeUi("ui.agents.organizer.previewAlt", { name: manifest.name, index: index + 1 })}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ))}
+              </div>
+            </>
+          )}
+          <h3>{localizeUi("ui.agents.agentcatalogview.permissions")}</h3>
+          {(manifest.entrypoints.server || manifest.entrypoints.client) && (
+            <p className="ov-agentpage__note">{localizeUi("ui.agents.agentcatalogview.trustedCodeAccessNotice")}</p>
+          )}
+          {permissionGroups.map((group) => (
+            <div key={group.kind} className="ov-agentpage__perms">
+              {permissionGroups.length > 1 && (
+                <span className="ov-agentpage__permhead">
+                  {localizeUi(
+                    group.kind === "installed"
+                      ? "ui.agents.agentcatalogview.installedPermissions"
+                      : "ui.agents.agentcatalogview.availablePermissions",
+                    { version: group.version },
+                  )}
+                </span>
+              )}
+              {group.permissions.length > 0 ? (
+                group.permissions.map((permission) => (
+                  <span key={permission} className="ov-agentpage__chip">
+                    {permission.replaceAll("-", " ")}
+                  </span>
+                ))
+              ) : (
+                <span className="ov-agentpage__permhead">{localizeUi("ui.agents.agentcatalogview.noPermissions")}</span>
+              )}
+            </div>
+          ))}
+          <p className="ov-agentpage__note">{localizeUi("ui.agents.agentcatalogview.permissionScopeNotice")}</p>
+          <WhatsNew packageId={manifest.id} version={manifest.version} />
+          <AgentVersionHistory packageId={manifest.id} />
+        </div>
+      </article>
+    );
+  }
 
   return (
     <article className="min-w-0 pb-6 [overflow-wrap:anywhere]">
@@ -189,7 +381,8 @@ export function AgentPage({
                   ))}
                 </span>
               ) : (
-                localizeUi("ui.agents.organizer.facts.anyMode")
+                // An app works in its own Home tab, not in a chat mode (p5-07).
+                localizeUi(type === "app" ? "ui.agents.organizer.facts.home" : "ui.agents.organizer.facts.anyMode")
               )}
             </Fact>
             <Fact label={localizeUi("ui.agents.organizer.facts.version")}>
@@ -235,12 +428,12 @@ export function AgentPage({
           {(type === "app" || type === "game" || type === "agent") && (
             <Section title={localizeUi("ui.agents.organizer.howTo")}>
               <ol className="grid gap-3 sm:grid-cols-3">
-                {HOW_TO_STEPS.map((step) => (
+                {steps.map((step, index) => (
                   <li key={step} className="overflow-hidden rounded-xl border border-[var(--border)] text-sm">
                     <StepPicture entry={entry} type={type} step={step} />
                     <div className="flex gap-3 p-3">
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--marinara-chat-chrome-highlight-bg,var(--accent))] text-xs font-bold text-[var(--foreground)]">
-                        {step}
+                        {index + 1}
                       </span>
                       <span className="text-[var(--foreground)]">
                         {localizeUi(`ui.agents.organizer.steps.${type}.step${step}`, { name: manifest.name })}
@@ -255,17 +448,15 @@ export function AgentPage({
           <div className="grid grid-cols-1 gap-x-12 lg:grid-cols-2">
             <Section title={localizeUi("ui.agents.organizer.about")}>
               <p className="max-w-[70ch] text-sm leading-6 text-[var(--muted-foreground)]">{shown.description}</p>
-              {entry.documentationUrl && (
-                <a
-                  href={entry.documentationUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[var(--marinara-chat-chrome-accent,var(--primary))] hover:underline"
-                >
-                  <ExternalLink size="0.85rem" aria-hidden="true" />
-                  {localizeUi("ui.agents.agentcatalogview.readHowThisAgentWorks")}
-                </a>
-              )}
+              {costLine ? <p className="mt-2 max-w-[70ch] text-xs text-[var(--muted-foreground)]">{costLine}</p> : null}
+              <button
+                type="button"
+                onClick={() => openModal("docs-viewer", { packageId: manifest.id, packageName: manifest.name })}
+                className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-[var(--marinara-chat-chrome-accent,var(--primary))] hover:underline"
+              >
+                <BookOpen size="0.85rem" aria-hidden="true" />
+                {localizeUi("ui.agents.agentcatalogview.readHowThisAgentWorks")}
+              </button>
             </Section>
             <WhatsNew packageId={manifest.id} version={manifest.version} />
           </div>

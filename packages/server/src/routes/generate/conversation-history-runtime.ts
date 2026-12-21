@@ -17,10 +17,13 @@ import { normalizeSemanticSummaryRetrievalSettings } from "@marinara-engine/shar
 import {
   formatConversationDateKey,
   generateMissingConversationSummaries,
+  normalizeDaySummaries,
+  normalizeWeekSummaries,
   parseConversationDateKey,
 } from "../../services/conversation/auto-summary.service.js";
 import { stripConversationPromptTimestamps } from "../../services/conversation/transcript-sanitize.js";
 import {
+  formatConversationSendTimePrefix,
   formatZonedConversationDate,
   formatZonedConversationTime,
   isSameZonedLogicalDay,
@@ -39,7 +42,7 @@ import {
   formatConversationDateHistoryMessages,
   formatConversationSummaryHistoryBlock,
 } from "./conversation-prompt-formatting.js";
-import { parseExtra } from "./generate-route-utils.js";
+import { parseExtra, readPersonaSnapshotName } from "./generate-route-utils.js";
 
 type ConversationHistoryMessage = {
   id?: unknown;
@@ -49,6 +52,13 @@ type ConversationHistoryMessage = {
   createdAt?: unknown;
   extra?: unknown;
 };
+
+/** A room message keeps the persona who wrote it, even after they change character or leave. */
+function roomPlayerName(message: ConversationHistoryMessage) {
+  if (message.role !== "user") return null;
+  const extra = parseExtra(message.extra);
+  return extra.multiplayer ? readPersonaSnapshotName(extra) : null;
+}
 
 type ConversationHistoryCharacterStore = {
   getById(id: string): Promise<{ data?: unknown } | null>;
@@ -202,6 +212,55 @@ export function resolveConversationMembershipHistoryEvent(
   return legacyMatch?.[1] === "joined" || legacyMatch?.[1] === "left" ? legacyMatch[1] : null;
 }
 
+/**
+ * The prompt line for a Roleplay DM context row (#10820): the Roleplay message a DM answered, labelled so the model
+ * doesn't read it as something the user wrote in this chat. Null for every other message.
+ */
+export function roleplayDmContextPromptLine(
+  message: ConversationHistoryMessage | null | undefined,
+  personaName: string,
+  /** The row's prompt text after prompt-only regexes; the stored row only identifies the context. */
+  preparedContent?: unknown,
+): string | null {
+  if (message?.role !== "system") return null;
+  const context = parseExtra(message.extra).roleplayDmContext as
+    { sourceChatName?: unknown; sourceRole?: unknown } | null | undefined;
+  if (!context || typeof context !== "object") return null;
+  const text = stripConversationPromptTimestamps(
+    String(typeof preparedContent === "string" ? preparedContent : (message.content ?? "")),
+  ).trim();
+  if (!text) return null;
+  const roleplay = typeof context.sourceChatName === "string" && context.sourceChatName.trim();
+  const source = roleplay ? `the roleplay "${roleplay}"` : "the roleplay";
+  // Rows from before sourceRole all came from the narrator's dm, whose source is the player's own message.
+  const author = context.sourceRole === "assistant" ? "The story there:" : `${personaName} wrote there:`;
+  return `(Context from ${source}, not a message in this chat. ${author} ${text})`;
+}
+
+/**
+ * The prompt line for a persisted Conversation chat-game result row (#10864): keeps the deterministic outcome
+ * (and final board/score summary) in chronological chat history rather than letting it vanish when the board closes.
+ */
+export function turnGameResultPromptLine(
+  message: ConversationHistoryMessage | null | undefined,
+  preparedContent?: unknown,
+): string | null {
+  if (message?.role !== "system") return null;
+  const result = parseExtra(message.extra).turnGameResult as
+    { gameLabel?: unknown; gameType?: unknown; status?: unknown } | null | undefined;
+  if (!result || typeof result !== "object") return null;
+  const text = stripConversationPromptTimestamps(
+    String(typeof preparedContent === "string" ? preparedContent : (message.content ?? "")),
+  ).trim();
+  if (!text) return null;
+  const label =
+    (typeof result.gameLabel === "string" && result.gameLabel.trim()) ||
+    (typeof result.gameType === "string" && result.gameType.trim()) ||
+    "Chat game";
+  const prefix = result.status === "resigned" ? `Chat game ended early — ${label}` : `Chat game result — ${label}`;
+  return text.includes("\n") ? `(${prefix})\n${text}` : `(${prefix}: ${text})`;
+}
+
 function hasTaggedConversationMembershipEvent(message: ConversationHistoryMessage | null | undefined): boolean {
   const taggedEvent = parseExtra(message?.extra).conversationMembershipEvent;
   return taggedEvent === "joined" || taggedEvent === "left";
@@ -233,6 +292,11 @@ export async function prepareConversationPromptHistory(args: {
   summaryVectorizerAvailable?: boolean;
   /** Build a separate LTM input without changing the main prompt's provenance. */
   includeRecallHistory?: boolean;
+  /**
+   * Prompt preview (Inspect): lay the history out exactly as a send does, but with the day and week summaries already
+   * saved. It writes summaries nothing, calls no model and saves nothing.
+   */
+  previewOnly?: boolean;
 }): Promise<{
   finalMessages: GenerationPromptMessage[];
   importantMemoryBlock: string | null;
@@ -289,78 +353,12 @@ export async function prepareConversationPromptHistory(args: {
         (firstSummaryConversationTurnIndex < 0 || index < firstSummaryConversationTurnIndex)
       ),
   );
-  const summaryProvider: BaseLLMProvider = withConnectionFallbackProvider({
-    primary: createLLMProvider(
-      args.connection.provider,
-      args.baseUrl,
-      args.connection.apiKey,
-      args.connection.maxContext,
-      args.connection.openrouterProvider,
-      args.connection.maxTokensOverride,
-      args.connection.claudeFastMode === "true",
-      args.connection.treatAsLocalEndpoint === "true",
-      args.connection.defaultParameters,
-    ),
-    primaryConnectionId: args.connectionId,
-    fallbackConnection: args.fallbackConnection,
-    fallbackBaseUrl: args.fallbackBaseUrl ?? "",
-    category: "agents",
-  });
-  const summaryRun = await generateMissingConversationSummaries({
-    messages: summarySourceMessages.map((message) => ({
-      id: typeof message.id === "string" ? message.id : undefined,
-      role: String(message.role ?? ""),
-      content: typeof message.content === "string" ? message.content : String(message.content ?? ""),
-      characterId: typeof message.characterId === "string" ? message.characterId : null,
-      createdAt: typeof message.createdAt === "string" ? message.createdAt : null,
-    })),
-    metadata: args.chatMeta,
-    provider: summaryProvider,
-    model: args.connection.model,
-    personaName: args.personaName,
-    charIdToName,
-    now: args.nowInstant,
-    rolloverHour,
-    timeZone: args.promptTimeZone,
-    maxMissingDays: 2,
-  });
-
-  for (const failure of summaryRun.failedDays) {
-    logger.warn(
-      { chatId: args.chatId, date: failure.date, err: failure.error },
-      "[conversation-summary] failed to generate day summary",
-    );
-  }
-  for (const failure of summaryRun.failedWeeks) {
-    logger.warn(
-      { chatId: args.chatId, weekKey: failure.weekKey, err: failure.error },
-      "[conversation-summary] failed to consolidate week summary",
-    );
-  }
-
-  const hasNewSummaries =
-    Object.keys(summaryRun.newlyGeneratedDays).length > 0 || Object.keys(summaryRun.newlyConsolidatedWeeks).length > 0;
-  if (hasNewSummaries || summaryRun.summaryFailureMetadataChanged) {
-    await args.chats.patchMetadata(args.chatId, (freshMeta) => {
-      const existingDaySummaries = (freshMeta.daySummaries as Record<string, unknown> | undefined) ?? {};
-      const existingWeekSummaries = (freshMeta.weekSummaries as Record<string, unknown> | undefined) ?? {};
-      return {
-        ...freshMeta,
-        daySummaries: { ...existingDaySummaries, ...summaryRun.newlyGeneratedDays },
-        weekSummaries: { ...existingWeekSummaries, ...summaryRun.newlyConsolidatedWeeks },
-        conversationSummaryFailures: summaryRun.summaryFailures,
-      };
-    });
-    args.chatMeta.daySummaries = {
-      ...((args.chatMeta.daySummaries as Record<string, unknown> | undefined) ?? {}),
-      ...summaryRun.newlyGeneratedDays,
-    };
-    args.chatMeta.weekSummaries = {
-      ...((args.chatMeta.weekSummaries as Record<string, unknown> | undefined) ?? {}),
-      ...summaryRun.newlyConsolidatedWeeks,
-    };
-    args.chatMeta.conversationSummaryFailures = summaryRun.summaryFailures;
-  }
+  const summaryRun = args.previewOnly
+    ? {
+        daySummaries: normalizeDaySummaries(args.chatMeta.daySummaries),
+        weekSummaries: normalizeWeekSummaries(args.chatMeta.weekSummaries),
+      }
+    : await generateAndSaveConversationSummaries(args, summarySourceMessages, charIdToName, rolloverHour);
 
   const allDaySummaries = summaryRun.daySummaries;
   const allWeekSummaries = summaryRun.weekSummaries;
@@ -413,7 +411,6 @@ export async function prepareConversationPromptHistory(args: {
     parseDateKey,
     fmtDateKey,
     promptTimeZone: args.promptTimeZone,
-    personaName: args.personaName,
     wrapFormat: args.wrapFormat,
     recallHistoryMessages,
   });
@@ -513,21 +510,37 @@ function bucketConversationHistory(args: {
   );
 
   for (let i = 0; i < args.finalMessages.length; i++) {
-    const msg = args.finalMessages[i]!;
     const raw = args.chatMessages[i];
+    const gameResultLine = turnGameResultPromptLine(raw, args.finalMessages[i]!.content);
+    const dmContextLine =
+      gameResultLine === null
+        ? roleplayDmContextPromptLine(raw, args.personaName, args.finalMessages[i]!.content)
+        : null;
+    const inlineSystemLine = gameResultLine ?? dmContextLine;
+    const msg =
+      inlineSystemLine === null ? args.finalMessages[i]! : { ...args.finalMessages[i]!, content: inlineSystemLine };
     const membershipEvent = resolveConversationMembershipHistoryEvent(raw);
     const isLegacySetupMembershipEvent =
       membershipEvent !== null &&
       !hasTaggedConversationMembershipEvent(raw) &&
       (firstConversationTurnIndex < 0 || i < firstConversationTurnIndex);
     if (isLegacySetupMembershipEvent) continue;
-    const narratorTimestamp = raw?.role === "narrator" && raw.createdAt ? new Date(raw.createdAt as string) : null;
+    // Roleplay DM context and chat-game result rows age out with their day like narrator messages.
+    const narratorTimestamp =
+      (raw?.role === "narrator" || inlineSystemLine !== null) && raw?.createdAt
+        ? new Date(raw.createdAt as string)
+        : null;
     const isPastNarratorHistory =
       msg.role === "system" &&
       narratorTimestamp !== null &&
       Number.isFinite(narratorTimestamp.getTime()) &&
       !args.isSameDay(narratorTimestamp);
-    if (!raw?.createdAt || (msg.role === "system" && !isPastNarratorHistory && membershipEvent === null)) {
+    // Inline system cards stay in chronological history on their own day (#10825, #10864): pushed out as
+    // a bare system row, they ended up folded into the system prompt.
+    if (
+      !raw?.createdAt ||
+      (msg.role === "system" && !isPastNarratorHistory && membershipEvent === null && inlineSystemLine === null)
+    ) {
       if (currentBucket) {
         buckets.push(currentBucket);
         currentBucket = null;
@@ -540,7 +553,9 @@ function bucketConversationHistory(args: {
     let author: string;
     if (membershipEvent !== null) author = "System";
     else if (raw.role === "narrator") author = "Narrator";
-    else if (msg.role === "user") author = args.personaName;
+    else if (gameResultLine !== null) author = "Game";
+    else if (dmContextLine !== null) author = "Context";
+    else if (msg.role === "user") author = roomPlayerName(raw) ?? args.personaName;
     else {
       author =
         (raw.characterId ? args.charIdToName.get(raw.characterId as string) : null) ??
@@ -557,12 +572,12 @@ function bucketConversationHistory(args: {
       const promptContent = formatConversationPromptTurn(
         stripConversationPromptTimestamps(msg.content),
         msg.role,
-        args.personaName,
+        author,
         msg.role === "assistant" ? author : null,
       );
       buckets.push({
         ...msg,
-        role: membershipEvent !== null ? "user" : msg.role,
+        role: membershipEvent !== null || inlineSystemLine !== null ? "user" : msg.role,
         content: `[${args.fmtTime(ts)}] ${promptContent}`,
       });
       continue;
@@ -656,23 +671,18 @@ function flattenConversationHistoryBuckets(args: {
   parseDateKey: (date: string) => Date;
   fmtDateKey: (date: Date) => string;
   promptTimeZone?: string;
-  personaName: string;
   wrapFormat: WrapFormat;
   recallHistoryMessages?: GenerationPromptMessage[];
 }): GenerationPromptMessage[] {
   const weekBlocksEmitted = new Set<string>();
-  const fmtTailPrefix = (ts: Date) => {
-    const date = formatZonedConversationDate(ts, args.promptTimeZone).slice(0, 5);
-    return `[${date} ${formatZonedConversationTime(ts, args.promptTimeZone)}]`;
-  };
   const buildTailTurns = (): GenerationPromptMessage[] =>
     args.tailEntries.map((message) => {
       const turn = {
         role: message.role as "user" | "assistant" | "system",
-        content: `${fmtTailPrefix(message.ts)} ${formatConversationPromptTurn(
+        content: `${formatConversationSendTimePrefix(message.ts, args.promptTimeZone)} ${formatConversationPromptTurn(
           message.content,
           message.role,
-          args.personaName,
+          message.author,
           message.role === "assistant" ? message.author : null,
         )}`,
       };
@@ -760,4 +770,91 @@ function formatConversationImportantMemoryBlock(
     for (const detail of details) memoryLines.push(`- ${detail}`);
   }
   return wrapContent(memoryLines.join("\n"), "Important Memories", wrapFormat);
+}
+
+async function generateAndSaveConversationSummaries(
+  args: Parameters<typeof prepareConversationPromptHistory>[0],
+  summarySourceMessages: ConversationHistoryMessage[],
+  charIdToName: Map<string, string>,
+  rolloverHour: number,
+): Promise<{ daySummaries: Record<string, DaySummaryEntry>; weekSummaries: Record<string, WeekSummaryEntry> }> {
+  const summaryProvider: BaseLLMProvider = withConnectionFallbackProvider({
+    primary: createLLMProvider(
+      args.connection.provider,
+      args.baseUrl,
+      args.connection.apiKey,
+      args.connection.maxContext,
+      args.connection.openrouterProvider,
+      args.connection.maxTokensOverride,
+      args.connection.claudeFastMode === "true",
+      args.connection.treatAsLocalEndpoint === "true",
+      args.connection.defaultParameters,
+    ),
+    primaryConnectionId: args.connectionId,
+    fallbackConnection: args.fallbackConnection,
+    fallbackBaseUrl: args.fallbackBaseUrl ?? "",
+    category: "agents",
+  });
+  const summaryRun = await generateMissingConversationSummaries({
+    chatId: args.chatId,
+    messages: summarySourceMessages.map((message) => ({
+      id: typeof message.id === "string" ? message.id : undefined,
+      role: String(message.role ?? ""),
+      personaSnapshotName: roomPlayerName(message),
+      // Roleplay DM context and turn-game result rows are summarized as their labelled prompt lines, not bare System lines.
+      content:
+        turnGameResultPromptLine(message) ??
+        roleplayDmContextPromptLine(message, args.personaName) ??
+        (typeof message.content === "string" ? message.content : String(message.content ?? "")),
+      characterId: typeof message.characterId === "string" ? message.characterId : null,
+      createdAt: typeof message.createdAt === "string" ? message.createdAt : null,
+    })),
+    metadata: args.chatMeta,
+    provider: summaryProvider,
+    model: args.connection.model,
+    personaName: args.personaName,
+    charIdToName,
+    now: args.nowInstant,
+    rolloverHour,
+    timeZone: args.promptTimeZone,
+    maxMissingDays: 2,
+  });
+
+  for (const failure of summaryRun.failedDays) {
+    logger.warn(
+      { chatId: args.chatId, date: failure.date, err: failure.error },
+      "[conversation-summary] failed to generate day summary",
+    );
+  }
+  for (const failure of summaryRun.failedWeeks) {
+    logger.warn(
+      { chatId: args.chatId, weekKey: failure.weekKey, err: failure.error },
+      "[conversation-summary] failed to consolidate week summary",
+    );
+  }
+
+  const hasNewSummaries =
+    Object.keys(summaryRun.newlyGeneratedDays).length > 0 || Object.keys(summaryRun.newlyConsolidatedWeeks).length > 0;
+  if (hasNewSummaries || summaryRun.summaryFailureMetadataChanged) {
+    await args.chats.patchMetadata(args.chatId, (freshMeta) => {
+      const existingDaySummaries = (freshMeta.daySummaries as Record<string, unknown> | undefined) ?? {};
+      const existingWeekSummaries = (freshMeta.weekSummaries as Record<string, unknown> | undefined) ?? {};
+      return {
+        ...freshMeta,
+        daySummaries: { ...existingDaySummaries, ...summaryRun.newlyGeneratedDays },
+        weekSummaries: { ...existingWeekSummaries, ...summaryRun.newlyConsolidatedWeeks },
+        conversationSummaryFailures: summaryRun.summaryFailures,
+      };
+    });
+    args.chatMeta.daySummaries = {
+      ...((args.chatMeta.daySummaries as Record<string, unknown> | undefined) ?? {}),
+      ...summaryRun.newlyGeneratedDays,
+    };
+    args.chatMeta.weekSummaries = {
+      ...((args.chatMeta.weekSummaries as Record<string, unknown> | undefined) ?? {}),
+      ...summaryRun.newlyConsolidatedWeeks,
+    };
+    args.chatMeta.conversationSummaryFailures = summaryRun.summaryFailures;
+  }
+  return summaryRun;
 }

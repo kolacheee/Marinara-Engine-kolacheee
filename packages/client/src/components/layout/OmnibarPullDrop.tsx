@@ -11,7 +11,7 @@ import type { OmnibarTranslate } from "../../lib/omnibar-entity-rows";
  * The pull-to-open sheet, its circle and small bar. Decorative only: the gesture
  * lives on the top bar and the opened dialog takes focus. The hook paints every
  * frame straight into these elements through `visuals.els`. `edgeGlow` is the top bar's
- * own edge state (R8), so the rim shares its colour.
+ * own edge state, so the rim shares its colour.
  */
 export function OmnibarPullDrop({ visuals, edgeGlow }: { visuals: PullDropVisuals; edgeGlow: MariEdgeGlow }) {
   const { t } = useTranslation();
@@ -36,14 +36,14 @@ export function OmnibarPullDrop({ visuals, edgeGlow }: { visuals: PullDropVisual
   if (!shown) return null;
   const releaseToAskMari = about
     ? t("omnibar.pull.releaseAbout", "Release · {{about}}", { about })
-    : t("omnibar.pull.releaseToAskMari", "Release to ask Prof. Mari");
+    : t("omnibar.pull.releaseToAskMari", "Release to ask Professor Mari");
   const label =
     target === "mari"
       ? armed
         ? releaseToAskMari
         : about
-          ? t("omnibar.pull.askMariAbout", "Ask Prof. Mari · {{about}}", { about })
-          : t("omnibar.pull.askMari", "Ask Prof. Mari")
+          ? t("omnibar.pull.askMariAbout", "Ask Professor Mari · {{about}}", { about })
+          : t("omnibar.pull.askMari", "Ask Professor Mari")
       : armed
         ? t("omnibar.pull.releaseToSearch", "Release to search")
         : t("omnibar.pull.search", "Search");
@@ -76,10 +76,10 @@ export function OmnibarPullDrop({ visuals, edgeGlow }: { visuals: PullDropVisual
   const tagLabel = (side: "search" | "mari") =>
     side === "mari"
       ? [
-          t("omnibar.pull.askMari", "Ask Prof. Mari"),
+          t("omnibar.pull.askMari", "Ask Professor Mari"),
           about
             ? releaseLines("about", "Release <soft>{{about}}</soft>")
-            : releaseLines("mari", "Release <soft>to ask Prof. Mari</soft>"),
+            : releaseLines("mari", "Release <soft>to ask Professor Mari</soft>"),
         ]
       : [t("omnibar.pull.search", "Search"), releaseLines("search", "Release <soft>to search</soft>")];
 
@@ -143,7 +143,7 @@ export function OmnibarPullDrop({ visuals, edgeGlow }: { visuals: PullDropVisual
           style={{ "--mari-pull-heads": `url("${appearance.portraits.pullHeads}")` } as CSSProperties}
         />
       </div>
-      {/* M17: on landing her head grows into her sprite where she is in the pane (sized and moved by the hook). */}
+      {/* On landing her head grows into her sprite where she is in the pane (sized and moved by the hook). */}
       <div ref={(el) => void (els.morph = el)} className="mari-pull-lay mari-pull-morph">
         <span ref={(el) => void (els.morphSprite = el)} className="mari-pull-morph__sprite" />
         <span ref={(el) => void (els.morphPortrait = el)} className="mari-pull-morph__portrait">

@@ -1,12 +1,12 @@
-// ──────────────────────────────────────────────
-// ConnectionAccountEditor — picture, name, address, key, models and shared limits for one Connection
-// ──────────────────────────────────────────────
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, ChevronRight, Loader2, Trash2, Wifi } from "lucide-react";
+import { Camera, ChevronRight, Trash2, Wifi } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { toastError } from "../../lib/error-text";
 import {
   isChatProvider,
+  isLocalServerAddress,
+  LOCAL_SERVER_DEFAULT_PARALLEL,
   type ConnectionAccountState,
   type UpdateConnectionAccountInput,
 } from "@marinara-engine/shared";
@@ -23,6 +23,9 @@ import { showChoiceDialog, showConfirmDialog } from "../../lib/app-dialogs";
 import { groupModelsByAccount, sortByModelId } from "../../lib/connection-groups";
 import { getConnectionIdentity, modelKindOf, serviceName } from "../../lib/connection-identity";
 import { cn } from "../../lib/utils";
+import { sourceOfAccount } from "../../lib/connection-sources";
+import { serverAddressKey } from "../../lib/local-servers";
+import { HOSTED_SERVICES, isLinkApiUrl } from "../modals/create-connection/shared";
 import { useUIStore } from "../../stores/ui.store";
 import { ToggleSetting } from "../panels/settings/SettingControls";
 import { Modal } from "../ui/Modal";
@@ -40,8 +43,13 @@ import { PICTURE_MENU_SELECTOR, PictureMenu } from "./PictureMenu";
 import { StateWord, type EngineTone } from "./DeviceDetail";
 import { ProviderIcon } from "./ProviderIcon";
 import { ConnectionUsageSection, SECTION_HEADING_CLASS } from "./ConnectionBalance";
+import { OvEditorHead } from "../overhaul/EditorChrome";
+import { OvToggle } from "../overhaul/LoreEntryParts";
+import { useEditorLeaveSave } from "../../hooks/use-editor-leave-save";
 import { starAnchorOf } from "../../hooks/use-model-star";
 import { useVoiceRowId } from "../../hooks/use-tts";
+import { Spinner } from "../ui/Spinner";
+import { toastDeleted } from "../../lib/deleted-toast";
 
 type Draft = {
   name: string;
@@ -55,7 +63,7 @@ type Draft = {
 const capValue = (value: string) => (value.trim() ? Number(value) : null);
 const STATE_TONE: Record<ConnectionAccountState, EngineTone> = { ok: "ok", off: "off", needs_key: "warn" };
 const labelClass = "mb-1 block text-xs font-semibold text-[var(--foreground)]";
-const fieldClass = "mari-chrome-field h-11 w-full px-3 text-xs md:h-9";
+const fieldClass = "mari-chrome-field h-11 w-full px-3 text-xs max-sm:text-base md:h-9";
 
 function SecretField({
   label,
@@ -126,7 +134,7 @@ function SecretField({
         )}
       </Wrapper>
       {check.state === "idle" ? (
-        help && <p className="mt-1 text-[0.6875rem] text-[var(--muted-foreground)]">{help}</p>
+        help && <p className="mt-1 text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]">{help}</p>
       ) : (
         <div className="mt-1">
           <CheckLine id="account-key-check" check={check} onRecheck={onRecheck} />
@@ -136,15 +144,29 @@ function SecretField({
   );
 }
 
+/** LinkAPI, AI Horde and BeaverNet ride the OpenAI-compatible provider but are online services. */
+const accountSource = (account: { provider: string; baseUrl?: string | null }) =>
+  sourceOfAccount(
+    account.provider,
+    account.baseUrl,
+    isLinkApiUrl(account.baseUrl ?? "") ||
+      Object.values(HOSTED_SERVICES).some(
+        (hosted) => serverAddressKey(hosted.baseUrl) === serverAddressKey(account.baseUrl),
+      ),
+  );
+
 export function ConnectionAccountEditor({
   accountId,
   replaceKey = false,
   onClose,
+  embedded = false,
 }: {
   accountId: string;
   /** Opened from "Replace key": the key field starts empty and focused. */
   replaceKey?: boolean;
   onClose: () => void;
+  /** Render as a page (the Connections viewer) instead of a window. */
+  embedded?: boolean;
 }) {
   const { t } = useTranslation();
   const voiceRowId = useVoiceRowId();
@@ -260,13 +282,22 @@ export function ConnectionAccountEditor({
           toast.success(t("connections.accounts.editor.sameKeyUpdated", { count: others.length }));
         }
       }
-      if (close) onClose();
+      if (close) {
+        // As a page it stays open after saving; the saved values become the new starting point.
+        if (embedded) setApiKey(null);
+        else onClose();
+      }
       return true;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("connections.accounts.editor.saveFailed"));
+      toastError(error, t("connections.accounts.editor.saveFailed"));
       return false;
     }
   };
+
+  // As a page in the Connections viewer it saves like every other editor: Save, Ctrl+S, and a
+  // question before leaving with unsaved changes.
+  const openDetailId = useUIStore((s) => s.connectionDetailId);
+  useEditorLeaveSave(embedded ? `connectionDetailId:${openDetailId}` : "", dirty, () => save(false), update.isPending);
 
   const leaveFor = async (action: () => void) => {
     if (dirty) {
@@ -278,6 +309,7 @@ export function ConnectionAccountEditor({
           { key: "discard", label: t("connections.accounts.editor.discardAndContinue"), tone: "destructive" },
         ],
         cancelLabel: t("connections.accounts.editor.keepEditing"),
+        layout: "row",
       });
       if (!choice) return;
       if (choice === "save" && !(await save(false))) return;
@@ -293,6 +325,7 @@ export function ConnectionAccountEditor({
       if (!(await confirmAccountDelete(account.name, deletionRows, t))) return;
       await deleteAccountModels(deletionRows);
       await remove.mutateAsync(account.id);
+      toastDeleted(account.name);
       onClose();
     } catch (error) {
       const blocked =
@@ -301,7 +334,7 @@ export function ConnectionAccountEditor({
             [])
           : null;
       if (blocked) setBlockedBy(blocked);
-      else toast.error(error instanceof Error ? error.message : t("connections.accounts.editor.deleteFailed"));
+      else toastError(error, t("connections.accounts.editor.deleteFailed"));
     }
   };
 
@@ -309,6 +342,11 @@ export function ConnectionAccountEditor({
   const openModel = (id: string) => void leaveFor(() => openConnectionDetail(id));
   const addModel = () => void leaveFor(() => openAddModels({ accountId }));
 
+  // A server on this computer or the home network, or one marked self-hosted, gets one request at a
+  // time in task order unless "Parallel requests" says otherwise (server: syncAccountBudget).
+  const selfHosted =
+    !!account?.treatAsLocalEndpoint ||
+    (account?.provider === "custom" && isLocalServerAddress(draft?.baseUrl ?? account?.baseUrl));
   const capInput = (key: "maxRequestsPerMinute" | "maxParallelJobs", max: number, text: string) => (
     <label className="block min-w-0">
       <span className={labelClass}>{text}</span>
@@ -319,7 +357,11 @@ export function ConnectionAccountEditor({
         max={max}
         value={draft?.[key] ?? ""}
         onChange={(event) => set(key, event.target.value)}
-        placeholder={t("connections.accounts.editor.noLimit")}
+        placeholder={
+          key === "maxParallelJobs" && selfHosted
+            ? String(LOCAL_SERVER_DEFAULT_PARALLEL)
+            : t("connections.accounts.editor.noLimit")
+        }
         className={fieldClass}
       />
     </label>
@@ -355,86 +397,80 @@ export function ConnectionAccountEditor({
     />
   );
 
-  return (
-    <Modal
-      open
-      onClose={() => void leaveFor(() => {})}
-      // While the picture menu is open, Escape and the backdrop close only the menu.
-      closeDisabled={update.isPending || remove.isPending || test.isPending || !!pictureAt}
-      focusScopePortalSelector={PICTURE_MENU_SELECTOR}
-      title={t("connections.accounts.editor.editTitle")}
-      titleSlot={
-        account && draft ? (
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <button
-              type="button"
-              data-account-picture
-              onClick={(event) => setPictureAt(menuAt(event))}
-              aria-label={t("connections.picture.change", { name: account.name })}
-              title={t("connections.picture.change", { name: account.name })}
-              className="relative shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--marinara-chat-chrome-focus-ring)]"
-            >
-              {tile}
-              <span
-                aria-hidden
-                className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--card)] text-[var(--foreground)] shadow ring-1 ring-[var(--border)]"
-              >
-                <Camera size="0.75rem" />
-              </span>
-            </button>
-            {pictureAt && (
-              <PictureMenu
-                target={{ kind: "account", id: account.id }}
-                name={account.name}
-                icon={account.icon}
-                imagePath={account.imagePath}
-                at={pictureAt}
-                onClose={closePicture}
-              />
-            )}
-            <div className="min-w-0 flex-1">
-              <input
-                value={draft.name}
-                onChange={(event) => set("name", event.target.value)}
-                aria-label={t("connections.accounts.editor.name")}
-                data-account-name
-                className="mari-chrome-field h-10 w-full px-3 text-[0.9375rem] font-semibold"
-              />
-              <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 text-[0.6875rem] text-[var(--muted-foreground)]">
-                <span className="min-w-0 truncate">
-                  {serviceName(getConnectionIdentity(account, models).service, account.provider)} ·{" "}
-                  {t("connections.list.models", { count: models.length })}
-                </span>
-                {state !== "ok" && (
-                  <StateWord tone={STATE_TONE[state]} label={t(`connections.accounts.state.${state}`)} />
-                )}
-              </p>
-            </div>
-            <div className="shrink-0">
-              <ToggleSetting
-                label={<span className="sr-only">{t("connections.accounts.editor.enabled")}</span>}
-                checked={draft.enabled}
-                onChange={(checked) => set("enabled", checked)}
-              />
-            </div>
-          </div>
-        ) : undefined
-      }
-      opaque
-      width="max-w-lg"
-      panelClassName="mari-connection-scope"
-    >
+  const titleSlot =
+    account && draft ? (
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <button
+          type="button"
+          data-account-picture
+          onClick={(event) => setPictureAt(menuAt(event))}
+          aria-label={t("connections.picture.change", { name: account.name })}
+          title={t("connections.picture.change", { name: account.name })}
+          className="relative shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--marinara-chat-chrome-focus-ring)]"
+        >
+          {tile}
+          <span
+            aria-hidden
+            className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--card)] text-[var(--foreground)] shadow ring-1 ring-[var(--border)]"
+          >
+            <Camera size="0.75rem" />
+          </span>
+        </button>
+        {pictureAt && (
+          <PictureMenu
+            target={{ kind: "account", id: account.id }}
+            name={account.name}
+            icon={account.icon}
+            imagePath={account.imagePath}
+            at={pictureAt}
+            onClose={closePicture}
+          />
+        )}
+        <div className="min-w-0 flex-1">
+          <input
+            value={draft.name}
+            onChange={(event) => set("name", event.target.value)}
+            aria-label={t("connections.accounts.editor.name")}
+            data-account-name
+            className="mari-chrome-field h-10 w-full px-3 text-[0.9375rem] font-semibold"
+          />
+          <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 text-[0.6875rem] text-[var(--muted-foreground)]">
+            <span className="min-w-0 truncate">
+              {serviceName(getConnectionIdentity(account, models).service, account.provider)} ·{" "}
+              {t("connections.list.models", { count: models.length })}
+            </span>
+            {state !== "ok" && <StateWord tone={STATE_TONE[state]} label={t(`connections.accounts.state.${state}`)} />}
+          </p>
+        </div>
+        <div className="shrink-0">
+          <ToggleSetting
+            label={<span className="sr-only">{t("connections.accounts.editor.enabled")}</span>}
+            checked={draft.enabled}
+            onChange={(checked) => set("enabled", checked)}
+          />
+        </div>
+      </div>
+    ) : undefined;
+
+  // On its page the account's name is the page's h1, so its sections are h2; in the dialog they sit under its h2
+  // title (QC panel 6 p7-07: the page skipped from h1 to h3).
+  const SectionHeading = embedded ? "h2" : "h3";
+  const body = (
+    <>
       {!account || !draft ? (
         <p className="text-xs text-[var(--muted-foreground)]">
-          {isLoading ? <Loader2 size="0.875rem" className="animate-spin" /> : t("connections.accounts.editor.notFound")}
+          {isLoading ? <Spinner size="sm" /> : t("connections.accounts.editor.notFound")}
         </p>
       ) : (
         <div className="flex flex-col gap-4">
-          <h3 className={SECTION_HEADING_CLASS}>{t("connections.accounts.editor.access")}</h3>
+          <SectionHeading className={`${SECTION_HEADING_CLASS} max-sm:text-[13px]`}>
+            {t("connections.accounts.editor.access")}
+          </SectionHeading>
           {addressFirst && (
             <div className="block">
+              {/* Named as the add form names them (QC panel 7, p3-04): "Server address" and an optional key. */}
               <label htmlFor="account-address" className={labelClass}>
-                {t("connections.accounts.editor.address")}
+                {t("connections.add.serverAddress")}
               </label>
               <span className="relative block">
                 <input
@@ -460,7 +496,7 @@ export function ConnectionAccountEditor({
             </div>
           )}
           <SecretField
-            label={t("connections.accounts.editor.apiKey")}
+            label={t(addressFirst ? "connections.add.apiKeyOptional" : "connections.accounts.editor.apiKey")}
             saved={account.hasApiKey}
             last4={account.apiKeyLast4}
             value={apiKey}
@@ -487,14 +523,14 @@ export function ConnectionAccountEditor({
                 disabled={!testRow || test.isPending}
                 className="mari-chrome-control px-3"
               >
-                {test.isPending ? <Loader2 size="0.75rem" className="animate-spin" /> : <Wifi size="0.75rem" />}
+                {test.isPending ? <Spinner size="sm" /> : <Wifi size="0.75rem" />}
                 {t("connections.accounts.editor.test")}
               </button>
               <p
                 role="status"
                 data-account-test-result
                 className={cn(
-                  "min-w-0 flex-1 break-words text-[0.6875rem]",
+                  "min-w-0 flex-1 break-words text-[0.6875rem] max-sm:text-[13px]",
                   testFailed
                     ? "text-[var(--marinara-app-accent-static)]"
                     : test.data?.success
@@ -508,16 +544,18 @@ export function ConnectionAccountEditor({
           )}
 
           <section>
-            <h3 className={cn("mb-2 flex items-baseline gap-1.5", SECTION_HEADING_CLASS)}>
+            <SectionHeading
+              className={cn("mb-2 flex items-baseline gap-1.5", SECTION_HEADING_CLASS, "max-sm:!text-[13px]")}
+            >
               {t("connections.accounts.editor.modelsHeading")}
               <span className="font-normal text-[var(--muted-foreground)]">{models.length}</span>
-            </h3>
+            </SectionHeading>
             <ConnectionModelList
               provider={account.provider}
               rows={models}
               getKey={(row) => row.id}
               empty={
-                <p className="px-3 py-3 text-[0.6875rem] text-[var(--muted-foreground)]">
+                <p className="px-3 py-3 text-[0.6875rem] max-sm:text-[13px] text-[var(--muted-foreground)]">
                   {t("connections.accounts.noModels")}
                 </p>
               }
@@ -531,7 +569,7 @@ export function ConnectionAccountEditor({
                   tile={<ModelTile row={row} account={account} />}
                   title={row.name?.trim() || row.model}
                   tooltip={row.model && row.model !== row.name ? [row.name, row.model].join("\n") : row.name}
-                  subtitle={modelSubtitle(row, upstream)}
+                  subtitle={modelSubtitle(row, upstream, !!account?.loadedModel)}
                   kind={modelKindOf(row.provider)}
                   roles={rolesOf(row)}
                   customized={isChatProvider(row.provider) && !!row.ownSettings}
@@ -606,13 +644,18 @@ export function ConnectionAccountEditor({
                   {capInput("maxRequestsPerMinute", 600, t("connections.accounts.editor.maxRequestsPerMinute"))}
                   {capInput("maxParallelJobs", 16, t("connections.accounts.editor.maxParallelJobs"))}
                 </div>
+                {selfHosted && (
+                  <p className="text-[0.6875rem] text-[var(--muted-foreground)] max-sm:text-[13px]">
+                    {t("connections.accounts.editor.selfHostedOrder")}
+                  </p>
+                )}
               </section>
             </SmoothFolderContent>
           </div>
 
           <div>
             {blockedBy.length > 0 && (
-              <div role="status" className="mt-1 text-[0.6875rem]">
+              <div role="status" className="mt-1 text-[0.6875rem] max-sm:text-[13px]">
                 <p className="text-[var(--marinara-app-accent-static)]">
                   {t("connections.accounts.editor.deleteBlocked")}
                 </p>
@@ -629,39 +672,156 @@ export function ConnectionAccountEditor({
             )}
           </div>
 
-          {/* Pinned to the bottom so Save stays in view on every screen size. */}
-          <div className="sticky bottom-0 z-10 -mx-5 -mb-4 flex items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--sidebar)] px-5 pb-4 pt-3">
-            <button
-              type="button"
-              onClick={() => void deleteAccount()}
-              disabled={remove.isPending}
-              className="flex min-h-11 items-center gap-2 text-xs font-semibold text-[var(--marinara-app-accent-static)] hover:underline disabled:opacity-50 md:min-h-9"
-            >
-              <Trash2 size="0.875rem" aria-hidden />
-              {t("connections.accounts.editor.delete")}
-            </button>
-            <div className="flex gap-2">
+          {/* Pinned to the bottom so Save stays in view on every screen size. As a page, the
+              header holds Save and Delete instead. */}
+          {embedded ? null : (
+            <div className="sticky bottom-0 z-10 -mx-5 -mb-4 flex items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--sidebar)] px-5 pb-4 pt-3">
               <button
                 type="button"
-                onClick={() => void leaveFor(() => {})}
-                disabled={update.isPending || remove.isPending || test.isPending}
-                className="mari-chrome-control px-3"
+                onClick={() => void deleteAccount()}
+                disabled={remove.isPending}
+                className="flex min-h-11 items-center gap-2 text-xs font-semibold text-[var(--marinara-app-accent-static)] hover:underline disabled:opacity-50 md:min-h-9"
               >
-                {t("connections.accounts.editor.cancel")}
+                <Trash2 size="0.875rem" aria-hidden />
+                {t("connections.accounts.editor.delete")}
               </button>
-              <button
-                type="button"
-                onClick={() => void save()}
-                disabled={!dirty || update.isPending}
-                className="mari-chrome-control mari-chrome-control--primary"
-              >
-                {update.isPending && <Loader2 size="0.75rem" className="animate-spin" />}
-                {t("connections.accounts.editor.save")}
-              </button>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    // As a page, Cancel puts the saved values back instead of leaving.
+                    if (embedded) {
+                      setDraft(null);
+                      setApiKey(null);
+                      test.reset();
+                    } else void leaveFor(() => {});
+                  }}
+                  disabled={update.isPending || remove.isPending || test.isPending || (embedded && !dirty)}
+                  className="mari-chrome-control px-3"
+                >
+                  {t("connections.accounts.editor.cancel")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void save()}
+                  disabled={!dirty || update.isPending}
+                  className="mari-chrome-control mari-chrome-control--primary"
+                >
+                  {update.isPending && <Spinner size="sm" />}
+                  {t("connections.accounts.editor.save")}
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
+    </>
+  );
+
+  if (embedded) {
+    // The new layout shows the account as a page in the Connections viewer, beside its models,
+    // under the header every editor shares.
+    return (
+      <div className="ov-acctpage mari-connection-scope">
+        {account && draft ? (
+          <OvEditorHead
+            section="connections"
+            sectionLabel="Connections"
+            onBack={onClose}
+            lead={
+              <>
+                <button
+                  type="button"
+                  data-account-picture
+                  onClick={(event) => setPictureAt(menuAt(event))}
+                  aria-label={t("connections.picture.change", { name: account.name })}
+                  title={t("connections.picture.change", { name: account.name })}
+                  className="ov-acctpage__pic"
+                >
+                  {tile}
+                  <span aria-hidden>
+                    <Camera size="0.6875rem" />
+                  </span>
+                </button>
+                {pictureAt && (
+                  <PictureMenu
+                    target={{ kind: "account", id: account.id }}
+                    name={account.name}
+                    icon={account.icon}
+                    imagePath={account.imagePath}
+                    at={pictureAt}
+                    onClose={closePicture}
+                  />
+                )}
+              </>
+            }
+            title={draft.name}
+            onTitleChange={(value) => set("name", value)}
+            titlePlaceholder={t("connections.accounts.editor.name")}
+            meta={
+              <>
+                {/* The New connection tab this account belongs to (Online service, Proxy, On this computer). */}
+                <span data-account-source>{t(`connections.add.source.${accountSource(account)}`)}</span> ·{" "}
+                {serviceName(getConnectionIdentity(account, models).service, account.provider)} ·{" "}
+                {t("connections.list.models", { count: models.length })}
+                {state !== "ok" && (
+                  <>
+                    {" "}
+                    <StateWord tone={STATE_TONE[state]} label={t(`connections.accounts.state.${state}`)} />
+                  </>
+                )}
+              </>
+            }
+            actions={
+              <OvToggle
+                label={t("connections.accounts.editor.enabled")}
+                on={draft.enabled}
+                onChange={(checked) => set("enabled", checked)}
+              />
+            }
+            save={{ dirty, saving: update.isPending, onSave: () => save(false) }}
+            menu={[
+              ...(dirty
+                ? [
+                    {
+                      label: t("connections.accounts.editor.cancel"),
+                      onSelect: () => {
+                        setDraft(null);
+                        setApiKey(null);
+                        test.reset();
+                      },
+                    },
+                  ]
+                : []),
+              {
+                label: t("connections.accounts.editor.delete"),
+                icon: <Trash2 size={13} aria-hidden="true" />,
+                danger: true,
+                disabled: remove.isPending,
+                onSelect: () => void deleteAccount(),
+              },
+            ]}
+          />
+        ) : null}
+        {body}
+      </div>
+    );
+  }
+
+  return (
+    <Modal
+      open
+      onClose={() => void leaveFor(() => {})}
+      // While the picture menu is open, Escape and the backdrop close only the menu.
+      closeDisabled={update.isPending || remove.isPending || test.isPending || !!pictureAt}
+      focusScopePortalSelector={PICTURE_MENU_SELECTOR}
+      title={t("connections.accounts.editor.editTitle")}
+      titleSlot={titleSlot}
+      opaque
+      width="max-w-lg"
+      panelClassName="mari-connection-scope"
+    >
+      {body}
     </Modal>
   );
 }

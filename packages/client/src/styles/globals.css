@@ -2,13 +2,34 @@
 @source "./capability-package-safelist.html";
 @import "./themes/sillytavern.css";
 @import "./themes/stage.css";
-@import "./overhaul.css";
-@import "./overhaul-mobile.css";
+@import "./overhaul-always.css";
+@import "./theme-tokens.css";
+@import "./accessibility.css";
 @import "./themes/chat-widgets.css";
 @import "./themes/chat-widget-surfaces.css";
 @import "./themes/seasonal-halloween.css";
 @import "./themes/seasonal-newyearseve.css";
 @import "./themes/seasonal-newyearsday.css";
+
+/* The roleplay transcript's insets are measured when a chat opens and read only by the scroll box that
+   carries them (its padding and scroll padding). Not inheriting keeps that one write from restyling
+   every message below it. */
+@property --mari-roleplay-content-padding-top {
+  syntax: "*";
+  inherits: false;
+}
+@property --mari-roleplay-content-padding-bottom {
+  syntax: "*";
+  inherits: false;
+}
+@property --mari-roleplay-scroll-padding-top {
+  syntax: "*";
+  inherits: false;
+}
+@property --mari-roleplay-scroll-padding-bottom {
+  syntax: "*";
+  inherits: false;
+}
 
 /* World state & tracker widgets: equal flex sizing on mobile */
 @media (max-width: 767px) {
@@ -32,6 +53,10 @@
 
 /* ── Tailwind v4: Wire dark: variant to our data-theme attribute ── */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* ── touch: phones and tablets (main.tsx sets the attribute from the device, not the pointer). Use it for tap sizes:
+   an iPad with a keyboard or trackpad reports a fine pointer, so [@media(pointer:coarse)] would give it mouse sizes.
+   Keep the media query only for hover-reveal behaviour, which really is about the pointer. ── */
+@custom-variant touch (&:where(:root[data-marinara-touch-device="true"] *));
 
 /* ═══════════════════════════════════════════════
    Marinara Engine — Master Stylesheet
@@ -43,8 +68,10 @@
     2.  Dark Theme Variables .............. colors, palette, fonts
     3.  Light Theme Variables ............. light-mode overrides
     4.  Light Theme Component Overrides ... glass, grid, scrollbar tweaks
+    4a0. Stacking Layers ................ --mari-layer-* z-index tokens
     4a1. Professor Mari ................. @import ./mari.css (kept in place for the cascade)
     4a2. Floating Windows & Drawers ..... .mari-window, .mari-drawer, --mari-window-*
+    4a3. Menus .......................... .mari-menu, --mari-menu-*
     5.  Base Reset & Body ................. border reset, body defaults
     6.  Custom Cursors .................... Y2K SVG cursors
     7.  Scrollbars ........................ retro scrollbar styling
@@ -204,7 +231,8 @@
   --muted-foreground: #a1a1aa;
   --accent: #2a1a3e;
   --accent-foreground: #f0e8ff;
-  --destructive: #ff6b9d;
+  /* Errors and deletes: a red of their own, not the brand pink of links and primary buttons (QC panel 3, p9-20). */
+  --destructive: #ff6b6b;
   --warning: #eeaa37;
   --destructive-foreground: #0a0a0a;
   --border: color-mix(in srgb, var(--primary) 20%, transparent);
@@ -222,7 +250,7 @@
   /* Theme hooks for shared chat, roleplay, and game chrome. */
   --marinara-topbar-surface: color-mix(in srgb, var(--card) 80%, transparent);
   /* Home's page is this card wash over --background; Professor Mari's window and page paint the same. */
-  --marinara-home-page-wash: color-mix(in oklab, var(--card) 65%, transparent);
+  --marinara-home-page-wash: var(--mari-home-wash, color-mix(in oklab, var(--card) 65%, transparent));
   --marinara-topbar-border: color-mix(in srgb, var(--border) 30%, transparent);
   --marinara-shell-edge-border: color-mix(in srgb, var(--primary) 14%, var(--background) 86%);
   --marinara-music-player-shell-bg: var(--marinara-topbar-surface);
@@ -254,11 +282,14 @@
   --marinara-app-accent-static: var(--primary);
   --marinara-app-accent-gradient: linear-gradient(90deg, #ec4b97, #f29744, #36cdde);
   --marinara-app-accent-static-gradient: linear-gradient(90deg, #ec4b97, #f29744, #36cdde);
-  --marinara-chat-chrome-accent: var(--marinara-app-accent-solid);
+  --marinara-chat-chrome-accent: var(--mari-chrome-accent, var(--marinara-app-accent-solid));
   --marinara-chat-chrome-accent-gradient: var(--marinara-app-accent-gradient);
   --marinara-chat-chrome-text: var(--card-foreground);
-  --marinara-chat-chrome-button-text-base: var(--marinara-chat-chrome-accent);
-  --marinara-chat-chrome-highlight-text-base: var(--marinara-chat-chrome-accent);
+  /* Accent as text: light looks darken it and dark looks lighten it so small labels read
+     (theme nitpick audit DD3-DD7, see the @supports block after this one). */
+  --marinara-chat-chrome-accent-text: var(--mari-accent-text, var(--marinara-chat-chrome-accent));
+  --marinara-chat-chrome-button-text-base: var(--marinara-chat-chrome-accent-text);
+  --marinara-chat-chrome-highlight-text-base: var(--marinara-chat-chrome-accent-text);
   --marinara-chat-chrome-surface-bg: var(--card);
   --marinara-chat-chrome-surface-bg-hover: color-mix(
     in srgb,
@@ -284,7 +315,8 @@
   --marinara-chat-chrome-button-border: color-mix(in srgb, var(--marinara-chat-chrome-accent) 12%, transparent);
   --marinara-chat-chrome-button-border-hover: color-mix(in srgb, var(--marinara-chat-chrome-accent) 20%, transparent);
   --marinara-chat-chrome-button-border-active: color-mix(in srgb, var(--marinara-chat-chrome-accent) 24%, transparent);
-  --marinara-chat-chrome-button-text: color-mix(in srgb, var(--marinara-chat-chrome-button-text-base) 64%, transparent);
+  /* 90%, not 64%: faded accent text fell to 2.8:1 on small Settings buttons (theme nitpick audit MP5). */
+  --marinara-chat-chrome-button-text: color-mix(in srgb, var(--marinara-chat-chrome-button-text-base) 90%, transparent);
   --marinara-chat-chrome-button-text-hover: color-mix(
     in srgb,
     var(--marinara-chat-chrome-button-text-base) 92%,
@@ -301,9 +333,16 @@
   --marinara-chat-chrome-panel-divider: color-mix(in srgb, var(--marinara-chat-chrome-accent) 13%, transparent);
   --marinara-chat-chrome-panel-text: color-mix(in srgb, var(--marinara-chat-chrome-text) 90%, transparent);
   --marinara-chat-chrome-panel-title: color-mix(in srgb, var(--marinara-chat-chrome-text) 96%, transparent);
-  --marinara-chat-chrome-panel-muted: color-mix(in srgb, var(--marinara-chat-chrome-text) 58%, transparent);
+  /* 61%: small muted text ("23m ago", widget descriptions) passes 4.5:1 on the panels (QC Nov 22 K18). */
+  --marinara-chat-chrome-panel-muted: var(
+    --mari-chrome-muted,
+    color-mix(in srgb, var(--marinara-chat-chrome-text) 61%, transparent)
+  );
   --marinara-chat-chrome-panel-scrollbar: color-mix(in srgb, var(--marinara-chat-chrome-accent) 22%, transparent);
-  --marinara-chat-message-action-text: color-mix(in srgb, var(--marinara-chat-chrome-text) 40%, transparent);
+  --marinara-chat-message-action-text: var(
+    --mari-message-actions,
+    color-mix(in srgb, var(--marinara-chat-chrome-text) 40%, transparent)
+  );
   --marinara-chat-message-action-text-hover: color-mix(in srgb, var(--marinara-chat-chrome-text) 70%, transparent);
   --marinara-chat-message-action-bg-hover: color-mix(in srgb, var(--marinara-chat-chrome-text) 10%, transparent);
   --marinara-chat-chrome-highlight-bg: color-mix(in srgb, var(--marinara-chat-chrome-accent) 9%, transparent);
@@ -327,7 +366,12 @@
   --marinara-editor-surface-bg: var(--marinara-chat-chrome-panel-bg);
   --marinara-editor-surface-bg-hover: var(--marinara-chat-chrome-surface-bg-hover);
   --marinara-editor-surface-bg-active: var(--marinara-chat-chrome-surface-bg-active);
-  --marinara-editor-control-bg: color-mix(in srgb, var(--marinara-editor-surface-bg) 78%, var(--background) 22%);
+  /* Mixed with the editor's own background: in dark that is the grey shell, where --background is navy. */
+  --marinara-editor-control-bg: color-mix(
+    in srgb,
+    var(--marinara-editor-surface-bg) 78%,
+    var(--marinara-editor-bg) 22%
+  );
   --marinara-editor-control-bg-hover: color-mix(
     in srgb,
     var(--marinara-editor-surface-bg-hover) 86%,
@@ -447,11 +491,45 @@
   --app-font-size: 0.875rem;
 }
 
+@supports (color: oklch(from red l c h)) {
+  :root,
+  [data-theme="dark"] {
+    --marinara-chat-chrome-accent-text: var(
+      --mari-accent-text,
+      oklch(from var(--marinara-chat-chrome-accent) max(l, 0.68) c h)
+    );
+  }
+  /* After the dark block: :root matches in Light mode too. */
+  [data-theme="light"] {
+    --marinara-chat-chrome-accent-text: var(
+      --mari-accent-text,
+      oklch(from var(--marinara-chat-chrome-accent) min(l, 0.52) c h)
+    );
+  }
+  /* Home widgets carry their own accent (set inline); its text takes the same caps. */
+  [data-theme="dark"] [data-mari-part="home-widget"] {
+    --home-module-accent-text: oklch(from var(--home-module-accent) max(l, 0.68) c h);
+  }
+  [data-theme="light"] [data-mari-part="home-widget"] {
+    --home-module-accent-text: oklch(from var(--home-module-accent) min(l, 0.52) c h);
+  }
+}
+
 /* ─────────────────────────────────────────────
    3. LIGHT THEME VARIABLES
    ───────────────────────────────────────────── */
 [data-theme="light"] {
   color-scheme: light;
+  /* Every switch's off track (Settings, Library rows, Chat settings) at 3:1 or better against the page in the light
+     styles; the track and the thumb's ring were about 1.5-2:1 (panel 4 #46, WCAG 1.4.11). Dark styles keep each
+     switch's own off colour. A theme can set it. */
+  --ov-switch-off: color-mix(in srgb, var(--foreground) 52%, var(--background));
+  /* Dark text thinned over a near-white panel lands at 4.4:1 at 58%; 66% clears 4.5:1 for the 10-12px muted
+     lines (Home widget descriptions, "24m ago") (QC Nov 22 K18). */
+  --marinara-chat-chrome-panel-muted: var(
+    --mari-chrome-muted,
+    color-mix(in srgb, var(--marinara-chat-chrome-text) 66%, transparent)
+  );
 
   --background: #faf8ff;
   --marinara-app-background-paint: var(--background);
@@ -541,6 +619,16 @@
   --y2k-yellow: #d4b84a;
 }
 
+/* Light looks: a placeholder is the muted text colour, not the text colour thinned to half, which fell to about
+   3.3:1 on Marinara, SillyTavern and Stage light; the message box's holds the send-key hint (QC panel 3 p7-12).
+   :where() keeps it below any field's own placeholder colour (editor fields, a chat's custom colours) but above
+   the Tailwind placeholder utilities, which sit in a cascade layer. A field whose placeholder is a suggested title
+   (data-placeholder-strong) keeps its own colour. */
+:where([data-theme="light"]) :is(input, textarea):not([data-placeholder-strong])::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
 /* ─────────────────────────────────────────────
    4. LIGHT THEME — COMPONENT OVERRIDES
    ───────────────────────────────────────────── */
@@ -623,8 +711,8 @@
   color: var(--marinara-chat-chrome-button-text-active);
 }
 
-/* Windows take these colours from --mari-window-* so custom themes can override them. */
-[data-marinara-chat-chrome-accent-mode="gradient"] .marinara-chat-popover:not(.mari-window) {
+/* Windows and menus take these colours from --mari-window-* and --mari-menu-* so custom themes can override them. */
+[data-marinara-chat-chrome-accent-mode="gradient"] .marinara-chat-popover:not(.mari-window, .mari-menu) {
   border-color: var(--marinara-chat-chrome-panel-border);
   background: var(--marinara-chat-chrome-panel-bg);
 }
@@ -634,18 +722,37 @@
   background: var(--marinara-chat-chrome-input-bg);
 }
 
-.marinara-chat-input-shell button:not(:disabled) {
+/* The message box shows that it has focus (QC panel 6 p7-02): a solid accent edge, like the Mari composer's ring,
+   instead of the faint ring it keeps at rest. Its buttons have their own ring, so only the text box counts. */
+.marinara-chat-input-shell:has(textarea:focus) {
+  border-color: var(--marinara-chat-chrome-accent);
+  box-shadow: 0 0 0 1px var(--marinara-chat-chrome-accent);
+}
+
+/* Only the composer's own buttons: the emoji / sticker / GIF panel opens inside the shell, and this colour turned its
+   selected segments (white text on the accent) into accent text on an accent fill (QC panel 8 V-55). */
+.marinara-chat-input-shell button:not(:disabled):not([data-conversation-media-picker] *) {
   color: color-mix(in srgb, var(--marinara-chat-chrome-accent) 58%, transparent);
 }
 
-.marinara-chat-input-shell button:disabled {
+.marinara-chat-input-shell button:disabled:not([data-conversation-media-picker] *) {
   color: color-mix(in srgb, var(--marinara-chat-chrome-accent) 22%, transparent);
 }
 
-.marinara-chat-input-shell button:not(:disabled):hover,
+/* Hover only where there is a mouse: on touch, :hover sticks after a tap and left a circle behind. */
+@media (hover: hover) and (pointer: fine) {
+  .marinara-chat-input-shell button:not(:disabled):not([data-conversation-media-picker] *):hover {
+    background-color: var(--marinara-chat-chrome-highlight-bg-hover);
+    color: var(--marinara-chat-chrome-button-text-hover);
+  }
+}
+
+/* One focus look for every composer button (audit H7): same ring width and offset on each. */
 .marinara-chat-input-shell button:not(:disabled):focus-visible {
   background-color: var(--marinara-chat-chrome-highlight-bg-hover);
   color: var(--marinara-chat-chrome-button-text-hover);
+  outline: 2px solid color-mix(in srgb, var(--marinara-chat-chrome-accent) 70%, transparent);
+  outline-offset: 1px;
 }
 
 .marinara-chat-input-shell button.bg-foreground\/10:not(:disabled),
@@ -662,6 +769,46 @@
 
 .marinara-chat-popover.marinara-chat-toolbar-overflow-menu {
   border-radius: 0.5rem;
+}
+
+/* ─────────────────────────────────────────────
+   4a0. STACKING LAYERS
+   The app-wide z-index layers, lowest first. Write `z-(--mari-layer-dialog)`, or
+   `z-[calc(var(--mari-layer-popup)-1)]` for a step under or over a layer, and `var(--mari-layer-picker)` in
+   an inline style; never the number itself. Values under 9000 (z-50, FLOATING_WINDOW_Z_BASE and the like)
+   order panels inside the app shell. Pinned by scripts/regressions/command-center.regression.ts.
+   ───────────────────────────────────────────── */
+:root {
+  /* The top bar's More menu and the phone drop dock: above the app shell and its floating windows. */
+  --mari-layer-shell-overlay: 9000;
+  /* A drawer dragged out of its window. */
+  --mari-layer-drag-ghost: 9500;
+  /* The About me card. */
+  --mari-layer-profile-card: 9990;
+  /* Chat menus and popovers, the emoji, GIF and sticker pickers, app banners, the tour, the bot browser's
+     menu and dialogs, the home widget drag preview and the background noise. What opens them sits one
+     step under. */
+  --mari-layer-popup: 9999;
+  /* Modal, and what opens on its layer. The game setup's loading screen sits one step above it, and the
+     setup error and the Game Assets menus two steps above. */
+  --mari-layer-dialog: 10000;
+  /* The chat's file drop zone. */
+  --mari-layer-drop-zone: 10010;
+  /* A package's full-screen surface, such as World Maps' editor. */
+  --mari-layer-package-screen: 10020;
+  /* Pickers and Popover (POPOVER_Z_INDEX), and the chat help overlay: above a dialog and a package screen. */
+  --mari-layer-picker: 10050;
+  /* The omnibar and Professor Mari sit above every app overlay (the game setup wizard, lightboxes,
+     dialogs, capability screens, help overlays). Their own portalled popovers use this layer + 1; a
+     `Modal` opened while the omnibar is open, and every app dialog (alert, confirm, prompt, choice,
+     so one a package opens shows above the package's own screen), uses this layer and wins by DOM
+     order. Only the three layers after it sit higher. */
+  --mari-layer-omnibar: 100000;
+  /* The sonner toaster, so Undo stays visible over the omnibar. */
+  --mari-layer-toaster: 999999999;
+  /* User extension menus and windows, near 2^31. */
+  --mari-layer-extension-menu: 2147482000;
+  --mari-layer-extension: 2147483000;
 }
 
 @import "./mari.css";
@@ -687,7 +834,9 @@
                 .mari-window-snap-guide (the line shown while a bubble snaps)
    Attributes:  [data-window="<id>"], [data-drawer="<id>"], [data-pinned],
                 [data-locked], [data-detached], [data-presentation="window|sheet"],
-                [data-window-control="pin|lock|close"], [data-edge],
+                [data-window-control="pop-out|pin|lock|close"], [data-edge],
+                [data-popped-out="true"] on a window moved into a separate
+                browser window (it fills that window, with no frame of its own),
                 [data-minimized="true"] with [data-window] on a bubble, [data-axis="x|y"]
                 on a snap guide,
                 [data-drawer-control="pop-out"], [data-drawer-host="<id>"] and
@@ -772,6 +921,21 @@
     );
     -webkit-backdrop-filter: var(--mari-widget-shell-backdrop-filter, var(--mari-window-backdrop-filter, blur(12px)));
     backdrop-filter: var(--mari-widget-shell-backdrop-filter, var(--mari-window-backdrop-filter, blur(12px)));
+  }
+
+  /* A window whose background is opaque shows nothing of what is behind it, so it skips the backdrop blur
+     (FloatingWindow sets the flag). On an iPad the blur of the Chat settings sheet was redone on every frame
+     while it opened: smooth 1.3-2.7 s against about 0.7 s without it. */
+  .mari-window[data-opaque-bg] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* Popped out, the window is its browser window's whole page: the browser draws the frame. */
+  .mari-window[data-popped-out="true"] {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .mari-window__header {
@@ -914,10 +1078,10 @@
     cursor: grabbing;
   }
 
-  /* Chat-local modals can live in a lower stacking context. Their controls must stay above windows. */
-  body:has([data-chat-mode] [role="dialog"][aria-modal="true"]) .mari-window-bubble,
-  body:has([data-chat-mode] [role="dialog"][aria-modal="true"])
-    .mari-window:not(:has([role="dialog"][aria-modal="true"])) {
+  /* Chat-local modals can live in a lower stacking context. Their controls must stay above windows.
+     lib/root-flags.ts sets the flags (a :has() rule on body restyled the whole page on every change). */
+  :root[data-mari-chat-modal-open] .mari-window-bubble,
+  :root[data-mari-chat-modal-open] .mari-window:not([data-mari-holds-modal]) {
     visibility: hidden;
   }
 
@@ -1064,12 +1228,15 @@
     cursor: nwse-resize;
   }
 
-  /* The resize cue in the bottom-right corner, like Echo Chamber's: shown while the pointer or focus is
+  /* The resize cue in the bottom corner that faces the open screen (bottom-left for a window on the right
+     half), like Echo Chamber's: shown while the pointer or focus is
      in the window. It belongs to the corner handle, so dragging it resizes. Locked windows have none. */
   .mari-window__resize-grip {
     position: absolute;
-    right: -2px;
-    bottom: -2px;
+    /* Inside the window's corner: a window flush with a sidebar or the screen's bottom keeps the whole cue
+       on screen instead of a cut-off box poking past its edge. */
+    right: calc(var(--mari-window-resize-hit) + 1px);
+    bottom: calc(var(--mari-window-resize-hit) + 1px);
     display: flex;
     width: 1.5rem;
     height: 1.5rem;
@@ -1094,9 +1261,42 @@
     border-bottom: 2px solid currentColor;
   }
 
-  .mari-window:is(:hover, :focus-within) .mari-window__resize-grip {
+  .mari-window__resize-handle[data-edge="sw"] .mari-window__resize-grip {
+    right: auto;
+    left: calc(var(--mari-window-resize-hit) + 1px);
+  }
+
+  .mari-window__resize-handle[data-edge="sw"] .mari-window__resize-grip::after {
+    border-right: 0;
+    border-left: 2px solid currentColor;
+  }
+
+  .mari-window__resize-grip[data-corner="sw"]::after {
+    border-width: 0 0 2px 2px;
+  }
+
+  .mari-window__resize-grip[data-corner="ne"]::after {
+    border-width: 2px 2px 0 0;
+  }
+
+  .mari-window__resize-grip[data-corner="nw"]::after {
+    border-width: 2px 0 0 2px;
+  }
+
+  .mari-window:is(:hover, :focus-within) .mari-window__resize-grip,
+  .mari-modal-panel[data-modal-resizable]:is(:hover, :focus-within) .mari-window__resize-grip[data-corner="se"],
+  .mari-window__resize-handle:is(:hover, :focus-visible) .mari-window__resize-grip {
     opacity: 1;
     pointer-events: auto;
+  }
+
+  /* The Trackers window and the trackers popped out of it show the cue only while a tracker in that window is in
+     Edit mode, as the Tracker panel's grip does (owner, Dec 13). The edges still resize; keyboard focus on the
+     corner handle still shows it. */
+  .mari-window[data-resize-grip="edit-only"]:not(:has([data-tracker-editing]))
+    .mari-window__resize-handle:not(:focus-visible)
+    .mari-window__resize-grip {
+    display: none;
   }
 
   .mari-window__resize-handle:is(:hover, :focus-visible) .mari-window__resize-grip {
@@ -1224,6 +1424,179 @@
 }
 
 /* ─────────────────────────────────────────────
+   4a3. MENUS
+   Every floating menu (right-click menus, popovers, pickers, the chat box's menus, help bubbles) takes its surface
+   from `.mari-menu`, so menus opened side by side match each other and the floating windows. Don't add a background,
+   border, radius, shadow or blur utility next to it.
+   Variables: set them on :root for every menu, or on a selector such as .mari-context-menu. Unset, a menu wears what
+   the theme gives its windows, and then the token shown.
+     --mari-menu-bg               --mari-window-bg, then var(--marinara-chat-chrome-panel-bg) (the theme's --card)
+     --mari-menu-text             --mari-window-text, then var(--foreground)
+     --mari-menu-border           --mari-window-border, then var(--marinara-chat-chrome-panel-border)
+     --mari-menu-radius           --mari-window-radius, then calc(var(--radius) + 0.25rem)
+     --mari-menu-shadow           --mari-window-shadow, then 0 25px 50px -12px rgb(0 0 0 / 0.4)
+     --mari-menu-backdrop-filter  --mari-window-backdrop-filter, then blur(12px)
+   With Tint menus with the accent color on (html[data-menu-tint]), a wash of one color lies over all of that:
+     --mari-menu-tint             the accent color, live while it pulses or cycles
+   ───────────────────────────────────────────── */
+@property --mari-menu-color {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+@property --mari-menu-image {
+  syntax: "<image>";
+  inherits: false;
+  initial-value: linear-gradient(transparent, transparent);
+}
+
+/* Registered, so a theme's value that is no color tints nothing instead of voiding the menu's whole background. */
+@property --mari-menu-tint-color {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+/* A background layer with its comma, or nothing, so it can stand in front of any other paint. The comma is followed by
+   a variable nobody sets, because formatters drop a comma at the end. Not inherited: a surface inside a menu isn't
+   tinted twice. */
+@property --mari-menu-tint-layer {
+  syntax: "*";
+  inherits: false;
+}
+
+@layer components {
+  /* The page color as the root sees it. Pickers and Settings point --background at their own, see-through panel color. */
+  :root {
+    --mari-menu-page: var(--marinara-app-background-color, var(--background));
+  }
+
+  /* The accent as the root sees it, because chat styles rename it further in. Capped toward the middle of the
+     brightness scale: white or yellow on dark, and black on light, would wash out the small gray text. */
+  :root[data-menu-tint="true"] {
+    --mari-menu-accent: var(--marinara-app-accent-solid);
+  }
+  @supports (color: oklch(from red min(l, 0.66) c h)) {
+    :root[data-menu-tint="true"] {
+      --mari-menu-accent: oklch(from var(--marinara-app-accent-solid) min(l, 0.66) c h);
+    }
+    :root[data-menu-tint="true"][data-theme="light"] {
+      --mari-menu-accent: oklch(from var(--marinara-app-accent-solid) max(l, 0.55) c h);
+    }
+  }
+
+  .mari-menu {
+    --mari-menu-source: var(--mari-menu-bg, var(--mari-window-bg, var(--marinara-chat-chrome-panel-bg)));
+    --mari-menu-paint: var(--mari-menu-source);
+    /* Resolved here and handed to the rows below: a --foreground that names itself would be a cycle. */
+    --mari-menu-ink: var(--mari-menu-text, var(--mari-window-text, var(--foreground)));
+    /* The grays: Tailwind's utilities read --color-foreground and --color-muted-foreground, which :root has already
+       resolved to the app's colors, and --muted-foreground is made for the app's background. They change only when a
+       theme sets the text color of its menus or windows; without one, the two --mari-menu-own-* are invalid and the
+       fallbacks below apply. */
+    --mari-menu-utility-ink: var(--mari-menu-text, var(--mari-window-text, var(--color-foreground)));
+    --mari-menu-app-muted: var(--muted-foreground);
+    --mari-menu-own-ink: var(--mari-menu-text, var(--mari-window-text));
+    --mari-menu-own-muted: color-mix(in srgb, var(--mari-menu-own-ink) 40%, var(--mari-menu-app-muted));
+    --mari-menu-chrome-title: var(--marinara-chat-chrome-panel-title);
+    --mari-menu-chrome-text: var(--marinara-chat-chrome-panel-text);
+    --mari-menu-chrome-muted: var(--marinara-chat-chrome-panel-muted);
+    border: 1px solid var(--mari-menu-border, var(--mari-window-border, var(--marinara-chat-chrome-panel-border)));
+    border-radius: var(--mari-menu-radius, var(--mari-window-radius, calc(var(--radius) + 0.25rem)));
+    background: var(--mari-menu-tint-layer,) var(--mari-menu-paint);
+    color: var(--mari-menu-ink);
+    box-shadow: var(--mari-menu-shadow, var(--mari-window-shadow, 0 25px 50px -12px rgb(0 0 0 / 0.4)));
+    -webkit-backdrop-filter: var(--mari-menu-backdrop-filter, var(--mari-window-backdrop-filter, blur(12px)));
+    backdrop-filter: var(--mari-menu-backdrop-filter, var(--mari-window-backdrop-filter, blur(12px)));
+  }
+
+  .mari-menu > * {
+    --foreground: var(--mari-menu-ink);
+    --color-foreground: var(--mari-menu-utility-ink);
+    --muted-foreground: var(--mari-menu-own-muted, var(--mari-menu-app-muted));
+    --color-muted-foreground: var(--mari-menu-own-muted, var(--mari-menu-app-muted));
+    --popover-foreground: var(--mari-menu-ink);
+    --color-popover-foreground: var(--mari-menu-utility-ink);
+    /* The tones of chat panels and editors, for a menu made of their parts, such as a phone sheet's header. */
+    --marinara-chat-chrome-panel-title: var(--mari-menu-own-ink, var(--mari-menu-chrome-title));
+    --marinara-chat-chrome-panel-text: var(--mari-menu-own-ink, var(--mari-menu-chrome-text));
+    --marinara-chat-chrome-panel-muted: var(--mari-menu-own-muted, var(--mari-menu-chrome-muted));
+    --marinara-editor-text: var(--marinara-chat-chrome-panel-text);
+    --marinara-editor-muted: var(--marinara-chat-chrome-panel-muted);
+    /* The message menus' headings, grips and pins: the chat chrome's tones, or those of a theme's own menu text. */
+    --mari-menu-tone: var(--mari-menu-text, var(--mari-window-text, var(--marinara-chat-chrome-text)));
+    --marinara-chat-message-action-text: color-mix(in srgb, var(--mari-menu-tone) 40%, transparent);
+    --marinara-chat-message-action-text-hover: color-mix(in srgb, var(--mari-menu-tone) 70%, transparent);
+  }
+
+  /* A background layer, not a ::before: right-click menus scroll, and the wash would scroll away with the rows.
+     Without color-mix() there is no tint: the build's fallback for it would be the full, solid color. */
+  @supports (color: color-mix(in srgb, red, red)) {
+    html[data-menu-tint="true"] .mari-menu {
+      --mari-menu-tint-color: var(--mari-menu-tint, var(--mari-menu-accent));
+      --mari-menu-tint-layer:
+        linear-gradient(
+          135deg,
+          color-mix(in srgb, var(--mari-menu-tint-color) 31%, transparent),
+          color-mix(in srgb, var(--mari-menu-tint-color) 12%, transparent)
+        ),
+        var(--mari-menu-tint-end,);
+      /* Text fields let the tint through, with the faint fill of a list's search box (PickerParts). */
+      --marinara-chat-chrome-input-bg: color-mix(in srgb, currentColor 4%, transparent);
+    }
+    /* The row under the pointer is a shade of the menu's text, like a picker's selected row. The app's --accent is one
+       fixed color that Pulse and RGB Mode don't move, so it stayed purple on a menu of any other color. */
+    .mari-menu > * {
+      --accent: color-mix(in srgb, var(--mari-menu-ink) 10%, transparent);
+      --accent-foreground: var(--mari-menu-ink);
+    }
+  }
+
+  /* Without blur, whatever lies under a see-through menu stays readable through it. So a menu that skips the blur, or
+     loses it to reduced effects or to iOS (its sheets, see data-mari-ios-webkit below), lays its paint on the opaque
+     page. A theme's paint may be a color or a gradient: each registered property below takes the one it can hold and
+     stays transparent for the other. Menus marked .mari-chat-solid-surface (the model chooser) are solid too, unless Use
+     widget colors in chat is on: then chat-widget-surfaces.css paints them. */
+  .mari-menu--solid,
+  html:not([data-chat-widget-apply-colors="true"]) .mari-menu.mari-chat-solid-surface,
+  html[data-mari-ios-webkit] .mari-modal-panel.mari-menu,
+  html[data-marinara-reduced-effects="true"] .mari-menu {
+    --mari-menu-color: var(--mari-menu-source);
+    --mari-menu-image: var(--mari-menu-source);
+    --mari-menu-paint:
+      var(--mari-menu-image), linear-gradient(var(--mari-menu-color), var(--mari-menu-color)),
+      linear-gradient(var(--mari-menu-page), var(--mari-menu-page)), var(--marinara-page-backing, var(--mari-menu-page));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Chat Settings search and Quick Access mark the setting they opened for a moment (#9955). */
+/* Inset, so a full-width section header inside the scrolling area keeps all four sides. */
+[data-chat-settings-found] {
+  outline: 2px solid var(--mari-window-focus-ring, var(--mari-widget-accent, var(--primary)));
+  outline-offset: -2px;
+  animation: mari-chat-settings-found 2s ease-out forwards;
+}
+
+@keyframes mari-chat-settings-found {
+  0%,
+  60% {
+    outline-color: var(--mari-window-focus-ring, var(--mari-widget-accent, var(--primary)));
+  }
+  100% {
+    outline-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-chat-settings-found] {
+    animation: none;
+  }
+}
+
+/* ─────────────────────────────────────────────
    4b. SHARED SIDEBAR AND PANEL CHROME
    Used by library tabs, chat sidebar controls, home chips, and compact toolbar fields.
    Custom themes can override --marinara-chat-chrome-* without touching component code.
@@ -1257,15 +1630,20 @@
   white-space: nowrap;
 }
 
-.mari-chrome-control:hover {
-  border-color: var(--marinara-chat-chrome-button-border-hover);
-  background: var(--marinara-chat-chrome-button-bg-hover);
-  color: var(--marinara-chat-chrome-button-text-hover);
+/* Hover only where there is a pointer that hovers: a tap on a touch screen leaves :hover stuck. */
+@media (hover: hover) {
+  .mari-chrome-control:hover,
+  :where(.mari-recent-status-row):hover > .mari-chrome-control {
+    border-color: var(--marinara-chat-chrome-button-border-hover);
+    background: var(--marinara-chat-chrome-button-bg-hover);
+    color: var(--marinara-chat-chrome-button-text-hover);
+  }
 }
 
+/* The solid 2px accent outline the rest of the app uses; the 22% ring it had was under 3:1 (QC panel 6 p7-01). */
 .mari-chrome-control:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 0.125rem var(--marinara-chat-chrome-focus-ring);
+  outline: 2px solid var(--marinara-chat-chrome-accent);
+  outline-offset: 1px;
 }
 
 .mari-chrome-control:active {
@@ -1275,7 +1653,8 @@
 .mari-chrome-control:disabled,
 .mari-chrome-field:disabled {
   cursor: not-allowed;
-  opacity: 0.45;
+  /* 0.55 keeps disabled labels near 3:1; at 0.45 they fell to 1.6-3:1 (theme nitpick audit DD8). */
+  opacity: 0.55;
 }
 
 .mari-chrome-control--primary {
@@ -1309,15 +1688,35 @@
   padding-inline: 0.375rem;
 }
 
+/* A dialog's footer buttons (Add connection: Skip for now / Done, Continue anyway / Connect): primary and secondary
+   share one height, padding and label size, which no layout or scope rule below changes. */
+.mari-chrome-control.mari-chrome-control--dialog,
+:root[data-overhaul] .mari-chrome-control.mari-chrome-control--dialog {
+  min-height: 2.125rem;
+  padding: 0.375rem 1rem;
+  font-size: 0.8125rem;
+}
+@media (max-width: 47.9375rem), (pointer: coarse) {
+  .mari-chrome-control.mari-chrome-control--dialog,
+  :root[data-overhaul] .mari-chrome-control.mari-chrome-control--dialog {
+    min-height: 2.75rem;
+  }
+}
+
 /* Square icon-only button; pair with --small so the height matches. */
 .mari-chrome-control--icon {
   width: 1.75rem;
   padding: 0;
 }
 
+/* The icon never gives up its width to the button's padding (QC panel 3, p5-05). */
+.mari-chrome-control--icon > svg {
+  flex: none;
+}
+
 /* Row and card-heading buttons: no fill until hover or focus, so lists stay calm.
    !important on purpose: theme and accent-mode rules kept outranking this and the
-   bubbles came back each time. scripts/regressions/quiet-row-buttons.regression.ts pins it. */
+   bubbles came back each time. scripts/regressions/ui/global-styles.regression.ts pins it. */
 .mari-chrome-control--quiet:not(:hover):not(:focus-visible):not([aria-expanded="true"]) {
   background: transparent !important;
   border-color: transparent !important;
@@ -1376,11 +1775,23 @@
     0 0 0 4px var(--marinara-chat-chrome-focus-ring);
 }
 
+/* Selecting messages to delete tints the selection in the danger colour (export keeps the accent). */
+[data-message-delete-select] {
+  --message-selection-color: var(--destructive);
+  --message-selection-bg: color-mix(in srgb, var(--destructive) 10%, transparent);
+}
+
+[data-marinara-accent-animation][data-message-delete-select] {
+  --message-selection-color: var(--marinara-app-accent-static);
+  --message-selection-bg: color-mix(in srgb, var(--marinara-app-accent-static) 10%, transparent);
+}
+
 /* Accent Pulse animates --primary, and --destructive defaults to it. Delete buttons hold the
    steady accent instead, like the editor shells in 4c.
    ponytail: a theme that sets its own --destructive shows the steady accent while Accent Pulse
-   runs; a dedicated --marinara-danger-* theme hook is the upgrade path. */
-[data-marinara-accent-animation] .mari-chrome-control--danger {
+   runs; a dedicated --marinara-danger-* theme hook is the upgrade path. The server console's error lines hold it too. */
+[data-marinara-accent-animation] .mari-chrome-control--danger,
+[data-marinara-accent-animation] .mari-server-console {
   --destructive: var(--marinara-app-accent-static);
 }
 
@@ -1463,22 +1874,24 @@
   padding: 0;
 }
 
+/* The mode's new-chat button (.mari-chat-mode-action) writes in a pale tint of its colour, as the other sidebars'
+   create buttons do (--mari-panel-gradient-text). */
 .mari-chat-logo-mode--conversation {
   --mari-chat-logo-mode-color: var(--mari-logo-cyan);
   --mari-chat-logo-mode-color-deep: var(--mari-logo-cyan-deep);
-  --mari-chat-logo-mode-text: #062426;
+  --mari-chat-logo-mode-text: #f0fdfc;
 }
 
 .mari-chat-logo-mode--roleplay {
   --mari-chat-logo-mode-color: var(--mari-logo-orange);
   --mari-chat-logo-mode-color-deep: var(--mari-logo-orange-deep);
-  --mari-chat-logo-mode-text: #261006;
+  --mari-chat-logo-mode-text: #fff7ed;
 }
 
 .mari-chat-logo-mode--game {
   --mari-chat-logo-mode-color: var(--marinara-mode-game-accent);
   --mari-chat-logo-mode-color-deep: color-mix(in srgb, var(--marinara-mode-game-accent) 85%, var(--background));
-  --mari-chat-logo-mode-text: #260d19;
+  --mari-chat-logo-mode-text: #fff1f7;
 }
 
 .mari-chat-mode-action {
@@ -1525,12 +1938,13 @@
   box-shadow: 0 0.25rem 0.75rem color-mix(in srgb, var(--mari-panel-gradient-end) 18%, transparent);
 }
 
-/* Connection accounts share one quiet surface across the sidebar and model pickers. */
+/* Connection accounts share one box across the sidebar and model pickers: the Jobs box and every connection. A thin
+ * accent edge (the chrome panel border, as on the Character library cards) instead of a grey fill, so the rows'
+ * --sidebar wells sit on the panel's own paint and the box still reads as one group. */
 .mari-connection-group {
   border-radius: 1rem;
   padding: 0.5rem;
-  /* One grey box for the Defaults and every connection; rows sit in neutral wells inside it. */
-  background-color: color-mix(in srgb, var(--foreground) 6%, transparent);
+  border: 1px solid var(--marinara-chat-chrome-panel-border);
 }
 
 /* Phones: a thin card edge, so the rows get the width. */
@@ -1569,7 +1983,8 @@
   overflow: hidden;
   /* Concentric with the card: 1rem card radius - 0.5rem padding. */
   border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--background) 45%, transparent);
+  /* The panel's own paint (--sidebar, as on .mari-sidebar and .mari-right-panel), not the app background, navy in dark. */
+  background: var(--sidebar);
 }
 
 @media (width < 48rem) {
@@ -1577,7 +1992,7 @@
     border-radius: 0.75rem;
   }
 }
-/* The "+ Add" blue (#38bdf8 → #3b82f6) tints the Defaults box and the "via" headings. */
+/* The "+ Add" blue (#38bdf8 → #3b82f6) tints the "via" headings. */
 :root {
   --mari-connection-blue: #38bdf8;
 }
@@ -1589,18 +2004,18 @@
   background: color-mix(in srgb, var(--mari-connection-blue) 20%, transparent);
 }
 .mari-connection-model-slot + .mari-connection-model-slot,
-.mari-connection-model-section-head + .mari-connection-model-slot {
+.mari-connection-model-section-head + .mari-connection-model-slot,
+/* Long lists draw each slot inside a virtual row wrapper (PanelVirtualList). */
+[data-virtual-list] > [data-index]:not([data-index="0"]) > .mari-connection-model-slot,
+.mari-connection-model-section-head + [data-virtual-list] > [data-index="0"] > .mari-connection-model-slot {
   border-block-start: 1px solid color-mix(in srgb, var(--foreground) 5%, transparent);
 }
-/* The Defaults box is the one blue box: the same box as a card, in a flat connection-blue tint. */
-.mari-connection-group.mari-connection-defaults-box {
-  background-color: color-mix(in srgb, var(--mari-connection-blue) 10%, transparent);
-}
-/* The empty state wears the connections tint, like .mari-suggestion-chip. A tint, no frame. */
+/* The empty state ("Where do your models come from?") wears the theme's accent tint, like the rest of the connection
+   chrome (.mari-connection-scope below); connection blue stays on the primary action. A tint, no frame. */
 .mari-connection-empty {
   border-radius: 0.875rem;
-  /* Flat: one even connection-blue tint, no gradient. */
-  background: color-mix(in srgb, var(--mari-panel-gradient-start) 7%, var(--card));
+  /* Flat: one even tint, no gradient. */
+  background: color-mix(in srgb, var(--marinara-chat-chrome-accent) 7%, var(--card));
 }
 .mari-connection-defaults-job {
   transition: background-color 150ms ease;
@@ -1667,43 +2082,45 @@
 .mari-panel-gradient--characters,
 .mari-field-review-line,
 [data-mari-field][data-mari-focus] {
-  --mari-panel-gradient-start: #f472b6;
-  --mari-panel-gradient-end: #f43f5e;
+  --mari-panel-gradient-start: var(--mari-resource-characters, var(--mari-resource-accent, #f472b6));
+  --mari-panel-gradient-end: var(--mari-resource-characters, var(--mari-resource-accent, #f43f5e));
   --mari-panel-gradient-text: #fff7fb;
 }
 
+/* Chats in the phone menu (TopBar overflowItems): brown, the maintainer's pick, apart from Lorebooks' amber. */
+.mari-panel-gradient--chats {
+  --mari-panel-gradient-start: #a0714f;
+  --mari-panel-gradient-end: #7c4f32;
+  --mari-panel-gradient-text: #fdf6ee;
+}
+
 .mari-panel-gradient--lorebooks {
-  --mari-panel-gradient-start: #f59e0b;
-  --mari-panel-gradient-end: #f97316;
+  --mari-panel-gradient-start: var(--mari-resource-lorebooks, var(--mari-resource-accent, #f59e0b));
+  --mari-panel-gradient-end: var(--mari-resource-lorebooks, var(--mari-resource-accent, #f97316));
   --mari-panel-gradient-text: #fff7ed;
 }
 
 .mari-panel-gradient--presets {
-  --mari-panel-gradient-start: #c084fc;
-  --mari-panel-gradient-end: #8b5cf6;
+  --mari-panel-gradient-start: var(--mari-resource-presets, var(--mari-resource-accent, #c084fc));
+  --mari-panel-gradient-end: var(--mari-resource-presets, var(--mari-resource-accent, #8b5cf6));
   --mari-panel-gradient-text: #fbf7ff;
 }
 
 .mari-panel-gradient--connections,
 .mari-connection-scope {
-  --mari-panel-gradient-start: #38bdf8;
-  --mari-panel-gradient-end: #3b82f6;
+  --mari-panel-gradient-start: var(--mari-resource-connections, var(--mari-resource-accent, #38bdf8));
+  --mari-panel-gradient-end: var(--mari-resource-connections, var(--mari-resource-accent, #3b82f6));
   --mari-panel-gradient-text: #f0f9ff;
-  /* Connection blue for text, rails and selected chips; leaning on the foreground keeps it legible in light and dark. */
-  --mari-connection-ink: color-mix(in srgb, var(--mari-panel-gradient-end) 80%, var(--foreground) 20%);
-  --mari-connection-tint: color-mix(in srgb, var(--mari-panel-gradient-start) 14%, transparent);
-  --mari-connection-ring: color-mix(in srgb, var(--mari-panel-gradient-start) 55%, transparent);
 }
 
 /*
- * Every connection surface (panel, Add window, editors, picker, switcher) carries .mari-connection-scope. It points the
- * shared chrome tokens at connection blue and quiet neutrals, so no app accent (pink) leaks in: focus rings, the step
- * bar, checks and selected cards turn blue; buttons and cards lose their accent outlines.
- * The second selector outranks the accent-animation rule that pins .mari-editor-shell to the app accent.
+ * Every connection surface (panel, Add window, editors, picker, switcher) carries .mari-connection-scope. Its chrome,
+ * selections and marks follow the app accent, as in the Lorebooks, Presets and Agents panels. Connection blue is the
+ * identity colour, worn only by the primary action and by tiles that carry .mari-panel-gradient--connections.
  */
 .mari-connection-scope,
 [data-marinara-accent-animation] .mari-connection-scope {
-  --marinara-chat-chrome-accent: var(--mari-panel-gradient-start);
+  --marinara-chat-chrome-accent: var(--mari-chrome-accent, var(--mari-panel-gradient-start));
   --marinara-chat-chrome-focus-ring: var(--mari-connection-ring);
   --marinara-chat-chrome-button-bg: color-mix(in srgb, var(--foreground) 8%, transparent);
   --marinara-chat-chrome-button-bg-hover: color-mix(in srgb, var(--foreground) 10%, transparent);
@@ -1727,25 +2144,19 @@
   --marinara-editor-border-strong: color-mix(in srgb, var(--foreground) 16%, transparent);
   --ring: var(--mari-connection-ring);
 }
-/* The editor's main action (Save) wears the connection-blue gradient, like every primary here. */
-.mari-connection-scope .mari-editor-action--primary,
-[data-marinara-chat-chrome-accent-mode="gradient"] .mari-connection-scope .mari-editor-action--primary {
-  border-color: transparent;
-  background: linear-gradient(135deg, var(--mari-panel-gradient-start), var(--mari-panel-gradient-end));
-  color: var(--mari-panel-gradient-text);
-}
-.mari-connection-scope .mari-editor-action--primary:hover:not(:disabled) {
-  filter: brightness(1.06);
-}
-/* Selection is a light blue tint, never a ring. */
-.mari-connection-scope .mari-chrome-control[aria-pressed="true"],
-.mari-connection-scope .mari-chrome-control--card[aria-pressed="true"] {
-  box-shadow: none;
+/* Connection blue for tile text and rails; leaning on the foreground keeps it legible in light and dark. The scope
+   needs them too: its chrome tokens above read them, and without them --primary inside a connection window was
+   invalid, so a ticked checkbox drew empty (the "is connected · Use them for" window, QC Dec 6, p2-01). */
+.mari-panel-gradient--connections,
+.mari-connection-scope {
+  --mari-connection-ink: color-mix(in srgb, var(--mari-panel-gradient-end) 80%, var(--foreground) 20%);
+  --mari-connection-tint: color-mix(in srgb, var(--mari-panel-gradient-start) 14%, transparent);
+  --mari-connection-ring: color-mix(in srgb, var(--mari-panel-gradient-start) 55%, transparent);
 }
 
 /* The one primary per screen wears the connection-blue gradient; touch gets the 44px target.
  * Tokens, not properties: the shared gradient-mode rules read these. */
-.mari-connection-scope .mari-chrome-control--primary {
+.mari-connection-scope .mari-chrome-control--primary:not([data-library-toolbar-secondary]) {
   --marinara-chat-chrome-button-bg: linear-gradient(
     135deg,
     var(--mari-panel-gradient-start),
@@ -1755,16 +2166,22 @@
   --marinara-chat-chrome-button-bg-active: var(--marinara-chat-chrome-button-bg);
   --marinara-chat-chrome-button-border: transparent;
   --marinara-chat-chrome-button-border-hover: transparent;
+  --marinara-chat-chrome-button-border-active: transparent;
   --marinara-chat-chrome-button-text: var(--mari-panel-gradient-text);
   --marinara-chat-chrome-button-text-hover: var(--mari-panel-gradient-text);
   --marinara-chat-chrome-button-text-active: var(--mari-panel-gradient-text);
 }
-.mari-connection-scope .mari-chrome-control--primary:hover:not(:disabled) {
+.mari-connection-scope .mari-chrome-control--primary:not([data-library-toolbar-secondary]):hover:not(:disabled) {
   filter: brightness(1.06);
 }
 
-.mari-connection-scope .mari-chrome-control {
+.mari-connection-scope .mari-chrome-control:not([data-library-toolbar-secondary]):not(.mari-chrome-control--small) {
   font-size: 0.875rem;
+}
+.mari-connection-scope
+  .mari-selection-action-bar
+  .mari-chrome-control:not([data-library-toolbar-secondary]):not(.mari-chrome-control--small) {
+  font-size: 0.75rem;
 }
 @media (max-width: 47.9375rem), (pointer: coarse) {
   .mari-connection-scope .mari-chrome-control {
@@ -1834,10 +2251,8 @@
   color: var(--foreground);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
 }
-@media (pointer: coarse) {
-  .mari-connection-scope .mari-editor-navigation-tabs .mari-editor-tab {
-    min-height: 2.5rem;
-  }
+:root[data-marinara-touch-device="true"] .mari-connection-scope .mari-editor-navigation-tabs .mari-editor-tab {
+  min-height: 2.5rem;
 }
 
 .mari-connection-chip {
@@ -1868,26 +2283,26 @@
   }
 }
 .mari-panel-gradient--agents {
-  --mari-panel-gradient-start: #a78bfa;
-  --mari-panel-gradient-end: #a855f7;
+  --mari-panel-gradient-start: var(--mari-resource-agents, var(--mari-resource-accent, #a78bfa));
+  --mari-panel-gradient-end: var(--mari-resource-agents, var(--mari-resource-accent, #a855f7));
   --mari-panel-gradient-text: #fbf7ff;
 }
 
 .mari-panel-gradient--personas {
-  --mari-panel-gradient-start: #34d399;
-  --mari-panel-gradient-end: #14b8a6;
+  --mari-panel-gradient-start: var(--mari-resource-personas, var(--mari-resource-accent, #34d399));
+  --mari-panel-gradient-end: var(--mari-resource-personas, var(--mari-resource-accent, #14b8a6));
   --mari-panel-gradient-text: #ecfdf5;
 }
 
 .mari-panel-gradient--settings {
-  --mari-panel-gradient-start: #9ca3af;
-  --mari-panel-gradient-end: #6b7280;
+  --mari-panel-gradient-start: var(--mari-resource-settings, var(--mari-resource-accent, #9ca3af));
+  --mari-panel-gradient-end: var(--mari-resource-settings, var(--mari-resource-accent, #6b7280));
   --mari-panel-gradient-text: #f9fafb;
 }
 
 .mari-panel-gradient--backgrounds {
-  --mari-panel-gradient-start: #818cf8;
-  --mari-panel-gradient-end: #6366f1;
+  --mari-panel-gradient-start: var(--mari-resource-backgrounds, var(--mari-resource-accent, #818cf8));
+  --mari-panel-gradient-end: var(--mari-resource-backgrounds, var(--mari-resource-accent, #6366f1));
   --mari-panel-gradient-text: #eef2ff;
 }
 
@@ -2081,8 +2496,8 @@
 }
 
 .mari-panel-gradient--browser {
-  --mari-panel-gradient-start: #a3e635;
-  --mari-panel-gradient-end: #14b8a6;
+  --mari-panel-gradient-start: var(--mari-resource-browser, var(--mari-resource-accent, #a3e635));
+  --mari-panel-gradient-end: var(--mari-resource-browser, var(--mari-resource-accent, #14b8a6));
   --mari-panel-gradient-text: #07130f;
 }
 
@@ -2104,6 +2519,13 @@
   --mari-avatar-placeholder-start: #34d399;
   --mari-avatar-placeholder-end: #14b8a6;
   --mari-avatar-placeholder-text: #ecfdf5;
+}
+
+/* Same amber as the Lorebooks panel gradient (.mari-panel-gradient--lorebooks). */
+.mari-avatar-placeholder--lorebook {
+  --mari-avatar-placeholder-start: #f59e0b;
+  --mari-avatar-placeholder-end: #f97316;
+  --mari-avatar-placeholder-text: #fff7ed;
 }
 
 .mari-topbar-button {
@@ -2137,9 +2559,7 @@
   color: var(--mari-panel-gradient-start);
 }
 
-.mari-topbar-chat-gradient-icon svg,
-.mari-topbar-chat-gradient-hover:hover svg,
-.mari-topbar-chat-gradient-hover:focus-visible svg {
+.mari-topbar-chat-gradient-icon svg {
   color: var(--mari-logo-cyan);
   stroke: url(#mari-topbar-chats-gradient);
 }
@@ -2161,6 +2581,9 @@
 
 .mari-chrome-segmented {
   display: grid;
+  /* As .mari-chrome-control: a full panel column (Characters' own scroller) must not squeeze the row and its
+     buttons below their height. */
+  flex-shrink: 0;
   min-height: 2.5rem;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   border: 1px solid var(--marinara-chat-chrome-button-border);
@@ -2220,7 +2643,8 @@
 }
 
 .mari-chrome-segmented__button--selected,
-.mari-chrome-segmented__button[aria-pressed="true"] {
+.mari-chrome-segmented__button[aria-pressed="true"],
+.mari-chrome-segmented__button[aria-selected="true"] {
   background: var(--marinara-chat-chrome-button-bg-active);
   color: var(--marinara-chat-chrome-button-text-active);
   box-shadow: inset 0 0 0 1px var(--marinara-chat-chrome-focus-ring);
@@ -2256,11 +2680,6 @@
 
 .mari-chrome-sort-field:hover {
   border-color: var(--marinara-chat-chrome-button-border-hover);
-}
-
-.mari-chrome-sort-field option {
-  background: var(--marinara-chat-chrome-panel-bg);
-  color: var(--marinara-chat-chrome-button-text-active);
 }
 
 .mari-chat-settings-popover select,
@@ -2363,10 +2782,6 @@
   border-radius: 0.75rem;
   background: color-mix(in srgb, var(--marinara-chat-chrome-panel-bg) 76%, transparent);
   color: var(--marinara-chat-chrome-panel-text);
-}
-
-.mari-chrome-selection-bar--opaque {
-  background: var(--marinara-chat-chrome-panel-bg);
 }
 
 .mari-selection-action-bar {
@@ -2557,8 +2972,102 @@
   box-shadow: 0 0 0 1px var(--marinara-chat-option-field-ring);
 }
 
+/* Shared Spinner: a comet arc (ring with a fading tail) in the current text colour. */
+.marinara-spinner {
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent,
+    color-mix(in srgb, currentColor 12%, transparent) 120deg,
+    currentColor 340deg,
+    transparent 360deg
+  );
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--s) / 9 - 0.5px),
+    #000 calc(100% - var(--s) / 9)
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--s) / 9 - 0.5px), #000 calc(100% - var(--s) / 9));
+  animation: spin 0.9s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marinara-spinner {
+    animation-duration: 2.5s;
+  }
+}
+
+/* One drawn checkbox (panel 4 #18): the browser's own box was pink when ticked and a grey native square when not.
+   Unticked: a ring at 3:1 or better against the page (the switches' off colour in the light styles); ticked: the
+   accent with a check. The size stays with the element's own h-/w- classes. --mari-checkbox-on recolours the ticked
+   box (SettingsCheckbox's danger tone uses the destructive colour). */
+.mari-checkbox {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-content: center;
+  border: 1.5px solid var(--ov-switch-off, color-mix(in srgb, var(--foreground) 50%, transparent));
+  border-radius: 0.25rem;
+  background: var(--background);
+  -webkit-appearance: none;
+  appearance: none;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease;
+}
+.mari-checkbox:is(:checked, :indeterminate) {
+  border-color: var(--mari-checkbox-on, var(--primary));
+  background: var(--mari-checkbox-on, var(--primary));
+}
+.mari-checkbox:checked::after {
+  content: "";
+  width: 0.5em;
+  height: 0.28em;
+  margin-top: -0.12em;
+  border-bottom: 2px solid var(--primary-foreground, #fff);
+  border-left: 2px solid var(--primary-foreground, #fff);
+  font-size: 0.875rem;
+  transform: rotate(-45deg);
+}
+.mari-checkbox:indeterminate::after {
+  content: "";
+  width: 0.5em;
+  height: 0;
+  border-top: 2px solid var(--primary-foreground, #fff);
+  font-size: 0.875rem;
+}
+.mari-checkbox:disabled {
+  opacity: 0.5;
+}
+@media (forced-colors: active) {
+  .mari-checkbox {
+    border-color: CanvasText;
+  }
+  .mari-checkbox:is(:checked, :indeterminate) {
+    border-color: Highlight;
+    background: Highlight;
+  }
+  .mari-checkbox:is(:checked, :indeterminate)::after {
+    border-color: HighlightText;
+  }
+}
+
+/* The composer's Emoji / Kaomoji / GIF tabs keep each name on one line at large text sizes; the row scrolls sideways
+   when the names no longer fit, instead of breaking "Kaomoji" mid-word (panel 4 #52). */
+[data-conversation-media-picker] [role="tablist"].mari-chrome-segmented {
+  grid-template-columns: none !important;
+  grid-auto-columns: minmax(max-content, 1fr);
+  grid-auto-flow: column;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+[data-conversation-media-picker] [role="tablist"] > [role="tab"] > span {
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: nowrap;
+}
+
 .mari-chat-option-switch {
-  background: var(--marinara-chat-option-switch-off);
+  background: var(--ov-switch-off, var(--marinara-chat-option-switch-off));
 }
 
 .mari-chat-option-switch--active {
@@ -2688,16 +3197,16 @@
     transform 180ms linear;
 }
 
-/* Touch accents should repaint at their tick cadence, not start color, border
+/* Animated accents should repaint at their tick cadence, not start color, border
    and shadow transitions across every mounted control between ticks.
+   This applies to every pointer type when accent animation is enabled.
    ponytail: root colors still update at 2 Hz; isolated accent layers are the
    upgrade path if device profiles need a smaller rendering budget. */
-@media (pointer: coarse) {
-  html[data-marinara-accent-animation] *,
-  html[data-marinara-accent-animation] *::before,
-  html[data-marinara-accent-animation] *::after {
-    transition-property: opacity, transform, translate, scale, rotate !important;
-  }
+html[data-marinara-accent-animation] *,
+html[data-marinara-accent-animation] *::before,
+html[data-marinara-accent-animation] *::after {
+  transition-property:
+    opacity, transform, translate, scale, rotate, width, height, max-width, max-height, grid-template-rows !important;
 }
 
 /* ─────────────────────────────────────────────
@@ -2733,6 +3242,13 @@
   flex: 1 1 18rem;
   align-items: center;
   gap: 0.75rem;
+}
+
+/* Without section tabs, the actions get a row of their own on phones, where Save shows its icon only. */
+@media (max-width: 47.999rem) {
+  .mari-editor-header:not(.mari-editor-header--with-nav) .mari-editor-save-label {
+    display: none;
+  }
 }
 
 .mari-editor-header--with-nav {
@@ -2800,13 +3316,16 @@
   color: var(--marinara-chat-chrome-panel-text);
 }
 
-@media (max-width: 639px) {
+/* Same breakpoint as Tailwind's max-sm (below 40rem), so fractional widths such as 639.5px are covered. */
+@media (width < 40rem) {
   .mari-quick-preset-editor [data-preset-marker-section="true"] {
     border-color: color-mix(in srgb, #60a5fa 52%, var(--marinara-chat-chrome-button-border));
     background: color-mix(in srgb, #3b82f6 13%, var(--marinara-chat-chrome-button-bg));
   }
 
-  .mari-quick-preset-editor [data-preset-section-group-badge] {
+  /* Every preset editor on a phone: the section's name needs the room. Class + attribute, so the chip's own
+     display rule further down does not win. */
+  .mari-editor-chip[data-preset-section-group-badge] {
     display: none;
   }
 }
@@ -2885,7 +3404,8 @@
 .mari-editor-title-line .mari-editor-title-input {
   width: auto;
   min-width: 4rem;
-  max-width: 100%;
+  /* Leave the 0.5rem gap before the byline, so a long name hides the byline instead of pushing it past the line. */
+  max-width: calc(100% - 0.5rem);
   /* The byline gives way first; the name only truncates when the line itself is too narrow. */
   flex: 0 0 auto;
   overflow: hidden;
@@ -3063,6 +3583,43 @@
   color: var(--marinara-editor-accent);
 }
 
+/* One height for every button and badge that sits in the same editor row (Character lorebook's
+   + New / Assign lorebook / Scope / Embedded / Refresh / delete, the embedded lorebook controls),
+   so rows never mix 24px, 28px and 36px controls. Phones raise the height in overhaul-mobile.css. */
+.mari-row-control {
+  display: inline-flex;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  height: var(--mari-row-control-h, 2rem);
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 0.625rem;
+  padding: 0 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.mari-row-control > svg {
+  height: 0.875rem;
+  width: 0.875rem;
+  flex: 0 0 auto;
+}
+
+.mari-row-control--badge {
+  border: 1px solid transparent;
+  font-weight: 500;
+}
+
+.mari-row-control--icon {
+  width: var(--mari-row-control-h, 2rem);
+  min-width: 0;
+  padding: 0;
+}
+
 .mari-editor-status {
   display: inline-flex;
   align-items: center;
@@ -3077,6 +3634,15 @@
   flex: 1 1 0%;
   min-height: 0;
   overflow: hidden;
+}
+
+/* Only .mari-editor-content scrolls. A hidden box can still be scrolled by focus or scrollIntoView (a phone's section
+   drawer row did it), which slid the whole form off screen; clip can't be scrolled. Hidden stays for browsers
+   without clip. */
+@supports (overflow: clip) {
+  .mari-editor-body {
+    overflow: clip;
+  }
 }
 
 .mari-editor-content {
@@ -3094,7 +3660,7 @@
   --ring: var(--marinara-app-accent-static);
   --marinara-app-accent-solid: var(--marinara-app-accent-static);
   --marinara-app-accent-gradient: var(--marinara-app-accent-static-gradient);
-  --marinara-chat-chrome-accent: var(--marinara-app-accent-static);
+  --marinara-chat-chrome-accent: var(--mari-chrome-accent, var(--marinara-app-accent-static));
   --marinara-chat-chrome-accent-gradient: var(--marinara-app-accent-static-gradient);
 }
 
@@ -3126,13 +3692,45 @@ html[data-mari-ios-webkit] :is(.mari-modal, .mari-right-panel-content) [class*="
   backdrop-filter: none !important;
 }
 
-/* Resolve the app background before the panel remaps its neutral-surface tokens.
-   An opaque backing keeps covered settings from showing through without blur. */
-html[data-mari-ios-webkit] .mari-modal {
-  --mari-modal-opaque-bg: var(--background);
+/* The full-screen modal layer carries role="dialog" for screen readers, but it is a layer, not a surface:
+   theme rules aimed at dialog panels ([role="dialog"]) must not paint it, or a light theme washes the whole
+   screen out behind every pop-up. Only the backdrop child (--mari-scrim / --mari-confirm-scrim) dims it.
+   mari-protected, because a theme's !important rules otherwise beat the app's. */
+@layer mari-protected {
+  .mari-modal[role="dialog"] {
+    background: transparent !important;
+    border: 0 !important;
+    border-image: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
 }
 
-html[data-mari-ios-webkit] .mari-modal .mari-modal-panel {
+/* Text boxes with Preview / Expand / Macro buttons inside them: the text never runs under the
+   buttons. MacroTextarea measures the room the buttons take (--macro-tools-room); page styles and
+   theme rules that pad every textarea used to drop the right padding to ~10px, so long lines slid
+   under the icons. Phones and touch screens move the buttons above the box instead (overhaul-mobile.css,
+   overhaul.css). */
+@layer mari-protected {
+  :root:not([data-overhaul="mobile"]):not([data-overhaul="on"][data-marinara-touch-device="true"])
+    [data-macro-field]:has(> [data-macro-tools])
+    > :is(textarea, [role="region"]) {
+    padding-right: var(--macro-tools-room, 2rem) !important;
+  }
+}
+
+/* Resolve the app background before the panel remaps its neutral-surface tokens.
+   An opaque backing keeps covered settings from showing through without blur.
+   An editor shell (the connection window, a character's sprite window) keeps its editor surface, as in other browsers,
+   and a menu sheet backs its own paint (.mari-menu above).
+   :where() keeps that exclusion at zero specificity, so Apply Colors on a chat-styled panel still outranks the backing. */
+html[data-mari-ios-webkit] .mari-modal {
+  --mari-modal-opaque-bg: var(--marinara-app-background-color, var(--background));
+}
+
+html[data-mari-ios-webkit] .mari-modal .mari-modal-panel:not(:where(.mari-editor-shell, .mari-menu)) {
   background-color: var(--mari-modal-opaque-bg);
   background-image: linear-gradient(var(--marinara-chat-chrome-panel-bg), var(--marinara-chat-chrome-panel-bg));
 }
@@ -3143,14 +3741,14 @@ html[data-mari-ios-webkit]:not(
     [data-chat-widget-apply-colors="true"]
   )[data-chat-widget-apply-shape="true"][data-chat-widget-shape="cut-corner"]
   .mari-modal
-  .mari-modal-panel.mari-chat-style-surface::after {
+  .mari-modal-panel.mari-chat-style-surface:not(:where(.mari-menu))::after {
   background-color: var(--mari-modal-opaque-bg);
   background-image: linear-gradient(var(--marinara-chat-chrome-panel-bg), var(--marinara-chat-chrome-panel-bg));
 }
 
 /* Opt-in solid window (Connections): the chrome panel colour is translucent, so back it with the app background. */
 .mari-modal--opaque {
-  --mari-modal-opaque-bg: var(--background);
+  --mari-modal-opaque-bg: var(--marinara-app-background-color, var(--background));
 }
 
 .mari-modal--opaque .mari-modal-panel.marinara-chat-popover:not(.mari-window) {
@@ -3186,6 +3784,12 @@ html[data-mari-ios-webkit] :is([data-component="RightPanelMobile"], [data-compon
   box-shadow: inset 0 0 0 1px var(--marinara-editor-border-strong);
 }
 
+/* The label truncates (overflow: hidden), so its line box must hold the whole glyph: the header's
+   `line-height: 1` for actions cut the descenders off "g" and "y". */
+.mari-editor-tab-label {
+  line-height: normal;
+}
+
 .mari-editor-tab-badge {
   margin-left: auto;
   border: 1px solid var(--marinara-editor-border);
@@ -3217,19 +3821,18 @@ html[data-mari-ios-webkit] :is([data-component="RightPanelMobile"], [data-compon
   --tw-ring-color: var(--marinara-editor-focus-ring);
 }
 
-.mari-editor-navigation-menu {
-  border-color: var(--marinara-editor-border);
-  background: var(--marinara-editor-surface-bg);
-  color: var(--marinara-editor-text);
-}
-
 .mari-editor-navigation-menu-item {
   color: var(--marinara-editor-muted);
 }
 
-.mari-editor-navigation-menu-item:hover,
+/* A shade of the text, like the rows of the pickers, so it fits a theme's own menu color. */
+.mari-editor-navigation-menu-item:hover {
+  background: color-mix(in srgb, var(--marinara-editor-text) 6%, transparent);
+  color: var(--marinara-editor-text);
+}
+
 .mari-editor-navigation-menu-item[aria-checked="true"] {
-  background: var(--marinara-editor-control-bg-hover);
+  background: color-mix(in srgb, var(--marinara-editor-text) 10%, transparent);
   color: var(--marinara-editor-text);
 }
 
@@ -3268,7 +3871,7 @@ html[data-mari-ios-webkit] :is([data-component="RightPanelMobile"], [data-compon
 .mari-editor-panel {
   border: 1px solid var(--marinara-editor-border);
   border-radius: 0.75rem;
-  background: color-mix(in srgb, var(--marinara-editor-surface-bg) 74%, var(--background) 26%);
+  background: color-mix(in srgb, var(--marinara-editor-surface-bg) 74%, var(--marinara-editor-bg) 26%);
   box-shadow: inset 0 1px color-mix(in srgb, var(--foreground) 7%, transparent);
 }
 
@@ -3375,10 +3978,11 @@ html[data-mari-ios-webkit] :is([data-component="RightPanelMobile"], [data-compon
   color: var(--marinara-editor-text);
 }
 
+/* Not a search field's own input (SearchInput): the field around it is the box. */
 .mari-editor-legacy-bridge
   input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(.mari-editor-title-input):not(
     .mari-editor-subtitle-input
-  ),
+  ):not(.mari-chrome-field input),
 .mari-editor-legacy-bridge textarea,
 .mari-editor-legacy-bridge select {
   border: 1px solid var(--marinara-editor-border);
@@ -3406,6 +4010,13 @@ html[data-mari-ios-webkit] :is([data-component="RightPanelMobile"], [data-compon
 .mari-editor-legacy-bridge input::placeholder,
 .mari-editor-legacy-bridge textarea::placeholder {
   color: var(--marinara-editor-muted);
+}
+
+/* The ID boxes, switch knobs and a few chips paint the app background, which is navy in dark: use the editor's. */
+.mari-editor-legacy-bridge [class~="bg-[var(--background)]"],
+.mari-editor-legacy-bridge [class~="bg-[var(--background)]/70"],
+.mari-editor-legacy-bridge [class~="bg-[var(--background)]/55"] {
+  background: var(--marinara-editor-bg);
 }
 
 .mari-editor-legacy-bridge [class~="bg-[var(--secondary)]"],
@@ -3576,16 +4187,8 @@ html[data-mari-ios-webkit] :is([data-component="RightPanelMobile"], [data-compon
     padding-inline: 0.75rem;
   }
 
-  .mari-editor-actions .mari-editor-action--primary {
-    margin-right: auto;
-  }
-
   .mari-editor-action--compact {
     min-height: auto;
-  }
-
-  .mari-editor-actions .mari-editor-action--compact.mari-editor-action--primary {
-    margin-right: 0;
   }
 
   .mari-editor-body {
@@ -3648,6 +4251,11 @@ html[data-mari-ios-webkit] :is([data-component="RightPanelMobile"], [data-compon
     display: none;
   }
 
+  /* With the byline hidden there is no gap to leave. */
+  .mari-editor-header--with-nav .mari-editor-title-line .mari-editor-title-input {
+    max-width: 100%;
+  }
+
   .mari-editor-header--with-nav .mari-editor-action {
     height: 2rem;
     min-height: 2rem;
@@ -3692,9 +4300,10 @@ html[data-mari-ios-webkit] :is([data-component="RightPanelMobile"], [data-compon
     max-width: 8rem;
   }
 
+  /* The actions stay flush right, under the ✕, as they are on desktop. */
   .mari-editor-header--with-nav .mari-editor-actions {
     width: auto;
-    margin-left: 0;
+    margin-left: auto;
     justify-content: flex-end;
     border-top: 0;
     padding-top: 0;
@@ -3708,9 +4317,28 @@ html[data-mari-ios-webkit] :is([data-component="RightPanelMobile"], [data-compon
   .mari-editor-header--with-nav .mari-editor-save-label {
     display: none;
   }
+
+  /* The ✕ that closes every open surface stays top-right on Back's row; the identity leaves room for it. */
+  .mari-editor-header--with-nav {
+    position: relative;
+  }
+
+  .mari-editor-header--with-nav > .mari-surface-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+
+  .mari-editor-header--with-nav:has(> .mari-surface-close) .mari-editor-header-main {
+    padding-right: 3.5rem;
+  }
+
+  .mari-editor-header--with-nav .mari-surface-close-divider {
+    display: none;
+  }
 }
 
-/* The character editor carries eleven sections and seven actions, so its header
+/* The character editor carries ten sections plus Save, its favourite star and "…", so its header
    compacts earlier than the others: tighter spacing, an icon-only Save until
    there is room, section icons only on very wide screens, and icon-only
    sections (named in tooltips) in the narrowest desktop band. */
@@ -3770,17 +4398,6 @@ html[data-mari-ios-webkit] :is([data-component="RightPanelMobile"], [data-compon
   .mari-editor-header--dense .mari-editor-actions {
     gap: 0.25rem;
   }
-
-  /* Character and persona cards: their 2.75rem-wide actions do not fit beside the section menu. A character's
-     seven need about 425px and a persona's six about 370px, where a 390px phone has about 365px. The menu gives
-     way first, and the tap height stays 2.75rem, only the width is narrower. */
-  .mari-editor-header--card .mari-editor-navigation {
-    flex-basis: 4rem;
-  }
-
-  .mari-editor-header--card .mari-editor-actions .mari-editor-action {
-    min-width: 2.25rem;
-  }
 }
 
 /* ─────────────────────────────────────────────
@@ -3797,6 +4414,30 @@ html[data-mari-ios-webkit] :is([data-component="RightPanelMobile"], [data-compon
 @layer base {
   * {
     @apply border-[var(--border)];
+  }
+  /* Dialogs focus their own panel (tabindex -1) when no control can take focus, such as a phone
+     sheet with a hidden Close. Tab never lands there, so the browser's default ring (blue on iOS)
+     only drew a stray border around the whole sheet. Only containers: a control taken out of the Tab
+     order by roving focus (a Settings tab you arrow to, a menu item) still shows where focus is
+     (QC Nov 22 K4). */
+  [tabindex="-1"]:focus:not(
+      :is(
+        button,
+        a,
+        input,
+        select,
+        textarea,
+        [role="tab"],
+        [role="menuitem"],
+        [role="menuitemradio"],
+        [role="menuitemcheckbox"],
+        [role="option"],
+        [role="switch"],
+        [role="radio"],
+        [role="treeitem"]
+      )
+    ) {
+    outline: none;
   }
 }
 
@@ -3820,10 +4461,13 @@ input[type="range"] {
   --range-progress: 0%;
   --range-track-color: color-mix(in srgb, var(--muted) 72%, transparent);
   --range-fill-color: var(--primary);
-  --range-thumb-color: oklch(0.97 0.006 315);
+  /* A real handle, always shown (QC panel 9, p9-03): a filled accent dot ringed in the page colour, so it reads as
+     a control in Dark and Light and every visual style, not as a progress bar. */
+  --range-thumb-color: var(--range-fill-color);
   --range-track-height: 0.25rem;
   --range-thumb-size: 0.875rem;
-  --range-thumb-shadow: 0 0 0 0.1875rem color-mix(in srgb, var(--background) 70%, transparent);
+  --range-thumb-shadow:
+    0 0 0 0.125rem var(--background), 0 0 0 calc(0.125rem + 1px) color-mix(in srgb, var(--foreground) 22%, transparent);
   -webkit-appearance: none;
   appearance: none;
   height: 1rem;
@@ -3857,17 +4501,13 @@ input[type="range"]::-webkit-slider-thumb {
   border-radius: 9999px;
   background: var(--range-thumb-color);
   box-shadow: var(--range-thumb-shadow);
-  opacity: 0;
-  transition:
-    opacity 120ms ease-out,
-    transform 120ms ease-out;
+  transition: transform 120ms ease-out;
 }
 
 input[type="range"]:hover::-webkit-slider-thumb,
 input[type="range"]:focus::-webkit-slider-thumb,
 input[type="range"]:active::-webkit-slider-thumb {
-  opacity: 1;
-  transform: scale(1.05);
+  transform: scale(1.15);
 }
 
 input[type="range"]::-moz-range-track {
@@ -3889,21 +4529,64 @@ input[type="range"]::-moz-range-thumb {
   border-radius: 9999px;
   background: var(--range-thumb-color);
   box-shadow: var(--range-thumb-shadow);
-  opacity: 0;
-  transition:
-    opacity 120ms ease-out,
-    transform 120ms ease-out;
+  transition: transform 120ms ease-out;
 }
 
 input[type="range"]:hover::-moz-range-thumb,
 input[type="range"]:focus::-moz-range-thumb,
 input[type="range"]:active::-moz-range-thumb {
-  opacity: 1;
-  transform: scale(1.05);
+  transform: scale(1.15);
 }
 
 input[type="range"]:disabled {
   opacity: 0.55;
+}
+
+/* A slider whose zero sits in the middle (min = -max, such as Nudge X in the sprite generator's slice controls):
+   the fill runs from the middle to the thumb, over a tick at zero, instead of from the left end, where a value of
+   0 read as half full. */
+input[type="range"].mari-range-centered::-webkit-slider-runnable-track {
+  background:
+    linear-gradient(
+      to right,
+      transparent calc(50% - 1px),
+      var(--muted-foreground) calc(50% - 1px),
+      var(--muted-foreground) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    ),
+    linear-gradient(
+      to right,
+      var(--range-track-color) 0%,
+      var(--range-track-color) min(50%, var(--range-progress)),
+      var(--range-fill-color) min(50%, var(--range-progress)),
+      var(--range-fill-color) max(50%, var(--range-progress)),
+      var(--range-track-color) max(50%, var(--range-progress)),
+      var(--range-track-color) 100%
+    );
+}
+
+input[type="range"].mari-range-centered::-moz-range-track {
+  background:
+    linear-gradient(
+      to right,
+      transparent calc(50% - 1px),
+      var(--muted-foreground) calc(50% - 1px),
+      var(--muted-foreground) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    ),
+    linear-gradient(
+      to right,
+      var(--range-track-color) 0%,
+      var(--range-track-color) min(50%, var(--range-progress)),
+      var(--range-fill-color) min(50%, var(--range-progress)),
+      var(--range-fill-color) max(50%, var(--range-progress)),
+      var(--range-track-color) max(50%, var(--range-progress)),
+      var(--range-track-color) 100%
+    );
+}
+
+input[type="range"].mari-range-centered::-moz-range-progress {
+  background: transparent;
 }
 
 input[type="range"].mari-spotify-volume-slider {
@@ -4049,7 +4732,7 @@ body {
   background: var(--marinara-app-background-paint);
   color: var(--foreground);
   overflow: hidden;
-  font-family: var(--font-y2k);
+  font-family: var(--mari-font-ui);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -4149,6 +4832,10 @@ body {
     display: none;
   }
 }
+/* The same with the app's own Reduce motion (QC panel 4 #39). */
+:root[data-marinara-reduced-effects="true"] .mari-home-starfield {
+  display: none;
+}
 
 .mari-home-browser-starfield {
   pointer-events: none;
@@ -4177,11 +4864,70 @@ body {
 }
 
 .mari-home-feed-grid {
+  --home-feed-gap: clamp(0.65rem, 0.8vw, 0.95rem);
+  position: relative;
   display: grid;
-  gap: clamp(0.65rem, 0.8vw, 0.95rem);
+  gap: var(--home-feed-gap);
   grid-auto-flow: dense;
   grid-auto-rows: var(--home-grid-row-height, 13rem);
   align-items: stretch;
+}
+
+/* Packed (masonry) Home: the grid only supplies the columns. Each widget is positioned in its column(s)
+   (grid-column inline) and packHomeFeed sets its top right under the widget above, so short and tall
+   widgets never leave gaps. A widget is at least its standard size (row height x rows) and grows when
+   its text needs more room; its card fills that height. */
+.mari-home-feed-grid > :is(.mari-home-widget, .mari-home-empty-slot) {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: grid;
+  height: auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(
+    calc(
+      var(--home-grid-row-height, 13rem) * var(--home-widget-rows, 1) + var(--home-feed-gap) *
+        (var(--home-widget-rows, 1) - 1)
+    ),
+    auto
+  );
+}
+
+/* While packHomeFeed measures (one synchronous read), every card is sized by its content instead of filling its
+   box, so the widget comes out at what it needs (at least its standard size) and never at a stretch it had before. */
+.mari-home-feed-grid[data-home-measuring] > .mari-home-widget > :not(.mari-home-widget__drag-handle) {
+  align-self: start;
+  height: auto;
+}
+
+/* Safari (WebKit) sizes the columns of a grid whose items are all absolutely positioned as if the grid were
+   one gap wider than it is, so the right column of widgets ran past the page's right margin (11px on an iPad,
+   wider than Home's greeting above it). One empty in-flow item across the first row gives WebKit a normal
+   grid to size; it takes no height and no pointer, and Chromium/Firefox lay out the same either way. */
+.mari-home-feed-grid::before {
+  content: "";
+  grid-row: 1;
+  grid-column: 1 / -1;
+  height: 0;
+  min-height: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* A card a theme lets end above its standard size leaves the rest of its box empty, and the next widget
+   is packed right under the card, so only the card itself takes the pointer. */
+.mari-home-feed-grid > .mari-home-widget {
+  pointer-events: none;
+}
+
+.mari-home-feed-grid > .mari-home-widget > * {
+  pointer-events: auto;
+}
+
+/* Spare drop spots only take room while a widget is being dragged. */
+html:not(.mari-home-widget-drag-active) .mari-home-feed-grid > .mari-home-empty-slot {
+  display: none;
 }
 
 .mari-home-widget,
@@ -4217,6 +4963,35 @@ body {
   opacity: 0;
 }
 
+/* A module card's corner glow: a 10rem disc of 11% accent under a 64px blur, centred 2rem in from the card's right
+   edge and 1rem below its top. Drawn with a blur filter, the cards' glows made every paint of Home take seconds in
+   software WebKit at 3x, and the page stopped answering (#10105). These stops are that blurred disc's own falloff
+   every 2rem at the default Font Size, so the card looks the same for the cost of a fill. */
+.mari-home-module-glow {
+  pointer-events: none;
+  position: absolute;
+  top: -13rem;
+  right: -12rem;
+  width: 28rem;
+  height: 28rem;
+  background: radial-gradient(
+    closest-side,
+    /* A theme's --mari-home-widget-glow colour replaces the default stops (theme author guide). */
+    var(
+        --mari-home-widget-glow,
+        color-mix(in srgb, var(--home-module-accent) 6.45%, transparent),
+        color-mix(in srgb, var(--home-module-accent) 5.9%, transparent),
+        color-mix(in srgb, var(--home-module-accent) 4.51%, transparent),
+        color-mix(in srgb, var(--home-module-accent) 2.84%, transparent),
+        color-mix(in srgb, var(--home-module-accent) 1.45%, transparent),
+        color-mix(in srgb, var(--home-module-accent) 0.6%, transparent),
+        color-mix(in srgb, var(--home-module-accent) 0.19%, transparent),
+        transparent
+      ),
+    transparent
+  );
+}
+
 .mari-home-widget[data-home-widget-kind="package"] {
   overflow: hidden;
   border: 1px solid var(--border);
@@ -4233,10 +5008,6 @@ body {
   .mari-home-professor-widget {
     /* The card's padding; its text column reaches into it by the same amount. */
     --mari-home-professor-pad: 0.65rem;
-  }
-
-  .mari-home-professor-widget [data-home-professor-description] {
-    -webkit-line-clamp: 5;
   }
 
   .mari-home-professor-widget [data-home-professor-action] svg {
@@ -4272,37 +5043,170 @@ body {
   }
 }
 
-/* The dated costume pack's greeting under "Ask Professor Mari": hand-lettered, slightly crooked, dripping. */
-.mari-home-professor-greeting {
-  margin: 0.4rem 0 0 0.75rem;
-  transform: rotate(-2deg);
-  color: var(--marinara-chat-chrome-button-text-active);
-  font-family: "Chalkduster", "Papyrus", "Comic Sans MS", cursive;
-  font-size: clamp(0.62rem, 2.4cqw, 0.85rem);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-shadow:
-    0 1px 0 color-mix(in oklab, currentColor 70%, transparent),
-    0 3px 2px color-mix(in oklab, currentColor 35%, transparent);
+/* Keep the entire pose visible when a widget is resized, including the crouched Raccoon. */
+.mari-home-professor-widget {
+  container-type: size;
 }
 
-/* Slice 85: the Home Mari widget blinks on a 5.6 s loop. The blink frame sits on top of the idle frame. */
+[data-home-professor-art] {
+  width: min(9.25rem, 32cqw, 67cqh, 148px);
+  aspect-ratio: 2 / 3;
+}
+
+[data-home-professor-art] img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  image-rendering: pixelated;
+}
+
+/* Hover and blink can have different silhouettes. Only one frame may be visible. */
+.mari-home-professor-hover,
 .mari-home-professor-blink {
   opacity: 0;
+}
+
+.mari-home-professor-idle,
+.mari-home-professor-blink {
   animation: mari-home-professor-blink 5.6s steps(1, end) infinite;
+}
+
+/* Scrolled out of view (often on a phone): no blink, so nothing keeps animating where nobody can see it. */
+[data-home-professor-art][data-offscreen="true"] .mari-home-professor-blink {
+  animation: none;
+}
+
+.mari-home-professor-idle {
+  --rest: 1;
+  --blink: 0;
 }
 
 @keyframes mari-home-professor-blink {
   0%,
-  72%,
   76%,
   100% {
-    opacity: 0;
+    opacity: var(--rest, 0);
   }
-  73%,
-  75% {
+  73% {
+    opacity: var(--blink, 1);
+  }
+}
+
+@media (hover: hover) {
+  [data-home-professor-art]:hover .mari-home-professor-hover {
     opacity: 1;
+  }
+
+  [data-home-professor-art]:hover img:not(.mari-home-professor-hover) {
+    visibility: hidden;
+  }
+}
+
+.mari-guide-decor {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mari-guide-decor img {
+  width: 100%;
+  height: 100%;
+  /* Keep the lights and floor visible, fading out behind the copy. */
+  mask-image:
+    linear-gradient(black 9%, transparent 24% 79%, black 96%), linear-gradient(to right, transparent 65%, black 75%);
+}
+
+[data-guide-holiday="halloween"] .mari-guide-decor img {
+  object-fit: cover;
+  object-position: right top;
+}
+
+[data-guide-holiday="halloween"] .mari-guide-decor {
+  background: radial-gradient(
+    ellipse at 80% 27%,
+    color-mix(in srgb, var(--rgb-violet) 46%, transparent),
+    transparent 48%
+  );
+}
+
+[data-guide-holiday="halloween"] .mari-guide-decor::after {
+  content: "";
+  position: absolute;
+  bottom: 2%;
+  right: 25%;
+  width: min(18%, 126px);
+  aspect-ratio: 480 / 276;
+  background: url("/seasonal/halloween/pumpkins.webp") center / contain no-repeat;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--rgb-orange) 25%, transparent));
+}
+
+/* Reserve the same space above the title and below the button for every Guide. */
+[data-home-professor-content] {
+  --guide-inset: min(1.45rem, 15cqh);
+  padding-block: var(--guide-inset);
+}
+
+/* A large interface font can otherwise use up the whole card before the description. */
+@container (max-height: 8.5rem) {
+  [data-home-professor-content] > :first-child {
+    font-size: min(0.625rem, 6cqw, 10cqh);
+  }
+
+  [data-home-professor-content] h2 {
+    font-size: min(1rem, 8.5cqw, 15cqh);
+    line-height: 1.2;
+  }
+
+  [data-home-professor-description] {
+    margin-block: 3cqh;
+  }
+
+  [data-home-professor-action] {
+    min-height: 0;
+    height: min(2rem, 29cqh);
+    padding-inline: 3cqw;
+    font-size: min(0.625rem, 5.5cqw, 10cqh);
+  }
+}
+
+.mari-home-professor-greeting {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  height: var(--guide-inset);
+  max-width: 100%;
+  color: var(--foreground);
+  font-size: clamp(0.62rem, 2.4cqw, 0.85rem);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.mari-home-professor-greeting img {
+  max-height: 100%;
+  width: auto;
+  max-width: min(100%, 20rem);
+  object-fit: contain;
+  object-position: left center;
+}
+
+[data-guide-holiday="halloween"] .mari-home-professor-greeting {
+  max-width: 80%;
+}
+
+[data-guide-holiday="newyearsday"] .mari-home-professor-greeting {
+  align-items: end;
+}
+
+@container (max-width: 32rem) {
+  [data-guide-holiday="halloween"] .mari-guide-decor::after {
+    right: 33%;
+    width: 13%;
   }
 }
 
@@ -4459,7 +5363,7 @@ html.mari-home-widget-drag-active .mari-home-empty-slot {
   pointer-events: none;
   position: fixed;
   inset: 0 auto auto 0;
-  z-index: 9999;
+  z-index: var(--mari-layer-popup);
   overflow: visible;
   opacity: 0.96;
   filter: drop-shadow(0 1.25rem 1.25rem rgb(0 0 0 / 0.34));
@@ -4560,6 +5464,55 @@ html[data-marinara-effects-paused="true"] .mari-home-browser-star {
   opacity: 0.18;
 }
 
+/* Phones and tablets: the stars hold still. Twinkling kept the GPU drawing 60 frames a second on an idle Home. */
+@media (hover: none) and (pointer: coarse) {
+  .mari-home-browser-star {
+    animation: none;
+    opacity: 0.3;
+    will-change: auto;
+  }
+}
+
+/* The same on every phone and tablet main.tsx detects, including an iPad with a keyboard or trackpad. */
+html[data-marinara-touch-device="true"] .mari-home-browser-star {
+  animation: none;
+  opacity: 0.3;
+  will-change: auto;
+}
+
+html[data-marinara-touch-device="true"] .y2k-star,
+html[data-marinara-touch-device="true"] .y2k-star-md,
+html[data-marinara-touch-device="true"] .y2k-star-lg {
+  animation-play-state: paused !important;
+}
+
+/* Home stays mounted under Professor Mari, editors and full panels. While it is covered
+   (hooks/use-covered-surface-flag.ts), nothing on it animates: not the stars, the blink, the logo,
+   nor anything a theme adds. On phones these hidden loops kept a CPU core 40-60% busy. */
+html[data-marinara-home-covered="true"] [data-component="HomeBrowserHub.HomePage"],
+html[data-marinara-home-covered="true"] [data-component="HomeBrowserHub.HomePage"] *,
+html[data-marinara-home-covered="true"] [data-component="HomeBrowserHub.HomePage"] *::before,
+html[data-marinara-home-covered="true"] [data-component="HomeBrowserHub.HomePage"] *::after {
+  animation-play-state: paused !important;
+}
+
+/* Home's own wordmark (its top bar) also stops shifting while Home is covered. */
+html[data-marinara-home-covered="true"] [data-component="HomeBrowserHub"] .mari-logo-gradient-text--active {
+  animation-play-state: paused;
+}
+
+html[data-marinara-home-covered="true"] .mari-home-browser-star {
+  animation: none;
+  will-change: auto;
+}
+
+/* The app's own stars sit outside Home, so the rules above miss them. Under the omnibar as a modal (her window, or
+   search; GlobalOmnibar sets the flag) they hold still: on a computer each twinkle under its dimmed, blurred backdrop
+   ran that full-screen blur again, a whole core in software rendering (#10139). */
+html[data-marinara-omnibar-modal="true"] :is(.y2k-star, .y2k-star-md, .y2k-star-lg) {
+  animation-play-state: paused;
+}
+
 html[data-marinara-reduced-effects="true"] .mari-home-widget,
 html[data-marinara-effects-paused="true"] .mari-home-widget {
   --mari-home-widget-hover-filter: none;
@@ -4580,6 +5533,7 @@ html[data-marinara-reduced-effects="true"] .mari-home-discovery-card {
 
 /* Preserve the current Mari frame while the browser tab/window is inactive.
    App.tsx owns the single visibility/focus listener; Home only consumes it. */
+html[data-marinara-effects-paused="true"] .mari-home-professor-idle,
 html[data-marinara-effects-paused="true"] .mari-home-professor-blink,
 html[data-marinara-effects-paused="true"] .mari-professor-pixel-scene [data-part="sprite"],
 html[data-marinara-effects-paused="true"] .mari-professor-pixel-scene [data-part="screen"] span,
@@ -4617,6 +5571,7 @@ html[data-marinara-reduced-effects="true"] .game-expression-reaction__bubble,
 html[data-marinara-reduced-effects="true"] .game-expression-reaction__drop,
 html[data-marinara-reduced-effects="true"] [class^="anim-text-"],
 html[data-marinara-reduced-effects="true"] [class*=" anim-text-"],
+html[data-marinara-reduced-effects="true"] .mari-home-professor-idle,
 html[data-marinara-reduced-effects="true"] .mari-home-professor-blink,
 html[data-marinara-reduced-effects="true"] .mari-professor-pixel-scene [data-part="sprite"],
 html[data-marinara-reduced-effects="true"] .mari-professor-pixel-scene [data-part="screen"] span,
@@ -4634,10 +5589,105 @@ html[data-marinara-reduced-effects="true"] .glimmer-streaming {
 }
 
 html[data-marinara-reduced-effects="true"] [class*="backdrop-blur"],
+html[data-marinara-reduced-effects="true"] .mari-menu,
 html[data-marinara-reduced-effects="true"] .retro-card,
 html[data-marinara-reduced-effects="true"] .os-window {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
+}
+
+/* Without that blur, a see-through glass panel on a blurred scrim (the Ctrl+K search, windows) let the page show
+   through its results (QC p7-05). Its own colour is laid over the opaque page colour instead. */
+html[data-marinara-reduced-effects="true"] [class*="backdrop-blur"] > [class*="bg-[var(--card)]"] {
+  background-image: linear-gradient(var(--card), var(--card));
+  background-color: var(--background);
+}
+html[data-marinara-reduced-effects="true"] [class*="backdrop-blur"] > [class*="bg-[var(--popover)]"] {
+  background-image: linear-gradient(var(--popover), var(--popover));
+  background-color: var(--background);
+}
+
+/* A small icon button (help ?, a tag's ×) keeps its look but takes clicks over at least 24 x 24 px (WCAG 2.5.8; QC p9-26,
+   p7-19). Touch screens make it 44 px with the overhaul's hit areas. */
+.mari-hit-24 {
+  position: relative;
+}
+.mari-hit-24::after {
+  content: "";
+  position: absolute;
+  top: min(0px, calc((100% - 1.5rem) / 2));
+  right: min(0px, calc((100% - 1.5rem) / 2));
+  bottom: min(0px, calc((100% - 1.5rem) / 2));
+  left: min(0px, calc((100% - 1.5rem) / 2));
+}
+
+/* A game without a scene picture on a phone or a tablet held upright: "No scene picture yet" is a slim line under the
+   top controls instead of the top half of the screen, and the narration and the choices take the room (QC panel 6,
+   p8-14, p11-09: the text needed Next or a scroll, and the third choice was hidden). */
+@media (orientation: portrait) and (max-width: 1024px) {
+  .mari-game-surface--no-bg .mari-game-no-picture:not(#mari-np) {
+    height: auto;
+    top: 3.5rem;
+  }
+  .mari-game-surface--no-bg .game-narration-prose:not(#mari-np) {
+    max-height: 62svh;
+  }
+  .mari-game-surface--no-bg [data-game-section="choices"]:not(#mari-np) {
+    max-height: clamp(8rem, 50svh, 24rem);
+  }
+}
+
+/* A small control that is already positioned (absolute, or `relative`) gets a 44 px hit area on a touch screen without
+   changing its look or place: Game Mode's map, journal, log and playback buttons (QC panel 6, p8-03). */
+:root[data-marinara-touch-device="true"] .mari-touch-hit::after {
+  content: "";
+  position: absolute;
+  top: min(0px, calc((100% - 2.75rem) / 2));
+  right: min(0px, calc((100% - 2.75rem) / 2));
+  bottom: min(0px, calc((100% - 2.75rem) / 2));
+  left: min(0px, calc((100% - 2.75rem) / 2));
+}
+
+/* A tracker window's header icons (refresh, HUD lock) on a touch screen: far enough apart that their 44 px hit
+   areas don't overlap, so a tap on refresh never turns lock mode on. */
+:root[data-marinara-touch-device="true"] .mari-hud-head-tools {
+  gap: 1.75rem;
+}
+
+/* The Trackers window's section headers (World state, Present Characters, Inventory...): the tracker's own buttons,
+   pop-out and the open/close arrow sit at one even pitch, the same in every row, so the columns line up down the
+   window. The tracker's buttons came in their own box with its own gap and sizes (20 or 24 px) and pop-out had no gap
+   before it, so Edit and pop-out sat close together (owner, Dec 13). One box size and one gap for all of them;
+   on touch screens the gap keeps their 44 px hit areas apart. */
+.mari-window[data-tracker-window] .mari-drawer__header {
+  --mari-trk-head-gap: 0.25rem;
+}
+:root[data-marinara-touch-device="true"] .mari-window[data-tracker-window] .mari-drawer__header {
+  --mari-trk-head-gap: 1.25rem;
+}
+.mari-window[data-tracker-window] .mari-drawer__actions {
+  gap: var(--mari-trk-head-gap);
+}
+.mari-window[data-tracker-window]
+  .mari-drawer__actions
+  :is(.mari-tracker-drawer-tools, .mari-tracker-drawer-tools > span) {
+  display: contents;
+}
+.mari-window[data-tracker-window] .mari-drawer__actions button {
+  display: inline-flex;
+  width: 1.5rem;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  min-height: 1.5rem;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+}
+/* The arrow (0.75rem) after the header's 0.5rem gap: this margin puts its middle one pitch after pop-out's. */
+.mari-window[data-tracker-window] .mari-drawer__header > .mari-drawer__arrow {
+  margin-left: calc(var(--mari-trk-head-gap) - 0.125rem);
 }
 
 /* Tailwind v4 preflight does not restore italic/bold for semantic elements.
@@ -4657,6 +5707,29 @@ strong {
 .mari-message-bubble {
   min-width: 0;
   max-width: 100%;
+}
+
+/* Conversation's bubble cap, shared by the Bubbles layout's bubbles and its multi-speaker replies (#10554): 32rem,
+   or the row minus the avatar column when that is narrower. Themes and custom CSS can set
+   --mari-conversation-bubble-max-width; Custom bubble width sets it on wide screens. The mode selector outranks
+   `.mari-message-body { max-width: 100% }` above without !important, so both overrides still work. */
+[data-chat-mode="conversation"] .mari-conversation-bubble-cap {
+  max-width: var(--mari-conversation-bubble-max-width, min(32rem, 100% - 2.5rem));
+}
+
+/* Conversation's Custom bubble width and Custom message box width (ConversationView sets the percentages). Phones and
+   narrow windows keep the default widths. */
+@media (min-width: 768px) {
+  [data-chat-mode="conversation"][data-conversation-custom-bubble-width="true"] {
+    --mari-conversation-bubble-max-width: min(var(--mari-conversation-custom-bubble-width), 100% - 2.5rem);
+  }
+
+  /* Never under 30rem (the full width when the chat is narrower), so the text field keeps room beside its buttons. */
+  [data-chat-mode="conversation"][data-conversation-custom-message-box-width="true"] > .mari-chat-input {
+    width: clamp(min(100%, 30rem), var(--mari-conversation-custom-message-box-width), 100%);
+    /* Centered. flex-start or flex-end would put it on the left or the right. */
+    align-self: center;
+  }
 }
 
 .mari-message-content {
@@ -4756,11 +5829,9 @@ strong {
   cursor: progress !important;
   opacity: 0.7 !important;
 }
-@media (pointer: coarse) {
-  .mari-remote-image-load {
-    min-height: 2.5rem !important;
-    padding: 0 0.75rem !important;
-  }
+:root[data-marinara-touch-device="true"] .mari-remote-image-load {
+  min-height: 2.5rem !important;
+  padding: 0 0.75rem !important;
 }
 
 /* Markdown heading sizes inside chat messages — mirrors Discord / ST sizing */
@@ -4921,6 +5992,32 @@ strong {
   padding: 0.25em 0.6em;
   pointer-events: none;
   text-transform: lowercase;
+}
+
+/* Copy (use-code-block-copy.ts) sits in a zero-height strip at the end of the block. The strip is sticky, so
+   when a tall block scrolls (Professor Mari caps hers) Copy stays in the bottom-right corner of what you can
+   see instead of scrolling away with the code, and settles into the block's bottom padding at the end.
+   The hook writes the block's own padding (themes change it) into --code-copy-pad (bottom) and
+   --code-copy-pad-right; --code-copy-inset is the gap to the block's edge.
+   bottom: 0 is the block's content edge, not its border: a scroller's padding is taken off the area a sticky
+   box sticks to, so the strip stops exactly where it rests at the end, and the shift puts Copy at the inset. */
+.mari-message-content .mari-md-codeblock > .docs-copy-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  height: 0;
+  /* Physical right: code is LTR in every locale. */
+  margin-right: calc(var(--code-copy-inset, 0.375rem) - var(--code-copy-pad-right, 1em));
+  pointer-events: none;
+  white-space: normal;
+}
+.mari-message-content .mari-md-codeblock > .docs-copy-dock > .docs-copy-button {
+  flex: none;
+  pointer-events: auto;
+  transform: translateY(calc(var(--code-copy-pad, 3rem) - var(--code-copy-inset, 0.375rem)));
 }
 
 /* Blockquotes */
@@ -5136,15 +6233,58 @@ strong {
   cursor: col-resize !important;
 }
 
+/* The right sidebar's width handle (AppShell): a 10px grab strip on the sidebar's edge with a grip in its middle.
+   The grip is faint at rest so it doesn't sit on top of every page, and turns the accent colour on hover, while
+   dragging and when focused from the keyboard (tester, Dec 5: the bare 4px strip was never found). */
+.mari-sidebar-resize {
+  /* 11px wide and placed so its middle is the middle of the sidebar's 1px edge line (AppShell): the grip and the
+     drag line sit right on top of that line. */
+  width: 11px;
+  background: transparent;
+  touch-action: none;
+}
+.mari-sidebar-resize::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 3px;
+  background: var(--primary);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.mari-sidebar-resize::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 5px;
+  height: 2.75rem;
+  border-radius: 999px;
+  /* Solid (not see-through), so the edge line under it doesn't show through the grip. */
+  background: color-mix(in srgb, var(--muted-foreground) 55%, var(--background));
+  transform: translateY(-50%);
+  transition: background-color 120ms ease;
+}
+.mari-sidebar-resize:is(:hover, :focus-visible, [data-dragging])::before {
+  opacity: 0.45;
+}
+.mari-sidebar-resize:is(:hover, :focus-visible, [data-dragging])::after {
+  background: var(--primary);
+}
+
 /* ─────────────────────────────────────────────
    7. SCROLLBARS
    ───────────────────────────────────────────── */
-* {
+/* The classic look's pink scrollbars. :where() keeps the layout gate as weak as a plain `*`, so a theme's own
+   scrollbar CSS still wins. */
+:where(:root:not([data-overhaul])) * {
   scrollbar-width: thin;
   scrollbar-color: var(--y2k-pink) transparent;
 }
 
-::-webkit-scrollbar {
+:where(:root:not([data-overhaul])) ::-webkit-scrollbar {
   width: 0.625rem;
 }
 
@@ -5155,18 +6295,47 @@ strong {
   cursor: var(--marinara-custom-cursor) !important;
 }
 
-::-webkit-scrollbar-track {
+:where(:root:not([data-overhaul])) ::-webkit-scrollbar-track {
   background: #1a1a2e40;
 }
 
-::-webkit-scrollbar-thumb {
+:where(:root:not([data-overhaul])) ::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, var(--y2k-pink) 0%, var(--y2k-purple) 100%);
   border: 2px solid #0a0a0a66;
   border-radius: 0.5rem;
 }
 
-::-webkit-scrollbar-thumb:hover {
+:where(:root:not([data-overhaul])) ::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, var(--pastel-rose) 0%, var(--y2k-lavender) 100%);
+}
+
+/* Thin neutral scrollbars in the new layout (QC panel 2, D15). They live here, not in overhaul.css: that sheet is
+   inserted before this one, so these equal-strength rules lost to the classic ones above on every page (QC panel 3,
+   F7). :where() keeps them weak, so a theme's own scrollbar CSS still wins; a theme can also just set
+   --ov-scrollbar-thumb. */
+:root[data-overhaul] {
+  --ov-scrollbar-thumb: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
+}
+:where(:root[data-overhaul]) * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ov-scrollbar-thumb) transparent;
+}
+:where(:root[data-overhaul]) ::-webkit-scrollbar {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+:where(:root[data-overhaul]) ::-webkit-scrollbar-track {
+  background: transparent;
+}
+:where(:root[data-overhaul]) ::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--ov-scrollbar-thumb);
+  background-clip: padding-box;
+}
+:where(:root[data-overhaul]) ::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--muted-foreground) 55%, transparent);
+  background-clip: padding-box;
 }
 
 .mari-tracker-panel-scroll {
@@ -5367,6 +6536,13 @@ strong {
   right: 0;
 }
 
+/* The mirrored top bar (Sidebar side Left) has the music players next to Home, on the right: the YouTube video
+   opens under them, away from the sidebar. */
+.mari-topbar[data-sidebar-side="left"] [data-component="YouTubeVideoPanel"][data-video-shown] {
+  left: auto;
+  right: max(0.5rem, var(--mari-safe-area-inset-right));
+}
+
 .mari-shell-panel-slot {
   transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1);
   contain: layout paint;
@@ -5402,6 +6578,15 @@ strong {
   }
 }
 
+/* Touch screens (tablets): the page next to a sidebar takes its new width at once and only the panel slides.
+   Growing the width over 220 ms laid the whole page out again on every frame, which made opening or hiding
+   the sidebar take one to two seconds on an iPad (Nov 14). */
+@media (hover: none) and (pointer: coarse) {
+  .mari-shell-panel-slot {
+    transition: none;
+  }
+}
+
 /* Use the same opaque surface as sidebar headers and item action trays.
    Keep specificity low so authored theme backgrounds still take precedence. */
 :where(.mari-sidebar, .mari-right-panel) {
@@ -5411,13 +6596,6 @@ strong {
 /* Firefox on Windows can rasterize text inside large blurred/translucent layout layers,
    which shows up most clearly on high-DPI displays. Fall back to opaque shell chrome there. */
 @supports (-moz-appearance: none) {
-  @media (min-width: 768px) {
-    .mari-shell-panel-slot,
-    .mari-shell-panel-motion {
-      transition: none;
-    }
-  }
-
   :root {
     --marinara-topbar-surface: var(--card);
     /* Gecko on Android reports env(safe-area-inset-bottom) as the system
@@ -5456,6 +6634,14 @@ strong {
   .mari-sidebar,
   .mari-right-panel {
     background-color: var(--sidebar) !important;
+  }
+
+  /* Ctrl+K sits over the page on a see-through --card. Firefox with software rendering (VMs, remote
+     desktop, many Linux GPUs) draws no backdrop blur, so the page showed through its rows (QC panel 3,
+     FF1). Lay the card over the opaque page colour instead. Professor Mari's panels already paint
+     their wash over --background (.mari-workspace-shell), so they keep their own look. */
+  [data-component="GlobalOmnibar.Panel"]:not(.mari-workspace-shell) {
+    background: linear-gradient(var(--card), var(--card)), var(--background) !important;
   }
 }
 
@@ -5509,16 +6695,16 @@ strong {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
 }
 
+/* Opacity and scale only: both run on the compositor. A filter step here (it was a 0.5px blur, invisible on
+   a 2-4px dot) made the browser restyle the page on every frame, the biggest idle cost on Home. */
 @keyframes twinkle-glow {
   0%,
   100% {
     opacity: 0.6;
-    filter: blur(0);
     transform: scale(1);
   }
   50% {
     opacity: 0.2;
-    filter: blur(0.5px);
     transform: scale(0.9);
   }
 }
@@ -6090,6 +7276,9 @@ strong {
     transform: translateY(-50%);
   }
 }
+:root[data-marinara-reduced-effects="true"] .mari-chat-drop-dock--over {
+  transform: translateY(-50%);
+}
 
 @keyframes message-in {
   from {
@@ -6104,6 +7293,11 @@ strong {
 
 .animate-message-in {
   animation: message-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Chat settings: the loaded drawer continues its loading pane's entrance instead of restarting it. */
+.mari-cs-enter.animate-message-in {
+  animation-delay: var(--mari-cs-enter-delay, 0ms);
 }
 
 @keyframes slide-in-left {
@@ -6418,9 +7612,10 @@ strong {
   overflow: hidden;
 }
 
+/* Rows are visible on their own; the fade only runs on top ("backwards" holds the start frame during each
+   row's delay). A skipped or cancelled animation leaves the list showing, never blank. */
 .stagger-children > * {
-  opacity: 0;
-  animation: fade-in-up 0.25s ease-out forwards;
+  animation: fade-in-up 0.25s ease-out backwards;
 }
 
 .stagger-children > *:nth-child(1) {
@@ -6470,7 +7665,7 @@ strong {
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
   pointer-events: none;
-  z-index: 9999;
+  z-index: var(--mari-layer-popup);
 }
 
 .chat-bg {
@@ -6634,12 +7829,40 @@ strong {
   background: var(--background);
 }
 
+/* A Tracker panel with no readable room beside the chat column: the chat makes room on its side instead of the
+   panel covering the ends of messages (AppShell sets the room; docked Chat settings adds its own, overhaul.css). */
+.rpg-chat-area {
+  margin-left: var(--tracker-panel-reflow-left, 0px);
+  margin-right: var(--tracker-panel-reflow-right, 0px);
+  /* No transition: the content glides to its new place instead (hooks/use-chat-glide.ts), so the picture behind
+     stays still. */
+}
+/* Only the chat's content makes that room: its picture and the layers over it (tint, vignette, weather) reach back
+   under the panel, so the theme's own art never shows in a strip beside the chat (Dec 9). The chat area lets them out
+   and its parent (ChatArea.Roleplay, the same height) clips instead. Not overflow-x: visible + overflow-y: clip:
+   WebKit then clips both ways. min-width/min-height keep the flex item from growing with its content as it did
+   while it clipped. */
+.rpg-chat-area {
+  overflow: visible;
+  min-width: 0;
+  min-height: 0;
+}
+.rpg-chat-area
+  > :is(.mari-background[data-mari-part="backdrop"], [data-mari-part="weather"], .rpg-overlay, .rpg-vignette) {
+  left: calc(-1 * var(--tracker-panel-reflow-left, 0px));
+  right: calc(-1 * var(--tracker-panel-reflow-right, 0px));
+  /* A picture or canvas with width: auto keeps its own size instead of stretching between left and right, and
+     Tailwind's preflight caps pictures at max-width: 100%. */
+  width: calc(100% + var(--tracker-panel-reflow-left, 0px) + var(--tracker-panel-reflow-right, 0px));
+  max-width: none;
+}
+
 [data-chat-mode="roleplay"] {
   /* 100cqw is the chat pane (CenterContent is a container). A docked Tracker Panel needs room on each
      side of the column (AppShell sets it), so a pane too narrow for both narrows the column instead of
      squeezing the panel to a sliver. */
   --mari-roleplay-message-column-width: min(
-    var(--mari-roleplay-custom-column-width, 58rem),
+    var(--mari-roleplay-custom-column-width, var(--mari-chat-column, 58rem)),
     100cqw - 2 * var(--tracker-panel-column-room, 0px)
   );
   --mari-roleplay-row-gutter: clamp(0.25rem, 1.5vw, 1.5rem);
@@ -6682,6 +7905,14 @@ strong {
 
 [data-chat-mode="roleplay"] .mari-roleplay-input-column {
   width: min(100%, var(--mari-roleplay-message-column-width));
+}
+
+/* System messages ("You are now playing as Amara.") stay in the message column, not across a 3440 px pane
+   (QC panel 5, p1-24). */
+[data-chat-mode="roleplay"] .mari-system-message {
+  width: min(100%, var(--mari-roleplay-message-column-width));
+  margin-right: auto;
+  margin-left: auto;
 }
 
 [data-chat-mode="roleplay"] .mari-roleplay-message-row {
@@ -6738,6 +7969,13 @@ strong {
   [data-chat-mode="roleplay"] .mari-roleplay-input-column > .mari-chat-input {
     padding-left: 0;
     padding-right: 0;
+  }
+
+  /* Consistency audit T3/H4: once the pane is narrower than the column (1280 with the sidebar open,
+     iPad landscape, Chat settings docked) the composer keeps the transcript's side gutter instead of
+     running to the window edge. */
+  [data-chat-mode="roleplay"]:not([data-chat-position]) .mari-roleplay-input-column {
+    width: min(100% - 2 * var(--mari-roleplay-transcript-gutter, 0.75rem), var(--mari-roleplay-message-column-width));
   }
 
   [data-chat-mode="roleplay"] .mari-roleplay-message-row {
@@ -7049,6 +8287,9 @@ strong {
     opacity: 0.45;
   }
 }
+:root[data-marinara-reduced-effects="true"] .rpg-streaming::after {
+  opacity: 0.45;
+}
 
 .rpg-hud {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
@@ -7222,18 +8463,6 @@ strong {
   .mari-gallery-generation-actions > div > button > span {
     @apply max-w-full whitespace-normal break-words;
   }
-
-  .mari-gallery-image-actions {
-    @apply grid grid-cols-[repeat(auto-fit,minmax(24px,1fr))] gap-0.5 p-1;
-  }
-
-  .mari-gallery-image-actions button {
-    @apply flex min-h-8 min-w-0 items-center justify-center px-0;
-  }
-
-  .mari-gallery-image-actions .mari-chrome-accent-surface {
-    @apply border-transparent bg-white/20 text-white hover:bg-white/30;
-  }
 }
 
 /* The left and right safe areas: where the camera sits on a phone turned sideways. env() is read here
@@ -7397,10 +8626,18 @@ strong {
 
   /* A window you type in on a touch screen (the phone Chat Settings sheet, or the window on a phone
      turned sideways) fits the same visible screen; its scroll area keeps the field in view. */
-  html[data-mari-software-keyboard-open] .mari-window:focus-within {
+  html[data-mari-software-keyboard-open] .mari-window:not(.ov-cs--docked):focus-within {
     top: calc(var(--mari-visual-viewport-offset-top, 0px) + 0.5rem) !important;
     bottom: auto !important;
     height: calc(var(--mari-visual-viewport-height, 100dvh) - 1rem) !important;
+    max-height: none !important;
+  }
+
+  /* The docked drawer (touch tablet in landscape) stays under the top bar and only gets shorter. */
+  html[data-mari-software-keyboard-open] .mari-window.ov-cs--docked:focus-within {
+    top: calc(var(--mari-visual-viewport-offset-top, 0px) + var(--ov-topbar-height, 0px)) !important;
+    bottom: auto !important;
+    height: calc(var(--mari-visual-viewport-height, 100dvh) - var(--ov-topbar-height, 0px)) !important;
     max-height: none !important;
   }
 
@@ -7412,12 +8649,46 @@ strong {
     display: none;
   }
 
+  /* Library pages, editors, Settings, Docs and the Mari page sit in a fixed sheet under the top bar. On
+     iPhone/iPad the shell follows what Safari shows while the keyboard is up, so the sheet does too:
+     otherwise it stays on the page Safari slid away and its field ends up under the keyboard. */
+  html[data-mari-ios-webkit] [data-component="MobileDetailSheet"] {
+    top: calc(
+      var(--mari-visual-viewport-offset-top, 0px) + env(safe-area-inset-top) + var(--mari-topbar-height, 3rem)
+    ) !important;
+    bottom: auto !important;
+    height: calc(
+      var(--mari-visual-viewport-height, 100dvh) - env(safe-area-inset-top) - var(--mari-topbar-height, 3rem)
+    ) !important;
+  }
+
+  html[data-mari-ios-webkit] .ovm-sidepage {
+    top: calc(
+      var(--mari-visual-viewport-offset-top, 0px) + var(--mari-top-bar-height, calc(3rem + env(safe-area-inset-top)))
+    );
+    bottom: auto;
+    height: calc(
+      var(--mari-visual-viewport-height, 100dvh) - var(--mari-top-bar-height, calc(3rem + env(safe-area-inset-top)))
+    );
+  }
+
   html[data-mari-ios-webkit] body > [data-component="ExpandedTextarea"] {
     position: absolute;
     top: var(--mari-visual-viewport-offset-top, 0px);
     bottom: auto;
     height: var(--mari-visual-viewport-height, 100dvh);
     min-height: 0;
+  }
+
+  /* The Expand editor and the macro reference fit the space the keyboard leaves (dvh does not shrink
+     for it on iPhone/iPad), so the line being typed and the window's close button stay in view. */
+  html[data-mari-software-keyboard-open] [data-macro-modal="true"] {
+    top: var(--mari-visual-viewport-offset-top, 0px);
+    bottom: auto;
+    height: var(--mari-visual-viewport-height, 100dvh);
+  }
+  html[data-mari-software-keyboard-open] [data-macro-modal="true"] > div {
+    max-height: 100%;
   }
 }
 
@@ -7653,10 +8924,36 @@ strong {
     padding-right: 0.375rem !important;
   }
 
-  .mari-chat-input-textarea {
-    max-height: min(8rem, calc(var(--mari-visual-viewport-height, 100dvh) * 0.24)) !important;
+  /* The three composers grow with their text to half the height visible above the keyboard, then scroll.
+     resizeChatInputTextarea reads this cap back. */
+  textarea[data-chat-composer] {
+    max-height: max(56px, calc(var(--mari-visual-viewport-height, 100dvh) * 0.5)) !important;
     overflow-y: auto;
   }
+  /* A box sized before the keyboard opened (a restored draft) is cut down to this smaller cap; it must still scroll. */
+  html[data-mari-software-keyboard-open] textarea[data-chat-composer] {
+    overflow-y: auto !important;
+  }
+}
+
+/* A composer whose buttons leave the message box under 10rem (hooks/use-composer-stack.ts marks it): the box takes a
+   full-width row above the buttons, the left-hand buttons stay left and the rest go right (QC panel 6, p8-01, p7-12). */
+.mari-chat-input-box[data-composer-stacked]:not(#mari-stack) {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+}
+.mari-chat-input-box[data-composer-stacked] > textarea:not(#mari-stack) {
+  order: -1;
+  flex-basis: 100%;
+}
+.mari-chat-input-box[data-composer-stacked] > :is(:has(+ textarea), :has(+ .hidden + textarea)):not(#mari-stack) {
+  margin-right: auto;
+}
+[dir="rtl"]
+  .mari-chat-input-box[data-composer-stacked]
+  > :is(:has(+ textarea), :has(+ .hidden + textarea)):not(#mari-stack) {
+  margin-right: 0;
+  margin-left: auto;
 }
 
 @media (max-width: 479px) {
@@ -7707,6 +9004,12 @@ strong {
     height: 2.6rem !important;
     padding: 0 !important;
   }
+
+  /* The three composers' 2rem buttons sit close together. */
+  .chat-input-container .marinara-chat-input-shell,
+  [data-chat-input-container] .marinara-chat-input-shell {
+    gap: 0.125rem !important;
+  }
 }
 
 @media (pointer: coarse) {
@@ -7721,6 +9024,12 @@ strong {
   select,
   textarea {
     font-size: max(1rem, 16px); /* prevents iOS zoom on focus, even at a smaller Font Size setting */
+  }
+
+  /* Consistency audit T5: a touch tablet held sideways gets the computer layout, whose small selects
+     (the Chats sort, Settings dropdowns) keep their own size. Selects open a picker there, not a zoom. */
+  :root[data-overhaul="on"] select {
+    font-size: revert-layer;
   }
 }
 
@@ -7737,9 +9046,11 @@ strong {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    /* 0s, not a tiny duration: every element's initial transition-property is `all`, so any
-       nonzero duration here made a theme or accent change transition every property of every element. */
-    transition-duration: 0s !important;
+    /* None, not a tiny duration: every element's initial transition-property is `all`, so any
+       nonzero duration here made a theme or accent change transition every property of every element.
+       Not `transition-duration: 0s` either: any transition longhand on every element made WebKit
+       restyle each element far more slowly (lib/accessibility-css.ts has the numbers). */
+    transition: none !important;
   }
 }
 
@@ -7949,6 +9260,10 @@ html[data-marinara-reduced-effects="true"] .mari-window {
   .game-party-sidebar.expanded {
     transform: translateY(0);
   }
+}
+/* The phone map card's cap. Not from 720px: a tablet held upright shows the inline map widget there, and the
+   cap cut its places and names off below the first row (phone panel p8-09). */
+@media (max-width: 719.98px) {
   .game-map-container {
     max-height: 200px;
     overflow: auto;
@@ -9118,4 +10433,441 @@ html[data-marinara-reduced-effects="true"] .mari-window {
 }
 [data-drag-source="true"] {
   opacity: 0.5;
+}
+/* Rows keep their resting colour while a sprite folder drags. Plain CSS on purpose: Tailwind's group-has-*
+   puts :has() inside :is(), and Chromium then restyled the whole app on every DOM insertion. */
+@media (hover: hover) {
+  .group\/sprite-library:has([data-sprite-folder][data-drag-source="true"]) .mari-sprite-folder-row:hover {
+    background-color: var(--sidebar);
+  }
+}
+
+/* Off-screen chat rows skip style and layout, so an accent tick (or any root variable write)
+   restyles only the rows in view. `auto` in contain-intrinsic-size remembers a row's measured
+   height once it has rendered, so the scrollbar and scroll anchoring stay put. Paint containment
+   applies to every matched row, so a streaming, hovered or focused row is rendered in full to keep
+   its menus and overhanging controls unclipped. The last few rows are rendered in full because a
+   row that mounts at the bottom (a finished reply) would otherwise render at its estimate first
+   and jump the scroll. A row also renders in full until useChatRowsMeasured has seen its height:
+   rows above the opening position never rendered, and in Linux WebKit one that scrolled into view
+   left its estimate a frame later, under the reader's tap or a message jump (#9842). */
+[data-message-id] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 6rem;
+  /* Wide enough for the buttons that hang under a message (.ov-rpf--below): paint containment clips the
+     pointer too, so a narrower margin left their lower part unable to show them. */
+  overflow-clip-margin: 2rem;
+}
+[data-message-id]:is(.mari-roleplay-message-row, .mari-message-narrator) {
+  contain-intrinsic-size: auto 12rem;
+}
+[data-message-id]:is([aria-busy="true"], :hover, :focus-within, :not([data-row-measured])),
+:nth-last-child(-n + 6) > [data-message-id] {
+  content-visibility: visible;
+}
+/* ↑ ↓ Home End move focus between messages (lib/message-keys.ts): the focused one shows a ring (QC panel 4 #22). */
+[data-chat-scroll] [data-message-id]:focus-visible {
+  border-radius: 0.75rem;
+  outline: 2px solid var(--marinara-chat-chrome-accent, var(--ring));
+  outline-offset: 2px;
+}
+
+/* iPad: Safari slides the page up for the keyboard and the app shell follows what it shows. The docked
+   Chat settings drawer is fixed to the page, so while you type in the chat (focus outside the drawer) it
+   follows too, staying under the top bar with its header in view (keyboard QC round 2, TLR3). */
+html[data-mari-ios-webkit][data-mari-software-keyboard-open] .mari-window.ov-cs--docked {
+  top: calc(var(--mari-visual-viewport-offset-top, 0px) + var(--ov-topbar-height, 0px)) !important;
+  bottom: auto !important;
+  height: calc(var(--mari-visual-viewport-height, 100dvh) - var(--ov-topbar-height, 0px)) !important;
+  max-height: none !important;
+}
+
+/* iPadOS/iOS pick a picture up for native drag and drop after a short press, which swallows the tap:
+   tapping a character or persona picture often did nothing while its name worked. Pictures inside
+   buttons and links never start a drag or a callout on touch screens. */
+@media (hover: none) {
+  :is(button, a, [role="button"]) img {
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+  }
+}
+
+/* Feature tips (components/ui/FeatureTip.tsx, lib/feature-tips.tsx): one quiet line with Mari's face,
+   inside the panel where the feature lives. Themes restyle it through [data-mari-part="feature-tip"]. */
+@layer components {
+  .mari-feature-tip {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.45rem 0.5rem 0.45rem 0.55rem;
+    border-radius: 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--primary) 32%, transparent);
+    background: color-mix(in srgb, var(--primary) 9%, var(--card));
+    color: var(--foreground);
+    font-size: 0.72rem;
+    line-height: 1.4;
+  }
+  .mari-feature-tip__face {
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: none;
+    border-radius: 999px;
+    object-fit: cover;
+  }
+  .mari-feature-tip__text {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+  }
+  .mari-feature-tip__text strong {
+    font-weight: 650;
+  }
+  .mari-feature-tip__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.15rem;
+  }
+  .mari-feature-tip__action {
+    border-radius: 999px;
+    padding: 0.2rem 0.55rem;
+    font-weight: 700;
+    color: var(--primary);
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+  }
+  .mari-feature-tip__close {
+    display: inline-flex;
+    width: 1.5rem;
+    height: 1.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: var(--muted-foreground);
+  }
+  @media (hover: hover) {
+    .mari-feature-tip__action:hover {
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+    }
+    .mari-feature-tip__close:hover {
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--foreground) 8%, transparent);
+    }
+  }
+  .mari-feature-tip__action:focus-visible,
+  .mari-feature-tip__close:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  /* Phones: the text takes the full line and the buttons sit under it on the right. */
+  @media (max-width: 480px) {
+    .mari-feature-tip {
+      flex-wrap: wrap;
+      row-gap: 0.25rem;
+    }
+    .mari-feature-tip__text {
+      flex-basis: calc(100% - 2.4rem);
+    }
+    .mari-feature-tip__actions {
+      margin-left: auto;
+    }
+    .mari-feature-tip__close,
+    .mari-feature-tip__action {
+      min-height: 2rem;
+    }
+    .mari-feature-tip__close {
+      width: 2rem;
+    }
+  }
+  .mari-feature-tip-toast .mari-feature-tip__face {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+/* Guide cards (components/docs/GuideCard.tsx): AI basics and Deep dive quests in the docs viewer. The
+   passage gets a soft accent band; the card sits right under it. Themes restyle the card through
+   [data-mari-part="guide-card"]. */
+@layer components {
+  .mari-guide-passage,
+  .mari-guide-quote {
+    scroll-margin-top: 4.5rem;
+  }
+  .mari-guide-quote {
+    background: color-mix(in srgb, var(--primary) 18%, transparent);
+    color: inherit;
+    border-radius: 3px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .mari-guide-passage {
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+    box-shadow: inset 3px 0 0 var(--primary);
+  }
+  .mari-guide-card-host {
+    display: block;
+    margin: 0.85rem 0 0.25rem;
+    white-space: normal;
+  }
+  /* A card under a table row (V-11): a full-width row of its own, kept at the visible left edge of a wide table. */
+  .mari-guide-card-row > td {
+    padding: 0 0 0.5rem !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  .mari-guide-card-row .mari-guide-card-host {
+    position: sticky;
+    left: 0;
+    max-width: calc(100vw - 3rem);
+  }
+  [dir="rtl"] .mari-guide-card-row .mari-guide-card-host {
+    left: auto;
+    right: 0;
+  }
+  .mari-guide-card:focus:not(:focus-visible) {
+    outline: none;
+  }
+  .mari-guide-card {
+    display: grid;
+    gap: 0.55rem;
+    padding: 0.75rem 0.85rem 0.8rem;
+    border-radius: 1rem;
+    border: 1px solid color-mix(in srgb, var(--primary) 34%, transparent);
+    background: color-mix(in srgb, var(--primary) 8%, var(--card));
+    color: var(--foreground);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    box-shadow: 0 6px 20px -12px color-mix(in srgb, var(--primary) 60%, transparent);
+  }
+  .mari-guide-card p {
+    margin: 0;
+  }
+  .mari-guide-card__head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .mari-guide-card__face {
+    width: 2.1rem;
+    height: 2.1rem;
+    flex: none;
+    border-radius: 999px;
+    object-fit: cover;
+  }
+  .mari-guide-card__titles {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .mari-guide-card .mari-guide-card__eyebrow {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+  .mari-guide-card .mari-guide-card__title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .mari-guide-card__close {
+    display: inline-flex;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: var(--muted-foreground);
+  }
+  .mari-guide-card .mari-guide-card__more {
+    color: var(--muted-foreground);
+  }
+  .mari-guide-card .mari-guide-card__more strong {
+    color: var(--foreground);
+    font-weight: 650;
+  }
+  .mari-guide-card .mari-guide-card__next {
+    color: var(--muted-foreground);
+    font-size: 0.8rem;
+  }
+  .mari-guide-card .mari-guide-card__status {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    color: var(--primary);
+  }
+  .mari-guide-card .mari-guide-card__status.is-warning {
+    color: var(--muted-foreground);
+  }
+  .mari-guide-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.4rem;
+  }
+  .mari-guide-card__button {
+    min-height: 2rem;
+    border-radius: 999px;
+    padding: 0.3rem 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--primary);
+    border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+    transition: background-color 0.15s ease;
+  }
+  .mari-guide-card__button.is-primary {
+    border-color: transparent;
+    background: var(--marinara-app-accent-solid, var(--primary));
+    color: var(--primary-foreground);
+  }
+  @media (hover: hover) {
+    .mari-guide-card__button:not(.is-primary):hover,
+    .mari-guide-card__close:hover {
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+    }
+    .mari-guide-card__button.is-primary:hover {
+      filter: brightness(1.08);
+    }
+  }
+  .mari-guide-card__button:focus-visible,
+  .mari-guide-card__close:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  :root[data-marinara-touch-device="true"] .mari-guide-card__button {
+    min-height: 2.75rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  :root[data-marinara-touch-device="true"] .mari-guide-card__close {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+/* Links in chat messages, Mari replies and Markdown previews follow the theme instead of a fixed blue.
+   The accent is mixed toward the surrounding text colour so it stays readable on dark-red or mid-tone message
+   backgrounds (Sanguine Keep, Under Sail). A theme can set --mari-link to pick its own link colour. */
+.mari-md-link {
+  color: var(--mari-link, color-mix(in oklab, var(--primary) 50%, currentColor));
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 0.15em;
+}
+.mari-md-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Left-edge swipe back in the installed iPhone / iPad app (lib/edge-swipe-back.ts). The swipe can close
+   the omnibar or Professor Mari, so the arrow sits just over that layer (and under the toaster). */
+.edge-back-arrow {
+  position: fixed;
+  z-index: calc(var(--mari-layer-omnibar) + 2);
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-top: -1.25rem;
+  margin-left: -2.5rem;
+  border-radius: 999px;
+  background: var(--card, #222);
+  color: var(--foreground, #fff);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.28);
+  pointer-events: none;
+  transform: translateX(calc(2.5rem + var(--edge-back-x, 0px)));
+  transition:
+    opacity 0.15s ease,
+    background-color 0.12s ease;
+}
+.edge-back-arrow[data-side="right"] {
+  right: 0;
+  left: auto;
+  margin-right: -2.5rem;
+  margin-left: 0;
+  transform: translateX(calc(-2.5rem + var(--edge-back-x, 0px))) scaleX(-1);
+}
+.edge-back-arrow[data-armed="true"] {
+  background: var(--primary, #6d5dfc);
+  color: var(--primary-foreground, #fff);
+}
+
+/* ─── Roleplay sprites in their own column (Nov 30 panel p3-08, p3-23, p3-26) ───
+   Outside Visual Novel, the sprites stand in a column on their side (left, right, or both when characters are
+   set to different sides), between the top chrome and the composer, and the transcript keeps that room free, so
+   a sprite is never drawn over or behind message text: beside the column on a desktop, a narrower column of
+   small figures on a tablet or phone. */
+/* The room grows with the figures side by side in a column (--mari-sprite-column-count, set by SpriteOverlay), up to
+   a third of the width so the transcript keeps its share, and with the window's height rather than a fixed cap, so
+   tall and ultrawide screens get figures in proportion (QC Dec 8 p10-06). */
+[data-chat-mode="roleplay"] {
+  --mari-sprite-column-room: clamp(
+    4.5rem,
+    min(calc(22cqw * var(--mari-sprite-column-count, 1)), 32cqw),
+    calc(34vh * var(--mari-sprite-column-count, 1))
+  );
+}
+.mari-sprite-column {
+  position: absolute;
+  top: var(--mari-roleplay-chrome-top, 0px);
+  bottom: var(--mari-roleplay-chrome-bottom, 0px);
+  width: var(--mari-sprite-column-room);
+  overflow: hidden;
+}
+.mari-sprite-column--left {
+  left: 0;
+}
+.mari-sprite-column--right {
+  right: var(--mari-roleplay-scrollbar-width, 0px);
+}
+.mari-sprite-column__img {
+  width: 100%;
+  height: auto;
+  max-height: calc(62vh * var(--game-sprite-scale, 1));
+  object-position: bottom;
+}
+/* !important: the phone and tablet transcript forces its own 0.5rem side padding (.rpg-chat-messages-mobile). */
+[data-chat-mode="roleplay"][data-sprite-column~="left"] [data-chat-scroll] {
+  padding-left: calc(var(--mari-roleplay-transcript-gutter, 0.75rem) + var(--mari-sprite-column-room)) !important;
+}
+[data-chat-mode="roleplay"][data-sprite-column~="right"] [data-chat-scroll] {
+  padding-right: calc(var(--mari-roleplay-transcript-gutter, 0.75rem) + var(--mari-sprite-column-room)) !important;
+}
+
+/* Right-to-left: on/off switches mirror. Their knobs start at the track's right edge there, so the "on" shift goes
+   left instead of pushing the knob off the track (final QC L4). Covers every switch built from these utilities. */
+[dir="rtl"] :is(.translate-x-3, .translate-x-3\.5, .translate-x-4),
+[dir="rtl"] .peer:checked ~ .peer-checked\:translate-x-3 {
+  translate: calc(var(--tw-translate-x) * -1) var(--tw-translate-y);
+}
+[dir="rtl"] .ov-switch span {
+  left: auto;
+  right: 0.125rem;
+}
+[dir="rtl"] .ov-switch.is-on span {
+  transform: translateX(-1rem);
+}
+
+/* Chat names in the Chats list and Home's Recent chats: one line before "…" everywhere (the full name is the row's
+   tooltip and its label for screen readers), but two lines on a phone at Large text or bigger, where two chats named
+   alike would both read "Rosie the …" (owner's call, QC panel 6: p5-01, p5-10, p9-16; replaces Dec 6's two lines). */
+@media (max-width: 639.98px) {
+  :root[data-mari-large-text] :is(.mari-chat-row-name, .ov-recent__text strong) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+/* The same phone at Large text or bigger: a row's time and message count give way before its name. They kept their
+   full width while the name shrank to "H a…" (QC panel 8, V-66, p7-22). */
+@media (max-width: 639.98px) {
+  :root[data-mari-large-text] :is([data-chat-row-time], [data-chat-row-messages]) {
+    display: none !important;
+  }
 }

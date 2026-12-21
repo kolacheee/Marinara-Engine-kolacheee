@@ -1,8 +1,11 @@
-import { useMemo, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { avatarInitial } from "../../lib/avatar-initial";
 import { MessageCircleQuestion, MessageSquare, RefreshCw } from "lucide-react";
 import { normalizeAvatarCrop, type AvatarCrop } from "@marinara-engine/shared";
 import { useCharacterSpritePreviews, useCharacterSummaries, type SpriteInfo } from "../../hooks/use-characters";
 import { useHomeFeed } from "../../hooks/use-home-feed";
+import { scheduleBackgroundPreload } from "../../lib/background-preload";
+import { preloadChatSurface } from "./chat-surface-preload";
 import { useGameAssetManifest } from "../../hooks/use-game-assets";
 import { resolveAssetTag } from "../../lib/asset-fuzzy-match";
 import { chatBackgroundMetadataToUrl } from "../../lib/backgrounds";
@@ -10,12 +13,17 @@ import { gameAssetFileUrl } from "../../lib/game-asset-urls";
 import { resolveSpriteExpression } from "../../lib/sprite-expression-match";
 import { HOME_CHAT_MODE_ACCENTS } from "../../lib/home-chat-mode-style";
 import { cn, getAvatarCropStyle } from "../../lib/utils";
+import { usePrefetchChatMessages } from "../../hooks/use-chats";
 import { useChatStore } from "../../stores/chat.store";
+import { useUIStore } from "../../stores/ui.store";
 import { useTranslation } from "react-i18next";
 import { useOverhaulLook } from "../../stores/overhaul.store";
-import { formatRelativeContact } from "../../lib/relative-time";
 import { ChatModeIcon } from "./ChatModeIcon";
 import { requestProfessorMariOpen } from "../../lib/professor-mari-open";
+import { stripInlineMarkdown } from "../../lib/docs-command-search";
+import { stripChatDateSuffix } from "../../lib/chat-display";
+import { avatarPreviewSrc } from "../../lib/avatar-preview";
+import { formatRelativeContact } from "../../lib/relative-time";
 
 const MODE_BADGE = {
   conversation: {
@@ -33,7 +41,13 @@ const MODE_BADGE = {
 } as const;
 
 function messagePreview(role: string, content: string, fallback: string, youLabel: string) {
-  const normalized = content.replace(/\s+/g, " ").trim();
+  // Plain text: no list numbers, headings, scene breaks or **bold** marks in a one-line preview.
+  const plain = content
+    .split(/\r?\n/)
+    .filter((line) => !/^\s*([-*_])(?:\s*\1){2,}\s*$/.test(line))
+    .map((line) => stripInlineMarkdown(line.replace(/^\s*(?:[-*+]|\d+[.)]|#{1,6}|>)\s+/, "")))
+    .join(" ");
+  const normalized = plain.replace(/\s+/g, " ").trim();
   if (!normalized) return fallback;
   return role === "user" ? `${youLabel}: ${normalized}` : normalized;
 }
@@ -87,7 +101,86 @@ export function RecentChats() {
   const overhaul = useOverhaulLook();
   const gameAssets = useGameAssetManifest();
   const setActiveChatId = useChatStore((state) => state.setActiveChatId);
+  const prefetchChatMessages = usePrefetchChatMessages();
   const recentChats = useMemo(() => feed.data?.recentChats ?? [], [feed.data?.recentChats]);
+  // The last chat is the likeliest first tap: its surface's code comes right after the first paint (tier 0 of
+  // the background queue), so opening it needs no code download (QC panel 3, speed H1).
+  const lastChatMode = recentChats[0]?.chat.mode;
+  useEffect(() => {
+    if (lastChatMode)
+      scheduleBackgroundPreload(`chat-surface:${lastChatMode}`, () => preloadChatSurface(lastChatMode), 0);
+  }, [lastChatMode]);
+  // New layout: as many rows as the widget has room for (it can be resized), so a tall widget isn't
+  // left with an empty band under six rows.
+  const listRef = useRef<HTMLUListElement | null>(null);
+  const overhaulRowsRef = useRef(0);
+  const [fitRows, setFitRows] = useState(6);
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list || typeof ResizeObserver === "undefined") return;
+    // Three or more chats that all fit: the card ends under its last row instead of keeping the two-row size made
+    // for upstream's picture gallery (QC panel 3, F5). Home packs the widgets below it up. The card's standard
+    // size still caps it, so a long list keeps its "all chats" row.
+    const card = list.closest<HTMLElement>(".mari-home-widget");
+    card?.style.removeProperty("--recent-fit-height");
+    let standardFit = 0;
+    // The Home row height and fill state the fit was made for. A resize that changes either (a window going from
+    // 1440x900 to 3440x1440 and back) drops the fit and measures the card at its new standard size, so the fit of
+    // the old size neither keeps the card short on a page Home fills nor too tall once the page shrinks again.
+    let fittedFor = "";
+    const feed = card?.parentElement ?? null;
+    const layoutKey = () =>
+      feed
+        ? `${feed.style.getPropertyValue("--home-grid-row-height")}|${feed.hasAttribute("data-home-fill-page")}`
+        : "";
+    const measure = () => {
+      const row = list.firstElementChild as HTMLElement | null;
+      const rowHeight = row?.getBoundingClientRect().height ?? 0;
+      if (rowHeight < 8) return;
+      const key = layoutKey();
+      if (card?.style.getPropertyValue("--recent-fit-height") && key !== fittedFor)
+        card.style.removeProperty("--recent-fit-height");
+      const listBox = list.getBoundingClientRect();
+      const fitted = card?.style.getPropertyValue("--recent-fit-height");
+      // Rows shown for a taller size can stretch the card past its standard size (the grid row grows with its
+      // content), and the list then measures room for all of them: count only the room the standard size gives.
+      let overflow = 0;
+      if (card && feed && !fitted) {
+        const feedStyle = getComputedStyle(feed);
+        const standardRows = Number.parseFloat(getComputedStyle(card).getPropertyValue("--home-widget-rows")) || 1;
+        const standard =
+          (Number.parseFloat(feedStyle.getPropertyValue("--home-grid-row-height")) || 0) * standardRows +
+          (Number.parseFloat(feedStyle.rowGap) || 0) * (standardRows - 1);
+        if (standard > 0) overflow = Math.max(0, card.getBoundingClientRect().height - standard);
+      }
+      const fits = Math.max(1, Math.floor((listBox.height - overflow + 0.5) / rowHeight));
+      if (!fitted) standardFit = fits;
+      setFitRows((current) => (fitted ? Math.max(current, fits) : current === fits ? current : fits));
+      // On a page Home fills (data-home-fill-page), the card keeps its standard size so the widgets reach the bottom.
+      if (!card || fitted || feed?.hasAttribute("data-home-fill-page")) return;
+      if (overhaulRowsRef.current < 3 || overhaulRowsRef.current > standardFit) return;
+      const last = list.lastElementChild as HTMLElement | null;
+      if (!last || list.children.length < overhaulRowsRef.current) return;
+      const emptyBelow = listBox.bottom - last.getBoundingClientRect().bottom;
+      if (emptyBelow <= 24) return;
+      card.style.setProperty(
+        "--recent-fit-height",
+        `${Math.ceil(card.getBoundingClientRect().height - emptyBelow + 8)}px`,
+      );
+      fittedFor = key;
+    };
+    // No measure() here: the observer's first report comes after layout and before paint, when reading
+    // sizes is free. Measuring in this effect made Safari lay out the page again on every Home visit.
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    // A fitted card keeps its size when Home's rows change, so the list reports nothing: the feed does (it is
+    // repacked to the new rows), which lets measure() see the change.
+    if (feed) observer.observe(feed);
+    return () => {
+      observer.disconnect();
+      card?.style.removeProperty("--recent-fit-height");
+    };
+  }, [overhaul, recentChats.length]);
   const characterIds = useMemo(
     () => Array.from(new Set(recentChats.flatMap(({ chat }) => chat.characterIds))),
     [recentChats],
@@ -191,8 +284,11 @@ export function RecentChats() {
 
   if (recentChats.length === 0) {
     return (
-      <div className="flex h-full min-h-36 flex-col justify-end rounded-2xl border border-dashed border-[var(--border)]/70 p-4">
-        <MessageSquare className="mb-3 text-[oklch(0.79_0.16_205)]" size="1.25rem" aria-hidden="true" />
+      <div
+        className="flex h-full min-h-36 flex-col justify-end rounded-2xl border border-dashed border-[var(--border)]/70 p-4"
+        data-recent-short=""
+      >
+        <MessageSquare className="mb-3 text-[var(--mari-mode-conversation)]" size="1.25rem" aria-hidden="true" />
         <p className="text-sm font-semibold text-[var(--foreground)]">{t("home.recentChats.emptyTitle")}</p>
         <p className="mt-1 text-xs leading-relaxed text-[var(--muted-foreground)]">
           {t("home.recentChats.emptyDescription")}
@@ -202,10 +298,36 @@ export function RecentChats() {
   }
 
   if (overhaul) {
+    // One row per chat and its branches (the newest of them), so a branch doesn't show as a second
+    // row with the same name. When more chats than rows exist, the last row opens the full list.
+    const seenGroups = new Set<string>();
+    const rows = recentChats.filter(({ chat }) => {
+      const key = chat.groupId ?? chat.id;
+      if (seenGroups.has(key)) return false;
+      seenGroups.add(key);
+      return true;
+    });
+    const limit = Math.min(12, fitRows);
+    const more = rows.length > limit;
+    const shown = rows.slice(0, more ? Math.max(1, limit - 1) : limit);
+    overhaulRowsRef.current = rows.length;
     return (
-      <ul className="ov-recent" data-component="RecentChats" data-variant="list">
-        {recentChats.slice(0, 6).map(({ chat, latestMessage }) => {
+      <ul
+        ref={listRef}
+        className="ov-recent"
+        data-component="RecentChats"
+        data-variant="list"
+        // One or two chats fit a one-row card; Home shrinks the widget to that (overhaul.css, QC IA17).
+        data-recent-short={rows.length <= 2 ? "" : undefined}
+        data-recent-rows={shown.length}
+      >
+        {shown.map(({ chat, latestMessage }) => {
           const mode = MODE_BADGE[chat.mode];
+          const activityAt = chat.activityAt ?? latestMessage?.createdAt;
+          const when = activityAt ? formatRelativeContact(activityAt) : null;
+          const preview = latestMessage
+            ? messagePreview(latestMessage.role, latestMessage.content, "", t("home.recentChats.you"))
+            : "";
           const characterId = chat.characterIds.find((id) => characterLookup.has(id)) ?? null;
           const character = characterId ? characterLookup.get(characterId) : null;
           return (
@@ -215,39 +337,49 @@ export function RecentChats() {
                 onClick={() => setActiveChatId(chat.id)}
                 style={{ "--recent-chat-accent": mode.accent } as CSSProperties}
               >
-                <span className="ov-recent__avatar" aria-hidden="true">
+                <span
+                  className="ov-recent__avatar"
+                  aria-hidden="true"
+                  data-mari-part={character?.avatarUrl ? undefined : "avatar-placeholder"}
+                  data-role={character?.avatarUrl ? undefined : "assistant"}
+                >
                   {character?.avatarUrl ? (
                     <img
-                      src={character.avatarUrl}
+                      src={avatarPreviewSrc(character.avatarUrl, "row")}
                       alt=""
                       style={getAvatarCropStyle(character.avatarCrop)}
                       loading="lazy"
                     />
                   ) : (
-                    (chat.name || "?").slice(0, 1).toUpperCase()
+                    // The character's initial, as in the Chats list (audit C2); the chat's name without one.
+                    avatarInitial(character?.name ?? chat.name)
                   )}
                 </span>
+                {/* The name, then when it was last played and its last line, so chats with the same characters
+                    can be told apart (QC panel 3 #12). */}
                 <span className="ov-recent__text">
-                  <strong>{chat.name}</strong>
-                  <small>
-                    {latestMessage
-                      ? messagePreview(
-                          latestMessage.role,
-                          latestMessage.content,
-                          t("home.recentChats.noPreview"),
-                          t("home.recentChats.you"),
-                        )
-                      : t("home.recentChats.noPreview")}
-                  </small>
+                  <strong title={stripChatDateSuffix(chat.name)}>{stripChatDateSuffix(chat.name)}</strong>
+                  {when || preview ? (
+                    <small data-recent-preview="">{[when, preview].filter(Boolean).join(" · ")}</small>
+                  ) : null}
                 </span>
-                <span className="ov-recent__mode">{t(mode.labelKey)}</span>
-                <span className="ov-recent__time">
-                  {latestMessage ? (formatRelativeContact(latestMessage.createdAt) ?? "") : ""}
+                {/* At large text sizes the row is too narrow for the word: the badge keeps the mode's symbol and
+                    the name gets the room (overhaul.css, QC panel 3 p7-04). */}
+                <span className="ov-recent__mode">
+                  <ChatModeIcon mode={chat.mode} size="0.875rem" aria-hidden="true" className="ov-recent__mode-icon" />
+                  <span className="ov-recent__mode-word">{t(mode.labelKey)}</span>
                 </span>
               </button>
             </li>
           );
         })}
+        {more && (
+          <li>
+            <button type="button" className="ov-recent__all" onClick={() => useUIStore.getState().setSidebarOpen(true)}>
+              <span className="ov-recent__all-label">{t("home.recentChats.seeAll", "See all chats")}</span>
+            </button>
+          </li>
+        )}
       </ul>
     );
   }
@@ -259,7 +391,7 @@ export function RecentChats() {
       data-mobile-limit="3"
       data-narrow-desktop-limit="4"
     >
-      {recentChats.map(({ chat, latestMessage }, index) => {
+      {recentChats.slice(0, 6).map(({ chat, latestMessage }, index) => {
         const chatMode = chat.mode;
         const mode = MODE_BADGE[chatMode];
         const chatCharacterIds = chat.characterIds;
@@ -292,6 +424,7 @@ export function RecentChats() {
             key={chat.id}
             type="button"
             onClick={() => setActiveChatId(chat.id)}
+            onPointerDown={() => prefetchChatMessages(chat.id)}
             style={style}
             data-chat-mode={chatMode}
             data-recent-chat-index={index}
@@ -326,14 +459,17 @@ export function RecentChats() {
                 loading="lazy"
                 decoding="async"
                 className={cn(
-                  "absolute bottom-0 right-0 origin-bottom object-contain object-bottom object-center opacity-95 drop-shadow-[0_10px_18px_rgba(0,0,0,0.48)]",
-                  sprite.layout === "full-body" ? "h-[96%] w-[46%] px-1 pt-1" : "h-[90%] w-[44%] pb-1 pr-1",
+                  "absolute bottom-0 right-0 origin-bottom object-contain object-center opacity-95 drop-shadow-[0_10px_18px_rgba(0,0,0,0.48)]",
+                  // Expression pictures are often opaque, so their width matches the text's right padding below.
+                  sprite.layout === "full-body"
+                    ? "h-[96%] w-[46%] px-1 pt-1"
+                    : "h-[90%] w-[25%] object-bottom-right pb-1 pr-1 md:w-[30%]",
                 )}
               />
             ) : character?.avatarUrl ? (
               <span className="absolute bottom-2 right-2 h-14 w-14 overflow-hidden rounded-full border-2 border-[var(--recent-chat-accent)]/60 bg-[var(--card)] shadow-lg shadow-black/30 md:bottom-3 md:right-3 md:h-20 md:w-20">
                 <img
-                  src={character.avatarUrl}
+                  src={avatarPreviewSrc(character.avatarUrl, "row")}
                   alt=""
                   className="h-full w-full object-cover"
                   style={getAvatarCropStyle(character.avatarCrop)}
@@ -360,7 +496,7 @@ export function RecentChats() {
                 {t(mode.labelKey)}
               </span>
               <span className="mt-1 block truncate text-xs font-semibold leading-tight text-[var(--foreground)] md:mt-2 md:line-clamp-2 md:whitespace-normal md:text-sm">
-                {chat.name}
+                {stripChatDateSuffix(chat.name)}
               </span>
               <span className="mt-0.5 line-clamp-1 text-[0.625rem] leading-snug text-[var(--muted-foreground)] md:mt-1.5 md:line-clamp-3 md:text-xs md:leading-relaxed">
                 {latestMessage
