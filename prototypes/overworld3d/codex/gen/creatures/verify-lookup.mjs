@@ -65,3 +65,34 @@ for (const [row, facing] of schema.CREATURE_FACINGS.entries()) {
 }
 assert.deepEqual(schema.CREATURE_FLY_STEPS, [0, 1, 2, 1]);
 console.info(`PASS: source pack schema; ${count} Classic names; goblin; moth catalog/borrowed refs; 24 moth crops; negative controls.`);
+
+// Batch 2: exact destination, no earlier stand-in, every real crop at both sizes.
+const spiritNames = [
+  'Ember Mote', 'Blaze Spirit', 'Pyre Colossus',
+  'Rime Mote', 'Hoarfrost Spirit', 'Glacier Colossus',
+  'Spark Mote', 'Thunder Spirit', 'Tempest Colossus',
+  'Sapling Mote', 'Briarheart Spirit', 'Elderbough Colossus',
+  'Pebble Mote', 'Bedrock Spirit', "Mountain's Heart",
+  'Dew Mote', 'Undertow Spirit', 'Tidewrack Colossus',
+  'Filing Mote', 'Swordsong Spirit', 'Anvil Colossus',
+  'Breeze Mote', 'Galeborn Spirit', 'Skyrend Colossus',
+];
+for (const [index, name] of spiritNames.entries()) {
+  const id = name.toLowerCase().replaceAll("'", '').replaceAll(' ', '-');
+  const c = lookup.findCreatureArt(pack, { name });
+  assert.equal(c.id, id);
+  assert.equal(lookup.findCreatureArt(pack, { name: name.toUpperCase() + ' #2' }).id, id);
+  assert.equal(pack.creatures.filter(c => c.match.includes(name)).length, 1);
+  const [w, h] = index % 3 === 2 ? [96, 144] : [48, 96];
+  for (const [row, facing] of schema.CREATURE_FACINGS.entries()) {
+    for (const step of [0, 1, 2]) {
+      assert.deepEqual(lookup.creatureArtFrame(pack, c, 0, facing, step), {
+        sheet: id+'-walk', sx: step*w, sy: row*h, sw: w, sh: h,
+      });
+    }
+  }
+  assert.deepEqual(lookup.creatureArtBox(c), {
+    left: (1 - w/48)/2, top: 1-h/48, width: w/48, height: h/48,
+  });
+}
+console.info('PASS: 24 bespoke spirit destinations; unique aliases; 288 crops; normal and colossus board boxes.');
