@@ -10,6 +10,8 @@ import * as decor from './decor.js';
 import { STYLES, styleOf } from './styles.js';
 import { planOf, fitPlan, PK } from './townplan.js';
 
+const DISTRICT_ROOFS = ['roof_slate', 'roof_thatch', 'roof_brown#a6a2a0', 'roof_terra'];
+
 const PLASTER = ['plaster_cream', 'plaster_white', 'plaster_ochre', 'plaster_rose'];
 
 // ---------------- planning (runs before the ground is built: streets go into the ground's fields)
@@ -215,11 +217,21 @@ function planTown(W, s, o) {
 // ---------------- building
 export async function build(W, o) {
   const night = !!o.night, group = new THREE.Group(), stats = [];
+  // Linear colour gains lift the existing texels without emission or changing shared style materials.
+  const roofGains = STYLES[styleOf(W.data.family)] ? {} : { roof_slate: [2, 2.5, 3], roof_thatch: [3.1, 2.7, 1.7] };
+  const roofMaterials = new Map();
+  const material = (key) => {
+    if (!roofGains[key]) return matFor(key, night);
+    if (!roofMaterials.has(key)) {
+      const m = matFor(key, night).clone(); m.color.setRGB(...roofGains[key]); roofMaterials.set(key, m);
+    }
+    return roofMaterials.get(key);
+  };
   for (const s of W.settlements) {
     if (!s.plan) continue;
     const K = new Kit();
     const n = buildOne(W, s, K, o);
-    const g = K.mesh((key) => matFor(key, night)); g.name = s.name; group.add(g); stats.push(`${s.name}:${s.size}:${n}`);
+    const g = K.mesh(material); g.name = s.name; group.add(g); stats.push(`${s.name}:${s.size}:${n}`);
   }
   console.log('settlements', stats.join(' '));
   return { group };
@@ -246,8 +258,21 @@ function buildOne(W, s, K, o) {
   };
   const mark = (cx, cz, w, d, ang, pad = .06) => { const Q = corners(cx, cz, w + 2 * pad, d + 2 * pad, ang); const xs = Q.map((p) => p[0]), zs = Q.map((p) => p[1]);
     for (let x = Math.floor(Math.min(...xs)); x <= Math.floor(Math.max(...xs)); x++) for (let z = Math.floor(Math.min(...zs)); z <= Math.floor(Math.max(...zs)); z++) { const k = x + ',' + z; if (!rects.has(k)) rects.set(k, []); rects.get(k).push(Q); } };
+  // Retain the legacy draw: skipping it would shift every subsequent placement RNG value.
   const roofKey = () => { const p = R(); if (rank <= 1) return p < .8 ? 'roof_thatch' : 'roof_brown'; if (rank === 2) return p < .3 ? 'roof_thatch' : p < .7 ? 'roof_terra' : p < .85 ? 'roof_brown' : 'roof_slate'; return p < .55 ? 'roof_terra' : p < .75 ? 'roof_slate' : 'roof_brown'; };
   const winter = o.season === 3;
+  // Street-aligned neighbourhoods share a roof material and a low/high skyline. This is drawing data only:
+  // never use the placement RNG here; its next value still chooses the next lot or decoration.
+  const roofSeed = strSeed(s.id), ca = Math.cos(P.mainAng), sa = Math.sin(P.mainAng);
+  const roofscape = (x, z) => {
+    const dx = x - M[0], dz = z - M[1];
+    const u = dx * ca + dz * sa, v = -dx * sa + dz * ca;
+    const palette = hash2(Math.floor(u / 3.2), Math.floor(v / 3.2), roofSeed), district = Math.floor(palette * 4);
+    const detail = hash2(Math.round(x * 80), Math.round(z * 80), roofSeed + 19);
+    return { district, roof: palette < .6 ? 'roof_terra' : palette < .7 ? 'roof_slate' : palette < .875 ? 'roof_thatch' : 'roof_brown#a6a2a0',
+      turn: (district % 2 === 0) !== (detail < .18), hip: detail > .72,
+      height: [.82, .9, 1.12, 1][district] + detail * .12 };
+  };
   // a house: body (plaster or timber), corner posts and a beam (timber-framed), gable roof, chimney, windows
   let houses = 0;
   // a town the story ruined: each house a burnt shell (broken walls to uneven heights, no roof, a charred beam
@@ -273,15 +298,23 @@ function buildOne(W, s, K, o) {
     if (Math.hypot(cx - M[0], cz - M[1]) < P.plazaR + Math.min(w, d) / 2) return;   // the square stays open
     (s._houses ||= []).push([cx, cz, w, d, ang]);
     if (fallen) { shell(cx, cz, ang, w, d, storeys); houses++; return; }
-    if (ST) { ST.house(K, new Frame(cx, y0, cz, -ang), w, d, storeys, { R, winter, seed, roof: ST.roofs(), rank, zone: ST.zoneOf?.(Math.hypot(cx - M[0], cz - M[1]), rank) }); houses++; return; }
-    const F = new Frame(cx, y0, cz, -ang), sh = .26, h = storeys * sh + .06;
+    const mass = roofscape(cx, cz);
+    if (ST) { ST.house(K, new Frame(cx, y0, cz, -ang), w, d, storeys, { R, winter, seed, mass, roof: ST.roofs(), rank, zone: ST.zoneOf?.(Math.hypot(cx - M[0], cz - M[1]), rank) }); houses++; return; }
+    rk = rank <= 1 ? (mass.district === 0 ? 'roof_brown#a6a2a0' : 'roof_thatch') : DISTRICT_ROOFS[mass.district];
+    // Keep the original roof's pitch, eaves and silhouette; only its surface material changes.
+    const surface = winter ? 'roof_snow' : rank <= 1 ? rk : mass.roof;
+    const F = new Frame(cx, y0, cz, -ang), sh = .26 * mass.height, h = storeys * sh + .06;
     const wall = PLASTER[Math.floor(R() * PLASTER.length)], timber = R() < (rank >= 3 ? .35 : .55);
     box(K, F, wall, w, h, d, 0, -.05, 0);
     if (timber) { const bk = 'beam'; for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(K, F, bk, .045, h, .045, sx * (w / 2 - .01), -.05, sz * (d / 2 - .01));
       for (let st = 1; st <= storeys; st++) { box(K, F, bk, w + .01, .035, .02, 0, st * sh - .06, d / 2); box(K, F, bk, w + .01, .035, .02, 0, st * sh - .06, -d / 2); } }
     const pitch = rk === 'roof_thatch' ? 1.15 : .95;
-    gable(K, F, winter ? 'roof_snow' : rk, w, d, h - .05, pitch, rk === 'roof_thatch' ? .08 : .05, wall);
-    if (R() < .4) box(K, F, 'wallstone#8a8078', .07, .16, .07, (R() - .5) * w * .6, h - .05 + d / 2 * pitch * .5, -d * .15);
+    const RF = mass.turn ? F.sub(0, 0, 0, Math.PI / 2) : F, rw = mass.turn ? d : w, rd = mass.turn ? w : d;
+    // Small city lots need small eaves too, or neighbouring roofs join over their lanes.
+    const overhang = Math.min(rk === 'roof_thatch' ? .06 : .04, Math.min(w, d) * .065);
+    if (mass.hip && rk !== 'roof_thatch') hip(K, RF, surface, rw, rd, h - .05, rd * .36, overhang);
+    else gable(K, RF, surface, rw, rd, h - .05, pitch, overhang, wall);
+    if (R() < .4) box(K, F, 'wallstone#8a8078', .07, .16, .07, (R() - .5) * w * .6, h - .05 + (mass.hip ? rd * .36 : rd / 2 * pitch) * .5, -d * .15);
     windows(K, F, w, -.05, storeys, sh, d / 2 + .005, Math.max(1, Math.round(w / .22)), seed);
     windows(K, F, w, -.05, storeys, sh, -d / 2 - .005, Math.max(1, Math.round(w / .26)), seed + 3);
     houses++;
@@ -326,7 +359,7 @@ function buildOne(W, s, K, o) {
       else if (ST) ST[r.kind](K, new Frame(r.x, y0, r.z, r.kind === 'castle' ? 0 : -r.ang), ...(r.kind === 'castle' ? [r.w, rank >= 3, rank, winter] : r.kind === 'church' ? [r.w, r.d, r.big, rank, winter] : [r.w, r.d, winter]));
       else if (r.kind === 'castle') decor.castle(K, new Frame(r.x, y0, r.z, 0), r.w, rank >= 3, rank, winter);
       else if (r.kind === 'church') decor.church(K, new Frame(r.x, y0, r.z, -r.ang), r.w, r.d, r.big, rank, winter);
-      else decor.hall(K, new Frame(r.x, y0, r.z, -r.ang), r.w, r.d, winter);
+      else { const f = new Frame(r.x, y0, r.z, -r.ang); f.m.scale(new THREE.Vector3(1, 1.3, 1)); decor.hall(K, f, r.w, r.d, winter); }
     }
     const storeys = (dist) => dist === 2 ? (R() < .5 ? 2 : 3) : dist === 0 ? 1 : rank <= 1 ? 1 : R() < .6 ? 2 : 1;
     // town: every lot's house, its front on the lot's street side
@@ -372,7 +405,7 @@ function buildOne(W, s, K, o) {
     else if (ST) ST[r.kind](K, new Frame(r.x, y0, r.z, r.kind === 'castle' ? 0 : -r.ang), ...(r.kind === 'castle' ? [r.w, rank >= 3, rank, winter] : r.kind === 'church' ? [r.w, r.d, r.big, rank, winter] : [r.w, r.d, winter]));
     else if (r.kind === 'castle') decor.castle(K, new Frame(r.x, y0, r.z, 0), r.w, rank >= 3, rank, winter);
     else if (r.kind === 'church') decor.church(K, new Frame(r.x, y0, r.z, -r.ang), r.w, r.d, r.big, rank, winter);
-    else if (r.kind === 'hall') decor.hall(K, new Frame(r.x, y0, r.z, -r.ang), r.w, r.d, winter);
+    else if (r.kind === 'hall') { const f = new Frame(r.x, y0, r.z, -r.ang); f.m.scale(new THREE.Vector3(1, 1.3, 1)); decor.hall(K, f, r.w, r.d, winter); }
   }
   // tag decorations that sit inside the footprint
   if (!fallen) decor.inside(W, s, K, { y0, fits, mark, placeNear, R, rank, winter, tags, M, style: ST });
