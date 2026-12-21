@@ -198,7 +198,8 @@ export async function mountBoard3d(host, opts = {}) {
     // a station's own floor is dark vent grating, which on the board read as a pit: it walks on riveted deck plate
     const deck = () => extTex('space/deck'), deckHi = () => extTex('space/panel_steel');   // raised blocks in plain big panels: in deck plate they read as stacked boxes
     const look = D ? { ...base, ground: D.station ? deck : D.floor, tint: D.station ? 0xc8ccd4 : new THREE.Color(D.floorTint).lerp(new THREE.Color(0xffffff), .2).getHex(), ruin: D.station ? deckHi : D.floor, side: () => D.wallT, wall: () => D.wallT, wallTint: D.wallTint,
-      water: b.place.dungeonSet === 'dungeon_sewer' ? 0x7a9a30 : D.liquid, glow: Math.min(.4, D.liquidGlow || .35), lava: !!D.lava, indoor: true, dark: true, cave: D.cave, growth: null, amb: D.amb, lamp: D.lamp } : RM
+      water: b.place.dungeonSet === 'dungeon_sewer' ? 0x56622e : D.liquid, glow: b.place.dungeonSet === 'dungeon_sewer' ? .14 : Math.min(.4, D.liquidGlow || .35),   // (bright green sludge read as a move-range highlight)
+      lava: !!D.lava, indoor: true, dark: true, cave: D.cave, growth: null, amb: D.amb, lamp: D.lamp } : RM
       ? { ...base, dark: false, tint: new THREE.Color(hex(RM.floor)).multiplyScalar(RM.dim || 1).getHex(), ground: rm(RM.floor), ruin: rm(RM.floor), side: rm('stone'), wall: rm(RM.bare ? 'stone' : 'plaster'), wallTint: new THREE.Color(hex(RM.bare ? 'stone' : 'plaster')).multiplyScalar((RM.bare && RM.dim) || .78).getHex(), growth: null, span: RM.span || 1 } : base;
     const cover = D || RM ? null : COVER[town ? 'town' : b.environment] || null;
     const ice = b.place?.dungeonSet === 'cave_ice', pale = ice || (!!D && new THREE.Color(D.wallTint).getHSL({}).l > .8);
@@ -535,7 +536,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     const snowM = look.snow && SM(0xf4f6fc, { roughness: 1, flatShading: true }), snowOn = (o, rad, tall) => { if (!snowM) return; const hi = new THREE.Box3().setFromObject(o).max.y, m = new THREE.Mesh(new THREE.IcosahedronGeometry(rad * .56, 1), snowM); m.scale.set(1, .34, .86); m.rotation.y = hi * 40; m.position.set(Math.sin(hi * 90) * rad * .16, hi - rad * .16, -rad * .1); o.add(m); };
     // an impassable rock square: a crag that fills the square, square-sided with a broken top, so a run of them is a
     // rock wall; a round boulder is cover you can stand behind (the two were the same lump, told apart only by height)
-    const cragM = rockM.clone(); cragM.vertexColors = true; cragM.flatShading = true; if (b.environment === 'cave') cragM.color.multiplyScalar(.7);   // a cave's crags a step darker than its floor
+    const cragM = rockM.clone(); cragM.vertexColors = true; cragM.flatShading = true; cragM.map = null; cragM.color.multiplyScalar(.85);   // (a tiled texture on its square faces read as brick or planks: bare faceted rock) if (b.environment === 'cave') cragM.color.multiplyScalar(.7);   // a cave's crags a step darker than its floor
     const crag = (c, h = .92) => { const q = new THREE.BoxGeometry(.98, h, .98, 3, 3, 3), p = q.attributes.position;
       for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k), z = p.getZ(k), wx = Math.round((x + c.x) * 60), wz = Math.round((z + c.y) * 60), wy = Math.round(y * 60), j = (n) => hash(wx, wz + wy * 7, n) - .5;
         const edge = Math.abs(x) > .48 || Math.abs(z) > .48, topV = y > h / 2 - 1e-3;
