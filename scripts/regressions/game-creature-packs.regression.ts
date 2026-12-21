@@ -148,12 +148,12 @@ try {
     // file of its own that the route serves (and nothing else).
     const own = (await app.inject({ method: "GET", url: "/api/game-tile-packs/creatures/builtin" })).json();
     const builtIn = builtInCreaturePackSchema.parse(own.pack);
-    assert.equal(builtIn.creatures.length, 425); // the SRD monsters and the per-setting foes (fork creature sprite rounds, 12-21)
+    assert.equal(builtIn.creatures.length, 500); // the SRD monsters, the per-setting foes and the shapes for invented foes (fork creature sprite rounds, 12-21)
     assert.ok(
       builtIn.creatures.every((creature) => creature.frames === 3),
       "every creature walks",
     );
-    assert.equal(builtIn.creatures.filter((creature) => creature.fly).length, 108);
+    assert.equal(builtIn.creatures.filter((creature) => creature.fly).length, 115);
     const sizes = new Map(builtIn.sheets.map((sheet) => [sheet.id, sheet]));
     for (const creature of builtIn.creatures)
       for (const block of [...creature.variants, ...(creature.fly ?? [])]) {
