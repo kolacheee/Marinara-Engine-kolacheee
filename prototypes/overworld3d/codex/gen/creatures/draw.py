@@ -2,7 +2,8 @@
 
 Run with the art-tools Python; --batch2 draws spirits; --batch3 draws/registers
 the drakes, courtiers and two corrections; --batch4 draws/registers the louts and
-undead. Both include review plates and MISSING.md. Frames
+undead; --batch5 rebuilds gorgers and adds cyberpunk. All include review plates
+and MISSING.md. Frames
 are 48x96, or 96x144 for colossi, drawn with integer coordinates and fixed indexed
 palettes. Rows: down, left, right, up. No argument reproduces batch 1.
 """
@@ -1626,75 +1627,141 @@ def lout(facing,phase,stage):
 
 
 def gorger(facing,phase,stage):
+    """Three anatomies: starved crawler, pendulous corpse, low heaving mound."""
     p=batch4_figure(facing,phase)
     s=p.step
+    if p.side:p.sx=.78
     r=[SKIN,22,12][stage]
-    top=[-46,-57,-66][stage]
-    broad=[7,10,14][stage]
-    # Splayed, bent legs and bare hooked toes.
-    for x,st in [(5,-s),(-5,s)]:
-        if p.side:x=2 if x>0 else -2
-        p.poly([(x-3,-24),(x+3,-24),(x+4+st*2,-14),(x+st*2,-7),
-                (x+st*3,-3),(x-6+st*3,-2),(x-7+st*3,-4),(x-3+st*2,-7),
-                (x+st,-14),(x-4,-20)],r)
-        p.line([(x-1,-21),(x+1+st*2,-14),(x-2+st*2,-7)],r+2,2)
-        p.line([(x-5+st*3,-3),(x-3+st*3,-3)],r+4)
-    # Tattered burial cloth separates the pelvis from the bloated torso.
-    p.poly([(-8,-29),(9,-28),(10,-19),(4,-17),(1,-21),(-3,-18),(-9,-22)],VELVET)
-    p.line([(-7,-26),(-3,-23),(-3,-20)],VELVET+2)
-    hx=-8 if p.side else -5
-    p.poly([(-broad,top+17),(-4,top+8),(6,top+9),(broad,top+17),
-            (broad+1,-31),(7,-23),(-3,-22),(-broad-2,-30)],r)
-    p.poly([(-broad+2,top+17),(-4,top+10),(3,top+12),(7,top+20),
-            (6,-28),(-1,-25),(-broad+1,-30)],r+1,None)
-    p.poly([(-broad+2,-35),(-3,top+17),(2,top+19),(4,-30),
-            (0,-27),(-7,-29)],r+2,None)
-    if p.back:
-        p.line([(1,top+13),(3,top+23),(3,-29)],r,2)
-        for y in range(top+16,-29,5):p.line([(1,y),(4,y+1)],r+3)
-    elif stage==0:
-        for y in range(top+20,-28,4):p.line([(-7,y),(-4,y+2),(0,y)],r)
+    def flesh(points,light=None):
+        p.poly(points,r if light is None else r+light)
+    def claw(x,y):
+        for dx,dy in [(-2,1),(0,3),(2,2)]:
+            p.line([(x+dx,y),(x+dx-1,y+dy+2),(x+dx-3,y+dy+3)],r+3)
+    if stage==0:
+        # Knocked knees, pinched waist and long forearms carry the hunched rib cage.
+        for x,st in [(4,-s),(-5,s)]:
+            flesh([(x-2,-23),(x+2,-22),(x+4+st,-13),(x+st,-6),
+                   (x+st,-3),(x-6+st,-2),(x-6+st,-4),(x-2+st,-7),
+                   (x+st,-13),(x-3,-19)])
+            p.line([(x,-20),(x+2+st,-13),(x-2+st,-6)],r+2)
+        p.poly([(-7,-26),(5,-26),(7,-20),(3,-17),(0,-20),(-4,-18),(-7,-21)],VELVET)
+        flesh([(-9,-40),(-4,-49),(3,-51),(8,-47),(10,-39),(4,-31),
+               (2,-24),(-4,-24),(-7,-31)])
+        flesh([(-5,-41),(-2,-47),(3,-48),(6,-44),(4,-35),(-1,-30),(-5,-33)],2)
+        if p.back:
+            p.line([(2,-48),(4,-42),(1,-33),(-1,-26)],r+3)
+            for y in (-43,-39,-35):p.line([(1,y),(4,y+1)],r)
+        else:
+            for y in (-40,-36,-32):p.line([(-5,y),(-2,y+2),(2,y)],r)
+        for x,st,y in [(7,-s,-39),(-9,s,-35)]:
+            flesh([(x-2,y-3),(x+2,y),(x+3,y+8),(x+st+1,-15),
+                   (x+st-1,-12),(x+st-4,-14),(x+st-3,-20),(x-3,y+8)])
+            p.line([(x,y),(x+1,y+8),(x+st-2,-16)],r+3)
+            claw(x+st-2,-14)
+        p.line([(3,-48),(6,-44),(7,-40)],r+3)
+        if not p.back:
+            for y in (-39,-35):p.line([(-4,y),(-1,y+1),(2,y-1)],r+3)
+        hx,hy=(-11,-40) if p.side else (-7,-42)
+    elif stage==1:
+        # Short legs disappear into a heavy pendulous belly; the upper back arches.
+        for x,st in [(6,-s),(-5,s)]:
+            flesh([(x-4,-22),(x+4,-23),(x+3+st,-12),(x+1+st,-5),
+                   (x+3+st,-2),(x-5+st,-2),(x-5+st,-6),(x-2+st,-12)])
+            p.line([(x,-18),(x+st,-10),(x-2+st,-5)],r+2,2)
+        flesh([(-8,-46),(-2,-55),(7,-56),(13,-48),(14,-36),(16,-27),
+               (12,-17),(5,-13),(-5,-15),(-12,-23),(-14,-34)])
+        flesh([(-6,-45),(0,-52),(6,-52),(9,-45),(9,-34),(12,-27),
+               (8,-19),(-1,-17),(-8,-23),(-10,-33)],1)
+        flesh([(-8,-32),(-2,-38),(5,-36),(9,-28),(5,-21),(-2,-21),(-7,-25)],2)
+        p.line([(-6,-23),(-2,-20),(5,-21)],r+3)
+        p.line([(0,-30),(-1,-28),(1,-27)],r)
+        # Grave earth is clustered mud on the shoulder, belly underside and feet.
+        for pts in [[(8,-49),(12,-44),(10,-38),(7,-40)],
+                    [(-9,-24),(-3,-19),(5,-18),(2,-15),(-6,-18)],
+                    [(-3,-36),(0,-37),(3,-34),(1,-32),(-3,-33)]]:
+            p.poly(pts,BARK1,None)
+        p.line([(-5,-19),(0,-17),(3,-18)],BARK2)
+        if p.back:
+            p.line([(3,-51),(5,-43),(3,-34)],r,2)
+            p.poly([(-7,-39),(-3,-43),(0,-39),(-1,-33),(-6,-32)],BARK1,None)
+        for x,st in [(13,-s),(-12,s)]:
+            flesh([(x-3,-43),(x+2,-40),(x+3,-30),(x+st+3,-21),
+                   (x+st,-16),(x+st-4,-18),(x-3,-29)])
+            p.line([(x,-39),(x,-31),(x+st,-22)],r+2,2)
+            claw(x+st,-18)
+        if p.back:
+            flesh([(-7,-46),(-1,-51),(6,-51),(10,-43),(11,-31),(10,-21),
+                   (3,-17),(-6,-20),(-9,-29)],1)
+            p.line([(3,-49),(5,-41),(3,-32),(3,-23)],r)
+            p.line([(-5,-43),(-1,-46),(1,-43)],r+2)
+            p.poly([(-6,-28),(-2,-26),(0,-21),(-5,-22)],BARK1,None)
+        else:
+            p.line([(-7,-31),(-5,-35),(-1,-36)],r+3)
+            p.line([(6,-33),(9,-29),(8,-25)],r+1)
+            p.line([(3,-49),(7,-46),(8,-42)],r+2)
+            p.line([(-5,-20),(0,-18),(5,-20)],BARK2)
+        hx,hy=(-11,-46) if p.side else (-7,-49)
     else:
-        p.line([(-4,-31),(-2,-30),(1,-31)],r)
-        p.line([(-7,-28),(-3,-26),(2,-27)],r+3)
-        if stage==2:
-            # Sewn belly and broad tomb collar give the glutton its own design.
-            p.line([(4,top+22),(6,-33),(4,-27)],r)
-            for y in range(top+24,-27,4):p.line([(3,y),(6,y+1)],BARK3)
-            p.line([(-9,top+15),(-3,top+19),(6,top+16)],40,3)
-            p.line([(-9,top+14),(-3,top+18),(6,top+15)],43)
-    # Far reaching arm, followed by the near hanging arm and three long claws.
-    for near in (False,True):
-        ax=(-4 if p.side else -broad) if near else broad-1
-        st=s if near else -s
-        end=ax-2 if near else ax+2
-        p.poly([(ax-2,top+17),(ax+3,top+17),(ax+4,top+25),
-                (end+3,-20+st),(end,-15+st),(end-3,-17+st),
-                (end-3,-22+st),(ax-3,top+27)],r)
-        p.line([(ax,top+20),(ax+1,top+27),(end,-21+st)],r+3 if near else r+1,2)
-        for dx,dy in [(-2,0),(0,2),(2,1)]:
-            p.line([(end+dx,-18+st),(end+dx-1,-13+st+dy),
-                    (end+dx-3,-12+st+dy)],r+4)
-    p.poly([(hx-4,top+3),(hx,top),(hx+7,top+3),(hx+7,top+10),
-            (hx+3,top+19),(hx-4,top+19),(hx-7,top+12),(hx-7,top+7)],r)
-    if p.back:
-        p.line([(hx-3,top+3),(hx+2,top+4),(hx+4,top+9)],r+2)
+        # Wide, low flesh mound: a buried pelvis, folded flanks and knuckle supports.
+        for x,st in [(10,-s),(-9,s)]:
+            flesh([(x-5,-15),(x+4,-16),(x+5+st,-7),(x+8+st,-3),
+                   (x+2+st,-2),(x-3+st,-5),(x-5,-9)])
+            p.line([(x,-10),(x+1+st,-6),(x+5+st,-4)],r+2,2)
+        flesh([(-18,-22),(-17,-33),(-13,-43),(-5,-48),(4,-47),
+               (13,-41),(18,-31),(20,-19),(17,-11),(8,-6),(-2,-7),(-14,-12)])
+        flesh([(-15,-29),(-12,-40),(-5,-45),(3,-44),(10,-39),(13,-29),
+               (15,-19),(9,-11),(0,-10),(-11,-15)],1)
+        flesh([(-13,-26),(-8,-35),(-1,-34),(5,-28),(9,-20),(6,-14),
+               (-2,-13),(-11,-18)],2)
+        p.line([(-11,-19),(-5,-15),(3,-15)],r+3)
+        p.line([(3,-37),(9,-32),(11,-25)],r)
+        p.line([(7,-24),(11,-20),(10,-17)],r)
+        p.poly([(11,-15),(16,-19),(17,-13),(10,-8),(3,-9),(5,-12)],BARK0,None)
+        p.poly([(-13,-39),(-9,-43),(-5,-42),(-7,-37),(-11,-35)],BARK0,None)
+        p.line([(-11,-39),(-8,-41)],BARK2)
+        if p.back:
+            p.line([(-1,-44),(5,-38),(7,-30)],r+2,2)
+            p.line([(5,-37),(9,-36)],r)
+        # Unequal forelimbs bracket the sagging mass; no upright human trunk.
+        flesh([(12,-32),(17,-30),(19,-22),(18+s,-9),(13+s,-5),(9+s,-7),
+               (10+s,-11),(14,-15),(13,-23)])
+        p.line([(15,-28),(16,-21),(15+s,-10)],r+2,2)
+        claw(13+s,-7)
+        flesh([(-13,-31),(-17,-28),(-19,-18),(-20-s,-9),(-16-s,-5),
+               (-11-s,-6),(-11-s,-9),(-15,-13),(-12,-23)])
+        p.line([(-15,-27),(-16,-19),(-17-s,-10)],r+3,2)
+        claw(-15-s,-7)
+        if p.back:
+            flesh([(-10,-40),(-4,-44),(3,-43),(10,-36),(13,-26),(10,-18),
+                   (1,-14),(-9,-18),(-13,-28)],1)
+            p.line([(-1,-42),(4,-36),(5,-28),(2,-19)],r)
+            p.line([(-8,-36),(-4,-38),(-1,-35)],r+2)
+            p.line([(7,-33),(10,-27),(8,-23)],r+2)
+        else:
+            p.line([(0,-41),(6,-38),(9,-34)],r+2,2)
+            p.line([(-10,-22),(-6,-18),(-1,-17)],r+3)
+            p.line([(0,-32),(4,-29),(6,-25)],r+1)
+            p.poly([(9,-25),(12,-23),(11,-19),(8,-18)],BARK0,None)
+        hx,hy=(-12,-34) if p.side else (-8,-37)
+    # Bald skull, one broad dark opening and two separated fangs. Never tooth bars.
+    p.poly([(hx-4,hy+1),(hx,hy-1),(hx+5,hy+1),(hx+7,hy+5),
+            (hx+5,hy+12),(hx+1,hy+16),(hx-5,hy+14),(hx-7,hy+9),(hx-7,hy+5)],r)
+    p.poly([(hx-4,hy+2),(hx,hy),(hx+3,hy+2),(hx+3,hy+5),
+            (hx-1,hy+7),(hx-5,hy+5)],r+2,None)
+    p.line([(hx-3,hy+2),(hx,hy+1)],r+3)
+    if not p.back:
+        p.line([(hx-5,hy+6),(hx-2,hy+7)],INK,2)
+        p.line([(hx-4,hy+6),(hx-3,hy+6)],EMBER)
+        if not p.side:p.line([(hx+2,hy+6),(hx+4,hy+5)],INK)
+        p.poly([(hx-6,hy+9),(hx-2,hy+8),(hx+3,hy+9),(hx+3,hy+12),
+                (hx,hy+15),(hx-4,hy+14),(hx-6,hy+12)],INK,None)
+        p.poly([(hx-5,hy+9),(hx-3,hy+9),(hx-4,hy+11)],BARK4,None)
+        p.line([(hx+1,hy+13),(hx+1,hy+14)],BARK4)
+        p.line([(hx-4,hy+15),(hx-1,hy+16),(hx+2,hy+14)],r+2)
+        p.line([(hx+4,hy+8),(hx+3,hy+11)],r+1)
+        p.line([(hx-6,hy+7),(hx-5,hy+7)],r+3)
     else:
-        p.poly([(hx-4,top+4),(hx+1,top+2),(hx+3,top+6),
-                (hx+1,top+11),(hx-5,top+10)],r+3,None)
-        p.line([(hx-5,top+7),(hx-2,top+8)],INK,2)
-        p.line([(hx-4,top+7),(hx-3,top+7)],GOLD)
-        if not p.side:p.line([(hx+2,top+7),(hx+4,top+6)],INK)
-        p.poly([(hx-6,top+12),(hx+3,top+11),(hx+2,top+17),(hx-3,top+18)],INK)
-        for dx in (-4,-1,2):p.line([(hx+dx,top+12),(hx+dx,top+14)],BARK4)
-        p.line([(hx-4,top+17),(hx+1,top+17)],r+4)
-    # Sparse swept hair is a single designed shape, not random texture.
-    p.poly([(hx-5,top+2),(hx-1,top-2),(hx+5,top),(hx+8,top+4),
-            (hx+6,top+9),(hx+3,top+4),(hx,top+3)],ASH0)
-    p.line([(hx,top),(hx+4,top+2),(hx+5,top+4)],ASH2)
-    if stage==1 and not p.back:
-        p.line([(-5,top+19),(-2,top+22),(2,top+21)],BARK1,2)
-        p.poly([(-2,top+22),(0,top+22),(1,top+26),(-2,top+27)],BARK3)
+        p.line([(hx+3,hy+4),(hx+4,hy+8),(hx+1,hy+12)],r+1)
     return p.finish()
 
 
@@ -2065,9 +2132,452 @@ def batch4_main():
     batch4_review()
 
 
+# Batch 5: cyberpunk equipment, compact restrained signal colors, no fantasy props.
+BATCH5_COLORS = BATCH3_COLORS + [
+    '#392b3c','#71504f','#a97962','#d4ab83','#efd2a2',  # human skin
+    '#203341','#315765','#498c95','#7bc5bc','#d0e8cc',  # status glass
+    '#31253f','#59395e','#905675','#bf8397','#e4bdb5',  # technical fabric
+]
+HUMAN, SIGNAL, TECH = len(BATCH3_COLORS),len(BATCH3_COLORS)+5,len(BATCH3_COLORS)+10
+BATCH5_PALETTE = [v for c in BATCH5_COLORS for v in bytes.fromhex(c[1:])]
+BATCH5_PALETTE += [0]*(768-len(BATCH5_PALETTE))
+BATCH5 = {
+    **{cid:BATCH4[cid] for cid in ['ditch-ghoul','crypt-gorger','mound-glutton']},
+    'corp-security': ('Corp Security','medium',1,2),
+    'riot-trooper': ('Riot Trooper','medium',1,2),
+    'tower-guard-captain': ('Tower Guard Captain','medium',1,2),
+    'gang-shooter': ('Gang Shooter','medium',1,2),
+    'optic-wired-gunner': ('Optic-Wired Gunner','medium',1,2),
+    'rooftop-ghost': ('Rooftop Ghost','medium',1,2),
+    'script-kid': ('Script Kid','medium',1,2),
+    'wire-burner': ('Wire Burner','medium',1,2),
+    'daemon-weaver': ('Daemon Weaver','medium',1,2),
+    'gnatcam': ('Gnatcam','tiny',1,2),
+    'hornet-kite': ('Hornet-Kite','small',1,2),
+    'halo-overseer': ('Halo Overseer','medium',1,2),
+}
+
+
+def cyber_person(facing,phase,family,stage):
+    p=batch4_figure(facing,phase)
+    p.im.putpalette(BATCH5_PALETTE)
+    s=p.step
+    if p.side:p.sx=.76
+    guard=family=='security'
+    hacker=family=='hacker'
+    coat=(hacker and stage>0) or (family=='shooter' and stage==2)
+    sh=(-49 if hacker else -53)-stage*3
+    hip=-25
+    r=BLUE if guard else TECH if hacker else [VELVET,40,BLUE][stage]
+    hx=-4 if not p.side else -6
+    hy=sh-11
+    # Separated trouser legs and thick sneaker/boot soles; no robes under the coat.
+    for near,x,st in [(False,4,-s),(True,-5,s)]:
+        if p.side:x=2 if not near else -2
+        p.poly([(x-3,hip),(x+3,hip),(x+3+st,-14),(x+1+st*2,-6),
+                (x+3+st*2,-3),(x-5+st*2,-2),(x-6+st*2,-5),
+                (x-3+st*2,-8),(x-2+st,-15)],40)
+        p.line([(x-1,hip+3),(x+st,-14),(x-2+st*2,-8)],42 if near else 41,2)
+        p.line([(x-5+st*2,-3),(x+2+st*2,-3)],43)
+        if guard:
+            p.plate(x+st,-13,3,6,BLUE)
+    # Back-mounted equipment is visibly different from the front in every row.
+    if hacker and stage==2:
+        for x in (-10,8):
+            p.poly([(x-3,sh-4),(x+3,sh-4),(x+4,sh+20),(x-2,sh+23)],40)
+            p.line([(x-1,sh-2),(x-1,sh+18)],42)
+            p.line([(x+1,sh+2),(x+1,sh+8)],SIGNAL+3)
+        p.line([(8,sh-4),(9,sh-12),(13,sh-16)],41,2)
+        p.line([(12,sh-16),(14,sh-16)],SIGNAL+3)
+    if coat:
+        p.poly([(-9,sh+6),(8,sh+5),(10,-28),(13+s,-12),(5+s,-15),
+                (0,-22),(-3,-14),(-12-s,-12),(-9,-29)],r)
+        p.poly([(-8,sh+10),(-4,sh+12),(-4,-26),(-8-s,-15),(-10-s,-14)],r+1,None)
+        p.line([(7,sh+12),(7,-27),(10+s,-15)],r+2)
+        p.line([(-10-s,-14),(-6-s,-15)],SIGNAL+2 if hacker else r+3)
+    # Torso seam sits off center for a down-left three-quarter pose.
+    width=11 if (guard and stage==2) or (family=='shooter' and stage==1) else 9 if guard else 8
+    p.poly([(-width,sh+4),(-4,sh),(4,sh+1),(width,sh+6),
+            (width-2,-28),(3,-23),(-6,-24),(-width,-31)],r)
+    p.poly([(-width+2,sh+5),(-4,sh+2),(0,sh+4),(1,-26),
+            (-5,-26),(-width+1,-32)],r+1,None)
+    p.line([(-width+3,sh+5),(-5,sh+3)],r+3)
+    p.line([(2,sh+6),(3,-28)],r)
+    p.line([(-6,-26),(6,-26)],INK,2)
+    p.line([(-1,-26),(1,-26)],43)
+    if guard:
+        p.plate(-1,sh+20,7,16,40)
+        p.line([(-6,sh+7),(2,sh+7)],43)
+        for x in (-5,0,4):p.plate(x,sh+25,2,5,BLUE,False)
+        # One amber rank patch, no ornamental heraldry.
+        p.line([(4,sh+10),(5,sh+10)],GOLD,2)
+        if stage==2:
+            p.plate(9,sh+10,5,10,BLUE)
+            p.line([(7,sh+3),(11,sh+4)],GOLD)
+            p.line([(7,sh),(7,sh-12)],40)
+    elif hacker:
+        p.line([(-3,sh+5),(-2,-29)],SIGNAL+1)
+        p.line([(-3,sh+8),(-2,sh+8)],SIGNAL+3)
+        if stage==0:
+            # Slung courier bag and hoodie drawstring.
+            p.line([(5,sh+3),(-8,-31)],40,3)
+            p.plate(-8,-24,5,10,40)
+            p.line([(-11,-31),(-6,-31)],SIGNAL+2)
+    else:
+        p.line([(6,sh+3),(-6,-29)],40,3)
+        for x,y in [(2,sh+10),(-1,sh+16),(-4,sh+22)]:
+            p.line([(x,y),(x+2,y+1)],BARK3)
+        if stage==1:p.plate(0,sh+20,6,14,BLUE)
+    if p.back:
+        p.plate(1,sh+24,6,21,40)
+        p.line([(-3,sh+6),(4,sh+6)],42)
+        p.line([(-2,sh+14),(4,sh+14)],SIGNAL+2 if hacker else 41)
+        if hacker:
+            p.line([(6,sh+3),(11,sh+13),(10,-27),(5,-25)],INK,2)
+            p.line([(7,sh+4),(12,sh+13),(11,-28)],SIGNAL+1)
+    # Far arm hangs by the weapon or the shield, near arm bends over the chest.
+    for near in (False,True):
+        x=-9 if near else width
+        if p.side:x=-4 if near else 5
+        y=sh+7
+        end=-7 if near else 11
+        ey=-35+s if near else -29-s
+        if family=='shooter' and stage and not near and not p.back:
+            end,ey=4,-33+s
+        p.poly([(x-3,y),(x+2,y-1),(x+4,y+8),(end+3,ey-1),
+                (end+1,ey+4),(end-3,ey+3),(x-3,y+11)],r)
+        p.line([(x-1,y+2),(x,y+9),(end,ey)],r+2 if near else r+1,2)
+        p.plate(end,ey+4,3,6,40 if guard or stage==1 else HUMAN)
+    # A visible neck bridges the offset jaw and high jacket collar.
+    p.poly([(hx-1,hy+10),(hx+4,hy+10),(hx+5,sh+4),(hx+1,sh+7),
+            (hx-2,sh+4)],HUMAN if not guard else 40)
+    p.line([(hx+2,hy+12),(hx+2,sh+3)],HUMAN+2 if not guard else 42,2)
+    p.line([(hx-2,sh+3),(hx+1,sh+6),(hx+5,sh+3)],r+2)
+    # Heads include scalp/hair or a helmet, a visible near ear and offset jaw.
+    p.poly([(hx-4,hy+3),(hx-1,hy),(hx+4,hy+1),(hx+6,hy+5),
+            (hx+5,hy+12),(hx+1,hy+15),(hx-4,hy+12),(hx-5,hy+8)],HUMAN)
+    p.poly([(hx-3,hy+4),(hx+1,hy+2),(hx+3,hy+5),(hx+1,hy+12),
+            (hx-3,hy+10)],HUMAN+2,None)
+    p.line([(hx-3,hy+4),(hx,hy+3)],HUMAN+3)
+    p.poly([(hx+2,hy+5),(hx+4,hy+6),(hx+3,hy+11),(hx+1,hy+13),
+            (hx,hy+10)],HUMAN+1,None)
+    p.line([(hx-3,hy+9),(hx-1,hy+10)],HUMAN+3)
+    if guard:
+        p.poly([(hx-6,hy+7),(hx-6,hy+2),(hx-2,hy-1),(hx+4,hy),
+                (hx+7,hy+4),(hx+6,hy+11),(hx+3,hy+12),(hx+3,hy+6)],40)
+        p.poly([(hx-4,hy+2),(hx-1,hy),(hx+3,hy+1),(hx+5,hy+4),(hx-4,hy+4)],42,None)
+        if not p.back:
+            p.line([(hx-5,hy+6),(hx+2,hy+7)],SIGNAL,3)
+            p.line([(hx-4,hy+6),(hx,hy+6)],SIGNAL+3)
+            if stage:p.line([(hx-4,hy+11),(hx+3,hy+12)],41,3)
+    elif hacker:
+        # Hoodie on the junior; cropped sides and plug crown on the specialists.
+        if stage==0:
+            p.poly([(hx-6,hy+9),(hx-7,hy+3),(hx-3,hy-2),(hx+4,hy-1),
+                    (hx+7,hy+4),(hx+5,hy+13),(hx+3,hy+11),(hx+3,hy+3),
+                    (hx-2,hy+2),(hx-4,hy+7)],TECH)
+            p.line([(hx-5,hy+2),(hx-2,hy-1),(hx+3,hy)],TECH+2)
+        else:
+            p.poly([(hx-5,hy+4),(hx-4,hy),(hx-1,hy-2),(hx+4,hy),
+                    (hx+5,hy+3),(hx+1,hy+2),(hx-1,hy+5)],ASH0)
+            p.line([(hx-2,hy),(hx+1,hy+1)],ASH2)
+        p.plate(hx+5,hy+10,2,7,40)
+        p.line([(hx+5,hy+5),(hx+5,hy+8)],SIGNAL+3)
+        if stage:
+            p.line([(hx+6,hy+10),(10,sh+10),(9,-29),(4,-30)],40,2)
+            p.line([(hx+7,hy+11),(11,sh+10),(10,-29)],SIGNAL+1)
+    elif stage==2:
+        p.poly([(hx-7,hy+10),(hx-7,hy+3),(hx-2,hy-3),(hx+5,hy-1),
+                (hx+8,hy+7),(hx+6,hy+14),(hx+2,hy+14),(hx+3,hy+4),
+                (hx-3,hy+4),(hx-4,hy+11)],BLUE)
+        p.line([(hx-5,hy+2),(hx-1,hy-1),(hx+3,hy)],BLUE+2)
+        if not p.back:p.line([(hx-4,hy+10),(hx+2,hy+11)],40,3)
+    else:
+        # Street undercut, then a smooth combat implant; no medieval hood.
+        p.poly([(hx-4,hy+3),(hx-3,hy-2),(hx,hy-4),(hx+3,hy-1),
+                (hx+5,hy+2),(hx+2,hy+3),(hx,hy+1)],VELVET if stage==0 else 40)
+        p.line([(hx-1,hy-2),(hx+1,hy)],VELVET+3 if stage==0 else 43)
+    if not p.back and not guard:
+        p.poly([(hx-4,hy+7),(hx-6,hy+10),(hx-3,hy+10)],HUMAN+2,None)
+        p.line([(hx+3,hy+7),(hx+3,hy+9)],HUMAN+3)
+        p.line([(hx-2,hy+12),(hx,hy+13)],HUMAN+3)
+        if not p.side:
+            p.line([(hx+1,hy+7),(hx+2,hy+7)],INK)
+            p.line([(hx-3,hy+5),(hx-1,hy+5)],HUMAN+1)
+        p.line([(hx-4,hy+7),(hx-2,hy+7)],INK)
+        p.line([(hx-3,hy+11),(hx-1,hy+12)],HUMAN+1)
+        if stage or hacker:
+            p.line([(hx-4,hy+6),(hx-1,hy+6)],40,2)
+            p.line([(hx-4,hy+6),(hx-2,hy+6)],SIGNAL+3)
+    if p.back:
+        p.poly([(hx-4,hy+3),(hx+3,hy+2),(hx+5,hy+8),(hx+2,hy+12),
+                (hx-3,hy+11)],40 if guard else TECH if hacker and stage==0 else ASH0,None)
+    # Seams, cuffs and pockets are clustered material marks, never noise.
+    p.line([(6,sh+13),(8,sh+17)],r+2)
+    p.line([(7,-32),(9,-33)],r+1)
+    if not p.back and not guard:
+        p.line([(3,sh+7),(5,sh+10),(4,sh+16)],r+2)
+        p.line([(-5,-29),(-2,-28)],r+2)
+    if guard and not p.back:
+        p.line([(-5,sh+13),(2,sh+14)],41)
+        p.line([(-4,sh+16),(1,sh+17)],41)
+    # Tools sit in the hands and are authored in profile too.
+    if guard:
+        if stage==0:
+            x=-14 if not p.side else -10
+            p.line([(x,-39+s),(x-3,-19+s)],40,3)
+            p.line([(x-1,-36+s),(x-3,-22+s)],43)
+        else:
+            x=-11 if not p.side else -8
+            w=5 if p.side else 8
+            p.poly([(x-w,-43),(x+w-1,-45),(x+w,-17),(x+2,-12),
+                    (x-w,-15)],40)
+            p.poly([(x-w+1,-41),(x+w-2,-42),(x+w-1,-20),(x+1,-15),
+                    (x-w+2,-17)],BLUE+1,None)
+            p.line([(x-w+2,-37),(x+w-3,-38)],SIGNAL+3,2)
+            p.line([(x-w+3,-27),(x+1,-28)],43)
+            if stage==2:p.line([(x-w+2,-19),(x,-17),(x+3,-20)],GOLD)
+            if p.back:
+                p.poly([(x-w+2,-40),(x+w-2,-41),(x+w-1,-20),(x+1,-15),
+                        (x-w+2,-17)],41,None)
+                p.line([(x-2,-37),(x-2,-20)],40,2)
+                p.line([(x-4,-29),(x+1,-29)],43,2)
+    elif hacker:
+        # Cyberdeck is a tilted solid screen with pixel UI, not floating magic.
+        x=-10 if not p.side else -12
+        y=-34+s
+        p.poly([(x-7,y-5),(x+5,y-7),(x+7,y+1),(x-5,y+4)],40)
+        p.poly([(x-5,y-4),(x+3,y-5),(x+4,y),(x-3,y+2)],SIGNAL,None)
+        p.line([(x-4,y-3),(x,y-4)],SIGNAL+3)
+        p.line([(x-3,y),(x+2,y-1)],SIGNAL+2)
+        p.line([(x+5,y),(x+6,y+1)],43)
+        if p.back:
+            p.poly([(x-5,y-4),(x+3,y-5),(x+4,y),(x-3,y+2)],41,None)
+            p.line([(x-3,y-2),(x+1,y-3)],43)
+        if stage==1:
+            p.poly([(10,sh-4),(14,sh-4),(15,sh+14),(11,sh+17)],40)
+            for yy in range(sh,sh+13,4):p.line([(11,yy),(14,yy+1)],GOLD)
+    else:
+        y=-34+s
+        if p.back:
+            # Carried forward: the stock/receiver is occluded by the back.
+            p.line([(-10,y-2),(-19,y-4)],40,3)
+            p.line([(-13,y-3),(-19,y-5)],43)
+        elif stage==0:
+            # Compact machine pistol held low, with a clear grip and short muzzle.
+            p.poly([(-17,y-5),(-6,y-5),(-4,y-3),(-6,y),(-8,y),
+                    (-7,y+5),(-11,y+5),(-12,y),(-18,y-1)],40)
+            p.line([(-16,y-4),(-7,y-4)],43)
+            p.line([(-18,y-4),(-20,y-4)],INK,2)
+            p.line([(-10,y+1),(-9,y+3)],HUMAN+2,2)
+            p.line([(-7,y-2),(-6,y-2)],SIGNAL+2)
+        else:
+            # Rifle stock at the shoulder side, magazine below, barrel to the left.
+            end=-21 if stage==2 else -18
+            p.poly([(10,y-5),(10,y+1),(4,y-1),(-7,y-1),(-8,y+5),
+                    (-11,y+4),(-10,y-1),(-15,y-2),(-15,y-6),(4,y-6)],40)
+            p.line([(-14,y-5),(5,y-5)],43)
+            p.line([(-15,y-4),(end,y-4)],41,3)
+            p.line([(-15,y-5),(end,y-5)],43)
+            p.line([(end,y-5),(end,y-3)],INK,2)
+            p.line([(-5,y-8),(2,y-8)],40,3)
+            p.line([(-5,y-9),(-1,y-9)],SIGNAL+3)
+            p.line([(-11,y-1),(-8,y)],HUMAN+2,2)
+            p.line([(3,y),(5,y+1)],43 if stage==1 else HUMAN+2,2)
+            p.line([(-2,y-3),(1,y-3)],41)
+            if stage==2:p.line([(end+3,y-4),(end,y-4)],43,2)
+    return p.finish()
+
+
+def cyber_drone(facing,phase,stage):
+    p=batch4_figure(facing,phase)
+    p.im.putpalette(BATCH5_PALETTE)
+    if p.side:p.sx=.72
+    p.base=76
+    p.bob=[1,-1,0][phase]
+    s=p.step
+    # Mechanical fans stay sharp. Blade angle alternates without blurred disks.
+    def fan(x,y,w):
+        p.poly([(x-w,y),(x-w+2,y-3),(x+w-2,y-3),(x+w,y),
+                (x+w-2,y+3),(x-w+2,y+3)],40)
+        p.line([(x-w+2,y-2),(x+w-2,y-2)],43)
+        p.line([(x-w+2,y+1),(x+w-2,y+1)],41)
+        p.line([(x-w+2,y+s),(x+w-2,y-s)],SIGNAL+2)
+        p.line([(x,y-2),(x,y+2)],40)
+        p.line([(x,y),(x+1,y)],44)
+    if stage==0:
+        # Small exposed quadcopter, camera gimbal lower and forward of its hull.
+        for x,y in [(-11,-16),(9,-19),(-13,-4),(12,-7)]:
+            p.line([(0,-10),(x,y)],40,3)
+            p.line([(0,-11),(x,y-1)],42)
+            fan(x,y,6 if not p.side else 5)
+        p.poly([(-5,-16),(1,-18),(6,-13),(5,-7),(0,-3),(-5,-6)],40)
+        p.poly([(-4,-15),(0,-16),(4,-13),(1,-9),(-4,-10)],43,None)
+        p.line([(-3,-15),(0,-16)],45)
+        p.line([(-4,-6),(-6,0),(-3,1)],41)
+        p.line([(4,-6),(6,-1),(9,-1)],41)
+        x=-3 if not p.side else -7
+        p.plate(x,-2,4,6,40)
+        if not p.back:
+            p.line([(x-2,-4),(x+1,-4)],SIGNAL+1,3)
+            p.line([(x-1,-5),(x,-5)],SIGNAL+4)
+    elif stage==1:
+        # Swept armored kite with paired duct fans and an underslung weapon.
+        p.poly([(-20,-17),(-13,-25),(-6,-23),(0,-30),(6,-26),(14,-27),
+                (20,-19),(13,-14),(6,-12),(4,-4),(-5,-2),(-10,-12)],40)
+        p.poly([(-17,-18),(-12,-23),(-7,-21),(-3,-13),(-8,-12)],BLUE+2,None)
+        p.poly([(6,-24),(13,-25),(17,-20),(11,-17),(5,-16)],BLUE+1,None)
+        p.line([(-17,-18),(-12,-23),(-8,-22)],43)
+        p.line([(7,-24),(13,-25),(16,-21)],43)
+        fan(-13,-16,6);fan(12,-20,6)
+        p.poly([(-5,-24),(0,-28),(5,-22),(5,-10),(1,-4),(-4,-7)],BLUE)
+        p.poly([(-3,-23),(0,-26),(2,-22),(1,-11),(-3,-9)],BLUE+2,None)
+        p.line([(-2,-22),(-1,-17)],GOLD)
+        p.line([(-4,-7),(-9,0)],40,4)
+        p.line([(-4,-8),(-8,-1)],43)
+        if not p.back:p.line([(-4,-12),(-1,-12)],SIGNAL+3,2)
+    else:
+        # Large annular surveillance platform, with genuine transparent center.
+        outer=[(-21,-24),(-15,-34),(-4,-38),(9,-36),(18,-30),(21,-21),
+               (17,-13),(6,-8),(-8,-9),(-18,-15)]
+        p.poly(outer,40)
+        p.poly([(-19,-24),(-13,-32),(-3,-35),(9,-33),(17,-28),(18,-22),
+                (13,-16),(5,-13),(-7,-14),(-16,-19)],42,None)
+        p.poly([(-12,-24),(-8,-28),(0,-30),(8,-28),(12,-24),(10,-20),
+                (3,-18),(-6,-19)],0,INK)
+        p.line([(-18,-26),(-13,-32),(-3,-35),(8,-33)],44)
+        p.line([(-15,-18),(-7,-14),(5,-13),(13,-16)],41,2)
+        for x,y in [(-17,-24),(15,-25),(-1,-34)]:
+            p.line([(x-2,y),(x+2,y)],SIGNAL+3)
+        # Suspended core hangs from three struts inside the ring.
+        p.line([(-10,-23),(-3,-18),(0,-12)],40,2)
+        p.line([(11,-23),(5,-18),(3,-12)],40,2)
+        p.plate(0,-3,6,13,BLUE)
+        p.line([(-4,-13),(2,-14)],BLUE+3)
+        if not p.back:
+            p.plate(-2,-5,4,6,SIGNAL)
+            p.line([(-4,-9),(-2,-9)],SIGNAL+4)
+        else:p.line([(-3,-8),(3,-8)],41,2)
+        for x in (-12,11):
+            p.line([(x,-14),(x,-4),(x-2,-1)],40,3)
+            p.line([(x,-13),(x,-6)],43)
+    if p.back:
+        p.line([(-2,-16),(2,-16)],EMBER,2)
+    if p.side:
+        # Profile lens projects beyond the hull while the rear has an antenna.
+        p.line([(-9,-9),(-13,-7)],40,3)
+        p.line([(-14,-8),(-14,-6)],SIGNAL+3)
+        p.line([(7,-17),(10,-24),(10,-28)],41)
+    return p.finish()
+
+
+def batch5_painter(cid):
+    family,stage=divmod(list(BATCH5).index(cid),3)
+    if family==0:return lambda f,p:gorger(f,p,stage)
+    if family==4:return lambda f,p:cyber_drone(f,p,stage)
+    return lambda f,p:cyber_person(f,p,['security','shooter','hacker'][family-1],stage)
+
+
+def batch5_review():
+    credits=[]
+    ids=list(BATCH5)
+    contact=Image.new('RGB',(4*256,5*416),'#45484a')
+    d=ImageDraw.Draw(contact)
+    for row in range(5):
+        for col,cid in enumerate(ids[row*3:row*3+3]+['gnoll']):
+            im=Image.open(ART/(cid+'-walk.png')).convert('RGBA')
+            stand=im.crop((48,0,96,96)).resize((192,384),Image.Resampling.NEAREST)
+            contact.paste(stand,(col*256+32,row*416),stand)
+            d.text((col*256+8,row*416+390),cid,fill='#eee8d2')
+    contact.save(JOB/'contact-sheet-x4.png')
+    credits.append('- `contact-sheet-x4.png` — generated by script; nearest-neighbour x4, with gnoll reference.')
+    gnoll=Image.open(ART/'gnoll-walk.png').convert('RGBA').crop((48,0,96,96))
+    for cid in ids:
+        im=Image.open(ART/(cid+'-walk.png')).convert('RGBA')
+        allviews=Image.new('RGBA',(192,4*100),'#45484a')
+        for facing,label in enumerate(['down','left','right','up']):
+            plate=Image.new('RGBA',(192,100),'#45484a')
+            plate.alpha_composite(im.crop((0,facing*96,144,(facing+1)*96)),(0,4))
+            plate.alpha_composite(gnoll,(144,4))
+            allviews.alpha_composite(plate,(0,facing*100))
+            plate=plate.resize((1536,800),Image.Resampling.NEAREST).convert('RGB')
+            ImageDraw.Draw(plate).text((8,6),f'{cid} / {label} / step - stand - step / x8 | gnoll',fill='#eee8d2')
+            name=f'{cid}-{label}-x8.png';plate.save(JOB/name)
+            credits.append(f'- `{name}` — generated by script; nearest-neighbour x8, with gnoll reference.')
+        allviews=allviews.resize((1536,3200),Image.Resampling.NEAREST).convert('RGB')
+        for row,label in enumerate(['down','left','right','up']):
+            ImageDraw.Draw(allviews).text((8,row*800+6),f'{cid} / {label} / x8 | gnoll',fill='#eee8d2')
+        name=f'{cid}-all-frames-x8.png';allviews.save(JOB/name)
+        credits.append(f'- `{name}` — generated by script; twelve frames at nearest-neighbour x8, with gnoll reference.')
+    (JOB/'CREDITS.md').write_text('# Batch 5 review images\n\nGnoll reference retains its existing provenance.\n\n'+'\n'.join(credits)+'\n')
+
+
+def batch5_register():
+    import json
+    from pathlib import Path
+    from inventory import families,find,write_report
+    path=ART/'pack.json'
+    pack=json.loads(path.read_text())
+    names={spec[0] for spec in BATCH5.values()}
+    for c in pack['creatures']:
+        if c['id'] not in BATCH5:c['match']=[n for n in c['match'] if n not in names]
+    creatures={c['id']:c for c in pack['creatures']}
+    sheets={s['id']:s for s in pack['sheets']}
+    for cid,(name,size,w,h) in BATCH5.items():
+        c={'id':cid,'match':[name],'size':size,'w':w,'h':h,'frames':3,
+           'variants':[{'sheet':cid+'-walk','x':0,'y':0}]}
+        # Drones hover in their default pose; the same cycle serves airborne boards.
+        if cid in list(BATCH5)[12:]:c['fly']=[{'sheet':cid+'-walk','x':0,'y':0}]
+        entry={'id':cid+'-walk','png':f'/api/game-tile-packs/creatures/builtin/sheet/{cid}-walk.png',
+               'width':144,'height':384}
+        if cid in creatures:assert creatures[cid]==c,cid
+        else:pack['creatures'].append(c)
+        if entry['id'] in sheets:assert sheets[entry['id']]==entry,cid
+        else:pack['sheets'].append(entry)
+    path.write_text(json.dumps(pack,separators=(',',':'),ensure_ascii=False)+'\n')
+    path=ART/'CREDITS.md';text=path.read_text()
+    for cid in BATCH5:
+        if f'`{cid}-walk.png`' not in text:
+            text+=f'- `{cid}-walk.png` — generated by script; native grid drawing, indexed palette.\n'
+    path.write_text(text)
+    baseline=json.loads(Path(__file__).with_name('coverage-before.json').read_text())
+    write_report(pack,baseline,JOB)
+    path=JOB/'MISSING.md'
+    text=path.read_text().replace('this job’s starting coverage','batch 1’s starting coverage')
+    text+='\n## Batch 5 selection and remaining work\n\n'
+    text+='Cyberpunk was chosen for the strongest equipment mismatch: guns, cyberdecks, modern security and flying machines cannot read as fantasy figures. '
+    text+='The current pack actually had no exact cyberpunk name matches (57 missing), rather than mapped fantasy stand-ins. '
+    text+='Four ordinary level-1 families now have all three level forms: shieldbearer, shooter, adept and drone (12 sheets). '
+    text+='There are no encounter-frequency weights to rank these statistically; level availability and ordinary combat roles drove the choice. '
+    text+='Cyberpunk now has 12 bespoke matches and 45 names still missing. Prioritize cutpurse, sellsword, warder and field-medic next.\n\n'
+    text+='The three rejected gorgers are rebuilt: a gaunt hunched crawler, a dirt-stained swollen corpse and a low heaving mound. '
+    text+='Classic fantasy again has 55 names with scripted art and 58 borrowed figures. No combat rules or footprints change. '
+    text+='Drones use their hovering cycle for both variants and fly; all fifteen sheets have 48×96 frames.\n\n'
+    text+='| Setting | Family | Name | Art |\n| --- | --- | --- | --- |\n'
+    for setting in ['high_fantasy','cyberpunk']:
+        for family in families():
+            for name in family['names'].get(setting,[]):
+                cid=find(pack,name)
+                text+=f"| {setting} | {family['id']} | {name} | {cid or 'Missing'} |\n"
+    path.write_text(text)
+
+
+def batch5_main():
+    import os
+    from pathlib import Path
+    global JOB
+    JOB=Path(os.environ.get('SPRITE_JOB_DIR',JOB.parent/'sprites5'))
+    JOB.mkdir(parents=True,exist_ok=True)
+    for cid in BATCH5:sheet(cid+'-walk',batch5_painter(cid))
+    batch5_register()
+    batch5_review()
+
+
 if __name__ == '__main__':
     import sys
-    if '--batch4' in sys.argv:
+    if '--batch5' in sys.argv:
+        batch5_main()
+    elif '--batch4' in sys.argv:
         batch4_main()
     elif '--batch3' in sys.argv:
         batch3_main()
