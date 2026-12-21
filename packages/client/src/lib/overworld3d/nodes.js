@@ -203,6 +203,7 @@ function model(kind, fam, taken, r, lit) {
 }
 
 export function buildNodes(W, nodes, cellToWorld, fam) {
+  if (fam === 'jazz_age') fam = 'medieval';   // 1920s country: herb tufts, ore rocks and log piles as in the old world
   const group = new THREE.Group(); group.name = 'gather-nodes';
   const spark = new THREE.Group(); group.add(spark);
   const byId = new Map();
