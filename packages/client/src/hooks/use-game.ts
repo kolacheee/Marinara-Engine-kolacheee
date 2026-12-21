@@ -1252,9 +1252,10 @@ export function useSaveWorldBand() {
 export function useOverworldWalk() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: { chatId: string; to: string }) =>
+    mutationFn: (data: { chatId: string; to: string; onFoot?: boolean }) =>
       api.post<{ walk: WorldWalk; route: WorldRoute; formatted: string }>(`/game/${data.chatId}/overworld/walk`, {
         to: data.to,
+        ...(data.onFoot ? { onFoot: true } : {}),
       }),
     // The party is where it walked at once, so the overworld never shows it back where it set out.
     onSuccess: (res, variables) => {

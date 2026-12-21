@@ -22,6 +22,7 @@ import {
   worldSiteLocks,
   worldSites,
   worldTrip,
+  worldMeansWithoutFares,
   type GameWorld,
 } from "../../packages/shared/src/index.js";
 import { startFakeProvider } from "./fixtures/fake-provider.js";
@@ -306,6 +307,18 @@ try {
     await app.close();
     await closeDB();
     await standIn.close();
+  }
+
+  // On foot, no fare (Codex playtest 4): the public lines are left out, the party's own ways and the feet stay.
+  {
+    const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "cyberpunk")!);
+    assert.ok(parsed.ok);
+    const kit = parsed.kit;
+    const free = worldMeansWithoutFares(kit, null);
+    assert.ok(free.ways.has("walking") && !free.ways.has("metro") && !free.ways.has("maglev"), [...free.ways].join());
+    assert.ok(!free.kit.some((way) => way.id === "metro"));
+    const owned = worldMeansWithoutFares(kit, { ways: new Set(["walking", "metro", "motorbike"]), kit: kit.travel });
+    assert.deepEqual([...owned.ways].sort(), ["motorbike", "walking"]);
   }
 
   console.log("Overworld sites: trips off the road, gone into from the overworld, closed until the story opens them.");

@@ -863,7 +863,11 @@ export const gameRouteWorldBodySchema = z.object({
   story: z.unknown().optional(),
 });
 
-export const gameRouteOverworldWalkBodySchema = z.object({ to: z.string().min(1).max(16) });
+export const gameRouteOverworldWalkBodySchema = z.object({
+  to: z.string().min(1).max(16),
+  /** Fork: leave the public lines out and go by the party's own ways (on foot), paying no fare. */
+  onFoot: z.boolean().optional(),
+});
 
 export const gameRouteEntryIndexSchema = z.coerce.number().int().nonnegative();
 

@@ -293,6 +293,25 @@ export function worldTripFare(
   };
 }
 
+/** The party's means without the public lines (Codex playtest 4: a walk across town asked for a metro fare and
+ *  offered no way on foot): what a trip that pays no fare may take. A kit whose ways need nothing owned
+ *  (no means of its own) starts from all of its ways. */
+export function worldMeansWithoutFares(
+  kit: { travel: ReadonlyArray<{ id: string; label: string; crosses?: string; speed?: number; needs?: string[] }> },
+  means: WorldTravelMeans | null,
+): WorldTravelMeans {
+  const paid = new Set(
+    kit.travel
+      .filter((way) => !way.needs?.length && WORLD_FARE_WAY.test(`${way.id} ${way.label}`))
+      .map((way) => way.id),
+  );
+  const base = means ?? { ways: new Set(kit.travel.map((way) => way.id)), kit: kit.travel };
+  return {
+    ways: new Set([...base.ways].filter((id) => !paid.has(id))),
+    kit: base.kit.filter((way) => !paid.has(way.id)),
+  };
+}
+
 export function worldLinkBy(link: WorldLink, means: WorldTravelMeans): WorldLink | null {
   const own = means.kit.find((way) => way.id === link.way);
   if (means.ways.has(link.way)) {

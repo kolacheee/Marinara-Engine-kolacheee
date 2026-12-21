@@ -251,6 +251,7 @@ import {
   worldSupplyFeeds,
   worldVehicleShopGoods,
   worldTripFare,
+  worldMeansWithoutFares,
   worldSupplyShopGoods,
   worldHomeEverydayPrice,
   worldSightRadius,
@@ -13531,7 +13532,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   // days passed on the game's clock, and the walk kept for the next turn to tell the Game Master.
   app.post<{ Params: { chatId: string } }>("/:chatId/overworld/walk", async (req, reply) => {
     const { chatId } = req.params;
-    const { to } = gameRouteOverworldWalkBodySchema.parse(req.body);
+    const { to, onFoot } = gameRouteOverworldWalkBodySchema.parse(req.body);
     const chats = createChatsStorage(app.db);
     const chat = await chats.getById(chatId);
     if (!chat) return notFound(reply, "Chat not found");
@@ -13542,7 +13543,8 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     if (locks.has(to)) return reply.status(400).send({ error: "That place is closed to the party for now." });
     // Only by what the party can take (fork, the owner 2026-12-18): a ship for a sea lane, a flying sword
     // over the peaks; a waystone (or the story) takes it anywhere else.
-    const means = overworldMeans(world, meta, await overworldSupplyList(chatId, meta, world));
+    const ownMeans = overworldMeans(world, meta, await overworldSupplyList(chatId, meta, world));
+    const means = onFoot ? worldMeansWithoutFares(world.kit, ownMeans) : ownMeans;
     const route = here ? worldTrip(world, here, to, means) : null;
     if (!route) {
       const open = here && means ? worldTrip(world, here, to) : null;

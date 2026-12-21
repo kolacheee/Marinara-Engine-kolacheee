@@ -33,6 +33,7 @@ import {
   worldTransportFare,
   worldHomeSaid,
   worldTripFare,
+  worldMeansWithoutFares,
   worldRecipes,
   worldGoodsEffects,
   worldTownJobs,
@@ -571,6 +572,14 @@ export function WorldOverworld({
   const fares = overworld?.fares;
   const tripFare = route && fares ? worldTripFare(kit, route.legs, fares.everyday, fares.members ?? 1).fare : 0;
   const tripBroke = tripFare > 0 && fares?.purse !== undefined && fares.purse < tripFare;
+  // The same trip by the party's own ways, paying no fare, where one makes it (Codex playtest 4).
+  const footRoute = useMemo(
+    () =>
+      route && tripFare > 0 && here && selected
+        ? worldTrip(game, here, selected, worldMeansWithoutFares(kit, means))
+        : null,
+    [game, here, kit, means, route, selected, tripFare],
+  );
   // Transport lines for hire (fork): each line with an office here and at the chosen place, its days and fare.
   const hireMutation = useOverworldHire();
   const hireOptions = useMemo(() => {
@@ -608,14 +617,14 @@ export function WorldOverworld({
     return closed ? worldWayNeeds(kit, closed.way) : undefined;
   }, [game, here, kit, means, route, selected]);
   const startWalk = useCallback(
-    async (to: string) => {
+    async (to: string, onFoot?: boolean) => {
       if (!canWalk || walkingRef.current) return;
       // Under way from the first click, so a second one while the clock is sent starts nothing.
       walkingRef.current = true;
       await flush();
       let result;
       try {
-        result = await walkMutation.mutateAsync({ chatId, to });
+        result = await walkMutation.mutateAsync({ chatId, to, ...(onFoot ? { onFoot } : {}) });
       } catch (error) {
         walkingRef.current = false;
         toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
@@ -1048,6 +1057,18 @@ export function WorldOverworld({
                   <Footprints size={13} />
                   {t("game.overworld.walk")}
                 </button>
+                {footRoute && (
+                  <button
+                    type="button"
+                    disabled={!canWalk || walking || walkMutation.isPending}
+                    onClick={() => void startWalk(chosen.id, true)}
+                    className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold text-white/85 transition-colors hover:bg-white/10 disabled:opacity-40"
+                    data-component="WorldOverworld.OnFoot"
+                  >
+                    <Footprints size={13} />
+                    {t("game.overworld3d.walkOnFoot", { time: tripText(footRoute.days) })}
+                  </button>
+                )}
               </>
             ) : routeNeeds ? (
               <div className="mt-2 text-white/60" data-component="WorldOverworld.Needs">
