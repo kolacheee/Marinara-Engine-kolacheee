@@ -22,12 +22,14 @@ import {
   dungeonFromGameDungeonMap,
   dungeonWalkable,
   worldBackWallOpening,
+  gameWorldKitFromMetadata,
   worldEdgePiece,
   worldInteriorWallPiece,
   type CharacterFacing,
   type TilePack,
 } from "@marinara-engine/shared";
 import { useDungeonLeave, useDungeonMap, useDungeonStairs, useDungeonWalk } from "../../hooks/use-game";
+import { useChat } from "../../hooks/use-chats";
 import {
   overworldBaseResolution,
   overworldCamera,
@@ -120,6 +122,17 @@ export function DungeonMapView({
   const { t } = useTranslation();
   const { data } = useDungeonMap(chatId, turnKey, true);
   const kept = data?.map ?? null;
+  // The game's setting (its world kit's id) dresses the 3D sets: a modern sewer's strip lights, a wuxia temple.
+  const { data: chatDetail } = useChat(chatId);
+  const setting = useMemo(() => {
+    const raw = (chatDetail?.metadata as Record<string, unknown> | string | undefined) ?? {};
+    try {
+      const meta = (typeof raw === "string" ? JSON.parse(raw || "{}") : raw) as Record<string, unknown>;
+      return gameWorldKitFromMetadata(meta)?.id ?? null;
+    } catch {
+      return null;
+    }
+  }, [chatDetail?.metadata]);
   const guards = useMemo(() => data?.guards ?? [], [data?.guards]);
   // Each walk writes a new record (its `at` moves); the cells, and the base canvas drawn from them, follow
   // the map's layout only.
@@ -680,6 +693,7 @@ export function DungeonMapView({
       >
         {view3d ? (
           <Dungeon3dView
+            setting={setting}
             tilePack={pack === "loading" ? null : pack}
             map={cells}
             at={kept.at}

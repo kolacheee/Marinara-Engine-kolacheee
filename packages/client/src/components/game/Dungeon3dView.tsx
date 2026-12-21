@@ -11,12 +11,15 @@ import type { Dungeon3dApi } from "../../lib/dungeon3d/scene";
 
 export function Dungeon3dView({
   map,
+  setting,
   tilePack,
   at,
   onApi,
   onPick,
 }: {
   map: DungeonMap;
+  /** The game's setting (world kit id): dresses the sets for it; none keeps the generic look. */
+  setting?: string | null;
   tilePack?: TilePack | null;
   /** Where the party stands when the scene is built (moved later through the handle). */
   at: { x: number; y: number };
@@ -43,6 +46,7 @@ export function Dungeon3dView({
           ((navigator as { deviceMemory?: number }).deviceMemory ?? 4) <= 2;
         api = await mountDungeon3d(host, {
           map,
+          setting,
           tilePack,
           at: live.current.at,
           low: weak,
@@ -69,7 +73,7 @@ export function Dungeon3dView({
       live.current.onApi?.(null);
       api?.dispose();
     };
-  }, [map, tilePack]);
+  }, [map, setting, tilePack]);
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#07060a]" data-dungeon3d={state}>
