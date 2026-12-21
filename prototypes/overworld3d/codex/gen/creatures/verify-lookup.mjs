@@ -202,10 +202,10 @@ for (const id of faunaIds) {
     }
   }
 }
-assert.equal(pack.creatures.length, 524);
-assert.equal(pack.creatures.filter(c => c.fly).length, 120);
+assert.equal(pack.creatures.length, 536);
+assert.equal(pack.creatures.filter(c => c.fly).length, 123);
 assert.equal(faunaCrops, 168);
-console.info(`PASS: batch 13: ${faunaCases.length} shapes and numbered spawns; ${humanControls.length} negative controls; 168 crops; 524 creatures / 120 flyers.`);
+console.info(`PASS: batch 13: ${faunaCases.length} shapes and numbered spawns; ${humanControls.length} negative controls; 168 crops; 536 creatures / 123 flyers.`);
 
 // Batch 14: remaining small fauna, grazers, insects and wuxia summons.
 const batch14Cases = [
@@ -258,5 +258,64 @@ for (const id of batch14Ids) {
   }
 }
 assert.equal(batch14Crops,180);
-assert.equal(pack.sheets.length,640);
-console.info(`PASS: batch 14: ${batch14Cases.length} shape names and numbered spawns; ${batch14Negative.length} negative controls; precedence; 180 crops; 524 creatures / 120 flyers.`);
+assert.equal(pack.sheets.length,655);
+console.info(`PASS: batch 14: ${batch14Cases.length} shape names and numbered spawns; ${batch14Negative.length} negative controls; precedence; 180 crops; 536 creatures / 123 flyers.`);
+
+// Batch 15: fauna profiles and nonhuman elemental shapes; no human role matching.
+const batch15Cases = [
+  ['Ancient Red Kites','red-kite'], ['Marsh Swans','territorial-swan'],
+  ['Wild Mutant Bears','ashback'], ['Scorched Bear','ashback'],
+  ['Young Vane Gliders','vane-glider'], ['Alien Skimmers','vane-glider'], ['Feral Stormskimmers','vane-glider'],
+  ['Hungry Sandworms','dune-swallower'], ['Deep Dune Worm','dune-swallower'], ['Old Dune Swallowers','dune-swallower'],
+  ['Neon Grasshoppers','glow-hopper'], ['Wasteland Locusts','glow-hopper'], ['Luminous Glow Hoppers','glow-hopper'],
+  ['Living Acid Bloom','toxic-bloom'], ['Radioactive Blooms','toxic-bloom'],
+  ['Ancient Reclaimer Blooms','reclaimer-bloom'], ['Cemetery Ivy Haunts','reclaimer-bloom'], ['Living Overgrowth','reclaimer-bloom'],
+  ['Escaped Live Wires','live-wire'], ['Hungry Blackout Storms','live-wire'],
+  ['Haunted Window Frost','window-frost'], ['Living Frost Crystals','window-frost'], ['Giant Snowflakes','window-frost'],
+  ['Hungry Cyclones','rooftop-gale'], ['Dust Tornado','rooftop-gale'], ['Wild Whirlwinds','rooftop-gale'], ['Living Rooftop Gales','rooftop-gale'],
+  ['Ancient Wishing Well Wardens','wishing-well-sprite'], ['Lost Wishing-Well Sprites','wishing-well-sprite'],
+  ['Samadhi Flames','blaze-spirit'], ['Ground Zero Flames','blaze-spirit'],
+  ['Ninefold Tribulations','tempest-colossus'], ['Wild Corona Colossus','tempest-colossus'],
+  ['Cellar Clods','bedrock-spirit'], ['Five Peaks Ancestors','bedrock-spirit'], ['Crater Colossus','bedrock-spirit'],
+  ['Four Seas Sovereigns','undertow-spirit'], ['Flood Widows','undertow-spirit'], ['Drowned Coasts','undertow-spirit'],
+  ['Chrome Gremlins','swordsong-spirit'], ['Foundry Saints','swordsong-spirit'], ['White Gold Sovereigns','swordsong-spirit'],
+  ['Junkyard Colossus','swordsong-spirit'], ['Hounds of the Last Gate','mastiff'], ['Lurcher Alphas','mastiff'],
+  ['Old World Sentries','lobby-bulkbot'], ['War Machine Relics','lobby-bulkbot'], ['Tower Sentinels','lobby-bulkbot'],
+  ['Sky Warden Relics','gnatcam'],
+];
+for (const [name,id] of batch15Cases) for(const suffix of ['', ' SPAWN #3']) {
+  assert.equal(lookup.findCreatureArt(pack,{name:name+suffix})?.id,id,name+suffix);
+}
+const batch15Negative = ['Bear Handler','Red Kite Falconer','Kite Flyer','Swan Keeper',
+  'Glider Pilot','Vane Glider Mechanic','Sandworm Rider','Grasshopper Farmer','Locust Priest',
+  'Toxic Bloom Researcher','Ivy Haunt Summoner','Live Wire Technician','Snowflake Collector',
+  'Frost Crystal Mage','Cyclone Captain','Wishing Well Priest','Well Warden','Temple Warden',
+  'Dune Soldier','Swansea','Wireman','Storm Chaser','Rooftop Gunner','Tower Guard',
+  'Bureau Captain','Hired Muscle','Ruin Brute','Lumbering Mutant',
+  'No Swans','Not a Sandworm','Without a Cyclone','No Live Wires','Not a Wishing Well Sprite'];
+for(const name of batch15Negative) assert.equal(lookup.findCreatureArt(pack,{name}),null,name);
+assert.equal(lookup.findCreatureArt({...pack,id:'local/custom'},{name:'Marsh Swans'}),null);
+assert.equal(lookup.findCreatureArt(pack,{name:'Marsh Swans',rulesetId:'5e-2014',
+  creature:{catalogId:'creatures',entryId:'goblin'}})?.id,'goblin');
+const batch15Exact={...pack,creatures:[{...pack.creatures[0],id:'custom-swan',match:['Marsh Swan']},...pack.creatures]};
+assert.equal(lookup.findCreatureArt(batch15Exact,{name:'Marsh Swan Spawn #2'})?.id,'custom-swan');
+assert.equal(lookup.findCreatureArt({...pack,creatures:pack.creatures.filter(c=>c.id!=='red-kite')},{name:'Ancient Red Kite'}),null);
+const batch15Ids=['ashback','red-kite','territorial-swan','vane-glider','dune-swallower','glow-hopper',
+  'toxic-bloom','reclaimer-bloom','live-wire','window-frost','rooftop-gale','wishing-well-sprite'];
+let batch15Crops=0;
+for(const id of batch15Ids){
+  const c=pack.creatures.find(c=>c.id===id);assert(c,id);
+  for(const name of c.match){
+    assert.equal(lookup.findCreatureArt(pack,{name:name.toUpperCase()+' #2'})?.id,id,name);
+    assert.equal(pack.creatures.filter(c=>c.match.includes(name)).length,1,name);
+  }
+  for(const [row,facing] of schema.CREATURE_FACINGS.entries())for(const step of [0,1,2]){
+    for(const flying of c.fly?[false,true]:[false]){
+      assert.deepEqual(lookup.creatureArtFrame(pack,c,0,facing,step,flying),{
+        sheet:`${id}-${flying?'fly':'walk'}`,sx:step*48,sy:row*96,sw:48,sh:96,
+      });batch15Crops++;
+    }
+  }
+}
+assert.equal(batch15Crops,180);
+console.info(`PASS: batch 15: ${batch15Cases.length} shape names and numbered spawns; ${batch15Negative.length} negative controls; precedence; 180 crops; 536 creatures / 123 flyers / 655 sheets.`);
