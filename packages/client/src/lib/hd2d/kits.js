@@ -482,6 +482,20 @@ export function makeKit(name, h) {
       if (prop === 'shelf' && scrap) colors.kit_timber = M.metal.color;
       colors.kit_led = cyb ? P.glow2 || P.glow : 0x9ad8ff;
     }
+    if (batch4Props.has(prop)) {
+      colors.kit_timber = space ? white.color : cyb ? M.dark.color : M.wood.color;
+      colors.kit_body = prop === 'rack' ? 0xc8ced6 : prop === 'chest' ? (space ? 0x5a6a7a : cyb ? 0x2a2c34 : scrap ? 0x4a5a3a : 0x8a9aa8) : prop === 'sbench' ? M.stone.color : prop === 'saunabench' ? 0x6a6660 : space ? white.color : cyb ? 0x4a4e5a : scrap ? M.metal.color : 0xe8e8e4;
+      colors.kit_fabric = prop === 'sickbed' ? 0x9ab8c8 : P.fabric[2];
+      if (prop === 'saunabench') colors.kit_timber = 0xc89a60;
+    }
+    if (prop.startsWith('eastern_')) {
+      colors.kit_timber = prop === 'eastern_medchest' ? 0x7a5234 : M.dark.color;
+      colors.kit_body = prop === 'eastern_medchest' ? 0x8a6040 : P.lacquer;
+      colors.kit_fabric = P.fabric[2];
+      colors.kit_seam = new THREE.Color(P.fabric[2]).multiplyScalar(.82);
+      colors.kit_goods0 = 0xc8b070; colors.kit_goods1 = 0xd8c890; colors.kit_goods2 = 0x8ab8a0;
+      colors.kit_trim = 0xc8a040; colors.linen = 0xe8dcc0;
+    }
     if (colors[slot] !== undefined) m.color.set(colors[slot]);
     // Preserve vertex AO and the mapped pixel textures; only this kit's clones change.
     if (slot === 'kit_pink' || slot === 'kit_led') m.emissive.copy(m.color);
@@ -495,6 +509,7 @@ export function makeKit(name, h) {
   // Prefix avoids replacing the medieval wardrobe/bed vocabulary in models.js.
   const householdProps = new Set(['chair', 'desk', 'bed', 'washstand', 'settle', 'cupboard', 'closestool', 'counter', 'wardrobe', 'dresser', 'worktop', 'stove']);
   const batch3Props = new Set(['bathtub', 'shower', 'privy', 'capsule', 'bunk', 'forge', 'lathe', 'oven', 'sideboard', 'shelf', 'pew', 'loom']);
+  const batch4Props = new Set(['rack', 'sickbed', 'chest', 'sbench', 'wheel', 'mortar', 'laver', 'saunabench']);
   const propBounds = (left, right, bottom, top, rear, front) => [right - left, top - bottom, front - rear, (left + right) / 2, bottom, (rear + front) / 2];
   const layouts = {
     bathtub: (w, d) => { const L = Math.max(w, d) * .8, W = Math.min(w, d) * .6, extra = name === 'cyber' || name === 'space' ? .025 : 0; return [L + extra, .77, W, extra / 2, 0, 0, d >= w]; },
@@ -572,6 +587,41 @@ export function makeKit(name, h) {
     };
     // Composite builders (table chairs, civic chair rows, trough, hearth) use C.
     if (householdProps.has(prop) || batch3Props.has(prop)) C[prop] = build2[prop];
+  }
+
+  // Batch 4 has its own eastern assets; those names never replace modern props.
+  const nextLayouts = name === 'eastern' ? {
+    bed: (w, d) => propBounds(-.4 * w, .4 * w, 0, .225, Math.min(-.43 * d, .02 - .35 * d), Math.max(.43 * d, .02 + .35 * d)),
+    settle: (w, d) => propBounds(-.47 * w, .47 * w, 0, .82, Math.min(-.35 * d, -.33 * d - .025, -.15), Math.max(.35 * d, .15)),
+    cupboard: (w, d) => propBounds(-.43 * w, .43 * w, .05, 1.81, -.45 * d, Math.max(.15 * d, .13 * d + .035)),
+    medchest: (w, d) => { const jars = Math.round(w * 2); return propBounds(-.47 * w, Math.max(.47 * w, jars ? -.47 * w + .2 + (jars - 1) * .45 + .08 : 0), 0, jars ? 2.1 : 1.9, Math.min(-.44 * d, -.22 * d - .08), Math.max(.045, -.22 * d + .08)); },
+  } : {
+    rack: (w, d) => propBounds(-.44 * w, Math.max(.44 * w, .43 * w + .01), 0, 1.85, -.5 * d, .013),
+    sickbed: (w, d) => { const W = Math.min(w, d) * .62, L = Math.max(w, d) * .85; return [...propBounds(-W / 2 - .33, W / 2 + .18 + .12 * Math.cos(Math.PI / 10), 0, 1.6, -L / 2 - .005, L / 2), w > d]; },
+    chest: (w, d) => propBounds(Math.min(-.41 * w, -.28 * w - .03), Math.max(.41 * w, .28 * w + .03), 0, .46, -.29 * d, Math.max(.29 * d, .28 * d + .01)),
+    sbench: (w, d) => [.98 * w, .49, .55 * d, 0, 0, -.2 * d],
+    wheel: () => [.8, 1.03, .45, 0, 0, 0],
+    mortar: () => [.9, 1.2, .55, 0, 0, -.05],
+    laver: (w, d) => propBounds(-.46 * w, .46 * w, 0, 1.175, Math.min(-.425 * d, -.4 * d - .015, -.35 * d - .06, -.38 * d - .025), Math.max(.025 * d, -.02 * d + .025)),
+    saunabench: (w, d) => propBounds(Math.min(-.48 * w, w / 2 - .45), Math.max(.48 * w, w / 2 - .05), -.005, .93, Math.min(-.5 * d, d / 2 - .45), Math.max(.3 * d + .025, d / 2 - .05)),
+  };
+  for (const [prop, layout] of Object.entries(nextLayouts)) {
+    const fallback = build2[prop];
+    if (!fallback) continue;
+    const asset = name === 'eastern' ? 'eastern_' + prop : prop;
+    build2[prop] = (w, d, ...args) => {
+      if ((prop === 'rack' && name === 'cyber') || (prop === 'sickbed' && name === 'scrap')) return fallback(w, d, ...args);
+      const model = cloneGLB('kit_' + asset);
+      if (!model) return fallback(w, d, ...args);
+      const [width, height, depth, x, y, z, turn] = layout(w, d);
+      model.scale.set(width, height, depth); model.position.set(x, y, z);
+      model.traverse(o => { if (o.isMesh) o.material = propMaterial(asset, o.material); });
+      const g = new THREE.Group(); g.name = asset; g.add(model);
+      if (turn) g.rotation.y = Math.PI / 2;
+      if (prop === 'chest' && (P.strips || P.neon)) box(w * .4, .02, .01, glowM(P.glow2 || P.glow, 2), 0, .3, d * .28, g).castShadow = false;
+      return g;
+    };
+    if (name === 'eastern') E[prop] = build2[prop]; else C[prop] = build2[prop];
   }
 
   if (false) { const t = ptex('cyberline', (px) => { px('#000000', 0, 0, 32, 32); px('#ff3ab0', 0, 26, 32, 1); px('#40e8ff', 0, 4, 32, 1); });   // a pink line low on the wall, a cyan one high
