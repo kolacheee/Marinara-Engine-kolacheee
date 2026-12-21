@@ -1479,8 +1479,8 @@ function buildWorld(spec, day, season, arriveAt) {
     const used = []; for (let i = 0, tries = 0; folk.length < 0 && tries < 400; tries++) { const sp = spots[Math.floor(r() * spots.length)]; if (Math.abs(sp[0] - start[0]) + Math.abs(sp[1] - start[1]) < 4 || used.some(([a, b]) => Math.abs(a - sp[0]) + Math.abs(b - sp[1]) < 3)) continue; used.push(sp);
       const kid = i % 7 === 3, tx = pickTex(sp[0] + .5, sp[1] + .5), C = mkCharT(tx, sp, kid ? .82 : 1.15); C.tex = tx; C.home = sp; C.wait = r() * 3; C.speed = kid ? 2.2 : 1.1 + r() * .5; folk.push(C); i++; }
     // a merchant behind each stall, guards either side of the gate: they stand
-    for (const [sx, sz] of stallSpots) if (at(Math.floor(sx), Math.floor(sz)) === 'square') { const tx = pickTex(sx - 1.3, sz + .5), C = mkCharT(tx, [Math.floor(sx - 1.3), Math.floor(sz + .5)]); C.tex = tx; C.pos.set(sx - 1.3, sz + .5); C.home = null; folk.push(C); }
-    for (const G of P.gates) for (const u of [G.u - .35, G.u + 3.35]) { if (G.dir !== 's' && G.dir !== 'n') continue; const z = G.dir === 's' ? G.line - .7 : G.line + 1.7; const C = mkCharT(guardTex, [Math.floor(u), Math.floor(z)]); C.pos.set(u, z); C.home = null; folk.push(C); } }
+    for (const [sx, sz] of stallSpots) if (at(Math.floor(sx), Math.floor(sz)) === 'square') { const tx = pickTex(sx - 1.3, sz + .5), C = mkCharT(tx, [Math.floor(sx - 1.3), Math.floor(sz + .5)]); C.tex = tx; C.pos.set(sx - 1.3, sz + .5); C.home = null; C.stall = true; folk.push(C); }
+    for (const G of P.gates) for (const u of [G.u - .35, G.u + 3.35]) { if (G.dir !== 's' && G.dir !== 'n') continue; const z = G.dir === 's' ? G.line - .7 : G.line + 1.7; const C = mkCharT(guardTex, [Math.floor(u), Math.floor(z)]); C.pos.set(u, z); C.home = null; C.guard = true; folk.push(C); } }
   party.forEach((C, i) => { C.pos.set(start[0] + .5 + (i % 2 ? .3 : -.3) * (i ? 1 : 0), start[1] + .5 + i * .7); });
   const where = (x, y) => { const k = at(x, y); if (zoneName.get(I(x, y))) return zoneName.get(I(x, y));
     const d = P.district(x, y), SN = { poor: 'Tanner Row', craft: 'Smiths’ Street', ware: 'Warehouse Lane', cottage: P.basis === 'fishing' ? 'Shore Lane' : 'Back Lane', miner: 'Miners’ Row', rich: 'Bell Street', common: 'Bell Street' };
@@ -1614,11 +1614,13 @@ vEmissiveMapUv.x = (mix(vEmissiveMapUv.x, 1. - vEmissiveMapUv.x, aFlip) + aLook)
         Pv.set(ax[i], .012 + gy, ay[i] + .07); Sv.set(1.5 * s, 1, .9 * s); M.compose(Pv, Q0, Sv); blobs.setMatrixAt(i, M); }
       mesh.instanceMatrix.needsUpdate = true; blobs.instanceMatrix.needsUpdate = true; flipA.needsUpdate = true; };
     update(0, [], S.hour);
-    return { get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf };
+    // the one out of doors nearest a spot (E speaks to them), or null
+    const nearest = (x, y, r) => { let best = null, bd = r; for (let i = 0; i < n; i++) { if (st[i] === ST_IN) continue; const d = Math.hypot(ax[i] - x, ay[i] - y); if (d < bd) { bd = d; best = { i, kid: P_role[i] === 2, d }; } } return best; };
+    return { get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf, nearest };
   })();
   const walkF = new Float32Array(MW * MH * 2); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y), w = WALKK.has(k) ? (!P.walls || P.walls.old || P.walls.ins[y * MW + x] ? 1 : .5) : 0; walkF[(y * MW + x) * 2] = w; walkF[(y * MW + x) * 2 + 1] = hAt(x + .5, y + .5); }
   const lo = P.brief && HA ? Math.min(...P.brief.corners) : 0;
-  return { ext, walkF, lo, solids, blockedCell, top, topW, hAt, scene, hits, path, canWalk, cellFree, lead, party, folk, crowd, sun, rim, pool, assign, partyLight, puffs, where, day, I, P };
+  return { ext, walkF, lo, solids, blockedCell, top, topW, hAt, scene, hits, path, canWalk, cellFree, lead, party, folk, crowd, sun, rim, pool, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots };
 }
 
 // ---------- camera and post (as the dungeon walk) ----------
@@ -1715,7 +1717,7 @@ function fill() { opts.onLabel?.(world ? world.P.label : ''); }
 
 const keys = new Set();
 const DIRS = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
-on(window, 'keydown', (e) => { if (!owns()) return; if (IN && !e.repeat && IN.W.press(e.code)) { e.preventDefault(); return; } if (e.code === 'KeyE' && !e.repeat && !IN && world) { const c = flapNear(.55); if (c) { enterHouse(c, { cellar: true }); e.preventDefault(); return; } const h = doorNear(1.0); if (h) { enterHouse(h); e.preventDefault(); return; } }
+on(window, 'keydown', (e) => { if (!owns()) return; if (IN && !e.repeat && IN.W.press(e.code)) { e.preventDefault(); return; } if (e.code === 'KeyE' && !e.repeat && !IN && world) { const c = flapNear(.55); if (c) { enterHouse(c, { cellar: true }); e.preventDefault(); return; } const h = doorNear(1.0); if (h) { enterHouse(h); e.preventDefault(); return; } const who = talkNear(); if (who) { opts.onTalk?.(who); e.preventDefault(); return; } }
   // wherever focus drifted (the city map, the seed box, the page itself), a movement key hands it back to the game view so held letters never open the accent picker
   if (DIRS[e.code] && !(document.activeElement instanceof HTMLSelectElement)) { keys.add(e.code); world && (world.lead.queue = []); e.preventDefault(); e.stopPropagation(); } }, { capture: true });
 on(window, 'keyup', (e) => keys.delete(e.code));
@@ -1870,6 +1872,13 @@ function drawSky(W) { const cv = $('sky'), nav = W && W.P.nav; if (!nav) { cv.hi
 }
 function inward(h) { const [dx, dy] = h.door; if (dy < h.y) return [0, 1]; if (dy > h.y + h.d) return [0, -1]; if (dx < h.x) return [1, 0]; if (dx > h.x + h.w) return [-1, 0]; const ax = h.x + h.w / 2 - dx, ay = h.y + h.d / 2 - dy; return Math.abs(ax) > Math.abs(ay) ? [Math.sign(ax), 0] : [0, Math.sign(ay)]; }
 function flapNear(maxD = .55) { const L = world.lead; let best = null, bd = maxD; for (const h of world.P.HOUSES || []) { if (!h.cellarAt) continue; const d = Math.hypot(h.cellarAt[0] - L.pos.x, h.cellarAt[1] - L.pos.y); if (d < bd) { bd = d; best = h; } } return best; }
+// Who E speaks to with no door at hand (Codex playtests: folk and stalls did nothing): a stall's keeper, a guard, a
+// passer-by. The story is told of it; the Game Master plays them.
+function talkNear() { const W = world; if (!W || !W.lead) return null; const L = W.lead.pos; let best = null, bd = 1.3; const here = () => { try { return NM(W.where(Math.floor(L.x), Math.floor(L.y))) || null; } catch { return null; } };
+  for (const C of W.folk || []) { const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = { kind: C.stall ? 'stall' : C.guard ? 'guard' : 'person', where: here() }; } }
+  for (const [sx, sz] of W.stalls || []) { const d = Math.hypot(sx - L.x, sz - L.y); if (d < bd) { bd = d; best = { kind: 'stall', where: here() }; } }
+  const c = W.crowd?.nearest?.(L.x, L.y, Math.min(bd, 1.1)); if (c) best = { kind: c.kid ? 'child' : 'person', where: here() };
+  return best; }
 function doorNear(maxD = .7) { const L = world.lead; let best = null, bd = maxD; for (const h of [...(world.P.HOUSES || []), world.P.CHURCH, world.P.GUILD, ...(world.P.GATES || []), ...(world.P.WORKS || []), ...(world.P.BENTRY || [])]) { if (!h) continue; if (!h.door) continue; const d = Math.hypot(h.door[0] - L.pos.x, h.door[1] - L.pos.y); if (d < bd) { bd = d; best = h; } } return best; }
 // test hook: walk into a hand-made plan (prop sheets)
 // a modern setting's lodging is a hotel block, not the coaching inn round its yard (same lot, its own plan)
@@ -1901,7 +1910,7 @@ function inTick(dt, force) { const { W } = IN; let vx = 0, vy = 0; for (const k 
   const [rn, ln] = W.roomName(), key = rn + ln; if (key !== IN.lastRoom) { IN.lastRoom = key; $('where').innerHTML = `${rn || '…'}<small>${ln}</small>`; }
   cam.position.lerp(W.camGoal(IN.zEff), force ? 1 : Math.min(1, dt * 5)); W.lookAt(cam, IN.zEff);
   if (W.exited) leaveHouse(); }
-const __in = { PLANNERS, planKeep, planGuild, inward, enterHouse, enterPlan, flapNear, get IN() { return IN; }, leaveHouse, doorNear, inTick }; const __walk = { Raycaster: THREE.Raycaster, get worlds() { return worlds; }, get gtao() { return gtao; }, get composer() { return composer; }, renderer, U, step: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } composer.render(); }, stepNR: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } }, get world() { return world; }, get cam() { return cam; }, keys, S, load };
+const __in = { PLANNERS, planKeep, planGuild, inward, enterHouse, enterPlan, flapNear, talkNear, get IN() { return IN; }, leaveHouse, doorNear, inTick }; const __walk = { Raycaster: THREE.Raycaster, get worlds() { return worlds; }, get gtao() { return gtao; }, get composer() { return composer; }, renderer, U, step: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } composer.render(); }, stepNR: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } }, get world() { return world; }, get cam() { return cam; }, keys, S, load };
 setWeather(S.weather || 'clear');
 
 Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, season: opts.season || S.season, hq: opts.hq ?? S.hq });

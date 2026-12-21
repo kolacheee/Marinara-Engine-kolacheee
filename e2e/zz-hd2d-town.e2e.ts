@@ -307,6 +307,36 @@ test(`HD-2D ${SIZE} opens from the overworld`, async ({ page, request }, testInf
         { timeout: 20_000 },
       )
       .toContain("home, the house on");
+    // E beside a market stall, no door at hand: the party goes up to it, told on the next turn.
+    const stall = await page.evaluate(() => {
+      const w = window as unknown as {
+        __hd2d: {
+          world: { stalls?: Array<[number, number]>; lead: { pos: { set: (x: number, y: number) => void } } };
+          __in: { talkNear: () => { kind: string } | null };
+        };
+      };
+      const spot = w.__hd2d.world.stalls?.[0];
+      if (!spot) return null;
+      w.__hd2d.world.lead.pos.set(spot[0], spot[1] + 0.9);
+      return w.__hd2d.__in.talkNear();
+    });
+    console.log("stall", JSON.stringify(stall));
+    if (stall) {
+      expect(stall.kind).toBe("stall");
+      await page.evaluate(() => (document.querySelector('[data-testid="hd2d-town"] canvas') as HTMLCanvasElement | null)?.focus());
+      await page.keyboard.press("e");
+      await expect
+        .poll(
+          async () =>
+            (
+              (await (await request.get(`/api/game/${chatId}/town`)).json()) as {
+                town: { visit: { label?: string } | null };
+              }
+            ).town.visit?.label ?? "",
+          { timeout: 20_000 },
+        )
+        .toContain("market stall");
+    }
     // Sold again from its Home card: the Engine pays (the asking price less a fifth), what was kept there
     // comes back, and the sale waits for the next reply.
     await page.evaluate((key) => {

@@ -38,6 +38,8 @@ export interface Hd2dTownOptions {
   busyText?: string;
   debug?: boolean;
   onEnter?: (door: Hd2dDoor) => void;
+  /** E with no door at hand, beside a stall, a guard or a passer-by: who, and the street. */
+  onTalk?: (who: { kind: "stall" | "guard" | "person" | "child"; where: string | null }) => void;
   onExit?: () => void;
   onWhere?: (where: Hd2dWhere) => void;
   onReady?: () => void;

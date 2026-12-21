@@ -401,6 +401,29 @@ export function Hd2dTownView({
               },
             );
           },
+          // E beside a stall, a guard or a passer-by: the story is told the party goes up to them, as a door is.
+          onTalk: (who) => {
+            if (!live.current.canWalk) return;
+            const label =
+              (who.kind === "stall"
+                ? "a market stall and its keeper"
+                : who.kind === "guard"
+                  ? "the guards at the gate"
+                  : who.kind === "child"
+                    ? "a child at play"
+                    : "a passer-by") + (who.where ? ` (${who.where})` : "");
+            const walked = walkedRef.current + (apiRef.current?.takeWalked() ?? 0);
+            walkedRef.current = 0;
+            keepSpot();
+            visitMutation.mutate(
+              { chatId, to: WORLD_TOWN_SPOT, label, walked },
+              {
+                onSuccess: () => toast.success(t("game.town.approached", { name: label })),
+                onError: (error) =>
+                  toast.error(error instanceof Error && error.message ? error.message : t("game.town.walkFailed")),
+              },
+            );
+          },
           onSave: () => keepSpot(),
           onReady: () => {
             if (cancelled) return;
