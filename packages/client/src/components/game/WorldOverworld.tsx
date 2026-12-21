@@ -16,6 +16,7 @@ import {
   worldWayNeeds,
   type WorldTravelMeans,
   type GameWorld,
+  type TilePack,
   type WorldPlace,
   environmentHeldCells,
   worldSeasonCells,
@@ -76,6 +77,7 @@ export type WorldOverworldHandle = OverworldClockHandle;
 interface WorldOverworldProps {
   chatId: string;
   game: GameWorld;
+  tilePack?: TilePack | null;
   /** Changes after each turn, so where the party is is read again. */
   turnKey: string | null;
   /** The game's clock, as the chat has it. */
@@ -109,6 +111,7 @@ const centre = (place: WorldPlace): Point => ({
 export function WorldOverworld({
   chatId,
   game,
+  tilePack,
   turnKey,
   time,
   clockRunning,
@@ -725,6 +728,7 @@ export function WorldOverworld({
       >
         <Overworld3dView
           game={game}
+          tilePack={tilePack}
           time={time}
           party={roamAt ?? (homeAt ? homeAt.at : null)}
           onApi={setScene3d}

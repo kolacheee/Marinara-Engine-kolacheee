@@ -1,4 +1,4 @@
-import type { DungeonMap } from "@marinara-engine/shared";
+import type { DungeonMap, TilePack } from "@marinara-engine/shared";
 
 export interface Dungeon3dApi {
   /** Walk the party along these cells (from where it stands) in `ms`; resolves when it arrives. */
@@ -13,6 +13,8 @@ export interface Dungeon3dApi {
 
 export interface Dungeon3dOptions {
   map: DungeonMap;
+  /** Resolved Experience/library dungeon pack. */
+  tilePack?: TilePack | null;
   at: { x: number; y: number };
   low?: boolean;
   zoom?: number;

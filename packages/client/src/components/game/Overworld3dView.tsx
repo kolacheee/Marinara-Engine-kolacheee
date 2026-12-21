@@ -12,6 +12,7 @@ import {
   worldDrawnSeason,
   worldOverworld3dData,
   type GameWorld,
+  type TilePack,
   type WorldOverworld3dData,
   type WorldTownHd2dSpec,
 } from "@marinara-engine/shared";
@@ -36,6 +37,7 @@ const SEASONS = ["spring", "summer", "autumn", "winter"] as const;
 
 interface Overworld3dViewProps {
   game: GameWorld;
+  tilePack?: TilePack | null;
   time: { day: number; hour: number; minute: number } | null;
   /** The party's map cell when the scene is built (moved later through the handle). */
   party?: { x: number; y: number } | null;
@@ -63,6 +65,7 @@ const GATHER_HOLD_MS = 600;
 
 export function Overworld3dView({
   game,
+  tilePack,
   time,
   party,
   onApi,
@@ -203,6 +206,7 @@ export function Overworld3dView({
         const party = live.current.party ? ([live.current.party.x, live.current.party.y] as [number, number]) : null;
         const mounted = await mountOverworld3d(el, {
           data,
+          tilePack,
           townPlans,
           season: season < 0 ? 1 : season,
           night,
@@ -245,7 +249,7 @@ export function Overworld3dView({
         built.el.remove();
       } else if (shown.current?.el !== el) el.remove();
     };
-  }, [data, season, night]);
+  }, [data, season, night, tilePack]);
   useEffect(
     () => () => {
       live.current.onApi?.(null);

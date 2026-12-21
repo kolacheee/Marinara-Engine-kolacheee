@@ -438,6 +438,7 @@ export function DungeonMapView({
       >
         {view3d ? (
           <Dungeon3dView
+            tilePack={pack === "loading" ? null : pack}
             map={cells}
             at={kept.at}
             onApi={(api) => {

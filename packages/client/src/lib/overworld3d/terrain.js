@@ -1,7 +1,9 @@
 // The overworld's ground as one moulded mesh in chunks, wearing 16-texel-per-unit pixel textures chosen per texel from the
 // warped look map, slope, height, roads, rivers and fields. Lit by the scene's sun (MeshStandardMaterial, patched).
 import * as THREE from 'three';
-import { S, LOOKS, LID } from './worldmap.js';
+import { WORLD_GROUND_LOOK_FALLBACK } from '@marinara-engine/shared';
+import { loadTileSurfaces, tileSurfaceGLSL } from './tilepack.js';
+import { C, PAD, S, LOOKS, LID } from './worldmap.js';
 import { vnoise } from './noise.js';
 
 // woods' edges, warped a second time at a finer scale than the look map's own warp, so no wood keeps the map grid's
@@ -55,6 +57,13 @@ export async function loadGround(base = 'assets/') {
   return { tex, index, layers: meta.layers };
 }
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
+export function loadPackGround(pack, season = 1) {
+  const seasonal = (id) => [`${id}@${SEASONS[season]}`, id];
+  return loadTileSurfaces(pack, LOOKS.map((look) => [
+    ...seasonal(`floor_${look}`), ...seasonal(look),
+    ...(WORLD_GROUND_LOOK_FALLBACK[look] ? seasonal(WORLD_GROUND_LOOK_FALLBACK[look]) : []),
+  ]));
+}
 // which ground layer each look wears
 const LOOK_MAT = { grass: 'grass', plains: 'meadow', farmland: 'wheat', forest: 'forestfloor', autumn_forest: 'forestfloor', conifer_forest: 'needles', jungle: 'jungle',
   bamboo: 'forestfloor', dead_forest: 'deadfloor', hills: 'hillgrass', marsh: 'marsh', paddies: 'paddy', scrub: 'scrub', desert: 'sand', snow: 'snow',
@@ -126,11 +135,12 @@ export function buildTerrain(W, G, opts = {}) {
   };
   const mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, uniforms);
+    Object.assign(sh.uniforms, uniforms, G.pack?.uniforms);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed,1.)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       precision highp sampler2DArray;
+      ${G.pack ? tileSurfaceGLSL : ''}
       varying vec3 vWP; varying vec3 vWN;
       uniform sampler2DArray tGround; uniform sampler2D tMtn; uniform sampler2D tCrat; uniform int uCrat, uSub; uniform float uAsh, uScorch; uniform sampler2D tLook; uniform sampler2D tDist; uniform sampler2D tFields; uniform vec2 uSize;
       uniform float uLay[${LOOKS.length * 4}]; uniform int uSeason; uniform float uGarden; uniform float uNight; uniform float uTownKind, uCracked, uAsph, uWalk, uWet, uGrate, uPark; uniform float uLawn[4]; uniform vec3 uRuin[8]; uniform int uRuinN; uniform float uRock, uRockD, uScree, uSnow, uRoad, uSetts, uShingle, uMud, uBed, uYard, uSnowLine;
@@ -242,6 +252,11 @@ export function buildTerrain(W, G, opts = {}) {
       if (road >= rw && road < rw + .1 && river > .05 && layer != uSetts) col *= .86;
       // the land's slow variation, so no layer's repeat shows
       float mv = vn(tp * .05) * .6 + vn(tp * .13) * .4; col *= .9 + .2 * mv; col = mix(col, col * vec3(1.08, 1.04, .82), smoothstep(.55, .8, vn(tp * .035 + 3.)) * .5);
+      ${G.pack ? `// Pack colours on terrain; cliff faces, roads, banks and settlement paving keep their materials.
+      if (slope < (mtn ? .3 : .62) && road >= rw && river > .7 && street >= 3.5 && coast < .4 && vWP.y >= 0.) {
+        vec4 art = tileSurface(look, vWP.xz / ${C}. - ${PAD}.);
+        col = mix(col, art.rgb, art.a);
+      }` : ''}
       diffuseColor.rgb *= col;
       // night streets: modern asphalt catches the sodium lamps; cyberpunk kerbs glow neon (cyan / magenta by block)
       vec3 gGlow = vec3(0.);

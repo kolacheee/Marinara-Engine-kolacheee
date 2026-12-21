@@ -1,5 +1,5 @@
 // Types for the 3D Overworld scene (scene.js, plain JavaScript moved from prototypes/overworld3d).
-import type { WeatherType, WorldOverworld3dData } from "@marinara-engine/shared";
+import type { TilePack, WeatherType, WorldOverworld3dData } from "@marinara-engine/shared";
 
 export interface GatherNodeView {
   id: string;
@@ -14,6 +14,8 @@ export interface GatherNodeView {
 export interface Overworld3dOptions {
   /** The world to build (shared worldOverworld3dData). */
   data: WorldOverworld3dData;
+  /** Already resolved Experience terrain pack; omitted keeps the built-in 3D surfaces. */
+  tilePack?: TilePack | null;
   /** Each settlement's HD-2D town plan by place id (loadTownPlans). Given, a settlement without one keeps the map's
    *  own layout; left out, plans are made in place (slow: the prototype page). */
   townPlans?: Record<string, unknown>;
