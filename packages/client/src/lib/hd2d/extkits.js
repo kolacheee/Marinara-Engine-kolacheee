@@ -211,12 +211,14 @@ const WARDS = {
   cyber: (n, h) => ['Sector ' + (h % 9 + 1), 'Neon Row', 'Stack ' + String.fromCharCode(65 + h % 6), 'Grid ' + (h % 12 + 1), 'Arcology Block', 'Chrome Mile', 'Lowline'][h % 7],
   space: (n, h) => ['Ring ' + String.fromCharCode(65 + h % 5), 'Deck ' + (h % 12 + 1), 'Hab ' + (h % 9 + 1), 'Spoke ' + (h % 6 + 1), 'Dome ' + String.fromCharCode(65 + h % 4)][h % 5],
   scrap: (n, h) => ['Rust Row', 'Salvage Yard', 'Tin Quarter', 'Pipe End', 'Old Depot', 'Wreck Lane', 'Gear Town', 'Ash Flats'][h % 8],
+  // a 1920s town's districts: the depot, the yards and mills a railroad town grew round (Codex playtest 15: 'All Saints', 'Abbey')
+  twenties: (n, h) => ['Depot District', 'Freight Yards', 'Mill District', 'Courthouse Square', 'Warehouse Row', 'Union Square', 'Riverside', 'Elm Heights', 'Market District', 'Brick Row', 'Foundry Flats', 'Maple Hill'][h % 12],
   eastern: (n, h) => ['Plum Blossom', 'Jade Gate', 'Lotus Pond', 'Pine Hill', 'Crane Bridge', 'Willow Bank', 'Bamboo Grove', 'Peony Court', 'Golden Carp', 'Red Lantern'][h % 10] + ' Ward',
 };
 const WORDS = {
   modern: [['Great church', 'Cathedral'], ['Churchyard', 'Church grounds'], ['goldsmiths', 'jewellers'], ['mercers', 'clothes shops'], ['drapers', 'fabric shops'], ['shambles', 'butchers'], ['Shambles', 'Butchers'],
     ['Tanner Row', 'Mill Road'], ['Smiths’ Street', 'Works Road'], ['Wall lane', 'Ring road'], ['Back yards', 'Back gardens'], ['Outside the walls', 'Outskirts'], ['Town gate', 'Town gateway'], ['Almshouse', 'Care home'], ['almshouse', 'care home'], ['Brewhouse', 'Brewery'], ['Tannery', 'Leather works'], ['Friary', 'Mission']],
-  twenties: [['Great church', 'Cathedral'], ['Churchyard', 'Church grounds'], ['goldsmiths', 'jewellers'], ['mercers', 'outfitters'], ['shambles', 'butchers'], ['Shambles', 'Butchers'],
+  twenties: [['Abbey', 'Old seminary'], ['Without', 'Outskirts'], ['Great church', 'Cathedral'], ['Churchyard', 'Church grounds'], ['goldsmiths', 'jewellers'], ['mercers', 'outfitters'], ['shambles', 'butchers'], ['Shambles', 'Butchers'],
     ['Tanner Row', 'Mill Road'], ['Smiths’ Street', 'Works Road'], ['Back yards', 'Back gardens'], ['Outside the walls', 'Outskirts'], ['Brewhouse', 'Brewery'], ['Tannery', 'Leather works'], ['Friary', 'Mission']],
   cyber: [['Cathedral', 'Megachurch'], ['Abbey', 'Old cloister'], ['Great church', 'Megachurch'], ['church', 'chapel'], ['Church', 'Chapel'], ['Churchyard', 'Memorial plaza'], ['High Street', 'Main Drag'], ['Market square', 'Night market'], ['goldsmiths', 'chrome dealers'], ['mercers', 'fashion stalls'], ['drapers', 'synth-fabric shops'],
     ['butchers', 'vat-meat stalls'], ['shambles', 'vat-meat stalls'], ['Shambles', 'Vat-meat stalls'], ['smiths', 'fabbers'], ['Tanner Row', 'Chem Row'], ['Smiths’ Street', 'Fab Street'], ['Bell Street', 'Arc Street'], ['Wall lane', 'Wall alley'], ['Back yards', 'Back lots'], ['Town gate', 'Checkpoint'],
@@ -234,7 +236,7 @@ for (const [k, words] of Object.entries(WORDS)) { if (!KITS[k]) continue; const 
   // whole words only, the longest first ('Churchyard' before 'Church', never 'Inn' inside 'Inner')
   const res = [...words].sort((a, b) => b[0].length - a[0].length).map(([a, b]) => [new RegExp('(?<![A-Za-z])' + esc(a) + '(?![A-Za-z])', 'g'), b]);
   KITS[k].rename = (s) => { if (typeof s !== 'string' || !s) return s;
-    let o = ward ? s.replace(/\bSt\.? ([A-Z][a-z]+)/g, (m, n) => ward(n, hashOf(n))) : s;
+    let o = ward ? s.replace(/\b(?:St\.? ([A-Z][a-z]+)|All Saints|Holy Trinity)/g, (m, n) => ward(n || m, hashOf(n || m))) : s;
     for (const [re, b] of res) o = o.replace(re, b); return o; }; }
 
 // An eastern roof slope: the four corners eave-left A, eave-right B, ridge-right C, ridge-left D (as a flat slope would
