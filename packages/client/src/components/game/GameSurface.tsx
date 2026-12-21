@@ -11486,6 +11486,13 @@ function GameSurfaceComponent({
             }
           : undefined,
       };
+      // A player the game hasn't given stats yet shows their sheet as the fights keep it (the Party pane
+      // said "No stats yet" beside a board at 52 HP, Codex play 5).
+      const playerCard = cards[personaId]!;
+      if (!playerCard.stats?.length) {
+        const sheetStats = rpgSheetStats(gc?.rpgStats as Parameters<typeof rpgSheetStats>[0]);
+        if (sheetStats.length) playerCard.stats = sheetStats;
+      }
     } else {
       // No persona selected — default player card
       cards["persona:default"] = {

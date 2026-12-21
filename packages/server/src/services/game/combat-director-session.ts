@@ -1087,6 +1087,7 @@ export function createCombatDirectorSessions(
           });
           if (!marinara.party.length) return { code: 400, body: { error: "Nobody in the party can fight." } };
           if (marinara.cards) {
+            const startCards = marinara.cards;
             const made = new Map(
               marinara.cards.flatMap((card) =>
                 typeof card.name === "string" && card.marinara ? [[card.name, card.marinara] as const] : [],
@@ -1094,14 +1095,28 @@ export function createCombatDirectorSessions(
             );
             await chats.patchMetadata(
               input.chatId,
-              (current) => ({
-                gameCharacterCards: (Array.isArray(current.gameCharacterCards) ? current.gameCharacterCards : []).map(
-                  (card: Record<string, unknown>) =>
-                    typeof card.name === "string" && made.has(card.name) && !card.marinara
-                      ? { ...card, marinara: made.get(card.name) }
-                      : card,
-                ),
-              }),
+              (current) => {
+                const held = (Array.isArray(current.gameCharacterCards) ? current.gameCharacterCards : []) as Array<
+                  Record<string, unknown>
+                >;
+                const names = new Set(
+                  held.flatMap((card) => (typeof card.name === "string" ? [normalizeCharacterLookupName(card.name)] : [])),
+                );
+                // A card made now for a player the setup wrote none for (marinaraFightStart).
+                const fresh = startCards.filter(
+                  (card) => typeof card.name === "string" && !names.has(normalizeCharacterLookupName(card.name)),
+                );
+                return {
+                  gameCharacterCards: [
+                    ...held.map((card) =>
+                      typeof card.name === "string" && made.has(card.name) && !card.marinara
+                        ? { ...card, marinara: made.get(card.name) }
+                        : card,
+                    ),
+                    ...fresh,
+                  ],
+                };
+              },
               { touchUpdatedAt: false },
             );
           }

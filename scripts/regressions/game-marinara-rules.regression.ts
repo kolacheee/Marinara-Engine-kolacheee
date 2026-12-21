@@ -211,6 +211,22 @@ for (const tier of ["boss", "standard"] as const) {
     storyFight: true,
   });
   assert.equal(story.enemies.length, 12, "a story's fight keeps every opponent it wrote");
+  // A player the setup wrote no card for gets one at the first fight, so their progression lasts
+  // (fork: Codex play 5, blank Party pane HP and skills changing between fights). A summon does not.
+  const persona = marinaraFightStart({
+    gameId: "game",
+    cards: [{ name: "Ayla" }],
+    party: [unit("p1", "Ayla", "player"), unit("persona:active", "Rook", "player"), unit("s1", "Wisp", "player")],
+    enemies: [unit("e0", "Goblin", "enemy")],
+    difficulty: "normal",
+    storyFight: false,
+  });
+  assert.deepEqual(
+    persona.cards?.map((card) => card.name),
+    ["Ayla", "Rook"],
+    "the player gets a card of their own, a summon none",
+  );
+  assert.ok((persona.cards?.[1] as { marinara?: unknown }).marinara, "the player's new card keeps their progression");
 }
 
 // A fight's end: a win pays XP onto the cards, more to who did more; a loss pays nothing; under

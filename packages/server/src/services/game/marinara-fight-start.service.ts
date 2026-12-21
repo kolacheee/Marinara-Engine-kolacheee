@@ -125,6 +125,7 @@ export function marinaraFightStart(input: {
       typeof card.name === "string" && Boolean(card.name.trim()),
   );
   const made = new Map<string, MarinaraCardProgression>();
+  const fresh: Array<Record<string, unknown>> = [];
   const party: Combatant[] = [];
   const fighters: MarinaraFighter[] = [];
   const keepers: Array<{ fighter: MarinaraFighter; progression: MarinaraCardProgression; member: Combatant }> = [];
@@ -142,8 +143,13 @@ export function marinaraFightStart(input: {
         temperament,
         classic: input.classic?.get(normalizeCharacterLookupName(card?.name ?? member.name)),
       });
-      // One with no game card (a summoned beast) fights with a progression drawn for this fight alone.
+      // One with no game card (a summoned beast) fights with a progression drawn for this fight alone,
+      // save the player: a game whose setup wrote no card for them gets one now, so their level, XP and
+      // skills carry from fight to fight and the Party pane shows them (Codex play 5: Lv 1 and blank HP
+      // in the pane beside a Lv 3 fighter on the board, skills changing between fights).
       if (card) made.set(normalizeCharacterLookupName(card.name), progression);
+      else if (member.id.startsWith("persona:") && member.name.trim())
+        fresh.push({ name: member.name.trim(), marinara: progression });
     }
     const fighter = marinaraPartyFighter(member.id, member.name, progression);
     if (input.ammo?.length && fighter.archetype === "marksman") fighter.ammoOwned = [...input.ammo];
@@ -218,13 +224,17 @@ export function marinaraFightStart(input: {
   if (normalizeGameDifficulty(input.difficulty) === "casual")
     for (const fighter of foes.fighters) if (fighter.tier === "boss") fighter.easyFloors = true;
   fighters.push(...foes.fighters);
-  const cards = made.size
-    ? input.cards.map((card) => {
-        const progression =
-          typeof card.name === "string" ? made.get(normalizeCharacterLookupName(card.name)) : undefined;
-        return progression ? { ...card, marinara: progression } : card;
-      })
-    : null;
+  const cards =
+    made.size || fresh.length
+      ? [
+          ...input.cards.map((card) => {
+            const progression =
+              typeof card.name === "string" ? made.get(normalizeCharacterLookupName(card.name)) : undefined;
+            return progression ? { ...card, marinara: progression } : card;
+          }),
+          ...fresh,
+        ]
+      : null;
   return { party, enemies, fighters, cards, notes: foes.notes };
 }
 
