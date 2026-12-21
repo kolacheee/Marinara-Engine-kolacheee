@@ -488,6 +488,12 @@ export function makeKit(name, h) {
       colors.kit_fabric = prop === 'sickbed' ? 0x9ab8c8 : P.fabric[2];
       if (prop === 'saunabench') colors.kit_timber = 0xc89a60;
     }
+    if (batch5Props.has(prop)) {
+      colors.kit_timber = prop === 'cradle' ? (scrap ? M.wood.color : white.color) : prop === 'hightable' ? (space ? white.color : cyb ? 0x1e2026 : scrap ? M.metal.color : M.dark.color) : space ? white.color : cyb ? M.dark.color : M.wood.color;
+      colors.kit_goods0 = space ? 0x8a929c : 0xb08a5a;
+      colors.kit_fabric = P.fabric[2];
+      if (prop === 'board') colors.kit_white = scrap ? 0x2a3a2a : 0xf4f4f0;
+    }
     if (prop.startsWith('eastern_')) {
       colors.kit_timber = prop === 'eastern_medchest' ? 0x7a5234 : M.dark.color;
       colors.kit_body = prop === 'eastern_medchest' ? 0x8a6040 : P.lacquer;
@@ -510,6 +516,7 @@ export function makeKit(name, h) {
   const householdProps = new Set(['chair', 'desk', 'bed', 'washstand', 'settle', 'cupboard', 'closestool', 'counter', 'wardrobe', 'dresser', 'worktop', 'stove']);
   const batch3Props = new Set(['bathtub', 'shower', 'privy', 'capsule', 'bunk', 'forge', 'lathe', 'oven', 'sideboard', 'shelf', 'pew', 'loom']);
   const batch4Props = new Set(['rack', 'sickbed', 'chest', 'sbench', 'wheel', 'mortar', 'laver', 'saunabench']);
+  const batch5Props = new Set(['crate', 'stillage', 'stall', 'table', 'form', 'hightable', 'board', 'bikerack', 'cradle']);
   const propBounds = (left, right, bottom, top, rear, front) => [right - left, top - bottom, front - rear, (left + right) / 2, bottom, (rear + front) / 2];
   const layouts = {
     bathtub: (w, d) => { const L = Math.max(w, d) * .8, W = Math.min(w, d) * .6, extra = name === 'cyber' || name === 'space' ? .025 : 0; return [L + extra, .77, W, extra / 2, 0, 0, d >= w]; },
@@ -622,6 +629,56 @@ export function makeKit(name, h) {
       return g;
     };
     if (name === 'eastern') E[prop] = build2[prop]; else C[prop] = build2[prop];
+  }
+
+  // Batch 5 preserves composite contents and chair counts. These assets contain
+  // only the furniture below the contents; the other replacements are complete.
+  const finalLayouts = name === 'eastern' ? {
+    chair: () => [.644, 1.15575, .4945, 0, 0, -.00575],
+    counter: (w, d) => propBounds(-.49 * w, Math.max(.49 * w, .25 * w + .2), 0, .995, Math.min(-.3 * d, -.1), Math.max(.3 * d, .1)),
+    cradle: () => [.76, .53, .5, 0, 0, 0],
+  } : {
+    crate: () => [.56, .72, .45, 0, 0, 0],
+    stillage: (w, d) => { const x = Math.max(.44 * w + .02, .45 * w, .3 * w + .15), z = Math.max(.3 * d + .02, .31 * d, .17); return [2 * x, 1.6, 2 * z, 0, 0, 0]; },
+    form: (w, d) => [.86 * w, .465, .4 * d, 0, 0, 0],
+    cradle: () => [.7, .85, .5, 0, -.005, 0],
+    board: (w, d) => [.94 * w, 1, .11, 0, .95, -.5 * d + .185],
+    bikerack: (w, d) => { const L = Math.max(w, d) * .9, bottom = .32 - .325 * Math.cos(Math.PI / 18); return [.6, .7925 - bottom, 2 * Math.max(.45 * L, .32 * L / 1.2 + .325), 0, bottom, 0, w > d]; },
+  };
+  for (const [prop, layout] of Object.entries(finalLayouts)) {
+    const fallback = build2[prop], asset = name === 'eastern' ? 'eastern_' + prop : prop;
+    build2[prop] = (w, d, ...args) => {
+      // The luminous wall displays remain screens, without a marker tray.
+      if (prop === 'board' && (name === 'space' || name === 'cyber')) return fallback(w, d, ...args);
+      const model = cloneGLB('kit_' + asset);
+      if (!model) return fallback(w, d, ...args);
+      const [width, height, depth, x, y, z, turn] = layout(w, d);
+      model.scale.set(width, height, depth); model.position.set(x, y, z);
+      model.traverse(o => { if (o.isMesh) o.material = propMaterial(asset, o.material); });
+      const g = new THREE.Group(); g.name = asset; g.add(model);
+      if (turn) g.rotation.y = Math.PI / 2;
+      return g;
+    };
+    if (name === 'eastern') E[prop] = build2[prop]; else C[prop] = build2[prop];
+  }
+  if (name !== 'eastern') for (const [prop, count] of [['table', 5], ['hightable', 3], ['stall', 2]]) {
+    const fallback = build2[prop];
+    build2[prop] = (w, d, ...args) => {
+      const model = cloneGLB('kit_' + prop);
+      const g = fallback(w, d, ...args);
+      if (!model) return g;
+      // The builders emit the top/supports first, before contents. Stall's chair
+      // groups are retained. Never fit the table to the combined chairs' bounds.
+      // ponytail: first-N order is fixed here; use named support groups if those builders reorder.
+      const parts = g.children.filter(o => o.isMesh).slice(0, count);
+      const bounds = new THREE.Box3();
+      for (const part of parts) bounds.union(new THREE.Box3().setFromObject(part));
+      bounds.getSize(model.scale); bounds.getCenter(model.position); model.position.y = bounds.min.y;
+      model.traverse(o => { if (o.isMesh) o.material = propMaterial(prop, o.material); });
+      g.remove(...parts); model.name = 'kit_' + prop; g.add(model); g.name = prop;
+      return g;
+    };
+    C[prop] = build2[prop];
   }
 
   if (false) { const t = ptex('cyberline', (px) => { px('#000000', 0, 0, 32, 32); px('#ff3ab0', 0, 26, 32, 1); px('#40e8ff', 0, 4, 32, 1); });   // a pink line low on the wall, a cyan one high
