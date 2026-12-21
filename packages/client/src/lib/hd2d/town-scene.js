@@ -1119,6 +1119,12 @@ function buildWorld(spec, day, season, arriveAt) {
     // bare earth inside the ring, a little below the kerb
     { const c = new THREE.CircleGeometry(.56, 8).rotateX(-Math.PI / 2); const cu = c.attributes.uv; for (let k = 0; k < cu.count; k++) cu.setXY(k, cu.getX(k) * .3, cu.getY(k) * .3); geo('soil', c, new THREE.Matrix4().makeTranslation(tx, .24, tz)); } }
   // lamp posts around the square and along the main street
+  // kerbs (town audit #11): where a paved road meets lawn, garden or open plot in a modern-age town, a stone kerb edges the carriageway
+  if (XK && !XK.paper && XK.name !== 'scrap') { const RD = new Set(['street', 'main', 'road', 'lane', 'alley']), SOFT = new Set(['yard', 'yardC', 'out', 'field', 'lot', 'cliff']);
+    for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { if (!RD.has(at(x, y))) continue;   // the ground's own span: the approach road runs on past the map's edge
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (!SOFT.has(at(x + dx, y + dy))) continue;
+        const x0 = dx > 0 ? x + .92 : x, x1 = dx < 0 ? x + .08 : x + 1, z0 = dy > 0 ? y + .92 : y, z1 = dy < 0 ? y + .08 : y + 1;
+        cube('stone', dx ? x0 : x, 0, dy ? z0 : y, dx ? x1 : x + 1, .1, dy ? z1 : y + 1, 32, 32, ''); } } }
   const lamp = (x, z) => { if (XK && XK.roof !== 'pitch' && !XK.gaslamp) { group(() => { cube('iron', x - .05, 0, z - .05, x + .05, 2.9, z + .05, 16, 16, ''); cube('iron', x - .1, 0, z - .1, x + .1, .3, z + .1, 16, 16, '');
       cube('iron', x - .04, 2.82, z - .5, x + .04, 2.9, z + .04, 16, 16, ''); cube('lamp', x - .1, 2.74, z - .62, x + .1, 2.84, z - .32, 16, 16, ''); if (XK.neon) cube('neon_cloth_teal', x - .055, 1.2, z - .055, x + .055, 2.2, z + .055, 16, 16, ''); });
     addLight(x, 2.6, z - .45, day ? 0 : 4.2, 7.5, XK.lampC ?? 0xfff0d8, 2); solids.push([x - .1, z - .1, x + .1, z + .1]); return; }
