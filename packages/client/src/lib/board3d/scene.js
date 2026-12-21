@@ -318,7 +318,7 @@ export async function mountBoard3d(host, opts = {}) {
     // is lighter toward the edges, so it reads as a solid top)
     // (a room's partition and a station's bulkhead, lit like the floor, read as a counter or a planter bed: kept darker and grey)
     const capMap = (D ? D.wallMat?.map : look.indoor ? look.wall?.() : null) || null;   // indoors only: on broken concrete or a field wall outdoors it read as planks
-    const topM = new THREE.MeshStandardMaterial({ map: capMap, color: new THREE.Color().setHSL(capHsl.h, Math.min(RM || D?.station || b.environment === 'mansion' ? .12 : .3, capHsl.s), capMap ? (RM || D?.station || b.environment === 'mansion' ? .2 : look.dark || D ? .4 : .44) : look.dark || D ? .17 : .21, THREE.SRGBColorSpace), roughness: .95 });
+    const topM = new THREE.MeshStandardMaterial({ map: capMap, color: new THREE.Color().setHSL(capHsl.h, Math.min(RM || D?.station || b.environment === 'mansion' ? .12 : .3, capHsl.s), capMap ? (RM && b.environment !== 'mansion' && ['modern', 'cyber', 'space', 'scrap'].includes(kitName) ? .5 : RM || D?.station || b.environment === 'mansion' ? .2 : look.dark || D ? .4 : .44) : look.dark || D ? .17 : .21, THREE.SRGBColorSpace), roughness: .95 });
     // (pale, it ringed the dark top like the lip of a hole: on a stone top it is the top's own edge in shadow, darker)
     const copeM = new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(capHsl.h, Math.min(.25, capHsl.s), capMap ? .1 : D?.dark || look.dark ? .5 : .64, THREE.SRGBColorSpace), roughness: .85 });
     const isWall = (n) => { const m = n && offMap(n); return !!m && (m.terrain === 'wall' || (m.solid && m.terrain !== 'mountain' && m.terrain !== 'water' && m.terrain !== 'rock')); };
@@ -511,6 +511,10 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     // a wasteland wall is a broken slab of old weathered concrete with rebar sticking out (clean pale blocks read as new brick)
     // (a station's pale panel top and sides, tiled, read from above as a stack of crates: a dark steel top and greyer sides)
     const bulkSideM = D?.station && wallM.clone(); if (bulkSideM) bulkSideM.color = new THREE.Color(wallM.color).multiplyScalar(.72);
+    // a modern, cyber or space room in a dungeon: its dark panel walls were black on every face, a block that read as a
+    // hole in the floor; the sides are lit, and a strip runs round them as on a station's bulkhead
+    const panelRoom = RM && b.environment !== 'mansion' && ['modern', 'cyber', 'space', 'scrap'].includes(kitName), roomSideM = panelRoom && wallM.clone();
+    if (roomSideM) { roomSideM.color = new THREE.Color(wallM.color).multiplyScalar(2.4); roomSideM.emissive = new THREE.Color(0x1a1c22); }
     const bulkM = SM(0x2a2e36, { metalness: .4, roughness: .5 }), stripM = new THREE.MeshStandardMaterial({ color: 0x60c8ff, emissive: 0x40a8ff, emissiveIntensity: .7 });
     const wasteM = !D && b.environment === 'wasteland' && new THREE.MeshStandardMaterial({ map: look.wall(), color: 0x8c8478, roughness: 1 }), grimeM = SM(0x4a4236, { roughness: 1 }), rebarM = SM(0x6a3a22, { roughness: .8, metalness: .3 });
     const wasteWall = (c, r) => { const o = new THREE.Group();
@@ -589,7 +593,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         const o = new THREE.Group(); lump(.34, rockM, o, (r(1) - .5) * .2, .18, (r(2) - .5) * .2, rnd, c.solid ? 1.6 : .9); if (c.solid) { snowOn(o, .34, 1.6); gemsOn(o, c, .34); } if (!c.solid) lump(.16, rockM, o, .25, .05, .2, rnd, .8); stand(o, c);
       } else if ((D?.cave || ['cave', 'mountains', 'desert', 'wasteland', 'snow', 'volcanic'].includes(b.environment)) && !town && !D?.station && wallish && !(D && !D.cave)) { crag(c);   // (a built slab in open country read as a planter or a tar pit)
       } else if (wallish) {
-        const h = look.indoor ? .75 : .85, o = new THREE.Mesh(new THREE.BoxGeometry(1, h, 1), D?.station ? bulkSideM : wallM); const uv = o.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * (RM ? 1 : .5), uv.getY(k) * h / (RM ? 1 : 2));
+        const h = look.indoor ? .75 : .85, o = new THREE.Mesh(new THREE.BoxGeometry(1, h, 1), D?.station ? bulkSideM : roomSideM || wallM); const uv = o.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * (RM ? 1 : .5), uv.getY(k) * h / (RM ? 1 : 2));
         o.position.y = h / 2;
         // inside a built dungeon a pale cap marks the wall's top from the floor round it
         { const w = new THREE.Group(); w.add(o);
@@ -597,6 +601,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
           else if (b.environment === 'mansion') { const wain = new THREE.Mesh(new THREE.BoxGeometry(1.015, h * .38, 1.015), beamM); wain.position.y = h * .19; w.add(wain); const rail = new THREE.Mesh(new THREE.BoxGeometry(1.03, .035, 1.03), beamM); rail.position.y = h * .38; w.add(rail); }
           capWall(w, c, h);
           // a station's wall block is a bulkhead: a dark kick plate and a lit strip, so a run of them stops reading as stacked crates
+          if (panelRoom && kitName !== 'scrap') { const strip = new THREE.Mesh(new THREE.BoxGeometry(1.014, .03, 1.014), kitName === 'modern' ? SM(0xd8d4c8, { emissive: 0x605c50 }) : stripM); strip.position.y = h * .66; strip.castShadow = false; w.add(strip); }
           if (D?.station) { const kick = new THREE.Mesh(new THREE.BoxGeometry(1.012, .14, 1.012), bulkM); kick.position.y = .07; w.add(kick);
             const strip = new THREE.Mesh(new THREE.BoxGeometry(1.014, .03, 1.014), stripM); strip.position.y = h * .66; strip.castShadow = false; w.add(strip); }
           stand(w, c); }
