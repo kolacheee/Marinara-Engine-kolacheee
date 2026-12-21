@@ -3,7 +3,7 @@
 // Shows a fullscreen overlay with stylized text
 // when the GM wraps content in [Note: ...] or [Book: ...].
 // 5 random visual styles per type.
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { X } from "lucide-react";
 import DOMPurify from "dompurify";
 import { cn } from "../../lib/utils";
@@ -128,6 +128,18 @@ export function GameReadableDisplay({ type, content, onClose }: GameReadableDisp
     return styles[simpleHash(content) % styles.length]!;
   }, [type, content]);
 
+  // Escape closes it, as every other window over the game does (Codex play 9).
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      onClose();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [onClose]);
+
   const formattedContent = useMemo(() => {
     const html = content
       .replace(/&/g, "&amp;")
@@ -161,7 +173,9 @@ export function GameReadableDisplay({ type, content, onClose }: GameReadableDisp
       >
         {/* Close button */}
         <button
+          type="button"
           onClick={onClose}
+          aria-label={localizeUi("common.close")}
           className={cn("absolute right-3 top-3 z-10 rounded-lg p-1.5 transition-colors", style.closeBtn)}
         >
           <X size={16} />
