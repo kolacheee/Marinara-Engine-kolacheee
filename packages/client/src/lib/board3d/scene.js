@@ -418,7 +418,7 @@ export async function mountBoard3d(host, opts = {}) {
     // a house front on a wall square in town, in the town's own setting: timber-framed plaster under a pitched roof
     // (medieval), painted render and siding under flat roofs (modern), dark panel blocks with neon (cyber), white hab
     // panels (space), patched corrugated sheds (scrap), lime plaster under dark curved tiles (eastern). On the board a
-    // house is kept low (one storey) so it hides no square behind it; round the board it stands full height.
+    // house is a cutaway wall section on the board; complete street buildings stand beyond the playable cells.
     const kitM = (names) => names.map((n) => new THREE.MeshStandardMaterial({ map: extTex(n, 1), roughness: .9 }));
     const TK = townKit && {
       modern: { walls: ['modern/paint_cream', 'modern/paint_white', 'modern/siding_yellow', 'modern/siding_blue'], roof: 'modern/felt', flat: true, lit: 0xffd89a },
@@ -434,7 +434,14 @@ export async function mountBoard3d(host, opts = {}) {
     // a house off the board stands back in the dusk, darker and greyer: alike, the walls on the board and the street round it ran together
     const backed = new Map(), backOff = (o, low) => { if (!low) o.traverse((m) => { const q = m.isMesh && m.material; if (!q?.color || (q.emissive?.getHex() && q.emissiveIntensity > 0)) return;
       if (!backed.has(q)) { const d = q.clone(); d.color.lerp(new THREE.Color(0x6a6a72), .3).multiplyScalar(.62); backed.set(q, d); } m.material = backed.get(q); }); };
-    const house = (c, r, low) => { const o = new THREE.Group(), h = (low ? .62 : 1.3) + Math.floor(r(90) * 3) * (low ? .08 : .15);
+    const house = (c, r, low, facing = 0) => { const o = new THREE.Group();
+      const finish = () => { if (!low) {
+        o.scale.set(3, 1.5, 2.2); o.rotation.y = facing;
+        // Repeat the existing face textures at street scale instead of stretching their pixels with the facade.
+        o.traverse((m) => { if (!m.material?.map || m.geometry?.type !== 'BoxGeometry') return; const uv = m.geometry.attributes.uv;
+          [[2.2, 1.5], [2.2, 1.5], [3, 2.2], [3, 2.2], [3, 1.5], [3, 1.5]].forEach(([u, v], f) => { for (let k = f * 4; k < f * 4 + 4; k++) uv.setXY(k, uv.getX(k) * u, uv.getY(k) * v); }); });
+      } backOff(o, low); stand(o, c); };
+      const h = (low ? .62 : 1.3) + Math.floor(r(90) * 3) * (low ? .08 : .15);
       const body = new THREE.Mesh(new THREE.BoxGeometry(1, h, .96), TK ? tkWalls[Math.floor(r(93) * 4)] : plasterM[Math.floor(r(93) * 4)]); body.position.y = h / 2; o.add(body);
       const uv = body.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k), uv.getY(k) * h);
       if (townKit === 'eastern' && low) {   // a wall on an eastern board is a courtyard wall under a tile cap, not a little house (whose ribbed roof read as a crate)
@@ -444,17 +451,19 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       if (!TK || TK.beams) { for (const x of [-.47, .47]) { const p = new THREE.Mesh(new THREE.BoxGeometry(.07, h, .07), beamM); p.position.set(x, h / 2, .46); o.add(p); }
         for (const y of [.03, h * .5, h - .03]) { const p = new THREE.Mesh(new THREE.BoxGeometry(1, .07, .07), beamM); p.position.set(0, y, .46); o.add(p); } }
       const lit = TK ? tkLit : litM;
-      for (const x of [-.24, .24]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(TK?.flat ? .26 : .2, TK?.flat ? .14 : .2), r(91 + x) < (TK?.neon ? .6 : .35) ? lit : glassM); w.position.set(x, h * .72, .485); o.add(w); }
-      if (r(94) < .5) { const dh = Math.min(.36, h * .5), d = new THREE.Mesh(new THREE.PlaneGeometry(.2, dh), beamM); d.position.set((r(95) - .5) * .4, dh / 2 + .02, .485); o.add(d); }
+      for (const x of (low ? [0] : [-.24, .24])) { const w = new THREE.Mesh(new THREE.PlaneGeometry(low ? .46 : .16, .3), r(91 + x) < (TK?.neon ? .6 : .35) ? lit : glassM); w.position.set(x, low ? h * .65 : h * .75, .485); o.add(w); }
+      if (!low) { const dh = .64, d = new THREE.Mesh(new THREE.PlaneGeometry(.2, dh), beamM); d.position.set((r(95) - .5) * .4, dh / 2 + .02, .485); o.add(d); }
       if (townKit === 'space') { const band = new THREE.Mesh(new THREE.BoxGeometry(1.01, .05, .97), SM(r(87) < .5 ? 0xe08a20 : 0x3a8ad8, { roughness: .5 })); band.position.y = h * .35; o.add(band); }
       if (TK?.neon) { const strip = new THREE.Mesh(new THREE.BoxGeometry(.03, h * .8, .03), NEONC[Math.floor(r(88) * 2)]); strip.position.set(r(89) < .5 ? -.49 : .49, h * .5, .49); o.add(strip); }
       if (TK?.neon && r(97) < .7) { const ni = Math.floor(r(98) * NEON.length), n = new THREE.Mesh(new THREE.PlaneGeometry(.8, .38), NEON[ni]); n.position.set((r(99) - .5) * .3, h * .45 + .05, .5); o.add(n);
         if (neonLit < 6 && c.y >= -1) { neonLit++; const nl = new THREE.PointLight(NEONHUE[ni], 2.2, 2.6, 1.6); nl.position.set(n.position.x, h * .3, 1); o.add(nl); } }   // a few signs spill their colour on the street
-      if (TK?.flat) {   // a flat roof: a slab with a parapet lip
-        const slab = new THREE.Mesh(new THREE.BoxGeometry(1.02, .06, .98), low && tkTop || tkRoof); slab.position.y = h + .03; o.add(slab);
+      if (low || TK?.flat) {   // a cutaway wall cap on the board; full flat roofs only on the perimeter
+        // Keep the old roof's exact horizontal bounds even when its top is cut away.
+        const pitch = Math.min(.42, TK?.pitch ?? .42), capW = TK?.flat ? 1.02 : 1.06, capD = TK?.flat ? .98 : 2 * (.59 * Math.cos(pitch) + .025 * Math.sin(pitch));
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(capW, .06, capD), low ? (tkTop || tkRoof || roofM[1]) : tkRoof); slab.position.y = h + .03; o.add(slab);
         const par = new THREE.Mesh(new THREE.BoxGeometry(1.02, .08, .05), body.material); par.position.set(0, h + .08, .47); o.add(par);
-        if (r(92) < .35) { const unit = new THREE.Mesh(new THREE.BoxGeometry(.22, .14, .2), new THREE.MeshStandardMaterial({ color: 0x8a8e94, roughness: .5, metalness: .3 })); unit.position.set((r(89) - .5) * .5, h + .13, -.15); o.add(unit); }
-        backOff(o, low); stand(o, c); return; }
+        if (!low && r(92) < .35) { const unit = new THREE.Mesh(new THREE.BoxGeometry(.22, .14, .2), new THREE.MeshStandardMaterial({ color: 0x8a8e94, roughness: .5, metalness: .3 })); unit.position.set((r(89) - .5) * .5, h + .13, -.15); o.add(unit); }
+        finish(); return; }
       // a gable roof, its ridge along the row so neighbouring houses read as one terrace
       // one roof colour per 2x2 block, so a cluster of squares reads as one building; a low one (a wall on the board) never in the darkest tile
       const blk = hash(Math.floor(c.x / 2), Math.floor(c.y / 2), 96), rs = TK ? (low && tkRoofs.length > 1 ? tkRoofs.slice(1) : tkRoofs) : roofM;
@@ -466,7 +475,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         for (const x of [-.6, .6]) { const fin = new THREE.Mesh(new THREE.BoxGeometry(.06, .14, .06), tkRoof); fin.position.set(x, rh + .06, 0); fin.rotation.z = x > 0 ? -.5 : .5; o.add(fin);
           for (const z of [-.55, .55]) { const tip = new THREE.Mesh(new THREE.BoxGeometry(.16, .04, .06), tkRoof); tip.position.set(x * .95, h + .06, z); tip.rotation.z = x > 0 ? .45 : -.45; o.add(tip); } } }
       for (const x of [-.5, .5]) { const gm = new THREE.Mesh(new THREE.ShapeGeometry(gab), body.material); gm.rotation.y = Math.PI / 2 * (x < 0 ? -1 : 1); gm.position.set(x * .99, h, 0); o.add(gm); }
-      backOff(o, low); stand(o, c); };
+      finish(); };
     // ---------- a town street in its own setting: its own street furniture as cover (cars, skips, barriers, stalls)
     const SM = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .7, ...o });
     const box = (o, w, h, d, m, x = 0, y = h / 2, z = 0) => { const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); k.position.set(x, y, z); o.add(k); return k; };
@@ -690,7 +699,12 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         for (let x = -2; x < W + 2; x += step) for (const y of [-1, -2]) { const c = out(x + (j(x, y, 1) - .5) * .8, y - (jit ? j(x, y, 2) * .3 : 0)); c.ix = x; c.iy = y; fn(c, x * 7 + y); }
         if (sides) for (let y = 0; y < H; y += step) for (const x of [-1, -2, W, W + 1]) { const c = out(x + (jit ? (x < 0 ? -1 : 1) * j(x, y, 3) * .3 : 0), y + (j(x, y, 4) - .5) * .8); c.ix = x; c.iy = y; fn(c, x * 13 + y * 3); } };
       const indoor = !!D || look.indoor;
-      if (town) ring((c, k) => { if (c.iy === -2 || c.ix === -2 || c.ix === W + 1 || hash(c.x, c.y, 5) < .55) house(c, (q) => hash(c.x, c.y, q + k)); }, 1);
+      if (town) {
+        // Three-cell facades share the cars' scale. Their nearest edge stays outside the board;
+        // on-board cover remains in its original cells, with no changes to layout or picking.
+        for (let x = -.5; x < W + 1; x += 3.2) { const c = out(x, -2.15); house(c, (q) => hash(c.x, c.y, q)); }
+        for (let y = 1.5; y < H; y += 3.2) for (const x of [-2.15, W + 1.15]) { const c = out(x, y); house(c, (q) => hash(c.x, c.y, q), false, x < 0 ? Math.PI / 2 : -Math.PI / 2); }
+      }
       else if (D?.cave || b.environment === 'cave') ring((c) => { const o = new THREE.Group(), rr = (() => { let k = 0; return () => hash(c.x, c.y, ++k); })(); lump(.55, ringRockM, o, 0, .5, 0, rr, 2.6 + hash(c.x, c.y, 9)); gemsOn(o, c, .55); stand(o, c); });
       else if (indoor) { const wh = 2.4, back = new THREE.Mesh(new THREE.BoxGeometry(W + 2, wh, 1), wallM); const sideW = (sx) => new THREE.Mesh(new THREE.BoxGeometry(1, wh * .6, H + 1), wallM);
         for (const [m, x, y, h] of [[back, 0, H / 2 + .5, wh], [sideW(-1), -W / 2 - .5, .5 - .5, wh * .6], [sideW(1), W / 2 + .5, 0, wh * .6]]) {
