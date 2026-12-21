@@ -213,10 +213,10 @@ for (const id of faunaIds) {
     }
   }
 }
-assert.equal(pack.creatures.length, 548);
-assert.equal(pack.creatures.filter(c => c.fly).length, 125);
+assert.equal(pack.creatures.length, 560);
+assert.equal(pack.creatures.filter(c => c.fly).length, 126);
 assert.equal(faunaCrops, 168);
-console.info(`PASS: batch 13: ${faunaCases.length} shapes and numbered spawns; ${humanControls.length} negative controls; 168 crops; 548 creatures / 125 flyers.`);
+console.info(`PASS: batch 13: ${faunaCases.length} shapes and numbered spawns; ${humanControls.length} negative controls; 168 crops; 560 creatures / 126 flyers.`);
 
 // Batch 14: remaining small fauna, grazers, insects and wuxia summons.
 const batch14Cases = [
@@ -269,8 +269,8 @@ for (const id of batch14Ids) {
   }
 }
 assert.equal(batch14Crops,180);
-assert.equal(pack.sheets.length,669);
-console.info(`PASS: batch 14: ${batch14Cases.length} shape names and numbered spawns; ${batch14Negative.length} negative controls; precedence; 180 crops; 548 creatures / 125 flyers.`);
+assert.equal(pack.sheets.length,682);
+console.info(`PASS: batch 14: ${batch14Cases.length} shape names and numbered spawns; ${batch14Negative.length} negative controls; precedence; 180 crops; 560 creatures / 126 flyers.`);
 
 // Batch 15: fauna profiles and nonhuman elemental shapes; no human role matching.
 const batch15Cases = [
@@ -329,7 +329,7 @@ for(const id of batch15Ids){
   }
 }
 assert.equal(batch15Crops,180);
-console.info(`PASS: batch 15: ${batch15Cases.length} shape names and numbered spawns; ${batch15Negative.length} negative controls; precedence; 180 crops; 548 creatures / 125 flyers / 669 sheets.`);
+console.info(`PASS: batch 15: ${batch15Cases.length} shape names and numbered spawns; ${batch15Negative.length} negative controls; precedence; 180 crops; 560 creatures / 126 flyers / 682 sheets.`);
 
 // Batch 16: descriptive nonhuman nouns, with named people and ambiguous roles excluded.
 const batch16Cases = [
@@ -392,7 +392,64 @@ for (const id of batch16Ids) {
   }
 }
 assert.equal(batch16Crops,168);
-assert.equal(pack.creatures.length,548);
-assert.equal(pack.creatures.filter(c=>c.fly).length,125);
-assert.equal(pack.sheets.length,669);
-console.info(`PASS: batch 16: ${batch16Cases.length} names and numbered spawns/offspring; ${batch16Negative.length} negative controls; precedence; 168 crops; 548 creatures / 125 flyers / 669 sheets.`);
+assert.equal(pack.creatures.length,560);
+assert.equal(pack.creatures.filter(c=>c.fly).length,126);
+assert.equal(pack.sheets.length,682);
+console.info(`PASS: batch 16: ${batch16Cases.length} names and numbered spawns/offspring; ${batch16Negative.length} negative controls; precedence; 168 crops; 560 creatures / 126 flyers / 682 sheets.`);
+
+// Batch 17: reusable nouns for creatures and constructs, never ordinary human roles.
+const batch17Cases = [
+  ['Sewer Carrion Crawlers','carrion-crawler'], ['Hungry Carrion Things','carrion-crawler'],
+  ['Old Veiled Haunts','veiled-haunt'], ['Haunted Funeral Veils','veiled-haunt'], ['Lost Spectral Veils','veiled-haunt'],
+  ['Awakened Bonfire Hearts','bonfire-heart'], ['Living Fire Hearts','bonfire-heart'], ['Sacred Living Bonfires','bonfire-heart'],
+  ['Awakened Faultline Cores','faultline-core'], ['Shattered Fault-Line Cores','faultline-core'], ['Cavern Living Geodes','faultline-core'],
+  ['Temple Sparring Dummies','sparring-dummy'], ['Broken Training Dummy','sparring-dummy'], ['Haunted Wooden Dummies','sparring-dummy'],
+  ['Ancient Bronze Idols','bronze-idol'], ['Temple Bronze Guardians','bronze-idol'], ['Awakened Bronze Arhats','bronze-idol'],
+  ['Feral Cyber Wolves','leashless-hunter'], ['Damaged Robotic Wolf','leashless-hunter'], ['Rogue Mechanical Wolves','leashless-hunter'],
+  ['Forest Thorn Beasts','thorn-beast'], ['Hungry Bramble Beast','thorn-beast'], ['Wild Briar Beasts','thorn-beast'],
+  ['Mountain Cloud Beasts','cloud-ram'], ['Celestial Cloud Rams','cloud-ram'], ['Silver Mist Ram','cloud-ram'],
+  ['Ash Phoenixes','jade-phoenix'], ['Celestial Phoenix','jade-phoenix'], ['Winter Phoenixes','jade-phoenix'],
+  ['Ancient Rubble Giants','rubble-giant'], ['Broken Rubble Golems','rubble-giant'], ['Awakened Stone Hulks','rubble-giant'],
+  ['Temple Yakshas','mountain-yaksha'], ['Bronze Yaksha','mountain-yaksha'], ['Hungry Yakshas','mountain-yaksha'],
+];
+for (const [name,id] of batch17Cases) for (const suffix of ['', ' Spawn #3', ' HATCHLING A', ' OFFSPRING #2']) {
+  assert.equal(lookup.findCreatureArt(pack,{name:name+suffix})?.id,id,name+suffix);
+}
+const batch17Negative = ['Carrion Crawler Keeper','Veiled Haunt Cultist','Funeral Veil Merchant',
+  'Bonfire Heart Priest','Fire Heart Mechanic','Faultline Core Researcher','Living Geode Collector',
+  'Training Dummy Instructor','Wooden Dummy Maker','Bronze Idol Priest','Bronze Guardian Smith',
+  'Cyber Wolf Handler','Mechanical Wolf Mechanic','Thorn Beast Hunter','Cloud Ram Herder',
+  'Phoenix Knight','Yaksha Cultist','Rubble Giant Sculptor','Stone Hulk Mason',
+  'Phoenixkeeper','Yakshaman','Thornbeastkeeper','Geologist','Fire Chief','Cloud Rider',
+  'Gangster Muscle','Ruin Brute','Lumbering Mutant','Heavyworlder','Gravity Brute','Cultist',
+  'No Phoenixes','Not a Cloud Ram','Without a Training Dummy','No Bronze Idols',
+  'No Temple Yakshas','Not a Carrion Crawler','No Living Geodes'];
+for (const name of batch17Negative) notTheBeast(name);
+assert.equal(lookup.findCreatureArt({...pack,id:'local/custom'},{name:'Temple Yakshas'}),null);
+assert.equal(lookup.findCreatureArt(pack,{name:'Temple Yakshas',rulesetId:'5e-2014',
+  creature:{catalogId:'creatures',entryId:'goblin'}})?.id,'goblin');
+const batch17Exact={...pack,creatures:[{...pack.creatures[0],id:'custom-phoenix',match:['Winter Phoenix']},...pack.creatures]};
+assert.equal(lookup.findCreatureArt(batch17Exact,{name:'Winter Phoenix Spawn #2'})?.id,'custom-phoenix');
+for (const [name,id] of batch17Cases) {
+  assert.equal(lookup.findCreatureArt({...pack,creatures:pack.creatures.filter(c=>c.id!==id)},{name}),null,name);
+}
+const batch17Ids=['carrion-crawler','veiled-haunt','bonfire-heart','faultline-core','sparring-dummy',
+  'bronze-idol','leashless-hunter','thorn-beast','cloud-ram','jade-phoenix','rubble-giant','mountain-yaksha'];
+let batch17Crops=0;
+for (const id of batch17Ids) {
+  const c=pack.creatures.find(c=>c.id===id);assert(c,id);
+  for (const name of c.match) {
+    assert.equal(lookup.findCreatureArt(pack,{name:name.toUpperCase()+' #2'})?.id,id,name);
+    assert.equal(lookup.findCreatureArt(pack,{name:name+' A'})?.id,id,name);
+    assert.equal(pack.creatures.filter(c=>c.match.includes(name)).length,1,name);
+  }
+  for (const [row,facing] of schema.CREATURE_FACINGS.entries()) for (const step of [0,1,2]) {
+    for (const flying of c.fly?[false,true]:[false]) {
+      assert.deepEqual(lookup.creatureArtFrame(pack,c,0,facing,step,flying), {
+        sheet:`${id}-${flying?'fly':'walk'}`,sx:step*48,sy:row*96,sw:48,sh:96,
+      });batch17Crops++;
+    }
+  }
+}
+assert.equal(batch17Crops,156);
+console.info(`PASS: batch 17: ${batch17Cases.length} shape names with spawn/hatchling/offspring labels; ${batch17Negative.length} negative controls; precedence; missing art; 156 crops.`);
