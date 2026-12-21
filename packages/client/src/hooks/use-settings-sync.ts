@@ -25,6 +25,7 @@ import {
   applySharedBrowserKeys,
   markSharedBrowserKeysMerged,
   readSharedBrowserKeys,
+  takeEarlySharedBrowserKeys,
   watchSharedBrowserKeys,
 } from "../lib/shared-browser-keys";
 import { applyOverhaulPrefs, pickOverhaulPrefs, useOverhaulStore } from "../stores/overhaul.store";
@@ -525,6 +526,17 @@ export function useSettingsSync() {
       if (JSON.stringify(pickOverhaulPrefs(state)) !== JSON.stringify(pickOverhaulPrefs(prev))) markChanged();
     });
     const unwatchBrowserKeys = watchSharedBrowserKeys(markChanged);
+    // This window's own saves made before the server's copy was applied go back over it, and so to the server.
+    const replayEarlyBrowserKeys = () => {
+      for (const [key, value] of takeEarlySharedBrowserKeys()) {
+        try {
+          if (value === null) localStorage.removeItem(key);
+          else localStorage.setItem(key, value);
+        } catch {
+          // full storage: the server's value stays
+        }
+      }
+    };
 
     // Flush any pending edits before the tab closes so they reach the server.
     const handleBeforeUnload = () => flushNow();
@@ -846,6 +858,7 @@ export function useSettingsSync() {
         hydrating = false;
         if (!disposed) {
           ready = true;
+          replayEarlyBrowserKeys();
           if (!useUIStore.getState().settingsSyncReady) useUIStore.setState({ settingsSyncReady: true });
         }
       }

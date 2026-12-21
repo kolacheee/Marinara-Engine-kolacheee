@@ -1898,7 +1898,13 @@ export function TacticalCombatUI({
                 {selectedUnit.isPlayer && <Crown className="mr-1 inline h-3.5 w-3.5 shrink-0 text-amber-300" />}
                 <span className="truncate">{selectedUnit.name}</span>
               </span>
-              <button type="button" onClick={resetSelection} className="text-white/50 hover:text-white">
+              <button
+                type="button"
+                onClick={resetSelection}
+                aria-label={localizeUi("ui.game.tacticalcombatui.closeActions")}
+                title={localizeUi("ui.game.tacticalcombatui.closeActions")}
+                className="text-white/50 hover:text-white"
+              >
                 <X size={16} />
               </button>
             </div>

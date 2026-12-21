@@ -117,30 +117,68 @@ export function applySharedBrowserKeys(incoming: unknown): boolean {
 }
 
 let watching = false;
-const listeners = new Set<() => void>();
+const listeners = new Set<(key: string) => void>();
+/** "Seen" marks: saved when something was just shown, so one saved at start-up is newer than any server copy. Defaults
+ *  written at start-up (the Home layout) are not: another device's choice wins over them. */
+const SEEN_KEYS = new Set([
+  "marinara:whats-new:seen-version",
+  "marinara:guide-quests:v1",
+  "marinara-walkthroughs-seen",
+  "marinara:feature-tips:v1",
+  "marinara:chibi-professor-mari-toast-seen",
+  "marinara:advanced-memory-notified",
+  "marinara_sidecar_prompted",
+]);
+/** This window's own "seen" marks since start-up, until Settings sync has taken the server's copy. */
+let early: Map<string, string | null> | null = null;
+
+/**
+ * From start-up until Settings sync has applied the server's copy, this window's own "seen" marks are kept: that copy would otherwise overwrite them unsent (What's New recorded its release as it opened, the server's
+ * older mark came back over it, and the window opened on every load: fork Codex playtest 15).
+ */
+export function recordEarlySharedBrowserKeys(): void {
+  early ??= new Map();
+  watchSharedBrowserKeys(() => undefined);
+}
+
+/** The saves kept since start-up (see recordEarlySharedBrowserKeys); recording stops. */
+export function takeEarlySharedBrowserKeys(): Array<[string, string | null]> {
+  const kept = early ? [...early] : [];
+  early = null;
+  return kept;
+}
 
 /**
  * Calls `onChange` whenever this window (or another window of the Engine on this device) saves under a shared name,
  * except while another device's values are being taken.
  */
-export function watchSharedBrowserKeys(onChange: () => void): () => void {
+export function watchSharedBrowserKeys(onChange: (key: string) => void): () => void {
   listeners.add(onChange);
   if (!watching && typeof window !== "undefined" && typeof Storage !== "undefined") {
     watching = true;
     const notify = (key: string | null) => {
-      if (!applying && isSharedBrowserKey(key)) for (const listener of listeners) listener();
+      if (!applying && isSharedBrowserKey(key)) for (const listener of listeners) listener(key);
     };
     // Each place that saves these calls localStorage itself; one wrapper hears them all without touching each one.
     const prototype = Storage.prototype;
     const setItem = prototype.setItem;
     const removeItem = prototype.removeItem;
+    const keep = (key: string, value: string | null) => {
+      if (early && !applying && SEEN_KEYS.has(key)) early.set(key, value);
+    };
     prototype.setItem = function (this: Storage, key: string, value: string) {
       setItem.call(this, key, value);
-      if (this === storage()) notify(key);
+      if (this === storage()) {
+        keep(key, String(value));
+        notify(key);
+      }
     };
     prototype.removeItem = function (this: Storage, key: string) {
       removeItem.call(this, key);
-      if (this === storage()) notify(key);
+      if (this === storage()) {
+        keep(key, null);
+        notify(key);
+      }
     };
     window.addEventListener("storage", (event) => {
       // Our own announcements are synthetic (isTrusted false); only another window's real saves count.
@@ -187,6 +225,7 @@ export function markSharedBrowserKeysMerged(): void {
 }
 
 export async function preloadSharedBrowserKeys(timeoutMs = 1_200): Promise<void> {
+  recordEarlySharedBrowserKeys();
   try {
     const { api } = await import("./api-client");
     const data = await Promise.race([
