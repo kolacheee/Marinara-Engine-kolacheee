@@ -1912,7 +1912,7 @@ export function TacticalCombatUI({
                 onClick={resetSelection}
                 aria-label={localizeUi("ui.game.tacticalcombatui.closeActions")}
                 title={localizeUi("ui.game.tacticalcombatui.closeActions")}
-                className="text-white/50 hover:text-white"
+                className="text-white/70 hover:text-white"
               >
                 <X size={16} />
               </button>
