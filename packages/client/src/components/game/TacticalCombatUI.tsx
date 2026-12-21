@@ -1,4 +1,5 @@
-import { usePartySpriteArt } from "./PartySpriteArt";
+import { foeSpriteArt } from "../../lib/foe-sprite-art";
+import { usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
 import { CombatWeatherSummary } from "./CombatWeatherSummary";
 import { useUIStore } from "../../stores/ui.store";
 import { CombatAiControls } from "./CombatAiControls";
@@ -1274,6 +1275,7 @@ export function TacticalCombatUI({
   // Creature art (design-game-creature-art.md): the library's creature pack, and which way each fighter faces.
   const creaturePacks = useCreaturePacks();
   const partySpriteArt = usePartySpriteArt();
+  const kitId = usePartySpriteKit();
   const facings = useCreatureFacings(
     renderUnits.map(({ unit, x, y }) => ({ id: unit.id, x, y, side: unit.side })),
     String(liveState?.seed ?? ""),
@@ -1719,7 +1721,14 @@ export function TacticalCombatUI({
                   unit.side === "party"
                     ? partySpriteArt(unit.id, unit.name, resolveSprite(unit.sprite).kind !== "url")
                     : resolveSprite(unit.sprite).kind !== "url"
-                      ? findCreatureArtIn(creaturePacks, { name: unit.name })
+                      ? (findCreatureArtIn(creaturePacks, { name: unit.name }) ??
+                        foeSpriteArt(
+                          kitId,
+                          { name: unit.name, emoji: unit.sprite },
+                          String(liveState?.seed ?? ""),
+                          unit.id,
+                          import.meta.env.BASE_URL,
+                        ))
                       : null;
                 const isSel = selectedUnitId === unit.id;
                 const isTarget = ui.kind === "target" && targetIds.has(unit.id);

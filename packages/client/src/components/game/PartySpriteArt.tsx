@@ -9,6 +9,8 @@ interface Member {
   partySprite?: unknown;
 }
 type Art = { pack: CreaturePack; creature: CreaturePackCreature };
+const PartySpriteKitContext = createContext<string | null | undefined>(undefined);
+export const usePartySpriteKit = () => useContext(PartySpriteKitContext);
 const PartySpriteContext = createContext<(id: string, name: string, includeDefault?: boolean) => Art | null>(
   () => null,
 );
@@ -87,8 +89,10 @@ export function PartySpriteProvider({
     [members, artFor],
   );
   return (
-    <PartySpriteContext.Provider value={artFor}>
-      <PartySpriteSheetsContext.Provider value={sheets}>{children}</PartySpriteSheetsContext.Provider>
-    </PartySpriteContext.Provider>
+    <PartySpriteKitContext.Provider value={kitId}>
+      <PartySpriteContext.Provider value={artFor}>
+        <PartySpriteSheetsContext.Provider value={sheets}>{children}</PartySpriteSheetsContext.Provider>
+      </PartySpriteContext.Provider>
+    </PartySpriteKitContext.Provider>
   );
 }

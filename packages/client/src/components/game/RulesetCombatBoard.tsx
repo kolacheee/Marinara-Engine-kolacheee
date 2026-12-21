@@ -1,4 +1,5 @@
-import { usePartySpriteArt } from "./PartySpriteArt";
+import { foeSpriteArt } from "../../lib/foe-sprite-art";
+import { usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
 // The board a positioned ruleset fight is fought on.
 //
 // Presentational, and only that. Which cells a walk may end on, what each one costs, who a path
@@ -601,6 +602,7 @@ export function RulesetCombatBoard({
   // Creature art (design-game-creature-art.md): the library's creature pack, and which way each fighter faces.
   const creaturePacks = useCreaturePacks();
   const partySpriteArt = usePartySpriteArt();
+  const kitId = usePartySpriteKit();
   const facings = useCreatureFacings(
     cells.flatMap((cell) =>
       cell.occupant && cell.anchor ? [{ id: cell.occupant.id, x: cell.x, y: cell.y, side: cell.occupant.side }] : [],
@@ -1063,11 +1065,18 @@ export function RulesetCombatBoard({
                   combatant.side === "party"
                     ? partySpriteArt(combatant.id, combatant.name, sprite.kind !== "url")
                     : sprite.kind !== "url"
-                      ? findCreatureArtIn(creaturePacks, {
+                      ? (findCreatureArtIn(creaturePacks, {
                           creature: combatant.creature,
                           rulesetId: view.ruleset.id,
                           name: combatant.name,
-                        })
+                        }) ??
+                        foeSpriteArt(
+                          kitId,
+                          { name: combatant.name, emoji: sprites.get(combatant.id), creature: combatant.creature },
+                          view.ruleset.id,
+                          combatant.id,
+                          import.meta.env.BASE_URL,
+                        ))
                       : null;
                 const percent = rulesetHealthPercent(combatant.health);
                 const bar = rulesetHealthTone(percent);

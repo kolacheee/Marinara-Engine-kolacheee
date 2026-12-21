@@ -214,3 +214,54 @@ assert.deepEqual(rulesetCombatant(sergeantFight, "sergeant")?.creature, {
 });
 
 console.log("Creature art: the pack, matching by bestiary entry and name, looks, facings, frames, and the entry kept.");
+
+// Setting-specific human fallbacks: exact pack matches remain the caller's first choice.
+const { foeSpriteArt } = await import("../../packages/client/src/lib/foe-sprite-art.js");
+for (const name of ["Benny", "Calloway Lookout", "Calloway Smuggler", "Frankie", "Mick", "Mountain Bandit"]) {
+  const result = foeSpriteArt("the_1920s", { name }, "939491058", name);
+  assert.ok(result, name);
+  assert.match(result.pack.sheets[0]!.png, /^\/foe-sprites\/the_1920s\/[0-3]\.png$/);
+  assert.deepEqual(result, foeSpriteArt("the_1920s", { name }, "939491058", name));
+}
+for (const name of [
+  "River Rat",
+  "Gnatcam A",
+  "Security Drone",
+  "Hull Slick",
+  "Robot Guard",
+  "Goblin Bandit",
+  "Unknown Thing",
+]) {
+  assert.equal(foeSpriteArt("the_1920s", { name }, "fight", name), null, name);
+}
+for (const name of ["River Rat", "Gnatcam A", "Security Drone", "Hull Slick", "Zombie Guard"]) {
+  assert.equal(foeSpriteArt("the_1920s", { name, emoji: "👮" }, "fight", name), null, name);
+}
+for (const emoji of ["🕴️", "🧢", "👤", "🥷", "💂", "👮🏽", "🧔", "👩‍💻"]) {
+  assert.ok(foeSpriteArt("modern_day", { name: "Unknown", emoji }, "fight", "x"), emoji);
+}
+assert.equal(foeSpriteArt("modern_day", { name: "Benny", emoji: "🤖" }, "fight", "x"), null);
+assert.equal(foeSpriteArt(null, { name: "Benny" }, "fight", "x"), null);
+assert.equal(
+  foeSpriteArt("modern_day", { name: "Benny", creature: { catalogId: "creatures", entryId: "wolf" } }, "fight", "x"),
+  null,
+);
+const foeLooks = Array.from(
+  { length: 12 },
+  (_, i) => foeSpriteArt("cyberpunk", { name: "Hood" }, "fight", `hood-${i}`)!.pack.sheets[0]!.png,
+);
+assert.equal(new Set(foeLooks).size, 4, "same-role fighters can use all four sheets");
+for (const kit of [
+  "high_fantasy",
+  "wuxia_xianxia",
+  "post_apocalyptic",
+  "modern_day",
+  "cyberpunk",
+  "space_opera",
+  "the_1920s",
+]) {
+  const result = foeSpriteArt(kit, { name: "Guard" }, "fight", "guard", "/game/")!;
+  assert.match(result.pack.sheets[0]!.png, new RegExp(`^/game/foe-sprites/${kit}/[0-3]\\.png$`));
+  assert.deepEqual([result.pack.tileSize, result.creature.w, result.creature.h, result.creature.frames], [48, 1, 2, 3]);
+}
+console.log("Human foe fallbacks: names, emoji, nonhuman exclusions, settings and stable variants.");

@@ -1,0 +1,57 @@
+import { creatureArtVariant } from "@marinara-engine/shared";
+import { defaultPartySpriteArt } from "./party-sprite-member";
+
+type Art = ReturnType<typeof defaultPartySpriteArt>;
+const roles =
+  /\b(gangster|hood|goon|thug|enforcer|heavy|crook|bootlegger|cop|officer|guard|agent|soldier|mercenary|pirate|raider|bandit|assassin|ganger|merc|trooper|smuggler|lookout|brigand|cutthroat|acolyte|cultist|biker|netrunner|samurai|monk|scavenger|slaver)\b/i;
+// A capitalized unknown word is not enough evidence: it may be an invented beast.
+const givenNames =
+  /^(benny|mick|frankie|frank|john|jack|james|tom|thomas|sam|samuel|joe|joseph|tony|anthony|michael|mike|robert|bob|william|bill|david|henry|george|charlie|charles|eddie|edward|arthur|alice|anna|mary|jane|sarah|nell|nora|rosa|maria|mei|li|wei)$/i;
+const nonhuman =
+  /\b(rats?|gnatcam|drone|slick|beast|monster|machine|robot|automaton|turret|golem|construct|wolf|wolves|dog|hound|cat|bear|boar|spider|snake|serpent|dragon|drake|goblin|orc|ogre|troll|skeleton|zombie|ghost|specter|demon|devil|slime|ooze|bat|swarm|alien|android|cyborg)\b/i;
+const nonhumanEmoji = /[🐀🐁🐭🐺🐕🐈🐻🐗🕷🐍🐉🐲👹👺👻👽🤖🧟🦇🦑🦈]/u;
+const personEmoji = /[🕴🧢👤👥🥷💂👮🧔👨👩🧑👴👵👲👳🕵👷🤵👰🦸🦹]/u;
+
+/** Creature matches and portraits are resolved by the caller before this conservative fallback. */
+export function foeSpriteArt(
+  kitId: string | null | undefined,
+  who: { name: string; emoji?: string | null; creature?: { catalogId: string; entryId: string } },
+  fightKey: string,
+  fighterId: string,
+  baseUrl = "/",
+): Art | null {
+  if (!kitId) return null;
+  const name = who.name.trim().replace(/\s+(?:#?\d+|[A-Z])$/, "");
+  const evidence = `${name} ${who.creature?.entryId ?? ""}`;
+  if (nonhuman.test(evidence) || nonhumanEmoji.test(who.emoji ?? "")) return null;
+  if (!roles.test(name) && !givenNames.test(name) && !personEmoji.test(who.emoji ?? "")) return null;
+  const defaults = Array.from({ length: 4 }, (_, slot) => defaultPartySpriteArt(kitId, slot, baseUrl));
+  const creature = {
+    ...defaults[0]!.creature,
+    variants: defaults.map(({ pack }) => ({ sheet: pack.sheets[0]!.id, x: 0, y: 0 })),
+  };
+  const slot = creatureArtVariant(creature, fightKey, fighterId);
+  const art = defaults[slot]!;
+  // Its own ids, never the party default's: a sheet loaded by id must not draw the party's figure for a foe.
+  const foeId = (id: string) => id.replace(/^party-/, "foe-");
+  const foe = {
+    ...art.creature,
+    id: foeId(art.creature.id),
+    match: art.creature.match.map(foeId),
+    variants: art.creature.variants.map((variant) => ({ ...variant, sheet: foeId(variant.sheet) })),
+  };
+  return {
+    creature: foe,
+    pack: {
+      ...art.pack,
+      id: foeId(art.pack.id),
+      name: foeId(art.pack.name),
+      sheets: art.pack.sheets.map((sheet) => ({
+        ...sheet,
+        id: foeId(sheet.id),
+        png: sheet.png.replace("party-sprites/", "foe-sprites/"),
+      })),
+      creatures: [foe],
+    },
+  };
+}
