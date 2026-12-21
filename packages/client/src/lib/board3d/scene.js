@@ -320,7 +320,7 @@ export async function mountBoard3d(host, opts = {}) {
     // (a room's partition and a station's bulkhead, lit like the floor, read as a counter or a planter bed: kept darker and grey)
     const capMap = (D ? D.wallMat?.map : look.indoor || (!town && ['ruins', 'plains', 'forest', 'swamp'].includes(b.environment)) ? look.wall?.() : null) || null;   // (a pale-rimmed plain top on a field wall read as a planter)   // indoors only: on broken concrete or a field wall outdoors it read as planks
     // (a stone top at .4 read as raised floor; at .3 its dark edge keeps it from reading as a pit)
-    const topM = new THREE.MeshStandardMaterial({ map: capMap, color: new THREE.Color().setHSL(capHsl.h, Math.min(RM || D?.station || b.environment === 'mansion' ? .12 : .3, capHsl.s), capMap ? (RM && b.environment !== 'mansion' && ['modern', 'cyber', 'space', 'scrap'].includes(kitName) ? .5 : RM || D?.station || b.environment === 'mansion' ? .2 : look.dark || D ? .3 : .34) : look.dark || D ? .17 : .21, THREE.SRGBColorSpace), roughness: .95 });
+    const topM = new THREE.MeshStandardMaterial({ map: capMap, color: new THREE.Color().setHSL(capHsl.h, Math.min(RM || D?.station || b.environment === 'mansion' ? .12 : .3, capHsl.s), capMap ? (RM && b.environment !== 'mansion' && ['modern', 'cyber', 'space', 'scrap'].includes(kitName) ? .5 : D?.station ? .36 : RM || b.environment === 'mansion' ? .2 : look.dark || D ? .3 : .34) : look.dark || D ? .17 : .21, THREE.SRGBColorSpace), roughness: .95 });
     // (pale, it ringed the dark top like the lip of a hole: on a stone top it is the top's own edge in shadow, darker)
     const copeM = new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(capHsl.h, Math.min(.25, capHsl.s), capMap ? .1 : D?.dark || look.dark ? .5 : .64, THREE.SRGBColorSpace), roughness: .85 });
     const isWall = (n) => { const m = n && offMap(n); return !!m && (m.terrain === 'wall' || (m.solid && m.terrain !== 'mountain' && m.terrain !== 'water' && m.terrain !== 'rock')); };
@@ -707,10 +707,11 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         desert: ['column', 'bones', 'cart'], snow: ['woodpile', 'brazier'], water: ['cart', 'barrel', 'crate_sacks'], wasteland: ['cart', 'rubble', 'barrel'], ruins: ['statue', 'column'] }[town || D ? '' : b.environment];
       if (LANDMARK) for (const [x, k] of [[-.75, 1], [W - .25, 2]]) { const y = Math.min(H - 1, Math.floor(hash(k, W, 77) * Math.max(1, H - 2)) + 1), name = LANDMARK[Math.floor(hash(k, H, 78) * LANDMARK.length)];
         const o = build(name, Math.floor(hash(x, y, 79) * 9)); if (!o) continue; dress(o); o.rotation.y = hash(x, y, 80) * 6.28; const p = stand(o, { x, y, height: 0, terrain: 'plains' }, .85); fireLight(p, o); } }
+    // (the shields kept under the bloom's threshold, or a heavy one glowed like a lamp)
     // ---------- cover marks: a small shield in the far corner of each covering square (in the near one a wall in front had them on its top), half filled for light
     // cover and whole for heavy (user, 2026-12-20: a pair of dots read as a creature's eyes), drawn
     // over everything so a prop of any kind reads as the cover it is
-    { const pipM = new THREE.MeshBasicMaterial({ color: 0xfff6e0, transparent: true, opacity: .95, depthTest: false }), rimM = new THREE.MeshBasicMaterial({ color: 0x14100c, transparent: true, opacity: .7, depthTest: false });
+    { const pipM = new THREE.MeshBasicMaterial({ color: 0xd2ccbe, transparent: true, opacity: .97, depthTest: false }), rimM = new THREE.MeshBasicMaterial({ color: 0x14100c, transparent: true, opacity: .7, depthTest: false });
       const halfM = new THREE.MeshBasicMaterial({ color: 0x14100c, transparent: true, opacity: .92, depthTest: false }), halves = [];
       // a heater shield: a flat top, straight sides, curving to a point; `side` -1 or 1 keeps only that half
       const shield = (k, side = 0) => { const sh = new THREE.Shape(), L = side > 0 ? 0 : -.62 * k, R = side < 0 ? 0 : .62 * k;
