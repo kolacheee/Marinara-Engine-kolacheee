@@ -528,8 +528,22 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         m.position.set(Math.cos(a) * d, hi - rad * .3 + h / 2, Math.sin(a) * d); m.rotation.set(i ? Math.sin(a) * .28 : 0, 0, i ? -Math.cos(a) * .28 : 0); o.add(m); } };
     // snow lying on a rock's head
     const snowM = look.snow && SM(0xf4f6fc, { roughness: 1, flatShading: true }), snowOn = (o, rad, tall) => { if (!snowM) return; const hi = new THREE.Box3().setFromObject(o).max.y, m = new THREE.Mesh(new THREE.IcosahedronGeometry(rad * .56, 1), snowM); m.scale.set(1, .34, .86); m.rotation.y = hi * 40; m.position.set(Math.sin(hi * 90) * rad * .16, hi - rad * .16, -rad * .1); o.add(m); };
+    // an impassable rock square: a crag that fills the square, square-sided with a broken top, so a run of them is a
+    // rock wall; a round boulder is cover you can stand behind (the two were the same lump, told apart only by height)
+    const cragM = rockM.clone(); cragM.vertexColors = true; cragM.flatShading = true;
+    const crag = (c, h = .92) => { const q = new THREE.BoxGeometry(.98, h, .98, 3, 3, 3), p = q.attributes.position;
+      for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k), z = p.getZ(k), wx = Math.round((x + c.x) * 60), wz = Math.round((z + c.y) * 60), wy = Math.round(y * 60), j = (n) => hash(wx, wz + wy * 7, n) - .5;
+        const edge = Math.abs(x) > .48 || Math.abs(z) > .48, topV = y > h / 2 - 1e-3;
+        p.setXYZ(k, x + (edge && !topV ? j(1) * .06 : 0), y + (topV ? j(2) * .36 - (edge ? .08 : 0) : y < -h / 2 + 1e-3 ? 0 : j(3) * .08), z + (edge && !topV ? j(4) * .06 : 0)); }
+      q.translate(0, h / 2, 0); q.computeVertexNormals();
+      // dark on top like every wall (a pale flat top read as raised ground), the sides lit
+      const col = new Float32Array(p.count * 3); for (let k = 0; k < p.count; k++) { const v = p.getY(k) > h * .8 ? .42 : .75 + p.getY(k) / h * .35; col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = v; }
+      q.setAttribute('color', new THREE.BufferAttribute(col, 3)); const o = new THREE.Group(), m = new THREE.Mesh(q, cragM); o.add(m);
+      if (snowM) { const sn = new THREE.Mesh(new THREE.IcosahedronGeometry(.2, 1), snowM); sn.scale.set(1, .3, .8); sn.position.set((hash(c.x, c.y, 5) - .5) * .3, h + .04, (hash(c.x, c.y, 6) - .5) * .3); o.add(sn); }
+      gemsOn(o, c, .45); stand(o, c); };
     for (const c0 of b.cells) { const c = offMap(c0); if (!c) continue; const r = (k) => hash(c.x, c.y, k), rnd = (() => { let k = 0; return () => r(++k); })();
       const wallish = c.terrain === 'wall' || (c.solid && c.terrain !== 'mountain' && c.terrain !== 'water');
+      if (c.terrain === 'rock' && !c.off) { crag(c); continue; }
       if (c.terrain === 'rock') { const o = new THREE.Group(); lump(.5, rockM, o, 0, .25, 0, rnd, 1.35); lump(.26, rockM, o, .3 * (r(1) < .5 ? 1 : -1), .12, .28, rnd, 1); snowOn(o, .5, 1.35); gemsOn(o, c, .5); stand(o, c); continue; }
       // inside a dungeon or a building, or in town: the place's own furniture and fittings as the cover
       const SC = D && SET_COVER[b.place.dungeonSet];
@@ -570,10 +584,10 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
             for (let t = 0; t < 9; t++) { const tw = new THREE.Mesh(new THREE.CylinderGeometry(.01, .02, .3 * sc, 4), twig); const a = t / 9 * 6.28 + r(70 + t); tw.position.set(bx + Math.cos(a) * .05, .13 * sc, bz + Math.sin(a) * .05); tw.rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5); o.add(tw); }
             if (look.growth !== 'dead' || r(80 + k) < .6) for (let t = 0; t < 4; t++) { const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(.07 * sc, 0), leaf); lf.position.set(bx + (r(90 + t) - .5) * .14, .2 * sc + r(95 + t) * .06, bz + (r(98 + t) - .5) * .12); o.add(lf); } }
           stand(o, c); }
+      } else if (c.terrain === 'mountain' && c.solid && (!look.indoor || D?.cave || b.environment === 'cave')) { crag(c);
       } else if (c.terrain === 'mountain') {
         const o = new THREE.Group(); lump(.34, rockM, o, (r(1) - .5) * .2, .18, (r(2) - .5) * .2, rnd, c.solid ? 1.6 : .9); if (c.solid) { snowOn(o, .34, 1.6); gemsOn(o, c, .34); } if (!c.solid) lump(.16, rockM, o, .25, .05, .2, rnd, .8); stand(o, c);
-      } else if ((D?.cave || b.environment === 'cave') && wallish) {
-        const o = new THREE.Group(); lump(.52, rockM, o, 0, .3, 0, rnd, 1.4); stand(o, c);
+      } else if ((D?.cave || b.environment === 'cave') && wallish) { crag(c);
       } else if (wallish) {
         const h = look.indoor ? .75 : .85, o = new THREE.Mesh(new THREE.BoxGeometry(1, h, 1), D?.station ? bulkSideM : wallM); const uv = o.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * (RM ? 1 : .5), uv.getY(k) * h / (RM ? 1 : 2));
         o.position.y = h / 2;
