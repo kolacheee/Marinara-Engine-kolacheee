@@ -151,6 +151,19 @@ export function buildShell(b, pl, X) {
       if (nx) cube('ashlar', Math.min(px, px + nx * .07), y0, pz + a0, Math.max(px, px + nx * .07), y1, pz + a1, 32, 32, ''); else cube('ashlar', px + a0, y0, Math.min(pz, pz + nz * .07), px + a1, y1, Math.max(pz, pz + nz * .07), 32, 32, ''); }
     opens.push({ px, pz, hw: hw + .1, y0: 0, y1: dh + .1 });
     entries.push({ side: s, at: [px + nx * .35, pz + nz * .35], n: [nx, nz] }); }
+  // a setting's plain walls: a long blank run of outside wall gets windows of its own (the plan lights only its rooms' needs, and
+  // a flank of four bare cells on a street reads as a dead slab: town audit #6); never across a door, a window or a party wall
+  if (X.kitName && X.plainWalls && !X.paper) pl.floors.forEach((F, fi) => { const have = new Set((F.windows || []).filter((wn) => !wn.e && wn.side).map((wn) => wn.side + wn.i));
+    const fill = (s, i) => { const [u, v] = s === 'f' ? [(i + .5) * sx, 0] : s === 'b' ? [(i + .5) * sx, d] : s === 'l' ? [0, (i + .5) * sy] : [w, (i + .5) * sy];
+      const ix = s === 'f' || s === 'b' ? i : s === 'l' ? 0 : Wi - 1, iy = s === 'f' ? 0 : s === 'b' ? Di - 1 : i; if (top[iy * Wi + ix] <= fi) return;
+      const [nx, nz] = outward(s), [px, pz] = T(u, v); if (X.out && !X.out(px + nx * .5, pz + nz * .5)) return;
+      const y0 = fi === 0 ? .7 : hOf(fi) + .45, hh = .62, hw = .24; if (opens.some((q) => Math.hypot(q.px - px, q.pz - pz) < q.hw + hw + .1 && q.y0 < y0 + hh && q.y1 > y0)) return;
+      const o = .02, ax = nx ? px + nx * o : px - hw, bx = nx ? px + nx * (o + .015) : px + hw, az = nz ? pz + nz * o : pz - hw, bz = nz ? pz + nz * (o + .015) : pz + hw;
+      opens.push({ px, pz, hw: hw + .08, y0: y0 - .1, y1: y0 + hh + .05 }); cube(day ? 'glass' : 'glass_lit', Math.min(ax, bx), y0, Math.min(az, bz), Math.max(ax, bx), y0 + hh, Math.max(az, bz), 16, 16, '');
+      const sa = nx ? px + nx * o : px - hw - .06, sb = nx ? px + nx * (o + .1) : px + hw + .06, za2 = nz ? pz + nz * o : pz - hw - .06, zb2 = nz ? pz + nz * (o + .1) : pz + hw + .06; cube('stone', Math.min(sa, sb), y0 - .08, Math.min(za2, zb2), Math.max(sa, sb), y0, Math.max(za2, zb2), 32, 32, ''); };
+    for (const s of ['f', 'b', 'l', 'r']) { if (fi === 0 && openSide(s)) continue; const n = s === 'f' || s === 'b' ? Wi : Di; let run = [];
+      const flush = () => { if (run.length >= 3) for (let k = 1; k < run.length - 1; k += 2) fill(s, run[k]); run = []; };
+      for (let i = 0; i < n; i++) { if (have.has(s + i)) flush(); else run.push(i); } flush(); } });
   // chimneys: a brick stack over every hearth, copper or oven in the plan, standing clear of the roof above it
   const HEARTH = /fireplace|hearth|copper|oven|kiln|forge|furnace/;
   for (const F of pl.floors) for (const it of F.props || []) { if (!HEARTH.test(it.type)) continue;

@@ -425,7 +425,7 @@ function buildWorld(spec, day, season, arriveAt) {
     const cellOut = (a, d, dir) => { // dir: 'f' front, 'b' back, 'l' a<0, 'r' a>W
       const [x, z] = toW(Math.min(W - .5, Math.max(.5, a)), Math.min(D - .5, Math.max(.5, d)));
       const [x0, z0] = toW(Math.min(W - .5, Math.max(.5, a)) + (dir === 'r' ? 1 : dir === 'l' ? -1 : 0), Math.min(D - .5, Math.max(.5, d)) + (dir === 'b' ? 1 : dir === 'f' ? -1 : 0));
-      const ox = Math.floor(x0), oz = Math.floor(z0); return !(occ(ox, oz) && lotId[I(ox, oz)] !== L.id); };
+      const ox = Math.floor(x0), oz = Math.floor(z0); { const o = lotId[I(ox, oz)]; return !(occ(ox, oz) && o !== L.id && !(at(ox, oz) === 'lot' && (o == null || o < 0 || dropLot.has(o)))); } };   // plot ground no house stands on (a dropped lot, a strip left over) is open: the wall over it is an outside wall
     if (fate === 'burnt') { burnt(L, W, D, lbox); continue; }
     let st = ri(sty.st[0], sty.st[1]);
     // never more than a storey's step from a neighbour already standing: no cliffs of blank party wall
@@ -556,6 +556,7 @@ function buildWorld(spec, day, season, arriveAt) {
       if (i > 0 && cellOut(W / 2, D - .5, 'b')) for (let k = 0; k < Math.max(1, nWin - 1); k++) win('b', (k + .5) * W / Math.max(1, nWin - 1), y0 + .42, .36, .58, 0);
     });
     // side walls that face open air: timber frame on timber houses, and windows
+    const sideGF = !!XK && !timber && !XK.paper;   // a setting's plain houses light their ground floor's flank too
     for (const sd of ['l', 'r']) if (cellOut(sd === 'l' ? 0 : W, D / 2, sd)) {
       const a = sd === 'l' ? -.03 : W + .03, a2 = sd === 'l' ? 0 : W;
       if (timber && XK?.paper) hs.forEach(([y0, y1, j], i) => { if (i === 0) return; for (let d = -j; d <= D + .01; d += (D + j) / Math.max(1, Math.round(D + j))) lbox('cloth_red', Math.min(a, a2), Math.max(-j, d - .07), y0, Math.max(a, a2), Math.min(D, d + .07), y1, 16, 16, ''); });
@@ -564,15 +565,18 @@ function buildWorld(spec, day, season, arriveAt) {
         for (let d = -j; d <= D + .01; d += (D + j) / Math.max(2, Math.round(D + j))) lbox('beam', Math.min(a, a2), d - .05, y0, Math.max(a, a2), d + .05, y1, 32, 32, ''); });
       if (!timber && r() < .4) lbox('lead', Math.min(a, a2) - .03, -.02, .1, Math.max(a, a2) + .03, .06, eave, 16, 16, '');
     }
-    for (const sd of ['l', 'r']) if (D >= 2) for (const dpos of D >= 3 ? [D * .3, D * .72] : [D / 2]) { if (!cellOut(sd === 'l' ? 0 : W, dpos, sd)) continue;
-      hs.forEach(([y0], i) => { if (i === 0) return; const a = sd === 'l' ? -.001 : W + .001;
+    if (sideGF) for (const sd of ['l', 'r']) { const a = sd === 'l' ? -.02 : W + .02, a2 = sd === 'l' ? 0 : W;   // a storey band round every plain flank, even one left bare by a lot not built yet (audit #6: blank side walls); a neighbour's wall hides it
+      hs.forEach(([y0], i) => { if (i > 0) lbox('stone', Math.min(a, a2) - .02, -.02, y0 - .05, Math.max(a, a2) + .02, D + .02, y0 + .03, 32, 32, ''); }); }
+    for (const sd of ['l', 'r']) if (D >= 2 || sideGF) for (const dpos of D >= 3 ? [D * .3, D * .72] : [D / 2]) { if (!cellOut(sd === 'l' ? 0 : W, dpos, sd)) continue;
+      hs.forEach(([y0], i) => { if (i === 0 && !sideGF) return; const a = sd === 'l' ? -.001 : W + .001;
         const [x0, z0] = toW(a, dpos - .2), [x1, z1] = toW(a, dpos + .2), out = sd === 'l' ? -1 : 1;
+        // the pane stands proud on both faces of the wall plane: which way 'out' points depends on the lot's facing
         const lx = Math.min(x0, x1), hx = Math.max(x0, x1), lz = Math.min(z0, z1), hz = Math.max(z0, z1);
         const nx = (L.f === 'S' || L.f === 'N') ? (L.f === 'S' ? out : -out) * .02 : 0, nz = (L.f === 'E' || L.f === 'W') ? (L.f === 'W' ? out : -out) * .02 : 0;
-        cube(litWin() ? 'glass_lit' : 'glass', lx + Math.min(0, nx), y0 + .45, lz + Math.min(0, nz), hx + Math.max(0, nx), y0 + 1.0, hz + Math.max(0, nz), 16, 16, '');
-        cube('wood', lx + Math.min(0, nx * 2) - (nz ? .05 : 0), y0 + .4, lz + Math.min(0, nz * 2) - (nx ? .05 : 0), hx + Math.max(0, nx * 2) + (nz ? .05 : 0), y0 + .45, hz + Math.max(0, nz * 2) + (nx ? .05 : 0), 32, 32, '');
-        cube('wood', lx + Math.min(0, nx * 2) - (nz ? .05 : 0), y0 + 1.0, lz + Math.min(0, nz * 2) - (nx ? .05 : 0), hx + Math.max(0, nx * 2) + (nz ? .05 : 0), y0 + 1.06, hz + Math.max(0, nz * 2) + (nx ? .05 : 0), 32, 32, '');
-        cube('stone', lx - .08 + Math.min(0, nx * 4), y0 + .38, lz - .08 * (nz ? 0 : 0) + Math.min(0, nz * 4), hx + .08 * 0 + Math.max(0, nx * 4), y0 + .45, hz + Math.max(0, nz * 4), 32, 32, ''); }); }
+        cube(litWin() ? 'glass_lit' : 'glass', lx + -Math.abs(nx), y0 + .45, lz + -Math.abs(nz), hx + Math.abs(nx), y0 + 1.0, hz + Math.abs(nz), 16, 16, '');
+        cube('wood', lx + -Math.abs(nx * 2) - (nz ? .05 : 0), y0 + .4, lz + -Math.abs(nz * 2) - (nx ? .05 : 0), hx + Math.abs(nx * 2) + (nz ? .05 : 0), y0 + .45, hz + Math.abs(nz * 2) + (nx ? .05 : 0), 32, 32, '');
+        cube('wood', lx + -Math.abs(nx * 2) - (nz ? .05 : 0), y0 + 1.0, lz + -Math.abs(nz * 2) - (nx ? .05 : 0), hx + Math.abs(nx * 2) + (nz ? .05 : 0), y0 + 1.06, hz + Math.abs(nz * 2) + (nx ? .05 : 0), 32, 32, '');
+        cube('stone', lx - .08 + -Math.abs(nx * 4), y0 + .38, lz - .08 * (nz ? 0 : 0) + -Math.abs(nz * 4), hx + .08 * 0 + Math.abs(nx * 4), y0 + .45, hz + Math.abs(nz * 4), 32, 32, ''); }); }
     // ground floor: a shop (open front, counter, awning, sign) or a door with a window
     {
       // the door must open onto street, never onto the next lot: lots wider than their street frontage keep the door on the frontage
