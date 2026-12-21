@@ -15049,6 +15049,8 @@ function GameSurfaceComponent({
                   {!replayActive &&
                     weatherEffectsEnabled &&
                     !(overworldShown && gameWorld && !townShown) &&
+                    // inside a dungeon's rooms no rain falls (Codex playtest 7)
+                    !dungeonShown &&
                     (gameSnapshot?.weather || gameSnapshot?.time || metaTime) && (
                       <div className="pointer-events-none absolute inset-0 z-[1]">
                         <Suspense fallback={null}>
