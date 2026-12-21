@@ -146,3 +146,63 @@ for (const id of newIds) {
   }
 }
 console.info('PASS: batch 12: 30 invented names; 14 negative controls; catalog/exact/custom-pack precedence; 144 new crops.');
+
+// Batch 13: fauna and summons; terminal nouns never turn a human role into a beast.
+const faunaCases = [
+  ['Wasteland Mutant Hound', 'scorchfang'], ['Wild Mutated Dogs', 'scorchfang'],
+  ['Feral Dog', 'mastiff'], ['Rogue Cyber Hound', 'chromejaw'],
+  ['Raider Scrap Boar', 'scrap-boar'], ['Wild Boar', 'boar'],
+  ['Northern Ash Vultures', 'ash-vulture'], ['Carrion Buzzard', 'vulture'],
+  ['Irradiated Glass Roach', 'glass-roach'], ['Golden Beetle', 'giant-fire-beetle'],
+  ['Hungry Spore Shambler', 'spore-shambler'], ['Basement Fungal Beast', 'spore-shambler'],
+  ['Haunted Gallows Vine', 'gallows-vine'], ['Temple Vine Demon', 'gallows-vine'],
+  ['Cellar Summoned Tentacle', 'ritual-tentacle'], ['Cult Ritual Tendrils', 'ritual-tentacle'],
+  ['White Bladefeather Crane', 'bladefeather-crane'], ['Mountain Nine-Tailed Fox', 'ninefold-fox'],
+  ['Awakened Jade Guardian Lion', 'jade-guardian-lion'], ['Temple Golden Toad', 'copper-cash-toad'],
+  ['Mud Paddy Leech', 'paddy-leech'], ['Hungry Blood Leeches', 'paddy-leech'],
+  ['Ectoplasm Pool', 'mire-gel'], ['Weeping Residue', 'mire-gel'],
+  ['Furnace Burn Wisp', 'blaze-spirit'], ['Snow Maiden Wisp', 'hoarfrost-spirit'],
+  ['Thunder Sprite', 'thunder-spirit'], ['Creeper Wisp', 'briarheart-spirit'],
+  ['Dust Wisp', 'bedrock-spirit'], ['Runoff Wisp', 'undertow-spirit'],
+  ['Rust Wisp', 'swordsong-spirit'], ['Willow-Wind Sprite', 'galeborn-spirit'],
+  ['Hanging Tree', 'awakened-tree'], ['Iron-Palm Ape', 'ape'],
+  ['Omen Crow', 'raven'], ['Coin-Hoarding Magpie', 'raven'], ['Hill Jackal', 'jackal'],
+  ['Jade Centipede', 'giant-centipede'], ['Bamboo Viper', 'giant-poisonous-snake'],
+  ['Thousand-Year Python', 'giant-poisonous-snake'], ['Kiln Lizard', 'giant-lizard'],
+  ['Swamp Toad', 'giant-toad'], ['Bound Contract Imp', 'imp'],
+];
+for (const [name, id] of faunaCases) {
+  for (const suffix of ['', ' Spawn #3']) assert.equal(lookup.findCreatureArt(pack, { name: name + suffix })?.id, id, name + suffix);
+}
+const humanControls = ['Dog Handler', 'Boar Hunter', 'Crow Cultist', 'Vine Keeper', 'Tentacle Summoner',
+  'Crane Disciple', 'Lion Dancer', 'Fox Bandit', 'Toad Priest', 'Leech Doctor', 'Mutant Raider',
+  'Gangster Muscle', 'Ash Cultist', 'Mushroom Farmer', 'Vulture Gang Enforcer', 'Roachkeeper',
+  'Crane Operator', 'Fire Wisp Caller', 'Not a Tentacle', 'No Leech', 'Without a Crane',
+  'Moon Beast', 'Rad Beast', 'Hunger Incarnate', 'Black ICE'];
+for (const name of humanControls) assert.equal(lookup.findCreatureArt(pack, { name }), null, name);
+assert.equal(lookup.findCreatureArt({ ...pack, id: 'local/custom' }, { name: 'Temple Golden Toad' }), null);
+assert.equal(lookup.findCreatureArt(pack, { name: 'Temple Golden Toad', rulesetId: '5e-2014',
+  creature: { catalogId: 'creatures', entryId: 'goblin' } })?.id, 'goblin');
+const faunaIds = ['scorchfang', 'scrap-boar', 'ash-vulture', 'glass-roach', 'spore-shambler', 'gallows-vine',
+  'ritual-tentacle', 'bladefeather-crane', 'ninefold-fox', 'jade-guardian-lion', 'copper-cash-toad', 'paddy-leech'];
+let faunaCrops = 0;
+for (const id of faunaIds) {
+  const c = pack.creatures.find(c => c.id === id);
+  assert(c, id);
+  for (const name of c.match) {
+    assert.equal(lookup.findCreatureArt(pack, { name: name.toUpperCase() + ' #2' })?.id, id, name);
+    assert.equal(pack.creatures.filter(c => c.match.includes(name)).length, 1, name);
+  }
+  for (const [row, facing] of schema.CREATURE_FACINGS.entries()) for (const step of [0, 1, 2]) {
+    for (const flying of c.fly ? [false, true] : [false]) {
+      assert.deepEqual(lookup.creatureArtFrame(pack, c, 0, facing, step, flying), {
+        sheet: `${id}-${flying ? 'fly' : 'walk'}`, sx: step*48, sy: row*96, sw: 48, sh: 96,
+      });
+      faunaCrops++;
+    }
+  }
+}
+assert.equal(pack.creatures.length, 512);
+assert.equal(pack.creatures.filter(c => c.fly).length, 117);
+assert.equal(faunaCrops, 168);
+console.info(`PASS: batch 13: ${faunaCases.length} shapes and numbered spawns; ${humanControls.length} negative controls; 168 crops; 512 creatures / 117 flyers.`);
