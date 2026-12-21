@@ -223,6 +223,9 @@ export function Overworld3dView({
             shown.current = built;
             built = null;
             if (before) {
+              // Nightfall can finish rebuilding after the player focused the old map. Keep WASD on the
+              // replacement canvas, but leave focus alone if they moved to chat or another control.
+              if (document.activeElement === before.api.canvas) shown.current.api.canvas.focus({ preventScroll: true });
               before.api.dispose();
               before.el.remove();
             }
