@@ -223,6 +223,7 @@ import {
   withChatMetadataPatchQueue,
 } from "../services/storage/chats.storage.js";
 import { createGameWorldSnapshotsStorage } from "../services/storage/game-world-snapshots.storage.js";
+import { createWorldWriting } from "../services/game/world-writing.service.js";
 import { loadGameWorld, saveGameWorldSnapshot } from "../services/game/game-world.service.js";
 import { createGamePlaces } from "../services/game/game-map.service.js";
 import {
@@ -7597,6 +7598,29 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       snapshotConnection(setupConfig.videoConnectionId),
       snapshotConnection(setupConfig.audioConnectionId),
     ]);
+    // Fill names on the game's resolved connection before its first compile and snapshot.
+    if (gameWorld && setupConfig.worldKit && !sentSnapshot) {
+      const namingAbort = createResponseAbortTracker(null, getChatGenerationTimeoutMs(), "World place names");
+      try {
+        const brief = await createWorldWriting(app.db).ensureWorldPlaceNames(
+          setupConfig,
+          {
+            connectionId: resolvedGmConnectionId ?? undefined,
+            generationParameters: gameChatParameters,
+            debugMode: sessionMeta.debugMode === true,
+            preferences,
+            preserveWorld: parsedCreateGameInput.setupConfig.worldSnapshot != null || mapPack != null,
+          },
+          () => {
+            namingAbort.touch();
+            return namingAbort.signal;
+          },
+        );
+        if (brief) gameWorld.brief = brief;
+      } finally {
+        namingAbort.cleanup();
+      }
+    }
     // The world is made once, here, and kept as the chat's snapshot before any reader can see it.
     if (sentSnapshot) await createGameWorldSnapshotsStorage(app.db).put(sessionChat.id, sentSnapshot);
     else if (gameWorld && setupConfig.worldKit) {
@@ -13357,6 +13381,28 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       const lastMessage = (await chats.listMessages(chat.id)).at(-1);
       const startsAfter =
         placed?.name && !worldPlaceByName(given.world, placed.name) && lastMessage ? lastMessage.id : null;
+      // A converted game names its places as a new one does, from its own setup and lorebooks.
+      if (!read.snapshot && read.gameWorld) {
+        const setup = (meta.gameSetupConfig ?? {}) as GameSetupConfig;
+        const namingAbort = createResponseAbortTracker(null, getChatGenerationTimeoutMs(), "World place names");
+        try {
+          const brief = await createWorldWriting(app.db).ensureWorldPlaceNames(
+            { ...setup, worldKit, world: read.gameWorld, ...(read.story ? { story: read.story } : {}) },
+            {
+              connectionId: chat.connectionId ?? undefined,
+              generationParameters: meta.chatParameters ?? setup.generationParameters,
+              debugMode: meta.debugMode === true,
+            },
+            () => {
+              namingAbort.touch();
+              return namingAbort.signal;
+            },
+          );
+          if (brief) read.gameWorld.brief = brief;
+        } finally {
+          namingAbort.cleanup();
+        }
+      }
       if (read.snapshot) await snapshots.put(chat.id, read.snapshot);
       else await saveGameWorldSnapshot(app.db, chat.id, { gameWorld: read.gameWorld, gameWorldKit: worldKit });
       let updated: Awaited<ReturnType<typeof chats.patchMetadata>>;

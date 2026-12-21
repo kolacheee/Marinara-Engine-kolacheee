@@ -9,7 +9,7 @@ import { mulberry32 } from "../tactical-combat/rng.js";
 import type { WorldBrief, WorldBriefPlace, WorldEarth } from "../../schemas/world-brief.schema.js";
 import { worldBriefDeepestLayer } from "../../schemas/world-brief.schema.js";
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
-import { worldKitArtFamily } from "./art-family.js";
+import { genreArtFamily, worldKitArtFamily } from "./art-family.js";
 import {
   WORLD_EARTH_KM_PER_DAY,
   worldEarthDrainage,
@@ -30,8 +30,8 @@ import {
   worldStepCost,
 } from "./land.js";
 
-export const WORLD_GENERATOR_VERSION = 10;
-/** The generator versions this Engine makes again from a recipe exactly as they were made: 10 keeps a
+export const WORLD_GENERATOR_VERSION = 11;
+/** The generator versions this Engine makes again from a recipe exactly as they were made: 11 names places in the setting's sound; 10 keeps a
  *  built-up setting's city to the settlements, with open ground between (worldUrbanize), 9 grows the
  *  world's history out of its land (the oldest towns on the best sites, growth on harbours, roads and ore,
  *  lost places that failed for a reason: history-land.ts; the map is 8's), 8 lays the
@@ -47,7 +47,7 @@ export const WORLD_GENERATOR_VERSION = 10;
  *  town lot a cell back from its street with a path from its door out to it, 2 adds sites (caves, ruins,
  *  crypts a few steps out of the settlements; design-game-overworld-sites.md), 1 has none. A recipe of a
  *  version it reads stays editable and sharable as a recipe. */
-export const WORLD_GENERATOR_VERSIONS_READ: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+export const WORLD_GENERATOR_VERSIONS_READ: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 export function worldGeneratorReads(version: unknown): boolean {
   return typeof version === "number" && WORLD_GENERATOR_VERSIONS_READ.includes(version);
 }
@@ -1697,7 +1697,7 @@ export function compileWorld({
     }
   }
 
-  // Names: the brief's own, then each culture's pool, then the layer's word and a number
+  // Names: the brief's own, each culture's pool, then seeded names (numbered layers before v11).
   {
     const used = new Set([
       ...briefPlaces.map((place) => nameKey(place.name)),
@@ -1716,6 +1716,7 @@ export function compileWorld({
       }),
     );
     const numbered = new Map<string, number>();
+    const generated = settingPlaceNames(seed, kit);
     for (const draft of drafts) {
       if (draft.brief) {
         draft.name = draft.brief.name;
@@ -1732,8 +1733,12 @@ export function compileWorld({
         }
         if (name) break;
       }
-      // ponytail: a world with no names to draw from numbers its places by their layer's word; W2's
-      // seeded names from per-culture name data replace this.
+      if (!name && generatorVersion >= 11) {
+        do {
+          name = generated(draft.culture ?? "");
+        } while (used.has(nameKey(name)));
+      }
+      // Kept byte-for-byte for recipes saved by generators 1–10.
       if (!name) {
         const layer = kit.layers[draft.depth]!;
         do {
@@ -1905,6 +1910,73 @@ export function compileWorld({
     links,
     startId: (startFrom ?? fallback).id,
     ...(drainage ? { rivers: drainage.rivers, resources } : {}),
+  };
+}
+
+// Generator 11. Each kit/culture has an independent stream: names never consume placement randomness.
+// The cartesian vocabulary is walked without replacement; a second compound extends it if exhausted.
+function settingPlaceNames(seed: number, kit: WorldKit): (culture: string) => string {
+  const family = worldKitArtFamily(kit) ?? genreArtFamily(kit.label, kit.summary);
+  const cyber =
+    family === "scifi" &&
+    /cyber|megacity|arcology/i.test(
+      `${kit.id} ${kit.label} ${kit.summary} ${kit.layers.map((layer) => layer.id).join(" ")}`,
+    );
+  const vocab =
+    family === "wuxia"
+      ? [
+          "Qing Yun Bai Jin Long Shan Hai Yue Feng Tian Lin Nan Bei Dong Xi He",
+          "an zhou shan cheng ning yang guan ping ling kou yuan xiang",
+        ]
+      : family === "modern" || family === "jazz_age"
+        ? [
+            "Ash Alder Brook Bracken Elm Hart Hazel Kings Mill Oak Reed Rose West Whit Willow Wood",
+            "ford ton ham bury wick bridge field haven brook vale",
+          ]
+        : family === "wasteland"
+          ? [
+              "Ash Rust Dust Cinder Scrap Salt Flint Iron Bone Red Dry Broken Last Scorch Soot Dead",
+              "well yard ridge shelter camp hollow watch reach pit crossing",
+            ]
+          : cyber
+            ? [
+                "Chrome Neon Cobalt Circuit Copper Helix Vector Prism Relay Static Quartz Ion Flux Signal Delta Vertex",
+                "Ward Block District Stack Hub Loop Grid Spire",
+              ]
+            : family === "scifi"
+              ? [
+                  "Aster Kepler Vela Rigel Carina Lyra Cygnus Altair Nadir Zenith Apogee Meridian Helix Vega Pulsar Quasar",
+                  "Station Colony Anchorage Outpost Relay Haven Array Reach",
+                ]
+              : [
+                  "Ael Bel Cor Dor El Fen Gal Har Is Kel Lor Mor Nor Or Pel Quin Ril Syl Tal Val Wyn Yll",
+                  "ador ath enor eth ilor imar ond oris oth uin yth aren",
+                ];
+  const stems = vocab[0]!.split(" ");
+  const ends = vocab[1]!.split(" ");
+  const prefixes = family === "modern" || family === "jazz_age" ? ["", "New ", "Port ", "Saint "] : [""];
+  const joiner = family === "scifi" ? " " : "";
+  const states = new Map<string, { offset: number; next: number }>();
+  const capacity = stems.length * ends.length * prefixes.length;
+  return (culture) => {
+    let state = states.get(culture);
+    if (!state) {
+      const random = worldStream(seed, "place-names-v11", kit.id, culture);
+      state = { offset: Math.floor(random() * capacity), next: 0 };
+      states.set(culture, state);
+    }
+    // 97 is coprime to each vocabulary size, so the stride visits every combination once.
+    // Higher digits add compounds without a numeric suffix.
+    let ordinal = state.next++;
+    const parts: string[] = [];
+    do {
+      const n = (ordinal * 97 + state.offset) % capacity;
+      parts.push(
+        `${prefixes[Math.floor(n / (stems.length * ends.length))]}${stems[n % stems.length]}${joiner}${ends[Math.floor(n / stems.length) % ends.length]}`,
+      );
+      ordinal = Math.floor(ordinal / capacity) - 1;
+    } while (ordinal >= 0);
+    return parts.join("-");
   };
 }
 

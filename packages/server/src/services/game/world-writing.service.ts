@@ -1,5 +1,5 @@
 // Game: the world wizard's model calls (#10605): a setting kit, a world's brief and the places the player's lore
-// states. Nothing is stored; each answer goes back to the wizard.
+// states. Creation also fills an empty name pool before the world snapshot is stored.
 import {
   type ResponseAbortSignal,
   resolveConnection,
@@ -17,6 +17,10 @@ import { getChatGenerationTimeoutMs } from "../../config/runtime-config.js";
 import { formatInitialGameGmConnectionError } from "./initial-game-setup.js";
 import {
   extractLeadingThinkingBlocks,
+  checkWorldBrief,
+  WORLD_BRIEF_LIMITS,
+  type GameSetupConfig,
+  type WorldBrief,
   gameRouteWorldKitWriteSchema,
   gameRouteWorldBriefWriteSchema,
   gameRouteWorldCanonReadSchema,
@@ -27,6 +31,7 @@ import { buildWorldKitWritingPrompt, readWrittenWorldKit, worldKitRepairPrompt }
 import { GameRouteRefusal } from "./game-request-results.js";
 import {
   buildWorldBriefPrompt,
+  buildWorldPlaceNamesPrompt,
   readWrittenWorldBrief,
   worldBriefRepairPrompt,
   loreBatches,
@@ -60,10 +65,12 @@ export function createWorldWriting(db: DB) {
     repair: (issues: string[]) => string;
     /** Room for the reply; a brief with its name lists needs more than a kit. */
     maxTokens?: number;
+    attempts?: number;
     /** The game's own generation settings, over the connection's (`gameRouteWorldKitWriteSchema`). */
     generationParameters?: unknown;
   }): Promise<{ ok: true; value: T } | { ok: false; status: number; error?: string; issues: string[] }> => {
-    const debugLog = (message: string, ...rest: any[]) => logDebugOverride(args.debugMode === true, message, ...rest);
+    const debugLog = (message: string, ...rest: any[]) =>
+      logDebugOverride(args.debugMode === true || process.env.DEBUG_AGENTS === "true", message, ...rest);
     const connections = createConnectionsStorage(db);
     const {
       conn,
@@ -96,7 +103,7 @@ export function createWorldWriting(db: DB) {
     }
     const options = gameGenOptions(conn.model, overrides, defaultGenerationParameters, conn.provider);
     let issues: string[] = [];
-    for (let attempt = 1; attempt <= 2; attempt++) {
+    for (let attempt = 1; attempt <= (args.attempts ?? 2); attempt++) {
       for (const message of messages) {
         debugLog(`[game/${args.route}] [%s] (%d chars):\n%s`, message.role, message.content.length, message.content);
       }
@@ -199,16 +206,19 @@ export function createWorldWriting(db: DB) {
   // The places the player's lore states, read in batches and each linked to the entries
   // that state it. The lorebooks are only read, never changed.
   const readWorldCanon = async (
-    input: z.infer<typeof gameRouteWorldCanonReadSchema>,
+    input: Omit<z.infer<typeof gameRouteWorldCanonReadSchema>, "connectionId"> & { connectionId?: string },
     abortSignal: ResponseAbortSignal,
+    setup?: { text: string; entryIds: string[] },
   ) => {
     const wanted = input.entryIds ? new Set(input.entryIds) : null;
     const lorebooks = createLorebooksStorage(db);
     // Only what play would read: an off lorebook, folder or entry states nothing, and agent lore reads as the active
     // swipes read it (#9999).
-    const rows = (await lorebooks.withActiveSwipes(
-      await lorebooks.listEntriesByLorebooks(input.lorebookIds),
-    )) as unknown as Array<{
+    const linked = await lorebooks.listEntriesByLorebooks(input.lorebookIds);
+    const selected = setup ? await lorebooks.listEligibleEntriesByIds(setup.entryIds, { unlimited: true }) : [];
+    const rows = (await lorebooks.withActiveSwipes([
+      ...new Map([...linked, ...selected].map((entry) => [entry.id, entry])).values(),
+    ])) as unknown as Array<{
       id: string;
       name?: string | null;
       content?: string | null;
@@ -224,6 +234,8 @@ export function createWorldWriting(db: DB) {
     const entries = rows
       .filter((entry) => eligible.has(entry.id) && (!wanted || wanted.has(entry.id)) && (entry.content ?? "").trim())
       .map((entry) => ({ id: entry.id, name: entry.name ?? "", content: entry.content ?? "" }));
+    // Setup is read as canon too: only places explicitly stated by the player, never invented ones.
+    if (setup?.text.trim()) entries.unshift({ id: "game-setup", name: "Player setup", content: setup.text });
     if (entries.length === 0) {
       return new GameRouteRefusal(400, { error: "These lorebooks have no entries to read.", issues: [] });
     }
@@ -253,7 +265,16 @@ export function createWorldWriting(db: DB) {
       }
       read.push(answer.value);
     }
-    const merged = mergeWorldCanon(input.kit, read, new Set(batches.flat().map((entry) => entry.id)));
+    const merged = mergeWorldCanon(
+      input.kit,
+      read,
+      new Set(
+        batches
+          .flat()
+          .filter((entry) => !setup || entry.id !== "game-setup")
+          .map((entry) => entry.id),
+      ),
+    );
     return {
       ...merged,
       entriesRead: batches.flat().length,
@@ -261,5 +282,114 @@ export function createWorldWriting(db: DB) {
     };
   };
 
-  return { writeWorldKit, writeWorldBrief, readWorldCanon };
+  /** Only new, unedited recipes with no pool are enriched. Never reinterpret a saved recipe or a
+   *  snapshot, or move the place ids used by hand edits, a story script or an Experience map pack. */
+  const ensureWorldPlaceNames = async (
+    setup: GameSetupConfig,
+    options: {
+      connectionId?: string;
+      generationParameters?: unknown;
+      debugMode?: boolean;
+      preferences?: string;
+      preserveWorld?: boolean;
+    },
+    abortSignal: ResponseAbortSignal,
+  ): Promise<WorldBrief | undefined> => {
+    const { world, worldKit: kit } = setup;
+    if (!world || !kit) return undefined;
+    const checked = checkWorldBrief(kit, world.brief);
+    if (!checked.ok) return undefined;
+    let brief = checked.brief;
+    if (
+      options.preserveWorld ||
+      world.generatorVersion < 11 ||
+      world.edits ||
+      setup.story ||
+      brief.placeNames?.some((group) => group.names.length)
+    )
+      return brief;
+    const model = {
+      connectionId: options.connectionId,
+      generationParameters: options.generationParameters,
+      debugMode: options.debugMode,
+    };
+    try {
+      const canon = await readWorldCanon(
+        {
+          ...model,
+          kit,
+          lorebookIds: setup.activeLorebookIds ?? [],
+        },
+        abortSignal,
+        {
+          entryIds: setup.activeLorebookEntryIds ?? [],
+          text: [
+            brief.premise,
+            setup.setting,
+            setup.playerGoals,
+            setup.gameSpecialInstructions,
+            setup.gameSystemPrompt,
+            setup.spatialMapInstructions,
+            options.preferences,
+          ]
+            .filter(Boolean)
+            .join("\n"),
+        },
+      );
+      if (!(canon instanceof GameRouteRefusal)) {
+        // Existing authored places win; newly read canon keeps its name and source entry ids.
+        const read = readWrittenWorldBrief(kit, brief, [...brief.places, ...canon.places]);
+        if (read.ok) brief = read.brief;
+      }
+    } catch (error) {
+      logger.warn(error, "[game/world-names] Could not read setup canon; continuing with the existing brief");
+    }
+    if (world.grounding === "strict") return brief;
+    for (const culture of kit.cultures) {
+      try {
+        const used = [...brief.places.map((place) => place.name), ...brief.placeNames.flatMap((group) => group.names)];
+        const written = await askWorldModel({
+          ...model,
+          abortSignal,
+          route: "world-names",
+          title: `Place names: ${culture.label}`,
+          attempts: 1,
+          prompt: buildWorldPlaceNamesPrompt({ ...setup, kit }, culture.id, used),
+          notJson: "placeNames: The reply was not JSON",
+          repair: worldBriefRepairPrompt,
+          read: (data) => {
+            const parsed = z
+              .object({
+                placeNames: z
+                  .array(z.object({ culture: z.literal(culture.id), names: z.array(z.string()).min(40).max(120) }))
+                  .length(1),
+              })
+              .safeParse(data);
+            if (!parsed.success) return { ok: false, issues: ["Expected 40–120 names for the requested culture"] };
+            const reserved = new Set(used.map((name) => name.trim().toLowerCase()));
+            const names = parsed.data.placeNames[0]!.names.filter((name) => {
+              const key = name.trim().toLowerCase();
+              if (reserved.has(key)) return false;
+              reserved.add(key);
+              return true;
+            });
+            // The brief's shared ceiling applies across all cultures.
+            const remaining =
+              WORLD_BRIEF_LIMITS.allNames - brief.placeNames.reduce((sum, group) => sum + group.names.length, 0);
+            const checked = checkWorldBrief(kit, {
+              ...brief,
+              placeNames: [...brief.placeNames, { culture: culture.id, names: names.slice(0, remaining) }],
+            });
+            return checked.ok ? { ok: true, value: checked.brief } : checked;
+          },
+        });
+        if (written.ok) brief = written.value;
+      } catch (error) {
+        logger.warn(error, "[game/world-names] Could not write place names; using the seeded names");
+      }
+    }
+    return brief;
+  };
+
+  return { writeWorldKit, writeWorldBrief, readWorldCanon, ensureWorldPlaceNames };
 }

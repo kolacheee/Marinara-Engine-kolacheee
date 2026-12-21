@@ -66,6 +66,7 @@ import { validationDetails } from "../../middleware/error-handler.js";
 import { isOverworldGamesEnabled, getChatGenerationTimeoutMs } from "../../config/runtime-config.js";
 import { normalizeStoryboardKeyframeCount } from "./game-storyboards.js";
 import { getCustomAgentImportPolicy } from "../agents/custom-agent-import-policy.service.js";
+import { createWorldWriting } from "./world-writing.service.js";
 import { gameStyleWorldIssue, readNewGameWorld, saveGameWorldSnapshot, loadGameWorld } from "./game-world.service.js";
 import { type MapPack, readMapPack, mapPackLockIssue } from "./map-pack.service.js";
 import { capabilityPackageManager } from "../capability-packages/package-manager.service.js";
@@ -743,6 +744,29 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
       snapshotConnection(setupConfig.videoConnectionId),
       snapshotConnection(setupConfig.audioConnectionId),
     ]);
+    // Fill names on the game's resolved connection before its first compile and snapshot.
+    if (gameWorld && setupConfig.worldKit && !sentSnapshot) {
+      const namingAbort = createResponseAbortTracker(null, getChatGenerationTimeoutMs(), "World place names");
+      try {
+        const brief = await createWorldWriting(db).ensureWorldPlaceNames(
+          setupConfig,
+          {
+            connectionId: resolvedGmConnectionId ?? undefined,
+            generationParameters: gameChatParameters,
+            debugMode: sessionMeta.debugMode === true,
+            preferences,
+            preserveWorld: parsedCreateGameInput.setupConfig.worldSnapshot != null || mapPack != null,
+          },
+          () => {
+            namingAbort.touch();
+            return namingAbort.signal;
+          },
+        );
+        if (brief) gameWorld.brief = brief;
+      } finally {
+        namingAbort.cleanup();
+      }
+    }
     // The world is made once, here, and kept as the chat's snapshot before any reader can see it.
     if (sentSnapshot) await createGameWorldSnapshotsStorage(db).put(sessionChat.id, sentSnapshot);
     else if (gameWorld && setupConfig.worldKit) {

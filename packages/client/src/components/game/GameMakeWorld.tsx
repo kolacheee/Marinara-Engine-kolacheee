@@ -1,7 +1,7 @@
 // A world for a game made without one: the setup wizard's own kit and world choices, in
 // the journal, saved to the game only when the player asks. The world starts now; the game's past turns,
 // map and people are left as they are.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, X } from "lucide-react";
@@ -9,10 +9,11 @@ import { toast } from "sonner";
 import { parseWorldKit, type WorldKit, type WorldKitInput } from "@marinara-engine/shared";
 import { api } from "../../lib/api-client";
 import { useLorebooks } from "../../hooks/use-lorebooks";
-import { chatKeys } from "../../hooks/use-chats";
+import { chatKeys, useChat } from "../../hooks/use-chats";
 import { GameSetupWorldKitChooser, type WorldKitWriteRequest } from "./GameSetupWorldKitChooser";
 import {
   GameSetupWorldChooser,
+  newWorldDraft,
   worldDraftConfig,
   worldDraftFromWorld,
   type WorldDraft,
@@ -46,6 +47,28 @@ export function GameMakeWorld({
       ((lorebooksList ?? []) as Array<{ id: string; name: string }>).map((book) => ({ id: book.id, name: book.name })),
     [lorebooksList],
   );
+  // The game's own lorebooks start chosen, so converting a game keeps the lore it was set up with.
+  const { data: chatDetail } = useChat(chatId);
+  const gameLorebookIds = useMemo(() => {
+    const raw = (chatDetail?.metadata as Record<string, unknown> | string | undefined) ?? {};
+    try {
+      const meta = (typeof raw === "string" ? JSON.parse(raw || "{}") : raw) as {
+        gameSetupConfig?: { activeLorebookIds?: unknown };
+      };
+      const ids = meta.gameSetupConfig?.activeLorebookIds;
+      return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === "string") : [];
+    } catch {
+      return [];
+    }
+  }, [chatDetail?.metadata]);
+  const seeded = useRef(false);
+  useEffect(() => {
+    if (seeded.current || !lorebooksList || !chatDetail) return;
+    seeded.current = true;
+    const known = new Set(lorebooks.map((book) => book.id));
+    const lorebookIds = gameLorebookIds.filter((id) => known.has(id));
+    setDraft((current) => current ?? { ...newWorldDraft(), lorebookIds });
+  }, [chatDetail, gameLorebookIds, lorebooks, lorebooksList]);
   const checkedKit = kit ? parseWorldKit(kit) : null;
   const config = checkedKit?.ok && draft ? worldDraftConfig(checkedKit.kit, draft) : null;
 

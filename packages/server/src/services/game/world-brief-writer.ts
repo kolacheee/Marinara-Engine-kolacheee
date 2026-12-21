@@ -34,6 +34,8 @@ function kitWords(kit: WorldKit): string {
   ].join("\n");
 }
 
+const PLACE_NAMES_RULE = `- "placeNames": for each culture id, a list of 40 to 120 names for the places code draws, {"culture": id, "names": [...]}, in that culture's own sound as its naming note says. Names are new: not names already used in "places", not famous names from well-known fiction, and never the same few names models reach for.`;
+
 const TEXT_RULE = `No text may contain line breaks, square brackets or angle brackets.`;
 
 function languageRule(language: string | undefined): string[] {
@@ -75,7 +77,7 @@ export function buildWorldBriefPrompt(input: WorldBriefWritingInput): { system: 
     input.strict
       ? `- Add no places of your own: the world is the lore's places and no more.`
       : `- Write 8 to 30 places: the outer places and the settlements that matter. The rest of the world is drawn by code.`,
-    `- "placeNames": for each culture id, a list of 40 to 120 names for the places code draws, {"culture": id, "names": [...]}, in that culture's own sound as its naming note says. Names are new: not names already used in "places", not famous names from well-known fiction, and never the same few names models reach for.`,
+    PLACE_NAMES_RULE,
     `- "groups": the 3 to 12 groups the present day turns on, each {"name", "kind", "seat", "note", "allies", "rivals"}: "kind" is a kind of group id below (households and shops count as well as powers); "seat" is the name of a place in "places"; "note" is what it wants, in one line; "allies" and "rivals" are names of other groups here.`,
     `- "peoples": every non-human people, race or species the setting describes (none when it describes none; humans are not one), up to ${WORLD_BRIEF_LIMITS.peoples}, each {"name", "kind", "archetype", "temper", "form", "want", "note", "home", "allies", "rivals"}: "kind" what they are in a few words; "archetype" the folklore role they fit most, one of ${WORLD_PEOPLE_ARCHETYPES.join(", ")}; "temper" how they treat humans, one of ${WORLD_PEOPLE_TEMPERS.join(", ")}; "form", "want" and "note" one line each, in the setting's own terms; "home" the name of a place in "places" they live by; "allies" and "rivals" names of other peoples here. Code adds peoples of its own only to fill out a world with fewer.`,
     `- "folk": the setting's own human cultures (nations, clans, peoples of a land), up to ${WORLD_BRIEF_LIMITS.folk}, each {"name", "note", "places"}: "note" their ways, look and tongue in one line; "places" names from "places" that are theirs (a place inside one is theirs too).`,
@@ -124,6 +126,30 @@ export function buildWorldBriefPrompt(input: WorldBriefWritingInput): { system: 
     ),
   ].join("\n");
   return { system, user };
+}
+
+/** A single culture's pool, after canon has been read. The same naming rules as the optional brief writer. */
+export function buildWorldPlaceNamesPrompt(
+  input: WorldBriefWritingInput,
+  culture: string,
+  used: string[],
+): { system: string; user: string } {
+  return {
+    system: [
+      `Write place names for this role-playing game's setting. Return only {"placeNames": [{"culture": "${culture}", "names": [...]}]}.`,
+      PLACE_NAMES_RULE,
+      `Write only the culture ${culture}. Every name must suit the setting and that culture's naming note.`,
+      `Do not repeat any reserved name below, including a different capitalization. ${TEXT_RULE}`,
+      ...languageRule(input.language),
+    ].join("\n"),
+    user: [
+      kitWords(input.kit),
+      `Genre: ${input.genre}`,
+      `Setting: ${input.setting}`,
+      `Tone: ${input.tone}`,
+      `Reserved names: ${JSON.stringify(used)}`,
+    ].join("\n"),
+  };
 }
 
 /** Reads what the model wrote as a brief against the kit; the version is the Engine's to set. */
