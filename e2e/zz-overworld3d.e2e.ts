@@ -146,7 +146,13 @@ for (const kitId of KITS)
           .metadata;
         page.on("response", async (r) => {
           if (r.url().includes("/overworld/roam"))
-            console.log("roam POST", r.request().postData()?.slice(0, 300), r.status(), (await r.text()).slice(0, 200));
+            console.log(
+              "roam POST",
+              r.request().postData()?.slice(0, 300),
+              r.status(),
+              // The browser may have let the body go already; a log line never fails the test.
+              (await r.text().catch(() => "")).slice(0, 200),
+            );
         });
         await page.locator("[data-overworld3d] canvas").last().focus();
         console.log("focused", await page.evaluate(() => document.activeElement?.tagName));
