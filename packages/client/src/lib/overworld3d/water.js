@@ -19,10 +19,10 @@ export function heightTexture(W) {
 
 export function waterMaterial(W, hTex, opts = {}) {
   // river mouths: where each course meets open water, its outward direction and width; the silt the river carries fans
-  // out into the sea along that direction as a plume (long for big rivers), and river and sea share its colour there
+  // at the shoreline. Keep the mixing zone compact so it never draws a triangular river tail across the sea.
   const mouths = [], mdirs = [], WL = W.data && W.data.family === 'wasteland';
   for (const R of W.rivers || []) { const M = R.mouth; if (!M || mouths.length >= 16) continue;
-    mouths.push(new THREE.Vector4(M.x, M.z, 5 + M.w * 3, 0)); mdirs.push(new THREE.Vector4(M.dx, M.dz, M.w, 0)); }
+    mouths.push(new THREE.Vector4(M.x, M.z, Math.max(.4, M.w * .65), 0)); mdirs.push(new THREE.Vector4(M.dx, M.dz, M.w, 0)); }
   while (mouths.length < 16) { mouths.push(new THREE.Vector4(-999, -999, 1, 0)); mdirs.push(new THREE.Vector4(1, 0, 1, 0)); }
   const uniforms = { uMouth: { value: mouths }, uMouthD: { value: mdirs }, tH: { value: hTex }, uN: { value: new THREE.Vector2(W.NW, W.NH) }, uTime: { value: 0 }, uNight: { value: opts.night ? 1 : 0 }, uIce: { value: opts.ice ? 1 : 0 }, uWinter: { value: opts.winter ? 1 : 0 },
     uDeep: { value: new THREE.Color(opts.deep ?? (WL ? 0x2a3a34 : 0x1f5a78)) }, uMid: { value: new THREE.Color(opts.mid ?? (WL ? 0x4a5a40 : 0x2f7f96)) }, uShallow: { value: new THREE.Color(opts.shallow ?? (WL ? 0x7a7a52 : 0x5faeb0)) } };   // the wastes' water runs murky olive-brown
@@ -52,11 +52,10 @@ export function waterMaterial(W, hTex, opts = {}) {
       // shore foam: a broken ring that breathes
       float fo = .06 + .05 * sin(uTime * 1.3 + tp.x * .8 + tp.y * .6);
       // estuary: how near the closest river mouth (1 at it, 0 a few metres out)
-      // estuary plume: 1 in the river mouth, fading out to sea along the river's direction and widening as it goes,
-      // with a ragged edge that drifts slowly; it also reaches a little way up the river so the two waters meet as one
+      // A rounded mixing zone just at the mouth; upstream silt joins it without a long wedge on the sea.
       float est = 0.; for (int i = 0; i < 16; i++) { vec4 m = uMouth[i], md = uMouthD[i]; vec2 r = tp - m.xy;
-        float a = dot(r, md.xy), b = abs(dot(r, vec2(-md.y, md.x))), hw = md.z * 1.05 + max(a, 0.) * .5;
-        float al = a > 0. ? 1. - a / m.z : 1. + a / (md.z * 3. + 3.);
+        float a = dot(r, md.xy), b = abs(dot(r, vec2(-md.y, md.x))), hw = md.z * 1.05;
+        float al = a > 0. ? 1. - length(vec2(a / m.z, b / hw)) : 1. + a / (md.z * 3. + 3.);
         est = max(est, min(al, (1. - b / hw) * 2.2)); }
       est = clamp(est + (vn(tp * .55 + vec2(uTime * .04, -uTime * .03)) - .5) * .25 * step(.01, est), 0., 1.);
       float dth = h21(floor(tp * 16.) + 3.1);

@@ -242,21 +242,23 @@ export async function build(W, opt) {
   { const cores = wells.map((w) => new THREE.Vector4(w.x, w.z, w.R, 1)); while (cores.length < 4) cores.push(new THREE.Vector4(0, 0, 1, 0));
     const fm = new THREE.ShaderMaterial({ uniforms: { ...U, uCore: { value: cores } }, vertexShader: VS, fragmentShader: `varying vec3 vWP; uniform vec4 uCore[4]; ${GLSL}
       const vec3 BGR[5] = ${pal(['#05060f', '#070919', '#0a0c24', '#0f0f30', '#15143c'])};
-      vec3 starL(vec2 tc, float sd, float dens){
+      vec3 starL(vec2 tc, float sd, float dens, float farView){
+        dens *= mix(1., .12, farView);
         float h = h21(tc + sd); vec3 c = vec3(0.);
         float k = h21(tc * 1.7 + sd + 3.); vec3 tint = k < .5 ? vec3(.78, .86, 1.) : k < .8 ? vec3(1., .94, .78) : vec3(1., .72, .62);
         if (h > 1. - dens * .0045) { float b = h > 1. - dens * .00035 ? 1.25 : h > 1. - dens * .0013 ? .55 : .2; if (b > 1.) b *= .7 + .3 * step(.35, fract(uT * .35 + k * 9.)); c = tint * b; }
         else { float nb = max(max(h21(tc + vec2(1, 0) + sd), h21(tc - vec2(1, 0) + sd)), max(h21(tc + vec2(0, 1) + sd), h21(tc - vec2(0, 1) + sd))); if (nb > 1. - dens * .00035) c = vec3(.5, .6, .9) * .4; }
-        return c; }
+        return c * mix(1., .22, farView); }
       void main(){
         vec2 tc = floor(vWP.xz * 16.), tp = (tc + .5) / 16.; float by = bayer4(tc); vec4 m = mk(warp(tp));
+        float farView = smoothstep(35., 100., distance(vWP, cameraPosition));
         float n = fbm(tp * .03 + 7.) * .65 + fbm(tp * .11 + 31.) * .35;
         vec3 col = BGR[int(clamp(floor((n - .36) / .07 + by * .9), 0., 4.))];
         int ps = nebSel(tp, by); float ng = m.r + (by - .5) * .3;
         if (ng > .3) col = mix(col, NEB[ps * 6], ng > .75 ? .55 : .3);
-        if (m.g + (by - .5) * .35 > .45) { col += ${lin('#1a120e')}; float dh = h21(tc + 91.); if (dh > .99) col = dh > .997 ? ${lin('#8a7864')} : ${lin('#4e4240')}; }
+        if (m.g + (by - .5) * .35 > .45) { col += ${lin('#1a120e')}; float dh = h21(tc + 91.); if (dh > mix(.99, .9995, farView)) col = mix(dh > .997 ? ${lin('#8a7864')} : ${lin('#4e4240')}, col, farView * .8); }
         vec3 V = normalize(vWP - cameraPosition); float k = 1. / max(.25, -V.y);
-        vec3 st = starL(tc, 0., 1.) + starL(floor((vWP.xz + V.xz * 7. * k) * 16.), 17., .8) * .55 + starL(floor((vWP.xz + V.xz * 18. * k) * 16.), 43., .7) * .3;
+        vec3 st = starL(tc, 0., 1., farView) + starL(floor((vWP.xz + V.xz * 7. * k) * 16.), 17., .8, farView) * .55 + starL(floor((vWP.xz + V.xz * 18. * k) * 16.), 43., .7, farView) * .3;
         col += st * (1. - .5 * smoothstep(.3, .8, m.r));
         // sector grid: a line per cell, stronger every fourth; in a well it brightens and gains a dotted unit grid
         float wm = smoothstep(.15, .7, m.b);
@@ -306,7 +308,8 @@ export async function build(W, opt) {
           float dens = d + (m - .5) * .8 + (by - .5) * .07, th = .6 + uK * .075;
           if (dens < th) discard;
           int ps = nebSel(tp, by); vec3 col = NEB[ps * 6 + int(uK)];
-          float a = .2 + uK * .03; if (uK > 2.5 && h21(tc + uK * 7.) > .9975) { col = vec3(1.2, 1.15, 1.1); a = 1.; }
+          float farView = smoothstep(35., 100., distance(vWP, cameraPosition));
+          float a = .2 + uK * .03; if (uK > 2.5 && h21(tc + uK * 7.) > mix(.9975, .9999, farView)) { col = mix(vec3(1.2, 1.15, 1.1), col, farView * .9); a = mix(1., a, farView); }
           gl_FragColor = vec4(mix(col, uFog, fogF(vWP)), a); }` });
       const mesh = new THREE.Mesh(ng, nm); mesh.position.y = .28 + k * .25; mesh.renderOrder = 10 + k; mesh.frustumCulled = false; root.add(mesh);
     } }
@@ -492,20 +495,27 @@ export async function build(W, opt) {
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(), col = new THREE.Color(), meshes = [];
     items.forEach((list, ci) => { for (let v = 0; v < 4; v++) { const sub2 = list.filter((o) => o.v === v); if (!sub2.length) continue; const c = classes[ci];
       const im = new THREE.InstancedMesh(rockGeo(v * 7.3 + ci * 31 + 1, c.det, (c.s[0] + c.s[1]) / 2, [1, .7 + v * .07, .8 + (v % 2) * .15]), new THREE.MeshStandardMaterial({ map: tex(v === 3 ? 'space/rock_b' : 'space/rock_a'), roughness: 1, flatShading: true }), sub2.length);
-      im.castShadow = im.receiveShadow = true; im.frustumCulled = false; sub2.forEach((o, i) => { col.setRGB(1.0 + o.tone * .3, .96 + o.tone * .27, .9 + o.tone * .25); im.setColorAt(i, col); }); im.instanceColor.needsUpdate = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); root.add(im); meshes.push([im, sub2]); } });
-    anim.push((t) => { for (const [im, list] of meshes) { for (let i = 0; i < list.length; i++) { const o = list[i]; Q.setFromAxisAngle(o.ax, o.ph + t * o.sp); V.set(o.x, o.y + Math.sin(t * .3 + o.ph) * .05, o.z); S.set(o.s, o.s, o.s); M.compose(V, Q, S); im.setMatrixAt(i, M); } im.instanceMatrix.needsUpdate = true; } });
+      im.castShadow = im.receiveShadow = true; im.frustumCulled = false; sub2.forEach((o, i) => { col.setRGB(1.0 + o.tone * .3, .96 + o.tone * .27, .9 + o.tone * .25); im.setColorAt(i, col); }); im.instanceColor.needsUpdate = true; im.instanceColor.setUsage(THREE.DynamicDrawUsage); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); root.add(im); meshes.push([im, sub2, ci]); } });
+    anim.push((t, cam) => { for (const [im, list, ci] of meshes) { const reduction = ci === 0 ? 1 : ci === 1 ? .85 : .2; for (let i = 0; i < list.length; i++) { const o = list[i]; Q.setFromAxisAngle(o.ax, o.ph + t * o.sp); V.set(o.x, o.y + Math.sin(t * .3 + o.ph) * .05, o.z); // Fine debris vanishes first; larger belt rocks remain subdued silhouettes.
+          const d = V.distanceTo(cam.position), fade = THREE.MathUtils.smoothstep(d, 35 + o.tone * 25, 70 + o.tone * 30), scale = o.s * (1 - fade * reduction);
+          S.setScalar(scale); M.compose(V, Q, S); im.setMatrixAt(i, M);
+          col.setRGB(1 + o.tone * .3, .96 + o.tone * .27, .9 + o.tone * .25).multiplyScalar(1 - fade * .65); im.setColorAt(i, col);
+        } im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; } });
     // dust: a drift of fine grit over the field's floor, so the belt reads as one region from far out
     { const dust = []; for (let t = 0; t < UW * UH * 6; t++) { const x = R0() * UW, z = R0() * UH, a = bil(ASTI, x, z); if (a < .3 || R0() > a) continue;
         if (Math.abs(Math.sin((x * .42 + z * .2) * .6 + fbm(x * .04, z * .04, seed + 9, 2) * 6)) < .3 + R0() * .3) continue; dust.push([x, z]); }
       if (dust.length) { const g = new THREE.PlaneGeometry(.055, .055); g.rotateX(-Math.PI / 2);
         const im = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0x6a6878, transparent: true, opacity: .3, depthWrite: false, fog: true }), dust.length);
         dust.forEach(([x, z], i) => { const k = R0(); M.compose(V.set(x, floorH(x, z) + .04 + R0() * .4, z), Q.identity(), S.setScalar(.6 + R0() * 1.2)); im.setMatrixAt(i, M); im.setColorAt(i, col.setRGB(.9 + k * .3, .8 + k * .25, .7 + k * .2)); });
-        im.frustumCulled = false; root.add(im); } }
+        im.frustumCulled = false; root.add(im);
+        // The dust is already shuffled by the seeded generator, so a prefix thins it evenly.
+        anim.push((t, cam) => { const farView = THREE.MathUtils.smoothstep(Math.abs(cam.position.y), 25, 70); im.count = Math.round(dust.length * (1 - farView * .95)); im.material.opacity = .3 * (1 - farView * .85); });
+      } }
     console.log('[space] rocks', items.map((l) => l.length).join('/'), 'wells', wells.length);
   }
 
   return { group: root, floorH,
-    tick(t, cam) { U.uT.value = t; for (const f of anim) f(t); for (const b of bills) b.quaternion.copy(cam.quaternion); },
+    tick(t, cam) { U.uT.value = t; for (const f of anim) f(t, cam); for (const b of bills) b.quaternion.copy(cam.quaternion); },
     // the scene's look: black sky, a cool key light with little fill, so bodies keep a dark side
     light(scene, sun) { scene.background = new THREE.Color(BG); scene.fog = new THREE.Fog(BG, 80, 200); sun.color.set(0xfff2e0); sun.intensity = 2.7;
       scene.traverse((o) => { if (o.isHemisphereLight) { o.color.set(0x7888d8); o.groundColor.set(0x382850); o.intensity = 1.0; } if (o.isAmbientLight) { o.color.set(0x404878); o.intensity = .45; } }); },
