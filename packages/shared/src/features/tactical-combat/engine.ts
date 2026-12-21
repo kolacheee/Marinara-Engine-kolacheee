@@ -172,7 +172,9 @@ export function createTacticalCombat(
       );
   if (!generated.ok) throw new Error(generated.error);
   const { grid } = generated;
-  if (!placeSpawns(grid, units, formation, setupRng, generated.protectedTiles)) {
+  // The party starts together round its strip's middle, as a ruleset fight's does: spread to the strip's
+  // corners one companion stood alone across a crate maze from the other two (Codex playtest 14).
+  if (!placeSpawns(grid, units, formation, setupRng, generated.protectedTiles, true)) {
     throw new Error("Battlefield features prevent a connected unit deployment.");
   }
   // A generated board's foothills, read off the tiles as deployment left them.
