@@ -530,9 +530,10 @@ B.door = (g, locked = false) => { const w = T('wood_v', { rough: .7 }); box(.9, 
 
 B.spikes = (g) => { const ir = plain(0x686778, { metal: .6, rough: .35 }); box(.8, .03, .8, plain(0x2a2830, { metal: .4 }), 0, .015, 0, g);
   for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const c = new THREE.Mesh(new THREE.ConeGeometry(.04, .16, 4), ir); c.position.set(-.27 + i * .18, .1, -.27 + j * .18); c.castShadow = true; g.add(c); } return { w: .8, d: .8 }; };
-// props modelled in Blender (kit/props3d.py): bevelled meshes with baked per-vertex ambient occlusion, same pixel textures
+// props modelled in Blender (legacy kit/props3d.py; prototypes/hd2d/blender/props_kits.py): bevelled meshes with baked per-vertex ambient occlusion, same pixel textures
 const GLB = {};
-export const GLB_NAMES = ['barrel', 'chest', 'tree_1', 'tree_2', 'tree_3', 'sarcophagus', 'crate_sacks', 'stool', 'cot', 'weapon_rack', 'candelabra', 'brazier', 'fireplace', 'wardrobe', 'shelf', 'column', 'altar', 'portcullis', 'pew', 'well', 'statue'];
+export const GLB_NAMES = ['barrel', 'chest', 'tree_1', 'tree_2', 'tree_3', 'sarcophagus', 'crate_sacks', 'stool', 'cot', 'weapon_rack', 'candelabra', 'brazier', 'fireplace', 'wardrobe', 'shelf', 'column', 'altar', 'portcullis', 'pew', 'well', 'statue',
+  'meatcase', 'meatrail', 'serverrack', 'ripperchair', 'medpod', 'shelving', 'palletrack', 'forklift', 'keyrack', 'trolley', 'wcstall'];
 // The artifact viewer's sandbox refuses fetch() of data: URLs, so the embedded buffer is decoded here and the model is
 // handed to the loader as a binary .glb in memory: nothing but the .json file itself is fetched
 function toGLB(json) { const b64 = json.buffers[0].uri.split(',')[1], bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -551,18 +552,28 @@ function prepGLB(root) {
   root.traverse((o) => { if (!o.isMesh) return;
     const n = (o.material.name || '').split('.')[0], vc = !!o.geometry.attributes.color, key = n + vc;
     const ALIAS = { marble: [null, 0xcfc9bf], wood_dark: ['wood', 0x806050], wood_light: ['wood', 0xd8c0a8], linen: ['cloth_linen', 0xffffff], teal: ['cloth_teal', 0xffffff],
-      sack: ['sack', 0xc8b49a], coal: [null, 0x3a1208], candle: [null, 0xeadfc6], steel: [null, 0x9a99a8], brass: [null, 0xdba133], soot: [null, 0x141010], red: ['cloth_red', 0xffffff], rope: [null, 0xa08860] };
+      sack: ['sack', 0xc8b49a], coal: [null, 0x3a1208], candle: [null, 0xeadfc6], steel: [null, 0x9a99a8], brass: [null, 0xdba133], soot: [null, 0x141010], red: ['cloth_red', 0xffffff], rope: [null, 0xa08860],
+      kit_body: [null, 0xe8e8e4], kit_frame: [null, 0xc8ccd0], kit_unit: [null, 0x24262e], kit_pad: [null, 0x2a2c34],
+      kit_accent: [null, 0xe8b820], kit_partition: [null, 0x8aa0a8], kit_goods0: [null, 0xc8b090], kit_goods1: [null, 0xe8e4dc], kit_goods2: [null, 0x9ab0c8],
+      kit_blue: [null, 0x2a4a8a], kit_orange: [null, 0xe07a20], kit_fob: [null, 0x8a2a2a], kit_glass: [null, 0xcfe6ee],
+      kit_meat: [null, 0xa83a32], kit_fat: [null, 0xe8b0a0], kit_white: [null, 0xf2f2f0], kit_led: [null, 0x40d8ff],
+      kit_green: [null, 0x40ff90], kit_pink: [null, 0xff3fb0], kit_screen: [null, 0x102c38], kit_trim: [null, 0xc8a040], kit_deck: [null, 0x8a2a2a] };
     const [tn, col] = ALIAS[n] || [n, 0xffffff];
     if (!cache[key]) { const m = new THREE.MeshStandardMaterial({ map: tn ? tex('m/' + tn) : null, color: col, vertexColors: vc, roughness: .85 });
+      m.name = n;
+      if (n === 'kit_glass') { m.transparent = true; m.opacity = .28; m.depthWrite = false; m.side = THREE.DoubleSide; m.roughness = .15; }
+      if (['kit_led', 'kit_green', 'kit_pink'].includes(n)) { m.emissive.copy(m.color); m.emissiveIntensity = 1.6; }
       if (n === 'coal') { m.emissive = new THREE.Color(0xff4a10); m.emissiveIntensity = 1.6; }
       if (n === 'marble') { m.roughness = .55; m.emissive = new THREE.Color(0x2a2620); }
       if (n === 'steel' || n === 'brass') { m.metalness = .6; m.roughness = .35; }
       if (n === 'leafcard') { m.alphaTest = .5; m.side = THREE.DoubleSide; m.roughness = 1; }
       if (/iron|gold/.test(n)) { m.metalness = .55; m.roughness = .45; }
       cache[key] = m; }
-    o.material = cache[key]; o.castShadow = o.receiveShadow = true;
+    o.material = cache[key]; o.castShadow = n !== 'kit_glass'; o.receiveShadow = true;
     if (n === 'leafcard') o.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex('m/leafcard'), alphaTest: .5 }); });
 }
+// Callers own transforms/material overrides; geometry and source materials remain shared.
+export const cloneGLB = (name) => GLB[name]?.clone(true) || null;
 const GLB_FOR = { barrel: () => 'barrel', chest: () => 'chest', tomb: () => 'sarcophagus', tree: (seed = 1) => 'tree_' + (1 + Math.abs(Math.floor(seed)) % 3),
   crate_sacks: () => 'crate_sacks', stool: () => 'stool', cot: () => 'cot', weapon_rack: () => 'weapon_rack', candelabra: () => 'candelabra', brazier: () => 'brazier',
   fireplace: () => 'fireplace', range: () => 'fireplace', wardrobe: () => 'wardrobe', shelf: () => 'shelf', column: () => 'column',

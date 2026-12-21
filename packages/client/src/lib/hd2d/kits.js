@@ -6,6 +6,7 @@
 // scrap (a post-collapse squat built from salvage), eastern (a wuxia courtyard house).
 import * as THREE from 'three';
 import { worksC, worksE } from './kits-works.js';
+import { cloneGLB } from './models.js';
 
 /** Which kit a world furnishes its houses with, by its art family and its kit's id (null: the medieval interior). */
 export function interiorKitFor(family, kitId) {
@@ -441,6 +442,66 @@ export function makeKit(name, h) {
   const KH = { P, M, box, cyl, pl, tm, TEX, fab, met, wd, dk, white, black, glowM, scr, neon, lampAt, flame, build, fitTo, R, C, E };
   const set = name === 'eastern' ? { ...worksE(KH), ...E } : { ...worksC(name, KH), ...C };
   const build2 = {}; for (const [k, fn] of Object.entries(set)) build2[k] = fn || (() => null);
+  // Blender exports occupy [-.5,.5] in x/z and [0,1] in y. These bounds retain
+  // the old builders' wall offsets, long-axis turns and fixed-size trolley/forklift.
+  const propMaterials = {};
+  const propMaterial = (prop, source) => {
+    const slot = source.name, key = prop + ':' + slot;
+    if (propMaterials[key]) return propMaterials[key];
+    const m = source.clone(), cyb = name === 'cyber', space = name === 'space', scrap = name === 'scrap';
+    const goods = prop === 'trolley' ? [0x5a3a2a, 0x3a5a3a, 0x2a3a5a] : space ? [0xe8ecef, 0x8ab0d8, 0xd8dce2] : cyb ? [0x2a2c34, 0x3a3c48, 0x1e2026] : [0xc8b090, 0xe8e4dc, 0x9ab0c8];
+    const body = prop === 'serverrack' ? (space ? 0xd8dce2 : 0x16181e) : prop === 'keyrack' ? (cyb || space ? M.dark.color : M.wood.color) : space ? white.color : cyb ? M.dark.color : 0xe8e8e4;
+    const colors = {
+      kit_body: body, kit_frame: prop === 'keyrack' ? (cyb || space ? M.dark.color : M.wood.color) : prop === 'shelving' ? (space ? white.color : cyb ? M.dark.color : M.metal.color) : M.metal.color,
+      kit_unit: space && prop === 'serverrack' ? 0xb8bec8 : 0x24262e,
+      kit_white: prop === 'wcstall' && space ? 0xd8dce2 : prop === 'wcstall' && scrap ? 0x8a8478 : white.color,
+      kit_accent: prop === 'forklift' ? (cyb ? 0x3a3c48 : 0xe8b820) : cyb || space ? P.glow : 0xb8c0c4,
+      kit_partition: space ? 0xc8d0da : cyb ? 0x3a3e4a : scrap ? 0x7a6a52 : 0x8aa0a8,
+      kit_goods0: goods[0], kit_goods1: goods[1], kit_goods2: goods[2],
+      kit_blue: scrap ? 0x6a6a5a : 0x2a4a8a, kit_orange: scrap ? 0x8a5a2a : 0xe07a20,
+      kit_trim: cyb || space ? M.metal.color : 0xc8a040, kit_deck: cyb || space ? 0x3a3a48 : 0x8a2a2a,
+      kit_fob: cyb || space ? P.glow : 0x8a2a2a,
+      linen: prop === 'medpod' ? 0x9ab8d8 : 0xffffff, kit_meat: cyb || space ? 0xd85a6a : 0xa83a32, kit_pink: space && prop === 'serverrack' ? 0x40ff90 : 0xff3fb0,
+    };
+    if (colors[slot] !== undefined) m.color.set(colors[slot]);
+    // Preserve vertex AO and the mapped pixel textures; only this kit's clones change.
+    if (slot === 'kit_pink') m.emissive.copy(m.color);
+    if ((slot === 'kit_fob' || slot === 'kit_meat') && (cyb || space)) { m.emissive.copy(m.color); m.emissiveIntensity = slot === 'kit_meat' ? .25 : .8; }
+    if (slot === 'kit_frame' || slot === 'kit_trim' || slot === 'steel' || slot === 'brass') { m.metalness = .2; m.roughness = .45; }
+    return (propMaterials[key] = m);
+  };
+  const layouts = {
+    meatcase: (w, d) => [.96 * w, Math.max(1.16, 1 + .01 * Math.cos(.5) + .245 * d * Math.sin(.5)), .7 * d, 0, 0, 0],
+    meatrail: (w, d) => [.9 * Math.max(w, d) + .06, 2.105, .18, 0, 0, 0, d > w],
+    serverrack: (w, d) => [w * (1 - .1 / Math.max(1, Math.round(w / .7))), 1.95, .5 * d + .017, 0, 0, -.25 * d + .0085],
+    ripperchair: (w, d) => { const L = Math.max(w, d) * .85; return [Math.max(1.06, .76 + .05 * Math.cos(.5) + .55 * Math.sin(.5)), 1.85 + .03 * Math.sin(Math.PI / 3), Math.max(L * .42 + .15, .35) + Math.max(L * .38 + L * .2 * Math.cos(.5) + .05 * Math.sin(.5), .35), 0, 0,
+      (Math.max(L * .42 + .15, .35) - Math.max(L * .38 + L * .2 * Math.cos(.5) + .05 * Math.sin(.5), .35)) / 2, w > d]; },
+    medpod: (w, d) => { const W = Math.min(w, d) * .7, L = Math.max(w, d) * .88; return [W * 1.02, .975, L + .075, 0, 0, -.0125, w > d]; },
+    shelving: (w, d) => [.88 * w + .04, P.neon || P.strips ? 1.935 : 1.9, .45 * d + (P.neon || P.strips ? .005 * d + .015 : 0), 0, 0, -.25 * d + (P.neon || P.strips ? (.005 * d + .015) / 2 : 0)],
+    palletrack: (w, d) => [.96 * Math.max(w, d) + .07, 2.6, .8 * Math.min(w, d) + .07, 0, 0, 0, d > w],
+    forklift: () => [.98, 1.9, 1.95, 0, 0, -.225],
+    keyrack: (w, d) => [.9 * w, .9, .12, 0, 1.05, -d / 2 + .12],
+    trolley: () => [.7, 1.64 + .02 * Math.sin(Math.PI / 3), .5, 0, 0, 0],
+    wcstall: (w, d) => { const rear = Math.min(-.48 * d, -d / 2 + .02), front = Math.max(.48 * d, d / 2 - .04 + .82 * w * Math.sin(.5) + .02 * Math.cos(.5)); return [Math.max(w, .4), 1.875, front - rear, 0, 0, (front + rear) / 2]; },
+  };
+  for (const [prop, layout] of Object.entries(layouts)) {
+    const fallback = build2[prop];
+    if (!fallback) continue; // Eastern kit intentionally has its own prop vocabulary.
+    build2[prop] = (w, d, ...args) => {
+      const model = cloneGLB(prop);
+      if (!model) return fallback(w, d, ...args);
+      const [width, height, depth, x, y, z, turn] = layout(w, d);
+      model.scale.set(width, height, depth); model.position.set(x, y, z);
+      model.traverse((o) => { if (o.isMesh) o.material = propMaterial(prop, o.material); });
+      const g = new THREE.Group(); g.name = prop; g.add(model);
+      if (turn) g.rotation.y = Math.PI / 2;
+      // Keep setting-only luminous trim outside the shared geometry.
+      if (prop === 'meatcase') neon(g, w * .96 * .9, 0, .2, d * .35 + .01);
+      if (prop === 'shelving') neon(g, w * .86, 0, 1.92, -d * .02);
+      return g;
+    };
+  }
+
   if (false) { const t = ptex('cyberline', (px) => { px('#000000', 0, 0, 32, 32); px('#ff3ab0', 0, 26, 32, 1); px('#40e8ff', 0, 4, 32, 1); });   // a pink line low on the wall, a cyan one high
     const w0 = M.wall; w0.emissive = new THREE.Color(0xffffff); w0.emissiveMap = t; w0.emissiveIntensity = 1.4; }
   const MK = {};   // the small materials, made once
