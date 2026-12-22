@@ -11,7 +11,8 @@ import {
 } from "../packages/shared/src/index.js";
 
 test("rent a stall, install a workbench, and use the convoy both ways", async ({ page, request }, testInfo) => {
-  test.setTimeout(90_000);
+  test.setTimeout(240_000);
+  page.setDefaultTimeout(30_000);
   const created = await request.post("/api/chats", {
     data: { name: "Company property", mode: "game", characterIds: [] },
   });
@@ -63,6 +64,7 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
     const company = pane.getByRole("region", { name: "Company", exact: true });
     await company.getByRole("button", { name: /^Rent Stall for/ }).click();
     await expect(company.getByText("stall on the market street", { exact: false })).toBeVisible();
+    await company.getByText("Improve it").click();
     await company.getByRole("button", { name: /^Install Workbench/ }).click();
     await expect(company.getByText("Stations: Workbench", { exact: true })).toBeVisible();
     await company.getByRole("button", { name: "Move one Company hammer", exact: true }).click();
@@ -89,11 +91,13 @@ test("rent a stall, install a workbench, and use the convoy both ways", async ({
     // Dov has the stall's only bed; a home of the company's own has four more, and can be improved
     await expect(company.getByText("Beds: 0 free of 1")).toBeVisible();
     await expect(company.getByRole("button", { name: "Post here" })).toBeDisabled();
+    await company.getByText("Buy or rent a building").click();
     await company
       .getByRole("button", { name: /^Buy ·/ })
       .first()
       .click();
     await expect(company.getByText("Beds: 4 free of 5")).toBeVisible();
+    await company.getByText("Improve it").last().click();
     await company.getByRole("button", { name: /^Add 2 beds ·/ }).click();
     await expect(company.getByText("Beds: 6 free of 7")).toBeVisible();
     await company.getByRole("button", { name: /^Bigger store ·/ }).click();

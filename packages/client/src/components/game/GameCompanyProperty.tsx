@@ -55,83 +55,89 @@ function CompanyProperty({ chatId }: { chatId: string }) {
           ) : (
             <fieldset disabled={change.isPending} className="min-w-0 space-y-3">
               <legend className="ov-gpane__label">{t("game.company.property")}</legend>
-              {data.offers
-                .filter(
-                  (o) =>
-                    !companyBuildingsHere(data.company, data.placeId).some(
-                      (b) => b.words === `${keyPart(o.kind)} on the market street`,
-                    ),
-                )
-                .map((o) => (
-                  <div key={o.kind}>
-                    <p>{t(`game.company.building.${keyPart(o.kind)}`)}</p>
+              <details open={!companyCapacity(data.company, data.placeId)}>
+                <summary className="cursor-pointer">{t("game.company.section.property")}</summary>
+                {data.offers
+                  .filter(
+                    (o) =>
+                      !companyBuildingsHere(data.company, data.placeId).some(
+                        (b) => b.words === `${keyPart(o.kind)} on the market street`,
+                      ),
+                  )
+                  .map((o) => (
+                    <div key={o.kind}>
+                      <p>{t(`game.company.building.${keyPart(o.kind)}`)}</p>
+                      <button
+                        type="button"
+                        className="ov-gpane__link mr-2"
+                        onClick={() => send({ action: "acquire", kind: o.kind, how: "bought" })}
+                      >
+                        {t("game.company.buy", { price: worldHomeSaid(o.price, data.company.currency) })}
+                      </button>
+                      <button
+                        type="button"
+                        className="ov-gpane__link"
+                        aria-label={t("game.company.rentNamed", {
+                          kind: t(`game.company.building.${keyPart(o.kind)}`),
+                          price: worldHomeSaid(o.rent, data.company.currency),
+                        })}
+                        onClick={() => send({ action: "acquire", kind: o.kind, how: "rented" })}
+                      >
+                        {t("game.company.rent", { price: worldHomeSaid(o.rent, data.company.currency) })}
+                      </button>
+                    </div>
+                  ))}
+              </details>
+              <details>
+                <summary className="cursor-pointer">{t("game.company.section.carts")}</summary>
+                <div className="ov-gpane__detail break-words">
+                  <p>
+                    {t("game.company.carts", {
+                      count: companyCartsHere(data.company, data.placeId).length,
+                      capacity: COMPANY_CART_CAPACITY,
+                    })}
+                  </p>
+                  {data.cart ? (
+                    <button type="button" className="ov-gpane__link mr-2" onClick={() => send({ action: "cart" })}>
+                      {t("game.company.buyCart", { price: worldHomeSaid(data.cart, data.company.currency) })}
+                    </button>
+                  ) : null}
+                  <p>
+                    {data.company.permits?.[data.placeId]
+                      ? t("game.company.permitUntil", { day: data.company.permits[data.placeId]!.until })
+                      : t("game.company.noPermit")}
+                  </p>
+                  {(data.permits ?? []).map((p) => (
                     <button
                       type="button"
+                      key={p.length}
                       className="ov-gpane__link mr-2"
-                      onClick={() => send({ action: "acquire", kind: o.kind, how: "bought" })}
+                      onClick={() => send({ action: "permit", length: p.length })}
                     >
-                      {t("game.company.buy", { price: worldHomeSaid(o.price, data.company.currency) })}
+                      {t(`game.company.permit.${p.length}`, { price: worldHomeSaid(p.price, data.company.currency) })}
                     </button>
-                    <button
-                      type="button"
-                      className="ov-gpane__link"
-                      aria-label={t("game.company.rentNamed", {
-                        kind: t(`game.company.building.${keyPart(o.kind)}`),
-                        price: worldHomeSaid(o.rent, data.company.currency),
-                      })}
-                      onClick={() => send({ action: "acquire", kind: o.kind, how: "rented" })}
-                    >
-                      {t("game.company.rent", { price: worldHomeSaid(o.rent, data.company.currency) })}
-                    </button>
-                  </div>
-                ))}
-              <div className="ov-gpane__detail break-words">
-                <p>
-                  {t("game.company.carts", {
-                    count: companyCartsHere(data.company, data.placeId).length,
-                    capacity: COMPANY_CART_CAPACITY,
-                  })}
-                </p>
-                {data.cart ? (
-                  <button type="button" className="ov-gpane__link mr-2" onClick={() => send({ action: "cart" })}>
-                    {t("game.company.buyCart", { price: worldHomeSaid(data.cart, data.company.currency) })}
-                  </button>
-                ) : null}
-                <p>
-                  {data.company.permits?.[data.placeId]
-                    ? t("game.company.permitUntil", { day: data.company.permits[data.placeId]!.until })
-                    : t("game.company.noPermit")}
-                </p>
-                {(data.permits ?? []).map((p) => (
-                  <button
-                    type="button"
-                    key={p.length}
-                    className="ov-gpane__link mr-2"
-                    onClick={() => send({ action: "permit", length: p.length })}
-                  >
-                    {t(`game.company.permit.${p.length}`, { price: worldHomeSaid(p.price, data.company.currency) })}
-                  </button>
-                ))}
-                {companyCartsHere(data.company, data.placeId)
-                  .filter((c) => !c.trip)
-                  .map((c) => (
-                    <SendCart key={c.id} cart={c} view={data} send={send} />
                   ))}
-                {(data.company.carts ?? [])
-                  .filter((c) => c.trip)
-                  .map((c) => (
-                    <p key={c.id}>
-                      {t("game.company.cartOnRoad", {
-                        cart: c.words,
-                        to: c.trip!.toName,
-                        day: Math.floor(c.trip!.arrive / 1440),
-                      })}
-                    </p>
-                  ))}
-              </div>
+                  {companyCartsHere(data.company, data.placeId)
+                    .filter((c) => !c.trip)
+                    .map((c) => (
+                      <SendCart key={c.id} cart={c} view={data} send={send} />
+                    ))}
+                  {(data.company.carts ?? [])
+                    .filter((c) => c.trip)
+                    .map((c) => (
+                      <p key={c.id}>
+                        {t("game.company.cartOnRoad", {
+                          cart: c.words,
+                          to: c.trip!.toName,
+                          day: Math.floor(c.trip!.arrive / 1440),
+                        })}
+                      </p>
+                    ))}
+                </div>
+              </details>
               {companyBuildingsHere(data.company, data.placeId).map((b) => (
                 <div key={companyBuildingId(b)} className="ov-gpane__detail break-words">
-                  <p>
+                  <p className="first-letter:uppercase">
                     {b.words} · {t(`game.company.tenure.${b.how}`)}
                   </p>
                   <p>
@@ -145,21 +151,6 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                           .join(", ") || t("game.company.none"),
                     })}
                   </p>
-                  {data.stations
-                    .filter((s) => !b.stations.includes(s.kind))
-                    .map((s) => (
-                      <button
-                        type="button"
-                        key={s.kind}
-                        className="ov-gpane__link mr-2"
-                        onClick={() => send({ action: "install", buildingId: companyBuildingId(b), station: s.kind })}
-                      >
-                        {t("game.company.install", {
-                          station: s.words,
-                          price: worldHomeSaid(s.price, data.company.currency),
-                        })}
-                      </button>
-                    ))}
                   {b.upgrades ? (
                     <p>
                       {[
@@ -173,28 +164,46 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                         .join(", ")}
                     </p>
                   ) : null}
-                  {(data.upgrades ?? [])
-                    .filter((u) => u.buildingId === companyBuildingId(b))
-                    .map((u) => (
-                      <button
-                        type="button"
-                        key={u.what}
-                        className="ov-gpane__link mr-2"
-                        onClick={() => send({ action: "upgrade", buildingId: u.buildingId, what: u.what })}
-                      >
-                        {t(
-                          u.what === "beds" || u.what === "store"
-                            ? `game.company.upgrade.${u.what}`
-                            : "game.company.upgrade.station",
-                          {
-                            price: worldHomeSaid(u.price, data.company.currency),
-                            ...(u.what === "beds" || u.what === "store"
-                              ? {}
-                              : { station: t(`game.company.station.${u.what}`) }),
-                          },
-                        )}
-                      </button>
-                    ))}
+                  <details>
+                    <summary className="cursor-pointer">{t("game.company.section.improve")}</summary>
+                    {data.stations
+                      .filter((s) => !b.stations.includes(s.kind))
+                      .map((s) => (
+                        <button
+                          type="button"
+                          key={s.kind}
+                          className="ov-gpane__link mr-2"
+                          onClick={() => send({ action: "install", buildingId: companyBuildingId(b), station: s.kind })}
+                        >
+                          {t("game.company.install", {
+                            station: s.words,
+                            price: worldHomeSaid(s.price, data.company.currency),
+                          })}
+                        </button>
+                      ))}
+                    {(data.upgrades ?? [])
+                      .filter((u) => u.buildingId === companyBuildingId(b))
+                      .map((u) => (
+                        <button
+                          type="button"
+                          key={u.what}
+                          className="ov-gpane__link mr-2"
+                          onClick={() => send({ action: "upgrade", buildingId: u.buildingId, what: u.what })}
+                        >
+                          {t(
+                            u.what === "beds" || u.what === "store"
+                              ? `game.company.upgrade.${u.what}`
+                              : "game.company.upgrade.station",
+                            {
+                              price: worldHomeSaid(u.price, data.company.currency),
+                              ...(u.what === "beds" || u.what === "store"
+                                ? {}
+                                : { station: t(`game.company.station.${u.what}`) }),
+                            },
+                          )}
+                        </button>
+                      ))}
+                  </details>
                   {b.kind === "stall" || b.kind === "storefront" || (b.kind === "home" && b.market) ? (
                     <label className="block">
                       <input
