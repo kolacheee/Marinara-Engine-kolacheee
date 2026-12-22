@@ -97,6 +97,9 @@ const COMPANY_GATHER_SPOTS = 16;
 const COMPANY_FARM_ROWS = 10;
 export const COMPANY_FIELD_HANDS = 3;
 
+/** Days of food a seller leaves in the store for each of the people posted there. */
+const COMPANY_FOOD_DAYS = 14;
+
 /** A good day's take of one thing: with a pile like that in store, a gatherer turns to something else. */
 const GATHER_PILE = 30;
 
@@ -151,14 +154,16 @@ function takeFrom(stash: CompanyStash, name: string, count: number) {
 }
 
 /** How many of a good the stash may sell: an order to protect keeps all, one to keep (or sell over) a count keeps
- *  that many; the reserves' food and drink are kept unless an order says otherwise; the rest may go. */
-function sellable(stash: CompanyStash, name: string, supplies: readonly string[]): number {
+ *  that many; unless an order says otherwise, what crafters there work with is kept, and food and drink for two weeks of
+ *  the people posted there; the rest may go. */
+function sellable(stash: CompanyStash, name: string, kept: readonly string[], food: readonly string[], people: number) {
   const held = countIn(stash.items, name);
   const orders = stash.orders.filter((o) => same(o.item, name));
   if (orders.some((o) => o.kind === "protect")) return 0;
   const keep = orders.filter((o) => o.kind !== "protect").map((o) => o.count);
   if (keep.length) return Math.max(0, held - Math.max(...keep));
-  return supplies.some((s) => same(s, name)) ? 0 : held;
+  if (kept.some((s) => same(s, name))) return 0;
+  return food.some((s) => same(s, name)) ? Math.max(0, held - COMPANY_FOOD_DAYS * people) : held;
 }
 
 /** Why a job does nothing today (shown in the Party pane), or undefined when it can run. */
@@ -386,11 +391,14 @@ export function companyJobDay(args: {
     let pieces = 5 + 3 * (place.rank ?? 0);
     const trade = gameLifeSkillLevel(skills.trading);
     // what a crafter posted here works with is not for sale
-    const kept = [...world.supplies, ...companyCraftInputs(company, args.reserves ?? [], placeId, place)];
+    const kept = companyCraftInputs(company, args.reserves ?? [], placeId, place);
+    const people = (args.reserves ?? [reserve]).filter(
+      (r) => r.post.kind === "place" && r.post.placeId === placeId,
+    ).length;
     for (const stack of [...stash.items].sort((a, b) => (place.worth[b.name] ?? 0) - (place.worth[a.name] ?? 0))) {
       const worth = place.worth[stack.name];
       if (!pieces || worth === undefined || stack.holder) continue;
-      const count = Math.min(pieces, stack.quantity, sellable(stash, stack.name, kept));
+      const count = Math.min(pieces, stack.quantity, sellable(stash, stack.name, kept, world.supplies, people));
       if (count <= 0) continue;
       const stock = worldMarketStock(market, place.townId!, stack.name, day, place.rank ?? 0);
       const pays = worldMarketPays({

@@ -62,6 +62,7 @@ import {
   companyReserveHurt,
   worldSites,
   worldLandTax,
+  WORLD_LAND_TAX_DAYS,
   worldLandTaxRate,
   worldRoamGrid,
   worldTaxingTown,
@@ -165,13 +166,16 @@ async function hydrateCompany(
     if (home.how === "rented" || !money) return undefined;
     const town = worldTaxingTown(world.world.places, home.placeId, reach);
     if (!town) return undefined;
+    const first = home.day + WORLD_LAND_TAX_DAYS;
+    const sinceDay = Math.floor((companyNow(meta) - elapsed) / 1440);
     const kind = home.kind ?? "home";
     const value = worth > 0 ? worth : companyPropertyAsk(kind, town.rank ?? 0, money.everyday).price;
     return {
       townId: town.id,
       townName: town.name,
       perMonth: worldLandTax(value, worldLandTaxRate(world.world.seed, town)),
-      nextDay: prior?.nextDay ?? home.day + 30,
+      // a home from before taxes were kept owes nothing for the past
+      nextDay: prior?.nextDay ?? (first >= sinceDay ? first : sinceDay + WORLD_LAND_TAX_DAYS),
       ...(prior?.owed ? { owed: prior.owed, missed: prior.missed ?? 1 } : {}),
     } satisfies CompanyLandTax;
   };

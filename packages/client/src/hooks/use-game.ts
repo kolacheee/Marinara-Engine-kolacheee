@@ -1305,6 +1305,7 @@ export function useOverworldWalk() {
     },
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: gameKeys.overworld(variables.chatId) });
+      void qc.invalidateQueries({ queryKey: ["game-company", variables.chatId] });
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
     },
   });

@@ -321,7 +321,13 @@ test("Hybrid battlefield preserves landmarks through a flying move, reload and r
   }
 });
 
-test("Conflicting terrain requires an explicit generated fallback", async ({ page, request }, testInfo) => {
+// Overlapping features no longer stop a fight (the engine keeps those that can stand, tactical-overlap-keep), so the
+// refused brief here is one the engine cannot lay out at all: a barrier of forest.
+const refusedTerrain: TacticalBattlefieldBrief = {
+  features: [{ terrain: "forest", placement: "west", shape: "barrier" }],
+};
+
+test("Terrain the engine refuses requires an explicit generated fallback", async ({ page, request }, testInfo) => {
   const chatId = await createGame(request);
   const requests: Array<{ battlefield?: TacticalBattlefieldBrief }> = [];
   page.on("request", (request) => {
@@ -329,12 +335,7 @@ test("Conflicting terrain requires an explicit generated fallback", async ({ pag
   });
   try {
     await pinFirstStartSeed(page);
-    await mountBattle(page, testInfo, chatId, {
-      features: [
-        { terrain: "wall", placement: "west", shape: "barrier" },
-        { terrain: "water", placement: "west", shape: "barrier" },
-      ],
-    });
+    await mountBattle(page, testInfo, chatId, refusedTerrain);
     const fallback = page.getByRole("button", { name: "Use generated terrain", exact: true });
     await expect(fallback).toBeVisible({ timeout: BOARD_READY_MS });
     expect(requests).toHaveLength(1);
@@ -407,12 +408,7 @@ for (const scenario of [
   {
     name: "explicit generated fallback",
     async mount(page: Page, _request: APIRequestContext, testInfo: TestInfo, chatId: string) {
-      await mountBattle(page, testInfo, chatId, {
-        features: [
-          { terrain: "wall", placement: "west", shape: "barrier" },
-          { terrain: "water", placement: "west", shape: "barrier" },
-        ],
-      });
+      await mountBattle(page, testInfo, chatId, refusedTerrain);
       await expect(page.getByRole("button", { name: "Use generated terrain", exact: true })).toBeVisible({
         timeout: BOARD_READY_MS,
       });
