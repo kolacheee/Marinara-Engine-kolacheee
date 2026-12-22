@@ -99,6 +99,22 @@ for (const id of ["high_fantasy", "post_apocalyptic", "space_opera"]) {
     const take = worldGatherRoll(game, node, 3);
     assert.equal(take.quality, take.rare ? undefined : node.quality);
   }
+  // Plenty means more of it to gather: a sector's places (one spot each) yield what their region is rich in more often
+  // than what it is poor in (playtest, 2026-12-22: on a star map "plenty" came with no more than "scarce").
+  if (kit.scale === "sector") {
+    const rate = (amount: "scarce" | "plenty") => {
+      let hit = 0;
+      let all = 0;
+      for (const node of nodes)
+        for (const land of worldRichesAt(game, node.at).values())
+          if (land.amount === amount) {
+            all++;
+            if (land.item === node.item) hit++;
+          }
+      return hit / Math.max(1, all);
+    };
+    assert.ok(rate("plenty") > rate("scarce"), `${id}: plenty ${rate("plenty")}, scarce ${rate("scarce")}`);
+  }
   // a good the land has little of is never what the town has plenty of
   for (const town of towns)
     for (const item of worldTownTaste(game, town.id, 3)!.plenty)
