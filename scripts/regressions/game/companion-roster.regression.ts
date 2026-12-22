@@ -219,3 +219,18 @@ const joinedReserve = marinaraJoinPatch(
 assert.ok(joinedReserve.patch?.gameReserves?.find((r) => r.name === "Member 5")?.card?.marinara);
 assert.equal(joinedReserve.patch?.gameCharacterCards, undefined, "Marinara welcome initializes the reserve in place");
 console.log("active party, recruit capacity, reserve posts and Marinara welcome ok");
+
+// People the party has won over may ask to join, while the company has room.
+{
+  const { gameMayJoinLine } = await import("../../../packages/shared/src/index.js");
+  const npc = (name: string, reputation: number) => ({ id: name, name, reputation });
+  const gameNpcs = [npc("Ada", 37), npc("Bram", 34), npc("Hero", 90), npc("Cy", 60), npc("Dee", 50), npc("Eli", 36)];
+  const small = { gamePartyCharacterIds: ["npc:cy"], gameCharacterCards: [{ name: "Hero" }, { name: "Cy" }], gameNpcs };
+  const line = gameMayJoinLine(small, "Hero");
+  assert.match(line, /^Won over by the party: Dee, Ada, Eli\./);
+  assert.doesNotMatch(line, /reserve/);
+  assert.match(gameMayJoinLine({ ...small, gamePartyCharacterIds: ["a", "b", "c"] }, "Hero"), /wait in reserve/);
+  assert.equal(gameMayJoinLine({ ...company, gameNpcs }, "Hero"), "", "a full company asks nobody");
+  assert.equal(gameMayJoinLine({}, null), "");
+}
+console.log("people who may ask to join ok");

@@ -191,6 +191,38 @@ export const activeGamePartyIds = (
 export const activeGamePartyCards = (meta: Record<string, unknown> | null | undefined) =>
   activeGamePartyFromMetadata(meta).cards;
 
+/** How well somebody has to think of the party before they might ask to travel with it: rescued and healed, or
+ *  helped a few times. */
+export const GAME_JOIN_REPUTATION = 35;
+
+/** Who the party has won over and might ask to join, for the Game Master; empty when nobody would or the company
+ *  is full. The three who think best of it are named. */
+export function gameMayJoinLine(meta: Record<string, unknown> | null | undefined, player?: string | null): string {
+  const { partyIds, cards } = activeGamePartyFromMetadata(meta);
+  const reserves = gameReservesFromMetadata(meta);
+  if (!gameCompanyRoom({ partyIds, reserves })) return "";
+  const company = new Set(
+    [player, ...cards.map((card) => card.name), ...reserves.map((each) => each.name)].map(nameKey),
+  );
+  const people = (Array.isArray(meta?.gameNpcs) ? meta.gameNpcs : [])
+    .filter(isRecord)
+    .filter(
+      (npc) =>
+        typeof npc.reputation === "number" &&
+        npc.reputation >= GAME_JOIN_REPUTATION &&
+        nameKey(npc.name) &&
+        !company.has(nameKey(npc.name)),
+    )
+    .sort((a, b) => (b.reputation as number) - (a.reputation as number))
+    .slice(0, 3)
+    .map((npc) => text(npc.name));
+  if (!people.length) return "";
+  const waits = gamePartyRoom(GAME_PARTY_SIZE, partyIds)
+    ? ""
+    : " The active party is full, so they would wait in reserve.";
+  return `Won over by the party: ${people.join(", ")}. If they are here and free to leave their life behind, one may ask to join, once; add them with party_change only when the player says yes.${waits}`;
+}
+
 /** A settlement's board uses the world's cast and currency words. */
 export interface GameHiringOffer {
   id: string;

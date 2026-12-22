@@ -396,6 +396,7 @@ import {
   worldRecipesLine,
   gameLoyaltyBook,
   gameLoyaltyLine,
+  gameMayJoinLine,
   worldHasMagic,
   worldRecipesUnknown,
   type WorldActsPending,
@@ -6473,6 +6474,8 @@ export function createGenerationRunner(
                     gameCompanionNames(chatMeta, await gameHomePlayerName(db, input.chatId)),
                     worldHasMagic(promptWorld.kit),
                   ),
+                  // people who might ask to join (game-companion-roster.ts)
+                  gameMayJoinLine(chatMeta, await gameHomePlayerName(db, input.chatId)),
                 ]
                   .filter(Boolean)
                   .join("\n");
