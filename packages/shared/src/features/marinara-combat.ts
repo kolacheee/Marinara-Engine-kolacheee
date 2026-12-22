@@ -4268,7 +4268,7 @@ export interface MarinaraFightGrowth {
   level: number;
   classId: string;
   classLevel: number;
-  levelUps: Array<{ level: number; gains: Partial<MarinaraStats> }>;
+  levelUps: Array<{ level: number; gains: Partial<MarinaraStats>; pools?: { hp?: number; mp?: number } }>;
   /** Class levels reached that open a promotion. */
   promotionReady?: boolean;
   /** Fell under permadeath: gone for good. */
