@@ -1246,12 +1246,14 @@ export function GameInventory({
                   </button>
                 ))}
               {selectedInventoryItem &&
-                canInteract &&
                 onUseItem &&
-                // What it makes lasting as long as its user picks (1.760): one button for each.
+                // What it makes lasting as long as its user picks (1.760): one button for each. While the story is
+                // still told it shows greyed with the reason, not gone (Codex playtest 19: food had no Use at all).
                 lastsPicks(selectedRulesetItem?.entry.item?.use?.makesItems?.lasts).map((pick) => (
                   <button
                     key={pick?.label ?? "use"}
+                    disabled={!canInteract}
+                    title={canInteract ? undefined : localizeUi("game.overworld3d.waitNarration")}
                     onClick={() =>
                       // A nickname is said with the item's own name, in the "Nickname (Name)" form the Game
                       // Master's inventory block uses, so it knows what it is.
@@ -1266,7 +1268,7 @@ export function GameInventory({
                         pick?.at,
                       )
                     }
-                    className="flex flex-1 items-center justify-center gap-1 rounded border border-amber-500/20 bg-amber-500/10 py-1.5 text-[0.7rem] font-semibold text-amber-400 transition-colors hover:bg-amber-500/15"
+                    className="flex flex-1 items-center justify-center gap-1 rounded border border-amber-500/20 bg-amber-500/10 py-1.5 text-[0.7rem] font-semibold text-amber-400 transition-colors hover:bg-amber-500/15 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Wand2 size={12} />
                     {pick ? pick.label : localizeUi("ui.agents.agenteditor.use")}

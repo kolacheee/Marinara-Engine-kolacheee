@@ -957,6 +957,9 @@ export function WorldOverworld({
                         </span>
                       )}
                     </div>
+                    {!canWalk && (
+                      <p className="mb-1 text-[0.65rem] italic text-white/50">{t("game.overworld3d.waitNarration")}</p>
+                    )}
                     <ul className="flex flex-col gap-1">
                       {overworld!.supplyShop!.map((good) => (
                         <li key={good.name} className="flex items-center justify-between gap-2">
@@ -992,7 +995,10 @@ export function WorldOverworld({
                                   overworld?.supplyPurse !== undefined &&
                                   overworld.supplyPurse.value < good.price * count
                                     ? t("game.overworld3d.supplyBroke", { purse: overworld.supplyPurse.said })
-                                    : undefined
+                                    : // greyed while the story is still being told, which said nothing (Codex playtest 19)
+                                      !canWalk
+                                      ? t("game.overworld3d.waitNarration")
+                                      : undefined
                                 }
                                 onClick={() => void craft({ kind: "buy", item: good.name, count })}
                                 className="rounded border border-white/20 px-2 py-0.5 text-[0.65rem] hover:bg-white/10 disabled:opacity-35"

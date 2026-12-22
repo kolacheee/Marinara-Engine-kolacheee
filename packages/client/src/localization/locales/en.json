@@ -6301,6 +6301,7 @@
   "game.overworld3d.tripFareBroke": "Fares: {{fare}}, more than the party holds",
   "game.overworld3d.vehicleGood": "{{price}}; opens the routes it travels",
   "game.overworld3d.vehicleGoodRuns": "{{price}}; opens the routes it travels, runs on {{fuel}} (a few come with it)",
+  "game.overworld3d.waitNarration": "Wait for the narration to finish",
   "game.overworld3d.walkIn": "Walk into {{name}}",
   "game.overworld3d.walkOnFoot": "On foot, no fare ({{time}})",
   "game.overworld3d.waystoneAttuned": "{{name}} is on the party's network now",
