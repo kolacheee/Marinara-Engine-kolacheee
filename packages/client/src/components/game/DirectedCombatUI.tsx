@@ -370,6 +370,11 @@ export function DirectedCombatUI(props: Props) {
                 onCombatEnd={finish}
                 directed={{
                   state: s.tactical,
+                  classLabels: Object.fromEntries(
+                    [...s.party, ...s.enemies].flatMap((u) =>
+                      u.marinara?.classLabel ? [[u.id, u.marinara.classLabel]] : [],
+                    ),
+                  ),
                   items: s.inventory.flatMap((item) => {
                     const effect = props.combatItemEffects?.find((effect) => effect.name === item.name);
                     return effect && item.quantity > 0 ? [{ ...item, effect }] : [];

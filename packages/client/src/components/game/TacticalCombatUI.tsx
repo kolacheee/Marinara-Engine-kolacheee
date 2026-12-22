@@ -23,7 +23,9 @@ import { CreatureArtFigure, findCreatureArtIn, useCreatureFacings, useCreaturePa
 // authoritative `state.environment` so restored snapshots keep their look.
 // ──────────────────────────────────────────────
 import {
+  createContext,
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -126,6 +128,7 @@ import {
   board3dStand,
   useBoard3dTurn,
 } from "./Board3dBackdrop";
+import { scrollBehavior } from "../../lib/reduced-motion";
 import { overworld3dOn } from "./Overworld3dView";
 
 // Props
@@ -136,6 +139,8 @@ interface TacticalCombatUIProps {
   tileWords?: Partial<Record<TacticalTerrain, string>>;
   directed?: {
     state: TacticalCombatState;
+    /** Each fighter's own class by unit id (a Herald), said in place of the board's class (a mage). */
+    classLabels?: Record<string, string>;
     actorId?: string;
     items: Array<{ name: string; quantity: number; effect: CombatItemEffect }>;
     canAct: boolean;
@@ -1264,7 +1269,7 @@ export function TacticalCombatUI({
     room.scrollTo({
       top: room.scrollTop + at.top - box.top - box.height / 2,
       left: room.scrollLeft + at.left - box.left - box.width / 2,
-      behavior: "smooth",
+      behavior: scrollBehavior(),
     });
   }, [frameUnitId, gridW, gridH]);
   const turn3d = useBoard3dTurn();
@@ -1922,13 +1927,15 @@ export function TacticalCombatUI({
 
       {/* Inspect card (terrain + unit) — draggable within the battle surface. */}
       {inspectTile && !outcome && (
-        <TileInspect
-          tileWords={tileWords}
-          state={liveState}
-          tile={inspectTile}
-          onClose={() => setInspectTile(null)}
-          constraintsRef={rootRef}
-        />
+        <ClassLabels.Provider value={directed?.classLabels}>
+          <TileInspect
+            tileWords={tileWords}
+            state={liveState}
+            tile={inspectTile}
+            onClose={() => setInspectTile(null)}
+            constraintsRef={rootRef}
+          />
+        </ClassLabels.Provider>
       )}
 
       {/* Action menu / target forecast (bottom sheet on mobile, side card on desktop) */}
@@ -2087,7 +2094,7 @@ export function TacticalCombatUI({
                         disabled={!ready}
                         onClick={() => chooseSkill(skill)}
                         className={cn(
-                          "flex items-center justify-between rounded-lg border px-2.5 py-2 text-left text-xs transition-colors",
+                          "flex flex-wrap items-center justify-between rounded-lg border px-2.5 py-2 text-left text-xs transition-colors",
                           ready
                             ? "border-[var(--primary)]/30 bg-[var(--primary)]/10 text-white hover:bg-[var(--primary)]/20"
                             : "border-white/10 bg-white/5 text-white/40",
@@ -2122,6 +2129,11 @@ export function TacticalCombatUI({
                             </span>
                           )}
                         </span>
+                        {skill.description && (
+                          <span className="mt-0.5 block w-full text-[0.65rem] leading-snug text-white/60">
+                            {skill.description}
+                          </span>
+                        )}
                       </button>
                     );
                   })}
@@ -2182,11 +2194,13 @@ export function TacticalCombatUI({
                 )}
 
                 {forecast && forecastTargetId && (
-                  <ForecastPanel
-                    forecast={forecast}
-                    attacker={selectedUnit}
-                    defender={liveState.units.find((u) => u.id === forecastTargetId) ?? null}
-                  />
+                  <ClassLabels.Provider value={directed?.classLabels}>
+                    <ForecastPanel
+                      forecast={forecast}
+                      attacker={selectedUnit}
+                      defender={liveState.units.find((u) => u.id === forecastTargetId) ?? null}
+                    />
+                  </ClassLabels.Provider>
                 )}
 
                 <div className="flex gap-2">
@@ -2699,11 +2713,15 @@ function ForecastSide({
   );
 }
 
+/** Classic fighters' own class words by unit id: the board said Mage where the fighters list said Herald. */
+const ClassLabels = createContext<Record<string, string> | undefined>(undefined);
+
 // Class chip: lucide icon + label + attack-range text
 function ClassChip({ unit, muted }: { unit: TacticalUnit; muted?: boolean }) {
   const cls = unitClassOf(unit);
   const profile = CLASS_PROFILES[cls];
   const Icon = CLASS_ICONS[cls];
+  const own = useContext(ClassLabels)?.[unit.id];
   return (
     <span
       className={cn(
@@ -2712,7 +2730,7 @@ function ClassChip({ unit, muted }: { unit: TacticalUnit; muted?: boolean }) {
       )}
     >
       <Icon className={cn("h-3 w-3", muted ? "text-white/50" : "text-[var(--primary)]")} />
-      <span>{profile.label}</span>
+      <span>{own ?? profile.label}</span>
       <span className="text-white/45">· {rangeText(unit.attackRange)}</span>
     </span>
   );
