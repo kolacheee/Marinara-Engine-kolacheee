@@ -138,4 +138,42 @@ const field = { ...owned("field on the edge of town", taxOf(3)), kind: "field" a
 const farmed = settleCompany(meta({ ...company(100), buildings: [field] }, 31), 31 * 1440 + 600, undefined);
 assert.ok(farmed.lines.includes("Paid 3 land tax to Ashby for the field on the edge of town."));
 
+// The collector leaves the food money of the people posted there while the party's purse can pay (playtest,
+// 2026-12-22: the stash was emptied for the tax and three workers went hungry beside a full purse); when the purse
+// can't, the food money goes too rather than the land.
+{
+  const posted = { id: "ada", name: "Ada", card: null, post: { kind: "place", placeId: "town" } };
+  const jobs = {
+    seed: 1,
+    places: { town: { gather: [], recipes: [], worth: {}, taste: null, dayFood: 2 } },
+    skills: {},
+    loyalty: {},
+    magic: false,
+    market: {},
+    supplies: [],
+  } as unknown as Parameters<typeof settleCompany>[2];
+  const fed = (purse: number) => {
+    const c = company(20); // less than two weeks of food for one: 28
+    c.buildings = [c.buildings[0]!]; // the house: 4 a month
+    c.members = { ada: { since: 31 * 1440 + 600, wagePerDay: 0, morale: 50, job: { kind: "rest" } } };
+    c.currency = [{ item: "coin:coin", name: "coin", value: 1 }];
+    return settleCompany(
+      {
+        gameCompany: c,
+        gameReserves: [posted],
+        gameInventory: purse ? [{ id: "purse", name: "coin", item: "coin:coin", quantity: purse }] : [],
+        gameTime: { day: 31 },
+      },
+      31 * 1440 + 600,
+      jobs,
+    );
+  };
+  const rich = fed(500);
+  assert.equal(rich.company.stashes.town!.money, 20, "the food money stays");
+  assert.equal(rich.inventory.find((s) => s.id === "purse")?.quantity, 496, "the purse pays");
+  const poor = fed(0);
+  assert.equal(poor.company.stashes.town!.money, 16, "no purse: the food money pays");
+  assert.equal(poor.company.buildings[0]!.tax?.owed, undefined);
+}
+
 console.log("company-tax: ok");

@@ -99,7 +99,7 @@ const COMPANY_FARM_ROWS = 24;
 export const COMPANY_FIELD_HANDS = 3;
 
 /** Days of food a seller leaves in the store for each of the people posted there. */
-const COMPANY_FOOD_DAYS = 14;
+export const COMPANY_FOOD_DAYS = 14;
 
 /** A good day's take of one thing: with a pile like that in store, a gatherer turns to something else. */
 const GATHER_PILE = 30;
