@@ -29,9 +29,7 @@ const brief = {
 
 /** The game's journal, from the game pane's Journal tab (the overhaul moved it out of the Session window). */
 async function openJournal(page: Page) {
-  const journal = page.getByRole("button", { name: "Journal", exact: true }).first();
-  await expect(journal).toBeVisible({ timeout: 40_000 });
-  await journal.click();
+  await openGameJournal(page);
 }
 
 /** Two games that both met a Mira, each with one other NPC: Oren in the first, Tamsin in the second. */
@@ -102,8 +100,7 @@ async function writeMiraLook(page: Page, look: string) {
 }
 
 /**
- * The first game's Journal on its NPCs tab. The second game was open first with its Session window showing, so
- * the window (and the Journal in it) stays open when the player goes back to the second game.
+ * The first game's Journal on its NPCs tab, after opening the second game's Journal first.
  */
 async function openFirstGameNpcs(page: Page, [first, second]: [string, string]) {
   await openGame(page, second);
@@ -233,10 +230,11 @@ test("two NPC looks saved while the first is still saving both stay", async ({ p
     await expect(journal.locator("textarea")).toBeDisabled();
     await expect(journal.getByRole("button", { name: "Edit image appearance" }).last()).toBeDisabled();
 
-    // Session History and back opens a new Journal, where Oren's look is saved before Mira's is.
-    const session = page.locator('.mari-window[data-window="control:session"]');
-    await session.getByRole("button", { name: "Session History", exact: true }).click();
-    await session.getByRole("button", { name: "Journal", exact: true }).click();
+    // Sessions and back mounts a new Journal, where Oren's look is saved before Mira's is.
+    const pane = page.getByRole("complementary", { name: "Game pane", exact: true });
+    await pane.getByRole("tab", { name: "Sessions", exact: true }).click();
+    await expect(journal).toHaveCount(0);
+    await openGameJournal(page);
     await journal.getByRole("button", { name: "NPCs", exact: true }).click();
     await journal.getByRole("button", { name: "Edit image appearance" }).last().click();
     await journal.locator("textarea").fill("Grey beard, a ferryman's pole");
@@ -756,17 +754,18 @@ test("GM voice in the Journal previews and changes the narrator on the narrator'
       };
       return () => count;
     });
-    const logs = page.getByRole("button", { name: "Logs", exact: true });
-    const playLine = page.getByTitle("Play voice-over", { exact: true }).first();
+    const pane = page.getByRole("complementary", { name: "Game pane", exact: true });
+    const logs = pane.getByRole("button", { name: "Logs", exact: true });
+    const logPanel = page.locator('[data-game-section="logs"]');
+    const playLine = logPanel.getByTitle("Play voice-over", { exact: true });
     await logs.click({ timeout: 40000 });
     await playLine.click();
-    await page.getByRole("button", { name: /Close logs/i }).click();
+    await logPanel.getByRole("button", { name: "Close logs", exact: true }).click();
     await expect
       .poll(() => spoken[0])
       .toMatchObject({ text: line, voice: "ember", campaignNarratorSource: "storyteller", narrator: true });
     await openJournal(page);
     const journal = journalOf(page);
-    const session = page.locator('.mari-window[data-window="control:session"]');
     const chooseVoice = async (name: string) => {
       await journal.getByRole("combobox", { name: "GM voice" }).click();
       const saved = page.waitForResponse(
@@ -785,14 +784,14 @@ test("GM voice in the Journal previews and changes the narrator on the narrator'
     releaseEmber();
     await (await finished).finished();
     await chooseVoice("ember");
-    await session.locator('[data-window-control="close"]').click();
+    await pane.getByRole("tab", { name: "Sessions", exact: true }).click();
     await logs.click();
     await expect(playLine).toBeEnabled();
     expect(await playCount.evaluate((read) => read())).toBe(0);
     await playLine.click();
     await expect.poll(() => playCount.evaluate((read) => read())).toBe(1);
     expect(spoken).toHaveLength(1);
-    await page.getByRole("button", { name: /Close logs/i }).click();
+    await logPanel.getByRole("button", { name: "Close logs", exact: true }).click();
     await openJournal(page);
     await journal.getByRole("button", { name: "GM voice: ember" }).click();
     await chooseVoice("nova");
@@ -810,8 +809,7 @@ test("GM voice in the Journal previews and changes the narrator on the narrator'
         expect.objectContaining({ voice: "ember", campaignNarratorSource: "storyteller", narrator: true }),
         expect.objectContaining({ voice: "nova", campaignNarratorSource: "storyteller", narrator: true }),
       ]);
-    // The Session window reopens with the saved layout and the history tab selected.
-    await session.getByRole("button", { name: "Journal", exact: true }).click();
+    await openGameJournal(page);
     await journal.getByRole("button", { name: "GM voice: nova" }).click();
     await journal.getByRole("button", { name: "Use global narrator" }).click();
     await expect(journal.getByText("GM voice: Automatic (alloy)")).toBeVisible();
