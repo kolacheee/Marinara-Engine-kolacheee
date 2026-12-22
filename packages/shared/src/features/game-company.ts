@@ -417,6 +417,8 @@ export function companyCanInstall(
   available: readonly CompanyStation[],
 ): string | undefined {
   if (!building || building.lapsed) return "needs-building";
+  // A field is open ground for crops: a forge or a loom goes under a roof (playtest, 2026-12-22).
+  if (building.kind === "field") return "station-field";
   if (!available.includes(station)) return "station-unavailable";
   if (building.stations.includes(station)) return "station-installed";
   return undefined;
@@ -483,7 +485,6 @@ export function companyConvoy(
     return fail("item");
   // Equipped/bound gear must be put away through the existing equipment flow first.
   if (source.equipped || source.bound) return fail("equipped");
-  if ("stash" in move.to && stash.items.length >= companyCapacity(company, move.placeId)) return fail("stash-full");
   const rest = bag.flatMap((s) =>
     s !== source ? [s] : s.quantity === move.count ? [] : [{ ...s, quantity: s.quantity - move.count }],
   );
@@ -497,8 +498,16 @@ export function companyConvoy(
   const moved = { ...source, id, quantity: move.count, holder: "stash" in move.to ? undefined : move.to.holder };
   let stacks = "stash" in move.from ? [...inventory] : rest;
   if ("stash" in move.from) stash.items = rest;
-  if ("stash" in move.to) stash.items.push(moved);
-  else stacks = [...stacks, moved];
+  if ("stash" in move.to) {
+    // Into a stack of the same thing already there, so food carried in a few at a time doesn't take a stack each
+    // (playtest, 2026-12-22); only a new kind of thing needs a free stack.
+    // Only into one that is the same in every way but its count: charges, a load or a nickname stay one item's.
+    const plain = ({ id: _id, quantity: _quantity, ...rest }: GameInventoryStack) => JSON.stringify(rest);
+    const alike = stash.items.find((s) => plain(s) === plain(moved));
+    if (alike) alike.quantity += moved.quantity;
+    else if (stash.items.length >= companyCapacity(company, move.placeId)) return fail("stash-full");
+    else stash.items.push(moved);
+  } else stacks = [...stacks, moved];
   return { ok: true as const, company: next, stacks };
 }
 

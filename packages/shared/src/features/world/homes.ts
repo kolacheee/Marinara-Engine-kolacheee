@@ -392,7 +392,9 @@ export const WORLD_LAND_TAX_GRACE = 1;
 const TAX_PROSPERITY: Record<string, number> = { thriving: 1.2, modest: 1, struggling: 0.85 };
 
 /** The share of what owned land is worth that a settlement takes each month: more in a big or thriving place, and a
- *  little of each settlement's own (seeded), from 0.3% to 1%. */
+ *  little of each settlement's own (seeded). Always a small part of what the same building rents for (a tenth to
+ *  three tenths of `WORLD_HOME_RENT_SHARE`), so owning stays cheaper than renting: at nearly the rent, bought land
+ *  never paid for itself (playtest, 2026-12-22: a capital home's tax was 18 gold a month against 25 gold of rent). */
 export function worldLandTaxRate(
   seed: number,
   town: { id: string; rank?: number; prosperity?: string | null },
@@ -401,9 +403,10 @@ export function worldLandTaxRate(
   for (const c of `tax|${town.id}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
   h = Math.imul(h ^ (h >>> 13), 0x5bd1e995) >>> 0;
   const own = 0.85 + (((h ^ (h >>> 15)) >>> 0) / 4294967296) * 0.3;
-  const size = 0.003 + 0.001 * Math.min(4, Math.max(0, town.rank ?? 0));
+  const size = WORLD_HOME_RENT_SHARE * (0.1 + 0.03 * Math.min(4, Math.max(0, town.rank ?? 0)));
   const rate = size * (TAX_PROSPERITY[town.prosperity ?? ""] ?? 1) * own;
-  return Math.round(Math.min(0.01, Math.max(0.003, rate)) * 10000) / 10000;
+  const [low, high] = [WORLD_HOME_RENT_SHARE * 0.08, WORLD_HOME_RENT_SHARE * 0.3];
+  return Math.round(Math.min(high, Math.max(low, rate)) * 100000) / 100000;
 }
 
 /** The settlement that taxes land at a place: the place itself when it is one, else the nearest settlement within

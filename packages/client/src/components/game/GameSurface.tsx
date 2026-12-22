@@ -15574,7 +15574,7 @@ function GameSurfaceComponent({
                     }
                     if (gameState === "travel_rest") {
                       return (
-                        <GameTravelView>
+                        <GameTravelView passThrough={overworldShown || dungeonShown}>
                           <GameNarration
                             passThrough={overworldShown || dungeonShown}
                             messages={narrationMessages}

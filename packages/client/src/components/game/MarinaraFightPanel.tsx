@@ -248,24 +248,35 @@ export function MarinaraFightPanel({
                 ? t("game.combat.marinara.fallen")
                 : [
                     t("game.combat.marinara.xp", { amount: one.xp }),
-                    ...one.levelUps.map((up) =>
-                      t("game.combat.marinara.levelUp", {
-                        level: up.level,
-                        gains: Object.entries(up.gains)
-                          .filter(([, gain]) => gain)
-                          .map(
-                            ([stat, gain]) =>
-                              `${t(`game.combat.marinara.stat.${stat}`, { defaultValue: stat })} +${gain}`,
-                          )
-                          .join(", "),
-                      }),
-                    ),
                     one.promotionReady ? t("game.combat.marinara.promotionReady") : null,
                     one.tamed ? t("game.combat.marinara.tamed", { name: one.tamed }) : null,
                     one.stableFull ? t("game.combat.marinara.stableFull") : null,
                   ]
                     .filter(Boolean)
                     .join(" · ")}
+              {one.levelUps.map((up) => (
+                <div
+                  key={up.level}
+                  data-level-up={up.level}
+                  className="mt-0.5 rounded-md border border-amber-300/40 bg-amber-300/15 px-2 py-1"
+                >
+                  <strong className="font-semibold">
+                    {t("game.combat.marinara.levelUp", { from: up.level - 1, level: up.level })}
+                  </strong>{" "}
+                  {[
+                    up.pools?.hp ? t("game.combat.marinara.maxHpUp", { amount: up.pools.hp }) : null,
+                    up.pools?.mp ? t("game.combat.marinara.maxMpUp", { amount: up.pools.mp }) : null,
+                    ...Object.entries(up.gains)
+                      // the HP stat's gain is told as what max HP grew by, when that is known
+                      .filter(([stat, gain]) => gain && !(stat === "hp" && up.pools?.hp))
+                      .map(
+                        ([stat, gain]) => `${t(`game.combat.marinara.stat.${stat}`, { defaultValue: stat })} +${gain}`,
+                      ),
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                </div>
+              ))}
             </li>
           ))}
         </ul>
