@@ -1,0 +1,585 @@
+[
+{
+"id": "w01",
+"face": "fa",
+"hair": "hb",
+"outfit": "o3",
+"race": "human",
+"sex": "f"
+},
+{
+"id": "w02",
+"face": "fb",
+"hair": "hc",
+"outfit": "o1",
+"race": "human",
+"sex": "f"
+},
+{
+"id": "w03",
+"face": "fa",
+"hair": "hi",
+"outfit": "o5",
+"race": "human",
+"sex": "f"
+},
+{
+"id": "w04",
+"face": "fc",
+"hair": "hf",
+"outfit": "o7",
+"race": "human",
+"sex": "f"
+},
+{
+"id": "w05",
+"face": "fb",
+"hair": "ha",
+"outfit": "o6",
+"race": "human",
+"sex": "f"
+},
+{
+"id": "w06",
+"face": "fa",
+"hair": "hj",
+"outfit": "o7",
+"race": "human",
+"sex": "f"
+},
+{
+"id": "w07",
+"face": "fb",
+"hair": "hh",
+"outfit": "o3",
+"race": "human",
+"sex": "f"
+},
+{
+"id": "w08",
+"face": "fc",
+"hair": "hi",
+"outfit": "heavy-o3",
+"race": "human",
+"sex": "f"
+},
+{
+"id": "w09",
+"face": "fa",
+"hair": "hg",
+"outfit": "curvy-o6",
+"race": "human",
+"sex": "f"
+},
+{
+"id": "w10",
+"face": "fb",
+"hair": "t5",
+"outfit": "curvy-o3",
+"race": "human",
+"sex": "f"
+},
+{
+"id": "w11",
+"face": "fa",
+"hair": "hm",
+"outfit": "short-o7",
+"race": "human",
+"sex": "f"
+},
+{
+"id": "w12",
+"face": "fb",
+"hair": "n3",
+"outfit": "slim-o5",
+"race": "human",
+"sex": "f"
+},
+{
+"id": "w13",
+"face": "fc",
+"hair": "ha",
+"outfit": "o5",
+"race": "human",
+"sex": "f"
+},
+{
+"id": "m01",
+"face": "fg",
+"hair": "hd",
+"outfit": "o4",
+"race": "human",
+"sex": "m"
+},
+{
+"id": "m02",
+"face": "fe",
+"hair": "he",
+"outfit": "o2",
+"race": "human",
+"sex": "m",
+"beard": "bd"
+},
+{
+"id": "m03",
+"face": "fg",
+"hair": "n7",
+"outfit": "o1",
+"race": "human",
+"sex": "m"
+},
+{
+"id": "m04",
+"face": "fh",
+"hair": "hl",
+"outfit": "o9",
+"race": "human",
+"sex": "m",
+"beard": "ba"
+},
+{
+"id": "m05",
+"face": "fe",
+"hair": "hd",
+"outfit": "o8",
+"race": "human",
+"sex": "m",
+"beard": "bc"
+},
+{
+"id": "m06",
+"face": "fg",
+"hair": "c4",
+"outfit": "o10",
+"race": "human",
+"sex": "m"
+},
+{
+"id": "m07",
+"face": "fe",
+"hair": "n6",
+"outfit": "muscular-o8",
+"race": "human",
+"sex": "m",
+"beard": "bb"
+},
+{
+"id": "m08",
+"face": "fh",
+"hair": "he",
+"outfit": "o10",
+"race": "human",
+"sex": "m",
+"beard": "bf"
+},
+{
+"id": "m09",
+"face": "fg",
+"hair": "hl",
+"outfit": "slim-o1",
+"race": "human",
+"sex": "m"
+},
+{
+"id": "m10",
+"face": "fe",
+"hair": "hd",
+"outfit": "heavy-o9",
+"race": "human",
+"sex": "m",
+"beard": "ba"
+},
+{
+"id": "m11",
+"face": "fg",
+"hair": "hm",
+"outfit": "tall-o2",
+"race": "human",
+"sex": "m"
+},
+{
+"id": "m12",
+"face": "fe",
+"hair": "c4",
+"outfit": "muscular-o4",
+"race": "human",
+"sex": "m",
+"beard": "be"
+},
+{
+"id": "m13",
+"face": "fg",
+"hair": "he",
+"outfit": "short-o4",
+"race": "human",
+"sex": "m",
+"beard": "bd"
+},
+{
+"id": "m14",
+"face": "fh",
+"hair": "n6",
+"outfit": "o2",
+"race": "human",
+"sex": "m",
+"beard": "bb"
+},
+{
+"id": "w14",
+"face": "fc",
+"hair": "hi",
+"outfit": "cane-o7",
+"race": "human",
+"sex": "f",
+"props": [
+"cane"
+]
+},
+{
+"id": "m15",
+"face": "fh",
+"hair": "he",
+"outfit": "cane-o2",
+"race": "human",
+"sex": "m",
+"beard": "bc",
+"props": [
+"cane"
+]
+},
+{
+"id": "w15",
+"face": "fb",
+"hair": "hb",
+"outfit": "seat-o3",
+"race": "human",
+"sex": "f",
+"props": [
+"chair"
+]
+},
+{
+"id": "m16",
+"face": "fg",
+"hair": "hd",
+"outfit": "seat-o4",
+"race": "human",
+"sex": "m",
+"props": [
+"chair"
+]
+},
+{
+"id": "m17",
+"face": "fe",
+"hair": "he",
+"outfit": "o4",
+"race": "human",
+"sex": "m",
+"beard": "bf",
+"props": [
+"peg"
+]
+},
+{
+"id": "w16",
+"face": "fa",
+"hair": "ha",
+"outfit": "o6",
+"race": "human",
+"sex": "f",
+"props": [
+"arm"
+]
+},
+{
+"id": "k01",
+"face": "kc",
+"hair": "c4",
+"outfit": "k1",
+"race": "human",
+"sex": "m",
+"kid": true
+},
+{
+"id": "k02",
+"face": "kb",
+"hair": "hk",
+"outfit": "k2",
+"race": "human",
+"sex": "f",
+"kid": true
+},
+{
+"id": "k03",
+"face": "kc",
+"hair": "hd",
+"outfit": "k1",
+"race": "human",
+"sex": "m",
+"kid": true
+},
+{
+"id": "k04",
+"face": "kb",
+"hair": "hh",
+"outfit": "k2",
+"race": "human",
+"sex": "f",
+"kid": true
+},
+{
+"id": "k05",
+"face": "kc",
+"hair": "hl",
+"outfit": "k1",
+"race": "human",
+"sex": "m",
+"kid": true
+},
+{
+"id": "k06",
+"face": "kb",
+"hair": "ha",
+"outfit": "k1",
+"race": "human",
+"sex": "f",
+"kid": true
+},
+{
+"id": "k07",
+"face": "kb",
+"hair": "hi",
+"outfit": "k2",
+"race": "human",
+"sex": "f",
+"kid": true
+},
+{
+"id": "k08",
+"face": "kc",
+"hair": "hg",
+"outfit": "k1",
+"race": "human",
+"sex": "m",
+"kid": true
+},
+{
+"id": "elf-f1",
+"face": "fa",
+"hair": "hn",
+"outfit": "curvy-e2",
+"race": "elf",
+"sex": "f",
+"orn": [
+"ea"
+]
+},
+{
+"id": "elf-f2",
+"face": "fb",
+"hair": "hg",
+"outfit": "slim-o5",
+"race": "elf",
+"sex": "f",
+"orn": [
+"eb"
+]
+},
+{
+"id": "elf-m1",
+"face": "fg",
+"hair": "hn",
+"outfit": "slim-e1",
+"race": "elf",
+"sex": "m",
+"orn": [
+"ea"
+]
+},
+{
+"id": "elf-m2",
+"face": "fg",
+"hair": "hm",
+"outfit": "slim-o1",
+"race": "elf",
+"sex": "m",
+"orn": [
+"ec"
+]
+},
+{
+"id": "orc-f1",
+"face": "fa",
+"hair": "ho",
+"outfit": "muscular-r1",
+"race": "orc",
+"sex": "f",
+"orn": [
+"tb"
+]
+},
+{
+"id": "orc-m1",
+"face": "fe",
+"hair": "ho",
+"outfit": "muscular-r1",
+"race": "orc",
+"sex": "m",
+"orn": [
+"ta"
+]
+},
+{
+"id": "orc-m2",
+"face": "fg",
+"hair": "hd",
+"outfit": "muscular-o8",
+"race": "orc",
+"sex": "m",
+"orn": [
+"tb"
+]
+},
+{
+"id": "tiefling-f1",
+"face": "fb",
+"hair": "hr",
+"outfit": "o5",
+"race": "tiefling",
+"sex": "f",
+"orn": [
+"ra"
+]
+},
+{
+"id": "tiefling-f2",
+"face": "fa",
+"hair": "hc",
+"outfit": "tall-o6",
+"race": "tiefling",
+"sex": "f",
+"orn": [
+"rd"
+]
+},
+{
+"id": "tiefling-m1",
+"face": "fg",
+"hair": "hr",
+"outfit": "tall-t1",
+"race": "tiefling",
+"sex": "m",
+"orn": [
+"rb"
+]
+},
+{
+"id": "tiefling-m2",
+"face": "fe",
+"hair": "he",
+"outfit": "o10",
+"race": "tiefling",
+"sex": "m",
+"beard": "bc",
+"orn": [
+"rc"
+]
+},
+{
+"id": "goblin-f1",
+"face": "fb",
+"hair": "hh",
+"outfit": "short-o7",
+"race": "goblin",
+"sex": "f",
+"orn": [
+"ed"
+]
+},
+{
+"id": "goblin-m1",
+"face": "fg",
+"hair": "hd",
+"outfit": "short-o4",
+"race": "goblin",
+"sex": "m",
+"orn": [
+"ed"
+]
+},
+{
+"id": "fae-f1",
+"face": "fa",
+"hair": "hc",
+"outfit": "slim-o5",
+"race": "fae",
+"sex": "f",
+"orn": [
+"ec",
+"re"
+]
+},
+{
+"id": "fae-m1",
+"face": "fg",
+"hair": "hn",
+"outfit": "slim-e1",
+"race": "fae",
+"sex": "m",
+"orn": [
+"re"
+]
+},
+{
+"id": "dwarf-f1",
+"face": "fb",
+"hair": "hp",
+"outfit": "dwarf-d2",
+"race": "dwarf",
+"sex": "f"
+},
+{
+"id": "dwarf-f2",
+"face": "fc",
+"hair": "hk",
+"outfit": "dwarf-d2",
+"race": "dwarf",
+"sex": "f"
+},
+{
+"id": "dwarf-m1",
+"face": "fe",
+"hair": "hp",
+"outfit": "dwarf-d1",
+"race": "dwarf",
+"sex": "m",
+"beard": "bg"
+},
+{
+"id": "dwarf-m2",
+"face": "fh",
+"hair": "he",
+"outfit": "dwarf-d1",
+"race": "dwarf",
+"sex": "m",
+"beard": "bb"
+},
+{
+"id": "gnome-f1",
+"face": "fa",
+"hair": "hh",
+"outfit": "gnome-g2",
+"race": "gnome",
+"sex": "f"
+},
+{
+"id": "gnome-m1",
+"face": "fh",
+"hair": "hq",
+"outfit": "gnome-g1",
+"race": "gnome",
+"sex": "m",
+"beard": "bd"
+}
+]

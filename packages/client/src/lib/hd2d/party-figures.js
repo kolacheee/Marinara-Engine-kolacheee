@@ -3,6 +3,7 @@
 // setting's) over the plain figure, and as many of them as the party has. The dungeon walk keeps the same rules.
 import * as THREE from 'three';
 import { creatureFacingToward, CREATURE_FACINGS } from '@marinara-engine/shared';
+import { PX } from './people.js';
 
 export const PARTY_FIGURES = ['knight', 'mage', 'rogue', 'cleric'];
 /** One slot per member shown, four at most; with no party given, the four plain figures. */
@@ -12,19 +13,23 @@ export const partyFigure = (C) => Object.assign(C, { fallback: C.m.material.map,
 
 /** How much taller a sheet is drawn, so its people stand as high as the townsfolk (46 of 48 rows): a sheet cell keeps
  *  air over the head and under the feet, and a tall hat may stick out above. Read from the standing frame. */
-function fit(image) {
+export function figureFit(image, tall0 = 48 / 36 * 1.15) {
   const w = Math.round(image.width / 3), h = Math.round(image.height / 4), c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(image, w, 0, w, h, 0, 0, w, h);
   const px = g.getImageData(0, 0, w, h).data; let top = h, bottom = 0;
   for (let i = 3; i < px.length; i += 4) if (px[i] > 127) { const y = Math.floor(i / 4 / w); top = Math.min(top, y); bottom = Math.max(bottom, y + 1); }
   if (bottom <= top) return { size: 1, feet: 0 };
+  // (a sheet of the drawn people: as large as the same person in a crowd)
+  if (h === 240) return { size: 240 * PX / tall0, feet: 1 - bottom / h };
   // (a built-in body fills about 70 of its 96 rows, a pointed hat 12 more: only a sheet drawn to the cell's edge is
   // measured whole)
   const tall = (bottom - top) / h;
   return { size: tall > .9 ? 1.08 / tall : 1.28, feet: 1 - bottom / h };
 }
+/** The drawn people carry more dots than a far camera shows: those are blended down, the old small sheets stay crisp. */
+export function fine(t) { if (t.image.height < 960) return; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; }
 function wear(C, texture, sheet) {
-  C.sheet = sheet; C.fit = sheet ? fit(texture.image) : { size: 1, feet: 0 };
+  C.sheet = sheet; C.fit = sheet ? figureFit(texture.image, C.h) : { size: 1, feet: 0 };
   C.m.scale.set((sheet ? .75 : 1) * C.fit.size, C.fit.size, 1);   // 48:96 sheet cells, 32:48 plain figures
   C.m.material.map = C.m.material.emissiveMap = C.m.customDepthMaterial.map = texture;
   C.m.material.needsUpdate = C.m.customDepthMaterial.needsUpdate = true;
@@ -33,7 +38,7 @@ export function setFigureSheet(C, png) {
   if (C.png === png || C.dead) return;
   C.png = png; C.texture?.dispose(); C.texture = null; wear(C, C.fallback, false);
   if (!png) return;
-  const t = new THREE.TextureLoader().load(png, () => { if (C.dead || C.texture !== t) t.dispose(); else wear(C, t, true); }, undefined,
+  const t = new THREE.TextureLoader().load(png, () => { if (C.dead || C.texture !== t) t.dispose(); else { fine(t); wear(C, t, true); } }, undefined,
     () => { if (C.texture === t) { C.texture = null; wear(C, C.fallback, false); } t.dispose(); });
   t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;
   t.repeat.set(1 / 3, 1 / 4); t.offset.set(1 / 3, 3 / 4); C.texture = t;

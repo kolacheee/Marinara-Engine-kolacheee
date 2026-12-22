@@ -1,0 +1,436 @@
+[
+{
+"id": "w01",
+"outfit": "ruqun",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "ul"
+},
+{
+"id": "w02",
+"outfit": "beizi",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "uk"
+},
+{
+"id": "w03",
+"outfit": "beizi",
+"race": "human",
+"face": "fc",
+"sex": "f",
+"hair": "hf"
+},
+{
+"id": "w04",
+"outfit": "curvy-ruqun",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "uk"
+},
+{
+"id": "w05",
+"outfit": "ruqun",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "uo"
+},
+{
+"id": "w06",
+"outfit": "peasant",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "ur"
+},
+{
+"id": "w07",
+"outfit": "peasant",
+"race": "human",
+"face": "fc",
+"sex": "f",
+"hair": "hi",
+"hat": "conical"
+},
+{
+"id": "w08",
+"outfit": "beizi",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "ul"
+},
+{
+"id": "w09",
+"outfit": "swordsman",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "uk"
+},
+{
+"id": "w10",
+"outfit": "peasant",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "hk"
+},
+{
+"id": "w11",
+"outfit": "ruqun",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "uc"
+},
+{
+"id": "m01",
+"outfit": "scholar",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "uk"
+},
+{
+"id": "m02",
+"outfit": "scholar",
+"race": "human",
+"face": "fh",
+"sex": "m",
+"hair": "ud",
+"beard": "bf"
+},
+{
+"id": "m03",
+"outfit": "peasant",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "ud",
+"hat": "conical"
+},
+{
+"id": "m04",
+"outfit": "slim-swordsman",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "uk"
+},
+{
+"id": "m05",
+"outfit": "heavy-scholar",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "ud",
+"beard": "bc"
+},
+{
+"id": "m06",
+"outfit": "monk",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"colours": {
+"main": [
+"#c8702e",
+"#a83a2e",
+"#8a5a2e"
+],
+"white": [
+"#d8b060",
+"#b8a88c",
+"#a8583a"
+]
+}
+},
+{
+"id": "m07",
+"outfit": "monk",
+"race": "human",
+"face": "fh",
+"sex": "m",
+"beard": "bd",
+"colours": {
+"main": [
+"#c8702e",
+"#a83a2e",
+"#8a5a2e"
+],
+"white": [
+"#d8b060",
+"#b8a88c",
+"#a8583a"
+]
+}
+},
+{
+"id": "m08",
+"outfit": "muscular-peasant",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "ud",
+"beard": "ba"
+},
+{
+"id": "m09",
+"outfit": "swordsman",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "uk",
+"hat": "conical"
+},
+{
+"id": "m10",
+"outfit": "peasant",
+"race": "human",
+"face": "fh",
+"sex": "m",
+"hair": "ud",
+"beard": "bd"
+},
+{
+"id": "m11",
+"outfit": "scholar",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "ue"
+},
+{
+"id": "k01",
+"outfit": "kid-tang",
+"race": "human",
+"face": "kb",
+"sex": "f",
+"hair": "uo",
+"kid": true
+},
+{
+"id": "k02",
+"outfit": "kid-tang",
+"race": "human",
+"face": "kc",
+"sex": "m",
+"hair": "ud",
+"kid": true
+},
+{
+"id": "k03",
+"outfit": "kid-tang",
+"race": "human",
+"face": "kb",
+"sex": "f",
+"hair": "ur",
+"kid": true
+},
+{
+"id": "k04",
+"outfit": "kid-tang",
+"race": "human",
+"face": "kc",
+"sex": "m",
+"kid": true
+},
+{
+"id": "k05",
+"outfit": "kid-tang",
+"race": "human",
+"face": "kb",
+"sex": "f",
+"hair": "uk",
+"kid": true
+},
+{
+"id": "g01",
+"outfit": "lamellar",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "uk",
+"hat": "lamellarhelm",
+"role": "guard",
+"colours": {
+"main": [
+"#8a2f2e",
+"#2e4a5a",
+"#3a3a42"
+],
+"metal": [
+"#c9a24a",
+"#b0b8c0"
+]
+}
+},
+{
+"id": "g02",
+"outfit": "lamellar",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "uk",
+"hat": "lamellarhelm",
+"beard": "ba",
+"role": "guard",
+"colours": {
+"main": [
+"#8a2f2e",
+"#2e4a5a",
+"#3a3a42"
+],
+"metal": [
+"#c9a24a",
+"#b0b8c0"
+]
+}
+},
+{
+"id": "g03",
+"outfit": "lamellar",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "ud",
+"hat": "lamellarhelm",
+"role": "guard",
+"colours": {
+"main": [
+"#8a2f2e",
+"#2e4a5a",
+"#3a3a42"
+],
+"metal": [
+"#c9a24a",
+"#b0b8c0"
+]
+}
+},
+{
+"id": "fox1",
+"outfit": "ruqun",
+"race": "foxfolk",
+"face": "fa",
+"sex": "f",
+"hair": "uk",
+"orn": [
+"ofox"
+],
+"back": [
+"tfox:4>2"
+]
+},
+{
+"id": "fox2",
+"outfit": "swordsman",
+"race": "foxfolk",
+"face": "fg",
+"sex": "m",
+"hair": "uk",
+"orn": [
+"ofox"
+],
+"back": [
+"tfox:4>2"
+]
+},
+{
+"id": "cat1",
+"outfit": "beizi",
+"race": "catfolk",
+"face": "fb",
+"sex": "f",
+"hair": "uo",
+"orn": [
+"ocat"
+],
+"back": [
+"tcat:4>2"
+]
+},
+{
+"id": "oni1",
+"outfit": "muscular-peasant",
+"race": "oni",
+"face": "fe",
+"sex": "m",
+"hair": "he",
+"orn": [
+"ooni"
+]
+},
+{
+"id": "oni2",
+"outfit": "swordsman",
+"race": "oni",
+"face": "fb",
+"sex": "f",
+"hair": "hc",
+"orn": [
+"ooni"
+]
+},
+{
+"id": "rab1",
+"outfit": "ruqun",
+"race": "rabbitfolk",
+"face": "fa",
+"sex": "f",
+"hair": "ur",
+"orn": [
+"obunny"
+],
+"back": [
+"tbunny"
+]
+},
+{
+"id": "drg1",
+"outfit": "scholar",
+"race": "dragonborn",
+"head": "dragon",
+"sex": "x",
+"back": [
+"tlizard:3>1"
+]
+},
+{
+"id": "nag1",
+"outfit": "naga_vest",
+"race": "naga",
+"face": "fb",
+"sex": "f",
+"hair": "ul",
+"remap": {
+"3": 1
+}
+},
+{
+"id": "crn1",
+"outfit": "scholar",
+"race": "birdfolk",
+"head": "bird",
+"sex": "x",
+"back": [
+"wraven:4>8"
+]
+},
+{
+"id": "elf1",
+"outfit": "scholar",
+"race": "elf",
+"face": "fg",
+"sex": "m",
+"hair": "uk",
+"orn": [
+"ec"
+]
+}
+]

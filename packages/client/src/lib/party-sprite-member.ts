@@ -56,8 +56,8 @@ export function defaultPartySpriteArt(
       id,
       name: id,
       version: 1,
-      tileSize: 48,
-      sheets: [{ id, png: `${baseUrl}party-sprites/${kit}/${index}.png`, width: 144, height: 384 }],
+      tileSize: 120,
+      sheets: [{ id, png: `${baseUrl}party-sprites/${kit}/${index}.png`, width: 360, height: 960 }],
       creatures: [creature],
     },
   };

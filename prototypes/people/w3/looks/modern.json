@@ -1,0 +1,430 @@
+[
+{
+"id": "w01",
+"outfit": "blouse",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "ub"
+},
+{
+"id": "w02",
+"outfit": "puffer",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "uc"
+},
+{
+"id": "w03",
+"outfit": "sundress",
+"race": "human",
+"face": "fc",
+"sex": "f",
+"hair": "hi"
+},
+{
+"id": "w04",
+"outfit": "hoodie",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "ue"
+},
+{
+"id": "w05",
+"outfit": "denim",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "us"
+},
+{
+"id": "w06",
+"outfit": "curvy-puffer",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "ug"
+},
+{
+"id": "w07",
+"outfit": "curvy-sundress",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "up",
+"wear": [
+"shades"
+]
+},
+{
+"id": "w08",
+"outfit": "blouse",
+"race": "human",
+"face": "fc",
+"sex": "f",
+"hair": "ub",
+"wear": [
+"glasses"
+]
+},
+{
+"id": "w09",
+"outfit": "sundress",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "n3",
+"hat": "straw"
+},
+{
+"id": "w10",
+"outfit": "slim-denim",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "un"
+},
+{
+"id": "w11",
+"outfit": "hoodie",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "uo",
+"hat": "headphones"
+},
+{
+"id": "w12",
+"outfit": "tee",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "hh"
+},
+{
+"id": "w13",
+"outfit": "puffer",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "uc",
+"hat": "beanie"
+},
+{
+"id": "w14",
+"outfit": "blouse",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hat": "headscarf"
+},
+{
+"id": "m01",
+"outfit": "suit",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "ua",
+"colours": {
+"main": [
+"#3a3a42",
+"#2e3a52",
+"#5a5a62",
+"#5f5042",
+"#4a3a3e",
+"#d0c8ba"
+]
+}
+},
+{
+"id": "m02",
+"outfit": "hoodie",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "uh",
+"beard": "ba"
+},
+{
+"id": "m03",
+"outfit": "suit",
+"race": "human",
+"face": "fh",
+"sex": "m",
+"hair": "he",
+"wear": [
+"glasses"
+],
+"colours": {
+"main": [
+"#3a3a42",
+"#2e3a52",
+"#5a5a62",
+"#5f5042",
+"#4a3a3e",
+"#d0c8ba"
+]
+}
+},
+{
+"id": "m04",
+"outfit": "tee",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "ud"
+},
+{
+"id": "m05",
+"outfit": "puffer",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "uf",
+"hat": "beanie",
+"beard": "bc"
+},
+{
+"id": "m06",
+"outfit": "denim",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "hd",
+"hat": "ballcap"
+},
+{
+"id": "m07",
+"outfit": "heavy-suit",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "uh",
+"colours": {
+"main": [
+"#3a3a42",
+"#2e3a52",
+"#5a5a62",
+"#5f5042",
+"#4a3a3e",
+"#d0c8ba"
+]
+}
+},
+{
+"id": "m08",
+"outfit": "heavy-hoodie",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "us"
+},
+{
+"id": "m09",
+"outfit": "muscular-tee",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "uf",
+"beard": "be"
+},
+{
+"id": "m10",
+"outfit": "hoodie",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "up",
+"hat": "headphones"
+},
+{
+"id": "m11",
+"outfit": "puffer",
+"race": "human",
+"face": "fh",
+"sex": "m",
+"hair": "hl",
+"hat": "flatcap"
+},
+{
+"id": "m12",
+"outfit": "slim-denim",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "ua",
+"wear": [
+"shades"
+]
+},
+{
+"id": "m13",
+"outfit": "hivis",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "hd",
+"hat": "hardhat",
+"colours": {
+"accent": [
+"#d0e040",
+"#f08a30"
+],
+"metal": [
+"#e8b030",
+"#e0e4e8"
+]
+}
+},
+{
+"id": "m14",
+"outfit": "suit",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hat": "turban",
+"beard": "bc",
+"colours": {
+"main": [
+"#3a3a42",
+"#2e3a52",
+"#5a5a62",
+"#5f5042",
+"#4a3a3e",
+"#d0c8ba"
+]
+}
+},
+{
+"id": "k01",
+"outfit": "kid-tee",
+"race": "human",
+"face": "kc",
+"sex": "m",
+"hair": "c4",
+"kid": true
+},
+{
+"id": "k02",
+"outfit": "kid-dun",
+"race": "human",
+"face": "kb",
+"sex": "f",
+"hair": "hh",
+"kid": true
+},
+{
+"id": "k03",
+"outfit": "kid-tee",
+"race": "human",
+"face": "kc",
+"sex": "m",
+"hair": "uh",
+"kid": true,
+"hat": "ballcap"
+},
+{
+"id": "k04",
+"outfit": "kid-dun",
+"race": "human",
+"face": "kb",
+"sex": "f",
+"hair": "ub",
+"kid": true
+},
+{
+"id": "k05",
+"outfit": "kid-tee",
+"race": "human",
+"face": "kc",
+"sex": "m",
+"hair": "us",
+"kid": true
+},
+{
+"id": "k06",
+"outfit": "kid-tee",
+"race": "human",
+"face": "kb",
+"sex": "f",
+"hair": "uo",
+"kid": true
+},
+{
+"id": "g01",
+"outfit": "police",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "uf",
+"hat": "peaked",
+"role": "guard",
+"colours": {
+"second": [
+"#2a3450",
+"#34405e",
+"#2e3a4a"
+],
+"main": [
+"#2a3450",
+"#34405e",
+"#2e3a4a"
+],
+"metal": [
+"#e0b040"
+]
+}
+},
+{
+"id": "g02",
+"outfit": "police",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "ue",
+"hat": "peaked",
+"role": "guard",
+"colours": {
+"second": [
+"#2a3450",
+"#34405e",
+"#2e3a4a"
+],
+"main": [
+"#2a3450",
+"#34405e",
+"#2e3a4a"
+],
+"metal": [
+"#e0b040"
+]
+}
+},
+{
+"id": "g03",
+"outfit": "police",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "uh",
+"beard": "ba",
+"role": "guard",
+"colours": {
+"second": [
+"#2a3450",
+"#34405e",
+"#2e3a4a"
+],
+"main": [
+"#2a3450",
+"#34405e",
+"#2e3a4a"
+],
+"metal": [
+"#e0b040"
+]
+}
+}
+]

@@ -5,28 +5,7 @@ import {
   validatePartySpritePixels,
   type PartySprite,
 } from "@marinara-engine/shared";
-
-export const PARTY_BASES = ["commoner", "mage"] as const;
-export const PARTY_RAMPS = {
-  skin: [
-    ["#5c362c", "#966044", "#d79a74", "#f6cdb0"],
-    ["#241421", "#45281a", "#6a3e28", "#a87550"],
-    ["#6b4147", "#b07869", "#e4b49c", "#ffe0bd"],
-  ],
-  hair: [
-    ["#241621", "#4f342c", "#7a5236", "#b08050"],
-    ["#292338", "#696064", "#ada39c", "#eee1c6"],
-    ["#493047", "#926133", "#cca852", "#f5dc8e"],
-    ["#311c36", "#702f32", "#ac4620", "#e28a46"],
-  ],
-  cloth: [
-    ["#252c50", "#3f4c7a", "#5f73a8", "#a4b5dc"],
-    ["#34203b", "#722d42", "#aa4b4a", "#df8b6c"],
-    ["#203139", "#344f45", "#62805a", "#acb77b"],
-  ],
-} as const;
-export type PartyPalette = { skin: number; hair: number; cloth: number };
-export const DEFAULT_PARTY_PALETTE: PartyPalette = { skin: 0, hair: 0, cloth: 0 };
+import type { PersonColours } from "./hd2d/people.js";
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -82,24 +61,13 @@ export async function uploadPartySprite(file: File): Promise<PartySprite> {
   }
 }
 
-export async function createPartySprite(
-  base: (typeof PARTY_BASES)[number],
-  palette: PartyPalette,
-): Promise<PartySprite> {
-  const { canvas, ctx } = canvasFor(await loadImage(`${import.meta.env.BASE_URL}party-sprites/${base}.png`));
-  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const swaps = new Map<number, number[]>();
-  const rgb = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
-  for (const kind of ["skin", "hair", "cloth"] as const) {
-    PARTY_RAMPS[kind][0].forEach((hex, shade) => {
-      const [r, g, b] = rgb(hex);
-      swaps.set((r! << 16) | (g! << 8) | b!, rgb(PARTY_RAMPS[kind][palette[kind]]![shade]!));
-    });
-  }
-  for (let i = 0; i < pixels.data.length; i += 4) {
-    const to = swaps.get((pixels.data[i]! << 16) | (pixels.data[i + 1]! << 8) | pixels.data[i + 2]!);
-    if (to && pixels.data[i + 3]) pixels.data.set(to, i);
-  }
-  ctx.putImageData(pixels, 0, 0);
+/** The drawn people of the towns, loaded only when somebody makes a sprite. */
+export async function loadPeople() {
+  const scope = globalThis as { HD2D_ASSETS?: string };
+  scope.HD2D_ASSETS ??= `${import.meta.env.BASE_URL}hd2d/assets/`;
+  return await import("./hd2d/people.js");
+}
+export async function createPartySprite(set: string, id: string, colours: PersonColours): Promise<PartySprite> {
+  const canvas = await (await loadPeople()).personSheet(set, id, colours);
   return { version: 1, png: canvas.toDataURL("image/png") };
 }

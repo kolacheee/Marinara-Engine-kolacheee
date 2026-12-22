@@ -1,0 +1,498 @@
+[
+{
+"id": "w01",
+"outfit": "crop",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "un"
+},
+{
+"id": "w02",
+"outfit": "raincoat",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "ub"
+},
+{
+"id": "w03",
+"outfit": "slim-neoncoat",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "ug",
+"wear": [
+"shades"
+]
+},
+{
+"id": "w04",
+"outfit": "techwear",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "uo"
+},
+{
+"id": "w05",
+"outfit": "corpo",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "ue",
+"colours": {
+"main": [
+"#33364a",
+"#c8c8d4",
+"#4a3a68",
+"#5a2f3e"
+],
+"metal": [
+"#40d0f0",
+"#f0c040"
+]
+}
+},
+{
+"id": "w06",
+"outfit": "corpo",
+"race": "human",
+"face": "fc",
+"sex": "f",
+"hair": "ub",
+"wear": [
+"glasses"
+],
+"colours": {
+"main": [
+"#33364a",
+"#c8c8d4",
+"#4a3a68",
+"#5a2f3e"
+],
+"metal": [
+"#40d0f0",
+"#f0c040"
+]
+}
+},
+{
+"id": "w07",
+"outfit": "curvy-crop",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "un",
+"orn": [
+"oimplant"
+]
+},
+{
+"id": "w08",
+"outfit": "raincoat",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "ub",
+"hat": "cybervisor"
+},
+{
+"id": "w09",
+"outfit": "crop",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "us",
+"hat": "headphones"
+},
+{
+"id": "w10",
+"outfit": "neoncoat",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "up"
+},
+{
+"id": "w11",
+"outfit": "techwear",
+"race": "human",
+"face": "fc",
+"sex": "f",
+"hair": "un"
+},
+{
+"id": "m01",
+"outfit": "neoncoat",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "ho"
+},
+{
+"id": "m02",
+"outfit": "techwear",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "uf",
+"hat": "gasmask"
+},
+{
+"id": "m03",
+"outfit": "corpo",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "ua",
+"colours": {
+"main": [
+"#33364a",
+"#c8c8d4",
+"#4a3a68",
+"#5a2f3e"
+],
+"metal": [
+"#40d0f0",
+"#f0c040"
+]
+}
+},
+{
+"id": "m04",
+"outfit": "heavy-techwear",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "uh",
+"beard": "ba"
+},
+{
+"id": "m05",
+"outfit": "slim-neoncoat",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "ug",
+"hat": "cybervisor"
+},
+{
+"id": "m06",
+"outfit": "techwear",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "ho",
+"orn": [
+"oimplant"
+]
+},
+{
+"id": "m07",
+"outfit": "corpo",
+"race": "human",
+"face": "fh",
+"sex": "m",
+"hair": "he",
+"colours": {
+"main": [
+"#33364a",
+"#c8c8d4",
+"#4a3a68",
+"#5a2f3e"
+],
+"metal": [
+"#40d0f0",
+"#f0c040"
+]
+}
+},
+{
+"id": "m08",
+"outfit": "neoncoat",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "ud",
+"wear": [
+"shades"
+]
+},
+{
+"id": "m09",
+"outfit": "techwear",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "uf",
+"hat": "beanie",
+"beard": "bc"
+},
+{
+"id": "m10",
+"outfit": "neoncoat",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hat": "hoodup"
+},
+{
+"id": "m11",
+"outfit": "raincoat",
+"race": "human",
+"face": "fh",
+"sex": "m",
+"hair": "hl",
+"hat": "conical"
+},
+{
+"id": "k01",
+"outfit": "kid-bomber",
+"race": "human",
+"face": "kc",
+"sex": "m",
+"hair": "un",
+"kid": true
+},
+{
+"id": "k02",
+"outfit": "kid-bomber",
+"race": "human",
+"face": "kb",
+"sex": "f",
+"hair": "uo",
+"kid": true
+},
+{
+"id": "k03",
+"outfit": "kid-bomber",
+"race": "human",
+"face": "kc",
+"sex": "m",
+"hair": "ho",
+"kid": true
+},
+{
+"id": "k04",
+"outfit": "kid-bomber",
+"race": "human",
+"face": "kb",
+"sex": "f",
+"hair": "ub",
+"kid": true,
+"hat": "headphones"
+},
+{
+"id": "k05",
+"outfit": "kid-bomber",
+"race": "human",
+"face": "kc",
+"sex": "m",
+"hair": "us",
+"kid": true,
+"hat": "beanie"
+},
+{
+"id": "g01",
+"outfit": "merc",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "uf",
+"hat": "riothelm",
+"role": "guard",
+"colours": {
+"main": [
+"#3a3e4c",
+"#4e2e36",
+"#33484a"
+],
+"second": [
+"#22242c"
+]
+}
+},
+{
+"id": "g02",
+"outfit": "muscular-merc",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "uf",
+"hat": "riothelm",
+"role": "guard",
+"colours": {
+"main": [
+"#3a3e4c",
+"#4e2e36",
+"#33484a"
+],
+"second": [
+"#22242c"
+]
+}
+},
+{
+"id": "g03",
+"outfit": "merc",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "ue",
+"hat": "cybervisor",
+"role": "guard",
+"colours": {
+"main": [
+"#3a3e4c",
+"#4e2e36",
+"#33484a"
+],
+"second": [
+"#22242c"
+]
+}
+},
+{
+"id": "and1",
+"outfit": "corpo",
+"race": "android",
+"head": "android",
+"sex": "x",
+"colours": {
+"main": [
+"#33364a",
+"#c8c8d4",
+"#4a3a68",
+"#5a2f3e"
+],
+"metal": [
+"#40d0f0",
+"#f0c040"
+]
+}
+},
+{
+"id": "and2",
+"outfit": "raincoat",
+"race": "android",
+"head": "android",
+"sex": "x"
+},
+{
+"id": "rob1",
+"outfit": "techwear",
+"race": "robot",
+"head": "robot",
+"sex": "x"
+},
+{
+"id": "rob2",
+"outfit": "neoncoat",
+"race": "robot",
+"head": "robot",
+"sex": "x"
+},
+{
+"id": "cat1",
+"outfit": "crop",
+"race": "catfolk",
+"face": "fa",
+"sex": "f",
+"hair": "ub",
+"orn": [
+"ocat"
+],
+"back": [
+"tcat:4>2"
+]
+},
+{
+"id": "cat2",
+"outfit": "techwear",
+"race": "catfolk",
+"face": "fg",
+"sex": "m",
+"hair": "uh",
+"orn": [
+"ocat"
+],
+"back": [
+"tcat:4>2"
+]
+},
+{
+"id": "orc1",
+"outfit": "muscular-merc",
+"race": "orc",
+"face": "fe",
+"sex": "m",
+"hair": "ho",
+"orn": [
+"ta"
+],
+"colours": {
+"main": [
+"#3a3e4c",
+"#4e2e36",
+"#33484a"
+],
+"second": [
+"#22242c"
+]
+}
+},
+{
+"id": "elf1",
+"outfit": "slim-neoncoat",
+"race": "elf",
+"face": "fb",
+"sex": "f",
+"hair": "ue",
+"orn": [
+"ea"
+]
+},
+{
+"id": "elf2",
+"outfit": "corpo",
+"race": "elf",
+"face": "fg",
+"sex": "m",
+"hair": "ug",
+"orn": [
+"ec"
+],
+"colours": {
+"main": [
+"#33364a",
+"#c8c8d4",
+"#4a3a68",
+"#5a2f3e"
+],
+"metal": [
+"#40d0f0",
+"#f0c040"
+]
+}
+},
+{
+"id": "gno1",
+"outfit": "gnome-techwear",
+"race": "gnome",
+"face": "fg",
+"sex": "m",
+"hair": "ho",
+"hat": "goggles"
+},
+{
+"id": "fox1",
+"outfit": "neoncoat",
+"race": "beastfolk",
+"head": "fox",
+"sex": "x",
+"back": [
+"tfox:4>1"
+]
+}
+]

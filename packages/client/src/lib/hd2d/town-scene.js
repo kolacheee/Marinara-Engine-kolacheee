@@ -27,6 +27,7 @@ import { MW, MH, rngOf, WATERK, WALKK, BASES, RANKS, plan, carve } from './towng
 import { plan2, townOf, prepareCity } from './gen2/adapt.js';
 import { buildShell, buildCross, buildTenter } from './shell3d.js';
 import { PARTY_FIGURES, partySlots, partyFigure, setFigureSheet, dropFigure, stepFigure } from './party-figures.js';
+import { crowdOf, standing, KID_SCALE, PX, CELL_W, CELL_H } from './people.js';
 import { extKitFor, sweptSlope, sweptGable, towerTop } from './extkits.js';
 
 export async function mountHd2dTown(host, opts = {}) {
@@ -187,25 +188,7 @@ function mats0(day, season) {
 }
 
 // ---------- the town ----------
-const townTex = (() => { const out = [];
-  const swap = (name, maps, ops = []) => { const t = charTex[name]; const img = t.image; const c = document.createElement('canvas'); c.width = 32; c.height = 48; const g = c.getContext('2d');
-    const tt = new THREE.CanvasTexture(c); tt.magFilter = tt.minFilter = THREE.NearestFilter; tt.colorSpace = THREE.SRGBColorSpace;
-    const draw = () => { g.drawImage(t.image, 0, 0); const d = g.getImageData(0, 0, 32, 48); for (let i = 0; i < d.data.length; i += 4) { const k = d.data[i] + ',' + d.data[i + 1] + ',' + d.data[i + 2]; const to = maps[k]; if (to) { d.data[i] = to[0]; d.data[i + 1] = to[1]; d.data[i + 2] = to[2]; } } g.putImageData(d, 0, 0); for (const [x0, y0, x1, y1, c] of ops) { g.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; g.fillRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1); } tt.needsUpdate = true; };
-    if (img && img.complete && img.width) draw(); else { const iv = setInterval(() => { if (t.image && t.image.width) { clearInterval(iv); draw(); } }, 50); } return tt; };
-  const robe = (a, b, c2) => ({ '220,205,178': a, '194,177,153': b, '160,143,124': c2, '219,161,51': [120, 84, 52], '242,205,90': [150, 110, 70], '124,67,24': [80, 52, 34], '138,38,50': c2, '94,26,40': [60, 44, 40] });
-  const hood = (a, b, c2) => ({ '60,67,80': a, '48,46,59': b, '102,112,128': c2, '74,72,88': b, '141,140,156': c2 });
-  const O = [36, 22, 31];
-  const HAT = [[10, 9, 22, 10, [186, 150, 84]], [9, 10, 23, 10, [150, 116, 62]], [12, 5, 20, 8, [206, 172, 100]], [13, 4, 19, 4, [206, 172, 100]], [12, 8, 20, 8, [120, 60, 40]], [8, 9, 8, 10, O], [24, 9, 24, 10, O], [9, 11, 23, 11, O], [11, 4, 11, 8, O], [21, 4, 21, 8, O], [12, 3, 20, 3, O]];
-  const CAP = [[11, 5, 21, 9, [178, 52, 48]], [11, 5, 21, 5, [206, 80, 70]], [10, 6, 10, 9, O], [22, 6, 22, 9, O], [11, 4, 21, 4, O], [20, 3, 23, 5, [178, 52, 48]]];
-  const APRON = [[13, 28, 18, 36, [226, 218, 196]], [15, 29, 15, 36, [200, 190, 168]], [17, 29, 17, 35, [204, 194, 172]], [13, 36, 18, 36, [196, 186, 160]], [13, 27, 18, 27, [176, 166, 142]], [12, 28, 12, 36, O], [19, 28, 19, 36, O]];
-  const BASKET = [[22, 29, 27, 32, [150, 104, 56]], [22, 29, 27, 29, [186, 140, 80]], [23, 27, 26, 27, [120, 80, 40]], [21, 28, 21, 33, O], [28, 28, 28, 33, O], [21, 33, 28, 33, O], [23, 30, 24, 30, [206, 80, 60]], [25, 30, 26, 30, [220, 190, 90]]];
-  out.push(swap('cleric', robe([150, 120, 160], [122, 96, 134], [92, 72, 104]), HAT), swap('cleric', robe([200, 120, 90], [168, 96, 70], [130, 72, 54]), APRON), swap('cleric', robe([120, 150, 110], [96, 124, 88], [72, 96, 66]), [...CAP, ...BASKET]));
-  out.push(swap('rogue', hood([112, 84, 58], [84, 62, 44], [150, 118, 84]), [...HAT, ...BASKET]), swap('rogue', hood([70, 96, 120], [52, 70, 92], [110, 136, 160]), APRON), swap('rogue', hood([118, 110, 70], [90, 84, 52], [156, 148, 100]), CAP));
-  out.push(swap('cleric', robe([90, 110, 150], [70, 88, 124], [52, 66, 96]), [...APRON, ...BASKET]), swap('rogue', hood([140, 70, 60], [104, 52, 46], [176, 104, 90]), []), swap('cleric', robe([210, 190, 120], [180, 160, 96], [140, 124, 72]), CAP));
-  return out; })();
-const guardTex = (() => { const t = charTex.knight, c = document.createElement('canvas'); c.width = 32; c.height = 48; const g = c.getContext('2d'); const tt = new THREE.CanvasTexture(c); tt.magFilter = tt.minFilter = THREE.NearestFilter; tt.colorSpace = THREE.SRGBColorSpace;
-  const draw = () => { g.drawImage(t.image, 0, 0); const d = g.getImageData(0, 0, 32, 48); for (let i = 0; i < d.data.length; i += 4) { const R0 = d.data[i], G0 = d.data[i + 1], B0 = d.data[i + 2]; if (R0 > G0 + 50 && R0 > B0 + 40) { d.data[i] = G0 + 20; d.data[i + 1] = G0 + 50; d.data[i + 2] = R0; } } g.putImageData(d, 0, 0); tt.needsUpdate = true; };
-  const iv = setInterval(() => { if (t.image && t.image.width) { clearInterval(iv); draw(); } }, 50); return tt; })();
+const FOLK = XK?.name || 'medieval';   // whose drawings the townsfolk wear
 let world = null;
 function buildWorld(spec, day, season, arriveAt) {
   // a lake's shore, not the sea's (fork): greener, still water, timber banks and jetties, no quays or tide
@@ -1496,21 +1479,19 @@ function buildWorld(spec, day, season, arriveAt) {
     if (!prev.has(K(tx, ty))) return null; const out = []; let c = [tx, ty]; while (c[0] !== sx || c[1] !== sy) { out.unshift(c); c = prev.get(K(c[0], c[1])); } return out; };
   const start = arriveAt && WALKK.has(at(arriveAt[0], arriveAt[1])) && !WATERK.has(at(arriveAt[0], arriveAt[1])) ? arriveAt : P.start;
   const mkChar = (name) => mkCharT(charTex[name], start);
-  const mkCharT = (t, at0, sc = 1.15) => { const w = 32 / 36 * sc, h = 48 / 36 * sc, start = at0;
+  const mkCharT = (t, at0, sc = 1.15, size = null) => { const [w, h] = size || [32 / 36 * sc, 48 / 36 * sc], start = at0;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .12 })); m.rotation.x = -.18; m.castShadow = true;
     m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .5 }); scene.add(m);
     const sh = new THREE.Mesh(new THREE.CircleGeometry(.24, 16), new THREE.MeshBasicMaterial({ map: blob, color: 0, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.scale.set(1.5, .9, 1); scene.add(sh);
     return { m, sh, h, cell: [...start], pos: new THREE.Vector2(start[0] + .5, start[1] + .5), queue: [] }; };
   const figures = PARTY_FIGURES.map((n) => partyFigure(mkChar(n))), party = [...figures], lead = party[0];
   const folk = [];
-  // never two of the same look within 5 cells of each other
-  const pickTex = (x, y) => { const o = Math.floor(r() * townTex.length); for (let k = 0; k < townTex.length; k++) { const t = townTex[(o + k) % townTex.length]; if (!folk.some((F) => F.tex === t && Math.hypot(F.pos.x - x, F.pos.y - y) < 5)) return t; } return townTex[o]; };
-  { const spots = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y); if ((k === 'square' || k === 'main' || k === 'street' || k === 'quay' || (k === 'beach' && at(x, y - 1) !== 'beach')) && cellFree(x, y)) spots.push([x, y]); }
-    const used = []; for (let i = 0, tries = 0; folk.length < 0 && tries < 400; tries++) { const sp = spots[Math.floor(r() * spots.length)]; if (Math.abs(sp[0] - start[0]) + Math.abs(sp[1] - start[1]) < 4 || used.some(([a, b]) => Math.abs(a - sp[0]) + Math.abs(b - sp[1]) < 3)) continue; used.push(sp);
-      const kid = i % 7 === 3, tx = pickTex(sp[0] + .5, sp[1] + .5), C = mkCharT(tx, sp, kid ? .82 : 1.15); C.tex = tx; C.home = sp; C.wait = r() * 3; C.speed = kid ? 2.2 : 1.1 + r() * .5; folk.push(C); i++; }
+  { // (they stand in for nobody until their drawing is in)
+    const stand = (cell, x, z, role) => { const C = mkCharT(null, cell, 1.15, [CELL_W * PX, CELL_H * PX]); C.pos.set(x, z); C.home = null; C[role] = true; C.wait = 0; C.tex = null; C.away = true; folk.push(C);
+      standing(FOLK, seed * 31 + folk.length * 7, role === 'guard' ? 'guard' : null).then((t) => { if (C.gone) return t.dispose(); C.tex = t; C.m.material.map = C.m.material.emissiveMap = C.m.customDepthMaterial.map = t; C.m.material.needsUpdate = C.m.customDepthMaterial.needsUpdate = true; C.away = false; }).catch(() => {}); };
     // a merchant behind each stall, guards either side of the gate: they stand
-    for (const [sx, sz] of stallSpots) if (at(Math.floor(sx), Math.floor(sz)) === 'square') { const tx = pickTex(sx - 1.3, sz + .5), C = mkCharT(tx, [Math.floor(sx - 1.3), Math.floor(sz + .5)]); C.tex = tx; C.pos.set(sx - 1.3, sz + .5); C.home = null; C.stall = true; folk.push(C); }
-    for (const G of P.gates) for (const u of [G.u - .35, G.u + 3.35]) { if (G.dir !== 's' && G.dir !== 'n') continue; const z = G.dir === 's' ? G.line - .7 : G.line + 1.7; const C = mkCharT(guardTex, [Math.floor(u), Math.floor(z)]); C.pos.set(u, z); C.home = null; C.guard = true; folk.push(C); } }
+    for (const [sx, sz] of stallSpots) if (at(Math.floor(sx), Math.floor(sz)) === 'square') stand([Math.floor(sx - 1.3), Math.floor(sz + .5)], sx - 1.3, sz + .5, 'stall');
+    for (const G of P.gates) for (const u of [G.u - .35, G.u + 3.35]) { if (G.dir !== 's' && G.dir !== 'n') continue; const z = G.dir === 's' ? G.line - .7 : G.line + 1.7; stand([Math.floor(u), Math.floor(z)], u, z, 'guard'); } }
   party.forEach((C, i) => { C.pos.set(start[0] + .5 + (i % 2 ? .3 : -.3) * (i ? 1 : 0), start[1] + .5 + i * .7); });
   const where = (x, y) => { const k = at(x, y); if (zoneName.get(I(x, y))) return zoneName.get(I(x, y));
     const d = P.district(x, y), SN = { poor: 'Tanner Row', craft: 'Smiths’ Street', ware: 'Warehouse Lane', cottage: P.basis === 'fishing' ? 'Shore Lane' : 'Back Lane', miner: 'Miners’ Row', rich: 'Bell Street', common: 'Bell Street' };
@@ -1524,11 +1505,7 @@ function buildWorld(spec, day, season, arriveAt) {
   // work 07-18; at dusk (18-21) a third each to the square, the tavern or home (the same third every evening); home at night.
   // The tavern's people keep it 11-24. Children, carers and the old run errands by day. Indoors = not drawn. ONE instanced draw for all.
   const crowd = (() => {
-    const rc = rngOf(seed * 53 + 11), NL = townTex.length, AW = 32 * NL;
-    const atlasC = document.createElement('canvas'); atlasC.width = AW; atlasC.height = 48; const ag = atlasC.getContext('2d');
-    const atlas = new THREE.CanvasTexture(atlasC); atlas.magFilter = atlas.minFilter = THREE.NearestFilter; atlas.generateMipmaps = false; atlas.colorSpace = THREE.SRGBColorSpace;
-    const redraw = () => { ag.clearRect(0, 0, AW, 48); townTex.forEach((t, i) => { if (t.image && t.image.width) ag.drawImage(t.image, i * 32, 0); }); atlas.needsUpdate = true; };
-    redraw(); { let k = 0; const iv = setInterval(() => { redraw(); if (++k > 25) clearInterval(iv); }, 200); }
+    const rc = rngOf(seed * 53 + 11);
     const free = new Uint8Array(MW * MH); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) free[I(x, y)] = cellFree(x, y) ? 1 : 0;
     const nearFree = (x, y) => { const cx = Math.floor(x), cy = Math.floor(y); for (let rr = 0; rr < 3; rr++) for (let dy = -rr; dy <= rr; dy++) for (let dx = -rr; dx <= rr; dx++) { const X = cx + dx, Y = cy + dy; if (X >= 0 && Y >= 0 && X < MW && Y < MH && free[I(X, Y)]) return I(X, Y); } return -1; };
     // places: every door (home, shop, inn), spots on the square, the gates
@@ -1554,7 +1531,7 @@ function buildWorld(spec, day, season, arriveAt) {
       for (const ox of [-.45, 0, .45]) for (let d = .15; d < 12 && !h; d += .2) if (topW(Math.floor(x + ox), Math.floor(y + d)) - g0 > d * 1.12 - .15) h = 1; hid[sy * MW * HS + sx] = h; }
     const hiddenAt = (x, y) => { const sx = Math.floor(x * HS), sy = Math.floor(y * HS); return sx < 0 || sy < 0 || sx >= MW * HS || sy >= MH * HS ? 0 : hid[sy * MW * HS + sx]; };
     // households: 2-7 people (mean ~4.75, Laslett); shopkeepers work at home; others at a shop, the inn, a market spot; children, carers and the old run errands
-    const P_home = [], P_work = [], P_role = [], P_third = [], P_look = [], P_sc = [], P_spd = [], P_jit = [];
+    const P_home = [], P_work = [], P_role = [], P_third = [], P_sc = [], P_spd = [], P_jit = [];
     const CAP = window.CROWD_CAP || 5000;
     const HH = []; window.__HH = HH; P.HH = HH;   // households by door, read by the interior planner
     // household size follows the house: its tier (district) and its floor area (bays x storeys), so a one-bay cottage never holds six adults
@@ -1569,7 +1546,7 @@ function buildWorld(spec, day, season, arriveAt) {
         if (!kid && k < 2 && (k === 0 || rc() < .45)) { role = 0; const u = rc(); const pool = isShop && k === 0 ? [hm] : inns.length && u < .06 ? inns : shops.length && u < .62 ? shops : squares.length && u < .70 ? squares : homes; work = pool[0]; let bd = 1e9;   // work near home, mostly
           for (let t = 0; t < 3; t++) { const j = pool[Math.floor(rc() * pool.length)], d = Math.hypot(PL[j].x - PL[hm].x, PL[j].y - PL[hm].y); if (d < bd) { bd = d; work = j; } }
           if (inns.includes(work)) role = 3; if (!reach(hm, work)) { work = -1; role = 1; } }
-        if (kid) hh.kids++; P_home.push(hm); P_work.push(work); P_role.push(kid ? 2 : role); P_third.push(Math.floor(rc() * 3)); P_look.push(Math.floor(rc() * NL)); P_sc.push(kid ? .82 / 1.15 : 1); P_spd.push(kid ? 1.9 : 1.0 + rc() * .45); P_jit.push(rc() * .75); } }
+        if (kid) hh.kids++; P_home.push(hm); P_work.push(work); P_role.push(kid ? 2 : role); P_third.push(Math.floor(rc() * 3)); P_sc.push(kid ? KID_SCALE : 1); P_spd.push(kid ? 1.9 : 1.0 + rc() * .45); P_jit.push(rc() * .75); } }
     const n = window.CROWD_N ? Math.min(window.CROWD_N, P_home.length) : P_home.length, residents = n;
     // where someone wants to be at hour h: a place index, or -2 = free (errands)
     // the square holds about three to two spots of an evening; past that the rest stay at home, so there is room to walk
@@ -1585,27 +1562,17 @@ function buildWorld(spec, day, season, arriveAt) {
     const ST_IN = 0, ST_WALK = 1, ST_STAND = 2;
     const st = new Uint8Array(n), at0 = new Int32Array(n), dest = new Int32Array(n), until = new Float32Array(n), errand = new Uint8Array(n);
     const ax = new Float32Array(n), ay = new Float32Array(n), ox = new Float32Array(n), oy = new Float32Array(n), face = new Float32Array(n), ph = new Float32Array(n);
-    const look = new Float32Array(n), flip = new Float32Array(n);
+    const row = new Uint8Array(n);   // which side of them shows: front, side, back
     const outdoor = (p) => p >= 0 && (PL[p].kind === 'square' || PL[p].kind === 'camp');
     const goTo = (i, p) => { if (p === at0[i] && st[i] !== ST_WALK) return; if (st[i] === ST_IN) { const D0 = PL[at0[i]]; ax[i] = D0.x; ay[i] = D0.y; } if (field(PL[p].c)[Math.min(MW * MH - 1, Math.max(0, I(Math.floor(ax[i]), Math.floor(ay[i]))))] < 0) return; st[i] = ST_WALK; dest[i] = p; };
     const arrive = (i, p, clock) => { at0[i] = p; if (outdoor(p)) { st[i] = ST_STAND; until[i] = clock + (5 + rc() * 25) / 60; } else st[i] = ST_IN; if (errand[i] && p !== P_home[i]) until[i] = clock + (outdoor(p) ? (P_role[i] === 2 ? 30 + rc() * 60 : 15 + rc() * 35) : 10 + rc() * 25) / 60; else if (errand[i]) { errand[i] = 0; until[i] = clock + (90 + rc() * 120) / 60; } };   // an errand or two a day: walking takes real seconds, so time at home is long
     const errandPick = (i) => { const u = rc(), pool = u < (P_role[i] === 2 ? .8 : .45) && squares.length ? squares : shops.length && u < .85 ? shops : homes, H = PL[P_home[i]]; let best = pool[0], bd = 1e9;   // the nearest of a few: people shop close to home
       for (let k = 0; k < 4; k++) { const j = pool[Math.floor(rc() * pool.length)], d = Math.hypot(PL[j].x - H.x, PL[j].y - H.y); if (d < bd) { bd = d; best = j; } } return best; };
     const h0 = S.hour;
-    for (let i = 0; i < n; i++) { ox[i] = (rc() - .5) * .9; oy[i] = (rc() - .5) * .9; ph[i] = rc() * 6.28; face[i] = rc() < .5 ? 1 : -1; look[i] = P_look[i];
+    for (let i = 0; i < n; i++) { ox[i] = (rc() - .5) * .9; oy[i] = (rc() - .5) * .9; ph[i] = rc() * 6.28; face[i] = rc() < .5 ? 1 : -1; row[i] = rc() < .6 ? 0 : 1;
       const w = want(i, h0); let p = w === -2 ? (rc() < .3 ? errandPick(i) : P_home[i]) : w; if (w === -2 && p !== P_home[i]) errand[i] = 1;
       at0[i] = p; const P0 = PL[p]; ax[i] = P0.x + (outdoor(p) ? ox[i] : 0); ay[i] = P0.y + (outdoor(p) ? oy[i] : 0); st[i] = outdoor(p) ? ST_STAND : ST_IN; until[i] = h0 + (p === P_home[i] && w === -2 ? rc() * 6 : rc() * .5); }
-    const w = 32 / 36 * 1.15, hgt = 48 / 36 * 1.15;
-    const geo = new THREE.PlaneGeometry(w, hgt); geo.setAttribute('aLook', new THREE.InstancedBufferAttribute(look, 1)); const flipA = new THREE.InstancedBufferAttribute(flip, 1); flipA.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aFlip', flipA);
-    const patch = (m) => { m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('void main() {', 'attribute float aLook; attribute float aFlip;\nvoid main() {').replace('#include <uv_vertex>', `#include <uv_vertex>
-#ifdef USE_MAP
-vMapUv.x = (mix(vMapUv.x, 1. - vMapUv.x, aFlip) + aLook) / ${NL}.;
-#endif
-#ifdef USE_EMISSIVEMAP
-vEmissiveMapUv.x = (mix(vEmissiveMapUv.x, 1. - vEmissiveMapUv.x, aFlip) + aLook) / ${NL}.;
-#endif`); }; m.customProgramCacheKey = () => 'crowd' + NL; return m; };
-    const mesh = new THREE.InstancedMesh(geo, patch(new THREE.MeshStandardMaterial({ map: atlas, alphaTest: .5, roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: atlas, emissiveIntensity: .12 })), Math.max(1, n));
-    mesh.customDepthMaterial = patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: atlas, alphaTest: .5 })); mesh.castShadow = true; mesh.frustumCulled = false; mesh.count = n; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(mesh);
+    const FK = crowdOf(FOLK, seed, Array.from({ length: n }, (_, i) => ({ kid: P_role[i] === 2, home: P_home[i] })), opts.people), mesh = FK.mesh, hgt = FK.height; scene.add(mesh);
     const bg = new THREE.CircleGeometry(.24, 16); bg.rotateX(-Math.PI / 2);
     const blobs = new THREE.InstancedMesh(bg, new THREE.MeshBasicMaterial({ map: blob, color: 0, transparent: true, depthWrite: false }), Math.max(1, n)); blobs.frustumCulled = false; blobs.count = n; blobs.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(blobs);
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-.18, 0, 0)), Q0 = new THREE.Quaternion(), Pv = new THREE.Vector3(), Sv = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 0);
@@ -1636,18 +1603,18 @@ vEmissiveMapUv.x = (mix(vEmissiveMapUv.x, 1. - vEmissiveMapUv.x, aFlip) + aLook)
             if (!pb) { if (free[cellOf(nx, ny)] && !hits(nx, ny, .14)) { ax[i] = nx; ay[i] = ny; } else if (!hits(ax[i] + (tx - ax[i]) / d * sp, ay[i] + (ty - ay[i]) / d * sp, .14)) { ax[i] += (tx - ax[i]) / d * sp; ay[i] += (ty - ay[i]) / d * sp; }
               else { ox[i] *= .5; oy[i] *= .5; const bx = Math.floor(tx - ox[i]) + .5, by = Math.floor(ty - oy[i]) + .5, bd = Math.hypot(bx - ax[i], by - ay[i]) || 1; ax[i] += (bx - ax[i]) / bd * Math.min(sp, bd); ay[i] += (by - ay[i]) / bd * Math.min(sp, bd); } }   // wedged on a prop corner: walk the cell centres, which are always clear
             if (!pb && f[c] <= 1 && Math.abs(ax[i] - (nx - vx * sp)) + Math.abs(ay[i] - (ny - vy * sp)) < 1e-4 && Math.hypot(T.x - ax[i], T.y - ay[i]) < 1.2) { arrive(i, dest[i], hour); continue; }   // a door step a prop half-covers: close enough, go in
-            moving = !pb; if (vx < -.05) face[i] = -1; else if (vx > .05) face[i] = 1; } }
+            moving = !pb; if (vx < -.05) face[i] = -1; else if (vx > .05) face[i] = 1; row[i] = Math.abs(vx) >= Math.abs(vy) * .8 ? 1 : vy > 0 ? 0 : 2; } }
         if (st[i] === ST_STAND) { let vx = 0, vy = 0; const cx = Math.floor(ax[i]), cy = Math.floor(ay[i]);
           for (let yy = cy - 1; yy <= cy + 1; yy++) for (let xx = cx - 1; xx <= cx + 1; xx++) { if (xx < 0 || yy < 0 || xx >= MW || yy >= MH) continue; for (let j = HB[I(xx, yy)]; j >= 0; j = NX[j]) { if (j === i) continue; const qx = ax[i] - ax[j], qy = ay[i] - ay[j], dd = Math.hypot(qx, qy); if (dd < .7) { if (dd < 1e-3) { vx += Math.cos(ph[i]); vy += Math.sin(ph[i]); } else { vx += qx / dd * (.7 - dd); vy += qy / dd * (.7 - dd); } } } }
           for (const p of partyPos) { const qx = ax[i] - p.x, qy = ay[i] - p.y, dd = Math.hypot(qx, qy); if (dd < 1.1 && dd > 1e-3) { vx += qx / dd * (1.1 - dd) * 3; vy += qy / dd * (1.1 - dd) * 3; } }   // they make way for the party
           if (vx || vy) { const d = Math.hypot(vx, vy), sp = Math.min(d, .6 * dt) / d, nx = ax[i] + vx * sp, ny = ay[i] + vy * sp; if (free[cellOf(nx, ny)] && !hits(nx, ny, .14)) { ax[i] = nx; ay[i] = ny; } } }   // a group on a spot spreads into a loose ring instead of stacking
         if (st[i] === ST_IN) { M.compose(Z, Q0, Z); mesh.setMatrixAt(i, M); blobs.setMatrixAt(i, M); continue; }
-        outside++; flip[i] = face[i] < 0 ? 1 : 0;
+        outside++; FK.pose(i, moving ? 3 + Math.floor(clockC * 6.5 * P_spd[i] + ph[i]) % 4 : (clockC * .9 + ph[i] * 3) % 4 < .16 ? 2 : Math.floor(clockC * 1.3 + ph[i]) % 2, row[i], row[i] === 1 && face[i] < 0 ? 1 : 0);
         if (hiddenAt(ax[i], ay[i])) { M.compose(Z, Q0, Z); mesh.setMatrixAt(i, M); blobs.setMatrixAt(i, M); continue; }
-        const s = P_sc[i], bob = moving ? Math.abs(Math.sin(clockC * 10 + ph[i])) * .035 : 0;
-        const gy = hAt(ax[i], ay[i]); Pv.set(ax[i], hgt * s / 2 - 1 / 32 + bob + gy, ay[i] + .05); Sv.set(s, s, s); M.compose(Pv, Q, Sv); mesh.setMatrixAt(i, M);
+        const s = P_sc[i];
+        const gy = hAt(ax[i], ay[i]); Pv.set(ax[i], hgt * s / 2 - 1 / 32 + gy, ay[i] + .05); Sv.set(s, s, s); M.compose(Pv, Q, Sv); mesh.setMatrixAt(i, M);
         Pv.set(ax[i], .012 + gy, ay[i] + .07); Sv.set(1.5 * s, 1, .9 * s); M.compose(Pv, Q0, Sv); blobs.setMatrixAt(i, M); }
-      mesh.instanceMatrix.needsUpdate = true; blobs.instanceMatrix.needsUpdate = true; flipA.needsUpdate = true; };
+      mesh.instanceMatrix.needsUpdate = true; blobs.instanceMatrix.needsUpdate = true; FK.flush(); };
     update(0, [], S.hour);
     // the one out of doors nearest a spot (E speaks to them), or null
     const nearest = (x, y, r) => { let best = null, bd = r; for (let i = 0; i < n; i++) { if (st[i] === ST_IN) continue; const d = Math.hypot(ax[i] - x, ay[i] - y); if (d < bd) { bd = d; best = { i, kid: P_role[i] === 2, d }; } } return best; };
@@ -1734,7 +1701,7 @@ function dressCompany(W) {
     if (kind !== 'field') { const b = [x - 1.1, z - .65, x + 1.1, z + .6]; W.solids.push(b); W.goodsBox.push(b); for (let cy = Math.floor(b[1]); cy <= Math.floor(b[3]); cy++) for (let cx = Math.floor(b[0]); cx <= Math.floor(b[2]); cx++) { const c = W.I(cx, cy); if (!W.blockedCell.has(c)) { W.blockedCell.add(c); W.goodsCell.push(c); } } } }
   W.goods = new THREE.Group(); mergeStill(all, W.goods); const glass = []; all.traverse((o) => { if (o.isMesh) glass.push(o); }); for (const o of glass) W.goods.attach(o);   // the dome's glass is not joined
   W.root.add(W.goods); }
-function dispose(W) { W.figures?.forEach(dropFigure); W.root.traverse((o) => { o.geometry?.dispose?.(); }); MS.remove(W.root); }
+function dispose(W) { W.figures?.forEach(dropFigure); W.folk?.forEach((C) => { C.gone = true; C.tex?.dispose(); }); W.crowd?.mesh.dispose(); W.root.traverse((o) => { o.geometry?.dispose?.(); }); MS.remove(W.root); }
 // ---------- one scene for every map that is loaded; each map hangs under its own root, the active map at the origin ----------
 const MS = new THREE.Scene();
 const worlds = new Map(); let AC = { x: 0, y: 0 }, ringGen = 0;
@@ -1898,7 +1865,7 @@ function tick(dt, force) {
       if (crowd) { C.queue = []; C.wait = 1 + Math.random() * 2; } else if (dd <= st) { C.pos.set(tx + .5, ty + .5); C.queue.shift(); } else { C.pos.set(nx, ny); } C.moving = !crowd; C.m.scale.x = gx < -.01 ? -1 : gx > .01 ? 1 : C.m.scale.x; }
     else { C.moving = false; C.wait -= dt; if (C.home && C.wait <= 0) { C.wait = 2 + Math.random() * 5; const tx = C.home[0] + Math.round((Math.random() - .5) * 10), ty = C.home[1] + Math.round((Math.random() - .5) * 8); const q = W.path(Math.floor(C.pos.x), Math.floor(C.pos.y), tx, ty); if (q && q.length < 14) C.queue = q; } }
     { // hidden whole as soon as anything between it and the camera reaches its feet: never a head over a roof
-      let hid = false; for (const ox of [-.45, 0, .45]) for (let d = .15; d < 12 && !hid; d += .2) if (W.topW(Math.floor(C.pos.x + ox), Math.floor(C.pos.y + d)) - W.hAt(C.pos.x, C.pos.y) > d * 1.12 - .15) hid = true; C.m.visible = C.sh.visible = !hid; }
+      let hid = false; for (const ox of [-.45, 0, .45]) for (let d = .15; d < 12 && !hid; d += .2) if (W.topW(Math.floor(C.pos.x + ox), Math.floor(C.pos.y + d)) - W.hAt(C.pos.x, C.pos.y) > d * 1.12 - .15) hid = true; C.m.visible = C.sh.visible = !hid && !C.away; C.tex?.userData.breathe?.(clock); }
     const gy = W.hAt(C.pos.x, C.pos.y); C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + (C.moving ? Math.abs(Math.sin(clock * 10 + C.speed * 7)) * .035 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); }
   if (opts.clock !== false) S.hour = (S.hour + dt / 60) % 24;   // one game minute a second
   if (!W.switching && S.day !== (S.hour >= 6 && S.hour < 20)) { W.switching = true; S.day = !S.day; save(); load(W.lead.cell); }

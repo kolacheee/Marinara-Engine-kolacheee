@@ -1,0 +1,808 @@
+[
+{
+"id": "g01",
+"outfit": "watch",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "uf",
+"hat": "kettlehat",
+"role": "guard",
+"colours": {
+"main": [
+"#7a2f3a",
+"#34507a",
+"#3f5a3a"
+],
+"white": [
+"#a8b0b8"
+],
+"metal": [
+"#b8bec8",
+"#c0a860"
+]
+}
+},
+{
+"id": "g02",
+"outfit": "watch",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "uf",
+"hat": "kettlehat",
+"beard": "ba",
+"role": "guard",
+"colours": {
+"main": [
+"#7a2f3a",
+"#34507a",
+"#3f5a3a"
+],
+"white": [
+"#a8b0b8"
+],
+"metal": [
+"#b8bec8",
+"#c0a860"
+]
+}
+},
+{
+"id": "g03",
+"outfit": "watch",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "ue",
+"hat": "kettlehat",
+"role": "guard",
+"colours": {
+"main": [
+"#7a2f3a",
+"#34507a",
+"#3f5a3a"
+],
+"white": [
+"#a8b0b8"
+],
+"metal": [
+"#b8bec8",
+"#c0a860"
+]
+}
+},
+{
+"id": "g04",
+"outfit": "muscular-watch",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "uf",
+"hat": "knighthelm",
+"role": "guard",
+"colours": {
+"main": [
+"#7a2f3a",
+"#34507a",
+"#3f5a3a"
+],
+"white": [
+"#a8b0b8"
+],
+"metal": [
+"#b8bec8",
+"#c0a860"
+]
+}
+},
+{
+"id": "dwf-g",
+"outfit": "dwarf-watch",
+"race": "dwarf",
+"face": "fe",
+"sex": "m",
+"hair": "hp",
+"beard": "bg",
+"hat": "kettlehat",
+"role": "guard",
+"colours": {
+"main": [
+"#7a2f3a",
+"#34507a",
+"#3f5a3a"
+],
+"white": [
+"#a8b0b8"
+],
+"metal": [
+"#b8bec8",
+"#c0a860"
+]
+}
+},
+{
+"id": "kni1",
+"outfit": "plate",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "uh",
+"role": "hero",
+"colours": {
+"metal": [
+"#b8c0cc",
+"#9aa4b4",
+"#c8b070"
+],
+"second": [
+"#6a7280"
+]
+}
+},
+{
+"id": "kni2",
+"outfit": "plate",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "ue",
+"role": "hero",
+"colours": {
+"metal": [
+"#b8c0cc",
+"#9aa4b4",
+"#c8b070"
+],
+"second": [
+"#6a7280"
+]
+}
+},
+{
+"id": "wiz1",
+"outfit": "wizard",
+"race": "human",
+"face": "fh",
+"sex": "m",
+"hair": "he",
+"role": "hero",
+"hat": "wizardhat",
+"beard": "bd"
+},
+{
+"id": "wiz2",
+"outfit": "wizard",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "hc",
+"role": "hero",
+"hat": "wizardhat"
+},
+{
+"id": "ran1",
+"outfit": "ranger",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "ug",
+"role": "hero"
+},
+{
+"id": "ran2",
+"outfit": "ranger",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "ur",
+"role": "hero"
+},
+{
+"id": "pri1",
+"outfit": "priest",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "uc",
+"role": "hero",
+"colours": {
+"white": [
+"#ece4d4"
+]
+}
+},
+{
+"id": "pri2",
+"outfit": "priest",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "hl",
+"role": "hero",
+"beard": "bc",
+"colours": {
+"white": [
+"#ece4d4"
+]
+}
+},
+{
+"id": "b-cat",
+"outfit": "o1",
+"race": "beastfolk",
+"head": "cat",
+"sex": "x",
+"back": [
+"tcat:4>1"
+]
+},
+{
+"id": "b-fox",
+"outfit": "o2",
+"race": "beastfolk",
+"head": "fox",
+"sex": "x",
+"back": [
+"tfox:4>1"
+]
+},
+{
+"id": "b-wolf",
+"outfit": "o10",
+"race": "beastfolk",
+"head": "wolf",
+"sex": "x",
+"back": [
+"twolf:4>1"
+]
+},
+{
+"id": "b-rabbit",
+"outfit": "o7",
+"race": "beastfolk",
+"head": "rabbit",
+"sex": "x",
+"back": [
+"tbunny"
+]
+},
+{
+"id": "b-bear",
+"outfit": "muscular-o8",
+"race": "beastfolk",
+"head": "bear",
+"sex": "x"
+},
+{
+"id": "b-mouse",
+"outfit": "short-o4",
+"race": "beastfolk",
+"head": "mouse",
+"sex": "x",
+"back": [
+"tcat:4>1"
+]
+},
+{
+"id": "b-owl",
+"outfit": "o10",
+"race": "birdfolk",
+"head": "owl",
+"sex": "x",
+"back": [
+"wraven:4>1"
+]
+},
+{
+"id": "b-bird",
+"outfit": "o4",
+"race": "birdfolk",
+"head": "bird",
+"sex": "x",
+"back": [
+"tbird:4>2"
+]
+},
+{
+"id": "b-dragon",
+"outfit": "o2",
+"race": "dragonborn",
+"head": "dragon",
+"sex": "x",
+"back": [
+"tlizard:3>1"
+]
+},
+{
+"id": "b-dragon2",
+"outfit": "plate",
+"race": "dragonborn",
+"head": "dragon",
+"sex": "x",
+"back": [
+"tlizard:3>1"
+],
+"colours": {
+"metal": [
+"#b8c0cc",
+"#9aa4b4",
+"#c8b070"
+],
+"second": [
+"#6a7280"
+]
+}
+},
+{
+"id": "b-lizard",
+"outfit": "o8",
+"race": "lizardfolk",
+"head": "lizard",
+"sex": "x",
+"back": [
+"tlizard:3>1"
+]
+},
+{
+"id": "b-lizard2",
+"outfit": "o1",
+"race": "lizardfolk",
+"head": "lizard",
+"sex": "x",
+"back": [
+"tlizard:3>1"
+]
+},
+{
+"id": "b-kobold",
+"outfit": "short-o4",
+"race": "kobold",
+"head": "kobold",
+"sex": "x",
+"back": [
+"tlizard:3>1"
+]
+},
+{
+"id": "b-frog",
+"outfit": "short-o7",
+"race": "frogfolk",
+"head": "frog",
+"sex": "x"
+},
+{
+"id": "b-bull",
+"outfit": "muscular-o8",
+"race": "minotaur",
+"head": "bull",
+"sex": "x",
+"back": [
+"tcow:3>1,4>2"
+]
+},
+{
+"id": "b-bull2",
+"outfit": "muscular-watch",
+"race": "minotaur",
+"head": "bull",
+"sex": "x",
+"back": [
+"tcow:3>1,4>2"
+],
+"colours": {
+"main": [
+"#7a2f3a",
+"#34507a",
+"#3f5a3a"
+],
+"white": [
+"#a8b0b8"
+],
+"metal": [
+"#b8bec8",
+"#c0a860"
+]
+}
+},
+{
+"id": "b-goat",
+"outfit": "satyr",
+"race": "satyr",
+"head": "goat",
+"sex": "x"
+},
+{
+"id": "b-skeleton",
+"outfit": "o10",
+"race": "undead",
+"head": "skeleton",
+"sex": "x"
+},
+{
+"id": "b-golem",
+"outfit": "muscular-o4",
+"race": "construct",
+"head": "golem",
+"sex": "x"
+},
+{
+"id": "b-treant",
+"outfit": "o10",
+"race": "treefolk",
+"head": "treant",
+"sex": "x"
+},
+{
+"id": "b-mush",
+"outfit": "short-o4",
+"race": "fungal",
+"head": "myconid",
+"sex": "x"
+},
+{
+"id": "b-slime",
+"outfit": "o5",
+"race": "ooze",
+"head": "slime",
+"sex": "x"
+},
+{
+"id": "b-shark",
+"outfit": "muscular-o4",
+"race": "sharkfolk",
+"head": "shark",
+"sex": "x",
+"back": [
+"tshark:3>1,4>2"
+]
+},
+{
+"id": "b-fish",
+"outfit": "o1",
+"race": "merfolk",
+"head": "fishman",
+"sex": "x",
+"back": [
+"tshark:3>1,4>2"
+]
+},
+{
+"id": "b-cyclops",
+"outfit": "muscular-r1",
+"race": "giantkin",
+"head": "cyclops",
+"sex": "x"
+},
+{
+"id": "ang1",
+"outfit": "priest",
+"race": "celestial",
+"face": "fa",
+"sex": "f",
+"hair": "uc",
+"orn": [
+"ohalo"
+],
+"back": [
+"wfeather"
+],
+"colours": {
+"white": [
+"#ece4d4"
+]
+}
+},
+{
+"id": "ang2",
+"outfit": "priest",
+"race": "celestial",
+"face": "fg",
+"sex": "m",
+"hair": "ug",
+"orn": [
+"ohalo"
+],
+"back": [
+"wfeather"
+],
+"colours": {
+"white": [
+"#ece4d4"
+]
+}
+},
+{
+"id": "dem1",
+"outfit": "o5",
+"race": "demon",
+"face": "fb",
+"sex": "f",
+"hair": "un",
+"orn": [
+"ra"
+],
+"back": [
+"wbat:4>1,3>1",
+"tdemon:3>1"
+]
+},
+{
+"id": "dem2",
+"outfit": "o2",
+"race": "demon",
+"face": "fe",
+"sex": "m",
+"hair": "he",
+"orn": [
+"rb"
+],
+"back": [
+"wbat:4>1,3>1",
+"tdemon:3>1"
+]
+},
+{
+"id": "vam1",
+"outfit": "o2",
+"race": "vampire",
+"face": "fg",
+"sex": "m",
+"hair": "ua",
+"orn": [
+"tb"
+]
+},
+{
+"id": "vam2",
+"outfit": "o5",
+"race": "vampire",
+"face": "fa",
+"sex": "f",
+"hair": "uc",
+"orn": [
+"tb"
+]
+},
+{
+"id": "fai1",
+"outfit": "slim-o5",
+"race": "fairy",
+"face": "fa",
+"sex": "f",
+"hair": "uo",
+"orn": [
+"ea"
+],
+"back": [
+"wfairy"
+]
+},
+{
+"id": "fai2",
+"outfit": "slim-e1",
+"race": "fairy",
+"face": "fg",
+"sex": "m",
+"hair": "ug",
+"orn": [
+"ea",
+"omoth"
+],
+"back": [
+"wfairy"
+]
+},
+{
+"id": "cen1",
+"outfit": "centaur",
+"race": "centaur",
+"face": "fg",
+"sex": "m",
+"hair": "ug",
+"remap": {
+"4": 2,
+"8": 2
+}
+},
+{
+"id": "cen2",
+"outfit": "centaur",
+"race": "centaur",
+"face": "fa",
+"sex": "f",
+"hair": "ue",
+"remap": {
+"4": 2,
+"8": 2
+}
+},
+{
+"id": "nag1",
+"outfit": "naga_vest",
+"race": "naga",
+"face": "fb",
+"sex": "f",
+"hair": "uc",
+"remap": {
+"3": 1
+}
+},
+{
+"id": "nag2",
+"outfit": "naga_vest",
+"race": "naga",
+"face": "fg",
+"sex": "m",
+"remap": {
+"3": 1
+},
+"orn": [
+"ofin"
+]
+},
+{
+"id": "mer1",
+"outfit": "mermaid_gown",
+"race": "merfolk",
+"face": "fa",
+"sex": "f",
+"hair": "uc",
+"orn": [
+"ofin"
+]
+},
+{
+"id": "mer2",
+"outfit": "o1",
+"race": "merfolk",
+"face": "fg",
+"sex": "m",
+"hair": "ug",
+"orn": [
+"ofin",
+"ogills"
+]
+},
+{
+"id": "sat1",
+"outfit": "satyr",
+"race": "satyr",
+"face": "fg",
+"sex": "m",
+"hair": "us",
+"orn": [
+"rc"
+],
+"remap": {
+"4": 2
+}
+},
+{
+"id": "hal1",
+"outfit": "short-o7",
+"race": "halfling",
+"face": "fa",
+"sex": "f",
+"hair": "us"
+},
+{
+"id": "hal2",
+"outfit": "short-o4",
+"race": "halfling",
+"face": "fe",
+"sex": "m",
+"hair": "us"
+},
+{
+"id": "trl1",
+"outfit": "muscular-r1",
+"race": "troll",
+"face": "fe",
+"sex": "m",
+"hair": "ho",
+"orn": [
+"ta",
+"ed"
+]
+},
+{
+"id": "kit1",
+"outfit": "o3",
+"race": "catfolk",
+"face": "fb",
+"sex": "f",
+"hair": "ub",
+"orn": [
+"ocat"
+],
+"back": [
+"tcat:4>2"
+]
+},
+{
+"id": "kit2",
+"outfit": "o4",
+"race": "foxfolk",
+"face": "fg",
+"sex": "m",
+"hair": "uh",
+"orn": [
+"ofox"
+],
+"back": [
+"tfox:4>2"
+]
+},
+{
+"id": "kit3",
+"outfit": "o7",
+"race": "rabbitfolk",
+"face": "fa",
+"sex": "f",
+"hair": "n3",
+"orn": [
+"obunny"
+],
+"back": [
+"tbunny"
+]
+},
+{
+"id": "cow1",
+"outfit": "curvy-o3",
+"race": "cowfolk",
+"face": "fb",
+"sex": "f",
+"hair": "hc",
+"orn": [
+"ocow"
+],
+"back": [
+"tcow:3>1,4>2"
+]
+},
+{
+"id": "uni1",
+"outfit": "o6",
+"race": "unicornfolk",
+"face": "fa",
+"sex": "f",
+"hair": "uc",
+"orn": [
+"ounicorn"
+]
+},
+{
+"id": "dry1",
+"outfit": "slim-e1",
+"race": "dryad",
+"face": "fb",
+"sex": "f",
+"hair": "ug",
+"orn": [
+"oleaf"
+]
+},
+{
+"id": "sha1",
+"outfit": "o2",
+"race": "shadowfolk",
+"face": "fg",
+"sex": "m",
+"hair": "ug",
+"orn": [
+"obat"
+]
+},
+{
+"id": "elm1",
+"outfit": "o10",
+"race": "elemental",
+"face": "fe",
+"sex": "m",
+"orn": [
+"ocrystal"
+]
+}
+]

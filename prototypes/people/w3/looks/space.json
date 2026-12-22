@@ -1,0 +1,577 @@
+[
+{
+"id": "w01",
+"outfit": "jumpsuit",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "ue"
+},
+{
+"id": "w02",
+"outfit": "officer",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "ub"
+},
+{
+"id": "w03",
+"outfit": "spacerobe",
+"race": "human",
+"face": "fc",
+"sex": "f",
+"hair": "ui",
+"colours": {
+"white": [
+"#e4e6ea",
+"#b8c4d8",
+"#3f4460",
+"#d8c8b0"
+]
+}
+},
+{
+"id": "w04",
+"outfit": "curvy-officer",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "ur"
+},
+{
+"id": "w05",
+"outfit": "jumpsuit",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "us"
+},
+{
+"id": "w06",
+"outfit": "spacerobe",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "uc",
+"colours": {
+"white": [
+"#e4e6ea",
+"#b8c4d8",
+"#3f4460",
+"#d8c8b0"
+]
+}
+},
+{
+"id": "w07",
+"outfit": "dockhand",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "uk"
+},
+{
+"id": "w08",
+"outfit": "officer",
+"race": "human",
+"face": "fc",
+"sex": "f",
+"hair": "ub"
+},
+{
+"id": "w09",
+"outfit": "jumpsuit",
+"race": "human",
+"face": "fa",
+"sex": "f",
+"hair": "un",
+"hat": "headphones"
+},
+{
+"id": "w10",
+"outfit": "dockhand",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "uo",
+"hat": "goggles"
+},
+{
+"id": "m01",
+"outfit": "officer",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "ua"
+},
+{
+"id": "m02",
+"outfit": "dockhand",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "uf",
+"beard": "ba"
+},
+{
+"id": "m03",
+"outfit": "jumpsuit",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "uf"
+},
+{
+"id": "m04",
+"outfit": "spacerobe",
+"race": "human",
+"face": "fh",
+"sex": "m",
+"hair": "he",
+"colours": {
+"white": [
+"#e4e6ea",
+"#b8c4d8",
+"#3f4460",
+"#d8c8b0"
+]
+}
+},
+{
+"id": "m05",
+"outfit": "heavy-jumpsuit",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "uh",
+"beard": "bc"
+},
+{
+"id": "m06",
+"outfit": "jumpsuit",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "us",
+"hat": "ballcap"
+},
+{
+"id": "m07",
+"outfit": "muscular-dockhand",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hair": "uf"
+},
+{
+"id": "m08",
+"outfit": "dockhand",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hair": "ud",
+"hat": "goggles"
+},
+{
+"id": "m09",
+"outfit": "officer",
+"race": "human",
+"face": "fh",
+"sex": "m",
+"hair": "ua"
+},
+{
+"id": "m10",
+"outfit": "eva",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hat": "spacehelm",
+"colours": {
+"main": [
+"#d0602e",
+"#3a6ad0"
+]
+}
+},
+{
+"id": "k01",
+"outfit": "kid-jump",
+"race": "human",
+"face": "kc",
+"sex": "m",
+"hair": "uh",
+"kid": true
+},
+{
+"id": "k02",
+"outfit": "kid-jump",
+"race": "human",
+"face": "kb",
+"sex": "f",
+"hair": "uo",
+"kid": true
+},
+{
+"id": "k03",
+"outfit": "kid-jump",
+"race": "human",
+"face": "kc",
+"sex": "m",
+"hair": "us",
+"kid": true
+},
+{
+"id": "k04",
+"outfit": "kid-jump",
+"race": "human",
+"face": "kb",
+"sex": "f",
+"hair": "ur",
+"kid": true
+},
+{
+"id": "g01",
+"outfit": "trooper",
+"race": "human",
+"face": "fg",
+"sex": "m",
+"hat": "trooperhelm",
+"role": "guard",
+"colours": {
+"white": [
+"#dfe3ea",
+"#6a7280",
+"#b8bcb0"
+],
+"main": [
+"#c83a3a",
+"#3a6ad0",
+"#d0a030"
+]
+}
+},
+{
+"id": "g02",
+"outfit": "trooper",
+"race": "human",
+"face": "fb",
+"sex": "f",
+"hair": "ue",
+"role": "guard",
+"colours": {
+"white": [
+"#dfe3ea",
+"#6a7280",
+"#b8bcb0"
+],
+"main": [
+"#c83a3a",
+"#3a6ad0",
+"#d0a030"
+]
+}
+},
+{
+"id": "g03",
+"outfit": "trooper",
+"race": "human",
+"face": "fe",
+"sex": "m",
+"hat": "trooperhelm",
+"role": "guard",
+"colours": {
+"white": [
+"#dfe3ea",
+"#6a7280",
+"#b8bcb0"
+],
+"main": [
+"#c83a3a",
+"#3a6ad0",
+"#d0a030"
+]
+}
+},
+{
+"id": "gry1",
+"outfit": "spacerobe",
+"race": "grey",
+"head": "grey",
+"sex": "x",
+"colours": {
+"white": [
+"#e4e6ea",
+"#b8c4d8",
+"#3f4460",
+"#d8c8b0"
+]
+}
+},
+{
+"id": "gry2",
+"outfit": "jumpsuit",
+"race": "grey",
+"head": "grey",
+"sex": "x"
+},
+{
+"id": "mnt1",
+"outfit": "officer",
+"race": "insectoid",
+"head": "mantis",
+"sex": "x",
+"back": [
+"xarms:3>4"
+]
+},
+{
+"id": "mnt2",
+"outfit": "jumpsuit",
+"race": "insectoid",
+"head": "mantis",
+"sex": "x"
+},
+{
+"id": "sqd1",
+"outfit": "spacerobe",
+"race": "cephalopod",
+"head": "squid",
+"sex": "x",
+"colours": {
+"white": [
+"#e4e6ea",
+"#b8c4d8",
+"#3f4460",
+"#d8c8b0"
+]
+}
+},
+{
+"id": "sqd2",
+"outfit": "officer",
+"race": "cephalopod",
+"head": "squid",
+"sex": "x"
+},
+{
+"id": "cry1",
+"outfit": "jumpsuit",
+"race": "crystalline",
+"head": "crystal",
+"sex": "x"
+},
+{
+"id": "cyc1",
+"outfit": "muscular-dockhand",
+"race": "cyclopean",
+"head": "cyclops",
+"sex": "x"
+},
+{
+"id": "fsh1",
+"outfit": "jumpsuit",
+"race": "aquatic",
+"head": "fishman",
+"sex": "x"
+},
+{
+"id": "liz1",
+"outfit": "dockhand",
+"race": "reptilian",
+"head": "lizard",
+"sex": "x",
+"back": [
+"tlizard:3>1"
+]
+},
+{
+"id": "liz2",
+"outfit": "officer",
+"race": "reptilian",
+"head": "dragon",
+"sex": "x",
+"back": [
+"tlizard:3>1"
+]
+},
+{
+"id": "rob1",
+"outfit": "jumpsuit",
+"race": "robot",
+"head": "robot",
+"sex": "x"
+},
+{
+"id": "and1",
+"outfit": "officer",
+"race": "android",
+"head": "android",
+"sex": "x"
+},
+{
+"id": "bir1",
+"outfit": "officer",
+"race": "avian",
+"head": "bird",
+"sex": "x",
+"back": [
+"tbird:4>2"
+]
+},
+{
+"id": "frg1",
+"outfit": "dockhand",
+"race": "amphibian",
+"head": "frog",
+"sex": "x"
+},
+{
+"id": "slm1",
+"outfit": "jumpsuit",
+"race": "ooze",
+"head": "slime",
+"sex": "x"
+},
+{
+"id": "ant1",
+"outfit": "officer",
+"race": "antennaed",
+"face": "fa",
+"sex": "f",
+"hair": "ub",
+"orn": [
+"oantenna"
+]
+},
+{
+"id": "ant2",
+"outfit": "jumpsuit",
+"race": "antennaed",
+"face": "fg",
+"sex": "m",
+"hair": "uf",
+"orn": [
+"oantenna"
+]
+},
+{
+"id": "rdg1",
+"outfit": "officer",
+"race": "ridged",
+"face": "fe",
+"sex": "m",
+"hair": "he",
+"orn": [
+"oridge"
+]
+},
+{
+"id": "rdg2",
+"outfit": "jumpsuit",
+"race": "ridged",
+"face": "fb",
+"sex": "f",
+"hair": "uc",
+"orn": [
+"oridge"
+]
+},
+{
+"id": "tls1",
+"outfit": "spacerobe",
+"race": "headtailed",
+"face": "fa",
+"sex": "f",
+"orn": [
+"otails"
+],
+"colours": {
+"white": [
+"#e4e6ea",
+"#b8c4d8",
+"#3f4460",
+"#d8c8b0"
+]
+}
+},
+{
+"id": "tls2",
+"outfit": "jumpsuit",
+"race": "headtailed",
+"face": "fg",
+"sex": "m",
+"orn": [
+"otails"
+]
+},
+{
+"id": "psi1",
+"outfit": "spacerobe",
+"race": "threeeyed",
+"face": "fb",
+"sex": "f",
+"hair": "ue",
+"wear": [
+"othird"
+],
+"colours": {
+"white": [
+"#e4e6ea",
+"#b8c4d8",
+"#3f4460",
+"#d8c8b0"
+]
+}
+},
+{
+"id": "psi2",
+"outfit": "officer",
+"race": "threeeyed",
+"face": "fg",
+"sex": "m",
+"wear": [
+"othird"
+]
+},
+{
+"id": "cat1",
+"outfit": "officer",
+"race": "beastfolk",
+"head": "cat",
+"sex": "x",
+"back": [
+"tcat:4>1"
+]
+},
+{
+"id": "fin1",
+"outfit": "jumpsuit",
+"race": "aquatic",
+"face": "fa",
+"sex": "f",
+"hair": "ub",
+"orn": [
+"ofin"
+]
+},
+{
+"id": "dw1",
+"outfit": "dwarf-jumpsuit",
+"race": "dwarf",
+"face": "fe",
+"sex": "m",
+"hair": "he",
+"beard": "bg"
+},
+{
+"id": "gn1",
+"outfit": "gnome-dockhand",
+"race": "gnome",
+"face": "fh",
+"sex": "m",
+"hair": "hl",
+"hat": "goggles"
+}
+]
