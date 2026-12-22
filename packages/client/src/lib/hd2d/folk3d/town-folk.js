@@ -1,17 +1,18 @@
 // @ts-nocheck
 // The people of a town as 3D figures: who they are, which way they turn, how far along their step they are.
 import * as THREE from 'three';
-import { Crowd, person } from './folk.js';
+import { Crowd, OUTFITS, person } from './folk.js';
+import './wardrobe.js';
 
 /** Settings whose clothes are made for the 3D figures; the others still wear the drawn people. */
-const DRESSED = new Set(['medieval']);
+const DRESSED = new Set(['medieval', ...Object.keys(OUTFITS)]);
 export const has3dFolk = (set) => DRESSED.has(set);
 
 const near = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
 /** list: [{ seed, kid, role }]. place() them between begin() and end(), each by its number in the list. */
-export function townFolk(list, { q = .3 } = {}) {
-  const who = list.map((p) => person(p.seed, p)), C = new Crowd(who, { q }), n = who.length;
+export function townFolk(list, { q = .3, set } = {}) {
+  const who = list.map((p) => person(p.seed, { ...p, set })), C = new Crowd(who, { q }), n = who.length;
   const x = new Float32Array(n).fill(NaN), z = new Float32Array(n), turn = new Float32Array(n), step = new Float32Array(n), go = new Float32Array(n);
   const box = new THREE.Frustum(), M = new THREE.Matrix4(), at = new THREE.Sphere(new THREE.Vector3(), 1.6); let seen = null;
   who.forEach((_, i) => { turn[i] = list[i].turn ?? Math.sin(i * 7.3) * 1.3; step[i] = (i * .377) % 1; });
