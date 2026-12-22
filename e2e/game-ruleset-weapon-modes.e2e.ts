@@ -58,7 +58,8 @@ test("a bow asks how it is used, and a volley shoots two arrows", async ({ page,
       creature: "road_trouble/cinder-moth",
     });
     await page.goto("/");
-    const bow = page.getByRole("button", { name: /^Hunting bow/ });
+    // the fight's own attack (it says what it spends), not the bow's tile in the inventory left open above
+    const bow = page.getByRole("button", { name: /^Hunting bow Spends/ });
     await expect(bow).toBeVisible({ timeout: 60_000 });
     await bow.click();
     await expect(page.getByText("How is Hunting bow used?")).toBeVisible();
@@ -137,7 +138,8 @@ test("a nail in the other hand strikes on the quick budget after the first", asy
     await startFight(request, seeded, "Ada", { id: "rats", name: "Grave-rat swarm", creature: "night/grave-rats" });
     await page.goto("/");
     // Nothing in the off hand until the first nail has struck.
-    const first = page.getByRole("button", { name: /^Silver coffin nail/ }).first();
+    // the fight's own attack (it says what it spends), not a nail's tile in the inventory left open above
+    const first = page.getByRole("button", { name: /^Silver coffin nail Spends/ }).first();
     await expect(first).toBeVisible({ timeout: 60_000 });
     await expect(page.getByRole("button", { name: /off hand/ })).toHaveCount(0);
     await first.click();
