@@ -181,6 +181,29 @@ assert.equal(companyConvoy(company, gear, { ...move, to: { holder: "Away" } }, [
 assert.equal(companyConvoy(company, gear, { ...move, count: 3 }, [undefined]).ok, false);
 assert.equal(companyConvoy(company, [{ ...gear[0]!, bound: true }], move, [undefined]).ok, false);
 assert.deepEqual(gear, [{ id: "sword", name: "Sword", quantity: 2, charges: 3 }]);
+// Carried in one at a time, food joins the stack already in the stash instead of taking a stack each; a stack that
+// differs (charges) stays apart.
+{
+  const food = [{ id: "bread", name: "Bread", quantity: 3 }];
+  let carried = { company, stacks: food as typeof food };
+  for (let i = 0; i < 3; i++) {
+    const step = companyConvoy(carried.company, carried.stacks, { ...move, stackId: "bread" }, [undefined]);
+    assert.ok(step.ok);
+    carried = step;
+  }
+  assert.deepEqual(
+    carried.company.stashes[town.id]!.items.filter((s) => s.name === "Bread").map((s) => s.quantity),
+    [3],
+  );
+  const swords = companyConvoy(
+    into.company,
+    into.stacks.map((s) => ({ ...s, charges: 1 })),
+    move,
+    [undefined],
+  );
+  assert.ok(swords.ok);
+  assert.equal(swords.company.stashes[town.id]!.items.filter((s) => s.name === "Sword").length, 2);
+}
 const fed = settleCompany(meta, 4 * 1440);
 assert.deepEqual(fed.company.stashes[town.id]!.items, []);
 assert.equal(fed.company.members.a!.hungry, false);
