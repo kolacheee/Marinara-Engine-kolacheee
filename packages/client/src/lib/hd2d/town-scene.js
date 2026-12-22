@@ -22,12 +22,13 @@ import { build, tex, M, plain, box, flame, preloadGLB, hd2dAsset } from './model
 import { MW, MH, rngOf, WATERK, WALKK, BASES, RANKS, plan, carve } from './towngen.js';
 import { plan2, townOf, prepareCity } from './gen2/adapt.js';
 import { buildShell, buildCross, buildTenter } from './shell3d.js';
+import { PARTY_FIGURES, partySlots, partyFigure, setFigureSheet, dropFigure, stepFigure } from './party-figures.js';
 import { extKitFor, sweptSlope, sweptGable, towerTop } from './extkits.js';
 
 export async function mountHd2dTown(host, opts = {}) {
 const hostW = () => Math.max(1, host.clientWidth), hostH = () => Math.max(1, host.clientHeight);
 const listeners = []; const on = (t, ev, fn, o) => { t.addEventListener(ev, fn, o); listeners.push([t, ev, fn, o]); };
-let paused = false, disposed = false;
+let paused = false, disposed = false, partySheets = opts.partySheets ?? null;
 // keys move the party only while the town view holds the focus, so typing in the chat never walks it
 const owns = () => document.activeElement === renderer.domElement;
 host.insertAdjacentHTML('beforeend', `<div data-h2="where" class="hd2d-where"></div><canvas data-h2="sky" class="hd2d-sky" width="760" height="78" hidden></canvas><div data-h2="fade" class="hd2d-fade"></div><div data-h2="prompt" class="hd2d-prompt" hidden></div><div data-h2="tap" class="hd2d-tap off"></div><div data-h2="busy" class="hd2d-busy">${opts.busyText || 'Building town…'}</div>`);
@@ -1496,7 +1497,7 @@ function buildWorld(spec, day, season, arriveAt) {
     m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .5 }); scene.add(m);
     const sh = new THREE.Mesh(new THREE.CircleGeometry(.24, 16), new THREE.MeshBasicMaterial({ map: blob, color: 0, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.scale.set(1.5, .9, 1); scene.add(sh);
     return { m, sh, h, cell: [...start], pos: new THREE.Vector2(start[0] + .5, start[1] + .5), queue: [] }; };
-  const party = ['knight', 'mage', 'rogue', 'cleric'].map(mkChar), lead = party[0];
+  const figures = PARTY_FIGURES.map((n) => partyFigure(mkChar(n))), party = [...figures], lead = party[0];
   const folk = [];
   // never two of the same look within 5 cells of each other
   const pickTex = (x, y) => { const o = Math.floor(r() * townTex.length); for (let k = 0; k < townTex.length; k++) { const t = townTex[(o + k) % townTex.length]; if (!folk.some((F) => F.tex === t && Math.hypot(F.pos.x - x, F.pos.y - y) < 5)) return t; } return townTex[o]; };
@@ -1645,7 +1646,7 @@ vEmissiveMapUv.x = (mix(vEmissiveMapUv.x, 1. - vEmissiveMapUv.x, aFlip) + aLook)
   })();
   const walkF = new Float32Array(MW * MH * 2); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y), w = WALKK.has(k) ? (!P.walls || P.walls.old || P.walls.ins[y * MW + x] ? 1 : .5) : 0; walkF[(y * MW + x) * 2] = w; walkF[(y * MW + x) * 2 + 1] = hAt(x + .5, y + .5); }
   const lo = P.brief && HA ? Math.min(...P.brief.corners) : 0;
-  return { ext, walkF, lo, solids, blockedCell, top, topW, hAt, scene, hits, path, canWalk, cellFree, lead, party, folk, crowd, sun, rim, pool, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots };
+  return { ext, walkF, lo, solids, blockedCell, top, topW, hAt, scene, hits, path, canWalk, cellFree, lead, figures, party, folk, crowd, sun, rim, pool, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots };
 }
 
 // ---------- camera and post (as the dungeon walk) ----------
@@ -1675,12 +1676,16 @@ function makeComposer(scene) {
 function resize() { renderer.setSize(hostW(), hostH()); cam.aspect = hostW() / hostH(); cam.fov = hostW() < hostH() ? 44 : 30; cam.updateProjectionMatrix(); if (world) makeComposer(IN ? IN.I.scene : MS); }
 const ro = new ResizeObserver(() => { if (world) resize(); }); ro.observe(host);
 
-function dispose(W) { W.root.traverse((o) => { o.geometry?.dispose?.(); }); MS.remove(W.root); }
+// as many figures as the party has, each in its own sheet; the rest of the four stay hidden
+function dressParty(W) { const slots = partySlots(partySheets), on = W.lead.m.visible;
+  W.figures.forEach((C, i) => { const here = i < slots.length; if (here && !W.party.includes(C)) { C.pos.copy(W.lead.pos); C.last.copy(C.pos); } C.m.visible = C.sh.visible = here && on; if (here) setFigureSheet(C, slots[i]); });
+  W.party.splice(0, W.party.length, ...W.figures.slice(0, slots.length)); }
+function dispose(W) { W.figures?.forEach(dropFigure); W.root.traverse((o) => { o.geometry?.dispose?.(); }); MS.remove(W.root); }
 // ---------- one scene for every map that is loaded; each map hangs under its own root, the active map at the origin ----------
 const MS = new THREE.Scene();
 const worlds = new Map(); let AC = { x: 0, y: 0 }, ringGen = 0;
 const wkey = (x, y) => x + ',' + y;
-function adopt(W, gx, gy) { W.gx = gx; W.gy = gy; W.root = new THREE.Group(); while (W.scene.children.length) W.root.add(W.scene.children[0]); MS.add(W.root); return W; }
+function adopt(W, gx, gy) { dressParty(W); W.gx = gx; W.gy = gy; W.root = new THREE.Group(); while (W.scene.children.length) W.root.add(W.scene.children[0]); MS.add(W.root); return W; }
 function activeVisual(W, on) { W.root.traverse((o) => { if (o.isLight) o.visible = on; }); for (const C of W.party) { C.m.visible = C.sh.visible = on; } }
 function placeRoots() { for (const W of worlds.values()) W.root.position.set((W.gx - AC.x) * MW, (W.lo - world.lo) * HK, (W.gy - AC.y) * MH); }
 function rebuildWalk() {
@@ -1840,7 +1845,7 @@ function tick(dt, force) {
   if (!W.switching && S.day !== (S.hour >= 6 && S.hour < 20)) { W.switching = true; S.day = !S.day; save(); load(W.lead.cell); }
   { const mm = Math.floor(S.hour * 60); if (mm !== W.lastMin) { W.lastMin = mm; const t = $('clock'); if (t) t.textContent = String(Math.floor(mm / 60)).padStart(2, '0') + ':' + String(mm % 60).padStart(2, '0'); } }
   W.crowd.update(Math.min(dt, .05), W.party.map((C) => C.pos), S.hour);
-  W.party.forEach((C, i) => { const gy = W.hAt(C.pos.x, C.pos.y); C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + (C.moving ? Math.abs(Math.sin(clock * 14 + i)) * .045 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); });
+  W.party.forEach((C, i) => { const gy = W.hAt(C.pos.x, C.pos.y); C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + stepFigure(C, dt, clock, i), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); });
   { const hl = W.hAt(L.pos.x, L.pos.y); W.camY = force || W.camY === undefined ? hl : W.camY + (hl - W.camY) * Math.min(1, dt * 3); }
   const cellKey = W.I(L.cell[0], L.cell[1]); if (force || cellKey !== lastCell) { W.assign(L.pos.x, L.pos.y); lastCell = cellKey;
     { const qa = W.P.nav && W.P.nav.quarterAt(L.cell[0], L.cell[1]); opts.onWhere?.({ where: NM(W.where(L.cell[0], L.cell[1])), quarter: qa ? NM(qa.name) : null, trade: qa ? NM(qa.trade) : null }); $('where').innerHTML = `${NM(W.where(L.cell[0], L.cell[1]))}<small>${qa ? `${NM(qa.name)}, ${NM(qa.trade)} · ` : ''}${S.season[0].toUpperCase() + S.season.slice(1)}, <span data-h2="clock"></span></small>`; } W.lastMin = -1; drawSky(W); }
@@ -1914,14 +1919,14 @@ const SCRAP_SWAP = { courtinn: 'flophouse', mansion: 'bossmanor', townhall: 'bos
 const CHURCH_OF = { modern: 'churchm', cyber: 'megachurch', space: 'chapelspace' };
 function planOf(name, o) { return PLANNERS[(name === 'parish' && CHURCH_OF[opts.kit]) || (opts.kit === 'cyber' && name === 'courtinn' && 'capsule') || (opts.kit === 'space' && name === 'courtinn' && 'hostel') || (opts.kit === 'scrap' && SCRAP_SWAP[name]) || (MODERN_KITS.has(opts.kit) && MODERN_SWAP[name]) || ((opts.kit === 'modern' || opts.kit === 'cyber' || opts.kit === 'space') && NOW_SWAP[name]) || (opts.kit === 'eastern' && EASTERN_SWAP[name]) || name](o); }
 function enterPlan(pl, o = {}) { if (pl && opts.kit) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); } const I = buildInterior(pl, { kit: opts.kit || null, day: o.day ?? S.day, shadows: S.hq, stair: null });
-  const W = makeWalk(I, ['knight', 'mage', 'rogue', 'cleric'].map((n) => charTex[n]), { blob, day: o.day ?? S.day }); W.enter(); IN = { I, W, h: pl.H, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear();
+  const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: o.day ?? S.day }); W.enter(); IN = { I, W, h: pl.H, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear();
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
 function enterHouse(h, o = {}) {
   const P = world.P, hh = (P.HH || []).find((q) => q.house === h.id) || null;
   const pl = h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
   if (pl && opts.kit) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
   const I = buildInterior(pl, { kit: opts.kit || null, day: S.day, shadows: S.hq, stair: o.stair || window.STAIR || null });
-  const W = makeWalk(I, ['knight', 'mage', 'rogue', 'cleric'].map((n) => charTex[n]), { blob, day: S.day });
+  const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: S.day });
   if (!(o.cellar && W.enterCellar())) W.enter(); IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); opts.onEnter?.(doorInfo(h));
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
 function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellarAt; W.dispose(); IN = null; keys.clear();
@@ -1950,6 +1955,8 @@ const api = {
   setWeather(w) { setWeather(w || 'clear'); },
   setHq(v) { S.hq = !!v; if (gtao) gtao.enabled = S.hq; tilts.forEach((p) => (p.enabled = S.hq)); },
   pause(v) { paused = !!v; keys.clear(); },
+  /** The party's walk sheets, one per member (null: the plain figure). A room takes them at the next door. */
+  setPartySheets(sheets) { partySheets = sheets ?? null; if (world?.figures) for (const W of new Set([world, ...worlds.values()])) dressParty(W); },
   focus() { renderer.domElement.focus({ preventScroll: true }); },
   takeWalked() { const w = walkedAcc; walkedAcc = 0; return w; },
   position() { if (!world) return null; const L = world.lead; return { tcell: S.tcell, x: L.pos.x, y: L.pos.y }; },

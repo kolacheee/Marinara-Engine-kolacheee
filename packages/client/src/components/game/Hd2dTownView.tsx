@@ -38,6 +38,7 @@ import {
 } from "../../hooks/use-game";
 import { ApiError } from "../../lib/api-client";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
+import { usePartySpriteSheets } from "./PartySpriteArt";
 import type { Hd2dDoor, Hd2dTownApi, Hd2dWhere } from "../../lib/hd2d/town-scene";
 import type { Hd2dTownIndex } from "../../lib/hd2d/town-index";
 import { loadOverworldWeatherArt, overworldWeatherIcon, type OverworldWeatherArt } from "./overworld-weather";
@@ -180,8 +181,9 @@ export function Hd2dTownView({
   }, []);
   const weatherIcon = weatherArt && weather ? weatherArt.frames[overworldWeatherIcon(weather, Math.floor(hour))] : null;
   // Read once a town is mounted, never to remount it.
-  const live = useRef({ hour, season, canWalk, town, spots, sceneWeather });
-  live.current = { hour, season, canWalk, town, spots, sceneWeather };
+  const partySheets = usePartySpriteSheets() ?? null;
+  const live = useRef({ hour, season, canWalk, town, spots, sceneWeather, partySheets });
+  live.current = { hour, season, canWalk, town, spots, sceneWeather, partySheets };
 
   const keepSpot = useCallback(() => {
     const at = apiRef.current?.position();
@@ -363,6 +365,7 @@ export function Hd2dTownView({
           clock: false,
           kit: interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id),
           townKit: worldKitArtFamily(game.kit) === "jazz_age" ? "twenties" : null,
+          partySheets: live.current.partySheets,
           tcell: kept ? kept.c : -1,
           arriveAt: kept ? [Math.floor(kept.x), Math.floor(kept.y)] : null,
           busyText: t("game.town3d.building"),
@@ -487,6 +490,9 @@ export function Hd2dTownView({
   useEffect(() => {
     apiRef.current?.setWeather(sceneWeather);
   }, [sceneWeather]);
+  useEffect(() => {
+    apiRef.current?.setPartySheets(partySheets);
+  }, [partySheets, ready]);
 
   // The clock holds while the party walks (a walk's minutes go on the clock with the visit), and the
   // party's spot is kept now and then.

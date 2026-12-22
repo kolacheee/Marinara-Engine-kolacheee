@@ -11,6 +11,7 @@ import { makeKit } from './kits.js';
 import { furniture, oakOf, toner } from './furnish.js';
 import { makeDressing } from './dressing.js';
 import { mergeLevel } from './merge-static.js';
+import { partySlots, partyFigure, setFigureSheet, dropFigure, stepFigure } from './party-figures.js';
 
 const SH = 2.4;          // storey height (floor to floor)
 const WT = .16;          // wall thickness
@@ -849,7 +850,7 @@ function buildInterior0(pl, opt = {}) {
 const SPEED = 3.4;
 export function makeWalk(I, tex, opt = {}) {
   const { scene, levels, Wi, Di } = I, R = .2;
-  const blob = opt.blob, party = tex.map((t, i) => sprite(t));
+  const blob = opt.blob, party = partySlots(opt.sheets).map((png, i) => { const C = partyFigure(sprite(tex[i])); setFigureSheet(C, png); return C; });
   function sprite(t, sc = 1.15) { const w = 32 / 36 * sc, h = 48 / 36 * sc;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .14 })); m.rotation.x = -.18; m.castShadow = true;
     m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .5 }); scene.add(m);
@@ -912,7 +913,7 @@ export function makeWalk(I, tex, opt = {}) {
       for (const p of W.trail) { acc += Math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p; if (acc >= want) { tgt = p; break; } }
       const px = C.pos.x, pz = C.pos.y; if (tgt) { const gx = tgt[0] - px, gz = tgt[1] - pz, dd = Math.hypot(gx, gz), st = Math.min(dd, SPEED * 1.25 * dt); if (dd > .02) { C.pos.x += gx / dd * st; C.pos.y += gz / dd * st; if (Math.abs(gx) > .01) C.m.scale.x = gx < 0 ? -1 : 1; } }
       C.moving = C.pos.x !== px || C.pos.y !== pz; });
-    W.party.forEach((C, i) => { C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + (C.moving ? Math.abs(Math.sin(W.clock * 14 + i)) * .045 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07); C.m.visible = C.sh.visible = true; });
+    W.party.forEach((C, i) => { C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + stepFigure(C, dt, W.clock, i), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07); C.m.visible = C.sh.visible = true; });
     lamp.position.set(Ld.pos.x, 1.8, Ld.pos.y + 1.2);
     // out through the street door: back to the town
     if (!W.exiting && Ld.pos.y > Di + .9) W.exiting = 1e-6;
@@ -924,6 +925,6 @@ export function makeWalk(I, tex, opt = {}) {
   W.cellOK = cellOK; W.hits = hits;
   W.camGoal = (zEff = 1) => new THREE.Vector3(W.lead.pos.x, 9.4 * zEff, W.lead.pos.y + 8.4 * zEff);
   W.lookAt = (cam, zEff = 1) => cam.lookAt(cam.position.x, .75, cam.position.z - 8.4 * zEff - .5);
-  W.dispose = () => scene.traverse((o) => { o.geometry?.dispose?.(); });
+  W.dispose = () => { party.forEach(dropFigure); scene.traverse((o) => { o.geometry?.dispose?.(); }); };
   return W;
 }

@@ -29,6 +29,8 @@ export interface Hd2dTownOptions {
   kit?: string | null;
   /** The streets' own kit where a period shares another's interiors (extkits.js: "twenties" over the modern flat). */
   townKit?: string | null;
+  /** The party's walk sheets, one per member in order (null: a plain figure); none given: the four plain figures. */
+  partySheets?: readonly (string | null)[] | null;
   /** The town map to open on (-1: the town's own start) and the cell there. */
   tcell?: number;
   arriveAt?: [number, number] | null;
@@ -54,6 +56,7 @@ export interface Hd2dTownApi {
   setWeather(weather: string | null): void;
   setHq(on: boolean): void;
   pause(on: boolean): void;
+  setPartySheets(sheets: readonly (string | null)[] | null): void;
   focus(): void;
   takeWalked(): number;
   position(): { tcell: number; x: number; y: number } | null;
