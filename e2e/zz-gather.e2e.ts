@@ -518,6 +518,7 @@ test("a town's special order takes a well made thing and pays for it", async ({ 
       .click();
     const card = page.locator('[data-component="WorldOverworld.SpecialOrder"]');
     await expect(card).toContainText(order!.item, { timeout: 20_000 });
+    await expect(card).toContainText(/Pays \d+/u);
     await expect(page.locator('[data-component="WorldOverworld.Taste"]')).toBeVisible();
     await card.scrollIntoViewIfNeeded();
     await page.screenshot({ path: testInfo.outputPath("special-order.png") });

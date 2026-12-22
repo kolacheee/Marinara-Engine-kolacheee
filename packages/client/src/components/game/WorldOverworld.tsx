@@ -1137,6 +1137,11 @@ export function WorldOverworld({
                           <li key={job.id} className="flex items-center justify-between gap-2">
                             <span className={done ? "text-white/40 line-through" : ""}>
                               {t("game.overworld3d.jobBring", { count: job.count, item: job.item, have })}
+                              {overworld?.orderPays?.[job.id] && (
+                                <span className="block text-white/55">
+                                  {t("game.overworld3d.orderPay", { pay: overworld.orderPays[job.id] })}
+                                </span>
+                              )}
                             </span>
                             <button
                               type="button"
@@ -1173,6 +1178,11 @@ export function WorldOverworld({
                               ),
                               day: townOrder.until,
                             })}
+                            {overworld?.orderPays?.[townOrder.id] && (
+                              <span className="block text-white/55">
+                                {t("game.overworld3d.orderPay", { pay: overworld.orderPays[townOrder.id] })}
+                              </span>
+                            )}
                           </span>
                           <button
                             type="button"

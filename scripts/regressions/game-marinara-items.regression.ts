@@ -11,6 +11,7 @@ import {
   MARINARA_CLASSES,
   MARINARA_WEAPON_COATINGS,
 } from "../../packages/shared/src/features/marinara-classes.js";
+import { WORLD_RECIPE_BOOK } from "../../packages/shared/src/features/world/recipe-book.js";
 import { WORLD_STARTER_KITS } from "../../packages/shared/src/features/world/starter-kits.js";
 import {
   MARINARA_ACCESSORIES,
@@ -416,7 +417,7 @@ console.log("game-marinara-items (standard fallback) passed");
 
 // ── Equipping from the bag ──
 {
-  const { marinaraOwnedGear, marinaraEquipRefusal, marinaraEquipmentForClass } =
+  const { MARINARA_MADE_GEAR_NAMES, marinaraOwnedGear, marinaraEquipRefusal, marinaraEquipmentForClass } =
     await import("../../packages/shared/src/index.js");
   const fantasy = { setting: "fantasy" as const };
   // Every gear name is unique in every place, so a bag stack reads back as one item.
@@ -428,6 +429,29 @@ console.log("game-marinara-items (standard fallback) passed");
       assert.ok(!seen.has(name), `${id} and ${seen.get(name)} share "${name}" in ${place.setting}`);
       seen.set(name, id);
     }
+  }
+  // what the party's own makers turn out can be worn, the better made the stronger, and every piece is a real recipe
+  assert.deepEqual(
+    marinaraOwnedGear(
+      [
+        { name: "Arming sword", quantity: 1, quality: "crude" },
+        { name: "Arming sword", quantity: 1 },
+        { name: "Dawn edge", quantity: 1, quality: "masterwork" },
+      ],
+      fantasy,
+    ).map((gear) => [gear.id, gear.name]),
+    [
+      ["longblade-t1", "Arming sword"],
+      ["longblade-t2", "Arming sword"],
+      ["longblade-t6", "Dawn edge"],
+    ],
+  );
+  const madeGoods = new Set(
+    Object.values(WORLD_RECIPE_BOOK).flatMap((recipes) => recipes.map((recipe) => recipe.output.item.toLowerCase())),
+  );
+  for (const name of MARINARA_MADE_GEAR_NAMES) {
+    assert.ok(madeGoods.has(name), `no recipe makes ${name}`);
+    assert.equal(marinaraOwnedGear([{ name, quantity: 1 }], fantasy).length, 1, name);
   }
   const owned = marinaraOwnedGear(
     [

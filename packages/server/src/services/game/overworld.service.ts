@@ -1228,6 +1228,33 @@ export function createOverworld(db: DB) {
     );
   }
 
+  /** What an order pays, in the smallest coin: the goods, and each member's keep out and back (food and light, a little
+   *  over: loop panel r3). */
+  async function overworldOrderPay(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    everyday: number,
+    order: { rate: number; tripDays?: number },
+  ) {
+    const food = await overworldDayFood(chatId, meta, world, everyday);
+    const keep = (order.tripDays ?? 0) * 1.5 * (await overworldMembers(chatId, meta));
+    return Math.max(1, Math.round(food * (order.rate + keep)));
+  }
+
+  /** What each order posted where the party stands pays, in the setting's coin, by its id. */
+  async function overworldOrderPays(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
+    const { here } = await overworldPlace(chatId, meta, world);
+    const money = here ? await gameHomeMoney(db, chatId) : null;
+    if (!here || !money) return {};
+    const day = ((meta.gameTime as GameTime) ?? createInitialTime()).day;
+    const special = worldSpecialOrder(world, here, day, await overworldRecipes(chatId, meta, world));
+    const pays: Record<string, string> = {};
+    for (const order of [...worldTownJobs(world, here, day), ...(special ? [special] : [])])
+      pays[order.id] = worldHomeSaid(await overworldOrderPay(chatId, meta, world, money.everyday, order), money.family);
+    return pays;
+  }
+
   async function overworldHandIn(chatId: string, meta: Record<string, unknown>, world: GameWorld, jobId: string) {
     const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
@@ -1243,16 +1270,7 @@ export function createOverworld(db: DB) {
     if (!stood || Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > WORLD_ROAM_AT_PLACE)
       return new GameRouteRefusal(409, { error: `Hand it in at ${town.name}.` });
     const money = await gameHomeMoney(db, chatId);
-    const earned = money
-      ? Math.max(
-          1,
-          Math.round(
-            (await overworldDayFood(chatId, meta, world, money.everyday)) *
-              // the goods, and each member's keep out and back (food and light, a little over: loop panel r3)
-              (job.rate + job.tripDays * 1.5 * (await overworldMembers(chatId, meta))),
-          ),
-        )
-      : 0;
+    const earned = money ? await overworldOrderPay(chatId, meta, world, money.everyday, job) : 0;
     const said = money && earned ? worldHomeSaid(earned, money.family) : undefined;
     const book = await loadGameInventoryItemBook(db, { chatId }, "game-master");
     let refused: string | null = null;
@@ -2072,6 +2090,7 @@ export function createOverworld(db: DB) {
               supplyPurse: shop ? { value: shop.purse, said: shop.purseSaid } : undefined,
               supplyMoney: shop?.money.family,
             }))),
+            orderPays: await overworldOrderPays(chatId, meta, world),
             // a night's rooms where the party stands (a town has no wild to camp in)
             ...(await overworldLodging(chatId, meta, world).then((room) =>
               room ? { lodging: { price: room.price, said: room.said } } : {},

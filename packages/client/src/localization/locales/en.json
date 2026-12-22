@@ -6436,6 +6436,7 @@
   "game.overworld3d.orbitTaken": "Worked out for now (back in a few days)",
   "game.overworld3d.orderFine": "fine or better",
   "game.overworld3d.orderMasterwork": "masterwork only",
+  "game.overworld3d.orderPay": "Pays {{pay}}",
   "game.overworld3d.orderSound": "soundly made",
   "game.overworld3d.outOf": "Out of {{names}}",
   "game.overworld3d.recipesToFind_one": "{{count}} more recipe to find: shops sell them, ruins hide them and people teach them",

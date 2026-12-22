@@ -1189,6 +1189,8 @@ export interface OverworldState {
   supplyPurse?: { value: number; said: string };
   /** The coins those prices are counted in. */
   supplyMoney?: Array<{ name: string; value: number; one?: string }>;
+  /** What each order posted where the party stands pays, by its id. */
+  orderPays?: Record<string, string>;
   /** A night's rooms where the party stands (fork): taking them is the camp act in a settlement. */
   lodging?: { price: number; said: string };
   /** Exploration: the land seen, six cells to a character (explore.ts; older servers: none, no fog). */

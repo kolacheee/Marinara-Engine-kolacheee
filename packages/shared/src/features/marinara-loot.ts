@@ -9,6 +9,7 @@ import { marinaraBestiarySetting, marinaraEnemyFamily } from "./marinara-bestiar
 import {
   MARINARA_ACCESSORY_SLOTS,
   MARINARA_ITEM_SETTINGS,
+  MARINARA_TIERS,
   marinaraAllItemIds,
   marinaraCanEquip,
   marinaraGearBonus,
@@ -29,6 +30,7 @@ import {
 } from "./marinara-items.js";
 import { gameWorldKitFromMetadata, type WorldKit } from "../schemas/world-kit.schema.js";
 import { worldKitArtFamily } from "./world/art-family.js";
+import type { GameInventoryQuality } from "../utils/game-inventory-stacks.js";
 
 /** Where a game's items come from: its starter kit, else its own kit's art family, else its genre. */
 export function marinaraGameItemPlace(metadata: Record<string, unknown> | null | undefined): MarinaraItemPlace {
@@ -156,13 +158,39 @@ export interface MarinaraOwnedGear {
   slot: "weapon" | "armor" | "accessory";
 }
 
+/** Weapons and wear a setting's makers can turn out (world/recipe-book.ts): the family each fights as, and its tier
+ *  when it is soundly made. */
+const MADE_GEAR: Readonly<Record<string, readonly [family: string, tier: number]>> = {
+  "arming sword": ["longblade", 2],
+  "heartwood longbow": ["bow", 2],
+  "whispering bow": ["bow", 3],
+  "knightly longsword": ["longblade", 4],
+  "dawn edge": ["longblade", 5],
+  "practice staff": ["staff", 1],
+  "iron jian": ["rapier", 2],
+  "seven-star jian": ["rapier", 4],
+  "cloudwalking cape": ["robes", 4],
+  "rescue pry bar": ["mace", 2],
+  "scrap machete": ["longblade", 2],
+  "reground machete": ["longblade", 4],
+};
+export const MARINARA_MADE_GEAR_NAMES: readonly string[] = Object.keys(MADE_GEAR);
+
+/** The item a made piece fights as: crude work a tier under a sound one, fine work a tier over, a masterwork two. */
+function madeGearId(name: string, quality: GameInventoryQuality | undefined): string | undefined {
+  const made = MADE_GEAR[name];
+  if (!made) return undefined;
+  const step = quality ? { crude: -1, fine: 1, masterwork: 2 }[quality] : 0;
+  return `${made[0]}-t${Math.min(MARINARA_TIERS.length, Math.max(1, made[1] + step))}`;
+}
+
 /**
  * The gear in the party's bags, read by name: a stack whose own name is a weapon's, armour's or
  * accessory's name in this place (as loot names them). A stack the player renamed still counts by its
  * own name.
  */
 export function marinaraOwnedGear(
-  stacks: ReadonlyArray<{ name: string; quantity: number }>,
+  stacks: ReadonlyArray<{ name: string; quantity: number; quality?: GameInventoryQuality }>,
   place: MarinaraItemPlace,
 ): MarinaraOwnedGear[] {
   const byName = new Map<string, { id: string; slot: MarinaraOwnedGear["slot"] }>();
@@ -174,7 +202,13 @@ export function marinaraOwnedGear(
   }
   const owned = new Map<string, MarinaraOwnedGear>();
   for (const stack of stacks) {
-    const found = byName.get(stack.name.trim().toLowerCase());
+    const name = stack.name.trim().toLowerCase();
+    const madeId = madeGearId(name, stack.quality);
+    const found =
+      byName.get(name) ??
+      (madeId
+        ? ({ id: madeId, slot: marinaraItem(madeId)!.kind === "armour" ? "armor" : "weapon" } as const)
+        : undefined);
     if (!found || stack.quantity <= 0) continue;
     const had = owned.get(found.id);
     owned.set(found.id, {

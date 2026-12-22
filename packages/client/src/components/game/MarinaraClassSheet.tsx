@@ -661,6 +661,8 @@ function GearTab({
       .map((gear) => gear.id);
     return current && !ids.includes(current) ? [current, ...ids] : ids;
   };
+  // a piece the party made or bought goes by its own name
+  const nameOf = (id: string) => owned.find((gear) => gear.id === id)?.name ?? marinaraItemName(id, place);
   const wear = (next: MarinaraEquipment) => {
     const accessories = (next.accessories ?? []).filter(Boolean);
     void save({
@@ -698,8 +700,8 @@ function GearTab({
             value: id,
             label:
               slot && marinaraBelowStandard(id, slot, archetype, tier, progression.stats.strength)
-                ? t("game.combat.marinara.sheet.gearBelowStandard", { name: marinaraItemName(id, place) })
-                : marinaraItemName(id, place),
+                ? t("game.combat.marinara.sheet.gearBelowStandard", { name: nameOf(id) })
+                : nameOf(id),
           })),
         ]}
       />
