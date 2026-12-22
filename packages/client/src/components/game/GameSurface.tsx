@@ -15280,8 +15280,9 @@ function GameSurfaceComponent({
                       !(compactHudWidgets && visibleChoices) ? (
                         <div
                           data-component="GameSurface.MobileWidgetTray"
+                          // the gap between the two sides lets clicks through to the map behind
                           className={cn(
-                            "pointer-events-auto mb-2 flex items-end justify-between",
+                            "pointer-events-none mb-2 flex items-end justify-between *:pointer-events-auto",
                             !compactHudWidgets && "md:hidden",
                           )}
                         >

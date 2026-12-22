@@ -1756,16 +1756,28 @@ function shiftTo(dx, dz) {
 
 // ── To one of the party's own houses (fork): a city is too wide to look for it street by street ──
 /** Stands the party before house `plot`'s door on the map that is drawn; false when the house isn't on it. */
-function standAt(plot) {
+function standAt(to) {
+  if (typeof to === 'string') return standBy(to);
+  const plot = to;
   const h = (world?.P.HOUSES || []).find((q) => q.plot === plot && q.door); if (!h) return false;
   const [ix, iy] = inward(h), L = world.lead;
   L.pos.set(h.door[0] - ix * .35, h.door[1] - iy * .35); L.queue = []; world.trail = []; world.leftDoor = null;
   world.party.slice(1).forEach((C, i) => C.pos.set(L.pos.x - ix * .3 * (i + 1), L.pos.y - iy * .3 * (i + 1)));
   return true; }
-/** Walks the party there: the way is counted as walked, and the map is drawn again when it is another one. */
+/** Stands the party before the company's own cart or stall on this map. */
+function standBy(kind) {
+  const q = (world?.goodsAt || []).find((g) => g.kind === kind); if (!q) return false; const L = world.lead;
+  for (const [dx, dz] of [[0, q.d / 2 + .35], [-q.w / 2 - .5, 0], [q.w / 2 + .5, 0], [0, -q.d / 2 - .5]]) { const x = q.x + dx, z = q.z + dz; if (world.hits(x, z)) continue;
+    L.pos.set(x, z); L.queue = []; world.trail = []; world.party.slice(1).forEach((C, i) => C.pos.set(x + .4 * (i + 1), z)); return true; }
+  return false; }
+/** Walks the party there (plot: a house; 'cart' or 'stall': the company's own, on the main square's map): the way is counted as walked, and the map is drawn again when it is another one. */
 function goTo(plot) {
   if (!world || goingTo != null) return false;
   if (IN) leaveHouse();
+  if (typeof plot === 'string') { const P = townNow(), cell = P.core, L = world.lead;
+    if (cell !== S.tcell) { walkedAcc += Math.hypot((cell % P.W + .5) * MW - (AC.x * MW + L.pos.x), (Math.floor(cell / P.W) + .5) * MH - (AC.y * MH + L.pos.y)) * 1.25; goingTo = plot; S.tcell = cell; keys.clear(); load(null); return true; }
+    const x = L.pos.x, y = L.pos.y; if (!standBy(plot)) return false;
+    keys.clear(); walkedAcc += Math.hypot(L.pos.x - x, L.pos.y - y) * 1.25; tick(0, true); cam.position.copy(camGoal()); save(); return true; }
   const T = townOf(g2spec()), find = () => T.lots.find((q) => q.plot === plot);
   let lot = find(); if (!lot && T.L) { T.L.ensure(0, 0, T.Q.G.W - 1, T.Q.G.H - 1); lot = find(); }   // a ward nobody has walked yet
   if (!lot) return false;

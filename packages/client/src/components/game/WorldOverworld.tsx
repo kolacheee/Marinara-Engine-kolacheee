@@ -999,6 +999,9 @@ export function WorldOverworld({
                       : t(`game.overworld3d.orbit_${orbitNode.kind}`, { item: orbitNode.item })}
                   </button>
                 )}
+                {siteIds.has(chosen.id) && !canWalk && (
+                  <p className="mt-2 text-xs text-white/60">{t("game.overworld3d.waitNarration")}</p>
+                )}
                 {siteIds.has(chosen.id) ? (
                   <button
                     type="button"
