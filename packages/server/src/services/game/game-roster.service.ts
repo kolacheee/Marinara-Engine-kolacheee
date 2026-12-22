@@ -1,3 +1,4 @@
+import { gameRosterPlace } from "./game-roster-place.js";
 // Game: moving companions between the active party and the reserve (hookup plan, phase 9). The rules are shared
 // (game-companion-roster.ts); here they are applied to the freshest committed metadata, with the chat's own
 // characterIds mirror, and no model call.
@@ -42,6 +43,7 @@ export interface GameRosterMoveInput {
   chatCharacterIds: string[];
   rest?: { id: string; name: string };
   call?: string;
+  placeId?: string;
 }
 
 /** The move as a metadata patch, or why it can't be made. */
@@ -75,7 +77,7 @@ export function moveInGameMetadata(input: GameRosterMoveInput):
     id: rest.id,
     name: typeof cardName === "string" ? cardName : rest.name,
   };
-  const at = { size: GAME_PARTY_SIZE };
+  const at = { size: GAME_PARTY_SIZE, placeId: input.placeId };
   const change =
     out && call
       ? gameRosterSwap(roster, out, call, at)
@@ -134,10 +136,11 @@ export async function moveGameRoster(db: DB, move: z.infer<typeof gameRosterMove
   const restName = move.rest ? await memberName(db, meta, move.rest) : null;
   if (move.rest && !restName) return { ok: false as const, why: "not-in-party" as const };
   try {
-    const sessionChat = await chats.patchMetadataWithCharacterIds(move.chatId, (current) => {
+    const sessionChat = await chats.patchMetadataWithCharacterIds(move.chatId, async (current) => {
       const moved = moveInGameMetadata({
         current: current as Record<string, unknown>,
         chatCharacterIds: idList(chat.characterIds),
+        placeId: (await gameRosterPlace(db, move.chatId, current)).id,
         ...(move.rest && restName ? { rest: { id: move.rest, name: restName } } : {}),
         ...(move.call ? { call: move.call } : {}),
       });

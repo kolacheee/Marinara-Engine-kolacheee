@@ -1,3 +1,7 @@
+import { useGameHiring } from "../../hooks/use-game-hiring";
+import { gameReservesFromMetadata } from "@marinara-engine/shared";
+import { useChat } from "../../hooks/use-chats";
+import { GameHiringBoard } from "../game/GameHiringBoard";
 // ──────────────────────────────────────────────
 // UI overhaul: Game Mode right pane (mockup "Game B")
 //
@@ -107,6 +111,17 @@ function Avatar({ member }: { member: OvGamePaneMember }) {
 
 function ReserveList({ roster, selected }: { roster: OvGamePaneRoster; selected?: OvGamePaneMember }) {
   const { t } = useUiTranslation();
+  const chatId = useGameModeStore((state) => state.activeSessionChatId);
+  const { data: chat } = useChat(chatId);
+  const { data: hiring } = useGameHiring(chatId);
+  const posts = new Map(
+    gameReservesFromMetadata(chat?.metadata).map(({ id, post }) => [
+      id,
+      post.kind === "camp"
+        ? t("game.roster.atCamp")
+        : t("game.roster.atPlace", { place: hiring?.placeNames[post.placeId] ?? post.placeId }),
+    ]),
+  );
   if (!roster.reserves.length) return null;
   const full = roster.active >= roster.size;
   const swapOut = full && selected && roster.movable.has(selected.id) ? selected : undefined;
@@ -122,7 +137,10 @@ function ReserveList({ roster, selected }: { roster: OvGamePaneRoster; selected?
               <span>
                 {reserve.name}
                 <small>
-                  {[reserve.level ? t("game.roster.level", { level: reserve.level }) : null, t("game.roster.atCamp")]
+                  {[
+                    reserve.level ? t("game.roster.level", { level: reserve.level }) : null,
+                    posts.get(reserve.id) ?? t("game.roster.atCamp"),
+                  ]
                     .filter(Boolean)
                     .join(" · ")}
                 </small>
@@ -597,7 +615,10 @@ export function OvGamePane({
         role="tabpanel"
       >
         {tab === "party" ? (
-          <PartyTab members={members} cards={cards} inventory={inventory} onEditSheet={onEditSheet} roster={roster} />
+          <>
+            <PartyTab members={members} cards={cards} inventory={inventory} onEditSheet={onEditSheet} roster={roster} />
+            <GameHiringBoard />
+          </>
         ) : null}
         {tab === "inventory"
           ? (inventoryPanel ?? (

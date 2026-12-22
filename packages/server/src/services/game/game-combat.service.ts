@@ -1,3 +1,4 @@
+import { isActiveGameFighter } from "./game-party-roster.js";
 // Game: the fights the screen plays itself (#10605): a round of classic combat, and a tactical battle's start and
 // turns. The model-run encounter is in combat-encounter.service.ts.
 import {
@@ -61,6 +62,8 @@ export function createGameCombat(db: DB) {
     if (!chat) throw new Error("Chat not found");
 
     const meta = parseMeta(chat.metadata);
+    if (combatants.some((unit) => unit.side === "player" && !isActiveGameFighter(meta, unit.name)))
+      return new GameRouteRefusal(409, { error: "Only the active party can enter this fight." });
     // In a game with ruleset items, only an item the fight offers can be used, and one of the ruleset's
     // items does what its `use` says, worked out here rather than taken from the screen (#6905). The rest
     // do what was guessed, and a game without ruleset items is checked no more than it ever was.
@@ -137,6 +140,9 @@ export function createGameCombat(db: DB) {
     if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
 
     const meta = parseMeta(chat.metadata);
+    if (party.some((p) => !isActiveGameFighter(meta, p.name))) {
+      return new GameRouteRefusal(409, { error: "Only the active party can enter this fight." });
+    }
     const setupConfig = meta.gameSetupConfig as Record<string, unknown> | undefined;
     const difficulty = normalizeGameDifficulty(setupConfig?.difficulty);
     const preferences = resolveTacticalStartPreferences({

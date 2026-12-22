@@ -64,6 +64,7 @@ import { loadRulesetCatalogEntries } from "./ruleset-catalog.service.js";
 import { loadRulesetRegistry, resolveGameRuleset, type ResolvedGameRuleset } from "./ruleset-registry.service.js";
 import { readPersonaFields } from "@marinara-engine/shared";
 import { parseJsonRecord } from "../../utils/large-json.js";
+import { activeGamePartyCards, activeGamePartyIds } from "@marinara-engine/shared";
 
 /** A persona card row read as its fields (null when missing). */
 const personaFieldsOrNull = <T extends Parameters<typeof readPersonaFields>[0]>(row: T | null) =>
@@ -273,9 +274,7 @@ export async function loadGameRulesetSheetContext(
     return null;
   }
   const turnMeta = await rulesetAdvancementTurnStart(db, chatId, meta, regenerateMessageId);
-  const cards = Array.isArray(turnMeta.gameCharacterCards)
-    ? (turnMeta.gameCharacterCards as Array<Record<string, unknown>>)
-    : [];
+  const cards = activeGamePartyCards(turnMeta);
   const setupConfig = meta.gameSetupConfig as { personaId?: string | null } | null | undefined;
   const personaId = chat.personaId || setupConfig?.personaId || null;
   const persona =
@@ -361,9 +360,7 @@ export async function gameRulesetCardsAway(
   meta: Record<string, unknown>,
   chatPersonaId: unknown,
 ): Promise<string[]> {
-  const cards = Array.isArray(meta.gameCharacterCards)
-    ? (meta.gameCharacterCards as Array<Record<string, unknown>>)
-    : [];
+  const cards = activeGamePartyCards(meta);
   return cardsAwayFromParty(db, chatId, meta, sheetCommandCards(definition, cards), chatPersonaId);
 }
 
@@ -401,9 +398,7 @@ export async function gamePartyRoster(
   playerId?: string | null,
 ): Promise<Map<string, string> | null> {
   if (!Array.isArray(meta.gamePartyCharacterIds)) return null;
-  const ids = (meta.gamePartyCharacterIds as unknown[]).filter(
-    (id): id is string => typeof id === "string" && id.trim().length > 0,
-  );
+  const ids = activeGamePartyIds(meta);
   const npcs = Array.isArray(meta.gameNpcs) ? (meta.gameNpcs as Array<{ name?: unknown }>) : [];
   const characters = createCharactersStorage(db);
   const present = new Map<string, string>(
@@ -430,7 +425,7 @@ export async function gamePartyRoster(
   // A shared room's players' own heroes, played by them or by the Engine for a player who left or was
   // removed: never on the party list, always in the party (a party
   // long rest skipped a removed guest's hero).
-  for (const card of Array.isArray(meta.gameCharacterCards) ? (meta.gameCharacterCards as unknown[]) : []) {
+  for (const card of activeGamePartyCards(meta)) {
     const row = card && typeof card === "object" ? (card as Record<string, unknown>) : {};
     if (typeof row.multiplayerParticipantId !== "string" || typeof row.name !== "string" || !row.name.trim()) continue;
     const key = normalizeCharacterLookupName(row.name);
@@ -629,7 +624,7 @@ function advancementCardName(card: Record<string, unknown>): string {
   return Reflect.get(card, PARTY_CARD) ? RULESET_PARTY_KEY : normalizeCharacterLookupName(String(card.name));
 }
 function advancementCards(metadata: Record<string, unknown>): Record<string, unknown>[] {
-  const cards = Array.isArray(metadata.gameCharacterCards) ? metadata.gameCharacterCards : [];
+  const cards = activeGamePartyCards(metadata);
   return [
     ...cards,
     ...(Object.hasOwn(metadata, "gamePartySheet")

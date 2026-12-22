@@ -76,7 +76,11 @@ try {
     app.inject({ method: "POST", url: "/api/game/party/recruit", payload: { chatId, ...payload } });
   const party = async () => {
     const meta = JSON.parse((await chats.getById(chatId))!.metadata as string);
-    return meta.gamePartyCharacterIds as string[];
+    // The whole company: once the active party is full (phase 9), a recruit joins the reserve.
+    return [
+      ...(meta.gamePartyCharacterIds as string[]),
+      ...((meta.gameReserves ?? []) as Array<{ id: string }>).map((reserve) => reserve.id),
+    ];
   };
 
   // A partial name never matches: Sam is the game's NPC, not the library's Samantha.

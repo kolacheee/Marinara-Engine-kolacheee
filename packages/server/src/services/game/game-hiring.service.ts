@@ -1,0 +1,201 @@
+// Hiring uses the existing roster merge and inventory transaction: the fee and recruit commit together.
+import {
+  GAME_COMPANY_MAX,
+  normalizeCharacterLookupName,
+  activeGamePartyCards,
+  activeGamePartyIds,
+  gameCompanyRoom,
+  gameReservesFromMetadata,
+  payGameInventoryCoinsTogether,
+  worldCast,
+  worldHomeSaid,
+  type GameHiringOffer,
+  type GameHiringBoard,
+  type GameHiringReason,
+  type GameSetupConfig,
+} from "@marinara-engine/shared";
+import type { DB } from "../../db/connection.js";
+import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
+import { createGameEngineStateStorage } from "../storage/game-engine-state.storage.js";
+import { COMBAT_DIRECTOR_NAMESPACE } from "./combat-director-session.js";
+import { withCombatDirectorLock } from "./combat-director-queue.js";
+import { parseMeta } from "./game-chat-records.js";
+import { gameRosterPlace } from "./game-roster-place.js";
+import { gameHomeMoney } from "./game-homes.service.js";
+import { applyGameInventoryChangeHeld } from "./game-inventory.service.js";
+import { buildFallbackTrackedGameNpc, buildPartyNpcId, mergeRecruitIntoGameMetadata } from "./game-party-roster.js";
+import { GameRouteRefusal } from "./game-request-results.js";
+
+export function hiringPeriod(meta: Record<string, unknown>) {
+  const day = (meta.gameTime as { day?: unknown } | undefined)?.day;
+  return Math.floor((Math.max(1, typeof day === "number" && Number.isFinite(day) ? day : 1) - 1) / 3);
+}
+const companyRoom = (meta: Record<string, unknown>) =>
+  gameCompanyRoom({ partyIds: activeGamePartyIds(meta), reserves: gameReservesFromMetadata(meta) });
+const boardsFrom = (meta: Record<string, unknown>) =>
+  (meta.gameHiringBoards ?? {}) as Record<string, { period: number; offers: GameHiringOffer[] }>;
+const refusalText: Record<GameHiringReason, string> = {
+  place: "Hiring is available at settlements.",
+  unavailable: "This place has no hiring board or currency yet.",
+  combat: "Finish the fight before hiring.",
+  dungeon: "Leave the dungeon before hiring.",
+  full: `The company is full (${GAME_COMPANY_MAX} members including the player).`,
+  offer: "That hiring offer is no longer available.",
+  money: "You cannot afford this recruit.",
+};
+const refused = (reason: GameHiringReason) => new GameRouteRefusal(409, { error: refusalText[reason], reason });
+
+export function createGameHiring(db: DB) {
+  const chats = createChatsStorage(db);
+  async function context(chatId: string, meta: Record<string, unknown>) {
+    const place = await gameRosterPlace(db, chatId, meta);
+    const fight = await createGameEngineStateStorage(db).getLatest(chatId, COMBAT_DIRECTOR_NAMESPACE);
+    const reason: GameHiringReason | undefined =
+      meta.encounterActive === true || meta.gameActiveState === "combat" || (fight && !parseMeta(fight.state).outcome)
+        ? "combat"
+        : meta.gameDungeonMap
+          ? "dungeon"
+          : !place.settlement
+            ? "place"
+            : undefined;
+    return { place, reason };
+  }
+  async function board(chatId: string): Promise<GameHiringBoard | GameRouteRefusal> {
+    const chat = await chats.getById(chatId);
+    if (!chat || chat.mode !== "game") return new GameRouteRefusal(404, { error: "Game not found" });
+    const money = await gameHomeMoney(db, chatId);
+    let view!: GameHiringBoard;
+    await chats.patchMetadata(
+      chatId,
+      async (current) => {
+        const { place, reason } = await context(chatId, current);
+        const period = hiringPeriod(current);
+        view = {
+          offers: [],
+          placeName: place.name,
+          placeNames: Object.fromEntries(place.world?.world.places.map((p) => [p.id, p.name]) ?? []),
+          refreshDay: (period + 1) * 3 + 1,
+          companyFull: !companyRoom(current),
+          ...(reason ? { reason } : !place.world || !money ? { reason: "unavailable" as const } : {}),
+        };
+        if (view.reason || !place.world || !money || !place.worldPlaceId) return {};
+        const boards = boardsFrom(current);
+        const saved = boards[place.id];
+        if (saved?.period === period) {
+          view.offers = saved.offers;
+          return {};
+        }
+        const names = new Set([
+          ...(Array.isArray(current.gameCharacterCards) ? current.gameCharacterCards : []).map(
+            (c: { name?: unknown }) => String(c.name).normalize("NFKC").toLowerCase(),
+          ),
+          ...gameReservesFromMetadata(current).map((r) => r.name.normalize("NFKC").toLowerCase()),
+        ]);
+        const people = worldCast(place.world, place.worldPlaceId).filter(
+          (person) => !names.has(person.name.normalize("NFKC").toLowerCase()),
+        );
+        view.offers = Array.from({ length: Math.min(1 + (period % 3), people.length) }, (_, i) => {
+          const person = people[(period * 3 + i) % people.length]!;
+          const fee = Math.max(1, Math.round(money.everyday * (5 + i * 2)));
+          return {
+            id: `${place.id}:${period}:${person.id}`,
+            name: person.name,
+            look: [person.age, person.build, person.hair, person.mark].filter(Boolean).join(", "),
+            line: `${person.role}. ${person.temperament}; ${person.value}.`,
+            fee,
+            feeSaid: worldHomeSaid(fee, money.family),
+          };
+        });
+        // Keep only this place's current period; old offers never accumulate or become valid again.
+        return { gameHiringBoards: { ...boards, [place.id]: { period, offers: view.offers } } };
+      },
+      { touchUpdatedAt: false },
+    );
+    return view;
+  }
+  async function hire(chatId: string, offerId: string) {
+    const view = await board(chatId);
+    if (view instanceof GameRouteRefusal) return view;
+    if (view.reason) return refused(view.reason);
+    const money = await gameHomeMoney(db, chatId);
+    if (!money) return refused("unavailable");
+    let refusal: GameRouteRefusal | undefined;
+    const committed = await withChatMetadataPatchQueue(chatId, () =>
+      db.transaction(() =>
+        applyGameInventoryChangeHeld(db, chatId, async (stacks, current) => {
+          const { place, reason } = await context(chatId, current);
+          const boards = boardsFrom(current);
+          const saved = boards[place.id];
+          const offer =
+            saved?.period === hiringPeriod(current)
+              ? saved.offers.find((one) => one.id === offerId && !one.hired)
+              : undefined;
+          const recruitId = offer && buildPartyNpcId(offer.name);
+          const unavailable =
+            !offer ||
+            activeGamePartyIds(current).includes(recruitId!) ||
+            activeGamePartyCards(current).some(
+              (card) =>
+                typeof card.name === "string" &&
+                normalizeCharacterLookupName(card.name) === normalizeCharacterLookupName(offer.name),
+            ) ||
+            gameReservesFromMetadata(current).some(
+              (r) =>
+                r.id === recruitId || normalizeCharacterLookupName(r.name) === normalizeCharacterLookupName(offer.name),
+            );
+          const why = reason ?? (!companyRoom(current) ? "full" : unavailable ? "offer" : undefined);
+          if (why || !offer) {
+            refusal = refused(why ?? "offer");
+            return { stacks, journal: [], value: false };
+          }
+          // A reserve's purse is never spent remotely.
+          const paid = payGameInventoryCoinsTogether(stacks, [undefined], money.family, offer.fee, money.usual);
+          if (!paid.ok) {
+            refusal = refused("money");
+            return { stacks, journal: [], value: false };
+          }
+          const npc = {
+            ...buildFallbackTrackedGameNpc(offer.name),
+            description: `${offer.look}. ${offer.line}`,
+            location: place.name,
+          };
+          const merged = mergeRecruitIntoGameMetadata({
+            current,
+            recruitId: recruitId!,
+            recruitName: offer.name,
+            nextCard: { name: offer.name, shortDescription: offer.line, extra: { appearance: offer.look } },
+            existingCardIndex: -1,
+            fallbackSetupConfig: (current.gameSetupConfig ?? {}) as GameSetupConfig,
+            chatCharacterIds: [],
+            npcToTrack: npc,
+            reservePost: { kind: "place", placeId: place.id },
+          });
+          return {
+            stacks: paid.stacks,
+            journal: [
+              ...paid.paid.map((p) => ({ item: p.name, action: "used" as const, quantity: p.count })),
+              ...paid.change.map((p) => ({ item: p.name, action: "acquired" as const, quantity: p.count })),
+            ],
+            events: [{ title: "Companion hired", content: `${offer.name}: ${offer.feeSaid}.` }],
+            metadata: {
+              ...merged.patch,
+              gameHiringBoards: {
+                ...boards,
+                [place.id]: {
+                  ...saved!,
+                  offers: saved!.offers.map((one) => (one.id === offerId ? { ...one, hired: true } : one)),
+                },
+              },
+            },
+            value: true,
+          };
+        }),
+      ),
+    );
+    return refusal ?? { hired: committed?.value === true };
+  }
+  return {
+    board,
+    hire: (chatId: string, offerId: string) => withCombatDirectorLock(chatId, () => hire(chatId, offerId)),
+  };
+}

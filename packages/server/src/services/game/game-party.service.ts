@@ -1,8 +1,11 @@
+import { gameRosterPlace } from "./game-roster-place.js";
 // Game: changes to a game's party (#10605): a character sheet redrawn, a recruit or a removal, a room player joining
 // an MRPG game under way, and a Legacy game's upgrade to Classic classes.
 import { z } from "zod";
 import {
   gameRouteRegenerateCharacterSheetSchema,
+  gameReservesFromMetadata,
+  gameCompanyRoom,
   type GameSetupConfig,
   readPersonaFields,
   type GameNpc,
@@ -60,6 +63,7 @@ import {
   buildFallbackTrackedGameNpc,
   buildNpcPartyCard,
   mergeRecruitIntoGameMetadata,
+  GameCompanyFullError,
   removeMemberFromGameMetadata,
 } from "./game-party-roster.js";
 import { isPartyNpcId } from "../generation/game-party-utils.js";
@@ -582,6 +586,7 @@ export function createGameParty(db: DB) {
     const trackedNpc = findGameNpcByName(gameNpcs, requestedName);
     if (input.copyOf) {
       return recruitPartyCopy({
+        db,
         chats,
         stateStore,
         chat,
@@ -608,7 +613,9 @@ export function createGameParty(db: DB) {
     // A library card is matched by its exact name only. A partial match imported unrelated cards,
     // like a "Samantha" card for an NPC named Sam (#7324).
     const sameNameCards = parsedCharacters.filter((candidate) => candidate.lookup === requestedLookup);
-    const partyCards = parsedCharacters.filter((candidate) => currentPartyIds.includes(candidate.row.id));
+    // Anyone already in the company (the active party or the reserve) is never asked about again.
+    const companyIds = [...currentPartyIds, ...gameReservesFromMetadata(meta).map((reserve) => reserve.id)];
+    const partyCards = parsedCharacters.filter((candidate) => companyIds.includes(candidate.row.id));
     const cardInParty = partyCards.find((candidate) => candidate.lookup === requestedLookup);
     let matches: typeof sameNameCards;
     // Someone of this name already in the party stays the only one, even when a stale choice is answered.
@@ -617,7 +624,7 @@ export function createGameParty(db: DB) {
       matches = [];
     } else if (cardInParty) {
       matches = [cardInParty];
-    } else if (trackedNpc && currentPartyIds.includes(buildPartyNpcId(trackedNpc.name))) {
+    } else if (trackedNpc && companyIds.includes(buildPartyNpcId(trackedNpc.name))) {
       matches = [];
     } else if (input.characterId !== undefined) {
       // The player's answer to the card choice below; null keeps the game's own character.
@@ -681,6 +688,17 @@ export function createGameParty(db: DB) {
     const currentCards = (meta.gameCharacterCards as Array<Record<string, unknown>>) ?? [];
     const recruitId = recruit ? recruit.row.id : buildPartyNpcId(npcRecruit!.name);
     const recruitName = recruit ? recruit.name : npcRecruit!.name;
+    const reserves = gameReservesFromMetadata(meta);
+    if (reserves.some((reserve) => reserve.id === recruitId))
+      return {
+        sessionChat: chat,
+        added: false,
+        characterName: recruitName,
+        cardCreated: false,
+        rosterStatus: "reserve" as const,
+      };
+    if (!currentPartyIds.includes(recruitId) && !gameCompanyRoom({ partyIds: currentPartyIds, reserves }))
+      throw new GameCompanyFullError();
     const existingCardIndex = findExistingGameCharacterCardIndex(currentCards, recruitName);
     const alreadyInParty = currentPartyIds.includes(recruitId);
     if (alreadyInParty && existingCardIndex >= 0) {
@@ -881,7 +899,7 @@ export function createGameParty(db: DB) {
     // `added` reflects the fresh party state inside the queue, not the pre-LLM `alreadyInParty`
     // snapshot, so a concurrent recruit of the same member during the LLM window is reported honestly.
     let added = false;
-    const updatedSession = await chats.patchMetadataWithCharacterIds(chat.id, (current) => {
+    const updatedSession = await chats.patchMetadataWithCharacterIds(chat.id, async (current) => {
       const {
         patch,
         mergedChatCharacterIds,
@@ -895,6 +913,7 @@ export function createGameParty(db: DB) {
         fallbackSetupConfig: setupConfig,
         chatCharacterIds,
         npcToTrack: fallbackTrackedNpc,
+        reservePost: { kind: "place", placeId: (await gameRosterPlace(db, chat.id, current)).id },
       });
       added = didAdd;
       return { metadata: patch, characterIds: mergedChatCharacterIds };
@@ -905,6 +924,11 @@ export function createGameParty(db: DB) {
       sessionChat: updatedSession,
       added,
       characterName: recruitName,
+      rosterStatus: gameReservesFromMetadata(parseMeta(updatedSession.metadata)).some(
+        (reserve) => reserve.id === recruitId,
+      )
+        ? ("reserve" as const)
+        : ("active" as const),
       cardCreated: existingCardIndex < 0,
     };
   };

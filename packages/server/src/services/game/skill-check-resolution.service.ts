@@ -111,6 +111,7 @@ import {
 } from "./skill-check.service.js";
 import { readPersonaFields } from "@marinara-engine/shared";
 import { trimmedStringOrEmpty } from "../../utils/large-json.js";
+import { activeGamePartyCards } from "@marinara-engine/shared";
 
 /** A persona card row read as its fields (null when missing). */
 const personaFieldsOrNull = <T extends Parameters<typeof readPersonaFields>[0]>(row: T | null) =>
@@ -350,9 +351,7 @@ export async function gamePlayerCardName(
   meta: Record<string, unknown>,
   chatPersonaId: unknown,
 ): Promise<string | null> {
-  const cards = Array.isArray(meta.gameCharacterCards)
-    ? (meta.gameCharacterCards as Array<Record<string, unknown>>)
-    : [];
+  const cards = activeGamePartyCards(meta);
   return playerRosterCard(meta, await findPlayerCharacterCardMatch(db, cards, chatPersonaId, meta, chatId));
 }
 
@@ -501,9 +500,7 @@ export async function loadSkillCheckModifierContext(
     chat ? parseChatMetadata(chat.metadata, chatId) : {},
     regenerateMessageId,
   );
-  const cards = Array.isArray(meta.gameCharacterCards)
-    ? (meta.gameCharacterCards as Array<Record<string, unknown>>)
-    : [];
+  const cards = activeGamePartyCards(meta);
 
   if (meta.gameRuleset != null) {
     const pinned = resolveGameRuleset(meta, await loadRulesetRegistry());

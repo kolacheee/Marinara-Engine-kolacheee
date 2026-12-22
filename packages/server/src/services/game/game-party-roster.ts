@@ -1,3 +1,5 @@
+import type { DB } from "../../db/connection.js";
+import { gameRosterPlace } from "./game-roster-place.js";
 // Game: who is in a game's party (#10605): matching names, recruiting and removing members, the party copy of an NPC
 // and the game cards the Game Master writes for them.
 import { normalizeCharacterLookupName } from "./name-normalization.js";
@@ -11,6 +13,16 @@ import {
   type RulesetLiveStates,
   type RPGStatsConfig,
   normalizeRpgStatPools,
+  activeGamePartyIds,
+  activeGamePartyCards,
+  gameReservesFromMetadata,
+  gameCompanyRoom,
+  gamePartyRoom,
+  gameCampRoom,
+  GAME_PARTY_SIZE,
+  GAME_COMPANY_MAX,
+  type GameReserve,
+  type GameReservePost,
 } from "@marinara-engine/shared";
 import { isPartyNpcId } from "../generation/game-party-utils.js";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
@@ -20,7 +32,7 @@ import { loadRulesetCatalogEntries } from "./ruleset-catalog.service.js";
 import { resolveVisibleGameStateAnchor } from "../../routes/generate/generate-route-utils.js";
 import { buildFallbackGameCharacterCard } from "./game-party-cards.js";
 import { withCardTemperament } from "./party-temperament.service.js";
-import type { StoredChatRecord } from "./game-chat-records.js";
+import { parseMeta, type StoredChatRecord } from "./game-chat-records.js";
 
 const CHARACTER_NAME_STOP_WORDS = new Set([
   "a",
@@ -69,6 +81,17 @@ export function characterNamesLikelyMatch(leftName: string, rightName: string): 
   return smaller.every((token) => larger.includes(token));
 }
 
+/** Whether a fighter on the party's side may fight: anyone but a reserve. The player and an older party's members
+ *  often have no card of their own (Wren, a player with no card, or a guide named only by id), so only a named
+ *  reserve is turned away. */
+export function isActiveGameFighter(meta: Record<string, unknown>, name: string): boolean {
+  return !gameReservesFromMetadata(meta).some(
+    (reserve) =>
+      characterNamesLikelyMatch(reserve.name, name) ||
+      (typeof reserve.card?.name === "string" && characterNamesLikelyMatch(reserve.card.name, name)),
+  );
+}
+
 export function findExistingGameCharacterCardIndex(
   currentCards: Array<Record<string, unknown>>,
   characterName: string,
@@ -103,16 +126,7 @@ export function getStoredPartyCharacterIds(
   setupConfig: GameSetupConfig,
   chatCharacterIds: string[],
 ): string[] {
-  if (Array.isArray(meta.gamePartyCharacterIds)) {
-    return Array.from(
-      new Set(
-        (meta.gamePartyCharacterIds as unknown[]).filter(
-          (id): id is string => typeof id === "string" && id.trim().length > 0,
-        ),
-      ),
-    );
-  }
-  return Array.from(new Set([...(setupConfig.partyCharacterIds ?? []), ...chatCharacterIds]));
+  return activeGamePartyIds({ ...meta, gameSetupConfig: meta.gameSetupConfig ?? setupConfig }, chatCharacterIds);
 }
 
 export function reconcileGamePartyCharacterIds(
@@ -124,7 +138,7 @@ export function reconcileGamePartyCharacterIds(
   const npcPartyIds = storedPartyIds.filter(isPartyNpcId);
   const libraryPartyIds =
     chatCharacterIds.length > 0 ? chatCharacterIds : storedPartyIds.filter((id) => !isPartyNpcId(id));
-  return Array.from(new Set([...libraryPartyIds, ...npcPartyIds]));
+  return activeGamePartyIds({ ...meta, gamePartyCharacterIds: [...libraryPartyIds, ...npcPartyIds] });
 }
 
 export function syncSetupConfigPartyIds(setupConfig: GameSetupConfig, partyCharacterIds: string[]): GameSetupConfig {
@@ -149,6 +163,15 @@ export interface MergeRecruitInput {
   chatCharacterIds: string[];
   /** Game-scoped NPC to persist when a mid-session recruit was not tracked yet. */
   npcToTrack?: GameNpc | null;
+  /** Where overflow waits when the party camp is full. */
+  reservePost?: GameReservePost;
+}
+
+export class GameCompanyFullError extends Error {
+  readonly statusCode = 409;
+  constructor() {
+    super(`The company is full (${GAME_COMPANY_MAX} members including the player).`);
+  }
 }
 
 export interface MergeRecruitResult {
@@ -156,6 +179,7 @@ export interface MergeRecruitResult {
     gameSetupConfig: GameSetupConfig;
     gamePartyCharacterIds: string[];
     gameCharacterCards: Array<Record<string, unknown>>;
+    gameReserves: GameReserve[];
   };
   /** Library-character (non-NPC) party ids to mirror onto the denormalized `characterIds` column. */
   mergedChatCharacterIds: string[];
@@ -186,12 +210,17 @@ export function mergeRecruitIntoGameMetadata(input: MergeRecruitInput): MergeRec
   } = input;
 
   const freshSetupConfig = (current.gameSetupConfig as GameSetupConfig | null) ?? fallbackSetupConfig;
-  const freshCards = (current.gameCharacterCards as Array<Record<string, unknown>>) ?? [];
+  const freshCards = activeGamePartyCards(current);
   const freshPartyIds = getStoredPartyCharacterIds(current, freshSetupConfig, chatCharacterIds);
   const freshNpcs = Array.isArray(current.gameNpcs) ? (current.gameNpcs as GameNpc[]) : [];
 
+  const reserves = gameReservesFromMetadata(current);
+  const alreadyInReserve = reserves.some((reserve) => reserve.id === recruitId);
   const alreadyInFreshParty = freshPartyIds.includes(recruitId);
-  const mergedPartyIds = alreadyInFreshParty ? freshPartyIds : [...freshPartyIds, recruitId];
+  const alreadyHere = alreadyInFreshParty || alreadyInReserve;
+  if (!alreadyHere && !gameCompanyRoom({ partyIds: freshPartyIds, reserves })) throw new GameCompanyFullError();
+  const toReserve = alreadyInReserve || (!alreadyInFreshParty && !gamePartyRoom(GAME_PARTY_SIZE, freshPartyIds));
+  const mergedPartyIds = alreadyHere || toReserve ? freshPartyIds : [...freshPartyIds, recruitId];
 
   const freshExistingCardIndex = findExistingGameCharacterCardIndex(freshCards, recruitName);
   const mergedCards = [...freshCards];
@@ -200,7 +229,7 @@ export function mergeRecruitIntoGameMetadata(input: MergeRecruitInput): MergeRec
   // array still has the card we keep it as-is (don't clobber a concurrent edit), and if it no longer
   // matches recruitName (a concurrent rename/remove) we do not resurrect the stale snapshot copy — that
   // would duplicate or revive a card while the handler reports cardCreated: false.
-  if (existingCardIndex < 0) {
+  if (!toReserve && existingCardIndex < 0) {
     if (freshExistingCardIndex >= 0) {
       mergedCards[freshExistingCardIndex] = nextCard;
     } else {
@@ -211,7 +240,22 @@ export function mergeRecruitIntoGameMetadata(input: MergeRecruitInput): MergeRec
   const patch: MergeRecruitResult["patch"] & { gameNpcs?: GameNpc[] } = {
     gameSetupConfig: syncSetupConfigPartyIds(freshSetupConfig, mergedPartyIds),
     gamePartyCharacterIds: mergedPartyIds,
-    gameCharacterCards: mergedCards,
+    gameCharacterCards:
+      toReserve && !alreadyInReserve ? mergedCards.filter((_, i) => i !== freshExistingCardIndex) : mergedCards,
+    gameReserves:
+      alreadyInReserve || !toReserve
+        ? reserves
+        : [
+            ...reserves,
+            {
+              id: recruitId,
+              name: recruitName,
+              card: freshCards[freshExistingCardIndex] ?? nextCard,
+              post: gameCampRoom(reserves)
+                ? { kind: "camp" }
+                : (input.reservePost ?? { kind: "place", placeId: "Unknown place" }),
+            },
+          ],
   };
   if (
     npcToTrack &&
@@ -229,7 +273,7 @@ export function mergeRecruitIntoGameMetadata(input: MergeRecruitInput): MergeRec
       ...patch,
     },
     mergedChatCharacterIds: mergedPartyIds.filter((id) => !isPartyNpcId(id)),
-    added: !alreadyInFreshParty,
+    added: !alreadyHere,
   };
 }
 
@@ -295,6 +339,7 @@ export function findGameNpcByName(npcs: GameNpc[], requestedName: string): GameN
  * condition of that ruleset it holds from the start. Nothing is generated: the copy is the member.
  */
 export async function recruitPartyCopy(args: {
+  db: DB;
   chats: ReturnType<typeof createChatsStorage>;
   stateStore: ReturnType<typeof createGameStateStorage>;
   chat: NonNullable<StoredChatRecord>;
@@ -355,7 +400,7 @@ export async function recruitPartyCopy(args: {
     ...(sheet ? { rulesetSheet: { v: sheet.v, build: structuredClone(sheet.build) } } : {}),
   };
   let added = false;
-  const updatedSession = await chats.patchMetadataWithCharacterIds(chat.id, (current) => {
+  const updatedSession = await chats.patchMetadataWithCharacterIds(chat.id, async (current) => {
     const merged = mergeRecruitIntoGameMetadata({
       current,
       recruitId,
@@ -365,11 +410,13 @@ export async function recruitPartyCopy(args: {
       fallbackSetupConfig: setupConfig,
       chatCharacterIds,
       npcToTrack: args.trackedNpc ? null : npc,
+      reservePost: { kind: "place", placeId: (await gameRosterPlace(args.db, chat.id, current)).id },
     });
     // Written over its own card, if it has one, and never over the member's.
     const freshCards = (current.gameCharacterCards as Array<Record<string, unknown>>) ?? [];
     const own = exactCardIndex(freshCards);
-    merged.patch.gameCharacterCards = own >= 0 ? freshCards : [...freshCards, nextCard];
+    if (!merged.patch.gameReserves.some((reserve) => reserve.id === recruitId))
+      merged.patch.gameCharacterCards = own >= 0 ? freshCards : [...freshCards, nextCard];
     added = merged.added;
     return { metadata: merged.patch, characterIds: merged.mergedChatCharacterIds };
   });
@@ -395,7 +442,17 @@ export async function recruitPartyCopy(args: {
         : null) ?? (await stateStore.updateLatest(chat.id, { rulesetLive: next }));
     });
   }
-  return { sessionChat: updatedSession, added, characterName: npc.name, cardCreated: existingCardIndex < 0 };
+  return {
+    sessionChat: updatedSession,
+    added,
+    characterName: npc.name,
+    cardCreated: existingCardIndex < 0,
+    rosterStatus: gameReservesFromMetadata(parseMeta(updatedSession.metadata)).some(
+      (reserve) => reserve.id === recruitId,
+    )
+      ? ("reserve" as const)
+      : ("active" as const),
+  };
 }
 
 export function buildFallbackTrackedGameNpc(name: string): GameNpc {

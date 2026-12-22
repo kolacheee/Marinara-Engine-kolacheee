@@ -2,6 +2,7 @@
 import { resolveExperienceStateGameType } from "./experience-state.service.js";
 import { z } from "zod";
 import {
+  activeGamePartyIds,
   gameRouteExperienceGenerationSchema,
   type GameSetupConfig,
   readPersonaFields,
@@ -106,7 +107,7 @@ export function createExperienceGeneration(db: DB) {
       };
       const loreChatCharacterIds = parseChatCharacterIds(chat.characterIds);
       const loreCharacterIds = experienceSetupConfig
-        ? getStoredPartyCharacterIds(meta, experienceSetupConfig, loreChatCharacterIds)
+        ? activeGamePartyIds(meta, getStoredPartyCharacterIds(meta, experienceSetupConfig, loreChatCharacterIds))
         : loreChatCharacterIds;
       const lorePromptMacroContext = await buildPromptMacroContext({
         db: db,

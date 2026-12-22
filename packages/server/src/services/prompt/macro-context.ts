@@ -60,6 +60,7 @@ import {
   readPersonaFields,
   type PersonaFields as StoredPersonaFields,
 } from "@marinara-engine/shared";
+import { activeGamePartyIds } from "@marinara-engine/shared";
 
 /** A persona card row read as its fields (null when missing). */
 const personaFieldsOrNull = <T extends Parameters<typeof readPersonaFields>[0]>(row: T | null) =>
@@ -1568,10 +1569,14 @@ export function resolveCharacterAdvancedPromptIds(
   chatMode: string,
   chatMetadata: Record<string, unknown>,
 ): string[] {
-  const resolved = new Set(characterIds.filter((id) => id && !id.startsWith("npc:")));
+  const resolved = new Set(
+    (chatMode === "game" ? activeGamePartyIds(chatMetadata, characterIds) : characterIds).filter(
+      (id) => id && !id.startsWith("npc:"),
+    ),
+  );
   if (chatMode !== "game") return [...resolved];
 
-  const partyIds = Array.isArray(chatMetadata.gamePartyCharacterIds) ? chatMetadata.gamePartyCharacterIds : [];
+  const partyIds = activeGamePartyIds(chatMetadata, characterIds);
   for (const id of partyIds) {
     if (typeof id === "string" && id && !id.startsWith("npc:")) resolved.add(id);
   }

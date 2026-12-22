@@ -1,3 +1,5 @@
+import { isActiveGameFighter } from "./game-party-roster.js";
+
 // The work behind the combat encounter routes: setting a fight up, a turn of a model-run fight, and its summary.
 import type {
   EncounterInitRequest,
@@ -9,6 +11,8 @@ import type {
   RulesetDefinition,
 } from "@marinara-engine/shared";
 import {
+  activeGamePartyCards,
+  activeGamePartyIds,
   TTS_SETTINGS_KEY,
   gameInventoryFightLines,
   normalizeGameInventoryStacks,
@@ -179,7 +183,10 @@ export function createCombatEncounters(db: DB) {
         conn.id,
       );
 
-      const characterIds: string[] = JSON.parse(chat.characterIds as string);
+      const characterIds = activeGamePartyIds(
+        typeof chat.metadata === "string" ? JSON.parse(chat.metadata) : (chat.metadata ?? {}),
+        JSON.parse(chat.characterIds as string),
+      );
       const characterCtx = await buildCharacterContext(chars, characterIds, chat.id);
       const identity = await buildPersonaContext(
         chars,
@@ -262,7 +269,7 @@ export function createCombatEncounters(db: DB) {
           resolved.definition,
           resolved.packageId,
           {
-            cards: chatMeta.gameCharacterCards,
+            cards: activeGamePartyCards(chatMeta),
             difficulty: normalizeGameDifficulty(setupConfig?.difficulty),
             // As the checks count it: a persona called by a shorter name than its card ("Lethariel" for
             // "Lethariel Moonwhisper") is still in the party it budgets for.
@@ -575,14 +582,17 @@ export function createCombatEncounters(db: DB) {
         const guessed = Array.isArray(combatState.itemEffects) ? (combatState.itemEffects as CombatItemEffect[]) : [];
         combatState = { ...combatState, itemEffects: (await loadGameFightItems(db, chatMeta, guessed)).effects };
       }
+      if (Array.isArray(combatState.party) && chatMeta) {
+        combatState.party = (combatState.party as Array<{ name?: string }>).filter((p) =>
+          isActiveGameFighter(chatMeta!, p.name ?? ""),
+        );
+      }
       // Each party member fights with their own temperament, kept from fight to fight; one whose card has none yet keeps the one this fight read for them from now on.
       const keptTemperaments = keepPartyTemperaments(
         Array.isArray(combatState.party)
           ? (combatState.party as Array<{ name?: unknown; aiHints?: CombatAiHints }>)
           : [],
-        Array.isArray(chatMeta?.gameCharacterCards)
-          ? (chatMeta.gameCharacterCards as Array<Record<string, unknown>>)
-          : [],
+        activeGamePartyCards(chatMeta),
         chatId,
       );
       combatState = { ...combatState, party: keptTemperaments.party };
@@ -636,7 +646,10 @@ export function createCombatEncounters(db: DB) {
         conn.id,
       );
 
-      const characterIds: string[] = JSON.parse(chat.characterIds as string);
+      const characterIds = activeGamePartyIds(
+        typeof chat.metadata === "string" ? JSON.parse(chat.metadata) : (chat.metadata ?? {}),
+        JSON.parse(chat.characterIds as string),
+      );
       const characterCtx = await buildCharacterContext(chars, characterIds, chat.id);
       const { personaName, personaCtx } = withStandIn(
         await buildPersonaContext(chars, chat.personaId ?? null, chat.mode, chat.personaCharacterId, chat.id),
@@ -742,7 +755,10 @@ export function createCombatEncounters(db: DB) {
         conn.id,
       );
 
-      const characterIds: string[] = JSON.parse(chat.characterIds as string);
+      const characterIds = activeGamePartyIds(
+        typeof chat.metadata === "string" ? JSON.parse(chat.metadata) : (chat.metadata ?? {}),
+        JSON.parse(chat.characterIds as string),
+      );
       const characterCtx = await buildCharacterContext(chars, characterIds, chat.id);
       const { personaName, personaCtx } = withStandIn(
         await buildPersonaContext(chars, chat.personaId ?? null, chat.mode, chat.personaCharacterId, chat.id),

@@ -1,6 +1,7 @@
 // The combat encounter's prompts: the fight's setup (with the briefs a ruleset or Classic Marinara classes lend it),
 // a turn of a model-run fight, and the summary when it ends.
 import {
+  activeGamePartyCards,
   marinaraBestiaryMenu,
   marinaraBestiarySetting,
   readMarinaraCardProgression,
@@ -279,12 +280,10 @@ export function marinaraEncounterBrief(
     typeof chatMeta?.gameWorldKit?.id === "string" ? chatMeta.gameWorldKit.id : null,
     typeof setupConfig?.genre === "string" ? setupConfig.genre : null,
   );
-  const levels = (Array.isArray(chatMeta?.gameCharacterCards) ? chatMeta.gameCharacterCards : []).flatMap(
-    (card: Record<string, unknown>) => {
-      const progression = readMarinaraCardProgression(card.marinara);
-      return progression && !progression.fallen ? [progression.level] : [];
-    },
-  );
+  const levels = activeGamePartyCards(chatMeta).flatMap((card: Record<string, unknown>) => {
+    const progression = readMarinaraCardProgression(card.marinara);
+    return progression && !progression.fallen ? [progression.level] : [];
+  });
   const level = levels.length ? levels.reduce((sum: number, one: number) => sum + one, 0) / levels.length : 1;
   return { menu: setting ? marinaraBestiaryMenu(setting, level) : [] };
 }

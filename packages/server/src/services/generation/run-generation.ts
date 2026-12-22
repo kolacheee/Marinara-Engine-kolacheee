@@ -1271,6 +1271,7 @@ import {
 import { pickFromRandomPool } from "../connections/random-pool.js";
 import { rollDieSecurely } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
+import { activeGamePartyCards } from "@marinara-engine/shared";
 
 const PROFESSOR_MARI_INTERNAL_CHAT_MARKER = "professor-mari";
 const INDIVIDUAL_CONVERSATION_LOREBOOK_TOKEN = "__MARINARA_INDIVIDUAL_CONVERSATION_LOREBOOK__";
@@ -5866,7 +5867,7 @@ export function createGenerationRunner(
                 chatMeta,
                 input.regenerateMessageId,
               );
-              const sheetCards = Array.isArray(sheetMeta.gameCharacterCards) ? sheetMeta.gameCharacterCards : [];
+              const sheetCards = activeGamePartyCards(sheetMeta);
               const startSnapshot = await turnStartRulesetSnapshot();
               const catalogs =
                 definition.resolution.kind === "dice-pool"
@@ -6185,9 +6186,7 @@ export function createGenerationRunner(
             chatMeta,
             input.regenerateMessageId,
           );
-          const turnSheetCards = Array.isArray(turnSheetMetadata.gameCharacterCards)
-            ? turnSheetMetadata.gameCharacterCards
-            : [];
+          const turnSheetCards = activeGamePartyCards(turnSheetMetadata);
           const gameSkillModifierContext = oneRequestDiceTurn
             ? await loadSkillCheckModifierContext(db, input.chatId, undefined, input.regenerateMessageId).catch(
                 (err: unknown) => {
@@ -11939,12 +11938,14 @@ export function createGenerationRunner(
             let mendedCards: Record<string, unknown>[] | null = null;
             const mended = applyMarinaraMendTags([], fullResponse);
             await chats.patchMetadata(input.chatId, (current) => {
-              const applied = applyMarinaraMendTags(
-                Array.isArray(current.gameCharacterCards) ? current.gameCharacterCards : [],
-                fullResponse,
-              );
-              mendedCards = applied.cards;
-              return applied.cards ? { gameCharacterCards: applied.cards } : {};
+              const applied = applyMarinaraMendTags(activeGamePartyCards(current), fullResponse);
+              const changed = new Map(applied.cards?.map((card) => [card.name, card]));
+              mendedCards = applied.cards
+                ? (current.gameCharacterCards as Record<string, unknown>[]).map(
+                    (card) => changed.get(card.name) ?? card,
+                  )
+                : null;
+              return mendedCards ? { gameCharacterCards: mendedCards } : {};
             });
             if (mended.content !== fullResponse) {
               fullResponse = mended.content;

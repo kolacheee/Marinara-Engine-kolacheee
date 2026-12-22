@@ -158,3 +158,56 @@ export function gameRosterSwap(
   const size = Math.max(at.size, roster.partyIds.length + 1);
   return gameRosterCall(rested.roster, inId, { ...at, size });
 }
+
+/** Read the active party through its existing lists. Reserves keep their cards separately; exclude them
+ * even from a stale chat mirror or card list. Older games may have more than four active members. */
+export function activeGamePartyFromMetadata(
+  meta: Record<string, unknown> | null | undefined,
+  fallbackIds: readonly string[] = [],
+): Pick<GameRoster, "partyIds" | "cards"> {
+  const reserves = gameReservesFromMetadata(meta);
+  const reserveIds = new Set(reserves.map((reserve) => reserve.id));
+  const reserveNames = new Set(
+    reserves.flatMap((reserve) => [nameKey(reserve.name), nameKey(reserve.card?.name)]).filter(Boolean),
+  );
+  const setup = isRecord(meta?.gameSetupConfig) ? meta.gameSetupConfig : {};
+  const rawIds = Array.isArray(meta?.gamePartyCharacterIds)
+    ? meta.gamePartyCharacterIds
+    : [...(Array.isArray(setup.partyCharacterIds) ? setup.partyCharacterIds : []), ...fallbackIds];
+  return {
+    partyIds: [
+      ...new Set(rawIds.filter((id): id is string => typeof id === "string" && !!id.trim() && !reserveIds.has(id))),
+    ],
+    cards: (Array.isArray(meta?.gameCharacterCards) ? meta.gameCharacterCards : []).filter(
+      (card): card is Record<string, unknown> => isRecord(card) && !reserveNames.has(nameKey(card.name)),
+    ),
+  };
+}
+
+export const activeGamePartyIds = (
+  meta: Record<string, unknown> | null | undefined,
+  fallbackIds: readonly string[] = [],
+) => activeGamePartyFromMetadata(meta, fallbackIds).partyIds;
+export const activeGamePartyCards = (meta: Record<string, unknown> | null | undefined) =>
+  activeGamePartyFromMetadata(meta).cards;
+
+/** A settlement's board uses the world's cast and currency words. */
+export interface GameHiringOffer {
+  id: string;
+  name: string;
+  look: string;
+  line: string;
+  fee: number;
+  feeSaid: string;
+  hired?: boolean;
+}
+export type GameHiringReason = "place" | "unavailable" | "combat" | "dungeon" | "full" | "offer" | "money";
+export interface GameHiringBoard {
+  offers: GameHiringOffer[];
+  placeName: string;
+  /** Display names for posted reserves in this world. */
+  placeNames: Record<string, string>;
+  refreshDay: number;
+  companyFull: boolean;
+  reason?: GameHiringReason;
+}

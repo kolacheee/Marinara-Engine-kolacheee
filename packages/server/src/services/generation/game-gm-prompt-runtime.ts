@@ -1,5 +1,8 @@
 import { currentRoomGeneration, roomHostIdentity } from "../multiplayer/generation-policy.js";
 import {
+  activeGamePartyIds,
+  activeGamePartyCards,
+  gameReservesFromMetadata,
   GAME_GM_BUILT_IN_PROMPT_TEMPLATES,
   gameStoryFromMetadata,
   gameWorldKitFromMetadata,
@@ -286,15 +289,11 @@ export async function injectGameGmPromptRuntime(args: {
     }
   }
 
-  const partyCharIds = Array.isArray(args.chatMetadata.gamePartyCharacterIds)
-    ? (args.chatMetadata.gamePartyCharacterIds as string[])
-    : args.characterIds;
+  const partyCharIds = activeGamePartyIds(args.chatMetadata, args.characterIds);
   const partyNames: string[] = [];
   const partyCards: Array<{ name: string; card: string }> = [];
   const partyIdNamePairs: Array<{ id: string; name: string }> = [];
-  const gameCharCards = Array.isArray(args.chatMetadata.gameCharacterCards)
-    ? (args.chatMetadata.gameCharacterCards as Array<Record<string, unknown>>)
-    : [];
+  const gameCharCards = activeGamePartyCards(args.chatMetadata);
   const gameCardByName = new Map<string, Record<string, unknown>>();
   for (const card of gameCharCards) {
     if (card.name) gameCardByName.set(normalizeTextForMatch(card.name), card);
@@ -547,7 +546,11 @@ export async function injectGameGmPromptRuntime(args: {
     story: gameStoryFromMetadata(args.chatMetadata, promptWorld),
   };
 
-  const builtGmPrompt = buildGmSystemPrompt(gmCtx);
+  const reserves = gameReservesFromMetadata(args.chatMetadata);
+  const reserveLine = reserves.length
+    ? `\nReserves: ${reserves.map(({ name, post }) => `${name} at ${post.kind === "camp" ? "the party's camp" : (promptWorld?.world.places.find((place) => place.id === post.placeId)?.name ?? post.placeId)}`).join("; ")}. They do not fight, earn party XP or count toward the active party; show them only at their post or through a message.\n`
+    : "";
+  const builtGmPrompt = buildGmSystemPrompt(gmCtx) + reserveLine;
   const customGmPrompt =
     typeof args.chatMetadata.customGmPrompt === "string" ? args.chatMetadata.customGmPrompt.trim() : "";
   let fullGmPrompt = customGmPrompt ? `${builtGmPrompt}\n\n${customGmPrompt}` : builtGmPrompt;

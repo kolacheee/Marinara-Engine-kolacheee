@@ -1,6 +1,8 @@
 // Game: the Lorebook Keeper that writes a game's lorebook after a session ends (#10605).
 import type { DB } from "../../db/connection.js";
 import {
+  activeGamePartyIds,
+  activeGamePartyCards,
   type GameSetupConfig,
   type GameNpc,
   type SessionSummary,
@@ -195,15 +197,10 @@ async function resolveGameLorebookKeeperPartyNames(
   setupConfig: GameSetupConfig | null,
 ): Promise<string[]> {
   const chatCharacterIds = parseChatCharacterIds(chat.characterIds);
-  const partyIds = setupConfig
-    ? reconcileGamePartyCharacterIds(meta, setupConfig, chatCharacterIds)
-    : Array.from(
-        new Set(
-          (Array.isArray(meta.gamePartyCharacterIds) ? meta.gamePartyCharacterIds : chatCharacterIds).filter(
-            (id): id is string => typeof id === "string" && id.trim().length > 0,
-          ),
-        ),
-      );
+  const partyIds = activeGamePartyIds(
+    meta,
+    setupConfig ? reconcileGamePartyCharacterIds(meta, setupConfig, chatCharacterIds) : chatCharacterIds,
+  );
   if (partyIds.length === 0) return [];
 
   // By id: a party member moved to the persona library keeps its name here (#10015).
@@ -216,11 +213,9 @@ async function resolveGameLorebookKeeperPartyNames(
   }
 
   const npcs = Array.isArray(meta.gameNpcs) ? (meta.gameNpcs as GameNpc[]) : [];
-  const cardNames = Array.isArray(meta.gameCharacterCards)
-    ? (meta.gameCharacterCards as Array<Record<string, unknown>>)
-        .map((card) => (typeof card.name === "string" ? card.name.trim() : ""))
-        .filter(Boolean)
-    : [];
+  const cardNames = activeGamePartyCards(meta)
+    .map((card) => (typeof card.name === "string" ? card.name.trim() : ""))
+    .filter(Boolean);
 
   return partyIds.flatMap((id, index) => {
     if (!isPartyNpcId(id)) {

@@ -19,6 +19,7 @@ import {
 import type { DB } from "../../db/connection.js";
 import { createCharactersStorage } from "../storage/characters.storage.js";
 import { readPersonaFields } from "@marinara-engine/shared";
+import { activeGamePartyCards, gameReservesFromMetadata } from "@marinara-engine/shared";
 
 /** A persona card row read as its fields (null when missing). */
 const personaFieldsOrNull = <T extends Parameters<typeof readPersonaFields>[0]>(row: T | null) =>
@@ -108,11 +109,12 @@ export function marinaraJoinPatch(
   const setup = current.gameSetupConfig as { marinaraClasses?: unknown } | null;
   if (setup?.marinaraClasses !== true || current.gameRuleset != null)
     return { refusal: "This game doesn't use MRPG classes." };
-  const cards = Array.isArray(current.gameCharacterCards)
-    ? (current.gameCharacterCards as Array<Record<string, unknown>>)
-    : [];
+  const cards = activeGamePartyCards(current);
+  const reserves = gameReservesFromMetadata(current);
   const key = normalizeCharacterLookupName(input.name);
-  const matches = cards.filter(
+  const reserve = reserves.find((member) => normalizeCharacterLookupName(member.name) === key);
+  const candidates = reserve?.card ? [reserve.card] : cards;
+  const matches = candidates.filter(
     (card) => typeof card.name === "string" && normalizeCharacterLookupName(card.name) === key,
   );
   const card = matches[0];
@@ -148,6 +150,8 @@ export function marinaraJoinPatch(
   };
   return {
     joined: { name, level: progression.level },
-    patch: { gameCharacterCards: cards.map((one) => (one === card ? updated : one)) },
+    patch: reserve
+      ? { gameReserves: reserves.map((one) => (one.id === reserve.id ? { ...one, card: updated } : one)) }
+      : { gameCharacterCards: cards.map((one) => (one === card ? updated : one)) },
   };
 }

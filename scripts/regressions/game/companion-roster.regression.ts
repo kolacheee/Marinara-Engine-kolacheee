@@ -146,3 +146,76 @@ assert.deepEqual(
   { ok: false, why: "fighting" },
 );
 console.log("companion roster ok");
+
+// Every consumer uses the branch's separated cards/ids, even if an old mirror still names a reserve.
+const { activeGamePartyCards, activeGamePartyIds } =
+  await import("../../../packages/shared/src/features/game-companion-roster.js");
+const { mergeRecruitIntoGameMetadata, isActiveGameFighter } =
+  await import("../../../packages/server/src/services/game/game-party-roster.js");
+const { gamePartySize } = await import("../../../packages/server/src/services/game/experience-companions.service.js");
+const { resolveCharacterAdvancedPromptIds } =
+  await import("../../../packages/server/src/services/prompt/macro-context.js");
+const stale = {
+  gamePartyCharacterIds: [...roster.partyIds, "e"],
+  gameCharacterCards: [...roster.cards, ...roster.reserves.flatMap((r) => (r.card ? [r.card] : []))],
+  gameReserves: roster.reserves,
+};
+assert.deepEqual(activeGamePartyIds(stale, ["e"]), roster.partyIds);
+assert.deepEqual(activeGamePartyCards(stale), roster.cards);
+assert.equal(gamePartySize(stale), 4, "encounter budgets count the player and active companions only");
+assert.deepEqual(resolveCharacterAdvancedPromptIds(["e", "a"], "game", stale), roster.partyIds);
+assert.equal(isActiveGameFighter(stale, "Eve"), false);
+assert.equal(isActiveGameFighter(stale, "Hero"), true);
+assert.equal(
+  isActiveGameFighter({ gameCharacterCards: [{ name: "Hero Reed" }] }, "Hero"),
+  true,
+  "short player names still match",
+);
+assert.equal(
+  isActiveGameFighter({ gameReserves: roster.reserves }, "Dov"),
+  false,
+  "a game without active sheets still excludes reserves",
+);
+const setup = { partyCharacterIds: [] } as Parameters<typeof mergeRecruitIntoGameMetadata>[0]["fallbackSetupConfig"];
+let company: Record<string, unknown> = {
+  gamePartyCharacterIds: [],
+  gameCharacterCards: [{ name: "Hero" }],
+  gameSetupConfig: setup,
+};
+const recruit = (current: Record<string, unknown>, n: number) =>
+  mergeRecruitIntoGameMetadata({
+    current,
+    recruitId: `npc:member-${n}`,
+    recruitName: `Member ${n}`,
+    nextCard: { name: `Member ${n}`, hp: n },
+    existingCardIndex: -1,
+    fallbackSetupConfig: setup,
+    chatCharacterIds: [],
+    reservePost: { kind: "place", placeId: "town" },
+  });
+for (let n = 0; n < GAME_COMPANY_MAX - 1; n++) company = { ...company, ...recruit(company, n).patch };
+assert.equal(activeGamePartyIds(company).length, 3);
+assert.equal(activeGamePartyCards(company).length, 4);
+const waiting = gameReservesFromMetadata(company);
+assert.equal(waiting.length, GAME_COMPANY_MAX - 4);
+assert.deepEqual(
+  waiting.slice(0, 4).map((r) => r.post),
+  Array(4).fill({ kind: "camp" }),
+);
+assert.deepEqual(waiting[4]!.post, { kind: "place", placeId: "town" });
+const beforeFull = structuredClone(company);
+assert.throws(() => recruit(company, 999), /company is full.*24/);
+assert.deepEqual(company, beforeFull, "a refused recruit changes no cards or assignments");
+assert.equal(recruit(company, 5).added, false, "recruiting an existing reserve is idempotent at the cap");
+assert.deepEqual(recruit(company, 5).patch.gameReserves, waiting);
+const legacy = { gamePartyCharacterIds: Array.from({ length: 6 }, (_, i) => `old-${i}`) };
+assert.equal(activeGamePartyIds(legacy).length, 6, "old oversized active parties are preserved");
+const { marinaraJoinPatch } =
+  await import("../../../packages/server/src/services/game/marinara-card-classic.service.js");
+const joinedReserve = marinaraJoinPatch(
+  { ...company, gameSetupConfig: { ...setup, marinaraClasses: true } },
+  { chatId: "test", name: "Member 5" },
+);
+assert.ok(joinedReserve.patch?.gameReserves?.find((r) => r.name === "Member 5")?.card?.marinara);
+assert.equal(joinedReserve.patch?.gameCharacterCards, undefined, "Marinara welcome initializes the reserve in place");
+console.log("active party, recruit capacity, reserve posts and Marinara welcome ok");

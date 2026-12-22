@@ -8,6 +8,8 @@
 // party's. Nothing here applies to a game with a ruleset, a Legacy game or a game without a world.
 // ──────────────────────────────────────────────
 import {
+  activeGamePartyCards,
+  activeGamePartyIds,
   gameDungeonMapFromMetadata,
   lastGamePlace,
   marinaraBestiaryMenu,
@@ -86,12 +88,10 @@ export function regionSpawnGame(
     typeof setup?.genre === "string" ? setup.genre : null,
   );
   if (!setting) return null;
-  const partyLevels = (Array.isArray(chatMeta?.gameCharacterCards) ? chatMeta.gameCharacterCards : []).flatMap(
-    (card: Record<string, unknown>) => {
-      const progression = readMarinaraCardProgression(card.marinara);
-      return progression && !progression.fallen ? [progression.level] : [];
-    },
-  );
+  const partyLevels = activeGamePartyCards(chatMeta ?? {}).flatMap((card: Record<string, unknown>) => {
+    const progression = readMarinaraCardProgression(card.marinara);
+    return progression && !progression.fallen ? [progression.level] : [];
+  });
   return {
     game: worldWithStoryBands(game, replies),
     setting,
@@ -290,13 +290,13 @@ export async function rulesetSpawnGame(
   const creatures = worldWildCreatures(entries);
   if (!creatures.length) return null;
   const setup = chatMeta.gameSetupConfig as Record<string, unknown> | undefined;
-  const cards = Array.isArray(chatMeta.gameCharacterCards) ? chatMeta.gameCharacterCards.length : 0;
+  const cards = activeGamePartyCards(chatMeta).length;
   return {
     game: worldWithStoryBands(game, replies),
     definition: resolved.definition,
     creatures,
     difficulty: normalizeGameDifficulty(setup?.difficulty),
-    partySize: Math.max(1, cards || (Array.isArray(setup?.partyCharacterIds) ? setup.partyCharacterIds.length + 1 : 1)),
+    partySize: Math.max(1, cards || activeGamePartyIds(chatMeta).length + 1),
   };
 }
 
